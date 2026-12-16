@@ -118,3 +118,91 @@ Une ligne par tranche, mise à jour à chaque fin de phase :
 - Nombre de technologies et d'assets ajoutés, ratio contenu sur code.
 - Durée de partie moyenne et taux de complétion en playtest.
 - Dette documentée (décisions ouvertes restantes, approximations volontaires).
+
+# Annexe A — Liste d'exemples d'objets et d'animations (préhistoire)
+
+## Objets interactifs (couche de jeu, avec action et ressource)
+
+- Silex au sol : ramasser, donne des pierres taillées, épuisable.
+- Buisson à baies : cueillir, donne nourriture, repousse après quelques saisons.
+- Arbre : abattre, donne du bois et des branches, laisse une souche.
+- Peau séchée sur cadre : ramasser, donne cuir (issue d'une chasse réussie).
+- Point d'eau (rivière, source) : boire et remplir, non épuisable.
+- Lieu d'exploration (caverne, pied de falaise) : explorer, débloque découverte ou fiche de savoir.
+- Animal (cerf, sanglier, lapin) : chasser, donne viande et peaux.
+- Tumulus : consultation du souvenir du défunt.
+
+## Objets décoratifs (fonds et premier plan, sans logique)
+
+- Rochers et blocs moussus, souches mortes, fleurs sauvages, champignons, roseaux au bord de l'eau, pierres plates au gué.
+
+## Animations, par niveau de vie
+
+- Statique : rocher, souche, tumulus, silex posé.
+- Boucle légère, 2 frames : herbe et buissons qui ondulent, feuillages, roseaux, eaux du gué.
+- Boucle légère, 3 frames : feu de camp, fumée qui monte, braises.
+- Animé à états : oiseau (posé, envol), cerf (pâture, marche, fuite), personnage (marche 4 à 6 frames, idle 2 frames, une action par tâche : frapper, cueillir, boire, tailler), buisson (plein, cueilli, repousse).
+
+# Annexe B — Exemples de structures JSON
+
+## Une technologie (data/technologies/prehistoire.json)
+
+```json
+{
+  "id": "maitrise_feu",
+  "nom": "Maîtrise du feu",
+  "age": "prehistoire",
+  "branche": "feu",
+  "etats": ["cachee", "eclairee", "en_apprentissage", "maitrisee"],
+  "eclairee_par": "premier_feu_de_camp",
+  "prerequis": ["taille_silex"],
+  "apprentissage": {
+    "cout": {"bois": 10, "temps_chercheur": 60},
+    "objectifs": ["allumer_un_feu", "cuisiner_un_repas"]
+  },
+  "effets": {"debloque": ["foyer", "cuisson"], "camp_ajoute": "foyer_actif"},
+  "fiche_savoir": "fiches/maitrise_feu.md"
+}
+```
+
+## Un segment de fonds (data/fonds/prehistoire.json)
+
+```json
+{
+  "id": "plaine_a",
+  "biome": "plaine",
+  "couche": "loin",
+  "largeur_px": 480,
+  "bords": {"gauche": "universel", "droit": ["plaine_b", "plaine_vers_collines"]},
+  "voisins_autorises": ["plaine_b", "plaine_vers_collines", "riviere_a"],
+  "points_ancrage": [
+    {"x": 64, "type": "sol", "tags": ["decoratif", "interactif"]},
+    {"x": 256, "type": "sol", "tags": ["interactif"]},
+    {"x": 400, "type": "canopee", "tags": ["decoratif"]}
+  ]
+}
+```
+
+## Un objet interactif (data/objets/prehistoire.json)
+
+```json
+{
+  "id": "buisson_baies",
+  "sprite": "sprites/buisson_baies.png",
+  "plan": "jeu",
+  "versions": {"decorative": "props/buisson_fond.png"},
+  "animations": {"boucle": "ondule_2f", "etats": ["plein", "cueilli", "repousse"]},
+  "action": "cueillir",
+  "ressource": {"nourriture": 3},
+  "duree_usage": 8,
+  "epuisement": {"apres_uses": 4, "repousse_saisons": 2}
+}
+```
+
+# Annexe C — Décisions à trancher en phase 0 (rappel)
+
+- Nom définitif du jeu (titre de travail : L'Aube des Âges).
+- Présence d'événements aléatoires dans la boucle de découverte (et leur rythme).
+- Équilibrage de la méta-progression (fragments de savoir) : à clore en phase 3 avec des mesures.
+- Modèle de sauvegarde : seed + état du camp + fragments de savoir (proposition à valider).
+- Répartition assets : quels éléments sont générés dans PixelLab/Retro Diffusion, avec les prompts types de la direction artistique.
