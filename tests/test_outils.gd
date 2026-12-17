@@ -2,7 +2,7 @@ extends SceneTree
 ## Chaque geste exige le bon outil équipé, et la pêche marche comme le joueur la fait (retours
 ## d'Axel : « je n'arrive pas à pêcher alors que j'ai le harpon équipé », « j'ai réussi à couper
 ## un arbre avec un harpon ») :
-##  - harpon en main : pas d'arbre abattu ni de bête chassée ; galet taillé : l'arbre tombe ;
+##  - harpon en main : pas d'arbre abattu ni de bête chassée ; biface en main : l'arbre tombe ;
 ##    lance : la chasse marche, et la lance part de la main (projectile) ;
 ##  - on touche un poisson qui nage, le personnage va au bord de l'eau et le harponne ;
 ##  - au bord de l'eau, le bouton d'action vise le poisson à portée plutôt que boire.
@@ -139,18 +139,17 @@ func _gestes_outilles() -> void:
 	E.equiper("harpon")
 	verifier(not arbre.verifier()["ok"], "harpon en main : on n'abat pas un arbre")
 	verifier(not bete.verifier()["ok"], "harpon en main : on ne chasse pas")
-	E.ajouter({"galet_taille": 1})
+	E.ajouter({"biface": 1})
 	E.desequiper("main")
 	E.desequiper("ceinture")
-	verifier(not arbre.verifier()["ok"] and arbre.verifier()["raison"] == root.get_node("Donnees").inventaire["message_outil_au_sac"], "galet au sac : il faut le prendre en main")
-	E.equiper("galet_taille")
-	verifier(arbre.verifier()["ok"], "galet taillé en main : l'arbre peut tomber")
-	verifier(not bete.verifier()["ok"], "galet taillé : pas de chasse sans lance")
+	verifier(not arbre.verifier()["ok"] and arbre.verifier()["raison"] == root.get_node("Donnees").inventaire["message_outil_au_sac"], "biface au sac : il faut le prendre en main")
+	E.equiper("biface")
+	verifier(arbre.verifier()["ok"], "biface en main : l'arbre peut tomber")
 	E.ajouter({"lance": 1})
 	E.equiper("lance")
-	# le petit gibier se chasse à la lance (le gros demande d'autres savoirs)
+	# le petit gibier se chasse à la lance (le gros demande parfois d'autres savoirs)
 	bete = _proche(func(o): return o.def.get("action", "") == "chasser" and o.verifier()["ok"])
-	verifier(bete != null and bete.verifier()["ok"], "lance en main : on chasse (%s)" % (bete.def["id"] if bete else "aucune bête"))
+	verifier(bete != null, "lance en main : on chasse (%s)" % (bete.def["id"] if bete else "aucune bête"))
 	if bete == null:
 		return
 	# la lance part de la main pendant le geste

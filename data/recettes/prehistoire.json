@@ -20,45 +20,6 @@
       "evenement": "eclat_taille"
     },
     {
-      "id": "tailler_galet",
-      "nom": "Tailler un galet",
-      "cout": {
-        "pierre": 1,
-        "silex": 1
-      },
-      "produit": {
-        "galet_taille": 1
-      },
-      "duree": 2.5,
-      "requiert": {
-        "technologie": "taille_silex",
-        "etats": [
-          "en_apprentissage",
-          "maitrisee"
-        ]
-      },
-      "evenement": "galet_taille"
-    },
-    {
-      "id": "tailler_lance",
-      "nom": "Tailler une lance",
-      "cout": {
-        "bois": 2,
-        "eclat": 1
-      },
-      "produit": {
-        "lance": 1
-      },
-      "duree": 3.0,
-      "requiert": {
-        "technologie": "taille_silex",
-        "etats": [
-          "maitrisee"
-        ]
-      },
-      "evenement": "lance_taillee"
-    },
-    {
       "id": "allumer_feu",
       "nom": "Allumer un feu",
       "cout": {

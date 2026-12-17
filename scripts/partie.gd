@@ -7,6 +7,9 @@ const ScHumain := preload("res://scenes/humain.tscn")
 const ScHud := preload("res://scenes/hud.tscn")
 const VITESSES := [1.0, 2.0, 4.0]
 const SAUVEGARDE_AUTO_S := 60.0
+## Hauteur de zone de jeu au-delà de laquelle le multiple entier montrerait tout trop petit :
+## 2560x1440 garde x2 (720 px), 1536x864 et 1366x768 passent en échelle fractionnaire.
+const HAUTEUR_JEU_MAX := 730
 
 var monde: Node2D
 var humain: Node2D                  # membre sélectionné
@@ -20,7 +23,7 @@ var _depuis_sauvegarde := 0.0
 ## Zone de jeu ajustée à l'écran. L'interface est pensée pour au moins 960x540 pixels de jeu
 ## (480x270 unités d'interface) : on prend le plus grand multiple entier qui garde au moins cette
 ## taille, puis tout l'écran à ce multiple (pixels nets, pas de bandes noires).
-## Exemples : 1920x1080 → x2, 960x540 ; 1536x864 (1080p à 125 %) → x1, 1536x864 ;
+## Exemples : 1920x1080 → x2, 960x540 ; 1536x864 (1080p à 125 %) → x1,6, 960x540 ;
 ## 2560x1440 → x2, 1280x720 ; téléphone 2400x1080 → x2, 1200x540.
 ## Fenêtre plus petite que 960x540 : la zone de jeu reste à 540 de haut et l'image est réduite
 ## (mise à l'échelle fractionnaire) pour que rien ne sorte de l'écran.
@@ -29,10 +32,16 @@ func adapter_ecran() -> void:
 	var taille: Vector2i = racine.size
 	if taille.x <= 0 or taille.y <= 0:
 		return
-	if taille.x >= 960 and taille.y >= 540:
-		var f: int = maxi(1, mini(taille.x / 960, taille.y / 540))
+	var f: int = maxi(1, mini(taille.x / 960, taille.y / 540))
+	if taille.x >= 960 and taille.y >= 540 and taille.y / f <= HAUTEUR_JEU_MAX:
 		racine.content_scale_stretch = Window.CONTENT_SCALE_STRETCH_INTEGER
 		racine.content_scale_size = Vector2i(taille.x / f, taille.y / f)
+	elif taille.y > 540:
+		# Aucun multiple entier ne tombe près de 540 (portable 1536x864, 1080p à 125 % : x1 donnait
+		# 864 px de jeu, monde et interface deux fois trop petits) : zone de jeu de 540 px de haut,
+		# agrandie d'un facteur non entier (x1,6 sur 1536x864).
+		racine.content_scale_stretch = Window.CONTENT_SCALE_STRETCH_FRACTIONAL
+		racine.content_scale_size = Vector2i(ceili(taille.x * 540.0 / taille.y), 540)
 	else:
 		racine.content_scale_stretch = Window.CONTENT_SCALE_STRETCH_FRACTIONAL
 		var k := maxf(960.0 / taille.x, 540.0 / taille.y)
@@ -77,13 +86,13 @@ func _construire(graine: int) -> void:
 	humain = null
 	camera = Camera2D.new()
 	monde.add_child(camera)
-	# monde sans fin : pas de borne en largeur
+	# monde sans fin : pas de borne en largeur ; la hauteur est cadrée par _cadrer() (zoom)
 	camera.limit_left = -10000000
 	camera.limit_right = 10000000
-	camera.limit_top = 0
-	camera.limit_bottom = 270
+	camera.limit_top = -10000000
+	camera.limit_bottom = 10000000
 	camera.offset = Vector2(0, 0)
-	camera.zoom = Vector2(Donnees.ECHELLE_ART, Donnees.ECHELLE_ART)
+	camera.zoom = Vector2(_zoom, _zoom)
 	camera.make_current()
 
 
@@ -92,6 +101,11 @@ var _cam_v := 0.0          # vitesse de la caméra (ressort amorti)
 var _cam_avance := 0.0     # regard porté devant le personnage quand il marche
 var _cam_avance_v := 0.0
 var _cam_hx_prec := NAN
+var _cam_y := NAN          # point du personnage gardé fixe à l'écran quand on zoome
+var _cam_vy := 0.0
+var _zoom := float(Donnees.ECHELLE_ART)        # zoom affiché (glisse vers _zoom_cible)
+var _zoom_cible := float(Donnees.ECHELLE_ART)
+var _zoom_v := 0.0
 
 
 ## Ressort amorti critique (« smooth damp ») : la caméra accélère et freine en douceur vers sa
@@ -133,8 +147,43 @@ func _cadrer(delta: float = -1.0) -> void:
 		_cam_x = r[0]
 		_cam_v = r[1]
 	_cam_hx_prec = hx
-	# arrondi au pixel d'écran (1/ECHELLE_ART d'unité) : décor et personnages restent nets
-	camera.position = Vector2(round(_cam_x * Donnees.ECHELLE_ART) / Donnees.ECHELLE_ART, 135)
+	# Zoom : il glisse vers le niveau choisi.
+	var reg_z: Dictionary = reg.get("zoom", {})
+	if delta <= 0.0:
+		_zoom = _zoom_cible
+		_zoom_v = 0.0
+	else:
+		var rz := amortir(_zoom, _zoom_cible, _zoom_v, float(reg_z.get("lissage_s", 0.12)), delta)
+		_zoom = rz[0]
+		_zoom_v = rz[1]
+		if absf(_zoom - _zoom_cible) < 0.002:
+			_zoom = _zoom_cible
+			_zoom_v = 0.0
+	camera.zoom = Vector2(_zoom, _zoom)
+	# Hauteur : au zoom normal la vue montre le monde de y = 0 (haut du ciel) vers le bas, comme
+	# toujours. En zoomant, le buste du personnage reste au même endroit de l'écran : il ne sort
+	# pas du cadre en gros plan, et le dézoom découvre plus de ciel et de sous-sol autour de lui.
+	var ecran: Vector2 = get_viewport().get_visible_rect().size
+	var h_normale := ecran.y / Donnees.ECHELLE_ART
+	var h := ecran.y / _zoom
+	var cible_y := clampf(humain.position.y - 14.0, 20.0, h_normale - 20.0)
+	if delta <= 0.0 or is_nan(_cam_y):
+		_cam_y = cible_y
+		_cam_vy = 0.0
+	else:
+		var ry := amortir(_cam_y, cible_y, _cam_vy, float(reg.get("lissage_s", 0.35)), delta)
+		_cam_y = ry[0]
+		_cam_vy = ry[1]
+	var part := _cam_y / h_normale      # place du buste à l'écran (0 = en haut)
+	# au dézoom, sur un écran haut (portable 1536x864), le personnage remonte vers les deux tiers :
+	# plus de paysage, moins de sous-sol uni
+	var zmin := Donnees.zoom_min()
+	if _zoom < Donnees.ECHELLE_ART and zmin < Donnees.ECHELLE_ART:
+		var t := clampf((Donnees.ECHELLE_ART - _zoom) / (Donnees.ECHELLE_ART - zmin), 0.0, 1.0)
+		part = lerpf(part, maxf(part, 0.68), t)
+	var haut := _cam_y - part * h
+	# arrondi au pixel d'écran (1/zoom d'unité) : décor et personnages restent nets
+	camera.position = Vector2(round(_cam_x * _zoom) / _zoom, round((haut + h / 2.0) * _zoom) / _zoom)
 	# la vue et les couches lointaines sont recalées dans la même image que la caméra :
 	# sinon le fond suit avec une image de retard et tremble par rapport au sol
 	camera.force_update_scroll()
@@ -227,6 +276,46 @@ func _sur_deces(id: int, _cause: String) -> void:
 		humain = null
 		selectionner_suivant()
 	signaler_tribu()
+
+
+# ------------------------------------------------------------------ zoom
+## Passe au niveau de zoom suivant (+1, plus près) ou précédent (-1, plus loin).
+func zoomer(pas: int) -> void:
+	var niveaux := Donnees.zoom_niveaux()
+	if niveaux.is_empty():
+		return
+	var i := _niveau_proche(niveaux, _zoom_cible)
+	_zoom_cible = niveaux[clampi(i + pas, 0, niveaux.size() - 1)]
+
+
+## Zoom libre pendant un pincement (borné aux niveaux extrêmes), sans glissement.
+func zoom_libre(z: float) -> void:
+	var niveaux := Donnees.zoom_niveaux()
+	if niveaux.is_empty():
+		return
+	_zoom_cible = clampf(z, niveaux[0], niveaux[-1])
+	_zoom = _zoom_cible
+	_zoom_v = 0.0
+
+
+## Fin du pincement : la caméra se cale sur le niveau le plus proche (pixels nets).
+func zoom_aimanter() -> void:
+	var niveaux := Donnees.zoom_niveaux()
+	if not niveaux.is_empty():
+		_zoom_cible = niveaux[_niveau_proche(niveaux, _zoom_cible)]
+
+
+func zoom_actuel() -> float:
+	return _zoom_cible
+
+
+static func _niveau_proche(niveaux: Array, z: float) -> int:
+	var meilleur := 0
+	for i in niveaux.size():
+		# écart en rapport (log) : entre 1 et 2, le milieu est 1,41 et non 1,5
+		if absf(log(niveaux[i] / z)) < absf(log(niveaux[meilleur] / z)):
+			meilleur = i
+	return meilleur
 
 
 func signaler_tribu() -> void:
@@ -339,7 +428,9 @@ func recettes_visibles() -> Array:
 ##   "proche" : les bonnes ressources, pas les bonnes quantités ;
 ##   "rate"   : rien ne se passe (y compris une recette d'un savoir pas encore atteint) ;
 ##   "vide", "manque", "occupe" : rien à combiner, stock insuffisant, personnage occupé.
-func combiner(sol: Dictionary) -> Dictionary:
+## sur_place : fabrication faite à l'atelier, sur la peau, sans quitter la fenêtre (le jeu est
+## en pause pendant ce temps : pas de geste du personnage, le résultat est immédiat).
+func combiner(sol: Dictionary, sur_place := false) -> Dictionary:
 	var pose := {}
 	for id in sol:
 		if int(sol[id]) > 0:
@@ -375,7 +466,11 @@ func combiner(sol: Dictionary) -> Dictionary:
 		if not v["ok"]:
 			Etat.essayer("echec:fabriquer_lieu")
 			return {"resultat": "lieu", "recette": r, "raison": v["raison"]}
-		fabriquer(r)
+		if sur_place:
+			Etat.retirer(r.get("cout", {}))
+			_terminer_recette(r)
+		else:
+			fabriquer(r)
 		Etat.essayer("fait:combiner")
 		return {"resultat": "reussi", "recette": r}
 	Etat.essayer("echec:combiner")

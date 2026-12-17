@@ -210,6 +210,32 @@ func image_art(chemin: String) -> Image:
 	return img
 
 
+## Niveaux de zoom de la caméra (data/controles.json, camera.zoom.niveaux), du plus éloigné au plus
+## proche, en zoom de Camera2D (ECHELLE_ART = vue normale). Seuls ceux qui gardent des pixels d'art
+## entiers à l'écran sont proposés (ou un demi-pixel pour le dézoom) : avec une zone de jeu en x1
+## (portable 1536x864), le zoom 3 donnerait des pixels de 1,5 et il est sauté.
+func zoom_niveaux() -> Array:
+	var conf: Dictionary = camera.get("zoom", {})
+	var niveaux: Array = conf.get("niveaux", [ECHELLE_ART])
+	var f := 1.0
+	var arbre := Engine.get_main_loop() as SceneTree
+	if arbre and arbre.root.content_scale_size.y > 0:
+		f = float(arbre.root.size.y) / float(arbre.root.content_scale_size.y)
+	var res := []
+	for z in niveaux:
+		var px := float(z) * f / ECHELLE_ART     # pixels d'écran par pixel d'art
+		if is_equal_approx(px, round(px)) or px < 1.0 or float(z) == float(ECHELLE_ART) \
+				or absf(f - round(f)) > 0.01:
+			res.append(float(z))
+	res.sort()
+	return res
+
+
+func zoom_min() -> float:
+	var n := zoom_niveaux()
+	return n[0] if not n.is_empty() else float(ECHELLE_ART)
+
+
 ## Les touches choisies par le joueur (écran Commandes) remplacent celles par défaut, action par action.
 func _lire_controles_joueur() -> void:
 	if not FileAccess.file_exists(FICHIER_CONTROLES):

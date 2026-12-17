@@ -246,7 +246,7 @@ Ajouter une roche, un minerai, un outil ou un procédé ne demande que du JSON (
 ## Sac à dos et outils équipés (17/12, demande d'Axel)
 Le stock ne s'affiche plus en permanence à l'écran : il est rangé dans un sac à dos (icône en haut à droite, touche E, modifiable dans Menu > Commandes), qui sautille quand il se remplit et montre en petit l'outil en main. Ouvert, le sac jaillit de son icône : panneau de peau ornementé (cordelette tressée, disques d'os gravés à l'ocre, frise de dents et de perles), une case cousue par ressource, sans texte (le nom de la chose touchée s'affiche en tête). À gauche, deux emplacements d'outils : la main et la ceinture. Toucher un outil du sac le prend en main, l'ancien glisse à la ceinture et celui de la ceinture retourne au sac ; toucher un emplacement remet l'outil au sac. Seuls les outils équipés servent (minage, pêche) : un outil au fond du sac ne sert à rien, une astuce l'explique. Un outil qu'on vient d'obtenir s'équipe seul s'il reste une case libre ou s'il vaut mieux qu'un outil équipé du même geste. Données : `data/inventaire.json` (emplacements, grille, animation d'ouverture), bloc `outil` des ressources (`gestes`, `rang`).
 
-Chaque geste outillé exige SON outil, équipé (retours d'Axel du 17/12 : un arbre abattu « avec un harpon », une pêche impossible harpon en main) : abattre → galet taillé (le plus vieil outil, 2,6 millions d'années, taillé d'une pierre et d'un silex), chasser → lance (bois et éclat, une fois le silex maîtrisé), pêcher → harpon, miner → outils de `data/minage.json`. Liste dans `data/inventaire.json` (`gestes_outilles`). Les galets se ramassent à la main et donnent de la pierre. Au bord de l'eau, le bouton d'action vise d'abord ce qu'on peut faire (pêcher le poisson à portée) avant de boire (`priorite_action`). La chasse se joue en lancer : le héros prend son élan, la lance part de sa main et vole jusqu'à la bête (animation `lancer`, `outils/anim_lancer.py`).
+Chaque geste outillé exige SON outil, équipé (retours d'Axel du 17/12 : un arbre abattu « avec un harpon », une pêche impossible harpon en main) : abattre → biface puis hache polie, chasser → biface, épieu, lance, arc, propulseur…, pêcher → harpon, filet, hameçon, miner → outils de `data/minage.json`. Liste dans `data/inventaire.json` (`gestes_outilles`) ; les outils et leurs effets sont dans `data/ressources/artisanat.json`. Les galets se ramassent à la main et donnent de la pierre (il en faut pour le biface). Au bord de l'eau, le bouton d'action vise d'abord ce qu'on peut faire (pêcher le poisson à portée) avant de boire (`priorite_action`). La chasse se joue en lancer : le héros prend son élan, la lance part de sa main et vole jusqu'à la bête (animation `lancer`, `outils/anim_lancer.py`).
 
 ## Tutoriel (17/12, demande d'Axel)
 
@@ -269,6 +269,8 @@ Il se lance une seule fois, à la toute première partie : cinq pages qui expliq
 
 La caméra ne colle plus au personnage : elle le rejoint en douceur (amorti exponentiel), regarde un peu devant lui quand il marche, et glisse vers un autre membre quand on change de sélection. Elle reste arrondie au pixel d'écran, pour garder le décor net. Réglages : `data/controles.json`, « camera ».
 
+Zoom (17/12, demande d'Axel) : molette de la souris, pincement à deux doigts, pincement du pavé tactile ou touches + et -. Niveaux `camera.zoom.niveaux` (2 = vue normale, 1 = deux fois plus de monde, 3 et 4 = gros plans). Seuls les niveaux qui gardent des pixels d'art entiers à l'écran sont proposés (sur une zone de jeu ×1, le 3 est sauté) ; un pincement zoome librement puis se cale sur le niveau le plus proche au relâché. En zoomant, le buste du personnage garde sa place à l'écran ; au zoom normal le cadrage est celui d'avant. Le ciel et les nuages gardent leur taille à l'écran, les montagnes lointaines rapetissent avec le reste.
+
 ## Grottes dans les flancs de montagne (17/12, demande d'Axel)
 
 L'entrée de grotte n'est plus un bloc posé sur le chemin : c'est un flanc de montagne dessiné en arrière-plan (« derriere » : derrière le décor, les plantes et les personnages), avec la bouche creusée au pied. On l'explore en passant devant. Les éléments immobiles trop proches de l'entrée sont écartés à la génération (« degagement_px »). Le pied s'enfonce sous le sol grâce à l'ancrage générique (« ancrage_sol »).
@@ -279,7 +281,23 @@ Fabriquer ouvre l'atelier : une peau tendue par quatre piquets sur le sol en ter
 
 Résultats d'une combinaison (`Partie.combiner`) : exactement le coût d'une recette dont le savoir est atteint → fabrication, et la recette est notée dans le livre ; bonne combinaison au mauvais endroit (cuire loin du feu) → notée, l'icône du lieu clignote, rien n'est consommé ; bonnes ressources en mauvaises quantités → « ? » ; sinon les tas tremblent et rien ne se passe. Une recette dont le savoir n'est pas atteint ne se trouve pas (ordre chronologique).
 
+La fabrication se fait sur la peau, sans fermer l'atelier : les ingrédients glissent les uns vers les autres, un petit nuage de terre, et le produit apparaît à leur place (posé sur la peau si c'est une ressource, qu'on peut aussitôt réutiliser ; sinon son icône y brille et l'ouvrage, feu, hutte ou pont, se construit dans le monde à côté du personnage). Le jeu étant en pause dans l'atelier, le résultat est immédiat (`Partie.combiner(sol, true)`) ; la durée de geste des recettes ne sert qu'hors atelier.
+
 Le livre de recettes a l'aspect d'un livre relié de cuir : une recette par page (ce qu'on obtient en grand, son nom, les ingrédients dessinés et leur nombre, le lieu), deux pages par double page, la feuille tourne autour de la reliure (coins, glissé du doigt, flèches du clavier). Le bouton d'une page pose ses ingrédients sur la peau. Le livre est sauvegardé et repart vide à chaque tentative. Test : `tests/test_recettes.gd`.
+
+## Artisanat, outils et nouvelles ressources (17/12, demandes d'Axel)
+
+Axel a validé 20 nouvelles recettes, chacune avec une utilité, même décorative, dans l'ordre réel de la préhistoire (`data/recettes/artisanat.json`, savoirs dans `data/technologies/artisanat.json`, tableau complet envoyé à Axel le 17/12).
+
+- **Outils équipés** : le bloc `outil.effets.<geste>` d'une ressource donne un facteur de durée (le meilleur outil équipé l'emporte), un facteur de rendement sur la récolte (arrondi au-dessus) et des bonus (ressources en plus, cumulés). Seuls les outils en main ou à la ceinture comptent (`Etat.effet_outils`). Un objet qui demande un outil (« requiert.outil ») accepte aussi tout outil équipé qui sert au même geste : le filet ou l'hameçon remplacent le harpon.
+- **Objets posés au camp** : litière d'herbes, flûte en os, statuette. On s'y repose, on y joue, on s'y recueille, et cela soigne.
+- **Parure** : un collier offert à un inconnu le décide à rejoindre la tribu même quand le camp va mal (`population.json` « rencontre.cadeau »).
+- **Nouvelles ressources** : feuilles (arbres feuillus abattus, tas de feuilles mortes), herbes (prairies, savane), fibres (joncs des berges, palmiers nains), écorce de bouleau (bouleaux abattus), graisse (gros gibier, sanglier, marmotte), sable (berges, désert), céréales sauvages. Leurs sources sont dans `data/objets/artisanat.json` et `data/peuplement/artisanat.json`.
+- **Restes** : un objet épuisé qui reste en place peut donner encore quelque chose (bloc `epuisement.restes`). Le buisson dont on a cueilli les baies donne des branches (demande d'Axel).
+- **Abri** : il se dresse avec 6 bois et 4 feuilles (demande d'Axel).
+- La lance (savoir Emmanchement, 300 000 ans) débloque la chasse du gros gibier (`chasse_distance`).
+
+Dessins : icônes dans `outils/icones_ressources.py`, aspects sur la peau dans `outils/atelier_art.py`, objets du monde dans `outils/assets_artisanat.py`. Test : `tests/test_artisanat.gd`.
 
 ## Marche en tribu et feu de la tribu (17/12, demande d'Axel)
 

@@ -1,0 +1,448 @@
+{
+  "technologies": [
+    {
+      "id": "emmanchement",
+      "nom": "Emmanchement",
+      "age": "prehistoire",
+      "branche": "outils",
+      "etats": [
+        "cachee",
+        "eclairee",
+        "en_apprentissage",
+        "maitrisee"
+      ],
+      "eclairee_par": [
+        "arbre_abattu"
+      ],
+      "message_eclairement": "Une pierre tranchante au bout d'un long bâton... comment la faire tenir ?",
+      "prerequis": [
+        "taille_silex",
+        "maitrise_feu"
+      ],
+      "apprentissage": {
+        "cout": {
+          "eclat": 2,
+          "bois": 3
+        },
+        "temps_chercheur": 60,
+        "objectifs": [
+          {
+            "id": "outil_emmanche",
+            "libelle": "Emmancher 2 outils",
+            "evenement": "outil_emmanche",
+            "quantite": 2
+          }
+        ]
+      },
+      "effets": {
+        "debloque": [
+          "emmanchement",
+          "chasse_distance"
+        ],
+        "modificateurs": {}
+      },
+      "fiche_savoir": "fiches/emmanchement.md",
+      "il_y_a_ans": 300000
+    },
+    {
+      "id": "cordes_fibres",
+      "nom": "Cordes de fibres",
+      "age": "prehistoire",
+      "branche": "vetements",
+      "etats": [
+        "cachee",
+        "eclairee",
+        "en_apprentissage",
+        "maitrisee"
+      ],
+      "eclairee_par": [
+        "fibres_ramassees"
+      ],
+      "message_eclairement": "Ces tiges plient sans casser. Tordues ensemble, tiendraient-elles plus fort ?",
+      "prerequis": [
+        "taille_silex"
+      ],
+      "apprentissage": {
+        "cout": {
+          "fibres": 3
+        },
+        "temps_chercheur": 45,
+        "objectifs": [
+          {
+            "id": "cordelette_tressee",
+            "libelle": "Tordre 2 cordelettes",
+            "evenement": "cordelette_tressee",
+            "quantite": 2
+          }
+        ]
+      },
+      "effets": {
+        "debloque": [
+          "cordes"
+        ],
+        "modificateurs": {}
+      },
+      "fiche_savoir": "fiches/cordes_fibres.md",
+      "il_y_a_ans": 100000
+    },
+    {
+      "id": "parure",
+      "nom": "Parure",
+      "age": "prehistoire",
+      "branche": "art",
+      "etats": [
+        "cachee",
+        "eclairee",
+        "en_apprentissage",
+        "maitrisee"
+      ],
+      "eclairee_par": [
+        "coquillages_ramasses"
+      ],
+      "message_eclairement": "Ces coquillages brillent au soleil. Percés, on pourrait les porter...",
+      "prerequis": [
+        "cordes_fibres"
+      ],
+      "apprentissage": {
+        "cout": {
+          "coquillages": 2
+        },
+        "temps_chercheur": 40,
+        "objectifs": [
+          {
+            "id": "collier_enfile",
+            "libelle": "Enfiler un collier",
+            "evenement": "collier_enfile",
+            "quantite": 1
+          }
+        ]
+      },
+      "effets": {
+        "debloque": [
+          "parure"
+        ],
+        "modificateurs": {}
+      },
+      "fiche_savoir": "fiches/parure.md",
+      "il_y_a_ans": 75000
+    },
+    {
+      "id": "arc",
+      "nom": "Arc",
+      "age": "prehistoire",
+      "branche": "chasse",
+      "etats": [
+        "cachee",
+        "eclairee",
+        "en_apprentissage",
+        "maitrisee"
+      ],
+      "eclairee_par": [
+        "lapin_chasse"
+      ],
+      "message_eclairement": "Le lapin file trop vite pour la main. Et si l'on tirait de loin ?",
+      "prerequis": [
+        "emmanchement",
+        "cordes_fibres"
+      ],
+      "apprentissage": {
+        "cout": {
+          "bois": 3,
+          "cordelette": 1
+        },
+        "temps_chercheur": 90,
+        "objectifs": [
+          {
+            "id": "arc_fabrique",
+            "libelle": "Fabriquer un arc",
+            "evenement": "arc_fabrique",
+            "quantite": 1
+          },
+          {
+            "id": "lapin_chasse",
+            "libelle": "Chasser 2 petits gibiers",
+            "evenement": "lapin_chasse",
+            "quantite": 2
+          }
+        ]
+      },
+      "effets": {
+        "debloque": [
+          "arc"
+        ],
+        "modificateurs": {}
+      },
+      "fiche_savoir": "fiches/arc.md",
+      "il_y_a_ans": 64000
+    },
+    {
+      "id": "art_mobilier",
+      "nom": "Art mobilier",
+      "age": "prehistoire",
+      "branche": "art",
+      "etats": [
+        "cachee",
+        "eclairee",
+        "en_apprentissage",
+        "maitrisee"
+      ],
+      "eclairee_par": [
+        "collier_enfile"
+      ],
+      "message_eclairement": "Un os creux siffle sous le vent ; une pierre ressemble à un visage...",
+      "prerequis": [
+        "parure"
+      ],
+      "apprentissage": {
+        "cout": {
+          "os": 1
+        },
+        "temps_chercheur": 60,
+        "objectifs": [
+          {
+            "id": "objet_d_art",
+            "libelle": "Créer 2 objets d'art",
+            "evenement": "objet_d_art",
+            "quantite": 2
+          }
+        ]
+      },
+      "effets": {
+        "debloque": [
+          "art_mobilier"
+        ],
+        "modificateurs": {}
+      },
+      "fiche_savoir": "fiches/art_mobilier.md",
+      "il_y_a_ans": 40000
+    },
+    {
+      "id": "fumage_sechage",
+      "nom": "Fumage et séchage",
+      "age": "prehistoire",
+      "branche": "feu",
+      "etats": [
+        "cachee",
+        "eclairee",
+        "en_apprentissage",
+        "maitrisee"
+      ],
+      "eclairee_par": [
+        "repas_cuisine"
+      ],
+      "message_eclairement": "La viande suspendue au-dessus du feu durcit... et ne pourrit plus.",
+      "prerequis": [
+        "maitrise_feu"
+      ],
+      "apprentissage": {
+        "cout": {
+          "bois": 5,
+          "viande_crue": 2
+        },
+        "temps_chercheur": 90,
+        "objectifs": [
+          {
+            "id": "viande_sechee",
+            "libelle": "Sécher 3 fois de la viande",
+            "evenement": "viande_sechee",
+            "quantite": 3
+          }
+        ]
+      },
+      "effets": {
+        "debloque": [
+          "conservation"
+        ],
+        "modificateurs": {}
+      },
+      "fiche_savoir": "fiches/fumage_sechage.md",
+      "il_y_a_ans": 30000
+    },
+    {
+      "id": "vannerie",
+      "nom": "Vannerie",
+      "age": "prehistoire",
+      "branche": "outils",
+      "etats": [
+        "cachee",
+        "eclairee",
+        "en_apprentissage",
+        "maitrisee"
+      ],
+      "eclairee_par": [
+        "herbes_cueillies",
+        "fibres_ramassees"
+      ],
+      "message_eclairement": "Les joncs s'entrecroisent comme les branches d'un nid.",
+      "prerequis": [
+        "cordes_fibres"
+      ],
+      "apprentissage": {
+        "cout": {
+          "fibres": 4
+        },
+        "temps_chercheur": 60,
+        "objectifs": [
+          {
+            "id": "panier_tresse",
+            "libelle": "Tresser 2 paniers",
+            "evenement": "panier_tresse",
+            "quantite": 2
+          }
+        ]
+      },
+      "effets": {
+        "debloque": [
+          "vannerie"
+        ],
+        "modificateurs": {}
+      },
+      "fiche_savoir": "fiches/vannerie.md",
+      "il_y_a_ans": 27000
+    },
+    {
+      "id": "sagaie_propulseur",
+      "nom": "Sagaie et propulseur",
+      "age": "prehistoire",
+      "branche": "chasse",
+      "etats": [
+        "cachee",
+        "eclairee",
+        "en_apprentissage",
+        "maitrisee"
+      ],
+      "eclairee_par": [
+        "gros_gibier_chasse"
+      ],
+      "message_eclairement": "Le cerf s'enfuit hors de portée. Un bras plus long lancerait plus loin...",
+      "prerequis": [
+        "emmanchement"
+      ],
+      "apprentissage": {
+        "cout": {
+          "bois": 4,
+          "eclat": 2
+        },
+        "temps_chercheur": 90,
+        "objectifs": [
+          {
+            "id": "propulseur_taille",
+            "libelle": "Tailler un propulseur",
+            "evenement": "propulseur_taille",
+            "quantite": 1
+          },
+          {
+            "id": "gros_gibier_chasse",
+            "libelle": "Abattre un gros gibier",
+            "evenement": "gros_gibier_chasse",
+            "quantite": 1
+          }
+        ]
+      },
+      "effets": {
+        "debloque": [
+          "propulseur"
+        ],
+        "modificateurs": {}
+      },
+      "fiche_savoir": "fiches/sagaie_propulseur.md",
+      "il_y_a_ans": 20000
+    },
+    {
+      "id": "moisson_sauvage",
+      "nom": "Moisson des céréales sauvages",
+      "age": "prehistoire",
+      "branche": "outils",
+      "etats": [
+        "cachee",
+        "eclairee",
+        "en_apprentissage",
+        "maitrisee"
+      ],
+      "eclairee_par": [
+        "cereales_cueillies"
+      ],
+      "message_eclairement": "Les épis se cassent dans la main et les grains tombent. Il faudrait les couper net.",
+      "prerequis": [
+        "vannerie",
+        "emmanchement"
+      ],
+      "apprentissage": {
+        "cout": {
+          "cereales": 4
+        },
+        "temps_chercheur": 75,
+        "objectifs": [
+          {
+            "id": "faucille_faite",
+            "libelle": "Armer une faucille",
+            "evenement": "faucille_faite",
+            "quantite": 1
+          },
+          {
+            "id": "cereales_cueillies",
+            "libelle": "Récolter 3 fois des céréales",
+            "evenement": "cereales_cueillies",
+            "quantite": 3
+          }
+        ]
+      },
+      "effets": {
+        "debloque": [
+          "moisson"
+        ],
+        "modificateurs": {}
+      },
+      "fiche_savoir": "fiches/moisson_sauvage.md",
+      "il_y_a_ans": 12500
+    },
+    {
+      "id": "pierre_polie",
+      "nom": "Pierre polie",
+      "age": "prehistoire",
+      "branche": "outils",
+      "etats": [
+        "cachee",
+        "eclairee",
+        "en_apprentissage",
+        "maitrisee"
+      ],
+      "eclairee_par": [
+        "sable_ramasse"
+      ],
+      "message_eclairement": "Frottée longtemps sur le sable mouillé, la pierre devient lisse et dure.",
+      "prerequis": [
+        "emmanchement"
+      ],
+      "apprentissage": {
+        "cout": {
+          "pierre": 2,
+          "sable": 2
+        },
+        "temps_chercheur": 120,
+        "objectifs": [
+          {
+            "id": "hache_polie_faite",
+            "libelle": "Polir une hache",
+            "evenement": "hache_polie_faite",
+            "quantite": 1
+          },
+          {
+            "id": "arbre_abattu",
+            "libelle": "Abattre 3 arbres",
+            "evenement": "arbre_abattu",
+            "quantite": 3
+          }
+        ]
+      },
+      "effets": {
+        "debloque": [
+          "pierre_polie"
+        ],
+        "modificateurs": {}
+      },
+      "fiche_savoir": "fiches/pierre_polie.md",
+      "il_y_a_ans": 10000
+    }
+  ]
+}

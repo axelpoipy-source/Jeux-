@@ -607,12 +607,40 @@ func est_equipe(id: String) -> bool:
 	return id in equipement.values() and quantite(id) > 0
 
 
+## Un outil équipé sert-il à ce geste (« gestes » de son bloc outil) ?
 ## Un outil pour ce geste est-il dans le stock (équipé ou au sac) ?
 func possede_outil_pour(geste: String) -> bool:
 	for id in inventaire:
 		if geste in _gestes(id) and quantite(id) > 0:
 			return true
 	return false
+
+
+func outil_equipe_pour(action: String) -> String:
+	for e in emplacements():
+		var id: String = equipement.get(e, "")
+		if id != "" and quantite(id) > 0 and action in _gestes(id):
+			return id
+	return ""
+
+
+## Ce que les outils équipés apportent à un geste, d'après leur bloc « outil.effets.<action> » :
+## durée (facteur, le meilleur outil l'emporte), rendement (facteur sur la récolte, idem) et bonus
+## (ressources en plus, cumulées). Seuls les outils équipés comptent, jamais ceux du sac.
+func effet_outils(action: String) -> Dictionary:
+	var r := {"duree": 1.0, "rendement": 1.0, "bonus": {}}
+	for e in emplacements():
+		var id: String = equipement.get(e, "")
+		if id == "" or quantite(id) <= 0:
+			continue
+		var ef: Dictionary = Donnees.ressources.get(id, {}).get("outil", {}).get("effets", {}).get(action, {})
+		if ef.is_empty():
+			continue
+		r["duree"] = minf(r["duree"], float(ef.get("duree", 1.0)))
+		r["rendement"] = maxf(r["rendement"], float(ef.get("rendement", 1.0)))
+		for b in ef.get("bonus", {}):
+			r["bonus"][b] = int(r["bonus"].get(b, 0)) + int(ef["bonus"][b])
+	return r
 
 
 ## Emplacement où est un outil, "" s'il est au sac.

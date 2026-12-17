@@ -9,7 +9,8 @@
         "props/atelier/pierre_1.png",
         "props/atelier/pierre_2.png",
         "props/atelier/pierre_3.png"
-      ]
+      ],
+      "au_sol_petit": "props/atelier/petit/pierre.png"
     },
     "gravats_ocre": {
       "nom": "gravats d'ocre",
@@ -18,7 +19,8 @@
       "au_sol": [
         "props/atelier/gravats_ocre_0.png",
         "props/atelier/gravats_ocre_1.png"
-      ]
+      ],
+      "au_sol_petit": "props/atelier/petit/gravats_ocre.png"
     },
     "andouiller": {
       "nom": "bois de cerf",
@@ -27,7 +29,8 @@
       "au_sol": [
         "props/atelier/andouiller_0.png",
         "props/atelier/andouiller_1.png"
-      ]
+      ],
+      "au_sol_petit": "props/atelier/petit/andouiller.png"
     },
     "percuteur": {
       "nom": "percuteur",
@@ -42,7 +45,8 @@
           "miner"
         ],
         "rang": 1
-      }
+      },
+      "au_sol_petit": "props/atelier/petit/percuteur.png"
     },
     "pic_pierre": {
       "nom": "pic de pierre",
@@ -79,7 +83,8 @@
         "props/atelier/malachite_0.png",
         "props/atelier/malachite_1.png",
         "props/atelier/malachite_2.png"
-      ]
+      ],
+      "au_sol_petit": "props/atelier/petit/malachite.png"
     }
   }
 }

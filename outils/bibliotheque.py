@@ -249,6 +249,10 @@ def _bouleau(**k):
     return dict(ecorce=E_BLANC, texture="bouleau", **k)
 
 
+# Ce qu'un buisson à baies dépouillé donne encore : des branches (bloc « epuisement.restes »)
+RESTES_BUISSON = {"libelle_action": "Ramasser des branches", "usages": 1, "duree_usage": 1.0,
+                  "ressource": {"bois": 1}, "evenement": "bois_ramasse"}
+
 # Arbres à abattre : id, nom, biomes, bois, type, (largeur, hauteur), réglages, variantes
 ARBRES = [
     ("chene", "chêne", PLAINE + FORET, 5, "feuillu", (132, 144), dict(hauteur_tronc=0.34, ep=9, ecart=0.95, ratio=0.6, rayon=17, branches_tronc=2), 4),
@@ -542,7 +546,7 @@ def generer():
                 "action": "abattre", "libelle_action": "Abattre " + ("l'" + nom if nom[0] in "aeéèiouh" else "le " + nom),
                 "duree_usage": round(3.0 + bois * 0.4, 1),
                 "requiert": {"debloque": "abattre", "message": "Il faudrait un outil tranchant."},
-                "ressource": {"bois": bois}, "evenement": "arbre_abattu",
+                "ressource": dict({"bois": bois}, **({"feuilles": 2} if type_ == "feuillu" else {}), **({"ecorce_bouleau": 1} if esp.startswith("bouleau") else {})), "evenement": "arbre_abattu",
                 "epuisement": {"apres_usages": 1, "trace": "souche"},
             })
 
@@ -573,7 +577,9 @@ def generer():
                 "action": "cueillir", "libelle_action": "Cueillir les baies %s" % _du(nom),
                 "duree_usage": 1.5, "ressource": {"baies": 1}, "evenement": "baies_cueillies",
                 "saisons_recolte": ["ete", "automne"],
-                "epuisement": {"apres_usages": 3, "repousse_s": 240, "animation_epuise": "cueilli"},
+                "epuisement": {"apres_usages": 3, "repousse_s": 240, "animation_epuise": "cueilli",
+                               # demande d'Axel : le buisson dépouillé donne encore des branches
+                               "restes": RESTES_BUISSON},
             })
 
     for (esp, nom, biomes, chap, forme, n) in CHAMPIGNONS:

@@ -522,7 +522,10 @@ def grottes():
     # art_fin.montagne_grotte dans le style du fond PixelLab (faces planes, neige crème, forêts
     # sarcelle, sapins sombres) pour s'y fondre ; seule l'entrée est active. Les 48 unités du bas sont sous le sol
     # (« ancrage_sol.enfoncement_px ») : la montagne sort du relief quelle que soit la pente.
-    sauver(art_fin.montagne_grotte(P), "sprites/grotte.png")
+    # 20 entrées différentes (forme, taille, pics, buissons) : l'objet en choisit une par la graine
+    # du monde (« sprite.variantes » dans data/objets/prehistoire.json)
+    for k in range(20):
+        sauver(art_fin.montagne_grotte(P, graine=400 + k), "sprites/grotte_%02d.png" % (k + 1))
 
     # ocre : mottes de terre rouge
     img = nouvelle(16, 8)

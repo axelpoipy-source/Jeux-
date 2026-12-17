@@ -2,9 +2,10 @@
   "recettes": [
     {
       "id": "construire_abri_branches",
-      "nom": "Dresser un abri de branches",
+      "nom": "Dresser un abri de branches et de feuilles",
       "cout": {
-        "bois": 8
+        "bois": 6,
+        "feuilles": 4
       },
       "place_objet": "abri_branches",
       "ecart_px": 36,

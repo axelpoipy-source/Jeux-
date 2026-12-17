@@ -1,0 +1,162 @@
+{
+  "_doc": "Sources des ressources d'artisanat (feuilles, herbes, fibres, céréales, sable).",
+  "regles": [
+    {
+      "biomes": [
+        "foret",
+        "transition"
+      ],
+      "type": "sous_bois",
+      "tag": "interactif",
+      "grappe": [
+        0,
+        2
+      ],
+      "etalement_px": 56,
+      "objets": [
+        {
+          "id": "feuilles_mortes",
+          "poids": 1
+        }
+      ],
+      "chance": 0.6,
+      "commentaire": "Feuilles mortes au pied des arbres (abri de branches et de feuilles)."
+    },
+    {
+      "biomes": [
+        "plaine",
+        "collines",
+        "riviere"
+      ],
+      "type": "sol",
+      "tag": "interactif",
+      "grappe": [
+        0,
+        1
+      ],
+      "etalement_px": 56,
+      "objets": [
+        {
+          "id": "feuilles_mortes",
+          "poids": 1
+        }
+      ],
+      "chance": 0.3
+    },
+    {
+      "biomes": [
+        "plaine",
+        "transition",
+        "riviere"
+      ],
+      "type": "sol",
+      "tag": "interactif",
+      "grappe": [
+        0,
+        1
+      ],
+      "etalement_px": 56,
+      "objets": [
+        {
+          "id": "herbes_hautes_fauche",
+          "poids": 3
+        },
+        {
+          "id": "cereales_sauvages",
+          "poids": 2
+        }
+      ],
+      "chance": 0.5,
+      "commentaire": "Herbes hautes et céréales sauvages des prairies."
+    },
+    {
+      "biomes": [
+        "savane"
+      ],
+      "type": "savane",
+      "tag": "interactif",
+      "grappe": [
+        0,
+        1
+      ],
+      "etalement_px": 56,
+      "objets": [
+        {
+          "id": "herbes_savane_fauche",
+          "poids": 3
+        }
+      ],
+      "chance": 0.5
+    },
+    {
+      "biomes": [
+        "riviere",
+        "plaine",
+        "lac",
+        "marais"
+      ],
+      "type": "berge",
+      "tag": "interactif",
+      "grappe": [
+        0,
+        1
+      ],
+      "etalement_px": 30,
+      "objets": [
+        {
+          "id": "joncs_fibres",
+          "poids": 3
+        },
+        {
+          "id": "sable_sol",
+          "poids": 1
+        }
+      ],
+      "chance": 0.6,
+      "commentaire": "Joncs à fibres et sable au bord de l'eau."
+    },
+    {
+      "biomes": [
+        "marais"
+      ],
+      "type": "marais",
+      "tag": "interactif",
+      "grappe": [
+        0,
+        1
+      ],
+      "etalement_px": 50,
+      "objets": [
+        {
+          "id": "joncs_fibres",
+          "poids": 1
+        }
+      ],
+      "chance": 0.5
+    },
+    {
+      "biomes": [
+        "desert",
+        "transition"
+      ],
+      "type": "sable",
+      "tag": "interactif",
+      "grappe": [
+        0,
+        1
+      ],
+      "etalement_px": 60,
+      "objets": [
+        {
+          "id": "sable_sol",
+          "poids": 2
+        },
+        {
+          "id": "palmier_nain_fibres",
+          "poids": 2
+        }
+      ],
+      "chance": 0.5
+    }
+  ]
+}

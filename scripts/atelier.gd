@@ -11,7 +11,7 @@ extends Control
 
 # l'atelier s'adapte à l'écran : la terre se répète, la peau (9 tranches) s'étire entre ses piquets
 const MARGE_PEAU := 20                    # coins de la peau (piquets), unités d'interface
-const PIECE := Vector2(20, 20)            # une pièce dessinée sur la peau (40 pixels fins)
+const PIECE := Vector2(80, 80)            # une pièce dessinée sur la peau (160 pixels fins)
 
 var hud: Node
 var partie: Node
@@ -21,6 +21,7 @@ var _zone: Control              # la peau : on y dépose
 var _piles: Control
 var _retour: TextureRect
 var _retour_texte: Label
+var _anime := false          # fabrication en cours d'animation sur la peau
 
 
 func construire(h: Node, p: Node, s: Array, taille: Vector2) -> void:
@@ -163,7 +164,7 @@ func poser(id: String, n := 1, pos = null) -> void:
 func _place_libre() -> Vector2:
 	var k := pieces.size()
 	var a := k * 2.39996
-	var r := 0.09 * sqrt(float(k))
+	var r := 0.2 * sqrt(float(k))
 	return Vector2(0.5 + cos(a) * r * 0.75, 0.5 + sin(a) * r).clamp(Vector2(0.05, 0.08), Vector2(0.95, 0.92))
 
 
@@ -208,18 +209,13 @@ func preparer(r: Dictionary) -> void:
 
 
 func combiner() -> void:
-	var res: Dictionary = partie.combiner(compte())
+	if _anime:
+		return
+	var avant := pieces.duplicate(true)
+	var res: Dictionary = partie.combiner(compte(), true)
 	match res["resultat"]:
 		"reussi":
-			var r: Dictionary = res["recette"]
-			pieces.clear()
-			maj()
-			_montrer(hud.icone_produit(r), "")
-			var tw := create_tween()
-			tw.tween_property(_retour, "scale", Vector2(1.6, 1.6), 0.18)
-			tw.tween_property(_retour, "scale", Vector2.ONE, 0.18)
-			tw.tween_interval(0.35)
-			tw.tween_callback(func(): hud.fermer_panneau())
+			_fabriquer_sur_la_peau(res["recette"], avant)
 		"lieu":
 			# bonne combinaison, notée dans le livre, mais pas au bon endroit : l'icône du lieu clignote
 			_montrer(hud.icone_lieu_texture(res["recette"]), "")
@@ -253,6 +249,78 @@ func _clignoter(c: CanvasItem) -> void:
 	var tw := create_tween().set_loops(3)
 	tw.tween_property(c, "modulate:a", 0.2, 0.15)
 	tw.tween_property(c, "modulate:a", 1.0, 0.15)
+
+
+## La fabrication se fait sous les yeux, sur la peau : les ingrédients se rassemblent, se fondent
+## en un nuage de poussière, et le produit apparaît à leur place (posé sur la peau s'il s'agit
+## d'une ressource, sinon son icône y brille un instant). La fenêtre reste ouverte.
+func _fabriquer_sur_la_peau(r: Dictionary, avant: Array) -> void:
+	_anime = true
+	var centre := Vector2(0.5, 0.5)
+	if not avant.is_empty():
+		centre = Vector2.ZERO
+		for pc in avant:
+			centre += pc["pos"]
+		centre /= avant.size()
+	pieces.clear()                    # les ingrédients sont consommés ; leurs images finissent de glisser
+	var cible := (centre * _piles.size - PIECE / 2).floor()
+	var tw := create_tween().set_parallel(true)
+	for b in _piles.get_children():
+		tw.tween_property(b, "position", cible, 0.28).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+		tw.tween_property(b, "modulate:a", 0.0, 0.12).set_delay(0.22)
+	tw.chain().tween_callback(func(): _apparaitre(r, centre))
+
+
+func _apparaitre(r: Dictionary, centre: Vector2) -> void:
+	pieces.clear()
+	var neufs := 0
+	var produit: Dictionary = r.get("produit", {})
+	for id in produit:
+		if not Donnees.ressources.has(id):
+			continue
+		for k in int(produit[id]):
+			var a := neufs * 2.39996
+			var d := 0.14 * sqrt(float(neufs))
+			pieces.append({"id": id, "pos": (centre + Vector2(cos(a) * d * 0.75, sin(a) * d)).clamp(Vector2(0.05, 0.08), Vector2(0.95, 0.92)),
+				"aspect": (k + absi(hash(id))) % maxi(1, Donnees.ressources[id].get("au_sol", []).size())})
+			neufs += 1
+	maj()
+	_poussiere(centre * _piles.size + _piles.position)
+	if neufs > 0:
+		_retour.texture = null
+		for b in _piles.get_children():
+			b.pivot_offset = PIECE / 2
+			b.scale = Vector2(0.2, 0.2)
+			var tw := create_tween()
+			tw.tween_property(b, "scale", Vector2(1.4, 1.4), 0.16).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+			tw.tween_property(b, "scale", Vector2.ONE, 0.14)
+	else:
+		# un feu, une hutte, un pont… : cela se construit dans le monde ; son icône brille sur la peau
+		_montrer(hud.icone_produit(r), "")
+		var tw := create_tween()
+		tw.tween_property(_retour, "scale", Vector2(1.6, 1.6), 0.18)
+		tw.tween_property(_retour, "scale", Vector2.ONE, 0.18)
+		tw.tween_interval(0.8)
+		tw.tween_property(_retour, "modulate:a", 0.0, 0.4)
+	_anime = false
+
+
+## Petit nuage de poussière de terre là où la fabrication a eu lieu.
+func _poussiere(p: Vector2) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash(p)                  # purement décoratif, mais jamais d'aléatoire sans graine
+	for i in 7:
+		var g := ColorRect.new()
+		g.color = Donnees.couleur("sable_3")
+		g.size = Vector2(2, 2)
+		g.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		g.position = p.floor()
+		add_child(g)
+		var a := i * TAU / 7.0 + rng.randf_range(-0.3, 0.3)
+		var tw := create_tween().set_parallel(true)
+		tw.tween_property(g, "position", (p + Vector2(cos(a), sin(a) * 0.6) * rng.randf_range(10, 18)).floor(), 0.4).set_ease(Tween.EASE_OUT)
+		tw.tween_property(g, "modulate:a", 0.0, 0.4).set_delay(0.1)
+		tw.chain().tween_callback(g.queue_free)
 
 
 ## Combinaison sans effet : les tas tremblent sur le sol.

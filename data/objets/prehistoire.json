@@ -172,7 +172,8 @@
       "ressource": {
         "viande_crue": 2,
         "peau": 1,
-        "os": 1
+        "os": 1,
+        "graisse": 1
       },
       "evenement": "gros_gibier_chasse",
       "epuisement": {
@@ -233,7 +234,8 @@
       "ressource": {
         "viande_crue": 6,
         "peau": 2,
-        "os": 3
+        "os": 3,
+        "graisse": 2
       },
       "evenement": "gros_gibier_chasse",
       "epuisement": {
@@ -294,7 +296,8 @@
       "ressource": {
         "viande_crue": 4,
         "peau": 1,
-        "os": 2
+        "os": 2,
+        "graisse": 1
       },
       "evenement": "gros_gibier_chasse",
       "epuisement": {
@@ -355,7 +358,8 @@
       "ressource": {
         "viande_crue": 2,
         "peau": 1,
-        "os": 1
+        "os": 1,
+        "graisse": 1
       },
       "evenement": "gros_gibier_chasse",
       "epuisement": {
@@ -416,7 +420,8 @@
       "ressource": {
         "viande_crue": 3,
         "peau": 1,
-        "os": 2
+        "os": 2,
+        "graisse": 1
       },
       "evenement": "gros_gibier_chasse",
       "epuisement": {
@@ -477,7 +482,8 @@
       "ressource": {
         "viande_crue": 2,
         "peau": 1,
-        "os": 1
+        "os": 1,
+        "graisse": 1
       },
       "evenement": "gros_gibier_chasse",
       "epuisement": {
@@ -538,7 +544,8 @@
       "ressource": {
         "viande_crue": 3,
         "peau": 1,
-        "os": 1
+        "os": 1,
+        "graisse": 1
       },
       "evenement": "gibier_chasse",
       "epuisement": {
@@ -599,7 +606,8 @@
       },
       "ressource": {
         "viande_crue": 1,
-        "peau": 1
+        "peau": 1,
+        "graisse": 1
       },
       "evenement": "gibier_chasse",
       "epuisement": {
@@ -1603,7 +1611,29 @@
       "nom": "grotte",
       "plan": "jeu",
       "sprite": {
-        "feuille": "sprites/grotte.png",
+        "feuille": "sprites/grotte_01.png",
+        "variantes": [
+          "sprites/grotte_01.png",
+          "sprites/grotte_02.png",
+          "sprites/grotte_03.png",
+          "sprites/grotte_04.png",
+          "sprites/grotte_05.png",
+          "sprites/grotte_06.png",
+          "sprites/grotte_07.png",
+          "sprites/grotte_08.png",
+          "sprites/grotte_09.png",
+          "sprites/grotte_10.png",
+          "sprites/grotte_11.png",
+          "sprites/grotte_12.png",
+          "sprites/grotte_13.png",
+          "sprites/grotte_14.png",
+          "sprites/grotte_15.png",
+          "sprites/grotte_16.png",
+          "sprites/grotte_17.png",
+          "sprites/grotte_18.png",
+          "sprites/grotte_19.png",
+          "sprites/grotte_20.png"
+        ],
         "cadre": [
           480,
           200
@@ -1630,6 +1660,7 @@
       "ancrage_sol": {
         "suivre_pente": true,
         "enfoncement_px": 48,
+        "seuil_px": 22,
         "assise": 0.5
       },
       "derriere": true,
@@ -1718,7 +1749,8 @@
       "ressource": {
         "viande_crue": 3,
         "peau": 1,
-        "os": 1
+        "os": 1,
+        "graisse": 1
       },
       "evenement": "gros_gibier_chasse",
       "epuisement": {
@@ -1779,7 +1811,8 @@
       "ressource": {
         "viande_crue": 8,
         "peau": 2,
-        "os": 3
+        "os": 3,
+        "graisse": 3
       },
       "evenement": "gros_gibier_chasse",
       "epuisement": {
@@ -1840,7 +1873,8 @@
       "ressource": {
         "viande_crue": 5,
         "peau": 1,
-        "os": 2
+        "os": 2,
+        "graisse": 2
       },
       "evenement": "gros_gibier_chasse",
       "epuisement": {

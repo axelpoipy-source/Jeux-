@@ -17,7 +17,8 @@
     "besoins_min": 45,
     "message_accueil": "%s rejoint la tribu.",
     "message_refus": "%s vous observe, puis repart : votre camp a l'air trop mal en point.",
-    "evenement_accueil": "membre_recrute"
+    "evenement_accueil": "membre_recrute",
+    "cadeau": "collier"
   },
   "autonomie": {
     "boire_sous": 40,

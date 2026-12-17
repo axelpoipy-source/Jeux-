@@ -241,11 +241,17 @@ FONDS = {
     "backgrounds/loin_pl_montagnes": {"base": "fond_montagnes_320", "ciel": ("ciel_4", "ciel_3"),
                                       "ciel_haut": "eau_2", "y_bandeau": 40,
                                       "neige": "ciel_4", "portee": 10},
+    # Plaine herbeuse vallonnée, rivière au loin : ciel uni, rien à garder au-dessus de l'horizon.
+    "backgrounds/loin_pl_plaine": {"base": "fond_plaine_320", "ciel": ("ciel_4",),
+                                   "ciel_haut": "ciel_1", "y_bandeau": 0,
+                                   "neige": "ciel_1", "portee": 10,
+                                   # crête lointaine bleutée, pas beige comme une dune
+                                   "remplacer": {"gris_5": "lointain_4"}},
 }
 
 
 def fond(chemin, d):
-    im = nettoyer(_brut(d["base"]))
+    im = nettoyer(_brut(d["base"]), remplacer=d.get("remplacer"))
     w, h = im.size
     px = im.load()
     nom = {v: k for k, v in _COULEURS.items()}

@@ -10,6 +10,7 @@ var _anim_depart := ""
 var usages: int = 0
 var epuise := false
 var repousse_restante := 0.0
+var restes := 0                   # cueillettes « de restes » encore possibles sur l'objet épuisé (branches d'un buisson dépouillé)
 var vie := -1.0              # durée de vie restante (feu), -1 : illimitée
 var selectionne := false : set = _set_selectionne
 
@@ -47,11 +48,24 @@ func configurer(d: Dictionary, idx: int, x: float, m: Node) -> void:
 	monde = m
 	_x_origine = x
 	position = Vector2(round(x), round(monde.hauteur_sol(x)))
-	sprite = FabriqueSprites.creer(def["sprite"])
+	var decl: Dictionary = def["sprite"]
+	# « variantes » : plusieurs feuilles possibles (ex. 20 entrées de grotte) ; le choix dérive de la
+	# graine du monde et du rang de l'objet, donc il est toujours le même pour une partie
+	if decl.has("variantes"):
+		var vs: Array = decl["variantes"]
+		decl = decl.duplicate()
+		decl["feuille"] = vs[posmod(hash([Etat.graine, idx, "variante"]), vs.size())]
+	sprite = FabriqueSprites.creer(decl)
 	if def.get("derriere", false):
 		z_index = -4   # en arrière-plan : derrière le décor, les plantes et les personnages
-		# son pied est dessiné sous le sol : on l'enfonce, le sol (devant) recouvre la base
-		position.y += float(def.get("ancrage_sol", {}).get("enfoncement_px", 0))
+		# son pied est dessiné sous le sol : on l'enfonce, le sol (devant) recouvre la base. Le seuil
+		# se cale sur le point le plus haut du sol sous l'ouverture (« seuil_px », demi-largeur) :
+		# l'ouverture, prolongée sous terre, touche alors le sol de chaque côté même en pente.
+		var an: Dictionary = def.get("ancrage_sol", {})
+		var demi_seuil := float(an.get("seuil_px", 0))
+		for k in 9:
+			position.y = minf(position.y, round(monde.hauteur_sol(x - demi_seuil + 2.0 * demi_seuil * k / 8.0)))
+		position.y += float(an.get("enfoncement_px", 0))
 	_anim_depart = sprite.animation
 	add_child(sprite)
 	if _pose_au_sol():
@@ -147,7 +161,15 @@ func est_interactif() -> bool:
 		return false
 	if abri_de != null and not abri_de.ouvert:
 		return false
-	return def.get("plan", "") == "jeu" and def.has("action") and not epuise and _peur != "cache" and dans_sa_periode() and en_saison()
+	if epuise:
+		return restes > 0 and def.get("plan", "") == "jeu"
+	return def.get("plan", "") == "jeu" and def.has("action") and _peur != "cache" and dans_sa_periode() and en_saison()
+
+
+## Bloc « epuisement.restes » : ce qu'on peut encore tirer d'un objet épuisé qui reste en place
+## (un buisson dont on a cueilli les baies donne encore des branches).
+func _restes() -> Dictionary:
+	return def.get("epuisement", {}).get("restes", {})
 
 
 ## Les plantes ne donnent qu'aux saisons listées dans « saisons_recolte ».
@@ -172,6 +194,8 @@ func libelle() -> String:
 
 
 func verifier() -> Dictionary:
+	if epuise:
+		return {"ok": restes > 0, "raison": ""}
 	if def.has("minage"):
 		var vm := Minage.verifier(self)
 		if not vm["ok"]:
@@ -181,7 +205,8 @@ func verifier() -> Dictionary:
 		return {"ok": false, "raison": req.get("message", "Impossible pour l'instant.")}
 	if req.has("technologie") and not (Technologies.etat(req["technologie"]) in req["etats"]):
 		return {"ok": false, "raison": req.get("message", "Impossible pour l'instant.")}
-	if req.has("outil") and not Etat.est_equipe(req["outil"]):
+	# l'outil demandé, ou tout autre outil équipé qui sert au même geste (filet ou hameçon pour pêcher)
+	if req.has("outil") and not Etat.est_equipe(req["outil"]) and Etat.outil_equipe_pour(str(def.get("action", ""))) == "":
 		if Etat.possede({req["outil"]: 1}):
 			Etat.essayer("echec:outil_au_sac")
 			return {"ok": false, "raison": Donnees.inventaire.get("message_outil_au_sac", "L'outil est au sac.")}
@@ -189,7 +214,7 @@ func verifier() -> Dictionary:
 	# chaque geste outillé exige un outil équipé qui sert à ce geste (data/inventaire.json)
 	var geste: String = def.get("action", "")
 	var go: Dictionary = Donnees.inventaire.get("gestes_outilles", {}).get(geste, {})
-	if not go.is_empty() and not def.has("minage") and Etat.outil_pour(geste) == "":
+	if not go.is_empty() and not def.has("minage") and Etat.outil_equipe_pour(geste) == "":
 		if Etat.possede_outil_pour(geste):
 			Etat.essayer("echec:outil_au_sac")
 			return {"ok": false, "raison": Donnees.inventaire.get("message_outil_au_sac", "L'outil est au sac.")}
@@ -207,7 +232,10 @@ func _sur_maitrise_minage(_id: String) -> void:
 
 ## Durée du geste : pour une roche, elle dépend de l'outil de minage.
 func duree_usage() -> float:
-	return float(def.get("duree_usage", 1.0)) * (Minage.facteur_duree() if def.has("minage") else 1.0)
+	if epuise and restes > 0:
+		return float(_restes().get("duree_usage", 1.0))
+	var f: float = Etat.effet_outils(str(def.get("action", "")))["duree"]
+	return float(def.get("duree_usage", 1.0)) * (Minage.facteur_duree() if def.has("minage") else 1.0) * f
 
 
 func rect_clic() -> Rect2:
@@ -216,20 +244,37 @@ func rect_clic() -> Rect2:
 	return Rect2(global_position.x - t.x / 2 - marge, global_position.y - t.y - marge, t.x + 2 * marge, t.y + 2 * marge)
 
 
+## Ce que rapporte le geste : la ressource de l'objet, multipliée par le rendement des outils
+## équipés (arrondi au-dessus), plus leurs bonus (une lance rapporte plus de viande).
+func _recolte() -> Dictionary:
+	var ef: Dictionary = Etat.effet_outils(str(def.get("action", "")))
+	var r := {}
+	for id in def.get("ressource", {}):
+		r[id] = int(ceil(int(def["ressource"][id]) * float(ef["rendement"]) - 0.001))
+	if def.has("ressource"):
+		for id in ef["bonus"]:
+			r[id] = int(r.get(id, 0)) + int(ef["bonus"][id])
+	return r
+
+
 ## Appelé quand le membre acteur_id a fini le geste.
 func agir(acteur_id: int) -> void:
 	if not est_interactif() or not verifier()["ok"]:
 		return
+	if epuise:
+		_recolter_restes()
+		return
 	Etat.retirer(def.get("cout", {}))
-	Etat.ajouter(def.get("ressource", {}))
+	var recolte := _recolte()
+	Etat.ajouter(recolte)
 	Etat.essayer("fait:" + str(def.get("action", "")))
 	Etat.appliquer_besoins(def.get("effet_besoins", {}), acteur_id)
 	if def.get("recrue", false):
 		_recruter()
 	if def.has("prolongation_s"):
 		vie += float(def["prolongation_s"]) * Technologies.modificateur(def.get("modificateur_duree", ""))
-	if def.has("ressource"):
-		Etat.dire("+ " + Donnees.texte_cout(def["ressource"]))
+	if not recolte.is_empty():
+		Etat.dire("+ " + Donnees.texte_cout(recolte))
 	if def.has("minage"):
 		Minage.coup(self)
 	var pr: Dictionary = def.get("comportement", {}).get("predateur", {})
@@ -248,9 +293,30 @@ func agir(acteur_id: int) -> void:
 		Minage.apparence(self)
 
 
+func _recolter_restes() -> void:
+	var rs := _restes()
+	var r: Dictionary = rs.get("ressource", {})
+	Etat.ajouter(r)
+	Etat.essayer("fait:restes")
+	if not r.is_empty():
+		Etat.dire("+ " + Donnees.texte_cout(r))
+	if rs.has("evenement"):
+		Etat.signaler(rs["evenement"])
+	restes -= 1
+	if restes <= 0:
+		self.selectionne = false
+
+
 func _recruter() -> void:
 	var r: Dictionary = Donnees.population["rencontre"]
-	if Etat.moyenne_besoins() >= float(r["besoins_min"]):
+	var accepte := Etat.moyenne_besoins() >= float(r["besoins_min"])
+	# une parure offerte convainc l'inconnu même quand la tribu va mal (échanges entre groupes)
+	var cadeau: String = r.get("cadeau", "")
+	if not accepte and cadeau != "" and Etat.possede({cadeau: 1}):
+		Etat.retirer({cadeau: 1})
+		Etat.essayer("fait:cadeau")
+		accepte = true
+	if accepte:
 		monde.position_arrivee = position.x
 		var id := Etat.ajouter_membre(-1)
 		Etat.dire(r["message_accueil"] % Etat.membre(id)["nom"])
@@ -264,6 +330,7 @@ func _epuiser(nouvelle_trace: bool) -> void:
 	var ep: Dictionary = def.get("epuisement", {})
 	epuise = true
 	self.selectionne = false
+	restes = int(ep.get("restes", {}).get("usages", 0)) if ep.has("animation_epuise") else 0
 	if nouvelle_trace and ep.has("trace"):
 		monde.traces.ajouter(ep["trace"], position.x)
 	if ep.has("repousse_s"):
@@ -311,6 +378,7 @@ func _process(delta: float) -> void:
 		repousse_restante -= delta
 		if repousse_restante <= 0.0:
 			epuise = false
+			restes = 0
 			usages = 0
 			visible = true
 			if sprite.sprite_frames.has_animation(_anim_depart):
@@ -645,7 +713,7 @@ func vers_dict() -> Dictionary:
 	var dort := maxf(0.0, Etat.temps_jeu - _veille_depuis) if _veille_depuis >= 0.0 else 0.0
 	var rep := maxf(0.001, repousse_restante - dort) if repousse_restante > 0.0 else repousse_restante
 	var v := maxf(0.001, vie - dort) if vie >= 0.0 else vie
-	var d := {"usages": usages, "epuise": epuise, "repousse": rep, "vie": v, "x": position.x}
+	var d := {"usages": usages, "epuise": epuise, "repousse": rep, "vie": v, "x": position.x, "restes": restes}
 	if def.has("minage"):
 		d["minage_reste"] = minage_reste
 	return d
@@ -660,6 +728,7 @@ func depuis_dict(d: Dictionary) -> void:
 	usages = int(d.get("usages", 0))
 	vie = float(d.get("vie", vie))
 	repousse_restante = float(d.get("repousse", 0.0))
+	restes = int(d.get("restes", 0))
 	minage_reste = d.get("minage_reste", {})
 	if def.has("minage"):
 		Minage.apparence(self)

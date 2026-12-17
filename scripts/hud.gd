@@ -27,6 +27,11 @@ var _cible: Node = null
 var _selection: Node = null
 var _theme: Theme
 var _maintien := false
+var _doigts := {}          # doigts posés sur l'écran (index -> position), pour le pincement
+var _pincement := false
+var _pince_ecart := 0.0
+var _pince_zoom := 0.0
+var _geste := 1.0          # pincement du pavé tactile cumulé depuis le dernier cran de zoom
 var _bouton_agir: Button
 
 
@@ -449,6 +454,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		_remplir(null)
 		return
+	if _entree_zoom(event):
+		get_viewport().set_input_as_handled()
+		return
 	# Toucher le sol et garder le doigt posé : l'humain marche vers le doigt, et s'arrête au relâché.
 	# Toucher un objet : l'humain y va et agit.
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
@@ -483,6 +491,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	elif event.is_action("agir"):
 		partie.agir_le_plus_proche()
+	elif event.is_action("zoom_plus"):
+		partie.zoomer(1)
+	elif event.is_action("zoom_moins"):
+		partie.zoomer(-1)
 	elif event.is_action("suivant"):
 		partie.selectionner_suivant()
 		maj_tribu()
@@ -498,6 +510,55 @@ func _unhandled_input(event: InputEvent) -> void:
 		partie.sauvegarder()
 	elif event.is_action("charger_vite"):
 		partie.charger()
+
+
+## Zoom de la caméra : molette (un cran = un niveau), pincement à deux doigts (zoom libre, calé sur
+## le niveau le plus proche au relâché), pincement du pavé tactile. Renvoie vrai si l'évènement est pris.
+func _entree_zoom(event: InputEvent) -> bool:
+	if event is InputEventScreenTouch:
+		if event.pressed:
+			if event.index == 0:      # premier doigt : aucun autre n'est posé (oubli d'un relâché)
+				_doigts.clear()
+			_doigts[event.index] = event.position
+		else:
+			_doigts.erase(event.index)
+		if event.pressed and _doigts.size() == 2 and _panneau == null:
+			# deuxième doigt : on zoome, et le personnage cesse de suivre le premier doigt
+			var p: Array = _doigts.values()
+			_pincement = true
+			_pince_ecart = maxf(1.0, (p[0] as Vector2).distance_to(p[1]))
+			_pince_zoom = partie.zoom_actuel()
+			if _maintien:
+				_maintien = false
+				partie.relacher()
+			return true
+		if _pincement and _doigts.size() < 2:
+			_pincement = false
+			partie.zoom_aimanter()
+			return true
+		return false
+	if event is InputEventScreenDrag and _pincement:
+		_doigts[event.index] = event.position
+		if _doigts.size() >= 2:
+			var p: Array = _doigts.values()
+			partie.zoom_libre(_pince_zoom * (p[0] as Vector2).distance_to(p[1]) / _pince_ecart)
+		return true
+	if _panneau != null:
+		return false
+	if event is InputEventMouseButton and event.pressed \
+			and event.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
+		partie.zoomer(1 if event.button_index == MOUSE_BUTTON_WHEEL_UP else -1)
+		return true
+	if event is InputEventMagnifyGesture:
+		_geste *= event.factor
+		if _geste > 1.25 or _geste < 0.8:
+			partie.zoomer(1 if _geste > 1.0 else -1)
+			_geste = 1.0
+		return true
+	# pendant un pincement, le premier doigt ne commande plus la marche
+	if _pincement and (event is InputEventMouseButton or event is InputEventMouseMotion):
+		return true
+	return false
 
 
 # ------------------------------------------------------------------ panneaux

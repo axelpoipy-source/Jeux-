@@ -91,7 +91,7 @@
       "id": "abattre_echec",
       "rubrique": "recolte",
       "titre": "Abattre un arbre",
-      "texte": "Un tronc ne cède pas à mains nues : il faut un outil tranchant en main. Taille un galet de silex, puis prends-le en main dans le sac.",
+      "texte": "Un tronc ne cède pas à mains nues : il faut un outil tranchant en main. Une fois le silex maîtrisé, taille un biface (deux silex et une pierre), puis prends-le en main dans le sac.",
       "declencheurs": [
         "echec:abattre"
       ]
@@ -373,16 +373,16 @@
       "id": "lance",
       "rubrique": "animaux",
       "titre": "Lance",
-      "texte": "La lance se jette de loin : garde-la en main pour chasser. Le galet taillé, lui, sert à abattre les arbres.",
+      "texte": "La lance se jette de loin : garde-la en main pour chasser. Le biface, lui, sert aussi à abattre les arbres.",
       "declencheurs": [
-        "signal:lance_taillee"
+        "signal:outil_emmanche"
       ]
     },
     {
       "id": "chasser_echec",
       "rubrique": "animaux",
       "titre": "Chasser",
-      "texte": "À mains nues, le gibier est trop vif. Il faut une lance en main, et de la patience : une fois le silex maîtrisé, taille-en une avec du bois et un éclat.",
+      "texte": "À mains nues, le gibier est trop vif. Il faut une arme en main (un biface d'abord, puis l'épieu durci au feu et la lance), et de la patience.",
       "declencheurs": [
         "echec:chasser"
       ]
