@@ -2,7 +2,7 @@ class_name Minage
 extends RefCounted
 ## Minage générique : tout objet dont la définition porte un bloc « minage » (data/objets/) se casse
 ## à coups d'outil. Chaque roche tire de la graine du monde son gisement (minerai et teneur, ou
-## stérile). Le rendement dépend du meilleur outil possédé (data/minage.json) : un outil de base
+## stérile). Le rendement dépend du meilleur outil équipé (data/minage.json) : un outil de base
 ## détache peu de pierre et ne sépare que les veines riches ; une veine trop pauvre part avec les
 ## gravats, sauf si un procédé connu (broyage, lavage…) la récupère sous forme de gravats à traiter.
 ## Aucune roche, aucun outil ni aucun minerai n'est écrit ici : tout vient du JSON.
@@ -101,16 +101,21 @@ static func minerai(o: Node) -> String:
 	return o.gisement.get("minerai", "")
 
 
-## Meilleur outil de minage en stock (le premier de la liste), ou {} à mains nues.
+## Meilleur outil de minage équipé (le premier de la liste qui est en main ou à la ceinture),
+## ou {} à mains nues. Un outil resté au fond du sac ne sert pas.
 static func outil() -> Dictionary:
 	for ou in Donnees.minage.get("outils", []):
-		if Etat.quantite(ou["ressource"]) > 0:
+		if Etat.est_equipe(ou["ressource"]):
 			return ou
 	return {}
 
 
 static func verifier(_o: Node) -> Dictionary:
 	if outil().is_empty():
+		for ou in Donnees.minage.get("outils", []):
+			if Etat.quantite(ou["ressource"]) > 0:
+				Etat.essayer("echec:outil_au_sac")
+				return {"ok": false, "raison": Donnees.inventaire.get("message_outil_au_sac", "L'outil est au sac.")}
 		return {"ok": false, "raison": Donnees.minage.get("message_sans_outil", "Il faut un outil.")}
 	return {"ok": true, "raison": ""}
 

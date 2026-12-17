@@ -11,7 +11,6 @@
     ],
     "agir": [
       "Space",
-      "E",
       "Enter"
     ],
     "fabriquer": [
@@ -46,6 +45,10 @@
     ],
     "courir": [
       "Shift"
+    ],
+    "inventaire": [
+      "E",
+      "I"
     ]
   },
   "noms": {
@@ -62,7 +65,8 @@
     "charger_vite": "Chargement rapide",
     "suivant": "Membre suivant",
     "aide": "Aide et astuces",
-    "courir": "Courir (avec une direction)"
+    "courir": "Courir (avec une direction)",
+    "inventaire": "Sac à dos"
   },
   "camera": {
     "note": "Suivi de la caméra par un ressort amorti : elle accélère et freine en douceur vers le personnage (lissage_s : temps de rattrapage en secondes, plus grand = plus souple), regarde un peu devant lui quand il marche (avance_px, en unités du monde, atteint en lissage_avance_s) et glisse vers un autre membre quand on change de sélection.",

@@ -1,0 +1,24 @@
+{
+  "note": "Sac à dos et équipement. Le sac s'ouvre par l'icône en haut à droite (ou la touche de l'action « inventaire »). Toucher un outil du sac le met en main ; l'outil qui était en main passe à la ceinture, celui de la ceinture retourne au sac. Toucher une case d'équipement remet l'outil au sac. Seuls les outils équipés servent (bloc « outil » des ressources : gestes, rang). Un outil nouvellement obtenu s'équipe seul s'il y a une case libre ou s'il est meilleur (rang) qu'un outil équipé du même geste.",
+  "emplacements": [
+    {
+      "id": "main",
+      "nom": "En main",
+      "icone_vide": "ui/emplacement_main.png"
+    },
+    {
+      "id": "ceinture",
+      "nom": "À la ceinture",
+      "icone_vide": "ui/emplacement_ceinture.png"
+    }
+  ],
+  "colonnes": 6,
+  "cases_min": 18,
+  "ouverture": {
+    "note": "Le sac s'ouvre en jaillissant de son icône : échelle de départ, durée, puis les cases apparaissent une à une.",
+    "duree_s": 0.24,
+    "echelle_depart": 0.35,
+    "cascade_s": 0.018
+  },
+  "message_outil_au_sac": "L'outil qu'il faut est au fond du sac : ouvre le sac et prends-le en main."
+}

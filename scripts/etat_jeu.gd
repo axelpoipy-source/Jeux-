@@ -36,6 +36,10 @@ var _ressenti: Dictionary = {}        # "id:type" -> vrai tant que l'exposition 
 var _rng := RandomNumberGenerator.new()
 # recettes de fabrication trouvées dans cette tentative (en combinant des ressources au sol)
 var recettes_connues: Dictionary = {}
+# outils équipés : emplacement (data/inventaire.json) -> id de ressource. Ils restent comptés
+# dans le stock ; seuls les outils équipés servent aux gestes (minage, pêche...).
+var equipement: Dictionary = {}
+signal equipement_change
 
 
 func nouvelle_partie(g: int) -> void:
@@ -53,6 +57,7 @@ func nouvelle_partie(g: int) -> void:
 	climat_camp = {}
 	_ressenti.clear()
 	recettes_connues.clear()
+	equipement.clear()
 	vivant = true
 	en_cours = true
 	ajouter_membre(-1)
@@ -561,6 +566,7 @@ func retirer(cout: Dictionary) -> bool:
 		inventaire[id] = quantite(id) - int(cout[id])
 		if inventaire[id] <= 0:
 			inventaire.erase(id)
+			_retirer_de_l_equipement(id)
 	inventaire_change.emit()
 	return true
 
@@ -568,7 +574,107 @@ func retirer(cout: Dictionary) -> bool:
 func ajouter(gain: Dictionary) -> void:
 	for id in gain:
 		inventaire[id] = quantite(id) + int(gain[id])
+		if int(gain[id]) > 0:
+			_equiper_si_utile(id)
 	inventaire_change.emit()
+
+
+# ------------------------------------------------------------------ équipement
+## Ids des emplacements d'outils, dans l'ordre (le premier est la main).
+func emplacements() -> Array:
+	var ids: Array = []
+	for e in Donnees.inventaire.get("emplacements", []):
+		ids.append(e["id"])
+	return ids
+
+
+func est_outil(id: String) -> bool:
+	return Donnees.ressources.get(id, {}).has("outil")
+
+
+func _rang(id: String) -> int:
+	return int(Donnees.ressources.get(id, {}).get("outil", {}).get("rang", 0))
+
+
+func _gestes(id: String) -> Array:
+	return Donnees.ressources.get(id, {}).get("outil", {}).get("gestes", [])
+
+
+func est_equipe(id: String) -> bool:
+	return id in equipement.values() and quantite(id) > 0
+
+
+## Emplacement où est un outil, "" s'il est au sac.
+func emplacement_de(id: String) -> String:
+	for e in equipement:
+		if equipement[e] == id:
+			return e
+	return ""
+
+
+## Prendre un outil en main : l'outil en main glisse à la ceinture (emplacement suivant), et
+## ainsi de suite ; le dernier retourne au sac. Un outil déjà équipé remonte en main.
+func equiper(id: String) -> void:
+	if not est_outil(id) or quantite(id) <= 0:
+		return
+	var ordre := emplacements()
+	if ordre.is_empty():
+		return
+	var portes: Array = [id]
+	for e in ordre:
+		var o: String = equipement.get(e, "")
+		if o != "" and o != id:
+			portes.append(o)
+	equipement.clear()
+	for i in mini(ordre.size(), portes.size()):
+		equipement[ordre[i]] = portes[i]
+	essayer("fait:equiper")
+	equipement_change.emit()
+
+
+## Remettre au sac l'outil d'un emplacement.
+func desequiper(emplacement: String) -> void:
+	if equipement.erase(emplacement):
+		equipement_change.emit()
+
+
+func _retirer_de_l_equipement(id: String) -> void:
+	var e := emplacement_de(id)
+	if e != "":
+		equipement.erase(e)
+		equipement_change.emit()
+
+
+## Un outil qu'on vient d'obtenir s'équipe seul s'il reste une case libre, ou s'il vaut mieux
+## qu'un outil équipé servant au même geste (il prend sa place).
+func _equiper_si_utile(id: String) -> void:
+	if not est_outil(id) or emplacement_de(id) != "":
+		return
+	for e in emplacements():
+		if equipement.get(e, "") == "":
+			equipement[e] = id
+			equipement_change.emit()
+			return
+	for e in emplacements():
+		var o: String = equipement[e]
+		var commun := false
+		for g in _gestes(id):
+			if g in _gestes(o):
+				commun = true
+		if commun and _rang(id) > _rang(o):
+			equipement[e] = id
+			equipement_change.emit()
+			return
+
+
+## Le meilleur outil équipé pour un geste (id de ressource), "" s'il n'y en a pas.
+func outil_pour(geste: String) -> String:
+	var meilleur := ""
+	for e in equipement:
+		var id: String = equipement[e]
+		if quantite(id) > 0 and geste in _gestes(id) and (meilleur == "" or _rang(id) > _rang(meilleur)):
+			meilleur = id
+	return meilleur
 
 
 func appliquer_besoins(effet: Dictionary, membre_id: int) -> void:
@@ -604,7 +710,7 @@ func vers_dict() -> Dictionary:
 	return {"graine": graine, "temps_jeu": temps_jeu, "inventaire": inventaire.duplicate(),
 		"membres": membres.duplicate(true), "prochain_id": prochain_id, "attente_naissance": _attente_naissance,
 		"gestion_tribu": gestion_tribu, "etat_tribu": etat_tribu, "jour": jour,
-		"recettes_connues": recettes_connues.keys()}
+		"recettes_connues": recettes_connues.keys(), "equipement": equipement.duplicate()}
 
 
 func depuis_dict(d: Dictionary) -> void:
@@ -625,6 +731,15 @@ func depuis_dict(d: Dictionary) -> void:
 	recettes_connues.clear()
 	for id in d.get("recettes_connues", []):
 		recettes_connues[str(id)] = true
+	equipement.clear()
+	for e in d.get("equipement", {}):
+		if quantite(str(d["equipement"][e])) > 0:
+			equipement[str(e)] = str(d["equipement"][e])
+	# une ancienne sauvegarde n'a pas d'équipement : les outils du stock se rangent seuls
+	if not d.has("equipement"):
+		for id in inventaire:
+			_equiper_si_utile(id)
+	equipement_change.emit()
 	vivant = true
 	en_cours = true
 	inventaire_change.emit()

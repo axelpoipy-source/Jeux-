@@ -7,7 +7,10 @@ var partie: Node = null
 
 var _racine: Control
 var _besoins: Control
-var _stock: HBoxContainer
+var _bouton_sac: Button          # sac à dos : ouvre l'inventaire, montre l'outil en main
+var _sac_outil: TextureRect
+var _total_sac := 0
+var _sac_nom := ""               # nom de la dernière chose touchée dans le sac
 var _tribu: Label
 var _bulle: Button              # bulle « Aide et astuces » : les messages y sont rangés
 var _bulle_compte: Label
@@ -53,12 +56,8 @@ func _ready() -> void:
 	_besoins.draw.connect(_dessiner_besoins)
 	_racine.add_child(_besoins)
 
-	# stock : une icône par ressource et son nombre, sans libellé (le nom s'affiche au survol)
-	_stock = HBoxContainer.new()
+	# le stock n'encombre plus l'écran : il est rangé dans le sac à dos (bouton en haut à droite)
 	var bas_besoins := 8.0 + LIGNE_BESOIN * Donnees.besoins.size()
-	_stock.position = Vector2(6, bas_besoins + 12.0)
-	_stock.add_theme_constant_override("separation", 6)
-	_racine.add_child(_stock)
 
 	_tribu = Label.new()
 	_tribu.position = Vector2(6, bas_besoins)
@@ -76,6 +75,15 @@ func _ready() -> void:
 	_ajouter_bouton("fabriquer", "fabriquer", func(): basculer("fabriquer"))
 	_ajouter_bouton("manger", "manger", func(): partie.manger())
 	_bouton_vitesse = _ajouter_bouton("vitesse", "vitesse", func(): partie.changer_vitesse(); _maj_vitesse())
+	_bouton_sac = _ajouter_bouton("sac", "inventaire", func(): basculer("sac"))
+	_bouton_sac.custom_minimum_size = Vector2(26, 22)
+	# l'outil en main, en petit dans le coin du sac
+	_sac_outil = TextureRect.new()
+	_sac_outil.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
+	_sac_outil.size = Vector2(10, 10)
+	_sac_outil.position = Vector2(16, 12)
+	_sac_outil.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_bouton_sac.add_child(_sac_outil)
 	_ajouter_bouton("menu", "menu", func(): basculer("menu"))
 
 	# grand bouton d'action, sous le pouce droit
@@ -114,6 +122,7 @@ func _ready() -> void:
 	Etat.astuce_debloquee.connect(_sur_astuce)
 	Etat.recette_decouverte.connect(_sur_recette)
 	Etat.inventaire_change.connect(_maj_stock)
+	Etat.equipement_change.connect(_maj_stock)
 	Etat.besoins_change.connect(_besoins.queue_redraw)
 	Technologies.progression_changee.connect(_rafraichir_panneau)
 	Technologies.technologie_eclairee.connect(func(_id): _clignoter_bouton(0))
@@ -283,16 +292,25 @@ func _dessiner_tribu() -> void:
 	_besoins.draw_string(police, Vector2(0, 2 * LIGNE_BESOIN + 8), "Jour %d" % (Etat.jour + 1), HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Donnees.couleur("ciel_3"))
 
 
+## Le sac suit le stock : il montre l'outil en main et sautille quand il se remplit.
 func _maj_stock() -> void:
-	for c in _stock.get_children():
-		c.queue_free()
-	var ids := Etat.inventaire.keys()
-	ids.sort()
-	var stock := {}
-	for id in ids:
-		if int(Etat.inventaire[id]) > 0:
-			stock[id] = Etat.inventaire[id]
-	_rangee_ressources(_stock, stock)
+	var main := ""
+	var ordre := Etat.emplacements()
+	if not ordre.is_empty():
+		main = Etat.equipement.get(ordre[0], "")
+	var chemin := Donnees.icone_ressource(main) if main != "" else ""
+	_sac_outil.texture = Donnees.texture(chemin) if chemin != "" else null
+	var total := 0
+	for id in Etat.inventaire:
+		total += maxi(0, int(Etat.inventaire[id]))
+	if total > _total_sac and _panneau_nom != "sac" and is_inside_tree():
+		_bouton_sac.pivot_offset = _bouton_sac.size / 2
+		var tw := create_tween()
+		tw.tween_property(_bouton_sac, "scale", Vector2(1.18, 1.18), 0.08)
+		tw.tween_property(_bouton_sac, "scale", Vector2.ONE, 0.14).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	_total_sac = total
+	if _panneau_nom == "sac":
+		_rafraichir_panneau()
 
 
 ## Rangée visuelle de ressources : icône + nombre pour chacune (le nom en infobulle).
@@ -456,6 +474,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		basculer("fabriquer")
 	elif event.is_action("aide"):
 		basculer("aide")
+	elif event.is_action("inventaire"):
+		basculer("sac")
 	elif _panneau != null:
 		return
 	elif event.is_action("agir"):
@@ -479,7 +499,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 # ------------------------------------------------------------------ panneaux
 func basculer(nom: String) -> void:
-	if not (nom in ["arbre", "fabriquer", "livre", "menu", "aide", "commandes"]):
+	if not (nom in ["arbre", "fabriquer", "livre", "menu", "aide", "commandes", "sac"]):
 		return
 	if _panneau_nom == nom:
 		fermer_panneau()
@@ -488,7 +508,9 @@ func basculer(nom: String) -> void:
 
 
 func fermer_panneau() -> void:
-	if _panneau:
+	if _panneau and _panneau_nom == "sac":
+		_animer_fermeture_sac(_panneau)
+	elif _panneau:
 		_panneau.queue_free()
 	_panneau = null
 	_panneau_nom = ""
@@ -505,13 +527,18 @@ func _ouvrir(nom: String, arg = null) -> void:
 	# l'atelier (plein écran, cadre de branches) et le livre (couverture ornée) n'ont pas de cadre de cuir
 	if nom in ["fabriquer", "livre"]:
 		_panneau.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
+	elif nom == "sac":
+		_panneau.add_theme_stylebox_override("panel", _style_sac())
+		_panneau.modulate.a = 0.0      # invisible le temps d'être mis en place, puis jaillit du sac
 	_racine.add_child(_panneau)
 	get_tree().paused = true
 	_remplir(arg)
+	if nom == "sac":
+		_animer_ouverture_sac()
 
 
 func _rafraichir_panneau() -> void:
-	if _panneau and _panneau_nom == "arbre":
+	if _panneau and _panneau_nom in ["arbre", "sac"]:
 		_remplir(null)
 	elif _panneau and _panneau_nom == "savoir":
 		_remplir(_panneau_arg)
@@ -544,6 +571,8 @@ func _remplir(arg) -> void:
 			_remplir_defaite(boite, arg)
 		"tutoriel":
 			_remplir_tutoriel(boite, int(arg if arg != null else 0))
+		"sac":
+			_remplir_sac(boite)
 	_panneau.reset_size()
 	await get_tree().process_frame
 	if is_instance_valid(_panneau):
@@ -719,6 +748,221 @@ func icone_produit(r: Dictionary) -> Texture2D:
 
 
 var _recettes_neuves: Dictionary = {}
+
+
+# ------------------------------------------------------------------ sac à dos
+## Panneau du sac : peau épaisse à cordelette tressée et disques d'os aux coins (9 tranches).
+func _style_sac() -> StyleBoxTexture:
+	var s := StyleBoxTexture.new()
+	s.texture = Donnees.texture("ui/sac_panneau.png")
+	s.set_texture_margin_all(14)
+	s.axis_stretch_horizontal = StyleBoxTexture.AXIS_STRETCH_MODE_TILE_FIT
+	s.axis_stretch_vertical = StyleBoxTexture.AXIS_STRETCH_MODE_TILE_FIT
+	s.set_content_margin_all(15)
+	return s
+
+
+## Case cousue d'inventaire ; « choisie » = liseré clair (outil équipé).
+func _style_case(choisie: bool) -> StyleBoxTexture:
+	var s := StyleBoxTexture.new()
+	s.texture = Donnees.texture("ui/sac_case_choisie.png" if choisie else "ui/sac_case.png")
+	s.set_texture_margin_all(4)
+	s.axis_stretch_horizontal = StyleBoxTexture.AXIS_STRETCH_MODE_TILE_FIT
+	s.axis_stretch_vertical = StyleBoxTexture.AXIS_STRETCH_MODE_TILE_FIT
+	s.set_content_margin_all(2)
+	return s
+
+
+## Une case : bouton plat à fond cousu, icône centrée, nombre en bas à droite.
+func _case_sac(icone: Texture2D, nombre: int, choisie: bool, taille: float, action: Callable) -> Button:
+	var b := Button.new()
+	b.custom_minimum_size = Vector2(taille, taille)
+	b.focus_mode = Control.FOCUS_NONE
+	var normal := _style_case(choisie)
+	for etat in ["normal", "hover", "pressed", "disabled", "focus"]:
+		var st: StyleBoxTexture = normal.duplicate()
+		if etat == "hover":
+			st.modulate_color = Color(1.2, 1.15, 1.05)
+		elif etat == "pressed":
+			st.modulate_color = Color(0.85, 0.85, 0.9)
+		b.add_theme_stylebox_override(etat, st)
+	if icone:
+		var ic := TextureRect.new()
+		ic.texture = icone
+		ic.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
+		ic.set_anchors_preset(Control.PRESET_FULL_RECT)
+		ic.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		b.add_child(ic)
+	if nombre > 1:
+		var l := Label.new()
+		l.text = str(nombre)
+		l.add_theme_font_size_override("font_size", 8)
+		l.position = Vector2(taille - 2 - 5 * str(nombre).length(), taille - 10)
+		l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		b.add_child(l)
+	if action.is_valid():
+		b.pressed.connect(action)
+	else:
+		b.disabled = true
+	return b
+
+
+## Ordre du sac : outils, puis vivres, vêtements, matériaux ; par nom dans chaque groupe.
+func _ordre_sac(a: String, b: String) -> bool:
+	var ga := _groupe_sac(a)
+	var gb := _groupe_sac(b)
+	if ga != gb:
+		return ga < gb
+	return Donnees.nom_ressource(a) < Donnees.nom_ressource(b)
+
+
+func _groupe_sac(id: String) -> int:
+	var r: Dictionary = Donnees.ressources.get(id, {})
+	if r.has("outil"):
+		return 0
+	if r.has("aliment"):
+		return 1
+	if r.has("vetement"):
+		return 2
+	return 3
+
+
+## Grille d'inventaire réutilisable (sac, atelier de fabrication) : une case cousue par ressource
+## possédée, complétée de cases vides. au_toucher(id) est appelé au toucher d'une case ;
+## quantite(id) donne le nombre affiché (le stock par défaut). Chaque case porte l'id en meta
+## « ressource ».
+func grille_inventaire(parent: Control, au_toucher: Callable, quantite: Callable = Callable(), colonnes := -1) -> GridContainer:
+	var reglage: Dictionary = Donnees.inventaire
+	if colonnes <= 0:
+		colonnes = int(reglage.get("colonnes", 6))
+	var grille := GridContainer.new()
+	grille.columns = colonnes
+	grille.add_theme_constant_override("h_separation", 2)
+	grille.add_theme_constant_override("v_separation", 2)
+	parent.add_child(grille)
+	var ids: Array = []
+	for id in Etat.inventaire:
+		var n: int = quantite.call(id) if quantite.is_valid() else Etat.quantite(id)
+		if n > 0:
+			ids.append(id)
+	ids.sort_custom(_ordre_sac)
+	for id in ids:
+		var n: int = quantite.call(id) if quantite.is_valid() else Etat.quantite(id)
+		var chemin := Donnees.icone_ressource(id)
+		var c := _case_sac(Donnees.texture(chemin) if chemin != "" else null, n, Etat.est_equipe(id), 20, au_toucher.bind(id))
+		c.tooltip_text = Donnees.nom_ressource(id)
+		c.set_meta("ressource", id)
+		grille.add_child(c)
+	var total := maxi(int(reglage.get("cases_min", 18)), ids.size())
+	total = int(ceil(total / float(colonnes))) * colonnes
+	for i in total - ids.size():
+		grille.add_child(_case_sac(null, 0, false, 20, Callable()))
+	return grille
+
+
+func _remplir_sac(boite: Control) -> void:
+	# en-tête : le sac, et les baguettes croisées pour le refermer
+	var tete := HBoxContainer.new()
+	boite.add_child(tete)
+	var ic := TextureRect.new()
+	ic.texture = Donnees.texture("ui/icone_sac.png")
+	ic.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
+	tete.add_child(ic)
+	var nom := Label.new()
+	nom.text = _sac_nom
+	nom.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	nom.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	nom.add_theme_color_override("font_color", Donnees.couleur("sable_3"))
+	tete.add_child(nom)
+	var fermer := Button.new()
+	fermer.icon = Donnees.texture("ui/icone_fermer.png")
+	fermer.flat = true
+	fermer.focus_mode = Control.FOCUS_NONE
+	fermer.custom_minimum_size = Vector2(14, 14)
+	fermer.tooltip_text = "Refermer le sac"
+	fermer.pressed.connect(fermer_panneau)
+	tete.add_child(fermer)
+	boite.add_child(_motif("ui/sac_frise.png", Vector2(0, 6)))
+
+	var corps := HBoxContainer.new()
+	corps.add_theme_constant_override("separation", 6)
+	boite.add_child(corps)
+	# équipement : la main, puis la ceinture ; toucher une case remet l'outil au sac
+	var equip := VBoxContainer.new()
+	equip.add_theme_constant_override("separation", 4)
+	corps.add_child(equip)
+	for e in Donnees.inventaire.get("emplacements", []):
+		var id: String = Etat.equipement.get(e["id"], "")
+		var tex: Texture2D = null
+		if id != "" and Donnees.icone_ressource(id) != "":
+			tex = Donnees.texture(Donnees.icone_ressource(id))
+		elif e.has("icone_vide"):
+			tex = Donnees.texture(e["icone_vide"])
+		var empl: String = e["id"]
+		var c := _case_sac(tex, 0, id != "", 28, func(): _sac_nom = ""; Etat.desequiper(empl))
+		c.tooltip_text = "%s : %s" % [e.get("nom", empl), Donnees.nom_ressource(id)] if id != "" else str(e.get("nom", empl))
+		if id == "":
+			c.disabled = true
+		equip.add_child(c)
+	corps.add_child(_motif("ui/sac_cordon.png", Vector2(4, 0)))
+	grille_inventaire(corps, _toucher_sac)
+
+
+## Motif d'ornement répété (frise, cordon) sur toute la longueur disponible.
+func _motif(chemin: String, taille_min: Vector2) -> TextureRect:
+	var m := TextureRect.new()
+	m.texture = Donnees.texture(chemin)
+	m.stretch_mode = TextureRect.STRETCH_TILE
+	m.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	m.custom_minimum_size = taille_min
+	m.size_flags_vertical = Control.SIZE_FILL
+	m.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return m
+
+
+## Toucher dans le sac : un outil se prend en main, autre chose montre seulement son nom.
+func _toucher_sac(id: String) -> void:
+	_sac_nom = Donnees.nom_ressource(id)
+	if Etat.est_outil(id):
+		Etat.equiper(id)
+	else:
+		_rafraichir_panneau()
+
+
+## Le sac jaillit de son icône : il grandit depuis elle avec un léger rebond, puis ses cases
+## apparaissent une à une.
+func _animer_ouverture_sac() -> void:
+	var p := _panneau
+	await get_tree().process_frame
+	await get_tree().process_frame
+	if not is_instance_valid(p) or p != _panneau:
+		return
+	var o: Dictionary = Donnees.inventaire.get("ouverture", {})
+	var duree := float(o.get("duree_s", 0.24))
+	var depart := float(o.get("echelle_depart", 0.35))
+	var sac_centre := _bouton_sac.get_global_rect().get_center()
+	p.pivot_offset = (sac_centre - p.position).clamp(Vector2.ZERO, p.size)
+	p.scale = Vector2(depart, depart)
+	var tw := create_tween().set_parallel()
+	tw.tween_property(p, "modulate:a", 1.0, duree * 0.6)
+	tw.tween_property(p, "scale", Vector2.ONE, duree).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	var pas := float(o.get("cascade_s", 0.018))
+	var i := 0
+	for c in p.find_children("*", "Button", true, false):
+		if c.get_parent() is GridContainer or c.get_parent() is VBoxContainer:
+			c.modulate.a = 0.0
+			tw.tween_property(c, "modulate:a", 1.0, 0.12).set_delay(duree * 0.4 + pas * i)
+			i += 1
+
+
+func _animer_fermeture_sac(p: Control) -> void:
+	var sac_centre := _bouton_sac.get_global_rect().get_center()
+	p.pivot_offset = (sac_centre - p.position).clamp(Vector2.ZERO, p.size)
+	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var tw := create_tween().set_parallel()
+	tw.tween_property(p, "scale", Vector2(0.3, 0.3), 0.13).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tw.tween_property(p, "modulate:a", 0.0, 0.13)
+	tw.chain().tween_callback(p.queue_free)
 var _icones_objets: Dictionary = {}
 
 
