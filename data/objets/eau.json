@@ -25,7 +25,8 @@
       "requiert": {
         "debloque": "eau_de_mer_potable",
         "message": "L'eau de mer est salée : elle donne encore plus soif. Cherche une rivière, un lac ou une mare."
-      }
+      },
+      "priorite_action": -1
     },
     {
       "id": "cascade",
@@ -53,7 +54,8 @@
         "eau": 100
       },
       "evenement": "eau_bue",
-      "portee_action_px": 24
+      "portee_action_px": 24,
+      "priorite_action": -1
     },
     {
       "id": "source_chaude",

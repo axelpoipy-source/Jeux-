@@ -61,6 +61,9 @@ func nouvelle_partie(g: int) -> void:
 	vivant = true
 	en_cours = true
 	ajouter_membre(-1)
+	# le fondateur est le héros : la seule feuille qui a tous les gestes (data/population.json)
+	if _pop().has("variante_fondateur"):
+		membres[0]["variante"] = int(_pop()["variante_fondateur"])
 	inventaire_change.emit()
 	besoins_change.emit()
 
@@ -602,6 +605,14 @@ func _gestes(id: String) -> Array:
 
 func est_equipe(id: String) -> bool:
 	return id in equipement.values() and quantite(id) > 0
+
+
+## Un outil pour ce geste est-il dans le stock (équipé ou au sac) ?
+func possede_outil_pour(geste: String) -> bool:
+	for id in inventaire:
+		if geste in _gestes(id) and quantite(id) > 0:
+			return true
+	return false
 
 
 ## Emplacement où est un outil, "" s'il est au sac.

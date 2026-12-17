@@ -218,6 +218,9 @@ def feuille(chemin, d):
             sortie.alpha_composite(case, (i * cw, j * ch))
     sortie.save(os.path.join(ASSETS, chemin))
     print("%s : %dx%d, cadre %dx%d px (%dx%d u)" % (chemin, sortie.width, sortie.height, cw, ch, cw // 2, ch // 2))
+    if chemin == "sprites/humain.png":
+        import anim_lancer  # ligne « lancer » retouchée à la main à partir de « chasser »
+        anim_lancer.main(os.path.join(ASSETS, chemin))
 
 
 def arbre(chemin, d):

@@ -197,6 +197,28 @@
         "props/atelier/coquillages_1.png",
         "props/atelier/coquillages_2.png"
       ]
+    },
+    "galet_taille": {
+      "nom": "galet taillé",
+      "description": "Galet dont quelques coups ont fait un tranchant : il coupe le bois et la viande. Le plus vieil outil connu (2,6 millions d'années, Oldowayen).",
+      "icone": "ui/ressources/galet_taille.png",
+      "outil": {
+        "gestes": [
+          "abattre"
+        ],
+        "rang": 1
+      }
+    },
+    "lance": {
+      "nom": "lance",
+      "description": "Longue perche de bois dur à la pointe durcie au feu ou affûtée à l'éclat : on la lance sur le gibier (lances de Schöningen, 300 000 ans).",
+      "icone": "ui/ressources/lance.png",
+      "outil": {
+        "gestes": [
+          "chasser"
+        ],
+        "rang": 1
+      }
     }
   }
 }

@@ -227,6 +227,21 @@ def argile(t):
     t.ligne((6, 13), (12, 14), "terre_3")
 
 
+def galet_taille(t):
+    t.ellipse(10, 11, 7, 5.5, "pierre_1")               # galet roulé
+    t.ellipse(9, 10, 5, 3.5, "pierre_2")
+    t.poly([(13, 6), (18, 9), (17, 15), (13, 15)], "nuit_2")   # enlèvements : le tranchant
+    t.ligne((14, 7), (17, 14), "ciel_3")
+    t.px(7, 9, "ciel_4")
+
+
+def lance(t):
+    t.membre((2, 18), (15, 5), 0.8, 0.8, "terre_3")      # hampe
+    t.poly([(14, 6), (18, 2), (16, 7)], "pierre_2")      # pointe affûtée
+    t.ligne((15, 5), (17, 3), "ciel_4")
+    t.rect(13, 6, 14, 7, "terre_4")
+
+
 def radeau(t):
     for k in range(5):
         x = 3 + k * 3
@@ -263,7 +278,7 @@ ICONES = {
     "poisson_grille": poisson_grille, "coquillages": coquillages, "harpon": harpon, "ocre": ocre,
     "gravats_ocre": gravats_ocre, "pierre": pierre, "andouiller": andouiller,
     "percuteur": percuteur, "pic_pierre": pic_pierre, "pic_andouiller": pic_andouiller,
-    "radeau": radeau, "pirogue": pirogue, "pot": pot, "malachite": malachite, "argile": argile,
+    "radeau": radeau, "pirogue": pirogue, "pot": pot, "galet_taille": galet_taille, "lance": lance, "malachite": malachite, "argile": argile,
 }
 
 

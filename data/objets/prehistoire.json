@@ -693,7 +693,8 @@
         "eau": 100
       },
       "evenement": "eau_bue",
-      "note": "Invisible : on boit au bord de l'eau elle-même (rivière, gué, mare, lac). Posé par le générateur à chaque rive."
+      "note": "Invisible : on boit au bord de l'eau elle-même (rivière, gué, mare, lac). Posé par le générateur à chaque rive.",
+      "priorite_action": -1
     },
     {
       "id": "feu_camp",
@@ -2334,6 +2335,30 @@
           "frames": 7,
           "fps": 32,
           "pas_px": 23
+        },
+        "lancer": {
+          "ligne": 12,
+          "frames": 8,
+          "fps": 12,
+          "boucle": false,
+          "projectile": {
+            "note": "La lance part de la main à l'image « image » et vole vers la bête visée (scripts/humain.gd). Longueur et main en unités du monde, vitesse en unités par seconde.",
+            "image": 3,
+            "main": [
+              8,
+              -20
+            ],
+            "longueur": 26,
+            "vitesse": 260,
+            "fleche_max": 10,
+            "plantee_s": 0.6,
+            "effacement_s": 0.3,
+            "couleurs": {
+              "hampe": "terre_3",
+              "contour": "nuit_1",
+              "pointe": "pierre_2"
+            }
+          }
         }
       }
     },
@@ -2343,18 +2368,21 @@
       "vitesse_facteur": 0.8
     },
     "gestes": {
-      "_doc": "Animation jouée selon l'objet touché : clé = identifiant, catégorie ou action de l'objet (dans cet ordre) ; « recette » pour la fabrication. Une animation absente de la feuille d'un membre est remplacée par « action » (ramasser au sol).",
+      "_doc": "Animation jouée selon l'objet touché : clé = identifiant, catégorie ou action de l'objet (dans cet ordre) ; « recette » pour la fabrication. Une animation absente de la feuille d'un membre est remplacée par « action » (ramasser au sol). « _repli » : animation de remplacement pour un membre dont la feuille n'a pas la première (lancer → chasser).",
       "ramasser": "action",
       "champignon": "action",
       "cueillir": "cueillir",
       "fruitier": "cueillir_haut",
       "abattre": "abattre",
       "miner": "miner",
-      "chasser": "chasser",
+      "chasser": "lancer",
       "pecher": "pecher",
       "tailler": "tailler",
       "boire": "boire",
-      "recette": "tailler"
+      "recette": "tailler",
+      "_repli": {
+        "lancer": "chasser"
+      }
     },
     "course": {
       "_doc": "Course (Maj + direction, ou double appui) : vitesse multipliée, besoins qui baissent plus vite.",
