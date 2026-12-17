@@ -54,7 +54,7 @@ func agir_sur_type(id: String) -> bool:
 func recette(id: String) -> void:
 	for r in root.get_node("Donnees").recettes:
 		if r["id"] == id:
-			p.fabriquer(r)
+			p.combiner(r["cout"])
 	await attendre_geste()
 
 

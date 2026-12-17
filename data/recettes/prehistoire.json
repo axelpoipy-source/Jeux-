@@ -41,12 +41,7 @@
       },
       "duree": 3.0,
       "pres_de": "feu_camp",
-      "evenement": "repas_cuisine",
-      "decouverte": {
-        "evenements": [
-          "feu_allume"
-        ]
-      }
+      "evenement": "repas_cuisine"
     },
     {
       "id": "tanner_peau",
@@ -139,12 +134,7 @@
       },
       "duree": 3.0,
       "pres_de": "feu_camp",
-      "evenement": "repas_cuisine",
-      "decouverte": {
-        "evenements": [
-          "feu_allume"
-        ]
-      }
+      "evenement": "repas_cuisine"
     },
     {
       "id": "peindre_paroi",

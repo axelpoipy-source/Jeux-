@@ -50,3 +50,8 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 - Les animaux, la tribu (hors héros) sont dessinés par outils/faune.py et outils/etres.py (moteur outils/art_detail.py). Le héros, l'aurochs, le cerf, la biche et le loup viennent de PixelLab : le style du moteur est aligné (contour nuit_1, modelé en 5 tons) mais reste plus simple.
 - Oiseaux en vol : les ailes en battement sont vues de profil « un peu par-dessous » ; le plané montre les ailes levées en V. À reprendre si un vol plus naturel est voulu.
 - Les tenues de la tribu suivent les vêtements du stock (pagne, vêtement chaud, vêtement léger), mais le héros PixelLab n'a qu'une feuille : sa tenue ne change pas encore.
+
+## Atelier de fabrication (17/12)
+- Les produits sans dessin « au_sol » (outils, vêtements, pot, radeau, pirogue) s'affichent sur la peau et dans le livre avec leur petite icône et un « ×n » : à dessiner en grand comme les matières premières.
+- La peau tendue de l'atelier est la même à tous les âges : prévoir natte, puis toile tissée, selon l'âge.
+- Au plus 6 ressources différentes sur la peau à la fois (6 emplacements), 8 pièces dessinées par tas.

@@ -479,7 +479,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 # ------------------------------------------------------------------ panneaux
 func basculer(nom: String) -> void:
-	if not (nom in ["arbre", "fabriquer", "menu", "aide", "commandes"]):
+	if not (nom in ["arbre", "fabriquer", "livre", "menu", "aide", "commandes"]):
 		return
 	if _panneau_nom == nom:
 		fermer_panneau()
@@ -508,7 +508,7 @@ func _ouvrir(nom: String, arg = null) -> void:
 
 
 func _rafraichir_panneau() -> void:
-	if _panneau and _panneau_nom in ["arbre", "fabriquer"]:
+	if _panneau and _panneau_nom == "arbre":
 		_remplir(null)
 	elif _panneau and _panneau_nom == "savoir":
 		_remplir(_panneau_arg)
@@ -525,6 +525,8 @@ func _remplir(arg) -> void:
 			_remplir_arbre(boite)
 		"fabriquer":
 			_remplir_fabriquer(boite)
+		"livre":
+			_remplir_livre(boite)
 		"fiche":
 			_remplir_fiche(boite, arg)
 		"savoir":
@@ -653,71 +655,78 @@ func _remplir_savoir(boite: Control, id: String) -> void:
 	_bouton(boite, "Retour à l'arbre", func(): _ouvrir("arbre"))
 
 
-## Fabriquer : les recettes se découvrent en jouant. Une recette découverte se lit en icônes
-## (ingrédients, lieu, ce qu'on obtient) ; une recette pressentie reste en silhouette avec des
-## « ? » pour les ingrédients jamais eus en main ; une recette dont on n'a rien vu est cachée.
+## Fabriquer : l'atelier (sol + stock, on combine) et le livre des recettes trouvées.
+const ScAtelier := preload("res://scripts/atelier.gd")
+const ScLivre := preload("res://scripts/livre_recettes.gd")
+var sol_atelier: Dictionary = {}   # ressources posées au sol de l'atelier (réservées, pas retirées)
+var _double_livre := 0
+
+
 func _remplir_fabriquer(boite: Control) -> void:
-	var connues: Array = partie.recettes_visibles()
-	var entrevues: Array = partie.recettes_entrevues()
-	var tete := HBoxContainer.new()
-	boite.add_child(tete)
-	_titre(tete, "Fabriquer")
-	var compte := _ligne(tete, "%d / %d" % [connues.size(), connues.size() + entrevues.size()], "ciel_2", 40)
-	compte.tooltip_text = "Recettes découvertes"
-	if connues.is_empty() and entrevues.is_empty():
-		_ligne(boite, "?", "pierre_2", 40).tooltip_text = "Ramasse, explore : les recettes se découvrent."
-	for r in connues:
-		var v: Dictionary = partie.verifier_recette(r)
-		var ligne := HBoxContainer.new()
-		ligne.add_theme_constant_override("separation", 4)
-		boite.add_child(ligne)
-		var b := _bouton(ligne, r["nom"], func(): fermer_panneau(); partie.fabriquer(r), v["ok"])
-		b.custom_minimum_size = Vector2(110, 18)
-		b.add_theme_font_size_override("font_size", 9)
-		var ic := _icone_produit(r)
-		if ic:
-			b.icon = ic
-		if _recettes_neuves.has(r["id"]):
-			b.modulate = Donnees.couleur("ciel_3")
-		# ce qu'il faut, en icônes, puis le lieu où le faire
-		_rangee_ressources(ligne, r.get("cout", {}), "ciel_2" if v["ok"] else "pierre_2")
-		_icone_lieu(ligne, r)
-		if not v["ok"]:
-			b.tooltip_text = v["raison"]
-	for r in entrevues:
-		var ligne := HBoxContainer.new()
-		ligne.add_theme_constant_override("separation", 4)
-		boite.add_child(ligne)
-		var b := _bouton(ligne, "?", func(): pass, false)
-		b.custom_minimum_size = Vector2(110, 18)
-		b.tooltip_text = "Recette pas encore découverte"
-		var ic := _icone_produit(r)
-		if ic:
-			b.icon = ic
-			b.add_theme_color_override("icon_disabled_color", Color(0, 0, 0, 0.75))
-		var vus := {}
-		var inconnus := 0
-		for id in Etat.ingredients_decouverte(r):
-			if Etat.ressources_vues.has(id):
-				vus[id] = r.get("cout", {}).get(id, 1)
-			else:
-				inconnus += 1
-		_rangee_ressources(ligne, vus, "pierre_2")
-		for i in inconnus:
-			_ligne(ligne, "?", "pierre_2", 8)
+	var a := ScAtelier.new()
+	a.name = "Atelier"
+	boite.add_child(a)
+	a.construire(self, partie, sol_atelier)
+
+
+func _remplir_livre(boite: Control) -> void:
+	var l := ScLivre.new()
+	l.name = "Livre"
+	boite.add_child(l)
+	l.construire(self, partie.recettes_visibles(), _double_livre)
 	_recettes_neuves.clear()
-	_bouton(boite, "Fermer", fermer_panneau)
+	var bas := HBoxContainer.new()
+	bas.alignment = BoxContainer.ALIGNMENT_CENTER
+	boite.add_child(bas)
+	var retour := Button.new()
+	retour.icon = Donnees.texture("ui/icone_fabriquer.png")
+	retour.tooltip_text = "Retour à l'atelier"
+	retour.custom_minimum_size = Vector2(30, 20)
+	retour.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	retour.focus_mode = Control.FOCUS_NONE
+	retour.pressed.connect(func(): _double_livre = l.double; _ouvrir("fabriquer"))
+	bas.add_child(retour)
+
+
+func ouvrir_livre() -> void:
+	_ouvrir("livre")
+
+
+## Depuis le livre : pose les ingrédients d'une recette au sol de l'atelier.
+func preparer_recette(r: Dictionary) -> void:
+	var l := _panneau.find_child("Livre", true, false) if _panneau else null
+	if l:
+		_double_livre = l.double
+	sol_atelier.clear()
+	for id in r.get("cout", {}):
+		sol_atelier[id] = mini(int(r["cout"][id]), Etat.quantite(id))
+	_ouvrir("fabriquer")
+
+
+func recettes_neuves() -> Dictionary:
+	return _recettes_neuves
+
+
+func rangee_ressources(parent: Control, quantites: Dictionary, couleur := "ciel_4") -> HBoxContainer:
+	return _rangee_ressources(parent, quantites, couleur)
+
+
+func icone_produit(r: Dictionary) -> Texture2D:
+	return _icone_produit(r)
 
 
 var _recettes_neuves: Dictionary = {}
 var _icones_objets: Dictionary = {}
 
 
-## Une recette vient d'être découverte : le bouton Fabriquer clignote, la recette est surlignée.
+## Une recette vient d'être trouvée : elle est notée dans le livre, qui clignote à l'atelier.
 func _sur_recette(id: String) -> void:
 	_recettes_neuves[id] = true
-	_clignoter_bouton(1)
-	_rafraichir_panneau()
+	# le livre s'ouvrira sur la double page de la nouvelle recette
+	var connues: Array = partie.recettes_visibles() if partie else []
+	for i in connues.size():
+		if connues[i]["id"] == id:
+			_double_livre = i / 2
 
 
 ## Icône de ce qu'une recette donne : la ressource produite, ou l'objet qu'elle pose.
@@ -730,14 +739,19 @@ func _icone_produit(r: Dictionary) -> Texture2D:
 	return null
 
 
-## Petite icône du lieu requis (près du feu, de la grotte, d'un bâtiment, au bord de l'eau).
-func _icone_lieu(parent: Control, r: Dictionary) -> void:
-	var lieu: String = r.get("remplace", r.get("pres_de", ""))
-	var tex: Texture2D = _icone_objet(lieu) if lieu != "" else null
-	var nom: String = str(Donnees.objets.get(lieu, {}).get("nom", lieu))
+## Icône du lieu requis par une recette (feu, grotte, bâtiment, bord de l'eau), ou null.
+func icone_lieu_texture(r: Dictionary) -> Texture2D:
 	if r.has("pres_d_eau"):
-		tex = Donnees.texture("ui/besoin_eau.png")
-		nom = "au bord de l'eau"
+		return Donnees.texture("ui/besoin_eau.png")
+	var lieu: String = r.get("remplace", r.get("pres_de", ""))
+	return _icone_objet(lieu) if lieu != "" else null
+
+
+## Petite icône du lieu requis (près du feu, de la grotte, d'un bâtiment, au bord de l'eau).
+func ajouter_icone_lieu(parent: Control, r: Dictionary) -> void:
+	var lieu: String = r.get("remplace", r.get("pres_de", ""))
+	var tex := icone_lieu_texture(r)
+	var nom: String = "au bord de l'eau" if r.has("pres_d_eau") else str(Donnees.objets.get(lieu, {}).get("nom", lieu))
 	if tex == null:
 		return
 	var ic := TextureRect.new()

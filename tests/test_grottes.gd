@@ -67,7 +67,7 @@ func _jouer() -> void:
 			r = rr
 	verifier(p.verifier_recette(r)["ok"], "on peut peindre près de la grotte")
 	var avant: int = p.monde.traces.actives.size()
-	p.fabriquer(r)
+	p.combiner(r["cout"])
 	for i in 200:
 		await create_timer(0.05).timeout
 		if not p.humain.occupe():
