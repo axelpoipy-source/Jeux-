@@ -116,3 +116,9 @@ Prises par Claude le 2026-12-17 sur délégation d'Axel (« tu fais tout ») :
 
 - Une journée dure `tribu.duree_jour_s` (population.json) : aube, plein jour, crépuscule, nuit. La teinte de la scène, les étoiles et les lucioles au-dessus de l'eau suivent `data/ambiance/` ; la lumière du feu perce la nuit.
 - Les objets peuvent ne vivre que la nuit ou le jour (champ `periode`). La nuit sortent chauves-souris (vol en huit) et hiboux. Les événements `nuit_tombee` et `aube_levee` sont émis, pour de futures technologies et événements.
+
+## Saisons (en place le 17/12)
+
+- Quatre saisons de `duree_jours` journées chacune (data/saisons.json) ; une partie commence en été. Printemps : feuillages tendres ; été : chaleur +1, fruits ; automne : feuillages roux, noix ; hiver : neige sur les plantes et le sol, froid +1 partout (le désert est seulement tempéré).
+- Les couleurs changent par échange de palette (shader `assets/shaders/saison.gdshader`) : aucun asset n'est redessiné, et les couleurs restent celles de la palette.
+- Fruits et baies : été et automne ; noix : automne ; champignons : printemps et automne (champ `saisons_recolte`). Hors saison, la plante se montre sans ses fruits.

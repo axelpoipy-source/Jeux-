@@ -55,7 +55,14 @@ func configurer(d: Dictionary, idx: int, x: float, m: Node) -> void:
 
 
 func est_interactif() -> bool:
-	return def.get("plan", "") == "jeu" and def.has("action") and not epuise and _peur != "cache" and dans_sa_periode()
+	return def.get("plan", "") == "jeu" and def.has("action") and not epuise and _peur != "cache" and dans_sa_periode() and en_saison()
+
+
+## Les plantes ne donnent qu'aux saisons listées dans « saisons_recolte ».
+func en_saison() -> bool:
+	if not def.has("saisons_recolte"):
+		return true
+	return Etat.saison().get("id", "") in def["saisons_recolte"]
 
 
 ## Un objet peut ne vivre que la nuit ou que le jour (« periode » : "nuit" ou "jour").
@@ -158,6 +165,13 @@ func _process(delta: float) -> void:
 		_lumiere.energy = float(l["energie"]) * (1.0 - s + s * (0.5 + 0.5 * sin(_t * 9.0) * sin(_t * 3.7 + 1.0)))
 		if vie >= 0.0 and vie < 15.0:
 			_lumiere.energy *= vie / 15.0
+	if def.has("saisons_recolte") and not epuise:
+		var ae: String = def.get("epuisement", {}).get("animation_epuise", "")
+		var voulue := _anim_depart if en_saison() else ae
+		if voulue != "" and sprite.animation != voulue and sprite.sprite_frames.has_animation(voulue):
+			sprite.play(voulue)
+			if not en_saison():
+				self.selectionne = false
 	if def.has("periode") and not epuise:
 		var actif := dans_sa_periode()
 		if visible != actif:

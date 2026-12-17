@@ -18,6 +18,9 @@ var _jeu: Node2D
 var _sol: Node2D
 var _eau: Node2D
 var _etoiles: Sprite2D
+var _loin: Node2D
+var _milieu: Node2D
+var _cadrage: Node2D
 
 
 func construire(d: Dictionary) -> void:
@@ -66,6 +69,9 @@ func construire(d: Dictionary) -> void:
 	var cycle := ScCycle.instantiate()
 	add_child(cycle)
 	cycle.configurer(self, _ambiance(), amb, _etoiles)
+	for n in [_loin, _milieu, _sol, _decor, _jeu, _cadrage]:
+		if n:
+			cycle.teinter(n)
 
 	for o in d["objets"]:
 		var def: Dictionary = Donnees.objets.get(o["id"], {})
@@ -112,6 +118,7 @@ func _construire_fonds() -> void:
 		s.position = Vector2((i - 1) * 480, 0)
 		loin.add_child(s)
 	add_child(loin)
+	_loin = loin
 
 	# couche principale : les segments assemblés du monde, alignés sur le sol
 	var milieu := Parallax2D.new()
@@ -128,6 +135,7 @@ func _construire_fonds() -> void:
 	# bords, et les lisières entre biomes sont dessinées dans les segments de transition.
 	# L'ancienne bande de brume tramée (backgrounds/brume.png) faisait une tache visible.
 	add_child(milieu)
+	_milieu = milieu
 
 
 func _construire_cadrage() -> void:
@@ -145,6 +153,7 @@ func _construire_cadrage() -> void:
 		sp.position = Vector2(round(float(c["x"]) * s), 272)
 		p.add_child(sp)
 	add_child(p)
+	_cadrage = p
 
 
 func hauteur_sol(x: float) -> float:
@@ -172,7 +181,34 @@ func _biome_sol(x: float) -> String:
 
 ## Climat du biome en x : {chaleur: n} ou {froid: n} (data/biomes).
 func climat_a(x: float) -> Dictionary:
-	return Donnees.biomes["biomes"].get(_biome_sol(x), {}).get("climat", {})
+	var c: Dictionary = Donnees.biomes["biomes"].get(_biome_sol(x), {}).get("climat", {}).duplicate()
+	# la saison ajoute son froid ou sa chaleur ; au désert, l'hiver ne fait que tempérer
+	var s: Dictionary = Etat.saison().get("climat", {})
+	for type in s:
+		c[type] = int(c.get(type, 0)) + int(s[type])
+	if c.has("chaleur") and c.has("froid"):
+		var net := int(c["chaleur"]) - int(c["froid"])
+		c.erase("chaleur")
+		c.erase("froid")
+		if net > 0:
+			c["chaleur"] = net
+		elif net < 0:
+			c["froid"] = -net
+	return c
+
+
+## Intervalles [début, fin[ des zones chaudes (biomes avec chaleur), pour la neige de l'hiver.
+func zones_chaudes() -> Array:
+	var res := []
+	var seq: Array = desc["segments"]
+	for i in seq.size():
+		var b: String = Donnees.segments_par_id[seq[i]]["biome"]
+		if int(Donnees.biomes["biomes"].get(b, {}).get("climat", {}).get("chaleur", 0)) > 0:
+			if not res.is_empty() and res[-1].y == i * 480.0:
+				res[-1].y = (i + 1) * 480.0
+			else:
+				res.append(Vector2(i * 480.0, (i + 1) * 480.0))
+	return res
 
 
 func _couleurs_sol(biome: String) -> Array:

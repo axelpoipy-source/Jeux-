@@ -24,7 +24,8 @@ var besoins: Array = []
 var population: Dictionary = {}
 var controles: Dictionary = {}
 var climat: Dictionary = {}
-var ambiance: Dictionary = {}       # cycle du jour, lucioles (data/ambiance/)         # effets de la chaleur et du froid sur les besoins
+var ambiance: Dictionary = {}
+var saisons: Dictionary = {}        # data/saisons.json       # cycle du jour, lucioles (data/ambiance/)         # effets de la chaleur et du froid sur les besoins
 var erreurs: Array = []
 
 
@@ -89,6 +90,7 @@ func charger() -> void:
 	climat = b.get("climat", {})
 	population = _lire(RACINE + "population.json")
 	ambiance = _lire(RACINE + "ambiance/prehistoire.json")
+	saisons = _lire(RACINE + "saisons.json")
 	controles = _lire(RACINE + "controles.json").get("actions", {})
 	_installer_controles()
 

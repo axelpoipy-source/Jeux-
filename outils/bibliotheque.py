@@ -28,8 +28,8 @@ from PIL import Image  # noqa: E402
 
 PLAINE = ["plaine", "transition", "collines", "riviere"]
 PRAIRIE = ["plaine", "transition", "riviere"]
-FORET = ["foret", "transition"]
-DESERT = ["desert", "transition"]
+FORET = ["foret"]
+DESERT = ["desert"]
 HAUTS = ["collines"]
 EAU = ["riviere"]
 
@@ -737,6 +737,7 @@ def generer():
                 "plan": "jeu", "sprite": {"feuille": _ecrire(img, "fruitier", id_), "cadre": [ww, H], "animations": _anim(True, True)},
                 "action": "cueillir", "libelle_action": "Cueillir %s %s" % (quoi, _du(nom)),
                 "duree_usage": 2.0, "ressource": {res: 1}, "evenement": "fruits_cueillis",
+                "saisons_recolte": ["automne"] if res == "noix" else ["ete", "automne"],
                 "epuisement": {"apres_usages": 4, "repousse_s": 360, "animation_epuise": "cueilli"},
             })
 
@@ -750,6 +751,7 @@ def generer():
                 "plan": "jeu", "sprite": {"feuille": _ecrire(img, "baies", id_), "cadre": [ww, H], "animations": _anim(True, True)},
                 "action": "cueillir", "libelle_action": "Cueillir les baies %s" % _du(nom),
                 "duree_usage": 1.5, "ressource": {"baies": 1}, "evenement": "baies_cueillies",
+                "saisons_recolte": ["ete", "automne"],
                 "epuisement": {"apres_usages": 3, "repousse_s": 240, "animation_epuise": "cueilli"},
             })
 
@@ -762,6 +764,7 @@ def generer():
                 "plan": "jeu", "sprite": {"feuille": _ecrire(img, "champignon", id_), "cadre": [16, 12], "animations": _anim(True, True)},
                 "action": "cueillir", "libelle_action": "Cueillir les %ss" % nom if not nom.endswith("e") else "Cueillir les %ss" % nom,
                 "duree_usage": 1.0, "ressource": {"champignons": 1}, "evenement": "champignons_cueillis",
+                "saisons_recolte": ["printemps", "automne"],
                 "epuisement": {"apres_usages": 2, "repousse_s": 300, "animation_epuise": "cueilli"},
             })
 

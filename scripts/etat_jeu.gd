@@ -205,6 +205,30 @@ func heure() -> float:
 	return fposmod(temps_jeu, d) / d
 
 
+## Saison en cours (dictionnaire de data/saisons.json) et avancement de sa transition (0..1).
+func saison() -> Dictionary:
+	var liste: Array = Donnees.saisons.get("saisons", [])
+	if liste.is_empty():
+		return {}
+	var d := float(_tribu()["duree_jour_s"]) * float(Donnees.saisons.get("duree_jours", 2))
+	return liste[(int(temps_jeu / d) + int(Donnees.saisons.get("saison_depart", 0))) % liste.size()]
+
+
+func saison_precedente() -> Dictionary:
+	var liste: Array = Donnees.saisons.get("saisons", [])
+	if liste.is_empty():
+		return {}
+	var d := float(_tribu()["duree_jour_s"]) * float(Donnees.saisons.get("duree_jours", 2))
+	return liste[(int(temps_jeu / d) + int(Donnees.saisons.get("saison_depart", 0)) + liste.size() - 1) % liste.size()]
+
+
+func avancement_saison() -> float:
+	var jd := float(_tribu()["duree_jour_s"])
+	var d := jd * float(Donnees.saisons.get("duree_jours", 2))
+	var t := fposmod(temps_jeu, d)
+	return clampf(t / (jd * float(Donnees.saisons.get("transition_jours", 0.5))), 0.0, 1.0)
+
+
 func est_nuit() -> bool:
 	var a: Dictionary = Donnees.ambiance
 	var h := heure()

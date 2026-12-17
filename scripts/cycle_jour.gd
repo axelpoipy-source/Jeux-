@@ -1,6 +1,9 @@
 extends Node2D
-## Cycle du jour et de la nuit : teinte ambiante (CanvasModulate), étoiles, lucioles près de
-## l'eau. Tout le réglage vient de data/ambiance/ ; l'heure vient d'Etat (temps de jeu).
+## Cycle du temps : jour et nuit (teinte ambiante, étoiles, lucioles près de l'eau) et
+## saisons (échange de couleurs de la palette sur les plantes et le sol, par un shader).
+## Réglages : data/ambiance/ et data/saisons.json ; l'heure vient d'Etat (temps de jeu).
+
+const ShaderSaison := preload("res://assets/shaders/saison.gdshader")
 
 var monde: Node
 var _modulation: CanvasModulate
@@ -9,6 +12,8 @@ var _cycle: Array = []
 var _lucioles: Dictionary = {}
 var _etait_nuit := false
 var _ambiance: Dictionary = {}
+var materiau_saison: ShaderMaterial
+var _saison_id := ""
 
 
 func configurer(m: Node, ambiance: Dictionary, modulation: CanvasModulate, etoiles: Sprite2D) -> void:
@@ -19,7 +24,67 @@ func configurer(m: Node, ambiance: Dictionary, modulation: CanvasModulate, etoil
 	_modulation = modulation
 	_etoiles = etoiles
 	z_index = 6
+	materiau_saison = ShaderMaterial.new()
+	materiau_saison.shader = ShaderSaison
+	var zones: Array = monde.zones_chaudes().slice(0, 8)
+	var zv := PackedVector2Array(zones)
+	while zv.size() < 8:
+		zv.append(Vector2(-1, -1))
+	materiau_saison.set_shader_parameter("zones", zv)
+	materiau_saison.set_shader_parameter("nz", zones.size())
+	_saison_id = Etat.saison().get("id", "")
 	_appliquer()
+
+
+## Pose le matériau de saison sur un nœud ; ses descendants l'héritent.
+func teinter(n: Node) -> void:
+	if n is CanvasItem:
+		n.material = materiau_saison
+	for c in n.get_children():
+		_heriter(c)
+
+
+func _heriter(n: Node) -> void:
+	if n is CanvasItem:
+		n.use_parent_material = true
+	for c in n.get_children():
+		_heriter(c)
+
+
+func _regler_saison() -> void:
+	var s := Etat.saison()
+	if s.is_empty():
+		return
+	if s["id"] != _saison_id:
+		_saison_id = s["id"]
+		if Etat.en_cours and Etat.temps_jeu > 1.0:
+			Etat.dire(s.get("message", s["nom"]))
+		Etat.signaler("saison_" + s["id"])
+	var av := Etat.avancement_saison()
+	var regle: Dictionary = s
+	var force := av
+	if s.get("couleurs", {}).is_empty() and av < 1.0:
+		regle = Etat.saison_precedente()  # on efface doucement la saison passée
+		force = 1.0 - av
+	var cs: Dictionary = regle.get("couleurs", {})
+	var chaud: Dictionary = regle.get("couleurs_chaud", {})
+	var src := PackedColorArray()
+	var dst := PackedColorArray()
+	var dch := PackedColorArray()
+	for k in cs:
+		src.append(Donnees.couleur(k))
+		dst.append(Donnees.couleur(cs[k]))
+		dch.append(Donnees.couleur(chaud.get(k, k)))
+	var n := src.size()
+	while src.size() < 8:
+		src.append(Color.BLACK)
+		dst.append(Color.BLACK)
+		dch.append(Color.BLACK)
+	materiau_saison.set_shader_parameter("n", n)
+	materiau_saison.set_shader_parameter("src", src)
+	materiau_saison.set_shader_parameter("dst", dst)
+	materiau_saison.set_shader_parameter("dst_chaud", dch)
+	materiau_saison.set_shader_parameter("force", force)
 
 
 ## État du ciel à une heure donnée (0..1) : {teinte: Color, etoiles: float}.
@@ -44,6 +109,8 @@ func _process(_delta: float) -> void:
 
 
 func _appliquer() -> void:
+	if materiau_saison:
+		_regler_saison()
 	var c := ciel_a(Etat.heure())
 	if _modulation:
 		_modulation.color = c["teinte"]
