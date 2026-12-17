@@ -25,7 +25,7 @@ Technologies="*res://scripts/technologies.gd"
 ; Résolution de base : 960x540. Le monde garde ses unités (un segment de fonds = 480 unités,
 ; 15 tuiles de 32) et la caméra le montre zoomé x2 : les assets, dessinés 2x plus fins,
 ; ont un pixel d'art par pixel d'écran (voir Donnees.ECHELLE_ART).
-; Sur PC le jeu démarre en plein écran ; partie.gd ajuste la zone de jeu pour qu'un multiple entier
+; Sur PC le jeu démarre en plein écran ; partie.gd ajuste la zone de jeu (au moins 960x540) pour qu'un multiple entier
 ; la fasse remplir tout l'écran (pixels nets, pas de bandes noires).
 window/size/viewport_width=960
 window/size/viewport_height=540
