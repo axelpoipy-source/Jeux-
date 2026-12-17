@@ -457,6 +457,18 @@ static func _peupler(rng: RandomNumberGenerator, t: Dictionary, d: Node) -> void
 			var x := rng.randi_range(int(e["x0"]) + 12, x_fin - 12)
 			objets.append({"id": _tirer(rng, cp["especes"]), "x": x, "segment": int(floor(float(x) / seg))})
 	objets = _espacer(objets, d)
+	# on boit au bord de l'eau elle-même : un point invisible à chaque rive (data/monde/generation.json « boire »)
+	var conf_boire: Dictionary = gen.get("boire", {})
+	for e in t["eaux"]:
+		var id: String = conf_boire.get("objets", {}).get(e["type"], "")
+		if id == "":
+			continue
+		var rg := float(e["rive_g"])
+		var rd := float(e["rive_d"])
+		var dans := float(conf_boire.get("dans_l_eau_px", 6))
+		var xs: Array = [int((rg + rd) / 2.0)] if rd - rg < 3.0 * dans else [int(rg + dans), int(rd - dans)]
+		for x in xs:
+			objets.append({"id": id, "x": x, "segment": int(floor(float(x) / seg))})
 	if t["k"] == 0:
 		_garantir(rng, t, d, objets)
 	objets.sort_custom(func(a, b): return a["x"] < b["x"] or (a["x"] == b["x"] and a["id"] < b["id"]))

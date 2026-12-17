@@ -240,6 +240,19 @@ Une veine plus pauvre que ce que l'outil sait séparer part avec les gravats. La
 
 Il se lance une seule fois, à la toute première partie : cinq pages qui expliquent le fonctionnement de départ (se déplacer, agir, survivre, découvrir en essayant) et le but (traverser les âges dans l'ordre de l'histoire réelle jusqu'à coloniser d'autres planètes). Il ne révèle rien de ce que le carnet d'astuces fait découvrir en essayant. Texte : `data/tutoriel.json`.
 
+## Bâtiments où l'on entre (17/12, demande d'Axel)
+
+- Un bâtiment est un objet du monde qui porte un bloc `batiment` (data/objets/batiments.json) : largeur, image d'intérieur, postes de travail et leur position, transparence de la façade. Système générique (`scripts/batiment.gd`) : les âges suivants ajoutent ateliers, forges, usines et leurs machines en données seulement.
+- On entre en touchant le bâtiment (ou en marchant dedans) : la façade s'efface et laisse voir l'intérieur. Les postes (couche, foyer, établi, plus tard machines) sont des objets interactifs ordinaires qu'on ne peut utiliser que de l'intérieur ; on ne peut plus toucher le bâtiment lui-même tant qu'on y est. On sort en marchant vers l'extérieur.
+- Un bâtiment est un abri (`abri`) : moins de froid, ni pluie ni neige à l'intérieur.
+- Évolution de l'habitat, dans l'ordre réel (branche « Habitat ») : abri de branches (~400 000 ans, Terra Amata) → hutte en peaux sur armature (~18 000 ans, Mezhyrich ; elle se construit à la place de l'abri) → maison en torchis (~7 500 ans, maisons longues ; à la place de la hutte, demande de l'argile ramassée sur les berges).
+- Postes : couche de feuilles puis de fourrures (repos, santé), foyer intérieur (sert de feu pour cuire et tanner), établi de taille dans la maison (2 éclats par silex).
+
+## Boire (17/12, demande d'Axel)
+
+- Pas de bassin ni d'objet visible : on touche l'eau elle-même au bord d'une rivière, d'un gué, d'une mare ou d'un lac (point invisible posé par le générateur à chaque rive, `boire` dans data/monde/generation.json), ou une cascade.
+- La mer est salée : on ne peut pas la boire. Essayer débloque l'astuce « L'eau de mer ».
+
 ## Caméra (17/12, retour d'Axel)
 
 La caméra ne colle plus au personnage : elle le rejoint en douceur (amorti exponentiel), regarde un peu devant lui quand il marche, et glisse vers un autre membre quand on change de sélection. Elle reste arrondie au pixel d'écran, pour garder le décor net. Réglages : `data/controles.json`, « camera ».

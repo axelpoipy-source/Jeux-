@@ -42,6 +42,7 @@
   ],
   "assets_feu_autorises": [
     "sprites/feu_camp.png",
-    "ui/branche_feu.png"
+    "ui/branche_feu.png",
+    "sprites/foyer_hutte.png"
   ]
 }

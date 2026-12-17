@@ -1,0 +1,60 @@
+{
+  "recettes": [
+    {
+      "id": "construire_abri_branches",
+      "nom": "Dresser un abri de branches",
+      "cout": {
+        "bois": 8
+      },
+      "place_objet": "abri_branches",
+      "ecart_px": 36,
+      "duree": 6.0,
+      "requiert": {
+        "technologie": "abri_branches",
+        "etats": [
+          "en_apprentissage",
+          "maitrisee"
+        ]
+      },
+      "evenement": "abri_branches_construit"
+    },
+    {
+      "id": "construire_hutte_peaux",
+      "nom": "Couvrir l'abri de peaux (hutte)",
+      "cout": {
+        "bois": 6,
+        "cuir": 4
+      },
+      "remplace": "abri_branches",
+      "place_objet": "tente_peaux",
+      "duree": 10.0,
+      "requiert": {
+        "technologie": "abri_construit",
+        "etats": [
+          "en_apprentissage",
+          "maitrisee"
+        ]
+      },
+      "evenement": "hutte_construite"
+    },
+    {
+      "id": "construire_maison_torchis",
+      "nom": "Bâtir une maison en torchis",
+      "cout": {
+        "bois": 12,
+        "argile": 8
+      },
+      "remplace": "tente_peaux",
+      "place_objet": "maison_torchis",
+      "duree": 16.0,
+      "requiert": {
+        "technologie": "maison_torchis",
+        "etats": [
+          "en_apprentissage",
+          "maitrisee"
+        ]
+      },
+      "evenement": "maison_construite"
+    }
+  ]
+}
