@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cajs5khnxqa8f"
-path="res://.godot/imported/bloc_craie.png-40b498ce3259bcd7395f755c6cc6233a.ctex"
+uid="uid://bi4xlccb0tpk7"
+path="res://.godot/imported/bloc_granite.png-0a39f2918aa234daf88e7142cfc0ab95.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/bloc_craie.png"
-dest_files=["res://.godot/imported/bloc_craie.png-40b498ce3259bcd7395f755c6cc6233a.ctex"]
+source_file="res://assets/sprites/roches/bloc_granite.png"
+dest_files=["res://.godot/imported/bloc_granite.png-0a39f2918aa234daf88e7142cfc0ab95.ctex"]
 
 [params]
 

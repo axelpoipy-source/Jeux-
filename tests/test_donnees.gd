@@ -88,6 +88,9 @@ func _initialize() -> void:
 		for g in o["minage"].get("gisements", []):
 			if not d.minage.get("minerais", {}).has(g["minerai"]):
 				erreurs.append("objet %s : minerai inconnu %s" % [o["id"], g["minerai"]])
+			var cond: Dictionary = g.get("apparait_si", {})
+			if not cond.is_empty() and not d.technologies_par_id.has(cond.get("technologie", "")):
+				erreurs.append("objet %s : apparait_si vers une technologie inconnue" % o["id"])
 			for v in ["_pauvre", "_riche"]:
 				if not o["sprite"]["animations"].has(g["minerai"] + v):
 					erreurs.append("objet %s : veine %s%s non dessinée" % [o["id"], g["minerai"], v])

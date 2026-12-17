@@ -1668,4 +1668,8 @@ if __name__ == "__main__":
     # les êtres vivants détaillés (outils/generer_etres.py) remplacent les dessins provisoires
     import generer_etres
     generer_etres.main()
+    # Les dessins PixelLab (héros, aurochs, cerf, biche, loup) remplacent les versions dessinées ici.
+    import integrer_pixellab
+    for chemin, decl in integrer_pixellab.PERSONNAGES.items():
+        integrer_pixellab.feuille(chemin, decl)
     print("Assets générés dans", ASSETS)

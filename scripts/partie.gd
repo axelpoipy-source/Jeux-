@@ -40,6 +40,7 @@ func _ready() -> void:
 	Etat.membre_arrive.connect(_sur_arrivee)
 	Etat.membre_mort.connect(_sur_deces)
 	Technologies.technologie_maitrisee.connect(_sur_maitrise)
+	Technologies.technologie_commencee.connect(func(_id): Etat.verifier_recettes())
 	var sauvegarde := Etat.lire_sauvegarde()
 	if sauvegarde.is_empty():
 		nouvelle_partie(Etat.graine_neuve())
@@ -239,13 +240,28 @@ func relacher() -> void:
 		humain.annuler()
 
 
+## Recettes découvertes : on sait avec quoi et comment les faire, elles s'affichent en icônes.
 func recettes_visibles() -> Array:
+	Etat.verifier_recettes()
 	var res := []
 	for r in Donnees.recettes:
-		var req: Dictionary = r.get("requiert", {})
-		if req.has("technologie") and not (Technologies.etat(req["technologie"]) in req["etats"]):
+		if Etat.recette_connue(r["id"]) and Etat.savoir_atteint(r):
+			res.append(r)
+	return res
+
+
+## Recettes pressenties : à portée de savoir, au moins un ingrédient déjà eu en main, mais
+## pas encore découvertes. Elles s'affichent en silhouette ; une recette dont on n'a rien vu
+## reste cachée, comme les savoirs.
+func recettes_entrevues() -> Array:
+	var res := []
+	for r in Donnees.recettes:
+		if Etat.recette_connue(r["id"]) or not Etat.savoir_atteint(r):
 			continue
-		res.append(r)
+		for id in Etat.ingredients_decouverte(r):
+			if Etat.ressources_vues.has(id):
+				res.append(r)
+				break
 	return res
 
 
@@ -266,6 +282,8 @@ func fabriquer(r: Dictionary) -> void:
 		return
 	if not humain.peut_travailler():
 		Etat.dire("Un enfant ne peut pas encore faire cela.")
+		return
+	if not (r in recettes_visibles()):
 		return
 	var v := verifier_recette(r)
 	if not v["ok"]:

@@ -13,7 +13,7 @@
       "etalement_px": 0,
       "objets": [
         {
-          "id": "flanc_rocheux",
+          "categorie": "flanc_mine",
           "poids": 1
         }
       ],
@@ -35,7 +35,7 @@
       "etalement_px": 60,
       "objets": [
         {
-          "id": "bloc_rocher",
+          "categorie": "bloc_mine",
           "poids": 1
         }
       ],
@@ -57,7 +57,7 @@
       "etalement_px": 60,
       "objets": [
         {
-          "id": "bloc_rocher",
+          "categorie": "bloc_mine",
           "poids": 1
         }
       ],
@@ -81,7 +81,7 @@
       "etalement_px": 60,
       "objets": [
         {
-          "id": "bloc_rocher",
+          "categorie": "bloc_mine",
           "poids": 1
         }
       ],
@@ -103,7 +103,7 @@
       "etalement_px": 60,
       "objets": [
         {
-          "id": "bloc_craie",
+          "categorie": "craie_mine",
           "poids": 1
         }
       ],
@@ -157,6 +157,30 @@
     },
     {
       "biomes": [
+        "savane",
+        "transition"
+      ],
+      "type": "savane",
+      "tag": "interactif",
+      "grappe": [
+        0,
+        1
+      ],
+      "etalement_px": 60,
+      "objets": [
+        {
+          "categorie": "bloc_mine",
+          "poids": 1
+        }
+      ],
+      "chance": 0.25,
+      "biomes_variantes": [
+        "savane"
+      ],
+      "commentaire": "Dalles de grès de la savane."
+    },
+    {
+      "biomes": [
         "montagne"
       ],
       "type": "sol",
@@ -168,7 +192,7 @@
       "etalement_px": 0,
       "objets": [
         {
-          "id": "flanc_rocheux",
+          "categorie": "flanc_mine",
           "poids": 1
         }
       ],
@@ -188,7 +212,7 @@
       "etalement_px": 60,
       "objets": [
         {
-          "id": "bloc_rocher",
+          "categorie": "bloc_mine",
           "poids": 1
         }
       ],

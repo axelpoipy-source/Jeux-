@@ -112,6 +112,7 @@ func _ready() -> void:
 
 
 	Etat.astuce_debloquee.connect(_sur_astuce)
+	Etat.recette_decouverte.connect(_sur_recette)
 	Etat.inventaire_change.connect(_maj_stock)
 	Etat.besoins_change.connect(_besoins.queue_redraw)
 	Technologies.progression_changee.connect(_rafraichir_panneau)
@@ -650,23 +651,124 @@ func _remplir_savoir(boite: Control, id: String) -> void:
 	_bouton(boite, "Retour à l'arbre", func(): _ouvrir("arbre"))
 
 
+## Fabriquer : les recettes se découvrent en jouant. Une recette découverte se lit en icônes
+## (ingrédients, lieu, ce qu'on obtient) ; une recette pressentie reste en silhouette avec des
+## « ? » pour les ingrédients jamais eus en main ; une recette dont on n'a rien vu est cachée.
 func _remplir_fabriquer(boite: Control) -> void:
-	_titre(boite, "Fabriquer")
-	for r in partie.recettes_visibles():
+	var connues: Array = partie.recettes_visibles()
+	var entrevues: Array = partie.recettes_entrevues()
+	var tete := HBoxContainer.new()
+	boite.add_child(tete)
+	_titre(tete, "Fabriquer")
+	var compte := _ligne(tete, "%d / %d" % [connues.size(), connues.size() + entrevues.size()], "ciel_2", 40)
+	compte.tooltip_text = "Recettes découvertes"
+	if connues.is_empty() and entrevues.is_empty():
+		_ligne(boite, "?", "pierre_2", 40).tooltip_text = "Ramasse, explore : les recettes se découvrent."
+	for r in connues:
 		var v: Dictionary = partie.verifier_recette(r)
 		var ligne := HBoxContainer.new()
+		ligne.add_theme_constant_override("separation", 4)
 		boite.add_child(ligne)
 		var b := _bouton(ligne, r["nom"], func(): fermer_panneau(); partie.fabriquer(r), v["ok"])
 		b.custom_minimum_size = Vector2(110, 18)
-		# icône de ce qu'on obtient sur le bouton, ce qu'il faut en icônes à côté
-		var produit: Dictionary = r.get("produit", {})
-		if not produit.is_empty() and Donnees.icone_ressource(produit.keys()[0]) != "":
-			b.icon = Donnees.texture(Donnees.icone_ressource(produit.keys()[0]))
-		var cout := _rangee_ressources(ligne, r.get("cout", {}), "ciel_2" if v["ok"] else "pierre_2")
+		b.add_theme_font_size_override("font_size", 9)
+		var ic := _icone_produit(r)
+		if ic:
+			b.icon = ic
+		if _recettes_neuves.has(r["id"]):
+			b.modulate = Donnees.couleur("ciel_3")
+		# ce qu'il faut, en icônes, puis le lieu où le faire
+		_rangee_ressources(ligne, r.get("cout", {}), "ciel_2" if v["ok"] else "pierre_2")
+		_icone_lieu(ligne, r)
 		if not v["ok"]:
 			b.tooltip_text = v["raison"]
-			_ligne(ligne, v["raison"], "pierre_2", 120)
+	for r in entrevues:
+		var ligne := HBoxContainer.new()
+		ligne.add_theme_constant_override("separation", 4)
+		boite.add_child(ligne)
+		var b := _bouton(ligne, "?", func(): pass, false)
+		b.custom_minimum_size = Vector2(110, 18)
+		b.tooltip_text = "Recette pas encore découverte"
+		var ic := _icone_produit(r)
+		if ic:
+			b.icon = ic
+			b.add_theme_color_override("icon_disabled_color", Color(0, 0, 0, 0.75))
+		var vus := {}
+		var inconnus := 0
+		for id in Etat.ingredients_decouverte(r):
+			if Etat.ressources_vues.has(id):
+				vus[id] = r.get("cout", {}).get(id, 1)
+			else:
+				inconnus += 1
+		_rangee_ressources(ligne, vus, "pierre_2")
+		for i in inconnus:
+			_ligne(ligne, "?", "pierre_2", 8)
+	_recettes_neuves.clear()
 	_bouton(boite, "Fermer", fermer_panneau)
+
+
+var _recettes_neuves: Dictionary = {}
+var _icones_objets: Dictionary = {}
+
+
+## Une recette vient d'être découverte : le bouton Fabriquer clignote, la recette est surlignée.
+func _sur_recette(id: String) -> void:
+	_recettes_neuves[id] = true
+	_clignoter_bouton(1)
+	_rafraichir_panneau()
+
+
+## Icône de ce qu'une recette donne : la ressource produite, ou l'objet qu'elle pose.
+func _icone_produit(r: Dictionary) -> Texture2D:
+	var produit: Dictionary = r.get("produit", {})
+	if not produit.is_empty() and Donnees.icone_ressource(produit.keys()[0]) != "":
+		return Donnees.texture(Donnees.icone_ressource(produit.keys()[0]))
+	if r.has("place_objet"):
+		return _icone_objet(r["place_objet"])
+	return null
+
+
+## Petite icône du lieu requis (près du feu, de la grotte, d'un bâtiment, au bord de l'eau).
+func _icone_lieu(parent: Control, r: Dictionary) -> void:
+	var lieu: String = r.get("remplace", r.get("pres_de", ""))
+	var tex: Texture2D = _icone_objet(lieu) if lieu != "" else null
+	var nom: String = str(Donnees.objets.get(lieu, {}).get("nom", lieu))
+	if r.has("pres_d_eau"):
+		tex = Donnees.texture("ui/besoin_eau.png")
+		nom = "au bord de l'eau"
+	if tex == null:
+		return
+	var ic := TextureRect.new()
+	ic.texture = tex
+	ic.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
+	ic.custom_minimum_size = Vector2(12, 12)
+	ic.tooltip_text = "Près : " + nom
+	ic.mouse_filter = Control.MOUSE_FILTER_PASS
+	parent.add_child(ic)
+
+
+## Première image d'un objet du monde, réduite à une icône (taille en unités d'interface).
+func _icone_objet(id: String, taille := 12) -> Texture2D:
+	if _icones_objets.has(id):
+		return _icones_objets[id]
+	var sp: Dictionary = Donnees.objets.get(id, {}).get("sprite", {})
+	if not sp.has("feuille"):
+		return null
+	var img := Donnees.image_art(sp["feuille"])
+	var e := Donnees.ECHELLE_ART
+	if sp.has("cadre"):
+		img = img.get_region(Rect2i(0, 0, int(sp["cadre"][0]) * e, int(sp["cadre"][1]) * e))
+	var util := img.get_used_rect()
+	if util.size.x > 0 and util.size.y > 0:
+		img = img.get_region(util)
+	var cible := taille * e
+	var f := int(ceil(max(img.get_width(), img.get_height()) / float(cible)))
+	if f > 1:
+		img.resize(max(1, img.get_width() / f), max(1, img.get_height() / f), Image.INTERPOLATE_NEAREST)
+	var t := ImageTexture.create_from_image(img)
+	t.set_size_override(Vector2i(max(1, img.get_width() / e), max(1, img.get_height() / e)))
+	_icones_objets[id] = t
+	return t
 
 
 func ouvrir_fiche(id: String) -> void:

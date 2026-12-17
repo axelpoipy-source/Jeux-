@@ -8,28 +8,78 @@ extends RefCounted
 ## Aucune roche, aucun outil ni aucun minerai n'est écrit ici : tout vient du JSON.
 
 
-## Tire le gisement de la roche (reproductible : graine du monde, rang et type de l'objet)
-## et affiche la bonne veine.
+## Tire le gisement de la roche (reproductible). Un gisement « chance » + « teneur » est propre à
+## l'objet ; sinon la roche prend le filon qui passe sous elle (géologie du monde, voir teneur_a).
 static func preparer(o: Node) -> void:
 	var m: Dictionary = o.def["minage"]
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash([Etat.graine, o.index, o.def["id"], "minage"])
 	var g := {"minerai": "", "teneur": 0.0}
+	var x: float = o.position.x
+	var seuil := float(Donnees.minage.get("geologie", {}).get("teneur_min_presente", 0.04))
 	for gis in m.get("gisements", []):
-		if rng.randf() < float(gis.get("chance", 0.0)):
-			var t: Array = gis.get("teneur", [0.1, 0.5])
-			# la plupart des veines sont pauvres, quelques-unes riches
-			var r := pow(rng.randf(), float(Donnees.minage.get("courbe_teneur", 1.0)))
-			g = {"minerai": gis["minerai"], "teneur": lerpf(float(t[0]), float(t[1]), r)}
-			break
+		var t := 0.0
+		if gis.has("chance"):
+			if rng.randf() >= float(gis["chance"]):
+				continue
+			var plage: Array = gis.get("teneur", [0.1, 0.5])
+			t = lerpf(float(plage[0]), float(plage[1]), rng.randf())
+		else:
+			t = teneur_a(gis["minerai"], x) * float(gis.get("facteur", 1.0))
+		if t >= seuil and t > float(g["teneur"]):
+			g = {"minerai": gis["minerai"], "teneur": t, "apparait_si": gis.get("apparait_si", {})}
 	o.gisement = g
 	apparence(o)
+
+
+## Teneur d'un minerai à l'abscisse x : filons tirés segment par segment depuis la graine, plus
+## nombreux dans les provinces riches en ce minerai. Valable pour un monde de toute longueur.
+static func teneur_a(mid: String, x: float) -> float:
+	var geo: Dictionary = Donnees.minage.get("geologie", {})
+	var conf: Dictionary = geo.get("minerais", {}).get(mid, {})
+	if conf.is_empty():
+		return 0.0
+	var k := int(floor(x / 480.0))
+	var meilleure := 0.0
+	for s in range(k - 1, k + 2):
+		for f in filons(mid, s):
+			var d: float = abs(x - float(f["x"])) / float(f["demi_largeur"])
+			if d < 1.0:
+				meilleure = maxf(meilleure, float(f["teneur"]) * (1.0 - d * d))
+	return meilleure
+
+
+## Filons d'un minerai dont le centre tombe dans le segment s.
+static func filons(mid: String, s: int) -> Array:
+	var geo: Dictionary = Donnees.minage.get("geologie", {})
+	var conf: Dictionary = geo.get("minerais", {}).get(mid, {})
+	var taille := int(geo.get("province_segments", 6))
+	var rp := RandomNumberGenerator.new()
+	rp.seed = hash([Etat.graine, mid, "province", int(floor(float(s) / taille))])
+	var pf: Array = conf.get("province_facteur", [1.0, 1.0])
+	# la plupart des provinces sont moyennes ou pauvres, quelques-unes très riches
+	var richesse := lerpf(float(pf[0]), float(pf[1]), pow(rp.randf(), 2.0))
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash([Etat.graine, mid, "filons", s])
+	var attendu := float(conf.get("filons_par_segment", 0.0)) * richesse
+	var res := []
+	# tirage de Poisson simplifié : un filon par fraction entière, plus un tirage pour le reste
+	var n := int(floor(attendu)) + (1 if rng.randf() < attendu - floor(attendu) else 0)
+	var dl: Array = conf.get("demi_largeur_px", [60, 120])
+	var tm: Array = conf.get("teneur_max", [0.2, 0.8])
+	for i in n:
+		res.append({
+			"x": s * 480.0 + rng.randf() * 480.0,
+			"demi_largeur": rng.randf_range(float(dl[0]), float(dl[1])),
+			"teneur": lerpf(float(tm[0]), float(tm[1]), pow(rng.randf(), float(conf.get("courbe", 1.0)))),
+		})
+	return res
 
 
 ## Veine visible (stérile, pauvre, riche) et étape d'épuisement (une image par étape).
 static func apparence(o: Node) -> void:
 	var nom := "sterile"
-	if o.gisement.get("minerai", "") != "":
+	if minerai(o) != "":
 		var riche: bool = float(o.gisement["teneur"]) >= float(Donnees.minage.get("teneur_riche", 0.4))
 		nom = "%s_%s" % [o.gisement["minerai"], "riche" if riche else "pauvre"]
 	var sp: AnimatedSprite2D = o.sprite
@@ -40,6 +90,15 @@ static func apparence(o: Node) -> void:
 	var n := sp.sprite_frames.get_frame_count(nom)
 	var coups := int(o.def.get("epuisement", {}).get("apres_usages", 1))
 	sp.frame = clampi(o.usages * n / max(1, coups), 0, n - 1)
+
+
+## Minerai que l'on voit et que l'on extrait : un gisement « apparait_si » reste caché (la roche
+## paraît stérile) tant que la technologie demandée n'a pas l'état voulu.
+static func minerai(o: Node) -> String:
+	var cond: Dictionary = o.gisement.get("apparait_si", {})
+	if not cond.is_empty() and not (Technologies.etat(cond["technologie"]) in cond.get("etats", ["maitrisee"])):
+		return ""
+	return o.gisement.get("minerai", "")
 
 
 ## Meilleur outil de minage en stock (le premier de la liste), ou {} à mains nues.
@@ -69,7 +128,7 @@ static func coup(o: Node) -> Dictionary:
 	var ou := outil()
 	var gain := {}
 	_cumuler(o, gain, "pierre", float(m.get("pierre_par_coup", 1)) * float(ou.get("rendement_pierre", 0.5)))
-	var mid: String = o.gisement.get("minerai", "")
+	var mid := minerai(o)
 	if mid != "":
 		var teneur := float(o.gisement["teneur"])
 		var mi: Dictionary = Donnees.minage.get("minerais", {}).get(mid, {})

@@ -1,0 +1,59 @@
+{
+ "commun_image": "POST /v1/generate-image-pixflux, view=side, no_background, outline='single color black outline', shading='detailed shading', detail='highly detailed', seed=1234, color_image = palette préhistoire (hors feu) sauf pour les essais chasseur_64 et chene_200",
+ "commun_animation": "POST /v2/animate-pixminimax, seed=7, view=side, direction=east, no_background ; image 0 = image de départ fournie",
+ "images": {
+  "chasseur_64": [
+   64,
+   64,
+   "Side view pixel art character, prehistoric human hunter-gatherer, adult, wearing a fringed brown fur tunic and leather leg wraps, long messy dark brown hair, barefoot, natural earthy colors, full body standing (direction east)"
+  ],
+  "chene_200": [
+   200,
+   200,
+   "oak tree, large detailed canopy made of many shaded leaf clusters connected to visible branches, textured bark trunk, natural greens and browns, full tree with roots on the ground"
+  ],
+  "aurochs": [
+   96,
+   64,
+   "wild aurochs bull, extinct prehistoric wild cattle, very dark brown almost black coat with pale stripe along the back, long forward-curving pale horns, muscular shoulders, realistic proportions, full body standing on four legs"
+  ],
+  "cerf": [
+   72,
+   64,
+   "red deer stag, large branching antlers, reddish brown coat, pale rump, realistic proportions, full body standing on four legs"
+  ],
+  "biche": [
+   64,
+   48,
+   "red deer hind, female deer without antlers, light brown coat, pale belly, realistic proportions, full body standing on four legs"
+  ],
+  "loup": [
+   64,
+   40,
+   "grey wolf, prehistoric, thick grey and brown fur, bushy tail, realistic proportions, full body standing on four legs"
+  ],
+  "chene_adulte": [
+   272,
+   288,
+   "mature european oak tree, broad spreading crown made of many shaded leaf clusters on thick visible branches, massive textured bark trunk, natural greens and browns, whole tree, no ground, no shadow"
+  ],
+  "hetre_adulte": [
+   240,
+   288,
+   "mature european beech tree, tall dense rounded crown of many shaded leaf clusters, smooth grey bark trunk with visible branches, natural greens, whole tree, no ground, no shadow"
+  ],
+  "pin_adulte": [
+   192,
+   296,
+   "mature scots pine tree, tall straight trunk with orange-brown upper bark, flat-topped irregular dark green needle crown in clumps, whole tree, no ground, no shadow"
+  ]
+ },
+ "animations": {
+  "marche (humain)": "walking in place with a steady natural stride, legs alternating, arms swinging, the body stays centred (8 images)",
+  "idle (humain)": "standing still, breathing gently, very subtle chest and head motion (4 images)",
+  "action (humain)": "bends forward and reaches down to pick something up from the ground with his hands, then straightens up (4 images)",
+  "marche (animaux)": "walking in place with a calm natural four-legged walk cycle, legs alternating, the body stays centred (8 images)",
+  "idle (animaux)": "standing still, breathing gently, small head and tail movement (4 images)"
+ },
+ "cout": "1 génération par image fixe (toutes tailles testées) et par animation de 4 ou 8 images jusqu'à 96x64 ; 21 générations dépensées le 2026-12-17"
+}
