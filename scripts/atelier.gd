@@ -1,17 +1,19 @@
-extends VBoxContainer
-## Atelier de fabrication : une peau tendue sur le sol en terre devant le personnage, le stock
-## sur le côté. Les ressources posées y sont dessinées en grand, chaque pièce avec son propre
-## aspect (data/ressources : « au_sol », dessins par outils/atelier_art.py).
-## On pose des ressources au sol (glisser-déposer, ou toucher une ressource pour en poser une),
-## puis on combine. La bonne combinaison fabrique et inscrit la recette dans le livre ; une
-## mauvaise ne fait rien : les ressources restent au joueur. Toucher un tas au sol le reprend.
-## Rien n'est retiré du stock avant la réussite : le sol n'est qu'une réservation.
+extends Control
+## Atelier de fabrication, en plein écran : une peau tendue sur le sol en terre devant le
+## personnage, le stock rangé à gauche sur la terre. Les ressources posées sur la peau sont
+## dessinées en grand, chaque pièce avec son propre aspect (data/ressources : « au_sol »,
+## dessins et scène par outils/atelier_art.py).
+## On pose des ressources sur la peau (glisser-déposer, ou toucher une ressource pour en poser
+## une), puis on combine. La bonne combinaison fabrique et inscrit la recette dans le livre ; une
+## mauvaise ne fait rien : les ressources restent au joueur. Toucher un tas sur la peau le reprend.
+## Rien n'est retiré du stock avant la réussite : la peau n'est qu'une réservation.
 
-const TAILLE_SOL := Vector2(248, 124)
-# emplacements des tas sur la peau (unités d'interface) et place de chaque pièce dans un tas
-const PLACES := [Vector2(72, 48), Vector2(124, 46), Vector2(176, 48), Vector2(72, 86), Vector2(124, 88), Vector2(176, 86)]
-const DANS_TAS := [Vector2(0, 0), Vector2(-9, 4), Vector2(9, -3), Vector2(-3, -8), Vector2(5, 8), Vector2(-12, -5), Vector2(13, 5), Vector2(-6, 10)]
-const TAS := Vector2(56, 40)
+const SCENE := Vector2(480, 270)          # la scène dessinée (unités d'interface)
+const PEAU := Rect2(134, 36, 322, 196)    # la peau dans la scène, là où l'on pose
+# emplacements des tas sur la peau (dans la scène) et place de chaque pièce dans un tas
+const PLACES := [Vector2(210, 96), Vector2(296, 92), Vector2(382, 96), Vector2(210, 170), Vector2(296, 174), Vector2(382, 170)]
+const DANS_TAS := [Vector2(0, 0), Vector2(-12, 6), Vector2(12, -4), Vector2(-4, -11), Vector2(7, 11), Vector2(-17, -6), Vector2(18, 7), Vector2(-8, 14)]
+const TAS := Vector2(80, 58)
 
 var hud: Node
 var partie: Node
@@ -23,59 +25,65 @@ var _retour: TextureRect
 var _retour_texte: Label
 
 
-func construire(h: Node, p: Node, s: Dictionary) -> void:
+func construire(h: Node, p: Node, s: Dictionary, taille: Vector2) -> void:
 	hud = h
 	partie = p
 	sol = s
-	add_theme_constant_override("separation", 4)
-	var corps := HBoxContainer.new()
-	corps.add_theme_constant_override("separation", 6)
-	add_child(corps)
+	custom_minimum_size = taille
+	size = taille
+	# la terre déborde si l'écran est plus large que la scène ; la scène reste au pixel près, centrée
+	var fond_terre := ColorRect.new()
+	fond_terre.color = Donnees.couleur("terre_2")
+	fond_terre.size = taille
+	fond_terre.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(fond_terre)
+	var o := ((taille - SCENE) / 2).floor()
+	var scene := TextureRect.new()
+	scene.texture = Donnees.texture("ui/atelier_sol.png")
+	scene.position = o
+	scene.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(scene)
 
-	# stock à gauche : une case par ressource, son icône et ce qu'il en reste hors du sol
+	# stock à gauche, sur la terre : une case par ressource, ce qu'il en reste hors de la peau
 	_grille = GridContainer.new()
-	_grille.columns = 3
+	_grille.columns = 4
 	_grille.add_theme_constant_override("h_separation", 2)
 	_grille.add_theme_constant_override("v_separation", 2)
-	_grille.custom_minimum_size = Vector2(84, TAILLE_SOL.y)
+	_grille.position = o + Vector2(12, 30)
+	_grille.custom_minimum_size = Vector2(112, 190)
 	_grille.set_drag_forwarding(Callable(), _peut_reprendre, _deposer_au_stock)
-	corps.add_child(_grille)
+	add_child(_grille)
 
-	var droite := VBoxContainer.new()
-	droite.add_theme_constant_override("separation", 4)
-	corps.add_child(droite)
-	# le sol : terre, herbe, cailloux ; les tas posés dessus
+	# la peau : zone où l'on dépose, et les tas
 	_zone = Control.new()
-	_zone.custom_minimum_size = TAILLE_SOL
-	_zone.clip_contents = true
-	var fond := TextureRect.new()
-	fond.texture = Donnees.texture("ui/atelier_sol.png")
-	fond.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_zone.add_child(fond)
+	_zone.position = o + PEAU.position
+	_zone.size = PEAU.size
 	_zone.set_drag_forwarding(Callable(), _peut_poser, _deposer_au_sol)
-	droite.add_child(_zone)
+	add_child(_zone)
 	_piles = Control.new()
-	_piles.size = TAILLE_SOL
+	_piles.position = o
+	_piles.size = SCENE
 	_piles.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_zone.add_child(_piles)
+	add_child(_piles)
+	var centre := o + PEAU.get_center()
 	_retour = TextureRect.new()
 	_retour.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
 	_retour.size = Vector2(24, 24)
-	_retour.position = Vector2(TAILLE_SOL.x / 2 - 12, TAILLE_SOL.y / 2 - 12)
+	_retour.position = centre - Vector2(12, 12)
 	_retour.pivot_offset = Vector2(12, 12)
 	_retour.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_zone.add_child(_retour)
+	add_child(_retour)
 	_retour_texte = Label.new()
-	_retour_texte.position = Vector2(TAILLE_SOL.x / 2 - 5, TAILLE_SOL.y / 2 - 12)
+	_retour_texte.position = centre - Vector2(5, 12)
 	_retour_texte.add_theme_font_size_override("font_size", 16)
 	_retour_texte.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_zone.add_child(_retour_texte)
+	add_child(_retour_texte)
 
-	# actions : combiner, tout reprendre, ouvrir le livre de recettes, fermer
+	# actions sous la peau : combiner, tout reprendre, livre de recettes, fermer
 	var actions := HBoxContainer.new()
-	actions.alignment = BoxContainer.ALIGNMENT_CENTER
 	actions.add_theme_constant_override("separation", 4)
-	droite.add_child(actions)
+	actions.position = o + Vector2(PEAU.get_center().x - 64, PEAU.end.y + 8)
+	add_child(actions)
 	_bouton_icone(actions, "ui/icone_fabriquer.png", "Combiner", combiner).name = "Combiner"
 	_bouton_icone(actions, "ui/icone_rendre.png", "Tout reprendre", vider)
 	var livre := _bouton_icone(actions, "ui/icone_livre.png", "Livre de recettes", func(): hud.ouvrir_livre())
@@ -87,10 +95,24 @@ func construire(h: Node, p: Node, s: Dictionary) -> void:
 	var fermer := Button.new()
 	fermer.text = "×"
 	fermer.tooltip_text = "Fermer"
-	fermer.custom_minimum_size = Vector2(22, 22)
+	fermer.custom_minimum_size = Vector2(30, 22)
 	fermer.focus_mode = Control.FOCUS_NONE
 	fermer.pressed.connect(func(): hud.fermer_panneau())
 	actions.add_child(fermer)
+
+	# cadre de branches ligaturées autour de l'écran
+	var cadre := NinePatchRect.new()
+	cadre.texture = Donnees.texture("ui/atelier_cadre.png")
+	cadre.patch_margin_left = 12
+	cadre.patch_margin_right = 12
+	cadre.patch_margin_top = 12
+	cadre.patch_margin_bottom = 12
+	cadre.axis_stretch_horizontal = NinePatchRect.AXIS_STRETCH_MODE_TILE_FIT
+	cadre.axis_stretch_vertical = NinePatchRect.AXIS_STRETCH_MODE_TILE_FIT
+	cadre.draw_center = false
+	cadre.size = taille
+	cadre.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(cadre)
 	maj()
 
 
@@ -191,9 +213,10 @@ func _clignoter(c: CanvasItem) -> void:
 
 ## Combinaison sans effet : les tas tremblent sur le sol.
 func _secouer() -> void:
+	var x0 := ((size - SCENE) / 2).floor().x
 	var tw := create_tween()
 	for dx in [-3, 3, -2, 2, 0]:
-		tw.tween_property(_piles, "position:x", float(dx), 0.04)
+		tw.tween_property(_piles, "position:x", x0 + float(dx), 0.04)
 
 
 func maj() -> void:
