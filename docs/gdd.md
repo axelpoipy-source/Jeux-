@@ -247,3 +247,8 @@ Il se lance une seule fois, à la toute première partie : cinq pages qui expliq
 - Un bâtiment est un abri (`abri`) : moins de froid, ni pluie ni neige à l'intérieur.
 - Évolution de l'habitat, dans l'ordre réel (branche « Habitat ») : abri de branches (~400 000 ans, Terra Amata) → hutte en peaux sur armature (~18 000 ans, Mezhyrich ; elle se construit à la place de l'abri) → maison en torchis (~7 500 ans, maisons longues ; à la place de la hutte, demande de l'argile ramassée sur les berges).
 - Postes : couche de feuilles puis de fourrures (repos, santé), foyer intérieur (sert de feu pour cuire et tanner), établi de taille dans la maison (2 éclats par silex).
+
+## Boire (17/12, demande d'Axel)
+
+- Pas de bassin ni d'objet visible : on touche l'eau elle-même au bord d'une rivière, d'un gué, d'une mare ou d'un lac (point invisible posé par le générateur à chaque rive, `boire` dans data/monde/generation.json), ou une cascade.
+- La mer est salée : on ne peut pas la boire. Essayer débloque l'astuce « L'eau de mer ».

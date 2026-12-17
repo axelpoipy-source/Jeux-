@@ -249,5 +249,16 @@
     "bord_lac",
     "bord_mer"
   ],
-  "note_evenements_eau": "Émis (« bord_<type> ») quand le membre sélectionné bute sur une eau qu'il ne sait pas franchir : ils éclairent pont et embarcations."
+  "note_evenements_eau": "Émis (« bord_<type> ») quand le membre sélectionné bute sur une eau qu'il ne sait pas franchir : ils éclairent pont et embarcations.",
+  "boire": {
+    "note": "On boit au bord de l'eau elle-même (pas d'objet visible) : un point où boire à chaque rive, selon le type d'eau. La mer est salée : on ne peut pas la boire.",
+    "dans_l_eau_px": 6,
+    "objets": {
+      "gue": "point_eau",
+      "mare": "point_eau",
+      "riviere": "point_eau",
+      "lac": "point_eau",
+      "mer": "eau_mer"
+    }
+  }
 }

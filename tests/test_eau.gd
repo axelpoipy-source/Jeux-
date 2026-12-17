@@ -157,6 +157,29 @@ func _jouer() -> void:
 	var segs: Array = m.desc["segments"].slice(m.desc["segments"].size() - t["segments"].size())
 	verifier(segs == t["segments"], "le continent généré en route est le même que celui de la graine")
 
+	# --- boire : au bord de l'eau douce, jamais à la mer (salée)
+	var douces := 0
+	var sans_boire := 0
+	for e in m.desc["eaux"]:
+		if e["type"] == "mer":
+			continue
+		douces += 1
+		var trouve := false
+		for o in m.objets:
+			if is_instance_valid(o) and o.def["id"] == "point_eau" and o.position.x >= float(e["rive_g"]) and o.position.x <= float(e["rive_d"]):
+				trouve = true
+		if not trouve:
+			sans_boire += 1
+	verifier(douces > 0 and sans_boire == 0, "on peut boire au bord de chaque rivière, gué, mare et lac (%d eaux)" % douces)
+	var sel: Node = null
+	for o in m.objets:
+		if is_instance_valid(o) and o.def["id"] == "eau_mer":
+			sel = o
+	verifier(sel != null and not sel.verifier()["ok"], "l'eau de mer est salée : on ne peut pas la boire")
+	if sel:
+		p.agir_sur(sel)
+		verifier(E.astuces_vues.has("eau_salee"), "essayer de boire la mer débloque l'astuce « L'eau de mer »")
+
 	print("Monde et eau : %d échec(s)" % echecs)
 	print("RÉUSSI" if echecs == 0 else "ÉCHOUÉ")
 	E.effacer_sauvegarde()

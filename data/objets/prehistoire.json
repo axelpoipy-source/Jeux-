@@ -620,7 +620,7 @@
     },
     {
       "id": "point_eau",
-      "nom": "rivière",
+      "nom": "eau douce",
       "plan": "jeu",
       "sprite": {
         "feuille": "sprites/point_eau.png",
@@ -629,10 +629,10 @@
           16
         ],
         "animations": {
-          "boucle": {
+          "statique": {
             "ligne": 0,
-            "frames": 2,
-            "fps": 2
+            "frames": 1,
+            "fps": 1
           }
         }
       },
@@ -642,7 +642,8 @@
       "effet_besoins": {
         "eau": 100
       },
-      "evenement": "eau_bue"
+      "evenement": "eau_bue",
+      "note": "Invisible : on boit au bord de l'eau elle-même (rivière, gué, mare, lac). Posé par le générateur à chaque rive."
     },
     {
       "id": "feu_camp",

@@ -43,7 +43,7 @@
       "id": "boire",
       "rubrique": "survie",
       "titre": "Boire",
-      "texte": "L'eau des rivières et des mares étanche la soif. Va boire avant que la jauge d'eau ne soit vide : sans eau, on ne tient pas longtemps.",
+      "texte": "Touche l'eau d'une rivière, d'un lac, d'une mare ou d'une cascade pour boire. Va boire avant que la jauge d'eau ne soit vide : sans eau, on ne tient pas longtemps.",
       "declencheurs": [
         "fait:boire",
         "signal:eau_bue"
@@ -478,6 +478,15 @@
       "declencheurs": [
         "signal:hutte_construite",
         "signal:maison_construite"
+      ]
+    },
+    {
+      "id": "eau_salee",
+      "rubrique": "survie",
+      "titre": "L'eau de mer",
+      "texte": "La mer est salée : la boire donne encore plus soif. On boit au bord des rivières, des lacs, des mares et aux cascades.",
+      "declencheurs": [
+        "echec:boire"
       ]
     }
   ]
