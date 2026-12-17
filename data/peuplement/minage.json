@@ -1,0 +1,159 @@
+{
+  "regles": [
+    {
+      "biomes": [
+        "collines"
+      ],
+      "type": "crete",
+      "tag": "decoratif",
+      "grappe": [
+        1,
+        1
+      ],
+      "etalement_px": 0,
+      "objets": [
+        {
+          "id": "flanc_rocheux",
+          "poids": 1
+        }
+      ],
+      "chance": 0.8,
+      "commentaire": "Flanc de montagne à exploiter, sur la crête des collines."
+    },
+    {
+      "biomes": [
+        "collines",
+        "plaine",
+        "transition"
+      ],
+      "type": "sol",
+      "tag": "interactif",
+      "grappe": [
+        0,
+        1
+      ],
+      "etalement_px": 60,
+      "objets": [
+        {
+          "id": "bloc_rocher",
+          "poids": 1
+        }
+      ],
+      "chance": 0.3,
+      "commentaire": "Gros blocs de pierre, avec ou sans veine d'ocre."
+    },
+    {
+      "biomes": [
+        "toundra",
+        "desert",
+        "transition"
+      ],
+      "type": "toundra",
+      "tag": "interactif",
+      "grappe": [
+        0,
+        1
+      ],
+      "etalement_px": 60,
+      "objets": [
+        {
+          "id": "bloc_rocher",
+          "poids": 1
+        }
+      ],
+      "chance": 0.3,
+      "biomes_variantes": [
+        "toundra"
+      ],
+      "commentaire": "Blocs erratiques laissés par les glaciers."
+    },
+    {
+      "biomes": [
+        "desert",
+        "transition"
+      ],
+      "type": "sable",
+      "tag": "interactif",
+      "grappe": [
+        0,
+        1
+      ],
+      "etalement_px": 60,
+      "objets": [
+        {
+          "id": "bloc_rocher",
+          "poids": 1
+        }
+      ],
+      "chance": 0.3,
+      "commentaire": "Rochers du désert."
+    },
+    {
+      "biomes": [
+        "plaine",
+        "transition",
+        "collines"
+      ],
+      "type": "sol",
+      "tag": "interactif",
+      "grappe": [
+        0,
+        1
+      ],
+      "etalement_px": 60,
+      "objets": [
+        {
+          "id": "bloc_craie",
+          "poids": 1
+        }
+      ],
+      "chance": 0.2,
+      "commentaire": "Affleurements de craie à rognons de silex."
+    },
+    {
+      "biomes": [
+        "foret",
+        "transition"
+      ],
+      "type": "sous_bois",
+      "tag": "interactif",
+      "grappe": [
+        0,
+        1
+      ],
+      "etalement_px": 60,
+      "objets": [
+        {
+          "id": "andouiller_sol",
+          "poids": 1
+        }
+      ],
+      "chance": 0.3,
+      "commentaire": "Bois tombés des cerfs."
+    },
+    {
+      "biomes": [
+        "toundra",
+        "transition"
+      ],
+      "type": "toundra",
+      "tag": "interactif",
+      "grappe": [
+        0,
+        1
+      ],
+      "etalement_px": 60,
+      "objets": [
+        {
+          "id": "andouiller_sol",
+          "poids": 1
+        }
+      ],
+      "chance": 0.3,
+      "biomes_variantes": [
+        "toundra"
+      ],
+      "commentaire": "Bois tombés des rennes."
+    }
+  ]
+}

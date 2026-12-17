@@ -38,6 +38,7 @@ var ambiance: Dictionary = {}
 var astuces: Dictionary = {}        # data/astuces.json : rubriques et astuces à découvrir
 var meteo: Dictionary = {}          # data/meteo.json
 var saisons: Dictionary = {}        # data/saisons.json       # cycle du jour, lucioles (data/ambiance/)         # effets de la chaleur et du froid sur les besoins
+var minage: Dictionary = {}         # data/minage.json : outils, minerais, procédés du minage
 var erreurs: Array = []
 
 
@@ -109,6 +110,7 @@ func charger() -> void:
 	saisons = _lire(RACINE + "saisons.json")
 	meteo = _lire(RACINE + "meteo.json")
 	astuces = _lire(RACINE + "astuces.json")
+	minage = _lire(RACINE + "minage.json")
 	var c := _lire(RACINE + "controles.json")
 	controles_defaut = c.get("actions", {})
 	noms_commandes = c.get("noms", {})

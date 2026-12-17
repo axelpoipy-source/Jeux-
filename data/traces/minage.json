@@ -1,0 +1,14 @@
+{
+  "traces": {
+    "eboulis": {
+      "sprite": "props/eboulis.png",
+      "duree_s": 1200,
+      "fondu_s": 6
+    },
+    "front_taille": {
+      "sprite": "props/front_taille.png",
+      "duree_s": 0,
+      "fondu_s": 3
+    }
+  }
+}
