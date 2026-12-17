@@ -1,12 +1,19 @@
 {
-  "note": "Roches à miner et matériaux de mineur. Le bloc « minage » est lu par scripts/minage.gd ; les outils, minerais et procédés sont dans data/minage.json. Une ligne de sprite par veine (sterile, <minerai>_pauvre, <minerai>_riche), une colonne par étape d'épuisement. Un gisement sans « chance » suit la géologie du monde (data/minage.json, « geologie ») ; avec « chance » et « teneur », il est propre à l'objet (filon de cuivre du pont).",
+  "note": "Roches à miner et matériaux de mineur. Chaque roche a sa pierre, sa forme et sa taille (outils/generer_minage.py, contrôle anti-doublons) ; les variantes d'une même famille partagent une « categorie » (bloc_mine, craie_mine, flanc_mine) tirée par biome. Le bloc « minage » est lu par scripts/minage.gd ; outils, minerais, procédés et géologie dans data/minage.json. Une ligne de sprite par veine (sterile, <minerai>_pauvre, <minerai>_riche), une colonne par étape d'épuisement. Un gisement sans « chance » suit les filons du monde ; avec « chance » et « teneur », il est propre à l'objet (filon de cuivre du pont, qui ressemble à une falaise ordinaire).",
   "objets": [
     {
-      "id": "bloc_rocher",
-      "nom": "gros bloc de pierre",
+      "id": "bloc_granite",
+      "nom": "bloc de granite",
+      "categorie": "bloc_mine",
+      "biomes": [
+        "collines",
+        "plaine",
+        "transition",
+        "toundra"
+      ],
       "plan": "jeu",
       "sprite": {
-        "feuille": "sprites/bloc_rocher.png",
+        "feuille": "sprites/roches/bloc_granite.png",
         "cadre": [
           32,
           24
@@ -30,8 +37,172 @@
         }
       },
       "action": "miner",
-      "libelle_action": "Casser le bloc de pierre",
+      "libelle_action": "Casser le bloc de granite",
       "duree_usage": 3.0,
+      "portee_action_px": 26,
+      "evenement": "roche_minee",
+      "minage": {
+        "pierre_par_coup": 3,
+        "minerai_par_coup": 3,
+        "gisements": [
+          {
+            "minerai": "ocre",
+            "facteur": 0.8
+          }
+        ]
+      },
+      "epuisement": {
+        "apres_usages": 3,
+        "trace": "eboulis"
+      }
+    },
+    {
+      "id": "bloc_gres",
+      "nom": "dalle de grès",
+      "categorie": "bloc_mine",
+      "biomes": [
+        "desert",
+        "plaine",
+        "transition",
+        "savane"
+      ],
+      "plan": "jeu",
+      "sprite": {
+        "feuille": "sprites/roches/bloc_gres.png",
+        "cadre": [
+          40,
+          20
+        ],
+        "animations": {
+          "sterile": {
+            "ligne": 0,
+            "frames": 3,
+            "fps": 1
+          },
+          "ocre_pauvre": {
+            "ligne": 1,
+            "frames": 3,
+            "fps": 1
+          },
+          "ocre_riche": {
+            "ligne": 2,
+            "frames": 3,
+            "fps": 1
+          }
+        }
+      },
+      "action": "miner",
+      "libelle_action": "Casser la dalle de grès",
+      "duree_usage": 2.5,
+      "portee_action_px": 28,
+      "evenement": "roche_minee",
+      "minage": {
+        "pierre_par_coup": 3,
+        "minerai_par_coup": 3,
+        "gisements": [
+          {
+            "minerai": "ocre",
+            "facteur": 1.2
+          }
+        ]
+      },
+      "epuisement": {
+        "apres_usages": 3,
+        "trace": "eboulis"
+      }
+    },
+    {
+      "id": "bloc_basalte",
+      "nom": "pilier de basalte",
+      "categorie": "bloc_mine",
+      "biomes": [
+        "collines",
+        "toundra",
+        "transition"
+      ],
+      "plan": "jeu",
+      "sprite": {
+        "feuille": "sprites/roches/bloc_basalte.png",
+        "cadre": [
+          24,
+          32
+        ],
+        "animations": {
+          "sterile": {
+            "ligne": 0,
+            "frames": 3,
+            "fps": 1
+          },
+          "ocre_pauvre": {
+            "ligne": 1,
+            "frames": 3,
+            "fps": 1
+          },
+          "ocre_riche": {
+            "ligne": 2,
+            "frames": 3,
+            "fps": 1
+          }
+        }
+      },
+      "action": "miner",
+      "libelle_action": "Casser le pilier de basalte",
+      "duree_usage": 3.5,
+      "portee_action_px": 24,
+      "evenement": "roche_minee",
+      "minage": {
+        "pierre_par_coup": 3,
+        "minerai_par_coup": 3,
+        "gisements": [
+          {
+            "minerai": "ocre",
+            "facteur": 0.6
+          }
+        ]
+      },
+      "epuisement": {
+        "apres_usages": 3,
+        "trace": "eboulis"
+      }
+    },
+    {
+      "id": "bloc_calcaire",
+      "nom": "bloc de calcaire",
+      "categorie": "bloc_mine",
+      "biomes": [
+        "plaine",
+        "collines",
+        "transition",
+        "desert"
+      ],
+      "plan": "jeu",
+      "sprite": {
+        "feuille": "sprites/roches/bloc_calcaire.png",
+        "cadre": [
+          36,
+          24
+        ],
+        "animations": {
+          "sterile": {
+            "ligne": 0,
+            "frames": 3,
+            "fps": 1
+          },
+          "ocre_pauvre": {
+            "ligne": 1,
+            "frames": 3,
+            "fps": 1
+          },
+          "ocre_riche": {
+            "ligne": 2,
+            "frames": 3,
+            "fps": 1
+          }
+        }
+      },
+      "action": "miner",
+      "libelle_action": "Casser le bloc de calcaire",
+      "duree_usage": 2.5,
       "portee_action_px": 26,
       "evenement": "roche_minee",
       "minage": {
@@ -50,11 +221,17 @@
       }
     },
     {
-      "id": "bloc_craie",
+      "id": "craie_ronde",
       "nom": "bloc de craie",
+      "categorie": "craie_mine",
+      "biomes": [
+        "plaine",
+        "collines",
+        "transition"
+      ],
       "plan": "jeu",
       "sprite": {
-        "feuille": "sprites/bloc_craie.png",
+        "feuille": "sprites/roches/craie_ronde.png",
         "cadre": [
           32,
           20
@@ -97,11 +274,121 @@
       }
     },
     {
-      "id": "flanc_rocheux",
-      "nom": "flanc de montagne",
+      "id": "craie_petite",
+      "nom": "motte de craie",
+      "categorie": "craie_mine",
+      "biomes": [
+        "plaine",
+        "collines",
+        "transition"
+      ],
       "plan": "jeu",
       "sprite": {
-        "feuille": "sprites/flanc_rocheux.png",
+        "feuille": "sprites/roches/craie_petite.png",
+        "cadre": [
+          20,
+          16
+        ],
+        "animations": {
+          "sterile": {
+            "ligne": 0,
+            "frames": 2,
+            "fps": 1
+          },
+          "silex_pauvre": {
+            "ligne": 1,
+            "frames": 2,
+            "fps": 1
+          },
+          "silex_riche": {
+            "ligne": 2,
+            "frames": 2,
+            "fps": 1
+          }
+        }
+      },
+      "action": "miner",
+      "libelle_action": "Casser la motte de craie",
+      "duree_usage": 2.0,
+      "portee_action_px": 22,
+      "evenement": "roche_minee",
+      "minage": {
+        "pierre_par_coup": 2,
+        "minerai_par_coup": 3,
+        "gisements": [
+          {
+            "minerai": "silex"
+          }
+        ]
+      },
+      "epuisement": {
+        "apres_usages": 2,
+        "trace": "eboulis"
+      }
+    },
+    {
+      "id": "craie_eboulee",
+      "nom": "éboulis de craie",
+      "categorie": "craie_mine",
+      "biomes": [
+        "plaine",
+        "collines",
+        "transition"
+      ],
+      "plan": "jeu",
+      "sprite": {
+        "feuille": "sprites/roches/craie_eboulee.png",
+        "cadre": [
+          44,
+          24
+        ],
+        "animations": {
+          "sterile": {
+            "ligne": 0,
+            "frames": 4,
+            "fps": 1
+          },
+          "silex_pauvre": {
+            "ligne": 1,
+            "frames": 4,
+            "fps": 1
+          },
+          "silex_riche": {
+            "ligne": 2,
+            "frames": 4,
+            "fps": 1
+          }
+        }
+      },
+      "action": "miner",
+      "libelle_action": "Fouiller l'éboulis de craie",
+      "duree_usage": 2.5,
+      "portee_action_px": 30,
+      "evenement": "roche_minee",
+      "minage": {
+        "pierre_par_coup": 3,
+        "minerai_par_coup": 3,
+        "gisements": [
+          {
+            "minerai": "silex"
+          }
+        ]
+      },
+      "epuisement": {
+        "apres_usages": 4,
+        "trace": "eboulis"
+      }
+    },
+    {
+      "id": "flanc_gris",
+      "nom": "flanc de granite",
+      "categorie": "flanc_mine",
+      "biomes": [
+        "collines"
+      ],
+      "plan": "jeu",
+      "sprite": {
+        "feuille": "sprites/roches/flanc_gris.png",
         "cadre": [
           64,
           48
@@ -158,10 +445,178 @@
           },
           {
             "minerai": "silex",
+            "facteur": 0.6
+          },
+          {
+            "minerai": "malachite",
+            "apparait_si": {
+              "technologie": "poterie",
+              "etats": [
+                "maitrisee"
+              ]
+            }
+          }
+        ]
+      },
+      "epuisement": {
+        "apres_usages": 8,
+        "trace": "front_taille"
+      }
+    },
+    {
+      "id": "flanc_sombre",
+      "nom": "falaise de basalte",
+      "categorie": "flanc_mine",
+      "biomes": [
+        "collines"
+      ],
+      "plan": "jeu",
+      "sprite": {
+        "feuille": "sprites/roches/flanc_sombre.png",
+        "cadre": [
+          56,
+          52
+        ],
+        "animations": {
+          "sterile": {
+            "ligne": 0,
+            "frames": 4,
+            "fps": 1
+          },
+          "ocre_pauvre": {
+            "ligne": 1,
+            "frames": 4,
+            "fps": 1
+          },
+          "ocre_riche": {
+            "ligne": 2,
+            "frames": 4,
+            "fps": 1
+          },
+          "silex_pauvre": {
+            "ligne": 3,
+            "frames": 4,
+            "fps": 1
+          },
+          "silex_riche": {
+            "ligne": 4,
+            "frames": 4,
+            "fps": 1
+          },
+          "malachite_pauvre": {
+            "ligne": 5,
+            "frames": 4,
+            "fps": 1
+          },
+          "malachite_riche": {
+            "ligne": 6,
+            "frames": 4,
+            "fps": 1
+          }
+        }
+      },
+      "action": "miner",
+      "libelle_action": "Attaquer la falaise",
+      "duree_usage": 4.5,
+      "portee_action_px": 36,
+      "evenement": "roche_minee",
+      "minage": {
+        "pierre_par_coup": 4,
+        "minerai_par_coup": 4,
+        "gisements": [
+          {
+            "minerai": "ocre",
             "facteur": 0.7
           },
           {
             "minerai": "malachite",
+            "facteur": 1.3,
+            "apparait_si": {
+              "technologie": "poterie",
+              "etats": [
+                "maitrisee"
+              ]
+            }
+          }
+        ]
+      },
+      "epuisement": {
+        "apres_usages": 8,
+        "trace": "front_taille"
+      }
+    },
+    {
+      "id": "flanc_gres",
+      "nom": "banc de grès",
+      "categorie": "flanc_mine",
+      "biomes": [
+        "collines"
+      ],
+      "plan": "jeu",
+      "sprite": {
+        "feuille": "sprites/roches/flanc_gres.png",
+        "cadre": [
+          72,
+          40
+        ],
+        "animations": {
+          "sterile": {
+            "ligne": 0,
+            "frames": 4,
+            "fps": 1
+          },
+          "ocre_pauvre": {
+            "ligne": 1,
+            "frames": 4,
+            "fps": 1
+          },
+          "ocre_riche": {
+            "ligne": 2,
+            "frames": 4,
+            "fps": 1
+          },
+          "silex_pauvre": {
+            "ligne": 3,
+            "frames": 4,
+            "fps": 1
+          },
+          "silex_riche": {
+            "ligne": 4,
+            "frames": 4,
+            "fps": 1
+          },
+          "malachite_pauvre": {
+            "ligne": 5,
+            "frames": 4,
+            "fps": 1
+          },
+          "malachite_riche": {
+            "ligne": 6,
+            "frames": 4,
+            "fps": 1
+          }
+        }
+      },
+      "action": "miner",
+      "libelle_action": "Attaquer le banc de grès",
+      "duree_usage": 3.5,
+      "portee_action_px": 44,
+      "evenement": "roche_minee",
+      "minage": {
+        "pierre_par_coup": 4,
+        "minerai_par_coup": 4,
+        "gisements": [
+          {
+            "minerai": "ocre",
+            "facteur": 1.3
+          },
+          {
+            "minerai": "silex",
+            "facteur": 0.4
+          },
+          {
+            "minerai": "malachite",
+            "facteur": 0.8,
             "apparait_si": {
               "technologie": "poterie",
               "etats": [
@@ -207,13 +662,13 @@
     },
     {
       "id": "flanc_cuivre",
-      "nom": "flanc de montagne",
+      "nom": "falaise de basalte",
       "plan": "jeu",
       "sprite": {
-        "feuille": "sprites/flanc_rocheux.png",
+        "feuille": "sprites/roches/flanc_sombre.png",
         "cadre": [
-          64,
-          48
+          56,
+          52
         ],
         "animations": {
           "sterile": {
@@ -254,9 +709,9 @@
         }
       },
       "action": "miner",
-      "libelle_action": "Attaquer le flanc rocheux",
+      "libelle_action": "Attaquer la falaise",
       "duree_usage": 4.0,
-      "portee_action_px": 40,
+      "portee_action_px": 36,
       "evenement": "roche_minee",
       "minage": {
         "pierre_par_coup": 4,

@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bar6bgm4lxtyh"
-path="res://.godot/imported/flanc_rocheux.png-3b2d86dfdef9ef23a9b4c88cf2ba1117.ctex"
+uid="uid://cdvjy7qjlw8yn"
+path="res://.godot/imported/craie_petite.png-0bc875d0b9ec8b617376d0984618f5c4.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/flanc_rocheux.png"
-dest_files=["res://.godot/imported/flanc_rocheux.png-3b2d86dfdef9ef23a9b4c88cf2ba1117.ctex"]
+source_file="res://assets/sprites/roches/craie_petite.png"
+dest_files=["res://.godot/imported/craie_petite.png-0bc875d0b9ec8b617376d0984618f5c4.ctex"]
 
 [params]
 

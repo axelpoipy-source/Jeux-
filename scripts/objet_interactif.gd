@@ -48,6 +48,8 @@ func configurer(d: Dictionary, idx: int, x: float, m: Node) -> void:
 	sprite = FabriqueSprites.creer(def["sprite"])
 	_anim_depart = sprite.animation
 	add_child(sprite)
+	if _pose_au_sol():
+		_epouser_le_sol()
 	if def.has("duree_vie_s"):
 		vie = float(def["duree_vie_s"]) * Technologies.modificateur(def.get("modificateur_duree", ""))
 	if def.has("lumiere"):
@@ -79,6 +81,51 @@ func configurer(d: Dictionary, idx: int, x: float, m: Node) -> void:
 		Minage.preparer(self)
 		# un savoir maîtrisé peut révéler un gisement caché (le cuivre après la poterie)
 		Technologies.technologie_maitrisee.connect(_sur_maitrise_minage)
+
+
+## Objet immobile posé par terre (roche, arbre, buisson…) : il épouse la pente.
+## Réglable par objet : « ancrage_sol » : {"suivre_pente": bool, "enfoncement_px": n, "assise": part de
+## la largeur qui repose au sol}. Par défaut actif pour tout objet immobile.
+func _pose_au_sol() -> bool:
+	if not def.get("ancrage_sol", {}).get("suivre_pente", true):
+		return false
+	return not (def.has("comportement") or def.has("aquatique") or def.get("plan", "") == "cadrage" or def.get("action", "") == "boire")
+
+
+## Sur une pente, une base plate flotterait du côté qui descend : on enfonce l'objet jusqu'au point
+## le plus bas du sol sous lui (plus « enfoncement_px »), puis on redessine devant sa base la terre
+## et l'herbe là où le sol est plus haut que lui. La pierre paraît prise dans le sol.
+func _epouser_le_sol() -> void:
+	var an: Dictionary = def.get("ancrage_sol", {})
+	var demi := float(def["sprite"]["cadre"][0]) * 0.5 * float(an.get("assise", 0.8 if (def.has("minage") or def.get("categorie", "") == "rocher") else 0.35))
+	var bas := -INF
+	for k in 9:
+		bas = maxf(bas, monde.hauteur_sol(position.x - demi + 2.0 * demi * k / 8.0))
+	position.y = round(bas) + float(an.get("enfoncement_px", 1))
+	var assise := Node2D.new()
+	assise.z_index = 1
+	add_child(assise)
+	assise.draw.connect(_dessiner_assise.bind(assise))
+
+
+func _dessiner_assise(n: Node2D) -> void:
+	var demi := int(def["sprite"]["cadre"][0]) / 2
+	for lx in range(-demi - 1, demi + 1):
+		var gx := position.x + lx
+		var ys: float = monde.hauteur_sol(gx + 0.5) - position.y
+		if ys >= 0.5:
+			continue
+		var cols: Array = monde._couleurs_sol(monde._biome_sol(gx))
+		var bas := 0.5
+		n.draw_rect(Rect2(lx, ys, 1, bas - ys), cols[1])
+		if bas - ys > 4.0:
+			n.draw_rect(Rect2(lx, ys + 4.0, 1, bas - ys - 4.0), cols[2])
+		n.draw_rect(Rect2(lx, ys, 1, 0.5), cols[0])
+		# brins d'herbe qui mordent sur la pierre (déterministes)
+		var g := hash([Etat.graine, int(gx), "assise"])
+		if g % 3 == 0:
+			var h := 0.5 * float(1 + (g >> 3) % 3)
+			n.draw_rect(Rect2(lx + 0.5 * float((g >> 6) % 2), ys - h, 0.5, h), cols[(g >> 8) % 2])
 
 
 func est_interactif() -> bool:

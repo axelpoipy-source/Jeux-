@@ -27,18 +27,31 @@ func _initialize() -> void:
 
 func _premier(id: String) -> Node:
 	for o in p.monde.objets:
-		if is_instance_valid(o) and o.def["id"] == id and not o.epuise:
+		if is_instance_valid(o) and (o.def["id"] == id or o.def.get("categorie", "") == id) and not o.epuise:
 			return o
 	return null
+
+
+func _tous(id: String) -> Array:
+	var res := []
+	for o in p.monde.objets:
+		if is_instance_valid(o) and (o.def["id"] == id or o.def.get("categorie", "") == id) and not o.epuise:
+			res.append(o)
+	return res
 
 
 func _jouer() -> void:
 	await process_frame
 	p.nouvelle_partie(42)
 	await process_frame
-	for id in ["bloc_rocher", "bloc_craie", "flanc_rocheux", "andouiller_sol"]:
+	for id in ["bloc_mine", "craie_mine", "flanc_mine", "andouiller_sol"]:
 		verifier(_premier(id) != null, "le monde contient : " + id)
-	var bloc: Node = _premier("bloc_rocher")
+	var especes := {}
+	for o in p.monde.objets:
+		if o.def.has("minage"):
+			especes[o.def["id"]] = true
+	verifier(especes.size() >= 4, "plusieurs sortes de roches dans le monde (%s)" % [especes.keys()])
+	var bloc: Node = _premier("bloc_mine")
 	if bloc == null:
 		return _fin()
 	var id_h: int = p.humain.membre_id
@@ -76,8 +89,9 @@ func _jouer() -> void:
 	verifier(trace, "le bloc épuisé laisse des éboulis")
 
 	# rendement : sur 3 coups, le pic en bois de cerf détache plus que le percuteur et prend la veine pauvre
-	var autre: Node = _premier("bloc_rocher")
-	var b2: Node = _premier("bloc_craie")
+	var blocs := _tous("bloc_mine")
+	var autre: Node = blocs[0] if blocs.size() > 1 else null
+	var b2: Node = blocs[1] if blocs.size() > 1 else null
 	if autre and b2:
 		E.inventaire.clear()
 		E.inventaire["percuteur"] = 1
@@ -92,8 +106,7 @@ func _jouer() -> void:
 		E.inventaire["pic_andouiller"] = 1
 		E.inventaire["percuteur"] = 1
 		b2.gisement = {"minerai": "ocre", "teneur": 0.6}
-		b2.def = b2.def.duplicate(true)
-		b2.def["minage"] = autre.def["minage"]
+		b2.def = autre.def.duplicate(true)
 		b2.minage_reste = {}
 		verifier(b2.duree_usage() < duree_percuteur, "le meilleur outil frappe plus vite")
 		for k in 3:
@@ -111,7 +124,7 @@ func _jouer() -> void:
 	verifier(not lav.is_empty() and lav in p.recettes_visibles(), "le lavage des gravats est proposé pendant l'apprentissage")
 
 	# sauvegarde : la roche entamée garde son état
-	var flanc: Node = _premier("flanc_rocheux")
+	var flanc: Node = _premier("flanc_mine")
 	if flanc:
 		E.inventaire["pic_pierre"] = 1
 		flanc.agir(id_h)

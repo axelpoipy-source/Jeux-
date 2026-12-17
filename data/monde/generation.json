@@ -82,24 +82,24 @@
       ]
     },
     {
-      "objet": "bloc_rocher",
       "minimum": 3,
       "rayon_segments": 4,
-      "distance_min_segments": 0
+      "distance_min_segments": 0,
+      "categorie": "bloc_mine"
     },
     {
-      "objet": "bloc_craie",
       "minimum": 2,
-      "rayon_segments": 4
+      "rayon_segments": 4,
+      "categorie": "craie_mine"
     },
     {
-      "objet": "flanc_rocheux",
       "minimum": 1,
       "rayon_segments": 9,
       "distance_min_segments": 2,
       "biomes": [
         "collines"
-      ]
+      ],
+      "categorie": "flanc_mine"
     },
     {
       "objet": "andouiller_sol",

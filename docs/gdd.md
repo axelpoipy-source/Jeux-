@@ -200,7 +200,7 @@ Faune clairsemée : chaque règle de peuplement a une « chance » de s'applique
 
 ## Minage et outils (demande d'Axel, 17/12)
 
-Trois roches à casser, d'aspect naturel : le gros bloc de pierre (plaines, collines, désert, toundra), le bloc de craie (plaines, collines) et le flanc de montagne (crête des collines). Chaque roche tire de la graine du monde son gisement : stérile, ou veinée d'un minerai (ocre dans la pierre, rognons de silex dans la craie) avec une teneur. Une veine riche se voit nettement, une veine pauvre à peine, une roche stérile pas du tout. Chaque coup détache de la pierre et du minerai ; la roche s'entame en étapes visibles (3 pour un bloc, 4 pour un flanc), puis laisse des éboulis (bloc) ou un front de taille permanent (flanc).
+Dix roches à casser, d'aspect naturel et toutes différentes (contrôle anti-doublons dans `outils/generer_minage.py`) : quatre blocs (granite moucheté, dalle de grès litée, pilier de basalte en prismes, calcaire anguleux à cupules), trois craies (bloc, motte, éboulis) et trois flancs de montagne (granite, falaise de basalte, banc de grès). Chaque pierre a ses biomes et ses minerais possibles. Chaque roche tire de la graine du monde son gisement : stérile, ou veinée d'un minerai (ocre dans la pierre, rognons de silex dans la craie) avec une teneur. Une veine riche se voit nettement, une veine pauvre à peine, une roche stérile pas du tout. Chaque coup détache de la pierre et du minerai ; la roche s'entame en étapes visibles (3 pour un bloc, 4 pour un flanc), puis laisse des éboulis (bloc) ou un front de taille permanent (flanc).
 
 Rendement selon l'outil (le meilleur outil en stock sert, `data/minage.json`) :
 
