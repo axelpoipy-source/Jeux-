@@ -342,3 +342,111 @@ def quadrupede(P, W, H, L, hc, hp, robe, ombre, ventre, tete=(5, 4), cou=3, queu
             feuille.paste(t.img, (f * W * E, ligne * H * E))
     feuille.info["fine"] = True
     return feuille
+
+
+# ---------------------------------------------------------------- interface
+def _goutte(t, ox, oy):
+    t.poly([(ox + 10, oy + 2), (ox + 15, oy + 10), (ox + 5, oy + 10)], "eau_1")
+    t.ellipse(ox + 10, oy + 12.5, 5.5, 5, "eau_1")
+    t.ellipse(ox + 10, oy + 12.5, 4, 3.5, "eau_2")
+    t.poly([(ox + 10, oy + 4), (ox + 13, oy + 10), (ox + 7, oy + 10)], "eau_2")
+    t.rect(ox + 7, oy + 11, ox + 7, oy + 13, "ciel_4")
+    t.px(ox + 8, oy + 9, "ciel_4")
+
+
+def _cuissot(t, ox, oy):
+    t.membre((ox + 5, oy + 15), (ox + 13, oy + 7), 1.2, 1.2, "ciel_4")       # os
+    t.ellipse(ox + 4, oy + 16, 2, 2, "ciel_4")
+    t.ellipse(ox + 6, oy + 17, 1.5, 1.5, "ciel_4")
+    t.ellipse(ox + 12.5, oy + 7.5, 5.5, 5, "fruit_1")                         # chair
+    t.ellipse(ox + 12, oy + 7, 4, 3.5, "fruit_2")
+    t.rect(ox + 10, oy + 5, ox + 12, oy + 5, "ciel_3")
+
+
+def _coeur(t, ox, oy):
+    t.ellipse(ox + 6.5, oy + 7, 4.5, 4.5, "fruit_1")
+    t.ellipse(ox + 13.5, oy + 7, 4.5, 4.5, "fruit_1")
+    t.poly([(ox + 2, oy + 8), (ox + 18, oy + 8), (ox + 10, oy + 17)], "fruit_1")
+    t.ellipse(ox + 6.5, oy + 7, 3, 3, "fruit_2")
+    t.ellipse(ox + 13, oy + 7.5, 3, 3, "fruit_2")
+    t.poly([(ox + 4, oy + 8), (ox + 16, oy + 8), (ox + 10, oy + 14)], "fruit_2")
+    t.rect(ox + 5, oy + 5, ox + 6, oy + 5, "ciel_4")
+
+
+def _soleil(t, ox, oy):
+    for k in range(8):
+        a = k * math.pi / 4
+        t.membre((ox + 10 + math.cos(a) * 6, oy + 10 + math.sin(a) * 6), (ox + 10 + math.cos(a) * 9, oy + 10 + math.sin(a) * 9), 0.9, 0.6, "sable_2")
+    t.ellipse(ox + 10, oy + 10, 5, 5, "sable_2")
+    t.ellipse(ox + 10, oy + 10, 3.5, 3.5, "sable_3")
+
+
+def _flocon(t, ox, oy):
+    for k in range(3):
+        a = k * math.pi / 3
+        dx, dy = math.cos(a) * 8, math.sin(a) * 8
+        t.ligne((ox + 10 - dx, oy + 10 - dy), (ox + 10 + dx, oy + 10 + dy), "ciel_4")
+        for s in (-1, 1):
+            x, y = ox + 10 + s * dx * 0.7, oy + 10 + s * dy * 0.7
+            b = a + math.pi / 2
+            t.ligne((x - math.cos(b) * 2, y - math.sin(b) * 2), (x + math.cos(b) * 2, y + math.sin(b) * 2), "ciel_3")
+
+
+def _tribu(t, ox, oy):
+    # trois silhouettes : deux en retrait, plus sombres, une devant
+    for (x, y, corps, tete) in ((4.5, 6, "terre_2", "terre_3"), (15.5, 6, "terre_2", "terre_3"), (10, 4, "terre_3", "terre_4")):
+        t.ellipse(ox + x, oy + y + 8, 3.5, 4.5, corps)
+        t.ellipse(ox + x, oy + y + 1, 2.5, 2.5, tete)
+        t.rect(ox + x - 2, oy + y - 1.5, ox + x + 1, oy + y - 0.5, "nuit_2")
+        t.rect(ox + x - 3.5, oy + y + 4, ox + x + 3.5, oy + y + 4, "nuit_2")
+
+
+def _vivres(t, ox, oy):
+    # panier de vannerie plein de baies
+    t.ellipse(ox + 10, oy + 9, 7, 3.5, "fruit_1")
+    t.px(ox + 7, oy + 7, "fruit_2")
+    t.px(ox + 12, oy + 6, "fruit_2")
+    t.px(ox + 10, oy + 8, "fruit_2")
+    t.poly([(ox + 2, oy + 10), (ox + 18, oy + 10), (ox + 15, oy + 17), (ox + 5, oy + 17)], "terre_3")
+    for k in range(4):
+        t.ligne((ox + 5 + k * 3.5, oy + 11), (ox + 6 + k * 3, oy + 16), "terre_2")
+    t.rect(ox + 3, oy + 10, ox + 17, oy + 10, "terre_4")
+
+
+ICONES_INTERFACE = {
+    "besoin_eau": _goutte, "besoin_nourriture": _cuissot, "besoin_sante": _coeur,
+    "ressenti_chaleur": _soleil, "ressenti_froid": _flocon, "tribu": _tribu, "vivres": _vivres,
+}
+
+
+def icone_interface(P, nom):
+    """Pictogramme 10x10 unités (20x20 pixels fins), avec contour sombre pour rester lisible
+    sur n'importe quel fond."""
+    t = Toile(P, 20, 20)
+    ICONES_INTERFACE[nom](t, 0, 0)
+    t.contour()
+    t.img.info["fine"] = True
+    return t.img
+
+
+def peau(P, presse=False, panneau=False):
+    """Pièce de cuir pour les boutons et les panneaux (texture à 9 tranches, marges de 4 unités) :
+    bords arrondis, couture de points clairs, grain du cuir. 16x16 unités (32x32 pixels fins)."""
+    t = Toile(P, 32, 32)
+    fond = "nuit_2" if panneau else ("terre_1" if presse else "terre_1")
+    bord = "terre_1" if panneau else ("nuit_2" if presse else "terre_2")
+    t.d.rounded_rectangle([0, 0, 31, 31], radius=5, fill=P["nuit_1"])
+    t.d.rounded_rectangle([1, 1, 30, 30], radius=4, fill=P[bord])
+    t.d.rounded_rectangle([3, 3, 28, 28], radius=3, fill=P[fond])
+    if not presse:
+        t.rect(5, 2, 26, 2, ton(P, bord, +1))                 # arête éclairée
+    # couture : points clairs réguliers à 2 pixels du bord intérieur (tombent sur la grille 4)
+    for k in range(6, 27, 4):
+        for (x, y) in ((k, 5), (k, 26), (5, k), (26, k)):
+            t.px(x, y, "terre_3" if panneau else "terre_3")
+    # grain
+    for k in range(10):
+        x, y = 8 + (k * 7) % 16, 8 + (k * 11) % 16
+        t.px(x, y, ton(P, fond, +1) if k % 2 else ton(P, fond, -1))
+    t.img.info["fine"] = True
+    return t.img

@@ -3,6 +3,8 @@
     {
       "id": "eau",
       "nom": "Eau",
+      "icone": "ui/besoin_eau.png",
+      "couleur": "eau_2",
       "max": 100,
       "depart": 100,
       "baisse_par_s": 0.18,
@@ -12,6 +14,8 @@
     {
       "id": "nourriture",
       "nom": "Nourriture",
+      "icone": "ui/besoin_nourriture.png",
+      "couleur": "vegetation_4",
       "max": 100,
       "depart": 80,
       "baisse_par_s": 0.08,
@@ -21,6 +25,8 @@
     {
       "id": "sante",
       "nom": "Santé",
+      "icone": "ui/besoin_sante.png",
+      "couleur": "fruit_2",
       "max": 100,
       "depart": 100,
       "baisse_par_s": -0.25,

@@ -1143,6 +1143,12 @@ def interface():
     icone("aide", lambda i: [rect(i, 1, 1, 10, 7, "ciel_4"), rect(i, 2, 8, 4, 8, "ciel_4"), rect(i, 2, 9, 2, 10, "ciel_4"),
                              rect(i, 5, 2, 6, 4, "nuit_2"), rect(i, 5, 6, 6, 6, "nuit_2")])
     icone("savoirs", lambda i: [rect(i, 2, 2, 9, 9, "terre_3"), rect(i, 3, 3, 8, 8, "ciel_4"), rect(i, 4, 4, 7, 4, "nuit_2"), rect(i, 4, 6, 7, 6, "nuit_2")])
+    # pictogrammes des besoins et du ressenti, pièces de cuir des boutons et panneaux (pixels fins)
+    for nom in art_fin.ICONES_INTERFACE:
+        sauver(art_fin.icone_interface(P, nom), "ui/%s.png" % nom)
+    sauver(art_fin.peau(P), "ui/cuir_bouton.png")
+    sauver(art_fin.peau(P, presse=True), "ui/cuir_bouton_presse.png")
+    sauver(art_fin.peau(P, panneau=True), "ui/cuir_panneau.png")
 
 
 
