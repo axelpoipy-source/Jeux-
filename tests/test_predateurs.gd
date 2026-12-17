@@ -28,6 +28,17 @@ func attendre_s(s: float) -> void:
 
 func _jouer() -> void:
 	await process_frame
+	# réglage du jeu : prédateurs retirés pour l'instant (generation.json « predateurs »)
+	var D = root.get_node("Donnees")
+	p.nouvelle_partie(1)
+	await process_frame
+	var aucun := true
+	for o in p.monde.objets:
+		if o.def.get("comportement", {}).has("predateur"):
+			aucun = false
+	verifier(D.generation.get("predateurs", true) or aucun, "prédateurs désactivés : aucun dans le monde")
+	# le reste vérifie leur comportement, réglage activé le temps du test
+	D.generation["predateurs"] = true
 	var loup: Node = null
 	for g in range(1, 60):
 		p.nouvelle_partie(g)

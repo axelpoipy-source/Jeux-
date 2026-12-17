@@ -33,19 +33,24 @@ PALETTE = json.load(open(os.path.join(RACINE, "data", "palettes", "prehistoire.j
 PERSONNAGES = {
     "sprites/humain.png": {
         "base": "chasseur_64", "cadre": (64, 64),
-        "lignes": [("humain_idle", 1, 4), ("humain_marche", 1, 8), ("humain_action", 1, 4)],
+        "lignes": [("humain_idle8", 1, 8), ("humain_marche16", 1, 16), ("humain_action8", 1, 8),
+                   ("humain_cueillir", 1, 8), ("humain_cueillir_haut", 1, 8), ("humain_abattre", 1, 8),
+                   ("humain_miner", 1, 8), ("humain_chasser", 1, 8), ("humain_pecher", 1, 8),
+                   ("humain_tailler", 1, 8), ("humain_boire", 1, 8), ("humain_course", 1, 7)],
+        "isoler": ("humain_miner",),
+        "poteau": ("humain_abattre",),
     },
     "sprites/aurochs.png": {
         "base": "aurochs", "cadre": (96, 64),
         "lignes": [("aurochs_idle", 1, 4), ("aurochs_marche", 1, 8), ("aurochs_fuite", 1, 8)],
     },
     "sprites/cerf.png": {
-        "base": "cerf", "cadre": (72, 64),
+        "base": "cerf", "cadre": (72, 64), "miroir": True,
         "lignes": [("cerf_idle", 1, 4), ("cerf_marche", 1, 8), ("cerf_fuite", 1, 8)],
         "remplacer": {"fruit_1": "terre_2", "fruit_2": "terre_3"},
     },
     "sprites/biche.png": {
-        "base": "biche", "cadre": (64, 48),
+        "base": "biche", "cadre": (64, 48), "miroir": True,
         "lignes": [("biche_idle", 1, 4), ("biche_marche", 1, 8), ("biche_fuite", 1, 8)],
     },
     "sprites/loup.png": {
@@ -139,6 +144,47 @@ def nettoyer(im, remplacer=None, ombre=False, sol=None):
     return out
 
 
+def isoler(im):
+    """Ne garde que la plus grande tache opaque (le personnage et ce qu'il tient) : retire le
+    tronc, la roche ou les éclats que PixelLab dessine parfois à côté du geste."""
+    w, h = im.size
+    px = im.load()
+    vu = set()
+    taches = []
+    for y in range(h):
+        for x in range(w):
+            if px[x, y][3] == 0 or (x, y) in vu:
+                continue
+            pile, tache = [(x, y)], []
+            vu.add((x, y))
+            while pile:
+                cx, cy = pile.pop()
+                tache.append((cx, cy))
+                for dy in (-1, 0, 1):
+                    for dx in (-1, 0, 1):
+                        nx, ny = cx + dx, cy + dy
+                        if 0 <= nx < w and 0 <= ny < h and (nx, ny) not in vu and px[nx, ny][3]:
+                            vu.add((nx, ny))
+                            pile.append((nx, ny))
+            taches.append(tache)
+    for t in sorted(taches, key=len)[:-1]:
+        for x, y in t:
+            px[x, y] = (0, 0, 0, 0)
+    return im
+
+
+def retirer_poteau(im, hauteur_min=40):
+    """Efface les colonnes à droite du personnage remplies presque sur toute la hauteur :
+    le tronc que PixelLab plante devant la hache (l'arbre du jeu est déjà là)."""
+    w, h = im.size
+    px = im.load()
+    for x in range(w // 2 + 12, w):
+        if sum(1 for y in range(h) if px[x, y][3]) >= hauteur_min:
+            for y in range(h):
+                px[x, y] = (0, 0, 0, 0)
+    return im
+
+
 def _brut(nom):
     return Image.open(os.path.join(BRUT, nom + ".png"))
 
@@ -148,7 +194,15 @@ def feuille(chemin, d):
     rem = d.get("remplacer")
     lignes = []
     for prefixe, debut, n in d["lignes"]:
-        lignes.append([nettoyer(_brut("%s_%d" % (prefixe, debut + i)), rem, sol=d.get("sol")) for i in range(n)])
+        l = [nettoyer(_brut("%s_%d" % (prefixe, debut + i)), rem, sol=d.get("sol")) for i in range(n)]
+        if prefixe in d.get("isoler", ()):
+            l = [isoler(im) for im in l]
+        if prefixe in d.get("poteau", ()):
+            l = [isoler(retirer_poteau(im)) for im in l]
+        if d.get("miroir"):
+            # PixelLab l'a dessiné tourné vers la gauche : le jeu veut toutes les bêtes vers la droite
+            l = [im.transpose(Image.FLIP_LEFT_RIGHT) for im in l]
+        lignes.append(l)
     # Calage commun : boîte englobante de toutes les images de la feuille.
     x0 = min(im.getbbox()[0] for l in lignes for im in l)
     x1 = max(im.getbbox()[2] for l in lignes for im in l)
@@ -177,7 +231,90 @@ def arbre(chemin, d):
     print("%s : %dx%d px (%dx%d u)" % (chemin, w, h, w // 2, h // 2))
 
 
+# Fonds lointains : une image PixelLab de 320x180 (taille maximale de l'outil : 400 px), dont on
+# retire le ciel (le ciel du jeu reste derrière, avec son cycle jour-nuit), agrandie x3 pour couvrir
+# un segment (960x540 px). Une seconde version retournée permet un enchaînement sans couture A|B|A|B.
+FONDS = {
+    "backgrounds/loin_pl_montagnes": {"base": "fond_montagnes_320", "ciel": ("ciel_4", "ciel_3"),
+                                      "ciel_haut": "eau_2", "y_bandeau": 40,
+                                      "neige": "ciel_4", "portee": 10},
+}
+
+
+def fond(chemin, d):
+    im = nettoyer(_brut(d["base"]))
+    w, h = im.size
+    px = im.load()
+    nom = {v: k for k, v in _COULEURS.items()}
+
+    def est_ciel(x, y):
+        n = nom[px[x, y][:3]]
+        if n in d["ciel"]:
+            return True
+        if n != d["ciel_haut"] or y >= d["y_bandeau"]:
+            return False
+        # bandeau du haut du ciel ou longue traînée horizontale (pas un versant de montagne)
+        g = x
+        while g > 0 and nom[px[g - 1, y][:3]] == n:
+            g -= 1
+        dr = x
+        while dr < w - 1 and nom[px[dr + 1, y][:3]] == n:
+            dr += 1
+        return y < 28 or dr - g >= 20
+
+    vu = {(x, 0) for x in range(w) if est_ciel(x, 0)}
+    pile = list(vu)
+    while pile:
+        x, y = pile.pop()
+        for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            n = (x + dx, y + dy)
+            if 0 <= n[0] < w and 0 <= n[1] < h and n not in vu and est_ciel(*n):
+                vu.add(n)
+                pile.append(n)
+    # Sommets : la neige a la couleur du ciel et partirait avec lui. Une tache couleur de neige
+    # encadrée de roche à gauche ET à droite sur la même ligne (à moins de d["portee"] pixels)
+    # est une coulée de neige dans la montagne : on la garde.
+    roche = {(x, y) for y in range(h) for x in range(w) if (x, y) not in vu}
+    portee = d.get("portee", 10)
+    garder = set()
+    for x, y in vu:
+        if nom[px[x, y][:3]] != d["neige"]:
+            continue
+        g = any((x - k, y) in roche for k in range(1, portee + 1))
+        dr = any((x + k, y) in roche for k in range(1, portee + 1))
+        if g and dr:
+            garder.add((x, y))
+    vu -= garder
+    for x, y in vu:
+        px[x, y] = (0, 0, 0, 0)
+    # éclats isolés restés en l'air (morceaux de nuage ou de traînée)
+    vus = set()
+    for y in range(h):
+        for x in range(w):
+            if px[x, y][3] == 0 or (x, y) in vus:
+                continue
+            pile, tache = [(x, y)], []
+            vus.add((x, y))
+            while pile:
+                cx, cy = pile.pop()
+                tache.append((cx, cy))
+                for ddx, ddy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                    n = (cx + ddx, cy + ddy)
+                    if 0 <= n[0] < w and 0 <= n[1] < h and n not in vus and px[n][3]:
+                        vus.add(n)
+                        pile.append(n)
+            if len(tache) < 12:
+                for p in tache:
+                    px[p] = (0, 0, 0, 0)
+    grand = im.resize((w * 3, h * 3), Image.NEAREST)
+    grand.save(os.path.join(ASSETS, chemin + "_a.png"))
+    grand.transpose(Image.FLIP_LEFT_RIGHT).save(os.path.join(ASSETS, chemin + "_b.png"))
+    print("%s_a/_b : %dx%d px" % (chemin, grand.width, grand.height))
+
+
 if __name__ == "__main__":
+    for c, d in FONDS.items():
+        fond(c, d)
     for c, d in PERSONNAGES.items():
         feuille(c, d)
     for c, d in ARBRES.items():

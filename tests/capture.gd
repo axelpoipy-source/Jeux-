@@ -25,7 +25,7 @@ func _process(_delta: float) -> bool:
 	if _n == 10 and _args.size() > 3 and _args[3] != "-":
 		_partie.hud.basculer(_args[3])
 	if _n == 12 and _args.size() > 4:
-		root.get_node("Etat").temps_jeu = float(_args[4]) * 120.0
+		root.get_node("Etat").temps_jeu = float(_args[4]) * float(root.get_node("Etat")._tribu()["duree_jour_s"])
 	if _n == 40:
 		var img := root.get_texture().get_image()
 		img.save_png(_args[0] if _args.size() > 0 else "user://capture.png")

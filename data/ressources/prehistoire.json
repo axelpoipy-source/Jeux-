@@ -2,48 +2,94 @@
   "ressources": {
     "silex": {
       "nom": "silex",
-      "icone": "ui/ressources/silex.png"
+      "icone": "ui/ressources/silex.png",
+      "au_sol": [
+        "props/atelier/silex_0.png",
+        "props/atelier/silex_1.png",
+        "props/atelier/silex_2.png",
+        "props/atelier/silex_3.png"
+      ]
     },
     "eclat": {
       "nom": "éclat tranchant",
-      "icone": "ui/ressources/eclat.png"
+      "icone": "ui/ressources/eclat.png",
+      "au_sol": [
+        "props/atelier/eclat_0.png",
+        "props/atelier/eclat_1.png",
+        "props/atelier/eclat_2.png",
+        "props/atelier/eclat_3.png"
+      ]
     },
     "bois": {
       "nom": "bois",
-      "icone": "ui/ressources/bois.png"
+      "icone": "ui/ressources/bois.png",
+      "au_sol": [
+        "props/atelier/bois_0.png",
+        "props/atelier/bois_1.png",
+        "props/atelier/bois_2.png",
+        "props/atelier/bois_3.png"
+      ]
     },
     "baies": {
       "nom": "baies",
       "aliment": {
         "nourriture": 12
       },
-      "icone": "ui/ressources/baies.png"
+      "icone": "ui/ressources/baies.png",
+      "au_sol": [
+        "props/atelier/baies_0.png",
+        "props/atelier/baies_1.png",
+        "props/atelier/baies_2.png"
+      ]
     },
     "viande_crue": {
       "nom": "viande crue",
       "aliment": {
         "nourriture": 8
       },
-      "icone": "ui/ressources/viande_crue.png"
+      "icone": "ui/ressources/viande_crue.png",
+      "au_sol": [
+        "props/atelier/viande_crue_0.png",
+        "props/atelier/viande_crue_1.png",
+        "props/atelier/viande_crue_2.png"
+      ]
     },
     "viande_cuite": {
       "nom": "viande cuite",
       "aliment": {
         "nourriture": 35
       },
-      "icone": "ui/ressources/viande_cuite.png"
+      "icone": "ui/ressources/viande_cuite.png",
+      "au_sol": [
+        "props/atelier/viande_cuite_0.png",
+        "props/atelier/viande_cuite_1.png"
+      ]
     },
     "peau": {
       "nom": "peau",
-      "icone": "ui/ressources/peau.png"
+      "icone": "ui/ressources/peau.png",
+      "au_sol": [
+        "props/atelier/peau_0.png",
+        "props/atelier/peau_1.png",
+        "props/atelier/peau_2.png"
+      ]
     },
     "os": {
       "nom": "os",
-      "icone": "ui/ressources/os.png"
+      "icone": "ui/ressources/os.png",
+      "au_sol": [
+        "props/atelier/os_0.png",
+        "props/atelier/os_1.png",
+        "props/atelier/os_2.png"
+      ]
     },
     "cuir": {
       "nom": "cuir",
-      "icone": "ui/ressources/cuir.png"
+      "icone": "ui/ressources/cuir.png",
+      "au_sol": [
+        "props/atelier/cuir_0.png",
+        "props/atelier/cuir_1.png"
+      ]
     },
     "vetement_chaud": {
       "nom": "vêtement chaud",
@@ -66,45 +112,78 @@
       "aliment": {
         "nourriture": 14
       },
-      "icone": "ui/ressources/fruits.png"
+      "icone": "ui/ressources/fruits.png",
+      "au_sol": [
+        "props/atelier/fruits_0.png",
+        "props/atelier/fruits_1.png",
+        "props/atelier/fruits_2.png"
+      ]
     },
     "noix": {
       "nom": "noix",
       "aliment": {
         "nourriture": 22
       },
-      "icone": "ui/ressources/noix.png"
+      "icone": "ui/ressources/noix.png",
+      "au_sol": [
+        "props/atelier/noix_0.png",
+        "props/atelier/noix_1.png",
+        "props/atelier/noix_2.png"
+      ]
     },
     "champignons": {
       "nom": "champignons",
       "aliment": {
         "nourriture": 10
       },
-      "icone": "ui/ressources/champignons.png"
+      "icone": "ui/ressources/champignons.png",
+      "au_sol": [
+        "props/atelier/champignons_0.png",
+        "props/atelier/champignons_1.png"
+      ]
     },
     "poisson_cru": {
       "nom": "poisson cru",
       "aliment": {
         "nourriture": 7
       },
-      "icone": "ui/ressources/poisson_cru.png"
+      "icone": "ui/ressources/poisson_cru.png",
+      "au_sol": [
+        "props/atelier/poisson_cru_0.png",
+        "props/atelier/poisson_cru_1.png"
+      ]
     },
     "poisson_grille": {
       "nom": "poisson grillé",
       "aliment": {
         "nourriture": 28
       },
-      "icone": "ui/ressources/poisson_grille.png"
+      "icone": "ui/ressources/poisson_grille.png",
+      "au_sol": [
+        "props/atelier/poisson_grille_0.png",
+        "props/atelier/poisson_grille_1.png"
+      ]
     },
     "harpon": {
       "nom": "harpon",
       "description": "Bâton fendu armé d'une pointe de silex : on pique le poisson dans l'eau peu profonde.",
-      "icone": "ui/ressources/harpon.png"
+      "icone": "ui/ressources/harpon.png",
+      "outil": {
+        "gestes": [
+          "pecher"
+        ],
+        "rang": 1
+      }
     },
     "ocre": {
       "nom": "ocre",
       "description": "Terre rouge riche en oxyde de fer : broyée, elle colore.",
-      "icone": "ui/ressources/ocre.png"
+      "icone": "ui/ressources/ocre.png",
+      "au_sol": [
+        "props/atelier/ocre_0.png",
+        "props/atelier/ocre_1.png",
+        "props/atelier/ocre_2.png"
+      ]
     },
     "coquillages": {
       "nom": "coquillages",
@@ -112,7 +191,12 @@
         "nourriture": 9
       },
       "description": "Moules et patelles détachées des rochers.",
-      "icone": "ui/ressources/coquillages.png"
+      "icone": "ui/ressources/coquillages.png",
+      "au_sol": [
+        "props/atelier/coquillages_0.png",
+        "props/atelier/coquillages_1.png",
+        "props/atelier/coquillages_2.png"
+      ]
     }
   }
 }

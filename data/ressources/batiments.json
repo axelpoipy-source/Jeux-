@@ -3,7 +3,12 @@
     "argile": {
       "nom": "argile",
       "description": "Terre fine et collante des berges : mouillée, elle se modèle ; sèche, elle durcit.",
-      "icone": "ui/ressources/argile.png"
+      "icone": "ui/ressources/argile.png",
+      "au_sol": [
+        "props/atelier/argile_0.png",
+        "props/atelier/argile_1.png",
+        "props/atelier/argile_2.png"
+      ]
     }
   }
 }

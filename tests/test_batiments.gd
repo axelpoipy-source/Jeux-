@@ -55,7 +55,7 @@ func apprendre(id: String) -> void:
 
 
 func construire(id: String) -> void:
-	p.fabriquer(recette(id))
+	p.combiner(recette(id)["cout"])
 	await attendre(2)
 	while p.humain.occupe():
 		await process_frame

@@ -43,7 +43,6 @@ func _ready() -> void:
 	Etat.membre_arrive.connect(_sur_arrivee)
 	Etat.membre_mort.connect(_sur_deces)
 	Technologies.technologie_maitrisee.connect(_sur_maitrise)
-	Technologies.technologie_commencee.connect(func(_id): Etat.verifier_recettes())
 	var sauvegarde := Etat.lire_sauvegarde()
 	if sauvegarde.is_empty():
 		nouvelle_partie(Etat.graine_neuve())
@@ -160,10 +159,40 @@ func selectionner_suivant() -> void:
 
 
 func position_camp() -> float:
+	var feu := feu_tribu()
+	if feu:
+		return feu.position.x
 	for o in monde.places:
 		if is_instance_valid(o) and o.def["id"] == "feu_camp":
 			return o.position.x
 	return float(monde.desc["camp_x"])
+
+
+## Le feu de la tribu (objet « camp_objet » de data/population.json), ou null s'il n'est pas allumé.
+func feu_tribu() -> Node:
+	if monde == null:
+		return null
+	var id: String = Donnees.population["tribu"].get("camp_objet", "")
+	for o in monde.places:
+		if is_instance_valid(o) and o.def["id"] == id:
+			return o
+	return null
+
+
+## Avant le feu de la tribu, les membres que le joueur ne dirige pas le suivent en file.
+## Renvoie le rang de h dans la file (0 = juste derrière), ou -1 s'il ne suit personne.
+func rang_dans_la_file(h: Node2D) -> int:
+	if humain == null or h == humain or not is_instance_valid(humain) or Etat.gestion_tribu or feu_tribu() != null:
+		return -1
+	var ids := humains.keys()
+	ids.sort()
+	var rang := 0
+	for id in ids:
+		if humains[id] == h:
+			return rang
+		if humains[id] != humain:
+			rang += 1
+	return -1
 
 
 func _sur_arrivee(id: int) -> void:
@@ -228,7 +257,7 @@ func agir_sur(o: Node, h: Node2D = null) -> void:
 			Etat.essayer("echec:" + str(o.def.get("action", "")))
 		return
 	var id: int = h.membre_id
-	h.geste(o.duree_usage(), func(): o.agir(id), o.position.x)
+	h.geste(o.duree_usage(), func(): o.agir(id), o.position.x, h.anim_geste(o.def))
 
 
 func agir_le_plus_proche() -> void:
@@ -237,6 +266,20 @@ func agir_le_plus_proche() -> void:
 	var o = monde.objet_proche(humain.position.x, humain.portee)
 	if o:
 		agir_sur(o)
+
+
+var _dernier_toucher := {"t": -10.0, "x": 0.0}
+
+
+## Double appui au même endroit (data/controles.json : toucher.double_appui_s / double_appui_px) :
+## le personnage y court au lieu d'y marcher.
+func _double_appui(point: Vector2) -> bool:
+	var reg: Dictionary = Donnees.toucher
+	var t := Time.get_ticks_msec() / 1000.0
+	var double := t - float(_dernier_toucher["t"]) <= float(reg.get("double_appui_s", 0.35)) \
+		and absf(point.x - float(_dernier_toucher["x"])) <= float(reg.get("double_appui_px", 24))
+	_dernier_toucher = {"t": -10.0 if double else t, "x": point.x}
+	return double
 
 
 ## Renvoie vrai si le toucher commence une marche « doigt posé ».
@@ -250,18 +293,19 @@ func toucher_monde(point: Vector2) -> bool:
 			return false
 	if humain.occupe():
 		return false
+	var courir := _double_appui(point)
 	var o = monde.objet_sous(point)
 	if o:
 		hud.marquer_cible(o)
-		humain.aller_agir(o)
+		humain.aller_agir(o, courir)
 		return false
-	humain.aller_vers(point.x)
+	humain.aller_vers(point.x, courir)
 	return true
 
 
 func glisser(point: Vector2) -> void:
 	if humain and not humain.occupe() and humain.cible_objet == null:
-		humain.aller_vers(point.x)
+		humain.aller_vers(point.x, humain.court)
 
 
 func relacher() -> void:
@@ -269,9 +313,8 @@ func relacher() -> void:
 		humain.annuler()
 
 
-## Recettes découvertes : on sait avec quoi et comment les faire, elles s'affichent en icônes.
+## Recettes trouvées (carnet de l'atelier), dans l'ordre des données.
 func recettes_visibles() -> Array:
-	Etat.verifier_recettes()
 	var res := []
 	for r in Donnees.recettes:
 		if Etat.recette_connue(r["id"]) and Etat.savoir_atteint(r):
@@ -279,19 +322,54 @@ func recettes_visibles() -> Array:
 	return res
 
 
-## Recettes pressenties : à portée de savoir, au moins un ingrédient déjà eu en main, mais
-## pas encore découvertes. Elles s'affichent en silhouette ; une recette dont on n'a rien vu
-## reste cachée, comme les savoirs.
-func recettes_entrevues() -> Array:
-	var res := []
+## Atelier : le joueur a posé ces ressources au sol et combine. Rien n'est retiré du stock en
+## cas d'échec : les ressources lui reviennent. Résultats :
+##   "reussi" : bonne combinaison, la recette est notée (si besoin) et la fabrication lancée ;
+##   "lieu"   : bonne combinaison, notée, mais il faut être ailleurs (près du feu, de l'eau…) ;
+##   "proche" : les bonnes ressources, pas les bonnes quantités ;
+##   "rate"   : rien ne se passe (y compris une recette d'un savoir pas encore atteint) ;
+##   "vide", "manque", "occupe" : rien à combiner, stock insuffisant, personnage occupé.
+func combiner(sol: Dictionary) -> Dictionary:
+	var pose := {}
+	for id in sol:
+		if int(sol[id]) > 0:
+			pose[id] = int(sol[id])
+	if pose.is_empty():
+		return {"resultat": "vide"}
+	if humain == null or humain.occupe() or not humain.peut_travailler():
+		return {"resultat": "occupe"}
+	if not Etat.possede(pose):
+		return {"resultat": "manque"}
+	var proche := false
 	for r in Donnees.recettes:
-		if Etat.recette_connue(r["id"]) or not Etat.savoir_atteint(r):
+		if not Etat.savoir_atteint(r):
 			continue
-		for id in Etat.ingredients_decouverte(r):
-			if Etat.ressources_vues.has(id):
-				res.append(r)
+		var cout: Dictionary = r.get("cout", {})
+		if cout.keys().size() != pose.keys().size():
+			continue
+		var memes_ressources := true
+		var memes_quantites := true
+		for id in cout:
+			if not pose.has(id):
+				memes_ressources = false
 				break
-	return res
+			if int(pose[id]) != int(cout[id]):
+				memes_quantites = false
+		if not memes_ressources:
+			continue
+		if not memes_quantites:
+			proche = true
+			continue
+		Etat.decouvrir_recette(r["id"])
+		var v := verifier_recette(r)
+		if not v["ok"]:
+			Etat.essayer("echec:fabriquer_lieu")
+			return {"resultat": "lieu", "recette": r, "raison": v["raison"]}
+		fabriquer(r)
+		Etat.essayer("fait:combiner")
+		return {"resultat": "reussi", "recette": r}
+	Etat.essayer("echec:combiner")
+	return {"resultat": "proche" if proche else "rate"}
 
 
 func verifier_recette(r: Dictionary) -> Dictionary:
@@ -301,6 +379,12 @@ func verifier_recette(r: Dictionary) -> Dictionary:
 		return {"ok": false, "raison": "Il faut être près d'un " + Donnees.objets[r["remplace"]].get("nom", r["remplace"])}
 	if r.has("pres_de") and monde.objet_id_proche(r["pres_de"], humain.position.x, float(r.get("portee_px", 40))) == null:
 		return {"ok": false, "raison": "Il faut être près d'un " + Donnees.objets[r["pres_de"]].get("nom", r["pres_de"])}
+	if r.get("unique", false) and r.has("place_objet"):
+		for o in monde.places:
+			if is_instance_valid(o) and o.def["id"] == r["place_objet"]:
+				return {"ok": false, "raison": "Il y en a déjà un."}
+	if Etat.membres.size() < int(r.get("membres_min", 0)):
+		return {"ok": false, "raison": "Il faut être au moins %d dans la tribu." % int(r["membres_min"])}
 	if not Etat.possede(r.get("cout", {})):
 		return {"ok": false, "raison": "Il manque : " + Etat.manquants(r["cout"])}
 	return {"ok": true, "raison": ""}
@@ -312,14 +396,15 @@ func fabriquer(r: Dictionary) -> void:
 	if not humain.peut_travailler():
 		Etat.dire("Un enfant ne peut pas encore faire cela.")
 		return
-	if not (r in recettes_visibles()):
+	if not Etat.recette_connue(r["id"]):
 		return
 	var v := verifier_recette(r)
 	if not v["ok"]:
 		Etat.dire(v["raison"])
 		return
 	Etat.retirer(r.get("cout", {}))
-	humain.geste(float(r.get("duree", 1.0)), func(): _terminer_recette(r))
+	humain.geste(float(r.get("duree", 1.0)), func(): _terminer_recette(r), NAN,
+		r.get("geste", Donnees.personnage.get("gestes", {}).get("recette", "action")))
 
 
 func _terminer_recette(r: Dictionary) -> void:

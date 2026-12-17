@@ -3,32 +3,68 @@
     "pierre": {
       "nom": "pierre",
       "description": "Moellons détachés à coups de percuteur : pour bâtir, caler, broyer.",
-      "icone": "ui/ressources/pierre.png"
+      "icone": "ui/ressources/pierre.png",
+      "au_sol": [
+        "props/atelier/pierre_0.png",
+        "props/atelier/pierre_1.png",
+        "props/atelier/pierre_2.png",
+        "props/atelier/pierre_3.png"
+      ]
     },
     "gravats_ocre": {
       "nom": "gravats d'ocre",
       "description": "Roche concassée où l'ocre est trop diluée pour servir telle quelle : il faut la broyer et la laver.",
-      "icone": "ui/ressources/gravats_ocre.png"
+      "icone": "ui/ressources/gravats_ocre.png",
+      "au_sol": [
+        "props/atelier/gravats_ocre_0.png",
+        "props/atelier/gravats_ocre_1.png"
+      ]
     },
     "andouiller": {
       "nom": "bois de cerf",
       "description": "Bois tombé au printemps : dur et souple à la fois, il ne casse pas sous le choc.",
-      "icone": "ui/ressources/andouiller.png"
+      "icone": "ui/ressources/andouiller.png",
+      "au_sol": [
+        "props/atelier/andouiller_0.png",
+        "props/atelier/andouiller_1.png"
+      ]
     },
     "percuteur": {
       "nom": "percuteur",
       "description": "Gros galet de silex tenu en main : on frappe la roche pour en détacher des morceaux.",
-      "icone": "ui/ressources/percuteur.png"
+      "icone": "ui/ressources/percuteur.png",
+      "au_sol": [
+        "props/atelier/percuteur_0.png",
+        "props/atelier/percuteur_1.png"
+      ],
+      "outil": {
+        "gestes": [
+          "miner"
+        ],
+        "rang": 1
+      }
     },
     "pic_pierre": {
       "nom": "pic de pierre",
       "description": "Pierre dure taillée en pointe : elle s'enfonce dans les fissures et fait sauter des blocs.",
-      "icone": "ui/ressources/pic_pierre.png"
+      "icone": "ui/ressources/pic_pierre.png",
+      "outil": {
+        "gestes": [
+          "miner"
+        ],
+        "rang": 2
+      }
     },
     "pic_andouiller": {
       "nom": "pic en bois de cerf",
       "description": "Bois de cerf dont on garde une seule pointe : il fait levier dans la craie et sépare les rognons un à un.",
-      "icone": "ui/ressources/pic_andouiller.png"
+      "icone": "ui/ressources/pic_andouiller.png",
+      "outil": {
+        "gestes": [
+          "miner"
+        ],
+        "rang": 3
+      }
     },
     "pot": {
       "nom": "pot",
@@ -38,7 +74,12 @@
     "malachite": {
       "nom": "malachite",
       "description": "Pierre vert-bleu à bandes : un minerai de cuivre, qu'un four très chaud réduit en métal.",
-      "icone": "ui/ressources/malachite.png"
+      "icone": "ui/ressources/malachite.png",
+      "au_sol": [
+        "props/atelier/malachite_0.png",
+        "props/atelier/malachite_1.png",
+        "props/atelier/malachite_2.png"
+      ]
     }
   }
 }

@@ -28,15 +28,18 @@ var gestion_tribu := false
 var etat_tribu := 0.0
 var eau_accessible := true          # tenu à jour par la partie (distance camp - eau)
 var jour := 0
+var biome_ici := ""                # biome sous la caméra, tenu à jour par la météo : le temps qu'il fait en dépend
 var dernier_bilan: Dictionary = {}
 var climat_membres: Dictionary = {}   # id de membre -> {chaleur: n, froid: n}, tenu à jour par la partie
 var climat_camp: Dictionary = {}
 var _ressenti: Dictionary = {}        # "id:type" -> vrai tant que l'exposition dure
 var _rng := RandomNumberGenerator.new()
-# recettes de fabrication découvertes dans cette tentative, et ce qui sert à les découvrir
+# recettes de fabrication trouvées dans cette tentative (en combinant des ressources au sol)
 var recettes_connues: Dictionary = {}
-var ressources_vues: Dictionary = {}   # ressources déjà eues en main au moins une fois
-var evenements_vus: Dictionary = {}
+# outils équipés : emplacement (data/inventaire.json) -> id de ressource. Ils restent comptés
+# dans le stock ; seuls les outils équipés servent aux gestes (minage, pêche...).
+var equipement: Dictionary = {}
+signal equipement_change
 
 
 func nouvelle_partie(g: int) -> void:
@@ -54,8 +57,7 @@ func nouvelle_partie(g: int) -> void:
 	climat_camp = {}
 	_ressenti.clear()
 	recettes_connues.clear()
-	ressources_vues.clear()
-	evenements_vus.clear()
+	equipement.clear()
 	vivant = true
 	en_cours = true
 	ajouter_membre(-1)
@@ -142,6 +144,8 @@ func _process(delta: float) -> void:
 		for b in Donnees.besoins:
 			var id: String = b["id"]
 			var vitesse: float = float(b["baisse_par_s"]) * _acceleration_climat(m, id)
+			if m.get("court", false):
+				vitesse *= float(Donnees.personnage.get("course", {}).get("fatigue", {}).get(id, 1.0))
 			m["besoins"][id] = clampf(m["besoins"][id] - vitesse * delta, 0.0, float(b["max"]))
 			if m["besoins"][id] <= 0.0:
 				m["manque"][id] += delta
@@ -261,7 +265,13 @@ func avancement_saison() -> float:
 
 # ------------------------------------------------------------------ météo
 ## Temps d'une période (rang n) : tiré de la graine et de n, pondéré par la saison du moment.
-func temps_periode(n: int) -> String:
+func temps_periode(n: int, biome: String = "") -> String:
+	var id := _temps_tire(n)
+	var r: Dictionary = Donnees.biomes.get("biomes", {}).get(biome, {}).get("meteo_remplace", {})
+	return String(r.get(id, id))
+
+
+func _temps_tire(n: int) -> String:
 	var m: Dictionary = Donnees.meteo
 	if m.is_empty():
 		return "clair"
@@ -284,22 +294,26 @@ func temps_periode(n: int) -> String:
 
 ## Météo en cours : la définition du temps (data/meteo.json) plus « id », « periode » et
 ## « force » (0..1, fondu à l'entrée et à la sortie quand le temps change).
-func meteo() -> Dictionary:
+## Le temps qu'il fait dans un biome (par défaut celui où se trouve le joueur) : le temps tiré pour
+## la période, remplacé selon le « meteo_remplace » du biome (pas de neige au désert…).
+func meteo(biome: String = "") -> Dictionary:
 	var m: Dictionary = Donnees.meteo
 	if m.is_empty():
 		return {"id": "clair", "force": 0.0, "periode": 0}
+	if biome == "":
+		biome = biome_ici
 	var d := _duree_periode_meteo()
 	var n := int(temps_jeu / d)
-	var id := temps_periode(n)
+	var id := temps_periode(n, biome)
 	var res: Dictionary = m["temps"].get(id, {}).duplicate()
 	res["id"] = id
 	res["periode"] = n
 	var u := fposmod(temps_jeu, d) / d
 	var f := float(m.get("fondu", 0.15))
 	var force := 1.0
-	if u < f and temps_periode(n - 1) != id:
+	if u < f and temps_periode(n - 1, biome) != id:
 		force = u / f
-	elif u > 1.0 - f and temps_periode(n + 1) != id:
+	elif u > 1.0 - f and temps_periode(n + 1, biome) != id:
 		force = (1.0 - u) / f
 	res["force"] = clampf(force, 0.0, 1.0)
 	return res
@@ -350,13 +364,20 @@ func _journee() -> void:
 	if j == jour:
 		return
 	jour = j
-	if not gestion_tribu and membres.size() >= int(t["membres_min"]):
-		gestion_tribu = true
-		etat_tribu = float(t["etat_depart"])
-		dire(t["message_activation"] % membres.size())
-		signaler("tribu_constituee")
 	if gestion_tribu:
 		_bilan_journalier()
+
+
+## La tribu allume son feu et se fixe autour : à partir de là, ses besoins se comptent par jour
+## sur le stock commun (bilan à chaque aube).
+func fixer_tribu() -> void:
+	if gestion_tribu:
+		return
+	var t := _tribu()
+	gestion_tribu = true
+	etat_tribu = float(t["etat_depart"])
+	dire(t["message_activation"] % membres.size())
+	signaler("tribu_constituee")
 
 
 ## Chaque aube : la tribu consomme sa ration sur le stock. Le manque dégrade son état ;
@@ -445,52 +466,31 @@ func _mourir(m: Dictionary, cause: String, texte := "") -> void:
 
 
 func signaler(id: String) -> void:
-	evenements_vus[id] = true
+	if id == str(_tribu().get("evenement_camp", "")):
+		fixer_tribu()
 	evenement.emit(id)
 	essayer("signal:" + id)
-	verifier_recettes()
 
 
-# ------------------------------------------------------------------ découverte des recettes
-## Une recette se découvre en jouant : il faut avoir eu en main chacun de ses ingrédients
-## (ou ceux listés dans son bloc « decouverte »), avoir vécu les événements demandés
-## (« decouverte.evenements », ex. un premier feu allumé) et, si elle dépend d'un savoir,
-## que ce savoir soit en apprentissage ou maîtrisé. Elle est alors notée dans Fabriquer.
-func ingredients_decouverte(r: Dictionary) -> Array:
-	var dec: Dictionary = r.get("decouverte", {})
-	return dec.get("ressources", r.get("cout", {}).keys())
-
-
+# ------------------------------------------------------------------ recettes trouvées
+## Une recette se trouve en essayant : le joueur pose des ressources au sol dans l'atelier et
+## combine. La bonne combinaison (exactement le « cout » d'une recette dont le savoir est atteint)
+## inscrit la recette dans le carnet, en icônes. Voir Partie.combiner().
 func savoir_atteint(r: Dictionary) -> bool:
 	var req: Dictionary = r.get("requiert", {})
 	return not req.has("technologie") or Technologies.etat(req["technologie"]) in req["etats"]
-
-
-func recette_decouvrable(r: Dictionary) -> bool:
-	if not savoir_atteint(r):
-		return false
-	for id in ingredients_decouverte(r):
-		if not ressources_vues.has(id):
-			return false
-	for ev in r.get("decouverte", {}).get("evenements", []):
-		if not evenements_vus.has(ev):
-			return false
-	return true
 
 
 func recette_connue(id: String) -> bool:
 	return recettes_connues.has(id)
 
 
-func verifier_recettes() -> void:
-	if not en_cours:
+func decouvrir_recette(id: String) -> void:
+	if recettes_connues.has(id):
 		return
-	for r in Donnees.recettes:
-		if recettes_connues.has(r["id"]) or not recette_decouvrable(r):
-			continue
-		recettes_connues[r["id"]] = true
-		recette_decouverte.emit(r["id"])
-		essayer("signal:recette_decouverte")
+	recettes_connues[id] = true
+	recette_decouverte.emit(id)
+	essayer("signal:recette_decouverte")
 
 
 # ------------------------------------------------------------------ astuces
@@ -566,6 +566,7 @@ func retirer(cout: Dictionary) -> bool:
 		inventaire[id] = quantite(id) - int(cout[id])
 		if inventaire[id] <= 0:
 			inventaire.erase(id)
+			_retirer_de_l_equipement(id)
 	inventaire_change.emit()
 	return true
 
@@ -574,9 +575,106 @@ func ajouter(gain: Dictionary) -> void:
 	for id in gain:
 		inventaire[id] = quantite(id) + int(gain[id])
 		if int(gain[id]) > 0:
-			ressources_vues[id] = true
+			_equiper_si_utile(id)
 	inventaire_change.emit()
-	verifier_recettes()
+
+
+# ------------------------------------------------------------------ équipement
+## Ids des emplacements d'outils, dans l'ordre (le premier est la main).
+func emplacements() -> Array:
+	var ids: Array = []
+	for e in Donnees.inventaire.get("emplacements", []):
+		ids.append(e["id"])
+	return ids
+
+
+func est_outil(id: String) -> bool:
+	return Donnees.ressources.get(id, {}).has("outil")
+
+
+func _rang(id: String) -> int:
+	return int(Donnees.ressources.get(id, {}).get("outil", {}).get("rang", 0))
+
+
+func _gestes(id: String) -> Array:
+	return Donnees.ressources.get(id, {}).get("outil", {}).get("gestes", [])
+
+
+func est_equipe(id: String) -> bool:
+	return id in equipement.values() and quantite(id) > 0
+
+
+## Emplacement où est un outil, "" s'il est au sac.
+func emplacement_de(id: String) -> String:
+	for e in equipement:
+		if equipement[e] == id:
+			return e
+	return ""
+
+
+## Prendre un outil en main : l'outil en main glisse à la ceinture (emplacement suivant), et
+## ainsi de suite ; le dernier retourne au sac. Un outil déjà équipé remonte en main.
+func equiper(id: String) -> void:
+	if not est_outil(id) or quantite(id) <= 0:
+		return
+	var ordre := emplacements()
+	if ordre.is_empty():
+		return
+	var portes: Array = [id]
+	for e in ordre:
+		var o: String = equipement.get(e, "")
+		if o != "" and o != id:
+			portes.append(o)
+	equipement.clear()
+	for i in mini(ordre.size(), portes.size()):
+		equipement[ordre[i]] = portes[i]
+	essayer("fait:equiper")
+	equipement_change.emit()
+
+
+## Remettre au sac l'outil d'un emplacement.
+func desequiper(emplacement: String) -> void:
+	if equipement.erase(emplacement):
+		equipement_change.emit()
+
+
+func _retirer_de_l_equipement(id: String) -> void:
+	var e := emplacement_de(id)
+	if e != "":
+		equipement.erase(e)
+		equipement_change.emit()
+
+
+## Un outil qu'on vient d'obtenir s'équipe seul s'il reste une case libre, ou s'il vaut mieux
+## qu'un outil équipé servant au même geste (il prend sa place).
+func _equiper_si_utile(id: String) -> void:
+	if not est_outil(id) or emplacement_de(id) != "":
+		return
+	for e in emplacements():
+		if equipement.get(e, "") == "":
+			equipement[e] = id
+			equipement_change.emit()
+			return
+	for e in emplacements():
+		var o: String = equipement[e]
+		var commun := false
+		for g in _gestes(id):
+			if g in _gestes(o):
+				commun = true
+		if commun and _rang(id) > _rang(o):
+			equipement[e] = id
+			equipement_change.emit()
+			return
+
+
+## Le meilleur outil équipé pour un geste (id de ressource), "" s'il n'y en a pas.
+func outil_pour(geste: String) -> String:
+	var meilleur := ""
+	for e in equipement:
+		var id: String = equipement[e]
+		if quantite(id) > 0 and geste in _gestes(id) and (meilleur == "" or _rang(id) > _rang(meilleur)):
+			meilleur = id
+	return meilleur
 
 
 func appliquer_besoins(effet: Dictionary, membre_id: int) -> void:
@@ -612,8 +710,7 @@ func vers_dict() -> Dictionary:
 	return {"graine": graine, "temps_jeu": temps_jeu, "inventaire": inventaire.duplicate(),
 		"membres": membres.duplicate(true), "prochain_id": prochain_id, "attente_naissance": _attente_naissance,
 		"gestion_tribu": gestion_tribu, "etat_tribu": etat_tribu, "jour": jour,
-		"recettes_connues": recettes_connues.keys(), "ressources_vues": ressources_vues.keys(),
-		"evenements_vus": evenements_vus.keys()}
+		"recettes_connues": recettes_connues.keys(), "equipement": equipement.duplicate()}
 
 
 func depuis_dict(d: Dictionary) -> void:
@@ -632,15 +729,17 @@ func depuis_dict(d: Dictionary) -> void:
 	etat_tribu = float(d.get("etat_tribu", 0.0))
 	jour = int(d.get("jour", 0))
 	recettes_connues.clear()
-	ressources_vues.clear()
-	evenements_vus.clear()
 	for id in d.get("recettes_connues", []):
 		recettes_connues[str(id)] = true
-	# une ancienne sauvegarde ne connaît que le stock : ce qu'on porte compte comme déjà vu
-	for id in d.get("ressources_vues", inventaire.keys()):
-		ressources_vues[str(id)] = true
-	for id in d.get("evenements_vus", []):
-		evenements_vus[str(id)] = true
+	equipement.clear()
+	for e in d.get("equipement", {}):
+		if quantite(str(d["equipement"][e])) > 0:
+			equipement[str(e)] = str(d["equipement"][e])
+	# une ancienne sauvegarde n'a pas d'équipement : les outils du stock se rangent seuls
+	if not d.has("equipement"):
+		for id in inventaire:
+			_equiper_si_utile(id)
+	equipement_change.emit()
 	vivant = true
 	en_cours = true
 	inventaire_change.emit()

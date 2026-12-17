@@ -22,7 +22,10 @@
     "note": "Entre deux segments de biomes différents (sans segment de transition dessiné), une bande chevauche la jointure : chaque ligne passe d'un paysage à l'autre sur une frontière sinueuse. demi_largeur_px : la bande couvre la jointure de chaque côté ; amplitude_px : écart maximal de la frontière.",
     "demi_largeur_px": 72,
     "amplitude_px": 30,
-    "biomes_exclus": ["transition", "ocean"]
+    "biomes_exclus": [
+      "transition",
+      "ocean"
+    ]
   },
   "brume_jointure_px": 32,
   "segments": [
@@ -1879,6 +1882,50 @@
       "biomes_lointain": [
         "ocean"
       ]
+    },
+    {
+      "id": "loin_pl_montagnes_a",
+      "biome": "universel",
+      "couche": "loin",
+      "largeur_px": 480,
+      "image": "backgrounds/loin_pl_montagnes_a.png",
+      "bords": {
+        "gauche": "universel",
+        "droit": [
+          "loin_pl_montagnes_b"
+        ]
+      },
+      "voisins_autorises": [
+        "loin_pl_montagnes_b"
+      ],
+      "points_ancrage": [],
+      "biomes_lointain": [
+        "foret",
+        "montagne"
+      ],
+      "note": "Dessiné avec PixelLab (outils/integrer_pixellab.py) ; b est a retourné, pour un raccord sans couture."
+    },
+    {
+      "id": "loin_pl_montagnes_b",
+      "biome": "universel",
+      "couche": "loin",
+      "largeur_px": 480,
+      "image": "backgrounds/loin_pl_montagnes_b.png",
+      "bords": {
+        "gauche": "universel",
+        "droit": [
+          "loin_pl_montagnes_a"
+        ]
+      },
+      "voisins_autorises": [
+        "loin_pl_montagnes_a"
+      ],
+      "points_ancrage": [],
+      "biomes_lointain": [
+        "foret",
+        "montagne"
+      ],
+      "note": "Dessiné avec PixelLab (outils/integrer_pixellab.py) ; b est a retourné, pour un raccord sans couture."
     }
   ],
   "note_lointain": "biomes_lointain : biomes où ce fond lointain s'affiche. Le lointain suit le biome du personnage (fondu à chaque changement ; une transition garde le fond précédent). Chaque continent tire son fond lointain parmi ceux de son biome : certaines chaînes de montagnes ont un volcan fumant à l'horizon."

@@ -26,6 +26,13 @@ var _tenue := ""
 var _revoir_tenue := 0.0
 var _bateau: Sprite2D = null      # embarcation sous les pieds quand on navigue
 var _bateau_id := ""
+var court := false               # course : plus vite, plus de fatigue (personnage.course)
+var _course_cadence := 0.0
+var _course_fps := 1.0
+var _marche_cadence := 0.0       # images de marche par unité parcourue (0 : vitesse d'animation fixe)
+var _marche_fps := 1.0
+var _en_file := false             # marche en file derrière le meneur (avant le feu de la tribu)
+var _cote := 0                    # côté du meneur où l'on se tient (-1 gauche, 1 droite)
 
 
 func configurer(m: Node, p: Node, id: int, x: float) -> void:
@@ -36,6 +43,7 @@ func configurer(m: Node, p: Node, id: int, x: float) -> void:
 	vitesse = float(perso.get("vitesse_px_s", 56))
 	portee = float(perso.get("portee_action_px", 22))
 	_ombre = Donnees.couleur("nuit_1")
+	_ombre.a = 0.3
 	_marque = Donnees.couleur("ciel_4")
 	_rng.seed = hash([Etat.graine, "autonomie", id])
 	z_index = 4
@@ -66,6 +74,14 @@ func mettre_a_jour_apparence() -> void:
 		decl = v.duplicate(true)
 	else:
 		decl["feuille"] = v
+	# « pas_px » : distance parcourue pendant un cycle de marche. La cadence des images suit
+	# alors la vitesse réelle, pour que les pieds ne glissent pas sur le sol.
+	var m_anim: Dictionary = decl.get("animations", {}).get("marche", {})
+	_marche_fps = float(m_anim.get("fps", 1))
+	_marche_cadence = float(m_anim.get("frames", 1)) / float(m_anim["pas_px"]) if m_anim.has("pas_px") else 0.0
+	var c_anim: Dictionary = decl.get("animations", {}).get("course", {})
+	_course_fps = float(c_anim.get("fps", 1))
+	_course_cadence = float(c_anim.get("frames", 1)) / float(c_anim["pas_px"]) if c_anim.has("pas_px") else 0.0
 	var ancien := sprite
 	sprite = FabriqueSprites.creer(decl)
 	if ancien:
@@ -94,35 +110,63 @@ func occupe() -> bool:
 func annuler() -> void:
 	cible_x = NAN
 	cible_objet = null
+	_set_court(false)
 
 
-func aller_vers(x: float) -> void:
+func aller_vers(x: float, en_courant: bool = false) -> void:
 	if occupe():
 		return
 	cible_objet = null
 	cible_x = clamp(x, monde.limite_gauche(), monde.limite_droite())
+	_set_court(en_courant)
 
 
-func aller_agir(o: Node) -> void:
+func aller_agir(o: Node, en_courant: bool = false) -> void:
 	if occupe():
 		return
 	cible_objet = o
 	cible_x = o.position.x
+	_set_court(en_courant)
 
 
-## Lance un geste de durée donnée ; fin est appelée à la fin du geste.
-func geste(duree: float, fin: Callable, vers_x: float = NAN) -> void:
+## Facteur de vitesse de la course (data/objets : personnage.course.facteur_vitesse).
+func facteur_course() -> float:
+	return float(Donnees.personnage.get("course", {}).get("facteur_vitesse", 1.0)) if court else 1.0
+
+
+func _set_court(v: bool) -> void:
+	court = v
+	var m := Etat.membre(membre_id)
+	if not m.is_empty():
+		m["court"] = v
+
+
+## Lance un geste de durée donnée ; fin est appelée à la fin du geste. anim : animation à jouer
+## (cueillir, abattre…), « action » si la feuille de ce membre ne l'a pas.
+func geste(duree: float, fin: Callable, vers_x: float = NAN, anim: String = "action") -> void:
 	annuler()
 	if not is_nan(vers_x):
 		sprite.flip_h = vers_x < position.x
 	_geste_restant = max(0.05, duree)
 	_geste_fin = fin
-	sprite.play("action")
+	sprite.play(anim if sprite.sprite_frames.has_animation(anim) else "action")
+
+
+## Animation du geste fait sur un objet, d'après « gestes » du personnage (data/objets) :
+## d'abord l'identifiant de l'objet, puis sa catégorie, puis son action.
+static func anim_geste(def: Dictionary) -> String:
+	var g: Dictionary = Donnees.personnage.get("gestes", {})
+	for cle in [def.get("id", ""), def.get("categorie", ""), def.get("action", "")]:
+		if g.has(cle):
+			return g[cle]
+	return "action"
 
 
 func _process(delta: float) -> void:
 	if monde == null or sprite == null:
 		return
+	if sprite.animation != "marche" and sprite.animation != "course":
+		sprite.speed_scale = 1.0
 	# la tenue suit les vêtements du stock et le climat du moment
 	_revoir_tenue -= delta
 	if _revoir_tenue <= 0.0:
@@ -144,13 +188,24 @@ func _process(delta: float) -> void:
 		var dir := Input.get_axis("gauche", "droite") if InputMap.has_action("gauche") else 0.0
 		if dir != 0.0:
 			annuler()
-			_deplacer(dir * vitesse * delta)
+			_set_court(InputMap.has_action("courir") and Input.is_action_pressed("courir"))
+			_deplacer(dir * vitesse * facteur_course() * delta)
 			return
-	elif is_nan(cible_x):
-		_reflexion -= delta
-		if _reflexion <= 0.0:
-			_reflexion = _rng.randf_range(1.0, 3.0)
-			_decider()
+	else:
+		var rang: int = partie.rang_dans_la_file(self)
+		if rang >= 0:
+			# en marche avec la tribu : on boit et mange au besoin, sinon on suit
+			_reflexion -= delta
+			if _reflexion <= 0.0:
+				_reflexion = _rng.randf_range(1.0, 3.0)
+				_besoins_urgents(float(Donnees.population["suite"].get("boire_portee_px", 240)))
+			if cible_objet == null and not occupe():
+				_suivre(rang)
+		elif is_nan(cible_x):
+			_reflexion -= delta
+			if _reflexion <= 0.0:
+				_reflexion = _rng.randf_range(1.0, 3.0)
+				_decider()
 
 	if cible_objet != null and (not is_instance_valid(cible_objet) or not cible_objet.est_interactif()):
 		annuler()
@@ -162,35 +217,71 @@ func _process(delta: float) -> void:
 		if abs(dx) <= arret:
 			var o := cible_objet
 			annuler()
-			sprite.play("idle")
+			# en file derrière un meneur qui marche, on ne s'arrête pas d'une image à l'autre
+			if not (_en_file and _chef_marche()):
+				sprite.play("idle")
 			if o != null:
 				partie.agir_sur(o, self)
 		else:
-			var v := vitesse * (1.0 if selectionne else float(Donnees.personnage.get("autonome", {}).get("vitesse_facteur", 1.0)))
+			var facteur := float(Donnees.personnage.get("autonome", {}).get("vitesse_facteur", 1.0))
+			if _en_file:
+				facteur = float(Donnees.population["suite"].get("vitesse_facteur", 1.0))
+			var v := vitesse * facteur_course() * (1.0 if selectionne else facteur)
 			_deplacer(sign(dx) * min(abs(dx), v * delta))
 		return
 	if sprite.animation != "idle":
 		sprite.play("idle")
 
 
-## Comportement autonome : boire, manger, puis flâner près du camp.
-func _decider() -> void:
+## Suit celui que le joueur dirige, en file derrière lui : le rang 0 marche juste derrière,
+## les suivants s'espacent (data/population.json « suite »). Quand le meneur s'arrête,
+## chacun reste du côté où il était.
+func _suivre(rang: int) -> void:
+	var chef: Node2D = partie.humain
+	var suite: Dictionary = Donnees.population["suite"]
+	if _chef_marche():
+		_cote = 1 if chef.sprite.flip_h else -1
+	elif _cote == 0:
+		_cote = 1 if position.x > chef.position.x else -1
+	var place: float = chef.position.x + _cote * (float(suite["ecart_px"]) + rang * float(suite["espacement_px"]))
+	# on repart quand le meneur marche ou s'est éloigné ; sinon on reste où l'on est
+	if not is_nan(cible_x) or _chef_marche() or absf(place - position.x) > float(suite["depart_px"]):
+		cible_x = place
+		_en_file = true
+
+
+func _chef_marche() -> bool:
+	var chef: Node2D = partie.humain
+	return chef != null and is_instance_valid(chef) and chef.sprite != null and chef.sprite.animation == "marche"
+
+
+## Boire (eau à moins de portee_eau) et manger quand le besoin presse. Renvoie vrai si un geste ou une marche est lancé.
+func _besoins_urgents(portee_eau := INF) -> bool:
 	var m := Etat.membre(membre_id)
 	if m.is_empty():
-		return
+		return false
 	var auto: Dictionary = Donnees.population["autonomie"]
 	if Etat.gestion_tribu:
 		m = {"besoins": {}}   # la tribu se nourrit sur le stock chaque jour
 	if m["besoins"].get("eau", 100.0) < float(auto["boire_sous"]):
 		var eau: Node = monde.objet_type_proche("point_eau", position.x)
-		if eau:
+		if eau and absf(eau.position.x - position.x) <= portee_eau:
 			aller_agir(eau)
-			return
+			return true
 	if m["besoins"].get("nourriture", 100.0) < float(auto["manger_sous"]):
 		var nom := Etat.manger(membre_id)
 		if nom != "":
 			geste(1.0, Callable())
-			return
+			return true
+	return false
+
+
+## Comportement autonome : boire, manger, puis flâner près du camp.
+func _decider() -> void:
+	_en_file = false
+	if _besoins_urgents():
+		return
+	var auto: Dictionary = Donnees.population["autonomie"]
 	var camp: float = partie.position_camp()
 	var r := float(auto["rayon_errance_px"])
 	if abs(position.x - camp) > r or _rng.randf() < 0.3:
@@ -209,8 +300,14 @@ func _deplacer(dx: float) -> void:
 			annuler()
 			sprite.play("idle")
 			return
-	if sprite.animation != "marche":
-		sprite.play("marche")
+	var anim := "course" if court and sprite.sprite_frames.has_animation("course") else "marche"
+	if sprite.animation != anim:
+		sprite.play(anim)
+	var cadence := _course_cadence if anim == "course" else _marche_cadence
+	var fps := _course_fps if anim == "course" else _marche_fps
+	var dt := get_process_delta_time()
+	if cadence > 0.0 and dt > 0.0:
+		sprite.speed_scale = clampf(absf(x - position.x) / dt * cadence / fps, 0.25, 2.5)
 	# hauteur arrondie au pixel d'écran (demi-unité) : la montée d'une pente se fait pixel par pixel
 	position = Vector2(x, round(monde.hauteur_pas(x) * Donnees.ECHELLE_ART) / Donnees.ECHELLE_ART)
 	_maj_bateau(x)
@@ -249,7 +346,9 @@ func rect_clic() -> Rect2:
 
 
 func _draw() -> void:
-	# ombre portée au sol, et marque du membre sélectionné
-	draw_rect(Rect2(-5, 0, 10, 1), _ombre)
-	if selectionne:
-		draw_rect(Rect2(-6, 2, 12, 1), _marque)
+	# ombre portée au sol, douce (pas de barre) ; la marque du membre dirigé n'apparaît que
+	# lorsqu'il y a plusieurs membres à distinguer
+	draw_rect(Rect2(-4, -0.5, 8, 1), _ombre)
+	draw_rect(Rect2(-2.5, -1, 5, 0.5), _ombre)
+	if selectionne and Etat.membres.size() > 1:
+		draw_rect(Rect2(-3, 2, 6, 0.5), _marque)

@@ -68,9 +68,11 @@ func configurer(d: Dictionary, idx: int, x: float, m: Node) -> void:
 			_terrier.texture = Donnees.texture(cr["terrier"])
 			_terrier.centered = false
 			_terrier.offset = Vector2(-_terrier.texture.get_width() / 2, -_terrier.texture.get_height() + 2)
-			_terrier.top_level = true
 			_terrier.z_index = -1
-			add_child(_terrier)
+			# Le terrier appartient au décor, pas à l'animal : il est posé à côté de lui
+			# (même parent) pour rester visible quand l'animal s'y cache ou est chassé.
+			var porteur: Node = get_parent() if get_parent() else self
+			porteur.add_child(_terrier)
 			_terrier.global_position = Vector2(round(x), round(monde.hauteur_sol(x)))
 	sprite.frame = (idx if idx >= 0 else 0) % max(1, sprite.sprite_frames.get_frame_count(sprite.animation))
 	if def.has("aquatique"):
@@ -177,7 +179,10 @@ func verifier() -> Dictionary:
 		return {"ok": false, "raison": req.get("message", "Impossible pour l'instant.")}
 	if req.has("technologie") and not (Technologies.etat(req["technologie"]) in req["etats"]):
 		return {"ok": false, "raison": req.get("message", "Impossible pour l'instant.")}
-	if req.has("outil") and not Etat.possede({req["outil"]: 1}):
+	if req.has("outil") and not Etat.est_equipe(req["outil"]):
+		if Etat.possede({req["outil"]: 1}):
+			Etat.essayer("echec:outil_au_sac")
+			return {"ok": false, "raison": Donnees.inventaire.get("message_outil_au_sac", "L'outil est au sac.")}
 		return {"ok": false, "raison": req.get("message_outil", "Il manque un outil.")}
 	var cout: Dictionary = def.get("cout", {})
 	if not Etat.possede(cout):
@@ -239,6 +244,8 @@ func _recruter() -> void:
 		monde.position_arrivee = position.x
 		var id := Etat.ajouter_membre(-1)
 		Etat.dire(r["message_accueil"] % Etat.membre(id)["nom"])
+		if r.has("evenement_accueil"):
+			Etat.signaler(r["evenement_accueil"])
 	else:
 		Etat.dire(r["message_refus"] % "L'inconnu")
 
@@ -302,10 +309,10 @@ func _process(delta: float) -> void:
 			if ep.has("trace"):
 				monde.traces.retirer_a(ep["trace"], position.x)
 	if vie >= 0.0 and not epuise:
-		# la pluie use le feu plus vite (sauf dans les zones chaudes, où elle ne tombe pas)
-		var m := Etat.meteo()
+		# la pluie use le feu plus vite (le temps de l'endroit : il ne pleut pas au désert)
+		var m := Etat.meteo(monde._biome_sol(position.x))
 		var usure := 1.0
-		if m.has("usure_feu") and not monde.est_zone_chaude(position.x):
+		if m.has("usure_feu"):
 			usure = lerpf(1.0, float(m["usure_feu"]), m["force"])
 		vie -= delta * usure
 		if vie <= 0.0:
@@ -602,17 +609,6 @@ func _fuir_au_loin(cr: Dictionary, d: float, delta: float) -> bool:
 func _set_selectionne(v: bool) -> void:
 	selectionne = v
 	queue_redraw()
-
-
-func _draw() -> void:
-	if selectionne:
-		# lueur de sélection : petit chevron clair au-dessus de l'objet
-		var h := FabriqueSprites.taille(def["sprite"]).y
-		var c := Donnees.couleur("ciel_4")
-		var y := -h - 5 + (1 if int(_t * 3) % 2 else 0)
-		draw_rect(Rect2(-2, y, 5, 1), c)
-		draw_rect(Rect2(-1, y + 1, 3, 1), c)
-		draw_rect(Rect2(0, y + 2, 1, 1), c)
 
 
 func _creer_lumiere(l: Dictionary) -> void:

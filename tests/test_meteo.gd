@@ -57,5 +57,36 @@ func _initialize() -> void:
 			trouve = true
 			break
 	verifier(trouve, "le temps change au fil des périodes")
+	# le temps dépend du biome : jamais de neige ni de pluie au désert, la pluie tombe en neige
+	# en toundra et en montagne, jamais de neige en savane
+	var desert_mouille := false
+	var toundra_pluie := false
+	var savane_neige := false
+	var toundra_neige := false
+	for n in 400:
+		var t: String = E.temps_periode(n)
+		if E.temps_periode(n, "desert") in ["neige", "pluie", "orage"]:
+			desert_mouille = true
+		if E.temps_periode(n, "toundra") in ["pluie", "orage"]:
+			toundra_pluie = true
+		if E.temps_periode(n, "montagne") in ["pluie", "orage"]:
+			toundra_pluie = true
+		if E.temps_periode(n, "savane") == "neige":
+			savane_neige = true
+		if t == "pluie" and E.temps_periode(n, "toundra") == "neige":
+			toundra_neige = true
+	verifier(not desert_mouille, "jamais de neige ni de pluie au désert")
+	verifier(not toundra_pluie, "en toundra et en montagne, il neige au lieu de pleuvoir")
+	verifier(toundra_neige, "la pluie de la plaine tombe en neige en toundra")
+	verifier(not savane_neige, "jamais de neige en savane")
+	E.temps_jeu = 0.0
+	for n in 400:
+		if E.temps_periode(n) == "neige":
+			E.temps_jeu = (n + 0.5) * d
+			break
+	E.biome_ici = "desert"
+	verifier(not E.meteo().has("precipitation"), "le joueur au désert ne voit pas tomber la neige")
+	E.biome_ici = "plaine"
+	verifier(E.meteo().get("id", "") == "neige", "au même moment, il neige en plaine")
 	print("%s : %d échec(s)" % ["RÉUSSI" if echecs == 0 else "ÉCHOUÉ", echecs])
 	quit(1 if echecs else 0)

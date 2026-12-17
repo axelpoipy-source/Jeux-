@@ -236,6 +236,68 @@ def feu():
     sauver(img, "sprites/feu_camp.png")
 
 
+def feu_tribu():
+    """Feu de la tribu : un grand foyer cerclé de pierres, là où la tribu se fixe.
+    Plus large que le feu de camp (48×32), langues de flammes hautes, bûches en tipi, braises."""
+    w = 48
+    img = nouvelle(w * 3, 32)
+    # cercle de pierres : rang arrière (plus haut, en partie caché) puis rang avant
+    arriere = [(8, 22), (14, 21), (34, 21), (40, 22)]
+    avant = [(4, 27, 4), (12, 28, 4), (20, 29, 3), (27, 29, 3), (35, 28, 4), (43, 27, 4)]
+    # langues de flammes : (x de la pointe, y de la pointe, demi-largeur à la base)
+    langues = [
+        [(24, 3, 5), (19, 9, 4), (29, 7, 4), (15, 14, 3), (33, 13, 3)],
+        [(23, 5, 5), (28, 4, 4), (18, 10, 4), (32, 12, 3), (14, 15, 3)],
+        [(25, 2, 5), (20, 7, 4), (30, 9, 4), (16, 12, 3), (34, 15, 3)],
+    ]
+
+    def pierre(cx, cy, rx, ox):
+        ry = 2
+        for y in range(cy - ry, cy + ry + 1):
+            for x in range(cx - rx, cx + rx + 1):
+                d = ((x - cx) / (rx + 0.4)) ** 2 + ((y - cy) / (ry + 0.4)) ** 2
+                if d <= 1:
+                    c = "pierre_2" if y < cy else ("pierre_1" if y == cy else "roche_ombre")
+                    if d > 0.75:
+                        c = "nuit_2"   # joint sombre : chaque pierre se lit seule
+                    px(img, x, y, c, ox)
+        px(img, cx - 1, cy - 1, "gris_5" if "gris_5" in P else "pierre_2", ox)
+
+    for f in range(3):
+        ox = f * w
+        for (cx, cy) in arriere:
+            pierre(cx, cy, 3, ox)
+        # lit de braises
+        rect(img, 9, 24, 39, 26, "nuit_2", ox)
+        for x in range(10, 39, 3):
+            px(img, x + f, 25, "feu_3", ox)
+            px(img, x + f + 1, 24, "feu_2", ox)
+        # flammes : chaque langue a un coeur clair
+        for (fx, fy, lb) in langues[f]:
+            h = 24 - fy
+            for y in range(fy, 25):
+                t = (y - fy) / max(1, h)
+                lg = round(lb * t)
+                for x in range(fx - lg, fx + lg + 1):
+                    coeur = abs(x - fx) <= lg // 2 and t > 0.45
+                    px(img, x, y, "feu_2" if coeur else "feu_1", ox)
+        # bûches en tipi, devant le pied des flammes
+        for (x0, x1) in [(13, 21), (35, 27), (17, 23), (31, 25)]:
+            n = 9
+            for k in range(n + 1):
+                x = round(x0 + (x1 - x0) * k / n)
+                y = 25 - k
+                px(img, x, y, "terre_1", ox)
+                px(img, x + 1, y, "terre_2", ox)
+        # étincelles qui montent
+        for k in range(3):
+            px(img, 17 + ((k * 7 + f * 5) % 15), 1 + ((k * 4 + f * 3) % 7), "feu_2", ox)
+        for (cx, cy, rx) in avant:
+            pierre(cx, cy, rx, ox)
+        contour(img, ox, 0, w, 32)
+    sauver(img, "sprites/feu_tribu.png")
+
+
 # ---------------------------------------------------------------- traces et décor
 def props():
     img = nouvelle(32, 16)
@@ -1194,6 +1256,9 @@ def interface():
     sauver(art_fin.peau(P), "ui/cuir_bouton.png")
     sauver(art_fin.peau(P, presse=True), "ui/cuir_bouton_presse.png")
     sauver(art_fin.peau(P, panneau=True), "ui/cuir_panneau.png")
+    # sac à dos et inventaire ornementé (outils/assets_inventaire.py)
+    import assets_inventaire
+    assets_inventaire.main()
 
 
 
@@ -1648,6 +1713,7 @@ if __name__ == "__main__":
     lapin()
     point_eau()
     feu()
+    feu_tribu()
     props()
     ciel()
     fonds()

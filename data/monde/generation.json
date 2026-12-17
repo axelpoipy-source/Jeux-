@@ -1,5 +1,7 @@
 {
   "zone_active_membre_px": 320,
+  "predateurs": false,
+  "note_predateurs": "false : aucun prédateur (loup, lion des cavernes, ours, hyène) n'est posé dans le monde (demande d'Axel, 17/12 : retirés pour l'instant). Remettre true pour les rétablir ; leur comportement reste dans les données des objets.",
   "note_zone_active": "Objets animés à chaque image : ceux à moins d'un écran de la vue, ou à moins de zone_active_membre_px d'un membre. Les autres dorment et rattrapent le temps (repousse) au réveil.",
   "largeur_segment_px": 480,
   "nombre_segments": 31,

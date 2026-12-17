@@ -112,7 +112,7 @@ func _jouer() -> void:
 		for r in root.get_node("Donnees").recettes:
 			if r["id"] == "construire_pont":
 				verifier(p.verifier_recette(r)["ok"], "au bord de la rivière, on peut jeter un pont")
-				p.fabriquer(r)
+				p.combiner(r["cout"])
 		await attendre(2)
 		while h.occupe():
 			await process_frame

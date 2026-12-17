@@ -171,6 +171,16 @@
       ]
     },
     {
+      "id": "sac_outils",
+      "rubrique": "outils",
+      "titre": "Le sac et les mains",
+      "texte": "Tout ce que tu ramasses va dans le sac à dos (icône en haut). Un outil ne sert que s'il est équipé : touche-le dans le sac pour le prendre en main ; l'ancien passe à la ceinture. Le meilleur outil équipé sert seul.",
+      "declencheurs": [
+        "fait:equiper",
+        "echec:outil_au_sac"
+      ]
+    },
+    {
       "id": "pecher_echec",
       "rubrique": "outils",
       "titre": "Pêcher",
@@ -223,6 +233,16 @@
       "texte": "Un feu réchauffe, éclaire la nuit, cuit les aliments et tient les bêtes à distance. Il s'éteint s'il n'est pas nourri.",
       "declencheurs": [
         "signal:feu_allume"
+      ]
+    },
+    {
+      "id": "feu_tribu",
+      "rubrique": "feu",
+      "titre": "Le feu de la tribu",
+      "texte": "Ceux qui te rejoignent marchent derrière toi. Quand l'endroit te plaît, près de l'eau, allume le grand feu de la tribu, cerclé de pierres : il ne s'éteint pas, la tribu s'installe autour, et ses besoins se comptent alors chaque jour sur les réserves.",
+      "declencheurs": [
+        "signal:membre_recrute",
+        "signal:feu_tribu_allume"
       ]
     },
     {

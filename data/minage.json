@@ -1,5 +1,5 @@
 {
-  "note": "Minage : rendement selon l'outil. Le meilleur outil possédé sert (le premier de la liste qu'on a en stock). teneur_min : concentration minimale qu'un outil sait séparer ; en dessous, le minerai part avec les gravats, sauf si un procédé connu (technologie en apprentissage ou maîtrisée) le récupère sous forme de gravats à traiter. La teneur de chaque roche est tirée de la graine du monde.",
+  "note": "Minage : rendement selon l'outil. Le meilleur outil équipé sert (le premier de la liste qui est en main ou à la ceinture, voir data/inventaire.json). teneur_min : concentration minimale qu'un outil sait séparer ; en dessous, le minerai part avec les gravats, sauf si un procédé connu (technologie en apprentissage ou maîtrisée) le récupère sous forme de gravats à traiter. La teneur de chaque roche est tirée de la graine du monde.",
   "outils": [
     {
       "ressource": "pic_andouiller",

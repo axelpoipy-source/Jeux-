@@ -114,7 +114,7 @@ Prises par Claude le 2026-12-17 sur délégation d'Axel (« tu fais tout ») :
 
 ## Jour et nuit (en place le 17/12)
 
-- Une journée dure `tribu.duree_jour_s` (population.json) : aube, plein jour, crépuscule, nuit. La teinte de la scène, les étoiles et les lucioles au-dessus de l'eau suivent `data/ambiance/` ; la lumière du feu perce la nuit.
+- Une journée dure `tribu.duree_jour_s` (population.json) : aube, plein jour, crépuscule, nuit. La teinte de la scène, les étoiles et les lucioles au-dessus de l'eau suivent `data/ambiance/` ; la lumière du feu perce la nuit. Elle dure 6 minutes (demande d'Axel, 17/12 : 2 minutes passaient trop vite). La faim et la soif d'un membre baissent à la seconde, donc au même rythme réel ; la ration de la tribu est comptée par jour et a été triplée en conséquence ; le temps change environ toutes les 43 secondes (0,12 jour). Une saison dure 12 journées (transition de 2 jours), soit 72 minutes : demande d'Axel, 17/12 (les saisons passaient beaucoup trop vite).
 - Les objets peuvent ne vivre que la nuit ou le jour (champ `periode`). La nuit sortent chauves-souris (vol en huit) et hiboux. Les événements `nuit_tombee` et `aube_levee` sont émis, pour de futures technologies et événements.
 
 ## Saisons (en place le 17/12)
@@ -126,6 +126,7 @@ Prises par Claude le 2026-12-17 sur délégation d'Axel (« tu fais tout ») :
 ## Météo (en place le 17/12)
 
 - Le temps change toutes les `periode_jours` journées (data/meteo.json) : clair, nuageux, pluie, orage, brouillard, neige. Le tirage dérive de la graine et du numéro de période, pondéré par la saison (neige seulement l'hiver, pas de pluie l'hiver, orages surtout l'été) : rien à sauvegarder.
+- Le temps dépend du biome (demande d'Axel, 17/12) : chaque biome peut remplacer le temps tiré (`meteo_remplace` dans data/biomes). Au désert, ni pluie ni neige (nuageux ou clair à la place) ; en toundra et en montagne, la pluie et l'orage tombent en neige ; en savane, la neige devient pluie. Le ciel et le message suivent le biome où se trouve le joueur ; le froid ressenti et l'usure du feu suivent le biome de chaque endroit ; les gouttes et flocons ne tombent qu'au-dessus des biomes qui ont ce temps.
 - Pluie et neige : traits et flocons d'un pixel, jamais dans les zones chaudes ; froid +1 hors de ces zones ; un feu se consume deux à trois fois plus vite sous la pluie.
 - Orage : ciel sombre, éclairs ; la foudre peut frapper un arbre proche et y allumer un feu, que l'on peut entretenir. C'est un second déclencheur de la maîtrise du feu (`foudre_tombee`).
 - Brouillard : les collines lointaines et le plan principal s'effacent sur le ciel, le premier plan reste net (pas de voile tramé).
@@ -133,7 +134,7 @@ Prises par Claude le 2026-12-17 sur délégation d'Axel (« tu fais tout ») :
 ## Oiseaux et pêche (en place le 17/12)
 
 - Oiseaux au sol (corbeau, perdrix, pigeon ramier, outarde, ganga, héron, chocard), selon le biome : ils picorent, sautillent et s'envolent loin de l'homme qui approche, disparaissent dans le ciel puis reviennent se poser en planant (`craintif.envol`). Rapaces (buse, vautour) qui tournoient haut. Tous sont des éléments de décor, actifs le jour.
-- Poissons qui sautent dans la rivière. Technologie « Pêche au harpon » (éclairée en buvant) : tailler un harpon, pêcher deux poissons. Pêcher demande la technologie en apprentissage et un harpon au stock (`requiert.outil`, non consommé). Le poisson se grille au feu.
+- Poissons qui sautent dans la rivière. Technologie « Pêche au harpon » (éclairée en buvant) : tailler un harpon, pêcher deux poissons. Pêcher demande la technologie en apprentissage et un harpon équipé, en main ou à la ceinture (`requiert.outil`, non consommé). Le poisson se grille au feu.
 
 ## Aide et astuces : un carnet qui se remplit en essayant (17/12, demandes d'Axel)
 
@@ -225,7 +226,7 @@ Faune clairsemée : chaque règle de peuplement a une « chance » de s'applique
 
 Dix roches à casser, d'aspect naturel et toutes différentes (contrôle anti-doublons dans `outils/generer_minage.py`) : quatre blocs (granite moucheté, dalle de grès litée, pilier de basalte en prismes, calcaire anguleux à cupules), trois craies (bloc, motte, éboulis) et trois flancs de montagne (granite, falaise de basalte, banc de grès). Chaque pierre a ses biomes et ses minerais possibles. Chaque roche tire de la graine du monde son gisement : stérile, ou veinée d'un minerai (ocre dans la pierre, rognons de silex dans la craie) avec une teneur. Une veine riche se voit nettement, une veine pauvre à peine, une roche stérile pas du tout. Chaque coup détache de la pierre et du minerai ; la roche s'entame en étapes visibles (3 pour un bloc, 4 pour un flanc), puis laisse des éboulis (bloc) ou un front de taille permanent (flanc).
 
-Rendement selon l'outil (le meilleur outil en stock sert, `data/minage.json`) :
+Rendement selon l'outil (le meilleur outil équipé sert, `data/minage.json`) :
 
 | Outil | Savoir | Pierre | Minerai | Teneur minimale séparée | Durée du coup |
 |---|---|---|---|---|---|
@@ -241,6 +242,9 @@ Une veine plus pauvre que ce que l'outil sait séparer part avec les gravats. La
 **Pont vers le bronze.** L'argile se prend sur les berges et au marais ; elle éclaire la poterie (20 ka), dont l'apprentissage demande de cuire 3 pots au feu. Une fois la poterie maîtrisée, la malachite apparaît : dans un filon riche garanti loin du départ (plus de 8 segments), et rarement ailleurs. Avant, la roche paraît stérile. Le bronze (étape 3) reste à faire.
 
 Ajouter une roche, un minerai, un outil ou un procédé ne demande que du JSON (`data/objets/minage.json`, `data/minage.json`, `data/recettes/minage.json`, `data/technologies/minage.json`).
+
+## Sac à dos et outils équipés (17/12, demande d'Axel)
+Le stock ne s'affiche plus en permanence à l'écran : il est rangé dans un sac à dos (icône en haut à droite, touche E, modifiable dans Menu > Commandes), qui sautille quand il se remplit et montre en petit l'outil en main. Ouvert, le sac jaillit de son icône : panneau de peau ornementé (cordelette tressée, disques d'os gravés à l'ocre, frise de dents et de perles), une case cousue par ressource, sans texte (le nom de la chose touchée s'affiche en tête). À gauche, deux emplacements d'outils : la main et la ceinture. Toucher un outil du sac le prend en main, l'ancien glisse à la ceinture et celui de la ceinture retourne au sac ; toucher un emplacement remet l'outil au sac. Seuls les outils équipés servent (minage, pêche) : un outil au fond du sac ne sert à rien, une astuce l'explique. Un outil qu'on vient d'obtenir s'équipe seul s'il reste une case libre ou s'il vaut mieux qu'un outil équipé du même geste. Données : `data/inventaire.json` (emplacements, grille, animation d'ouverture), bloc `outil` des ressources (`gestes`, `rang`).
 
 ## Tutoriel (17/12, demande d'Axel)
 
@@ -267,6 +271,16 @@ La caméra ne colle plus au personnage : elle le rejoint en douceur (amorti expo
 
 L'entrée de grotte n'est plus un bloc posé sur le chemin : c'est un flanc de montagne dessiné en arrière-plan (« derriere » : derrière le décor, les plantes et les personnages), avec la bouche creusée au pied. On l'explore en passant devant. Les éléments immobiles trop proches de l'entrée sont écartés à la génération (« degagement_px »). Le pied s'enfonce sous le sol grâce à l'ancrage générique (« ancrage_sol »).
 
-## Recettes à découvrir (17/12, demande d'Axel)
+## Atelier et livre de recettes (17/12, demandes d'Axel)
 
-L'écran Fabriquer ne montre pas tout d'avance : les recettes se découvrent en jouant, comme les savoirs. Une recette est découverte quand le joueur a eu en main, au moins une fois dans la tentative, chacun de ses ingrédients (ou ceux de son bloc `decouverte.ressources`), qu'il a vécu les événements de `decouverte.evenements` (la cuisson attend un premier feu allumé) et, si elle dépend d'un savoir, que ce savoir est en apprentissage ou maîtrisé. Elle s'inscrit alors en icônes (ingrédients et quantités, lieu requis, ce qu'on obtient), le bouton Fabriquer clignote et l'astuce « Recettes » rejoint le carnet. Une recette dont on a déjà vu un ingrédient apparaît en silhouette, avec un « ? » par ingrédient jamais tenu ; une recette dont on n'a rien vu, ou dont le savoir n'est pas atteint, reste cachée. Le compteur « découvertes / pressenties » s'affiche à côté du titre. Les recettes connues, les ingrédients vus et les événements vécus sont dans la sauvegarde et repartent de zéro à chaque tentative. Test : `tests/test_recettes.gd`.
+Fabriquer ouvre l'atelier : une peau tendue par quatre piquets sur le sol en terre (la préhistoire n'a pas de tissu ; une natte, puis une toile, pourront la remplacer aux âges suivants), et le stock sur le côté. Le joueur pose des ressources sur la peau (glisser-déposer, ou toucher une ressource pour en poser une ; toucher un tas en reprend une) puis combine. Chaque pièce posée est dessinée en grand, avec plusieurs aspects par ressource (`au_sol` dans `data/ressources`, dessins par `outils/atelier_art.py`). Rien ne quitte le stock avant une réussite.
+
+Résultats d'une combinaison (`Partie.combiner`) : exactement le coût d'une recette dont le savoir est atteint → fabrication, et la recette est notée dans le livre ; bonne combinaison au mauvais endroit (cuire loin du feu) → notée, l'icône du lieu clignote, rien n'est consommé ; bonnes ressources en mauvaises quantités → « ? » ; sinon les tas tremblent et rien ne se passe. Une recette dont le savoir n'est pas atteint ne se trouve pas (ordre chronologique).
+
+Le livre de recettes a l'aspect d'un livre relié de cuir : une recette par page (ce qu'on obtient en grand, son nom, les ingrédients dessinés et leur nombre, le lieu), deux pages par double page, la feuille tourne autour de la reliure (coins, glissé du doigt, flèches du clavier). Le bouton d'une page pose ses ingrédients sur la peau. Le livre est sauvegardé et repart vide à chaque tentative. Test : `tests/test_recettes.gd`.
+
+## Marche en tribu et feu de la tribu (17/12, demande d'Axel)
+
+- Les membres recrutés en exploration marchent en file derrière celui que le joueur dirige (rang 0 juste derrière, les suivants espacés ; réglages dans `data/population.json` « suite »). Ils boivent seuls si l'eau est proche et mangent sur le stock quand la faim presse.
+- Le **feu de la tribu** est un grand foyer cerclé de pierres (recette `allumer_feu_tribu` : bois et pierre, savoir « maîtrise du feu » en apprentissage, au moins 2 membres, un seul par tribu). Il ne s'éteint pas et sert de feu (cuire, tanner, tenir les bêtes à distance).
+- Une fois allumé, il fixe le camp : les membres cessent de suivre et vivent autour, et les besoins de la tribu passent au bilan journalier sur le stock commun (événement `tribu.evenement_camp`). C'est le premier point fixe de la tribu, en avance sur le niveau « semi-nomade » du tableau Nomadisme : voir `docs/dette.md`.

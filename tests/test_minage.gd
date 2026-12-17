@@ -68,7 +68,7 @@ func _jouer() -> void:
 	# percuteur : une veine pauvre est perdue et fait naître l'idée du broyage
 	bloc.gisement = {"minerai": "ocre", "teneur": 0.2}
 	bloc.minage_reste = {}
-	E.inventaire["percuteur"] = 1
+	E.ajouter({"percuteur": 1})
 	verifier(bloc.verifier()["ok"], "avec un percuteur, on peut miner")
 	bloc.agir(id_h)
 	verifier(E.quantite("pierre") >= 1, "un coup de percuteur détache de la pierre (%d)" % E.quantite("pierre"))
@@ -94,7 +94,7 @@ func _jouer() -> void:
 	var b2: Node = blocs[1] if blocs.size() > 1 else null
 	if autre and b2:
 		E.inventaire.clear()
-		E.inventaire["percuteur"] = 1
+		E.ajouter({"percuteur": 1})
 		autre.gisement = {"minerai": "ocre", "teneur": 0.6}
 		autre.minage_reste = {}
 		var duree_percuteur: float = autre.duree_usage()
@@ -103,8 +103,8 @@ func _jouer() -> void:
 		var pierre_percuteur: int = E.quantite("pierre")
 		var ocre_percuteur: int = E.quantite("ocre")
 		E.inventaire.clear()
-		E.inventaire["pic_andouiller"] = 1
-		E.inventaire["percuteur"] = 1
+		E.ajouter({"pic_andouiller": 1})
+		E.ajouter({"percuteur": 1})
 		b2.gisement = {"minerai": "ocre", "teneur": 0.6}
 		b2.def = autre.def.duplicate(true)
 		b2.minage_reste = {}
@@ -121,12 +121,12 @@ func _jouer() -> void:
 	for r in root.get_node("Donnees").recettes:
 		if r["id"] == "laver_gravats_ocre":
 			lav = r
-	verifier(not lav.is_empty() and lav in p.recettes_visibles(), "le lavage des gravats est proposé pendant l'apprentissage")
+	verifier(not lav.is_empty() and E.savoir_atteint(lav), "le lavage des gravats peut se trouver à l'atelier pendant l'apprentissage")
 
 	# sauvegarde : la roche entamée garde son état
 	var flanc: Node = _premier("flanc_mine")
 	if flanc:
-		E.inventaire["pic_pierre"] = 1
+		E.ajouter({"pic_pierre": 1})
 		flanc.agir(id_h)
 		flanc.agir(id_h)
 		var d: Dictionary = flanc.vers_dict()
@@ -170,7 +170,7 @@ func _jouer() -> void:
 		var depart := int(root.get_node("Donnees").generation["segment_depart"])
 		verifier(abs(int(cuivre.position.x) / 480 - depart) >= 8, "le filon de cuivre est loin du départ")
 		E.inventaire.clear()
-		E.inventaire["pic_andouiller"] = 1
+		E.ajouter({"pic_andouiller": 1})
 		verifier(cuivre.sprite.animation == "sterile", "avant la poterie, le filon paraît stérile")
 		cuivre.agir(id_h)
 		verifier(E.quantite("malachite") == 0, "avant la poterie, on n'en tire pas de malachite")
