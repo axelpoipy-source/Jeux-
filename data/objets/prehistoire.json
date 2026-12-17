@@ -200,6 +200,11 @@
             "ligne": 1,
             "frames": 8,
             "fps": 10
+          },
+          "fuite": {
+            "ligne": 2,
+            "frames": 8,
+            "fps": 14
           }
         }
       },
@@ -317,6 +322,11 @@
             "ligne": 1,
             "frames": 8,
             "fps": 10
+          },
+          "fuite": {
+            "ligne": 2,
+            "frames": 8,
+            "fps": 14
           }
         }
       },
@@ -373,6 +383,11 @@
             "ligne": 1,
             "frames": 8,
             "fps": 10
+          },
+          "fuite": {
+            "ligne": 2,
+            "frames": 8,
+            "fps": 14
           }
         }
       },
@@ -1335,6 +1350,11 @@
             "ligne": 1,
             "frames": 8,
             "fps": 12
+          },
+          "fuite": {
+            "ligne": 2,
+            "frames": 8,
+            "fps": 14
           }
         }
       },

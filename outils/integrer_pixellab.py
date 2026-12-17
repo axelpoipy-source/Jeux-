@@ -37,20 +37,20 @@ PERSONNAGES = {
     },
     "sprites/aurochs.png": {
         "base": "aurochs", "cadre": (96, 64),
-        "lignes": [("aurochs_idle", 1, 4), ("aurochs_marche", 1, 8)],
+        "lignes": [("aurochs_idle", 1, 4), ("aurochs_marche", 1, 8), ("aurochs_fuite", 1, 8)],
     },
     "sprites/cerf.png": {
         "base": "cerf", "cadre": (72, 64),
-        "lignes": [("cerf_idle", 1, 4), ("cerf_marche", 1, 8)],
+        "lignes": [("cerf_idle", 1, 4), ("cerf_marche", 1, 8), ("cerf_fuite", 1, 8)],
         "remplacer": {"fruit_1": "terre_2", "fruit_2": "terre_3"},
     },
     "sprites/biche.png": {
         "base": "biche", "cadre": (64, 48),
-        "lignes": [("biche_idle", 1, 4), ("biche_marche", 1, 8)],
+        "lignes": [("biche_idle", 1, 4), ("biche_marche", 1, 8), ("biche_fuite", 1, 8)],
     },
     "sprites/loup.png": {
         "base": "loup", "cadre": (64, 40),
-        "lignes": [("loup_idle", 1, 4), ("loup_marche", 1, 8)],
+        "lignes": [("loup_idle", 1, 4), ("loup_marche", 1, 8), ("loup_fuite", 1, 8)],
         "remplacer": {"vegetation_0": "nuit_2", "vegetation_1": "nuit_2", "vegetation_2": "pierre_1",
                       "vegetation_3": "pierre_1", "vegetation_4": "pierre_2", "eau_1": "pierre_1",
                       "ciel_1": "nuit_2", "ciel_2": "pierre_1"},
