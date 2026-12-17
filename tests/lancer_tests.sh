@@ -4,7 +4,7 @@ GODOT="${GODOT:-godot}"
 cd "$(dirname "$0")/.." || exit 1
 $GODOT --headless --path . --import >/dev/null 2>&1
 ok=0
-for t in test_donnees test_assets test_seeds test_eau test_boucle test_tribu test_climat test_saisons test_meteo test_oiseaux test_predateurs test_grottes test_vent test_astuces test_minage test_batiments test_recettes; do
+for t in test_donnees test_assets test_seeds test_eau test_boucle test_tribu test_climat test_saisons test_meteo test_oiseaux test_predateurs test_grottes test_vent test_astuces test_minage test_batiments test_recettes test_inventaire; do
 	echo "== $t"
 	sortie=$(timeout 600 $GODOT --headless --path . -s tests/$t.gd </dev/null 2>&1) || ok=1
 	echo "$sortie" | grep -E "ok |ÉCHEC|RÉUSSI|ÉCHOUÉ|graines|vérifiés|Données|SCRIPT ERROR" || true

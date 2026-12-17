@@ -177,7 +177,10 @@ func verifier() -> Dictionary:
 		return {"ok": false, "raison": req.get("message", "Impossible pour l'instant.")}
 	if req.has("technologie") and not (Technologies.etat(req["technologie"]) in req["etats"]):
 		return {"ok": false, "raison": req.get("message", "Impossible pour l'instant.")}
-	if req.has("outil") and not Etat.possede({req["outil"]: 1}):
+	if req.has("outil") and not Etat.est_equipe(req["outil"]):
+		if Etat.possede({req["outil"]: 1}):
+			Etat.essayer("echec:outil_au_sac")
+			return {"ok": false, "raison": Donnees.inventaire.get("message_outil_au_sac", "L'outil est au sac.")}
 		return {"ok": false, "raison": req.get("message_outil", "Il manque un outil.")}
 	var cout: Dictionary = def.get("cout", {})
 	if not Etat.possede(cout):

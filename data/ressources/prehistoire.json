@@ -99,7 +99,13 @@
     "harpon": {
       "nom": "harpon",
       "description": "Bâton fendu armé d'une pointe de silex : on pique le poisson dans l'eau peu profonde.",
-      "icone": "ui/ressources/harpon.png"
+      "icone": "ui/ressources/harpon.png",
+      "outil": {
+        "gestes": [
+          "pecher"
+        ],
+        "rang": 1
+      }
     },
     "ocre": {
       "nom": "ocre",

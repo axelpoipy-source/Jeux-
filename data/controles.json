@@ -43,6 +43,10 @@
     ],
     "aide": [
       "H"
+    ],
+    "inventaire": [
+      "I",
+      "B"
     ]
   },
   "noms": {
@@ -58,7 +62,8 @@
     "sauver_vite": "Sauvegarde rapide",
     "charger_vite": "Chargement rapide",
     "suivant": "Membre suivant",
-    "aide": "Aide et astuces"
+    "aide": "Aide et astuces",
+    "inventaire": "Sac à dos"
   },
   "camera": {
     "note": "Suivi de la caméra par un ressort amorti : elle accélère et freine en douceur vers le personnage (lissage_s : temps de rattrapage en secondes, plus grand = plus souple), regarde un peu devant lui quand il marche (avance_px, en unités du monde, atteint en lissage_avance_s) et glisse vers un autre membre quand on change de sélection.",

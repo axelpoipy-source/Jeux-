@@ -18,17 +18,35 @@
     "percuteur": {
       "nom": "percuteur",
       "description": "Gros galet de silex tenu en main : on frappe la roche pour en détacher des morceaux.",
-      "icone": "ui/ressources/percuteur.png"
+      "icone": "ui/ressources/percuteur.png",
+      "outil": {
+        "gestes": [
+          "miner"
+        ],
+        "rang": 1
+      }
     },
     "pic_pierre": {
       "nom": "pic de pierre",
       "description": "Pierre dure taillée en pointe : elle s'enfonce dans les fissures et fait sauter des blocs.",
-      "icone": "ui/ressources/pic_pierre.png"
+      "icone": "ui/ressources/pic_pierre.png",
+      "outil": {
+        "gestes": [
+          "miner"
+        ],
+        "rang": 2
+      }
     },
     "pic_andouiller": {
       "nom": "pic en bois de cerf",
       "description": "Bois de cerf dont on garde une seule pointe : il fait levier dans la craie et sépare les rognons un à un.",
-      "icone": "ui/ressources/pic_andouiller.png"
+      "icone": "ui/ressources/pic_andouiller.png",
+      "outil": {
+        "gestes": [
+          "miner"
+        ],
+        "rang": 3
+      }
     },
     "pot": {
       "nom": "pot",

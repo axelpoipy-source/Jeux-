@@ -1194,6 +1194,9 @@ def interface():
     sauver(art_fin.peau(P), "ui/cuir_bouton.png")
     sauver(art_fin.peau(P, presse=True), "ui/cuir_bouton_presse.png")
     sauver(art_fin.peau(P, panneau=True), "ui/cuir_panneau.png")
+    # sac à dos et inventaire ornementé (outils/assets_inventaire.py)
+    import assets_inventaire
+    assets_inventaire.main()
 
 
 

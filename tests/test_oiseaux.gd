@@ -73,7 +73,7 @@ func _jouer() -> void:
 	verifier(not poisson.verifier()["ok"], "sans la pêche, le poisson file entre les doigts")
 	T.etats["peche"]["etat"] = "en_apprentissage"
 	verifier(not poisson.verifier()["ok"], "sans harpon, pas de pêche")
-	E.inventaire["harpon"] = 1
+	E.ajouter({"harpon": 1})
 	verifier(poisson.verifier()["ok"], "avec un harpon, on peut pêcher")
 	_fin()
 

@@ -171,6 +171,16 @@
       ]
     },
     {
+      "id": "sac_outils",
+      "rubrique": "outils",
+      "titre": "Le sac et les mains",
+      "texte": "Tout ce que tu ramasses va dans le sac à dos (icône en haut). Un outil ne sert que s'il est équipé : touche-le dans le sac pour le prendre en main ; l'ancien passe à la ceinture. Le meilleur outil équipé sert seul.",
+      "declencheurs": [
+        "fait:equiper",
+        "echec:outil_au_sac"
+      ]
+    },
+    {
       "id": "pecher_echec",
       "rubrique": "outils",
       "titre": "Pêcher",
