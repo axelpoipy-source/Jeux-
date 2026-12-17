@@ -7,7 +7,7 @@ var partie: Node = null
 
 var _racine: Control
 var _besoins: Control
-var _stock: Label
+var _stock: HBoxContainer
 var _tribu: Label
 var _bulle: Button              # bulle « Aide et astuces » : les messages y sont rangés
 var _bulle_compte: Label
@@ -53,11 +53,11 @@ func _ready() -> void:
 	_besoins.draw.connect(_dessiner_besoins)
 	_racine.add_child(_besoins)
 
-	_stock = Label.new()
+	# stock : une icône par ressource et son nombre, sans libellé (le nom s'affiche au survol)
+	_stock = HBoxContainer.new()
 	var bas_besoins := 8.0 + LIGNE_BESOIN * Donnees.besoins.size()
 	_stock.position = Vector2(6, bas_besoins + 12.0)
-	_stock.size = Vector2(300, 12)
-	_stock.add_theme_font_size_override("font_size", 10)
+	_stock.add_theme_constant_override("separation", 6)
 	_racine.add_child(_stock)
 
 	_tribu = Label.new()
@@ -283,12 +283,59 @@ func _dessiner_tribu() -> void:
 
 
 func _maj_stock() -> void:
-	var parts := []
+	for c in _stock.get_children():
+		c.queue_free()
 	var ids := Etat.inventaire.keys()
 	ids.sort()
+	var stock := {}
 	for id in ids:
-		parts.append("%s %d" % [Donnees.nom_ressource(id), Etat.inventaire[id]])
-	_stock.text = "  ·  ".join(parts)
+		if int(Etat.inventaire[id]) > 0:
+			stock[id] = Etat.inventaire[id]
+	_rangee_ressources(_stock, stock)
+
+
+## Rangée visuelle de ressources : icône + nombre pour chacune (le nom en infobulle).
+## Sert au stock, aux coûts de recherche et aux recettes : le moins de texte possible à lire.
+func _rangee_ressources(parent: Control, quantites: Dictionary, couleur := "ciel_4") -> HBoxContainer:
+	var rangee := HBoxContainer.new()
+	rangee.add_theme_constant_override("separation", 5)
+	rangee.mouse_filter = Control.MOUSE_FILTER_PASS
+	for id in quantites:
+		var paire := HBoxContainer.new()
+		paire.add_theme_constant_override("separation", 1)
+		paire.tooltip_text = Donnees.nom_ressource(id)
+		paire.mouse_filter = Control.MOUSE_FILTER_PASS
+		var chemin := Donnees.icone_ressource(id)
+		if chemin != "":
+			var ic := TextureRect.new()
+			ic.texture = Donnees.texture(chemin)
+			ic.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
+			ic.custom_minimum_size = Vector2(10, 10)
+			ic.mouse_filter = Control.MOUSE_FILTER_PASS
+			paire.add_child(ic)
+		var l := Label.new()
+		l.text = str(int(quantites[id])) if chemin != "" else "%d %s" % [int(quantites[id]), Donnees.nom_ressource(id)]
+		l.add_theme_font_size_override("font_size", 10)
+		l.add_theme_color_override("font_color", Donnees.couleur(couleur))
+		paire.add_child(l)
+		rangee.add_child(paire)
+	parent.add_child(rangee)
+	return rangee
+
+
+## Durée (sablier + secondes), à côté d'une rangée de ressources.
+func _duree(parent: Control, secondes: int, couleur := "ciel_4") -> void:
+	var ic := TextureRect.new()
+	ic.texture = Donnees.texture("ui/temps.png")
+	ic.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
+	ic.custom_minimum_size = Vector2(10, 10)
+	ic.tooltip_text = "Durée d'étude"
+	parent.add_child(ic)
+	var l := Label.new()
+	l.text = "%d s" % secondes
+	l.add_theme_font_size_override("font_size", 10)
+	l.add_theme_color_override("font_color", Donnees.couleur(couleur))
+	parent.add_child(l)
 
 
 func maj_tribu() -> void:
@@ -582,7 +629,8 @@ func _remplir_savoir(boite: Control, id: String) -> void:
 		_ligne(boite, t["message_eclairement"], "ciel_3")
 	var app: Dictionary = t["apprentissage"]
 	if etat == "eclairee":
-		_ligne(boite, "Coût : %s · %d s d'étude" % [Donnees.texte_cout(app.get("cout", {})), int(app.get("temps_chercheur", 0))], "ciel_4")
+		var cout := _rangee_ressources(boite, app.get("cout", {}))
+		_duree(cout, int(app.get("temps_chercheur", 0)))
 		_ligne(boite, "Pour le maîtriser :", "ciel_4")
 		for o in app.get("objectifs", []):
 			_ligne(boite, "   · %s" % o["libelle"], "ciel_2")
@@ -608,8 +656,16 @@ func _remplir_fabriquer(boite: Control) -> void:
 		var v: Dictionary = partie.verifier_recette(r)
 		var ligne := HBoxContainer.new()
 		boite.add_child(ligne)
-		_bouton(ligne, r["nom"], func(): fermer_panneau(); partie.fabriquer(r), v["ok"]).custom_minimum_size = Vector2(110, 18)
-		_ligne(ligne, Donnees.texte_cout(r.get("cout", {})) if v["ok"] else v["raison"], "ciel_2" if v["ok"] else "pierre_2", 190)
+		var b := _bouton(ligne, r["nom"], func(): fermer_panneau(); partie.fabriquer(r), v["ok"])
+		b.custom_minimum_size = Vector2(110, 18)
+		# icône de ce qu'on obtient sur le bouton, ce qu'il faut en icônes à côté
+		var produit: Dictionary = r.get("produit", {})
+		if not produit.is_empty() and Donnees.icone_ressource(produit.keys()[0]) != "":
+			b.icon = Donnees.texture(Donnees.icone_ressource(produit.keys()[0]))
+		var cout := _rangee_ressources(ligne, r.get("cout", {}), "ciel_2" if v["ok"] else "pierre_2")
+		if not v["ok"]:
+			b.tooltip_text = v["raison"]
+			_ligne(ligne, v["raison"], "pierre_2", 120)
 	_bouton(boite, "Fermer", fermer_panneau)
 
 

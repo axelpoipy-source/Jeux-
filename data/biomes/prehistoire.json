@@ -5,7 +5,7 @@
   "bruit": {
     "frequence_basse": 0.0028,
     "frequence_haute": 0.02,
-    "poids_haute": 0.2
+    "poids_haute": 0.15
   },
   "biomes": {
     "plaine": {
@@ -40,7 +40,7 @@
       "couleurs_sol": {
         "herbe_claire": "sable_3",
         "herbe": "sable_2",
-        "terre": "sable_1",
+        "terre": "terre_3",
         "terre_profonde": "terre_2"
       },
       "climat": {
@@ -53,7 +53,7 @@
         "herbe_claire": "vegetation_2",
         "herbe": "vegetation_1",
         "terre": "terre_1",
-        "terre_profonde": "nuit_2"
+        "terre_profonde": "terre_2"
       },
       "climat": {}
     },
@@ -75,7 +75,7 @@
         "herbe_claire": "vegetation_2",
         "herbe": "vegetation_1",
         "terre": "terre_1",
-        "terre_profonde": "nuit_2"
+        "terre_profonde": "terre_2"
       },
       "climat": {},
       "lit": {
@@ -93,8 +93,8 @@
       "couleurs_sol": {
         "herbe_claire": "ciel_4",
         "herbe": "pierre_2",
-        "terre": "pierre_1",
-        "terre_profonde": "nuit_2"
+        "terre": "terre_2",
+        "terre_profonde": "terre_1"
       },
       "climat": {
         "froid": 2
@@ -105,7 +105,7 @@
       "couleurs_sol": {
         "herbe_claire": "sable_3",
         "herbe": "sable_2",
-        "terre": "sable_1",
+        "terre": "terre_3",
         "terre_profonde": "terre_2"
       },
       "climat": {}
@@ -120,7 +120,7 @@
         "herbe_claire": "pierre_2",
         "herbe": "pierre_1",
         "terre": "terre_1",
-        "terre_profonde": "pierre_1"
+        "terre_profonde": "terre_2"
       },
       "neige": {
         "altitude_min_px": 46,
@@ -152,6 +152,26 @@
     "ocean": {
       "amplitude_px": 0,
       "climat": {}
+    }
+  },
+  "note_couleurs_sol": "La terre reste toujours dans la rampe « terre » (demande d'Axel) : seules l'herbe et la couche du dessus changent avec le biome.",
+  "sous_sol": {
+    "note": "Vie du sous-sol, dessinée sous la surface : vers de terre près de la surface, galeries de taupe (avec leur taupinière et parfois la taupe), cailloux et racines. Chances par tranche de 4 unités de sol (déterministes, tirées de la graine). biomes_sans_taupe : sol trop sec, sableux ou gelé.",
+    "ver_chance": 0.035,
+    "caillou_chance": 0.06,
+    "galerie_chance": 0.006,
+    "taupe_dans_galerie": 0.5,
+    "biomes_sans_taupe": ["desert", "savane", "cote", "toundra", "montagne", "ocean", "lac"],
+    "couleurs": {
+      "ver": "fruit_2",
+      "ver_ombre": "fruit_1",
+      "galerie": "terre_3",
+      "galerie_fond": "terre_1",
+      "taupe": "nuit_2",
+      "taupe_clair": "pierre_1",
+      "museau": "fruit_2",
+      "caillou": "pierre_1",
+      "caillou_clair": "pierre_2"
     }
   },
   "couleurs_sol": {

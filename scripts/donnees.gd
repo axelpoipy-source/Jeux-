@@ -89,7 +89,7 @@ func charger() -> void:
 		for s in d.get("segments", []):
 			segments.append(s)
 			segments_par_id[s["id"]] = s
-		for cle in ["ciel", "couches", "brume_jointure_px"]:
+		for cle in ["ciel", "nuages", "couches", "brume_jointure_px", "lisiere"]:
 			if d.has(cle):
 				fonds[cle] = d[cle]
 
@@ -160,6 +160,11 @@ func couleur(nom: String) -> Color:
 
 func nom_ressource(id: String) -> String:
 	return ressources.get(id, {}).get("nom", id)
+
+
+## Icône d'une ressource (chemin d'asset), ou "" si elle n'en a pas.
+func icone_ressource(id: String) -> String:
+	return ressources.get(id, {}).get("icone", "")
 
 
 func texte_cout(cout: Dictionary) -> String:
