@@ -17,16 +17,26 @@ var vitesse_index := 0
 var _depuis_sauvegarde := 0.0
 
 
-## Zone de jeu ajustée à l'écran : on choisit le multiple entier qui donne une hauteur proche
-## de 540 px, puis on prend tout l'écran à ce multiple. Écran 1080p : x2, 960x540 ; 1440p : x3, 853x480.
-## Le monde est vu avec un zoom x2 (Donnees.ECHELLE_ART) : 540 px d'écran = 270 unités.
+## Zone de jeu ajustée à l'écran. L'interface est pensée pour au moins 960x540 pixels de jeu
+## (480x270 unités d'interface) : on prend le plus grand multiple entier qui garde au moins cette
+## taille, puis tout l'écran à ce multiple (pixels nets, pas de bandes noires).
+## Exemples : 1920x1080 → x2, 960x540 ; 1536x864 (1080p à 125 %) → x1, 1536x864 ;
+## 2560x1440 → x2, 1280x720 ; téléphone 2400x1080 → x2, 1200x540.
+## Fenêtre plus petite que 960x540 : la zone de jeu reste à 540 de haut et l'image est réduite
+## (mise à l'échelle fractionnaire) pour que rien ne sorte de l'écran.
 func adapter_ecran() -> void:
 	var racine := get_tree().root
 	var taille: Vector2i = racine.size
-	if taille.y <= 0:
+	if taille.x <= 0 or taille.y <= 0:
 		return
-	var f: int = max(1, roundi(taille.y / 540.0))
-	racine.content_scale_size = Vector2i(max(640, taille.x / f), max(400, taille.y / f))
+	if taille.x >= 960 and taille.y >= 540:
+		var f: int = maxi(1, mini(taille.x / 960, taille.y / 540))
+		racine.content_scale_stretch = Window.CONTENT_SCALE_STRETCH_INTEGER
+		racine.content_scale_size = Vector2i(taille.x / f, taille.y / f)
+	else:
+		racine.content_scale_stretch = Window.CONTENT_SCALE_STRETCH_FRACTIONAL
+		var k := maxf(960.0 / taille.x, 540.0 / taille.y)
+		racine.content_scale_size = Vector2i(ceili(taille.x * k), ceili(taille.y * k))
 
 
 func _ready() -> void:

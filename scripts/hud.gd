@@ -131,6 +131,9 @@ func _ready() -> void:
 func _ajuster_racine() -> void:
 	_racine.position = Vector2.ZERO
 	_racine.size = _taille_ecran()
+	# une fenêtre ouverte se remet en page à la nouvelle taille de l'écran
+	if _panneau and is_instance_valid(_panneau):
+		_remplir(_panneau_arg)
 
 
 ## Taille de l'écran en unités d'interface.
@@ -575,10 +578,26 @@ func _remplir(arg) -> void:
 			_remplir_sac(boite)
 	_panneau.reset_size()
 	await get_tree().process_frame
-	if is_instance_valid(_panneau):
+	if not is_instance_valid(_panneau) or not is_instance_valid(boite):
+		return
+	_panneau.reset_size()
+	var vp := _taille_ecran()
+	# une fenêtre plus grande que l'écran défile au lieu de déborder (petit écran, fenêtre réduite)
+	var marge := Vector2(8, 8)
+	if _panneau.size.x > vp.x - marge.x or _panneau.size.y > vp.y - marge.y:
+		var cadre := _panneau.size - boite.size
+		var defile := ScrollContainer.new()
+		defile.custom_minimum_size = Vector2(minf(boite.size.x, vp.x - marge.x - cadre.x), minf(boite.size.y, vp.y - marge.y - cadre.y))
+		defile.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO if boite.size.x > defile.custom_minimum_size.x else ScrollContainer.SCROLL_MODE_DISABLED
+		_panneau.remove_child(boite)
+		defile.add_child(boite)
+		_panneau.add_child(defile)
 		_panneau.reset_size()
-		var vp := _taille_ecran()
-		_panneau.position = ((vp - _panneau.size) / 2).round()
+		await get_tree().process_frame
+		if not is_instance_valid(_panneau):
+			return
+		_panneau.reset_size()
+	_panneau.position = ((vp - _panneau.size) / 2).round()
 
 
 func _titre(boite: Control, texte: String) -> void:

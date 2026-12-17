@@ -192,14 +192,17 @@
       "oeil": "nuit_1"
     },
     "galerie": {
-      "note": "Chaque galerie est tirée au hasard (graine + position) : nombre de taupinières, profondeur, longueur et ondulation du tunnel, branches qui montent ou descendent, chambres (nid tapissé d'herbe sèche, réserve de vers, cul-de-sac), deuxième étage. Deux galeries ne se ressemblent jamais.",
-      "taupinieres": [1, 2],
+      "note": "Chaque galerie est tirée au hasard (graine + position) : nombre de taupinières, profondeur, longueur et ondulation du tunnel, branches qui montent ou descendent, chambres (nid tapissé d'herbe sèche, réserve de vers, cul-de-sac), deuxième étage. Une seule galerie par taupe : une taupinière, un puits en courbe, un tunnel qui finit toujours par la chambre (le nid). Le monde est découpé en cases de « case_px » : au plus une galerie par case, tenue à l'intérieur de sa case (marge « marge_px ») : les galeries sont espacées et ne se croisent jamais.",
+      "taupinieres": [1, 1],
       "profondeur": [14, 34],
-      "longueur": [18, 80],
-      "branches": [0, 1],
+      "longueur": [24, 70],
+      "branches": [0, 0],
       "longueur_branche": [6, 26],
-      "chambres": [1, 2],
-      "etage_chance": 0.0
+      "chambres": [1, 1],
+      "etage_chance": 0.0,
+      "case_px": 160,
+      "chance_par_case": 0.3,
+      "marge_px": 20
     },
     "taupe": {
       "note": "La taupe vit dans sa galerie : elle la parcourt (en s'arrêtant pour fouiller), dort roulée en boule dans le nid ou reste immobile, le museau qui frémit. Durées en secondes.",

@@ -8,10 +8,9 @@ extends Control
 ## mauvaise ne fait rien : les ressources restent au joueur. Toucher un tas sur la peau le reprend.
 ## Rien n'est retiré du stock avant la réussite : la peau n'est qu'une réservation.
 
-const SCENE := Vector2(480, 270)          # la scène dessinée (unités d'interface)
-const PEAU := Rect2(134, 36, 322, 196)    # la peau dans la scène, là où l'on pose
-# emplacements des tas sur la peau (dans la scène) et place de chaque pièce dans un tas
-const PLACES := [Vector2(210, 96), Vector2(296, 92), Vector2(382, 96), Vector2(210, 170), Vector2(296, 174), Vector2(382, 170)]
+# l'atelier s'adapte à l'écran : la terre se répète, la peau (9 tranches) s'étire entre ses piquets
+const MARGE_PEAU := 20                    # coins de la peau (piquets), unités d'interface
+# place de chaque pièce dans un tas ; les tas se rangent en 3 x 2 sur la peau
 const DANS_TAS := [Vector2(0, 0), Vector2(-12, 6), Vector2(12, -4), Vector2(-4, -11), Vector2(7, 11), Vector2(-17, -6), Vector2(18, 7), Vector2(-8, 14)]
 const TAS := Vector2(80, 58)
 
@@ -19,7 +18,7 @@ var hud: Node
 var partie: Node
 var sol: Dictionary            # partagé avec le HUD : survit au rafraîchissement du panneau
 var _stock: Control             # emplacement du stock (grille du sac à dos)
-var _zone: Control
+var _zone: Control              # la peau : on y dépose
 var _piles: Control
 var _retour: TextureRect
 var _retour_texte: Label
@@ -29,50 +28,55 @@ func construire(h: Node, p: Node, s: Dictionary, taille: Vector2) -> void:
 	hud = h
 	partie = p
 	sol = s
+	taille = taille.floor()
 	custom_minimum_size = taille
 	size = taille
-	# la terre déborde si l'écran est plus large que la scène ; la scène reste au pixel près, centrée
-	var fond_terre := ColorRect.new()
-	fond_terre.color = Donnees.couleur("terre_2")
-	fond_terre.size = taille
-	fond_terre.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(fond_terre)
-	var o := ((taille - SCENE) / 2).floor()
-	var scene := TextureRect.new()
-	scene.texture = Donnees.texture("ui/atelier_sol.png")
-	scene.position = o
-	scene.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(scene)
+	var terre := TextureRect.new()
+	terre.texture = Donnees.texture("ui/atelier_terre.png")
+	terre.stretch_mode = TextureRect.STRETCH_TILE
+	terre.size = taille
+	terre.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(terre)
 
-	# stock à gauche, sur la terre : une case par ressource, ce qu'il en reste hors de la peau
-	# (la grille est celle du sac à dos : Hud.grille_inventaire, recréée à chaque mise à jour)
+	# stock à gauche, sur la terre (même grille que le sac à dos)
 	_stock = Control.new()
-	_stock.position = o + Vector2(12, 30)
-	_stock.size = Vector2(112, 190)
+	_stock.position = Vector2(14, 22)
+	_stock.size = Vector2(92, taille.y - 60)
 	_stock.set_drag_forwarding(Callable(), _peut_reprendre, _deposer_au_stock)
 	add_child(_stock)
 
-	# la peau : zone où l'on dépose, et les tas
+	# la peau occupe le reste, au-dessus de la rangée de boutons
+	var peau_r := Rect2(Vector2(112, 14), Vector2(taille.x - 112 - 12, taille.y - 14 - 38))
+	var peau := NinePatchRect.new()
+	peau.texture = Donnees.texture("ui/atelier_peau.png")
+	for c in ["patch_margin_left", "patch_margin_right", "patch_margin_top", "patch_margin_bottom"]:
+		peau.set(c, MARGE_PEAU)
+	peau.axis_stretch_horizontal = NinePatchRect.AXIS_STRETCH_MODE_TILE
+	peau.axis_stretch_vertical = NinePatchRect.AXIS_STRETCH_MODE_TILE
+	peau.position = peau_r.position
+	peau.size = peau_r.size
+	peau.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(peau)
 	_zone = Control.new()
-	_zone.position = o + PEAU.position
-	_zone.size = PEAU.size
+	_zone.position = peau_r.position + Vector2(8, 8)
+	_zone.size = peau_r.size - Vector2(16, 16)
 	_zone.set_drag_forwarding(Callable(), _peut_poser, _deposer_au_sol)
 	add_child(_zone)
 	_piles = Control.new()
-	_piles.position = o
-	_piles.size = SCENE
+	_piles.position = _zone.position
+	_piles.size = _zone.size
 	_piles.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_piles)
-	var centre := o + PEAU.get_center()
+	var centre := peau_r.get_center()
 	_retour = TextureRect.new()
 	_retour.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
 	_retour.size = Vector2(24, 24)
-	_retour.position = centre - Vector2(12, 12)
+	_retour.position = (centre - Vector2(12, 12)).floor()
 	_retour.pivot_offset = Vector2(12, 12)
 	_retour.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_retour)
 	_retour_texte = Label.new()
-	_retour_texte.position = centre - Vector2(5, 12)
+	_retour_texte.position = (centre - Vector2(5, 12)).floor()
 	_retour_texte.add_theme_font_size_override("font_size", 16)
 	_retour_texte.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_retour_texte)
@@ -80,7 +84,7 @@ func construire(h: Node, p: Node, s: Dictionary, taille: Vector2) -> void:
 	# actions sous la peau : combiner, tout reprendre, livre de recettes, fermer
 	var actions := HBoxContainer.new()
 	actions.add_theme_constant_override("separation", 4)
-	actions.position = o + Vector2(PEAU.get_center().x - 64, PEAU.end.y + 8)
+	actions.position = Vector2(floor(centre.x - 65), taille.y - 32)
 	add_child(actions)
 	_bouton_icone(actions, "ui/icone_fabriquer.png", "Combiner", combiner).name = "Combiner"
 	_bouton_icone(actions, "ui/icone_rendre.png", "Tout reprendre", vider)
@@ -211,7 +215,7 @@ func _clignoter(c: CanvasItem) -> void:
 
 ## Combinaison sans effet : les tas tremblent sur le sol.
 func _secouer() -> void:
-	var x0 := ((size - SCENE) / 2).floor().x
+	var x0 := _zone.position.x
 	var tw := create_tween()
 	for dx in [-3, 3, -2, 2, 0]:
 		tw.tween_property(_piles, "position:x", x0 + float(dx), 0.04)
@@ -234,9 +238,10 @@ func maj() -> void:
 		b.set_drag_forwarding(func(_p): return _glisser(b, id, "ressource") if reste(id) > 0 else null, _peut_reprendre, _deposer_au_stock)
 	var k := 0
 	for id in sol:
-		if k >= PLACES.size():
+		if k >= 6:
 			break
-		var b := _tas(id, int(sol[id]), PLACES[k])
+		var place := (Vector2([0.2, 0.5, 0.8][k % 3], [0.3, 0.72][k / 3]) * _piles.size).floor()
+		var b := _tas(id, int(sol[id]), place)
 		b.pressed.connect(func(): reprendre(id))
 		b.set_drag_forwarding(func(_p): return _glisser(b, id, "pile"), Callable(), Callable())
 		_piles.add_child(b)
