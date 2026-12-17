@@ -21,6 +21,12 @@ var prochain_id := 1
 var vivant := true
 var en_cours := false
 var _attente_naissance := 0.0
+# gestion collective de la tribu, par jour
+var gestion_tribu := false
+var etat_tribu := 0.0
+var eau_accessible := true          # tenu à jour par la partie (distance camp - eau)
+var jour := 0
+var dernier_bilan: Dictionary = {}
 var _rng := RandomNumberGenerator.new()
 
 
@@ -31,6 +37,10 @@ func nouvelle_partie(g: int) -> void:
 	membres.clear()
 	prochain_id = 1
 	_attente_naissance = 0.0
+	gestion_tribu = false
+	etat_tribu = 0.0
+	jour = 0
+	dernier_bilan = {}
 	vivant = true
 	en_cours = true
 	ajouter_membre(-1)
@@ -87,6 +97,8 @@ func est_adulte(m: Dictionary) -> bool:
 
 
 func moyenne_besoins() -> float:
+	if gestion_tribu:
+		return etat_tribu
 	if membres.is_empty():
 		return 0.0
 	var s := 0.0
@@ -102,6 +114,15 @@ func _process(delta: float) -> void:
 	if not en_cours or not vivant:
 		return
 	temps_jeu += delta
+	_journee()
+	if gestion_tribu:
+		# les besoins individuels suivent l'état de la tribu ; la mort vient du bilan quotidien
+		for m in membres:
+			for b in Donnees.besoins:
+				m["besoins"][b["id"]] = etat_tribu / 100.0 * float(b["max"])
+		_naissances(delta)
+		besoins_change.emit()
+		return
 	for m in membres.duplicate():
 		for b in Donnees.besoins:
 			var id: String = b["id"]
@@ -114,6 +135,77 @@ func _process(delta: float) -> void:
 			else:
 				m["manque"][id] = 0.0
 	_naissances(delta)
+	besoins_change.emit()
+
+
+func _tribu() -> Dictionary:
+	return _pop()["tribu"]
+
+
+func besoin_nourriture_jour() -> int:
+	var t := _tribu()
+	var n := 0
+	for m in membres:
+		n += int(t["nourriture_par_adulte"] if est_adulte(m) else t["nourriture_par_enfant"])
+	return n
+
+
+func reserve_nourriture() -> int:
+	var total := 0
+	for id in inventaire:
+		var al = Donnees.ressources.get(id, {}).get("aliment")
+		if al != null:
+			total += int(al.get("nourriture", 0)) * quantite(id)
+	return total
+
+
+func _journee() -> void:
+	var t := _tribu()
+	var j := int(temps_jeu / float(t["duree_jour_s"]))
+	if j == jour:
+		return
+	jour = j
+	if not gestion_tribu and membres.size() >= int(t["membres_min"]):
+		gestion_tribu = true
+		etat_tribu = float(t["etat_depart"])
+		dire(t["message_activation"] % membres.size())
+		signaler("tribu_constituee")
+	if gestion_tribu:
+		_bilan_journalier()
+
+
+## Chaque aube : la tribu consomme sa ration sur le stock. Le manque dégrade son état ;
+## à zéro, un membre meurt chaque nuit.
+func _bilan_journalier() -> void:
+	var t := _tribu()
+	var besoin := besoin_nourriture_jour()
+	var mange := 0
+	# on consomme d'abord les aliments les moins nourrissants
+	var aliments := []
+	for id in inventaire:
+		var al = Donnees.ressources.get(id, {}).get("aliment")
+		if al != null:
+			aliments.append([int(al.get("nourriture", 0)), id])
+	aliments.sort()
+	for a in aliments:
+		while mange < besoin and quantite(a[1]) > 0:
+			retirer({a[1]: 1})
+			mange += a[0]
+	var sat_n: float = 1.0 if besoin == 0 else min(1.0, float(mange) / besoin)
+	var sat_e := 1.0 if eau_accessible else 0.0
+	var sat: float = min(sat_n, sat_e)
+	if sat >= 1.0:
+		etat_tribu = min(100.0, etat_tribu + float(t["gain_jour_comble"]))
+	else:
+		etat_tribu = max(0.0, etat_tribu - float(t["perte_manque_total"]) * (1.0 - sat))
+	dernier_bilan = {"jour": jour, "besoin": besoin, "mange": mange, "eau": eau_accessible, "etat": etat_tribu}
+	if etat_tribu <= 0.0 and not membres.is_empty():
+		var faible: Dictionary = membres[0]
+		for m in membres:
+			if abs(age(m) - 30.0) > abs(age(faible) - 30.0):
+				faible = m
+		dire(t["message_deces"] % faible["nom"])
+		_mourir(faible, "nourriture" if sat_n < sat_e else "eau")
 	besoins_change.emit()
 
 
@@ -220,7 +312,8 @@ func manger(membre_id: int) -> String:
 # ------------------------------------------------------------------ sauvegarde
 func vers_dict() -> Dictionary:
 	return {"graine": graine, "temps_jeu": temps_jeu, "inventaire": inventaire.duplicate(),
-		"membres": membres.duplicate(true), "prochain_id": prochain_id, "attente_naissance": _attente_naissance}
+		"membres": membres.duplicate(true), "prochain_id": prochain_id, "attente_naissance": _attente_naissance,
+		"gestion_tribu": gestion_tribu, "etat_tribu": etat_tribu, "jour": jour}
 
 
 func depuis_dict(d: Dictionary) -> void:
@@ -235,6 +328,9 @@ func depuis_dict(d: Dictionary) -> void:
 		m["variante"] = int(m["variante"])
 	prochain_id = int(d["prochain_id"])
 	_attente_naissance = float(d.get("attente_naissance", 0.0))
+	gestion_tribu = bool(d.get("gestion_tribu", false))
+	etat_tribu = float(d.get("etat_tribu", 0.0))
+	jour = int(d.get("jour", 0))
 	vivant = true
 	en_cours = true
 	inventaire_change.emit()

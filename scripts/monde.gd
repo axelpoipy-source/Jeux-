@@ -115,13 +115,9 @@ func _construire_fonds() -> void:
 		s.centered = false
 		s.position = Vector2(i * 480, 0)
 		milieu.add_child(s)
-	var brume_tex := Donnees.texture("backgrounds/brume.png")
-	for j in desc["jointures_brume"]:
-		var b := Sprite2D.new()
-		b.texture = brume_tex
-		b.centered = false
-		b.position = Vector2(int(j) * 480 - 16, 0)
-		milieu.add_child(b)
+	# Les jointures restent nettes : tous les segments partagent la hauteur de leurs crêtes aux
+	# bords, et les lisières entre biomes sont dessinées dans les segments de transition.
+	# L'ancienne bande de brume tramée (backgrounds/brume.png) faisait une tache visible.
 	add_child(milieu)
 
 

@@ -163,6 +163,9 @@ func _dessiner_besoins() -> void:
 	var y := 0.0
 	if partie == null or partie.humain == null:
 		return
+	if Etat.gestion_tribu:
+		_dessiner_tribu()
+		return
 	var besoins: Dictionary = Etat.membre(partie.humain.membre_id).get("besoins", {})
 	for b in Donnees.besoins:
 		var id: String = b["id"]
@@ -176,6 +179,23 @@ func _dessiner_besoins() -> void:
 			c = Donnees.couleur("ciel_3")
 		_besoins.draw_rect(Rect2(59, y + 3, 40 * v, 4), c)
 		y += 11
+
+
+func _dessiner_tribu() -> void:
+	# une fois la tribu constituée : état collectif et réserves comptées en jours
+	var police := ThemeDB.fallback_font
+	var clair := Donnees.couleur("ciel_4")
+	var e := Etat.etat_tribu / 100.0
+	_besoins.draw_string(police, Vector2(0, 8), "Tribu", HORIZONTAL_ALIGNMENT_LEFT, -1, 10, clair)
+	_besoins.draw_rect(Rect2(58, 2, 42, 6), Donnees.couleur("nuit_1"))
+	var c := Donnees.couleur("vegetation_4" if e > 0.5 else ("ciel_3" if e > 0.2 else "pierre_2"))
+	if e <= 0.2 and int(Time.get_ticks_msec() / 300) % 2 == 0:
+		c = Donnees.couleur("ciel_4")
+	_besoins.draw_rect(Rect2(59, 3, 40 * e, 4), c)
+	var besoin: float = maxf(1.0, float(Etat.besoin_nourriture_jour()))
+	var jours: float = float(Etat.reserve_nourriture()) / besoin
+	var txt := "Jour %d · vivres %.1f j · eau %s" % [Etat.jour + 1, jours, "proche" if Etat.eau_accessible else "trop loin"]
+	_besoins.draw_string(police, Vector2(0, 19), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Donnees.couleur("ciel_4" if jours >= 1.0 and Etat.eau_accessible else "ciel_3"))
 
 
 func _maj_stock() -> void:

@@ -40,7 +40,7 @@ Principe : chaque âge garde la structure (ombres, ciel, terre, végétation, ea
 - Perspective atmosphérique : plus c'est loin, plus c'est clair et bleuté ; les pentes tournées vers le soleil levant (à droite) reçoivent un liseré rosé.
 - Lumière : une teinte ambiante d'aube (`data/ambiance/`) assombrit légèrement la scène ; le feu porte sa propre lumière qui vacille (déclarée dans l'objet `feu_camp`).
 - La bande de sol jouable n'est pas peinte dans les fonds : elle est construite en tuiles selon la carte de hauteur du biome (CLAUDE.md §5).
-- Liaisons : bords compatibles déclarés dans le JSON ; à défaut, un voile de brume de 32 px masque la jointure.
+- Liaisons : bords compatibles déclarés dans le JSON, et crêtes de même hauteur aux deux bords de chaque segment d'une couche. Les changements de biome passent par un segment de transition dessiné comme une vraie lisière (arbres qui s'espacent et rapetissent, dunes qui montent de la plaine, herbe qui se raréfie). Plus de voile de brume tramé : testé sur téléphone, il faisait une tache transparente (retour d'Axel du 17/12).
 
 ### Segments de la tranche 0
 

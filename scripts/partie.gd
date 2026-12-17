@@ -130,6 +130,9 @@ func _process(delta: float) -> void:
 	if humain and camera:
 		_cadrer()
 	_depuis_sauvegarde += delta
+	if monde and Engine.get_process_frames() % 30 == 0:
+		var eau: Node = monde.objet_type_proche("point_eau", position_camp())
+		Etat.eau_accessible = eau != null and abs(eau.position.x - position_camp()) <= float(Donnees.population["tribu"]["distance_eau_max_px"])
 	if _depuis_sauvegarde >= SAUVEGARDE_AUTO_S and Etat.vivant:
 		sauvegarder()
 

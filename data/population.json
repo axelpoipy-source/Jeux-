@@ -1,13 +1,67 @@
 {
   "note": "Règles de la tribu. Durées en secondes de jeu à vitesse ×1.",
   "duree_annee_s": 96,
-  "age_depart": [18, 26],
+  "age_depart": [
+    18,
+    26
+  ],
   "age_adulte": 12,
   "age_ancien": 40,
-  "naissance": {"adultes_min": 2, "besoins_min": 55, "duree_s": 150, "age_max_parent": 40},
-  "rencontre": {"besoins_min": 45, "message_accueil": "%s rejoint la tribu.", "message_refus": "%s vous observe, puis repart : votre camp a l'air trop mal en point."},
-  "autonomie": {"boire_sous": 40, "manger_sous": 45, "rayon_errance_px": 64},
-  "variantes": ["sprites/humain.png", "sprites/humain_b.png", "sprites/humain_c.png"],
+  "naissance": {
+    "adultes_min": 2,
+    "besoins_min": 55,
+    "duree_s": 150,
+    "age_max_parent": 40
+  },
+  "rencontre": {
+    "besoins_min": 45,
+    "message_accueil": "%s rejoint la tribu.",
+    "message_refus": "%s vous observe, puis repart : votre camp a l'air trop mal en point."
+  },
+  "autonomie": {
+    "boire_sous": 40,
+    "manger_sous": 45,
+    "rayon_errance_px": 64
+  },
+  "variantes": [
+    "sprites/humain.png",
+    "sprites/humain_b.png",
+    "sprites/humain_c.png"
+  ],
   "variante_enfant": "sprites/enfant.png",
-  "noms": ["Aka", "Bru", "Ena", "Tor", "Isa", "Kel", "Nia", "Oru", "Sef", "Ula", "Vik", "Yna", "Dag", "Lio", "Mae", "Rhu", "Tal", "Zia", "Gor", "Ilo"]
+  "noms": [
+    "Aka",
+    "Bru",
+    "Ena",
+    "Tor",
+    "Isa",
+    "Kel",
+    "Nia",
+    "Oru",
+    "Sef",
+    "Ula",
+    "Vik",
+    "Yna",
+    "Dag",
+    "Lio",
+    "Mae",
+    "Rhu",
+    "Tal",
+    "Zia",
+    "Gor",
+    "Ilo"
+  ],
+  "tribu": {
+    "note": "Gestion collective : s'active quand la tribu compte assez de membres (en attendant la sédentarisation). Les besoins sont alors comptés par jour sur le stock commun.",
+    "membres_min": 3,
+    "duree_jour_s": 120,
+    "nourriture_par_adulte": 30,
+    "nourriture_par_enfant": 15,
+    "distance_eau_max_px": 1440,
+    "etat_depart": 70,
+    "gain_jour_comble": 12,
+    "perte_manque_total": 40,
+    "message_activation": "La tribu compte %d membres : désormais, ses besoins se comptent par jour sur les réserves du camp.",
+    "message_deces": "La tribu dépérit : %s n'a pas survécu à la nuit."
+  }
 }

@@ -18,3 +18,5 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 | 2026-12-17 | Exports | Préréglages Windows, Linux, Web et Android écrits mais jamais exportés ici (modèles d'export non installés) ; Android sans clé de signature. | Tester chaque export ; créer la clé de signature Play Store (à garder hors du dépôt). |
 | 2026-12-17 | Audio | Aucun son. | Première passe audio en phase 3. |
 | 2026-12-17 | Écrans mobiles | Mise à l'échelle entière : sur certains téléphones, bandes noires autour de l'image. | Étudier une échelle adaptée au mobile qui reste nette (phase 4, démo). |
+| 2026-12-17 | Tribu | La gestion collective (état de la tribu, bilan par jour) s'active dès 3 membres, faute de sédentarisation dans le jeu. | La déclencher par la technologie de sédentarisation (poterie) quand l'arbre complet sera en place. |
+| 2026-12-17 | Fonds | Jointures sans brume : si deux segments déclarés incompatibles se suivent, la liaison est nette. | Ajouter les segments de transition manquants (collines, rivière) pour que chaque changement de biome ait sa lisière dessinée. |

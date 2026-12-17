@@ -475,19 +475,28 @@ def tramer(img, x, y, c, seuil):
         px(img, x, y, c)
 
 
-def fond_desert(nom, graine):
+def fond_desert(nom, graine, decal=None, img=None):
+    """Désert de dunes. decal(x) : enfoncement (px) des dunes sous l'horizon, pour les faire
+    monter peu à peu depuis un autre biome (img) dans les fonds de transition."""
     rng = random.Random(graine)
-    img = nouvelle(480, 270)
+    if decal is None:
+        decal = lambda x: 0
+    if img is None:
+        img = nouvelle(480, 270)
+    dec = [int(decal(x)) for x in range(480)]
     # dunes lointaines, claires et rosées
-    h1 = profil(rng, 176, 10, [(1, 0.5), (2, 0.5)], bord=178)
+    h1 = [h + dec[x] for x, h in enumerate(profil(rng, 176, 10, [(1, 0.5), (2, 0.5)], bord=178))]
     silhouette(img, h1, "ciel_3", lumiere="ciel_4")
     # dunes moyennes : crête vive, versant au soleil clair, versant à l'ombre plus sombre
-    h2 = profil(rng, 192, 12, [(2, 0.6), (3, 0.4)], bord=196)
+    h2 = [h + dec[x] for x, h in enumerate(profil(rng, 192, 12, [(2, 0.6), (3, 0.4)], bord=196))]
     n = len(h2)
+    au_soleil = True
     for x, h in enumerate(h2):
-        pente = h2[min(x + 4, n - 1)] - h2[max(x - 4, 0)]
+        pente = h2[min(x + 8, n - 1)] - h2[max(x - 8, 0)]
+        if abs(pente) > 2:  # hystérésis : pas de rayures sur les replats
+            au_soleil = pente > 0
         for y in range(h, 270):
-            c = "sable_2" if pente >= 0 else "sable_1"
+            c = "sable_2" if au_soleil else "sable_1"
             if y - h < 2:
                 c = "sable_3"
             px(img, x, y, c)
@@ -495,42 +504,94 @@ def fond_desert(nom, graine):
     for _ in range(4):
         x = rng.randint(20, 460)
         base = h2[x]
+        if dec[x] > 20:
+            continue
         rect(img, x, base - 16, x + 1, base, "vegetation_1")
         rect(img, x - 3, base - 12, x - 2, base - 9, "vegetation_1")
         for k in range(-11, 12):
             ep = 3 if abs(k) < 8 else 2
             rect(img, x + k, base - 19 - (1 if abs(k) < 5 else 0), x + k, base - 19 + ep, "vegetation_1")
     # rides de sable au pied
-    h3 = profil(rng, 206, 3, [(4, 0.6), (9, 0.4)], bord=208)
+    h3 = [h + dec[x] for x, h in enumerate(profil(rng, 206, 3, [(4, 0.6), (9, 0.4)], bord=208))]
     for x, h in enumerate(h3):
+        raide = abs(h3[min(x + 1, 479)] - h3[max(x - 1, 0)]) > 2
         for y in range(h, 270):
-            px(img, x, y, "sable_1" if (y - h) > 1 else "sable_2")
+            px(img, x, y, "sable_1" if (y - h) > 1 or raide else "sable_2")
+    # touffes d'herbe sèche sur le sable, plus nombreuses près de la prairie
+    for x in range(0, 480, 3):
+        if 0 < dec[x] and rng.random() < dec[x] / 90:
+            y = min(h2[x], h3[x]) + rng.randint(1, 6)
+            for k in range(rng.randint(2, 5)):
+                px(img, x, y - k, "vegetation_2" if k else "vegetation_1")
+                px(img, x - 1 + (k > 2) * 2, y - k - 1, "vegetation_3")
     sauver(img, "backgrounds/%s.png" % nom)
 
 
-def fond_foret(nom, graine):
+def fond_foret(nom, graine, dens=None, img=None):
+    """Forêt luxuriante. dens(x) in [0, 1] : densité des arbres par colonne, pour dessiner
+    une lisière (arbres qui s'espacent, sous-bois qui s'abaisse) par-dessus un autre biome."""
     rng = random.Random(graine)
-    img = nouvelle(480, 270)
-    # rangée lointaine : cimes bleutées serrées
+    if dens is None:
+        dens = lambda x: 1.0
+    if img is None:
+        img = nouvelle(480, 270)
+
+    def d(x):
+        return dens(max(0, min(479, x)))
+
+    # rangée lointaine : cimes bleutées serrées, puis masse bleutée sous les cimes
     for x in range(-10, 490, 14):
-        houppier(img, rng, x + rng.randint(-4, 4), 150 + rng.randint(-8, 8), 12, "ciel_1", "ciel_2", "ciel_3")
-    rect(img, 0, 158, 479, 269, "ciel_1")
-    # rangée médiane : grands arbres, troncs visibles
+        if rng.random() < d(x) * 1.4 - 0.3:
+            houppier(img, rng, x + rng.randint(-4, 4), 150 + rng.randint(-8, 8) + int((1 - d(x)) * 22), 12, "ciel_1", "ciel_2", "ciel_3")
+        else:
+            rng.random()
+    for x in range(480):
+        if d(x) > 0.45:
+            haut = 158 + int((max(0.0, 0.8 - d(x)) / 0.35) ** 2 * 112) + (x * 7 % 5)
+            for y in range(haut, 270):
+                px(img, x, y, "ciel_1")
+    # rangée médiane : grands arbres, troncs visibles ; plus petits et plus rares vers la lisière
     for x in range(0, 500, 34):
         tx = x + rng.randint(-6, 6)
-        rect(img, tx - 2, 150, tx + 2, 269, "nuit_2")
-        rect(img, tx + 1, 150, tx + 2, 269, "ciel_1")
+        if rng.random() < d(tx) * 1.3 - 0.15:
+            haut = 150 + int((1 - d(tx)) * 26)
+            rect(img, tx - 2, haut, tx + 2, 269, "nuit_2")
+            rect(img, tx + 1, haut, tx + 2, 269, "ciel_1")
     for x in range(-10, 500, 22):
-        houppier(img, rng, x + rng.randint(-5, 5), 140 + rng.randint(-10, 6), 16, "vegetation_0", "vegetation_1", "vegetation_2")
-    # sous-bois sombre, fougères et lianes
-    rect(img, 0, 186, 479, 269, "vegetation_0")
+        cx = x + rng.randint(-5, 5)
+        cy = 140 + rng.randint(-10, 6)
+        if rng.random() < d(cx) * 1.3 - 0.15:
+            r = 16 if d(cx) > 0.7 else 11 + int(d(cx) * 7)
+            houppier(img, rng, cx, cy + int((1 - d(cx)) * 30), r, "vegetation_0", "vegetation_1", "vegetation_2")
+    # sous-bois sombre : son bord supérieur ondule et s'abaisse jusqu'à l'herbe de la plaine
+    for x in range(480):
+        if d(x) < 0.45:
+            continue
+        haut = 186 + int((max(0.0, 0.85 - d(x)) / 0.4) ** 2 * 86 + 2 * math.sin(x / 6.0) + 2 * math.sin(x / 2.3))
+        for y in range(haut, 270):
+            px(img, x, y, "vegetation_0")
+    # buissons de lisière : là où la forêt s'éclaircit, le sous-bois se défait en massifs
+    for x in range(0, 480, 5):
+        dx = d(x)
+        if 0.08 < dx < 0.75 and rng.random() < dx * 1.6:
+            r = 4 + int(dx * 9) + rng.randint(0, 3)
+            cy = 200 - int(dx * 8)
+            disque(img, x, cy, r, r * 0.7, "vegetation_0")
+            disque(img, x - 1, cy - 2, max(1, r - 3), max(1, (r - 3) * 0.5), "vegetation_1")
+            for k in range(r // 2):
+                px(img, x - r // 2 + k * 2, cy - int(r * 0.7) + 2, "vegetation_2")
     for x in range(0, 480, 9):
-        hx = 186 - rng.randint(4, 12)
-        for k in range(hx, 187):
+        if rng.random() > d(x) * 1.2:
+            continue
+        base = 186 + int((1 - d(x)) * 16)
+        hx = base - rng.randint(4, 12)
+        for k in range(hx, base + 1):
             px(img, x + (k - hx) // 3, k, "vegetation_1")
             px(img, x - (k - hx) // 3, k, "vegetation_1")
     for _ in range(14):
         x = rng.randint(0, 479)
+        if d(x) < 0.8:
+            continue
         for y in range(120 + rng.randint(0, 20), 150 + rng.randint(10, 40)):
             px(img, x + (1 if (y // 5) % 2 else 0), y, "vegetation_1")
     sauver(img, "backgrounds/%s.png" % nom)
@@ -572,27 +633,26 @@ def fond_prairie(nom, graine):
     sauver(img, "backgrounds/%s.png" % nom)
 
 
+def _rampe(x, vers_droite):
+    """0 côté gauche, 1 côté droit (lissée) ; inversée si vers_droite est faux."""
+    t = max(0.0, min(1.0, (x - 30) / 420))
+    t = t * t * (3 - 2 * t)
+    return t if vers_droite else 1 - t
+
+
 def fond_transition(nom, gauche, droite, graine):
-    """Fond de transition : moitié gauche d'un biome, moitié droite de l'autre, fondues par tramage."""
-    fabriques = {"desert": fond_desert, "foret": fond_foret, "prairie": fond_prairie}
-    fabriques[gauche]("_tmp_g", graine)
-    fabriques[droite]("_tmp_d", graine + 1)
-    g = Image.open(os.path.join(ASSETS, "backgrounds/_tmp_g.png"))
-    d = Image.open(os.path.join(ASSETS, "backgrounds/_tmp_d.png"))
-    img = nouvelle(480, 270)
-    for y in range(270):
-        for x in range(480):
-            coupe = 240 + int(18 * math.sin(y / 9.0) + 10 * math.sin(y / 3.7))
-            img.putpixel((x, y), (d if x >= coupe else g).getpixel((x, y)))
-    # brume de vallée qui masque la jointure (CLAUDE.md §5)
-    for y in range(110, 270):
-        for x in range(130, 350):
-            densite = max(0.0, 1 - abs(x - 239.5) / 110) ** 1.3 * min(1.0, (y - 110) / 60) * 0.85
-            if densite * 15 > BAYER[y % 4][x % 4] + 2:
-                img.putpixel((x, y), P["ciel_3" if densite > 0.6 else "ciel_2"])
-    os.remove(os.path.join(ASSETS, "backgrounds/_tmp_g.png"))
-    os.remove(os.path.join(ASSETS, "backgrounds/_tmp_d.png"))
-    sauver(img, "backgrounds/%s.png" % nom)
+    """Fond de transition dessiné comme un vrai paysage, sans brume :
+    - forêt : lisière, les arbres s'espacent et rapetissent jusqu'à la plaine ;
+    - désert : les dunes montent peu à peu de la prairie, l'herbe se raréfie."""
+    vers_droite = droite != "prairie"
+    autre = droite if vers_droite else gauche
+    fond_prairie("_tmp_p", graine)
+    base = Image.open(os.path.join(ASSETS, "backgrounds/_tmp_p.png")).convert("RGBA")
+    os.remove(os.path.join(ASSETS, "backgrounds/_tmp_p.png"))
+    if autre == "foret":
+        fond_foret(nom, graine + 1, dens=lambda x: _rampe(x, vers_droite), img=base)
+        return
+    fond_desert(nom, graine + 1, decal=lambda x: (1 - _rampe(x, vers_droite)) * 90, img=base)
 
 
 def biomes():

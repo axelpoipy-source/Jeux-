@@ -154,6 +154,8 @@ func _decider() -> void:
 	if m.is_empty():
 		return
 	var auto: Dictionary = Donnees.population["autonomie"]
+	if Etat.gestion_tribu:
+		m = {"besoins": {}}   # la tribu se nourrit sur le stock chaque jour
 	if m["besoins"].get("eau", 100.0) < float(auto["boire_sous"]):
 		var eau: Node = monde.objet_type_proche("point_eau", position.x)
 		if eau:
