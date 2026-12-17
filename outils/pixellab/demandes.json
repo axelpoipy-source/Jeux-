@@ -53,7 +53,8 @@
   "idle (humain)": "standing still, breathing gently, very subtle chest and head motion (4 images)",
   "action (humain)": "bends forward and reaches down to pick something up from the ground with his hands, then straightens up (4 images)",
   "marche (animaux)": "walking in place with a calm natural four-legged walk cycle, legs alternating, the body stays centred (8 images)",
-  "idle (animaux)": "standing still, breathing gently, small head and tail movement (4 images)"
+  "idle (animaux)": "standing still, breathing gently, small head and tail movement (4 images)",
+  "fuite (animaux)": "running in place at full gallop, fleeing, legs fully extended and gathered in turn, the body stays centred (8 images)"
  },
- "cout": "1 génération par image fixe (toutes tailles testées) et par animation de 4 ou 8 images jusqu'à 96x64 ; 21 générations dépensées le 2026-12-17"
+ "cout": "1 génération par image fixe (toutes tailles testées) et par animation de 4 ou 8 images jusqu'à 96x64 ; 25 générations dépensées le 2026-12-17"
 }

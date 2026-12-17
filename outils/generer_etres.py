@@ -27,6 +27,12 @@ PETIT = {"idle": (0, 6, 4), "marche": (1, 6, 10), "fuite": (2, 6, 14)}
 OISEAU = {"idle": (0, 4, 3), "marche": (1, 4, 8), "vol": (2, 6, 12)}
 RAPACE = {"vol": (0, 8, 10), "plane": (1, 4, 4)}
 HUMAIN = {"idle": (0, 6, 4), "marche": (1, 8, 14), "action": (2, 6, 10)}
+TRIBU = {
+    "humain_b": dict(sexe="femme", graine=2),
+    "humain_c": dict(sexe="homme", cheveux=etres.CHEVEUX_ROUX, peau=etres.PEAU_CLAIRE, graine=3),
+    "enfant": dict(sexe="homme", enfant=True, graine=4),
+}
+TENUES = {"": "_pagne", "vetement_chaud": "", "vetement_leger": "_leger"}
 
 
 def feuilles():
@@ -42,11 +48,15 @@ def feuilles():
     out.append(("sprites/chauve_souris.png", lambda: faune.chauve_souris(P), {"vol": (0, 6, 14)}, dict(W=32, H=24)))
     for nom in faune.POISSONS:
         out.append(("sprites/poissons/%s.png" % nom, lambda n=nom: faune.poisson(P, n), {"nage": (0, 4, 6)}, dict(W=48, H=24)))
-    # la tribu : variantes d'adultes (le héros vient de PixelLab), enfant, étranger
-    out.append(("sprites/humain_b.png", lambda: etres.humain(P, tenue="peaux", sexe="femme", graine=2), HUMAIN, dict(W=64, H=64)))
-    out.append(("sprites/humain_c.png", lambda: etres.humain(P, tenue="peaux", sexe="homme", cheveux=etres.CHEVEUX_ROUX, peau=etres.PEAU_CLAIRE,
-                                                             graine=3), HUMAIN, dict(W=64, H=64)))
-    out.append(("sprites/enfant.png", lambda: etres.humain(P, tenue="peaux", sexe="homme", enfant=True, graine=4), HUMAIN, dict(W=64, H=64)))
+    # la tribu (le héros vient de PixelLab) : une feuille par tenue, sans vêtement (pagne),
+    # vêtement chaud (peaux), vêtement léger
+    for nom, kw in TRIBU.items():
+        for tenue, suffixe in (("pagne", "_pagne"), ("peaux", ""), ("leger", "_leger")):
+            out.append(("sprites/%s%s.png" % (nom, suffixe),
+                        lambda kw=kw, t=tenue: etres.humain(P, tenue=t, **kw), HUMAIN, dict(W=64, H=64)))
+    # l'inconnu rencontré en exploration : chasseur grisonnant en peaux, une lance à la main
+    out.append(("sprites/etranger.png", lambda: etres.humain(P, tenue="peaux", sexe="homme", cheveux=etres.CHEVEUX_GRIS, graine=5),
+                {"boucle": (0, 6, 4)}, dict(W=64, H=64)))
     return out
 
 
@@ -97,8 +107,10 @@ def main():
     # la tribu : chaque variante porte sa propre déclaration (découpage différent du héros)
     with open(POPULATION, encoding="utf-8") as f:
         pop = json.load(f)
-    pop["variantes"] = ["sprites/humain.png"] + [decls[c] for c in ("sprites/humain_b.png", "sprites/humain_c.png")]
-    pop["variante_enfant"] = decls["sprites/enfant.png"]
+    def tenues(nom):
+        return {"tenues": {cle: decls["sprites/%s%s.png" % (nom, suf)] for cle, suf in TENUES.items()}}
+    pop["variantes"] = ["sprites/humain.png", tenues("humain_b"), tenues("humain_c")]
+    pop["variante_enfant"] = tenues("enfant")
     with open(POPULATION, "w", encoding="utf-8") as f:
         f.write(json.dumps(pop, ensure_ascii=False, indent=2))
     print("%d feuilles dessinées, %d déclarations mises à jour" % (len(decls), n))

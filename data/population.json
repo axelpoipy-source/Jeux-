@@ -26,75 +26,231 @@
   "variantes": [
     "sprites/humain.png",
     {
-      "feuille": "sprites/humain_b.png",
-      "cadre": [
-        32,
-        32
-      ],
-      "animations": {
-        "idle": {
-          "ligne": 0,
-          "frames": 6,
-          "fps": 4
+      "tenues": {
+        "": {
+          "feuille": "sprites/humain_b_pagne.png",
+          "cadre": [
+            32,
+            32
+          ],
+          "animations": {
+            "idle": {
+              "ligne": 0,
+              "frames": 6,
+              "fps": 4
+            },
+            "marche": {
+              "ligne": 1,
+              "frames": 8,
+              "fps": 14
+            },
+            "action": {
+              "ligne": 2,
+              "frames": 6,
+              "fps": 10
+            }
+          }
         },
-        "marche": {
-          "ligne": 1,
-          "frames": 8,
-          "fps": 14
+        "vetement_chaud": {
+          "feuille": "sprites/humain_b.png",
+          "cadre": [
+            32,
+            32
+          ],
+          "animations": {
+            "idle": {
+              "ligne": 0,
+              "frames": 6,
+              "fps": 4
+            },
+            "marche": {
+              "ligne": 1,
+              "frames": 8,
+              "fps": 14
+            },
+            "action": {
+              "ligne": 2,
+              "frames": 6,
+              "fps": 10
+            }
+          }
         },
-        "action": {
-          "ligne": 2,
-          "frames": 6,
-          "fps": 10
+        "vetement_leger": {
+          "feuille": "sprites/humain_b_leger.png",
+          "cadre": [
+            32,
+            32
+          ],
+          "animations": {
+            "idle": {
+              "ligne": 0,
+              "frames": 6,
+              "fps": 4
+            },
+            "marche": {
+              "ligne": 1,
+              "frames": 8,
+              "fps": 14
+            },
+            "action": {
+              "ligne": 2,
+              "frames": 6,
+              "fps": 10
+            }
+          }
         }
       }
     },
     {
-      "feuille": "sprites/humain_c.png",
-      "cadre": [
-        32,
-        32
-      ],
-      "animations": {
-        "idle": {
-          "ligne": 0,
-          "frames": 6,
-          "fps": 4
+      "tenues": {
+        "": {
+          "feuille": "sprites/humain_c_pagne.png",
+          "cadre": [
+            32,
+            32
+          ],
+          "animations": {
+            "idle": {
+              "ligne": 0,
+              "frames": 6,
+              "fps": 4
+            },
+            "marche": {
+              "ligne": 1,
+              "frames": 8,
+              "fps": 14
+            },
+            "action": {
+              "ligne": 2,
+              "frames": 6,
+              "fps": 10
+            }
+          }
         },
-        "marche": {
-          "ligne": 1,
-          "frames": 8,
-          "fps": 14
+        "vetement_chaud": {
+          "feuille": "sprites/humain_c.png",
+          "cadre": [
+            32,
+            32
+          ],
+          "animations": {
+            "idle": {
+              "ligne": 0,
+              "frames": 6,
+              "fps": 4
+            },
+            "marche": {
+              "ligne": 1,
+              "frames": 8,
+              "fps": 14
+            },
+            "action": {
+              "ligne": 2,
+              "frames": 6,
+              "fps": 10
+            }
+          }
         },
-        "action": {
-          "ligne": 2,
-          "frames": 6,
-          "fps": 10
+        "vetement_leger": {
+          "feuille": "sprites/humain_c_leger.png",
+          "cadre": [
+            32,
+            32
+          ],
+          "animations": {
+            "idle": {
+              "ligne": 0,
+              "frames": 6,
+              "fps": 4
+            },
+            "marche": {
+              "ligne": 1,
+              "frames": 8,
+              "fps": 14
+            },
+            "action": {
+              "ligne": 2,
+              "frames": 6,
+              "fps": 10
+            }
+          }
         }
       }
     }
   ],
   "variante_enfant": {
-    "feuille": "sprites/enfant.png",
-    "cadre": [
-      32,
-      32
-    ],
-    "animations": {
-      "idle": {
-        "ligne": 0,
-        "frames": 6,
-        "fps": 4
+    "tenues": {
+      "": {
+        "feuille": "sprites/enfant_pagne.png",
+        "cadre": [
+          32,
+          32
+        ],
+        "animations": {
+          "idle": {
+            "ligne": 0,
+            "frames": 6,
+            "fps": 4
+          },
+          "marche": {
+            "ligne": 1,
+            "frames": 8,
+            "fps": 14
+          },
+          "action": {
+            "ligne": 2,
+            "frames": 6,
+            "fps": 10
+          }
+        }
       },
-      "marche": {
-        "ligne": 1,
-        "frames": 8,
-        "fps": 14
+      "vetement_chaud": {
+        "feuille": "sprites/enfant.png",
+        "cadre": [
+          32,
+          32
+        ],
+        "animations": {
+          "idle": {
+            "ligne": 0,
+            "frames": 6,
+            "fps": 4
+          },
+          "marche": {
+            "ligne": 1,
+            "frames": 8,
+            "fps": 14
+          },
+          "action": {
+            "ligne": 2,
+            "frames": 6,
+            "fps": 10
+          }
+        }
       },
-      "action": {
-        "ligne": 2,
-        "frames": 6,
-        "fps": 10
+      "vetement_leger": {
+        "feuille": "sprites/enfant_leger.png",
+        "cadre": [
+          32,
+          32
+        ],
+        "animations": {
+          "idle": {
+            "ligne": 0,
+            "frames": 6,
+            "fps": 4
+          },
+          "marche": {
+            "ligne": 1,
+            "frames": 8,
+            "fps": 14
+          },
+          "action": {
+            "ligne": 2,
+            "frames": 6,
+            "fps": 10
+          }
+        }
       }
     }
   },

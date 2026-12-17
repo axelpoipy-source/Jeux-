@@ -258,6 +258,34 @@ func _epuiser(nouvelle_trace: bool) -> void:
 		visible = false
 
 
+## Hors de la zone active (loin de l'écran et des membres), l'objet n'est plus animé à chaque image.
+## À son réveil, il rattrape le temps de jeu écoulé : repousse, cachette, recul des prédateurs.
+var _veille_depuis := -1.0
+
+
+func mettre_en_veille(v: bool) -> void:
+	if v == (_veille_depuis >= 0.0):
+		return
+	if v:
+		_veille_depuis = Etat.temps_jeu
+		set_process(false)
+		return
+	var dt := maxf(0.0, Etat.temps_jeu - _veille_depuis)
+	_veille_depuis = -1.0
+	set_process(true)
+	# les délais finissent à la prochaine image, par le chemin normal de _process
+	if repousse_restante > 0.0:
+		repousse_restante = maxf(0.001, repousse_restante - dt)
+	if _cache_restant > 0.0:
+		_cache_restant = maxf(0.001, _cache_restant - dt)
+	_recul = maxf(0.0, _recul - dt)
+	_recharge = maxf(0.0, _recharge - dt)
+	_pause_errance = maxf(0.0, _pause_errance - dt)
+	if vie >= 0.0:
+		vie = maxf(0.001, vie - dt)
+	_t += dt
+
+
 func _process(delta: float) -> void:
 	_t += delta
 	if not _eau.is_empty() and not epuise:
@@ -607,7 +635,11 @@ func _creer_lumiere(l: Dictionary) -> void:
 
 
 func vers_dict() -> Dictionary:
-	var d := {"usages": usages, "epuise": epuise, "repousse": repousse_restante, "vie": vie, "x": position.x}
+	# en veille, les délais n'ont pas encore été décomptés : on sauve ce qu'il en reste vraiment
+	var dort := maxf(0.0, Etat.temps_jeu - _veille_depuis) if _veille_depuis >= 0.0 else 0.0
+	var rep := maxf(0.001, repousse_restante - dort) if repousse_restante > 0.0 else repousse_restante
+	var v := maxf(0.001, vie - dort) if vie >= 0.0 else vie
+	var d := {"usages": usages, "epuise": epuise, "repousse": rep, "vie": v, "x": position.x}
 	if def.has("minage"):
 		d["minage_reste"] = minage_reste
 	return d

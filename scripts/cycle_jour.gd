@@ -139,9 +139,16 @@ func ciel_a(h: float) -> Dictionary:
 	return {"teinte": Color.html("#" + _cycle[-1]["teinte"]), "etoiles": float(_cycle[-1]["etoiles"])}
 
 
+var _lucioles_dessinees := false
+
+
 func _process(_delta: float) -> void:
 	_appliquer()
-	queue_redraw()
+	# les lucioles ne se redessinent que la nuit (et une fois à l'aube pour s'effacer)
+	var nuit_lucioles: bool = not _lucioles.is_empty() and ciel_a(Etat.heure())["etoiles"] >= float(_lucioles.get("seuil_nuit", 0.5))
+	if nuit_lucioles or _lucioles_dessinees:
+		queue_redraw()
+	_lucioles_dessinees = nuit_lucioles
 
 
 func _appliquer() -> void:
@@ -176,8 +183,10 @@ func _draw() -> void:
 	var r := float(_lucioles.get("rayon_px", 60))
 	var hmin := float(_lucioles["hauteur_px"][0])
 	var hmax := float(_lucioles["hauteur_px"][1])
+	var vue: Rect2 = monde._vue().grow(r + 8.0)
 	for o in monde.tous_les_objets():
-		if not is_instance_valid(o) or o.def.get("id", "") != "point_eau":
+		if not is_instance_valid(o) or o.position.x < vue.position.x or o.position.x > vue.end.x \
+				or o.def.get("id", "") != "point_eau":
 			continue
 		for k in int(_lucioles.get("par_point_eau", 6)):
 			var g := hash([monde.desc["graine"], int(o.position.x), k])

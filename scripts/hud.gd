@@ -392,7 +392,9 @@ func marquer_cible(o: Node) -> void:
 
 
 func _process(_delta: float) -> void:
-	_besoins.queue_redraw()
+	# les jauges bougent lentement : les redessiner 10 fois par seconde suffit
+	if Engine.get_process_frames() % 6 == 0:
+		_besoins.queue_redraw()
 	if Engine.get_process_frames() % 30 == 0:
 		maj_tribu()
 	if partie == null or partie.humain == null or partie.monde == null:

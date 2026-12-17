@@ -105,6 +105,7 @@ func etendre(sens: int) -> void:
 	r["objets"] = t["objets"]
 	r["cadrage"] = t["cadrage"]
 	var noeuds := _poser_troncon(r)
+	_maj_zone_active(true)
 	if _cycle:
 		for n in noeuds:
 			_cycle.teinter_enfant(n)
@@ -132,12 +133,15 @@ func _poser_troncon(r: Dictionary) -> Array:
 		if l:
 			_milieu.add_child(l)
 			noeuds.append(l)
-	var sol := Node2D.new()
-	sol.set_meta("x0", x0)
-	sol.set_meta("x1", x1)
-	sol.draw.connect(_dessiner_sol.bind(sol))
-	_sol.add_child(sol)
-	noeuds.append(sol)
+	# le sol est dessiné en morceaux d'un segment : le moteur ne dessine que ceux qui sont à l'écran
+	# (un seul morceau par continent envoyait des dizaines de milliers d'ordres de dessin par image)
+	for i in range(int(r["seg_debut"]), int(r["seg_fin"])):
+		var sol := Node2D.new()
+		sol.set_meta("x0", i * seg)
+		sol.set_meta("x1", (i + 1) * seg)
+		sol.draw.connect(_dessiner_sol.bind(sol))
+		_sol.add_child(sol)
+		noeuds.append(sol)
 	var defil: float = Donnees.fonds.get("couches", {}).get("loin", {}).get("defilement", 0.2)
 	for sp in _bande_lointaine(defil, x0, x1, r["k"] == desc["k_min"], r["k"] == desc["k_max"]):
 		_loin_p.add_child(sp)
@@ -518,6 +522,28 @@ func _couleurs_sol(biome: String, x: float = NAN) -> Array:
 	return [Donnees.couleur(cs["herbe_claire"]), Donnees.couleur(cs["herbe"]), Donnees.couleur(cs["terre"]), Donnees.couleur(cs["terre_profonde"])]
 
 
+## Pinceau du sol : rassemble rectangles et quadrilatères d'un morceau de sol en une seule liste de
+## triangles, envoyée au moteur en UN appel de dessin (au lieu d'un appel par forme : le sol en
+## coûtait des milliers par image, ce qui faisait ramer le jeu sur téléphone).
+class Pinceau:
+	var points := PackedVector2Array()
+	var couleurs := PackedColorArray()
+	var indices := PackedInt32Array()
+
+	func quad(pts: PackedVector2Array, c: Color) -> void:
+		var i := points.size()
+		points.append_array(pts)
+		couleurs.append_array(PackedColorArray([c, c, c, c]))
+		indices.append_array(PackedInt32Array([i, i + 1, i + 2, i, i + 2, i + 3]))
+
+	func draw_rect(r: Rect2, c: Color) -> void:
+		quad(PackedVector2Array([r.position, Vector2(r.end.x, r.position.y), r.end, Vector2(r.position.x, r.end.y)]), c)
+
+	func finir(n: CanvasItem) -> void:
+		if not indices.is_empty():
+			RenderingServer.canvas_item_add_triangle_array(n.get_canvas_item(), indices, points, couleurs)
+
+
 ## Couleur du sous-sol à une profondeur donnée (unités sous la surface) : terre sur 22 unités,
 ## puis terre profonde ; le biome est pris en biais (0,8 unité vers la gauche par unité de profondeur).
 func _couleur_sous_sol(x: float, profondeur: float) -> Color:
@@ -525,14 +551,14 @@ func _couleur_sous_sol(x: float, profondeur: float) -> Color:
 	return cs[2] if profondeur < 22.0 else cs[3]
 
 
-func _tranche_sol(n: Node2D, x0: float, x1: float, y0: float, y1: float, d0: float, d1: float, c: Color) -> void:
-	n.draw_colored_polygon(PackedVector2Array([Vector2(x0, y0 + d0), Vector2(x1, y1 + d0), Vector2(x1, minf(y1 + d1, 420.0)), Vector2(x0, minf(y0 + d1, 420.0))]), c)
+func _tranche_sol(n: Pinceau, x0: float, x1: float, y0: float, y1: float, d0: float, d1: float, c: Color) -> void:
+	n.quad(PackedVector2Array([Vector2(x0, y0 + d0), Vector2(x1, y1 + d0), Vector2(x1, minf(y1 + d1, 420.0)), Vector2(x0, minf(y0 + d1, 420.0))]), c)
 
 
-func _dessiner_sol(n: Node2D) -> void:
-	var pas: int = desc["pas_colonne"]
-	var xa: float = n.get_meta("x0")
-	var xb: float = n.get_meta("x1")
+func _dessiner_sol(noeud: Node2D) -> void:
+	var n := Pinceau.new()
+	var xa: float = noeud.get_meta("x0")
+	var xb: float = noeud.get_meta("x1")
 	var x0 := xa
 	while x0 < xb:
 		# chaque tranche déborde d'un pixel sur la suivante : aucune fente entre deux tranches,
@@ -562,8 +588,8 @@ func _dessiner_sol(n: Node2D) -> void:
 				c0 = c
 			dy += 3.0
 		_tranche_sol(n, x0, x1, y0, y1, d0, fond, c0)
-		n.draw_colored_polygon(PackedVector2Array([Vector2(x0, y0), Vector2(x1, y1), Vector2(x1, y1 + 4), Vector2(x0, y0 + 4)]), herbe)
-		n.draw_colored_polygon(PackedVector2Array([Vector2(x0, y0), Vector2(x1, y1), Vector2(x1, y1 + 1), Vector2(x0, y0 + 1)]), herbe_claire)
+		n.quad(PackedVector2Array([Vector2(x0, y0), Vector2(x1, y1), Vector2(x1, y1 + 4), Vector2(x0, y0 + 4)]), herbe)
+		n.quad(PackedVector2Array([Vector2(x0, y0), Vector2(x1, y1), Vector2(x1, y1 + 1), Vector2(x0, y0 + 1)]), herbe_claire)
 		# détails au pixel d'écran (demi-unité, Donnees.ECHELLE_ART) : brins d'herbe sur la crête,
 		# mottes dans l'herbe, cailloux et racines dans la terre. Dérivés de la position (déterministes).
 		var g := hash([desc["graine"], int(x0)])
@@ -590,11 +616,12 @@ func _dessiner_sol(n: Node2D) -> void:
 			n.draw_rect(Rect2(x0 + 0.5, y + 26, 1, 0.5), terre)
 		x0 += 4.0
 	_dessiner_sous_sol(n, xa, xb)
+	n.finir(noeud)
 
 
 ## Vie du sous-sol (data/biomes, « sous_sol ») : vers de terre, galeries de taupe avec taupinière et
 ## parfois la taupe, cailloux. Dessinée après toute la terre, au pixel d'écran (demi-unité).
-func _dessiner_sous_sol(n: Node2D, xa: float, xb: float) -> void:
+func _dessiner_sous_sol(n: Pinceau, xa: float, xb: float) -> void:
 	var ss: Dictionary = Donnees.biomes.get("sous_sol", {})
 	if ss.is_empty():
 		return
@@ -632,7 +659,7 @@ func _dessiner_sous_sol(n: Node2D, xa: float, xb: float) -> void:
 
 
 ## Galerie de taupe : un puits depuis la taupinière, puis un tunnel qui serpente à l'horizontale.
-func _dessiner_galerie(n: Node2D, x0: float, y0: float, r: float, col: Callable, chance_taupe: float) -> void:
+func _dessiner_galerie(n: Pinceau, x0: float, y0: float, r: float, col: Callable, chance_taupe: float) -> void:
 	var fond: Color = col.call("galerie_fond")
 	var bord: Color = col.call("galerie")
 	# taupinière : petit monticule de terre fraîche sur la surface
@@ -733,8 +760,39 @@ func _suivre_parallaxes() -> void:
 			p.screen_offset = coin
 
 
+## Zone active : seuls les objets proches de l'écran ou d'un membre de la tribu sont animés à
+## chaque image (errance, nage, repousse) ; les autres dorment et rattrapent le temps écoulé à
+## leur réveil. Avec des centaines d'objets par continent, c'est ce qui garde 60 images/s.
+var _actifs_centre := INF
+
+
+func _maj_zone_active(forcer := false) -> void:
+	var vue := _vue()
+	var c := vue.get_center().x
+	if not forcer and Engine.get_process_frames() % 15 != 0 and absf(c - _actifs_centre) < 120.0:
+		return
+	_actifs_centre = c
+	var marge := maxf(vue.size.x, 480.0)
+	var zones := [Vector2(vue.position.x - marge, vue.end.x + marge)]
+	var rayon_membre := float(Donnees.generation.get("zone_active_membre_px", 320))
+	for m in get_children():
+		if "membre_id" in m:
+			zones.append(Vector2(m.position.x - rayon_membre, m.position.x + rayon_membre))
+	for o in objets:
+		if not is_instance_valid(o):
+			continue
+		var x: float = o.position.x
+		var actif := false
+		for z in zones:
+			if x >= z.x and x <= z.y:
+				actif = true
+				break
+		o.mettre_en_veille(not actif)
+
+
 func _process(delta: float) -> void:
 	_suivre_parallaxes()
+	_maj_zone_active()
 	if _eau:
 		_eau.queue_redraw()
 	# monde sans fin : on génère le continent suivant quand la caméra ou un membre s'en approche
@@ -812,12 +870,47 @@ func _bande_lointaine(defil: float, xa: float, xb: float, bord_gauche: bool, bor
 	while x0 < int(fin) * E:
 		var w: int = mini(2048, int(fin) * E - x0)
 		var bande := Image.create(w, h, false, Image.FORMAT_RGBA8)
-		for c in w:
-			var xl := float(x0 + c) / E
+		# Les 17 points de la fenêtre d'une colonne tombent tous sur la grille des pixels d'art
+		# (pas de zone/16 = 4,5 unités = 9 pixels) : le fond de chaque point de la grille n'est
+		# calculé qu'une fois, au lieu de 17 fois par colonne.
+		var pas_k := int(round(zone / 16.0 * E))
+		var avant := int(round(zone / 2.0 * E))
+		var grille := []
+		grille.resize(w + 16 * pas_k)
+		for g in grille.size():
+			grille[g] = _lointain_colonne(float(x0 + g - avant) / E, defil, demi)
+		# loin des frontières, une colonne n'a qu'un fond : les colonnes voisines dans ce cas
+		# sont copiées d'un seul bloc
+		var serie_id := ""
+		var serie_debut := 0
+		var serie_sx := 0
+		for c in w + 1:
+			var seul := ""
+			if c < w:
+				seul = grille[c]
+				for k in range(1, 17):
+					if grille[c + k * pas_k] != seul:
+						seul = ""
+						break
+			var sx_c := posmod(x0 + c, images[seul].get_width()) if seul != "" else 0
+			var suite := seul != "" and seul == serie_id and sx_c == serie_sx + (c - serie_debut)
+			if not suite and serie_id != "":
+				var src_s: Image = images[serie_id]
+				var hs: int = hauts[serie_id]
+				bande.blend_rect(src_s, Rect2i(serie_sx, hs, c - serie_debut, h - hs), Vector2i(serie_debut, hs))
+				serie_id = ""
+			if seul != "":
+				if not suite:
+					serie_id = seul
+					serie_debut = c
+					serie_sx = sx_c
+				continue
+			if c >= w:
+				break
 			# part de chaque fond dans la fenêtre autour de la colonne
 			var part := {}
 			for k in 17:
-				var id := _lointain_colonne(xl + zone * (float(k) / 16.0 - 0.5), defil, demi)
+				var id: String = grille[c + k * pas_k]
 				part[id] = part.get(id, 0.0) + 1.0 / 17.0
 			var ordre: Array = part.keys()
 			ordre.sort_custom(func(u, v): return part[u] < part[v])
@@ -852,11 +945,15 @@ func objet_proche(x: float, portee: float) -> Node:
 	var meilleur: Node = null
 	var dist := portee
 	for o in tous_les_objets():
-		if is_instance_valid(o) and o.est_interactif():
-			var dx: float = abs(o.position.x - x)
-			if dx <= max(dist, o.portee()) and dx <= max(portee, o.portee()):
-				dist = dx
-				meilleur = o
+		if not is_instance_valid(o):
+			continue
+		# la distance d'abord (simple soustraction) : est_interactif() n'est appelé que pour les
+		# objets à portée, au lieu des centaines d'objets du monde à chaque image
+		var dx: float = abs(o.position.x - x)
+		var po: float = o.portee()
+		if dx <= max(dist, po) and dx <= max(portee, po) and o.est_interactif():
+			dist = dx
+			meilleur = o
 	return meilleur
 
 
@@ -899,7 +996,7 @@ func objet_sous(point: Vector2) -> Node:
 	var meilleur: Node = null
 	var dist := INF
 	for o in tous_les_objets():
-		if is_instance_valid(o) and o.est_interactif() and o.rect_clic().has_point(point):
+		if is_instance_valid(o) and absf(o.position.x - point.x) < 200.0 and o.rect_clic().has_point(point) and o.est_interactif():
 			var d: float = abs(o.position.x - point.x)
 			if d < dist:
 				dist = d
