@@ -583,8 +583,8 @@ func _remplir(arg) -> void:
 	_panneau.reset_size()
 	var vp := _taille_ecran()
 	# une fenêtre plus grande que l'écran défile au lieu de déborder (petit écran, fenêtre réduite)
-	var marge := Vector2(8, 8)
-	if _panneau.size.x > vp.x - marge.x or _panneau.size.y > vp.y - marge.y:
+	var marge := Vector2(8, 8)   # (l'atelier, lui, occupe exactement tout l'écran)
+	if _panneau_nom != "fabriquer" and (_panneau.size.x > vp.x - marge.x or _panneau.size.y > vp.y - marge.y):
 		var cadre := _panneau.size - boite.size
 		var defile := ScrollContainer.new()
 		defile.custom_minimum_size = Vector2(minf(boite.size.x, vp.x - marge.x - cadre.x), minf(boite.size.y, vp.y - marge.y - cadre.y))
@@ -709,7 +709,8 @@ func _remplir_savoir(boite: Control, id: String) -> void:
 ## Fabriquer : l'atelier (sol + stock, on combine) et le livre des recettes trouvées.
 const ScAtelier := preload("res://scripts/atelier.gd")
 const ScLivre := preload("res://scripts/livre_recettes.gd")
-var sol_atelier: Dictionary = {}   # ressources posées au sol de l'atelier (réservées, pas retirées)
+var pieces_atelier: Array = []   # pièces posées sur la peau de l'atelier (réservées, pas retirées)
+var _a_preparer: Dictionary = {}  # recette du livre dont il faut poser les ingrédients
 var _double_livre := 0
 
 
@@ -717,7 +718,10 @@ func _remplir_fabriquer(boite: Control) -> void:
 	var a := ScAtelier.new()
 	a.name = "Atelier"
 	boite.add_child(a)
-	a.construire(self, partie, sol_atelier, _taille_ecran())
+	a.construire(self, partie, pieces_atelier, _taille_ecran())
+	if not _a_preparer.is_empty():
+		a.preparer(_a_preparer)
+		_a_preparer = {}
 
 
 func _remplir_livre(boite: Control) -> void:
@@ -748,9 +752,7 @@ func preparer_recette(r: Dictionary) -> void:
 	var l := _panneau.find_child("Livre", true, false) if _panneau else null
 	if l:
 		_double_livre = l.double
-	sol_atelier.clear()
-	for id in r.get("cout", {}):
-		sol_atelier[id] = mini(int(r["cout"][id]), Etat.quantite(id))
+	_a_preparer = r
 	_ouvrir("fabriquer")
 
 
