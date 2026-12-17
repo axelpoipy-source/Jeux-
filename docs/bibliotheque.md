@@ -30,15 +30,10 @@ Au chargement, la catégorie est remplacée par toutes ses variantes compatibles
 - Fruitiers et buissons à baies : deux lignes d'images, avec fruits puis cueillis. Une fois récoltés, ils restent en place sans leurs fruits jusqu'à la repousse (`animation_epuise` dans l'épuisement).
 - Fruits sur le feuillage uniquement, aux couleurs `fruit_1` et `fruit_2` de la palette (rouges froids, distincts du feu).
 
-## Contenu actuel (145 éléments)
+## Pas de doublons
 
-| Catégorie | Espèces (nombre de variantes) |
-|---|---|
-| arbre (45, on les abat) | chêne (4), hêtre, frêne, érable, bouleau, saule pleureur, peuplier, pin sylvestre, sapin, épicéa, acacia parasol, palmier (3 chacun), tilleul, cyprès, arbre mort (2 chacun) |
-| fruitier (20, on cueille fruits ou noix) | pommier, poirier, merisier, prunier, noyer, châtaignier, noisetier, figuier, olivier, palmier dattier |
-| baies (20, on cueille des baies) | ronce à mûres, framboisier, myrtillier, sureau, groseillier, églantier, genévrier, arbousier, cassissier, argousier |
-| rocher (25) | granit, calcaire, rocher moussu, roche plate, grès, basalte, aiguille rocheuse, galets |
-| herbe (18) | graminées, herbes hautes, céréales sauvages, herbe sèche, fougère, joncs et massettes, herbe rase d'altitude |
-| buisson (9) | buisson, genêt, bruyère, buisson épineux |
-| fleur (6) | blanches, roses, jaunes, bleues, mauves, prairie fleurie |
-| bois_mort (4) | tronc couché, souche moussue, branches tombées |
+Le script compare chaque nouvelle variante aux éléments déjà retenus de sa catégorie (silhouette recadrée, couleurs, taille). Une variante presque identique à une autre est écartée et la liste des écartés s'affiche (seuil `SEUIL_DOUBLON`). Les espèces qui se ressemblaient trop (érable, tilleul, orme, charme, aulne face au chêne ; cyprès face au peuplier ; épicéa face au sapin…) ont été retirées. Les anciens arbres, rochers et herbes de la tranche 0 ont été remplacés par la bibliothèque.
+
+## Contenu actuel
+
+Lancer le script pour le décompte exact (174 éléments au 17/12) : arbres (chêne, hêtre, frêne, bouleau, bouleau nain, saule pleureur, peuplier, pin sylvestre, sapin, mélèze, cèdre, if, acacia, baobab, dragonnier, palmier, arbre mort), fruitiers (pommier, poirier, merisier, prunier, noyer, châtaignier, noisetier, figuier, olivier, dattier), buissons à baies (mûres, framboises, myrtilles, sureau, groseilles, églantier, genévrier, arbousier, cassis, argousier), champignons comestibles à cueillir (cèpe, girolle, coulemelle, pleurote, morille), rochers (granit, calcaire, moussu, lierre, lichens, roche plate, grès, basalte, aiguille, galets), herbes, céréales sauvages, fougères, joncs, plantes d'eau (iris, papyrus, prêle, roseaux à plumet), plantes du désert (cactus cierge, cactus raquette, aloès, agave, euphorbe, palmier nain), buissons (genêt, bruyère, houx, épineux), fleurs (coquelicots, pissenlits, edelweiss, lavande, orchidée…), termitières, fourmilières, bois morts.

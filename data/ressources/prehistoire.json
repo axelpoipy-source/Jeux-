@@ -61,6 +61,12 @@
       "aliment": {
         "nourriture": 22
       }
+    },
+    "champignons": {
+      "nom": "champignons",
+      "aliment": {
+        "nourriture": 10
+      }
     }
   }
 }

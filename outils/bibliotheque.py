@@ -353,24 +353,173 @@ def bois_mort(W, H, graine, forme):
     return img
 
 
+
+# ------------------------------------------------------------------ plantes du désert
+def cactus(W, H, graine, forme):
+    img = nouvelle(W * 2, H)
+    rng = random.Random(graine)
+    for f in range(2):
+        sub = nouvelle(W, H)
+        if forme == "colonne":
+            cx = W // 2
+            rect(sub, cx - 2, 4, cx + 2, H - 1, "vegetation_2")
+            disque(sub, cx, 4, 2, 2, "vegetation_2")
+            for side, hy in ((-1, H // 2), (1, H // 3)):
+                y0 = hy + rng.randint(-3, 3)
+                x0 = cx + side * 3
+                rect(sub, min(x0, x0 + side * 4), y0, max(x0, x0 + side * 4), y0 + 2, "vegetation_2")
+                xa = x0 + side * 4
+                rect(sub, xa - 1, y0 - 8, xa + 1, y0 + 2, "vegetation_2")
+                disque(sub, xa, y0 - 8, 1, 1, "vegetation_2")
+            for y in range(5, H - 1, 2):
+                px(sub, cx - 1, y, "vegetation_3")
+                px(sub, cx + 1, y, "vegetation_1")
+            px(sub, cx, 2, "fruit_2")
+        elif forme == "raquette":
+            pads = [(W // 2, H - 7, 5, 6)]
+            for k in range(4):
+                bx, by, rx, ry = pads[rng.randint(0, len(pads) - 1)]
+                nx = bx + rng.choice([-1, 1]) * rx
+                ny = by - ry
+                if 4 < nx < W - 4 and ny > 5:
+                    pads.append((nx, ny, 4, 5))
+            for (x, y, rx, ry) in pads:
+                disque(sub, x, y, rx, ry, "vegetation_2")
+                disque(sub, x - 1, y - 1, rx * 0.5, ry * 0.5, "vegetation_3")
+                px(sub, int(x), int(y - ry), "fruit_1")
+        elif forme in ("aloes", "agave", "palmier_nain"):
+            n = 9 if forme != "palmier_nain" else 11
+            for k in range(n):
+                a = math.pi * (0.08 + 0.84 * k / (n - 1))
+                lg = H - 3 if forme != "agave" else H - 5 - abs(k - n // 2)
+                for r in range(lg):
+                    x = W // 2 + int(math.cos(a) * r * (0.9 if forme == "aloes" else 1.2)) + (f if r > lg // 2 else 0)
+                    y = H - 1 - int(math.sin(a) * r)
+                    c = "vegetation_2" if forme == "aloes" else ("pierre_1" if forme == "agave" else "vegetation_1")
+                    px(sub, x, y, c)
+                    if r < lg // 2:
+                        px(sub, x + 1, y, c)
+                    if forme == "palmier_nain" and r > lg // 2:
+                        px(sub, x, y - 1, "vegetation_2")
+            if forme == "aloes":
+                rect(sub, W // 2, 2, W // 2, H // 2, "terre_2")
+                for y in range(2, 8, 2):
+                    px(sub, W // 2 + 1, y, "fruit_2")
+        elif forme == "euphorbe":
+            for k, (dx, h) in enumerate([(0, H - 3), (-5, H - 10), (5, H - 8), (-9, H - 16), (9, H - 14)]):
+                x = W // 2 + dx
+                rect(sub, x - 1, H - h, x + 1, H - 1, "vegetation_2")
+                px(sub, x - 1, H - h, "vegetation_3")
+                if dx:
+                    rect(sub, min(x, W // 2), H - 6 - k, max(x, W // 2), H - 5 - k, "vegetation_2")
+        contour(sub, 0, 0, W, H)
+        img.alpha_composite(sub, (f * W, 0))
+    return img
+
+
+# ------------------------------------------------------------------ champignons
+def champignon(W, H, graine, chapeau, pied="ciel_4", forme="rond", points=None, recolte=False):
+    lignes = 2 if recolte else 1
+    img = nouvelle(W * 2, H * lignes)
+    rng = random.Random(graine)
+    pieds = [(rng.randint(4, W - 5), rng.randint(H // 2, H - 3)) for _ in range(rng.randint(2, 3))]
+    for li in range(lignes):
+        for f in range(2):
+            sub = nouvelle(W, H)
+            for (x, h) in pieds:
+                if li == 1:
+                    rect(sub, x, H - 2, x + 1, H - 1, pied)
+                    continue
+                rect(sub, x, H - h + 2, x + 1, H - 1, pied)
+                if forme == "rond":
+                    disque(sub, x + 0.5, H - h + 2, 3, 2, chapeau)
+                    px(sub, x - 1, H - h + 1, "ciel_4" if chapeau != "ciel_4" else "pierre_2")
+                elif forme == "plat":
+                    rect(sub, x - 3, H - h + 1, x + 4, H - h + 2, chapeau)
+                    rect(sub, x - 2, H - h, x + 3, H - h, chapeau)
+                else:  # entonnoir (girolle)
+                    rect(sub, x - 2, H - h + 1, x + 3, H - h + 1, chapeau)
+                    rect(sub, x - 1, H - h + 2, x + 2, H - h + 3, chapeau)
+                if points:
+                    px(sub, x - 1, H - h + 2, points)
+                    px(sub, x + 2, H - h + 1, points)
+            contour(sub, 0, 0, W, H)
+            img.alpha_composite(sub, (f * W, li * H))
+    return img
+
+
+# ------------------------------------------------------------------ plantes d'eau, termitières
+def plante_eau(W, H, graine, forme):
+    img = nouvelle(W * 2, H)
+    rng = random.Random(graine)
+    tiges = [(rng.randint(2, W - 3), rng.randint(H // 2, H - 2)) for _ in range(7)]
+    for f in range(2):
+        for (x, h) in tiges:
+            d = f if h > H * 0.6 else 0
+            if forme == "papyrus":
+                rect(img, x, H - h + 2, x, H - 1, "vegetation_2", f * W)
+                for k in range(-3, 4):
+                    px(img, x + k + d, H - h + abs(k) // 2, "vegetation_3", f * W)
+            elif forme == "iris":
+                for y in range(H - h, H):
+                    px(img, x + ((H - y) // 6) * (1 if x % 2 else -1), y, "vegetation_2", f * W)
+                rect(img, x + d, H - h - 2, x + 1 + d, H - h - 1, "sable_3", f * W)
+            elif forme == "prele":
+                for y in range(H - h, H):
+                    px(img, x, y, "vegetation_3" if (y % 4) else "vegetation_1", f * W)
+                    if y % 4 == 0 and y < H - 3:
+                        px(img, x - 1, y + 1, "vegetation_2", f * W)
+                        px(img, x + 1, y + 1, "vegetation_2", f * W)
+                rect(img, x, H - h - 2, x, H - h - 1, "terre_2", f * W)
+            else:  # roseaux à plumet
+                for y in range(H - h, H):
+                    px(img, x + (d if y < H - h + 4 else 0), y, "sable_2" if y < H - h + 3 else "vegetation_2", f * W)
+                rect(img, x + d - 1, H - h - 2, x + d, H - h, "ciel_3", f * W)
+    return img
+
+
+def termitiere(W, H, graine, forme):
+    img = nouvelle(W, H)
+    rng = random.Random(graine)
+    if forme == "termitiere":
+        for k, (dx, h) in enumerate([(0, H - 1), (-4, H - 8), (5, H - 12)]):
+            x = W // 2 + dx
+            for y in range(H - h, H):
+                demi = 2 + (y - (H - h)) * 5 // max(1, h)
+                rect(img, x - demi, y, x + demi, y, "terre_3")
+                px(img, x - demi, y, "terre_4")
+            for y in range(H - h + 3, H - 1, 5):
+                px(img, x + 1, y, "terre_1")
+    else:  # fourmilière d'aiguilles
+        disque(img, W // 2, H - 1, W // 2 - 2, H - 2, "terre_2")
+        for _ in range(40):
+            x, y = rng.randint(3, W - 4), rng.randint(2, H - 1)
+            if opaque(img, x, y):
+                px(img, x, y, rng.choice(["terre_1", "terre_3", "sable_1"]))
+    contour(img, 0, 0, W, H)
+    return img
+
+
 # ------------------------------------------------------------------ catalogue
 # Arbres à abattre : id, nom, biomes, bois, forme, taille, réglages, nombre de variantes
 ARBRES = [
     ("chene", "chêne", PLAINE + FORET, 5, "rond", (64, 72), dict(rayon=10, n_branches=4, ecart=1.0), 4),
     ("hetre", "hêtre", FORET, 5, "rond", (60, 76), dict(rayon=9, n_branches=5, ecart=0.8, tronc_c=("pierre_1", "pierre_2")), 3),
     ("frene", "frêne", PRAIRIE + FORET, 4, "rond", (52, 72), dict(rayon=7, n_branches=5, ecart=0.7, feuilles=("vegetation_2", "vegetation_3", "vegetation_4")), 3),
-    ("erable", "érable", PLAINE + FORET, 4, "rond", (56, 64), dict(rayon=9, n_branches=3, ecart=0.9), 3),
-    ("tilleul", "tilleul", PRAIRIE, 4, "rond", (56, 68), dict(rayon=9, n_branches=4, ecart=0.6, feuilles=("vegetation_2", "vegetation_3", "vegetation_4")), 2),
     ("bouleau", "bouleau", PLAINE + HAUTS, 3, "rond", (40, 64), dict(rayon=6, n_branches=4, ecart=0.6, ep_tronc=3, tronc_c=("ciel_4", "pierre_2"), feuilles=("vegetation_2", "vegetation_3", "vegetation_4")), 3),
     ("saule", "saule", EAU + PRAIRIE, 3, "pleureur", (56, 60), dict(rayon=9, n_branches=4, ecart=1.0), 3),
     ("peuplier", "peuplier", EAU + PRAIRIE, 3, "colonne", (28, 76), dict(ep_tronc=3, hauteur_tronc=0.9), 3),
     ("pin", "pin sylvestre", HAUTS + FORET, 4, "parasol", (52, 76), dict(rayon=8, n_branches=3, ecart=0.7, hauteur_tronc=0.6, ep_tronc=3, tronc_c=("terre_2", "terre_3"), feuilles=("vegetation_0", "vegetation_1", "vegetation_2")), 3),
     ("sapin", "sapin", HAUTS + FORET, 4, "conique", (44, 76), dict(hauteur_tronc=0.95, ep_tronc=3, feuilles=("vegetation_0", "vegetation_1", "vegetation_2")), 3),
-    ("epicea", "épicéa", HAUTS, 4, "conique", (36, 80), dict(hauteur_tronc=0.95, ep_tronc=3, feuilles=("nuit_2", "vegetation_0", "vegetation_1")), 3),
-    ("cypres", "cyprès", DESERT + PRAIRIE, 3, "colonne", (24, 64), dict(ep_tronc=2, hauteur_tronc=0.9, feuilles=("vegetation_0", "vegetation_1", "vegetation_2")), 2),
     ("acacia", "acacia parasol", DESERT, 3, "parasol", (64, 52), dict(rayon=9, n_branches=4, ecart=1.0, hauteur_tronc=0.55, ep_tronc=3), 3),
     ("palmier", "palmier", DESERT, 2, "palmier", (48, 64), dict(), 3),
     ("arbre_mort", "arbre mort", DESERT + HAUTS + FORET, 2, "mort", (40, 56), dict(n_branches=4, ecart=0.9, ep_tronc=3, tronc_c=("pierre_1", "pierre_2")), 2),
+    ("baobab", "baobab", DESERT, 6, "parasol", (60, 60), dict(rayon=7, n_branches=5, ecart=0.9, hauteur_tronc=0.65, ep_tronc=10, tronc_c=("pierre_1", "pierre_2")), 2),
+    ("dragonnier", "dragonnier", DESERT, 3, "parasol", (52, 52), dict(rayon=6, n_branches=6, ecart=0.8, hauteur_tronc=0.5, ep_tronc=4, tronc_c=("pierre_1", "pierre_2"), feuilles=("vegetation_1", "vegetation_2", "vegetation_3")), 2),
+    ("cedre", "cèdre", HAUTS, 5, "parasol", (60, 72), dict(rayon=9, n_branches=5, ecart=1.1, hauteur_tronc=0.45, ep_tronc=4, feuilles=("vegetation_0", "vegetation_1", "ciel_2")), 2),
+    ("meleze", "mélèze", HAUTS, 4, "conique", (36, 72), dict(hauteur_tronc=0.95, ep_tronc=2, feuilles=("vegetation_2", "vegetation_3", "vegetation_4")), 2),
+    ("if", "if", FORET + HAUTS, 3, "rond", (44, 48), dict(rayon=8, n_branches=4, ecart=1.0, hauteur_tronc=0.3, tronc_c=("terre_2", "terre_3"), feuilles=("vegetation_0", "vegetation_1", "vegetation_2")), 2),
+    ("bouleau_nain", "bouleau nain", HAUTS, 1, "rond", (28, 28), dict(rayon=5, n_branches=4, ecart=1.2, hauteur_tronc=0.25, ep_tronc=2, tronc_c=("ciel_4", "pierre_2"), feuilles=("vegetation_2", "vegetation_3", "vegetation_4")), 2),
 ]
 
 # Fruitiers à cueillir : id, nom, biomes, ressource, forme, taille, réglages, fruits, variantes
@@ -428,14 +577,82 @@ DECORS = [
     ("epineux_sec", "buisson", "buisson épineux", DESERT, lambda g: buisson(28, 16, g, ("terre_2", "sable_1", "sable_2"), forme="epineux", contour_on=False), True, 2),
     ("fleurs_blanches", "fleur", "fleurs blanches", PLAINE + HAUTS, lambda g: fleurs(16, 8, g, ["ciel_4"]), True, 1),
     ("fleurs_roses", "fleur", "fleurs roses", PRAIRIE, lambda g: fleurs(16, 8, g, ["ciel_3", "fruit_2"]), True, 1),
-    ("fleurs_jaunes", "fleur", "fleurs jaunes", PRAIRIE + DESERT, lambda g: fleurs(16, 8, g, ["sable_3"]), True, 1),
     ("fleurs_bleues", "fleur", "fleurs bleues", HAUTS + PRAIRIE, lambda g: fleurs(16, 8, g, ["ciel_2"]), True, 1),
-    ("fleurs_mauves", "fleur", "fleurs mauves", PRAIRIE + FORET, lambda g: fleurs(16, 8, g, ["ciel_3", "ciel_2"]), True, 1),
     ("fleurs_melees", "fleur", "prairie fleurie", PRAIRIE, lambda g: fleurs(24, 8, g, ["ciel_4", "sable_3", "fruit_2", "ciel_2"], 11), True, 1),
+    ("cactus_colonne", "plante_desert", "cactus cierge", DESERT, lambda g: cactus(20, 36, g, "colonne"), True, 3),
+    ("figuier_barbarie", "plante_desert", "cactus raquette", DESERT, lambda g: cactus(28, 28, g, "raquette"), True, 3),
+    ("aloes", "plante_desert", "aloès", DESERT, lambda g: cactus(20, 20, g, "aloes"), True, 2),
+    ("agave", "plante_desert", "agave", DESERT, lambda g: cactus(24, 16, g, "agave"), True, 2),
+    ("euphorbe", "plante_desert", "euphorbe candélabre", DESERT, lambda g: cactus(28, 32, g, "euphorbe"), True, 2),
+    ("palmier_nain", "plante_desert", "palmier nain", DESERT + PRAIRIE, lambda g: cactus(24, 16, g, "palmier_nain"), True, 2),
+    ("amanite", "champignon", "amanite (toxique)", FORET, lambda g: champignon(16, 12, g, "fruit_1", points="ciel_4"), True, 2),
+    ("vesse_loup", "champignon", "vesse-de-loup", PRAIRIE + FORET, lambda g: champignon(16, 8, g, "ciel_4", "ciel_4"), True, 1),
+    ("iris", "plante_eau", "iris des marais", EAU, lambda g: plante_eau(24, 24, g, "iris"), True, 2),
+    ("papyrus", "plante_eau", "papyrus", EAU + DESERT, lambda g: plante_eau(24, 28, g, "papyrus"), True, 2),
+    ("prele", "plante_eau", "prêle", EAU + FORET, lambda g: plante_eau(20, 20, g, "prele"), True, 2),
+    ("roseau_plumet", "plante_eau", "roseaux à plumet", EAU, lambda g: plante_eau(24, 32, g, "roseau"), True, 2),
+    ("termitiere", "termitiere", "termitière", DESERT, lambda g: termitiere(24, 32, g, "termitiere"), False, 2),
+    ("fourmiliere", "termitiere", "fourmilière", FORET + HAUTS, lambda g: termitiere(24, 12, g, "fourmiliere"), False, 1),
+    ("coquelicots", "fleur", "coquelicots", PRAIRIE, lambda g: fleurs(16, 12, g, ["fruit_1"]), True, 1),
+    ("pissenlits", "fleur", "pissenlits", PRAIRIE + HAUTS, lambda g: fleurs(16, 8, g, ["sable_3", "ciel_4"]), True, 1),
+    ("edelweiss", "fleur", "edelweiss", HAUTS, lambda g: fleurs(12, 8, g, ["ciel_4", "pierre_2"], 5), True, 1),
+    ("lavande", "fleur", "lavande", DESERT + HAUTS, lambda g: touffe(20, 12, g, ["vegetation_3", "pierre_2"], 10, 5, 10, epi="ciel_2"), True, 2),
+    ("orchidee", "fleur", "orchidée sauvage", FORET, lambda g: fleurs(12, 12, g, ["ciel_3", "fruit_2"], 4), True, 1),
+    ("houx", "buisson", "houx", FORET, lambda g: buisson(28, 24, g, ("vegetation_0", "vegetation_1", "vegetation_2"), ("fruit_1",), 7, "epineux"), True, 2),
+    ("lierre_rocher", "rocher", "rocher couvert de lierre", FORET, lambda g: _lierre(rocher(32, 24, g)), False, 2),
+    ("lichen_rocher", "rocher", "rocher à lichens", HAUTS, lambda g: _lichen(rocher(28, 20, g)), False, 2),
     ("tronc_couche", "bois_mort", "tronc couché", FORET + PLAINE, lambda g: bois_mort(40, 12, g, "tronc"), False, 2),
     ("souche", "bois_mort", "souche moussue", FORET, lambda g: bois_mort(24, 12, g, "souche"), False, 1),
     ("branches_tombees", "bois_mort", "branches tombées", FORET + PLAINE + DESERT, lambda g: bois_mort(24, 8, g, "branches"), False, 1),
 ]
+
+
+def _lierre(img):
+    rng = random.Random(img.width * 7 + img.height)
+    for x in range(img.width):
+        for y in range(img.height):
+            if opaque(img, x, y) and img.getpixel((x, y))[:3] != P["nuit_1"][:3] and rng.random() < 0.35 and y < img.height * 0.8:
+                px(img, x, y, rng.choice(["vegetation_1", "vegetation_2"]))
+    return img
+
+
+def _lichen(img):
+    rng = random.Random(img.width * 11 + img.height)
+    for x in range(img.width):
+        for y in range(img.height):
+            if opaque(img, x, y) and img.getpixel((x, y))[:3] != P["nuit_1"][:3] and rng.random() < 0.12:
+                px(img, x, y, rng.choice(["vegetation_4", "sable_3"]))
+    return img
+
+
+# Champignons comestibles à cueillir : id, nom, biomes, chapeau, forme, variantes
+CHAMPIGNONS = [
+    ("cepe", "cèpe", FORET, "terre_2", "rond", 2),
+    ("girolle", "girolle", FORET + HAUTS, "sable_3", "entonnoir", 2),
+    ("coulemelle", "coulemelle", PRAIRIE + FORET, "terre_4", "plat", 2),
+    ("pleurote", "pleurote", FORET + EAU, "pierre_2", "plat", 1),
+    ("morille", "morille", FORET + PRAIRIE, "terre_1", "rond", 1),
+]
+
+
+SEUIL_DOUBLON = 0.15
+
+
+def _empreinte(img):
+    """Silhouette recadrée et réduite à 16 x 16, avec sa taille : de quoi comparer deux éléments."""
+    vue = img.crop(img.getbbox())
+    petit = vue.resize((16, 16), Image.BILINEAR)
+    return (vue.width, vue.height, list(petit.get_flattened_data() if hasattr(petit, "get_flattened_data") else petit.getdata()))
+
+
+def _distance(a, b):
+    """0 = identiques. Forme (couverture) + couleurs là où les deux sont pleins + taille."""
+    taille = abs(a[0] - b[0]) / max(a[0], b[0]) + abs(a[1] - b[1]) / max(a[1], b[1])
+    d = 0.0
+    for pa, pb in zip(a[2], b[2]):
+        aa, ab = pa[3] / 255, pb[3] / 255
+        d += abs(aa - ab) + min(aa, ab) * sum(abs(p - q) for p, q in zip(pa[:3], pb[:3])) / (3 * 255)
+    return d / len(a[2]) + taille * 0.5
 
 
 def _anim(anime, recolte=False):
@@ -469,8 +686,21 @@ def generer():
                     os.remove(os.path.join(racine, f))
     objets, planche = [], []
 
+    empreintes = {}
+    ecartes = []
+
     def ajouter(cat, img, cadre, o):
-        planche.append((cat, img.crop((0, 0, cadre[0], cadre[1]))))
+        # contrôle anti-doublon : une variante trop proche d'un élément déjà retenu de la même
+        # catégorie (même silhouette, mêmes couleurs) n'entre pas dans la bibliothèque
+        vue = img.crop((0, 0, cadre[0], cadre[1]))
+        e = _empreinte(vue)
+        for (autre_id, autre) in empreintes.get(cat, []):
+            if _distance(e, autre) < SEUIL_DOUBLON:
+                ecartes.append((o["id"], autre_id))
+                os.remove(os.path.join(ASSETS, o["sprite"]["feuille"]))
+                return
+        empreintes.setdefault(cat, []).append((o["id"], e))
+        planche.append((cat, vue))
         objets.append(o)
 
     for (esp, nom, biomes, bois, forme, (W, H), reg, n) in ARBRES:
@@ -479,6 +709,11 @@ def generer():
             r = dict(reg)
             if "rayon" in r:
                 r["rayon"] -= v % 2
+            if forme in ("rond", "parasol", "pleureur", "mort"):
+                # variantes franchement différentes : port plus étalé ou plus élancé
+                r["n_branches"] = r.get("n_branches", 4) + (v % 3) - 1
+                r["ecart"] = r.get("ecart", 0.9) * (0.75, 1.0, 1.3, 1.15)[v % 4]
+                r["hauteur_tronc"] = r.get("hauteur_tronc", 0.45) * (1.0, 0.85, 1.2, 0.95)[v % 4]
             img = arbre(ww, hh, _graine(esp, v, 31), forme, **r)
             id_ = "%s_%d" % (esp, v + 1)
             ajouter("arbre", img, (ww, hh), {
@@ -518,6 +753,18 @@ def generer():
                 "epuisement": {"apres_usages": 3, "repousse_s": 240, "animation_epuise": "cueilli"},
             })
 
+    for (esp, nom, biomes, chap, forme, n) in CHAMPIGNONS:
+        for v in range(n):
+            img = champignon(16, 12, _graine(esp, v, 53), chap, forme=forme, recolte=True)
+            id_ = "%s_%d" % (esp, v + 1)
+            ajouter("champignon", img, (16, 12), {
+                "id": id_, "nom": nom, "categorie": "champignon", "espece": esp, "biomes": sorted(set(biomes)),
+                "plan": "jeu", "sprite": {"feuille": _ecrire(img, "champignon", id_), "cadre": [16, 12], "animations": _anim(True, True)},
+                "action": "cueillir", "libelle_action": "Cueillir les %ss" % nom if not nom.endswith("e") else "Cueillir les %ss" % nom,
+                "duree_usage": 1.0, "ressource": {"champignons": 1}, "evenement": "champignons_cueillis",
+                "epuisement": {"apres_usages": 2, "repousse_s": 300, "animation_epuise": "cueilli"},
+            })
+
     for (esp, nom, biomes, cols, forme, mousse, (W, H), n) in ROCHERS:
         for v in range(n):
             ww, hh = W - 4 * (v % 2), H - (4 if v == 2 and H > 16 else 0)
@@ -536,6 +783,8 @@ def generer():
                 "id": id_, "nom": nom, "categorie": cat, "espece": esp, "biomes": sorted(set(biomes)),
                 "plan": "decor", "sprite": {"feuille": _ecrire(img, cat, id_), "cadre": [W, img.height], "animations": _anim(anime)}})
 
+    for (a, b) in ecartes:
+        print("  écarté (trop proche de %s) : %s" % (b, a))
     with open(os.path.join(RACINE, "data", "objets", "bibliotheque.json"), "w", encoding="utf-8") as f:
         json.dump({"_doc": "Généré par outils/bibliotheque.py : ne pas éditer à la main.", "objets": objets},
                   f, ensure_ascii=False, indent=1)

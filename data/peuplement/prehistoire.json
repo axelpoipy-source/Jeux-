@@ -22,16 +22,16 @@
           "poids": 4
         },
         {
-          "id": "buisson_baies",
+          "id": "lapin",
+          "poids": 1
+        },
+        {
+          "categorie": "baies",
           "poids": 2
         },
         {
-          "id": "arbre",
+          "categorie": "arbre",
           "poids": 3
-        },
-        {
-          "id": "lapin",
-          "poids": 1
         }
       ]
     },
@@ -52,16 +52,16 @@
           "poids": 4
         },
         {
-          "id": "arbre",
-          "poids": 3
-        },
-        {
           "id": "branches_sol",
           "poids": 2
         },
         {
           "id": "lapin",
           "poids": 1
+        },
+        {
+          "categorie": "arbre",
+          "poids": 3
         }
       ]
     },
@@ -80,11 +80,11 @@
       "etalement_px": 40,
       "objets": [
         {
-          "id": "rocher",
+          "categorie": "rocher",
           "poids": 2
         },
         {
-          "id": "fleurs",
+          "categorie": "fleur",
           "poids": 3
         }
       ]
@@ -102,7 +102,7 @@
       "etalement_px": 0,
       "objets": [
         {
-          "id": "rocher",
+          "categorie": "rocher",
           "poids": 1
         }
       ]
@@ -120,7 +120,7 @@
       "etalement_px": 0,
       "objets": [
         {
-          "id": "rocher",
+          "categorie": "rocher",
           "poids": 1
         }
       ]
@@ -156,7 +156,7 @@
       "etalement_px": 24,
       "objets": [
         {
-          "id": "roseaux",
+          "categorie": "plante_eau",
           "poids": 1
         }
       ]
@@ -175,11 +175,11 @@
       "etalement_px": 60,
       "objets": [
         {
-          "id": "hautes_herbes",
+          "categorie": "herbe",
           "poids": 4
         },
         {
-          "id": "fleurs",
+          "categorie": "fleur",
           "poids": 2
         }
       ]
@@ -202,11 +202,11 @@
           "poids": 5
         },
         {
-          "id": "acacia",
+          "id": "branches_sol",
           "poids": 2
         },
         {
-          "id": "branches_sol",
+          "categorie": "arbre",
           "poids": 2
         }
       ]
@@ -225,15 +225,15 @@
       "etalement_px": 64,
       "objets": [
         {
-          "id": "buisson_sec",
-          "poids": 3
-        },
-        {
           "id": "os_blanchi",
           "poids": 1
         },
         {
-          "id": "rocher",
+          "categorie": "buisson",
+          "poids": 3
+        },
+        {
+          "categorie": "rocher",
           "poids": 2
         }
       ]
@@ -252,24 +252,20 @@
       "etalement_px": 56,
       "objets": [
         {
-          "id": "arbre_foret",
-          "poids": 4
-        },
-        {
-          "id": "arbre",
-          "poids": 2
-        },
-        {
-          "id": "buisson_baies",
-          "poids": 3
-        },
-        {
           "id": "branches_sol",
           "poids": 3
         },
         {
           "id": "lapin",
           "poids": 1
+        },
+        {
+          "categorie": "arbre",
+          "poids": 6
+        },
+        {
+          "categorie": "baies",
+          "poids": 3
         }
       ]
     },
@@ -287,11 +283,11 @@
       "etalement_px": 60,
       "objets": [
         {
-          "id": "fougere",
+          "categorie": "herbe",
           "poids": 4
         },
         {
-          "id": "champignons",
+          "categorie": "champignon",
           "poids": 2
         }
       ]
@@ -427,6 +423,10 @@
         {
           "categorie": "baies",
           "poids": 2
+        },
+        {
+          "categorie": "champignon",
+          "poids": 1
         }
       ],
       "commentaire": "Arbres de la bibliothèque, variante tirée selon le biome."
@@ -455,6 +455,10 @@
         {
           "categorie": "baies",
           "poids": 2
+        },
+        {
+          "categorie": "champignon",
+          "poids": 1
         }
       ]
     },
@@ -482,6 +486,10 @@
         {
           "categorie": "baies",
           "poids": 2
+        },
+        {
+          "categorie": "champignon",
+          "poids": 1
         }
       ]
     },
@@ -519,6 +527,10 @@
         {
           "categorie": "bois_mort",
           "poids": 1
+        },
+        {
+          "categorie": "plante_eau",
+          "poids": 1
         }
       ],
       "commentaire": "Décor tiré de la bibliothèque (assets/bibliotheque, data/objets/bibliotheque.json)."
@@ -551,6 +563,22 @@
         {
           "categorie": "bois_mort",
           "poids": 2
+        },
+        {
+          "categorie": "champignon",
+          "poids": 1
+        },
+        {
+          "categorie": "plante_eau",
+          "poids": 1
+        },
+        {
+          "categorie": "fleur",
+          "poids": 1
+        },
+        {
+          "categorie": "termitiere",
+          "poids": 1
         }
       ]
     },
@@ -581,6 +609,14 @@
         },
         {
           "categorie": "fleur",
+          "poids": 1
+        },
+        {
+          "categorie": "plante_desert",
+          "poids": 3
+        },
+        {
+          "categorie": "termitiere",
           "poids": 1
         }
       ]

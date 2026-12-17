@@ -202,16 +202,24 @@ static func _peupler(rng: RandomNumberGenerator, monde: Dictionary, d: Node) -> 
 						objets.append({"id": _tirer(rng, r["objets"]), "x": x, "segment": i})
 	# garanties autour du camp de départ
 	var depart := int(gen["segment_depart"])
-	for g in gen.get("garanties", []):
+	for g0 in gen.get("garanties", []):
+		var g: Dictionary = g0.duplicate()
+		var variantes := []  # garantie par catégorie de la bibliothèque : variante tirée par biome
+		if g.has("categorie"):
+			for id in d.objets:
+				if d.objets[id].get("categorie", "") == g["categorie"]:
+					variantes.append(id)
+			variantes.sort()
+			g["objet"] = g["categorie"]
 		var rayon := int(g["rayon_segments"])
 		var dmin := int(g.get("distance_min_segments", 0))
 		var biomes_ok: Array = g.get("biomes", []).duplicate()
 		for r in d.peuplement:
 			for o in r["objets"]:
-				if o["id"] == g["objet"] and r["tag"] == "interactif":
+				if (o["id"] == g["objet"] or o["id"] in variantes) and r["tag"] == "interactif":
 					biomes_ok.append_array(r["biomes"])
 		var essais := 0
-		while _compter(objets, g["objet"], depart, rayon) < int(g["minimum"]) and essais < 200:
+		while _compter(objets, g["objet"], depart, rayon, variantes) < int(g["minimum"]) and essais < 200:
 			essais += 1
 			var i := rng.randi_range(max(0, depart - rayon), min(seq.size() - 1, depart + rayon))
 			if abs(i - depart) < dmin:
@@ -221,7 +229,17 @@ static func _peupler(rng: RandomNumberGenerator, monde: Dictionary, d: Node) -> 
 			var x := i * 480 + rng.randi_range(24, 456)
 			if abs(x - camp_x) < libre:
 				continue
-			objets.append({"id": g["objet"], "x": x, "segment": i})
+			var id_pose: String = g["objet"]
+			if not variantes.is_empty():
+				var biome: String = d.segments_par_id[seq[i]]["biome"]
+				var ok := []
+				for v in variantes:
+					if biome in d.objets[v].get("biomes", []):
+						ok.append(v)
+				if ok.is_empty():
+					continue
+				id_pose = ok[rng.randi_range(0, ok.size() - 1)]
+			objets.append({"id": id_pose, "x": x, "segment": i})
 	objets.sort_custom(func(a, b): return a["x"] < b["x"] or (a["x"] == b["x"] and a["id"] < b["id"]))
 	for k in objets.size():
 		objets[k]["index"] = k
@@ -237,10 +255,10 @@ static func _peupler(rng: RandomNumberGenerator, monde: Dictionary, d: Node) -> 
 	monde["cadrage"] = cadre
 
 
-static func _compter(objets: Array, id: String, depart: int, rayon: int) -> int:
+static func _compter(objets: Array, id: String, depart: int, rayon: int, variantes: Array = []) -> int:
 	var n := 0
 	for o in objets:
-		if o["id"] == id and abs(int(o["segment"]) - depart) <= rayon:
+		if (o["id"] == id or o["id"] in variantes) and abs(int(o["segment"]) - depart) <= rayon:
 			n += 1
 	return n
 
@@ -290,9 +308,15 @@ static func valider(monde: Dictionary, d: Node) -> Dictionary:
 			erreurs.append("pente infranchissable en x=%d" % (c * pas))
 			break
 	for g in gen.get("garanties", []):
-		var n := _compter(monde["objets"], g["objet"], depart, int(g["rayon_segments"]))
+		var quoi: String = g.get("objet", g.get("categorie", ""))
+		var variantes := []
+		if g.has("categorie"):
+			for id in d.objets:
+				if d.objets[id].get("categorie", "") == quoi:
+					variantes.append(id)
+		var n := _compter(monde["objets"], quoi, depart, int(g["rayon_segments"]), variantes)
 		if n < int(g["minimum"]):
-			erreurs.append("seulement %d %s près du départ (minimum %d)" % [n, g["objet"], g["minimum"]])
+			erreurs.append("seulement %d %s près du départ (minimum %d)" % [n, quoi, g["minimum"]])
 	return {"valide": erreurs.is_empty(), "erreurs": erreurs}
 
 

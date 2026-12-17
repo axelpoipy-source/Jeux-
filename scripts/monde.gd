@@ -258,7 +258,7 @@ func position_humain_proche(x: float) -> float:
 func objet_type_proche(id: String, x: float) -> Node:
 	var meilleur: Node = null
 	for o in tous_les_objets():
-		if is_instance_valid(o) and o.def["id"] == id and o.est_interactif():
+		if is_instance_valid(o) and (o.def["id"] == id or o.def.get("categorie", "") == id) and o.est_interactif():
 			if meilleur == null or abs(o.position.x - x) < abs(meilleur.position.x - x):
 				meilleur = o
 	return meilleur
