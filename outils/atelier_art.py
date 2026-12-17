@@ -540,7 +540,48 @@ def scene():
     return t
 
 
+CADRE = 72        # cadre à 9 tranches de l'atelier : coins et bords de 24 pixels fins
+BORD = 24
+
+
+def cadre():
+    """Cadre de l'atelier : quatre branches écorcées, ligaturées aux coins par une lanière où pend
+    une perle d'os, et une frise de points d'ocre peints le long des branches (comme sur les
+    parois ornées). Les bords se répètent tous les 24 pixels fins (texture à 9 tranches)."""
+    t = Toile(CADRE, CADRE)
+    c = CADRE
+    y, x = np.mgrid[0:c, 0:c]
+    # deux branches horizontales et deux verticales, de 10 pixels d'épaisseur, au milieu du bord
+    lo, hi = 7, 17
+    horiz = ((y >= lo) & (y < hi)) | ((y >= c - hi) & (y < c - lo))
+    vert = ((x >= lo) & (x < hi)) | ((x >= c - hi) & (x < c - lo))
+    for m, axe in ((horiz, x), (vert, y)):
+        # écorce : rampe par la position dans l'épaisseur (cylindre), stries périodiques (24 px)
+        prof = np.where(m, (y if m is horiz else x) % c, 0)
+        dans = np.where(prof >= c - hi, prof - (c - hi), prof - lo)      # 0..9 dans l'épaisseur
+        ton = np.clip(np.select([dans < 2, dans < 5, dans < 8], [3, 2, 1], 0), 0, 3)
+        stries = ((axe * 5 + dans * 3) % 24 < 2) & (dans > 1) & (dans < 8)
+        noeud = (np.abs((axe % 24) - 12) < 2) & (np.abs(dans - 5) < 2)
+        ton = np.where(stries, ton - 1, ton)
+        ton = np.where(noeud, 0, ton)
+        for i, nom in enumerate(BOIS):
+            t.peindre(m & (np.clip(ton, 0, 3) == i), nom)
+        # frise de points d'ocre, un tous les 8 pixels, au milieu de la branche
+        pts = m & (dans == 4) & ((axe % 8) == 4) & ((axe % 24) != 12)
+        t.peindre(pts | (decale(pts, 1, 0) & m & (dans == 4)), "roux_4")
+    # coins : lanière croisée, nœud et perle d'os qui pend
+    for (cx, cy) in ((12, 12), (c - 12, 12), (12, c - 12), (c - 12, c - 12)):
+        lan = trait(t, [(cx - 7, cy - 7), (cx + 7, cy + 7)], 3) | trait(t, [(cx + 7, cy - 7), (cx - 7, cy + 7)], 3)
+        modele(t, lan, ["roux_2", "sable_1", "sable_2", "sable_3"], cx + cy, .05)
+        noeud = ellipse(t, cx, cy, 3.5, 3.5)
+        modele(t, noeud, ["roux_2", "roux_3", "sable_1", "sable_2"], cx, .05)
+        perle = ellipse(t, cx + (3 if cx < c / 2 else -3), cy + (6 if cy < c / 2 else -6), 2.5, 2.5)
+        modele(t, perle, OS, cy, 0)
+    return finir(t, ombre=False)
+
+
 def main():
+    cadre().image().save(os.path.join(RACINE, "assets/ui/atelier_cadre.png"))
     scene().image().save(os.path.join(RACINE, "assets/ui/atelier_sol.png"))
     chemins = {}
     for res, (f, n) in DESSINS.items():

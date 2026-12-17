@@ -502,6 +502,18 @@ func _ouvrir(nom: String, arg = null) -> void:
 	_panneau_arg = arg
 	_panneau = PanelContainer.new()
 	_panneau.set_anchors_preset(Control.PRESET_CENTER)
+	# l'atelier a un cadre de branches ligaturées ; le livre, sa propre couverture ornée
+	if nom == "fabriquer":
+		var cadre := StyleBoxTexture.new()
+		cadre.texture = Donnees.texture("ui/atelier_cadre.png")
+		cadre.set_texture_margin_all(12)
+		cadre.axis_stretch_horizontal = StyleBoxTexture.AXIS_STRETCH_MODE_TILE_FIT
+		cadre.axis_stretch_vertical = StyleBoxTexture.AXIS_STRETCH_MODE_TILE_FIT
+		cadre.draw_center = false
+		cadre.set_content_margin_all(10)
+		_panneau.add_theme_stylebox_override("panel", cadre)
+	elif nom == "livre":
+		_panneau.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
 	_racine.add_child(_panneau)
 	get_tree().paused = true
 	_remplir(arg)
