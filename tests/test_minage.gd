@@ -27,18 +27,31 @@ func _initialize() -> void:
 
 func _premier(id: String) -> Node:
 	for o in p.monde.objets:
-		if is_instance_valid(o) and o.def["id"] == id and not o.epuise:
+		if is_instance_valid(o) and (o.def["id"] == id or o.def.get("categorie", "") == id) and not o.epuise:
 			return o
 	return null
+
+
+func _tous(id: String) -> Array:
+	var res := []
+	for o in p.monde.objets:
+		if is_instance_valid(o) and (o.def["id"] == id or o.def.get("categorie", "") == id) and not o.epuise:
+			res.append(o)
+	return res
 
 
 func _jouer() -> void:
 	await process_frame
 	p.nouvelle_partie(42)
 	await process_frame
-	for id in ["bloc_rocher", "bloc_craie", "flanc_rocheux", "andouiller_sol"]:
+	for id in ["bloc_mine", "craie_mine", "flanc_mine", "andouiller_sol"]:
 		verifier(_premier(id) != null, "le monde contient : " + id)
-	var bloc: Node = _premier("bloc_rocher")
+	var especes := {}
+	for o in p.monde.objets:
+		if o.def.has("minage"):
+			especes[o.def["id"]] = true
+	verifier(especes.size() >= 4, "plusieurs sortes de roches dans le monde (%s)" % [especes.keys()])
+	var bloc: Node = _premier("bloc_mine")
 	if bloc == null:
 		return _fin()
 	var id_h: int = p.humain.membre_id
@@ -76,8 +89,9 @@ func _jouer() -> void:
 	verifier(trace, "le bloc épuisé laisse des éboulis")
 
 	# rendement : sur 3 coups, le pic en bois de cerf détache plus que le percuteur et prend la veine pauvre
-	var autre: Node = _premier("bloc_rocher")
-	var b2: Node = _premier("bloc_craie")
+	var blocs := _tous("bloc_mine")
+	var autre: Node = blocs[0] if blocs.size() > 1 else null
+	var b2: Node = blocs[1] if blocs.size() > 1 else null
 	if autre and b2:
 		E.inventaire.clear()
 		E.inventaire["percuteur"] = 1
@@ -92,8 +106,7 @@ func _jouer() -> void:
 		E.inventaire["pic_andouiller"] = 1
 		E.inventaire["percuteur"] = 1
 		b2.gisement = {"minerai": "ocre", "teneur": 0.6}
-		b2.def = b2.def.duplicate(true)
-		b2.def["minage"] = autre.def["minage"]
+		b2.def = autre.def.duplicate(true)
 		b2.minage_reste = {}
 		verifier(b2.duree_usage() < duree_percuteur, "le meilleur outil frappe plus vite")
 		for k in 3:
@@ -111,7 +124,7 @@ func _jouer() -> void:
 	verifier(not lav.is_empty() and lav in p.recettes_visibles(), "le lavage des gravats est proposé pendant l'apprentissage")
 
 	# sauvegarde : la roche entamée garde son état
-	var flanc: Node = _premier("flanc_rocheux")
+	var flanc: Node = _premier("flanc_mine")
 	if flanc:
 		E.inventaire["pic_pierre"] = 1
 		flanc.agir(id_h)
@@ -120,6 +133,53 @@ func _jouer() -> void:
 		flanc.usages = 0
 		flanc.depuis_dict(d)
 		verifier(flanc.usages == 2 and flanc.sprite.frame == 1, "flanc entamé restauré (étape %d)" % flanc.sprite.frame)
+
+	# géologie : filons continus, zones riches ou pauvres, rareté relative proche du réel
+	var M = load("res://scripts/minage.gd")
+	var compte := {"silex": 0, "ocre": 0, "malachite": 0}
+	var par_province := {}
+	for mid in compte:
+		for sg in 3000:
+			var nf: int = M.filons(mid, sg).size()
+			compte[mid] += nf
+			if mid == "ocre":
+				par_province[sg / 6] = int(par_province.get(sg / 6, 0)) + nf
+	print("    filons sur 3000 segments : ", compte)
+	verifier(compte["silex"] > compte["ocre"] and compte["ocre"] > 10 * compte["malachite"], "silex plus commun que l'ocre, cuivre au moins 10 fois plus rare")
+	verifier(compte["malachite"] > 0, "le cuivre existe hors du filon garanti, rarement")
+	var vals: Array = par_province.values()
+	vals.sort()
+	verifier(int(vals[vals.size() - 1]) >= 4 * maxi(1, int(vals[vals.size() / 4])), "certaines zones sont bien plus riches en ocre que d'autres")
+	var f0: Dictionary = {}
+	for sg in 200:
+		var fs: Array = M.filons("ocre", sg)
+		if not fs.is_empty():
+			f0 = fs[0]
+			break
+	if not f0.is_empty():
+		var x0: float = f0["x"]
+		var demi: float = f0["demi_largeur"]
+		verifier(M.teneur_a("ocre", x0) >= float(f0["teneur"]) - 0.001, "teneur maximale au cœur du filon")
+		verifier(M.teneur_a("ocre", x0 + demi * 0.5) > 0.0 and M.teneur_a("ocre", x0 + demi * 0.5) < M.teneur_a("ocre", x0), "le filon s'appauvrit vers ses bords, des roches voisines le partagent")
+
+	# pont vers le bronze : argile et poterie, puis filon de cuivre révélé par la poterie maîtrisée
+	verifier(_premier("argile_sol") != null, "le monde contient de l'argile")
+	var cuivre: Node = _premier("flanc_cuivre")
+	verifier(cuivre != null, "le monde contient un filon de cuivre")
+	if cuivre:
+		var depart := int(root.get_node("Donnees").generation["segment_depart"])
+		verifier(abs(int(cuivre.position.x) / 480 - depart) >= 8, "le filon de cuivre est loin du départ")
+		E.inventaire.clear()
+		E.inventaire["pic_andouiller"] = 1
+		verifier(cuivre.sprite.animation == "sterile", "avant la poterie, le filon paraît stérile")
+		cuivre.agir(id_h)
+		verifier(E.quantite("malachite") == 0, "avant la poterie, on n'en tire pas de malachite")
+		T.etats["poterie"]["etat"] = "maitrisee"
+		T.technologie_maitrisee.emit("poterie")
+		verifier(cuivre.sprite.animation.begins_with("malachite_"), "la poterie maîtrisée révèle la malachite (%s)" % cuivre.sprite.animation)
+		cuivre.agir(id_h)
+		cuivre.agir(id_h)
+		verifier(E.quantite("malachite") >= 1, "le filon donne de la malachite (%d)" % E.quantite("malachite"))
 	_fin()
 
 

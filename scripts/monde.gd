@@ -544,8 +544,15 @@ class Pinceau:
 			RenderingServer.canvas_item_add_triangle_array(n.get_canvas_item(), indices, points, couleurs)
 
 
-func _quad(n: Pinceau, pts: PackedVector2Array, c: Color) -> void:
-	n.quad(pts, c)
+## Couleur du sous-sol à une profondeur donnée (unités sous la surface) : terre sur 22 unités,
+## puis terre profonde ; le biome est pris en biais (0,8 unité vers la gauche par unité de profondeur).
+func _couleur_sous_sol(x: float, profondeur: float) -> Color:
+	var cs: Array = _couleurs_sol(_biome_sol(x - 6.0 - profondeur * 0.8), x)
+	return cs[2] if profondeur < 22.0 else cs[3]
+
+
+func _tranche_sol(n: Pinceau, x0: float, x1: float, y0: float, y1: float, d0: float, d1: float, c: Color) -> void:
+	n.quad(PackedVector2Array([Vector2(x0, y0 + d0), Vector2(x1, y1 + d0), Vector2(x1, minf(y1 + d1, 420.0)), Vector2(x0, minf(y0 + d1, 420.0))]), c)
 
 
 func _dessiner_sol(noeud: Node2D) -> void:
@@ -566,20 +573,23 @@ func _dessiner_sol(noeud: Node2D) -> void:
 		var herbe: Color = _couleurs_sol(_biome_sol(x0 + ond - 4.0), x0)[1]
 		var terre: Color = _couleurs_sol(_biome_sol(x0 + ond * 1.5 - 14.0), x0)[2]
 		var profonde: Color = _couleurs_sol(_biome_sol(x0 + ond * 2.0 - 30.0), x0)[3]
-		_quad(n, PackedVector2Array([Vector2(x0, y0), Vector2(x1, y1), Vector2(x1, 420), Vector2(x0, 420)]), profonde)
-		# sous l'herbe, la limite entre deux sols descend en biais par paliers (jamais une coupure
-		# verticale) : chaque tranche de profondeur prend le biome un peu plus loin
-		for k in 8:
-			var dy := 22.0 + 7.0 * k
-			var cp: Color = _couleurs_sol(_biome_sol(x0 + ond * 2.0 - 16.0 - 4.0 * k), x0)[3]
-			if cp != profonde:
-				_quad(n, PackedVector2Array([Vector2(x0, y0 + dy), Vector2(x1, y1 + dy), Vector2(x1, y1 + dy + 7.0), Vector2(x0, y0 + dy + 7.0)]), cp)
-		for k in 4:
-			var ct: Color = _couleurs_sol(_biome_sol(x0 + ond * 1.5 - 4.0 - 3.0 * k), x0)[2]
-			var d0 := 5.5 * k
-			_quad(n, PackedVector2Array([Vector2(x0, y0 + d0), Vector2(x1, y1 + d0), Vector2(x1, y1 + d0 + 5.5), Vector2(x0, y0 + d0 + 5.5)]), ct)
-		_quad(n, PackedVector2Array([Vector2(x0, y0), Vector2(x1, y1), Vector2(x1, y1 + 4), Vector2(x0, y0 + 4)]), herbe)
-		_quad(n, PackedVector2Array([Vector2(x0, y0), Vector2(x1, y1), Vector2(x1, y1 + 1), Vector2(x0, y0 + 1)]), herbe_claire)
+		# sous l'herbe, la limite entre deux sols descend en biais régulier jusqu'au fond (jamais une
+		# coupure verticale ni des blocs) : chaque tranche de 3 unités prend le biome un peu plus
+		# loin ; les tranches voisines de même couleur sont fusionnées en un seul polygone
+		var fond: float = 420.0 - minf(y0, y1)
+		var d0 := 0.0
+		var c0: Color = _couleur_sous_sol(x0 + ond, 0.0)
+		var dy := 3.0
+		while dy < fond:
+			var c: Color = _couleur_sous_sol(x0 + ond, dy)
+			if c != c0:
+				_tranche_sol(n, x0, x1, y0, y1, d0, dy, c0)
+				d0 = dy
+				c0 = c
+			dy += 3.0
+		_tranche_sol(n, x0, x1, y0, y1, d0, fond, c0)
+		n.quad(PackedVector2Array([Vector2(x0, y0), Vector2(x1, y1), Vector2(x1, y1 + 4), Vector2(x0, y0 + 4)]), herbe)
+		n.quad(PackedVector2Array([Vector2(x0, y0), Vector2(x1, y1), Vector2(x1, y1 + 1), Vector2(x0, y0 + 1)]), herbe_claire)
 		# détails au pixel d'écran (demi-unité, Donnees.ECHELLE_ART) : brins d'herbe sur la crête,
 		# mottes dans l'herbe, cailloux et racines dans la terre. Dérivés de la position (déterministes).
 		var g := hash([desc["graine"], int(x0)])

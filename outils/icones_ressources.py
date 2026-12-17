@@ -205,6 +205,28 @@ def pic_andouiller(t):
     t.ligne((6, 15), (10, 8), "terre_3")
 
 
+def pot(t):
+    t.ellipse(10, 12, 6.5, 5.5, "terre_2")          # panse
+    t.rect(7, 4, 13, 7, "terre_2")                  # col
+    t.rect(6, 4, 14, 4, "terre_3")                  # lèvre
+    t.ellipse(8, 11, 3, 3.5, "terre_1")             # reflet
+    t.ligne((5, 12), (15, 12), "terre_4")           # décor incisé
+
+
+def malachite(t):
+    t.poly([(3, 14), (5, 7), (11, 4), (17, 7), (16, 15), (9, 17)], "vegetation_3")
+    t.ligne((5, 9), (15, 8), "eau_1")
+    t.ligne((4, 12), (16, 11), "eau_1")
+    t.ligne((6, 15), (14, 14), "vegetation_2")
+    t.px(10, 6, "ciel_3")
+
+
+def argile(t):
+    t.ellipse(10, 12, 7.5, 5, "terre_1")
+    t.ellipse(9, 11, 5, 3, "sable_2")
+    t.ligne((6, 13), (12, 14), "terre_3")
+
+
 def radeau(t):
     for k in range(5):
         x = 3 + k * 3
@@ -241,7 +263,7 @@ ICONES = {
     "poisson_grille": poisson_grille, "coquillages": coquillages, "harpon": harpon, "ocre": ocre,
     "gravats_ocre": gravats_ocre, "pierre": pierre, "andouiller": andouiller,
     "percuteur": percuteur, "pic_pierre": pic_pierre, "pic_andouiller": pic_andouiller,
-    "radeau": radeau, "pirogue": pirogue,
+    "radeau": radeau, "pirogue": pirogue, "pot": pot, "malachite": malachite, "argile": argile,
 }
 
 

@@ -113,30 +113,42 @@
       ]
     },
     {
-      "objet": "bloc_rocher",
       "minimum": 3,
       "rayon_segments": 4,
-      "distance_min_segments": 0
+      "distance_min_segments": 0,
+      "categorie": "bloc_mine"
     },
     {
-      "objet": "bloc_craie",
       "minimum": 2,
-      "rayon_segments": 4
+      "rayon_segments": 4,
+      "categorie": "craie_mine"
     },
     {
-      "objet": "flanc_rocheux",
       "minimum": 1,
       "rayon_segments": 9,
       "distance_min_segments": 2,
       "biomes": [
         "collines"
-      ]
+      ],
+      "categorie": "flanc_mine"
     },
     {
       "objet": "andouiller_sol",
       "minimum": 2,
       "rayon_segments": 6,
       "distance_min_segments": 1
+    },
+    {
+      "objet": "flanc_cuivre",
+      "minimum": 1,
+      "rayon_segments": 10,
+      "distance_min_segments": 8,
+      "biomes": [
+        "collines",
+        "desert",
+        "toundra",
+        "transition"
+      ]
     }
   ],
   "camp_libre_px": 40,
