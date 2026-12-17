@@ -26,6 +26,9 @@ var _tenue := ""
 var _revoir_tenue := 0.0
 var _bateau: Sprite2D = null      # embarcation sous les pieds quand on navigue
 var _bateau_id := ""
+var court := false               # course : plus vite, plus de fatigue (personnage.course)
+var _course_cadence := 0.0
+var _course_fps := 1.0
 var _marche_cadence := 0.0       # images de marche par unité parcourue (0 : vitesse d'animation fixe)
 var _marche_fps := 1.0
 
@@ -73,6 +76,9 @@ func mettre_a_jour_apparence() -> void:
 	var m_anim: Dictionary = decl.get("animations", {}).get("marche", {})
 	_marche_fps = float(m_anim.get("fps", 1))
 	_marche_cadence = float(m_anim.get("frames", 1)) / float(m_anim["pas_px"]) if m_anim.has("pas_px") else 0.0
+	var c_anim: Dictionary = decl.get("animations", {}).get("course", {})
+	_course_fps = float(c_anim.get("fps", 1))
+	_course_cadence = float(c_anim.get("frames", 1)) / float(c_anim["pas_px"]) if c_anim.has("pas_px") else 0.0
 	var ancien := sprite
 	sprite = FabriqueSprites.creer(decl)
 	if ancien:
@@ -101,36 +107,62 @@ func occupe() -> bool:
 func annuler() -> void:
 	cible_x = NAN
 	cible_objet = null
+	_set_court(false)
 
 
-func aller_vers(x: float) -> void:
+func aller_vers(x: float, en_courant: bool = false) -> void:
 	if occupe():
 		return
 	cible_objet = null
 	cible_x = clamp(x, monde.limite_gauche(), monde.limite_droite())
+	_set_court(en_courant)
 
 
-func aller_agir(o: Node) -> void:
+func aller_agir(o: Node, en_courant: bool = false) -> void:
 	if occupe():
 		return
 	cible_objet = o
 	cible_x = o.position.x
+	_set_court(en_courant)
 
 
-## Lance un geste de durée donnée ; fin est appelée à la fin du geste.
-func geste(duree: float, fin: Callable, vers_x: float = NAN) -> void:
+## Facteur de vitesse de la course (data/objets : personnage.course.facteur_vitesse).
+func facteur_course() -> float:
+	return float(Donnees.personnage.get("course", {}).get("facteur_vitesse", 1.0)) if court else 1.0
+
+
+func _set_court(v: bool) -> void:
+	court = v
+	var m := Etat.membre(membre_id)
+	if not m.is_empty():
+		m["court"] = v
+
+
+## Lance un geste de durée donnée ; fin est appelée à la fin du geste. anim : animation à jouer
+## (cueillir, abattre…), « action » si la feuille de ce membre ne l'a pas.
+func geste(duree: float, fin: Callable, vers_x: float = NAN, anim: String = "action") -> void:
 	annuler()
 	if not is_nan(vers_x):
 		sprite.flip_h = vers_x < position.x
 	_geste_restant = max(0.05, duree)
 	_geste_fin = fin
-	sprite.play("action")
+	sprite.play(anim if sprite.sprite_frames.has_animation(anim) else "action")
+
+
+## Animation du geste fait sur un objet, d'après « gestes » du personnage (data/objets) :
+## d'abord l'identifiant de l'objet, puis sa catégorie, puis son action.
+static func anim_geste(def: Dictionary) -> String:
+	var g: Dictionary = Donnees.personnage.get("gestes", {})
+	for cle in [def.get("id", ""), def.get("categorie", ""), def.get("action", "")]:
+		if g.has(cle):
+			return g[cle]
+	return "action"
 
 
 func _process(delta: float) -> void:
 	if monde == null or sprite == null:
 		return
-	if sprite.animation != "marche":
+	if sprite.animation != "marche" and sprite.animation != "course":
 		sprite.speed_scale = 1.0
 	# la tenue suit les vêtements du stock et le climat du moment
 	_revoir_tenue -= delta
@@ -153,7 +185,8 @@ func _process(delta: float) -> void:
 		var dir := Input.get_axis("gauche", "droite") if InputMap.has_action("gauche") else 0.0
 		if dir != 0.0:
 			annuler()
-			_deplacer(dir * vitesse * delta)
+			_set_court(InputMap.has_action("courir") and Input.is_action_pressed("courir"))
+			_deplacer(dir * vitesse * facteur_course() * delta)
 			return
 	elif is_nan(cible_x):
 		_reflexion -= delta
@@ -175,7 +208,7 @@ func _process(delta: float) -> void:
 			if o != null:
 				partie.agir_sur(o, self)
 		else:
-			var v := vitesse * (1.0 if selectionne else float(Donnees.personnage.get("autonome", {}).get("vitesse_facteur", 1.0)))
+			var v := vitesse * facteur_course() * (1.0 if selectionne else float(Donnees.personnage.get("autonome", {}).get("vitesse_facteur", 1.0)))
 			_deplacer(sign(dx) * min(abs(dx), v * delta))
 		return
 	if sprite.animation != "idle":
@@ -218,11 +251,14 @@ func _deplacer(dx: float) -> void:
 			annuler()
 			sprite.play("idle")
 			return
-	if sprite.animation != "marche":
-		sprite.play("marche")
+	var anim := "course" if court and sprite.sprite_frames.has_animation("course") else "marche"
+	if sprite.animation != anim:
+		sprite.play(anim)
+	var cadence := _course_cadence if anim == "course" else _marche_cadence
+	var fps := _course_fps if anim == "course" else _marche_fps
 	var dt := get_process_delta_time()
-	if _marche_cadence > 0.0 and dt > 0.0:
-		sprite.speed_scale = clampf(absf(x - position.x) / dt * _marche_cadence / _marche_fps, 0.25, 2.0)
+	if cadence > 0.0 and dt > 0.0:
+		sprite.speed_scale = clampf(absf(x - position.x) / dt * cadence / fps, 0.25, 2.5)
 	# hauteur arrondie au pixel d'écran (demi-unité) : la montée d'une pente se fait pixel par pixel
 	position = Vector2(x, round(monde.hauteur_pas(x) * Donnees.ECHELLE_ART) / Donnees.ECHELLE_ART)
 	_maj_bateau(x)

@@ -32,6 +32,7 @@ var population: Dictionary = {}
 var controles: Dictionary = {}
 var controles_defaut: Dictionary = {}
 var camera: Dictionary = {}            # suivi de la caméra (data/controles.json)
+var toucher: Dictionary = {}   # réglages du pointeur (double appui pour courir)
 var noms_commandes: Dictionary = {}
 const FICHIER_CONTROLES := "user://controles.json"
 var climat: Dictionary = {}
@@ -116,6 +117,7 @@ func charger() -> void:
 	minage = _lire(RACINE + "minage.json")
 	var c := _lire(RACINE + "controles.json")
 	camera = c.get("camera", {})
+	toucher = c.get("toucher", {})
 	controles_defaut = c.get("actions", {})
 	noms_commandes = c.get("noms", {})
 	controles = controles_defaut.duplicate(true)

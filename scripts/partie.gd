@@ -228,7 +228,7 @@ func agir_sur(o: Node, h: Node2D = null) -> void:
 			Etat.essayer("echec:" + str(o.def.get("action", "")))
 		return
 	var id: int = h.membre_id
-	h.geste(o.duree_usage(), func(): o.agir(id), o.position.x)
+	h.geste(o.duree_usage(), func(): o.agir(id), o.position.x, h.anim_geste(o.def))
 
 
 func agir_le_plus_proche() -> void:
@@ -237,6 +237,20 @@ func agir_le_plus_proche() -> void:
 	var o = monde.objet_proche(humain.position.x, humain.portee)
 	if o:
 		agir_sur(o)
+
+
+var _dernier_toucher := {"t": -10.0, "x": 0.0}
+
+
+## Double appui au même endroit (data/controles.json : toucher.double_appui_s / double_appui_px) :
+## le personnage y court au lieu d'y marcher.
+func _double_appui(point: Vector2) -> bool:
+	var reg: Dictionary = Donnees.toucher
+	var t := Time.get_ticks_msec() / 1000.0
+	var double := t - float(_dernier_toucher["t"]) <= float(reg.get("double_appui_s", 0.35)) \
+		and absf(point.x - float(_dernier_toucher["x"])) <= float(reg.get("double_appui_px", 24))
+	_dernier_toucher = {"t": -10.0 if double else t, "x": point.x}
+	return double
 
 
 ## Renvoie vrai si le toucher commence une marche « doigt posé ».
@@ -250,18 +264,19 @@ func toucher_monde(point: Vector2) -> bool:
 			return false
 	if humain.occupe():
 		return false
+	var courir := _double_appui(point)
 	var o = monde.objet_sous(point)
 	if o:
 		hud.marquer_cible(o)
-		humain.aller_agir(o)
+		humain.aller_agir(o, courir)
 		return false
-	humain.aller_vers(point.x)
+	humain.aller_vers(point.x, courir)
 	return true
 
 
 func glisser(point: Vector2) -> void:
 	if humain and not humain.occupe() and humain.cible_objet == null:
-		humain.aller_vers(point.x)
+		humain.aller_vers(point.x, humain.court)
 
 
 func relacher() -> void:
@@ -319,7 +334,8 @@ func fabriquer(r: Dictionary) -> void:
 		Etat.dire(v["raison"])
 		return
 	Etat.retirer(r.get("cout", {}))
-	humain.geste(float(r.get("duree", 1.0)), func(): _terminer_recette(r))
+	humain.geste(float(r.get("duree", 1.0)), func(): _terminer_recette(r), NAN,
+		r.get("geste", Donnees.personnage.get("gestes", {}).get("recette", "action")))
 
 
 func _terminer_recette(r: Dictionary) -> void:

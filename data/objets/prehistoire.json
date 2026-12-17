@@ -2253,6 +2253,52 @@
           "ligne": 2,
           "frames": 8,
           "fps": 14
+        },
+        "cueillir": {
+          "ligne": 3,
+          "frames": 8,
+          "fps": 10
+        },
+        "cueillir_haut": {
+          "ligne": 4,
+          "frames": 8,
+          "fps": 10
+        },
+        "abattre": {
+          "ligne": 5,
+          "frames": 8,
+          "fps": 10
+        },
+        "miner": {
+          "ligne": 6,
+          "frames": 8,
+          "fps": 10
+        },
+        "chasser": {
+          "ligne": 7,
+          "frames": 8,
+          "fps": 10
+        },
+        "pecher": {
+          "ligne": 8,
+          "frames": 8,
+          "fps": 10
+        },
+        "tailler": {
+          "ligne": 9,
+          "frames": 8,
+          "fps": 10
+        },
+        "boire": {
+          "ligne": 10,
+          "frames": 8,
+          "fps": 10
+        },
+        "course": {
+          "ligne": 11,
+          "frames": 7,
+          "fps": 32,
+          "pas_px": 23
         }
       }
     },
@@ -2260,6 +2306,28 @@
     "portee_action_px": 22,
     "autonome": {
       "vitesse_facteur": 0.8
+    },
+    "gestes": {
+      "_doc": "Animation jouée selon l'objet touché : clé = identifiant, catégorie ou action de l'objet (dans cet ordre) ; « recette » pour la fabrication. Une animation absente de la feuille d'un membre est remplacée par « action » (ramasser au sol).",
+      "ramasser": "action",
+      "champignon": "action",
+      "cueillir": "cueillir",
+      "fruitier": "cueillir_haut",
+      "abattre": "abattre",
+      "miner": "miner",
+      "chasser": "chasser",
+      "pecher": "pecher",
+      "tailler": "tailler",
+      "boire": "boire",
+      "recette": "tailler"
+    },
+    "course": {
+      "_doc": "Course (Maj + direction, ou double appui) : vitesse multipliée, besoins qui baissent plus vite.",
+      "facteur_vitesse": 1.9,
+      "fatigue": {
+        "eau": 2.5,
+        "nourriture": 2.0
+      }
     }
   }
 }

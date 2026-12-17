@@ -142,6 +142,8 @@ func _process(delta: float) -> void:
 		for b in Donnees.besoins:
 			var id: String = b["id"]
 			var vitesse: float = float(b["baisse_par_s"]) * _acceleration_climat(m, id)
+			if m.get("court", false):
+				vitesse *= float(Donnees.personnage.get("course", {}).get("fatigue", {}).get(id, 1.0))
 			m["besoins"][id] = clampf(m["besoins"][id] - vitesse * delta, 0.0, float(b["max"]))
 			if m["besoins"][id] <= 0.0:
 				m["manque"][id] += delta
