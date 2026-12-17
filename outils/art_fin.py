@@ -925,7 +925,7 @@ def montagne_grotte(P, graine=400, W=960, H=400, pied=96):
         demi, haut = rng.randint(12, 15), haut + 6
     penche = rng.uniform(-0.25, 0.25) if forme in ("fente", "fissure", "arche") else 0.0
     bx = cx + rng.randint(-6, 6)
-    rugo = rng.uniform(0.8, 2.2)
+    rugo = rng.uniform(0.4, 1.2)
 
     def largeur(hh):
         """Demi-largeur de l'ouverture à la hauteur hh au-dessus du seuil (0 si fermée)."""
@@ -943,7 +943,8 @@ def montagne_grotte(P, graine=400, W=960, H=400, pied=96):
         if forme == "fente":
             return demi * (1.0 - 0.6 * u) * (1.0 if u < 0.85 else (1 - u) / 0.15)
         if forme == "fissure":
-            return demi * (0.6 + 0.4 * math.sin(u * 9.0) ** 2) * (1.0 if u < 0.9 else (1 - u) / 0.1)
+            cran = 0.12 if math.sin(u * 17.0) > 0 else -0.12          # bords en crans, sans renflement
+            return demi * (1.0 - 0.45 * u + cran) * (1.0 if u < 0.88 else (1 - u) / 0.12)
         return demi * 1.15 * (1.0 if u < 0.3 else math.sqrt(max(0.0, 1 - ((u - 0.3) / 0.7) ** 2)))   # arche_large
 
     def ouverture(bx, largeur, haut_max):
@@ -952,12 +953,31 @@ def montagne_grotte(P, graine=400, W=960, H=400, pied=96):
             r = largeur(hh)
             if r <= 0.4:
                 continue
-            r += rugo * math.sin(y * 0.5 + graine) * (1.0 if hh >= 0 else 0.3)
+            r += rugo * math.sin(y * 0.13 + graine) * (1.0 if hh >= 0 else 0.3)
             c = bx + penche * max(0, hh)
             for x in range(int(c - r), int(c + r) + 1):
                 if 0 <= x < W:
                     bord = r - abs(x - c)
                     pix[x, y] = P["nuit_1" if bord >= 3 else "nuit_2"]
+
+    # éperon de roche autour de l'entrée (faces du massif : ombre à gauche, soleil à droite) :
+    # l'ouverture est creusée dans la paroi, pas découpée dans la forêt
+    lr = demi + rng.randint(18, 28)
+    hr = haut + rng.randint(16, 30)
+    for x in range(bx - lr - 10, bx + lr + 11):
+        u = (x - bx) / (lr + 10)
+        if abs(u) > 1:
+            continue
+        top = base - hr * math.sqrt(max(0.0, 1 - abs(u) ** 2.2)) + 3 * math.sin(x * 0.21)
+        for y in range(int(top), H):
+            arete = bx + 6 + (y - (base - hr)) * 0.2
+            pix[x, y] = P["ciel_2" if x < arete else "eau_2"]
+        if 0 <= int(top) < H and x > bx:
+            pix[x, int(top)] = P["ciel_4"]
+        # quelques strates à l'ombre
+        for k, y in enumerate(range(int(top) + 10, base, 16)):
+            if (x // 6 + k * 2) % 4:
+                pix[x, y + int(2 * math.sin(x * 0.08 + k))] = P["ciel_1" if x < bx else "lointain_3"]
 
     ouverture(bx, largeur, haut)
     # quelques stalactites et un peu de lierre (selon la graine)
