@@ -208,6 +208,15 @@
       ]
     },
     {
+      "id": "recettes",
+      "rubrique": "outils",
+      "titre": "Recettes",
+      "texte": "Les recettes se découvrent en jouant : dès que tu as eu en main ce qu'il faut, la recette s'inscrit dans Fabriquer, en icônes. Une silhouette avec des « ? » montre une recette pressentie : il manque un ingrédient à trouver.",
+      "declencheurs": [
+        "signal:recette_decouverte"
+      ]
+    },
+    {
       "id": "feu",
       "rubrique": "feu",
       "titre": "Le feu",

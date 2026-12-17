@@ -9,6 +9,7 @@ signal message(texte: String)
 signal membre_arrive(id: int)
 signal membre_mort(id: int, cause: String)
 signal astuce_debloquee(id: String)
+signal recette_decouverte(id: String)
 signal mort(cause: String)        # la tribu entière s'est éteinte
 
 const FICHIER_SAUVEGARDE := "user://sauvegarde.json"
@@ -32,6 +33,10 @@ var climat_membres: Dictionary = {}   # id de membre -> {chaleur: n, froid: n}, 
 var climat_camp: Dictionary = {}
 var _ressenti: Dictionary = {}        # "id:type" -> vrai tant que l'exposition dure
 var _rng := RandomNumberGenerator.new()
+# recettes de fabrication découvertes dans cette tentative, et ce qui sert à les découvrir
+var recettes_connues: Dictionary = {}
+var ressources_vues: Dictionary = {}   # ressources déjà eues en main au moins une fois
+var evenements_vus: Dictionary = {}
 
 
 func nouvelle_partie(g: int) -> void:
@@ -48,6 +53,9 @@ func nouvelle_partie(g: int) -> void:
 	climat_membres.clear()
 	climat_camp = {}
 	_ressenti.clear()
+	recettes_connues.clear()
+	ressources_vues.clear()
+	evenements_vus.clear()
 	vivant = true
 	en_cours = true
 	ajouter_membre(-1)
@@ -416,8 +424,52 @@ func _mourir(m: Dictionary, cause: String, texte := "") -> void:
 
 
 func signaler(id: String) -> void:
+	evenements_vus[id] = true
 	evenement.emit(id)
 	essayer("signal:" + id)
+	verifier_recettes()
+
+
+# ------------------------------------------------------------------ découverte des recettes
+## Une recette se découvre en jouant : il faut avoir eu en main chacun de ses ingrédients
+## (ou ceux listés dans son bloc « decouverte »), avoir vécu les événements demandés
+## (« decouverte.evenements », ex. un premier feu allumé) et, si elle dépend d'un savoir,
+## que ce savoir soit en apprentissage ou maîtrisé. Elle est alors notée dans Fabriquer.
+func ingredients_decouverte(r: Dictionary) -> Array:
+	var dec: Dictionary = r.get("decouverte", {})
+	return dec.get("ressources", r.get("cout", {}).keys())
+
+
+func savoir_atteint(r: Dictionary) -> bool:
+	var req: Dictionary = r.get("requiert", {})
+	return not req.has("technologie") or Technologies.etat(req["technologie"]) in req["etats"]
+
+
+func recette_decouvrable(r: Dictionary) -> bool:
+	if not savoir_atteint(r):
+		return false
+	for id in ingredients_decouverte(r):
+		if not ressources_vues.has(id):
+			return false
+	for ev in r.get("decouverte", {}).get("evenements", []):
+		if not evenements_vus.has(ev):
+			return false
+	return true
+
+
+func recette_connue(id: String) -> bool:
+	return recettes_connues.has(id)
+
+
+func verifier_recettes() -> void:
+	if not en_cours:
+		return
+	for r in Donnees.recettes:
+		if recettes_connues.has(r["id"]) or not recette_decouvrable(r):
+			continue
+		recettes_connues[r["id"]] = true
+		recette_decouverte.emit(r["id"])
+		essayer("signal:recette_decouverte")
 
 
 # ------------------------------------------------------------------ astuces
@@ -500,7 +552,10 @@ func retirer(cout: Dictionary) -> bool:
 func ajouter(gain: Dictionary) -> void:
 	for id in gain:
 		inventaire[id] = quantite(id) + int(gain[id])
+		if int(gain[id]) > 0:
+			ressources_vues[id] = true
 	inventaire_change.emit()
+	verifier_recettes()
 
 
 func appliquer_besoins(effet: Dictionary, membre_id: int) -> void:
@@ -535,7 +590,9 @@ func manger(membre_id: int) -> String:
 func vers_dict() -> Dictionary:
 	return {"graine": graine, "temps_jeu": temps_jeu, "inventaire": inventaire.duplicate(),
 		"membres": membres.duplicate(true), "prochain_id": prochain_id, "attente_naissance": _attente_naissance,
-		"gestion_tribu": gestion_tribu, "etat_tribu": etat_tribu, "jour": jour}
+		"gestion_tribu": gestion_tribu, "etat_tribu": etat_tribu, "jour": jour,
+		"recettes_connues": recettes_connues.keys(), "ressources_vues": ressources_vues.keys(),
+		"evenements_vus": evenements_vus.keys()}
 
 
 func depuis_dict(d: Dictionary) -> void:
@@ -553,6 +610,16 @@ func depuis_dict(d: Dictionary) -> void:
 	gestion_tribu = bool(d.get("gestion_tribu", false))
 	etat_tribu = float(d.get("etat_tribu", 0.0))
 	jour = int(d.get("jour", 0))
+	recettes_connues.clear()
+	ressources_vues.clear()
+	evenements_vus.clear()
+	for id in d.get("recettes_connues", []):
+		recettes_connues[str(id)] = true
+	# une ancienne sauvegarde ne connaît que le stock : ce qu'on porte compte comme déjà vu
+	for id in d.get("ressources_vues", inventaire.keys()):
+		ressources_vues[str(id)] = true
+	for id in d.get("evenements_vus", []):
+		evenements_vus[str(id)] = true
 	vivant = true
 	en_cours = true
 	inventaire_change.emit()
