@@ -229,6 +229,64 @@ func avancement_saison() -> float:
 	return clampf(t / (jd * float(Donnees.saisons.get("transition_jours", 0.5))), 0.0, 1.0)
 
 
+# ------------------------------------------------------------------ météo
+## Temps d'une période (rang n) : tiré de la graine et de n, pondéré par la saison du moment.
+func temps_periode(n: int) -> String:
+	var m: Dictionary = Donnees.meteo
+	if m.is_empty():
+		return "clair"
+	if n <= 0:
+		return m.get("premiere_periode", "clair")
+	var d := _duree_periode_meteo()
+	var t_milieu := (float(n) + 0.5) * d
+	var sid := _saison_a(t_milieu)
+	var poids: Dictionary = m["poids"].get(sid, {"clair": 1})
+	var total := 0.0
+	for k in poids:
+		total += float(poids[k])
+	var r := float(hash([graine, "meteo", n]) % 100000) / 100000.0 * total
+	for k in poids:
+		r -= float(poids[k])
+		if r < 0.0:
+			return k
+	return poids.keys()[0]
+
+
+## Météo en cours : la définition du temps (data/meteo.json) plus « id », « periode » et
+## « force » (0..1, fondu à l'entrée et à la sortie quand le temps change).
+func meteo() -> Dictionary:
+	var m: Dictionary = Donnees.meteo
+	if m.is_empty():
+		return {"id": "clair", "force": 0.0, "periode": 0}
+	var d := _duree_periode_meteo()
+	var n := int(temps_jeu / d)
+	var id := temps_periode(n)
+	var res: Dictionary = m["temps"].get(id, {}).duplicate()
+	res["id"] = id
+	res["periode"] = n
+	var u := fposmod(temps_jeu, d) / d
+	var f := float(m.get("fondu", 0.15))
+	var force := 1.0
+	if u < f and temps_periode(n - 1) != id:
+		force = u / f
+	elif u > 1.0 - f and temps_periode(n + 1) != id:
+		force = (1.0 - u) / f
+	res["force"] = clampf(force, 0.0, 1.0)
+	return res
+
+
+func _duree_periode_meteo() -> float:
+	return float(_tribu()["duree_jour_s"]) * float(Donnees.meteo.get("periode_jours", 0.34))
+
+
+func _saison_a(t: float) -> String:
+	var liste: Array = Donnees.saisons.get("saisons", [])
+	if liste.is_empty():
+		return ""
+	var d := float(_tribu()["duree_jour_s"]) * float(Donnees.saisons.get("duree_jours", 2))
+	return liste[(int(t / d) + int(Donnees.saisons.get("saison_depart", 0))) % liste.size()]["id"]
+
+
 func est_nuit() -> bool:
 	var a: Dictionary = Donnees.ambiance
 	var h := heure()

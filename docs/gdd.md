@@ -122,3 +122,10 @@ Prises par Claude le 2026-12-17 sur délégation d'Axel (« tu fais tout ») :
 - Quatre saisons de `duree_jours` journées chacune (data/saisons.json) ; une partie commence en été. Printemps : feuillages tendres ; été : chaleur +1, fruits ; automne : feuillages roux, noix ; hiver : neige sur les plantes et le sol, froid +1 partout (le désert est seulement tempéré).
 - Les couleurs changent par échange de palette (shader `assets/shaders/saison.gdshader`) : aucun asset n'est redessiné, et les couleurs restent celles de la palette.
 - Fruits et baies : été et automne ; noix : automne ; champignons : printemps et automne (champ `saisons_recolte`). Hors saison, la plante se montre sans ses fruits.
+
+## Météo (en place le 17/12)
+
+- Le temps change toutes les `periode_jours` journées (data/meteo.json) : clair, nuageux, pluie, orage, brouillard, neige. Le tirage dérive de la graine et du numéro de période, pondéré par la saison (neige seulement l'hiver, pas de pluie l'hiver, orages surtout l'été) : rien à sauvegarder.
+- Pluie et neige : traits et flocons d'un pixel, jamais dans les zones chaudes ; froid +1 hors de ces zones ; un feu se consume deux à trois fois plus vite sous la pluie.
+- Orage : ciel sombre, éclairs ; la foudre peut frapper un arbre proche et y allumer un feu, que l'on peut entretenir. C'est un second déclencheur de la maîtrise du feu (`foudre_tombee`).
+- Brouillard : les collines lointaines et le plan principal s'effacent sur le ciel, le premier plan reste net (pas de voile tramé).

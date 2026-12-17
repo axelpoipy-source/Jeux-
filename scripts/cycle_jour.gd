@@ -14,6 +14,8 @@ var _etait_nuit := false
 var _ambiance: Dictionary = {}
 var materiau_saison: ShaderMaterial
 var _saison_id := ""
+var teinte_meteo := Color.WHITE   # réglée par la météo (ciel couvert)
+var eclair := 0.0                 # éclair d'orage, 0..1
 
 
 func configurer(m: Node, ambiance: Dictionary, modulation: CanvasModulate, etoiles: Sprite2D) -> void:
@@ -113,9 +115,11 @@ func _appliquer() -> void:
 		_regler_saison()
 	var c := ciel_a(Etat.heure())
 	if _modulation:
-		_modulation.color = c["teinte"]
+		var teinte: Color = c["teinte"] * teinte_meteo
+		_modulation.color = teinte.lerp(Color(1.5, 1.5, 1.6), eclair)
 	if _etoiles:
-		_etoiles.modulate.a = c["etoiles"]
+		# les nuages cachent les étoiles
+		_etoiles.modulate.a = c["etoiles"] * teinte_meteo.v
 	var nuit := Etat.est_nuit()
 	if nuit != _etait_nuit:
 		_etait_nuit = nuit

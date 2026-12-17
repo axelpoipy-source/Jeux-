@@ -5,6 +5,7 @@ extends Node2D
 const ScObjet := preload("res://scenes/objet_interactif.tscn")
 const ScTraces := preload("res://scenes/traces.tscn")
 const ScCycle := preload("res://scenes/cycle_jour.tscn")
+const ScMeteo := preload("res://scenes/meteo.tscn")
 
 var desc: Dictionary = {}
 var objets: Array = []          # objets générés, par index
@@ -69,9 +70,6 @@ func construire(d: Dictionary) -> void:
 	var cycle := ScCycle.instantiate()
 	add_child(cycle)
 	cycle.configurer(self, _ambiance(), amb, _etoiles)
-	for n in [_loin, _milieu, _sol, _decor, _jeu, _cadrage]:
-		if n:
-			cycle.teinter(n)
 
 	for o in d["objets"]:
 		var def: Dictionary = Donnees.objets.get(o["id"], {})
@@ -81,6 +79,14 @@ func construire(d: Dictionary) -> void:
 		(_jeu if def.get("plan") == "jeu" else _decor).add_child(n)
 		n.configurer(def, int(o["index"]), float(o["x"]), self)
 		objets.append(n)
+
+	# la saison teinte tout ce qui est posé (après la pose, pour que les objets en héritent)
+	for n in [_loin, _milieu, _sol, _decor, _jeu, _cadrage]:
+		if n:
+			cycle.teinter(n)
+	var meteo := ScMeteo.instantiate()
+	add_child(meteo)
+	meteo.configurer(self, cycle)
 
 
 func _ambiance() -> Dictionary:
@@ -186,6 +192,12 @@ func climat_a(x: float) -> Dictionary:
 	var s: Dictionary = Etat.saison().get("climat", {})
 	for type in s:
 		c[type] = int(c.get(type, 0)) + int(s[type])
+	# la pluie et la neige refroidissent, sauf dans les zones chaudes où elles ne tombent pas
+	var m := Etat.meteo()
+	if m["force"] >= 0.5 and not est_zone_chaude(x):
+		var mc: Dictionary = m.get("climat", {})
+		for type in mc:
+			c[type] = int(c.get(type, 0)) + int(mc[type])
 	if c.has("chaleur") and c.has("froid"):
 		var net := int(c["chaleur"]) - int(c["froid"])
 		c.erase("chaleur")
@@ -195,6 +207,10 @@ func climat_a(x: float) -> Dictionary:
 		elif net < 0:
 			c["froid"] = -net
 	return c
+
+
+func est_zone_chaude(x: float) -> bool:
+	return int(Donnees.biomes["biomes"].get(_biome_sol(x), {}).get("climat", {}).get("chaleur", 0)) > 0
 
 
 ## Intervalles [début, fin[ des zones chaudes (biomes avec chaleur), pour la neige de l'hiver.

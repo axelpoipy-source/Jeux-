@@ -49,7 +49,10 @@
         "en_apprentissage",
         "maitrisee"
       ],
-      "eclairee_par": "feu_allume",
+      "eclairee_par": [
+        "feu_allume",
+        "foudre_tombee"
+      ],
       "message_eclairement": "Une étincelle a pris dans le bois sec. Peut-on la faire naître à volonté ?",
       "prerequis": [
         "taille_silex"
