@@ -11,11 +11,9 @@ var _stock: Label
 var _tribu: Label
 var _bulle: Button              # bulle « Aide et astuces » : les messages y sont rangés
 var _bulle_compte: Label
-var _journal: Array = []         # messages reçus, du plus ancien au plus récent
-var _non_lus := 0
-const JOURNAL_MAX := 30
-const MESSAGES_TAIRE := ["Pause", "Reprise"]
-var _invites_vues: Dictionary = {}
+var _non_lus := 0               # astuces découvertes et pas encore lues
+var _nouvelles: Dictionary = {}  # id d'astuce -> vrai tant qu'elle n'a pas été lue
+var _rubrique := ""
 var _boutons: HBoxContainer
 var _bouton_vitesse: Button
 var _panneau: PanelContainer = null
@@ -104,7 +102,7 @@ func _ready() -> void:
 	_bulle.add_child(_bulle_compte)
 
 
-	Etat.message.connect(_ajouter_message)
+	Etat.astuce_debloquee.connect(_sur_astuce)
 	Etat.inventaire_change.connect(_maj_stock)
 	Etat.besoins_change.connect(_besoins.queue_redraw)
 	Technologies.progression_changee.connect(_rafraichir_panneau)
@@ -116,9 +114,6 @@ func initialiser() -> void:
 	_maj_stock()
 	_maj_vitesse()
 	_maj_infobulles()
-	_journal.clear()
-	_invites_vues.clear()
-	_non_lus = 0
 	_maj_bulle()
 
 
@@ -258,18 +253,14 @@ func _maj_vitesse() -> void:
 		_bouton_vitesse.text = "" if partie.vitesse_actuelle() == 1 else "×%d" % partie.vitesse_actuelle()
 
 
-func _ajouter_message(texte: String) -> void:
-	if texte == "" or texte in MESSAGES_TAIRE:
-		return
-	_journal.append(texte)
-	while _journal.size() > JOURNAL_MAX:
-		_journal.pop_front()
+## Une astuce vient d'être découverte : la bulle sautille et compte les astuces non lues.
+func _sur_astuce(id: String) -> void:
+	_nouvelles[id] = true
+	_non_lus = _nouvelles.size()
 	if _panneau_nom == "aide":
 		_rafraichir_aide()
 		return
-	_non_lus += 1
 	_maj_bulle()
-	# petit sautillement de la bulle, sans texte à l'écran
 	var tw := _bulle.create_tween()
 	tw.tween_property(_bulle, "position:y", _bulle.position.y - 3, 0.12)
 	tw.tween_property(_bulle, "position:y", _bulle.position.y, 0.12)
@@ -280,10 +271,6 @@ func _maj_bulle() -> void:
 		return
 	_bulle_compte.text = "" if _non_lus == 0 else str(min(_non_lus, 9))
 	_bulle.modulate.a = 1.0 if _non_lus > 0 else 0.7
-
-
-func journal() -> Array:
-	return _journal
 
 
 func _rafraichir_aide() -> void:
@@ -320,13 +307,7 @@ func _process(_delta: float) -> void:
 			_selection.selectionne = true
 	_bouton_agir.visible = _selection != null and _panneau == null
 	# Pas de texte sur l'écran de jeu : l'objet visé brille et le bouton d'action apparaît.
-	# Ce qu'on peut en faire (ou ce qui manque) va dans « Aide et astuces », une fois par objet.
-	if _selection and _panneau == null:
-		var v: Dictionary = _selection.verifier()
-		var texte: String = _selection.libelle() if v["ok"] else _selection.libelle() + " : " + v["raison"]
-		if not _invites_vues.has(texte):
-			_invites_vues[texte] = true
-			_ajouter_message(texte)
+	# Ce qu'il faut savoir s'apprend en essayant (carnet d'astuces).
 
 
 # ------------------------------------------------------------------ entrées
@@ -621,18 +602,58 @@ func _remplir_menu(boite: Control) -> void:
 		_bouton(boite, "Quitter", func(): partie.sauvegarder(); get_tree().quit())
 
 
+## Carnet d'astuces : une rubrique par onglet ; une astuce n'apparaît qu'une fois découverte
+## en essayant (data/astuces.json). Les nouvelles sont marquées jusqu'à leur lecture.
 func _remplir_aide(boite: Control) -> void:
-	_non_lus = 0
-	_maj_bulle()
 	_titre(boite, "Aide et astuces")
-	if _journal.is_empty():
-		_ligne(boite, "Rien de neuf pour l'instant.", "ciel_2", 300)
-	var n := 0
-	for i in range(_journal.size() - 1, -1, -1):
-		_ligne(boite, _journal[i], "ciel_4" if n < 3 else "ciel_2", 300)
-		n += 1
-		if n >= 10:
-			break
+	var rubriques: Array = Donnees.astuces.get("rubriques", [])
+	var toutes: Array = Donnees.astuces.get("astuces", [])
+	if _rubrique == "" and not rubriques.is_empty():
+		_rubrique = rubriques[0]["id"]
+		# ouvre la rubrique de la dernière nouveauté
+		for a in toutes:
+			if _nouvelles.has(a["id"]):
+				_rubrique = a["rubrique"]
+	var onglets := HBoxContainer.new()
+	onglets.add_theme_constant_override("separation", 2)
+	boite.add_child(onglets)
+	for r in rubriques:
+		var b := Button.new()
+		var n_nouv := 0
+		for a in toutes:
+			if a["rubrique"] == r["id"] and _nouvelles.has(a["id"]):
+				n_nouv += 1
+		b.text = r["nom"] + (" •" if n_nouv > 0 else "")
+		b.toggle_mode = true
+		b.button_pressed = r["id"] == _rubrique
+		b.custom_minimum_size = Vector2(0, 16)
+		b.add_theme_font_size_override("font_size", 9)
+		b.focus_mode = Control.FOCUS_NONE
+		var id: String = r["id"]
+		b.pressed.connect(func(): _rubrique = id; _remplir(null))
+		onglets.add_child(b)
+	var liste := VBoxContainer.new()
+	liste.add_theme_constant_override("separation", 2)
+	var defile := ScrollContainer.new()
+	defile.custom_minimum_size = Vector2(320, 150)
+	defile.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	defile.add_child(liste)
+	boite.add_child(defile)
+	var cachees := 0
+	for a in toutes:
+		if a["rubrique"] != _rubrique:
+			continue
+		if not Etat.astuces_vues.has(a["id"]):
+			cachees += 1
+			continue
+		var t := _ligne(liste, a["titre"] + ("  (nouveau)" if _nouvelles.has(a["id"]) else ""), "vegetation_4" if _nouvelles.has(a["id"]) else "sable_3", 310)
+		t.add_theme_font_size_override("font_size", 10)
+		_ligne(liste, a["texte"], "ciel_4", 310)
+		_nouvelles.erase(a["id"])
+	if cachees > 0:
+		_ligne(liste, ("Encore %d astuce%s à découvrir en essayant." % [cachees, "s" if cachees > 1 else ""]), "ciel_2", 310)
+	_non_lus = _nouvelles.size()
+	_maj_bulle()
 	_bouton(boite, "Fermer", fermer_panneau)
 
 

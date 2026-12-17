@@ -8,6 +8,7 @@ signal besoins_change
 signal message(texte: String)
 signal membre_arrive(id: int)
 signal membre_mort(id: int, cause: String)
+signal astuce_debloquee(id: String)
 signal mort(cause: String)        # la tribu entière s'est éteinte
 
 const FICHIER_SAUVEGARDE := "user://sauvegarde.json"
@@ -416,6 +417,49 @@ func _mourir(m: Dictionary, cause: String, texte := "") -> void:
 
 func signaler(id: String) -> void:
 	evenement.emit(id)
+	essayer("signal:" + id)
+
+
+# ------------------------------------------------------------------ astuces
+## Astuces découvertes par le joueur : elles se débloquent quand il essaie la chose concernée
+## (« echec:abattre », « fait:ramasser », « signal:feu_allume »…) et restent d'une partie à l'autre.
+const FICHIER_ASTUCES := "user://astuces.json"
+var astuces_vues: Dictionary = {}
+var _astuces_lues := false
+
+
+func essayer(cle: String) -> void:
+	_lire_astuces()
+	for a in Donnees.astuces.get("astuces", []):
+		if astuces_vues.has(a["id"]) or not (cle in a.get("declencheurs", [])):
+			continue
+		astuces_vues[a["id"]] = true
+		_sauver_astuces()
+		astuce_debloquee.emit(a["id"])
+
+
+func _lire_astuces() -> void:
+	if _astuces_lues:
+		return
+	_astuces_lues = true
+	if FileAccess.file_exists(FICHIER_ASTUCES):
+		var d = JSON.parse_string(FileAccess.open(FICHIER_ASTUCES, FileAccess.READ).get_as_text())
+		if typeof(d) == TYPE_ARRAY:
+			for id in d:
+				astuces_vues[str(id)] = true
+
+
+func _sauver_astuces() -> void:
+	var f := FileAccess.open(FICHIER_ASTUCES, FileAccess.WRITE)
+	if f:
+		f.store_string(JSON.stringify(astuces_vues.keys()))
+
+
+func oublier_astuces() -> void:
+	astuces_vues.clear()
+	_astuces_lues = true
+	if FileAccess.file_exists(FICHIER_ASTUCES):
+		DirAccess.remove_absolute(FICHIER_ASTUCES)
 
 
 func dire(texte: String) -> void:

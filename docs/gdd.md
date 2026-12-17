@@ -135,9 +135,9 @@ Prises par Claude le 2026-12-17 sur délégation d'Axel (« tu fais tout ») :
 - Oiseaux au sol (corbeau, perdrix, pigeon ramier, outarde, ganga, héron, chocard), selon le biome : ils picorent, sautillent et s'envolent loin de l'homme qui approche, disparaissent dans le ciel puis reviennent se poser en planant (`craintif.envol`). Rapaces (buse, vautour) qui tournoient haut. Tous sont des éléments de décor, actifs le jour.
 - Poissons qui sautent dans la rivière. Technologie « Pêche au harpon » (éclairée en buvant) : tailler un harpon, pêcher deux poissons. Pêcher demande la technologie en apprentissage et un harpon au stock (`requiert.outil`, non consommé). Le poisson se grille au feu.
 
-## Messages : bulle « Aide et astuces » (17/12, demande d'Axel)
+## Aide et astuces : un carnet qui se remplit en essayant (17/12, demandes d'Axel)
 
-- Aucun texte ne s'affiche sur l'écran de jeu, pour rester immersif. Les messages vont dans une bulle discrète en bas à gauche, qui sautille et compte les nouveaux ; la toucher ouvre les dix derniers (touche H sur PC).
+Pas de texte sur l'écran de jeu. La bulle en bas à gauche ouvre un carnet d'astuces rangé en rubriques (Survie, Récolte, Outils, Feu, Animaux, Climat, Savoirs). Ce n'est pas un journal : une astuce reste cachée tant que le joueur n'a pas essayé la chose. On n'apprend qu'il faut un outil tranchant qu'après avoir tenté d'abattre un arbre ; l'astuce des branches vient quand on en ramasse une. Déclencheurs : « echec:<action> », « fait:<action> », « signal:<événement> » (`data/astuces.json`). Les astuces découvertes restent d'une tentative à l'autre ; la bulle compte les nouvelles.
 
 ## Prédateurs et santé (en place le 17/12)
 
@@ -196,7 +196,7 @@ Le jeu suit l'ordre réel de l'histoire humaine : on ne brûle pas les étapes. 
 
 ## Faune et besoins (17/12, retour d'Axel)
 
-Faune clairsemée : chaque règle de peuplement a une « chance » de s'appliquer à un point d'ancrage. Soif et faim baissent plus lentement (eau 0,18/s, nourriture 0,08/s ; journée de 120 s).
+Faune clairsemée : chaque règle de peuplement a une « chance » de s'appliquer à un point d'ancrage. Effrayé, un animal sans terrier a une chance sur deux de fuir le long du chemin ; sinon il s'enfonce dans le décor (remonte vers l'arrière-plan, s'assombrit, passe derrière la végétation) et revient à sa place plus tard : on ne pousse plus devant soi un troupeau. Soif et faim baissent plus lentement (eau 0,18/s, nourriture 0,08/s ; journée de 120 s).
 
 ## À venir : minage (demande d'Axel, 17/12)
 

@@ -27,6 +27,9 @@ var _sens_envol := 1.0
 var _traque := false          # prédateur lancé sur sa proie
 var _recharge := 0.0          # délai avant la prochaine morsure
 var _recul := 0.0             # prédateur repoussé (cris, feu) : il s'éloigne pendant ce temps
+var _au_fond := false         # fuite vers l'arrière-plan en cours
+var _fond_t := 0.0
+var _frayeurs := 0
 var _vol_x := INF             # abscisse exacte pendant l'envol et le retour
 var _eau: Dictionary = {}     # étendue d'eau où nage un poisson
 var _nage_x := 0.0
@@ -123,6 +126,7 @@ func agir(acteur_id: int) -> void:
 		return
 	Etat.retirer(def.get("cout", {}))
 	Etat.ajouter(def.get("ressource", {}))
+	Etat.essayer("fait:" + str(def.get("action", "")))
 	Etat.appliquer_besoins(def.get("effet_besoins", {}), acteur_id)
 	if def.get("recrue", false):
 		_recruter()
@@ -349,13 +353,21 @@ func _craindre(cr: Dictionary, delta: float) -> bool:
 	if _peur == "fuite" or d < float(cr["fuite_px"]):
 		if _peur != "fuite":
 			Etat.signaler("animal_effraye")
+		if _peur != "fuite":
+			# une fois sur deux (tirage dérivé de la graine), l'animal quitte le chemin
+			# et s'enfonce dans le décor au lieu de courir devant l'homme
+			_au_fond = _terrier == null and hash([Etat.graine, index, _frayeurs]) % 2 == 0
+			_frayeurs += 1
+			_fond_t = 0.0
 		_peur = "fuite"
+		if _au_fond:
+			return _fuir_au_fond(cr, delta)
 		if _terrier == null:
 			return _fuir_au_loin(cr, d, delta)
 		var dx := _x_origine - position.x
 		if abs(dx) < 2.0:
 			_peur = "cache"
-			_cache_restant = float(cr["cache_s"])
+			_cache_restant = float(cr.get("cache_s", 40.0))
 			visible = false
 			self.selectionne = false
 			return true
@@ -404,7 +416,7 @@ func _s_envoler(cr: Dictionary, delta: float) -> bool:
 				_alt += v * 0.8 * delta
 				if _alt >= plafond:
 					_peur = "cache"
-					_cache_restant = float(cr["cache_s"])
+					_cache_restant = float(cr.get("cache_s", 40.0))
 					visible = false
 					_vol_x = INF
 					return true
@@ -432,6 +444,35 @@ func _s_envoler(cr: Dictionary, delta: float) -> bool:
 		return true
 	_peur = "calme"
 	return false
+
+
+## Fuite vers le fond : l'animal s'éloigne en remontant vers l'arrière-plan, s'assombrit et passe
+## derrière la végétation, puis disparaît. Il revient à sa place quand l'homme est loin.
+func _fuir_au_fond(cr: Dictionary, delta: float) -> bool:
+	var sens: float = -signf(monde.position_humain_proche(position.x) - position.x)
+	if sens == 0.0:
+		sens = 1.0
+	_fond_t += delta
+	var t := clampf(_fond_t / 1.6, 0.0, 1.0)
+	var x: float = clampf(position.x + sens * float(cr["vitesse_fuite_px_s"]) * 0.6 * delta, monde.limite_gauche(), monde.limite_droite())
+	if sprite.sprite_frames.has_animation("marche"):
+		sprite.play("marche")
+	sprite.speed_scale = 2.0
+	sprite.flip_h = sens < 0
+	z_index = -3   # derrière le décor
+	var sombre := lerpf(1.0, 0.55, t)
+	sprite.modulate = Color(sombre, sombre, sombre * 1.04)
+	position = Vector2(x, round(monde.hauteur_sol(x) - 10.0 * t))
+	if t >= 1.0:
+		_peur = "cache"
+		_cache_restant = float(cr.get("cache_s", 40.0))
+		visible = false
+		self.selectionne = false
+		_au_fond = false
+		z_index = 0
+		sprite.modulate = Color.WHITE
+		position = Vector2(_x_origine, round(monde.hauteur_sol(_x_origine)))
+	return true
 
 
 ## Sans terrier, l'animal détale à l'opposé de l'humain le plus proche, puis s'apaise
@@ -529,6 +570,14 @@ func _entrer_dans_l_eau(x: float) -> void:
 			_eau = e
 	if _eau.is_empty():
 		return
+	# on commence là où l'eau est assez profonde (vers le milieu de l'étendue)
+	var centre := (float(_eau["x0"]) + float(_eau["x1"])) / 2.0
+	if _eau.get("mer", false):
+		centre = float(_eau["x0"]) + 40.0 if float(_eau["x0"]) <= 0.0 else float(_eau["x1"]) - 40.0
+	var essais := 0
+	while monde.hauteur_sol(x) - float(_eau["surface"]) < 9.0 and essais < 200:
+		x = move_toward(x, centre, 2.0)
+		essais += 1
 	_rng.seed = hash([Etat.graine, index, x, "nage"])
 	var p: Array = def["aquatique"].get("profondeur_px", [3, 8])
 	var prof_max: float = monde.hauteur_sol(x) - float(_eau["surface"]) - 3.0

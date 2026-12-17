@@ -102,6 +102,7 @@ func _sur_evenement(ev: String) -> void:
 		if e["etat"] == CACHEE and eclaire:
 			e["etat"] = ECLAIREE
 			technologie_eclairee.emit(id)
+			Etat.essayer("signal:technologie_eclairee")
 			Etat.dire(t.get("message_eclairement", "Une idée germe : " + t["nom"]))
 		elif e["etat"] == EN_APPRENTISSAGE:
 			for o in t["apprentissage"].get("objectifs", []):

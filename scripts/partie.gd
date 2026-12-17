@@ -169,6 +169,7 @@ func agir_sur(o: Node, h: Node2D = null) -> void:
 	if not v["ok"]:
 		if h == humain:
 			Etat.dire(v["raison"])
+			Etat.essayer("echec:" + str(o.def.get("action", "")))
 		return
 	var id: int = h.membre_id
 	h.geste(float(o.def.get("duree_usage", 1.0)), func(): o.agir(id), o.position.x)
