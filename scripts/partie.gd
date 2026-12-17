@@ -77,13 +77,13 @@ func _construire(graine: int) -> void:
 	humain = null
 	camera = Camera2D.new()
 	monde.add_child(camera)
-	# monde sans fin : pas de borne en largeur
+	# monde sans fin : pas de borne en largeur ; la hauteur est cadrée par _cadrer() (zoom)
 	camera.limit_left = -10000000
 	camera.limit_right = 10000000
-	camera.limit_top = 0
-	camera.limit_bottom = 270
+	camera.limit_top = -10000000
+	camera.limit_bottom = 10000000
 	camera.offset = Vector2(0, 0)
-	camera.zoom = Vector2(Donnees.ECHELLE_ART, Donnees.ECHELLE_ART)
+	camera.zoom = Vector2(_zoom, _zoom)
 	camera.make_current()
 
 
@@ -92,6 +92,11 @@ var _cam_v := 0.0          # vitesse de la caméra (ressort amorti)
 var _cam_avance := 0.0     # regard porté devant le personnage quand il marche
 var _cam_avance_v := 0.0
 var _cam_hx_prec := NAN
+var _cam_y := NAN          # point du personnage gardé fixe à l'écran quand on zoome
+var _cam_vy := 0.0
+var _zoom := float(Donnees.ECHELLE_ART)        # zoom affiché (glisse vers _zoom_cible)
+var _zoom_cible := float(Donnees.ECHELLE_ART)
+var _zoom_v := 0.0
 
 
 ## Ressort amorti critique (« smooth damp ») : la caméra accélère et freine en douceur vers sa
@@ -133,8 +138,43 @@ func _cadrer(delta: float = -1.0) -> void:
 		_cam_x = r[0]
 		_cam_v = r[1]
 	_cam_hx_prec = hx
-	# arrondi au pixel d'écran (1/ECHELLE_ART d'unité) : décor et personnages restent nets
-	camera.position = Vector2(round(_cam_x * Donnees.ECHELLE_ART) / Donnees.ECHELLE_ART, 135)
+	# Zoom : il glisse vers le niveau choisi.
+	var reg_z: Dictionary = reg.get("zoom", {})
+	if delta <= 0.0:
+		_zoom = _zoom_cible
+		_zoom_v = 0.0
+	else:
+		var rz := amortir(_zoom, _zoom_cible, _zoom_v, float(reg_z.get("lissage_s", 0.12)), delta)
+		_zoom = rz[0]
+		_zoom_v = rz[1]
+		if absf(_zoom - _zoom_cible) < 0.002:
+			_zoom = _zoom_cible
+			_zoom_v = 0.0
+	camera.zoom = Vector2(_zoom, _zoom)
+	# Hauteur : au zoom normal la vue montre le monde de y = 0 (haut du ciel) vers le bas, comme
+	# toujours. En zoomant, le buste du personnage reste au même endroit de l'écran : il ne sort
+	# pas du cadre en gros plan, et le dézoom découvre plus de ciel et de sous-sol autour de lui.
+	var ecran: Vector2 = get_viewport().get_visible_rect().size
+	var h_normale := ecran.y / Donnees.ECHELLE_ART
+	var h := ecran.y / _zoom
+	var cible_y := clampf(humain.position.y - 14.0, 20.0, h_normale - 20.0)
+	if delta <= 0.0 or is_nan(_cam_y):
+		_cam_y = cible_y
+		_cam_vy = 0.0
+	else:
+		var ry := amortir(_cam_y, cible_y, _cam_vy, float(reg.get("lissage_s", 0.35)), delta)
+		_cam_y = ry[0]
+		_cam_vy = ry[1]
+	var part := _cam_y / h_normale      # place du buste à l'écran (0 = en haut)
+	# au dézoom, sur un écran haut (portable 1536x864), le personnage remonte vers les deux tiers :
+	# plus de paysage, moins de sous-sol uni
+	var zmin := Donnees.zoom_min()
+	if _zoom < Donnees.ECHELLE_ART and zmin < Donnees.ECHELLE_ART:
+		var t := clampf((Donnees.ECHELLE_ART - _zoom) / (Donnees.ECHELLE_ART - zmin), 0.0, 1.0)
+		part = lerpf(part, maxf(part, 0.68), t)
+	var haut := _cam_y - part * h
+	# arrondi au pixel d'écran (1/zoom d'unité) : décor et personnages restent nets
+	camera.position = Vector2(round(_cam_x * _zoom) / _zoom, round((haut + h / 2.0) * _zoom) / _zoom)
 	# la vue et les couches lointaines sont recalées dans la même image que la caméra :
 	# sinon le fond suit avec une image de retard et tremble par rapport au sol
 	camera.force_update_scroll()
@@ -227,6 +267,46 @@ func _sur_deces(id: int, _cause: String) -> void:
 		humain = null
 		selectionner_suivant()
 	signaler_tribu()
+
+
+# ------------------------------------------------------------------ zoom
+## Passe au niveau de zoom suivant (+1, plus près) ou précédent (-1, plus loin).
+func zoomer(pas: int) -> void:
+	var niveaux := Donnees.zoom_niveaux()
+	if niveaux.is_empty():
+		return
+	var i := _niveau_proche(niveaux, _zoom_cible)
+	_zoom_cible = niveaux[clampi(i + pas, 0, niveaux.size() - 1)]
+
+
+## Zoom libre pendant un pincement (borné aux niveaux extrêmes), sans glissement.
+func zoom_libre(z: float) -> void:
+	var niveaux := Donnees.zoom_niveaux()
+	if niveaux.is_empty():
+		return
+	_zoom_cible = clampf(z, niveaux[0], niveaux[-1])
+	_zoom = _zoom_cible
+	_zoom_v = 0.0
+
+
+## Fin du pincement : la caméra se cale sur le niveau le plus proche (pixels nets).
+func zoom_aimanter() -> void:
+	var niveaux := Donnees.zoom_niveaux()
+	if not niveaux.is_empty():
+		_zoom_cible = niveaux[_niveau_proche(niveaux, _zoom_cible)]
+
+
+func zoom_actuel() -> float:
+	return _zoom_cible
+
+
+static func _niveau_proche(niveaux: Array, z: float) -> int:
+	var meilleur := 0
+	for i in niveaux.size():
+		# écart en rapport (log) : entre 1 et 2, le milieu est 1,41 et non 1,5
+		if absf(log(niveaux[i] / z)) < absf(log(niveaux[meilleur] / z)):
+			meilleur = i
+	return meilleur
 
 
 func signaler_tribu() -> void:
