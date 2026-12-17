@@ -31,6 +31,7 @@ var besoins: Array = []
 var population: Dictionary = {}
 var controles: Dictionary = {}
 var controles_defaut: Dictionary = {}
+var camera: Dictionary = {}            # suivi de la caméra (data/controles.json)
 var noms_commandes: Dictionary = {}
 const FICHIER_CONTROLES := "user://controles.json"
 var climat: Dictionary = {}
@@ -114,6 +115,7 @@ func charger() -> void:
 	tutoriel = _lire(RACINE + "tutoriel.json")
 	minage = _lire(RACINE + "minage.json")
 	var c := _lire(RACINE + "controles.json")
+	camera = c.get("camera", {})
 	controles_defaut = c.get("actions", {})
 	noms_commandes = c.get("noms", {})
 	controles = controles_defaut.duplicate(true)
