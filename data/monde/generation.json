@@ -25,6 +25,11 @@
       "note": "Continent de départ : les 3 segments de chaque côté du camp restent des plaines ou des gués (point d'eau et gué tout proches)."
     }
   },
+  "espacement": {
+    "note": "Deux éléments encombrants (cadre d'au moins largeur_min_px de large, hors animaux) gardent au moins ecart_min_px entre leurs parties pleines (35 % de la largeur du cadre de chaque côté du centre) : plus d'arbre, de rocher et de buisson empilés.",
+    "ecart_min_px": 4,
+    "largeur_min_px": 14
+  },
   "biome_depart": "plaine",
   "couche_principale": "milieu",
   "tentatives_max": 200,
