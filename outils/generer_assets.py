@@ -450,6 +450,56 @@ def fonds():
     sauver(img, "backgrounds/brume.png")
 
 
+def lointains_biomes():
+    """Arrière-plans lointains propres à chaque biome : le fond suit le biome où l'on se trouve."""
+    # désert : mesas tabulaires dans la brume de chaleur, puis une ligne de dunes
+    rng = random.Random(310)
+    img = nouvelle(480, 270)
+    h = [178] * 480
+    x = rng.randint(10, 60)
+    while x < 470:
+        plat = rng.randint(14, 46)          # table sommitale
+        haut = rng.randint(148, 162)
+        for k in range(-30, plat + 30):
+            xx = x + k
+            if 0 <= xx < 480:
+                if 0 <= k < plat:
+                    v = haut
+                else:
+                    e = -k if k < 0 else k - plat + 1
+                    v = haut + (e * 3 if e < 4 else 9 + (e - 3))   # falaise, puis talus
+                h[xx] = min(h[xx], v)
+        x += plat + rng.randint(60, 140)
+    silhouette(img, h, "pierre_2", lumiere="sable_3", bas=215)
+    d = profil(rng, 188, 6, [(2, 0.6), (5, 0.4)], bord=188)
+    silhouette(img, d, "sable_2", crete="sable_3", lumiere="sable_3", bas=215)
+    sauver(img, "backgrounds/loin_desert_a.png")
+
+    # forêt : collines boisées en deux plans, cimes arrondies
+    rng = random.Random(320)
+    img = nouvelle(480, 270)
+    h1 = profil(rng, 160, 14, [(1, 0.6), (3, 0.4)], bord=158)
+    silhouette(img, h1, "ciel_2", lumiere="ciel_3", bas=215)
+    arbres_lointains(img, rng, h1, 120, "ciel_2", (3, 5))
+    h2 = profil(rng, 182, 8, [(2, 0.7), (6, 0.3)], bord=180)
+    silhouette(img, h2, "vegetation_1", bas=215)
+    arbres_lointains(img, rng, h2, 160, "vegetation_1", (4, 7))
+    sauver(img, "backgrounds/loin_foret_a.png")
+
+    # collines : haute chaîne enneigée, sommets aigus
+    rng = random.Random(330)
+    img = nouvelle(480, 270)
+    h = profil(rng, 132, 34, [(2, 0.4), (3, 0.3), (7, 0.2), (13, 0.1)], bord=150)
+    silhouette(img, h, "ciel_2", lumiere="ciel_3", bas=215)
+    for x, hx in enumerate(h):
+        if hx < 128:
+            for y in range(hx, min(hx + 4 + (128 - hx) // 3, 270)):
+                img.putpixel((x, y), P["ciel_4"])
+    h2 = profil(rng, 178, 12, [(3, 0.6), (8, 0.4)], bord=176)
+    silhouette(img, h2, "ciel_1", lumiere="ciel_2", bas=215)
+    sauver(img, "backgrounds/loin_collines_a.png")
+
+
 # ---------------------------------------------------------------- biomes riches
 def disque(img, cx, cy, rx, ry, c, ox=0):
     for y in range(int(cy - ry), int(cy + ry) + 1):
@@ -795,6 +845,15 @@ def interface():
     rect(img, 2, 6, 3, 9, "ciel_4")             # pouce
     rect(img, 6, 13, 9, 14, "ciel_3")
     sauver(img, "ui/icone_agir.png")
+    # pictogrammes 10x10 des branches de l'arbre des savoirs (dans les bulles)
+    def picto(nom, dessin):
+        img = nouvelle(12, 12)
+        dessin(img)
+        sauver(img, "ui/branche_%s.png" % nom)
+    picto("outils", lambda i: [rect(i, 4, 2, 6, 3, "ciel_4"), rect(i, 3, 4, 7, 6, "ciel_4"), rect(i, 4, 7, 6, 8, "ciel_4"), px(i, 5, 9, "ciel_4"), rect(i, 5, 4, 6, 5, "pierre_1")])
+    picto("feu", lambda i: [rect(i, 4, 5, 7, 9, "feu_2"), rect(i, 5, 2, 6, 4, "feu_2"), rect(i, 5, 6, 6, 9, "feu_3"), rect(i, 3, 9, 8, 9, "terre_2")])
+    picto("vetements", lambda i: [rect(i, 3, 3, 8, 9, "ciel_4"), rect(i, 1, 3, 2, 5, "ciel_4"), rect(i, 9, 3, 10, 5, "ciel_4"), rect(i, 5, 3, 6, 3, VIDE)])
+    picto("chasse", lambda i: [[px(i, 1 + k, 10 - k, "ciel_4") for k in range(8)], rect(i, 8, 1, 10, 2, "ciel_4"), rect(i, 9, 3, 10, 3, "ciel_4")])
     # bulle « aide et astuces » : bulle de dialogue avec un point d'exclamation
     icone("aide", lambda i: [rect(i, 1, 1, 10, 7, "ciel_4"), rect(i, 2, 8, 4, 8, "ciel_4"), rect(i, 2, 9, 2, 10, "ciel_4"),
                              rect(i, 5, 2, 6, 4, "nuit_2"), rect(i, 5, 6, 6, 6, "nuit_2")])
@@ -1202,4 +1261,5 @@ if __name__ == "__main__":
     oiseaux()
     poisson()
     predateurs()
+    lointains_biomes()
     print("Assets générés dans", ASSETS)

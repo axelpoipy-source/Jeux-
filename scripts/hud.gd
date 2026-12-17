@@ -20,6 +20,8 @@ var _boutons: HBoxContainer
 var _bouton_vitesse: Button
 var _panneau: PanelContainer = null
 var _panneau_nom := ""
+var _panneau_arg = null
+const ScArbre := preload("res://scripts/arbre_savoirs.gd")
 var _cible: Node = null
 var _selection: Node = null
 var _theme: Theme
@@ -45,13 +47,14 @@ func _ready() -> void:
 	_racine.add_child(_besoins)
 
 	_stock = Label.new()
-	_stock.position = Vector2(6, 28)
+	var bas_besoins := 6.0 + 11.0 * Donnees.besoins.size()
+	_stock.position = Vector2(6, bas_besoins)
 	_stock.size = Vector2(300, 12)
 	_stock.add_theme_font_size_override("font_size", 10)
 	_racine.add_child(_stock)
 
 	_tribu = Label.new()
-	_tribu.position = Vector2(6, 40)
+	_tribu.position = Vector2(6, bas_besoins + 12.0)
 	_tribu.size = Vector2(300, 12)
 	_tribu.add_theme_color_override("font_color", Donnees.couleur("ciel_3"))
 	_racine.add_child(_tribu)
@@ -395,6 +398,7 @@ func _ouvrir(nom: String, arg = null) -> void:
 	if _panneau:
 		_panneau.queue_free()
 	_panneau_nom = nom
+	_panneau_arg = arg
 	_panneau = PanelContainer.new()
 	_panneau.set_anchors_preset(Control.PRESET_CENTER)
 	_racine.add_child(_panneau)
@@ -405,6 +409,8 @@ func _ouvrir(nom: String, arg = null) -> void:
 func _rafraichir_panneau() -> void:
 	if _panneau and _panneau_nom in ["arbre", "fabriquer"]:
 		_remplir(null)
+	elif _panneau and _panneau_nom == "savoir":
+		_remplir(_panneau_arg)
 
 
 func _remplir(arg) -> void:
@@ -420,6 +426,8 @@ func _remplir(arg) -> void:
 			_remplir_fabriquer(boite)
 		"fiche":
 			_remplir_fiche(boite, arg)
+		"savoir":
+			_remplir_savoir(boite, arg)
 		"menu":
 			_remplir_menu(boite)
 		"aide":
@@ -463,41 +471,50 @@ func _bouton(boite: Control, texte: String, action: Callable, actif := true) -> 
 
 func _remplir_arbre(boite: Control) -> void:
 	_titre(boite, "Savoirs")
-	var vus := Technologies.visibles()
-	if vus.is_empty():
+	if Technologies.visibles().is_empty():
 		_ligne(boite, "Rien encore. Observe, ramasse, essaie : le monde fera naître les idées.", "ciel_3")
-	var defile := ScrollContainer.new()
-	defile.custom_minimum_size = Vector2(320, min(170, 50 * vus.size()))
-	defile.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	var liste := VBoxContainer.new()
-	defile.add_child(liste)
-	if vus.size() > 0:
+	else:
+		var defile := ScrollContainer.new()
+		var arbre := ScArbre.new()
+		arbre.construire()
+		defile.custom_minimum_size = Vector2(min(400, arbre.custom_minimum_size.x), min(190, arbre.custom_minimum_size.y))
+		defile.add_child(arbre)
 		boite.add_child(defile)
-	for t in vus:
-		var id: String = t["id"]
-		var e: Dictionary = Technologies.etats[id]
-		var etat: String = e["etat"]
-		var noms := {"eclairee": "entrevue", "en_apprentissage": "en apprentissage", "maitrisee": "maîtrisée"}
-		_ligne(liste, "%s — %s" % [t["nom"], noms.get(etat, etat)], "ciel_3" if etat == "maitrisee" else "ciel_4")
-		var app: Dictionary = t["apprentissage"]
-		if etat == "eclairee":
-			_ligne(liste, "   Coût : %s · %d s d'étude" % [Donnees.texte_cout(app.get("cout", {})), int(app.get("temps_chercheur", 0))], "ciel_2")
-			var v := Technologies.peut_apprendre(id)
-			if not v["ok"]:
-				_ligne(liste, "   " + v["raison"], "pierre_2")
-			_bouton(liste, "Apprendre", func(): Technologies.commencer(id), v["ok"])
-		elif etat == "en_apprentissage":
-			for o in app.get("objectifs", []):
-				var n := int(e["progression"].get(o["id"], 0))
-				_ligne(liste, "   %s %s (%d/%d)" % ["✓" if n >= int(o["quantite"]) else "·", o["libelle"], n, int(o["quantite"])], "vegetation_4" if n >= int(o["quantite"]) else "ciel_4")
-			if e["temps_restant"] > 0.0:
-				_ligne(liste, "   Étude : encore %d s" % ceil(e["temps_restant"]), "ciel_2")
-		elif etat == "maitrisee":
-			_bouton(liste, "Lire la fiche de savoir", func(): ouvrir_fiche(id))
-	var caches := Donnees.technologies.size() - vus.size()
-	if caches > 0:
-		_ligne(boite, "%d savoir%s encore caché%s." % [caches, "s" if caches > 1 else "", "s" if caches > 1 else ""], "ciel_2")
+		arbre.bulle_touchee.connect(func(id): _ouvrir("savoir", id))
+		_ligne(boite, "Touche une bulle pour tout savoir et lancer la recherche.", "ciel_2", 300)
 	_bouton(boite, "Fermer", fermer_panneau)
+
+
+## Détail d'un savoir, ouvert en touchant sa bulle : état, coût, objectifs, recherche, fiche.
+func _remplir_savoir(boite: Control, id: String) -> void:
+	var t: Dictionary = Donnees.technologies_par_id[id]
+	var e: Dictionary = Technologies.etats[id]
+	var etat: String = e["etat"]
+	var noms := {"eclairee": "Entrevu", "en_apprentissage": "En apprentissage", "maitrisee": "Maîtrisé"}
+	_titre(boite, t["nom"])
+	_ligne(boite, "%s · %s" % [Donnees.branches.get(t.get("branche", ""), {}).get("nom", ""), noms.get(etat, etat)], "ciel_2")
+	if t.has("message_eclairement"):
+		_ligne(boite, t["message_eclairement"], "ciel_3")
+	var app: Dictionary = t["apprentissage"]
+	if etat == "eclairee":
+		_ligne(boite, "Coût : %s · %d s d'étude" % [Donnees.texte_cout(app.get("cout", {})), int(app.get("temps_chercheur", 0))], "ciel_4")
+		_ligne(boite, "Pour le maîtriser :", "ciel_4")
+		for o in app.get("objectifs", []):
+			_ligne(boite, "   · %s" % o["libelle"], "ciel_2")
+		var v := Technologies.peut_apprendre(id)
+		if not v["ok"]:
+			_ligne(boite, v["raison"], "pierre_2")
+		_bouton(boite, "Rechercher", func(): Technologies.commencer(id); _ouvrir("savoir", id), v["ok"])
+	elif etat == "en_apprentissage":
+		for o in app.get("objectifs", []):
+			var n := int(e["progression"].get(o["id"], 0))
+			var fait := n >= int(o["quantite"])
+			_ligne(boite, "%s %s (%d/%d)" % ["✓" if fait else "·", o["libelle"], n, int(o["quantite"])], "vegetation_4" if fait else "ciel_4")
+		if e["temps_restant"] > 0.0:
+			_ligne(boite, "Étude : encore %d s" % ceil(e["temps_restant"]), "ciel_2")
+	elif etat == "maitrisee":
+		_bouton(boite, "Lire la fiche de savoir", func(): ouvrir_fiche(id))
+	_bouton(boite, "Retour à l'arbre", func(): _ouvrir("arbre"))
 
 
 func _remplir_fabriquer(boite: Control) -> void:

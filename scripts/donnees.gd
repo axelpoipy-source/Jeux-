@@ -12,6 +12,7 @@ var recettes: Array = []
 var ressources: Dictionary = {}
 var technologies: Array = []          # ordre de déclaration
 var technologies_par_id: Dictionary = {}
+var branches: Dictionary = {}          # branches de l'arbre des savoirs (data/technologies/branches.json)
 var segments: Array = []
 var segments_par_id: Dictionary = {}
 var fonds: Dictionary = {}            # ciel, couches, brume
@@ -60,7 +61,9 @@ func charger() -> void:
 
 	technologies.clear()
 	technologies_par_id.clear()
+	branches.clear()
 	for d in _lire_dossier("technologies"):
+		branches.merge(d.get("branches", {}))
 		for t in d.get("technologies", []):
 			technologies.append(t)
 			technologies_par_id[t["id"]] = t

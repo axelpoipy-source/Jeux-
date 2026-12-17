@@ -146,3 +146,20 @@ func depuis_dict(d: Dictionary) -> void:
 			for o in etats[id]["progression"]:
 				etats[id]["progression"][o] = int(etats[id]["progression"][o])
 	progression_changee.emit()
+
+
+## Avancement d'un apprentissage, de 0 à 1 : objectifs remplis et temps d'étude écoulé.
+func avancement(id: String) -> float:
+	var t: Dictionary = Donnees.technologies_par_id[id]
+	var e: Dictionary = etats[id]
+	if e["etat"] == MAITRISEE:
+		return 1.0
+	if e["etat"] != EN_APPRENTISSAGE:
+		return 0.0
+	var objectifs: Array = t["apprentissage"].get("objectifs", [])
+	var total := 0.0
+	for o in objectifs:
+		total += min(1.0, float(e["progression"].get(o["id"], 0)) / max(1.0, float(o["quantite"])))
+	var duree := float(t["apprentissage"].get("temps_chercheur", 0))
+	total += 1.0 - (float(e["temps_restant"]) / duree if duree > 0.0 else 0.0)
+	return total / float(objectifs.size() + 1)

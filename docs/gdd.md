@@ -143,3 +143,12 @@ Prises par Claude le 2026-12-17 sur délégation d'Axel (« tu fais tout ») :
 
 - Besoin « Santé » (barre rouge) : il remonte doucement et tombe sous les morsures ; à zéro, le membre meurt. En tribu, une morsure entame l'état de la tribu.
 - Loup (plaines, collines, forêts), ours des cavernes (forêts), lion des cavernes (plaines), hyène (désert). Ils repèrent l'homme de plus loin la nuit, le traquent et le mordent. Le feu les tient à distance ; toucher le prédateur fait crier et agiter les bras : il recule. Aucun ne rôde à moins de 720 px du camp de départ.
+
+## Arbre des savoirs en bulles (17/12, demande d'Axel)
+
+- L'écran des savoirs montre un arbre en branches : une bulle par savoir, reliée à son premier prérequis, avec le pictogramme de sa branche (data/technologies/branches.json). Bulle qui pulse : savoir entrevu, à rechercher ; anneau vert : apprentissage en cours ; bulle pleine : maîtrisé ; « ? » : savoir encore caché dont la branche mère est maîtrisée.
+- Toucher une bulle ouvre sa fiche : ce qui l'a fait naître, coût, objectifs, bouton « Rechercher », puis la fiche de savoir une fois maîtrisé.
+
+## Arrière-plan lointain selon le biome (17/12, demande d'Axel)
+
+- Le plan lointain suit le biome sous la caméra : mesas et dunes au désert, collines boisées en forêt, haute chaîne enneigée dans les collines, montagnes bleutées en plaine. Fondu au changement de biome ; une transition garde le fond précédent (champ `biomes_lointain` des segments lointains).

@@ -757,7 +757,11 @@
         "loin_montagnes_b",
         "loin_plateau_a"
       ],
-      "points_ancrage": []
+      "points_ancrage": [],
+      "biomes_lointain": [
+        "plaine",
+        "riviere"
+      ]
     },
     {
       "id": "loin_montagnes_b",
@@ -777,7 +781,11 @@
         "loin_montagnes_b",
         "loin_plateau_a"
       ],
-      "points_ancrage": []
+      "points_ancrage": [],
+      "biomes_lointain": [
+        "plaine",
+        "riviere"
+      ]
     },
     {
       "id": "loin_plateau_a",
@@ -798,7 +806,72 @@
         "loin_montagnes_b",
         "loin_plateau_a"
       ],
-      "points_ancrage": []
+      "points_ancrage": [],
+      "biomes_lointain": [
+        "plaine",
+        "riviere"
+      ]
+    },
+    {
+      "id": "loin_desert_a",
+      "biome": "universel",
+      "couche": "loin",
+      "largeur_px": 480,
+      "image": "backgrounds/loin_desert_a.png",
+      "bords": {
+        "gauche": "universel",
+        "droit": [
+          "loin_desert_a"
+        ]
+      },
+      "voisins_autorises": [
+        "loin_desert_a"
+      ],
+      "points_ancrage": [],
+      "biomes_lointain": [
+        "desert"
+      ]
+    },
+    {
+      "id": "loin_foret_a",
+      "biome": "universel",
+      "couche": "loin",
+      "largeur_px": 480,
+      "image": "backgrounds/loin_foret_a.png",
+      "bords": {
+        "gauche": "universel",
+        "droit": [
+          "loin_foret_a"
+        ]
+      },
+      "voisins_autorises": [
+        "loin_foret_a"
+      ],
+      "points_ancrage": [],
+      "biomes_lointain": [
+        "foret"
+      ]
+    },
+    {
+      "id": "loin_collines_a",
+      "biome": "universel",
+      "couche": "loin",
+      "largeur_px": 480,
+      "image": "backgrounds/loin_collines_a.png",
+      "bords": {
+        "gauche": "universel",
+        "droit": [
+          "loin_collines_a"
+        ]
+      },
+      "voisins_autorises": [
+        "loin_collines_a"
+      ],
+      "points_ancrage": [],
+      "biomes_lointain": [
+        "collines"
+      ]
     }
-  ]
+  ],
+  "note_lointain": "biomes_lointain : biomes où ce fond lointain s'affiche. Le lointain suit le biome du personnage (fondu à chaque changement ; une transition garde le fond précédent)."
 }

@@ -20,6 +20,9 @@ var _sol: Node2D
 var _eau: Node2D
 var _etoiles: Sprite2D
 var _loin: Node2D
+var _lointains: Dictionary = {}     # id de segment lointain -> Parallax2D
+var _lointain_de: Dictionary = {}    # biome -> id de segment lointain
+var _lointain_actuel := ""
 var _milieu: Node2D
 var _cadrage: Node2D
 
@@ -113,18 +116,45 @@ func _construire_fonds() -> void:
 	add_child(ciel)
 
 	var couches: Dictionary = Donnees.fonds.get("couches", {})
-	# couche lointaine : sa propre séquence de segments
-	var loin := Parallax2D.new()
-	loin.scroll_scale = Vector2(couches.get("loin", {}).get("defilement", 0.2), 1)
+	# couche lointaine : un fond par biome (collines, dunes, forêts au loin), qui suit le biome
+	# où se trouve le personnage ; fondu d'un fond à l'autre au changement de biome.
+	var loin := Node2D.new()
+	loin.name = "Lointain"
 	loin.z_index = -20
-	for i in desc["loin"].size():
-		var s := Sprite2D.new()
-		s.texture = Donnees.texture(Donnees.segments_par_id[desc["loin"][i]]["image"])
-		s.centered = false
-		s.position = Vector2((i - 1) * 480, 0)
-		loin.add_child(s)
 	add_child(loin)
 	_loin = loin
+	_lointains.clear()
+	_lointain_de.clear()
+	var par_biome := {}
+	for sg in Donnees.segments:
+		if sg["couche"] != "loin":
+			continue
+		for b in sg.get("biomes_lointain", []):
+			if not par_biome.has(b):
+				par_biome[b] = []
+			par_biome[b].append(sg["id"])
+	for b in par_biome:
+		var ids: Array = par_biome[b]
+		var id: String = ids[hash([desc["graine"], b, "lointain"]) % ids.size()]
+		_lointain_de[b] = id
+		if _lointains.has(id):
+			continue
+		var p := Parallax2D.new()
+		p.scroll_scale = Vector2(couches.get("loin", {}).get("defilement", 0.2), 1)
+		p.repeat_size = Vector2(480, 0)
+		p.repeat_times = 3
+		var sp := Sprite2D.new()
+		sp.texture = Donnees.texture(Donnees.segments_par_id[id]["image"])
+		sp.centered = false
+		p.add_child(sp)
+		p.modulate.a = 0.0
+		loin.add_child(p)
+		_lointains[id] = p
+	_lointain_actuel = _lointain_de.get(_biome_sol(float(desc.get("camp_x", 0))), "")
+	if _lointain_actuel == "" and not _lointain_de.is_empty():
+		_lointain_actuel = _lointain_de.values()[0]
+	if _lointains.has(_lointain_actuel):
+		_lointains[_lointain_actuel].modulate.a = 1.0
 
 	# couche principale : les segments assemblés du monde, alignés sur le sol
 	var milieu := Parallax2D.new()
@@ -276,9 +306,23 @@ func _dessiner_eau() -> void:
 			x += 2.0
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	if _eau:
 		_eau.queue_redraw()
+	_suivre_lointain(delta)
+
+
+## Le lointain suit le biome sous la caméra ; une transition garde le fond précédent.
+func _suivre_lointain(delta: float) -> void:
+	var cam := get_viewport().get_camera_2d()
+	if cam == null or _lointains.is_empty():
+		return
+	var b := _biome_sol(cam.get_screen_center_position().x)
+	if _lointain_de.has(b):
+		_lointain_actuel = _lointain_de[b]
+	for id in _lointains:
+		var p: Parallax2D = _lointains[id]
+		p.modulate.a = move_toward(p.modulate.a, 1.0 if id == _lointain_actuel else 0.0, delta * 0.8)
 
 
 # ------------------------------------------------------------------ objets
