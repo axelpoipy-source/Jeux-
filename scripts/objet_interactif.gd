@@ -63,13 +63,15 @@ func rect_clic() -> Rect2:
 	return Rect2(global_position.x - t.x / 2 - marge, global_position.y - t.y - marge, t.x + 2 * marge, t.y + 2 * marge)
 
 
-## Appelé quand le personnage a fini le geste.
-func agir() -> void:
+## Appelé quand le membre acteur_id a fini le geste.
+func agir(acteur_id: int) -> void:
 	if not est_interactif() or not verifier()["ok"]:
 		return
 	Etat.retirer(def.get("cout", {}))
 	Etat.ajouter(def.get("ressource", {}))
-	Etat.appliquer_besoins(def.get("effet_besoins", {}))
+	Etat.appliquer_besoins(def.get("effet_besoins", {}), acteur_id)
+	if def.get("recrue", false):
+		_recruter()
 	if def.has("prolongation_s"):
 		vie += float(def["prolongation_s"]) * Technologies.modificateur(def.get("modificateur_duree", ""))
 	if def.has("ressource"):
@@ -81,6 +83,16 @@ func agir() -> void:
 		usages += 1
 		if usages >= int(ep.get("apres_usages", 1)):
 			_epuiser(true)
+
+
+func _recruter() -> void:
+	var r: Dictionary = Donnees.population["rencontre"]
+	if Etat.moyenne_besoins() >= float(r["besoins_min"]):
+		monde.position_arrivee = position.x
+		var id := Etat.ajouter_membre(-1)
+		Etat.dire(r["message_accueil"] % Etat.membre(id)["nom"])
+	else:
+		Etat.dire(r["message_refus"] % "L'inconnu")
 
 
 func _epuiser(nouvelle_trace: bool) -> void:

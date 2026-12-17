@@ -21,7 +21,7 @@ func _process(_delta: float) -> bool:
 	if _n == 3 and _args.size() > 1:
 		_partie.nouvelle_partie(int(_args[1]))
 	if _n == 8 and _args.size() > 2:
-		_partie.humain.configurer(_partie.monde, float(_args[2]))
+		_partie.humain.placer(float(_args[2]))
 	if _n == 10 and _args.size() > 3:
 		_partie.hud.basculer(_args[3])
 	if _n == 40:

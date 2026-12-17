@@ -63,35 +63,35 @@ def sauver(img, chemin):
 
 
 # ---------------------------------------------------------------- personnage
-def humain():
+def humain(fichier="sprites/humain.png", cheveux="nuit_2", tunique="terre_2", ombre="terre_1", bas_tunique="terre_3", enfant=False):
     W = 32
     img = nouvelle(W * 6, W * 3)
     # (décalage jambe avant, jambe arrière, balancement bras, rebond)
     marche = [(2, -2, 2, 0), (1, -1, 1, -1), (0, 0, 0, 0), (-2, 2, -2, 0), (-1, 1, -1, -1), (0, 0, 0, 0)]
+    # un enfant : jambes et buste plus courts, tête de même taille
+    dj = 3 if enfant else 0      # raccourcit les jambes
+    dt = 3 if enfant else 0      # raccourcit le buste
+    dy = dj + dt                 # abaisse le haut du corps
 
     def corps(ox, oy, ja, jb, bras, rebond, penche=0, bras_avant=0):
         b = rebond
-        # jambes
-        rect(img, 13 + jb, 24 + b, 14 + jb, 30, "terre_1", ox, oy)
-        rect(img, 17 + ja, 24 + b, 18 + ja, 30, "terre_2", ox, oy)
+        rect(img, 13 + jb, 24 + b + dj, 14 + jb, 30, ombre if enfant else "terre_1", ox, oy)
+        rect(img, 17 + ja, 24 + b + dj, 18 + ja, 30, "terre_2", ox, oy)
         px(img, 19 + ja, 30, "terre_2", ox, oy)
         px(img, 15 + jb, 30, "terre_1", ox, oy)
-        # tunique de peau
-        t = 14 + b + penche
-        rect(img, 12, t, 19, 23 + b, "terre_2", ox, oy)
-        rect(img, 18, t, 19, 23 + b, "terre_1", ox, oy)
-        rect(img, 12, 22 + b, 19, 23 + b, "terre_3", ox, oy)
-        # bras arrière puis avant
-        rect(img, 11, t + 1 - bras // 2, 11, t + 6 - bras // 2, "terre_3", ox, oy)
+        t = 14 + b + penche + dy
+        rect(img, 12, t, 19, 23 + b + dj, tunique, ox, oy)
+        rect(img, 18, t, 19, 23 + b + dj, ombre, ox, oy)
+        rect(img, 12, 22 + b + dj, 19, 23 + b + dj, bas_tunique, ox, oy)
+        rect(img, 11, t + 1 - bras // 2, 11, t + 5 - bras // 2 - (1 if enfant else -1), "terre_3", ox, oy)
         if bras_avant:
             rect(img, 20, t + 2, 20 + bras_avant, t + 3, "terre_4", ox, oy)
         else:
-            rect(img, 20, t + 1 + bras // 2, 20, t + 6 + bras // 2, "terre_4", ox, oy)
-        # tête
-        h = 6 + b + penche
+            rect(img, 20, t + 1 + bras // 2, 20, t + 5 + bras // 2 - (1 if enfant else -1), "terre_4", ox, oy)
+        h = 6 + b + penche + dy
         rect(img, 13, h, 19, h + 7, "terre_4", ox, oy)
-        rect(img, 12, h, 19, h + 2, "nuit_2", ox, oy)
-        rect(img, 12, h, 13, h + 6, "nuit_2", ox, oy)
+        rect(img, 12, h, 19, h + 2, cheveux, ox, oy)
+        rect(img, 12, h, 13, h + 6, cheveux, ox, oy)
         px(img, 18, h + 4, "nuit_1", ox, oy)
         px(img, 19, h + 6, "terre_3", ox, oy)
 
@@ -104,7 +104,32 @@ def humain():
     for ligne in range(3):
         for col in range(6):
             contour(img, col * W, ligne * W, W, W)
-    sauver(img, "sprites/humain.png")
+    sauver(img, fichier)
+
+
+def tribu():
+    humain()
+    humain("sprites/humain_b.png", cheveux="terre_3", tunique="terre_3", ombre="terre_2", bas_tunique="terre_4")
+    humain("sprites/humain_c.png", cheveux="terre_1", tunique="vegetation_2", ombre="vegetation_1", bas_tunique="terre_2")
+    humain("sprites/enfant.png", cheveux="nuit_2", tunique="terre_3", ombre="terre_2", bas_tunique="terre_4", enfant=True)
+
+
+def etranger():
+    """L'inconnu rencontré en exploration : silhouette assise près d'un petit feu de braises."""
+    W = 32
+    img = nouvelle(W * 2, W)
+    for f in range(2):
+        ox = f * W
+        rect(img, 10, 24, 19, 30, "terre_1", ox)          # jambes repliées
+        rect(img, 11, 15, 18, 24, "pierre_1", ox)         # cape grise
+        rect(img, 17, 15, 18, 24, "nuit_2", ox)
+        rect(img, 12, 7 + f, 18, 14, "terre_4", ox)       # tête qui oscille
+        rect(img, 11, 7 + f, 18, 9 + f, "terre_1", ox)
+        px(img, 17, 11 + f, "nuit_1", ox)
+        rect(img, 22, 29, 27, 30, "terre_1", ox)          # bâton posé
+        px(img, 24 + f, 28, "pierre_2", ox)               # fumée froide
+        contour(img, ox, 0, W, W)
+    sauver(img, "sprites/etranger.png")
 
 
 # ---------------------------------------------------------------- objets
@@ -260,6 +285,14 @@ def props():
         rect(img, x, 4, x + 2, 7, "pierre_1")
         px(img, x, 4, "pierre_2")
     sauver(img, "props/foyer_pierres.png")
+
+    img = nouvelle(32, 8)
+    rect(img, 6, 4, 21, 6, "terre_2")
+    rect(img, 22, 3, 26, 6, "terre_4")
+    rect(img, 22, 3, 26, 4, "nuit_2")
+    rect(img, 3, 6, 6, 7, "terre_1")
+    contour(img, 0, 0, 32, 8)
+    sauver(img, "props/corps.png")
 
     # décor : versions désaturées, sans contour (règle du plan d'interaction)
     img = nouvelle(32, 24)
@@ -431,7 +464,8 @@ def interface():
 
 
 if __name__ == "__main__":
-    humain()
+    tribu()
+    etranger()
     silex()
     branches()
     arbre()

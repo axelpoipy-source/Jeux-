@@ -12,6 +12,7 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 | 2026-12-17 | Étude | Le temps d'étude d'une technologie avance en arrière-plan : le seul humain n'est pas immobilisé. | Affecter un chercheur quand la tribu aura plusieurs membres (phase 2). |
 | 2026-12-17 | Objectifs JSON | Les objectifs sont des objets `{id, libelle, evenement, quantite}` et non de simples chaînes comme dans l'annexe B. | Mettre l'annexe B à jour si Axel valide ce format. |
 | 2026-12-17 | Temps | Pas de saisons ni de cycle jour-nuit ; repousses et traces comptées en secondes. | Saisons et jour-nuit en phase 2 (monde réactif). |
+| 2026-12-17 | Tribu | Les membres autonomes boivent, mangent et flânent près du camp, mais ne travaillent pas seuls. | Tâches assignables (cueillir, couper, chasser) en phase 2. |
 | 2026-12-17 | Faune | Les lapins ne réapparaissent pas ; ils errent sans fuir. | Réapparition par le seed et état « fuite » en phase 2. |
 | 2026-12-17 | Fonds | Pas de couche de cadrage au premier plan. | L'ajouter en phase 2 avec la banque de fonds étendue. |
 | 2026-12-17 | Exports | Préréglages Windows, Linux, Web et Android écrits mais jamais exportés ici (modèles d'export non installés) ; Android sans clé de signature. | Tester chaque export ; créer la clé de signature Play Store (à garder hors du dépôt). |

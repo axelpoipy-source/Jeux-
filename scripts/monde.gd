@@ -10,6 +10,7 @@ var objets: Array = []          # objets générés, par index
 var places: Array = []          # objets posés par le joueur (feux)
 var traces: Node2D = null
 var largeur := 0
+var position_arrivee := NAN    # où apparaît le prochain membre recruté
 
 var _decor: Node2D
 var _jeu: Node2D
@@ -189,6 +190,15 @@ func objet_proche(x: float, portee: float) -> Node:
 			var dx: float = abs(o.position.x - x)
 			if dx <= dist:
 				dist = dx
+				meilleur = o
+	return meilleur
+
+
+func objet_type_proche(id: String, x: float) -> Node:
+	var meilleur: Node = null
+	for o in tous_les_objets():
+		if is_instance_valid(o) and o.def["id"] == id and o.est_interactif():
+			if meilleur == null or abs(o.position.x - x) < abs(meilleur.position.x - x):
 				meilleur = o
 	return meilleur
 

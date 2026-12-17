@@ -291,6 +291,33 @@
           }
         }
       }
+    },
+    {
+      "id": "etranger",
+      "nom": "inconnu",
+      "plan": "jeu",
+      "sprite": {
+        "feuille": "sprites/etranger.png",
+        "cadre": [
+          32,
+          32
+        ],
+        "animations": {
+          "boucle": {
+            "ligne": 0,
+            "frames": 2,
+            "fps": 1
+          }
+        }
+      },
+      "action": "rencontrer",
+      "libelle_action": "Aller à la rencontre de l'inconnu",
+      "duree_usage": 2.0,
+      "recrue": true,
+      "evenement": "rencontre",
+      "epuisement": {
+        "apres_usages": 1
+      }
     }
   ],
   "personnage": {
@@ -319,6 +346,9 @@
       }
     },
     "vitesse_px_s": 56,
-    "portee_action_px": 22
+    "portee_action_px": 22,
+    "autonome": {
+      "vitesse_facteur": 0.8
+    }
   }
 }

@@ -45,7 +45,7 @@ func agir_sur_type(id: String) -> bool:
 				meilleur = o
 	if meilleur == null:
 		return false
-	p.humain.configurer(p.monde, meilleur.position.x - 6)
+	p.humain.placer(meilleur.position.x - 6)
 	p.agir_sur(meilleur)
 	await attendre_geste()
 	return true
@@ -96,7 +96,7 @@ func _jouer() -> void:
 	await recette("allumer_feu")
 	await agir_sur_type("lapin")
 	verifier(E.quantite("viande_crue") >= 1, "lapin chassé")
-	p.humain.configurer(p.monde, p.monde.places[-1].position.x)
+	p.humain.placer(p.monde.places[-1].position.x)
 	await recette("cuire_viande")
 	verifier(E.quantite("viande_cuite") == 1, "viande cuite au feu")
 	while T.etat("maitrise_feu") != "maitrisee":
@@ -105,11 +105,11 @@ func _jouer() -> void:
 	await attendre(2)
 	p.hud.fermer_panneau()
 
-	var avant: float = E.besoins["nourriture"]
+	var avant: float = E.membres[0]["besoins"]["nourriture"]
 	p.manger()
-	verifier(E.besoins["nourriture"] > avant, "manger la viande cuite nourrit")
+	verifier(E.membres[0]["besoins"]["nourriture"] > avant, "manger la viande cuite nourrit")
 	await agir_sur_type("point_eau")
-	verifier(E.besoins["eau"] >= 99.0, "boire à la rivière")
+	verifier(E.membres[0]["besoins"]["eau"] >= 99.0, "boire à la rivière")
 	verifier(E.vivant, "l'humain a survécu (%d s de jeu)" % int(E.temps_jeu))
 
 	p.sauvegarder()

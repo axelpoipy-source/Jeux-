@@ -200,7 +200,8 @@ static func _peupler(rng: RandomNumberGenerator, monde: Dictionary, d: Node) -> 
 	var depart := int(gen["segment_depart"])
 	for g in gen.get("garanties", []):
 		var rayon := int(g["rayon_segments"])
-		var biomes_ok := []
+		var dmin := int(g.get("distance_min_segments", 0))
+		var biomes_ok: Array = g.get("biomes", []).duplicate()
 		for r in d.peuplement:
 			for o in r["objets"]:
 				if o["id"] == g["objet"] and r["tag"] == "interactif":
@@ -209,6 +210,8 @@ static func _peupler(rng: RandomNumberGenerator, monde: Dictionary, d: Node) -> 
 		while _compter(objets, g["objet"], depart, rayon) < int(g["minimum"]) and essais < 200:
 			essais += 1
 			var i := rng.randi_range(max(0, depart - rayon), min(seq.size() - 1, depart + rayon))
+			if abs(i - depart) < dmin:
+				continue
 			if not (d.segments_par_id[seq[i]]["biome"] in biomes_ok):
 				continue
 			var x := i * 480 + rng.randi_range(24, 456)

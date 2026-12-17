@@ -20,6 +20,7 @@ var generation: Dictionary = {}
 var peuplement: Array = []
 var traces: Dictionary = {}
 var besoins: Array = []
+var population: Dictionary = {}
 var controles: Dictionary = {}
 var erreurs: Array = []
 
@@ -78,6 +79,7 @@ func charger() -> void:
 	for d in _lire_dossier("traces"):
 		traces.merge(d.get("traces", {}))
 	besoins = _lire(RACINE + "besoins.json").get("besoins", [])
+	population = _lire(RACINE + "population.json")
 	controles = _lire(RACINE + "controles.json").get("actions", {})
 	_installer_controles()
 

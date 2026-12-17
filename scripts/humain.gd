@@ -1,33 +1,70 @@
 extends Node2D
-## Le personnage : marche sur la bande de sol, joue ses animations à états (idle, marche, action)
-## et exécute les gestes demandés (agir sur un objet, fabriquer une recette).
+## Un membre de la tribu : marche sur la bande de sol, joue ses animations à états
+## (idle, marche, action) et exécute des gestes. Le membre sélectionné obéit au joueur ;
+## les autres vivent seuls (boire, manger, rester près du camp) selon data/population.json.
 
 signal geste_termine
 
+var membre_id := 0
 var monde: Node = null
+var partie: Node = null
 var sprite: AnimatedSprite2D = null
 var vitesse := 56.0
 var portee := 22.0
+var selectionne := false : set = _set_selectionne
 
 var cible_x := NAN
 var cible_objet: Node = null
 var _geste_restant := 0.0
 var _geste_fin: Callable
 var _ombre: Color
+var _marque: Color
+var _rng := RandomNumberGenerator.new()
+var _reflexion := 0.0
+var _enfant := false
 
 
-func configurer(m: Node, x: float) -> void:
+func configurer(m: Node, p: Node, id: int, x: float) -> void:
 	monde = m
-	var p: Dictionary = Donnees.personnage
-	vitesse = float(p.get("vitesse_px_s", 56))
-	portee = float(p.get("portee_action_px", 22))
-	if sprite == null:
-		sprite = FabriqueSprites.creer(p["sprite"])
-		add_child(sprite)
+	partie = p
+	membre_id = id
+	var perso: Dictionary = Donnees.personnage
+	vitesse = float(perso.get("vitesse_px_s", 56))
+	portee = float(perso.get("portee_action_px", 22))
 	_ombre = Donnees.couleur("nuit_1")
+	_marque = Donnees.couleur("ciel_4")
+	_rng.seed = hash([Etat.graine, "autonomie", id])
 	z_index = 4
 	position = Vector2(round(x), round(monde.hauteur_sol(x)))
+	mettre_a_jour_apparence()
 	annuler()
+
+
+func mettre_a_jour_apparence() -> void:
+	var m := Etat.membre(membre_id)
+	if m.is_empty():
+		return
+	var enfant := not Etat.est_adulte(m)
+	if sprite != null and enfant == _enfant:
+		return
+	_enfant = enfant
+	var pop: Dictionary = Donnees.population
+	var decl: Dictionary = Donnees.personnage["sprite"].duplicate(true)
+	decl["feuille"] = pop["variante_enfant"] if enfant else pop["variantes"][int(m["variante"]) % pop["variantes"].size()]
+	if sprite:
+		sprite.queue_free()
+	sprite = FabriqueSprites.creer(decl)
+	add_child(sprite)
+
+
+func placer(x: float) -> void:
+	annuler()
+	position = Vector2(round(x), round(monde.hauteur_sol(x)))
+
+
+func peut_travailler() -> bool:
+	var m := Etat.membre(membre_id)
+	return not m.is_empty() and Etat.est_adulte(m)
 
 
 func occupe() -> bool:
@@ -64,7 +101,7 @@ func geste(duree: float, fin: Callable, vers_x: float = NAN) -> void:
 
 
 func _process(delta: float) -> void:
-	if monde == null:
+	if monde == null or sprite == null:
 		return
 	if occupe():
 		_geste_restant -= delta
@@ -78,11 +115,17 @@ func _process(delta: float) -> void:
 			geste_termine.emit()
 		return
 
-	var dir := Input.get_axis("gauche", "droite") if InputMap.has_action("gauche") else 0.0
-	if dir != 0.0:
-		annuler()
-		_deplacer(dir * vitesse * delta)
-		return
+	if selectionne:
+		var dir := Input.get_axis("gauche", "droite") if InputMap.has_action("gauche") else 0.0
+		if dir != 0.0:
+			annuler()
+			_deplacer(dir * vitesse * delta)
+			return
+	elif is_nan(cible_x):
+		_reflexion -= delta
+		if _reflexion <= 0.0:
+			_reflexion = _rng.randf_range(1.0, 3.0)
+			_decider()
 
 	if cible_objet != null and (not is_instance_valid(cible_objet) or not cible_objet.est_interactif()):
 		annuler()
@@ -94,12 +137,35 @@ func _process(delta: float) -> void:
 			annuler()
 			sprite.play("idle")
 			if o != null:
-				get_parent().agir_sur(o)
+				partie.agir_sur(o, self)
 		else:
-			_deplacer(sign(dx) * min(abs(dx), vitesse * delta))
+			var v := vitesse * (1.0 if selectionne else float(Donnees.personnage.get("autonome", {}).get("vitesse_facteur", 1.0)))
+			_deplacer(sign(dx) * min(abs(dx), v * delta))
 		return
 	if sprite.animation != "idle":
 		sprite.play("idle")
+
+
+## Comportement autonome : boire, manger, puis flâner près du camp.
+func _decider() -> void:
+	var m := Etat.membre(membre_id)
+	if m.is_empty():
+		return
+	var auto: Dictionary = Donnees.population["autonomie"]
+	if m["besoins"].get("eau", 100.0) < float(auto["boire_sous"]):
+		var eau: Node = monde.objet_type_proche("point_eau", position.x)
+		if eau:
+			aller_agir(eau)
+			return
+	if m["besoins"].get("nourriture", 100.0) < float(auto["manger_sous"]):
+		var nom := Etat.manger(membre_id)
+		if nom != "":
+			geste(1.0, Callable())
+			return
+	var camp: float = partie.position_camp()
+	var r := float(auto["rayon_errance_px"])
+	if abs(position.x - camp) > r or _rng.randf() < 0.3:
+		aller_vers(camp + _rng.randf_range(-r, r))
 
 
 func _deplacer(dx: float) -> void:
@@ -108,9 +174,21 @@ func _deplacer(dx: float) -> void:
 	if sprite.animation != "marche":
 		sprite.play("marche")
 	position = Vector2(x, round(monde.hauteur_sol(x)))
+
+
+func _set_selectionne(v: bool) -> void:
+	selectionne = v
+	if v:
+		annuler()
 	queue_redraw()
 
 
+func rect_clic() -> Rect2:
+	return Rect2(global_position.x - 9, global_position.y - 28, 18, 30)
+
+
 func _draw() -> void:
-	# ombre portée au sol, aux pieds
+	# ombre portée au sol, et marque du membre sélectionné
 	draw_rect(Rect2(-5, 0, 10, 1), _ombre)
+	if selectionne:
+		draw_rect(Rect2(-6, 2, 12, 1), _marque)

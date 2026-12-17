@@ -9,7 +9,8 @@ const VITESSES := [1.0, 2.0, 4.0]
 const SAUVEGARDE_AUTO_S := 60.0
 
 var monde: Node2D
-var humain: Node2D
+var humain: Node2D                  # membre sélectionné
+var humains: Dictionary = {}        # id de membre -> noeud
 var camera: Camera2D
 var hud: CanvasLayer
 var vitesse_index := 0
@@ -22,6 +23,8 @@ func _ready() -> void:
 	add_child(hud)
 	hud.partie = self
 	Etat.mort.connect(_sur_mort)
+	Etat.membre_arrive.connect(_sur_arrivee)
+	Etat.membre_mort.connect(_sur_deces)
 	Technologies.technologie_maitrisee.connect(_sur_maitrise)
 	var sauvegarde := Etat.lire_sauvegarde()
 	if sauvegarde.is_empty():
@@ -43,10 +46,10 @@ func _construire(graine: int) -> void:
 	add_child(monde)
 	move_child(monde, 0)
 	monde.construire(desc)
-	humain = ScHumain.instantiate()
-	monde.add_child(humain)
+	humains.clear()
+	humain = null
 	camera = Camera2D.new()
-	humain.add_child(camera)
+	monde.add_child(camera)
 	camera.limit_left = 0
 	camera.limit_right = monde.largeur
 	camera.limit_top = 0
@@ -56,8 +59,71 @@ func _construire(graine: int) -> void:
 
 
 func _cadrer() -> void:
-	# la caméra suit le personnage en x et garde l'horizon fixe
-	camera.position = Vector2(0, 135 - humain.position.y)
+	# la caméra suit le membre sélectionné en x et garde l'horizon fixe
+	if humain:
+		camera.position = Vector2(round(humain.position.x), 135)
+
+
+func _creer_humain(id: int, x: float) -> Node2D:
+	var h := ScHumain.instantiate()
+	monde.add_child(h)
+	h.configurer(monde, self, id, x)
+	humains[id] = h
+	return h
+
+
+func selectionner(h: Node2D) -> void:
+	if h == null:
+		return
+	if humain and is_instance_valid(humain):
+		humain.selectionne = false
+	humain = h
+	humain.selectionne = true
+
+
+func selectionner_suivant() -> void:
+	var ids := humains.keys()
+	if ids.is_empty():
+		return
+	ids.sort()
+	var i := ids.find(humain.membre_id) if humain else -1
+	selectionner(humains[ids[(i + 1) % ids.size()]])
+
+
+func position_camp() -> float:
+	for o in monde.places:
+		if is_instance_valid(o) and o.def["id"] == "feu_camp":
+			return o.position.x
+	return float(monde.desc["camp_x"])
+
+
+func _sur_arrivee(id: int) -> void:
+	if monde == null or humains.has(id):
+		return
+	var x: float = monde.position_arrivee if not is_nan(monde.position_arrivee) else position_camp()
+	monde.position_arrivee = NAN
+	_creer_humain(id, x)
+	signaler_tribu()
+
+
+func _sur_deces(id: int, _cause: String) -> void:
+	if not humains.has(id):
+		return
+	var h: Node2D = humains[id]
+	humains.erase(id)
+	var x := h.position.x
+	h.queue_free()
+	if monde:
+		monde.traces.ajouter("corps", x)
+	if h == humain:
+		humain = null
+		selectionner_suivant()
+	signaler_tribu()
+
+
+func signaler_tribu() -> void:
+	if hud:
+		hud.maj_tribu()
 
 
 func _process(delta: float) -> void:
@@ -69,18 +135,25 @@ func _process(delta: float) -> void:
 
 
 # ------------------------------------------------------------------ actions
-func agir_sur(o: Node) -> void:
-	if not is_instance_valid(o) or not o.est_interactif():
+func agir_sur(o: Node, h: Node2D = null) -> void:
+	if h == null:
+		h = humain
+	if h == null or not is_instance_valid(o) or not o.est_interactif():
+		return
+	if not h.peut_travailler() and o.def.get("action") != "boire":
+		Etat.dire("Un enfant ne peut pas encore faire cela.")
 		return
 	var v: Dictionary = o.verifier()
 	if not v["ok"]:
-		Etat.dire(v["raison"])
+		if h == humain:
+			Etat.dire(v["raison"])
 		return
-	humain.geste(float(o.def.get("duree_usage", 1.0)), o.agir, o.position.x)
+	var id: int = h.membre_id
+	h.geste(float(o.def.get("duree_usage", 1.0)), func(): o.agir(id), o.position.x)
 
 
 func agir_le_plus_proche() -> void:
-	if humain.occupe():
+	if humain == null or humain.occupe():
 		return
 	var o = monde.objet_proche(humain.position.x, humain.portee)
 	if o:
@@ -88,6 +161,13 @@ func agir_le_plus_proche() -> void:
 
 
 func toucher_monde(point: Vector2) -> void:
+	if humain == null:
+		return
+	for h in humains.values():
+		if h != humain and h.rect_clic().has_point(point):
+			selectionner(h)
+			hud.maj_tribu()
+			return
 	if humain.occupe():
 		return
 	var o = monde.objet_sous(point)
@@ -117,7 +197,10 @@ func verifier_recette(r: Dictionary) -> Dictionary:
 
 
 func fabriquer(r: Dictionary) -> void:
-	if humain.occupe():
+	if humain == null or humain.occupe():
+		return
+	if not humain.peut_travailler():
+		Etat.dire("Un enfant ne peut pas encore faire cela.")
 		return
 	var v := verifier_recette(r)
 	if not v["ok"]:
@@ -139,7 +222,9 @@ func _terminer_recette(r: Dictionary) -> void:
 
 
 func manger() -> void:
-	var nom := Etat.manger()
+	if humain == null:
+		return
+	var nom := Etat.manger(humain.membre_id)
 	Etat.dire("Mangé : " + nom if nom != "" else "Rien à manger dans le stock.")
 
 
@@ -147,7 +232,7 @@ func _sur_maitrise(id: String) -> void:
 	var t: Dictionary = Donnees.technologies_par_id[id]
 	var trace = t.get("effets", {}).get("trace")
 	if trace and monde:
-		monde.traces.ajouter(trace, monde.desc["camp_x"] + 20)
+		monde.traces.ajouter(trace, position_camp() + 20)
 	hud.ouvrir_fiche(id)
 
 
@@ -168,9 +253,16 @@ func sauvegarder() -> void:
 	if not Etat.vivant or monde == null:
 		return
 	var c := {"etat": Etat.vers_dict(), "technologies": Technologies.vers_dict(),
-		"monde": monde.vers_dict(), "humain_x": humain.position.x}
+		"monde": monde.vers_dict(), "positions": _positions(), "selection": humain.membre_id if humain else 0}
 	if Etat.ecrire_sauvegarde(c):
 		Etat.dire("Partie sauvegardée.")
+
+
+func _positions() -> Dictionary:
+	var p := {}
+	for id in humains:
+		p[str(id)] = humains[id].position.x
+	return p
 
 
 func charger(c: Dictionary = {}) -> void:
@@ -184,7 +276,10 @@ func charger(c: Dictionary = {}) -> void:
 	Technologies.depuis_dict(c["technologies"])
 	await _construire(Etat.graine)
 	monde.depuis_dict(c["monde"])
-	humain.configurer(monde, float(c["humain_x"]))
+	for m in Etat.membres:
+		_creer_humain(m["id"], float(c["positions"].get(str(m["id"]), monde.desc["camp_x"])))
+	selectionner(humains.get(int(c.get("selection", 0)), humains.values()[0]))
+	signaler_tribu()
 	_cadrer()
 	hud.initialiser()
 	Etat.dire("Partie reprise (graine %d)." % Etat.graine)
@@ -216,7 +311,10 @@ func _construire_et_lancer(g: int) -> void:
 	Etat.nouvelle_partie(g)
 	Technologies.reinitialiser()
 	await _construire(g)
-	humain.configurer(monde, monde.desc["camp_x"])
+	for m in Etat.membres:
+		_creer_humain(m["id"], monde.desc["camp_x"])
+	selectionner(humains.values()[0])
+	signaler_tribu()
 	_cadrer()
 	hud.initialiser()
 	Etat.dire("Graine %d. Un humain seul, à l'aube." % g)

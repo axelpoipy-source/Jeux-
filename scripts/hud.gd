@@ -8,6 +8,7 @@ var partie: Node = null
 var _racine: Control
 var _besoins: Control
 var _stock: Label
+var _tribu: Label
 var _messages: VBoxContainer
 var _invite: Label
 var _boutons: HBoxContainer
@@ -41,6 +42,12 @@ func _ready() -> void:
 	_stock.size = Vector2(300, 12)
 	_stock.add_theme_font_size_override("font_size", 10)
 	_racine.add_child(_stock)
+
+	_tribu = Label.new()
+	_tribu.position = Vector2(6, 40)
+	_tribu.size = Vector2(300, 12)
+	_tribu.add_theme_color_override("font_color", Donnees.couleur("ciel_3"))
+	_racine.add_child(_tribu)
 
 	_boutons = HBoxContainer.new()
 	_boutons.set_anchors_preset(Control.PRESET_TOP_RIGHT)
@@ -140,10 +147,13 @@ func _clignoter_bouton(i: int) -> void:
 # ------------------------------------------------------------------ affichage permanent
 func _dessiner_besoins() -> void:
 	var y := 0.0
+	if partie == null or partie.humain == null:
+		return
+	var besoins: Dictionary = Etat.membre(partie.humain.membre_id).get("besoins", {})
 	for b in Donnees.besoins:
 		var id: String = b["id"]
-		var v: float = Etat.besoins.get(id, 0.0) / float(b["max"])
-		var alerte: bool = Etat.besoins.get(id, 0.0) <= float(b.get("seuil_alerte", 0))
+		var v: float = besoins.get(id, 0.0) / float(b["max"])
+		var alerte: bool = besoins.get(id, 0.0) <= float(b.get("seuil_alerte", 0))
 		var police := ThemeDB.fallback_font
 		_besoins.draw_string(police, Vector2(0, y + 8), b["nom"], HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Donnees.couleur("ciel_4"))
 		_besoins.draw_rect(Rect2(58, y + 2, 42, 6), Donnees.couleur("nuit_1"))
@@ -161,6 +171,16 @@ func _maj_stock() -> void:
 	for id in ids:
 		parts.append("%s %d" % [Donnees.nom_ressource(id), Etat.inventaire[id]])
 	_stock.text = "  ·  ".join(parts) if parts.size() > 0 else "Rien en main"
+
+
+func maj_tribu() -> void:
+	if partie == null or partie.humain == null:
+		_tribu.text = ""
+		return
+	var m := Etat.membre(partie.humain.membre_id)
+	var age := int(Etat.age(m))
+	var suffixe := " · Tab ou toucher : changer" if Etat.membres.size() > 1 else ""
+	_tribu.text = "%s, %d ans · tribu de %d%s" % [m.get("nom", "?"), age, Etat.membres.size(), suffixe]
 
 
 func _maj_vitesse() -> void:
@@ -188,6 +208,8 @@ func marquer_cible(o: Node) -> void:
 
 func _process(_delta: float) -> void:
 	_besoins.queue_redraw()
+	if Engine.get_process_frames() % 30 == 0:
+		maj_tribu()
 	if partie == null or partie.humain == null or partie.monde == null:
 		return
 	var h: Node = partie.humain
@@ -240,6 +262,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	elif event.is_action("agir"):
 		partie.agir_le_plus_proche()
+	elif event.is_action("suivant"):
+		partie.selectionner_suivant()
+		maj_tribu()
 	elif event.is_action("manger"):
 		partie.manger()
 	elif event.is_action("vitesse"):
@@ -443,7 +468,7 @@ func _remplir_defaite(boite: Control, cause) -> void:
 	for t in Donnees.technologies:
 		if Technologies.etat(t["id"]) == "maitrisee":
 			maitrisees += 1
-	_ligne(boite, "Cause : manque de %s." % cause, "ciel_3", 220)
+	_ligne(boite, "Le dernier membre de la tribu est mort de manque de %s." % cause, "ciel_3", 220)
 	_ligne(boite, "Survie : %d min %02d s · Savoirs maîtrisés : %d" % [int(Etat.temps_jeu) / 60, int(Etat.temps_jeu) % 60, maitrisees], "ciel_4", 220)
 	_bouton(boite, "Nouvelle tentative", func(): fermer_panneau(); partie.nouvelle_tentative(false))
 	_bouton(boite, "Rejouer le même monde", func(): fermer_panneau(); partie.nouvelle_tentative(true))

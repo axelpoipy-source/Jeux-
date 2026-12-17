@@ -17,6 +17,12 @@
       "ancrage": "gue",
       "distance_min_segments": 1,
       "distance_max_segments": 3
+    },
+    {
+      "id": "rencontre",
+      "objet": "etranger",
+      "distance_min_segments": 3,
+      "distance_max_segments": 8
     }
   ],
   "garanties": [
@@ -44,6 +50,17 @@
       "objet": "lapin",
       "minimum": 3,
       "rayon_segments": 4
+    },
+    {
+      "objet": "etranger",
+      "minimum": 2,
+      "rayon_segments": 8,
+      "distance_min_segments": 3,
+      "biomes": [
+        "plaine",
+        "collines",
+        "transition"
+      ]
     }
   ],
   "camp_libre_px": 40
