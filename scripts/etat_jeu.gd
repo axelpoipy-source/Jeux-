@@ -160,6 +160,27 @@ func protection(type: String) -> Array:
 	return [meilleur, nombre]
 
 
+## Vêtement que porte un membre (id de ressource), "" s'il n'en a pas. Les vêtements vont aux
+## membres dans l'ordre de la tribu ; qui en a plusieurs porte celui qui le protège du climat
+## du moment.
+func vetement_porte(m: Dictionary) -> String:
+	var rang := membres.find(m)
+	var portes: Array = []
+	for id in inventaire:
+		var v: Dictionary = Donnees.ressources.get(id, {}).get("vetement", {})
+		if not v.is_empty() and rang >= 0 and rang < quantite(id):
+			portes.append(id)
+	if portes.is_empty():
+		return ""
+	portes.sort()
+	var clim: Dictionary = climat_membres.get(int(m["id"]), {})
+	for id in portes:
+		for type in Donnees.ressources[id]["vetement"]:
+			if int(clim.get(type, 0)) > 0:
+				return id
+	return portes[0]
+
+
 ## Niveau de chaleur ou de froid que subit un membre, vêtement déduit. Les vêtements vont
 ## aux membres dans l'ordre de la tribu, un par personne.
 func exposition(m: Dictionary, type: String) -> int:

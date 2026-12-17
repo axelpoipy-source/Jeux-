@@ -26,6 +26,8 @@ NOIR = ["nuit_1", "nuit_1", "nuit_2", "gris_1"]
 BEC = ["gris_1", "gris_2", "sable_1", "sable_2", "sable_3"]
 PEAU_CLAIRE = ["peau_2", "peau_3", "peau_4", "peau_5", "ciel_4"]
 CHEVEUX_ROUX = ["nuit_1", "brun_1", "roux_1", "roux_2", "roux_3"]
+CHEVEUX_GRIS = ["nuit_1", "gris_1", "gris_2", "gris_3", "gris_4"]
+LIN = ["roux_2", "roux_4", "sable_1", "sable_2", "sable_3", "ciel_4"]
 
 
 def _feuille(cadres, w, h):
@@ -83,7 +85,8 @@ def _pose_action(i, n):
 def humain(P, tenue="peaux", sexe="homme", enfant=False, cheveux=CHEVEUX, peau=PEAU, graine=1):
     """Feuille du personnage, cadres de 64 x 64 pixels fins (32 x 32 unités).
     Ligne 0 : repos (6 images). Ligne 1 : marche (8 images). Ligne 2 : action (6 images).
-    tenue : "pagne" (au départ) ou "peaux" (tunique de fourrure cousue, guêtres, bottes)."""
+    tenue : "pagne" (sans vêtement), "peaux" (vêtement chaud : fourrure cousue, guêtres, bottes)
+    ou "leger" (vêtement léger : cuir fin ample et clair, manches longues, couvre-chef, sandales)."""
     W = H = 64
     lignes = []
     for gen, n in ((_pose_repos, 6), (_pose_marche, 8), (_pose_action, 6)):
@@ -146,6 +149,9 @@ def _humain_image(P, p, tenue, sexe, enfant, R_CHEV, R_PEAU, graine):
                 fig.trait((x - 1.5 * e, y - 0.5), (x + 1.2 * e, y + 0.5), ROUX[1 if loin else 2])
         else:
             fig.ajoute(fig.masque_membre([talon, bout], [1.7, 1.2]), R_PEAU, base, z + 0.3, "pied" + c, ancre=ch)
+            if tenue == "leger":
+                fig.trait((talon[0], talon[1] + 0.8), (bout[0], bout[1] + 0.8), CUIR[1])
+                fig.trait((ch[0] - 0.5, ch[1] - 0.5), (ch[0] + 1.5, ch[1] + 0.8), CUIR[2])
 
     def bras(c, loin):
         z = 1 if loin else 12
@@ -165,6 +171,11 @@ def _humain_image(P, p, tenue, sexe, enfant, R_CHEV, R_PEAU, graine):
             poignet = pt(coude, s + p["coude" + c], avbras_l * 0.72)
             fig.ajoute(fig.masque_membre([pt(coude, s + p["coude" + c], avbras_l * 0.55), poignet], [1.6, 1.4]), CUIR, 2 if loin else 3,
                        z + 0.25, "bras" + c, plat=True)
+        elif tenue == "leger":
+            # manche ample jusqu'au poignet
+            poignet = pt(coude, s + p["coude" + c], avbras_l * 0.8)
+            fig.ajoute(fig.masque_membre([(epaule[0], epaule[1] - 0.5), coude, poignet], [2.6 * e + 0.3, 2.2 * e + 0.3, 2.0 * e + 0.3]),
+                       LIN, base - 1, z + 0.3, "manche" + c, texture="cuir", ancre=epaule, graine=graine + 3)
 
     bras("B", True)
     jambe("B", True)
@@ -204,6 +215,17 @@ def _humain_image(P, p, tenue, sexe, enfant, R_CHEV, R_PEAU, graine):
         for k in range(3):
             q = bp(0.95 - 0.12 * k, 2.0 * e)
             fig.pixel(q[0], q[1], "ciel_4" if k % 2 == 0 else FOURRURE[4])
+    elif tenue == "leger":
+        # robe de cuir fin, ample, jusqu'aux genoux, serrée d'une cordelette
+        ourlet = 13.0 * e
+        tun = [bp(1.08, -3.6 * e), bp(1.12, 1.2 * e), bp(0.85, poitrine * e + 0.8), bp(0.45, 4.0 * e),
+               bp(0.0, 4.8 * e), (hanche[0] + 6.0 * e, hanche[1] + ourlet), (hanche[0] - 5.2 * e, hanche[1] + ourlet),
+               bp(-0.05, -4.8 * e), bp(0.5, -4.0 * e)]
+        fig.ajoute(fig.masque_lisse(tun, 4), LIN, 3, 8, "tunique", texture="cuir", ancre=hanche, graine=graine)
+        for k in range(-4, 5, 3):   # plis du tissu
+            fig.trait((hanche[0] + k * e, hanche[1] + 2), (hanche[0] + k * e * 1.2, hanche[1] + ourlet - 1), LIN[2])
+        c0, c1 = bp(0.14, -4.8 * e), bp(0.14, 4.8 * e)
+        fig.ajoute(fig.masque_membre([c0, c1], [0.8, 0.8]), CUIR, 2, 9, "ceinture", plat=True)
     else:
         # pagne de cuir
         pag = [bp(0.18, -4.6 * e), bp(0.18, 4.6 * e), (hanche[0] + 4.6 * e, hanche[1] + 4.5 * e), (hanche[0] + 1.0, hanche[1] + 5.5 * e),
@@ -260,13 +282,17 @@ def _humain_image(P, p, tenue, sexe, enfant, R_CHEV, R_PEAU, graine):
     for j in range(3):
         x0 = cx - rt + 1.5 + j * 1.8
         fig.trait((x0 + 1.5, cy - rt + 0.4), (x0 - 0.2, cy + 1.5 + j), R_CHEV[3])
-    if sexe == "femme":
+    if tenue == "leger":
+        # couvre-chef de cuir clair qui tombe sur la nuque
+        coiffe = [(cx + 3.4 * k, cy - rt + 0.6), (cx + 1.0, cy - rt - 1.6), (cx - 2.6, cy - rt - 1.0), (cx - rt - 1.2, cy - 0.5),
+                  (cx - rt - 1.6 - vent * 0.5, cy + 6.5), (cx - 1.5, cy + 6.0), (cx - 1.0, cy + 0.5), (cx + 3.6 * k, cy - 2.0 * k)]
+        fig.ajoute(fig.masque_lisse(coiffe, 4), LIN, 3, 13.5, "coiffe", texture="cuir", ancre=(cx, cy), graine=graine)
+        fig.trait((cx + 3.2 * k, cy - rt + 1.4), (cx - rt, cy - 0.2), CUIR[2])
+    elif sexe == "femme":
         # tresse nouée d'un lien de cuir
         fig.pixel(cx - rt + 0.4 - vent, cy + long * 0.7, CUIR[3])
         fig.pixel(cx - rt + 1.4 - vent, cy + long * 0.7, CUIR[3])
     bras("A", False)
-    if tenue == "peaux":
-        jambe_devant = js["A"]
     return fig.rendu()
 
 

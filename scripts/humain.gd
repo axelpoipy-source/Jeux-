@@ -22,6 +22,8 @@ var _marque: Color
 var _rng := RandomNumberGenerator.new()
 var _reflexion := 0.0
 var _enfant := false
+var _tenue := ""
+var _revoir_tenue := 0.0
 var _bateau: Sprite2D = null      # embarcation sous les pieds quand on navigue
 var _bateau_id := ""
 
@@ -47,21 +49,31 @@ func mettre_a_jour_apparence() -> void:
 	if m.is_empty():
 		return
 	var enfant := not Etat.est_adulte(m)
-	if sprite != null and enfant == _enfant:
+	var tenue := Etat.vetement_porte(m)
+	if sprite != null and enfant == _enfant and tenue == _tenue:
 		return
 	_enfant = enfant
+	_tenue = tenue
 	var pop: Dictionary = Donnees.population
 	var decl: Dictionary = Donnees.personnage["sprite"].duplicate(true)
 	var v: Variant = pop["variante_enfant"] if enfant else pop["variantes"][int(m["variante"]) % pop["variantes"].size()]
-	# une variante est soit une feuille au même découpage que le personnage, soit une
-	# déclaration de sprite complète (feuille, cadre, animations) quand son découpage diffère
+	# une variante est une feuille au même découpage que le personnage, une déclaration de
+	# sprite complète (feuille, cadre, animations), ou des « tenues » : une déclaration par
+	# vêtement porté (clé = ressource vêtement, "" = sans vêtement)
+	if v is Dictionary and v.has("tenues"):
+		v = v["tenues"].get(tenue, v["tenues"][""])
 	if v is Dictionary:
 		decl = v.duplicate(true)
 	else:
 		decl["feuille"] = v
-	if sprite:
-		sprite.queue_free()
+	var ancien := sprite
 	sprite = FabriqueSprites.creer(decl)
+	if ancien:
+		sprite.flip_h = ancien.flip_h
+		sprite.material = ancien.material
+		if sprite.sprite_frames.has_animation(ancien.animation):
+			sprite.play(ancien.animation)
+		ancien.queue_free()
 	add_child(sprite)
 
 
@@ -111,6 +123,11 @@ func geste(duree: float, fin: Callable, vers_x: float = NAN) -> void:
 func _process(delta: float) -> void:
 	if monde == null or sprite == null:
 		return
+	# la tenue suit les vêtements du stock et le climat du moment
+	_revoir_tenue -= delta
+	if _revoir_tenue <= 0.0:
+		_revoir_tenue = 1.0
+		mettre_a_jour_apparence()
 	if occupe():
 		_geste_restant -= delta
 		if _geste_restant <= 0.0:

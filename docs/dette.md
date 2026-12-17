@@ -46,5 +46,4 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 ## Êtres vivants détaillés (fil « Redessiner personnages et animaux », 17/12)
 - Les animaux, la tribu (hors héros) sont dessinés par outils/faune.py et outils/etres.py (moteur outils/art_detail.py). Le héros, l'aurochs, le cerf, la biche et le loup viennent de PixelLab : le style du moteur est aligné (contour nuit_1, modelé en 5 tons) mais reste plus simple.
 - Oiseaux en vol : les ailes en battement sont vues de profil « un peu par-dessous » ; le plané montre les ailes levées en V. À reprendre si un vol plus naturel est voulu.
-- Les tenues de la tribu ne changent pas encore avec les recherches (pagne au début, peaux après le travail des peaux) : etres.humain() sait dessiner les deux tenues, il reste à brancher le choix de feuille sur les technologies maîtrisées.
-- L'étranger (sprites/etranger.png) garde l'ancien dessin.
+- Les tenues de la tribu suivent les vêtements du stock (pagne, vêtement chaud, vêtement léger), mais le héros PixelLab n'a qu'une feuille : sa tenue ne change pas encore.
