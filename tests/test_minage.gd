@@ -121,7 +121,7 @@ func _jouer() -> void:
 	for r in root.get_node("Donnees").recettes:
 		if r["id"] == "laver_gravats_ocre":
 			lav = r
-	verifier(not lav.is_empty() and lav in p.recettes_visibles(), "le lavage des gravats est proposé pendant l'apprentissage")
+	verifier(not lav.is_empty() and E.savoir_atteint(lav), "le lavage des gravats peut se trouver à l'atelier pendant l'apprentissage")
 
 	# sauvegarde : la roche entamée garde son état
 	var flanc: Node = _premier("flanc_mine")

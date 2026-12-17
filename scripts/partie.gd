@@ -43,7 +43,6 @@ func _ready() -> void:
 	Etat.membre_arrive.connect(_sur_arrivee)
 	Etat.membre_mort.connect(_sur_deces)
 	Technologies.technologie_maitrisee.connect(_sur_maitrise)
-	Technologies.technologie_commencee.connect(func(_id): Etat.verifier_recettes())
 	var sauvegarde := Etat.lire_sauvegarde()
 	if sauvegarde.is_empty():
 		nouvelle_partie(Etat.graine_neuve())
@@ -269,9 +268,8 @@ func relacher() -> void:
 		humain.annuler()
 
 
-## Recettes découvertes : on sait avec quoi et comment les faire, elles s'affichent en icônes.
+## Recettes trouvées (carnet de l'atelier), dans l'ordre des données.
 func recettes_visibles() -> Array:
-	Etat.verifier_recettes()
 	var res := []
 	for r in Donnees.recettes:
 		if Etat.recette_connue(r["id"]) and Etat.savoir_atteint(r):
@@ -279,19 +277,54 @@ func recettes_visibles() -> Array:
 	return res
 
 
-## Recettes pressenties : à portée de savoir, au moins un ingrédient déjà eu en main, mais
-## pas encore découvertes. Elles s'affichent en silhouette ; une recette dont on n'a rien vu
-## reste cachée, comme les savoirs.
-func recettes_entrevues() -> Array:
-	var res := []
+## Atelier : le joueur a posé ces ressources au sol et combine. Rien n'est retiré du stock en
+## cas d'échec : les ressources lui reviennent. Résultats :
+##   "reussi" : bonne combinaison, la recette est notée (si besoin) et la fabrication lancée ;
+##   "lieu"   : bonne combinaison, notée, mais il faut être ailleurs (près du feu, de l'eau…) ;
+##   "proche" : les bonnes ressources, pas les bonnes quantités ;
+##   "rate"   : rien ne se passe (y compris une recette d'un savoir pas encore atteint) ;
+##   "vide", "manque", "occupe" : rien à combiner, stock insuffisant, personnage occupé.
+func combiner(sol: Dictionary) -> Dictionary:
+	var pose := {}
+	for id in sol:
+		if int(sol[id]) > 0:
+			pose[id] = int(sol[id])
+	if pose.is_empty():
+		return {"resultat": "vide"}
+	if humain == null or humain.occupe() or not humain.peut_travailler():
+		return {"resultat": "occupe"}
+	if not Etat.possede(pose):
+		return {"resultat": "manque"}
+	var proche := false
 	for r in Donnees.recettes:
-		if Etat.recette_connue(r["id"]) or not Etat.savoir_atteint(r):
+		if not Etat.savoir_atteint(r):
 			continue
-		for id in Etat.ingredients_decouverte(r):
-			if Etat.ressources_vues.has(id):
-				res.append(r)
+		var cout: Dictionary = r.get("cout", {})
+		if cout.keys().size() != pose.keys().size():
+			continue
+		var memes_ressources := true
+		var memes_quantites := true
+		for id in cout:
+			if not pose.has(id):
+				memes_ressources = false
 				break
-	return res
+			if int(pose[id]) != int(cout[id]):
+				memes_quantites = false
+		if not memes_ressources:
+			continue
+		if not memes_quantites:
+			proche = true
+			continue
+		Etat.decouvrir_recette(r["id"])
+		var v := verifier_recette(r)
+		if not v["ok"]:
+			Etat.essayer("echec:fabriquer_lieu")
+			return {"resultat": "lieu", "recette": r, "raison": v["raison"]}
+		fabriquer(r)
+		Etat.essayer("fait:combiner")
+		return {"resultat": "reussi", "recette": r}
+	Etat.essayer("echec:combiner")
+	return {"resultat": "proche" if proche else "rate"}
 
 
 func verifier_recette(r: Dictionary) -> Dictionary:
@@ -312,7 +345,7 @@ func fabriquer(r: Dictionary) -> void:
 	if not humain.peut_travailler():
 		Etat.dire("Un enfant ne peut pas encore faire cela.")
 		return
-	if not (r in recettes_visibles()):
+	if not Etat.recette_connue(r["id"]):
 		return
 	var v := verifier_recette(r)
 	if not v["ok"]:

@@ -1,9 +1,10 @@
 extends SceneTree
-## Découverte des recettes, jouée dans une vraie partie : au départ Fabriquer est vide ; avoir
-## du bois en main fait pressentir le feu (silhouette), avoir aussi du silex le fait découvrir ;
-## la cuisson attend un premier feu ; une recette d'un savoir non atteint reste cachée même
-## avec ses ingrédients ; une recette inconnue ne se fabrique pas ; tout survit à la sauvegarde.
-## Vérifie aussi que chaque bloc « decouverte » des données cite des ressources existantes.
+## Atelier et livre de recettes, joués dans une vraie partie : au départ le livre est vide ;
+## poser au sol une mauvaise combinaison ne fait rien et ne coûte rien ; les bonnes ressources en
+## mauvaise quantité donnent un indice ; la bonne combinaison fabrique et note la recette ; une
+## combinaison juste mais au mauvais endroit (cuire loin du feu) est notée sans être faite ; une
+## recette d'un savoir pas encore atteint ne se trouve pas ; le livre tourne ses pages ; tout
+## survit à la sauvegarde. Vérifie aussi que chaque aspect « au_sol » des données existe.
 ## Usage : godot --headless --path . -s tests/test_recettes.gd
 
 var p: Node
@@ -33,55 +34,69 @@ func ids(liste: Array) -> Array:
 	return liste.map(func(r): return r["id"])
 
 
-func recette(id: String) -> Dictionary:
-	for r in D.recettes:
-		if r["id"] == id:
-			return r
-	return {}
+func attendre_geste() -> void:
+	await process_frame
+	await process_frame
+	while p.humain.occupe():
+		await process_frame
 
 
 func _jouer() -> void:
 	for i in 30:
 		await process_frame
-	for r in D.recettes:
-		for id in r.get("decouverte", {}).get("ressources", []):
-			verifier(D.ressources.has(id), "%s : ingrédient de découverte connu (%s)" % [r["id"], id])
+	for id in D.ressources:
+		for chemin in D.ressources[id].get("au_sol", []):
+			verifier(ResourceLoader.exists("res://assets/" + chemin), "%s : aspect au sol présent (%s)" % [id, chemin])
 	E.inventaire.clear()
-	E.ressources_vues.clear()
 	E.recettes_connues.clear()
-	E.evenements_vus.clear()
-	verifier(p.recettes_visibles().is_empty(), "au départ, aucune recette connue")
-	verifier(p.recettes_entrevues().is_empty(), "au départ, aucune recette pressentie")
-	var decouvertes := []
-	E.recette_decouverte.connect(func(id): decouvertes.append(id))
-	E.ajouter({"bois": 3})
-	verifier("allumer_feu" in ids(p.recettes_entrevues()), "du bois en main : le feu est pressenti")
-	verifier(not ("allumer_feu" in ids(p.recettes_visibles())), "… mais pas encore découvert")
-	p.fabriquer(recette("allumer_feu"))
-	verifier(E.quantite("bois") == 3, "une recette inconnue ne se fabrique pas")
-	E.ajouter({"silex": 1})
-	verifier("allumer_feu" in ids(p.recettes_visibles()), "bois et silex eus en main : le feu est découvert")
-	verifier("allumer_feu" in decouvertes, "la découverte est signalée")
+	verifier(p.recettes_visibles().is_empty(), "au départ, le livre de recettes est vide")
+	E.ajouter({"bois": 5, "silex": 2, "viande_crue": 1, "peau": 1})
+	var notees := []
+	E.recette_decouverte.connect(func(id): notees.append(id))
+	verifier(p.combiner({"bois": 1, "peau": 1})["resultat"] == "rate", "mauvaise combinaison : rien ne se passe")
+	verifier(E.quantite("bois") == 5 and E.quantite("peau") == 1, "… et les ressources restent au joueur")
+	verifier(p.combiner({"bois": 2, "silex": 1})["resultat"] == "proche", "bonnes ressources, mauvaises quantités : indice")
+	verifier(p.combiner({"bois": 9, "silex": 1})["resultat"] == "manque", "on ne pose pas ce qu'on n'a pas")
+	var r: Dictionary = p.combiner({"bois": 3, "silex": 1})
+	verifier(r["resultat"] == "reussi" and r["recette"]["id"] == "allumer_feu", "bois ×3 + silex : un feu")
+	await attendre_geste()
+	verifier(E.quantite("bois") == 2 and E.quantite("silex") == 1, "la réussite consomme les ressources")
+	verifier("allumer_feu" in ids(p.recettes_visibles()) and "allumer_feu" in notees, "le feu est noté dans le livre")
 	verifier(E.astuces_vues.has("recettes"), "l'astuce « Recettes » est rangée dans le carnet")
-	E.ajouter({"viande_crue": 1})
-	verifier(not ("cuire_viande" in ids(p.recettes_visibles())), "cuire la viande attend un premier feu")
-	E.signaler("feu_allume")
-	verifier("cuire_viande" in ids(p.recettes_visibles()), "après un feu, la cuisson est découverte")
+	p.humain.placer(p.humain.position.x + 900.0)
+	r = p.combiner({"viande_crue": 1})
+	verifier(r["resultat"] == "lieu", "viande loin du feu : bonne idée, mauvais endroit")
+	verifier(E.recette_connue("cuire_viande") and E.quantite("viande_crue") == 1, "… notée sans rien consommer")
 	E.ajouter({"cuir": 2, "os": 1})
-	verifier(not ("coudre_vetement_chaud" in ids(p.recettes_visibles()) + ids(p.recettes_entrevues())),
-		"savoir non atteint : la couture reste cachée")
+	verifier(p.combiner({"cuir": 2, "os": 1})["resultat"] == "rate", "couture sans le savoir : impossible (chronologie)")
 	T.etats["aiguille_os"]["etat"] = "en_apprentissage"
-	T.technologie_commencee.emit("aiguille_os")
-	verifier("coudre_vetement_chaud" in ids(p.recettes_visibles()), "savoir commencé : la couture est découverte")
+	verifier(p.combiner({"cuir": 2, "os": 1})["resultat"] == "reussi", "avec le savoir, la couture se trouve")
+	await attendre_geste()
 	var d: Dictionary = E.vers_dict()
 	E.recettes_connues.clear()
-	E.ressources_vues.clear()
 	E.depuis_dict(d)
-	verifier(E.recette_connue("allumer_feu") and E.recette_connue("cuire_viande"), "les recettes survivent à la sauvegarde")
-	verifier(E.ressources_vues.has("silex"), "les ingrédients vus survivent à la sauvegarde")
+	verifier(E.recette_connue("allumer_feu") and E.recette_connue("coudre_vetement_chaud"), "le livre survit à la sauvegarde")
+	# interface : l'atelier pose au sol, le livre tourne ses pages
 	p.hud.basculer("fabriquer")
-	for i in 3:
+	await process_frame
+	await process_frame
+	var at: Node = p.hud._panneau.find_child("Atelier", true, false)
+	verifier(at != null, "l'atelier s'ouvre")
+	at.poser("bois")
+	at.poser("bois")
+	verifier(int(p.hud.sol_atelier.get("bois", 0)) == 2 and at.reste("bois") == 0, "deux bois posés sur la peau")
+	at.reprendre("bois")
+	verifier(int(p.hud.sol_atelier.get("bois", 0)) == 1, "toucher le tas en reprend un")
+	at.vider()
+	p.hud.ouvrir_livre()
+	await process_frame
+	await process_frame
+	var livre: Node = p.hud._panneau.find_child("Livre", true, false)
+	verifier(livre != null and livre.nb_doubles() == 2, "le livre a deux doubles pages (3 recettes)")
+	livre.tourner(1)
+	for i in 40:
 		await process_frame
-	verifier(p.hud._panneau != null, "l'écran Fabriquer s'ouvre")
+	verifier(livre.double == 1, "la page se tourne")
+	p.hud.fermer_panneau()
 	print("RÉUSSI" if echecs == 0 else "ÉCHOUÉ (%d)" % echecs)
 	quit(echecs)
