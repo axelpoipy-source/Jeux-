@@ -798,6 +798,137 @@ def interface():
     icone("savoirs", lambda i: [rect(i, 2, 2, 9, 9, "terre_3"), rect(i, 3, 3, 8, 8, "ciel_4"), rect(i, 4, 4, 7, 4, "nuit_2"), rect(i, 4, 6, 7, 6, "nuit_2")])
 
 
+
+# ---------------------------------------------------------------- faune
+def quadrupede(fichier, W, H, L, hc, hp, robe, ombre, ventre, tete=(5, 4), cou=3,
+               queue=None, extra=None, sombre_pattes=None, epaisseur_patte=1):
+    """Quadrupède de profil tourné vers la droite, feuille 2x2 : ligne 0 au repos (la tête
+    s'abaisse pour brouter), ligne 1 en marche (pattes alternées).
+    L, hc : longueur et hauteur du corps ; hp : longueur des pattes."""
+    img = nouvelle(W * 2, H * 2)
+    pattes_c = sombre_pattes or ombre
+    for ligne in range(2):
+        for f in range(2):
+            ox, oy = f * W, ligne * H
+            sol = H - 1
+            x0 = (W - L - tete[0]) // 2
+            top = sol - hp - hc
+            # corps
+            rect(img, x0, top, x0 + L, top + hc, robe, ox, oy)
+            rect(img, x0 + 1, top + hc - 1, x0 + L - 1, top + hc, ventre, ox, oy)
+            rect(img, x0, top + hc, x0 + L, top + hc, ombre, ox, oy)
+            px(img, x0 + L // 3, top, ombre, ox, oy)
+            # pattes : avant et arrière, alternées en marche
+            e = epaisseur_patte
+            for k, bx in enumerate([x0 + 1, x0 + 2 + e, x0 + L - 2 - e, x0 + L - 1]):
+                dx = 0
+                if ligne == 1:
+                    dx = (1 if (k + f) % 2 else -1)
+                lointaine = k in (1, 2)
+                c = ombre if lointaine else pattes_c
+                for y in range(top + hc + 1, sol + 1):
+                    t = (y - top - hc) / max(1, hp)
+                    xx = bx + int(round(dx * t))
+                    rect(img, xx, y, xx + e - 1, y, c, ox, oy)
+            # cou et tête (abaissée au repos, frame 1)
+            baisse = 1 if ligne == 0 and f == 1 else 0
+            hx = x0 + L
+            hy = top - cou + baisse * (cou + 1)
+            rect(img, hx - 1, min(hy, top) + 1, hx, top + 1, robe, ox, oy)
+            rect(img, hx, hy, hx + tete[0] - 1, hy + tete[1] - 1, robe, ox, oy)
+            px(img, hx + tete[0] - 1, hy + tete[1] - 1, ombre, ox, oy)
+            px(img, hx + tete[0] - 2, hy + 1, "nuit_1", ox, oy)
+            # queue
+            if queue:
+                for k in range(queue):
+                    px(img, x0 - 1, top + 1 + k, ombre, ox, oy)
+            if extra:
+                extra(img, ox, oy, hx, hy, x0, top, ligne, f)
+            contour(img, ox, oy, W, H)
+    sauver(img, fichier)
+
+
+def faune():
+    # cerf élaphe (plaines, forêts) : bois ramifiés
+    def bois(img, ox, oy, hx, hy, x0, top, ligne, f):
+        for k in range(5):
+            px(img, hx + 1, hy - 1 - k, "terre_4", ox, oy)
+        for (a, b) in [(0, -2), (-1, -3), (2, -3), (3, -4), (-2, -5), (1, -6)]:
+            px(img, hx + 1 + a, hy + b, "terre_4", ox, oy)
+        px(img, x0 - 1, top, "ciel_4", ox, oy)
+    quadrupede("sprites/cerf.png", 32, 28, 15, 7, 9, "terre_3", "terre_1", "terre_4", (5, 4), 5, None, bois)
+
+    # biche : même espèce, sans bois
+    quadrupede("sprites/biche.png", 32, 24, 13, 6, 8, "terre_3", "terre_1", "terre_4", (5, 3), 4,
+               None, lambda img, ox, oy, hx, hy, x0, top, l, f: px(img, x0 - 1, top, "ciel_4", ox, oy))
+
+    # aurochs (plaines) : massif, sombre, cornes en lyre claires
+    def cornes(img, ox, oy, hx, hy, x0, top, ligne, f):
+        for (a, b) in [(1, -1), (0, -2), (0, -3), (1, -4), (2, -4)]:
+            px(img, hx + a, hy + b, "ciel_4", ox, oy)
+        rect(img, x0 + 2, top - 2, x0 + 8, top - 1, "nuit_2", ox, oy)  # garrot
+        rect(img, x0 + 6, top + 1, x0 + 6, top + 3, "terre_3", ox, oy)  # raie dorsale claire
+    quadrupede("sprites/aurochs.png", 40, 28, 20, 10, 7, "nuit_2", "nuit_1", "terre_1", (6, 5), 1,
+               4, cornes, None, 2)
+
+    # cheval sauvage (plaines) : robe isabelle, crinière sombre
+    def criniere(img, ox, oy, hx, hy, x0, top, ligne, f):
+        for k in range(4):
+            px(img, hx - 1, hy + k, "terre_1", ox, oy)
+        px(img, hx, hy - 1, "terre_1", ox, oy)
+        for k in range(5):
+            px(img, x0 - 1, top + 1 + k, "terre_1", ox, oy)
+    quadrupede("sprites/cheval.png", 32, 28, 16, 7, 9, "terre_4", "terre_2", "ciel_4", (6, 3), 5,
+               None, criniere, "terre_1")
+
+    # sanglier (forêts) : bas sur pattes, poil sombre, défenses
+    def defenses(img, ox, oy, hx, hy, x0, top, ligne, f):
+        px(img, hx + 4, hy + 2, "ciel_4", ox, oy)
+        for k in range(0, 10, 2):
+            px(img, x0 + 2 + k, top - 1, "terre_1", ox, oy)  # soies dorsales
+    quadrupede("sprites/sanglier.png", 28, 16, 13, 6, 4, "terre_1", "nuit_2", "terre_2", (5, 4), 0,
+               2, defenses, None, 2)
+
+    # gazelle (désert) : fine, robe sable, flanc souligné, cornes annelées
+    def gazelle(img, ox, oy, hx, hy, x0, top, ligne, f):
+        rect(img, x0 + 1, top + 3, x0 + 11, top + 3, "terre_1", ox, oy)
+        for k in range(4):
+            px(img, hx + (1 if k > 2 else 0), hy - 1 - k, "nuit_2", ox, oy)
+        px(img, x0 - 1, top + 1, "nuit_2", ox, oy)
+    quadrupede("sprites/gazelle.png", 28, 24, 12, 5, 9, "sable_2", "sable_1", "ciel_4", (5, 3), 5,
+               None, gazelle, "sable_1")
+
+    # bouquetin (collines, en altitude) : trapu, grandes cornes recourbées
+    def bouquetin(img, ox, oy, hx, hy, x0, top, ligne, f):
+        for (a, b) in [(0, -1), (-1, -2), (-2, -3), (-3, -3), (-4, -2), (-4, -1)]:
+            px(img, hx + a + 1, hy + b, "terre_3", ox, oy)
+        px(img, hx + 3, hy + 4, "pierre_1", ox, oy)  # barbiche
+    quadrupede("sprites/bouquetin.png", 28, 24, 12, 7, 6, "pierre_1", "terre_1", "pierre_2", (4, 4), 3,
+               1, bouquetin, "terre_1", 1)
+
+    # races de petits rongeurs : lièvre du désert (sable, grandes oreilles), marmotte (collines)
+    for fichier, robe, clair, oreille in [("sprites/lievre_desert.png", "sable_1", "sable_3", 2),
+                                          ("sprites/marmotte.png", "terre_2", "terre_4", 0)]:
+        img = nouvelle(16 * 2, 16 * 2)
+        poses = [(0, 0), (0, 1), (1, 0), (-1, 1)]
+        for i, (saut, o) in enumerate(poses):
+            ox, oy = (i % 2) * 16, (i // 2) * 16
+            if oreille:
+                rect(img, 4, 10 - saut, 10, 14 - saut, robe, ox, oy)
+                rect(img, 9, 8 - saut, 12, 11 - saut, robe, ox, oy)
+                rect(img, 10, 3 - saut + o, 10, 7 - saut, clair, ox, oy)
+                rect(img, 11, 4 - saut + o, 11, 7 - saut, robe, ox, oy)
+            else:
+                rect(img, 3, 9 - saut, 10, 14 - saut, robe, ox, oy)
+                rect(img, 9, 8 - saut, 12, 12 - saut, robe, ox, oy)
+                rect(img, 4, 13 - saut, 9, 14 - saut, clair, ox, oy)
+                px(img, 12, 11 - saut, clair, ox, oy)
+            px(img, 11, 9 - saut, "nuit_1", ox, oy)
+            px(img, 3, 11 - saut, clair, ox, oy)
+            rect(img, 5, 14 - saut, 6, 15 - saut, robe, ox, oy)
+            contour(img, ox, oy, 16, 16)
+        sauver(img, fichier)
+
 if __name__ == "__main__":
     tribu()
     etranger()
@@ -813,4 +944,5 @@ if __name__ == "__main__":
     fonds()
     interface()
     biomes()
+    faune()
     print("Assets générés dans", ASSETS)

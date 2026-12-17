@@ -195,6 +195,8 @@ func _craindre(cr: Dictionary, delta: float) -> bool:
 		if _peur != "fuite":
 			Etat.signaler("animal_effraye")
 		_peur = "fuite"
+		if _terrier == null:
+			return _fuir_au_loin(cr, d, delta)
 		var dx := _x_origine - position.x
 		if abs(dx) < 2.0:
 			_peur = "cache"
@@ -217,6 +219,27 @@ func _craindre(cr: Dictionary, delta: float) -> bool:
 		return true
 	_peur = "calme"
 	return false
+
+
+## Sans terrier, l'animal détale à l'opposé de l'humain le plus proche, puis s'apaise
+## loin de lui et broute là où il s'est arrêté.
+func _fuir_au_loin(cr: Dictionary, d: float, delta: float) -> bool:
+	var sens: float = -signf(monde.position_humain_proche(position.x) - position.x)
+	if sens == 0.0:
+		sens = 1.0
+	if d > float(cr["alerte_px"]) * float(cr.get("distance_fuite", 2.5)):
+		_peur = "calme"
+		sprite.speed_scale = 1.0
+		_x_origine = position.x
+		_cible_errance = position.x
+		return false
+	var x: float = clampf(position.x + sens * float(cr["vitesse_fuite_px_s"]) * delta, 8.0, float(monde.largeur) - 8.0)
+	if sprite.sprite_frames.has_animation("marche"):
+		sprite.play("marche")
+	sprite.speed_scale = 2.0
+	sprite.flip_h = sens < 0
+	position = Vector2(x, round(monde.hauteur_sol(x)))
+	return true
 
 
 func _set_selectionne(v: bool) -> void:

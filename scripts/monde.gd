@@ -142,35 +142,56 @@ func hauteur_sol(x: float) -> float:
 	return GenerateurMonde.hauteur_a(desc, x)
 
 
+func _biome_segment(i: int) -> String:
+	var seq: Array = desc["segments"]
+	return Donnees.segments_par_id[seq[clampi(i, 0, seq.size() - 1)]]["biome"]
+
+
+## Biome du sol en x. Dans un segment de transition, le sol passe d'un biome voisin à l'autre
+## par tranches de 4 px tirées de la graine, de plus en plus souvent vers la droite : une lisière
+## irrégulière plutôt qu'une coupure nette.
+func _biome_sol(x: float) -> String:
+	var i := int(x / 480.0)
+	var biome := _biome_segment(i)
+	if biome != "transition":
+		return biome
+	var t := clampf((x - i * 480.0 - 30.0) / 420.0, 0.0, 1.0)
+	t = t * t * (3.0 - 2.0 * t)
+	var tirage := float(hash([desc["graine"], "sol", int(x / 4.0)]) % 1000) / 1000.0
+	return _biome_segment(i + 1) if tirage < t else _biome_segment(i - 1)
+
+
+func _couleurs_sol(biome: String) -> Array:
+	var cs: Dictionary = Donnees.biomes["biomes"].get(biome, {}).get("couleurs_sol", Donnees.biomes["couleurs_sol"])
+	return [Donnees.couleur(cs["herbe_claire"]), Donnees.couleur(cs["herbe"]), Donnees.couleur(cs["terre"]), Donnees.couleur(cs["terre_profonde"])]
+
+
 func _dessiner_sol() -> void:
 	var hs: Array = desc["hauteurs"]
 	var pas: int = desc["pas_colonne"]
-	var par_seg := 480 / pas
 	for c in hs.size() - 1:
-		var biome: String = Donnees.segments_par_id[desc["segments"][min(c / par_seg, desc["segments"].size() - 1)]]["biome"]
-		var cs: Dictionary = Donnees.biomes["biomes"][biome].get("couleurs_sol", Donnees.biomes["couleurs_sol"])
-		var herbe_claire := Donnees.couleur(cs["herbe_claire"])
-		var herbe := Donnees.couleur(cs["herbe"])
-		var terre := Donnees.couleur(cs["terre"])
-		var profonde := Donnees.couleur(cs["terre_profonde"])
-		var x0 := float(c * pas)
-		var x1 := float((c + 1) * pas)
-		var y0 := float(hs[c])
-		var y1 := float(hs[c + 1])
-		_sol.draw_colored_polygon(PackedVector2Array([Vector2(x0, y0), Vector2(x1, y1), Vector2(x1, 300), Vector2(x0, 300)]), profonde)
-		_sol.draw_colored_polygon(PackedVector2Array([Vector2(x0, y0), Vector2(x1, y1), Vector2(x1, y1 + 22), Vector2(x0, y0 + 22)]), terre)
-		_sol.draw_colored_polygon(PackedVector2Array([Vector2(x0, y0), Vector2(x1, y1), Vector2(x1, y1 + 4), Vector2(x0, y0 + 4)]), herbe)
-		_sol.draw_colored_polygon(PackedVector2Array([Vector2(x0, y0), Vector2(x1, y1), Vector2(x1, y1 + 1), Vector2(x0, y0 + 1)]), herbe_claire)
-		# touffes et cailloux réguliers, dérivés de la position (déterministes)
 		for k in range(0, pas, 4):
-			var x := x0 + k
-			var y: float = round(lerp(y0, y1, float(k) / pas))
-			var v := hash([desc["graine"], int(x)]) % 11
+			var x0 := float(c * pas + k)
+			var x1 := x0 + 4.0
+			var y0: float = lerp(float(hs[c]), float(hs[c + 1]), float(k) / pas)
+			var y1: float = lerp(float(hs[c]), float(hs[c + 1]), float(k + 4) / pas)
+			var cols := _couleurs_sol(_biome_sol(x0))
+			var herbe_claire: Color = cols[0]
+			var herbe: Color = cols[1]
+			var terre: Color = cols[2]
+			var profonde: Color = cols[3]
+			_sol.draw_colored_polygon(PackedVector2Array([Vector2(x0, y0), Vector2(x1, y1), Vector2(x1, 300), Vector2(x0, 300)]), profonde)
+			_sol.draw_colored_polygon(PackedVector2Array([Vector2(x0, y0), Vector2(x1, y1), Vector2(x1, y1 + 22), Vector2(x0, y0 + 22)]), terre)
+			_sol.draw_colored_polygon(PackedVector2Array([Vector2(x0, y0), Vector2(x1, y1), Vector2(x1, y1 + 4), Vector2(x0, y0 + 4)]), herbe)
+			_sol.draw_colored_polygon(PackedVector2Array([Vector2(x0, y0), Vector2(x1, y1), Vector2(x1, y1 + 1), Vector2(x0, y0 + 1)]), herbe_claire)
+			# touffes et cailloux réguliers, dérivés de la position (déterministes)
+			var y: float = round(y0)
+			var v := hash([desc["graine"], int(x0)]) % 11
 			if v == 0:
-				_sol.draw_rect(Rect2(x, y - 2, 1, 2), herbe)
-				_sol.draw_rect(Rect2(x + 2, y - 1, 1, 1), herbe_claire)
+				_sol.draw_rect(Rect2(x0, y - 2, 1, 2), herbe)
+				_sol.draw_rect(Rect2(x0 + 2, y - 1, 1, 1), herbe_claire)
 			elif v == 1:
-				_sol.draw_rect(Rect2(x, y + 9, 2, 1), profonde)
+				_sol.draw_rect(Rect2(x0, y + 9, 2, 1), profonde)
 
 
 func _dessiner_eau() -> void:
@@ -217,6 +238,16 @@ func distance_humain(x: float) -> float:
 		if "membre_id" in c:
 			d = min(d, abs(c.position.x - x))
 	return d
+
+
+func position_humain_proche(x: float) -> float:
+	var meilleur := INF
+	var px := x
+	for c in get_children():
+		if "membre_id" in c and abs(c.position.x - x) < meilleur:
+			meilleur = abs(c.position.x - x)
+			px = c.position.x
+	return px
 
 
 func objet_type_proche(id: String, x: float) -> Node:

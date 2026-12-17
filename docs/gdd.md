@@ -40,6 +40,8 @@ Ressources de la préhistoire : silex, bois, branches, résine, nourriture (baie
   3. Confort et bonheur (abri, vêtements, art, rites), à partir de la phase 2.
   4. Sécurité et intelligence générale, aux âges suivants.
 - Un besoin non satisfait se lit d'abord dans le monde (posture, teint, camp négligé), puis dans une barre.
+- **Besoins de la tribu, comptés par jour** (demande d'Axel) : tant que le groupe est petit, l'interface montre la santé et les besoins vitaux d'une personne. Une fois la tribu constituée et sédentaire, elle montre l'état de la tribu et ses réserves en jours. Chaque aube, la tribu consomme sa ration (adulte 30, enfant 15 points de nourriture) sur le stock commun, en commençant par les aliments les moins nourrissants, et boit si l'eau est à portée du camp. Jour comblé : l'état remonte. Manque : l'état baisse en proportion. À zéro, une personne meurt chaque jour (les plus fragiles d'abord, enfants et anciens) jusqu'à ce que les réserves reviennent. Paramètres dans `data/population.json` (bloc `tribu`).
+- **Climat et vêtements** (demande d'Axel, à concevoir) : chaque biome impose un besoin de chaleur ou de fraîcheur (désert, banquise, montagne). Les vêtements, débloqués par la recherche (travail des peaux, aiguille en os, puis tissages légers), protègent selon le climat : vêtements chauds pour le froid, légers et couvrants pour le désert.
 
 ## Arbre de technologie masqué
 
@@ -68,6 +70,8 @@ Technologie clé de l'âge courant → matériau trouvé en exploration → tech
 - Un monde est un ruban horizontal de segments de fonds de 480 px, assemblés par le seed (CLAUDE.md §5). Tranche 0 : 20 segments, camp de départ au centre.
 - Lieux clés placés par le seed : point d'eau près du départ (moins de 3 segments), gué, lieux d'exploration, rencontres, filon de cuivre (loin, à plus de 8 segments du départ).
 - Le brouillard couvre ce qui n'a jamais été vu ; ce qui a été vu reste visible.
+- **Faune** (demande d'Axel : une grande variété d'animaux selon le biome et l'altitude). Chaque espèce est un objet interactif déclaré dans `data/objets/` et placée par les règles de `data/peuplement/` (biome, type d'ancrage, altitude minimale ou maximale au-dessus du niveau de base). Préhistoire : plaines (lapin, cheval sauvage, aurochs, cerf, biche), forêts (sanglier, cerf, biche, lapin), désert (gazelle, lièvre du désert), hauteurs (bouquetin, marmotte). Une même famille a des races par biome (lapin gris des plaines, lièvre couleur sable du désert, marmotte des alpages).
+- Tous les animaux craignent l'homme : alerte à distance, puis fuite. Les petits filent au terrier et s'y cachent un moment ; les grands détalent à l'opposé du chasseur puis se remettent à brouter plus loin. Le petit gibier se chasse dès la taille du silex ; le gros gibier rapide (cerf, cheval, aurochs, gazelle, bouquetin) demande la chasse à distance, ouverte par la sagaie et le propulseur.
 
 ## Monde réactif
 

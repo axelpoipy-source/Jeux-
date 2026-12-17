@@ -295,6 +295,111 @@
           "poids": 2
         }
       ]
+    },
+    {
+      "biomes": [
+        "plaine"
+      ],
+      "type": "sol",
+      "tag": "interactif",
+      "grappe": [
+        0,
+        1
+      ],
+      "etalement_px": 72,
+      "objets": [
+        {
+          "id": "cheval",
+          "poids": 2
+        },
+        {
+          "id": "aurochs",
+          "poids": 1
+        },
+        {
+          "id": "biche",
+          "poids": 2
+        },
+        {
+          "id": "cerf",
+          "poids": 1
+        }
+      ],
+      "commentaire": "Grand gibier des plaines, en petites hardes."
+    },
+    {
+      "biomes": [
+        "foret"
+      ],
+      "type": "sous_bois",
+      "tag": "interactif",
+      "grappe": [
+        0,
+        1
+      ],
+      "etalement_px": 72,
+      "objets": [
+        {
+          "id": "sanglier",
+          "poids": 3
+        },
+        {
+          "id": "cerf",
+          "poids": 2
+        },
+        {
+          "id": "biche",
+          "poids": 2
+        }
+      ],
+      "commentaire": "Gibier des forêts."
+    },
+    {
+      "biomes": [
+        "desert"
+      ],
+      "type": "sable",
+      "tag": "interactif",
+      "grappe": [
+        0,
+        2
+      ],
+      "etalement_px": 72,
+      "objets": [
+        {
+          "id": "gazelle",
+          "poids": 3
+        },
+        {
+          "id": "lievre_desert",
+          "poids": 2
+        }
+      ],
+      "commentaire": "Faune du désert : espèces sobres, robes couleur sable."
+    },
+    {
+      "biomes": [
+        "collines"
+      ],
+      "type": "sol",
+      "tag": "interactif",
+      "grappe": [
+        1,
+        2
+      ],
+      "etalement_px": 72,
+      "objets": [
+        {
+          "id": "bouquetin",
+          "poids": 2
+        },
+        {
+          "id": "marmotte",
+          "poids": 3
+        }
+      ],
+      "altitude_min_px": 6,
+      "commentaire": "Faune d'altitude : seulement sur les hauteurs."
     }
   ],
   "cadrage": [
