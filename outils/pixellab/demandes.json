@@ -56,5 +56,21 @@
   "idle (animaux)": "standing still, breathing gently, small head and tail movement (4 images)",
   "fuite (animaux)": "running in place at full gallop, fleeing, legs fully extended and gathered in turn, the body stays centred (8 images)"
  },
- "cout": "1 génération par image fixe (toutes tailles testées) et par animation de 4 ou 8 images jusqu'à 96x64 ; 25 générations dépensées le 2026-12-17"
+ "cout": "1 génération par image fixe (toutes tailles testées) et par animation de 4 ou 8 images jusqu'à 96x64 ; 25 générations dépensées le 2026-12-17",
+ "fonds": {
+  "fond_plaine_320": {
+   "description": "wide side view pixel art landscape, prehistoric wild grassland plain, gentle rolling green and golden grassy hills in several distant layers, scattered lone oak trees and dark bush clumps, a calm winding river glinting in the middle distance, a far low bluish ridge on the horizon, plain clear pale cream sky without clouds, peaceful, atmospheric perspective, parallax background",
+   "negative_description": "snowy mountains, peaks, clouds, sun, buildings, people, animals, text, frame, border",
+   "image_size": {
+    "width": 320,
+    "height": 180
+   },
+   "view": "side",
+   "no_background": false,
+   "outline": "lineless",
+   "shading": "detailed shading",
+   "detail": "highly detailed",
+   "seed": 1234
+  }
+ }
 }
