@@ -294,6 +294,12 @@ def props():
     contour(img, 0, 0, 32, 8)
     sauver(img, "props/corps.png")
 
+    img = nouvelle(16, 8)
+    rect(img, 2, 5, 13, 7, "terre_2")
+    rect(img, 4, 4, 11, 4, "terre_3")
+    rect(img, 5, 5, 10, 7, "nuit_1")
+    sauver(img, "props/terrier.png")
+
     # décor : versions désaturées, sans contour (règle du plan d'interaction)
     img = nouvelle(32, 24)
     for y in range(6, 24):
@@ -722,6 +728,13 @@ def interface():
     icone("manger", lambda i: [rect(i, 3, 3, 8, 8, "terre_3"), rect(i, 4, 4, 7, 7, "terre_4"), rect(i, 8, 8, 10, 10, "ciel_4")])
     icone("menu", lambda i: [rect(i, 2, 2, 9, 3, "ciel_4"), rect(i, 2, 5, 9, 6, "ciel_4"), rect(i, 2, 8, 9, 9, "ciel_4")])
     icone("vitesse", lambda i: [[rect(i, 2 + k, 2 + k, 2 + k, 9 - k, "ciel_4") for k in range(4)], [rect(i, 6 + k, 2 + k, 6 + k, 9 - k, "ciel_4") for k in range(4)]])
+    img = nouvelle(16, 16)
+    rect(img, 4, 7, 11, 13, "ciel_4")          # paume
+    for k, h in enumerate([2, 1, 1, 2]):        # doigts
+        rect(img, 4 + k * 2, 2 + h, 4 + k * 2, 7, "ciel_4")
+    rect(img, 2, 6, 3, 9, "ciel_4")             # pouce
+    rect(img, 6, 13, 9, 14, "ciel_3")
+    sauver(img, "ui/icone_agir.png")
     icone("savoirs", lambda i: [rect(i, 2, 2, 9, 9, "terre_3"), rect(i, 3, 3, 8, 8, "ciel_4"), rect(i, 4, 4, 7, 4, "nuit_2"), rect(i, 4, 6, 7, 6, "nuit_2")])
 
 

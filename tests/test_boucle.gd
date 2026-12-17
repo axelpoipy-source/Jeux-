@@ -45,7 +45,7 @@ func agir_sur_type(id: String) -> bool:
 				meilleur = o
 	if meilleur == null:
 		return false
-	p.humain.placer(meilleur.position.x - 6)
+	p.humain.placer(meilleur.position.x - (50 if meilleur.portee() > 0.0 else 6))
 	p.agir_sur(meilleur)
 	await attendre_geste()
 	return true

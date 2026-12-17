@@ -209,10 +209,18 @@ func objet_proche(x: float, portee: float) -> Node:
 	for o in tous_les_objets():
 		if is_instance_valid(o) and o.est_interactif():
 			var dx: float = abs(o.position.x - x)
-			if dx <= dist:
+			if dx <= max(dist, o.portee()) and dx <= max(portee, o.portee()):
 				dist = dx
 				meilleur = o
 	return meilleur
+
+
+func distance_humain(x: float) -> float:
+	var d := INF
+	for c in get_children():
+		if "membre_id" in c:
+			d = min(d, abs(c.position.x - x))
+	return d
 
 
 func objet_type_proche(id: String, x: float) -> Node:

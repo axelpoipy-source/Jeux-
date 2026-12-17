@@ -18,6 +18,9 @@ var _x_origine := 0.0
 var _cible_errance := 0.0
 var _pause_errance := 0.0
 var _t := 0.0
+var _peur := "calme"          # calme, alerte, fuite, cache
+var _cache_restant := 0.0
+var _terrier: Sprite2D = null
 
 
 func configurer(d: Dictionary, idx: int, x: float, m: Node) -> void:
@@ -36,11 +39,25 @@ func configurer(d: Dictionary, idx: int, x: float, m: Node) -> void:
 		# l'errance dérive de la graine du monde et du rang de l'objet : reproductible
 		_rng.seed = hash([Etat.graine, idx, x, "errance"])
 		_cible_errance = x
+		var cr: Dictionary = def["comportement"].get("craintif", {})
+		if cr.has("terrier"):
+			_terrier = Sprite2D.new()
+			_terrier.texture = Donnees.texture(cr["terrier"])
+			_terrier.centered = false
+			_terrier.offset = Vector2(-_terrier.texture.get_width() / 2, -_terrier.texture.get_height() + 2)
+			_terrier.top_level = true
+			_terrier.z_index = -1
+			add_child(_terrier)
+			_terrier.global_position = Vector2(round(x), round(monde.hauteur_sol(x)))
 	sprite.frame = (idx if idx >= 0 else 0) % max(1, sprite.sprite_frames.get_frame_count(sprite.animation))
 
 
 func est_interactif() -> bool:
-	return def.get("plan", "") == "jeu" and def.has("action") and not epuise
+	return def.get("plan", "") == "jeu" and def.has("action") and not epuise and _peur != "cache"
+
+
+func portee() -> float:
+	return float(def.get("portee_action_px", 0))
 
 
 func libelle() -> String:
@@ -143,6 +160,9 @@ func _fin_de_vie() -> void:
 
 func _errer(delta: float) -> void:
 	var c: Dictionary = def["comportement"]
+	var cr: Dictionary = c.get("craintif", {})
+	if not cr.is_empty() and _craindre(cr, delta):
+		return
 	if _pause_errance > 0.0:
 		_pause_errance -= delta
 		if sprite.animation != "idle" and sprite.sprite_frames.has_animation("idle"):
@@ -159,6 +179,44 @@ func _errer(delta: float) -> void:
 	var x := position.x + pas
 	sprite.flip_h = dx < 0
 	position = Vector2(x, round(monde.hauteur_sol(x)))
+
+
+## Peur de l'homme : alerte à distance, fuite vers le terrier, puis cachette un moment.
+## Renvoie vrai quand la peur dicte le mouvement.
+func _craindre(cr: Dictionary, delta: float) -> bool:
+	if _peur == "cache":
+		_cache_restant -= delta
+		if _cache_restant <= 0.0 and monde.distance_humain(_x_origine) > float(cr["alerte_px"]):
+			_peur = "calme"
+			visible = true
+		return true
+	var d: float = monde.distance_humain(position.x)
+	if _peur == "fuite" or d < float(cr["fuite_px"]):
+		if _peur != "fuite":
+			Etat.signaler("animal_effraye")
+		_peur = "fuite"
+		var dx := _x_origine - position.x
+		if abs(dx) < 2.0:
+			_peur = "cache"
+			_cache_restant = float(cr["cache_s"])
+			visible = false
+			self.selectionne = false
+			return true
+		if sprite.sprite_frames.has_animation("marche"):
+			sprite.play("marche")
+		sprite.speed_scale = 2.0
+		var x: float = position.x + sign(dx) * min(abs(dx), float(cr["vitesse_fuite_px_s"]) * delta)
+		sprite.flip_h = dx < 0
+		position = Vector2(x, round(monde.hauteur_sol(x)))
+		return true
+	sprite.speed_scale = 1.0
+	if d < float(cr["alerte_px"]):
+		_peur = "alerte"
+		if sprite.sprite_frames.has_animation("idle"):
+			sprite.play("idle")
+		return true
+	_peur = "calme"
+	return false
 
 
 func _set_selectionne(v: bool) -> void:
@@ -198,6 +256,11 @@ func _creer_lumiere(l: Dictionary) -> void:
 
 func vers_dict() -> Dictionary:
 	return {"usages": usages, "epuise": epuise, "repousse": repousse_restante, "vie": vie, "x": position.x}
+
+
+func _exit_tree() -> void:
+	if _terrier and is_instance_valid(_terrier):
+		_terrier.queue_free()
 
 
 func depuis_dict(d: Dictionary) -> void:

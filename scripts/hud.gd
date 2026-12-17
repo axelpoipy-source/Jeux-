@@ -19,6 +19,7 @@ var _cible: Node = null
 var _selection: Node = null
 var _theme: Theme
 var _maintien := false
+var _bouton_agir: Button
 
 
 func _ready() -> void:
@@ -61,6 +62,18 @@ func _ready() -> void:
 	_ajouter_bouton("manger", "Manger (M)", func(): partie.manger())
 	_bouton_vitesse = _ajouter_bouton("vitesse", "Vitesse (V)", func(): partie.changer_vitesse(); _maj_vitesse())
 	_ajouter_bouton("menu", "Menu (Échap)", func(): basculer("menu"))
+
+	# grand bouton d'action, sous le pouce droit
+	_bouton_agir = Button.new()
+	_bouton_agir.icon = Donnees.texture("ui/icone_agir.png")
+	_bouton_agir.custom_minimum_size = Vector2(34, 34)
+	_bouton_agir.focus_mode = Control.FOCUS_NONE
+	_bouton_agir.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_bouton_agir.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
+	_bouton_agir.position = Vector2(-42, -42)
+	_bouton_agir.tooltip_text = "Agir (E)"
+	_bouton_agir.pressed.connect(_agir)
+	_racine.add_child(_bouton_agir)
 
 	_messages = VBoxContainer.new()
 	_messages.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
@@ -203,6 +216,12 @@ func _ajouter_message(texte: String) -> void:
 	tw.tween_callback(l.queue_free)
 
 
+func _agir() -> void:
+	if partie == null or partie.humain == null or _selection == null or not is_instance_valid(_selection):
+		return
+	partie.humain.aller_agir(_selection)
+
+
 func marquer_cible(o: Node) -> void:
 	_cible = o
 
@@ -224,6 +243,7 @@ func _process(_delta: float) -> void:
 		_selection = montre
 		if _selection:
 			_selection.selectionne = true
+	_bouton_agir.visible = _selection != null and _panneau == null
 	if _selection and _panneau == null:
 		var v: Dictionary = _selection.verifier()
 		_invite.text = _selection.libelle() if v["ok"] else _selection.libelle() + " : " + v["raison"]

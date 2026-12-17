@@ -130,7 +130,9 @@ func _process(delta: float) -> void:
 	if cible_objet != null and (not is_instance_valid(cible_objet) or not cible_objet.est_interactif()):
 		annuler()
 	if not is_nan(cible_x):
-		var arret := portee * 0.6 if cible_objet != null else 1.0
+		var arret := 1.0
+		if cible_objet != null:
+			arret = cible_objet.portee() * 0.9 if cible_objet.portee() > 0.0 else portee * 0.6
 		var dx := cible_x - position.x
 		if abs(dx) <= arret:
 			var o := cible_objet

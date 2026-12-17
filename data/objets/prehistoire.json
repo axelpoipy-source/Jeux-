@@ -153,10 +153,17 @@
         "pause_s": [
           1.5,
           4.0
-        ]
+        ],
+        "craintif": {
+          "alerte_px": 72,
+          "fuite_px": 38,
+          "vitesse_fuite_px_s": 75,
+          "cache_s": 12,
+          "terrier": "props/terrier.png"
+        }
       },
       "action": "chasser",
-      "libelle_action": "Chasser le lapin",
+      "libelle_action": "Chasser le lapin (approche doucement)",
       "duree_usage": 2.5,
       "requiert": {
         "debloque": "chasser",
@@ -169,7 +176,8 @@
       "evenement": "lapin_chasse",
       "epuisement": {
         "apres_usages": 1
-      }
+      },
+      "portee_action_px": 56
     },
     {
       "id": "point_eau",
