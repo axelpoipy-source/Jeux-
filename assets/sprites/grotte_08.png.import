@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://c05d6x2fvj7yq"
-path="res://.godot/imported/grotte.png-bb0aaaa245234f4a33699ef52dc1c616.ctex"
+uid="uid://cexw17o110q5o"
+path="res://.godot/imported/grotte_08.png-778d558b4eb87277ad4ec8325c8f0362.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/grotte.png"
-dest_files=["res://.godot/imported/grotte.png-bb0aaaa245234f4a33699ef52dc1c616.ctex"]
+source_file="res://assets/sprites/grotte_08.png"
+dest_files=["res://.godot/imported/grotte_08.png-778d558b4eb87277ad4ec8325c8f0362.ctex"]
 
 [params]
 

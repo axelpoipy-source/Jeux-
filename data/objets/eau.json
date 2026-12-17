@@ -34,14 +34,11 @@
       "plan": "jeu",
       "sprite": {
         "feuille": "sprites/cascade.png",
-        "cadre": [
-          32,
-          64
-        ],
+        "cadre": [48, 88],
         "animations": {
           "boucle": {
             "ligne": 0,
-            "frames": 3,
+            "frames": 4,
             "fps": 8
           }
         }
@@ -53,7 +50,9 @@
         "eau": 100
       },
       "evenement": "eau_bue",
-      "portee_action_px": 24
+      "portee_action_px": 24,
+      "ancrage_sol": {"enfoncement_px": 16, "seuil_px": 14},
+      "derriere": true
     },
     {
       "id": "source_chaude",
@@ -61,15 +60,12 @@
       "plan": "decor",
       "sprite": {
         "feuille": "sprites/source_chaude.png",
-        "cadre": [
-          48,
-          32
-        ],
+        "cadre": [64, 48],
         "animations": {
           "boucle": {
             "ligne": 0,
-            "frames": 3,
-            "fps": 3
+            "frames": 4,
+            "fps": 4
           }
         }
       },
