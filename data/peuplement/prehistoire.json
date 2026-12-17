@@ -71,7 +71,8 @@
       "biomes": [
         "plaine",
         "transition",
-        "collines"
+        "collines",
+        "montagne"
       ],
       "type": "sol",
       "tag": "decoratif",
@@ -93,7 +94,8 @@
     },
     {
       "biomes": [
-        "collines"
+        "collines",
+        "montagne"
       ],
       "type": "crete",
       "tag": "decoratif",
@@ -111,7 +113,8 @@
     },
     {
       "biomes": [
-        "collines"
+        "collines",
+        "montagne"
       ],
       "type": "falaise",
       "tag": "exploration",
@@ -129,25 +132,9 @@
     },
     {
       "biomes": [
-        "riviere"
-      ],
-      "type": "berge",
-      "tag": "interactif",
-      "grappe": [
-        1,
-        1
-      ],
-      "etalement_px": 0,
-      "objets": [
-        {
-          "id": "point_eau",
-          "poids": 1
-        }
-      ]
-    },
-    {
-      "biomes": [
-        "riviere"
+        "riviere",
+        "plaine",
+        "lac"
       ],
       "type": "berge",
       "tag": "decoratif",
@@ -381,7 +368,8 @@
     },
     {
       "biomes": [
-        "collines"
+        "collines",
+        "montagne"
       ],
       "type": "sol",
       "tag": "interactif",
@@ -409,7 +397,8 @@
         "plaine",
         "transition",
         "collines",
-        "riviere"
+        "riviere",
+        "montagne"
       ],
       "type": "sol",
       "tag": "interactif",
@@ -505,7 +494,8 @@
         "plaine",
         "transition",
         "collines",
-        "riviere"
+        "riviere",
+        "montagne"
       ],
       "type": "sol",
       "tag": "decoratif",
@@ -635,7 +625,8 @@
         "collines",
         "riviere",
         "foret",
-        "desert"
+        "desert",
+        "montagne"
       ],
       "type": "sol",
       "tag": "decoratif",
@@ -705,7 +696,9 @@
     },
     {
       "biomes": [
-        "riviere"
+        "riviere",
+        "plaine",
+        "lac"
       ],
       "type": "berge",
       "tag": "decoratif",
@@ -777,7 +770,8 @@
     },
     {
       "biomes": [
-        "collines"
+        "collines",
+        "montagne"
       ],
       "type": "sol",
       "tag": "decoratif",
@@ -822,7 +816,8 @@
     {
       "biomes": [
         "plaine",
-        "collines"
+        "collines",
+        "montagne"
       ],
       "type": "sol",
       "tag": "decoratif",
@@ -863,7 +858,8 @@
     {
       "biomes": [
         "plaine",
-        "collines"
+        "collines",
+        "montagne"
       ],
       "type": "sol",
       "tag": "interactif",
@@ -934,7 +930,8 @@
     },
     {
       "biomes": [
-        "collines"
+        "collines",
+        "montagne"
       ],
       "type": "falaise",
       "tag": "exploration",
@@ -1491,6 +1488,89 @@
       ],
       "commentaire": "Goélands.",
       "chance": 0.6
+    },
+    {
+      "biomes": [
+        "montagne"
+      ],
+      "type": "cascade",
+      "tag": "eau",
+      "grappe": [
+        1,
+        1
+      ],
+      "etalement_px": 0,
+      "objets": [
+        {
+          "id": "cascade",
+          "poids": 1
+        }
+      ],
+      "chance": 0.6,
+      "commentaire": "Cascades qui tombent des escarpements : on y boit."
+    },
+    {
+      "biomes": [
+        "montagne"
+      ],
+      "type": "source",
+      "tag": "eau",
+      "grappe": [
+        1,
+        1
+      ],
+      "etalement_px": 0,
+      "objets": [
+        {
+          "id": "source_chaude",
+          "poids": 1
+        }
+      ],
+      "chance": 0.4,
+      "commentaire": "Sources chaudes volcaniques : on s'y réchauffe."
+    },
+    {
+      "biomes": [
+        "toundra"
+      ],
+      "type": "toundra",
+      "tag": "decoratif",
+      "grappe": [
+        1,
+        1
+      ],
+      "etalement_px": 0,
+      "objets": [
+        {
+          "id": "source_chaude",
+          "poids": 1
+        }
+      ],
+      "chance": 0.08,
+      "commentaire": "Rares sources chaudes dans le grand froid."
+    },
+    {
+      "biomes": [
+        "montagne"
+      ],
+      "type": "sol",
+      "tag": "interactif",
+      "grappe": [
+        0,
+        1
+      ],
+      "etalement_px": 50,
+      "objets": [
+        {
+          "id": "silex_sol",
+          "poids": 3
+        },
+        {
+          "id": "branches_sol",
+          "poids": 1
+        }
+      ],
+      "commentaire": "Pierres des éboulis (le bois est rare en altitude)."
     }
   ],
   "cadrage": [

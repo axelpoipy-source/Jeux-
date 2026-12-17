@@ -1,57 +1,513 @@
 {
   "note": "Carnet d'astuces, rangé par rubriques. Une astuce reste cachée tant que le joueur n'a pas essayé la chose : « echec:<action> » (tentative ratée), « fait:<action> » (action réussie), « signal:<événement> » (événement du jeu). Les astuces découvertes restent d'une tentative à l'autre (fichier user://astuces.json).",
   "rubriques": [
-    {"id": "survie", "nom": "Survie"},
-    {"id": "recolte", "nom": "Récolte"},
-    {"id": "outils", "nom": "Outils"},
-    {"id": "feu", "nom": "Feu"},
-    {"id": "mines", "nom": "Pierre et minerais"},
-    {"id": "animaux", "nom": "Animaux"},
-    {"id": "climat", "nom": "Climat"},
-    {"id": "savoirs", "nom": "Savoirs"}
+    {
+      "id": "survie",
+      "nom": "Survie"
+    },
+    {
+      "id": "recolte",
+      "nom": "Récolte"
+    },
+    {
+      "id": "outils",
+      "nom": "Outils"
+    },
+    {
+      "id": "feu",
+      "nom": "Feu"
+    },
+    {
+      "id": "mines",
+      "nom": "Pierre et minerais"
+    },
+    {
+      "id": "animaux",
+      "nom": "Animaux"
+    },
+    {
+      "id": "climat",
+      "nom": "Climat"
+    },
+    {
+      "id": "savoirs",
+      "nom": "Savoirs"
+    },
+    {
+      "id": "voyage",
+      "nom": "Eau et voyages"
+    }
   ],
   "astuces": [
-    {"id": "boire", "rubrique": "survie", "titre": "Boire", "texte": "L'eau des rivières et des mares étanche la soif. Va boire avant que la jauge d'eau ne soit vide : sans eau, on ne tient pas longtemps.", "declencheurs": ["fait:boire", "signal:eau_bue"]},
-    {"id": "manger", "rubrique": "survie", "titre": "Manger", "texte": "Le bouton Manger consomme ce que tu portes. Baies, fruits, viande et poisson se complètent : une alimentation variée tient mieux au corps.", "declencheurs": ["signal:repas_mange"]},
-    {"id": "blessure", "rubrique": "survie", "titre": "Blessures", "texte": "Une morsure fait baisser la santé. Elle remonte lentement au repos. Près d'un feu, les bêtes sauvages n'osent pas approcher.", "declencheurs": ["signal:blessure", "signal:attaque_predateur"]},
-    {"id": "rencontre", "rubrique": "survie", "titre": "Rencontres", "texte": "En explorant, on croise d'autres humains. Aborde-les : ils peuvent rejoindre ta tribu. À plusieurs, on survit mieux et des enfants naîtront.", "declencheurs": ["signal:rencontre", "fait:rencontrer"]},
-    {"id": "deces", "rubrique": "survie", "titre": "Deuil", "texte": "Quand l'eau ou la nourriture manque trop longtemps, les membres de la tribu s'éteignent un à un. Garde toujours des réserves.", "declencheurs": ["signal:deces"]},
-    {"id": "abattre_echec", "rubrique": "recolte", "titre": "Abattre un arbre", "texte": "Un tronc ne cède pas à mains nues : il faut un outil tranchant. Taille d'abord un éclat de silex.", "declencheurs": ["echec:abattre"]},
-    {"id": "abattre", "rubrique": "recolte", "titre": "Bois d'œuvre", "texte": "Un arbre abattu donne beaucoup de bois mais laisse une souche : il ne repousse pas. Préfère les branches mortes pour le feu.", "declencheurs": ["signal:arbre_abattu"]},
-    {"id": "branches", "rubrique": "recolte", "titre": "Branches au sol", "texte": "Les branches tombées se ramassent à mains nues. C'est le premier bois du feu.", "declencheurs": ["signal:bois_ramasse", "echec:ramasser"]},
-    {"id": "silex", "rubrique": "recolte", "titre": "Silex", "texte": "Les rognons de silex traînent près des rochers. Frappés l'un contre l'autre, ils donnent des éclats coupants.", "declencheurs": ["signal:silex_ramasse"]},
-    {"id": "cueillir_echec", "rubrique": "recolte", "titre": "Hors saison", "texte": "Baies et fruits ne se cueillent qu'à leur saison. Hors saison, la plante reste dépouillée : reviens plus tard.", "declencheurs": ["echec:cueillir"]},
-    {"id": "cueillir", "rubrique": "recolte", "titre": "Cueillette", "texte": "Une plante cueillie se dégarnit puis se regarnit avec le temps. Note les buissons généreux près de ton camp.", "declencheurs": ["signal:baies_cueillies", "signal:fruits_cueillis"]},
-    {"id": "champignons", "rubrique": "recolte", "titre": "Champignons", "texte": "Les champignons poussent à l'ombre des sous-bois, surtout à l'automne.", "declencheurs": ["signal:champignons_cueillis"]},
-    {"id": "rivage", "rubrique": "recolte", "titre": "Rivage", "texte": "Sur la plage, coquillages et moules se ramassent à marée basse. Le bois flotté brûle aussi.", "declencheurs": ["signal:coquillages_ramasses"]},
-    {"id": "eclat", "rubrique": "outils", "titre": "Tailler la pierre", "texte": "Ouvre Fabriquer pour tailler un éclat de silex. C'est le premier outil : il coupe la viande, le bois et les peaux.", "declencheurs": ["signal:eclat_taille"]},
-    {"id": "pecher_echec", "rubrique": "outils", "titre": "Pêcher", "texte": "Le poisson file entre les doigts. Il faut une pointe pour le harponner : apprends la pêche et taille un harpon.", "declencheurs": ["echec:pecher"]},
-    {"id": "pecher", "rubrique": "outils", "titre": "Poissons", "texte": "Chaque eau a ses poissons : truite et saumon en rivière, carpe et tanche au marais, bar et maquereau en mer. Les gros donnent deux rations.", "declencheurs": ["signal:poisson_peche"]},
-    {"id": "harpon", "rubrique": "outils", "titre": "Harpon", "texte": "Le harpon ne s'use pas en pêchant : garde-le dans tes affaires.", "declencheurs": ["signal:harpon_taille"]},
-    {"id": "peaux", "rubrique": "outils", "titre": "Peaux", "texte": "Les peaux du gibier, grattées et séchées, deviennent du cuir. Avec une aiguille en os, on coud des vêtements chauds.", "declencheurs": ["signal:cuir_prepare", "signal:vetement_cousu"]},
-    {"id": "feu", "rubrique": "feu", "titre": "Le feu", "texte": "Un feu réchauffe, éclaire la nuit, cuit les aliments et tient les bêtes à distance. Il s'éteint s'il n'est pas nourri.", "declencheurs": ["signal:feu_allume"]},
-    {"id": "alimenter", "rubrique": "feu", "titre": "Nourrir le feu", "texte": "Ajoute du bois avant que le feu ne faiblisse. La pluie l'use plus vite.", "declencheurs": ["signal:feu_alimente", "echec:alimenter"]},
-    {"id": "foudre", "rubrique": "feu", "titre": "La foudre", "texte": "Pendant un orage, la foudre peut embraser un arbre. Avant de savoir allumer un feu, c'est l'occasion d'en prendre un.", "declencheurs": ["signal:foudre_tombee"]},
-    {"id": "cuisson", "rubrique": "feu", "titre": "Cuisson", "texte": "La viande et le poisson cuits nourrissent mieux et se gardent plus longtemps.", "declencheurs": ["signal:repas_cuisine"]},
-    {"id": "miner_echec", "rubrique": "mines", "titre": "Casser la roche", "texte": "La roche ne cède pas à mains nues. Un gros silex tenu en main fait un percuteur : choisis-en un dans Fabriquer.", "declencheurs": ["echec:miner"]},
-    {"id": "miner", "rubrique": "mines", "titre": "Blocs et flancs", "texte": "Chaque coup détache de la pierre. Une roche veinée de couleur cache un minerai : l'ocre rouge dans la pierre, les rognons de silex noir dans la craie blanche. Un bloc s'épuise et laisse des éboulis ; un flanc de montagne exploité garde son front de taille.", "declencheurs": ["fait:miner", "signal:roche_minee"]},
-    {"id": "outil_rendement", "rubrique": "mines", "titre": "Le bon outil", "texte": "Plus l'outil est bon, plus il détache de pierre et de minerai à chaque coup, et plus vite. Un simple percuteur gaspille beaucoup ; un pic fait sauter la roche le long des fissures.", "declencheurs": ["signal:pic_pierre_taille", "signal:pic_andouiller_taille"]},
-    {"id": "veine_perdue", "rubrique": "mines", "titre": "Veines pauvres", "texte": "Quand le minerai est trop dilué dans la roche, ton outil ne sait pas le séparer : il part avec les gravats. Un meilleur outil, ou un procédé comme le broyage et le lavage, le récupère.", "declencheurs": ["signal:minerai_perdu"]},
-    {"id": "gravats", "rubrique": "mines", "titre": "Laver les gravats", "texte": "Les gravats d'ocre se broient puis se lavent au bord de l'eau : la poudre fine reste en suspension et se dépose à part, le sable tombe au fond. Ouvre Fabriquer près d'une rivière.", "declencheurs": ["signal:gravats_obtenus", "signal:gravats_laves"]},
-    {"id": "bois_cerf", "rubrique": "mines", "titre": "Bois de cerf", "texte": "Les cerfs et les rennes perdent leurs bois chaque année. Ramassés en forêt ou dans la toundra, ils font des pics durs qui ne cassent pas.", "declencheurs": ["signal:andouiller_ramasse"]},
-    {"id": "argile", "rubrique": "mines", "titre": "Argile", "texte": "L'argile se prend sur les berges des rivières et au marais. Façonnée puis cuite près d'un feu, elle devient une poterie dure que l'eau ne défait plus.", "declencheurs": ["signal:argile_ramassee", "signal:pot_cuit"]},
-    {"id": "malachite", "rubrique": "mines", "titre": "La pierre verte", "texte": "Cette pierre vert-bleu est de la malachite, un minerai de cuivre. Chauffée très fort, bien plus qu'un feu de camp, elle donne un métal rouge. Garde-la précieusement.", "declencheurs": ["signal:extrait_malachite", "signal:perdu_malachite"]},
-    {"id": "craintifs", "rubrique": "animaux", "titre": "Bêtes craintives", "texte": "Les animaux fuient l'homme. Le lapin plonge dans son terrier, l'oiseau s'envole. Ils reviennent quand tu t'éloignes.", "declencheurs": ["signal:animal_effraye", "signal:oiseau_envole"]},
-    {"id": "chasser_echec", "rubrique": "animaux", "titre": "Chasser", "texte": "À mains nues, le gibier est trop vif. Il faut une arme et de la patience.", "declencheurs": ["echec:chasser"]},
-    {"id": "gros_gibier", "rubrique": "animaux", "titre": "Gros gibier", "texte": "Un grand animal nourrit toute la tribu, mais la chasse est dangereuse. Les rennes vivent dans la toundra, les buffles dans la savane.", "declencheurs": ["signal:gros_gibier_chasse"]},
-    {"id": "predateurs", "rubrique": "animaux", "titre": "Prédateurs", "texte": "Loups, ours et lions rôdent, surtout la nuit. Crie pour les effrayer, ou reste près du feu.", "declencheurs": ["signal:predateur_approche", "signal:predateur_effraye", "fait:effrayer"]},
-    {"id": "nuit", "rubrique": "climat", "titre": "La nuit", "texte": "La nuit tombe vite. Les prédateurs sortent : rentre au camp et garde le feu allumé.", "declencheurs": ["signal:nuit_tombee"]},
-    {"id": "froid", "rubrique": "climat", "titre": "Le froid", "texte": "Le froid épuise. Un feu, une grotte ou des vêtements de peau protègent ; l'hiver et la toundra sont rudes.", "declencheurs": ["signal:froid_ressenti", "signal:saison_hiver"]},
-    {"id": "chaleur", "rubrique": "climat", "titre": "La chaleur", "texte": "Au désert, on a vite trop chaud et soif. Des vêtements légers et de l'ombre aident.", "declencheurs": ["signal:chaleur_ressentie"]},
-    {"id": "pluie", "rubrique": "climat", "titre": "Pluie et orage", "texte": "La pluie refroidit et use les feux. Sous l'orage, la foudre frappe les arbres.", "declencheurs": ["signal:meteo_pluie", "signal:meteo_orage"]},
-    {"id": "neige", "rubrique": "climat", "titre": "Neige", "texte": "La neige tombe l'hiver, sauf au désert. Abrite-toi.", "declencheurs": ["signal:meteo_neige"]},
-    {"id": "idee", "rubrique": "savoirs", "titre": "Les idées", "texte": "Observer et essayer fait naître des idées : une bulle s'allume dans l'arbre des savoirs. Touche-la pour lancer la recherche.", "declencheurs": ["signal:technologie_eclairee"]},
-    {"id": "grotte", "rubrique": "savoirs", "titre": "Grottes", "texte": "Une grotte abrite du froid et de la pluie. Ses parois attendent peut-être des peintures.", "declencheurs": ["signal:grotte_exploree"]},
-    {"id": "peinture", "rubrique": "savoirs", "titre": "Peindre", "texte": "L'ocre broyée donne une peinture rouge qui tient des millénaires sur les parois.", "declencheurs": ["signal:ocre_ramassee", "signal:paroi_peinte"]}
+    {
+      "id": "boire",
+      "rubrique": "survie",
+      "titre": "Boire",
+      "texte": "Touche l'eau d'une rivière, d'un lac, d'une mare ou d'une cascade pour boire. Va boire avant que la jauge d'eau ne soit vide : sans eau, on ne tient pas longtemps.",
+      "declencheurs": [
+        "fait:boire",
+        "signal:eau_bue"
+      ]
+    },
+    {
+      "id": "manger",
+      "rubrique": "survie",
+      "titre": "Manger",
+      "texte": "Le bouton Manger consomme ce que tu portes. Baies, fruits, viande et poisson se complètent : une alimentation variée tient mieux au corps.",
+      "declencheurs": [
+        "signal:repas_mange"
+      ]
+    },
+    {
+      "id": "blessure",
+      "rubrique": "survie",
+      "titre": "Blessures",
+      "texte": "Une morsure fait baisser la santé. Elle remonte lentement au repos. Près d'un feu, les bêtes sauvages n'osent pas approcher.",
+      "declencheurs": [
+        "signal:blessure",
+        "signal:attaque_predateur"
+      ]
+    },
+    {
+      "id": "rencontre",
+      "rubrique": "survie",
+      "titre": "Rencontres",
+      "texte": "En explorant, on croise d'autres humains. Aborde-les : ils peuvent rejoindre ta tribu. À plusieurs, on survit mieux et des enfants naîtront.",
+      "declencheurs": [
+        "signal:rencontre",
+        "fait:rencontrer"
+      ]
+    },
+    {
+      "id": "deces",
+      "rubrique": "survie",
+      "titre": "Deuil",
+      "texte": "Quand l'eau ou la nourriture manque trop longtemps, les membres de la tribu s'éteignent un à un. Garde toujours des réserves.",
+      "declencheurs": [
+        "signal:deces"
+      ]
+    },
+    {
+      "id": "abattre_echec",
+      "rubrique": "recolte",
+      "titre": "Abattre un arbre",
+      "texte": "Un tronc ne cède pas à mains nues : il faut un outil tranchant. Taille d'abord un éclat de silex.",
+      "declencheurs": [
+        "echec:abattre"
+      ]
+    },
+    {
+      "id": "abattre",
+      "rubrique": "recolte",
+      "titre": "Bois d'œuvre",
+      "texte": "Un arbre abattu donne beaucoup de bois mais laisse une souche : il ne repousse pas. Préfère les branches mortes pour le feu.",
+      "declencheurs": [
+        "signal:arbre_abattu"
+      ]
+    },
+    {
+      "id": "branches",
+      "rubrique": "recolte",
+      "titre": "Branches au sol",
+      "texte": "Les branches tombées se ramassent à mains nues. C'est le premier bois du feu.",
+      "declencheurs": [
+        "signal:bois_ramasse",
+        "echec:ramasser"
+      ]
+    },
+    {
+      "id": "silex",
+      "rubrique": "recolte",
+      "titre": "Silex",
+      "texte": "Les rognons de silex traînent près des rochers. Frappés l'un contre l'autre, ils donnent des éclats coupants.",
+      "declencheurs": [
+        "signal:silex_ramasse"
+      ]
+    },
+    {
+      "id": "cueillir_echec",
+      "rubrique": "recolte",
+      "titre": "Hors saison",
+      "texte": "Baies et fruits ne se cueillent qu'à leur saison. Hors saison, la plante reste dépouillée : reviens plus tard.",
+      "declencheurs": [
+        "echec:cueillir"
+      ]
+    },
+    {
+      "id": "cueillir",
+      "rubrique": "recolte",
+      "titre": "Cueillette",
+      "texte": "Une plante cueillie se dégarnit puis se regarnit avec le temps. Note les buissons généreux près de ton camp.",
+      "declencheurs": [
+        "signal:baies_cueillies",
+        "signal:fruits_cueillis"
+      ]
+    },
+    {
+      "id": "champignons",
+      "rubrique": "recolte",
+      "titre": "Champignons",
+      "texte": "Les champignons poussent à l'ombre des sous-bois, surtout à l'automne.",
+      "declencheurs": [
+        "signal:champignons_cueillis"
+      ]
+    },
+    {
+      "id": "rivage",
+      "rubrique": "recolte",
+      "titre": "Rivage",
+      "texte": "Sur la plage, coquillages et moules se ramassent à marée basse. Le bois flotté brûle aussi.",
+      "declencheurs": [
+        "signal:coquillages_ramasses"
+      ]
+    },
+    {
+      "id": "eclat",
+      "rubrique": "outils",
+      "titre": "Tailler la pierre",
+      "texte": "Ouvre Fabriquer pour tailler un éclat de silex. C'est le premier outil : il coupe la viande, le bois et les peaux.",
+      "declencheurs": [
+        "signal:eclat_taille"
+      ]
+    },
+    {
+      "id": "pecher_echec",
+      "rubrique": "outils",
+      "titre": "Pêcher",
+      "texte": "Le poisson file entre les doigts. Il faut une pointe pour le harponner : apprends la pêche et taille un harpon.",
+      "declencheurs": [
+        "echec:pecher"
+      ]
+    },
+    {
+      "id": "pecher",
+      "rubrique": "outils",
+      "titre": "Poissons",
+      "texte": "Chaque eau a ses poissons : truite et saumon en rivière, carpe et tanche au marais, bar et maquereau en mer. Les gros donnent deux rations.",
+      "declencheurs": [
+        "signal:poisson_peche"
+      ]
+    },
+    {
+      "id": "harpon",
+      "rubrique": "outils",
+      "titre": "Harpon",
+      "texte": "Le harpon ne s'use pas en pêchant : garde-le dans tes affaires.",
+      "declencheurs": [
+        "signal:harpon_taille"
+      ]
+    },
+    {
+      "id": "peaux",
+      "rubrique": "outils",
+      "titre": "Peaux",
+      "texte": "Les peaux du gibier, grattées et séchées, deviennent du cuir. Avec une aiguille en os, on coud des vêtements chauds.",
+      "declencheurs": [
+        "signal:cuir_prepare",
+        "signal:vetement_cousu"
+      ]
+    },
+    {
+      "id": "feu",
+      "rubrique": "feu",
+      "titre": "Le feu",
+      "texte": "Un feu réchauffe, éclaire la nuit, cuit les aliments et tient les bêtes à distance. Il s'éteint s'il n'est pas nourri.",
+      "declencheurs": [
+        "signal:feu_allume"
+      ]
+    },
+    {
+      "id": "alimenter",
+      "rubrique": "feu",
+      "titre": "Nourrir le feu",
+      "texte": "Ajoute du bois avant que le feu ne faiblisse. La pluie l'use plus vite.",
+      "declencheurs": [
+        "signal:feu_alimente",
+        "echec:alimenter"
+      ]
+    },
+    {
+      "id": "foudre",
+      "rubrique": "feu",
+      "titre": "La foudre",
+      "texte": "Pendant un orage, la foudre peut embraser un arbre. Avant de savoir allumer un feu, c'est l'occasion d'en prendre un.",
+      "declencheurs": [
+        "signal:foudre_tombee"
+      ]
+    },
+    {
+      "id": "cuisson",
+      "rubrique": "feu",
+      "titre": "Cuisson",
+      "texte": "La viande et le poisson cuits nourrissent mieux et se gardent plus longtemps.",
+      "declencheurs": [
+        "signal:repas_cuisine"
+      ]
+    },
+    {
+      "id": "miner_echec",
+      "rubrique": "mines",
+      "titre": "Casser la roche",
+      "texte": "La roche ne cède pas à mains nues. Un gros silex tenu en main fait un percuteur : choisis-en un dans Fabriquer.",
+      "declencheurs": [
+        "echec:miner"
+      ]
+    },
+    {
+      "id": "miner",
+      "rubrique": "mines",
+      "titre": "Blocs et flancs",
+      "texte": "Chaque coup détache de la pierre. Une roche veinée de couleur cache un minerai : l'ocre rouge dans la pierre, les rognons de silex noir dans la craie blanche. Un bloc s'épuise et laisse des éboulis ; un flanc de montagne exploité garde son front de taille.",
+      "declencheurs": [
+        "fait:miner",
+        "signal:roche_minee"
+      ]
+    },
+    {
+      "id": "outil_rendement",
+      "rubrique": "mines",
+      "titre": "Le bon outil",
+      "texte": "Plus l'outil est bon, plus il détache de pierre et de minerai à chaque coup, et plus vite. Un simple percuteur gaspille beaucoup ; un pic fait sauter la roche le long des fissures.",
+      "declencheurs": [
+        "signal:pic_pierre_taille",
+        "signal:pic_andouiller_taille"
+      ]
+    },
+    {
+      "id": "veine_perdue",
+      "rubrique": "mines",
+      "titre": "Veines pauvres",
+      "texte": "Quand le minerai est trop dilué dans la roche, ton outil ne sait pas le séparer : il part avec les gravats. Un meilleur outil, ou un procédé comme le broyage et le lavage, le récupère.",
+      "declencheurs": [
+        "signal:minerai_perdu"
+      ]
+    },
+    {
+      "id": "gravats",
+      "rubrique": "mines",
+      "titre": "Laver les gravats",
+      "texte": "Les gravats d'ocre se broient puis se lavent au bord de l'eau : la poudre fine reste en suspension et se dépose à part, le sable tombe au fond. Ouvre Fabriquer près d'une rivière.",
+      "declencheurs": [
+        "signal:gravats_obtenus",
+        "signal:gravats_laves"
+      ]
+    },
+    {
+      "id": "bois_cerf",
+      "rubrique": "mines",
+      "titre": "Bois de cerf",
+      "texte": "Les cerfs et les rennes perdent leurs bois chaque année. Ramassés en forêt ou dans la toundra, ils font des pics durs qui ne cassent pas.",
+      "declencheurs": [
+        "signal:andouiller_ramasse"
+      ]
+    },
+    {
+      "id": "argile",
+      "rubrique": "mines",
+      "titre": "Argile",
+      "texte": "L'argile se prend sur les berges des rivières et au marais. Façonnée puis cuite près d'un feu, elle devient une poterie dure que l'eau ne défait plus.",
+      "declencheurs": [
+        "signal:argile_ramassee",
+        "signal:pot_cuit"
+      ]
+    },
+    {
+      "id": "malachite",
+      "rubrique": "mines",
+      "titre": "La pierre verte",
+      "texte": "Cette pierre vert-bleu est de la malachite, un minerai de cuivre. Chauffée très fort, bien plus qu'un feu de camp, elle donne un métal rouge. Garde-la précieusement.",
+      "declencheurs": [
+        "signal:extrait_malachite",
+        "signal:perdu_malachite"
+      ]
+    },
+    {
+      "id": "craintifs",
+      "rubrique": "animaux",
+      "titre": "Bêtes craintives",
+      "texte": "Les animaux fuient l'homme. Le lapin plonge dans son terrier, l'oiseau s'envole. Ils reviennent quand tu t'éloignes.",
+      "declencheurs": [
+        "signal:animal_effraye",
+        "signal:oiseau_envole"
+      ]
+    },
+    {
+      "id": "chasser_echec",
+      "rubrique": "animaux",
+      "titre": "Chasser",
+      "texte": "À mains nues, le gibier est trop vif. Il faut une arme et de la patience.",
+      "declencheurs": [
+        "echec:chasser"
+      ]
+    },
+    {
+      "id": "gros_gibier",
+      "rubrique": "animaux",
+      "titre": "Gros gibier",
+      "texte": "Un grand animal nourrit toute la tribu, mais la chasse est dangereuse. Les rennes vivent dans la toundra, les buffles dans la savane.",
+      "declencheurs": [
+        "signal:gros_gibier_chasse"
+      ]
+    },
+    {
+      "id": "predateurs",
+      "rubrique": "animaux",
+      "titre": "Prédateurs",
+      "texte": "Loups, ours et lions rôdent, surtout la nuit. Crie pour les effrayer, ou reste près du feu.",
+      "declencheurs": [
+        "signal:predateur_approche",
+        "signal:predateur_effraye",
+        "fait:effrayer"
+      ]
+    },
+    {
+      "id": "nuit",
+      "rubrique": "climat",
+      "titre": "La nuit",
+      "texte": "La nuit tombe vite. Les prédateurs sortent : rentre au camp et garde le feu allumé.",
+      "declencheurs": [
+        "signal:nuit_tombee"
+      ]
+    },
+    {
+      "id": "froid",
+      "rubrique": "climat",
+      "titre": "Le froid",
+      "texte": "Le froid épuise. Un feu, une grotte ou des vêtements de peau protègent ; l'hiver et la toundra sont rudes.",
+      "declencheurs": [
+        "signal:froid_ressenti",
+        "signal:saison_hiver"
+      ]
+    },
+    {
+      "id": "chaleur",
+      "rubrique": "climat",
+      "titre": "La chaleur",
+      "texte": "Au désert, on a vite trop chaud et soif. Des vêtements légers et de l'ombre aident.",
+      "declencheurs": [
+        "signal:chaleur_ressentie"
+      ]
+    },
+    {
+      "id": "pluie",
+      "rubrique": "climat",
+      "titre": "Pluie et orage",
+      "texte": "La pluie refroidit et use les feux. Sous l'orage, la foudre frappe les arbres.",
+      "declencheurs": [
+        "signal:meteo_pluie",
+        "signal:meteo_orage"
+      ]
+    },
+    {
+      "id": "neige",
+      "rubrique": "climat",
+      "titre": "Neige",
+      "texte": "La neige tombe l'hiver, sauf au désert. Abrite-toi.",
+      "declencheurs": [
+        "signal:meteo_neige"
+      ]
+    },
+    {
+      "id": "idee",
+      "rubrique": "savoirs",
+      "titre": "Les idées",
+      "texte": "Observer et essayer fait naître des idées : une bulle s'allume dans l'arbre des savoirs. Touche-la pour lancer la recherche.",
+      "declencheurs": [
+        "signal:technologie_eclairee"
+      ]
+    },
+    {
+      "id": "grotte",
+      "rubrique": "savoirs",
+      "titre": "Grottes",
+      "texte": "Une grotte abrite du froid et de la pluie. Ses parois attendent peut-être des peintures.",
+      "declencheurs": [
+        "signal:grotte_exploree"
+      ]
+    },
+    {
+      "id": "peinture",
+      "rubrique": "savoirs",
+      "titre": "Peindre",
+      "texte": "L'ocre broyée donne une peinture rouge qui tient des millénaires sur les parois.",
+      "declencheurs": [
+        "signal:ocre_ramassee",
+        "signal:paroi_peinte"
+      ]
+    },
+    {
+      "id": "eau_gue",
+      "rubrique": "voyage",
+      "titre": "Gués et mares",
+      "texte": "On traverse à pied les gués et les mares peu profondes. L'eau monte aux genoux, rien de plus.",
+      "declencheurs": [
+        "signal:eau_bue"
+      ]
+    },
+    {
+      "id": "eau_riviere",
+      "rubrique": "voyage",
+      "titre": "Rivières profondes",
+      "texte": "Une rivière trop profonde arrête la marche. Avec le savoir du pont de rondins, du bois et un peu de travail, on jette un pont d'une rive à l'autre : il reste pour toujours.",
+      "declencheurs": [
+        "signal:bord_riviere"
+      ]
+    },
+    {
+      "id": "eau_lac",
+      "rubrique": "voyage",
+      "titre": "Lacs",
+      "texte": "Un lac se contourne rarement. Un radeau dans le stock suffit pour le traverser : marche simplement vers l'eau.",
+      "declencheurs": [
+        "signal:bord_lac"
+      ]
+    },
+    {
+      "id": "eau_mer",
+      "rubrique": "voyage",
+      "titre": "La mer et les autres terres",
+      "texte": "Le monde ne s'arrête pas à la côte : d'autres terres attendent au-delà de l'océan. Le radeau n'y résiste pas ; seule une pirogue creusée dans un tronc tient la mer.",
+      "declencheurs": [
+        "signal:bord_mer"
+      ]
+    },
+    {
+      "id": "source_chaude",
+      "rubrique": "climat",
+      "titre": "Sources chaudes",
+      "texte": "En montagne, l'eau chauffée par la roche profonde jaillit en fumant. Rester près d'une source chaude protège du froid.",
+      "declencheurs": [
+        "signal:froid_ressenti"
+      ]
+    },
+    {
+      "id": "batiments",
+      "rubrique": "survie",
+      "titre": "Entrer dans un abri",
+      "texte": "Touche un abri, une hutte ou une maison pour y entrer : le mur s'efface et tu vois l'intérieur. Couche, foyer et établi ne s'utilisent que de dedans. Dedans, on a moins froid et la pluie ne passe pas. Pour sortir, marche simplement vers l'extérieur.",
+      "declencheurs": [
+        "signal:batiment_entre",
+        "signal:abri_branches_construit"
+      ]
+    },
+    {
+      "id": "ameliorer_habitat",
+      "rubrique": "survie",
+      "titre": "Améliorer son habitat",
+      "texte": "Une hutte se construit à la place d'un abri de branches, et une maison en torchis à la place d'une hutte : place-toi près de l'ancien bâtiment avant de lancer la construction.",
+      "declencheurs": [
+        "signal:hutte_construite",
+        "signal:maison_construite"
+      ]
+    },
+    {
+      "id": "eau_salee",
+      "rubrique": "survie",
+      "titre": "L'eau de mer",
+      "texte": "La mer est salée : la boire donne encore plus soif. On boit au bord des rivières, des lacs, des mares et aux cascades.",
+      "declencheurs": [
+        "echec:boire"
+      ]
+    }
   ]
 }

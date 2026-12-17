@@ -64,8 +64,9 @@ func _construire(graine: int) -> void:
 	humain = null
 	camera = Camera2D.new()
 	monde.add_child(camera)
-	camera.limit_left = 0
-	camera.limit_right = monde.largeur
+	# monde sans fin : pas de borne en largeur
+	camera.limit_left = -10000000
+	camera.limit_right = 10000000
 	camera.limit_top = 0
 	camera.limit_bottom = 270
 	camera.offset = Vector2(0, 0)
@@ -73,11 +74,33 @@ func _construire(graine: int) -> void:
 	camera.make_current()
 
 
-func _cadrer() -> void:
-	# la caméra suit le membre sélectionné en x et garde l'horizon fixe
-	if humain:
-		# arrondi au pixel d'écran (demi-unité) : le défilement suit le pas sans saccade
-		camera.position = Vector2(round(humain.position.x * Donnees.ECHELLE_ART) / Donnees.ECHELLE_ART, 135)
+var _cam_x := NAN          # position exacte de la caméra (avant arrondi au pixel)
+var _cam_avance := 0.0     # regard porté devant le personnage quand il marche
+var _cam_hx_prec := NAN
+
+
+## La caméra suit le membre sélectionné en x et garde l'horizon fixe. Avec delta, elle le
+## rejoint en douceur (amorti exponentiel) et regarde un peu devant lui quand il marche ;
+## sans delta, elle se place d'un coup (nouvelle partie, chargement).
+func _cadrer(delta: float = -1.0) -> void:
+	if humain == null:
+		return
+	var hx: float = humain.position.x
+	var reg: Dictionary = Donnees.camera
+	if delta <= 0.0 or is_nan(_cam_x):
+		_cam_x = hx
+		_cam_avance = 0.0
+	else:
+		var v := 0.0 if is_nan(_cam_hx_prec) else (hx - _cam_hx_prec) / delta
+		var voulue: float = signf(v) * float(reg.get("avance_px", 28)) if absf(v) > 5.0 else 0.0
+		_cam_avance = lerpf(_cam_avance, voulue, 1.0 - exp(-float(reg.get("raideur_avance", 1.5)) * delta))
+		# saut de plus d'un écran (téléportation, chargement) : on ne glisse pas
+		if absf(hx - _cam_x) > 600.0:
+			_cam_x = hx
+		_cam_x = lerpf(_cam_x, hx + _cam_avance, 1.0 - exp(-float(reg.get("raideur", 5.0)) * delta))
+	_cam_hx_prec = hx
+	# arrondi au pixel d'écran (1/ECHELLE_ART d'unité) : décor et personnages restent nets
+	camera.position = Vector2(round(_cam_x * Donnees.ECHELLE_ART) / Donnees.ECHELLE_ART, 135)
 
 
 func _creer_humain(id: int, x: float) -> Node2D:
@@ -144,7 +167,7 @@ func signaler_tribu() -> void:
 
 func _process(delta: float) -> void:
 	if humain and camera:
-		_cadrer()
+		_cadrer(delta)
 	_depuis_sauvegarde += delta
 	if monde and Engine.get_process_frames() % 30 == 0:
 		var eau: Node = monde.objet_type_proche("point_eau", position_camp())
@@ -227,7 +250,11 @@ func recettes_visibles() -> Array:
 
 
 func verifier_recette(r: Dictionary) -> Dictionary:
-	if r.has("pres_de") and monde.objet_id_proche(r["pres_de"], humain.position.x, 40.0) == null:
+	if r.has("pres_d_eau") and monde.eau_a_ponter(humain.position.x, 40.0).is_empty():
+		return {"ok": false, "raison": Donnees.generation["pont"]["raison_loin"]}
+	if r.has("remplace") and monde.objet_place_proche(r["remplace"], humain.position.x, float(r.get("portee_px", 60))) == null:
+		return {"ok": false, "raison": "Il faut être près d'un " + Donnees.objets[r["remplace"]].get("nom", r["remplace"])}
+	if r.has("pres_de") and monde.objet_id_proche(r["pres_de"], humain.position.x, float(r.get("portee_px", 40))) == null:
 		return {"ok": false, "raison": "Il faut être près d'un " + Donnees.objets[r["pres_de"]].get("nom", r["pres_de"])}
 	if not Etat.possede(r.get("cout", {})):
 		return {"ok": false, "raison": "Il manque : " + Etat.manquants(r["cout"])}
@@ -252,9 +279,20 @@ func _terminer_recette(r: Dictionary) -> void:
 	if r.has("produit"):
 		Etat.ajouter(r["produit"])
 		Etat.dire("+ " + Donnees.texte_cout(r["produit"]))
+	if r.has("pres_d_eau"):
+		var e: Dictionary = monde.eau_a_ponter(humain.position.x, 40.0)
+		if not e.is_empty():
+			monde.poser_pont(e)
 	if r.has("place_objet"):
-		var dx := 14.0 if not humain.sprite.flip_h else -14.0
-		monde.placer_objet(r["place_objet"], humain.position.x + dx)
+		var ecart := float(r.get("ecart_px", 14))
+		var x := humain.position.x + (ecart if not humain.sprite.flip_h else -ecart)
+		# évolution d'un bâtiment : le nouveau prend la place de l'ancien (abri → tente → maison)
+		if r.has("remplace"):
+			var ancien: Node = monde.objet_place_proche(r["remplace"], humain.position.x, float(r.get("portee_px", 60)))
+			if ancien:
+				x = ancien.position.x
+				monde.retirer_objet(ancien)
+		monde.placer_objet(r["place_objet"], x)
 	if r.has("trace"):
 		var lieu: Node = monde.objet_id_proche(r.get("pres_de", ""), humain.position.x, 40.0) if r.has("pres_de") else null
 		monde.traces.ajouter(r["trace"], lieu.position.x if lieu else humain.position.x)

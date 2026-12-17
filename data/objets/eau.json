@@ -1,0 +1,83 @@
+{
+  "note": "Eaux et merveilles du relief : lac, cascades, sources chaudes.",
+  "objets": [
+    {
+      "id": "eau_mer",
+      "nom": "mer",
+      "plan": "jeu",
+      "sprite": {
+        "feuille": "sprites/point_eau.png",
+        "cadre": [
+          32,
+          16
+        ],
+        "animations": {
+          "statique": {
+            "ligne": 0,
+            "frames": 1,
+            "fps": 1
+          }
+        }
+      },
+      "action": "boire",
+      "libelle_action": "Boire",
+      "duree_usage": 1.0,
+      "requiert": {
+        "debloque": "eau_de_mer_potable",
+        "message": "L'eau de mer est salée : elle donne encore plus soif. Cherche une rivière, un lac ou une mare."
+      }
+    },
+    {
+      "id": "cascade",
+      "nom": "cascade",
+      "categorie": "point_eau",
+      "plan": "jeu",
+      "sprite": {
+        "feuille": "sprites/cascade.png",
+        "cadre": [
+          32,
+          64
+        ],
+        "animations": {
+          "boucle": {
+            "ligne": 0,
+            "frames": 3,
+            "fps": 8
+          }
+        }
+      },
+      "action": "boire",
+      "libelle_action": "Boire à la cascade",
+      "duree_usage": 1.5,
+      "effet_besoins": {
+        "eau": 100
+      },
+      "evenement": "eau_bue",
+      "portee_action_px": 24
+    },
+    {
+      "id": "source_chaude",
+      "nom": "source chaude",
+      "plan": "decor",
+      "sprite": {
+        "feuille": "sprites/source_chaude.png",
+        "cadre": [
+          48,
+          32
+        ],
+        "animations": {
+          "boucle": {
+            "ligne": 0,
+            "frames": 3,
+            "fps": 3
+          }
+        }
+      },
+      "abri": {
+        "rayon_px": 26,
+        "froid_retire": 2,
+        "message": "La source chaude réchauffe le corps."
+      }
+    }
+  ]
+}

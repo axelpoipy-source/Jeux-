@@ -1,6 +1,30 @@
 {
-  "nombre_segments": 21,
-  "segment_depart": 10,
+  "largeur_segment_px": 480,
+  "nombre_segments": 31,
+  "segment_depart": 15,
+  "note_continents": "Monde sans fin : une suite de continents séparés par des océans, générés au fil de l'exploration. nombre_segments et segment_depart décrivent le continent de départ ; les autres tirent leur longueur dans continents.longueur_segments. Chaque continent est suivi à l'est de son océan.",
+  "continents": {
+    "longueur_segments": [
+      16,
+      34
+    ],
+    "ocean_segments": [
+      3,
+      6
+    ],
+    "segment_ocean": "ocean_a",
+    "rayon_chargement_px": 1920,
+    "eau_bloquante_distance_min_segments": 10,
+    "note": "rayon_chargement_px : on génère le continent voisin quand la caméra ou un membre en approche à cette distance. eau_bloquante_distance_min_segments : autour du départ, aucune rivière profonde ni lac (il faut pouvoir explorer avant de savoir construire).",
+    "abords_depart": {
+      "rayon_segments": 3,
+      "biomes": [
+        "plaine",
+        "riviere"
+      ],
+      "note": "Continent de départ : les 3 segments de chaque côté du camp restent des plaines ou des gués (point d'eau et gué tout proches)."
+    }
+  },
   "biome_depart": "plaine",
   "couche_principale": "milieu",
   "tentatives_max": 200,
@@ -134,9 +158,30 @@
     "cote_ouest",
     "cote_est"
   ],
-  "note_cotes": "Le monde est bordé par la mer : premier et dernier segments remplacés par ces côtes. On ne marche pas dans la mer (il faudra le bateau).",
+  "note_cotes": "Chaque continent est bordé par la mer : premier et dernier segments remplacés par ces côtes. On ne traverse la mer qu'en pirogue.",
+  "mer": {
+    "largeur_plage_px": 200,
+    "profondeur_px": 40,
+    "niveau_eau_px": 6,
+    "traversee": "bateau",
+    "embarcations": [
+      "pirogue"
+    ],
+    "note": "Niveau constant de la mer (px sous hauteur_base_px) et fond de l'océan. Seule la pirogue tient la mer ; le radeau reste sur les lacs."
+  },
+  "pont": {
+    "hauteur_tablier_px": 3,
+    "ecart_piles_px": 36,
+    "couleurs": {
+      "bois": "terre_2",
+      "bois_clair": "terre_3",
+      "ombre": "terre_1"
+    },
+    "raison_loin": "Il faut être au bord d'une rivière profonde.",
+    "note": "Pont de rondins posé par la recette qui porte pres_d_eau : tablier au-dessus de la surface, piles dans le lit."
+  },
   "poissons": {
-    "note": "Poissons posés dans chaque étendue d'eau (rivière, marais, mer), espèces selon le milieu ; ils nagent sous la surface entre les deux rives.",
+    "note": "Poissons posés dans chaque étendue d'eau, espèces selon le milieu (mer, rivière, lac, marais) ; etendue_max_px limite la zone de pose (l'océan est immense).",
     "riviere": {
       "nombre": [
         2,
@@ -195,7 +240,46 @@
           "id": "poisson_dorade",
           "poids": 2
         }
+      ],
+      "etendue_max_px": 480
+    },
+    "lac": {
+      "nombre": [
+        3,
+        5
+      ],
+      "etendue_max_px": 480,
+      "especes": [
+        {
+          "id": "poisson_carpe",
+          "poids": 2
+        },
+        {
+          "id": "poisson_brochet",
+          "poids": 2
+        },
+        {
+          "id": "poisson_tanche",
+          "poids": 1
+        }
       ]
+    }
+  },
+  "evenements_eau": [
+    "bord_riviere",
+    "bord_lac",
+    "bord_mer"
+  ],
+  "note_evenements_eau": "Émis (« bord_<type> ») quand le membre sélectionné bute sur une eau qu'il ne sait pas franchir : ils éclairent pont et embarcations.",
+  "boire": {
+    "note": "On boit au bord de l'eau elle-même (pas d'objet visible) : un point où boire à chaque rive, selon le type d'eau. La mer est salée : on ne peut pas la boire.",
+    "dans_l_eau_px": 6,
+    "objets": {
+      "gue": "point_eau",
+      "mare": "point_eau",
+      "riviere": "point_eau",
+      "lac": "point_eau",
+      "mer": "eau_mer"
     }
   }
 }

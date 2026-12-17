@@ -620,7 +620,7 @@
     },
     {
       "id": "point_eau",
-      "nom": "rivière",
+      "nom": "eau douce",
       "plan": "jeu",
       "sprite": {
         "feuille": "sprites/point_eau.png",
@@ -629,10 +629,10 @@
           16
         ],
         "animations": {
-          "boucle": {
+          "statique": {
             "ligne": 0,
-            "frames": 2,
-            "fps": 2
+            "frames": 1,
+            "fps": 1
           }
         }
       },
@@ -642,7 +642,8 @@
       "effet_besoins": {
         "eau": 100
       },
-      "evenement": "eau_bue"
+      "evenement": "eau_bue",
+      "note": "Invisible : on boit au bord de l'eau elle-même (rivière, gué, mare, lac). Posé par le générateur à chaque rive."
     },
     {
       "id": "feu_camp",
@@ -1488,8 +1489,8 @@
       "sprite": {
         "feuille": "sprites/grotte.png",
         "cadre": [
-          64,
-          48
+          160,
+          112
         ],
         "animations": {
           "idle": {
@@ -1503,13 +1504,20 @@
       "libelle_action": "Explorer la grotte",
       "duree_usage": 3.0,
       "evenement": "grotte_exploree",
-      "portee_action_px": 30,
+      "portee_action_px": 36,
       "abri": {
-        "rayon_px": 30,
+        "rayon_px": 40,
         "froid_retire": 1,
         "meteo": true,
         "message": "À l'abri dans la grotte."
-      }
+      },
+      "ancrage_sol": {
+        "suivre_pente": true,
+        "enfoncement_px": 10,
+        "assise": 0.5
+      },
+      "derriere": true,
+      "degagement_px": 44
     },
     {
       "id": "ocre_sol",

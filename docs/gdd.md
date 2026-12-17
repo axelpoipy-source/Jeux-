@@ -169,10 +169,33 @@ Le lointain n'apparaît plus en fondu : il est posé dans le paysage, à l'endro
 - Toundra : froid +2, mousses et lichens, plaques de neige, épicéas rabougris, mélèzes, saules rampants, airelles et camarines, blocs erratiques ; rennes, mammouths, loups, ours.
 - Chaque biome s'ouvre depuis la prairie par une transition dessinée (lisière irrégulière). Les règles de peuplement de ces biomes ne piochent que les variantes du biome (`biomes_variantes`).
 
-## Côtes et mer (en place le 17/12)
+## Monde sans fin, continents et océans (17/12, demande d'Axel)
 
-- Le monde est bordé par la mer : le premier et le dernier segment sont des côtes (`cotes` dans data/monde/generation.json). Le sol plonge sous l'eau côté large ; on s'arrête au bord de l'eau (le bateau, plus tard, permettra d'aller au-delà).
-- Plage : oyats, panicauts, coquillages, étoiles de mer, laisse de mer, bois flotté ; goélands ; rochers à moules (2 coquillages à manger, demande un éclat tranchant).
+- Le monde n'a pas de bord : c'est une suite de continents séparés par des océans, dans les deux sens. Le continent de départ (31 segments, camp au 16e) et ses deux voisins sont générés au lancement ; les suivants naissent quand la caméra ou un membre approche du bout du monde chargé (`continents.rayon_chargement_px`). Longueur des continents (16 à 34 segments) et largeur des océans (3 à 6 segments) sont tirées de la graine et du rang du continent : un continent est le même qu'on y arrive tôt ou tard.
+- Chaque continent est bordé de côtes ; la mer a un niveau constant et un fond plat au large. Plage : oyats, coquillages, bois flotté, goélands, rochers à moules.
+- Autour du camp de départ (3 segments de chaque côté), seulement plaines et gués ; aucune eau infranchissable à moins de 10 segments : on explore avant de savoir construire.
+- La sauvegarde garde les continents explorés (rangs extrêmes), l'état de leurs objets et les ponts construits.
+
+## L'eau et comment la franchir (17/12, demande d'Axel)
+
+| Eau | Où | Franchissement |
+|---|---|---|
+| Gué | rivière peu profonde (`riviere_a`) | à pied |
+| Mare | prairie à mare, marais | à pied |
+| Rivière profonde | `fleuve_a` | pont de rondins (recherche, puis recette « Jeter un pont » au bord : 8 bois ; le pont reste) |
+| Lac | `lac_a` | radeau dans le stock (recherche, puis recette : 6 bois, 1 cuir) |
+| Mer et océan | entre les continents | pirogue dans le stock (recherche, puis recette près du feu : 10 bois, 2 éclats) ; le radeau ne tient pas la mer |
+
+- Buter sur une eau qu'on ne sait pas franchir l'éclaire : « bord_riviere » éclaire le pont de rondins, « bord_lac » le radeau, « bord_mer » le radeau et la pirogue. Ces savoirs forment la branche « Eau et voyages ».
+- Chronologie réelle : radeau vers 50 000 ans (traversée vers l'Australie), pirogue vers 10 000 ans (pirogue de Pesse), pont de rondins vers 5 800 ans (Sweet Track). Le radeau demande la pêche, la pirogue le radeau et le feu.
+- Sur un lac ou en mer, l'embarcation se dessine sous le personnage, qui flotte à la surface. Les animaux ne traversent ni lacs, ni mer, ni rivières profondes (mais empruntent les ponts).
+- Poissons par milieu : rivière, lac, marais, mer.
+
+## Montagnes (17/12, demande d'Axel)
+
+- Biome montagne : relief toujours au-dessus de la plaine (`elevation_px`), froid +2, sol de roche, neige au-dessus d'une altitude (`neige.altitude_min_px`), lisière de neige irrégulière. On y monte depuis les collines ou la toundra ; transitions franches acceptées.
+- Cascades (on y boit) et sources chaudes (abri contre le froid, comme la grotte, aussi rares en toundra). Faune et oiseaux des hauteurs, grottes dans les escarpements.
+- Au loin : chaînes enneigées, et sur certains continents un volcan fumant (chaque continent tire son fond lointain parmi ceux de son biome) ; au large, l'horizon de la mer.
 
 ## Commandes (17/12, demande d'Axel)
 
@@ -222,3 +245,24 @@ Ajouter une roche, un minerai, un outil ou un procédé ne demande que du JSON (
 ## Tutoriel (17/12, demande d'Axel)
 
 Il se lance une seule fois, à la toute première partie : cinq pages qui expliquent le fonctionnement de départ (se déplacer, agir, survivre, découvrir en essayant) et le but (traverser les âges dans l'ordre de l'histoire réelle jusqu'à coloniser d'autres planètes). Il ne révèle rien de ce que le carnet d'astuces fait découvrir en essayant. Texte : `data/tutoriel.json`.
+
+## Bâtiments où l'on entre (17/12, demande d'Axel)
+
+- Un bâtiment est un objet du monde qui porte un bloc `batiment` (data/objets/batiments.json) : largeur, image d'intérieur, postes de travail et leur position, transparence de la façade. Système générique (`scripts/batiment.gd`) : les âges suivants ajoutent ateliers, forges, usines et leurs machines en données seulement.
+- On entre en touchant le bâtiment (ou en marchant dedans) : la façade s'efface et laisse voir l'intérieur. Les postes (couche, foyer, établi, plus tard machines) sont des objets interactifs ordinaires qu'on ne peut utiliser que de l'intérieur ; on ne peut plus toucher le bâtiment lui-même tant qu'on y est. On sort en marchant vers l'extérieur.
+- Un bâtiment est un abri (`abri`) : moins de froid, ni pluie ni neige à l'intérieur.
+- Évolution de l'habitat, dans l'ordre réel (branche « Habitat ») : abri de branches (~400 000 ans, Terra Amata) → hutte en peaux sur armature (~18 000 ans, Mezhyrich ; elle se construit à la place de l'abri) → maison en torchis (~7 500 ans, maisons longues ; à la place de la hutte, demande de l'argile ramassée sur les berges).
+- Postes : couche de feuilles puis de fourrures (repos, santé), foyer intérieur (sert de feu pour cuire et tanner), établi de taille dans la maison (2 éclats par silex).
+
+## Boire (17/12, demande d'Axel)
+
+- Pas de bassin ni d'objet visible : on touche l'eau elle-même au bord d'une rivière, d'un gué, d'une mare ou d'un lac (point invisible posé par le générateur à chaque rive, `boire` dans data/monde/generation.json), ou une cascade.
+- La mer est salée : on ne peut pas la boire. Essayer débloque l'astuce « L'eau de mer ».
+
+## Caméra (17/12, retour d'Axel)
+
+La caméra ne colle plus au personnage : elle le rejoint en douceur (amorti exponentiel), regarde un peu devant lui quand il marche, et glisse vers un autre membre quand on change de sélection. Elle reste arrondie au pixel d'écran, pour garder le décor net. Réglages : `data/controles.json`, « camera ».
+
+## Grottes dans les flancs de montagne (17/12, demande d'Axel)
+
+L'entrée de grotte n'est plus un bloc posé sur le chemin : c'est un flanc de montagne dessiné en arrière-plan (« derriere » : derrière le décor, les plantes et les personnages), avec la bouche creusée au pied. On l'explore en passant devant. Les éléments immobiles trop proches de l'entrée sont écartés à la génération (« degagement_px »). Le pied s'enfonce sous le sol grâce à l'ancrage générique (« ancrage_sol »).

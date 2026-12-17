@@ -1,0 +1,14 @@
+{
+  "ressources": {
+    "radeau": {
+      "nom": "radeau",
+      "sprite": "sprites/radeau.png",
+      "description": "Troncs liés par des lanières de cuir : il porte sur les lacs calmes, pas sur la mer."
+    },
+    "pirogue": {
+      "nom": "pirogue",
+      "sprite": "sprites/pirogue.png",
+      "description": "Un tronc creusé au feu et à l'herminette : assez stable pour longer les côtes et passer la mer."
+    }
+  }
+}

@@ -25,6 +25,16 @@
       "nom": "Art et croyances",
       "picto": "ui/branche_art.png",
       "couleur": "fruit_1"
+    },
+    "voyage": {
+      "nom": "Eau et voyages",
+      "picto": "ui/branche_voyage.png",
+      "couleur": "eau_2"
+    },
+    "habitat": {
+      "nom": "Habitat",
+      "picto": "ui/branche_habitat.png",
+      "couleur": "sable_2"
     }
   },
   "ages": [

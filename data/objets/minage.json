@@ -9,7 +9,8 @@
         "collines",
         "plaine",
         "transition",
-        "toundra"
+        "toundra",
+        "montagne"
       ],
       "plan": "jeu",
       "sprite": {
@@ -118,7 +119,8 @@
       "biomes": [
         "collines",
         "toundra",
-        "transition"
+        "transition",
+        "montagne"
       ],
       "plan": "jeu",
       "sprite": {
@@ -173,7 +175,8 @@
         "plaine",
         "collines",
         "transition",
-        "desert"
+        "desert",
+        "montagne"
       ],
       "plan": "jeu",
       "sprite": {
@@ -384,7 +387,8 @@
       "nom": "flanc de granite",
       "categorie": "flanc_mine",
       "biomes": [
-        "collines"
+        "collines",
+        "montagne"
       ],
       "plan": "jeu",
       "sprite": {
@@ -468,7 +472,8 @@
       "nom": "falaise de basalte",
       "categorie": "flanc_mine",
       "biomes": [
-        "collines"
+        "collines",
+        "montagne"
       ],
       "plan": "jeu",
       "sprite": {
@@ -550,7 +555,8 @@
       "nom": "banc de grès",
       "categorie": "flanc_mine",
       "biomes": [
-        "collines"
+        "collines",
+        "montagne"
       ],
       "plan": "jeu",
       "sprite": {

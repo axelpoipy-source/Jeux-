@@ -35,6 +35,8 @@ var _eau: Dictionary = {}     # étendue d'eau où nage un poisson
 var _nage_x := 0.0
 var _nage_sens := 1.0
 var _nage_y := 0.0
+var batiment: Batiment = null   # ce bâtiment (bloc « batiment » des données), ou null
+var abri_de: Batiment = null    # poste de travail : le bâtiment qui le contient
 var gisement: Dictionary = {}    # roche à miner : minerai et teneur tirés de la graine (scripts/minage.gd)
 var minage_reste: Dictionary = {} # fractions de pierre et de minerai pas encore détachées
 
@@ -46,6 +48,8 @@ func configurer(d: Dictionary, idx: int, x: float, m: Node) -> void:
 	_x_origine = x
 	position = Vector2(round(x), round(monde.hauteur_sol(x)))
 	sprite = FabriqueSprites.creer(def["sprite"])
+	if def.get("derriere", false):
+		z_index = -4   # en arrière-plan : derrière le décor, les plantes et les personnages
 	_anim_depart = sprite.animation
 	add_child(sprite)
 	if _pose_au_sol():
@@ -89,7 +93,8 @@ func configurer(d: Dictionary, idx: int, x: float, m: Node) -> void:
 func _pose_au_sol() -> bool:
 	if not def.get("ancrage_sol", {}).get("suivre_pente", true):
 		return false
-	return not (def.has("comportement") or def.has("aquatique") or def.get("plan", "") == "cadrage" or def.get("action", "") == "boire")
+	return not (def.has("comportement") or def.has("aquatique") or def.has("batiment") or def.get("derriere", false)
+			or def.get("plan", "") == "cadrage" or def.get("action", "") == "boire")
 
 
 ## Sur une pente, une base plate flotterait du côté qui descend : on enfonce l'objet jusqu'au point
@@ -126,9 +131,18 @@ func _dessiner_assise(n: Node2D) -> void:
 		if g % 3 == 0:
 			var h := 0.5 * float(1 + (g >> 3) % 3)
 			n.draw_rect(Rect2(lx + 0.5 * float((g >> 6) % 2), ys - h, 0.5, h), cols[(g >> 8) % 2])
+	if def.has("batiment"):
+		batiment = Batiment.new()
+		add_child(batiment)
+		batiment.configurer(self)
 
 
 func est_interactif() -> bool:
+	# un bâtiment ne se touche que de dehors (pour y entrer) ; ses postes, seulement de dedans
+	if batiment != null and batiment.ouvert:
+		return false
+	if abri_de != null and not abri_de.ouvert:
+		return false
 	return def.get("plan", "") == "jeu" and def.has("action") and not epuise and _peur != "cache" and dans_sa_periode() and en_saison()
 
 
@@ -346,7 +360,7 @@ func _chasser(pr: Dictionary, delta: float) -> bool:
 			sens = signf(position.x - feu.position.x)
 		if sens == 0.0:
 			sens = 1.0
-		var xr: float = clampf(position.x + sens * float(pr["vitesse_traque_px_s"]) * delta, monde.limite_gauche(), monde.limite_droite())
+		var xr: float = monde.borner(position.x, position.x + sens * float(pr["vitesse_traque_px_s"]) * delta, false)
 		if sprite.sprite_frames.has_animation("marche"):
 			sprite.play("marche")
 		sprite.speed_scale = 1.6
@@ -525,7 +539,7 @@ func _fuir_au_fond(cr: Dictionary, delta: float) -> bool:
 		sens = 1.0
 	_fond_t += delta
 	var t := clampf(_fond_t / 1.6, 0.0, 1.0)
-	var x: float = clampf(position.x + sens * float(cr["vitesse_fuite_px_s"]) * 0.6 * delta, monde.limite_gauche(), monde.limite_droite())
+	var x: float = monde.borner(position.x, position.x + sens * float(cr["vitesse_fuite_px_s"]) * 0.6 * delta, false)
 	if sprite.sprite_frames.has_animation("marche"):
 		sprite.play("marche")
 	sprite.speed_scale = 2.0
@@ -558,7 +572,7 @@ func _fuir_au_loin(cr: Dictionary, d: float, delta: float) -> bool:
 		_x_origine = position.x
 		_cible_errance = position.x
 		return false
-	var x: float = clampf(position.x + sens * float(cr["vitesse_fuite_px_s"]) * delta, monde.limite_gauche(), monde.limite_droite())
+	var x: float = monde.borner(position.x, position.x + sens * float(cr["vitesse_fuite_px_s"]) * delta, false)
 	if sprite.sprite_frames.has_animation("marche"):
 		sprite.play("marche")
 	sprite.speed_scale = 2.0
@@ -650,7 +664,10 @@ func _entrer_dans_l_eau(x: float) -> void:
 	# on commence là où l'eau est assez profonde (vers le milieu de l'étendue)
 	var centre := (float(_eau["x0"]) + float(_eau["x1"])) / 2.0
 	if _eau.get("mer", false):
-		centre = float(_eau["x0"]) + 40.0 if float(_eau["x0"]) <= 0.0 else float(_eau["x1"]) - 40.0
+		# vers le large : le bout de l'étendue où le fond est le plus bas
+		var a := float(_eau["x0"]) + 40.0
+		var b := float(_eau["x1"]) - 40.0
+		centre = a if monde.hauteur_sol(a) > monde.hauteur_sol(b) else b
 	var essais := 0
 	while monde.hauteur_sol(x) - float(_eau["surface"]) < 9.0 and essais < 200:
 		x = move_toward(x, centre, 2.0)
