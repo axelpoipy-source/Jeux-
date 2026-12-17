@@ -444,7 +444,11 @@ static func _peupler(rng: RandomNumberGenerator, t: Dictionary, d: Node) -> void
 						var alt: float = float(d.biomes["hauteur_base_px"]) - hauteur_a(t, x)
 						if alt < float(r.get("altitude_min_px", -INF)) or alt > float(r.get("altitude_max_px", INF)):
 							continue
-						objets.append({"id": _tirer(rng, r["objets"]), "x": x, "segment": debut + i})
+						var id := _tirer(rng, r["objets"])
+						# prédateurs coupés par réglage (generation.json « predateurs »)
+						if not gen.get("predateurs", true) and d.objets.get(id, {}).get("comportement", {}).has("predateur"):
+							continue
+						objets.append({"id": id, "x": x, "segment": debut + i})
 	# poissons dans chaque étendue d'eau, espèces selon le milieu
 	var conf_poissons: Dictionary = gen.get("poissons", {})
 	for e in t["eaux"]:

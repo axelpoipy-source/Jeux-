@@ -38,6 +38,7 @@ func configurer(m: Node, p: Node, id: int, x: float) -> void:
 	vitesse = float(perso.get("vitesse_px_s", 56))
 	portee = float(perso.get("portee_action_px", 22))
 	_ombre = Donnees.couleur("nuit_1")
+	_ombre.a = 0.3
 	_marque = Donnees.couleur("ciel_4")
 	_rng.seed = hash([Etat.graine, "autonomie", id])
 	z_index = 4
@@ -261,7 +262,9 @@ func rect_clic() -> Rect2:
 
 
 func _draw() -> void:
-	# ombre portée au sol, et marque du membre sélectionné
-	draw_rect(Rect2(-5, 0, 10, 1), _ombre)
-	if selectionne:
-		draw_rect(Rect2(-6, 2, 12, 1), _marque)
+	# ombre portée au sol, douce (pas de barre) ; la marque du membre dirigé n'apparaît que
+	# lorsqu'il y a plusieurs membres à distinguer
+	draw_rect(Rect2(-4, -0.5, 8, 1), _ombre)
+	draw_rect(Rect2(-2.5, -1, 5, 0.5), _ombre)
+	if selectionne and Etat.membres.size() > 1:
+		draw_rect(Rect2(-3, 2, 6, 0.5), _marque)

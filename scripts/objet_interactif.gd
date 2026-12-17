@@ -604,17 +604,6 @@ func _set_selectionne(v: bool) -> void:
 	queue_redraw()
 
 
-func _draw() -> void:
-	if selectionne:
-		# lueur de sélection : petit chevron clair au-dessus de l'objet
-		var h := FabriqueSprites.taille(def["sprite"]).y
-		var c := Donnees.couleur("ciel_4")
-		var y := -h - 5 + (1 if int(_t * 3) % 2 else 0)
-		draw_rect(Rect2(-2, y, 5, 1), c)
-		draw_rect(Rect2(-1, y + 1, 3, 1), c)
-		draw_rect(Rect2(0, y + 2, 1, 1), c)
-
-
 func _creer_lumiere(l: Dictionary) -> void:
 	var g := Gradient.new()
 	g.set_color(0, Color(1, 1, 1, 1))
