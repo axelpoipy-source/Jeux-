@@ -68,9 +68,11 @@ func configurer(d: Dictionary, idx: int, x: float, m: Node) -> void:
 			_terrier.texture = Donnees.texture(cr["terrier"])
 			_terrier.centered = false
 			_terrier.offset = Vector2(-_terrier.texture.get_width() / 2, -_terrier.texture.get_height() + 2)
-			_terrier.top_level = true
 			_terrier.z_index = -1
-			add_child(_terrier)
+			# Le terrier appartient au décor, pas à l'animal : il est posé à côté de lui
+			# (même parent) pour rester visible quand l'animal s'y cache ou est chassé.
+			var porteur: Node = get_parent() if get_parent() else self
+			porteur.add_child(_terrier)
 			_terrier.global_position = Vector2(round(x), round(monde.hauteur_sol(x)))
 	sprite.frame = (idx if idx >= 0 else 0) % max(1, sprite.sprite_frames.get_frame_count(sprite.animation))
 	if def.has("aquatique"):
