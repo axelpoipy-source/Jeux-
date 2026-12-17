@@ -146,6 +146,18 @@ Le plan autorise à couper une technologie sur deux en cas de débordement de la
 - **Effets** : pots (stockage de l'eau et des grains, cuisson bouillie) ; condition 2/2 de la sédentarisation ; four de potier ; étape 1 du pont. Trace : tessons et four.
 - **Fiche de savoir** : au-delà d'environ 600 °C l'argile perd son eau de structure et devient céramique, de façon irréversible.
 
+## Branche Mines (ajoutée le 17/12, demande d'Axel)
+
+Trois technologies de plus, hors des 16 du plan, pour le minage (voir `docs/gdd.md`, « Minage et outils ») :
+
+| id | Nom | Prérequis | Date | Déclencheur | Objectifs | Effet |
+|---|---|---|---|---|---|---|
+| `broyage_ocre` | Broyage et lavage de l'ocre | taille_silex | 100 ka | perdre une veine d'ocre trop pauvre | laver 2 lots de gravats d'ocre | les veines d'ocre pauvres donnent des gravats à laver |
+| `extraction_miniere` | Extraction minière | taille_silex | 43 ka | casser une roche | tailler un pic de pierre ; extraire 3 minerais | pic de pierre |
+| `puits_silex` | Minières à silex | extraction_miniere | 6,5 ka | ramasser un bois de cerf tombé | tailler un pic en bois de cerf ; extraire 5 minerais | pic en bois de cerf |
+
+Le filon de cuivre du pont (ci-dessous) prendra la forme d'une roche de ce système, avec un gisement de malachite qui n'apparaît qu'après la poterie.
+
 ## Pont vers l'Antiquité
 
 1. **Poterie maîtrisée** (technologie clé de la préhistoire). Le four de potier atteint les hautes températures.

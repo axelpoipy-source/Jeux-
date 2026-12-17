@@ -108,7 +108,7 @@ Puis comparaison à l'œil avec l'image de référence du campement à l'aube.
 
 ## Production des assets
 
-Les assets actuels sont dessinés par Claude, en code, par `outils/generer_assets.py` (palette lue dans `data/palettes/`). Ils sont provisoires mais conformes : `tests/test_assets.gd` les valide. Pour les retoucher à la main, éditer les PNG puis ne plus relancer le générateur sur ces fichiers.
+Les assets actuels sont dessinés par Claude, en code, par `outils/generer_assets.py` (palette lue dans `data/palettes/`). Ils sont provisoires mais conformes : `tests/test_assets.gd` les valide. Pour les retoucher à la main, éditer les PNG puis ne plus relancer le générateur sur ces fichiers. Les roches du minage (blocs, craie, flanc, front de taille, éboulis, bois de cerf) sont dessinées par `outils/generer_minage.py`, qui réutilise les outils de dessin du générateur principal : une ligne par veine (stérile, pauvre, riche), une colonne par étape d'épuisement, lumière en haut à gauche fondue par une trame 2×2, mousse sur les sommets, éclats au pied.
 
 
 Décision (annexe C) : les décors de fonds et les props décoratifs peuvent être générés (PixelLab ou Retro Diffusion), puis ramenés à la palette par script ; les personnages, animaux et éléments interactifs sont dessinés ou retouchés à la main, car leur lisibilité porte le jeu. Chaque prompt type est consigné ici, avec la palette en clair, pour pouvoir changer d'outil sans tout regénérer. En attendant les vrais assets, la tranche 0 utilise des formes géométriques simples tirées de la palette.
