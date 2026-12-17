@@ -440,6 +440,338 @@ def poisson(g, grille=False):
     return finir(t)
 
 
+# ------------------------------------------------------------------ artisanat (20 recettes, 17/12)
+HERBE = ["vegetation_1", "vegetation_2", "sable_1", "sable_2", "sable_3"]
+JONC = ["aiguille_1", "vegetation_1", "vegetation_2", "vegetation_3", "vegetation_4"]
+ECORCE = ["gris_3", "gris_4", "ciel_3", "ciel_4"]
+GRAISSE = ["terre_4", "sable_2", "sable_3", "ciel_4"]
+SABLE = ["terre_4", "sable_1", "sable_2", "sable_3"]
+POIX = ["nuit_1", "nuit_2", "gris_1", "gris_2"]
+CORDE = ["terre_3", "terre_4", "sable_2", "sable_3"]
+PIERRE_POLIE = ["lointain_1", "lointain_2", "lointain_3", "lointain_4", "ciel_4"]
+FLAMME = ["feu_1", "feu_2", "feu_3"]
+
+
+def _brins(t, rng, n, x0, x1, y0, y1, ep, rampe, g, courbe=3.0):
+    m = vide(t)
+    for i in range(n):
+        xa = x0 + (x1 - x0) * rng.rand()
+        xb = xa + rng.uniform(-courbe, courbe)
+        mid = ((xa + xb) / 2 + rng.uniform(-2, 2), (y0 + y1) / 2)
+        m |= trait(t, [(xa, y0), mid, (xb, y1)], ep)
+    modele(t, m, rampe, g, .1)
+    return m
+
+
+def feuilles(g):
+    t, rng = Toile(), np.random.RandomState(g)
+    rampes = [VERT, ["vegetation_1", "vegetation_2", "vegetation_3"], ["roux_2", "roux_3", "roux_4"], ["terre_2", "roux_3", "sable_2"]]
+    for i in range(7):
+        cx, cy = 20 + rng.uniform(-9, 9), 21 + rng.uniform(-6, 6)
+        a = rng.uniform(0, math.pi)
+        l, e = rng.uniform(6, 8), rng.uniform(2.6, 3.4)
+        c, s_ = math.cos(a), math.sin(a)
+        f = poly(t, [(cx - c * l, cy - s_ * l), (cx - s_ * e, cy + c * e), (cx + c * l, cy + s_ * l), (cx + s_ * e, cy - c * e)])
+        f |= ellipse(t, cx, cy, e, e)
+        f &= ~t.plein
+        modele(t, f, rampes[(i + g) % len(rampes)], g + i, .04)
+        t.peindre(trait(t, [(cx - c * l * .8, cy - s_ * l * .8), (cx + c * l * .8, cy + s_ * l * .8)], 1) & f, "vegetation_1")
+    return finir(t)
+
+
+def herbes(g):
+    t, rng = Toile(), np.random.RandomState(g)
+    a = rng.uniform(-.4, .4)
+    m = vide(t)
+    for i in range(14):
+        d = rng.uniform(-6, 6)
+        l = rng.uniform(13, 17)
+        c, s_ = math.cos(a), math.sin(a)
+        p0 = (20 - c * l + s_ * d, 21 - s_ * l - c * d * .5)
+        p1 = (20 + c * l + s_ * d * 1.3, 21 + s_ * l - c * d * .7)
+        m |= trait(t, [p0, p1], 1.6)
+    modele(t, m, HERBE, g, .25, base=3)
+    t.peindre(trait(t, [(20 - math.sin(a) * 6, 15), (20 + math.sin(a) * 6, 27)], 2.4) & m, "terre_3")   # lien
+    return finir(t)
+
+
+def fibres(g):
+    t, rng = Toile(), np.random.RandomState(g)
+    m = vide(t)
+    for i in range(9):
+        ang = rng.uniform(-.5, .5) + (i - 4) * .05
+        l = rng.uniform(14, 18)
+        pts = [(4 + rng.uniform(0, 2), 26 + i * .6)]
+        for k in range(1, 5):
+            pts.append((4 + k * l / 2.2, 26 + i * .6 - k * (3 + ang * 4) + math.sin(k + i) * 1.5))
+        m |= trait(t, pts, 1.3)
+    modele(t, m, JONC, g, .15)
+    return finir(t)
+
+
+def ecorce_bouleau(g):
+    t, rng = Toile(), np.random.RandomState(g)
+    m = galet(t, rng, 20, 21, 15, 9, .12, 10, rng.uniform(-.3, .3))
+    modele(t, m, ECORCE, g, .05, base=2)
+    y, x = coords(t)
+    for i in range(7):                                       # lenticelles sombres horizontales
+        cx, cy = rng.uniform(9, 31), rng.uniform(15, 27)
+        t.peindre(m & (np.abs(y - cy) < .5) & (np.abs(x - cx) < rng.uniform(1.5, 3)), "nuit_1")
+    t.peindre(m & ~decale(m, 0, 3 * t.k) & decale(m, 0, 1), "terre_4")   # envers roux qui s'enroule
+    return finir(t)
+
+
+def graisse(g):
+    t, rng = Toile(), np.random.RandomState(g)
+    f = galet(t, rng, 20, 23, 12, 7, .1, 10)
+    modele(t, f, GRAISSE, g, .05)
+    t.peindre(ellipse(t, 17, 20, 4, 1.6) & f, "ciel_4")      # luisant
+    feuille = poly(t, [(5, 26), (20, 31), (35, 27), (20, 24)]) & ~f
+    modele(t, feuille, VERT, g + 1, .05)
+    return finir(t)
+
+
+def sable(g):
+    t, rng = Toile(), np.random.RandomState(g)
+    m = galet(t, rng, 20, 24, 15, 7, .18, 12) | ellipse(t, 20, 21, 9, 6)
+    modele(t, m, SABLE, g, .35)
+    t.peindre(m & (hache(t.h, t.w, g + 5) > .97), "pierre_2")
+    return finir(t)
+
+
+def cereales(g):
+    t, rng = Toile(), np.random.RandomState(g)
+    m = vide(t)
+    grains = vide(t)
+    for i in range(4):
+        a = rng.uniform(-.6, -.2) + i * .1
+        x0, y0 = 8 + i * 3, 32
+        x1, y1 = x0 + math.cos(a) * 26, y0 + math.sin(a) * 26
+        m |= trait(t, [(x0, y0), (x1, y1)], 1.2)
+        for k in range(6):
+            f = .62 + k * .065
+            px, py = x0 + (x1 - x0) * f, y0 + (y1 - y0) * f
+            for sg in (-1, 1):
+                grains |= ellipse(t, px + sg * 1.3 * math.sin(a), py - sg * 1.3 * math.cos(a), 1.4, 1.1)
+    modele(t, m & ~grains, ["terre_4", "sable_1", "sable_2"], g, .05)
+    modele(t, grains, ["sable_1", "sable_2", "sable_3"], g + 1, .1)
+    return finir(t)
+
+
+def colle(g):
+    t, rng = Toile(), np.random.RandomState(g)
+    m = galet(t, rng, 20, 23, 11, 8, .2, 9)
+    modele(t, m, POIX, g, .05)
+    t.peindre(ellipse(t, 16, 20, 3, 1.4) & m, "gris_3")       # reflet poisseux
+    b = trait(t, [(24, 24), (34, 9)], 2.4) & ~m
+    modele(t, b, BOIS, g, .05)
+    return finir(t)
+
+
+def cordelette(g):
+    t, rng = Toile(), np.random.RandomState(g)
+    m = vide(t)
+    pts = []
+    for k in range(40):                                       # pelote lâche en spirale
+        a = k * .5
+        r = 4 + k * .28
+        pts.append((20 + math.cos(a) * r, 21 + math.sin(a) * r * .65))
+    m |= trait(t, pts, 2.2)
+    modele(t, m, CORDE, g, .05)
+    y, x = coords(t)
+    t.peindre(m & (((x + y) * 2).astype(int) % 3 == 0), "terre_3")   # torsion des brins
+    return finir(t)
+
+
+def biface(g):
+    t, rng = Toile(), np.random.RandomState(g)
+    a = rng.uniform(-.5, .5)
+    pts = []
+    for k in range(12):
+        u = 2 * math.pi * k / 12
+        r = 15 if math.cos(u) > 0 else 10
+        x, y = math.cos(u) * r * rng.uniform(.92, 1.05), math.sin(u) * 9 * rng.uniform(.92, 1.05)
+        pts.append((20 + x * math.cos(a) - y * math.sin(a), 21 + x * math.sin(a) + y * math.cos(a)))
+    m = poly(t, pts)
+    modele(t, m, ["roche_ombre", "gris_2", "pierre_1", "gris_4", "pierre_2"], g, .05)
+    y, x = coords(t)
+    for i in range(9):                                        # enlèvements en facettes
+        cx, cy = rng.uniform(10, 30), rng.uniform(15, 27)
+        f = ellipse(t, cx, cy, 3.5, 2.2) & m & ~decale(ellipse(t, cx, cy, 3.5, 2.2), t.k, t.k)
+        t.peindre(f, "gris_5")
+    return finir(t)
+
+
+def racloir(g):
+    t, rng = Toile(), np.random.RandomState(g)
+    m = poly(t, [(6, 18), (30, 10), (35, 22), (12, 30)])
+    modele(t, m, SILEX[1:], g, .05, base=2)
+    bord = m & ~decale(m, 0, 2 * t.k) & decale(m, 0, t.k)
+    t.peindre(bord, "ciel_2")
+    y, x = coords(t)
+    t.peindre(bord & ((x * 2).astype(int) % 3 == 0), "nuit_1")   # retouches en écailles
+    return finir(t)
+
+
+def _hampe(t, g, p0, p1, ep=2.6):
+    m = trait(t, [p0, p1], ep)
+    modele(t, m, BOIS, g, .08)
+    return m
+
+
+def epieu(g):
+    t, rng = Toile(), np.random.RandomState(g)
+    m = _hampe(t, g, (3, 34), (31, 9), 3)
+    pointe = poly(t, [(29, 12), (38, 3), (33, 13)]) | trait(t, [(27, 13), (35, 6)], 3)
+    modele(t, pointe & ~m | (pointe & m), ["nuit_1", "brun_2", "brun_1", "terre_1"], g, .2)
+    return finir(t)
+
+
+def lance(g):
+    t, rng = Toile(), np.random.RandomState(g)
+    _hampe(t, g, (2, 36), (27, 13))
+    pointe = poly(t, [(25, 15), (38, 3), (31, 17)])
+    modele(t, pointe, SILEX, g, .05, base=3)
+    t.peindre(pointe & ~decale(pointe, t.k, t.k), "ciel_2")
+    lig = trait(t, [(23, 15), (28, 11)], 3.4)
+    modele(t, lig, CORDE, g, .05)
+    t.peindre(lig & (coords(t)[1].astype(int) % 2 == 0), "terre_3")
+    return finir(t)
+
+
+def torche(g):
+    t, rng = Toile(), np.random.RandomState(g)
+    _hampe(t, g, (6, 35), (24, 14), 2.8)
+    rouleau = trait(t, [(21, 17), (28, 9)], 7)
+    modele(t, rouleau, ECORCE, g, .05, base=2)
+    t.peindre(rouleau & (hache(t.h, t.w, g) < .04), "nuit_1")
+    fl = poly(t, [(24, 9), (31, 0.5), (34, 8), (30, 12)])
+    t.peindre(fl, "feu_1")
+    t.peindre(poly(t, [(27, 9), (31, 3), (32, 8)]), "feu_2")
+    t.peindre(poly(t, [(29, 8), (31, 5), (31, 8)]), "feu_3")
+    return finir(t)
+
+
+def lampe_graisse(g):
+    t, rng = Toile(), np.random.RandomState(g)
+    m = galet(t, rng, 20, 25, 15, 8, .1, 12)
+    modele(t, m, PIERRE, g, .1)
+    creux = ellipse(t, 20, 23, 9, 3.5)
+    modele(t, creux & m, GRAISSE, g + 1, .05)
+    t.peindre(trait(t, [(19, 23), (21, 19)], 1.2), "nuit_1")       # mèche
+    t.peindre(poly(t, [(17, 20), (21, 7), (24, 20)]), "feu_1")
+    t.peindre(poly(t, [(19, 20), (21, 12), (22, 20)]), "feu_2")
+    return finir(t)
+
+
+def panier(g):
+    t, rng = Toile(), np.random.RandomState(g)
+    corps = poly(t, [(6, 14), (34, 14), (31, 34), (9, 34)])
+    modele(t, corps, ["terre_4", "sable_1", "sable_2", "sable_3"], g, .05)
+    y, x = coords(t)
+    t.peindre(corps & ((y * 1).astype(int) % 3 == 0), "terre_3")
+    t.peindre(corps & ((x.astype(int) + (y.astype(int) // 3)) % 4 == 0), "sable_3")
+    bord = ellipse(t, 20, 14, 14.5, 3)
+    modele(t, bord & ~ellipse(t, 20, 14, 12, 1.8), CORDE, g, .05)
+    t.peindre(ellipse(t, 20, 14, 12, 1.8), "terre_1")
+    return finir(t)
+
+
+def arc(g):
+    t, rng = Toile(), np.random.RandomState(g)
+    pts = [(10 + 10 * math.sin(math.pi * k / 10) * .9, 3 + k * 3.4) for k in range(11)]
+    m = trait(t, pts, 2.6)
+    modele(t, m, BOIS, g, .05)
+    t.peindre(trait(t, [pts[0], pts[-1]], 1), "sable_3")              # corde
+    f = trait(t, [(4, 22), (36, 18)], 1.4)
+    modele(t, f & ~m, ["terre_2", "terre_3"], g, 0)
+    t.peindre(poly(t, [(34, 16), (39, 18), (34, 21)]), "nuit_2")
+    t.peindre(poly(t, [(3, 20), (7, 21), (3, 24)]), "ciel_4")         # empennage
+    return finir(t)
+
+
+def propulseur(g):
+    t, rng = Toile(), np.random.RandomState(g)
+    m = trait(t, [(4, 31), (30, 14)], 3.6)
+    m |= ellipse(t, 32, 12, 3.5, 3)
+    modele(t, m, OS, g, .08, base=1)
+    t.peindre(trait(t, [(8, 28), (26, 17)], 1) & m, "terre_3")        # gravure
+    s_ = trait(t, [(6, 22), (37, 6)], 1.8)
+    modele(t, s_ & ~m, BOIS, g + 1, 0)
+    t.peindre(poly(t, [(35, 6), (39, 3), (37, 9)]), "nuit_2")
+    return finir(t)
+
+
+def filet(g):
+    t, rng = Toile(), np.random.RandomState(g)
+    zone = galet(t, rng, 20, 21, 16, 12, .15, 10)
+    y, x = coords(t)
+    mailles = zone & ((((x + y * .5) * 1.0).astype(int) % 4 == 0) | (((x - y * .5) * 1.0).astype(int) % 4 == 0))
+    t.peindre(mailles, "sable_2")
+    t.peindre(mailles & decale(mailles, t.k, t.k), "sable_3")
+    for (cx, cy) in ((7, 24), (33, 22), (20, 32)):
+        modele(t, ellipse(t, cx, cy, 2.2, 1.8), PIERRE, g, .05)
+    return finir(t)
+
+
+def hamecon(g):
+    t, rng = Toile(), np.random.RandomState(g)
+    pts = [(22, 6), (22, 24)] + [(22 - 6 + 6 * math.cos(math.pi * k / 8), 24 + 6 * math.sin(math.pi * k / 8)) for k in range(9)]
+    m = trait(t, pts, 2.6)
+    m |= poly(t, [(14, 24), (18, 19), (18, 25)])
+    modele(t, m, OS, g, .05)
+    t.peindre(trait(t, [(22, 6), (30, 4), (36, 7)], 1), "sable_2")
+    return finir(t)
+
+
+def faucille(g):
+    t, rng = Toile(), np.random.RandomState(g)
+    _hampe(t, g, (4, 34), (14, 22), 3.4)
+    pts = [(14 + 13 * math.cos(math.pi * (1.1 - k * .12)), 22 + 13 * math.sin(math.pi * (1.1 - k * .12)) * .9) for k in range(8)]
+    dos = trait(t, pts, 3.6)
+    modele(t, dos, OS, g, .05)
+    for k in range(1, 7):                                     # éclats collés en ligne
+        a = math.pi * (1.1 - k * .12)
+        cx, cy = 14 + 10 * math.cos(a), 22 + 10 * math.sin(a) * .9
+        e = ellipse(t, cx, cy, 1.8, 1.8) & ~dos
+        modele(t, e, SILEX, g + k, 0, base=3)
+    return finir(t)
+
+
+def hache_polie(g):
+    t, rng = Toile(), np.random.RandomState(g)
+    _hampe(t, g, (6, 35), (20, 6), 3.4)
+    lame = ellipse(t, 26, 12, 9, 5) & ~ellipse(t, 15, 12, 4, 8)
+    modele(t, lame, PIERRE_POLIE, g, .02)
+    t.peindre(lame & ~decale(lame, 2 * t.k, t.k) & decale(lame, t.k, 0), "ciel_4")   # poli brillant
+    return finir(t)
+
+
+def viande_sechee(g):
+    t, rng = Toile(), np.random.RandomState(g)
+    m = vide(t)
+    for i in range(4):
+        x0 = 8 + i * 7 + rng.uniform(-1, 1)
+        m |= poly(t, [(x0 - 2.5, 8), (x0 + 2, 8), (x0 + 3 + rng.uniform(-1, 1), 33), (x0 - 1.5, 33)])
+    modele(t, m, CUIT, g, .2)
+    t.peindre(m & (hache(t.h, t.w, g) < .08), "sable_2")      # gras séché
+    lien = trait(t, [(4, 8), (36, 8)], 1.4)
+    t.peindre(lien, "terre_3")
+    return finir(t)
+
+
+def collier(g):
+    t, rng = Toile(), np.random.RandomState(g)
+    pts = [(20 + 15 * math.cos(math.pi * (.05 + .9 * k / 20)), 10 + 20 * math.sin(math.pi * (.05 + .9 * k / 20))) for k in range(21)]
+    t.peindre(trait(t, pts, 1), "terre_3")
+    for k in range(1, 20, 2):
+        cx, cy = pts[k]
+        c = ellipse(t, cx, cy, 2.4, 2)
+        modele(t, c, COQUILLE, g + k, .02)
+        t.peindre(ellipse(t, cx, cy, .7, .7), "terre_3")          # trou de suspension
+    return finir(t)
+
+
 DESSINS = {
     "pierre": (pierre, 4), "silex": (silex, 4), "eclat": (eclat, 4), "percuteur": (percuteur, 2),
     "ocre": (ocre, 3), "gravats_ocre": (gravats_ocre, 2), "malachite": (malachite, 3), "argile": (argile, 3),
@@ -447,6 +779,12 @@ DESSINS = {
     "viande_crue": (viande, 3), "viande_cuite": (lambda g: viande(g, True), 2), "baies": (baies, 3),
     "fruits": (fruits, 3), "noix": (noix, 3), "champignons": (champignons, 2), "coquillages": (coquillages, 3),
     "poisson_cru": (poisson, 2), "poisson_grille": (lambda g: poisson(g, True), 2),
+    "feuilles": (feuilles, 3), "herbes": (herbes, 3), "fibres": (fibres, 3), "ecorce_bouleau": (ecorce_bouleau, 3), "graisse": (graisse, 2),
+    "sable": (sable, 3), "cereales": (cereales, 3), "colle": (colle, 2), "cordelette": (cordelette, 2),
+    "biface": (biface, 3), "racloir": (racloir, 2), "epieu": (epieu, 2), "lance": (lance, 2), "torche": (torche, 2),
+    "lampe_graisse": (lampe_graisse, 2), "panier": (panier, 2), "arc": (arc, 2), "propulseur": (propulseur, 2),
+    "filet": (filet, 2), "hamecon": (hamecon, 2), "faucille": (faucille, 2), "hache_polie": (hache_polie, 2),
+    "viande_sechee": (viande_sechee, 2), "collier": (collier, 2),
 }
 
 

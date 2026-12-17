@@ -36,7 +36,8 @@
     "message": "Il faudrait un outil tranchant."
    },
    "ressource": {
-    "bois": 5
+    "bois": 5,
+    "feuilles": 2
    },
    "evenement": "arbre_abattu",
    "epuisement": {
@@ -79,7 +80,8 @@
     "message": "Il faudrait un outil tranchant."
    },
    "ressource": {
-    "bois": 5
+    "bois": 5,
+    "feuilles": 2
    },
    "evenement": "arbre_abattu",
    "epuisement": {
@@ -122,7 +124,8 @@
     "message": "Il faudrait un outil tranchant."
    },
    "ressource": {
-    "bois": 5
+    "bois": 5,
+    "feuilles": 2
    },
    "evenement": "arbre_abattu",
    "epuisement": {
@@ -165,7 +168,8 @@
     "message": "Il faudrait un outil tranchant."
    },
    "ressource": {
-    "bois": 5
+    "bois": 5,
+    "feuilles": 2
    },
    "evenement": "arbre_abattu",
    "epuisement": {
@@ -204,7 +208,8 @@
     "message": "Il faudrait un outil tranchant."
    },
    "ressource": {
-    "bois": 5
+    "bois": 5,
+    "feuilles": 2
    },
    "evenement": "arbre_abattu",
    "epuisement": {
@@ -243,7 +248,8 @@
     "message": "Il faudrait un outil tranchant."
    },
    "ressource": {
-    "bois": 5
+    "bois": 5,
+    "feuilles": 2
    },
    "evenement": "arbre_abattu",
    "epuisement": {
@@ -282,7 +288,8 @@
     "message": "Il faudrait un outil tranchant."
    },
    "ressource": {
-    "bois": 5
+    "bois": 5,
+    "feuilles": 2
    },
    "evenement": "arbre_abattu",
    "epuisement": {
@@ -324,7 +331,8 @@
     "message": "Il faudrait un outil tranchant."
    },
    "ressource": {
-    "bois": 4
+    "bois": 4,
+    "feuilles": 2
    },
    "evenement": "arbre_abattu",
    "epuisement": {
@@ -366,7 +374,8 @@
     "message": "Il faudrait un outil tranchant."
    },
    "ressource": {
-    "bois": 4
+    "bois": 4,
+    "feuilles": 2
    },
    "evenement": "arbre_abattu",
    "epuisement": {
@@ -408,7 +417,8 @@
     "message": "Il faudrait un outil tranchant."
    },
    "ressource": {
-    "bois": 4
+    "bois": 4,
+    "feuilles": 2
    },
    "evenement": "arbre_abattu",
    "epuisement": {
@@ -450,7 +460,9 @@
     "message": "Il faudrait un outil tranchant."
    },
    "ressource": {
-    "bois": 3
+    "bois": 3,
+    "feuilles": 2,
+    "ecorce_bouleau": 1
    },
    "evenement": "arbre_abattu",
    "epuisement": {
@@ -492,7 +504,9 @@
     "message": "Il faudrait un outil tranchant."
    },
    "ressource": {
-    "bois": 3
+    "bois": 3,
+    "feuilles": 2,
+    "ecorce_bouleau": 1
    },
    "evenement": "arbre_abattu",
    "epuisement": {
@@ -534,7 +548,9 @@
     "message": "Il faudrait un outil tranchant."
    },
    "ressource": {
-    "bois": 3
+    "bois": 3,
+    "feuilles": 2,
+    "ecorce_bouleau": 1
    },
    "evenement": "arbre_abattu",
    "epuisement": {
@@ -575,7 +591,8 @@
     "message": "Il faudrait un outil tranchant."
    },
    "ressource": {
-    "bois": 3
+    "bois": 3,
+    "feuilles": 2
    },
    "evenement": "arbre_abattu",
    "epuisement": {
@@ -616,7 +633,8 @@
     "message": "Il faudrait un outil tranchant."
    },
    "ressource": {
-    "bois": 3
+    "bois": 3,
+    "feuilles": 2
    },
    "evenement": "arbre_abattu",
    "epuisement": {
@@ -657,7 +675,8 @@
     "message": "Il faudrait un outil tranchant."
    },
    "ressource": {
-    "bois": 3
+    "bois": 3,
+    "feuilles": 2
    },
    "evenement": "arbre_abattu",
    "epuisement": {
@@ -698,7 +717,8 @@
     "message": "Il faudrait un outil tranchant."
    },
    "ressource": {
-    "bois": 3
+    "bois": 3,
+    "feuilles": 2
    },
    "evenement": "arbre_abattu",
    "epuisement": {
@@ -739,7 +759,8 @@
     "message": "Il faudrait un outil tranchant."
    },
    "ressource": {
-    "bois": 3
+    "bois": 3,
+    "feuilles": 2
    },
    "evenement": "arbre_abattu",
    "epuisement": {
@@ -780,7 +801,8 @@
     "message": "Il faudrait un outil tranchant."
    },
    "ressource": {
-    "bois": 3
+    "bois": 3,
+    "feuilles": 2
    },
    "evenement": "arbre_abattu",
    "epuisement": {
@@ -820,7 +842,8 @@
     "message": "Il faudrait un outil tranchant."
    },
    "ressource": {
-    "bois": 4
+    "bois": 4,
+    "feuilles": 2
    },
    "evenement": "arbre_abattu",
    "epuisement": {
@@ -860,7 +883,8 @@
     "message": "Il faudrait un outil tranchant."
    },
    "ressource": {
-    "bois": 4
+    "bois": 4,
+    "feuilles": 2
    },
    "evenement": "arbre_abattu",
    "epuisement": {
@@ -900,7 +924,8 @@
     "message": "Il faudrait un outil tranchant."
    },
    "ressource": {
-    "bois": 4
+    "bois": 4,
+    "feuilles": 2
    },
    "evenement": "arbre_abattu",
    "epuisement": {
@@ -1020,7 +1045,8 @@
     "message": "Il faudrait un outil tranchant."
    },
    "ressource": {
-    "bois": 3
+    "bois": 3,
+    "feuilles": 2
    },
    "evenement": "arbre_abattu",
    "epuisement": {
@@ -1060,7 +1086,8 @@
     "message": "Il faudrait un outil tranchant."
    },
    "ressource": {
-    "bois": 3
+    "bois": 3,
+    "feuilles": 2
    },
    "evenement": "arbre_abattu",
    "epuisement": {
@@ -1100,7 +1127,8 @@
     "message": "Il faudrait un outil tranchant."
    },
    "ressource": {
-    "bois": 3
+    "bois": 3,
+    "feuilles": 2
    },
    "evenement": "arbre_abattu",
    "epuisement": {
@@ -1301,7 +1329,8 @@
     "message": "Il faudrait un outil tranchant."
    },
    "ressource": {
-    "bois": 6
+    "bois": 6,
+    "feuilles": 2
    },
    "evenement": "arbre_abattu",
    "epuisement": {
@@ -1340,7 +1369,8 @@
     "message": "Il faudrait un outil tranchant."
    },
    "ressource": {
-    "bois": 6
+    "bois": 6,
+    "feuilles": 2
    },
    "evenement": "arbre_abattu",
    "epuisement": {
@@ -1379,7 +1409,8 @@
     "message": "Il faudrait un outil tranchant."
    },
    "ressource": {
-    "bois": 3
+    "bois": 3,
+    "feuilles": 2
    },
    "evenement": "arbre_abattu",
    "epuisement": {
@@ -1418,7 +1449,8 @@
     "message": "Il faudrait un outil tranchant."
    },
    "ressource": {
-    "bois": 3
+    "bois": 3,
+    "feuilles": 2
    },
    "evenement": "arbre_abattu",
    "epuisement": {
@@ -1457,7 +1489,8 @@
     "message": "Il faudrait un outil tranchant."
    },
    "ressource": {
-    "bois": 5
+    "bois": 5,
+    "feuilles": 2
    },
    "evenement": "arbre_abattu",
    "epuisement": {
@@ -1496,7 +1529,8 @@
     "message": "Il faudrait un outil tranchant."
    },
    "ressource": {
-    "bois": 5
+    "bois": 5,
+    "feuilles": 2
    },
    "evenement": "arbre_abattu",
    "epuisement": {
@@ -1614,7 +1648,8 @@
     "message": "Il faudrait un outil tranchant."
    },
    "ressource": {
-    "bois": 3
+    "bois": 3,
+    "feuilles": 2
    },
    "evenement": "arbre_abattu",
    "epuisement": {
@@ -1654,7 +1689,8 @@
     "message": "Il faudrait un outil tranchant."
    },
    "ressource": {
-    "bois": 3
+    "bois": 3,
+    "feuilles": 2
    },
    "evenement": "arbre_abattu",
    "epuisement": {
@@ -1693,7 +1729,8 @@
     "message": "Il faudrait un outil tranchant."
    },
    "ressource": {
-    "bois": 3
+    "bois": 3,
+    "feuilles": 2
    },
    "evenement": "arbre_abattu",
    "epuisement": {
@@ -1732,7 +1769,8 @@
     "message": "Il faudrait un outil tranchant."
    },
    "ressource": {
-    "bois": 3
+    "bois": 3,
+    "feuilles": 2
    },
    "evenement": "arbre_abattu",
    "epuisement": {
@@ -1771,7 +1809,8 @@
     "message": "Il faudrait un outil tranchant."
    },
    "ressource": {
-    "bois": 4
+    "bois": 4,
+    "feuilles": 2
    },
    "evenement": "arbre_abattu",
    "epuisement": {
@@ -1810,7 +1849,8 @@
     "message": "Il faudrait un outil tranchant."
    },
    "ressource": {
-    "bois": 4
+    "bois": 4,
+    "feuilles": 2
    },
    "evenement": "arbre_abattu",
    "epuisement": {
@@ -1850,7 +1890,8 @@
     "message": "Il faudrait un outil tranchant."
    },
    "ressource": {
-    "bois": 3
+    "bois": 3,
+    "feuilles": 2
    },
    "evenement": "arbre_abattu",
    "epuisement": {
@@ -1890,7 +1931,8 @@
     "message": "Il faudrait un outil tranchant."
    },
    "ressource": {
-    "bois": 3
+    "bois": 3,
+    "feuilles": 2
    },
    "evenement": "arbre_abattu",
    "epuisement": {
@@ -1929,7 +1971,8 @@
     "message": "Il faudrait un outil tranchant."
    },
    "ressource": {
-    "bois": 5
+    "bois": 5,
+    "feuilles": 2
    },
    "evenement": "arbre_abattu",
    "epuisement": {
@@ -1968,7 +2011,8 @@
     "message": "Il faudrait un outil tranchant."
    },
    "ressource": {
-    "bois": 5
+    "bois": 5,
+    "feuilles": 2
    },
    "evenement": "arbre_abattu",
    "epuisement": {
@@ -2007,7 +2051,8 @@
     "message": "Il faudrait un outil tranchant."
    },
    "ressource": {
-    "bois": 3
+    "bois": 3,
+    "feuilles": 2
    },
    "evenement": "arbre_abattu",
    "epuisement": {
@@ -2046,7 +2091,8 @@
     "message": "Il faudrait un outil tranchant."
    },
    "ressource": {
-    "bois": 3
+    "bois": 3,
+    "feuilles": 2
    },
    "evenement": "arbre_abattu",
    "epuisement": {
@@ -2242,7 +2288,9 @@
     "message": "Il faudrait un outil tranchant."
    },
    "ressource": {
-    "bois": 1
+    "bois": 1,
+    "feuilles": 2,
+    "ecorce_bouleau": 1
    },
    "evenement": "arbre_abattu",
    "epuisement": {
@@ -2282,7 +2330,9 @@
     "message": "Il faudrait un outil tranchant."
    },
    "ressource": {
-    "bois": 1
+    "bois": 1,
+    "feuilles": 2,
+    "ecorce_bouleau": 1
    },
    "evenement": "arbre_abattu",
    "epuisement": {
@@ -3449,7 +3499,16 @@
    "epuisement": {
     "apres_usages": 3,
     "repousse_s": 240,
-    "animation_epuise": "cueilli"
+    "animation_epuise": "cueilli",
+    "restes": {
+     "libelle_action": "Ramasser des branches",
+     "usages": 1,
+     "duree_usage": 1.0,
+     "ressource": {
+      "bois": 1
+     },
+     "evenement": "bois_ramasse"
+    }
    }
   },
   {
@@ -3497,7 +3556,16 @@
    "epuisement": {
     "apres_usages": 3,
     "repousse_s": 240,
-    "animation_epuise": "cueilli"
+    "animation_epuise": "cueilli",
+    "restes": {
+     "libelle_action": "Ramasser des branches",
+     "usages": 1,
+     "duree_usage": 1.0,
+     "ressource": {
+      "bois": 1
+     },
+     "evenement": "bois_ramasse"
+    }
    }
   },
   {
@@ -3543,7 +3611,16 @@
    "epuisement": {
     "apres_usages": 3,
     "repousse_s": 240,
-    "animation_epuise": "cueilli"
+    "animation_epuise": "cueilli",
+    "restes": {
+     "libelle_action": "Ramasser des branches",
+     "usages": 1,
+     "duree_usage": 1.0,
+     "ressource": {
+      "bois": 1
+     },
+     "evenement": "bois_ramasse"
+    }
    }
   },
   {
@@ -3589,7 +3666,16 @@
    "epuisement": {
     "apres_usages": 3,
     "repousse_s": 240,
-    "animation_epuise": "cueilli"
+    "animation_epuise": "cueilli",
+    "restes": {
+     "libelle_action": "Ramasser des branches",
+     "usages": 1,
+     "duree_usage": 1.0,
+     "ressource": {
+      "bois": 1
+     },
+     "evenement": "bois_ramasse"
+    }
    }
   },
   {
@@ -3635,7 +3721,16 @@
    "epuisement": {
     "apres_usages": 3,
     "repousse_s": 240,
-    "animation_epuise": "cueilli"
+    "animation_epuise": "cueilli",
+    "restes": {
+     "libelle_action": "Ramasser des branches",
+     "usages": 1,
+     "duree_usage": 1.0,
+     "ressource": {
+      "bois": 1
+     },
+     "evenement": "bois_ramasse"
+    }
    }
   },
   {
@@ -3681,7 +3776,16 @@
    "epuisement": {
     "apres_usages": 3,
     "repousse_s": 240,
-    "animation_epuise": "cueilli"
+    "animation_epuise": "cueilli",
+    "restes": {
+     "libelle_action": "Ramasser des branches",
+     "usages": 1,
+     "duree_usage": 1.0,
+     "ressource": {
+      "bois": 1
+     },
+     "evenement": "bois_ramasse"
+    }
    }
   },
   {
@@ -3729,7 +3833,16 @@
    "epuisement": {
     "apres_usages": 3,
     "repousse_s": 240,
-    "animation_epuise": "cueilli"
+    "animation_epuise": "cueilli",
+    "restes": {
+     "libelle_action": "Ramasser des branches",
+     "usages": 1,
+     "duree_usage": 1.0,
+     "ressource": {
+      "bois": 1
+     },
+     "evenement": "bois_ramasse"
+    }
    }
   },
   {
@@ -3777,7 +3890,16 @@
    "epuisement": {
     "apres_usages": 3,
     "repousse_s": 240,
-    "animation_epuise": "cueilli"
+    "animation_epuise": "cueilli",
+    "restes": {
+     "libelle_action": "Ramasser des branches",
+     "usages": 1,
+     "duree_usage": 1.0,
+     "ressource": {
+      "bois": 1
+     },
+     "evenement": "bois_ramasse"
+    }
    }
   },
   {
@@ -3825,7 +3947,16 @@
    "epuisement": {
     "apres_usages": 3,
     "repousse_s": 240,
-    "animation_epuise": "cueilli"
+    "animation_epuise": "cueilli",
+    "restes": {
+     "libelle_action": "Ramasser des branches",
+     "usages": 1,
+     "duree_usage": 1.0,
+     "ressource": {
+      "bois": 1
+     },
+     "evenement": "bois_ramasse"
+    }
    }
   },
   {
@@ -3873,7 +4004,16 @@
    "epuisement": {
     "apres_usages": 3,
     "repousse_s": 240,
-    "animation_epuise": "cueilli"
+    "animation_epuise": "cueilli",
+    "restes": {
+     "libelle_action": "Ramasser des branches",
+     "usages": 1,
+     "duree_usage": 1.0,
+     "ressource": {
+      "bois": 1
+     },
+     "evenement": "bois_ramasse"
+    }
    }
   },
   {
@@ -3921,7 +4061,16 @@
    "epuisement": {
     "apres_usages": 3,
     "repousse_s": 240,
-    "animation_epuise": "cueilli"
+    "animation_epuise": "cueilli",
+    "restes": {
+     "libelle_action": "Ramasser des branches",
+     "usages": 1,
+     "duree_usage": 1.0,
+     "ressource": {
+      "bois": 1
+     },
+     "evenement": "bois_ramasse"
+    }
    }
   },
   {
@@ -3967,7 +4116,16 @@
    "epuisement": {
     "apres_usages": 3,
     "repousse_s": 240,
-    "animation_epuise": "cueilli"
+    "animation_epuise": "cueilli",
+    "restes": {
+     "libelle_action": "Ramasser des branches",
+     "usages": 1,
+     "duree_usage": 1.0,
+     "ressource": {
+      "bois": 1
+     },
+     "evenement": "bois_ramasse"
+    }
    }
   },
   {
@@ -4013,7 +4171,16 @@
    "epuisement": {
     "apres_usages": 3,
     "repousse_s": 240,
-    "animation_epuise": "cueilli"
+    "animation_epuise": "cueilli",
+    "restes": {
+     "libelle_action": "Ramasser des branches",
+     "usages": 1,
+     "duree_usage": 1.0,
+     "ressource": {
+      "bois": 1
+     },
+     "evenement": "bois_ramasse"
+    }
    }
   },
   {
@@ -4058,7 +4225,16 @@
    "epuisement": {
     "apres_usages": 3,
     "repousse_s": 240,
-    "animation_epuise": "cueilli"
+    "animation_epuise": "cueilli",
+    "restes": {
+     "libelle_action": "Ramasser des branches",
+     "usages": 1,
+     "duree_usage": 1.0,
+     "ressource": {
+      "bois": 1
+     },
+     "evenement": "bois_ramasse"
+    }
    }
   },
   {
@@ -4103,7 +4279,16 @@
    "epuisement": {
     "apres_usages": 3,
     "repousse_s": 240,
-    "animation_epuise": "cueilli"
+    "animation_epuise": "cueilli",
+    "restes": {
+     "libelle_action": "Ramasser des branches",
+     "usages": 1,
+     "duree_usage": 1.0,
+     "ressource": {
+      "bois": 1
+     },
+     "evenement": "bois_ramasse"
+    }
    }
   },
   {
@@ -4150,7 +4335,16 @@
    "epuisement": {
     "apres_usages": 3,
     "repousse_s": 240,
-    "animation_epuise": "cueilli"
+    "animation_epuise": "cueilli",
+    "restes": {
+     "libelle_action": "Ramasser des branches",
+     "usages": 1,
+     "duree_usage": 1.0,
+     "ressource": {
+      "bois": 1
+     },
+     "evenement": "bois_ramasse"
+    }
    }
   },
   {
@@ -4197,7 +4391,16 @@
    "epuisement": {
     "apres_usages": 3,
     "repousse_s": 240,
-    "animation_epuise": "cueilli"
+    "animation_epuise": "cueilli",
+    "restes": {
+     "libelle_action": "Ramasser des branches",
+     "usages": 1,
+     "duree_usage": 1.0,
+     "ressource": {
+      "bois": 1
+     },
+     "evenement": "bois_ramasse"
+    }
    }
   },
   {
@@ -4243,7 +4446,16 @@
    "epuisement": {
     "apres_usages": 3,
     "repousse_s": 240,
-    "animation_epuise": "cueilli"
+    "animation_epuise": "cueilli",
+    "restes": {
+     "libelle_action": "Ramasser des branches",
+     "usages": 1,
+     "duree_usage": 1.0,
+     "ressource": {
+      "bois": 1
+     },
+     "evenement": "bois_ramasse"
+    }
    }
   },
   {
@@ -4289,7 +4501,16 @@
    "epuisement": {
     "apres_usages": 3,
     "repousse_s": 240,
-    "animation_epuise": "cueilli"
+    "animation_epuise": "cueilli",
+    "restes": {
+     "libelle_action": "Ramasser des branches",
+     "usages": 1,
+     "duree_usage": 1.0,
+     "ressource": {
+      "bois": 1
+     },
+     "evenement": "bois_ramasse"
+    }
    }
   },
   {
@@ -4334,7 +4555,16 @@
    "epuisement": {
     "apres_usages": 3,
     "repousse_s": 240,
-    "animation_epuise": "cueilli"
+    "animation_epuise": "cueilli",
+    "restes": {
+     "libelle_action": "Ramasser des branches",
+     "usages": 1,
+     "duree_usage": 1.0,
+     "ressource": {
+      "bois": 1
+     },
+     "evenement": "bois_ramasse"
+    }
    }
   },
   {
@@ -4379,7 +4609,16 @@
    "epuisement": {
     "apres_usages": 3,
     "repousse_s": 240,
-    "animation_epuise": "cueilli"
+    "animation_epuise": "cueilli",
+    "restes": {
+     "libelle_action": "Ramasser des branches",
+     "usages": 1,
+     "duree_usage": 1.0,
+     "ressource": {
+      "bois": 1
+     },
+     "evenement": "bois_ramasse"
+    }
    }
   },
   {
@@ -4424,7 +4663,16 @@
    "epuisement": {
     "apres_usages": 3,
     "repousse_s": 240,
-    "animation_epuise": "cueilli"
+    "animation_epuise": "cueilli",
+    "restes": {
+     "libelle_action": "Ramasser des branches",
+     "usages": 1,
+     "duree_usage": 1.0,
+     "ressource": {
+      "bois": 1
+     },
+     "evenement": "bois_ramasse"
+    }
    }
   },
   {
@@ -4469,7 +4717,16 @@
    "epuisement": {
     "apres_usages": 3,
     "repousse_s": 240,
-    "animation_epuise": "cueilli"
+    "animation_epuise": "cueilli",
+    "restes": {
+     "libelle_action": "Ramasser des branches",
+     "usages": 1,
+     "duree_usage": 1.0,
+     "ressource": {
+      "bois": 1
+     },
+     "evenement": "bois_ramasse"
+    }
    }
   },
   {
@@ -4515,7 +4772,16 @@
    "epuisement": {
     "apres_usages": 3,
     "repousse_s": 240,
-    "animation_epuise": "cueilli"
+    "animation_epuise": "cueilli",
+    "restes": {
+     "libelle_action": "Ramasser des branches",
+     "usages": 1,
+     "duree_usage": 1.0,
+     "ressource": {
+      "bois": 1
+     },
+     "evenement": "bois_ramasse"
+    }
    }
   },
   {
@@ -4561,7 +4827,16 @@
    "epuisement": {
     "apres_usages": 3,
     "repousse_s": 240,
-    "animation_epuise": "cueilli"
+    "animation_epuise": "cueilli",
+    "restes": {
+     "libelle_action": "Ramasser des branches",
+     "usages": 1,
+     "duree_usage": 1.0,
+     "ressource": {
+      "bois": 1
+     },
+     "evenement": "bois_ramasse"
+    }
    }
   },
   {
@@ -4606,7 +4881,16 @@
    "epuisement": {
     "apres_usages": 3,
     "repousse_s": 240,
-    "animation_epuise": "cueilli"
+    "animation_epuise": "cueilli",
+    "restes": {
+     "libelle_action": "Ramasser des branches",
+     "usages": 1,
+     "duree_usage": 1.0,
+     "ressource": {
+      "bois": 1
+     },
+     "evenement": "bois_ramasse"
+    }
    }
   },
   {
@@ -4651,7 +4935,16 @@
    "epuisement": {
     "apres_usages": 3,
     "repousse_s": 240,
-    "animation_epuise": "cueilli"
+    "animation_epuise": "cueilli",
+    "restes": {
+     "libelle_action": "Ramasser des branches",
+     "usages": 1,
+     "duree_usage": 1.0,
+     "ressource": {
+      "bois": 1
+     },
+     "evenement": "bois_ramasse"
+    }
    }
   },
   {

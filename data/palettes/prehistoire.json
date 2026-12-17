@@ -64,6 +64,14 @@
     "sprites/feu_camp.png",
     "ui/branche_feu.png",
     "sprites/foyer_hutte.png",
-    "sprites/feu_tribu.png"
+    "sprites/feu_tribu.png",
+    "ui/ressources/torche.png",
+    "ui/ressources/lampe_graisse.png",
+    "props/atelier/torche_0.png",
+    "props/atelier/torche_1.png",
+    "props/atelier/lampe_graisse_0.png",
+    "props/atelier/lampe_graisse_1.png",
+    "props/atelier/petit/torche.png",
+    "props/atelier/petit/lampe_graisse.png"
   ]
 }

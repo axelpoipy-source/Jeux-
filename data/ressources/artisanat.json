@@ -1,0 +1,419 @@
+{
+  "ressources": {
+    "feuilles": {
+      "nom": "feuilles",
+      "icone": "ui/ressources/feuilles.png",
+      "description": "Feuillage frais ou feuilles mortes : on en couvre un abri, on en garnit une couche.",
+      "au_sol": [
+        "props/atelier/feuilles_0.png",
+        "props/atelier/feuilles_1.png",
+        "props/atelier/feuilles_2.png"
+      ],
+      "au_sol_petit": "props/atelier/petit/feuilles.png"
+    },
+    "herbes": {
+      "nom": "herbes",
+      "icone": "ui/ressources/herbes.png",
+      "description": "Brassées d'herbes hautes et sèches : litière, bourre, allume-feu.",
+      "au_sol": [
+        "props/atelier/herbes_0.png",
+        "props/atelier/herbes_1.png",
+        "props/atelier/herbes_2.png"
+      ],
+      "au_sol_petit": "props/atelier/petit/herbes.png"
+    },
+    "fibres": {
+      "nom": "fibres",
+      "icone": "ui/ressources/fibres.png",
+      "description": "Tiges de joncs et fibres de palmier, souples et résistantes : on les tord en cordelettes.",
+      "au_sol": [
+        "props/atelier/fibres_0.png",
+        "props/atelier/fibres_1.png",
+        "props/atelier/fibres_2.png"
+      ],
+      "au_sol_petit": "props/atelier/petit/fibres.png"
+    },
+    "ecorce_bouleau": {
+      "nom": "écorce de bouleau",
+      "icone": "ui/ressources/ecorce_bouleau.png",
+      "description": "Écorce blanche, riche en goudron : chauffée sans air, elle donne une colle.",
+      "au_sol": [
+        "props/atelier/ecorce_bouleau_0.png",
+        "props/atelier/ecorce_bouleau_1.png",
+        "props/atelier/ecorce_bouleau_2.png"
+      ],
+      "au_sol_petit": "props/atelier/petit/ecorce_bouleau.png"
+    },
+    "graisse": {
+      "nom": "graisse",
+      "icone": "ui/ressources/graisse.png",
+      "description": "Graisse animale fondue : elle brûle lentement dans une lampe.",
+      "au_sol": [
+        "props/atelier/graisse_0.png",
+        "props/atelier/graisse_1.png"
+      ],
+      "au_sol_petit": "props/atelier/petit/graisse.png"
+    },
+    "sable": {
+      "nom": "sable",
+      "icone": "ui/ressources/sable.png",
+      "description": "Sable de rivière ou du désert : un abrasif pour polir la pierre.",
+      "au_sol": [
+        "props/atelier/sable_0.png",
+        "props/atelier/sable_1.png",
+        "props/atelier/sable_2.png"
+      ],
+      "au_sol_petit": "props/atelier/petit/sable.png"
+    },
+    "cereales": {
+      "nom": "céréales sauvages",
+      "icone": "ui/ressources/cereales.png",
+      "aliment": {
+        "nourriture": 6
+      },
+      "description": "Épis de céréales sauvages : peu nourrissants seuls, abondants à la faucille.",
+      "au_sol": [
+        "props/atelier/cereales_0.png",
+        "props/atelier/cereales_1.png",
+        "props/atelier/cereales_2.png"
+      ],
+      "au_sol_petit": "props/atelier/petit/cereales.png"
+    },
+    "colle": {
+      "nom": "colle de résine",
+      "icone": "ui/ressources/colle.png",
+      "description": "Goudron de bouleau : il fixe une pointe de pierre sur un manche.",
+      "au_sol": [
+        "props/atelier/colle_0.png",
+        "props/atelier/colle_1.png"
+      ],
+      "au_sol_petit": "props/atelier/petit/colle.png"
+    },
+    "cordelette": {
+      "nom": "cordelette",
+      "icone": "ui/ressources/cordelette.png",
+      "description": "Fibres torsadées en deux brins : lien, corde d'arc, maille de filet.",
+      "au_sol": [
+        "props/atelier/cordelette_0.png",
+        "props/atelier/cordelette_1.png"
+      ],
+      "au_sol_petit": "props/atelier/petit/cordelette.png"
+    },
+    "biface": {
+      "nom": "biface",
+      "icone": "ui/ressources/biface.png",
+      "description": "Galet de silex taillé sur ses deux faces en amande : coupe le bois et dépèce le gibier.",
+      "outil": {
+        "gestes": [
+          "abattre",
+          "chasser"
+        ],
+        "rang": 1,
+        "effets": {
+          "abattre": {
+            "duree": 0.6
+          },
+          "chasser": {
+            "bonus": {
+              "viande_crue": 1
+            }
+          }
+        }
+      },
+      "au_sol": [
+        "props/atelier/biface_0.png",
+        "props/atelier/biface_1.png",
+        "props/atelier/biface_2.png"
+      ],
+      "au_sol_petit": "props/atelier/petit/biface.png"
+    },
+    "racloir": {
+      "nom": "racloir",
+      "icone": "ui/ressources/racloir.png",
+      "description": "Éclat à bord retouché : on gratte la peau sans la percer.",
+      "outil": {
+        "gestes": [
+          "chasser"
+        ],
+        "rang": 1,
+        "effets": {
+          "chasser": {
+            "bonus": {
+              "peau": 1
+            }
+          }
+        }
+      },
+      "au_sol": [
+        "props/atelier/racloir_0.png",
+        "props/atelier/racloir_1.png"
+      ],
+      "au_sol_petit": "props/atelier/petit/racloir.png"
+    },
+    "epieu": {
+      "nom": "épieu",
+      "icone": "ui/ressources/epieu.png",
+      "description": "Bâton à pointe durcie au feu : on approche et on frappe le gibier.",
+      "outil": {
+        "gestes": [
+          "chasser"
+        ],
+        "rang": 1,
+        "effets": {
+          "chasser": {
+            "duree": 0.7,
+            "bonus": {
+              "viande_crue": 1
+            }
+          }
+        }
+      },
+      "au_sol": [
+        "props/atelier/epieu_0.png",
+        "props/atelier/epieu_1.png"
+      ],
+      "au_sol_petit": "props/atelier/petit/epieu.png"
+    },
+    "lance": {
+      "nom": "lance à pointe de silex",
+      "icone": "ui/ressources/lance.png",
+      "description": "Pointe de silex collée et ligaturée sur une hampe : elle perce plus loin.",
+      "outil": {
+        "gestes": [
+          "chasser"
+        ],
+        "rang": 1,
+        "effets": {
+          "chasser": {
+            "duree": 0.5,
+            "bonus": {
+              "viande_crue": 2
+            }
+          }
+        }
+      },
+      "au_sol": [
+        "props/atelier/lance_0.png",
+        "props/atelier/lance_1.png"
+      ],
+      "au_sol_petit": "props/atelier/petit/lance.png"
+    },
+    "torche": {
+      "nom": "torche",
+      "icone": "ui/ressources/torche.png",
+      "description": "Rouleau d'écorce de bouleau sur un bâton : on voit clair au fond des grottes.",
+      "outil": {
+        "gestes": [
+          "explorer"
+        ],
+        "rang": 1,
+        "effets": {
+          "explorer": {
+            "duree": 0.5
+          }
+        }
+      },
+      "au_sol": [
+        "props/atelier/torche_0.png",
+        "props/atelier/torche_1.png"
+      ],
+      "au_sol_petit": "props/atelier/petit/torche.png"
+    },
+    "lampe_graisse": {
+      "nom": "lampe à graisse",
+      "icone": "ui/ressources/lampe_graisse.png",
+      "description": "Pierre creusée où brûle de la graisse : une flamme stable, sans fumée.",
+      "outil": {
+        "gestes": [
+          "explorer"
+        ],
+        "rang": 1,
+        "effets": {
+          "explorer": {
+            "duree": 0.3
+          }
+        }
+      },
+      "au_sol": [
+        "props/atelier/lampe_graisse_0.png",
+        "props/atelier/lampe_graisse_1.png"
+      ],
+      "au_sol_petit": "props/atelier/petit/lampe_graisse.png"
+    },
+    "panier": {
+      "nom": "panier tressé",
+      "icone": "ui/ressources/panier.png",
+      "description": "Panier de fibres tressées : la cueillette rapporte deux fois plus.",
+      "outil": {
+        "gestes": [
+          "cueillir"
+        ],
+        "rang": 1,
+        "effets": {
+          "cueillir": {
+            "rendement": 2
+          }
+        }
+      },
+      "au_sol": [
+        "props/atelier/panier_0.png",
+        "props/atelier/panier_1.png"
+      ],
+      "au_sol_petit": "props/atelier/petit/panier.png"
+    },
+    "arc": {
+      "nom": "arc et flèches",
+      "icone": "ui/ressources/arc.png",
+      "description": "Bois souple tendu par une corde : la flèche part vite et loin.",
+      "outil": {
+        "gestes": [
+          "chasser"
+        ],
+        "rang": 1,
+        "effets": {
+          "chasser": {
+            "duree": 0.4,
+            "rendement": 1.5
+          }
+        }
+      },
+      "au_sol": [
+        "props/atelier/arc_0.png",
+        "props/atelier/arc_1.png"
+      ],
+      "au_sol_petit": "props/atelier/petit/arc.png"
+    },
+    "propulseur": {
+      "nom": "propulseur et sagaies",
+      "icone": "ui/ressources/propulseur.png",
+      "description": "Crochet en bois de cerf qui allonge le bras : la sagaie part bien plus fort.",
+      "outil": {
+        "gestes": [
+          "chasser"
+        ],
+        "rang": 1,
+        "effets": {
+          "chasser": {
+            "duree": 0.35,
+            "rendement": 2
+          }
+        }
+      },
+      "au_sol": [
+        "props/atelier/propulseur_0.png",
+        "props/atelier/propulseur_1.png"
+      ],
+      "au_sol_petit": "props/atelier/petit/propulseur.png"
+    },
+    "filet": {
+      "nom": "filet de pêche",
+      "icone": "ui/ressources/filet.png",
+      "description": "Mailles de cordelette nouées : plusieurs poissons d'un coup.",
+      "outil": {
+        "gestes": [
+          "pecher"
+        ],
+        "rang": 1,
+        "effets": {
+          "pecher": {
+            "rendement": 3
+          }
+        }
+      },
+      "au_sol": [
+        "props/atelier/filet_0.png",
+        "props/atelier/filet_1.png"
+      ],
+      "au_sol_petit": "props/atelier/petit/filet.png"
+    },
+    "hamecon": {
+      "nom": "hameçon en os",
+      "icone": "ui/ressources/hamecon.png",
+      "description": "Crochet d'os poli au bout d'une ligne : on pêche plus vite.",
+      "outil": {
+        "gestes": [
+          "pecher"
+        ],
+        "rang": 1,
+        "effets": {
+          "pecher": {
+            "duree": 0.7,
+            "rendement": 2
+          }
+        }
+      },
+      "au_sol": [
+        "props/atelier/hamecon_0.png",
+        "props/atelier/hamecon_1.png"
+      ],
+      "au_sol_petit": "props/atelier/petit/hamecon.png"
+    },
+    "faucille": {
+      "nom": "faucille en silex",
+      "icone": "ui/ressources/faucille.png",
+      "description": "Manche armé d'éclats collés en ligne : on coupe les épis par poignées.",
+      "outil": {
+        "gestes": [
+          "cueillir"
+        ],
+        "rang": 1,
+        "effets": {
+          "cueillir": {
+            "duree": 0.5,
+            "rendement": 2
+          }
+        }
+      },
+      "au_sol": [
+        "props/atelier/faucille_0.png",
+        "props/atelier/faucille_1.png"
+      ],
+      "au_sol_petit": "props/atelier/petit/faucille.png"
+    },
+    "hache_polie": {
+      "nom": "hache polie",
+      "icone": "ui/ressources/hache_polie.png",
+      "description": "Lame de pierre polie au sable : elle ne s'ébrèche plus et abat les gros arbres.",
+      "outil": {
+        "gestes": [
+          "abattre"
+        ],
+        "rang": 1,
+        "effets": {
+          "abattre": {
+            "duree": 0.35,
+            "rendement": 1.5
+          }
+        }
+      },
+      "au_sol": [
+        "props/atelier/hache_polie_0.png",
+        "props/atelier/hache_polie_1.png"
+      ],
+      "au_sol_petit": "props/atelier/petit/hache_polie.png"
+    },
+    "viande_sechee": {
+      "nom": "viande séchée",
+      "icone": "ui/ressources/viande_sechee.png",
+      "aliment": {
+        "nourriture": 30
+      },
+      "description": "Lanières de viande séchées à la fumée : elles se gardent longtemps.",
+      "au_sol": [
+        "props/atelier/viande_sechee_0.png",
+        "props/atelier/viande_sechee_1.png"
+      ],
+      "au_sol_petit": "props/atelier/petit/viande_sechee.png"
+    },
+    "collier": {
+      "nom": "collier de coquillages",
+      "icone": "ui/ressources/collier.png",
+      "description": "Coquillages percés et enfilés. Offert à un inconnu, il le décide à rejoindre la tribu.",
+      "au_sol": [
+        "props/atelier/collier_0.png",
+        "props/atelier/collier_1.png"
+      ],
+      "au_sol_petit": "props/atelier/petit/collier.png"
+    }
+  }
+}

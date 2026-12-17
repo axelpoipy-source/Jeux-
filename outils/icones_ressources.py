@@ -255,6 +255,193 @@ def temps(t):
     t.ligne((10, 10), (10, 13), "sable_2")
 
 
+# ------------------------------------------------------------------ artisanat (20 recettes, 17/12)
+def feuilles(t):
+    for (cx, cy, a, c) in ((7, 12, -0.5, "vegetation_2"), (13, 11, 0.6, "vegetation_3"), (10, 7, 0.1, "roux_3"), (10, 14, 1.4, "vegetation_4")):
+        dx, dy = math.cos(a) * 5, math.sin(a) * 5
+        t.membre((cx - dx, cy - dy), (cx + dx, cy + dy), 0.5, 0.5, c)
+        t.ellipse(cx, cy, 3.2, 2.4, c)
+        t.ligne((cx - dx * .8, cy - dy * .8), (cx + dx * .8, cy + dy * .8), "vegetation_1")
+
+
+def herbes(t):
+    for k, x in enumerate((5, 8, 11, 14)):
+        t.ligne((x, 17), (x - 2 + k, 3 + k % 2), "vegetation_3" if k % 2 else "sable_2")
+        t.ligne((x + 1, 17), (x + 2, 6), "sable_3")
+    t.rect(4, 13, 16, 14, "terre_3")                # brassée liée
+
+
+def fibres(t):
+    # écheveau de tiges souples qui s'écartent vers le haut, lié au milieu
+    for k, (x0, x1) in enumerate(((8, 3), (9, 7), (10, 11), (11, 15), (12, 18))):
+        c = "vegetation_2" if k % 2 else "sable_2"
+        t.ligne((10, 18), (x1, 2), c)
+        t.ligne((x0, 18), (x1 - 1 if x1 > 10 else x1 + 1, 3), c)
+    t.rect(7, 11, 13, 12, "terre_3")
+
+
+def ecorce_bouleau(t):
+    t.poly([(3, 6), (16, 4), (17, 13), (4, 16)], "ciel_4")
+    t.poly([(3, 6), (16, 4), (15, 7), (4, 9)], "ciel_3")
+    for (x, y) in ((6, 11), (10, 9), (13, 12), (8, 14)):
+        t.rect(x, y, x + 2, y, "nuit_1")
+
+
+def graisse(t):
+    t.ellipse(10, 12, 7, 5, "sable_2")
+    t.ellipse(9, 11, 5, 3.5, "sable_3")
+    t.ellipse(8, 10, 2, 1.2, "ciel_4")
+    t.poly([(4, 13), (16, 13), (15, 16), (5, 16)], "terre_4")
+
+
+def sable(t):
+    t.poly([(2, 16), (7, 8), (12, 6), (18, 16)], "sable_2")
+    t.poly([(7, 8), (12, 6), (14, 10), (9, 11)], "sable_3")
+    for (x, y) in ((6, 14), (10, 13), (13, 15), (11, 10)):
+        t.px(x, y, "terre_4")
+
+
+def cereales(t):
+    for x0 in (6, 10, 14):
+        t.ligne((x0, 18), (x0 - 1, 8), "sable_2")
+        for y in range(3, 9, 2):
+            t.px(x0 - 2, y, "sable_3")
+            t.px(x0, y, "sable_3")
+        t.ligne((x0 - 1, 2), (x0 - 1, 8), "sable_1")
+
+
+def colle(t):
+    t.ellipse(10, 12, 7, 4.5, "nuit_2")
+    t.ellipse(9, 11, 4, 2.5, "nuit_1")
+    t.px(7, 10, "ciel_2")
+    t.membre((11, 11), (15, 3), 1, 1, "terre_3")      # bâtonnet trempé dans la poix
+
+
+def cordelette(t):
+    for k in range(7):
+        x = 3 + k * 2
+        t.ligne((x, 6 + (k % 2) * 2), (x + 2, 8 - (k % 2) * 2), "sable_2")
+        t.ligne((x, 11 + (k % 2) * 2), (x + 2, 13 - (k % 2) * 2), "sable_3")
+    t.ligne((3, 8), (3, 12), "sable_2")
+
+
+def biface(t):
+    t.poly([(10, 2), (15, 8), (14, 15), (10, 18), (6, 15), (5, 8)], "pierre_1")
+    t.poly([(10, 2), (15, 8), (10, 11), (5, 8)], "pierre_2")
+    t.ligne((10, 4), (10, 16), "roche_ombre")
+    t.px(8, 7, "ciel_4")
+
+
+def racloir(t):
+    t.poly([(3, 9), (15, 4), (17, 12), (6, 15)], "pierre_2")
+    t.ligne((3, 9), (15, 4), "ciel_4")
+    for x in range(4, 15, 2):
+        t.px(x, 9 - (x - 3) * 5 // 12 + 1, "roche_ombre")
+
+
+def epieu(t):
+    t.membre((3, 17), (15, 5), 1.1, 0.9, "terre_3")
+    t.poly([(14, 6), (18, 2), (16, 7)], "brun_2")       # pointe durcie, noircie au feu
+    t.ligne((5, 15), (13, 7), "terre_4")
+
+
+def lance(t):
+    t.membre((2, 18), (13, 7), 1, 1, "terre_3")
+    t.poly([(12, 8), (18, 2), (15, 9)], "nuit_2")
+    t.ligne((13, 7), (17, 3), "ciel_1")
+    t.rect(11, 8, 13, 10, "sable_2")                   # ligature
+
+
+def torche(t):
+    t.membre((7, 18), (12, 8), 1.1, 1.1, "terre_3")
+    t.rect(10, 7, 14, 10, "ciel_4")                     # rouleau d'écorce de bouleau
+    t.poly([(10, 7), (12, 1), (15, 7)], "feu_1")
+    t.poly([(11, 7), (12, 3), (14, 7)], "feu_2")
+
+
+def lampe_graisse(t):
+    t.ellipse(10, 14, 8, 4, "pierre_1")
+    t.ellipse(10, 12.5, 6, 2.5, "pierre_2")
+    t.ellipse(10, 12.5, 4.5, 1.5, "sable_2")
+    t.poly([(8, 12), (10, 5), (12, 12)], "feu_1")
+    t.poly([(9, 12), (10, 8), (11, 12)], "feu_2")
+
+
+def panier(t):
+    t.poly([(3, 7), (17, 7), (15, 17), (5, 17)], "sable_2")
+    for y in range(9, 17, 3):
+        t.ligne((4, y), (16, y), "terre_3")
+    for x in range(6, 16, 3):
+        t.ligne((x, 8), (x, 16), "sable_3")
+    t.rect(3, 6, 17, 7, "terre_3")
+
+
+def arc(t):
+    for k in range(9):
+        y = 2 + k * 2
+        x = 6 + abs(k - 4) * 1.4
+        t.ellipse(x, y, 1.2, 1.2, "terre_3")
+    t.ligne((12, 2), (12, 18), "sable_3")              # corde
+    t.ligne((4, 10), (18, 10), "terre_4")              # flèche
+    t.poly([(16, 8), (19, 10), (16, 12)], "pierre_2")
+
+
+def propulseur(t):
+    t.membre((3, 16), (15, 6), 1.3, 1, "terre_4")
+    t.ellipse(15, 5, 2, 2, "terre_3")                  # crochet sculpté
+    t.ligne((4, 11), (18, 4), "terre_3")              # sagaie posée
+    t.poly([(17, 3), (19, 2), (18, 5)], "pierre_2")
+
+
+def filet(t):
+    for k in range(5):
+        t.ligne((3 + k * 3, 3), (3 + k * 3, 17), "sable_2")
+        t.ligne((3, 3 + k * 3.5), (15, 3 + k * 3.5), "sable_3")
+    t.ellipse(16, 16, 2, 2, "pierre_2")                # lest
+
+
+def hamecon(t):
+    t.membre((11, 2), (11, 12), 1, 1, "ciel_4")
+    for k in range(6):
+        a = math.pi * k / 5
+        t.ellipse(11 - 3.5 + 3.5 * math.cos(a), 12 + 3.5 * math.sin(a), 1, 1, "ciel_4")
+    t.poly([(6, 12), (8, 9), (8, 13)], "ciel_4")
+    t.ligne((11, 2), (15, 1), "sable_2")
+
+
+def faucille(t):
+    t.membre((3, 17), (8, 11), 1.3, 1.3, "terre_3")
+    for k in range(5):
+        a = math.pi * (0.6 + k * 0.18)
+        t.ellipse(12 + 6 * math.cos(a), 11 - 6 * math.sin(a), 1.4, 1.4, "terre_4")
+    for k in range(3):
+        a = math.pi * (0.75 + k * 0.2)
+        t.poly([(12 + 5 * math.cos(a), 11 - 5 * math.sin(a)), (12 + 8 * math.cos(a), 11 - 8 * math.sin(a)),
+                (12 + 6 * math.cos(a + .2), 11 - 6 * math.sin(a + .2))], "pierre_2")
+
+
+def hache_polie(t):
+    t.membre((5, 18), (11, 4), 1.2, 1.2, "terre_3")
+    t.ellipse(13, 7, 5, 3, "lointain_3")
+    t.ellipse(12, 6, 3, 1.5, "ciel_4")
+    t.ligne((17, 4), (17, 10), "lointain_4")
+
+
+def viande_sechee(t):
+    for k, x in enumerate((5, 10, 15)):
+        t.poly([(x - 2, 3), (x + 1, 3), (x + 2 - k % 2, 17), (x - 1, 17)], "roux_2")
+        t.ligne((x - 1, 5), (x, 15), "roux_3")
+    t.ligne((2, 3), (18, 3), "terre_3")
+
+
+def collier(t):
+    for k in range(9):
+        a = math.pi * (0.1 + 0.8 * k / 8)
+        x, y = 10 + 7 * math.cos(a), 5 + 10 * math.sin(a)
+        t.ellipse(x, y, 1.6, 1.4, "ciel_4" if k % 2 else "sable_3")
+    t.ligne((3, 6), (17, 6), "terre_3")
+
+
 ICONES = {
     "silex": silex, "eclat": eclat, "bois": bois, "baies": baies, "viande_crue": viande_crue,
     "viande_cuite": viande_cuite, "peau": peau, "os": os_, "cuir": cuir,
@@ -264,6 +451,11 @@ ICONES = {
     "gravats_ocre": gravats_ocre, "pierre": pierre, "andouiller": andouiller,
     "percuteur": percuteur, "pic_pierre": pic_pierre, "pic_andouiller": pic_andouiller,
     "radeau": radeau, "pirogue": pirogue, "pot": pot, "malachite": malachite, "argile": argile,
+    "feuilles": feuilles, "herbes": herbes, "fibres": fibres, "ecorce_bouleau": ecorce_bouleau, "graisse": graisse, "sable": sable,
+    "cereales": cereales, "colle": colle, "cordelette": cordelette, "biface": biface, "racloir": racloir,
+    "epieu": epieu, "lance": lance, "torche": torche, "lampe_graisse": lampe_graisse, "panier": panier,
+    "arc": arc, "propulseur": propulseur, "filet": filet, "hamecon": hamecon, "faucille": faucille,
+    "hache_polie": hache_polie, "viande_sechee": viande_sechee, "collier": collier,
 }
 
 

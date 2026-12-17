@@ -283,6 +283,20 @@ La fabrication se fait sur la peau, sans fermer l'atelier : les ingrédients gli
 
 Le livre de recettes a l'aspect d'un livre relié de cuir : une recette par page (ce qu'on obtient en grand, son nom, les ingrédients dessinés et leur nombre, le lieu), deux pages par double page, la feuille tourne autour de la reliure (coins, glissé du doigt, flèches du clavier). Le bouton d'une page pose ses ingrédients sur la peau. Le livre est sauvegardé et repart vide à chaque tentative. Test : `tests/test_recettes.gd`.
 
+## Artisanat, outils et nouvelles ressources (17/12, demandes d'Axel)
+
+Axel a validé 20 nouvelles recettes, chacune avec une utilité, même décorative, dans l'ordre réel de la préhistoire (`data/recettes/artisanat.json`, savoirs dans `data/technologies/artisanat.json`, tableau complet envoyé à Axel le 17/12).
+
+- **Outils équipés** : le bloc `outil.effets.<geste>` d'une ressource donne un facteur de durée (le meilleur outil équipé l'emporte), un facteur de rendement sur la récolte (arrondi au-dessus) et des bonus (ressources en plus, cumulés). Seuls les outils en main ou à la ceinture comptent (`Etat.effet_outils`). Un objet qui demande un outil (« requiert.outil ») accepte aussi tout outil équipé qui sert au même geste : le filet ou l'hameçon remplacent le harpon.
+- **Objets posés au camp** : litière d'herbes, flûte en os, statuette. On s'y repose, on y joue, on s'y recueille, et cela soigne.
+- **Parure** : un collier offert à un inconnu le décide à rejoindre la tribu même quand le camp va mal (`population.json` « rencontre.cadeau »).
+- **Nouvelles ressources** : feuilles (arbres feuillus abattus, tas de feuilles mortes), herbes (prairies, savane), fibres (joncs des berges, palmiers nains), écorce de bouleau (bouleaux abattus), graisse (gros gibier, sanglier, marmotte), sable (berges, désert), céréales sauvages. Leurs sources sont dans `data/objets/artisanat.json` et `data/peuplement/artisanat.json`.
+- **Restes** : un objet épuisé qui reste en place peut donner encore quelque chose (bloc `epuisement.restes`). Le buisson dont on a cueilli les baies donne des branches (demande d'Axel).
+- **Abri** : il se dresse avec 6 bois et 4 feuilles (demande d'Axel).
+- La lance (savoir Emmanchement, 300 000 ans) débloque la chasse du gros gibier (`chasse_distance`).
+
+Dessins : icônes dans `outils/icones_ressources.py`, aspects sur la peau dans `outils/atelier_art.py`, objets du monde dans `outils/assets_artisanat.py`. Test : `tests/test_artisanat.gd`.
+
 ## Marche en tribu et feu de la tribu (17/12, demande d'Axel)
 
 - Les membres recrutés en exploration marchent en file derrière celui que le joueur dirige (rang 0 juste derrière, les suivants espacés ; réglages dans `data/population.json` « suite »). Ils boivent seuls si l'eau est proche et mangent sur le stock quand la faim presse.

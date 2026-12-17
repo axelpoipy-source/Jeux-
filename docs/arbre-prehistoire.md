@@ -158,6 +158,27 @@ Trois technologies de plus, hors des 16 du plan, pour le minage (voir `docs/gdd.
 
 La poterie (`data/technologies/minage.json`) et le filon de cuivre du pont sont en jeu depuis le 17/12 : le filon est un flanc de montagne (`flanc_cuivre`) dont le gisement de malachite porte `apparait_si` poterie maîtrisée. Écart provisoire : la poterie n'exige que la maîtrise du feu (la vannerie n'existe pas encore) et s'éclaire en prenant de l'argile.
 
+## Artisanat (ajouté le 17/12, demande d'Axel)
+
+Données : `data/technologies/artisanat.json`. Les ids reprennent ceux de la vue d'ensemble quand ils existaient (emmanchement, sagaie_propulseur, fumage_sechage, arc, vannerie, pierre_polie).
+
+| id | Nom | Branche | Date (ans) | Prérequis | Recettes ouvertes |
+|---|---|---|---|---|---|
+| `emmanchement` | Emmanchement | outils | 300 000 | taille_silex, maitrise_feu | colle de bouleau, lance (débloque le gros gibier) |
+| `cordes_fibres` | Cordes de fibres | vetements | 100 000 | taille_silex | cordelette |
+| `parure` | Parure | art | 75 000 | cordes_fibres | collier |
+| `arc` | Arc | chasse | 64 000 | emmanchement, cordes_fibres | arc et flèches |
+| `art_mobilier` | Art mobilier | art | 40 000 | parure | flûte, statuette |
+| `fumage_sechage` | Fumage et séchage | feu | 30 000 | maitrise_feu | viande séchée |
+| `vannerie` | Vannerie | outils | 27 000 | cordes_fibres | panier, filet, hameçon |
+| `sagaie_propulseur` | Sagaie et propulseur | chasse | 20 000 | emmanchement | propulseur |
+| `moisson_sauvage` | Moisson des céréales sauvages | outils | 12 500 | vannerie, emmanchement | faucille |
+| `pierre_polie` | Pierre polie | outils | 10 000 | emmanchement | hache polie |
+
+Recettes rattachées à des savoirs existants : biface (taille du silex maîtrisée), épieu et torche (feu maîtrisé), racloir (travail des peaux), litière (abri de branches), lampe à graisse (peinture pariétale).
+
+Contradiction signalée : la vue d'ensemble faisait dépendre l'arc de la sagaie et du propulseur. Or l'arc (indices vers 64 ka) est plus ancien que le propulseur (vers 20 ka). La chronologie réelle l'emporte : l'arc dépend de l'emmanchement et des cordes.
+
 ## Pont vers l'Antiquité
 
 1. **Poterie maîtrisée** (technologie clé de la préhistoire). Le four de potier atteint les hautes températures.

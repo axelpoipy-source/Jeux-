@@ -172,7 +172,8 @@
       "ressource": {
         "viande_crue": 2,
         "peau": 1,
-        "os": 1
+        "os": 1,
+        "graisse": 1
       },
       "evenement": "gros_gibier_chasse",
       "epuisement": {
@@ -233,7 +234,8 @@
       "ressource": {
         "viande_crue": 6,
         "peau": 2,
-        "os": 3
+        "os": 3,
+        "graisse": 2
       },
       "evenement": "gros_gibier_chasse",
       "epuisement": {
@@ -294,7 +296,8 @@
       "ressource": {
         "viande_crue": 4,
         "peau": 1,
-        "os": 2
+        "os": 2,
+        "graisse": 1
       },
       "evenement": "gros_gibier_chasse",
       "epuisement": {
@@ -355,7 +358,8 @@
       "ressource": {
         "viande_crue": 2,
         "peau": 1,
-        "os": 1
+        "os": 1,
+        "graisse": 1
       },
       "evenement": "gros_gibier_chasse",
       "epuisement": {
@@ -416,7 +420,8 @@
       "ressource": {
         "viande_crue": 3,
         "peau": 1,
-        "os": 2
+        "os": 2,
+        "graisse": 1
       },
       "evenement": "gros_gibier_chasse",
       "epuisement": {
@@ -477,7 +482,8 @@
       "ressource": {
         "viande_crue": 2,
         "peau": 1,
-        "os": 1
+        "os": 1,
+        "graisse": 1
       },
       "evenement": "gros_gibier_chasse",
       "epuisement": {
@@ -538,7 +544,8 @@
       "ressource": {
         "viande_crue": 3,
         "peau": 1,
-        "os": 1
+        "os": 1,
+        "graisse": 1
       },
       "evenement": "gibier_chasse",
       "epuisement": {
@@ -599,7 +606,8 @@
       },
       "ressource": {
         "viande_crue": 1,
-        "peau": 1
+        "peau": 1,
+        "graisse": 1
       },
       "evenement": "gibier_chasse",
       "epuisement": {
@@ -1717,7 +1725,8 @@
       "ressource": {
         "viande_crue": 3,
         "peau": 1,
-        "os": 1
+        "os": 1,
+        "graisse": 1
       },
       "evenement": "gros_gibier_chasse",
       "epuisement": {
@@ -1778,7 +1787,8 @@
       "ressource": {
         "viande_crue": 8,
         "peau": 2,
-        "os": 3
+        "os": 3,
+        "graisse": 3
       },
       "evenement": "gros_gibier_chasse",
       "epuisement": {
@@ -1839,7 +1849,8 @@
       "ressource": {
         "viande_crue": 5,
         "peau": 1,
-        "os": 2
+        "os": 2,
+        "graisse": 2
       },
       "evenement": "gros_gibier_chasse",
       "epuisement": {

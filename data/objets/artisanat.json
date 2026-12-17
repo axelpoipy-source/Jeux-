@@ -1,0 +1,296 @@
+{
+  "objets": [
+    {
+      "id": "feuilles_mortes",
+      "nom": "tas de feuilles",
+      "plan": "jeu",
+      "sprite": {
+        "feuille": "sprites/feuilles_mortes.png",
+        "cadre": [
+          24,
+          8
+        ],
+        "animations": {
+          "statique": {
+            "ligne": 0,
+            "frames": 1,
+            "fps": 1
+          }
+        }
+      },
+      "action": "ramasser",
+      "libelle_action": "Ramasser des feuilles",
+      "duree_usage": 1.0,
+      "ressource": {
+        "feuilles": 2
+      },
+      "evenement": "feuilles_ramassees",
+      "epuisement": {
+        "apres_usages": 2,
+        "repousse_s": 300
+      }
+    },
+    {
+      "id": "herbes_hautes_fauche",
+      "nom": "herbes hautes",
+      "plan": "jeu",
+      "sprite": {
+        "feuille": "bibliotheque/herbe/herbe_haute_1.png",
+        "cadre": [
+          28,
+          20
+        ],
+        "animations": {
+          "boucle": {
+            "ligne": 0,
+            "frames": 2,
+            "fps": 2
+          }
+        }
+      },
+      "action": "cueillir",
+      "libelle_action": "Arracher des herbes",
+      "duree_usage": 1.5,
+      "ressource": {
+        "herbes": 2
+      },
+      "evenement": "herbes_cueillies",
+      "epuisement": {
+        "apres_usages": 2,
+        "repousse_s": 300
+      }
+    },
+    {
+      "id": "herbes_savane_fauche",
+      "nom": "herbes de savane",
+      "plan": "jeu",
+      "sprite": {
+        "feuille": "bibliotheque/herbe/herbe_savane_1.png",
+        "cadre": [
+          28,
+          24
+        ],
+        "animations": {
+          "boucle": {
+            "ligne": 0,
+            "frames": 2,
+            "fps": 2
+          }
+        }
+      },
+      "action": "cueillir",
+      "libelle_action": "Arracher des herbes",
+      "duree_usage": 1.5,
+      "ressource": {
+        "herbes": 2
+      },
+      "evenement": "herbes_cueillies",
+      "epuisement": {
+        "apres_usages": 2,
+        "repousse_s": 300
+      }
+    },
+    {
+      "id": "joncs_fibres",
+      "nom": "joncs",
+      "plan": "jeu",
+      "sprite": {
+        "feuille": "bibliotheque/herbe/joncs_1.png",
+        "cadre": [
+          24,
+          24
+        ],
+        "animations": {
+          "boucle": {
+            "ligne": 0,
+            "frames": 2,
+            "fps": 2
+          }
+        }
+      },
+      "action": "cueillir",
+      "libelle_action": "Couper des joncs",
+      "duree_usage": 1.5,
+      "ressource": {
+        "fibres": 2
+      },
+      "evenement": "fibres_ramassees",
+      "epuisement": {
+        "apres_usages": 2,
+        "repousse_s": 300
+      }
+    },
+    {
+      "id": "palmier_nain_fibres",
+      "nom": "palmier nain",
+      "plan": "jeu",
+      "sprite": {
+        "feuille": "bibliotheque/plante_desert/palmier_nain_1.png",
+        "cadre": [
+          32,
+          24
+        ],
+        "animations": {
+          "boucle": {
+            "ligne": 0,
+            "frames": 2,
+            "fps": 2
+          }
+        }
+      },
+      "action": "cueillir",
+      "libelle_action": "Effilocher les palmes",
+      "duree_usage": 2.0,
+      "ressource": {
+        "fibres": 2
+      },
+      "evenement": "fibres_ramassees",
+      "epuisement": {
+        "apres_usages": 2,
+        "repousse_s": 400
+      }
+    },
+    {
+      "id": "cereales_sauvages",
+      "nom": "céréales sauvages",
+      "plan": "jeu",
+      "sprite": {
+        "feuille": "bibliotheque/herbe/ble_sauvage_1.png",
+        "cadre": [
+          24,
+          20
+        ],
+        "animations": {
+          "boucle": {
+            "ligne": 0,
+            "frames": 2,
+            "fps": 2
+          }
+        }
+      },
+      "action": "cueillir",
+      "libelle_action": "Récolter les épis",
+      "duree_usage": 2.0,
+      "ressource": {
+        "cereales": 2
+      },
+      "evenement": "cereales_cueillies",
+      "epuisement": {
+        "apres_usages": 2,
+        "repousse_s": 360
+      },
+      "saisons_recolte": [
+        "ete",
+        "automne"
+      ]
+    },
+    {
+      "id": "sable_sol",
+      "nom": "sable",
+      "plan": "jeu",
+      "sprite": {
+        "feuille": "sprites/sable_sol.png",
+        "cadre": [
+          20,
+          8
+        ],
+        "animations": {
+          "statique": {
+            "ligne": 0,
+            "frames": 1,
+            "fps": 1
+          }
+        }
+      },
+      "action": "ramasser",
+      "libelle_action": "Ramasser du sable",
+      "duree_usage": 1.2,
+      "ressource": {
+        "sable": 2
+      },
+      "evenement": "sable_ramasse",
+      "epuisement": {
+        "apres_usages": 2,
+        "repousse_s": 500
+      }
+    },
+    {
+      "id": "litiere_herbes",
+      "nom": "litière d'herbes",
+      "plan": "jeu",
+      "sprite": {
+        "feuille": "sprites/litiere_herbes.png",
+        "cadre": [
+          28,
+          8
+        ],
+        "animations": {
+          "statique": {
+            "ligne": 0,
+            "frames": 1,
+            "fps": 1
+          }
+        }
+      },
+      "action": "se_reposer",
+      "libelle_action": "Se reposer",
+      "duree_usage": 3.0,
+      "effet_besoins": {
+        "sante": 15
+      },
+      "evenement": "repos_pris"
+    },
+    {
+      "id": "flute_os",
+      "nom": "flûte en os",
+      "plan": "jeu",
+      "sprite": {
+        "feuille": "sprites/flute_os.png",
+        "cadre": [
+          20,
+          12
+        ],
+        "animations": {
+          "statique": {
+            "ligne": 0,
+            "frames": 1,
+            "fps": 1
+          }
+        }
+      },
+      "action": "se_reposer",
+      "libelle_action": "Jouer de la flûte",
+      "duree_usage": 3.0,
+      "effet_besoins": {
+        "sante": 12
+      },
+      "evenement": "musique_jouee"
+    },
+    {
+      "id": "statuette",
+      "nom": "statuette",
+      "plan": "jeu",
+      "sprite": {
+        "feuille": "sprites/statuette.png",
+        "cadre": [
+          12,
+          20
+        ],
+        "animations": {
+          "statique": {
+            "ligne": 0,
+            "frames": 1,
+            "fps": 1
+          }
+        }
+      },
+      "action": "se_reposer",
+      "libelle_action": "Se recueillir",
+      "duree_usage": 2.5,
+      "effet_besoins": {
+        "sante": 8
+      },
+      "evenement": "statuette_contemplee"
+    }
+  ]
+}

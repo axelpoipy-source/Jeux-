@@ -105,8 +105,8 @@ func _jouer() -> void:
 	# --- abri de branches
 	verifier(not p.verifier_recette(recette("construire_abri_branches"))["ok"] or T.etat("abri_branches") != "cachee", "l'abri demande son savoir")
 	apprendre("abri_branches")
-	E.ajouter({"bois": 8})
-	verifier(p.verifier_recette(recette("construire_abri_branches"))["ok"], "avec le savoir et 8 bois, on peut dresser un abri")
+	E.ajouter({"bois": 6, "feuilles": 4})
+	verifier(p.verifier_recette(recette("construire_abri_branches"))["ok"], "avec le savoir, 6 bois et 4 feuilles, on peut dresser un abri")
 	await construire("construire_abri_branches")
 	var abri: Node = m.objet_place_proche("abri_branches", h.position.x, 100.0)
 	verifier(abri != null and abri.batiment != null, "l'abri est posé, c'est un bâtiment")
