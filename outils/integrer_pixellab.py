@@ -40,12 +40,12 @@ PERSONNAGES = {
         "lignes": [("aurochs_idle", 1, 4), ("aurochs_marche", 1, 8), ("aurochs_fuite", 1, 8)],
     },
     "sprites/cerf.png": {
-        "base": "cerf", "cadre": (72, 64),
+        "base": "cerf", "cadre": (72, 64), "miroir": True,
         "lignes": [("cerf_idle", 1, 4), ("cerf_marche", 1, 8), ("cerf_fuite", 1, 8)],
         "remplacer": {"fruit_1": "terre_2", "fruit_2": "terre_3"},
     },
     "sprites/biche.png": {
-        "base": "biche", "cadre": (64, 48),
+        "base": "biche", "cadre": (64, 48), "miroir": True,
         "lignes": [("biche_idle", 1, 4), ("biche_marche", 1, 8), ("biche_fuite", 1, 8)],
     },
     "sprites/loup.png": {
@@ -148,7 +148,11 @@ def feuille(chemin, d):
     rem = d.get("remplacer")
     lignes = []
     for prefixe, debut, n in d["lignes"]:
-        lignes.append([nettoyer(_brut("%s_%d" % (prefixe, debut + i)), rem, sol=d.get("sol")) for i in range(n)])
+        l = [nettoyer(_brut("%s_%d" % (prefixe, debut + i)), rem, sol=d.get("sol")) for i in range(n)]
+        if d.get("miroir"):
+            # PixelLab l'a dessiné tourné vers la gauche : le jeu veut toutes les bêtes vers la droite
+            l = [im.transpose(Image.FLIP_LEFT_RIGHT) for im in l]
+        lignes.append(l)
     # Calage commun : boîte englobante de toutes les images de la feuille.
     x0 = min(im.getbbox()[0] for l in lignes for im in l)
     x1 = max(im.getbbox()[2] for l in lignes for im in l)
