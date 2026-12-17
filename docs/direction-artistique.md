@@ -162,3 +162,15 @@ Convention commune à tous les dessins : **1 m = 16 unités du monde = 32 pixels
 | Hutte, abri | 2 à 3 m | 32 à 48 |
 
 Les tailles de cadre des sprites dans `data/` suivent ce tableau ; un test vérifie les hauteurs par catégorie (à ajouter avec le redessin de la bibliothèque).
+
+## Vue de dessus (prototype du 17/12, demande d'Axel)
+
+Vue 3/4 : le sol est vu d'au-dessus, tout ce qui se tient debout (arbres, rochers, bêtes, personnages, feu) est dessiné de face comme avant, posé par son pied et trié selon sa position verticale à l'écran (plus bas = devant). Les dessins de la vue de côté servent donc tels quels ; chaque élément porte une ombre ovale au sol, et l'objet visé s'éclaircit avec un anneau en pointillés autour de son ombre.
+
+**Tuiles de terrain** (`outils/carte_tuiles.py` → `assets/tiles/carte/`). Une case fait 16 unités, soit 32 × 32 pixels d'art. Chaque terrain a une planche de 16 masques (les quatre coins couverts ou non) × 16 cases d'une texture périodique de 128 px : la case est choisie selon sa position, si bien que le sol n'a pas de couture et ne se répète que tous les 8 m. Les terrains s'empilent de l'eau profonde à la neige ; chacun recouvre ceux d'en dessous avec un bord organique qui passe toujours par le milieu de l'arête commune, ce qui raccorde n'importe quelle combinaison de voisins.
+
+**Relief en 3/4.** Le bord bas d'un terrain montre sa tranche (berge de terre sous le sable, falaise sombre sous la roche, congère sous la neige), son bord haut une arête éclairée ; le sable et la berge dessinent un liseré d'écume sur l'eau. Des éclats scintillent sur l'eau (deux traits qui s'allument tour à tour).
+
+**Couleurs.** Uniquement la palette de l'âge, sans semi-transparence dans les tuiles. Herbe : `vegetation_2` à `vegetation_5` ; forêt : `vegetation_0` à `vegetation_2` et terre ; steppe : `vegetation_4` et sables ; eau : `eau_1`, `eau_2`, `ciel_1` pour le large ; roche : `pierre_1`, `pierre_2`, `roche_ombre` ; neige : `ciel_4`, `neige_ombre`.
+
+**À venir pour la vue de dessus.** Personnage vu de dos et de face pour marcher vers le haut et vers le bas (il ne se tourne pour l'instant qu'à gauche et à droite), entrées de grotte posées au pied des massifs, flancs de montagne à miner vus de dessus, poissons sous la surface, oiseaux en vol au-dessus de la carte.

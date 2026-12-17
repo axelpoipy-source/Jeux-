@@ -9,6 +9,15 @@
       "Right",
       "D"
     ],
+    "haut": [
+      "Up",
+      "Z",
+      "W"
+    ],
+    "bas": [
+      "Down",
+      "S"
+    ],
     "agir": [
       "Space",
       "Enter"
@@ -62,6 +71,8 @@
   "noms": {
     "gauche": "Aller à gauche",
     "droite": "Aller à droite",
+    "haut": "Aller en haut",
+    "bas": "Aller en bas",
     "agir": "Agir / ramasser",
     "fabriquer": "Fabriquer",
     "manger": "Manger",

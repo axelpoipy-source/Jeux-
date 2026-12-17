@@ -1,0 +1,339 @@
+extends "res://scripts/partie.gd"
+## Une tentative sur la carte vue de dessus. Reprend la partie de la vue de côté (interface,
+## atelier, recettes, savoirs, vitesse, zoom, défaite) et remplace ce qui touchait à la bande de
+## sol : monde, caméra, déplacements, toucher, lieux des recettes, sauvegarde.
+
+const ScriptCarte := preload("res://scripts/carte.gd")
+const ScriptHeros := preload("res://scripts/heros_carte.gd")
+const FICHIER_CARTE := "user://sauvegarde_carte.json"
+
+var _ambiance: CanvasModulate
+var _cam := Vector2(NAN, NAN)
+var _cam_vit := Vector2.ZERO
+
+
+func _ready() -> void:
+	# la carte a sa propre sauvegarde : elle ne se mêle pas à celle de la vue de côté
+	Etat.FICHIER_SAUVEGARDE = FICHIER_CARTE
+	_ambiance = CanvasModulate.new()
+	add_child(_ambiance)
+	super._ready()
+
+
+func _construire(graine: int) -> void:
+	if monde:
+		monde.queue_free()
+		await monde.tree_exited
+	monde = ScriptCarte.new()
+	add_child(monde)
+	move_child(monde, 0)
+	monde.construire(graine)
+	humains.clear()
+	humain = null
+	camera = Camera2D.new()
+	monde.add_child(camera)
+	camera.zoom = Vector2(_zoom, _zoom)
+	camera.make_current()
+	_cam = Vector2(NAN, NAN)
+
+
+## Point de départ : la terre ferme d'un biome accueillant, près de l'eau douce, cherchée en
+## anneaux autour de l'origine (reproductible : ne dépend que de la graine).
+func point_de_depart() -> Vector2:
+	var d: Dictionary = Donnees.carte.get("depart", {})
+	var biomes: Array = d.get("biomes", ["plaine"])
+	var r_eau := int(d.get("eau_a_moins_de_cases", 10))
+	var gen: GenerateurCarte = monde.gen
+	var c := gen.case_u
+	for rayon in range(0, int(d.get("recherche_cases", 600)), 6):
+		var points := maxi(1, rayon)       # un essai toutes les ~6 cases sur l'anneau
+		for k in points:
+			var a := TAU * k / float(points)
+			var i := roundi(cos(a) * rayon)
+			var j := roundi(sin(a) * rayon)
+			var s := gen.sommet_brut(i, j)
+			if s[2] != "" or not (s[1] in biomes):
+				continue
+			# eau douce à proximité (sommets voisins, échantillonnés)
+			for e in range(2, r_eau + 1, 2):
+				for q in 8:
+					var b := TAU * q / 8.0
+					var t := gen.sommet_brut(i + roundi(cos(b) * e), j + roundi(sin(b) * e))
+					if t[2] == "douce" or t[2] == "riviere":
+						return Vector2(i * c + c * 0.5, j * c + c * 0.5)
+	return Vector2.ZERO
+
+
+func _construire_et_lancer(g: int) -> void:
+	Etat.nouvelle_partie(g)
+	Technologies.reinitialiser()
+	await _construire(g)
+	var depart := point_de_depart()
+	monde.suivre(depart, true)
+	# pas de départ dans un arbre ou un rocher
+	var p := depart
+	for k in 40:
+		if monde.libre(p, 16.0):
+			break
+		p = depart + Vector2(cos(k * 2.4), sin(k * 2.4)) * (4.0 + k * 1.5)
+	for m in Etat.membres:
+		_creer_humain(m["id"], p)
+	selectionner(humains.values()[0])
+	signaler_tribu()
+	_cadrer()
+	hud.initialiser()
+	Etat.dire("Graine %d. Un humain seul, à l'aube." % g)
+	hud.montrer_tutoriel_si_premiere_fois()
+
+
+func _creer_humain(id: int, pos) -> Node2D:
+	var h := ScriptHeros.new()
+	monde.objets.add_child(h)
+	h.configurer(monde, self, id, pos if pos is Vector2 else Vector2(pos, 0))
+	humains[id] = h
+	if monde.heros == null:
+		monde.heros = h
+	return h
+
+
+func selectionner(h: Node2D) -> void:
+	if h == null:
+		return
+	humain = h
+	monde.heros = h
+
+
+func _sur_arrivee(id: int) -> void:
+	if monde == null or humains.has(id) or humain == null:
+		return
+	# naissance ou recrue : le nouveau venu apparaît près du personnage (la vie de la tribu sur la
+	# carte viendra ensuite, voir docs/dette.md)
+	_creer_humain(id, humain.position + Vector2(10, 4))
+	signaler_tribu()
+
+
+func _sur_deces(id: int, _cause: String) -> void:
+	if not humains.has(id):
+		return
+	var h: Node2D = humains[id]
+	humains.erase(id)
+	h.queue_free()
+	if h == humain:
+		humain = null
+		monde.heros = null
+		if not humains.is_empty():
+			selectionner(humains.values()[0])
+	signaler_tribu()
+
+
+func _sur_maitrise(id: String) -> void:
+	hud.ouvrir_fiche(id)
+
+
+func position_camp() -> float:
+	return humain.position.x if humain else 0.0
+
+
+func feu_tribu() -> Node:
+	if monde == null:
+		return null
+	var id: String = Donnees.population["tribu"].get("camp_objet", "")
+	for o in monde.places:
+		if is_instance_valid(o) and o.def["id"] == id:
+			return o
+	return null
+
+
+# ------------------------------------------------------------------ caméra
+## La caméra suit le personnage dans les deux directions par un ressort amorti, au pixel d'écran.
+func _cadrer(delta: float = -1.0) -> void:
+	if humain == null:
+		return
+	var cible: Vector2 = humain.position + Vector2(0, -12)
+	var reg: Dictionary = Donnees.camera
+	if delta <= 0.0 or is_nan(_cam.x):
+		_cam = cible
+		_cam_vit = Vector2.ZERO
+	else:
+		var t := float(reg.get("lissage_s", 0.35))
+		var rx := amortir(_cam.x, cible.x, _cam_vit.x, t, delta)
+		var ry := amortir(_cam.y, cible.y, _cam_vit.y, t, delta)
+		_cam = Vector2(rx[0], ry[0])
+		_cam_vit = Vector2(rx[1], ry[1])
+	var reg_z: Dictionary = reg.get("zoom", {})
+	if delta <= 0.0:
+		_zoom = _zoom_cible
+		_zoom_v = 0.0
+	else:
+		var rz := amortir(_zoom, _zoom_cible, _zoom_v, float(reg_z.get("lissage_s", 0.12)), delta)
+		_zoom = rz[0]
+		_zoom_v = rz[1]
+		if absf(_zoom - _zoom_cible) < 0.002:
+			_zoom = _zoom_cible
+			_zoom_v = 0.0
+	camera.zoom = Vector2(_zoom, _zoom)
+	camera.position = (_cam * _zoom).round() / _zoom
+	camera.force_update_scroll()
+
+
+func _process(delta: float) -> void:
+	if humain and camera:
+		_cadrer(delta)
+	_depuis_sauvegarde += delta
+	_teinte_du_jour()
+	if monde and humain and Engine.get_process_frames() % 30 == 0:
+		var biome: String = monde.biome_a(humain.position)
+		Etat.biome_ici = biome
+		var climat: Dictionary = Donnees.biomes.get("biomes", {}).get(biome, {}).get("climat", {})
+		Etat.eau_accessible = true
+		Etat.climat_camp = climat
+		for id in humains:
+			if is_instance_valid(humains[id]):
+				Etat.climat_membres[int(id)] = Donnees.biomes.get("biomes", {}).get(monde.biome_a(humains[id].position), {}).get("climat", {})
+		if hud:
+			hud.maj_tribu()
+	if _depuis_sauvegarde >= SAUVEGARDE_AUTO_S and Etat.vivant:
+		sauvegarder()
+
+
+## Lumière du jour : teinte de data/ambiance (cycle) selon l'heure.
+func _teinte_du_jour() -> void:
+	var cycle: Array = Donnees.ambiance.get("cycle", [])
+	if cycle.size() < 2:
+		return
+	var h := Etat.heure()
+	for k in cycle.size() - 1:
+		var a: Dictionary = cycle[k]
+		var b: Dictionary = cycle[k + 1]
+		if h >= float(a["heure"]) and h <= float(b["heure"]):
+			var t := (h - float(a["heure"])) / maxf(0.0001, float(b["heure"]) - float(a["heure"]))
+			_ambiance.color = Color.html(a["teinte"]).lerp(Color.html(b["teinte"]), t)
+			return
+
+
+# ------------------------------------------------------------------ toucher et actions
+func objet_a_portee(h: Node2D) -> Node:
+	return monde.objet_proche(h.position, h.portee)
+
+
+func agir_le_plus_proche() -> void:
+	if humain == null or humain.occupe():
+		return
+	var o = monde.objet_proche(humain.position, humain.portee)
+	if o:
+		agir_sur(o)
+
+
+func agir_sur(o: Node, h: Node2D = null) -> void:
+	if h == null:
+		h = humain
+	if h == null or not is_instance_valid(o) or not o.est_interactif():
+		return
+	if not h.peut_travailler() and o.def.get("action") != "boire":
+		Etat.dire("Un enfant ne peut pas encore faire cela.")
+		return
+	var v: Dictionary = o.verifier()
+	if not v["ok"]:
+		Etat.dire(v["raison"])
+		Etat.essayer("echec:" + str(o.def.get("action", "")))
+		return
+	var id: int = h.membre_id
+	h.geste(o.duree_usage(), func(): o.agir(id), o.position, h.anim_geste(o.def))
+
+
+func toucher_monde(point: Vector2) -> bool:
+	if humain == null or humain.occupe():
+		return false
+	var courir := _double_appui(point)
+	var o = monde.objet_sous(point)
+	if o:
+		hud.marquer_cible(o)
+		humain.aller_agir(o, courir)
+		return false
+	humain.aller_vers(point, courir)
+	return true
+
+
+func glisser(point: Vector2) -> void:
+	if humain and not humain.occupe() and humain.cible_objet == null:
+		humain.aller_vers(point, humain.court)
+
+
+func relacher() -> void:
+	if humain and humain.cible_objet == null:
+		humain.annuler()
+
+
+# ------------------------------------------------------------------ recettes
+func verifier_recette(r: Dictionary) -> Dictionary:
+	var p: Vector2 = humain.position
+	if r.has("pres_d_eau"):
+		return {"ok": false, "raison": Donnees.generation["pont"]["raison_loin"]}
+	if r.has("remplace") and monde.objet_place_proche(r["remplace"], p, float(r.get("portee_px", 60))) == null:
+		return {"ok": false, "raison": "Il faut être près d'un " + Donnees.objets[r["remplace"]].get("nom", r["remplace"])}
+	if r.has("pres_de") and monde.objet_id_proche(r["pres_de"], p, float(r.get("portee_px", 40))) == null:
+		return {"ok": false, "raison": "Il faut être près d'un " + Donnees.objets[r["pres_de"]].get("nom", r["pres_de"])}
+	if r.get("unique", false) and r.has("place_objet"):
+		for o in monde.places:
+			if is_instance_valid(o) and o.def["id"] == r["place_objet"]:
+				return {"ok": false, "raison": "Il y en a déjà un."}
+	if Etat.membres.size() < int(r.get("membres_min", 0)):
+		return {"ok": false, "raison": "Il faut être au moins %d dans la tribu." % int(r["membres_min"])}
+	if not Etat.possede(r.get("cout", {})):
+		return {"ok": false, "raison": "Il manque : " + Etat.manquants(r["cout"])}
+	return {"ok": true, "raison": ""}
+
+
+func _terminer_recette(r: Dictionary) -> void:
+	if r.has("produit"):
+		Etat.ajouter(r["produit"])
+		Etat.dire("+ " + Donnees.texte_cout(r["produit"]))
+	if r.has("place_objet"):
+		var ecart := float(r.get("ecart_px", 14))
+		var p: Vector2 = humain.position + Vector2(-ecart if humain.sprite.flip_h else ecart, 2)
+		if r.has("remplace"):
+			var ancien: Node = monde.objet_place_proche(r["remplace"], humain.position, float(r.get("portee_px", 60)))
+			if ancien:
+				p = ancien.position
+				monde.retirer_objet(ancien)
+		monde.placer_objet(r["place_objet"], p)
+	if r.has("evenement"):
+		Etat.signaler(r["evenement"])
+
+
+# ------------------------------------------------------------------ sauvegarde
+func sauvegarder() -> void:
+	_depuis_sauvegarde = 0.0
+	if not Etat.vivant or monde == null or humain == null:
+		return
+	var pos := {}
+	for id in humains:
+		pos[str(id)] = [humains[id].position.x, humains[id].position.y]
+	var c := {"etat": Etat.vers_dict(), "technologies": Technologies.vers_dict(),
+		"monde": monde.vers_dict(), "positions": pos, "selection": humain.membre_id}
+	if Etat.ecrire_sauvegarde(c):
+		Etat.dire("Partie sauvegardée.")
+
+
+func charger(c: Dictionary = {}) -> void:
+	if c.is_empty():
+		c = Etat.lire_sauvegarde()
+	if c.is_empty():
+		Etat.dire("Aucune sauvegarde.")
+		return
+	get_tree().paused = false
+	Etat.depuis_dict(c["etat"])
+	Technologies.depuis_dict(c["technologies"])
+	await _construire(Etat.graine)
+	monde.depuis_dict(c["monde"])
+	var depart := Vector2.ZERO
+	for m in Etat.membres:
+		var p: Array = c["positions"].get(str(m["id"]), [0, 0])
+		depart = Vector2(float(p[0]), float(p[1]))
+		monde.suivre(depart, true)
+		_creer_humain(m["id"], depart)
+	selectionner(humains.get(int(c.get("selection", 0)), humains.values()[0]))
+	signaler_tribu()
+	_cadrer()
+	hud.initialiser()
+	Etat.dire("Partie reprise (graine %d)." % Etat.graine)

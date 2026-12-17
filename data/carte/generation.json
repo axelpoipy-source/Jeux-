@@ -1,0 +1,256 @@
+{
+  "note": "Carte vue de dessus (vue 3/4). Le monde est une grille de cases de taille_case unités ; chaque sommet de la grille porte un terrain, et les tuiles (outils/carte_tuiles.py) raccordent les terrains par des bords organiques. La carte est générée par morceaux de morceau_cases x morceau_cases cases autour du personnage, tout découle de la graine. Les rivières se passent à gué (vitesse réduite de gue_vitesse) ; lacs et mer arrêtent la marche (radeau, pirogue plus tard).",
+  "taille_case": 16,
+  "morceau_cases": 24,
+  "rayon_morceaux": 2,
+  "gue_vitesse": 0.5,
+  "terrains": [
+    {
+      "id": "eau_profonde",
+      "tuiles": "tiles/carte/eau_profonde.png",
+      "franchissable": false,
+      "eau": "profonde"
+    },
+    {
+      "id": "eau",
+      "tuiles": "tiles/carte/eau.png",
+      "franchissable": false,
+      "eau": "douce"
+    },
+    {
+      "id": "sable",
+      "tuiles": "tiles/carte/sable.png",
+      "vitesse": 0.9
+    },
+    {
+      "id": "rive",
+      "tuiles": "tiles/carte/rive.png",
+      "vitesse": 0.85
+    },
+    {
+      "id": "marais",
+      "tuiles": "tiles/carte/marais.png",
+      "vitesse": 0.7
+    },
+    {
+      "id": "steppe",
+      "tuiles": "tiles/carte/steppe.png"
+    },
+    {
+      "id": "herbe",
+      "tuiles": "tiles/carte/herbe.png"
+    },
+    {
+      "id": "foret",
+      "tuiles": "tiles/carte/foret.png",
+      "vitesse": 0.95
+    },
+    {
+      "id": "toundra",
+      "tuiles": "tiles/carte/toundra.png",
+      "vitesse": 0.9
+    },
+    {
+      "id": "roche",
+      "tuiles": "tiles/carte/roche.png",
+      "vitesse": 0.8
+    },
+    {
+      "id": "neige",
+      "tuiles": "tiles/carte/neige.png",
+      "vitesse": 0.6
+    }
+  ],
+  "bruits": {
+    "note": "Fréquences en 1/unité du monde. altitude : continents et montagnes ; temperature et humidite : choix du biome ; melange : petite perturbation qui mêle les biomes voisins près de leur frontière (transitions progressives) ; riviere : une rivière suit les lignes où ce bruit s'annule.",
+    "altitude": {
+      "frequence": 0.00022,
+      "octaves": 5
+    },
+    "temperature": {
+      "frequence": 0.00012,
+      "octaves": 2
+    },
+    "humidite": {
+      "frequence": 0.00025,
+      "octaves": 3
+    },
+    "melange": {
+      "frequence": 0.02,
+      "octaves": 2,
+      "amplitude": 0.09
+    },
+    "riviere": {
+      "frequence": 0.0003,
+      "octaves": 2,
+      "largeur": 0.022,
+      "altitude_max": 0.38
+    },
+    "lac": {
+      "frequence": 0.0012,
+      "octaves": 2,
+      "seuil": 0.5
+    }
+  },
+  "altitudes": {
+    "note": "Seuils sur l'altitude (bruit étiré par etirement) : sous mer_profonde, la haute mer ; sous mer, l'eau du rivage ; au-dessus de collines, collines ; au-dessus de montagne, roche ; au-dessus de neige, neiges éternelles.",
+    "mer_profonde": -0.34,
+    "mer": -0.22,
+    "collines": 0.2,
+    "montagne": 0.4,
+    "neige": 0.52,
+    "etirement": 1.25
+  },
+  "depart": {
+    "note": "Le personnage commence sur la terre ferme d'un biome accueillant, près de l'eau douce : on cherche en spirale autour de l'origine.",
+    "biomes": [
+      "plaine",
+      "foret"
+    ],
+    "eau_a_moins_de_cases": 10,
+    "recherche_cases": 600
+  },
+  "biomes": [
+    {
+      "id": "toundra",
+      "terrain": "toundra",
+      "rive": "rive",
+      "temperature": [
+        -1.0,
+        -0.45
+      ],
+      "humidite": [
+        -1.0,
+        1.0
+      ]
+    },
+    {
+      "id": "desert",
+      "terrain": "sable",
+      "rive": "sable",
+      "temperature": [
+        0.3,
+        1.0
+      ],
+      "humidite": [
+        -1.0,
+        -0.15
+      ]
+    },
+    {
+      "id": "savane",
+      "terrain": "steppe",
+      "rive": "sable",
+      "temperature": [
+        0.18,
+        1.0
+      ],
+      "humidite": [
+        -0.15,
+        0.2
+      ]
+    },
+    {
+      "id": "marais",
+      "terrain": "marais",
+      "rive": "rive",
+      "temperature": [
+        -0.45,
+        1.0
+      ],
+      "humidite": [
+        0.42,
+        1.0
+      ]
+    },
+    {
+      "id": "foret",
+      "terrain": "foret",
+      "rive": "rive",
+      "temperature": [
+        -0.45,
+        1.0
+      ],
+      "humidite": [
+        0.08,
+        0.42
+      ]
+    },
+    {
+      "id": "plaine",
+      "terrain": "herbe",
+      "rive": "sable",
+      "temperature": [
+        -0.45,
+        1.0
+      ],
+      "humidite": [
+        -1.0,
+        1.0
+      ]
+    }
+  ],
+  "collines": {
+    "id": "collines",
+    "terrain": "herbe",
+    "rive": "rive"
+  },
+  "montagne": {
+    "id": "montagne",
+    "terrain": "roche",
+    "neige": "neige",
+    "rive": "roche"
+  },
+  "cote": {
+    "id": "cote",
+    "terrain": "sable"
+  },
+  "peuplement": {
+    "note": "On reprend les règles de data/peuplement/ (biomes, chance, grappe, objets pondérés). Une règle s'applique par zone de zone_cases x zone_cases cases ; « berge » ne vaut que près de l'eau, « crete » et « falaise » que sur les hauteurs. exclus, exclus_categories : objets qui n'ont pas encore leur version vue de dessus (oiseaux en vol, poissons, plans de cadrage). solides : catégories et actions qui bloquent le passage (rayon = part de la largeur du sprite). ecart_grands : un élément plus large que largeur_min (arbre, grand rocher) garde autour de lui facteur x sa largeur libre d'autres grands éléments, pour des bois où l'on circule.",
+    "zone_cases": 8,
+    "multiplicateur": 1.0,
+    "ecart_min": 10,
+    "exclus": [
+      "chauve_souris",
+      "hibou",
+      "buse",
+      "vautour",
+      "point_eau",
+      "etranger",
+      "eau_mer",
+      "cascade",
+      "source_chaude",
+      "heron",
+      "grotte"
+    ],
+    "exclus_actions": [
+      "pecher",
+      "effrayer"
+    ],
+    "exclus_plans": [
+      "cadrage"
+    ],
+    "solides": {
+      "arbre": 0.16,
+      "fruitier": 0.16,
+      "rocher": 0.3,
+      "bloc_mine": 0.35,
+      "craie_mine": 0.35,
+      "flanc_mine": 0.4,
+      "termitiere": 0.3,
+      "habitat": 0.3
+    },
+    "point_eau_cases": 3,
+    "exclus_categories": [
+      "flanc_mine"
+    ],
+    "ecart_grands": {
+      "largeur_min": 60,
+      "facteur": 0.55
+    }
+  },
+  "reflets": {
+    "note": "Éclats animés sur l'eau, un tous les n cases d'eau environ.",
+    "par_cases": 10
+  }
+}

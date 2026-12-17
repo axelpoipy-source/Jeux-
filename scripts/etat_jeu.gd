@@ -12,7 +12,8 @@ signal astuce_debloquee(id: String)
 signal recette_decouverte(id: String)
 signal mort(cause: String)        # la tribu entière s'est éteinte
 
-const FICHIER_SAUVEGARDE := "user://sauvegarde.json"
+## Fichier de sauvegarde : la carte vue de dessus a le sien (partie_carte.gd le change).
+var FICHIER_SAUVEGARDE := "user://sauvegarde.json"
 const VERSION_SAUVEGARDE := 2
 
 var graine: int = 0

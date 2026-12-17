@@ -69,6 +69,8 @@ Technologie clé de l'âge courant → matériau trouvé en exploration → tech
 
 ## Exploration et monde latéral
 
+> **En cours de remplacement (17/12, demande d'Axel) :** la vue de côté laisse place à une carte vue de dessus, voir « Carte vue de dessus » plus bas. Cette section décrit la version de côté, encore en ligne tant qu'Axel n'a pas validé le prototype.
+
 - Un monde est un ruban horizontal de segments de fonds de 480 px, assemblés par le seed (CLAUDE.md §5). Tranche 0 : 20 segments, camp de départ au centre.
 - Lieux clés placés par le seed : point d'eau près du départ (moins de 3 segments), gué, lieux d'exploration, rencontres, filon de cuivre (loin, à plus de 8 segments du départ).
 - Le brouillard couvre ce qui n'a jamais été vu ; ce qui a été vu reste visible.
@@ -304,3 +306,28 @@ Dessins : icônes dans `outils/icones_ressources.py`, aspects sur la peau dans `
 - Les membres recrutés en exploration marchent en file derrière celui que le joueur dirige (rang 0 juste derrière, les suivants espacés ; réglages dans `data/population.json` « suite »). Ils boivent seuls si l'eau est proche et mangent sur le stock quand la faim presse.
 - Le **feu de la tribu** est un grand foyer cerclé de pierres (recette `allumer_feu_tribu` : bois et pierre, savoir « maîtrise du feu » en apprentissage, au moins 2 membres, un seul par tribu). Il ne s'éteint pas et sert de feu (cuire, tanner, tenir les bêtes à distance).
 - Une fois allumé, il fixe le camp : les membres cessent de suivre et vivent autour, et les besoins de la tribu passent au bilan journalier sur le stock commun (événement `tribu.evenement_camp`). C'est le premier point fixe de la tribu, en avance sur le niveau « semi-nomade » du tableau Nomadisme : voir `docs/dette.md`.
+
+## Carte vue de dessus (prototype du 17/12, demande d'Axel)
+
+Axel a demandé de passer d'un ruban vu de côté à une carte en deux dimensions où l'on se déplace en haut, en bas, à gauche et à droite, dans l'esprit d'une vue 3/4 (sol vu d'au-dessus, arbres, rochers, bêtes et personnages debout, triés en profondeur). Le prototype vit sur sa propre branche et dans sa propre version de test ; la version de côté reste en ligne jusqu'à validation.
+
+**Ce qui ne change pas.** Tout le contenu de `data/` (savoirs, recettes, ressources, objets, peuplement, besoins, saisons, astuces), l'interface (sac, atelier sur la peau, livre de recettes, arbre en bulles, aide et astuces), la survie, la graine, la chronologie réelle, l'absence d'objectif imposé hormis passer d'âge en âge.
+
+**Le monde.** Une grille de cases de 16 unités (1 m) ; chaque sommet porte un terrain : eau profonde, eau, sable, berge, marais, steppe, herbe, sol de forêt, toundra, roche, neige (`data/carte/generation.json`). Les terrains viennent de bruits FastNoiseLite tirés de la graine :
+- l'altitude dessine continents, mers, collines, montagnes et neiges éternelles ;
+- la température (plus froide en altitude) et l'humidité choisissent le biome : toundra, désert, savane, marais, forêt, plaine ;
+- les rivières suivent les lignes où un bruit s'annule, les lacs les creux d'un autre ;
+- une petite perturbation mêle les biomes voisins près de leur frontière : la transition est progressive, par plaques de plus en plus nombreuses ;
+- chaque terre qui touche l'eau devient berge (sable sur la côte et en pays sec, boue ailleurs).
+
+La carte est générée par morceaux de 24 × 24 cases autour du personnage, dans n'importe quel ordre, et oubliée quand on s'éloigne ; ce qui a changé (arbre abattu, silex ramassé) est retenu objet par objet. Le monde est sans fin dans les quatre directions.
+
+**Peuplement.** Les règles de `data/peuplement/` (biome, chance, grappe, objets pondérés, catégories de la bibliothèque) s'appliquent par zone de 8 × 8 cases ; « berge » ne vaut qu'au bord de l'eau, « crête » et « falaise » que sur les hauteurs. Les grands éléments (arbres, gros rochers) gardent de la place autour d'eux pour qu'on circule. Quelques objets attendent leur version vue de dessus et sont écartés (`peuplement.exclus`) : grottes, flancs de montagne, oiseaux en vol, poissons, cascade, source chaude.
+
+**Se déplacer.** Clavier : flèches, ZQSD ou WASD, huit directions, Maj pour courir. Toucher et souris : toucher le sol y envoie le personnage, garder le doigt posé le fait suivre, toucher un objet l'y envoie et déclenche l'action, double appui pour courir. Lacs et mer arrêtent la marche (radeau et pirogue viendront les franchir) ; les rivières se passent à gué, deux fois plus lentement. Marais, sable, roche et neige ralentissent. Un arbre ou un rocher bloque le passage par son pied ; un grand élément qui cache le personnage devient translucide.
+
+**Boire.** Aucun point d'eau dessiné : on boit au bord de n'importe quelle eau douce (rivière, lac), en touchant l'eau ou avec le bouton d'action ; la mer est salée.
+
+**Lumière.** Le cycle du jour teinte toute la carte (`data/ambiance`), le feu porte sa lumière.
+
+**Sauvegarde.** Fichier séparé (`user://sauvegarde_carte.json`) : graine, état du camp, objets modifiés, objets posés, positions.

@@ -359,6 +359,11 @@ func agir_sur(o: Node, h: Node2D = null) -> void:
 	h.geste(o.duree_usage(), func(): o.agir(id), o.position.x, h.anim_geste(o.def), o)
 
 
+## L'objet sur lequel h peut agir là où il se tient (bouton d'action).
+func objet_a_portee(h: Node2D) -> Node:
+	return monde.objet_proche(h.position.x, h.portee)
+
+
 func agir_le_plus_proche() -> void:
 	if humain == null or humain.occupe():
 		return

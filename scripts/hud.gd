@@ -426,7 +426,7 @@ func _process(_delta: float) -> void:
 	if partie == null or partie.humain == null or partie.monde == null:
 		return
 	var h: Node = partie.humain
-	var proche: Node = partie.monde.objet_proche(h.position.x, h.portee)
+	var proche: Node = partie.objet_a_portee(h)
 	if _cible and (not is_instance_valid(_cible) or not _cible.est_interactif() or h.cible_objet != _cible):
 		_cible = null
 	var montre: Node = _cible if _cible else proche
