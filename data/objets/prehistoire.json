@@ -746,8 +746,8 @@
         "animations": {
           "boucle": {
             "ligne": 0,
-            "frames": 2,
-            "fps": 1
+            "frames": 6,
+            "fps": 4
           }
         }
       },
