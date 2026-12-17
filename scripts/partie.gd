@@ -64,8 +64,9 @@ func _construire(graine: int) -> void:
 	humain = null
 	camera = Camera2D.new()
 	monde.add_child(camera)
-	camera.limit_left = 0
-	camera.limit_right = monde.largeur
+	# monde sans fin : pas de borne en largeur
+	camera.limit_left = -10000000
+	camera.limit_right = 10000000
 	camera.limit_top = 0
 	camera.limit_bottom = 270
 	camera.offset = Vector2(0, 0)
@@ -227,6 +228,8 @@ func recettes_visibles() -> Array:
 
 
 func verifier_recette(r: Dictionary) -> Dictionary:
+	if r.has("pres_d_eau") and monde.eau_a_ponter(humain.position.x, 40.0).is_empty():
+		return {"ok": false, "raison": Donnees.generation["pont"]["raison_loin"]}
 	if r.has("pres_de") and monde.objet_id_proche(r["pres_de"], humain.position.x, 40.0) == null:
 		return {"ok": false, "raison": "Il faut être près d'un " + Donnees.objets[r["pres_de"]].get("nom", r["pres_de"])}
 	if not Etat.possede(r.get("cout", {})):
@@ -252,6 +255,10 @@ func _terminer_recette(r: Dictionary) -> void:
 	if r.has("produit"):
 		Etat.ajouter(r["produit"])
 		Etat.dire("+ " + Donnees.texte_cout(r["produit"]))
+	if r.has("pres_d_eau"):
+		var e: Dictionary = monde.eau_a_ponter(humain.position.x, 40.0)
+		if not e.is_empty():
+			monde.poser_pont(e)
 	if r.has("place_objet"):
 		var dx := 14.0 if not humain.sprite.flip_h else -14.0
 		monde.placer_objet(r["place_objet"], humain.position.x + dx)

@@ -24,6 +24,25 @@ func _init() -> void:
 		if GenerateurMonde.empreinte(m) != GenerateurMonde.empreinte(m2):
 			echecs += 1
 			print("ÉCHEC graine %d : génération non déterministe" % g)
+	# continents voisins (monde sans fin) : praticables, et identiques quel que soit l'ordre de génération
+	var continents := 0
+	for g in range(premiere, premiere + mini(nombre, 25)):
+		var m := GenerateurMonde.generer(g, d)
+		for sens in [1, 1, 1, -1, -1, -1]:
+			GenerateurMonde.etendre(m, d, sens)
+		for k in range(-3, 4):
+			if k == 0:
+				continue
+			continents += 1
+			var t := GenerateurMonde.troncon(g, k, d)
+			if not t["rapport"]["valide"]:
+				echecs += 1
+				print("ÉCHEC graine %d continent %d : %s" % [g, k, t["rapport"]["erreurs"]])
+			var debut: int = t["seg_debut"] - int(m["seg0"])
+			if m["segments"].slice(debut, debut + t["segments"].size()) != t["segments"]:
+				echecs += 1
+				print("ÉCHEC graine %d continent %d : différent selon l'ordre de génération" % [g, k])
+	print("%d continents voisins vérifiés" % continents)
 	var a := GenerateurMonde.empreinte(GenerateurMonde.generer(premiere, d))
 	var b := GenerateurMonde.empreinte(GenerateurMonde.generer(premiere + 1, d))
 	if a == b:

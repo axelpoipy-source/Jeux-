@@ -1,0 +1,131 @@
+{
+  "note": "Savoirs de l'eau et du voyage : franchir les rivières profondes, les lacs et la mer. Dates réelles (il_y_a_ans) : voir docs/chronologie.md.",
+  "technologies": [
+    {
+      "id": "radeau",
+      "nom": "Radeau",
+      "age": "prehistoire",
+      "branche": "voyage",
+      "etats": [
+        "cachee",
+        "eclairee",
+        "en_apprentissage",
+        "maitrisee"
+      ],
+      "eclairee_par": [
+        "bord_lac",
+        "bord_mer"
+      ],
+      "message_eclairement": "L'eau s'étend trop loin pour la traverser à pied. Un tronc mort flotte pourtant près de la rive...",
+      "prerequis": [
+        "peche"
+      ],
+      "apprentissage": {
+        "cout": {
+          "bois": 3
+        },
+        "temps_chercheur": 60,
+        "objectifs": [
+          {
+            "id": "construire_radeau",
+            "libelle": "Assembler un radeau",
+            "evenement": "radeau_construit",
+            "quantite": 1
+          }
+        ]
+      },
+      "effets": {
+        "debloque": [
+          "radeau"
+        ],
+        "modificateurs": {}
+      },
+      "fiche_savoir": "fiches/radeau.md",
+      "il_y_a_ans": 50000
+    },
+    {
+      "id": "pirogue",
+      "nom": "Pirogue monoxyle",
+      "age": "prehistoire",
+      "branche": "voyage",
+      "etats": [
+        "cachee",
+        "eclairee",
+        "en_apprentissage",
+        "maitrisee"
+      ],
+      "eclairee_par": [
+        "bord_mer"
+      ],
+      "message_eclairement": "Les vagues disloquent le radeau. Il faudrait une coque d'une seule pièce, creusée dans un tronc...",
+      "prerequis": [
+        "radeau",
+        "maitrise_feu"
+      ],
+      "apprentissage": {
+        "cout": {
+          "bois": 4,
+          "eclat": 2
+        },
+        "temps_chercheur": 90,
+        "objectifs": [
+          {
+            "id": "creuser_pirogue",
+            "libelle": "Creuser une pirogue au feu",
+            "evenement": "pirogue_creusee",
+            "quantite": 1
+          }
+        ]
+      },
+      "effets": {
+        "debloque": [
+          "pirogue"
+        ],
+        "modificateurs": {}
+      },
+      "fiche_savoir": "fiches/pirogue.md",
+      "il_y_a_ans": 10000
+    },
+    {
+      "id": "pont_rondins",
+      "nom": "Pont de rondins",
+      "age": "prehistoire",
+      "branche": "voyage",
+      "etats": [
+        "cachee",
+        "eclairee",
+        "en_apprentissage",
+        "maitrisee"
+      ],
+      "eclairee_par": [
+        "bord_riviere"
+      ],
+      "message_eclairement": "Le courant est trop fort et trop profond. Et si l'on couchait des troncs d'une rive à l'autre ?",
+      "prerequis": [
+        "taille_silex"
+      ],
+      "apprentissage": {
+        "cout": {
+          "bois": 4
+        },
+        "temps_chercheur": 75,
+        "objectifs": [
+          {
+            "id": "construire_pont",
+            "libelle": "Jeter un pont sur une rivière",
+            "evenement": "pont_construit",
+            "quantite": 1
+          }
+        ]
+      },
+      "effets": {
+        "debloque": [
+          "pont"
+        ],
+        "modificateurs": {}
+      },
+      "fiche_savoir": "fiches/pont_rondins.md",
+      "il_y_a_ans": 5800
+    }
+  ]
+}

@@ -30,14 +30,27 @@ func configurer(m: Node, ambiance: Dictionary, modulation: CanvasModulate, etoil
 	z_index = 6
 	materiau_saison = ShaderMaterial.new()
 	materiau_saison.shader = ShaderSaison
-	var zones: Array = monde.zones_chaudes().slice(0, 8)
+	maj_zones(monde.zones_chaudes())
+	_saison_id = Etat.saison().get("id", "")
+	_appliquer()
+
+
+## Zones chaudes (désert) passées au shader : il n'en prend que 8, on garde les plus proches du camp.
+func maj_zones(toutes: Array) -> void:
+	var camp := float(monde.desc.get("camp_x", 0))
+	var zones := toutes.duplicate()
+	zones.sort_custom(func(a, b): return absf((a.x + a.y) / 2.0 - camp) < absf((b.x + b.y) / 2.0 - camp))
+	zones = zones.slice(0, 8)
 	var zv := PackedVector2Array(zones)
 	while zv.size() < 8:
 		zv.append(Vector2(-1, -1))
-	materiau_saison.set_shader_parameter("zones", zv)
-	materiau_saison.set_shader_parameter("nz", zones.size())
-	_saison_id = Etat.saison().get("id", "")
-	_appliquer()
+	_param("zones", zv)
+	_param("nz", zones.size())
+
+
+## Nœud ajouté après coup (continent généré en route) : il hérite des matériaux de saison.
+func teinter_enfant(n: Node) -> void:
+	_heriter(n)
 
 
 ## Pose le matériau de saison sur un nœud ; ses descendants l'héritent. Un nœud marqué

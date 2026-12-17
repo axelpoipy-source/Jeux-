@@ -59,6 +59,18 @@ Principe : chaque âge garde la structure (ombres, ciel, terre, végétation, ea
 
 Couche lointaine : `loin_montagnes_a`, `loin_montagnes_b`, `loin_plateau_a`, voisins entre eux sans contrainte.
 
+### Segments du monde sans fin (17/12)
+
+| id | Biome | Contenu | Ancrages |
+|---|---|---|---|
+| `prairie_mare` | plaine | prairie ; mare peu profonde dessinée en code | sol, berges (roseaux) |
+| `fleuve_a` | rivière | rivière profonde qui vient de l'horizon, saules et aulnes de berge | berges (point d'eau, roseaux), sol |
+| `lac_a` | lac | collines et forêt sur la rive d'en face, l'eau jusqu'au premier plan | berges aux deux bouts |
+| `montagne_a`, `montagne_b` | montagne | massif aux sommets enneigés, couloirs d'ombre, sapins sur les flancs | sol, falaise (grotte), source (source chaude), cascade |
+| `ocean_a` | océan | pleine mer jusqu'à l'horizon | aucun |
+
+Couche lointaine ajoutée : `loin_sommets_a` et `loin_volcan_a` (montagne ; le volcan aussi en toundra), `loin_ocean_a` (océan, une île à l'horizon). La lueur du cratère utilise `fruit_1` : les couleurs du feu restent réservées au feu. Dessins dans `outils/assets_monde.py`.
+
 Les données correspondantes vivent dans `data/fonds/prehistoire.json` (format de l'annexe B du plan). Le gué de `riviere_a` doit être accessible depuis le camp de départ : c'est un des critères du test de seed.
 
 ## Éléments préfabriqués et règle du plan d'interaction

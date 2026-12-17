@@ -43,7 +43,10 @@
         "prairie_vers_foret",
         "prairie_vers_savane",
         "prairie_vers_marais",
-        "prairie_vers_toundra"
+        "prairie_vers_toundra",
+        "prairie_mare",
+        "fleuve_a",
+        "lac_a"
       ],
       "points_ancrage": [
         {
@@ -100,7 +103,10 @@
         "prairie_vers_foret",
         "prairie_vers_savane",
         "prairie_vers_marais",
-        "prairie_vers_toundra"
+        "prairie_vers_toundra",
+        "prairie_mare",
+        "fleuve_a",
+        "lac_a"
       ],
       "points_ancrage": [
         {
@@ -141,7 +147,8 @@
       },
       "voisins_autorises": [
         "collines_b",
-        "collines_vers_plaine"
+        "collines_vers_plaine",
+        "montagne_a"
       ],
       "points_ancrage": [
         {
@@ -182,7 +189,8 @@
       },
       "voisins_autorises": [
         "collines_a",
-        "collines_vers_plaine"
+        "collines_vers_plaine",
+        "montagne_b"
       ],
       "points_ancrage": [
         {
@@ -348,7 +356,10 @@
         "riviere_a",
         "prairie_vers_savane",
         "prairie_vers_marais",
-        "prairie_vers_toundra"
+        "prairie_vers_toundra",
+        "prairie_mare",
+        "fleuve_a",
+        "lac_a"
       ],
       "points_ancrage": [
         {
@@ -410,7 +421,10 @@
         "riviere_a",
         "prairie_vers_savane",
         "prairie_vers_marais",
-        "prairie_vers_toundra"
+        "prairie_vers_toundra",
+        "prairie_mare",
+        "fleuve_a",
+        "lac_a"
       ],
       "points_ancrage": [
         {
@@ -1263,7 +1277,8 @@
       },
       "voisins_autorises": [
         "toundra_b",
-        "toundra_vers_prairie"
+        "toundra_vers_prairie",
+        "montagne_a"
       ],
       "points_ancrage": [
         {
@@ -1306,7 +1321,8 @@
       },
       "voisins_autorises": [
         "toundra_a",
-        "toundra_vers_prairie"
+        "toundra_vers_prairie",
+        "montagne_b"
       ],
       "points_ancrage": [
         {
@@ -1496,7 +1512,361 @@
           ]
         }
       ]
+    },
+    {
+      "id": "prairie_mare",
+      "biome": "plaine",
+      "couche": "milieu",
+      "largeur_px": 480,
+      "image": "backgrounds/prairie_mare.png",
+      "bords": {
+        "gauche": "universel",
+        "droit": [
+          "plaine_a",
+          "plaine_b",
+          "prairie_a",
+          "prairie_b"
+        ]
+      },
+      "voisins_autorises": [
+        "plaine_a",
+        "plaine_b",
+        "prairie_a",
+        "prairie_b"
+      ],
+      "lit": {
+        "type": "mare",
+        "traversee": "libre",
+        "centre_px": 250,
+        "largeur_px": 112,
+        "profondeur_px": 9,
+        "niveau_eau_px": 4,
+        "milieu": "mare"
+      },
+      "points_ancrage": [
+        {
+          "x": 60,
+          "type": "sol",
+          "tags": [
+            "decoratif",
+            "interactif"
+          ]
+        },
+        {
+          "x": 176,
+          "type": "berge",
+          "tags": [
+            "decoratif"
+          ]
+        },
+        {
+          "x": 330,
+          "type": "berge",
+          "tags": [
+            "decoratif"
+          ]
+        },
+        {
+          "x": 420,
+          "type": "sol",
+          "tags": [
+            "interactif"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fleuve_a",
+      "biome": "riviere",
+      "couche": "milieu",
+      "largeur_px": 480,
+      "image": "backgrounds/fleuve_a.png",
+      "bords": {
+        "gauche": "universel",
+        "droit": [
+          "plaine_a",
+          "plaine_b",
+          "prairie_a",
+          "prairie_b"
+        ]
+      },
+      "voisins_autorises": [
+        "plaine_a",
+        "plaine_b",
+        "prairie_a",
+        "prairie_b"
+      ],
+      "lit": {
+        "type": "riviere",
+        "traversee": "pont",
+        "centre_px": 240,
+        "largeur_px": 256,
+        "profondeur_px": 30,
+        "niveau_eau_px": 5,
+        "milieu": "riviere"
+      },
+      "points_ancrage": [
+        {
+          "x": 48,
+          "type": "berge",
+          "tags": [
+            "interactif"
+          ]
+        },
+        {
+          "x": 80,
+          "type": "berge",
+          "tags": [
+            "decoratif"
+          ]
+        },
+        {
+          "x": 404,
+          "type": "berge",
+          "tags": [
+            "decoratif"
+          ]
+        },
+        {
+          "x": 440,
+          "type": "sol",
+          "tags": [
+            "interactif"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lac_a",
+      "biome": "lac",
+      "couche": "milieu",
+      "largeur_px": 480,
+      "image": "backgrounds/lac_a.png",
+      "bords": {
+        "gauche": "universel",
+        "droit": [
+          "plaine_a",
+          "plaine_b",
+          "prairie_a",
+          "prairie_b"
+        ]
+      },
+      "voisins_autorises": [
+        "plaine_a",
+        "plaine_b",
+        "prairie_a",
+        "prairie_b"
+      ],
+      "points_ancrage": [
+        {
+          "x": 6,
+          "type": "berge",
+          "tags": [
+            "decoratif"
+          ]
+        },
+        {
+          "x": 470,
+          "type": "berge",
+          "tags": [
+            "interactif",
+            "decoratif"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "montagne_a",
+      "biome": "montagne",
+      "couche": "milieu",
+      "largeur_px": 480,
+      "image": "backgrounds/montagne_a.png",
+      "bords": {
+        "gauche": "universel",
+        "droit": [
+          "montagne_b"
+        ]
+      },
+      "voisins_autorises": [
+        "montagne_b",
+        "montagne_a",
+        "collines_a",
+        "collines_b",
+        "toundra_a"
+      ],
+      "points_ancrage": [
+        {
+          "x": 60,
+          "type": "sol",
+          "tags": [
+            "interactif"
+          ]
+        },
+        {
+          "x": 170,
+          "type": "falaise",
+          "tags": [
+            "exploration"
+          ]
+        },
+        {
+          "x": 250,
+          "type": "source",
+          "tags": [
+            "eau"
+          ]
+        },
+        {
+          "x": 330,
+          "type": "sol",
+          "tags": [
+            "decoratif",
+            "interactif"
+          ]
+        },
+        {
+          "x": 420,
+          "type": "cascade",
+          "tags": [
+            "eau"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "montagne_b",
+      "biome": "montagne",
+      "couche": "milieu",
+      "largeur_px": 480,
+      "image": "backgrounds/montagne_b.png",
+      "bords": {
+        "gauche": "universel",
+        "droit": [
+          "montagne_a"
+        ]
+      },
+      "voisins_autorises": [
+        "montagne_a",
+        "montagne_b",
+        "collines_a",
+        "collines_b",
+        "toundra_b"
+      ],
+      "points_ancrage": [
+        {
+          "x": 40,
+          "type": "cascade",
+          "tags": [
+            "eau"
+          ]
+        },
+        {
+          "x": 140,
+          "type": "sol",
+          "tags": [
+            "decoratif",
+            "interactif"
+          ]
+        },
+        {
+          "x": 260,
+          "type": "sol",
+          "tags": [
+            "interactif"
+          ]
+        },
+        {
+          "x": 360,
+          "type": "falaise",
+          "tags": [
+            "exploration"
+          ]
+        },
+        {
+          "x": 440,
+          "type": "source",
+          "tags": [
+            "eau"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ocean_a",
+      "biome": "ocean",
+      "couche": "milieu",
+      "largeur_px": 480,
+      "image": "backgrounds/ocean_a.png",
+      "bords": {
+        "gauche": "universel",
+        "droit": [
+          "ocean_a"
+        ]
+      },
+      "voisins_autorises": [],
+      "points_ancrage": []
+    },
+    {
+      "id": "loin_volcan_a",
+      "biome": "universel",
+      "couche": "loin",
+      "largeur_px": 480,
+      "image": "backgrounds/loin_volcan_a.png",
+      "bords": {
+        "gauche": "universel",
+        "droit": [
+          "loin_volcan_a"
+        ]
+      },
+      "voisins_autorises": [
+        "loin_volcan_a"
+      ],
+      "points_ancrage": [],
+      "biomes_lointain": [
+        "montagne",
+        "toundra"
+      ]
+    },
+    {
+      "id": "loin_sommets_a",
+      "biome": "universel",
+      "couche": "loin",
+      "largeur_px": 480,
+      "image": "backgrounds/loin_sommets_a.png",
+      "bords": {
+        "gauche": "universel",
+        "droit": [
+          "loin_sommets_a"
+        ]
+      },
+      "voisins_autorises": [
+        "loin_sommets_a"
+      ],
+      "points_ancrage": [],
+      "biomes_lointain": [
+        "montagne"
+      ]
+    },
+    {
+      "id": "loin_ocean_a",
+      "biome": "universel",
+      "couche": "loin",
+      "largeur_px": 480,
+      "image": "backgrounds/loin_ocean_a.png",
+      "bords": {
+        "gauche": "universel",
+        "droit": [
+          "loin_ocean_a"
+        ]
+      },
+      "voisins_autorises": [
+        "loin_ocean_a"
+      ],
+      "points_ancrage": [],
+      "biomes_lointain": [
+        "ocean"
+      ]
     }
   ],
-  "note_lointain": "biomes_lointain : biomes où ce fond lointain s'affiche. Le lointain suit le biome du personnage (fondu à chaque changement ; une transition garde le fond précédent)."
+  "note_lointain": "biomes_lointain : biomes où ce fond lointain s'affiche. Le lointain suit le biome du personnage (fondu à chaque changement ; une transition garde le fond précédent). Chaque continent tire son fond lointain parmi ceux de son biome : certaines chaînes de montagnes ont un volcan fumant à l'horizon."
 }

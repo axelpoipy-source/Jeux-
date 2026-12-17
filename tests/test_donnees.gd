@@ -23,6 +23,8 @@ func _initialize() -> void:
 	for r in d.recettes:
 		if r.has("evenement"):
 			evenements[r["evenement"]] = true
+	for ev in d.generation.get("evenements_eau", []):
+		evenements[ev] = true
 	# minage (data/minage.json) : événements émis par scripts/minage.gd
 	for ev in d.minage.get("evenements", []):
 		evenements[ev] = true

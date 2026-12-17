@@ -1,0 +1,62 @@
+{
+  "recettes": [
+    {
+      "id": "construire_radeau",
+      "nom": "Assembler un radeau",
+      "cout": {
+        "bois": 6,
+        "cuir": 1
+      },
+      "produit": {
+        "radeau": 1
+      },
+      "duree": 6.0,
+      "requiert": {
+        "technologie": "radeau",
+        "etats": [
+          "en_apprentissage",
+          "maitrisee"
+        ]
+      },
+      "evenement": "radeau_construit"
+    },
+    {
+      "id": "creuser_pirogue",
+      "nom": "Creuser une pirogue",
+      "cout": {
+        "bois": 10,
+        "eclat": 2
+      },
+      "produit": {
+        "pirogue": 1
+      },
+      "duree": 10.0,
+      "pres_de": "feu_camp",
+      "requiert": {
+        "technologie": "pirogue",
+        "etats": [
+          "en_apprentissage",
+          "maitrisee"
+        ]
+      },
+      "evenement": "pirogue_creusee"
+    },
+    {
+      "id": "construire_pont",
+      "nom": "Jeter un pont de rondins",
+      "cout": {
+        "bois": 8
+      },
+      "duree": 8.0,
+      "pres_d_eau": "pont",
+      "requiert": {
+        "technologie": "pont_rondins",
+        "etats": [
+          "en_apprentissage",
+          "maitrisee"
+        ]
+      },
+      "evenement": "pont_construit"
+    }
+  ]
+}

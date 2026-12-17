@@ -22,6 +22,8 @@ var _marque: Color
 var _rng := RandomNumberGenerator.new()
 var _reflexion := 0.0
 var _enfant := false
+var _bateau: Sprite2D = null      # embarcation sous les pieds quand on navigue
+var _bateau_id := ""
 
 
 func configurer(m: Node, p: Node, id: int, x: float) -> void:
@@ -35,7 +37,7 @@ func configurer(m: Node, p: Node, id: int, x: float) -> void:
 	_marque = Donnees.couleur("ciel_4")
 	_rng.seed = hash([Etat.graine, "autonomie", id])
 	z_index = 4
-	position = Vector2(round(x), round(monde.hauteur_sol(x)))
+	position = Vector2(round(x), round(monde.hauteur_pas(x)))
 	mettre_a_jour_apparence()
 	annuler()
 
@@ -59,7 +61,7 @@ func mettre_a_jour_apparence() -> void:
 
 func placer(x: float) -> void:
 	annuler()
-	position = Vector2(round(x), round(monde.hauteur_sol(x)))
+	position = Vector2(round(x), round(monde.hauteur_pas(x)))
 
 
 func peut_travailler() -> bool:
@@ -173,11 +175,42 @@ func _decider() -> void:
 
 
 func _deplacer(dx: float) -> void:
-	var x: float = clamp(position.x + dx, monde.limite_gauche(), monde.limite_droite())
+	var voulu := position.x + dx
+	# l'eau qu'on ne sait pas encore franchir arrête la marche (pont, radeau, pirogue)
+	var x: float = monde.borner(position.x, voulu)
 	sprite.flip_h = dx < 0
+	if absf(x - voulu) > 0.01:
+		if selectionne:
+			monde.signaler_bord(x)
+		if absf(x - position.x) < 0.01:
+			annuler()
+			sprite.play("idle")
+			return
 	if sprite.animation != "marche":
 		sprite.play("marche")
-	position = Vector2(x, round(monde.hauteur_sol(x)))
+	position = Vector2(x, round(monde.hauteur_pas(x)))
+	_maj_bateau(x)
+
+
+## Dessine sous le membre l'embarcation qui le porte sur un lac ou la mer.
+func _maj_bateau(x: float) -> void:
+	var id: String = monde.embarcation_a(x)
+	if id == _bateau_id:
+		if _bateau:
+			_bateau.flip_h = sprite.flip_h
+		return
+	_bateau_id = id
+	if _bateau:
+		_bateau.queue_free()
+		_bateau = null
+	var r: Dictionary = Donnees.ressources.get(id, {})
+	if r.has("sprite"):
+		_bateau = Sprite2D.new()
+		_bateau.texture = Donnees.texture(r["sprite"])
+		_bateau.centered = true
+		_bateau.offset = Vector2(0, -_bateau.texture.get_height() / 2.0 + 3.0)
+		_bateau.flip_h = sprite.flip_h
+		add_child(_bateau)
 
 
 func _set_selectionne(v: bool) -> void:
