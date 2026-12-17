@@ -43,6 +43,9 @@
     ],
     "aide": [
       "H"
+    ],
+    "courir": [
+      "Shift"
     ]
   },
   "noms": {
@@ -58,12 +61,17 @@
     "sauver_vite": "Sauvegarde rapide",
     "charger_vite": "Chargement rapide",
     "suivant": "Membre suivant",
-    "aide": "Aide et astuces"
+    "aide": "Aide et astuces",
+    "courir": "Courir (avec une direction)"
   },
   "camera": {
     "note": "Suivi de la caméra par un ressort amorti : elle accélère et freine en douceur vers le personnage (lissage_s : temps de rattrapage en secondes, plus grand = plus souple), regarde un peu devant lui quand il marche (avance_px, en unités du monde, atteint en lissage_avance_s) et glisse vers un autre membre quand on change de sélection.",
     "lissage_s": 0.35,
     "avance_px": 28,
     "lissage_avance_s": 0.8
+  },
+  "toucher": {
+    "double_appui_s": 0.35,
+    "double_appui_px": 24
   }
 }
