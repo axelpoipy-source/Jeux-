@@ -1154,7 +1154,6 @@
    "categorie": "arbre",
    "espece": "baobab",
    "biomes": [
-    "desert",
     "savane"
    ],
    "plan": "jeu",
@@ -1194,7 +1193,6 @@
    "categorie": "arbre",
    "espece": "baobab",
    "biomes": [
-    "desert",
     "savane"
    ],
    "plan": "jeu",
@@ -2629,7 +2627,6 @@
    "categorie": "fruitier",
    "espece": "figuier",
    "biomes": [
-    "desert",
     "plaine",
     "riviere",
     "transition"
@@ -2677,7 +2674,6 @@
    "categorie": "fruitier",
    "espece": "figuier",
    "biomes": [
-    "desert",
     "plaine",
     "riviere",
     "transition"
@@ -2725,7 +2721,7 @@
    "categorie": "fruitier",
    "espece": "olivier",
    "biomes": [
-    "desert"
+    "collines"
    ],
    "plan": "jeu",
    "sprite": {
@@ -2770,7 +2766,7 @@
    "categorie": "fruitier",
    "espece": "olivier",
    "biomes": [
-    "desert"
+    "collines"
    ],
    "plan": "jeu",
    "sprite": {
@@ -3702,7 +3698,6 @@
    "categorie": "baies",
    "espece": "arbousier",
    "biomes": [
-    "desert",
     "foret"
    ],
    "plan": "jeu",
@@ -3748,7 +3743,6 @@
    "categorie": "baies",
    "espece": "arbousier",
    "biomes": [
-    "desert",
     "foret"
    ],
    "plan": "jeu",
@@ -4252,8 +4246,7 @@
    "categorie": "baies",
    "espece": "argousier",
    "biomes": [
-    "collines",
-    "desert"
+    "collines"
    ],
    "plan": "jeu",
    "sprite": {
@@ -4298,8 +4291,7 @@
    "categorie": "baies",
    "espece": "argousier",
    "biomes": [
-    "collines",
-    "desert"
+    "collines"
    ],
    "plan": "jeu",
    "sprite": {
@@ -7049,6 +7041,270 @@
       "ligne": 0,
       "frames": 2,
       "fps": 2
+     }
+    }
+   }
+  },
+  {
+   "id": "oyat_1",
+   "nom": "oyat des dunes",
+   "categorie": "herbe",
+   "espece": "oyat",
+   "biomes": [
+    "cote"
+   ],
+   "plan": "decor",
+   "sprite": {
+    "feuille": "bibliotheque/herbe/oyat_1.png",
+    "cadre": [
+     24,
+     20
+    ],
+    "animations": {
+     "boucle": {
+      "ligne": 0,
+      "frames": 2,
+      "fps": 2
+     }
+    }
+   }
+  },
+  {
+   "id": "oyat_2",
+   "nom": "oyat des dunes",
+   "categorie": "herbe",
+   "espece": "oyat",
+   "biomes": [
+    "cote"
+   ],
+   "plan": "decor",
+   "sprite": {
+    "feuille": "bibliotheque/herbe/oyat_2.png",
+    "cadre": [
+     24,
+     20
+    ],
+    "animations": {
+     "boucle": {
+      "ligne": 0,
+      "frames": 2,
+      "fps": 2
+     }
+    }
+   }
+  },
+  {
+   "id": "panicaut_1",
+   "nom": "panicaut maritime",
+   "categorie": "fleur",
+   "espece": "panicaut",
+   "biomes": [
+    "cote"
+   ],
+   "plan": "decor",
+   "sprite": {
+    "feuille": "bibliotheque/fleur/panicaut_1.png",
+    "cadre": [
+     16,
+     12
+    ],
+    "animations": {
+     "boucle": {
+      "ligne": 0,
+      "frames": 2,
+      "fps": 2
+     }
+    }
+   }
+  },
+  {
+   "id": "bois_flotte_1",
+   "nom": "bois flotté",
+   "categorie": "bois_mort",
+   "espece": "bois_flotte",
+   "biomes": [
+    "cote"
+   ],
+   "plan": "decor",
+   "sprite": {
+    "feuille": "bibliotheque/bois_mort/bois_flotte_1.png",
+    "cadre": [
+     32,
+     8
+    ],
+    "animations": {
+     "statique": {
+      "ligne": 0,
+      "frames": 1,
+      "fps": 1
+     }
+    }
+   }
+  },
+  {
+   "id": "bois_flotte_2",
+   "nom": "bois flotté",
+   "categorie": "bois_mort",
+   "espece": "bois_flotte",
+   "biomes": [
+    "cote"
+   ],
+   "plan": "decor",
+   "sprite": {
+    "feuille": "bibliotheque/bois_mort/bois_flotte_2.png",
+    "cadre": [
+     32,
+     8
+    ],
+    "animations": {
+     "statique": {
+      "ligne": 0,
+      "frames": 1,
+      "fps": 1
+     }
+    }
+   }
+  },
+  {
+   "id": "coquillages_1",
+   "nom": "coquillages",
+   "categorie": "coquillage",
+   "espece": "coquillages",
+   "biomes": [
+    "cote"
+   ],
+   "plan": "decor",
+   "sprite": {
+    "feuille": "bibliotheque/coquillage/coquillages_1.png",
+    "cadre": [
+     16,
+     8
+    ],
+    "animations": {
+     "statique": {
+      "ligne": 0,
+      "frames": 1,
+      "fps": 1
+     }
+    }
+   }
+  },
+  {
+   "id": "coquillages_2",
+   "nom": "coquillages",
+   "categorie": "coquillage",
+   "espece": "coquillages",
+   "biomes": [
+    "cote"
+   ],
+   "plan": "decor",
+   "sprite": {
+    "feuille": "bibliotheque/coquillage/coquillages_2.png",
+    "cadre": [
+     16,
+     8
+    ],
+    "animations": {
+     "statique": {
+      "ligne": 0,
+      "frames": 1,
+      "fps": 1
+     }
+    }
+   }
+  },
+  {
+   "id": "coquillages_3",
+   "nom": "coquillages",
+   "categorie": "coquillage",
+   "espece": "coquillages",
+   "biomes": [
+    "cote"
+   ],
+   "plan": "decor",
+   "sprite": {
+    "feuille": "bibliotheque/coquillage/coquillages_3.png",
+    "cadre": [
+     16,
+     8
+    ],
+    "animations": {
+     "statique": {
+      "ligne": 0,
+      "frames": 1,
+      "fps": 1
+     }
+    }
+   }
+  },
+  {
+   "id": "etoile_de_mer_1",
+   "nom": "étoile de mer échouée",
+   "categorie": "coquillage",
+   "espece": "etoile_de_mer",
+   "biomes": [
+    "cote"
+   ],
+   "plan": "decor",
+   "sprite": {
+    "feuille": "bibliotheque/coquillage/etoile_de_mer_1.png",
+    "cadre": [
+     12,
+     8
+    ],
+    "animations": {
+     "statique": {
+      "ligne": 0,
+      "frames": 1,
+      "fps": 1
+     }
+    }
+   }
+  },
+  {
+   "id": "algues_1",
+   "nom": "laisse de mer",
+   "categorie": "coquillage",
+   "espece": "algues",
+   "biomes": [
+    "cote"
+   ],
+   "plan": "decor",
+   "sprite": {
+    "feuille": "bibliotheque/coquillage/algues_1.png",
+    "cadre": [
+     56,
+     4
+    ],
+    "animations": {
+     "statique": {
+      "ligne": 0,
+      "frames": 1,
+      "fps": 1
+     }
+    }
+   }
+  },
+  {
+   "id": "algues_2",
+   "nom": "laisse de mer",
+   "categorie": "coquillage",
+   "espece": "algues",
+   "biomes": [
+    "cote"
+   ],
+   "plan": "decor",
+   "sprite": {
+    "feuille": "bibliotheque/coquillage/algues_2.png",
+    "cadre": [
+     56,
+     4
+    ],
+    "animations": {
+     "statique": {
+      "ligne": 0,
+      "frames": 1,
+      "fps": 1
      }
     }
    }

@@ -82,5 +82,73 @@
       ]
     }
   ],
-  "camp_libre_px": 40
+  "camp_libre_px": 40,
+  "cotes": [
+    "cote_ouest",
+    "cote_est"
+  ],
+  "note_cotes": "Le monde est bordé par la mer : premier et dernier segments remplacés par ces côtes. On ne marche pas dans la mer (il faudra le bateau).",
+  "poissons": {
+    "note": "Poissons posés dans chaque étendue d'eau (rivière, marais, mer), espèces selon le milieu ; ils nagent sous la surface entre les deux rives.",
+    "riviere": {
+      "nombre": [
+        2,
+        4
+      ],
+      "especes": [
+        {
+          "id": "poisson",
+          "poids": 3
+        },
+        {
+          "id": "poisson_saumon",
+          "poids": 2
+        },
+        {
+          "id": "poisson_brochet",
+          "poids": 1
+        }
+      ]
+    },
+    "marais": {
+      "nombre": [
+        1,
+        3
+      ],
+      "especes": [
+        {
+          "id": "poisson_carpe",
+          "poids": 2
+        },
+        {
+          "id": "poisson_tanche",
+          "poids": 2
+        },
+        {
+          "id": "poisson_brochet",
+          "poids": 1
+        }
+      ]
+    },
+    "mer": {
+      "nombre": [
+        3,
+        5
+      ],
+      "especes": [
+        {
+          "id": "poisson_bar",
+          "poids": 2
+        },
+        {
+          "id": "poisson_maquereau",
+          "poids": 3
+        },
+        {
+          "id": "poisson_dorade",
+          "poids": 2
+        }
+      ]
+    }
+  }
 }

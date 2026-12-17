@@ -12,6 +12,9 @@ var _eclair := 0.0            # 1 au moment de l'éclair, décroît vite
 var _eclair_x := 0.0
 var _eclair_y := 0.0
 var _zones: Array = []
+var _vent := 0.0               # inclinaison actuelle des plantes (ressort qui suit le vent)
+var _vitesse_vent := 0.0
+var _bruit := FastNoiseLite.new()
 
 
 func configurer(m: Node, c: Node) -> void:
@@ -21,6 +24,8 @@ func configurer(m: Node, c: Node) -> void:
 	_zones = monde.zones_chaudes()
 	_id = Etat.meteo().get("id", "")
 	_t_prec = Etat.temps_jeu
+	_bruit.seed = hash([Etat.graine, "vent"])
+	_bruit.frequency = 1.0
 
 
 func _process(delta: float) -> void:
@@ -42,9 +47,32 @@ func _process(delta: float) -> void:
 		cycle.teinte_meteo = Color.WHITE.lerp(Color.html("#" + m.get("teinte", "ffffff")), force)
 		cycle.eclair = _eclair
 	_eclair = max(0.0, _eclair - delta * 4.0)
+	_souffler(m, delta)
 	_foudre(m)
 	_t_prec = Etat.temps_jeu
 	queue_redraw()
+
+
+## Vent : sans vent, rien ne bouge ; des brises ponctuelles font plier les plantes puis elles
+## reviennent en se balançant un peu ; en tempête, le vent établi les tient penchées d'un seul
+## côté, avec des rafales qui accentuent l'inclinaison. Le sens dépend de la période (graine).
+func _souffler(m: Dictionary, delta: float) -> void:
+	var reglage: Dictionary = Donnees.meteo.get("vent", {})
+	var v: Dictionary = m.get("vent", {})
+	var sens := 1.0 if hash([Etat.graine, "sens_vent", m["periode"]]) % 2 == 0 else -1.0
+	var t := Etat.temps_jeu / float(reglage.get("periode_rafale_s", 9.0))
+	# une rafale = une bosse du bruit au-dessus d'un seuil : la plupart du temps, calme
+	var b := _bruit.get_noise_1d(t)
+	var rafale := clampf((b - 0.15) / 0.5, 0.0, 1.0)
+	rafale = rafale * rafale * (0.85 + 0.15 * _bruit.get_noise_1d(t * 9.0 + 100.0))
+	var cible := sens * float(m["force"]) * (float(v.get("force", 0.0)) + float(v.get("rafales", 0.0)) * rafale)
+	var k := float(reglage.get("ressort", 10.0))
+	var c := float(reglage.get("amorti", 2.2))
+	var dt := minf(delta, 0.05)
+	_vitesse_vent += (k * (cible - _vent) - c * _vitesse_vent) * dt
+	_vent += _vitesse_vent * dt
+	if cycle:
+		cycle.vent = _vent
 
 
 ## Coups de foudre de la période : instants tirés de la graine ; un coup peut frapper un arbre

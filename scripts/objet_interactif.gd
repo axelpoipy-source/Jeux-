@@ -27,6 +27,11 @@ var _sens_envol := 1.0
 var _traque := false          # prédateur lancé sur sa proie
 var _recharge := 0.0          # délai avant la prochaine morsure
 var _recul := 0.0             # prédateur repoussé (cris, feu) : il s'éloigne pendant ce temps
+var _vol_x := INF             # abscisse exacte pendant l'envol et le retour
+var _eau: Dictionary = {}     # étendue d'eau où nage un poisson
+var _nage_x := 0.0
+var _nage_sens := 1.0
+var _nage_y := 0.0
 
 
 func configurer(d: Dictionary, idx: int, x: float, m: Node) -> void:
@@ -57,6 +62,14 @@ func configurer(d: Dictionary, idx: int, x: float, m: Node) -> void:
 			add_child(_terrier)
 			_terrier.global_position = Vector2(round(x), round(monde.hauteur_sol(x)))
 	sprite.frame = (idx if idx >= 0 else 0) % max(1, sprite.sprite_frames.get_frame_count(sprite.animation))
+	if def.has("aquatique"):
+		_entrer_dans_l_eau(x)
+	# les plantes ne s'agitent plus en boucle : elles plient au vent (shader de saison, data/meteo.json)
+	var souplesse := float(Donnees.meteo.get("vent", {}).get("souplesse", {}).get(def.get("categorie", ""), 0.0))
+	if souplesse > 0.0 and not def.has("comportement"):
+		sprite.set_meta("souplesse", souplesse)
+		sprite.stop()
+		sprite.frame = 0
 
 
 func est_interactif() -> bool:
@@ -151,13 +164,15 @@ func _epuiser(nouvelle_trace: bool) -> void:
 		repousse_restante = float(ep["repousse_s"])
 	if ep.has("animation_epuise") and sprite.sprite_frames.has_animation(ep["animation_epuise"]):
 		# la plante reste en place, dépouillée de ses fruits, jusqu'à la repousse
-		sprite.play(ep["animation_epuise"])
+		_jouer(ep["animation_epuise"])
 	else:
 		visible = false
 
 
 func _process(delta: float) -> void:
 	_t += delta
+	if not _eau.is_empty() and not epuise:
+		_nager(delta)
 	if epuise and repousse_restante > 0.0:
 		repousse_restante -= delta
 		if repousse_restante <= 0.0:
@@ -165,7 +180,7 @@ func _process(delta: float) -> void:
 			usages = 0
 			visible = true
 			if sprite.sprite_frames.has_animation(_anim_depart):
-				sprite.play(_anim_depart)
+				_jouer(_anim_depart)
 			var ep: Dictionary = def.get("epuisement", {})
 			if ep.has("trace"):
 				monde.traces.retirer_a(ep["trace"], position.x)
@@ -188,7 +203,7 @@ func _process(delta: float) -> void:
 		var ae: String = def.get("epuisement", {}).get("animation_epuise", "")
 		var voulue := _anim_depart if en_saison() else ae
 		if voulue != "" and sprite.animation != voulue and sprite.sprite_frames.has_animation(voulue):
-			sprite.play(voulue)
+			_jouer(voulue)
 			if not en_saison():
 				self.selectionne = false
 	if def.has("periode") and not epuise and _peur != "cache":
@@ -256,7 +271,7 @@ func _chasser(pr: Dictionary, delta: float) -> bool:
 			sens = signf(position.x - feu.position.x)
 		if sens == 0.0:
 			sens = 1.0
-		var xr: float = clampf(position.x + sens * float(pr["vitesse_traque_px_s"]) * delta, 8.0, float(monde.largeur) - 8.0)
+		var xr: float = clampf(position.x + sens * float(pr["vitesse_traque_px_s"]) * delta, monde.limite_gauche(), monde.limite_droite())
 		if sprite.sprite_frames.has_animation("marche"):
 			sprite.play("marche")
 		sprite.speed_scale = 1.6
@@ -374,28 +389,35 @@ func _s_envoler(cr: Dictionary, delta: float) -> bool:
 				_alt = plafond
 				_sens_envol = 1.0 if index % 2 == 0 else -1.0
 				position.x = _x_origine - _sens_envol * plafond
+				_vol_x = position.x
 				visible = true
 			return true
 		"envol", "retour":
 			var montee := _peur == "envol"
 			if sprite.sprite_frames.has_animation("vol"):
 				sprite.play("vol")
-			var x: float = position.x + _sens_envol * v * delta
+			# position exacte gardée à part : l'arrondi au pixel figerait un vol lent à haute cadence
+			if _vol_x == INF:
+				_vol_x = position.x
+			var x: float = _vol_x + _sens_envol * v * delta
 			if montee:
 				_alt += v * 0.8 * delta
 				if _alt >= plafond:
 					_peur = "cache"
 					_cache_restant = float(cr["cache_s"])
 					visible = false
+					_vol_x = INF
 					return true
 			else:
 				# plané : descente régulière jusqu'au point d'origine
-				x = move_toward(position.x, _x_origine, v * delta)
+				x = move_toward(_vol_x, _x_origine, v * delta)
 				_alt = plafond * clampf(abs(x - _x_origine) / plafond, 0.0, 1.0)
 				if abs(x - _x_origine) < 1.0:
 					_peur = "calme"
 					_alt = 0.0
 					_cible_errance = _x_origine
+					x = _x_origine
+			_vol_x = INF if _peur == "calme" else x
 			sprite.flip_h = _sens_envol < 0
 			position = Vector2(round(x), round(monde.hauteur_sol(x) - _alt))
 			return true
@@ -424,7 +446,7 @@ func _fuir_au_loin(cr: Dictionary, d: float, delta: float) -> bool:
 		_x_origine = position.x
 		_cible_errance = position.x
 		return false
-	var x: float = clampf(position.x + sens * float(cr["vitesse_fuite_px_s"]) * delta, 8.0, float(monde.largeur) - 8.0)
+	var x: float = clampf(position.x + sens * float(cr["vitesse_fuite_px_s"]) * delta, monde.limite_gauche(), monde.limite_droite())
 	if sprite.sprite_frames.has_animation("marche"):
 		sprite.play("marche")
 	sprite.speed_scale = 2.0
@@ -490,3 +512,41 @@ func depuis_dict(d: Dictionary) -> void:
 			visible = false
 		if repousse_restante <= 0.0 and def.get("epuisement", {}).has("repousse_s"):
 			repousse_restante = 0.01
+
+
+## Change d'animation ; une plante qui plie au vent reste sur son image fixe.
+func _jouer(anim: String) -> void:
+	sprite.play(anim)
+	if sprite.has_meta("souplesse"):
+		sprite.stop()
+
+
+## Poisson : il nage sous la surface de son étendue d'eau, d'une rive à l'autre, et fait parfois
+## demi-tour (tirage dérivé de la graine et de son rang).
+func _entrer_dans_l_eau(x: float) -> void:
+	for e in monde.desc.get("eaux", []):
+		if x >= float(e["x0"]) and x <= float(e["x1"]):
+			_eau = e
+	if _eau.is_empty():
+		return
+	_rng.seed = hash([Etat.graine, index, x, "nage"])
+	var p: Array = def["aquatique"].get("profondeur_px", [3, 8])
+	var prof_max: float = monde.hauteur_sol(x) - float(_eau["surface"]) - 3.0
+	_nage_y = float(_eau["surface"]) + clampf(_rng.randf_range(float(p[0]), float(p[1])), 3.0, maxf(3.0, prof_max)) + 6.0
+	_nage_x = x
+	_nage_sens = 1.0 if _rng.randf() < 0.5 else -1.0
+	z_index = 3   # devant l'eau : on le voit nager
+	position = Vector2(round(_nage_x), round(_nage_y))
+
+
+func _nager(delta: float) -> void:
+	var v := float(def["aquatique"].get("vitesse_px_s", 10.0))
+	var x0 := float(_eau["x0"]) + 10.0
+	var x1 := float(_eau["x1"]) - 10.0
+	# le fond remonte près des rives : on ne nage que là où l'eau est assez profonde
+	var fond: float = monde.hauteur_sol(_nage_x + _nage_sens * 8.0)
+	if _nage_x + _nage_sens * 8.0 < x0 or _nage_x + _nage_sens * 8.0 > x1 or fond < _nage_y - 3.0 or _rng.randf() < delta * 0.08:
+		_nage_sens = -_nage_sens
+	_nage_x += _nage_sens * v * delta * (0.7 + 0.3 * sin(_t * 1.3 + float(index)))
+	position = Vector2(round(_nage_x), round(_nage_y + sin(_t * 0.9 + float(index)) * 1.0))
+	sprite.flip_h = _nage_sens < 0.0

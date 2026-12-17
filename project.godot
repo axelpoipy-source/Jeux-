@@ -23,11 +23,11 @@ Technologies="*res://scripts/technologies.gd"
 [display]
 
 ; Résolution de base : 480x270 (largeur d'un segment de fonds, 15 tuiles de 32 px).
-; Fenêtre par défaut x4 = 1920x1080. Mise à l'échelle entière uniquement.
+; Sur PC le jeu démarre en plein écran ; partie.gd ajuste la zone de jeu pour qu'un multiple entier
+; la fasse remplir tout l'écran (pixels nets, pas de bandes noires).
 window/size/viewport_width=480
 window/size/viewport_height=270
-window/size/window_width_override=1920
-window/size/window_height_override=1080
+window/size/mode=3
 window/stretch/mode="viewport"
 window/stretch/scale_mode="integer"
 ; Hauteur fixe de 270 px : sur un écran plus large (téléphone en paysage), on montre plus de monde.
@@ -38,6 +38,7 @@ window/handheld/orientation=4
 
 ; Pixels nets : filtrage « nearest », jamais d'interpolation.
 textures/canvas_textures/default_texture_filter=0
+environment/defaults/default_clear_color=Color(0.239, 0.29, 0.42, 1)
 2d/snap/snap_2d_transforms_to_pixel=true
 2d/snap/snap_2d_vertices_to_pixel=true
 ; Renderer Compatibility pour l'export navigateur des démos.

@@ -35,6 +35,7 @@ EAU = ["riviere"]
 SAVANE = ["savane"]
 MARAIS = ["marais"]
 TOUNDRA = ["toundra"]
+COTE = ["cote"]
 
 
 # ------------------------------------------------------------------ outils de dessin
@@ -481,6 +482,28 @@ def plante_eau(W, H, graine, forme):
     return img
 
 
+def coquilles(W, H, graine):
+    rng = random.Random(graine)
+    img = nouvelle(W, H)
+    for _ in range(rng.randint(3, 5)):
+        x = rng.randint(1, W - 4)
+        y = rng.randint(H - 3, H - 2)
+        c = rng.choice(["ciel_4", "ciel_3", "sable_3", "fruit_2"])
+        rect(img, x, y, x + 2, y + 1, c)
+        px(img, x + 1, y - 1, c)
+        px(img, x + 1, y, "pierre_2")
+    return img
+
+
+def etoile_mer(W, H, graine):
+    img = nouvelle(W, H)
+    cx, cy = W // 2, H - 3
+    for (dx, dy) in ((0, -2), (-2, -1), (2, -1), (-1, 1), (1, 1), (0, -1), (-1, 0), (1, 0), (0, 0)):
+        px(img, cx + dx, cy + dy, "terre_3")
+    px(img, cx, cy, "fruit_2")
+    return img
+
+
 def termitiere(W, H, graine, forme):
     img = nouvelle(W, H)
     rng = random.Random(graine)
@@ -517,7 +540,7 @@ ARBRES = [
     ("acacia", "acacia parasol", DESERT + SAVANE, 3, "parasol", (64, 52), dict(rayon=9, n_branches=4, ecart=1.0, hauteur_tronc=0.55, ep_tronc=3), 3),
     ("palmier", "palmier", DESERT, 2, "palmier", (48, 64), dict(), 3),
     ("arbre_mort", "arbre mort", DESERT + HAUTS + FORET + MARAIS, 2, "mort", (40, 56), dict(n_branches=4, ecart=0.9, ep_tronc=3, tronc_c=("pierre_1", "pierre_2")), 2),
-    ("baobab", "baobab", DESERT + SAVANE, 6, "parasol", (60, 60), dict(rayon=7, n_branches=5, ecart=0.9, hauteur_tronc=0.65, ep_tronc=10, tronc_c=("pierre_1", "pierre_2")), 2),
+    ("baobab", "baobab", SAVANE, 6, "parasol", (60, 60), dict(rayon=7, n_branches=5, ecart=0.9, hauteur_tronc=0.65, ep_tronc=10, tronc_c=("pierre_1", "pierre_2")), 2),
     ("dragonnier", "dragonnier", DESERT, 3, "parasol", (52, 52), dict(rayon=6, n_branches=6, ecart=0.8, hauteur_tronc=0.5, ep_tronc=4, tronc_c=("pierre_1", "pierre_2"), feuilles=("vegetation_1", "vegetation_2", "vegetation_3")), 2),
     ("cedre", "cèdre", HAUTS, 5, "parasol", (60, 72), dict(rayon=9, n_branches=5, ecart=1.1, hauteur_tronc=0.45, ep_tronc=4, feuilles=("vegetation_0", "vegetation_1", "ciel_2")), 2),
     ("meleze", "mélèze", HAUTS, 4, "conique", (36, 72), dict(hauteur_tronc=0.95, ep_tronc=2, feuilles=("vegetation_2", "vegetation_3", "vegetation_4")), 2),
@@ -541,8 +564,8 @@ FRUITIERS = [
     ("noyer", "noyer", PRAIRIE, "noix", "rond", (64, 68), dict(rayon=10, n_branches=4, ecart=1.1, tronc_c=("pierre_1", "pierre_2")), ("vegetation_4",), 2),
     ("chataignier", "châtaignier", FORET + HAUTS, "noix", "rond", (60, 68), dict(rayon=10, n_branches=4, ecart=1.0), ("sable_2", "sable_3"), 2),
     ("noisetier", "noisetier", FORET + PRAIRIE, "noix", "rond", (40, 40), dict(rayon=7, n_branches=5, ecart=1.2, hauteur_tronc=0.25, ep_tronc=2), ("terre_3", "terre_4"), 2),
-    ("figuier", "figuier", DESERT + PRAIRIE, "fruits", "rond", (52, 48), dict(rayon=9, n_branches=4, ecart=1.2, hauteur_tronc=0.35, tronc_c=("pierre_1", "pierre_2")), ("nuit_2", "fruit_2"), 2),
-    ("olivier", "olivier", DESERT, "fruits", "rond", (52, 48), dict(rayon=7, n_branches=4, ecart=1.1, hauteur_tronc=0.4, tronc_c=("pierre_1", "terre_3"), feuilles=("vegetation_1", "vegetation_2", "pierre_2")), ("nuit_1",), 2),
+    ("figuier", "figuier", PRAIRIE, "fruits", "rond", (52, 48), dict(rayon=9, n_branches=4, ecart=1.2, hauteur_tronc=0.35, tronc_c=("pierre_1", "pierre_2")), ("nuit_2", "fruit_2"), 2),
+    ("olivier", "olivier", HAUTS, "fruits", "rond", (52, 48), dict(rayon=7, n_branches=4, ecart=1.1, hauteur_tronc=0.4, tronc_c=("pierre_1", "terre_3"), feuilles=("vegetation_1", "vegetation_2", "pierre_2")), ("nuit_1",), 2),
     ("marula", "marula", SAVANE, "fruits", "parasol", (56, 48), dict(rayon=8, n_branches=4, ecart=1.0, hauteur_tronc=0.5, tronc_c=("pierre_1", "pierre_2")), ("sable_3", "vegetation_4"), 2),
     ("jujubier", "jujubier", SAVANE + DESERT, "fruits", "rond", (40, 40), dict(rayon=7, n_branches=5, ecart=1.3, hauteur_tronc=0.3, ep_tronc=2, feuilles=("vegetation_1", "vegetation_2", "sable_2")), ("fruit_1", "terre_3"), 2),
     ("dattier", "palmier dattier", DESERT, "fruits", "palmier", (48, 68), dict(), ("terre_3", "sable_2"), 2),
@@ -557,13 +580,13 @@ BAIES = [
     ("groseillier", "groseillier", PRAIRIE + FORET, (28, 20), ("vegetation_2", "vegetation_3", "vegetation_4"), ("fruit_1", "fruit_2"), "rond", 2),
     ("eglantier", "églantier", PRAIRIE + HAUTS, (32, 24), ("vegetation_1", "vegetation_2", "vegetation_3"), ("fruit_1",), "epineux", 2),
     ("genevrier", "genévrier", HAUTS + DESERT, (28, 24), ("vegetation_0", "vegetation_1", "vegetation_2"), ("ciel_2", "ciel_1"), "epineux", 2),
-    ("arbousier", "arbousier", DESERT + FORET, (32, 28), ("vegetation_1", "vegetation_2", "vegetation_3"), ("fruit_1", "sable_3"), "rond", 2),
+    ("arbousier", "arbousier", FORET, (32, 28), ("vegetation_1", "vegetation_2", "vegetation_3"), ("fruit_1", "sable_3"), "rond", 2),
     ("cassissier", "cassissier", PRAIRIE, (28, 20), ("vegetation_2", "vegetation_3", "vegetation_4"), ("nuit_1", "nuit_2"), "rond", 2),
     ("airelle", "airelle rouge", TOUNDRA + HAUTS, (24, 12), ("vegetation_0", "vegetation_1", "vegetation_2"), ("fruit_1", "fruit_2"), "bas", 2),
     ("camarine", "camarine noire", TOUNDRA, (28, 12), ("vegetation_1", "vegetation_2", "terre_3"), ("nuit_1", "nuit_2"), "bas", 2),
     ("canneberge", "canneberge", MARAIS, (28, 10), ("vegetation_1", "vegetation_2", "terre_3"), ("fruit_1",), "bas", 2),
     ("plaquebiere", "plaquebière", TOUNDRA + MARAIS, (20, 12), ("vegetation_2", "vegetation_3", "vegetation_4"), ("sable_3", "sable_2"), "bas", 2),
-    ("argousier", "argousier", DESERT + HAUTS, (32, 24), ("pierre_1", "vegetation_2", "pierre_2"), ("sable_3", "sable_2"), "epineux", 2),
+    ("argousier", "argousier", HAUTS, (32, 24), ("pierre_1", "vegetation_2", "pierre_2"), ("sable_3", "sable_2"), "epineux", 2),
 ]
 
 # Rochers (décor) : id, nom, biomes, couleurs, forme, mousse, taille, variantes
@@ -619,6 +642,12 @@ DECORS = [
     ("pavot_arctique", "fleur", "pavot arctique", TOUNDRA, lambda g: fleurs(12, 8, g, ["sable_3"], 5), True, 1),
     ("saxifrage", "fleur", "saxifrage", TOUNDRA + HAUTS, lambda g: fleurs(12, 8, g, ["ciel_3", "fruit_2"], 6), True, 1),
     ("epineux_savane", "buisson", "buisson d'épineux de savane", SAVANE, lambda g: buisson(32, 20, g, ("vegetation_1", "vegetation_2", "sable_2"), forme="epineux", contour_on=False), True, 2),
+    ("oyat", "herbe", "oyat des dunes", COTE, lambda g: touffe(24, 20, g, ["vegetation_3", "sable_3"], 14, 8, 18, raide=True), True, 2),
+    ("panicaut", "fleur", "panicaut maritime", COTE, lambda g: fleurs(16, 12, g, ["ciel_2", "pierre_2"], 5), True, 1),
+    ("bois_flotte", "bois_mort", "bois flotté", COTE, lambda g: bois_mort(32, 8, g, "branches"), False, 2),
+    ("coquillages", "coquillage", "coquillages", COTE, lambda g: coquilles(16, 8, g), False, 3),
+    ("etoile_de_mer", "coquillage", "étoile de mer échouée", COTE, lambda g: etoile_mer(12, 8, g), False, 1),
+    ("algues", "coquillage", "laisse de mer", COTE, lambda g: touffe(28, 4, g, ["vegetation_1", "terre_2"], 16, 1, 3), False, 2),
     ("termitiere", "termitiere", "termitière", DESERT + SAVANE, lambda g: termitiere(24, 32, g, "termitiere"), False, 2),
     ("fourmiliere", "termitiere", "fourmilière", FORET + HAUTS, lambda g: termitiere(24, 12, g, "fourmiliere"), False, 1),
     ("coquelicots", "fleur", "coquelicots", PRAIRIE, lambda g: fleurs(16, 12, g, ["fruit_1"]), True, 1),

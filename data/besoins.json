@@ -5,8 +5,8 @@
       "nom": "Eau",
       "max": 100,
       "depart": 100,
-      "baisse_par_s": 0.45,
-      "delai_mortel_s": 40,
+      "baisse_par_s": 0.18,
+      "delai_mortel_s": 90,
       "seuil_alerte": 30
     },
     {
@@ -14,8 +14,8 @@
       "nom": "Nourriture",
       "max": 100,
       "depart": 80,
-      "baisse_par_s": 0.2,
-      "delai_mortel_s": 60,
+      "baisse_par_s": 0.08,
+      "delai_mortel_s": 180,
       "seuil_alerte": 30
     },
     {

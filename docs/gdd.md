@@ -16,7 +16,7 @@ Temps réel avec pause (barre d'espace) et trois vitesses (×1, ×2, ×4). La bo
 
 ### Contrôles (toucher d'abord : PC, Android, navigateur)
 - **Toucher ou clic** : toucher le sol y envoie l'humain ; toucher un objet l'y envoie et déclenche l'action. Boutons à l'écran (22 px de base, soit 88 px à l'échelle ×4) : savoirs, fabriquer, manger, vitesse, menu.
-- **Clavier (raccourcis PC)** : flèches ou Q/D pour marcher, E pour agir sur l'objet le plus proche, C fabriquer, M manger, T savoirs, V vitesse, Espace pause, Échap menu, F5/F9 sauvegarde rapide. Les touches sont dans `data/controles.json`.
+- **Clavier (raccourcis PC)** : flèches ou Q/D pour marcher, Espace (ou E) pour agir et ramasser, C fabriquer, M manger, T savoirs, V vitesse, P pause, Échap menu, F5/F9 sauvegarde rapide. Les touches par défaut sont dans `data/controles.json` ; le joueur les change dans Menu > Commandes (enregistrées dans user://controles.json).
 - Ouvrir un panneau met le jeu en pause (confort sur téléphone).
 - Écrans plus larges que 16:9 : on montre plus de monde, sans déformer ni changer l'échelle entière.
 
@@ -149,9 +149,9 @@ Prises par Claude le 2026-12-17 sur délégation d'Axel (« tu fais tout ») :
 - L'écran des savoirs montre un arbre en branches : une bulle par savoir, reliée à son premier prérequis, avec le pictogramme de sa branche (data/technologies/branches.json). Bulle qui pulse : savoir entrevu, à rechercher ; anneau vert : apprentissage en cours ; bulle pleine : maîtrisé ; « ? » : savoir encore caché dont la branche mère est maîtrisée.
 - Toucher une bulle ouvre sa fiche : ce qui l'a fait naître, coût, objectifs, bouton « Rechercher », puis la fiche de savoir une fois maîtrisé.
 
-## Arrière-plan lointain selon le biome (17/12, demande d'Axel)
+## Arrière-plan lointain selon le biome (17/12, revu à la demande d'Axel)
 
-- Le plan lointain suit le biome sous la caméra : mesas et dunes au désert, collines boisées en forêt, haute chaîne enneigée dans les collines, montagnes bleutées en plaine. Fondu au changement de biome ; une transition garde le fond précédent (champ `biomes_lointain` des segments lointains).
+Le lointain n'apparaît plus en fondu : il est posé dans le paysage, à l'endroit de chaque biome, et défile avec le décor (couche à 0,2). En marchant vers un désert, on voit les dunes arriver à l'horizon. Entre deux biomes, une chaîne s'abaisse sous l'horizon pendant que l'autre se lève (silhouettes superposées, transition franche acceptée par Axel). Le sol change aussi franchement au milieu des segments de transition.
 
 ## Grottes et peinture pariétale (en place le 17/12)
 
@@ -168,3 +168,36 @@ Prises par Claude le 2026-12-17 sur délégation d'Axel (« tu fais tout ») :
 - Marais : mares, laîches, roseaux, iris, cyprès chauves, aulnes et saules têtards, canneberges ; hérons, sangliers.
 - Toundra : froid +2, mousses et lichens, plaques de neige, épicéas rabougris, mélèzes, saules rampants, airelles et camarines, blocs erratiques ; rennes, mammouths, loups, ours.
 - Chaque biome s'ouvre depuis la prairie par une transition dessinée (lisière irrégulière). Les règles de peuplement de ces biomes ne piochent que les variantes du biome (`biomes_variantes`).
+
+## Côtes et mer (en place le 17/12)
+
+- Le monde est bordé par la mer : le premier et le dernier segment sont des côtes (`cotes` dans data/monde/generation.json). Le sol plonge sous l'eau côté large ; on s'arrête au bord de l'eau (le bateau, plus tard, permettra d'aller au-delà).
+- Plage : oyats, panicauts, coquillages, étoiles de mer, laisse de mer, bois flotté ; goélands ; rochers à moules (2 coquillages à manger, demande un éclat tranchant).
+
+## Commandes (17/12, demande d'Axel)
+
+Espace (ou E) agit et ramasse ; P met en pause. Menu > Commandes liste chaque action avec sa touche : toucher la touche puis presser la nouvelle. Les choix du joueur sont gardés dans `user://controles.json` ; « Touches par défaut » les efface. Aucun texte ne flotte plus au-dessus des objets : l'objet visé brille, le bouton d'action apparaît, et ce qu'on peut en faire (ou ce qui manque) va une fois dans « Aide et astuces ».
+
+## Écran (17/12)
+
+Sur PC le jeu démarre en plein écran. La zone de jeu s'ajuste à l'écran : on prend le multiple entier qui donne une hauteur proche de 270 px (écran 1080p : ×4, 480×270 ; 1536×864 : ×3, 512×288). Police sans lissage : texte net. Décision d'Axel (17/12) : passer à des pixels deux fois plus petits (base 960×540) et redessiner tous les assets avec plus de détail.
+
+## Vent (17/12, demande d'Axel)
+
+Sans vent, rien ne bouge. Par temps calme, des brises ponctuelles font plier herbes, buissons et arbres, qui reviennent en se balançant un peu. En tempête, le vent établi les tient penchés d'un seul côté, avec des rafales qui accentuent l'inclinaison. La plante plie depuis le pied (shader : déplacement proportionnel à la hauteur), la souplesse dépend de la catégorie (`data/meteo.json`, « vent »).
+
+## Poissons (17/12, demande d'Axel)
+
+Les poissons nagent sous la surface de chaque étendue d'eau, d'une rive à l'autre. Espèces selon le milieu : rivière (truite, saumon, brochet), marais (carpe, tanche, brochet), mer (bar, maquereau, dorade). Les gros poissons donnent deux rations. Réglages : `data/monde/generation.json`, « poissons ».
+
+## Chronologie réelle (exigence d'Axel, 17/12)
+
+Le jeu suit l'ordre réel de l'histoire humaine : on ne brûle pas les étapes. Chaque technologie porte `il_y_a_ans`, la date de sa première trace archéologique ; `tests/test_donnees.gd` refuse un prérequis plus récent que la technologie qu'il ouvre, ou d'un âge plus tardif.
+
+## Faune et besoins (17/12, retour d'Axel)
+
+Faune clairsemée : chaque règle de peuplement a une « chance » de s'appliquer à un point d'ancrage. Soif et faim baissent plus lentement (eau 0,18/s, nourriture 0,08/s ; journée de 120 s).
+
+## À venir : minage (demande d'Axel, 17/12)
+
+Flancs de montagne et gros blocs à casser, d'aspect naturel, qui contiennent ou non un minerai. Le rendement dépend de l'outil : un outil de base donne moins de pierre et de minerai, et les filons pauvres sont perdus ; seuls certains outils ou procédés (broyage, lavage) les récupèrent.

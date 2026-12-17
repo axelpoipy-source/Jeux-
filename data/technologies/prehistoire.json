@@ -36,7 +36,8 @@
         "modificateurs": {},
         "trace": "eclats_debitage"
       },
-      "fiche_savoir": "fiches/taille_silex.md"
+      "fiche_savoir": "fiches/taille_silex.md",
+      "il_y_a_ans": 2600000
     },
     {
       "id": "maitrise_feu",
@@ -87,7 +88,8 @@
         },
         "trace": "foyer_pierres"
       },
-      "fiche_savoir": "fiches/maitrise_feu.md"
+      "fiche_savoir": "fiches/maitrise_feu.md",
+      "il_y_a_ans": 1000000
     },
     {
       "id": "travail_peaux",
@@ -129,7 +131,8 @@
         ],
         "modificateurs": {}
       },
-      "fiche_savoir": "fiches/travail_peaux.md"
+      "fiche_savoir": "fiches/travail_peaux.md",
+      "il_y_a_ans": 400000
     },
     {
       "id": "aiguille_os",
@@ -168,7 +171,8 @@
         ],
         "modificateurs": {}
       },
-      "fiche_savoir": "fiches/aiguille_os.md"
+      "fiche_savoir": "fiches/aiguille_os.md",
+      "il_y_a_ans": 45000
     },
     {
       "id": "vetements_legers",
@@ -206,7 +210,8 @@
         ],
         "modificateurs": {}
       },
-      "fiche_savoir": "fiches/vetements_legers.md"
+      "fiche_savoir": "fiches/vetements_legers.md",
+      "il_y_a_ans": 34000
     },
     {
       "id": "peche",
@@ -250,7 +255,8 @@
         ],
         "modificateurs": {}
       },
-      "fiche_savoir": "fiches/peche.md"
+      "fiche_savoir": "fiches/peche.md",
+      "il_y_a_ans": 90000
     },
     {
       "id": "peinture_rupestre",
@@ -288,7 +294,9 @@
         ],
         "modificateurs": {}
       },
-      "fiche_savoir": "fiches/peinture_rupestre.md"
+      "fiche_savoir": "fiches/peinture_rupestre.md",
+      "il_y_a_ans": 51000
     }
-  ]
+  ],
+  "note_chronologie": "il_y_a_ans : date réelle approximative de la première trace archéologique (années avant aujourd'hui). Règle vérifiée par tests/test_donnees.gd : un prérequis est toujours plus ancien que la technologie qu'il ouvre ; on ne peut pas brûler les étapes."
 }

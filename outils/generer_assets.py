@@ -1053,6 +1053,67 @@ def biomes_2():
         fond_melange(b + "_vers_prairie", b, "prairie", g + 2)
 
 
+def fond_cote(nom, large_gauche, graine):
+    """Côte : la mer jusqu'à l'horizon du côté du large, plage et dunes vers la terre."""
+    rng = random.Random(graine)
+    img = nouvelle(480, 270)
+    def vers_terre(x):
+        # 0 côté large, 1 côté terre
+        t = x / 479 if large_gauche else 1 - x / 479
+        return max(0.0, min(1.0, (t - 0.25) / 0.6))
+    # mer jusqu'à l'horizon, sur toute la largeur (la terre la cache côté terre)
+    for y in range(180, 270):
+        for x in range(480):
+            c = "eau_2" if y < 184 else "eau_1"
+            if (x * 7 + y * 13) % 37 == 0 and y > 186:
+                c = "eau_2"
+            px(img, x, y, c)
+    for x in range(480):
+        px(img, x, 180, "ciel_4")
+    # vagues : traits d'écume
+    for _ in range(60):
+        x = rng.randint(0, 470)
+        y = rng.randint(186, 214)
+        for k in range(rng.randint(3, 8)):
+            px(img, x + k, y, "ciel_4" if k % 3 else "eau_2")
+    # dunes et oyats côté terre
+    h = profil(rng, 192, 6, [(2, 0.6), (5, 0.4)], bord=192)
+    for x in range(480):
+        t = vers_terre(x)
+        if t <= 0.0:
+            continue
+        haut = int(h[x] + (1 - t) * 34)
+        for y in range(haut, 270):
+            px(img, x, y, "sable_3" if y - haut < 2 else "sable_2")
+        if t > 0.4 and rng.random() < 0.35:
+            for k in range(rng.randint(3, 8)):
+                px(img, x + (k // 3) * (1 if x % 2 else -1), haut - k, "vegetation_3" if k > 1 else "vegetation_2")
+    # rochers côtiers dans l'eau
+    for _ in range(3):
+        x = rng.randint(20, 460)
+        if vers_terre(x) > 0.1:
+            continue
+        disque(img, x, 200, rng.randint(5, 9), 4, "pierre_1")
+        px(img, x - 2, 197, "pierre_2")
+    sauver(img, "backgrounds/%s.png" % nom)
+
+
+def littoral():
+    fond_cote("cote_ouest", True, 601)
+    fond_cote("cote_est", False, 602)
+    oiseau("sprites/goeland.png", 16, 12, corps=(8, 4), patte=1, cou=0, dos="pierre_2", ventre="ciel_4",
+           tete="ciel_4", bec="sable_3", bec_l=2, aile=6, aile_c="pierre_1", queue=2, pattes="sable_2")
+    # moules sur un rocher (interactif)
+    img = nouvelle(24, 12)
+    disque(img, 12, 9, 10, 5, "pierre_1")
+    disque(img, 10, 7, 6, 3, "pierre_2")
+    for (x, y) in ((5, 9), (8, 10), (11, 9), (14, 10), (17, 9), (7, 7), (15, 7)):
+        rect(img, x, y, x + 1, y, "nuit_2")
+        px(img, x, y - 1, "ciel_1")
+    contour(img, 0, 0, 24, 12)
+    sauver(img, "sprites/moules.png")
+
+
 # ---------------------------------------------------------------- interface
 def interface():
     # icônes 12x12 pour les boutons tactiles
@@ -1500,6 +1561,72 @@ def poisson():
     sauver(feuille, "sprites/poisson.png")
 
 
+# Espèces de poissons qui nagent sous l'eau : (fichier, longueur, hauteur, dos, ventre, motif, nageoire)
+ESPECES_POISSONS = {
+    "truite":    (12, 4, "pierre_1", "ciel_3", "taches_rouges", "pierre_1"),
+    "saumon":    (14, 4, "eau_1", "fruit_2", "ventre_rose", "pierre_1"),
+    "brochet":   (16, 3, "vegetation_2", "sable_2", "barres", "vegetation_1"),
+    "carpe":     (12, 5, "terre_3", "sable_2", "ecailles", "terre_2"),
+    "tanche":    (10, 4, "vegetation_1", "vegetation_3", "uni", "vegetation_1"),
+    "bar":       (14, 4, "pierre_2", "ciel_4", "ligne", "pierre_1"),
+    "maquereau": (12, 3, "eau_1", "ciel_4", "rayures", "eau_1"),
+    "dorade":    (10, 5, "ciel_2", "ciel_4", "front_dore", "pierre_1"),
+}
+
+
+def poissons_nageurs():
+    """Poissons vus de côté sous l'eau, tête à droite : 4 images de nage (la queue bat)."""
+    for nom, (L, H, dos, ventre, motif, nageoire) in ESPECES_POISSONS.items():
+        W, Hc = 24, 12
+        feuille = nouvelle(W * 4, Hc)
+        for f in range(4):
+            img = nouvelle(W, Hc)
+            x0 = (W - L - 4) // 2 + 3
+            yc = Hc // 2
+            # corps fuselé : plus haut au premier tiers
+            for i in range(L):
+                t = i / max(1, L - 1)
+                import math
+                prof = math.sin(math.pi * min(1.0, 0.15 + t * 0.85) ** 0.9)
+                haut = max(0, round(H / 2 * prof + 0.3))
+                bas = max(0, round((H - 1) / 2 * prof))
+                for dy in range(-haut, bas + 1):
+                    c = dos if dy < 0 else ventre
+                    if dy == 0 and motif == "ligne":
+                        c = "pierre_1"
+                    px(img, x0 + i, yc + dy, c)
+                if motif == "taches_rouges" and i % 3 == 1 and 1 < i < L - 2:
+                    px(img, x0 + i, yc - 1, "fruit_2")
+                if motif == "barres" and i % 3 == 0 and 1 < i < L - 3:
+                    px(img, x0 + i, yc - 1, "vegetation_3")
+                    px(img, x0 + i, yc, "vegetation_3")
+                if motif == "rayures" and i % 2 == 0 and 1 < i < L - 2:
+                    px(img, x0 + i, yc - 1, "nuit_2")
+                if motif == "ecailles" and (i + f // 2) % 2 == 0 and 1 < i < L - 2:
+                    px(img, x0 + i, yc, "terre_2")
+                if motif == "ventre_rose" and 2 < i < L - 2:
+                    px(img, x0 + i, yc + 1, "fruit_2")
+            if motif == "front_dore":
+                px(img, x0 + L - 3, yc - 1, "sable_3")
+                px(img, x0 + L - 4, yc - 1, "sable_3")
+            # oeil
+            px(img, x0 + L - 2, yc - 1, "nuit_1")
+            # nageoire dorsale
+            px(img, x0 + L // 2, yc - H // 2 - 1, nageoire)
+            px(img, x0 + L // 2 - 1, yc - H // 2 - 1, nageoire)
+            # queue qui bat : haut, milieu, bas, milieu
+            dq = (-1, 0, 1, 0)[f]
+            px(img, x0 - 1, yc + (dq if f else 0) // 2, nageoire)
+            for k in (2, 3):
+                px(img, x0 - k, yc + dq - (k - 1), nageoire)
+                px(img, x0 - k, yc + dq + (k - 1), nageoire)
+            px(img, x0 - 4, yc + dq - 2, nageoire)
+            px(img, x0 - 4, yc + dq + 2, nageoire)
+            contour(img, 0, 0, W, Hc)
+            feuille.paste(img, (f * W, 0))
+        sauver(feuille, "sprites/poissons/%s.png" % nom)
+
+
 if __name__ == "__main__":
     tribu()
     etranger()
@@ -1525,4 +1652,5 @@ if __name__ == "__main__":
     grottes()
     biomes_2()
     faune_biomes()
+    littoral()
     print("Assets générés dans", ASSETS)

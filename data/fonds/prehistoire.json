@@ -836,7 +836,8 @@
       "biomes_lointain": [
         "plaine",
         "riviere",
-        "marais"
+        "marais",
+        "cote"
       ]
     },
     {
@@ -1416,6 +1417,82 @@
           "tags": [
             "interactif",
             "decoratif"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cote_ouest",
+      "biome": "cote",
+      "couche": "milieu",
+      "largeur_px": 480,
+      "image": "backgrounds/cote_ouest.png",
+      "large": "gauche",
+      "bords": {
+        "gauche": "universel",
+        "droit": []
+      },
+      "voisins_autorises": [],
+      "points_ancrage": [
+        {
+          "x": 260,
+          "type": "plage",
+          "tags": [
+            "decoratif",
+            "interactif"
+          ]
+        },
+        {
+          "x": 360,
+          "type": "plage",
+          "tags": [
+            "interactif"
+          ]
+        },
+        {
+          "x": 440,
+          "type": "plage",
+          "tags": [
+            "decoratif",
+            "interactif"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cote_est",
+      "biome": "cote",
+      "couche": "milieu",
+      "largeur_px": 480,
+      "image": "backgrounds/cote_est.png",
+      "large": "droite",
+      "bords": {
+        "gauche": "universel",
+        "droit": []
+      },
+      "voisins_autorises": [],
+      "points_ancrage": [
+        {
+          "x": 40,
+          "type": "plage",
+          "tags": [
+            "decoratif",
+            "interactif"
+          ]
+        },
+        {
+          "x": 120,
+          "type": "plage",
+          "tags": [
+            "interactif"
+          ]
+        },
+        {
+          "x": 220,
+          "type": "plage",
+          "tags": [
+            "decoratif",
+            "interactif"
           ]
         }
       ]

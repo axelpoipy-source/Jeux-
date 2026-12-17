@@ -87,6 +87,13 @@
     "ocre": {
       "nom": "ocre",
       "description": "Terre rouge riche en oxyde de fer : broyée, elle colore."
+    },
+    "coquillages": {
+      "nom": "coquillages",
+      "aliment": {
+        "nourriture": 9
+      },
+      "description": "Moules et patelles détachées des rochers."
     }
   }
 }

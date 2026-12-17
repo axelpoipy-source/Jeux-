@@ -14,6 +14,11 @@ static func generer(graine: int, d: Node) -> Dictionary:
 		var seq := _assembler(rng, d)
 		if seq.is_empty():
 			continue
+		# le monde est bordé par la mer : une côte à chaque bout (data/monde/generation.json)
+		var cotes: Array = gen.get("cotes", [])
+		if cotes.size() == 2 and seq.size() > 4:
+			seq[0] = cotes[0]
+			seq[-1] = cotes[1]
 		var monde := {
 			"graine": graine,
 			"tentative": tentative,
@@ -144,6 +149,25 @@ static func _hauteurs(graine: int, monde: Dictionary, d: Node) -> void:
 			h[c] = lerp(h[c], bord, sin(t * PI)) + creux
 		var surface: float = bord + float(lit["profondeur_px"]) - float(lit["niveau_eau_px"])
 		eaux.append({"x0": x0, "x1": x1, "surface": int(round(surface)), "gue_x": i * 480 + 240})
+	# mer aux côtes : le sol plonge sous l'eau du côté du large
+	for i in seq.size():
+		var s: Dictionary = d.segments_par_id[seq[i]]
+		var mer = b["biomes"][s["biome"]].get("mer")
+		if mer == null or not s.has("large"):
+			continue
+		var larg := int(mer["largeur_px"])
+		var gauche: bool = s["large"] == "gauche"
+		var x0 := i * 480 if gauche else (i + 1) * 480 - larg
+		var x1 := x0 + larg
+		var c_plage := (x1 if gauche else x0) / pas
+		var niveau: float = h[c_plage]
+		for c in range(x0 / pas, x1 / pas + 1):
+			if c < 0 or c >= n_col:
+				continue
+			# distance au rivage, de 0 (plage) à 1 (large)
+			var t := float(abs(c * pas - (x1 if gauche else x0))) / float(larg)
+			h[c] = niveau + clampf(t * 3.0, 0.0, 1.0) * float(mer["profondeur_px"])
+		eaux.append({"x0": x0, "x1": x1, "surface": int(round(niveau + float(mer["niveau_eau_px"]))), "gue_x": -1, "mer": true})
 	var entiers := []
 	for v in h:
 		entiers.append(int(round(v)))
@@ -189,6 +213,8 @@ static func _peupler(rng: RandomNumberGenerator, monde: Dictionary, d: Node) -> 
 				for r in d.peuplement:
 					if not (s["biome"] in r["biomes"]) or r["type"] != a["type"] or r["tag"] != tag:
 						continue
+					if r.has("chance") and rng.randf() > float(r["chance"]):
+						continue
 					var nb := rng.randi_range(int(r["grappe"][0]), int(r["grappe"][1]))
 					for k in nb:
 						var e := int(r["etalement_px"])
@@ -200,6 +226,17 @@ static func _peupler(rng: RandomNumberGenerator, monde: Dictionary, d: Node) -> 
 						if alt < float(r.get("altitude_min_px", -INF)) or alt > float(r.get("altitude_max_px", INF)):
 							continue
 						objets.append({"id": _tirer(rng, r["objets"]), "x": x, "segment": i})
+	# poissons dans chaque étendue d'eau, espèces selon le milieu
+	var conf_poissons: Dictionary = gen.get("poissons", {})
+	for e in monde.get("eaux", []):
+		var milieu: String = "mer" if e.get("mer", false) else d.segments_par_id[seq[clampi(int((e["x0"] + e["x1"]) / 2) / 480, 0, seq.size() - 1)]]["biome"]
+		var cp: Dictionary = conf_poissons.get(milieu, {})
+		if cp.is_empty():
+			continue
+		var nb := rng.randi_range(int(cp["nombre"][0]), int(cp["nombre"][1]))
+		for k in nb:
+			var x := rng.randi_range(int(e["x0"]) + 12, int(e["x1"]) - 12)
+			objets.append({"id": _tirer(rng, cp["especes"]), "x": x, "segment": clampi(x / 480, 0, seq.size() - 1)})
 	# garanties autour du camp de départ
 	var depart := int(gen["segment_depart"])
 	for g0 in gen.get("garanties", []):
@@ -291,6 +328,8 @@ static func valider(monde: Dictionary, d: Node) -> Dictionary:
 	var pas: int = monde["pas_colonne"]
 	var gue_x := -1
 	for e in monde.get("eaux", []):
+		if e.get("mer", false):
+			continue
 		if gue_x < 0 or abs(e["gue_x"] - monde["camp_x"]) < abs(gue_x - monde["camp_x"]):
 			gue_x = e["gue_x"]
 	if gue_x < 0:

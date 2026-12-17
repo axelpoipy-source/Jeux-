@@ -15,7 +15,7 @@ var _journal: Array = []         # messages reçus, du plus ancien au plus réce
 var _non_lus := 0
 const JOURNAL_MAX := 30
 const MESSAGES_TAIRE := ["Pause", "Reprise"]
-var _invite: Label
+var _invites_vues: Dictionary = {}
 var _boutons: HBoxContainer
 var _bouton_vitesse: Button
 var _panneau: PanelContainer = null
@@ -65,11 +65,11 @@ func _ready() -> void:
 	_boutons.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	_boutons.add_theme_constant_override("separation", 3)
 	_racine.add_child(_boutons)
-	_ajouter_bouton("arbre", "Savoirs (T)", func(): basculer("arbre"))
-	_ajouter_bouton("fabriquer", "Fabriquer (C)", func(): basculer("fabriquer"))
-	_ajouter_bouton("manger", "Manger (M)", func(): partie.manger())
-	_bouton_vitesse = _ajouter_bouton("vitesse", "Vitesse (V)", func(): partie.changer_vitesse(); _maj_vitesse())
-	_ajouter_bouton("menu", "Menu (Échap)", func(): basculer("menu"))
+	_ajouter_bouton("arbre", "arbre", func(): basculer("arbre"))
+	_ajouter_bouton("fabriquer", "fabriquer", func(): basculer("fabriquer"))
+	_ajouter_bouton("manger", "manger", func(): partie.manger())
+	_bouton_vitesse = _ajouter_bouton("vitesse", "vitesse", func(): partie.changer_vitesse(); _maj_vitesse())
+	_ajouter_bouton("menu", "menu", func(): basculer("menu"))
 
 	# grand bouton d'action, sous le pouce droit
 	_bouton_agir = Button.new()
@@ -79,7 +79,7 @@ func _ready() -> void:
 	_bouton_agir.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_bouton_agir.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
 	_bouton_agir.position = Vector2(-42, -42)
-	_bouton_agir.tooltip_text = "Agir (E)"
+	_infobulles["agir"] = _bouton_agir
 	_bouton_agir.pressed.connect(_agir)
 	_racine.add_child(_bouton_agir)
 
@@ -90,7 +90,7 @@ func _ready() -> void:
 	_bulle.custom_minimum_size = Vector2(22, 22)
 	_bulle.focus_mode = Control.FOCUS_NONE
 	_bulle.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_bulle.tooltip_text = "Aide et astuces (H)"
+	_infobulles["aide"] = _bulle
 	_bulle.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
 	_bulle.position = Vector2(6, -28)
 	_bulle.modulate.a = 0.7
@@ -103,10 +103,6 @@ func _ready() -> void:
 	_bulle_compte.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_bulle.add_child(_bulle_compte)
 
-	_invite = Label.new()
-	_invite.size = Vector2(240, 12)
-	_invite.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_racine.add_child(_invite)
 
 	Etat.message.connect(_ajouter_message)
 	Etat.inventaire_change.connect(_maj_stock)
@@ -119,7 +115,9 @@ func initialiser() -> void:
 	fermer_panneau()
 	_maj_stock()
 	_maj_vitesse()
+	_maj_infobulles()
 	_journal.clear()
+	_invites_vues.clear()
 	_non_lus = 0
 	_maj_bulle()
 
@@ -159,11 +157,22 @@ func _creer_theme() -> Theme:
 	return t
 
 
-func _ajouter_bouton(icone: String, info: String, action: Callable) -> Button:
+## Boutons dont l'infobulle rappelle la touche de l'action (mise à jour si le joueur change ses touches).
+var _infobulles: Dictionary = {}
+
+
+func _maj_infobulles() -> void:
+	for action in _infobulles:
+		var b: Control = _infobulles[action]
+		if is_instance_valid(b):
+			b.tooltip_text = "%s (%s)" % [Donnees.noms_commandes.get(action, action), Donnees.touche_de(action)]
+
+
+func _ajouter_bouton(icone: String, action_clavier: String, action: Callable) -> Button:
 	var b := Button.new()
 	b.icon = Donnees.texture("ui/icone_%s.png" % icone)
 	b.custom_minimum_size = Vector2(22, 22)
-	b.tooltip_text = info
+	_infobulles[action_clavier] = b
 	b.focus_mode = Control.FOCUS_NONE
 	b.expand_icon = false
 	b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -310,22 +319,28 @@ func _process(_delta: float) -> void:
 		if _selection:
 			_selection.selectionne = true
 	_bouton_agir.visible = _selection != null and _panneau == null
+	# Pas de texte sur l'écran de jeu : l'objet visé brille et le bouton d'action apparaît.
+	# Ce qu'on peut en faire (ou ce qui manque) va dans « Aide et astuces », une fois par objet.
 	if _selection and _panneau == null:
 		var v: Dictionary = _selection.verifier()
-		_invite.text = _selection.libelle() if v["ok"] else _selection.libelle() + " : " + v["raison"]
-		_invite.add_theme_color_override("font_color", Donnees.couleur("ciel_4" if v["ok"] else "ciel_3"))
-		# l'invite flotte au-dessus de l'objet visé
-		var haut: float = FabriqueSprites.taille(_selection.def["sprite"]).y + 22
-		var ecran: Vector2 = get_viewport().get_canvas_transform() * (_selection.global_position - Vector2(0, haut))
-		var largeur := get_viewport().get_visible_rect().size.x
-		_invite.position = Vector2(clamp(ecran.x - 120, 2, largeur - 242), max(40, ecran.y)).round()
-	else:
-		_invite.text = ""
+		var texte: String = _selection.libelle() if v["ok"] else _selection.libelle() + " : " + v["raison"]
+		if not _invites_vues.has(texte):
+			_invites_vues[texte] = true
+			_ajouter_message(texte)
 
 
 # ------------------------------------------------------------------ entrées
 func _unhandled_input(event: InputEvent) -> void:
 	if partie == null or partie.humain == null:
+		return
+	# écran Commandes : la prochaine touche pressée devient celle de l'action choisie
+	if _capture != "" and event is InputEventKey and event.pressed and not event.echo:
+		if event.keycode != KEY_ESCAPE:
+			Donnees.redefinir_touche(_capture, OS.get_keycode_string(event.keycode))
+			_maj_infobulles()
+		_capture = ""
+		get_viewport().set_input_as_handled()
+		_remplir(null)
 		return
 	# Toucher le sol et garder le doigt posé : l'humain marche vers le doigt, et s'arrête au relâché.
 	# Toucher un objet : l'humain y va et agit.
@@ -378,7 +393,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 # ------------------------------------------------------------------ panneaux
 func basculer(nom: String) -> void:
-	if not (nom in ["arbre", "fabriquer", "menu", "aide"]):
+	if not (nom in ["arbre", "fabriquer", "menu", "aide", "commandes"]):
 		return
 	if _panneau_nom == nom:
 		fermer_panneau()
@@ -432,6 +447,8 @@ func _remplir(arg) -> void:
 			_remplir_menu(boite)
 		"aide":
 			_remplir_aide(boite)
+		"commandes":
+			_remplir_commandes(boite)
 		"defaite":
 			_remplir_defaite(boite, arg)
 	_panneau.reset_size()
@@ -597,6 +614,7 @@ func _remplir_menu(boite: Control) -> void:
 	_bouton(boite, "Sauvegarder", func(): partie.sauvegarder(); fermer_panneau())
 	_bouton(boite, "Charger la sauvegarde", func(): fermer_panneau(); partie.charger())
 	_bouton(boite, "Nouvelle partie", func(): fermer_panneau(); partie.nouvelle_tentative(false))
+	_bouton(boite, "Commandes", func(): _ouvrir("commandes"))
 	if not OS.has_feature("web"):
 		_bouton(boite, "Plein écran", func(): _basculer_plein_ecran())
 	if not OS.has_feature("web"):
@@ -616,6 +634,37 @@ func _remplir_aide(boite: Control) -> void:
 		if n >= 10:
 			break
 	_bouton(boite, "Fermer", fermer_panneau)
+
+
+var _capture := ""
+
+
+## Écran Commandes : chaque action avec sa touche ; toucher la touche puis presser la nouvelle.
+func _remplir_commandes(boite: Control) -> void:
+	_titre(boite, "Commandes")
+	_ligne(boite, "Au doigt ou à la souris : toucher le sol pour marcher, toucher un objet pour y aller et agir.", "ciel_2", 300)
+	var grille := GridContainer.new()
+	grille.columns = 4
+	grille.add_theme_constant_override("h_separation", 4)
+	grille.add_theme_constant_override("v_separation", 1)
+	boite.add_child(grille)
+	for action in Donnees.controles:
+		var l := Label.new()
+		l.text = Donnees.noms_commandes.get(action, action)
+		l.custom_minimum_size = Vector2(96, 0)
+		l.add_theme_color_override("font_color", Donnees.couleur("ciel_4"))
+		grille.add_child(l)
+		var b := Button.new()
+		b.custom_minimum_size = Vector2(52, 15)
+		b.focus_mode = Control.FOCUS_NONE
+		b.text = "…" if _capture == action else Donnees.touche_de(action)
+		var a: String = action
+		b.pressed.connect(func(): _capture = a; _remplir(null))
+		grille.add_child(b)
+	if _capture != "":
+		_ligne(boite, "Appuie sur la nouvelle touche (Échap pour annuler).", "vegetation_4", 300)
+	_bouton(boite, "Touches par défaut", func(): Donnees.reinitialiser_controles(); _maj_infobulles(); _remplir(null))
+	_bouton(boite, "Retour", func(): _capture = ""; _ouvrir("menu"))
 
 
 func _basculer_plein_ecran() -> void:

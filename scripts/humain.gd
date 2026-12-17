@@ -80,7 +80,7 @@ func aller_vers(x: float) -> void:
 	if occupe():
 		return
 	cible_objet = null
-	cible_x = clamp(x, 8.0, float(monde.largeur) - 8.0)
+	cible_x = clamp(x, monde.limite_gauche(), monde.limite_droite())
 
 
 func aller_agir(o: Node) -> void:
@@ -173,7 +173,7 @@ func _decider() -> void:
 
 
 func _deplacer(dx: float) -> void:
-	var x: float = clamp(position.x + dx, 8.0, float(monde.largeur) - 8.0)
+	var x: float = clamp(position.x + dx, monde.limite_gauche(), monde.limite_droite())
 	sprite.flip_h = dx < 0
 	if sprite.animation != "marche":
 		sprite.play("marche")

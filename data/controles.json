@@ -10,6 +10,7 @@
       "D"
     ],
     "agir": [
+      "Space",
       "E",
       "Enter"
     ],
@@ -23,7 +24,7 @@
       "T"
     ],
     "pause_jeu": [
-      "Space"
+      "P"
     ],
     "vitesse": [
       "V"
@@ -43,5 +44,20 @@
     "aide": [
       "H"
     ]
+  },
+  "noms": {
+    "gauche": "Aller à gauche",
+    "droite": "Aller à droite",
+    "agir": "Agir / ramasser",
+    "fabriquer": "Fabriquer",
+    "manger": "Manger",
+    "arbre": "Savoirs",
+    "pause_jeu": "Pause",
+    "vitesse": "Vitesse",
+    "menu": "Menu",
+    "sauver_vite": "Sauvegarde rapide",
+    "charger_vite": "Chargement rapide",
+    "suivant": "Membre suivant",
+    "aide": "Aide et astuces"
   }
 }

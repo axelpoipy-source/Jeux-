@@ -20,9 +20,8 @@ var _sol: Node2D
 var _eau: Node2D
 var _etoiles: Sprite2D
 var _loin: Node2D
-var _lointains: Dictionary = {}     # id de segment lointain -> Parallax2D
+var _cadrage_bas: Node2D
 var _lointain_de: Dictionary = {}    # biome -> id de segment lointain
-var _lointain_actuel := ""
 var _milieu: Node2D
 var _cadrage: Node2D
 
@@ -116,45 +115,33 @@ func _construire_fonds() -> void:
 	add_child(ciel)
 
 	var couches: Dictionary = Donnees.fonds.get("couches", {})
-	# couche lointaine : un fond par biome (collines, dunes, forêts au loin), qui suit le biome
-	# où se trouve le personnage ; fondu d'un fond à l'autre au changement de biome.
+	# couche lointaine : un fond par biome (collines, dunes, forêts au loin), posé dans le
+	# paysage à l'endroit du biome. Il défile avec le décor : en marchant vers un désert, on voit
+	# les dunes arriver à l'horizon. Entre deux biomes, une chaîne s'abaisse sous l'horizon pendant
+	# que l'autre se lève (silhouettes superposées, sans fondu ni voile).
 	var loin := Node2D.new()
 	loin.name = "Lointain"
 	loin.z_index = -20
 	add_child(loin)
 	_loin = loin
-	_lointains.clear()
 	_lointain_de.clear()
 	var par_biome := {}
 	for sg in Donnees.segments:
 		if sg["couche"] != "loin":
 			continue
-		for b in sg.get("biomes_lointain", []):
-			if not par_biome.has(b):
-				par_biome[b] = []
-			par_biome[b].append(sg["id"])
-	for b in par_biome:
-		var ids: Array = par_biome[b]
-		var id: String = ids[hash([desc["graine"], b, "lointain"]) % ids.size()]
-		_lointain_de[b] = id
-		if _lointains.has(id):
-			continue
-		var p := Parallax2D.new()
-		p.scroll_scale = Vector2(couches.get("loin", {}).get("defilement", 0.2), 1)
-		p.repeat_size = Vector2(480, 0)
-		p.repeat_times = 3
-		var sp := Sprite2D.new()
-		sp.texture = Donnees.texture(Donnees.segments_par_id[id]["image"])
-		sp.centered = false
+		for bi in sg.get("biomes_lointain", []):
+			if not par_biome.has(bi):
+				par_biome[bi] = []
+			par_biome[bi].append(sg["id"])
+	for bi in par_biome:
+		var ids: Array = par_biome[bi]
+		_lointain_de[bi] = ids[hash([desc["graine"], bi, "lointain"]) % ids.size()]
+	var defil: float = couches.get("loin", {}).get("defilement", 0.2)
+	var p := Parallax2D.new()
+	p.scroll_scale = Vector2(defil, 1)
+	loin.add_child(p)
+	for sp in _bande_lointaine(defil):
 		p.add_child(sp)
-		p.modulate.a = 0.0
-		loin.add_child(p)
-		_lointains[id] = p
-	_lointain_actuel = _lointain_de.get(_biome_sol(float(desc.get("camp_x", 0))), "")
-	if _lointain_actuel == "" and not _lointain_de.is_empty():
-		_lointain_actuel = _lointain_de.values()[0]
-	if _lointains.has(_lointain_actuel):
-		_lointains[_lointain_actuel].modulate.a = 1.0
 
 	# couche principale : les segments assemblés du monde, alignés sur le sol
 	var milieu := Parallax2D.new()
@@ -181,15 +168,36 @@ func _construire_cadrage() -> void:
 	var p := Parallax2D.new()
 	p.scroll_scale = Vector2(s, 1)
 	p.z_index = 8
+	# les éléments de cadrage restent collés au bas de l'écran, quelle que soit sa hauteur
+	var bas := Node2D.new()
+	p.add_child(bas)
 	for c in desc.get("cadrage", []):
 		var def: Dictionary = Donnees.objets.get(c["id"], {})
 		if def.is_empty():
 			continue
 		var sp := FabriqueSprites.creer(def["sprite"])
 		sp.position = Vector2(round(float(c["x"]) * s), 272)
-		p.add_child(sp)
+		bas.add_child(sp)
 	add_child(p)
 	_cadrage = p
+	_cadrage_bas = bas
+
+
+## Bornes où l'on peut marcher : on s'arrête au bord de la mer (sans bateau).
+func limite_gauche() -> float:
+	var l := 8.0
+	for e in desc.get("eaux", []):
+		if e.get("mer", false) and float(e["x0"]) <= 0.0:
+			l = max(l, float(e["x1"]) - 6.0)
+	return l
+
+
+func limite_droite() -> float:
+	var l := float(largeur) - 8.0
+	for e in desc.get("eaux", []):
+		if e.get("mer", false) and float(e["x1"]) >= float(largeur):
+			l = min(l, float(e["x0"]) + 6.0)
+	return l
 
 
 func hauteur_sol(x: float) -> float:
@@ -201,18 +209,14 @@ func _biome_segment(i: int) -> String:
 	return Donnees.segments_par_id[seq[clampi(i, 0, seq.size() - 1)]]["biome"]
 
 
-## Biome du sol en x. Dans un segment de transition, le sol passe d'un biome voisin à l'autre
-## par tranches de 4 px tirées de la graine, de plus en plus souvent vers la droite : une lisière
-## irrégulière plutôt qu'une coupure nette.
+## Biome du sol en x. Dans un segment de transition, le sol change franchement au milieu :
+## l'ancienne lisière tirée par tranches de 4 px dessinait des bandes verticales dans la terre.
 func _biome_sol(x: float) -> String:
-	var i := int(x / 480.0)
+	var i := int(floor(x / 480.0))
 	var biome := _biome_segment(i)
 	if biome != "transition":
 		return biome
-	var t := clampf((x - i * 480.0 - 30.0) / 420.0, 0.0, 1.0)
-	t = t * t * (3.0 - 2.0 * t)
-	var tirage := float(hash([desc["graine"], "sol", int(x / 4.0)]) % 1000) / 1000.0
-	return _biome_segment(i + 1) if tirage < t else _biome_segment(i - 1)
+	return _biome_segment(i - 1) if fposmod(x, 480.0) < 240.0 else _biome_segment(i + 1)
 
 
 ## Climat du biome en x : {chaleur: n} ou {froid: n} (data/biomes).
@@ -274,15 +278,17 @@ func _dessiner_sol() -> void:
 	for c in hs.size() - 1:
 		for k in range(0, pas, 4):
 			var x0 := float(c * pas + k)
-			var x1 := x0 + 4.0
+			# chaque tranche déborde d'un pixel sur la suivante : aucune fente entre deux tranches,
+			# même avec une mise à l'échelle non entière (fenêtre redimensionnée, écran Windows à 125 %)
+			var x1 := x0 + 5.0
 			var y0: float = lerp(float(hs[c]), float(hs[c + 1]), float(k) / pas)
-			var y1: float = lerp(float(hs[c]), float(hs[c + 1]), float(k + 4) / pas)
+			var y1: float = lerp(float(hs[c]), float(hs[c + 1]), float(k + 5) / pas)
 			var cols := _couleurs_sol(_biome_sol(x0))
 			var herbe_claire: Color = cols[0]
 			var herbe: Color = cols[1]
 			var terre: Color = cols[2]
 			var profonde: Color = cols[3]
-			_sol.draw_colored_polygon(PackedVector2Array([Vector2(x0, y0), Vector2(x1, y1), Vector2(x1, 300), Vector2(x0, 300)]), profonde)
+			_sol.draw_colored_polygon(PackedVector2Array([Vector2(x0, y0), Vector2(x1, y1), Vector2(x1, 420), Vector2(x0, 420)]), profonde)
 			_sol.draw_colored_polygon(PackedVector2Array([Vector2(x0, y0), Vector2(x1, y1), Vector2(x1, y1 + 22), Vector2(x0, y0 + 22)]), terre)
 			_sol.draw_colored_polygon(PackedVector2Array([Vector2(x0, y0), Vector2(x1, y1), Vector2(x1, y1 + 4), Vector2(x0, y0 + 4)]), herbe)
 			_sol.draw_colored_polygon(PackedVector2Array([Vector2(x0, y0), Vector2(x1, y1), Vector2(x1, y1 + 1), Vector2(x0, y0 + 1)]), herbe_claire)
@@ -315,20 +321,76 @@ func _dessiner_eau() -> void:
 func _process(delta: float) -> void:
 	if _eau:
 		_eau.queue_redraw()
-	_suivre_lointain(delta)
+	if _cadrage_bas:
+		var vue := get_viewport().get_canvas_transform().affine_inverse() * get_viewport().get_visible_rect()
+		_cadrage_bas.position.y = round(vue.end.y - 270.0)
 
 
-## Le lointain suit le biome sous la caméra ; une transition garde le fond précédent.
-func _suivre_lointain(delta: float) -> void:
-	var cam := get_viewport().get_camera_2d()
-	if cam == null or _lointains.is_empty():
-		return
-	var b := _biome_sol(cam.get_screen_center_position().x)
-	if _lointain_de.has(b):
-		_lointain_actuel = _lointain_de[b]
-	for id in _lointains:
-		var p: Parallax2D = _lointains[id]
-		p.modulate.a = move_toward(p.modulate.a, 1.0 if id == _lointain_actuel else 0.0, delta * 0.8)
+## Fond lointain du biome qui se trouve sous une colonne de la bande lointaine.
+func _lointain_colonne(xl: float, defil: float, demi_ecran: float) -> String:
+	var x := (xl - demi_ecran * (1.0 - defil)) / defil   # x du monde vu au centre de l'écran
+	var i := int(floor(x / 480.0))
+	var bi := _biome_segment(i)
+	if bi == "transition":
+		bi = _biome_segment(i - 1) if fposmod(x, 480.0) < 240.0 else _biome_segment(i + 1)
+	var id: String = _lointain_de.get(bi, "")
+	if id == "" and not _lointain_de.is_empty():
+		id = _lointain_de.values()[0]
+	return id
+
+
+## Construit la bande lointaine du monde, en morceaux de 2048 px : chaque colonne reprend le fond
+## de son biome ; près d'une frontière, chaque fond n'est gardé que sous une ligne qui descend vers
+## l'horizon à mesure que l'autre biome prend la place.
+func _bande_lointaine(defil: float) -> Array:
+	var res := []
+	if _lointain_de.is_empty():
+		return res
+	var ecran := get_viewport().get_visible_rect().size.x if is_inside_tree() else 480.0
+	var demi := ecran / 2.0
+	var zone := 72.0          # largeur du passage d'une chaîne à l'autre (px de la bande)
+	var debut := -demi
+	var fin := largeur * defil + ecran * 1.5
+	var images := {}
+	var hauts := {}           # première ligne non vide de chaque fond (sommets)
+	for id in _lointain_de.values():
+		if not images.has(id):
+			var img: Image = Donnees.texture(Donnees.segments_par_id[id]["image"]).get_image()
+			if img.is_compressed():
+				img.decompress()
+			img.convert(Image.FORMAT_RGBA8)
+			images[id] = img
+			hauts[id] = img.get_used_rect().position.y
+	var h := 270
+	var x0 := int(floor(debut))
+	while x0 < int(fin):
+		var w: int = mini(2048, int(fin) - x0)
+		var bande := Image.create(w, h, false, Image.FORMAT_RGBA8)
+		for c in w:
+			var xl := float(x0 + c)
+			# part de chaque fond dans la fenêtre autour de la colonne
+			var part := {}
+			for k in 9:
+				var id := _lointain_colonne(xl + zone * (float(k) / 8.0 - 0.5), defil, demi)
+				part[id] = part.get(id, 0.0) + 1.0 / 9.0
+			var ordre: Array = part.keys()
+			ordre.sort_custom(func(u, v): return part[u] < part[v])
+			for id in ordre:
+				var q: float = smoothstep(0.0, 1.0, part[id])
+				var haut: int = hauts[id]
+				var coupe := int(round(haut + (h - haut) * (1.0 - q)))
+				if coupe >= h:
+					continue
+				var src: Image = images[id]
+				var sx := posmod(x0 + c, src.get_width())
+				bande.blend_rect(src, Rect2i(sx, coupe, 1, h - coupe), Vector2i(c, coupe))
+		var sp := Sprite2D.new()
+		sp.texture = ImageTexture.create_from_image(bande)
+		sp.centered = false
+		sp.position = Vector2(x0, 0)
+		res.append(sp)
+		x0 += w
+	return res
 
 
 # ------------------------------------------------------------------ objets

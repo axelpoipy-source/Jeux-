@@ -8,8 +8,8 @@
       "type": "sol",
       "tag": "interactif",
       "grappe": [
-        1,
-        3
+        0,
+        1
       ],
       "etalement_px": 56,
       "objets": [
@@ -33,7 +33,8 @@
           "categorie": "arbre",
           "poids": 3
         }
-      ]
+      ],
+      "chance": 0.6
     },
     {
       "biomes": [
@@ -42,8 +43,8 @@
       "type": "sol",
       "tag": "interactif",
       "grappe": [
-        1,
-        2
+        0,
+        1
       ],
       "etalement_px": 56,
       "objets": [
@@ -63,7 +64,8 @@
           "categorie": "arbre",
           "poids": 3
         }
-      ]
+      ],
+      "chance": 0.6
     },
     {
       "biomes": [
@@ -246,8 +248,8 @@
       "type": "sous_bois",
       "tag": "interactif",
       "grappe": [
-        2,
-        3
+        0,
+        2
       ],
       "etalement_px": 56,
       "objets": [
@@ -267,7 +269,8 @@
           "categorie": "baies",
           "poids": 3
         }
-      ]
+      ],
+      "chance": 0.5
     },
     {
       "biomes": [
@@ -321,7 +324,8 @@
           "poids": 1
         }
       ],
-      "commentaire": "Grand gibier des plaines, en petites hardes."
+      "commentaire": "Grand gibier des plaines, en petites hardes.",
+      "chance": 0.4
     },
     {
       "biomes": [
@@ -348,7 +352,8 @@
           "poids": 2
         }
       ],
-      "commentaire": "Gibier des forêts."
+      "commentaire": "Gibier des forêts.",
+      "chance": 0.4
     },
     {
       "biomes": [
@@ -371,7 +376,8 @@
           "poids": 2
         }
       ],
-      "commentaire": "Faune du désert : espèces sobres, robes couleur sable."
+      "commentaire": "Faune du désert : espèces sobres, robes couleur sable.",
+      "chance": 0.5
     },
     {
       "biomes": [
@@ -380,8 +386,8 @@
       "type": "sol",
       "tag": "interactif",
       "grappe": [
-        1,
-        2
+        0,
+        1
       ],
       "etalement_px": 72,
       "objets": [
@@ -395,7 +401,8 @@
         }
       ],
       "altitude_min_px": 6,
-      "commentaire": "Faune d'altitude : seulement sur les hauteurs."
+      "commentaire": "Faune d'altitude : seulement sur les hauteurs.",
+      "chance": 0.5
     },
     {
       "biomes": [
@@ -647,7 +654,8 @@
           "poids": 1
         }
       ],
-      "commentaire": "Faune de la nuit."
+      "commentaire": "Faune de la nuit.",
+      "chance": 0.5
     },
     {
       "biomes": [
@@ -671,7 +679,8 @@
           "poids": 2
         }
       ],
-      "commentaire": "Faune de la nuit."
+      "commentaire": "Faune de la nuit.",
+      "chance": 0.5
     },
     {
       "biomes": [
@@ -691,26 +700,8 @@
           "poids": 1
         }
       ],
-      "commentaire": "Faune de la nuit."
-    },
-    {
-      "biomes": [
-        "riviere"
-      ],
-      "type": "berge",
-      "tag": "interactif",
-      "grappe": [
-        1,
-        2
-      ],
-      "etalement_px": 16,
-      "objets": [
-        {
-          "id": "poisson",
-          "poids": 1
-        }
-      ],
-      "commentaire": "Poissons qui sautent dans la rivière."
+      "commentaire": "Faune de la nuit.",
+      "chance": 0.5
     },
     {
       "biomes": [
@@ -740,7 +731,7 @@
       "tag": "decoratif",
       "grappe": [
         0,
-        4
+        2
       ],
       "etalement_px": 30,
       "objets": [
@@ -757,7 +748,8 @@
           "poids": 1
         }
       ],
-      "commentaire": "Oiseaux des plaines, en petites bandes : ils s'envolent à l'approche."
+      "commentaire": "Oiseaux des plaines, en petites bandes : ils s'envolent à l'approche.",
+      "chance": 0.5
     },
     {
       "biomes": [
@@ -767,7 +759,7 @@
       "tag": "decoratif",
       "grappe": [
         0,
-        3
+        2
       ],
       "etalement_px": 30,
       "objets": [
@@ -780,7 +772,8 @@
           "poids": 1
         }
       ],
-      "commentaire": "Oiseaux des bois."
+      "commentaire": "Oiseaux des bois.",
+      "chance": 0.5
     },
     {
       "biomes": [
@@ -790,7 +783,7 @@
       "tag": "decoratif",
       "grappe": [
         0,
-        3
+        2
       ],
       "etalement_px": 30,
       "objets": [
@@ -803,7 +796,8 @@
           "poids": 1
         }
       ],
-      "commentaire": "Oiseaux des hauteurs."
+      "commentaire": "Oiseaux des hauteurs.",
+      "chance": 0.5
     },
     {
       "biomes": [
@@ -813,7 +807,7 @@
       "tag": "decoratif",
       "grappe": [
         0,
-        3
+        2
       ],
       "etalement_px": 30,
       "objets": [
@@ -822,7 +816,8 @@
           "poids": 1
         }
       ],
-      "commentaire": "Gangas du désert, couleur sable."
+      "commentaire": "Gangas du désert, couleur sable.",
+      "chance": 0.5
     },
     {
       "biomes": [
@@ -842,7 +837,8 @@
           "poids": 1
         }
       ],
-      "commentaire": "Rapace qui tournoie haut dans le ciel."
+      "commentaire": "Rapace qui tournoie haut dans le ciel.",
+      "chance": 0.4
     },
     {
       "biomes": [
@@ -861,7 +857,8 @@
           "poids": 1
         }
       ],
-      "commentaire": "Vautours au-dessus du désert."
+      "commentaire": "Vautours au-dessus du désert.",
+      "chance": 0.4
     },
     {
       "biomes": [
@@ -886,7 +883,8 @@
         }
       ],
       "commentaire": "Prédateurs des espaces ouverts. Le feu les tient à distance.",
-      "distance_camp_min_px": 720
+      "distance_camp_min_px": 720,
+      "chance": 0.35
     },
     {
       "biomes": [
@@ -910,7 +908,8 @@
         }
       ],
       "commentaire": "Prédateurs des forêts.",
-      "distance_camp_min_px": 720
+      "distance_camp_min_px": 720,
+      "chance": 0.35
     },
     {
       "biomes": [
@@ -930,7 +929,8 @@
         }
       ],
       "commentaire": "Hyènes du désert.",
-      "distance_camp_min_px": 720
+      "distance_camp_min_px": 720,
+      "chance": 0.35
     },
     {
       "biomes": [
@@ -1190,7 +1190,7 @@
       "tag": "interactif",
       "grappe": [
         0,
-        2
+        1
       ],
       "etalement_px": 72,
       "objets": [
@@ -1206,7 +1206,8 @@
       "commentaire": "Herbivores de la savane.",
       "biomes_variantes": [
         "savane"
-      ]
+      ],
+      "chance": 0.5
     },
     {
       "biomes": [
@@ -1234,7 +1235,8 @@
       "biomes_variantes": [
         "savane"
       ],
-      "distance_camp_min_px": 720
+      "distance_camp_min_px": 720,
+      "chance": 0.35
     },
     {
       "biomes": [
@@ -1245,7 +1247,7 @@
       "tag": "decoratif",
       "grappe": [
         0,
-        3
+        2
       ],
       "etalement_px": 30,
       "objets": [
@@ -1265,7 +1267,8 @@
       "commentaire": "Oiseaux de la savane.",
       "biomes_variantes": [
         "savane"
-      ]
+      ],
+      "chance": 0.5
     },
     {
       "biomes": [
@@ -1276,7 +1279,7 @@
       "tag": "decoratif",
       "grappe": [
         0,
-        2
+        1
       ],
       "etalement_px": 30,
       "objets": [
@@ -1292,7 +1295,8 @@
       "commentaire": "Oiseaux du marais.",
       "biomes_variantes": [
         "marais"
-      ]
+      ],
+      "chance": 0.5
     },
     {
       "biomes": [
@@ -1319,7 +1323,8 @@
       "commentaire": "Sangliers vautrés dans la boue.",
       "biomes_variantes": [
         "marais"
-      ]
+      ],
+      "chance": 0.5
     },
     {
       "biomes": [
@@ -1330,7 +1335,7 @@
       "tag": "interactif",
       "grappe": [
         0,
-        2
+        1
       ],
       "etalement_px": 80,
       "objets": [
@@ -1346,7 +1351,8 @@
       "commentaire": "Rennes et mammouths de la toundra.",
       "biomes_variantes": [
         "toundra"
-      ]
+      ],
+      "chance": 0.5
     },
     {
       "biomes": [
@@ -1374,7 +1380,8 @@
       "biomes_variantes": [
         "toundra"
       ],
-      "distance_camp_min_px": 720
+      "distance_camp_min_px": 720,
+      "chance": 0.35
     },
     {
       "biomes": [
@@ -1385,7 +1392,7 @@
       "tag": "decoratif",
       "grappe": [
         0,
-        2
+        1
       ],
       "etalement_px": 30,
       "objets": [
@@ -1401,7 +1408,89 @@
       "commentaire": "Oiseaux du froid.",
       "biomes_variantes": [
         "toundra"
-      ]
+      ],
+      "chance": 0.5
+    },
+    {
+      "biomes": [
+        "cote"
+      ],
+      "type": "plage",
+      "tag": "interactif",
+      "grappe": [
+        1,
+        2
+      ],
+      "etalement_px": 40,
+      "objets": [
+        {
+          "id": "moules",
+          "poids": 2
+        },
+        {
+          "id": "silex_sol",
+          "poids": 1
+        },
+        {
+          "id": "branches_sol",
+          "poids": 2
+        }
+      ],
+      "commentaire": "Plage : moules, galets de silex, bois flotté."
+    },
+    {
+      "biomes": [
+        "cote"
+      ],
+      "type": "plage",
+      "tag": "decoratif",
+      "grappe": [
+        2,
+        4
+      ],
+      "etalement_px": 50,
+      "objets": [
+        {
+          "categorie": "herbe",
+          "poids": 3
+        },
+        {
+          "categorie": "coquillage",
+          "poids": 3
+        },
+        {
+          "categorie": "fleur",
+          "poids": 1
+        },
+        {
+          "categorie": "bois_mort",
+          "poids": 1
+        }
+      ],
+      "biomes_variantes": [
+        "cote"
+      ],
+      "commentaire": "Oyats, coquillages, panicauts, bois flotté."
+    },
+    {
+      "biomes": [
+        "cote"
+      ],
+      "type": "plage",
+      "tag": "decoratif",
+      "grappe": [
+        0,
+        2
+      ],
+      "etalement_px": 40,
+      "objets": [
+        {
+          "id": "goeland",
+          "poids": 1
+        }
+      ],
+      "commentaire": "Goélands.",
+      "chance": 0.6
     }
   ],
   "cadrage": [
@@ -1475,5 +1564,6 @@
         }
       ]
     }
-  ]
+  ],
+  "_doc_chance": "chance : probabilité (0-1) que la règle s'applique à un point d'ancrage ; sert à garder une faune clairsemée et réaliste."
 }

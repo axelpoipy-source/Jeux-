@@ -27,8 +27,8 @@
       "lit": {
         "centre_px": 240,
         "largeur_px": 176,
-        "profondeur_px": 12,
-        "niveau_eau_px": 7
+        "profondeur_px": 16,
+        "niveau_eau_px": 11
       },
       "climat": {}
     },
@@ -78,8 +78,8 @@
       "lit": {
         "centre_px": 300,
         "largeur_px": 120,
-        "profondeur_px": 8,
-        "niveau_eau_px": 5
+        "profondeur_px": 12,
+        "niveau_eau_px": 8
       }
     },
     "toundra": {
@@ -92,6 +92,21 @@
       },
       "climat": {
         "froid": 2
+      }
+    },
+    "cote": {
+      "amplitude_px": 3,
+      "couleurs_sol": {
+        "herbe_claire": "sable_3",
+        "herbe": "sable_2",
+        "terre": "sable_1",
+        "terre_profonde": "terre_2"
+      },
+      "climat": {},
+      "mer": {
+        "largeur_px": 200,
+        "profondeur_px": 40,
+        "niveau_eau_px": 6
       }
     }
   },

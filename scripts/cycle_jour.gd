@@ -16,6 +16,8 @@ var materiau_saison: ShaderMaterial
 var _saison_id := ""
 var teinte_meteo := Color.WHITE   # réglée par la météo (ciel couvert)
 var eclair := 0.0                 # éclair d'orage, 0..1
+var vent := 0.0                   # réglé par la météo : < 0 vers la gauche, > 0 vers la droite
+var _materiaux_vent: Dictionary = {}   # souplesse -> ShaderMaterial (mêmes couleurs de saison)
 
 
 func configurer(m: Node, ambiance: Dictionary, modulation: CanvasModulate, etoiles: Sprite2D) -> void:
@@ -38,7 +40,8 @@ func configurer(m: Node, ambiance: Dictionary, modulation: CanvasModulate, etoil
 	_appliquer()
 
 
-## Pose le matériau de saison sur un nœud ; ses descendants l'héritent.
+## Pose le matériau de saison sur un nœud ; ses descendants l'héritent. Un nœud marqué
+## « souplesse » (plantes) reçoit un matériau qui le fait aussi plier au vent.
 func teinter(n: Node) -> void:
 	if n is CanvasItem:
 		n.material = materiau_saison
@@ -48,9 +51,27 @@ func teinter(n: Node) -> void:
 
 func _heriter(n: Node) -> void:
 	if n is CanvasItem:
-		n.use_parent_material = true
+		var s := float(n.get_meta("souplesse", 0.0))
+		if s > 0.0:
+			n.material = materiau_vent(s)
+		else:
+			n.use_parent_material = true
 	for c in n.get_children():
 		_heriter(c)
+
+
+func materiau_vent(s: float) -> ShaderMaterial:
+	if not _materiaux_vent.has(s):
+		var m: ShaderMaterial = materiau_saison.duplicate()
+		m.set_shader_parameter("souplesse", s)
+		_materiaux_vent[s] = m
+	return _materiaux_vent[s]
+
+
+func _param(nom: String, valeur) -> void:
+	materiau_saison.set_shader_parameter(nom, valeur)
+	for s in _materiaux_vent:
+		_materiaux_vent[s].set_shader_parameter(nom, valeur)
 
 
 func _regler_saison() -> void:
@@ -82,11 +103,11 @@ func _regler_saison() -> void:
 		src.append(Color.BLACK)
 		dst.append(Color.BLACK)
 		dch.append(Color.BLACK)
-	materiau_saison.set_shader_parameter("n", n)
-	materiau_saison.set_shader_parameter("src", src)
-	materiau_saison.set_shader_parameter("dst", dst)
-	materiau_saison.set_shader_parameter("dst_chaud", dch)
-	materiau_saison.set_shader_parameter("force", force)
+	_param("n", n)
+	_param("src", src)
+	_param("dst", dst)
+	_param("dst_chaud", dch)
+	_param("force", force)
 
 
 ## État du ciel à une heure donnée (0..1) : {teinte: Color, etoiles: float}.
@@ -113,6 +134,7 @@ func _process(_delta: float) -> void:
 func _appliquer() -> void:
 	if materiau_saison:
 		_regler_saison()
+		_param("vent", vent)
 	var c := ciel_a(Etat.heure())
 	if _modulation:
 		var teinte: Color = c["teinte"] * teinte_meteo

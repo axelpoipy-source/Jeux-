@@ -89,6 +89,21 @@ func _initialize() -> void:
 	for tr in d.traces:
 		if not ResourceLoader.exists("res://assets/" + d.traces[tr]["sprite"]):
 			erreurs.append("trace %s : sprite introuvable" % tr)
+	# chronologie réelle : chaque technologie est datée, et ses prérequis sont plus anciens qu'elle ;
+	# les âges se suivent dans l'ordre de l'histoire (data/technologies/branches.json)
+	var rang_age := {}
+	for i in d.ages.size():
+		rang_age[d.ages[i]["id"]] = i
+	for t in d.technologies:
+		if not t.has("il_y_a_ans"):
+			erreurs.append("technologie %s : date réelle (il_y_a_ans) manquante" % t["id"])
+			continue
+		for pr in t.get("prerequis", []):
+			var tp: Dictionary = d.technologies_par_id.get(pr, {})
+			if float(tp.get("il_y_a_ans", 0)) < float(t["il_y_a_ans"]):
+				erreurs.append("chronologie : %s (il y a %d ans) exige %s, plus récent" % [t["id"], int(t["il_y_a_ans"]), pr])
+			if int(rang_age.get(tp.get("age", ""), 0)) > int(rang_age.get(t.get("age", ""), 0)):
+				erreurs.append("chronologie : %s exige %s, d'un âge plus tardif" % [t["id"], pr])
 
 	for e in erreurs:
 		print("ÉCHEC " + str(e))

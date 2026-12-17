@@ -25,6 +25,9 @@ var traces: Dictionary = {}
 var besoins: Array = []
 var population: Dictionary = {}
 var controles: Dictionary = {}
+var controles_defaut: Dictionary = {}
+var noms_commandes: Dictionary = {}
+const FICHIER_CONTROLES := "user://controles.json"
 var climat: Dictionary = {}
 var ambiance: Dictionary = {}
 var meteo: Dictionary = {}          # data/meteo.json
@@ -99,7 +102,11 @@ func charger() -> void:
 	ambiance = _lire(RACINE + "ambiance/prehistoire.json")
 	saisons = _lire(RACINE + "saisons.json")
 	meteo = _lire(RACINE + "meteo.json")
-	controles = _lire(RACINE + "controles.json").get("actions", {})
+	var c := _lire(RACINE + "controles.json")
+	controles_defaut = c.get("actions", {})
+	noms_commandes = c.get("noms", {})
+	controles = controles_defaut.duplicate(true)
+	_lire_controles_joueur()
 	_installer_controles()
 
 
@@ -161,6 +168,56 @@ func texture(chemin: String) -> Texture2D:
 	if t == null:
 		erreurs.append("Texture introuvable : " + chemin)
 	return t
+
+
+## Les touches choisies par le joueur (écran Commandes) remplacent celles par défaut, action par action.
+func _lire_controles_joueur() -> void:
+	if not FileAccess.file_exists(FICHIER_CONTROLES):
+		return
+	var f := FileAccess.open(FICHIER_CONTROLES, FileAccess.READ)
+	var d = JSON.parse_string(f.get_as_text())
+	if typeof(d) != TYPE_DICTIONARY:
+		return
+	for action in d:
+		if controles.has(action) and typeof(d[action]) == TYPE_ARRAY and not d[action].is_empty():
+			controles[action] = d[action]
+
+
+## Donne une touche principale à une action ; la touche est retirée des autres actions pour éviter les conflits.
+func redefinir_touche(action: String, touche: String) -> void:
+	for a in controles:
+		var l: Array = controles[a].duplicate()
+		l.erase(touche)
+		controles[a] = l
+	var liste: Array = controles[action].duplicate()
+	liste.insert(0, touche)
+	controles[action] = liste
+	_installer_controles()
+	_sauver_controles()
+
+
+func reinitialiser_controles() -> void:
+	controles = controles_defaut.duplicate(true)
+	_installer_controles()
+	if FileAccess.file_exists(FICHIER_CONTROLES):
+		DirAccess.remove_absolute(FICHIER_CONTROLES)
+
+
+func _sauver_controles() -> void:
+	var f := FileAccess.open(FICHIER_CONTROLES, FileAccess.WRITE)
+	if f:
+		f.store_string(JSON.stringify(controles, "\t"))
+
+
+## Nom lisible de la première touche d'une action (pour les infobulles).
+func touche_de(action: String) -> String:
+	var l: Array = controles.get(action, [])
+	return _nom_touche(l[0]) if not l.is_empty() else "—"
+
+
+func _nom_touche(t: String) -> String:
+	var fr := {"Space": "Espace", "Escape": "Échap", "Enter": "Entrée", "Left": "←", "Right": "→", "Up": "↑", "Down": "↓", "Tab": "Tab"}
+	return fr.get(t, t)
 
 
 func _installer_controles() -> void:

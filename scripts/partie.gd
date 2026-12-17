@@ -17,8 +17,21 @@ var vitesse_index := 0
 var _depuis_sauvegarde := 0.0
 
 
+## Zone de jeu ajustée à l'écran : on choisit le multiple entier qui donne une hauteur proche
+## de 270 px, puis on prend tout l'écran à ce multiple. Écran 1080p : x4, 480x270 ; 1536x864 : x3, 512x288.
+func adapter_ecran() -> void:
+	var racine := get_tree().root
+	var taille: Vector2i = racine.size
+	if taille.y <= 0:
+		return
+	var f: int = max(1, roundi(taille.y / 270.0))
+	racine.content_scale_size = Vector2i(max(320, taille.x / f), max(200, taille.y / f))
+
+
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_PAUSABLE
+	get_tree().root.size_changed.connect(adapter_ecran)
+	adapter_ecran()
 	hud = ScHud.instantiate()
 	add_child(hud)
 	hud.partie = self

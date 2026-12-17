@@ -1223,24 +1223,24 @@
     },
     {
       "id": "poisson",
-      "nom": "poisson",
+      "nom": "truite",
       "plan": "jeu",
       "sprite": {
-        "feuille": "sprites/poisson.png",
+        "feuille": "sprites/poissons/truite.png",
         "cadre": [
-          16,
-          16
+          24,
+          12
         ],
         "animations": {
-          "boucle": {
+          "nage": {
             "ligne": 0,
-            "frames": 6,
-            "fps": 4
+            "frames": 4,
+            "fps": 6
           }
         }
       },
       "action": "pecher",
-      "libelle_action": "Pêcher",
+      "libelle_action": "Pêcher la truite",
       "duree_usage": 4.0,
       "requiert": {
         "technologie": "peche",
@@ -1260,7 +1260,14 @@
         "apres_usages": 2,
         "repousse_s": 240
       },
-      "portee_action_px": 40
+      "portee_action_px": 48,
+      "aquatique": {
+        "vitesse_px_s": 14,
+        "profondeur_px": [
+          3,
+          9
+        ]
+      }
     },
     {
       "id": "loup",
@@ -1701,6 +1708,423 @@
         "apres_usages": 1
       },
       "portee_action_px": 96
+    },
+    {
+      "id": "goeland",
+      "nom": "goéland",
+      "plan": "decor",
+      "periode": "jour",
+      "sprite": {
+        "feuille": "sprites/goeland.png",
+        "cadre": [
+          16,
+          12
+        ],
+        "animations": {
+          "idle": {
+            "ligne": 0,
+            "frames": 2,
+            "fps": 2
+          },
+          "marche": {
+            "ligne": 1,
+            "frames": 2,
+            "fps": 6
+          },
+          "vol": {
+            "ligne": 2,
+            "frames": 2,
+            "fps": 6
+          }
+        }
+      },
+      "comportement": {
+        "type": "errer",
+        "vitesse_px_s": 10,
+        "rayon_px": 40,
+        "pause_s": [
+          1.0,
+          3.0
+        ],
+        "craintif": {
+          "envol": true,
+          "alerte_px": 70,
+          "fuite_px": 44,
+          "vitesse_fuite_px_s": 70,
+          "cache_s": 20,
+          "plafond_px": 140
+        }
+      }
+    },
+    {
+      "id": "moules",
+      "nom": "rocher à moules",
+      "plan": "jeu",
+      "sprite": {
+        "feuille": "sprites/moules.png",
+        "cadre": [
+          24,
+          12
+        ],
+        "animations": {
+          "idle": {
+            "ligne": 0,
+            "frames": 1,
+            "fps": 1
+          }
+        }
+      },
+      "action": "ramasser",
+      "libelle_action": "Détacher des moules",
+      "duree_usage": 2.0,
+      "ressource": {
+        "coquillages": 2
+      },
+      "evenement": "coquillages_ramasses",
+      "requiert": {
+        "debloque": "abattre",
+        "message": "Elles tiennent trop fort : il faudrait un éclat tranchant."
+      },
+      "epuisement": {
+        "apres_usages": 2,
+        "repousse_s": 400
+      }
+    },
+    {
+      "id": "poisson_saumon",
+      "nom": "saumon",
+      "plan": "jeu",
+      "sprite": {
+        "feuille": "sprites/poissons/saumon.png",
+        "cadre": [
+          24,
+          12
+        ],
+        "animations": {
+          "nage": {
+            "ligne": 0,
+            "frames": 4,
+            "fps": 6
+          }
+        }
+      },
+      "action": "pecher",
+      "libelle_action": "Pêcher le saumon",
+      "duree_usage": 4.0,
+      "requiert": {
+        "technologie": "peche",
+        "etats": [
+          "en_apprentissage",
+          "maitrisee"
+        ],
+        "message": "Le poisson file entre les doigts. Il faudrait une pointe pour le harponner.",
+        "outil": "harpon",
+        "message_outil": "Il faut un harpon pour pêcher."
+      },
+      "ressource": {
+        "poisson_cru": 2
+      },
+      "evenement": "poisson_peche",
+      "epuisement": {
+        "apres_usages": 2,
+        "repousse_s": 240
+      },
+      "portee_action_px": 48,
+      "aquatique": {
+        "vitesse_px_s": 18,
+        "profondeur_px": [
+          3,
+          9
+        ]
+      }
+    },
+    {
+      "id": "poisson_brochet",
+      "nom": "brochet",
+      "plan": "jeu",
+      "sprite": {
+        "feuille": "sprites/poissons/brochet.png",
+        "cadre": [
+          24,
+          12
+        ],
+        "animations": {
+          "nage": {
+            "ligne": 0,
+            "frames": 4,
+            "fps": 6
+          }
+        }
+      },
+      "action": "pecher",
+      "libelle_action": "Pêcher le brochet",
+      "duree_usage": 4.0,
+      "requiert": {
+        "technologie": "peche",
+        "etats": [
+          "en_apprentissage",
+          "maitrisee"
+        ],
+        "message": "Le poisson file entre les doigts. Il faudrait une pointe pour le harponner.",
+        "outil": "harpon",
+        "message_outil": "Il faut un harpon pour pêcher."
+      },
+      "ressource": {
+        "poisson_cru": 2
+      },
+      "evenement": "poisson_peche",
+      "epuisement": {
+        "apres_usages": 2,
+        "repousse_s": 240
+      },
+      "portee_action_px": 48,
+      "aquatique": {
+        "vitesse_px_s": 10,
+        "profondeur_px": [
+          3,
+          9
+        ]
+      }
+    },
+    {
+      "id": "poisson_carpe",
+      "nom": "carpe",
+      "plan": "jeu",
+      "sprite": {
+        "feuille": "sprites/poissons/carpe.png",
+        "cadre": [
+          24,
+          12
+        ],
+        "animations": {
+          "nage": {
+            "ligne": 0,
+            "frames": 4,
+            "fps": 6
+          }
+        }
+      },
+      "action": "pecher",
+      "libelle_action": "Pêcher la carpe",
+      "duree_usage": 4.0,
+      "requiert": {
+        "technologie": "peche",
+        "etats": [
+          "en_apprentissage",
+          "maitrisee"
+        ],
+        "message": "Le poisson file entre les doigts. Il faudrait une pointe pour le harponner.",
+        "outil": "harpon",
+        "message_outil": "Il faut un harpon pour pêcher."
+      },
+      "ressource": {
+        "poisson_cru": 2
+      },
+      "evenement": "poisson_peche",
+      "epuisement": {
+        "apres_usages": 2,
+        "repousse_s": 240
+      },
+      "portee_action_px": 48,
+      "aquatique": {
+        "vitesse_px_s": 6,
+        "profondeur_px": [
+          3,
+          9
+        ]
+      }
+    },
+    {
+      "id": "poisson_tanche",
+      "nom": "tanche",
+      "plan": "jeu",
+      "sprite": {
+        "feuille": "sprites/poissons/tanche.png",
+        "cadre": [
+          24,
+          12
+        ],
+        "animations": {
+          "nage": {
+            "ligne": 0,
+            "frames": 4,
+            "fps": 6
+          }
+        }
+      },
+      "action": "pecher",
+      "libelle_action": "Pêcher la tanche",
+      "duree_usage": 4.0,
+      "requiert": {
+        "technologie": "peche",
+        "etats": [
+          "en_apprentissage",
+          "maitrisee"
+        ],
+        "message": "Le poisson file entre les doigts. Il faudrait une pointe pour le harponner.",
+        "outil": "harpon",
+        "message_outil": "Il faut un harpon pour pêcher."
+      },
+      "ressource": {
+        "poisson_cru": 1
+      },
+      "evenement": "poisson_peche",
+      "epuisement": {
+        "apres_usages": 2,
+        "repousse_s": 240
+      },
+      "portee_action_px": 48,
+      "aquatique": {
+        "vitesse_px_s": 5,
+        "profondeur_px": [
+          3,
+          9
+        ]
+      }
+    },
+    {
+      "id": "poisson_bar",
+      "nom": "bar",
+      "plan": "jeu",
+      "sprite": {
+        "feuille": "sprites/poissons/bar.png",
+        "cadre": [
+          24,
+          12
+        ],
+        "animations": {
+          "nage": {
+            "ligne": 0,
+            "frames": 4,
+            "fps": 6
+          }
+        }
+      },
+      "action": "pecher",
+      "libelle_action": "Pêcher le bar",
+      "duree_usage": 4.0,
+      "requiert": {
+        "technologie": "peche",
+        "etats": [
+          "en_apprentissage",
+          "maitrisee"
+        ],
+        "message": "Le poisson file entre les doigts. Il faudrait une pointe pour le harponner.",
+        "outil": "harpon",
+        "message_outil": "Il faut un harpon pour pêcher."
+      },
+      "ressource": {
+        "poisson_cru": 2
+      },
+      "evenement": "poisson_peche",
+      "epuisement": {
+        "apres_usages": 2,
+        "repousse_s": 240
+      },
+      "portee_action_px": 48,
+      "aquatique": {
+        "vitesse_px_s": 14,
+        "profondeur_px": [
+          3,
+          9
+        ]
+      }
+    },
+    {
+      "id": "poisson_maquereau",
+      "nom": "maquereau",
+      "plan": "jeu",
+      "sprite": {
+        "feuille": "sprites/poissons/maquereau.png",
+        "cadre": [
+          24,
+          12
+        ],
+        "animations": {
+          "nage": {
+            "ligne": 0,
+            "frames": 4,
+            "fps": 6
+          }
+        }
+      },
+      "action": "pecher",
+      "libelle_action": "Pêcher le maquereau",
+      "duree_usage": 4.0,
+      "requiert": {
+        "technologie": "peche",
+        "etats": [
+          "en_apprentissage",
+          "maitrisee"
+        ],
+        "message": "Le poisson file entre les doigts. Il faudrait une pointe pour le harponner.",
+        "outil": "harpon",
+        "message_outil": "Il faut un harpon pour pêcher."
+      },
+      "ressource": {
+        "poisson_cru": 1
+      },
+      "evenement": "poisson_peche",
+      "epuisement": {
+        "apres_usages": 2,
+        "repousse_s": 240
+      },
+      "portee_action_px": 48,
+      "aquatique": {
+        "vitesse_px_s": 20,
+        "profondeur_px": [
+          3,
+          9
+        ]
+      }
+    },
+    {
+      "id": "poisson_dorade",
+      "nom": "dorade",
+      "plan": "jeu",
+      "sprite": {
+        "feuille": "sprites/poissons/dorade.png",
+        "cadre": [
+          24,
+          12
+        ],
+        "animations": {
+          "nage": {
+            "ligne": 0,
+            "frames": 4,
+            "fps": 6
+          }
+        }
+      },
+      "action": "pecher",
+      "libelle_action": "Pêcher la dorade",
+      "duree_usage": 4.0,
+      "requiert": {
+        "technologie": "peche",
+        "etats": [
+          "en_apprentissage",
+          "maitrisee"
+        ],
+        "message": "Le poisson file entre les doigts. Il faudrait une pointe pour le harponner.",
+        "outil": "harpon",
+        "message_outil": "Il faut un harpon pour pêcher."
+      },
+      "ressource": {
+        "poisson_cru": 1
+      },
+      "evenement": "poisson_peche",
+      "epuisement": {
+        "apres_usages": 2,
+        "repousse_s": 240
+      },
+      "portee_action_px": 48,
+      "aquatique": {
+        "vitesse_px_s": 10,
+        "profondeur_px": [
+          3,
+          9
+        ]
+      }
     }
   ],
   "personnage": {
