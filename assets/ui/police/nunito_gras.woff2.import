@@ -2,18 +2,18 @@
 
 importer="font_data_dynamic"
 type="FontFile"
-uid="uid://ceyh3pimx3wl6"
-path="res://.godot/imported/pixelify_sans.woff2-c27e230fbff59b93ff15516c0163f43f.fontdata"
+uid="uid://bvaxgddqa0chu"
+path="res://.godot/imported/nunito_gras.woff2-f6e642617afc58eb30c0e85798ee0137.fontdata"
 
 [deps]
 
-source_file="res://assets/ui/police/pixelify_sans.woff2"
-dest_files=["res://.godot/imported/pixelify_sans.woff2-c27e230fbff59b93ff15516c0163f43f.fontdata"]
+source_file="res://assets/ui/police/nunito_gras.woff2"
+dest_files=["res://.godot/imported/nunito_gras.woff2-f6e642617afc58eb30c0e85798ee0137.fontdata"]
 
 [params]
 
 Rendering=null
-antialiasing=0
+antialiasing=1
 generate_mipmaps=false
 disable_embedded_bitmaps=true
 multichannel_signed_distance_field=false
@@ -21,10 +21,10 @@ msdf_pixel_range=8
 msdf_size=48
 allow_system_fallback=true
 force_autohinter=false
-hinting=0
-subpixel_positioning=0
+hinting=1
+subpixel_positioning=4
 keep_rounding_remainders=true
-oversampling=2.0
+oversampling=0.0
 Fallbacks=null
 fallbacks=[]
 Compress=null
