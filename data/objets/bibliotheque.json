@@ -872,7 +872,8 @@
    "categorie": "arbre",
    "espece": "acacia",
    "biomes": [
-    "desert"
+    "desert",
+    "savane"
    ],
    "plan": "jeu",
    "sprite": {
@@ -911,7 +912,8 @@
    "categorie": "arbre",
    "espece": "acacia",
    "biomes": [
-    "desert"
+    "desert",
+    "savane"
    ],
    "plan": "jeu",
    "sprite": {
@@ -950,7 +952,8 @@
    "categorie": "arbre",
    "espece": "acacia",
    "biomes": [
-    "desert"
+    "desert",
+    "savane"
    ],
    "plan": "jeu",
    "sprite": {
@@ -1069,7 +1072,8 @@
    "biomes": [
     "collines",
     "desert",
-    "foret"
+    "foret",
+    "marais"
    ],
    "plan": "jeu",
    "sprite": {
@@ -1110,7 +1114,8 @@
    "biomes": [
     "collines",
     "desert",
-    "foret"
+    "foret",
+    "marais"
    ],
    "plan": "jeu",
    "sprite": {
@@ -1149,7 +1154,8 @@
    "categorie": "arbre",
    "espece": "baobab",
    "biomes": [
-    "desert"
+    "desert",
+    "savane"
    ],
    "plan": "jeu",
    "sprite": {
@@ -1188,7 +1194,8 @@
    "categorie": "arbre",
    "espece": "baobab",
    "biomes": [
-    "desert"
+    "desert",
+    "savane"
    ],
    "plan": "jeu",
    "sprite": {
@@ -1497,12 +1504,444 @@
    }
   },
   {
+   "id": "acacia_epineux_1",
+   "nom": "acacia épineux",
+   "categorie": "arbre",
+   "espece": "acacia_epineux",
+   "biomes": [
+    "savane"
+   ],
+   "plan": "jeu",
+   "sprite": {
+    "feuille": "bibliotheque/arbre/acacia_epineux_1.png",
+    "cadre": [
+     48,
+     44
+    ],
+    "animations": {
+     "boucle": {
+      "ligne": 0,
+      "frames": 2,
+      "fps": 2
+     }
+    }
+   },
+   "action": "abattre",
+   "libelle_action": "Abattre l'acacia épineux",
+   "duree_usage": 4.2,
+   "requiert": {
+    "debloque": "abattre",
+    "message": "Il faudrait un outil tranchant."
+   },
+   "ressource": {
+    "bois": 3
+   },
+   "evenement": "arbre_abattu",
+   "epuisement": {
+    "apres_usages": 1,
+    "trace": "souche"
+   }
+  },
+  {
+   "id": "acacia_epineux_2",
+   "nom": "acacia épineux",
+   "categorie": "arbre",
+   "espece": "acacia_epineux",
+   "biomes": [
+    "savane"
+   ],
+   "plan": "jeu",
+   "sprite": {
+    "feuille": "bibliotheque/arbre/acacia_epineux_2.png",
+    "cadre": [
+     44,
+     44
+    ],
+    "animations": {
+     "boucle": {
+      "ligne": 0,
+      "frames": 2,
+      "fps": 2
+     }
+    }
+   },
+   "action": "abattre",
+   "libelle_action": "Abattre l'acacia épineux",
+   "duree_usage": 4.2,
+   "requiert": {
+    "debloque": "abattre",
+    "message": "Il faudrait un outil tranchant."
+   },
+   "ressource": {
+    "bois": 3
+   },
+   "evenement": "arbre_abattu",
+   "epuisement": {
+    "apres_usages": 1,
+    "trace": "souche"
+   }
+  },
+  {
+   "id": "kigelia_1",
+   "nom": "kigelia",
+   "categorie": "arbre",
+   "espece": "kigelia",
+   "biomes": [
+    "savane"
+   ],
+   "plan": "jeu",
+   "sprite": {
+    "feuille": "bibliotheque/arbre/kigelia_1.png",
+    "cadre": [
+     56,
+     52
+    ],
+    "animations": {
+     "boucle": {
+      "ligne": 0,
+      "frames": 2,
+      "fps": 2
+     }
+    }
+   },
+   "action": "abattre",
+   "libelle_action": "Abattre le kigelia",
+   "duree_usage": 4.6,
+   "requiert": {
+    "debloque": "abattre",
+    "message": "Il faudrait un outil tranchant."
+   },
+   "ressource": {
+    "bois": 4
+   },
+   "evenement": "arbre_abattu",
+   "epuisement": {
+    "apres_usages": 1,
+    "trace": "souche"
+   }
+  },
+  {
+   "id": "kigelia_2",
+   "nom": "kigelia",
+   "categorie": "arbre",
+   "espece": "kigelia",
+   "biomes": [
+    "savane"
+   ],
+   "plan": "jeu",
+   "sprite": {
+    "feuille": "bibliotheque/arbre/kigelia_2.png",
+    "cadre": [
+     52,
+     52
+    ],
+    "animations": {
+     "boucle": {
+      "ligne": 0,
+      "frames": 2,
+      "fps": 2
+     }
+    }
+   },
+   "action": "abattre",
+   "libelle_action": "Abattre le kigelia",
+   "duree_usage": 4.6,
+   "requiert": {
+    "debloque": "abattre",
+    "message": "Il faudrait un outil tranchant."
+   },
+   "ressource": {
+    "bois": 4
+   },
+   "evenement": "arbre_abattu",
+   "epuisement": {
+    "apres_usages": 1,
+    "trace": "souche"
+   }
+  },
+  {
+   "id": "saule_tetard_1",
+   "nom": "saule têtard",
+   "categorie": "arbre",
+   "espece": "saule_tetard",
+   "biomes": [
+    "marais",
+    "riviere"
+   ],
+   "plan": "jeu",
+   "sprite": {
+    "feuille": "bibliotheque/arbre/saule_tetard_1.png",
+    "cadre": [
+     40,
+     44
+    ],
+    "animations": {
+     "boucle": {
+      "ligne": 0,
+      "frames": 2,
+      "fps": 2
+     }
+    }
+   },
+   "action": "abattre",
+   "libelle_action": "Abattre le saule têtard",
+   "duree_usage": 4.2,
+   "requiert": {
+    "debloque": "abattre",
+    "message": "Il faudrait un outil tranchant."
+   },
+   "ressource": {
+    "bois": 3
+   },
+   "evenement": "arbre_abattu",
+   "epuisement": {
+    "apres_usages": 1,
+    "trace": "souche"
+   }
+  },
+  {
+   "id": "saule_tetard_2",
+   "nom": "saule têtard",
+   "categorie": "arbre",
+   "espece": "saule_tetard",
+   "biomes": [
+    "marais",
+    "riviere"
+   ],
+   "plan": "jeu",
+   "sprite": {
+    "feuille": "bibliotheque/arbre/saule_tetard_2.png",
+    "cadre": [
+     36,
+     44
+    ],
+    "animations": {
+     "boucle": {
+      "ligne": 0,
+      "frames": 2,
+      "fps": 2
+     }
+    }
+   },
+   "action": "abattre",
+   "libelle_action": "Abattre le saule têtard",
+   "duree_usage": 4.2,
+   "requiert": {
+    "debloque": "abattre",
+    "message": "Il faudrait un outil tranchant."
+   },
+   "ressource": {
+    "bois": 3
+   },
+   "evenement": "arbre_abattu",
+   "epuisement": {
+    "apres_usages": 1,
+    "trace": "souche"
+   }
+  },
+  {
+   "id": "cypres_chauve_2",
+   "nom": "cyprès chauve",
+   "categorie": "arbre",
+   "espece": "cypres_chauve",
+   "biomes": [
+    "marais"
+   ],
+   "plan": "jeu",
+   "sprite": {
+    "feuille": "bibliotheque/arbre/cypres_chauve_2.png",
+    "cadre": [
+     36,
+     76
+    ],
+    "animations": {
+     "boucle": {
+      "ligne": 0,
+      "frames": 2,
+      "fps": 2
+     }
+    }
+   },
+   "action": "abattre",
+   "libelle_action": "Abattre le cyprès chauve",
+   "duree_usage": 5.0,
+   "requiert": {
+    "debloque": "abattre",
+    "message": "Il faudrait un outil tranchant."
+   },
+   "ressource": {
+    "bois": 5
+   },
+   "evenement": "arbre_abattu",
+   "epuisement": {
+    "apres_usages": 1,
+    "trace": "souche"
+   }
+  },
+  {
+   "id": "aulne_glutineux_1",
+   "nom": "aulne glutineux",
+   "categorie": "arbre",
+   "espece": "aulne_glutineux",
+   "biomes": [
+    "marais"
+   ],
+   "plan": "jeu",
+   "sprite": {
+    "feuille": "bibliotheque/arbre/aulne_glutineux_1.png",
+    "cadre": [
+     44,
+     64
+    ],
+    "animations": {
+     "boucle": {
+      "ligne": 0,
+      "frames": 2,
+      "fps": 2
+     }
+    }
+   },
+   "action": "abattre",
+   "libelle_action": "Abattre l'aulne glutineux",
+   "duree_usage": 4.2,
+   "requiert": {
+    "debloque": "abattre",
+    "message": "Il faudrait un outil tranchant."
+   },
+   "ressource": {
+    "bois": 3
+   },
+   "evenement": "arbre_abattu",
+   "epuisement": {
+    "apres_usages": 1,
+    "trace": "souche"
+   }
+  },
+  {
+   "id": "aulne_glutineux_2",
+   "nom": "aulne glutineux",
+   "categorie": "arbre",
+   "espece": "aulne_glutineux",
+   "biomes": [
+    "marais"
+   ],
+   "plan": "jeu",
+   "sprite": {
+    "feuille": "bibliotheque/arbre/aulne_glutineux_2.png",
+    "cadre": [
+     40,
+     64
+    ],
+    "animations": {
+     "boucle": {
+      "ligne": 0,
+      "frames": 2,
+      "fps": 2
+     }
+    }
+   },
+   "action": "abattre",
+   "libelle_action": "Abattre l'aulne glutineux",
+   "duree_usage": 4.2,
+   "requiert": {
+    "debloque": "abattre",
+    "message": "Il faudrait un outil tranchant."
+   },
+   "ressource": {
+    "bois": 3
+   },
+   "evenement": "arbre_abattu",
+   "epuisement": {
+    "apres_usages": 1,
+    "trace": "souche"
+   }
+  },
+  {
+   "id": "epicea_nain_1",
+   "nom": "épicéa rabougri",
+   "categorie": "arbre",
+   "espece": "epicea_nain",
+   "biomes": [
+    "toundra"
+   ],
+   "plan": "jeu",
+   "sprite": {
+    "feuille": "bibliotheque/arbre/epicea_nain_1.png",
+    "cadre": [
+     24,
+     40
+    ],
+    "animations": {
+     "boucle": {
+      "ligne": 0,
+      "frames": 2,
+      "fps": 2
+     }
+    }
+   },
+   "action": "abattre",
+   "libelle_action": "Abattre l'épicéa rabougri",
+   "duree_usage": 3.8,
+   "requiert": {
+    "debloque": "abattre",
+    "message": "Il faudrait un outil tranchant."
+   },
+   "ressource": {
+    "bois": 2
+   },
+   "evenement": "arbre_abattu",
+   "epuisement": {
+    "apres_usages": 1,
+    "trace": "souche"
+   }
+  },
+  {
+   "id": "meleze_dahurie_1",
+   "nom": "mélèze de Dahurie",
+   "categorie": "arbre",
+   "espece": "meleze_dahurie",
+   "biomes": [
+    "toundra"
+   ],
+   "plan": "jeu",
+   "sprite": {
+    "feuille": "bibliotheque/arbre/meleze_dahurie_1.png",
+    "cadre": [
+     28,
+     56
+    ],
+    "animations": {
+     "boucle": {
+      "ligne": 0,
+      "frames": 2,
+      "fps": 2
+     }
+    }
+   },
+   "action": "abattre",
+   "libelle_action": "Abattre le mélèze de Dahurie",
+   "duree_usage": 4.2,
+   "requiert": {
+    "debloque": "abattre",
+    "message": "Il faudrait un outil tranchant."
+   },
+   "ressource": {
+    "bois": 3
+   },
+   "evenement": "arbre_abattu",
+   "epuisement": {
+    "apres_usages": 1,
+    "trace": "souche"
+   }
+  },
+  {
    "id": "bouleau_nain_1",
    "nom": "bouleau nain",
    "categorie": "arbre",
    "espece": "bouleau_nain",
    "biomes": [
-    "collines"
+    "collines",
+    "toundra"
    ],
    "plan": "jeu",
    "sprite": {
@@ -1541,7 +1980,8 @@
    "categorie": "arbre",
    "espece": "bouleau_nain",
    "biomes": [
-    "collines"
+    "collines",
+    "toundra"
    ],
    "plan": "jeu",
    "sprite": {
@@ -2354,6 +2794,188 @@
    },
    "action": "cueillir",
    "libelle_action": "Cueillir les fruits de l'olivier",
+   "duree_usage": 2.0,
+   "ressource": {
+    "fruits": 1
+   },
+   "evenement": "fruits_cueillis",
+   "saisons_recolte": [
+    "ete",
+    "automne"
+   ],
+   "epuisement": {
+    "apres_usages": 4,
+    "repousse_s": 360,
+    "animation_epuise": "cueilli"
+   }
+  },
+  {
+   "id": "marula_1",
+   "nom": "marula",
+   "categorie": "fruitier",
+   "espece": "marula",
+   "biomes": [
+    "savane"
+   ],
+   "plan": "jeu",
+   "sprite": {
+    "feuille": "bibliotheque/fruitier/marula_1.png",
+    "cadre": [
+     56,
+     48
+    ],
+    "animations": {
+     "boucle": {
+      "ligne": 0,
+      "frames": 2,
+      "fps": 2
+     },
+     "cueilli": {
+      "ligne": 1,
+      "frames": 2,
+      "fps": 2
+     }
+    }
+   },
+   "action": "cueillir",
+   "libelle_action": "Cueillir les fruits du marula",
+   "duree_usage": 2.0,
+   "ressource": {
+    "fruits": 1
+   },
+   "evenement": "fruits_cueillis",
+   "saisons_recolte": [
+    "ete",
+    "automne"
+   ],
+   "epuisement": {
+    "apres_usages": 4,
+    "repousse_s": 360,
+    "animation_epuise": "cueilli"
+   }
+  },
+  {
+   "id": "marula_2",
+   "nom": "marula",
+   "categorie": "fruitier",
+   "espece": "marula",
+   "biomes": [
+    "savane"
+   ],
+   "plan": "jeu",
+   "sprite": {
+    "feuille": "bibliotheque/fruitier/marula_2.png",
+    "cadre": [
+     52,
+     48
+    ],
+    "animations": {
+     "boucle": {
+      "ligne": 0,
+      "frames": 2,
+      "fps": 2
+     },
+     "cueilli": {
+      "ligne": 1,
+      "frames": 2,
+      "fps": 2
+     }
+    }
+   },
+   "action": "cueillir",
+   "libelle_action": "Cueillir les fruits du marula",
+   "duree_usage": 2.0,
+   "ressource": {
+    "fruits": 1
+   },
+   "evenement": "fruits_cueillis",
+   "saisons_recolte": [
+    "ete",
+    "automne"
+   ],
+   "epuisement": {
+    "apres_usages": 4,
+    "repousse_s": 360,
+    "animation_epuise": "cueilli"
+   }
+  },
+  {
+   "id": "jujubier_1",
+   "nom": "jujubier",
+   "categorie": "fruitier",
+   "espece": "jujubier",
+   "biomes": [
+    "desert",
+    "savane"
+   ],
+   "plan": "jeu",
+   "sprite": {
+    "feuille": "bibliotheque/fruitier/jujubier_1.png",
+    "cadre": [
+     40,
+     40
+    ],
+    "animations": {
+     "boucle": {
+      "ligne": 0,
+      "frames": 2,
+      "fps": 2
+     },
+     "cueilli": {
+      "ligne": 1,
+      "frames": 2,
+      "fps": 2
+     }
+    }
+   },
+   "action": "cueillir",
+   "libelle_action": "Cueillir les fruits du jujubier",
+   "duree_usage": 2.0,
+   "ressource": {
+    "fruits": 1
+   },
+   "evenement": "fruits_cueillis",
+   "saisons_recolte": [
+    "ete",
+    "automne"
+   ],
+   "epuisement": {
+    "apres_usages": 4,
+    "repousse_s": 360,
+    "animation_epuise": "cueilli"
+   }
+  },
+  {
+   "id": "jujubier_2",
+   "nom": "jujubier",
+   "categorie": "fruitier",
+   "espece": "jujubier",
+   "biomes": [
+    "desert",
+    "savane"
+   ],
+   "plan": "jeu",
+   "sprite": {
+    "feuille": "bibliotheque/fruitier/jujubier_2.png",
+    "cadre": [
+     36,
+     40
+    ],
+    "animations": {
+     "boucle": {
+      "ligne": 0,
+      "frames": 2,
+      "fps": 2
+     },
+     "cueilli": {
+      "ligne": 1,
+      "frames": 2,
+      "fps": 2
+     }
+    }
+   },
+   "action": "cueillir",
+   "libelle_action": "Cueillir les fruits du jujubier",
    "duree_usage": 2.0,
    "ressource": {
     "fruits": 1
@@ -3245,6 +3867,370 @@
    },
    "action": "cueillir",
    "libelle_action": "Cueillir les baies du cassissier",
+   "duree_usage": 1.5,
+   "ressource": {
+    "baies": 1
+   },
+   "evenement": "baies_cueillies",
+   "saisons_recolte": [
+    "ete",
+    "automne"
+   ],
+   "epuisement": {
+    "apres_usages": 3,
+    "repousse_s": 240,
+    "animation_epuise": "cueilli"
+   }
+  },
+  {
+   "id": "airelle_1",
+   "nom": "airelle rouge",
+   "categorie": "baies",
+   "espece": "airelle",
+   "biomes": [
+    "collines",
+    "toundra"
+   ],
+   "plan": "jeu",
+   "sprite": {
+    "feuille": "bibliotheque/baies/airelle_1.png",
+    "cadre": [
+     24,
+     12
+    ],
+    "animations": {
+     "boucle": {
+      "ligne": 0,
+      "frames": 2,
+      "fps": 2
+     },
+     "cueilli": {
+      "ligne": 1,
+      "frames": 2,
+      "fps": 2
+     }
+    }
+   },
+   "action": "cueillir",
+   "libelle_action": "Cueillir les baies de l'airelle rouge",
+   "duree_usage": 1.5,
+   "ressource": {
+    "baies": 1
+   },
+   "evenement": "baies_cueillies",
+   "saisons_recolte": [
+    "ete",
+    "automne"
+   ],
+   "epuisement": {
+    "apres_usages": 3,
+    "repousse_s": 240,
+    "animation_epuise": "cueilli"
+   }
+  },
+  {
+   "id": "airelle_2",
+   "nom": "airelle rouge",
+   "categorie": "baies",
+   "espece": "airelle",
+   "biomes": [
+    "collines",
+    "toundra"
+   ],
+   "plan": "jeu",
+   "sprite": {
+    "feuille": "bibliotheque/baies/airelle_2.png",
+    "cadre": [
+     20,
+     12
+    ],
+    "animations": {
+     "boucle": {
+      "ligne": 0,
+      "frames": 2,
+      "fps": 2
+     },
+     "cueilli": {
+      "ligne": 1,
+      "frames": 2,
+      "fps": 2
+     }
+    }
+   },
+   "action": "cueillir",
+   "libelle_action": "Cueillir les baies de l'airelle rouge",
+   "duree_usage": 1.5,
+   "ressource": {
+    "baies": 1
+   },
+   "evenement": "baies_cueillies",
+   "saisons_recolte": [
+    "ete",
+    "automne"
+   ],
+   "epuisement": {
+    "apres_usages": 3,
+    "repousse_s": 240,
+    "animation_epuise": "cueilli"
+   }
+  },
+  {
+   "id": "camarine_1",
+   "nom": "camarine noire",
+   "categorie": "baies",
+   "espece": "camarine",
+   "biomes": [
+    "toundra"
+   ],
+   "plan": "jeu",
+   "sprite": {
+    "feuille": "bibliotheque/baies/camarine_1.png",
+    "cadre": [
+     28,
+     12
+    ],
+    "animations": {
+     "boucle": {
+      "ligne": 0,
+      "frames": 2,
+      "fps": 2
+     },
+     "cueilli": {
+      "ligne": 1,
+      "frames": 2,
+      "fps": 2
+     }
+    }
+   },
+   "action": "cueillir",
+   "libelle_action": "Cueillir les baies du camarine noire",
+   "duree_usage": 1.5,
+   "ressource": {
+    "baies": 1
+   },
+   "evenement": "baies_cueillies",
+   "saisons_recolte": [
+    "ete",
+    "automne"
+   ],
+   "epuisement": {
+    "apres_usages": 3,
+    "repousse_s": 240,
+    "animation_epuise": "cueilli"
+   }
+  },
+  {
+   "id": "camarine_2",
+   "nom": "camarine noire",
+   "categorie": "baies",
+   "espece": "camarine",
+   "biomes": [
+    "toundra"
+   ],
+   "plan": "jeu",
+   "sprite": {
+    "feuille": "bibliotheque/baies/camarine_2.png",
+    "cadre": [
+     24,
+     12
+    ],
+    "animations": {
+     "boucle": {
+      "ligne": 0,
+      "frames": 2,
+      "fps": 2
+     },
+     "cueilli": {
+      "ligne": 1,
+      "frames": 2,
+      "fps": 2
+     }
+    }
+   },
+   "action": "cueillir",
+   "libelle_action": "Cueillir les baies du camarine noire",
+   "duree_usage": 1.5,
+   "ressource": {
+    "baies": 1
+   },
+   "evenement": "baies_cueillies",
+   "saisons_recolte": [
+    "ete",
+    "automne"
+   ],
+   "epuisement": {
+    "apres_usages": 3,
+    "repousse_s": 240,
+    "animation_epuise": "cueilli"
+   }
+  },
+  {
+   "id": "canneberge_1",
+   "nom": "canneberge",
+   "categorie": "baies",
+   "espece": "canneberge",
+   "biomes": [
+    "marais"
+   ],
+   "plan": "jeu",
+   "sprite": {
+    "feuille": "bibliotheque/baies/canneberge_1.png",
+    "cadre": [
+     28,
+     10
+    ],
+    "animations": {
+     "boucle": {
+      "ligne": 0,
+      "frames": 2,
+      "fps": 2
+     },
+     "cueilli": {
+      "ligne": 1,
+      "frames": 2,
+      "fps": 2
+     }
+    }
+   },
+   "action": "cueillir",
+   "libelle_action": "Cueillir les baies du canneberge",
+   "duree_usage": 1.5,
+   "ressource": {
+    "baies": 1
+   },
+   "evenement": "baies_cueillies",
+   "saisons_recolte": [
+    "ete",
+    "automne"
+   ],
+   "epuisement": {
+    "apres_usages": 3,
+    "repousse_s": 240,
+    "animation_epuise": "cueilli"
+   }
+  },
+  {
+   "id": "canneberge_2",
+   "nom": "canneberge",
+   "categorie": "baies",
+   "espece": "canneberge",
+   "biomes": [
+    "marais"
+   ],
+   "plan": "jeu",
+   "sprite": {
+    "feuille": "bibliotheque/baies/canneberge_2.png",
+    "cadre": [
+     24,
+     10
+    ],
+    "animations": {
+     "boucle": {
+      "ligne": 0,
+      "frames": 2,
+      "fps": 2
+     },
+     "cueilli": {
+      "ligne": 1,
+      "frames": 2,
+      "fps": 2
+     }
+    }
+   },
+   "action": "cueillir",
+   "libelle_action": "Cueillir les baies du canneberge",
+   "duree_usage": 1.5,
+   "ressource": {
+    "baies": 1
+   },
+   "evenement": "baies_cueillies",
+   "saisons_recolte": [
+    "ete",
+    "automne"
+   ],
+   "epuisement": {
+    "apres_usages": 3,
+    "repousse_s": 240,
+    "animation_epuise": "cueilli"
+   }
+  },
+  {
+   "id": "plaquebiere_1",
+   "nom": "plaquebière",
+   "categorie": "baies",
+   "espece": "plaquebiere",
+   "biomes": [
+    "marais",
+    "toundra"
+   ],
+   "plan": "jeu",
+   "sprite": {
+    "feuille": "bibliotheque/baies/plaquebiere_1.png",
+    "cadre": [
+     20,
+     12
+    ],
+    "animations": {
+     "boucle": {
+      "ligne": 0,
+      "frames": 2,
+      "fps": 2
+     },
+     "cueilli": {
+      "ligne": 1,
+      "frames": 2,
+      "fps": 2
+     }
+    }
+   },
+   "action": "cueillir",
+   "libelle_action": "Cueillir les baies du plaquebière",
+   "duree_usage": 1.5,
+   "ressource": {
+    "baies": 1
+   },
+   "evenement": "baies_cueillies",
+   "saisons_recolte": [
+    "ete",
+    "automne"
+   ],
+   "epuisement": {
+    "apres_usages": 3,
+    "repousse_s": 240,
+    "animation_epuise": "cueilli"
+   }
+  },
+  {
+   "id": "plaquebiere_2",
+   "nom": "plaquebière",
+   "categorie": "baies",
+   "espece": "plaquebiere",
+   "biomes": [
+    "marais",
+    "toundra"
+   ],
+   "plan": "jeu",
+   "sprite": {
+    "feuille": "bibliotheque/baies/plaquebiere_2.png",
+    "cadre": [
+     16,
+     12
+    ],
+    "animations": {
+     "boucle": {
+      "ligne": 0,
+      "frames": 2,
+      "fps": 2
+     },
+     "cueilli": {
+      "ligne": 1,
+      "frames": 2,
+      "fps": 2
+     }
+    }
+   },
+   "action": "cueillir",
+   "libelle_action": "Cueillir les baies du plaquebière",
    "duree_usage": 1.5,
    "ressource": {
     "baies": 1
@@ -4190,12 +5176,159 @@
    }
   },
   {
+   "id": "bloc_erratique_1",
+   "nom": "bloc erratique",
+   "categorie": "rocher",
+   "espece": "bloc_erratique",
+   "biomes": [
+    "toundra"
+   ],
+   "plan": "decor",
+   "sprite": {
+    "feuille": "bibliotheque/rocher/bloc_erratique_1.png",
+    "cadre": [
+     40,
+     28
+    ],
+    "animations": {
+     "statique": {
+      "ligne": 0,
+      "frames": 1,
+      "fps": 1
+     }
+    }
+   }
+  },
+  {
+   "id": "bloc_erratique_2",
+   "nom": "bloc erratique",
+   "categorie": "rocher",
+   "espece": "bloc_erratique",
+   "biomes": [
+    "toundra"
+   ],
+   "plan": "decor",
+   "sprite": {
+    "feuille": "bibliotheque/rocher/bloc_erratique_2.png",
+    "cadre": [
+     36,
+     28
+    ],
+    "animations": {
+     "statique": {
+      "ligne": 0,
+      "frames": 1,
+      "fps": 1
+     }
+    }
+   }
+  },
+  {
+   "id": "bloc_erratique_3",
+   "nom": "bloc erratique",
+   "categorie": "rocher",
+   "espece": "bloc_erratique",
+   "biomes": [
+    "toundra"
+   ],
+   "plan": "decor",
+   "sprite": {
+    "feuille": "bibliotheque/rocher/bloc_erratique_3.png",
+    "cadre": [
+     40,
+     24
+    ],
+    "animations": {
+     "statique": {
+      "ligne": 0,
+      "frames": 1,
+      "fps": 1
+     }
+    }
+   }
+  },
+  {
+   "id": "dalle_givree_1",
+   "nom": "dalle givrée",
+   "categorie": "rocher",
+   "espece": "dalle_givree",
+   "biomes": [
+    "collines",
+    "toundra"
+   ],
+   "plan": "decor",
+   "sprite": {
+    "feuille": "bibliotheque/rocher/dalle_givree_1.png",
+    "cadre": [
+     36,
+     12
+    ],
+    "animations": {
+     "statique": {
+      "ligne": 0,
+      "frames": 1,
+      "fps": 1
+     }
+    }
+   }
+  },
+  {
+   "id": "dalle_givree_2",
+   "nom": "dalle givrée",
+   "categorie": "rocher",
+   "espece": "dalle_givree",
+   "biomes": [
+    "collines",
+    "toundra"
+   ],
+   "plan": "decor",
+   "sprite": {
+    "feuille": "bibliotheque/rocher/dalle_givree_2.png",
+    "cadre": [
+     32,
+     12
+    ],
+    "animations": {
+     "statique": {
+      "ligne": 0,
+      "frames": 1,
+      "fps": 1
+     }
+    }
+   }
+  },
+  {
+   "id": "kopje_2",
+   "nom": "kopje de granit",
+   "categorie": "rocher",
+   "espece": "kopje",
+   "biomes": [
+    "savane"
+   ],
+   "plan": "decor",
+   "sprite": {
+    "feuille": "bibliotheque/rocher/kopje_2.png",
+    "cadre": [
+     40,
+     28
+    ],
+    "animations": {
+     "statique": {
+      "ligne": 0,
+      "frames": 1,
+      "fps": 1
+     }
+    }
+   }
+  },
+  {
    "id": "galets_1",
    "nom": "galets",
    "categorie": "rocher",
    "espece": "galets",
    "biomes": [
     "collines",
+    "marais",
     "riviere"
    ],
    "plan": "decor",
@@ -4221,6 +5354,7 @@
    "espece": "galets",
    "biomes": [
     "collines",
+    "marais",
     "riviere"
    ],
    "plan": "decor",
@@ -4246,6 +5380,7 @@
    "espece": "galets",
    "biomes": [
     "collines",
+    "marais",
     "riviere"
    ],
    "plan": "decor",
@@ -4625,6 +5760,7 @@
    "categorie": "herbe",
    "espece": "joncs",
    "biomes": [
+    "marais",
     "riviere"
    ],
    "plan": "decor",
@@ -4649,6 +5785,7 @@
    "categorie": "herbe",
    "espece": "joncs",
    "biomes": [
+    "marais",
     "riviere"
    ],
    "plan": "decor",
@@ -5331,6 +6468,7 @@
    "categorie": "plante_eau",
    "espece": "iris",
    "biomes": [
+    "marais",
     "riviere"
    ],
    "plan": "decor",
@@ -5355,6 +6493,7 @@
    "categorie": "plante_eau",
    "espece": "iris",
    "biomes": [
+    "marais",
     "riviere"
    ],
    "plan": "decor",
@@ -5430,6 +6569,7 @@
    "espece": "prele",
    "biomes": [
     "foret",
+    "marais",
     "riviere"
    ],
    "plan": "decor",
@@ -5455,6 +6595,7 @@
    "espece": "prele",
    "biomes": [
     "foret",
+    "marais",
     "riviere"
    ],
    "plan": "decor",
@@ -5479,6 +6620,7 @@
    "categorie": "plante_eau",
    "espece": "roseau_plumet",
    "biomes": [
+    "marais",
     "riviere"
    ],
    "plan": "decor",
@@ -5503,6 +6645,7 @@
    "categorie": "plante_eau",
    "espece": "roseau_plumet",
    "biomes": [
+    "marais",
     "riviere"
    ],
    "plan": "decor",
@@ -5522,12 +6665,402 @@
    }
   },
   {
+   "id": "herbe_savane_1",
+   "nom": "herbes dorées de savane",
+   "categorie": "herbe",
+   "espece": "herbe_savane",
+   "biomes": [
+    "savane"
+   ],
+   "plan": "decor",
+   "sprite": {
+    "feuille": "bibliotheque/herbe/herbe_savane_1.png",
+    "cadre": [
+     28,
+     24
+    ],
+    "animations": {
+     "boucle": {
+      "ligne": 0,
+      "frames": 2,
+      "fps": 2
+     }
+    }
+   }
+  },
+  {
+   "id": "herbe_savane_2",
+   "nom": "herbes dorées de savane",
+   "categorie": "herbe",
+   "espece": "herbe_savane",
+   "biomes": [
+    "savane"
+   ],
+   "plan": "decor",
+   "sprite": {
+    "feuille": "bibliotheque/herbe/herbe_savane_2.png",
+    "cadre": [
+     28,
+     24
+    ],
+    "animations": {
+     "boucle": {
+      "ligne": 0,
+      "frames": 2,
+      "fps": 2
+     }
+    }
+   }
+  },
+  {
+   "id": "herbe_savane_3",
+   "nom": "herbes dorées de savane",
+   "categorie": "herbe",
+   "espece": "herbe_savane",
+   "biomes": [
+    "savane"
+   ],
+   "plan": "decor",
+   "sprite": {
+    "feuille": "bibliotheque/herbe/herbe_savane_3.png",
+    "cadre": [
+     28,
+     24
+    ],
+    "animations": {
+     "boucle": {
+      "ligne": 0,
+      "frames": 2,
+      "fps": 2
+     }
+    }
+   }
+  },
+  {
+   "id": "herbe_elephant_1",
+   "nom": "herbe à éléphant",
+   "categorie": "herbe",
+   "espece": "herbe_elephant",
+   "biomes": [
+    "marais",
+    "savane"
+   ],
+   "plan": "decor",
+   "sprite": {
+    "feuille": "bibliotheque/herbe/herbe_elephant_1.png",
+    "cadre": [
+     28,
+     32
+    ],
+    "animations": {
+     "boucle": {
+      "ligne": 0,
+      "frames": 2,
+      "fps": 2
+     }
+    }
+   }
+  },
+  {
+   "id": "herbe_elephant_2",
+   "nom": "herbe à éléphant",
+   "categorie": "herbe",
+   "espece": "herbe_elephant",
+   "biomes": [
+    "marais",
+    "savane"
+   ],
+   "plan": "decor",
+   "sprite": {
+    "feuille": "bibliotheque/herbe/herbe_elephant_2.png",
+    "cadre": [
+     28,
+     32
+    ],
+    "animations": {
+     "boucle": {
+      "ligne": 0,
+      "frames": 2,
+      "fps": 2
+     }
+    }
+   }
+  },
+  {
+   "id": "carex_1",
+   "nom": "laîches",
+   "categorie": "herbe",
+   "espece": "carex",
+   "biomes": [
+    "marais"
+   ],
+   "plan": "decor",
+   "sprite": {
+    "feuille": "bibliotheque/herbe/carex_1.png",
+    "cadre": [
+     24,
+     16
+    ],
+    "animations": {
+     "boucle": {
+      "ligne": 0,
+      "frames": 2,
+      "fps": 2
+     }
+    }
+   }
+  },
+  {
+   "id": "carex_2",
+   "nom": "laîches",
+   "categorie": "herbe",
+   "espece": "carex",
+   "biomes": [
+    "marais"
+   ],
+   "plan": "decor",
+   "sprite": {
+    "feuille": "bibliotheque/herbe/carex_2.png",
+    "cadre": [
+     24,
+     16
+    ],
+    "animations": {
+     "boucle": {
+      "ligne": 0,
+      "frames": 2,
+      "fps": 2
+     }
+    }
+   }
+  },
+  {
+   "id": "linaigrette_1",
+   "nom": "linaigrette",
+   "categorie": "fleur",
+   "espece": "linaigrette",
+   "biomes": [
+    "marais",
+    "toundra"
+   ],
+   "plan": "decor",
+   "sprite": {
+    "feuille": "bibliotheque/fleur/linaigrette_1.png",
+    "cadre": [
+     20,
+     16
+    ],
+    "animations": {
+     "boucle": {
+      "ligne": 0,
+      "frames": 2,
+      "fps": 2
+     }
+    }
+   }
+  },
+  {
+   "id": "linaigrette_2",
+   "nom": "linaigrette",
+   "categorie": "fleur",
+   "espece": "linaigrette",
+   "biomes": [
+    "marais",
+    "toundra"
+   ],
+   "plan": "decor",
+   "sprite": {
+    "feuille": "bibliotheque/fleur/linaigrette_2.png",
+    "cadre": [
+     20,
+     16
+    ],
+    "animations": {
+     "boucle": {
+      "ligne": 0,
+      "frames": 2,
+      "fps": 2
+     }
+    }
+   }
+  },
+  {
+   "id": "mousse_toundra_1",
+   "nom": "mousses et lichens",
+   "categorie": "herbe",
+   "espece": "mousse_toundra",
+   "biomes": [
+    "toundra"
+   ],
+   "plan": "decor",
+   "sprite": {
+    "feuille": "bibliotheque/herbe/mousse_toundra_1.png",
+    "cadre": [
+     24,
+     8
+    ],
+    "animations": {
+     "boucle": {
+      "ligne": 0,
+      "frames": 2,
+      "fps": 2
+     }
+    }
+   }
+  },
+  {
+   "id": "mousse_toundra_2",
+   "nom": "mousses et lichens",
+   "categorie": "herbe",
+   "espece": "mousse_toundra",
+   "biomes": [
+    "toundra"
+   ],
+   "plan": "decor",
+   "sprite": {
+    "feuille": "bibliotheque/herbe/mousse_toundra_2.png",
+    "cadre": [
+     24,
+     8
+    ],
+    "animations": {
+     "boucle": {
+      "ligne": 0,
+      "frames": 2,
+      "fps": 2
+     }
+    }
+   }
+  },
+  {
+   "id": "saule_arctique_1",
+   "nom": "saule arctique rampant",
+   "categorie": "buisson",
+   "espece": "saule_arctique",
+   "biomes": [
+    "toundra"
+   ],
+   "plan": "decor",
+   "sprite": {
+    "feuille": "bibliotheque/buisson/saule_arctique_1.png",
+    "cadre": [
+     28,
+     12
+    ],
+    "animations": {
+     "boucle": {
+      "ligne": 0,
+      "frames": 2,
+      "fps": 2
+     }
+    }
+   }
+  },
+  {
+   "id": "saule_arctique_2",
+   "nom": "saule arctique rampant",
+   "categorie": "buisson",
+   "espece": "saule_arctique",
+   "biomes": [
+    "toundra"
+   ],
+   "plan": "decor",
+   "sprite": {
+    "feuille": "bibliotheque/buisson/saule_arctique_2.png",
+    "cadre": [
+     28,
+     12
+    ],
+    "animations": {
+     "boucle": {
+      "ligne": 0,
+      "frames": 2,
+      "fps": 2
+     }
+    }
+   }
+  },
+  {
+   "id": "pavot_arctique_1",
+   "nom": "pavot arctique",
+   "categorie": "fleur",
+   "espece": "pavot_arctique",
+   "biomes": [
+    "toundra"
+   ],
+   "plan": "decor",
+   "sprite": {
+    "feuille": "bibliotheque/fleur/pavot_arctique_1.png",
+    "cadre": [
+     12,
+     8
+    ],
+    "animations": {
+     "boucle": {
+      "ligne": 0,
+      "frames": 2,
+      "fps": 2
+     }
+    }
+   }
+  },
+  {
+   "id": "saxifrage_1",
+   "nom": "saxifrage",
+   "categorie": "fleur",
+   "espece": "saxifrage",
+   "biomes": [
+    "collines",
+    "toundra"
+   ],
+   "plan": "decor",
+   "sprite": {
+    "feuille": "bibliotheque/fleur/saxifrage_1.png",
+    "cadre": [
+     12,
+     8
+    ],
+    "animations": {
+     "boucle": {
+      "ligne": 0,
+      "frames": 2,
+      "fps": 2
+     }
+    }
+   }
+  },
+  {
+   "id": "epineux_savane_1",
+   "nom": "buisson d'épineux de savane",
+   "categorie": "buisson",
+   "espece": "epineux_savane",
+   "biomes": [
+    "savane"
+   ],
+   "plan": "decor",
+   "sprite": {
+    "feuille": "bibliotheque/buisson/epineux_savane_1.png",
+    "cadre": [
+     32,
+     20
+    ],
+    "animations": {
+     "boucle": {
+      "ligne": 0,
+      "frames": 2,
+      "fps": 2
+     }
+    }
+   }
+  },
+  {
    "id": "termitiere_1",
    "nom": "termitière",
    "categorie": "termitiere",
    "espece": "termitiere",
    "biomes": [
-    "desert"
+    "desert",
+    "savane"
    ],
    "plan": "decor",
    "sprite": {
@@ -5823,7 +7356,8 @@
    "categorie": "rocher",
    "espece": "lichen_rocher",
    "biomes": [
-    "collines"
+    "collines",
+    "toundra"
    ],
    "plan": "decor",
    "sprite": {
@@ -5847,7 +7381,8 @@
    "categorie": "rocher",
    "espece": "lichen_rocher",
    "biomes": [
-    "collines"
+    "collines",
+    "toundra"
    ],
    "plan": "decor",
    "sprite": {
@@ -5873,6 +7408,7 @@
    "biomes": [
     "collines",
     "foret",
+    "marais",
     "plaine",
     "riviere",
     "transition"
@@ -5928,6 +7464,8 @@
     "foret",
     "plaine",
     "riviere",
+    "savane",
+    "toundra",
     "transition"
    ],
    "plan": "decor",

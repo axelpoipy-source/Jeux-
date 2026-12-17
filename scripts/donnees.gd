@@ -12,7 +12,8 @@ var recettes: Array = []
 var ressources: Dictionary = {}
 var technologies: Array = []          # ordre de déclaration
 var technologies_par_id: Dictionary = {}
-var branches: Dictionary = {}          # branches de l'arbre des savoirs (data/technologies/branches.json)
+var branches: Dictionary = {}
+var ages: Array = []                   # âges du jeu, dans l'ordre (onglets de l'arbre)          # branches de l'arbre des savoirs (data/technologies/branches.json)
 var segments: Array = []
 var segments_par_id: Dictionary = {}
 var fonds: Dictionary = {}            # ciel, couches, brume
@@ -62,8 +63,10 @@ func charger() -> void:
 	technologies.clear()
 	technologies_par_id.clear()
 	branches.clear()
+	ages.clear()
 	for d in _lire_dossier("technologies"):
 		branches.merge(d.get("branches", {}))
+		ages.append_array(d.get("ages", []))
 		for t in d.get("technologies", []):
 			technologies.append(t)
 			technologies_par_id[t["id"]] = t
@@ -116,7 +119,9 @@ func _resoudre_categories() -> void:
 				if o.get("categorie", "") != e["categorie"]:
 					continue
 				var ok: bool = not o.has("biomes")
-				for b in r.get("biomes", []):
+				# « biomes_variantes » : biomes dont on prend les variantes (sinon ceux de la règle),
+				# pour qu'une transition vers la savane ne pioche que des plantes de savane
+				for b in r.get("biomes_variantes", r.get("biomes", [])):
 					if b in o.get("biomes", []):
 						ok = true
 				if ok:

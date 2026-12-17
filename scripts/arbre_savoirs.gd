@@ -16,20 +16,29 @@ var _montrees: Array = []        # ids affichés (connus ou devinés)
 var _t := 0.0
 
 
-func construire() -> void:
+var age := "prehistoire"
+
+
+func construire(age_onglet: String = "prehistoire") -> void:
+	age = age_onglet
 	_pos.clear()
 	_montrees.clear()
 	var enfants := {}
 	var racines := []
+	var techs := []
 	for t in Donnees.technologies:
+		if t.get("age", "prehistoire") == age:
+			techs.append(t)
+	for t in techs:
 		var pr: Array = t.get("prerequis", [])
-		if pr.is_empty():
+		# racine de l'onglet : pas de prérequis, ou un prérequis d'un âge précédent
+		if pr.is_empty() or Donnees.technologies_par_id[pr[0]].get("age", "") != age:
 			racines.append(t["id"])
 		else:
 			if not enfants.has(pr[0]):
 				enfants[pr[0]] = []
 			enfants[pr[0]].append(t["id"])
-	for t in Donnees.technologies:
+	for t in techs:
 		var id: String = t["id"]
 		if Technologies.etat(id) != "cachee":
 			_montrees.append(id)

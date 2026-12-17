@@ -53,6 +53,46 @@
         "terre_profonde": "nuit_2"
       },
       "climat": {}
+    },
+    "savane": {
+      "amplitude_px": 6,
+      "couleurs_sol": {
+        "herbe_claire": "sable_3",
+        "herbe": "sable_2",
+        "terre": "terre_3",
+        "terre_profonde": "terre_2"
+      },
+      "climat": {
+        "chaleur": 1
+      }
+    },
+    "marais": {
+      "amplitude_px": 3,
+      "couleurs_sol": {
+        "herbe_claire": "vegetation_2",
+        "herbe": "vegetation_1",
+        "terre": "terre_1",
+        "terre_profonde": "nuit_2"
+      },
+      "climat": {},
+      "lit": {
+        "centre_px": 300,
+        "largeur_px": 120,
+        "profondeur_px": 8,
+        "niveau_eau_px": 5
+      }
+    },
+    "toundra": {
+      "amplitude_px": 8,
+      "couleurs_sol": {
+        "herbe_claire": "ciel_4",
+        "herbe": "pierre_2",
+        "terre": "pierre_1",
+        "terre_profonde": "nuit_2"
+      },
+      "climat": {
+        "froid": 2
+      }
     }
   },
   "couleurs_sol": {

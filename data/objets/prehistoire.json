@@ -1533,6 +1533,174 @@
         "apres_usages": 2,
         "repousse_s": 600
       }
+    },
+    {
+      "id": "renne",
+      "nom": "renne",
+      "plan": "jeu",
+      "sprite": {
+        "feuille": "sprites/renne.png",
+        "cadre": [
+          32,
+          28
+        ],
+        "animations": {
+          "idle": {
+            "ligne": 0,
+            "frames": 2,
+            "fps": 2
+          },
+          "marche": {
+            "ligne": 1,
+            "frames": 2,
+            "fps": 5
+          }
+        }
+      },
+      "comportement": {
+        "type": "errer",
+        "vitesse_px_s": 14,
+        "rayon_px": 80,
+        "pause_s": [
+          1.5,
+          4.0
+        ],
+        "craintif": {
+          "alerte_px": 110,
+          "fuite_px": 70,
+          "vitesse_fuite_px_s": 95,
+          "distance_fuite": 2.5
+        }
+      },
+      "action": "chasser",
+      "libelle_action": "Chasser le renne",
+      "duree_usage": 3.5,
+      "requiert": {
+        "debloque": "chasse_distance",
+        "message": "Trop grand et trop rapide : il faudrait l'atteindre de loin."
+      },
+      "ressource": {
+        "viande_crue": 3,
+        "peau": 1,
+        "os": 1
+      },
+      "evenement": "gros_gibier_chasse",
+      "epuisement": {
+        "apres_usages": 1
+      },
+      "portee_action_px": 96
+    },
+    {
+      "id": "mammouth",
+      "nom": "mammouth laineux",
+      "plan": "jeu",
+      "sprite": {
+        "feuille": "sprites/mammouth.png",
+        "cadre": [
+          48,
+          40
+        ],
+        "animations": {
+          "idle": {
+            "ligne": 0,
+            "frames": 2,
+            "fps": 2
+          },
+          "marche": {
+            "ligne": 1,
+            "frames": 2,
+            "fps": 5
+          }
+        }
+      },
+      "comportement": {
+        "type": "errer",
+        "vitesse_px_s": 8,
+        "rayon_px": 80,
+        "pause_s": [
+          1.5,
+          4.0
+        ],
+        "craintif": {
+          "alerte_px": 90,
+          "fuite_px": 50,
+          "vitesse_fuite_px_s": 45,
+          "distance_fuite": 2.5
+        }
+      },
+      "action": "chasser",
+      "libelle_action": "Chasser le mammouth laineux",
+      "duree_usage": 3.5,
+      "requiert": {
+        "debloque": "chasse_distance",
+        "message": "Trop grand et trop rapide : il faudrait l'atteindre de loin."
+      },
+      "ressource": {
+        "viande_crue": 8,
+        "peau": 2,
+        "os": 3
+      },
+      "evenement": "gros_gibier_chasse",
+      "epuisement": {
+        "apres_usages": 1
+      },
+      "portee_action_px": 96
+    },
+    {
+      "id": "buffle",
+      "nom": "buffle",
+      "plan": "jeu",
+      "sprite": {
+        "feuille": "sprites/buffle.png",
+        "cadre": [
+          40,
+          28
+        ],
+        "animations": {
+          "idle": {
+            "ligne": 0,
+            "frames": 2,
+            "fps": 2
+          },
+          "marche": {
+            "ligne": 1,
+            "frames": 2,
+            "fps": 5
+          }
+        }
+      },
+      "comportement": {
+        "type": "errer",
+        "vitesse_px_s": 10,
+        "rayon_px": 80,
+        "pause_s": [
+          1.5,
+          4.0
+        ],
+        "craintif": {
+          "alerte_px": 80,
+          "fuite_px": 40,
+          "vitesse_fuite_px_s": 60,
+          "distance_fuite": 2.5
+        }
+      },
+      "action": "chasser",
+      "libelle_action": "Chasser le buffle",
+      "duree_usage": 3.5,
+      "requiert": {
+        "debloque": "chasse_distance",
+        "message": "Trop grand et trop rapide : il faudrait l'atteindre de loin."
+      },
+      "ressource": {
+        "viande_crue": 5,
+        "peau": 1,
+        "os": 2
+      },
+      "evenement": "gros_gibier_chasse",
+      "epuisement": {
+        "apres_usages": 1
+      },
+      "portee_action_px": 96
     }
   ],
   "personnage": {

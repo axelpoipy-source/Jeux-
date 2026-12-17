@@ -1,5 +1,5 @@
 {
-  "note": "Branches de l'arbre des savoirs : nom, pictogramme dans les bulles, couleur de la bulle maîtrisée. Les bulles se placent d'après les prérequis (premier prérequis = branche mère).",
+  "note": "Branches de l'arbre des savoirs : nom, pictogramme dans les bulles, couleur de la bulle maîtrisée. Les bulles se placent d'après les prérequis (premier prérequis = branche mère). Les âges (onglets de l'arbre) suivent docs/chronologie.md ; un âge s'ouvre quand une de ses technologies sort de l'ombre.",
   "branches": {
     "outils": {
       "nom": "Outils",
@@ -26,5 +26,42 @@
       "picto": "ui/branche_art.png",
       "couleur": "fruit_1"
     }
-  }
+  },
+  "ages": [
+    {
+      "id": "prehistoire",
+      "nom": "Préhistoire",
+      "court": "Préhist."
+    },
+    {
+      "id": "antiquite",
+      "nom": "Antiquité",
+      "court": "Antiq.",
+      "entree": "Bronze"
+    },
+    {
+      "id": "ages_intermediaires",
+      "nom": "Âges intermédiaires",
+      "court": "Médiév.",
+      "entree": "Imprimerie à caractères mobiles"
+    },
+    {
+      "id": "industriel",
+      "nom": "Révolution industrielle",
+      "court": "Indus.",
+      "entree": "Machine à vapeur"
+    },
+    {
+      "id": "moderne",
+      "nom": "Ère moderne",
+      "court": "Moderne",
+      "entree": "Électricité distribuée"
+    },
+    {
+      "id": "futurisme",
+      "nom": "Futurisme",
+      "court": "Futur",
+      "entree": "Fusée orbitale réutilisable"
+    }
+  ]
 }

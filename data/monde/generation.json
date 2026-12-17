@@ -3,7 +3,7 @@
   "segment_depart": 10,
   "biome_depart": "plaine",
   "couche_principale": "milieu",
-  "tentatives_max": 64,
+  "tentatives_max": 200,
   "pente_max_px": 10,
   "lieux_cles": [
     {

@@ -163,3 +163,15 @@ func avancement(id: String) -> float:
 	var duree := float(t["apprentissage"].get("temps_chercheur", 0))
 	total += 1.0 - (float(e["temps_restant"]) / duree if duree > 0.0 else 0.0)
 	return total / float(objectifs.size() + 1)
+
+
+
+## Un âge est ouvert quand l'une de ses technologies est sortie de l'ombre (la préhistoire l'est
+## toujours) : son onglet devient consultable dans l'arbre des savoirs.
+func age_ouvert(age: String) -> bool:
+	if not Donnees.ages.is_empty() and Donnees.ages[0]["id"] == age:
+		return true
+	for t in Donnees.technologies:
+		if t.get("age", "") == age and etat(t["id"]) != CACHEE:
+			return true
+	return false

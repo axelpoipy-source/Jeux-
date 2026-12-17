@@ -970,6 +970,438 @@
         }
       ],
       "commentaire": "Affleurements d'ocre."
+    },
+    {
+      "biomes": [
+        "savane",
+        "transition"
+      ],
+      "type": "savane",
+      "tag": "interactif",
+      "grappe": [
+        1,
+        3
+      ],
+      "etalement_px": 60,
+      "objets": [
+        {
+          "id": "silex_sol",
+          "poids": 3
+        },
+        {
+          "id": "branches_sol",
+          "poids": 3
+        },
+        {
+          "categorie": "arbre",
+          "poids": 4
+        },
+        {
+          "categorie": "fruitier",
+          "poids": 1
+        }
+      ],
+      "commentaire": "Ressources de base, plantes du biome.",
+      "biomes_variantes": [
+        "savane"
+      ]
+    },
+    {
+      "biomes": [
+        "marais",
+        "transition"
+      ],
+      "type": "marais",
+      "tag": "interactif",
+      "grappe": [
+        1,
+        3
+      ],
+      "etalement_px": 60,
+      "objets": [
+        {
+          "id": "silex_sol",
+          "poids": 3
+        },
+        {
+          "id": "branches_sol",
+          "poids": 3
+        },
+        {
+          "categorie": "arbre",
+          "poids": 4
+        },
+        {
+          "categorie": "baies",
+          "poids": 2
+        }
+      ],
+      "commentaire": "Ressources de base, plantes du biome.",
+      "biomes_variantes": [
+        "marais"
+      ]
+    },
+    {
+      "biomes": [
+        "toundra",
+        "transition"
+      ],
+      "type": "toundra",
+      "tag": "interactif",
+      "grappe": [
+        1,
+        3
+      ],
+      "etalement_px": 60,
+      "objets": [
+        {
+          "id": "silex_sol",
+          "poids": 3
+        },
+        {
+          "id": "branches_sol",
+          "poids": 3
+        },
+        {
+          "categorie": "arbre",
+          "poids": 4
+        },
+        {
+          "categorie": "baies",
+          "poids": 2
+        }
+      ],
+      "commentaire": "Ressources de base, plantes du biome.",
+      "biomes_variantes": [
+        "toundra"
+      ]
+    },
+    {
+      "biomes": [
+        "savane",
+        "transition"
+      ],
+      "type": "savane",
+      "tag": "decoratif",
+      "grappe": [
+        2,
+        4
+      ],
+      "etalement_px": 60,
+      "objets": [
+        {
+          "categorie": "herbe",
+          "poids": 5
+        },
+        {
+          "categorie": "buisson",
+          "poids": 2
+        },
+        {
+          "categorie": "rocher",
+          "poids": 1
+        },
+        {
+          "categorie": "termitiere",
+          "poids": 1
+        }
+      ],
+      "commentaire": "Savane : hautes herbes dorées, épineux, termitières.",
+      "biomes_variantes": [
+        "savane"
+      ]
+    },
+    {
+      "biomes": [
+        "marais",
+        "transition"
+      ],
+      "type": "marais",
+      "tag": "decoratif",
+      "grappe": [
+        3,
+        5
+      ],
+      "etalement_px": 60,
+      "objets": [
+        {
+          "categorie": "herbe",
+          "poids": 4
+        },
+        {
+          "categorie": "plante_eau",
+          "poids": 4
+        },
+        {
+          "categorie": "bois_mort",
+          "poids": 1
+        },
+        {
+          "categorie": "fleur",
+          "poids": 1
+        }
+      ],
+      "commentaire": "Marais : laîches, roseaux, iris, bois mort.",
+      "biomes_variantes": [
+        "marais"
+      ]
+    },
+    {
+      "biomes": [
+        "toundra",
+        "transition"
+      ],
+      "type": "toundra",
+      "tag": "decoratif",
+      "grappe": [
+        2,
+        4
+      ],
+      "etalement_px": 60,
+      "objets": [
+        {
+          "categorie": "herbe",
+          "poids": 3
+        },
+        {
+          "categorie": "buisson",
+          "poids": 2
+        },
+        {
+          "categorie": "fleur",
+          "poids": 2
+        },
+        {
+          "categorie": "rocher",
+          "poids": 2
+        }
+      ],
+      "commentaire": "Toundra : mousses, saules rampants, fleurs arctiques, blocs erratiques.",
+      "biomes_variantes": [
+        "toundra"
+      ]
+    },
+    {
+      "biomes": [
+        "savane",
+        "transition"
+      ],
+      "type": "savane",
+      "tag": "interactif",
+      "grappe": [
+        0,
+        2
+      ],
+      "etalement_px": 72,
+      "objets": [
+        {
+          "id": "gazelle",
+          "poids": 3
+        },
+        {
+          "id": "buffle",
+          "poids": 2
+        }
+      ],
+      "commentaire": "Herbivores de la savane.",
+      "biomes_variantes": [
+        "savane"
+      ]
+    },
+    {
+      "biomes": [
+        "savane",
+        "transition"
+      ],
+      "type": "savane",
+      "tag": "interactif",
+      "grappe": [
+        0,
+        1
+      ],
+      "etalement_px": 60,
+      "objets": [
+        {
+          "id": "lion_cavernes",
+          "poids": 2
+        },
+        {
+          "id": "hyene",
+          "poids": 2
+        }
+      ],
+      "commentaire": "Prédateurs de la savane.",
+      "biomes_variantes": [
+        "savane"
+      ],
+      "distance_camp_min_px": 720
+    },
+    {
+      "biomes": [
+        "savane",
+        "transition"
+      ],
+      "type": "savane",
+      "tag": "decoratif",
+      "grappe": [
+        0,
+        3
+      ],
+      "etalement_px": 30,
+      "objets": [
+        {
+          "id": "outarde",
+          "poids": 2
+        },
+        {
+          "id": "vautour",
+          "poids": 1
+        },
+        {
+          "id": "ganga",
+          "poids": 1
+        }
+      ],
+      "commentaire": "Oiseaux de la savane.",
+      "biomes_variantes": [
+        "savane"
+      ]
+    },
+    {
+      "biomes": [
+        "marais",
+        "transition"
+      ],
+      "type": "marais",
+      "tag": "decoratif",
+      "grappe": [
+        0,
+        2
+      ],
+      "etalement_px": 30,
+      "objets": [
+        {
+          "id": "heron",
+          "poids": 3
+        },
+        {
+          "id": "corbeau",
+          "poids": 1
+        }
+      ],
+      "commentaire": "Oiseaux du marais.",
+      "biomes_variantes": [
+        "marais"
+      ]
+    },
+    {
+      "biomes": [
+        "marais",
+        "transition"
+      ],
+      "type": "marais",
+      "tag": "interactif",
+      "grappe": [
+        0,
+        1
+      ],
+      "etalement_px": 60,
+      "objets": [
+        {
+          "id": "sanglier",
+          "poids": 2
+        },
+        {
+          "id": "lapin",
+          "poids": 1
+        }
+      ],
+      "commentaire": "Sangliers vautrés dans la boue.",
+      "biomes_variantes": [
+        "marais"
+      ]
+    },
+    {
+      "biomes": [
+        "toundra",
+        "transition"
+      ],
+      "type": "toundra",
+      "tag": "interactif",
+      "grappe": [
+        0,
+        2
+      ],
+      "etalement_px": 80,
+      "objets": [
+        {
+          "id": "renne",
+          "poids": 3
+        },
+        {
+          "id": "mammouth",
+          "poids": 1
+        }
+      ],
+      "commentaire": "Rennes et mammouths de la toundra.",
+      "biomes_variantes": [
+        "toundra"
+      ]
+    },
+    {
+      "biomes": [
+        "toundra",
+        "transition"
+      ],
+      "type": "toundra",
+      "tag": "interactif",
+      "grappe": [
+        0,
+        1
+      ],
+      "etalement_px": 60,
+      "objets": [
+        {
+          "id": "loup",
+          "poids": 1
+        },
+        {
+          "id": "ours",
+          "poids": 1
+        }
+      ],
+      "commentaire": "Prédateurs du grand froid.",
+      "biomes_variantes": [
+        "toundra"
+      ],
+      "distance_camp_min_px": 720
+    },
+    {
+      "biomes": [
+        "toundra",
+        "transition"
+      ],
+      "type": "toundra",
+      "tag": "decoratif",
+      "grappe": [
+        0,
+        2
+      ],
+      "etalement_px": 30,
+      "objets": [
+        {
+          "id": "choucas",
+          "poids": 1
+        },
+        {
+          "id": "perdrix",
+          "poids": 1
+        }
+      ],
+      "commentaire": "Oiseaux du froid.",
+      "biomes_variantes": [
+        "toundra"
+      ]
     }
   ],
   "cadrage": [

@@ -157,3 +157,14 @@ Prises par Claude le 2026-12-17 sur délégation d'Axel (« tu fais tout ») :
 
 - Une grotte au moins par monde, dans les escarpements des collines. Elle abrite : un niveau de froid en moins, ni pluie ni neige (`abri` dans la définition de l'objet).
 - L'explorer éclaire la « Peinture pariétale » (branche Art et croyances, après la maîtrise du feu). On ramasse de l'ocre sur les affleurements ; peindre la paroi (2 ocre, 1 bois pour le charbon) laisse une peinture permanente sur la grotte.
+
+## Onglets par âge (17/12, demande d'Axel)
+
+- L'arbre des savoirs a un onglet par âge (Préhistoire, Antiquité, Âges intermédiaires, Révolution industrielle, Ère moderne, Futurisme ; data/technologies/branches.json, clé `ages`). Un âge pas encore atteint reste grisé et indique sa technologie d'entrée.
+
+## Savane, marais, toundra (en place le 17/12)
+
+- Savane : chaleur +1, herbes dorées, acacias, baobabs, kigelias, marulas et jujubiers ; gazelles, buffles, lions, hyènes, outardes et vautours.
+- Marais : mares, laîches, roseaux, iris, cyprès chauves, aulnes et saules têtards, canneberges ; hérons, sangliers.
+- Toundra : froid +2, mousses et lichens, plaques de neige, épicéas rabougris, mélèzes, saules rampants, airelles et camarines, blocs erratiques ; rennes, mammouths, loups, ours.
+- Chaque biome s'ouvre depuis la prairie par une transition dessinée (lisière irrégulière). Les règles de peuplement de ces biomes ne piochent que les variantes du biome (`biomes_variantes`).

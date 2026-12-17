@@ -469,15 +469,45 @@ func _bouton(boite: Control, texte: String, action: Callable, actif := true) -> 
 	return b
 
 
+var _onglet_age := "prehistoire"
+
+
 func _remplir_arbre(boite: Control) -> void:
 	_titre(boite, "Savoirs")
-	if Technologies.visibles().is_empty():
+	# un onglet par âge ; les âges pas encore atteints restent fermés
+	var onglets := HBoxContainer.new()
+	onglets.add_theme_constant_override("separation", 2)
+	boite.add_child(onglets)
+	for a in Donnees.ages:
+		var b := Button.new()
+		var ouvert := Technologies.age_ouvert(a["id"])
+		b.text = a.get("court", a["nom"])
+		b.toggle_mode = true
+		b.button_pressed = a["id"] == _onglet_age
+		b.custom_minimum_size = Vector2(0, 16)
+		b.add_theme_font_size_override("font_size", 9)
+		b.focus_mode = Control.FOCUS_NONE
+		b.tooltip_text = a["nom"]
+		if not ouvert:
+			b.modulate = Donnees.couleur("pierre_1")
+		var id: String = a["id"]
+		b.pressed.connect(func(): _onglet_age = id; _remplir(null))
+		onglets.add_child(b)
+	var age: Dictionary = {}
+	for a in Donnees.ages:
+		if a["id"] == _onglet_age:
+			age = a
+	if not Technologies.age_ouvert(_onglet_age):
+		_ligne(boite, "%s : cet âge reste à découvrir." % age.get("nom", ""), "ciel_3")
+		if age.has("entree"):
+			_ligne(boite, "Il s'ouvrira avec : %s." % age["entree"], "ciel_2")
+	elif Technologies.visibles().is_empty():
 		_ligne(boite, "Rien encore. Observe, ramasse, essaie : le monde fera naître les idées.", "ciel_3")
 	else:
 		var defile := ScrollContainer.new()
 		var arbre := ScArbre.new()
-		arbre.construire()
-		defile.custom_minimum_size = Vector2(min(400, arbre.custom_minimum_size.x), min(190, arbre.custom_minimum_size.y))
+		arbre.construire(_onglet_age)
+		defile.custom_minimum_size = Vector2(min(400, arbre.custom_minimum_size.x), min(170, arbre.custom_minimum_size.y))
 		defile.add_child(arbre)
 		boite.add_child(defile)
 		arbre.bulle_touchee.connect(func(id): _ouvrir("savoir", id))

@@ -877,6 +877,182 @@ def biomes():
     sauver(img, "props/cadrage_rocher.png")
 
 
+# ---------------------------------------------------------------- biomes : savane, marais, toundra
+def fond_savane(nom, graine, img=None):
+    rng = random.Random(graine)
+    img = img or nouvelle(480, 270)
+    h1 = profil(rng, 186, 4, [(1, 0.7), (3, 0.3)], bord=186)
+    silhouette(img, h1, "ciel_3", lumiere="ciel_4")
+    # troupeau lointain et acacias en silhouette sur l'horizon
+    for _ in range(rng.randint(1, 2)):
+        hx = rng.randint(40, 420)
+        for k in range(rng.randint(4, 8)):
+            x = hx + k * rng.randint(4, 7)
+            y = h1[min(x, 479)] + 2
+            rect(img, x, y - 3, x + 3, y - 2, "ciel_2")
+            px(img, x + 4, y - 4, "ciel_2"); px(img, x, y - 1, "ciel_2"); px(img, x + 3, y - 1, "ciel_2")
+    h2 = profil(rng, 198, 3, [(2, 0.6), (7, 0.4)], bord=198)
+    for x, h in enumerate(h2):
+        for y in range(h, 270):
+            px(img, x, y, "sable_3" if y - h < 1 else "sable_2")
+    # brins d'herbe dorée : petits traits verticaux, plus denses au premier plan
+    for _ in range(1400):
+        x = rng.randint(0, 479)
+        y = rng.randint(h2[x] + 1, 269)
+        c = rng.choice(["sable_3", "sable_3", "sable_1"])
+        for k in range(1 + (y - h2[x]) // 25):
+            px(img, x, y - k, c)
+    for _ in range(rng.randint(3, 5)):
+        x = rng.randint(20, 460)
+        base = h2[x]
+        haut = rng.randint(14, 22)
+        rect(img, x, base - haut, x + 1, base, "terre_1")
+        larg = rng.randint(9, 15)
+        for k in range(-larg, larg + 1):
+            ep = 3 if abs(k) < larg - 3 else 2
+            rect(img, x + k, base - haut - 2, x + k, base - haut - 2 + ep, "vegetation_1")
+            if k % 3 == 0:
+                px(img, x + k, base - haut - 3, "vegetation_2")
+    # termitières
+    for _ in range(rng.randint(1, 3)):
+        x = rng.randint(20, 460)
+        b = h2[x] + rng.randint(4, 10)
+        for k in range(10):
+            rect(img, x - (10 - k) // 4, b - k, x + (10 - k) // 4, b - k, "terre_3")
+    sauver(img, "backgrounds/%s.png" % nom)
+
+
+def fond_marais(nom, graine, img=None):
+    rng = random.Random(graine)
+    img = img or nouvelle(480, 270)
+    h1 = profil(rng, 182, 6, [(1, 0.6), (3, 0.4)], bord=184)
+    silhouette(img, h1, "ciel_2", lumiere="ciel_3")
+    arbres_lointains(img, rng, h1, 30, "ciel_2", (3, 6))
+    h2 = profil(rng, 196, 3, [(3, 0.6), (8, 0.4)], bord=196)
+    for x, h in enumerate(h2):
+        for y in range(h, 270):
+            px(img, x, y, "vegetation_1" if y - h > 0 else "vegetation_2")
+    # mares : bandes d'eau calme avec reflets
+    for _ in range(rng.randint(3, 5)):
+        x0 = rng.randint(0, 420)
+        larg = rng.randint(30, 80)
+        y = rng.randint(202, 212)
+        for x in range(x0, min(479, x0 + larg)):
+            bord = 1 if x in (x0, x0 + larg - 1) else 0
+            rect(img, x, y + bord, x, y + 3 - bord, "eau_1")
+            if (x + y) % 5 == 0:
+                px(img, x, y + 1, "eau_2")
+    # arbres morts dressés
+    for _ in range(rng.randint(2, 4)):
+        x = rng.randint(20, 460)
+        base = h2[x] + 2
+        haut = rng.randint(18, 34)
+        rect(img, x, base - haut, x + 1, base, "pierre_1")
+        for k in range(3):
+            y = base - haut + 4 + k * 6
+            d = 1 if k % 2 else -1
+            for j in range(rng.randint(3, 7)):
+                px(img, x + d * j + (1 if d > 0 else 0), y - j // 2, "pierre_1")
+    # roseaux et massettes
+    for x in range(0, 480, 2):
+        if rng.random() < 0.45:
+            b = h2[x] + rng.randint(2, 14)
+            hh = rng.randint(5, 12)
+            for k in range(hh):
+                px(img, x, b - k, "vegetation_2" if k < hh - 1 else "vegetation_3")
+            if rng.random() < 0.15:
+                rect(img, x, b - hh - 2, x, b - hh, "terre_2")
+    sauver(img, "backgrounds/%s.png" % nom)
+
+
+def fond_toundra(nom, graine, img=None):
+    rng = random.Random(graine)
+    img = img or nouvelle(480, 270)
+    h1 = profil(rng, 172, 12, [(1, 0.5), (2, 0.3), (5, 0.2)], bord=176)
+    silhouette(img, h1, "ciel_2", lumiere="ciel_3")
+    for x, hx in enumerate(h1):
+        if hx < 172:
+            for y in range(hx, min(hx + 3 + (172 - hx) // 2, 270)):
+                px(img, x, y, "ciel_4")
+    h2 = profil(rng, 196, 5, [(2, 0.6), (5, 0.4)], bord=196)
+    for x, h in enumerate(h2):
+        for y in range(h, 270):
+            px(img, x, y, "ciel_4" if y - h < 2 else "pierre_2")
+    # mousses et lichens en taches, arbrisseaux roux, cailloux
+    for _ in range(40):
+        x = rng.randint(0, 479)
+        y = rng.randint(h2[x] + 4, 266)
+        disque(img, x, y, rng.randint(4, 12), rng.randint(1, 3), rng.choice(["vegetation_3", "vegetation_3", "terre_3", "pierre_1"]))
+    for _ in range(700):
+        x = rng.randint(0, 479)
+        y = rng.randint(h2[x] + 2, 269)
+        px(img, x, y, rng.choice(["vegetation_4", "terre_3", "pierre_1", "ciel_4"]))
+    # plaques de neige
+    for _ in range(rng.randint(5, 8)):
+        x0 = rng.randint(0, 450)
+        y = rng.randint(h2[x0] + 3, 214)
+        larg = rng.randint(10, 34)
+        for x in range(x0, min(479, x0 + larg)):
+            e = 1 if x - x0 in (0, larg - 1) else 2
+            rect(img, x, y, x, y + e, "ciel_4")
+    # épicéas nains épars
+    for _ in range(rng.randint(3, 6)):
+        x = rng.randint(10, 470)
+        base = h2[x] + rng.randint(0, 6)
+        hh = rng.randint(8, 16)
+        for k in range(hh):
+            larg = max(0, (k * 3) // hh)
+            rect(img, x - larg, base - hh + k, x + larg, base - hh + k, "vegetation_0")
+        px(img, x, base - hh - 1, "ciel_4")
+    # blocs erratiques
+    for _ in range(rng.randint(1, 3)):
+        x = rng.randint(20, 460)
+        disque(img, x, h2[x] + 4, rng.randint(4, 7), 3, "pierre_1")
+        px(img, x - 1, h2[x] + 1, "ciel_4")
+    sauver(img, "backgrounds/%s.png" % nom)
+
+
+def fond_melange(nom, gauche, droite, graine):
+    """Transition sans brume : à gauche le biome de gauche, à droite celui de droite, la limite
+    est une lisière irrégulière (colonnes mêlées, plus serrées vers chaque bord)."""
+    rng = random.Random(graine)
+    fabriques = {"prairie": fond_prairie, "savane": fond_savane, "marais": fond_marais, "toundra": fond_toundra}
+    imgs = []
+    for k, b in enumerate((gauche, droite)):
+        fabriques[b]("_tmp_%d" % k, graine + k)
+        chemin = os.path.join(ASSETS, "backgrounds/_tmp_%d.png" % k)
+        imgs.append(Image.open(chemin).convert("RGBA"))
+        os.remove(chemin)
+    img = nouvelle(480, 270)
+    # limite organique : une ligne qui ondule, puis des massifs qui couvrent la jointure au sol
+    def limite(y):
+        return 240 + 14 * math.sin(y / 9.0 + graine) + 6 * math.sin(y / 3.7)
+    for y in range(270):
+        b = limite(y)
+        for x in range(480):
+            src = imgs[1] if x > b else imgs[0]
+            img.putpixel((x, y), src.getpixel((x, y)))
+    for _ in range(14):
+        y = rng.randint(196, 262)
+        x = int(limite(y)) + rng.randint(-6, 6)
+        r = rng.randint(4, 8)
+        disque(img, x, y, r, r * 0.6, "vegetation_1")
+        disque(img, x - 1, y - 2, max(1, r - 3), max(1, (r - 3) * 0.5), "vegetation_2")
+    sauver(img, "backgrounds/%s.png" % nom)
+
+
+def biomes_2():
+    fond_savane("savane_a", 501)
+    fond_savane("savane_b", 502)
+    fond_marais("marais_a", 511)
+    fond_marais("marais_b", 512)
+    fond_toundra("toundra_a", 521)
+    fond_toundra("toundra_b", 522)
+    for b, g in (("savane", 531), ("marais", 541), ("toundra", 551)):
+        fond_melange("prairie_vers_" + b, "prairie", b, g)
+        fond_melange(b + "_vers_prairie", b, "prairie", g + 2)
+
+
 # ---------------------------------------------------------------- interface
 def interface():
     # icônes 12x12 pour les boutons tactiles
@@ -1085,6 +1261,34 @@ def predateurs():
             px(img, x0 + 8 + k, top - 1, "terre_1", ox, oy)
         px(img, hx + 1, hy - 1, "terre_1", ox, oy)
     quadrupede("sprites/hyene.png", 32, 24, 13, 6, 8, "sable_1", "terre_2", "sable_2", (5, 4), 3, 2, hyene, "terre_1")
+
+
+def faune_biomes():
+    # renne (toundra) : robe gris-brun, cou clair, bois en arc
+    def renne(img, ox, oy, hx, hy, x0, top, ligne, f):
+        for (a, b) in [(0, -1), (-1, -2), (-1, -3), (0, -4), (1, -5), (2, -5), (-2, -4), (3, -4)]:
+            px(img, hx + a + 1, hy + b, "terre_4", ox, oy)
+        rect(img, hx - 2, top - 1, hx - 1, top + 3, "ciel_4", ox, oy)
+        px(img, x0 - 1, top + 1, "ciel_4", ox, oy)
+    quadrupede("sprites/renne.png", 32, 28, 14, 6, 8, "pierre_1", "terre_1", "pierre_2", (5, 4), 4, None, renne, "terre_1")
+
+    # mammouth laineux (toundra) : énorme, bosse, défenses recourbées, trompe
+    def mammouth(img, ox, oy, hx, hy, x0, top, ligne, f):
+        rect(img, x0 + 4, top - 4, x0 + 16, top - 1, "terre_1", ox, oy)
+        rect(img, x0 + 18, top - 3, x0 + 22, top, "terre_1", ox, oy)
+        for k in range(6):
+            px(img, hx + 5, hy + 4 + k, "terre_1", ox, oy)      # trompe
+        for (a, b) in [(4, 6), (5, 7), (6, 7), (7, 6), (8, 5)]:
+            px(img, hx + a, hy + b, "ciel_4", ox, oy)            # défense
+        for k in range(0, 22, 3):
+            px(img, x0 + k, top + 11 + (k % 2), "terre_2", ox, oy)  # longs poils
+    quadrupede("sprites/mammouth.png", 48, 40, 24, 12, 10, "terre_1", "nuit_2", "terre_2", (7, 7), 0, None, mammouth, "nuit_2", 3)
+
+    # buffle (savane) : massif, sombre, cornes en casque
+    def buffle(img, ox, oy, hx, hy, x0, top, ligne, f):
+        for (a, b) in [(0, -1), (-1, -1), (-2, 0), (2, -1), (3, -1), (4, 0)]:
+            px(img, hx + a, hy + b, "pierre_2", ox, oy)
+    quadrupede("sprites/buffle.png", 40, 28, 19, 9, 7, "nuit_2", "nuit_1", "nuit_2", (6, 5), 1, 3, buffle, "nuit_1", 2)
 
 
 # ---------------------------------------------------------------- nuit
@@ -1319,4 +1523,6 @@ if __name__ == "__main__":
     predateurs()
     lointains_biomes()
     grottes()
+    biomes_2()
+    faune_biomes()
     print("Assets générés dans", ASSETS)
