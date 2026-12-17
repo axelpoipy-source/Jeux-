@@ -838,7 +838,7 @@ def poisson(P, nom, graine=10):
         # motif
         mo = s["motif"]
         import random
-        r = random.Random(graine + hash(nom) % 100)
+        r = random.Random(graine + sum(map(ord, nom)))
         if mo in ("points", "points_fins", "taches_claires"):
             for _ in range(int(L / 3)):
                 t = r.uniform(0.15, 0.85)
