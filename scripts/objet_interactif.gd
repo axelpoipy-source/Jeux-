@@ -77,6 +77,8 @@ func configurer(d: Dictionary, idx: int, x: float, m: Node) -> void:
 		sprite.frame = 0
 	if def.has("minage"):
 		Minage.preparer(self)
+		# un savoir maîtrisé peut révéler un gisement caché (le cuivre après la poterie)
+		Technologies.technologie_maitrisee.connect(_sur_maitrise_minage)
 
 
 func est_interactif() -> bool:
@@ -120,6 +122,11 @@ func verifier() -> Dictionary:
 	if not Etat.possede(cout):
 		return {"ok": false, "raison": "Il manque : " + Etat.manquants(cout)}
 	return {"ok": true, "raison": ""}
+
+
+func _sur_maitrise_minage(_id: String) -> void:
+	if not epuise:
+		Minage.apparence(self)
 
 
 ## Durée du geste : pour une roche, elle dépend de l'outil de minage.

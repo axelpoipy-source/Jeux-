@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Dessine les assets du minage : gros blocs de pierre, bloc de craie à silex, flanc rocheux,
-bois de cerf tombé, éboulis, front de taille et pictogramme de la branche « Mines ».
+bois de cerf tombé, argile, tessons, éboulis, front de taille et pictogramme de la branche « Mines ».
 
 Chaque roche existe en plusieurs veines (stérile, minerai pauvre, minerai riche) et en plusieurs
 étapes d'épuisement : une ligne de la feuille par veine, une colonne par étape. Les noms des
@@ -126,31 +126,29 @@ def masque(img, hauts, W, H, ox, oy, dessin):
 
 
 def veines_ocre(rng, W, H, riche):
-    """Veines d'oxyde de fer : bandes sinueuses (riche) ou mouchetures éparses (pauvre).
-    Renvoie {(x, y): couleur} dans le repère du cadre, identique pour toutes les étapes."""
+    """Veines d'oxyde de fer, discrètes : un mince filet rouille interrompu qui suit le pendage
+    (riche), ou quelques taches éparses (pauvre). Renvoie {(x, y): couleur}, identique pour
+    toutes les étapes."""
     pts = {}
     if riche:
-        for k in range(rng.randint(2, 3)):
-            y = rng.uniform(H * 0.35, H * 0.85)
-            ep = rng.choice((1, 2))
+        for k in range(2):
+            y = rng.uniform(H * 0.4, H * 0.85)
             br = bruit_1d(rng, 3)
+            pente = 0.12 * (1 if k % 2 else -1)
             for x in range(W):
-                yy = int(round(y + 2.2 * br(x / W) + (x - W / 2) * 0.12 * (1 if k % 2 else -1)))
-                for e in range(ep + 1):
-                    pts[(x, yy + e)] = "fruit_1"
-                pts[(x, yy - 1)] = pts.get((x, yy - 1), "fruit_2")
-            # renflements : la veine s'épaissit par endroits
+                if rng.random() < 0.35:         # filet interrompu
+                    continue
+                yy = int(round(y + 1.8 * br(x / W) + (x - W / 2) * pente))
+                pts[(x, yy)] = "fruit_1" if rng.random() < 0.55 else "terre_2"
+            # quelques épaississements
             for _ in range(2):
-                xb = rng.randint(2, W - 3)
-                yb = int(round(y + 2.2 * br(xb / W) + (xb - W / 2) * 0.12 * (1 if k % 2 else -1)))
-                for dx in (-1, 0, 1):
-                    pts[(xb + dx, yb + ep + 1)] = "fruit_1"
+                xb = rng.randint(3, W - 4)
+                yb = int(round(y + 1.8 * br(xb / W) + (xb - W / 2) * pente))
+                pts[(xb, yb + 1)] = "fruit_1"
     else:
-        for _ in range(rng.randint(7, 10)):
-            x, y = rng.randint(2, W - 3), rng.randint(int(H * 0.3), H - 3)
-            pts[(x, y)] = "fruit_1"
-            if rng.random() < 0.4:
-                pts[(x + 1, y)] = "terre_3"
+        for _ in range(rng.randint(4, 6)):
+            x, y = rng.randint(2, W - 3), rng.randint(int(H * 0.35), H - 3)
+            pts[(x, y)] = "terre_2" if rng.random() < 0.5 else "fruit_1"
     return pts
 
 
@@ -159,10 +157,10 @@ def nodules_silex(rng, W, H, riche, cortex="sable_2"):
     pts = {}
     lits = [rng.uniform(H * 0.4, H * 0.55), rng.uniform(H * 0.68, H * 0.82)] if riche else [rng.uniform(H * 0.5, H * 0.75)]
     for y in lits:
-        n = rng.randint(3, 4) if riche else rng.randint(1, 2)
+        n = rng.randint(2, 3) if riche else 1
         for i in range(n):
             x = int((i + 0.5) * W / n + rng.uniform(-2, 2))
-            l, h = (rng.randint(3, 5), 2) if riche else (rng.randint(2, 3), 2)
+            l, h = (rng.randint(2, 4), 1) if riche else (2, 1)
             yy = int(y + rng.uniform(-1.5, 1.5))
             for dx in range(-1, l + 1):
                 for dy in range(-1, h + 1):
@@ -172,6 +170,25 @@ def nodules_silex(rng, W, H, riche, cortex="sable_2"):
                     bord = dx in (-1, l) or dy in (-1, h)
                     pts[(x + dx, yy + dy)] = cortex if bord else "nuit_2"
             pts[(x, yy)] = "ciel_1"      # reflet de cassure
+    return pts
+
+
+def veines_malachite(rng, W, H, riche):
+    """Malachite, discrète : petites taches vert-bleu en grappe le long d'une fissure (riche),
+    ou quelques points isolés (pauvre)."""
+    pts = {}
+    if riche:
+        x, y = rng.randint(6, int(W * 0.4)), rng.randint(int(H * 0.4), int(H * 0.6))
+        for _ in range(9):
+            pts[(x, y)] = "eau_1" if rng.random() < 0.5 else "vegetation_3"
+            if rng.random() < 0.4:
+                pts[(x, y - 1)] = "vegetation_3"
+            x += rng.randint(1, 3)
+            y += rng.choice((0, 1, 1, 2))
+    else:
+        for _ in range(rng.randint(3, 5)):
+            x, y = rng.randint(2, int(W * 0.6)), rng.randint(int(H * 0.35), H - 3)
+            pts[(x, y)] = "eau_1" if rng.random() < 0.5 else "vegetation_3"
     return pts
 
 
@@ -256,6 +273,8 @@ def feuille_flanc():
         ("ocre_riche", lambda r: veines_ocre(r, W, H, True)),
         ("silex_pauvre", lambda r: nodules_silex(r, W, H, False, "pierre_2")),
         ("silex_riche", lambda r: nodules_silex(r, W, H, True, "pierre_2")),
+        ("malachite_pauvre", lambda r: veines_malachite(r, W, H, False)),
+        ("malachite_riche", lambda r: veines_malachite(r, W, H, True)),
     ]
     tons = ["ciel_4", "pierre_2", "pierre_1", "terre_1", "nuit_2"]
     img = nouvelle(W * etapes, H * len(lignes))
@@ -344,6 +363,28 @@ def petits():
         rect(img, x, 7 - h, x + l - 2, 7 - h, "pierre_2")
     contour(img, 0, 0, 32, 8)
     sauver(img, "props/eboulis.png")
+
+    # argile des berges : mottes lisses et humides
+    img = nouvelle(16, 8)
+    for (x0, x1, y0, c) in ((1, 6, 4, "terre_3"), (5, 11, 3, "terre_4"), (10, 14, 5, "terre_3")):
+        rect(img, x0, y0, x1, 7, c)
+        rect(img, x0, 7, x1, 7, "terre_2")
+    for (x, y) in ((3, 4), (7, 3), (8, 3), (12, 5)):
+        px(img, x, y, "eau_2")                 # reflets mouillés
+    px(img, 9, 5, "terre_2"); px(img, 4, 6, "terre_2")
+    contour(img, 0, 0, 16, 8)
+    sauver(img, "sprites/argile_berge.png")
+
+    # tessons de poterie (trace de la maîtrise) et un pot cuit au sol
+    img = nouvelle(16, 8)
+    for (pts, c) in ((((1, 6), (2, 6), (3, 6), (2, 5)), "terre_3"), (((6, 7), (7, 7), (7, 6), (8, 6), (9, 7)), "terre_2"),
+                     (((11, 6), (12, 6), (12, 5), (13, 5), (13, 6), (14, 6)), "terre_3")):
+        for (x, y) in pts:
+            px(img, x, y, c)
+    px(img, 2, 5, "terre_4"); px(img, 12, 5, "terre_4")
+    rect(img, 4, 2, 6, 5, "terre_2"); px(img, 4, 1, "terre_3"); px(img, 6, 1, "terre_3"); px(img, 5, 3, "terre_4")
+    contour(img, 0, 0, 16, 8)
+    sauver(img, "props/tessons.png")
 
     # pictogramme de la branche « Mines » : un pic
     img = nouvelle(12, 12)

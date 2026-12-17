@@ -120,6 +120,53 @@ func _jouer() -> void:
 		flanc.usages = 0
 		flanc.depuis_dict(d)
 		verifier(flanc.usages == 2 and flanc.sprite.frame == 1, "flanc entamé restauré (étape %d)" % flanc.sprite.frame)
+
+	# géologie : filons continus, zones riches ou pauvres, rareté relative proche du réel
+	var M = load("res://scripts/minage.gd")
+	var compte := {"silex": 0, "ocre": 0, "malachite": 0}
+	var par_province := {}
+	for mid in compte:
+		for sg in 3000:
+			var nf: int = M.filons(mid, sg).size()
+			compte[mid] += nf
+			if mid == "ocre":
+				par_province[sg / 6] = int(par_province.get(sg / 6, 0)) + nf
+	print("    filons sur 3000 segments : ", compte)
+	verifier(compte["silex"] > compte["ocre"] and compte["ocre"] > 10 * compte["malachite"], "silex plus commun que l'ocre, cuivre au moins 10 fois plus rare")
+	verifier(compte["malachite"] > 0, "le cuivre existe hors du filon garanti, rarement")
+	var vals: Array = par_province.values()
+	vals.sort()
+	verifier(int(vals[vals.size() - 1]) >= 4 * maxi(1, int(vals[vals.size() / 4])), "certaines zones sont bien plus riches en ocre que d'autres")
+	var f0: Dictionary = {}
+	for sg in 200:
+		var fs: Array = M.filons("ocre", sg)
+		if not fs.is_empty():
+			f0 = fs[0]
+			break
+	if not f0.is_empty():
+		var x0: float = f0["x"]
+		var demi: float = f0["demi_largeur"]
+		verifier(M.teneur_a("ocre", x0) >= float(f0["teneur"]) - 0.001, "teneur maximale au cœur du filon")
+		verifier(M.teneur_a("ocre", x0 + demi * 0.5) > 0.0 and M.teneur_a("ocre", x0 + demi * 0.5) < M.teneur_a("ocre", x0), "le filon s'appauvrit vers ses bords, des roches voisines le partagent")
+
+	# pont vers le bronze : argile et poterie, puis filon de cuivre révélé par la poterie maîtrisée
+	verifier(_premier("argile_berge") != null, "le monde contient de l'argile")
+	var cuivre: Node = _premier("flanc_cuivre")
+	verifier(cuivre != null, "le monde contient un filon de cuivre")
+	if cuivre:
+		var depart := int(root.get_node("Donnees").generation["segment_depart"])
+		verifier(abs(int(cuivre.position.x) / 480 - depart) >= 8, "le filon de cuivre est loin du départ")
+		E.inventaire.clear()
+		E.inventaire["pic_andouiller"] = 1
+		verifier(cuivre.sprite.animation == "sterile", "avant la poterie, le filon paraît stérile")
+		cuivre.agir(id_h)
+		verifier(E.quantite("malachite") == 0, "avant la poterie, on n'en tire pas de malachite")
+		T.etats["poterie"]["etat"] = "maitrisee"
+		T.technologie_maitrisee.emit("poterie")
+		verifier(cuivre.sprite.animation.begins_with("malachite_"), "la poterie maîtrisée révèle la malachite (%s)" % cuivre.sprite.animation)
+		cuivre.agir(id_h)
+		cuivre.agir(id_h)
+		verifier(E.quantite("malachite") >= 1, "le filon donne de la malachite (%d)" % E.quantite("malachite"))
 	_fin()
 
 

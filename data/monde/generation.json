@@ -106,6 +106,27 @@
       "minimum": 2,
       "rayon_segments": 6,
       "distance_min_segments": 1
+    },
+    {
+      "objet": "argile_berge",
+      "minimum": 1,
+      "rayon_segments": 4,
+      "biomes": [
+        "riviere",
+        "marais"
+      ]
+    },
+    {
+      "objet": "flanc_cuivre",
+      "minimum": 1,
+      "rayon_segments": 10,
+      "distance_min_segments": 8,
+      "biomes": [
+        "collines",
+        "desert",
+        "toundra",
+        "transition"
+      ]
     }
   ],
   "camp_libre_px": 40,

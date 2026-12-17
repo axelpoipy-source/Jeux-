@@ -1,5 +1,5 @@
 {
-  "note": "Roches à miner et matériaux de mineur. Le bloc « minage » est lu par scripts/minage.gd ; les outils, minerais et procédés sont dans data/minage.json. Une ligne de sprite par veine (sterile, <minerai>_pauvre, <minerai>_riche), une colonne par étape d'épuisement.",
+  "note": "Roches à miner et matériaux de mineur. Le bloc « minage » est lu par scripts/minage.gd ; les outils, minerais et procédés sont dans data/minage.json. Une ligne de sprite par veine (sterile, <minerai>_pauvre, <minerai>_riche), une colonne par étape d'épuisement. Un gisement sans « chance » suit la géologie du monde (data/minage.json, « geologie ») ; avec « chance » et « teneur », il est propre à l'objet (filon de cuivre du pont).",
   "objets": [
     {
       "id": "bloc_rocher",
@@ -40,11 +40,7 @@
         "gisements": [
           {
             "minerai": "ocre",
-            "chance": 0.45,
-            "teneur": [
-              0.05,
-              0.85
-            ]
+            "facteur": 0.9
           }
         ]
       },
@@ -91,12 +87,7 @@
         "minerai_par_coup": 3,
         "gisements": [
           {
-            "minerai": "silex",
-            "chance": 0.85,
-            "teneur": [
-              0.08,
-              0.9
-            ]
+            "minerai": "silex"
           }
         ]
       },
@@ -140,6 +131,16 @@
             "ligne": 4,
             "frames": 4,
             "fps": 1
+          },
+          "malachite_pauvre": {
+            "ligne": 5,
+            "frames": 4,
+            "fps": 1
+          },
+          "malachite_riche": {
+            "ligne": 6,
+            "frames": 4,
+            "fps": 1
           }
         }
       },
@@ -153,20 +154,20 @@
         "minerai_par_coup": 4,
         "gisements": [
           {
-            "minerai": "ocre",
-            "chance": 0.4,
-            "teneur": [
-              0.05,
-              0.9
-            ]
+            "minerai": "ocre"
           },
           {
             "minerai": "silex",
-            "chance": 0.35,
-            "teneur": [
-              0.08,
-              0.85
-            ]
+            "facteur": 0.7
+          },
+          {
+            "minerai": "malachite",
+            "apparait_si": {
+              "technologie": "poterie",
+              "etats": [
+                "maitrisee"
+              ]
+            }
           }
         ]
       },
@@ -202,6 +203,115 @@
       "evenement": "andouiller_ramasse",
       "epuisement": {
         "apres_usages": 1
+      }
+    },
+    {
+      "id": "flanc_cuivre",
+      "nom": "flanc de montagne",
+      "plan": "jeu",
+      "sprite": {
+        "feuille": "sprites/flanc_rocheux.png",
+        "cadre": [
+          64,
+          48
+        ],
+        "animations": {
+          "sterile": {
+            "ligne": 0,
+            "frames": 4,
+            "fps": 1
+          },
+          "ocre_pauvre": {
+            "ligne": 1,
+            "frames": 4,
+            "fps": 1
+          },
+          "ocre_riche": {
+            "ligne": 2,
+            "frames": 4,
+            "fps": 1
+          },
+          "silex_pauvre": {
+            "ligne": 3,
+            "frames": 4,
+            "fps": 1
+          },
+          "silex_riche": {
+            "ligne": 4,
+            "frames": 4,
+            "fps": 1
+          },
+          "malachite_pauvre": {
+            "ligne": 5,
+            "frames": 4,
+            "fps": 1
+          },
+          "malachite_riche": {
+            "ligne": 6,
+            "frames": 4,
+            "fps": 1
+          }
+        }
+      },
+      "action": "miner",
+      "libelle_action": "Attaquer le flanc rocheux",
+      "duree_usage": 4.0,
+      "portee_action_px": 40,
+      "evenement": "roche_minee",
+      "minage": {
+        "pierre_par_coup": 4,
+        "minerai_par_coup": 4,
+        "gisements": [
+          {
+            "minerai": "malachite",
+            "chance": 1.0,
+            "teneur": [
+              0.45,
+              0.9
+            ],
+            "apparait_si": {
+              "technologie": "poterie",
+              "etats": [
+                "maitrisee"
+              ]
+            }
+          }
+        ]
+      },
+      "epuisement": {
+        "apres_usages": 8,
+        "trace": "front_taille"
+      },
+      "commentaire": "Filon de cuivre du pont vers l'Antiquité : un flanc de montagne loin du départ, d'apparence stérile tant que la poterie n'est pas maîtrisée."
+    },
+    {
+      "id": "argile_berge",
+      "nom": "argile",
+      "plan": "jeu",
+      "sprite": {
+        "feuille": "sprites/argile_berge.png",
+        "cadre": [
+          16,
+          8
+        ],
+        "animations": {
+          "statique": {
+            "ligne": 0,
+            "frames": 1,
+            "fps": 1
+          }
+        }
+      },
+      "action": "ramasser",
+      "libelle_action": "Prendre de l'argile",
+      "duree_usage": 1.5,
+      "ressource": {
+        "argile": 1
+      },
+      "evenement": "argile_ramassee",
+      "epuisement": {
+        "apres_usages": 2,
+        "repousse_s": 600
       }
     }
   ]

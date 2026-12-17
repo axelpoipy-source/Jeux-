@@ -72,3 +72,48 @@ Machine à vapeur (Newcomen 1712, Watt 1769), métier à tisser mécanique, haut
 ## Futurisme
 
 Spéculatif mais ancré dans la recherche actuelle : lanceurs réutilisables, fusion contrôlée, habitats orbitaux, agriculture en circuit fermé, terraformation, propulsion avancée. Victoire : la colonisation d'autres planètes.
+
+## Feuille de route des minerais et matières premières
+
+Demande d'Axel (17/12) : les matières les plus utilisées du monde réel, chacune à l'âge où l'on a vraiment commencé à l'exploiter. Environ 6 000 espèces minérales sont connues ; quelques centaines sont des minerais, et celles-ci sont les plus importantes pour l'histoire. Chacune entre dans le jeu comme gisement d'une roche (`data/minage.json`) ou comme ressource récoltée, jamais avant sa date réelle. Statut : ✓ dans le jeu.
+
+| Âge du jeu | Matière (minéral) | Première exploitation réelle | Usage dans le jeu |
+|---|---|---|---|
+| Préhistoire | Silex ✓ | 2,6 Ma ; minières néolithiques vers 6,5 ka | Outils taillés, percuteur |
+| Préhistoire | Ocre (hématite, goethite) ✓ | Usage dès 300 ka ; mine de Lion Cavern vers 43 ka | Pigment, peinture |
+| Préhistoire | Obsidienne | Échanges dès 200 ka en Afrique de l'Est ; commerce néolithique | Lames très tranchantes |
+| Préhistoire | Argile | Figurines cuites vers 26 ka (Dolní Věstonice) ; poterie vers 20 ka | Poterie |
+| Préhistoire | Calcaire (chaux) | Enduits de chaux vers 12-9 ka (Göbekli Tepe, Néolithique précéramique) | Enduits, puis mortier |
+| Préhistoire | Sel (halite) | Sources salées exploitées vers 6000 AEC (Poiana Slatinei, Roumanie) | Conservation des aliments |
+| Préhistoire, fin (pont) | Cuivre (malachite, puis chalcopyrite) | Cuivre natif martelé vers 10 ka ; fonte de la malachite vers 5000 AEC | Métal, bronze |
+| Antiquité (bronze) | Étain (cassitérite) | Bronze à l'étain vers 3000 AEC | Bronze |
+| Antiquité (bronze) | Or (natif) | Orfèvrerie de Varna vers 4500 AEC | Parure, échanges |
+| Antiquité (bronze) | Plomb (galène) | Perles de galène vers 6500 AEC (Çatal Höyük) ; plomb fondu au IVe millénaire AEC | Tuyaux, poids |
+| Antiquité (bronze) | Argent (galène argentifère) | Coupellation au IVe millénaire AEC | Monnaie, parure |
+| Antiquité (bronze) | Sable siliceux (verre) | Verre en Mésopotamie vers 2500 AEC | Verre, perles |
+| Antiquité (fer) | Fer (hématite, magnétite) | Fer fondu courant vers 1200 AEC | Outils, armes |
+| Antiquité (fer) | Mercure (cinabre) | Cinabre pigment dès 7000 AEC ; mercure extrait dans l'Antiquité (Almadén) | Dorure, pigment vermillon |
+| Antiquité (fer) | Calamine (zinc) | Laiton par cémentation au Ier siècle AEC (Rome) | Laiton |
+| Antiquité | Alun | Égypte antique ; grande exploitation de Tolfa au XVe siècle | Teinture, tannage |
+| Âges intermédiaires | Charbon (houille) | Chine dès le IVe siècle AEC ; mines anglaises au XIIIe siècle | Forges, chauffage |
+| Âges intermédiaires | Soufre et salpêtre | Poudre noire en Chine au IXe siècle, en Europe au XIIIe | Poudre noire |
+| Âges intermédiaires | Zinc métal | Fonte du zinc à Zawar (Inde) vers le XIIe siècle | Laiton fin |
+| Révolution industrielle | Manganèse | Isolé en 1774 ; aciers au manganèse au XIXe siècle | Acier |
+| Révolution industrielle | Nickel | Isolé en 1751 ; exploitation industrielle au XIXe siècle | Alliages, nickelage |
+| Révolution industrielle | Chrome | Découvert en 1797 | Pigments, puis inox |
+| Révolution industrielle | Phosphate et potasse | Superphosphate dans les années 1840 ; potasse de Stassfurt en 1861 | Engrais |
+| Révolution industrielle | Pétrole | Puits de Drake en 1859 | Éclairage, puis carburant |
+| Révolution industrielle | Bauxite (aluminium) | Procédé Hall-Héroult en 1886 | Aluminium |
+| Ère moderne | Gaz naturel | Réseaux de gazoducs au XXe siècle | Énergie, chauffage |
+| Ère moderne | Tungstène (wolframite) | Filaments de lampe en 1904-1910 | Filaments, outils de coupe |
+| Ère moderne | Titane (ilménite, rutile) | Procédé Kroll dans les années 1940 | Aéronautique |
+| Ère moderne | Uranium (pechblende) | Réaction en chaîne en 1942 | Énergie nucléaire |
+| Ère moderne | Silicium pur (quartz) | Transistors au silicium dans les années 1950 | Électronique |
+| Ère moderne | Platine | Pots catalytiques en 1975 (connu depuis l'Amérique précolombienne) | Catalyse |
+| Ère moderne | Terres rares | Aimants néodyme en 1982 | Moteurs, électronique |
+| Ère moderne | Lithium et cobalt | Batterie lithium-ion commercialisée en 1991 | Batteries |
+| Futurisme | Glace d'eau lunaire et martienne | Spéculatif (recherche actuelle) | Eau, carburant de fusée |
+| Futurisme | Fer-nickel et platinoïdes d'astéroïdes | Spéculatif | Construction spatiale |
+| Futurisme | Hélium-3 lunaire | Spéculatif (fusion) | Énergie |
+
+Corrections apportées à la première liste proposée : le calcaire (chaux) appartient déjà au Néolithique ; le sable siliceux du verre remonte à l'âge du bronze ; la bauxite (1886) relève de la révolution industrielle ; lithium, cobalt, terres rares et platine sont déjà exploités à l'ère moderne, le futurisme reçoit donc les ressources spatiales ; le zinc métal est médiéval (le laiton romain passe par la calamine).
