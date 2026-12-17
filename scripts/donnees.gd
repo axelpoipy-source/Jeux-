@@ -88,7 +88,7 @@ func charger() -> void:
 		for s in d.get("segments", []):
 			segments.append(s)
 			segments_par_id[s["id"]] = s
-		for cle in ["ciel", "couches", "brume_jointure_px"]:
+		for cle in ["ciel", "nuages", "couches", "brume_jointure_px", "lisiere"]:
 			if d.has(cle):
 				fonds[cle] = d[cle]
 
