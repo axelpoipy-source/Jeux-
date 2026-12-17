@@ -450,3 +450,336 @@ def peau(P, presse=False, panneau=False):
         t.px(x, y, ton(P, fond, +1) if k % 2 else ton(P, fond, -1))
     t.img.info["fine"] = True
     return t.img
+
+
+# ---------------------------------------------------------------- ciel
+def _limite_ciel(limites, phases, i, x, W):
+    """Limite ondulée entre deux bandes du ciel, périodique sur la largeur W (raccord sans couture)."""
+    k = math.tau / W
+    return limites[i] + 5 * math.sin(x * k * 2 + phases[i]) + 2 * math.sin(x * k * 9 + phases[i + 3])
+
+
+def ciel(P, graine=3):
+    """Ciel d'aube en pixels fins (960x540), fixe : bandes de couleur aux limites ondulées et
+    soleil levant (à l'infini, il ne défile pas). Les traînées et les nuages sont sur une couche à
+    part (nuages()) qui défile lentement."""
+    import random
+    rng = random.Random(graine)
+    W, H = 480 * ECHELLE, 270 * ECHELLE
+    t = Toile(P, W, H)
+    pix = t.img.load()
+    bandes = ["ciel_1", "ciel_2", "ciel_3", "ciel_4"]
+    limites = [0, 140, 250, 330, H]
+    phases = [rng.random() * 6 for _ in range(8)]
+    for x in range(W):
+        for y in range(H):
+            bande = 0
+            for i in range(1, 4):
+                if y >= _limite_ciel(limites, phases, i, x, W):
+                    bande = i
+            pix[x, y] = P[bandes[bande]]
+    cx, cy, r = 744, 336, 28
+    t.ellipse(cx, cy, r + 2, r + 2, "ciel_3")
+    t.ellipse(cx, cy, r, r, "ciel_4")
+    t.img.info["fine"] = True
+    return t.img
+
+
+def nuages(P, graine=3):
+    """Couche de nuages (960x540, transparente, raccord sans couture à gauche et à droite) :
+    voiles d'altitude en longues traînées près des limites de couleur du ciel, et cumulus aplatis
+    modelés en quatre tons (ombre, corps, reflets du soleil levant à droite, dessous éclairé)."""
+    import random
+    rng = random.Random(graine)
+    W, H = 480 * ECHELLE, 270 * ECHELLE
+    t = Toile(P, W, H)
+    pix = t.img.load()
+    bandes = ["ciel_1", "ciel_2", "ciel_3", "ciel_4"]
+    limites = [0, 140, 250, 330, H]
+    phases = [rng.random() * 6 for _ in range(8)]
+
+    def mettre(x, y, nom):
+        if 0 <= y < H:
+            pix[x % W, y] = P[nom]
+
+    # voiles : traînées de la couleur suivante juste au-dessus de chaque limite
+    for i in range(1, 4):
+        for reste in range(3, 34, 2):
+            n = int(round(4 * (1 - reste / 34) ** 1.6))
+            for _ in range(n):
+                x0 = rng.randint(0, W)
+                longueur = rng.randint(30, 120)
+                for x in range(x0, x0 + longueur):
+                    y = int(_limite_ciel(limites, phases, i, x % W, W)) - reste
+                    mettre(x, y, bandes[i])
+                    if x0 + 8 < x < x0 + longueur - 8 and reste > 5:
+                        mettre(x, y + 1, bandes[i])
+
+    def ellipse(cx, cy, rx, ry, nom):
+        for y in range(int(cy - ry), int(cy + ry) + 1):
+            for x in range(int(cx - rx), int(cx + rx) + 1):
+                if ((x - cx) / max(rx, 0.5)) ** 2 + ((y - cy) / max(ry, 0.5)) ** 2 <= 1.0:
+                    mettre(x, y, nom)
+
+    # cumulus : bosses arrondies posées sur une base plate
+    places = []
+    for _ in range(7):
+        for _essai in range(20):
+            x0 = rng.randint(0, W)
+            y0 = rng.randint(60, 240)
+            if all(abs(y0 - py) > 26 or min(abs(x0 - px_), W - abs(x0 - px_)) > 260 for px_, py in places):
+                break
+        places.append((x0, y0))
+        l = rng.randint(90, 220)
+        bosses = []
+        x = x0
+        while x < x0 + l:
+            u = (x - x0) / l
+            rb = rng.uniform(12, 24) * (0.3 + 0.7 * math.sin(math.pi * u) ** 1.5)
+            bosses.append((x, rb))
+            x += rng.randint(10, 18)
+        haut_ciel = y0 < 150
+        corps = "ciel_2" if haut_ciel else "ciel_3"
+        ombre = "ciel_1" if haut_ciel else "ciel_2"
+        reflet = "ciel_3" if haut_ciel else "ciel_4"
+        for bx, rb in bosses:              # ombre : silhouette un peu plus large, en bas à gauche
+            ellipse(bx - 1, y0 - rb * 0.6 + 1, rb + 2, rb * 0.8 + 1, ombre)
+        for bx, rb in bosses:              # corps
+            ellipse(bx + 1, y0 - rb * 0.66, rb, rb * 0.76, corps)
+        for bx, rb in bosses:              # reflets côté soleil (à droite, en haut)
+            ellipse(bx + rb * 0.3 + 1, y0 - rb * 0.95, rb * 0.55, rb * 0.38, reflet)
+        for x in range(x0 + 3, x0 + l - 3):  # dessous plat, éclairé par le soleil bas
+            mettre(x, y0 + 1, ombre)
+            if x0 + 10 < x < x0 + l - 12:
+                mettre(x, y0 + 2, reflet if not haut_ciel else "ciel_3")
+    t.img.info["fine"] = True
+    return t.img
+
+
+# ---------------------------------------------------------------- eau en perspective
+def eau_en_perspective(img_logique, P, horizon, graine=0, berges=None):
+    """Affine un fond (taille logique) puis repeint son eau en perspective, en pixels fins :
+    - un liseré clair à l'horizon, l'eau plus claire au loin (elle reflète le ciel) ;
+    - des rides dont les rangées se resserrent vers l'horizon (espacement quadratique) et dont
+      les traits raccourcissent avec la distance : l'eau fuit vers un point de fuite ;
+    - berges (facultatif) : [(x_bas, x_horizon), ...] en unités, lignes de rive qui convergent
+      vers le point de fuite ; l'herbe est peinte au-delà de chaque rive.
+    horizon : ligne (unités) où l'eau rejoint la rive lointaine ou l'horizon de la mer."""
+    from affinage import affiner
+    import random
+    E = ECHELLE
+    rng = random.Random(graine)
+    eau = {P["eau_1"][:3], P["eau_2"][:3]}
+    W, H = img_logique.size
+    src = img_logique.load()
+    masque = [[False] * W for _ in range(H)]
+    for y in range(horizon, H):
+        for x in range(W):
+            c = src[x, y]
+            if c[3] and c[:3] in eau:
+                masque[y][x] = True
+        # écume d'origine entourée d'eau : elle est redessinée aussi
+        for x in range(1, W - 1):
+            if not masque[y][x] and src[x, y][3] and masque[y][x - 1] and (masque[y][x + 1] or src[x + 1, y][:3] == src[x, y][:3]):
+                if src[x, y][:3] in (P["ciel_4"][:3], P["ciel_3"][:3]):
+                    masque[y][x] = True
+    fine = affiner(img_logique, P, graine, grain=False).copy()
+    pix = fine.load()
+    yh, yb = horizon * E, H * E
+    hauteur = yb - yh
+    # rangées de rides : serrées au loin, espacées près de nous
+    N = 26
+    rangees = sorted({yh + 2 + int(hauteur * (k / N) ** 2) for k in range(1, N + 1)})
+    rides = set()
+    for k, y in enumerate(rangees):
+        z = (y - yh) / hauteur
+        long_ = 2 + int(26 * z)
+        ecart = long_ + 3 + int(20 * z)
+        x = rng.randint(0, ecart)
+        while x < W * E:
+            l = max(1, long_ + rng.randint(-long_ // 3, long_ // 3))
+            for dx in range(l):
+                rides.add((x + dx, y))
+                if z > 0.55 and 1 < dx < l - 2:
+                    rides.add((x + dx, y + 1))
+            x += l + ecart + rng.randint(0, ecart)
+    for y in range(yh, yb):
+        z = (y - yh) / hauteur
+        for x in range(W * E):
+            if not masque[y // E][x // E]:
+                continue
+            if y - yh < 1:
+                c = "ciel_4"
+            elif z < 0.06:
+                c = "eau_2"
+            else:
+                c = "eau_1"
+            if (x, y) in rides:
+                c = "ciel_3" if z < 0.18 and (x * 31 + y) % 5 == 0 else ("eau_1" if z < 0.06 else "eau_2")
+            pix[x, y] = P[c]
+    t = Toile(P, 1, 1)
+    t.img, t.d = fine, ImageDraw.Draw(fine)
+    if berges:
+        cx_fuite = W * E / 2
+        for (xb, xh) in berges:
+            xb, xh = xb * E, xh * E
+            gauche = xb < cx_fuite
+            pts = [(xb, yb), (xh, yh)]
+            bord = [(0, yh), (0, yb)] if gauche else [(W * E - 1, yh), (W * E - 1, yb)]
+            t.poly(pts + (bord[::-1] if not gauche else bord[::-1]) if False else [(xb, yb), (xh, yh)] + ([(0, yh), (0, yb)] if gauche else [(W * E - 1, yh), (W * E - 1, yb)]), "vegetation_1")
+            # prairie de la rive en perspective : touffes d'herbe plus petites et plus serrées au loin
+            for k in range(1, 40):
+                yk = yh + int(hauteur * (k / 40) ** 2)
+                z = (yk - yh) / hauteur
+                xr = xh + (xb - xh) * z            # x de la rive sur cette rangée
+                x = 0.0 if gauche else xr + 3
+                fin = xr - 3 if gauche else W * E
+                while x < fin:
+                    l = 1 + int(4 * z)
+                    if rng.random() < 0.55:
+                        t.rect(x, yk, x + l, yk, "vegetation_2" if rng.random() < 0.7 else "vegetation_0")
+                        if z > 0.4 and rng.random() < 0.3:
+                            t.px(x + l // 2, yk - 1, "vegetation_3")
+                    x += l + 2 + int(10 * (1 - z)) + rng.randint(0, 6)
+            # liseré de la rive, plus clair, et roseaux de plus en plus petits vers le loin
+            for k in range(0, 101):
+                s = k / 100
+                x = xb + (xh - xb) * s
+                y = yb + (yh - yb) * s
+                t.px(x, y, "vegetation_3")
+                t.px(x + (1 if gauche else -1), y, "vegetation_2")
+                if k % 4 == 0 and k < 96:
+                    h = int(2 + 12 * (1 - s))
+                    for j in range(h):
+                        t.px(x + (-1 if gauche else 1) * (2 + k % 3), y - j, "vegetation_2" if j < h - 2 else "vegetation_3")
+    fine.info["fine"] = True
+    return fine
+
+
+# ---------------------------------------------------------------- chaînes de montagnes
+# Couleurs d'un plan de montagnes selon sa distance : plus il est loin, plus il se fond dans
+# l'air (perspective atmosphérique), sans jamais devenir une silhouette d'une seule couleur.
+TEINTES_MONTAGNE = {
+    "brume": {"ombre": "ciel_2", "lumiere": "lointain_2", "ravine": "lointain_1",
+              "neige": "ciel_4", "neige_ombre": "neige_ombre", "prairie": "lointain_2",
+              "prairie_ombre": "lointain_1", "foret": "lointain_1", "foret_lumiere": "lointain_3"},
+    "loin": {"ombre": "lointain_1", "lumiere": "lointain_2", "ravine": "ciel_1",
+             "neige": "ciel_4", "neige_ombre": "neige_ombre", "prairie": "lointain_4",
+             "prairie_ombre": "lointain_3", "foret": "lointain_3", "foret_lumiere": "lointain_4"},
+    "milieu": {"ombre": "roche_ombre", "lumiere": "pierre_1", "ravine": "nuit_2",
+               "neige": "ciel_4", "neige_ombre": "neige_ombre", "prairie": "vegetation_3",
+               "prairie_ombre": "vegetation_2", "foret": "vegetation_1", "foret_lumiere": "vegetation_2"},
+    "proche": {"ombre": "pierre_1", "lumiere": "pierre_2", "ravine": "roche_ombre",
+               "neige": "ciel_4", "neige_ombre": "neige_ombre", "prairie": "vegetation_3",
+               "prairie_ombre": "vegetation_2", "foret": "vegetation_0", "foret_lumiere": "vegetation_1"},
+}
+
+
+def _hache(*v):
+    h = 2166136261
+    for a in v:
+        h = ((h ^ (int(a) & 0xFFFFFFFF)) * 16777619) & 0xFFFFFFFF
+    return h
+
+
+def plan_montagnes(t, rng, base, bord, hauteur, nb_pics, teinte, neige=0.35, prairie=0.7,
+                   foret=0.78, bas=None, fondu_bord=90, pics=None):
+    """Dessine sur la toile t (pixels fins) un plan de montagnes détaillé et renvoie son profil.
+
+    base : pied des montagnes (y fin) ; bord : hauteur aux deux extrémités (raccord entre
+    segments) ; hauteur : élévation des sommets ; neige, prairie, foret : limites de la neige,
+    des alpages et de la forêt, en fraction de la hauteur depuis le sommet. Le soleil est à droite :
+    chaque pic a une face éclairée et une face à l'ombre de part et d'autre de son arête, creusées
+    de ravines qui rayonnent depuis le sommet."""
+    W, H = t.img.size
+    bas = H if bas is None else bas
+    c = {k: t.P[v] for k, v in TEINTES_MONTAGNE[teinte].items()}
+    if pics is None:
+        pics = []
+        pas = W / nb_pics
+        for i in range(nb_pics):
+            cx = pas * (i + 0.5) + rng.uniform(-pas * 0.35, pas * 0.35)
+            pics.append(cx)
+    sommets = []
+    for cx in pics:
+        sommets.append({
+            "cx": cx, "haut": base - hauteur * rng.uniform(0.55, 1.0),
+            "pg": rng.uniform(0.55, 1.05), "pd": rng.uniform(0.55, 1.05),
+            "ph": rng.random() * 6.28, "rav": rng.uniform(2.2, 4.0)})
+    ph = [rng.random() * 6.28 for _ in range(4)]
+    prof, maitre = [], []
+    for x in range(W):
+        mieux, qui = 1e9, 0
+        for i, s in enumerate(sommets):
+            d = x - s["cx"]
+            v = s["haut"] + (s["pg"] if d < 0 else s["pd"]) * abs(d)
+            if v < mieux:
+                mieux, qui = v, i
+        # arête dentelée : petits ressauts et brèches
+        mieux += 3 * math.sin(x * 0.13 + ph[0]) + 2 * math.sin(x * 0.41 + ph[1]) + 1.2 * math.sin(x * 1.3 + ph[2])
+        mieux = min(mieux, base + 4 * math.sin(x * 0.02 + ph[3]))
+        e = min(x, W - 1 - x)
+        if e < fondu_bord:
+            k = (1 - e / fondu_bord) ** 2
+            mieux = mieux * (1 - k) + bord * k
+        prof.append(int(mieux))
+        maitre.append(qui)
+    pix = t.img.load()
+    for x in range(W):
+        y0 = max(0, prof[x])
+        s = sommets[maitre[x]]
+        hauteur_pic = max(20.0, base - s["haut"])
+        for y in range(y0, bas):
+            prof_rel = (y - s["haut"]) / hauteur_pic      # 0 au sommet, 1 au pied
+            # arête qui serpente en descendant : face éclairée à droite
+            arete = s["cx"] + 7 * math.sin((y - s["haut"]) * 0.045 + s["ph"]) * min(1.0, prof_rel * 3)
+            eclaire = x > arete
+            angle = (x - s["cx"]) / max(6.0, y - s["haut"] + 6)
+            onde = math.sin(angle * s["rav"] * 6.28 + s["ph"] + 1.4 * math.sin(y * 0.035 + angle * 3))
+            # ravines interrompues par endroits (éboulis, ressauts) au lieu de traits continus
+            coupe = _hache(int(angle * s["rav"] * 2 + 50), int(y // 9), 5) % 5 == 0
+            ravine = onde > 0.9 and not coupe
+            crete_rav = onde < -0.95 and not coupe
+            bruit = 0.06 * math.sin(x * 0.07 + ph[1]) + 0.04 * math.sin(x * 0.23 + ph[2])
+            lim_neige = neige + bruit + (0.12 if ravine else 0.0)
+            lim_prairie = prairie + bruit * 1.5
+            lim_foret = foret + bruit * 2
+            if prof_rel < lim_neige:
+                col = c["neige"] if eclaire and not ravine else c["neige_ombre"]
+                if y == y0 and not eclaire:
+                    col = c["neige"]
+            elif prof_rel < lim_prairie:
+                if ravine:
+                    col = c["ravine"]
+                elif crete_rav:
+                    col = c["lumiere"] if not eclaire else c["neige_ombre"] if prof_rel < lim_neige + 0.05 else c["lumiere"]
+                else:
+                    col = c["lumiere"] if eclaire else c["ombre"]
+                # strates de la roche et névés épars
+                if (_hache(x // 3, (y + x // 7) // 4, 7) % 41) == 0:
+                    col = c["neige_ombre"] if prof_rel < lim_neige + 0.12 else c["lumiere"]
+            elif prof_rel < lim_foret:
+                col = c["prairie"] if eclaire else c["prairie_ombre"]
+                if ravine:
+                    col = c["ombre"]
+                elif (_hache(x // 2, y // 2, 3) % 23) == 0:
+                    col = c["foret"]
+            else:
+                # forêt de conifères : petites pointes serrées, éclairées côté soleil
+                cel = 5
+                cx_ = x // cel
+                dec = _hache(cx_, 11) % 5
+                ty = (y + dec) // 6
+                pointe = (y + dec) % 6
+                dx = x - cx_ * cel - 2
+                if abs(dx) * 2 > pointe + 1 and pointe < 4:
+                    col = c["foret"]
+                else:
+                    col = c["foret_lumiere"] if dx > 0 and pointe < 5 else c["foret"]
+                if prof_rel < lim_foret + 0.04 and abs(dx) * 2 > pointe and _hache(cx_, ty) % 3:
+                    col = c["prairie"] if eclaire else c["prairie_ombre"]
+            pix[x, y] = col
+        # liseré lumineux de l'arête côté soleil
+        if 0 <= y0 < bas and x > s["cx"]:
+            pix[x, y0] = c["neige"] if (y0 - s["haut"]) / hauteur_pic < neige + 0.1 else c["lumiere"]
+    return prof

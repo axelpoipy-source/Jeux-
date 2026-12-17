@@ -1,0 +1,331 @@
+{
+  "objets": [
+    {
+      "id": "abri_branches",
+      "nom": "abri de branches",
+      "plan": "jeu",
+      "categorie": "habitat",
+      "sprite": {
+        "feuille": "sprites/abri_branches.png",
+        "cadre": [
+          56,
+          40
+        ],
+        "animations": {
+          "statique": {
+            "ligne": 0,
+            "frames": 1,
+            "fps": 1
+          }
+        }
+      },
+      "action": "entrer",
+      "libelle_action": "Entrer dans l'abri de branches",
+      "duree_usage": 0.3,
+      "portee_action_px": 4,
+      "abri": {
+        "rayon_px": 24,
+        "froid_retire": 1,
+        "meteo": true,
+        "message": "À l'abri sous les branches."
+      },
+      "batiment": {
+        "largeur_px": 48,
+        "interieur": {
+          "feuille": "sprites/abri_branches_interieur.png",
+          "cadre": [
+            56,
+            40
+          ],
+          "animations": {
+            "statique": {
+              "ligne": 0,
+              "frames": 1,
+              "fps": 1
+            }
+          }
+        },
+        "facade_transparence": 0.15,
+        "evenement_entree": "batiment_entre",
+        "postes": [
+          {
+            "objet": "couche_feuilles",
+            "x": 8
+          }
+        ]
+      }
+    },
+    {
+      "id": "tente_peaux",
+      "nom": "hutte",
+      "plan": "jeu",
+      "categorie": "habitat",
+      "sprite": {
+        "feuille": "sprites/tente_peaux.png",
+        "cadre": [
+          64,
+          48
+        ],
+        "animations": {
+          "statique": {
+            "ligne": 0,
+            "frames": 1,
+            "fps": 1
+          }
+        }
+      },
+      "action": "entrer",
+      "libelle_action": "Entrer dans la hutte",
+      "duree_usage": 0.3,
+      "portee_action_px": 4,
+      "abri": {
+        "rayon_px": 28,
+        "froid_retire": 2,
+        "meteo": true,
+        "message": "Au chaud sous les peaux."
+      },
+      "batiment": {
+        "largeur_px": 56,
+        "interieur": {
+          "feuille": "sprites/tente_peaux_interieur.png",
+          "cadre": [
+            64,
+            48
+          ],
+          "animations": {
+            "statique": {
+              "ligne": 0,
+              "frames": 1,
+              "fps": 1
+            }
+          }
+        },
+        "facade_transparence": 0.15,
+        "evenement_entree": "batiment_entre",
+        "postes": [
+          {
+            "objet": "foyer_hutte",
+            "x": -10
+          },
+          {
+            "objet": "couche_peaux",
+            "x": 12
+          }
+        ]
+      }
+    },
+    {
+      "id": "maison_torchis",
+      "nom": "maison",
+      "plan": "jeu",
+      "categorie": "habitat",
+      "sprite": {
+        "feuille": "sprites/maison_torchis.png",
+        "cadre": [
+          96,
+          64
+        ],
+        "animations": {
+          "statique": {
+            "ligne": 0,
+            "frames": 1,
+            "fps": 1
+          }
+        }
+      },
+      "action": "entrer",
+      "libelle_action": "Entrer dans la maison",
+      "duree_usage": 0.3,
+      "portee_action_px": 4,
+      "abri": {
+        "rayon_px": 44,
+        "froid_retire": 3,
+        "meteo": true,
+        "message": "Au chaud entre les murs de torchis."
+      },
+      "batiment": {
+        "largeur_px": 88,
+        "interieur": {
+          "feuille": "sprites/maison_torchis_interieur.png",
+          "cadre": [
+            96,
+            64
+          ],
+          "animations": {
+            "statique": {
+              "ligne": 0,
+              "frames": 1,
+              "fps": 1
+            }
+          }
+        },
+        "facade_transparence": 0.15,
+        "evenement_entree": "batiment_entre",
+        "postes": [
+          {
+            "objet": "foyer_hutte",
+            "x": -26
+          },
+          {
+            "objet": "etabli_taille",
+            "x": 0
+          },
+          {
+            "objet": "couche_peaux",
+            "x": 26
+          }
+        ]
+      }
+    },
+    {
+      "id": "couche_feuilles",
+      "nom": "couche de feuilles",
+      "plan": "jeu",
+      "sprite": {
+        "feuille": "sprites/couche_feuilles.png",
+        "cadre": [
+          24,
+          8
+        ],
+        "animations": {
+          "statique": {
+            "ligne": 0,
+            "frames": 1,
+            "fps": 1
+          }
+        }
+      },
+      "action": "se_reposer",
+      "libelle_action": "Se reposer",
+      "duree_usage": 3.0,
+      "effet_besoins": {
+        "sante": 10
+      },
+      "evenement": "repos_pris"
+    },
+    {
+      "id": "couche_peaux",
+      "nom": "couche de fourrures",
+      "plan": "jeu",
+      "sprite": {
+        "feuille": "sprites/couche_peaux.png",
+        "cadre": [
+          24,
+          8
+        ],
+        "animations": {
+          "statique": {
+            "ligne": 0,
+            "frames": 1,
+            "fps": 1
+          }
+        }
+      },
+      "action": "se_reposer",
+      "libelle_action": "Dormir sur les fourrures",
+      "duree_usage": 3.0,
+      "effet_besoins": {
+        "sante": 20
+      },
+      "evenement": "repos_pris"
+    },
+    {
+      "id": "foyer_hutte",
+      "nom": "foyer",
+      "plan": "jeu",
+      "categorie": "feu_camp",
+      "sprite": {
+        "feuille": "sprites/foyer_hutte.png",
+        "cadre": [
+          16,
+          16
+        ],
+        "animations": {
+          "boucle": {
+            "ligne": 0,
+            "frames": 3,
+            "fps": 6
+          }
+        }
+      },
+      "action": "se_rechauffer",
+      "libelle_action": "Se réchauffer au foyer",
+      "duree_usage": 2.0,
+      "effet_besoins": {
+        "sante": 5
+      },
+      "evenement": "foyer_attise",
+      "lumiere": {
+        "couleur": "feu_2",
+        "rayon_px": 60,
+        "energie": 0.8,
+        "scintillement": 0.1
+      }
+    },
+    {
+      "id": "etabli_taille",
+      "nom": "établi de taille",
+      "plan": "jeu",
+      "sprite": {
+        "feuille": "sprites/etabli_taille.png",
+        "cadre": [
+          24,
+          16
+        ],
+        "animations": {
+          "statique": {
+            "ligne": 0,
+            "frames": 1,
+            "fps": 1
+          }
+        }
+      },
+      "action": "tailler",
+      "libelle_action": "Tailler des éclats (1 silex)",
+      "duree_usage": 2.0,
+      "cout": {
+        "silex": 1
+      },
+      "ressource": {
+        "eclat": 2
+      },
+      "requiert": {
+        "technologie": "taille_silex",
+        "etats": [
+          "maitrisee"
+        ],
+        "message": "Il faut maîtriser la taille du silex."
+      },
+      "evenement": "eclat_taille"
+    },
+    {
+      "id": "argile_sol",
+      "nom": "argile",
+      "plan": "jeu",
+      "sprite": {
+        "feuille": "sprites/argile_sol.png",
+        "cadre": [
+          16,
+          8
+        ],
+        "animations": {
+          "statique": {
+            "ligne": 0,
+            "frames": 1,
+            "fps": 1
+          }
+        }
+      },
+      "action": "ramasser",
+      "libelle_action": "Ramasser l'argile",
+      "duree_usage": 1.0,
+      "ressource": {
+        "argile": 1
+      },
+      "evenement": "argile_ramassee",
+      "epuisement": {
+        "apres_usages": 2
+      }
+    }
+  ]
+}

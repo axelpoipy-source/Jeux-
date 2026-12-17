@@ -1,5 +1,10 @@
 {
   "ciel": "backgrounds/ciel_aube.png",
+  "nuages": {
+    "image": "backgrounds/nuages.png",
+    "defilement": 0.06,
+    "note": "Nuages et voiles sur une couche à part qui défile très lentement (le ciel et le soleil, à l'infini, restent fixes). Image sans couture à gauche et à droite."
+  },
   "couches": {
     "loin": {
       "defilement": 0.2
@@ -8,8 +13,16 @@
       "defilement": 1.0
     },
     "cadrage": {
-      "defilement": 1.25
+      "defilement": 1.25,
+      "visible": false,
+      "note_visible": "Premier plan de cadrage masqué : sur les écrans larges, ses silhouettes tombaient dans la coupe du sol et faisaient des traînées noires (retour d'Axel)."
     }
+  },
+  "lisiere": {
+    "note": "Entre deux segments de biomes différents (sans segment de transition dessiné), une bande chevauche la jointure : chaque ligne passe d'un paysage à l'autre sur une frontière sinueuse. demi_largeur_px : la bande couvre la jointure de chaque côté ; amplitude_px : écart maximal de la frontière.",
+    "demi_largeur_px": 72,
+    "amplitude_px": 30,
+    "biomes_exclus": ["transition", "ocean"]
   },
   "brume_jointure_px": 32,
   "segments": [

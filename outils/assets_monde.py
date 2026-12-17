@@ -16,6 +16,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from generer_assets import (BAYER, P, VIDE, contour, disque, fond_prairie, houppier, nouvelle, profil,  # noqa: E402
                             px, rect, sauver, silhouette, arbres_lointains)
+import art_fin  # noqa: E402
 
 
 # ---------------------------------------------------------------- fonds du plan principal
@@ -54,14 +55,8 @@ def fond_lac(nom, graine):
     silhouette(img, rive, "ciel_1", "ciel_2")
     arbres_lointains(img, rng, rive, 34, "ciel_1", (3, 7))
     _eau_lointaine(img, rng, 202, 270)
-    # rives proches : roseaux aux deux bouts (le lac occupe le milieu du segment)
-    for x in range(480):
-        if x < 24 or x > 456:
-            for y in range(200, 270):
-                px(img, x, y, "vegetation_1" if y > 201 else "vegetation_3")
-    _roseaux(img, rng, 0, 40, 206, 18)
-    _roseaux(img, rng, 440, 479, 206, 18)
-    sauver(img, "backgrounds/%s.png" % nom)
+    # l'eau fuit vers l'horizon et les deux rives convergent vers un point de fuite au centre
+    sauver(art_fin.eau_en_perspective(img, P, 202, graine, berges=[(20, 100), (460, 380)]), "backgrounds/%s.png" % nom)
 
 
 def fond_fleuve(nom, graine):
@@ -95,66 +90,35 @@ def fond_mare(nom, graine):
 
 
 def fond_montagne(nom, graine, decal):
-    """Montagne : un massif aux sommets enneigés au centre, éboulis et sapins sur les flancs.
-    Les crêtes retombent à la hauteur commune aux deux bords (raccord avec les collines)."""
+    """Montagne : deux plans de sommets dessinés en pixels fins (art_fin.plan_montagnes) avec
+    faces éclairées et à l'ombre, ravines, neige, alpages et forêts sur les pentes ; le plan du
+    fond se fond dans l'air. Les crêtes retombent aux bords (raccord avec les collines)."""
+    from generer_assets import graine_de
+    from affinage import affiner
     rng = random.Random(graine)
+    t = art_fin.Toile(P, 960, 540)
+    centre = (240 + decal) * 2
+    art_fin.plan_montagnes(t, rng, 376, 376, 190, 0, "loin", neige=0.32, prairie=0.62, foret=0.74,
+                           bas=430, fondu_bord=230, pics=[centre - 150, centre + 10, centre + 170])
+    proche_f = art_fin.plan_montagnes(t, rng, 404, 400, 100, 0, "milieu", neige=0.14, prairie=0.42,
+                                      foret=0.6, bas=430, fondu_bord=200,
+                                      pics=[centre - 2 * decal - 120, centre - 2 * decal + 60, centre - 2 * decal + 200])
+    proche = [proche_f[2 * x] // 2 for x in range(480)]
+    # sapins sombres sur les flancs bas, par-dessus (en taille logique, affinés ensuite)
     img = nouvelle(480, 270)
-
-    def massif(base, bord, hauteur, centre, largeur, freqs):
-        h = profil(rng, base, 6, freqs, bord=bord)
-        res = []
-        for x in range(480):
-            bosse = math.exp(-((x - centre) / largeur) ** 2)
-            # arête dentelée : pics et brèches irréguliers sur le haut du massif
-            dents = (math.sin(x * 0.11 + graine) * 5 + math.sin(x * 0.37 + graine * 2) * 3 + math.sin(x * 0.83) * 1.5) * bosse
-            res.append(int(h[x] - hauteur * bosse - dents))
-        return res
-
-    def roche(h, sombre, clair, ombre):
-        """Texture de la roche : couloirs d'ombre qui descendent des arêtes, strates claires."""
-        for x, hx in enumerate(h):
-            pente = h[min(x + 3, 479)] - h[max(x - 3, 0)]
-            for y in range(max(0, hx), 214):
-                d = y - hx
-                c = None
-                if pente < -3 and d < 6 and BAYER[y % 4][x % 4] < 5:
-                    c = ombre
-                elif (y * 3 + x // 9 + (x * 7919) % 5) % 17 == 0:
-                    c = clair
-                if c:
-                    px(img, x, y, c)
-
-    loin = massif(184, 188, 92, 240 + decal, 150, [(1, 0.6), (4, 0.4)])
-    silhouette(img, loin, "ciel_2", lumiere="ciel_3")
-    sommet = min(loin)
-    for x, hx in enumerate(loin):
-        # neige des sommets, en coulées sur les pentes
-        limite = sommet + 30 + int(5 * math.sin(x * 0.07) + 3 * math.sin(x * 0.23))
-        if hx < limite:
-            for y in range(hx, min(limite + 3, 270)):
-                if y < limite or BAYER[y % 4][x % 4] < 6:
-                    px(img, x, y, "ciel_4")
-    roche(loin, "ciel_1", "ciel_3", "ciel_1")
-    proche = massif(196, 200, 46, 240 - decal, 110, [(2, 0.6), (5, 0.4)])
-    silhouette(img, proche, "pierre_1", lumiere="pierre_2")
-    roche(proche, "nuit_2", "pierre_2", "nuit_2")
-    for x, hx in enumerate(proche):
-        if hx < 168:
-            prof = 3 + int(2 * math.sin(x * 0.11) + 2) + (168 - hx) // 5
-            for y in range(hx, min(hx + prof, 270)):
-                if y < hx + 2 or BAYER[y % 4][x % 4] < 11:
-                    px(img, x, y, "ciel_4" if BAYER[y % 4][x % 4] < 13 else "ciel_3")
-    # sapins sombres sur les flancs bas
     for _ in range(26):
         x = rng.randint(4, 475)
         y = proche[x] + rng.randint(2, 14)
-        if y < 184:
+        if y < 184 or y > 212:
             continue
         hauteur = rng.randint(7, 12)
         for k in range(hauteur):
             demi = (hauteur - k) // 3
             rect(img, x - demi, y - k, x + demi, y - k, "vegetation_0")
-    sauver(img, "backgrounds/%s.png" % nom)
+    chemin = "backgrounds/%s.png" % nom
+    t.img.alpha_composite(affiner(img, P, graine_de(chemin)).convert("RGBA"))
+    t.img.info["fine"] = True
+    sauver(t.img, chemin)
 
 
 def fond_ocean(nom, graine):
@@ -174,7 +138,7 @@ def fond_ocean(nom, graine):
         y = rng.randint(186, 230)
         for k in range(rng.randint(3, 9)):
             px(img, x + k, y, "ciel_4" if k % 3 else "eau_2")
-    sauver(img, "backgrounds/%s.png" % nom)
+    sauver(art_fin.eau_en_perspective(img, P, 180, graine), "backgrounds/%s.png" % nom)
 
 
 # ---------------------------------------------------------------- lointains

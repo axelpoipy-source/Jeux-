@@ -43,7 +43,7 @@
       "id": "boire",
       "rubrique": "survie",
       "titre": "Boire",
-      "texte": "L'eau des rivières et des mares étanche la soif. Va boire avant que la jauge d'eau ne soit vide : sans eau, on ne tient pas longtemps.",
+      "texte": "Touche l'eau d'une rivière, d'un lac, d'une mare ou d'une cascade pour boire. Va boire avant que la jauge d'eau ne soit vide : sans eau, on ne tient pas longtemps.",
       "declencheurs": [
         "fait:boire",
         "signal:eau_bue"
@@ -458,6 +458,35 @@
       "texte": "En montagne, l'eau chauffée par la roche profonde jaillit en fumant. Rester près d'une source chaude protège du froid.",
       "declencheurs": [
         "signal:froid_ressenti"
+      ]
+    },
+    {
+      "id": "batiments",
+      "rubrique": "survie",
+      "titre": "Entrer dans un abri",
+      "texte": "Touche un abri, une hutte ou une maison pour y entrer : le mur s'efface et tu vois l'intérieur. Couche, foyer et établi ne s'utilisent que de dedans. Dedans, on a moins froid et la pluie ne passe pas. Pour sortir, marche simplement vers l'extérieur.",
+      "declencheurs": [
+        "signal:batiment_entre",
+        "signal:abri_branches_construit"
+      ]
+    },
+    {
+      "id": "ameliorer_habitat",
+      "rubrique": "survie",
+      "titre": "Améliorer son habitat",
+      "texte": "Une hutte se construit à la place d'un abri de branches, et une maison en torchis à la place d'une hutte : place-toi près de l'ancien bâtiment avant de lancer la construction.",
+      "declencheurs": [
+        "signal:hutte_construite",
+        "signal:maison_construite"
+      ]
+    },
+    {
+      "id": "eau_salee",
+      "rubrique": "survie",
+      "titre": "L'eau de mer",
+      "texte": "La mer est salée : la boire donne encore plus soif. On boit au bord des rivières, des lacs, des mares et aux cascades.",
+      "declencheurs": [
+        "echec:boire"
       ]
     }
   ]

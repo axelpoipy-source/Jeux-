@@ -30,6 +30,8 @@ var _meteo: Node = null
 var _etats_en_attente: Dictionary = {}   # index -> état sauvegardé d'un objet pas encore chargé
 var _bords_signales: Dictionary = {}     # type d'eau -> instant du dernier signal
 var _parallaxes: Array = []           # couches suivies à la main (voir _suivre_parallaxes)
+var _lisieres: Dictionary = {}        # i -> vrai : lisière posée entre les segments i-1 et i
+var _images_art: Dictionary = {}      # chemin -> [image, image retournée] (lisières)
 
 
 func construire(d: Dictionary) -> void:
@@ -124,6 +126,12 @@ func _poser_troncon(r: Dictionary) -> Array:
 		s.position = Vector2(i * seg, 0)
 		_milieu.add_child(s)
 		noeuds.append(s)
+	# lisières : entre deux biomes, une frontière sinueuse au lieu d'une coupure droite
+	for i in range(int(r["seg_debut"]), int(r["seg_fin"]) + 1):
+		var l := _lisiere(i)
+		if l:
+			_milieu.add_child(l)
+			noeuds.append(l)
 	var sol := Node2D.new()
 	sol.set_meta("x0", x0)
 	sol.set_meta("x1", x1)
@@ -154,6 +162,69 @@ func _poser_troncon(r: Dictionary) -> Array:
 	return noeuds
 
 
+## Lisière entre les segments i-1 et i quand leurs biomes diffèrent : une bande qui chevauche la
+## jointure, où chaque ligne de pixels passe d'un paysage à l'autre sur une frontière sinueuse
+## (déterministe, tirée de la graine). Au-delà de son bord, chaque paysage se prolonge en miroir.
+## Réglages dans data/fonds (« lisiere »).
+func _lisiere(i: int) -> Sprite2D:
+	var conf: Dictionary = Donnees.fonds.get("lisiere", {})
+	if conf.is_empty() or _lisieres.has(i):
+		return null
+	var seg0 := int(desc["seg0"])
+	if i - 1 < seg0 or i >= seg0 + desc["segments"].size():
+		return null                       # le voisin n'est pas encore généré
+	var ga: Dictionary = Donnees.segments_par_id[GenerateurMonde.segment_a(desc, i - 1)]
+	var dr: Dictionary = Donnees.segments_par_id[GenerateurMonde.segment_a(desc, i)]
+	var exclus: Array = conf.get("biomes_exclus", [])
+	if ga["biome"] == dr["biome"] or ga["biome"] in exclus or dr["biome"] in exclus:
+		return null
+	_lisieres[i] = true
+	var E := Donnees.ECHELLE_ART
+	var Z := int(conf.get("demi_largeur_px", 64)) * E
+	var A := float(conf.get("amplitude_px", 40)) * E
+	var gauche: Array = _image_art(ga["image"])
+	var droite: Array = _image_art(dr["image"])
+	var Wi: int = gauche[0].get_width()
+	var H: int = gauche[0].get_height()
+	var bande := Image.create(2 * Z, H, false, Image.FORMAT_RGBA8)
+	var g := hash([desc["graine"], i, "lisiere"])
+	var p1 := float(g % 1000) / 159.0
+	var p2 := float((g / 1000) % 1000) / 159.0
+	var p3 := float((g / 1000000) % 1000) / 159.0
+	for y in H:
+		var t := float(y)
+		var b := Z + int(round(A * (0.5 * sin(t / 37.0 + p1) + 0.3 * sin(t / 9.0 + p2) + 0.2 * sin(t / 3.1 + p3))))
+		b = clampi(b, 0, 2 * Z)
+		# paysage de gauche : sa fin, puis son miroir au-delà de la jointure
+		var n := mini(b, Z)
+		if n > 0:
+			bande.blit_rect(gauche[0], Rect2i(Wi - Z, y, n, 1), Vector2i(0, y))
+		if b > Z:
+			bande.blit_rect(gauche[1], Rect2i(0, y, b - Z, 1), Vector2i(Z, y))
+		# paysage de droite : son miroir avant la jointure, puis son début
+		if b < Z:
+			bande.blit_rect(droite[1], Rect2i(Wi - Z + b, y, Z - b, 1), Vector2i(b, y))
+		var d0 := maxi(b, Z)
+		bande.blit_rect(droite[0], Rect2i(d0 - Z, y, 2 * Z - d0, 1), Vector2i(d0, y))
+	var tex := ImageTexture.create_from_image(bande)
+	tex.set_size_override(Vector2i(2 * Z / E, H / E))
+	var sp := Sprite2D.new()
+	sp.texture = tex
+	sp.centered = false
+	sp.position = Vector2(float(i) * float(desc["largeur_segment"]) - float(Z / E), 0)
+	return sp
+
+
+## Image d'un fond en résolution d'art et sa copie retournée (miroir), gardées pour les lisières.
+func _image_art(chemin: String) -> Array:
+	if not _images_art.has(chemin):
+		var img := Donnees.image_art(chemin)
+		var mir := img.duplicate()
+		mir.flip_x()
+		_images_art[chemin] = [img, mir]
+	return _images_art[chemin]
+
+
 func _ambiance() -> Dictionary:
 	return Donnees.ambiance
 
@@ -176,6 +247,20 @@ func _construire_fonds() -> void:
 	_etoiles.modulate.a = 0.0
 	ciel.add_child(_etoiles)
 	add_child(ciel)
+	# nuages : couche à part qui défile très lentement avec le paysage
+	var conf_nuages: Dictionary = Donnees.fonds.get("nuages", {})
+	if not conf_nuages.is_empty():
+		var nu := _parallaxe()
+		var v := float(conf_nuages.get("defilement", 0.05))
+		nu.scroll_scale = Vector2(v, 0)
+		nu.repeat_size = Vector2(480, 0)
+		nu.repeat_times = 3
+		nu.z_index = -29
+		var sn := Sprite2D.new()
+		sn.texture = Donnees.texture(conf_nuages["image"])
+		sn.centered = false
+		nu.add_child(sn)
+		add_child(nu)
 
 	var couches: Dictionary = Donnees.fonds.get("couches", {})
 	# couche lointaine : un fond par biome (collines, dunes, forêts au loin), posé dans le
@@ -222,6 +307,7 @@ func _construire_cadrage() -> void:
 	var p := _parallaxe()
 	p.scroll_scale = Vector2(s, 1)
 	p.z_index = 8
+	p.visible = bool(Donnees.fonds.get("couches", {}).get("cadrage", {}).get("visible", true))
 	# les éléments de cadrage restent collés au bas de l'écran, quelle que soit sa hauteur
 	var bas := Node2D.new()
 	p.add_child(bas)
@@ -443,13 +529,25 @@ func _dessiner_sol(n: Node2D) -> void:
 		var x1 := x0 + 5.0
 		var y0: float = hauteur_sol(x0)
 		var y1: float = hauteur_sol(x0 + 5.0)
-		var cols := _couleurs_sol(_biome_sol(x0), x0)
-		var herbe_claire: Color = cols[0]
-		var herbe: Color = cols[1]
-		var terre: Color = cols[2]
-		var profonde: Color = cols[3]
+		# entre deux biomes, chaque couche du sol change à un endroit différent (plus loin en
+		# profondeur, avec une ondulation) : la limite descend en biais au lieu d'une coupure droite
+		var ond := 5.0 * sin(x0 * 0.043) + 3.0 * sin(x0 * 0.17)
+		var herbe_claire: Color = _couleurs_sol(_biome_sol(x0 + ond), x0)[0]
+		var herbe: Color = _couleurs_sol(_biome_sol(x0 + ond - 4.0), x0)[1]
+		var terre: Color = _couleurs_sol(_biome_sol(x0 + ond * 1.5 - 14.0), x0)[2]
+		var profonde: Color = _couleurs_sol(_biome_sol(x0 + ond * 2.0 - 30.0), x0)[3]
 		n.draw_colored_polygon(PackedVector2Array([Vector2(x0, y0), Vector2(x1, y1), Vector2(x1, 420), Vector2(x0, 420)]), profonde)
-		n.draw_colored_polygon(PackedVector2Array([Vector2(x0, y0), Vector2(x1, y1), Vector2(x1, y1 + 22), Vector2(x0, y0 + 22)]), terre)
+		# sous l'herbe, la limite entre deux sols descend en biais par paliers (jamais une coupure
+		# verticale) : chaque tranche de profondeur prend le biome un peu plus loin
+		for k in 8:
+			var dy := 22.0 + 7.0 * k
+			var cp: Color = _couleurs_sol(_biome_sol(x0 + ond * 2.0 - 16.0 - 4.0 * k), x0)[3]
+			if cp != profonde:
+				n.draw_colored_polygon(PackedVector2Array([Vector2(x0, y0 + dy), Vector2(x1, y1 + dy), Vector2(x1, y1 + dy + 7.0), Vector2(x0, y0 + dy + 7.0)]), cp)
+		for k in 4:
+			var ct: Color = _couleurs_sol(_biome_sol(x0 + ond * 1.5 - 4.0 - 3.0 * k), x0)[2]
+			var d0 := 5.5 * k
+			n.draw_colored_polygon(PackedVector2Array([Vector2(x0, y0 + d0), Vector2(x1, y1 + d0), Vector2(x1, y1 + d0 + 5.5), Vector2(x0, y0 + d0 + 5.5)]), ct)
 		n.draw_colored_polygon(PackedVector2Array([Vector2(x0, y0), Vector2(x1, y1), Vector2(x1, y1 + 4), Vector2(x0, y0 + 4)]), herbe)
 		n.draw_colored_polygon(PackedVector2Array([Vector2(x0, y0), Vector2(x1, y1), Vector2(x1, y1 + 1), Vector2(x0, y0 + 1)]), herbe_claire)
 		# détails au pixel d'écran (demi-unité, Donnees.ECHELLE_ART) : brins d'herbe sur la crête,
@@ -477,6 +575,85 @@ func _dessiner_sol(n: Node2D) -> void:
 		elif v == 3:
 			n.draw_rect(Rect2(x0 + 0.5, y + 26, 1, 0.5), terre)
 		x0 += 4.0
+	_dessiner_sous_sol(n, xa, xb)
+
+
+## Vie du sous-sol (data/biomes, « sous_sol ») : vers de terre, galeries de taupe avec taupinière et
+## parfois la taupe, cailloux. Dessinée après toute la terre, au pixel d'écran (demi-unité).
+func _dessiner_sous_sol(n: Node2D, xa: float, xb: float) -> void:
+	var ss: Dictionary = Donnees.biomes.get("sous_sol", {})
+	if ss.is_empty():
+		return
+	var cc: Dictionary = ss["couleurs"]
+	var col := func(nom: String) -> Color: return Donnees.couleur(cc[nom])
+	var sans_taupe: Array = ss.get("biomes_sans_taupe", [])
+	var x0 := xa
+	while x0 < xb:
+		var y0 := hauteur_sol(x0)
+		var g := hash([desc["graine"], int(x0), "sous_sol"])
+		var r1 := float(g % 10000) / 10000.0
+		var r2 := float((g / 10000) % 10000) / 10000.0
+		var eau := false
+		for e in desc.get("eaux", []):
+			if x0 >= float(e["x0"]) - 8.0 and x0 <= float(e["x1"]) + 8.0:
+				eau = true
+		if eau:
+			x0 += 4.0
+			continue
+		if r1 < float(ss["ver_chance"]):
+			# ver de terre : corps annelé qui ondule, à faible profondeur
+			var yv: float = round((y0 + 7.0 + r2 * 10.0) * 2.0) / 2.0
+			for k in 6:
+				var dy := 0.5 * float(int(round(sin(float(k) * 1.3 + r2 * 6.0))))
+				n.draw_rect(Rect2(x0 + 0.5 * k, yv + dy, 0.5, 0.5), col.call("ver") if k % 2 else col.call("ver_ombre"))
+		elif r1 < float(ss["ver_chance"]) + float(ss["caillou_chance"]):
+			# caillou : galet aplati, éclairé par-dessus
+			var yc: float = round((y0 + 10.0 + r2 * 40.0) * 2.0) / 2.0
+			var lc: float = 1.0 + floor(r2 * 3.0) * 0.5
+			n.draw_rect(Rect2(x0, yc, lc + 0.5, 1.0), col.call("caillou"))
+			n.draw_rect(Rect2(x0 + 0.5, yc - 0.5, lc - 0.5, 0.5), col.call("caillou_clair"))
+		elif r1 > 1.0 - float(ss["galerie_chance"]) and not (_biome_sol(x0) in sans_taupe):
+			_dessiner_galerie(n, x0, y0, r2, col, float(ss["taupe_dans_galerie"]))
+		x0 += 4.0
+
+
+## Galerie de taupe : un puits depuis la taupinière, puis un tunnel qui serpente à l'horizontale.
+func _dessiner_galerie(n: Node2D, x0: float, y0: float, r: float, col: Callable, chance_taupe: float) -> void:
+	var fond: Color = col.call("galerie_fond")
+	var bord: Color = col.call("galerie")
+	# taupinière : petit monticule de terre fraîche sur la surface
+	var t: Color = _couleurs_sol(_biome_sol(x0), x0)[2]
+	for k in 7:
+		var h := 0.5 * float(3 - absi(k - 3))
+		n.draw_rect(Rect2(x0 - 1.5 + 0.5 * k, y0 - h, 0.5, h + 0.5), t)
+	# puits
+	var prof := 9.0 + r * 10.0
+	n.draw_rect(Rect2(x0, y0 + 1.0, 1.0, prof), fond)
+	# tunnel
+	var longueur := 18.0 + r * 22.0
+	var sens := 1.0 if r < 0.5 else -1.0
+	var x := x0
+	var y := y0 + prof
+	var k := 0
+	while absf(x - x0) < longueur:
+		var yy: float = round((y + sin(float(k) * 0.06 + r * 5.0) * 2.0) * 2.0) / 2.0
+		n.draw_rect(Rect2(x, yy, 0.5, 1.5), fond)
+		n.draw_rect(Rect2(x, yy - 0.5, 0.5, 0.5), bord)
+		x += 0.5 * sens
+		k += 1
+	# chambre au bout, parfois avec sa taupe
+	var cx := x
+	var cy: float = round((y + sin(float(k) * 0.06 + r * 5.0) * 2.0) * 2.0) / 2.0
+	n.draw_rect(Rect2(cx - 2.5, cy - 0.5, 5.0, 2.5), fond)
+	n.draw_rect(Rect2(cx - 2.0, cy - 1.0, 4.0, 0.5), fond)
+	if fmod(r * 7.0, 1.0) < chance_taupe:
+		var s := sens
+		var taupe: Color = col.call("taupe")
+		n.draw_rect(Rect2(cx - 1.5, cy, 3.0, 1.5), taupe)                     # corps
+		n.draw_rect(Rect2(cx - 1.0, cy - 0.5, 2.0, 0.5), taupe)
+		n.draw_rect(Rect2(cx - 1.0, cy, 1.5, 0.5), col.call("taupe_clair"))   # reflet du pelage
+		n.draw_rect(Rect2(cx + (1.5 if s > 0 else -2.0), cy + 0.5, 0.5, 0.5), col.call("museau"))
+		n.draw_rect(Rect2(cx + (0.5 if s > 0 else -1.0), cy + 1.5, 0.5, 0.5), col.call("museau"))  # patte fouisseuse
 
 
 func _vue() -> Rect2:
@@ -625,20 +802,22 @@ func _bande_lointaine(defil: float, xa: float, xb: float, bord_gauche: bool, bor
 			var xl := float(x0 + c) / E
 			# part de chaque fond dans la fenêtre autour de la colonne
 			var part := {}
-			for k in 9:
-				var id := _lointain_colonne(xl + zone * (float(k) / 8.0 - 0.5), defil, demi)
-				part[id] = part.get(id, 0.0) + 1.0 / 9.0
+			for k in 17:
+				var id := _lointain_colonne(xl + zone * (float(k) / 16.0 - 0.5), defil, demi)
+				part[id] = part.get(id, 0.0) + 1.0 / 17.0
 			var ordre: Array = part.keys()
 			ordre.sort_custom(func(u, v): return part[u] < part[v])
 			for id in ordre:
 				var q: float = smoothstep(0.0, 1.0, part[id])
 				var haut: int = hauts[id]
-				var coupe := int(round(haut + (h - haut) * (1.0 - q)))   # en pixels d'art
-				if coupe >= h:
+				# la chaîne s'enfonce entière sous l'horizon (décalée vers le bas) au lieu d'être
+				# coupée à l'horizontale : ses crêtes gardent leur forme, sans sommets tranchés à plat
+				var decal := int(round((h - haut) * (1.0 - q)))   # en pixels d'art
+				if haut + decal >= h:
 					continue
 				var src: Image = images[id]
 				var sx := posmod(x0 + c, src.get_width())
-				bande.blend_rect(src, Rect2i(sx, coupe, 1, h - coupe), Vector2i(c, coupe))
+				bande.blend_rect(src, Rect2i(sx, haut, 1, h - haut - decal), Vector2i(c, haut + decal))
 		var sp := Sprite2D.new()
 		var tex := ImageTexture.create_from_image(bande)
 		tex.set_size_override(Vector2i(w / E, h / E))
@@ -725,17 +904,33 @@ func objet_id_proche(id: String, x: float, portee: float) -> Node:
 	return null
 
 
-## Abri (grotte) qui couvre ce point, ou null.
+## Abri (grotte, hutte, maison) qui couvre ce point, ou null.
 func abri_a(x: float) -> Node:
-	for n in objets:
+	for n in objets + places:
 		if is_instance_valid(n) and n.def.has("abri") and abs(n.position.x - x) <= float(n.def["abri"].get("rayon_px", 30)):
 			return n
 	return null
 
 
+## Membre de la tribu que le joueur dirige, ou null.
+func membre_selectionne() -> Node:
+	for c in get_children():
+		if "membre_id" in c and c.selectionne:
+			return c
+	return null
+
+
+## Poste de travail d'un bâtiment (foyer, couche, établi…) : un objet posé, rattaché au bâtiment,
+## recréé avec lui (il n'est pas sauvegardé à part).
+func placer_poste(id: String, x: float, bat: Node) -> Node:
+	var n := placer_objet(id, x)
+	n.abri_de = bat
+	return n
+
+
 func objet_place_proche(id: String, x: float, portee: float) -> Node:
 	for o in places:
-		if is_instance_valid(o) and o.def["id"] == id and not o.epuise and abs(o.position.x - x) <= portee:
+		if is_instance_valid(o) and (o.def["id"] == id or o.def.get("categorie", "") == id) and not o.epuise and abs(o.position.x - x) <= portee:
 			return o
 	return null
 
@@ -749,6 +944,8 @@ func placer_objet(id: String, x: float) -> Node:
 
 
 func retirer_objet(o: Node) -> void:
+	if o.batiment:
+		o.batiment.retirer()
 	places.erase(o)
 	o.queue_free()
 
@@ -761,7 +958,7 @@ func vers_dict() -> Dictionary:
 			etats[str(o.index)] = o.vers_dict()
 	var p := []
 	for o in places:
-		if is_instance_valid(o):
+		if is_instance_valid(o) and o.abri_de == null:
 			p.append({"id": o.def["id"], "etat": o.vers_dict()})
 	return {"objets": etats, "places": p, "traces": traces.vers_liste(), "ponts": ponts.keys(),
 		"k_min": desc["k_min"], "k_max": desc["k_max"]}

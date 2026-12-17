@@ -358,7 +358,28 @@ static func hauteur_a(monde: Dictionary, x: float) -> float:
 	var c := int(u)
 	if c >= hs.size() - 1:
 		return hs[-1]
-	return lerp(float(hs[c]), float(hs[c + 1]), u - c)
+	# interpolation cubique monotone : pentes arrondies, sommets et creux
+	# adoucis (pente nulle aux extrêmes), sans jamais dépasser les colonnes
+	var y0 := float(hs[max(c - 1, 0)])
+	var y1 := float(hs[c])
+	var y2 := float(hs[c + 1])
+	var y3 := float(hs[min(c + 2, hs.size() - 1)])
+	var m1 := _tangente(y0, y1, y2)
+	var m2 := _tangente(y1, y2, y3)
+	var t := u - c
+	var t2 := t * t
+	var t3 := t2 * t
+	return (2.0 * t3 - 3.0 * t2 + 1.0) * y1 + (t3 - 2.0 * t2 + t) * m1 \
+		+ (-2.0 * t3 + 3.0 * t2) * y2 + (t3 - t2) * m2
+
+
+static func _tangente(a: float, b: float, c: float) -> float:
+	var d1 := b - a
+	var d2 := c - b
+	if d1 * d2 <= 0.0:
+		return 0.0
+	# moyenne harmonique : pas de dépassement (Fritsch-Butland)
+	return 2.0 * d1 * d2 / (d1 + d2)
 
 
 ## Étendue d'eau qui couvre x (entre ses rives), ou un dictionnaire vide.
@@ -435,13 +456,26 @@ static func _peupler(rng: RandomNumberGenerator, t: Dictionary, d: Node) -> void
 		for k in nb:
 			var x := rng.randi_range(int(e["x0"]) + 12, x_fin - 12)
 			objets.append({"id": _tirer(rng, cp["especes"]), "x": x, "segment": int(floor(float(x) / seg))})
+	objets = _espacer(objets, d)
+	# on boit au bord de l'eau elle-même : un point invisible à chaque rive (data/monde/generation.json « boire »)
+	var conf_boire: Dictionary = gen.get("boire", {})
+	for e in t["eaux"]:
+		var id: String = conf_boire.get("objets", {}).get(e["type"], "")
+		if id == "":
+			continue
+		var rg := float(e["rive_g"])
+		var rd := float(e["rive_d"])
+		var dans := float(conf_boire.get("dans_l_eau_px", 6))
+		var xs: Array = [int((rg + rd) / 2.0)] if rd - rg < 3.0 * dans else [int(rg + dans), int(rd - dans)]
+		for x in xs:
+			objets.append({"id": id, "x": x, "segment": int(floor(float(x) / seg))})
 	if t["k"] == 0:
 		_garantir(rng, t, d, objets)
 	objets.sort_custom(func(a, b): return a["x"] < b["x"] or (a["x"] == b["x"] and a["id"] < b["id"]))
 	# index unique dans tout le monde : rang du tronçon × 100 000 + rang dans le tronçon
 	for k in objets.size():
 		objets[k]["index"] = int(t["k"]) * 100000 + k
-	t["objets"] = objets
+	t["objets"] = _degager(objets, d)
 	# premier plan de cadrage : silhouettes devant le jeu, sans logique
 	var cadre := []
 	for i in seq.size():
@@ -451,6 +485,61 @@ static func _peupler(rng: RandomNumberGenerator, t: Dictionary, d: Node) -> void
 				for k in rng.randi_range(int(r["nombre"][0]), int(r["nombre"][1])):
 					cadre.append({"id": _tirer(rng, r["objets"]), "x": (debut + i) * seg + rng.randi_range(0, seg - 1)})
 	t["cadrage"] = cadre
+
+
+## Espacement minimal (data/monde/generation.json, « espacement ») : deux éléments encombrants
+## (arbres, rochers, buissons…) ne s'empilent pas ; le second tiré est retiré. Les animaux, qui
+## bougent, et les petits objets au sol ne comptent pas.
+static func _espacer(objets: Array, d: Node) -> Array:
+	var conf: Dictionary = d.generation.get("espacement", {})
+	if conf.is_empty():
+		return objets
+	var ecart := float(conf.get("ecart_min_px", 4))
+	var largeur_min := float(conf.get("largeur_min_px", 14))
+	var occupes := []        # [début, fin] des éléments gardés
+	var res := []
+	for o in objets:
+		var def: Dictionary = d.objets.get(o["id"], {})
+		var w := float(def.get("sprite", {}).get("cadre", [0, 0])[0])
+		if def.has("comportement") or w < largeur_min:
+			res.append(o)
+			continue
+		# on ne compte que la partie pleine du cadre (les sprites ont des marges transparentes)
+		var demi := w * 0.35
+		var a := float(o["x"]) - demi
+		var b := float(o["x"]) + demi
+		var libre := true
+		for z in occupes:
+			if a < z[1] + ecart and b > z[0] - ecart:
+				libre = false
+				break
+		if libre:
+			occupes.append([a, b])
+			res.append(o)
+	return res
+
+
+## Dégagement : un objet qui déclare « degagement_px » (une entrée de grotte) écarte les autres
+## éléments immobiles posés trop près de lui ; les animaux, qui se déplacent, restent.
+static func _degager(objets: Array, d: Node) -> Array:
+	var zones := []
+	for o in objets:
+		var r := float(d.objets.get(o["id"], {}).get("degagement_px", 0))
+		if r > 0.0:
+			zones.append([float(o["x"]), r, o])
+	if zones.is_empty():
+		return objets
+	var res := []
+	for o in objets:
+		var def: Dictionary = d.objets.get(o["id"], {})
+		var garde := true
+		if not def.has("comportement") and not def.has("aquatique"):
+			for z in zones:
+				if z[2] != o and absf(float(o["x"]) - z[0]) < z[1]:
+					garde = false
+		if garde:
+			res.append(o)
+	return res
 
 
 ## Garanties autour du camp de départ (continent 0 seulement).

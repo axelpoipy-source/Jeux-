@@ -202,15 +202,9 @@ def lapin():
 
 
 def point_eau():
-    img = nouvelle(32 * 2, 16)
-    for f in range(2):
-        ox = f * 32
-        rect(img, 0, 10, 31, 15, "eau_1", ox)
-        for x in range(0, 32, 6):
-            rect(img, x + f * 3, 11, x + f * 3 + 2, 11, "eau_2", ox)
-        for x in (3, 27):
-            rect(img, x, 3, x, 10, "vegetation_3", ox)
-            px(img, x + (1 if f else -1), 2, "vegetation_4", ox)
+    """Point où boire : invisible (demande d'Axel), on boit au bord de l'eau elle-même.
+    L'image vide garde une zone à toucher de 32×16 sur la rive."""
+    img = nouvelle(32, 16)
     sauver(img, "sprites/point_eau.png")
 
 
@@ -347,36 +341,9 @@ def arbres_lointains(img, rng, hauteurs, densite, couleur, taille=(4, 8)):
 
 
 def ciel():
-    W, H = 480, 270
-    img = nouvelle(W, H)
-    bandes = ["ciel_1", "ciel_2", "ciel_3", "ciel_4"]
-    limites = [0, 70, 125, 165, 270]
-    for y in range(H):
-        for i in range(4):
-            if limites[i] <= y < limites[i + 1]:
-                bande = i
-        t = (y - limites[bande]) / (limites[bande + 1] - limites[bande])
-        for x in range(W):
-            c = bandes[bande]
-            if bande < 3 and t > 0.55 and (t - 0.55) * 36 > BAYER[y % 4][x % 4]:
-                c = bandes[bande + 1]
-            img.putpixel((x, y), P[c])
-    # soleil levant, à moitié sous l'horizon lointain
-    cx, cy, r = 372, 168, 14
-    for y in range(cy - r, cy + r):
-        for x in range(cx - r, cx + r):
-            d = (x - cx) ** 2 + (y - cy) ** 2
-            if d <= r * r:
-                img.putpixel((x, y), P["ciel_4"])
-    # nuages étirés, éclairés par en dessous
-    rng = random.Random(3)
-    for _ in range(7):
-        x0, y0, l = rng.randint(0, 440), rng.randint(30, 120), rng.randint(30, 90)
-        for k in range(3):
-            for x in range(x0 + k * 6, x0 + l - k * 5):
-                if 0 <= x < W:
-                    img.putpixel((x, y0 + k), P["ciel_3" if k == 2 else "ciel_2"])
-    sauver(img, "backgrounds/ciel_aube.png")
+    """Ciel d'aube dessiné en pixels fins (outils/art_fin.py) : sans trame en damier."""
+    sauver(art_fin.ciel(P), "backgrounds/ciel_aube.png")
+    sauver(art_fin.nuages(P), "backgrounds/nuages.png")
 
 
 def profil(rng, base, amplitude, freqs, largeur=480, bord=None):
@@ -418,20 +385,19 @@ def fonds():
         silhouette(img, h3, "vegetation_1", "vegetation_2")
         sauver(img, "backgrounds/%s.png" % nom)
 
+    # chaînes lointaines : plans de sommets détaillés (art_fin.plan_montagnes), de plus en plus
+    # fondus dans l'air avec la distance. Tous se raccordent aux mêmes hauteurs de bord.
     for i, nom in enumerate(["loin_montagnes_a", "loin_montagnes_b", "loin_plateau_a"]):
         rng = random.Random(200 + i)
-        img = nouvelle(480, 270)
+        t = art_fin.Toile(P, 960, 540)
         if nom == "loin_plateau_a":
-            h = profil(rng, 160, 7, [(1, 0.8), (4, 0.2)], bord=158)
+            art_fin.plan_montagnes(t, rng, 320, 300, 70, 3, "brume", neige=0.2, prairie=0.9, foret=1.3, bas=430)
+            art_fin.plan_montagnes(t, rng, 340, 316, 40, 7, "loin", neige=0.0, prairie=0.15, foret=0.5, bas=430)
         else:
-            h = profil(rng, 150 + i * 4, 26, [(1, 0.5), (2, 0.3), (5, 0.2)], bord=158)
-        silhouette(img, h, "ciel_2", lumiere="ciel_3", bas=215)
-        for x, hx in enumerate(h):
-            if hx < 136:
-                for y in range(hx, min(hx + 3 + (136 - hx) // 4, 270)):
-                    if (x + y) % 4:
-                        img.putpixel((x, y), P["ciel_4"])
-        sauver(img, "backgrounds/%s.png" % nom)
+            art_fin.plan_montagnes(t, rng, 322, 300, 170 - i * 20, 4 + i, "brume", neige=0.34, prairie=0.95, foret=1.3, bas=430)
+            art_fin.plan_montagnes(t, rng, 346, 316, 120, 5 + i, "loin", neige=0.24, prairie=0.55, foret=0.7, bas=430)
+        t.img.info["fine"] = True
+        sauver(t.img, "backgrounds/%s.png" % nom)
 
     img = nouvelle(32, 270)
     for y in range(140, 270):
@@ -478,47 +444,76 @@ def lointains_biomes():
     arbres_lointains(img, rng, h2, 160, "vegetation_1", (4, 7))
     sauver(img, "backgrounds/loin_foret_a.png")
 
-    # collines : haute chaîne enneigée, sommets aigus
+    # collines : haute chaîne enneigée au loin, contreforts boisés devant
     rng = random.Random(330)
-    img = nouvelle(480, 270)
-    h = profil(rng, 132, 34, [(2, 0.4), (3, 0.3), (7, 0.2), (13, 0.1)], bord=150)
-    silhouette(img, h, "ciel_2", lumiere="ciel_3", bas=215)
-    for x, hx in enumerate(h):
-        if hx < 128:
-            for y in range(hx, min(hx + 4 + (128 - hx) // 3, 270)):
-                img.putpixel((x, y), P["ciel_4"])
-    h2 = profil(rng, 178, 12, [(3, 0.6), (8, 0.4)], bord=176)
-    silhouette(img, h2, "ciel_1", lumiere="ciel_2", bas=215)
-    sauver(img, "backgrounds/loin_collines_a.png")
+    t = art_fin.Toile(P, 960, 540)
+    art_fin.plan_montagnes(t, rng, 300, 300, 160, 5, "brume", neige=0.33, prairie=0.95, foret=1.3, bas=430)
+    art_fin.plan_montagnes(t, rng, 360, 352, 60, 7, "loin", neige=0.0, prairie=0.25, foret=0.45, bas=430)
+    t.img.info["fine"] = True
+    sauver(t.img, "backgrounds/loin_collines_a.png")
 
 
 def grottes():
     """Entrée de grotte dans un escarpement, ocre au sol, peinture pariétale (trace)."""
     rng = random.Random(400)
-    W, H = 64, 48
+    # Flanc de montagne en arrière-plan, derrière le chemin : une masse rocheuse qui monte vers
+    # un sommet hors du cadre à droite, strates obliques, touffes d'herbe et arbustes sur les
+    # replats, et la bouche de la grotte creusée dans le flanc, au niveau du sol. Le pied est
+    # enfoncé sous le sol (« ancrage_sol ») ; l'objet est dessiné derrière le décor (« derriere »).
+    W, H = 160, 112
+    PIED = 10
     img = nouvelle(W, H)
-    # paroi rocheuse : masse arrondie, strates
+    hauts = []
+    sol = H - PIED
     for x in range(W):
-        haut = int(6 + 10 * (1 - math.sin(math.pi * x / (W - 1))) + rng.randint(0, 2))
+        t = x / (W - 1)
+        # épaule de montagne : longue pente à gauche, sommet aux deux tiers, retombée à droite
+        if t < 0.66:
+            prof = (t / 0.66) ** 0.85
+        else:
+            prof = 1.0 - ((t - 0.66) / 0.34) ** 1.4
+        haut = sol - 2 - (sol - 10) * prof + 5 * math.sin(11.0 * t + 0.5) * prof + 2 * math.sin(29.0 * t)
+        hauts.append(int(max(4, min(sol - 1, haut))) + rng.randint(0, 1))
+    for x in range(W):
+        haut = hauts[x]
         for y in range(haut, H):
             c = "pierre_1"
-            if (y + x // 6) % 9 == 0:
+            if (y * 3 + x * 2) % 29 == 0:
                 c = "pierre_2"
-            if y > H - 6:
+            if y >= H - PIED - 3 + (x * 5) % 3:
                 c = "terre_1"
             img.putpixel((x, y), P[c])
-        img.putpixel((x, haut), P["pierre_2"])
-    # bouche sombre en arche
-    for y in range(18, H):
-        r = 13 if y > 26 else int(13 * math.sqrt(max(0, 1 - ((26 - y) / 9) ** 2)))
-        for x in range(32 - r, 32 + r + 1):
-            img.putpixel((x, y), P["nuit_2" if abs(x - 32) > r - 3 else "nuit_1"])
-    # lèvre de pierre claire et éboulis
-    for x in range(18, 47):
-        if img.getpixel((x, 17))[3]:
-            img.putpixel((x, 17), P["pierre_2"])
-    for (x, y) in ((14, 45), (15, 44), (49, 45), (50, 44), (51, 45), (44, 46)):
-        img.putpixel((x, y), P["pierre_2"])
+        pente = abs(hauts[min(W - 1, x + 1)] - hauts[max(0, x - 1)])
+        img.putpixel((x, haut), P["vegetation_2" if pente < 3 else "pierre_2"])
+        if pente < 2 and rng.random() < 0.3:
+            px(img, x, haut - 1, "vegetation_3")
+    # fissures sombres irrégulières
+    for k in range(14):
+        x, y = rng.randint(8, W - 8), rng.randint(20, H - PIED - 6)
+        for _ in range(rng.randint(3, 7)):
+            if img.getpixel((x, y))[3] and img.getpixel((x, y)) != P["nuit_1"]:
+                img.putpixel((x, y), P["nuit_2"])
+            x += rng.choice((-1, 0, 1)); y += 1
+    # arbustes accrochés aux replats
+    for x0 in (22, 61, 120):
+        y0 = hauts[x0]
+        for (dx, dy) in ((0, 0), (1, 0), (-1, 0), (0, -1), (1, -1), (-1, -1), (0, -2), (2, 0), (-2, 0)):
+            px(img, x0 + dx, y0 + dy - 1, "vegetation_1" if dy < -1 else "vegetation_2")
+    # bouche de la grotte, au pied du flanc
+    cx, base = 72, H - PIED
+    for y in range(base - 26, base + 1):
+        h = base - y
+        r = 14 if h < 13 else int(14 * math.sqrt(max(0.0, 1 - ((h - 13) / 13) ** 2)))
+        r += (y * 3) % 2
+        for x in range(cx - r, cx + r + 1):
+            if 0 <= x < W and img.getpixel((x, y))[3]:
+                img.putpixel((x, y), P["nuit_2" if abs(x - cx) > r - 4 else "nuit_1"])
+    for x in range(cx - 15, cx + 16):
+        y = base - 27 + (abs(x - cx) * abs(x - cx)) // 70
+        if 0 <= y < H and img.getpixel((x, y))[3]:
+            img.putpixel((x, y), P["pierre_2"])
+    for (x, y) in ((cx - 18, base - 1), (cx - 17, base - 2), (cx + 17, base - 1), (cx + 18, base - 2), (cx + 21, base - 1), (cx - 22, base)):
+        px(img, x, y, "pierre_2")
     contour(img, 0, 0, W, H)
     sauver(img, "sprites/grotte.png")
 
@@ -636,30 +631,72 @@ def fond_foret(nom, graine, dens=None, img=None):
     def d(x):
         return dens(max(0, min(479, x)))
 
-    # rangée lointaine : cimes bleutées serrées, puis masse bleutée sous les cimes
-    for x in range(-10, 490, 14):
-        if rng.random() < d(x) * 1.4 - 0.3:
-            houppier(img, rng, x + rng.randint(-4, 4), 150 + rng.randint(-8, 8) + int((1 - d(x)) * 22), 12, "ciel_1", "ciel_2", "ciel_3")
+    # Chaque arbre est dessiné entier, tronc et couronne ensemble, avec une forme tirée parmi
+    # plusieurs (feuillu rond, feuillu haut, conifère, arbre penché) : pas de tronc sans feuillage
+    # ni de motif qui se répète à intervalle fixe.
+    def arbre_fond(tx, pied, hauteur, r, forme, couleurs, tronc_c, tronc_clair):
+        sombre, moyen, clair = couleurs
+        haut_couronne = pied - hauteur
+        if forme == "conifere":
+            larg = r * 0.75
+            rect(img, tx - 1, haut_couronne + r // 2, tx + 1, pied, tronc_c)
+            # étages de branches : chaque étage s'évase vers le bas et déborde sur le suivant
+            etages = 4 + r // 5
+            haut_total = int(hauteur * 0.8)
+            for k in range(etages):
+                y0 = haut_couronne + int(k * haut_total / etages)
+                h_et = max(4, int(haut_total / etages) + 3)
+                lk = 2 + larg * (k + 1) / etages
+                for dy in range(h_et):
+                    w = max(1, int(round(lk * (0.35 + 0.65 * dy / h_et))))
+                    rect(img, tx - w, y0 + dy, tx + w, y0 + dy, sombre)
+                    rect(img, tx + 1, y0 + dy, tx + max(1, w // 2), y0 + dy, moyen)
+                rect(img, tx - int(lk) + 1, y0 + h_et - 1, tx + int(lk) - 1, y0 + h_et - 1, sombre)
+            px(img, tx, haut_couronne - 1, moyen)
+            return
+        penche = rng.choice((-1, 0, 0, 1)) if forme == "penche" else 0
+        cy = haut_couronne + r
+        cx = tx + penche * r // 2
+        # tronc jusqu'au coeur de la couronne (il disparaît dedans), avec une ou deux branches
+        for y in range(cy, pied + 1):
+            t = (pied - y) / max(1, pied - cy)
+            x = int(round(tx + (cx - tx) * t))
+            ep = 2 if pied - y > 6 else 3
+            rect(img, x - ep // 2 - 1, y, x + ep // 2, y, tronc_c)
+            px(img, x + ep // 2, y, tronc_clair)
+        for sens in (-1, 1):
+            if rng.random() < 0.6:
+                for k in range(r // 2):
+                    px(img, cx + sens * k, cy + r // 3 - k // 2, tronc_c)
+        if forme == "haut":
+            houppier(img, rng, cx, cy - r // 3, max(6, r - 4), sombre, moyen, clair)
+            houppier(img, rng, cx, cy + r // 3, r - 2, sombre, moyen, clair)
         else:
-            rng.random()
+            houppier(img, rng, cx, cy, r, sombre, moyen, clair)
+
+    # rangée lointaine : petits arbres bleutés, espacement irrégulier
+    x = -8
+    while x < 490:
+        if rng.random() < d(x) * 1.4 - 0.3:
+            r = rng.randint(6, 11)
+            forme = rng.choice(("rond", "rond", "conifere", "haut"))
+            arbre_fond(x, 196, r * 2 + rng.randint(10, 22) + int((1 - d(x)) * -10), r, forme,
+                       ("ciel_1", "ciel_2", "ciel_2"), "ciel_1", "ciel_2")
+        x += rng.randint(9, 19)
     for x in range(480):
         if d(x) > 0.45:
-            haut = 158 + int((max(0.0, 0.8 - d(x)) / 0.35) ** 2 * 112) + (x * 7 % 5)
+            haut = 178 + int((max(0.0, 0.8 - d(x)) / 0.35) ** 2 * 92) + (x * 7 % 5)
             for y in range(haut, 270):
                 px(img, x, y, "ciel_1")
-    # rangée médiane : grands arbres, troncs visibles ; plus petits et plus rares vers la lisière
-    for x in range(0, 500, 34):
-        tx = x + rng.randint(-6, 6)
-        if rng.random() < d(tx) * 1.3 - 0.15:
-            haut = 150 + int((1 - d(tx)) * 26)
-            rect(img, tx - 2, haut, tx + 2, 269, "nuit_2")
-            rect(img, tx + 1, haut, tx + 2, 269, "ciel_1")
-    for x in range(-10, 500, 22):
-        cx = x + rng.randint(-5, 5)
-        cy = 140 + rng.randint(-10, 6)
-        if rng.random() < d(cx) * 1.3 - 0.15:
-            r = 16 if d(cx) > 0.7 else 11 + int(d(cx) * 7)
-            houppier(img, rng, cx, cy + int((1 - d(cx)) * 30), r, "vegetation_0", "vegetation_1", "vegetation_2")
+    # rangée médiane : grands arbres entiers ; plus petits et plus rares vers la lisière
+    x = -6
+    while x < 500:
+        if rng.random() < d(x) * 1.3 - 0.15:
+            r = (13 if d(x) > 0.7 else 9) + rng.randint(0, 6)
+            forme = rng.choice(("rond", "rond", "haut", "penche", "conifere"))
+            hauteur = r * 2 + rng.randint(30, 62) - int((1 - d(x)) * 20)
+            arbre_fond(x, 269, hauteur + 60, r, forme, ("vegetation_0", "vegetation_1", "vegetation_2"), "nuit_2", "ciel_1")
+        x += rng.randint(19, 41)
     # sous-bois sombre : son bord supérieur ondule et s'abaisse jusqu'à l'herbe de la plaine
     for x in range(480):
         if d(x) < 0.45:
@@ -685,12 +722,19 @@ def fond_foret(nom, graine, dens=None, img=None):
         for k in range(hx, base + 1):
             px(img, x + (k - hx) // 3, k, "vegetation_1")
             px(img, x - (k - hx) // 3, k, "vegetation_1")
-    for _ in range(14):
-        x = rng.randint(0, 479)
-        if d(x) < 0.8:
+    # pas de ciel sous la voûte : là où la forêt est encore dense, un trou sous un houppier est
+    # comblé par la masse bleutée des arbres du fond (le ciel ne se voit qu'entre les arbres isolés)
+    feuillage = {P[c] for c in ("vegetation_0", "vegetation_1", "vegetation_2")}
+    for x in range(480):
+        if d(x) <= 0.35:
             continue
-        for y in range(120 + rng.randint(0, 20), 150 + rng.randint(10, 40)):
-            px(img, x + (1 if (y // 5) % 2 else 0), y, "vegetation_1")
+        sous_voute = False
+        for y in range(110, 270):
+            c = img.getpixel((x, y))
+            if c in feuillage:
+                sous_voute = True
+            elif c[3] == 0 and sous_voute:
+                img.putpixel((x, y), P["ciel_1"])
     sauver(img, "backgrounds/%s.png" % nom)
 
 
@@ -1074,7 +1118,7 @@ def fond_cote(nom, large_gauche, graine):
         t = vers_terre(x)
         if t <= 0.0:
             continue
-        haut = int(h[x] + (1 - t) * 34)
+        haut = int(h[x] + (1 - t) ** 1.5 * 90)     # la plage descend sous l'eau, sans falaise
         for y in range(haut, 270):
             px(img, x, y, "sable_3" if y - haut < 2 else "sable_2")
         if t > 0.4 and rng.random() < 0.35:
@@ -1087,7 +1131,8 @@ def fond_cote(nom, large_gauche, graine):
             continue
         disque(img, x, 200, rng.randint(5, 9), 4, "pierre_1")
         px(img, x - 2, 197, "pierre_2")
-    sauver(img, "backgrounds/%s.png" % nom)
+    # la mer fuit vers l'horizon : rides resserrées au loin (outils/art_fin.py)
+    sauver(art_fin.eau_en_perspective(img, P, 180, graine), "backgrounds/%s.png" % nom)
 
 
 def littoral():

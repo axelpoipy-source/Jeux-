@@ -252,7 +252,9 @@ func recettes_visibles() -> Array:
 func verifier_recette(r: Dictionary) -> Dictionary:
 	if r.has("pres_d_eau") and monde.eau_a_ponter(humain.position.x, 40.0).is_empty():
 		return {"ok": false, "raison": Donnees.generation["pont"]["raison_loin"]}
-	if r.has("pres_de") and monde.objet_id_proche(r["pres_de"], humain.position.x, 40.0) == null:
+	if r.has("remplace") and monde.objet_place_proche(r["remplace"], humain.position.x, float(r.get("portee_px", 60))) == null:
+		return {"ok": false, "raison": "Il faut être près d'un " + Donnees.objets[r["remplace"]].get("nom", r["remplace"])}
+	if r.has("pres_de") and monde.objet_id_proche(r["pres_de"], humain.position.x, float(r.get("portee_px", 40))) == null:
 		return {"ok": false, "raison": "Il faut être près d'un " + Donnees.objets[r["pres_de"]].get("nom", r["pres_de"])}
 	if not Etat.possede(r.get("cout", {})):
 		return {"ok": false, "raison": "Il manque : " + Etat.manquants(r["cout"])}
@@ -282,8 +284,15 @@ func _terminer_recette(r: Dictionary) -> void:
 		if not e.is_empty():
 			monde.poser_pont(e)
 	if r.has("place_objet"):
-		var dx := 14.0 if not humain.sprite.flip_h else -14.0
-		monde.placer_objet(r["place_objet"], humain.position.x + dx)
+		var ecart := float(r.get("ecart_px", 14))
+		var x := humain.position.x + (ecart if not humain.sprite.flip_h else -ecart)
+		# évolution d'un bâtiment : le nouveau prend la place de l'ancien (abri → tente → maison)
+		if r.has("remplace"):
+			var ancien: Node = monde.objet_place_proche(r["remplace"], humain.position.x, float(r.get("portee_px", 60)))
+			if ancien:
+				x = ancien.position.x
+				monde.retirer_objet(ancien)
+		monde.placer_objet(r["place_objet"], x)
 	if r.has("trace"):
 		var lieu: Node = monde.objet_id_proche(r.get("pres_de", ""), humain.position.x, 40.0) if r.has("pres_de") else null
 		monde.traces.ajouter(r["trace"], lieu.position.x if lieu else humain.position.x)

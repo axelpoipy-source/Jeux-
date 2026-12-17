@@ -25,6 +25,11 @@
       "note": "Continent de départ : les 3 segments de chaque côté du camp restent des plaines ou des gués (point d'eau et gué tout proches)."
     }
   },
+  "espacement": {
+    "note": "Deux éléments encombrants (cadre d'au moins largeur_min_px de large, hors animaux) gardent au moins ecart_min_px entre leurs parties pleines (35 % de la largeur du cadre de chaque côté du centre) : plus d'arbre, de rocher et de buisson empilés.",
+    "ecart_min_px": 4,
+    "largeur_min_px": 14
+  },
   "biome_depart": "plaine",
   "couche_principale": "milieu",
   "tentatives_max": 200,
@@ -249,5 +254,16 @@
     "bord_lac",
     "bord_mer"
   ],
-  "note_evenements_eau": "Émis (« bord_<type> ») quand le membre sélectionné bute sur une eau qu'il ne sait pas franchir : ils éclairent pont et embarcations."
+  "note_evenements_eau": "Émis (« bord_<type> ») quand le membre sélectionné bute sur une eau qu'il ne sait pas franchir : ils éclairent pont et embarcations.",
+  "boire": {
+    "note": "On boit au bord de l'eau elle-même (pas d'objet visible) : un point où boire à chaque rive, selon le type d'eau. La mer est salée : on ne peut pas la boire.",
+    "dans_l_eau_px": 6,
+    "objets": {
+      "gue": "point_eau",
+      "mare": "point_eau",
+      "riviere": "point_eau",
+      "lac": "point_eau",
+      "mer": "eau_mer"
+    }
+  }
 }
