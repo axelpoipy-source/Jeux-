@@ -48,11 +48,24 @@ func configurer(d: Dictionary, idx: int, x: float, m: Node) -> void:
 	monde = m
 	_x_origine = x
 	position = Vector2(round(x), round(monde.hauteur_sol(x)))
-	sprite = FabriqueSprites.creer(def["sprite"])
+	var decl: Dictionary = def["sprite"]
+	# « variantes » : plusieurs feuilles possibles (ex. 20 entrées de grotte) ; le choix dérive de la
+	# graine du monde et du rang de l'objet, donc il est toujours le même pour une partie
+	if decl.has("variantes"):
+		var vs: Array = decl["variantes"]
+		decl = decl.duplicate()
+		decl["feuille"] = vs[posmod(hash([Etat.graine, idx, "variante"]), vs.size())]
+	sprite = FabriqueSprites.creer(decl)
 	if def.get("derriere", false):
 		z_index = -4   # en arrière-plan : derrière le décor, les plantes et les personnages
-		# son pied est dessiné sous le sol : on l'enfonce, le sol (devant) recouvre la base
-		position.y += float(def.get("ancrage_sol", {}).get("enfoncement_px", 0))
+		# son pied est dessiné sous le sol : on l'enfonce, le sol (devant) recouvre la base. Le seuil
+		# se cale sur le point le plus haut du sol sous l'ouverture (« seuil_px », demi-largeur) :
+		# l'ouverture, prolongée sous terre, touche alors le sol de chaque côté même en pente.
+		var an: Dictionary = def.get("ancrage_sol", {})
+		var demi_seuil := float(an.get("seuil_px", 0))
+		for k in 9:
+			position.y = minf(position.y, round(monde.hauteur_sol(x - demi_seuil + 2.0 * demi_seuil * k / 8.0)))
+		position.y += float(an.get("enfoncement_px", 0))
 	_anim_depart = sprite.animation
 	add_child(sprite)
 	if _pose_au_sol():

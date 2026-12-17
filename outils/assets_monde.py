@@ -209,54 +209,159 @@ def loin_ocean():
 
 # ---------------------------------------------------------------- objets
 def cascade():
-    """Cascade tombant d'un escarpement, 3 images : l'eau défile vers le bas."""
-    W, H = 32, 64
-    img = nouvelle(W * 3, H)
-    for f in range(3):
+    """Cascade en pixels fins, dans le style des montagnes (faces planes : ombre bleu-violet à
+    gauche, sarcelle au soleil à droite, aucun contour) : un éperon rocheux arrondi coiffé de
+    sapins, un ruban d'eau qui s'élargit en tombant, écume et vasque au pied. 4 images, l'eau
+    défile vers le bas. 48 x 88 unités ; les 16 du bas sont sous le sol (ancrage_sol)."""
+    from PIL import Image
+    W, H, N = 96, 176, 4
+    pied = 32
+    base = H - pied
+    img = Image.new("RGBA", (W * N, H), (0, 0, 0, 0))
+    pix = img.load()
+    cx = W // 2
+    rng0 = random.Random(77)
+    bosses = [rng0.uniform(-3, 3) for _ in range(12)]
+
+    def bord(y):
+        """Demi-largeur de l'éperon à la hauteur y : arrondi en haut, large au pied."""
+        u = y / base
+        r = 14 + 30 * min(1.0, u * 1.6) ** 0.7
+        return r + bosses[int(y / 15) % 12] * (1 - u * 0.5)
+
+    sapins = [(x, rng0.randint(10, 20)) for x in (8, 17, 27, 70, 79, 88)]
+    for f in range(N):
         ox = f * W
-        # parois rocheuses
-        for y in range(0, 56):
-            g = 6 + int(2 * math.sin(y * 0.3))
-            rect(img, 0, y, g, y, "pierre_1", ox)
-            rect(img, W - 1 - g, y, W - 1, y, "pierre_1", ox)
-            px(img, g, y, "pierre_2", ox)
-        # chute d'eau
-        for y in range(0, 54):
-            for x in range(10, 22):
-                c = "eau_1"
-                if (y + f * 3 + x * 5) % 9 < 2:
+        haut = 30
+        # éperon : une petite corniche au centre d'où sort l'eau, flancs qui redescendent en
+        # pente irrégulière jusqu'aux bords (aucune coupure verticale)
+        tops = []
+        for x in range(W):
+            d = abs(x - cx) / (W / 2)
+            top = haut + (base - haut) * (max(0.0, d - 0.18) / 0.82) ** 1.3 + bosses[x // 9 % 12] * (1 - d)
+            tops.append(int(top))
+            for y in range(int(top), H):
+                arete = cx + 4 + (y - haut) * 0.25 + 3 * math.sin(y * 0.06)
+                pix[ox + x, y] = P["lointain_3" if x < arete else "lointain_4"]
+            if 0 <= int(top) < H:
+                pix[ox + x, int(top)] = P["eau_1"]          # liseré de mousse sur la crête
+        # sapins sombres sur la corniche et le long des flancs
+        for (sx, h) in sapins:
+            pied_y = max(tops[max(0, sx - 2):sx + 3]) + 3
+            for k in range(h):
+                demi = int((h - k) * 0.3) + (1 if k % 7 < 2 else 0)
+                for dx in range(-demi, demi + 1):
+                    x, y = sx + dx, pied_y - k
+                    if 0 <= x < W and 0 <= y < H:
+                        pix[ox + x, y] = P["nuit_2" if dx > demi // 2 else "nuit_1"]
+        # ruban d'eau : naît dans une encoche du sommet et s'élargit
+        for y in range(haut + 2, base + 6):
+            u = (y - haut) / (base - haut)
+            r = 5 + 9 * u
+            c0 = cx + 2 * math.sin(y * 0.07)
+            for x in range(int(c0 - r), int(c0 + r) + 1):
+                d = abs(x - c0) / r
+                filet = (y * 1 - f * 6 + (x * 13) % 17) % 12
+                if d > 0.8:
+                    c = "eau_1"
+                elif filet < 2:
                     c = "ciel_4"
-                elif (y + f * 3 + x * 3) % 7 < 2:
+                elif filet < 5:
                     c = "eau_2"
-                px(img, x, y, c, ox)
-        # bassin et écume
-        rect(img, 4, 56, 27, 63, "eau_1", ox)
-        rect(img, 4, 56, 27, 56, "eau_2", ox)
-        for k in range(10):
-            x = 8 + (k * 7 + f * 5) % 16
-            y = 52 + (k * 3 + f) % 5
-            px(img, x, y, "ciel_4", ox)
-        rect(img, 1, 60, 3, 63, "pierre_1", ox)
-        rect(img, 28, 60, 30, 63, "pierre_1", ox)
+                else:
+                    c = "eau_2" if d < 0.3 else "eau_1"
+                pix[ox + x, y] = P[c]
+        # vasque jusqu'en bas (le sol, devant, la coupe à sa hauteur)
+        for y in range(base, H):
+            r = 26 + (y - base) * 0.3
+            for x in range(int(cx - r), int(cx + r) + 1):
+                if 0 <= x < W:
+                    pix[ox + x, y] = P["eau_1" if y > base + 2 else "eau_2"]
+        # écume au pied : bouffées claires qui changent à chaque image
+        rng = random.Random(500 + f)
+        for _ in range(14):
+            x = cx + rng.uniform(-18, 18)
+            y = base + rng.uniform(-8, 4)
+            rr = rng.uniform(2, 5)
+            for yy in range(int(y - rr), int(y + rr) + 1):
+                for xx in range(int(x - rr), int(x + rr) + 1):
+                    if (xx - x) ** 2 + (yy - y) ** 2 <= rr * rr and 0 <= xx < W and 0 <= yy < H:
+                        pix[ox + xx, yy] = P["ciel_4"]
+    img.info["fine"] = True
     sauver(img, "sprites/cascade.png")
 
 
 def source_chaude():
-    """Source chaude : vasque fumante cerclée de roche, la vapeur monte en 3 images."""
-    W, H = 48, 32
-    img = nouvelle(W * 3, H)
-    for f in range(3):
+    """Source chaude bien visible, en pixels fins : vasque turquoise sur des terrasses de travertin
+    crème (le calcaire déposé par l'eau chaude), cerclée de pierres, et une grosse colonne de
+    vapeur qui monte et se défait en 4 images. 64 x 48 unités (128 x 96 pixels fins par image)."""
+    from PIL import Image
+    W, H, N = 128, 96, 4
+    img = Image.new("RGBA", (W * N, H), (0, 0, 0, 0))
+    pix = img.load()
+    rng0 = random.Random(244)
+
+    def ell(ox, cx, cy, rx, ry, c, haut_seul=False):
+        for y in range(int(cy - ry) - 1, int(cy + ry) + 2):
+            for x in range(int(cx - rx) - 1, int(cx + rx) + 2):
+                if haut_seul and y > cy:
+                    continue
+                if ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2 <= 1.0 and 0 <= x < W and 0 <= y < H:
+                    pix[ox + x, y] = P[c]
+
+    # pierres et galets autour (fixes d'une image à l'autre)
+    pierres = [(rng0.choice((-1, 1)) * rng0.uniform(34, 58), rng0.uniform(3, 6), rng0.uniform(2, 4))
+               for _ in range(10)]
+    for f in range(N):
         ox = f * W
-        disque(img, 24, 27, 20, 5, "pierre_1", ox)
-        disque(img, 24, 26, 16, 3, "eau_2", ox)
-        disque(img, 24, 27, 12, 2, "eau_1", ox)
-        for x in (7, 14, 33, 40):
-            px(img, x, 24, "sable_3", ox)
-        for k in range(7):
-            cx = 12 + k * 4 + ((k + f) % 2)
-            cy = 20 - ((k * 5 + f * 6) % 18)
-            r = 1 + ((k + f) % 3)
-            disque(img, cx, cy, r, r * 0.8, "ciel_4" if k % 2 else "ciel_3", ox)
+        rng = random.Random(900 + f)
+        # terrasses de travertin : trois gradins crème, du plus large (bas) au plus étroit
+        for k, (cy, rx, ry) in enumerate(((88, 60, 8), (83, 50, 7), (78, 42, 6))):
+            ell(ox, 64, cy, rx, ry, "sable_2")
+            ell(ox, 64, cy - 1, rx - 1, ry - 1, "sable_3")
+            # liseré clair du rebord et petites coulées d'eau qui débordent
+            for x in range(64 - rx + 3, 64 + rx - 2):
+                yb = int(cy + ry * math.sqrt(max(0.0, 1 - ((x - 64) / rx) ** 2)))
+                if 0 <= yb < H:
+                    pix[ox + x, yb - 1] = P["ciel_4"]
+                    if (x * 7 + k * 3) % 23 == 0:
+                        for j in range(1, 4):
+                            if yb + j < H:
+                                pix[ox + x, yb - 1 + j] = P["eau_2"]
+        # la vasque : eau turquoise, fond plus sombre, reflets qui bougent
+        ell(ox, 64, 74, 36, 7, "pierre_2")
+        ell(ox, 64, 74, 33, 6, "eau_2")
+        ell(ox, 64, 75, 24, 4, "eau_1")
+        for k in range(6):
+            x = 40 + (k * 9 + f * 3) % 48
+            y = 72 + (k + f) % 4
+            for dx in range(3):
+                pix[ox + x + dx, y] = P["ciel_4"]
+        # bulles à la surface
+        for k in range(4):
+            x = 52 + (k * 7 + f * 5) % 24
+            pix[ox + x, 74 + (k + f) % 2] = P["ciel_3"]
+        # pierres du pourtour
+        for (dx, rx, ry) in pierres:
+            cx = 64 + dx
+            cy = 84 + abs(dx) * 0.12
+            ell(ox, cx, cy, rx, ry, "pierre_1")
+            ell(ox, cx - 0.5, cy - 0.8, rx - 1, ry - 1, "pierre_2", haut_seul=True)
+        # vapeur : une colonne de bouffées qui montent (décalage d'image) et s'amincissent en haut.
+        # Toutes les ombres d'abord, puis toutes les lumières : les bouffées se fondent en un seul
+        # panache au lieu d'une pile de disques.
+        bouffees = []
+        for k in range(10):
+            phase = (k / 10.0 + f / N) % 1.0
+            cy = 68 - phase * 64
+            cx = 64 + 7 * math.sin(k * 1.3 + phase * 4.0) + phase * 10
+            r = (6 + phase * 8) * (1.0 if phase < 0.7 else max(0.25, (1.0 - phase) / 0.3))
+            bouffees.append((cx, cy, r))
+        for (cx, cy, r) in bouffees:
+            ell(ox, cx - 1.5, cy + 1.5, r, r * 0.8, "ciel_3")
+        for (cx, cy, r) in bouffees:
+            ell(ox, cx, cy, r, r * 0.8, "ciel_4")
+    img.info["fine"] = True
     sauver(img, "sprites/source_chaude.png")
 
 
