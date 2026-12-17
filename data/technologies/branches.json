@@ -30,6 +30,11 @@
       "nom": "Eau et voyages",
       "picto": "ui/branche_voyage.png",
       "couleur": "eau_2"
+    },
+    "habitat": {
+      "nom": "Habitat",
+      "picto": "ui/branche_habitat.png",
+      "couleur": "sable_2"
     }
   },
   "ages": [

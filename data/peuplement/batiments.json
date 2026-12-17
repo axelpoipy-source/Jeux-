@@ -1,0 +1,26 @@
+{
+  "regles": [
+    {
+      "biomes": [
+        "riviere",
+        "plaine",
+        "lac",
+        "marais"
+      ],
+      "type": "berge",
+      "tag": "interactif",
+      "grappe": [
+        1,
+        1
+      ],
+      "etalement_px": 20,
+      "chance": 0.5,
+      "objets": [
+        {
+          "id": "argile_sol",
+          "poids": 1
+        }
+      ]
+    }
+  ]
+}

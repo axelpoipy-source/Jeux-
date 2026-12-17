@@ -1,0 +1,129 @@
+{
+  "note": "Savoirs de l'habitat : des abris où l'on entre (système générique des bâtiments, bloc « batiment » des objets). Dates réelles : docs/chronologie.md.",
+  "technologies": [
+    {
+      "id": "abri_branches",
+      "nom": "Abri de branches",
+      "age": "prehistoire",
+      "branche": "habitat",
+      "etats": [
+        "cachee",
+        "eclairee",
+        "en_apprentissage",
+        "maitrisee"
+      ],
+      "eclairee_par": [
+        "froid_ressenti"
+      ],
+      "message_eclairement": "Le vent glacé traverse tout. Des branches appuyées les unes contre les autres arrêteraient peut-être le froid...",
+      "prerequis": [
+        "taille_silex"
+      ],
+      "apprentissage": {
+        "cout": {
+          "bois": 2
+        },
+        "temps_chercheur": 40,
+        "objectifs": [
+          {
+            "id": "construire_abri",
+            "libelle": "Dresser un abri de branches",
+            "evenement": "abri_branches_construit",
+            "quantite": 1
+          }
+        ]
+      },
+      "effets": {
+        "debloque": [
+          "abri_branches"
+        ],
+        "modificateurs": {}
+      },
+      "fiche_savoir": "fiches/abri_branches.md",
+      "il_y_a_ans": 400000
+    },
+    {
+      "id": "abri_construit",
+      "nom": "Hutte en peaux",
+      "age": "prehistoire",
+      "branche": "habitat",
+      "etats": [
+        "cachee",
+        "eclairee",
+        "en_apprentissage",
+        "maitrisee"
+      ],
+      "eclairee_par": [
+        "abri_branches_construit"
+      ],
+      "message_eclairement": "Les feuilles laissent passer la pluie. Des peaux tendues sur une armature solide tiendraient mieux...",
+      "prerequis": [
+        "abri_branches",
+        "travail_peaux"
+      ],
+      "apprentissage": {
+        "cout": {
+          "cuir": 1
+        },
+        "temps_chercheur": 60,
+        "objectifs": [
+          {
+            "id": "construire_hutte",
+            "libelle": "Construire un prototype de hutte",
+            "evenement": "hutte_construite",
+            "quantite": 1
+          }
+        ]
+      },
+      "effets": {
+        "debloque": [
+          "tente_peaux"
+        ],
+        "modificateurs": {}
+      },
+      "fiche_savoir": "fiches/abri_construit.md",
+      "il_y_a_ans": 18000
+    },
+    {
+      "id": "maison_torchis",
+      "nom": "Maison en torchis",
+      "age": "prehistoire",
+      "branche": "habitat",
+      "etats": [
+        "cachee",
+        "eclairee",
+        "en_apprentissage",
+        "maitrisee"
+      ],
+      "eclairee_par": [
+        "argile_ramassee"
+      ],
+      "message_eclairement": "Mouillée, cette terre colle et se modèle ; sèche, elle durcit. Étalée sur des branches tressées, elle ferait un mur...",
+      "prerequis": [
+        "abri_construit"
+      ],
+      "apprentissage": {
+        "cout": {
+          "argile": 2
+        },
+        "temps_chercheur": 90,
+        "objectifs": [
+          {
+            "id": "construire_maison",
+            "libelle": "Bâtir une maison en torchis",
+            "evenement": "maison_construite",
+            "quantite": 1
+          }
+        ]
+      },
+      "effets": {
+        "debloque": [
+          "maison_torchis"
+        ],
+        "modificateurs": {}
+      },
+      "fiche_savoir": "fiches/maison_torchis.md",
+      "il_y_a_ans": 7500
+    }
+  ]
+}
