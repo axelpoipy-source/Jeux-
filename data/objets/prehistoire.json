@@ -833,6 +833,434 @@
           }
         }
       }
+    },
+    {
+      "id": "corbeau",
+      "nom": "corbeau",
+      "plan": "decor",
+      "periode": "jour",
+      "sprite": {
+        "feuille": "sprites/corbeau.png",
+        "cadre": [
+          14,
+          12
+        ],
+        "animations": {
+          "idle": {
+            "ligne": 0,
+            "frames": 2,
+            "fps": 2
+          },
+          "marche": {
+            "ligne": 1,
+            "frames": 2,
+            "fps": 6
+          },
+          "vol": {
+            "ligne": 2,
+            "frames": 2,
+            "fps": 8
+          }
+        }
+      },
+      "comportement": {
+        "type": "errer",
+        "vitesse_px_s": 10,
+        "rayon_px": 40,
+        "pause_s": [
+          1.0,
+          3.5
+        ],
+        "craintif": {
+          "envol": true,
+          "alerte_px": 80,
+          "fuite_px": 50,
+          "vitesse_fuite_px_s": 75,
+          "cache_s": 20,
+          "plafond_px": 150
+        }
+      }
+    },
+    {
+      "id": "perdrix",
+      "nom": "perdrix grise",
+      "plan": "decor",
+      "periode": "jour",
+      "sprite": {
+        "feuille": "sprites/perdrix.png",
+        "cadre": [
+          12,
+          12
+        ],
+        "animations": {
+          "idle": {
+            "ligne": 0,
+            "frames": 2,
+            "fps": 2
+          },
+          "marche": {
+            "ligne": 1,
+            "frames": 2,
+            "fps": 6
+          },
+          "vol": {
+            "ligne": 2,
+            "frames": 2,
+            "fps": 8
+          }
+        }
+      },
+      "comportement": {
+        "type": "errer",
+        "vitesse_px_s": 8,
+        "rayon_px": 40,
+        "pause_s": [
+          1.0,
+          3.5
+        ],
+        "craintif": {
+          "envol": true,
+          "alerte_px": 50,
+          "fuite_px": 30,
+          "vitesse_fuite_px_s": 80,
+          "cache_s": 25,
+          "plafond_px": 150
+        }
+      }
+    },
+    {
+      "id": "pigeon_ramier",
+      "nom": "pigeon ramier",
+      "plan": "decor",
+      "periode": "jour",
+      "sprite": {
+        "feuille": "sprites/pigeon_ramier.png",
+        "cadre": [
+          12,
+          12
+        ],
+        "animations": {
+          "idle": {
+            "ligne": 0,
+            "frames": 2,
+            "fps": 2
+          },
+          "marche": {
+            "ligne": 1,
+            "frames": 2,
+            "fps": 6
+          },
+          "vol": {
+            "ligne": 2,
+            "frames": 2,
+            "fps": 8
+          }
+        }
+      },
+      "comportement": {
+        "type": "errer",
+        "vitesse_px_s": 10,
+        "rayon_px": 40,
+        "pause_s": [
+          1.0,
+          3.5
+        ],
+        "craintif": {
+          "envol": true,
+          "alerte_px": 70,
+          "fuite_px": 46,
+          "vitesse_fuite_px_s": 80,
+          "cache_s": 20,
+          "plafond_px": 150
+        }
+      }
+    },
+    {
+      "id": "outarde",
+      "nom": "grande outarde",
+      "plan": "decor",
+      "periode": "jour",
+      "sprite": {
+        "feuille": "sprites/outarde.png",
+        "cadre": [
+          18,
+          16
+        ],
+        "animations": {
+          "idle": {
+            "ligne": 0,
+            "frames": 2,
+            "fps": 2
+          },
+          "marche": {
+            "ligne": 1,
+            "frames": 2,
+            "fps": 6
+          },
+          "vol": {
+            "ligne": 2,
+            "frames": 2,
+            "fps": 8
+          }
+        }
+      },
+      "comportement": {
+        "type": "errer",
+        "vitesse_px_s": 8,
+        "rayon_px": 50,
+        "pause_s": [
+          1.0,
+          3.5
+        ],
+        "craintif": {
+          "envol": true,
+          "alerte_px": 110,
+          "fuite_px": 70,
+          "vitesse_fuite_px_s": 60,
+          "cache_s": 35,
+          "plafond_px": 150
+        }
+      }
+    },
+    {
+      "id": "ganga",
+      "nom": "ganga",
+      "plan": "decor",
+      "periode": "jour",
+      "sprite": {
+        "feuille": "sprites/ganga.png",
+        "cadre": [
+          12,
+          12
+        ],
+        "animations": {
+          "idle": {
+            "ligne": 0,
+            "frames": 2,
+            "fps": 2
+          },
+          "marche": {
+            "ligne": 1,
+            "frames": 2,
+            "fps": 6
+          },
+          "vol": {
+            "ligne": 2,
+            "frames": 2,
+            "fps": 8
+          }
+        }
+      },
+      "comportement": {
+        "type": "errer",
+        "vitesse_px_s": 10,
+        "rayon_px": 40,
+        "pause_s": [
+          1.0,
+          3.5
+        ],
+        "craintif": {
+          "envol": true,
+          "alerte_px": 60,
+          "fuite_px": 40,
+          "vitesse_fuite_px_s": 85,
+          "cache_s": 20,
+          "plafond_px": 150
+        }
+      }
+    },
+    {
+      "id": "heron",
+      "nom": "héron cendré",
+      "plan": "decor",
+      "periode": "jour",
+      "sprite": {
+        "feuille": "sprites/heron.png",
+        "cadre": [
+          16,
+          24
+        ],
+        "animations": {
+          "idle": {
+            "ligne": 0,
+            "frames": 2,
+            "fps": 2
+          },
+          "marche": {
+            "ligne": 1,
+            "frames": 2,
+            "fps": 6
+          },
+          "vol": {
+            "ligne": 2,
+            "frames": 2,
+            "fps": 8
+          }
+        }
+      },
+      "comportement": {
+        "type": "errer",
+        "vitesse_px_s": 4,
+        "rayon_px": 14,
+        "pause_s": [
+          1.0,
+          3.5
+        ],
+        "craintif": {
+          "envol": true,
+          "alerte_px": 90,
+          "fuite_px": 60,
+          "vitesse_fuite_px_s": 50,
+          "cache_s": 40,
+          "plafond_px": 150
+        }
+      }
+    },
+    {
+      "id": "choucas",
+      "nom": "chocard des montagnes",
+      "plan": "decor",
+      "periode": "jour",
+      "sprite": {
+        "feuille": "sprites/choucas.png",
+        "cadre": [
+          12,
+          12
+        ],
+        "animations": {
+          "idle": {
+            "ligne": 0,
+            "frames": 2,
+            "fps": 2
+          },
+          "marche": {
+            "ligne": 1,
+            "frames": 2,
+            "fps": 6
+          },
+          "vol": {
+            "ligne": 2,
+            "frames": 2,
+            "fps": 8
+          }
+        }
+      },
+      "comportement": {
+        "type": "errer",
+        "vitesse_px_s": 10,
+        "rayon_px": 40,
+        "pause_s": [
+          1.0,
+          3.5
+        ],
+        "craintif": {
+          "envol": true,
+          "alerte_px": 70,
+          "fuite_px": 44,
+          "vitesse_fuite_px_s": 80,
+          "cache_s": 20,
+          "plafond_px": 150
+        }
+      }
+    },
+    {
+      "id": "buse",
+      "nom": "buse",
+      "plan": "decor",
+      "periode": "jour",
+      "sprite": {
+        "feuille": "sprites/buse.png",
+        "cadre": [
+          24,
+          12
+        ],
+        "animations": {
+          "vol": {
+            "ligne": 0,
+            "frames": 2,
+            "fps": 1
+          }
+        }
+      },
+      "comportement": {
+        "type": "voler",
+        "vitesse": 0.25,
+        "rayon_px": 140,
+        "hauteur_px": [
+          120,
+          160
+        ]
+      }
+    },
+    {
+      "id": "vautour",
+      "nom": "vautour fauve",
+      "plan": "decor",
+      "periode": "jour",
+      "sprite": {
+        "feuille": "sprites/vautour.png",
+        "cadre": [
+          32,
+          12
+        ],
+        "animations": {
+          "vol": {
+            "ligne": 0,
+            "frames": 2,
+            "fps": 1
+          }
+        }
+      },
+      "comportement": {
+        "type": "voler",
+        "vitesse": 0.18,
+        "rayon_px": 160,
+        "hauteur_px": [
+          130,
+          170
+        ]
+      }
+    },
+    {
+      "id": "poisson",
+      "nom": "poisson",
+      "plan": "jeu",
+      "sprite": {
+        "feuille": "sprites/poisson.png",
+        "cadre": [
+          16,
+          16
+        ],
+        "animations": {
+          "boucle": {
+            "ligne": 0,
+            "frames": 6,
+            "fps": 4
+          }
+        }
+      },
+      "action": "pecher",
+      "libelle_action": "Pêcher",
+      "duree_usage": 4.0,
+      "requiert": {
+        "technologie": "peche",
+        "etats": [
+          "en_apprentissage",
+          "maitrisee"
+        ],
+        "message": "Le poisson file entre les doigts. Il faudrait une pointe pour le harponner.",
+        "outil": "harpon",
+        "message_outil": "Il faut un harpon pour pêcher."
+      },
+      "ressource": {
+        "poisson_cru": 1
+      },
+      "evenement": "poisson_peche",
+      "epuisement": {
+        "apres_usages": 2,
+        "repousse_s": 240
+      },
+      "portee_action_px": 40
     }
   ],
   "personnage": {

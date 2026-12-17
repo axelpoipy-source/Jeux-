@@ -692,6 +692,176 @@
         }
       ],
       "commentaire": "Faune de la nuit."
+    },
+    {
+      "biomes": [
+        "riviere"
+      ],
+      "type": "berge",
+      "tag": "interactif",
+      "grappe": [
+        1,
+        2
+      ],
+      "etalement_px": 16,
+      "objets": [
+        {
+          "id": "poisson",
+          "poids": 1
+        }
+      ],
+      "commentaire": "Poissons qui sautent dans la rivière."
+    },
+    {
+      "biomes": [
+        "riviere"
+      ],
+      "type": "berge",
+      "tag": "decoratif",
+      "grappe": [
+        0,
+        1
+      ],
+      "etalement_px": 30,
+      "objets": [
+        {
+          "id": "heron",
+          "poids": 1
+        }
+      ],
+      "commentaire": "Héron à l'affût sur la berge."
+    },
+    {
+      "biomes": [
+        "plaine",
+        "transition"
+      ],
+      "type": "sol",
+      "tag": "decoratif",
+      "grappe": [
+        0,
+        4
+      ],
+      "etalement_px": 30,
+      "objets": [
+        {
+          "id": "corbeau",
+          "poids": 2
+        },
+        {
+          "id": "perdrix",
+          "poids": 3
+        },
+        {
+          "id": "outarde",
+          "poids": 1
+        }
+      ],
+      "commentaire": "Oiseaux des plaines, en petites bandes : ils s'envolent à l'approche."
+    },
+    {
+      "biomes": [
+        "foret"
+      ],
+      "type": "sous_bois",
+      "tag": "decoratif",
+      "grappe": [
+        0,
+        3
+      ],
+      "etalement_px": 30,
+      "objets": [
+        {
+          "id": "pigeon_ramier",
+          "poids": 3
+        },
+        {
+          "id": "corbeau",
+          "poids": 1
+        }
+      ],
+      "commentaire": "Oiseaux des bois."
+    },
+    {
+      "biomes": [
+        "collines"
+      ],
+      "type": "sol",
+      "tag": "decoratif",
+      "grappe": [
+        0,
+        3
+      ],
+      "etalement_px": 30,
+      "objets": [
+        {
+          "id": "choucas",
+          "poids": 2
+        },
+        {
+          "id": "perdrix",
+          "poids": 1
+        }
+      ],
+      "commentaire": "Oiseaux des hauteurs."
+    },
+    {
+      "biomes": [
+        "desert"
+      ],
+      "type": "sable",
+      "tag": "decoratif",
+      "grappe": [
+        0,
+        3
+      ],
+      "etalement_px": 30,
+      "objets": [
+        {
+          "id": "ganga",
+          "poids": 1
+        }
+      ],
+      "commentaire": "Gangas du désert, couleur sable."
+    },
+    {
+      "biomes": [
+        "plaine",
+        "collines"
+      ],
+      "type": "sol",
+      "tag": "decoratif",
+      "grappe": [
+        0,
+        1
+      ],
+      "etalement_px": 0,
+      "objets": [
+        {
+          "id": "buse",
+          "poids": 1
+        }
+      ],
+      "commentaire": "Rapace qui tournoie haut dans le ciel."
+    },
+    {
+      "biomes": [
+        "desert"
+      ],
+      "type": "sable",
+      "tag": "decoratif",
+      "grappe": [
+        0,
+        1
+      ],
+      "etalement_px": 0,
+      "objets": [
+        {
+          "id": "vautour",
+          "poids": 1
+        }
+      ],
+      "commentaire": "Vautours au-dessus du désert."
     }
   ],
   "cadrage": [

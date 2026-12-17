@@ -67,6 +67,22 @@
       "aliment": {
         "nourriture": 10
       }
+    },
+    "poisson_cru": {
+      "nom": "poisson cru",
+      "aliment": {
+        "nourriture": 7
+      }
+    },
+    "poisson_grille": {
+      "nom": "poisson grillé",
+      "aliment": {
+        "nourriture": 28
+      }
+    },
+    "harpon": {
+      "nom": "harpon",
+      "description": "Bâton fendu armé d'une pointe de silex : on pique le poisson dans l'eau peu profonde."
     }
   }
 }

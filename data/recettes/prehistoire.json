@@ -102,6 +102,39 @@
         ]
       },
       "evenement": "vetement_leger_taille"
+    },
+    {
+      "id": "tailler_harpon",
+      "nom": "Tailler un harpon",
+      "cout": {
+        "bois": 1,
+        "eclat": 1
+      },
+      "produit": {
+        "harpon": 1
+      },
+      "duree": 3.0,
+      "requiert": {
+        "technologie": "peche",
+        "etats": [
+          "en_apprentissage",
+          "maitrisee"
+        ]
+      },
+      "evenement": "harpon_taille"
+    },
+    {
+      "id": "griller_poisson",
+      "nom": "Griller un poisson",
+      "cout": {
+        "poisson_cru": 1
+      },
+      "produit": {
+        "poisson_grille": 1
+      },
+      "duree": 3.0,
+      "pres_de": "feu_camp",
+      "evenement": "repas_cuisine"
     }
   ]
 }

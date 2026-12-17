@@ -22,6 +22,8 @@ var _t := 0.0
 var _peur := "calme"          # calme, alerte, fuite, cache
 var _cache_restant := 0.0
 var _terrier: Sprite2D = null
+var _alt := 0.0               # hauteur de vol au-dessus du sol (oiseaux qui s'envolent)
+var _sens_envol := 1.0
 
 
 func configurer(d: Dictionary, idx: int, x: float, m: Node) -> void:
@@ -83,6 +85,10 @@ func verifier() -> Dictionary:
 	var req: Dictionary = def.get("requiert", {})
 	if req.has("debloque") and not Technologies.est_debloque(req["debloque"]):
 		return {"ok": false, "raison": req.get("message", "Impossible pour l'instant.")}
+	if req.has("technologie") and not (Technologies.etat(req["technologie"]) in req["etats"]):
+		return {"ok": false, "raison": req.get("message", "Impossible pour l'instant.")}
+	if req.has("outil") and not Etat.possede({req["outil"]: 1}):
+		return {"ok": false, "raison": req.get("message_outil", "Il manque un outil.")}
 	var cout: Dictionary = def.get("cout", {})
 	if not Etat.possede(cout):
 		return {"ok": false, "raison": "Il manque : " + Etat.manquants(cout)}
@@ -177,7 +183,7 @@ func _process(delta: float) -> void:
 			sprite.play(voulue)
 			if not en_saison():
 				self.selectionne = false
-	if def.has("periode") and not epuise:
+	if def.has("periode") and not epuise and _peur != "cache":
 		var actif := dans_sa_periode()
 		if visible != actif:
 			visible = actif
@@ -236,6 +242,8 @@ func _voler() -> void:
 ## Peur de l'homme : alerte à distance, fuite vers le terrier, puis cachette un moment.
 ## Renvoie vrai quand la peur dicte le mouvement.
 func _craindre(cr: Dictionary, delta: float) -> bool:
+	if cr.get("envol", false):
+		return _s_envoler(cr, delta)
 	if _peur == "cache":
 		_cache_restant -= delta
 		if _cache_restant <= 0.0 and monde.distance_humain(_x_origine) > float(cr["alerte_px"]):
@@ -268,6 +276,57 @@ func _craindre(cr: Dictionary, delta: float) -> bool:
 		_peur = "alerte"
 		if sprite.sprite_frames.has_animation("idle"):
 			sprite.play("idle")
+		return true
+	_peur = "calme"
+	return false
+
+
+## Oiseaux : à l'approche de l'homme, ils s'envolent loin de lui et disparaissent dans le ciel ;
+## ils reviennent se poser plus tard, en planant, quand la place est libre.
+func _s_envoler(cr: Dictionary, delta: float) -> bool:
+	var plafond := float(cr.get("plafond_px", 150))
+	var v := float(cr["vitesse_fuite_px_s"])
+	match _peur:
+		"cache":
+			_cache_restant -= delta
+			if _cache_restant <= 0.0 and monde.distance_humain(_x_origine) > float(cr["alerte_px"]):
+				_peur = "retour"
+				_alt = plafond
+				_sens_envol = 1.0 if index % 2 == 0 else -1.0
+				position.x = _x_origine - _sens_envol * plafond
+				visible = true
+			return true
+		"envol", "retour":
+			var montee := _peur == "envol"
+			if sprite.sprite_frames.has_animation("vol"):
+				sprite.play("vol")
+			var x: float = position.x + _sens_envol * v * delta
+			if montee:
+				_alt += v * 0.8 * delta
+				if _alt >= plafond:
+					_peur = "cache"
+					_cache_restant = float(cr["cache_s"])
+					visible = false
+					return true
+			else:
+				# plané : descente régulière jusqu'au point d'origine
+				x = move_toward(position.x, _x_origine, v * delta)
+				_alt = plafond * clampf(abs(x - _x_origine) / plafond, 0.0, 1.0)
+				if abs(x - _x_origine) < 1.0:
+					_peur = "calme"
+					_alt = 0.0
+					_cible_errance = _x_origine
+			sprite.flip_h = _sens_envol < 0
+			position = Vector2(round(x), round(monde.hauteur_sol(x) - _alt))
+			return true
+	var d: float = monde.distance_humain(position.x)
+	if d < float(cr["fuite_px"]):
+		_peur = "envol"
+		_sens_envol = -signf(monde.position_humain_proche(position.x) - position.x)
+		if _sens_envol == 0.0:
+			_sens_envol = 1.0
+		self.selectionne = false
+		Etat.signaler("oiseau_envole")
 		return true
 	_peur = "calme"
 	return false

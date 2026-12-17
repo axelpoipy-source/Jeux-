@@ -795,6 +795,9 @@ def interface():
     rect(img, 2, 6, 3, 9, "ciel_4")             # pouce
     rect(img, 6, 13, 9, 14, "ciel_3")
     sauver(img, "ui/icone_agir.png")
+    # bulle « aide et astuces » : bulle de dialogue avec un point d'exclamation
+    icone("aide", lambda i: [rect(i, 1, 1, 10, 7, "ciel_4"), rect(i, 2, 8, 4, 8, "ciel_4"), rect(i, 2, 9, 2, 10, "ciel_4"),
+                             rect(i, 5, 2, 6, 4, "nuit_2"), rect(i, 5, 6, 6, 6, "nuit_2")])
     icone("savoirs", lambda i: [rect(i, 2, 2, 9, 9, "terre_3"), rect(i, 3, 3, 8, 8, "ciel_4"), rect(i, 4, 4, 7, 4, "nuit_2"), rect(i, 4, 6, 7, 6, "nuit_2")])
 
 
@@ -991,6 +994,154 @@ def nocturnes():
         contour(img, ox, 0, 12, 16)
     sauver(img, "sprites/hibou.png")
 
+
+# ---------------------------------------------------------------- oiseaux et poissons
+def _oiseau_cadre(W, H, o, pose):
+    """Un oiseau de profil tourné vers la droite. pose : debout, picore, saut, ailes_hautes, ailes_basses."""
+    img = nouvelle(W, H)
+    bl, bh = o["corps"]
+    patte = 0 if pose in ("ailes_hautes", "ailes_basses") else o["patte"]
+    vol = patte == 0
+    sol = H - 1 - (1 if pose == "saut" else 0)
+    cy = (H // 2) if vol else sol - patte - bh // 2
+    cx = W // 2 - 1
+    # queue
+    for k in range(o["queue"]):
+        px(img, cx - bl // 2 - k, cy - (k // 2 if not vol else 0), o["dos"])
+    # corps
+    disque(img, cx, cy, bl // 2, max(1, bh // 2), o["dos"])
+    disque(img, cx + 1, cy + max(1, bh // 2) // 2 + (0 if bh < 4 else 1), max(1, bl // 2 - 2), max(1, bh // 4), o["ventre"])
+    if o.get("marque"):
+        for (dx, dy) in o["marque"][1]:
+            px(img, cx + dx, cy + dy, o["marque"][0])
+    # cou et tête
+    cou = o["cou"]
+    if pose == "picore":
+        hx, hy = cx + bl // 2 + 1, cy + bh // 2
+        for k in range(cou):
+            px(img, cx + bl // 2, cy + k, o["cou_c"] if "cou_c" in o else o["tete"])
+    else:
+        hx, hy = cx + bl // 2, cy - bh // 2 - cou
+        for k in range(cou + 1):
+            px(img, hx - 1, cy - bh // 2 - k + 1, o.get("cou_c", o["tete"]))
+    rect(img, hx - 1, hy - 1, hx + 1, hy, o["tete"])
+    if o.get("calotte"):
+        rect(img, hx - 1, hy - 1, hx + 1, hy - 1, o["calotte"])
+    px(img, hx + 1, hy - 1, "nuit_1")  # œil
+    for k in range(o["bec_l"]):
+        px(img, hx + 2 + k, hy if pose != "picore" else hy + k // 2, o["bec"])
+    # ailes en vol
+    if pose == "ailes_hautes":
+        for k in range(o["aile"]):
+            px(img, cx - 1 - k // 3, cy - 1 - k, o["aile_c"])
+            px(img, cx - k // 3, cy - 1 - k, o["aile_c"])
+    elif pose == "ailes_basses":
+        for k in range(o["aile"]):
+            px(img, cx - 1 - k // 3, cy + 1 + k // 2, o["aile_c"])
+            px(img, cx - k // 3, cy + 1 + k // 2, o["aile_c"])
+    else:
+        rect(img, cx - bl // 2 + 1, cy - bh // 2 + 1, cx + 1, cy - bh // 2 + 1, o["aile_c"])
+    contour(img, 0, 0, W, H)
+    # pattes fines, sans contour
+    if not vol:
+        for k in range(patte):
+            px(img, cx - 1, sol - k, o["pattes"])
+            if pose != "saut":
+                px(img, cx + 1, sol - k, o["pattes"])
+    return img
+
+
+def oiseau(fichier, W, H, **o):
+    """Feuille 2 x 3 : idle (debout, picore), marche (debout, saut), vol (ailes hautes, basses)."""
+    o.setdefault("aile_c", o["dos"])
+    o.setdefault("queue", 2)
+    o.setdefault("bec_l", 1)
+    o.setdefault("pattes", "terre_1")
+    feuille = nouvelle(W * 2, H * 3)
+    for ligne, poses in enumerate((("debout", "picore"), ("debout", "saut"), ("ailes_hautes", "ailes_basses"))):
+        for f, pose in enumerate(poses):
+            feuille.paste(_oiseau_cadre(W, H, o, pose), (f * W, ligne * H))
+    sauver(feuille, fichier)
+
+
+def rapace(fichier, W, H, dos, ventre, tete, envergure, queue_c):
+    """Grand oiseau qui plane, vu de dessous en vol : 2 frames (plané, battement)."""
+    feuille = nouvelle(W * 2, H)
+    for f in range(2):
+        img = nouvelle(W, H)
+        cx, cy = W // 2, H // 2
+        for k in range(envergure):
+            dy = (k // 4) if f == 0 else -(k // 3)
+            px(img, cx - 2 - k, cy + dy, dos)
+            px(img, cx + 2 + k, cy + dy, dos)
+            if k < envergure - 2:
+                px(img, cx - 2 - k, cy + dy + 1, ventre)
+                px(img, cx + 2 + k, cy + dy + 1, ventre)
+        rect(img, cx - 2, cy - 1, cx + 2, cy + 2, dos)
+        rect(img, cx - 1, cy, cx + 1, cy + 1, ventre)
+        rect(img, cx - 1, cy + 3, cx + 1, cy + 4, queue_c)
+        rect(img, cx - 1, cy - 3, cx + 1, cy - 2, tete)
+        contour(img, 0, 0, W, H)
+        feuille.paste(img, (f * W, 0))
+    sauver(feuille, fichier)
+
+
+def oiseaux():
+    oiseau("sprites/corbeau.png", 14, 12, corps=(7, 4), patte=2, cou=0, dos="nuit_1", ventre="nuit_2",
+           tete="nuit_1", bec="nuit_2", bec_l=2, aile=5, aile_c="nuit_2", queue=3)
+    oiseau("sprites/perdrix.png", 12, 12, corps=(7, 5), patte=1, cou=0, dos="terre_3", ventre="pierre_2",
+           tete="terre_4", bec="terre_1", aile=4, queue=1, calotte="fruit_2",
+           marque=("terre_1", [(-1, 0), (1, 1), (-2, 1)]))
+    oiseau("sprites/pigeon_ramier.png", 12, 12, corps=(7, 4), patte=1, cou=1, dos="pierre_1", ventre="pierre_2",
+           tete="pierre_1", cou_c="vegetation_2", bec="sable_3", aile=5, queue=2, marque=("ciel_4", [(0, -1)]))
+    oiseau("sprites/outarde.png", 18, 16, corps=(10, 6), patte=4, cou=3, dos="sable_2", ventre="ciel_4",
+           tete="pierre_2", bec="terre_3", bec_l=2, aile=7, queue=2, marque=("terre_2", [(-2, -1), (0, -2), (2, -1), (-1, 0)]))
+    oiseau("sprites/ganga.png", 12, 12, corps=(7, 4), patte=1, cou=0, dos="sable_1", ventre="sable_3",
+           tete="sable_2", bec="terre_2", aile=4, queue=3, marque=("terre_2", [(-2, 0), (0, -1)]))
+    oiseau("sprites/heron.png", 16, 24, corps=(8, 5), patte=7, cou=6, dos="pierre_1", ventre="ciel_4",
+           tete="ciel_4", cou_c="ciel_4", calotte="nuit_1", bec="sable_2", bec_l=4, aile=7, queue=2)
+    oiseau("sprites/choucas.png", 12, 12, corps=(6, 4), patte=1, cou=0, dos="nuit_2", ventre="pierre_1",
+           tete="nuit_1", calotte="pierre_2", bec="nuit_1", aile=4, queue=2)
+    rapace("sprites/buse.png", 24, 12, "terre_2", "terre_4", "terre_3", 9, "terre_3")
+    rapace("sprites/vautour.png", 32, 12, "nuit_2", "terre_2", "sable_3", 12, "nuit_2")
+
+
+def poisson():
+    """Poisson qui saute hors de l'eau : 6 frames de 16 x 16 (calme, rides, saut, retombée, gerbe)."""
+    W = H = 16
+    feuille = nouvelle(W * 6, H)
+    eau, ecume = "eau_2", "ciel_4"
+    for f in range(6):
+        img = nouvelle(W, H)
+        base = H - 2
+        if f in (0, 1):
+            rect(img, 5 + f, base, 10 - f, base, eau)
+            if f == 1:
+                px(img, 4, base, ecume)
+                px(img, 11, base, ecume)
+        elif f in (2, 3):
+            y = base - (4 if f == 2 else 7)
+            rect(img, 5, y, 9, y + 1, "pierre_2")
+            px(img, 10, y, "pierre_2")
+            rect(img, 6, y + 1, 8, y + 1, "ciel_3")
+            px(img, 4, y - 1, "pierre_1")
+            px(img, 4, y + 2, "pierre_1")
+            px(img, 9, y, "nuit_1")
+            if f == 2:
+                rect(img, 6, base, 9, base, ecume)
+        elif f == 4:
+            rect(img, 6, base - 2, 9, base - 1, "pierre_2")
+            px(img, 10, base - 1, "pierre_1")
+            rect(img, 4, base, 11, base, eau)
+        else:
+            for (x, y) in ((4, base - 2), (7, base - 3), (10, base - 2), (5, base - 1), (9, base - 1)):
+                px(img, x, y, ecume)
+            rect(img, 3, base, 12, base, eau)
+        contour(img, 0, 0, W, H)
+        feuille.paste(img, (f * W, 0))
+    sauver(feuille, "sprites/poisson.png")
+
+
 if __name__ == "__main__":
     tribu()
     etranger()
@@ -1009,4 +1160,6 @@ if __name__ == "__main__":
     faune()
     etoiles()
     nocturnes()
+    oiseaux()
+    poisson()
     print("Assets générés dans", ASSETS)

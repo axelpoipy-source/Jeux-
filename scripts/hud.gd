@@ -9,7 +9,12 @@ var _racine: Control
 var _besoins: Control
 var _stock: Label
 var _tribu: Label
-var _messages: VBoxContainer
+var _bulle: Button              # bulle « Aide et astuces » : les messages y sont rangés
+var _bulle_compte: Label
+var _journal: Array = []         # messages reçus, du plus ancien au plus récent
+var _non_lus := 0
+const JOURNAL_MAX := 30
+const MESSAGES_TAIRE := ["Pause", "Reprise"]
 var _invite: Label
 var _boutons: HBoxContainer
 var _bouton_vitesse: Button
@@ -75,13 +80,25 @@ func _ready() -> void:
 	_bouton_agir.pressed.connect(_agir)
 	_racine.add_child(_bouton_agir)
 
-	_messages = VBoxContainer.new()
-	_messages.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
-	_messages.position = Vector2(6, -60)
-	_messages.size = Vector2(300, 54)
-	_messages.alignment = BoxContainer.ALIGNMENT_END
-	_messages.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_racine.add_child(_messages)
+	# Les messages ne s'affichent pas sur l'écran de jeu (immersion) : ils vont dans la bulle
+	# « Aide et astuces », en bas à gauche, qui s'anime et compte les nouveaux.
+	_bulle = Button.new()
+	_bulle.icon = Donnees.texture("ui/icone_aide.png")
+	_bulle.custom_minimum_size = Vector2(22, 22)
+	_bulle.focus_mode = Control.FOCUS_NONE
+	_bulle.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_bulle.tooltip_text = "Aide et astuces (H)"
+	_bulle.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
+	_bulle.position = Vector2(6, -28)
+	_bulle.modulate.a = 0.7
+	_bulle.pressed.connect(func(): basculer("aide"))
+	_racine.add_child(_bulle)
+	_bulle_compte = Label.new()
+	_bulle_compte.position = Vector2(17, -4)
+	_bulle_compte.add_theme_font_size_override("font_size", 10)
+	_bulle_compte.add_theme_color_override("font_color", Donnees.couleur("ciel_4"))
+	_bulle_compte.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_bulle.add_child(_bulle_compte)
 
 	_invite = Label.new()
 	_invite.size = Vector2(240, 12)
@@ -99,8 +116,9 @@ func initialiser() -> void:
 	fermer_panneau()
 	_maj_stock()
 	_maj_vitesse()
-	for c in _messages.get_children():
-		c.queue_free()
+	_journal.clear()
+	_non_lus = 0
+	_maj_bulle()
 
 
 # ------------------------------------------------------------------ thème
@@ -229,17 +247,36 @@ func _maj_vitesse() -> void:
 
 
 func _ajouter_message(texte: String) -> void:
-	var l := Label.new()
-	l.text = texte
-	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	l.custom_minimum_size = Vector2(300, 0)
-	_messages.add_child(l)
-	while _messages.get_child_count() > 4:
-		_messages.get_child(0).free()
-	var tw := l.create_tween()
-	tw.tween_interval(6.0)
-	tw.tween_property(l, "modulate:a", 0.0, 1.5)
-	tw.tween_callback(l.queue_free)
+	if texte == "" or texte in MESSAGES_TAIRE:
+		return
+	_journal.append(texte)
+	while _journal.size() > JOURNAL_MAX:
+		_journal.pop_front()
+	if _panneau_nom == "aide":
+		_rafraichir_aide()
+		return
+	_non_lus += 1
+	_maj_bulle()
+	# petit sautillement de la bulle, sans texte à l'écran
+	var tw := _bulle.create_tween()
+	tw.tween_property(_bulle, "position:y", _bulle.position.y - 3, 0.12)
+	tw.tween_property(_bulle, "position:y", _bulle.position.y, 0.12)
+
+
+func _maj_bulle() -> void:
+	if _bulle == null:
+		return
+	_bulle_compte.text = "" if _non_lus == 0 else str(min(_non_lus, 9))
+	_bulle.modulate.a = 1.0 if _non_lus > 0 else 0.7
+
+
+func journal() -> Array:
+	return _journal
+
+
+func _rafraichir_aide() -> void:
+	if _panneau and _panneau_nom == "aide":
+		_remplir(null)
 
 
 func _agir() -> void:
@@ -313,6 +350,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		basculer("arbre")
 	elif event.is_action("fabriquer"):
 		basculer("fabriquer")
+	elif event.is_action("aide"):
+		basculer("aide")
 	elif _panneau != null:
 		return
 	elif event.is_action("agir"):
@@ -336,7 +375,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 # ------------------------------------------------------------------ panneaux
 func basculer(nom: String) -> void:
-	if not (nom in ["arbre", "fabriquer", "menu"]):
+	if not (nom in ["arbre", "fabriquer", "menu", "aide"]):
 		return
 	if _panneau_nom == nom:
 		fermer_panneau()
@@ -383,6 +422,8 @@ func _remplir(arg) -> void:
 			_remplir_fiche(boite, arg)
 		"menu":
 			_remplir_menu(boite)
+		"aide":
+			_remplir_aide(boite)
 		"defaite":
 			_remplir_defaite(boite, arg)
 	_panneau.reset_size()
@@ -513,6 +554,21 @@ func _remplir_menu(boite: Control) -> void:
 		_bouton(boite, "Plein écran", func(): _basculer_plein_ecran())
 	if not OS.has_feature("web"):
 		_bouton(boite, "Quitter", func(): partie.sauvegarder(); get_tree().quit())
+
+
+func _remplir_aide(boite: Control) -> void:
+	_non_lus = 0
+	_maj_bulle()
+	_titre(boite, "Aide et astuces")
+	if _journal.is_empty():
+		_ligne(boite, "Rien de neuf pour l'instant.", "ciel_2", 300)
+	var n := 0
+	for i in range(_journal.size() - 1, -1, -1):
+		_ligne(boite, _journal[i], "ciel_4" if n < 3 else "ciel_2", 300)
+		n += 1
+		if n >= 10:
+			break
+	_bouton(boite, "Fermer", fermer_panneau)
 
 
 func _basculer_plein_ecran() -> void:

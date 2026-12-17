@@ -207,6 +207,50 @@
         "modificateurs": {}
       },
       "fiche_savoir": "fiches/vetements_legers.md"
+    },
+    {
+      "id": "peche",
+      "nom": "Pêche au harpon",
+      "age": "prehistoire",
+      "branche": "chasse",
+      "etats": [
+        "cachee",
+        "eclairee",
+        "en_apprentissage",
+        "maitrisee"
+      ],
+      "eclairee_par": "eau_bue",
+      "message_eclairement": "En buvant, tu vois des poissons filer dans le courant. Comment les attraper ?",
+      "prerequis": [
+        "taille_silex"
+      ],
+      "apprentissage": {
+        "cout": {
+          "bois": 2
+        },
+        "temps_chercheur": 45,
+        "objectifs": [
+          {
+            "id": "tailler_harpon",
+            "libelle": "Tailler un harpon",
+            "evenement": "harpon_taille",
+            "quantite": 1
+          },
+          {
+            "id": "pecher_poissons",
+            "libelle": "Pêcher 2 poissons",
+            "evenement": "poisson_peche",
+            "quantite": 2
+          }
+        ]
+      },
+      "effets": {
+        "debloque": [
+          "peche"
+        ],
+        "modificateurs": {}
+      },
+      "fiche_savoir": "fiches/peche.md"
     }
   ]
 }

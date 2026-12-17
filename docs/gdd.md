@@ -129,3 +129,12 @@ Prises par Claude le 2026-12-17 sur délégation d'Axel (« tu fais tout ») :
 - Pluie et neige : traits et flocons d'un pixel, jamais dans les zones chaudes ; froid +1 hors de ces zones ; un feu se consume deux à trois fois plus vite sous la pluie.
 - Orage : ciel sombre, éclairs ; la foudre peut frapper un arbre proche et y allumer un feu, que l'on peut entretenir. C'est un second déclencheur de la maîtrise du feu (`foudre_tombee`).
 - Brouillard : les collines lointaines et le plan principal s'effacent sur le ciel, le premier plan reste net (pas de voile tramé).
+
+## Oiseaux et pêche (en place le 17/12)
+
+- Oiseaux au sol (corbeau, perdrix, pigeon ramier, outarde, ganga, héron, chocard), selon le biome : ils picorent, sautillent et s'envolent loin de l'homme qui approche, disparaissent dans le ciel puis reviennent se poser en planant (`craintif.envol`). Rapaces (buse, vautour) qui tournoient haut. Tous sont des éléments de décor, actifs le jour.
+- Poissons qui sautent dans la rivière. Technologie « Pêche au harpon » (éclairée en buvant) : tailler un harpon, pêcher deux poissons. Pêcher demande la technologie en apprentissage et un harpon au stock (`requiert.outil`, non consommé). Le poisson se grille au feu.
+
+## Messages : bulle « Aide et astuces » (17/12, demande d'Axel)
+
+- Aucun texte ne s'affiche sur l'écran de jeu, pour rester immersif. Les messages vont dans une bulle discrète en bas à gauche, qui sautille et compte les nouveaux ; la toucher ouvre les dix derniers (touche H sur PC).
