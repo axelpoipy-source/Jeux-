@@ -1,6 +1,39 @@
 {
   "besoins": [
-    {"id": "eau", "nom": "Eau", "max": 100, "depart": 100, "baisse_par_s": 0.45, "delai_mortel_s": 40, "seuil_alerte": 30},
-    {"id": "nourriture", "nom": "Nourriture", "max": 100, "depart": 80, "baisse_par_s": 0.2, "delai_mortel_s": 60, "seuil_alerte": 30}
-  ]
+    {
+      "id": "eau",
+      "nom": "Eau",
+      "max": 100,
+      "depart": 100,
+      "baisse_par_s": 0.45,
+      "delai_mortel_s": 40,
+      "seuil_alerte": 30
+    },
+    {
+      "id": "nourriture",
+      "nom": "Nourriture",
+      "max": 100,
+      "depart": 80,
+      "baisse_par_s": 0.2,
+      "delai_mortel_s": 60,
+      "seuil_alerte": 30
+    }
+  ],
+  "climat": {
+    "_doc": "Exposition = niveau du biome (chaleur ou froid) moins la protection du vêtement porté. Chaque niveau non couvert accélère la baisse d'un besoin.",
+    "chaleur": {
+      "besoin": "eau",
+      "acceleration_par_niveau": 0.6,
+      "evenement": "chaleur_ressentie",
+      "message": "%s souffre de la chaleur : l'eau s'épuise vite.",
+      "penalite_tribu_par_niveau": 0.15
+    },
+    "froid": {
+      "besoin": "nourriture",
+      "acceleration_par_niveau": 0.7,
+      "evenement": "froid_ressenti",
+      "message": "%s grelotte : le froid creuse la faim.",
+      "penalite_tribu_par_niveau": 0.15
+    }
+  }
 }

@@ -10,6 +10,9 @@ func _initialize() -> void:
 	d.charger()
 	erreurs.append_array(d.erreurs)
 	var evenements := {"repas_mange": true}
+	for cle in d.climat:
+		if d.climat[cle] is Dictionary and d.climat[cle].has("evenement"):
+			evenements[d.climat[cle]["evenement"]] = true
 	for o in d.objets.values():
 		if o.has("evenement"):
 			evenements[o["evenement"]] = true
@@ -24,8 +27,10 @@ func _initialize() -> void:
 		for pr in t.get("prerequis", []):
 			if not d.technologies_par_id.has(pr):
 				erreurs.append("technologie %s : prérequis inconnu %s" % [t["id"], pr])
-		if not evenements.has(t.get("eclairee_par", "")):
-			erreurs.append("technologie %s : aucun objet ni recette n'émet %s" % [t["id"], t.get("eclairee_par")])
+		var decl = t.get("eclairee_par", "")
+		for ev in (decl if decl is Array else [decl]):
+			if not evenements.has(ev):
+				erreurs.append("technologie %s : aucun objet ni recette n'émet %s" % [t["id"], ev])
 		for o in t.get("apprentissage", {}).get("objectifs", []):
 			if not evenements.has(o["evenement"]):
 				erreurs.append("technologie %s : objectif %s jamais émis" % [t["id"], o["evenement"]])

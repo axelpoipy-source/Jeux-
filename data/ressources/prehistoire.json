@@ -32,6 +32,23 @@
     },
     "os": {
       "nom": "os"
+    },
+    "cuir": {
+      "nom": "cuir"
+    },
+    "vetement_chaud": {
+      "nom": "vêtement chaud",
+      "vetement": {
+        "froid": 2
+      },
+      "description": "Peaux cousues avec le poil à l'intérieur."
+    },
+    "vetement_leger": {
+      "nom": "vêtement léger",
+      "vetement": {
+        "chaleur": 2
+      },
+      "description": "Cuir fin, ample et couvrant, avec un couvre-chef : protège du soleil sans étouffer."
     }
   }
 }

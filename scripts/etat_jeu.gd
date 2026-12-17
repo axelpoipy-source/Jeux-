@@ -27,6 +27,9 @@ var etat_tribu := 0.0
 var eau_accessible := true          # tenu à jour par la partie (distance camp - eau)
 var jour := 0
 var dernier_bilan: Dictionary = {}
+var climat_membres: Dictionary = {}   # id de membre -> {chaleur: n, froid: n}, tenu à jour par la partie
+var climat_camp: Dictionary = {}
+var _ressenti: Dictionary = {}        # "id:type" -> vrai tant que l'exposition dure
 var _rng := RandomNumberGenerator.new()
 
 
@@ -41,6 +44,9 @@ func nouvelle_partie(g: int) -> void:
 	etat_tribu = 0.0
 	jour = 0
 	dernier_bilan = {}
+	climat_membres.clear()
+	climat_camp = {}
+	_ressenti.clear()
 	vivant = true
 	en_cours = true
 	ajouter_membre(-1)
@@ -126,7 +132,8 @@ func _process(delta: float) -> void:
 	for m in membres.duplicate():
 		for b in Donnees.besoins:
 			var id: String = b["id"]
-			m["besoins"][id] = max(0.0, m["besoins"][id] - float(b["baisse_par_s"]) * delta)
+			var vitesse: float = float(b["baisse_par_s"]) * _acceleration_climat(m, id)
+			m["besoins"][id] = max(0.0, m["besoins"][id] - vitesse * delta)
 			if m["besoins"][id] <= 0.0:
 				m["manque"][id] += delta
 				if m["manque"][id] >= float(b["delai_mortel_s"]):
@@ -136,6 +143,59 @@ func _process(delta: float) -> void:
 				m["manque"][id] = 0.0
 	_naissances(delta)
 	besoins_change.emit()
+
+
+# ------------------------------------------------------------------ climat et vêtements
+## Meilleure protection contre un climat (chaleur ou froid) parmi les vêtements du stock, et
+## combien de membres peuvent en porter un.
+func protection(type: String) -> Array:
+	var meilleur := 0
+	var nombre := 0
+	for id in inventaire:
+		var v: Dictionary = Donnees.ressources.get(id, {}).get("vetement", {})
+		if int(v.get(type, 0)) > meilleur and quantite(id) > 0:
+			meilleur = int(v[type])
+			nombre = quantite(id)
+	return [meilleur, nombre]
+
+
+## Niveau de chaleur ou de froid que subit un membre, vêtement déduit. Les vêtements vont
+## aux membres dans l'ordre de la tribu, un par personne.
+func exposition(m: Dictionary, type: String) -> int:
+	var niveau := int(climat_membres.get(int(m["id"]), {}).get(type, 0))
+	if niveau <= 0:
+		return 0
+	var p := protection(type)
+	if membres.find(m) < int(p[1]):
+		niveau -= int(p[0])
+	return max(0, niveau)
+
+
+func _acceleration_climat(m: Dictionary, besoin: String) -> float:
+	var f := 1.0
+	for type in Donnees.climat:
+		var c = Donnees.climat[type]
+		if not (c is Dictionary) or c.get("besoin", "") != besoin:
+			continue
+		var e := exposition(m, type)
+		var cle := "%d:%s" % [int(m["id"]), type]
+		if e > 0 and not _ressenti.get(cle, false):
+			_ressenti[cle] = true
+			dire(c["message"] % m["nom"])
+			signaler(c["evenement"])
+		elif e == 0:
+			_ressenti.erase(cle)
+		f += float(c["acceleration_par_niveau"]) * e
+	return f
+
+
+## Ce que la tribu subit au camp : niveau du climat moins la protection, si chacun est vêtu.
+func exposition_camp(type: String) -> int:
+	var niveau := int(climat_camp.get(type, 0))
+	var p := protection(type)
+	if niveau > 0 and int(p[1]) >= membres.size():
+		niveau -= int(p[0])
+	return max(0, niveau)
 
 
 func _tribu() -> Dictionary:
@@ -194,6 +254,13 @@ func _bilan_journalier() -> void:
 	var sat_n: float = 1.0 if besoin == 0 else min(1.0, float(mange) / besoin)
 	var sat_e := 1.0 if eau_accessible else 0.0
 	var sat: float = min(sat_n, sat_e)
+	# un camp exposé à la chaleur ou au froid, sans vêtements pour tous, use la tribu
+	for type in Donnees.climat:
+		var c = Donnees.climat[type]
+		if c is Dictionary and exposition_camp(type) > 0:
+			sat -= float(c["penalite_tribu_par_niveau"]) * exposition_camp(type)
+			signaler(c["evenement"])
+	sat = max(0.0, sat)
 	if sat >= 1.0:
 		etat_tribu = min(100.0, etat_tribu + float(t["gain_jour_comble"]))
 	else:

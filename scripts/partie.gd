@@ -133,6 +133,12 @@ func _process(delta: float) -> void:
 	if monde and Engine.get_process_frames() % 30 == 0:
 		var eau: Node = monde.objet_type_proche("point_eau", position_camp())
 		Etat.eau_accessible = eau != null and abs(eau.position.x - position_camp()) <= float(Donnees.population["tribu"]["distance_eau_max_px"])
+		Etat.climat_camp = monde.climat_a(position_camp())
+		for id in humains:
+			if is_instance_valid(humains[id]):
+				Etat.climat_membres[int(id)] = monde.climat_a(humains[id].position.x)
+		if hud:
+			hud.maj_tribu()
 	if _depuis_sauvegarde >= SAUVEGARDE_AUTO_S and Etat.vivant:
 		sauvegarder()
 

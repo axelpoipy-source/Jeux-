@@ -9,13 +9,18 @@
   },
   "biomes": {
     "plaine": {
-      "amplitude_px": 5
+      "amplitude_px": 5,
+      "climat": {}
     },
     "collines": {
-      "amplitude_px": 34
+      "amplitude_px": 34,
+      "climat": {
+        "froid": 1
+      }
     },
     "transition": {
-      "amplitude_px": 16
+      "amplitude_px": 16,
+      "climat": {}
     },
     "riviere": {
       "amplitude_px": 2,
@@ -24,7 +29,8 @@
         "largeur_px": 176,
         "profondeur_px": 12,
         "niveau_eau_px": 7
-      }
+      },
+      "climat": {}
     },
     "desert": {
       "amplitude_px": 10,
@@ -33,6 +39,9 @@
         "herbe": "sable_2",
         "terre": "sable_1",
         "terre_profonde": "terre_2"
+      },
+      "climat": {
+        "chaleur": 2
       }
     },
     "foret": {
@@ -42,7 +51,8 @@
         "herbe": "vegetation_1",
         "terre": "terre_1",
         "terre_profonde": "nuit_2"
-      }
+      },
+      "climat": {}
     }
   },
   "couleurs_sol": {

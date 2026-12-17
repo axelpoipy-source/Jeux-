@@ -97,7 +97,9 @@ func _sur_evenement(ev: String) -> void:
 		var e: Dictionary = etats.get(id, {})
 		if e.is_empty():
 			continue
-		if e["etat"] == CACHEE and t.get("eclairee_par", "") == ev:
+		var declencheur = t.get("eclairee_par", "")
+		var eclaire: bool = (ev in declencheur) if declencheur is Array else declencheur == ev
+		if e["etat"] == CACHEE and eclaire:
 			e["etat"] = ECLAIREE
 			technologie_eclairee.emit(id)
 			Etat.dire(t.get("message_eclairement", "Une idée germe : " + t["nom"]))

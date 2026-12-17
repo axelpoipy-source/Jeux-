@@ -214,7 +214,13 @@ func maj_tribu() -> void:
 	var m := Etat.membre(partie.humain.membre_id)
 	var age := int(Etat.age(m))
 	var suffixe := " · Tab ou toucher : changer" if Etat.membres.size() > 1 else ""
-	_tribu.text = "%s, %d ans · tribu de %d%s" % [m.get("nom", "?"), age, Etat.membres.size(), suffixe]
+	var ressenti := ""
+	if not m.is_empty():
+		if Etat.exposition(m, "chaleur") > 0:
+			ressenti = " · a trop chaud"
+		elif Etat.exposition(m, "froid") > 0:
+			ressenti = " · a froid"
+	_tribu.text = "%s, %d ans%s · tribu de %d%s" % [m.get("nom", "?"), age, ressenti, Etat.membres.size(), suffixe]
 
 
 func _maj_vitesse() -> void:

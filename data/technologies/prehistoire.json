@@ -5,18 +5,37 @@
       "nom": "Taille du silex",
       "age": "prehistoire",
       "branche": "outils",
-      "etats": ["cachee", "eclairee", "en_apprentissage", "maitrisee"],
+      "etats": [
+        "cachee",
+        "eclairee",
+        "en_apprentissage",
+        "maitrisee"
+      ],
       "eclairee_par": "silex_ramasse",
       "message_eclairement": "Ce silex casse en arêtes vives... Et si on le frappait exprès ?",
       "prerequis": [],
       "apprentissage": {
-        "cout": {"silex": 3},
+        "cout": {
+          "silex": 3
+        },
         "temps_chercheur": 30,
         "objectifs": [
-          {"id": "produire_eclats", "libelle": "Tailler un lot de 3 éclats", "evenement": "eclat_taille", "quantite": 3}
+          {
+            "id": "produire_eclats",
+            "libelle": "Tailler un lot de 3 éclats",
+            "evenement": "eclat_taille",
+            "quantite": 3
+          }
         ]
       },
-      "effets": {"debloque": ["abattre", "chasser"], "modificateurs": {}, "trace": "eclats_debitage"},
+      "effets": {
+        "debloque": [
+          "abattre",
+          "chasser"
+        ],
+        "modificateurs": {},
+        "trace": "eclats_debitage"
+      },
       "fiche_savoir": "fiches/taille_silex.md"
     },
     {
@@ -24,20 +43,167 @@
       "nom": "Maîtrise du feu",
       "age": "prehistoire",
       "branche": "feu",
-      "etats": ["cachee", "eclairee", "en_apprentissage", "maitrisee"],
+      "etats": [
+        "cachee",
+        "eclairee",
+        "en_apprentissage",
+        "maitrisee"
+      ],
       "eclairee_par": "feu_allume",
       "message_eclairement": "Une étincelle a pris dans le bois sec. Peut-on la faire naître à volonté ?",
-      "prerequis": ["taille_silex"],
+      "prerequis": [
+        "taille_silex"
+      ],
       "apprentissage": {
-        "cout": {"bois": 10},
+        "cout": {
+          "bois": 10
+        },
         "temps_chercheur": 60,
         "objectifs": [
-          {"id": "allumer_un_feu", "libelle": "Allumer un feu", "evenement": "feu_allume", "quantite": 1},
-          {"id": "cuisiner_un_repas", "libelle": "Cuisiner un repas", "evenement": "repas_cuisine", "quantite": 1}
+          {
+            "id": "allumer_un_feu",
+            "libelle": "Allumer un feu",
+            "evenement": "feu_allume",
+            "quantite": 1
+          },
+          {
+            "id": "cuisiner_un_repas",
+            "libelle": "Cuisiner un repas",
+            "evenement": "repas_cuisine",
+            "quantite": 1
+          }
         ]
       },
-      "effets": {"debloque": ["foyer", "cuisson"], "modificateurs": {"feu_camp.duree_vie": 3.0}, "trace": "foyer_pierres"},
+      "effets": {
+        "debloque": [
+          "foyer",
+          "cuisson"
+        ],
+        "modificateurs": {
+          "feu_camp.duree_vie": 3.0
+        },
+        "trace": "foyer_pierres"
+      },
       "fiche_savoir": "fiches/maitrise_feu.md"
+    },
+    {
+      "id": "travail_peaux",
+      "nom": "Travail des peaux",
+      "age": "prehistoire",
+      "branche": "vetements",
+      "etats": [
+        "cachee",
+        "eclairee",
+        "en_apprentissage",
+        "maitrisee"
+      ],
+      "eclairee_par": [
+        "lapin_chasse",
+        "gibier_chasse",
+        "gros_gibier_chasse"
+      ],
+      "message_eclairement": "Cette peau est souple et chaude... Pourrait-on l'empêcher de pourrir ?",
+      "prerequis": [
+        "taille_silex"
+      ],
+      "apprentissage": {
+        "cout": {
+          "peau": 1
+        },
+        "temps_chercheur": 45,
+        "objectifs": [
+          {
+            "id": "preparer_cuir",
+            "libelle": "Tanner 2 peaux à la fumée du feu",
+            "evenement": "cuir_prepare",
+            "quantite": 2
+          }
+        ]
+      },
+      "effets": {
+        "debloque": [
+          "cuir"
+        ],
+        "modificateurs": {}
+      },
+      "fiche_savoir": "fiches/travail_peaux.md"
+    },
+    {
+      "id": "aiguille_os",
+      "nom": "Aiguille en os",
+      "age": "prehistoire",
+      "branche": "vetements",
+      "etats": [
+        "cachee",
+        "eclairee",
+        "en_apprentissage",
+        "maitrisee"
+      ],
+      "eclairee_par": "froid_ressenti",
+      "message_eclairement": "Le vent mord la peau. Si l'on pouvait assembler les cuirs autour du corps...",
+      "prerequis": [
+        "travail_peaux"
+      ],
+      "apprentissage": {
+        "cout": {
+          "os": 2,
+          "eclat": 1
+        },
+        "temps_chercheur": 60,
+        "objectifs": [
+          {
+            "id": "coudre_vetement",
+            "libelle": "Coudre un vêtement chaud",
+            "evenement": "vetement_cousu",
+            "quantite": 1
+          }
+        ]
+      },
+      "effets": {
+        "debloque": [
+          "vetements_chauds"
+        ],
+        "modificateurs": {}
+      },
+      "fiche_savoir": "fiches/aiguille_os.md"
+    },
+    {
+      "id": "vetements_legers",
+      "nom": "Vêtements légers",
+      "age": "prehistoire",
+      "branche": "vetements",
+      "etats": [
+        "cachee",
+        "eclairee",
+        "en_apprentissage",
+        "maitrisee"
+      ],
+      "eclairee_par": "chaleur_ressentie",
+      "message_eclairement": "Le soleil brûle les épaules. Se couvrir, mais sans étouffer ?",
+      "prerequis": [
+        "travail_peaux"
+      ],
+      "apprentissage": {
+        "cout": {
+          "cuir": 1
+        },
+        "temps_chercheur": 45,
+        "objectifs": [
+          {
+            "id": "tailler_vetement_leger",
+            "libelle": "Tailler un vêtement léger",
+            "evenement": "vetement_leger_taille",
+            "quantite": 1
+          }
+        ]
+      },
+      "effets": {
+        "debloque": [
+          "vetements_legers"
+        ],
+        "modificateurs": {}
+      },
+      "fiche_savoir": "fiches/vetements_legers.md"
     }
   ]
 }

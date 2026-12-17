@@ -161,6 +161,11 @@ func _biome_sol(x: float) -> String:
 	return _biome_segment(i + 1) if tirage < t else _biome_segment(i - 1)
 
 
+## Climat du biome en x : {chaleur: n} ou {froid: n} (data/biomes).
+func climat_a(x: float) -> Dictionary:
+	return Donnees.biomes["biomes"].get(_biome_sol(x), {}).get("climat", {})
+
+
 func _couleurs_sol(biome: String) -> Array:
 	var cs: Dictionary = Donnees.biomes["biomes"].get(biome, {}).get("couleurs_sol", Donnees.biomes["couleurs_sol"])
 	return [Donnees.couleur(cs["herbe_claire"]), Donnees.couleur(cs["herbe"]), Donnees.couleur(cs["terre"]), Donnees.couleur(cs["terre_profonde"])]
