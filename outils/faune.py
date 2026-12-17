@@ -140,7 +140,7 @@ def _image(P, s, etat, i, n, graine):
                     rayons = [ep * 1.2, ep * 0.95, ep * 0.85, ep * 0.8, ep * 0.8]
             else:
                 haut = sur_corps(0.1 if not loin else 0.14, D * 0.5)
-                Lp = (garrot + s.get("croupe", 0) * 0 - D * 0.5) / 0.9
+                Lp = (garrot - s.get("croupe", 0) - D * 0.5) / 0.9
                 a0 = bal * a_amp * 0.7
                 angs = [a0 + 0.45 + 0.45 * lev * fl, a0 - 0.55 + 0.3 * lev * fl, a0 + 0.05 - 0.4 * lev * fl, a0 + 0.1]
                 segs = [Lp * 0.31, Lp * 0.31, Lp * 0.28, Lp * 0.1]
