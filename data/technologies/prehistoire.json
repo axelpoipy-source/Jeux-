@@ -251,6 +251,44 @@
         "modificateurs": {}
       },
       "fiche_savoir": "fiches/peche.md"
+    },
+    {
+      "id": "peinture_rupestre",
+      "nom": "Peinture pariétale",
+      "age": "prehistoire",
+      "branche": "art",
+      "etats": [
+        "cachee",
+        "eclairee",
+        "en_apprentissage",
+        "maitrisee"
+      ],
+      "eclairee_par": "grotte_exploree",
+      "message_eclairement": "À la lueur du feu, la paroi lisse semble attendre des formes. Avec de l'ocre et du charbon...",
+      "prerequis": [
+        "maitrise_feu"
+      ],
+      "apprentissage": {
+        "cout": {
+          "ocre": 1
+        },
+        "temps_chercheur": 40,
+        "objectifs": [
+          {
+            "id": "peindre",
+            "libelle": "Peindre la paroi d'une grotte",
+            "evenement": "paroi_peinte",
+            "quantite": 1
+          }
+        ]
+      },
+      "effets": {
+        "debloque": [
+          "art"
+        ],
+        "modificateurs": {}
+      },
+      "fiche_savoir": "fiches/peinture_rupestre.md"
     }
   ]
 }

@@ -135,6 +135,25 @@
       "duree": 3.0,
       "pres_de": "feu_camp",
       "evenement": "repas_cuisine"
+    },
+    {
+      "id": "peindre_paroi",
+      "nom": "Peindre la paroi de la grotte",
+      "cout": {
+        "ocre": 2,
+        "bois": 1
+      },
+      "duree": 5.0,
+      "pres_de": "grotte",
+      "trace": "peinture_rupestre",
+      "requiert": {
+        "technologie": "peinture_rupestre",
+        "etats": [
+          "en_apprentissage",
+          "maitrisee"
+        ]
+      },
+      "evenement": "paroi_peinte"
     }
   ]
 }

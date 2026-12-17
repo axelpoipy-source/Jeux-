@@ -1473,6 +1473,66 @@
       "duree_usage": 0.8,
       "evenement": "predateur_effraye",
       "portee_action_px": 60
+    },
+    {
+      "id": "grotte",
+      "nom": "grotte",
+      "plan": "jeu",
+      "sprite": {
+        "feuille": "sprites/grotte.png",
+        "cadre": [
+          64,
+          48
+        ],
+        "animations": {
+          "idle": {
+            "ligne": 0,
+            "frames": 1,
+            "fps": 1
+          }
+        }
+      },
+      "action": "explorer",
+      "libelle_action": "Explorer la grotte",
+      "duree_usage": 3.0,
+      "evenement": "grotte_exploree",
+      "portee_action_px": 30,
+      "abri": {
+        "rayon_px": 30,
+        "froid_retire": 1,
+        "meteo": true,
+        "message": "À l'abri dans la grotte."
+      }
+    },
+    {
+      "id": "ocre_sol",
+      "nom": "ocre",
+      "plan": "jeu",
+      "sprite": {
+        "feuille": "sprites/ocre_sol.png",
+        "cadre": [
+          16,
+          8
+        ],
+        "animations": {
+          "idle": {
+            "ligne": 0,
+            "frames": 1,
+            "fps": 1
+          }
+        }
+      },
+      "action": "ramasser",
+      "libelle_action": "Ramasser l'ocre",
+      "duree_usage": 1.5,
+      "ressource": {
+        "ocre": 1
+      },
+      "evenement": "ocre_ramassee",
+      "epuisement": {
+        "apres_usages": 2,
+        "repousse_s": 600
+      }
     }
   ],
   "personnage": {

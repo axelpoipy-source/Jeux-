@@ -224,7 +224,13 @@ func climat_a(x: float) -> Dictionary:
 		c[type] = int(c.get(type, 0)) + int(s[type])
 	# la pluie et la neige refroidissent, sauf dans les zones chaudes où elles ne tombent pas
 	var m := Etat.meteo()
-	if m["force"] >= 0.5 and not est_zone_chaude(x):
+	var abri := abri_a(x)
+	var ab: Dictionary = abri.def["abri"] if abri else {}
+	if ab.has("froid_retire") and c.has("froid"):
+		c["froid"] = int(c["froid"]) - int(ab["froid_retire"])
+		if int(c["froid"]) <= 0:
+			c.erase("froid")
+	if m["force"] >= 0.5 and not est_zone_chaude(x) and not ab.get("meteo", false):
 		var mc: Dictionary = m.get("climat", {})
 		for type in mc:
 			c[type] = int(c.get(type, 0)) + int(mc[type])
@@ -387,6 +393,25 @@ func objet_sous(point: Vector2) -> Node:
 				dist = d
 				meilleur = o
 	return meilleur
+
+
+## Objet d'un type donné à portée, qu'il soit posé par le joueur ou né avec le monde.
+func objet_id_proche(id: String, x: float, portee: float) -> Node:
+	var o := objet_place_proche(id, x, portee)
+	if o:
+		return o
+	for n in objets:
+		if is_instance_valid(n) and n.def["id"] == id and abs(n.position.x - x) <= portee:
+			return n
+	return null
+
+
+## Abri (grotte) qui couvre ce point, ou null.
+func abri_a(x: float) -> Node:
+	for n in objets:
+		if is_instance_valid(n) and n.def.has("abri") and abs(n.position.x - x) <= float(n.def["abri"].get("rayon_px", 30)):
+			return n
+	return null
 
 
 func objet_place_proche(id: String, x: float, portee: float) -> Node:

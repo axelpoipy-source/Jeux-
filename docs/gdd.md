@@ -152,3 +152,8 @@ Prises par Claude le 2026-12-17 sur délégation d'Axel (« tu fais tout ») :
 ## Arrière-plan lointain selon le biome (17/12, demande d'Axel)
 
 - Le plan lointain suit le biome sous la caméra : mesas et dunes au désert, collines boisées en forêt, haute chaîne enneigée dans les collines, montagnes bleutées en plaine. Fondu au changement de biome ; une transition garde le fond précédent (champ `biomes_lointain` des segments lointains).
+
+## Grottes et peinture pariétale (en place le 17/12)
+
+- Une grotte au moins par monde, dans les escarpements des collines. Elle abrite : un niveau de froid en moins, ni pluie ni neige (`abri` dans la définition de l'objet).
+- L'explorer éclaire la « Peinture pariétale » (branche Art et croyances, après la maîtrise du feu). On ramasse de l'ocre sur les affleurements ; peindre la paroi (2 ocre, 1 bois pour le charbon) laisse une peinture permanente sur la grotte.

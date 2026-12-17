@@ -61,6 +61,25 @@
         "collines",
         "transition"
       ]
+    },
+    {
+      "objet": "grotte",
+      "minimum": 1,
+      "rayon_segments": 9,
+      "distance_min_segments": 2,
+      "biomes": [
+        "collines"
+      ]
+    },
+    {
+      "objet": "ocre_sol",
+      "minimum": 2,
+      "rayon_segments": 9,
+      "distance_min_segments": 1,
+      "biomes": [
+        "collines",
+        "plaine"
+      ]
     }
   ],
   "camp_libre_px": 40

@@ -83,6 +83,10 @@
     "harpon": {
       "nom": "harpon",
       "description": "Bâton fendu armé d'une pointe de silex : on pique le poisson dans l'eau peu profonde."
+    },
+    "ocre": {
+      "nom": "ocre",
+      "description": "Terre rouge riche en oxyde de fer : broyée, elle colore."
     }
   }
 }

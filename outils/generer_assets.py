@@ -500,6 +500,61 @@ def lointains_biomes():
     sauver(img, "backgrounds/loin_collines_a.png")
 
 
+def grottes():
+    """Entrée de grotte dans un escarpement, ocre au sol, peinture pariétale (trace)."""
+    rng = random.Random(400)
+    W, H = 64, 48
+    img = nouvelle(W, H)
+    # paroi rocheuse : masse arrondie, strates
+    for x in range(W):
+        haut = int(6 + 10 * (1 - math.sin(math.pi * x / (W - 1))) + rng.randint(0, 2))
+        for y in range(haut, H):
+            c = "pierre_1"
+            if (y + x // 6) % 9 == 0:
+                c = "pierre_2"
+            if y > H - 6:
+                c = "terre_1"
+            img.putpixel((x, y), P[c])
+        img.putpixel((x, haut), P["pierre_2"])
+    # bouche sombre en arche
+    for y in range(18, H):
+        r = 13 if y > 26 else int(13 * math.sqrt(max(0, 1 - ((26 - y) / 9) ** 2)))
+        for x in range(32 - r, 32 + r + 1):
+            img.putpixel((x, y), P["nuit_2" if abs(x - 32) > r - 3 else "nuit_1"])
+    # lèvre de pierre claire et éboulis
+    for x in range(18, 47):
+        if img.getpixel((x, 17))[3]:
+            img.putpixel((x, 17), P["pierre_2"])
+    for (x, y) in ((14, 45), (15, 44), (49, 45), (50, 44), (51, 45), (44, 46)):
+        img.putpixel((x, y), P["pierre_2"])
+    contour(img, 0, 0, W, H)
+    sauver(img, "sprites/grotte.png")
+
+    # ocre : mottes de terre rouge
+    img = nouvelle(16, 8)
+    for (x0, x1, y0, c) in ((2, 6, 4, "fruit_1"), (6, 11, 3, "terre_3"), (10, 13, 5, "fruit_1")):
+        rect(img, x0, y0, x1, 7, c)
+    px(img, 4, 4, "terre_4"); px(img, 8, 3, "sable_2")
+    contour(img, 0, 0, 16, 8)
+    sauver(img, "sprites/ocre_sol.png")
+
+    # peinture pariétale : un aurochs, un cerf et une main négative, sur 28 x 12
+    img = nouvelle(28, 12)
+    rect(img, 2, 4, 9, 7, "fruit_1"); rect(img, 9, 3, 11, 5, "fruit_1")
+    for xx in (3, 4, 8, 9):
+        rect(img, xx, 8, xx, 10, "fruit_1")
+    px(img, 11, 2, "nuit_1"); px(img, 10, 1, "nuit_1")
+    rect(img, 14, 5, 19, 7, "nuit_1"); rect(img, 19, 3, 20, 5, "nuit_1")
+    for xx in (15, 18):
+        rect(img, xx, 8, xx, 10, "nuit_1")
+    for (a, b) in ((20, 2), (21, 1), (19, 1), (22, 2)):
+        px(img, a, b, "nuit_1")
+    rect(img, 23, 6, 25, 9, "terre_3")
+    for k in range(4):
+        px(img, 23 + k * 2 // 3, 4 + (k % 2), "terre_3")
+    sauver(img, "props/peinture_rupestre.png")
+
+
 # ---------------------------------------------------------------- biomes riches
 def disque(img, cx, cy, rx, ry, c, ox=0):
     for y in range(int(cy - ry), int(cy + ry) + 1):
@@ -853,6 +908,7 @@ def interface():
     picto("outils", lambda i: [rect(i, 4, 2, 6, 3, "ciel_4"), rect(i, 3, 4, 7, 6, "ciel_4"), rect(i, 4, 7, 6, 8, "ciel_4"), px(i, 5, 9, "ciel_4"), rect(i, 5, 4, 6, 5, "pierre_1")])
     picto("feu", lambda i: [rect(i, 4, 5, 7, 9, "feu_2"), rect(i, 5, 2, 6, 4, "feu_2"), rect(i, 5, 6, 6, 9, "feu_3"), rect(i, 3, 9, 8, 9, "terre_2")])
     picto("vetements", lambda i: [rect(i, 3, 3, 8, 9, "ciel_4"), rect(i, 1, 3, 2, 5, "ciel_4"), rect(i, 9, 3, 10, 5, "ciel_4"), rect(i, 5, 3, 6, 3, VIDE)])
+    picto("art", lambda i: [rect(i, 3, 5, 8, 10, "fruit_2"), [rect(i, 3 + k * 2 - (1 if k == 3 else 0), 1 + (k % 2), 3 + k * 2 - (1 if k == 3 else 0), 5, "fruit_2") for k in range(3)], rect(i, 1, 4, 2, 7, "fruit_2")])
     picto("chasse", lambda i: [[px(i, 1 + k, 10 - k, "ciel_4") for k in range(8)], rect(i, 8, 1, 10, 2, "ciel_4"), rect(i, 9, 3, 10, 3, "ciel_4")])
     # bulle « aide et astuces » : bulle de dialogue avec un point d'exclamation
     icone("aide", lambda i: [rect(i, 1, 1, 10, 7, "ciel_4"), rect(i, 2, 8, 4, 8, "ciel_4"), rect(i, 2, 9, 2, 10, "ciel_4"),
@@ -1262,4 +1318,5 @@ if __name__ == "__main__":
     poisson()
     predateurs()
     lointains_biomes()
+    grottes()
     print("Assets générés dans", ASSETS)

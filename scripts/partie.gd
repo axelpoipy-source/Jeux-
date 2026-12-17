@@ -210,7 +210,7 @@ func recettes_visibles() -> Array:
 
 
 func verifier_recette(r: Dictionary) -> Dictionary:
-	if r.has("pres_de") and monde.objet_place_proche(r["pres_de"], humain.position.x, 40.0) == null:
+	if r.has("pres_de") and monde.objet_id_proche(r["pres_de"], humain.position.x, 40.0) == null:
 		return {"ok": false, "raison": "Il faut être près d'un " + Donnees.objets[r["pres_de"]].get("nom", r["pres_de"])}
 	if not Etat.possede(r.get("cout", {})):
 		return {"ok": false, "raison": "Il manque : " + Etat.manquants(r["cout"])}
@@ -238,6 +238,9 @@ func _terminer_recette(r: Dictionary) -> void:
 	if r.has("place_objet"):
 		var dx := 14.0 if not humain.sprite.flip_h else -14.0
 		monde.placer_objet(r["place_objet"], humain.position.x + dx)
+	if r.has("trace"):
+		var lieu: Node = monde.objet_id_proche(r.get("pres_de", ""), humain.position.x, 40.0) if r.has("pres_de") else null
+		monde.traces.ajouter(r["trace"], lieu.position.x if lieu else humain.position.x)
 	if r.has("evenement"):
 		Etat.signaler(r["evenement"])
 

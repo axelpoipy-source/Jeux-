@@ -29,6 +29,13 @@
       "sprite": "props/corps.png",
       "duree_s": 600,
       "fondu_s": 8
+    },
+    "peinture_rupestre": {
+      "sprite": "props/peinture_rupestre.png",
+      "duree_s": 0,
+      "fondu_s": 4,
+      "hauteur_px": 22,
+      "devant": true
     }
   },
   "note": "duree_s = 0 : trace permanente. Durées en secondes de jeu, en attendant les saisons (phase 2)."

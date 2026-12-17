@@ -16,7 +16,9 @@ func ajouter(id: String, x: float, age: float = 0.0) -> void:
 	s.texture = Donnees.texture(def["sprite"])
 	s.centered = false
 	s.offset = Vector2(-s.texture.get_width() / 2, -s.texture.get_height())
-	s.position = Vector2(round(x), round(monde.hauteur_sol(x)) + 1)
+	s.position = Vector2(round(x), round(monde.hauteur_sol(x)) + 1 - float(def.get("hauteur_px", 0)))
+	if def.get("devant", false):
+		s.z_index = 2   # au-dessus de la couche de jeu (ex. peinture sur la paroi d'une grotte)
 	add_child(s)
 	var t := {"id": id, "x": x, "age": age, "noeud": s}
 	actives.append(t)

@@ -931,6 +931,45 @@
       ],
       "commentaire": "Hyènes du désert.",
       "distance_camp_min_px": 720
+    },
+    {
+      "biomes": [
+        "collines"
+      ],
+      "type": "falaise",
+      "tag": "exploration",
+      "grappe": [
+        1,
+        1
+      ],
+      "etalement_px": 0,
+      "objets": [
+        {
+          "id": "grotte",
+          "poids": 1
+        }
+      ],
+      "commentaire": "Grottes creusées dans les escarpements."
+    },
+    {
+      "biomes": [
+        "collines",
+        "transition"
+      ],
+      "type": "sol",
+      "tag": "interactif",
+      "grappe": [
+        0,
+        1
+      ],
+      "etalement_px": 50,
+      "objets": [
+        {
+          "id": "ocre_sol",
+          "poids": 1
+        }
+      ],
+      "commentaire": "Affleurements d'ocre."
     }
   ],
   "cadrage": [
