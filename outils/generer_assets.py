@@ -1648,4 +1648,8 @@ if __name__ == "__main__":
     faune_biomes()
     littoral()
     poissons_nageurs()
+    # Les dessins PixelLab (héros, aurochs, cerf, biche, loup) remplacent les versions dessinées ici.
+    import integrer_pixellab
+    for chemin, decl in integrer_pixellab.PERSONNAGES.items():
+        integrer_pixellab.feuille(chemin, decl)
     print("Assets générés dans", ASSETS)

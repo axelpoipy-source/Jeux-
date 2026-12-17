@@ -1,0 +1,170 @@
+{
+  "_doc": "Arbres phares dessinés avec PixelLab (outils/integrer_pixellab.py). Variantes ajoutées à la catégorie « arbre » de la bibliothèque.",
+  "objets": [
+    {
+      "id": "chene_pl_jeune",
+      "nom": "chêne",
+      "categorie": "arbre",
+      "espece": "chene",
+      "biomes": [
+        "collines",
+        "foret",
+        "plaine",
+        "riviere",
+        "transition"
+      ],
+      "plan": "jeu",
+      "sprite": {
+        "feuille": "bibliotheque/arbre/chene_pl_jeune.png",
+        "cadre": [
+          94,
+          92
+        ],
+        "animations": {
+          "statique": {
+            "ligne": 0,
+            "frames": 1,
+            "fps": 1
+          }
+        }
+      },
+      "action": "abattre",
+      "libelle_action": "Abattre le chêne",
+      "duree_usage": 5.0,
+      "requiert": {
+        "debloque": "abattre",
+        "message": "Il faudrait un outil tranchant."
+      },
+      "ressource": {
+        "bois": 5
+      },
+      "evenement": "arbre_abattu",
+      "epuisement": {
+        "apres_usages": 1,
+        "trace": "souche"
+      }
+    },
+    {
+      "id": "chene_pl_adulte",
+      "nom": "chêne",
+      "categorie": "arbre",
+      "espece": "chene",
+      "biomes": [
+        "collines",
+        "foret",
+        "plaine",
+        "riviere",
+        "transition"
+      ],
+      "plan": "jeu",
+      "sprite": {
+        "feuille": "bibliotheque/arbre/chene_pl_adulte.png",
+        "cadre": [
+          130,
+          130
+        ],
+        "animations": {
+          "statique": {
+            "ligne": 0,
+            "frames": 1,
+            "fps": 1
+          }
+        }
+      },
+      "action": "abattre",
+      "libelle_action": "Abattre le grand chêne",
+      "duree_usage": 7.0,
+      "requiert": {
+        "debloque": "abattre",
+        "message": "Il faudrait un outil tranchant."
+      },
+      "ressource": {
+        "bois": 9
+      },
+      "evenement": "arbre_abattu",
+      "epuisement": {
+        "apres_usages": 1,
+        "trace": "souche"
+      }
+    },
+    {
+      "id": "hetre_pl_adulte",
+      "nom": "hêtre",
+      "categorie": "arbre",
+      "espece": "hetre",
+      "biomes": [
+        "foret"
+      ],
+      "plan": "jeu",
+      "sprite": {
+        "feuille": "bibliotheque/arbre/hetre_pl_adulte.png",
+        "cadre": [
+          104,
+          140
+        ],
+        "animations": {
+          "statique": {
+            "ligne": 0,
+            "frames": 1,
+            "fps": 1
+          }
+        }
+      },
+      "action": "abattre",
+      "libelle_action": "Abattre le grand hêtre",
+      "duree_usage": 6.5,
+      "requiert": {
+        "debloque": "abattre",
+        "message": "Il faudrait un outil tranchant."
+      },
+      "ressource": {
+        "bois": 8
+      },
+      "evenement": "arbre_abattu",
+      "epuisement": {
+        "apres_usages": 1,
+        "trace": "souche"
+      }
+    },
+    {
+      "id": "pin_pl_adulte",
+      "nom": "pin sylvestre",
+      "categorie": "arbre",
+      "espece": "pin",
+      "biomes": [
+        "collines",
+        "foret"
+      ],
+      "plan": "jeu",
+      "sprite": {
+        "feuille": "bibliotheque/arbre/pin_pl_adulte.png",
+        "cadre": [
+          72,
+          138
+        ],
+        "animations": {
+          "statique": {
+            "ligne": 0,
+            "frames": 1,
+            "fps": 1
+          }
+        }
+      },
+      "action": "abattre",
+      "libelle_action": "Abattre le grand pin sylvestre",
+      "duree_usage": 6.0,
+      "requiert": {
+        "debloque": "abattre",
+        "message": "Il faudrait un outil tranchant."
+      },
+      "ressource": {
+        "bois": 7
+      },
+      "evenement": "arbre_abattu",
+      "epuisement": {
+        "apres_usages": 1,
+        "trace": "souche"
+      }
+    }
+  ]
+}

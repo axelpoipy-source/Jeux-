@@ -177,8 +177,8 @@
       "sprite": {
         "feuille": "sprites/aurochs.png",
         "cadre": [
-          40,
-          28
+          48,
+          32
         ],
         "animations": {
           "idle": {
@@ -345,8 +345,8 @@
       "sprite": {
         "feuille": "sprites/cerf.png",
         "cadre": [
-          32,
-          28
+          36,
+          32
         ],
         "animations": {
           "idle": {
