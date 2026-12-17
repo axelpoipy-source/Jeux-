@@ -6,6 +6,8 @@ const ScObjet := preload("res://scenes/objet_interactif.tscn")
 const ScTraces := preload("res://scenes/traces.tscn")
 const ScCycle := preload("res://scenes/cycle_jour.tscn")
 const ScMeteo := preload("res://scenes/meteo.tscn")
+## Fond du sous-sol dessiné (unités du monde) : assez profond pour l'écran le plus haut au dézoom maximal.
+const PROFONDEUR_VUE := 1000.0
 
 var desc: Dictionary = {}
 var objets: Array = []          # objets générés, par index
@@ -23,7 +25,9 @@ var _loin: Node2D
 var _loin_p: Parallax2D
 var _cadrage_bas: Node2D
 var _lointain_de: Dictionary = {}    # biome -> ids de segments lointains possibles
+var _lointain_suite: Dictionary = {} # id lointain -> id de sa moitié retournée (motif A|B)
 var _milieu: Node2D
+var _fixes: Array[Parallax2D] = []  # ciel et nuages : collés à l'écran, à la même taille quel que soit le zoom
 var _cadrage: Node2D
 var _cycle: Node = null
 var _meteo: Node = null
@@ -246,6 +250,11 @@ func _construire_fonds() -> void:
 	sc.texture = Donnees.texture(Donnees.fonds["ciel"])
 	sc.centered = false
 	ciel.add_child(sc)
+	# au-dessus de l'image, la couleur du haut du ciel la prolonge (dézoom sur un écran haut)
+	var haut_ciel := Polygon2D.new()
+	haut_ciel.polygon = PackedVector2Array([Vector2(0, -4000), Vector2(480, -4000), Vector2(480, 0.5), Vector2(0, 0.5)])
+	haut_ciel.color = Donnees.image_art(Donnees.fonds["ciel"]).get_pixel(0, 0)
+	ciel.add_child(haut_ciel)
 	# étoiles, visibles la nuit (opacité réglée par le cycle du jour)
 	_etoiles = Sprite2D.new()
 	_etoiles.texture = Donnees.texture("backgrounds/etoiles.png")
@@ -253,6 +262,7 @@ func _construire_fonds() -> void:
 	_etoiles.modulate.a = 0.0
 	ciel.add_child(_etoiles)
 	add_child(ciel)
+	_fixes = [ciel]
 	# nuages : couche à part qui défile très lentement avec le paysage
 	var conf_nuages: Dictionary = Donnees.fonds.get("nuages", {})
 	if not conf_nuages.is_empty():
@@ -267,6 +277,7 @@ func _construire_fonds() -> void:
 		sn.centered = false
 		nu.add_child(sn)
 		add_child(nu)
+		_fixes.append(nu)
 
 	var couches: Dictionary = Donnees.fonds.get("couches", {})
 	# couche lointaine : un fond par biome (collines, dunes, forêts au loin), posé dans le
@@ -279,9 +290,18 @@ func _construire_fonds() -> void:
 	add_child(loin)
 	_loin = loin
 	_lointain_de.clear()
+	_lointain_suite.clear()
 	var par_biome := {}
+	# deux fonds lointains qui se déclarent l'un l'autre comme seul voisin de droite (A et A
+	# retourné) forment un seul motif A|B qui se répète sans couture : on ne tire que A.
 	for sg in Donnees.segments:
-		if sg["couche"] != "loin":
+		var dr = sg.get("bords", {}).get("droit", [])
+		if sg["couche"] == "loin" and dr is Array and dr.size() == 1 and dr[0] != sg["id"]:
+			var autre: Dictionary = Donnees.segments_par_id.get(dr[0], {})
+			if autre.get("bords", {}).get("droit", []) == [sg["id"]] and str(sg["id"]) < str(dr[0]):
+				_lointain_suite[sg["id"]] = dr[0]
+	for sg in Donnees.segments:
+		if sg["couche"] != "loin" or sg["id"] in _lointain_suite.values():
 			continue
 		for bi in sg.get("biomes_lointain", []):
 			if not par_biome.has(bi):
@@ -554,7 +574,7 @@ func _couleur_sous_sol(x: float, profondeur: float) -> Color:
 
 
 func _tranche_sol(n: Pinceau, x0: float, x1: float, y0: float, y1: float, d0: float, d1: float, c: Color) -> void:
-	n.quad(PackedVector2Array([Vector2(x0, y0 + d0), Vector2(x1, y1 + d0), Vector2(x1, minf(y1 + d1, 420.0)), Vector2(x0, minf(y0 + d1, 420.0))]), c)
+	n.quad(PackedVector2Array([Vector2(x0, y0 + d0), Vector2(x1, y1 + d0), Vector2(x1, minf(y1 + d1, PROFONDEUR_VUE)), Vector2(x0, minf(y0 + d1, PROFONDEUR_VUE))]), c)
 
 
 func _dessiner_sol(noeud: Node2D) -> void:
@@ -589,7 +609,8 @@ func _dessiner_sol(noeud: Node2D) -> void:
 				d0 = dy
 				c0 = c
 			dy += 3.0
-		_tranche_sol(n, x0, x1, y0, y1, d0, fond, c0)
+		# la dernière couche descend jusqu'à PROFONDEUR_VUE (écran dézoomé) sans être découpée plus fin
+		_tranche_sol(n, x0, x1, y0, y1, d0, PROFONDEUR_VUE - minf(y0, y1), c0)
 		n.quad(PackedVector2Array([Vector2(x0, y0), Vector2(x1, y1), Vector2(x1, y1 + 4), Vector2(x0, y0 + 4)]), herbe)
 		n.quad(PackedVector2Array([Vector2(x0, y0), Vector2(x1, y1), Vector2(x1, y1 + 1), Vector2(x0, y0 + 1)]), herbe_claire)
 		# détails au pixel d'écran (demi-unité, Donnees.ECHELLE_ART) : brins d'herbe sur la crête,
@@ -915,12 +936,30 @@ func _parallaxe() -> Parallax2D:
 	return p
 
 
+##
+## Zoom de la caméra (partie.gd) : les couches du paysage reçoivent le coin qu'aurait la vue au zoom
+## normal pour le même centre, si bien que montagnes lointaines et biomes au loin restent à leur
+## place quand on zoome. Le ciel et les nuages, eux, restent collés à l'écran à la même taille.
 func _suivre_parallaxes() -> void:
 	if not is_inside_tree():
 		return
-	var coin := get_viewport().get_canvas_transform().affine_inverse() * Vector2.ZERO
+	var vue := _vue()
+	var normale := get_viewport().get_visible_rect().size / float(Donnees.ECHELLE_ART)
+	var coin := vue.get_center() - normale / 2.0
+	var k := vue.size.x / normale.x       # 1 au zoom normal, 2 au dézoom maximal
+	# Le ciel suit le haut de l'écran, mais descend toujours au moins jusqu'au pied du paysage
+	# lointain (y = 270) : sinon, au dézoom d'un écran haut, un vide s'ouvrirait sous l'horizon.
+	var haut_ciel := vue.position.y
+	var pied := minf(vue.end.y, 270.0)
+	if haut_ciel + 270.0 * k < pied:
+		haut_ciel = pied - 270.0 * k
 	for p in _parallaxes:
-		if is_instance_valid(p):
+		if not is_instance_valid(p):
+			continue
+		if p in _fixes:
+			p.scale = Vector2(k, k)
+			p.screen_offset = Vector2(vue.position.x, haut_ciel)
+		else:
 			p.screen_offset = coin
 
 
@@ -990,7 +1029,9 @@ func _lointain_colonne(xl: float, defil: float, demi_ecran: float) -> String:
 	var ids: Array = _lointain_de.get(bi, [])
 	if ids.is_empty():
 		ids = _lointain_de.get("plaine", _lointain_de.values()[0])
-	return ids[hash([desc["graine"], bi, _continent_de(i), "lointain"]) % ids.size()]
+	# tirage par continent, sans le biome : la plaine et ses rivières (mêmes fonds possibles)
+	# gardent le même horizon au lieu d'en changer à chaque cours d'eau
+	return ids[hash([desc["graine"], _continent_de(i), "lointain"]) % ids.size()]
 
 
 func _continent_de(i: int) -> int:
@@ -1009,7 +1050,8 @@ func _bande_lointaine(defil: float, xa: float, xb: float, bord_gauche: bool, bor
 	if _lointain_de.is_empty():
 		return res
 	var E := Donnees.ECHELLE_ART       # la bande est construite en résolution d'art
-	var ecran := get_viewport().get_visible_rect().size.x / E if is_inside_tree() else 480.0
+	# au dézoom maximal (partie.zoom_min) l'écran couvre plus de monde : la bande déborde d'autant
+	var ecran := get_viewport().get_visible_rect().size.x / Donnees.zoom_min() if is_inside_tree() else 480.0
 	var demi := ecran / 2.0
 	var zone := 72.0          # largeur du passage d'une chaîne à l'autre (px de la bande)
 	var debut: float = floor(xa * defil + demi * (1.0 - defil))
@@ -1027,6 +1069,12 @@ func _bande_lointaine(defil: float, xa: float, xb: float, bord_gauche: bool, bor
 				tous.append(id)
 	for id in tous:
 		var img: Image = Donnees.image_art(Donnees.segments_par_id[id]["image"])
+		if _lointain_suite.has(id):
+			var b: Image = Donnees.image_art(Donnees.segments_par_id[_lointain_suite[id]]["image"])
+			var ab := Image.create(img.get_width() + b.get_width(), img.get_height(), false, Image.FORMAT_RGBA8)
+			ab.blit_rect(img, Rect2i(Vector2i.ZERO, img.get_size()), Vector2i.ZERO)
+			ab.blit_rect(b, Rect2i(Vector2i.ZERO, b.get_size()), Vector2i(img.get_width(), 0))
+			img = ab
 		images[id] = img
 		hauts[id] = img.get_used_rect().position.y
 	var h := 270 * E
