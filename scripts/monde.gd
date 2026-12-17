@@ -577,6 +577,20 @@ func _tranche_sol(n: Pinceau, x0: float, x1: float, y0: float, y1: float, d0: fl
 	n.quad(PackedVector2Array([Vector2(x0, y0 + d0), Vector2(x1, y1 + d0), Vector2(x1, minf(y1 + d1, PROFONDEUR_VUE)), Vector2(x0, minf(y0 + d1, PROFONDEUR_VUE))]), c)
 
 
+## Couches du sous-sol dans une colonne : [couleur de départ, [profondeur, couleur suivante]…].
+func _couches_sous_sol(x: float, fond: float) -> Array:
+	var c0: Color = _couleur_sous_sol(x, 0.0)
+	var res: Array = [c0]
+	var dy := 1.0
+	while dy < fond:
+		var c: Color = _couleur_sous_sol(x, dy)
+		if c != c0:
+			res.append([dy, c])
+			c0 = c
+		dy += 1.0
+	return res
+
+
 func _dessiner_sol(noeud: Node2D) -> void:
 	var n := Pinceau.new()
 	var xa: float = noeud.get_meta("x0")
@@ -598,19 +612,36 @@ func _dessiner_sol(noeud: Node2D) -> void:
 		# sous l'herbe, la limite entre deux sols descend en biais régulier jusqu'au fond (jamais une
 		# coupure verticale ni des blocs) : chaque tranche de 3 unités prend le biome un peu plus
 		# loin ; les tranches voisines de même couleur sont fusionnées en un seul polygone
+		# Les limites entre couches sont cherchées aux deux bords de la colonne : quand elles se
+		# correspondent, chaque couche est un quadrilatère à bords penchés (biais lisse, sans marches).
 		var fond: float = 420.0 - minf(y0, y1)
-		var d0 := 0.0
-		var c0: Color = _couleur_sous_sol(x0 + ond, 0.0)
-		var dy := 3.0
-		while dy < fond:
-			var c: Color = _couleur_sous_sol(x0 + ond, dy)
-			if c != c0:
-				_tranche_sol(n, x0, x1, y0, y1, d0, dy, c0)
-				d0 = dy
-				c0 = c
-			dy += 3.0
-		# la dernière couche descend jusqu'à PROFONDEUR_VUE (écran dézoomé) sans être découpée plus fin
-		_tranche_sol(n, x0, x1, y0, y1, d0, PROFONDEUR_VUE - minf(y0, y1), c0)
+		var ond1 := 5.0 * sin(x1 * 0.043) + 3.0 * sin(x1 * 0.17)
+		var ga: Array = _couches_sous_sol(x0 + ond, fond)
+		var dr: Array = _couches_sous_sol(x1 + ond1, fond)
+		var memes: bool = ga.size() == dr.size() and ga[0] == dr[0]
+		for k in range(1, mini(ga.size(), dr.size())):
+			memes = memes and ga[k][1] == dr[k][1]
+		if memes:
+			var dg := 0.0
+			var dd := 0.0
+			var c: Color = ga[0]
+			for k in range(1, ga.size() + 1):
+				var fg: float = PROFONDEUR_VUE - minf(y0, y1) if k == ga.size() else float(ga[k][0])
+				var fd: float = PROFONDEUR_VUE - minf(y0, y1) if k == dr.size() else float(dr[k][0])
+				n.quad(PackedVector2Array([Vector2(x0, y0 + dg), Vector2(x1, y1 + dd), Vector2(x1, minf(y1 + fd, PROFONDEUR_VUE)), Vector2(x0, minf(y0 + fg, PROFONDEUR_VUE))]), c)
+				if k < ga.size():
+					c = ga[k][1]
+				dg = fg
+				dd = fd
+		else:
+			var d0 := 0.0
+			var c0: Color = ga[0]
+			for k in range(1, ga.size()):
+				_tranche_sol(n, x0, x1, y0, y1, d0, float(ga[k][0]), c0)
+				d0 = float(ga[k][0])
+				c0 = ga[k][1]
+			# la dernière couche descend jusqu'à PROFONDEUR_VUE (écran dézoomé)
+			_tranche_sol(n, x0, x1, y0, y1, d0, PROFONDEUR_VUE - minf(y0, y1), c0)
 		n.quad(PackedVector2Array([Vector2(x0, y0), Vector2(x1, y1), Vector2(x1, y1 + 4), Vector2(x0, y0 + 4)]), herbe)
 		n.quad(PackedVector2Array([Vector2(x0, y0), Vector2(x1, y1), Vector2(x1, y1 + 1), Vector2(x0, y0 + 1)]), herbe_claire)
 		# détails au pixel d'écran (demi-unité, Donnees.ECHELLE_ART) : brins d'herbe sur la crête,

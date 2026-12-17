@@ -1571,6 +1571,111 @@
         }
       ],
       "commentaire": "Pierres des éboulis (le bois est rare en altitude)."
+    },
+    {
+      "biomes": [
+        "foret",
+        "transition"
+      ],
+      "type": "sous_bois",
+      "tag": "interactif",
+      "grappe": [
+        2,
+        3
+      ],
+      "etalement_px": 100,
+      "objets": [
+        {
+          "categorie": "arbre",
+          "poids": 5
+        },
+        {
+          "categorie": "fruitier",
+          "poids": 1
+        }
+      ],
+      "commentaire": "Plus d'arbres (demande d'Axel) : la forêt est dense ; l'espacement (generation.json) évite tout chevauchement."
+    },
+    {
+      "biomes": [
+        "plaine",
+        "transition",
+        "collines",
+        "riviere",
+        "montagne"
+      ],
+      "type": "sol",
+      "tag": "interactif",
+      "grappe": [
+        1,
+        2
+      ],
+      "etalement_px": 90,
+      "objets": [
+        {
+          "categorie": "arbre",
+          "poids": 4
+        },
+        {
+          "categorie": "fruitier",
+          "poids": 1
+        }
+      ],
+      "commentaire": "Bosquets épars hors forêt (demande d'Axel : plus d'arbres)."
+    },
+    {
+      "biomes": [
+        "savane"
+      ],
+      "type": "savane",
+      "tag": "interactif",
+      "grappe": [
+        0,
+        1
+      ],
+      "etalement_px": 90,
+      "objets": [
+        {
+          "categorie": "arbre",
+          "poids": 1
+        }
+      ]
+    },
+    {
+      "biomes": [
+        "marais"
+      ],
+      "type": "marais",
+      "tag": "interactif",
+      "grappe": [
+        0,
+        1
+      ],
+      "etalement_px": 90,
+      "objets": [
+        {
+          "categorie": "arbre",
+          "poids": 1
+        }
+      ]
+    },
+    {
+      "biomes": [
+        "toundra"
+      ],
+      "type": "toundra",
+      "tag": "interactif",
+      "grappe": [
+        0,
+        1
+      ],
+      "etalement_px": 90,
+      "objets": [
+        {
+          "categorie": "arbre",
+          "poids": 1
+        }
+      ]
     }
   ],
   "cadrage": [

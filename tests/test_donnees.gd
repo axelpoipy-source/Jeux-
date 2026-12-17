@@ -158,6 +158,12 @@ func _ressources(d, dico: Dictionary, ou: String) -> void:
 
 
 func _sprite(decl: Dictionary, ou: String) -> void:
+	# chaque variante (ex. entrées de grotte) doit exister et avoir la même taille que la feuille
+	for v in decl.get("variantes", []):
+		var d2 := decl.duplicate()
+		d2.erase("variantes")
+		d2["feuille"] = v
+		_sprite(d2, ou + " (variante)")
 	var chemin: String = "res://assets/" + decl["feuille"]
 	if not ResourceLoader.exists(chemin):
 		erreurs.append("%s : feuille introuvable %s" % [ou, decl["feuille"]])
