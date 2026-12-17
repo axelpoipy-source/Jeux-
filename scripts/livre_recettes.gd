@@ -122,6 +122,10 @@ func _remplir() -> void:
 				var ic := TextureRect.new()
 				ic.texture = t
 				ic.mouse_filter = Control.MOUSE_FILTER_PASS
+				# les dessins de la peau sont grands : dans la liste des ingrédients, à demi-taille
+				ic.custom_minimum_size = Vector2(20, 20)
+				ic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+				ic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 				paire.add_child(ic)
 			var nb := Label.new()
 			nb.text = "×%d" % int(r["cout"][id])

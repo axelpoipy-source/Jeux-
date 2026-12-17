@@ -23,7 +23,9 @@ from PIL import Image, ImageDraw
 
 RACINE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PAL = json.load(open(os.path.join(RACINE, "data/palettes/prehistoire.json")))["couleurs"]
-COTE = 40                      # toile d'un objet, en pixels fins (20 unités d'interface)
+K = 2                          # échelle des ressources : les dessins sont décrits sur une grille de 40,
+                               # peints sur une toile K fois plus grande (plus gros et plus détaillés)
+COTE = 40 * K                  # toile d'un objet, en pixels fins (40 unités d'interface)
 OMBRE_PEAU = "peau_3"          # ombre portée d'un objet sur la peau (peau éclairée : peau_4/peau_5)
 
 
@@ -34,8 +36,8 @@ def rgb(nom):
 
 # ------------------------------------------------------------------ toile et formes
 class Toile:
-    def __init__(self, w=COTE, h=COTE):
-        self.w, self.h = w, h
+    def __init__(self, w=COTE, h=COTE, k=K):
+        self.w, self.h, self.k = w, h, k
         self.a = np.zeros((h, w, 4), np.uint8)
         self.plein = np.zeros((h, w), bool)    # tout ce qui est posé (pour le contour et l'ombre)
 
@@ -51,6 +53,12 @@ def vide(t):
     return np.zeros((t.h, t.w), bool)
 
 
+def coords(t):
+    """Coordonnées (y, x) de chaque pixel, dans l'unité de description des dessins."""
+    y, x = np.mgrid[0:t.h, 0:t.w]
+    return y / t.k, x / t.k
+
+
 def _dessin(t, f):
     im = Image.new("L", (t.w, t.h), 0)
     f(ImageDraw.Draw(im))
@@ -58,18 +66,26 @@ def _dessin(t, f):
 
 
 def ellipse(t, cx, cy, rx, ry):
-    return _dessin(t, lambda d: d.ellipse([cx - rx, cy - ry, cx + rx, cy + ry], fill=255))
+    k = t.k
+    return _dessin(t, lambda d: d.ellipse([(cx - rx) * k, (cy - ry) * k, (cx + rx) * k, (cy + ry) * k], fill=255))
 
 
 def poly(t, pts):
-    return _dessin(t, lambda d: d.polygon([tuple(p) for p in pts], fill=255))
+    return _dessin(t, lambda d: d.polygon([(p[0] * t.k, p[1] * t.k) for p in pts], fill=255))
 
 
 def trait(t, pts, ep):
+    k = t.k
+    if ep <= 1:
+        k_ep = max(1, int(k * 0.75))      # les traits fins restent fins : c'est là qu'est le détail
+    else:
+        k_ep = ep * k
+
     def f(d):
-        d.line([tuple(p) for p in pts], fill=255, width=int(ep), joint="curve")
-        for p in pts:
-            d.ellipse([p[0] - ep / 2, p[1] - ep / 2, p[0] + ep / 2, p[1] + ep / 2], fill=255)
+        d.line([(p[0] * k, p[1] * k) for p in pts], fill=255, width=int(k_ep), joint="curve")
+        if k_ep > 1:
+            for p in pts:
+                d.ellipse([p[0] * k - k_ep / 2, p[1] * k - k_ep / 2, p[0] * k + k_ep / 2, p[1] * k + k_ep / 2], fill=255)
     return _dessin(t, f)
 
 
@@ -107,10 +123,11 @@ def modele(t, m, rampe, graine=0, grain=0.12, base=None):
     n = len(rampe)
     base = n // 2 if base is None else base
     niv = np.full(m.shape, float(base))
-    for k in (1, 2):
-        niv += (m & ~decale(m, k, k)) * 0.8          # bord tourné vers la lumière
-    for k in (1, 2, 3):
-        niv -= (m & ~decale(m, -k, -k)) * 0.7        # bord dans l'ombre
+    for k in range(1, 1 + 2 * t.k):
+        niv += (m & ~decale(m, k, k)) * 0.8 / t.k    # bord tourné vers la lumière
+    for k in range(1, 1 + 3 * t.k):
+        niv -= (m & ~decale(m, -k, -k)) * 0.7 / t.k  # bord dans l'ombre
+    niv += (m & ~decale(m, 1, 1)) * 0.6              # liseré de lumière d'un pixel
     ys = np.where(m.any(1))[0]
     if len(ys):
         y = np.mgrid[0:t.h, 0:t.w][0]
@@ -126,7 +143,10 @@ def finir(t, contour="nuit_1", ombre=True):
     """Contour extérieur d'un pixel et ombre portée sur la peau (vers le bas-droite)."""
     p = t.plein.copy()
     if ombre:
-        o = (decale(p, 2, 2) | decale(p, 1, 2) | decale(p, 3, 3)) & ~p
+        o = vide(t)
+        for d in range(1, 3 * t.k + 1):
+            o |= decale(p, max(1, d - 1), d)
+        o &= ~p
         o &= ~(decale(p, -1, 0) | decale(p, 0, -1) | decale(p, 1, 0) | decale(p, 0, 1))
         t.a[o] = rgb(OMBRE_PEAU)
     bord = (decale(p, 1, 0) | decale(p, -1, 0) | decale(p, 0, 1) | decale(p, 0, -1)) & ~p
@@ -229,8 +249,9 @@ def malachite(g):
     t, rng = Toile(), np.random.RandomState(g)
     m = galet(t, rng, 20, 21, rng.uniform(10, 13), rng.uniform(8, 10), .25, 9)
     modele(t, m, MALACHITE, g, .1)
-    y = np.mgrid[0:t.h, 0:t.w][0] + np.mgrid[0:t.h, 0:t.w][1] * .4
-    t.peindre(m & ((y.astype(int) // 3) % 2 == 0) & decale(m, 1, 1), "aiguille_2")   # bandes concentriques
+    gy, gx = coords(t)
+    y = gy + gx * .4
+    t.peindre(m & (((y * 2).astype(int) // 3) % 2 == 0) & decale(m, 1, 1), "aiguille_2")   # bandes concentriques
     return finir(t)
 
 
@@ -259,9 +280,9 @@ def bois(g):
         m |= trait(t, [b0, (b0[0] + rng.uniform(-4, 4), b0[1] - rng.uniform(5, 8))], 3)
     modele(t, m, BOIS, g, .1)
     # écorce : stries le long du bois
-    y, x = np.mgrid[0:t.h, 0:t.w]
+    y, x = coords(t)
     u = -(x - 20) * math.sin(a) + (y - 21) * math.cos(a)
-    t.peindre(m & (np.abs((u * 1.3).astype(int)) % 3 == 0) & (hache(t.h, t.w, g) < .55) & decale(m, 1, 1), "brun_2")
+    t.peindre(m & (np.abs((u * 1.3 * t.k).astype(int)) % 3 == 0) & (hache(t.h, t.w, g) < .55) & decale(m, 1, 1), "brun_2")
     # bout scié : cernes clairs
     bout = ellipse(t, p1[0], p1[1], e * .7, e) & m
     modele(t, bout, AUBIER, g + 3, .05)
@@ -330,7 +351,6 @@ def viande(g, cuite=False):
             x = 13 + k * 6
             t.peindre(trait(t, [(x, 16), (x + 5, 27)], 1) & m, "brun_2")
     else:
-        y = np.mgrid[0:t.h, 0:t.w][0]
         t.peindre(m & ~decale(m, 0, -2) & decale(m, 0, 1), "sable_3")     # gras sur le bord
         t.peindre(m & (hache(t.h, t.w, g) < .06), "peau_5")              # persillé
     m2 = trait(t, [(30, 18), (37, 13)], 3)                  # bout d'os qui dépasse
@@ -385,7 +405,7 @@ def coquillages(g):
     places = [(14, 20), (27, 19), (20, 29)]
     for i in range(rng.randint(2, 4)):
         cx, cy = places[i][0] + rng.uniform(-2, 2), places[i][1] + rng.uniform(-2, 2)
-        y, x = np.mgrid[0:t.h, 0:t.w]
+        y, x = coords(t)
         ang = np.arctan2(y - (cy + 5), x - cx)
         dist = np.hypot(x - cx, (y - (cy + 5)) * 1.1)
         eventail = (dist < 8) & (ang < -0.35) & (ang > -2.8)                 # coquille en éventail
@@ -411,8 +431,8 @@ def poisson(g, grille=False):
         for k in range(4):
             t.peindre(trait(t, [(10 + k * 5, 17), (13 + k * 5, 25)], 1) & corps, "brun_2")
     else:
-        y, x = np.mgrid[0:t.h, 0:t.w]
-        t.peindre(corps & ((x + y) % 4 == 0) & (y < 21) & decale(corps, 0, 2), "lointain_1")   # écailles
+        y, x = coords(t)
+        t.peindre(corps & ((np.round(x * 2) + np.round(y * 2)) % 4 == 0) & (y < 21) & decale(corps, 0, 2), "lointain_1")   # écailles
         t.peindre(trait(t, [(8, 21), (26, 21)], 1) & corps, "neige_ombre")                    # ligne latérale
     t.peindre(ellipse(t, 11, 19, 1.5, 1.5), "ciel_4")
     t.peindre(ellipse(t, 11, 19, .6, .6), "nuit_1")
@@ -471,7 +491,7 @@ MARGE_PEAU = 40
 def terre():
     """Sol en terre battue, répétable dans les deux sens : l'atelier le pose sur tout l'écran."""
     n = TERRE
-    t = Toile(n, n)
+    t = Toile(n, n, 1)
     tout = np.ones((n, n), bool)
     mot = doux_periodique(n, n, 7, 16) * .4 + doux_periodique(n, n, 8, 64) * .6
     fin = hache(n, n, 9)
@@ -500,7 +520,7 @@ def peau9():
     """Peau tendue en 9 tranches : les coins portent les piquets et les lanières, les bords la
     fourrure, le centre la face chair ; bords et centre se répètent sans raccord visible."""
     n, m = PEAU, MARGE_PEAU
-    t = Toile(n, n)
+    t = Toile(n, n, 1)
     y, x = np.mgrid[0:n, 0:n]
     per = n - 2 * m                           # période des bords et du centre (200 pixels fins)
     bord0 = 16                                # la peau commence à 16 pixels du bord de la texture
@@ -553,7 +573,7 @@ def cadre():
     """Cadre de l'atelier : quatre branches écorcées, ligaturées aux coins par une lanière où pend
     une perle d'os, et une frise de points d'ocre peints le long des branches (comme sur les
     parois ornées). Les bords se répètent tous les 24 pixels fins (texture à 9 tranches)."""
-    t = Toile(CADRE, CADRE)
+    t = Toile(CADRE, CADRE, 1)
     c = CADRE
     y, x = np.mgrid[0:c, 0:c]
     # deux branches horizontales et deux verticales, de 10 pixels d'épaisseur, au milieu du bord
