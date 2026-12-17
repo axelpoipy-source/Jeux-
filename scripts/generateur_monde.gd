@@ -501,7 +501,12 @@ static func _espacer(objets: Array, d: Node) -> Array:
 	for o in objets:
 		var def: Dictionary = d.objets.get(o["id"], {})
 		var w := float(def.get("sprite", {}).get("cadre", [0, 0])[0])
+<<<<<<< Updated upstream
 		if def.has("comportement") or w < largeur_min:
+=======
+		# animaux, poissons et éléments d'arrière-plan (grotte dans le flanc) ne gênent personne
+		if def.has("comportement") or def.has("aquatique") or def.get("derriere", false) or def.get("action", "") == "boire" or w < largeur_min:
+>>>>>>> Stashed changes
 			res.append(o)
 			continue
 		# on ne compte que la partie pleine du cadre (les sprites ont des marges transparentes)
