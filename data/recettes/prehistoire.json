@@ -31,6 +31,37 @@
       "evenement": "feu_allume"
     },
     {
+      "id": "allumer_feu_tribu",
+      "nom": "Allumer le feu de la tribu",
+      "cout": {
+        "bois": 6,
+        "pierre": 4
+      },
+      "place_objet": "feu_tribu",
+      "ecart_px": 20,
+      "duree": 5.0,
+      "unique": true,
+      "membres_min": 2,
+      "requiert": {
+        "technologie": "maitrise_feu",
+        "etats": [
+          "en_apprentissage",
+          "maitrisee"
+        ]
+      },
+      "decouverte": {
+        "ressources": [
+          "bois",
+          "pierre"
+        ],
+        "evenements": [
+          "feu_allume",
+          "membre_recrute"
+        ]
+      },
+      "evenement": "feu_tribu_allume"
+    },
+    {
       "id": "cuire_viande",
       "nom": "Cuire la viande",
       "cout": {

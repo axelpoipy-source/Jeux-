@@ -160,10 +160,40 @@ func selectionner_suivant() -> void:
 
 
 func position_camp() -> float:
+	var feu := feu_tribu()
+	if feu:
+		return feu.position.x
 	for o in monde.places:
 		if is_instance_valid(o) and o.def["id"] == "feu_camp":
 			return o.position.x
 	return float(monde.desc["camp_x"])
+
+
+## Le feu de la tribu (objet « camp_objet » de data/population.json), ou null s'il n'est pas allumé.
+func feu_tribu() -> Node:
+	if monde == null:
+		return null
+	var id: String = Donnees.population["tribu"].get("camp_objet", "")
+	for o in monde.places:
+		if is_instance_valid(o) and o.def["id"] == id:
+			return o
+	return null
+
+
+## Avant le feu de la tribu, les membres que le joueur ne dirige pas le suivent en file.
+## Renvoie le rang de h dans la file (0 = juste derrière), ou -1 s'il ne suit personne.
+func rang_dans_la_file(h: Node2D) -> int:
+	if humain == null or h == humain or not is_instance_valid(humain) or Etat.gestion_tribu or feu_tribu() != null:
+		return -1
+	var ids := humains.keys()
+	ids.sort()
+	var rang := 0
+	for id in ids:
+		if humains[id] == h:
+			return rang
+		if humains[id] != humain:
+			rang += 1
+	return -1
 
 
 func _sur_arrivee(id: int) -> void:
@@ -301,6 +331,12 @@ func verifier_recette(r: Dictionary) -> Dictionary:
 		return {"ok": false, "raison": "Il faut être près d'un " + Donnees.objets[r["remplace"]].get("nom", r["remplace"])}
 	if r.has("pres_de") and monde.objet_id_proche(r["pres_de"], humain.position.x, float(r.get("portee_px", 40))) == null:
 		return {"ok": false, "raison": "Il faut être près d'un " + Donnees.objets[r["pres_de"]].get("nom", r["pres_de"])}
+	if r.get("unique", false) and r.has("place_objet"):
+		for o in monde.places:
+			if is_instance_valid(o) and o.def["id"] == r["place_objet"]:
+				return {"ok": false, "raison": "Il y en a déjà un."}
+	if Etat.membres.size() < int(r.get("membres_min", 0)):
+		return {"ok": false, "raison": "Il faut être au moins %d dans la tribu." % int(r["membres_min"])}
 	if not Etat.possede(r.get("cout", {})):
 		return {"ok": false, "raison": "Il manque : " + Etat.manquants(r["cout"])}
 	return {"ok": true, "raison": ""}

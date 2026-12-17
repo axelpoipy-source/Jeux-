@@ -239,6 +239,8 @@ func _recruter() -> void:
 		monde.position_arrivee = position.x
 		var id := Etat.ajouter_membre(-1)
 		Etat.dire(r["message_accueil"] % Etat.membre(id)["nom"])
+		if r.has("evenement_accueil"):
+			Etat.signaler(r["evenement_accueil"])
 	else:
 		Etat.dire(r["message_refus"] % "L'inconnu")
 
