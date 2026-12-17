@@ -27,7 +27,9 @@ func construire(h: Node, p: Node, s: Array, taille: Vector2) -> void:
 	hud = h
 	partie = p
 	pieces = s
-	taille = taille.floor()
+	# arrondi au-dessus : sur un écran de largeur ou hauteur impaire, l'interface (×2) tombe sur un
+	# demi-point ; arrondir en dessous laissait une bande grise d'un pixel à droite et en bas
+	taille = taille.ceil()
 	custom_minimum_size = taille
 	size = taille
 	var terre := TextureRect.new()
