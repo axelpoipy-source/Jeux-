@@ -71,6 +71,25 @@
       "rayon_segments": 3
     },
     {
+      "objet": "galets_2",
+      "minimum": 3,
+      "rayon_segments": 3,
+      "biomes": [
+        "plaine",
+        "foret",
+        "collines",
+        "riviere",
+        "marais",
+        "savane",
+        "desert",
+        "toundra",
+        "transition",
+        "montagne",
+        "cote"
+      ],
+      "note": "Pierres à ramasser à la main près du départ (demande d'Axel)."
+    },
+    {
       "minimum": 2,
       "rayon_segments": 2,
       "categorie": "baies"

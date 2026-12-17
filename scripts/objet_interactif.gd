@@ -211,6 +211,14 @@ func verifier() -> Dictionary:
 			Etat.essayer("echec:outil_au_sac")
 			return {"ok": false, "raison": Donnees.inventaire.get("message_outil_au_sac", "L'outil est au sac.")}
 		return {"ok": false, "raison": req.get("message_outil", "Il manque un outil.")}
+	# chaque geste outillé exige un outil équipé qui sert à ce geste (data/inventaire.json)
+	var geste: String = def.get("action", "")
+	var go: Dictionary = Donnees.inventaire.get("gestes_outilles", {}).get(geste, {})
+	if not go.is_empty() and not def.has("minage") and Etat.outil_equipe_pour(geste) == "":
+		if Etat.possede_outil_pour(geste):
+			Etat.essayer("echec:outil_au_sac")
+			return {"ok": false, "raison": Donnees.inventaire.get("message_outil_au_sac", "L'outil est au sac.")}
+		return {"ok": false, "raison": go.get("message", "Il manque un outil.")}
 	var cout: Dictionary = def.get("cout", {})
 	if not Etat.possede(cout):
 		return {"ok": false, "raison": "Il manque : " + Etat.manquants(cout)}

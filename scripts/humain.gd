@@ -33,6 +33,8 @@ var _marche_cadence := 0.0       # images de marche par unité parcourue (0 : vi
 var _marche_fps := 1.0
 var _en_file := false             # marche en file derrière le meneur (avant le feu de la tribu)
 var _cote := 0                    # côté du meneur où l'on se tient (-1 gauche, 1 droite)
+var _anims: Dictionary = {}       # animations déclarées de la feuille portée (projectiles)
+var _cible_geste: Node = null     # objet visé par le geste en cours (où vole la lance)
 
 
 func configurer(m: Node, p: Node, id: int, x: float) -> void:
@@ -83,7 +85,9 @@ func mettre_a_jour_apparence() -> void:
 	_course_fps = float(c_anim.get("fps", 1))
 	_course_cadence = float(c_anim.get("frames", 1)) / float(c_anim["pas_px"]) if c_anim.has("pas_px") else 0.0
 	var ancien := sprite
+	_anims = decl.get("animations", {})
 	sprite = FabriqueSprites.creer(decl)
+	sprite.frame_changed.connect(_sur_image)
 	if ancien:
 		sprite.flip_h = ancien.flip_h
 		sprite.material = ancien.material
@@ -143,13 +147,87 @@ func _set_court(v: bool) -> void:
 
 ## Lance un geste de durée donnée ; fin est appelée à la fin du geste. anim : animation à jouer
 ## (cueillir, abattre…), « action » si la feuille de ce membre ne l'a pas.
-func geste(duree: float, fin: Callable, vers_x: float = NAN, anim: String = "action") -> void:
+func geste(duree: float, fin: Callable, vers_x: float = NAN, anim: String = "action", cible: Node = null) -> void:
 	annuler()
 	if not is_nan(vers_x):
 		sprite.flip_h = vers_x < position.x
 	_geste_restant = max(0.05, duree)
 	_geste_fin = fin
+	_cible_geste = cible
+	if not sprite.sprite_frames.has_animation(anim):
+		anim = Donnees.personnage.get("gestes", {}).get("_repli", {}).get(anim, "action")
 	sprite.play(anim if sprite.sprite_frames.has_animation(anim) else "action")
+
+
+## À l'image déclarée (« projectile » de l'animation), l'objet tenu part : une lance vole de la
+## main jusqu'à la bête visée, s'y plante un instant puis s'efface.
+func _sur_image() -> void:
+	var pr: Dictionary = _anims.get(sprite.animation, {}).get("projectile", {})
+	if pr.is_empty() or sprite.frame != int(pr.get("image", 0)) or not occupe():
+		return
+	var sens := -1.0 if sprite.flip_h else 1.0
+	var main: Array = pr.get("main", [0, -12])
+	var depart := position + Vector2(float(main[0]) * sens, float(main[1]))
+	var arrivee := depart + Vector2(60.0 * sens, 4.0)
+	if _cible_geste != null and is_instance_valid(_cible_geste):
+		arrivee = _cible_geste.position + Vector2(0, -FabriqueSprites.taille(_cible_geste.def["sprite"]).y * 0.5)
+	var l := Lance.new()
+	l.preparer(pr, depart, arrivee)
+	get_parent().add_child(l)
+
+
+## Lance en vol (dessinée en code, couleurs de la palette déclarées dans les données).
+class Lance extends Node2D:
+	var _a := Vector2.ZERO
+	var _b := Vector2.ZERO
+	var _duree := 0.3
+	var _fleche := 6.0
+	var _t := 0.0
+	var _plantee := 0.6
+	var _efface := 0.3
+	var _long := 26.0
+	var _c: Dictionary = {}
+
+	func preparer(pr: Dictionary, a: Vector2, b: Vector2) -> void:
+		_a = a
+		_b = b
+		var d := a.distance_to(b)
+		_duree = clampf(d / float(pr.get("vitesse", 260)), 0.12, 0.7)
+		_fleche = minf(float(pr.get("fleche_max", 10)), d * 0.12)
+		_plantee = float(pr.get("plantee_s", 0.6))
+		_efface = float(pr.get("effacement_s", 0.3))
+		_long = float(pr.get("longueur", 26))
+		for k in ["hampe", "contour", "pointe"]:
+			_c[k] = Donnees.couleur(pr.get("couleurs", {}).get(k, "nuit_1"))
+		z_index = 5
+		_placer(0.0)
+
+	func _placer(u: float) -> void:
+		var p := _a.lerp(_b, u) + Vector2(0, -_fleche * 4.0 * u * (1.0 - u))
+		var dp := (_b - _a) + Vector2(0, -_fleche * 4.0 * (1.0 - 2.0 * u))
+		position = p.round()
+		rotation = dp.angle()
+
+	func _process(delta: float) -> void:
+		_t += delta
+		if _t < _duree:
+			_placer(_t / _duree)
+		else:
+			_placer(1.0)
+			var reste := _t - _duree - _plantee
+			if reste > 0.0:
+				modulate.a = 1.0 - reste / maxf(0.01, _efface)
+				if reste >= _efface:
+					queue_free()
+		queue_redraw()
+
+	func _draw() -> void:
+		# la pointe est à l'origine (elle se plante dans la cible), la hampe derrière
+		var px := 0.5
+		draw_rect(Rect2(-_long, -px * 1.5, _long - 3.0, px * 3.0), _c["contour"])
+		draw_rect(Rect2(-_long + px, -px * 0.5, _long - 3.0 - px * 2.0, px), _c["hampe"])
+		draw_colored_polygon(PackedVector2Array([Vector2(1, 0), Vector2(-3.5, -1.5), Vector2(-3.5, 1.5)]), _c["contour"])
+		draw_colored_polygon(PackedVector2Array([Vector2(0, 0), Vector2(-3, -0.75), Vector2(-3, 0.75)]), _c["pointe"])
 
 
 ## Animation du geste fait sur un objet, d'après « gestes » du personnage (data/objets) :

@@ -1202,7 +1202,7 @@ func tous_les_objets() -> Array:
 
 func objet_proche(x: float, portee: float) -> Node:
 	var meilleur: Node = null
-	var dist := portee
+	var rang_meilleur := []
 	for o in tous_les_objets():
 		if not is_instance_valid(o):
 			continue
@@ -1210,10 +1210,24 @@ func objet_proche(x: float, portee: float) -> Node:
 		# objets à portée, au lieu des centaines d'objets du monde à chaque image
 		var dx: float = abs(o.position.x - x)
 		var po: float = o.portee()
-		if dx <= max(dist, po) and dx <= max(portee, po) and o.est_interactif():
-			dist = dx
+		if dx > max(portee, po) or not o.est_interactif():
+			continue
+		# Entre plusieurs objets à portée, on préfère celui dont l'action est possible, puis le
+		# plus prioritaire (« priorite_action », 0 par défaut : boire au bord vaut -1 pour ne pas
+		# passer devant le poisson qu'on veut harponner), puis le plus proche.
+		var rang := [1 if o.verifier()["ok"] else 0, float(o.def.get("priorite_action", 0)), -dx]
+		if meilleur == null or _devant(rang, rang_meilleur):
 			meilleur = o
+			rang_meilleur = rang
 	return meilleur
+
+
+## Ordre lexicographique de deux rangs [possible, priorité, -distance].
+static func _devant(a: Array, b: Array) -> bool:
+	for i in a.size():
+		if a[i] != b[i]:
+			return a[i] > b[i]
+	return false
 
 
 func distance_humain(x: float) -> float:

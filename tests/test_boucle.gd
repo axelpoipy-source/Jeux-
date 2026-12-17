@@ -72,9 +72,9 @@ func _jouer() -> void:
 			p.monde.objets.erase(o)
 			o.free()
 
-	for i in 9:
+	for i in 11:
 		await agir_sur_type("silex_sol")
-	verifier(E.quantite("silex") >= 9, "9 silex ramassés (%d)" % E.quantite("silex"))
+	verifier(E.quantite("silex") >= 11, "11 silex ramassés (%d)" % E.quantite("silex"))
 	verifier(T.etat("taille_silex") == "eclairee", "taille du silex éclairée par le premier silex")
 	verifier(not T.est_debloque("abattre"), "abattre impossible avant la taille du silex")
 	verifier(T.commencer("taille_silex"), "apprentissage de la taille du silex commencé")
@@ -86,6 +86,14 @@ func _jouer() -> void:
 	verifier(T.est_debloque("abattre") and T.est_debloque("chasser"), "taille du silex maîtrisée : abattre et chasser débloqués")
 	await attendre(2)
 	p.hud.fermer_panneau()
+	# chaque geste veut son outil : le biface sert à abattre et à chasser
+	for i in 2:
+		for g in ["galets_1", "galets_2", "galets_3"]:
+			if await agir_sur_type(g):
+				break
+	verifier(E.quantite("pierre") >= 1, "pierres ramassées à la main (%d)" % E.quantite("pierre"))
+	await recette("tailler_biface")
+	verifier(E.outil_equipe_pour("abattre") == "biface", "biface taillé, pris en main pour abattre et chasser")
 
 	var garde := 0
 	while E.quantite("bois") < 16 and garde < 30:

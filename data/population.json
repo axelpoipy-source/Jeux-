@@ -299,5 +299,6 @@
     "depart_px": 10,
     "vitesse_facteur": 1.2,
     "boire_portee_px": 240
-  }
+  },
+  "variante_fondateur": 0
 }

@@ -6012,7 +6012,7 @@
     "marais",
     "riviere"
    ],
-   "plan": "decor",
+   "plan": "jeu",
    "sprite": {
     "feuille": "bibliotheque/rocher/galets_1.png",
     "cadre": [
@@ -6026,6 +6026,16 @@
       "fps": 1
      }
     }
+   },
+   "action": "ramasser",
+   "libelle_action": "Ramasser des pierres",
+   "duree_usage": 1.0,
+   "ressource": {
+    "pierre": 2
+   },
+   "evenement": "pierre_ramassee",
+   "epuisement": {
+    "apres_usages": 1
    }
   },
   {
@@ -6038,7 +6048,7 @@
     "marais",
     "riviere"
    ],
-   "plan": "decor",
+   "plan": "jeu",
    "sprite": {
     "feuille": "bibliotheque/rocher/galets_2.png",
     "cadre": [
@@ -6052,6 +6062,16 @@
       "fps": 1
      }
     }
+   },
+   "action": "ramasser",
+   "libelle_action": "Ramasser des pierres",
+   "duree_usage": 1.0,
+   "ressource": {
+    "pierre": 2
+   },
+   "evenement": "pierre_ramassee",
+   "epuisement": {
+    "apres_usages": 1
    }
   },
   {
@@ -6064,7 +6084,7 @@
     "marais",
     "riviere"
    ],
-   "plan": "decor",
+   "plan": "jeu",
    "sprite": {
     "feuille": "bibliotheque/rocher/galets_3.png",
     "cadre": [
@@ -6078,6 +6098,16 @@
       "fps": 1
      }
     }
+   },
+   "action": "ramasser",
+   "libelle_action": "Ramasser des pierres",
+   "duree_usage": 1.0,
+   "ressource": {
+    "pierre": 2
+   },
+   "evenement": "pierre_ramassee",
+   "epuisement": {
+    "apres_usages": 1
    }
   },
   {

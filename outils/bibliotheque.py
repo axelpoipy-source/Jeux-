@@ -475,6 +475,16 @@ def _distance(a, b):
     return d / len(a[2]) + taille * 0.5
 
 
+# Rochers qu'on ramasse à la main (demande d'Axel : « récupérer de la pierre au sol ») :
+# ces espèces passent sur le plan de jeu avec une action de ramassage.
+RAMASSABLES = {
+    "galets": {
+        "plan": "jeu", "action": "ramasser", "libelle_action": "Ramasser des pierres", "duree_usage": 1.0,
+        "ressource": {"pierre": 2}, "evenement": "pierre_ramassee", "epuisement": {"apres_usages": 1},
+    },
+}
+
+
 def _anim(anime, recolte=False):
     a = {"boucle": {"ligne": 0, "frames": 2, "fps": 2}} if anime else {"statique": {"ligne": 0, "frames": 1, "fps": 1}}
     if recolte:
@@ -594,6 +604,8 @@ def generer():
             ajouter("rocher", img, (ww, hh), {
                 "id": id_, "nom": nom, "categorie": "rocher", "espece": esp, "biomes": sorted(set(biomes)),
                 "plan": "decor", "sprite": {"feuille": _ecrire(img, "rocher", id_), "cadre": [ww, hh], "animations": _anim(False)}})
+            if esp in RAMASSABLES:
+                objets[-1].update(RAMASSABLES[esp])
 
     for (esp, cat, nom, biomes, (fab, W0, H0, reg), n) in VEGETAUX:
         for v in range(n):

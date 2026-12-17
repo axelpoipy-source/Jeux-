@@ -356,7 +356,7 @@ func agir_sur(o: Node, h: Node2D = null) -> void:
 			Etat.essayer("echec:" + str(o.def.get("action", "")))
 		return
 	var id: int = h.membre_id
-	h.geste(o.duree_usage(), func(): o.agir(id), o.position.x, h.anim_geste(o.def))
+	h.geste(o.duree_usage(), func(): o.agir(id), o.position.x, h.anim_geste(o.def), o)
 
 
 func agir_le_plus_proche() -> void:

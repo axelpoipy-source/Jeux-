@@ -20,5 +20,17 @@
     "echelle_depart": 0.35,
     "cascade_s": 0.018
   },
-  "message_outil_au_sac": "L'outil qu'il faut est au fond du sac : ouvre le sac et prends-le en main."
+  "message_outil_au_sac": "L'outil qu'il faut est au fond du sac : ouvre le sac et prends-le en main.",
+  "gestes_outilles": {
+    "note": "Gestes qui exigent un outil équipé (en main ou à la ceinture) dont le bloc « outil » liste ce geste (biface ou hache pour abattre ; biface, épieu, lance, arc… pour chasser ; harpon, filet, hameçon pour pêcher). Un outil d'un autre geste ne sert à rien : on n'abat pas un arbre au harpon. Le minage a ses propres outils (data/minage.json).",
+    "abattre": {
+      "message": "Il faut un outil tranchant en main : un biface, puis une hache polie."
+    },
+    "chasser": {
+      "message": "Il faut une arme en main pour chasser : biface, épieu, lance…"
+    },
+    "pecher": {
+      "message": "Il faut un harpon en main pour pêcher."
+    }
+  }
 }
