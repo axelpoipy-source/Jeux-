@@ -293,9 +293,7 @@ func _chasser(pr: Dictionary, delta: float) -> bool:
 		if sens == 0.0:
 			sens = 1.0
 		var xr: float = monde.borner(position.x, position.x + sens * float(pr["vitesse_traque_px_s"]) * delta, false)
-		if sprite.sprite_frames.has_animation("marche"):
-			sprite.play("marche")
-		sprite.speed_scale = 1.6
+		_courir(1.6)
 		sprite.flip_h = sens < 0
 		position = Vector2(xr, round(monde.hauteur_sol(xr)))
 		if _recul <= 0.0:
@@ -324,9 +322,7 @@ func _chasser(pr: Dictionary, delta: float) -> bool:
 	var dx: float = h.position.x - position.x
 	sprite.flip_h = dx < 0
 	if abs(dx) > float(pr.get("morsure_px", 12)):
-		if sprite.sprite_frames.has_animation("marche"):
-			sprite.play("marche")
-		sprite.speed_scale = 1.6
+		_courir(1.6)
 		var x: float = position.x + signf(dx) * min(abs(dx), float(pr["vitesse_traque_px_s"]) * delta)
 		position = Vector2(x, round(monde.hauteur_sol(x)))
 		return true
@@ -388,9 +384,7 @@ func _craindre(cr: Dictionary, delta: float) -> bool:
 			visible = false
 			self.selectionne = false
 			return true
-		if sprite.sprite_frames.has_animation("marche"):
-			sprite.play("marche")
-		sprite.speed_scale = 2.0
+		_courir(2.0)
 		var x: float = position.x + sign(dx) * min(abs(dx), float(cr["vitesse_fuite_px_s"]) * delta)
 		sprite.flip_h = dx < 0
 		position = Vector2(x, round(monde.hauteur_sol(x)))
@@ -472,9 +466,7 @@ func _fuir_au_fond(cr: Dictionary, delta: float) -> bool:
 	_fond_t += delta
 	var t := clampf(_fond_t / 1.6, 0.0, 1.0)
 	var x: float = monde.borner(position.x, position.x + sens * float(cr["vitesse_fuite_px_s"]) * 0.6 * delta, false)
-	if sprite.sprite_frames.has_animation("marche"):
-		sprite.play("marche")
-	sprite.speed_scale = 2.0
+	_courir(2.0)
 	sprite.flip_h = sens < 0
 	z_index = -3   # derrière le décor
 	var sombre := lerpf(1.0, 0.55, t)
@@ -505,9 +497,7 @@ func _fuir_au_loin(cr: Dictionary, d: float, delta: float) -> bool:
 		_cible_errance = position.x
 		return false
 	var x: float = monde.borner(position.x, position.x + sens * float(cr["vitesse_fuite_px_s"]) * delta, false)
-	if sprite.sprite_frames.has_animation("marche"):
-		sprite.play("marche")
-	sprite.speed_scale = 2.0
+	_courir(2.0)
 	sprite.flip_h = sens < 0
 	position = Vector2(x, round(monde.hauteur_sol(x)))
 	return true
@@ -625,3 +615,14 @@ func _nager(delta: float) -> void:
 	_nage_x += _nage_sens * v * delta * (0.7 + 0.3 * sin(_t * 1.3 + float(index)))
 	position = Vector2(round(_nage_x), round(_nage_y + sin(_t * 0.9 + float(index)) * 1.0))
 	sprite.flip_h = _nage_sens < 0.0
+
+
+## Course (fuite, charge) : l'animation « fuite » au galop si la feuille en a une,
+## sinon la marche accélérée.
+func _courir(acceleration: float) -> void:
+	if sprite.sprite_frames.has_animation("fuite"):
+		sprite.play("fuite")
+		sprite.speed_scale = 1.0
+	elif sprite.sprite_frames.has_animation("marche"):
+		sprite.play("marche")
+		sprite.speed_scale = acceleration

@@ -11,7 +11,7 @@ Ensuite :
 - texture propre à chaque matière (mèches de pelage, poils, plumes, coutures), accrochée au repère
   de la pièce pour qu'elle suive le mouvement sans scintiller ;
 - trait intérieur d'un pixel là où une pièce passe devant une autre (bras devant le buste…) ;
-- contour extérieur « sélectif » : le ton le plus sombre de la matière voisine, pas un noir uniforme.
+- contour extérieur d'un pixel très sombre (nuit_1), aligné sur les sprites faits avec PixelLab.
 
 Échelle (docs/direction-artistique.md, « Échelle de référence ») : 1 m = 16 unités du monde =
 32 pixels fins. Toutes les mesures de ce fichier sont en pixels fins.
@@ -23,6 +23,10 @@ from PIL import Image, ImageDraw
 
 PX_PAR_M = 32
 VIDE = (0, 0, 0, 0)
+
+# Contour extérieur : très sombre et uniforme, comme les sprites produits avec PixelLab
+# (docs/direction-artistique.md), pour que les deux sources cohabitent.
+CONTOUR = "nuit_1"
 
 # Direction vers la lumière (haut, légèrement vers l'avant de la figure tournée à droite).
 LUMIERE = (0.45, -0.89)
@@ -167,8 +171,8 @@ class Figure:
         epais = dl + do + 1
         t = (dl + 0.5) / epais                 # 0 = bord éclairé, 1 = bord dans l'ombre
         c = p.contraste
-        idx = idx + np.where(t < 0.2 * c, 1, 0) - np.where(t > 1 - 0.38 * c, 1, 0) \
-            - np.where((t > 1 - 0.13 * c) & (epais >= 7), 1, 0)
+        idx = idx + np.where(t < 0.3 * c, 1, 0) + np.where((t < 0.1 * c) & (epais >= 8), 1, 0) \
+            - np.where(t > 1 - 0.4 * c, 1, 0) - np.where((t > 1 - 0.16 * c) & (epais >= 6), 1, 0)
         # reflet net sur les volumes épais (bord haut-avant)
         idx = idx + np.where((dl == 0) & (epais >= 6) & (t < 0.12), 1, 0)
         ys, xs = np.mgrid[0:h, 0:w]
@@ -251,13 +255,10 @@ class Figure:
                 cible = (~plein) & (bord < 0) & (v >= 0)
                 for yy, xx in zip(*np.nonzero(cible)):
                     piece = self.pieces[v[yy, xx]]
-                    nom = piece.rampe[0]
-                    if nom.startswith(("ciel", "sable_3", "eau_2")):
-                        nom = "nuit_2"
-                    bord[yy, xx] = code(nom)
+                    bord[yy, xx] = code(CONTOUR)
                 vd = _decale_int(couleur, dx, dy)
                 cible = (~plein) & (bord < 0) & (vd >= 0)
-                bord = np.where(cible, code("nuit_2"), bord)
+                bord = np.where(cible, code(CONTOUR), bord)
             couleur = np.where(bord >= 0, bord, couleur)
         out = np.zeros((h, w, 4), dtype=np.uint8)
         for k, nom in enumerate(noms):

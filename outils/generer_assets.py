@@ -1620,4 +1620,7 @@ if __name__ == "__main__":
     faune_biomes()
     littoral()
     poissons_nageurs()
+    # les êtres vivants détaillés (outils/generer_etres.py) remplacent les dessins provisoires
+    import generer_etres
+    generer_etres.main()
     print("Assets générés dans", ASSETS)

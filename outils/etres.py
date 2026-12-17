@@ -24,6 +24,8 @@ PLUME = ["brun_1", "brun_2", "roux_1", "roux_2", "roux_3", "roux_4", "roux_5"]
 SABOT = ["nuit_1", "nuit_2", "brun_1", "brun_2"]
 NOIR = ["nuit_1", "nuit_1", "nuit_2", "gris_1"]
 BEC = ["gris_1", "gris_2", "sable_1", "sable_2", "sable_3"]
+PEAU_CLAIRE = ["peau_2", "peau_3", "peau_4", "peau_5", "ciel_4"]
+CHEVEUX_ROUX = ["nuit_1", "brun_1", "roux_1", "roux_2", "roux_3"]
 
 
 def _feuille(cadres, w, h):
@@ -96,7 +98,7 @@ def _humain_image(P, p, tenue, sexe, enfant, R_CHEV, R_PEAU, graine):
     cuisse, tibia, pied_l = 12.0 * e, 12.0 * e, 5.5 * e
     buste = 15.0 * e
     bras_l, avbras_l = 10.0 * e, 8.5 * e
-    rt = 5.0 if not enfant else 4.6
+    rt = 5.8 if not enfant else 5.4
     fig = Figure(P, W, H)
 
     def jambes(hy):
@@ -117,7 +119,7 @@ def _humain_image(P, p, tenue, sexe, enfant, R_CHEV, R_PEAU, graine):
     epaule = pt(hanche, math.pi - p["penche"], buste)
     epaule = (epaule[0], epaule[1] - p["souffle"] * 0.6)
     cou = pt(epaule, math.pi - p["penche"] * 1.2 - p["tete"], 3.0 * e)
-    tete = (cou[0] + 1.2, cou[1] - rt + 0.8)
+    tete = (cou[0] + 1.0, cou[1] - rt + 1.6)
 
     def jambe(c, loin):
         h, g, ch = js[c]
@@ -135,7 +137,7 @@ def _humain_image(P, p, tenue, sexe, enfant, R_CHEV, R_PEAU, graine):
         talon = (ch[0] - 1.5, ch[1] + 1.2)
         bout = (talon[0] + math.cos(ang) * pied_l, talon[1] - math.sin(ang) * pied_l)
         if tenue == "peaux":
-            fig.ajoute(fig.masque_membre([(ch[0] - 0.3, ch[1] - 2.0), talon, bout], [1.9, 1.6, 1.2]), FOURRURE, base + 1, z + 0.3,
+            fig.ajoute(fig.masque_membre([(ch[0] - 0.3, ch[1] - 2.0), talon, bout], [1.9, 1.6, 1.2]), FOURRURE, base, z + 0.3,
                        "botte" + c, texture="poil_court", ancre=ch, graine=graine)
             # guêtres de cuir lacées sur le tibia
             for k in (0.25, 0.5, 0.75):
@@ -230,11 +232,14 @@ def _humain_image(P, p, tenue, sexe, enfant, R_CHEV, R_PEAU, graine):
     if p["cligne"]:
         fig.trait((ex - 1, ey + 0.4), (ex + 0.4, ey + 0.4), R_PEAU[1])
     else:
+        fig.pixel(ex - 1, ey, "ciel_4")
         fig.pixel(ex, ey, "nuit_1")
-        fig.pixel(ex, ey + 1, "nuit_2")
-        fig.pixel(ex + 1, ey + 0.4, "ciel_4")
-        fig.pixel(ex - 1, ey + 0.4, R_PEAU[2])
-    fig.trait((ex - 1.2, ey - 1.3), (ex + 1.3, ey - 1.6), R_PEAU[1] if sexe == "homme" else R_PEAU[2])
+        fig.pixel(ex, ey + 1, "nuit_1")
+        fig.pixel(ex - 1, ey + 1, "ciel_3")
+        fig.pixel(ex + 1, ey + 0.4, R_PEAU[2])
+    # sourcil (couleur des cheveux), pommette éclairée
+    fig.trait((ex - 1.6, ey - 1.6), (ex + 1.2, ey - 1.9), R_CHEV[2] if not enfant else R_PEAU[1])
+    fig.pixel(ex + 0.5, ey + 2.4, R_PEAU[4])
     fig.pixel(cx + 4.8 * k, cy + 2.0 * k, R_PEAU[1])
     fig.trait((cx + 3.4 * k, cy + 3.0 * k), (cx + 4.2 * k, cy + 3.0 * k), R_PEAU[1])
     fig.ajoute(fig.masque_ellipse(cx - 0.6, cy + 0.6, 1.3, 1.9), R_PEAU, 2, 11.5, "oreille", ancre=(cx, cy))
@@ -252,6 +257,9 @@ def _humain_image(P, p, tenue, sexe, enfant, R_CHEV, R_PEAU, graine):
             (cx - rt - 1.0 - vent * 0.6, cy + long * 0.55), (cx - rt + 0.2 - vent, cy + long), (cx - 2.6, cy + long - 0.8),
             (cx - 1.6, cy + 2.0), (cx - 0.2, cy - 0.6), (cx + 1.6, cy - 2.0), (cx + 3.8 * k, cy - 1.8 * k)]
     fig.ajoute(fig.masque_lisse(chev, 4), R_CHEV, 2, 13, "cheveux", texture="cheveux", ancre=(cx, cy), graine=graine)
+    for j in range(3):
+        x0 = cx - rt + 1.5 + j * 1.8
+        fig.trait((x0 + 1.5, cy - rt + 0.4), (x0 - 0.2, cy + 1.5 + j), R_CHEV[3])
     if sexe == "femme":
         # tresse nouée d'un lien de cuir
         fig.pixel(cx - rt + 0.4 - vent, cy + long * 0.7, CUIR[3])
