@@ -1,22 +1,101 @@
 # Direction artistique
 
-> **À rédiger.** Squelette créé à l'initialisation du dépôt. Les titres de sections viennent du CLAUDE.md ; aucun contenu de conception n'a été inventé.
-> Rôle : palettes, banque de fonds, éléments préfabriqués, monde réactif (voir CLAUDE.md §2 et §6).
+Palettes, banque de fonds, éléments préfabriqués, monde réactif (voir CLAUDE.md §2 et §6). Rédigée par Claude à la demande d'Axel le 2026-12-17. Ce document contient aussi deux livrables de la phase 0 : la liste des segments de fonds et la table des éléments préfabriqués de la tranche 0.
+
+## Image de référence : le campement à l'aube
+
+Un seul humain accroupi près d'un petit feu, à la lisière d'une plaine. Ciel d'aube froid et bleuté qui vire au rose pâle à l'horizon ; collines en silhouettes désaturées ; le feu est la seule tache d'orange de l'image et attire l'œil. Toute nouvelle génération d'assets est comparée à cette image avant intégration (parade contre la dérive artistique, plan §9).
+
+## Grille et échelle
+
+- Tuiles de 32 × 32 px. Un segment de fonds fait 480 px de large (15 tuiles).
+- Résolution interne 480 × 270, affichage en échelle entière (×4 en 1920 × 1080, ×3 en 1440 × 810). Filtrage « nearest », aucune interpolation (réglé dans `project.godot`).
+- Personnage humain : 16 × 24 px dans un cadre de 32 × 32.
+- Contour : sombre de la palette (jamais noir pur), 1 px, uniquement sur les éléments interactifs.
 
 ## Palettes par âge
-_À rédiger._ (rappel de règle : l'orange vif est réservé au feu)
+
+### Préhistoire (palette fermée de 20 couleurs)
+
+| Rôle | Couleurs |
+|---|---|
+| Nuit et ombres | `#1b1a24` `#2e2b3a` |
+| Ciel d'aube | `#3d4a6b` `#6d7a9c` `#c9a9a6` `#e8d8c0` |
+| Terre et peaux | `#4a3628` `#6b4f36` `#8f6e4c` `#b89770` |
+| Végétation | `#2f3d2a` `#4d5e35` `#74824a` `#a3a868` |
+| Eau | `#3e6a78` `#7fa8ad` |
+| Pierre et silex | `#7a7670` `#a8a39a` |
+| **Feu (réservé)** | `#ff7a1a` `#ffc24a` `#c2381f` |
+
+La palette de référence en machine est `data/palettes/prehistoire.json`. Les trois couleurs de feu sont interdites partout ailleurs que sur le feu, les braises et leur lueur (CLAUDE.md §6). Le test de validation des assets le vérifie.
+
+### Âges suivants
+
+Principe : chaque âge garde la structure (ombres, ciel, terre, végétation, eau, pierre, feu réservé) et y ajoute une famille propre à l'âge : bronze et ocres saturés pour l'Antiquité, pigments d'enluminure pour les âges intermédiaires, suies et briques pour l'industrie, couleurs artificielles pour l'ère moderne, lumières froides pour le futurisme. Chaque palette est fixée au début de la tranche de son âge (plan, phase 5).
 
 ## Banque de fonds assemblables
-_À rédiger._ (segments de 480 px, 15 tuiles de 32 px)
+
+- Trois couches de parallaxe : `loin` (ciel, montagnes, facteur 0,2), `milieu` (collines, arbres lointains, facteur 0,5), `cadrage` (premier plan devant la couche de jeu, facteur 1,2, très sombre et peu dense pour ne pas masquer l'action).
+- La bande de sol jouable n'est pas peinte dans les fonds : elle est construite en tuiles selon la carte de hauteur du biome (CLAUDE.md §5).
+- Liaisons : bords compatibles déclarés dans le JSON ; à défaut, un voile de brume de 32 px masque la jointure.
+
+### Segments de la tranche 0
+
+| id | Biome | Bord gauche | Bord droit | Ancrages (x en px, type, usage) |
+|---|---|---|---|---|
+| `plaine_a` | plaine | universel | plaine_b, plaine_vers_collines, riviere_a | 64 sol déco+inter ; 256 sol inter ; 400 canopée déco |
+| `plaine_b` | plaine | universel | plaine_a, plaine_vers_collines, riviere_a | 96 sol inter ; 224 sol déco ; 352 sol inter |
+| `collines_a` | collines | collines | collines_b, collines_vers_plaine | 80 sol inter ; 240 crête déco ; 416 sol inter |
+| `collines_b` | collines | collines | collines_a, collines_vers_plaine | 48 sol déco ; 192 sol inter ; 320 falaise exploration |
+| `riviere_a` | rivière | universel | plaine_a, plaine_b | 112 berge inter (point d'eau) ; 240 gué ; 368 berge déco (roseaux) |
+| `plaine_vers_collines` | transition | universel | collines_a, collines_b | 128 sol inter ; 352 sol déco |
+| `collines_vers_plaine` | transition | collines | plaine_a, plaine_b, riviere_a | 96 sol déco ; 320 sol inter |
+
+Les données correspondantes vivent dans `data/fonds/prehistoire.json` (format de l'annexe B du plan). Le gué de `riviere_a` doit être accessible depuis le camp de départ : c'est un des critères du test de seed.
 
 ## Éléments préfabriqués et règle du plan d'interaction
-_À rédiger._
+
+- **Plan de jeu** : élément interactif, collision, action, couleurs pleines, contour, lueur de sélection au survol.
+- **Plan décoratif** : même dessin désaturé de 40 % et sans contour, posé sur une couche de fonds ou de cadrage, sans collision.
+- Un élément décoratif ne doit jamais ressembler à s'y méprendre à un interactif à portée du joueur : en cas de doute, il va en couche `milieu`.
+
+### Table de référence de la tranche 0
+
+| id | Asset | Plan | Animation | Action | Ressource | Épuisement |
+|---|---|---|---|---|---|---|
+| `silex_sol` | silex posé | jeu | statique | ramasser | silex ×1 | disparaît ; ne repousse pas |
+| `arbre` | arbre feuillu | jeu (déco en fond) | boucle 2 f (feuillage) | abattre | bois ×4, branches ×2 | laisse une souche ; repousse 4 saisons |
+| `branches_sol` | bois mort | jeu | statique | ramasser | bois ×1 | disparaît ; repousse 1 saison |
+| `buisson_baies` | buisson | jeu (déco en fond) | boucle 2 f ; états plein, cueilli, repousse | cueillir | nourriture ×3 | 4 usages ; repousse 2 saisons |
+| `point_eau` | berge de rivière | jeu | boucle 2 f (eau) | boire, remplir | eau | non épuisable |
+| `lapin` | lapin | jeu | états idle, marche, fuite | chasser | viande ×1, peau ×1 | réapparition par le seed |
+| `feu_camp` | feu de camp | jeu | boucle 3 f (flammes, fumée, braises) | cuisiner, se réchauffer | viande cuite | consomme 1 bois par minute |
+| `rocher` | rocher moussu | déco | statique | — | — | — |
+| `roseaux` | roseaux | déco | boucle 2 f | — | — | — |
+| `fleurs` | fleurs sauvages | déco | statique | — | — | — |
+
+La table de la phase 2 ajoutera les autres objets de l'annexe A du plan (peau sur cadre, cerf, sanglier, lieu d'exploration, tumulus, champignons, pierres plates du gué).
 
 ## Animations : trois niveaux de vie
-_À rédiger._
+
+- **Statique** : 1 frame.
+- **Boucle légère** : 2 frames à 2 images/s (végétation, eau) ou 3 frames à 6 images/s (feu, fumée, braises).
+- **Animé à états** : un état = une animation ; le personnage a idle (2 f), marche (4 à 6 f) et une action par tâche (frapper, cueillir, boire, tailler, 3 f).
 
 ## Monde réactif : traces persistantes
-_À rédiger._
+
+Un seul système générique (CLAUDE.md §6) gère toutes les traces. Une trace déclare : un prop ou une tuile altérée, une durée de vie en saisons (ou permanente), un fondu d'effacement en secondes. Exemples de la tranche 0 : cercle de cendres du feu (permanent), souche (jusqu'à la repousse), buisson cueilli, sentier tassé là où l'humain passe souvent (2 saisons).
 
 ## Validation visuelle des assets
-_À rédiger._
+
+Avant intégration, chaque asset passe le script de `tests/` :
+1. dimensions multiples de la grille (32 px, ou 16 px pour les petits objets) ;
+2. toutes les couleurs dans la palette de l'âge ;
+3. couleurs de feu uniquement sur les assets marqués `feu` ;
+4. fond transparent (aucun pixel semi-transparent hors lueurs déclarées).
+
+Puis comparaison à l'œil avec l'image de référence du campement à l'aube.
+
+## Production des assets
+
+Décision (annexe C) : les décors de fonds et les props décoratifs peuvent être générés (PixelLab ou Retro Diffusion), puis ramenés à la palette par script ; les personnages, animaux et éléments interactifs sont dessinés ou retouchés à la main, car leur lisibilité porte le jeu. Chaque prompt type est consigné ici, avec la palette en clair, pour pouvoir changer d'outil sans tout regénérer. En attendant les vrais assets, la tranche 0 utilise des formes géométriques simples tirées de la palette.

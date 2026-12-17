@@ -1,34 +1,106 @@
 # GDD — L'Aube des Âges
 
-> **À rédiger.** Squelette créé à l'initialisation du dépôt. Les titres de sections viennent du CLAUDE.md ; aucun contenu de conception n'a été inventé.
-> Rôle : source de vérité pour les mécaniques (voir CLAUDE.md §2).
+Source de vérité pour les mécaniques (voir CLAUDE.md §2). Rédigé par Claude à la demande d'Axel le 2026-12-17, à partir du CLAUDE.md et du plan de développement. Les valeurs chiffrées sont des valeurs de départ, à recalibrer en playtest (phase 3). Les exemples d'objets, d'animations et de structures JSON sont dans les annexes A et B de `docs/plan-developpement.md`.
 
 ## Vision et piliers
-_À rédiger._
 
-## Boucle de jeu (temps réel avec pause)
-_À rédiger._
+Guider une civilisation, d'un seul humain au bord d'une rivière jusqu'à la colonisation d'autres planètes. Trois piliers :
 
-## Survie et défaite roguelite
-_À rédiger._
+1. **Découvrir plutôt que choisir.** L'arbre est masqué : on ne voit une technologie qu'après qu'un événement concret du monde l'a éclairée, et on ne la maîtrise qu'en la pratiquant.
+2. **Survivre, perdre, recommencer plus savant.** La colonie peut disparaître ; ce qu'on a compris survit sous forme de fragments de savoir.
+3. **Un monde qui raconte.** Le camp et le paysage montrent l'état de la tribu sans lire un chiffre (critère de fin de la phase 2).
 
-## Population : rencontres, naissances, besoins
-_À rédiger._ (eau potable, alimentation variée, santé, puis confort, bonheur, sécurité, intelligence générale)
+## Boucle de jeu
 
-## Nomadisme : itinérant, semi-nomade, sédentaire
-_À rédiger._
+Temps réel avec pause (barre d'espace) et trois vitesses (×1, ×2, ×4). La boucle courte : **explorer → récolter → produire → découvrir → débloquer**, puis la boucle longue des âges.
+
+### Contrôles (clavier d'abord, plan phase 1)
+- Flèches ou Q/D : déplacer l'humain sélectionné ; E : agir sur l'objet interactif le plus proche.
+- Tab : changer de membre sélectionné ; T : ouvrir l'arbre ; Échap : menu de pause.
+- La souris sert de raccourci (cliquer un objet pour y envoyer un membre), jamais d'obligation.
+
+### Temps
+- Une journée dure 4 minutes à ×1 ; une saison dure 6 journées ; une année, 4 saisons.
+- Nuit : visibilité réduite, froid, danger accru hors de portée du feu.
+
+## Ressources
+
+Ressources de la préhistoire : silex, bois, branches, résine, nourriture (baies, viande crue, viande cuite, viande conservée, graines), eau, peau, cuir, os, tendon, ocre, roseau, pierre, argile, malachite. Le camp a un stock commun ; chaque membre porte au plus 5 unités (10 avec un panier).
+
+## Population et besoins
+
+- **Départ** : un seul humain.
+- **Rencontres** : en exploration, un humain isolé ou un petit groupe peut être rencontré (placé par le seed). Il rejoint la tribu si les besoins du camp sont satisfaits ; sinon il repart.
+- **Naissances** : à partir de 2 adultes, si eau, nourriture et santé sont au vert pendant une saison.
+- **Âges de la vie** : enfant (ne travaille pas), adulte, ancien (travaille moins, accélère l'apprentissage). Espérance de vie de l'époque : environ 35 ans, avec forte variabilité ; un an de jeu fait vieillir d'un an.
+- **Besoins**, débloqués par paliers :
+  1. Eau potable et nourriture (dès le départ) ; alimentation variée (bonus de santé si au moins 2 sources différentes par jour).
+  2. Santé (blessures de chasse, maladie, froid).
+  3. Confort et bonheur (abri, vêtements, art, rites), à partir de la phase 2.
+  4. Sécurité et intelligence générale, aux âges suivants.
+- Un besoin non satisfait se lit d'abord dans le monde (posture, teint, camp négligé), puis dans une barre.
 
 ## Arbre de technologie masqué
-_À rédiger._ (états : cachée, éclairée, en apprentissage, maîtrisée ; objectifs concrets ; fiches de savoir)
+
+- Quatre états par technologie : cachée, éclairée, en apprentissage, maîtrisée (détail dans `docs/arbre-prehistoire.md`).
+- **Éclairement** : un déclencheur concret du monde (ramasser, rater, observer, subir).
+- **Apprentissage** : payer le coût, affecter un chercheur (tout membre adulte ; il ne fait rien d'autre pendant le temps de recherche), puis remplir les objectifs concrets en jouant : produire un lot, réussir un essai, construire un prototype.
+- **Maîtrise** : la fiche de savoir s'ouvre (la science réelle derrière la découverte) et reste consultable dans le livre des savoirs.
+- Tout est décrit en JSON dans `data/technologies/` ; aucune technologie dans le code.
+
+## Nomadisme
+
+| Niveau | Débloqué par | Effet |
+|---|---|---|
+| Itinérant | départ | Le camp tient en ce que la tribu porte. Déplacer le camp est instantané mais tout ce qui ne se porte pas est perdu. |
+| Semi-nomade | fumage et séchage + abri construit | Le camp peut avoir des structures ; il se démonte en une journée et se réinstalle ailleurs. |
+| Sédentaire | agriculture + poterie | Structures permanentes, champs, stocks illimités ; déplacer le camp signifie en fonder un nouveau. |
+
+Un camp abandonné laisse des traces persistantes (cendres, armatures de hutte, tessons).
 
 ## Passage d'âge en pont de trois étapes
-_À rédiger._
+
+Technologie clé de l'âge courant → matériau trouvé en exploration → technologie d'entrée de l'âge suivant. Préhistoire : poterie → filon de cuivre → bronze. Le matériau n'apparaît qu'après la première étape, ce qui garantit l'ordre. La maîtrise de la troisième étape déclenche une célébration et change la palette, l'interface et la banque de fonds.
 
 ## Exploration et monde latéral
-_À rédiger._
+
+- Un monde est un ruban horizontal de segments de fonds de 480 px, assemblés par le seed (CLAUDE.md §5). Tranche 0 : 20 segments, camp de départ au centre.
+- Lieux clés placés par le seed : point d'eau près du départ (moins de 3 segments), gué, lieux d'exploration, rencontres, filon de cuivre (loin, à plus de 8 segments du départ).
+- Le brouillard couvre ce qui n'a jamais été vu ; ce qui a été vu reste visible.
+
+## Monde réactif
+
+Chaque événement et chaque technologie maîtrisée laisse une trace (prop ou tuile altérée, durée de vie, fondu). Saisons et cycle jour-nuit teintent les fonds (phase 2). Un seul système générique (CLAUDE.md §6).
+
+## Survie et défaite roguelite
+
+- Un membre meurt de soif (2 jours sans eau), de faim (4 jours sans nourriture), de blessure, de maladie ou de vieillesse.
+- **Défaite** : le dernier membre meurt. La tentative s'arrête, le bilan s'affiche (durée, technologies maîtrisées, cause de la fin), puis une nouvelle tentative commence sur un nouveau seed (ou le même, au choix).
 
 ## Méta-progression : fragments de savoir
-_À rédiger._
+
+- Chaque technologie maîtrisée pendant une tentative laisse un fragment de savoir.
+- Dans la tentative suivante, une technologie dont on a le fragment reprend un cran plus loin : elle démarre éclairée au lieu de cachée ; avec deux fragments, son premier objectif est déjà rempli.
+- Plafond provisoire : un fragment ne fait jamais sauter le dernier objectif. Le rythme définitif est décidé en phase 3 sur mesures (plan §9).
+
+## Sauvegarde
+
+Décision (annexe C) : une sauvegarde contient le seed, l'état du camp (membres, stocks, structures, états des technologies, objets épuisés, traces, heure du monde) et, dans un fichier séparé qui survit aux défaites, les fragments de savoir. Le monde n'est jamais sauvegardé tel quel : il est regénéré depuis le seed puis les changements sont réappliqués. Sauvegarde automatique à chaque aube et à la fermeture.
+
+## Événements aléatoires
+
+Décision (annexe C) : pas d'événements aléatoires en tranche 0, pour que la boucle de découverte soit testée seule. En phase 2, des événements tirés par le seed (orage, migration de cerfs, prédateur, inondation), au plus un tous les 2 à 3 jours de jeu, peuvent éclairer des technologies. Ils sont décrits en JSON dans `data/evenements/`.
 
 ## Victoire : colonisation planétaire
-_À rédiger._
+
+À l'ère futuriste, fonder une colonie autonome sur une autre planète. Le contenu de cette ère est conçu en phase 5.
+
+## Décisions de phase 0 actées
+
+Prises par Claude le 2026-12-17 sur délégation d'Axel (« tu fais tout ») :
+- Titre : **L'Aube des Âges** est conservé.
+- Événements aléatoires : absents de la tranche 0, présents en phase 2.
+- Sauvegarde : seed + état du camp + fragments de savoir (proposition de l'annexe C validée).
+- Méta-progression : règle provisoire ci-dessus, à clore en phase 3.
+- Assets : fonds et décors générés puis ramenés à la palette ; personnages et interactifs retouchés à la main (voir direction artistique).
+- Moteur : Godot 4.4.

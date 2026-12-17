@@ -1,13 +1,153 @@
 # Arbre technologique — Préhistoire
 
-> **À rédiger.** Squelette créé à l'initialisation du dépôt. Les titres de sections viennent du CLAUDE.md ; aucun contenu de conception n'a été inventé.
-> Rôle : les 16 technologies de la préhistoire et le pont vers le bronze (voir CLAUDE.md §2). Les données jouables iront dans `data/` en JSON.
+Les 16 technologies de la préhistoire et le pont vers l'Antiquité (voir CLAUDE.md §2). Rédigé par Claude à la demande d'Axel le 2026-12-17. Les données jouables vivent dans `data/technologies/prehistoire.json` au format de l'annexe B du plan ; ce document en est la référence de conception. Les coûts et durées sont des valeurs de départ, à recalibrer en phase 3.
 
-## Vue d'ensemble des 16 technologies
-_À rédiger._
+## Règles communes
+
+- **Cachée** : invisible, même son nom. **Éclairée** : un déclencheur concret du monde la révèle (silhouette et nom dans l'arbre). **En apprentissage** : le joueur paie le coût et un membre de la tribu s'y consacre ; les objectifs concrets s'affichent. **Maîtrisée** : tous les objectifs remplis ; la fiche de savoir s'ouvre et les effets s'appliquent.
+- Une technologie ne peut passer en apprentissage que si ses prérequis sont maîtrisés. Elle peut être éclairée avant.
+- `temps_chercheur` est en secondes de jeu à vitesse normale, pour un chercheur.
+- Chaque maîtrise laisse une trace persistante dans le camp (monde réactif, CLAUDE.md §6).
+
+## Vue d'ensemble
+
+| # | id | Nom | Branche | Prérequis | Nomadisme | Tranche |
+|---|---|---|---|---|---|---|
+| 1 | `taille_silex` | Taille du silex | outils | aucun | | 0 |
+| 2 | `maitrise_feu` | Maîtrise du feu | feu | taille_silex | | 0 |
+| 3 | `emmanchement` | Emmanchement | outils | taille_silex | | 2 |
+| 4 | `sagaie_propulseur` | Sagaie et propulseur | chasse | emmanchement | | 2 |
+| 5 | `travail_peaux` | Travail des peaux | artisanat | taille_silex | | 2 |
+| 6 | `aiguille_os` | Aiguille en os | artisanat | travail_peaux | | 2 |
+| 7 | `fumage_sechage` | Fumage et séchage | alimentation | maitrise_feu | semi-nomade (1/2) | 2 |
+| 8 | `abri_construit` | Abri construit | habitat | travail_peaux, emmanchement | semi-nomade (2/2) | 2 |
+| 9 | `pigments_ocre` | Pigments et ocre | savoir | maitrise_feu | | 2 |
+| 10 | `rites_funeraires` | Rites funéraires | savoir | pigments_ocre | | 2 |
+| 11 | `arc` | Arc | chasse | sagaie_propulseur | | 2 |
+| 12 | `vannerie` | Vannerie | artisanat | taille_silex | | 2 |
+| 13 | `pierre_polie` | Pierre polie | outils | emmanchement | | 2 |
+| 14 | `agriculture` | Agriculture | alimentation | vannerie, pierre_polie | sédentaire (1/2) | 2 |
+| 15 | `elevage` | Élevage | alimentation | sagaie_propulseur, abri_construit | | 2 |
+| 16 | `poterie` | Poterie | feu | maitrise_feu, vannerie | sédentaire (2/2), pont | 2 |
+
+Le plan autorise à couper une technologie sur deux en cas de débordement de la phase 2. Ordre de coupe proposé, du moins au plus essentiel : arc, élevage, pierre polie, rites funéraires.
 
 ## Fiches technologiques
-_À rédiger._ Chaque technologie déclare : identifiant, branche, âge, prérequis, déclencheur d'éclairement, coût et durée d'apprentissage, objectifs concrets, effets, fiche de savoir.
 
-## Pont vers le bronze
-_À rédiger._ (technologie clé de l'âge → matériau trouvé en exploration → technologie d'entrée de l'âge suivant)
+### 1. Taille du silex — `taille_silex`
+- **Déclencheur** : ramasser un premier silex au sol.
+- **Coût** : 3 silex, 30 s.
+- **Objectifs** : produire un lot de 3 éclats tranchants.
+- **Effets** : débloque l'éclat tranchant (outil), l'action « tailler » ; vitesse de dépeçage et de coupe accrue. Trace : éclats de débitage autour du camp.
+- **Fiche de savoir** : la fracture conchoïdale du silex, roche à grain très fin sans plan de clivage.
+
+### 2. Maîtrise du feu — `maitrise_feu`
+- **Déclencheur** : `premier_feu_de_camp`, réunir pour la première fois bois et silex au camp (une étincelle tombe dans le bois).
+- **Coût** : 10 bois, 60 s.
+- **Objectifs** : allumer un feu ; cuisiner un repas.
+- **Effets** : débloque le foyer et la cuisson ; la viande cuite nourrit davantage et rend moins malade. Trace : cercle de cendres persistant.
+- **Fiche de savoir** : le triangle du feu et la percussion silex contre pyrite ; la cuisson rend les protéines et l'amidon plus digestes.
+
+### 3. Emmanchement — `emmanchement`
+- **Déclencheur** : posséder à la fois éclats tranchants et branches.
+- **Coût** : 2 éclats, 3 branches, 1 résine, 60 s.
+- **Objectifs** : fabriquer 2 outils emmanchés ; abattre un arbre avec.
+- **Effets** : hache emmanchée (abattage deux fois plus rapide). Trace : souches nettement coupées.
+- **Fiche de savoir** : les colles préhistoriques, résine et goudron de bouleau obtenu par chauffage sans air.
+
+### 4. Sagaie et propulseur — `sagaie_propulseur`
+- **Déclencheur** : rater la chasse d'un cerf (l'animal fuit hors de portée).
+- **Coût** : 4 branches, 2 éclats, 90 s.
+- **Objectifs** : abattre un cerf à distance.
+- **Effets** : chasse à distance du gros gibier. Trace : râtelier de sagaies au camp.
+- **Fiche de savoir** : le propulseur allonge le bras et augmente la vitesse du projectile par effet de levier.
+
+### 5. Travail des peaux — `travail_peaux`
+- **Déclencheur** : obtenir une première peau à la chasse.
+- **Coût** : 2 peaux, 60 s.
+- **Objectifs** : sécher une peau sur cadre ; produire 2 cuirs.
+- **Effets** : cadre de séchage (objet interactif de l'annexe A), cuir. Trace : cadres à peau au camp.
+- **Fiche de savoir** : le tannage par la fumée et les tanins végétaux stabilise le collagène.
+
+### 6. Aiguille en os — `aiguille_os`
+- **Déclencheur** : un membre de la tribu a froid (premier hiver).
+- **Coût** : 2 os, 1 éclat, 60 s.
+- **Objectifs** : coudre un vêtement.
+- **Effets** : vêtements cousus, besoin de chaleur moins exigeant en hiver, santé accrue. Trace : vêtements visibles sur les personnages.
+- **Fiche de savoir** : le chas de l'aiguille et l'ajustement des vêtements, condition de la vie en climat glaciaire.
+
+### 7. Fumage et séchage — `fumage_sechage`
+- **Déclencheur** : de la viande se gâte dans les réserves.
+- **Coût** : 5 bois, 3 viandes, 90 s.
+- **Objectifs** : constituer un stock de 5 viandes conservées.
+- **Effets** : la viande conservée ne se gâte plus ; condition 1/2 du semi-nomadisme. Trace : claies de séchage.
+- **Fiche de savoir** : retirer l'eau d'un aliment prive les bactéries et moisissures de ce dont elles ont besoin.
+
+### 8. Abri construit — `abri_construit`
+- **Déclencheur** : un membre tombe malade après une nuit de pluie.
+- **Coût** : 10 bois, 4 cuirs, 120 s.
+- **Objectifs** : construire un prototype de hutte.
+- **Effets** : hutte (confort, santé) ; condition 2/2 du semi-nomadisme. Trace : huttes ; leur armature reste quand le camp est abandonné.
+- **Fiche de savoir** : structure porteuse, couverture et isolation ; les huttes en os de mammouth de Mezhyrich.
+
+### 9. Pigments et ocre — `pigments_ocre`
+- **Déclencheur** : explorer une caverne.
+- **Coût** : 3 ocres, 60 s.
+- **Objectifs** : chauffer l'ocre jaune pour obtenir du rouge ; orner une paroi.
+- **Effets** : peintures (bonheur) ; la caverne ornée devient un lieu de rassemblement. Trace : mains peintes sur la paroi.
+- **Fiche de savoir** : les oxydes de fer ; chauffer la goethite jaune la transforme en hématite rouge.
+
+### 10. Rites funéraires — `rites_funeraires`
+- **Déclencheur** : premier décès dans la tribu.
+- **Coût** : 2 ocres, 5 pierres, 60 s.
+- **Objectifs** : élever un tumulus.
+- **Effets** : tumulus (objet interactif : consulter le souvenir du défunt) ; le deuil pèse moins sur le bonheur. Trace : tumulus permanent.
+- **Fiche de savoir** : les premières sépultures et ce qu'elles disent de la pensée symbolique.
+
+### 11. Arc — `arc`
+- **Déclencheur** : apercevoir un oiseau qui s'envole hors de portée de la sagaie.
+- **Coût** : 3 branches, 1 tendon, 120 s.
+- **Objectifs** : abattre un petit gibier rapide (lapin ou oiseau).
+- **Effets** : chasse du petit gibier à grande distance. Trace : cible d'entraînement.
+- **Fiche de savoir** : l'arc stocke l'énergie élastique du bois et la rend à la flèche.
+
+### 12. Vannerie — `vannerie`
+- **Déclencheur** : cueillir des roseaux au bord de l'eau.
+- **Coût** : 6 roseaux, 60 s.
+- **Objectifs** : tresser 2 paniers.
+- **Effets** : panier (capacité de cueillette doublée). Trace : paniers au camp.
+- **Fiche de savoir** : le tressage, armature et trame ; les empreintes de vannerie de Pavlov.
+
+### 13. Pierre polie — `pierre_polie`
+- **Déclencheur** : une hache taillée se brise.
+- **Coût** : 2 pierres dures, 1 grès, 120 s.
+- **Objectifs** : polir une hache ; défricher 3 arbres.
+- **Effets** : hache polie (abattage rapide, ne se brise plus), défrichement possible, meule. Trace : polissoir au camp.
+- **Fiche de savoir** : l'abrasion lente par le grès et l'eau rend le tranchant plus résistant aux chocs.
+
+### 14. Agriculture — `agriculture`
+- **Déclencheur** : des graines cueillies germent près du camp.
+- **Coût** : 10 graines, 180 s.
+- **Objectifs** : semer un champ ; réussir une récolte.
+- **Effets** : champ cultivé (nourriture stable, dépend des saisons) ; condition 1/2 de la sédentarisation. Trace : champ et sillons.
+- **Fiche de savoir** : la domestication involontaire des céréales, dont on gardait les épis qui ne perdaient pas leurs grains.
+
+### 15. Élevage — `elevage`
+- **Déclencheur** : un jeune animal suit la tribu après une chasse.
+- **Coût** : 5 nourritures, 4 bois, 180 s.
+- **Objectifs** : construire un enclos ; obtenir une naissance dans l'enclos.
+- **Effets** : enclos (viande et peaux sans chasse). Trace : enclos.
+- **Fiche de savoir** : la domestication sélectionne la docilité ; le chien d'abord, puis chèvre et mouton.
+
+### 16. Poterie — `poterie`
+- **Déclencheur** : un panier enduit d'argile oublié près du feu durcit.
+- **Coût** : 5 argiles, 10 bois, 180 s.
+- **Objectifs** : cuire un lot de 3 pots ; réussir une cuisson sans casse.
+- **Effets** : pots (stockage de l'eau et des grains, cuisson bouillie) ; condition 2/2 de la sédentarisation ; four de potier ; étape 1 du pont. Trace : tessons et four.
+- **Fiche de savoir** : au-delà d'environ 600 °C l'argile perd son eau de structure et devient céramique, de façon irréversible.
+
+## Pont vers l'Antiquité
+
+1. **Poterie maîtrisée** (technologie clé de la préhistoire). Le four de potier atteint les hautes températures.
+2. **Filon de cuivre trouvé en exploration** : un lieu d'exploration de montagne, placé par le seed à distance du camp de départ. Il n'apparaît qu'une fois la poterie maîtrisée, pour garder l'ordre des trois étapes. Le joueur doit y mener une expédition et rapporter de la malachite.
+3. **Bronze maîtrisé** (technologie d'entrée de l'Antiquité). Éclairé par le retour de la malachite au camp. Objectifs : réduire le minerai dans le four ; couler un premier outil. Sa maîtrise déclenche la célébration du passage d'âge.
