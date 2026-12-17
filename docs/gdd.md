@@ -1,0 +1,203 @@
+# GDD — L'Aube des Âges
+
+Source de vérité pour les mécaniques (voir CLAUDE.md §2). Rédigé par Claude à la demande d'Axel le 2026-12-17, à partir du CLAUDE.md et du plan de développement. Les valeurs chiffrées sont des valeurs de départ, à recalibrer en playtest (phase 3). Les exemples d'objets, d'animations et de structures JSON sont dans les annexes A et B de `docs/plan-developpement.md`.
+
+## Vision et piliers
+
+Guider une civilisation, d'un seul humain au bord d'une rivière jusqu'à la colonisation d'autres planètes. Trois piliers :
+
+1. **Découvrir plutôt que choisir.** L'arbre est masqué : on ne voit une technologie qu'après qu'un événement concret du monde l'a éclairée, et on ne la maîtrise qu'en la pratiquant.
+2. **Survivre, perdre, recommencer plus savant.** La colonie peut disparaître ; ce qu'on a compris survit sous forme de fragments de savoir.
+3. **Un monde qui raconte.** Le camp et le paysage montrent l'état de la tribu sans lire un chiffre (critère de fin de la phase 2).
+
+## Boucle de jeu
+
+Temps réel avec pause (barre d'espace) et trois vitesses (×1, ×2, ×4). La boucle courte : **explorer → récolter → produire → découvrir → débloquer**, puis la boucle longue des âges.
+
+### Contrôles (toucher d'abord : PC, Android, navigateur)
+- **Toucher ou clic** : toucher le sol y envoie l'humain ; toucher un objet l'y envoie et déclenche l'action. Boutons à l'écran (22 px de base, soit 88 px à l'échelle ×4) : savoirs, fabriquer, manger, vitesse, menu.
+- **Clavier (raccourcis PC)** : flèches ou Q/D pour marcher, Espace (ou E) pour agir et ramasser, C fabriquer, M manger, T savoirs, V vitesse, P pause, Échap menu, F5/F9 sauvegarde rapide. Les touches par défaut sont dans `data/controles.json` ; le joueur les change dans Menu > Commandes (enregistrées dans user://controles.json).
+- Ouvrir un panneau met le jeu en pause (confort sur téléphone).
+- Écrans plus larges que 16:9 : on montre plus de monde, sans déformer ni changer l'échelle entière.
+
+### Temps
+- Une journée dure 4 minutes à ×1 ; une saison dure 6 journées ; une année, 4 saisons.
+- Nuit : visibilité réduite, froid, danger accru hors de portée du feu.
+
+## Ressources
+
+Ressources de la préhistoire : silex, bois, branches, résine, nourriture (baies, viande crue, viande cuite, viande conservée, graines), eau, peau, cuir, os, tendon, ocre, roseau, pierre, argile, malachite. Le camp a un stock commun ; chaque membre porte au plus 5 unités (10 avec un panier).
+
+## Population et besoins
+
+- **Départ** : un seul humain.
+- **Rencontres** : en exploration, un humain isolé ou un petit groupe peut être rencontré (placé par le seed). Il rejoint la tribu si les besoins du camp sont satisfaits ; sinon il repart.
+- **Naissances** : à partir de 2 adultes, si eau, nourriture et santé sont au vert pendant une saison.
+- **Âges de la vie** : enfant (ne travaille pas), adulte, ancien (travaille moins, accélère l'apprentissage). Espérance de vie de l'époque : environ 35 ans, avec forte variabilité ; un an de jeu fait vieillir d'un an.
+- **Besoins**, débloqués par paliers :
+  1. Eau potable et nourriture (dès le départ) ; alimentation variée (bonus de santé si au moins 2 sources différentes par jour).
+  2. Santé (blessures de chasse, maladie, froid).
+  3. Confort et bonheur (abri, vêtements, art, rites), à partir de la phase 2.
+  4. Sécurité et intelligence générale, aux âges suivants.
+- Un besoin non satisfait se lit d'abord dans le monde (posture, teint, camp négligé), puis dans une barre.
+- **Besoins de la tribu, comptés par jour** (demande d'Axel) : tant que le groupe est petit, l'interface montre la santé et les besoins vitaux d'une personne. Une fois la tribu constituée et sédentaire, elle montre l'état de la tribu et ses réserves en jours. Chaque aube, la tribu consomme sa ration (adulte 30, enfant 15 points de nourriture) sur le stock commun, en commençant par les aliments les moins nourrissants, et boit si l'eau est à portée du camp. Jour comblé : l'état remonte. Manque : l'état baisse en proportion. À zéro, une personne meurt chaque jour (les plus fragiles d'abord, enfants et anciens) jusqu'à ce que les réserves reviennent. Paramètres dans `data/population.json` (bloc `tribu`).
+- **Climat et vêtements** (demande d'Axel, en place) : chaque biome impose un besoin de chaleur ou de fraîcheur (désert, banquise, montagne). Les vêtements, débloqués par la recherche (travail des peaux, aiguille en os, puis tissages légers), protègent selon le climat : vêtements chauds pour le froid, légers et couvrants pour le désert.
+  - Chaque biome déclare un `climat` (désert : chaleur 2 ; collines : froid 1 ; banquise à venir : froid 3). Un niveau non couvert accélère la soif (chaleur) ou la faim (froid), réglages dans `data/besoins.json` (bloc `climat`). Au camp, une tribu exposée sans vêtements pour tous perd de l'état chaque jour.
+  - Recherches : travail des peaux (éclairée par la première peau ; tanner à la fumée du feu → cuir), puis aiguille en os (éclairée par le premier froid ; vêtement chaud = 2 cuirs + 1 os, protection froid 2) et vêtements légers (éclairée par la première chaleur ; vêtement léger = 1 cuir + 1 éclat, protection chaleur 2). Un vêtement par personne, distribués dans l'ordre de la tribu.
+
+## Arbre de technologie masqué
+
+- Quatre états par technologie : cachée, éclairée, en apprentissage, maîtrisée (détail dans `docs/arbre-prehistoire.md`).
+- **Éclairement** : un déclencheur concret du monde (ramasser, rater, observer, subir).
+- **Apprentissage** : payer le coût, affecter un chercheur (tout membre adulte ; il ne fait rien d'autre pendant le temps de recherche), puis remplir les objectifs concrets en jouant : produire un lot, réussir un essai, construire un prototype.
+- **Maîtrise** : la fiche de savoir s'ouvre (la science réelle derrière la découverte) et reste consultable dans le livre des savoirs.
+- Tout est décrit en JSON dans `data/technologies/` ; aucune technologie dans le code.
+
+## Nomadisme
+
+| Niveau | Débloqué par | Effet |
+|---|---|---|
+| Itinérant | départ | Le camp tient en ce que la tribu porte. Déplacer le camp est instantané mais tout ce qui ne se porte pas est perdu. |
+| Semi-nomade | fumage et séchage + abri construit | Le camp peut avoir des structures ; il se démonte en une journée et se réinstalle ailleurs. |
+| Sédentaire | agriculture + poterie | Structures permanentes, champs, stocks illimités ; déplacer le camp signifie en fonder un nouveau. |
+
+Un camp abandonné laisse des traces persistantes (cendres, armatures de hutte, tessons).
+
+## Passage d'âge en pont de trois étapes
+
+Technologie clé de l'âge courant → matériau trouvé en exploration → technologie d'entrée de l'âge suivant. Préhistoire : poterie → filon de cuivre → bronze. Le matériau n'apparaît qu'après la première étape, ce qui garantit l'ordre. La maîtrise de la troisième étape déclenche une célébration et change la palette, l'interface et la banque de fonds.
+
+## Exploration et monde latéral
+
+- Un monde est un ruban horizontal de segments de fonds de 480 px, assemblés par le seed (CLAUDE.md §5). Tranche 0 : 20 segments, camp de départ au centre.
+- Lieux clés placés par le seed : point d'eau près du départ (moins de 3 segments), gué, lieux d'exploration, rencontres, filon de cuivre (loin, à plus de 8 segments du départ).
+- Le brouillard couvre ce qui n'a jamais été vu ; ce qui a été vu reste visible.
+- **Faune** (demande d'Axel : une grande variété d'animaux selon le biome et l'altitude). Chaque espèce est un objet interactif déclaré dans `data/objets/` et placée par les règles de `data/peuplement/` (biome, type d'ancrage, altitude minimale ou maximale au-dessus du niveau de base). Préhistoire : plaines (lapin, cheval sauvage, aurochs, cerf, biche), forêts (sanglier, cerf, biche, lapin), désert (gazelle, lièvre du désert), hauteurs (bouquetin, marmotte). Une même famille a des races par biome (lapin gris des plaines, lièvre couleur sable du désert, marmotte des alpages).
+- Tous les animaux craignent l'homme : alerte à distance, puis fuite. Les petits filent au terrier et s'y cachent un moment ; les grands détalent à l'opposé du chasseur puis se remettent à brouter plus loin. Le petit gibier se chasse dès la taille du silex ; le gros gibier rapide (cerf, cheval, aurochs, gazelle, bouquetin) demande la chasse à distance, ouverte par la sagaie et le propulseur.
+
+## Monde réactif
+
+Chaque événement et chaque technologie maîtrisée laisse une trace (prop ou tuile altérée, durée de vie, fondu). Saisons et cycle jour-nuit teintent les fonds (phase 2). Un seul système générique (CLAUDE.md §6).
+
+## Survie et défaite roguelite
+
+- Un membre meurt de soif (2 jours sans eau), de faim (4 jours sans nourriture), de blessure, de maladie ou de vieillesse.
+- **Défaite** : le dernier membre meurt. La tentative s'arrête, le bilan s'affiche (durée, technologies maîtrisées, cause de la fin), puis une nouvelle tentative commence sur un nouveau seed (ou le même, au choix).
+
+## Méta-progression : fragments de savoir
+
+- Chaque technologie maîtrisée pendant une tentative laisse un fragment de savoir.
+- Dans la tentative suivante, une technologie dont on a le fragment reprend un cran plus loin : elle démarre éclairée au lieu de cachée ; avec deux fragments, son premier objectif est déjà rempli.
+- Plafond provisoire : un fragment ne fait jamais sauter le dernier objectif. Le rythme définitif est décidé en phase 3 sur mesures (plan §9).
+
+## Sauvegarde
+
+Décision (annexe C) : une sauvegarde contient le seed, l'état du camp (membres, stocks, structures, états des technologies, objets épuisés, traces, heure du monde) et, dans un fichier séparé qui survit aux défaites, les fragments de savoir. Le monde n'est jamais sauvegardé tel quel : il est regénéré depuis le seed puis les changements sont réappliqués. Sauvegarde automatique à chaque aube et à la fermeture.
+
+## Événements aléatoires
+
+Décision (annexe C) : pas d'événements aléatoires en tranche 0, pour que la boucle de découverte soit testée seule. En phase 2, des événements tirés par le seed (orage, migration de cerfs, prédateur, inondation), au plus un tous les 2 à 3 jours de jeu, peuvent éclairer des technologies. Ils sont décrits en JSON dans `data/evenements/`.
+
+## Victoire : colonisation planétaire
+
+À l'ère futuriste, fonder une colonie autonome sur une autre planète. Le contenu de cette ère est conçu en phase 5.
+
+## Décisions de phase 0 actées
+
+Prises par Claude le 2026-12-17 sur délégation d'Axel (« tu fais tout ») :
+- Titre : **L'Aube des Âges** est conservé.
+- Événements aléatoires : absents de la tranche 0, présents en phase 2.
+- Sauvegarde : seed + état du camp + fragments de savoir (proposition de l'annexe C validée).
+- Méta-progression : règle provisoire ci-dessus, à clore en phase 3.
+- Assets : fonds et décors générés puis ramenés à la palette ; personnages et interactifs retouchés à la main (voir direction artistique).
+- Moteur : Godot 4.4.
+
+## Jour et nuit (en place le 17/12)
+
+- Une journée dure `tribu.duree_jour_s` (population.json) : aube, plein jour, crépuscule, nuit. La teinte de la scène, les étoiles et les lucioles au-dessus de l'eau suivent `data/ambiance/` ; la lumière du feu perce la nuit.
+- Les objets peuvent ne vivre que la nuit ou le jour (champ `periode`). La nuit sortent chauves-souris (vol en huit) et hiboux. Les événements `nuit_tombee` et `aube_levee` sont émis, pour de futures technologies et événements.
+
+## Saisons (en place le 17/12)
+
+- Quatre saisons de `duree_jours` journées chacune (data/saisons.json) ; une partie commence en été. Printemps : feuillages tendres ; été : chaleur +1, fruits ; automne : feuillages roux, noix ; hiver : neige sur les plantes et le sol, froid +1 partout (le désert est seulement tempéré).
+- Les couleurs changent par échange de palette (shader `assets/shaders/saison.gdshader`) : aucun asset n'est redessiné, et les couleurs restent celles de la palette.
+- Fruits et baies : été et automne ; noix : automne ; champignons : printemps et automne (champ `saisons_recolte`). Hors saison, la plante se montre sans ses fruits.
+
+## Météo (en place le 17/12)
+
+- Le temps change toutes les `periode_jours` journées (data/meteo.json) : clair, nuageux, pluie, orage, brouillard, neige. Le tirage dérive de la graine et du numéro de période, pondéré par la saison (neige seulement l'hiver, pas de pluie l'hiver, orages surtout l'été) : rien à sauvegarder.
+- Pluie et neige : traits et flocons d'un pixel, jamais dans les zones chaudes ; froid +1 hors de ces zones ; un feu se consume deux à trois fois plus vite sous la pluie.
+- Orage : ciel sombre, éclairs ; la foudre peut frapper un arbre proche et y allumer un feu, que l'on peut entretenir. C'est un second déclencheur de la maîtrise du feu (`foudre_tombee`).
+- Brouillard : les collines lointaines et le plan principal s'effacent sur le ciel, le premier plan reste net (pas de voile tramé).
+
+## Oiseaux et pêche (en place le 17/12)
+
+- Oiseaux au sol (corbeau, perdrix, pigeon ramier, outarde, ganga, héron, chocard), selon le biome : ils picorent, sautillent et s'envolent loin de l'homme qui approche, disparaissent dans le ciel puis reviennent se poser en planant (`craintif.envol`). Rapaces (buse, vautour) qui tournoient haut. Tous sont des éléments de décor, actifs le jour.
+- Poissons qui sautent dans la rivière. Technologie « Pêche au harpon » (éclairée en buvant) : tailler un harpon, pêcher deux poissons. Pêcher demande la technologie en apprentissage et un harpon au stock (`requiert.outil`, non consommé). Le poisson se grille au feu.
+
+## Aide et astuces : un carnet qui se remplit en essayant (17/12, demandes d'Axel)
+
+Pas de texte sur l'écran de jeu. La bulle en bas à gauche ouvre un carnet d'astuces rangé en rubriques (Survie, Récolte, Outils, Feu, Animaux, Climat, Savoirs). Ce n'est pas un journal : une astuce reste cachée tant que le joueur n'a pas essayé la chose. On n'apprend qu'il faut un outil tranchant qu'après avoir tenté d'abattre un arbre ; l'astuce des branches vient quand on en ramasse une. Déclencheurs : « echec:<action> », « fait:<action> », « signal:<événement> » (`data/astuces.json`). Les astuces découvertes restent d'une tentative à l'autre ; la bulle compte les nouvelles.
+
+## Prédateurs et santé (en place le 17/12)
+
+- Besoin « Santé » (barre rouge) : il remonte doucement et tombe sous les morsures ; à zéro, le membre meurt. En tribu, une morsure entame l'état de la tribu.
+- Loup (plaines, collines, forêts), ours des cavernes (forêts), lion des cavernes (plaines), hyène (désert). Ils repèrent l'homme de plus loin la nuit, le traquent et le mordent. Le feu les tient à distance ; toucher le prédateur fait crier et agiter les bras : il recule. Aucun ne rôde à moins de 720 px du camp de départ.
+
+## Arbre des savoirs en bulles (17/12, demande d'Axel)
+
+- L'écran des savoirs montre un arbre en branches : une bulle par savoir, reliée à son premier prérequis, avec le pictogramme de sa branche (data/technologies/branches.json). Bulle qui pulse : savoir entrevu, à rechercher ; anneau vert : apprentissage en cours ; bulle pleine : maîtrisé ; « ? » : savoir encore caché dont la branche mère est maîtrisée.
+- Toucher une bulle ouvre sa fiche : ce qui l'a fait naître, coût, objectifs, bouton « Rechercher », puis la fiche de savoir une fois maîtrisé.
+
+## Arrière-plan lointain selon le biome (17/12, revu à la demande d'Axel)
+
+Le lointain n'apparaît plus en fondu : il est posé dans le paysage, à l'endroit de chaque biome, et défile avec le décor (couche à 0,2). En marchant vers un désert, on voit les dunes arriver à l'horizon. Entre deux biomes, une chaîne s'abaisse sous l'horizon pendant que l'autre se lève (silhouettes superposées, transition franche acceptée par Axel). Le sol change aussi franchement au milieu des segments de transition.
+
+## Grottes et peinture pariétale (en place le 17/12)
+
+- Une grotte au moins par monde, dans les escarpements des collines. Elle abrite : un niveau de froid en moins, ni pluie ni neige (`abri` dans la définition de l'objet).
+- L'explorer éclaire la « Peinture pariétale » (branche Art et croyances, après la maîtrise du feu). On ramasse de l'ocre sur les affleurements ; peindre la paroi (2 ocre, 1 bois pour le charbon) laisse une peinture permanente sur la grotte.
+
+## Onglets par âge (17/12, demande d'Axel)
+
+- L'arbre des savoirs a un onglet par âge (Préhistoire, Antiquité, Âges intermédiaires, Révolution industrielle, Ère moderne, Futurisme ; data/technologies/branches.json, clé `ages`). Un âge pas encore atteint reste grisé et indique sa technologie d'entrée.
+
+## Savane, marais, toundra (en place le 17/12)
+
+- Savane : chaleur +1, herbes dorées, acacias, baobabs, kigelias, marulas et jujubiers ; gazelles, buffles, lions, hyènes, outardes et vautours.
+- Marais : mares, laîches, roseaux, iris, cyprès chauves, aulnes et saules têtards, canneberges ; hérons, sangliers.
+- Toundra : froid +2, mousses et lichens, plaques de neige, épicéas rabougris, mélèzes, saules rampants, airelles et camarines, blocs erratiques ; rennes, mammouths, loups, ours.
+- Chaque biome s'ouvre depuis la prairie par une transition dessinée (lisière irrégulière). Les règles de peuplement de ces biomes ne piochent que les variantes du biome (`biomes_variantes`).
+
+## Côtes et mer (en place le 17/12)
+
+- Le monde est bordé par la mer : le premier et le dernier segment sont des côtes (`cotes` dans data/monde/generation.json). Le sol plonge sous l'eau côté large ; on s'arrête au bord de l'eau (le bateau, plus tard, permettra d'aller au-delà).
+- Plage : oyats, panicauts, coquillages, étoiles de mer, laisse de mer, bois flotté ; goélands ; rochers à moules (2 coquillages à manger, demande un éclat tranchant).
+
+## Commandes (17/12, demande d'Axel)
+
+Espace (ou E) agit et ramasse ; P met en pause. Menu > Commandes liste chaque action avec sa touche : toucher la touche puis presser la nouvelle. Les choix du joueur sont gardés dans `user://controles.json` ; « Touches par défaut » les efface. Aucun texte ne flotte plus au-dessus des objets : l'objet visé brille, le bouton d'action apparaît, et ce qu'on peut en faire (ou ce qui manque) va une fois dans « Aide et astuces ».
+
+## Écran (17/12)
+
+Sur PC le jeu démarre en plein écran. La zone de jeu s'ajuste à l'écran : on prend le multiple entier qui donne une hauteur proche de 270 px (écran 1080p : ×4, 480×270 ; 1536×864 : ×3, 512×288). Police sans lissage : texte net. Décision d'Axel (17/12) : passer à des pixels deux fois plus petits (base 960×540) et redessiner tous les assets avec plus de détail.
+
+## Vent (17/12, demande d'Axel)
+
+Sans vent, rien ne bouge. Par temps calme, des brises ponctuelles font plier herbes, buissons et arbres, qui reviennent en se balançant un peu. En tempête, le vent établi les tient penchés d'un seul côté, avec des rafales qui accentuent l'inclinaison. La plante plie depuis le pied (shader : déplacement proportionnel à la hauteur), la souplesse dépend de la catégorie (`data/meteo.json`, « vent »).
+
+## Poissons (17/12, demande d'Axel)
+
+Les poissons nagent sous la surface de chaque étendue d'eau, d'une rive à l'autre. Espèces selon le milieu : rivière (truite, saumon, brochet), marais (carpe, tanche, brochet), mer (bar, maquereau, dorade). Les gros poissons donnent deux rations. Réglages : `data/monde/generation.json`, « poissons ».
+
+## Chronologie réelle (exigence d'Axel, 17/12)
+
+Le jeu suit l'ordre réel de l'histoire humaine : on ne brûle pas les étapes. Chaque technologie porte `il_y_a_ans`, la date de sa première trace archéologique ; `tests/test_donnees.gd` refuse un prérequis plus récent que la technologie qu'il ouvre, ou d'un âge plus tardif.
+
+## Faune et besoins (17/12, retour d'Axel)
+
+Faune clairsemée : chaque règle de peuplement a une « chance » de s'appliquer à un point d'ancrage. Effrayé, un animal sans terrier a une chance sur deux de fuir le long du chemin ; sinon il s'enfonce dans le décor (remonte vers l'arrière-plan, s'assombrit, passe derrière la végétation) et revient à sa place plus tard : on ne pousse plus devant soi un troupeau. Soif et faim baissent plus lentement (eau 0,18/s, nourriture 0,08/s ; journée de 120 s).
+
+## À venir : minage (demande d'Axel, 17/12)
+
+Flancs de montagne et gros blocs à casser, d'aspect naturel, qui contiennent ou non un minerai. Le rendement dépend de l'outil : un outil de base donne moins de pierre et de minerai, et les filons pauvres sont perdus ; seuls certains outils ou procédés (broyage, lavage) les récupèrent.

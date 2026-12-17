@@ -1,0 +1,21 @@
+# Godot 4
+.godot/
+/android/
+*.import.tmp
+
+*.translation
+
+# Exports
+/build/
+/export/
+
+# Mono / C# (au cas où)
+.mono/
+data_*/
+mono_crash.*.json
+
+# Systèmes
+.DS_Store
+Thumbs.db
+*.tmp
+__pycache__/

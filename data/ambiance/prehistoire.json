@@ -1,0 +1,66 @@
+{
+  "note": "Teinte de lumière ambiante appliquée à toute la scène (CanvasModulate), selon l'heure. La lumière du feu la perce. Les heures sont des fractions de la journée (durée : population.json, tribu.duree_jour_s) ; 0 = aube.",
+  "modulation": "e4dcec",
+  "ombre_personnage": "nuit_1",
+  "cycle": [
+    {
+      "heure": 0.0,
+      "teinte": "e4dcec",
+      "etoiles": 0.3
+    },
+    {
+      "heure": 0.08,
+      "teinte": "f6f2ea",
+      "etoiles": 0.0
+    },
+    {
+      "heure": 0.55,
+      "teinte": "f6f2ea",
+      "etoiles": 0.0
+    },
+    {
+      "heure": 0.66,
+      "teinte": "e8bfb4",
+      "etoiles": 0.0
+    },
+    {
+      "heure": 0.74,
+      "teinte": "6a6f9c",
+      "etoiles": 0.8
+    },
+    {
+      "heure": 0.8,
+      "teinte": "56608e",
+      "etoiles": 1.0
+    },
+    {
+      "heure": 0.94,
+      "teinte": "56608e",
+      "etoiles": 1.0
+    },
+    {
+      "heure": 1.0,
+      "teinte": "e4dcec",
+      "etoiles": 0.3
+    }
+  ],
+  "nuit_a_partir_de": 0.72,
+  "nuit_jusqua": 0.97,
+  "lucioles": {
+    "par_point_eau": 7,
+    "rayon_px": 60,
+    "hauteur_px": [
+      6,
+      34
+    ],
+    "couleurs": [
+      "vegetation_4",
+      "sable_3"
+    ],
+    "seuil_nuit": 0.5
+  },
+  "messages": {
+    "crepuscule": "Le soleil se couche. Les bêtes de la nuit s'éveillent.",
+    "aube": "L'aube revient."
+  }
+}

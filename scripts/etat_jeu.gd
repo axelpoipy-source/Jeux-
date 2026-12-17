@@ -1,0 +1,583 @@
+extends Node
+## État de la partie : graine, stock du camp, membres de la tribu et leurs besoins, temps de jeu,
+## bus d'événements. Les règles (besoins, aliments, population) viennent toutes de Donnees.
+
+signal evenement(id: String)
+signal inventaire_change
+signal besoins_change
+signal message(texte: String)
+signal membre_arrive(id: int)
+signal membre_mort(id: int, cause: String)
+signal astuce_debloquee(id: String)
+signal mort(cause: String)        # la tribu entière s'est éteinte
+
+const FICHIER_SAUVEGARDE := "user://sauvegarde.json"
+const VERSION_SAUVEGARDE := 2
+
+var graine: int = 0
+var temps_jeu: float = 0.0
+var inventaire: Dictionary = {}
+var membres: Array = []           # {id, nom, naissance, variante, besoins{}, manque{}}
+var prochain_id := 1
+var vivant := true
+var en_cours := false
+var _attente_naissance := 0.0
+# gestion collective de la tribu, par jour
+var gestion_tribu := false
+var etat_tribu := 0.0
+var eau_accessible := true          # tenu à jour par la partie (distance camp - eau)
+var jour := 0
+var dernier_bilan: Dictionary = {}
+var climat_membres: Dictionary = {}   # id de membre -> {chaleur: n, froid: n}, tenu à jour par la partie
+var climat_camp: Dictionary = {}
+var _ressenti: Dictionary = {}        # "id:type" -> vrai tant que l'exposition dure
+var _rng := RandomNumberGenerator.new()
+
+
+func nouvelle_partie(g: int) -> void:
+	graine = g
+	temps_jeu = 0.0
+	inventaire.clear()
+	membres.clear()
+	prochain_id = 1
+	_attente_naissance = 0.0
+	gestion_tribu = false
+	etat_tribu = 0.0
+	jour = 0
+	dernier_bilan = {}
+	climat_membres.clear()
+	climat_camp = {}
+	_ressenti.clear()
+	vivant = true
+	en_cours = true
+	ajouter_membre(-1)
+	inventaire_change.emit()
+	besoins_change.emit()
+
+
+static func graine_neuve() -> int:
+	# La graine est tirée de l'horloge puis enregistrée dans la sauvegarde : tout le reste en dérive.
+	return abs(hash([Time.get_unix_time_from_system(), Time.get_ticks_usec()])) % 1000000000
+
+
+func _pop() -> Dictionary:
+	return Donnees.population
+
+
+## age : -1 = adulte d'âge de départ (tiré par la graine), 0 = nouveau-né.
+func ajouter_membre(age: float) -> int:
+	var p := _pop()
+	_rng.seed = hash([graine, "membre", prochain_id])
+	if age < 0.0:
+		age = _rng.randi_range(int(p["age_depart"][0]), int(p["age_depart"][1]))
+	var noms: Array = p["noms"]
+	var m := {
+		"id": prochain_id,
+		"nom": noms[_rng.randi_range(0, noms.size() - 1)],
+		"naissance": temps_jeu - age * float(p["duree_annee_s"]),
+		"variante": _rng.randi_range(0, p["variantes"].size() - 1),
+		"besoins": {},
+		"manque": {},
+	}
+	for b in Donnees.besoins:
+		m["besoins"][b["id"]] = float(b["depart"])
+		m["manque"][b["id"]] = 0.0
+	prochain_id += 1
+	membres.append(m)
+	membre_arrive.emit(m["id"])
+	return m["id"]
+
+
+func membre(id: int) -> Dictionary:
+	for m in membres:
+		if m["id"] == id:
+			return m
+	return {}
+
+
+func age(m: Dictionary) -> float:
+	return (temps_jeu - float(m["naissance"])) / float(_pop()["duree_annee_s"])
+
+
+func est_adulte(m: Dictionary) -> bool:
+	return age(m) >= float(_pop()["age_adulte"])
+
+
+func moyenne_besoins() -> float:
+	if gestion_tribu:
+		return etat_tribu
+	if membres.is_empty():
+		return 0.0
+	var s := 0.0
+	var n := 0
+	for m in membres:
+		for b in Donnees.besoins:
+			s += m["besoins"][b["id"]] / float(b["max"]) * 100.0
+			n += 1
+	return s / n
+
+
+func _process(delta: float) -> void:
+	if not en_cours or not vivant:
+		return
+	temps_jeu += delta
+	_journee()
+	if gestion_tribu:
+		# les besoins individuels suivent l'état de la tribu ; la mort vient du bilan quotidien
+		for m in membres:
+			for b in Donnees.besoins:
+				m["besoins"][b["id"]] = etat_tribu / 100.0 * float(b["max"])
+		_naissances(delta)
+		besoins_change.emit()
+		return
+	for m in membres.duplicate():
+		for b in Donnees.besoins:
+			var id: String = b["id"]
+			var vitesse: float = float(b["baisse_par_s"]) * _acceleration_climat(m, id)
+			m["besoins"][id] = clampf(m["besoins"][id] - vitesse * delta, 0.0, float(b["max"]))
+			if m["besoins"][id] <= 0.0:
+				m["manque"][id] += delta
+				if m["manque"][id] >= float(b["delai_mortel_s"]):
+					_mourir(m, b["nom"].to_lower())
+					break
+			else:
+				m["manque"][id] = 0.0
+	_naissances(delta)
+	besoins_change.emit()
+
+
+# ------------------------------------------------------------------ climat et vêtements
+## Meilleure protection contre un climat (chaleur ou froid) parmi les vêtements du stock, et
+## combien de membres peuvent en porter un.
+func protection(type: String) -> Array:
+	var meilleur := 0
+	var nombre := 0
+	for id in inventaire:
+		var v: Dictionary = Donnees.ressources.get(id, {}).get("vetement", {})
+		if int(v.get(type, 0)) > meilleur and quantite(id) > 0:
+			meilleur = int(v[type])
+			nombre = quantite(id)
+	return [meilleur, nombre]
+
+
+## Niveau de chaleur ou de froid que subit un membre, vêtement déduit. Les vêtements vont
+## aux membres dans l'ordre de la tribu, un par personne.
+func exposition(m: Dictionary, type: String) -> int:
+	var niveau := int(climat_membres.get(int(m["id"]), {}).get(type, 0))
+	if niveau <= 0:
+		return 0
+	var p := protection(type)
+	if membres.find(m) < int(p[1]):
+		niveau -= int(p[0])
+	return max(0, niveau)
+
+
+func _acceleration_climat(m: Dictionary, besoin: String) -> float:
+	var f := 1.0
+	for type in Donnees.climat:
+		var c = Donnees.climat[type]
+		if not (c is Dictionary) or c.get("besoin", "") != besoin:
+			continue
+		var e := exposition(m, type)
+		var cle := "%d:%s" % [int(m["id"]), type]
+		if e > 0 and not _ressenti.get(cle, false):
+			_ressenti[cle] = true
+			dire(c["message"] % m["nom"])
+			signaler(c["evenement"])
+		elif e == 0:
+			_ressenti.erase(cle)
+		f += float(c["acceleration_par_niveau"]) * e
+	return f
+
+
+## Ce que la tribu subit au camp : niveau du climat moins la protection, si chacun est vêtu.
+func exposition_camp(type: String) -> int:
+	var niveau := int(climat_camp.get(type, 0))
+	var p := protection(type)
+	if niveau > 0 and int(p[1]) >= membres.size():
+		niveau -= int(p[0])
+	return max(0, niveau)
+
+
+# ------------------------------------------------------------------ heure du jour
+## Heure de la journée, de 0 (aube) à 1 ; la durée d'un jour est celle du bilan de la tribu.
+func heure() -> float:
+	var d := float(_tribu()["duree_jour_s"])
+	return fposmod(temps_jeu, d) / d
+
+
+## Saison en cours (dictionnaire de data/saisons.json) et avancement de sa transition (0..1).
+func saison() -> Dictionary:
+	var liste: Array = Donnees.saisons.get("saisons", [])
+	if liste.is_empty():
+		return {}
+	var d := float(_tribu()["duree_jour_s"]) * float(Donnees.saisons.get("duree_jours", 2))
+	return liste[(int(temps_jeu / d) + int(Donnees.saisons.get("saison_depart", 0))) % liste.size()]
+
+
+func saison_precedente() -> Dictionary:
+	var liste: Array = Donnees.saisons.get("saisons", [])
+	if liste.is_empty():
+		return {}
+	var d := float(_tribu()["duree_jour_s"]) * float(Donnees.saisons.get("duree_jours", 2))
+	return liste[(int(temps_jeu / d) + int(Donnees.saisons.get("saison_depart", 0)) + liste.size() - 1) % liste.size()]
+
+
+func avancement_saison() -> float:
+	var jd := float(_tribu()["duree_jour_s"])
+	var d := jd * float(Donnees.saisons.get("duree_jours", 2))
+	var t := fposmod(temps_jeu, d)
+	return clampf(t / (jd * float(Donnees.saisons.get("transition_jours", 0.5))), 0.0, 1.0)
+
+
+# ------------------------------------------------------------------ météo
+## Temps d'une période (rang n) : tiré de la graine et de n, pondéré par la saison du moment.
+func temps_periode(n: int) -> String:
+	var m: Dictionary = Donnees.meteo
+	if m.is_empty():
+		return "clair"
+	if n <= 0:
+		return m.get("premiere_periode", "clair")
+	var d := _duree_periode_meteo()
+	var t_milieu := (float(n) + 0.5) * d
+	var sid := _saison_a(t_milieu)
+	var poids: Dictionary = m["poids"].get(sid, {"clair": 1})
+	var total := 0.0
+	for k in poids:
+		total += float(poids[k])
+	var r := float(hash([graine, "meteo", n]) % 100000) / 100000.0 * total
+	for k in poids:
+		r -= float(poids[k])
+		if r < 0.0:
+			return k
+	return poids.keys()[0]
+
+
+## Météo en cours : la définition du temps (data/meteo.json) plus « id », « periode » et
+## « force » (0..1, fondu à l'entrée et à la sortie quand le temps change).
+func meteo() -> Dictionary:
+	var m: Dictionary = Donnees.meteo
+	if m.is_empty():
+		return {"id": "clair", "force": 0.0, "periode": 0}
+	var d := _duree_periode_meteo()
+	var n := int(temps_jeu / d)
+	var id := temps_periode(n)
+	var res: Dictionary = m["temps"].get(id, {}).duplicate()
+	res["id"] = id
+	res["periode"] = n
+	var u := fposmod(temps_jeu, d) / d
+	var f := float(m.get("fondu", 0.15))
+	var force := 1.0
+	if u < f and temps_periode(n - 1) != id:
+		force = u / f
+	elif u > 1.0 - f and temps_periode(n + 1) != id:
+		force = (1.0 - u) / f
+	res["force"] = clampf(force, 0.0, 1.0)
+	return res
+
+
+func _duree_periode_meteo() -> float:
+	return float(_tribu()["duree_jour_s"]) * float(Donnees.meteo.get("periode_jours", 0.34))
+
+
+func _saison_a(t: float) -> String:
+	var liste: Array = Donnees.saisons.get("saisons", [])
+	if liste.is_empty():
+		return ""
+	var d := float(_tribu()["duree_jour_s"]) * float(Donnees.saisons.get("duree_jours", 2))
+	return liste[(int(t / d) + int(Donnees.saisons.get("saison_depart", 0))) % liste.size()]["id"]
+
+
+func est_nuit() -> bool:
+	var a: Dictionary = Donnees.ambiance
+	var h := heure()
+	return h >= float(a.get("nuit_a_partir_de", 2.0)) and h < float(a.get("nuit_jusqua", 2.0))
+
+
+func _tribu() -> Dictionary:
+	return _pop()["tribu"]
+
+
+func besoin_nourriture_jour() -> int:
+	var t := _tribu()
+	var n := 0
+	for m in membres:
+		n += int(t["nourriture_par_adulte"] if est_adulte(m) else t["nourriture_par_enfant"])
+	return n
+
+
+func reserve_nourriture() -> int:
+	var total := 0
+	for id in inventaire:
+		var al = Donnees.ressources.get(id, {}).get("aliment")
+		if al != null:
+			total += int(al.get("nourriture", 0)) * quantite(id)
+	return total
+
+
+func _journee() -> void:
+	var t := _tribu()
+	var j := int(temps_jeu / float(t["duree_jour_s"]))
+	if j == jour:
+		return
+	jour = j
+	if not gestion_tribu and membres.size() >= int(t["membres_min"]):
+		gestion_tribu = true
+		etat_tribu = float(t["etat_depart"])
+		dire(t["message_activation"] % membres.size())
+		signaler("tribu_constituee")
+	if gestion_tribu:
+		_bilan_journalier()
+
+
+## Chaque aube : la tribu consomme sa ration sur le stock. Le manque dégrade son état ;
+## à zéro, un membre meurt chaque nuit.
+func _bilan_journalier() -> void:
+	var t := _tribu()
+	var besoin := besoin_nourriture_jour()
+	var mange := 0
+	# on consomme d'abord les aliments les moins nourrissants
+	var aliments := []
+	for id in inventaire:
+		var al = Donnees.ressources.get(id, {}).get("aliment")
+		if al != null:
+			aliments.append([int(al.get("nourriture", 0)), id])
+	aliments.sort()
+	for a in aliments:
+		while mange < besoin and quantite(a[1]) > 0:
+			retirer({a[1]: 1})
+			mange += a[0]
+	var sat_n: float = 1.0 if besoin == 0 else min(1.0, float(mange) / besoin)
+	var sat_e := 1.0 if eau_accessible else 0.0
+	var sat: float = min(sat_n, sat_e)
+	# un camp exposé à la chaleur ou au froid, sans vêtements pour tous, use la tribu
+	for type in Donnees.climat:
+		var c = Donnees.climat[type]
+		if c is Dictionary and exposition_camp(type) > 0:
+			sat -= float(c["penalite_tribu_par_niveau"]) * exposition_camp(type)
+			signaler(c["evenement"])
+	sat = max(0.0, sat)
+	if sat >= 1.0:
+		etat_tribu = min(100.0, etat_tribu + float(t["gain_jour_comble"]))
+	else:
+		etat_tribu = max(0.0, etat_tribu - float(t["perte_manque_total"]) * (1.0 - sat))
+	dernier_bilan = {"jour": jour, "besoin": besoin, "mange": mange, "eau": eau_accessible, "etat": etat_tribu}
+	if etat_tribu <= 0.0 and not membres.is_empty():
+		var faible: Dictionary = membres[0]
+		for m in membres:
+			if abs(age(m) - 30.0) > abs(age(faible) - 30.0):
+				faible = m
+		dire(t["message_deces"] % faible["nom"])
+		_mourir(faible, "nourriture" if sat_n < sat_e else "eau")
+	besoins_change.emit()
+
+
+func _naissances(delta: float) -> void:
+	var n: Dictionary = _pop()["naissance"]
+	var parents := 0
+	for m in membres:
+		if est_adulte(m) and age(m) <= float(n["age_max_parent"]):
+			parents += 1
+	if parents >= int(n["adultes_min"]) and moyenne_besoins() >= float(n["besoins_min"]):
+		_attente_naissance += delta
+		if _attente_naissance >= float(n["duree_s"]):
+			_attente_naissance = 0.0
+			var id := ajouter_membre(0.0)
+			dire("Une naissance ! %s agrandit la tribu." % membre(id)["nom"])
+			signaler("naissance")
+	else:
+		_attente_naissance = 0.0
+
+
+## Blessure (morsure d'un prédateur) : la santé baisse ; à zéro, le membre meurt. Quand la tribu
+## est gérée en commun, la blessure entame l'état de la tribu.
+func blesser(membre_id: int, degats: float, cause: String) -> void:
+	var m := membre(membre_id)
+	if m.is_empty():
+		return
+	signaler("blessure")
+	if gestion_tribu:
+		etat_tribu = max(0.0, etat_tribu - degats / 4.0)
+		return
+	m["besoins"]["sante"] = max(0.0, float(m["besoins"].get("sante", 100.0)) - degats)
+	besoins_change.emit()
+	if m["besoins"]["sante"] <= 0.0:
+		_mourir(m, cause, "%s a été tué par %s." % [m["nom"], cause])
+
+
+func _mourir(m: Dictionary, cause: String, texte := "") -> void:
+	membres.erase(m)
+	membre_mort.emit(m["id"], cause)
+	dire(texte if texte != "" else "%s est mort de manque de %s." % [m["nom"], cause])
+	signaler("deces")
+	if membres.is_empty():
+		vivant = false
+		mort.emit(cause)
+
+
+func signaler(id: String) -> void:
+	evenement.emit(id)
+	essayer("signal:" + id)
+
+
+# ------------------------------------------------------------------ astuces
+## Astuces découvertes par le joueur : elles se débloquent quand il essaie la chose concernée
+## (« echec:abattre », « fait:ramasser », « signal:feu_allume »…) et restent d'une partie à l'autre.
+const FICHIER_ASTUCES := "user://astuces.json"
+var astuces_vues: Dictionary = {}
+var _astuces_lues := false
+
+
+func essayer(cle: String) -> void:
+	_lire_astuces()
+	for a in Donnees.astuces.get("astuces", []):
+		if astuces_vues.has(a["id"]) or not (cle in a.get("declencheurs", [])):
+			continue
+		astuces_vues[a["id"]] = true
+		_sauver_astuces()
+		astuce_debloquee.emit(a["id"])
+
+
+func _lire_astuces() -> void:
+	if _astuces_lues:
+		return
+	_astuces_lues = true
+	if FileAccess.file_exists(FICHIER_ASTUCES):
+		var d = JSON.parse_string(FileAccess.open(FICHIER_ASTUCES, FileAccess.READ).get_as_text())
+		if typeof(d) == TYPE_ARRAY:
+			for id in d:
+				astuces_vues[str(id)] = true
+
+
+func _sauver_astuces() -> void:
+	var f := FileAccess.open(FICHIER_ASTUCES, FileAccess.WRITE)
+	if f:
+		f.store_string(JSON.stringify(astuces_vues.keys()))
+
+
+func oublier_astuces() -> void:
+	astuces_vues.clear()
+	_astuces_lues = true
+	if FileAccess.file_exists(FICHIER_ASTUCES):
+		DirAccess.remove_absolute(FICHIER_ASTUCES)
+
+
+func dire(texte: String) -> void:
+	message.emit(texte)
+
+
+# ------------------------------------------------------------------ stock
+func quantite(id: String) -> int:
+	return int(inventaire.get(id, 0))
+
+
+func possede(cout: Dictionary) -> bool:
+	for id in cout:
+		if quantite(id) < int(cout[id]):
+			return false
+	return true
+
+
+func manquants(cout: Dictionary) -> String:
+	var m := {}
+	for id in cout:
+		if quantite(id) < int(cout[id]):
+			m[id] = int(cout[id]) - quantite(id)
+	return Donnees.texte_cout(m)
+
+
+func retirer(cout: Dictionary) -> bool:
+	if not possede(cout):
+		return false
+	for id in cout:
+		inventaire[id] = quantite(id) - int(cout[id])
+		if inventaire[id] <= 0:
+			inventaire.erase(id)
+	inventaire_change.emit()
+	return true
+
+
+func ajouter(gain: Dictionary) -> void:
+	for id in gain:
+		inventaire[id] = quantite(id) + int(gain[id])
+	inventaire_change.emit()
+
+
+func appliquer_besoins(effet: Dictionary, membre_id: int) -> void:
+	var m := membre(membre_id)
+	if m.is_empty():
+		return
+	for b in Donnees.besoins:
+		var id: String = b["id"]
+		if effet.has(id):
+			m["besoins"][id] = clamp(m["besoins"][id] + float(effet[id]), 0.0, float(b["max"]))
+	besoins_change.emit()
+
+
+## Le membre mange l'aliment le plus nourrissant du stock. Renvoie le nom mangé ou "".
+func manger(membre_id: int) -> String:
+	var meilleur := ""
+	var valeur := 0.0
+	for id in inventaire:
+		var al = Donnees.ressources.get(id, {}).get("aliment")
+		if al != null and float(al.get("nourriture", 0)) > valeur:
+			valeur = float(al["nourriture"])
+			meilleur = id
+	if meilleur == "":
+		return ""
+	retirer({meilleur: 1})
+	appliquer_besoins(Donnees.ressources[meilleur]["aliment"], membre_id)
+	signaler("repas_mange")
+	return Donnees.nom_ressource(meilleur)
+
+
+# ------------------------------------------------------------------ sauvegarde
+func vers_dict() -> Dictionary:
+	return {"graine": graine, "temps_jeu": temps_jeu, "inventaire": inventaire.duplicate(),
+		"membres": membres.duplicate(true), "prochain_id": prochain_id, "attente_naissance": _attente_naissance,
+		"gestion_tribu": gestion_tribu, "etat_tribu": etat_tribu, "jour": jour}
+
+
+func depuis_dict(d: Dictionary) -> void:
+	graine = int(d["graine"])
+	temps_jeu = float(d["temps_jeu"])
+	inventaire.clear()
+	for id in d["inventaire"]:
+		inventaire[id] = int(d["inventaire"][id])
+	membres = d["membres"].duplicate(true)
+	for m in membres:
+		m["id"] = int(m["id"])
+		m["variante"] = int(m["variante"])
+	prochain_id = int(d["prochain_id"])
+	_attente_naissance = float(d.get("attente_naissance", 0.0))
+	gestion_tribu = bool(d.get("gestion_tribu", false))
+	etat_tribu = float(d.get("etat_tribu", 0.0))
+	jour = int(d.get("jour", 0))
+	vivant = true
+	en_cours = true
+	inventaire_change.emit()
+	besoins_change.emit()
+
+
+func ecrire_sauvegarde(contenu: Dictionary) -> bool:
+	contenu["version"] = VERSION_SAUVEGARDE
+	var f := FileAccess.open(FICHIER_SAUVEGARDE, FileAccess.WRITE)
+	if f == null:
+		return false
+	f.store_string(JSON.stringify(contenu))
+	return true
+
+
+func lire_sauvegarde() -> Dictionary:
+	if not FileAccess.file_exists(FICHIER_SAUVEGARDE):
+		return {}
+	var f := FileAccess.open(FICHIER_SAUVEGARDE, FileAccess.READ)
+	var d = JSON.parse_string(f.get_as_text())
+	if typeof(d) != TYPE_DICTIONARY or int(d.get("version", 0)) != VERSION_SAUVEGARDE:
+		return {}
+	return d
+
+
+func effacer_sauvegarde() -> void:
+	if FileAccess.file_exists(FICHIER_SAUVEGARDE):
+		DirAccess.remove_absolute(FICHIER_SAUVEGARDE)

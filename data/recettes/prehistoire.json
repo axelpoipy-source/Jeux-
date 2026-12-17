@@ -1,0 +1,159 @@
+{
+  "recettes": [
+    {
+      "id": "tailler_eclat",
+      "nom": "Tailler un éclat",
+      "cout": {
+        "silex": 1
+      },
+      "produit": {
+        "eclat": 1
+      },
+      "duree": 2.0,
+      "requiert": {
+        "technologie": "taille_silex",
+        "etats": [
+          "en_apprentissage",
+          "maitrisee"
+        ]
+      },
+      "evenement": "eclat_taille"
+    },
+    {
+      "id": "allumer_feu",
+      "nom": "Allumer un feu",
+      "cout": {
+        "bois": 3,
+        "silex": 1
+      },
+      "place_objet": "feu_camp",
+      "duree": 3.0,
+      "evenement": "feu_allume"
+    },
+    {
+      "id": "cuire_viande",
+      "nom": "Cuire la viande",
+      "cout": {
+        "viande_crue": 1
+      },
+      "produit": {
+        "viande_cuite": 1
+      },
+      "duree": 3.0,
+      "pres_de": "feu_camp",
+      "evenement": "repas_cuisine"
+    },
+    {
+      "id": "tanner_peau",
+      "nom": "Tanner une peau à la fumée",
+      "cout": {
+        "peau": 1
+      },
+      "produit": {
+        "cuir": 1
+      },
+      "duree": 4.0,
+      "pres_de": "feu_camp",
+      "requiert": {
+        "technologie": "travail_peaux",
+        "etats": [
+          "en_apprentissage",
+          "maitrisee"
+        ]
+      },
+      "evenement": "cuir_prepare"
+    },
+    {
+      "id": "coudre_vetement_chaud",
+      "nom": "Coudre un vêtement chaud",
+      "cout": {
+        "cuir": 2,
+        "os": 1
+      },
+      "produit": {
+        "vetement_chaud": 1
+      },
+      "duree": 5.0,
+      "requiert": {
+        "technologie": "aiguille_os",
+        "etats": [
+          "en_apprentissage",
+          "maitrisee"
+        ]
+      },
+      "evenement": "vetement_cousu"
+    },
+    {
+      "id": "coudre_vetement_leger",
+      "nom": "Tailler un vêtement léger",
+      "cout": {
+        "cuir": 1,
+        "eclat": 1
+      },
+      "produit": {
+        "vetement_leger": 1
+      },
+      "duree": 4.0,
+      "requiert": {
+        "technologie": "vetements_legers",
+        "etats": [
+          "en_apprentissage",
+          "maitrisee"
+        ]
+      },
+      "evenement": "vetement_leger_taille"
+    },
+    {
+      "id": "tailler_harpon",
+      "nom": "Tailler un harpon",
+      "cout": {
+        "bois": 1,
+        "eclat": 1
+      },
+      "produit": {
+        "harpon": 1
+      },
+      "duree": 3.0,
+      "requiert": {
+        "technologie": "peche",
+        "etats": [
+          "en_apprentissage",
+          "maitrisee"
+        ]
+      },
+      "evenement": "harpon_taille"
+    },
+    {
+      "id": "griller_poisson",
+      "nom": "Griller un poisson",
+      "cout": {
+        "poisson_cru": 1
+      },
+      "produit": {
+        "poisson_grille": 1
+      },
+      "duree": 3.0,
+      "pres_de": "feu_camp",
+      "evenement": "repas_cuisine"
+    },
+    {
+      "id": "peindre_paroi",
+      "nom": "Peindre la paroi de la grotte",
+      "cout": {
+        "ocre": 2,
+        "bois": 1
+      },
+      "duree": 5.0,
+      "pres_de": "grotte",
+      "trace": "peinture_rupestre",
+      "requiert": {
+        "technologie": "peinture_rupestre",
+        "etats": [
+          "en_apprentissage",
+          "maitrisee"
+        ]
+      },
+      "evenement": "paroi_peinte"
+    }
+  ]
+}

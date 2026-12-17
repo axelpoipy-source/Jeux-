@@ -1,0 +1,154 @@
+{
+  "nombre_segments": 21,
+  "segment_depart": 10,
+  "biome_depart": "plaine",
+  "couche_principale": "milieu",
+  "tentatives_max": 200,
+  "pente_max_px": 10,
+  "lieux_cles": [
+    {
+      "id": "point_eau",
+      "objet": "point_eau",
+      "distance_min_segments": 1,
+      "distance_max_segments": 3
+    },
+    {
+      "id": "gue",
+      "ancrage": "gue",
+      "distance_min_segments": 1,
+      "distance_max_segments": 3
+    },
+    {
+      "id": "rencontre",
+      "objet": "etranger",
+      "distance_min_segments": 3,
+      "distance_max_segments": 8
+    }
+  ],
+  "garanties": [
+    {
+      "objet": "silex_sol",
+      "minimum": 7,
+      "rayon_segments": 2
+    },
+    {
+      "objet": "branches_sol",
+      "minimum": 10,
+      "rayon_segments": 3
+    },
+    {
+      "minimum": 2,
+      "rayon_segments": 2,
+      "categorie": "baies"
+    },
+    {
+      "minimum": 4,
+      "rayon_segments": 3,
+      "categorie": "arbre"
+    },
+    {
+      "objet": "lapin",
+      "minimum": 3,
+      "rayon_segments": 4
+    },
+    {
+      "objet": "etranger",
+      "minimum": 2,
+      "rayon_segments": 8,
+      "distance_min_segments": 3,
+      "biomes": [
+        "plaine",
+        "collines",
+        "transition"
+      ]
+    },
+    {
+      "objet": "grotte",
+      "minimum": 1,
+      "rayon_segments": 9,
+      "distance_min_segments": 2,
+      "biomes": [
+        "collines"
+      ]
+    },
+    {
+      "objet": "ocre_sol",
+      "minimum": 2,
+      "rayon_segments": 9,
+      "distance_min_segments": 1,
+      "biomes": [
+        "collines",
+        "plaine"
+      ]
+    }
+  ],
+  "camp_libre_px": 40,
+  "cotes": [
+    "cote_ouest",
+    "cote_est"
+  ],
+  "note_cotes": "Le monde est bordé par la mer : premier et dernier segments remplacés par ces côtes. On ne marche pas dans la mer (il faudra le bateau).",
+  "poissons": {
+    "note": "Poissons posés dans chaque étendue d'eau (rivière, marais, mer), espèces selon le milieu ; ils nagent sous la surface entre les deux rives.",
+    "riviere": {
+      "nombre": [
+        2,
+        4
+      ],
+      "especes": [
+        {
+          "id": "poisson",
+          "poids": 3
+        },
+        {
+          "id": "poisson_saumon",
+          "poids": 2
+        },
+        {
+          "id": "poisson_brochet",
+          "poids": 1
+        }
+      ]
+    },
+    "marais": {
+      "nombre": [
+        1,
+        3
+      ],
+      "especes": [
+        {
+          "id": "poisson_carpe",
+          "poids": 2
+        },
+        {
+          "id": "poisson_tanche",
+          "poids": 2
+        },
+        {
+          "id": "poisson_brochet",
+          "poids": 1
+        }
+      ]
+    },
+    "mer": {
+      "nombre": [
+        3,
+        5
+      ],
+      "especes": [
+        {
+          "id": "poisson_bar",
+          "poids": 2
+        },
+        {
+          "id": "poisson_maquereau",
+          "poids": 3
+        },
+        {
+          "id": "poisson_dorade",
+          "poids": 2
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,58 @@
+; Engine configuration file.
+; It's best edited using the editor UI and not directly,
+; since the parameters that go here are not all obvious.
+;
+; Format:
+;   [section] ; section goes between []
+;   param=value ; assign values to parameters
+
+config_version=5
+
+[application]
+
+config/name="L'Aube des Âges"
+run/main_scene="res://scenes/partie.tscn"
+config/features=PackedStringArray("4.4", "GL Compatibility")
+
+[autoload]
+
+Donnees="*res://scripts/donnees.gd"
+Etat="*res://scripts/etat_jeu.gd"
+Technologies="*res://scripts/technologies.gd"
+
+[display]
+
+; Résolution de base : 480x270 (largeur d'un segment de fonds, 15 tuiles de 32 px).
+; Sur PC le jeu démarre en plein écran ; partie.gd ajuste la zone de jeu pour qu'un multiple entier
+; la fasse remplir tout l'écran (pixels nets, pas de bandes noires).
+window/size/viewport_width=480
+window/size/viewport_height=270
+window/size/mode=3
+window/stretch/mode="viewport"
+window/stretch/scale_mode="integer"
+; Hauteur fixe de 270 px : sur un écran plus large (téléphone en paysage), on montre plus de monde.
+window/stretch/aspect="keep_height"
+window/handheld/orientation=4
+
+[rendering]
+
+; Pixels nets : filtrage « nearest », jamais d'interpolation.
+textures/canvas_textures/default_texture_filter=0
+environment/defaults/default_clear_color=Color(0.239, 0.29, 0.42, 1)
+2d/snap/snap_2d_transforms_to_pixel=true
+2d/snap/snap_2d_vertices_to_pixel=true
+; Renderer Compatibility pour l'export navigateur des démos.
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
+; Android : compression de textures ETC2/ASTC.
+textures/vram_compression/import_etc2_astc=true
+
+[gui]
+
+; Police pixel Pixelify Sans (licence SIL OFL, voir assets/ui/police/OFL.txt).
+theme/custom_font="res://assets/ui/police/pixelify_sans.woff2"
+
+; Texte net, sans lissage, comme les sprites.
+theme/default_font_antialiasing=0
+theme/default_font_hinting=2
+theme/default_font_subpixel_positioning=0

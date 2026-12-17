@@ -1,0 +1,302 @@
+{
+  "technologies": [
+    {
+      "id": "taille_silex",
+      "nom": "Taille du silex",
+      "age": "prehistoire",
+      "branche": "outils",
+      "etats": [
+        "cachee",
+        "eclairee",
+        "en_apprentissage",
+        "maitrisee"
+      ],
+      "eclairee_par": "silex_ramasse",
+      "message_eclairement": "Ce silex casse en arêtes vives... Et si on le frappait exprès ?",
+      "prerequis": [],
+      "apprentissage": {
+        "cout": {
+          "silex": 3
+        },
+        "temps_chercheur": 30,
+        "objectifs": [
+          {
+            "id": "produire_eclats",
+            "libelle": "Tailler un lot de 3 éclats",
+            "evenement": "eclat_taille",
+            "quantite": 3
+          }
+        ]
+      },
+      "effets": {
+        "debloque": [
+          "abattre",
+          "chasser"
+        ],
+        "modificateurs": {},
+        "trace": "eclats_debitage"
+      },
+      "fiche_savoir": "fiches/taille_silex.md",
+      "il_y_a_ans": 2600000
+    },
+    {
+      "id": "maitrise_feu",
+      "nom": "Maîtrise du feu",
+      "age": "prehistoire",
+      "branche": "feu",
+      "etats": [
+        "cachee",
+        "eclairee",
+        "en_apprentissage",
+        "maitrisee"
+      ],
+      "eclairee_par": [
+        "feu_allume",
+        "foudre_tombee"
+      ],
+      "message_eclairement": "Une étincelle a pris dans le bois sec. Peut-on la faire naître à volonté ?",
+      "prerequis": [
+        "taille_silex"
+      ],
+      "apprentissage": {
+        "cout": {
+          "bois": 10
+        },
+        "temps_chercheur": 60,
+        "objectifs": [
+          {
+            "id": "allumer_un_feu",
+            "libelle": "Allumer un feu",
+            "evenement": "feu_allume",
+            "quantite": 1
+          },
+          {
+            "id": "cuisiner_un_repas",
+            "libelle": "Cuisiner un repas",
+            "evenement": "repas_cuisine",
+            "quantite": 1
+          }
+        ]
+      },
+      "effets": {
+        "debloque": [
+          "foyer",
+          "cuisson"
+        ],
+        "modificateurs": {
+          "feu_camp.duree_vie": 3.0
+        },
+        "trace": "foyer_pierres"
+      },
+      "fiche_savoir": "fiches/maitrise_feu.md",
+      "il_y_a_ans": 1000000
+    },
+    {
+      "id": "travail_peaux",
+      "nom": "Travail des peaux",
+      "age": "prehistoire",
+      "branche": "vetements",
+      "etats": [
+        "cachee",
+        "eclairee",
+        "en_apprentissage",
+        "maitrisee"
+      ],
+      "eclairee_par": [
+        "lapin_chasse",
+        "gibier_chasse",
+        "gros_gibier_chasse"
+      ],
+      "message_eclairement": "Cette peau est souple et chaude... Pourrait-on l'empêcher de pourrir ?",
+      "prerequis": [
+        "taille_silex"
+      ],
+      "apprentissage": {
+        "cout": {
+          "peau": 1
+        },
+        "temps_chercheur": 45,
+        "objectifs": [
+          {
+            "id": "preparer_cuir",
+            "libelle": "Tanner 2 peaux à la fumée du feu",
+            "evenement": "cuir_prepare",
+            "quantite": 2
+          }
+        ]
+      },
+      "effets": {
+        "debloque": [
+          "cuir"
+        ],
+        "modificateurs": {}
+      },
+      "fiche_savoir": "fiches/travail_peaux.md",
+      "il_y_a_ans": 400000
+    },
+    {
+      "id": "aiguille_os",
+      "nom": "Aiguille en os",
+      "age": "prehistoire",
+      "branche": "vetements",
+      "etats": [
+        "cachee",
+        "eclairee",
+        "en_apprentissage",
+        "maitrisee"
+      ],
+      "eclairee_par": "froid_ressenti",
+      "message_eclairement": "Le vent mord la peau. Si l'on pouvait assembler les cuirs autour du corps...",
+      "prerequis": [
+        "travail_peaux"
+      ],
+      "apprentissage": {
+        "cout": {
+          "os": 2,
+          "eclat": 1
+        },
+        "temps_chercheur": 60,
+        "objectifs": [
+          {
+            "id": "coudre_vetement",
+            "libelle": "Coudre un vêtement chaud",
+            "evenement": "vetement_cousu",
+            "quantite": 1
+          }
+        ]
+      },
+      "effets": {
+        "debloque": [
+          "vetements_chauds"
+        ],
+        "modificateurs": {}
+      },
+      "fiche_savoir": "fiches/aiguille_os.md",
+      "il_y_a_ans": 45000
+    },
+    {
+      "id": "vetements_legers",
+      "nom": "Vêtements légers",
+      "age": "prehistoire",
+      "branche": "vetements",
+      "etats": [
+        "cachee",
+        "eclairee",
+        "en_apprentissage",
+        "maitrisee"
+      ],
+      "eclairee_par": "chaleur_ressentie",
+      "message_eclairement": "Le soleil brûle les épaules. Se couvrir, mais sans étouffer ?",
+      "prerequis": [
+        "travail_peaux"
+      ],
+      "apprentissage": {
+        "cout": {
+          "cuir": 1
+        },
+        "temps_chercheur": 45,
+        "objectifs": [
+          {
+            "id": "tailler_vetement_leger",
+            "libelle": "Tailler un vêtement léger",
+            "evenement": "vetement_leger_taille",
+            "quantite": 1
+          }
+        ]
+      },
+      "effets": {
+        "debloque": [
+          "vetements_legers"
+        ],
+        "modificateurs": {}
+      },
+      "fiche_savoir": "fiches/vetements_legers.md",
+      "il_y_a_ans": 34000
+    },
+    {
+      "id": "peche",
+      "nom": "Pêche au harpon",
+      "age": "prehistoire",
+      "branche": "chasse",
+      "etats": [
+        "cachee",
+        "eclairee",
+        "en_apprentissage",
+        "maitrisee"
+      ],
+      "eclairee_par": "eau_bue",
+      "message_eclairement": "En buvant, tu vois des poissons filer dans le courant. Comment les attraper ?",
+      "prerequis": [
+        "taille_silex"
+      ],
+      "apprentissage": {
+        "cout": {
+          "bois": 2
+        },
+        "temps_chercheur": 45,
+        "objectifs": [
+          {
+            "id": "tailler_harpon",
+            "libelle": "Tailler un harpon",
+            "evenement": "harpon_taille",
+            "quantite": 1
+          },
+          {
+            "id": "pecher_poissons",
+            "libelle": "Pêcher 2 poissons",
+            "evenement": "poisson_peche",
+            "quantite": 2
+          }
+        ]
+      },
+      "effets": {
+        "debloque": [
+          "peche"
+        ],
+        "modificateurs": {}
+      },
+      "fiche_savoir": "fiches/peche.md",
+      "il_y_a_ans": 90000
+    },
+    {
+      "id": "peinture_rupestre",
+      "nom": "Peinture pariétale",
+      "age": "prehistoire",
+      "branche": "art",
+      "etats": [
+        "cachee",
+        "eclairee",
+        "en_apprentissage",
+        "maitrisee"
+      ],
+      "eclairee_par": "grotte_exploree",
+      "message_eclairement": "À la lueur du feu, la paroi lisse semble attendre des formes. Avec de l'ocre et du charbon...",
+      "prerequis": [
+        "maitrise_feu"
+      ],
+      "apprentissage": {
+        "cout": {
+          "ocre": 1
+        },
+        "temps_chercheur": 40,
+        "objectifs": [
+          {
+            "id": "peindre",
+            "libelle": "Peindre la paroi d'une grotte",
+            "evenement": "paroi_peinte",
+            "quantite": 1
+          }
+        ]
+      },
+      "effets": {
+        "debloque": [
+          "art"
+        ],
+        "modificateurs": {}
+      },
+      "fiche_savoir": "fiches/peinture_rupestre.md",
+      "il_y_a_ans": 51000
+    }
+  ],
+  "note_chronologie": "il_y_a_ans : date réelle approximative de la première trace archéologique (années avant aujourd'hui). Règle vérifiée par tests/test_donnees.gd : un prérequis est toujours plus ancien que la technologie qu'il ouvre ; on ne peut pas brûler les étapes."
+}

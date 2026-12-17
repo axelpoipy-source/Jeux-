@@ -1,0 +1,63 @@
+{
+  "actions": {
+    "gauche": [
+      "Left",
+      "Q",
+      "A"
+    ],
+    "droite": [
+      "Right",
+      "D"
+    ],
+    "agir": [
+      "Space",
+      "E",
+      "Enter"
+    ],
+    "fabriquer": [
+      "C"
+    ],
+    "manger": [
+      "M"
+    ],
+    "arbre": [
+      "T"
+    ],
+    "pause_jeu": [
+      "P"
+    ],
+    "vitesse": [
+      "V"
+    ],
+    "menu": [
+      "Escape"
+    ],
+    "sauver_vite": [
+      "F5"
+    ],
+    "charger_vite": [
+      "F9"
+    ],
+    "suivant": [
+      "Tab"
+    ],
+    "aide": [
+      "H"
+    ]
+  },
+  "noms": {
+    "gauche": "Aller à gauche",
+    "droite": "Aller à droite",
+    "agir": "Agir / ramasser",
+    "fabriquer": "Fabriquer",
+    "manger": "Manger",
+    "arbre": "Savoirs",
+    "pause_jeu": "Pause",
+    "vitesse": "Vitesse",
+    "menu": "Menu",
+    "sauver_vite": "Sauvegarde rapide",
+    "charger_vite": "Chargement rapide",
+    "suivant": "Membre suivant",
+    "aide": "Aide et astuces"
+  }
+}

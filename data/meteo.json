@@ -1,0 +1,152 @@
+{
+  "note": "Le temps qu'il fait. Il change toutes les « periode_jours » journées ; le tirage dérive de la graine et du numéro de la période (rien à sauvegarder). poids : chances de chaque temps par saison. teinte : la lumière ambiante est multipliée par cette couleur. precipitation : pluie (traits) ou neige (flocons), jamais dans les zones chaudes, où la pluie reste rare. climat : froid ou chaleur ajoutés. usure_feu : un feu se consume d'autant plus vite. brouillard : opacité des collines lointaines et du plan principal (le ciel transparaît, sans voile tramé). foudre : coups par période, chance de frapper un arbre proche et d'y allumer un feu.",
+  "periode_jours": 0.34,
+  "fondu": 0.15,
+  "temps": {
+    "clair": {
+      "nom": "Temps clair",
+      "message": "",
+      "teinte": "ffffff",
+      "vent": {
+        "force": 0.0,
+        "rafales": 0.35
+      }
+    },
+    "nuageux": {
+      "nom": "Nuageux",
+      "message": "Les nuages s'amoncellent.",
+      "teinte": "dcdce4",
+      "vent": {
+        "force": 0.0,
+        "rafales": 0.6
+      }
+    },
+    "pluie": {
+      "nom": "Pluie",
+      "message": "Il pleut.",
+      "teinte": "b4b8c8",
+      "precipitation": {
+        "type": "pluie",
+        "gouttes": 180,
+        "vitesse": 260,
+        "vent": 40,
+        "couleur": "ciel_2"
+      },
+      "climat": {
+        "froid": 1
+      },
+      "usure_feu": 2.0,
+      "vent": {
+        "force": 0.35,
+        "rafales": 0.45
+      }
+    },
+    "orage": {
+      "nom": "Orage",
+      "message": "Le tonnerre gronde : un orage approche.",
+      "teinte": "8c90a8",
+      "precipitation": {
+        "type": "pluie",
+        "gouttes": 220,
+        "vitesse": 330,
+        "vent": 90,
+        "couleur": "ciel_2"
+      },
+      "climat": {
+        "froid": 1
+      },
+      "usure_feu": 3.0,
+      "foudre": {
+        "coups": 4,
+        "chance_arbre": 0.6,
+        "portee_px": 220,
+        "message": "La foudre frappe un arbre : il s'embrase !",
+        "evenement": "foudre_tombee",
+        "objet": "feu_camp"
+      },
+      "vent": {
+        "force": 1.0,
+        "rafales": 0.5
+      }
+    },
+    "brouillard": {
+      "nom": "Brouillard",
+      "message": "Un brouillard épais tombe sur la vallée.",
+      "teinte": "e0e0e4",
+      "brouillard": {
+        "loin": 0.25,
+        "milieu": 0.6
+      },
+      "vent": {
+        "force": 0.0,
+        "rafales": 0.0
+      }
+    },
+    "neige": {
+      "nom": "Neige",
+      "message": "Il neige.",
+      "teinte": "d4d8e4",
+      "precipitation": {
+        "type": "neige",
+        "gouttes": 220,
+        "vitesse": 30,
+        "vent": 12,
+        "couleur": "ciel_4"
+      },
+      "climat": {
+        "froid": 1
+      },
+      "usure_feu": 1.5,
+      "vent": {
+        "force": 0.2,
+        "rafales": 0.3
+      }
+    }
+  },
+  "poids": {
+    "printemps": {
+      "clair": 4,
+      "nuageux": 3,
+      "pluie": 3,
+      "orage": 1,
+      "brouillard": 1
+    },
+    "ete": {
+      "clair": 6,
+      "nuageux": 2,
+      "pluie": 1,
+      "orage": 2
+    },
+    "automne": {
+      "clair": 3,
+      "nuageux": 3,
+      "pluie": 3,
+      "orage": 1,
+      "brouillard": 2
+    },
+    "hiver": {
+      "clair": 3,
+      "nuageux": 3,
+      "neige": 4,
+      "brouillard": 2
+    }
+  },
+  "premiere_periode": "clair",
+  "vent": {
+    "note": "Le vent courbe la végétation (cime qui bouge, pied fixe). force : vent établi qui penche les plantes d'un seul côté (tempête). rafales : brises ponctuelles ; sans vent, rien ne bouge. souplesse : px de déplacement par px de hauteur à vent 1, selon la catégorie de l'objet. ressort/amorti : la plante suit le vent comme un ressort (léger retour après une brise).",
+    "souplesse": {
+      "herbe": 0.3,
+      "fleur": 0.3,
+      "plante_eau": 0.25,
+      "plante_desert": 0.1,
+      "baies": 0.15,
+      "buisson": 0.15,
+      "champignon": 0.0,
+      "fruitier": 0.08,
+      "arbre": 0.08
+    },
+    "ressort": 10.0,
+    "amorti": 2.2,
+    "periode_rafale_s": 9.0
+  }
+}

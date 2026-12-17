@@ -1,0 +1,358 @@
+extends Node
+## Une tentative : génère le monde depuis la graine, place l'humain, relie l'interface,
+## exécute actions et recettes (définies en JSON), gère sauvegarde, vitesse, pause et défaite.
+
+const ScMonde := preload("res://scenes/monde.tscn")
+const ScHumain := preload("res://scenes/humain.tscn")
+const ScHud := preload("res://scenes/hud.tscn")
+const VITESSES := [1.0, 2.0, 4.0]
+const SAUVEGARDE_AUTO_S := 60.0
+
+var monde: Node2D
+var humain: Node2D                  # membre sélectionné
+var humains: Dictionary = {}        # id de membre -> noeud
+var camera: Camera2D
+var hud: CanvasLayer
+var vitesse_index := 0
+var _depuis_sauvegarde := 0.0
+
+
+## Zone de jeu ajustée à l'écran : on choisit le multiple entier qui donne une hauteur proche
+## de 270 px, puis on prend tout l'écran à ce multiple. Écran 1080p : x4, 480x270 ; 1536x864 : x3, 512x288.
+func adapter_ecran() -> void:
+	var racine := get_tree().root
+	var taille: Vector2i = racine.size
+	if taille.y <= 0:
+		return
+	var f: int = max(1, roundi(taille.y / 270.0))
+	racine.content_scale_size = Vector2i(max(320, taille.x / f), max(200, taille.y / f))
+
+
+func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_PAUSABLE
+	get_tree().root.size_changed.connect(adapter_ecran)
+	adapter_ecran()
+	hud = ScHud.instantiate()
+	add_child(hud)
+	hud.partie = self
+	Etat.mort.connect(_sur_mort)
+	Etat.membre_arrive.connect(_sur_arrivee)
+	Etat.membre_mort.connect(_sur_deces)
+	Technologies.technologie_maitrisee.connect(_sur_maitrise)
+	var sauvegarde := Etat.lire_sauvegarde()
+	if sauvegarde.is_empty():
+		nouvelle_partie(Etat.graine_neuve())
+	else:
+		charger(sauvegarde)
+
+
+func nouvelle_partie(graine: int) -> void:
+	await _construire_et_lancer(graine)
+
+
+func _construire(graine: int) -> void:
+	if monde:
+		monde.queue_free()
+		await monde.tree_exited
+	var desc := GenerateurMonde.generer(graine, Donnees)
+	monde = ScMonde.instantiate()
+	add_child(monde)
+	move_child(monde, 0)
+	monde.construire(desc)
+	humains.clear()
+	humain = null
+	camera = Camera2D.new()
+	monde.add_child(camera)
+	camera.limit_left = 0
+	camera.limit_right = monde.largeur
+	camera.limit_top = 0
+	camera.limit_bottom = 270
+	camera.offset = Vector2(0, 0)
+	camera.make_current()
+
+
+func _cadrer() -> void:
+	# la caméra suit le membre sélectionné en x et garde l'horizon fixe
+	if humain:
+		camera.position = Vector2(round(humain.position.x), 135)
+
+
+func _creer_humain(id: int, x: float) -> Node2D:
+	var h := ScHumain.instantiate()
+	monde.add_child(h)
+	h.configurer(monde, self, id, x)
+	humains[id] = h
+	return h
+
+
+func selectionner(h: Node2D) -> void:
+	if h == null:
+		return
+	if humain and is_instance_valid(humain):
+		humain.selectionne = false
+	humain = h
+	humain.selectionne = true
+
+
+func selectionner_suivant() -> void:
+	var ids := humains.keys()
+	if ids.is_empty():
+		return
+	ids.sort()
+	var i := ids.find(humain.membre_id) if humain else -1
+	selectionner(humains[ids[(i + 1) % ids.size()]])
+
+
+func position_camp() -> float:
+	for o in monde.places:
+		if is_instance_valid(o) and o.def["id"] == "feu_camp":
+			return o.position.x
+	return float(monde.desc["camp_x"])
+
+
+func _sur_arrivee(id: int) -> void:
+	if monde == null or humains.has(id):
+		return
+	var x: float = monde.position_arrivee if not is_nan(monde.position_arrivee) else position_camp()
+	monde.position_arrivee = NAN
+	_creer_humain(id, x)
+	signaler_tribu()
+
+
+func _sur_deces(id: int, _cause: String) -> void:
+	if not humains.has(id):
+		return
+	var h: Node2D = humains[id]
+	humains.erase(id)
+	var x := h.position.x
+	h.queue_free()
+	if monde:
+		monde.traces.ajouter("corps", x)
+	if h == humain:
+		humain = null
+		selectionner_suivant()
+	signaler_tribu()
+
+
+func signaler_tribu() -> void:
+	if hud:
+		hud.maj_tribu()
+
+
+func _process(delta: float) -> void:
+	if humain and camera:
+		_cadrer()
+	_depuis_sauvegarde += delta
+	if monde and Engine.get_process_frames() % 30 == 0:
+		var eau: Node = monde.objet_type_proche("point_eau", position_camp())
+		Etat.eau_accessible = eau != null and abs(eau.position.x - position_camp()) <= float(Donnees.population["tribu"]["distance_eau_max_px"])
+		Etat.climat_camp = monde.climat_a(position_camp())
+		for id in humains:
+			if is_instance_valid(humains[id]):
+				Etat.climat_membres[int(id)] = monde.climat_a(humains[id].position.x)
+		if hud:
+			hud.maj_tribu()
+	if _depuis_sauvegarde >= SAUVEGARDE_AUTO_S and Etat.vivant:
+		sauvegarder()
+
+
+# ------------------------------------------------------------------ actions
+func agir_sur(o: Node, h: Node2D = null) -> void:
+	if h == null:
+		h = humain
+	if h == null or not is_instance_valid(o) or not o.est_interactif():
+		return
+	if not h.peut_travailler() and o.def.get("action") != "boire":
+		Etat.dire("Un enfant ne peut pas encore faire cela.")
+		return
+	var v: Dictionary = o.verifier()
+	if not v["ok"]:
+		if h == humain:
+			Etat.dire(v["raison"])
+			Etat.essayer("echec:" + str(o.def.get("action", "")))
+		return
+	var id: int = h.membre_id
+	h.geste(float(o.def.get("duree_usage", 1.0)), func(): o.agir(id), o.position.x)
+
+
+func agir_le_plus_proche() -> void:
+	if humain == null or humain.occupe():
+		return
+	var o = monde.objet_proche(humain.position.x, humain.portee)
+	if o:
+		agir_sur(o)
+
+
+## Renvoie vrai si le toucher commence une marche « doigt posé ».
+func toucher_monde(point: Vector2) -> bool:
+	if humain == null:
+		return false
+	for h in humains.values():
+		if h != humain and h.rect_clic().has_point(point):
+			selectionner(h)
+			hud.maj_tribu()
+			return false
+	if humain.occupe():
+		return false
+	var o = monde.objet_sous(point)
+	if o:
+		hud.marquer_cible(o)
+		humain.aller_agir(o)
+		return false
+	humain.aller_vers(point.x)
+	return true
+
+
+func glisser(point: Vector2) -> void:
+	if humain and not humain.occupe() and humain.cible_objet == null:
+		humain.aller_vers(point.x)
+
+
+func relacher() -> void:
+	if humain and humain.cible_objet == null:
+		humain.annuler()
+
+
+func recettes_visibles() -> Array:
+	var res := []
+	for r in Donnees.recettes:
+		var req: Dictionary = r.get("requiert", {})
+		if req.has("technologie") and not (Technologies.etat(req["technologie"]) in req["etats"]):
+			continue
+		res.append(r)
+	return res
+
+
+func verifier_recette(r: Dictionary) -> Dictionary:
+	if r.has("pres_de") and monde.objet_id_proche(r["pres_de"], humain.position.x, 40.0) == null:
+		return {"ok": false, "raison": "Il faut être près d'un " + Donnees.objets[r["pres_de"]].get("nom", r["pres_de"])}
+	if not Etat.possede(r.get("cout", {})):
+		return {"ok": false, "raison": "Il manque : " + Etat.manquants(r["cout"])}
+	return {"ok": true, "raison": ""}
+
+
+func fabriquer(r: Dictionary) -> void:
+	if humain == null or humain.occupe():
+		return
+	if not humain.peut_travailler():
+		Etat.dire("Un enfant ne peut pas encore faire cela.")
+		return
+	var v := verifier_recette(r)
+	if not v["ok"]:
+		Etat.dire(v["raison"])
+		return
+	Etat.retirer(r.get("cout", {}))
+	humain.geste(float(r.get("duree", 1.0)), func(): _terminer_recette(r))
+
+
+func _terminer_recette(r: Dictionary) -> void:
+	if r.has("produit"):
+		Etat.ajouter(r["produit"])
+		Etat.dire("+ " + Donnees.texte_cout(r["produit"]))
+	if r.has("place_objet"):
+		var dx := 14.0 if not humain.sprite.flip_h else -14.0
+		monde.placer_objet(r["place_objet"], humain.position.x + dx)
+	if r.has("trace"):
+		var lieu: Node = monde.objet_id_proche(r.get("pres_de", ""), humain.position.x, 40.0) if r.has("pres_de") else null
+		monde.traces.ajouter(r["trace"], lieu.position.x if lieu else humain.position.x)
+	if r.has("evenement"):
+		Etat.signaler(r["evenement"])
+
+
+func manger() -> void:
+	if humain == null:
+		return
+	var nom := Etat.manger(humain.membre_id)
+	Etat.dire("Mangé : " + nom if nom != "" else "Rien à manger dans le stock.")
+
+
+func _sur_maitrise(id: String) -> void:
+	var t: Dictionary = Donnees.technologies_par_id[id]
+	var trace = t.get("effets", {}).get("trace")
+	if trace and monde:
+		monde.traces.ajouter(trace, position_camp() + 20)
+	hud.ouvrir_fiche(id)
+
+
+# ------------------------------------------------------------------ vitesse, pause
+func changer_vitesse() -> void:
+	vitesse_index = (vitesse_index + 1) % VITESSES.size()
+	Engine.time_scale = VITESSES[vitesse_index]
+	Etat.dire("Vitesse ×%d" % int(VITESSES[vitesse_index]))
+
+
+func vitesse_actuelle() -> int:
+	return int(VITESSES[vitesse_index])
+
+
+# ------------------------------------------------------------------ sauvegarde
+func sauvegarder() -> void:
+	_depuis_sauvegarde = 0.0
+	if not Etat.vivant or monde == null:
+		return
+	var c := {"etat": Etat.vers_dict(), "technologies": Technologies.vers_dict(),
+		"monde": monde.vers_dict(), "positions": _positions(), "selection": humain.membre_id if humain else 0}
+	if Etat.ecrire_sauvegarde(c):
+		Etat.dire("Partie sauvegardée.")
+
+
+func _positions() -> Dictionary:
+	var p := {}
+	for id in humains:
+		p[str(id)] = humains[id].position.x
+	return p
+
+
+func charger(c: Dictionary = {}) -> void:
+	if c.is_empty():
+		c = Etat.lire_sauvegarde()
+	if c.is_empty():
+		Etat.dire("Aucune sauvegarde.")
+		return
+	get_tree().paused = false
+	Etat.depuis_dict(c["etat"])
+	Technologies.depuis_dict(c["technologies"])
+	await _construire(Etat.graine)
+	monde.depuis_dict(c["monde"])
+	for m in Etat.membres:
+		_creer_humain(m["id"], float(c["positions"].get(str(m["id"]), monde.desc["camp_x"])))
+	selectionner(humains.get(int(c.get("selection", 0)), humains.values()[0]))
+	signaler_tribu()
+	_cadrer()
+	hud.initialiser()
+	Etat.dire("Partie reprise (graine %d)." % Etat.graine)
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_CLOSE_REQUEST or what == NOTIFICATION_APPLICATION_PAUSED:
+		sauvegarder()
+
+
+func _sur_mort(cause: String) -> void:
+	Etat.effacer_sauvegarde()
+	var nom := cause
+	for b in Donnees.besoins:
+		if b["id"] == cause:
+			nom = b["nom"].to_lower()
+	hud.afficher_defaite(nom)
+
+
+func nouvelle_tentative(meme_graine: bool) -> void:
+	get_tree().paused = false
+	Engine.time_scale = 1.0
+	vitesse_index = 0
+	var g := Etat.graine if meme_graine else Etat.graine_neuve()
+	await _construire_et_lancer(g)
+
+
+func _construire_et_lancer(g: int) -> void:
+	Etat.nouvelle_partie(g)
+	Technologies.reinitialiser()
+	await _construire(g)
+	for m in Etat.membres:
+		_creer_humain(m["id"], monde.desc["camp_x"])
+	selectionner(humains.values()[0])
+	signaler_tribu()
+	_cadrer()
+	hud.initialiser()
+	Etat.dire("Graine %d. Un humain seul, à l'aube." % g)

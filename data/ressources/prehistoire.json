@@ -1,0 +1,99 @@
+{
+  "ressources": {
+    "silex": {
+      "nom": "silex"
+    },
+    "eclat": {
+      "nom": "éclat tranchant"
+    },
+    "bois": {
+      "nom": "bois"
+    },
+    "baies": {
+      "nom": "baies",
+      "aliment": {
+        "nourriture": 12
+      }
+    },
+    "viande_crue": {
+      "nom": "viande crue",
+      "aliment": {
+        "nourriture": 8
+      }
+    },
+    "viande_cuite": {
+      "nom": "viande cuite",
+      "aliment": {
+        "nourriture": 35
+      }
+    },
+    "peau": {
+      "nom": "peau"
+    },
+    "os": {
+      "nom": "os"
+    },
+    "cuir": {
+      "nom": "cuir"
+    },
+    "vetement_chaud": {
+      "nom": "vêtement chaud",
+      "vetement": {
+        "froid": 2
+      },
+      "description": "Peaux cousues avec le poil à l'intérieur."
+    },
+    "vetement_leger": {
+      "nom": "vêtement léger",
+      "vetement": {
+        "chaleur": 2
+      },
+      "description": "Cuir fin, ample et couvrant, avec un couvre-chef : protège du soleil sans étouffer."
+    },
+    "fruits": {
+      "nom": "fruits",
+      "aliment": {
+        "nourriture": 14
+      }
+    },
+    "noix": {
+      "nom": "noix",
+      "aliment": {
+        "nourriture": 22
+      }
+    },
+    "champignons": {
+      "nom": "champignons",
+      "aliment": {
+        "nourriture": 10
+      }
+    },
+    "poisson_cru": {
+      "nom": "poisson cru",
+      "aliment": {
+        "nourriture": 7
+      }
+    },
+    "poisson_grille": {
+      "nom": "poisson grillé",
+      "aliment": {
+        "nourriture": 28
+      }
+    },
+    "harpon": {
+      "nom": "harpon",
+      "description": "Bâton fendu armé d'une pointe de silex : on pique le poisson dans l'eau peu profonde."
+    },
+    "ocre": {
+      "nom": "ocre",
+      "description": "Terre rouge riche en oxyde de fer : broyée, elle colore."
+    },
+    "coquillages": {
+      "nom": "coquillages",
+      "aliment": {
+        "nourriture": 9
+      },
+      "description": "Moules et patelles détachées des rochers."
+    }
+  }
+}

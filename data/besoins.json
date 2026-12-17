@@ -1,0 +1,49 @@
+{
+  "besoins": [
+    {
+      "id": "eau",
+      "nom": "Eau",
+      "max": 100,
+      "depart": 100,
+      "baisse_par_s": 0.18,
+      "delai_mortel_s": 90,
+      "seuil_alerte": 30
+    },
+    {
+      "id": "nourriture",
+      "nom": "Nourriture",
+      "max": 100,
+      "depart": 80,
+      "baisse_par_s": 0.08,
+      "delai_mortel_s": 180,
+      "seuil_alerte": 30
+    },
+    {
+      "id": "sante",
+      "nom": "Santé",
+      "max": 100,
+      "depart": 100,
+      "baisse_par_s": -0.25,
+      "delai_mortel_s": 100000,
+      "seuil_alerte": 35,
+      "_doc": "Baisse négative : la santé remonte doucement. Elle tombe sous les morsures des prédateurs (Etat.blesser) ; à zéro, la mort est immédiate."
+    }
+  ],
+  "climat": {
+    "_doc": "Exposition = niveau du biome (chaleur ou froid) moins la protection du vêtement porté. Chaque niveau non couvert accélère la baisse d'un besoin.",
+    "chaleur": {
+      "besoin": "eau",
+      "acceleration_par_niveau": 0.6,
+      "evenement": "chaleur_ressentie",
+      "message": "%s souffre de la chaleur : l'eau s'épuise vite.",
+      "penalite_tribu_par_niveau": 0.15
+    },
+    "froid": {
+      "besoin": "nourriture",
+      "acceleration_par_niveau": 0.7,
+      "evenement": "froid_ressenti",
+      "message": "%s grelotte : le froid creuse la faim.",
+      "penalite_tribu_par_niveau": 0.15
+    }
+  }
+}

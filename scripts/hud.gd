@@ -1,0 +1,709 @@
+extends CanvasLayer
+## Interface : besoins, stock, boutons tactiles, messages, panneaux (savoirs, fabrication,
+## fiche de savoir, menu, défaite). Pensée d'abord pour le toucher, le clavier en raccourci.
+## Les textes de contenu viennent des données ; seule la mise en page est ici.
+
+var partie: Node = null
+
+var _racine: Control
+var _besoins: Control
+var _stock: Label
+var _tribu: Label
+var _bulle: Button              # bulle « Aide et astuces » : les messages y sont rangés
+var _bulle_compte: Label
+var _non_lus := 0               # astuces découvertes et pas encore lues
+var _nouvelles: Dictionary = {}  # id d'astuce -> vrai tant qu'elle n'a pas été lue
+var _rubrique := ""
+var _boutons: HBoxContainer
+var _bouton_vitesse: Button
+var _panneau: PanelContainer = null
+var _panneau_nom := ""
+var _panneau_arg = null
+const ScArbre := preload("res://scripts/arbre_savoirs.gd")
+var _cible: Node = null
+var _selection: Node = null
+var _theme: Theme
+var _maintien := false
+var _bouton_agir: Button
+
+
+func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	layer = 10
+	_theme = _creer_theme()
+	_racine = Control.new()
+	_racine.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_racine.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_racine.theme = _theme
+	add_child(_racine)
+
+	_besoins = Control.new()
+	_besoins.position = Vector2(6, 6)
+	_besoins.custom_minimum_size = Vector2(90, 20)
+	_besoins.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_besoins.draw.connect(_dessiner_besoins)
+	_racine.add_child(_besoins)
+
+	_stock = Label.new()
+	var bas_besoins := 6.0 + 11.0 * Donnees.besoins.size()
+	_stock.position = Vector2(6, bas_besoins)
+	_stock.size = Vector2(300, 12)
+	_stock.add_theme_font_size_override("font_size", 10)
+	_racine.add_child(_stock)
+
+	_tribu = Label.new()
+	_tribu.position = Vector2(6, bas_besoins + 12.0)
+	_tribu.size = Vector2(300, 12)
+	_tribu.add_theme_color_override("font_color", Donnees.couleur("ciel_3"))
+	_racine.add_child(_tribu)
+
+	_boutons = HBoxContainer.new()
+	_boutons.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	_boutons.position = Vector2(-6, 4)
+	_boutons.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	_boutons.add_theme_constant_override("separation", 3)
+	_racine.add_child(_boutons)
+	_ajouter_bouton("arbre", "arbre", func(): basculer("arbre"))
+	_ajouter_bouton("fabriquer", "fabriquer", func(): basculer("fabriquer"))
+	_ajouter_bouton("manger", "manger", func(): partie.manger())
+	_bouton_vitesse = _ajouter_bouton("vitesse", "vitesse", func(): partie.changer_vitesse(); _maj_vitesse())
+	_ajouter_bouton("menu", "menu", func(): basculer("menu"))
+
+	# grand bouton d'action, sous le pouce droit
+	_bouton_agir = Button.new()
+	_bouton_agir.icon = Donnees.texture("ui/icone_agir.png")
+	_bouton_agir.custom_minimum_size = Vector2(34, 34)
+	_bouton_agir.focus_mode = Control.FOCUS_NONE
+	_bouton_agir.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_bouton_agir.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
+	_bouton_agir.position = Vector2(-42, -42)
+	_infobulles["agir"] = _bouton_agir
+	_bouton_agir.pressed.connect(_agir)
+	_racine.add_child(_bouton_agir)
+
+	# Les messages ne s'affichent pas sur l'écran de jeu (immersion) : ils vont dans la bulle
+	# « Aide et astuces », en bas à gauche, qui s'anime et compte les nouveaux.
+	_bulle = Button.new()
+	_bulle.icon = Donnees.texture("ui/icone_aide.png")
+	_bulle.custom_minimum_size = Vector2(22, 22)
+	_bulle.focus_mode = Control.FOCUS_NONE
+	_bulle.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_infobulles["aide"] = _bulle
+	_bulle.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
+	_bulle.position = Vector2(6, -28)
+	_bulle.modulate.a = 0.7
+	_bulle.pressed.connect(func(): basculer("aide"))
+	_racine.add_child(_bulle)
+	_bulle_compte = Label.new()
+	_bulle_compte.position = Vector2(17, -4)
+	_bulle_compte.add_theme_font_size_override("font_size", 10)
+	_bulle_compte.add_theme_color_override("font_color", Donnees.couleur("ciel_4"))
+	_bulle_compte.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_bulle.add_child(_bulle_compte)
+
+
+	Etat.astuce_debloquee.connect(_sur_astuce)
+	Etat.inventaire_change.connect(_maj_stock)
+	Etat.besoins_change.connect(_besoins.queue_redraw)
+	Technologies.progression_changee.connect(_rafraichir_panneau)
+	Technologies.technologie_eclairee.connect(func(_id): _clignoter_bouton(0))
+
+
+func initialiser() -> void:
+	fermer_panneau()
+	_maj_stock()
+	_maj_vitesse()
+	_maj_infobulles()
+	_maj_bulle()
+
+
+# ------------------------------------------------------------------ thème
+func _creer_theme() -> Theme:
+	var t := Theme.new()
+	# police pixel sans ligatures (la ligature « fi » de la police n'a pas de glyphe net)
+	var police := FontVariation.new()
+	police.base_font = ThemeDB.fallback_font
+	var ts := TextServerManager.get_primary_interface()
+	police.opentype_features = {ts.name_to_tag("liga"): 0, ts.name_to_tag("clig"): 0}
+	ThemeDB.fallback_font = police
+	t.default_font = police
+	t.default_font_size = 10
+	var fond := StyleBoxFlat.new()
+	fond.bg_color = Donnees.couleur("nuit_1")
+	fond.border_color = Donnees.couleur("ciel_1")
+	fond.set_border_width_all(1)
+	fond.set_content_margin_all(6)
+	t.set_stylebox("panel", "PanelContainer", fond)
+	for etat in ["normal", "hover", "pressed", "disabled", "focus"]:
+		var b := StyleBoxFlat.new()
+		b.bg_color = Donnees.couleur({"normal": "nuit_2", "hover": "ciel_1", "pressed": "terre_1", "disabled": "nuit_1", "focus": "nuit_2"}[etat])
+		b.border_color = Donnees.couleur("ciel_2" if etat != "focus" else "ciel_4")
+		b.set_border_width_all(1)
+		b.set_content_margin_all(3)
+		t.set_stylebox(etat, "Button", b)
+	t.set_color("font_color", "Button", Donnees.couleur("ciel_4"))
+	t.set_color("font_disabled_color", "Button", Donnees.couleur("pierre_1"))
+	t.set_color("font_hover_color", "Button", Donnees.couleur("ciel_4"))
+	t.set_color("font_color", "Label", Donnees.couleur("ciel_4"))
+	t.set_color("font_shadow_color", "Label", Donnees.couleur("nuit_1"))
+	t.set_constant("shadow_offset_x", "Label", 1)
+	t.set_constant("shadow_offset_y", "Label", 1)
+	t.set_color("default_color", "RichTextLabel", Donnees.couleur("ciel_4"))
+	return t
+
+
+## Boutons dont l'infobulle rappelle la touche de l'action (mise à jour si le joueur change ses touches).
+var _infobulles: Dictionary = {}
+
+
+func _maj_infobulles() -> void:
+	for action in _infobulles:
+		var b: Control = _infobulles[action]
+		if is_instance_valid(b):
+			b.tooltip_text = "%s (%s)" % [Donnees.noms_commandes.get(action, action), Donnees.touche_de(action)]
+
+
+func _ajouter_bouton(icone: String, action_clavier: String, action: Callable) -> Button:
+	var b := Button.new()
+	b.icon = Donnees.texture("ui/icone_%s.png" % icone)
+	b.custom_minimum_size = Vector2(22, 22)
+	_infobulles[action_clavier] = b
+	b.focus_mode = Control.FOCUS_NONE
+	b.expand_icon = false
+	b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	b.pressed.connect(action)
+	_boutons.add_child(b)
+	return b
+
+
+func _clignoter_bouton(i: int) -> void:
+	var b: Control = _boutons.get_child(i)
+	var tw := create_tween().set_loops(4)
+	tw.tween_property(b, "modulate", Donnees.couleur("ciel_3"), 0.2)
+	tw.tween_property(b, "modulate", Color.WHITE, 0.2)
+
+
+# ------------------------------------------------------------------ affichage permanent
+func _dessiner_besoins() -> void:
+	var y := 0.0
+	if partie == null or partie.humain == null:
+		return
+	if Etat.gestion_tribu:
+		_dessiner_tribu()
+		return
+	var besoins: Dictionary = Etat.membre(partie.humain.membre_id).get("besoins", {})
+	for b in Donnees.besoins:
+		var id: String = b["id"]
+		var v: float = besoins.get(id, 0.0) / float(b["max"])
+		var alerte: bool = besoins.get(id, 0.0) <= float(b.get("seuil_alerte", 0))
+		var police := ThemeDB.fallback_font
+		_besoins.draw_string(police, Vector2(0, y + 8), b["nom"], HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Donnees.couleur("ciel_4"))
+		_besoins.draw_rect(Rect2(58, y + 2, 42, 6), Donnees.couleur("nuit_1"))
+		var c := Donnees.couleur({"eau": "eau_2", "sante": "fruit_2"}.get(id, "vegetation_4"))
+		if alerte and int(Time.get_ticks_msec() / 300) % 2 == 0:
+			c = Donnees.couleur("ciel_3")
+		_besoins.draw_rect(Rect2(59, y + 3, 40 * v, 4), c)
+		y += 11
+
+
+func _dessiner_tribu() -> void:
+	# une fois la tribu constituée : état collectif et réserves comptées en jours
+	var police := ThemeDB.fallback_font
+	var clair := Donnees.couleur("ciel_4")
+	var e := Etat.etat_tribu / 100.0
+	_besoins.draw_string(police, Vector2(0, 8), "Tribu", HORIZONTAL_ALIGNMENT_LEFT, -1, 10, clair)
+	_besoins.draw_rect(Rect2(58, 2, 42, 6), Donnees.couleur("nuit_1"))
+	var c := Donnees.couleur("vegetation_4" if e > 0.5 else ("ciel_3" if e > 0.2 else "pierre_2"))
+	if e <= 0.2 and int(Time.get_ticks_msec() / 300) % 2 == 0:
+		c = Donnees.couleur("ciel_4")
+	_besoins.draw_rect(Rect2(59, 3, 40 * e, 4), c)
+	var besoin: float = maxf(1.0, float(Etat.besoin_nourriture_jour()))
+	var jours: float = float(Etat.reserve_nourriture()) / besoin
+	var txt := "Jour %d · vivres %.1f j · eau %s" % [Etat.jour + 1, jours, "proche" if Etat.eau_accessible else "trop loin"]
+	_besoins.draw_string(police, Vector2(0, 19), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Donnees.couleur("ciel_4" if jours >= 1.0 and Etat.eau_accessible else "ciel_3"))
+
+
+func _maj_stock() -> void:
+	var parts := []
+	var ids := Etat.inventaire.keys()
+	ids.sort()
+	for id in ids:
+		parts.append("%s %d" % [Donnees.nom_ressource(id), Etat.inventaire[id]])
+	_stock.text = "  ·  ".join(parts) if parts.size() > 0 else "Rien en main"
+
+
+func maj_tribu() -> void:
+	if partie == null or partie.humain == null:
+		_tribu.text = ""
+		return
+	var m := Etat.membre(partie.humain.membre_id)
+	var age := int(Etat.age(m))
+	var suffixe := " · Tab ou toucher : changer" if Etat.membres.size() > 1 else ""
+	var ressenti := ""
+	if not m.is_empty():
+		if Etat.exposition(m, "chaleur") > 0:
+			ressenti = " · a trop chaud"
+		elif Etat.exposition(m, "froid") > 0:
+			ressenti = " · a froid"
+	_tribu.text = "%s, %d ans%s · tribu de %d%s" % [m.get("nom", "?"), age, ressenti, Etat.membres.size(), suffixe]
+
+
+func _maj_vitesse() -> void:
+	if _bouton_vitesse and partie:
+		_bouton_vitesse.text = "" if partie.vitesse_actuelle() == 1 else "×%d" % partie.vitesse_actuelle()
+
+
+## Une astuce vient d'être découverte : la bulle sautille et compte les astuces non lues.
+func _sur_astuce(id: String) -> void:
+	_nouvelles[id] = true
+	_non_lus = _nouvelles.size()
+	if _panneau_nom == "aide":
+		_rafraichir_aide()
+		return
+	_maj_bulle()
+	var tw := _bulle.create_tween()
+	tw.tween_property(_bulle, "position:y", _bulle.position.y - 3, 0.12)
+	tw.tween_property(_bulle, "position:y", _bulle.position.y, 0.12)
+
+
+func _maj_bulle() -> void:
+	if _bulle == null:
+		return
+	_bulle_compte.text = "" if _non_lus == 0 else str(min(_non_lus, 9))
+	_bulle.modulate.a = 1.0 if _non_lus > 0 else 0.7
+
+
+func _rafraichir_aide() -> void:
+	if _panneau and _panneau_nom == "aide":
+		_remplir(null)
+
+
+func _agir() -> void:
+	if partie == null or partie.humain == null or _selection == null or not is_instance_valid(_selection):
+		return
+	partie.humain.aller_agir(_selection)
+
+
+func marquer_cible(o: Node) -> void:
+	_cible = o
+
+
+func _process(_delta: float) -> void:
+	_besoins.queue_redraw()
+	if Engine.get_process_frames() % 30 == 0:
+		maj_tribu()
+	if partie == null or partie.humain == null or partie.monde == null:
+		return
+	var h: Node = partie.humain
+	var proche: Node = partie.monde.objet_proche(h.position.x, h.portee)
+	if _cible and (not is_instance_valid(_cible) or not _cible.est_interactif() or h.cible_objet != _cible):
+		_cible = null
+	var montre: Node = _cible if _cible else proche
+	if montre != _selection:
+		if is_instance_valid(_selection):
+			_selection.selectionne = false
+		_selection = montre
+		if _selection:
+			_selection.selectionne = true
+	_bouton_agir.visible = _selection != null and _panneau == null
+	# Pas de texte sur l'écran de jeu : l'objet visé brille et le bouton d'action apparaît.
+	# Ce qu'il faut savoir s'apprend en essayant (carnet d'astuces).
+
+
+# ------------------------------------------------------------------ entrées
+func _unhandled_input(event: InputEvent) -> void:
+	if partie == null or partie.humain == null:
+		return
+	# écran Commandes : la prochaine touche pressée devient celle de l'action choisie
+	if _capture != "" and event is InputEventKey and event.pressed and not event.echo:
+		if event.keycode != KEY_ESCAPE:
+			Donnees.redefinir_touche(_capture, OS.get_keycode_string(event.keycode))
+			_maj_infobulles()
+		_capture = ""
+		get_viewport().set_input_as_handled()
+		_remplir(null)
+		return
+	# Toucher le sol et garder le doigt posé : l'humain marche vers le doigt, et s'arrête au relâché.
+	# Toucher un objet : l'humain y va et agit.
+	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
+		if event.pressed and _panneau == null and Etat.vivant:
+			_maintien = partie.toucher_monde(partie.monde.get_global_mouse_position())
+			get_viewport().set_input_as_handled()
+		elif not event.pressed and _maintien:
+			_maintien = false
+			partie.relacher()
+		return
+	if event is InputEventMouseMotion and _maintien:
+		partie.glisser(partie.monde.get_global_mouse_position())
+		return
+	if not (event is InputEventKey) or not event.pressed or event.echo:
+		return
+	if event.is_action("menu"):
+		if _panneau != null and _panneau_nom != "defaite":
+			fermer_panneau()
+		elif _panneau == null:
+			basculer("menu")
+	elif _panneau_nom == "defaite":
+		return
+	elif event.is_action("arbre"):
+		basculer("arbre")
+	elif event.is_action("fabriquer"):
+		basculer("fabriquer")
+	elif event.is_action("aide"):
+		basculer("aide")
+	elif _panneau != null:
+		return
+	elif event.is_action("agir"):
+		partie.agir_le_plus_proche()
+	elif event.is_action("suivant"):
+		partie.selectionner_suivant()
+		maj_tribu()
+	elif event.is_action("manger"):
+		partie.manger()
+	elif event.is_action("vitesse"):
+		partie.changer_vitesse()
+		_maj_vitesse()
+	elif event.is_action("pause_jeu"):
+		get_tree().paused = not get_tree().paused
+		Etat.dire("Pause" if get_tree().paused else "Reprise")
+	elif event.is_action("sauver_vite"):
+		partie.sauvegarder()
+	elif event.is_action("charger_vite"):
+		partie.charger()
+
+
+# ------------------------------------------------------------------ panneaux
+func basculer(nom: String) -> void:
+	if not (nom in ["arbre", "fabriquer", "menu", "aide", "commandes"]):
+		return
+	if _panneau_nom == nom:
+		fermer_panneau()
+	else:
+		_ouvrir(nom)
+
+
+func fermer_panneau() -> void:
+	if _panneau:
+		_panneau.queue_free()
+	_panneau = null
+	_panneau_nom = ""
+	get_tree().paused = false
+
+
+func _ouvrir(nom: String, arg = null) -> void:
+	if _panneau:
+		_panneau.queue_free()
+	_panneau_nom = nom
+	_panneau_arg = arg
+	_panneau = PanelContainer.new()
+	_panneau.set_anchors_preset(Control.PRESET_CENTER)
+	_racine.add_child(_panneau)
+	get_tree().paused = true
+	_remplir(arg)
+
+
+func _rafraichir_panneau() -> void:
+	if _panneau and _panneau_nom in ["arbre", "fabriquer"]:
+		_remplir(null)
+	elif _panneau and _panneau_nom == "savoir":
+		_remplir(_panneau_arg)
+
+
+func _remplir(arg) -> void:
+	for c in _panneau.get_children():
+		c.queue_free()
+	var boite := VBoxContainer.new()
+	boite.add_theme_constant_override("separation", 3)
+	_panneau.add_child(boite)
+	match _panneau_nom:
+		"arbre":
+			_remplir_arbre(boite)
+		"fabriquer":
+			_remplir_fabriquer(boite)
+		"fiche":
+			_remplir_fiche(boite, arg)
+		"savoir":
+			_remplir_savoir(boite, arg)
+		"menu":
+			_remplir_menu(boite)
+		"aide":
+			_remplir_aide(boite)
+		"commandes":
+			_remplir_commandes(boite)
+		"defaite":
+			_remplir_defaite(boite, arg)
+	_panneau.reset_size()
+	await get_tree().process_frame
+	if is_instance_valid(_panneau):
+		_panneau.reset_size()
+		var vp := get_viewport().get_visible_rect().size
+		_panneau.position = ((vp - _panneau.size) / 2).round()
+
+
+func _titre(boite: Control, texte: String) -> void:
+	var l := Label.new()
+	l.text = texte
+	l.add_theme_font_size_override("font_size", 16)
+	boite.add_child(l)
+
+
+func _ligne(boite: Control, texte: String, couleur := "ciel_4", largeur := 300) -> Label:
+	var l := Label.new()
+	l.text = texte
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	l.custom_minimum_size = Vector2(largeur, 0)
+	l.add_theme_color_override("font_color", Donnees.couleur(couleur))
+	boite.add_child(l)
+	return l
+
+
+func _bouton(boite: Control, texte: String, action: Callable, actif := true) -> Button:
+	var b := Button.new()
+	b.text = texte
+	b.disabled = not actif
+	b.custom_minimum_size = Vector2(0, 18)
+	b.pressed.connect(action)
+	boite.add_child(b)
+	return b
+
+
+var _onglet_age := "prehistoire"
+
+
+func _remplir_arbre(boite: Control) -> void:
+	_titre(boite, "Savoirs")
+	# un onglet par âge ; les âges pas encore atteints restent fermés
+	var onglets := HBoxContainer.new()
+	onglets.add_theme_constant_override("separation", 2)
+	boite.add_child(onglets)
+	for a in Donnees.ages:
+		var b := Button.new()
+		var ouvert := Technologies.age_ouvert(a["id"])
+		b.text = a.get("court", a["nom"])
+		b.toggle_mode = true
+		b.button_pressed = a["id"] == _onglet_age
+		b.custom_minimum_size = Vector2(0, 16)
+		b.add_theme_font_size_override("font_size", 9)
+		b.focus_mode = Control.FOCUS_NONE
+		b.tooltip_text = a["nom"]
+		if not ouvert:
+			b.modulate = Donnees.couleur("pierre_1")
+		var id: String = a["id"]
+		b.pressed.connect(func(): _onglet_age = id; _remplir(null))
+		onglets.add_child(b)
+	var age: Dictionary = {}
+	for a in Donnees.ages:
+		if a["id"] == _onglet_age:
+			age = a
+	if not Technologies.age_ouvert(_onglet_age):
+		_ligne(boite, "%s : cet âge reste à découvrir." % age.get("nom", ""), "ciel_3")
+		if age.has("entree"):
+			_ligne(boite, "Il s'ouvrira avec : %s." % age["entree"], "ciel_2")
+	elif Technologies.visibles().is_empty():
+		_ligne(boite, "Rien encore. Observe, ramasse, essaie : le monde fera naître les idées.", "ciel_3")
+	else:
+		var defile := ScrollContainer.new()
+		var arbre := ScArbre.new()
+		arbre.construire(_onglet_age)
+		defile.custom_minimum_size = Vector2(min(400, arbre.custom_minimum_size.x), min(170, arbre.custom_minimum_size.y))
+		defile.add_child(arbre)
+		boite.add_child(defile)
+		arbre.bulle_touchee.connect(func(id): _ouvrir("savoir", id))
+		_ligne(boite, "Touche une bulle pour tout savoir et lancer la recherche.", "ciel_2", 300)
+	_bouton(boite, "Fermer", fermer_panneau)
+
+
+## Détail d'un savoir, ouvert en touchant sa bulle : état, coût, objectifs, recherche, fiche.
+func _remplir_savoir(boite: Control, id: String) -> void:
+	var t: Dictionary = Donnees.technologies_par_id[id]
+	var e: Dictionary = Technologies.etats[id]
+	var etat: String = e["etat"]
+	var noms := {"eclairee": "Entrevu", "en_apprentissage": "En apprentissage", "maitrisee": "Maîtrisé"}
+	_titre(boite, t["nom"])
+	_ligne(boite, "%s · %s" % [Donnees.branches.get(t.get("branche", ""), {}).get("nom", ""), noms.get(etat, etat)], "ciel_2")
+	if t.has("message_eclairement"):
+		_ligne(boite, t["message_eclairement"], "ciel_3")
+	var app: Dictionary = t["apprentissage"]
+	if etat == "eclairee":
+		_ligne(boite, "Coût : %s · %d s d'étude" % [Donnees.texte_cout(app.get("cout", {})), int(app.get("temps_chercheur", 0))], "ciel_4")
+		_ligne(boite, "Pour le maîtriser :", "ciel_4")
+		for o in app.get("objectifs", []):
+			_ligne(boite, "   · %s" % o["libelle"], "ciel_2")
+		var v := Technologies.peut_apprendre(id)
+		if not v["ok"]:
+			_ligne(boite, v["raison"], "pierre_2")
+		_bouton(boite, "Rechercher", func(): Technologies.commencer(id); _ouvrir("savoir", id), v["ok"])
+	elif etat == "en_apprentissage":
+		for o in app.get("objectifs", []):
+			var n := int(e["progression"].get(o["id"], 0))
+			var fait := n >= int(o["quantite"])
+			_ligne(boite, "%s %s (%d/%d)" % ["✓" if fait else "·", o["libelle"], n, int(o["quantite"])], "vegetation_4" if fait else "ciel_4")
+		if e["temps_restant"] > 0.0:
+			_ligne(boite, "Étude : encore %d s" % ceil(e["temps_restant"]), "ciel_2")
+	elif etat == "maitrisee":
+		_bouton(boite, "Lire la fiche de savoir", func(): ouvrir_fiche(id))
+	_bouton(boite, "Retour à l'arbre", func(): _ouvrir("arbre"))
+
+
+func _remplir_fabriquer(boite: Control) -> void:
+	_titre(boite, "Fabriquer")
+	for r in partie.recettes_visibles():
+		var v: Dictionary = partie.verifier_recette(r)
+		var ligne := HBoxContainer.new()
+		boite.add_child(ligne)
+		_bouton(ligne, r["nom"], func(): fermer_panneau(); partie.fabriquer(r), v["ok"]).custom_minimum_size = Vector2(110, 18)
+		_ligne(ligne, Donnees.texte_cout(r.get("cout", {})) if v["ok"] else v["raison"], "ciel_2" if v["ok"] else "pierre_2", 190)
+	_bouton(boite, "Fermer", fermer_panneau)
+
+
+func ouvrir_fiche(id: String) -> void:
+	_ouvrir("fiche", id)
+
+
+func _remplir_fiche(boite: Control, id) -> void:
+	var t: Dictionary = Donnees.technologies_par_id[id]
+	var texte := Donnees.lire_fiche(t["fiche_savoir"])
+	var r := RichTextLabel.new()
+	r.bbcode_enabled = true
+	r.text = _md_vers_bbcode(texte)
+	r.custom_minimum_size = Vector2(340, 190)
+	r.scroll_active = true
+	r.add_theme_font_size_override("normal_font_size", 10)
+	r.add_theme_font_size_override("bold_font_size", 10)
+	boite.add_child(r)
+	_bouton(boite, "Fermer", fermer_panneau)
+
+
+func _md_vers_bbcode(md: String) -> String:
+	var res := []
+	var gras := RegEx.create_from_string("\\*\\*(.+?)\\*\\*")
+	for ligne in md.split("\n"):
+		ligne = gras.sub(ligne, "[b]$1[/b]", true)
+		if ligne.begins_with("# "):
+			res.append("[font_size=16]%s[/font_size]" % ligne.substr(2))
+		elif ligne.begins_with("## "):
+			res.append("[color=#%s][b]%s[/b][/color]" % [Donnees.palette_brute["couleurs"]["ciel_3"], ligne.substr(3)])
+		else:
+			res.append(ligne)
+	return "\n".join(res)
+
+
+func _remplir_menu(boite: Control) -> void:
+	_titre(boite, "L'Aube des Âges")
+	_ligne(boite, "Graine du monde : %d" % Etat.graine, "ciel_2", 180)
+	_bouton(boite, "Reprendre", fermer_panneau)
+	_bouton(boite, "Sauvegarder", func(): partie.sauvegarder(); fermer_panneau())
+	_bouton(boite, "Charger la sauvegarde", func(): fermer_panneau(); partie.charger())
+	_bouton(boite, "Nouvelle partie", func(): fermer_panneau(); partie.nouvelle_tentative(false))
+	_bouton(boite, "Commandes", func(): _ouvrir("commandes"))
+	if not OS.has_feature("web"):
+		_bouton(boite, "Plein écran", func(): _basculer_plein_ecran())
+	if not OS.has_feature("web"):
+		_bouton(boite, "Quitter", func(): partie.sauvegarder(); get_tree().quit())
+
+
+## Carnet d'astuces : une rubrique par onglet ; une astuce n'apparaît qu'une fois découverte
+## en essayant (data/astuces.json). Les nouvelles sont marquées jusqu'à leur lecture.
+func _remplir_aide(boite: Control) -> void:
+	_titre(boite, "Aide et astuces")
+	var rubriques: Array = Donnees.astuces.get("rubriques", [])
+	var toutes: Array = Donnees.astuces.get("astuces", [])
+	if _rubrique == "" and not rubriques.is_empty():
+		_rubrique = rubriques[0]["id"]
+		# ouvre la rubrique de la dernière nouveauté
+		for a in toutes:
+			if _nouvelles.has(a["id"]):
+				_rubrique = a["rubrique"]
+	var onglets := HBoxContainer.new()
+	onglets.add_theme_constant_override("separation", 2)
+	boite.add_child(onglets)
+	for r in rubriques:
+		var b := Button.new()
+		var n_nouv := 0
+		for a in toutes:
+			if a["rubrique"] == r["id"] and _nouvelles.has(a["id"]):
+				n_nouv += 1
+		b.text = r["nom"] + (" •" if n_nouv > 0 else "")
+		b.toggle_mode = true
+		b.button_pressed = r["id"] == _rubrique
+		b.custom_minimum_size = Vector2(0, 16)
+		b.add_theme_font_size_override("font_size", 9)
+		b.focus_mode = Control.FOCUS_NONE
+		var id: String = r["id"]
+		b.pressed.connect(func(): _rubrique = id; _remplir(null))
+		onglets.add_child(b)
+	var liste := VBoxContainer.new()
+	liste.add_theme_constant_override("separation", 2)
+	var defile := ScrollContainer.new()
+	defile.custom_minimum_size = Vector2(320, 150)
+	defile.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	defile.add_child(liste)
+	boite.add_child(defile)
+	var cachees := 0
+	for a in toutes:
+		if a["rubrique"] != _rubrique:
+			continue
+		if not Etat.astuces_vues.has(a["id"]):
+			cachees += 1
+			continue
+		var t := _ligne(liste, a["titre"] + ("  (nouveau)" if _nouvelles.has(a["id"]) else ""), "vegetation_4" if _nouvelles.has(a["id"]) else "sable_3", 310)
+		t.add_theme_font_size_override("font_size", 10)
+		_ligne(liste, a["texte"], "ciel_4", 310)
+		_nouvelles.erase(a["id"])
+	if cachees > 0:
+		_ligne(liste, ("Encore %d astuce%s à découvrir en essayant." % [cachees, "s" if cachees > 1 else ""]), "ciel_2", 310)
+	_non_lus = _nouvelles.size()
+	_maj_bulle()
+	_bouton(boite, "Fermer", fermer_panneau)
+
+
+var _capture := ""
+
+
+## Écran Commandes : chaque action avec sa touche ; toucher la touche puis presser la nouvelle.
+func _remplir_commandes(boite: Control) -> void:
+	_titre(boite, "Commandes")
+	_ligne(boite, "Au doigt ou à la souris : toucher le sol pour marcher, toucher un objet pour y aller et agir.", "ciel_2", 300)
+	var grille := GridContainer.new()
+	grille.columns = 4
+	grille.add_theme_constant_override("h_separation", 4)
+	grille.add_theme_constant_override("v_separation", 1)
+	boite.add_child(grille)
+	for action in Donnees.controles:
+		var l := Label.new()
+		l.text = Donnees.noms_commandes.get(action, action)
+		l.custom_minimum_size = Vector2(96, 0)
+		l.add_theme_color_override("font_color", Donnees.couleur("ciel_4"))
+		grille.add_child(l)
+		var b := Button.new()
+		b.custom_minimum_size = Vector2(52, 15)
+		b.focus_mode = Control.FOCUS_NONE
+		b.text = "…" if _capture == action else Donnees.touche_de(action)
+		var a: String = action
+		b.pressed.connect(func(): _capture = a; _remplir(null))
+		grille.add_child(b)
+	if _capture != "":
+		_ligne(boite, "Appuie sur la nouvelle touche (Échap pour annuler).", "vegetation_4", 300)
+	_bouton(boite, "Touches par défaut", func(): Donnees.reinitialiser_controles(); _maj_infobulles(); _remplir(null))
+	_bouton(boite, "Retour", func(): _capture = ""; _ouvrir("menu"))
+
+
+func _basculer_plein_ecran() -> void:
+	var plein := DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_FULLSCREEN
+	DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED if plein else DisplayServer.WINDOW_MODE_FULLSCREEN)
+
+
+func afficher_defaite(cause: String) -> void:
+	_ouvrir("defaite", cause)
+
+
+func _remplir_defaite(boite: Control, cause) -> void:
+	_titre(boite, "La lignée s'éteint")
+	var maitrisees := 0
+	for t in Donnees.technologies:
+		if Technologies.etat(t["id"]) == "maitrisee":
+			maitrisees += 1
+	_ligne(boite, "Le dernier membre de la tribu est mort de manque de %s." % cause, "ciel_3", 220)
+	_ligne(boite, "Survie : %d min %02d s · Savoirs maîtrisés : %d" % [int(Etat.temps_jeu) / 60, int(Etat.temps_jeu) % 60, maitrisees], "ciel_4", 220)
+	_bouton(boite, "Nouvelle tentative", func(): fermer_panneau(); partie.nouvelle_tentative(false))
+	_bouton(boite, "Rejouer le même monde", func(): fermer_panneau(); partie.nouvelle_tentative(true))

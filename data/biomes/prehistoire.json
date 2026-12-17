@@ -1,0 +1,123 @@
+{
+  "hauteur_base_px": 214,
+  "pas_colonne_px": 16,
+  "lissage_colonnes": 13,
+  "bruit": {
+    "frequence_basse": 0.0028,
+    "frequence_haute": 0.02,
+    "poids_haute": 0.2
+  },
+  "biomes": {
+    "plaine": {
+      "amplitude_px": 5,
+      "climat": {}
+    },
+    "collines": {
+      "amplitude_px": 34,
+      "climat": {
+        "froid": 1
+      }
+    },
+    "transition": {
+      "amplitude_px": 16,
+      "climat": {}
+    },
+    "riviere": {
+      "amplitude_px": 2,
+      "lit": {
+        "centre_px": 240,
+        "largeur_px": 176,
+        "profondeur_px": 16,
+        "niveau_eau_px": 11
+      },
+      "climat": {}
+    },
+    "desert": {
+      "amplitude_px": 10,
+      "couleurs_sol": {
+        "herbe_claire": "sable_3",
+        "herbe": "sable_2",
+        "terre": "sable_1",
+        "terre_profonde": "terre_2"
+      },
+      "climat": {
+        "chaleur": 2
+      }
+    },
+    "foret": {
+      "amplitude_px": 7,
+      "couleurs_sol": {
+        "herbe_claire": "vegetation_2",
+        "herbe": "vegetation_1",
+        "terre": "terre_1",
+        "terre_profonde": "nuit_2"
+      },
+      "climat": {}
+    },
+    "savane": {
+      "amplitude_px": 6,
+      "couleurs_sol": {
+        "herbe_claire": "sable_3",
+        "herbe": "sable_2",
+        "terre": "terre_3",
+        "terre_profonde": "terre_2"
+      },
+      "climat": {
+        "chaleur": 1
+      }
+    },
+    "marais": {
+      "amplitude_px": 3,
+      "couleurs_sol": {
+        "herbe_claire": "vegetation_2",
+        "herbe": "vegetation_1",
+        "terre": "terre_1",
+        "terre_profonde": "nuit_2"
+      },
+      "climat": {},
+      "lit": {
+        "centre_px": 300,
+        "largeur_px": 120,
+        "profondeur_px": 12,
+        "niveau_eau_px": 8
+      }
+    },
+    "toundra": {
+      "amplitude_px": 8,
+      "couleurs_sol": {
+        "herbe_claire": "ciel_4",
+        "herbe": "pierre_2",
+        "terre": "pierre_1",
+        "terre_profonde": "nuit_2"
+      },
+      "climat": {
+        "froid": 2
+      }
+    },
+    "cote": {
+      "amplitude_px": 3,
+      "couleurs_sol": {
+        "herbe_claire": "sable_3",
+        "herbe": "sable_2",
+        "terre": "sable_1",
+        "terre_profonde": "terre_2"
+      },
+      "climat": {},
+      "mer": {
+        "largeur_px": 200,
+        "profondeur_px": 40,
+        "niveau_eau_px": 6
+      }
+    }
+  },
+  "couleurs_sol": {
+    "herbe_claire": "vegetation_3",
+    "herbe": "vegetation_2",
+    "terre": "terre_2",
+    "terre_profonde": "terre_1"
+  },
+  "couleurs_eau": {
+    "surface": "eau_2",
+    "fond": "eau_1"
+  }
+}

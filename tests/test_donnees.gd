@@ -1,0 +1,131 @@
+extends SceneTree
+## Valide la cohérence du contenu de data/ : chaque référence pointe vers quelque chose qui existe.
+## Usage : godot --headless --path . -s tests/test_donnees.gd
+
+var erreurs := []
+
+
+func _initialize() -> void:
+	var d = root.get_node("Donnees")
+	d.charger()
+	erreurs.append_array(d.erreurs)
+	var evenements := {"repas_mange": true}
+	for id in d.meteo.get("temps", {}):
+		var fo: Dictionary = d.meteo["temps"][id].get("foudre", {})
+		if fo.has("evenement"):
+			evenements[fo["evenement"]] = true
+	for cle in d.climat:
+		if d.climat[cle] is Dictionary and d.climat[cle].has("evenement"):
+			evenements[d.climat[cle]["evenement"]] = true
+	for o in d.objets.values():
+		if o.has("evenement"):
+			evenements[o["evenement"]] = true
+	for r in d.recettes:
+		if r.has("evenement"):
+			evenements[r["evenement"]] = true
+
+	for t in d.technologies:
+		for champ in ["id", "nom", "age", "branche", "prerequis", "eclairee_par", "apprentissage", "effets", "fiche_savoir"]:
+			if not t.has(champ):
+				erreurs.append("technologie %s : champ %s manquant" % [t.get("id", "?"), champ])
+		for pr in t.get("prerequis", []):
+			if not d.technologies_par_id.has(pr):
+				erreurs.append("technologie %s : prérequis inconnu %s" % [t["id"], pr])
+		var decl = t.get("eclairee_par", "")
+		for ev in (decl if decl is Array else [decl]):
+			if not evenements.has(ev):
+				erreurs.append("technologie %s : aucun objet ni recette n'émet %s" % [t["id"], ev])
+		for o in t.get("apprentissage", {}).get("objectifs", []):
+			if not evenements.has(o["evenement"]):
+				erreurs.append("technologie %s : objectif %s jamais émis" % [t["id"], o["evenement"]])
+		_ressources(d, t.get("apprentissage", {}).get("cout", {}), "technologie " + t["id"])
+		if not FileAccess.file_exists("res://data/" + t.get("fiche_savoir", "")):
+			erreurs.append("technologie %s : fiche %s introuvable" % [t["id"], t.get("fiche_savoir")])
+		var tr = t.get("effets", {}).get("trace")
+		if tr and not d.traces.has(tr):
+			erreurs.append("technologie %s : trace inconnue %s" % [t["id"], tr])
+
+	for o in d.objets.values():
+		_sprite(o["sprite"], "objet " + o["id"])
+		_ressources(d, o.get("ressource", {}), "objet " + o["id"])
+		_ressources(d, o.get("cout", {}), "objet " + o["id"])
+		var tr = o.get("epuisement", {}).get("trace")
+		if tr and not d.traces.has(tr):
+			erreurs.append("objet %s : trace inconnue %s" % [o["id"], tr])
+		if o.get("plan") == "jeu" and not o.has("action"):
+			erreurs.append("objet %s : sur le plan de jeu sans action" % o["id"])
+	_sprite(d.personnage["sprite"], "personnage")
+	for anim in ["idle", "marche", "action"]:
+		if not d.personnage["sprite"]["animations"].has(anim):
+			erreurs.append("personnage : animation %s manquante" % anim)
+
+	for r in d.recettes:
+		_ressources(d, r.get("cout", {}), "recette " + r["id"])
+		_ressources(d, r.get("produit", {}), "recette " + r["id"])
+		var req: Dictionary = r.get("requiert", {})
+		if req.has("technologie") and not d.technologies_par_id.has(req["technologie"]):
+			erreurs.append("recette %s : technologie inconnue" % r["id"])
+		for cle in ["place_objet", "pres_de"]:
+			if r.has(cle) and not d.objets.has(r[cle]):
+				erreurs.append("recette %s : objet inconnu %s" % [r["id"], r[cle]])
+
+	for s in d.segments:
+		if int(s["largeur_px"]) != 480:
+			erreurs.append("segment %s : largeur %s au lieu de 480" % [s["id"], s["largeur_px"]])
+		if not ResourceLoader.exists("res://assets/" + s["image"]):
+			erreurs.append("segment %s : image introuvable" % s["id"])
+		for v in s["voisins_autorises"] + s["bords"]["droit"]:
+			if not d.segments_par_id.has(v):
+				erreurs.append("segment %s : voisin inconnu %s" % [s["id"], v])
+		for a in s["points_ancrage"]:
+			if int(a["x"]) < 0 or int(a["x"]) > 480:
+				erreurs.append("segment %s : ancrage hors segment" % s["id"])
+		if s["couche"] == d.generation["couche_principale"] and not d.biomes["biomes"].has(s["biome"]):
+			erreurs.append("segment %s : biome sans profil de relief %s" % [s["id"], s["biome"]])
+	for r in d.peuplement:
+		for o in r["objets"]:
+			if not d.objets.has(o["id"]):
+				erreurs.append("peuplement : objet inconnu %s" % o["id"])
+	for tr in d.traces:
+		if not ResourceLoader.exists("res://assets/" + d.traces[tr]["sprite"]):
+			erreurs.append("trace %s : sprite introuvable" % tr)
+	# chronologie réelle : chaque technologie est datée, et ses prérequis sont plus anciens qu'elle ;
+	# les âges se suivent dans l'ordre de l'histoire (data/technologies/branches.json)
+	var rang_age := {}
+	for i in d.ages.size():
+		rang_age[d.ages[i]["id"]] = i
+	for t in d.technologies:
+		if not t.has("il_y_a_ans"):
+			erreurs.append("technologie %s : date réelle (il_y_a_ans) manquante" % t["id"])
+			continue
+		for pr in t.get("prerequis", []):
+			var tp: Dictionary = d.technologies_par_id.get(pr, {})
+			if float(tp.get("il_y_a_ans", 0)) < float(t["il_y_a_ans"]):
+				erreurs.append("chronologie : %s (il y a %d ans) exige %s, plus récent" % [t["id"], int(t["il_y_a_ans"]), pr])
+			if int(rang_age.get(tp.get("age", ""), 0)) > int(rang_age.get(t.get("age", ""), 0)):
+				erreurs.append("chronologie : %s exige %s, d'un âge plus tardif" % [t["id"], pr])
+
+	for e in erreurs:
+		print("ÉCHEC " + str(e))
+	print("Données : %d technologies, %d objets, %d recettes, %d segments. %d erreur(s)." % [d.technologies.size(), d.objets.size(), d.recettes.size(), d.segments.size(), erreurs.size()])
+	quit(1 if erreurs.size() > 0 else 0)
+
+
+func _ressources(d, dico: Dictionary, ou: String) -> void:
+	for id in dico:
+		if not d.ressources.has(id):
+			erreurs.append("%s : ressource inconnue %s" % [ou, id])
+
+
+func _sprite(decl: Dictionary, ou: String) -> void:
+	var chemin: String = "res://assets/" + decl["feuille"]
+	if not ResourceLoader.exists(chemin):
+		erreurs.append("%s : feuille introuvable %s" % [ou, decl["feuille"]])
+		return
+	var tex: Texture2D = load(chemin)
+	for nom in decl["animations"]:
+		var a: Dictionary = decl["animations"][nom]
+		var w := int(decl["cadre"][0]) * int(a["frames"])
+		var h := int(decl["cadre"][1]) * (int(a["ligne"]) + 1)
+		if w > tex.get_width() or h > tex.get_height():
+			erreurs.append("%s : animation %s dépasse la feuille" % [ou, nom])

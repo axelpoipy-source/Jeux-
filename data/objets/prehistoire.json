@@ -1,0 +1,2161 @@
+{
+  "objets": [
+    {
+      "id": "silex_sol",
+      "nom": "silex",
+      "plan": "jeu",
+      "sprite": {
+        "feuille": "sprites/silex_sol.png",
+        "cadre": [
+          16,
+          16
+        ],
+        "animations": {
+          "statique": {
+            "ligne": 0,
+            "frames": 1,
+            "fps": 1
+          }
+        }
+      },
+      "action": "ramasser",
+      "libelle_action": "Ramasser le silex",
+      "duree_usage": 0.8,
+      "ressource": {
+        "silex": 1
+      },
+      "evenement": "silex_ramasse",
+      "epuisement": {
+        "apres_usages": 1
+      }
+    },
+    {
+      "id": "branches_sol",
+      "nom": "bois mort",
+      "plan": "jeu",
+      "sprite": {
+        "feuille": "sprites/branches_sol.png",
+        "cadre": [
+          16,
+          16
+        ],
+        "animations": {
+          "statique": {
+            "ligne": 0,
+            "frames": 1,
+            "fps": 1
+          }
+        }
+      },
+      "action": "ramasser",
+      "libelle_action": "Ramasser le bois mort",
+      "duree_usage": 0.8,
+      "ressource": {
+        "bois": 1
+      },
+      "evenement": "bois_ramasse",
+      "epuisement": {
+        "apres_usages": 1
+      }
+    },
+    {
+      "id": "lapin",
+      "nom": "lapin",
+      "plan": "jeu",
+      "sprite": {
+        "feuille": "sprites/lapin.png",
+        "cadre": [
+          16,
+          16
+        ],
+        "animations": {
+          "idle": {
+            "ligne": 0,
+            "frames": 2,
+            "fps": 2
+          },
+          "marche": {
+            "ligne": 1,
+            "frames": 2,
+            "fps": 6
+          }
+        }
+      },
+      "comportement": {
+        "type": "errer",
+        "vitesse_px_s": 18,
+        "rayon_px": 56,
+        "pause_s": [
+          1.5,
+          4.0
+        ],
+        "craintif": {
+          "alerte_px": 72,
+          "fuite_px": 38,
+          "vitesse_fuite_px_s": 75,
+          "cache_s": 12,
+          "terrier": "props/terrier.png"
+        }
+      },
+      "action": "chasser",
+      "libelle_action": "Chasser le lapin (approche doucement)",
+      "duree_usage": 2.5,
+      "requiert": {
+        "debloque": "chasser",
+        "message": "Trop vif pour des mains nues."
+      },
+      "ressource": {
+        "viande_crue": 1,
+        "peau": 1
+      },
+      "evenement": "lapin_chasse",
+      "epuisement": {
+        "apres_usages": 1
+      },
+      "portee_action_px": 56
+    },
+    {
+      "id": "bouquetin",
+      "nom": "bouquetin",
+      "plan": "jeu",
+      "sprite": {
+        "feuille": "sprites/bouquetin.png",
+        "cadre": [
+          28,
+          24
+        ],
+        "animations": {
+          "idle": {
+            "ligne": 0,
+            "frames": 2,
+            "fps": 2
+          },
+          "marche": {
+            "ligne": 1,
+            "frames": 2,
+            "fps": 5
+          }
+        }
+      },
+      "comportement": {
+        "type": "errer",
+        "vitesse_px_s": 12,
+        "rayon_px": 64,
+        "pause_s": [
+          1.5,
+          4.0
+        ],
+        "craintif": {
+          "alerte_px": 100,
+          "fuite_px": 56,
+          "vitesse_fuite_px_s": 80,
+          "distance_fuite": 2.5
+        }
+      },
+      "action": "chasser",
+      "libelle_action": "Chasser le bouquetin",
+      "duree_usage": 3.5,
+      "requiert": {
+        "debloque": "chasse_distance",
+        "message": "Trop grand et trop rapide : il faudrait l'atteindre de loin."
+      },
+      "ressource": {
+        "viande_crue": 2,
+        "peau": 1,
+        "os": 1
+      },
+      "evenement": "gros_gibier_chasse",
+      "epuisement": {
+        "apres_usages": 1
+      },
+      "portee_action_px": 96
+    },
+    {
+      "id": "aurochs",
+      "nom": "aurochs",
+      "plan": "jeu",
+      "sprite": {
+        "feuille": "sprites/aurochs.png",
+        "cadre": [
+          40,
+          28
+        ],
+        "animations": {
+          "idle": {
+            "ligne": 0,
+            "frames": 2,
+            "fps": 2
+          },
+          "marche": {
+            "ligne": 1,
+            "frames": 2,
+            "fps": 5
+          }
+        }
+      },
+      "comportement": {
+        "type": "errer",
+        "vitesse_px_s": 8,
+        "rayon_px": 64,
+        "pause_s": [
+          1.5,
+          4.0
+        ],
+        "craintif": {
+          "alerte_px": 80,
+          "fuite_px": 36,
+          "vitesse_fuite_px_s": 55,
+          "distance_fuite": 2.5
+        }
+      },
+      "action": "chasser",
+      "libelle_action": "Chasser l'aurochs (bête énorme)",
+      "duree_usage": 5.0,
+      "requiert": {
+        "debloque": "chasse_distance",
+        "message": "Trop grand et trop rapide : il faudrait l'atteindre de loin."
+      },
+      "ressource": {
+        "viande_crue": 6,
+        "peau": 2,
+        "os": 3
+      },
+      "evenement": "gros_gibier_chasse",
+      "epuisement": {
+        "apres_usages": 1
+      },
+      "portee_action_px": 96
+    },
+    {
+      "id": "cheval",
+      "nom": "cheval sauvage",
+      "plan": "jeu",
+      "sprite": {
+        "feuille": "sprites/cheval.png",
+        "cadre": [
+          32,
+          28
+        ],
+        "animations": {
+          "idle": {
+            "ligne": 0,
+            "frames": 2,
+            "fps": 2
+          },
+          "marche": {
+            "ligne": 1,
+            "frames": 2,
+            "fps": 5
+          }
+        }
+      },
+      "comportement": {
+        "type": "errer",
+        "vitesse_px_s": 20,
+        "rayon_px": 96,
+        "pause_s": [
+          1.5,
+          4.0
+        ],
+        "craintif": {
+          "alerte_px": 120,
+          "fuite_px": 64,
+          "vitesse_fuite_px_s": 105,
+          "distance_fuite": 2.5
+        }
+      },
+      "action": "chasser",
+      "libelle_action": "Chasser le cheval sauvage",
+      "duree_usage": 4.0,
+      "requiert": {
+        "debloque": "chasse_distance",
+        "message": "Trop grand et trop rapide : il faudrait l'atteindre de loin."
+      },
+      "ressource": {
+        "viande_crue": 4,
+        "peau": 1,
+        "os": 2
+      },
+      "evenement": "gros_gibier_chasse",
+      "epuisement": {
+        "apres_usages": 1
+      },
+      "portee_action_px": 96
+    },
+    {
+      "id": "biche",
+      "nom": "biche",
+      "plan": "jeu",
+      "sprite": {
+        "feuille": "sprites/biche.png",
+        "cadre": [
+          32,
+          24
+        ],
+        "animations": {
+          "idle": {
+            "ligne": 0,
+            "frames": 2,
+            "fps": 2
+          },
+          "marche": {
+            "ligne": 1,
+            "frames": 2,
+            "fps": 5
+          }
+        }
+      },
+      "comportement": {
+        "type": "errer",
+        "vitesse_px_s": 16,
+        "rayon_px": 80,
+        "pause_s": [
+          1.5,
+          4.0
+        ],
+        "craintif": {
+          "alerte_px": 110,
+          "fuite_px": 60,
+          "vitesse_fuite_px_s": 95,
+          "distance_fuite": 2.5
+        }
+      },
+      "action": "chasser",
+      "libelle_action": "Chasser la biche",
+      "duree_usage": 3.5,
+      "requiert": {
+        "debloque": "chasse_distance",
+        "message": "Trop grand et trop rapide : il faudrait l'atteindre de loin."
+      },
+      "ressource": {
+        "viande_crue": 2,
+        "peau": 1,
+        "os": 1
+      },
+      "evenement": "gros_gibier_chasse",
+      "epuisement": {
+        "apres_usages": 1
+      },
+      "portee_action_px": 96
+    },
+    {
+      "id": "cerf",
+      "nom": "cerf",
+      "plan": "jeu",
+      "sprite": {
+        "feuille": "sprites/cerf.png",
+        "cadre": [
+          32,
+          28
+        ],
+        "animations": {
+          "idle": {
+            "ligne": 0,
+            "frames": 2,
+            "fps": 2
+          },
+          "marche": {
+            "ligne": 1,
+            "frames": 2,
+            "fps": 5
+          }
+        }
+      },
+      "comportement": {
+        "type": "errer",
+        "vitesse_px_s": 16,
+        "rayon_px": 80,
+        "pause_s": [
+          1.5,
+          4.0
+        ],
+        "craintif": {
+          "alerte_px": 110,
+          "fuite_px": 60,
+          "vitesse_fuite_px_s": 95,
+          "distance_fuite": 2.5
+        }
+      },
+      "action": "chasser",
+      "libelle_action": "Chasser le cerf",
+      "duree_usage": 3.5,
+      "requiert": {
+        "debloque": "chasse_distance",
+        "message": "Trop grand et trop rapide : il faudrait l'atteindre de loin."
+      },
+      "ressource": {
+        "viande_crue": 3,
+        "peau": 1,
+        "os": 2
+      },
+      "evenement": "gros_gibier_chasse",
+      "epuisement": {
+        "apres_usages": 1
+      },
+      "portee_action_px": 96
+    },
+    {
+      "id": "gazelle",
+      "nom": "gazelle",
+      "plan": "jeu",
+      "sprite": {
+        "feuille": "sprites/gazelle.png",
+        "cadre": [
+          28,
+          24
+        ],
+        "animations": {
+          "idle": {
+            "ligne": 0,
+            "frames": 2,
+            "fps": 2
+          },
+          "marche": {
+            "ligne": 1,
+            "frames": 2,
+            "fps": 5
+          }
+        }
+      },
+      "comportement": {
+        "type": "errer",
+        "vitesse_px_s": 20,
+        "rayon_px": 80,
+        "pause_s": [
+          1.5,
+          4.0
+        ],
+        "craintif": {
+          "alerte_px": 120,
+          "fuite_px": 70,
+          "vitesse_fuite_px_s": 110,
+          "distance_fuite": 2.5
+        }
+      },
+      "action": "chasser",
+      "libelle_action": "Chasser la gazelle",
+      "duree_usage": 3.0,
+      "requiert": {
+        "debloque": "chasse_distance",
+        "message": "Trop grand et trop rapide : il faudrait l'atteindre de loin."
+      },
+      "ressource": {
+        "viande_crue": 2,
+        "peau": 1,
+        "os": 1
+      },
+      "evenement": "gros_gibier_chasse",
+      "epuisement": {
+        "apres_usages": 1
+      },
+      "portee_action_px": 96
+    },
+    {
+      "id": "sanglier",
+      "nom": "sanglier",
+      "plan": "jeu",
+      "sprite": {
+        "feuille": "sprites/sanglier.png",
+        "cadre": [
+          28,
+          16
+        ],
+        "animations": {
+          "idle": {
+            "ligne": 0,
+            "frames": 2,
+            "fps": 2
+          },
+          "marche": {
+            "ligne": 1,
+            "frames": 2,
+            "fps": 5
+          }
+        }
+      },
+      "comportement": {
+        "type": "errer",
+        "vitesse_px_s": 14,
+        "rayon_px": 64,
+        "pause_s": [
+          1.5,
+          4.0
+        ],
+        "craintif": {
+          "alerte_px": 64,
+          "fuite_px": 30,
+          "vitesse_fuite_px_s": 70,
+          "distance_fuite": 2.5
+        }
+      },
+      "action": "chasser",
+      "libelle_action": "Chasser le sanglier (gare aux défenses)",
+      "duree_usage": 4.0,
+      "requiert": {
+        "debloque": "chasser",
+        "message": "Trop vif pour des mains nues."
+      },
+      "ressource": {
+        "viande_crue": 3,
+        "peau": 1,
+        "os": 1
+      },
+      "evenement": "gibier_chasse",
+      "epuisement": {
+        "apres_usages": 1
+      },
+      "portee_action_px": 56
+    },
+    {
+      "id": "marmotte",
+      "nom": "marmotte",
+      "plan": "jeu",
+      "sprite": {
+        "feuille": "sprites/marmotte.png",
+        "cadre": [
+          16,
+          16
+        ],
+        "animations": {
+          "idle": {
+            "ligne": 0,
+            "frames": 2,
+            "fps": 2
+          },
+          "marche": {
+            "ligne": 1,
+            "frames": 2,
+            "fps": 6
+          }
+        }
+      },
+      "comportement": {
+        "type": "errer",
+        "vitesse_px_s": 10,
+        "rayon_px": 40,
+        "pause_s": [
+          1.5,
+          4.0
+        ],
+        "craintif": {
+          "alerte_px": 90,
+          "fuite_px": 50,
+          "vitesse_fuite_px_s": 60,
+          "cache_s": 12,
+          "terrier": "props/terrier.png"
+        }
+      },
+      "action": "chasser",
+      "libelle_action": "Chasser la marmotte (elle siffle et file au terrier)",
+      "duree_usage": 3.0,
+      "requiert": {
+        "debloque": "chasser",
+        "message": "Trop vif pour des mains nues."
+      },
+      "ressource": {
+        "viande_crue": 1,
+        "peau": 1
+      },
+      "evenement": "gibier_chasse",
+      "epuisement": {
+        "apres_usages": 1
+      },
+      "portee_action_px": 56
+    },
+    {
+      "id": "lievre_desert",
+      "nom": "lièvre du désert",
+      "plan": "jeu",
+      "sprite": {
+        "feuille": "sprites/lievre_desert.png",
+        "cadre": [
+          16,
+          16
+        ],
+        "animations": {
+          "idle": {
+            "ligne": 0,
+            "frames": 2,
+            "fps": 2
+          },
+          "marche": {
+            "ligne": 1,
+            "frames": 2,
+            "fps": 6
+          }
+        }
+      },
+      "comportement": {
+        "type": "errer",
+        "vitesse_px_s": 22,
+        "rayon_px": 56,
+        "pause_s": [
+          1.5,
+          4.0
+        ],
+        "craintif": {
+          "alerte_px": 80,
+          "fuite_px": 40,
+          "vitesse_fuite_px_s": 85,
+          "cache_s": 12,
+          "terrier": "props/terrier.png"
+        }
+      },
+      "action": "chasser",
+      "libelle_action": "Chasser le lièvre (approche doucement)",
+      "duree_usage": 2.5,
+      "requiert": {
+        "debloque": "chasser",
+        "message": "Trop vif pour des mains nues."
+      },
+      "ressource": {
+        "viande_crue": 1,
+        "peau": 1
+      },
+      "evenement": "gibier_chasse",
+      "epuisement": {
+        "apres_usages": 1
+      },
+      "portee_action_px": 56
+    },
+    {
+      "id": "point_eau",
+      "nom": "rivière",
+      "plan": "jeu",
+      "sprite": {
+        "feuille": "sprites/point_eau.png",
+        "cadre": [
+          32,
+          16
+        ],
+        "animations": {
+          "boucle": {
+            "ligne": 0,
+            "frames": 2,
+            "fps": 2
+          }
+        }
+      },
+      "action": "boire",
+      "libelle_action": "Boire",
+      "duree_usage": 1.5,
+      "effet_besoins": {
+        "eau": 100
+      },
+      "evenement": "eau_bue"
+    },
+    {
+      "id": "feu_camp",
+      "nom": "feu de camp",
+      "plan": "jeu",
+      "sprite": {
+        "feuille": "sprites/feu_camp.png",
+        "cadre": [
+          32,
+          32
+        ],
+        "animations": {
+          "boucle": {
+            "ligne": 0,
+            "frames": 3,
+            "fps": 6
+          }
+        }
+      },
+      "action": "alimenter",
+      "libelle_action": "Alimenter le feu (1 bois)",
+      "duree_usage": 1.0,
+      "cout": {
+        "bois": 1
+      },
+      "evenement": "feu_alimente",
+      "duree_vie_s": 90,
+      "prolongation_s": 60,
+      "modificateur_duree": "feu_camp.duree_vie",
+      "fin_de_vie": {
+        "trace": "cendres"
+      },
+      "lumiere": {
+        "couleur": "feu_2",
+        "rayon_px": 110,
+        "energie": 1.1,
+        "scintillement": 0.12
+      }
+    },
+    {
+      "id": "etranger",
+      "nom": "inconnu",
+      "plan": "jeu",
+      "sprite": {
+        "feuille": "sprites/etranger.png",
+        "cadre": [
+          32,
+          32
+        ],
+        "animations": {
+          "boucle": {
+            "ligne": 0,
+            "frames": 2,
+            "fps": 1
+          }
+        }
+      },
+      "action": "rencontrer",
+      "libelle_action": "Aller à la rencontre de l'inconnu",
+      "duree_usage": 2.0,
+      "recrue": true,
+      "evenement": "rencontre",
+      "epuisement": {
+        "apres_usages": 1
+      }
+    },
+    {
+      "id": "os_blanchi",
+      "nom": "os blanchi",
+      "plan": "decor",
+      "sprite": {
+        "feuille": "props/os_blanchi.png",
+        "cadre": [
+          16,
+          8
+        ],
+        "animations": {
+          "statique": {
+            "ligne": 0,
+            "frames": 1,
+            "fps": 1
+          }
+        }
+      }
+    },
+    {
+      "id": "cadrage_herbes",
+      "nom": "herbes",
+      "plan": "cadrage",
+      "sprite": {
+        "feuille": "props/cadrage_herbes.png",
+        "cadre": [
+          64,
+          48
+        ],
+        "animations": {
+          "boucle": {
+            "ligne": 0,
+            "frames": 2,
+            "fps": 2
+          }
+        }
+      }
+    },
+    {
+      "id": "cadrage_feuillage",
+      "nom": "feuillage",
+      "plan": "cadrage",
+      "sprite": {
+        "feuille": "props/cadrage_feuillage.png",
+        "cadre": [
+          96,
+          64
+        ],
+        "animations": {
+          "statique": {
+            "ligne": 0,
+            "frames": 1,
+            "fps": 1
+          }
+        }
+      }
+    },
+    {
+      "id": "cadrage_rocher",
+      "nom": "rocher",
+      "plan": "cadrage",
+      "sprite": {
+        "feuille": "props/cadrage_rocher.png",
+        "cadre": [
+          48,
+          24
+        ],
+        "animations": {
+          "statique": {
+            "ligne": 0,
+            "frames": 1,
+            "fps": 1
+          }
+        }
+      }
+    },
+    {
+      "id": "chauve_souris",
+      "nom": "chauve-souris",
+      "plan": "decor",
+      "periode": "nuit",
+      "sprite": {
+        "feuille": "sprites/chauve_souris.png",
+        "cadre": [
+          16,
+          8
+        ],
+        "animations": {
+          "vol": {
+            "ligne": 0,
+            "frames": 2,
+            "fps": 8
+          }
+        }
+      },
+      "comportement": {
+        "type": "voler",
+        "vitesse": 0.9,
+        "rayon_px": 70,
+        "hauteur_px": [
+          40,
+          90
+        ]
+      }
+    },
+    {
+      "id": "hibou",
+      "nom": "hibou grand-duc",
+      "plan": "decor",
+      "periode": "nuit",
+      "sprite": {
+        "feuille": "sprites/hibou.png",
+        "cadre": [
+          12,
+          16
+        ],
+        "animations": {
+          "guet": {
+            "ligne": 0,
+            "frames": 2,
+            "fps": 0.7
+          }
+        }
+      }
+    },
+    {
+      "id": "corbeau",
+      "nom": "corbeau",
+      "plan": "decor",
+      "periode": "jour",
+      "sprite": {
+        "feuille": "sprites/corbeau.png",
+        "cadre": [
+          14,
+          12
+        ],
+        "animations": {
+          "idle": {
+            "ligne": 0,
+            "frames": 2,
+            "fps": 2
+          },
+          "marche": {
+            "ligne": 1,
+            "frames": 2,
+            "fps": 6
+          },
+          "vol": {
+            "ligne": 2,
+            "frames": 2,
+            "fps": 8
+          }
+        }
+      },
+      "comportement": {
+        "type": "errer",
+        "vitesse_px_s": 10,
+        "rayon_px": 40,
+        "pause_s": [
+          1.0,
+          3.5
+        ],
+        "craintif": {
+          "envol": true,
+          "alerte_px": 80,
+          "fuite_px": 50,
+          "vitesse_fuite_px_s": 75,
+          "cache_s": 20,
+          "plafond_px": 150
+        }
+      }
+    },
+    {
+      "id": "perdrix",
+      "nom": "perdrix grise",
+      "plan": "decor",
+      "periode": "jour",
+      "sprite": {
+        "feuille": "sprites/perdrix.png",
+        "cadre": [
+          12,
+          12
+        ],
+        "animations": {
+          "idle": {
+            "ligne": 0,
+            "frames": 2,
+            "fps": 2
+          },
+          "marche": {
+            "ligne": 1,
+            "frames": 2,
+            "fps": 6
+          },
+          "vol": {
+            "ligne": 2,
+            "frames": 2,
+            "fps": 8
+          }
+        }
+      },
+      "comportement": {
+        "type": "errer",
+        "vitesse_px_s": 8,
+        "rayon_px": 40,
+        "pause_s": [
+          1.0,
+          3.5
+        ],
+        "craintif": {
+          "envol": true,
+          "alerte_px": 50,
+          "fuite_px": 30,
+          "vitesse_fuite_px_s": 80,
+          "cache_s": 25,
+          "plafond_px": 150
+        }
+      }
+    },
+    {
+      "id": "pigeon_ramier",
+      "nom": "pigeon ramier",
+      "plan": "decor",
+      "periode": "jour",
+      "sprite": {
+        "feuille": "sprites/pigeon_ramier.png",
+        "cadre": [
+          12,
+          12
+        ],
+        "animations": {
+          "idle": {
+            "ligne": 0,
+            "frames": 2,
+            "fps": 2
+          },
+          "marche": {
+            "ligne": 1,
+            "frames": 2,
+            "fps": 6
+          },
+          "vol": {
+            "ligne": 2,
+            "frames": 2,
+            "fps": 8
+          }
+        }
+      },
+      "comportement": {
+        "type": "errer",
+        "vitesse_px_s": 10,
+        "rayon_px": 40,
+        "pause_s": [
+          1.0,
+          3.5
+        ],
+        "craintif": {
+          "envol": true,
+          "alerte_px": 70,
+          "fuite_px": 46,
+          "vitesse_fuite_px_s": 80,
+          "cache_s": 20,
+          "plafond_px": 150
+        }
+      }
+    },
+    {
+      "id": "outarde",
+      "nom": "grande outarde",
+      "plan": "decor",
+      "periode": "jour",
+      "sprite": {
+        "feuille": "sprites/outarde.png",
+        "cadre": [
+          18,
+          16
+        ],
+        "animations": {
+          "idle": {
+            "ligne": 0,
+            "frames": 2,
+            "fps": 2
+          },
+          "marche": {
+            "ligne": 1,
+            "frames": 2,
+            "fps": 6
+          },
+          "vol": {
+            "ligne": 2,
+            "frames": 2,
+            "fps": 8
+          }
+        }
+      },
+      "comportement": {
+        "type": "errer",
+        "vitesse_px_s": 8,
+        "rayon_px": 50,
+        "pause_s": [
+          1.0,
+          3.5
+        ],
+        "craintif": {
+          "envol": true,
+          "alerte_px": 110,
+          "fuite_px": 70,
+          "vitesse_fuite_px_s": 60,
+          "cache_s": 35,
+          "plafond_px": 150
+        }
+      }
+    },
+    {
+      "id": "ganga",
+      "nom": "ganga",
+      "plan": "decor",
+      "periode": "jour",
+      "sprite": {
+        "feuille": "sprites/ganga.png",
+        "cadre": [
+          12,
+          12
+        ],
+        "animations": {
+          "idle": {
+            "ligne": 0,
+            "frames": 2,
+            "fps": 2
+          },
+          "marche": {
+            "ligne": 1,
+            "frames": 2,
+            "fps": 6
+          },
+          "vol": {
+            "ligne": 2,
+            "frames": 2,
+            "fps": 8
+          }
+        }
+      },
+      "comportement": {
+        "type": "errer",
+        "vitesse_px_s": 10,
+        "rayon_px": 40,
+        "pause_s": [
+          1.0,
+          3.5
+        ],
+        "craintif": {
+          "envol": true,
+          "alerte_px": 60,
+          "fuite_px": 40,
+          "vitesse_fuite_px_s": 85,
+          "cache_s": 20,
+          "plafond_px": 150
+        }
+      }
+    },
+    {
+      "id": "heron",
+      "nom": "héron cendré",
+      "plan": "decor",
+      "periode": "jour",
+      "sprite": {
+        "feuille": "sprites/heron.png",
+        "cadre": [
+          16,
+          24
+        ],
+        "animations": {
+          "idle": {
+            "ligne": 0,
+            "frames": 2,
+            "fps": 2
+          },
+          "marche": {
+            "ligne": 1,
+            "frames": 2,
+            "fps": 6
+          },
+          "vol": {
+            "ligne": 2,
+            "frames": 2,
+            "fps": 8
+          }
+        }
+      },
+      "comportement": {
+        "type": "errer",
+        "vitesse_px_s": 4,
+        "rayon_px": 14,
+        "pause_s": [
+          1.0,
+          3.5
+        ],
+        "craintif": {
+          "envol": true,
+          "alerte_px": 90,
+          "fuite_px": 60,
+          "vitesse_fuite_px_s": 50,
+          "cache_s": 40,
+          "plafond_px": 150
+        }
+      }
+    },
+    {
+      "id": "choucas",
+      "nom": "chocard des montagnes",
+      "plan": "decor",
+      "periode": "jour",
+      "sprite": {
+        "feuille": "sprites/choucas.png",
+        "cadre": [
+          12,
+          12
+        ],
+        "animations": {
+          "idle": {
+            "ligne": 0,
+            "frames": 2,
+            "fps": 2
+          },
+          "marche": {
+            "ligne": 1,
+            "frames": 2,
+            "fps": 6
+          },
+          "vol": {
+            "ligne": 2,
+            "frames": 2,
+            "fps": 8
+          }
+        }
+      },
+      "comportement": {
+        "type": "errer",
+        "vitesse_px_s": 10,
+        "rayon_px": 40,
+        "pause_s": [
+          1.0,
+          3.5
+        ],
+        "craintif": {
+          "envol": true,
+          "alerte_px": 70,
+          "fuite_px": 44,
+          "vitesse_fuite_px_s": 80,
+          "cache_s": 20,
+          "plafond_px": 150
+        }
+      }
+    },
+    {
+      "id": "buse",
+      "nom": "buse",
+      "plan": "decor",
+      "periode": "jour",
+      "sprite": {
+        "feuille": "sprites/buse.png",
+        "cadre": [
+          24,
+          12
+        ],
+        "animations": {
+          "vol": {
+            "ligne": 0,
+            "frames": 2,
+            "fps": 1
+          }
+        }
+      },
+      "comportement": {
+        "type": "voler",
+        "vitesse": 0.25,
+        "rayon_px": 140,
+        "hauteur_px": [
+          120,
+          160
+        ]
+      }
+    },
+    {
+      "id": "vautour",
+      "nom": "vautour fauve",
+      "plan": "decor",
+      "periode": "jour",
+      "sprite": {
+        "feuille": "sprites/vautour.png",
+        "cadre": [
+          32,
+          12
+        ],
+        "animations": {
+          "vol": {
+            "ligne": 0,
+            "frames": 2,
+            "fps": 1
+          }
+        }
+      },
+      "comportement": {
+        "type": "voler",
+        "vitesse": 0.18,
+        "rayon_px": 160,
+        "hauteur_px": [
+          130,
+          170
+        ]
+      }
+    },
+    {
+      "id": "poisson",
+      "nom": "truite",
+      "plan": "jeu",
+      "sprite": {
+        "feuille": "sprites/poissons/truite.png",
+        "cadre": [
+          24,
+          12
+        ],
+        "animations": {
+          "nage": {
+            "ligne": 0,
+            "frames": 4,
+            "fps": 6
+          }
+        }
+      },
+      "action": "pecher",
+      "libelle_action": "Pêcher la truite",
+      "duree_usage": 4.0,
+      "requiert": {
+        "technologie": "peche",
+        "etats": [
+          "en_apprentissage",
+          "maitrisee"
+        ],
+        "message": "Le poisson file entre les doigts. Il faudrait une pointe pour le harponner.",
+        "outil": "harpon",
+        "message_outil": "Il faut un harpon pour pêcher."
+      },
+      "ressource": {
+        "poisson_cru": 1
+      },
+      "evenement": "poisson_peche",
+      "epuisement": {
+        "apres_usages": 2,
+        "repousse_s": 240
+      },
+      "portee_action_px": 48,
+      "aquatique": {
+        "vitesse_px_s": 14,
+        "profondeur_px": [
+          3,
+          9
+        ]
+      }
+    },
+    {
+      "id": "loup",
+      "nom": "loup",
+      "plan": "jeu",
+      "sprite": {
+        "feuille": "sprites/loup.png",
+        "cadre": [
+          32,
+          20
+        ],
+        "animations": {
+          "idle": {
+            "ligne": 0,
+            "frames": 2,
+            "fps": 1
+          },
+          "marche": {
+            "ligne": 1,
+            "frames": 2,
+            "fps": 6
+          }
+        }
+      },
+      "comportement": {
+        "type": "errer",
+        "vitesse_px_s": 14,
+        "rayon_px": 90,
+        "pause_s": [
+          2.0,
+          5.0
+        ],
+        "predateur": {
+          "detection_px": 70,
+          "detection_nuit": 2.0,
+          "vitesse_traque_px_s": 48,
+          "morsure_px": 14,
+          "degats": 18,
+          "recharge_s": 1.6,
+          "peur_feu_px": 110,
+          "recul_s": 20,
+          "message_approche": "Un loup rôde et s'approche...",
+          "message_morsure": "%s est blessé par un loup !",
+          "cause": "un loup",
+          "message_effraye": "Le loup recule.",
+          "evenement": "attaque_predateur"
+        }
+      },
+      "action": "effrayer",
+      "libelle_action": "Effrayer (crier, agiter les bras)",
+      "duree_usage": 0.8,
+      "evenement": "predateur_effraye",
+      "portee_action_px": 60
+    },
+    {
+      "id": "ours",
+      "nom": "ours des cavernes",
+      "plan": "jeu",
+      "sprite": {
+        "feuille": "sprites/ours.png",
+        "cadre": [
+          40,
+          28
+        ],
+        "animations": {
+          "idle": {
+            "ligne": 0,
+            "frames": 2,
+            "fps": 1
+          },
+          "marche": {
+            "ligne": 1,
+            "frames": 2,
+            "fps": 6
+          }
+        }
+      },
+      "comportement": {
+        "type": "errer",
+        "vitesse_px_s": 8,
+        "rayon_px": 90,
+        "pause_s": [
+          2.0,
+          5.0
+        ],
+        "predateur": {
+          "detection_px": 60,
+          "detection_nuit": 1.3,
+          "vitesse_traque_px_s": 34,
+          "morsure_px": 14,
+          "degats": 35,
+          "recharge_s": 2.4,
+          "peur_feu_px": 110,
+          "recul_s": 25,
+          "message_approche": "Un ours des cavernes se dresse et charge !",
+          "message_morsure": "%s est blessé par un ours !",
+          "cause": "un ours",
+          "message_effraye": "Le ours des cavernes recule.",
+          "evenement": "attaque_predateur"
+        }
+      },
+      "action": "effrayer",
+      "libelle_action": "Effrayer (crier, agiter les bras)",
+      "duree_usage": 0.8,
+      "evenement": "predateur_effraye",
+      "portee_action_px": 60
+    },
+    {
+      "id": "lion_cavernes",
+      "nom": "lion des cavernes",
+      "plan": "jeu",
+      "sprite": {
+        "feuille": "sprites/lion_cavernes.png",
+        "cadre": [
+          40,
+          24
+        ],
+        "animations": {
+          "idle": {
+            "ligne": 0,
+            "frames": 2,
+            "fps": 1
+          },
+          "marche": {
+            "ligne": 1,
+            "frames": 2,
+            "fps": 6
+          }
+        }
+      },
+      "comportement": {
+        "type": "errer",
+        "vitesse_px_s": 10,
+        "rayon_px": 90,
+        "pause_s": [
+          2.0,
+          5.0
+        ],
+        "predateur": {
+          "detection_px": 90,
+          "detection_nuit": 1.6,
+          "vitesse_traque_px_s": 58,
+          "morsure_px": 14,
+          "degats": 30,
+          "recharge_s": 2.0,
+          "peur_feu_px": 110,
+          "recul_s": 25,
+          "message_approche": "Un lion des cavernes a repéré sa proie...",
+          "message_morsure": "%s est blessé par un lion !",
+          "cause": "un lion",
+          "message_effraye": "Le lion des cavernes recule.",
+          "evenement": "attaque_predateur"
+        }
+      },
+      "action": "effrayer",
+      "libelle_action": "Effrayer (crier, agiter les bras)",
+      "duree_usage": 0.8,
+      "evenement": "predateur_effraye",
+      "portee_action_px": 60
+    },
+    {
+      "id": "hyene",
+      "nom": "hyène",
+      "plan": "jeu",
+      "sprite": {
+        "feuille": "sprites/hyene.png",
+        "cadre": [
+          32,
+          24
+        ],
+        "animations": {
+          "idle": {
+            "ligne": 0,
+            "frames": 2,
+            "fps": 1
+          },
+          "marche": {
+            "ligne": 1,
+            "frames": 2,
+            "fps": 6
+          }
+        }
+      },
+      "comportement": {
+        "type": "errer",
+        "vitesse_px_s": 12,
+        "rayon_px": 90,
+        "pause_s": [
+          2.0,
+          5.0
+        ],
+        "predateur": {
+          "detection_px": 70,
+          "detection_nuit": 1.8,
+          "vitesse_traque_px_s": 46,
+          "morsure_px": 14,
+          "degats": 15,
+          "recharge_s": 1.4,
+          "peur_feu_px": 110,
+          "recul_s": 15,
+          "message_approche": "Une hyène ricane et approche...",
+          "message_morsure": "%s est blessé par une hyène !",
+          "cause": "une hyène",
+          "message_effraye": "La hyène recule.",
+          "evenement": "attaque_predateur"
+        }
+      },
+      "action": "effrayer",
+      "libelle_action": "Effrayer (crier, agiter les bras)",
+      "duree_usage": 0.8,
+      "evenement": "predateur_effraye",
+      "portee_action_px": 60
+    },
+    {
+      "id": "grotte",
+      "nom": "grotte",
+      "plan": "jeu",
+      "sprite": {
+        "feuille": "sprites/grotte.png",
+        "cadre": [
+          64,
+          48
+        ],
+        "animations": {
+          "idle": {
+            "ligne": 0,
+            "frames": 1,
+            "fps": 1
+          }
+        }
+      },
+      "action": "explorer",
+      "libelle_action": "Explorer la grotte",
+      "duree_usage": 3.0,
+      "evenement": "grotte_exploree",
+      "portee_action_px": 30,
+      "abri": {
+        "rayon_px": 30,
+        "froid_retire": 1,
+        "meteo": true,
+        "message": "À l'abri dans la grotte."
+      }
+    },
+    {
+      "id": "ocre_sol",
+      "nom": "ocre",
+      "plan": "jeu",
+      "sprite": {
+        "feuille": "sprites/ocre_sol.png",
+        "cadre": [
+          16,
+          8
+        ],
+        "animations": {
+          "idle": {
+            "ligne": 0,
+            "frames": 1,
+            "fps": 1
+          }
+        }
+      },
+      "action": "ramasser",
+      "libelle_action": "Ramasser l'ocre",
+      "duree_usage": 1.5,
+      "ressource": {
+        "ocre": 1
+      },
+      "evenement": "ocre_ramassee",
+      "epuisement": {
+        "apres_usages": 2,
+        "repousse_s": 600
+      }
+    },
+    {
+      "id": "renne",
+      "nom": "renne",
+      "plan": "jeu",
+      "sprite": {
+        "feuille": "sprites/renne.png",
+        "cadre": [
+          32,
+          28
+        ],
+        "animations": {
+          "idle": {
+            "ligne": 0,
+            "frames": 2,
+            "fps": 2
+          },
+          "marche": {
+            "ligne": 1,
+            "frames": 2,
+            "fps": 5
+          }
+        }
+      },
+      "comportement": {
+        "type": "errer",
+        "vitesse_px_s": 14,
+        "rayon_px": 80,
+        "pause_s": [
+          1.5,
+          4.0
+        ],
+        "craintif": {
+          "alerte_px": 110,
+          "fuite_px": 70,
+          "vitesse_fuite_px_s": 95,
+          "distance_fuite": 2.5
+        }
+      },
+      "action": "chasser",
+      "libelle_action": "Chasser le renne",
+      "duree_usage": 3.5,
+      "requiert": {
+        "debloque": "chasse_distance",
+        "message": "Trop grand et trop rapide : il faudrait l'atteindre de loin."
+      },
+      "ressource": {
+        "viande_crue": 3,
+        "peau": 1,
+        "os": 1
+      },
+      "evenement": "gros_gibier_chasse",
+      "epuisement": {
+        "apres_usages": 1
+      },
+      "portee_action_px": 96
+    },
+    {
+      "id": "mammouth",
+      "nom": "mammouth laineux",
+      "plan": "jeu",
+      "sprite": {
+        "feuille": "sprites/mammouth.png",
+        "cadre": [
+          48,
+          40
+        ],
+        "animations": {
+          "idle": {
+            "ligne": 0,
+            "frames": 2,
+            "fps": 2
+          },
+          "marche": {
+            "ligne": 1,
+            "frames": 2,
+            "fps": 5
+          }
+        }
+      },
+      "comportement": {
+        "type": "errer",
+        "vitesse_px_s": 8,
+        "rayon_px": 80,
+        "pause_s": [
+          1.5,
+          4.0
+        ],
+        "craintif": {
+          "alerte_px": 90,
+          "fuite_px": 50,
+          "vitesse_fuite_px_s": 45,
+          "distance_fuite": 2.5
+        }
+      },
+      "action": "chasser",
+      "libelle_action": "Chasser le mammouth laineux",
+      "duree_usage": 3.5,
+      "requiert": {
+        "debloque": "chasse_distance",
+        "message": "Trop grand et trop rapide : il faudrait l'atteindre de loin."
+      },
+      "ressource": {
+        "viande_crue": 8,
+        "peau": 2,
+        "os": 3
+      },
+      "evenement": "gros_gibier_chasse",
+      "epuisement": {
+        "apres_usages": 1
+      },
+      "portee_action_px": 96
+    },
+    {
+      "id": "buffle",
+      "nom": "buffle",
+      "plan": "jeu",
+      "sprite": {
+        "feuille": "sprites/buffle.png",
+        "cadre": [
+          40,
+          28
+        ],
+        "animations": {
+          "idle": {
+            "ligne": 0,
+            "frames": 2,
+            "fps": 2
+          },
+          "marche": {
+            "ligne": 1,
+            "frames": 2,
+            "fps": 5
+          }
+        }
+      },
+      "comportement": {
+        "type": "errer",
+        "vitesse_px_s": 10,
+        "rayon_px": 80,
+        "pause_s": [
+          1.5,
+          4.0
+        ],
+        "craintif": {
+          "alerte_px": 80,
+          "fuite_px": 40,
+          "vitesse_fuite_px_s": 60,
+          "distance_fuite": 2.5
+        }
+      },
+      "action": "chasser",
+      "libelle_action": "Chasser le buffle",
+      "duree_usage": 3.5,
+      "requiert": {
+        "debloque": "chasse_distance",
+        "message": "Trop grand et trop rapide : il faudrait l'atteindre de loin."
+      },
+      "ressource": {
+        "viande_crue": 5,
+        "peau": 1,
+        "os": 2
+      },
+      "evenement": "gros_gibier_chasse",
+      "epuisement": {
+        "apres_usages": 1
+      },
+      "portee_action_px": 96
+    },
+    {
+      "id": "goeland",
+      "nom": "goéland",
+      "plan": "decor",
+      "periode": "jour",
+      "sprite": {
+        "feuille": "sprites/goeland.png",
+        "cadre": [
+          16,
+          12
+        ],
+        "animations": {
+          "idle": {
+            "ligne": 0,
+            "frames": 2,
+            "fps": 2
+          },
+          "marche": {
+            "ligne": 1,
+            "frames": 2,
+            "fps": 6
+          },
+          "vol": {
+            "ligne": 2,
+            "frames": 2,
+            "fps": 6
+          }
+        }
+      },
+      "comportement": {
+        "type": "errer",
+        "vitesse_px_s": 10,
+        "rayon_px": 40,
+        "pause_s": [
+          1.0,
+          3.0
+        ],
+        "craintif": {
+          "envol": true,
+          "alerte_px": 70,
+          "fuite_px": 44,
+          "vitesse_fuite_px_s": 70,
+          "cache_s": 20,
+          "plafond_px": 140
+        }
+      }
+    },
+    {
+      "id": "moules",
+      "nom": "rocher à moules",
+      "plan": "jeu",
+      "sprite": {
+        "feuille": "sprites/moules.png",
+        "cadre": [
+          24,
+          12
+        ],
+        "animations": {
+          "idle": {
+            "ligne": 0,
+            "frames": 1,
+            "fps": 1
+          }
+        }
+      },
+      "action": "ramasser",
+      "libelle_action": "Détacher des moules",
+      "duree_usage": 2.0,
+      "ressource": {
+        "coquillages": 2
+      },
+      "evenement": "coquillages_ramasses",
+      "requiert": {
+        "debloque": "abattre",
+        "message": "Elles tiennent trop fort : il faudrait un éclat tranchant."
+      },
+      "epuisement": {
+        "apres_usages": 2,
+        "repousse_s": 400
+      }
+    },
+    {
+      "id": "poisson_saumon",
+      "nom": "saumon",
+      "plan": "jeu",
+      "sprite": {
+        "feuille": "sprites/poissons/saumon.png",
+        "cadre": [
+          24,
+          12
+        ],
+        "animations": {
+          "nage": {
+            "ligne": 0,
+            "frames": 4,
+            "fps": 6
+          }
+        }
+      },
+      "action": "pecher",
+      "libelle_action": "Pêcher le saumon",
+      "duree_usage": 4.0,
+      "requiert": {
+        "technologie": "peche",
+        "etats": [
+          "en_apprentissage",
+          "maitrisee"
+        ],
+        "message": "Le poisson file entre les doigts. Il faudrait une pointe pour le harponner.",
+        "outil": "harpon",
+        "message_outil": "Il faut un harpon pour pêcher."
+      },
+      "ressource": {
+        "poisson_cru": 2
+      },
+      "evenement": "poisson_peche",
+      "epuisement": {
+        "apres_usages": 2,
+        "repousse_s": 240
+      },
+      "portee_action_px": 48,
+      "aquatique": {
+        "vitesse_px_s": 18,
+        "profondeur_px": [
+          3,
+          9
+        ]
+      }
+    },
+    {
+      "id": "poisson_brochet",
+      "nom": "brochet",
+      "plan": "jeu",
+      "sprite": {
+        "feuille": "sprites/poissons/brochet.png",
+        "cadre": [
+          24,
+          12
+        ],
+        "animations": {
+          "nage": {
+            "ligne": 0,
+            "frames": 4,
+            "fps": 6
+          }
+        }
+      },
+      "action": "pecher",
+      "libelle_action": "Pêcher le brochet",
+      "duree_usage": 4.0,
+      "requiert": {
+        "technologie": "peche",
+        "etats": [
+          "en_apprentissage",
+          "maitrisee"
+        ],
+        "message": "Le poisson file entre les doigts. Il faudrait une pointe pour le harponner.",
+        "outil": "harpon",
+        "message_outil": "Il faut un harpon pour pêcher."
+      },
+      "ressource": {
+        "poisson_cru": 2
+      },
+      "evenement": "poisson_peche",
+      "epuisement": {
+        "apres_usages": 2,
+        "repousse_s": 240
+      },
+      "portee_action_px": 48,
+      "aquatique": {
+        "vitesse_px_s": 10,
+        "profondeur_px": [
+          3,
+          9
+        ]
+      }
+    },
+    {
+      "id": "poisson_carpe",
+      "nom": "carpe",
+      "plan": "jeu",
+      "sprite": {
+        "feuille": "sprites/poissons/carpe.png",
+        "cadre": [
+          24,
+          12
+        ],
+        "animations": {
+          "nage": {
+            "ligne": 0,
+            "frames": 4,
+            "fps": 6
+          }
+        }
+      },
+      "action": "pecher",
+      "libelle_action": "Pêcher la carpe",
+      "duree_usage": 4.0,
+      "requiert": {
+        "technologie": "peche",
+        "etats": [
+          "en_apprentissage",
+          "maitrisee"
+        ],
+        "message": "Le poisson file entre les doigts. Il faudrait une pointe pour le harponner.",
+        "outil": "harpon",
+        "message_outil": "Il faut un harpon pour pêcher."
+      },
+      "ressource": {
+        "poisson_cru": 2
+      },
+      "evenement": "poisson_peche",
+      "epuisement": {
+        "apres_usages": 2,
+        "repousse_s": 240
+      },
+      "portee_action_px": 48,
+      "aquatique": {
+        "vitesse_px_s": 6,
+        "profondeur_px": [
+          3,
+          9
+        ]
+      }
+    },
+    {
+      "id": "poisson_tanche",
+      "nom": "tanche",
+      "plan": "jeu",
+      "sprite": {
+        "feuille": "sprites/poissons/tanche.png",
+        "cadre": [
+          24,
+          12
+        ],
+        "animations": {
+          "nage": {
+            "ligne": 0,
+            "frames": 4,
+            "fps": 6
+          }
+        }
+      },
+      "action": "pecher",
+      "libelle_action": "Pêcher la tanche",
+      "duree_usage": 4.0,
+      "requiert": {
+        "technologie": "peche",
+        "etats": [
+          "en_apprentissage",
+          "maitrisee"
+        ],
+        "message": "Le poisson file entre les doigts. Il faudrait une pointe pour le harponner.",
+        "outil": "harpon",
+        "message_outil": "Il faut un harpon pour pêcher."
+      },
+      "ressource": {
+        "poisson_cru": 1
+      },
+      "evenement": "poisson_peche",
+      "epuisement": {
+        "apres_usages": 2,
+        "repousse_s": 240
+      },
+      "portee_action_px": 48,
+      "aquatique": {
+        "vitesse_px_s": 5,
+        "profondeur_px": [
+          3,
+          9
+        ]
+      }
+    },
+    {
+      "id": "poisson_bar",
+      "nom": "bar",
+      "plan": "jeu",
+      "sprite": {
+        "feuille": "sprites/poissons/bar.png",
+        "cadre": [
+          24,
+          12
+        ],
+        "animations": {
+          "nage": {
+            "ligne": 0,
+            "frames": 4,
+            "fps": 6
+          }
+        }
+      },
+      "action": "pecher",
+      "libelle_action": "Pêcher le bar",
+      "duree_usage": 4.0,
+      "requiert": {
+        "technologie": "peche",
+        "etats": [
+          "en_apprentissage",
+          "maitrisee"
+        ],
+        "message": "Le poisson file entre les doigts. Il faudrait une pointe pour le harponner.",
+        "outil": "harpon",
+        "message_outil": "Il faut un harpon pour pêcher."
+      },
+      "ressource": {
+        "poisson_cru": 2
+      },
+      "evenement": "poisson_peche",
+      "epuisement": {
+        "apres_usages": 2,
+        "repousse_s": 240
+      },
+      "portee_action_px": 48,
+      "aquatique": {
+        "vitesse_px_s": 14,
+        "profondeur_px": [
+          3,
+          9
+        ]
+      }
+    },
+    {
+      "id": "poisson_maquereau",
+      "nom": "maquereau",
+      "plan": "jeu",
+      "sprite": {
+        "feuille": "sprites/poissons/maquereau.png",
+        "cadre": [
+          24,
+          12
+        ],
+        "animations": {
+          "nage": {
+            "ligne": 0,
+            "frames": 4,
+            "fps": 6
+          }
+        }
+      },
+      "action": "pecher",
+      "libelle_action": "Pêcher le maquereau",
+      "duree_usage": 4.0,
+      "requiert": {
+        "technologie": "peche",
+        "etats": [
+          "en_apprentissage",
+          "maitrisee"
+        ],
+        "message": "Le poisson file entre les doigts. Il faudrait une pointe pour le harponner.",
+        "outil": "harpon",
+        "message_outil": "Il faut un harpon pour pêcher."
+      },
+      "ressource": {
+        "poisson_cru": 1
+      },
+      "evenement": "poisson_peche",
+      "epuisement": {
+        "apres_usages": 2,
+        "repousse_s": 240
+      },
+      "portee_action_px": 48,
+      "aquatique": {
+        "vitesse_px_s": 20,
+        "profondeur_px": [
+          3,
+          9
+        ]
+      }
+    },
+    {
+      "id": "poisson_dorade",
+      "nom": "dorade",
+      "plan": "jeu",
+      "sprite": {
+        "feuille": "sprites/poissons/dorade.png",
+        "cadre": [
+          24,
+          12
+        ],
+        "animations": {
+          "nage": {
+            "ligne": 0,
+            "frames": 4,
+            "fps": 6
+          }
+        }
+      },
+      "action": "pecher",
+      "libelle_action": "Pêcher la dorade",
+      "duree_usage": 4.0,
+      "requiert": {
+        "technologie": "peche",
+        "etats": [
+          "en_apprentissage",
+          "maitrisee"
+        ],
+        "message": "Le poisson file entre les doigts. Il faudrait une pointe pour le harponner.",
+        "outil": "harpon",
+        "message_outil": "Il faut un harpon pour pêcher."
+      },
+      "ressource": {
+        "poisson_cru": 1
+      },
+      "evenement": "poisson_peche",
+      "epuisement": {
+        "apres_usages": 2,
+        "repousse_s": 240
+      },
+      "portee_action_px": 48,
+      "aquatique": {
+        "vitesse_px_s": 10,
+        "profondeur_px": [
+          3,
+          9
+        ]
+      }
+    }
+  ],
+  "personnage": {
+    "sprite": {
+      "feuille": "sprites/humain.png",
+      "cadre": [
+        32,
+        32
+      ],
+      "animations": {
+        "idle": {
+          "ligne": 0,
+          "frames": 2,
+          "fps": 2
+        },
+        "marche": {
+          "ligne": 1,
+          "frames": 6,
+          "fps": 10
+        },
+        "action": {
+          "ligne": 2,
+          "frames": 3,
+          "fps": 6
+        }
+      }
+    },
+    "vitesse_px_s": 56,
+    "portee_action_px": 22,
+    "autonome": {
+      "vitesse_facteur": 0.8
+    }
+  }
+}

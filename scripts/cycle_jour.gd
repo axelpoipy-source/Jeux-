@@ -1,0 +1,175 @@
+extends Node2D
+## Cycle du temps : jour et nuit (teinte ambiante, étoiles, lucioles près de l'eau) et
+## saisons (échange de couleurs de la palette sur les plantes et le sol, par un shader).
+## Réglages : data/ambiance/ et data/saisons.json ; l'heure vient d'Etat (temps de jeu).
+
+const ShaderSaison := preload("res://assets/shaders/saison.gdshader")
+
+var monde: Node
+var _modulation: CanvasModulate
+var _etoiles: Sprite2D
+var _cycle: Array = []
+var _lucioles: Dictionary = {}
+var _etait_nuit := false
+var _ambiance: Dictionary = {}
+var materiau_saison: ShaderMaterial
+var _saison_id := ""
+var teinte_meteo := Color.WHITE   # réglée par la météo (ciel couvert)
+var eclair := 0.0                 # éclair d'orage, 0..1
+var vent := 0.0                   # réglé par la météo : < 0 vers la gauche, > 0 vers la droite
+var _materiaux_vent: Dictionary = {}   # souplesse -> ShaderMaterial (mêmes couleurs de saison)
+
+
+func configurer(m: Node, ambiance: Dictionary, modulation: CanvasModulate, etoiles: Sprite2D) -> void:
+	monde = m
+	_ambiance = ambiance
+	_cycle = ambiance.get("cycle", [])
+	_lucioles = ambiance.get("lucioles", {})
+	_modulation = modulation
+	_etoiles = etoiles
+	z_index = 6
+	materiau_saison = ShaderMaterial.new()
+	materiau_saison.shader = ShaderSaison
+	var zones: Array = monde.zones_chaudes().slice(0, 8)
+	var zv := PackedVector2Array(zones)
+	while zv.size() < 8:
+		zv.append(Vector2(-1, -1))
+	materiau_saison.set_shader_parameter("zones", zv)
+	materiau_saison.set_shader_parameter("nz", zones.size())
+	_saison_id = Etat.saison().get("id", "")
+	_appliquer()
+
+
+## Pose le matériau de saison sur un nœud ; ses descendants l'héritent. Un nœud marqué
+## « souplesse » (plantes) reçoit un matériau qui le fait aussi plier au vent.
+func teinter(n: Node) -> void:
+	if n is CanvasItem:
+		n.material = materiau_saison
+	for c in n.get_children():
+		_heriter(c)
+
+
+func _heriter(n: Node) -> void:
+	if n is CanvasItem:
+		var s := float(n.get_meta("souplesse", 0.0))
+		if s > 0.0:
+			n.material = materiau_vent(s)
+		else:
+			n.use_parent_material = true
+	for c in n.get_children():
+		_heriter(c)
+
+
+func materiau_vent(s: float) -> ShaderMaterial:
+	if not _materiaux_vent.has(s):
+		var m: ShaderMaterial = materiau_saison.duplicate()
+		m.set_shader_parameter("souplesse", s)
+		_materiaux_vent[s] = m
+	return _materiaux_vent[s]
+
+
+func _param(nom: String, valeur) -> void:
+	materiau_saison.set_shader_parameter(nom, valeur)
+	for s in _materiaux_vent:
+		_materiaux_vent[s].set_shader_parameter(nom, valeur)
+
+
+func _regler_saison() -> void:
+	var s := Etat.saison()
+	if s.is_empty():
+		return
+	if s["id"] != _saison_id:
+		_saison_id = s["id"]
+		if Etat.en_cours and Etat.temps_jeu > 1.0:
+			Etat.dire(s.get("message", s["nom"]))
+		Etat.signaler("saison_" + s["id"])
+	var av := Etat.avancement_saison()
+	var regle: Dictionary = s
+	var force := av
+	if s.get("couleurs", {}).is_empty() and av < 1.0:
+		regle = Etat.saison_precedente()  # on efface doucement la saison passée
+		force = 1.0 - av
+	var cs: Dictionary = regle.get("couleurs", {})
+	var chaud: Dictionary = regle.get("couleurs_chaud", {})
+	var src := PackedColorArray()
+	var dst := PackedColorArray()
+	var dch := PackedColorArray()
+	for k in cs:
+		src.append(Donnees.couleur(k))
+		dst.append(Donnees.couleur(cs[k]))
+		dch.append(Donnees.couleur(chaud.get(k, k)))
+	var n := src.size()
+	while src.size() < 8:
+		src.append(Color.BLACK)
+		dst.append(Color.BLACK)
+		dch.append(Color.BLACK)
+	_param("n", n)
+	_param("src", src)
+	_param("dst", dst)
+	_param("dst_chaud", dch)
+	_param("force", force)
+
+
+## État du ciel à une heure donnée (0..1) : {teinte: Color, etoiles: float}.
+func ciel_a(h: float) -> Dictionary:
+	if _cycle.is_empty():
+		return {"teinte": Color.WHITE, "etoiles": 0.0}
+	for i in range(_cycle.size() - 1):
+		var a: Dictionary = _cycle[i]
+		var b: Dictionary = _cycle[i + 1]
+		if h >= float(a["heure"]) and h <= float(b["heure"]):
+			var t: float = (h - float(a["heure"])) / max(0.0001, float(b["heure"]) - float(a["heure"]))
+			return {
+				"teinte": Color.html("#" + a["teinte"]).lerp(Color.html("#" + b["teinte"]), t),
+				"etoiles": lerp(float(a["etoiles"]), float(b["etoiles"]), t),
+			}
+	return {"teinte": Color.html("#" + _cycle[-1]["teinte"]), "etoiles": float(_cycle[-1]["etoiles"])}
+
+
+func _process(_delta: float) -> void:
+	_appliquer()
+	queue_redraw()
+
+
+func _appliquer() -> void:
+	if materiau_saison:
+		_regler_saison()
+		_param("vent", vent)
+	var c := ciel_a(Etat.heure())
+	if _modulation:
+		var teinte: Color = c["teinte"] * teinte_meteo
+		_modulation.color = teinte.lerp(Color(1.5, 1.5, 1.6), eclair)
+	if _etoiles:
+		# les nuages cachent les étoiles
+		_etoiles.modulate.a = c["etoiles"] * teinte_meteo.v
+	var nuit := Etat.est_nuit()
+	if nuit != _etait_nuit:
+		_etait_nuit = nuit
+		var msg: Dictionary = _ambiance.get("messages", {})
+		if Etat.en_cours and Etat.temps_jeu > 1.0:
+			Etat.dire(msg.get("crepuscule" if nuit else "aube", ""))
+		Etat.signaler("nuit_tombee" if nuit else "aube_levee")
+
+
+## Lucioles : quelques points qui clignotent au-dessus de l'eau, seulement la nuit.
+func _draw() -> void:
+	if _lucioles.is_empty() or monde == null:
+		return
+	var force: float = ciel_a(Etat.heure())["etoiles"]
+	if force < float(_lucioles.get("seuil_nuit", 0.5)):
+		return
+	var couleurs: Array = _lucioles.get("couleurs", ["vegetation_4"])
+	var t: float = Etat.temps_jeu
+	var r := float(_lucioles.get("rayon_px", 60))
+	var hmin := float(_lucioles["hauteur_px"][0])
+	var hmax := float(_lucioles["hauteur_px"][1])
+	for o in monde.tous_les_objets():
+		if not is_instance_valid(o) or o.def.get("id", "") != "point_eau":
+			continue
+		for k in int(_lucioles.get("par_point_eau", 6)):
+			var g := hash([monde.desc["graine"], int(o.position.x), k])
+			var phase := float(g % 1000) / 1000.0 * TAU
+			var x: float = o.position.x + sin(t * 0.4 + phase) * r * (0.4 + 0.6 * float(g % 7) / 7.0)
+			var y: float = monde.hauteur_sol(x) - lerp(hmin, hmax, 0.5 + 0.5 * sin(t * 0.7 + phase * 2.0))
+			if sin(t * 3.0 + phase * 3.0) > -0.2:
+				draw_rect(Rect2(round(x), round(y), 1, 1), Donnees.couleur(couleurs[k % couleurs.size()]))

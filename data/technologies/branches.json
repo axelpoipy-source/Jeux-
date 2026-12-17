@@ -1,0 +1,67 @@
+{
+  "note": "Branches de l'arbre des savoirs : nom, pictogramme dans les bulles, couleur de la bulle maîtrisée. Les bulles se placent d'après les prérequis (premier prérequis = branche mère). Les âges (onglets de l'arbre) suivent docs/chronologie.md ; un âge s'ouvre quand une de ses technologies sort de l'ombre.",
+  "branches": {
+    "outils": {
+      "nom": "Outils",
+      "picto": "ui/branche_outils.png",
+      "couleur": "pierre_1"
+    },
+    "feu": {
+      "nom": "Feu",
+      "picto": "ui/branche_feu.png",
+      "couleur": "terre_2"
+    },
+    "vetements": {
+      "nom": "Vêtements",
+      "picto": "ui/branche_vetements.png",
+      "couleur": "terre_3"
+    },
+    "chasse": {
+      "nom": "Chasse et pêche",
+      "picto": "ui/branche_chasse.png",
+      "couleur": "vegetation_2"
+    },
+    "art": {
+      "nom": "Art et croyances",
+      "picto": "ui/branche_art.png",
+      "couleur": "fruit_1"
+    }
+  },
+  "ages": [
+    {
+      "id": "prehistoire",
+      "nom": "Préhistoire",
+      "court": "Préhist."
+    },
+    {
+      "id": "antiquite",
+      "nom": "Antiquité",
+      "court": "Antiq.",
+      "entree": "Bronze"
+    },
+    {
+      "id": "ages_intermediaires",
+      "nom": "Âges intermédiaires",
+      "court": "Médiév.",
+      "entree": "Imprimerie à caractères mobiles"
+    },
+    {
+      "id": "industriel",
+      "nom": "Révolution industrielle",
+      "court": "Indus.",
+      "entree": "Machine à vapeur"
+    },
+    {
+      "id": "moderne",
+      "nom": "Ère moderne",
+      "court": "Moderne",
+      "entree": "Électricité distribuée"
+    },
+    {
+      "id": "futurisme",
+      "nom": "Futurisme",
+      "court": "Futur",
+      "entree": "Fusée orbitale réutilisable"
+    }
+  ]
+}

@@ -1,0 +1,57 @@
+extends SceneTree
+## Validation visuelle automatique des assets (CLAUDE.md §6) :
+## dimensions sur la grille de 4 px, couleurs dans la palette de l'âge, fond transparent
+## (aucun pixel semi-transparent), couleurs du feu réservées aux assets autorisés.
+## Usage : godot --headless --path . -s tests/test_assets.gd
+
+var erreurs := []
+
+
+func _initialize() -> void:
+	var f := FileAccess.open("res://data/palettes/prehistoire.json", FileAccess.READ)
+	var pal: Dictionary = JSON.parse_string(f.get_as_text())
+	var autorisees := {}
+	var feu := {}
+	for nom in pal["couleurs"]:
+		var c: String = pal["couleurs"][nom].to_lower()
+		autorisees[c] = true
+		if nom in pal["reservees_feu"]:
+			feu[c] = true
+	var n := 0
+	for chemin: String in _lister("res://assets"):
+		n += 1
+		var rel: String = chemin.trim_prefix("res://assets/")
+		var img := Image.load_from_file(ProjectSettings.globalize_path(chemin))
+		if img.get_width() % 4 != 0 or (img.get_height() % 4 != 0 and not rel.begins_with("backgrounds/")):
+			erreurs.append("%s : %dx%d hors grille de 4 px" % [rel, img.get_width(), img.get_height()])
+		img.convert(Image.FORMAT_RGBA8)
+		var vues := {}
+		for y in img.get_height():
+			for x in img.get_width():
+				var c := img.get_pixel(x, y)
+				if c.a8 == 0:
+					continue
+				if c.a8 != 255:
+					erreurs.append("%s : pixel semi-transparent en %d,%d" % [rel, x, y])
+					break
+				vues[c.to_html(false)] = true
+		for c in vues:
+			if not autorisees.has(c):
+				erreurs.append("%s : couleur #%s hors palette" % [rel, c])
+			elif feu.has(c) and not (rel in pal["assets_feu_autorises"]):
+				erreurs.append("%s : couleur du feu #%s interdite ici" % [rel, c])
+	for e in erreurs:
+		print("ÉCHEC " + e)
+	print("%d assets vérifiés, %d erreur(s)." % [n, erreurs.size()])
+	quit(1 if erreurs.size() > 0 else 0)
+
+
+func _lister(dossier: String) -> Array:
+	var res := []
+	var dir := DirAccess.open(dossier)
+	for sous in dir.get_directories():
+		res.append_array(_lister(dossier + "/" + sous))
+	for fichier in dir.get_files():
+		if fichier.ends_with(".png"):
+			res.append(dossier + "/" + fichier)
+	return res

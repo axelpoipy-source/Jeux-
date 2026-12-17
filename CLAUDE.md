@@ -1,0 +1,85 @@
+# CLAUDE.md — L'Aube des Âges
+
+Contexte et conventions pour Claude Code. À lire en entier avant toute modification du projet.
+
+## 1. Le projet en bref
+
+- Jeu de gestion 2D pixel art, vue de côté, où une civilisation évolue de la préhistoire à l'ère futuriste.
+- Moteur : Godot 4. Cibles : PC (Steam, itch.io), Android (Play Store), export navigateur pour les démos. Objectif : un jeu commercialisable.
+- Contrôles : tout se joue au pointeur (toucher ou souris : toucher un objet y envoie le personnage et déclenche l'action), le clavier est un raccourci sur PC. L'interface reste lisible sur un téléphone en paysage.
+- Temps réel avec pause. Survie exigeante : la colonie peut être anéantie, défaite façon roguelite (repartir de zéro).
+- Différenciateur : l'arbre de technologie est masqué. Quatre états par technologie : cachée, éclairée, en apprentissage, maîtrisée. La maîtrise passe par des objectifs concrets d'apprentissage (produire un lot, réussir un essai, construire un prototype) et ouvre une fiche de savoir expliquant la science réelle derrière la découverte.
+- Population : départ à un seul humain, tribu formée par rencontres en exploration puis naissances. Besoins : eau potable, alimentation variée, santé, puis confort, bonheur, sécurité, intelligence générale.
+- Nomadisme en trois niveaux (itinérant, semi-nomade, sédentaire), débloqué par technologies ; la poterie est le pivot de la sédentarisation.
+- Passage d'âge en pont de trois étapes : technologie clé de l'âge courant (ex. poterie) → matériau trouvé en exploration (ex. filon de cuivre) → technologie d'entrée de l'âge suivant maîtrisée (ex. bronze).
+- Méta-progression : fragments de savoir ; les technologies maîtrisées dans une tentative reprennent leur apprentissage un cran plus loin dans la suivante.
+- Victoire : coloniser d'autres planètes à l'ère futuriste.
+
+## 2. Documents de référence
+
+- `docs/gdd.md` : GDD complet, source de vérité pour les mécaniques.
+- `docs/chronologie.md` : chronologie technique réelle, base du contenu par âge.
+- `docs/arbre-prehistoire.md` : les 16 technologies de la préhistoire (déclencheurs, prérequis, apprentissages, fiches de savoir, effets), pont vers le bronze.
+- `docs/direction-artistique.md` : palettes par âge, banque de fonds assemblables, éléments préfabriqués et règle du plan d'interaction, monde réactif.
+- `docs/plan-developpement.md` : phases, priorités, critères de fin.
+- `docs/bibliotheque.md` : bibliothèque d'éléments (arbres, rochers, herbes…) où piocher pour peupler les mondes.
+
+En cas de contradiction entre le code et ces documents, les documents gagnent ; signaler la contradiction plutôt que de choisir en silence.
+
+## 3. Arborescence du projet
+
+```
+project.godot
+CLAUDE.md
+docs/            # documents de conception (liste ci-dessus)
+scenes/          # scènes Godot, une par système, noms en snake_case
+scripts/         # GDScript, un script par scène système, snake_case
+data/            # tout le contenu de jeu en JSON, jamais dans le code
+assets/
+  sprites/       # personnages, objets préfabriqués interactifs
+  props/         # éléments décoratifs et traces persistantes
+  backgrounds/   # segments de la banque de fonds
+  tiles/         # variantes de tuiles de sol
+  ui/            # éléments d'interface
+  audio/
+tests/           # scripts de validation du seed et des données
+```
+
+## 4. Règles de contenu : data-driven strict
+
+- L'arbre technologique, les objets interactifs, les segments de fonds, les points d'ancrage, les événements et les fiches de savoir sont décrits dans `data/` en JSON. Ajouter du contenu ne doit jamais demander de modifier du code.
+- Un objet interactif déclare : identifiant, sprite, plan, action (ramasser, cueillir, abattre, chasser, explorer), ressource produite, temps d'usage, épuisement et repousse éventuelle, animations.
+- Un segment de fonds déclare : biome, couche de parallaxe, largeur (480 px, 15 tuiles de 32 px), variantes de bords gauche et droit compatibles, biomes voisins autorisés, points d'ancrage (positions où poser des éléments préfabriqués).
+- Une technologie déclare : identifiant, branche, âge, prérequis, déclencheur d'éclairement, coût et durée d'apprentissage, objectifs concrets, effets, fiche de savoir.
+
+## 5. Règles de monde et de génération
+
+- Tout ce qui est généré découle du seed. Aucun appel à l'aléatoire sans graine enregistrée : utiliser un RNG dérivé du seed, jamais `randf()` nu.
+- Le monde latéral est composé de segments de fonds assemblés aléatoirement avec liaisons cohérentes (bords compatibles ou brume masquant la jointure), par-dessus lesquels la bande de sol suit une carte de hauteur par biome : plat en plaine, ondulé sur 3 à 5 segments pour les collines, raide avec cols pour les montagnes.
+- Le bruit de terrain utilise FastNoiseLite, paramétré par le seed.
+- Un script dans `tests/` valide chaque seed : accessibilité du gué, présence des lieux clés, respect des distances entre lieux clés.
+
+## 6. Règles de rendu et d'assets
+
+- Pixels nets : échelle entière (x3 ou x4), jamais d'interpolation.
+- Palette par âge, définie dans la direction artistique. L'orange vif est réservé au feu : aucun autre élément du décor ne l'utilise.
+- La règle du plan d'interaction : un élément non interactif va en fond (deuxième plan ou premier plan de cadrage, sans collision) ; un élément interactif est posé sur la couche de jeu avec collision et logique. Un même asset existe en version décorative (silhouette désaturée) et interactive (couleurs pleines, lueur de sélection).
+- Animations en trois niveaux de vie : statique, boucle légère (2-3 frames), animé à états déclenchés par le jeu (idle, marche, fuite, action).
+- Le monde réactif : chaque événement et chaque technologie maîtrisée laisse une trace persistante (prop ou tuile altérée avec durée de vie, fondu à l'effacement). Un seul système générique gère traces, props et fondus.
+- Les nouveaux assets passent la validation visuelle (grille stricte, palette de l'âge, fond transparent) avant intégration.
+
+## 7. Interdits
+
+- Pas de logique de jeu (technologies, recettes, événements, objets) codée en dur dans GDScript.
+- Pas d'aléatoire sans seed ni de seed non sauvegardée.
+- Pas de tuile, sprite ou couleur hors palette d'âge.
+- Pas de système parallèle pour les traces persistantes, les fiches de savoir ou l'assemblage des fonds : étendre le système générique existant.
+- Pas de refonte visuelle ou d'architecture sans en discuter d'abord : proposer, ne pas imposer.
+- Pas de dépendance nouvelle (addon Godot, plugin) sans justification écrite.
+
+## 8. Façon de travailler
+
+- Livrer des tranches verticales jouables en fin de chaque étape, conformément au plan de développement ; ne pas ouvrir un nouveau chantier avant que le précédent soit jouable.
+- Travailler par petites modifications testables, commiter avec des messages décrivant l'effet de jeu.
+- Après chaque livraison, indiquer : ce qui est jouable, ce qui reste approximatif, les décisions à prendre.
+- Consigner toute approximation volontaire dans `docs/dette.md` plutôt que de la laisser invisible.
