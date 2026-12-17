@@ -9,6 +9,11 @@
       "sprite": "props/front_taille.png",
       "duree_s": 0,
       "fondu_s": 3
+    },
+    "tessons": {
+      "sprite": "props/tessons.png",
+      "duree_s": 0,
+      "fondu_s": 2
     }
   }
 }

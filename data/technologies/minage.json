@@ -136,6 +136,47 @@
       },
       "fiche_savoir": "fiches/puits_silex.md",
       "il_y_a_ans": 6500
+    },
+    {
+      "id": "poterie",
+      "nom": "Poterie",
+      "age": "prehistoire",
+      "branche": "feu",
+      "etats": [
+        "cachee",
+        "eclairee",
+        "en_apprentissage",
+        "maitrisee"
+      ],
+      "eclairee_par": "argile_ramassee",
+      "message_eclairement": "L'argile mouillée garde la forme des doigts. Et si le feu la durcissait ?",
+      "prerequis": [
+        "maitrise_feu"
+      ],
+      "apprentissage": {
+        "cout": {
+          "argile": 3,
+          "bois": 4
+        },
+        "temps_chercheur": 90,
+        "objectifs": [
+          {
+            "id": "cuire_pots",
+            "libelle": "Cuire un lot de 3 pots au feu",
+            "evenement": "pot_cuit",
+            "quantite": 3
+          }
+        ]
+      },
+      "effets": {
+        "debloque": [
+          "poterie"
+        ],
+        "modificateurs": {},
+        "trace": "tessons"
+      },
+      "fiche_savoir": "fiches/poterie.md",
+      "il_y_a_ans": 20000
     }
   ],
   "note": "Dates : broyage de l'ocre, atelier de Blombos (Afrique du Sud) il y a environ 100 000 ans ; plus ancienne mine connue, Lion Cavern (Eswatini), hématite, il y a environ 43 000 ans ; minières à silex néolithiques (Spiennes, Belgique) vers 4400 avant notre ère, creusées au pic en bois de cerf."

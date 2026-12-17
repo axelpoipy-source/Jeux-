@@ -78,6 +78,27 @@
         ]
       },
       "evenement": "gravats_laves"
+    },
+    {
+      "id": "cuire_pot",
+      "nom": "Cuire un pot d'argile",
+      "cout": {
+        "argile": 2,
+        "bois": 1
+      },
+      "produit": {
+        "pot": 1
+      },
+      "duree": 5.0,
+      "pres_de": "feu_camp",
+      "requiert": {
+        "technologie": "poterie",
+        "etats": [
+          "en_apprentissage",
+          "maitrisee"
+        ]
+      },
+      "evenement": "pot_cuit"
     }
   ]
 }

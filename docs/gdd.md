@@ -223,7 +223,7 @@ Faune clairsemée : chaque règle de peuplement a une « chance » de s'applique
 
 ## Minage et outils (demande d'Axel, 17/12)
 
-Trois roches à casser, d'aspect naturel : le gros bloc de pierre (plaines, collines, désert, toundra), le bloc de craie (plaines, collines) et le flanc de montagne (crête des collines). Chaque roche tire de la graine du monde son gisement : stérile, ou veinée d'un minerai (ocre dans la pierre, rognons de silex dans la craie) avec une teneur. Une veine riche se voit nettement, une veine pauvre à peine, une roche stérile pas du tout. Chaque coup détache de la pierre et du minerai ; la roche s'entame en étapes visibles (3 pour un bloc, 4 pour un flanc), puis laisse des éboulis (bloc) ou un front de taille permanent (flanc).
+Dix roches à casser, d'aspect naturel et toutes différentes (contrôle anti-doublons dans `outils/generer_minage.py`) : quatre blocs (granite moucheté, dalle de grès litée, pilier de basalte en prismes, calcaire anguleux à cupules), trois craies (bloc, motte, éboulis) et trois flancs de montagne (granite, falaise de basalte, banc de grès). Chaque pierre a ses biomes et ses minerais possibles. Chaque roche tire de la graine du monde son gisement : stérile, ou veinée d'un minerai (ocre dans la pierre, rognons de silex dans la craie) avec une teneur. Une veine riche se voit nettement, une veine pauvre à peine, une roche stérile pas du tout. Chaque coup détache de la pierre et du minerai ; la roche s'entame en étapes visibles (3 pour un bloc, 4 pour un flanc), puis laisse des éboulis (bloc) ou un front de taille permanent (flanc).
 
 Rendement selon l'outil (le meilleur outil en stock sert, `data/minage.json`) :
 
@@ -234,7 +234,13 @@ Rendement selon l'outil (le meilleur outil en stock sert, `data/minage.json`) :
 | Pic de pierre | Extraction minière (43 ka) | 70 % | 70 % | 30 % | × 1,25 |
 | Pic en bois de cerf | Minières à silex (6,5 ka) | 90 % | 90 % | 12 % | × 1 |
 
-Une veine plus pauvre que ce que l'outil sait séparer part avec les gravats. La première perte éclaire « Broyage et lavage de l'ocre » (100 ka) : tant qu'il est en apprentissage ou maîtrisé, les veines d'ocre pauvres donnent des gravats d'ocre, que l'on broie et lave au bord de l'eau (3 gravats → 1 ocre). Le silex n'a pas de procédé : seul un meilleur outil récupère les petits rognons. Les bois de cerf tombés se ramassent en forêt et dans la toundra. Ajouter une roche, un minerai, un outil ou un procédé ne demande que du JSON (`data/objets/minage.json`, `data/minage.json`, `data/recettes/minage.json`, `data/technologies/minage.json`).
+Une veine plus pauvre que ce que l'outil sait séparer part avec les gravats. La première perte éclaire « Broyage et lavage de l'ocre » (100 ka) : tant qu'il est en apprentissage ou maîtrisé, les veines d'ocre pauvres donnent des gravats d'ocre, que l'on broie et lave au bord de l'eau (3 gravats → 1 ocre). Le silex n'a pas de procédé : seul un meilleur outil récupère les petits rognons. Les bois de cerf tombés se ramassent en forêt et dans la toundra.
+
+**Géologie en filons (demande d'Axel, 17/12).** Les minerais ne sont pas tirés roche par roche : la graine trace des filons, segment par segment (ce qui vaut aussi pour un monde sans fin). Chaque région de six segments reçoit, pour chaque minerai, un facteur de richesse : certaines zones sont riches en ocre, d'autres presque vides. Le long d'un filon, la teneur est maximale au cœur et décroît vers les bords, si bien que des roches voisines partagent le même filon. Une roche ne prend que les minerais que sa nature peut contenir : le silex dans la craie, l'ocre dans la pierre, la malachite dans les flancs de montagne. La rareté suit le réel, compressée pour rester jouable : le silex est très commun dans la craie, l'ocre est commune (le fer forme 5 % de la croûte terrestre), le cuivre est environ 20 fois plus rare que l'ocre dans le jeu (mille fois dans la croûte). Les veines restent discrètes à l'œil : un mince filet rouille, de petits rognons sombres, quelques taches vert-bleu.
+
+**Pont vers le bronze.** L'argile se prend sur les berges et au marais ; elle éclaire la poterie (20 ka), dont l'apprentissage demande de cuire 3 pots au feu. Une fois la poterie maîtrisée, la malachite apparaît : dans un filon riche garanti loin du départ (plus de 8 segments), et rarement ailleurs. Avant, la roche paraît stérile. Le bronze (étape 3) reste à faire.
+
+Ajouter une roche, un minerai, un outil ou un procédé ne demande que du JSON (`data/objets/minage.json`, `data/minage.json`, `data/recettes/minage.json`, `data/technologies/minage.json`).
 
 ## Tutoriel (17/12, demande d'Axel)
 

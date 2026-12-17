@@ -311,6 +311,26 @@
       ]
     },
     {
+      "id": "argile",
+      "rubrique": "mines",
+      "titre": "Argile",
+      "texte": "L'argile se prend sur les berges des rivières et au marais. Façonnée puis cuite près d'un feu, elle devient une poterie dure que l'eau ne défait plus.",
+      "declencheurs": [
+        "signal:argile_ramassee",
+        "signal:pot_cuit"
+      ]
+    },
+    {
+      "id": "malachite",
+      "rubrique": "mines",
+      "titre": "La pierre verte",
+      "texte": "Cette pierre vert-bleu est de la malachite, un minerai de cuivre. Chauffée très fort, bien plus qu'un feu de camp, elle donne un métal rouge. Garde-la précieusement.",
+      "declencheurs": [
+        "signal:extrait_malachite",
+        "signal:perdu_malachite"
+      ]
+    },
+    {
       "id": "craintifs",
       "rubrique": "animaux",
       "titre": "Bêtes craintives",
