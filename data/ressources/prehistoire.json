@@ -49,6 +49,18 @@
         "chaleur": 2
       },
       "description": "Cuir fin, ample et couvrant, avec un couvre-chef : protège du soleil sans étouffer."
+    },
+    "fruits": {
+      "nom": "fruits",
+      "aliment": {
+        "nourriture": 14
+      }
+    },
+    "noix": {
+      "nom": "noix",
+      "aliment": {
+        "nourriture": 22
+      }
     }
   }
 }

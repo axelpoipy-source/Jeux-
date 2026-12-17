@@ -411,14 +411,22 @@
       "type": "sol",
       "tag": "interactif",
       "grappe": [
-        0,
-        1
+        1,
+        2
       ],
       "etalement_px": 64,
       "objets": [
         {
           "categorie": "arbre",
+          "poids": 3
+        },
+        {
+          "categorie": "fruitier",
           "poids": 1
+        },
+        {
+          "categorie": "baies",
+          "poids": 2
         }
       ],
       "commentaire": "Arbres de la bibliothèque, variante tirée selon le biome."
@@ -431,14 +439,22 @@
       "type": "sous_bois",
       "tag": "interactif",
       "grappe": [
-        0,
-        1
+        1,
+        2
       ],
       "etalement_px": 64,
       "objets": [
         {
           "categorie": "arbre",
+          "poids": 3
+        },
+        {
+          "categorie": "fruitier",
           "poids": 1
+        },
+        {
+          "categorie": "baies",
+          "poids": 2
         }
       ]
     },
@@ -450,14 +466,22 @@
       "type": "sable",
       "tag": "interactif",
       "grappe": [
-        0,
-        1
+        1,
+        2
       ],
       "etalement_px": 64,
       "objets": [
         {
           "categorie": "arbre",
+          "poids": 3
+        },
+        {
+          "categorie": "fruitier",
           "poids": 1
+        },
+        {
+          "categorie": "baies",
+          "poids": 2
         }
       ]
     },

@@ -6,6 +6,7 @@ var def: Dictionary = {}
 var index: int = -1          # rang dans le monde généré (-1 : objet posé par le joueur)
 var monde: Node = null
 var sprite: AnimatedSprite2D = null
+var _anim_depart := ""
 var usages: int = 0
 var epuise := false
 var repousse_restante := 0.0
@@ -30,6 +31,7 @@ func configurer(d: Dictionary, idx: int, x: float, m: Node) -> void:
 	_x_origine = x
 	position = Vector2(round(x), round(monde.hauteur_sol(x)))
 	sprite = FabriqueSprites.creer(def["sprite"])
+	_anim_depart = sprite.animation
 	add_child(sprite)
 	if def.has("duree_vie_s"):
 		vie = float(def["duree_vie_s"]) * Technologies.modificateur(def.get("modificateur_duree", ""))
@@ -120,7 +122,9 @@ func _epuiser(nouvelle_trace: bool) -> void:
 		monde.traces.ajouter(ep["trace"], position.x)
 	if ep.has("repousse_s"):
 		repousse_restante = float(ep["repousse_s"])
-		visible = false
+	if ep.has("animation_epuise") and sprite.sprite_frames.has_animation(ep["animation_epuise"]):
+		# la plante reste en place, dépouillée de ses fruits, jusqu'à la repousse
+		sprite.play(ep["animation_epuise"])
 	else:
 		visible = false
 
@@ -133,6 +137,8 @@ func _process(delta: float) -> void:
 			epuise = false
 			usages = 0
 			visible = true
+			if sprite.sprite_frames.has_animation(_anim_depart):
+				sprite.play(_anim_depart)
 			var ep: Dictionary = def.get("epuisement", {})
 			if ep.has("trace"):
 				monde.traces.retirer_a(ep["trace"], position.x)
@@ -292,6 +298,10 @@ func depuis_dict(d: Dictionary) -> void:
 	repousse_restante = float(d.get("repousse", 0.0))
 	if d.get("epuise", false):
 		epuise = true
-		visible = false
+		var ae: String = def.get("epuisement", {}).get("animation_epuise", "")
+		if ae != "" and sprite.sprite_frames.has_animation(ae):
+			sprite.play(ae)
+		else:
+			visible = false
 		if repousse_restante <= 0.0 and def.get("epuisement", {}).has("repousse_s"):
 			repousse_restante = 0.01

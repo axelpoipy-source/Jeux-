@@ -25,7 +25,9 @@
     "pierre_2": "a8a39a",
     "feu_1": "ff7a1a",
     "feu_2": "ffc24a",
-    "feu_3": "c2381f"
+    "feu_3": "c2381f",
+    "fruit_1": "8a2b3d",
+    "fruit_2": "b8556a"
   },
   "reservees_feu": [
     "feu_1",

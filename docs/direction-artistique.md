@@ -15,7 +15,7 @@ Un seul humain accroupi près d'un petit feu, à la lisière d'une plaine. Ciel 
 
 ## Palettes par âge
 
-### Préhistoire (palette fermée de 25 couleurs)
+### Préhistoire (palette fermée de 27 couleurs)
 
 | Rôle | Couleurs |
 |---|---|
@@ -23,6 +23,7 @@ Un seul humain accroupi près d'un petit feu, à la lisière d'une plaine. Ciel 
 | Ciel d'aube | `#3d4a6b` `#6d7a9c` `#c9a9a6` `#e8d8c0` |
 | Terre et peaux | `#4a3628` `#6b4f36` `#8f6e4c` `#b89770` |
 | Sable (désert) | `#9c7a4e` `#c8a468` `#e2c993` |
+| Fruits (baies, pommes, cerises) | `#8a2b3d` `#b8556a` : rouges froids tirant sur le cramoisi, bien distincts de l'orange du feu (ajout du 17/12 pour les fruitiers et buissons à baies) |
 | Végétation | `#1c2619` `#2f3d2a` `#4d5e35` `#74824a` `#a3a868` |
 | Eau | `#3e6a78` `#7fa8ad` |
 | Pierre et silex | `#7a7670` `#a8a39a` |
