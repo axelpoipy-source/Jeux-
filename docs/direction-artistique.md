@@ -111,7 +111,7 @@ Un seul système générique (CLAUDE.md §6) gère toutes les traces. Une trace 
 
 ## Police
 
-Pixelify Sans (licence SIL Open Font License, fichier `assets/ui/police/OFL.txt`), dessinée sur une grille de pixels et munie des accents français. Taille de base 10 px, titres 16 px, sans lissage ni ligatures. Justification (CLAUDE.md §7) : la police par défaut de Godot devient illisible sans lissage à cette résolution ; une police pixel libre est un asset, pas un addon, et la licence OFL autorise la vente du jeu.
+Nunito gras (licence SIL Open Font License, fichier `assets/ui/police/OFL_nunito.txt`), avec les accents français. Taille de base 10 unités d'interface, titres 16. Depuis le 17/12 (demande d'Axel : « ne réduis pas la taille de l'écriture mais réduis la taille des pixels »), le jeu est étiré en mode `canvas_items` : le texte est tracé à la résolution réelle de l'écran (pixels fins, lissé), tandis que les sprites restent nets en échelle entière avec filtrage « nearest ». La police pixel Pixelify Sans, trop grossière une fois agrandie, est retirée. Une police libre est un asset, pas un addon ; la licence OFL autorise la vente du jeu.
 
 ## Validation visuelle des assets
 
