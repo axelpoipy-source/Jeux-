@@ -23,9 +23,9 @@ from PIL import Image, ImageDraw
 
 RACINE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PAL = json.load(open(os.path.join(RACINE, "data/palettes/prehistoire.json")))["couleurs"]
-K = 2                          # échelle des ressources : les dessins sont décrits sur une grille de 40,
+K = 4                          # échelle des ressources : les dessins sont décrits sur une grille de 40,
                                # peints sur une toile K fois plus grande (plus gros et plus détaillés)
-COTE = 40 * K                  # toile d'un objet, en pixels fins (40 unités d'interface)
+COTE = 40 * K                  # toile d'un objet, en pixels fins (80 unités d'interface)
 OMBRE_PEAU = "peau_3"          # ombre portée d'un objet sur la peau (peau éclairée : peau_4/peau_5)
 
 
@@ -36,10 +36,11 @@ def rgb(nom):
 
 # ------------------------------------------------------------------ toile et formes
 class Toile:
-    def __init__(self, w=COTE, h=COTE, k=K):
-        self.w, self.h, self.k = w, h, k
-        self.a = np.zeros((h, w, 4), np.uint8)
-        self.plein = np.zeros((h, w), bool)    # tout ce qui est posé (pour le contour et l'ombre)
+    def __init__(self, w=None, h=None, k=None):
+        k = k or K                     # K est lu à l'appel : main() le change pour la version réduite
+        self.w, self.h, self.k = w or 40 * k, h or 40 * k, k
+        self.a = np.zeros((self.h, self.w, 4), np.uint8)
+        self.plein = np.zeros((self.h, self.w), bool)    # tout ce qui est posé (pour le contour et l'ombre)
 
     def peindre(self, masque, nom):
         self.a[masque] = rgb(nom)
@@ -609,19 +610,27 @@ def main():
     cadre().image().save(os.path.join(RACINE, "assets/ui/atelier_cadre.png"))
     terre().image().save(os.path.join(RACINE, "assets/ui/atelier_terre.png"))
     peau9().image().save(os.path.join(RACINE, "assets/ui/atelier_peau.png"))
-    chemins = {}
+    global K
+    chemins, petits = {}, {}
+    os.makedirs(os.path.join(RACINE, "assets/props/atelier/petit"), exist_ok=True)
     for res, (f, n) in DESSINS.items():
         chemins[res] = []
         for v in range(n):
             rel = "props/atelier/%s_%d.png" % (res, v)
             f(1000 + v * 37 + len(res)).image().save(os.path.join(RACINE, "assets", rel))
             chemins[res].append(rel)
+        # version réduite (échelle 2) du premier aspect, pour le livre de recettes
+        k, K = K, 2
+        petits[res] = "props/atelier/petit/%s.png" % res
+        f(1000 + len(res)).image().save(os.path.join(RACINE, "assets", petits[res]))
+        K = k
     for fic in glob.glob(os.path.join(RACINE, "data/ressources/*.json")):
         d = json.load(open(fic))
         change = False
         for rid, r in d["ressources"].items():
-            if rid in chemins and r.get("au_sol") != chemins[rid]:
+            if rid in chemins and (r.get("au_sol") != chemins[rid] or r.get("au_sol_petit") != petits[rid]):
                 r["au_sol"] = chemins[rid]
+                r["au_sol_petit"] = petits[rid]
                 change = True
         if change:
             open(fic, "w").write(json.dumps(d, ensure_ascii=False, indent=2) + "\n")

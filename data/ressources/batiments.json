@@ -8,7 +8,8 @@
         "props/atelier/argile_0.png",
         "props/atelier/argile_1.png",
         "props/atelier/argile_2.png"
-      ]
+      ],
+      "au_sol_petit": "props/atelier/petit/argile.png"
     }
   }
 }
