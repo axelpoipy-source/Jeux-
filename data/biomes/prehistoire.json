@@ -176,7 +176,7 @@
     "galerie": {
       "note": "Chaque galerie est tirée au hasard (graine + position) : nombre de taupinières, profondeur, longueur et ondulation du tunnel, branches qui montent ou descendent, chambres (nid tapissé d'herbe sèche, réserve de vers, cul-de-sac), deuxième étage. Deux galeries ne se ressemblent jamais.",
       "taupinieres": [1, 4],
-      "profondeur": [7, 30],
+      "profondeur": [14, 34],
       "longueur": [18, 80],
       "branches": [0, 4],
       "longueur_branche": [6, 26],

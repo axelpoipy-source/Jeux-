@@ -707,7 +707,7 @@ func _plan_galerie(x0: float, ss: Dictionary) -> Dictionary:
 	var k := 0
 	while absf(x - x0) <= longueur:
 		var y := hauteur_sol(x0) + prof + amp * sin(float(k) * freq + phase) + derive * absf(x - x0)
-		y = maxf(y, hauteur_sol(x) + 5.0)
+		y = maxf(y, hauteur_sol(x) + 12.0)
 		principal.append(Vector2(x, round(y * 2.0) / 2.0))
 		x += 0.5 * sens
 		k += 1
@@ -723,7 +723,7 @@ func _plan_galerie(x0: float, ss: Dictionary) -> Dictionary:
 		var p := depart
 		for j in int(_entre(rng, cg["longueur_branche"]) * 2.0):
 			p += Vector2(0.5 * sb, 0.5 * (pente + courbe * j))
-			p.y = maxf(p.y, hauteur_sol(p.x) + 4.0)
+			p.y = maxf(p.y, hauteur_sol(p.x) + 12.0)
 			pts.append(Vector2(p.x, round(p.y * 2.0) / 2.0))
 		if pts.size() > 2:
 			tunnels.append({"points": pts, "largeur": rng.randf_range(1.5, 2.5)})
@@ -733,7 +733,7 @@ func _plan_galerie(x0: float, ss: Dictionary) -> Dictionary:
 	if rng.randf() < float(cg.get("etage_chance", 0.0)):
 		var depart: Vector2 = principal[rng.randi_range(0, principal.size() - 1)]
 		var bas := depart.y + rng.randf_range(8.0, 14.0)
-		puits.append([depart.x, depart.y, bas])
+		tunnels.append({"points": _puits_courbe(rng, depart.x, depart.y, depart.x + rng.randf_range(-6.0, 6.0), bas), "largeur": 1.5})
 		var pts := PackedVector2Array()
 		var se := -sens if rng.randf() < 0.5 else sens
 		for j in int(rng.randf_range(20.0, 60.0)):
@@ -744,9 +744,10 @@ func _plan_galerie(x0: float, ss: Dictionary) -> Dictionary:
 	var taupinieres := []
 	for t in rng.randi_range(int(cg["taupinieres"][0]), int(cg["taupinieres"][1])):
 		var cible: Vector2 = principal[0] if t == 0 else principal[rng.randi_range(0, principal.size() - 1)]
-		var surface := hauteur_sol(cible.x)
-		puits.append([cible.x, surface + 1.0, cible.y])
-		taupinieres.append([cible.x, rng.randf_range(2.5, 4.5), rng.randf_range(1.0, 2.2)])
+		# la taupinière est décalée : le puits descend en biais et en courbe jusqu'au tunnel
+		var xt := cible.x + rng.randf_range(4.0, 12.0) * (1.0 if rng.randf() < 0.5 else -1.0)
+		tunnels.append({"points": _puits_courbe(rng, xt, hauteur_sol(xt) + 0.5, cible.x, cible.y), "largeur": 1.5})
+		taupinieres.append([xt, rng.randf_range(2.5, 4.5), rng.randf_range(1.0, 2.2)])
 	# chambres au bout des tunnels : la première est le nid
 	var chambres := []
 	var types := ["reserve", "cul_de_sac", "reserve"]
@@ -759,6 +760,20 @@ func _plan_galerie(x0: float, ss: Dictionary) -> Dictionary:
 		chemin.append(principal[i])
 	return {"tunnels": tunnels, "puits": puits, "taupinieres": taupinieres, "chambres": chambres,
 		"chemin": chemin, "taupe": rng.randf() < float(ss.get("taupe_dans_galerie", 0.5)), "graine": rng.randi()}
+
+
+## Puits de taupe : descend de (xa, ya) à (xb, yb) en S (jamais une ligne droite), un point par
+## demi-unité de hauteur.
+func _puits_courbe(rng: RandomNumberGenerator, xa: float, ya: float, xb: float, yb: float) -> PackedVector2Array:
+	var pts := PackedVector2Array()
+	var n := maxi(2, int((yb - ya) * 2.0))
+	var bosse := rng.randf_range(-4.0, 4.0)
+	for i in n + 1:
+		var u := float(i) / float(n)
+		var e := u * u * (3.0 - 2.0 * u)          # départ et arrivée en douceur
+		var x := lerpf(xa, xb, e) + bosse * sin(u * PI)
+		pts.append(Vector2(round(x * 2.0) / 2.0, round(lerpf(ya, yb, u) * 2.0) / 2.0))
+	return pts
 
 
 func _dessiner_galerie(n: Pinceau, g: Dictionary, col: Callable) -> void:
@@ -781,13 +796,13 @@ func _dessiner_galerie(n: Pinceau, g: Dictionary, col: Callable) -> void:
 	for t in g["tunnels"]:
 		var w: float = t["largeur"]
 		for q in t["points"]:
-			n.draw_rect(Rect2(q.x, q.y - w * 0.5 - 0.5, 0.5, w + 1.0), bord)
+			n.draw_rect(Rect2(q.x - w * 0.5 - 0.5, q.y - w * 0.5 - 0.5, w + 1.0, w + 1.0), bord)
 	for p in g["puits"]:
 		n.draw_rect(Rect2(p[0], p[1], 1.0, p[2] - p[1] + 0.5), fond)
 	for t in g["tunnels"]:
 		var w: float = t["largeur"]
 		for q in t["points"]:
-			n.draw_rect(Rect2(q.x, q.y - w * 0.5, 0.5, w), fond)
+			n.draw_rect(Rect2(q.x - w * 0.5, q.y - w * 0.5, w, w), fond)
 	for c in g["chambres"]:
 		var centre: Vector2 = c["c"]
 		var rx: float = c["rx"]
