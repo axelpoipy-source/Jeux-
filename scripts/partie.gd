@@ -74,11 +74,33 @@ func _construire(graine: int) -> void:
 	camera.make_current()
 
 
-func _cadrer() -> void:
-	# la caméra suit le membre sélectionné en x et garde l'horizon fixe
-	if humain:
-		# arrondi au pixel d'écran (demi-unité) : le défilement suit le pas sans saccade
-		camera.position = Vector2(round(humain.position.x * Donnees.ECHELLE_ART) / Donnees.ECHELLE_ART, 135)
+var _cam_x := NAN          # position exacte de la caméra (avant arrondi au pixel)
+var _cam_avance := 0.0     # regard porté devant le personnage quand il marche
+var _cam_hx_prec := NAN
+
+
+## La caméra suit le membre sélectionné en x et garde l'horizon fixe. Avec delta, elle le
+## rejoint en douceur (amorti exponentiel) et regarde un peu devant lui quand il marche ;
+## sans delta, elle se place d'un coup (nouvelle partie, chargement).
+func _cadrer(delta: float = -1.0) -> void:
+	if humain == null:
+		return
+	var hx: float = humain.position.x
+	var reg: Dictionary = Donnees.camera
+	if delta <= 0.0 or is_nan(_cam_x):
+		_cam_x = hx
+		_cam_avance = 0.0
+	else:
+		var v := 0.0 if is_nan(_cam_hx_prec) else (hx - _cam_hx_prec) / delta
+		var voulue: float = signf(v) * float(reg.get("avance_px", 28)) if absf(v) > 5.0 else 0.0
+		_cam_avance = lerpf(_cam_avance, voulue, 1.0 - exp(-float(reg.get("raideur_avance", 1.5)) * delta))
+		# saut de plus d'un écran (téléportation, chargement) : on ne glisse pas
+		if absf(hx - _cam_x) > 600.0:
+			_cam_x = hx
+		_cam_x = lerpf(_cam_x, hx + _cam_avance, 1.0 - exp(-float(reg.get("raideur", 5.0)) * delta))
+	_cam_hx_prec = hx
+	# arrondi au pixel d'écran (1/ECHELLE_ART d'unité) : décor et personnages restent nets
+	camera.position = Vector2(round(_cam_x * Donnees.ECHELLE_ART) / Donnees.ECHELLE_ART, 135)
 
 
 func _creer_humain(id: int, x: float) -> Node2D:
@@ -145,7 +167,7 @@ func signaler_tribu() -> void:
 
 func _process(delta: float) -> void:
 	if humain and camera:
-		_cadrer()
+		_cadrer(delta)
 	_depuis_sauvegarde += delta
 	if monde and Engine.get_process_frames() % 30 == 0:
 		var eau: Node = monde.objet_type_proche("point_eau", position_camp())
