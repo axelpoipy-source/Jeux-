@@ -1,7 +1,7 @@
 {
   "note": "Les quatre saisons. Une saison dure duree_jours journées. couleurs : échanges de palette appliqués aux fonds, au sol et aux plantes (« chaud » : version des zones chaudes, sans neige). climat : niveaux de froid ou de chaleur ajoutés partout. recolte : les plantes dont le champ saisons_recolte ne contient pas la saison n'ont pas de fruits. saison_depart : rang de la saison au début d'une partie (1 = été, pour trouver des fruits).",
-  "duree_jours": 2,
-  "transition_jours": 0.5,
+  "duree_jours": 12,
+  "transition_jours": 2,
   "saisons": [
     {
       "id": "printemps",
