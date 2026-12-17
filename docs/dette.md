@@ -55,7 +55,7 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 ## Atelier de fabrication (17/12)
 - Les produits sans dessin « au_sol » (outils, vêtements, pot, radeau, pirogue) s'affichent sur la peau et dans le livre avec leur petite icône et un « ×n » : à dessiner en grand comme les matières premières.
 - La peau tendue de l'atelier est la même à tous les âges : prévoir natte, puis toile tissée, selon l'âge.
-- Au plus 6 ressources différentes sur la peau à la fois (6 emplacements), 8 pièces dessinées par tas.
+- Le glisser-déposer de l'atelier se vérifie avec un affichage (tests/test_glisser.gd sous xvfb-run), pas dans lancer_tests.sh (sans écran, le lâcher ne connaît pas la position du pointeur).
 
 | 2026-12-17 | Fond PixelLab | Un seul plan lointain PixelLab (montagnes et forêt de conifères, forêt et montagne), agrandi x3 car l'outil plafonne à 400 px : pixels plus gros que ceux des personnages. Ciel retiré par couleur ; la neige encadrée de roche est gardée, mais un liseré de neige en bord de versant peut manquer. Raccord sans couture par une copie retournée. | Générer des plans séparés (montagnes, collines, forêt) par biome quand les générations le permettent ; retoucher les sommets. |
 | 2026-12-17 | Course et gestes | Course au clavier (Maj + direction) et au toucher (double appui) ; pas d'appui prolongé loin du personnage. Gestes PixelLab propres au chasseur ; les autres membres de la tribu gardent leur geste unique. Lance : le geste est un lancer, la lance disparaît. | Appui prolongé pour courir si le double appui gêne ; gestes pour les autres variantes. |

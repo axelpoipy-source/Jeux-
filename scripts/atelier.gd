@@ -3,20 +3,19 @@ extends Control
 ## personnage, le stock rangé à gauche sur la terre. Les ressources posées sur la peau sont
 ## dessinées en grand, chaque pièce avec son propre aspect (data/ressources : « au_sol »,
 ## dessins et scène par outils/atelier_art.py).
-## On pose des ressources sur la peau (glisser-déposer, ou toucher une ressource pour en poser
-## une), puis on combine. La bonne combinaison fabrique et inscrit la recette dans le livre ; une
+## On pose des ressources sur la peau, où l'on veut : glisser depuis le stock et lâcher à
+## l'endroit choisi (souris ou doigt), ou toucher une ressource pour en poser une. Chaque pièce
+## se redéplace en la glissant ; la glisser vers le stock, ou la toucher, la reprend. Puis on combine. La bonne combinaison fabrique et inscrit la recette dans le livre ; une
 ## mauvaise ne fait rien : les ressources restent au joueur. Toucher un tas sur la peau le reprend.
 ## Rien n'est retiré du stock avant la réussite : la peau n'est qu'une réservation.
 
 # l'atelier s'adapte à l'écran : la terre se répète, la peau (9 tranches) s'étire entre ses piquets
 const MARGE_PEAU := 20                    # coins de la peau (piquets), unités d'interface
-# place de chaque pièce dans un tas ; les tas se rangent en 3 x 2 sur la peau
-const DANS_TAS := [Vector2(0, 0), Vector2(-12, 6), Vector2(12, -4), Vector2(-4, -11), Vector2(7, 11), Vector2(-17, -6), Vector2(18, 7), Vector2(-8, 14)]
-const TAS := Vector2(80, 58)
+const PIECE := Vector2(20, 20)            # une pièce dessinée sur la peau (40 pixels fins)
 
 var hud: Node
 var partie: Node
-var sol: Dictionary            # partagé avec le HUD : survit au rafraîchissement du panneau
+var pieces: Array             # pièces posées sur la peau {id, pos (0..1 dans la peau), aspect} ; partagé avec le HUD
 var _stock: Control             # emplacement du stock (grille du sac à dos)
 var _zone: Control              # la peau : on y dépose
 var _piles: Control
@@ -24,10 +23,10 @@ var _retour: TextureRect
 var _retour_texte: Label
 
 
-func construire(h: Node, p: Node, s: Dictionary, taille: Vector2) -> void:
+func construire(h: Node, p: Node, s: Array, taille: Vector2) -> void:
 	hud = h
 	partie = p
-	sol = s
+	pieces = s
 	taille = taille.floor()
 	custom_minimum_size = taille
 	size = taille
@@ -130,47 +129,88 @@ func _bouton_icone(parent: Control, chemin: String, nom: String, action: Callabl
 	return b
 
 
-## Ce qu'il reste d'une ressource dans le stock, une fois retiré ce qui est posé au sol.
+## Combien de chaque ressource est posé sur la peau.
+func compte() -> Dictionary:
+	var c := {}
+	for pc in pieces:
+		c[pc["id"]] = int(c.get(pc["id"], 0)) + 1
+	return c
+
+
+## Ce qu'il reste d'une ressource dans le stock, une fois retiré ce qui est posé sur la peau.
 func reste(id: String) -> int:
-	return Etat.quantite(id) - int(sol.get(id, 0))
+	var n := 0
+	for pc in pieces:
+		if pc["id"] == id:
+			n += 1
+	return Etat.quantite(id) - n
 
 
-func poser(id: String, n := 1) -> void:
+## Pose n pièces ; sans position, elles se rangent d'elles-mêmes en spirale autour du centre.
+func poser(id: String, n := 1, pos = null) -> void:
 	n = mini(n, reste(id))
-	if n <= 0:
-		return
-	sol[id] = int(sol.get(id, 0)) + n
+	for i in n:
+		var p: Vector2 = pos if pos != null else _place_libre()
+		var aspects: Array = Donnees.ressources.get(id, {}).get("au_sol", [])
+		var deja := Etat.quantite(id) - reste(id)
+		pieces.append({"id": id, "pos": p.clamp(Vector2.ZERO, Vector2.ONE), "aspect": (deja + absi(hash(id))) % maxi(1, aspects.size())})
 	maj()
 
 
-func reprendre(id: String, n := 1) -> void:
-	if not sol.has(id):
+## Spirale dorée autour du centre de la peau : chaque nouvelle pièce prend la place suivante.
+func _place_libre() -> Vector2:
+	var k := pieces.size()
+	var a := k * 2.39996
+	var r := 0.09 * sqrt(float(k))
+	return Vector2(0.5 + cos(a) * r * 0.75, 0.5 + sin(a) * r).clamp(Vector2(0.05, 0.08), Vector2(0.95, 0.92))
+
+
+func deplacer(i: int, pos: Vector2) -> void:
+	if i < 0 or i >= pieces.size():
 		return
-	sol[id] = int(sol[id]) - n
-	if int(sol[id]) <= 0:
-		sol.erase(id)
+	var pc: Dictionary = pieces[i]
+	pieces.remove_at(i)
+	pc["pos"] = pos.clamp(Vector2.ZERO, Vector2.ONE)
+	pieces.append(pc)                 # la pièce déplacée passe au-dessus des autres
+	maj()
+
+
+func reprendre_piece(i: int) -> void:
+	if i >= 0 and i < pieces.size():
+		pieces.remove_at(i)
+	maj()
+
+
+## Reprend n pièces d'une ressource (les dernières posées).
+func reprendre(id: String, n := 1) -> void:
+	for k in range(pieces.size() - 1, -1, -1):
+		if n <= 0:
+			break
+		if pieces[k]["id"] == id:
+			pieces.remove_at(k)
+			n -= 1
 	maj()
 
 
 func vider() -> void:
-	sol.clear()
+	pieces.clear()
 	maj()
 
 
-## Pose au sol tous les ingrédients d'une recette du livre (s'il y en a assez).
+## Pose sur la peau tous les ingrédients d'une recette du livre (s'il y en a assez).
 func preparer(r: Dictionary) -> void:
-	sol.clear()
+	pieces.clear()
 	for id in r.get("cout", {}):
 		poser(id, int(r["cout"][id]))
 	maj()
 
 
 func combiner() -> void:
-	var res: Dictionary = partie.combiner(sol.duplicate())
+	var res: Dictionary = partie.combiner(compte())
 	match res["resultat"]:
 		"reussi":
 			var r: Dictionary = res["recette"]
-			sol.clear()
+			pieces.clear()
 			maj()
 			_montrer(hud.icone_produit(r), "")
 			var tw := create_tween()
@@ -233,79 +273,92 @@ func maj() -> void:
 	grille.set_drag_forwarding(Callable(), _peut_reprendre, _deposer_au_stock)
 	for b in grille.get_children():
 		if not b.has_meta("ressource"):
+			# case vide : on peut quand même y lâcher une pièce pour la reprendre
+			b.set_drag_forwarding(Callable(), _peut_reprendre, _deposer_au_stock)
 			continue
 		var id: String = b.get_meta("ressource")
 		b.set_drag_forwarding(func(_p): return _glisser(b, id, "ressource") if reste(id) > 0 else null, _peut_reprendre, _deposer_au_stock)
-	var k := 0
-	for id in sol:
-		if k >= 6:
-			break
-		var place := (Vector2([0.2, 0.5, 0.8][k % 3], [0.3, 0.72][k / 3]) * _piles.size).floor()
-		var b := _tas(id, int(sol[id]), place)
-		b.pressed.connect(func(): reprendre(id))
-		b.set_drag_forwarding(func(_p): return _glisser(b, id, "pile"), Callable(), Callable())
-		_piles.add_child(b)
-		k += 1
+	for i in pieces.size():
+		_piles.add_child(_piece(i))
 
 
-## Un tas sur la peau : chaque pièce dessinée en grand, avec un aspect qui varie d'une pièce à
-## l'autre ; au-delà de huit pièces, le nombre s'affiche à côté. Toucher le tas en reprend une.
-func _tas(id: String, n: int, centre: Vector2) -> Button:
+## Une pièce sur la peau, là où le joueur l'a lâchée : la toucher la reprend, la glisser la
+## déplace (ou la rend au stock si on la lâche dessus).
+func _piece(i: int) -> Button:
+	var pc: Dictionary = pieces[i]
+	var id: String = pc["id"]
 	var b := Button.new()
 	b.flat = true
 	b.focus_mode = Control.FOCUS_NONE
 	b.tooltip_text = Donnees.nom_ressource(id)
-	b.size = TAS
-	b.position = centre - TAS / 2
+	b.size = PIECE
+	b.position = (pc["pos"] * _piles.size - PIECE / 2).floor()
 	for st in ["normal", "hover", "pressed", "focus"]:
 		b.add_theme_stylebox_override(st, StyleBoxEmpty.new())
-	var aspects: Array = Donnees.ressources.get(id, {}).get("au_sol", [])
-	var decal := absi(hash(id))
-	for i in mini(n, DANS_TAS.size()):
-		var tex: Texture2D
-		if aspects.is_empty():
-			tex = Donnees.texture(Donnees.icone_ressource(id)) if Donnees.icone_ressource(id) != "" else null
-		else:
-			tex = Donnees.texture(aspects[(i + decal) % aspects.size()])
-		if tex == null:
-			continue
+	var tex := _aspect(id, int(pc["aspect"]))
+	if tex:
 		var r := TextureRect.new()
 		r.texture = tex
 		r.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		r.position = TAS / 2 + DANS_TAS[i] - tex.get_size() / 2
+		r.position = ((PIECE - tex.get_size()) / 2).floor()
 		b.add_child(r)
-	if n > DANS_TAS.size() or aspects.is_empty():
-		var l := Label.new()
-		l.text = "×%d" % n
-		l.position = Vector2(TAS.x - 14, TAS.y - 14)
-		l.add_theme_font_size_override("font_size", 10)
-		l.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		b.add_child(l)
+	b.pressed.connect(func(): reprendre_piece(i))
+	# lâcher une ressource ou une pièce sur une autre pièce la pose à cet endroit de la peau
+	b.set_drag_forwarding(func(_p): return _glisser(b, id, "piece", i, int(pc["aspect"])),
+		func(p, d): return _peut_poser(p + b.position, d),
+		func(p, d): _deposer_au_sol(p + b.position, d))
 	return b
 
 
-func _glisser(source: Control, id: String, sorte: String):
-	var apercu := TextureRect.new()
-	var chemin := Donnees.icone_ressource(id)
-	if chemin != "":
-		apercu.texture = Donnees.texture(chemin)
-	# l'aperçu suit le doigt dans l'espace de l'écran : il prend l'échelle de l'interface
+func _aspect(id: String, k: int) -> Texture2D:
+	var aspects: Array = Donnees.ressources.get(id, {}).get("au_sol", [])
+	if not aspects.is_empty():
+		return Donnees.texture(aspects[k % aspects.size()])
+	var ic := Donnees.icone_ressource(id)
+	return Donnees.texture(ic) if ic != "" else null
+
+
+## Ce qui suit le doigt pendant un glisser : la pièce telle qu'elle sera posée, centrée sous le doigt.
+func _glisser(source: Control, id: String, sorte: String, i := -1, aspect := -1):
+	var tex := _aspect(id, aspect if aspect >= 0 else (Etat.quantite(id) - reste(id) + absi(hash(id))))
+	var apercu := Control.new()
+	if tex:
+		var r := TextureRect.new()
+		r.texture = tex
+		r.position = -tex.get_size() / 2
+		apercu.add_child(r)
+	# l'aperçu vit dans l'espace de l'écran : il prend l'échelle de l'interface
 	apercu.scale = Vector2(Donnees.ECHELLE_ART, Donnees.ECHELLE_ART)
 	source.set_drag_preview(apercu)
+	if sorte == "piece":
+		source.modulate.a = 0.3         # la pièce soulevée s'efface de la peau pendant le glisser
+		return {"piece": i}
 	return {sorte: id}
 
 
 func _peut_poser(_p: Vector2, d) -> bool:
-	return d is Dictionary and d.has("ressource")
+	return d is Dictionary and (d.has("ressource") or d.has("piece"))
 
 
-func _deposer_au_sol(_p: Vector2, d) -> void:
-	poser(d["ressource"])
+## p : position dans la peau (unités d'interface) ; on garde une position relative à la peau.
+func _deposer_au_sol(p: Vector2, d) -> void:
+	var rel := p / _piles.size
+	if d.has("piece"):
+		deplacer(int(d["piece"]), rel)
+	else:
+		poser(d["ressource"], 1, rel)
 
 
 func _peut_reprendre(_p: Vector2, d) -> bool:
-	return d is Dictionary and d.has("pile")
+	return d is Dictionary and d.has("piece")
 
 
 func _deposer_au_stock(_p: Vector2, d) -> void:
-	reprendre(d["pile"])
+	reprendre_piece(int(d["piece"]))
+
+
+func _notification(what: int) -> void:
+	# glisser abandonné (lâché hors de toute zone) : la pièce soulevée réapparaît
+	if what == NOTIFICATION_DRAG_END and is_inside_tree():
+		for c in _piles.get_children():
+			c.modulate.a = 1.0
