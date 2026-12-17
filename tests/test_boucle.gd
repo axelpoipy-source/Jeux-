@@ -66,6 +66,11 @@ func _jouer() -> void:
 	await attendre(3)
 	Engine.time_scale = 8.0
 	print("Graine %d" % graine)
+	# la boucle de base se teste sans prédateurs (vérifiés à part, dans test_predateurs)
+	for o in p.monde.objets.duplicate():
+		if o.def.get("comportement", {}).has("predateur"):
+			p.monde.objets.erase(o)
+			o.free()
 
 	for i in 9:
 		await agir_sur_type("silex_sol")

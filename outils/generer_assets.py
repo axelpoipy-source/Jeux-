@@ -933,6 +933,45 @@ def faune():
         sauver(img, fichier)
 
 
+def predateurs():
+    # loup : gris, oreilles dressées, queue touffue basse
+    def loup(img, ox, oy, hx, hy, x0, top, ligne, f):
+        px(img, hx, hy - 1, "pierre_1", ox, oy)
+        px(img, hx + 1, hy - 2, "pierre_1", ox, oy)
+        px(img, hx + 5, hy + 2, "nuit_1", ox, oy)  # truffe
+        for k in range(4):
+            px(img, x0 - 1 - k // 2, top + 1 + k, "pierre_1", ox, oy)
+            px(img, x0 - 2 - k // 2, top + 2 + k, "nuit_2", ox, oy)
+        rect(img, x0 + 2, top, x0 + 8, top, "nuit_2", ox, oy)  # dos sombre
+    quadrupede("sprites/loup.png", 32, 20, 13, 5, 6, "pierre_1", "nuit_2", "pierre_2", (6, 3), 2, None, loup)
+
+    # ours des cavernes : massif, brun sombre, bosse, oreilles rondes
+    def ours(img, ox, oy, hx, hy, x0, top, ligne, f):
+        rect(img, x0 + 3, top - 2, x0 + 9, top - 1, "terre_1", ox, oy)  # bosse
+        px(img, hx + 1, hy - 1, "terre_1", ox, oy)
+        px(img, hx + 5, hy + 2, "nuit_1", ox, oy)
+    quadrupede("sprites/ours.png", 40, 28, 20, 10, 6, "terre_1", "nuit_2", "terre_2", (6, 5), 1, None, ours, "nuit_2", 2)
+
+    # lion des cavernes : fauve, sans crinière, queue à pompon
+    def lion(img, ox, oy, hx, hy, x0, top, ligne, f):
+        for k in range(6):
+            px(img, x0 - 1 - k // 2, top + 1 + k // 2, "sable_1", ox, oy)
+        px(img, x0 - 4, top + 4, "terre_1", ox, oy)
+        px(img, x0 - 4, top + 5, "terre_1", ox, oy)
+        px(img, hx + 1, hy - 1, "sable_1", ox, oy)
+        px(img, hx + 5, hy + 3, "terre_1", ox, oy)
+    quadrupede("sprites/lion_cavernes.png", 40, 24, 18, 7, 8, "sable_2", "sable_1", "sable_3", (6, 4), 2, None, lion, "terre_2")
+
+    # hyène : dos fuyant, robe tachetée, crinière courte
+    def hyene(img, ox, oy, hx, hy, x0, top, ligne, f):
+        for (a, b) in [(2, 2), (5, 1), (8, 3), (4, 4), (10, 2)]:
+            px(img, x0 + a, top + b, "terre_1", ox, oy)
+        for k in range(5):
+            px(img, x0 + 8 + k, top - 1, "terre_1", ox, oy)
+        px(img, hx + 1, hy - 1, "terre_1", ox, oy)
+    quadrupede("sprites/hyene.png", 32, 24, 13, 6, 8, "sable_1", "terre_2", "sable_2", (5, 4), 3, 2, hyene, "terre_1")
+
+
 # ---------------------------------------------------------------- nuit
 def etoiles():
     """Ciel étoilé (480 x 160), affiché la nuit par-dessus le ciel d'aube."""
@@ -1162,4 +1201,5 @@ if __name__ == "__main__":
     nocturnes()
     oiseaux()
     poisson()
+    predateurs()
     print("Assets générés dans", ASSETS)

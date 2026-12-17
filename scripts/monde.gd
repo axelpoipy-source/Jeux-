@@ -306,6 +306,14 @@ func distance_humain(x: float) -> float:
 	return d
 
 
+func humain_proche(x: float) -> Node:
+	var meilleur: Node = null
+	for c in get_children():
+		if "membre_id" in c and (meilleur == null or abs(c.position.x - x) < abs(meilleur.position.x - x)):
+			meilleur = c
+	return meilleur
+
+
 func position_humain_proche(x: float) -> float:
 	var meilleur := INF
 	var px := x

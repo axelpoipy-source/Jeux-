@@ -138,3 +138,8 @@ Prises par Claude le 2026-12-17 sur délégation d'Axel (« tu fais tout ») :
 ## Messages : bulle « Aide et astuces » (17/12, demande d'Axel)
 
 - Aucun texte ne s'affiche sur l'écran de jeu, pour rester immersif. Les messages vont dans une bulle discrète en bas à gauche, qui sautille et compte les nouveaux ; la toucher ouvre les dix derniers (touche H sur PC).
+
+## Prédateurs et santé (en place le 17/12)
+
+- Besoin « Santé » (barre rouge) : il remonte doucement et tombe sous les morsures ; à zéro, le membre meurt. En tribu, une morsure entame l'état de la tribu.
+- Loup (plaines, collines, forêts), ours des cavernes (forêts), lion des cavernes (plaines), hyène (désert). Ils repèrent l'homme de plus loin la nuit, le traquent et le mordent. Le feu les tient à distance ; toucher le prédateur fait crier et agiter les bras : il recule. Aucun ne rôde à moins de 720 px du camp de départ.

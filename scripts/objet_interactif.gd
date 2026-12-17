@@ -24,6 +24,9 @@ var _cache_restant := 0.0
 var _terrier: Sprite2D = null
 var _alt := 0.0               # hauteur de vol au-dessus du sol (oiseaux qui s'envolent)
 var _sens_envol := 1.0
+var _traque := false          # prédateur lancé sur sa proie
+var _recharge := 0.0          # délai avant la prochaine morsure
+var _recul := 0.0             # prédateur repoussé (cris, feu) : il s'éloigne pendant ce temps
 
 
 func configurer(d: Dictionary, idx: int, x: float, m: Node) -> void:
@@ -114,6 +117,11 @@ func agir(acteur_id: int) -> void:
 		vie += float(def["prolongation_s"]) * Technologies.modificateur(def.get("modificateur_duree", ""))
 	if def.has("ressource"):
 		Etat.dire("+ " + Donnees.texte_cout(def["ressource"]))
+	var pr: Dictionary = def.get("comportement", {}).get("predateur", {})
+	if not pr.is_empty():
+		_recul = float(pr.get("recul_s", 15))
+		_traque = false
+		Etat.dire(pr.get("message_effraye", ""))
 	if def.has("evenement"):
 		Etat.signaler(def["evenement"])
 	var ep: Dictionary = def.get("epuisement", {})
@@ -206,6 +214,9 @@ func _fin_de_vie() -> void:
 
 func _errer(delta: float) -> void:
 	var c: Dictionary = def["comportement"]
+	var pr: Dictionary = c.get("predateur", {})
+	if not pr.is_empty() and _chasser(pr, delta):
+		return
 	var cr: Dictionary = c.get("craintif", {})
 	if not cr.is_empty() and _craindre(cr, delta):
 		return
@@ -225,6 +236,75 @@ func _errer(delta: float) -> void:
 	var x := position.x + pas
 	sprite.flip_h = dx < 0
 	position = Vector2(x, round(monde.hauteur_sol(x)))
+
+
+## Prédateur : il repère l'homme (de plus loin la nuit), le traque et le mord. Le feu le tient
+## à distance, et on peut le faire reculer en criant (action « effrayer »).
+func _chasser(pr: Dictionary, delta: float) -> bool:
+	var feu_px := float(pr.get("peur_feu_px", 100))
+	if _recul <= 0.0 and monde.objet_place_proche("feu_camp", position.x, feu_px) != null:
+		_recul = 4.0
+	var h: Node = monde.humain_proche(position.x)
+	if _recul > 0.0:
+		_recul -= delta
+		_traque = false
+		var sens := 1.0
+		if h:
+			sens = -signf(h.position.x - position.x)
+		var feu: Node = monde.objet_place_proche("feu_camp", position.x, feu_px)
+		if feu:
+			sens = signf(position.x - feu.position.x)
+		if sens == 0.0:
+			sens = 1.0
+		var xr: float = clampf(position.x + sens * float(pr["vitesse_traque_px_s"]) * delta, 8.0, float(monde.largeur) - 8.0)
+		if sprite.sprite_frames.has_animation("marche"):
+			sprite.play("marche")
+		sprite.speed_scale = 1.6
+		sprite.flip_h = sens < 0
+		position = Vector2(xr, round(monde.hauteur_sol(xr)))
+		if _recul <= 0.0:
+			sprite.speed_scale = 1.0
+			_x_origine = position.x
+			_cible_errance = position.x
+		return true
+	if h == null:
+		return false
+	var d: float = abs(h.position.x - position.x)
+	var portee_vue := float(pr["detection_px"]) * (float(pr.get("detection_nuit", 1.0)) if Etat.est_nuit() else 1.0)
+	# l'homme près d'un feu est hors d'atteinte
+	var abrite: bool = monde.objet_place_proche("feu_camp", h.position.x, feu_px) != null
+	if abrite or d > portee_vue * (1.5 if _traque else 1.0):
+		if _traque:
+			_traque = false
+			sprite.speed_scale = 1.0
+			_x_origine = position.x
+			_cible_errance = position.x
+		return false
+	if not _traque:
+		_traque = true
+		_recharge = 0.6
+		Etat.dire(pr.get("message_approche", ""))
+		Etat.signaler("predateur_approche")
+	var dx: float = h.position.x - position.x
+	sprite.flip_h = dx < 0
+	if abs(dx) > float(pr.get("morsure_px", 12)):
+		if sprite.sprite_frames.has_animation("marche"):
+			sprite.play("marche")
+		sprite.speed_scale = 1.6
+		var x: float = position.x + signf(dx) * min(abs(dx), float(pr["vitesse_traque_px_s"]) * delta)
+		position = Vector2(x, round(monde.hauteur_sol(x)))
+		return true
+	if sprite.sprite_frames.has_animation("idle"):
+		sprite.play("idle")
+	_recharge -= delta
+	if _recharge <= 0.0:
+		_recharge = float(pr.get("recharge_s", 2.0))
+		var m := Etat.membre(h.membre_id)
+		if not m.is_empty():
+			Etat.dire(pr.get("message_morsure", "%s est blessé !") % m["nom"])
+		Etat.signaler(pr.get("evenement", "attaque_predateur"))
+		Etat.blesser(h.membre_id, float(pr.get("degats", 20)), pr.get("cause", "un fauve"))
+	return true
 
 
 ## Vol en boucle autour du point d'origine (chauves-souris, oiseaux) : trajectoire en huit,

@@ -1261,6 +1261,218 @@
         "repousse_s": 240
       },
       "portee_action_px": 40
+    },
+    {
+      "id": "loup",
+      "nom": "loup",
+      "plan": "jeu",
+      "sprite": {
+        "feuille": "sprites/loup.png",
+        "cadre": [
+          32,
+          20
+        ],
+        "animations": {
+          "idle": {
+            "ligne": 0,
+            "frames": 2,
+            "fps": 1
+          },
+          "marche": {
+            "ligne": 1,
+            "frames": 2,
+            "fps": 6
+          }
+        }
+      },
+      "comportement": {
+        "type": "errer",
+        "vitesse_px_s": 14,
+        "rayon_px": 90,
+        "pause_s": [
+          2.0,
+          5.0
+        ],
+        "predateur": {
+          "detection_px": 70,
+          "detection_nuit": 2.0,
+          "vitesse_traque_px_s": 48,
+          "morsure_px": 14,
+          "degats": 18,
+          "recharge_s": 1.6,
+          "peur_feu_px": 110,
+          "recul_s": 20,
+          "message_approche": "Un loup rôde et s'approche...",
+          "message_morsure": "%s est blessé par un loup !",
+          "cause": "un loup",
+          "message_effraye": "Le loup recule.",
+          "evenement": "attaque_predateur"
+        }
+      },
+      "action": "effrayer",
+      "libelle_action": "Effrayer (crier, agiter les bras)",
+      "duree_usage": 0.8,
+      "evenement": "predateur_effraye",
+      "portee_action_px": 60
+    },
+    {
+      "id": "ours",
+      "nom": "ours des cavernes",
+      "plan": "jeu",
+      "sprite": {
+        "feuille": "sprites/ours.png",
+        "cadre": [
+          40,
+          28
+        ],
+        "animations": {
+          "idle": {
+            "ligne": 0,
+            "frames": 2,
+            "fps": 1
+          },
+          "marche": {
+            "ligne": 1,
+            "frames": 2,
+            "fps": 6
+          }
+        }
+      },
+      "comportement": {
+        "type": "errer",
+        "vitesse_px_s": 8,
+        "rayon_px": 90,
+        "pause_s": [
+          2.0,
+          5.0
+        ],
+        "predateur": {
+          "detection_px": 60,
+          "detection_nuit": 1.3,
+          "vitesse_traque_px_s": 34,
+          "morsure_px": 14,
+          "degats": 35,
+          "recharge_s": 2.4,
+          "peur_feu_px": 110,
+          "recul_s": 25,
+          "message_approche": "Un ours des cavernes se dresse et charge !",
+          "message_morsure": "%s est blessé par un ours !",
+          "cause": "un ours",
+          "message_effraye": "Le ours des cavernes recule.",
+          "evenement": "attaque_predateur"
+        }
+      },
+      "action": "effrayer",
+      "libelle_action": "Effrayer (crier, agiter les bras)",
+      "duree_usage": 0.8,
+      "evenement": "predateur_effraye",
+      "portee_action_px": 60
+    },
+    {
+      "id": "lion_cavernes",
+      "nom": "lion des cavernes",
+      "plan": "jeu",
+      "sprite": {
+        "feuille": "sprites/lion_cavernes.png",
+        "cadre": [
+          40,
+          24
+        ],
+        "animations": {
+          "idle": {
+            "ligne": 0,
+            "frames": 2,
+            "fps": 1
+          },
+          "marche": {
+            "ligne": 1,
+            "frames": 2,
+            "fps": 6
+          }
+        }
+      },
+      "comportement": {
+        "type": "errer",
+        "vitesse_px_s": 10,
+        "rayon_px": 90,
+        "pause_s": [
+          2.0,
+          5.0
+        ],
+        "predateur": {
+          "detection_px": 90,
+          "detection_nuit": 1.6,
+          "vitesse_traque_px_s": 58,
+          "morsure_px": 14,
+          "degats": 30,
+          "recharge_s": 2.0,
+          "peur_feu_px": 110,
+          "recul_s": 25,
+          "message_approche": "Un lion des cavernes a repéré sa proie...",
+          "message_morsure": "%s est blessé par un lion !",
+          "cause": "un lion",
+          "message_effraye": "Le lion des cavernes recule.",
+          "evenement": "attaque_predateur"
+        }
+      },
+      "action": "effrayer",
+      "libelle_action": "Effrayer (crier, agiter les bras)",
+      "duree_usage": 0.8,
+      "evenement": "predateur_effraye",
+      "portee_action_px": 60
+    },
+    {
+      "id": "hyene",
+      "nom": "hyène",
+      "plan": "jeu",
+      "sprite": {
+        "feuille": "sprites/hyene.png",
+        "cadre": [
+          32,
+          24
+        ],
+        "animations": {
+          "idle": {
+            "ligne": 0,
+            "frames": 2,
+            "fps": 1
+          },
+          "marche": {
+            "ligne": 1,
+            "frames": 2,
+            "fps": 6
+          }
+        }
+      },
+      "comportement": {
+        "type": "errer",
+        "vitesse_px_s": 12,
+        "rayon_px": 90,
+        "pause_s": [
+          2.0,
+          5.0
+        ],
+        "predateur": {
+          "detection_px": 70,
+          "detection_nuit": 1.8,
+          "vitesse_traque_px_s": 46,
+          "morsure_px": 14,
+          "degats": 15,
+          "recharge_s": 1.4,
+          "peur_feu_px": 110,
+          "recul_s": 15,
+          "message_approche": "Une hyène ricane et approche...",
+          "message_morsure": "%s est blessé par une hyène !",
+          "cause": "une hyène",
+          "message_effraye": "La hyène recule.",
+          "evenement": "attaque_predateur"
+        }
+      },
+      "action": "effrayer",
+      "libelle_action": "Effrayer (crier, agiter les bras)",
+      "duree_usage": 0.8,
+      "evenement": "predateur_effraye",
+      "portee_action_px": 60
     }
   ],
   "personnage": {

@@ -862,6 +862,75 @@
         }
       ],
       "commentaire": "Vautours au-dessus du désert."
+    },
+    {
+      "biomes": [
+        "plaine",
+        "collines"
+      ],
+      "type": "sol",
+      "tag": "interactif",
+      "grappe": [
+        0,
+        1
+      ],
+      "etalement_px": 60,
+      "objets": [
+        {
+          "id": "loup",
+          "poids": 3
+        },
+        {
+          "id": "lion_cavernes",
+          "poids": 1
+        }
+      ],
+      "commentaire": "Prédateurs des espaces ouverts. Le feu les tient à distance.",
+      "distance_camp_min_px": 720
+    },
+    {
+      "biomes": [
+        "foret"
+      ],
+      "type": "sous_bois",
+      "tag": "interactif",
+      "grappe": [
+        0,
+        1
+      ],
+      "etalement_px": 60,
+      "objets": [
+        {
+          "id": "loup",
+          "poids": 2
+        },
+        {
+          "id": "ours",
+          "poids": 1
+        }
+      ],
+      "commentaire": "Prédateurs des forêts.",
+      "distance_camp_min_px": 720
+    },
+    {
+      "biomes": [
+        "desert"
+      ],
+      "type": "sable",
+      "tag": "interactif",
+      "grappe": [
+        0,
+        1
+      ],
+      "etalement_px": 60,
+      "objets": [
+        {
+          "id": "hyene",
+          "poids": 1
+        }
+      ],
+      "commentaire": "Hyènes du désert.",
+      "distance_camp_min_px": 720
     }
   ],
   "cadrage": [

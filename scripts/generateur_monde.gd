@@ -193,7 +193,7 @@ static func _peupler(rng: RandomNumberGenerator, monde: Dictionary, d: Node) -> 
 					for k in nb:
 						var e := int(r["etalement_px"])
 						var x := i * 480 + int(a["x"]) + (rng.randi_range(-e, e) if e > 0 else 0)
-						if abs(x - camp_x) < libre:
+						if abs(x - camp_x) < max(libre, int(r.get("distance_camp_min_px", 0))):
 							continue
 						# altitude au-dessus du niveau de base (px) : la faune de montagne vit en hauteur
 						var alt: float = float(d.biomes["hauteur_base_px"]) - hauteur_a(monde, x)

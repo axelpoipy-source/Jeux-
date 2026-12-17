@@ -133,7 +133,7 @@ func _process(delta: float) -> void:
 		for b in Donnees.besoins:
 			var id: String = b["id"]
 			var vitesse: float = float(b["baisse_par_s"]) * _acceleration_climat(m, id)
-			m["besoins"][id] = max(0.0, m["besoins"][id] - vitesse * delta)
+			m["besoins"][id] = clampf(m["besoins"][id] - vitesse * delta, 0.0, float(b["max"]))
 			if m["besoins"][id] <= 0.0:
 				m["manque"][id] += delta
 				if m["manque"][id] >= float(b["delai_mortel_s"]):
@@ -388,10 +388,26 @@ func _naissances(delta: float) -> void:
 		_attente_naissance = 0.0
 
 
-func _mourir(m: Dictionary, cause: String) -> void:
+## Blessure (morsure d'un prédateur) : la santé baisse ; à zéro, le membre meurt. Quand la tribu
+## est gérée en commun, la blessure entame l'état de la tribu.
+func blesser(membre_id: int, degats: float, cause: String) -> void:
+	var m := membre(membre_id)
+	if m.is_empty():
+		return
+	signaler("blessure")
+	if gestion_tribu:
+		etat_tribu = max(0.0, etat_tribu - degats / 4.0)
+		return
+	m["besoins"]["sante"] = max(0.0, float(m["besoins"].get("sante", 100.0)) - degats)
+	besoins_change.emit()
+	if m["besoins"]["sante"] <= 0.0:
+		_mourir(m, cause, "%s a été tué par %s." % [m["nom"], cause])
+
+
+func _mourir(m: Dictionary, cause: String, texte := "") -> void:
 	membres.erase(m)
 	membre_mort.emit(m["id"], cause)
-	dire("%s est mort de manque de %s." % [m["nom"], cause])
+	dire(texte if texte != "" else "%s est mort de manque de %s." % [m["nom"], cause])
 	signaler("deces")
 	if membres.is_empty():
 		vivant = false

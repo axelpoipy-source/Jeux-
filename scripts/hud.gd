@@ -192,7 +192,7 @@ func _dessiner_besoins() -> void:
 		var police := ThemeDB.fallback_font
 		_besoins.draw_string(police, Vector2(0, y + 8), b["nom"], HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Donnees.couleur("ciel_4"))
 		_besoins.draw_rect(Rect2(58, y + 2, 42, 6), Donnees.couleur("nuit_1"))
-		var c := Donnees.couleur("eau_2" if id == "eau" else "vegetation_4")
+		var c := Donnees.couleur({"eau": "eau_2", "sante": "fruit_2"}.get(id, "vegetation_4"))
 		if alerte and int(Time.get_ticks_msec() / 300) % 2 == 0:
 			c = Donnees.couleur("ciel_3")
 		_besoins.draw_rect(Rect2(59, y + 3, 40 * v, 4), c)

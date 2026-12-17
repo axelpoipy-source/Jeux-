@@ -17,6 +17,16 @@
       "baisse_par_s": 0.2,
       "delai_mortel_s": 60,
       "seuil_alerte": 30
+    },
+    {
+      "id": "sante",
+      "nom": "Santé",
+      "max": 100,
+      "depart": 100,
+      "baisse_par_s": -0.25,
+      "delai_mortel_s": 100000,
+      "seuil_alerte": 35,
+      "_doc": "Baisse négative : la santé remonte doucement. Elle tombe sous les morsures des prédateurs (Etat.blesser) ; à zéro, la mort est immédiate."
     }
   ],
   "climat": {
