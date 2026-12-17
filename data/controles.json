@@ -49,6 +49,14 @@
     "inventaire": [
       "E",
       "I"
+    ],
+    "zoom_plus": [
+      "Equal",
+      "Kp Add"
+    ],
+    "zoom_moins": [
+      "Minus",
+      "Kp Subtract"
     ]
   },
   "noms": {
@@ -66,13 +74,25 @@
     "suivant": "Membre suivant",
     "aide": "Aide et astuces",
     "courir": "Courir (avec une direction)",
-    "inventaire": "Sac à dos"
+    "inventaire": "Sac à dos",
+    "zoom_plus": "Zoomer",
+    "zoom_moins": "Dézoomer"
   },
   "camera": {
     "note": "Suivi de la caméra par un ressort amorti : elle accélère et freine en douceur vers le personnage (lissage_s : temps de rattrapage en secondes, plus grand = plus souple), regarde un peu devant lui quand il marche (avance_px, en unités du monde, atteint en lissage_avance_s) et glisse vers un autre membre quand on change de sélection.",
     "lissage_s": 0.35,
     "avance_px": 28,
-    "lissage_avance_s": 0.8
+    "lissage_avance_s": 0.8,
+    "zoom": {
+      "note": "Zoom de la caméra : molette de la souris, pincement à deux doigts, pavé tactile ou touches + / -. niveaux = zoom de la caméra (2 = vue normale, 1 = deux fois plus de monde à l'écran, 4 = gros plan) ; au relâché d'un pincement la caméra se cale sur le niveau le plus proche. lissage_s : durée du glissement d'un niveau à l'autre.",
+      "niveaux": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "lissage_s": 0.12
+    }
   },
   "toucher": {
     "double_appui_s": 0.35,

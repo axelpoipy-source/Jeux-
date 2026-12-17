@@ -267,6 +267,8 @@ Il se lance une seule fois, à la toute première partie : cinq pages qui expliq
 
 La caméra ne colle plus au personnage : elle le rejoint en douceur (amorti exponentiel), regarde un peu devant lui quand il marche, et glisse vers un autre membre quand on change de sélection. Elle reste arrondie au pixel d'écran, pour garder le décor net. Réglages : `data/controles.json`, « camera ».
 
+Zoom (17/12, demande d'Axel) : molette de la souris, pincement à deux doigts, pincement du pavé tactile ou touches + et -. Niveaux `camera.zoom.niveaux` (2 = vue normale, 1 = deux fois plus de monde, 3 et 4 = gros plans). Seuls les niveaux qui gardent des pixels d'art entiers à l'écran sont proposés (sur une zone de jeu ×1, le 3 est sauté) ; un pincement zoome librement puis se cale sur le niveau le plus proche au relâché. En zoomant, le buste du personnage garde sa place à l'écran ; au zoom normal le cadrage est celui d'avant. Le ciel et les nuages gardent leur taille à l'écran, les montagnes lointaines rapetissent avec le reste.
+
 ## Grottes dans les flancs de montagne (17/12, demande d'Axel)
 
 L'entrée de grotte n'est plus un bloc posé sur le chemin : c'est un flanc de montagne dessiné en arrière-plan (« derriere » : derrière le décor, les plantes et les personnages), avec la bouche creusée au pied. On l'explore en passant devant. Les éléments immobiles trop proches de l'entrée sont écartés à la génération (« degagement_px »). Le pied s'enfonce sous le sol grâce à l'ancrage générique (« ancrage_sol »).
