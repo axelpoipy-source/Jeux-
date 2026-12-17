@@ -30,9 +30,10 @@
     }
   },
   "espacement": {
-    "note": "Deux éléments encombrants (cadre d'au moins largeur_min_px de large, hors animaux) gardent au moins ecart_min_px entre leurs parties pleines (35 % de la largeur du cadre de chaque côté du centre) : plus d'arbre, de rocher et de buisson empilés.",
+    "note": "Deux éléments encombrants (cadre d'au moins largeur_min_px de large, hors animaux) gardent au moins ecart_min_px entre leurs parties pleines (presque tout le cadre pour un rocher, le pied seulement pour une plante : « ancrage_sol.assise ») : rien n'est posé l'un sur l'autre. Deux éléments identiques gardent ecart_identiques_px entre leurs cadres entiers : sinon une autre variante est tirée, ou le second est retiré.",
     "ecart_min_px": 4,
-    "largeur_min_px": 14
+    "largeur_min_px": 14,
+    "ecart_identiques_px": 12
   },
   "biome_depart": "plaine",
   "couche_principale": "milieu",
