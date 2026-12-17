@@ -441,7 +441,7 @@ static func _peupler(rng: RandomNumberGenerator, t: Dictionary, d: Node) -> void
 	# index unique dans tout le monde : rang du tronçon × 100 000 + rang dans le tronçon
 	for k in objets.size():
 		objets[k]["index"] = int(t["k"]) * 100000 + k
-	t["objets"] = objets
+	t["objets"] = _degager(objets, d)
 	# premier plan de cadrage : silhouettes devant le jeu, sans logique
 	var cadre := []
 	for i in seq.size():
@@ -451,6 +451,29 @@ static func _peupler(rng: RandomNumberGenerator, t: Dictionary, d: Node) -> void
 				for k in rng.randi_range(int(r["nombre"][0]), int(r["nombre"][1])):
 					cadre.append({"id": _tirer(rng, r["objets"]), "x": (debut + i) * seg + rng.randi_range(0, seg - 1)})
 	t["cadrage"] = cadre
+
+
+## Dégagement : un objet qui déclare « degagement_px » (une entrée de grotte) écarte les autres
+## éléments immobiles posés trop près de lui ; les animaux, qui se déplacent, restent.
+static func _degager(objets: Array, d: Node) -> Array:
+	var zones := []
+	for o in objets:
+		var r := float(d.objets.get(o["id"], {}).get("degagement_px", 0))
+		if r > 0.0:
+			zones.append([float(o["x"]), r, o])
+	if zones.is_empty():
+		return objets
+	var res := []
+	for o in objets:
+		var def: Dictionary = d.objets.get(o["id"], {})
+		var garde := true
+		if not def.has("comportement") and not def.has("aquatique"):
+			for z in zones:
+				if z[2] != o and absf(float(o["x"]) - z[0]) < z[1]:
+					garde = false
+		if garde:
+			res.append(o)
+	return res
 
 
 ## Garanties autour du camp de départ (continent 0 seulement).

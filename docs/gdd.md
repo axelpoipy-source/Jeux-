@@ -243,3 +243,7 @@ Il se lance une seule fois, à la toute première partie : cinq pages qui expliq
 ## Caméra (17/12, retour d'Axel)
 
 La caméra ne colle plus au personnage : elle le rejoint en douceur (amorti exponentiel), regarde un peu devant lui quand il marche, et glisse vers un autre membre quand on change de sélection. Elle reste arrondie au pixel d'écran, pour garder le décor net. Réglages : `data/controles.json`, « camera ».
+
+## Grottes dans les flancs de montagne (17/12, demande d'Axel)
+
+L'entrée de grotte n'est plus un bloc posé sur le chemin : c'est un flanc de montagne dessiné en arrière-plan (« derriere » : derrière le décor, les plantes et les personnages), avec la bouche creusée au pied. On l'explore en passant devant. Les éléments immobiles trop proches de l'entrée sont écartés à la génération (« degagement_px »). Le pied s'enfonce sous le sol grâce à l'ancrage générique (« ancrage_sol »).
