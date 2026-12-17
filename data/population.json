@@ -279,9 +279,9 @@
   "tribu": {
     "note": "Gestion collective : s'active quand la tribu compte assez de membres (en attendant la sédentarisation). Les besoins sont alors comptés par jour sur le stock commun.",
     "membres_min": 3,
-    "duree_jour_s": 120,
-    "nourriture_par_adulte": 30,
-    "nourriture_par_enfant": 15,
+    "duree_jour_s": 360,
+    "nourriture_par_adulte": 90,
+    "nourriture_par_enfant": 45,
     "distance_eau_max_px": 1440,
     "etat_depart": 70,
     "gain_jour_comble": 12,

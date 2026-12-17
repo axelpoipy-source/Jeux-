@@ -40,7 +40,11 @@ func _jouer() -> void:
 	var D = root.get_node("Donnees")
 	var duree_saison: float = float(E._tribu()["duree_jour_s"]) * float(D.saisons["duree_jours"])
 	E.temps_jeu = duree_saison * 2 + 30.0
-	var dehors: Dictionary = p.monde.climat_a(x + 200)
+	# même endroit, même biome et même temps, avec puis sans l'abri de la grotte
+	var abri: Dictionary = grotte.def["abri"]
+	grotte.def.erase("abri")
+	var dehors: Dictionary = p.monde.climat_a(x)
+	grotte.def["abri"] = abri
 	var dedans: Dictionary = p.monde.climat_a(x)
 	verifier(int(dedans.get("froid", 0)) < int(dehors.get("froid", 0)), "la grotte abrite du froid (%s dehors, %s dedans)" % [dehors, dedans])
 	E.temps_jeu = 10.0

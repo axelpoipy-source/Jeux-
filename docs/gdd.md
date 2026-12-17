@@ -114,7 +114,7 @@ Prises par Claude le 2026-12-17 sur délégation d'Axel (« tu fais tout ») :
 
 ## Jour et nuit (en place le 17/12)
 
-- Une journée dure `tribu.duree_jour_s` (population.json) : aube, plein jour, crépuscule, nuit. La teinte de la scène, les étoiles et les lucioles au-dessus de l'eau suivent `data/ambiance/` ; la lumière du feu perce la nuit.
+- Une journée dure `tribu.duree_jour_s` (population.json) : aube, plein jour, crépuscule, nuit. La teinte de la scène, les étoiles et les lucioles au-dessus de l'eau suivent `data/ambiance/` ; la lumière du feu perce la nuit. Elle dure 6 minutes (demande d'Axel, 17/12 : 2 minutes passaient trop vite). La faim et la soif d'un membre baissent à la seconde, donc au même rythme réel ; la ration de la tribu est comptée par jour et a été triplée en conséquence ; le temps change environ toutes les 43 secondes (0,12 jour). Une saison dure 2 journées, soit 12 minutes.
 - Les objets peuvent ne vivre que la nuit ou le jour (champ `periode`). La nuit sortent chauves-souris (vol en huit) et hiboux. Les événements `nuit_tombee` et `aube_levee` sont émis, pour de futures technologies et événements.
 
 ## Saisons (en place le 17/12)
