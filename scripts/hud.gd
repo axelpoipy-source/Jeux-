@@ -18,6 +18,7 @@ var _panneau_nom := ""
 var _cible: Node = null
 var _selection: Node = null
 var _theme: Theme
+var _maintien := false
 
 
 func _ready() -> void:
@@ -240,10 +241,18 @@ func _process(_delta: float) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if partie == null or partie.humain == null:
 		return
-	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
-		if _panneau == null and Etat.vivant:
-			partie.toucher_monde(partie.monde.get_global_mouse_position())
+	# Toucher le sol et garder le doigt posé : l'humain marche vers le doigt, et s'arrête au relâché.
+	# Toucher un objet : l'humain y va et agit.
+	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
+		if event.pressed and _panneau == null and Etat.vivant:
+			_maintien = partie.toucher_monde(partie.monde.get_global_mouse_position())
 			get_viewport().set_input_as_handled()
+		elif not event.pressed and _maintien:
+			_maintien = false
+			partie.relacher()
+		return
+	if event is InputEventMouseMotion and _maintien:
+		partie.glisser(partie.monde.get_global_mouse_position())
 		return
 	if not (event is InputEventKey) or not event.pressed or event.echo:
 		return
@@ -455,7 +464,14 @@ func _remplir_menu(boite: Control) -> void:
 	_bouton(boite, "Charger la sauvegarde", func(): fermer_panneau(); partie.charger())
 	_bouton(boite, "Nouvelle partie", func(): fermer_panneau(); partie.nouvelle_tentative(false))
 	if not OS.has_feature("web"):
+		_bouton(boite, "Plein écran", func(): _basculer_plein_ecran())
+	if not OS.has_feature("web"):
 		_bouton(boite, "Quitter", func(): partie.sauvegarder(); get_tree().quit())
+
+
+func _basculer_plein_ecran() -> void:
+	var plein := DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_FULLSCREEN
+	DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED if plein else DisplayServer.WINDOW_MODE_FULLSCREEN)
 
 
 func afficher_defaite(cause: String) -> void:

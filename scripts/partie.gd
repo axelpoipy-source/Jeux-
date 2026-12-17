@@ -160,22 +160,34 @@ func agir_le_plus_proche() -> void:
 		agir_sur(o)
 
 
-func toucher_monde(point: Vector2) -> void:
+## Renvoie vrai si le toucher commence une marche « doigt posé ».
+func toucher_monde(point: Vector2) -> bool:
 	if humain == null:
-		return
+		return false
 	for h in humains.values():
 		if h != humain and h.rect_clic().has_point(point):
 			selectionner(h)
 			hud.maj_tribu()
-			return
+			return false
 	if humain.occupe():
-		return
+		return false
 	var o = monde.objet_sous(point)
 	if o:
 		hud.marquer_cible(o)
 		humain.aller_agir(o)
-	else:
+		return false
+	humain.aller_vers(point.x)
+	return true
+
+
+func glisser(point: Vector2) -> void:
+	if humain and not humain.occupe() and humain.cible_objet == null:
 		humain.aller_vers(point.x)
+
+
+func relacher() -> void:
+	if humain and humain.cible_objet == null:
+		humain.annuler()
 
 
 func recettes_visibles() -> Array:

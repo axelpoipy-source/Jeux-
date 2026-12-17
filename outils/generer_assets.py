@@ -444,6 +444,268 @@ def fonds():
     sauver(img, "backgrounds/brume.png")
 
 
+# ---------------------------------------------------------------- biomes riches
+def disque(img, cx, cy, rx, ry, c, ox=0):
+    for y in range(int(cy - ry), int(cy + ry) + 1):
+        for x in range(int(cx - rx), int(cx + rx) + 1):
+            if ((x - cx) / max(rx, 0.5)) ** 2 + ((y - cy) / max(ry, 0.5)) ** 2 <= 1:
+                px(img, x, y, c, ox)
+
+
+def houppier(img, rng, cx, cy, r, sombre, moyen, clair, ox=0):
+    """Couronne d'arbre feuillue : grappes de disques, éclairées en haut à droite."""
+    grappes = [(cx + rng.randint(-r, r), cy + rng.randint(-r // 2, r // 2), rng.randint(r // 2, r // 2 + 4)) for _ in range(9)]
+    for (gx, gy, gr) in grappes:
+        disque(img, gx, gy, gr, gr * 0.8, sombre, ox)
+    for (gx, gy, gr) in grappes:
+        disque(img, gx + 1, gy - 2, gr - 2, (gr - 2) * 0.7, moyen, ox)
+    for (gx, gy, gr) in grappes:
+        if gy < cy:
+            disque(img, gx + 2, gy - 3, max(1, gr // 3), max(1, gr // 4), clair, ox)
+
+
+def tramer(img, x, y, c, seuil):
+    if BAYER[y % 4][x % 4] < seuil:
+        px(img, x, y, c)
+
+
+def fond_desert(nom, graine):
+    rng = random.Random(graine)
+    img = nouvelle(480, 270)
+    # dunes lointaines, claires et rosées
+    h1 = profil(rng, 176, 10, [(1, 0.5), (2, 0.5)], bord=178)
+    silhouette(img, h1, "ciel_3", lumiere="ciel_4")
+    # dunes moyennes : crête vive, versant au soleil clair, versant à l'ombre plus sombre
+    h2 = profil(rng, 192, 12, [(2, 0.6), (3, 0.4)], bord=196)
+    n = len(h2)
+    for x, h in enumerate(h2):
+        pente = h2[min(x + 4, n - 1)] - h2[max(x - 4, 0)]
+        for y in range(h, 270):
+            c = "sable_2" if pente >= 0 else "sable_1"
+            if y - h < 2:
+                c = "sable_3"
+            px(img, x, y, c)
+    # acacias en silhouette
+    for _ in range(4):
+        x = rng.randint(20, 460)
+        base = h2[x]
+        rect(img, x, base - 16, x + 1, base, "vegetation_1")
+        rect(img, x - 3, base - 12, x - 2, base - 9, "vegetation_1")
+        for k in range(-11, 12):
+            ep = 3 if abs(k) < 8 else 2
+            rect(img, x + k, base - 19 - (1 if abs(k) < 5 else 0), x + k, base - 19 + ep, "vegetation_1")
+    # rides de sable au pied
+    h3 = profil(rng, 206, 3, [(4, 0.6), (9, 0.4)], bord=208)
+    for x, h in enumerate(h3):
+        for y in range(h, 270):
+            px(img, x, y, "sable_1" if (y - h) > 1 else "sable_2")
+    sauver(img, "backgrounds/%s.png" % nom)
+
+
+def fond_foret(nom, graine):
+    rng = random.Random(graine)
+    img = nouvelle(480, 270)
+    # rangée lointaine : cimes bleutées serrées
+    for x in range(-10, 490, 14):
+        houppier(img, rng, x + rng.randint(-4, 4), 150 + rng.randint(-8, 8), 12, "ciel_1", "ciel_2", "ciel_3")
+    rect(img, 0, 158, 479, 269, "ciel_1")
+    # rangée médiane : grands arbres, troncs visibles
+    for x in range(0, 500, 34):
+        tx = x + rng.randint(-6, 6)
+        rect(img, tx - 2, 150, tx + 2, 269, "nuit_2")
+        rect(img, tx + 1, 150, tx + 2, 269, "ciel_1")
+    for x in range(-10, 500, 22):
+        houppier(img, rng, x + rng.randint(-5, 5), 140 + rng.randint(-10, 6), 16, "vegetation_0", "vegetation_1", "vegetation_2")
+    # sous-bois sombre, fougères et lianes
+    rect(img, 0, 186, 479, 269, "vegetation_0")
+    for x in range(0, 480, 9):
+        hx = 186 - rng.randint(4, 12)
+        for k in range(hx, 187):
+            px(img, x + (k - hx) // 3, k, "vegetation_1")
+            px(img, x - (k - hx) // 3, k, "vegetation_1")
+    for _ in range(14):
+        x = rng.randint(0, 479)
+        for y in range(120 + rng.randint(0, 20), 150 + rng.randint(10, 40)):
+            px(img, x + (1 if (y // 5) % 2 else 0), y, "vegetation_1")
+    sauver(img, "backgrounds/%s.png" % nom)
+
+
+def fond_prairie(nom, graine):
+    rng = random.Random(graine)
+    img = nouvelle(480, 270)
+    h1 = profil(rng, 184, 8, [(1, 0.6), (2, 0.4)], bord=188)
+    silhouette(img, h1, "ciel_2", lumiere="ciel_3")
+    arbres_lointains(img, rng, h1, 6, "ciel_2", (3, 5))
+    h2 = profil(rng, 198, 6, [(2, 0.6), (5, 0.4)], bord=200)
+    for x, h in enumerate(h2):
+        for y in range(h, 270):
+            c = "vegetation_1"
+            if y - h < 1:
+                c = "vegetation_3"
+            elif y - h < 5 and BAYER[y % 4][x % 4] < 16 - (y - h) * 3:
+                c = "vegetation_2"
+            px(img, x, y, c)
+    # arbres isolés et troupeau au loin
+    for _ in range(2):
+        x = rng.randint(30, 450)
+        rect(img, x, h2[x] - 12, x + 1, h2[x], "nuit_2")
+        houppier(img, rng, x, h2[x] - 16, 7, "vegetation_1", "vegetation_2", "vegetation_3")
+    hx = rng.randint(60, 380)
+    for k in range(rng.randint(5, 9)):
+        x = hx + k * rng.randint(5, 9)
+        y = h1[min(x, 479)] + 3
+        rect(img, x, y - 3, x + 3, y - 2, "ciel_1")
+        px(img, x + 4, y - 4, "ciel_1")
+        px(img, x, y - 1, "ciel_1")
+        px(img, x + 3, y - 1, "ciel_1")
+    # fleurs dans l'herbe proche
+    for _ in range(140):
+        x = rng.randint(0, 479)
+        y = rng.randint(h2[x] + 3, 214)
+        px(img, x, y, rng.choice(["ciel_3", "ciel_4", "vegetation_4", "ciel_2"]))
+    sauver(img, "backgrounds/%s.png" % nom)
+
+
+def fond_transition(nom, gauche, droite, graine):
+    """Fond de transition : moitié gauche d'un biome, moitié droite de l'autre, fondues par tramage."""
+    fabriques = {"desert": fond_desert, "foret": fond_foret, "prairie": fond_prairie}
+    fabriques[gauche]("_tmp_g", graine)
+    fabriques[droite]("_tmp_d", graine + 1)
+    g = Image.open(os.path.join(ASSETS, "backgrounds/_tmp_g.png"))
+    d = Image.open(os.path.join(ASSETS, "backgrounds/_tmp_d.png"))
+    img = nouvelle(480, 270)
+    for y in range(270):
+        for x in range(480):
+            coupe = 240 + int(18 * math.sin(y / 9.0) + 10 * math.sin(y / 3.7))
+            img.putpixel((x, y), (d if x >= coupe else g).getpixel((x, y)))
+    # brume de vallée qui masque la jointure (CLAUDE.md §5)
+    for y in range(110, 270):
+        for x in range(130, 350):
+            densite = max(0.0, 1 - abs(x - 239.5) / 110) ** 1.3 * min(1.0, (y - 110) / 60) * 0.85
+            if densite * 15 > BAYER[y % 4][x % 4] + 2:
+                img.putpixel((x, y), P["ciel_3" if densite > 0.6 else "ciel_2"])
+    os.remove(os.path.join(ASSETS, "backgrounds/_tmp_g.png"))
+    os.remove(os.path.join(ASSETS, "backgrounds/_tmp_d.png"))
+    sauver(img, "backgrounds/%s.png" % nom)
+
+
+def biomes():
+    fond_desert("desert_a", 301)
+    fond_desert("desert_b", 302)
+    fond_foret("foret_a", 311)
+    fond_foret("foret_b", 312)
+    fond_prairie("prairie_a", 321)
+    fond_prairie("prairie_b", 322)
+    fond_transition("prairie_vers_desert", "prairie", "desert", 331)
+    fond_transition("desert_vers_prairie", "desert", "prairie", 333)
+    fond_transition("prairie_vers_foret", "prairie", "foret", 335)
+    fond_transition("foret_vers_prairie", "foret", "prairie", 337)
+
+    # acacia (arbre du désert, interactif)
+    W, H = 64, 56
+    img = nouvelle(W * 2, H)
+    for f in range(2):
+        ox = f * W
+        rect(img, 30, 26, 33, 55, "terre_1", ox)
+        rect(img, 32, 26, 33, 55, "terre_2", ox)
+        for k in range(8):
+            px(img, 29 - k, 26 - k // 2, "terre_1", ox)
+            px(img, 34 + k, 27 - k // 2, "terre_1", ox)
+        for x in range(6, 58):
+            dx = (1 if f and x % 7 < 3 else 0)
+            ep = 6 if 14 < x < 50 else 4
+            rect(img, x, 14 + dx, x, 14 + ep + dx, "vegetation_1", ox)
+            rect(img, x, 14 + dx, x, 15 + dx, "vegetation_2", ox)
+            if x % 5 == 0:
+                px(img, x, 13 + dx, "vegetation_3", ox)
+        contour(img, ox, 0, W, H)
+    sauver(img, "sprites/acacia.png")
+
+    # grand arbre de forêt (interactif)
+    W, H = 64, 80
+    img = nouvelle(W * 2, H)
+    rng = random.Random(41)
+    taches = [(rng.randint(12, 51), rng.randint(8, 40), rng.randint(7, 11)) for _ in range(16)]
+    for f in range(2):
+        ox = f * W
+        rect(img, 28, 40, 35, 79, "terre_1", ox)
+        rect(img, 28, 40, 30, 79, "terre_2", ox)
+        rect(img, 24, 76, 39, 79, "terre_1", ox)
+        rect(img, 33, 58, 33, 66, "vegetation_2", ox)  # mousse
+        for (cx, cy, r) in taches:
+            dx = (1 if f and cy < 24 else 0)
+            disque(img, cx + dx, cy, r, r * 0.85, "vegetation_0" if cy > 30 else "vegetation_1", ox)
+        for (cx, cy, r) in taches:
+            if cy < 32:
+                dx = (1 if f and cy < 24 else 0)
+                disque(img, cx + dx + 2, cy - 2, r // 2, r // 3, "vegetation_2", ox)
+        contour(img, ox, 0, W, H)
+    sauver(img, "sprites/arbre_foret.png")
+
+    # décor (désaturé, sans contour)
+    img = nouvelle(24 * 2, 16)
+    for f in range(2):
+        for k in range(5):
+            base = 4 + k * 4
+            for y in range(4, 16):
+                xx = base + (y - 4) // 3 * (1 if k % 2 else -1) + (1 if f and y < 9 else 0)
+                px(img, xx, 20 - y, "vegetation_1" if k % 2 else "vegetation_2", f * 24)
+    sauver(img, "props/fougere.png")
+
+    img = nouvelle(16, 8)
+    for (x, c) in [(3, "ciel_4"), (8, "terre_3"), (12, "ciel_3")]:
+        rect(img, x, 5, x, 7, "ciel_4")
+        rect(img, x - 1, 3, x + 1, 4, c)
+    sauver(img, "props/champignons.png")
+
+    img = nouvelle(32 * 2, 16)
+    rng = random.Random(9)
+    brins = [(rng.randint(1, 30), rng.randint(6, 14)) for _ in range(16)]
+    for f in range(2):
+        for (x, h) in brins:
+            for y in range(16 - h, 16):
+                pench = ((16 - y) // 5) * (1 if f else 0)
+                px(img, x + pench, y, "vegetation_3" if y < 16 - h + 2 else "vegetation_2", f * 32)
+    sauver(img, "props/hautes_herbes.png")
+
+    img = nouvelle(24, 12)
+    for k in range(9):
+        x = 3 + k * 2
+        for y in range(4 + k % 3, 12):
+            px(img, x + (y % 3 == 0), y, "terre_3" if k % 2 else "sable_1")
+    sauver(img, "props/buisson_sec.png")
+
+    img = nouvelle(16, 8)
+    rect(img, 2, 5, 12, 6, "ciel_4")
+    rect(img, 1, 4, 2, 7, "ciel_4")
+    rect(img, 12, 4, 13, 7, "ciel_4")
+    sauver(img, "props/os_blanchi.png")
+
+    # premier plan de cadrage : silhouettes très sombres, devant le jeu
+    img = nouvelle(64 * 2, 48)
+    rng = random.Random(17)
+    brins = [(rng.randint(0, 63), rng.randint(14, 44)) for _ in range(26)]
+    for f in range(2):
+        for (x, h) in brins:
+            for y in range(48 - h, 48):
+                pench = ((48 - y) // 9) * (1 if f else -1) * (1 if x % 2 else 0)
+                px(img, x + pench, y, "nuit_1", f * 64)
+    sauver(img, "props/cadrage_herbes.png")
+
+    img = nouvelle(96, 64)
+    rng = random.Random(23)
+    for _ in range(12):
+        disque(img, rng.randint(10, 86), rng.randint(36, 63), rng.randint(8, 14), rng.randint(6, 10), "nuit_1")
+    for _ in range(4):
+        x = rng.randint(4, 90)
+        rect(img, x, 20 + rng.randint(0, 10), x, 63, "nuit_1")
+    sauver(img, "props/cadrage_feuillage.png")
+
+    img = nouvelle(48, 24)
+    disque(img, 24, 24, 22, 16, "nuit_1")
+    sauver(img, "props/cadrage_rocher.png")
+
+
 # ---------------------------------------------------------------- interface
 def interface():
     # icônes 12x12 pour les boutons tactiles
@@ -477,4 +739,5 @@ if __name__ == "__main__":
     ciel()
     fonds()
     interface()
+    biomes()
     print("Assets générés dans", ASSETS)

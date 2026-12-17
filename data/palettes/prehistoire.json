@@ -11,6 +11,10 @@
     "terre_2": "6b4f36",
     "terre_3": "8f6e4c",
     "terre_4": "b89770",
+    "sable_1": "9c7a4e",
+    "sable_2": "c8a468",
+    "sable_3": "e2c993",
+    "vegetation_0": "1c2619",
     "vegetation_1": "2f3d2a",
     "vegetation_2": "4d5e35",
     "vegetation_3": "74824a",
@@ -23,6 +27,12 @@
     "feu_2": "ffc24a",
     "feu_3": "c2381f"
   },
-  "reservees_feu": ["feu_1", "feu_2", "feu_3"],
-  "assets_feu_autorises": ["sprites/feu_camp.png"]
+  "reservees_feu": [
+    "feu_1",
+    "feu_2",
+    "feu_3"
+  ],
+  "assets_feu_autorises": [
+    "sprites/feu_camp.png"
+  ]
 }
