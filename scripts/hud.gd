@@ -487,6 +487,8 @@ func _remplir(arg) -> void:
 			_remplir_commandes(boite)
 		"defaite":
 			_remplir_defaite(boite, arg)
+		"tutoriel":
+			_remplir_tutoriel(boite, int(arg if arg != null else 0))
 	_panneau.reset_size()
 	await get_tree().process_frame
 	if is_instance_valid(_panneau):
@@ -655,6 +657,45 @@ func _remplir_menu(boite: Control) -> void:
 		_bouton(boite, "Plein écran", func(): _basculer_plein_ecran())
 	if not OS.has_feature("web"):
 		_bouton(boite, "Quitter", func(): partie.sauvegarder(); get_tree().quit())
+
+
+## Tutoriel du premier lancement : fonctionnement de départ et but, page par page.
+const FICHIER_TUTORIEL := "user://tutoriel_vu"
+
+
+func montrer_tutoriel_si_premiere_fois() -> void:
+	# pas de tutoriel dans les tests sans écran (il mettrait le jeu en pause)
+	if DisplayServer.get_name() == "headless" or FileAccess.file_exists(FICHIER_TUTORIEL) \
+			or Donnees.tutoriel.get("pages", []).is_empty():
+		return
+	_marquer_tutoriel_vu()
+	_ouvrir("tutoriel", 0)
+
+
+func _marquer_tutoriel_vu() -> void:
+	var f := FileAccess.open(FICHIER_TUTORIEL, FileAccess.WRITE)
+	if f:
+		f.store_string("1")
+
+
+func _fin_tutoriel() -> void:
+	fermer_panneau()
+
+
+func _remplir_tutoriel(boite: Control, n: int) -> void:
+	var pages: Array = Donnees.tutoriel.get("pages", [])
+	n = clampi(n, 0, pages.size() - 1)
+	_titre(boite, pages[n]["titre"])
+	_ligne(boite, pages[n]["texte"], "ciel_4", 300)
+	_ligne(boite, "%d / %d" % [n + 1, pages.size()], "ciel_2", 300).horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	var rang := HBoxContainer.new()
+	rang.add_theme_constant_override("separation", 4)
+	boite.add_child(rang)
+	if n < pages.size() - 1:
+		_bouton(rang, "Passer", _fin_tutoriel).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		_bouton(rang, "Suivant", func(): _ouvrir("tutoriel", n + 1)).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	else:
+		_bouton(rang, "Commencer", _fin_tutoriel).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 
 
 ## Carnet d'astuces : une rubrique par onglet ; une astuce n'apparaît qu'une fois découverte

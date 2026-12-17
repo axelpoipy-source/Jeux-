@@ -35,6 +35,7 @@ var noms_commandes: Dictionary = {}
 const FICHIER_CONTROLES := "user://controles.json"
 var climat: Dictionary = {}
 var ambiance: Dictionary = {}
+var tutoriel: Dictionary = {}       # data/tutoriel.json : pages du premier lancement
 var astuces: Dictionary = {}        # data/astuces.json : rubriques et astuces à découvrir
 var meteo: Dictionary = {}          # data/meteo.json
 var saisons: Dictionary = {}        # data/saisons.json       # cycle du jour, lucioles (data/ambiance/)         # effets de la chaleur et du froid sur les besoins
@@ -110,6 +111,7 @@ func charger() -> void:
 	saisons = _lire(RACINE + "saisons.json")
 	meteo = _lire(RACINE + "meteo.json")
 	astuces = _lire(RACINE + "astuces.json")
+	tutoriel = _lire(RACINE + "tutoriel.json")
 	minage = _lire(RACINE + "minage.json")
 	var c := _lire(RACINE + "controles.json")
 	controles_defaut = c.get("actions", {})

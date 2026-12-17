@@ -235,3 +235,7 @@ Rendement selon l'outil (le meilleur outil en stock sert, `data/minage.json`) :
 | Pic en bois de cerf | Minières à silex (6,5 ka) | 90 % | 90 % | 12 % | × 1 |
 
 Une veine plus pauvre que ce que l'outil sait séparer part avec les gravats. La première perte éclaire « Broyage et lavage de l'ocre » (100 ka) : tant qu'il est en apprentissage ou maîtrisé, les veines d'ocre pauvres donnent des gravats d'ocre, que l'on broie et lave au bord de l'eau (3 gravats → 1 ocre). Le silex n'a pas de procédé : seul un meilleur outil récupère les petits rognons. Les bois de cerf tombés se ramassent en forêt et dans la toundra. Ajouter une roche, un minerai, un outil ou un procédé ne demande que du JSON (`data/objets/minage.json`, `data/minage.json`, `data/recettes/minage.json`, `data/technologies/minage.json`).
+
+## Tutoriel (17/12, demande d'Axel)
+
+Il se lance une seule fois, à la toute première partie : cinq pages qui expliquent le fonctionnement de départ (se déplacer, agir, survivre, découvrir en essayant) et le but (traverser les âges dans l'ordre de l'histoire réelle jusqu'à coloniser d'autres planètes). Il ne révèle rien de ce que le carnet d'astuces fait découvrir en essayant. Texte : `data/tutoriel.json`.

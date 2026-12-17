@@ -1,0 +1,10 @@
+{
+  "note": "Tutoriel du premier lancement : quelques pages qui expliquent le fonctionnement de départ et le but, sans rien révéler de ce qu'on découvre en essayant (carnet d'astuces). Montré une seule fois, à la toute première partie (user://tutoriel_vu).",
+  "pages": [
+    {"titre": "L'Aube des Âges", "texte": "Tu guides l'humanité depuis l'aube des temps. Un humain seul, au cœur d'un monde sauvage : à toi de le faire survivre, puis de faire grandir sa tribu à travers les âges."},
+    {"titre": "Se déplacer et agir", "texte": "Touche le sol et garde le doigt posé pour marcher ; relâche pour t'arrêter. Touche une plante, une pierre ou un animal : l'humain y va et agit. Le bouton main (ou Espace) agit sur ce qui est le plus proche."},
+    {"titre": "Survivre", "texte": "En haut à gauche : l'eau, la nourriture et la santé. Bois aux rivières, mange ce que tu récoltes. Le froid, la chaleur, la nuit et les bêtes sauvages sont dangereux."},
+    {"titre": "Découvrir", "texte": "Personne ne te dira tout. Observe, ramasse, essaie : chaque expérience peut faire naître une idée dans l'arbre des savoirs. La bulle en bas à gauche garde les astuces apprises en essayant."},
+    {"titre": "Le but", "texte": "Rassemble une tribu, apprends à maîtriser le feu, la pierre, puis les métaux, et traverse les âges dans l'ordre de l'histoire réelle, jusqu'au jour où tes descendants partiront coloniser d'autres planètes. Si la tribu s'éteint, tout recommence, mais une part du savoir se transmet."}
+  ]
+}
