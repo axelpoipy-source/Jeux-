@@ -1,0 +1,59 @@
+{
+  "note": "Minage : rendement selon l'outil. Le meilleur outil possédé sert (le premier de la liste qu'on a en stock). teneur_min : concentration minimale qu'un outil sait séparer ; en dessous, le minerai part avec les gravats, sauf si un procédé connu (technologie en apprentissage ou maîtrisée) le récupère sous forme de gravats à traiter. La teneur de chaque roche est tirée de la graine du monde.",
+  "outils": [
+    {
+      "ressource": "pic_andouiller",
+      "rendement_pierre": 0.9,
+      "rendement_minerai": 0.9,
+      "teneur_min": 0.12,
+      "duree": 1.0
+    },
+    {
+      "ressource": "pic_pierre",
+      "rendement_pierre": 0.7,
+      "rendement_minerai": 0.7,
+      "teneur_min": 0.3,
+      "duree": 1.25
+    },
+    {
+      "ressource": "percuteur",
+      "rendement_pierre": 0.45,
+      "rendement_minerai": 0.45,
+      "teneur_min": 0.5,
+      "duree": 1.6
+    }
+  ],
+  "message_sans_outil": "La roche ne cède pas à mains nues. Il faudrait frapper avec une pierre plus dure.",
+  "teneur_riche": 0.4,
+  "courbe_teneur": 1.6,
+  "minerais": {
+    "ocre": {
+      "ressource": "ocre",
+      "message_perdu": "Les fines veines d'ocre s'effritent avec les gravats : cet outil ne sait pas les séparer.",
+      "procedes": [
+        {
+          "technologie": "broyage_ocre",
+          "etats": [
+            "en_apprentissage",
+            "maitrisee"
+          ],
+          "teneur_min": 0.05,
+          "rendement": 0.8,
+          "gravats_par_minerai": 3,
+          "produit": "gravats_ocre"
+        }
+      ]
+    },
+    "silex": {
+      "ressource": "silex",
+      "message_perdu": "Les rognons de silex sont trop petits et trop épars : ils éclatent avec la craie.",
+      "procedes": []
+    }
+  },
+  "evenements": [
+    "minerai_extrait",
+    "minerai_perdu",
+    "gravats_obtenus"
+  ],
+  "note_evenements": "Chaque unité extraite émet « minerai_extrait » et « extrait_<minerai> » ; une veine perdue émet « minerai_perdu » et « perdu_<minerai> »."
+}

@@ -198,6 +198,17 @@ Le jeu suit l'ordre réel de l'histoire humaine : on ne brûle pas les étapes. 
 
 Faune clairsemée : chaque règle de peuplement a une « chance » de s'appliquer à un point d'ancrage. Effrayé, un animal sans terrier a une chance sur deux de fuir le long du chemin ; sinon il s'enfonce dans le décor (remonte vers l'arrière-plan, s'assombrit, passe derrière la végétation) et revient à sa place plus tard : on ne pousse plus devant soi un troupeau. Soif et faim baissent plus lentement (eau 0,18/s, nourriture 0,08/s ; journée de 120 s).
 
-## À venir : minage (demande d'Axel, 17/12)
+## Minage et outils (demande d'Axel, 17/12)
 
-Flancs de montagne et gros blocs à casser, d'aspect naturel, qui contiennent ou non un minerai. Le rendement dépend de l'outil : un outil de base donne moins de pierre et de minerai, et les filons pauvres sont perdus ; seuls certains outils ou procédés (broyage, lavage) les récupèrent.
+Trois roches à casser, d'aspect naturel : le gros bloc de pierre (plaines, collines, désert, toundra), le bloc de craie (plaines, collines) et le flanc de montagne (crête des collines). Chaque roche tire de la graine du monde son gisement : stérile, ou veinée d'un minerai (ocre dans la pierre, rognons de silex dans la craie) avec une teneur. Une veine riche se voit nettement, une veine pauvre à peine, une roche stérile pas du tout. Chaque coup détache de la pierre et du minerai ; la roche s'entame en étapes visibles (3 pour un bloc, 4 pour un flanc), puis laisse des éboulis (bloc) ou un front de taille permanent (flanc).
+
+Rendement selon l'outil (le meilleur outil en stock sert, `data/minage.json`) :
+
+| Outil | Savoir | Pierre | Minerai | Teneur minimale séparée | Durée du coup |
+|---|---|---|---|---|---|
+| Mains nues | — | impossible | | | |
+| Percuteur (2 silex) | Taille du silex | 45 % | 45 % | 50 % | × 1,6 |
+| Pic de pierre | Extraction minière (43 ka) | 70 % | 70 % | 30 % | × 1,25 |
+| Pic en bois de cerf | Minières à silex (6,5 ka) | 90 % | 90 % | 12 % | × 1 |
+
+Une veine plus pauvre que ce que l'outil sait séparer part avec les gravats. La première perte éclaire « Broyage et lavage de l'ocre » (100 ka) : tant qu'il est en apprentissage ou maîtrisé, les veines d'ocre pauvres donnent des gravats d'ocre, que l'on broie et lave au bord de l'eau (3 gravats → 1 ocre). Le silex n'a pas de procédé : seul un meilleur outil récupère les petits rognons. Les bois de cerf tombés se ramassent en forêt et dans la toundra. Ajouter une roche, un minerai, un outil ou un procédé ne demande que du JSON (`data/objets/minage.json`, `data/minage.json`, `data/recettes/minage.json`, `data/technologies/minage.json`).

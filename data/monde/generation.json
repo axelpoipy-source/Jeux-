@@ -80,6 +80,32 @@
         "collines",
         "plaine"
       ]
+    },
+    {
+      "objet": "bloc_rocher",
+      "minimum": 3,
+      "rayon_segments": 4,
+      "distance_min_segments": 0
+    },
+    {
+      "objet": "bloc_craie",
+      "minimum": 2,
+      "rayon_segments": 4
+    },
+    {
+      "objet": "flanc_rocheux",
+      "minimum": 1,
+      "rayon_segments": 9,
+      "distance_min_segments": 2,
+      "biomes": [
+        "collines"
+      ]
+    },
+    {
+      "objet": "andouiller_sol",
+      "minimum": 2,
+      "rayon_segments": 6,
+      "distance_min_segments": 1
     }
   ],
   "camp_libre_px": 40,

@@ -39,6 +39,9 @@ Décision : l'âge du bronze ouvre l'Antiquité plutôt que de former un âge à
 | Agriculture | Vers 11,5-10 ka (Croissant fertile) | Sélection involontaire de graines qui ne tombent pas d'elles-mêmes. |
 | Élevage | Chien avant 15 ka ; chèvre et mouton vers 10,5 ka | Domestication : sélection de la docilité. |
 | Pierre polie | Néolithique, vers 10 ka | Le polissage rend les haches plus solides pour défricher. |
+| Broyage et lavage de l'ocre (mines) | Atelier d'ocre de Blombos vers 100 ka | Broyer libère les grains colorés ; dans l'eau, les plus fins tombent plus lentement (décantation). |
+| Extraction minière (mines) | Lion Cavern (Eswatini), hématite, vers 43 ka | Une pointe concentre la force et ouvre les fissures ; notion de teneur d'un minerai. |
+| Minières à silex (mines) | Spiennes vers 4400 AEC (6,5 ka), Grimes Graves, Krzemionki | Le silex se forme en lits de rognons dans la craie ; pics en bois de cerf. |
 
 ## Pont vers l'Antiquité
 
