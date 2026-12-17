@@ -1569,8 +1569,8 @@
       "sprite": {
         "feuille": "sprites/grotte.png",
         "cadre": [
-          160,
-          112
+          300,
+          200
         ],
         "animations": {
           "idle": {
@@ -1593,11 +1593,11 @@
       },
       "ancrage_sol": {
         "suivre_pente": true,
-        "enfoncement_px": 10,
+        "enfoncement_px": 48,
         "assise": 0.5
       },
       "derriere": true,
-      "degagement_px": 44
+      "degagement_px": 80
     },
     {
       "id": "ocre_sol",

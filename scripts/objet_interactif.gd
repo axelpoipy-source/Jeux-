@@ -50,6 +50,8 @@ func configurer(d: Dictionary, idx: int, x: float, m: Node) -> void:
 	sprite = FabriqueSprites.creer(def["sprite"])
 	if def.get("derriere", false):
 		z_index = -4   # en arrière-plan : derrière le décor, les plantes et les personnages
+		# son pied est dessiné sous le sol : on l'enfonce, le sol (devant) recouvre la base
+		position.y += float(def.get("ancrage_sol", {}).get("enfoncement_px", 0))
 	_anim_depart = sprite.animation
 	add_child(sprite)
 	if _pose_au_sol():

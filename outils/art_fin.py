@@ -783,3 +783,243 @@ def plan_montagnes(t, rng, base, bord, hauteur, nb_pics, teinte, neige=0.35, pra
         if 0 <= y0 < bas and x > s["cx"]:
             pix[x, y0] = c["neige"] if (y0 - s["haut"]) / hauteur_pic < neige + 0.1 else c["lumiere"]
     return prof
+
+
+# ---------------------------------------------------------------- montagne de la grotte
+def montagne_grotte(P, graine=400, W=600, H=400, pied=96):
+    """Flanc de montagne avec la bouche de la grotte au centre, en pixels fins (W x H).
+
+    Le bas de l'image (pied) est sous le sol : le jeu enfonce l'objet de cette hauteur, et le sol,
+    dessiné devant, recouvre la base. Les flancs descendent jusqu'au bas de l'image aux deux bords,
+    si bien que la montagne sort du relief quelle que soit la pente. Le soleil est à droite.
+    Détails : contreforts éclairés d'un côté, strates inclinées, fissures, falaise plus claire autour
+    de la bouche avec un surplomb, vires herbeuses, arbustes et lierre qui pend, pins sur la pente
+    douce, éboulis au pied, neige au sommet."""
+    import random
+    rng = random.Random(graine)
+    t = Toile(P, W, H)
+    pix = t.img.load()
+    base = H - pied                      # niveau du sol au centre (pied de la bouche)
+    cx = W // 2
+    sx, sy = int(W * 0.68), 26           # sommet
+
+    # --- profil : longue pente à gauche, sommet à droite, retombée plus raide
+    ph = [rng.random() * 6.28 for _ in range(6)]
+    prof = []
+    for x in range(W):
+        if x <= sx:
+            u = x / sx
+            y = H - (H - sy) * (u ** 0.75)
+        else:
+            u = (x - sx) / (W - 1 - sx)
+            y = sy + (H - sy) * (u ** 1.25)
+        dents = (6 * math.sin(x * 0.045 + ph[0]) + 3 * math.sin(x * 0.13 + ph[1]) + 1.5 * math.sin(x * 0.41 + ph[2]))
+        bord = min(x, W - 1 - x) / 60.0
+        y += dents * min(1.0, bord)
+        # replats en escalier sur la pente gauche (vires)
+        if x < sx and int(x / 37) % 2 == 0:
+            y = y + 2
+        prof.append(int(min(H, max(sy - 6, y))))
+
+    # --- contreforts : arêtes qui rayonnent depuis le sommet (comme de vraies montagnes), chacune
+    # avec une face au soleil (droite) et une face à l'ombre ; strates d'épaisseur irrégulière
+    nb_cf = rng.uniform(4.5, 5.5)
+    falaise_rx, falaise_ry = 120, 140
+
+    def bruit(x, y):
+        return (math.sin(x * 0.051 + y * 0.023 + ph[4]) + math.sin(x * 0.013 - y * 0.041 + ph[5])) * 0.5
+
+    for x in range(W):
+        y0 = max(0, prof[x])
+        for y in range(y0, H):
+            angle = (x - sx) / max(8.0, y - sy + 8.0)
+            onde = angle * nb_cf + 0.5 * math.sin(angle * 3.1 + ph[2]) + 0.2 * math.sin(y * 0.017 + angle * 2.0) + 0.12 * bruit(x, y)
+            u = onde - math.floor(onde)
+            seuil = 0.3 + 0.35 * ((math.sin(math.floor(onde) * 12.9898) * 43758.5453) % 1.0)
+            eclaire = u > seuil
+            strate = (y + 0.22 * x + 5 * math.sin(x * 0.03 + ph[3]) + 3 * bruit(x, y)) / 10.0
+            k = int(strate)
+            dans_strate = strate - k
+            dx, dy = (x - cx) / falaise_rx, (y - base) / falaise_ry
+            falaise = dx * dx + dy * dy < 1.0 + 0.35 * bruit(x * 2, y * 2) and y < base + 4
+            if falaise:
+                # paroi de la falaise : plus lisse, strates bien marquées, éclairée de face
+                c = "pierre_1" if (k % 3 == 0) else ("pierre_2" if eclaire else "pierre_1")
+                if dans_strate < 0.12 and (k * 5 + x // 17) % 5:
+                    c = "roche_ombre"
+            else:
+                c = "pierre_1" if eclaire else "roche_ombre"
+                if dans_strate < 0.1 and (k * 7 + x // 23) % 3:
+                    c = "roche_ombre" if eclaire else "nuit_2"
+                elif eclaire and dans_strate > 0.88 and (k + int(onde)) % 2:
+                    c = "pierre_2"
+                if seuil - 0.03 < u < seuil + 0.02 and (y // 6 + x) % 4:
+                    c = "nuit_2"           # creux de l'arête, interrompu
+            # mousse dans les zones d'ombre basses
+            if not eclaire and y > prof[x] + 6 and bruit(x * 2, y * 2) > 0.3 and ((x // 3) * 92837 + (y // 3) * 12347) % 97 < 9:
+                c = "vegetation_1" if (x + y) % 3 else "vegetation_2"
+            g = (x * 73856093 ^ y * 19349663) & 1023
+            if g < 22:
+                c = "pierre_2" if c in ("pierre_1", "roche_ombre") else c
+            pix[x, y] = P[c]
+        if 0 <= y0 < H and x > 0 and prof[x - 1] >= prof[x]:
+            pix[x, y0] = P["pierre_2"]
+
+    def contrefort(x):
+        y = max(prof[x], 0)
+        angle = (x - sx) / max(8.0, y - sy + 8.0)
+        onde = angle * nb_cf
+        return int(math.floor(onde)), onde - math.floor(onde)
+
+    # --- neige au sommet
+    for x in range(W):
+        lim = sy + 30 + int(6 * math.sin(x * 0.09) + 3 * math.sin(x * 0.31))
+        for y in range(max(0, prof[x]), min(H, lim)):
+            if t.opaque(x, y):
+                i, u = contrefort(x)
+                pix[x, y] = P["ciel_4" if u > 0.5 else "neige_ombre"]
+
+    # --- fissures : marches aléatoires vers le bas
+    for _ in range(38):
+        x = rng.randint(20, W - 20)
+        y = prof[x] + rng.randint(10, 160)
+        for _ in range(rng.randint(8, 26)):
+            if 0 <= y < H and t.opaque(x, y):
+                pix[x, y] = P["nuit_2"]
+                if rng.random() < 0.5 and t.opaque(x + 1, y):
+                    pix[x + 1, y] = P["pierre_2"]   # lèvre éclairée de la fissure
+            x += rng.choice((-1, 0, 0, 1))
+            y += 1
+
+    # --- vires herbeuses, arbustes, lierre qui pend
+    def touffe(x, y, r, couleurs):
+        for _ in range(int(r * r * 2)):
+            a = rng.random() * 6.28
+            d = rng.random() * r
+            xx, yy = int(x + math.cos(a) * d), int(y - abs(math.sin(a)) * d * 0.8)
+            if 0 <= xx < W and 0 <= yy < H:
+                pix[xx, yy] = P[couleurs[0] if yy > y - r * 0.4 else couleurs[1]]
+        for _ in range(int(r)):
+            xx, yy = int(x + rng.uniform(-r * 0.6, r * 0.6)), int(y - rng.uniform(r * 0.3, r * 0.8))
+            if 0 <= xx < W and 0 <= yy < H:
+                pix[xx, yy] = P[couleurs[2]]
+
+    def lierre(x, y, n):
+        for _ in range(n):
+            xx = x + rng.randint(-6, 6)
+            for k in range(rng.randint(6, 26)):
+                yy = y + k
+                xx += rng.choice((0, 0, 0, -1, 1)) if k % 3 == 0 else 0
+                if 0 <= xx < W and 0 <= yy < H and t.opaque(xx, yy):
+                    pix[xx, yy] = P["vegetation_1" if k % 4 else "vegetation_2"]
+                    if k % 5 == 2 and t.opaque(xx + 1, yy):
+                        pix[xx + 1, yy] = P["vegetation_3"]
+
+    for x in range(4, W - 4):
+        y = prof[x]
+        if y >= H - 2 or y < sy + 34:
+            continue
+        pente = abs(prof[min(W - 1, x + 3)] - prof[max(0, x - 3)])
+        if pente < 7:
+            for k in range(rng.randint(1, 3)):
+                if 0 <= y + k < H:
+                    pix[x, y + k] = P["vegetation_2" if k == 0 else "vegetation_1"]
+            if rng.random() < 0.35:
+                for k in range(1, rng.randint(2, 5)):
+                    pix[x, y - k] = P["vegetation_3" if k % 2 else "vegetation_2"]
+    # vires dans la paroi (sur certaines strates) avec arbustes et lierre
+    for _ in range(34):
+        x = rng.randint(30, W - 30)
+        if prof[x] + 20 >= base - 30:
+            continue
+        y = rng.randint(prof[x] + 20, base - 30)
+        if not t.opaque(x, y):
+            continue
+        l = rng.randint(10, 30)
+        for xx in range(x, min(W, x + l)):
+            if t.opaque(xx, y):
+                pix[xx, y] = P["vegetation_2"]
+                pix[xx, y - 1] = P["vegetation_3"] if rng.random() < 0.4 else pix[xx, y - 1]
+        if rng.random() < 0.6:
+            touffe(x + l // 2, y, rng.uniform(4, 8), ("vegetation_1", "vegetation_2", "vegetation_3"))
+        lierre(x + l // 2, y + 1, rng.randint(2, 5))
+
+    # pins sur la pente gauche
+    for _ in range(22):
+        x = rng.randint(20, sx - 60)
+        y = prof[x] + rng.randint(2, 10)
+        if y > base + 10:
+            continue
+        h = rng.randint(14, 28)
+        for k in range(h):
+            demi = int((h - k) * 0.33) + (1 if k % 4 == 0 else 0)
+            for xx in range(x - demi, x + demi + 1):
+                if 0 <= xx < W and 0 <= y - k < H:
+                    pix[xx, y - k] = P["vegetation_1" if xx > x else "vegetation_0"]
+        for k in range(3):
+            if 0 <= y + k < H:
+                pix[x, y + k] = P["terre_1"]
+
+    # --- bouche de la grotte : arche irrégulière, surplomb, profondeur
+    demi, haut = 42, 86
+    for y in range(base - haut - 2, base + 1):
+        hh = base - y
+        if hh < haut * 0.55:
+            r = demi
+        else:
+            r = demi * math.sqrt(max(0.0, 1 - ((hh - haut * 0.55) / (haut * 0.45)) ** 2))
+        r += 2 * math.sin(y * 0.4) + (1 if y % 5 == 0 else 0)
+        for x in range(int(cx - r), int(cx + r) + 1):
+            bord = r - abs(x - cx)
+            c = "nuit_1"
+            if bord < 5:
+                c = "nuit_2"
+            if bord < 2:
+                c = "roche_ombre"
+            pix[x, y] = P[c]
+    # dents de roche au plafond (stalactites) et surplomb ombré au-dessus
+    for k in range(9):
+        x = cx - 30 + k * 7 + rng.randint(-2, 2)
+        top = base - haut + int(haut * 0.45 * (abs(x - cx) / demi) ** 2) + 1
+        for j in range(rng.randint(3, 9)):
+            w = 1 if j > 3 else 2
+            for xx in range(x - w + 1, x + w):
+                if 0 <= top + j < H:
+                    pix[xx, top + j] = P["roche_ombre" if j < 3 else "nuit_2"]
+    for x in range(cx - demi - 14, cx + demi + 15):
+        hh_lim = base - haut - 4 + int(((x - cx) / (demi + 14)) ** 2 * 18)
+        for j in range(4):
+            if t.opaque(x, hh_lim - j) and pix[x, hh_lim - j] not in (P["nuit_1"],):
+                pix[x, hh_lim - j] = P["roche_ombre" if j < 2 else "pierre_1"]
+        if t.opaque(x, hh_lim - 4):
+            pix[x, hh_lim - 4] = P["pierre_2"]        # lèvre du surplomb, au soleil
+    lierre(cx - 20, base - haut - 3, 4)
+    lierre(cx + 22, base - haut - 1, 3)
+    # lueur du sol à l'entrée
+    for x in range(cx - 30, cx + 31):
+        for j in range(3):
+            if pix[x, base - j] == P["nuit_1"]:
+                pix[x, base - j] = P["terre_1"] if j == 0 or (x + j) % 3 else P["nuit_2"]
+
+    # --- éboulis au pied, de part et d'autre de la bouche
+    for cote in (-1, 1):
+        x0 = cx + cote * (demi + 6)
+        for _ in range(140):
+            d = rng.random() ** 0.7 * 70
+            x = int(x0 + cote * d)
+            y = base + 6 - int((70 - d) * 0.35 * rng.random()) - rng.randint(0, 3)
+            r = rng.choice((1, 1, 2, 2, 3))
+            for yy in range(y - r, y + 1):
+                for xx in range(x - r, x + r + 1):
+                    if 0 <= xx < W and 0 <= yy < H:
+                        pix[xx, yy] = P["pierre_2" if yy == y - r or xx == x + r else "pierre_1"]
+            if 0 <= x - r < W and 0 <= y < H:
+                pix[x - r, y] = P["roche_ombre"]
+    # fougères et herbes au pied, de chaque côté
+    for _ in range(18):
+        x = cx + rng.choice((-1, 1)) * rng.randint(demi + 10, 150)
+        touffe(x, base + 2, rng.uniform(3, 6), ("vegetation_1", "vegetation_2", "vegetation_3"))
+
+    t.contour()
+    t.img.info["fine"] = True
+    return t.img
