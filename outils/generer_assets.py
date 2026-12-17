@@ -456,9 +456,9 @@ def lointains_biomes():
 def grottes():
     """Entrée de grotte dans un escarpement, ocre au sol, peinture pariétale (trace)."""
     rng = random.Random(400)
-    # Flanc de montagne en arrière-plan (300 x 200 unités), dessiné en pixels fins par
-    # art_fin.montagne_grotte : contreforts, strates, fissures, falaise autour de la bouche, vires
-    # herbeuses, lierre, pins, éboulis, neige au sommet. Les 48 unités du bas sont sous le sol
+    # Massif de la grotte en arrière-plan (480 x 200 unités), dessiné en pixels fins par
+    # art_fin.montagne_grotte dans le style du fond PixelLab (faces planes, neige crème, forêts
+    # sarcelle, sapins sombres) pour s'y fondre ; seule l'entrée est active. Les 48 unités du bas sont sous le sol
     # (« ancrage_sol.enfoncement_px ») : la montagne sort du relief quelle que soit la pente.
     sauver(art_fin.montagne_grotte(P), "sprites/grotte.png")
 

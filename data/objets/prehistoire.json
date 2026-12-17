@@ -1569,7 +1569,7 @@
       "sprite": {
         "feuille": "sprites/grotte.png",
         "cadre": [
-          300,
+          480,
           200
         ],
         "animations": {

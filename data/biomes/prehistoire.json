@@ -170,7 +170,8 @@
       "caillou": "pierre_1",
       "caillou_clair": "pierre_2",
       "nid": "vegetation_3",
-      "nid_sec": "sable_2"
+      "nid_sec": "sable_2",
+      "oeil": "nuit_1"
     },
     "galerie": {
       "note": "Chaque galerie est tirée au hasard (graine + position) : nombre de taupinières, profondeur, longueur et ondulation du tunnel, branches qui montent ou descendent, chambres (nid tapissé d'herbe sèche, réserve de vers, cul-de-sac), deuxième étage. Deux galeries ne se ressemblent jamais.",

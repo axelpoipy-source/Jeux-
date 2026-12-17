@@ -88,30 +88,46 @@ func _process(delta: float) -> void:
 func _draw() -> void:
 	var p := _point(_pos)
 	var x: float = round(p.x * 2.0) / 2.0
-	var y: float = round(p.y * 2.0) / 2.0
+	var y: float = round(p.y * 2.0) / 2.0 + 0.5
 	var c: Color = couleurs["taupe"]
 	var cl: Color = couleurs["taupe_clair"]
 	var m: Color = couleurs["museau"]
-	# sens du regard : le long du chemin (x croissant ou décroissant)
 	var dir := 1.0
 	if chemin.size() > 1:
 		var q := _point(_pos + _sens * 0.5)
-		dir = 1.0 if (q.x - p.x) * 1.0 >= 0.0 else -1.0
+		dir = 1.0 if q.x >= p.x else -1.0
 	if _etat == "dormir" and _pos <= 0.5:
-		# roulée en boule, respiration lente
+		# roulée en boule, le museau rentré, respiration lente
 		var souffle := 0.5 if fmod(_t, 2.4) < 1.2 else 0.0
-		draw_rect(Rect2(x - 1.5, y - 0.5 - souffle, 3.0, 2.0 + souffle), c)
-		draw_rect(Rect2(x - 1.0, y - 1.0 - souffle, 2.0, 0.5), c)
-		draw_rect(Rect2(x - 1.0, y - 0.5 - souffle, 1.0, 0.5), cl)
-		draw_rect(Rect2(x + 1.0, y + 1.0, 0.5, 0.5), m)
+		_rangees(x, y, [[-1.5, 1.5], [-2.5, 2.5], [-3.0, 3.0], [-3.0, 3.0], [-2.5, 2.5]], c, souffle)
+		draw_rect(Rect2(x - 2.0, y - 2.5 - souffle, 2.5, 0.5), cl)
+		draw_rect(Rect2(x - 1.0, y - 0.5, 1.0, 1.0), m)       # main repliée
 		return
+	# de profil : corps en fuseau, velours sombre, reflet sur le dos
 	var marche := _etat == "deplacer" and fmod(_t, 0.3) < 0.15
-	draw_rect(Rect2(x - 1.5, y, 3.0, 1.5), c)                         # corps
-	draw_rect(Rect2(x - 1.0, y - 0.5, 2.0, 0.5), c)
-	draw_rect(Rect2(x - 1.0, y, 1.5, 0.5), cl)                         # reflet du pelage
-	var museau := 0.5 if (_etat == "immobile" and fmod(_t, 0.5) < 0.25) else 0.0
-	draw_rect(Rect2(x + (1.5 + museau if dir > 0 else -2.0 - museau), y + 0.5, 0.5, 0.5), m)
-	# pattes fouisseuses qui battent en marchant
-	var py := y + (1.0 if marche else 1.5)
-	draw_rect(Rect2(x + (0.5 if dir > 0 else -1.0), py, 0.5, 0.5), m)
-	draw_rect(Rect2(x + (-1.0 if dir > 0 else 0.5), y + 1.5, 0.5, 0.5), m)
+	var d := dir
+	_rangees(x, y, [[-2.5, 2.0], [-3.0, 2.5], [-3.0, 2.5], [-2.5, 2.0]], c, 0.0, d)
+	draw_rect(Rect2(x + (-2.0 if d > 0 else 0.0), y - 2.0, 2.5, 0.5), cl)
+	# museau rose pointu (frémit à l'arrêt) et queue courte
+	var fr := 0.5 if (_etat == "immobile" and fmod(_t, 0.5) < 0.25) else 0.0
+	draw_rect(Rect2(x + (2.5 + fr if d > 0 else -3.5 - fr), y - 1.0, 1.0, 0.5), m)
+	draw_rect(Rect2(x + (-3.5 if d > 0 else 3.0), y - 1.5, 0.5, 0.5), m)
+	# grosses mains fouisseuses roses (battent en marchant), pattes arrière
+	var my := y - (0.5 if marche else 0.0)
+	draw_rect(Rect2(x + (1.5 if d > 0 else -2.5), my, 1.0, 1.0), m)
+	draw_rect(Rect2(x + (-2.0 if d > 0 else 1.5), y, 0.5, 0.5), m)
+	draw_rect(Rect2(x + (2.0 if d > 0 else -2.5), y - 1.5, 0.5, 0.5), couleurs.get("oeil", c))   # œil minuscule
+
+
+## Rangées horizontales de demi-unités (du haut vers le bas, finissant à y), retournées si d < 0.
+func _rangees(x: float, y: float, rangees: Array, c: Color, souffle := 0.0, d := 1.0) -> void:
+	var n := rangees.size()
+	for i in n:
+		var a: float = rangees[i][0]
+		var b: float = rangees[i][1]
+		if d < 0.0:
+			var t := -b
+			b = -a
+			a = t
+		var yy := y - 0.5 * float(n - i) - (souffle if i == 0 else 0.0)
+		draw_rect(Rect2(x + a, yy, b - a, 0.5 + (souffle if i == 0 else 0.0)), c)

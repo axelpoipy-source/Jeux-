@@ -711,7 +711,7 @@ func _plan_galerie(x0: float, ss: Dictionary) -> Dictionary:
 		principal.append(Vector2(x, round(y * 2.0) / 2.0))
 		x += 0.5 * sens
 		k += 1
-	tunnels.append({"points": principal, "largeur": 1.5 if rng.randf() < 0.4 else 1.0})
+	tunnels.append({"points": principal, "largeur": rng.randf_range(2.0, 3.0)})
 	var bouts := [principal[-1]]
 	# branches
 	for b in rng.randi_range(int(cg["branches"][0]), int(cg["branches"][1])):
@@ -726,7 +726,7 @@ func _plan_galerie(x0: float, ss: Dictionary) -> Dictionary:
 			p.y = maxf(p.y, hauteur_sol(p.x) + 4.0)
 			pts.append(Vector2(p.x, round(p.y * 2.0) / 2.0))
 		if pts.size() > 2:
-			tunnels.append({"points": pts, "largeur": 1.0})
+			tunnels.append({"points": pts, "largeur": rng.randf_range(1.5, 2.5)})
 			bouts.append(pts[-1])
 	# étage plus profond, relié par un puits
 	var puits := []
@@ -738,7 +738,7 @@ func _plan_galerie(x0: float, ss: Dictionary) -> Dictionary:
 		var se := -sens if rng.randf() < 0.5 else sens
 		for j in int(rng.randf_range(20.0, 60.0)):
 			pts.append(Vector2(depart.x + 0.5 * se * j, round((bas + sin(j * 0.09) * 1.0) * 2.0) / 2.0))
-		tunnels.append({"points": pts, "largeur": 1.0})
+		tunnels.append({"points": pts, "largeur": rng.randf_range(1.5, 2.5)})
 		bouts.append(pts[-1])
 	# taupinières et leurs puits
 	var taupinieres := []
@@ -751,7 +751,7 @@ func _plan_galerie(x0: float, ss: Dictionary) -> Dictionary:
 	var chambres := []
 	var types := ["reserve", "cul_de_sac", "reserve"]
 	for c in mini(rng.randi_range(int(cg["chambres"][0]), int(cg["chambres"][1])), bouts.size()):
-		chambres.append({"c": bouts[c], "rx": rng.randf_range(2.0, 4.0), "ry": rng.randf_range(1.0, 2.0),
+		chambres.append({"c": bouts[c], "rx": rng.randf_range(4.0, 7.0), "ry": rng.randf_range(2.5, 3.5),
 			"type": "nid" if c == 0 else types[rng.randi_range(0, types.size() - 1)], "graine": rng.randi()})
 	# chemin de la taupe : du nid (bout du tunnel principal) vers l'entrée, un point par unité
 	var chemin := PackedVector2Array()
@@ -775,18 +775,29 @@ func _dessiner_galerie(n: Pinceau, g: Dictionary, col: Callable) -> void:
 			var h: float = round(haut * (1.0 - (k / demi) * (k / demi)) * 2.0) / 2.0 + 0.5
 			n.draw_rect(Rect2(x + k, y0 - h + 0.5, 0.5, h), terre)
 			k += 0.5
+	# tunnels ronds : terre tassée claire tout autour (paroi), creux sombre au centre
+	for p in g["puits"]:
+		n.draw_rect(Rect2(p[0] - 0.5, p[1], 2.0, p[2] - p[1] + 0.5), bord)
+	for t in g["tunnels"]:
+		var w: float = t["largeur"]
+		for q in t["points"]:
+			n.draw_rect(Rect2(q.x, q.y - w * 0.5 - 0.5, 0.5, w + 1.0), bord)
 	for p in g["puits"]:
 		n.draw_rect(Rect2(p[0], p[1], 1.0, p[2] - p[1] + 0.5), fond)
 	for t in g["tunnels"]:
 		var w: float = t["largeur"]
 		for q in t["points"]:
-			n.draw_rect(Rect2(q.x, q.y - w * 0.5 + 0.5, 0.5, w + 0.5), fond)
-			n.draw_rect(Rect2(q.x, q.y - w * 0.5, 0.5, 0.5), bord)
+			n.draw_rect(Rect2(q.x, q.y - w * 0.5, 0.5, w), fond)
 	for c in g["chambres"]:
 		var centre: Vector2 = c["c"]
 		var rx: float = c["rx"]
 		var ry: float = c["ry"]
-		var yy := -ry
+		var yy := -ry - 0.5
+		while yy <= ry + 0.5:
+			var l: float = round((rx + 0.5) * sqrt(maxf(0.0, 1.0 - (yy / (ry + 0.5)) * (yy / (ry + 0.5)))) * 2.0) / 2.0
+			n.draw_rect(Rect2(centre.x - l, centre.y + yy, l * 2.0 + 0.5, 0.5), bord)
+			yy += 0.5
+		yy = -ry
 		while yy <= ry:
 			var l: float = round(rx * sqrt(maxf(0.0, 1.0 - (yy / ry) * (yy / ry))) * 2.0) / 2.0
 			n.draw_rect(Rect2(centre.x - l, centre.y + yy, l * 2.0 + 0.5, 0.5), fond)
@@ -818,7 +829,7 @@ func _poser_taupes(sol: Node2D) -> void:
 		t.set_script(load("res://scripts/taupe.gd"))
 		t.chemin = g["chemin"]
 		t.conf = ss.get("taupe", {})
-		t.couleurs = {"taupe": Donnees.couleur(cc["taupe"]), "taupe_clair": Donnees.couleur(cc["taupe_clair"]), "museau": Donnees.couleur(cc["museau"])}
+		t.couleurs = {"taupe": Donnees.couleur(cc["taupe"]), "taupe_clair": Donnees.couleur(cc["taupe_clair"]), "museau": Donnees.couleur(cc["museau"]), "oeil": Donnees.couleur(cc.get("oeil", "nuit_1"))}
 		t.preparer(int(g["graine"]))
 		sol.add_child(t)
 
