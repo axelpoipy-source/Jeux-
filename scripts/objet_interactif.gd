@@ -46,6 +46,8 @@ func configurer(d: Dictionary, idx: int, x: float, m: Node) -> void:
 	_x_origine = x
 	position = Vector2(round(x), round(monde.hauteur_sol(x)))
 	sprite = FabriqueSprites.creer(def["sprite"])
+	if def.get("derriere", false):
+		z_index = -4   # en arrière-plan : derrière le décor, les plantes et les personnages
 	_anim_depart = sprite.animation
 	add_child(sprite)
 	if def.has("duree_vie_s"):

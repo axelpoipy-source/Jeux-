@@ -495,30 +495,64 @@ def lointains_biomes():
 def grottes():
     """Entrée de grotte dans un escarpement, ocre au sol, peinture pariétale (trace)."""
     rng = random.Random(400)
-    W, H = 64, 48
+    # Flanc de montagne en arrière-plan, derrière le chemin : une masse rocheuse qui monte vers
+    # un sommet hors du cadre à droite, strates obliques, touffes d'herbe et arbustes sur les
+    # replats, et la bouche de la grotte creusée dans le flanc, au niveau du sol. Le pied est
+    # enfoncé sous le sol (« ancrage_sol ») ; l'objet est dessiné derrière le décor (« derriere »).
+    W, H = 160, 112
+    PIED = 10
     img = nouvelle(W, H)
-    # paroi rocheuse : masse arrondie, strates
+    hauts = []
+    sol = H - PIED
     for x in range(W):
-        haut = int(6 + 10 * (1 - math.sin(math.pi * x / (W - 1))) + rng.randint(0, 2))
+        t = x / (W - 1)
+        # épaule de montagne : longue pente à gauche, sommet aux deux tiers, retombée à droite
+        if t < 0.66:
+            prof = (t / 0.66) ** 0.85
+        else:
+            prof = 1.0 - ((t - 0.66) / 0.34) ** 1.4
+        haut = sol - 2 - (sol - 10) * prof + 5 * math.sin(11.0 * t + 0.5) * prof + 2 * math.sin(29.0 * t)
+        hauts.append(int(max(4, min(sol - 1, haut))) + rng.randint(0, 1))
+    for x in range(W):
+        haut = hauts[x]
         for y in range(haut, H):
             c = "pierre_1"
-            if (y + x // 6) % 9 == 0:
+            if (y * 3 + x * 2) % 29 == 0:
                 c = "pierre_2"
-            if y > H - 6:
+            if y >= H - PIED - 3 + (x * 5) % 3:
                 c = "terre_1"
             img.putpixel((x, y), P[c])
-        img.putpixel((x, haut), P["pierre_2"])
-    # bouche sombre en arche
-    for y in range(18, H):
-        r = 13 if y > 26 else int(13 * math.sqrt(max(0, 1 - ((26 - y) / 9) ** 2)))
-        for x in range(32 - r, 32 + r + 1):
-            img.putpixel((x, y), P["nuit_2" if abs(x - 32) > r - 3 else "nuit_1"])
-    # lèvre de pierre claire et éboulis
-    for x in range(18, 47):
-        if img.getpixel((x, 17))[3]:
-            img.putpixel((x, 17), P["pierre_2"])
-    for (x, y) in ((14, 45), (15, 44), (49, 45), (50, 44), (51, 45), (44, 46)):
-        img.putpixel((x, y), P["pierre_2"])
+        pente = abs(hauts[min(W - 1, x + 1)] - hauts[max(0, x - 1)])
+        img.putpixel((x, haut), P["vegetation_2" if pente < 3 else "pierre_2"])
+        if pente < 2 and rng.random() < 0.3:
+            px(img, x, haut - 1, "vegetation_3")
+    # fissures sombres irrégulières
+    for k in range(14):
+        x, y = rng.randint(8, W - 8), rng.randint(20, H - PIED - 6)
+        for _ in range(rng.randint(3, 7)):
+            if img.getpixel((x, y))[3] and img.getpixel((x, y)) != P["nuit_1"]:
+                img.putpixel((x, y), P["nuit_2"])
+            x += rng.choice((-1, 0, 1)); y += 1
+    # arbustes accrochés aux replats
+    for x0 in (22, 61, 120):
+        y0 = hauts[x0]
+        for (dx, dy) in ((0, 0), (1, 0), (-1, 0), (0, -1), (1, -1), (-1, -1), (0, -2), (2, 0), (-2, 0)):
+            px(img, x0 + dx, y0 + dy - 1, "vegetation_1" if dy < -1 else "vegetation_2")
+    # bouche de la grotte, au pied du flanc
+    cx, base = 72, H - PIED
+    for y in range(base - 26, base + 1):
+        h = base - y
+        r = 14 if h < 13 else int(14 * math.sqrt(max(0.0, 1 - ((h - 13) / 13) ** 2)))
+        r += (y * 3) % 2
+        for x in range(cx - r, cx + r + 1):
+            if 0 <= x < W and img.getpixel((x, y))[3]:
+                img.putpixel((x, y), P["nuit_2" if abs(x - cx) > r - 4 else "nuit_1"])
+    for x in range(cx - 15, cx + 16):
+        y = base - 27 + (abs(x - cx) * abs(x - cx)) // 70
+        if 0 <= y < H and img.getpixel((x, y))[3]:
+            img.putpixel((x, y), P["pierre_2"])
+    for (x, y) in ((cx - 18, base - 1), (cx - 17, base - 2), (cx + 17, base - 1), (cx + 18, base - 2), (cx + 21, base - 1), (cx - 22, base)):
+        px(img, x, y, "pierre_2")
     contour(img, 0, 0, W, H)
     sauver(img, "sprites/grotte.png")
 
