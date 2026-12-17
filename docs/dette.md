@@ -4,8 +4,16 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 
 | Date | Élément | Approximation | À faire |
 |------|---------|---------------|---------|
-| 2026-12-16 | `project.godot` | Aucune scène principale définie : lancer le projet (F5) demande d'en choisir une. | Définir la scène principale avec la première tranche jouable. |
 | 2026-12-16 | `project.godot` | Godot 4.4 retenu par décision (Axel a délégué le choix). | Vérifier à la première ouverture dans l'éditeur. |
 | 2026-12-17 | Pont vers l'Antiquité | Le bronze n'exige que le cuivre ; l'étain est ignoré. | Ajouter l'étain comme ressource commerciale au début de l'Antiquité. |
 | 2026-12-17 | Coûts et durées de l'arbre | Valeurs de départ non mesurées. | Recalibrer en phase 3 sur les playtests. |
 | 2026-12-17 | Palettes des âges suivants | Seule la palette de la préhistoire est fixée. | Fixer chaque palette au début de la tranche de son âge. |
+| 2026-12-17 | Assets | Sprites et fonds provisoires dessinés en code (`outils/generer_assets.py`). | Remplacer par du pixel art fait main (Claude, pack ou artiste) avant la sortie. |
+| 2026-12-17 | Police | Police par défaut de Godot, sans lissage : lisible mais pas pixel art. | Créer ou choisir une police pixel (licence libre, accents français). |
+| 2026-12-17 | Étude | Le temps d'étude d'une technologie avance en arrière-plan : le seul humain n'est pas immobilisé. | Affecter un chercheur quand la tribu aura plusieurs membres (phase 2). |
+| 2026-12-17 | Objectifs JSON | Les objectifs sont des objets `{id, libelle, evenement, quantite}` et non de simples chaînes comme dans l'annexe B. | Mettre l'annexe B à jour si Axel valide ce format. |
+| 2026-12-17 | Temps | Pas de saisons ni de cycle jour-nuit ; repousses et traces comptées en secondes. | Saisons et jour-nuit en phase 2 (monde réactif). |
+| 2026-12-17 | Faune | Les lapins ne réapparaissent pas ; ils errent sans fuir. | Réapparition par le seed et état « fuite » en phase 2. |
+| 2026-12-17 | Fonds | Pas de couche de cadrage au premier plan. | L'ajouter en phase 2 avec la banque de fonds étendue. |
+| 2026-12-17 | Exports | Préréglages Windows, Linux, Web et Android écrits mais jamais exportés ici (modèles d'export non installés) ; Android sans clé de signature. | Tester chaque export ; créer la clé de signature Play Store (à garder hors du dépôt). |
+| 2026-12-17 | Audio | Aucun son. | Première passe audio en phase 3. |

@@ -1,0 +1,18 @@
+{
+  "regles": [
+    {"biomes": ["plaine", "transition"], "type": "sol", "tag": "interactif", "grappe": [1, 3], "etalement_px": 56,
+     "objets": [{"id": "silex_sol", "poids": 3}, {"id": "branches_sol", "poids": 4}, {"id": "buisson_baies", "poids": 2}, {"id": "arbre", "poids": 3}, {"id": "lapin", "poids": 1}]},
+    {"biomes": ["collines"], "type": "sol", "tag": "interactif", "grappe": [1, 2], "etalement_px": 56,
+     "objets": [{"id": "silex_sol", "poids": 4}, {"id": "arbre", "poids": 3}, {"id": "branches_sol", "poids": 2}, {"id": "lapin", "poids": 1}]},
+    {"biomes": ["plaine", "transition", "collines"], "type": "sol", "tag": "decoratif", "grappe": [1, 2], "etalement_px": 40,
+     "objets": [{"id": "rocher", "poids": 2}, {"id": "fleurs", "poids": 3}]},
+    {"biomes": ["collines"], "type": "crete", "tag": "decoratif", "grappe": [1, 1], "etalement_px": 0,
+     "objets": [{"id": "rocher", "poids": 1}]},
+    {"biomes": ["collines"], "type": "falaise", "tag": "exploration", "grappe": [1, 1], "etalement_px": 0,
+     "objets": [{"id": "rocher", "poids": 1}]},
+    {"biomes": ["riviere"], "type": "berge", "tag": "interactif", "grappe": [1, 1], "etalement_px": 0,
+     "objets": [{"id": "point_eau", "poids": 1}]},
+    {"biomes": ["riviere"], "type": "berge", "tag": "decoratif", "grappe": [2, 3], "etalement_px": 24,
+     "objets": [{"id": "roseaux", "poids": 1}]}
+  ]
+}

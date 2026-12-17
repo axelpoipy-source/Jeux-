@@ -1,0 +1,34 @@
+{
+  "ressources": {
+    "silex": {
+      "nom": "silex"
+    },
+    "eclat": {
+      "nom": "éclat tranchant"
+    },
+    "bois": {
+      "nom": "bois"
+    },
+    "baies": {
+      "nom": "baies",
+      "aliment": {
+        "nourriture": 12
+      }
+    },
+    "viande_crue": {
+      "nom": "viande crue",
+      "aliment": {
+        "nourriture": 8
+      }
+    },
+    "viande_cuite": {
+      "nom": "viande cuite",
+      "aliment": {
+        "nourriture": 35
+      }
+    },
+    "peau": {
+      "nom": "peau"
+    }
+  }
+}

@@ -6,7 +6,7 @@ Les 16 technologies de la préhistoire et le pont vers l'Antiquité (voir CLAUDE
 
 - **Cachée** : invisible, même son nom. **Éclairée** : un déclencheur concret du monde la révèle (silhouette et nom dans l'arbre). **En apprentissage** : le joueur paie le coût et un membre de la tribu s'y consacre ; les objectifs concrets s'affichent. **Maîtrisée** : tous les objectifs remplis ; la fiche de savoir s'ouvre et les effets s'appliquent.
 - Une technologie ne peut passer en apprentissage que si ses prérequis sont maîtrisés. Elle peut être éclairée avant.
-- `temps_chercheur` est en secondes de jeu à vitesse normale, pour un chercheur.
+- `temps_chercheur` est en secondes de jeu à vitesse normale, pour un chercheur. En tranche 0 (un seul humain), l'étude avance en arrière-plan pendant que le joueur remplit les objectifs.
 - Chaque maîtrise laisse une trace persistante dans le camp (monde réactif, CLAUDE.md §6).
 
 ## Vue d'ensemble
@@ -42,7 +42,7 @@ Le plan autorise à couper une technologie sur deux en cas de débordement de la
 - **Fiche de savoir** : la fracture conchoïdale du silex, roche à grain très fin sans plan de clivage.
 
 ### 2. Maîtrise du feu — `maitrise_feu`
-- **Déclencheur** : `premier_feu_de_camp`, réunir pour la première fois bois et silex au camp (une étincelle tombe dans le bois).
+- **Déclencheur** : allumer un premier feu de camp (événement `feu_allume`, recette « Allumer un feu » : 3 bois et 1 silex, disponible dès le départ).
 - **Coût** : 10 bois, 60 s.
 - **Objectifs** : allumer un feu ; cuisiner un repas.
 - **Effets** : débloque le foyer et la cuisson ; la viande cuite nourrit davantage et rend moins malade. Trace : cercle de cendres persistant.

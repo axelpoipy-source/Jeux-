@@ -1,0 +1,41 @@
+{
+  "actions": {
+    "gauche": [
+      "Left",
+      "Q",
+      "A"
+    ],
+    "droite": [
+      "Right",
+      "D"
+    ],
+    "agir": [
+      "E",
+      "Enter"
+    ],
+    "fabriquer": [
+      "C"
+    ],
+    "manger": [
+      "M"
+    ],
+    "arbre": [
+      "T"
+    ],
+    "pause_jeu": [
+      "Space"
+    ],
+    "vitesse": [
+      "V"
+    ],
+    "menu": [
+      "Escape"
+    ],
+    "sauver_vite": [
+      "F5"
+    ],
+    "charger_vite": [
+      "F9"
+    ]
+  }
+}

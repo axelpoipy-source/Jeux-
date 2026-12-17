@@ -14,10 +14,11 @@ Guider une civilisation, d'un seul humain au bord d'une rivière jusqu'à la col
 
 Temps réel avec pause (barre d'espace) et trois vitesses (×1, ×2, ×4). La boucle courte : **explorer → récolter → produire → découvrir → débloquer**, puis la boucle longue des âges.
 
-### Contrôles (clavier d'abord, plan phase 1)
-- Flèches ou Q/D : déplacer l'humain sélectionné ; E : agir sur l'objet interactif le plus proche.
-- Tab : changer de membre sélectionné ; T : ouvrir l'arbre ; Échap : menu de pause.
-- La souris sert de raccourci (cliquer un objet pour y envoyer un membre), jamais d'obligation.
+### Contrôles (toucher d'abord : PC, Android, navigateur)
+- **Toucher ou clic** : toucher le sol y envoie l'humain ; toucher un objet l'y envoie et déclenche l'action. Boutons à l'écran (22 px de base, soit 88 px à l'échelle ×4) : savoirs, fabriquer, manger, vitesse, menu.
+- **Clavier (raccourcis PC)** : flèches ou Q/D pour marcher, E pour agir sur l'objet le plus proche, C fabriquer, M manger, T savoirs, V vitesse, Espace pause, Échap menu, F5/F9 sauvegarde rapide. Les touches sont dans `data/controles.json`.
+- Ouvrir un panneau met le jeu en pause (confort sur téléphone).
+- Écrans plus larges que 16:9 : on montre plus de monde, sans déformer ni changer l'échelle entière.
 
 ### Temps
 - Une journée dure 4 minutes à ×1 ; une saison dure 6 journées ; une année, 4 saisons.

@@ -1,0 +1,50 @@
+{
+  "nombre_segments": 21,
+  "segment_depart": 10,
+  "biome_depart": "plaine",
+  "couche_principale": "milieu",
+  "tentatives_max": 64,
+  "pente_max_px": 10,
+  "lieux_cles": [
+    {
+      "id": "point_eau",
+      "objet": "point_eau",
+      "distance_min_segments": 1,
+      "distance_max_segments": 3
+    },
+    {
+      "id": "gue",
+      "ancrage": "gue",
+      "distance_min_segments": 1,
+      "distance_max_segments": 3
+    }
+  ],
+  "garanties": [
+    {
+      "objet": "silex_sol",
+      "minimum": 7,
+      "rayon_segments": 2
+    },
+    {
+      "objet": "branches_sol",
+      "minimum": 10,
+      "rayon_segments": 3
+    },
+    {
+      "objet": "buisson_baies",
+      "minimum": 2,
+      "rayon_segments": 2
+    },
+    {
+      "objet": "arbre",
+      "minimum": 4,
+      "rayon_segments": 3
+    },
+    {
+      "objet": "lapin",
+      "minimum": 3,
+      "rayon_segments": 4
+    }
+  ],
+  "camp_libre_px": 40
+}

@@ -1,0 +1,6 @@
+{
+  "besoins": [
+    {"id": "eau", "nom": "Eau", "max": 100, "depart": 100, "baisse_par_s": 0.45, "delai_mortel_s": 40, "seuil_alerte": 30},
+    {"id": "nourriture", "nom": "Nourriture", "max": 100, "depart": 80, "baisse_par_s": 0.2, "delai_mortel_s": 60, "seuil_alerte": 30}
+  ]
+}

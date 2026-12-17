@@ -1,0 +1,40 @@
+{
+  "hauteur_base_px": 214,
+  "pas_colonne_px": 16,
+  "lissage_colonnes": 13,
+  "bruit": {
+    "frequence_basse": 0.0028,
+    "frequence_haute": 0.02,
+    "poids_haute": 0.2
+  },
+  "biomes": {
+    "plaine": {
+      "amplitude_px": 5
+    },
+    "collines": {
+      "amplitude_px": 34
+    },
+    "transition": {
+      "amplitude_px": 16
+    },
+    "riviere": {
+      "amplitude_px": 2,
+      "lit": {
+        "centre_px": 240,
+        "largeur_px": 176,
+        "profondeur_px": 12,
+        "niveau_eau_px": 7
+      }
+    }
+  },
+  "couleurs_sol": {
+    "herbe_claire": "vegetation_3",
+    "herbe": "vegetation_2",
+    "terre": "terre_2",
+    "terre_profonde": "terre_1"
+  },
+  "couleurs_eau": {
+    "surface": "eau_2",
+    "fond": "eau_1"
+  }
+}

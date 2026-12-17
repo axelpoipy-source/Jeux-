@@ -11,7 +11,14 @@ config_version=5
 [application]
 
 config/name="L'Aube des Âges"
+run/main_scene="res://scenes/partie.tscn"
 config/features=PackedStringArray("4.4", "GL Compatibility")
+
+[autoload]
+
+Donnees="*res://scripts/donnees.gd"
+Etat="*res://scripts/etat_jeu.gd"
+Technologies="*res://scripts/technologies.gd"
 
 [display]
 
@@ -23,6 +30,9 @@ window/size/window_width_override=1920
 window/size/window_height_override=1080
 window/stretch/mode="viewport"
 window/stretch/scale_mode="integer"
+; Écrans plus larges que 16:9 (téléphones) : on montre plus de monde, sans déformer.
+window/stretch/aspect="expand"
+window/handheld/orientation=4
 
 [rendering]
 
@@ -33,3 +43,12 @@ textures/canvas_textures/default_texture_filter=0
 ; Renderer Compatibility pour l'export navigateur des démos.
 renderer/rendering_method="gl_compatibility"
 renderer/rendering_method.mobile="gl_compatibility"
+; Android : compression de textures ETC2/ASTC.
+textures/vram_compression/import_etc2_astc=true
+
+[gui]
+
+; Texte net, sans lissage, comme les sprites.
+theme/default_font_antialiasing=0
+theme/default_font_hinting=2
+theme/default_font_subpixel_positioning=0

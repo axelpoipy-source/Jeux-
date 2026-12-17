@@ -1,0 +1,73 @@
+{
+  "ciel": "backgrounds/ciel_aube.png",
+  "couches": {
+    "loin": {"defilement": 0.2},
+    "milieu": {"defilement": 1.0}
+  },
+  "brume_jointure_px": 32,
+  "segments": [
+    {"id": "plaine_a", "biome": "plaine", "couche": "milieu", "largeur_px": 480, "image": "backgrounds/plaine_a.png",
+     "bords": {"gauche": "universel", "droit": ["plaine_b", "plaine_vers_collines"]},
+     "voisins_autorises": ["plaine_b", "plaine_vers_collines", "riviere_a"],
+     "points_ancrage": [
+       {"x": 64, "type": "sol", "tags": ["decoratif", "interactif"]},
+       {"x": 256, "type": "sol", "tags": ["interactif"]},
+       {"x": 400, "type": "canopee", "tags": ["decoratif"]}
+     ]},
+    {"id": "plaine_b", "biome": "plaine", "couche": "milieu", "largeur_px": 480, "image": "backgrounds/plaine_b.png",
+     "bords": {"gauche": "universel", "droit": ["plaine_a", "plaine_vers_collines"]},
+     "voisins_autorises": ["plaine_a", "plaine_vers_collines", "riviere_a"],
+     "points_ancrage": [
+       {"x": 96, "type": "sol", "tags": ["interactif"]},
+       {"x": 224, "type": "sol", "tags": ["decoratif"]},
+       {"x": 352, "type": "sol", "tags": ["interactif"]}
+     ]},
+    {"id": "collines_a", "biome": "collines", "couche": "milieu", "largeur_px": 480, "image": "backgrounds/collines_a.png",
+     "bords": {"gauche": "collines", "droit": ["collines_b", "collines_vers_plaine"]},
+     "voisins_autorises": ["collines_b", "collines_vers_plaine"],
+     "points_ancrage": [
+       {"x": 80, "type": "sol", "tags": ["interactif"]},
+       {"x": 240, "type": "crete", "tags": ["decoratif"]},
+       {"x": 416, "type": "sol", "tags": ["interactif"]}
+     ]},
+    {"id": "collines_b", "biome": "collines", "couche": "milieu", "largeur_px": 480, "image": "backgrounds/collines_b.png",
+     "bords": {"gauche": "collines", "droit": ["collines_a", "collines_vers_plaine"]},
+     "voisins_autorises": ["collines_a", "collines_vers_plaine"],
+     "points_ancrage": [
+       {"x": 48, "type": "sol", "tags": ["decoratif"]},
+       {"x": 192, "type": "sol", "tags": ["interactif"]},
+       {"x": 320, "type": "falaise", "tags": ["exploration"]}
+     ]},
+    {"id": "riviere_a", "biome": "riviere", "couche": "milieu", "largeur_px": 480, "image": "backgrounds/riviere_a.png",
+     "bords": {"gauche": "universel", "droit": ["plaine_a", "plaine_b"]},
+     "voisins_autorises": ["plaine_a", "plaine_b"],
+     "points_ancrage": [
+       {"x": 112, "type": "berge", "tags": ["interactif"]},
+       {"x": 240, "type": "gue", "tags": []},
+       {"x": 368, "type": "berge", "tags": ["decoratif"]}
+     ]},
+    {"id": "plaine_vers_collines", "biome": "transition", "couche": "milieu", "largeur_px": 480, "image": "backgrounds/plaine_vers_collines.png",
+     "bords": {"gauche": "universel", "droit": ["collines_a", "collines_b"]},
+     "voisins_autorises": ["collines_a", "collines_b"],
+     "points_ancrage": [
+       {"x": 128, "type": "sol", "tags": ["interactif"]},
+       {"x": 352, "type": "sol", "tags": ["decoratif"]}
+     ]},
+    {"id": "collines_vers_plaine", "biome": "transition", "couche": "milieu", "largeur_px": 480, "image": "backgrounds/collines_vers_plaine.png",
+     "bords": {"gauche": "collines", "droit": ["plaine_a", "plaine_b"]},
+     "voisins_autorises": ["plaine_a", "plaine_b", "riviere_a"],
+     "points_ancrage": [
+       {"x": 96, "type": "sol", "tags": ["decoratif"]},
+       {"x": 320, "type": "sol", "tags": ["interactif"]}
+     ]},
+    {"id": "loin_montagnes_a", "biome": "universel", "couche": "loin", "largeur_px": 480, "image": "backgrounds/loin_montagnes_a.png",
+     "bords": {"gauche": "universel", "droit": ["loin_montagnes_a", "loin_montagnes_b", "loin_plateau_a"]},
+     "voisins_autorises": ["loin_montagnes_a", "loin_montagnes_b", "loin_plateau_a"], "points_ancrage": []},
+    {"id": "loin_montagnes_b", "biome": "universel", "couche": "loin", "largeur_px": 480, "image": "backgrounds/loin_montagnes_b.png",
+     "bords": {"gauche": "universel", "droit": ["loin_montagnes_a", "loin_plateau_a"]},
+     "voisins_autorises": ["loin_montagnes_a", "loin_montagnes_b", "loin_plateau_a"], "points_ancrage": []},
+    {"id": "loin_plateau_a", "biome": "universel", "couche": "loin", "largeur_px": 480, "image": "backgrounds/loin_plateau_a.png",
+     "bords": {"gauche": "universel", "droit": ["loin_montagnes_a", "loin_montagnes_b", "loin_plateau_a"]},
+     "voisins_autorises": ["loin_montagnes_a", "loin_montagnes_b", "loin_plateau_a"], "points_ancrage": []}
+  ]
+}

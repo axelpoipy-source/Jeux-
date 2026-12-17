@@ -1,0 +1,146 @@
+extends Node
+## Système générique de l'arbre masqué : quatre états par technologie, éclairement par
+## événement du monde, apprentissage par coût + temps + objectifs concrets, maîtrise et effets.
+## Toutes les technologies viennent de data/technologies/.
+
+signal technologie_eclairee(id: String)
+signal technologie_commencee(id: String)
+signal technologie_maitrisee(id: String)
+signal progression_changee
+
+const CACHEE := "cachee"
+const ECLAIREE := "eclairee"
+const EN_APPRENTISSAGE := "en_apprentissage"
+const MAITRISEE := "maitrisee"
+
+var etats: Dictionary = {}   # id -> {etat, progression: {objectif: n}, temps_restant}
+
+
+func _ready() -> void:
+	Etat.evenement.connect(_sur_evenement)
+
+
+func reinitialiser() -> void:
+	etats.clear()
+	for t in Donnees.technologies:
+		etats[t["id"]] = {"etat": CACHEE, "progression": {}, "temps_restant": 0.0}
+
+
+func etat(id: String) -> String:
+	return etats.get(id, {}).get("etat", CACHEE)
+
+
+func visibles() -> Array:
+	var res := []
+	for t in Donnees.technologies:
+		if etat(t["id"]) != CACHEE:
+			res.append(t)
+	return res
+
+
+func est_debloque(cle: String) -> bool:
+	for t in Donnees.technologies:
+		if etat(t["id"]) == MAITRISEE and cle in t.get("effets", {}).get("debloque", []):
+			return true
+	return false
+
+
+func modificateur(cle: String) -> float:
+	var m := 1.0
+	for t in Donnees.technologies:
+		if etat(t["id"]) == MAITRISEE:
+			m *= float(t.get("effets", {}).get("modificateurs", {}).get(cle, 1.0))
+	return m
+
+
+func peut_apprendre(id: String) -> Dictionary:
+	var t: Dictionary = Donnees.technologies_par_id[id]
+	if etat(id) != ECLAIREE:
+		return {"ok": false, "raison": ""}
+	for p in t.get("prerequis", []):
+		if etat(p) != MAITRISEE:
+			return {"ok": false, "raison": "Il faut d'abord maîtriser : " + Donnees.technologies_par_id[p]["nom"]}
+	var cout: Dictionary = t["apprentissage"].get("cout", {})
+	if not Etat.possede(cout):
+		return {"ok": false, "raison": "Il manque : " + Etat.manquants(cout)}
+	return {"ok": true, "raison": ""}
+
+
+func commencer(id: String) -> bool:
+	if not peut_apprendre(id)["ok"]:
+		return false
+	var t: Dictionary = Donnees.technologies_par_id[id]
+	Etat.retirer(t["apprentissage"].get("cout", {}))
+	var e: Dictionary = etats[id]
+	e["etat"] = EN_APPRENTISSAGE
+	e["temps_restant"] = float(t["apprentissage"].get("temps_chercheur", 0))
+	e["progression"] = {}
+	for o in t["apprentissage"].get("objectifs", []):
+		e["progression"][o["id"]] = 0
+	technologie_commencee.emit(id)
+	progression_changee.emit()
+	Etat.dire("Apprentissage commencé : " + t["nom"])
+	return true
+
+
+func objectifs_remplis(id: String) -> bool:
+	var t: Dictionary = Donnees.technologies_par_id[id]
+	for o in t["apprentissage"].get("objectifs", []):
+		if int(etats[id]["progression"].get(o["id"], 0)) < int(o["quantite"]):
+			return false
+	return true
+
+
+func _sur_evenement(ev: String) -> void:
+	for t in Donnees.technologies:
+		var id: String = t["id"]
+		var e: Dictionary = etats.get(id, {})
+		if e.is_empty():
+			continue
+		if e["etat"] == CACHEE and t.get("eclairee_par", "") == ev:
+			e["etat"] = ECLAIREE
+			technologie_eclairee.emit(id)
+			Etat.dire(t.get("message_eclairement", "Une idée germe : " + t["nom"]))
+		elif e["etat"] == EN_APPRENTISSAGE:
+			for o in t["apprentissage"].get("objectifs", []):
+				if o["evenement"] == ev:
+					var n := int(e["progression"].get(o["id"], 0))
+					if n < int(o["quantite"]):
+						e["progression"][o["id"]] = n + 1
+						progression_changee.emit()
+			_verifier(id)
+
+
+func _process(delta: float) -> void:
+	if not Etat.en_cours or not Etat.vivant:
+		return
+	for id in etats:
+		var e: Dictionary = etats[id]
+		if e["etat"] == EN_APPRENTISSAGE and e["temps_restant"] > 0.0:
+			e["temps_restant"] = max(0.0, e["temps_restant"] - delta)
+			if e["temps_restant"] == 0.0:
+				_verifier(id)
+
+
+func _verifier(id: String) -> void:
+	var e: Dictionary = etats[id]
+	if e["etat"] == EN_APPRENTISSAGE and e["temps_restant"] <= 0.0 and objectifs_remplis(id):
+		e["etat"] = MAITRISEE
+		progression_changee.emit()
+		technologie_maitrisee.emit(id)
+		Etat.dire("Savoir maîtrisé : " + Donnees.technologies_par_id[id]["nom"])
+
+
+func vers_dict() -> Dictionary:
+	return etats.duplicate(true)
+
+
+func depuis_dict(d: Dictionary) -> void:
+	reinitialiser()
+	for id in d:
+		if etats.has(id):
+			etats[id] = d[id].duplicate(true)
+			etats[id]["temps_restant"] = float(etats[id]["temps_restant"])
+			for o in etats[id]["progression"]:
+				etats[id]["progression"][o] = int(etats[id]["progression"][o])
+	progression_changee.emit()

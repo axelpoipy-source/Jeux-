@@ -1,0 +1,10 @@
+{
+  "recettes": [
+    {"id": "tailler_eclat", "nom": "Tailler un éclat", "cout": {"silex": 1}, "produit": {"eclat": 1}, "duree": 2.0,
+     "requiert": {"technologie": "taille_silex", "etats": ["en_apprentissage", "maitrisee"]}, "evenement": "eclat_taille"},
+    {"id": "allumer_feu", "nom": "Allumer un feu", "cout": {"bois": 3, "silex": 1}, "place_objet": "feu_camp", "duree": 3.0,
+     "evenement": "feu_allume"},
+    {"id": "cuire_viande", "nom": "Cuire la viande", "cout": {"viande_crue": 1}, "produit": {"viande_cuite": 1}, "duree": 3.0,
+     "pres_de": "feu_camp", "evenement": "repas_cuisine"}
+  ]
+}

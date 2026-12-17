@@ -1,0 +1,199 @@
+extends Node2D
+## Objet préfabriqué générique, entièrement décrit par sa définition JSON (data/objets/) :
+## sprite, plan, action, coût, ressource, besoins, épuisement, repousse, trace, lumière, comportement.
+
+var def: Dictionary = {}
+var index: int = -1          # rang dans le monde généré (-1 : objet posé par le joueur)
+var monde: Node = null
+var sprite: AnimatedSprite2D = null
+var usages: int = 0
+var epuise := false
+var repousse_restante := 0.0
+var vie := -1.0              # durée de vie restante (feu), -1 : illimitée
+var selectionne := false : set = _set_selectionne
+
+var _lumiere: PointLight2D = null
+var _rng := RandomNumberGenerator.new()
+var _x_origine := 0.0
+var _cible_errance := 0.0
+var _pause_errance := 0.0
+var _t := 0.0
+
+
+func configurer(d: Dictionary, idx: int, x: float, m: Node) -> void:
+	def = d
+	index = idx
+	monde = m
+	_x_origine = x
+	position = Vector2(round(x), round(monde.hauteur_sol(x)))
+	sprite = FabriqueSprites.creer(def["sprite"])
+	add_child(sprite)
+	if def.has("duree_vie_s"):
+		vie = float(def["duree_vie_s"]) * Technologies.modificateur(def.get("modificateur_duree", ""))
+	if def.has("lumiere"):
+		_creer_lumiere(def["lumiere"])
+	if def.has("comportement"):
+		# l'errance dérive de la graine du monde et du rang de l'objet : reproductible
+		_rng.seed = hash([Etat.graine, idx, x, "errance"])
+		_cible_errance = x
+	sprite.frame = (idx if idx >= 0 else 0) % max(1, sprite.sprite_frames.get_frame_count(sprite.animation))
+
+
+func est_interactif() -> bool:
+	return def.get("plan", "") == "jeu" and def.has("action") and not epuise
+
+
+func libelle() -> String:
+	return def.get("libelle_action", def.get("nom", ""))
+
+
+func verifier() -> Dictionary:
+	var req: Dictionary = def.get("requiert", {})
+	if req.has("debloque") and not Technologies.est_debloque(req["debloque"]):
+		return {"ok": false, "raison": req.get("message", "Impossible pour l'instant.")}
+	var cout: Dictionary = def.get("cout", {})
+	if not Etat.possede(cout):
+		return {"ok": false, "raison": "Il manque : " + Etat.manquants(cout)}
+	return {"ok": true, "raison": ""}
+
+
+func rect_clic() -> Rect2:
+	var t := FabriqueSprites.taille(def["sprite"])
+	var marge := 6.0
+	return Rect2(global_position.x - t.x / 2 - marge, global_position.y - t.y - marge, t.x + 2 * marge, t.y + 2 * marge)
+
+
+## Appelé quand le personnage a fini le geste.
+func agir() -> void:
+	if not est_interactif() or not verifier()["ok"]:
+		return
+	Etat.retirer(def.get("cout", {}))
+	Etat.ajouter(def.get("ressource", {}))
+	Etat.appliquer_besoins(def.get("effet_besoins", {}))
+	if def.has("prolongation_s"):
+		vie += float(def["prolongation_s"]) * Technologies.modificateur(def.get("modificateur_duree", ""))
+	if def.has("ressource"):
+		Etat.dire("+ " + Donnees.texte_cout(def["ressource"]))
+	if def.has("evenement"):
+		Etat.signaler(def["evenement"])
+	var ep: Dictionary = def.get("epuisement", {})
+	if not ep.is_empty():
+		usages += 1
+		if usages >= int(ep.get("apres_usages", 1)):
+			_epuiser(true)
+
+
+func _epuiser(nouvelle_trace: bool) -> void:
+	var ep: Dictionary = def.get("epuisement", {})
+	epuise = true
+	self.selectionne = false
+	if nouvelle_trace and ep.has("trace"):
+		monde.traces.ajouter(ep["trace"], position.x)
+	if ep.has("repousse_s"):
+		repousse_restante = float(ep["repousse_s"])
+		visible = false
+	else:
+		visible = false
+
+
+func _process(delta: float) -> void:
+	_t += delta
+	if epuise and repousse_restante > 0.0:
+		repousse_restante -= delta
+		if repousse_restante <= 0.0:
+			epuise = false
+			usages = 0
+			visible = true
+			var ep: Dictionary = def.get("epuisement", {})
+			if ep.has("trace"):
+				monde.traces.retirer_a(ep["trace"], position.x)
+	if vie >= 0.0 and not epuise:
+		vie -= delta
+		if vie <= 0.0:
+			_fin_de_vie()
+	if _lumiere:
+		var l: Dictionary = def["lumiere"]
+		var s := float(l.get("scintillement", 0.0))
+		_lumiere.energy = float(l["energie"]) * (1.0 - s + s * (0.5 + 0.5 * sin(_t * 9.0) * sin(_t * 3.7 + 1.0)))
+		if vie >= 0.0 and vie < 15.0:
+			_lumiere.energy *= vie / 15.0
+	if def.has("comportement") and not epuise:
+		_errer(delta)
+
+
+func _fin_de_vie() -> void:
+	var f: Dictionary = def.get("fin_de_vie", {})
+	if f.has("trace"):
+		monde.traces.ajouter(f["trace"], position.x)
+	Etat.dire("Le %s s'est éteint." % def.get("nom", "feu"))
+	monde.retirer_objet(self)
+
+
+func _errer(delta: float) -> void:
+	var c: Dictionary = def["comportement"]
+	if _pause_errance > 0.0:
+		_pause_errance -= delta
+		if sprite.animation != "idle" and sprite.sprite_frames.has_animation("idle"):
+			sprite.play("idle")
+		return
+	var dx := _cible_errance - position.x
+	if abs(dx) < 1.0:
+		_pause_errance = _rng.randf_range(float(c["pause_s"][0]), float(c["pause_s"][1]))
+		_cible_errance = _x_origine + _rng.randf_range(-float(c["rayon_px"]), float(c["rayon_px"]))
+		return
+	if sprite.sprite_frames.has_animation("marche"):
+		sprite.play("marche")
+	var pas: float = sign(dx) * min(abs(dx), float(c["vitesse_px_s"]) * delta)
+	var x := position.x + pas
+	sprite.flip_h = dx < 0
+	position = Vector2(x, round(monde.hauteur_sol(x)))
+
+
+func _set_selectionne(v: bool) -> void:
+	selectionne = v
+	queue_redraw()
+
+
+func _draw() -> void:
+	if selectionne:
+		# lueur de sélection : petit chevron clair au-dessus de l'objet
+		var h := FabriqueSprites.taille(def["sprite"]).y
+		var c := Donnees.couleur("ciel_4")
+		var y := -h - 5 + (1 if int(_t * 3) % 2 else 0)
+		draw_rect(Rect2(-2, y, 5, 1), c)
+		draw_rect(Rect2(-1, y + 1, 3, 1), c)
+		draw_rect(Rect2(0, y + 2, 1, 1), c)
+
+
+func _creer_lumiere(l: Dictionary) -> void:
+	var g := Gradient.new()
+	g.set_color(0, Color(1, 1, 1, 1))
+	g.set_color(1, Color(1, 1, 1, 0))
+	var tex := GradientTexture2D.new()
+	tex.gradient = g
+	tex.fill = GradientTexture2D.FILL_RADIAL
+	tex.fill_from = Vector2(0.5, 0.5)
+	tex.fill_to = Vector2(1.0, 0.5)
+	tex.width = int(l["rayon_px"]) * 2
+	tex.height = int(l["rayon_px"]) * 2
+	_lumiere = PointLight2D.new()
+	_lumiere.texture = tex
+	_lumiere.color = Donnees.couleur(l["couleur"])
+	_lumiere.energy = float(l["energie"])
+	_lumiere.position = Vector2(0, -10)
+	add_child(_lumiere)
+
+
+func vers_dict() -> Dictionary:
+	return {"usages": usages, "epuise": epuise, "repousse": repousse_restante, "vie": vie, "x": position.x}
+
+
+func depuis_dict(d: Dictionary) -> void:
+	usages = int(d.get("usages", 0))
+	vie = float(d.get("vie", vie))
+	repousse_restante = float(d.get("repousse", 0.0))
+	if d.get("epuise", false):
+		epuise = true
+		visible = false
+		if repousse_restante <= 0.0 and def.get("epuisement", {}).has("repousse_s"):
+			repousse_restante = 0.01

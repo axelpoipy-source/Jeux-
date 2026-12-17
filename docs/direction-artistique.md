@@ -35,7 +35,9 @@ Principe : chaque âge garde la structure (ombres, ciel, terre, végétation, ea
 
 ## Banque de fonds assemblables
 
-- Trois couches de parallaxe : `loin` (ciel, montagnes, facteur 0,2), `milieu` (collines, arbres lointains, facteur 0,5), `cadrage` (premier plan devant la couche de jeu, facteur 1,2, très sombre et peu dense pour ne pas masquer l'action).
+- Ciel fixe (dégradé d'aube, soleil levant, nuages), puis trois couches : `loin` (montagnes, facteur 0,2, sa propre séquence de segments), `milieu` (collines et arbres lointains, facteur 1,0 : ce sont les segments assemblés du monde, alignés sur le sol pour que le fond corresponde toujours au biome joué), `cadrage` (premier plan devant la couche de jeu, facteur 1,2, très sombre et peu dense ; prévu en phase 2).
+- Perspective atmosphérique : plus c'est loin, plus c'est clair et bleuté ; les pentes tournées vers le soleil levant (à droite) reçoivent un liseré rosé.
+- Lumière : une teinte ambiante d'aube (`data/ambiance/`) assombrit légèrement la scène ; le feu porte sa propre lumière qui vacille (déclarée dans l'objet `feu_camp`).
 - La bande de sol jouable n'est pas peinte dans les fonds : elle est construite en tuiles selon la carte de hauteur du biome (CLAUDE.md §5).
 - Liaisons : bords compatibles déclarés dans le JSON ; à défaut, un voile de brume de 32 px masque la jointure.
 
@@ -50,6 +52,8 @@ Principe : chaque âge garde la structure (ombres, ciel, terre, végétation, ea
 | `riviere_a` | rivière | universel | plaine_a, plaine_b | 112 berge inter (point d'eau) ; 240 gué ; 368 berge déco (roseaux) |
 | `plaine_vers_collines` | transition | universel | collines_a, collines_b | 128 sol inter ; 352 sol déco |
 | `collines_vers_plaine` | transition | collines | plaine_a, plaine_b, riviere_a | 96 sol déco ; 320 sol inter |
+
+Couche lointaine : `loin_montagnes_a`, `loin_montagnes_b`, `loin_plateau_a`, voisins entre eux sans contrainte.
 
 Les données correspondantes vivent dans `data/fonds/prehistoire.json` (format de l'annexe B du plan). Le gué de `riviere_a` doit être accessible depuis le camp de départ : c'est un des critères du test de seed.
 
@@ -97,5 +101,8 @@ Avant intégration, chaque asset passe le script de `tests/` :
 Puis comparaison à l'œil avec l'image de référence du campement à l'aube.
 
 ## Production des assets
+
+Les assets actuels sont dessinés par Claude, en code, par `outils/generer_assets.py` (palette lue dans `data/palettes/`). Ils sont provisoires mais conformes : `tests/test_assets.gd` les valide. Pour les retoucher à la main, éditer les PNG puis ne plus relancer le générateur sur ces fichiers.
+
 
 Décision (annexe C) : les décors de fonds et les props décoratifs peuvent être générés (PixelLab ou Retro Diffusion), puis ramenés à la palette par script ; les personnages, animaux et éléments interactifs sont dessinés ou retouchés à la main, car leur lisibilité porte le jeu. Chaque prompt type est consigné ici, avec la palette en clair, pour pouvoir changer d'outil sans tout regénérer. En attendant les vrais assets, la tranche 0 utilise des formes géométriques simples tirées de la palette.

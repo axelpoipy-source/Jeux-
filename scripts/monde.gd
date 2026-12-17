@@ -1,0 +1,249 @@
+extends Node2D
+## Construit et affiche le monde décrit par GenerateurMonde : ciel, couches de parallaxe,
+## segments de fonds assemblés (avec brume aux jointures), bande de sol, eau, objets et traces.
+
+const ScObjet := preload("res://scenes/objet_interactif.tscn")
+const ScTraces := preload("res://scenes/traces.tscn")
+
+var desc: Dictionary = {}
+var objets: Array = []          # objets générés, par index
+var places: Array = []          # objets posés par le joueur (feux)
+var traces: Node2D = null
+var largeur := 0
+
+var _decor: Node2D
+var _jeu: Node2D
+var _sol: Node2D
+var _eau: Node2D
+
+
+func construire(d: Dictionary) -> void:
+	desc = d
+	largeur = int(d["largeur_px"])
+	for c in get_children():
+		c.queue_free()
+	objets.clear()
+	places.clear()
+
+	var amb := CanvasModulate.new()
+	amb.color = Color.html("#" + _ambiance())
+	add_child(amb)
+
+	_construire_fonds()
+
+	_sol = Node2D.new()
+	_sol.name = "Sol"
+	_sol.z_index = 0
+	_sol.draw.connect(_dessiner_sol)
+	add_child(_sol)
+
+	_decor = Node2D.new()
+	_decor.name = "Decor"
+	_decor.z_index = 1
+	add_child(_decor)
+
+	traces = ScTraces.instantiate()
+	traces.monde = self
+	traces.z_index = 2
+	add_child(traces)
+
+	_jeu = Node2D.new()
+	_jeu.name = "Jeu"
+	_jeu.z_index = 3
+	add_child(_jeu)
+
+	_eau = Node2D.new()
+	_eau.name = "Eau"
+	_eau.z_index = 5
+	_eau.draw.connect(_dessiner_eau)
+	add_child(_eau)
+
+	for o in d["objets"]:
+		var def: Dictionary = Donnees.objets.get(o["id"], {})
+		if def.is_empty():
+			continue
+		var n := ScObjet.instantiate()
+		(_jeu if def.get("plan") == "jeu" else _decor).add_child(n)
+		n.configurer(def, int(o["index"]), float(o["x"]), self)
+		objets.append(n)
+
+
+func _ambiance() -> String:
+	var f := FileAccess.open("res://data/ambiance/prehistoire.json", FileAccess.READ)
+	if f == null:
+		return "ffffff"
+	return JSON.parse_string(f.get_as_text()).get("modulation", "ffffff")
+
+
+func _construire_fonds() -> void:
+	# ciel fixe, répété en largeur pour les écrans plus larges que 16:9
+	var ciel := Parallax2D.new()
+	ciel.scroll_scale = Vector2(0, 0)
+	ciel.repeat_size = Vector2(480, 0)
+	ciel.repeat_times = 3
+	ciel.z_index = -30
+	var sc := Sprite2D.new()
+	sc.texture = Donnees.texture(Donnees.fonds["ciel"])
+	sc.centered = false
+	ciel.add_child(sc)
+	add_child(ciel)
+
+	var couches: Dictionary = Donnees.fonds.get("couches", {})
+	# couche lointaine : sa propre séquence de segments
+	var loin := Parallax2D.new()
+	loin.scroll_scale = Vector2(couches.get("loin", {}).get("defilement", 0.2), 1)
+	loin.z_index = -20
+	for i in desc["loin"].size():
+		var s := Sprite2D.new()
+		s.texture = Donnees.texture(Donnees.segments_par_id[desc["loin"][i]]["image"])
+		s.centered = false
+		s.position = Vector2((i - 1) * 480, 0)
+		loin.add_child(s)
+	add_child(loin)
+
+	# couche principale : les segments assemblés du monde, alignés sur le sol
+	var milieu := Parallax2D.new()
+	milieu.scroll_scale = Vector2(couches.get("milieu", {}).get("defilement", 1.0), 1)
+	milieu.z_index = -10
+	var seq: Array = desc["segments"]
+	for i in seq.size():
+		var s := Sprite2D.new()
+		s.texture = Donnees.texture(Donnees.segments_par_id[seq[i]]["image"])
+		s.centered = false
+		s.position = Vector2(i * 480, 0)
+		milieu.add_child(s)
+	var brume_tex := Donnees.texture("backgrounds/brume.png")
+	for j in desc["jointures_brume"]:
+		var b := Sprite2D.new()
+		b.texture = brume_tex
+		b.centered = false
+		b.position = Vector2(int(j) * 480 - 16, 0)
+		milieu.add_child(b)
+	add_child(milieu)
+
+
+func hauteur_sol(x: float) -> float:
+	return GenerateurMonde.hauteur_a(desc, x)
+
+
+func _dessiner_sol() -> void:
+	var hs: Array = desc["hauteurs"]
+	var pas: int = desc["pas_colonne"]
+	var cs: Dictionary = Donnees.biomes["couleurs_sol"]
+	var herbe_claire := Donnees.couleur(cs["herbe_claire"])
+	var herbe := Donnees.couleur(cs["herbe"])
+	var terre := Donnees.couleur(cs["terre"])
+	var profonde := Donnees.couleur(cs["terre_profonde"])
+	for c in hs.size() - 1:
+		var x0 := float(c * pas)
+		var x1 := float((c + 1) * pas)
+		var y0 := float(hs[c])
+		var y1 := float(hs[c + 1])
+		_sol.draw_colored_polygon(PackedVector2Array([Vector2(x0, y0), Vector2(x1, y1), Vector2(x1, 300), Vector2(x0, 300)]), profonde)
+		_sol.draw_colored_polygon(PackedVector2Array([Vector2(x0, y0), Vector2(x1, y1), Vector2(x1, y1 + 22), Vector2(x0, y0 + 22)]), terre)
+		_sol.draw_colored_polygon(PackedVector2Array([Vector2(x0, y0), Vector2(x1, y1), Vector2(x1, y1 + 4), Vector2(x0, y0 + 4)]), herbe)
+		_sol.draw_colored_polygon(PackedVector2Array([Vector2(x0, y0), Vector2(x1, y1), Vector2(x1, y1 + 1), Vector2(x0, y0 + 1)]), herbe_claire)
+		# touffes et cailloux réguliers, dérivés de la position (déterministes)
+		for k in range(0, pas, 4):
+			var x := x0 + k
+			var y: float = round(lerp(y0, y1, float(k) / pas))
+			var v := hash([desc["graine"], int(x)]) % 11
+			if v == 0:
+				_sol.draw_rect(Rect2(x, y - 2, 1, 2), herbe)
+				_sol.draw_rect(Rect2(x + 2, y - 1, 1, 1), herbe_claire)
+			elif v == 1:
+				_sol.draw_rect(Rect2(x, y + 9, 2, 1), profonde)
+
+
+func _dessiner_eau() -> void:
+	var ce: Dictionary = Donnees.biomes["couleurs_eau"]
+	var fond := Donnees.couleur(ce["fond"])
+	var surface := Donnees.couleur(ce["surface"])
+	for e in desc.get("eaux", []):
+		var s := float(e["surface"])
+		var x := float(e["x0"])
+		while x < float(e["x1"]):
+			var h := hauteur_sol(x)
+			if h > s:
+				_eau.draw_rect(Rect2(x, s, 2, h - s + 1), fond)
+				if int(x / 2 + Time.get_ticks_msec() / 400) % 7 != 0:
+					_eau.draw_rect(Rect2(x, s, 2, 1), surface)
+			x += 2.0
+
+
+func _process(_delta: float) -> void:
+	if _eau:
+		_eau.queue_redraw()
+
+
+# ------------------------------------------------------------------ objets
+func tous_les_objets() -> Array:
+	return objets + places
+
+
+func objet_proche(x: float, portee: float) -> Node:
+	var meilleur: Node = null
+	var dist := portee
+	for o in tous_les_objets():
+		if is_instance_valid(o) and o.est_interactif():
+			var dx: float = abs(o.position.x - x)
+			if dx <= dist:
+				dist = dx
+				meilleur = o
+	return meilleur
+
+
+func objet_sous(point: Vector2) -> Node:
+	var meilleur: Node = null
+	var dist := INF
+	for o in tous_les_objets():
+		if is_instance_valid(o) and o.est_interactif() and o.rect_clic().has_point(point):
+			var d: float = abs(o.position.x - point.x)
+			if d < dist:
+				dist = d
+				meilleur = o
+	return meilleur
+
+
+func objet_place_proche(id: String, x: float, portee: float) -> Node:
+	for o in places:
+		if is_instance_valid(o) and o.def["id"] == id and not o.epuise and abs(o.position.x - x) <= portee:
+			return o
+	return null
+
+
+func placer_objet(id: String, x: float) -> Node:
+	var n := ScObjet.instantiate()
+	_jeu.add_child(n)
+	n.configurer(Donnees.objets[id], -1, x, self)
+	places.append(n)
+	return n
+
+
+func retirer_objet(o: Node) -> void:
+	places.erase(o)
+	o.queue_free()
+
+
+# ------------------------------------------------------------------ sauvegarde
+func vers_dict() -> Dictionary:
+	var etats := {}
+	for o in objets:
+		if o.usages > 0 or o.epuise:
+			etats[str(o.index)] = o.vers_dict()
+	var p := []
+	for o in places:
+		if is_instance_valid(o):
+			p.append({"id": o.def["id"], "etat": o.vers_dict()})
+	return {"objets": etats, "places": p, "traces": traces.vers_liste()}
+
+
+func depuis_dict(d: Dictionary) -> void:
+	for cle in d.get("objets", {}):
+		for o in objets:
+			if o.index == int(cle):
+				o.depuis_dict(d["objets"][cle])
+	for p in d.get("places", []):
+		var n := placer_objet(p["id"], float(p["etat"]["x"]))
+		n.depuis_dict(p["etat"])
+	traces.depuis_liste(d.get("traces", []))

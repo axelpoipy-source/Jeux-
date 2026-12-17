@@ -1,0 +1,324 @@
+{
+  "objets": [
+    {
+      "id": "silex_sol",
+      "nom": "silex",
+      "plan": "jeu",
+      "sprite": {
+        "feuille": "sprites/silex_sol.png",
+        "cadre": [
+          16,
+          16
+        ],
+        "animations": {
+          "statique": {
+            "ligne": 0,
+            "frames": 1,
+            "fps": 1
+          }
+        }
+      },
+      "action": "ramasser",
+      "libelle_action": "Ramasser le silex",
+      "duree_usage": 0.8,
+      "ressource": {
+        "silex": 1
+      },
+      "evenement": "silex_ramasse",
+      "epuisement": {
+        "apres_usages": 1
+      }
+    },
+    {
+      "id": "branches_sol",
+      "nom": "bois mort",
+      "plan": "jeu",
+      "sprite": {
+        "feuille": "sprites/branches_sol.png",
+        "cadre": [
+          16,
+          16
+        ],
+        "animations": {
+          "statique": {
+            "ligne": 0,
+            "frames": 1,
+            "fps": 1
+          }
+        }
+      },
+      "action": "ramasser",
+      "libelle_action": "Ramasser le bois mort",
+      "duree_usage": 0.8,
+      "ressource": {
+        "bois": 1
+      },
+      "evenement": "bois_ramasse",
+      "epuisement": {
+        "apres_usages": 1
+      }
+    },
+    {
+      "id": "arbre",
+      "nom": "arbre",
+      "plan": "jeu",
+      "sprite": {
+        "feuille": "sprites/arbre.png",
+        "cadre": [
+          48,
+          64
+        ],
+        "animations": {
+          "boucle": {
+            "ligne": 0,
+            "frames": 2,
+            "fps": 2
+          }
+        }
+      },
+      "action": "abattre",
+      "libelle_action": "Abattre l'arbre",
+      "duree_usage": 4.0,
+      "requiert": {
+        "debloque": "abattre",
+        "message": "Il faudrait un outil tranchant."
+      },
+      "ressource": {
+        "bois": 4
+      },
+      "evenement": "arbre_abattu",
+      "epuisement": {
+        "apres_usages": 1,
+        "trace": "souche"
+      }
+    },
+    {
+      "id": "buisson_baies",
+      "nom": "buisson à baies",
+      "plan": "jeu",
+      "sprite": {
+        "feuille": "sprites/buisson_baies.png",
+        "cadre": [
+          32,
+          32
+        ],
+        "animations": {
+          "plein": {
+            "ligne": 0,
+            "frames": 2,
+            "fps": 2
+          }
+        }
+      },
+      "action": "cueillir",
+      "libelle_action": "Cueillir des baies",
+      "duree_usage": 1.5,
+      "ressource": {
+        "baies": 1
+      },
+      "evenement": "baies_cueillies",
+      "epuisement": {
+        "apres_usages": 3,
+        "trace": "buisson_cueilli",
+        "repousse_s": 240
+      }
+    },
+    {
+      "id": "lapin",
+      "nom": "lapin",
+      "plan": "jeu",
+      "sprite": {
+        "feuille": "sprites/lapin.png",
+        "cadre": [
+          16,
+          16
+        ],
+        "animations": {
+          "idle": {
+            "ligne": 0,
+            "frames": 2,
+            "fps": 2
+          },
+          "marche": {
+            "ligne": 1,
+            "frames": 2,
+            "fps": 6
+          }
+        }
+      },
+      "comportement": {
+        "type": "errer",
+        "vitesse_px_s": 18,
+        "rayon_px": 56,
+        "pause_s": [
+          1.5,
+          4.0
+        ]
+      },
+      "action": "chasser",
+      "libelle_action": "Chasser le lapin",
+      "duree_usage": 2.5,
+      "requiert": {
+        "debloque": "chasser",
+        "message": "Trop vif pour des mains nues."
+      },
+      "ressource": {
+        "viande_crue": 1,
+        "peau": 1
+      },
+      "evenement": "lapin_chasse",
+      "epuisement": {
+        "apres_usages": 1
+      }
+    },
+    {
+      "id": "point_eau",
+      "nom": "rivière",
+      "plan": "jeu",
+      "sprite": {
+        "feuille": "sprites/point_eau.png",
+        "cadre": [
+          32,
+          16
+        ],
+        "animations": {
+          "boucle": {
+            "ligne": 0,
+            "frames": 2,
+            "fps": 2
+          }
+        }
+      },
+      "action": "boire",
+      "libelle_action": "Boire",
+      "duree_usage": 1.5,
+      "effet_besoins": {
+        "eau": 100
+      },
+      "evenement": "eau_bue"
+    },
+    {
+      "id": "feu_camp",
+      "nom": "feu de camp",
+      "plan": "jeu",
+      "sprite": {
+        "feuille": "sprites/feu_camp.png",
+        "cadre": [
+          32,
+          32
+        ],
+        "animations": {
+          "boucle": {
+            "ligne": 0,
+            "frames": 3,
+            "fps": 6
+          }
+        }
+      },
+      "action": "alimenter",
+      "libelle_action": "Alimenter le feu (1 bois)",
+      "duree_usage": 1.0,
+      "cout": {
+        "bois": 1
+      },
+      "evenement": "feu_alimente",
+      "duree_vie_s": 90,
+      "prolongation_s": 60,
+      "modificateur_duree": "feu_camp.duree_vie",
+      "fin_de_vie": {
+        "trace": "cendres"
+      },
+      "lumiere": {
+        "couleur": "feu_2",
+        "rayon_px": 110,
+        "energie": 1.1,
+        "scintillement": 0.12
+      }
+    },
+    {
+      "id": "rocher",
+      "nom": "rocher",
+      "plan": "decor",
+      "sprite": {
+        "feuille": "props/rocher.png",
+        "cadre": [
+          32,
+          24
+        ],
+        "animations": {
+          "statique": {
+            "ligne": 0,
+            "frames": 1,
+            "fps": 1
+          }
+        }
+      }
+    },
+    {
+      "id": "fleurs",
+      "nom": "fleurs",
+      "plan": "decor",
+      "sprite": {
+        "feuille": "props/fleurs.png",
+        "cadre": [
+          16,
+          8
+        ],
+        "animations": {
+          "statique": {
+            "ligne": 0,
+            "frames": 1,
+            "fps": 1
+          }
+        }
+      }
+    },
+    {
+      "id": "roseaux",
+      "nom": "roseaux",
+      "plan": "decor",
+      "sprite": {
+        "feuille": "props/roseaux.png",
+        "cadre": [
+          16,
+          24
+        ],
+        "animations": {
+          "boucle": {
+            "ligne": 0,
+            "frames": 2,
+            "fps": 2
+          }
+        }
+      }
+    }
+  ],
+  "personnage": {
+    "sprite": {
+      "feuille": "sprites/humain.png",
+      "cadre": [
+        32,
+        32
+      ],
+      "animations": {
+        "idle": {
+          "ligne": 0,
+          "frames": 2,
+          "fps": 2
+        },
+        "marche": {
+          "ligne": 1,
+          "frames": 6,
+          "fps": 10
+        },
+        "action": {
+          "ligne": 2,
+          "frames": 3,
+          "fps": 6
+        }
+      }
+    },
+    "vitesse_px_s": 56,
+    "portee_action_px": 22
+  }
+}

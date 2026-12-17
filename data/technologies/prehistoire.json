@@ -1,0 +1,43 @@
+{
+  "technologies": [
+    {
+      "id": "taille_silex",
+      "nom": "Taille du silex",
+      "age": "prehistoire",
+      "branche": "outils",
+      "etats": ["cachee", "eclairee", "en_apprentissage", "maitrisee"],
+      "eclairee_par": "silex_ramasse",
+      "message_eclairement": "Ce silex casse en arêtes vives... Et si on le frappait exprès ?",
+      "prerequis": [],
+      "apprentissage": {
+        "cout": {"silex": 3},
+        "temps_chercheur": 30,
+        "objectifs": [
+          {"id": "produire_eclats", "libelle": "Tailler un lot de 3 éclats", "evenement": "eclat_taille", "quantite": 3}
+        ]
+      },
+      "effets": {"debloque": ["abattre", "chasser"], "modificateurs": {}, "trace": "eclats_debitage"},
+      "fiche_savoir": "fiches/taille_silex.md"
+    },
+    {
+      "id": "maitrise_feu",
+      "nom": "Maîtrise du feu",
+      "age": "prehistoire",
+      "branche": "feu",
+      "etats": ["cachee", "eclairee", "en_apprentissage", "maitrisee"],
+      "eclairee_par": "feu_allume",
+      "message_eclairement": "Une étincelle a pris dans le bois sec. Peut-on la faire naître à volonté ?",
+      "prerequis": ["taille_silex"],
+      "apprentissage": {
+        "cout": {"bois": 10},
+        "temps_chercheur": 60,
+        "objectifs": [
+          {"id": "allumer_un_feu", "libelle": "Allumer un feu", "evenement": "feu_allume", "quantite": 1},
+          {"id": "cuisiner_un_repas", "libelle": "Cuisiner un repas", "evenement": "repas_cuisine", "quantite": 1}
+        ]
+      },
+      "effets": {"debloque": ["foyer", "cuisson"], "modificateurs": {"feu_camp.duree_vie": 3.0}, "trace": "foyer_pierres"},
+      "fiche_savoir": "fiches/maitrise_feu.md"
+    }
+  ]
+}

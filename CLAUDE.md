@@ -5,7 +5,8 @@ Contexte et conventions pour Claude Code. À lire en entier avant toute modifica
 ## 1. Le projet en bref
 
 - Jeu de gestion 2D pixel art, vue de côté, où une civilisation évolue de la préhistoire à l'ère futuriste.
-- Moteur : Godot 4. Cible : PC (Steam, itch.io), export navigateur pour les démos.
+- Moteur : Godot 4. Cibles : PC (Steam, itch.io), Android (Play Store), export navigateur pour les démos. Objectif : un jeu commercialisable.
+- Contrôles : tout se joue au pointeur (toucher ou souris : toucher un objet y envoie le personnage et déclenche l'action), le clavier est un raccourci sur PC. L'interface reste lisible sur un téléphone en paysage.
 - Temps réel avec pause. Survie exigeante : la colonie peut être anéantie, défaite façon roguelite (repartir de zéro).
 - Différenciateur : l'arbre de technologie est masqué. Quatre états par technologie : cachée, éclairée, en apprentissage, maîtrisée. La maîtrise passe par des objectifs concrets d'apprentissage (produire un lot, réussir un essai, construire un prototype) et ouvre une fiche de savoir expliquant la science réelle derrière la découverte.
 - Population : départ à un seul humain, tribu formée par rencontres en exploration puis naissances. Besoins : eau potable, alimentation variée, santé, puis confort, bonheur, sécurité, intelligence générale.

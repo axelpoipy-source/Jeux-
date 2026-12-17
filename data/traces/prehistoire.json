@@ -1,0 +1,10 @@
+{
+  "traces": {
+    "souche": {"sprite": "props/souche.png", "duree_s": 0, "fondu_s": 1.5},
+    "cendres": {"sprite": "props/cendres.png", "duree_s": 900, "fondu_s": 6},
+    "buisson_cueilli": {"sprite": "props/buisson_cueilli.png", "duree_s": 240, "fondu_s": 3},
+    "eclats_debitage": {"sprite": "props/eclats_debitage.png", "duree_s": 0, "fondu_s": 2},
+    "foyer_pierres": {"sprite": "props/foyer_pierres.png", "duree_s": 0, "fondu_s": 2}
+  },
+  "note": "duree_s = 0 : trace permanente. Durées en secondes de jeu, en attendant les saisons (phase 2)."
+}
