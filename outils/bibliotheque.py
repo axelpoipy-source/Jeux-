@@ -682,7 +682,7 @@ def generer():
     if os.path.isdir(sortie):
         for racine, _, fichiers in os.walk(sortie):
             for f in fichiers:
-                if f.endswith(".png") or f.endswith(".import"):
+                if f.endswith(".png"):
                     os.remove(os.path.join(racine, f))
     objets, planche = [], []
 
