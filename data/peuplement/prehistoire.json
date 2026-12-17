@@ -620,6 +620,78 @@
           "poids": 1
         }
       ]
+    },
+    {
+      "biomes": [
+        "plaine",
+        "transition",
+        "collines",
+        "riviere",
+        "foret",
+        "desert"
+      ],
+      "type": "sol",
+      "tag": "decoratif",
+      "grappe": [
+        0,
+        1
+      ],
+      "etalement_px": 40,
+      "objets": [
+        {
+          "id": "chauve_souris",
+          "poids": 3
+        },
+        {
+          "id": "hibou",
+          "poids": 1
+        }
+      ],
+      "commentaire": "Faune de la nuit."
+    },
+    {
+      "biomes": [
+        "foret",
+        "transition"
+      ],
+      "type": "sous_bois",
+      "tag": "decoratif",
+      "grappe": [
+        0,
+        1
+      ],
+      "etalement_px": 40,
+      "objets": [
+        {
+          "id": "chauve_souris",
+          "poids": 2
+        },
+        {
+          "id": "hibou",
+          "poids": 2
+        }
+      ],
+      "commentaire": "Faune de la nuit."
+    },
+    {
+      "biomes": [
+        "desert",
+        "transition"
+      ],
+      "type": "sable",
+      "tag": "decoratif",
+      "grappe": [
+        0,
+        1
+      ],
+      "etalement_px": 40,
+      "objets": [
+        {
+          "id": "chauve_souris",
+          "poids": 1
+        }
+      ],
+      "commentaire": "Faune de la nuit."
     }
   ],
   "cadrage": [

@@ -1,9 +1,10 @@
 extends Node2D
 ## Construit et affiche le monde décrit par GenerateurMonde : ciel, couches de parallaxe,
-## segments de fonds assemblés (avec brume aux jointures), bande de sol, eau, objets et traces.
+## segments de fonds assemblés, bande de sol, eau, objets, traces, cycle du jour.
 
 const ScObjet := preload("res://scenes/objet_interactif.tscn")
 const ScTraces := preload("res://scenes/traces.tscn")
+const ScCycle := preload("res://scenes/cycle_jour.tscn")
 
 var desc: Dictionary = {}
 var objets: Array = []          # objets générés, par index
@@ -16,6 +17,7 @@ var _decor: Node2D
 var _jeu: Node2D
 var _sol: Node2D
 var _eau: Node2D
+var _etoiles: Sprite2D
 
 
 func construire(d: Dictionary) -> void:
@@ -27,7 +29,7 @@ func construire(d: Dictionary) -> void:
 	places.clear()
 
 	var amb := CanvasModulate.new()
-	amb.color = Color.html("#" + _ambiance())
+	amb.color = Color.html("#" + _ambiance().get("modulation", "ffffff"))
 	add_child(amb)
 
 	_construire_fonds()
@@ -61,6 +63,10 @@ func construire(d: Dictionary) -> void:
 
 	_construire_cadrage()
 
+	var cycle := ScCycle.instantiate()
+	add_child(cycle)
+	cycle.configurer(self, _ambiance(), amb, _etoiles)
+
 	for o in d["objets"]:
 		var def: Dictionary = Donnees.objets.get(o["id"], {})
 		if def.is_empty():
@@ -71,11 +77,8 @@ func construire(d: Dictionary) -> void:
 		objets.append(n)
 
 
-func _ambiance() -> String:
-	var f := FileAccess.open("res://data/ambiance/prehistoire.json", FileAccess.READ)
-	if f == null:
-		return "ffffff"
-	return JSON.parse_string(f.get_as_text()).get("modulation", "ffffff")
+func _ambiance() -> Dictionary:
+	return Donnees.ambiance
 
 
 func _construire_fonds() -> void:
@@ -89,6 +92,12 @@ func _construire_fonds() -> void:
 	sc.texture = Donnees.texture(Donnees.fonds["ciel"])
 	sc.centered = false
 	ciel.add_child(sc)
+	# étoiles, visibles la nuit (opacité réglée par le cycle du jour)
+	_etoiles = Sprite2D.new()
+	_etoiles.texture = Donnees.texture("backgrounds/etoiles.png")
+	_etoiles.centered = false
+	_etoiles.modulate.a = 0.0
+	ciel.add_child(_etoiles)
 	add_child(ciel)
 
 	var couches: Dictionary = Donnees.fonds.get("couches", {})

@@ -198,6 +198,19 @@ func exposition_camp(type: String) -> int:
 	return max(0, niveau)
 
 
+# ------------------------------------------------------------------ heure du jour
+## Heure de la journée, de 0 (aube) à 1 ; la durée d'un jour est celle du bilan de la tribu.
+func heure() -> float:
+	var d := float(_tribu()["duree_jour_s"])
+	return fposmod(temps_jeu, d) / d
+
+
+func est_nuit() -> bool:
+	var a: Dictionary = Donnees.ambiance
+	var h := heure()
+	return h >= float(a.get("nuit_a_partir_de", 2.0)) and h < float(a.get("nuit_jusqua", 2.0))
+
+
 func _tribu() -> Dictionary:
 	return _pop()["tribu"]
 

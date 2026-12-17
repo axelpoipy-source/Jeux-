@@ -111,3 +111,8 @@ Prises par Claude le 2026-12-17 sur délégation d'Axel (« tu fais tout ») :
 - Méta-progression : règle provisoire ci-dessus, à clore en phase 3.
 - Assets : fonds et décors générés puis ramenés à la palette ; personnages et interactifs retouchés à la main (voir direction artistique).
 - Moteur : Godot 4.4.
+
+## Jour et nuit (en place le 17/12)
+
+- Une journée dure `tribu.duree_jour_s` (population.json) : aube, plein jour, crépuscule, nuit. La teinte de la scène, les étoiles et les lucioles au-dessus de l'eau suivent `data/ambiance/` ; la lumière du feu perce la nuit.
+- Les objets peuvent ne vivre que la nuit ou le jour (champ `periode`). La nuit sortent chauves-souris (vol en huit) et hiboux. Les événements `nuit_tombee` et `aube_levee` sont émis, pour de futures technologies et événements.

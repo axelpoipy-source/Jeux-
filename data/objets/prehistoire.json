@@ -784,6 +784,55 @@
           }
         }
       }
+    },
+    {
+      "id": "chauve_souris",
+      "nom": "chauve-souris",
+      "plan": "decor",
+      "periode": "nuit",
+      "sprite": {
+        "feuille": "sprites/chauve_souris.png",
+        "cadre": [
+          16,
+          8
+        ],
+        "animations": {
+          "vol": {
+            "ligne": 0,
+            "frames": 2,
+            "fps": 8
+          }
+        }
+      },
+      "comportement": {
+        "type": "voler",
+        "vitesse": 0.9,
+        "rayon_px": 70,
+        "hauteur_px": [
+          40,
+          90
+        ]
+      }
+    },
+    {
+      "id": "hibou",
+      "nom": "hibou grand-duc",
+      "plan": "decor",
+      "periode": "nuit",
+      "sprite": {
+        "feuille": "sprites/hibou.png",
+        "cadre": [
+          12,
+          16
+        ],
+        "animations": {
+          "guet": {
+            "ligne": 0,
+            "frames": 2,
+            "fps": 0.7
+          }
+        }
+      }
     }
   ],
   "personnage": {

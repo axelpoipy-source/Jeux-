@@ -929,6 +929,68 @@ def faune():
             contour(img, ox, oy, 16, 16)
         sauver(img, fichier)
 
+
+# ---------------------------------------------------------------- nuit
+def etoiles():
+    """Ciel étoilé (480 x 160), affiché la nuit par-dessus le ciel d'aube."""
+    img = nouvelle(480, 160)
+    rng = random.Random(77)
+    for _ in range(200):
+        x, y = rng.randint(0, 479), rng.randint(0, 150)
+        c = "ciel_4" if rng.random() < 0.75 else "ciel_3"
+        px(img, x, y, c)
+        if rng.random() < 0.06:  # quelques étoiles en croix, plus brillantes
+            for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                px(img, x + dx, y + dy, "ciel_3")
+    # voie lactée : bande diagonale de poussière d'étoiles
+    for _ in range(260):
+        t = rng.random()
+        x = int(t * 480)
+        y = int(20 + t * 70 + rng.gauss(0, 7))
+        if 0 <= y < 160:
+            px(img, x, y, "ciel_3")
+    sauver(img, "backgrounds/etoiles.png")
+
+
+def nocturnes():
+    # chauve-souris : 16 x 8, 2 frames (ailes hautes, ailes basses)
+    img = nouvelle(16 * 2, 8)
+    for f in range(2):
+        ox = f * 16
+        rect(img, 7, 3, 8, 5, "nuit_2", ox)
+        px(img, 7, 2, "nuit_2", ox)
+        px(img, 8, 2, "nuit_2", ox)
+        for k in range(5):
+            dy = (-k // 2) if f == 0 else (k // 2)
+            px(img, 6 - k, 4 + dy, "nuit_2", ox)
+            px(img, 9 + k, 4 + dy, "nuit_2", ox)
+        px(img, 7, 3, "fruit_2", ox)
+        px(img, 8, 3, "fruit_2", ox)
+    sauver(img, "sprites/chauve_souris.png")
+
+    # hibou grand-duc perché : 12 x 16, 2 frames (yeux ouverts, clignement)
+    img = nouvelle(12 * 2, 16)
+    for f in range(2):
+        ox = f * 12
+        rect(img, 3, 4, 8, 13, "terre_2", ox)
+        rect(img, 4, 9, 7, 13, "terre_4", ox)
+        px(img, 3, 3, "terre_1", ox)
+        px(img, 8, 3, "terre_1", ox)  # aigrettes
+        for (x, y) in ((4, 9), (6, 11), (5, 12)):
+            px(img, x, y, "terre_2", ox)
+        if f == 0:
+            px(img, 4, 6, "sable_3", ox)
+            px(img, 7, 6, "sable_3", ox)
+        else:
+            px(img, 4, 6, "terre_1", ox)
+            px(img, 7, 6, "terre_1", ox)
+        px(img, 5, 7, "nuit_2", ox)
+        px(img, 6, 7, "nuit_2", ox)
+        rect(img, 4, 14, 7, 14, "nuit_2", ox)  # serres
+        rect(img, 0, 15, 11, 15, "terre_1", ox)  # branche
+        contour(img, ox, 0, 12, 16)
+    sauver(img, "sprites/hibou.png")
+
 if __name__ == "__main__":
     tribu()
     etranger()
@@ -945,4 +1007,6 @@ if __name__ == "__main__":
     interface()
     biomes()
     faune()
+    etoiles()
+    nocturnes()
     print("Assets générés dans", ASSETS)

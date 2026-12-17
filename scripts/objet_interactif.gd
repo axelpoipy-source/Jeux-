@@ -55,7 +55,13 @@ func configurer(d: Dictionary, idx: int, x: float, m: Node) -> void:
 
 
 func est_interactif() -> bool:
-	return def.get("plan", "") == "jeu" and def.has("action") and not epuise and _peur != "cache"
+	return def.get("plan", "") == "jeu" and def.has("action") and not epuise and _peur != "cache" and dans_sa_periode()
+
+
+## Un objet peut ne vivre que la nuit ou que le jour (« periode » : "nuit" ou "jour").
+func dans_sa_periode() -> bool:
+	var p: String = def.get("periode", "")
+	return p == "" or (p == "nuit") == Etat.est_nuit()
 
 
 func portee() -> float:
@@ -152,8 +158,17 @@ func _process(delta: float) -> void:
 		_lumiere.energy = float(l["energie"]) * (1.0 - s + s * (0.5 + 0.5 * sin(_t * 9.0) * sin(_t * 3.7 + 1.0)))
 		if vie >= 0.0 and vie < 15.0:
 			_lumiere.energy *= vie / 15.0
+	if def.has("periode") and not epuise:
+		var actif := dans_sa_periode()
+		if visible != actif:
+			visible = actif
+			if not actif:
+				self.selectionne = false
 	if def.has("comportement") and not epuise:
-		_errer(delta)
+		if def["comportement"].get("type", "") == "voler":
+			_voler()
+		else:
+			_errer(delta)
 
 
 func _fin_de_vie() -> void:
@@ -185,6 +200,18 @@ func _errer(delta: float) -> void:
 	var x := position.x + pas
 	sprite.flip_h = dx < 0
 	position = Vector2(x, round(monde.hauteur_sol(x)))
+
+
+## Vol en boucle autour du point d'origine (chauves-souris, oiseaux) : trajectoire en huit,
+## déterministe, dérivée du temps de jeu et du rang de l'objet.
+func _voler() -> void:
+	var c: Dictionary = def["comportement"]
+	var t: float = Etat.temps_jeu * float(c.get("vitesse", 1.0)) + float(index) * 1.7
+	var r := float(c.get("rayon_px", 60))
+	var x := _x_origine + sin(t) * r
+	var h: float = lerp(float(c["hauteur_px"][0]), float(c["hauteur_px"][1]), 0.5 + 0.5 * sin(t * 2.0))
+	sprite.flip_h = cos(t) < 0
+	position = Vector2(round(x), round(monde.hauteur_sol(x) - h))
 
 
 ## Peur de l'homme : alerte à distance, fuite vers le terrier, puis cachette un moment.
