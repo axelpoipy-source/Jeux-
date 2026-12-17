@@ -662,18 +662,32 @@ func _dessiner_sous_sol(n: Pinceau, xa: float, xb: float, galeries: Array) -> vo
 ## Galeries de taupe d'un morceau de sol (même tirage que les vers et cailloux : une chance par
 ## tranche de 4 unités). Chaque galerie a son propre plan, tiré de la graine et de sa position.
 func _galeries(xa: float, xb: float) -> Array:
+	# une case de « case_px » au plus par galerie, la galerie reste dans sa case : jamais deux
+	# galeries qui se touchent ou se croisent, même d'un morceau de sol à l'autre
 	var ss: Dictionary = Donnees.biomes.get("sous_sol", {})
 	var res := []
 	if ss.is_empty() or not ss.has("galerie"):
 		return res
+	var cg: Dictionary = ss["galerie"]
+	var case_px := float(cg.get("case_px", 160))
+	var marge := float(cg.get("marge_px", 20))
 	var sans_taupe: Array = ss.get("biomes_sans_taupe", [])
-	var x0 := xa
-	while x0 < xb:
-		var g := hash([desc["graine"], int(x0), "sous_sol"])
-		var r1 := float(g % 10000) / 10000.0
-		if r1 > 1.0 - float(ss["galerie_chance"]) and not (_biome_sol(x0) in sans_taupe) and not _pres_de_l_eau(x0, 30.0):
-			res.append(_plan_galerie(x0, ss))
-		x0 += 4.0
+	var c := ceilf(xa / case_px)
+	while c * case_px < xb:
+		var x_case := c * case_px
+		var rng := RandomNumberGenerator.new()
+		rng.seed = hash([desc["graine"], int(c), "case_galerie"])
+		if rng.randf() < float(cg.get("chance_par_case", 0.3)):
+			var place := case_px - 2.0 * marge
+			var longueur := minf(_entre(rng, cg["longueur"]), place - 4.0)
+			var sens := 1.0 if rng.randf() < 0.5 else -1.0
+			var x0 := x_case + marge + rng.randf_range(0.0, place - longueur)
+			if sens < 0.0:
+				x0 += longueur
+			if not (_biome_sol(x0) in sans_taupe) and not (_biome_sol(x0 + sens * longueur) in sans_taupe) \
+					and not _pres_de_l_eau(x0, 30.0) and not _pres_de_l_eau(x0 + sens * longueur, 30.0):
+				res.append(_plan_galerie(x0, ss, sens, longueur))
+		c += 1.0
 	return res
 
 
@@ -690,13 +704,11 @@ func _entre(rng: RandomNumberGenerator, v: Array) -> float:
 
 ## Plan d'une galerie : tunnel principal ondulé, branches qui montent ou descendent, parfois un
 ## étage plus profond, puits vers des taupinières, chambres (nid, réserve de vers, cul-de-sac).
-func _plan_galerie(x0: float, ss: Dictionary) -> Dictionary:
+func _plan_galerie(x0: float, ss: Dictionary, sens: float, longueur: float) -> Dictionary:
 	var cg: Dictionary = ss["galerie"]
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash([desc["graine"], int(x0), "galerie"])
-	var sens := 1.0 if rng.randf() < 0.5 else -1.0
 	var prof := _entre(rng, cg["profondeur"])
-	var longueur := _entre(rng, cg["longueur"])
 	var amp := rng.randf_range(0.5, 3.5)
 	var freq := rng.randf_range(0.02, 0.12)
 	var phase := rng.randf() * TAU
@@ -745,7 +757,7 @@ func _plan_galerie(x0: float, ss: Dictionary) -> Dictionary:
 	for t in rng.randi_range(int(cg["taupinieres"][0]), int(cg["taupinieres"][1])):
 		var cible: Vector2 = principal[0] if t == 0 else principal[rng.randi_range(0, principal.size() - 1)]
 		# la taupinière est décalée : le puits descend en biais et en courbe jusqu'au tunnel
-		var xt := cible.x + rng.randf_range(4.0, 12.0) * (1.0 if rng.randf() < 0.5 else -1.0)
+		var xt := cible.x - sens * rng.randf_range(4.0, 12.0) if t > 0 else cible.x + sens * rng.randf_range(4.0, 10.0)
 		tunnels.append({"points": _puits_courbe(rng, xt, hauteur_sol(xt) + 0.5, cible.x, cible.y), "largeur": 1.5})
 		taupinieres.append([xt, rng.randf_range(2.5, 4.5), rng.randf_range(1.0, 2.2)])
 	# chambres au bout des tunnels : la première est le nid
