@@ -236,7 +236,8 @@ def arbre(chemin, d):
 # un segment (960x540 px). Une seconde version retournée permet un enchaînement sans couture A|B|A|B.
 FONDS = {
     "backgrounds/loin_pl_montagnes": {"base": "fond_montagnes_320", "ciel": ("ciel_4", "ciel_3"),
-                                      "ciel_haut": "eau_2", "y_bandeau": 40},
+                                      "ciel_haut": "eau_2", "y_bandeau": 40,
+                                      "neige": "ciel_4", "portee": 10},
 }
 
 
@@ -270,8 +271,41 @@ def fond(chemin, d):
             if 0 <= n[0] < w and 0 <= n[1] < h and n not in vu and est_ciel(*n):
                 vu.add(n)
                 pile.append(n)
+    # Sommets : la neige a la couleur du ciel et partirait avec lui. Une tache couleur de neige
+    # encadrée de roche à gauche ET à droite sur la même ligne (à moins de d["portee"] pixels)
+    # est une coulée de neige dans la montagne : on la garde.
+    roche = {(x, y) for y in range(h) for x in range(w) if (x, y) not in vu}
+    portee = d.get("portee", 10)
+    garder = set()
+    for x, y in vu:
+        if nom[px[x, y][:3]] != d["neige"]:
+            continue
+        g = any((x - k, y) in roche for k in range(1, portee + 1))
+        dr = any((x + k, y) in roche for k in range(1, portee + 1))
+        if g and dr:
+            garder.add((x, y))
+    vu -= garder
     for x, y in vu:
         px[x, y] = (0, 0, 0, 0)
+    # éclats isolés restés en l'air (morceaux de nuage ou de traînée)
+    vus = set()
+    for y in range(h):
+        for x in range(w):
+            if px[x, y][3] == 0 or (x, y) in vus:
+                continue
+            pile, tache = [(x, y)], []
+            vus.add((x, y))
+            while pile:
+                cx, cy = pile.pop()
+                tache.append((cx, cy))
+                for ddx, ddy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                    n = (cx + ddx, cy + ddy)
+                    if 0 <= n[0] < w and 0 <= n[1] < h and n not in vus and px[n][3]:
+                        vus.add(n)
+                        pile.append(n)
+            if len(tache) < 12:
+                for p in tache:
+                    px[p] = (0, 0, 0, 0)
     grand = im.resize((w * 3, h * 3), Image.NEAREST)
     grand.save(os.path.join(ASSETS, chemin + "_a.png"))
     grand.transpose(Image.FLIP_LEFT_RIGHT).save(os.path.join(ASSETS, chemin + "_b.png"))

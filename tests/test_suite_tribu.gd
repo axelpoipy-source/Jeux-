@@ -81,10 +81,11 @@ func _jouer() -> void:
 	E.ajouter({"bois": 20, "pierre": 10, "silex": 2})
 	E.signaler("feu_allume")
 	Technologies.etats["maitrise_feu"]["etat"] = "en_apprentissage"
-	E.verifier_recettes()
-	verifier(E.recette_connue("allumer_feu_tribu"), "recette découverte (bois, pierre, un feu allumé, une recrue)")
 	verifier(p.verifier_recette(r)["ok"], "la tribu peut allumer son feu")
-	p.fabriquer(r)
+	# dans l'atelier, poser bois et pierre sur la peau et combiner : la recette est trouvée
+	var res: Dictionary = p.combiner(r["cout"])
+	verifier(res.get("resultat", "") == "reussi", "en combinant bois et pierre, le feu de la tribu s'allume")
+	verifier(E.recette_connue("allumer_feu_tribu"), "la recette est notée dans le livre")
 	await attendre_s(float(r["duree"]) + 0.5)
 	var feu: Node = p.feu_tribu()
 	verifier(feu != null, "le feu de la tribu est posé")
