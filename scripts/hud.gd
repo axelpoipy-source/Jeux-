@@ -27,32 +27,41 @@ var _maintien := false
 var _bouton_agir: Button
 
 
+const LIGNE_BESOIN := 12.0      # hauteur d'une ligne de jauge (unités d'interface)
+const JAUGE := Vector2(46, 4)  # jauge de cuir : longueur, épaisseur
+
+
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	layer = 10
 	_theme = _creer_theme()
+	# L'interface garde sa taille d'avant (unités de 2 pixels d'écran) : la couche est agrandie
+	# x2 et la racine couvre l'écran divisé par 2. Les icônes, dessinées 2x plus fines, y gagnent
+	# leurs détails (Donnees.ECHELLE_ART).
+	scale = Vector2(Donnees.ECHELLE_ART, Donnees.ECHELLE_ART)
 	_racine = Control.new()
-	_racine.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_racine.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_racine.theme = _theme
 	add_child(_racine)
+	get_viewport().size_changed.connect(_ajuster_racine)
+	_ajuster_racine()
 
 	_besoins = Control.new()
 	_besoins.position = Vector2(6, 6)
-	_besoins.custom_minimum_size = Vector2(90, 20)
+	_besoins.custom_minimum_size = Vector2(70, 20)
 	_besoins.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_besoins.draw.connect(_dessiner_besoins)
 	_racine.add_child(_besoins)
 
 	_stock = Label.new()
-	var bas_besoins := 6.0 + 11.0 * Donnees.besoins.size()
-	_stock.position = Vector2(6, bas_besoins)
+	var bas_besoins := 8.0 + LIGNE_BESOIN * Donnees.besoins.size()
+	_stock.position = Vector2(6, bas_besoins + 12.0)
 	_stock.size = Vector2(300, 12)
 	_stock.add_theme_font_size_override("font_size", 10)
 	_racine.add_child(_stock)
 
 	_tribu = Label.new()
-	_tribu.position = Vector2(6, bas_besoins + 12.0)
+	_tribu.position = Vector2(6, bas_besoins)
 	_tribu.size = Vector2(300, 12)
 	_tribu.add_theme_color_override("font_color", Donnees.couleur("ciel_3"))
 	_racine.add_child(_tribu)
@@ -109,6 +118,16 @@ func _ready() -> void:
 	Technologies.technologie_eclairee.connect(func(_id): _clignoter_bouton(0))
 
 
+func _ajuster_racine() -> void:
+	_racine.position = Vector2.ZERO
+	_racine.size = _taille_ecran()
+
+
+## Taille de l'écran en unités d'interface.
+func _taille_ecran() -> Vector2:
+	return get_viewport().get_visible_rect().size / float(Donnees.ECHELLE_ART)
+
+
 func initialiser() -> void:
 	fermer_panneau()
 	_maj_stock()
@@ -128,18 +147,11 @@ func _creer_theme() -> Theme:
 	ThemeDB.fallback_font = police
 	t.default_font = police
 	t.default_font_size = 10
-	var fond := StyleBoxFlat.new()
-	fond.bg_color = Donnees.couleur("nuit_1")
-	fond.border_color = Donnees.couleur("ciel_1")
-	fond.set_border_width_all(1)
-	fond.set_content_margin_all(6)
-	t.set_stylebox("panel", "PanelContainer", fond)
+	# panneaux et boutons en pièces de cuir cousues (assets/ui/cuir_*.png, textures à 9 tranches)
+	t.set_stylebox("panel", "PanelContainer", _cuir("ui/cuir_panneau.png", 8))
 	for etat in ["normal", "hover", "pressed", "disabled", "focus"]:
-		var b := StyleBoxFlat.new()
-		b.bg_color = Donnees.couleur({"normal": "nuit_2", "hover": "ciel_1", "pressed": "terre_1", "disabled": "nuit_1", "focus": "nuit_2"}[etat])
-		b.border_color = Donnees.couleur("ciel_2" if etat != "focus" else "ciel_4")
-		b.set_border_width_all(1)
-		b.set_content_margin_all(3)
+		var b := _cuir("ui/cuir_bouton_presse.png" if etat == "pressed" else "ui/cuir_bouton.png", 3)
+		b.modulate_color = {"hover": Color(1.15, 1.12, 1.05), "disabled": Color(0.7, 0.7, 0.75)}.get(etat, Color.WHITE)
 		t.set_stylebox(etat, "Button", b)
 	t.set_color("font_color", "Button", Donnees.couleur("ciel_4"))
 	t.set_color("font_disabled_color", "Button", Donnees.couleur("pierre_1"))
@@ -150,6 +162,17 @@ func _creer_theme() -> Theme:
 	t.set_constant("shadow_offset_y", "Label", 1)
 	t.set_color("default_color", "RichTextLabel", Donnees.couleur("ciel_4"))
 	return t
+
+
+func _cuir(chemin: String, marge: float) -> StyleBoxTexture:
+	var s := StyleBoxTexture.new()
+	s.texture = Donnees.texture(chemin)
+	s.set_texture_margin_all(4)
+	# bords et centre répétés (pas étirés) : la couture et le grain du cuir gardent leur pas
+	s.axis_stretch_horizontal = StyleBoxTexture.AXIS_STRETCH_MODE_TILE_FIT
+	s.axis_stretch_vertical = StyleBoxTexture.AXIS_STRETCH_MODE_TILE_FIT
+	s.set_content_margin_all(marge)
+	return s
 
 
 ## Boutons dont l'infobulle rappelle la touche de l'action (mise à jour si le joueur change ses touches).
@@ -184,6 +207,37 @@ func _clignoter_bouton(i: int) -> void:
 
 
 # ------------------------------------------------------------------ affichage permanent
+## Jauge de cuir : rail sombre aux bouts arrondis, remplissage avec reflet en haut et ombre en bas,
+## crans tous les quarts. Tracée au pixel d'écran (demi-unité d'interface).
+func _jauge(pos: Vector2, v: float, nom_couleur: String, alerte := false) -> void:
+	var w := JAUGE.x
+	var h := JAUGE.y
+	var sombre := Donnees.couleur("nuit_1")
+	_besoins.draw_rect(Rect2(pos + Vector2(0.5, 0), Vector2(w - 1, h)), sombre)
+	_besoins.draw_rect(Rect2(pos + Vector2(0, 0.5), Vector2(w, h - 1)), sombre)
+	_besoins.draw_rect(Rect2(pos + Vector2(0.5, 0.5), Vector2(w - 1, h - 1)), Donnees.couleur("nuit_2"))
+	var l: float = round((w - 1) * clampf(v, 0.0, 1.0) * 2.0) / 2.0
+	if l > 0.0:
+		var c := Donnees.couleur(nom_couleur)
+		if alerte and int(Time.get_ticks_msec() / 300) % 2 == 0:
+			c = c.lightened(0.35)
+		_besoins.draw_rect(Rect2(pos + Vector2(0.5, 0.5), Vector2(l, h - 1)), c)
+		_besoins.draw_rect(Rect2(pos + Vector2(0.5, 0.5), Vector2(l, 0.5)), c.lightened(0.3))
+		_besoins.draw_rect(Rect2(pos + Vector2(0.5, h - 1), Vector2(l, 0.5)), c.darkened(0.3))
+	for k in range(1, 4):
+		_besoins.draw_rect(Rect2(pos + Vector2(round(w * k / 4.0), 0.5), Vector2(0.5, h - 1)), Color(sombre, 0.6))
+
+
+func _icone(chemin: String, pos: Vector2, alerte := false) -> void:
+	var t := Donnees.texture(chemin)
+	if t == null:
+		return
+	var m := Color.WHITE
+	if alerte:
+		m.a = 0.55 + 0.45 * absf(sin(Time.get_ticks_msec() / 220.0))
+	_besoins.draw_texture(t, pos, m)
+
+
 func _dessiner_besoins() -> void:
 	var y := 0.0
 	if partie == null or partie.humain == null:
@@ -191,19 +245,25 @@ func _dessiner_besoins() -> void:
 	if Etat.gestion_tribu:
 		_dessiner_tribu()
 		return
-	var besoins: Dictionary = Etat.membre(partie.humain.membre_id).get("besoins", {})
+	# une ligne par besoin : pictogramme puis jauge, sans texte
+	var m := Etat.membre(partie.humain.membre_id)
+	var besoins: Dictionary = m.get("besoins", {})
 	for b in Donnees.besoins:
 		var id: String = b["id"]
 		var v: float = besoins.get(id, 0.0) / float(b["max"])
 		var alerte: bool = besoins.get(id, 0.0) <= float(b.get("seuil_alerte", 0))
-		var police := ThemeDB.fallback_font
-		_besoins.draw_string(police, Vector2(0, y + 8), b["nom"], HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Donnees.couleur("ciel_4"))
-		_besoins.draw_rect(Rect2(58, y + 2, 42, 6), Donnees.couleur("nuit_1"))
-		var c := Donnees.couleur({"eau": "eau_2", "sante": "fruit_2"}.get(id, "vegetation_4"))
-		if alerte and int(Time.get_ticks_msec() / 300) % 2 == 0:
-			c = Donnees.couleur("ciel_3")
-		_besoins.draw_rect(Rect2(59, y + 3, 40 * v, 4), c)
-		y += 11
+		_icone(b.get("icone", ""), Vector2(0, y), alerte)
+		_jauge(Vector2(13, y + 3), v, b.get("couleur", "vegetation_4"), alerte)
+		y += LIGNE_BESOIN
+	# ressenti du climat : un soleil ou un flocon à côté des jauges
+	if not m.is_empty():
+		var ressenti := ""
+		if Etat.exposition(m, "chaleur") > 0:
+			ressenti = "ui/ressenti_chaleur.png"
+		elif Etat.exposition(m, "froid") > 0:
+			ressenti = "ui/ressenti_froid.png"
+		if ressenti != "":
+			_icone(ressenti, Vector2(JAUGE.x + 16, 0), true)
 
 
 func _dessiner_tribu() -> void:
@@ -211,16 +271,15 @@ func _dessiner_tribu() -> void:
 	var police := ThemeDB.fallback_font
 	var clair := Donnees.couleur("ciel_4")
 	var e := Etat.etat_tribu / 100.0
-	_besoins.draw_string(police, Vector2(0, 8), "Tribu", HORIZONTAL_ALIGNMENT_LEFT, -1, 10, clair)
-	_besoins.draw_rect(Rect2(58, 2, 42, 6), Donnees.couleur("nuit_1"))
-	var c := Donnees.couleur("vegetation_4" if e > 0.5 else ("ciel_3" if e > 0.2 else "pierre_2"))
-	if e <= 0.2 and int(Time.get_ticks_msec() / 300) % 2 == 0:
-		c = Donnees.couleur("ciel_4")
-	_besoins.draw_rect(Rect2(59, 3, 40 * e, 4), c)
+	_icone("ui/tribu.png", Vector2(0, 0), e <= 0.2)
+	_jauge(Vector2(13, 3), e, "vegetation_4" if e > 0.5 else ("sable_2" if e > 0.2 else "fruit_2"), e <= 0.2)
 	var besoin: float = maxf(1.0, float(Etat.besoin_nourriture_jour()))
 	var jours: float = float(Etat.reserve_nourriture()) / besoin
-	var txt := "Jour %d · vivres %.1f j · eau %s" % [Etat.jour + 1, jours, "proche" if Etat.eau_accessible else "trop loin"]
-	_besoins.draw_string(police, Vector2(0, 19), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Donnees.couleur("ciel_4" if jours >= 1.0 and Etat.eau_accessible else "ciel_3"))
+	_icone("ui/vivres.png", Vector2(0, LIGNE_BESOIN), jours < 1.0)
+	_besoins.draw_string(police, Vector2(13, LIGNE_BESOIN + 8), "%.1f j" % jours, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, clair if jours >= 1.0 else Donnees.couleur("ciel_3"))
+	_icone("ui/besoin_eau.png", Vector2(40, LIGNE_BESOIN), not Etat.eau_accessible)
+	_besoins.draw_string(police, Vector2(53, LIGNE_BESOIN + 8), "proche" if Etat.eau_accessible else "loin", HORIZONTAL_ALIGNMENT_LEFT, -1, 10, clair if Etat.eau_accessible else Donnees.couleur("ciel_3"))
+	_besoins.draw_string(police, Vector2(0, 2 * LIGNE_BESOIN + 8), "Jour %d" % (Etat.jour + 1), HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Donnees.couleur("ciel_3"))
 
 
 func _maj_stock() -> void:
@@ -229,7 +288,7 @@ func _maj_stock() -> void:
 	ids.sort()
 	for id in ids:
 		parts.append("%s %d" % [Donnees.nom_ressource(id), Etat.inventaire[id]])
-	_stock.text = "  ·  ".join(parts) if parts.size() > 0 else "Rien en main"
+	_stock.text = "  ·  ".join(parts)
 
 
 func maj_tribu() -> void:
@@ -239,13 +298,9 @@ func maj_tribu() -> void:
 	var m := Etat.membre(partie.humain.membre_id)
 	var age := int(Etat.age(m))
 	var suffixe := " · Tab ou toucher : changer" if Etat.membres.size() > 1 else ""
-	var ressenti := ""
-	if not m.is_empty():
-		if Etat.exposition(m, "chaleur") > 0:
-			ressenti = " · a trop chaud"
-		elif Etat.exposition(m, "froid") > 0:
-			ressenti = " · a froid"
-	_tribu.text = "%s, %d ans%s · tribu de %d%s" % [m.get("nom", "?"), age, ressenti, Etat.membres.size(), suffixe]
+	# le chaud et le froid se voient par un pictogramme à côté des jauges
+	var tribu := " · tribu de %d" % Etat.membres.size() if Etat.membres.size() > 1 else ""
+	_tribu.text = "%s, %d ans%s%s" % [m.get("nom", "?"), age, tribu, suffixe]
 
 
 func _maj_vitesse() -> void:
@@ -436,7 +491,7 @@ func _remplir(arg) -> void:
 	await get_tree().process_frame
 	if is_instance_valid(_panneau):
 		_panneau.reset_size()
-		var vp := get_viewport().get_visible_rect().size
+		var vp := _taille_ecran()
 		_panneau.position = ((vp - _panneau.size) / 2).round()
 
 

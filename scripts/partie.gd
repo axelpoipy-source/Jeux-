@@ -18,14 +18,15 @@ var _depuis_sauvegarde := 0.0
 
 
 ## Zone de jeu ajustée à l'écran : on choisit le multiple entier qui donne une hauteur proche
-## de 270 px, puis on prend tout l'écran à ce multiple. Écran 1080p : x4, 480x270 ; 1536x864 : x3, 512x288.
+## de 540 px, puis on prend tout l'écran à ce multiple. Écran 1080p : x2, 960x540 ; 1440p : x3, 853x480.
+## Le monde est vu avec un zoom x2 (Donnees.ECHELLE_ART) : 540 px d'écran = 270 unités.
 func adapter_ecran() -> void:
 	var racine := get_tree().root
 	var taille: Vector2i = racine.size
 	if taille.y <= 0:
 		return
-	var f: int = max(1, roundi(taille.y / 270.0))
-	racine.content_scale_size = Vector2i(max(320, taille.x / f), max(200, taille.y / f))
+	var f: int = max(1, roundi(taille.y / 540.0))
+	racine.content_scale_size = Vector2i(max(640, taille.x / f), max(400, taille.y / f))
 
 
 func _ready() -> void:
@@ -68,13 +69,15 @@ func _construire(graine: int) -> void:
 	camera.limit_top = 0
 	camera.limit_bottom = 270
 	camera.offset = Vector2(0, 0)
+	camera.zoom = Vector2(Donnees.ECHELLE_ART, Donnees.ECHELLE_ART)
 	camera.make_current()
 
 
 func _cadrer() -> void:
 	# la caméra suit le membre sélectionné en x et garde l'horizon fixe
 	if humain:
-		camera.position = Vector2(round(humain.position.x), 135)
+		# arrondi au pixel d'écran (demi-unité) : le défilement suit le pas sans saccade
+		camera.position = Vector2(round(humain.position.x * Donnees.ECHELLE_ART) / Donnees.ECHELLE_ART, 135)
 
 
 func _creer_humain(id: int, x: float) -> Node2D:

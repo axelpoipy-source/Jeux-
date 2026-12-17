@@ -15,7 +15,7 @@ Guider une civilisation, d'un seul humain au bord d'une rivière jusqu'à la col
 Temps réel avec pause (barre d'espace) et trois vitesses (×1, ×2, ×4). La boucle courte : **explorer → récolter → produire → découvrir → débloquer**, puis la boucle longue des âges.
 
 ### Contrôles (toucher d'abord : PC, Android, navigateur)
-- **Toucher ou clic** : toucher le sol y envoie l'humain ; toucher un objet l'y envoie et déclenche l'action. Boutons à l'écran (22 px de base, soit 88 px à l'échelle ×4) : savoirs, fabriquer, manger, vitesse, menu.
+- **Toucher ou clic** : toucher le sol y envoie l'humain ; toucher un objet l'y envoie et déclenche l'action. Boutons à l'écran (22 unités d'interface, soit 44 px de base 960×540 et 88 px en 1080p) : savoirs, fabriquer, manger, vitesse, menu.
 - **Clavier (raccourcis PC)** : flèches ou Q/D pour marcher, Espace (ou E) pour agir et ramasser, C fabriquer, M manger, T savoirs, V vitesse, P pause, Échap menu, F5/F9 sauvegarde rapide. Les touches par défaut sont dans `data/controles.json` ; le joueur les change dans Menu > Commandes (enregistrées dans user://controles.json).
 - Ouvrir un panneau met le jeu en pause (confort sur téléphone).
 - Écrans plus larges que 16:9 : on montre plus de monde, sans déformer ni changer l'échelle entière.
@@ -180,7 +180,7 @@ Espace (ou E) agit et ramasse ; P met en pause. Menu > Commandes liste chaque ac
 
 ## Écran (17/12)
 
-Sur PC le jeu démarre en plein écran. La zone de jeu s'ajuste à l'écran : on prend le multiple entier qui donne une hauteur proche de 270 px (écran 1080p : ×4, 480×270 ; 1536×864 : ×3, 512×288). Police sans lissage : texte net. Décision d'Axel (17/12) : passer à des pixels deux fois plus petits (base 960×540) et redessiner tous les assets avec plus de détail.
+Sur PC le jeu démarre en plein écran. La zone de jeu s'ajuste à l'écran : on prend le multiple entier qui donne une hauteur proche de 540 px (écran 1080p : ×2, 960×540), et la caméra montre le monde zoomé ×2 (270 unités de haut). Police sans lissage, rendue deux fois plus fine : texte net. Décision d'Axel (17/12) : pixels deux fois plus petits (base 960×540), assets redessinés avec plus de détail (fait : voir la direction artistique).
 
 ## Vent (17/12, demande d'Axel)
 

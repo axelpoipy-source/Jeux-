@@ -154,5 +154,5 @@ func _sprite(decl: Dictionary, ou: String) -> void:
 		var a: Dictionary = decl["animations"][nom]
 		var w := int(decl["cadre"][0]) * int(a["frames"])
 		var h := int(decl["cadre"][1]) * (int(a["ligne"]) + 1)
-		if w > tex.get_width() or h > tex.get_height():
+		if w * 2 > tex.get_width() or h * 2 > tex.get_height():   # feuilles en résolution d'art (x2)
 			erreurs.append("%s : animation %s dépasse la feuille" % [ou, nom])
