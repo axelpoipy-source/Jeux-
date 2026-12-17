@@ -7,6 +7,9 @@ const ScHumain := preload("res://scenes/humain.tscn")
 const ScHud := preload("res://scenes/hud.tscn")
 const VITESSES := [1.0, 2.0, 4.0]
 const SAUVEGARDE_AUTO_S := 60.0
+## Hauteur de zone de jeu au-delà de laquelle le multiple entier montrerait tout trop petit :
+## 2560x1440 garde x2 (720 px), 1536x864 et 1366x768 passent en échelle fractionnaire.
+const HAUTEUR_JEU_MAX := 730
 
 var monde: Node2D
 var humain: Node2D                  # membre sélectionné
@@ -20,7 +23,7 @@ var _depuis_sauvegarde := 0.0
 ## Zone de jeu ajustée à l'écran. L'interface est pensée pour au moins 960x540 pixels de jeu
 ## (480x270 unités d'interface) : on prend le plus grand multiple entier qui garde au moins cette
 ## taille, puis tout l'écran à ce multiple (pixels nets, pas de bandes noires).
-## Exemples : 1920x1080 → x2, 960x540 ; 1536x864 (1080p à 125 %) → x1, 1536x864 ;
+## Exemples : 1920x1080 → x2, 960x540 ; 1536x864 (1080p à 125 %) → x1,6, 960x540 ;
 ## 2560x1440 → x2, 1280x720 ; téléphone 2400x1080 → x2, 1200x540.
 ## Fenêtre plus petite que 960x540 : la zone de jeu reste à 540 de haut et l'image est réduite
 ## (mise à l'échelle fractionnaire) pour que rien ne sorte de l'écran.
@@ -29,10 +32,16 @@ func adapter_ecran() -> void:
 	var taille: Vector2i = racine.size
 	if taille.x <= 0 or taille.y <= 0:
 		return
-	if taille.x >= 960 and taille.y >= 540:
-		var f: int = maxi(1, mini(taille.x / 960, taille.y / 540))
+	var f: int = maxi(1, mini(taille.x / 960, taille.y / 540))
+	if taille.x >= 960 and taille.y >= 540 and taille.y / f <= HAUTEUR_JEU_MAX:
 		racine.content_scale_stretch = Window.CONTENT_SCALE_STRETCH_INTEGER
 		racine.content_scale_size = Vector2i(taille.x / f, taille.y / f)
+	elif taille.y > 540:
+		# Aucun multiple entier ne tombe près de 540 (portable 1536x864, 1080p à 125 % : x1 donnait
+		# 864 px de jeu, monde et interface deux fois trop petits) : zone de jeu de 540 px de haut,
+		# agrandie d'un facteur non entier (x1,6 sur 1536x864).
+		racine.content_scale_stretch = Window.CONTENT_SCALE_STRETCH_FRACTIONAL
+		racine.content_scale_size = Vector2i(ceili(taille.x * 540.0 / taille.y), 540)
 	else:
 		racine.content_scale_stretch = Window.CONTENT_SCALE_STRETCH_FRACTIONAL
 		var k := maxf(960.0 / taille.x, 540.0 / taille.y)
