@@ -435,13 +435,25 @@ static func _peupler(rng: RandomNumberGenerator, t: Dictionary, d: Node) -> void
 		for k in nb:
 			var x := rng.randi_range(int(e["x0"]) + 12, x_fin - 12)
 			objets.append({"id": _tirer(rng, cp["especes"]), "x": x, "segment": int(floor(float(x) / seg))})
+	# on boit au bord de l'eau elle-même : un point invisible à chaque rive (data/monde/generation.json « boire »)
+	var conf_boire: Dictionary = gen.get("boire", {})
+	for e in t["eaux"]:
+		var id: String = conf_boire.get("objets", {}).get(e["type"], "")
+		if id == "":
+			continue
+		var rg := float(e["rive_g"])
+		var rd := float(e["rive_d"])
+		var dans := float(conf_boire.get("dans_l_eau_px", 6))
+		var xs: Array = [int((rg + rd) / 2.0)] if rd - rg < 3.0 * dans else [int(rg + dans), int(rd - dans)]
+		for x in xs:
+			objets.append({"id": id, "x": x, "segment": int(floor(float(x) / seg))})
 	if t["k"] == 0:
 		_garantir(rng, t, d, objets)
 	objets.sort_custom(func(a, b): return a["x"] < b["x"] or (a["x"] == b["x"] and a["id"] < b["id"]))
 	# index unique dans tout le monde : rang du tronçon × 100 000 + rang dans le tronçon
 	for k in objets.size():
 		objets[k]["index"] = int(t["k"]) * 100000 + k
-	t["objets"] = objets
+	t["objets"] = _degager(objets, d)
 	# premier plan de cadrage : silhouettes devant le jeu, sans logique
 	var cadre := []
 	for i in seq.size():
@@ -451,6 +463,29 @@ static func _peupler(rng: RandomNumberGenerator, t: Dictionary, d: Node) -> void
 				for k in rng.randi_range(int(r["nombre"][0]), int(r["nombre"][1])):
 					cadre.append({"id": _tirer(rng, r["objets"]), "x": (debut + i) * seg + rng.randi_range(0, seg - 1)})
 	t["cadrage"] = cadre
+
+
+## Dégagement : un objet qui déclare « degagement_px » (une entrée de grotte) écarte les autres
+## éléments immobiles posés trop près de lui ; les animaux, qui se déplacent, restent.
+static func _degager(objets: Array, d: Node) -> Array:
+	var zones := []
+	for o in objets:
+		var r := float(d.objets.get(o["id"], {}).get("degagement_px", 0))
+		if r > 0.0:
+			zones.append([float(o["x"]), r, o])
+	if zones.is_empty():
+		return objets
+	var res := []
+	for o in objets:
+		var def: Dictionary = d.objets.get(o["id"], {})
+		var garde := true
+		if not def.has("comportement") and not def.has("aquatique"):
+			for z in zones:
+				if z[2] != o and absf(float(o["x"]) - z[0]) < z[1]:
+					garde = false
+		if garde:
+			res.append(o)
+	return res
 
 
 ## Garanties autour du camp de départ (continent 0 seulement).
