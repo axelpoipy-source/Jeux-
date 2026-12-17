@@ -444,7 +444,7 @@ static func _peupler(rng: RandomNumberGenerator, t: Dictionary, d: Node) -> void
 						var alt: float = float(d.biomes["hauteur_base_px"]) - hauteur_a(t, x)
 						if alt < float(r.get("altitude_min_px", -INF)) or alt > float(r.get("altitude_max_px", INF)):
 							continue
-						objets.append({"id": _tirer(rng, r["objets"]), "x": x, "segment": debut + i})
+						objets.append({"id": _tirer(rng, r["objets"]), "x": x, "segment": debut + i, "choix": r["objets"]})
 	# poissons dans chaque étendue d'eau, espèces selon le milieu
 	var conf_poissons: Dictionary = gen.get("poissons", {})
 	for e in t["eaux"]:
@@ -456,7 +456,8 @@ static func _peupler(rng: RandomNumberGenerator, t: Dictionary, d: Node) -> void
 		for k in nb:
 			var x := rng.randi_range(int(e["x0"]) + 12, x_fin - 12)
 			objets.append({"id": _tirer(rng, cp["especes"]), "x": x, "segment": int(floor(float(x) / seg))})
-	objets = _espacer(objets, d)
+	objets.sort_custom(func(a, b): return a["x"] < b["x"] or (a["x"] == b["x"] and a["id"] < b["id"]))
+	objets = _espacer(rng, objets, d)
 	# on boit au bord de l'eau elle-même : un point invisible à chaque rive (data/monde/generation.json « boire »)
 	var conf_boire: Dictionary = gen.get("boire", {})
 	for e in t["eaux"]:
@@ -474,6 +475,7 @@ static func _peupler(rng: RandomNumberGenerator, t: Dictionary, d: Node) -> void
 	objets.sort_custom(func(a, b): return a["x"] < b["x"] or (a["x"] == b["x"] and a["id"] < b["id"]))
 	# index unique dans tout le monde : rang du tronçon × 100 000 + rang dans le tronçon
 	for k in objets.size():
+		objets[k].erase("choix")
 		objets[k]["index"] = int(t["k"]) * 100000 + k
 	t["objets"] = _degager(objets, d)
 	# premier plan de cadrage : silhouettes devant le jeu, sans logique
@@ -487,37 +489,121 @@ static func _peupler(rng: RandomNumberGenerator, t: Dictionary, d: Node) -> void
 	t["cadrage"] = cadre
 
 
-## Espacement minimal (data/monde/generation.json, « espacement ») : deux éléments encombrants
-## (arbres, rochers, buissons…) ne s'empilent pas ; le second tiré est retiré. Les animaux, qui
-## bougent, et les petits objets au sol ne comptent pas.
-static func _espacer(objets: Array, d: Node) -> Array:
+## Espacement (data/monde/generation.json, « espacement ») : deux éléments encombrants (arbres,
+## rochers, buissons…) ne se posent pas l'un sur l'autre. Pour un rocher, la partie pleine est
+## presque tout le cadre (assise) ; pour une plante, le tronc et le cœur du feuillage seulement,
+## les ramures pouvant se mêler. Deux éléments IDENTIQUES ne se touchent jamais : leurs cadres
+## entiers gardent « ecart_identiques_px » entre eux, sinon on tire une autre variante de la même
+## règle (« choix »), et s'il n'y en a pas, le second est retiré (demande d'Axel : plusieurs
+## éléments pareils, oui ; côte à côte ou l'un sur l'autre, non). Les objets arrivent triés par x.
+## Les animaux, qui bougent, et les petits objets au sol ne comptent que pour la règle des identiques.
+## Écart au-delà duquel deux objets ne peuvent plus se toucher (plus que deux des plus larges cadres).
+const PORTEE_MAX := 600.0
+
+
+static func _espacer(rng: RandomNumberGenerator, objets: Array, d: Node) -> Array:
 	var conf: Dictionary = d.generation.get("espacement", {})
 	if conf.is_empty():
 		return objets
 	var ecart := float(conf.get("ecart_min_px", 4))
+	var marge := float(conf.get("ecart_identiques_px", 12))
 	var largeur_min := float(conf.get("largeur_min_px", 14))
-	var occupes := []        # [début, fin] des éléments gardés
+	var dims := {}          # id → [largeur du cadre, demi-largeur pleine (0 si non encombrant)]
+	var dernier := {}       # id → x du dernier gardé (la liste est triée : c'est le plus proche)
+	var pleins := []        # [x, demi-largeur pleine] des encombrants gardés, dans l'ordre
 	var res := []
 	for o in objets:
-		var def: Dictionary = d.objets.get(o["id"], {})
-		var w := float(def.get("sprite", {}).get("cadre", [0, 0])[0])
-		# animaux, poissons et éléments d'arrière-plan (grotte dans le flanc) ne gênent personne
-		if def.has("comportement") or def.has("aquatique") or def.get("derriere", false) or def.get("action", "") == "boire" or w < largeur_min:
+		var id: String = o["id"]
+		var x := float(o["x"])
+		var dim: Array = _dims(dims, id, d, largeur_min)
+		if dim.is_empty():
 			res.append(o)
 			continue
-		# on ne compte que la partie pleine du cadre (les sprites ont des marges transparentes)
-		var demi := w * 0.35
-		var a := float(o["x"]) - demi
-		var b := float(o["x"]) + demi
-		var libre := true
-		for z in occupes:
-			if a < z[1] + ecart and b > z[0] - ecart:
-				libre = false
-				break
-		if libre:
-			occupes.append([a, b])
-			res.append(o)
+		if dernier.has(id) and x - float(dernier[id]) < float(dim[0]) + marge:
+			var autres := []
+			for c in o.get("choix", []):
+				var cd: Array = _dims(dims, c["id"], d, largeur_min)
+				if c["id"] != id and not cd.is_empty() and not (dernier.has(c["id"]) and x - float(dernier[c["id"]]) < float(cd[0]) + marge):
+					autres.append(c)
+			if autres.is_empty():
+				continue
+			id = _tirer(rng, autres)
+			o["id"] = id
+			dim = _dims(dims, id, d, largeur_min)
+		var demi := float(dim[1])
+		if demi > 0.0:
+			var libre := true
+			for j in range(pleins.size() - 1, -1, -1):
+				var z: Array = pleins[j]
+				if x - float(z[0]) > PORTEE_MAX:
+					break
+				if x - float(z[0]) < demi + float(z[1]) + ecart:
+					libre = false
+					break
+			if not libre:
+				continue
+			pleins.append([x, demi])
+		dernier[id] = x
+		res.append(o)
 	return res
+
+
+## Dimensions utiles d'un objet pour l'espacement, mises en cache : [] s'il est mobile.
+static func _dims(cache: Dictionary, id: String, d: Node, largeur_min: float) -> Array:
+	if not cache.has(id):
+		var def: Dictionary = d.objets.get(id, {})
+		var w := float(def.get("sprite", {}).get("cadre", [0, 0])[0])
+		cache[id] = [] if _mobile(def) else [w, w * 0.5 * assise(def) if w >= largeur_min else 0.0]
+	return cache[id]
+
+
+## Part de la largeur du cadre qui est pleine et repose au sol (« ancrage_sol.assise ») :
+## presque tout un rocher, le seul pied d'une plante.
+static func assise(def: Dictionary) -> float:
+	var roche: bool = def.has("minage") or def.get("categorie", "") == "rocher"
+	return float(def.get("ancrage_sol", {}).get("assise", 0.8 if roche else 0.35))
+
+
+## Animaux, poissons, points où boire et éléments d'arrière-plan (grotte dans le flanc) :
+## ils ne gênent personne.
+static func _mobile(def: Dictionary) -> bool:
+	return def.has("comportement") or def.has("aquatique") or def.get("derriere", false) or def.get("action", "") == "boire"
+
+
+## Vrai si un objet « id » posé en x toucherait un objet déjà posé : sa partie pleine empiète
+## sur celle d'un autre encombrant (« ecart_min_px »), ou son cadre entier sur celui d'un objet
+## identique (« ecart_identiques_px »). Pour les garanties, posées après l'espacement.
+static func _place_prise(poses: Array, id: String, x: float, d: Node, dims: Dictionary) -> bool:
+	var conf: Dictionary = d.generation.get("espacement", {})
+	var largeur_min := float(conf.get("largeur_min_px", 14))
+	var ecart := float(conf.get("ecart_min_px", 4))
+	var marge := float(conf.get("ecart_identiques_px", 12))
+	var dim: Array = _dims(dims, id, d, largeur_min)
+	if dim.is_empty():
+		return false
+	var i0 := poses.bsearch_custom(x - PORTEE_MAX, func(p, v): return float(p[0]) < v)
+	for j in range(i0, poses.size()):
+		var p: Array = poses[j]
+		var dx := absf(float(p[0]) - x)
+		if float(p[0]) > x + PORTEE_MAX:
+			break
+		if p[1] == id and dx < float(dim[0]) + marge:
+			return true
+		var od: Array = _dims(dims, p[1], d, largeur_min)
+		if float(dim[1]) > 0.0 and float(od[1]) > 0.0 and dx < float(dim[1]) + float(od[1]) + ecart:
+			return true
+	return false
+
+
+## Positions triées [x, id] des objets immobiles, pour _place_prise.
+static func _poses(objets: Array, d: Node, dims: Dictionary) -> Array:
+	var largeur_min := float(d.generation.get("espacement", {}).get("largeur_min_px", 14))
+	var poses := []
+	for o in objets:
+		if not _dims(dims, o["id"], d, largeur_min).is_empty():
+			poses.append([float(o["x"]), o["id"]])
+	poses.sort_custom(func(a, b): return a[0] < b[0])
+	return poses
 
 
 ## Dégagement : un objet qui déclare « degagement_px » (une entrée de grotte) écarte les autres
@@ -552,6 +638,8 @@ static func _garantir(rng: RandomNumberGenerator, t: Dictionary, d: Node, objets
 	var depart: int = t["depart"]
 	var camp_x: int = t["camp_x"]
 	var libre := int(gen["camp_libre_px"])
+	var dims := {}
+	var poses := _poses(objets, d, dims)
 	for g0 in gen.get("garanties", []):
 		var g: Dictionary = g0.duplicate()
 		var variantes := []  # garantie par catégorie de la bibliothèque : variante tirée par biome
@@ -569,7 +657,8 @@ static func _garantir(rng: RandomNumberGenerator, t: Dictionary, d: Node, objets
 				if (o["id"] == g["objet"] or o["id"] in variantes) and r["tag"] == "interactif":
 					biomes_ok.append_array(r["biomes"])
 		var essais := 0
-		while _compter(objets, g["objet"], depart, rayon, variantes) < int(g["minimum"]) and essais < 200:
+		var compte := _compter(objets, g["objet"], depart, rayon, variantes)
+		while compte < int(g["minimum"]) and essais < 200:
 			essais += 1
 			var i := rng.randi_range(max(debut, depart - rayon), min(debut + seq.size() - 1, depart + rayon))
 			if abs(i - depart) < dmin:
@@ -589,7 +678,13 @@ static func _garantir(rng: RandomNumberGenerator, t: Dictionary, d: Node, objets
 				if ok.is_empty():
 					continue
 				id_pose = ok[rng.randi_range(0, ok.size() - 1)]
+			if _place_prise(poses, id_pose, x, d, dims):
+				continue
 			objets.append({"id": id_pose, "x": x, "segment": i})
+			compte += 1
+			if not _dims(dims, id_pose, d, float(gen.get("espacement", {}).get("largeur_min_px", 14))).is_empty():
+				var pos := [float(x), id_pose]
+				poses.insert(poses.bsearch_custom(float(x), func(p, v): return float(p[0]) < v), pos)
 
 
 static func _compter(objets: Array, id: String, depart: int, rayon: int, variantes: Array = []) -> int:

@@ -134,6 +134,8 @@ Décision (annexe C) : les décors de fonds et les props décoratifs peuvent êt
 
 Un objet immobile (roche, bloc, arbre, buisson, grotte) n'est plus posé sur le premier pixel de sol sous son centre : il descend jusqu'au point le plus bas du sol sous son assise (80 % de sa largeur pour les roches, 35 % pour les plantes), s'y enfonce d'un pixel (réglable par objet : `ancrage_sol` = {`suivre_pente`, `enfoncement_px`, `assise`}), et `objet_interactif.gd` redessine devant sa base la terre et l'herbe du biome partout où le sol est plus haut que lui, avec quelques brins qui mordent sur la pierre. La base suit donc la pente sans rien flotter dans le vide.
 
+Rien n'est posé l'un sur l'autre (17/12, retour d'Axel) : à la génération, les parties pleines de deux éléments encombrants (presque tout le cadre d'un rocher, le pied d'une plante) gardent un écart, et deux éléments identiques ne se touchent jamais (cadres entiers + `ecart_identiques_px`, dans `data/monde/generation.json`). Si le tirage pose un doublon contre son jumeau, on tire une autre variante de la même règle de peuplement ; s'il n'y en a pas, le second est retiré. Plusieurs éléments pareils peuvent exister, à distance. `tests/test_voisins.gd` le vérifie.
+
 ## Montagnes et ciel (17/12)
 
 - Les montagnes (fonds de montagne et chaînes lointaines) sont dessinées en pixels fins par `art_fin.plan_montagnes` : chaque pic a une face éclairée (soleil à droite) et une face à l'ombre de part et d'autre d'une arête qui serpente, des ravines interrompues qui rayonnent du sommet, de la neige (qui descend plus bas dans les ravines), des alpages puis une forêt de conifères. Quatre teintes de distance (`brume`, `loin`, `milieu`, `proche`) font la perspective atmosphérique.

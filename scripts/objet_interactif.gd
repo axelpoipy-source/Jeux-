@@ -106,7 +106,7 @@ func _pose_au_sol() -> bool:
 ## et l'herbe là où le sol est plus haut que lui. La pierre paraît prise dans le sol.
 func _epouser_le_sol() -> void:
 	var an: Dictionary = def.get("ancrage_sol", {})
-	var demi := float(def["sprite"]["cadre"][0]) * 0.5 * float(an.get("assise", 0.8 if (def.has("minage") or def.get("categorie", "") == "rocher") else 0.35))
+	var demi := float(def["sprite"]["cadre"][0]) * 0.5 * GenerateurMonde.assise(def)
 	var bas := -INF
 	for k in 9:
 		bas = maxf(bas, monde.hauteur_sol(position.x - demi + 2.0 * demi * k / 8.0))
