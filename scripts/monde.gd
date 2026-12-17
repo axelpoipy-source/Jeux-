@@ -139,8 +139,10 @@ func _poser_troncon(r: Dictionary) -> Array:
 		var sol := Node2D.new()
 		sol.set_meta("x0", i * seg)
 		sol.set_meta("x1", (i + 1) * seg)
+		sol.set_meta("galeries", _galeries(i * seg, (i + 1) * seg))
 		sol.draw.connect(_dessiner_sol.bind(sol))
 		_sol.add_child(sol)
+		_poser_taupes(sol)
 		noeuds.append(sol)
 	var defil: float = Donnees.fonds.get("couches", {}).get("loin", {}).get("defilement", 0.2)
 	for sp in _bande_lointaine(defil, x0, x1, r["k"] == desc["k_min"], r["k"] == desc["k_max"]):
@@ -615,19 +617,18 @@ func _dessiner_sol(noeud: Node2D) -> void:
 		elif v == 3:
 			n.draw_rect(Rect2(x0 + 0.5, y + 26, 1, 0.5), terre)
 		x0 += 4.0
-	_dessiner_sous_sol(n, xa, xb)
+	_dessiner_sous_sol(n, xa, xb, noeud.get_meta("galeries", []))
 	n.finir(noeud)
 
 
 ## Vie du sous-sol (data/biomes, « sous_sol ») : vers de terre, galeries de taupe avec taupinière et
 ## parfois la taupe, cailloux. Dessinée après toute la terre, au pixel d'écran (demi-unité).
-func _dessiner_sous_sol(n: Pinceau, xa: float, xb: float) -> void:
+func _dessiner_sous_sol(n: Pinceau, xa: float, xb: float, galeries: Array) -> void:
 	var ss: Dictionary = Donnees.biomes.get("sous_sol", {})
 	if ss.is_empty():
 		return
 	var cc: Dictionary = ss["couleurs"]
 	var col := func(nom: String) -> Color: return Donnees.couleur(cc[nom])
-	var sans_taupe: Array = ss.get("biomes_sans_taupe", [])
 	var x0 := xa
 	while x0 < xb:
 		var y0 := hauteur_sol(x0)
@@ -653,48 +654,199 @@ func _dessiner_sous_sol(n: Pinceau, xa: float, xb: float) -> void:
 			var lc: float = 1.0 + floor(r2 * 3.0) * 0.5
 			n.draw_rect(Rect2(x0, yc, lc + 0.5, 1.0), col.call("caillou"))
 			n.draw_rect(Rect2(x0 + 0.5, yc - 0.5, lc - 0.5, 0.5), col.call("caillou_clair"))
-		elif r1 > 1.0 - float(ss["galerie_chance"]) and not (_biome_sol(x0) in sans_taupe):
-			_dessiner_galerie(n, x0, y0, r2, col, float(ss["taupe_dans_galerie"]))
 		x0 += 4.0
+	for g in galeries:
+		_dessiner_galerie(n, g, col)
 
 
-## Galerie de taupe : un puits depuis la taupinière, puis un tunnel qui serpente à l'horizontale.
-func _dessiner_galerie(n: Pinceau, x0: float, y0: float, r: float, col: Callable, chance_taupe: float) -> void:
-	var fond: Color = col.call("galerie_fond")
-	var bord: Color = col.call("galerie")
-	# taupinière : petit monticule de terre fraîche sur la surface
-	var t: Color = _couleurs_sol(_biome_sol(x0), x0)[2]
-	for k in 7:
-		var h := 0.5 * float(3 - absi(k - 3))
-		n.draw_rect(Rect2(x0 - 1.5 + 0.5 * k, y0 - h, 0.5, h + 0.5), t)
-	# puits
-	var prof := 9.0 + r * 10.0
-	n.draw_rect(Rect2(x0, y0 + 1.0, 1.0, prof), fond)
-	# tunnel
-	var longueur := 18.0 + r * 22.0
-	var sens := 1.0 if r < 0.5 else -1.0
+## Galeries de taupe d'un morceau de sol (même tirage que les vers et cailloux : une chance par
+## tranche de 4 unités). Chaque galerie a son propre plan, tiré de la graine et de sa position.
+func _galeries(xa: float, xb: float) -> Array:
+	var ss: Dictionary = Donnees.biomes.get("sous_sol", {})
+	var res := []
+	if ss.is_empty() or not ss.has("galerie"):
+		return res
+	var sans_taupe: Array = ss.get("biomes_sans_taupe", [])
+	var x0 := xa
+	while x0 < xb:
+		var g := hash([desc["graine"], int(x0), "sous_sol"])
+		var r1 := float(g % 10000) / 10000.0
+		if r1 > 1.0 - float(ss["galerie_chance"]) and not (_biome_sol(x0) in sans_taupe) and not _pres_de_l_eau(x0, 30.0):
+			res.append(_plan_galerie(x0, ss))
+		x0 += 4.0
+	return res
+
+
+func _pres_de_l_eau(x: float, marge: float) -> bool:
+	for e in desc.get("eaux", []):
+		if x >= float(e["x0"]) - marge and x <= float(e["x1"]) + marge:
+			return true
+	return false
+
+
+func _entre(rng: RandomNumberGenerator, v: Array) -> float:
+	return rng.randf_range(float(v[0]), float(v[1]))
+
+
+## Plan d'une galerie : tunnel principal ondulé, branches qui montent ou descendent, parfois un
+## étage plus profond, puits vers des taupinières, chambres (nid, réserve de vers, cul-de-sac).
+func _plan_galerie(x0: float, ss: Dictionary) -> Dictionary:
+	var cg: Dictionary = ss["galerie"]
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash([desc["graine"], int(x0), "galerie"])
+	var sens := 1.0 if rng.randf() < 0.5 else -1.0
+	var prof := _entre(rng, cg["profondeur"])
+	var longueur := _entre(rng, cg["longueur"])
+	var amp := rng.randf_range(0.5, 3.5)
+	var freq := rng.randf_range(0.02, 0.12)
+	var phase := rng.randf() * TAU
+	var derive := rng.randf_range(-0.12, 0.12)
+	var tunnels := []
+	var principal := PackedVector2Array()
 	var x := x0
-	var y := y0 + prof
 	var k := 0
-	while absf(x - x0) < longueur:
-		var yy: float = round((y + sin(float(k) * 0.06 + r * 5.0) * 2.0) * 2.0) / 2.0
-		n.draw_rect(Rect2(x, yy, 0.5, 1.5), fond)
-		n.draw_rect(Rect2(x, yy - 0.5, 0.5, 0.5), bord)
+	while absf(x - x0) <= longueur:
+		var y := hauteur_sol(x0) + prof + amp * sin(float(k) * freq + phase) + derive * absf(x - x0)
+		y = maxf(y, hauteur_sol(x) + 12.0)
+		principal.append(Vector2(x, round(y * 2.0) / 2.0))
 		x += 0.5 * sens
 		k += 1
-	# chambre au bout, parfois avec sa taupe
-	var cx := x
-	var cy: float = round((y + sin(float(k) * 0.06 + r * 5.0) * 2.0) * 2.0) / 2.0
-	n.draw_rect(Rect2(cx - 2.5, cy - 0.5, 5.0, 2.5), fond)
-	n.draw_rect(Rect2(cx - 2.0, cy - 1.0, 4.0, 0.5), fond)
-	if fmod(r * 7.0, 1.0) < chance_taupe:
-		var s := sens
-		var taupe: Color = col.call("taupe")
-		n.draw_rect(Rect2(cx - 1.5, cy, 3.0, 1.5), taupe)                     # corps
-		n.draw_rect(Rect2(cx - 1.0, cy - 0.5, 2.0, 0.5), taupe)
-		n.draw_rect(Rect2(cx - 1.0, cy, 1.5, 0.5), col.call("taupe_clair"))   # reflet du pelage
-		n.draw_rect(Rect2(cx + (1.5 if s > 0 else -2.0), cy + 0.5, 0.5, 0.5), col.call("museau"))
-		n.draw_rect(Rect2(cx + (0.5 if s > 0 else -1.0), cy + 1.5, 0.5, 0.5), col.call("museau"))  # patte fouisseuse
+	tunnels.append({"points": principal, "largeur": rng.randf_range(2.0, 3.0)})
+	var bouts := [principal[-1]]
+	# branches
+	for b in rng.randi_range(int(cg["branches"][0]), int(cg["branches"][1])):
+		var depart: Vector2 = principal[rng.randi_range(principal.size() / 5, principal.size() - 1)]
+		var sb := sens if rng.randf() < 0.6 else -sens
+		var pente := rng.randf_range(-0.7, 0.7)
+		var courbe := rng.randf_range(-0.02, 0.02)
+		var pts := PackedVector2Array()
+		var p := depart
+		for j in int(_entre(rng, cg["longueur_branche"]) * 2.0):
+			p += Vector2(0.5 * sb, 0.5 * (pente + courbe * j))
+			p.y = maxf(p.y, hauteur_sol(p.x) + 12.0)
+			pts.append(Vector2(p.x, round(p.y * 2.0) / 2.0))
+		if pts.size() > 2:
+			tunnels.append({"points": pts, "largeur": rng.randf_range(1.5, 2.5)})
+			bouts.append(pts[-1])
+	# étage plus profond, relié par un puits
+	var puits := []
+	if rng.randf() < float(cg.get("etage_chance", 0.0)):
+		var depart: Vector2 = principal[rng.randi_range(0, principal.size() - 1)]
+		var bas := depart.y + rng.randf_range(8.0, 14.0)
+		tunnels.append({"points": _puits_courbe(rng, depart.x, depart.y, depart.x + rng.randf_range(-6.0, 6.0), bas), "largeur": 1.5})
+		var pts := PackedVector2Array()
+		var se := -sens if rng.randf() < 0.5 else sens
+		for j in int(rng.randf_range(20.0, 60.0)):
+			pts.append(Vector2(depart.x + 0.5 * se * j, round((bas + sin(j * 0.09) * 1.0) * 2.0) / 2.0))
+		tunnels.append({"points": pts, "largeur": rng.randf_range(1.5, 2.5)})
+		bouts.append(pts[-1])
+	# taupinières et leurs puits
+	var taupinieres := []
+	for t in rng.randi_range(int(cg["taupinieres"][0]), int(cg["taupinieres"][1])):
+		var cible: Vector2 = principal[0] if t == 0 else principal[rng.randi_range(0, principal.size() - 1)]
+		# la taupinière est décalée : le puits descend en biais et en courbe jusqu'au tunnel
+		var xt := cible.x + rng.randf_range(4.0, 12.0) * (1.0 if rng.randf() < 0.5 else -1.0)
+		tunnels.append({"points": _puits_courbe(rng, xt, hauteur_sol(xt) + 0.5, cible.x, cible.y), "largeur": 1.5})
+		taupinieres.append([xt, rng.randf_range(2.5, 4.5), rng.randf_range(1.0, 2.2)])
+	# chambres au bout des tunnels : la première est le nid
+	var chambres := []
+	var types := ["reserve", "cul_de_sac", "reserve"]
+	for c in mini(rng.randi_range(int(cg["chambres"][0]), int(cg["chambres"][1])), bouts.size()):
+		chambres.append({"c": bouts[c], "rx": rng.randf_range(4.0, 7.0), "ry": rng.randf_range(2.5, 3.5),
+			"type": "nid" if c == 0 else types[rng.randi_range(0, types.size() - 1)], "graine": rng.randi()})
+	# chemin de la taupe : du nid (bout du tunnel principal) vers l'entrée, un point par unité
+	var chemin := PackedVector2Array()
+	for i in range(principal.size() - 1, -1, -2):
+		chemin.append(principal[i])
+	return {"tunnels": tunnels, "puits": puits, "taupinieres": taupinieres, "chambres": chambres,
+		"chemin": chemin, "taupe": rng.randf() < float(ss.get("taupe_dans_galerie", 0.5)), "graine": rng.randi()}
+
+
+## Puits de taupe : descend de (xa, ya) à (xb, yb) en S (jamais une ligne droite), un point par
+## demi-unité de hauteur.
+func _puits_courbe(rng: RandomNumberGenerator, xa: float, ya: float, xb: float, yb: float) -> PackedVector2Array:
+	var pts := PackedVector2Array()
+	var n := maxi(2, int((yb - ya) * 2.0))
+	var bosse := rng.randf_range(-4.0, 4.0)
+	for i in n + 1:
+		var u := float(i) / float(n)
+		var e := u * u * (3.0 - 2.0 * u)          # départ et arrivée en douceur
+		var x := lerpf(xa, xb, e) + bosse * sin(u * PI)
+		pts.append(Vector2(round(x * 2.0) / 2.0, round(lerpf(ya, yb, u) * 2.0) / 2.0))
+	return pts
+
+
+func _dessiner_galerie(n: Pinceau, g: Dictionary, col: Callable) -> void:
+	var fond: Color = col.call("galerie_fond")
+	var bord: Color = col.call("galerie")
+	for t in g["taupinieres"]:
+		var x: float = t[0]
+		var demi: float = t[1]
+		var haut: float = t[2]
+		var y0 := hauteur_sol(x)
+		var terre: Color = _couleurs_sol(_biome_sol(x), x)[2]
+		var k := -demi
+		while k <= demi:
+			var h: float = round(haut * (1.0 - (k / demi) * (k / demi)) * 2.0) / 2.0 + 0.5
+			n.draw_rect(Rect2(x + k, y0 - h + 0.5, 0.5, h), terre)
+			k += 0.5
+	# tunnels ronds : terre tassée claire tout autour (paroi), creux sombre au centre
+	for p in g["puits"]:
+		n.draw_rect(Rect2(p[0] - 0.5, p[1], 2.0, p[2] - p[1] + 0.5), bord)
+	for t in g["tunnels"]:
+		var w: float = t["largeur"]
+		for q in t["points"]:
+			n.draw_rect(Rect2(q.x - w * 0.5 - 0.5, q.y - w * 0.5 - 0.5, w + 1.0, w + 1.0), bord)
+	for p in g["puits"]:
+		n.draw_rect(Rect2(p[0], p[1], 1.0, p[2] - p[1] + 0.5), fond)
+	for t in g["tunnels"]:
+		var w: float = t["largeur"]
+		for q in t["points"]:
+			n.draw_rect(Rect2(q.x - w * 0.5, q.y - w * 0.5, w, w), fond)
+	for c in g["chambres"]:
+		var centre: Vector2 = c["c"]
+		var rx: float = c["rx"]
+		var ry: float = c["ry"]
+		var yy := -ry - 0.5
+		while yy <= ry + 0.5:
+			var l: float = round((rx + 0.5) * sqrt(maxf(0.0, 1.0 - (yy / (ry + 0.5)) * (yy / (ry + 0.5)))) * 2.0) / 2.0
+			n.draw_rect(Rect2(centre.x - l, centre.y + yy, l * 2.0 + 0.5, 0.5), bord)
+			yy += 0.5
+		yy = -ry
+		while yy <= ry:
+			var l: float = round(rx * sqrt(maxf(0.0, 1.0 - (yy / ry) * (yy / ry))) * 2.0) / 2.0
+			n.draw_rect(Rect2(centre.x - l, centre.y + yy, l * 2.0 + 0.5, 0.5), fond)
+			yy += 0.5
+		var r := RandomNumberGenerator.new()
+		r.seed = int(c["graine"])
+		if c["type"] == "nid":
+			# litière d'herbe sèche au fond du nid
+			for i in int(rx * 3.0):
+				var px := centre.x - rx + 0.5 + r.randf() * (rx * 2.0 - 1.0)
+				n.draw_rect(Rect2(round(px * 2.0) / 2.0, centre.y + ry - 0.5 - 0.5 * r.randi_range(0, 1), 0.5, 0.5), col.call("nid") if r.randf() < 0.5 else col.call("nid_sec"))
+		elif c["type"] == "reserve":
+			# réserve de vers de terre, mordus pour qu'ils ne fuient pas
+			for i in r.randi_range(2, 4):
+				var vx: float = round((centre.x - rx + 1.0 + r.randf() * (rx * 2.0 - 2.5)) * 2.0) / 2.0
+				var vy: float = round((centre.y + r.randf_range(-ry * 0.5, ry * 0.5)) * 2.0) / 2.0
+				n.draw_rect(Rect2(vx, vy, 1.0, 0.5), col.call("ver"))
+				n.draw_rect(Rect2(vx + 1.0, vy + 0.5 * r.randi_range(-1, 1), 0.5, 0.5), col.call("ver_ombre"))
+
+
+## Taupes vivantes des galeries d'un morceau de sol (enfants du nœud de sol, dessinées par-dessus).
+func _poser_taupes(sol: Node2D) -> void:
+	var ss: Dictionary = Donnees.biomes.get("sous_sol", {})
+	var cc: Dictionary = ss.get("couleurs", {})
+	for g in sol.get_meta("galeries", []):
+		if not g["taupe"] or g["chemin"].size() < 2:
+			continue
+		var t := Node2D.new()
+		t.set_script(load("res://scripts/taupe.gd"))
+		t.chemin = g["chemin"]
+		t.conf = ss.get("taupe", {})
+		t.couleurs = {"taupe": Donnees.couleur(cc["taupe"]), "taupe_clair": Donnees.couleur(cc["taupe_clair"]), "museau": Donnees.couleur(cc["museau"]), "oeil": Donnees.couleur(cc.get("oeil", "nuit_1"))}
+		t.preparer(int(g["graine"]))
+		sol.add_child(t)
 
 
 func _vue() -> Rect2:

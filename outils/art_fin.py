@@ -783,3 +783,144 @@ def plan_montagnes(t, rng, base, bord, hauteur, nb_pics, teinte, neige=0.35, pra
         if 0 <= y0 < bas and x > s["cx"]:
             pix[x, y0] = c["neige"] if (y0 - s["haut"]) / hauteur_pic < neige + 0.1 else c["lumiere"]
     return prof
+
+
+# ---------------------------------------------------------------- montagne de la grotte
+def montagne_grotte(P, graine=400, W=960, H=400, pied=96):
+    """Massif de la grotte en pixels fins (W x H), dans le style du fond de montagne PixelLab
+    (/mnt/project-files/pixellab/apercu_fond.png) pour s'y fondre : grandes faces planes, éclairées
+    en sarcelle (eau_2) à droite, à l'ombre en bleu-violet (ciel_2) à gauche, coulées de neige crème
+    le long des arêtes, collines boisées sarcelle sombre (eau_1) au pied, sapins sombres devant,
+    aucun contour. Au centre du pied, une petite falaise porte la bouche de la grotte.
+
+    Le bas de l'image (pied) est sous le sol : le jeu enfonce l'objet de cette hauteur."""
+    import random
+    rng = random.Random(graine)
+    t = Toile(P, W, H)
+    pix = t.img.load()
+    base = H - pied
+    cx = W // 2
+
+    def sommet(ax, ay, gauche, droite, arete_dx, neige):
+        """Un pic : profil en deux pentes jusqu'au bas de l'image, arête qui descend vers la gauche.
+        Face gauche à l'ombre, face droite au soleil ; coulées de neige sur la face au soleil."""
+        for x in range(W):
+            if x <= ax:
+                top = ay + (ax - x) * gauche + 3 * math.sin(x * 0.09)
+            else:
+                top = ay + (x - ax) * droite + 2 * math.sin(x * 0.13)
+            top = int(top)
+            for y in range(max(0, top), H):
+                # arête : part du sommet et dérive (ligne brisée douce)
+                ar = ax + (y - ay) * arete_dx + 6 * math.sin((y - ay) * 0.035)
+                pix[x, y] = P["ciel_2" if x < ar else "eau_2"]
+            # liseré crème sur la crête au soleil, près du sommet
+            if x > ax and 0 <= top < H and top - ay < neige * 2.2:
+                pix[x, top] = P["ciel_4"]
+        # calotte de neige : sommet crème au soleil, bord inférieur en dents
+        for x in range(max(0, ax - 80), min(W, ax + 90)):
+            for y in range(max(0, ay), min(H, ay + int(neige * 0.55))):
+                lim = ay + neige * 0.45 + 8 * math.sin(x * 0.21) + 5 * math.sin(x * 0.07)
+                if y < lim and t.opaque(x, y):
+                    pix[x, y] = P["ciel_4"] if pix[x, y] == P["eau_2"] else P["neige_ombre"]
+        # coulées de neige : lanières crème qui partent de l'arête et des crêtes, s'amincissant
+        for k in range(rng.randint(7, 11)):
+            x0 = ax + rng.randint(-4, 26)
+            y0 = ay + rng.randint(2, 18)
+            pente = rng.uniform(0.15, 1.1)
+            long = rng.randint(int(neige * 0.5), int(neige * 1.4))
+            larg = rng.uniform(3.0, 8.0)
+            for j in range(long):
+                x = int(x0 + j * pente)
+                y = y0 + j
+                w = max(1, int(larg * (1 - j / long)))
+                for dx in range(w):
+                    if 0 <= x + dx < W and 0 <= y < H and t.opaque(x + dx, y):
+                        pix[x + dx, y] = P["ciel_4"] if pix[x + dx, y] == P["eau_2"] else P["neige_ombre"]
+        # coulées plus courtes côté ombre (neige à l'ombre, teinte rosée)
+        for k in range(rng.randint(3, 6)):
+            x0 = ax - rng.randint(2, 30)
+            y0 = ay + rng.randint(6, 30)
+            for j in range(rng.randint(10, int(neige))):
+                x = int(x0 - j * rng.uniform(0.2, 0.7))
+                y = y0 + j
+                if 0 <= x < W and 0 <= y < H and pix[x, y] == P["ciel_2"]:
+                    pix[x, y] = P["ciel_3"]
+
+    # pic secondaire à gauche, puis grand pic (devant) un peu à droite du centre
+    sommet(cx - 250, 70, 1.25, 1.1, -0.35, 60)
+    sommet(cx + 20, 8, 1.0, 0.95, -0.3, 110)
+
+    # collines boisées sarcelle sombre : bord dentelé de cimes de sapins
+    def bande_foret(niveau, amp, couleur, couleur_cime, pas, haut_sapin):
+        x = 0
+        while x < W:
+            h = int(niveau + amp * math.sin(x * 0.011 + niveau) + amp * 0.5 * math.sin(x * 0.037))
+            h += int(max(0, 130 - abs(x - cx)) * 1.1)    # la forêt s'écarte de l'entrée en V
+            hs = rng.randint(haut_sapin // 2, haut_sapin)
+            for dx in range(-pas, pas + 1):
+                xx = x + dx
+                if not (0 <= xx < W):
+                    continue
+                top = h - hs + int(abs(dx) * hs / (pas + 0.5))
+                for y in range(max(0, top), H):
+                    pix[xx, y] = P[couleur_cime if (y < top + 2 and dx > 0) else couleur]
+            x += rng.randint(pas, pas * 2)
+
+    bande_foret(base - 70, 14, "eau_1", "eau_2", 6, 18)
+    # sapins sombres devant, de chaque côté de la falaise (laissent l'entrée dégagée)
+    for _ in range(34):
+        x = rng.randint(0, W - 1)
+        if abs(x - cx) < 150:
+            continue
+        h = rng.randint(40, 90)
+        pied_y = base + rng.randint(4, 14)
+        for k in range(h):
+            demi = int((h - k) * 0.28) + (2 if k % 9 < 3 else 0)
+            for dx in range(-demi, demi + 1):
+                xx, yy = x + dx, pied_y - k
+                if 0 <= xx < W and 0 <= yy < H:
+                    pix[xx, yy] = P["nuit_2" if dx > demi // 2 else "nuit_1"]
+        for y in range(pied_y, min(H, pied_y + 8)):
+            for dx in range(-1, 2):
+                if 0 <= x + dx < W:
+                    pix[x + dx, y] = P["nuit_1"]
+
+    # bouche de la grotte
+    demi, haut = 42, 86
+    for y in range(base - haut - 2, base + 1):
+        hh = base - y
+        r = demi if hh < haut * 0.55 else demi * math.sqrt(max(0.0, 1 - ((hh - haut * 0.55) / (haut * 0.45)) ** 2))
+        r += 1.5 * math.sin(y * 0.4)
+        for x in range(int(cx - r), int(cx + r) + 1):
+            pix[x, y] = P["nuit_1" if r - abs(x - cx) >= 4 else "nuit_2"]
+    for x in range(cx - demi - 12, cx + demi + 13):
+        lim = base - haut - 3 + int(((x - cx) / (demi + 12)) ** 2 * 16)
+        for j in range(3):
+            pix[x, lim - j] = P["ciel_1" if j < 2 else "ciel_4"]
+    for k in range(8):
+        x = cx - 26 + k * 7 + rng.randint(-2, 2)
+        top = base - haut + int(haut * 0.45 * (abs(x - cx) / demi) ** 2) + 1
+        for j in range(rng.randint(3, 8)):
+            pix[x, top + j] = P["nuit_2"]
+            if j < 3:
+                pix[x + 1, top + j] = P["nuit_2"]
+    # lierre sarcelle qui pend du surplomb
+    for x0 in (cx - 30, cx - 12, cx + 20, cx + 34):
+        x = x0
+        for j in range(rng.randint(10, 26)):
+            y = base - haut - 2 + j
+            x += rng.choice((0, 0, -1, 1)) if j % 4 == 0 else 0
+            if pix[x, y][3]:
+                pix[x, y] = P["eau_1" if j % 3 else "eau_2"]
+    # éboulis plats au pied de l'entrée
+    for cote in (-1, 1):
+        for _ in range(60):
+            d = rng.random() ** 0.8 * 70
+            x = int(cx + cote * (demi + 4 + d))
+            y = base + 4 - int((70 - d) * 0.25 * rng.random())
+            for xx in range(x - 2, x + 3):
+                pix[xx, y] = P["lointain_2"]
+                pix[xx, y - 1] = P["ciel_4"] if xx > x else P["lointain_2"]
+    t.img.info["fine"] = True
+    return t.img
