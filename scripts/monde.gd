@@ -293,14 +293,30 @@ func _dessiner_sol() -> void:
 			_sol.draw_colored_polygon(PackedVector2Array([Vector2(x0, y0), Vector2(x1, y1), Vector2(x1, y1 + 22), Vector2(x0, y0 + 22)]), terre)
 			_sol.draw_colored_polygon(PackedVector2Array([Vector2(x0, y0), Vector2(x1, y1), Vector2(x1, y1 + 4), Vector2(x0, y0 + 4)]), herbe)
 			_sol.draw_colored_polygon(PackedVector2Array([Vector2(x0, y0), Vector2(x1, y1), Vector2(x1, y1 + 1), Vector2(x0, y0 + 1)]), herbe_claire)
-			# touffes et cailloux réguliers, dérivés de la position (déterministes)
+			# détails au pixel d'écran (demi-unité, Donnees.ECHELLE_ART) : brins d'herbe sur la crête,
+			# mottes dans l'herbe, cailloux et racines dans la terre. Dérivés de la position (déterministes).
+			var g := hash([desc["graine"], int(x0)])
+			for j in 4:
+				var bx := x0 + j
+				var by: float = round(lerp(y0, y1, float(j) / 5.0) * 2.0) / 2.0
+				var hb := (g >> (j * 3)) & 7
+				if hb >= 3:
+					var hauteur := 0.5 * float(hb - 2)
+					_sol.draw_rect(Rect2(bx + 0.5 * float(j % 2), by - hauteur, 0.5, hauteur), herbe if hb % 2 else herbe_claire)
+				if (g >> (12 + j)) & 3 == 0:
+					_sol.draw_rect(Rect2(bx, by + 2.0 + 0.5 * float(j % 3), 0.5, 0.5), herbe_claire)
+			var v := g % 11
 			var y: float = round(y0)
-			var v := hash([desc["graine"], int(x0)]) % 11
 			if v == 0:
-				_sol.draw_rect(Rect2(x0, y - 2, 1, 2), herbe)
-				_sol.draw_rect(Rect2(x0 + 2, y - 1, 1, 1), herbe_claire)
+				_sol.draw_rect(Rect2(x0, y - 2, 0.5, 2), herbe)
+				_sol.draw_rect(Rect2(x0 + 1.5, y - 1.5, 0.5, 1.5), herbe_claire)
 			elif v == 1:
-				_sol.draw_rect(Rect2(x0, y + 9, 2, 1), profonde)
+				_sol.draw_rect(Rect2(x0, y + 9, 1.5, 1), profonde)
+				_sol.draw_rect(Rect2(x0 + 0.5, y + 9, 0.5, 0.5), terre)
+			elif v == 2:
+				_sol.draw_rect(Rect2(x0 + 1, y + 14.5, 1, 0.5), profonde)
+			elif v == 3:
+				_sol.draw_rect(Rect2(x0 + 0.5, y + 26, 1, 0.5), terre)
 
 
 func _dessiner_eau() -> void:

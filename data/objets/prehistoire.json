@@ -127,13 +127,13 @@
         "animations": {
           "idle": {
             "ligne": 0,
-            "frames": 2,
-            "fps": 2
+            "frames": 4,
+            "fps": 3
           },
           "marche": {
             "ligne": 1,
-            "frames": 2,
-            "fps": 5
+            "frames": 8,
+            "fps": 10
           }
         }
       },
@@ -183,13 +183,13 @@
         "animations": {
           "idle": {
             "ligne": 0,
-            "frames": 2,
-            "fps": 2
+            "frames": 4,
+            "fps": 3
           },
           "marche": {
             "ligne": 1,
-            "frames": 2,
-            "fps": 5
+            "frames": 8,
+            "fps": 10
           }
         }
       },
@@ -239,13 +239,13 @@
         "animations": {
           "idle": {
             "ligne": 0,
-            "frames": 2,
-            "fps": 2
+            "frames": 4,
+            "fps": 3
           },
           "marche": {
             "ligne": 1,
-            "frames": 2,
-            "fps": 5
+            "frames": 8,
+            "fps": 10
           }
         }
       },
@@ -295,13 +295,13 @@
         "animations": {
           "idle": {
             "ligne": 0,
-            "frames": 2,
-            "fps": 2
+            "frames": 4,
+            "fps": 3
           },
           "marche": {
             "ligne": 1,
-            "frames": 2,
-            "fps": 5
+            "frames": 8,
+            "fps": 10
           }
         }
       },
@@ -351,13 +351,13 @@
         "animations": {
           "idle": {
             "ligne": 0,
-            "frames": 2,
-            "fps": 2
+            "frames": 4,
+            "fps": 3
           },
           "marche": {
             "ligne": 1,
-            "frames": 2,
-            "fps": 5
+            "frames": 8,
+            "fps": 10
           }
         }
       },
@@ -407,13 +407,13 @@
         "animations": {
           "idle": {
             "ligne": 0,
-            "frames": 2,
-            "fps": 2
+            "frames": 4,
+            "fps": 3
           },
           "marche": {
             "ligne": 1,
-            "frames": 2,
-            "fps": 5
+            "frames": 8,
+            "fps": 10
           }
         }
       },
@@ -463,13 +463,13 @@
         "animations": {
           "idle": {
             "ligne": 0,
-            "frames": 2,
-            "fps": 2
+            "frames": 4,
+            "fps": 3
           },
           "marche": {
             "ligne": 1,
-            "frames": 2,
-            "fps": 5
+            "frames": 8,
+            "fps": 10
           }
         }
       },
@@ -1282,13 +1282,13 @@
         "animations": {
           "idle": {
             "ligne": 0,
-            "frames": 2,
-            "fps": 1
+            "frames": 4,
+            "fps": 3
           },
           "marche": {
             "ligne": 1,
-            "frames": 2,
-            "fps": 6
+            "frames": 8,
+            "fps": 12
           }
         }
       },
@@ -1335,13 +1335,13 @@
         "animations": {
           "idle": {
             "ligne": 0,
-            "frames": 2,
-            "fps": 1
+            "frames": 4,
+            "fps": 3
           },
           "marche": {
             "ligne": 1,
-            "frames": 2,
-            "fps": 6
+            "frames": 8,
+            "fps": 12
           }
         }
       },
@@ -1388,13 +1388,13 @@
         "animations": {
           "idle": {
             "ligne": 0,
-            "frames": 2,
-            "fps": 1
+            "frames": 4,
+            "fps": 3
           },
           "marche": {
             "ligne": 1,
-            "frames": 2,
-            "fps": 6
+            "frames": 8,
+            "fps": 12
           }
         }
       },
@@ -1441,13 +1441,13 @@
         "animations": {
           "idle": {
             "ligne": 0,
-            "frames": 2,
-            "fps": 1
+            "frames": 4,
+            "fps": 3
           },
           "marche": {
             "ligne": 1,
-            "frames": 2,
-            "fps": 6
+            "frames": 8,
+            "fps": 12
           }
         }
       },
@@ -1554,13 +1554,13 @@
         "animations": {
           "idle": {
             "ligne": 0,
-            "frames": 2,
-            "fps": 2
+            "frames": 4,
+            "fps": 3
           },
           "marche": {
             "ligne": 1,
-            "frames": 2,
-            "fps": 5
+            "frames": 8,
+            "fps": 10
           }
         }
       },
@@ -1610,13 +1610,13 @@
         "animations": {
           "idle": {
             "ligne": 0,
-            "frames": 2,
-            "fps": 2
+            "frames": 4,
+            "fps": 3
           },
           "marche": {
             "ligne": 1,
-            "frames": 2,
-            "fps": 5
+            "frames": 8,
+            "fps": 10
           }
         }
       },
@@ -1666,13 +1666,13 @@
         "animations": {
           "idle": {
             "ligne": 0,
-            "frames": 2,
-            "fps": 2
+            "frames": 4,
+            "fps": 3
           },
           "marche": {
             "ligne": 1,
-            "frames": 2,
-            "fps": 5
+            "frames": 8,
+            "fps": 10
           }
         }
       },
@@ -2137,18 +2137,18 @@
       "animations": {
         "idle": {
           "ligne": 0,
-          "frames": 2,
-          "fps": 2
+          "frames": 4,
+          "fps": 3
         },
         "marche": {
           "ligne": 1,
-          "frames": 6,
-          "fps": 10
+          "frames": 8,
+          "fps": 14
         },
         "action": {
           "ligne": 2,
-          "frames": 3,
-          "fps": 6
+          "frames": 4,
+          "fps": 8
         }
       }
     },

@@ -17,6 +17,7 @@ import random
 from PIL import Image
 
 from affinage import ECHELLE, affiner
+import art_fin
 
 RACINE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ASSETS = os.path.join(RACINE, "assets")
@@ -93,47 +94,9 @@ def sauver(img, chemin, grain=True, modele=True):
 
 # ---------------------------------------------------------------- personnage
 def humain(fichier="sprites/humain.png", cheveux="nuit_2", tunique="terre_2", ombre="terre_1", bas_tunique="terre_3", enfant=False):
-    W = 32
-    img = nouvelle(W * 6, W * 3)
-    # (décalage jambe avant, jambe arrière, balancement bras, rebond)
-    marche = [(2, -2, 2, 0), (1, -1, 1, -1), (0, 0, 0, 0), (-2, 2, -2, 0), (-1, 1, -1, -1), (0, 0, 0, 0)]
-    # un enfant : jambes et buste plus courts, tête de même taille
-    dj = 3 if enfant else 0      # raccourcit les jambes
-    dt = 3 if enfant else 0      # raccourcit le buste
-    dy = dj + dt                 # abaisse le haut du corps
-
-    def corps(ox, oy, ja, jb, bras, rebond, penche=0, bras_avant=0):
-        b = rebond
-        rect(img, 13 + jb, 24 + b + dj, 14 + jb, 30, ombre if enfant else "terre_1", ox, oy)
-        rect(img, 17 + ja, 24 + b + dj, 18 + ja, 30, "terre_2", ox, oy)
-        px(img, 19 + ja, 30, "terre_2", ox, oy)
-        px(img, 15 + jb, 30, "terre_1", ox, oy)
-        t = 14 + b + penche + dy
-        rect(img, 12, t, 19, 23 + b + dj, tunique, ox, oy)
-        rect(img, 18, t, 19, 23 + b + dj, ombre, ox, oy)
-        rect(img, 12, 22 + b + dj, 19, 23 + b + dj, bas_tunique, ox, oy)
-        rect(img, 11, t + 1 - bras // 2, 11, t + 5 - bras // 2 - (1 if enfant else -1), "terre_3", ox, oy)
-        if bras_avant:
-            rect(img, 20, t + 2, 20 + bras_avant, t + 3, "terre_4", ox, oy)
-        else:
-            rect(img, 20, t + 1 + bras // 2, 20, t + 5 + bras // 2 - (1 if enfant else -1), "terre_4", ox, oy)
-        h = 6 + b + penche + dy
-        rect(img, 13, h, 19, h + 7, "terre_4", ox, oy)
-        rect(img, 12, h, 19, h + 2, cheveux, ox, oy)
-        rect(img, 12, h, 13, h + 6, cheveux, ox, oy)
-        px(img, 18, h + 4, "nuit_1", ox, oy)
-        px(img, 19, h + 6, "terre_3", ox, oy)
-
-    for i in range(2):
-        corps(i * W, 0, 0, 0, 0, i)
-    for i, (ja, jb, bras, reb) in enumerate(marche):
-        corps(i * W, W, ja, jb, bras, reb)
-    for i, (penche, avant) in enumerate([(0, 4), (3, 6), (1, 2)]):
-        corps(i * W, 2 * W, 0, 0, 0, 0, penche, avant)
-    for ligne in range(3):
-        for col in range(6):
-            contour(img, col * W, ligne * W, W, W)
-    sauver(img, fichier)
+    """Personnage dessiné en pixels fins avec un squelette articulé (outils/art_fin.py) :
+    repos 4 images, marche 8 images, action 4 images."""
+    sauver(art_fin.humain(P, cheveux, tunique, ombre, bas_tunique, enfant), fichier)
 
 
 def tribu():
@@ -1186,50 +1149,18 @@ def interface():
 # ---------------------------------------------------------------- faune
 def quadrupede(fichier, W, H, L, hc, hp, robe, ombre, ventre, tete=(5, 4), cou=3,
                queue=None, extra=None, sombre_pattes=None, epaisseur_patte=1):
-    """Quadrupède de profil tourné vers la droite, feuille 2x2 : ligne 0 au repos (la tête
-    s'abaisse pour brouter), ligne 1 en marche (pattes alternées).
-    L, hc : longueur et hauteur du corps ; hp : longueur des pattes."""
-    img = nouvelle(W * 2, H * 2)
-    pattes_c = sombre_pattes or ombre
-    for ligne in range(2):
-        for f in range(2):
-            ox, oy = f * W, ligne * H
-            sol = H - 1
-            x0 = (W - L - tete[0]) // 2
-            top = sol - hp - hc
-            # corps
-            rect(img, x0, top, x0 + L, top + hc, robe, ox, oy)
-            rect(img, x0 + 1, top + hc - 1, x0 + L - 1, top + hc, ventre, ox, oy)
-            rect(img, x0, top + hc, x0 + L, top + hc, ombre, ox, oy)
-            px(img, x0 + L // 3, top, ombre, ox, oy)
-            # pattes : avant et arrière, alternées en marche
-            e = epaisseur_patte
-            for k, bx in enumerate([x0 + 1, x0 + 2 + e, x0 + L - 2 - e, x0 + L - 1]):
-                dx = 0
-                if ligne == 1:
-                    dx = (1 if (k + f) % 2 else -1)
-                lointaine = k in (1, 2)
-                c = ombre if lointaine else pattes_c
-                for y in range(top + hc + 1, sol + 1):
-                    t = (y - top - hc) / max(1, hp)
-                    xx = bx + int(round(dx * t))
-                    rect(img, xx, y, xx + e - 1, y, c, ox, oy)
-            # cou et tête (abaissée au repos, frame 1)
-            baisse = 1 if ligne == 0 and f == 1 else 0
-            hx = x0 + L
-            hy = top - cou + baisse * (cou + 1)
-            rect(img, hx - 1, min(hy, top) + 1, hx, top + 1, robe, ox, oy)
-            rect(img, hx, hy, hx + tete[0] - 1, hy + tete[1] - 1, robe, ox, oy)
-            px(img, hx + tete[0] - 1, hy + tete[1] - 1, ombre, ox, oy)
-            px(img, hx + tete[0] - 2, hy + 1, "nuit_1", ox, oy)
-            # queue
-            if queue:
-                for k in range(queue):
-                    px(img, x0 - 1, top + 1 + k, ombre, ox, oy)
-            if extra:
-                extra(img, ox, oy, hx, hy, x0, top, ligne, f)
-            contour(img, ox, oy, W, H)
-    sauver(img, fichier)
+    """Quadrupède de profil tourné vers la droite, dessiné en pixels fins (outils/art_fin.py) :
+    ligne 0 au repos (4 images, la tête descend brouter), ligne 1 en marche (8 images).
+    L, hc : longueur et hauteur du corps ; hp : longueur des pattes (unités logiques).
+    extra(img, ox, oy, hx, hy, x0, top, ligne, f) ajoute bois, cornes, crinière en unités logiques."""
+    def calque(ligne, f, hx, hy, x0, top):
+        if not extra:
+            return None
+        img = nouvelle(W, H)
+        extra(img, 0, 0, hx, hy, x0, top, ligne, f)
+        return img
+    sauver(art_fin.quadrupede(P, W, H, L, hc, hp, robe, ombre, ventre, tete, cou, queue,
+                              sombre_pattes, epaisseur_patte, calque), fichier)
 
 
 def faune():
