@@ -170,6 +170,13 @@
     }
   },
   "note_couleurs_sol": "La terre reste toujours dans la rampe « terre » (demande d'Axel) : seules l'herbe et la couche du dessus changent avec le biome.",
+  "melange": {
+    "distance_px": 960,
+    "poids_max": 0.6,
+    "sans_melange": ["riviere", "lac", "ocean"],
+    "types_ancrage": ["sol", "sable", "sous_bois", "savane", "marais", "toundra"],
+    "note": "Transition progressive entre biomes (demande d'Axel) : jusqu'à distance_px d'une frontière, le sol et une part des éléments posés prennent le biome voisin, avec une probabilité qui monte jusqu'à poids_max à la frontière. Le sol forme des plaques (bruit lent), jamais une trame."
+  },
   "sous_sol": {
     "note": "Vie du sous-sol, dessinée sous la surface : vers de terre près de la surface, galeries de taupe (avec leur taupinière et parfois la taupe), cailloux et racines. Chances par tranche de 4 unités de sol (déterministes, tirées de la graine). biomes_sans_taupe : sol trop sec, sableux ou gelé.",
     "ver_chance": 0.035,

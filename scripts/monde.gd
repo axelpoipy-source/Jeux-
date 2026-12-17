@@ -34,12 +34,16 @@ var _meteo: Node = null
 var _etats_en_attente: Dictionary = {}   # index -> état sauvegardé d'un objet pas encore chargé
 var _bords_signales: Dictionary = {}     # type d'eau -> instant du dernier signal
 var _parallaxes: Array = []           # couches suivies à la main (voir _suivre_parallaxes)
+var _cache_biome_sol: Dictionary = {}  # x entier -> biome du sol (mélange compris)
+var _frontieres: Array = []             # frontières entre biomes du monde connu (GenerateurMonde.frontieres)
 var _lisieres: Dictionary = {}        # i -> vrai : lisière posée entre les segments i-1 et i
 var _images_art: Dictionary = {}      # chemin -> [image, image retournée] (lisières)
 
 
 func construire(d: Dictionary) -> void:
 	desc = d
+	_cache_biome_sol.clear()
+	_frontieres = []
 	for c in get_children():
 		c.queue_free()
 	objets.clear()
@@ -105,6 +109,8 @@ func construire(d: Dictionary) -> void:
 ## Génère et pose le tronçon voisin (continent suivant et son océan), à l'est ou à l'ouest.
 func etendre(sens: int) -> void:
 	var t := GenerateurMonde.etendre(desc, Donnees, sens)
+	_cache_biome_sol.clear()   # les bords du monde connu ont changé
+	_frontieres = []
 	var r: Dictionary = desc["troncons"][-1] if sens > 0 else desc["troncons"][0]
 	r["objets"] = t["objets"]
 	r["cadrage"] = t["cadrage"]
@@ -470,13 +476,22 @@ func _biome_segment(i: int) -> String:
 
 ## Biome du sol en x. Dans un segment de transition, le sol change franchement au milieu :
 ## l'ancienne lisière tirée par tranches de 4 px dessinait des bandes verticales dans la terre.
+## Avec le mélange progressif (data/biomes « melange ») : près d'une frontière, des plaques du biome
+## voisin apparaissent, de plus en plus nombreuses (ex. du sable dans la plaine avant le désert).
 func _biome_sol(x: float) -> String:
-	var seg := float(desc["largeur_segment"])
-	var i := int(floor(x / seg))
-	var biome := _biome_segment(i)
-	if biome != "transition":
-		return biome
-	return _biome_segment(i - 1) if fposmod(x, seg) < seg / 2.0 else _biome_segment(i + 1)
+	var cle := int(floor(x))
+	if _cache_biome_sol.has(cle):
+		return _cache_biome_sol[cle]
+	if _frontieres.is_empty():
+		_frontieres = GenerateurMonde.frontieres(desc["segments"], int(desc["seg0"]), Donnees)
+	var b := GenerateurMonde.biome_melange(desc["segments"], int(desc["seg0"]), _frontieres, float(cle), int(desc["graine"]), Donnees)
+	_cache_biome_sol[cle] = b
+	return b
+
+
+## Biome du sol sans le mélange (la terre sous la surface) : change au milieu des transitions.
+func _biome_pur(x: float) -> String:
+	return GenerateurMonde.biome_pur(desc["segments"], int(desc["seg0"]), x, Donnees)
 
 
 ## Climat du biome en x : {chaleur: n} ou {froid: n} (data/biomes).
@@ -569,7 +584,8 @@ class Pinceau:
 ## Couleur du sous-sol à une profondeur donnée (unités sous la surface) : terre sur 22 unités,
 ## puis terre profonde ; le biome est pris en biais (0,8 unité vers la gauche par unité de profondeur).
 func _couleur_sous_sol(x: float, profondeur: float) -> Color:
-	var cs: Array = _couleurs_sol(_biome_sol(x - 6.0 - profondeur * 0.8), x)
+	# la terre suit le biome « pur » : les plaques du mélange ne touchent que la surface
+	var cs: Array = _couleurs_sol(_biome_pur(x - 6.0 - profondeur * 0.8), x)
 	return cs[2] if profondeur < 22.0 else cs[3]
 
 
@@ -607,8 +623,8 @@ func _dessiner_sol(noeud: Node2D) -> void:
 		var ond := 5.0 * sin(x0 * 0.043) + 3.0 * sin(x0 * 0.17)
 		var herbe_claire: Color = _couleurs_sol(_biome_sol(x0 + ond), x0)[0]
 		var herbe: Color = _couleurs_sol(_biome_sol(x0 + ond - 4.0), x0)[1]
-		var terre: Color = _couleurs_sol(_biome_sol(x0 + ond * 1.5 - 14.0), x0)[2]
-		var profonde: Color = _couleurs_sol(_biome_sol(x0 + ond * 2.0 - 30.0), x0)[3]
+		var terre: Color = _couleurs_sol(_biome_pur(x0 + ond * 1.5 - 14.0), x0)[2]
+		var profonde: Color = _couleurs_sol(_biome_pur(x0 + ond * 2.0 - 30.0), x0)[3]
 		# sous l'herbe, la limite entre deux sols descend en biais régulier jusqu'au fond (jamais une
 		# coupure verticale ni des blocs) : chaque tranche de 3 unités prend le biome un peu plus
 		# loin ; les tranches voisines de même couleur sont fusionnées en un seul polygone
