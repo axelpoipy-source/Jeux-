@@ -26,6 +26,8 @@ var erreurs: Array = []
 
 func _ready() -> void:
 	charger()
+	for e in erreurs:
+		push_error(e)
 
 
 func charger() -> void:
