@@ -348,7 +348,9 @@ def ciel():
     sauver(img, "backgrounds/ciel_aube.png")
 
 
-def profil(rng, base, amplitude, freqs, largeur=480):
+def profil(rng, base, amplitude, freqs, largeur=480, bord=None):
+    """Profil de crête. bord : hauteur imposée aux deux extrémités, pour que les segments
+    d'une même couche se raccordent sans marche (bords compatibles)."""
     phases = [rng.random() * math.tau for _ in freqs]
     pts = []
     for x in range(largeur):
@@ -356,8 +358,10 @@ def profil(rng, base, amplitude, freqs, largeur=480):
         for (f, a), ph in zip(freqs, phases):
             v += a * math.sin(x * math.tau * f / largeur + ph)
         pts.append(int(base - amplitude * v))
-    d = pts[-1] - pts[0]
-    return [p - int(d * x / largeur) for x, p in enumerate(pts)]
+    if bord is None:
+        bord = pts[0]
+    d0, d1 = pts[0] - bord, pts[-1] - bord
+    return [p - int(d0 + (d1 - d0) * x / (largeur - 1)) for x, p in enumerate(pts)]
 
 
 def fonds():
@@ -373,13 +377,13 @@ def fonds():
     for i, (nom, (base, amp, arbres)) in enumerate(config.items()):
         rng = random.Random(100 + i)
         img = nouvelle(480, 270)
-        h1 = profil(rng, base, amp, [(1, 0.6), (3, 0.3), (7, 0.1)])
+        h1 = profil(rng, base, amp, [(1, 0.6), (3, 0.3), (7, 0.1)], bord=188)
         silhouette(img, h1, "ciel_2", lumiere="ciel_3")
         arbres_lointains(img, rng, h1, arbres * 4, "ciel_2", (3, 6))
-        h2 = profil(rng, base + 12, amp * 0.6, [(2, 0.7), (5, 0.3)])
+        h2 = profil(rng, base + 12, amp * 0.6, [(2, 0.7), (5, 0.3)], bord=200)
         silhouette(img, h2, "ciel_1", "ciel_2")
         arbres_lointains(img, rng, h2, arbres * 3, "ciel_1", (4, 9))
-        h3 = profil(rng, base + 22, 3, [(3, 0.6), (9, 0.4)])
+        h3 = profil(rng, base + 22, 3, [(3, 0.6), (9, 0.4)], bord=210)
         silhouette(img, h3, "vegetation_1", "vegetation_2")
         sauver(img, "backgrounds/%s.png" % nom)
 
@@ -387,9 +391,9 @@ def fonds():
         rng = random.Random(200 + i)
         img = nouvelle(480, 270)
         if nom == "loin_plateau_a":
-            h = profil(rng, 160, 7, [(1, 0.8), (4, 0.2)])
+            h = profil(rng, 160, 7, [(1, 0.8), (4, 0.2)], bord=158)
         else:
-            h = profil(rng, 150 + i * 4, 26, [(1, 0.5), (2, 0.3), (5, 0.2)])
+            h = profil(rng, 150 + i * 4, 26, [(1, 0.5), (2, 0.3), (5, 0.2)], bord=158)
         silhouette(img, h, "ciel_2", lumiere="ciel_3", bas=215)
         for x, hx in enumerate(h):
             if hx < 136:

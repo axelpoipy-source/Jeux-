@@ -16,3 +16,4 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 | 2026-12-17 | Fonds | Pas de couche de cadrage au premier plan. | L'ajouter en phase 2 avec la banque de fonds étendue. |
 | 2026-12-17 | Exports | Préréglages Windows, Linux, Web et Android écrits mais jamais exportés ici (modèles d'export non installés) ; Android sans clé de signature. | Tester chaque export ; créer la clé de signature Play Store (à garder hors du dépôt). |
 | 2026-12-17 | Audio | Aucun son. | Première passe audio en phase 3. |
+| 2026-12-17 | Écrans mobiles | Mise à l'échelle entière : sur certains téléphones, bandes noires autour de l'image. | Étudier une échelle adaptée au mobile qui reste nette (phase 4, démo). |
