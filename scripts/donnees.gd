@@ -162,6 +162,11 @@ func nom_ressource(id: String) -> String:
 	return ressources.get(id, {}).get("nom", id)
 
 
+## Icône d'une ressource (chemin d'asset), ou "" si elle n'en a pas.
+func icone_ressource(id: String) -> String:
+	return ressources.get(id, {}).get("icone", "")
+
+
 func texte_cout(cout: Dictionary) -> String:
 	var parties := []
 	for id in cout:
