@@ -502,6 +502,9 @@ func _ouvrir(nom: String, arg = null) -> void:
 	_panneau_arg = arg
 	_panneau = PanelContainer.new()
 	_panneau.set_anchors_preset(Control.PRESET_CENTER)
+	# l'atelier (plein écran, cadre de branches) et le livre (couverture ornée) n'ont pas de cadre de cuir
+	if nom in ["fabriquer", "livre"]:
+		_panneau.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
 	_racine.add_child(_panneau)
 	get_tree().paused = true
 	_remplir(arg)
@@ -666,7 +669,7 @@ func _remplir_fabriquer(boite: Control) -> void:
 	var a := ScAtelier.new()
 	a.name = "Atelier"
 	boite.add_child(a)
-	a.construire(self, partie, sol_atelier)
+	a.construire(self, partie, sol_atelier, _taille_ecran())
 
 
 func _remplir_livre(boite: Control) -> void:

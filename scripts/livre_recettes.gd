@@ -5,6 +5,7 @@ extends Control
 ## autour de la reliure (animation). Toucher une page pose ses ingrédients au sol de l'atelier.
 
 const TAILLE := Vector2(300, 176)
+# la couverture déborde de 12 unités autour des pages
 const PAGE := Vector2(132, 150)
 const DUREE_DEMI_TOUR := 0.16
 
@@ -206,14 +207,38 @@ func _unhandled_key_input(event: InputEvent) -> void:
 
 
 func _draw() -> void:
-	# couverture de cuir, tranche des feuilles, deux pages de parchemin, reliure au milieu
-	draw_rect(Rect2(Vector2(TAILLE.x / 2 - PAGE.x - 8, 4), Vector2(PAGE.x * 2 + 16, PAGE.y + 16)), Donnees.couleur("roux_2"))
-	draw_rect(Rect2(Vector2(TAILLE.x / 2 - PAGE.x - 6, 6), Vector2(PAGE.x * 2 + 12, PAGE.y + 12)), Donnees.couleur("roux_3"))
+	# couverture de cuir ornée : frise de points d'ocre, coins d'os gravés, tranche des feuilles,
+	# deux pages de parchemin, reliure au milieu
+	var cx := TAILLE.x / 2
+	var couv := Rect2(Vector2(cx - PAGE.x - 12, 0), Vector2(PAGE.x * 2 + 24, PAGE.y + 24))
+	draw_rect(couv, Donnees.couleur("roux_1"))
+	draw_rect(couv.grow(-1), Donnees.couleur("roux_2"))
+	draw_rect(couv.grow(-2), Donnees.couleur("roux_3"))
+	# couture le long du bord
+	for x in range(int(couv.position.x) + 4, int(couv.end.x) - 4, 4):
+		draw_rect(Rect2(x, couv.position.y + 3, 2, 1), Donnees.couleur("sable_1"))
+		draw_rect(Rect2(x, couv.end.y - 4, 2, 1), Donnees.couleur("sable_1"))
+	for y in range(int(couv.position.y) + 6, int(couv.end.y) - 6, 4):
+		draw_rect(Rect2(couv.position.x + 3, y, 1, 2), Donnees.couleur("sable_1"))
+		draw_rect(Rect2(couv.end.x - 4, y, 1, 2), Donnees.couleur("sable_1"))
+	# frise de points d'ocre, comme sur les parois peintes
+	for x in range(int(couv.position.x) + 14, int(couv.end.x) - 12, 8):
+		draw_rect(Rect2(x, couv.position.y + 6, 2, 2), Donnees.couleur("roux_5"))
+		draw_rect(Rect2(x, couv.end.y - 8, 2, 2), Donnees.couleur("roux_5"))
+	# coins d'os : triangle gravé de deux traits
+	for coin in [couv.position, Vector2(couv.end.x, couv.position.y), Vector2(couv.position.x, couv.end.y), couv.end]:
+		var sx := 1.0 if coin.x < cx else -1.0
+		var sy := 1.0 if coin.y < couv.get_center().y else -1.0
+		var tri := PackedVector2Array([coin, coin + Vector2(14 * sx, 0), coin + Vector2(0, 14 * sy)])
+		draw_colored_polygon(tri, Donnees.couleur("sable_3"))
+		draw_polyline(PackedVector2Array([coin + Vector2(14 * sx, 0), coin + Vector2(0, 14 * sy)]), Donnees.couleur("terre_4"), 1.0)
+		draw_line(coin + Vector2(8 * sx, 0), coin + Vector2(0, 8 * sy), Donnees.couleur("terre_4"), 1.0)
+		draw_rect(Rect2(coin + Vector2(3 * sx - (1 if sx < 0 else 0), 3 * sy - (1 if sy < 0 else 0)), Vector2(2, 2)), Donnees.couleur("roux_3"))
 	for i in 3:
-		draw_rect(Rect2(Vector2(TAILLE.x / 2 - PAGE.x - 3 + i, 9 + i), Vector2(PAGE.x * 2 + 6 - i * 2, PAGE.y + 6)), Donnees.couleur("sable_1" if i % 2 == 0 else "sable_2"))
+		draw_rect(Rect2(Vector2(cx - PAGE.x - 3 + i, 9 + i), Vector2(PAGE.x * 2 + 6 - i * 2, PAGE.y + 6)), Donnees.couleur("sable_1" if i % 2 == 0 else "sable_2"))
 	for i in 2:
 		_dessiner_parchemin(self, Rect2(_coin_page(i), PAGE), false)
-	draw_rect(Rect2(Vector2(TAILLE.x / 2 - 1, 10), Vector2(2, PAGE.y + 4)), Donnees.couleur("roux_2"))
+	draw_rect(Rect2(Vector2(cx - 1, 10), Vector2(2, PAGE.y + 4)), Donnees.couleur("roux_2"))
 
 
 func _dessiner_parchemin(c: CanvasItem, r: Rect2, feuille: bool) -> void:

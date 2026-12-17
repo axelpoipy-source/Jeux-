@@ -24,7 +24,9 @@ from PIL import Image, ImageDraw
 RACINE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PAL = json.load(open(os.path.join(RACINE, "data/palettes/prehistoire.json")))["couleurs"]
 COTE = 40                      # toile d'un objet, en pixels fins (20 unités d'interface)
-SOL = (496, 248)               # scène de l'atelier, en pixels fins (248 x 124 unités)
+SOL = (960, 540)               # scène de l'atelier, plein écran : pixels fins (480 x 270 unités)
+# coins de la peau (pixels fins) : elle occupe la droite, le stock se range à gauche sur la terre
+COINS_PEAU = [(262, 64), (916, 58), (924, 468), (256, 474)]
 OMBRE_PEAU = "peau_3"          # ombre portée d'un objet sur la peau (peau éclairée : peau_4/peau_5)
 
 
@@ -455,21 +457,21 @@ def scene():
     tout = np.ones((h, w), bool)
     y, x = np.mgrid[0:h, 0:w]
     # terre battue : mottes, grain fin clairsemé, plus sombre vers le bas
-    mot = grossier(h, w, 7, 6) * .5 + grossier(h, w, 8, 17) * .5
+    mot = grossier(h, w, 7, 9) * .4 + grossier(h, w, 8, 32) * .6
     fin = hache(h, w, 9)
-    niv = np.where(mot > .6, 2, np.where(mot < .38, 0, 1))
+    niv = np.where(mot > .64, 2, np.where(mot < .34, 0, 1))
     niv = np.where(fin > .96, 3, niv)
     niv = np.where(fin < .03, 0, niv)
     for i, nom in enumerate(["terre_1", "terre_2", "terre_3", "terre_4"]):
         t.peindre(tout & (niv == i), nom)
     rng = np.random.RandomState(3)
-    for _ in range(55):
+    for _ in range(140):
         cx, cy = rng.uniform(0, w), rng.uniform(14, h)
         r = rng.uniform(1.5, 4)
         c = galet(t, rng, cx, cy, r, r * .7, .3, 6)
         t.a[decale(c, 1, 1) & ~c] = rgb("terre_1")
         modele(t, c, ["roche_ombre", "gris_3", "pierre_1", "gris_4", "pierre_2"], int(cx), .1)
-    for _ in range(18):
+    for _ in range(45):
         x0, y0 = rng.uniform(0, w), rng.uniform(14, h)
         t.peindre(trait(t, [(x0, y0), (x0 + rng.uniform(-9, 9), y0 + rng.uniform(-3, 3))], 1), "terre_4")
     # herbe au fond, en touffes de brins
@@ -480,33 +482,33 @@ def scene():
         t.peindre(trait(t, [(x0, -1), (x0 + ((x0 * 3) % 5) - 2, hh)], 1),
                   ["vegetation_1", "vegetation_2", "vegetation_3"][(x0 * 11) % 3])
     # la peau : tendue entre quatre piquets, elle se creuse entre deux points d'attache
-    cx, cy = w / 2, h / 2 + 4
-    coins = [(48, 34), (w - 46, 30), (w - 40, h - 24), (42, h - 22)]
+    coins = COINS_PEAU
+    cx, cy = sum(c[0] for c in coins) / 4, sum(c[1] for c in coins) / 4
     pts = []
     for i in range(4):
         a, b = coins[i], coins[(i + 1) % 4]
-        for k in range(10):
-            f = k / 10
+        for k in range(16):
+            f = k / 16
             px, py = a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f
-            creux = math.sin(f * math.pi) * 12
+            creux = math.sin(f * math.pi) * 18
             dx, dy = cx - px, cy - py
             n = math.hypot(dx, dy)
             pts.append((px + dx / n * creux + rng.uniform(-1.5, 1.5), py + dy / n * creux + rng.uniform(-1.5, 1.5)))
     peau_m = poly(t, pts)
     t.a[(decale(peau_m, 3, 4) | decale(peau_m, 2, 3)) & ~peau_m] = rgb("terre_1")     # ombre sur la terre
-    d = erosions(peau_m, 24)
-    mot = grossier(h, w, 21, 14) * .6 + grossier(h, w, 22, 31) * .4
+    d = erosions(peau_m, 30)
+    mot = grossier(h, w, 21, 22) * .5 + grossier(h, w, 22, 56) * .5
     fin = hache(h, w, 23)
     # face chair : plus claire au centre, plus sombre où la peau remonte vers les piquets
     bord = d + (grossier(h, w, 24, 5) * 6).astype(int)
-    ton = np.where(bord < 10, 1, 2) + (mot > .7) * (d > 14) - (mot < .3) * (d < 20)
+    ton = np.where(bord < 10, 1, 2) + (mot > .72) * (d > 14) - (mot < .3) * (d < 20)
     ton = np.where((fin < .015) & (d > 4), ton - 1, ton)
     ton = np.where((fin > .992) & (d > 4), ton + 1, ton)
     for i, nom in enumerate(["peau_2", "peau_3", "peau_4", "peau_5"]):
         t.peindre(peau_m & (np.clip(ton, 0, 3) == i), nom)
     # plis : un creux sombre et sa crête claire
-    for _ in range(10):
-        x0, y0 = rng.uniform(70, w - 70), rng.uniform(55, h - 45)
+    for _ in range(22):
+        x0, y0 = rng.uniform(300, w - 60), rng.uniform(100, h - 100)
         x1, y1 = x0 + rng.uniform(-40, 40), y0 + rng.uniform(-10, 10)
         xm, ym = (x0 + x1) / 2 + rng.uniform(-6, 6), (y0 + y1) / 2 + rng.uniform(-6, 6)
         creux = trait(t, [(x0, y0), (xm, ym), (x1, y1)], 1) & peau_m & (d > 6)
@@ -526,21 +528,62 @@ def scene():
     for (px, py) in coins:
         ox, oy = (px - cx), (py - cy)
         n = math.hypot(ox, oy)
-        qx, qy = px + ox / n * 20, py + oy / n * 12
+        qx, qy = px + ox / n * 26, py + oy / n * 14
         t.peindre(ellipse(t, px, py, 2.5, 2.5), "roux_1")                     # trou percé
-        lan = trait(t, [(px, py), (qx, qy - 2)], 3)
+        lan = trait(t, [(px, py), (qx, qy - 4)], 4)
         modele(t, lan, ["sable_1", "sable_2", "sable_3"], int(px), .05)
         t.a[decale(lan, 1, 1) & ~lan & ~t.plein] = rgb("terre_1")
-        piquet = trait(t, [(qx, qy - 7), (qx + 1, qy + 4)], 5)
+        piquet = trait(t, [(qx, qy - 10), (qx + 1, qy + 6)], 7)
         t.a[decale(piquet, 2, 2) & ~piquet] = rgb("terre_1")
         modele(t, piquet, BOIS, int(qx), .1)
-        tete = ellipse(t, qx, qy - 7, 2.5, 1.5)
+        tete = ellipse(t, qx, qy - 10, 3.5, 2)
         modele(t, tete, AUBIER, int(qy), .05)
-        t.peindre(trait(t, [(qx - 3, qy - 3), (qx + 3, qy - 2)], 1), "sable_2")  # lanière nouée
+        t.peindre(trait(t, [(qx - 4, qy - 5), (qx + 4, qy - 4)], 2), "sable_2")  # lanière nouée
     return t
 
 
+CADRE = 72        # cadre à 9 tranches de l'atelier : coins et bords de 24 pixels fins
+BORD = 24
+
+
+def cadre():
+    """Cadre de l'atelier : quatre branches écorcées, ligaturées aux coins par une lanière où pend
+    une perle d'os, et une frise de points d'ocre peints le long des branches (comme sur les
+    parois ornées). Les bords se répètent tous les 24 pixels fins (texture à 9 tranches)."""
+    t = Toile(CADRE, CADRE)
+    c = CADRE
+    y, x = np.mgrid[0:c, 0:c]
+    # deux branches horizontales et deux verticales, de 10 pixels d'épaisseur, au milieu du bord
+    lo, hi = 7, 17
+    horiz = ((y >= lo) & (y < hi)) | ((y >= c - hi) & (y < c - lo))
+    vert = ((x >= lo) & (x < hi)) | ((x >= c - hi) & (x < c - lo))
+    for m, axe in ((horiz, x), (vert, y)):
+        # écorce : rampe par la position dans l'épaisseur (cylindre), stries périodiques (24 px)
+        prof = np.where(m, (y if m is horiz else x) % c, 0)
+        dans = np.where(prof >= c - hi, prof - (c - hi), prof - lo)      # 0..9 dans l'épaisseur
+        ton = np.clip(np.select([dans < 2, dans < 5, dans < 8], [3, 2, 1], 0), 0, 3)
+        stries = ((axe * 5 + dans * 3) % 24 < 2) & (dans > 1) & (dans < 8)
+        noeud = (np.abs((axe % 24) - 12) < 2) & (np.abs(dans - 5) < 2)
+        ton = np.where(stries, ton - 1, ton)
+        ton = np.where(noeud, 0, ton)
+        for i, nom in enumerate(BOIS):
+            t.peindre(m & (np.clip(ton, 0, 3) == i), nom)
+        # frise de points d'ocre, un tous les 8 pixels, au milieu de la branche
+        pts = m & (dans == 4) & ((axe % 8) == 4) & ((axe % 24) != 12)
+        t.peindre(pts | (decale(pts, 1, 0) & m & (dans == 4)), "roux_4")
+    # coins : lanière croisée, nœud et perle d'os qui pend
+    for (cx, cy) in ((12, 12), (c - 12, 12), (12, c - 12), (c - 12, c - 12)):
+        lan = trait(t, [(cx - 7, cy - 7), (cx + 7, cy + 7)], 3) | trait(t, [(cx + 7, cy - 7), (cx - 7, cy + 7)], 3)
+        modele(t, lan, ["roux_2", "sable_1", "sable_2", "sable_3"], cx + cy, .05)
+        noeud = ellipse(t, cx, cy, 3.5, 3.5)
+        modele(t, noeud, ["roux_2", "roux_3", "sable_1", "sable_2"], cx, .05)
+        perle = ellipse(t, cx + (3 if cx < c / 2 else -3), cy + (6 if cy < c / 2 else -6), 2.5, 2.5)
+        modele(t, perle, OS, cy, 0)
+    return finir(t, ombre=False)
+
+
 def main():
+    cadre().image().save(os.path.join(RACINE, "assets/ui/atelier_cadre.png"))
     scene().image().save(os.path.join(RACINE, "assets/ui/atelier_sol.png"))
     chemins = {}
     for res, (f, n) in DESSINS.items():
