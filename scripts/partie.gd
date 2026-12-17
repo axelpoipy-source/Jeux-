@@ -419,7 +419,9 @@ func recettes_visibles() -> Array:
 ##   "proche" : les bonnes ressources, pas les bonnes quantités ;
 ##   "rate"   : rien ne se passe (y compris une recette d'un savoir pas encore atteint) ;
 ##   "vide", "manque", "occupe" : rien à combiner, stock insuffisant, personnage occupé.
-func combiner(sol: Dictionary) -> Dictionary:
+## sur_place : fabrication faite à l'atelier, sur la peau, sans quitter la fenêtre (le jeu est
+## en pause pendant ce temps : pas de geste du personnage, le résultat est immédiat).
+func combiner(sol: Dictionary, sur_place := false) -> Dictionary:
 	var pose := {}
 	for id in sol:
 		if int(sol[id]) > 0:
@@ -455,7 +457,11 @@ func combiner(sol: Dictionary) -> Dictionary:
 		if not v["ok"]:
 			Etat.essayer("echec:fabriquer_lieu")
 			return {"resultat": "lieu", "recette": r, "raison": v["raison"]}
-		fabriquer(r)
+		if sur_place:
+			Etat.retirer(r.get("cout", {}))
+			_terminer_recette(r)
+		else:
+			fabriquer(r)
 		Etat.essayer("fait:combiner")
 		return {"resultat": "reussi", "recette": r}
 	Etat.essayer("echec:combiner")

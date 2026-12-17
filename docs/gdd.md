@@ -279,6 +279,8 @@ Fabriquer ouvre l'atelier : une peau tendue par quatre piquets sur le sol en ter
 
 Résultats d'une combinaison (`Partie.combiner`) : exactement le coût d'une recette dont le savoir est atteint → fabrication, et la recette est notée dans le livre ; bonne combinaison au mauvais endroit (cuire loin du feu) → notée, l'icône du lieu clignote, rien n'est consommé ; bonnes ressources en mauvaises quantités → « ? » ; sinon les tas tremblent et rien ne se passe. Une recette dont le savoir n'est pas atteint ne se trouve pas (ordre chronologique).
 
+La fabrication se fait sur la peau, sans fermer l'atelier : les ingrédients glissent les uns vers les autres, un petit nuage de terre, et le produit apparaît à leur place (posé sur la peau si c'est une ressource, qu'on peut aussitôt réutiliser ; sinon son icône y brille et l'ouvrage, feu, hutte ou pont, se construit dans le monde à côté du personnage). Le jeu étant en pause dans l'atelier, le résultat est immédiat (`Partie.combiner(sol, true)`) ; la durée de geste des recettes ne sert qu'hors atelier.
+
 Le livre de recettes a l'aspect d'un livre relié de cuir : une recette par page (ce qu'on obtient en grand, son nom, les ingrédients dessinés et leur nombre, le lieu), deux pages par double page, la feuille tourne autour de la reliure (coins, glissé du doigt, flèches du clavier). Le bouton d'une page pose ses ingrédients sur la peau. Le livre est sauvegardé et repart vide à chaque tentative. Test : `tests/test_recettes.gd`.
 
 ## Marche en tribu et feu de la tribu (17/12, demande d'Axel)

@@ -122,6 +122,10 @@ func _remplir() -> void:
 				var ic := TextureRect.new()
 				ic.texture = t
 				ic.mouse_filter = Control.MOUSE_FILTER_PASS
+				# les dessins de la peau sont grands : dans la liste des ingrédients, à demi-taille
+				ic.custom_minimum_size = Vector2(20, 20)
+				ic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+				ic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 				paire.add_child(ic)
 			var nb := Label.new()
 			nb.text = "×%d" % int(r["cout"][id])
@@ -149,10 +153,10 @@ func _remplir() -> void:
 			tw.tween_property(grand, "modulate", Color.WHITE, 0.25)
 
 
-## Dessin d'une ressource telle qu'on la pose sur la peau (premier aspect), ou null.
+## Dessin d'une ressource telle qu'on la pose sur la peau, en version réduite pour le livre, ou null.
 func _aspect(id: String) -> Texture2D:
-	var aspects: Array = Donnees.ressources.get(id, {}).get("au_sol", [])
-	return Donnees.texture(aspects[0]) if not aspects.is_empty() else null
+	var petit: String = Donnees.ressources.get(id, {}).get("au_sol_petit", "")
+	return Donnees.texture(petit) if petit != "" else null
 
 
 ## Tourne d'une double page (sens +1 ou -1) : la feuille pivote autour de la reliure, en deux

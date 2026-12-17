@@ -1926,6 +1926,50 @@
         "montagne"
       ],
       "note": "Dessiné avec PixelLab (outils/integrer_pixellab.py) ; b est a retourné, pour un raccord sans couture."
+    },
+    {
+      "id": "loin_pl_plaine_a",
+      "biome": "universel",
+      "couche": "loin",
+      "largeur_px": 480,
+      "image": "backgrounds/loin_pl_plaine_a.png",
+      "bords": {
+        "gauche": "universel",
+        "droit": [
+          "loin_pl_plaine_b"
+        ]
+      },
+      "voisins_autorises": [
+        "loin_pl_plaine_b"
+      ],
+      "points_ancrage": [],
+      "biomes_lointain": [
+        "plaine",
+        "riviere"
+      ],
+      "note": "Dessiné avec PixelLab (outils/integrer_pixellab.py) ; b est a retourné, pour un raccord sans couture."
+    },
+    {
+      "id": "loin_pl_plaine_b",
+      "biome": "universel",
+      "couche": "loin",
+      "largeur_px": 480,
+      "image": "backgrounds/loin_pl_plaine_b.png",
+      "bords": {
+        "gauche": "universel",
+        "droit": [
+          "loin_pl_plaine_a"
+        ]
+      },
+      "voisins_autorises": [
+        "loin_pl_plaine_a"
+      ],
+      "points_ancrage": [],
+      "biomes_lointain": [
+        "plaine",
+        "riviere"
+      ],
+      "note": "Dessiné avec PixelLab (outils/integrer_pixellab.py) ; b est a retourné, pour un raccord sans couture."
     }
   ],
   "note_lointain": "biomes_lointain : biomes où ce fond lointain s'affiche. Le lointain suit le biome du personnage (fondu à chaque changement ; une transition garde le fond précédent). Chaque continent tire son fond lointain parmi ceux de son biome : certaines chaînes de montagnes ont un volcan fumant à l'horizon."

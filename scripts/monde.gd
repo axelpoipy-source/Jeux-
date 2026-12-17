@@ -25,6 +25,7 @@ var _loin: Node2D
 var _loin_p: Parallax2D
 var _cadrage_bas: Node2D
 var _lointain_de: Dictionary = {}    # biome -> ids de segments lointains possibles
+var _lointain_suite: Dictionary = {} # id lointain -> id de sa moitié retournée (motif A|B)
 var _milieu: Node2D
 var _fixes: Array[Parallax2D] = []  # ciel et nuages : collés à l'écran, à la même taille quel que soit le zoom
 var _cadrage: Node2D
@@ -289,9 +290,18 @@ func _construire_fonds() -> void:
 	add_child(loin)
 	_loin = loin
 	_lointain_de.clear()
+	_lointain_suite.clear()
 	var par_biome := {}
+	# deux fonds lointains qui se déclarent l'un l'autre comme seul voisin de droite (A et A
+	# retourné) forment un seul motif A|B qui se répète sans couture : on ne tire que A.
 	for sg in Donnees.segments:
-		if sg["couche"] != "loin":
+		var dr = sg.get("bords", {}).get("droit", [])
+		if sg["couche"] == "loin" and dr is Array and dr.size() == 1 and dr[0] != sg["id"]:
+			var autre: Dictionary = Donnees.segments_par_id.get(dr[0], {})
+			if autre.get("bords", {}).get("droit", []) == [sg["id"]] and str(sg["id"]) < str(dr[0]):
+				_lointain_suite[sg["id"]] = dr[0]
+	for sg in Donnees.segments:
+		if sg["couche"] != "loin" or sg["id"] in _lointain_suite.values():
 			continue
 		for bi in sg.get("biomes_lointain", []):
 			if not par_biome.has(bi):
@@ -1019,7 +1029,9 @@ func _lointain_colonne(xl: float, defil: float, demi_ecran: float) -> String:
 	var ids: Array = _lointain_de.get(bi, [])
 	if ids.is_empty():
 		ids = _lointain_de.get("plaine", _lointain_de.values()[0])
-	return ids[hash([desc["graine"], bi, _continent_de(i), "lointain"]) % ids.size()]
+	# tirage par continent, sans le biome : la plaine et ses rivières (mêmes fonds possibles)
+	# gardent le même horizon au lieu d'en changer à chaque cours d'eau
+	return ids[hash([desc["graine"], _continent_de(i), "lointain"]) % ids.size()]
 
 
 func _continent_de(i: int) -> int:
@@ -1057,6 +1069,12 @@ func _bande_lointaine(defil: float, xa: float, xb: float, bord_gauche: bool, bor
 				tous.append(id)
 	for id in tous:
 		var img: Image = Donnees.image_art(Donnees.segments_par_id[id]["image"])
+		if _lointain_suite.has(id):
+			var b: Image = Donnees.image_art(Donnees.segments_par_id[_lointain_suite[id]]["image"])
+			var ab := Image.create(img.get_width() + b.get_width(), img.get_height(), false, Image.FORMAT_RGBA8)
+			ab.blit_rect(img, Rect2i(Vector2i.ZERO, img.get_size()), Vector2i.ZERO)
+			ab.blit_rect(b, Rect2i(Vector2i.ZERO, b.get_size()), Vector2i(img.get_width(), 0))
+			img = ab
 		images[id] = img
 		hauts[id] = img.get_used_rect().position.y
 	var h := 270 * E

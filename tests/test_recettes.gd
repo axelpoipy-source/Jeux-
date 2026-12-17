@@ -93,6 +93,23 @@ func _jouer() -> void:
 	at.reprendre_piece(0)
 	verifier(int(at.compte().get("bois", 0)) == 1, "toucher une pièce la reprend")
 	at.vider()
+	# la fabrication se fait sur la peau : la fenêtre reste ouverte et le produit y apparaît
+	var eclat: Dictionary = {}
+	for rr in D.recettes:
+		if rr["id"] == "tailler_eclat":
+			eclat = rr
+	var req: Dictionary = eclat.get("requiert", {})
+	if req.has("technologie"):
+		T.etats[req["technologie"]]["etat"] = req["etats"][0]
+	E.ajouter({"silex": 1})
+	var eclats_avant: int = E.quantite("eclat")
+	at.poser("silex", 1, Vector2(0.4, 0.5))
+	at.combiner()
+	await create_timer(0.8, true).timeout
+	verifier(p.hud._panneau != null and p.hud._panneau.find_child("Atelier", true, false) == at, "fabriquer à l'atelier ne ferme pas la fenêtre")
+	verifier(not p.humain.occupe() and E.quantite("eclat") == eclats_avant + 1, "le produit est fait tout de suite, sans geste dans le monde")
+	verifier(int(at.compte().get("eclat", 0)) == 1 and int(at.compte().get("silex", 0)) == 0, "l'éclat apparaît sur la peau à la place du silex")
+	at.vider()
 	p.hud.ouvrir_livre()
 	await process_frame
 	await process_frame
