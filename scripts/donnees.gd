@@ -3,6 +3,11 @@ extends Node
 ## ajouter un fichier JSON dans un dossier de catégorie suffit à ajouter du contenu.
 
 const RACINE := "res://data/"
+## Résolution d'art : les PNG de assets/ sont dessinés ECHELLE_ART fois plus fins que les unités du
+## monde. texture() les rend à leur taille logique (un segment = 480 unités) ; la caméra zoomée x2
+## et l'interface agrandie x2 font tomber chaque texel sur un pixel de l'écran 960x540.
+const ECHELLE_ART := 2
+var _textures: Dictionary = {}
 
 var palette: Dictionary = {}          # nom -> Color
 var palette_brute: Dictionary = {}
@@ -30,6 +35,7 @@ var noms_commandes: Dictionary = {}
 const FICHIER_CONTROLES := "user://controles.json"
 var climat: Dictionary = {}
 var ambiance: Dictionary = {}
+var tutoriel: Dictionary = {}       # data/tutoriel.json : pages du premier lancement
 var astuces: Dictionary = {}        # data/astuces.json : rubriques et astuces à découvrir
 var meteo: Dictionary = {}          # data/meteo.json
 var saisons: Dictionary = {}        # data/saisons.json       # cycle du jour, lucioles (data/ambiance/)         # effets de la chaleur et du froid sur les besoins
@@ -105,6 +111,7 @@ func charger() -> void:
 	saisons = _lire(RACINE + "saisons.json")
 	meteo = _lire(RACINE + "meteo.json")
 	astuces = _lire(RACINE + "astuces.json")
+	tutoriel = _lire(RACINE + "tutoriel.json")
 	minage = _lire(RACINE + "minage.json")
 	var c := _lire(RACINE + "controles.json")
 	controles_defaut = c.get("actions", {})
@@ -168,10 +175,28 @@ func lire_fiche(chemin: String) -> String:
 
 
 func texture(chemin: String) -> Texture2D:
+	if _textures.has(chemin):
+		return _textures[chemin]
 	var t = load("res://assets/" + chemin)
 	if t == null:
 		erreurs.append("Texture introuvable : " + chemin)
-	return t
+		return t
+	var img: Image = t.get_image()
+	if img.is_compressed():
+		img.decompress()
+	var it := ImageTexture.create_from_image(img)
+	it.set_size_override(Vector2i(img.get_width() / ECHELLE_ART, img.get_height() / ECHELLE_ART))
+	_textures[chemin] = it
+	return it
+
+
+## Image d'un asset en résolution d'art (ECHELLE_ART pixels par unité du monde).
+func image_art(chemin: String) -> Image:
+	var img: Image = load("res://assets/" + chemin).get_image()
+	if img.is_compressed():
+		img.decompress()
+	img.convert(Image.FORMAT_RGBA8)
+	return img
 
 
 ## Les touches choisies par le joueur (écran Commandes) remplacent celles par défaut, action par action.

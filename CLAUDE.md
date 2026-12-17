@@ -61,7 +61,7 @@ tests/           # scripts de validation du seed et des données
 
 ## 6. Règles de rendu et d'assets
 
-- Pixels nets : échelle entière (x3 ou x4), jamais d'interpolation.
+- Pixels nets : base 960x540 en échelle entière (x2 en 1080p), jamais d'interpolation. Le monde garde ses unités (segment = 480, sol à 270) et la caméra le montre zoomé x2 : les assets sont dessinés 2x plus fins (`Donnees.ECHELLE_ART`, `outils/affinage.py`), toutes les tailles de `data/` restent en unités du monde.
 - Palette par âge, définie dans la direction artistique. L'orange vif est réservé au feu : aucun autre élément du décor ne l'utilise.
 - La règle du plan d'interaction : un élément non interactif va en fond (deuxième plan ou premier plan de cadrage, sans collision) ; un élément interactif est posé sur la couche de jeu avec collision et logique. Un même asset existe en version décorative (silhouette désaturée) et interactive (couleurs pleines, lueur de sélection).
 - Animations en trois niveaux de vie : statique, boucle légère (2-3 frames), animé à états déclenchés par le jeu (idle, marche, fuite, action).

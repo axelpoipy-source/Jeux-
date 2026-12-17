@@ -16,6 +16,9 @@ import random
 
 from PIL import Image
 
+from affinage import ECHELLE, affiner
+import art_fin
+
 RACINE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ASSETS = os.path.join(RACINE, "assets")
 
@@ -26,7 +29,16 @@ VIDE = (0, 0, 0, 0)
 
 
 def nouvelle(w, h):
+    """Image en taille logique (unités du monde) : sauver() l'affinera en résolution d'art."""
     return Image.new("RGBA", (w, h), VIDE)
+
+
+def nouvelle_fine(w, h):
+    """Image dessinée directement en résolution d'art : w, h en taille logique, image ECHELLE fois
+    plus grande, coordonnées de dessin en pixels fins. sauver() l'enregistre telle quelle."""
+    img = Image.new("RGBA", (w * ECHELLE, h * ECHELLE), VIDE)
+    img.info["fine"] = True
+    return img
 
 
 def px(img, x, y, c, ox=0, oy=0):
@@ -56,7 +68,25 @@ def contour(img, x0, y0, w, h, c="nuit_1"):
                     break
 
 
-def sauver(img, chemin):
+_LOGIQUES = {}
+
+
+def ouvrir_logique(chemin):
+    """Image en taille logique d'un asset déjà généré dans cette exécution (pour le recomposer)."""
+    return _LOGIQUES[chemin].copy()
+
+
+def graine_de(texte):
+    """Graine stable tirée d'un texte (le hash() de Python change à chaque lancement)."""
+    return sum((i + 1) * ord(c) for i, c in enumerate(texte)) & 0xFFFFFF
+
+
+def sauver(img, chemin, grain=True, modele=True):
+    """Enregistre un asset en résolution d'art. Une image en taille logique est affinée
+    (outils/affinage.py) ; une image de nouvelle_fine() est gardée telle quelle."""
+    _LOGIQUES[chemin] = img.copy()
+    if not img.info.get("fine"):
+        img = affiner(img, P, graine_de(chemin), grain=grain, modele=modele)
     chemin = os.path.join(ASSETS, chemin)
     os.makedirs(os.path.dirname(chemin), exist_ok=True)
     img.save(chemin)
@@ -64,47 +94,9 @@ def sauver(img, chemin):
 
 # ---------------------------------------------------------------- personnage
 def humain(fichier="sprites/humain.png", cheveux="nuit_2", tunique="terre_2", ombre="terre_1", bas_tunique="terre_3", enfant=False):
-    W = 32
-    img = nouvelle(W * 6, W * 3)
-    # (décalage jambe avant, jambe arrière, balancement bras, rebond)
-    marche = [(2, -2, 2, 0), (1, -1, 1, -1), (0, 0, 0, 0), (-2, 2, -2, 0), (-1, 1, -1, -1), (0, 0, 0, 0)]
-    # un enfant : jambes et buste plus courts, tête de même taille
-    dj = 3 if enfant else 0      # raccourcit les jambes
-    dt = 3 if enfant else 0      # raccourcit le buste
-    dy = dj + dt                 # abaisse le haut du corps
-
-    def corps(ox, oy, ja, jb, bras, rebond, penche=0, bras_avant=0):
-        b = rebond
-        rect(img, 13 + jb, 24 + b + dj, 14 + jb, 30, ombre if enfant else "terre_1", ox, oy)
-        rect(img, 17 + ja, 24 + b + dj, 18 + ja, 30, "terre_2", ox, oy)
-        px(img, 19 + ja, 30, "terre_2", ox, oy)
-        px(img, 15 + jb, 30, "terre_1", ox, oy)
-        t = 14 + b + penche + dy
-        rect(img, 12, t, 19, 23 + b + dj, tunique, ox, oy)
-        rect(img, 18, t, 19, 23 + b + dj, ombre, ox, oy)
-        rect(img, 12, 22 + b + dj, 19, 23 + b + dj, bas_tunique, ox, oy)
-        rect(img, 11, t + 1 - bras // 2, 11, t + 5 - bras // 2 - (1 if enfant else -1), "terre_3", ox, oy)
-        if bras_avant:
-            rect(img, 20, t + 2, 20 + bras_avant, t + 3, "terre_4", ox, oy)
-        else:
-            rect(img, 20, t + 1 + bras // 2, 20, t + 5 + bras // 2 - (1 if enfant else -1), "terre_4", ox, oy)
-        h = 6 + b + penche + dy
-        rect(img, 13, h, 19, h + 7, "terre_4", ox, oy)
-        rect(img, 12, h, 19, h + 2, cheveux, ox, oy)
-        rect(img, 12, h, 13, h + 6, cheveux, ox, oy)
-        px(img, 18, h + 4, "nuit_1", ox, oy)
-        px(img, 19, h + 6, "terre_3", ox, oy)
-
-    for i in range(2):
-        corps(i * W, 0, 0, 0, 0, i)
-    for i, (ja, jb, bras, reb) in enumerate(marche):
-        corps(i * W, W, ja, jb, bras, reb)
-    for i, (penche, avant) in enumerate([(0, 4), (3, 6), (1, 2)]):
-        corps(i * W, 2 * W, 0, 0, 0, 0, penche, avant)
-    for ligne in range(3):
-        for col in range(6):
-            contour(img, col * W, ligne * W, W, W)
-    sauver(img, fichier)
+    """Personnage dessiné en pixels fins avec un squelette articulé (outils/art_fin.py) :
+    repos 4 images, marche 8 images, action 4 images."""
+    sauver(art_fin.humain(P, cheveux, tunique, ombre, bas_tunique, enfant), fichier)
 
 
 def tribu():
@@ -752,7 +744,7 @@ def fond_transition(nom, gauche, droite, graine):
     vers_droite = droite != "prairie"
     autre = droite if vers_droite else gauche
     fond_prairie("_tmp_p", graine)
-    base = Image.open(os.path.join(ASSETS, "backgrounds/_tmp_p.png")).convert("RGBA")
+    base = ouvrir_logique("backgrounds/_tmp_p.png")
     os.remove(os.path.join(ASSETS, "backgrounds/_tmp_p.png"))
     if autre == "foret":
         fond_foret(nom, graine + 1, dens=lambda x: _rampe(x, vers_droite), img=base)
@@ -1021,7 +1013,7 @@ def fond_melange(nom, gauche, droite, graine):
     for k, b in enumerate((gauche, droite)):
         fabriques[b]("_tmp_%d" % k, graine + k)
         chemin = os.path.join(ASSETS, "backgrounds/_tmp_%d.png" % k)
-        imgs.append(Image.open(chemin).convert("RGBA"))
+        imgs.append(ouvrir_logique("backgrounds/_tmp_%d.png" % k))
         os.remove(chemin)
     img = nouvelle(480, 270)
     # limite organique : une ligne qui ondule, puis des massifs qui couvrent la jointure au sol
@@ -1151,56 +1143,30 @@ def interface():
     icone("aide", lambda i: [rect(i, 1, 1, 10, 7, "ciel_4"), rect(i, 2, 8, 4, 8, "ciel_4"), rect(i, 2, 9, 2, 10, "ciel_4"),
                              rect(i, 5, 2, 6, 4, "nuit_2"), rect(i, 5, 6, 6, 6, "nuit_2")])
     icone("savoirs", lambda i: [rect(i, 2, 2, 9, 9, "terre_3"), rect(i, 3, 3, 8, 8, "ciel_4"), rect(i, 4, 4, 7, 4, "nuit_2"), rect(i, 4, 6, 7, 6, "nuit_2")])
+    # pictogrammes des besoins et du ressenti, pièces de cuir des boutons et panneaux (pixels fins)
+    for nom in art_fin.ICONES_INTERFACE:
+        sauver(art_fin.icone_interface(P, nom), "ui/%s.png" % nom)
+    sauver(art_fin.peau(P), "ui/cuir_bouton.png")
+    sauver(art_fin.peau(P, presse=True), "ui/cuir_bouton_presse.png")
+    sauver(art_fin.peau(P, panneau=True), "ui/cuir_panneau.png")
 
 
 
 # ---------------------------------------------------------------- faune
 def quadrupede(fichier, W, H, L, hc, hp, robe, ombre, ventre, tete=(5, 4), cou=3,
                queue=None, extra=None, sombre_pattes=None, epaisseur_patte=1):
-    """Quadrupède de profil tourné vers la droite, feuille 2x2 : ligne 0 au repos (la tête
-    s'abaisse pour brouter), ligne 1 en marche (pattes alternées).
-    L, hc : longueur et hauteur du corps ; hp : longueur des pattes."""
-    img = nouvelle(W * 2, H * 2)
-    pattes_c = sombre_pattes or ombre
-    for ligne in range(2):
-        for f in range(2):
-            ox, oy = f * W, ligne * H
-            sol = H - 1
-            x0 = (W - L - tete[0]) // 2
-            top = sol - hp - hc
-            # corps
-            rect(img, x0, top, x0 + L, top + hc, robe, ox, oy)
-            rect(img, x0 + 1, top + hc - 1, x0 + L - 1, top + hc, ventre, ox, oy)
-            rect(img, x0, top + hc, x0 + L, top + hc, ombre, ox, oy)
-            px(img, x0 + L // 3, top, ombre, ox, oy)
-            # pattes : avant et arrière, alternées en marche
-            e = epaisseur_patte
-            for k, bx in enumerate([x0 + 1, x0 + 2 + e, x0 + L - 2 - e, x0 + L - 1]):
-                dx = 0
-                if ligne == 1:
-                    dx = (1 if (k + f) % 2 else -1)
-                lointaine = k in (1, 2)
-                c = ombre if lointaine else pattes_c
-                for y in range(top + hc + 1, sol + 1):
-                    t = (y - top - hc) / max(1, hp)
-                    xx = bx + int(round(dx * t))
-                    rect(img, xx, y, xx + e - 1, y, c, ox, oy)
-            # cou et tête (abaissée au repos, frame 1)
-            baisse = 1 if ligne == 0 and f == 1 else 0
-            hx = x0 + L
-            hy = top - cou + baisse * (cou + 1)
-            rect(img, hx - 1, min(hy, top) + 1, hx, top + 1, robe, ox, oy)
-            rect(img, hx, hy, hx + tete[0] - 1, hy + tete[1] - 1, robe, ox, oy)
-            px(img, hx + tete[0] - 1, hy + tete[1] - 1, ombre, ox, oy)
-            px(img, hx + tete[0] - 2, hy + 1, "nuit_1", ox, oy)
-            # queue
-            if queue:
-                for k in range(queue):
-                    px(img, x0 - 1, top + 1 + k, ombre, ox, oy)
-            if extra:
-                extra(img, ox, oy, hx, hy, x0, top, ligne, f)
-            contour(img, ox, oy, W, H)
-    sauver(img, fichier)
+    """Quadrupède de profil tourné vers la droite, dessiné en pixels fins (outils/art_fin.py) :
+    ligne 0 au repos (4 images, la tête descend brouter), ligne 1 en marche (8 images).
+    L, hc : longueur et hauteur du corps ; hp : longueur des pattes (unités logiques).
+    extra(img, ox, oy, hx, hy, x0, top, ligne, f) ajoute bois, cornes, crinière en unités logiques."""
+    def calque(ligne, f, hx, hy, x0, top):
+        if not extra:
+            return None
+        img = nouvelle(W, H)
+        extra(img, 0, 0, hx, hy, x0, top, ligne, f)
+        return img
+    sauver(art_fin.quadrupede(P, W, H, L, hc, hp, robe, ombre, ventre, tete, cou, queue,
+                              sombre_pattes, epaisseur_patte, calque), fichier)
 
 
 def faune():
@@ -1653,4 +1619,5 @@ if __name__ == "__main__":
     biomes_2()
     faune_biomes()
     littoral()
+    poissons_nageurs()
     print("Assets générés dans", ASSETS)

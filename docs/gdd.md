@@ -15,7 +15,7 @@ Guider une civilisation, d'un seul humain au bord d'une rivière jusqu'à la col
 Temps réel avec pause (barre d'espace) et trois vitesses (×1, ×2, ×4). La boucle courte : **explorer → récolter → produire → découvrir → débloquer**, puis la boucle longue des âges.
 
 ### Contrôles (toucher d'abord : PC, Android, navigateur)
-- **Toucher ou clic** : toucher le sol y envoie l'humain ; toucher un objet l'y envoie et déclenche l'action. Boutons à l'écran (22 px de base, soit 88 px à l'échelle ×4) : savoirs, fabriquer, manger, vitesse, menu.
+- **Toucher ou clic** : toucher le sol y envoie l'humain ; toucher un objet l'y envoie et déclenche l'action. Boutons à l'écran (22 unités d'interface, soit 44 px de base 960×540 et 88 px en 1080p) : savoirs, fabriquer, manger, vitesse, menu.
 - **Clavier (raccourcis PC)** : flèches ou Q/D pour marcher, Espace (ou E) pour agir et ramasser, C fabriquer, M manger, T savoirs, V vitesse, P pause, Échap menu, F5/F9 sauvegarde rapide. Les touches par défaut sont dans `data/controles.json` ; le joueur les change dans Menu > Commandes (enregistrées dans user://controles.json).
 - Ouvrir un panneau met le jeu en pause (confort sur téléphone).
 - Écrans plus larges que 16:9 : on montre plus de monde, sans déformer ni changer l'échelle entière.
@@ -180,7 +180,7 @@ Espace (ou E) agit et ramasse ; P met en pause. Menu > Commandes liste chaque ac
 
 ## Écran (17/12)
 
-Sur PC le jeu démarre en plein écran. La zone de jeu s'ajuste à l'écran : on prend le multiple entier qui donne une hauteur proche de 270 px (écran 1080p : ×4, 480×270 ; 1536×864 : ×3, 512×288). Police sans lissage : texte net. Décision d'Axel (17/12) : passer à des pixels deux fois plus petits (base 960×540) et redessiner tous les assets avec plus de détail.
+Sur PC le jeu démarre en plein écran. La zone de jeu s'ajuste à l'écran : on prend le multiple entier qui donne une hauteur proche de 540 px (écran 1080p : ×2, 960×540), et la caméra montre le monde zoomé ×2 (270 unités de haut). Police sans lissage, rendue deux fois plus fine : texte net. Décision d'Axel (17/12) : pixels deux fois plus petits (base 960×540), assets redessinés avec plus de détail (fait : voir la direction artistique).
 
 ## Vent (17/12, demande d'Axel)
 
@@ -211,8 +211,14 @@ Rendement selon l'outil (le meilleur outil en stock sert, `data/minage.json`) :
 | Pic de pierre | Extraction minière (43 ka) | 70 % | 70 % | 30 % | × 1,25 |
 | Pic en bois de cerf | Minières à silex (6,5 ka) | 90 % | 90 % | 12 % | × 1 |
 
-Une veine plus pauvre que ce que l'outil sait séparer part avec les gravats. La première perte éclaire « Broyage et lavage de l'ocre » (100 ka) : tant qu'il est en apprentissage ou maîtrisé, les veines d'ocre pauvres donnent des gravats d'ocre, que l'on broie et lave au bord de l'eau (3 gravats → 1 ocre). Le silex n'a pas de procédé : seul un meilleur outil récupère les petits rognons. Les bois de cerf tombés se ramassent en forêt et dans la toundra. **Géologie en filons (demande d'Axel, 17/12).** Les minerais ne sont pas tirés roche par roche : la graine trace des filons, segment par segment (ce qui vaut aussi pour un monde sans fin). Chaque région de six segments reçoit, pour chaque minerai, un facteur de richesse : certaines zones sont riches en ocre, d'autres presque vides. Le long d'un filon, la teneur est maximale au cœur et décroît vers les bords, si bien que des roches voisines partagent le même filon. Une roche ne prend que les minerais que sa nature peut contenir : le silex dans la craie, l'ocre dans la pierre, la malachite dans les flancs de montagne. La rareté suit le réel, compressée pour rester jouable : le silex est très commun dans la craie, l'ocre est commune (le fer forme 5 % de la croûte terrestre), le cuivre est environ 20 fois plus rare que l'ocre dans le jeu (mille fois dans la croûte). Les veines restent discrètes à l'œil : un mince filet rouille, de petits rognons sombres, quelques taches vert-bleu.
+Une veine plus pauvre que ce que l'outil sait séparer part avec les gravats. La première perte éclaire « Broyage et lavage de l'ocre » (100 ka) : tant qu'il est en apprentissage ou maîtrisé, les veines d'ocre pauvres donnent des gravats d'ocre, que l'on broie et lave au bord de l'eau (3 gravats → 1 ocre). Le silex n'a pas de procédé : seul un meilleur outil récupère les petits rognons. Les bois de cerf tombés se ramassent en forêt et dans la toundra.
+
+**Géologie en filons (demande d'Axel, 17/12).** Les minerais ne sont pas tirés roche par roche : la graine trace des filons, segment par segment (ce qui vaut aussi pour un monde sans fin). Chaque région de six segments reçoit, pour chaque minerai, un facteur de richesse : certaines zones sont riches en ocre, d'autres presque vides. Le long d'un filon, la teneur est maximale au cœur et décroît vers les bords, si bien que des roches voisines partagent le même filon. Une roche ne prend que les minerais que sa nature peut contenir : le silex dans la craie, l'ocre dans la pierre, la malachite dans les flancs de montagne. La rareté suit le réel, compressée pour rester jouable : le silex est très commun dans la craie, l'ocre est commune (le fer forme 5 % de la croûte terrestre), le cuivre est environ 20 fois plus rare que l'ocre dans le jeu (mille fois dans la croûte). Les veines restent discrètes à l'œil : un mince filet rouille, de petits rognons sombres, quelques taches vert-bleu.
 
 **Pont vers le bronze.** L'argile se prend sur les berges et au marais ; elle éclaire la poterie (20 ka), dont l'apprentissage demande de cuire 3 pots au feu. Une fois la poterie maîtrisée, la malachite apparaît : dans un filon riche garanti loin du départ (plus de 8 segments), et rarement ailleurs. Avant, la roche paraît stérile. Le bronze (étape 3) reste à faire.
 
 Ajouter une roche, un minerai, un outil ou un procédé ne demande que du JSON (`data/objets/minage.json`, `data/minage.json`, `data/recettes/minage.json`, `data/technologies/minage.json`).
+
+## Tutoriel (17/12, demande d'Axel)
+
+Il se lance une seule fois, à la toute première partie : cinq pages qui expliquent le fonctionnement de départ (se déplacer, agir, survivre, découvrir en essayant) et le but (traverser les âges dans l'ordre de l'histoire réelle jusqu'à coloniser d'autres planètes). Il ne révèle rien de ce que le carnet d'astuces fait découvrir en essayant. Texte : `data/tutoriel.json`.

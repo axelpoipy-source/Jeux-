@@ -9,7 +9,9 @@ Un seul humain accroupi près d'un petit feu, à la lisière d'une plaine. Ciel 
 ## Grille et échelle
 
 - Tuiles de 32 × 32 px. Un segment de fonds fait 480 px de large (15 tuiles).
-- Résolution interne 480 × 270, affichage en échelle entière (×4 en 1920 × 1080, ×3 en 1440 × 810). Filtrage « nearest », aucune interpolation (réglé dans `project.godot`).
+- Résolution interne 960 × 540, affichage en échelle entière (×2 en 1920 × 1080). Filtrage « nearest », aucune interpolation (réglé dans `project.godot`).
+- Unités et pixels d'art : le monde se mesure en unités (un segment = 480 unités, 15 tuiles de 32, sol à 270) ; la caméra le montre zoomé ×2. Chaque asset est dessiné en **résolution d'art**, deux pixels par unité : un cadre déclaré 32 × 32 dans `data/` est une image de 64 × 64. `Donnees.texture()` rend chaque texture à sa taille logique. L'interface est agrandie ×2 de la même façon : ses icônes gagnent le même détail.
+- Production : `outils/generer_assets.py` dessine soit en taille logique (`nouvelle(w, h)`, puis `sauver()` affine l'image : Scale2x pour adoucir courbes et diagonales, contour d'un pixel fin, arête haute éclairée et arête basse ombrée, grain de matière d'un ton voisin dans la rampe), soit directement en pixels fins (`nouvelle_fine(w, h)` ou `outils/art_fin.py` pour le personnage et les grands animaux, dessinés sur un squelette articulé). Les couleurs restent toujours celles de la palette de l'âge.
 - Personnage humain : 16 × 24 px dans un cadre de 32 × 32.
 - Contour : sombre de la palette (jamais noir pur), 1 px, uniquement sur les éléments interactifs.
 
