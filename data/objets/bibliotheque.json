@@ -17,8 +17,8 @@
    "sprite": {
     "feuille": "bibliotheque/arbre/chene_1.png",
     "cadre": [
-     64,
-     72
+     132,
+     144
     ],
     "animations": {
      "boucle": {
@@ -60,8 +60,8 @@
    "sprite": {
     "feuille": "bibliotheque/arbre/chene_2.png",
     "cadre": [
-     60,
-     72
+     124,
+     144
     ],
     "animations": {
      "boucle": {
@@ -103,8 +103,8 @@
    "sprite": {
     "feuille": "bibliotheque/arbre/chene_3.png",
     "cadre": [
-     64,
-     64
+     132,
+     132
     ],
     "animations": {
      "boucle": {
@@ -146,8 +146,8 @@
    "sprite": {
     "feuille": "bibliotheque/arbre/chene_4.png",
     "cadre": [
-     60,
-     72
+     124,
+     140
     ],
     "animations": {
      "boucle": {
@@ -185,8 +185,8 @@
    "sprite": {
     "feuille": "bibliotheque/arbre/hetre_1.png",
     "cadre": [
-     60,
-     76
+     116,
+     150
     ],
     "animations": {
      "boucle": {
@@ -224,8 +224,8 @@
    "sprite": {
     "feuille": "bibliotheque/arbre/hetre_2.png",
     "cadre": [
-     56,
-     76
+     108,
+     150
     ],
     "animations": {
      "boucle": {
@@ -263,8 +263,8 @@
    "sprite": {
     "feuille": "bibliotheque/arbre/hetre_3.png",
     "cadre": [
-     60,
-     68
+     116,
+     138
     ],
     "animations": {
      "boucle": {
@@ -305,8 +305,8 @@
    "sprite": {
     "feuille": "bibliotheque/arbre/frene_1.png",
     "cadre": [
-     52,
-     72
+     104,
+     146
     ],
     "animations": {
      "boucle": {
@@ -347,8 +347,8 @@
    "sprite": {
     "feuille": "bibliotheque/arbre/frene_2.png",
     "cadre": [
-     48,
-     72
+     96,
+     146
     ],
     "animations": {
      "boucle": {
@@ -389,8 +389,8 @@
    "sprite": {
     "feuille": "bibliotheque/arbre/frene_3.png",
     "cadre": [
-     52,
-     64
+     104,
+     134
     ],
     "animations": {
      "boucle": {
@@ -431,8 +431,8 @@
    "sprite": {
     "feuille": "bibliotheque/arbre/bouleau_1.png",
     "cadre": [
-     40,
-     64
+     64,
+     128
     ],
     "animations": {
      "boucle": {
@@ -473,8 +473,8 @@
    "sprite": {
     "feuille": "bibliotheque/arbre/bouleau_2.png",
     "cadre": [
-     36,
-     64
+     56,
+     128
     ],
     "animations": {
      "boucle": {
@@ -515,8 +515,8 @@
    "sprite": {
     "feuille": "bibliotheque/arbre/bouleau_3.png",
     "cadre": [
-     40,
-     56
+     64,
+     116
     ],
     "animations": {
      "boucle": {
@@ -544,7 +544,7 @@
   },
   {
    "id": "saule_1",
-   "nom": "saule",
+   "nom": "saule pleureur",
    "categorie": "arbre",
    "espece": "saule",
    "biomes": [
@@ -556,8 +556,8 @@
    "sprite": {
     "feuille": "bibliotheque/arbre/saule_1.png",
     "cadre": [
-     56,
-     60
+     124,
+     120
     ],
     "animations": {
      "boucle": {
@@ -568,7 +568,7 @@
     }
    },
    "action": "abattre",
-   "libelle_action": "Abattre le saule",
+   "libelle_action": "Abattre le saule pleureur",
    "duree_usage": 4.2,
    "requiert": {
     "debloque": "abattre",
@@ -585,7 +585,7 @@
   },
   {
    "id": "saule_2",
-   "nom": "saule",
+   "nom": "saule pleureur",
    "categorie": "arbre",
    "espece": "saule",
    "biomes": [
@@ -597,8 +597,8 @@
    "sprite": {
     "feuille": "bibliotheque/arbre/saule_2.png",
     "cadre": [
-     52,
-     60
+     116,
+     120
     ],
     "animations": {
      "boucle": {
@@ -609,7 +609,7 @@
     }
    },
    "action": "abattre",
-   "libelle_action": "Abattre le saule",
+   "libelle_action": "Abattre le saule pleureur",
    "duree_usage": 4.2,
    "requiert": {
     "debloque": "abattre",
@@ -626,7 +626,7 @@
   },
   {
    "id": "saule_3",
-   "nom": "saule",
+   "nom": "saule pleureur",
    "categorie": "arbre",
    "espece": "saule",
    "biomes": [
@@ -638,8 +638,8 @@
    "sprite": {
     "feuille": "bibliotheque/arbre/saule_3.png",
     "cadre": [
-     56,
-     52
+     124,
+     108
     ],
     "animations": {
      "boucle": {
@@ -650,7 +650,7 @@
     }
    },
    "action": "abattre",
-   "libelle_action": "Abattre le saule",
+   "libelle_action": "Abattre le saule pleureur",
    "duree_usage": 4.2,
    "requiert": {
     "debloque": "abattre",
@@ -679,8 +679,90 @@
    "sprite": {
     "feuille": "bibliotheque/arbre/peuplier_1.png",
     "cadre": [
-     28,
-     76
+     44,
+     150
+    ],
+    "animations": {
+     "boucle": {
+      "ligne": 0,
+      "frames": 2,
+      "fps": 2
+     }
+    }
+   },
+   "action": "abattre",
+   "libelle_action": "Abattre le peuplier",
+   "duree_usage": 4.2,
+   "requiert": {
+    "debloque": "abattre",
+    "message": "Il faudrait un outil tranchant."
+   },
+   "ressource": {
+    "bois": 3
+   },
+   "evenement": "arbre_abattu",
+   "epuisement": {
+    "apres_usages": 1,
+    "trace": "souche"
+   }
+  },
+  {
+   "id": "peuplier_2",
+   "nom": "peuplier",
+   "categorie": "arbre",
+   "espece": "peuplier",
+   "biomes": [
+    "plaine",
+    "riviere",
+    "transition"
+   ],
+   "plan": "jeu",
+   "sprite": {
+    "feuille": "bibliotheque/arbre/peuplier_2.png",
+    "cadre": [
+     36,
+     150
+    ],
+    "animations": {
+     "boucle": {
+      "ligne": 0,
+      "frames": 2,
+      "fps": 2
+     }
+    }
+   },
+   "action": "abattre",
+   "libelle_action": "Abattre le peuplier",
+   "duree_usage": 4.2,
+   "requiert": {
+    "debloque": "abattre",
+    "message": "Il faudrait un outil tranchant."
+   },
+   "ressource": {
+    "bois": 3
+   },
+   "evenement": "arbre_abattu",
+   "epuisement": {
+    "apres_usages": 1,
+    "trace": "souche"
+   }
+  },
+  {
+   "id": "peuplier_3",
+   "nom": "peuplier",
+   "categorie": "arbre",
+   "espece": "peuplier",
+   "biomes": [
+    "plaine",
+    "riviere",
+    "transition"
+   ],
+   "plan": "jeu",
+   "sprite": {
+    "feuille": "bibliotheque/arbre/peuplier_3.png",
+    "cadre": [
+     44,
+     138
     ],
     "animations": {
      "boucle": {
@@ -719,8 +801,8 @@
    "sprite": {
     "feuille": "bibliotheque/arbre/pin_1.png",
     "cadre": [
-     52,
-     76
+     100,
+     146
     ],
     "animations": {
      "boucle": {
@@ -759,8 +841,8 @@
    "sprite": {
     "feuille": "bibliotheque/arbre/pin_2.png",
     "cadre": [
-     48,
-     76
+     92,
+     146
     ],
     "animations": {
      "boucle": {
@@ -799,8 +881,8 @@
    "sprite": {
     "feuille": "bibliotheque/arbre/pin_3.png",
     "cadre": [
-     52,
-     68
+     100,
+     134
     ],
     "animations": {
      "boucle": {
@@ -839,8 +921,48 @@
    "sprite": {
     "feuille": "bibliotheque/arbre/sapin_1.png",
     "cadre": [
-     44,
-     76
+     76,
+     148
+    ],
+    "animations": {
+     "boucle": {
+      "ligne": 0,
+      "frames": 2,
+      "fps": 2
+     }
+    }
+   },
+   "action": "abattre",
+   "libelle_action": "Abattre le sapin",
+   "duree_usage": 4.6,
+   "requiert": {
+    "debloque": "abattre",
+    "message": "Il faudrait un outil tranchant."
+   },
+   "ressource": {
+    "bois": 4
+   },
+   "evenement": "arbre_abattu",
+   "epuisement": {
+    "apres_usages": 1,
+    "trace": "souche"
+   }
+  },
+  {
+   "id": "sapin_2",
+   "nom": "sapin",
+   "categorie": "arbre",
+   "espece": "sapin",
+   "biomes": [
+    "collines",
+    "foret"
+   ],
+   "plan": "jeu",
+   "sprite": {
+    "feuille": "bibliotheque/arbre/sapin_2.png",
+    "cadre": [
+     68,
+     148
     ],
     "animations": {
      "boucle": {
@@ -879,8 +1001,8 @@
    "sprite": {
     "feuille": "bibliotheque/arbre/acacia_1.png",
     "cadre": [
-     64,
-     52
+     136,
+     112
     ],
     "animations": {
      "boucle": {
@@ -919,8 +1041,8 @@
    "sprite": {
     "feuille": "bibliotheque/arbre/acacia_2.png",
     "cadre": [
-     60,
-     52
+     128,
+     112
     ],
     "animations": {
      "boucle": {
@@ -959,8 +1081,8 @@
    "sprite": {
     "feuille": "bibliotheque/arbre/acacia_3.png",
     "cadre": [
-     64,
-     44
+     136,
+     100
     ],
     "animations": {
      "boucle": {
@@ -998,8 +1120,8 @@
    "sprite": {
     "feuille": "bibliotheque/arbre/palmier_1.png",
     "cadre": [
-     48,
-     64
+     84,
+     140
     ],
     "animations": {
      "boucle": {
@@ -1037,8 +1159,8 @@
    "sprite": {
     "feuille": "bibliotheque/arbre/palmier_3.png",
     "cadre": [
-     48,
-     56
+     84,
+     128
     ],
     "animations": {
      "boucle": {
@@ -1079,8 +1201,8 @@
    "sprite": {
     "feuille": "bibliotheque/arbre/arbre_mort_1.png",
     "cadre": [
-     40,
-     56
+     80,
+     116
     ],
     "animations": {
      "boucle": {
@@ -1121,8 +1243,8 @@
    "sprite": {
     "feuille": "bibliotheque/arbre/arbre_mort_2.png",
     "cadre": [
-     36,
-     56
+     72,
+     116
     ],
     "animations": {
      "boucle": {
@@ -1160,8 +1282,8 @@
    "sprite": {
     "feuille": "bibliotheque/arbre/baobab_1.png",
     "cadre": [
-     60,
-     60
+     124,
+     128
     ],
     "animations": {
      "boucle": {
@@ -1199,8 +1321,8 @@
    "sprite": {
     "feuille": "bibliotheque/arbre/baobab_2.png",
     "cadre": [
-     56,
-     60
+     116,
+     128
     ],
     "animations": {
      "boucle": {
@@ -1238,8 +1360,8 @@
    "sprite": {
     "feuille": "bibliotheque/arbre/dragonnier_1.png",
     "cadre": [
-     52,
-     52
+     96,
+     100
     ],
     "animations": {
      "boucle": {
@@ -1277,8 +1399,8 @@
    "sprite": {
     "feuille": "bibliotheque/arbre/dragonnier_2.png",
     "cadre": [
-     48,
-     52
+     88,
+     100
     ],
     "animations": {
      "boucle": {
@@ -1316,8 +1438,8 @@
    "sprite": {
     "feuille": "bibliotheque/arbre/cedre_1.png",
     "cadre": [
-     60,
-     72
+     136,
+     140
     ],
     "animations": {
      "boucle": {
@@ -1355,8 +1477,8 @@
    "sprite": {
     "feuille": "bibliotheque/arbre/cedre_2.png",
     "cadre": [
-     56,
-     72
+     128,
+     140
     ],
     "animations": {
      "boucle": {
@@ -1394,8 +1516,47 @@
    "sprite": {
     "feuille": "bibliotheque/arbre/meleze_1.png",
     "cadre": [
-     36,
-     72
+     64,
+     146
+    ],
+    "animations": {
+     "boucle": {
+      "ligne": 0,
+      "frames": 2,
+      "fps": 2
+     }
+    }
+   },
+   "action": "abattre",
+   "libelle_action": "Abattre le mélèze",
+   "duree_usage": 4.6,
+   "requiert": {
+    "debloque": "abattre",
+    "message": "Il faudrait un outil tranchant."
+   },
+   "ressource": {
+    "bois": 4
+   },
+   "evenement": "arbre_abattu",
+   "epuisement": {
+    "apres_usages": 1,
+    "trace": "souche"
+   }
+  },
+  {
+   "id": "meleze_2",
+   "nom": "mélèze",
+   "categorie": "arbre",
+   "espece": "meleze",
+   "biomes": [
+    "collines"
+   ],
+   "plan": "jeu",
+   "sprite": {
+    "feuille": "bibliotheque/arbre/meleze_2.png",
+    "cadre": [
+     56,
+     146
     ],
     "animations": {
      "boucle": {
@@ -1434,8 +1595,8 @@
    "sprite": {
     "feuille": "bibliotheque/arbre/if_1.png",
     "cadre": [
-     44,
-     48
+     92,
+     104
     ],
     "animations": {
      "boucle": {
@@ -1474,8 +1635,8 @@
    "sprite": {
     "feuille": "bibliotheque/arbre/if_2.png",
     "cadre": [
-     40,
-     48
+     84,
+     104
     ],
     "animations": {
      "boucle": {
@@ -1513,8 +1674,8 @@
    "sprite": {
     "feuille": "bibliotheque/arbre/acacia_epineux_1.png",
     "cadre": [
-     48,
-     44
+     96,
+     92
     ],
     "animations": {
      "boucle": {
@@ -1552,8 +1713,8 @@
    "sprite": {
     "feuille": "bibliotheque/arbre/acacia_epineux_2.png",
     "cadre": [
-     44,
-     44
+     88,
+     92
     ],
     "animations": {
      "boucle": {
@@ -1591,8 +1752,8 @@
    "sprite": {
     "feuille": "bibliotheque/arbre/kigelia_1.png",
     "cadre": [
-     56,
-     52
+     120,
+     112
     ],
     "animations": {
      "boucle": {
@@ -1630,8 +1791,8 @@
    "sprite": {
     "feuille": "bibliotheque/arbre/kigelia_2.png",
     "cadre": [
-     52,
-     52
+     112,
+     112
     ],
     "animations": {
      "boucle": {
@@ -1670,8 +1831,8 @@
    "sprite": {
     "feuille": "bibliotheque/arbre/saule_tetard_1.png",
     "cadre": [
-     40,
-     44
+     84,
+     92
     ],
     "animations": {
      "boucle": {
@@ -1710,8 +1871,8 @@
    "sprite": {
     "feuille": "bibliotheque/arbre/saule_tetard_2.png",
     "cadre": [
-     36,
-     44
+     76,
+     92
     ],
     "animations": {
      "boucle": {
@@ -1738,6 +1899,45 @@
    }
   },
   {
+   "id": "cypres_chauve_1",
+   "nom": "cyprès chauve",
+   "categorie": "arbre",
+   "espece": "cypres_chauve",
+   "biomes": [
+    "marais"
+   ],
+   "plan": "jeu",
+   "sprite": {
+    "feuille": "bibliotheque/arbre/cypres_chauve_1.png",
+    "cadre": [
+     72,
+     148
+    ],
+    "animations": {
+     "boucle": {
+      "ligne": 0,
+      "frames": 2,
+      "fps": 2
+     }
+    }
+   },
+   "action": "abattre",
+   "libelle_action": "Abattre le cyprès chauve",
+   "duree_usage": 5.0,
+   "requiert": {
+    "debloque": "abattre",
+    "message": "Il faudrait un outil tranchant."
+   },
+   "ressource": {
+    "bois": 5
+   },
+   "evenement": "arbre_abattu",
+   "epuisement": {
+    "apres_usages": 1,
+    "trace": "souche"
+   }
+  },
+  {
    "id": "cypres_chauve_2",
    "nom": "cyprès chauve",
    "categorie": "arbre",
@@ -1749,8 +1949,8 @@
    "sprite": {
     "feuille": "bibliotheque/arbre/cypres_chauve_2.png",
     "cadre": [
-     36,
-     76
+     64,
+     148
     ],
     "animations": {
      "boucle": {
@@ -1788,8 +1988,8 @@
    "sprite": {
     "feuille": "bibliotheque/arbre/aulne_glutineux_1.png",
     "cadre": [
-     44,
-     64
+     76,
+     132
     ],
     "animations": {
      "boucle": {
@@ -1827,8 +2027,8 @@
    "sprite": {
     "feuille": "bibliotheque/arbre/aulne_glutineux_2.png",
     "cadre": [
-     40,
-     64
+     68,
+     132
     ],
     "animations": {
      "boucle": {
@@ -1866,8 +2066,47 @@
    "sprite": {
     "feuille": "bibliotheque/arbre/epicea_nain_1.png",
     "cadre": [
-     24,
-     40
+     36,
+     64
+    ],
+    "animations": {
+     "boucle": {
+      "ligne": 0,
+      "frames": 2,
+      "fps": 2
+     }
+    }
+   },
+   "action": "abattre",
+   "libelle_action": "Abattre l'épicéa rabougri",
+   "duree_usage": 3.8,
+   "requiert": {
+    "debloque": "abattre",
+    "message": "Il faudrait un outil tranchant."
+   },
+   "ressource": {
+    "bois": 2
+   },
+   "evenement": "arbre_abattu",
+   "epuisement": {
+    "apres_usages": 1,
+    "trace": "souche"
+   }
+  },
+  {
+   "id": "epicea_nain_2",
+   "nom": "épicéa rabougri",
+   "categorie": "arbre",
+   "espece": "epicea_nain",
+   "biomes": [
+    "toundra"
+   ],
+   "plan": "jeu",
+   "sprite": {
+    "feuille": "bibliotheque/arbre/epicea_nain_2.png",
+    "cadre": [
+     28,
+     64
     ],
     "animations": {
      "boucle": {
@@ -1905,8 +2144,47 @@
    "sprite": {
     "feuille": "bibliotheque/arbre/meleze_dahurie_1.png",
     "cadre": [
-     28,
-     56
+     52,
+     104
+    ],
+    "animations": {
+     "boucle": {
+      "ligne": 0,
+      "frames": 2,
+      "fps": 2
+     }
+    }
+   },
+   "action": "abattre",
+   "libelle_action": "Abattre le mélèze de Dahurie",
+   "duree_usage": 4.2,
+   "requiert": {
+    "debloque": "abattre",
+    "message": "Il faudrait un outil tranchant."
+   },
+   "ressource": {
+    "bois": 3
+   },
+   "evenement": "arbre_abattu",
+   "epuisement": {
+    "apres_usages": 1,
+    "trace": "souche"
+   }
+  },
+  {
+   "id": "meleze_dahurie_2",
+   "nom": "mélèze de Dahurie",
+   "categorie": "arbre",
+   "espece": "meleze_dahurie",
+   "biomes": [
+    "toundra"
+   ],
+   "plan": "jeu",
+   "sprite": {
+    "feuille": "bibliotheque/arbre/meleze_dahurie_2.png",
+    "cadre": [
+     44,
+     104
     ],
     "animations": {
      "boucle": {
@@ -1945,8 +2223,8 @@
    "sprite": {
     "feuille": "bibliotheque/arbre/bouleau_nain_1.png",
     "cadre": [
-     28,
-     28
+     40,
+     32
     ],
     "animations": {
      "boucle": {
@@ -1985,8 +2263,8 @@
    "sprite": {
     "feuille": "bibliotheque/arbre/bouleau_nain_2.png",
     "cadre": [
-     24,
-     28
+     32,
+     32
     ],
     "animations": {
      "boucle": {
@@ -2026,8 +2304,8 @@
    "sprite": {
     "feuille": "bibliotheque/fruitier/pommier_1.png",
     "cadre": [
-     52,
-     56
+     80,
+     76
     ],
     "animations": {
      "boucle": {
@@ -2073,8 +2351,8 @@
    "sprite": {
     "feuille": "bibliotheque/fruitier/pommier_2.png",
     "cadre": [
-     48,
-     56
+     72,
+     76
     ],
     "animations": {
      "boucle": {
@@ -2121,8 +2399,8 @@
    "sprite": {
     "feuille": "bibliotheque/fruitier/poirier_1.png",
     "cadre": [
-     44,
-     60
+     64,
+     80
     ],
     "animations": {
      "boucle": {
@@ -2169,8 +2447,8 @@
    "sprite": {
     "feuille": "bibliotheque/fruitier/poirier_2.png",
     "cadre": [
-     40,
-     60
+     56,
+     80
     ],
     "animations": {
      "boucle": {
@@ -2218,8 +2496,57 @@
    "sprite": {
     "feuille": "bibliotheque/fruitier/merisier_1.png",
     "cadre": [
-     52,
-     64
+     84,
+     80
+    ],
+    "animations": {
+     "boucle": {
+      "ligne": 0,
+      "frames": 2,
+      "fps": 2
+     },
+     "cueilli": {
+      "ligne": 1,
+      "frames": 2,
+      "fps": 2
+     }
+    }
+   },
+   "action": "cueillir",
+   "libelle_action": "Cueillir les fruits du merisier",
+   "duree_usage": 2.0,
+   "ressource": {
+    "fruits": 1
+   },
+   "evenement": "fruits_cueillis",
+   "saisons_recolte": [
+    "ete",
+    "automne"
+   ],
+   "epuisement": {
+    "apres_usages": 4,
+    "repousse_s": 360,
+    "animation_epuise": "cueilli"
+   }
+  },
+  {
+   "id": "merisier_2",
+   "nom": "merisier",
+   "categorie": "fruitier",
+   "espece": "merisier",
+   "biomes": [
+    "collines",
+    "foret",
+    "plaine",
+    "riviere",
+    "transition"
+   ],
+   "plan": "jeu",
+   "sprite": {
+    "feuille": "bibliotheque/fruitier/merisier_2.png",
+    "cadre": [
+     76,
+     80
     ],
     "animations": {
      "boucle": {
@@ -2265,8 +2592,8 @@
    "sprite": {
     "feuille": "bibliotheque/fruitier/prunier_1.png",
     "cadre": [
-     44,
-     48
+     68,
+     64
     ],
     "animations": {
      "boucle": {
@@ -2312,8 +2639,8 @@
    "sprite": {
     "feuille": "bibliotheque/fruitier/prunier_2.png",
     "cadre": [
-     40,
-     48
+     60,
+     64
     ],
     "animations": {
      "boucle": {
@@ -2359,8 +2686,8 @@
    "sprite": {
     "feuille": "bibliotheque/fruitier/noyer_1.png",
     "cadre": [
-     64,
-     68
+     92,
+     84
     ],
     "animations": {
      "boucle": {
@@ -2405,8 +2732,8 @@
    "sprite": {
     "feuille": "bibliotheque/fruitier/noyer_2.png",
     "cadre": [
-     60,
-     68
+     84,
+     84
     ],
     "animations": {
      "boucle": {
@@ -2450,8 +2777,8 @@
    "sprite": {
     "feuille": "bibliotheque/fruitier/chataignier_1.png",
     "cadre": [
-     60,
-     68
+     92,
+     84
     ],
     "animations": {
      "boucle": {
@@ -2495,8 +2822,8 @@
    "sprite": {
     "feuille": "bibliotheque/fruitier/chataignier_2.png",
     "cadre": [
-     56,
-     68
+     84,
+     84
     ],
     "animations": {
      "boucle": {
@@ -2542,8 +2869,8 @@
    "sprite": {
     "feuille": "bibliotheque/fruitier/noisetier_1.png",
     "cadre": [
-     40,
-     40
+     60,
+     56
     ],
     "animations": {
      "boucle": {
@@ -2589,8 +2916,8 @@
    "sprite": {
     "feuille": "bibliotheque/fruitier/noisetier_2.png",
     "cadre": [
-     36,
-     40
+     52,
+     56
     ],
     "animations": {
      "boucle": {
@@ -2635,8 +2962,8 @@
    "sprite": {
     "feuille": "bibliotheque/fruitier/figuier_1.png",
     "cadre": [
-     52,
-     48
+     80,
+     60
     ],
     "animations": {
      "boucle": {
@@ -2682,8 +3009,8 @@
    "sprite": {
     "feuille": "bibliotheque/fruitier/figuier_2.png",
     "cadre": [
-     48,
-     48
+     72,
+     60
     ],
     "animations": {
      "boucle": {
@@ -2727,8 +3054,8 @@
    "sprite": {
     "feuille": "bibliotheque/fruitier/olivier_1.png",
     "cadre": [
-     52,
-     48
+     76,
+     64
     ],
     "animations": {
      "boucle": {
@@ -2772,8 +3099,8 @@
    "sprite": {
     "feuille": "bibliotheque/fruitier/olivier_2.png",
     "cadre": [
-     48,
-     48
+     68,
+     64
     ],
     "animations": {
      "boucle": {
@@ -2817,8 +3144,8 @@
    "sprite": {
     "feuille": "bibliotheque/fruitier/marula_1.png",
     "cadre": [
-     56,
-     48
+     100,
+     76
     ],
     "animations": {
      "boucle": {
@@ -2862,8 +3189,8 @@
    "sprite": {
     "feuille": "bibliotheque/fruitier/marula_2.png",
     "cadre": [
-     52,
-     48
+     92,
+     76
     ],
     "animations": {
      "boucle": {
@@ -2908,8 +3235,8 @@
    "sprite": {
     "feuille": "bibliotheque/fruitier/jujubier_1.png",
     "cadre": [
-     40,
-     40
+     64,
+     56
     ],
     "animations": {
      "boucle": {
@@ -2954,8 +3281,8 @@
    "sprite": {
     "feuille": "bibliotheque/fruitier/jujubier_2.png",
     "cadre": [
-     36,
-     40
+     56,
+     56
     ],
     "animations": {
      "boucle": {
@@ -2999,8 +3326,53 @@
    "sprite": {
     "feuille": "bibliotheque/fruitier/dattier_1.png",
     "cadre": [
-     48,
-     68
+     72,
+     112
+    ],
+    "animations": {
+     "boucle": {
+      "ligne": 0,
+      "frames": 2,
+      "fps": 2
+     },
+     "cueilli": {
+      "ligne": 1,
+      "frames": 2,
+      "fps": 2
+     }
+    }
+   },
+   "action": "cueillir",
+   "libelle_action": "Cueillir les fruits du palmier dattier",
+   "duree_usage": 2.0,
+   "ressource": {
+    "fruits": 1
+   },
+   "evenement": "fruits_cueillis",
+   "saisons_recolte": [
+    "ete",
+    "automne"
+   ],
+   "epuisement": {
+    "apres_usages": 4,
+    "repousse_s": 360,
+    "animation_epuise": "cueilli"
+   }
+  },
+  {
+   "id": "dattier_2",
+   "nom": "palmier dattier",
+   "categorie": "fruitier",
+   "espece": "dattier",
+   "biomes": [
+    "desert"
+   ],
+   "plan": "jeu",
+   "sprite": {
+    "feuille": "bibliotheque/fruitier/dattier_2.png",
+    "cadre": [
+     64,
+     112
     ],
     "animations": {
      "boucle": {
@@ -3047,8 +3419,8 @@
    "sprite": {
     "feuille": "bibliotheque/baies/ronce_1.png",
     "cadre": [
-     32,
-     20
+     44,
+     22
     ],
     "animations": {
      "boucle": {
@@ -3095,8 +3467,8 @@
    "sprite": {
     "feuille": "bibliotheque/baies/ronce_2.png",
     "cadre": [
-     28,
-     20
+     40,
+     22
     ],
     "animations": {
      "boucle": {
@@ -3141,8 +3513,8 @@
    "sprite": {
     "feuille": "bibliotheque/baies/framboisier_1.png",
     "cadre": [
-     28,
-     24
+     36,
+     28
     ],
     "animations": {
      "boucle": {
@@ -3187,8 +3559,8 @@
    "sprite": {
     "feuille": "bibliotheque/baies/framboisier_2.png",
     "cadre": [
-     24,
-     24
+     32,
+     28
     ],
     "animations": {
      "boucle": {
@@ -3233,7 +3605,7 @@
    "sprite": {
     "feuille": "bibliotheque/baies/myrtillier_1.png",
     "cadre": [
-     28,
+     32,
      16
     ],
     "animations": {
@@ -3279,7 +3651,7 @@
    "sprite": {
     "feuille": "bibliotheque/baies/myrtillier_2.png",
     "cadre": [
-     24,
+     28,
      16
     ],
     "animations": {
@@ -3327,8 +3699,8 @@
    "sprite": {
     "feuille": "bibliotheque/baies/sureau_1.png",
     "cadre": [
-     32,
-     28
+     44,
+     32
     ],
     "animations": {
      "boucle": {
@@ -3375,8 +3747,8 @@
    "sprite": {
     "feuille": "bibliotheque/baies/sureau_2.png",
     "cadre": [
-     28,
-     28
+     40,
+     32
     ],
     "animations": {
      "boucle": {
@@ -3423,8 +3795,8 @@
    "sprite": {
     "feuille": "bibliotheque/baies/groseillier_1.png",
     "cadre": [
-     28,
-     20
+     32,
+     24
     ],
     "animations": {
      "boucle": {
@@ -3471,8 +3843,8 @@
    "sprite": {
     "feuille": "bibliotheque/baies/groseillier_2.png",
     "cadre": [
-     24,
-     20
+     28,
+     24
     ],
     "animations": {
      "boucle": {
@@ -3519,56 +3891,8 @@
    "sprite": {
     "feuille": "bibliotheque/baies/eglantier_1.png",
     "cadre": [
-     32,
-     24
-    ],
-    "animations": {
-     "boucle": {
-      "ligne": 0,
-      "frames": 2,
-      "fps": 2
-     },
-     "cueilli": {
-      "ligne": 1,
-      "frames": 2,
-      "fps": 2
-     }
-    }
-   },
-   "action": "cueillir",
-   "libelle_action": "Cueillir les baies de l'églantier",
-   "duree_usage": 1.5,
-   "ressource": {
-    "baies": 1
-   },
-   "evenement": "baies_cueillies",
-   "saisons_recolte": [
-    "ete",
-    "automne"
-   ],
-   "epuisement": {
-    "apres_usages": 3,
-    "repousse_s": 240,
-    "animation_epuise": "cueilli"
-   }
-  },
-  {
-   "id": "eglantier_2",
-   "nom": "églantier",
-   "categorie": "baies",
-   "espece": "eglantier",
-   "biomes": [
-    "collines",
-    "plaine",
-    "riviere",
-    "transition"
-   ],
-   "plan": "jeu",
-   "sprite": {
-    "feuille": "bibliotheque/baies/eglantier_2.png",
-    "cadre": [
-     28,
-     24
+     40,
+     28
     ],
     "animations": {
      "boucle": {
@@ -3613,8 +3937,8 @@
    "sprite": {
     "feuille": "bibliotheque/baies/genevrier_1.png",
     "cadre": [
-     28,
-     24
+     32,
+     32
     ],
     "animations": {
      "boucle": {
@@ -3659,8 +3983,8 @@
    "sprite": {
     "feuille": "bibliotheque/baies/genevrier_2.png",
     "cadre": [
-     24,
-     24
+     28,
+     32
     ],
     "animations": {
      "boucle": {
@@ -3704,8 +4028,8 @@
    "sprite": {
     "feuille": "bibliotheque/baies/arbousier_1.png",
     "cadre": [
-     32,
-     28
+     40,
+     32
     ],
     "animations": {
      "boucle": {
@@ -3749,8 +4073,8 @@
    "sprite": {
     "feuille": "bibliotheque/baies/arbousier_2.png",
     "cadre": [
-     28,
-     28
+     36,
+     32
     ],
     "animations": {
      "boucle": {
@@ -3796,8 +4120,8 @@
    "sprite": {
     "feuille": "bibliotheque/baies/cassissier_1.png",
     "cadre": [
-     28,
-     20
+     32,
+     24
     ],
     "animations": {
      "boucle": {
@@ -3843,8 +4167,8 @@
    "sprite": {
     "feuille": "bibliotheque/baies/cassissier_2.png",
     "cadre": [
-     24,
-     20
+     28,
+     24
     ],
     "animations": {
      "boucle": {
@@ -3889,8 +4213,8 @@
    "sprite": {
     "feuille": "bibliotheque/baies/airelle_1.png",
     "cadre": [
-     24,
-     12
+     28,
+     14
     ],
     "animations": {
      "boucle": {
@@ -3935,8 +4259,8 @@
    "sprite": {
     "feuille": "bibliotheque/baies/airelle_2.png",
     "cadre": [
-     20,
-     12
+     24,
+     14
     ],
     "animations": {
      "boucle": {
@@ -3980,8 +4304,8 @@
    "sprite": {
     "feuille": "bibliotheque/baies/camarine_1.png",
     "cadre": [
-     28,
-     12
+     32,
+     14
     ],
     "animations": {
      "boucle": {
@@ -4025,8 +4349,8 @@
    "sprite": {
     "feuille": "bibliotheque/baies/camarine_2.png",
     "cadre": [
-     24,
-     12
+     28,
+     14
     ],
     "animations": {
      "boucle": {
@@ -4070,8 +4394,8 @@
    "sprite": {
     "feuille": "bibliotheque/baies/canneberge_1.png",
     "cadre": [
-     28,
-     10
+     32,
+     12
     ],
     "animations": {
      "boucle": {
@@ -4115,8 +4439,8 @@
    "sprite": {
     "feuille": "bibliotheque/baies/canneberge_2.png",
     "cadre": [
-     24,
-     10
+     28,
+     12
     ],
     "animations": {
      "boucle": {
@@ -4161,8 +4485,8 @@
    "sprite": {
     "feuille": "bibliotheque/baies/plaquebiere_1.png",
     "cadre": [
-     20,
-     12
+     24,
+     14
     ],
     "animations": {
      "boucle": {
@@ -4207,8 +4531,8 @@
    "sprite": {
     "feuille": "bibliotheque/baies/plaquebiere_2.png",
     "cadre": [
-     16,
-     12
+     20,
+     14
     ],
     "animations": {
      "boucle": {
@@ -4252,8 +4576,8 @@
    "sprite": {
     "feuille": "bibliotheque/baies/argousier_1.png",
     "cadre": [
-     32,
-     24
+     40,
+     32
     ],
     "animations": {
      "boucle": {
@@ -4297,8 +4621,8 @@
    "sprite": {
     "feuille": "bibliotheque/baies/argousier_2.png",
     "cadre": [
-     28,
-     24
+     36,
+     32
     ],
     "animations": {
      "boucle": {
@@ -4341,6 +4665,51 @@
    "plan": "jeu",
    "sprite": {
     "feuille": "bibliotheque/champignon/cepe_1.png",
+    "cadre": [
+     16,
+     12
+    ],
+    "animations": {
+     "boucle": {
+      "ligne": 0,
+      "frames": 2,
+      "fps": 2
+     },
+     "cueilli": {
+      "ligne": 1,
+      "frames": 2,
+      "fps": 2
+     }
+    }
+   },
+   "action": "cueillir",
+   "libelle_action": "Cueillir les cèpes",
+   "duree_usage": 1.0,
+   "ressource": {
+    "champignons": 1
+   },
+   "evenement": "champignons_cueillis",
+   "saisons_recolte": [
+    "printemps",
+    "automne"
+   ],
+   "epuisement": {
+    "apres_usages": 2,
+    "repousse_s": 300,
+    "animation_epuise": "cueilli"
+   }
+  },
+  {
+   "id": "cepe_2",
+   "nom": "cèpe",
+   "categorie": "champignon",
+   "espece": "cepe",
+   "biomes": [
+    "foret"
+   ],
+   "plan": "jeu",
+   "sprite": {
+    "feuille": "bibliotheque/champignon/cepe_2.png",
     "cadre": [
      16,
      12
@@ -4974,6 +5343,33 @@
    }
   },
   {
+   "id": "roche_plate_2",
+   "nom": "roche plate",
+   "categorie": "rocher",
+   "espece": "roche_plate",
+   "biomes": [
+    "collines",
+    "plaine",
+    "riviere",
+    "transition"
+   ],
+   "plan": "decor",
+   "sprite": {
+    "feuille": "bibliotheque/rocher/roche_plate_2.png",
+    "cadre": [
+     36,
+     12
+    ],
+    "animations": {
+     "statique": {
+      "ligne": 0,
+      "frames": 1,
+      "fps": 1
+     }
+    }
+   }
+  },
+  {
    "id": "gres_1",
    "nom": "bloc de grès",
    "categorie": "rocher",
@@ -5431,8 +5827,8 @@
    "sprite": {
     "feuille": "bibliotheque/herbe/graminees_2.png",
     "cadre": [
-     24,
-     12
+     20,
+     10
     ],
     "animations": {
      "boucle": {
@@ -5458,7 +5854,7 @@
     "feuille": "bibliotheque/herbe/graminees_3.png",
     "cadre": [
      24,
-     12
+     8
     ],
     "animations": {
      "boucle": {
@@ -5483,7 +5879,7 @@
    "sprite": {
     "feuille": "bibliotheque/herbe/herbe_haute_1.png",
     "cadre": [
-     24,
+     28,
      20
     ],
     "animations": {
@@ -5510,7 +5906,7 @@
     "feuille": "bibliotheque/herbe/herbe_haute_2.png",
     "cadre": [
      24,
-     20
+     16
     ],
     "animations": {
      "boucle": {
@@ -5535,8 +5931,8 @@
    "sprite": {
     "feuille": "bibliotheque/herbe/herbe_haute_3.png",
     "cadre": [
-     24,
-     20
+     28,
+     12
     ],
     "animations": {
      "boucle": {
@@ -5587,8 +5983,8 @@
    "sprite": {
     "feuille": "bibliotheque/herbe/ble_sauvage_2.png",
     "cadre": [
-     24,
-     20
+     20,
+     16
     ],
     "animations": {
      "boucle": {
@@ -5637,8 +6033,8 @@
    "sprite": {
     "feuille": "bibliotheque/herbe/herbe_seche_2.png",
     "cadre": [
-     24,
-     12
+     20,
+     10
     ],
     "animations": {
      "boucle": {
@@ -5663,7 +6059,7 @@
     "feuille": "bibliotheque/herbe/herbe_seche_3.png",
     "cadre": [
      24,
-     12
+     8
     ],
     "animations": {
      "boucle": {
@@ -5686,7 +6082,7 @@
    "sprite": {
     "feuille": "bibliotheque/herbe/fougere_1.png",
     "cadre": [
-     28,
+     32,
      20
     ],
     "animations": {
@@ -5711,7 +6107,7 @@
     "feuille": "bibliotheque/herbe/fougere_2.png",
     "cadre": [
      28,
-     20
+     16
     ],
     "animations": {
      "boucle": {
@@ -5734,8 +6130,8 @@
    "sprite": {
     "feuille": "bibliotheque/herbe/fougere_3.png",
     "cadre": [
-     28,
-     20
+     32,
+     12
     ],
     "animations": {
      "boucle": {
@@ -5784,8 +6180,8 @@
    "sprite": {
     "feuille": "bibliotheque/herbe/joncs_2.png",
     "cadre": [
-     24,
-     24
+     20,
+     18
     ],
     "animations": {
      "boucle": {
@@ -5832,8 +6228,8 @@
    "sprite": {
     "feuille": "bibliotheque/herbe/herbe_alpine_2.png",
     "cadre": [
-     20,
-     8
+     16,
+     6
     ],
     "animations": {
      "boucle": {
@@ -5860,8 +6256,8 @@
    "sprite": {
     "feuille": "bibliotheque/buisson/buisson_vert_1.png",
     "cadre": [
-     32,
-     20
+     40,
+     28
     ],
     "animations": {
      "boucle": {
@@ -5888,8 +6284,8 @@
    "sprite": {
     "feuille": "bibliotheque/buisson/buisson_vert_2.png",
     "cadre": [
-     32,
-     20
+     36,
+     22
     ],
     "animations": {
      "boucle": {
@@ -5916,8 +6312,8 @@
    "sprite": {
     "feuille": "bibliotheque/buisson/buisson_vert_3.png",
     "cadre": [
-     32,
-     20
+     40,
+     16
     ],
     "animations": {
      "boucle": {
@@ -5943,8 +6339,8 @@
    "sprite": {
     "feuille": "bibliotheque/buisson/genet_1.png",
     "cadre": [
-     28,
-     20
+     36,
+     28
     ],
     "animations": {
      "boucle": {
@@ -5970,8 +6366,8 @@
    "sprite": {
     "feuille": "bibliotheque/buisson/genet_2.png",
     "cadre": [
-     28,
-     20
+     32,
+     22
     ],
     "animations": {
      "boucle": {
@@ -5994,8 +6390,8 @@
    "sprite": {
     "feuille": "bibliotheque/buisson/bruyere_1.png",
     "cadre": [
-     24,
-     12
+     32,
+     14
     ],
     "animations": {
      "boucle": {
@@ -6018,7 +6414,7 @@
    "sprite": {
     "feuille": "bibliotheque/buisson/bruyere_2.png",
     "cadre": [
-     24,
+     28,
      12
     ],
     "animations": {
@@ -6042,8 +6438,8 @@
    "sprite": {
     "feuille": "bibliotheque/buisson/epineux_sec_1.png",
     "cadre": [
-     28,
-     16
+     36,
+     22
     ],
     "animations": {
      "boucle": {
@@ -6066,8 +6462,8 @@
    "sprite": {
     "feuille": "bibliotheque/buisson/epineux_sec_2.png",
     "cadre": [
-     28,
-     16
+     32,
+     18
     ],
     "animations": {
      "boucle": {
@@ -6196,8 +6592,56 @@
    "sprite": {
     "feuille": "bibliotheque/plante_desert/cactus_colonne_1.png",
     "cadre": [
-     20,
-     36
+     36,
+     60
+    ],
+    "animations": {
+     "boucle": {
+      "ligne": 0,
+      "frames": 2,
+      "fps": 2
+     }
+    }
+   }
+  },
+  {
+   "id": "cactus_colonne_2",
+   "nom": "cactus cierge",
+   "categorie": "plante_desert",
+   "espece": "cactus_colonne",
+   "biomes": [
+    "desert"
+   ],
+   "plan": "decor",
+   "sprite": {
+    "feuille": "bibliotheque/plante_desert/cactus_colonne_2.png",
+    "cadre": [
+     32,
+     46
+    ],
+    "animations": {
+     "boucle": {
+      "ligne": 0,
+      "frames": 2,
+      "fps": 2
+     }
+    }
+   }
+  },
+  {
+   "id": "cactus_colonne_3",
+   "nom": "cactus cierge",
+   "categorie": "plante_desert",
+   "espece": "cactus_colonne",
+   "biomes": [
+    "desert"
+   ],
+   "plan": "decor",
+   "sprite": {
+    "feuille": "bibliotheque/plante_desert/cactus_colonne_3.png",
+    "cadre": [
+     36,
+     32
     ],
     "animations": {
      "boucle": {
@@ -6220,8 +6664,8 @@
    "sprite": {
     "feuille": "bibliotheque/plante_desert/figuier_barbarie_1.png",
     "cadre": [
-     28,
-     28
+     40,
+     36
     ],
     "animations": {
      "boucle": {
@@ -6244,7 +6688,7 @@
    "sprite": {
     "feuille": "bibliotheque/plante_desert/figuier_barbarie_2.png",
     "cadre": [
-     28,
+     36,
      28
     ],
     "animations": {
@@ -6268,8 +6712,8 @@
    "sprite": {
     "feuille": "bibliotheque/plante_desert/figuier_barbarie_3.png",
     "cadre": [
-     28,
-     28
+     40,
+     20
     ],
     "animations": {
      "boucle": {
@@ -6292,8 +6736,32 @@
    "sprite": {
     "feuille": "bibliotheque/plante_desert/aloes_1.png",
     "cadre": [
-     20,
-     20
+     28,
+     28
+    ],
+    "animations": {
+     "boucle": {
+      "ligne": 0,
+      "frames": 2,
+      "fps": 2
+     }
+    }
+   }
+  },
+  {
+   "id": "aloes_2",
+   "nom": "aloès",
+   "categorie": "plante_desert",
+   "espece": "aloes",
+   "biomes": [
+    "desert"
+   ],
+   "plan": "decor",
+   "sprite": {
+    "feuille": "bibliotheque/plante_desert/aloes_2.png",
+    "cadre": [
+     24,
+     22
     ],
     "animations": {
      "boucle": {
@@ -6316,8 +6784,32 @@
    "sprite": {
     "feuille": "bibliotheque/plante_desert/agave_1.png",
     "cadre": [
-     24,
-     16
+     36,
+     24
+    ],
+    "animations": {
+     "boucle": {
+      "ligne": 0,
+      "frames": 2,
+      "fps": 2
+     }
+    }
+   }
+  },
+  {
+   "id": "agave_2",
+   "nom": "agave",
+   "categorie": "plante_desert",
+   "espece": "agave",
+   "biomes": [
+    "desert"
+   ],
+   "plan": "decor",
+   "sprite": {
+    "feuille": "bibliotheque/plante_desert/agave_2.png",
+    "cadre": [
+     32,
+     18
     ],
     "animations": {
      "boucle": {
@@ -6340,8 +6832,32 @@
    "sprite": {
     "feuille": "bibliotheque/plante_desert/euphorbe_1.png",
     "cadre": [
-     28,
-     32
+     44,
+     56
+    ],
+    "animations": {
+     "boucle": {
+      "ligne": 0,
+      "frames": 2,
+      "fps": 2
+     }
+    }
+   }
+  },
+  {
+   "id": "euphorbe_2",
+   "nom": "euphorbe candélabre",
+   "categorie": "plante_desert",
+   "espece": "euphorbe",
+   "biomes": [
+    "desert"
+   ],
+   "plan": "decor",
+   "sprite": {
+    "feuille": "bibliotheque/plante_desert/euphorbe_2.png",
+    "cadre": [
+     40,
+     42
     ],
     "animations": {
      "boucle": {
@@ -6367,8 +6883,35 @@
    "sprite": {
     "feuille": "bibliotheque/plante_desert/palmier_nain_1.png",
     "cadre": [
-     24,
-     16
+     32,
+     24
+    ],
+    "animations": {
+     "boucle": {
+      "ligne": 0,
+      "frames": 2,
+      "fps": 2
+     }
+    }
+   }
+  },
+  {
+   "id": "palmier_nain_2",
+   "nom": "palmier nain",
+   "categorie": "plante_desert",
+   "espece": "palmier_nain",
+   "biomes": [
+    "desert",
+    "plaine",
+    "riviere",
+    "transition"
+   ],
+   "plan": "decor",
+   "sprite": {
+    "feuille": "bibliotheque/plante_desert/palmier_nain_2.png",
+    "cadre": [
+     28,
+     18
     ],
     "animations": {
      "boucle": {
@@ -6415,8 +6958,8 @@
    "sprite": {
     "feuille": "bibliotheque/champignon/amanite_2.png",
     "cadre": [
-     16,
-     12
+     12,
+     10
     ],
     "animations": {
      "boucle": {
@@ -6467,8 +7010,8 @@
    "sprite": {
     "feuille": "bibliotheque/plante_eau/iris_1.png",
     "cadre": [
-     24,
-     24
+     28,
+     28
     ],
     "animations": {
      "boucle": {
@@ -6493,7 +7036,7 @@
     "feuille": "bibliotheque/plante_eau/iris_2.png",
     "cadre": [
      24,
-     24
+     22
     ],
     "animations": {
      "boucle": {
@@ -6517,8 +7060,8 @@
    "sprite": {
     "feuille": "bibliotheque/plante_eau/papyrus_1.png",
     "cadre": [
-     24,
-     28
+     32,
+     40
     ],
     "animations": {
      "boucle": {
@@ -6542,8 +7085,8 @@
    "sprite": {
     "feuille": "bibliotheque/plante_eau/papyrus_2.png",
     "cadre": [
-     24,
-     28
+     28,
+     30
     ],
     "animations": {
      "boucle": {
@@ -6568,8 +7111,8 @@
    "sprite": {
     "feuille": "bibliotheque/plante_eau/prele_1.png",
     "cadre": [
-     20,
-     20
+     24,
+     24
     ],
     "animations": {
      "boucle": {
@@ -6595,7 +7138,7 @@
     "feuille": "bibliotheque/plante_eau/prele_2.png",
     "cadre": [
      20,
-     20
+     18
     ],
     "animations": {
      "boucle": {
@@ -6619,8 +7162,8 @@
    "sprite": {
     "feuille": "bibliotheque/plante_eau/roseau_plumet_1.png",
     "cadre": [
-     24,
-     32
+     28,
+     44
     ],
     "animations": {
      "boucle": {
@@ -6645,7 +7188,7 @@
     "feuille": "bibliotheque/plante_eau/roseau_plumet_2.png",
     "cadre": [
      24,
-     32
+     34
     ],
     "animations": {
      "boucle": {
@@ -6692,8 +7235,8 @@
    "sprite": {
     "feuille": "bibliotheque/herbe/herbe_savane_2.png",
     "cadre": [
-     28,
-     24
+     24,
+     18
     ],
     "animations": {
      "boucle": {
@@ -6717,7 +7260,7 @@
     "feuille": "bibliotheque/herbe/herbe_savane_3.png",
     "cadre": [
      28,
-     24
+     12
     ],
     "animations": {
      "boucle": {
@@ -6741,8 +7284,8 @@
    "sprite": {
     "feuille": "bibliotheque/herbe/herbe_elephant_1.png",
     "cadre": [
-     28,
-     32
+     32,
+     48
     ],
     "animations": {
      "boucle": {
@@ -6767,7 +7310,7 @@
     "feuille": "bibliotheque/herbe/herbe_elephant_2.png",
     "cadre": [
      28,
-     32
+     36
     ],
     "animations": {
      "boucle": {
@@ -6814,8 +7357,8 @@
    "sprite": {
     "feuille": "bibliotheque/herbe/carex_2.png",
     "cadre": [
-     24,
-     16
+     20,
+     12
     ],
     "animations": {
      "boucle": {
@@ -6864,8 +7407,8 @@
    "sprite": {
     "feuille": "bibliotheque/fleur/linaigrette_2.png",
     "cadre": [
-     20,
-     16
+     16,
+     12
     ],
     "animations": {
      "boucle": {
@@ -6912,8 +7455,8 @@
    "sprite": {
     "feuille": "bibliotheque/herbe/mousse_toundra_2.png",
     "cadre": [
-     24,
-     8
+     20,
+     6
     ],
     "animations": {
      "boucle": {
@@ -6936,7 +7479,7 @@
    "sprite": {
     "feuille": "bibliotheque/buisson/saule_arctique_1.png",
     "cadre": [
-     28,
+     32,
      12
     ],
     "animations": {
@@ -6961,7 +7504,7 @@
     "feuille": "bibliotheque/buisson/saule_arctique_2.png",
     "cadre": [
      28,
-     12
+     10
     ],
     "animations": {
      "boucle": {
@@ -7033,8 +7576,32 @@
    "sprite": {
     "feuille": "bibliotheque/buisson/epineux_savane_1.png",
     "cadre": [
+     36,
+     22
+    ],
+    "animations": {
+     "boucle": {
+      "ligne": 0,
+      "frames": 2,
+      "fps": 2
+     }
+    }
+   }
+  },
+  {
+   "id": "epineux_savane_2",
+   "nom": "buisson d'épineux de savane",
+   "categorie": "buisson",
+   "espece": "epineux_savane",
+   "biomes": [
+    "savane"
+   ],
+   "plan": "decor",
+   "sprite": {
+    "feuille": "bibliotheque/buisson/epineux_savane_2.png",
+    "cadre": [
      32,
-     20
+     18
     ],
     "animations": {
      "boucle": {
@@ -7081,8 +7648,8 @@
    "sprite": {
     "feuille": "bibliotheque/herbe/oyat_2.png",
     "cadre": [
-     24,
-     20
+     20,
+     16
     ],
     "animations": {
      "boucle": {
@@ -7107,6 +7674,205 @@
     "cadre": [
      16,
      12
+    ],
+    "animations": {
+     "boucle": {
+      "ligne": 0,
+      "frames": 2,
+      "fps": 2
+     }
+    }
+   }
+  },
+  {
+   "id": "coquelicots_1",
+   "nom": "coquelicots",
+   "categorie": "fleur",
+   "espece": "coquelicots",
+   "biomes": [
+    "plaine",
+    "riviere",
+    "transition"
+   ],
+   "plan": "decor",
+   "sprite": {
+    "feuille": "bibliotheque/fleur/coquelicots_1.png",
+    "cadre": [
+     16,
+     12
+    ],
+    "animations": {
+     "boucle": {
+      "ligne": 0,
+      "frames": 2,
+      "fps": 2
+     }
+    }
+   }
+  },
+  {
+   "id": "pissenlits_1",
+   "nom": "pissenlits",
+   "categorie": "fleur",
+   "espece": "pissenlits",
+   "biomes": [
+    "collines",
+    "plaine",
+    "riviere",
+    "transition"
+   ],
+   "plan": "decor",
+   "sprite": {
+    "feuille": "bibliotheque/fleur/pissenlits_1.png",
+    "cadre": [
+     16,
+     8
+    ],
+    "animations": {
+     "boucle": {
+      "ligne": 0,
+      "frames": 2,
+      "fps": 2
+     }
+    }
+   }
+  },
+  {
+   "id": "edelweiss_1",
+   "nom": "edelweiss",
+   "categorie": "fleur",
+   "espece": "edelweiss",
+   "biomes": [
+    "collines"
+   ],
+   "plan": "decor",
+   "sprite": {
+    "feuille": "bibliotheque/fleur/edelweiss_1.png",
+    "cadre": [
+     12,
+     8
+    ],
+    "animations": {
+     "boucle": {
+      "ligne": 0,
+      "frames": 2,
+      "fps": 2
+     }
+    }
+   }
+  },
+  {
+   "id": "lavande_1",
+   "nom": "lavande",
+   "categorie": "fleur",
+   "espece": "lavande",
+   "biomes": [
+    "collines",
+    "desert"
+   ],
+   "plan": "decor",
+   "sprite": {
+    "feuille": "bibliotheque/fleur/lavande_1.png",
+    "cadre": [
+     20,
+     12
+    ],
+    "animations": {
+     "boucle": {
+      "ligne": 0,
+      "frames": 2,
+      "fps": 2
+     }
+    }
+   }
+  },
+  {
+   "id": "lavande_2",
+   "nom": "lavande",
+   "categorie": "fleur",
+   "espece": "lavande",
+   "biomes": [
+    "collines",
+    "desert"
+   ],
+   "plan": "decor",
+   "sprite": {
+    "feuille": "bibliotheque/fleur/lavande_2.png",
+    "cadre": [
+     16,
+     10
+    ],
+    "animations": {
+     "boucle": {
+      "ligne": 0,
+      "frames": 2,
+      "fps": 2
+     }
+    }
+   }
+  },
+  {
+   "id": "orchidee_1",
+   "nom": "orchidée sauvage",
+   "categorie": "fleur",
+   "espece": "orchidee",
+   "biomes": [
+    "foret"
+   ],
+   "plan": "decor",
+   "sprite": {
+    "feuille": "bibliotheque/fleur/orchidee_1.png",
+    "cadre": [
+     12,
+     12
+    ],
+    "animations": {
+     "boucle": {
+      "ligne": 0,
+      "frames": 2,
+      "fps": 2
+     }
+    }
+   }
+  },
+  {
+   "id": "houx_1",
+   "nom": "houx",
+   "categorie": "buisson",
+   "espece": "houx",
+   "biomes": [
+    "foret"
+   ],
+   "plan": "decor",
+   "sprite": {
+    "feuille": "bibliotheque/buisson/houx_1.png",
+    "cadre": [
+     32,
+     28
+    ],
+    "animations": {
+     "boucle": {
+      "ligne": 0,
+      "frames": 2,
+      "fps": 2
+     }
+    }
+   }
+  },
+  {
+   "id": "houx_2",
+   "nom": "houx",
+   "categorie": "buisson",
+   "espece": "houx",
+   "biomes": [
+    "foret"
+   ],
+   "plan": "decor",
+   "sprite": {
+    "feuille": "bibliotheque/buisson/houx_2.png",
+    "cadre": [
+     28,
+     22
     ],
     "animations": {
      "boucle": {
@@ -7273,7 +8039,7 @@
    "sprite": {
     "feuille": "bibliotheque/coquillage/algues_1.png",
     "cadre": [
-     56,
+     28,
      4
     ],
     "animations": {
@@ -7297,7 +8063,7 @@
    "sprite": {
     "feuille": "bibliotheque/coquillage/algues_2.png",
     "cadre": [
-     56,
+     28,
      4
     ],
     "animations": {
@@ -7355,205 +8121,6 @@
       "ligne": 0,
       "frames": 1,
       "fps": 1
-     }
-    }
-   }
-  },
-  {
-   "id": "coquelicots_1",
-   "nom": "coquelicots",
-   "categorie": "fleur",
-   "espece": "coquelicots",
-   "biomes": [
-    "plaine",
-    "riviere",
-    "transition"
-   ],
-   "plan": "decor",
-   "sprite": {
-    "feuille": "bibliotheque/fleur/coquelicots_1.png",
-    "cadre": [
-     16,
-     12
-    ],
-    "animations": {
-     "boucle": {
-      "ligne": 0,
-      "frames": 2,
-      "fps": 2
-     }
-    }
-   }
-  },
-  {
-   "id": "pissenlits_1",
-   "nom": "pissenlits",
-   "categorie": "fleur",
-   "espece": "pissenlits",
-   "biomes": [
-    "collines",
-    "plaine",
-    "riviere",
-    "transition"
-   ],
-   "plan": "decor",
-   "sprite": {
-    "feuille": "bibliotheque/fleur/pissenlits_1.png",
-    "cadre": [
-     16,
-     8
-    ],
-    "animations": {
-     "boucle": {
-      "ligne": 0,
-      "frames": 2,
-      "fps": 2
-     }
-    }
-   }
-  },
-  {
-   "id": "edelweiss_1",
-   "nom": "edelweiss",
-   "categorie": "fleur",
-   "espece": "edelweiss",
-   "biomes": [
-    "collines"
-   ],
-   "plan": "decor",
-   "sprite": {
-    "feuille": "bibliotheque/fleur/edelweiss_1.png",
-    "cadre": [
-     12,
-     8
-    ],
-    "animations": {
-     "boucle": {
-      "ligne": 0,
-      "frames": 2,
-      "fps": 2
-     }
-    }
-   }
-  },
-  {
-   "id": "lavande_1",
-   "nom": "lavande",
-   "categorie": "fleur",
-   "espece": "lavande",
-   "biomes": [
-    "collines",
-    "desert"
-   ],
-   "plan": "decor",
-   "sprite": {
-    "feuille": "bibliotheque/fleur/lavande_1.png",
-    "cadre": [
-     20,
-     12
-    ],
-    "animations": {
-     "boucle": {
-      "ligne": 0,
-      "frames": 2,
-      "fps": 2
-     }
-    }
-   }
-  },
-  {
-   "id": "lavande_2",
-   "nom": "lavande",
-   "categorie": "fleur",
-   "espece": "lavande",
-   "biomes": [
-    "collines",
-    "desert"
-   ],
-   "plan": "decor",
-   "sprite": {
-    "feuille": "bibliotheque/fleur/lavande_2.png",
-    "cadre": [
-     20,
-     12
-    ],
-    "animations": {
-     "boucle": {
-      "ligne": 0,
-      "frames": 2,
-      "fps": 2
-     }
-    }
-   }
-  },
-  {
-   "id": "orchidee_1",
-   "nom": "orchidée sauvage",
-   "categorie": "fleur",
-   "espece": "orchidee",
-   "biomes": [
-    "foret"
-   ],
-   "plan": "decor",
-   "sprite": {
-    "feuille": "bibliotheque/fleur/orchidee_1.png",
-    "cadre": [
-     12,
-     12
-    ],
-    "animations": {
-     "boucle": {
-      "ligne": 0,
-      "frames": 2,
-      "fps": 2
-     }
-    }
-   }
-  },
-  {
-   "id": "houx_1",
-   "nom": "houx",
-   "categorie": "buisson",
-   "espece": "houx",
-   "biomes": [
-    "foret"
-   ],
-   "plan": "decor",
-   "sprite": {
-    "feuille": "bibliotheque/buisson/houx_1.png",
-    "cadre": [
-     28,
-     24
-    ],
-    "animations": {
-     "boucle": {
-      "ligne": 0,
-      "frames": 2,
-      "fps": 2
-     }
-    }
-   }
-  },
-  {
-   "id": "houx_2",
-   "nom": "houx",
-   "categorie": "buisson",
-   "espece": "houx",
-   "biomes": [
-    "foret"
-   ],
-   "plan": "decor",
-   "sprite": {
-    "feuille": "bibliotheque/buisson/houx_2.png",
-    "cadre": [
-     28,
-     24
-    ],
-    "animations": {
-     "boucle": {
-      "ligne": 0,
-      "frames": 2,
-      "fps": 2
      }
     }
    }

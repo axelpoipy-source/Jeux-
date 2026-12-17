@@ -52,7 +52,13 @@ func mettre_a_jour_apparence() -> void:
 	_enfant = enfant
 	var pop: Dictionary = Donnees.population
 	var decl: Dictionary = Donnees.personnage["sprite"].duplicate(true)
-	decl["feuille"] = pop["variante_enfant"] if enfant else pop["variantes"][int(m["variante"]) % pop["variantes"].size()]
+	var v: Variant = pop["variante_enfant"] if enfant else pop["variantes"][int(m["variante"]) % pop["variantes"].size()]
+	# une variante est soit une feuille au même découpage que le personnage, soit une
+	# déclaration de sprite complète (feuille, cadre, animations) quand son découpage diffère
+	if v is Dictionary:
+		decl = v.duplicate(true)
+	else:
+		decl["feuille"] = v
 	if sprite:
 		sprite.queue_free()
 	sprite = FabriqueSprites.creer(decl)

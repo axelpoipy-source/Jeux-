@@ -65,19 +65,24 @@
       "sprite": {
         "feuille": "sprites/lapin.png",
         "cadre": [
-          16,
+          20,
           16
         ],
         "animations": {
           "idle": {
             "ligne": 0,
-            "frames": 2,
-            "fps": 2
+            "frames": 6,
+            "fps": 4
           },
           "marche": {
             "ligne": 1,
-            "frames": 2,
-            "fps": 6
+            "frames": 6,
+            "fps": 10
+          },
+          "fuite": {
+            "ligne": 2,
+            "frames": 6,
+            "fps": 14
           }
         }
       },
@@ -121,19 +126,24 @@
       "sprite": {
         "feuille": "sprites/bouquetin.png",
         "cadre": [
-          28,
-          24
+          44,
+          36
         ],
         "animations": {
           "idle": {
             "ligne": 0,
-            "frames": 4,
-            "fps": 3
+            "frames": 8,
+            "fps": 4
           },
           "marche": {
             "ligne": 1,
             "frames": 8,
             "fps": 10
+          },
+          "fuite": {
+            "ligne": 2,
+            "frames": 6,
+            "fps": 12
           }
         }
       },
@@ -233,19 +243,24 @@
       "sprite": {
         "feuille": "sprites/cheval.png",
         "cadre": [
-          32,
-          28
+          56,
+          44
         ],
         "animations": {
           "idle": {
             "ligne": 0,
-            "frames": 4,
-            "fps": 3
+            "frames": 8,
+            "fps": 4
           },
           "marche": {
             "ligne": 1,
             "frames": 8,
             "fps": 10
+          },
+          "fuite": {
+            "ligne": 2,
+            "frames": 6,
+            "fps": 12
           }
         }
       },
@@ -401,19 +416,24 @@
       "sprite": {
         "feuille": "sprites/gazelle.png",
         "cadre": [
-          28,
-          24
+          40,
+          32
         ],
         "animations": {
           "idle": {
             "ligne": 0,
-            "frames": 4,
-            "fps": 3
+            "frames": 8,
+            "fps": 4
           },
           "marche": {
             "ligne": 1,
             "frames": 8,
             "fps": 10
+          },
+          "fuite": {
+            "ligne": 2,
+            "frames": 6,
+            "fps": 12
           }
         }
       },
@@ -457,19 +477,24 @@
       "sprite": {
         "feuille": "sprites/sanglier.png",
         "cadre": [
-          28,
-          16
+          40,
+          24
         ],
         "animations": {
           "idle": {
             "ligne": 0,
-            "frames": 4,
-            "fps": 3
+            "frames": 8,
+            "fps": 4
           },
           "marche": {
             "ligne": 1,
             "frames": 8,
             "fps": 10
+          },
+          "fuite": {
+            "ligne": 2,
+            "frames": 6,
+            "fps": 12
           }
         }
       },
@@ -513,19 +538,24 @@
       "sprite": {
         "feuille": "sprites/marmotte.png",
         "cadre": [
-          16,
-          16
+          22,
+          18
         ],
         "animations": {
           "idle": {
             "ligne": 0,
-            "frames": 2,
-            "fps": 2
+            "frames": 6,
+            "fps": 4
           },
           "marche": {
             "ligne": 1,
-            "frames": 2,
-            "fps": 6
+            "frames": 6,
+            "fps": 10
+          },
+          "fuite": {
+            "ligne": 2,
+            "frames": 6,
+            "fps": 14
           }
         }
       },
@@ -569,19 +599,24 @@
       "sprite": {
         "feuille": "sprites/lievre_desert.png",
         "cadre": [
-          16,
-          16
+          22,
+          18
         ],
         "animations": {
           "idle": {
             "ligne": 0,
-            "frames": 2,
-            "fps": 2
+            "frames": 6,
+            "fps": 4
           },
           "marche": {
             "ligne": 1,
-            "frames": 2,
-            "fps": 6
+            "frames": 6,
+            "fps": 10
+          },
+          "fuite": {
+            "ligne": 2,
+            "frames": 6,
+            "fps": 14
           }
         }
       },
@@ -795,13 +830,13 @@
         "feuille": "sprites/chauve_souris.png",
         "cadre": [
           16,
-          8
+          12
         ],
         "animations": {
           "vol": {
             "ligne": 0,
-            "frames": 2,
-            "fps": 8
+            "frames": 6,
+            "fps": 14
           }
         }
       },
@@ -823,14 +858,14 @@
       "sprite": {
         "feuille": "sprites/hibou.png",
         "cadre": [
-          12,
-          16
+          16,
+          20
         ],
         "animations": {
           "guet": {
             "ligne": 0,
-            "frames": 2,
-            "fps": 0.7
+            "frames": 6,
+            "fps": 3
           }
         }
       }
@@ -843,24 +878,24 @@
       "sprite": {
         "feuille": "sprites/corbeau.png",
         "cadre": [
-          14,
-          12
+          28,
+          24
         ],
         "animations": {
           "idle": {
             "ligne": 0,
-            "frames": 2,
-            "fps": 2
+            "frames": 4,
+            "fps": 3
           },
           "marche": {
             "ligne": 1,
-            "frames": 2,
-            "fps": 6
+            "frames": 4,
+            "fps": 8
           },
           "vol": {
             "ligne": 2,
-            "frames": 2,
-            "fps": 8
+            "frames": 6,
+            "fps": 12
           }
         }
       },
@@ -890,24 +925,24 @@
       "sprite": {
         "feuille": "sprites/perdrix.png",
         "cadre": [
-          12,
-          12
+          18,
+          16
         ],
         "animations": {
           "idle": {
             "ligne": 0,
-            "frames": 2,
-            "fps": 2
+            "frames": 4,
+            "fps": 3
           },
           "marche": {
             "ligne": 1,
-            "frames": 2,
-            "fps": 6
+            "frames": 4,
+            "fps": 8
           },
           "vol": {
             "ligne": 2,
-            "frames": 2,
-            "fps": 8
+            "frames": 6,
+            "fps": 12
           }
         }
       },
@@ -937,24 +972,24 @@
       "sprite": {
         "feuille": "sprites/pigeon_ramier.png",
         "cadre": [
-          12,
-          12
+          20,
+          18
         ],
         "animations": {
           "idle": {
             "ligne": 0,
-            "frames": 2,
-            "fps": 2
+            "frames": 4,
+            "fps": 3
           },
           "marche": {
             "ligne": 1,
-            "frames": 2,
-            "fps": 6
+            "frames": 4,
+            "fps": 8
           },
           "vol": {
             "ligne": 2,
-            "frames": 2,
-            "fps": 8
+            "frames": 6,
+            "fps": 12
           }
         }
       },
@@ -984,24 +1019,24 @@
       "sprite": {
         "feuille": "sprites/outarde.png",
         "cadre": [
-          18,
-          16
+          40,
+          40
         ],
         "animations": {
           "idle": {
             "ligne": 0,
-            "frames": 2,
-            "fps": 2
+            "frames": 4,
+            "fps": 3
           },
           "marche": {
             "ligne": 1,
-            "frames": 2,
-            "fps": 6
+            "frames": 4,
+            "fps": 8
           },
           "vol": {
             "ligne": 2,
-            "frames": 2,
-            "fps": 8
+            "frames": 6,
+            "fps": 12
           }
         }
       },
@@ -1031,24 +1066,24 @@
       "sprite": {
         "feuille": "sprites/ganga.png",
         "cadre": [
-          12,
-          12
+          18,
+          16
         ],
         "animations": {
           "idle": {
             "ligne": 0,
-            "frames": 2,
-            "fps": 2
+            "frames": 4,
+            "fps": 3
           },
           "marche": {
             "ligne": 1,
-            "frames": 2,
-            "fps": 6
+            "frames": 4,
+            "fps": 8
           },
           "vol": {
             "ligne": 2,
-            "frames": 2,
-            "fps": 8
+            "frames": 6,
+            "fps": 12
           }
         }
       },
@@ -1078,24 +1113,24 @@
       "sprite": {
         "feuille": "sprites/heron.png",
         "cadre": [
-          16,
-          24
+          36,
+          40
         ],
         "animations": {
           "idle": {
             "ligne": 0,
-            "frames": 2,
-            "fps": 2
+            "frames": 4,
+            "fps": 3
           },
           "marche": {
             "ligne": 1,
-            "frames": 2,
-            "fps": 6
+            "frames": 4,
+            "fps": 8
           },
           "vol": {
             "ligne": 2,
-            "frames": 2,
-            "fps": 8
+            "frames": 6,
+            "fps": 12
           }
         }
       },
@@ -1125,24 +1160,24 @@
       "sprite": {
         "feuille": "sprites/choucas.png",
         "cadre": [
-          12,
-          12
+          20,
+          18
         ],
         "animations": {
           "idle": {
             "ligne": 0,
-            "frames": 2,
-            "fps": 2
+            "frames": 4,
+            "fps": 3
           },
           "marche": {
             "ligne": 1,
-            "frames": 2,
-            "fps": 6
+            "frames": 4,
+            "fps": 8
           },
           "vol": {
             "ligne": 2,
-            "frames": 2,
-            "fps": 8
+            "frames": 6,
+            "fps": 12
           }
         }
       },
@@ -1172,14 +1207,19 @@
       "sprite": {
         "feuille": "sprites/buse.png",
         "cadre": [
-          24,
-          12
+          32,
+          24
         ],
         "animations": {
           "vol": {
             "ligne": 0,
-            "frames": 2,
-            "fps": 1
+            "frames": 8,
+            "fps": 10
+          },
+          "plane": {
+            "ligne": 1,
+            "frames": 4,
+            "fps": 4
           }
         }
       },
@@ -1201,14 +1241,19 @@
       "sprite": {
         "feuille": "sprites/vautour.png",
         "cadre": [
-          32,
-          12
+          56,
+          48
         ],
         "animations": {
           "vol": {
             "ligne": 0,
-            "frames": 2,
-            "fps": 1
+            "frames": 8,
+            "fps": 10
+          },
+          "plane": {
+            "ligne": 1,
+            "frames": 4,
+            "fps": 4
           }
         }
       },
@@ -1330,18 +1375,23 @@
       "sprite": {
         "feuille": "sprites/ours.png",
         "cadre": [
-          40,
-          28
+          56,
+          36
         ],
         "animations": {
           "idle": {
             "ligne": 0,
-            "frames": 4,
-            "fps": 3
+            "frames": 8,
+            "fps": 4
           },
           "marche": {
             "ligne": 1,
             "frames": 8,
+            "fps": 10
+          },
+          "fuite": {
+            "ligne": 2,
+            "frames": 6,
             "fps": 12
           }
         }
@@ -1383,18 +1433,23 @@
       "sprite": {
         "feuille": "sprites/lion_cavernes.png",
         "cadre": [
-          40,
-          24
+          64,
+          36
         ],
         "animations": {
           "idle": {
             "ligne": 0,
-            "frames": 4,
-            "fps": 3
+            "frames": 8,
+            "fps": 4
           },
           "marche": {
             "ligne": 1,
             "frames": 8,
+            "fps": 10
+          },
+          "fuite": {
+            "ligne": 2,
+            "frames": 6,
             "fps": 12
           }
         }
@@ -1436,18 +1491,23 @@
       "sprite": {
         "feuille": "sprites/hyene.png",
         "cadre": [
-          32,
-          24
+          44,
+          32
         ],
         "animations": {
           "idle": {
             "ligne": 0,
-            "frames": 4,
-            "fps": 3
+            "frames": 8,
+            "fps": 4
           },
           "marche": {
             "ligne": 1,
             "frames": 8,
+            "fps": 10
+          },
+          "fuite": {
+            "ligne": 2,
+            "frames": 6,
             "fps": 12
           }
         }
@@ -1556,19 +1616,24 @@
       "sprite": {
         "feuille": "sprites/renne.png",
         "cadre": [
-          32,
-          28
+          52,
+          48
         ],
         "animations": {
           "idle": {
             "ligne": 0,
-            "frames": 4,
-            "fps": 3
+            "frames": 8,
+            "fps": 4
           },
           "marche": {
             "ligne": 1,
             "frames": 8,
             "fps": 10
+          },
+          "fuite": {
+            "ligne": 2,
+            "frames": 6,
+            "fps": 12
           }
         }
       },
@@ -1612,19 +1677,24 @@
       "sprite": {
         "feuille": "sprites/mammouth.png",
         "cadre": [
-          48,
-          40
+          96,
+          76
         ],
         "animations": {
           "idle": {
             "ligne": 0,
-            "frames": 4,
-            "fps": 3
+            "frames": 8,
+            "fps": 4
           },
           "marche": {
             "ligne": 1,
             "frames": 8,
             "fps": 10
+          },
+          "fuite": {
+            "ligne": 2,
+            "frames": 6,
+            "fps": 12
           }
         }
       },
@@ -1668,19 +1738,24 @@
       "sprite": {
         "feuille": "sprites/buffle.png",
         "cadre": [
-          40,
-          28
+          64,
+          44
         ],
         "animations": {
           "idle": {
             "ligne": 0,
-            "frames": 4,
-            "fps": 3
+            "frames": 8,
+            "fps": 4
           },
           "marche": {
             "ligne": 1,
             "frames": 8,
             "fps": 10
+          },
+          "fuite": {
+            "ligne": 2,
+            "frames": 6,
+            "fps": 12
           }
         }
       },
@@ -1725,24 +1800,24 @@
       "sprite": {
         "feuille": "sprites/goeland.png",
         "cadre": [
-          16,
-          12
+          28,
+          26
         ],
         "animations": {
           "idle": {
             "ligne": 0,
-            "frames": 2,
-            "fps": 2
+            "frames": 4,
+            "fps": 3
           },
           "marche": {
             "ligne": 1,
-            "frames": 2,
-            "fps": 6
+            "frames": 4,
+            "fps": 8
           },
           "vol": {
             "ligne": 2,
-            "frames": 2,
-            "fps": 6
+            "frames": 6,
+            "fps": 12
           }
         }
       },
