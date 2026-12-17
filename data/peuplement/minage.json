@@ -154,6 +154,46 @@
         "toundra"
       ],
       "commentaire": "Bois tombés des rennes."
+    },
+    {
+      "biomes": [
+        "montagne"
+      ],
+      "type": "sol",
+      "tag": "decoratif",
+      "grappe": [
+        1,
+        1
+      ],
+      "etalement_px": 0,
+      "objets": [
+        {
+          "id": "flanc_rocheux",
+          "poids": 1
+        }
+      ],
+      "chance": 0.5,
+      "commentaire": "Flancs de montagne à exploiter."
+    },
+    {
+      "biomes": [
+        "montagne"
+      ],
+      "type": "sol",
+      "tag": "interactif",
+      "grappe": [
+        0,
+        1
+      ],
+      "etalement_px": 60,
+      "objets": [
+        {
+          "id": "bloc_rocher",
+          "poids": 1
+        }
+      ],
+      "chance": 0.4,
+      "commentaire": "Éboulis et gros blocs tombés des sommets."
     }
   ]
 }
