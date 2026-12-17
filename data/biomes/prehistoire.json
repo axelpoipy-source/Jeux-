@@ -137,10 +137,7 @@
       "lit": {
         "type": "lac",
         "traversee": "bateau",
-        "embarcations": [
-          "radeau",
-          "pirogue"
-        ],
+        "embarcations": ["radeau", "pirogue"],
         "centre_px": 240,
         "largeur_px": 440,
         "profondeur_px": 34,
@@ -160,7 +157,7 @@
     "ver_chance": 0.035,
     "caillou_chance": 0.06,
     "galerie_chance": 0.006,
-    "taupe_dans_galerie": 0.5,
+    "taupe_dans_galerie": 0.7,
     "biomes_sans_taupe": ["desert", "savane", "cote", "toundra", "montagne", "ocean", "lac"],
     "couleurs": {
       "ver": "fruit_2",
@@ -171,7 +168,37 @@
       "taupe_clair": "pierre_1",
       "museau": "fruit_2",
       "caillou": "pierre_1",
-      "caillou_clair": "pierre_2"
+      "caillou_clair": "pierre_2",
+      "nid": "vegetation_3",
+      "nid_sec": "sable_2"
+    },
+    "galerie": {
+      "note": "Chaque galerie est tirée au hasard (graine + position) : nombre de taupinières, profondeur, longueur et ondulation du tunnel, branches qui montent ou descendent, chambres (nid tapissé d'herbe sèche, réserve de vers, cul-de-sac), deuxième étage. Deux galeries ne se ressemblent jamais.",
+      "taupinieres": [1, 4],
+      "profondeur": [7, 30],
+      "longueur": [18, 80],
+      "branches": [0, 4],
+      "longueur_branche": [6, 26],
+      "chambres": [1, 3],
+      "etage_chance": 0.35
+    },
+    "taupe": {
+      "note": "La taupe vit dans sa galerie : elle la parcourt (en s'arrêtant pour fouiller), dort roulée en boule dans le nid ou reste immobile, le museau qui frémit. Durées en secondes.",
+      "vitesse": 4.0,
+      "etats": {
+        "deplacer": {
+          "poids": 5,
+          "duree": [3.0, 9.0]
+        },
+        "dormir": {
+          "poids": 3,
+          "duree": [8.0, 25.0]
+        },
+        "immobile": {
+          "poids": 2,
+          "duree": [2.0, 6.0]
+        }
+      }
     }
   },
   "couleurs_sol": {
