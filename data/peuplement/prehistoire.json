@@ -1,18 +1,372 @@
 {
   "regles": [
-    {"biomes": ["plaine", "transition"], "type": "sol", "tag": "interactif", "grappe": [1, 3], "etalement_px": 56,
-     "objets": [{"id": "silex_sol", "poids": 3}, {"id": "branches_sol", "poids": 4}, {"id": "buisson_baies", "poids": 2}, {"id": "arbre", "poids": 3}, {"id": "lapin", "poids": 1}]},
-    {"biomes": ["collines"], "type": "sol", "tag": "interactif", "grappe": [1, 2], "etalement_px": 56,
-     "objets": [{"id": "silex_sol", "poids": 4}, {"id": "arbre", "poids": 3}, {"id": "branches_sol", "poids": 2}, {"id": "lapin", "poids": 1}]},
-    {"biomes": ["plaine", "transition", "collines"], "type": "sol", "tag": "decoratif", "grappe": [1, 2], "etalement_px": 40,
-     "objets": [{"id": "rocher", "poids": 2}, {"id": "fleurs", "poids": 3}]},
-    {"biomes": ["collines"], "type": "crete", "tag": "decoratif", "grappe": [1, 1], "etalement_px": 0,
-     "objets": [{"id": "rocher", "poids": 1}]},
-    {"biomes": ["collines"], "type": "falaise", "tag": "exploration", "grappe": [1, 1], "etalement_px": 0,
-     "objets": [{"id": "rocher", "poids": 1}]},
-    {"biomes": ["riviere"], "type": "berge", "tag": "interactif", "grappe": [1, 1], "etalement_px": 0,
-     "objets": [{"id": "point_eau", "poids": 1}]},
-    {"biomes": ["riviere"], "type": "berge", "tag": "decoratif", "grappe": [2, 3], "etalement_px": 24,
-     "objets": [{"id": "roseaux", "poids": 1}]}
+    {
+      "biomes": [
+        "plaine",
+        "transition"
+      ],
+      "type": "sol",
+      "tag": "interactif",
+      "grappe": [
+        1,
+        3
+      ],
+      "etalement_px": 56,
+      "objets": [
+        {
+          "id": "silex_sol",
+          "poids": 3
+        },
+        {
+          "id": "branches_sol",
+          "poids": 4
+        },
+        {
+          "id": "buisson_baies",
+          "poids": 2
+        },
+        {
+          "id": "arbre",
+          "poids": 3
+        },
+        {
+          "id": "lapin",
+          "poids": 1
+        }
+      ]
+    },
+    {
+      "biomes": [
+        "collines"
+      ],
+      "type": "sol",
+      "tag": "interactif",
+      "grappe": [
+        1,
+        2
+      ],
+      "etalement_px": 56,
+      "objets": [
+        {
+          "id": "silex_sol",
+          "poids": 4
+        },
+        {
+          "id": "arbre",
+          "poids": 3
+        },
+        {
+          "id": "branches_sol",
+          "poids": 2
+        },
+        {
+          "id": "lapin",
+          "poids": 1
+        }
+      ]
+    },
+    {
+      "biomes": [
+        "plaine",
+        "transition",
+        "collines"
+      ],
+      "type": "sol",
+      "tag": "decoratif",
+      "grappe": [
+        1,
+        2
+      ],
+      "etalement_px": 40,
+      "objets": [
+        {
+          "id": "rocher",
+          "poids": 2
+        },
+        {
+          "id": "fleurs",
+          "poids": 3
+        }
+      ]
+    },
+    {
+      "biomes": [
+        "collines"
+      ],
+      "type": "crete",
+      "tag": "decoratif",
+      "grappe": [
+        1,
+        1
+      ],
+      "etalement_px": 0,
+      "objets": [
+        {
+          "id": "rocher",
+          "poids": 1
+        }
+      ]
+    },
+    {
+      "biomes": [
+        "collines"
+      ],
+      "type": "falaise",
+      "tag": "exploration",
+      "grappe": [
+        1,
+        1
+      ],
+      "etalement_px": 0,
+      "objets": [
+        {
+          "id": "rocher",
+          "poids": 1
+        }
+      ]
+    },
+    {
+      "biomes": [
+        "riviere"
+      ],
+      "type": "berge",
+      "tag": "interactif",
+      "grappe": [
+        1,
+        1
+      ],
+      "etalement_px": 0,
+      "objets": [
+        {
+          "id": "point_eau",
+          "poids": 1
+        }
+      ]
+    },
+    {
+      "biomes": [
+        "riviere"
+      ],
+      "type": "berge",
+      "tag": "decoratif",
+      "grappe": [
+        2,
+        3
+      ],
+      "etalement_px": 24,
+      "objets": [
+        {
+          "id": "roseaux",
+          "poids": 1
+        }
+      ]
+    },
+    {
+      "biomes": [
+        "plaine",
+        "transition"
+      ],
+      "type": "sol",
+      "tag": "decoratif",
+      "grappe": [
+        2,
+        4
+      ],
+      "etalement_px": 60,
+      "objets": [
+        {
+          "id": "hautes_herbes",
+          "poids": 4
+        },
+        {
+          "id": "fleurs",
+          "poids": 2
+        }
+      ]
+    },
+    {
+      "biomes": [
+        "desert",
+        "transition"
+      ],
+      "type": "sable",
+      "tag": "interactif",
+      "grappe": [
+        1,
+        3
+      ],
+      "etalement_px": 64,
+      "objets": [
+        {
+          "id": "silex_sol",
+          "poids": 5
+        },
+        {
+          "id": "acacia",
+          "poids": 2
+        },
+        {
+          "id": "branches_sol",
+          "poids": 2
+        }
+      ]
+    },
+    {
+      "biomes": [
+        "desert",
+        "transition"
+      ],
+      "type": "sable",
+      "tag": "decoratif",
+      "grappe": [
+        1,
+        3
+      ],
+      "etalement_px": 64,
+      "objets": [
+        {
+          "id": "buisson_sec",
+          "poids": 3
+        },
+        {
+          "id": "os_blanchi",
+          "poids": 1
+        },
+        {
+          "id": "rocher",
+          "poids": 2
+        }
+      ]
+    },
+    {
+      "biomes": [
+        "foret",
+        "transition"
+      ],
+      "type": "sous_bois",
+      "tag": "interactif",
+      "grappe": [
+        2,
+        3
+      ],
+      "etalement_px": 56,
+      "objets": [
+        {
+          "id": "arbre_foret",
+          "poids": 4
+        },
+        {
+          "id": "arbre",
+          "poids": 2
+        },
+        {
+          "id": "buisson_baies",
+          "poids": 3
+        },
+        {
+          "id": "branches_sol",
+          "poids": 3
+        },
+        {
+          "id": "lapin",
+          "poids": 1
+        }
+      ]
+    },
+    {
+      "biomes": [
+        "foret",
+        "transition"
+      ],
+      "type": "sous_bois",
+      "tag": "decoratif",
+      "grappe": [
+        3,
+        5
+      ],
+      "etalement_px": 60,
+      "objets": [
+        {
+          "id": "fougere",
+          "poids": 4
+        },
+        {
+          "id": "champignons",
+          "poids": 2
+        }
+      ]
+    }
+  ],
+  "cadrage": [
+    {
+      "biomes": [
+        "plaine",
+        "transition",
+        "collines"
+      ],
+      "nombre": [
+        0,
+        2
+      ],
+      "objets": [
+        {
+          "id": "cadrage_herbes",
+          "poids": 4
+        },
+        {
+          "id": "cadrage_rocher",
+          "poids": 1
+        }
+      ]
+    },
+    {
+      "biomes": [
+        "foret"
+      ],
+      "nombre": [
+        2,
+        3
+      ],
+      "objets": [
+        {
+          "id": "cadrage_feuillage",
+          "poids": 3
+        },
+        {
+          "id": "cadrage_herbes",
+          "poids": 2
+        }
+      ]
+    },
+    {
+      "biomes": [
+        "desert"
+      ],
+      "nombre": [
+        0,
+        1
+      ],
+      "objets": [
+        {
+          "id": "cadrage_rocher",
+          "poids": 1
+        }
+      ]
+    },
+    {
+      "biomes": [
+        "riviere"
+      ],
+      "nombre": [
+        1,
+        2
+      ],
+      "objets": [
+        {
+          "id": "cadrage_herbes",
+          "poids": 1
+        }
+      ]
+    }
   ]
 }

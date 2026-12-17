@@ -25,6 +25,24 @@
         "profondeur_px": 12,
         "niveau_eau_px": 7
       }
+    },
+    "desert": {
+      "amplitude_px": 10,
+      "couleurs_sol": {
+        "herbe_claire": "sable_3",
+        "herbe": "sable_2",
+        "terre": "sable_1",
+        "terre_profonde": "terre_2"
+      }
+    },
+    "foret": {
+      "amplitude_px": 7,
+      "couleurs_sol": {
+        "herbe_claire": "vegetation_2",
+        "herbe": "vegetation_1",
+        "terre": "terre_1",
+        "terre_profonde": "nuit_2"
+      }
     }
   },
   "couleurs_sol": {

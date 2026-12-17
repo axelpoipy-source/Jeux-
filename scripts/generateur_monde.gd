@@ -222,6 +222,15 @@ static func _peupler(rng: RandomNumberGenerator, monde: Dictionary, d: Node) -> 
 	for k in objets.size():
 		objets[k]["index"] = k
 	monde["objets"] = objets
+	# premier plan de cadrage : silhouettes devant le jeu, sans logique
+	var cadre := []
+	for i in seq.size():
+		var biome: String = d.segments_par_id[seq[i]]["biome"]
+		for r in d.cadrage:
+			if biome in r["biomes"]:
+				for k in rng.randi_range(int(r["nombre"][0]), int(r["nombre"][1])):
+					cadre.append({"id": _tirer(rng, r["objets"]), "x": i * 480 + rng.randi_range(0, 479)})
+	monde["cadrage"] = cadre
 
 
 static func _compter(objets: Array, id: String, depart: int, rayon: int) -> int:

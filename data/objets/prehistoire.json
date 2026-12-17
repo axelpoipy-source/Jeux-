@@ -318,6 +318,226 @@
       "epuisement": {
         "apres_usages": 1
       }
+    },
+    {
+      "id": "acacia",
+      "nom": "acacia",
+      "plan": "jeu",
+      "sprite": {
+        "feuille": "sprites/acacia.png",
+        "cadre": [
+          64,
+          56
+        ],
+        "animations": {
+          "boucle": {
+            "ligne": 0,
+            "frames": 2,
+            "fps": 1
+          }
+        }
+      },
+      "action": "abattre",
+      "libelle_action": "Abattre l'acacia",
+      "duree_usage": 4.0,
+      "requiert": {
+        "debloque": "abattre",
+        "message": "Il faudrait un outil tranchant."
+      },
+      "ressource": {
+        "bois": 3
+      },
+      "evenement": "arbre_abattu",
+      "epuisement": {
+        "apres_usages": 1,
+        "trace": "souche"
+      }
+    },
+    {
+      "id": "arbre_foret",
+      "nom": "grand arbre",
+      "plan": "jeu",
+      "sprite": {
+        "feuille": "sprites/arbre_foret.png",
+        "cadre": [
+          64,
+          80
+        ],
+        "animations": {
+          "boucle": {
+            "ligne": 0,
+            "frames": 2,
+            "fps": 1
+          }
+        }
+      },
+      "action": "abattre",
+      "libelle_action": "Abattre le grand arbre",
+      "duree_usage": 6.0,
+      "requiert": {
+        "debloque": "abattre",
+        "message": "Il faudrait un outil tranchant."
+      },
+      "ressource": {
+        "bois": 7
+      },
+      "evenement": "arbre_abattu",
+      "epuisement": {
+        "apres_usages": 1,
+        "trace": "souche"
+      }
+    },
+    {
+      "id": "fougere",
+      "nom": "fougère",
+      "plan": "decor",
+      "sprite": {
+        "feuille": "props/fougere.png",
+        "cadre": [
+          24,
+          16
+        ],
+        "animations": {
+          "boucle": {
+            "ligne": 0,
+            "frames": 2,
+            "fps": 2
+          }
+        }
+      }
+    },
+    {
+      "id": "champignons",
+      "nom": "champignons",
+      "plan": "decor",
+      "sprite": {
+        "feuille": "props/champignons.png",
+        "cadre": [
+          16,
+          8
+        ],
+        "animations": {
+          "statique": {
+            "ligne": 0,
+            "frames": 1,
+            "fps": 1
+          }
+        }
+      }
+    },
+    {
+      "id": "hautes_herbes",
+      "nom": "hautes herbes",
+      "plan": "decor",
+      "sprite": {
+        "feuille": "props/hautes_herbes.png",
+        "cadre": [
+          32,
+          16
+        ],
+        "animations": {
+          "boucle": {
+            "ligne": 0,
+            "frames": 2,
+            "fps": 2
+          }
+        }
+      }
+    },
+    {
+      "id": "buisson_sec",
+      "nom": "buisson sec",
+      "plan": "decor",
+      "sprite": {
+        "feuille": "props/buisson_sec.png",
+        "cadre": [
+          24,
+          12
+        ],
+        "animations": {
+          "statique": {
+            "ligne": 0,
+            "frames": 1,
+            "fps": 1
+          }
+        }
+      }
+    },
+    {
+      "id": "os_blanchi",
+      "nom": "os blanchi",
+      "plan": "decor",
+      "sprite": {
+        "feuille": "props/os_blanchi.png",
+        "cadre": [
+          16,
+          8
+        ],
+        "animations": {
+          "statique": {
+            "ligne": 0,
+            "frames": 1,
+            "fps": 1
+          }
+        }
+      }
+    },
+    {
+      "id": "cadrage_herbes",
+      "nom": "herbes",
+      "plan": "cadrage",
+      "sprite": {
+        "feuille": "props/cadrage_herbes.png",
+        "cadre": [
+          64,
+          48
+        ],
+        "animations": {
+          "boucle": {
+            "ligne": 0,
+            "frames": 2,
+            "fps": 2
+          }
+        }
+      }
+    },
+    {
+      "id": "cadrage_feuillage",
+      "nom": "feuillage",
+      "plan": "cadrage",
+      "sprite": {
+        "feuille": "props/cadrage_feuillage.png",
+        "cadre": [
+          96,
+          64
+        ],
+        "animations": {
+          "statique": {
+            "ligne": 0,
+            "frames": 1,
+            "fps": 1
+          }
+        }
+      }
+    },
+    {
+      "id": "cadrage_rocher",
+      "nom": "rocher",
+      "plan": "cadrage",
+      "sprite": {
+        "feuille": "props/cadrage_rocher.png",
+        "cadre": [
+          48,
+          24
+        ],
+        "animations": {
+          "statique": {
+            "ligne": 0,
+            "frames": 1,
+            "fps": 1
+          }
+        }
+      }
     }
   ],
   "personnage": {

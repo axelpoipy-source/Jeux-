@@ -18,6 +18,7 @@ var fonds: Dictionary = {}            # ciel, couches, brume
 var biomes: Dictionary = {}
 var generation: Dictionary = {}
 var peuplement: Array = []
+var cadrage: Array = []
 var traces: Dictionary = {}
 var besoins: Array = []
 var population: Dictionary = {}
@@ -73,8 +74,10 @@ func charger() -> void:
 	biomes = _lire(RACINE + "biomes/prehistoire.json")
 	generation = _lire(RACINE + "monde/generation.json")
 	peuplement.clear()
+	cadrage.clear()
 	for d in _lire_dossier("peuplement"):
 		peuplement.append_array(d.get("regles", []))
+		cadrage.append_array(d.get("cadrage", []))
 	traces.clear()
 	for d in _lire_dossier("traces"):
 		traces.merge(d.get("traces", {}))

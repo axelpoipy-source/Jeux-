@@ -59,6 +59,8 @@ func construire(d: Dictionary) -> void:
 	_eau.draw.connect(_dessiner_eau)
 	add_child(_eau)
 
+	_construire_cadrage()
+
 	for o in d["objets"]:
 		var def: Dictionary = Donnees.objets.get(o["id"], {})
 		if def.is_empty():
@@ -123,6 +125,23 @@ func _construire_fonds() -> void:
 	add_child(milieu)
 
 
+func _construire_cadrage() -> void:
+	# Le premier plan défile plus vite que le jeu : un élément posé en x*s passe devant le joueur
+	# quand la caméra est en x.
+	var s: float = Donnees.fonds.get("couches", {}).get("cadrage", {}).get("defilement", 1.25)
+	var p := Parallax2D.new()
+	p.scroll_scale = Vector2(s, 1)
+	p.z_index = 8
+	for c in desc.get("cadrage", []):
+		var def: Dictionary = Donnees.objets.get(c["id"], {})
+		if def.is_empty():
+			continue
+		var sp := FabriqueSprites.creer(def["sprite"])
+		sp.position = Vector2(round(float(c["x"]) * s), 272)
+		p.add_child(sp)
+	add_child(p)
+
+
 func hauteur_sol(x: float) -> float:
 	return GenerateurMonde.hauteur_a(desc, x)
 
@@ -130,12 +149,14 @@ func hauteur_sol(x: float) -> float:
 func _dessiner_sol() -> void:
 	var hs: Array = desc["hauteurs"]
 	var pas: int = desc["pas_colonne"]
-	var cs: Dictionary = Donnees.biomes["couleurs_sol"]
-	var herbe_claire := Donnees.couleur(cs["herbe_claire"])
-	var herbe := Donnees.couleur(cs["herbe"])
-	var terre := Donnees.couleur(cs["terre"])
-	var profonde := Donnees.couleur(cs["terre_profonde"])
+	var par_seg := 480 / pas
 	for c in hs.size() - 1:
+		var biome: String = Donnees.segments_par_id[desc["segments"][min(c / par_seg, desc["segments"].size() - 1)]]["biome"]
+		var cs: Dictionary = Donnees.biomes["biomes"][biome].get("couleurs_sol", Donnees.biomes["couleurs_sol"])
+		var herbe_claire := Donnees.couleur(cs["herbe_claire"])
+		var herbe := Donnees.couleur(cs["herbe"])
+		var terre := Donnees.couleur(cs["terre"])
+		var profonde := Donnees.couleur(cs["terre_profonde"])
 		var x0 := float(c * pas)
 		var x1 := float((c + 1) * pas)
 		var y0 := float(hs[c])
