@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Dessine les assets du minage : gros blocs de pierre, bloc de craie à silex, flanc rocheux,
-bois de cerf tombé, éboulis, front de taille et pictogramme de la branche « Mines ».
+bois de cerf tombé, tessons, éboulis, front de taille et pictogramme de la branche « Mines ».
 
 Chaque roche existe en plusieurs veines (stérile, minerai pauvre, minerai riche) et en plusieurs
 étapes d'épuisement : une ligne de la feuille par veine, une colonne par étape. Les noms des
@@ -126,31 +126,29 @@ def masque(img, hauts, W, H, ox, oy, dessin):
 
 
 def veines_ocre(rng, W, H, riche):
-    """Veines d'oxyde de fer : bandes sinueuses (riche) ou mouchetures éparses (pauvre).
-    Renvoie {(x, y): couleur} dans le repère du cadre, identique pour toutes les étapes."""
+    """Veines d'oxyde de fer, discrètes : un mince filet rouille interrompu qui suit le pendage
+    (riche), ou quelques taches éparses (pauvre). Renvoie {(x, y): couleur}, identique pour
+    toutes les étapes."""
     pts = {}
     if riche:
-        for k in range(rng.randint(2, 3)):
-            y = rng.uniform(H * 0.35, H * 0.85)
-            ep = rng.choice((1, 2))
+        for k in range(2):
+            y = rng.uniform(H * 0.4, H * 0.85)
             br = bruit_1d(rng, 3)
+            pente = 0.12 * (1 if k % 2 else -1)
             for x in range(W):
-                yy = int(round(y + 2.2 * br(x / W) + (x - W / 2) * 0.12 * (1 if k % 2 else -1)))
-                for e in range(ep + 1):
-                    pts[(x, yy + e)] = "fruit_1"
-                pts[(x, yy - 1)] = pts.get((x, yy - 1), "fruit_2")
-            # renflements : la veine s'épaissit par endroits
+                if rng.random() < 0.35:         # filet interrompu
+                    continue
+                yy = int(round(y + 1.8 * br(x / W) + (x - W / 2) * pente))
+                pts[(x, yy)] = "fruit_1" if rng.random() < 0.55 else "terre_2"
+            # quelques épaississements
             for _ in range(2):
-                xb = rng.randint(2, W - 3)
-                yb = int(round(y + 2.2 * br(xb / W) + (xb - W / 2) * 0.12 * (1 if k % 2 else -1)))
-                for dx in (-1, 0, 1):
-                    pts[(xb + dx, yb + ep + 1)] = "fruit_1"
+                xb = rng.randint(3, W - 4)
+                yb = int(round(y + 1.8 * br(xb / W) + (xb - W / 2) * pente))
+                pts[(xb, yb + 1)] = "fruit_1"
     else:
-        for _ in range(rng.randint(7, 10)):
-            x, y = rng.randint(2, W - 3), rng.randint(int(H * 0.3), H - 3)
-            pts[(x, y)] = "fruit_1"
-            if rng.random() < 0.4:
-                pts[(x + 1, y)] = "terre_3"
+        for _ in range(rng.randint(4, 6)):
+            x, y = rng.randint(2, W - 3), rng.randint(int(H * 0.35), H - 3)
+            pts[(x, y)] = "terre_2" if rng.random() < 0.5 else "fruit_1"
     return pts
 
 
@@ -159,10 +157,10 @@ def nodules_silex(rng, W, H, riche, cortex="sable_2"):
     pts = {}
     lits = [rng.uniform(H * 0.4, H * 0.55), rng.uniform(H * 0.68, H * 0.82)] if riche else [rng.uniform(H * 0.5, H * 0.75)]
     for y in lits:
-        n = rng.randint(3, 4) if riche else rng.randint(1, 2)
+        n = rng.randint(2, 3) if riche else 1
         for i in range(n):
             x = int((i + 0.5) * W / n + rng.uniform(-2, 2))
-            l, h = (rng.randint(3, 5), 2) if riche else (rng.randint(2, 3), 2)
+            l, h = (rng.randint(2, 4), 1) if riche else (2, 1)
             yy = int(y + rng.uniform(-1.5, 1.5))
             for dx in range(-1, l + 1):
                 for dy in range(-1, h + 1):
@@ -175,132 +173,207 @@ def nodules_silex(rng, W, H, riche, cortex="sable_2"):
     return pts
 
 
+def veines_malachite(rng, W, H, riche):
+    """Malachite, discrète : petites taches vert-bleu en grappe le long d'une fissure (riche),
+    ou quelques points isolés (pauvre)."""
+    pts = {}
+    if riche:
+        x, y = rng.randint(6, int(W * 0.4)), rng.randint(int(H * 0.4), int(H * 0.6))
+        for _ in range(9):
+            pts[(x, y)] = "eau_1" if rng.random() < 0.5 else "vegetation_3"
+            if rng.random() < 0.4:
+                pts[(x, y - 1)] = "vegetation_3"
+            x += rng.randint(1, 3)
+            y += rng.choice((0, 1, 1, 2))
+    else:
+        for _ in range(rng.randint(3, 5)):
+            x, y = rng.randint(2, int(W * 0.6)), rng.randint(int(H * 0.35), H - 3)
+            pts[(x, y)] = "eau_1" if rng.random() < 0.5 else "vegetation_3"
+    return pts
+
+
 # ---------------------------------------------------------------- blocs
-def feuille_bloc(fichier, W, H, lignes, etapes, tons, graine, strates=None, mousse=True, aplati=0.0):
-    """lignes : liste de (nom, fonction_veines(rng) ou None). Une ligne par veine."""
-    img = nouvelle(W * etapes, H * len(lignes))
-    for li, (nom, veines) in enumerate(lignes):
-        rng = random.Random(graine + 31 * li)
-        base = silhouette_bloc(W, H, rng, aplati)
-        pts = veines(rng) if veines else {}
-        mousse_pts = []
-        if mousse:
-            xs = [x for x in range(W) if base[x] < H]
-            for _ in range(rng.randint(3, 5)):
-                x = rng.randint(xs[0] + 1, xs[0] + len(xs) // 2)
-                mousse_pts.append(x)
-        for e in range(etapes):
-            ox, oy = e * W, li * H
-            r2 = random.Random(graine + 7 * e + 31 * li)
-            hauts, frais = ecorner(base, e, etapes, W, H, r2)
-            colorier_roche(img, hauts, frais, W, H, ox, oy, tons, strates, random.Random(graine + li))
-            masque(img, hauts, W, H, ox, oy, lambda x, y: pts.get((x, y)))
-            # veine mise à nu sur la taille fraîche : on voit le minerai affleurer
-            for x in frais:
-                c = pts.get((x, hauts[x] + 1)) or pts.get((x, hauts[x] + 2))
-                if c:
-                    px(img, x, hauts[x], c, ox, oy)
-            # mousse et lichens sur le sommet ombragé, arrachés là où l'on a taillé
-            for x in mousse_pts:
-                if x not in frais:
-                    px(img, x, hauts[x], "vegetation_2", ox, oy)
-                    px(img, x + 1, hauts[x + 1], "vegetation_3", ox, oy)
-            # éclats tombés au pied, de plus en plus nombreux
-            for k in range(e * 2):
-                x = W - 3 - r2.randint(0, W // 3)
-                px(img, x, H - 1, tons[1], ox, oy)
-            contour(img, ox, oy, W, H)
-    sauver(img, fichier)
-
-
-def blocs():
-    pierre = ["ciel_4", "pierre_2", "pierre_1", "terre_1", "nuit_2"]
-    lignes = [
-        ("sterile", None),
-        ("ocre_pauvre", lambda r: veines_ocre(r, 32, 24, False)),
-        ("ocre_riche", lambda r: veines_ocre(r, 32, 24, True)),
-    ]
-    feuille_bloc("sprites/bloc_rocher.png", 32, 24, lignes, 3, pierre, 5100, strates=(0.25, 6))
-    craie = ["ciel_4", "ciel_4", "sable_3", "terre_4", "sable_1"]
-    lignes = [
-        ("sterile", None),
-        ("silex_pauvre", lambda r: nodules_silex(r, 32, 20, False)),
-        ("silex_riche", lambda r: nodules_silex(r, 32, 20, True)),
-    ]
-    feuille_bloc("sprites/bloc_craie.png", 32, 20, lignes, 3, craie, 5200, mousse=True, aplati=-0.35)
-
-
-# ---------------------------------------------------------------- flanc de montagne
-def profil_flanc(W, H, rng):
-    """Éperon rocheux qui sort de la pente : haut à gauche, il descend par ressauts vers la droite."""
+def silhouette(forme, W, H, rng, aplati=0.0):
+    """Hauts de colonnes selon la forme : dome (bloc arrondi), dalle (pierre plate), pilier
+    (haut et étroit), anguleux (arêtes vives), flanc (éperon qui descend à droite),
+    falaise (paroi raide), banc (talus bas et long)."""
+    if forme == "dome":
+        return silhouette_bloc(W, H, rng, aplati)
+    if forme == "dalle":
+        base = silhouette_bloc(W, H, rng, -0.55)
+        plafond = int(H * 0.45)
+        return [max(h, plafond + (1 if (x // 5) % 3 == 0 else 0)) if h < H else h for x, h in enumerate(base)]
+    if forme == "pilier":
+        base = silhouette_bloc(W, H, rng, -0.45)
+        return [h if h >= H else max(1, h - (2 if x < W // 2 else 0)) for x, h in enumerate(base)]
+    if forme == "anguleux":
+        n = rng.randint(4, 6)
+        sommets = [(0, H - 2)] + sorted((rng.randint(3, W - 4), rng.randint(2, int(H * 0.3))) for _ in range(n)) + [(W - 1, H - 2)]
+        hauts = []
+        for x in range(W):
+            for (xa, ya), (xb, yb) in zip(sommets, sommets[1:]):
+                if xa <= x <= xb:
+                    t = 0 if xb == xa else (x - xa) / (xb - xa)
+                    hauts.append(int(round(ya + (yb - ya) * t)))
+                    break
+        hauts[0] = hauts[-1] = H
+        return hauts
     br = bruit_1d(rng, 5)
     hauts = []
     for x in range(W):
         t = x / (W - 1)
-        if t < 0.08:
-            h = (H - 2) * (t / 0.08) * 0.75
-        else:
-            h = (H - 2) * (0.95 - 0.55 * t ** 1.4)
+        if forme == "falaise":
+            h = (H - 2) * (min(1.0, t / 0.05) * (0.98 - 0.7 * max(0.0, t - 0.45) ** 1.1)) if t > 0 else 1
+        elif forme == "banc":
+            h = (H - 2) * (min(1.0, t / 0.15) * (0.8 - 0.35 * t))
+        else:  # flanc
+            h = (H - 2) * ((t / 0.08) * 0.75 if t < 0.08 else (0.95 - 0.55 * t ** 1.4))
         h *= 0.9 + 0.08 * br(t)
-        # ressauts : petits replats où pousse l'herbe
-        h = h - (h % 4) * 0.6
+        h = h - (h % 4) * 0.6        # ressauts où pousse l'herbe
         hauts.append(int(round(H - 1 - max(1, h))))
     return hauts
 
 
-def feuille_flanc():
-    W, H, etapes = 64, 48, 4
-    lignes = [
-        ("sterile", None),
-        ("ocre_pauvre", lambda r: veines_ocre(r, W, H, False)),
-        ("ocre_riche", lambda r: veines_ocre(r, W, H, True)),
-        ("silex_pauvre", lambda r: nodules_silex(r, W, H, False, "pierre_2")),
-        ("silex_riche", lambda r: nodules_silex(r, W, H, True, "pierre_2")),
-    ]
-    tons = ["ciel_4", "pierre_2", "pierre_1", "terre_1", "nuit_2"]
+def texture(img, hauts, W, H, ox, oy, tons, motif, rng):
+    """Grain propre à chaque pierre, posé sur l'ombrage : mouchetures du granite, prismes du
+    basalte, litage du grès, cupules du calcaire, fentes de gel de la craie."""
+    lum, clair, moyen, sombre, sol = tons
+    if motif == "mouchete":
+        for _ in range(W * H // 14):
+            x, y = rng.randrange(W), rng.randrange(H)
+            if hauts[x] + 1 < y < H - 2:
+                px(img, x, y, rng.choice((sombre, clair, moyen)), ox, oy)
+    elif motif == "prismes":
+        for x in range(2, W - 1, 5):
+            for y in range(hauts[x] + 2, H - 1):
+                if (y // 3) % 4 != 3:
+                    px(img, x, y, sombre, ox, oy)
+                if y % 6 == 0:
+                    px(img, x + 1, y, clair, ox, oy)
+    elif motif == "litage":
+        for y in range(2, H - 1, 3):
+            for x in range(W):
+                if hauts[x] + 1 < y and (x + y) % 9 != 0:
+                    px(img, x, y, sombre if y % 2 else moyen, ox, oy)
+    elif motif == "cupules":
+        for _ in range(W * H // 40):
+            x, y = rng.randrange(1, W - 2), rng.randrange(H)
+            if hauts[x] + 2 < y < H - 2:
+                px(img, x, y, sombre, ox, oy)
+                px(img, x + 1, y - 1, lum, ox, oy)
+    elif motif == "gel":
+        for _ in range(3):
+            x = rng.randrange(3, W - 3)
+            y = hauts[x] + 1
+            for _ in range(rng.randint(2, 5)):
+                if hauts[x] < y < H - 1:
+                    px(img, x, y, sombre, ox, oy)
+                y += 1
+                x += rng.choice((0, 1))
+
+
+def feuille_roche(fichier, style, lignes, etapes, graine):
+    """Une roche : style = {W, H, forme, tons, motif, strates, mousse, aplati, touffes}.
+    Une ligne par veine, une colonne par étape d'épuisement. Renvoie l'image d'origine (première
+    case) pour le contrôle anti-doublons."""
+    W, H = style["W"], style["H"]
+    tons = style["tons"]
     img = nouvelle(W * etapes, H * len(lignes))
     for li, (nom, veines) in enumerate(lignes):
-        rng = random.Random(6100 + 17 * li)
-        base = profil_flanc(W, H, rng)
-        pts = veines(rng) if veines else {}
-        # pour les veines riches du flanc, on double la densité vers le bas (le filon s'enfonce)
-        touffes = [rng.randint(4, W - 6) for _ in range(5)]
+        rng = random.Random(graine)          # même forme pour toutes les veines d'une roche
+        base = silhouette(style["forme"], W, H, rng, style.get("aplati", 0.0))
+        pts = veines(random.Random(graine + 31 * li), W, H) if veines else {}
+        xs = [x for x in range(W) if base[x] < H]
+        vert = [rng.randint(xs[0] + 1, xs[-1] - 1) for _ in range(style.get("touffes", 0))]
         for e in range(etapes):
             ox, oy = e * W, li * H
-            hauts, frais = ecorner(base, e, etapes, W, H, random.Random(e))
-            colorier_roche(img, hauts, frais, W, H, ox, oy, tons, strates=(0.5, 7), rng=random.Random(6100 + li))
+            r2 = random.Random(graine + 7 * e)
+            hauts, frais = ecorner(base, e, etapes, W, H, r2)
+            colorier_roche(img, hauts, frais, W, H, ox, oy, tons, style.get("strates"), random.Random(graine))
+            texture(img, hauts, W, H, ox, oy, tons, style.get("motif"), random.Random(graine + 3))
             masque(img, hauts, W, H, ox, oy, lambda x, y: pts.get((x, y)))
             for x in frais:
                 c = pts.get((x, hauts[x] + 1)) or pts.get((x, hauts[x] + 2))
                 if c:
                     px(img, x, hauts[x], c, ox, oy)
-            # herbe et petits buissons accrochés aux replats
-            for x in touffes:
-                if x in frais:
+            # mousse, lichens ou herbe accrochés au sommet, arrachés là où l'on a taillé
+            for x in vert:
+                if x in frais or x + 1 >= W:
                     continue
                 y = hauts[x]
-                px(img, x, y - 1, "vegetation_2", ox, oy)
-                px(img, x + 1, y - 1, "vegetation_3", ox, oy)
-                px(img, x + 1, y - 2, "vegetation_3", ox, oy)
-                px(img, x - 1, y, "vegetation_1", ox, oy)
-            # éboulis au pied, qui grossissent avec l'exploitation
-            r2 = random.Random(6200 + e)
-            for k in range(e * 4):
-                x = W - 4 - r2.randint(0, W // 2)
-                y = H - 1 - (1 if r2.random() < 0.3 else 0)
-                px(img, x, y, "pierre_2" if k % 3 else "pierre_1", ox, oy)
+                px(img, x, y, "vegetation_2", ox, oy)
+                px(img, x + 1, hauts[x + 1], "vegetation_3", ox, oy)
+                if style.get("touffes", 0) > 4:
+                    px(img, x, y - 1, "vegetation_3", ox, oy)
+            # éclats tombés au pied, de plus en plus nombreux
+            for k in range(e * (2 + W // 24)):
+                x = W - 3 - r2.randint(0, W // 2)
+                px(img, x, H - 1 - (1 if r2.random() < 0.25 else 0), tons[1] if k % 3 else tons[2], ox, oy)
             contour(img, ox, oy, W, H)
-    sauver(img, "sprites/flanc_rocheux.png")
+    sauver(img, fichier)
+    return img.crop((0, 0, W, H))
 
-    # front de taille : ce qui reste quand le flanc est épuisé (trace permanente)
+
+# Les pierres : tons [lumière, clair, moyen, sombre, ombre au sol]
+GRANITE = ["ciel_4", "pierre_2", "pierre_1", "terre_1", "nuit_2"]
+GRES = ["sable_3", "sable_2", "terre_4", "terre_3", "terre_1"]
+BASALTE = ["pierre_2", "pierre_1", "ciel_1", "nuit_2", "nuit_1"]
+CALCAIRE = ["ciel_4", "ciel_4", "pierre_2", "pierre_1", "terre_1"]
+CRAIE = ["ciel_4", "ciel_4", "sable_3", "terre_4", "sable_1"]
+
+ocre = lambda riche: (lambda r, W, H: veines_ocre(r, W, H, riche))
+silex = lambda riche, cortex="sable_2": (lambda r, W, H: nodules_silex(r, W, H, riche, cortex))
+malachite = lambda riche: (lambda r, W, H: veines_malachite(r, W, H, riche))
+VEINES_BLOC = [("sterile", None), ("ocre_pauvre", ocre(False)), ("ocre_riche", ocre(True))]
+VEINES_CRAIE = [("sterile", None), ("silex_pauvre", silex(False)), ("silex_riche", silex(True))]
+VEINES_FLANC = VEINES_BLOC + [("silex_pauvre", silex(False, "pierre_2")), ("silex_riche", silex(True, "pierre_2")),
+                              ("malachite_pauvre", malachite(False)), ("malachite_riche", malachite(True))]
+
+# id : (style, veines, étapes, graine). Chaque roche a sa pierre, sa forme et sa taille.
+ROCHES = {
+    "bloc_granite": ({"W": 32, "H": 24, "forme": "dome", "tons": GRANITE, "motif": "mouchete", "touffes": 4}, VEINES_BLOC, 3, 5100),
+    "bloc_gres": ({"W": 40, "H": 20, "forme": "dalle", "tons": GRES, "motif": "litage", "touffes": 2}, VEINES_BLOC, 3, 5150),
+    "bloc_basalte": ({"W": 24, "H": 32, "forme": "pilier", "tons": BASALTE, "motif": "prismes", "touffes": 2}, VEINES_BLOC, 3, 5170),
+    "bloc_calcaire": ({"W": 36, "H": 24, "forme": "anguleux", "tons": CALCAIRE, "motif": "cupules", "touffes": 3}, VEINES_BLOC, 3, 5190),
+    "craie_ronde": ({"W": 32, "H": 20, "forme": "dome", "tons": CRAIE, "motif": "gel", "aplati": -0.35, "touffes": 3}, VEINES_CRAIE, 3, 5200),
+    "craie_petite": ({"W": 20, "H": 16, "forme": "dome", "tons": CRAIE, "motif": None, "aplati": 0.3, "touffes": 1}, VEINES_CRAIE, 2, 5230),
+    "craie_eboulee": ({"W": 44, "H": 24, "forme": "anguleux", "tons": CRAIE, "motif": "gel", "touffes": 4}, VEINES_CRAIE, 4, 5260),
+    "flanc_gris": ({"W": 64, "H": 48, "forme": "flanc", "tons": GRANITE, "motif": "mouchete", "strates": (0.5, 7), "touffes": 5}, VEINES_FLANC, 4, 6100),
+    "flanc_sombre": ({"W": 56, "H": 52, "forme": "falaise", "tons": BASALTE, "motif": "prismes", "touffes": 3}, VEINES_FLANC, 4, 6130),
+    "flanc_gres": ({"W": 72, "H": 40, "forme": "banc", "tons": GRES, "motif": "litage", "touffes": 6}, VEINES_FLANC, 4, 6160),
+}
+
+SEUIL_DOUBLON = 0.15
+
+
+def roches():
+    """Dessine toutes les roches, puis vérifie qu'aucune n'est un quasi-doublon d'une autre
+    (même contrôle que la bibliothèque : silhouette, couleurs et taille)."""
+    from bibliotheque import _empreinte, _distance
+    empreintes = {}
+    for rid, (style, veines, etapes, graine) in ROCHES.items():
+        empreintes[rid] = _empreinte(feuille_roche("sprites/roches/%s.png" % rid, style, veines, etapes, graine))
+    ids = list(empreintes)
+    for a in range(len(ids)):
+        for b in range(a + 1, len(ids)):
+            d = _distance(empreintes[ids[a]], empreintes[ids[b]])
+            if d < SEUIL_DOUBLON:
+                raise SystemExit("Roches trop semblables : %s et %s (%.3f)" % (ids[a], ids[b], d))
+    print("Roches : %d variantes, aucun doublon (écart minimal %.2f)." % (len(ids), min(
+        _distance(empreintes[ids[a]], empreintes[ids[b]]) for a in range(len(ids)) for b in range(a + 1, len(ids)))))
+
+
+def front_taille():
+    """Ce qui reste quand un flanc est épuisé (trace permanente) : parois taillées en gradins."""
+    W, H = 64, 48
+    tons = GRANITE
     rng = random.Random(6300)
     img = nouvelle(W, H)
-    base = profil_flanc(W, H, rng)
+    base = silhouette("flanc", W, H, rng)
     hauts = []
     for x in range(W):
         h = base[x]
         if x > 14:
-            # parois taillées en gradins droits, typiques d'une carrière
             gradin = (x - 14) // 12
             h = max(h, H - 1 - max(2, int((H - 2) * (0.62 - 0.14 * gradin))))
         hauts.append(h)
@@ -345,6 +418,17 @@ def petits():
     contour(img, 0, 0, 32, 8)
     sauver(img, "props/eboulis.png")
 
+    # tessons de poterie (trace de la maîtrise) et un pot cuit au sol
+    img = nouvelle(16, 8)
+    for (pts, c) in ((((1, 6), (2, 6), (3, 6), (2, 5)), "terre_3"), (((6, 7), (7, 7), (7, 6), (8, 6), (9, 7)), "terre_2"),
+                     (((11, 6), (12, 6), (12, 5), (13, 5), (13, 6), (14, 6)), "terre_3")):
+        for (x, y) in pts:
+            px(img, x, y, c)
+    px(img, 2, 5, "terre_4"); px(img, 12, 5, "terre_4")
+    rect(img, 4, 2, 6, 5, "terre_2"); px(img, 4, 1, "terre_3"); px(img, 6, 1, "terre_3"); px(img, 5, 3, "terre_4")
+    contour(img, 0, 0, 16, 8)
+    sauver(img, "props/tessons.png")
+
     # pictogramme de la branche « Mines » : un pic
     img = nouvelle(12, 12)
     for k in range(8):
@@ -355,7 +439,7 @@ def petits():
 
 
 if __name__ == "__main__":
-    blocs()
-    feuille_flanc()
+    roches()
+    front_taille()
     petits()
     print("Assets du minage générés.")

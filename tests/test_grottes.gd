@@ -53,8 +53,9 @@ func _jouer() -> void:
 		if not p.humain.occupe():
 			break
 	verifier(T.etat("peinture_rupestre") == "eclairee", "explorer la grotte éclaire la peinture pariétale")
-	E.inventaire["ocre"] = 3
-	E.inventaire["bois"] = 1
+	E.inventaire.erase("ocre")
+	E.inventaire.erase("bois")
+	E.ajouter({"ocre": 3, "bois": 1})   # comme un ramassage : la recette se découvre
 	verifier(T.commencer("peinture_rupestre"), "apprentissage commencé")
 	var r: Dictionary = {}
 	for rr in D.recettes:

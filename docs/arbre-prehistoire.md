@@ -156,7 +156,7 @@ Trois technologies de plus, hors des 16 du plan, pour le minage (voir `docs/gdd.
 | `extraction_miniere` | Extraction minière | taille_silex | 43 ka | casser une roche | tailler un pic de pierre ; extraire 3 minerais | pic de pierre |
 | `puits_silex` | Minières à silex | extraction_miniere | 6,5 ka | ramasser un bois de cerf tombé | tailler un pic en bois de cerf ; extraire 5 minerais | pic en bois de cerf |
 
-Le filon de cuivre du pont (ci-dessous) prendra la forme d'une roche de ce système, avec un gisement de malachite qui n'apparaît qu'après la poterie.
+La poterie (`data/technologies/minage.json`) et le filon de cuivre du pont sont en jeu depuis le 17/12 : le filon est un flanc de montagne (`flanc_cuivre`) dont le gisement de malachite porte `apparait_si` poterie maîtrisée. Écart provisoire : la poterie n'exige que la maîtrise du feu (la vannerie n'existe pas encore) et s'éclaire en prenant de l'argile.
 
 ## Pont vers l'Antiquité
 

@@ -29,6 +29,16 @@
       "nom": "pic en bois de cerf",
       "description": "Bois de cerf dont on garde une seule pointe : il fait levier dans la craie et sépare les rognons un à un.",
       "icone": "ui/ressources/pic_andouiller.png"
+    },
+    "pot": {
+      "nom": "pot",
+      "description": "Pot d'argile cuite : il garde l'eau et les graines.",
+      "icone": "ui/ressources/pot.png"
+    },
+    "malachite": {
+      "nom": "malachite",
+      "description": "Pierre vert-bleu à bandes : un minerai de cuivre, qu'un four très chaud réduit en métal.",
+      "icone": "ui/ressources/malachite.png"
     }
   }
 }

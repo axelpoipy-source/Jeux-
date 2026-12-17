@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://d0wy4nm2lt6cf"
-path="res://.godot/imported/bloc_rocher.png-7dc11040ef9992569f7f03c84bfef662.ctex"
+uid="uid://cy87l4o26yqqe"
+path="res://.godot/imported/bloc_gres.png-4e18c0fde412b049ad340180d300dd08.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/bloc_rocher.png"
-dest_files=["res://.godot/imported/bloc_rocher.png-7dc11040ef9992569f7f03c84bfef662.ctex"]
+source_file="res://assets/sprites/roches/bloc_gres.png"
+dest_files=["res://.godot/imported/bloc_gres.png-4e18c0fde412b049ad340180d300dd08.ctex"]
 
 [params]
 

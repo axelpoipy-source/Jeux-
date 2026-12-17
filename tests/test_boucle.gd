@@ -40,7 +40,7 @@ func attendre_geste() -> void:
 func agir_sur_type(id: String) -> bool:
 	var meilleur: Node = null
 	for o in p.monde.tous_les_objets():
-		if is_instance_valid(o) and o.def["id"] == id and o.est_interactif():
+		if is_instance_valid(o) and (o.def["id"] == id or o.def.get("categorie", "") == id) and o.est_interactif():
 			if meilleur == null or abs(o.position.x - p.humain.position.x) < abs(meilleur.position.x - p.humain.position.x):
 				meilleur = o
 	if meilleur == null:
