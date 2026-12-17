@@ -18,7 +18,7 @@ const TAS := Vector2(80, 58)
 var hud: Node
 var partie: Node
 var sol: Dictionary            # partagé avec le HUD : survit au rafraîchissement du panneau
-var _grille: GridContainer
+var _stock: Control             # emplacement du stock (grille du sac à dos)
 var _zone: Control
 var _piles: Control
 var _retour: TextureRect
@@ -45,14 +45,12 @@ func construire(h: Node, p: Node, s: Dictionary, taille: Vector2) -> void:
 	add_child(scene)
 
 	# stock à gauche, sur la terre : une case par ressource, ce qu'il en reste hors de la peau
-	_grille = GridContainer.new()
-	_grille.columns = 4
-	_grille.add_theme_constant_override("h_separation", 2)
-	_grille.add_theme_constant_override("v_separation", 2)
-	_grille.position = o + Vector2(12, 30)
-	_grille.custom_minimum_size = Vector2(112, 190)
-	_grille.set_drag_forwarding(Callable(), _peut_reprendre, _deposer_au_stock)
-	add_child(_grille)
+	# (la grille est celle du sac à dos : Hud.grille_inventaire, recréée à chaque mise à jour)
+	_stock = Control.new()
+	_stock.position = o + Vector2(12, 30)
+	_stock.size = Vector2(112, 190)
+	_stock.set_drag_forwarding(Callable(), _peut_reprendre, _deposer_au_stock)
+	add_child(_stock)
 
 	# la peau : zone où l'on dépose, et les tas
 	_zone = Control.new()
@@ -220,23 +218,20 @@ func _secouer() -> void:
 
 
 func maj() -> void:
-	if _grille == null:
+	if _stock == null:
 		return
-	for c in _grille.get_children():
+	for c in _stock.get_children():
 		c.queue_free()
 	for c in _piles.get_children():
 		c.queue_free()
-	var ids := Etat.inventaire.keys()
-	ids.sort()
-	for id in ids:
-		var n := reste(id)
-		if n <= 0 and not sol.has(id):
+	# même grille que le sac à dos ; on y voit ce qui reste hors de la peau
+	var grille: GridContainer = hud.grille_inventaire(_stock, func(id): poser(id), reste, 4)
+	grille.set_drag_forwarding(Callable(), _peut_reprendre, _deposer_au_stock)
+	for b in grille.get_children():
+		if not b.has_meta("ressource"):
 			continue
-		var b := _case(id, n)
-		b.disabled = n <= 0
-		b.pressed.connect(func(): poser(id))
-		b.set_drag_forwarding(func(_p): return _glisser(b, id, "ressource") if reste(id) > 0 else null, Callable(), Callable())
-		_grille.add_child(b)
+		var id: String = b.get_meta("ressource")
+		b.set_drag_forwarding(func(_p): return _glisser(b, id, "ressource") if reste(id) > 0 else null, _peut_reprendre, _deposer_au_stock)
 	var k := 0
 	for id in sol:
 		if k >= PLACES.size():
@@ -281,22 +276,6 @@ func _tas(id: String, n: int, centre: Vector2) -> Button:
 		l.add_theme_font_size_override("font_size", 10)
 		l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		b.add_child(l)
-	return b
-
-
-## Case d'une ressource : son icône et un nombre, rien d'autre (le nom en infobulle).
-func _case(id: String, n: int) -> Button:
-	var b := Button.new()
-	b.custom_minimum_size = Vector2(26, 22)
-	b.focus_mode = Control.FOCUS_NONE
-	b.tooltip_text = Donnees.nom_ressource(id)
-	var chemin := Donnees.icone_ressource(id)
-	if chemin != "":
-		b.icon = Donnees.texture(chemin)
-		b.text = str(n)
-	else:
-		b.text = "%d %s" % [n, Donnees.nom_ressource(id).substr(0, 4)]
-	b.add_theme_font_size_override("font_size", 9)
 	return b
 
 
