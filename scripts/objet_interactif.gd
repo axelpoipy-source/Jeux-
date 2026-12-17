@@ -35,6 +35,8 @@ var _eau: Dictionary = {}     # étendue d'eau où nage un poisson
 var _nage_x := 0.0
 var _nage_sens := 1.0
 var _nage_y := 0.0
+var batiment: Batiment = null   # ce bâtiment (bloc « batiment » des données), ou null
+var abri_de: Batiment = null    # poste de travail : le bâtiment qui le contient
 var gisement: Dictionary = {}    # roche à miner : minerai et teneur tirés de la graine (scripts/minage.gd)
 var minage_reste: Dictionary = {} # fractions de pierre et de minerai pas encore détachées
 
@@ -79,9 +81,18 @@ func configurer(d: Dictionary, idx: int, x: float, m: Node) -> void:
 		sprite.frame = 0
 	if def.has("minage"):
 		Minage.preparer(self)
+	if def.has("batiment"):
+		batiment = Batiment.new()
+		add_child(batiment)
+		batiment.configurer(self)
 
 
 func est_interactif() -> bool:
+	# un bâtiment ne se touche que de dehors (pour y entrer) ; ses postes, seulement de dedans
+	if batiment != null and batiment.ouvert:
+		return false
+	if abri_de != null and not abri_de.ouvert:
+		return false
 	return def.get("plan", "") == "jeu" and def.has("action") and not epuise and _peur != "cache" and dans_sa_periode() and en_saison()
 
 

@@ -32,8 +32,10 @@ Décision : l'âge du bronze ouvre l'Antiquité plutôt que de former un âge à
 | Propulseur et sagaie | Vers 20 ka | Bras de levier : la vitesse de lancer augmente. |
 | Vannerie | Empreintes vers 27 ka (Pavlov) | Tressage de fibres végétales ; précède et inspire la poterie. |
 | Fumage et séchage | Paléolithique supérieur, mal daté | Retirer l'eau bloque bactéries et moisissures. |
-| Abri construit | Huttes en os de mammouth vers 20-15 ka (Mezhyrich) | Structure porteuse, couverture, isolation. |
+| Abri de branches (habitat) | Terra Amata (Nice) vers 400-380 ka, interprétation discutée | Une paroi freine le vent et emprisonne une couche d'air immobile qui isole. |
+| Abri construit (hutte en peaux) | Huttes en os de mammouth vers 20-15 ka (Mezhyrich) ; date du jeu 18 ka | Structure porteuse, couverture, isolation. |
 | Poterie | Vers 20 ka (Xianrendong, Chine), Jōmon vers 16 ka | L'argile cuite au-delà de 600 °C devient céramique, de façon irréversible. |
+| Maison en torchis (habitat) | Maisons longues rubanées, Europe centrale, vers 7,5 ka | Clayonnage couvert d'argile et de paille ; l'argile durcit en séchant, le mur stocke la chaleur. |
 | Agriculture | Vers 11,5-10 ka (Croissant fertile) | Sélection involontaire de graines qui ne tombent pas d'elles-mêmes. |
 | Élevage | Chien avant 15 ka ; chèvre et mouton vers 10,5 ka | Domestication : sélection de la docilité. |
 | Pierre polie | Néolithique, vers 10 ka | Le polissage rend les haches plus solides pour défricher. |

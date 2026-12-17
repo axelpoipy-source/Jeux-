@@ -2,9 +2,8 @@
   "note": "Eaux et merveilles du relief : lac, cascades, sources chaudes.",
   "objets": [
     {
-      "id": "point_eau_lac",
-      "nom": "lac",
-      "categorie": "point_eau",
+      "id": "eau_mer",
+      "nom": "mer",
       "plan": "jeu",
       "sprite": {
         "feuille": "sprites/point_eau.png",
@@ -13,20 +12,20 @@
           16
         ],
         "animations": {
-          "boucle": {
+          "statique": {
             "ligne": 0,
-            "frames": 2,
-            "fps": 2
+            "frames": 1,
+            "fps": 1
           }
         }
       },
       "action": "boire",
       "libelle_action": "Boire",
-      "duree_usage": 1.5,
-      "effet_besoins": {
-        "eau": 100
-      },
-      "evenement": "eau_bue"
+      "duree_usage": 1.0,
+      "requiert": {
+        "debloque": "eau_de_mer_potable",
+        "message": "L'eau de mer est salée : elle donne encore plus soif. Cherche une rivière, un lac ou une mare."
+      }
     },
     {
       "id": "cascade",

@@ -202,15 +202,9 @@ def lapin():
 
 
 def point_eau():
-    img = nouvelle(32 * 2, 16)
-    for f in range(2):
-        ox = f * 32
-        rect(img, 0, 10, 31, 15, "eau_1", ox)
-        for x in range(0, 32, 6):
-            rect(img, x + f * 3, 11, x + f * 3 + 2, 11, "eau_2", ox)
-        for x in (3, 27):
-            rect(img, x, 3, x, 10, "vegetation_3", ox)
-            px(img, x + (1 if f else -1), 2, "vegetation_4", ox)
+    """Point où boire : invisible (demande d'Axel), on boit au bord de l'eau elle-même.
+    L'image vide garde une zone à toucher de 32×16 sur la rive."""
+    img = nouvelle(32, 16)
     sauver(img, "sprites/point_eau.png")
 
 

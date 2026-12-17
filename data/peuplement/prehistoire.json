@@ -132,24 +132,6 @@
     },
     {
       "biomes": [
-        "riviere"
-      ],
-      "type": "berge",
-      "tag": "interactif",
-      "grappe": [
-        1,
-        1
-      ],
-      "etalement_px": 0,
-      "objets": [
-        {
-          "id": "point_eau",
-          "poids": 1
-        }
-      ]
-    },
-    {
-      "biomes": [
         "riviere",
         "plaine",
         "lac"
@@ -1506,25 +1488,6 @@
       ],
       "commentaire": "Goélands.",
       "chance": 0.6
-    },
-    {
-      "biomes": [
-        "lac"
-      ],
-      "type": "berge",
-      "tag": "interactif",
-      "grappe": [
-        1,
-        1
-      ],
-      "etalement_px": 0,
-      "objets": [
-        {
-          "id": "point_eau_lac",
-          "poids": 1
-        }
-      ],
-      "commentaire": "On boit au bord du lac."
     },
     {
       "biomes": [

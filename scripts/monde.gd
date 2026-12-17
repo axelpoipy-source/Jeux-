@@ -725,17 +725,33 @@ func objet_id_proche(id: String, x: float, portee: float) -> Node:
 	return null
 
 
-## Abri (grotte) qui couvre ce point, ou null.
+## Abri (grotte, hutte, maison) qui couvre ce point, ou null.
 func abri_a(x: float) -> Node:
-	for n in objets:
+	for n in objets + places:
 		if is_instance_valid(n) and n.def.has("abri") and abs(n.position.x - x) <= float(n.def["abri"].get("rayon_px", 30)):
 			return n
 	return null
 
 
+## Membre de la tribu que le joueur dirige, ou null.
+func membre_selectionne() -> Node:
+	for c in get_children():
+		if "membre_id" in c and c.selectionne:
+			return c
+	return null
+
+
+## Poste de travail d'un bâtiment (foyer, couche, établi…) : un objet posé, rattaché au bâtiment,
+## recréé avec lui (il n'est pas sauvegardé à part).
+func placer_poste(id: String, x: float, bat: Node) -> Node:
+	var n := placer_objet(id, x)
+	n.abri_de = bat
+	return n
+
+
 func objet_place_proche(id: String, x: float, portee: float) -> Node:
 	for o in places:
-		if is_instance_valid(o) and o.def["id"] == id and not o.epuise and abs(o.position.x - x) <= portee:
+		if is_instance_valid(o) and (o.def["id"] == id or o.def.get("categorie", "") == id) and not o.epuise and abs(o.position.x - x) <= portee:
 			return o
 	return null
 
@@ -749,6 +765,8 @@ func placer_objet(id: String, x: float) -> Node:
 
 
 func retirer_objet(o: Node) -> void:
+	if o.batiment:
+		o.batiment.retirer()
 	places.erase(o)
 	o.queue_free()
 
@@ -761,7 +779,7 @@ func vers_dict() -> Dictionary:
 			etats[str(o.index)] = o.vers_dict()
 	var p := []
 	for o in places:
-		if is_instance_valid(o):
+		if is_instance_valid(o) and o.abri_de == null:
 			p.append({"id": o.def["id"], "etat": o.vers_dict()})
 	return {"objets": etats, "places": p, "traces": traces.vers_liste(), "ponts": ponts.keys(),
 		"k_min": desc["k_min"], "k_max": desc["k_max"]}

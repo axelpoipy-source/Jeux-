@@ -60,6 +60,14 @@ func _initialize() -> void:
 		var tr = o.get("epuisement", {}).get("trace")
 		if tr and not d.traces.has(tr):
 			erreurs.append("objet %s : trace inconnue %s" % [o["id"], tr])
+		var bat: Dictionary = o.get("batiment", {})
+		if bat.has("interieur"):
+			_sprite(bat["interieur"], "intérieur de " + o["id"])
+		for p in bat.get("postes", []):
+			if not d.objets.has(p["objet"]):
+				erreurs.append("bâtiment %s : poste inconnu %s" % [o["id"], p["objet"]])
+			elif abs(float(p["x"])) > float(bat.get("largeur_px", 48)) / 2.0:
+				erreurs.append("bâtiment %s : poste %s hors des murs" % [o["id"], p["objet"]])
 		if o.get("plan") == "jeu" and not o.has("action"):
 			erreurs.append("objet %s : sur le plan de jeu sans action" % o["id"])
 	# minage : outils, minerais et procédés pointent vers des ressources et technologies connues
@@ -94,7 +102,7 @@ func _initialize() -> void:
 		var req: Dictionary = r.get("requiert", {})
 		if req.has("technologie") and not d.technologies_par_id.has(req["technologie"]):
 			erreurs.append("recette %s : technologie inconnue" % r["id"])
-		for cle in ["place_objet", "pres_de"]:
+		for cle in ["place_objet", "pres_de", "remplace"]:
 			if r.has(cle) and not d.objets.has(r[cle]):
 				erreurs.append("recette %s : objet inconnu %s" % [r["id"], r[cle]])
 
