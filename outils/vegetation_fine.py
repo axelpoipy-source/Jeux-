@@ -159,6 +159,11 @@ def segment_bois(t, x0, y0, x1, y1, r0, r1, rampe, graine, ecorce="stries"):
         marque = (bande > 0.82) & (r > 1.5)
         val[marque] = t.i("nuit_2")
         val[marque & (s > 0.6)] = t.i("pierre_1")
+    elif ecorce == "cotes":
+        # côtes verticales des cactus
+        cote = np.mod(u + 20, 3.0) < 0.9
+        val[cote & (s < 0.6)] = t.i(ombre)
+        val[cote & (s >= 0.6)] = t.i(base)
     elif ecorce == "anneaux":
         anneau = np.mod(le_long, 5) < 1.1
         val[anneau] = t.i(ombre)
@@ -255,6 +260,7 @@ def dessiner_charpente(t, segs, rampe, graine, ecorce="stries", evasement=0.0, s
         segment_bois(t, x0, y0, x1, y1, max(0.6, r0), max(0.5, r1), rampe, graine + prof, ecorce)
     if evasement > 0 and segs:
         x0, y0, _, _, r0, _, _ = segs[0]
+        r0 = min(r0, 9)
         # pied évasé et racines qui plongent dans le sol
         for k, (dx, lg) in enumerate(((-1, 1.0), (1, 0.85), (-0.3, 0.4), (0.35, 0.5))):
             segment_bois(t, x0 + dx * r0 * 0.3, y0 - r0 * 1.6, x0 + dx * r0 * (1.0 + 0.8 * evasement * lg), y0 - 0.5,
@@ -493,3 +499,461 @@ def feuille_anim(fab, W, H, recolte=False):
             img.alpha_composite(fab(f * 2, li == 1), (f * w, li * h))
     img.info["fine"] = True
     return img
+
+
+# ------------------------------------------------------------------ arbres nus (morts)
+def arbre_nu(P, W, H, graine, hauteur_tronc=0.45, ep=5.0, prof=3, ecart=0.8, ratio=0.6, montee=1.0,
+             ecorce=("nuit_2", "pierre_1", "pierre_2", "ciel_4"), vent=0):
+    w, h = W * ECHELLE, H * ECHELLE
+    t = Toile(P, w, h)
+    rng = random.Random(graine)
+    sol = h - 2
+    segs, bouts = charpente(rng, w / 2, sol, h * hauteur_tronc, ep, prof, ecart, ratio, montee, (2, 2), courbe=0.3)
+    segs, bouts = ajuster(segs, bouts, w, sol, 4)
+    # brindilles au bout des branches
+    for (x, y, p) in bouts:
+        for k in range(2):
+            a = rng.uniform(-1.2, 1.2)
+            lg = rng.uniform(4, 9)
+            segs.append((x, y, x + math.sin(a) * lg, y - math.cos(a) * lg, 0.7, 0.5, 9))
+    dessiner_charpente(t, segs, ecorce, graine, "stries", evasement=1.0)
+    # écorce arrachée par endroits : bois nu plus clair
+    for (x0, y0, x1, y1, r0, r1, p) in segs:
+        if p <= 1 and rng.random() < 0.7:
+            f = rng.uniform(0.2, 0.7)
+            noeud(t, x0 + (x1 - x0) * f, y0 + (y1 - y0) * f, max(1.5, r0 * 0.5), (ecorce[0], ecorce[2]))
+    t.contour()
+    return t.image()
+
+
+# ------------------------------------------------------------------ palmes et palmiers
+def palme(t, x, y, ang, lg, retombee, rampe, larg=1.0, folioles=True, ep=1, eventail=False):
+    """Palme : nervure courbe et folioles des deux côtés, face du dessus claire, dessous sombre.
+    ang : direction de départ (0 = vers le haut, + vers la droite)."""
+    liser, ombre, base, clair, ecl = rampe
+    n = max(4, int(lg))
+    pts = []
+    for k in range(n + 1):
+        s = k / n
+        xx = x + math.sin(ang) * lg * s
+        yy = y - math.cos(ang) * lg * s + retombee * (s * lg) ** 2 / max(1, lg)
+        pts.append((xx, yy, s))
+    for i, (xx, yy, s) in enumerate(pts):
+        if not folioles or i == 0:
+            continue
+        px0, py0, _ = pts[i - 1]
+        dx, dy = xx - px0, yy - py0
+        d = math.hypot(dx, dy) or 1
+        nx, ny = -dy / d, dx / d
+        fl = larg * (6 if not eventail else 3) * math.sin(math.pi * min(1, s * 1.1 + 0.05)) + 1
+        if i % 2 == 0:
+            for cote in (-1, 1):
+                for j in range(1, int(fl) + 1):
+                    # foliole inclinée vers la pointe et retombante
+                    fx = xx + cote * nx * j + dx / d * j * 0.45
+                    fy = yy + cote * ny * j + dy / d * j * 0.45 + j * 0.35
+                    dessus = (cote * ny) < 0
+                    c = (clair if j < fl * 0.6 else base) if dessus else (ombre if j < fl * 0.6 else liser)
+                    if j == 1 and dessus and i % 6 == 0:
+                        c = ecl
+                    t.px(fx, fy, c)
+    for i, (xx, yy, s) in enumerate(pts):
+        t.px(xx, yy, base if s < 0.7 else clair)
+        if ep > 1 and s < 0.5:
+            t.px(xx, yy + 1, ombre)
+
+
+def palmier(P, W, H, graine, feuilles=FEUILLES, ecorce=("terre_1", "terre_2", "terre_3", "terre_4"), fruits=None,
+            sans_fruits=False, vent=0, n_palmes=11, courbure=1.0, haut_couronne=0.2):
+    w, h = W * ECHELLE, H * ECHELLE
+    t = Toile(P, w, h)
+    rng = random.Random(graine)
+    sol = h - 2
+    ty = h * haut_couronne
+    A = rng.uniform(4, 9) * courbure * rng.choice([-1, 1])
+    pts = []
+    n = 14
+    for k in range(n + 1):
+        s = k / n
+        pts.append((w / 2 + A * math.sin(s * 1.9), sol - (sol - ty) * s))
+    for k in range(n):
+        (x0, y0), (x1, y1) = pts[k], pts[k + 1]
+        segment_bois(t, x0, y0, x1, y1, 5.0 - 1.5 * k / n, 5.0 - 1.5 * (k + 1) / n, ecorce, graine, "anneaux")
+    dessiner_charpente(t, [(pts[0][0], sol, pts[1][0], pts[1][1], 5.5, 5.0, 0)], ecorce, graine, "anneaux", evasement=0.6)
+    cx, cy = pts[-1]
+    lg = min(w * 0.48, (h - ty) * 0.6)
+    ar = (feuilles[0], feuilles[0], feuilles[1], feuilles[2], feuilles[2])
+    av = tuple(feuilles[:5])
+    # bases de palmes sèches sous la couronne
+    for k in range(5):
+        a = -1.4 + 2.8 * k / 4
+        palme(t, cx, cy + 3, a * 1.2, 7, 0.6, (ecorce[0], ecorce[1], ecorce[2], ecorce[3], ecorce[3]), folioles=False, ep=2)
+    angles = [(-2.4 + 4.8 * k / (n_palmes - 1)) for k in range(n_palmes)]
+    rng.shuffle(angles)
+    for k, a in enumerate(angles):
+        arriere = k % 2 == 0
+        vv = vent * 0.5
+        palme(t, cx + vv, cy, a + rng.uniform(-0.1, 0.1), lg * rng.uniform(0.8, 1.0) * (0.9 if arriere else 1.0),
+              0.22 + 0.3 * abs(a) / 2.4, ar if arriere else av, larg=1.0)
+    noeud(t, cx, cy, 3, (ecorce[0], ecorce[2]))
+    if fruits and not sans_fruits:
+        rf = random.Random(graine + 4)
+        for g in (-1, 1):
+            gx, gy = cx + g * 5, cy + 6
+            for k in range(14):
+                fx, fy = gx + rf.uniform(-3.5, 3.5), gy + rf.uniform(0, 9)
+                t.px(fx, fy, fruits[0])
+                t.px(fx, fy - 1, fruits[1 % len(fruits)])
+            t.px(gx, gy - 1, ecorce[2])
+    t.contour()
+    return t.image()
+
+
+# ------------------------------------------------------------------ buissons
+def buisson(P, W, H, graine, feuilles=FEUILLES, fruits=None, n_fruits=0, forme="rond", sans_fruits=False, vent=0,
+            bois=("terre_1", "terre_2", "terre_3", "terre_4"), contour=True):
+    """Buisson : tiges partant du sol, une touffe de feuilles au bout de chaque tige et le long d'elle."""
+    w, h = W * ECHELLE, H * ECHELLE
+    t = Toile(P, w, h)
+    rng = random.Random(graine)
+    sol = h - 1
+    R = max(4.0, min(w / 5.5, h / 2.6))
+    aplat = 0.6 if forme == "bas" else 0.85
+    n = 5 + rng.randint(0, 3)
+    tiges = []
+    for k in range(n):
+        x0 = w / 2 + rng.uniform(-w / 8, w / 8)
+        f = (k + 0.5) / n
+        x1 = R * 0.9 + (w - 2 * R * 0.9) * f + rng.uniform(-R * 0.3, R * 0.3)
+        y1 = max(R * aplat + 1, sol - (h - R * aplat) * (0.55 + 0.45 * math.sin(math.pi * f)) * rng.uniform(0.85, 1.0))
+        tiges.append((x0, sol, x1, y1))
+    ar = (feuilles[0], feuilles[0], feuilles[1], feuilles[2], feuilles[2])
+    av = tuple(feuilles[:5])
+    rf = random.Random(graine + 2)
+    for (x0, y0, x1, y1) in tiges:
+        touffe(t, rf, x1, y1 - R * 0.15, R * 1.1, ar, graine + 5, aplat, eclat=False)
+    for (x0, y0, x1, y1) in tiges:
+        segment_bois(t, x0, y0, x1, y1 + R * 0.3, 1.6, 0.7, bois, graine, "aucune")
+    zones = []
+    for (x0, y0, x1, y1) in sorted(tiges, key=lambda s: s[3]):
+        dv = vent if y1 < h * 0.5 else 0
+        rr = R * rf.uniform(0.8, 1.0) * (0.8 if forme == "epineux" else 1.0)
+        touffe(t, rf, x1 + dv, y1, rr, av, graine + 7, aplat)
+        zones.append((x1 + dv, y1, rr))
+        mx, my = (x0 + x1) / 2, (y0 + y1) / 2
+        if my < sol - R * 0.6:
+            touffe(t, rf, mx, my, rr * 0.8, av, graine + 9, aplat)
+            zones.append((mx, my, rr * 0.8))
+    if forme == "epineux":
+        # épines : petites pointes claires qui dépassent du feuillage
+        for _ in range(int(w * h / 60)):
+            x, y = rf.randrange(1, w - 1), rf.randrange(1, h - 1)
+            if t.plein(x, y) and not t.plein(x, y - 1) and not t.plein(x, y - 2):
+                t.px(x, y - 1, bois[2])
+    if fruits and not sans_fruits:
+        fruits_sur(t, random.Random(graine + 5), zones, n_fruits, fruits, graine, taille=3 if h > 30 else 2)
+    if contour:
+        t.contour()
+    return t.image()
+
+
+# ------------------------------------------------------------------ herbes, fougères, fleurs
+def brin(t, x, y, hauteur, courbe, rampe, larg=2, vent=0):
+    """Brin d'herbe effilé : deux pixels à la base (clair à gauche, sombre à droite), un à la pointe."""
+    ombre, base, clair = rampe[0], rampe[1], rampe[2]
+    n = max(2, int(hauteur))
+    for k in range(n):
+        s = k / n
+        xx = x + courbe * s * s * hauteur * 0.45 + vent * s * s
+        yy = y - k
+        c = base if s < 0.25 else (clair if s < 0.85 else (rampe[3] if len(rampe) > 3 else clair))
+        if s < 0.12:
+            c = ombre
+        t.px(xx, yy, c)
+        if larg > 1 and s < 0.45:
+            t.px(xx + (1 if courbe >= 0 else -1), yy, ombre)
+
+
+def herbes(P, W, H, graine, couleurs, n, hmin, hmax, raide=False, epi=None, vent=0):
+    """Touffe d'herbes : brins du fond plus sombres, brins de devant plus clairs. hmin, hmax en unités."""
+    w, h = W * ECHELLE, H * ECHELLE
+    t = Toile(P, w, h)
+    rng = random.Random(graine)
+    couleurs = list(couleurs)
+    rampe = [ton(couleurs[0], -1)] + couleurs
+    while len(rampe) < 4:
+        rampe.append(ton(rampe[-1], 1))
+    brins = []
+    for k in range(n * 2):
+        x = w / 2 + rng.gauss(0, w / 5)
+        x = min(w - 3, max(2, x))
+        hh = rng.uniform(hmin, hmax) * ECHELLE * (1 - 0.35 * abs(x - w / 2) / (w / 2))
+        c = 0 if raide else rng.uniform(-1, 1) * (1.4 if x < w / 2 else 1.4) + (x - w / 2) / (w / 2) * 0.8
+        brins.append((k % 3 != 0, x, hh, c))
+    for (devant, x, hh, c) in sorted(brins, key=lambda b: b[0]):
+        r = rampe if devant else [rampe[0], rampe[0], rampe[1], rampe[2]]
+        brin(t, x, h - 1, min(hh, h - 3), c, r, 2 if hh > 10 else 1, vent if hh > h * 0.5 else 0)
+        if epi and devant:
+            tx = x + c * 0.45 * min(hh, h - 3) + vent
+            ty = h - 1 - min(hh, h - 3)
+            for j in range(5):
+                t.px(tx, ty + j, epi if j % 2 == 0 else ton(epi, -1))
+                if j % 2 == 1:
+                    t.px(tx - 1, ty + j, epi)
+                    t.px(tx + 1, ty + j, ton(epi, -1))
+    return t.image()
+
+
+def fougere(P, W, H, graine, feuilles=FEUILLES, vent=0, contour=True):
+    w, h = W * ECHELLE, H * ECHELLE
+    t = Toile(P, w, h)
+    rng = random.Random(graine)
+    n = 7
+    for k in range(n):
+        a = -1.25 + 2.5 * (k + 0.5) / n + rng.uniform(-0.12, 0.12)
+        arriere = k % 2 == 1
+        rampe = (feuilles[0], feuilles[0], feuilles[1], feuilles[2], feuilles[2]) if arriere else tuple(feuilles[:5])
+        palme(t, w / 2 + rng.uniform(-3, 3), h - 1, a * 0.9, h * rng.uniform(1.0, 1.2) * (1 - 0.15 * abs(a)),
+              0.18 + 0.25 * abs(a), rampe, larg=0.7)
+    if contour:
+        t.contour()
+    return t.image()
+
+
+def fleurs(P, W, H, graine, couleurs, n=7, vent=0, feuilles=FEUILLES, contour=True):
+    """Fleurs : tiges feuillées et corolles de 5 pétales avec leur cœur."""
+    w, h = W * ECHELLE, H * ECHELLE
+    t = Toile(P, w, h)
+    rng = random.Random(graine)
+    tiges = sorted([(rng.uniform(3, w - 4), rng.uniform(h * 0.35, h - 4), rng.choice(couleurs)) for _ in range(n)],
+                   key=lambda f: -f[1])
+    # feuilles au pied
+    for k in range(n + 2):
+        x = rng.uniform(2, w - 3)
+        brin(t, x, h - 1, rng.uniform(3, 6), rng.uniform(-2, 2), (feuilles[1], feuilles[2], feuilles[3]), 2)
+    for (x, hh, c) in tiges:
+        cb = rng.uniform(-0.6, 0.6)
+        for k in range(int(hh)):
+            s = k / hh
+            t.px(x + cb * s * s * 3 + vent * s * s, h - 1 - k, feuilles[2] if k % 5 else feuilles[1])
+        tx, ty = x + cb * 3 + vent, h - 1 - hh
+        cc = ton(c, -1)
+        for (dx, dy, col) in ((0, -2, c), (-2, -1, c), (2, -1, c), (-1, 1, cc), (1, 1, cc), (-1, -1, c), (1, -1, c),
+                              (-1, 0, c), (1, 0, cc), (0, 1, cc)):
+            t.px(tx + dx, ty + dy, col)
+        coeur = "sable_3" if c not in ("sable_3", "sable_2") else "terre_2"
+        t.px(tx, ty, coeur)
+        t.px(tx, ty - 1, c)
+    if contour:
+        t.contour()
+    return t.image()
+
+
+# ------------------------------------------------------------------ champignons
+def champignons(P, W, H, graine, chapeau, pied="ciel_4", forme="rond", points=None, cueillis=False):
+    w, h = W * ECHELLE, H * ECHELLE
+    t = Toile(P, w, h)
+    rng = random.Random(graine)
+    n = rng.randint(2, 3)
+    pieds = sorted([(rng.uniform(6, w - 7), rng.uniform(h * 0.45, h - 5)) for _ in range(n)], key=lambda p: p[1])
+    rc = (ton(chapeau, -1), chapeau, ton(chapeau, 1), ton(chapeau, 2))
+    rp = (ton(pied, -2), ton(pied, -1), pied, pied)
+    for k, (x, hh) in enumerate(pieds):
+        sol = h - 1
+        if cueillis:
+            segment_bois(t, x, sol, x, sol - 3, 2, 2, rp, graine, "aucune")
+            t.px(x, sol - 3, rp[1])
+            continue
+        top = sol - hh
+        lp = 1.6 if forme != "plat" else 1.2
+        segment_bois(t, x, sol, x + rng.uniform(-1, 1), top + 2, lp + 0.5, lp, rp, graine, "aucune")
+        b = t.boite(x - 10, top - 8, x + 10, top + 4)
+        bx, by, X, Y = b
+        if forme == "rond":
+            rx, ry = 7.5, 5
+            d = ((X - x) / rx) ** 2 + ((Y - top) / ry) ** 2
+            m = (d <= 1) & (Y <= top + 1)
+        elif forme == "plat":
+            rx, ry = 8, 3
+            d = ((X - x) / rx) ** 2 + ((Y - top) / ry) ** 2
+            m = (d <= 1) & (Y <= top + 1)
+        elif forme == "morille":
+            rx, ry = 3.5, 7
+            d = ((X - x) / rx) ** 2 + ((Y - top + 3) / ry) ** 2
+            m = d <= 1
+        else:  # entonnoir
+            rx, ry = 5.5, 3
+            larg = 2 + (top + 2 - Y) * 1.2
+            m = (np.abs(X - x) <= larg) & (Y <= top + 2) & (Y >= top - 3)
+            d = np.abs(X - x) / 6
+        s = -((X - x) * 0.6 + (Y - top) * 0.9) / 6
+        val = np.full(X.shape, t.i(rc[1]), dtype=np.int16)
+        val[s > 0.35] = t.i(rc[2])
+        val[s > 0.9] = t.i(rc[3])
+        val[s < -0.3] = t.i(rc[0])
+        if forme == "morille":
+            alv = (np.mod(X + np.floor(Y / 3), 3) == 0) | (np.mod(Y, 3) == 0)
+            val[alv] = t.i(rc[0])
+        if forme == "plat":
+            ecaille = hachage(X, Y, graine + k) > 0.8
+            val[ecaille] = t.i(ton(chapeau, -1))
+        t.poser(bx, by, m, val)
+        if forme in ("rond", "plat"):
+            # lames ou tubes sous le chapeau
+            for xx in range(int(x - rx + 1), int(x + rx)):
+                t.px(xx, top + 1, rp[0] if xx % 2 else rp[1])
+        if points:
+            for _ in range(5):
+                a = rng.uniform(math.pi * 1.1, math.pi * 1.9)
+                t.px(x + math.cos(a) * rx * 0.6, top + math.sin(a) * ry * 0.6, points)
+    t.contour()
+    return t.image()
+
+
+# ------------------------------------------------------------------ plantes du désert
+CACTUS = ("vegetation_1", "vegetation_2", "vegetation_3", "vegetation_4")
+
+
+def _epines(t, rng, n, couleur="ciel_4"):
+    for _ in range(n):
+        x, y = rng.randrange(1, t.w - 1), rng.randrange(1, t.h - 1)
+        if t.plein(x, y) and not t.plein(x - 1, y) and rng.random() < 0.8:
+            t.px(x - 1, y, couleur)
+        elif t.plein(x, y) and not t.plein(x + 1, y) and rng.random() < 0.8:
+            t.px(x + 1, y, couleur)
+
+
+def plante_desert(P, W, H, graine, forme, vent=0, contour=True):
+    w, h = W * ECHELLE, H * ECHELLE
+    t = Toile(P, w, h)
+    rng = random.Random(graine)
+    sol = h - 1
+    cx = w / 2
+    if forme == "colonne":
+        haut = h * 0.08
+        segment_bois(t, cx, sol, cx, haut + 5, 5.5, 5.0, CACTUS, graine, "cotes")
+        t.px(cx, haut + 1, "fruit_2")
+        for cote, f in ((-1, 0.5), (1, 0.35)):
+            yb = sol - (sol - haut) * (f + rng.uniform(-0.08, 0.08))
+            xa = cx + cote * rng.uniform(10, 13)
+            ya = yb - rng.uniform(14, 22)
+            segment_bois(t, cx, yb, xa, yb + 1, 3.5, 3.5, CACTUS, graine + 1, "cotes")
+            segment_bois(t, xa, yb + 2, xa, ya, 3.6, 3.3, CACTUS, graine + 2, "cotes")
+        _epines(t, rng, 220)
+    elif forme == "raquette":
+        pads = [(cx, sol - 10, 9, 11)]
+        for k in range(5):
+            bx, by, rx, ry = pads[rng.randrange(len(pads))]
+            nx = bx + rng.choice([-1, 1]) * rx * rng.uniform(0.6, 0.9)
+            ny = by - ry * rng.uniform(1.2, 1.5)
+            if 8 < nx < w - 8 and ny > 9:
+                pads.append((nx, ny, 7, 9))
+        for k, (x, y, rx, ry) in enumerate(pads):
+            b = t.boite(x - rx - 1, y - ry - 1, x + rx + 1, y + ry + 1)
+            bx, by, X, Y = b
+            d = ((X - x) / rx) ** 2 + ((Y - y) / ry) ** 2
+            s = -((X - x) * 0.7 + (Y - y) * 0.6) / rx
+            val = np.full(X.shape, t.i("vegetation_2"), dtype=np.int16)
+            val[s > 0.3] = t.i("vegetation_3")
+            val[s > 0.8] = t.i("vegetation_4")
+            val[(s < -0.35) | (d > 0.8)] = t.i("vegetation_1")
+            aréole = (np.mod(X + Y * 2, 5) == 0) & (np.mod(Y, 3) == 0) & (d < 0.75)
+            val[aréole] = t.i("sable_3")
+            t.poser(bx, by, d <= 1, val)
+            if k > 0 and rng.random() < 0.6:
+                t.px(x, y - ry - 1, "fruit_1")
+                t.px(x + 1, y - ry - 1, "fruit_1")
+                t.px(x, y - ry - 2, "fruit_2")
+        _epines(t, rng, 80, "sable_3")
+    elif forme in ("aloes", "agave"):
+        rampe = CACTUS if forme == "aloes" else ("vegetation_1", "pierre_1", "vegetation_3", "pierre_2")
+        n = 11 if forme == "aloes" else 13
+        feuilles = []
+        for k in range(n):
+            a = -1.35 + 2.7 * k / (n - 1) + rng.uniform(-0.08, 0.08)
+            lg = (h * 0.75 if forme == "aloes" else h * 0.9) * (1 - 0.35 * abs(a) / 1.35) * rng.uniform(0.85, 1.0)
+            feuilles.append((abs(a), a, lg))
+        if forme == "aloes":
+            segment_bois(t, cx, sol - 6, cx + 1, 3, 1.2, 0.8, ("terre_1", "terre_2", "terre_3", "terre_4"), graine, "aucune")
+            for y in range(3, int(h * 0.3), 2):
+                t.px(cx + 1 + (y % 4 == 1), y, "fruit_2")
+        for (_, a, lg) in sorted(feuilles, key=lambda f: -f[0]):
+            ex = cx + math.sin(a) * lg
+            ey = sol - math.cos(a) * lg * (0.9 if forme == "aloes" else 1.0)
+            segment_bois(t, cx + math.sin(a) * 2, sol, ex, ey, 3.2 if forme == "aloes" else 3.8, 0.6, rampe, graine, "aucune")
+        if forme == "agave":
+            for (_, a, lg) in feuilles:
+                t.px(cx + math.sin(a) * lg, sol - math.cos(a) * lg - 1, "terre_1")  # pointe noire
+        _epines(t, rng, 60, "sable_3" if forme == "aloes" else "terre_3")
+    elif forme == "euphorbe":
+        branches = [(0, 0.95), (-9, 0.75), (9, 0.8), (-17, 0.55), (17, 0.6), (-24, 0.38), (24, 0.42)]
+        for k, (dx, f) in enumerate(sorted(branches, key=lambda b: abs(b[0]))):
+            x = cx + dx * w / 64
+            top = sol - (sol - 3) * f * rng.uniform(0.92, 1.0)
+            yb = sol - 8 - abs(dx) * 0.3
+            if dx:
+                segment_bois(t, cx, yb + 3, x, yb, 3, 3, CACTUS, graine + k, "cotes")
+            segment_bois(t, x, yb if dx else sol, x, top, 3.6, 3.2, CACTUS, graine + k, "cotes")
+            t.px(x, top - 4, "sable_3")
+        _epines(t, rng, 160, "sable_3")
+    elif forme == "palmier_nain":
+        ar = ("vegetation_0", "vegetation_0", "vegetation_1", "vegetation_2", "vegetation_2")
+        for k in range(9):
+            a = -1.3 + 2.6 * k / 8
+            palme(t, cx + rng.uniform(-2, 2), sol, a, h * 0.8 * (1 - 0.3 * abs(a)), 0.4 + 0.3 * abs(a),
+                  ar if k % 2 else FEUILLES[:5], larg=0.7, eventail=True)
+    if contour:
+        t.contour()
+    return t.image()
+
+
+# ------------------------------------------------------------------ plantes d'eau
+def plante_eau(P, W, H, graine, forme, vent=0, contour=True):
+    w, h = W * ECHELLE, H * ECHELLE
+    t = Toile(P, w, h)
+    rng = random.Random(graine)
+    sol = h - 1
+    n = 9
+    tiges = sorted([(rng.uniform(4, w - 5), rng.uniform(h * 0.5, h - 6), rng.random() < 0.6) for _ in range(n)],
+                   key=lambda s: s[2])
+    for (x, hh, devant) in tiges:
+        r = (FEUILLES[1], FEUILLES[2], FEUILLES[3], FEUILLES[4]) if devant else (FEUILLES[0], FEUILLES[1], FEUILLES[2], FEUILLES[2])
+        cb = rng.uniform(-0.6, 0.6)
+        dv = vent if hh > h * 0.6 else 0
+        if forme == "iris":
+            brin(t, x, sol, hh, cb, r, 2, dv)
+            brin(t, x + 2, sol, hh * 0.75, -cb, r, 2, 0)
+            if devant and rng.random() < 0.6:
+                tx, ty = x + cb * hh * 0.45 + dv, sol - hh
+                for (dx, dy, c) in ((0, -1, "sable_3"), (-1, 0, "sable_3"), (1, 0, "sable_2"), (0, 1, "sable_2"),
+                                    (-2, 1, "sable_3"), (2, 1, "sable_1"), (0, 0, "terre_3")):
+                    t.px(tx + dx, ty + dy, c)
+        elif forme == "papyrus":
+            brin(t, x, sol, hh, cb * 0.3, r, 1, dv)
+            tx, ty = x + cb * 0.3 * hh * 0.45 + dv, sol - hh
+            for k in range(9):
+                a = -1.5 + 3 * k / 8
+                for j in range(1, 7):
+                    t.px(tx + math.sin(a) * j, ty - math.cos(a) * j * 0.6 + j * j * 0.08, r[2] if j < 4 else r[3])
+        elif forme == "prele":
+            for k in range(int(hh)):
+                yy = sol - k
+                c = r[2] if k % 6 else "terre_1"
+                t.px(x, yy, c)
+                if k % 6 == 0 and k > 3:
+                    for j in range(1, 4):
+                        t.px(x - j, yy + j * 0.6, r[1])
+                        t.px(x + j, yy + j * 0.6, r[2])
+            for j in range(3):
+                t.px(x, sol - hh - j, "terre_2")
+        else:  # roseaux à plumet
+            brin(t, x, sol, hh, cb * 0.2, r, 1, dv)
+            brin(t, x - 1, sol, hh * 0.45, -1.5, r, 1, 0)
+            tx, ty = x + cb * 0.2 * hh * 0.45 + dv, sol - hh
+            for j in range(8):
+                for i in range(-1 - (j > 2), 2 + (j > 3)):
+                    if (i + j) % 3 != 2:
+                        t.px(tx + i + j * 0.25, ty + j - 7, "ciel_3" if j < 5 else "sable_2")
+    if contour:
+        t.contour()
+    return t.image()
