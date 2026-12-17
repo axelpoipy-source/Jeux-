@@ -1,0 +1,400 @@
+{
+  "recettes": [
+    {
+      "id": "tailler_biface",
+      "nom": "Tailler un biface",
+      "cout": {
+        "silex": 2,
+        "pierre": 1
+      },
+      "produit": {
+        "biface": 1
+      },
+      "duree": 4.0,
+      "requiert": {
+        "technologie": "taille_silex",
+        "etats": [
+          "maitrisee"
+        ]
+      },
+      "evenement": "biface_taille"
+    },
+    {
+      "id": "retoucher_racloir",
+      "nom": "Retoucher un racloir",
+      "cout": {
+        "eclat": 2
+      },
+      "produit": {
+        "racloir": 1
+      },
+      "duree": 2.5,
+      "requiert": {
+        "technologie": "travail_peaux",
+        "etats": [
+          "en_apprentissage",
+          "maitrisee"
+        ]
+      },
+      "evenement": "racloir_retouche"
+    },
+    {
+      "id": "durcir_epieu",
+      "nom": "Durcir un épieu au feu",
+      "cout": {
+        "bois": 2
+      },
+      "produit": {
+        "epieu": 1
+      },
+      "duree": 3.0,
+      "pres_de": "feu_camp",
+      "requiert": {
+        "technologie": "maitrise_feu",
+        "etats": [
+          "maitrisee"
+        ]
+      },
+      "evenement": "epieu_durci"
+    },
+    {
+      "id": "cuire_colle",
+      "nom": "Cuire la colle de bouleau",
+      "cout": {
+        "ecorce_bouleau": 2
+      },
+      "produit": {
+        "colle": 1
+      },
+      "duree": 4.0,
+      "pres_de": "feu_camp",
+      "requiert": {
+        "technologie": "emmanchement",
+        "etats": [
+          "en_apprentissage",
+          "maitrisee"
+        ]
+      },
+      "evenement": "colle_cuite"
+    },
+    {
+      "id": "emmancher_lance",
+      "nom": "Emmancher une lance",
+      "cout": {
+        "bois": 1,
+        "eclat": 1,
+        "colle": 1
+      },
+      "produit": {
+        "lance": 1
+      },
+      "duree": 4.0,
+      "requiert": {
+        "technologie": "emmanchement",
+        "etats": [
+          "en_apprentissage",
+          "maitrisee"
+        ]
+      },
+      "evenement": "outil_emmanche"
+    },
+    {
+      "id": "faire_torche",
+      "nom": "Faire une torche",
+      "cout": {
+        "bois": 1,
+        "ecorce_bouleau": 1
+      },
+      "produit": {
+        "torche": 1
+      },
+      "duree": 2.0,
+      "requiert": {
+        "technologie": "maitrise_feu",
+        "etats": [
+          "maitrisee"
+        ]
+      },
+      "evenement": "torche_faite"
+    },
+    {
+      "id": "etendre_litiere",
+      "nom": "Étendre une litière d'herbes",
+      "cout": {
+        "herbes": 4
+      },
+      "place_objet": "litiere_herbes",
+      "ecart_px": 18,
+      "duree": 3.0,
+      "requiert": {
+        "technologie": "abri_branches",
+        "etats": [
+          "en_apprentissage",
+          "maitrisee"
+        ]
+      },
+      "evenement": "litiere_etendue"
+    },
+    {
+      "id": "tordre_cordelette",
+      "nom": "Tordre une cordelette",
+      "cout": {
+        "fibres": 3
+      },
+      "produit": {
+        "cordelette": 1
+      },
+      "duree": 3.0,
+      "requiert": {
+        "technologie": "cordes_fibres",
+        "etats": [
+          "en_apprentissage",
+          "maitrisee"
+        ]
+      },
+      "evenement": "cordelette_tressee"
+    },
+    {
+      "id": "creuser_lampe",
+      "nom": "Creuser une lampe à graisse",
+      "cout": {
+        "pierre": 1,
+        "graisse": 1
+      },
+      "produit": {
+        "lampe_graisse": 1
+      },
+      "duree": 4.0,
+      "requiert": {
+        "technologie": "peinture_rupestre",
+        "etats": [
+          "en_apprentissage",
+          "maitrisee"
+        ]
+      },
+      "evenement": "lampe_creusee"
+    },
+    {
+      "id": "tresser_panier",
+      "nom": "Tresser un panier",
+      "cout": {
+        "fibres": 2,
+        "cordelette": 1
+      },
+      "produit": {
+        "panier": 1
+      },
+      "duree": 4.0,
+      "requiert": {
+        "technologie": "vannerie",
+        "etats": [
+          "en_apprentissage",
+          "maitrisee"
+        ]
+      },
+      "evenement": "panier_tresse"
+    },
+    {
+      "id": "fabriquer_arc",
+      "nom": "Fabriquer un arc et des flèches",
+      "cout": {
+        "bois": 2,
+        "cordelette": 1,
+        "eclat": 1
+      },
+      "produit": {
+        "arc": 1
+      },
+      "duree": 5.0,
+      "requiert": {
+        "technologie": "arc",
+        "etats": [
+          "en_apprentissage",
+          "maitrisee"
+        ]
+      },
+      "evenement": "arc_fabrique"
+    },
+    {
+      "id": "tailler_propulseur",
+      "nom": "Tailler un propulseur",
+      "cout": {
+        "andouiller": 1,
+        "bois": 1,
+        "eclat": 1
+      },
+      "produit": {
+        "propulseur": 1
+      },
+      "duree": 5.0,
+      "requiert": {
+        "technologie": "sagaie_propulseur",
+        "etats": [
+          "en_apprentissage",
+          "maitrisee"
+        ]
+      },
+      "evenement": "propulseur_taille"
+    },
+    {
+      "id": "nouer_filet",
+      "nom": "Nouer un filet",
+      "cout": {
+        "cordelette": 4
+      },
+      "produit": {
+        "filet": 1
+      },
+      "duree": 5.0,
+      "requiert": {
+        "technologie": "vannerie",
+        "etats": [
+          "en_apprentissage",
+          "maitrisee"
+        ]
+      },
+      "evenement": "filet_noue"
+    },
+    {
+      "id": "tailler_hamecon",
+      "nom": "Tailler un hameçon en os",
+      "cout": {
+        "os": 1,
+        "silex": 1
+      },
+      "produit": {
+        "hamecon": 1
+      },
+      "duree": 3.0,
+      "requiert": {
+        "technologie": "vannerie",
+        "etats": [
+          "en_apprentissage",
+          "maitrisee"
+        ]
+      },
+      "evenement": "hamecon_taille"
+    },
+    {
+      "id": "secher_viande",
+      "nom": "Sécher la viande à la fumée",
+      "cout": {
+        "viande_crue": 2
+      },
+      "produit": {
+        "viande_sechee": 2
+      },
+      "duree": 5.0,
+      "pres_de": "feu_camp",
+      "requiert": {
+        "technologie": "fumage_sechage",
+        "etats": [
+          "en_apprentissage",
+          "maitrisee"
+        ]
+      },
+      "evenement": "viande_sechee"
+    },
+    {
+      "id": "enfiler_collier",
+      "nom": "Enfiler un collier",
+      "cout": {
+        "coquillages": 3,
+        "cordelette": 1
+      },
+      "produit": {
+        "collier": 1
+      },
+      "duree": 3.0,
+      "requiert": {
+        "technologie": "parure",
+        "etats": [
+          "en_apprentissage",
+          "maitrisee"
+        ]
+      },
+      "evenement": "collier_enfile"
+    },
+    {
+      "id": "tailler_flute",
+      "nom": "Tailler une flûte en os",
+      "cout": {
+        "os": 1,
+        "eclat": 1
+      },
+      "place_objet": "flute_os",
+      "ecart_px": 16,
+      "duree": 4.0,
+      "requiert": {
+        "technologie": "art_mobilier",
+        "etats": [
+          "en_apprentissage",
+          "maitrisee"
+        ]
+      },
+      "evenement": "objet_d_art"
+    },
+    {
+      "id": "sculpter_statuette",
+      "nom": "Sculpter une statuette",
+      "cout": {
+        "pierre": 1,
+        "eclat": 1,
+        "ocre": 1
+      },
+      "place_objet": "statuette",
+      "ecart_px": 16,
+      "duree": 5.0,
+      "requiert": {
+        "technologie": "art_mobilier",
+        "etats": [
+          "en_apprentissage",
+          "maitrisee"
+        ]
+      },
+      "evenement": "objet_d_art"
+    },
+    {
+      "id": "armer_faucille",
+      "nom": "Armer une faucille",
+      "cout": {
+        "bois": 1,
+        "eclat": 2,
+        "colle": 1
+      },
+      "produit": {
+        "faucille": 1
+      },
+      "duree": 4.0,
+      "requiert": {
+        "technologie": "moisson_sauvage",
+        "etats": [
+          "en_apprentissage",
+          "maitrisee"
+        ]
+      },
+      "evenement": "faucille_faite"
+    },
+    {
+      "id": "polir_hache",
+      "nom": "Polir une hache",
+      "cout": {
+        "pierre": 1,
+        "sable": 2,
+        "bois": 1
+      },
+      "produit": {
+        "hache_polie": 1
+      },
+      "duree": 6.0,
+      "requiert": {
+        "technologie": "pierre_polie",
+        "etats": [
+          "en_apprentissage",
+          "maitrisee"
+        ]
+      },
+      "evenement": "hache_polie_faite"
+    }
+  ]
+}

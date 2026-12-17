@@ -25,13 +25,17 @@ Décision : l'âge du bronze ouvre l'Antiquité plutôt que de former un âge à
 | Maîtrise du feu | Traces vers 1 Ma (Wonderwerk), usage régulier vers 400 ka | Combustion : combustible, comburant, chaleur. Allumage par percussion silex sur pyrite. |
 | Rites funéraires | Sépultures vers 100-120 ka (Qafzeh, Skhul) | Première trace de pensée symbolique sur la mort. |
 | Pigments et ocre | Ocre gravée vers 75 ka (Blombos), usage dès 300 ka | Oxydes de fer ; chauffer l'ocre jaune la rend rouge. |
-| Emmanchement | Vers 500 ka (Kathu Pan), courant vers 300 ka | Colles de résine et de goudron de bouleau. |
+| Emmanchement | Vers 500 ka (Kathu Pan), courant vers 300 ka ; date du jeu 300 ka | Colles de résine et de goudron de bouleau. |
 | Arc | Indices vers 64 ka (Sibudu, discuté), certain vers 12 ka (Stellmoor) | L'énergie élastique stockée dans le bois est rendue à la flèche. |
 | Aiguille en os | Vers 45-40 ka | Vêtements ajustés ; condition de l'installation en climat froid. |
 | Travail des peaux | Grattoirs dès 300 ka, tannage attesté plus tard | Les tanins et la fumée stabilisent le collagène. |
+| Cordes de fibres | Ficelle de l'Abri du Maras vers 50 ka ; perles enfilées dès 100-75 ka ; date du jeu 100 ka | Deux brins tordus en sens inverse se bloquent l'un l'autre. |
+| Parure | Coquillages percés vers 100-75 ka (Skhul, Blombos) ; date du jeu 75 ka | Signe d'appartenance, objets d'échange entre groupes. |
+| Art mobilier | Statuettes et flûtes vers 40 ka (Hohle Fels, Vogelherd) | La longueur de la colonne d'air fixe la note d'une flûte. |
+| Moisson des céréales sauvages | Faucilles natoufiennes vers 14,5-11,5 ka ; date du jeu 12,5 ka | Le lustré des éclats vient de la silice des tiges. |
 | Propulseur et sagaie | Vers 20 ka | Bras de levier : la vitesse de lancer augmente. |
 | Vannerie | Empreintes vers 27 ka (Pavlov) | Tressage de fibres végétales ; précède et inspire la poterie. |
-| Fumage et séchage | Paléolithique supérieur, mal daté | Retirer l'eau bloque bactéries et moisissures. |
+| Fumage et séchage | Paléolithique supérieur, mal daté ; date du jeu 30 ka | Retirer l'eau bloque bactéries et moisissures. |
 | Abri de branches (habitat) | Terra Amata (Nice) vers 400-380 ka, interprétation discutée | Une paroi freine le vent et emprisonne une couche d'air immobile qui isole. |
 | Abri construit (hutte en peaux) | Huttes en os de mammouth vers 20-15 ka (Mezhyrich) ; date du jeu 18 ka | Structure porteuse, couverture, isolation. |
 | Poterie | Vers 20 ka (Xianrendong, Chine), Jōmon vers 16 ka | L'argile cuite au-delà de 600 °C devient céramique, de façon irréversible. |
