@@ -85,6 +85,76 @@ static func segment_a(monde: Dictionary, i: int) -> String:
 	return seq[clampi(i - int(monde["seg0"]), 0, seq.size() - 1)]
 
 
+## Biome « pur » en x (seq = suite d'identifiants de segments, seg0 = indice du premier) : un
+## segment de transition prend le biome de son voisin, changé au milieu.
+static func biome_pur(seq: Array, seg0: int, x: float, d: Node) -> String:
+	var seg := float(_seg(d))
+	var i := int(floor(x / seg))
+	var b: String = _biome_seq(seq, seg0, i, d)
+	if b != "transition":
+		return b
+	return _biome_seq(seq, seg0, i - 1, d) if fposmod(x, seg) < seg / 2.0 else _biome_seq(seq, seg0, i + 1, d)
+
+
+static func _biome_seq(seq: Array, seg0: int, i: int, d: Node) -> String:
+	return d.segments_par_id[seq[clampi(i - seg0, 0, seq.size() - 1)]]["biome"]
+
+
+## Frontières entre biomes purs d'une suite de segments : [[x, biome à gauche, biome à droite]…],
+## dans l'ordre. Une frontière tombe au bord d'un segment ou au milieu d'un segment de transition.
+static func frontieres(seq: Array, seg0: int, d: Node) -> Array:
+	var seg := float(_seg(d))
+	var res := []
+	var prec := ""
+	for j in seq.size():
+		var i := seg0 + j
+		for moitie in 2:
+			var x := (float(i) + 0.25 + 0.5 * moitie) * seg
+			var b := biome_pur(seq, seg0, x, d)
+			if prec != "" and b != prec:
+				var xf := float(i) * seg if moitie == 0 else (float(i) + 0.5) * seg
+				res.append([xf, prec, b])
+			prec = b
+	return res
+
+
+## Mélange progressif entre biomes (data/biomes « melange ») : près d'une frontière, le biome
+## voisin gagne du terrain petit à petit. Renvoie [biome voisin, poids 0..poids_max] ou ["", 0].
+static func melange(fr: Array, x: float, d: Node) -> Array:
+	var conf: Dictionary = d.biomes.get("melange", {})
+	if conf.is_empty() or fr.is_empty():
+		return ["", 0.0]
+	var exclus: Array = conf.get("sans_melange", [])
+	var portee := float(conf["distance_px"])
+	# frontière la plus proche (liste courte : quelques dizaines par continent)
+	var meilleure: Array = []
+	var dist := INF
+	for f in fr:
+		var dd: float = absf(float(f[0]) - x)
+		if dd < dist:
+			dist = dd
+			meilleure = f
+	if dist > portee:
+		return ["", 0.0]
+	var ici: String = meilleure[1] if x < float(meilleure[0]) else meilleure[2]
+	var autre: String = meilleure[2] if x < float(meilleure[0]) else meilleure[1]
+	if ici in exclus or autre in exclus:
+		return ["", 0.0]
+	return [autre, float(conf["poids_max"]) * (1.0 - dist / portee)]
+
+
+## Biome du sol en x avec le mélange : des taches du biome voisin, de plus en plus fréquentes en
+## approchant de la frontière (bruit lent dérivé de la graine : des plaques, jamais une trame).
+static func biome_melange(seq: Array, seg0: int, fr: Array, x: float, graine: int, d: Node) -> String:
+	var m := melange(fr, x, d)
+	if m[0] == "":
+		return biome_pur(seq, seg0, x, d)
+	var g1 := float(hash([graine, "melange", 1]) % 1000) * 0.01
+	var g2 := float(hash([graine, "melange", 2]) % 1000) * 0.01
+	var n := 0.5 + 0.5 * (0.6 * sin(x * 0.013 + g1) + 0.4 * sin(x * 0.041 + g2))
+	return m[0] if n < float(m[1]) else biome_pur(seq, seg0, x, d)
+
+
 static func _seg(d: Node) -> int:
 	return int(d.generation.get("largeur_segment_px", 480))
 
@@ -423,12 +493,25 @@ static func _peupler(rng: RandomNumberGenerator, t: Dictionary, d: Node) -> void
 	var objets := []
 	var seq: Array = t["segments"]
 	var debut: int = t["seg_debut"]
+	var fr := frontieres(seq, debut, d)
 	for i in seq.size():
 		var s: Dictionary = d.segments_par_id[seq[i]]
 		for a in s["points_ancrage"]:
+			# mélange progressif : près d'une frontière, une part des ancrages prend les règles
+			# du biome voisin (n'importe quel type d'ancrage au sol), de plus en plus souvent
+			var biome_a: String = s["biome"]
+			var voisin := false
+			var m := melange(fr, float((debut + i) * seg + int(a["x"])), d)
+			if m[0] != "" and rng.randf() < float(m[1]) and a["type"] in d.biomes["melange"].get("types_ancrage", []):
+				biome_a = m[0]
+				voisin = true
 			for tag in a["tags"]:
 				for r in d.peuplement:
-					if not (s["biome"] in r["biomes"]) or r["type"] != a["type"] or r["tag"] != tag:
+					if not (biome_a in r["biomes"]) or r["tag"] != tag:
+						continue
+					if not voisin and r["type"] != a["type"]:
+						continue
+					if voisin and not (r["type"] in d.biomes["melange"].get("types_ancrage", [])):
 						continue
 					if r.has("chance") and rng.randf() > float(r["chance"]):
 						continue
