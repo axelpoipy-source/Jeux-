@@ -26,6 +26,8 @@ var _tenue := ""
 var _revoir_tenue := 0.0
 var _bateau: Sprite2D = null      # embarcation sous les pieds quand on navigue
 var _bateau_id := ""
+var _marche_cadence := 0.0       # images de marche par unité parcourue (0 : vitesse d'animation fixe)
+var _marche_fps := 1.0
 
 
 func configurer(m: Node, p: Node, id: int, x: float) -> void:
@@ -66,6 +68,11 @@ func mettre_a_jour_apparence() -> void:
 		decl = v.duplicate(true)
 	else:
 		decl["feuille"] = v
+	# « pas_px » : distance parcourue pendant un cycle de marche. La cadence des images suit
+	# alors la vitesse réelle, pour que les pieds ne glissent pas sur le sol.
+	var m_anim: Dictionary = decl.get("animations", {}).get("marche", {})
+	_marche_fps = float(m_anim.get("fps", 1))
+	_marche_cadence = float(m_anim.get("frames", 1)) / float(m_anim["pas_px"]) if m_anim.has("pas_px") else 0.0
 	var ancien := sprite
 	sprite = FabriqueSprites.creer(decl)
 	if ancien:
@@ -123,6 +130,8 @@ func geste(duree: float, fin: Callable, vers_x: float = NAN) -> void:
 func _process(delta: float) -> void:
 	if monde == null or sprite == null:
 		return
+	if sprite.animation != "marche":
+		sprite.speed_scale = 1.0
 	# la tenue suit les vêtements du stock et le climat du moment
 	_revoir_tenue -= delta
 	if _revoir_tenue <= 0.0:
@@ -211,6 +220,9 @@ func _deplacer(dx: float) -> void:
 			return
 	if sprite.animation != "marche":
 		sprite.play("marche")
+	var dt := get_process_delta_time()
+	if _marche_cadence > 0.0 and dt > 0.0:
+		sprite.speed_scale = clampf(absf(x - position.x) / dt * _marche_cadence / _marche_fps, 0.25, 2.0)
 	# hauteur arrondie au pixel d'écran (demi-unité) : la montée d'une pente se fait pixel par pixel
 	position = Vector2(x, round(monde.hauteur_pas(x) * Donnees.ECHELLE_ART) / Donnees.ECHELLE_ART)
 	_maj_bateau(x)
