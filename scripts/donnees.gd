@@ -78,6 +78,7 @@ func charger() -> void:
 	for d in _lire_dossier("peuplement"):
 		peuplement.append_array(d.get("regles", []))
 		cadrage.append_array(d.get("cadrage", []))
+	_resoudre_categories()
 	traces.clear()
 	for d in _lire_dossier("traces"):
 		traces.merge(d.get("traces", {}))
@@ -85,6 +86,35 @@ func charger() -> void:
 	population = _lire(RACINE + "population.json")
 	controles = _lire(RACINE + "controles.json").get("actions", {})
 	_installer_controles()
+
+
+## Bibliothèque : une règle de peuplement peut demander une catégorie (« categorie »: "rocher")
+## au lieu d'un objet. Elle est remplacée ici par toutes les variantes de cette catégorie qui
+## conviennent à au moins un biome de la règle, le poids étant partagé entre elles.
+func _resoudre_categories() -> void:
+	for r in peuplement + cadrage:
+		var liste := []
+		for e in r.get("objets", []):
+			if not e.has("categorie"):
+				liste.append(e)
+				continue
+			var variantes := []
+			for id in objets:
+				var o: Dictionary = objets[id]
+				if o.get("categorie", "") != e["categorie"]:
+					continue
+				var ok: bool = not o.has("biomes")
+				for b in r.get("biomes", []):
+					if b in o.get("biomes", []):
+						ok = true
+				if ok:
+					variantes.append(id)
+			if variantes.is_empty():
+				erreurs.append("peuplement : aucune variante « %s » pour %s" % [e["categorie"], r.get("biomes", [])])
+			variantes.sort()
+			for id in variantes:
+				liste.append({"id": id, "poids": float(e["poids"]) / variantes.size()})
+		r["objets"] = liste
 
 
 func couleur(nom: String) -> Color:

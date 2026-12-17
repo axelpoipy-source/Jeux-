@@ -22,6 +22,7 @@ Contexte et conventions pour Claude Code. À lire en entier avant toute modifica
 - `docs/arbre-prehistoire.md` : les 16 technologies de la préhistoire (déclencheurs, prérequis, apprentissages, fiches de savoir, effets), pont vers le bronze.
 - `docs/direction-artistique.md` : palettes par âge, banque de fonds assemblables, éléments préfabriqués et règle du plan d'interaction, monde réactif.
 - `docs/plan-developpement.md` : phases, priorités, critères de fin.
+- `docs/bibliotheque.md` : bibliothèque d'éléments (arbres, rochers, herbes…) où piocher pour peupler les mondes.
 
 En cas de contradiction entre le code et ces documents, les documents gagnent ; signaler la contradiction plutôt que de choisir en silence.
 

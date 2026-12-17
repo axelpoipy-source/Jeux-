@@ -400,6 +400,166 @@
       ],
       "altitude_min_px": 6,
       "commentaire": "Faune d'altitude : seulement sur les hauteurs."
+    },
+    {
+      "biomes": [
+        "plaine",
+        "transition",
+        "collines",
+        "riviere"
+      ],
+      "type": "sol",
+      "tag": "interactif",
+      "grappe": [
+        0,
+        1
+      ],
+      "etalement_px": 64,
+      "objets": [
+        {
+          "categorie": "arbre",
+          "poids": 1
+        }
+      ],
+      "commentaire": "Arbres de la bibliothèque, variante tirée selon le biome."
+    },
+    {
+      "biomes": [
+        "foret",
+        "transition"
+      ],
+      "type": "sous_bois",
+      "tag": "interactif",
+      "grappe": [
+        0,
+        1
+      ],
+      "etalement_px": 64,
+      "objets": [
+        {
+          "categorie": "arbre",
+          "poids": 1
+        }
+      ]
+    },
+    {
+      "biomes": [
+        "desert",
+        "transition"
+      ],
+      "type": "sable",
+      "tag": "interactif",
+      "grappe": [
+        0,
+        1
+      ],
+      "etalement_px": 64,
+      "objets": [
+        {
+          "categorie": "arbre",
+          "poids": 1
+        }
+      ]
+    },
+    {
+      "biomes": [
+        "plaine",
+        "transition",
+        "collines",
+        "riviere"
+      ],
+      "type": "sol",
+      "tag": "decoratif",
+      "grappe": [
+        1,
+        3
+      ],
+      "etalement_px": 60,
+      "objets": [
+        {
+          "categorie": "rocher",
+          "poids": 2
+        },
+        {
+          "categorie": "herbe",
+          "poids": 4
+        },
+        {
+          "categorie": "buisson",
+          "poids": 2
+        },
+        {
+          "categorie": "fleur",
+          "poids": 2
+        },
+        {
+          "categorie": "bois_mort",
+          "poids": 1
+        }
+      ],
+      "commentaire": "Décor tiré de la bibliothèque (assets/bibliotheque, data/objets/bibliotheque.json)."
+    },
+    {
+      "biomes": [
+        "foret",
+        "transition"
+      ],
+      "type": "sous_bois",
+      "tag": "decoratif",
+      "grappe": [
+        1,
+        3
+      ],
+      "etalement_px": 60,
+      "objets": [
+        {
+          "categorie": "rocher",
+          "poids": 1
+        },
+        {
+          "categorie": "herbe",
+          "poids": 3
+        },
+        {
+          "categorie": "buisson",
+          "poids": 2
+        },
+        {
+          "categorie": "bois_mort",
+          "poids": 2
+        }
+      ]
+    },
+    {
+      "biomes": [
+        "desert",
+        "transition"
+      ],
+      "type": "sable",
+      "tag": "decoratif",
+      "grappe": [
+        1,
+        2
+      ],
+      "etalement_px": 60,
+      "objets": [
+        {
+          "categorie": "rocher",
+          "poids": 3
+        },
+        {
+          "categorie": "herbe",
+          "poids": 2
+        },
+        {
+          "categorie": "buisson",
+          "poids": 2
+        },
+        {
+          "categorie": "fleur",
+          "poids": 1
+        }
+      ]
     }
   ],
   "cadrage": [
