@@ -597,7 +597,10 @@ func _remplir(arg) -> void:
 		if not is_instance_valid(_panneau):
 			return
 		_panneau.reset_size()
-	_panneau.position = ((vp - _panneau.size) / 2).round()
+	if _panneau_nom == "fabriquer":
+		_panneau.position = Vector2.ZERO     # plein écran, collé au coin : rien ne dépasse ni ne manque
+	else:
+		_panneau.position = ((vp - _panneau.size) / 2).round()
 
 
 func _titre(boite: Control, texte: String) -> void:
