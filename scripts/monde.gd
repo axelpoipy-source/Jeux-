@@ -24,6 +24,7 @@ var _cadrage_bas: Node2D
 var _lointain_de: Dictionary = {}    # biome -> id de segment lointain
 var _milieu: Node2D
 var _cadrage: Node2D
+var _parallaxes: Array = []           # couches suivies à la main (voir _suivre_parallaxes)
 
 
 func construire(d: Dictionary) -> void:
@@ -97,7 +98,7 @@ func _ambiance() -> Dictionary:
 
 func _construire_fonds() -> void:
 	# ciel fixe, répété en largeur pour les écrans plus larges que 16:9
-	var ciel := Parallax2D.new()
+	var ciel := _parallaxe()
 	ciel.scroll_scale = Vector2(0, 0)
 	ciel.repeat_size = Vector2(480, 0)
 	ciel.repeat_times = 3
@@ -137,14 +138,14 @@ func _construire_fonds() -> void:
 		var ids: Array = par_biome[bi]
 		_lointain_de[bi] = ids[hash([desc["graine"], bi, "lointain"]) % ids.size()]
 	var defil: float = couches.get("loin", {}).get("defilement", 0.2)
-	var p := Parallax2D.new()
+	var p := _parallaxe()
 	p.scroll_scale = Vector2(defil, 1)
 	loin.add_child(p)
 	for sp in _bande_lointaine(defil):
 		p.add_child(sp)
 
 	# couche principale : les segments assemblés du monde, alignés sur le sol
-	var milieu := Parallax2D.new()
+	var milieu := _parallaxe()
 	milieu.scroll_scale = Vector2(couches.get("milieu", {}).get("defilement", 1.0), 1)
 	milieu.z_index = -10
 	var seq: Array = desc["segments"]
@@ -165,7 +166,7 @@ func _construire_cadrage() -> void:
 	# Le premier plan défile plus vite que le jeu : un élément posé en x*s passe devant le joueur
 	# quand la caméra est en x.
 	var s: float = Donnees.fonds.get("couches", {}).get("cadrage", {}).get("defilement", 1.25)
-	var p := Parallax2D.new()
+	var p := _parallaxe()
 	p.scroll_scale = Vector2(s, 1)
 	p.z_index = 8
 	# les éléments de cadrage restent collés au bas de l'écran, quelle que soit sa hauteur
@@ -318,7 +319,26 @@ func _dessiner_eau() -> void:
 			x += 2.0
 
 
+## Parallax2D (Godot 4.4) ignore le zoom de la caméra (x2, Donnees.ECHELLE_ART) : chaque couche
+## reçoit à la main le coin haut-gauche de la vue, en unités du monde.
+func _parallaxe() -> Parallax2D:
+	var p := Parallax2D.new()
+	p.ignore_camera_scroll = true
+	_parallaxes.append(p)
+	return p
+
+
+func _suivre_parallaxes() -> void:
+	if not is_inside_tree():
+		return
+	var coin := get_viewport().get_canvas_transform().affine_inverse() * Vector2.ZERO
+	for p in _parallaxes:
+		if is_instance_valid(p):
+			p.screen_offset = coin
+
+
 func _process(delta: float) -> void:
+	_suivre_parallaxes()
 	if _eau:
 		_eau.queue_redraw()
 	if _cadrage_bas:
@@ -346,7 +366,8 @@ func _bande_lointaine(defil: float) -> Array:
 	var res := []
 	if _lointain_de.is_empty():
 		return res
-	var ecran := get_viewport().get_visible_rect().size.x if is_inside_tree() else 480.0
+	var E := Donnees.ECHELLE_ART       # la bande est construite en résolution d'art
+	var ecran := get_viewport().get_visible_rect().size.x / E if is_inside_tree() else 480.0
 	var demi := ecran / 2.0
 	var zone := 72.0          # largeur du passage d'une chaîne à l'autre (px de la bande)
 	var debut := -demi
@@ -355,19 +376,16 @@ func _bande_lointaine(defil: float) -> Array:
 	var hauts := {}           # première ligne non vide de chaque fond (sommets)
 	for id in _lointain_de.values():
 		if not images.has(id):
-			var img: Image = Donnees.texture(Donnees.segments_par_id[id]["image"]).get_image()
-			if img.is_compressed():
-				img.decompress()
-			img.convert(Image.FORMAT_RGBA8)
+			var img: Image = Donnees.image_art(Donnees.segments_par_id[id]["image"])
 			images[id] = img
 			hauts[id] = img.get_used_rect().position.y
-	var h := 270
-	var x0 := int(floor(debut))
-	while x0 < int(fin):
-		var w: int = mini(2048, int(fin) - x0)
+	var h := 270 * E
+	var x0 := int(floor(debut)) * E
+	while x0 < int(fin) * E:
+		var w: int = mini(2048, int(fin) * E - x0)
 		var bande := Image.create(w, h, false, Image.FORMAT_RGBA8)
 		for c in w:
-			var xl := float(x0 + c)
+			var xl := float(x0 + c) / E
 			# part de chaque fond dans la fenêtre autour de la colonne
 			var part := {}
 			for k in 9:
@@ -378,16 +396,18 @@ func _bande_lointaine(defil: float) -> Array:
 			for id in ordre:
 				var q: float = smoothstep(0.0, 1.0, part[id])
 				var haut: int = hauts[id]
-				var coupe := int(round(haut + (h - haut) * (1.0 - q)))
+				var coupe := int(round(haut + (h - haut) * (1.0 - q)))   # en pixels d'art
 				if coupe >= h:
 					continue
 				var src: Image = images[id]
 				var sx := posmod(x0 + c, src.get_width())
 				bande.blend_rect(src, Rect2i(sx, coupe, 1, h - coupe), Vector2i(c, coupe))
 		var sp := Sprite2D.new()
-		sp.texture = ImageTexture.create_from_image(bande)
+		var tex := ImageTexture.create_from_image(bande)
+		tex.set_size_override(Vector2i(w / E, h / E))
+		sp.texture = tex
 		sp.centered = false
-		sp.position = Vector2(x0, 0)
+		sp.position = Vector2(float(x0) / E, 0)
 		res.append(sp)
 		x0 += w
 	return res

@@ -16,6 +16,8 @@ import random
 
 from PIL import Image
 
+from affinage import ECHELLE, affiner
+
 RACINE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ASSETS = os.path.join(RACINE, "assets")
 
@@ -26,7 +28,16 @@ VIDE = (0, 0, 0, 0)
 
 
 def nouvelle(w, h):
+    """Image en taille logique (unités du monde) : sauver() l'affinera en résolution d'art."""
     return Image.new("RGBA", (w, h), VIDE)
+
+
+def nouvelle_fine(w, h):
+    """Image dessinée directement en résolution d'art : w, h en taille logique, image ECHELLE fois
+    plus grande, coordonnées de dessin en pixels fins. sauver() l'enregistre telle quelle."""
+    img = Image.new("RGBA", (w * ECHELLE, h * ECHELLE), VIDE)
+    img.info["fine"] = True
+    return img
 
 
 def px(img, x, y, c, ox=0, oy=0):
@@ -56,7 +67,25 @@ def contour(img, x0, y0, w, h, c="nuit_1"):
                     break
 
 
-def sauver(img, chemin):
+_LOGIQUES = {}
+
+
+def ouvrir_logique(chemin):
+    """Image en taille logique d'un asset déjà généré dans cette exécution (pour le recomposer)."""
+    return _LOGIQUES[chemin].copy()
+
+
+def graine_de(texte):
+    """Graine stable tirée d'un texte (le hash() de Python change à chaque lancement)."""
+    return sum((i + 1) * ord(c) for i, c in enumerate(texte)) & 0xFFFFFF
+
+
+def sauver(img, chemin, grain=True, modele=True):
+    """Enregistre un asset en résolution d'art. Une image en taille logique est affinée
+    (outils/affinage.py) ; une image de nouvelle_fine() est gardée telle quelle."""
+    _LOGIQUES[chemin] = img.copy()
+    if not img.info.get("fine"):
+        img = affiner(img, P, graine_de(chemin), grain=grain, modele=modele)
     chemin = os.path.join(ASSETS, chemin)
     os.makedirs(os.path.dirname(chemin), exist_ok=True)
     img.save(chemin)
@@ -752,7 +781,7 @@ def fond_transition(nom, gauche, droite, graine):
     vers_droite = droite != "prairie"
     autre = droite if vers_droite else gauche
     fond_prairie("_tmp_p", graine)
-    base = Image.open(os.path.join(ASSETS, "backgrounds/_tmp_p.png")).convert("RGBA")
+    base = ouvrir_logique("backgrounds/_tmp_p.png")
     os.remove(os.path.join(ASSETS, "backgrounds/_tmp_p.png"))
     if autre == "foret":
         fond_foret(nom, graine + 1, dens=lambda x: _rampe(x, vers_droite), img=base)
@@ -1021,7 +1050,7 @@ def fond_melange(nom, gauche, droite, graine):
     for k, b in enumerate((gauche, droite)):
         fabriques[b]("_tmp_%d" % k, graine + k)
         chemin = os.path.join(ASSETS, "backgrounds/_tmp_%d.png" % k)
-        imgs.append(Image.open(chemin).convert("RGBA"))
+        imgs.append(ouvrir_logique("backgrounds/_tmp_%d.png" % k))
         os.remove(chemin)
     img = nouvelle(480, 270)
     # limite organique : une ligne qui ondule, puis des massifs qui couvrent la jointure au sol
@@ -1653,4 +1682,5 @@ if __name__ == "__main__":
     biomes_2()
     faune_biomes()
     littoral()
+    poissons_nageurs()
     print("Assets générés dans", ASSETS)

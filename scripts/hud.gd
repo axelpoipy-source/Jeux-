@@ -31,11 +31,16 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	layer = 10
 	_theme = _creer_theme()
+	# L'interface garde sa taille d'avant (unités de 2 pixels d'écran) : la couche est agrandie
+	# x2 et la racine couvre l'écran divisé par 2. Les icônes, dessinées 2x plus fines, y gagnent
+	# leurs détails (Donnees.ECHELLE_ART).
+	scale = Vector2(Donnees.ECHELLE_ART, Donnees.ECHELLE_ART)
 	_racine = Control.new()
-	_racine.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_racine.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_racine.theme = _theme
 	add_child(_racine)
+	get_viewport().size_changed.connect(_ajuster_racine)
+	_ajuster_racine()
 
 	_besoins = Control.new()
 	_besoins.position = Vector2(6, 6)
@@ -107,6 +112,16 @@ func _ready() -> void:
 	Etat.besoins_change.connect(_besoins.queue_redraw)
 	Technologies.progression_changee.connect(_rafraichir_panneau)
 	Technologies.technologie_eclairee.connect(func(_id): _clignoter_bouton(0))
+
+
+func _ajuster_racine() -> void:
+	_racine.position = Vector2.ZERO
+	_racine.size = _taille_ecran()
+
+
+## Taille de l'écran en unités d'interface.
+func _taille_ecran() -> Vector2:
+	return get_viewport().get_visible_rect().size / float(Donnees.ECHELLE_ART)
 
 
 func initialiser() -> void:
@@ -436,7 +451,7 @@ func _remplir(arg) -> void:
 	await get_tree().process_frame
 	if is_instance_valid(_panneau):
 		_panneau.reset_size()
-		var vp := get_viewport().get_visible_rect().size
+		var vp := _taille_ecran()
 		_panneau.position = ((vp - _panneau.size) / 2).round()
 
 
