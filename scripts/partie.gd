@@ -31,6 +31,9 @@ func adapter_ecran() -> void:
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_PAUSABLE
+	# la caméra est cadrée APRÈS le déplacement des personnages de cette image (sinon elle suit
+	# la position de l'image précédente, et le personnage tremble d'un pixel à l'écran)
+	process_priority = 100
 	get_tree().root.size_changed.connect(adapter_ecran)
 	adapter_ecran()
 	hud = ScHud.instantiate()
@@ -75,12 +78,26 @@ func _construire(graine: int) -> void:
 
 
 var _cam_x := NAN          # position exacte de la caméra (avant arrondi au pixel)
+var _cam_v := 0.0          # vitesse de la caméra (ressort amorti)
 var _cam_avance := 0.0     # regard porté devant le personnage quand il marche
+var _cam_avance_v := 0.0
 var _cam_hx_prec := NAN
 
 
+## Ressort amorti critique (« smooth damp ») : la caméra accélère et freine en douceur vers sa
+## cible, sans à-coup au départ ni rebond à l'arrivée, quelle que soit la cadence d'images.
+## Renvoie [position, vitesse].
+static func amortir(actuel: float, cible: float, vitesse: float, temps: float, delta: float) -> Array:
+	var omega := 2.0 / maxf(0.01, temps)
+	var x := omega * delta
+	var e := 1.0 / (1.0 + x + 0.48 * x * x + 0.235 * x * x * x)
+	var ecart := actuel - cible
+	var t := (vitesse + omega * ecart) * delta
+	return [cible + (ecart + t) * e, (vitesse - omega * t) * e]
+
+
 ## La caméra suit le membre sélectionné en x et garde l'horizon fixe. Avec delta, elle le
-## rejoint en douceur (amorti exponentiel) et regarde un peu devant lui quand il marche ;
+## rejoint par un ressort amorti et regarde un peu devant lui quand il marche ;
 ## sans delta, elle se place d'un coup (nouvelle partie, chargement).
 func _cadrer(delta: float = -1.0) -> void:
 	if humain == null:
@@ -89,18 +106,30 @@ func _cadrer(delta: float = -1.0) -> void:
 	var reg: Dictionary = Donnees.camera
 	if delta <= 0.0 or is_nan(_cam_x):
 		_cam_x = hx
+		_cam_v = 0.0
 		_cam_avance = 0.0
+		_cam_avance_v = 0.0
 	else:
 		var v := 0.0 if is_nan(_cam_hx_prec) else (hx - _cam_hx_prec) / delta
 		var voulue: float = signf(v) * float(reg.get("avance_px", 28)) if absf(v) > 5.0 else 0.0
-		_cam_avance = lerpf(_cam_avance, voulue, 1.0 - exp(-float(reg.get("raideur_avance", 1.5)) * delta))
+		var ra := amortir(_cam_avance, voulue, _cam_avance_v, float(reg.get("lissage_avance_s", 0.8)), delta)
+		_cam_avance = ra[0]
+		_cam_avance_v = ra[1]
 		# saut de plus d'un écran (téléportation, chargement) : on ne glisse pas
 		if absf(hx - _cam_x) > 600.0:
 			_cam_x = hx
-		_cam_x = lerpf(_cam_x, hx + _cam_avance, 1.0 - exp(-float(reg.get("raideur", 5.0)) * delta))
+			_cam_v = 0.0
+		var r := amortir(_cam_x, hx + _cam_avance, _cam_v, float(reg.get("lissage_s", 0.35)), delta)
+		_cam_x = r[0]
+		_cam_v = r[1]
 	_cam_hx_prec = hx
 	# arrondi au pixel d'écran (1/ECHELLE_ART d'unité) : décor et personnages restent nets
 	camera.position = Vector2(round(_cam_x * Donnees.ECHELLE_ART) / Donnees.ECHELLE_ART, 135)
+	# la vue et les couches lointaines sont recalées dans la même image que la caméra :
+	# sinon le fond suit avec une image de retard et tremble par rapport au sol
+	camera.force_update_scroll()
+	if monde:
+		monde._suivre_parallaxes()
 
 
 func _creer_humain(id: int, x: float) -> Node2D:

@@ -61,9 +61,9 @@
     "aide": "Aide et astuces"
   },
   "camera": {
-    "note": "Suivi de la caméra : elle rejoint le personnage en douceur (raideur : plus grand = plus vif), regarde un peu devant lui quand il marche (avance_px, en unités du monde) et glisse vers un autre membre quand on change de sélection.",
-    "raideur": 5.0,
+    "note": "Suivi de la caméra par un ressort amorti : elle accélère et freine en douceur vers le personnage (lissage_s : temps de rattrapage en secondes, plus grand = plus souple), regarde un peu devant lui quand il marche (avance_px, en unités du monde, atteint en lissage_avance_s) et glisse vers un autre membre quand on change de sélection.",
+    "lissage_s": 0.35,
     "avance_px": 28,
-    "raideur_avance": 1.5
+    "lissage_avance_s": 0.8
   }
 }

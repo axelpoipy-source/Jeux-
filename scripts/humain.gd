@@ -194,7 +194,8 @@ func _deplacer(dx: float) -> void:
 			return
 	if sprite.animation != "marche":
 		sprite.play("marche")
-	position = Vector2(x, round(monde.hauteur_pas(x)))
+	# hauteur arrondie au pixel d'écran (demi-unité) : la montée d'une pente se fait pixel par pixel
+	position = Vector2(x, round(monde.hauteur_pas(x) * Donnees.ECHELLE_ART) / Donnees.ECHELLE_ART)
 	_maj_bateau(x)
 
 
