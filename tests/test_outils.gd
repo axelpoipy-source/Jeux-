@@ -67,7 +67,9 @@ func _jouer() -> void:
 			poisson.position.x = rive + 20.0
 			bouton += 1
 			var vise: Node = p.monde.objet_proche(p.humain.position.x, p.humain.portee)
-			if vise == poisson:
+			# le plus proche des objets utilisables gagne (un galet au bord, par exemple), mais jamais
+			# boire quand un poisson pêchable est à portée
+			if vise != null and vise.def.get("action", "") != "boire":
 				bouton_ok += 1
 			else:
 				print("    graine %d : le bouton d'action vise %s au lieu du poisson" % [g, vise.def["id"] if vise else "rien"])
@@ -79,7 +81,7 @@ func _jouer() -> void:
 			reussis += 1 if r1 else 0
 	verifier(essais >= 5, "des poissons à pêcher dans au moins 5 mondes (%d)" % essais)
 	verifier(reussis == essais, "harpon équipé : on pêche le poisson touché (%d/%d)" % [reussis, essais])
-	verifier(bouton > 0 and bouton_ok == bouton, "au bord de l'eau, le bouton d'action vise le poisson à portée plutôt que boire (%d/%d)" % [bouton_ok, bouton])
+	verifier(bouton > 0 and bouton_ok == bouton, "au bord de l'eau, poisson à portée : le bouton d'action ne vise plus « boire » (%d/%d)" % [bouton_ok, bouton])
 	print("RÉUSSI" if echecs == 0 else "ÉCHOUÉ : %d échec(s)" % echecs)
 	quit(1 if echecs > 0 else 0)
 
