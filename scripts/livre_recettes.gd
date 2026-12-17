@@ -153,10 +153,10 @@ func _remplir() -> void:
 			tw.tween_property(grand, "modulate", Color.WHITE, 0.25)
 
 
-## Dessin d'une ressource telle qu'on la pose sur la peau (premier aspect), ou null.
+## Dessin d'une ressource telle qu'on la pose sur la peau, en version réduite pour le livre, ou null.
 func _aspect(id: String) -> Texture2D:
-	var aspects: Array = Donnees.ressources.get(id, {}).get("au_sol", [])
-	return Donnees.texture(aspects[0]) if not aspects.is_empty() else null
+	var petit: String = Donnees.ressources.get(id, {}).get("au_sol_petit", "")
+	return Donnees.texture(petit) if petit != "" else null
 
 
 ## Tourne d'une double page (sens +1 ou -1) : la feuille pivote autour de la reliure, en deux

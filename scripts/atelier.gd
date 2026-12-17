@@ -11,7 +11,7 @@ extends Control
 
 # l'atelier s'adapte à l'écran : la terre se répète, la peau (9 tranches) s'étire entre ses piquets
 const MARGE_PEAU := 20                    # coins de la peau (piquets), unités d'interface
-const PIECE := Vector2(40, 40)            # une pièce dessinée sur la peau (80 pixels fins)
+const PIECE := Vector2(80, 80)            # une pièce dessinée sur la peau (160 pixels fins)
 
 var hud: Node
 var partie: Node
@@ -164,7 +164,7 @@ func poser(id: String, n := 1, pos = null) -> void:
 func _place_libre() -> Vector2:
 	var k := pieces.size()
 	var a := k * 2.39996
-	var r := 0.12 * sqrt(float(k))
+	var r := 0.2 * sqrt(float(k))
 	return Vector2(0.5 + cos(a) * r * 0.75, 0.5 + sin(a) * r).clamp(Vector2(0.05, 0.08), Vector2(0.95, 0.92))
 
 
@@ -280,7 +280,7 @@ func _apparaitre(r: Dictionary, centre: Vector2) -> void:
 			continue
 		for k in int(produit[id]):
 			var a := neufs * 2.39996
-			var d := 0.08 * sqrt(float(neufs))
+			var d := 0.14 * sqrt(float(neufs))
 			pieces.append({"id": id, "pos": (centre + Vector2(cos(a) * d * 0.75, sin(a) * d)).clamp(Vector2(0.05, 0.08), Vector2(0.95, 0.92)),
 				"aspect": (k + absi(hash(id))) % maxi(1, Donnees.ressources[id].get("au_sol", []).size())})
 			neufs += 1

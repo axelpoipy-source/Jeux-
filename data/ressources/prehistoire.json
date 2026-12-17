@@ -8,7 +8,8 @@
         "props/atelier/silex_1.png",
         "props/atelier/silex_2.png",
         "props/atelier/silex_3.png"
-      ]
+      ],
+      "au_sol_petit": "props/atelier/petit/silex.png"
     },
     "eclat": {
       "nom": "éclat tranchant",
@@ -18,7 +19,8 @@
         "props/atelier/eclat_1.png",
         "props/atelier/eclat_2.png",
         "props/atelier/eclat_3.png"
-      ]
+      ],
+      "au_sol_petit": "props/atelier/petit/eclat.png"
     },
     "bois": {
       "nom": "bois",
@@ -28,7 +30,8 @@
         "props/atelier/bois_1.png",
         "props/atelier/bois_2.png",
         "props/atelier/bois_3.png"
-      ]
+      ],
+      "au_sol_petit": "props/atelier/petit/bois.png"
     },
     "baies": {
       "nom": "baies",
@@ -40,7 +43,8 @@
         "props/atelier/baies_0.png",
         "props/atelier/baies_1.png",
         "props/atelier/baies_2.png"
-      ]
+      ],
+      "au_sol_petit": "props/atelier/petit/baies.png"
     },
     "viande_crue": {
       "nom": "viande crue",
@@ -52,7 +56,8 @@
         "props/atelier/viande_crue_0.png",
         "props/atelier/viande_crue_1.png",
         "props/atelier/viande_crue_2.png"
-      ]
+      ],
+      "au_sol_petit": "props/atelier/petit/viande_crue.png"
     },
     "viande_cuite": {
       "nom": "viande cuite",
@@ -63,7 +68,8 @@
       "au_sol": [
         "props/atelier/viande_cuite_0.png",
         "props/atelier/viande_cuite_1.png"
-      ]
+      ],
+      "au_sol_petit": "props/atelier/petit/viande_cuite.png"
     },
     "peau": {
       "nom": "peau",
@@ -72,7 +78,8 @@
         "props/atelier/peau_0.png",
         "props/atelier/peau_1.png",
         "props/atelier/peau_2.png"
-      ]
+      ],
+      "au_sol_petit": "props/atelier/petit/peau.png"
     },
     "os": {
       "nom": "os",
@@ -81,7 +88,8 @@
         "props/atelier/os_0.png",
         "props/atelier/os_1.png",
         "props/atelier/os_2.png"
-      ]
+      ],
+      "au_sol_petit": "props/atelier/petit/os.png"
     },
     "cuir": {
       "nom": "cuir",
@@ -89,7 +97,8 @@
       "au_sol": [
         "props/atelier/cuir_0.png",
         "props/atelier/cuir_1.png"
-      ]
+      ],
+      "au_sol_petit": "props/atelier/petit/cuir.png"
     },
     "vetement_chaud": {
       "nom": "vêtement chaud",
@@ -117,7 +126,8 @@
         "props/atelier/fruits_0.png",
         "props/atelier/fruits_1.png",
         "props/atelier/fruits_2.png"
-      ]
+      ],
+      "au_sol_petit": "props/atelier/petit/fruits.png"
     },
     "noix": {
       "nom": "noix",
@@ -129,7 +139,8 @@
         "props/atelier/noix_0.png",
         "props/atelier/noix_1.png",
         "props/atelier/noix_2.png"
-      ]
+      ],
+      "au_sol_petit": "props/atelier/petit/noix.png"
     },
     "champignons": {
       "nom": "champignons",
@@ -140,7 +151,8 @@
       "au_sol": [
         "props/atelier/champignons_0.png",
         "props/atelier/champignons_1.png"
-      ]
+      ],
+      "au_sol_petit": "props/atelier/petit/champignons.png"
     },
     "poisson_cru": {
       "nom": "poisson cru",
@@ -151,7 +163,8 @@
       "au_sol": [
         "props/atelier/poisson_cru_0.png",
         "props/atelier/poisson_cru_1.png"
-      ]
+      ],
+      "au_sol_petit": "props/atelier/petit/poisson_cru.png"
     },
     "poisson_grille": {
       "nom": "poisson grillé",
@@ -162,7 +175,8 @@
       "au_sol": [
         "props/atelier/poisson_grille_0.png",
         "props/atelier/poisson_grille_1.png"
-      ]
+      ],
+      "au_sol_petit": "props/atelier/petit/poisson_grille.png"
     },
     "harpon": {
       "nom": "harpon",
@@ -183,7 +197,8 @@
         "props/atelier/ocre_0.png",
         "props/atelier/ocre_1.png",
         "props/atelier/ocre_2.png"
-      ]
+      ],
+      "au_sol_petit": "props/atelier/petit/ocre.png"
     },
     "coquillages": {
       "nom": "coquillages",
@@ -196,7 +211,8 @@
         "props/atelier/coquillages_0.png",
         "props/atelier/coquillages_1.png",
         "props/atelier/coquillages_2.png"
-      ]
+      ],
+      "au_sol_petit": "props/atelier/petit/coquillages.png"
     }
   }
 }
