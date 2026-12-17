@@ -1,7 +1,6 @@
 # Dette technique et approximations volontaires
 
 Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par entrée.
-
 | Date | Élément | Approximation | À faire |
 |------|---------|---------------|---------|
 | 2026-12-16 | `project.godot` | Godot 4.4 retenu par décision (Axel a délégué le choix). | Vérifier à la première ouverture dans l'éditeur. |
@@ -36,4 +35,5 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 | 2026-12-17 | Monde sans fin | Les continents explorés restent tous en mémoire (rien n'est déchargé) ; la bande lointaine déborde d'un écran aux bouts du monde chargé et se superpose à celle du continent suivant quand il naît. | Décharger les continents lointains (en gardant l'état de leurs objets) si la mémoire devient un problème sur mobile. |
 | 2026-12-17 | Eau | Les embarcations ne s'usent pas, ne se perdent pas et servent à tous les membres à la fois ; pas d'animation de pagaie ; pas de tempête en mer. Le pont n'a pas de sprite : il est dessiné en code (couleurs en données). | Embarcation portée par un membre, usure, tempêtes ; sprite de pont. |
 | 2026-12-17 | Montagne | Pas de cols ni de passages impraticables : la pente reste franchissable partout. Les cascades et sources chaudes ne laissent pas de trace dans le sol. | Cols et escalade quand le minage et les outils seront en place. |
-
+| 2026-12-17 | Résolution 960×540 | Arbres, buissons, rochers, fonds, oiseaux, poissons, petits animaux et icônes ne sont pas redessinés à la main : ils sont affinés automatiquement (Scale2x, contour fin, modelé, grain). Seuls le personnage et les 14 grands animaux sont dessinés en pixels fins. Bois, cornes et crinières des animaux restent des calques agrandis. Parallax2D (Godot 4.4) ignore le zoom de la caméra : `monde.gd` lui donne le coin de la vue à la main. | Redessiner en natif le feuillage (bibliothèque) et les fonds par biome ; bois et cornes fins ; vérifier Parallax2D aux versions suivantes de Godot. |
+| 2026-12-17 | Minage | Les outils de mineur ne s'usent pas et ne se voient pas dans la main du personnage ; le meilleur outil en stock sert d'office (pas de choix). Pas encore de cuivre ni d'abattage au feu. Le flanc rocheux a un pied plat posé sur une pente. Sprites dessinés à l'échelle logique (480×270). | Usure et casse des outils ; outil visible au geste ; malachite après la poterie (pont) ; redessin en 960×540 avec `outils/generer_minage.py`. |

@@ -25,6 +25,12 @@ func _initialize() -> void:
 			evenements[r["evenement"]] = true
 	for ev in d.generation.get("evenements_eau", []):
 		evenements[ev] = true
+	# minage (data/minage.json) : événements émis par scripts/minage.gd
+	for ev in d.minage.get("evenements", []):
+		evenements[ev] = true
+	for mid in d.minage.get("minerais", {}):
+		evenements["extrait_" + mid] = true
+		evenements["perdu_" + mid] = true
 
 	for t in d.technologies:
 		for champ in ["id", "nom", "age", "branche", "prerequis", "eclairee_par", "apprentissage", "effets", "fiche_savoir"]:
@@ -56,6 +62,27 @@ func _initialize() -> void:
 			erreurs.append("objet %s : trace inconnue %s" % [o["id"], tr])
 		if o.get("plan") == "jeu" and not o.has("action"):
 			erreurs.append("objet %s : sur le plan de jeu sans action" % o["id"])
+	# minage : outils, minerais et procédés pointent vers des ressources et technologies connues
+	for ou in d.minage.get("outils", []):
+		_ressources(d, {ou["ressource"]: 1}, "outil de minage")
+	for mid in d.minage.get("minerais", {}):
+		var mi: Dictionary = d.minage["minerais"][mid]
+		_ressources(d, {mi.get("ressource", mid): 1}, "minerai " + mid)
+		for pr in mi.get("procedes", []):
+			_ressources(d, {pr["produit"]: 1}, "procédé de " + mid)
+			if not d.technologies_par_id.has(pr["technologie"]):
+				erreurs.append("minerai %s : technologie inconnue %s" % [mid, pr["technologie"]])
+	for o in d.objets.values():
+		if not o.has("minage"):
+			continue
+		if not o["sprite"]["animations"].has("sterile"):
+			erreurs.append("objet %s : roche sans animation « sterile »" % o["id"])
+		for g in o["minage"].get("gisements", []):
+			if not d.minage.get("minerais", {}).has(g["minerai"]):
+				erreurs.append("objet %s : minerai inconnu %s" % [o["id"], g["minerai"]])
+			for v in ["_pauvre", "_riche"]:
+				if not o["sprite"]["animations"].has(g["minerai"] + v):
+					erreurs.append("objet %s : veine %s%s non dessinée" % [o["id"], g["minerai"], v])
 	_sprite(d.personnage["sprite"], "personnage")
 	for anim in ["idle", "marche", "action"]:
 		if not d.personnage["sprite"]["animations"].has(anim):
@@ -129,5 +156,5 @@ func _sprite(decl: Dictionary, ou: String) -> void:
 		var a: Dictionary = decl["animations"][nom]
 		var w := int(decl["cadre"][0]) * int(a["frames"])
 		var h := int(decl["cadre"][1]) * (int(a["ligne"]) + 1)
-		if w > tex.get_width() or h > tex.get_height():
+		if w * 2 > tex.get_width() or h * 2 > tex.get_height():   # feuilles en résolution d'art (x2)
 			erreurs.append("%s : animation %s dépasse la feuille" % [ou, nom])

@@ -35,6 +35,8 @@ var _eau: Dictionary = {}     # étendue d'eau où nage un poisson
 var _nage_x := 0.0
 var _nage_sens := 1.0
 var _nage_y := 0.0
+var gisement: Dictionary = {}    # roche à miner : minerai et teneur tirés de la graine (scripts/minage.gd)
+var minage_reste: Dictionary = {} # fractions de pierre et de minerai pas encore détachées
 
 
 func configurer(d: Dictionary, idx: int, x: float, m: Node) -> void:
@@ -73,6 +75,8 @@ func configurer(d: Dictionary, idx: int, x: float, m: Node) -> void:
 		sprite.set_meta("souplesse", souplesse)
 		sprite.stop()
 		sprite.frame = 0
+	if def.has("minage"):
+		Minage.preparer(self)
 
 
 func est_interactif() -> bool:
@@ -101,6 +105,10 @@ func libelle() -> String:
 
 
 func verifier() -> Dictionary:
+	if def.has("minage"):
+		var vm := Minage.verifier(self)
+		if not vm["ok"]:
+			return vm
 	var req: Dictionary = def.get("requiert", {})
 	if req.has("debloque") and not Technologies.est_debloque(req["debloque"]):
 		return {"ok": false, "raison": req.get("message", "Impossible pour l'instant.")}
@@ -112,6 +120,11 @@ func verifier() -> Dictionary:
 	if not Etat.possede(cout):
 		return {"ok": false, "raison": "Il manque : " + Etat.manquants(cout)}
 	return {"ok": true, "raison": ""}
+
+
+## Durée du geste : pour une roche, elle dépend de l'outil de minage.
+func duree_usage() -> float:
+	return float(def.get("duree_usage", 1.0)) * (Minage.facteur_duree() if def.has("minage") else 1.0)
 
 
 func rect_clic() -> Rect2:
@@ -134,6 +147,8 @@ func agir(acteur_id: int) -> void:
 		vie += float(def["prolongation_s"]) * Technologies.modificateur(def.get("modificateur_duree", ""))
 	if def.has("ressource"):
 		Etat.dire("+ " + Donnees.texte_cout(def["ressource"]))
+	if def.has("minage"):
+		Minage.coup(self)
 	var pr: Dictionary = def.get("comportement", {}).get("predateur", {})
 	if not pr.is_empty():
 		_recul = float(pr.get("recul_s", 15))
@@ -146,6 +161,8 @@ func agir(acteur_id: int) -> void:
 		usages += 1
 		if usages >= int(ep.get("apres_usages", 1)):
 			_epuiser(true)
+	if def.has("minage") and not epuise:
+		Minage.apparence(self)
 
 
 func _recruter() -> void:
@@ -532,7 +549,10 @@ func _creer_lumiere(l: Dictionary) -> void:
 
 
 func vers_dict() -> Dictionary:
-	return {"usages": usages, "epuise": epuise, "repousse": repousse_restante, "vie": vie, "x": position.x}
+	var d := {"usages": usages, "epuise": epuise, "repousse": repousse_restante, "vie": vie, "x": position.x}
+	if def.has("minage"):
+		d["minage_reste"] = minage_reste
+	return d
 
 
 func _exit_tree() -> void:
@@ -544,6 +564,9 @@ func depuis_dict(d: Dictionary) -> void:
 	usages = int(d.get("usages", 0))
 	vie = float(d.get("vie", vie))
 	repousse_restante = float(d.get("repousse", 0.0))
+	minage_reste = d.get("minage_reste", {})
+	if def.has("minage"):
+		Minage.apparence(self)
 	if d.get("epuise", false):
 		epuise = true
 		var ae: String = def.get("epuisement", {}).get("animation_epuise", "")
@@ -573,7 +596,10 @@ func _entrer_dans_l_eau(x: float) -> void:
 	# on commence là où l'eau est assez profonde (vers le milieu de l'étendue)
 	var centre := (float(_eau["x0"]) + float(_eau["x1"])) / 2.0
 	if _eau.get("mer", false):
-		centre = float(_eau["x0"]) + 40.0 if float(_eau["x0"]) <= 0.0 else float(_eau["x1"]) - 40.0
+		# vers le large : le bout de l'étendue où le fond est le plus bas
+		var a := float(_eau["x0"]) + 40.0
+		var b := float(_eau["x1"]) - 40.0
+		centre = a if monde.hauteur_sol(a) > monde.hauteur_sol(b) else b
 	var essais := 0
 	while monde.hauteur_sol(x) - float(_eau["surface"]) < 9.0 and essais < 200:
 		x = move_toward(x, centre, 2.0)

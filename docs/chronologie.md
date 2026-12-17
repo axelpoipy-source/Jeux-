@@ -7,7 +7,6 @@ Les dates sont des ordres de grandeur issus du consensus archéologique ; quand 
 Abréviations : Ma = millions d'années, ka = milliers d'années avant le présent, AEC = avant l'ère commune.
 
 ## Découpage en âges du jeu
-
 | Âge du jeu | Période réelle | Technologie d'entrée (pont) |
 |---|---|---|
 | Préhistoire | Paléolithique → Néolithique | (départ) |
@@ -20,7 +19,6 @@ Abréviations : Ma = millions d'années, ka = milliers d'années avant le prése
 Décision : l'âge du bronze ouvre l'Antiquité plutôt que de former un âge à part, pour suivre l'ordre de la phase 5 du plan (antiquité, âges intermédiaires, révolution industrielle, ère moderne, futurisme).
 
 ## Préhistoire
-
 | Technologie | Date réelle | Notes pour les fiches de savoir |
 |---|---|---|
 | Taille du silex | 2,6 Ma (Oldowayen), bifaces vers 1,7 Ma (Acheuléen) | Le silex casse en éclats tranchants par fracture conchoïdale. |
@@ -42,9 +40,11 @@ Décision : l'âge du bronze ouvre l'Antiquité plutôt que de former un âge à
 | Radeau | Traversée vers l'Australie (Sahul) vers 50 ka, peut-être 65 ka | Aucun radeau conservé ; la colonisation du Sahul impose des embarcations. Principe d'Archimède. |
 | Pirogue monoxyle | Pirogue de Pesse (Pays-Bas), vers 10 ka | Tronc creusé au feu et à l'herminette ; coque creuse plus porteuse et stable que le radeau. |
 | Pont de rondins | Sweet Track (Angleterre), hiver 3807-3806 AEC, soit 5,8 ka | Plus ancien ouvrage de bois daté au-dessus de l'eau (dendrochronologie). Flexion d'une poutre, piles qui coupent la portée. |
+| Broyage et lavage de l'ocre (mines) | Atelier d'ocre de Blombos vers 100 ka | Broyer libère les grains colorés ; dans l'eau, les plus fins tombent plus lentement (décantation). |
+| Extraction minière (mines) | Lion Cavern (Eswatini), hématite, vers 43 ka | Une pointe concentre la force et ouvre les fissures ; notion de teneur d'un minerai. |
+| Minières à silex (mines) | Spiennes vers 4400 AEC (6,5 ka), Grimes Graves, Krzemionki | Le silex se forme en lits de rognons dans la craie ; pics en bois de cerf. |
 
 ## Pont vers l'Antiquité
-
 | Étape | Date réelle | Notes |
 |---|---|---|
 | Poterie (technologie clé) | Vers 20 ka | Les fours de potier atteignent les températures utiles à la métallurgie. |

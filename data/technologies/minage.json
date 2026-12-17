@@ -1,0 +1,142 @@
+{
+  "branches": {
+    "mines": {
+      "nom": "Mines",
+      "picto": "ui/branche_mines.png",
+      "couleur": "pierre_2"
+    }
+  },
+  "technologies": [
+    {
+      "id": "broyage_ocre",
+      "nom": "Broyage et lavage de l'ocre",
+      "age": "prehistoire",
+      "branche": "mines",
+      "etats": [
+        "cachee",
+        "eclairee",
+        "en_apprentissage",
+        "maitrisee"
+      ],
+      "eclairee_par": "perdu_ocre",
+      "message_eclairement": "Des veines de couleur trop fines s'en vont avec les gravats... Si on broyait la roche, l'eau pourrait-elle les séparer ?",
+      "prerequis": [
+        "taille_silex"
+      ],
+      "apprentissage": {
+        "cout": {
+          "pierre": 2
+        },
+        "temps_chercheur": 45,
+        "objectifs": [
+          {
+            "id": "laver_gravats",
+            "libelle": "Broyer et laver 2 lots de gravats d'ocre au bord de l'eau",
+            "evenement": "gravats_laves",
+            "quantite": 2
+          }
+        ]
+      },
+      "effets": {
+        "debloque": [
+          "lavage_minerai"
+        ],
+        "modificateurs": {}
+      },
+      "fiche_savoir": "fiches/broyage_ocre.md",
+      "il_y_a_ans": 100000
+    },
+    {
+      "id": "extraction_miniere",
+      "nom": "Extraction minière",
+      "age": "prehistoire",
+      "branche": "mines",
+      "etats": [
+        "cachee",
+        "eclairee",
+        "en_apprentissage",
+        "maitrisee"
+      ],
+      "eclairee_par": "roche_minee",
+      "message_eclairement": "La roche se fend le long de ses fissures. Avec une pointe dure, on ferait sauter des blocs entiers ?",
+      "prerequis": [
+        "taille_silex"
+      ],
+      "apprentissage": {
+        "cout": {
+          "pierre": 4
+        },
+        "temps_chercheur": 60,
+        "objectifs": [
+          {
+            "id": "tailler_pic",
+            "libelle": "Tailler un pic de pierre",
+            "evenement": "pic_pierre_taille",
+            "quantite": 1
+          },
+          {
+            "id": "extraire_minerai",
+            "libelle": "Extraire 3 minerais d'une roche",
+            "evenement": "minerai_extrait",
+            "quantite": 3
+          }
+        ]
+      },
+      "effets": {
+        "debloque": [
+          "pic_pierre"
+        ],
+        "modificateurs": {}
+      },
+      "fiche_savoir": "fiches/extraction_miniere.md",
+      "il_y_a_ans": 43000
+    },
+    {
+      "id": "puits_silex",
+      "nom": "Minières à silex",
+      "age": "prehistoire",
+      "branche": "mines",
+      "etats": [
+        "cachee",
+        "eclairee",
+        "en_apprentissage",
+        "maitrisee"
+      ],
+      "eclairee_par": "andouiller_ramasse",
+      "message_eclairement": "Ce bois de cerf est dur et ne casse pas. Planté dans la craie, ferait-il levier ?",
+      "prerequis": [
+        "extraction_miniere"
+      ],
+      "apprentissage": {
+        "cout": {
+          "andouiller": 1,
+          "pierre": 2
+        },
+        "temps_chercheur": 75,
+        "objectifs": [
+          {
+            "id": "tailler_pic_cerf",
+            "libelle": "Tailler un pic en bois de cerf",
+            "evenement": "pic_andouiller_taille",
+            "quantite": 1
+          },
+          {
+            "id": "extraire_silex",
+            "libelle": "Extraire 5 minerais d'une roche",
+            "evenement": "minerai_extrait",
+            "quantite": 5
+          }
+        ]
+      },
+      "effets": {
+        "debloque": [
+          "pic_andouiller"
+        ],
+        "modificateurs": {}
+      },
+      "fiche_savoir": "fiches/puits_silex.md",
+      "il_y_a_ans": 6500
+    }
+  ],
+  "note": "Dates : broyage de l'ocre, atelier de Blombos (Afrique du Sud) il y a environ 100 000 ans ; plus ancienne mine connue, Lion Cavern (Eswatini), hématite, il y a environ 43 000 ans ; minières à silex néolithiques (Spiennes, Belgique) vers 4400 avant notre ère, creusées au pic en bois de cerf."
+}

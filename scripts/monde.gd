@@ -29,6 +29,7 @@ var _cycle: Node = null
 var _meteo: Node = null
 var _etats_en_attente: Dictionary = {}   # index -> état sauvegardé d'un objet pas encore chargé
 var _bords_signales: Dictionary = {}     # type d'eau -> instant du dernier signal
+var _parallaxes: Array = []           # couches suivies à la main (voir _suivre_parallaxes)
 
 
 func construire(d: Dictionary) -> void:
@@ -159,7 +160,7 @@ func _ambiance() -> Dictionary:
 
 func _construire_fonds() -> void:
 	# ciel fixe, répété en largeur pour les écrans plus larges que 16:9
-	var ciel := Parallax2D.new()
+	var ciel := _parallaxe()
 	ciel.scroll_scale = Vector2(0, 0)
 	ciel.repeat_size = Vector2(480, 0)
 	ciel.repeat_times = 3
@@ -200,14 +201,14 @@ func _construire_fonds() -> void:
 	for bi in _lointain_de:
 		_lointain_de[bi].sort()
 	var defil: float = couches.get("loin", {}).get("defilement", 0.2)
-	_loin_p = Parallax2D.new()
+	_loin_p = _parallaxe()
 	_loin_p.scroll_scale = Vector2(defil, 1)
 	loin.add_child(_loin_p)
 
 	# couche principale : les segments assemblés du monde, alignés sur le sol (posés par tronçon)
 	# Les jointures restent nettes : tous les segments partagent la hauteur de leurs crêtes aux
 	# bords, et les lisières entre biomes sont dessinées dans les segments de transition.
-	var milieu := Parallax2D.new()
+	var milieu := _parallaxe()
 	milieu.scroll_scale = Vector2(couches.get("milieu", {}).get("defilement", 1.0), 1)
 	milieu.z_index = -10
 	add_child(milieu)
@@ -218,7 +219,7 @@ func _construire_cadrage() -> void:
 	# Le premier plan défile plus vite que le jeu : un élément posé en x*s passe devant le joueur
 	# quand la caméra est en x.
 	var s: float = Donnees.fonds.get("couches", {}).get("cadrage", {}).get("defilement", 1.25)
-	var p := Parallax2D.new()
+	var p := _parallaxe()
 	p.scroll_scale = Vector2(s, 1)
 	p.z_index = 8
 	# les éléments de cadrage restent collés au bas de l'écran, quelle que soit sa hauteur
@@ -451,14 +452,30 @@ func _dessiner_sol(n: Node2D) -> void:
 		n.draw_colored_polygon(PackedVector2Array([Vector2(x0, y0), Vector2(x1, y1), Vector2(x1, y1 + 22), Vector2(x0, y0 + 22)]), terre)
 		n.draw_colored_polygon(PackedVector2Array([Vector2(x0, y0), Vector2(x1, y1), Vector2(x1, y1 + 4), Vector2(x0, y0 + 4)]), herbe)
 		n.draw_colored_polygon(PackedVector2Array([Vector2(x0, y0), Vector2(x1, y1), Vector2(x1, y1 + 1), Vector2(x0, y0 + 1)]), herbe_claire)
-		# touffes et cailloux réguliers, dérivés de la position (déterministes)
+		# détails au pixel d'écran (demi-unité, Donnees.ECHELLE_ART) : brins d'herbe sur la crête,
+		# mottes dans l'herbe, cailloux et racines dans la terre. Dérivés de la position (déterministes).
+		var g := hash([desc["graine"], int(x0)])
+		for j in 4:
+			var bx := x0 + j
+			var by: float = round(lerp(y0, y1, float(j) / 5.0) * 2.0) / 2.0
+			var hb := (g >> (j * 3)) & 7
+			if hb >= 3:
+				var hauteur := 0.5 * float(hb - 2)
+				n.draw_rect(Rect2(bx + 0.5 * float(j % 2), by - hauteur, 0.5, hauteur), herbe if hb % 2 else herbe_claire)
+			if (g >> (12 + j)) & 3 == 0:
+				n.draw_rect(Rect2(bx, by + 2.0 + 0.5 * float(j % 3), 0.5, 0.5), herbe_claire)
+		var v := g % 11
 		var y: float = round(y0)
-		var v := hash([desc["graine"], int(x0)]) % 11
 		if v == 0:
-			n.draw_rect(Rect2(x0, y - 2, 1, 2), herbe)
-			n.draw_rect(Rect2(x0 + 2, y - 1, 1, 1), herbe_claire)
+			n.draw_rect(Rect2(x0, y - 2, 0.5, 2), herbe)
+			n.draw_rect(Rect2(x0 + 1.5, y - 1.5, 0.5, 1.5), herbe_claire)
 		elif v == 1:
-			n.draw_rect(Rect2(x0, y + 9, 2, 1), profonde)
+			n.draw_rect(Rect2(x0, y + 9, 1.5, 1), profonde)
+			n.draw_rect(Rect2(x0 + 0.5, y + 9, 0.5, 0.5), terre)
+		elif v == 2:
+			n.draw_rect(Rect2(x0 + 1, y + 14.5, 1, 0.5), profonde)
+		elif v == 3:
+			n.draw_rect(Rect2(x0 + 0.5, y + 26, 1, 0.5), terre)
 		x0 += 4.0
 
 
@@ -507,7 +524,26 @@ func _dessiner_pont(e: Dictionary) -> void:
 		x += 5.0
 
 
+## Parallax2D (Godot 4.4) ignore le zoom de la caméra (x2, Donnees.ECHELLE_ART) : chaque couche
+## reçoit à la main le coin haut-gauche de la vue, en unités du monde.
+func _parallaxe() -> Parallax2D:
+	var p := Parallax2D.new()
+	p.ignore_camera_scroll = true
+	_parallaxes.append(p)
+	return p
+
+
+func _suivre_parallaxes() -> void:
+	if not is_inside_tree():
+		return
+	var coin := get_viewport().get_canvas_transform().affine_inverse() * Vector2.ZERO
+	for p in _parallaxes:
+		if is_instance_valid(p):
+			p.screen_offset = coin
+
+
 func _process(delta: float) -> void:
+	_suivre_parallaxes()
 	if _eau:
 		_eau.queue_redraw()
 	# monde sans fin : on génère le continent suivant quand la caméra ou un membre s'en approche
@@ -554,13 +590,13 @@ func _continent_de(i: int) -> int:
 ## Construit la bande lointaine d'un tronçon (du monde en xa à xb), en morceaux de 2048 px :
 ## chaque colonne reprend le fond de son biome ; près d'une frontière, chaque fond n'est gardé que
 ## sous une ligne qui descend vers l'horizon à mesure que l'autre biome prend la place.
-## Les images peuvent être dessinées plus fines que leur taille logique (texture 2×) : la bande est
-## alors construite à la même finesse et affichée à sa taille logique.
+## La bande est construite en résolution d'art (Donnees.ECHELLE_ART) et affichée à sa taille logique.
 func _bande_lointaine(defil: float, xa: float, xb: float, bord_gauche: bool, bord_droit: bool) -> Array:
 	var res := []
 	if _lointain_de.is_empty():
 		return res
-	var ecran := get_viewport().get_visible_rect().size.x if is_inside_tree() else 480.0
+	var E := Donnees.ECHELLE_ART       # la bande est construite en résolution d'art
+	var ecran := get_viewport().get_visible_rect().size.x / E if is_inside_tree() else 480.0
 	var demi := ecran / 2.0
 	var zone := 72.0          # largeur du passage d'une chaîne à l'autre (px de la bande)
 	var debut: float = floor(xa * defil + demi * (1.0 - defil))
@@ -571,28 +607,22 @@ func _bande_lointaine(defil: float, xa: float, xb: float, bord_gauche: bool, bor
 		fin += ecran
 	var images := {}
 	var hauts := {}           # première ligne non vide de chaque fond (sommets)
-	var f := 1                # finesse des images (texels par unité)
 	var tous := []
 	for ids in _lointain_de.values():
 		for id in ids:
 			if not (id in tous):
 				tous.append(id)
 	for id in tous:
-		var tex: Texture2D = Donnees.texture(Donnees.segments_par_id[id]["image"])
-		var img: Image = tex.get_image()
-		if img.is_compressed():
-			img.decompress()
-		img.convert(Image.FORMAT_RGBA8)
-		f = maxi(1, int(round(float(img.get_height()) / float(tex.get_height()))))
+		var img: Image = Donnees.image_art(Donnees.segments_par_id[id]["image"])
 		images[id] = img
 		hauts[id] = img.get_used_rect().position.y
-	var h := 270 * f
-	var x0 := int(debut)
-	while x0 < int(fin):
-		var w: int = mini(2048 / f, int(fin) - x0)
-		var bande := Image.create(w * f, h, false, Image.FORMAT_RGBA8)
+	var h := 270 * E
+	var x0 := int(floor(debut)) * E
+	while x0 < int(fin) * E:
+		var w: int = mini(2048, int(fin) * E - x0)
+		var bande := Image.create(w, h, false, Image.FORMAT_RGBA8)
 		for c in w:
-			var xl := float(x0 + c)
+			var xl := float(x0 + c) / E
 			# part de chaque fond dans la fenêtre autour de la colonne
 			var part := {}
 			for k in 9:
@@ -603,19 +633,18 @@ func _bande_lointaine(defil: float, xa: float, xb: float, bord_gauche: bool, bor
 			for id in ordre:
 				var q: float = smoothstep(0.0, 1.0, part[id])
 				var haut: int = hauts[id]
-				var coupe := int(round(haut + (h - haut) * (1.0 - q)))
+				var coupe := int(round(haut + (h - haut) * (1.0 - q)))   # en pixels d'art
 				if coupe >= h:
 					continue
 				var src: Image = images[id]
-				var sx := posmod((x0 + c) * f, src.get_width())
-				bande.blend_rect(src, Rect2i(sx, coupe, f, h - coupe), Vector2i(c * f, coupe))
-		var tex := ImageTexture.create_from_image(bande)
-		if f > 1:
-			tex.set_size_override(Vector2i(w, 270))
+				var sx := posmod(x0 + c, src.get_width())
+				bande.blend_rect(src, Rect2i(sx, coupe, 1, h - coupe), Vector2i(c, coupe))
 		var sp := Sprite2D.new()
+		var tex := ImageTexture.create_from_image(bande)
+		tex.set_size_override(Vector2i(w / E, h / E))
 		sp.texture = tex
 		sp.centered = false
-		sp.position = Vector2(x0, 0)
+		sp.position = Vector2(float(x0) / E, 0)
 		res.append(sp)
 		x0 += w
 	return res

@@ -18,6 +18,10 @@
       "nom": "Feu"
     },
     {
+      "id": "mines",
+      "nom": "Pierre et minerais"
+    },
+    {
       "id": "animaux",
       "nom": "Animaux"
     },
@@ -238,6 +242,63 @@
       "texte": "La viande et le poisson cuits nourrissent mieux et se gardent plus longtemps.",
       "declencheurs": [
         "signal:repas_cuisine"
+      ]
+    },
+    {
+      "id": "miner_echec",
+      "rubrique": "mines",
+      "titre": "Casser la roche",
+      "texte": "La roche ne cède pas à mains nues. Un gros silex tenu en main fait un percuteur : choisis-en un dans Fabriquer.",
+      "declencheurs": [
+        "echec:miner"
+      ]
+    },
+    {
+      "id": "miner",
+      "rubrique": "mines",
+      "titre": "Blocs et flancs",
+      "texte": "Chaque coup détache de la pierre. Une roche veinée de couleur cache un minerai : l'ocre rouge dans la pierre, les rognons de silex noir dans la craie blanche. Un bloc s'épuise et laisse des éboulis ; un flanc de montagne exploité garde son front de taille.",
+      "declencheurs": [
+        "fait:miner",
+        "signal:roche_minee"
+      ]
+    },
+    {
+      "id": "outil_rendement",
+      "rubrique": "mines",
+      "titre": "Le bon outil",
+      "texte": "Plus l'outil est bon, plus il détache de pierre et de minerai à chaque coup, et plus vite. Un simple percuteur gaspille beaucoup ; un pic fait sauter la roche le long des fissures.",
+      "declencheurs": [
+        "signal:pic_pierre_taille",
+        "signal:pic_andouiller_taille"
+      ]
+    },
+    {
+      "id": "veine_perdue",
+      "rubrique": "mines",
+      "titre": "Veines pauvres",
+      "texte": "Quand le minerai est trop dilué dans la roche, ton outil ne sait pas le séparer : il part avec les gravats. Un meilleur outil, ou un procédé comme le broyage et le lavage, le récupère.",
+      "declencheurs": [
+        "signal:minerai_perdu"
+      ]
+    },
+    {
+      "id": "gravats",
+      "rubrique": "mines",
+      "titre": "Laver les gravats",
+      "texte": "Les gravats d'ocre se broient puis se lavent au bord de l'eau : la poudre fine reste en suspension et se dépose à part, le sable tombe au fond. Ouvre Fabriquer près d'une rivière.",
+      "declencheurs": [
+        "signal:gravats_obtenus",
+        "signal:gravats_laves"
+      ]
+    },
+    {
+      "id": "bois_cerf",
+      "rubrique": "mines",
+      "titre": "Bois de cerf",
+      "texte": "Les cerfs et les rennes perdent leurs bois chaque année. Ramassés en forêt ou dans la toundra, ils font des pics durs qui ne cassent pas.",
+      "declencheurs": [
+        "signal:andouiller_ramasse"
       ]
     },
     {

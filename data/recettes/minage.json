@@ -1,0 +1,83 @@
+{
+  "recettes": [
+    {
+      "id": "choisir_percuteur",
+      "nom": "Choisir un percuteur",
+      "cout": {
+        "silex": 2
+      },
+      "produit": {
+        "percuteur": 1
+      },
+      "duree": 2.0,
+      "requiert": {
+        "technologie": "taille_silex",
+        "etats": [
+          "en_apprentissage",
+          "maitrisee"
+        ]
+      },
+      "evenement": "percuteur_choisi"
+    },
+    {
+      "id": "tailler_pic_pierre",
+      "nom": "Tailler un pic de pierre",
+      "cout": {
+        "pierre": 2,
+        "silex": 1
+      },
+      "produit": {
+        "pic_pierre": 1
+      },
+      "duree": 4.0,
+      "requiert": {
+        "technologie": "extraction_miniere",
+        "etats": [
+          "en_apprentissage",
+          "maitrisee"
+        ]
+      },
+      "evenement": "pic_pierre_taille"
+    },
+    {
+      "id": "tailler_pic_andouiller",
+      "nom": "Tailler un pic en bois de cerf",
+      "cout": {
+        "andouiller": 1,
+        "eclat": 1
+      },
+      "produit": {
+        "pic_andouiller": 1
+      },
+      "duree": 4.0,
+      "requiert": {
+        "technologie": "puits_silex",
+        "etats": [
+          "en_apprentissage",
+          "maitrisee"
+        ]
+      },
+      "evenement": "pic_andouiller_taille"
+    },
+    {
+      "id": "laver_gravats_ocre",
+      "nom": "Broyer et laver les gravats d'ocre",
+      "cout": {
+        "gravats_ocre": 3
+      },
+      "produit": {
+        "ocre": 1
+      },
+      "duree": 4.0,
+      "pres_de": "point_eau",
+      "requiert": {
+        "technologie": "broyage_ocre",
+        "etats": [
+          "en_apprentissage",
+          "maitrisee"
+        ]
+      },
+      "evenement": "gravats_laves"
+    }
+  ]
+}

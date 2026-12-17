@@ -156,14 +156,14 @@ func _draw() -> void:
 			if _dans_zone_chaude(x) or y > monde.hauteur_sol(x):
 				continue
 			if neige:
-				var taille := 2.0 if g % 3 == 0 else 1.0   # flocons proches, plus gros
+				# flocons : proches plus gros, lointains d'un seul pixel d'écran (demi-unité)
+				var taille: float = [1.5, 1.0, 0.5][g % 3]
 				draw_rect(Rect2(x, y, taille, taille), col)
 			else:
-				var dx := signf(vent)
-				draw_rect(Rect2(x, y, 1, 1), col)
-				draw_rect(Rect2(x - dx, y - 1, 1, 1), col)
-				draw_rect(Rect2(x - dx, y - 2, 1, 1), col)
-				draw_rect(Rect2(x - 2 * dx, y - 3, 1, 1), col)
+				# goutte : traînée fine d'un pixel d'écran, penchée par le vent
+				var dx := signf(vent) * 0.5
+				for s in 7:
+					draw_rect(Rect2(x - dx * float(s / 2), y - 0.5 * float(s), 0.5, 0.5), col)
 	if _eclair > 0.6:
 		_dessiner_eclair(vue)
 
@@ -177,8 +177,8 @@ func _dessiner_eclair(vue: Rect2) -> void:
 	while y < _eclair_y:
 		var g := hash([int(_eclair_x), k])
 		var dx := float(g % 5) - 2.0
-		for s in 4:
-			draw_rect(Rect2(round(x), round(y + s), 1, 1), col)
+		for s in 8:
+			draw_rect(Rect2(round(x), round(y) + 0.5 * s, 0.5, 0.5), col)
 		x += dx
 		y += 4.0
 		k += 1

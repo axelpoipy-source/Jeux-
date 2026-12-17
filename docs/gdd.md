@@ -15,7 +15,7 @@ Guider une civilisation, d'un seul humain au bord d'une rivière jusqu'à la col
 Temps réel avec pause (barre d'espace) et trois vitesses (×1, ×2, ×4). La boucle courte : **explorer → récolter → produire → découvrir → débloquer**, puis la boucle longue des âges.
 
 ### Contrôles (toucher d'abord : PC, Android, navigateur)
-- **Toucher ou clic** : toucher le sol y envoie l'humain ; toucher un objet l'y envoie et déclenche l'action. Boutons à l'écran (22 px de base, soit 88 px à l'échelle ×4) : savoirs, fabriquer, manger, vitesse, menu.
+- **Toucher ou clic** : toucher le sol y envoie l'humain ; toucher un objet l'y envoie et déclenche l'action. Boutons à l'écran (22 unités d'interface, soit 44 px de base 960×540 et 88 px en 1080p) : savoirs, fabriquer, manger, vitesse, menu.
 - **Clavier (raccourcis PC)** : flèches ou Q/D pour marcher, Espace (ou E) pour agir et ramasser, C fabriquer, M manger, T savoirs, V vitesse, P pause, Échap menu, F5/F9 sauvegarde rapide. Les touches par défaut sont dans `data/controles.json` ; le joueur les change dans Menu > Commandes (enregistrées dans user://controles.json).
 - Ouvrir un panneau met le jeu en pause (confort sur téléphone).
 - Écrans plus larges que 16:9 : on montre plus de monde, sans déformer ni changer l'échelle entière.
@@ -203,7 +203,7 @@ Espace (ou E) agit et ramasse ; P met en pause. Menu > Commandes liste chaque ac
 
 ## Écran (17/12)
 
-Sur PC le jeu démarre en plein écran. La zone de jeu s'ajuste à l'écran : on prend le multiple entier qui donne une hauteur proche de 270 px (écran 1080p : ×4, 480×270 ; 1536×864 : ×3, 512×288). Police sans lissage : texte net. Décision d'Axel (17/12) : passer à des pixels deux fois plus petits (base 960×540) et redessiner tous les assets avec plus de détail.
+Sur PC le jeu démarre en plein écran. La zone de jeu s'ajuste à l'écran : on prend le multiple entier qui donne une hauteur proche de 540 px (écran 1080p : ×2, 960×540), et la caméra montre le monde zoomé ×2 (270 unités de haut). Police sans lissage, rendue deux fois plus fine : texte net. Décision d'Axel (17/12) : pixels deux fois plus petits (base 960×540), assets redessinés avec plus de détail (fait : voir la direction artistique).
 
 ## Vent (17/12, demande d'Axel)
 
@@ -221,6 +221,17 @@ Le jeu suit l'ordre réel de l'histoire humaine : on ne brûle pas les étapes. 
 
 Faune clairsemée : chaque règle de peuplement a une « chance » de s'appliquer à un point d'ancrage. Effrayé, un animal sans terrier a une chance sur deux de fuir le long du chemin ; sinon il s'enfonce dans le décor (remonte vers l'arrière-plan, s'assombrit, passe derrière la végétation) et revient à sa place plus tard : on ne pousse plus devant soi un troupeau. Soif et faim baissent plus lentement (eau 0,18/s, nourriture 0,08/s ; journée de 120 s).
 
-## À venir : minage (demande d'Axel, 17/12)
+## Minage et outils (demande d'Axel, 17/12)
 
-Flancs de montagne et gros blocs à casser, d'aspect naturel, qui contiennent ou non un minerai. Le rendement dépend de l'outil : un outil de base donne moins de pierre et de minerai, et les filons pauvres sont perdus ; seuls certains outils ou procédés (broyage, lavage) les récupèrent.
+Trois roches à casser, d'aspect naturel : le gros bloc de pierre (plaines, collines, désert, toundra), le bloc de craie (plaines, collines) et le flanc de montagne (crête des collines). Chaque roche tire de la graine du monde son gisement : stérile, ou veinée d'un minerai (ocre dans la pierre, rognons de silex dans la craie) avec une teneur. Une veine riche se voit nettement, une veine pauvre à peine, une roche stérile pas du tout. Chaque coup détache de la pierre et du minerai ; la roche s'entame en étapes visibles (3 pour un bloc, 4 pour un flanc), puis laisse des éboulis (bloc) ou un front de taille permanent (flanc).
+
+Rendement selon l'outil (le meilleur outil en stock sert, `data/minage.json`) :
+
+| Outil | Savoir | Pierre | Minerai | Teneur minimale séparée | Durée du coup |
+|---|---|---|---|---|---|
+| Mains nues | — | impossible | | | |
+| Percuteur (2 silex) | Taille du silex | 45 % | 45 % | 50 % | × 1,6 |
+| Pic de pierre | Extraction minière (43 ka) | 70 % | 70 % | 30 % | × 1,25 |
+| Pic en bois de cerf | Minières à silex (6,5 ka) | 90 % | 90 % | 12 % | × 1 |
+
+Une veine plus pauvre que ce que l'outil sait séparer part avec les gravats. La première perte éclaire « Broyage et lavage de l'ocre » (100 ka) : tant qu'il est en apprentissage ou maîtrisé, les veines d'ocre pauvres donnent des gravats d'ocre, que l'on broie et lave au bord de l'eau (3 gravats → 1 ocre). Le silex n'a pas de procédé : seul un meilleur outil récupère les petits rognons. Les bois de cerf tombés se ramassent en forêt et dans la toundra. Ajouter une roche, un minerai, un outil ou un procédé ne demande que du JSON (`data/objets/minage.json`, `data/minage.json`, `data/recettes/minage.json`, `data/technologies/minage.json`).

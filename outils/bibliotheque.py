@@ -22,7 +22,7 @@ import random
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from generer_assets import ASSETS, P, RACINE, contour, nouvelle, px, rect  # noqa: E402
+from generer_assets import ASSETS, P, RACINE, contour, nouvelle, px, rect, sauver  # noqa: E402
 
 from PIL import Image  # noqa: E402
 
@@ -721,8 +721,7 @@ def _anim(anime, recolte=False):
 
 def _ecrire(img, cat, id_):
     chemin = "bibliotheque/%s/%s.png" % (cat, id_)
-    os.makedirs(os.path.join(ASSETS, os.path.dirname(chemin)), exist_ok=True)
-    img.save(os.path.join(ASSETS, chemin))
+    sauver(img, chemin)
     return chemin
 
 

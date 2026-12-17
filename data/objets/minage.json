@@ -1,0 +1,208 @@
+{
+  "note": "Roches à miner et matériaux de mineur. Le bloc « minage » est lu par scripts/minage.gd ; les outils, minerais et procédés sont dans data/minage.json. Une ligne de sprite par veine (sterile, <minerai>_pauvre, <minerai>_riche), une colonne par étape d'épuisement.",
+  "objets": [
+    {
+      "id": "bloc_rocher",
+      "nom": "gros bloc de pierre",
+      "plan": "jeu",
+      "sprite": {
+        "feuille": "sprites/bloc_rocher.png",
+        "cadre": [
+          32,
+          24
+        ],
+        "animations": {
+          "sterile": {
+            "ligne": 0,
+            "frames": 3,
+            "fps": 1
+          },
+          "ocre_pauvre": {
+            "ligne": 1,
+            "frames": 3,
+            "fps": 1
+          },
+          "ocre_riche": {
+            "ligne": 2,
+            "frames": 3,
+            "fps": 1
+          }
+        }
+      },
+      "action": "miner",
+      "libelle_action": "Casser le bloc de pierre",
+      "duree_usage": 3.0,
+      "portee_action_px": 26,
+      "evenement": "roche_minee",
+      "minage": {
+        "pierre_par_coup": 3,
+        "minerai_par_coup": 3,
+        "gisements": [
+          {
+            "minerai": "ocre",
+            "chance": 0.45,
+            "teneur": [
+              0.05,
+              0.85
+            ]
+          }
+        ]
+      },
+      "epuisement": {
+        "apres_usages": 3,
+        "trace": "eboulis"
+      }
+    },
+    {
+      "id": "bloc_craie",
+      "nom": "bloc de craie",
+      "plan": "jeu",
+      "sprite": {
+        "feuille": "sprites/bloc_craie.png",
+        "cadre": [
+          32,
+          20
+        ],
+        "animations": {
+          "sterile": {
+            "ligne": 0,
+            "frames": 3,
+            "fps": 1
+          },
+          "silex_pauvre": {
+            "ligne": 1,
+            "frames": 3,
+            "fps": 1
+          },
+          "silex_riche": {
+            "ligne": 2,
+            "frames": 3,
+            "fps": 1
+          }
+        }
+      },
+      "action": "miner",
+      "libelle_action": "Casser le bloc de craie",
+      "duree_usage": 2.5,
+      "portee_action_px": 26,
+      "evenement": "roche_minee",
+      "minage": {
+        "pierre_par_coup": 2,
+        "minerai_par_coup": 3,
+        "gisements": [
+          {
+            "minerai": "silex",
+            "chance": 0.85,
+            "teneur": [
+              0.08,
+              0.9
+            ]
+          }
+        ]
+      },
+      "epuisement": {
+        "apres_usages": 3,
+        "trace": "eboulis"
+      }
+    },
+    {
+      "id": "flanc_rocheux",
+      "nom": "flanc de montagne",
+      "plan": "jeu",
+      "sprite": {
+        "feuille": "sprites/flanc_rocheux.png",
+        "cadre": [
+          64,
+          48
+        ],
+        "animations": {
+          "sterile": {
+            "ligne": 0,
+            "frames": 4,
+            "fps": 1
+          },
+          "ocre_pauvre": {
+            "ligne": 1,
+            "frames": 4,
+            "fps": 1
+          },
+          "ocre_riche": {
+            "ligne": 2,
+            "frames": 4,
+            "fps": 1
+          },
+          "silex_pauvre": {
+            "ligne": 3,
+            "frames": 4,
+            "fps": 1
+          },
+          "silex_riche": {
+            "ligne": 4,
+            "frames": 4,
+            "fps": 1
+          }
+        }
+      },
+      "action": "miner",
+      "libelle_action": "Attaquer le flanc rocheux",
+      "duree_usage": 4.0,
+      "portee_action_px": 40,
+      "evenement": "roche_minee",
+      "minage": {
+        "pierre_par_coup": 4,
+        "minerai_par_coup": 4,
+        "gisements": [
+          {
+            "minerai": "ocre",
+            "chance": 0.4,
+            "teneur": [
+              0.05,
+              0.9
+            ]
+          },
+          {
+            "minerai": "silex",
+            "chance": 0.35,
+            "teneur": [
+              0.08,
+              0.85
+            ]
+          }
+        ]
+      },
+      "epuisement": {
+        "apres_usages": 8,
+        "trace": "front_taille"
+      }
+    },
+    {
+      "id": "andouiller_sol",
+      "nom": "bois de cerf tombé",
+      "plan": "jeu",
+      "sprite": {
+        "feuille": "sprites/andouiller_sol.png",
+        "cadre": [
+          16,
+          8
+        ],
+        "animations": {
+          "statique": {
+            "ligne": 0,
+            "frames": 1,
+            "fps": 1
+          }
+        }
+      },
+      "action": "ramasser",
+      "libelle_action": "Ramasser le bois de cerf",
+      "duree_usage": 0.8,
+      "ressource": {
+        "andouiller": 1
+      },
+      "evenement": "andouiller_ramasse",
+      "epuisement": {
+        "apres_usages": 1
+      }
+    }
+  ]
+}
