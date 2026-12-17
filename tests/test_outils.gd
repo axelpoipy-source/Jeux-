@@ -18,6 +18,16 @@ func _initialize() -> void:
 	E = root.get_node("Etat")
 	T = root.get_node("Technologies")
 	E.effacer_sauvegarde()
+	_demarrer()
+
+
+## La partie ne se crée qu'une image plus tard, une fois les données chargées par les autochargements
+## (sinon sa création lit des dictionnaires encore vides).
+func _demarrer() -> void:
+	await process_frame
+	var d: Node = root.get_node("Donnees")
+	if d.generation.is_empty():
+		d.charger()
 	p = load("res://scenes/partie.tscn").instantiate()
 	root.add_child(p)
 	_jouer()
