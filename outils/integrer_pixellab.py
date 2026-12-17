@@ -33,7 +33,7 @@ PALETTE = json.load(open(os.path.join(RACINE, "data", "palettes", "prehistoire.j
 PERSONNAGES = {
     "sprites/humain.png": {
         "base": "chasseur_64", "cadre": (64, 64),
-        "lignes": [("humain_idle", 1, 4), ("humain_marche", 1, 8), ("humain_action", 1, 4)],
+        "lignes": [("humain_idle8", 1, 8), ("humain_marche16", 1, 16), ("humain_action8", 1, 8)],
     },
     "sprites/aurochs.png": {
         "base": "aurochs", "cadre": (96, 64),

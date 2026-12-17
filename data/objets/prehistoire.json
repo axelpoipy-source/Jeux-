@@ -2240,18 +2240,19 @@
       "animations": {
         "idle": {
           "ligne": 0,
-          "frames": 4,
-          "fps": 3
+          "frames": 8,
+          "fps": 6
         },
         "marche": {
           "ligne": 1,
-          "frames": 8,
-          "fps": 14
+          "frames": 16,
+          "fps": 39,
+          "pas_px": 23
         },
         "action": {
           "ligne": 2,
-          "frames": 4,
-          "fps": 8
+          "frames": 8,
+          "fps": 14
         }
       }
     },
