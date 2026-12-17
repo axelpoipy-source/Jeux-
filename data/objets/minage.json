@@ -744,36 +744,6 @@
         "trace": "front_taille"
       },
       "commentaire": "Filon de cuivre du pont vers l'Antiquité : un flanc de montagne loin du départ, d'apparence stérile tant que la poterie n'est pas maîtrisée."
-    },
-    {
-      "id": "argile_berge",
-      "nom": "argile",
-      "plan": "jeu",
-      "sprite": {
-        "feuille": "sprites/argile_berge.png",
-        "cadre": [
-          16,
-          8
-        ],
-        "animations": {
-          "statique": {
-            "ligne": 0,
-            "frames": 1,
-            "fps": 1
-          }
-        }
-      },
-      "action": "ramasser",
-      "libelle_action": "Prendre de l'argile",
-      "duree_usage": 1.5,
-      "ressource": {
-        "argile": 1
-      },
-      "evenement": "argile_ramassee",
-      "epuisement": {
-        "apres_usages": 2,
-        "repousse_s": 600
-      }
     }
   ]
 }

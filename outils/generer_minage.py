@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Dessine les assets du minage : gros blocs de pierre, bloc de craie à silex, flanc rocheux,
-bois de cerf tombé, argile, tessons, éboulis, front de taille et pictogramme de la branche « Mines ».
+bois de cerf tombé, tessons, éboulis, front de taille et pictogramme de la branche « Mines ».
 
 Chaque roche existe en plusieurs veines (stérile, minerai pauvre, minerai riche) et en plusieurs
 étapes d'épuisement : une ligne de la feuille par veine, une colonne par étape. Les noms des
@@ -417,17 +417,6 @@ def petits():
         rect(img, x, 7 - h, x + l - 2, 7 - h, "pierre_2")
     contour(img, 0, 0, 32, 8)
     sauver(img, "props/eboulis.png")
-
-    # argile des berges : mottes lisses et humides
-    img = nouvelle(16, 8)
-    for (x0, x1, y0, c) in ((1, 6, 4, "terre_3"), (5, 11, 3, "terre_4"), (10, 14, 5, "terre_3")):
-        rect(img, x0, y0, x1, 7, c)
-        rect(img, x0, 7, x1, 7, "terre_2")
-    for (x, y) in ((3, 4), (7, 3), (8, 3), (12, 5)):
-        px(img, x, y, "eau_2")                 # reflets mouillés
-    px(img, 9, 5, "terre_2"); px(img, 4, 6, "terre_2")
-    contour(img, 0, 0, 16, 8)
-    sauver(img, "sprites/argile_berge.png")
 
     # tessons de poterie (trace de la maîtrise) et un pot cuit au sol
     img = nouvelle(16, 8)

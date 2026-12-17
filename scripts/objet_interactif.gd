@@ -85,6 +85,10 @@ func configurer(d: Dictionary, idx: int, x: float, m: Node) -> void:
 		Minage.preparer(self)
 		# un savoir maîtrisé peut révéler un gisement caché (le cuivre après la poterie)
 		Technologies.technologie_maitrisee.connect(_sur_maitrise_minage)
+	if def.has("batiment"):
+		batiment = Batiment.new()
+		add_child(batiment)
+		batiment.configurer(self)
 
 
 ## Objet immobile posé par terre (roche, arbre, buisson…) : il épouse la pente.
@@ -131,10 +135,6 @@ func _dessiner_assise(n: Node2D) -> void:
 		if g % 3 == 0:
 			var h := 0.5 * float(1 + (g >> 3) % 3)
 			n.draw_rect(Rect2(lx + 0.5 * float((g >> 6) % 2), ys - h, 0.5, h), cols[(g >> 8) % 2])
-	if def.has("batiment"):
-		batiment = Batiment.new()
-		add_child(batiment)
-		batiment.configurer(self)
 
 
 func est_interactif() -> bool:

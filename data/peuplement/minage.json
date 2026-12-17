@@ -157,50 +157,6 @@
     },
     {
       "biomes": [
-        "riviere"
-      ],
-      "type": "berge",
-      "tag": "decoratif",
-      "grappe": [
-        1,
-        1
-      ],
-      "etalement_px": 40,
-      "objets": [
-        {
-          "id": "argile_berge",
-          "poids": 1
-        }
-      ],
-      "chance": 0.8,
-      "commentaire": "Argile des berges."
-    },
-    {
-      "biomes": [
-        "marais",
-        "transition"
-      ],
-      "type": "marais",
-      "tag": "interactif",
-      "grappe": [
-        0,
-        1
-      ],
-      "etalement_px": 60,
-      "objets": [
-        {
-          "id": "argile_berge",
-          "poids": 1
-        }
-      ],
-      "chance": 0.4,
-      "biomes_variantes": [
-        "marais"
-      ],
-      "commentaire": "Argile du marais."
-    },
-    {
-      "biomes": [
         "savane",
         "transition"
       ],

@@ -163,7 +163,7 @@ func _jouer() -> void:
 		verifier(M.teneur_a("ocre", x0 + demi * 0.5) > 0.0 and M.teneur_a("ocre", x0 + demi * 0.5) < M.teneur_a("ocre", x0), "le filon s'appauvrit vers ses bords, des roches voisines le partagent")
 
 	# pont vers le bronze : argile et poterie, puis filon de cuivre révélé par la poterie maîtrisée
-	verifier(_premier("argile_berge") != null, "le monde contient de l'argile")
+	verifier(_premier("argile_sol") != null, "le monde contient de l'argile")
 	var cuivre: Node = _premier("flanc_cuivre")
 	verifier(cuivre != null, "le monde contient un filon de cuivre")
 	if cuivre:

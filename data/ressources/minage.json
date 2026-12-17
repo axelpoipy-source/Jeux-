@@ -24,10 +24,6 @@
       "nom": "pic en bois de cerf",
       "description": "Bois de cerf dont on garde une seule pointe : il fait levier dans la craie et sépare les rognons un à un."
     },
-    "argile": {
-      "nom": "argile",
-      "description": "Terre fine et collante des berges : mouillée elle se modèle, cuite elle durcit pour toujours."
-    },
     "pot": {
       "nom": "pot",
       "description": "Pot d'argile cuite : il garde l'eau et les graines."
