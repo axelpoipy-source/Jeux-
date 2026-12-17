@@ -1,105 +1,229 @@
 class_name GenerateurMonde
 extends RefCounted
-## Construit la description d'un monde à partir d'une graine. Fonction pure :
-## même graine + mêmes données = même monde. Utilisée par le jeu et par tests/.
+## Construit le monde à partir d'une graine. Fonctions pures : même graine + mêmes données =
+## même monde. Utilisées par le jeu et par tests/.
+##
+## Le monde est sans fin : une suite de continents séparés par des océans, dans les deux sens.
+## Chaque continent (avec l'océan qui le suit vers l'est) forme un « tronçon » généré à la
+## demande, quand on s'en approche. Sa longueur, celle de son océan et tout son contenu ne
+## dépendent que de la graine et de son rang k (0 = continent de départ, négatif vers l'ouest).
 ## Tout l'aléatoire passe par des RandomNumberGenerator et un FastNoiseLite dérivés de la graine.
 
 
+# ------------------------------------------------------------------ monde
+## Monde de départ : le continent 0 (validé) ; les autres se greffent avec etendre().
 static func generer(graine: int, d: Node) -> Dictionary:
+	var t := troncon(graine, 0, d)
+	var monde := {
+		"graine": graine,
+		"largeur_segment": _seg(d),
+		"pas_colonne": int(d.biomes["pas_colonne_px"]),
+		"seg0": int(t["seg_debut"]),
+		"segments": t["segments"].duplicate(),
+		"col0": int(t["col0"]),
+		"hauteurs": t["hauteurs"].duplicate(),
+		"eaux": t["eaux"].duplicate(true),
+		"objets": t["objets"].duplicate(true),
+		"cadrage": t["cadrage"].duplicate(true),
+		"camp_x": t["camp_x"],
+		"tentative": t["tentative"],
+		"rapport": t["rapport"],
+		"k_min": 0,
+		"k_max": 0,
+		"troncons": [_resume(t)],
+	}
+	return monde
+
+
+## Greffe au monde le tronçon voisin, à l'est (sens > 0) ou à l'ouest (sens < 0), et le renvoie.
+static func etendre(monde: Dictionary, d: Node, sens: int) -> Dictionary:
+	var k: int = int(monde["k_max"]) + 1 if sens > 0 else int(monde["k_min"]) - 1
+	var t := troncon(int(monde["graine"]), k, d)
+	var hs: Array = t["hauteurs"]
+	if sens > 0:
+		# la dernière colonne du monde et la première du tronçon tombent au même x
+		monde["hauteurs"].resize(monde["hauteurs"].size() - 1)
+		monde["hauteurs"].append_array(hs)
+		monde["segments"].append_array(t["segments"])
+		monde["k_max"] = k
+		monde["troncons"].append(_resume(t))
+	else:
+		var avant: Array = hs.duplicate()
+		avant.resize(avant.size() - 1)
+		avant.append_array(monde["hauteurs"])
+		monde["hauteurs"] = avant
+		var segs: Array = t["segments"].duplicate()
+		segs.append_array(monde["segments"])
+		monde["segments"] = segs
+		monde["seg0"] = int(t["seg_debut"])
+		monde["col0"] = int(t["col0"])
+		monde["k_min"] = k
+		monde["troncons"].push_front(_resume(t))
+	monde["eaux"].append_array(t["eaux"])
+	monde["objets"].append_array(t["objets"])
+	monde["cadrage"].append_array(t["cadrage"])
+	return t
+
+
+static func _resume(t: Dictionary) -> Dictionary:
+	return {"k": t["k"], "seg_debut": t["seg_debut"], "seg_fin": t["seg_debut"] + t["segments"].size(),
+		"continent_fin": t["seg_debut"] + int(t["longueur_continent"])}
+
+
+## Bornes en x (px) des tronçons chargés.
+static func x_min(monde: Dictionary) -> float:
+	return float(int(monde["seg0"]) * int(monde["largeur_segment"]))
+
+
+static func x_max(monde: Dictionary) -> float:
+	return float((int(monde["seg0"]) + monde["segments"].size()) * int(monde["largeur_segment"]))
+
+
+## Id du segment d'indice absolu i (bornes : le plus proche chargé).
+static func segment_a(monde: Dictionary, i: int) -> String:
+	var seq: Array = monde["segments"]
+	return seq[clampi(i - int(monde["seg0"]), 0, seq.size() - 1)]
+
+
+static func _seg(d: Node) -> int:
+	return int(d.generation.get("largeur_segment_px", 480))
+
+
+# ------------------------------------------------------------------ continents
+## [longueur du continent, largeur de l'océan qui le suit à l'est], en segments.
+static func dimensions(graine: int, k: int, d: Node) -> Array:
+	var c: Dictionary = d.generation["continents"]
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash([graine, "dimensions", k])
+	var l := int(d.generation["nombre_segments"]) if k == 0 else rng.randi_range(int(c["longueur_segments"][0]), int(c["longueur_segments"][1]))
+	var o := rng.randi_range(int(c["ocean_segments"][0]), int(c["ocean_segments"][1]))
+	return [l, o]
+
+
+## Indice absolu du premier segment du continent k (le continent 0 commence au segment 0).
+static func debut_continent(graine: int, k: int, d: Node) -> int:
+	var s := 0
+	if k > 0:
+		for j in range(0, k):
+			var dim := dimensions(graine, j, d)
+			s += int(dim[0]) + int(dim[1])
+	elif k < 0:
+		for j in range(k, 0):
+			var dim := dimensions(graine, j, d)
+			s -= int(dim[0]) + int(dim[1])
+	return s
+
+
+## Un continent et son océan, prêts à greffer. Le continent 0 est validé (lieux clés, gué,
+## ressources garanties) ; les autres doivent seulement rester praticables.
+static func troncon(graine: int, k: int, d: Node) -> Dictionary:
 	var gen: Dictionary = d.generation
+	var dim := dimensions(graine, k, d)
+	var longueur := int(dim[0])
+	var debut := debut_continent(graine, k, d)
 	var dernier := {}
 	for tentative in int(gen.get("tentatives_max", 32)):
 		var rng := RandomNumberGenerator.new()
-		rng.seed = hash([graine, "monde", tentative])
-		var seq := _assembler(rng, d)
+		rng.seed = hash([graine, "monde", k, tentative])
+		var depart := int(gen["segment_depart"]) if k == 0 else rng.randi_range(2, longueur - 3)
+		var seq := _assembler(rng, d, longueur, depart, k == 0)
 		if seq.is_empty():
 			continue
-		# le monde est bordé par la mer : une côte à chaque bout (data/monde/generation.json)
+		# chaque continent est bordé par la mer : une côte à chaque bout
 		var cotes: Array = gen.get("cotes", [])
 		if cotes.size() == 2 and seq.size() > 4:
 			seq[0] = cotes[0]
 			seq[-1] = cotes[1]
-		var monde := {
+		for j in int(dim[1]):
+			seq.append(gen["continents"]["segment_ocean"])
+		var t := {
 			"graine": graine,
+			"k": k,
 			"tentative": tentative,
+			"seg_debut": debut,
+			"longueur_continent": longueur,
+			"depart": debut + depart,
 			"segments": seq,
-			"jointures_brume": _jointures(seq, d),
-			"loin": _assembler_loin(rng, d, seq.size()),
-			"largeur_segment": 480,
 		}
-		monde["largeur_px"] = seq.size() * 480
-		monde["camp_x"] = int(gen["segment_depart"]) * 480 + 240
-		_hauteurs(graine, monde, d)
-		_peupler(rng, monde, d)
-		var rapport := valider(monde, d)
-		monde["rapport"] = rapport
+		t["camp_x"] = (debut + depart) * _seg(d) + _seg(d) / 2
+		_hauteurs(graine, t, d)
+		_peupler(rng, t, d)
+		var rapport := valider(t, d)
+		t["rapport"] = rapport
 		if rapport["valide"]:
-			return monde
-		dernier = monde
+			return t
+		dernier = t
 	return dernier
 
 
 # ------------------------------------------------------------------ assemblage
-static func _assembler(rng: RandomNumberGenerator, d: Node) -> Array:
+static func _assembler(rng: RandomNumberGenerator, d: Node, n: int, depart: int, depart_impose: bool) -> Array:
 	var gen: Dictionary = d.generation
 	var couche: String = gen["couche_principale"]
-	var n := int(gen["nombre_segments"])
-	var depart := int(gen["segment_depart"])
 	var candidats := []
 	for s in d.segments:
-		if s["couche"] == couche and s["biome"] == gen["biome_depart"]:
+		if s["couche"] == couche and (s["biome"] == gen["biome_depart"] or (not depart_impose and not s["voisins_autorises"].is_empty() and s["biome"] != "transition")):
 			candidats.append(s["id"])
+	candidats.sort()
 	if candidats.is_empty():
 		return []
 	var seq := []
 	seq.resize(n)
 	seq[depart] = candidats[rng.randi_range(0, candidats.size() - 1)]
+	# autour du départ (continent 0) : paysage ouvert, sans eau qu'on ne traverse pas à pied
+	var c: Dictionary = gen["continents"]
+	var proches: Dictionary = c.get("abords_depart", {})
+	var dmin := int(c.get("eau_bloquante_distance_min_segments", 0))
 	for i in range(depart + 1, n):
-		var v: Array = d.segments_par_id[seq[i - 1]]["voisins_autorises"]
+		var v: Array = _permis(d, d.segments_par_id[seq[i - 1]]["voisins_autorises"], i - depart, depart_impose, proches, dmin)
+		if v.is_empty():
+			return []
 		seq[i] = v[rng.randi_range(0, v.size() - 1)]
 	for i in range(depart - 1, -1, -1):
 		var precedents := []
 		for s in d.segments:
 			if s["couche"] == couche and seq[i + 1] in s["voisins_autorises"]:
 				precedents.append(s["id"])
+		precedents = _permis(d, precedents, depart - i, depart_impose, proches, dmin)
 		if precedents.is_empty():
 			return []
 		seq[i] = precedents[rng.randi_range(0, precedents.size() - 1)]
 	return seq
 
 
-static func _jointures(seq: Array, d: Node) -> Array:
-	# Jointure nette si le bord droit du segment de gauche déclare celui de droite ; sinon brume.
+## Segments permis à une distance donnée du départ du continent 0.
+static func _permis(d: Node, ids: Array, distance: int, depart_impose: bool, proches: Dictionary, dmin: int) -> Array:
+	if not depart_impose:
+		return ids
 	var res := []
-	for i in range(1, seq.size()):
-		var a: Dictionary = d.segments_par_id[seq[i - 1]]
-		if not (seq[i] in a["bords"]["droit"]):
-			res.append(i)
+	for id in ids:
+		var s: Dictionary = d.segments_par_id[id]
+		if distance <= int(proches.get("rayon_segments", 0)) and not (s["biome"] in proches.get("biomes", [])):
+			continue
+		var lit = lit_de(s, d)
+		if distance < dmin and lit != null and lit.get("traversee", "libre") != "libre":
+			continue
+		res.append(id)
 	return res
 
 
-static func _assembler_loin(rng: RandomNumberGenerator, d: Node, n_principal: int) -> Array:
-	var ids := []
-	for s in d.segments:
-		if s["couche"] == "loin":
-			ids.append(s["id"])
-	if ids.is_empty():
-		return []
-	var defil: float = d.fonds.get("couches", {}).get("loin", {}).get("defilement", 0.2)
-	var n := int(ceil(n_principal * defil)) + 4
-	var seq := [ids[rng.randi_range(0, ids.size() - 1)]]
-	for i in range(1, n):
-		var v: Array = d.segments_par_id[seq[i - 1]]["voisins_autorises"]
-		seq.append(v[rng.randi_range(0, v.size() - 1)])
-	return seq
+## Lit d'eau d'un segment : celui du segment, sinon celui de son biome, sinon null.
+static func lit_de(s: Dictionary, d: Node):
+	if s.has("lit"):
+		return s["lit"]
+	return d.biomes["biomes"].get(s["biome"], {}).get("lit")
 
 
-# ------------------------------------------------------------------ relief
-static func _hauteurs(graine: int, monde: Dictionary, d: Node) -> void:
+# ------------------------------------------------------------------ relief et eaux
+static func _hauteurs(graine: int, t: Dictionary, d: Node) -> void:
 	var b: Dictionary = d.biomes
+	var seg := _seg(d)
 	var pas := int(b["pas_colonne_px"])
-	var par_seg := 480 / pas
-	var seq: Array = monde["segments"]
+	var par_seg := seg / pas
+	var seq: Array = t["segments"]
+	var debut: int = t["seg_debut"]
+	var x_debut := debut * seg
+	var col0 := x_debut / pas
 	var n_col := seq.size() * par_seg + 1
 	var amp := []
 	for c in n_col:
@@ -128,63 +252,121 @@ static func _hauteurs(graine: int, monde: Dictionary, d: Node) -> void:
 	var base := float(b["hauteur_base_px"])
 	var h := []
 	for c in n_col:
-		var x := float(c * pas)
+		var x := float((col0 + c) * pas)
 		var v := (1.0 - ph) * bas.get_noise_1d(x) + ph * haut.get_noise_1d(x)
+		# les montagnes s'élèvent toujours au-dessus de la plaine (relief positif)
+		var s: Dictionary = d.segments_par_id[seq[min(c / par_seg, seq.size() - 1)]]
+		var hausse := float(b["biomes"][s["biome"]].get("elevation_px", 0.0))
 		h.append(base - lisse[c] * v * 1.3)
-	# lits de rivière
+		lisse[c] = hausse
+	# élévation lissée (montagnes)
+	var elev := []
+	for c in n_col:
+		var somme := 0.0
+		var nb := 0
+		for k in range(c - demi * 2, c + demi * 2 + 1):
+			if k >= 0 and k < n_col:
+				somme += lisse[k]
+				nb += 1
+		elev.append(somme / nb)
+	for c in n_col:
+		h[c] -= elev[c]
 	var eaux := []
+	var n_eau := 0
+	# lits : gués, mares, rivières, lacs
 	for i in seq.size():
 		var s: Dictionary = d.segments_par_id[seq[i]]
-		var lit = b["biomes"][s["biome"]].get("lit")
+		var lit = lit_de(s, d)
 		if lit == null:
 			continue
-		var x0 := i * 480 + int(lit["centre_px"]) - int(lit["largeur_px"]) / 2
+		var x0 := (debut + i) * seg + int(lit["centre_px"]) - int(lit["largeur_px"]) / 2
 		var x1 := x0 + int(lit["largeur_px"])
-		var c0 := x0 / pas
-		var c1 := x1 / pas
+		var c0 := x0 / pas - col0
+		var c1 := x1 / pas - col0
 		var bord: float = (h[c0] + h[c1]) / 2.0
+		var plat := float(lit.get("fond_plat", 0.0))   # part du lit au fond plat (lacs)
 		for c in range(c0, c1 + 1):
-			var t := float(c - c0) / float(c1 - c0)
-			var creux := sin(t * PI) * float(lit["profondeur_px"])
-			h[c] = lerp(h[c], bord, sin(t * PI)) + creux
+			var tt := float(c - c0) / float(c1 - c0)
+			var forme := sin(tt * PI)
+			if plat > 0.0:
+				forme = clampf(forme / (1.0 - plat), 0.0, 1.0)
+			h[c] = lerp(h[c], bord, sin(tt * PI)) + forme * float(lit["profondeur_px"])
 		var surface: float = bord + float(lit["profondeur_px"]) - float(lit["niveau_eau_px"])
-		eaux.append({"x0": x0, "x1": x1, "surface": int(round(surface)), "gue_x": i * 480 + 240})
-	# mer aux côtes : le sol plonge sous l'eau du côté du large
-	for i in seq.size():
+		var e := {"id": "%d:%d" % [t["k"], n_eau], "x0": x0, "x1": x1, "surface": int(round(surface)),
+			"type": lit.get("type", "gue"), "traversee": lit.get("traversee", "libre"),
+			"embarcations": lit.get("embarcations", []), "milieu": lit.get("milieu", s["biome"]),
+			"gue_x": (debut + i) * seg + seg / 2 if lit.get("type", "gue") == "gue" else -1}
+		eaux.append(e)
+		n_eau += 1
+	# mer aux côtes et océan : le sol plonge sous une mer de niveau constant
+	var conf_mer: Dictionary = d.generation["mer"]
+	var niveau_mer := base + float(conf_mer["niveau_eau_px"])
+	var fond_mer := base + float(conf_mer["profondeur_px"])
+	var larg := int(conf_mer["largeur_plage_px"])
+	var longueur: int = t["longueur_continent"]
+	for c in n_col:
+		if c / par_seg >= longueur:
+			h[c] = fond_mer
+	for i: int in [0, longueur - 1]:
 		var s: Dictionary = d.segments_par_id[seq[i]]
-		var mer = b["biomes"][s["biome"]].get("mer")
-		if mer == null or not s.has("large"):
+		if not s.has("large"):
 			continue
-		var larg := int(mer["largeur_px"])
 		var gauche: bool = s["large"] == "gauche"
-		var x0 := i * 480 if gauche else (i + 1) * 480 - larg
+		var xs := (debut + i) * seg
+		var x0 := xs if gauche else xs + seg - larg
 		var x1 := x0 + larg
-		var c_plage := (x1 if gauche else x0) / pas
-		var niveau: float = h[c_plage]
-		for c in range(x0 / pas, x1 / pas + 1):
+		var c_plage := (x1 if gauche else x0) / pas - col0
+		var niveau: float = minf(h[c_plage], niveau_mer - 3.0)
+		for c in range(x0 / pas - col0, x1 / pas - col0 + 1):
 			if c < 0 or c >= n_col:
 				continue
 			# distance au rivage, de 0 (plage) à 1 (large)
-			var t := float(abs(c * pas - (x1 if gauche else x0))) / float(larg)
-			h[c] = niveau + clampf(t * 3.0, 0.0, 1.0) * float(mer["profondeur_px"])
-		eaux.append({"x0": x0, "x1": x1, "surface": int(round(niveau + float(mer["niveau_eau_px"]))), "gue_x": -1, "mer": true})
+			var tt := float(abs((col0 + c) * pas - (x1 if gauche else x0))) / float(larg)
+			h[c] = lerp(niveau, fond_mer, clampf(tt * 3.0, 0.0, 1.0))
+		# la mer de l'est court jusqu'au bout de l'océan (fin du tronçon)
+		var fin := x1 if gauche else (debut + seq.size()) * seg
+		eaux.append({"id": "%d:%d" % [t["k"], n_eau], "x0": x0, "x1": fin, "surface": int(round(niveau_mer)),
+			"type": "mer", "traversee": conf_mer["traversee"], "embarcations": conf_mer["embarcations"],
+			"milieu": "mer", "gue_x": -1, "mer": true})
+		n_eau += 1
 	var entiers := []
 	for v in h:
 		entiers.append(int(round(v)))
-	monde["pas_colonne"] = pas
-	monde["hauteurs"] = entiers
-	monde["eaux"] = eaux
+	t["pas_colonne"] = pas
+	t["col0"] = col0
+	t["hauteurs"] = entiers
+	# rives : là où le sol passe sous la surface (on s'arrête au bord de l'eau)
+	for e in eaux:
+		var rg := float(e["x1"])
+		var rd := float(e["x0"])
+		var x := float(e["x0"])
+		while x <= float(e["x1"]):
+			if hauteur_a(t, x) > float(e["surface"]) + 1.0:
+				rg = minf(rg, x)
+				rd = maxf(rd, x)
+			x += 2.0
+		e["rive_g"] = int(rg)
+		e["rive_d"] = int(rd)
+	t["eaux"] = eaux
 
 
 static func hauteur_a(monde: Dictionary, x: float) -> float:
 	var pas: int = monde["pas_colonne"]
 	var hs: Array = monde["hauteurs"]
-	x = clamp(x, 0.0, float((hs.size() - 1) * pas))
-	var c := int(x / pas)
+	var u := x / pas - float(monde["col0"])
+	u = clampf(u, 0.0, float(hs.size() - 1))
+	var c := int(u)
 	if c >= hs.size() - 1:
 		return hs[-1]
-	var t := (x - c * pas) / pas
-	return lerp(float(hs[c]), float(hs[c + 1]), t)
+	return lerp(float(hs[c]), float(hs[c + 1]), u - c)
+
+
+## Étendue d'eau qui couvre x (entre ses rives), ou un dictionnaire vide.
+static func eau_a(monde: Dictionary, x: float) -> Dictionary:
+	for e in monde.get("eaux", []):
+		if x >= float(e["rive_g"]) and x <= float(e["rive_d"]):
+			return e
+	return {}
 
 
 # ------------------------------------------------------------------ peuplement
@@ -200,12 +382,26 @@ static func _tirer(rng: RandomNumberGenerator, liste: Array) -> String:
 	return liste[-1]["id"]
 
 
-static func _peupler(rng: RandomNumberGenerator, monde: Dictionary, d: Node) -> void:
+## Un objet terrestre ne se pose pas dans une eau qu'on ne traverse pas à pied.
+static func _dans_eau_profonde(t: Dictionary, x: float, lit_entier := false) -> bool:
+	for e in t["eaux"]:
+		if e["traversee"] == "libre":
+			continue
+		if lit_entier and x >= float(e["x0"]) - 16.0 and x <= float(e["x1"]) + 16.0:
+			return true
+		if x >= float(e["rive_g"]) - 6.0 and x <= float(e["rive_d"]) + 6.0:
+			return true
+	return false
+
+
+static func _peupler(rng: RandomNumberGenerator, t: Dictionary, d: Node) -> void:
 	var gen: Dictionary = d.generation
-	var camp_x: int = monde["camp_x"]
-	var libre := int(gen["camp_libre_px"])
+	var seg := _seg(d)
+	var camp_x: int = t["camp_x"]
+	var libre := int(gen["camp_libre_px"]) if t["k"] == 0 else 0
 	var objets := []
-	var seq: Array = monde["segments"]
+	var seq: Array = t["segments"]
+	var debut: int = t["seg_debut"]
 	for i in seq.size():
 		var s: Dictionary = d.segments_par_id[seq[i]]
 		for a in s["points_ancrage"]:
@@ -218,27 +414,54 @@ static func _peupler(rng: RandomNumberGenerator, monde: Dictionary, d: Node) -> 
 					var nb := rng.randi_range(int(r["grappe"][0]), int(r["grappe"][1]))
 					for k in nb:
 						var e := int(r["etalement_px"])
-						var x := i * 480 + int(a["x"]) + (rng.randi_range(-e, e) if e > 0 else 0)
-						if abs(x - camp_x) < max(libre, int(r.get("distance_camp_min_px", 0))):
+						var x := (debut + i) * seg + int(a["x"]) + (rng.randi_range(-e, e) if e > 0 else 0)
+						if t["k"] == 0 and abs(x - camp_x) < max(libre, int(r.get("distance_camp_min_px", 0))):
+							continue
+						if _dans_eau_profonde(t, x):
 							continue
 						# altitude au-dessus du niveau de base (px) : la faune de montagne vit en hauteur
-						var alt: float = float(d.biomes["hauteur_base_px"]) - hauteur_a(monde, x)
+						var alt: float = float(d.biomes["hauteur_base_px"]) - hauteur_a(t, x)
 						if alt < float(r.get("altitude_min_px", -INF)) or alt > float(r.get("altitude_max_px", INF)):
 							continue
-						objets.append({"id": _tirer(rng, r["objets"]), "x": x, "segment": i})
+						objets.append({"id": _tirer(rng, r["objets"]), "x": x, "segment": debut + i})
 	# poissons dans chaque étendue d'eau, espèces selon le milieu
 	var conf_poissons: Dictionary = gen.get("poissons", {})
-	for e in monde.get("eaux", []):
-		var milieu: String = "mer" if e.get("mer", false) else d.segments_par_id[seq[clampi(int((e["x0"] + e["x1"]) / 2) / 480, 0, seq.size() - 1)]]["biome"]
-		var cp: Dictionary = conf_poissons.get(milieu, {})
+	for e in t["eaux"]:
+		var cp: Dictionary = conf_poissons.get(e["milieu"], {})
 		if cp.is_empty():
 			continue
 		var nb := rng.randi_range(int(cp["nombre"][0]), int(cp["nombre"][1]))
+		var x_fin: int = mini(int(e["x1"]), int(e["x0"]) + int(cp.get("etendue_max_px", 100000)))
 		for k in nb:
-			var x := rng.randi_range(int(e["x0"]) + 12, int(e["x1"]) - 12)
-			objets.append({"id": _tirer(rng, cp["especes"]), "x": x, "segment": clampi(x / 480, 0, seq.size() - 1)})
-	# garanties autour du camp de départ
-	var depart := int(gen["segment_depart"])
+			var x := rng.randi_range(int(e["x0"]) + 12, x_fin - 12)
+			objets.append({"id": _tirer(rng, cp["especes"]), "x": x, "segment": int(floor(float(x) / seg))})
+	if t["k"] == 0:
+		_garantir(rng, t, d, objets)
+	objets.sort_custom(func(a, b): return a["x"] < b["x"] or (a["x"] == b["x"] and a["id"] < b["id"]))
+	# index unique dans tout le monde : rang du tronçon × 100 000 + rang dans le tronçon
+	for k in objets.size():
+		objets[k]["index"] = int(t["k"]) * 100000 + k
+	t["objets"] = objets
+	# premier plan de cadrage : silhouettes devant le jeu, sans logique
+	var cadre := []
+	for i in seq.size():
+		var biome: String = d.segments_par_id[seq[i]]["biome"]
+		for r in d.cadrage:
+			if biome in r["biomes"]:
+				for k in rng.randi_range(int(r["nombre"][0]), int(r["nombre"][1])):
+					cadre.append({"id": _tirer(rng, r["objets"]), "x": (debut + i) * seg + rng.randi_range(0, seg - 1)})
+	t["cadrage"] = cadre
+
+
+## Garanties autour du camp de départ (continent 0 seulement).
+static func _garantir(rng: RandomNumberGenerator, t: Dictionary, d: Node, objets: Array) -> void:
+	var gen: Dictionary = d.generation
+	var seg := _seg(d)
+	var seq: Array = t["segments"]
+	var debut: int = t["seg_debut"]
+	var depart: int = t["depart"]
+	var camp_x: int = t["camp_x"]
+	var libre := int(gen["camp_libre_px"])
 	for g0 in gen.get("garanties", []):
 		var g: Dictionary = g0.duplicate()
 		var variantes := []  # garantie par catégorie de la bibliothèque : variante tirée par biome
@@ -258,17 +481,17 @@ static func _peupler(rng: RandomNumberGenerator, monde: Dictionary, d: Node) -> 
 		var essais := 0
 		while _compter(objets, g["objet"], depart, rayon, variantes) < int(g["minimum"]) and essais < 200:
 			essais += 1
-			var i := rng.randi_range(max(0, depart - rayon), min(seq.size() - 1, depart + rayon))
+			var i := rng.randi_range(max(debut, depart - rayon), min(debut + seq.size() - 1, depart + rayon))
 			if abs(i - depart) < dmin:
 				continue
-			if not (d.segments_par_id[seq[i]]["biome"] in biomes_ok):
+			var biome: String = d.segments_par_id[seq[i - debut]]["biome"]
+			if not (biome in biomes_ok):
 				continue
-			var x := i * 480 + rng.randi_range(24, 456)
-			if abs(x - camp_x) < libre:
+			var x := i * seg + rng.randi_range(24, seg - 24)
+			if abs(x - camp_x) < libre or _dans_eau_profonde(t, x):
 				continue
 			var id_pose: String = g["objet"]
 			if not variantes.is_empty():
-				var biome: String = d.segments_par_id[seq[i]]["biome"]
 				var ok := []
 				for v in variantes:
 					if biome in d.objets[v].get("biomes", []):
@@ -277,19 +500,6 @@ static func _peupler(rng: RandomNumberGenerator, monde: Dictionary, d: Node) -> 
 					continue
 				id_pose = ok[rng.randi_range(0, ok.size() - 1)]
 			objets.append({"id": id_pose, "x": x, "segment": i})
-	objets.sort_custom(func(a, b): return a["x"] < b["x"] or (a["x"] == b["x"] and a["id"] < b["id"]))
-	for k in objets.size():
-		objets[k]["index"] = k
-	monde["objets"] = objets
-	# premier plan de cadrage : silhouettes devant le jeu, sans logique
-	var cadre := []
-	for i in seq.size():
-		var biome: String = d.segments_par_id[seq[i]]["biome"]
-		for r in d.cadrage:
-			if biome in r["biomes"]:
-				for k in rng.randi_range(int(r["nombre"][0]), int(r["nombre"][1])):
-					cadre.append({"id": _tirer(rng, r["objets"]), "x": i * 480 + rng.randi_range(0, 479)})
-	monde["cadrage"] = cadre
 
 
 static func _compter(objets: Array, id: String, depart: int, rayon: int, variantes: Array = []) -> int:
@@ -301,51 +511,65 @@ static func _compter(objets: Array, id: String, depart: int, rayon: int, variant
 
 
 # ------------------------------------------------------------------ validation
-static func valider(monde: Dictionary, d: Node) -> Dictionary:
+## Valide un tronçon (ou le monde de départ, qui a les mêmes clés).
+static func valider(t: Dictionary, d: Node) -> Dictionary:
 	var gen: Dictionary = d.generation
 	var erreurs := []
-	var seq: Array = monde["segments"]
-	var depart := int(gen["segment_depart"])
-	if d.segments_par_id[seq[depart]]["biome"] != gen["biome_depart"]:
+	var hs: Array = t["hauteurs"]
+	var pas: int = t["pas_colonne"]
+	var pente_max := int(gen["pente_max_px"])
+	# pente partout (le monde entier doit rester praticable)
+	for c in hs.size() - 1:
+		if abs(hs[c + 1] - hs[c]) > pente_max:
+			var x := (int(t["col0"]) + c) * pas
+			if not _dans_eau_profonde(t, float(x), true):
+				erreurs.append("pente infranchissable en x=%d" % x)
+				break
+	if int(t.get("k", 0)) != 0:
+		return {"valide": erreurs.is_empty(), "erreurs": erreurs}
+	var seq: Array = t["segments"]
+	var debut: int = t.get("seg_debut", t.get("seg0", 0))
+	var depart: int = t.get("depart", int(gen["segment_depart"]))
+	if d.segments_par_id[seq[depart - debut]]["biome"] != gen["biome_depart"]:
 		erreurs.append("segment de départ hors biome %s" % gen["biome_depart"])
 	# lieux clés et distances
 	for lieu in gen.get("lieux_cles", []):
 		var meilleure := 9999
 		if lieu.has("objet"):
-			for o in monde["objets"]:
+			for o in t["objets"]:
 				if o["id"] == lieu["objet"]:
 					meilleure = min(meilleure, abs(int(o["segment"]) - depart))
 		elif lieu.has("ancrage"):
 			for i in seq.size():
 				for a in d.segments_par_id[seq[i]]["points_ancrage"]:
 					if a["type"] == lieu["ancrage"]:
-						meilleure = min(meilleure, abs(i - depart))
+						meilleure = min(meilleure, abs(debut + i - depart))
 		if meilleure < int(lieu["distance_min_segments"]) or meilleure > int(lieu["distance_max_segments"]):
 			erreurs.append("lieu clé %s à %s segments du départ" % [lieu["id"], str(meilleure) if meilleure < 9999 else "∞"])
-	# accessibilité : pente franchissable partout entre le camp et le gué le plus proche
-	var pente_max := int(gen["pente_max_px"])
-	var hs: Array = monde["hauteurs"]
-	var pas: int = monde["pas_colonne"]
-	var gue_x := -1
-	for e in monde.get("eaux", []):
-		if e.get("mer", false):
+	# autour du départ, aucune eau qu'on ne traverse pas à pied : on doit pouvoir explorer
+	var dmin := int(gen["continents"].get("eau_bloquante_distance_min_segments", 0))
+	for e in t["eaux"]:
+		if e["traversee"] == "libre" or e.get("mer", false):
 			continue
-		if gue_x < 0 or abs(e["gue_x"] - monde["camp_x"]) < abs(gue_x - monde["camp_x"]):
+		var seg_e := int(floor((float(e["x0"]) + float(e["x1"])) / 2.0 / float(_seg(d))))
+		if abs(seg_e - depart) < dmin:
+			erreurs.append("eau infranchissable (%s) à %d segments du départ" % [e["type"], abs(seg_e - depart)])
+	# accessibilité : pente franchissable entre le camp et le gué le plus proche
+	var gue_x := -1
+	for e in t["eaux"]:
+		if int(e["gue_x"]) < 0:
+			continue
+		if gue_x < 0 or abs(e["gue_x"] - t["camp_x"]) < abs(gue_x - t["camp_x"]):
 			gue_x = e["gue_x"]
 	if gue_x < 0:
 		erreurs.append("aucun gué")
 	else:
-		var c0 := int(min(gue_x, monde["camp_x"])) / pas
-		var c1 := int(max(gue_x, monde["camp_x"])) / pas
+		var c0 := int(min(gue_x, t["camp_x"])) / pas - int(t["col0"])
+		var c1 := int(max(gue_x, t["camp_x"])) / pas - int(t["col0"])
 		for c in range(c0, c1):
 			if abs(hs[c + 1] - hs[c]) > pente_max:
-				erreurs.append("gué inaccessible : pente de %d px en x=%d" % [abs(hs[c + 1] - hs[c]), c * pas])
+				erreurs.append("gué inaccessible : pente de %d px en x=%d" % [abs(hs[c + 1] - hs[c]), (int(t["col0"]) + c) * pas])
 				break
-	# pente partout (le monde entier doit rester praticable)
-	for c in hs.size() - 1:
-		if abs(hs[c + 1] - hs[c]) > pente_max:
-			erreurs.append("pente infranchissable en x=%d" % (c * pas))
-			break
 	for g in gen.get("garanties", []):
 		var quoi: String = g.get("objet", g.get("categorie", ""))
 		var variantes := []
@@ -353,7 +577,7 @@ static func valider(monde: Dictionary, d: Node) -> Dictionary:
 			for id in d.objets:
 				if d.objets[id].get("categorie", "") == quoi:
 					variantes.append(id)
-		var n := _compter(monde["objets"], quoi, depart, int(g["rayon_segments"]), variantes)
+		var n := _compter(t["objets"], quoi, depart, int(g["rayon_segments"]), variantes)
 		if n < int(g["minimum"]):
 			erreurs.append("seulement %d %s près du départ (minimum %d)" % [n, quoi, g["minimum"]])
 	return {"valide": erreurs.is_empty(), "erreurs": erreurs}

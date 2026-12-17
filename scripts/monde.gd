@@ -11,8 +11,8 @@ var desc: Dictionary = {}
 var objets: Array = []          # objets générés, par index
 var places: Array = []          # objets posés par le joueur (feux)
 var traces: Node2D = null
-var largeur := 0
 var position_arrivee := NAN    # où apparaît le prochain membre recruté
+var ponts: Dictionary = {}      # id d'étendue d'eau -> true : rivières franchies par un pont
 
 var _decor: Node2D
 var _jeu: Node2D
@@ -20,19 +20,25 @@ var _sol: Node2D
 var _eau: Node2D
 var _etoiles: Sprite2D
 var _loin: Node2D
+var _loin_p: Parallax2D
 var _cadrage_bas: Node2D
-var _lointain_de: Dictionary = {}    # biome -> id de segment lointain
+var _lointain_de: Dictionary = {}    # biome -> ids de segments lointains possibles
 var _milieu: Node2D
 var _cadrage: Node2D
+var _cycle: Node = null
+var _meteo: Node = null
+var _etats_en_attente: Dictionary = {}   # index -> état sauvegardé d'un objet pas encore chargé
+var _bords_signales: Dictionary = {}     # type d'eau -> instant du dernier signal
 
 
 func construire(d: Dictionary) -> void:
 	desc = d
-	largeur = int(d["largeur_px"])
 	for c in get_children():
 		c.queue_free()
 	objets.clear()
 	places.clear()
+	ponts.clear()
+	_etats_en_attente.clear()
 
 	var amb := CanvasModulate.new()
 	amb.color = Color.html("#" + _ambiance().get("modulation", "ffffff"))
@@ -43,7 +49,6 @@ func construire(d: Dictionary) -> void:
 	_sol = Node2D.new()
 	_sol.name = "Sol"
 	_sol.z_index = 0
-	_sol.draw.connect(_dessiner_sol)
 	add_child(_sol)
 
 	_decor = Node2D.new()
@@ -72,8 +77,66 @@ func construire(d: Dictionary) -> void:
 	var cycle := ScCycle.instantiate()
 	add_child(cycle)
 	cycle.configurer(self, _ambiance(), amb, _etoiles)
+	_cycle = cycle
 
-	for o in d["objets"]:
+	for t in d["troncons"]:
+		_poser_troncon(t)
+
+	# la saison teinte tout ce qui est posé (les tronçons suivants en héritent à leur pose)
+	for n in [_loin, _milieu, _sol, _decor, _jeu, _cadrage]:
+		if n:
+			cycle.teinter(n)
+	var meteo := ScMeteo.instantiate()
+	add_child(meteo)
+	meteo.configurer(self, cycle)
+	_meteo = meteo
+	# les terres voisines sont générées tout de suite : on voit l'océan des deux côtés
+	etendre(1)
+	etendre(-1)
+
+
+## Génère et pose le tronçon voisin (continent suivant et son océan), à l'est ou à l'ouest.
+func etendre(sens: int) -> void:
+	var t := GenerateurMonde.etendre(desc, Donnees, sens)
+	var r: Dictionary = desc["troncons"][-1] if sens > 0 else desc["troncons"][0]
+	r["objets"] = t["objets"]
+	r["cadrage"] = t["cadrage"]
+	var noeuds := _poser_troncon(r)
+	if _cycle:
+		for n in noeuds:
+			_cycle.teinter_enfant(n)
+		_cycle.maj_zones(zones_chaudes())
+	if _meteo:
+		_meteo.maj_zones(zones_chaudes())
+
+
+## Pose à l'écran un tronçon de desc : fonds, sol, lointain, objets et cadrage. Renvoie les nœuds créés.
+func _poser_troncon(r: Dictionary) -> Array:
+	var seg := float(desc["largeur_segment"])
+	var x0 := float(r["seg_debut"]) * seg
+	var x1 := float(r["seg_fin"]) * seg
+	var noeuds := []
+	for i in range(int(r["seg_debut"]), int(r["seg_fin"])):
+		var s := Sprite2D.new()
+		s.texture = Donnees.texture(Donnees.segments_par_id[GenerateurMonde.segment_a(desc, i)]["image"])
+		s.centered = false
+		s.position = Vector2(i * seg, 0)
+		_milieu.add_child(s)
+		noeuds.append(s)
+	var sol := Node2D.new()
+	sol.set_meta("x0", x0)
+	sol.set_meta("x1", x1)
+	sol.draw.connect(_dessiner_sol.bind(sol))
+	_sol.add_child(sol)
+	noeuds.append(sol)
+	var defil: float = Donnees.fonds.get("couches", {}).get("loin", {}).get("defilement", 0.2)
+	for sp in _bande_lointaine(defil, x0, x1, r["k"] == desc["k_min"], r["k"] == desc["k_max"]):
+		_loin_p.add_child(sp)
+		noeuds.append(sp)
+	var liste: Array = r.get("objets", desc["objets"])
+	for o in liste:
+		if float(o["x"]) < x0 or float(o["x"]) >= x1:
+			continue
 		var def: Dictionary = Donnees.objets.get(o["id"], {})
 		if def.is_empty():
 			continue
@@ -81,14 +144,13 @@ func construire(d: Dictionary) -> void:
 		(_jeu if def.get("plan") == "jeu" else _decor).add_child(n)
 		n.configurer(def, int(o["index"]), float(o["x"]), self)
 		objets.append(n)
-
-	# la saison teinte tout ce qui est posé (après la pose, pour que les objets en héritent)
-	for n in [_loin, _milieu, _sol, _decor, _jeu, _cadrage]:
-		if n:
-			cycle.teinter(n)
-	var meteo := ScMeteo.instantiate()
-	add_child(meteo)
-	meteo.configurer(self, cycle)
+		noeuds.append(n)
+		var cle := str(o["index"])
+		if _etats_en_attente.has(cle):
+			n.depuis_dict(_etats_en_attente[cle])
+			_etats_en_attente.erase(cle)
+	noeuds.append_array(_poser_cadrage(r.get("cadrage", desc["cadrage"]), x0, x1))
+	return noeuds
 
 
 func _ambiance() -> Dictionary:
@@ -133,30 +195,21 @@ func _construire_fonds() -> void:
 			if not par_biome.has(bi):
 				par_biome[bi] = []
 			par_biome[bi].append(sg["id"])
-	for bi in par_biome:
-		var ids: Array = par_biome[bi]
-		_lointain_de[bi] = ids[hash([desc["graine"], bi, "lointain"]) % ids.size()]
+	# chaque biome a ses fonds lointains possibles ; chaque continent tire le sien
+	_lointain_de = par_biome
+	for bi in _lointain_de:
+		_lointain_de[bi].sort()
 	var defil: float = couches.get("loin", {}).get("defilement", 0.2)
-	var p := Parallax2D.new()
-	p.scroll_scale = Vector2(defil, 1)
-	loin.add_child(p)
-	for sp in _bande_lointaine(defil):
-		p.add_child(sp)
+	_loin_p = Parallax2D.new()
+	_loin_p.scroll_scale = Vector2(defil, 1)
+	loin.add_child(_loin_p)
 
-	# couche principale : les segments assemblés du monde, alignés sur le sol
+	# couche principale : les segments assemblés du monde, alignés sur le sol (posés par tronçon)
+	# Les jointures restent nettes : tous les segments partagent la hauteur de leurs crêtes aux
+	# bords, et les lisières entre biomes sont dessinées dans les segments de transition.
 	var milieu := Parallax2D.new()
 	milieu.scroll_scale = Vector2(couches.get("milieu", {}).get("defilement", 1.0), 1)
 	milieu.z_index = -10
-	var seq: Array = desc["segments"]
-	for i in seq.size():
-		var s := Sprite2D.new()
-		s.texture = Donnees.texture(Donnees.segments_par_id[seq[i]]["image"])
-		s.centered = false
-		s.position = Vector2(i * 480, 0)
-		milieu.add_child(s)
-	# Les jointures restent nettes : tous les segments partagent la hauteur de leurs crêtes aux
-	# bords, et les lisières entre biomes sont dessinées dans les segments de transition.
-	# L'ancienne bande de brume tramée (backgrounds/brume.png) faisait une tache visible.
 	add_child(milieu)
 	_milieu = milieu
 
@@ -171,33 +224,127 @@ func _construire_cadrage() -> void:
 	# les éléments de cadrage restent collés au bas de l'écran, quelle que soit sa hauteur
 	var bas := Node2D.new()
 	p.add_child(bas)
-	for c in desc.get("cadrage", []):
-		var def: Dictionary = Donnees.objets.get(c["id"], {})
-		if def.is_empty():
-			continue
-		var sp := FabriqueSprites.creer(def["sprite"])
-		sp.position = Vector2(round(float(c["x"]) * s), 272)
-		bas.add_child(sp)
 	add_child(p)
 	_cadrage = p
 	_cadrage_bas = bas
 
 
-## Bornes où l'on peut marcher : on s'arrête au bord de la mer (sans bateau).
+func _poser_cadrage(liste: Array, x0: float, x1: float) -> Array:
+	var s: float = Donnees.fonds.get("couches", {}).get("cadrage", {}).get("defilement", 1.25)
+	var res := []
+	for c in liste:
+		if float(c["x"]) < x0 or float(c["x"]) >= x1:
+			continue
+		var def: Dictionary = Donnees.objets.get(c["id"], {})
+		if def.is_empty():
+			continue
+		var sp := FabriqueSprites.creer(def["sprite"])
+		sp.position = Vector2(round(float(c["x"]) * s), 272)
+		_cadrage_bas.add_child(sp)
+		res.append(sp)
+	return res
+
+
+## Bornes où l'on peut marcher : tout le monde chargé (l'eau arrête la marche, voir borner()).
 func limite_gauche() -> float:
-	var l := 8.0
-	for e in desc.get("eaux", []):
-		if e.get("mer", false) and float(e["x0"]) <= 0.0:
-			l = max(l, float(e["x1"]) - 6.0)
-	return l
+	return GenerateurMonde.x_min(desc) + 8.0
 
 
 func limite_droite() -> float:
-	var l := float(largeur) - 8.0
+	return GenerateurMonde.x_max(desc) - 8.0
+
+
+# ------------------------------------------------------------------ eau : gués, ponts, bateaux
+## Peut-on passer cette étendue d'eau ? Les gués et les mares se passent à pied, une rivière
+## profonde demande un pont, un lac ou la mer une embarcation dans le stock (data/monde).
+## avec_embarcation : faux pour les animaux, qui ne prennent pas le bateau.
+func franchissable(e: Dictionary, avec_embarcation := true) -> bool:
+	match String(e.get("traversee", "libre")):
+		"libre":
+			return true
+		"pont":
+			return ponts.has(e["id"])
+		"bateau":
+			if not avec_embarcation:
+				return false
+			return embarcation_pour(e) != ""
+	return false
+
+
+## Embarcation du stock qui permet de naviguer sur cette eau (la plus simple d'abord), ou "".
+func embarcation_pour(e: Dictionary) -> String:
+	for id in e.get("embarcations", []):
+		if Etat.quantite(id) > 0:
+			return id
+	return ""
+
+
+## Où s'arrête une marche de x0 vers x1 : au bord de la première eau infranchissable.
+## Si l'on est déjà dans l'eau (débarqué d'un tronçon chargé, embarcation perdue), on peut en sortir.
+func borner(x0: float, x1: float, avec_embarcation := true) -> float:
+	var x := clampf(x1, limite_gauche(), limite_droite())
 	for e in desc.get("eaux", []):
-		if e.get("mer", false) and float(e["x1"]) >= float(largeur):
-			l = min(l, float(e["x0"]) + 6.0)
-	return l
+		if franchissable(e, avec_embarcation):
+			continue
+		var g := float(e["rive_g"]) - 4.0
+		var d := float(e["rive_d"]) + 4.0
+		if x0 <= g and x > g:
+			x = g
+		elif x0 >= d and x < d:
+			x = d
+	return x
+
+
+## Signale (une fois de temps en temps) qu'un membre bute sur une eau : éclaire pont ou bateau.
+func signaler_bord(x: float) -> void:
+	var e := {}
+	for eau in desc.get("eaux", []):
+		if x >= float(eau["rive_g"]) - 10.0 and x <= float(eau["rive_d"]) + 10.0:
+			e = eau
+	if e.is_empty():
+		return
+	var type: String = e["type"]
+	var maintenant := Time.get_ticks_msec() / 1000.0
+	if maintenant - float(_bords_signales.get(type, -100.0)) < 20.0:
+		return
+	_bords_signales[type] = maintenant
+	Etat.signaler("bord_" + type)
+
+
+## Hauteur où se tient un humain en x : sur le pont, dans l'embarcation, sinon sur le sol.
+func hauteur_pas(x: float) -> float:
+	var e := GenerateurMonde.eau_a(desc, x)
+	var sol := hauteur_sol(x)
+	if e.is_empty() or sol <= float(e["surface"]):
+		return sol
+	if e["traversee"] == "pont" and ponts.has(e["id"]):
+		return float(e["surface"]) - float(Donnees.generation["pont"]["hauteur_tablier_px"])
+	if e["traversee"] == "bateau":
+		return float(e["surface"]) + 1.0
+	return sol
+
+
+## Embarcation à dessiner sous un humain en x, ou "".
+func embarcation_a(x: float) -> String:
+	var e := GenerateurMonde.eau_a(desc, x)
+	if e.is_empty() or e["traversee"] != "bateau" or hauteur_sol(x) <= float(e["surface"]):
+		return ""
+	return embarcation_pour(e)
+
+
+## Rivière sans pont à portée (pour la construction d'un pont), ou un dictionnaire vide.
+func eau_a_ponter(x: float, portee: float) -> Dictionary:
+	for e in desc.get("eaux", []):
+		if e["traversee"] == "pont" and not ponts.has(e["id"]) and x >= float(e["rive_g"]) - portee and x <= float(e["rive_d"]) + portee:
+			return e
+	return {}
+
+
+func poser_pont(e: Dictionary) -> void:
+	ponts[e["id"]] = true
+	if Donnees.generation["pont"].has("trace"):
+		traces.ajouter(Donnees.generation["pont"]["trace"], float(e["rive_g"]) - 6.0)
+	_eau.queue_redraw()
 
 
 func hauteur_sol(x: float) -> float:
@@ -205,18 +352,18 @@ func hauteur_sol(x: float) -> float:
 
 
 func _biome_segment(i: int) -> String:
-	var seq: Array = desc["segments"]
-	return Donnees.segments_par_id[seq[clampi(i, 0, seq.size() - 1)]]["biome"]
+	return Donnees.segments_par_id[GenerateurMonde.segment_a(desc, i)]["biome"]
 
 
 ## Biome du sol en x. Dans un segment de transition, le sol change franchement au milieu :
 ## l'ancienne lisière tirée par tranches de 4 px dessinait des bandes verticales dans la terre.
 func _biome_sol(x: float) -> String:
-	var i := int(floor(x / 480.0))
+	var seg := float(desc["largeur_segment"])
+	var i := int(floor(x / seg))
 	var biome := _biome_segment(i)
 	if biome != "transition":
 		return biome
-	return _biome_segment(i - 1) if fposmod(x, 480.0) < 240.0 else _biome_segment(i + 1)
+	return _biome_segment(i - 1) if fposmod(x, seg) < seg / 2.0 else _biome_segment(i + 1)
 
 
 ## Climat du biome en x : {chaleur: n} ou {froid: n} (data/biomes).
@@ -256,116 +403,194 @@ func est_zone_chaude(x: float) -> bool:
 ## Intervalles [début, fin[ des zones chaudes (biomes avec chaleur), pour la neige de l'hiver.
 func zones_chaudes() -> Array:
 	var res := []
+	var seg := float(desc["largeur_segment"])
 	var seq: Array = desc["segments"]
-	for i in seq.size():
-		var b: String = Donnees.segments_par_id[seq[i]]["biome"]
+	for j in seq.size():
+		var i := j + int(desc["seg0"])
+		var b: String = Donnees.segments_par_id[seq[j]]["biome"]
 		if int(Donnees.biomes["biomes"].get(b, {}).get("climat", {}).get("chaleur", 0)) > 0:
-			if not res.is_empty() and res[-1].y == i * 480.0:
-				res[-1].y = (i + 1) * 480.0
+			if not res.is_empty() and res[-1].y == i * seg:
+				res[-1].y = (i + 1) * seg
 			else:
-				res.append(Vector2(i * 480.0, (i + 1) * 480.0))
+				res.append(Vector2(i * seg, (i + 1) * seg))
 	return res
 
 
-func _couleurs_sol(biome: String) -> Array:
-	var cs: Dictionary = Donnees.biomes["biomes"].get(biome, {}).get("couleurs_sol", Donnees.biomes["couleurs_sol"])
+func _couleurs_sol(biome: String, x: float = NAN) -> Array:
+	var bd: Dictionary = Donnees.biomes["biomes"].get(biome, {})
+	var cs: Dictionary = bd.get("couleurs_sol", Donnees.biomes["couleurs_sol"])
+	# neige des sommets : au-dessus d'une altitude, le sol du biome blanchit (data/biomes)
+	if bd.has("neige") and not is_nan(x):
+		var alt := float(Donnees.biomes["hauteur_base_px"]) - hauteur_sol(x)
+		var seuil := float(bd["neige"]["altitude_min_px"])
+		# lisière irrégulière, dérivée de la position (déterministe) ; la neige ne couvre que le dessus
+		seuil += 4.0 * sin(x * 0.031) + 2.0 * sin(x * 0.17)
+		if alt >= seuil:
+			cs = cs.duplicate()
+			cs.merge(bd["neige"]["couleurs_sol"], true)
 	return [Donnees.couleur(cs["herbe_claire"]), Donnees.couleur(cs["herbe"]), Donnees.couleur(cs["terre"]), Donnees.couleur(cs["terre_profonde"])]
 
 
-func _dessiner_sol() -> void:
-	var hs: Array = desc["hauteurs"]
+func _dessiner_sol(n: Node2D) -> void:
 	var pas: int = desc["pas_colonne"]
-	for c in hs.size() - 1:
-		for k in range(0, pas, 4):
-			var x0 := float(c * pas + k)
-			# chaque tranche déborde d'un pixel sur la suivante : aucune fente entre deux tranches,
-			# même avec une mise à l'échelle non entière (fenêtre redimensionnée, écran Windows à 125 %)
-			var x1 := x0 + 5.0
-			var y0: float = lerp(float(hs[c]), float(hs[c + 1]), float(k) / pas)
-			var y1: float = lerp(float(hs[c]), float(hs[c + 1]), float(k + 5) / pas)
-			var cols := _couleurs_sol(_biome_sol(x0))
-			var herbe_claire: Color = cols[0]
-			var herbe: Color = cols[1]
-			var terre: Color = cols[2]
-			var profonde: Color = cols[3]
-			_sol.draw_colored_polygon(PackedVector2Array([Vector2(x0, y0), Vector2(x1, y1), Vector2(x1, 420), Vector2(x0, 420)]), profonde)
-			_sol.draw_colored_polygon(PackedVector2Array([Vector2(x0, y0), Vector2(x1, y1), Vector2(x1, y1 + 22), Vector2(x0, y0 + 22)]), terre)
-			_sol.draw_colored_polygon(PackedVector2Array([Vector2(x0, y0), Vector2(x1, y1), Vector2(x1, y1 + 4), Vector2(x0, y0 + 4)]), herbe)
-			_sol.draw_colored_polygon(PackedVector2Array([Vector2(x0, y0), Vector2(x1, y1), Vector2(x1, y1 + 1), Vector2(x0, y0 + 1)]), herbe_claire)
-			# touffes et cailloux réguliers, dérivés de la position (déterministes)
-			var y: float = round(y0)
-			var v := hash([desc["graine"], int(x0)]) % 11
-			if v == 0:
-				_sol.draw_rect(Rect2(x0, y - 2, 1, 2), herbe)
-				_sol.draw_rect(Rect2(x0 + 2, y - 1, 1, 1), herbe_claire)
-			elif v == 1:
-				_sol.draw_rect(Rect2(x0, y + 9, 2, 1), profonde)
+	var xa: float = n.get_meta("x0")
+	var xb: float = n.get_meta("x1")
+	var x0 := xa
+	while x0 < xb:
+		# chaque tranche déborde d'un pixel sur la suivante : aucune fente entre deux tranches,
+		# même avec une mise à l'échelle non entière (fenêtre redimensionnée, écran Windows à 125 %)
+		var x1 := x0 + 5.0
+		var y0: float = hauteur_sol(x0)
+		var y1: float = hauteur_sol(x0 + 5.0)
+		var cols := _couleurs_sol(_biome_sol(x0), x0)
+		var herbe_claire: Color = cols[0]
+		var herbe: Color = cols[1]
+		var terre: Color = cols[2]
+		var profonde: Color = cols[3]
+		n.draw_colored_polygon(PackedVector2Array([Vector2(x0, y0), Vector2(x1, y1), Vector2(x1, 420), Vector2(x0, 420)]), profonde)
+		n.draw_colored_polygon(PackedVector2Array([Vector2(x0, y0), Vector2(x1, y1), Vector2(x1, y1 + 22), Vector2(x0, y0 + 22)]), terre)
+		n.draw_colored_polygon(PackedVector2Array([Vector2(x0, y0), Vector2(x1, y1), Vector2(x1, y1 + 4), Vector2(x0, y0 + 4)]), herbe)
+		n.draw_colored_polygon(PackedVector2Array([Vector2(x0, y0), Vector2(x1, y1), Vector2(x1, y1 + 1), Vector2(x0, y0 + 1)]), herbe_claire)
+		# touffes et cailloux réguliers, dérivés de la position (déterministes)
+		var y: float = round(y0)
+		var v := hash([desc["graine"], int(x0)]) % 11
+		if v == 0:
+			n.draw_rect(Rect2(x0, y - 2, 1, 2), herbe)
+			n.draw_rect(Rect2(x0 + 2, y - 1, 1, 1), herbe_claire)
+		elif v == 1:
+			n.draw_rect(Rect2(x0, y + 9, 2, 1), profonde)
+		x0 += 4.0
+
+
+func _vue() -> Rect2:
+	return get_viewport().get_canvas_transform().affine_inverse() * get_viewport().get_visible_rect()
 
 
 func _dessiner_eau() -> void:
 	var ce: Dictionary = Donnees.biomes["couleurs_eau"]
 	var fond := Donnees.couleur(ce["fond"])
 	var surface := Donnees.couleur(ce["surface"])
+	var vue := _vue().grow(16.0)
 	for e in desc.get("eaux", []):
 		var s := float(e["surface"])
-		var x := float(e["x0"])
-		while x < float(e["x1"]):
+		var x := maxf(float(e["x0"]), floor(vue.position.x / 2.0) * 2.0)
+		var fin := minf(float(e["x1"]), vue.end.x)
+		while x < fin:
 			var h := hauteur_sol(x)
 			if h > s:
 				_eau.draw_rect(Rect2(x, s, 2, h - s + 1), fond)
 				if int(x / 2 + Time.get_ticks_msec() / 400) % 7 != 0:
 					_eau.draw_rect(Rect2(x, s, 2, 1), surface)
 			x += 2.0
+		if ponts.has(e["id"]) and float(e["rive_d"]) >= vue.position.x and float(e["rive_g"]) <= vue.end.x:
+			_dessiner_pont(e)
+
+
+## Pont de rondins : tablier posé d'une rive à l'autre, piles plantées dans le lit (couleurs en data).
+func _dessiner_pont(e: Dictionary) -> void:
+	var cp: Dictionary = Donnees.generation["pont"]
+	var bois := Donnees.couleur(cp["couleurs"]["bois"])
+	var clair := Donnees.couleur(cp["couleurs"]["bois_clair"])
+	var ombre := Donnees.couleur(cp["couleurs"]["ombre"])
+	var y := float(e["surface"]) - float(cp["hauteur_tablier_px"])
+	var g := float(e["rive_g"]) - 10.0
+	var d := float(e["rive_d"]) + 10.0
+	var x := g + 12.0
+	while x < d - 8.0:
+		_eau.draw_rect(Rect2(x, y + 2, 2, hauteur_sol(x) - y - 2), ombre)
+		x += float(cp["ecart_piles_px"])
+	_eau.draw_rect(Rect2(g, y, d - g, 3), bois)
+	_eau.draw_rect(Rect2(g, y, d - g, 1), clair)
+	x = g
+	while x < d:
+		_eau.draw_rect(Rect2(x, y, 1, 3), ombre)
+		x += 5.0
 
 
 func _process(delta: float) -> void:
 	if _eau:
 		_eau.queue_redraw()
+	# monde sans fin : on génère le continent suivant quand la caméra ou un membre s'en approche
+	if Engine.get_process_frames() % 15 == 0 and not desc.is_empty():
+		var rayon := float(Donnees.generation["continents"]["rayon_chargement_px"])
+		var vue := _vue()
+		var xa := vue.position.x
+		var xb := vue.end.x
+		for c in get_children():
+			if "membre_id" in c:
+				xa = minf(xa, c.position.x)
+				xb = maxf(xb, c.position.x)
+		if xb + rayon > GenerateurMonde.x_max(desc):
+			etendre(1)
+		elif xa - rayon < GenerateurMonde.x_min(desc):
+			etendre(-1)
 	if _cadrage_bas:
 		var vue := get_viewport().get_canvas_transform().affine_inverse() * get_viewport().get_visible_rect()
 		_cadrage_bas.position.y = round(vue.end.y - 270.0)
 
 
-## Fond lointain du biome qui se trouve sous une colonne de la bande lointaine.
+## Fond lointain du biome qui se trouve sous une colonne de la bande lointaine. Chaque continent
+## tire le sien parmi ceux du biome (volcans au loin sur certaines montagnes, pas sur d'autres).
 func _lointain_colonne(xl: float, defil: float, demi_ecran: float) -> String:
+	var seg := float(desc["largeur_segment"])
 	var x := (xl - demi_ecran * (1.0 - defil)) / defil   # x du monde vu au centre de l'écran
-	var i := int(floor(x / 480.0))
+	var i := int(floor(x / seg))
 	var bi := _biome_segment(i)
 	if bi == "transition":
-		bi = _biome_segment(i - 1) if fposmod(x, 480.0) < 240.0 else _biome_segment(i + 1)
-	var id: String = _lointain_de.get(bi, "")
-	if id == "" and not _lointain_de.is_empty():
-		id = _lointain_de.values()[0]
-	return id
+		bi = _biome_segment(i - 1) if fposmod(x, seg) < seg / 2.0 else _biome_segment(i + 1)
+	var ids: Array = _lointain_de.get(bi, [])
+	if ids.is_empty():
+		ids = _lointain_de.get("plaine", _lointain_de.values()[0])
+	return ids[hash([desc["graine"], bi, _continent_de(i), "lointain"]) % ids.size()]
 
 
-## Construit la bande lointaine du monde, en morceaux de 2048 px : chaque colonne reprend le fond
-## de son biome ; près d'une frontière, chaque fond n'est gardé que sous une ligne qui descend vers
-## l'horizon à mesure que l'autre biome prend la place.
-func _bande_lointaine(defil: float) -> Array:
+func _continent_de(i: int) -> int:
+	for r in desc["troncons"]:
+		if i >= int(r["seg_debut"]) and i < int(r["seg_fin"]):
+			return int(r["k"])
+	return 0
+
+
+## Construit la bande lointaine d'un tronçon (du monde en xa à xb), en morceaux de 2048 px :
+## chaque colonne reprend le fond de son biome ; près d'une frontière, chaque fond n'est gardé que
+## sous une ligne qui descend vers l'horizon à mesure que l'autre biome prend la place.
+## Les images peuvent être dessinées plus fines que leur taille logique (texture 2×) : la bande est
+## alors construite à la même finesse et affichée à sa taille logique.
+func _bande_lointaine(defil: float, xa: float, xb: float, bord_gauche: bool, bord_droit: bool) -> Array:
 	var res := []
 	if _lointain_de.is_empty():
 		return res
 	var ecran := get_viewport().get_visible_rect().size.x if is_inside_tree() else 480.0
 	var demi := ecran / 2.0
 	var zone := 72.0          # largeur du passage d'une chaîne à l'autre (px de la bande)
-	var debut := -demi
-	var fin := largeur * defil + ecran * 1.5
+	var debut: float = floor(xa * defil + demi * (1.0 - defil))
+	var fin: float = floor(xb * defil + demi * (1.0 - defil))
+	if bord_gauche:
+		debut -= ecran
+	if bord_droit:
+		fin += ecran
 	var images := {}
 	var hauts := {}           # première ligne non vide de chaque fond (sommets)
-	for id in _lointain_de.values():
-		if not images.has(id):
-			var img: Image = Donnees.texture(Donnees.segments_par_id[id]["image"]).get_image()
-			if img.is_compressed():
-				img.decompress()
-			img.convert(Image.FORMAT_RGBA8)
-			images[id] = img
-			hauts[id] = img.get_used_rect().position.y
-	var h := 270
-	var x0 := int(floor(debut))
+	var f := 1                # finesse des images (texels par unité)
+	var tous := []
+	for ids in _lointain_de.values():
+		for id in ids:
+			if not (id in tous):
+				tous.append(id)
+	for id in tous:
+		var tex: Texture2D = Donnees.texture(Donnees.segments_par_id[id]["image"])
+		var img: Image = tex.get_image()
+		if img.is_compressed():
+			img.decompress()
+		img.convert(Image.FORMAT_RGBA8)
+		f = maxi(1, int(round(float(img.get_height()) / float(tex.get_height()))))
+		images[id] = img
+		hauts[id] = img.get_used_rect().position.y
+	var h := 270 * f
+	var x0 := int(debut)
 	while x0 < int(fin):
-		var w: int = mini(2048, int(fin) - x0)
-		var bande := Image.create(w, h, false, Image.FORMAT_RGBA8)
+		var w: int = mini(2048 / f, int(fin) - x0)
+		var bande := Image.create(w * f, h, false, Image.FORMAT_RGBA8)
 		for c in w:
 			var xl := float(x0 + c)
 			# part de chaque fond dans la fenêtre autour de la colonne
@@ -382,10 +607,13 @@ func _bande_lointaine(defil: float) -> Array:
 				if coupe >= h:
 					continue
 				var src: Image = images[id]
-				var sx := posmod(x0 + c, src.get_width())
-				bande.blend_rect(src, Rect2i(sx, coupe, 1, h - coupe), Vector2i(c, coupe))
+				var sx := posmod((x0 + c) * f, src.get_width())
+				bande.blend_rect(src, Rect2i(sx, coupe, f, h - coupe), Vector2i(c * f, coupe))
+		var tex := ImageTexture.create_from_image(bande)
+		if f > 1:
+			tex.set_size_override(Vector2i(w, 270))
 		var sp := Sprite2D.new()
-		sp.texture = ImageTexture.create_from_image(bande)
+		sp.texture = tex
 		sp.centered = false
 		sp.position = Vector2(x0, 0)
 		res.append(sp)
@@ -498,23 +726,36 @@ func retirer_objet(o: Node) -> void:
 
 # ------------------------------------------------------------------ sauvegarde
 func vers_dict() -> Dictionary:
-	var etats := {}
+	var etats := _etats_en_attente.duplicate()
 	for o in objets:
-		if o.usages > 0 or o.epuise:
+		if is_instance_valid(o) and (o.usages > 0 or o.epuise):
 			etats[str(o.index)] = o.vers_dict()
 	var p := []
 	for o in places:
 		if is_instance_valid(o):
 			p.append({"id": o.def["id"], "etat": o.vers_dict()})
-	return {"objets": etats, "places": p, "traces": traces.vers_liste()}
+	return {"objets": etats, "places": p, "traces": traces.vers_liste(), "ponts": ponts.keys(),
+		"k_min": desc["k_min"], "k_max": desc["k_max"]}
 
 
 func depuis_dict(d: Dictionary) -> void:
-	for cle in d.get("objets", {}):
-		for o in objets:
-			if o.index == int(cle):
-				o.depuis_dict(d["objets"][cle])
+	# on regénère les continents déjà explorés, puis on rend aux objets leur état
+	while int(desc["k_max"]) < int(d.get("k_max", desc["k_max"])):
+		etendre(1)
+	while int(desc["k_min"]) > int(d.get("k_min", desc["k_min"])):
+		etendre(-1)
+	var etats: Dictionary = d.get("objets", {})
+	var par_index := {}
+	for o in objets:
+		par_index[str(o.index)] = o
+	for cle in etats:
+		if par_index.has(cle):
+			par_index[cle].depuis_dict(etats[cle])
+		else:
+			_etats_en_attente[cle] = etats[cle]
 	for p in d.get("places", []):
 		var n := placer_objet(p["id"], float(p["etat"]["x"]))
 		n.depuis_dict(p["etat"])
+	for id in d.get("ponts", []):
+		ponts[id] = true
 	traces.depuis_liste(d.get("traces", []))

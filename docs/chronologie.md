@@ -39,6 +39,9 @@ Décision : l'âge du bronze ouvre l'Antiquité plutôt que de former un âge à
 | Agriculture | Vers 11,5-10 ka (Croissant fertile) | Sélection involontaire de graines qui ne tombent pas d'elles-mêmes. |
 | Élevage | Chien avant 15 ka ; chèvre et mouton vers 10,5 ka | Domestication : sélection de la docilité. |
 | Pierre polie | Néolithique, vers 10 ka | Le polissage rend les haches plus solides pour défricher. |
+| Radeau | Traversée vers l'Australie (Sahul) vers 50 ka, peut-être 65 ka | Aucun radeau conservé ; la colonisation du Sahul impose des embarcations. Principe d'Archimède. |
+| Pirogue monoxyle | Pirogue de Pesse (Pays-Bas), vers 10 ka | Tronc creusé au feu et à l'herminette ; coque creuse plus porteuse et stable que le radeau. |
+| Pont de rondins | Sweet Track (Angleterre), hiver 3807-3806 AEC, soit 5,8 ka | Plus ancien ouvrage de bois daté au-dessus de l'eau (dendrochronologie). Flexion d'une poutre, piles qui coupent la portée. |
 
 ## Pont vers l'Antiquité
 

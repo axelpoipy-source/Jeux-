@@ -275,7 +275,7 @@ func _chasser(pr: Dictionary, delta: float) -> bool:
 			sens = signf(position.x - feu.position.x)
 		if sens == 0.0:
 			sens = 1.0
-		var xr: float = clampf(position.x + sens * float(pr["vitesse_traque_px_s"]) * delta, monde.limite_gauche(), monde.limite_droite())
+		var xr: float = monde.borner(position.x, position.x + sens * float(pr["vitesse_traque_px_s"]) * delta, false)
 		if sprite.sprite_frames.has_animation("marche"):
 			sprite.play("marche")
 		sprite.speed_scale = 1.6
@@ -454,7 +454,7 @@ func _fuir_au_fond(cr: Dictionary, delta: float) -> bool:
 		sens = 1.0
 	_fond_t += delta
 	var t := clampf(_fond_t / 1.6, 0.0, 1.0)
-	var x: float = clampf(position.x + sens * float(cr["vitesse_fuite_px_s"]) * 0.6 * delta, monde.limite_gauche(), monde.limite_droite())
+	var x: float = monde.borner(position.x, position.x + sens * float(cr["vitesse_fuite_px_s"]) * 0.6 * delta, false)
 	if sprite.sprite_frames.has_animation("marche"):
 		sprite.play("marche")
 	sprite.speed_scale = 2.0
@@ -487,7 +487,7 @@ func _fuir_au_loin(cr: Dictionary, d: float, delta: float) -> bool:
 		_x_origine = position.x
 		_cible_errance = position.x
 		return false
-	var x: float = clampf(position.x + sens * float(cr["vitesse_fuite_px_s"]) * delta, monde.limite_gauche(), monde.limite_droite())
+	var x: float = monde.borner(position.x, position.x + sens * float(cr["vitesse_fuite_px_s"]) * delta, false)
 	if sprite.sprite_frames.has_animation("marche"):
 		sprite.play("marche")
 	sprite.speed_scale = 2.0

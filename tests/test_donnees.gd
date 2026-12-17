@@ -23,6 +23,8 @@ func _initialize() -> void:
 	for r in d.recettes:
 		if r.has("evenement"):
 			evenements[r["evenement"]] = true
+	for ev in d.generation.get("evenements_eau", []):
+		evenements[ev] = true
 
 	for t in d.technologies:
 		for champ in ["id", "nom", "age", "branche", "prerequis", "eclairee_par", "apprentissage", "effets", "fiche_savoir"]:

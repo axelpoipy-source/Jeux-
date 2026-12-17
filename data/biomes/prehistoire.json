@@ -28,7 +28,10 @@
         "centre_px": 240,
         "largeur_px": 176,
         "profondeur_px": 16,
-        "niveau_eau_px": 11
+        "niveau_eau_px": 11,
+        "type": "gue",
+        "traversee": "libre",
+        "milieu": "riviere"
       },
       "climat": {}
     },
@@ -79,7 +82,10 @@
         "centre_px": 300,
         "largeur_px": 120,
         "profondeur_px": 12,
-        "niveau_eau_px": 8
+        "niveau_eau_px": 8,
+        "type": "mare",
+        "traversee": "libre",
+        "milieu": "marais"
       }
     },
     "toundra": {
@@ -102,12 +108,50 @@
         "terre": "sable_1",
         "terre_profonde": "terre_2"
       },
+      "climat": {}
+    },
+    "montagne": {
+      "amplitude_px": 16,
+      "elevation_px": 56,
+      "climat": {
+        "froid": 2
+      },
+      "couleurs_sol": {
+        "herbe_claire": "pierre_2",
+        "herbe": "pierre_1",
+        "terre": "terre_1",
+        "terre_profonde": "pierre_1"
+      },
+      "neige": {
+        "altitude_min_px": 46,
+        "couleurs_sol": {
+          "herbe_claire": "ciel_4",
+          "herbe": "ciel_4"
+        }
+      },
+      "note": "elevation_px : la montagne s'élève au-dessus de la plaine (relief toujours positif). neige : au-dessus de cette altitude, le sol est enneigé."
+    },
+    "lac": {
+      "amplitude_px": 2,
       "climat": {},
-      "mer": {
-        "largeur_px": 200,
-        "profondeur_px": 40,
-        "niveau_eau_px": 6
+      "lit": {
+        "type": "lac",
+        "traversee": "bateau",
+        "embarcations": [
+          "radeau",
+          "pirogue"
+        ],
+        "centre_px": 240,
+        "largeur_px": 440,
+        "profondeur_px": 34,
+        "niveau_eau_px": 5,
+        "fond_plat": 0.5,
+        "milieu": "lac"
       }
+    },
+    "ocean": {
+      "amplitude_px": 0,
+      "climat": {}
     }
   },
   "couleurs_sol": {
@@ -119,5 +163,6 @@
   "couleurs_eau": {
     "surface": "eau_2",
     "fond": "eau_1"
-  }
+  },
+  "note_lits": "lit : type (gue, mare, riviere, lac), traversee (libre à pied ; pont : il faut construire un pont ; bateau : il faut une des embarcations du stock), milieu (poissons). Un segment peut déclarer son propre lit, qui remplace celui du biome."
 }

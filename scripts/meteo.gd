@@ -114,6 +114,10 @@ func _frapper(f: Dictionary, g: int) -> void:
 	_eclair_y = monde.hauteur_sol(_eclair_x)
 
 
+func maj_zones(zones: Array) -> void:
+	_zones = zones
+
+
 func _vue() -> Rect2:
 	var inv := get_viewport().get_canvas_transform().affine_inverse()
 	return inv * get_viewport_rect()
