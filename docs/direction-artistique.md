@@ -17,7 +17,7 @@ Un seul humain accroupi près d'un petit feu, à la lisière d'une plaine. Ciel 
 
 ## Palettes par âge
 
-### Préhistoire (palette fermée de 27 couleurs)
+### Préhistoire (palette fermée de 36 couleurs)
 
 | Rôle | Couleurs |
 |---|---|
@@ -26,9 +26,12 @@ Un seul humain accroupi près d'un petit feu, à la lisière d'une plaine. Ciel 
 | Terre et peaux | `#4a3628` `#6b4f36` `#8f6e4c` `#b89770` |
 | Sable (désert) | `#9c7a4e` `#c8a468` `#e2c993` |
 | Fruits (baies, pommes, cerises) | `#8a2b3d` `#b8556a` : rouges froids tirant sur le cramoisi, bien distincts de l'orange du feu (ajout du 17/12 pour les fruitiers et buissons à baies) |
-| Végétation | `#1c2619` `#2f3d2a` `#4d5e35` `#74824a` `#a3a868` |
+| Végétation | `#1c2619` `#2f3d2a` `#4d5e35` `#74824a` `#a3a868` `#c4c27e` (éclat des feuillages, ajout du 17/12 pour la végétation détaillée) |
+| Aiguilles de conifères | `#26382f` `#415e4a` : verts froids des sapins, mélèzes et genévriers (ajout du 17/12) |
 | Eau | `#3e6a78` `#7fa8ad` |
 | Pierre et silex | `#7a7670` `#a8a39a` |
+| Roche à l'ombre | `#56534f` |
+| Lointains (perspective atmosphérique) | `#5a6684` `#8d93ab` roche ombre/lumière, `#566a6e` `#7f8f84` forêts et alpages au loin, `#aeb6cc` neige à l'ombre (ajout du 17/12 : les montagnes lointaines gardent leurs couleurs, de plus en plus fondues dans l'air, au lieu d'aplats bleu-gris) |
 | **Feu (réservé)** | `#ff7a1a` `#ffc24a` `#c2381f` |
 
 La palette de référence en machine est `data/palettes/prehistoire.json`. Les trois couleurs de feu sont interdites partout ailleurs que sur le feu, les braises et leur lueur (CLAUDE.md §6). Le test de validation des assets le vérifie.
@@ -126,3 +129,30 @@ Les assets actuels sont dessinés par Claude, en code, par `outils/generer_asset
 
 
 Décision (annexe C) : les décors de fonds et les props décoratifs peuvent être générés (PixelLab ou Retro Diffusion), puis ramenés à la palette par script ; les personnages, animaux et éléments interactifs sont dessinés ou retouchés à la main, car leur lisibilité porte le jeu. Chaque prompt type est consigné ici, avec la palette en clair, pour pouvoir changer d'outil sans tout regénérer. En attendant les vrais assets, la tranche 0 utilise des formes géométriques simples tirées de la palette.
+
+## Montagnes et ciel (17/12)
+
+- Les montagnes (fonds de montagne et chaînes lointaines) sont dessinées en pixels fins par `art_fin.plan_montagnes` : chaque pic a une face éclairée (soleil à droite) et une face à l'ombre de part et d'autre d'une arête qui serpente, des ravines interrompues qui rayonnent du sommet, de la neige (qui descend plus bas dans les ravines), des alpages puis une forêt de conifères. Quatre teintes de distance (`brume`, `loin`, `milieu`, `proche`) font la perspective atmosphérique.
+- Entre deux biomes, la chaîne lointaine s'enfonce entière sous l'horizon (décalée vers le bas) au lieu d'être tranchée à l'horizontale.
+- Le ciel (bandes et soleil) est fixe : il est à l'infini. Les nuages et voiles d'altitude sont sur une couche à part (`nuages` dans `data/fonds`) qui défile très lentement, sans couture.
+
+
+## Échelle de référence (17/12)
+
+Convention commune à tous les dessins : **1 m = 16 unités du monde = 32 pixels fins**. L'humain adulte mesure environ 1,6 m, soit **26 unités (52 pixels fins)** ; un enfant de 8 ans environ 1,2 m (19 unités). Les tailles réelles s'appliquent sans tricher pour tout ce qui est plus petit que 6 m ; au-delà, on compresse un peu pour garder le ciel visible (hauteur à l'écran = 6 m + 0,6 × (hauteur réelle − 6 m)), sans jamais passer sous 3,5 fois l'humain pour un grand arbre.
+
+| Élément | Taille réelle | Unités du monde (hauteur) |
+|---|---|---|
+| Herbes, fleurs, champignons | 0,1 à 0,6 m | 2 à 10 |
+| Buissons, buissons à baies | 0,8 à 2 m | 13 à 32 |
+| Jeune arbre, arbuste fruitier | 3 à 5 m | 48 à 80 |
+| Arbre adulte (chêne, hêtre, pin, acacia, baobab) | 8 à 20 m | 115 à 150 (compressés) |
+| Galet, pierre à ramasser | 0,1 à 0,3 m | 2 à 5 |
+| Rocher, bloc | 0,5 à 2 m | 8 à 32 |
+| Lapin, oiseau au sol | 0,2 à 0,3 m | 3 à 5 |
+| Loup, renard | 0,6 à 0,8 m au garrot | 10 à 13 |
+| Cerf, cheval, aurochs | 1,2 à 1,8 m au garrot | 19 à 29 |
+| Mammouth | 3 à 3,5 m au garrot | 48 à 56 |
+| Hutte, abri | 2 à 3 m | 32 à 48 |
+
+Les tailles de cadre des sprites dans `data/` suivent ce tableau ; un test vérifie les hauteurs par catégorie (à ajouter avec le redessin de la bibliothèque).

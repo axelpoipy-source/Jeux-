@@ -25,10 +25,15 @@ RAMPES = (
     ("ciel_1", "ciel_2", "ciel_3", "ciel_4"),
     ("terre_1", "terre_2", "terre_3", "terre_4"),
     ("sable_1", "sable_2", "sable_3"),
-    ("vegetation_0", "vegetation_1", "vegetation_2", "vegetation_3", "vegetation_4"),
+    ("vegetation_0", "vegetation_1", "vegetation_2", "vegetation_3", "vegetation_4", "vegetation_5"),
+    ("aiguille_1", "aiguille_2"),
     ("eau_1", "eau_2"),
     ("pierre_1", "pierre_2"),
     ("fruit_1", "fruit_2"),
+    ("peau_1", "peau_2", "peau_3", "peau_4", "peau_5"),
+    ("roux_1", "roux_2", "roux_3", "roux_4", "roux_5"),
+    ("gris_1", "gris_2", "gris_3", "gris_4", "gris_5"),
+    ("brun_1", "brun_2"),
 )
 # Pas de grain dans le ciel ni dans l'eau (surfaces lisses), ni dans le contour.
 SANS_GRAIN = {"ciel_1", "ciel_2", "ciel_3", "ciel_4", "eau_1", "eau_2", "nuit_1"}
