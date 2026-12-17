@@ -45,6 +45,12 @@
       },
       "climat": {
         "chaleur": 2
+      },
+      "meteo_remplace": {
+        "pluie": "nuageux",
+        "orage": "nuageux",
+        "neige": "clair",
+        "brouillard": "clair"
       }
     },
     "foret": {
@@ -67,6 +73,10 @@
       },
       "climat": {
         "chaleur": 1
+      },
+      "meteo_remplace": {
+        "neige": "pluie",
+        "brouillard": "nuageux"
       }
     },
     "marais": {
@@ -98,6 +108,10 @@
       },
       "climat": {
         "froid": 2
+      },
+      "meteo_remplace": {
+        "pluie": "neige",
+        "orage": "neige"
       }
     },
     "cote": {
@@ -129,7 +143,11 @@
           "herbe": "ciel_4"
         }
       },
-      "note": "elevation_px : la montagne s'élève au-dessus de la plaine (relief toujours positif). neige : au-dessus de cette altitude, le sol est enneigé."
+      "note": "elevation_px : la montagne s'élève au-dessus de la plaine (relief toujours positif). neige : au-dessus de cette altitude, le sol est enneigé.",
+      "meteo_remplace": {
+        "pluie": "neige",
+        "orage": "neige"
+      }
     },
     "lac": {
       "amplitude_px": 2,
@@ -161,7 +179,15 @@
     "caillou_chance": 0.06,
     "galerie_chance": 0.006,
     "taupe_dans_galerie": 0.5,
-    "biomes_sans_taupe": ["desert", "savane", "cote", "toundra", "montagne", "ocean", "lac"],
+    "biomes_sans_taupe": [
+      "desert",
+      "savane",
+      "cote",
+      "toundra",
+      "montagne",
+      "ocean",
+      "lac"
+    ],
     "couleurs": {
       "ver": "fruit_2",
       "ver_ombre": "fruit_1",
@@ -184,5 +210,6 @@
     "surface": "eau_2",
     "fond": "eau_1"
   },
-  "note_lits": "lit : type (gue, mare, riviere, lac), traversee (libre à pied ; pont : il faut construire un pont ; bateau : il faut une des embarcations du stock), milieu (poissons). Un segment peut déclarer son propre lit, qui remplace celui du biome."
+  "note_lits": "lit : type (gue, mare, riviere, lac), traversee (libre à pied ; pont : il faut construire un pont ; bateau : il faut une des embarcations du stock), milieu (poissons). Un segment peut déclarer son propre lit, qui remplace celui du biome.",
+  "note_meteo": "meteo_remplace : dans ce biome, le temps tiré pour la période (data/meteo.json) est remplacé par un autre (ex. désert : la neige devient un temps clair ; toundra et montagne : la pluie tombe en neige). Le temps affiché suit le biome où se trouve le joueur ; le climat ressenti suit le biome de chaque endroit."
 }

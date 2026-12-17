@@ -465,14 +465,14 @@ func climat_a(x: float) -> Dictionary:
 	for type in s:
 		c[type] = int(c.get(type, 0)) + int(s[type])
 	# la pluie et la neige refroidissent, sauf dans les zones chaudes où elles ne tombent pas
-	var m := Etat.meteo()
+	var m := Etat.meteo(_biome_sol(x))
 	var abri := abri_a(x)
 	var ab: Dictionary = abri.def["abri"] if abri else {}
 	if ab.has("froid_retire") and c.has("froid"):
 		c["froid"] = int(c["froid"]) - int(ab["froid_retire"])
 		if int(c["froid"]) <= 0:
 			c.erase("froid")
-	if m["force"] >= 0.5 and not est_zone_chaude(x) and not ab.get("meteo", false):
+	if m["force"] >= 0.5 and not ab.get("meteo", false):
 		var mc: Dictionary = m.get("climat", {})
 		for type in mc:
 			c[type] = int(c.get(type, 0)) + int(mc[type])

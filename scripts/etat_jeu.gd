@@ -28,6 +28,7 @@ var gestion_tribu := false
 var etat_tribu := 0.0
 var eau_accessible := true          # tenu à jour par la partie (distance camp - eau)
 var jour := 0
+var biome_ici := ""                # biome sous la caméra, tenu à jour par la météo : le temps qu'il fait en dépend
 var dernier_bilan: Dictionary = {}
 var climat_membres: Dictionary = {}   # id de membre -> {chaleur: n, froid: n}, tenu à jour par la partie
 var climat_camp: Dictionary = {}
@@ -261,7 +262,13 @@ func avancement_saison() -> float:
 
 # ------------------------------------------------------------------ météo
 ## Temps d'une période (rang n) : tiré de la graine et de n, pondéré par la saison du moment.
-func temps_periode(n: int) -> String:
+func temps_periode(n: int, biome: String = "") -> String:
+	var id := _temps_tire(n)
+	var r: Dictionary = Donnees.biomes.get("biomes", {}).get(biome, {}).get("meteo_remplace", {})
+	return String(r.get(id, id))
+
+
+func _temps_tire(n: int) -> String:
 	var m: Dictionary = Donnees.meteo
 	if m.is_empty():
 		return "clair"
@@ -284,22 +291,26 @@ func temps_periode(n: int) -> String:
 
 ## Météo en cours : la définition du temps (data/meteo.json) plus « id », « periode » et
 ## « force » (0..1, fondu à l'entrée et à la sortie quand le temps change).
-func meteo() -> Dictionary:
+## Le temps qu'il fait dans un biome (par défaut celui où se trouve le joueur) : le temps tiré pour
+## la période, remplacé selon le « meteo_remplace » du biome (pas de neige au désert…).
+func meteo(biome: String = "") -> Dictionary:
 	var m: Dictionary = Donnees.meteo
 	if m.is_empty():
 		return {"id": "clair", "force": 0.0, "periode": 0}
+	if biome == "":
+		biome = biome_ici
 	var d := _duree_periode_meteo()
 	var n := int(temps_jeu / d)
-	var id := temps_periode(n)
+	var id := temps_periode(n, biome)
 	var res: Dictionary = m["temps"].get(id, {}).duplicate()
 	res["id"] = id
 	res["periode"] = n
 	var u := fposmod(temps_jeu, d) / d
 	var f := float(m.get("fondu", 0.15))
 	var force := 1.0
-	if u < f and temps_periode(n - 1) != id:
+	if u < f and temps_periode(n - 1, biome) != id:
 		force = u / f
-	elif u > 1.0 - f and temps_periode(n + 1) != id:
+	elif u > 1.0 - f and temps_periode(n + 1, biome) != id:
 		force = (1.0 - u) / f
 	res["force"] = clampf(force, 0.0, 1.0)
 	return res

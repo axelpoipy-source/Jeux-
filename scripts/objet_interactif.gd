@@ -302,10 +302,10 @@ func _process(delta: float) -> void:
 			if ep.has("trace"):
 				monde.traces.retirer_a(ep["trace"], position.x)
 	if vie >= 0.0 and not epuise:
-		# la pluie use le feu plus vite (sauf dans les zones chaudes, où elle ne tombe pas)
-		var m := Etat.meteo()
+		# la pluie use le feu plus vite (le temps de l'endroit : il ne pleut pas au désert)
+		var m := Etat.meteo(monde._biome_sol(position.x))
 		var usure := 1.0
-		if m.has("usure_feu") and not monde.est_zone_chaude(position.x):
+		if m.has("usure_feu"):
 			usure = lerpf(1.0, float(m["usure_feu"]), m["force"])
 		vie -= delta * usure
 		if vie <= 0.0:

@@ -22,6 +22,7 @@ func configurer(m: Node, c: Node) -> void:
 	cycle = c
 	z_index = 7
 	_zones = monde.zones_chaudes()
+	Etat.biome_ici = monde._biome_sol(_vue().get_center().x)
 	_id = Etat.meteo().get("id", "")
 	_t_prec = Etat.temps_jeu
 	_bruit.seed = hash([Etat.graine, "vent"])
@@ -29,6 +30,8 @@ func configurer(m: Node, c: Node) -> void:
 
 
 func _process(delta: float) -> void:
+	# le temps qu'il fait suit le biome où se trouve le joueur (centre de la vue)
+	Etat.biome_ici = monde._biome_sol(_vue().get_center().x)
 	var m := Etat.meteo()
 	if m["id"] != _id:
 		_id = m["id"]
@@ -143,6 +146,8 @@ func _draw() -> void:
 		var t := Etat.temps_jeu
 		var h := vue.size.y + 40.0
 		var w := vue.size.x + 40.0
+		# une goutte ne tombe que là où le biome a le même temps (pas de neige sur le désert voisin)
+		var meme_temps := {}
 		for i in nb:
 			var g := hash([i, "goutte"])
 			var vi := v * (0.8 + 0.4 * float(g % 100) / 100.0)
@@ -153,7 +158,12 @@ func _draw() -> void:
 				x += sin(t * 1.5 + float(g % 31)) * 3.0
 			x = round(x)
 			y = round(y)
-			if _dans_zone_chaude(x) or y > monde.hauteur_sol(x):
+			if y > monde.hauteur_sol(x):
+				continue
+			var b: String = monde._biome_sol(x)
+			if not meme_temps.has(b):
+				meme_temps[b] = Etat.meteo(b).get("precipitation", {}).get("type", "") == p.get("type", "pluie")
+			if not meme_temps[b]:
 				continue
 			if neige:
 				# flocons : proches plus gros, lointains d'un seul pixel d'écran (demi-unité)
