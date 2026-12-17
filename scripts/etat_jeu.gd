@@ -357,13 +357,20 @@ func _journee() -> void:
 	if j == jour:
 		return
 	jour = j
-	if not gestion_tribu and membres.size() >= int(t["membres_min"]):
-		gestion_tribu = true
-		etat_tribu = float(t["etat_depart"])
-		dire(t["message_activation"] % membres.size())
-		signaler("tribu_constituee")
 	if gestion_tribu:
 		_bilan_journalier()
+
+
+## La tribu allume son feu et se fixe autour : à partir de là, ses besoins se comptent par jour
+## sur le stock commun (bilan à chaque aube).
+func fixer_tribu() -> void:
+	if gestion_tribu:
+		return
+	var t := _tribu()
+	gestion_tribu = true
+	etat_tribu = float(t["etat_depart"])
+	dire(t["message_activation"] % membres.size())
+	signaler("tribu_constituee")
 
 
 ## Chaque aube : la tribu consomme sa ration sur le stock. Le manque dégrade son état ;
@@ -452,6 +459,8 @@ func _mourir(m: Dictionary, cause: String, texte := "") -> void:
 
 
 func signaler(id: String) -> void:
+	if id == str(_tribu().get("evenement_camp", "")):
+		fixer_tribu()
 	evenement.emit(id)
 	essayer("signal:" + id)
 

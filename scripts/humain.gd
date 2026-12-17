@@ -28,6 +28,8 @@ var _bateau: Sprite2D = null      # embarcation sous les pieds quand on navigue
 var _bateau_id := ""
 var _marche_cadence := 0.0       # images de marche par unité parcourue (0 : vitesse d'animation fixe)
 var _marche_fps := 1.0
+var _en_file := false             # marche en file derrière le meneur (avant le feu de la tribu)
+var _cote := 0                    # côté du meneur où l'on se tient (-1 gauche, 1 droite)
 
 
 func configurer(m: Node, p: Node, id: int, x: float) -> void:
@@ -156,11 +158,21 @@ func _process(delta: float) -> void:
 			annuler()
 			_deplacer(dir * vitesse * delta)
 			return
-	elif is_nan(cible_x):
-		_reflexion -= delta
-		if _reflexion <= 0.0:
-			_reflexion = _rng.randf_range(1.0, 3.0)
-			_decider()
+	else:
+		var rang: int = partie.rang_dans_la_file(self)
+		if rang >= 0:
+			# en marche avec la tribu : on boit et mange au besoin, sinon on suit
+			_reflexion -= delta
+			if _reflexion <= 0.0:
+				_reflexion = _rng.randf_range(1.0, 3.0)
+				_besoins_urgents(float(Donnees.population["suite"].get("boire_portee_px", 240)))
+			if cible_objet == null and not occupe():
+				_suivre(rang)
+		elif is_nan(cible_x):
+			_reflexion -= delta
+			if _reflexion <= 0.0:
+				_reflexion = _rng.randf_range(1.0, 3.0)
+				_decider()
 
 	if cible_objet != null and (not is_instance_valid(cible_objet) or not cible_objet.est_interactif()):
 		annuler()
@@ -172,35 +184,71 @@ func _process(delta: float) -> void:
 		if abs(dx) <= arret:
 			var o := cible_objet
 			annuler()
-			sprite.play("idle")
+			# en file derrière un meneur qui marche, on ne s'arrête pas d'une image à l'autre
+			if not (_en_file and _chef_marche()):
+				sprite.play("idle")
 			if o != null:
 				partie.agir_sur(o, self)
 		else:
-			var v := vitesse * (1.0 if selectionne else float(Donnees.personnage.get("autonome", {}).get("vitesse_facteur", 1.0)))
+			var facteur := float(Donnees.personnage.get("autonome", {}).get("vitesse_facteur", 1.0))
+			if _en_file:
+				facteur = float(Donnees.population["suite"].get("vitesse_facteur", 1.0))
+			var v := vitesse * (1.0 if selectionne else facteur)
 			_deplacer(sign(dx) * min(abs(dx), v * delta))
 		return
 	if sprite.animation != "idle":
 		sprite.play("idle")
 
 
-## Comportement autonome : boire, manger, puis flâner près du camp.
-func _decider() -> void:
+## Suit celui que le joueur dirige, en file derrière lui : le rang 0 marche juste derrière,
+## les suivants s'espacent (data/population.json « suite »). Quand le meneur s'arrête,
+## chacun reste du côté où il était.
+func _suivre(rang: int) -> void:
+	var chef: Node2D = partie.humain
+	var suite: Dictionary = Donnees.population["suite"]
+	if _chef_marche():
+		_cote = 1 if chef.sprite.flip_h else -1
+	elif _cote == 0:
+		_cote = 1 if position.x > chef.position.x else -1
+	var place: float = chef.position.x + _cote * (float(suite["ecart_px"]) + rang * float(suite["espacement_px"]))
+	# on repart quand le meneur marche ou s'est éloigné ; sinon on reste où l'on est
+	if not is_nan(cible_x) or _chef_marche() or absf(place - position.x) > float(suite["depart_px"]):
+		cible_x = place
+		_en_file = true
+
+
+func _chef_marche() -> bool:
+	var chef: Node2D = partie.humain
+	return chef != null and is_instance_valid(chef) and chef.sprite != null and chef.sprite.animation == "marche"
+
+
+## Boire (eau à moins de portee_eau) et manger quand le besoin presse. Renvoie vrai si un geste ou une marche est lancé.
+func _besoins_urgents(portee_eau := INF) -> bool:
 	var m := Etat.membre(membre_id)
 	if m.is_empty():
-		return
+		return false
 	var auto: Dictionary = Donnees.population["autonomie"]
 	if Etat.gestion_tribu:
 		m = {"besoins": {}}   # la tribu se nourrit sur le stock chaque jour
 	if m["besoins"].get("eau", 100.0) < float(auto["boire_sous"]):
 		var eau: Node = monde.objet_type_proche("point_eau", position.x)
-		if eau:
+		if eau and absf(eau.position.x - position.x) <= portee_eau:
 			aller_agir(eau)
-			return
+			return true
 	if m["besoins"].get("nourriture", 100.0) < float(auto["manger_sous"]):
 		var nom := Etat.manger(membre_id)
 		if nom != "":
 			geste(1.0, Callable())
-			return
+			return true
+	return false
+
+
+## Comportement autonome : boire, manger, puis flâner près du camp.
+func _decider() -> void:
+	_en_file = false
+	if _besoins_urgents():
+		return
+	var auto: Dictionary = Donnees.population["autonomie"]
 	var camp: float = partie.position_camp()
 	var r := float(auto["rayon_errance_px"])
 	if abs(position.x - camp) > r or _rng.randf() < 0.3:

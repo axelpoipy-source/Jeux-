@@ -275,3 +275,9 @@ Fabriquer ouvre l'atelier : une peau tendue par quatre piquets sur le sol en ter
 Résultats d'une combinaison (`Partie.combiner`) : exactement le coût d'une recette dont le savoir est atteint → fabrication, et la recette est notée dans le livre ; bonne combinaison au mauvais endroit (cuire loin du feu) → notée, l'icône du lieu clignote, rien n'est consommé ; bonnes ressources en mauvaises quantités → « ? » ; sinon les tas tremblent et rien ne se passe. Une recette dont le savoir n'est pas atteint ne se trouve pas (ordre chronologique).
 
 Le livre de recettes a l'aspect d'un livre relié de cuir : une recette par page (ce qu'on obtient en grand, son nom, les ingrédients dessinés et leur nombre, le lieu), deux pages par double page, la feuille tourne autour de la reliure (coins, glissé du doigt, flèches du clavier). Le bouton d'une page pose ses ingrédients sur la peau. Le livre est sauvegardé et repart vide à chaque tentative. Test : `tests/test_recettes.gd`.
+
+## Marche en tribu et feu de la tribu (17/12, demande d'Axel)
+
+- Les membres recrutés en exploration marchent en file derrière celui que le joueur dirige (rang 0 juste derrière, les suivants espacés ; réglages dans `data/population.json` « suite »). Ils boivent seuls si l'eau est proche et mangent sur le stock quand la faim presse.
+- Le **feu de la tribu** est un grand foyer cerclé de pierres (recette `allumer_feu_tribu` : bois et pierre, savoir « maîtrise du feu » en apprentissage, au moins 2 membres, un seul par tribu). Il ne s'éteint pas et sert de feu (cuire, tanner, tenir les bêtes à distance).
+- Une fois allumé, il fixe le camp : les membres cessent de suivre et vivent autour, et les besoins de la tribu passent au bilan journalier sur le stock commun (événement `tribu.evenement_camp`). C'est le premier point fixe de la tribu, en avance sur le niveau « semi-nomade » du tableau Nomadisme : voir `docs/dette.md`.

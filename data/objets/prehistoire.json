@@ -734,6 +734,41 @@
       }
     },
     {
+      "id": "feu_tribu",
+      "nom": "feu de la tribu",
+      "plan": "jeu",
+      "categorie": "feu_camp",
+      "sprite": {
+        "feuille": "sprites/feu_tribu.png",
+        "cadre": [
+          48,
+          32
+        ],
+        "animations": {
+          "boucle": {
+            "ligne": 0,
+            "frames": 3,
+            "fps": 6
+          }
+        }
+      },
+      "action": "se_rechauffer",
+      "libelle_action": "Se réchauffer au feu de la tribu",
+      "duree_usage": 2.0,
+      "effet_besoins": {
+        "sante": 5
+      },
+      "evenement": "feu_tribu_attise",
+      "camp": true,
+      "lumiere": {
+        "couleur": "feu_2",
+        "rayon_px": 160,
+        "energie": 1.3,
+        "scintillement": 0.12
+      },
+      "note": "Grand foyer cerclé de pierres : il ne s'éteint pas et fixe le camp de la tribu. Tant qu'il n'est pas allumé, les membres recrutés suivent celui que le joueur dirige ; ensuite ils vivent autour de ce feu et les besoins se comptent par jour (data/population.json « tribu »)."
+    },
+    {
       "id": "etranger",
       "nom": "inconnu",
       "plan": "jeu",

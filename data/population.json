@@ -16,7 +16,8 @@
   "rencontre": {
     "besoins_min": 45,
     "message_accueil": "%s rejoint la tribu.",
-    "message_refus": "%s vous observe, puis repart : votre camp a l'air trop mal en point."
+    "message_refus": "%s vous observe, puis repart : votre camp a l'air trop mal en point.",
+    "evenement_accueil": "membre_recrute"
   },
   "autonomie": {
     "boire_sous": 40,
@@ -277,8 +278,7 @@
     "Ilo"
   ],
   "tribu": {
-    "note": "Gestion collective : s'active quand la tribu compte assez de membres (en attendant la sédentarisation). Les besoins sont alors comptés par jour sur le stock commun.",
-    "membres_min": 3,
+    "note": "Gestion collective : s'active quand la tribu allume son feu (objet « camp_objet ») et se fixe autour. Les besoins sont alors comptés par jour sur le stock commun.",
     "duree_jour_s": 360,
     "nourriture_par_adulte": 90,
     "nourriture_par_enfant": 45,
@@ -286,7 +286,17 @@
     "etat_depart": 70,
     "gain_jour_comble": 12,
     "perte_manque_total": 40,
-    "message_activation": "La tribu compte %d membres : désormais, ses besoins se comptent par jour sur les réserves du camp.",
-    "message_deces": "La tribu dépérit : %s n'a pas survécu à la nuit."
+    "message_activation": "Le feu de la tribu brûle : les %d membres se fixent autour, et leurs besoins se comptent désormais par jour sur les réserves du camp.",
+    "message_deces": "La tribu dépérit : %s n'a pas survécu à la nuit.",
+    "camp_objet": "feu_tribu",
+    "evenement_camp": "feu_tribu_allume"
+  },
+  "suite": {
+    "note": "Avant le feu de la tribu, les membres recrutés marchent en file derrière celui que le joueur dirige.",
+    "ecart_px": 14,
+    "espacement_px": 13,
+    "depart_px": 10,
+    "vitesse_facteur": 1.2,
+    "boire_portee_px": 240
   }
 }
