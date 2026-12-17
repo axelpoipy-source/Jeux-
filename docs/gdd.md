@@ -252,3 +252,6 @@ Il se lance une seule fois, à la toute première partie : cinq pages qui expliq
 
 - Pas de bassin ni d'objet visible : on touche l'eau elle-même au bord d'une rivière, d'un gué, d'une mare ou d'un lac (point invisible posé par le générateur à chaque rive, `boire` dans data/monde/generation.json), ou une cascade.
 - La mer est salée : on ne peut pas la boire. Essayer débloque l'astuce « L'eau de mer ».
+## Caméra (17/12, retour d'Axel)
+
+La caméra ne colle plus au personnage : elle le rejoint en douceur (amorti exponentiel), regarde un peu devant lui quand il marche, et glisse vers un autre membre quand on change de sélection. Elle reste arrondie au pixel d'écran, pour garder le décor net. Réglages : `data/controles.json`, « camera ».
