@@ -37,9 +37,9 @@ func _ready() -> void:
 	_racine.add_child(_besoins)
 
 	_stock = Label.new()
-	_stock.position = Vector2(6, 26)
+	_stock.position = Vector2(6, 28)
 	_stock.size = Vector2(300, 12)
-	_stock.add_theme_font_size_override("font_size", 8)
+	_stock.add_theme_font_size_override("font_size", 10)
 	_racine.add_child(_stock)
 
 	_boutons = HBoxContainer.new()
@@ -63,8 +63,6 @@ func _ready() -> void:
 	_racine.add_child(_messages)
 
 	_invite = Label.new()
-	_invite.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
-	_invite.position = Vector2(-120, -16)
 	_invite.size = Vector2(240, 12)
 	_invite.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_racine.add_child(_invite)
@@ -87,7 +85,14 @@ func initialiser() -> void:
 # ------------------------------------------------------------------ thème
 func _creer_theme() -> Theme:
 	var t := Theme.new()
-	t.default_font_size = 8
+	# police pixel sans ligatures (la ligature « fi » de la police n'a pas de glyphe net)
+	var police := FontVariation.new()
+	police.base_font = ThemeDB.fallback_font
+	var ts := TextServerManager.get_primary_interface()
+	police.opentype_features = {ts.name_to_tag("liga"): 0, ts.name_to_tag("clig"): 0}
+	ThemeDB.fallback_font = police
+	t.default_font = police
+	t.default_font_size = 10
 	var fond := StyleBoxFlat.new()
 	fond.bg_color = Donnees.couleur("nuit_1")
 	fond.border_color = Donnees.couleur("ciel_1")
@@ -139,14 +144,14 @@ func _dessiner_besoins() -> void:
 		var id: String = b["id"]
 		var v: float = Etat.besoins.get(id, 0.0) / float(b["max"])
 		var alerte: bool = Etat.besoins.get(id, 0.0) <= float(b.get("seuil_alerte", 0))
-		var police := _theme.default_font if _theme.default_font else ThemeDB.fallback_font
-		_besoins.draw_string(police, Vector2(0, y + 7), b["nom"], HORIZONTAL_ALIGNMENT_LEFT, -1, 8, Donnees.couleur("ciel_4"))
-		_besoins.draw_rect(Rect2(52, y + 1, 42, 6), Donnees.couleur("nuit_1"))
+		var police := ThemeDB.fallback_font
+		_besoins.draw_string(police, Vector2(0, y + 8), b["nom"], HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Donnees.couleur("ciel_4"))
+		_besoins.draw_rect(Rect2(58, y + 2, 42, 6), Donnees.couleur("nuit_1"))
 		var c := Donnees.couleur("eau_2" if id == "eau" else "vegetation_4")
 		if alerte and int(Time.get_ticks_msec() / 300) % 2 == 0:
 			c = Donnees.couleur("ciel_3")
-		_besoins.draw_rect(Rect2(53, y + 2, 40 * v, 4), c)
-		y += 9
+		_besoins.draw_rect(Rect2(59, y + 3, 40 * v, 4), c)
+		y += 11
 
 
 func _maj_stock() -> void:
@@ -199,6 +204,12 @@ func _process(_delta: float) -> void:
 	if _selection and _panneau == null:
 		var v: Dictionary = _selection.verifier()
 		_invite.text = _selection.libelle() if v["ok"] else _selection.libelle() + " : " + v["raison"]
+		_invite.add_theme_color_override("font_color", Donnees.couleur("ciel_4" if v["ok"] else "ciel_3"))
+		# l'invite flotte au-dessus de l'objet visé
+		var haut: float = FabriqueSprites.taille(_selection.def["sprite"]).y + 22
+		var ecran: Vector2 = get_viewport().get_canvas_transform() * (_selection.global_position - Vector2(0, haut))
+		var largeur := get_viewport().get_visible_rect().size.x
+		_invite.position = Vector2(clamp(ecran.x - 120, 2, largeur - 242), max(40, ecran.y)).round()
 	else:
 		_invite.text = ""
 
@@ -245,6 +256,8 @@ func _unhandled_input(event: InputEvent) -> void:
 
 # ------------------------------------------------------------------ panneaux
 func basculer(nom: String) -> void:
+	if not (nom in ["arbre", "fabriquer", "menu"]):
+		return
 	if _panneau_nom == nom:
 		fermer_panneau()
 	else:
@@ -389,8 +402,8 @@ func _remplir_fiche(boite: Control, id) -> void:
 	r.text = _md_vers_bbcode(texte)
 	r.custom_minimum_size = Vector2(340, 190)
 	r.scroll_active = true
-	r.add_theme_font_size_override("normal_font_size", 8)
-	r.add_theme_font_size_override("bold_font_size", 8)
+	r.add_theme_font_size_override("normal_font_size", 10)
+	r.add_theme_font_size_override("bold_font_size", 10)
 	boite.add_child(r)
 	_bouton(boite, "Fermer", fermer_panneau)
 

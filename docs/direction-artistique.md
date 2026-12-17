@@ -90,6 +90,10 @@ La table de la phase 2 ajoutera les autres objets de l'annexe A du plan (peau su
 
 Un seul système générique (CLAUDE.md §6) gère toutes les traces. Une trace déclare : un prop ou une tuile altérée, une durée de vie en saisons (ou permanente), un fondu d'effacement en secondes. Exemples de la tranche 0 : cercle de cendres du feu (permanent), souche (jusqu'à la repousse), buisson cueilli, sentier tassé là où l'humain passe souvent (2 saisons).
 
+## Police
+
+Pixelify Sans (licence SIL Open Font License, fichier `assets/ui/police/OFL.txt`), dessinée sur une grille de pixels et munie des accents français. Taille de base 10 px, titres 16 px, sans lissage ni ligatures. Justification (CLAUDE.md §7) : la police par défaut de Godot devient illisible sans lissage à cette résolution ; une police pixel libre est un asset, pas un addon, et la licence OFL autorise la vente du jeu.
+
 ## Validation visuelle des assets
 
 Avant intégration, chaque asset passe le script de `tests/` :

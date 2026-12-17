@@ -48,6 +48,9 @@ textures/vram_compression/import_etc2_astc=true
 
 [gui]
 
+; Police pixel Pixelify Sans (licence SIL OFL, voir assets/ui/police/OFL.txt).
+theme/custom_font="res://assets/ui/police/pixelify_sans.woff2"
+
 ; Texte net, sans lissage, comme les sprites.
 theme/default_font_antialiasing=0
 theme/default_font_hinting=2

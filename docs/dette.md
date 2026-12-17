@@ -9,7 +9,6 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 | 2026-12-17 | Coûts et durées de l'arbre | Valeurs de départ non mesurées. | Recalibrer en phase 3 sur les playtests. |
 | 2026-12-17 | Palettes des âges suivants | Seule la palette de la préhistoire est fixée. | Fixer chaque palette au début de la tranche de son âge. |
 | 2026-12-17 | Assets | Sprites et fonds provisoires dessinés en code (`outils/generer_assets.py`). | Remplacer par du pixel art fait main (Claude, pack ou artiste) avant la sortie. |
-| 2026-12-17 | Police | Police par défaut de Godot, sans lissage : lisible mais pas pixel art. | Créer ou choisir une police pixel (licence libre, accents français). |
 | 2026-12-17 | Étude | Le temps d'étude d'une technologie avance en arrière-plan : le seul humain n'est pas immobilisé. | Affecter un chercheur quand la tribu aura plusieurs membres (phase 2). |
 | 2026-12-17 | Objectifs JSON | Les objectifs sont des objets `{id, libelle, evenement, quantite}` et non de simples chaînes comme dans l'annexe B. | Mettre l'annexe B à jour si Axel valide ce format. |
 | 2026-12-17 | Temps | Pas de saisons ni de cycle jour-nuit ; repousses et traces comptées en secondes. | Saisons et jour-nuit en phase 2 (monde réactif). |
