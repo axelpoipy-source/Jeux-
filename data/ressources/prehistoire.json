@@ -1,99 +1,118 @@
 {
   "ressources": {
     "silex": {
-      "nom": "silex"
+      "nom": "silex",
+      "icone": "ui/ressources/silex.png"
     },
     "eclat": {
-      "nom": "éclat tranchant"
+      "nom": "éclat tranchant",
+      "icone": "ui/ressources/eclat.png"
     },
     "bois": {
-      "nom": "bois"
+      "nom": "bois",
+      "icone": "ui/ressources/bois.png"
     },
     "baies": {
       "nom": "baies",
       "aliment": {
         "nourriture": 12
-      }
+      },
+      "icone": "ui/ressources/baies.png"
     },
     "viande_crue": {
       "nom": "viande crue",
       "aliment": {
         "nourriture": 8
-      }
+      },
+      "icone": "ui/ressources/viande_crue.png"
     },
     "viande_cuite": {
       "nom": "viande cuite",
       "aliment": {
         "nourriture": 35
-      }
+      },
+      "icone": "ui/ressources/viande_cuite.png"
     },
     "peau": {
-      "nom": "peau"
+      "nom": "peau",
+      "icone": "ui/ressources/peau.png"
     },
     "os": {
-      "nom": "os"
+      "nom": "os",
+      "icone": "ui/ressources/os.png"
     },
     "cuir": {
-      "nom": "cuir"
+      "nom": "cuir",
+      "icone": "ui/ressources/cuir.png"
     },
     "vetement_chaud": {
       "nom": "vêtement chaud",
       "vetement": {
         "froid": 2
       },
-      "description": "Peaux cousues avec le poil à l'intérieur."
+      "description": "Peaux cousues avec le poil à l'intérieur.",
+      "icone": "ui/ressources/vetement_chaud.png"
     },
     "vetement_leger": {
       "nom": "vêtement léger",
       "vetement": {
         "chaleur": 2
       },
-      "description": "Cuir fin, ample et couvrant, avec un couvre-chef : protège du soleil sans étouffer."
+      "description": "Cuir fin, ample et couvrant, avec un couvre-chef : protège du soleil sans étouffer.",
+      "icone": "ui/ressources/vetement_leger.png"
     },
     "fruits": {
       "nom": "fruits",
       "aliment": {
         "nourriture": 14
-      }
+      },
+      "icone": "ui/ressources/fruits.png"
     },
     "noix": {
       "nom": "noix",
       "aliment": {
         "nourriture": 22
-      }
+      },
+      "icone": "ui/ressources/noix.png"
     },
     "champignons": {
       "nom": "champignons",
       "aliment": {
         "nourriture": 10
-      }
+      },
+      "icone": "ui/ressources/champignons.png"
     },
     "poisson_cru": {
       "nom": "poisson cru",
       "aliment": {
         "nourriture": 7
-      }
+      },
+      "icone": "ui/ressources/poisson_cru.png"
     },
     "poisson_grille": {
       "nom": "poisson grillé",
       "aliment": {
         "nourriture": 28
-      }
+      },
+      "icone": "ui/ressources/poisson_grille.png"
     },
     "harpon": {
       "nom": "harpon",
-      "description": "Bâton fendu armé d'une pointe de silex : on pique le poisson dans l'eau peu profonde."
+      "description": "Bâton fendu armé d'une pointe de silex : on pique le poisson dans l'eau peu profonde.",
+      "icone": "ui/ressources/harpon.png"
     },
     "ocre": {
       "nom": "ocre",
-      "description": "Terre rouge riche en oxyde de fer : broyée, elle colore."
+      "description": "Terre rouge riche en oxyde de fer : broyée, elle colore.",
+      "icone": "ui/ressources/ocre.png"
     },
     "coquillages": {
       "nom": "coquillages",
       "aliment": {
         "nourriture": 9
       },
-      "description": "Moules et patelles détachées des rochers."
+      "description": "Moules et patelles détachées des rochers.",
+      "icone": "ui/ressources/coquillages.png"
     }
   }
 }
