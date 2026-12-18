@@ -4,3 +4,6 @@
 {"date": "2026-12-18 13:36", "quoi": "héros : repos, course, ramasser, cueillir, cueillir haut, frapper, boire (3 directions chacune), lancer, pêcher, ramer (profil)", "cout": 24, "solde": 1940}
 {"date": "2026-12-18 13:45", "quoi": "sols standard : forêt, steppe, sable, rive, marais, toundra, roche, neige, eau, eau profonde ; essais sans trait (4) ; sable et toundra refaits (2)", "cout": 16, "solde": 1924}
 {"date": "2026-12-18 13:50", "quoi": "héros : frapper refait 2 fois (hache en silex puis galet ; la 1re gardée, lame repeinte en silex)", "cout": 6, "solde": 1918}
+{"date": "2026-12-18 18:01", "quoi": "antiquite petits", "cout": 45.0, "solde": 864.0}
+{"date": "2026-12-18 18:01", "quoi": "antiquite caravane", "cout": 85.0, "solde": 779.0}
+{"date": "2026-12-18 18:02", "quoi": "antiquite batiments", "cout": 40.0, "solde": 739.0}

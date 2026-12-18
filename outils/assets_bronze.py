@@ -560,7 +560,8 @@ def main():
     au_sol()
     interface()
     # seules ces images peuvent employer les couleurs propres de l'Antiquité
-    _antiq["assets"] = sorted(ECRITS)
+    # (en gardant celles d'autres outils, comme outils/assets_antiquite.py)
+    _antiq["assets"] = sorted(set(ECRITS) | set(json.load(open(PAL_ANTIQ)).get("assets", [])))
     open(PAL_ANTIQ, "w").write(json.dumps(_antiq, ensure_ascii=False, indent=2) + "\n")
     print("%d images écrites" % len(ECRITS))
 

@@ -201,6 +201,8 @@ Contradiction signalée : ce document fait éclairer le bronze par le retour de 
 
 Outils de bronze (bronze maîtrisé, coulés à l'atelier) : hache (abat 4 fois plus vite qu'à mains nues, rendement double), pic (meilleur outil de mineur, sépare les veines fines), faucille (moisson triple).
 
+La suite (écriture, roue, irrigation, commerce de l'étain, fer) et la trace du passage d'âge sur la carte : `docs/antiquite.md`.
+
 ## Savoirs du campement (ajout du 18/12, demande d'Axel)
 
 Chaque bâtiment du campement passe par l'arbre, à sa date réelle (`data/technologies/camp.json`, bâtiments dans `data/objets/camp.json`, recettes dans `data/recettes/camp.json`). Les bâtiments déjà liés à un savoir existant (tas de bois et foyer de pierres : maîtrise du feu ; cadre à tanner : travail des peaux ; aire de taille : taille du silex ; séchoir : fumage et séchage ; paroi peinte : peinture rupestre ; four de potier : poterie ; habitats existants) n'ont pas de savoir propre.

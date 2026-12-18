@@ -38,3 +38,4 @@ métallique même en demandant du silex.
 | Lot | Contenu | Générations | État |
 | --- | --- | --- | --- |
 | 1 | Héros 8 directions + 11 animations ; sols de 9 terrains | 82 | avant/après envoyé à Axel le 18/12 |
+| Antiquité | Caravanes de marchands (3), comptoir, charrettes (2), canal, bas fourneau, four de fondeur, scories (2), 12 objets d'atelier, lingots (`antiquite_pl.py` : objets pro à plusieurs candidats décrits un à un, `item_descriptions` ; 160 px = 85, 128 px = 40, 80 px x 16 = 45) | 170 | intégré, fil « Faire avancer l'âge du bronze » |

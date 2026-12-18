@@ -1,0 +1,63 @@
+# Antiquité : de l'âge du bronze à l'âge du fer
+
+Suite du « Pont vers l'Antiquité » (`docs/arbre-prehistoire.md`). Ordre réel (`docs/chronologie.md`), dates en
+« il y a … ans » (`il_y_a_ans`). Données : `data/technologies/antiquite.json`, `data/recettes/antiquite.json`,
+`data/ressources/antiquite.json`, `data/objets/antiquite.json`. Test : `tests/test_antiquite.gd`. Captures :
+`tests/capture_antiquite.gd`.
+
+## Savoirs
+
+| id | Nom | Il y a | Époque | Prérequis | Éclairé par (une fois les prérequis maîtrisés) | Objectifs | Effet |
+|---|---|---|---|---|---|---|---|
+| `bronze` | Bronze | 5 300 | Âge du bronze | fonte du cuivre | cassitérite extraite | allier au four ; couler une hache | passage d'âge ; **trace** : scories et moules brisés au pied du four |
+| `ecriture` | Écriture (Uruk) | 5 200 | Âge du bronze | bronze, grenier | récolte, grenier bâti | graver 3 tablettes | savoirs suivants appris 25 % plus vite (`modificateurs.temps_apprentissage`) |
+| `roue` | Roue (Ljubljana) | 5 150 | Âge du bronze | bronze | arbre abattu, hache de bronze coulée | tailler 2 roues ; bâtir une charrette | charrette (+2 bois par jour) ; tour de potier (2 pots par fournée) |
+| `irrigation` | Irrigation (Sumer) | 5 000 | Âge du bronze | agriculture, bronze | récolte, champ semé | creuser un canal ; récolter 3 fois | champs à récolte doublée |
+| `commerce_etain` | Commerce de l'étain | 4 500 | Âge du bronze | roue, écriture | marchands rencontrés | 3 échanges ; bâtir un comptoir | échanges avec les caravanes ; comptoir au camp |
+| `fer` | Fer (Hittites, Levant) | 3 200 | **Âge du fer** | bronze | hématite extraite | bas fourneau ; loupe de fer ; hache de fer | outils de fer ; bandeau « L'âge du fer » |
+
+L'âge du fer est une nouvelle époque (`branches.json` « epoques ») : le fer ne s'apprend qu'une fois la moitié
+des savoirs de l'âge du bronze maîtrisés (3 sur 5). Il reste dans l'onglet Antiquité (même habillage).
+
+`eclairee_si_prerequis` : l'idée ne germe qu'une fois les prérequis maîtrisés. Sans cela, une récolte du
+Néolithique éclairerait l'écriture et ouvrirait l'onglet Antiquité avant le bronze.
+
+## Commerce de l'étain
+
+L'étain réel est rare et lointain ; le jeu garde le filon de granite (loin du départ) et ajoute le commerce :
+
+- **Caravanes de marchands** (3 dessins) placées par la graine, rares (`generation.json` « caravanes » : un
+  morceau élu par territoire de 9 x 9, chance 0,7, à plus de 4 morceaux du départ). Elles n'existent qu'une
+  fois le bronze maîtrisé (`visible_si`, générique : `scripts/objet_carte.gd`).
+- Avant le savoir : on les aborde, personne ne sait échanger (`camp.sans_savoir`), ce qui éclaire le commerce.
+- Pendant l'apprentissage et après : échanges (première offre que le stock permet) : 3 peaux + 1 pot → 2
+  cassitérites ; 2 cuirs + 2 viandes séchées → 2 cassitérites ; 4 viandes séchées → 1 cuivre.
+- **Comptoir** au camp (maîtrise) : les marchands viennent au camp, à un moins bon prix (3 peaux + 1 pot → 1
+  cassitérite ; 2 cuirs + 3 viandes séchées → 1 cuivre). Il coûte une tablette d'argile : l'écriture sert aux
+  contrats.
+
+## Fer
+
+Falaises d'hématite (`flanc_fer`, grès rouge à rognons gris acier) : communes (une par territoire de 10 x 10,
+dès 4 morceaux du départ), stériles d'apparence tant que le bronze n'est pas maîtrisé. Bas fourneau : 3
+hématites + 6 bois → 1 fer (la loupe). Hache de fer (abat en 0,18 du temps, rendement triple), pic de fer
+(meilleur outil de mineur, teneur minimale 0,05).
+
+## Trace du passage d'âge
+
+Générique : un savoir peut déclarer `effets.place_objet` (objet, `pres_de`, écart). À la maîtrise, l'objet est
+posé sur la carte près du bâtiment nommé (ou du feu, ou du héros), sur une place libre tirée de la graine, et
+gardé dans la sauvegarde. Le bronze pose `scories_fondeur` (2 dessins) au pied du four de fondeur ; on peut
+l'examiner.
+
+## Dessins
+
+PixelLab (`outils/pixellab/antiquite_pl.py`, 3 appels « pro » à plusieurs candidats, 170 générations) puis
+`outils/assets_antiquite.py` : couleurs ramenées à la palette de l'âge + une famille PixelLab de 64 teintes
+(`data/palettes/antiquite_pixellab.json`, aucune proche du feu), bâtiments trop grands réduits. Falaise
+d'hématite et icônes 20 x 20 dessinées en pixels dans le même outil. Le four de fondeur est redessiné.
+
+## À venir (ordre réel)
+
+Voile (vers 5 000 ans), verre (4 500), orfèvrerie de l'or et de l'argent, monnaie (Lydie, 2 600 ans),
+mathématiques et astronomie grecques, aqueducs et béton romains. Commerce par la mer (pirogue → navire à voile).

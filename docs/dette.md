@@ -144,3 +144,13 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 - Les plats cuisinés (farine, galette, bouillie, soupe) n'ont qu'une icône : pas d'image posée sur la peau de l'atelier ni de geste « moudre » dédié. La meule et le pot ne se voient pas dans les mains.
 - Bouillie et soupe exigent un pot ; en vrai, on faisait aussi bouillir de l'eau avec des pierres chauffées dans une peau, bien avant la poterie : pas modélisé.
 - Cadres de fenêtres « cuits » sur le processeur (Hud.cuire_9_tranches) : la répétition des tranches par la carte graphique zébrait les grandes fenêtres dans Chrome sur Android. Les boutons et les cases gardent la répétition matérielle (petits, pas de défaut constaté) ; à cuire aussi si un téléphone en montre.
+
+## Antiquité (18/12, fil « Faire avancer l'âge du bronze »)
+
+- Les caravanes de marchands sont immobiles (un campement de marchands posé par la graine) ; elles pourraient
+  voyager d'une ville à l'autre et venir d'elles-mêmes au camp.
+- Les échanges prennent la première offre que le stock permet : pas encore de fenêtre de marchandage où le
+  joueur choisit.
+- Le canal d'irrigation n'a pas à être relié à la rivière ni au champ : c'est le savoir maîtrisé qui double la
+  récolte de tous les champs.
+- Le fer ne change pas encore l'habillage de l'interface (il reste celui de l'âge du bronze).
