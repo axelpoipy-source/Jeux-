@@ -254,8 +254,14 @@ func appliquer_habillage(age: String) -> void:
 ## savoir est maîtrisé, dans l'ordre : l'âge du fer habille l'Antiquité de fer et de garance.
 func etapes_atteintes(age: Dictionary) -> Array:
 	var res := []
+	# Technologies est cherché à l'exécution : Donnees se charge aussi hors du jeu (tests de graines,
+	# outils), où les autres chargements automatiques n'existent pas
+	var arbre := Engine.get_main_loop() as SceneTree
+	var tech: Node = arbre.root.get_node_or_null("Technologies") if arbre and arbre.root else null
+	if tech == null:
+		return res
 	for e in age.get("etapes", []):
-		if Technologies.etat(str(e.get("savoir", ""))) == Technologies.MAITRISEE:
+		if tech.etat(str(e.get("savoir", ""))) == tech.MAITRISEE:
 			res.append(e)
 	return res
 
@@ -358,7 +364,11 @@ func touche_de(action: String) -> String:
 
 
 func _nom_touche(t: String) -> String:
-	var fr := {"Space": "Espace", "Escape": "Échap", "Enter": "Entrée", "Left": "←", "Right": "→", "Up": "↑", "Down": "↓", "Tab": "Tab"}
+	# pas de flèches dessinées : la police du jeu n'a pas ces signes (carrés vides dans le navigateur)
+	var fr := {"Space": "Espace", "Escape": "Échap", "Enter": "Entrée", "Left": "Fl. gauche", "Right": "Fl. droite",
+		"Up": "Fl. haut", "Down": "Fl. bas", "Tab": "Tab", "Equal": "=", "Minus": "-", "Shift": "Maj",
+		"Ctrl": "Ctrl", "Alt": "Alt", "Backspace": "Retour", "Delete": "Suppr", "Plus": "+",
+		"KpAdd": "+ (pavé)", "KpSubtract": "- (pavé)"}
 	return fr.get(t, t)
 
 

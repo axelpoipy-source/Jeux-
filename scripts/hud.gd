@@ -85,7 +85,8 @@ func _ready() -> void:
 	_racine.add_child(_boutons)
 	_ajouter_bouton("arbre", "arbre", func(): basculer("arbre"))
 	_ajouter_bouton("fabriquer", "fabriquer", func(): basculer("fabriquer"))
-	_ajouter_bouton("manger", "manger", func(): partie.manger())
+	var b_manger := _ajouter_bouton("manger", "manger", func(): pass)
+	b_manger.pressed.connect(func(): _manger(b_manger))
 	# la vitesse, la sauvegarde, les commandes, les mises à jour et le volume sont rangés derrière
 	# l'icône « Réglages et options » (demande d'Axel : peu de boutons en haut à droite)
 	_bouton_sac = _ajouter_bouton("sac", "inventaire", func(): basculer("sac"))
@@ -674,9 +675,74 @@ func _rafraichir_aide() -> void:
 
 
 func _agir() -> void:
-	if partie == null or partie.humain == null or _selection == null or not is_instance_valid(_selection):
+	if partie == null or partie.humain == null:
 		return
+	if _selection == null or not is_instance_valid(_selection):
+		secouer(_bouton_agir)
+		Etat.dire("Rien à portée : approche-toi d'une plante, d'une pierre ou d'un animal.")
+		return
+	if _selection.has_method("verifier") and not _selection.verifier().get("ok", true):
+		secouer(_bouton_agir)      # la raison part dans la bulle d'aide, qui s'anime
+		Etat.dire(str(_selection.verifier().get("raison", "")))
+		return
+	rebondir(_bouton_agir)
 	partie.humain.aller_agir(_selection)
+
+
+## Bouton Manger : la nourriture mangée s'élève au-dessus du personnage ; rien à manger, le bouton
+## tremble (et la bulle d'aide le dit).
+func _manger(b: Control) -> void:
+	if partie == null or partie.humain == null:
+		return
+	var repas_avant: Dictionary = Etat.inventaire.duplicate()
+	partie.manger()
+	var mange := ""
+	for r in repas_avant:
+		if Etat.quantite(r) < int(repas_avant[r]):
+			mange = r
+	if mange == "":
+		secouer(b)
+		return
+	rebondir(b)
+	icone_au_dessus(partie.humain, "ui/ressources/%s.png" % mange)
+
+
+## Petit rebond d'un bouton qui a fait quelque chose.
+func rebondir(b: Control) -> void:
+	if not is_instance_valid(b):
+		return
+	b.pivot_offset = b.size / 2
+	var tw := create_tween()
+	tw.tween_property(b, "scale", Vector2(1.18, 1.18), 0.07)
+	tw.tween_property(b, "scale", Vector2.ONE, 0.14).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+
+
+## Un bouton qui ne peut rien faire tremble et rougit un instant.
+func secouer(b: Control) -> void:
+	if not is_instance_valid(b):
+		return
+	var x0 := b.position.x
+	var tw := create_tween()
+	b.modulate = Color(1.0, 0.55, 0.5)
+	for d in [3.0, -3.0, 2.0, -2.0, 0.0]:
+		tw.tween_property(b, "position:x", x0 + d, 0.035)
+	tw.tween_property(b, "modulate", Color.WHITE, 0.15)
+
+
+## Une icône (sans texte) s'élève au-dessus d'un personnage et s'efface : ce qu'il vient de manger…
+func icone_au_dessus(n: Node2D, chemin: String) -> void:
+	var t := Donnees.texture(chemin)
+	if t == null or not is_instance_valid(n):
+		return
+	var s := Sprite2D.new()
+	s.texture = t
+	s.position = Vector2(0, -34)
+	s.z_index = 50
+	n.add_child(s)
+	var tw := s.create_tween().set_parallel()
+	tw.tween_property(s, "position:y", -50.0, 1.0).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	tw.tween_property(s, "modulate:a", 0.0, 0.5).set_delay(0.6)
+	tw.chain().tween_callback(s.queue_free)
 
 
 func marquer_cible(o: Node) -> void:
@@ -956,11 +1022,19 @@ func _remplir(arg) -> void:
 	var vp := _taille_ecran()
 	# une fenêtre plus grande que l'écran défile au lieu de déborder (petit écran, fenêtre réduite)
 	var marge := Vector2(8, 8)   # (l'atelier, lui, occupe exactement tout l'écran)
+	# trop large : la fenêtre entière est réduite pour tenir en largeur (rien de coupé à droite),
+	# la hauteur qui dépasse encore défile
+	_panneau.scale = Vector2.ONE
+	if not _plein_ecran() and _panneau_nom != "sac" and _panneau.size.x > vp.x - marge.x:
+		var k := (vp.x - marge.x) / _panneau.size.x
+		_panneau.scale = Vector2(k, k)
+		vp = vp / k
+		marge = marge / k
 	if not _plein_ecran() and (_panneau.size.x > vp.x - marge.x or _panneau.size.y > vp.y - marge.y):
 		var cadre := _panneau.size - boite.size
 		var defile := ScrollContainer.new()
 		defile.custom_minimum_size = Vector2(minf(boite.size.x, vp.x - marge.x - cadre.x), minf(boite.size.y, vp.y - marge.y - cadre.y))
-		defile.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO if boite.size.x > defile.custom_minimum_size.x else ScrollContainer.SCROLL_MODE_DISABLED
+		defile.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 		_panneau.remove_child(boite)
 		defile.add_child(boite)
 		_panneau.add_child(defile)
@@ -972,7 +1046,7 @@ func _remplir(arg) -> void:
 	if _plein_ecran():
 		_panneau.position = Vector2.ZERO     # plein écran, collé au coin : rien ne dépasse ni ne manque
 	else:
-		_panneau.position = ((vp - _panneau.size) / 2).round()
+		_panneau.position = ((_taille_ecran() - _panneau.size * _panneau.scale) / 2).round()
 
 
 ## Titre de fenêtre : centré, couleur d'os, souligné de la frise de l'âge.
@@ -1934,8 +2008,10 @@ func _remplir_aide(boite: Control) -> void:
 		for a in toutes:
 			if _nouvelles.has(a["id"]):
 				_rubrique = a["rubrique"]
-	var onglets := HBoxContainer.new()
-	onglets.add_theme_constant_override("separation", 2)
+	var onglets := HFlowContainer.new()     # les onglets passent à la ligne sur un écran étroit
+	onglets.add_theme_constant_override("h_separation", 2)
+	onglets.add_theme_constant_override("v_separation", 2)
+	onglets.custom_minimum_size = Vector2(320, 0)
 	boite.add_child(onglets)
 	for r in rubriques:
 		var b := Button.new()
@@ -1955,7 +2031,8 @@ func _remplir_aide(boite: Control) -> void:
 	var liste := VBoxContainer.new()
 	liste.add_theme_constant_override("separation", 2)
 	var defile := ScrollContainer.new()
-	defile.custom_minimum_size = Vector2(320, 150)
+	# la liste s'adapte à la hauteur de l'écran : le bouton Fermer reste toujours visible
+	defile.custom_minimum_size = Vector2(320, clampf(_taille_ecran().y - 150.0, 70.0, 150.0))
 	defile.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	defile.add_child(liste)
 	boite.add_child(defile)
@@ -2062,7 +2139,12 @@ var _capture := ""
 ## Écran Commandes : chaque action avec sa touche ; toucher la touche puis presser la nouvelle.
 func _remplir_commandes(boite: Control) -> void:
 	_titre(boite, "Commandes")
-	_ligne(boite, "Au doigt ou à la souris : toucher le sol pour marcher, toucher un objet pour y aller et agir.", "ciel_2", 300)
+	# Retour en haut : visible même quand la liste défile sur un petit écran
+	var haut := HBoxContainer.new()
+	haut.alignment = BoxContainer.ALIGNMENT_END
+	boite.add_child(haut)
+	_bouton(haut, "Retour", func(): _capture = ""; _ouvrir("menu"))
+	_ligne(boite, "Marcher : Z, Q, S, D (ou les flèches) ; sur téléphone, la manette en bas à gauche. Toucher un objet tout proche, ou la main : agir.", "ciel_2", 300)
 	var grille := GridContainer.new()
 	grille.columns = 4
 	grille.add_theme_constant_override("h_separation", 4)
@@ -2075,7 +2157,7 @@ func _remplir_commandes(boite: Control) -> void:
 		l.add_theme_color_override("font_color", Donnees.couleur("ciel_4"))
 		grille.add_child(l)
 		var b := Button.new()
-		b.custom_minimum_size = Vector2(52, 15)
+		b.custom_minimum_size = Vector2(56, 15)
 		b.focus_mode = Control.FOCUS_NONE
 		b.text = "…" if _capture == action else Donnees.touche_de(action)
 		var a: String = action
