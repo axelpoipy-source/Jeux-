@@ -2,6 +2,15 @@
   "note": "Notes de mises à jour montrées dans le petit onglet discret (rouleau de peau). La plus récente EN PREMIER. Une entrée par publication : id unique (date + lettre), date lisible, notes courtes pour un joueur (une phrase, sans jargon), chacune avec une icône (chemin sous assets/, 20x20 px fins conseillé). Marche à suivre : CLAUDE.md, section « Notes de mises à jour ».",
   "mises_a_jour": [
     {
+      "id": "2026-12-18zp",
+      "date": "18 décembre, nuit",
+      "notes": [
+        {"icone": "ui/icone_camp.png", "texte": "Tes bâtiments s'ancrent dans le paysage : terre battue dessous, herbe couchée et touffes au pied des murs."},
+        {"icone": "ui/ressources/pierre.png", "texte": "Des sentiers foulés relient chaque bâtiment au feu de la tribu."},
+        {"icone": "ui/ressources/bois.png", "texte": "Une ombre douce et la teinte du terrain posent chaque hutte sur le sol, du désert à la neige."}
+      ]
+    },
+    {
       "id": "2026-12-18zo",
       "date": "18 décembre, nuit",
       "notes": [
