@@ -182,3 +182,6 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 - Pas d'essai sur téléphone ni émulateur depuis la session cloud : l'APK est vérifié (signature, icônes, bibliothèques arm64 et armv7), le jeu au doigt a été éprouvé par la version web sur téléphone.
 - Pas de rendu Vulkan (Mobile) : le rendu Compatibilité reste, comme sur PC et web.
 - Végétation et biomes (18/12 soir, demande d'Axel « la végétation doit être en accord avec le biome ») : une règle de peuplement commune à plusieurs biomes posait n'importe laquelle de ses variantes dans chacun (chêne dans le désert, sapin en plaine). Le générateur de la carte filtre désormais par biome de la case (`objets_permis`, réglages `vegetation_biomes` / `vegetation_en_plus` / `vegetation_exclus` de generation.json, test `test_vegetation_biome`). Les étiquettes « biomes » de la bibliothèque restent celles de la vue de côté (« riviere », « transition ») : à revoir espèce par espèce dans outils/bibliotheque.py.
+
+- Moyen Âge : la poudre noire (vers 1250 en Europe) n'est pas encore un savoir ; à ajouter avec un usage cohérent (mines, défense) plutôt qu'en simple étape.
+- Habillage médiéval : la frise des fenêtres reste un zigzag sobre ; une frise enluminée (rinceaux d'or et de vermillon) serait plus riche.

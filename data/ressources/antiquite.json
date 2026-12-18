@@ -293,6 +293,46 @@
         "props/atelier/collier_epaule_1.png"
       ],
       "au_sol_petit": "props/atelier/petit/collier_epaule.png"
+    },
+    "papier": {
+      "nom": "papier",
+      "icone": "ui/ressources/papier.png",
+      "description": "Feuilles de pâte de chiffons de lin séchées sur le tamis : on y écrit et on y imprime.",
+      "au_sol": [
+        "props/atelier/papier_0.png",
+        "props/atelier/papier_1.png"
+      ],
+      "au_sol_petit": "props/atelier/petit/papier.png"
+    },
+    "aiguille_aimantee": {
+      "nom": "boussole",
+      "icone": "ui/ressources/aiguille_aimantee.png",
+      "description": "Aiguille de fer aimantée dans sa boîte : elle montre le nord, même sous les nuages. Au sac, on navigue plus droit et plus vite.",
+      "au_sol": [
+        "props/atelier/aiguille_aimantee_0.png",
+        "props/atelier/aiguille_aimantee_1.png"
+      ],
+      "au_sol_petit": "props/atelier/petit/aiguille_aimantee.png"
+    },
+    "lunettes": {
+      "nom": "lunettes",
+      "icone": "ui/ressources/lunettes.png",
+      "description": "Deux verres polis montés sur une monture de bois : les savants lisent encore à la lueur de la chandelle.",
+      "au_sol": [
+        "props/atelier/lunettes_0.png",
+        "props/atelier/lunettes_1.png"
+      ],
+      "au_sol_petit": "props/atelier/petit/lunettes.png"
+    },
+    "livre": {
+      "nom": "livre imprimé",
+      "icone": "ui/ressources/livre.png",
+      "description": "Feuilles imprimées, pliées et cousues dans une reliure de cuir : le savoir se recopie par centaines.",
+      "au_sol": [
+        "props/atelier/livre_0.png",
+        "props/atelier/livre_1.png"
+      ],
+      "au_sol_petit": "props/atelier/petit/livre.png"
     }
   }
 }

@@ -610,6 +610,136 @@
       },
       "evenement": "moulin_vent_construit",
       "unique": true
+    },
+    {
+      "id": "fabriquer_papier",
+      "nom": "Fabriquer du papier",
+      "cout": {
+        "fibres": 3,
+        "bois": 1
+      },
+      "produit": {
+        "papier": 3
+      },
+      "duree": 5.0,
+      "requiert": {
+        "technologie": "papier",
+        "etats": [
+          "en_apprentissage",
+          "maitrisee"
+        ]
+      },
+      "evenement": "papier_fabrique"
+    },
+    {
+      "id": "aimanter_aiguille",
+      "nom": "Aimanter une aiguille",
+      "cout": {
+        "fer": 1,
+        "bois": 1
+      },
+      "produit": {
+        "aiguille_aimantee": 1
+      },
+      "duree": 4.0,
+      "requiert": {
+        "technologie": "boussole",
+        "etats": [
+          "en_apprentissage",
+          "maitrisee"
+        ]
+      },
+      "evenement": "aiguille_aimantee"
+    },
+    {
+      "id": "tailler_lunettes",
+      "nom": "Tailler des lunettes",
+      "cout": {
+        "perles_verre": 2,
+        "bois": 1
+      },
+      "produit": {
+        "lunettes": 1
+      },
+      "duree": 5.0,
+      "requiert": {
+        "technologie": "lunettes",
+        "etats": [
+          "en_apprentissage",
+          "maitrisee"
+        ]
+      },
+      "evenement": "lunettes_taillees"
+    },
+    {
+      "id": "batir_horloge",
+      "nom": "Dresser une tour d'horloge",
+      "cout": {
+        "pierre": 18,
+        "bois": 8,
+        "fer": 3,
+        "bronze": 1
+      },
+      "place_objet": "horloge",
+      "camp": true,
+      "camp_seulement": true,
+      "chantier": {
+        "gestes": 16
+      },
+      "requiert": {
+        "technologie": "horloge",
+        "etats": [
+          "en_apprentissage",
+          "maitrisee"
+        ]
+      },
+      "evenement": "horloge_construite",
+      "unique": true
+    },
+    {
+      "id": "batir_haut_fourneau",
+      "nom": "Bâtir un haut fourneau",
+      "cout": {
+        "pierre": 20,
+        "argile": 8,
+        "bois": 6
+      },
+      "place_objet": "haut_fourneau",
+      "camp": true,
+      "camp_seulement": true,
+      "chantier": {
+        "gestes": 16
+      },
+      "requiert": {
+        "technologie": "haut_fourneau",
+        "etats": [
+          "en_apprentissage",
+          "maitrisee"
+        ]
+      },
+      "evenement": "haut_fourneau_construit",
+      "unique": true
+    },
+    {
+      "id": "imprimer_livre",
+      "nom": "Imprimer un livre",
+      "cout": {
+        "papier": 4,
+        "galene": 1,
+        "cuir": 1
+      },
+      "produit": {
+        "livre": 1
+      },
+      "duree": 6.0,
+      "requiert": {
+        "technologie": "imprimerie",
+        "etats": [
+          "en_apprentissage",
+          "maitrisee"
+        ]
+      },
+      "evenement": "livre_imprime"
     }
   ]
 }

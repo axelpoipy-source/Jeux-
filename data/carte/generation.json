@@ -34,6 +34,7 @@
     ],
     "pagaie": "pagaie",
     "voile": {"ressource": "voile", "facteur": 1.7, "note": "Une voile au sac : l'embarcation file 1,7 fois plus vite (savoir voile)."},
+    "boussole": {"ressource": "aiguille_aimantee", "facteur": 1.25, "note": "Une boussole au sac : on navigue droit, 1,25 fois plus vite (savoir boussole). Se cumule avec la voile."},
     "recul_coque_px": 7
   },
   "pont": {

@@ -1133,7 +1133,198 @@ def moulin_vent():
     AB.ecrire(feuille, "sprites/antiquite/moulin_vent.png")
 
 
+# Âges intermédiaires (imprimerie) : chêne sombre, ferrures de fer, parchemin, enluminures
+MEDIEVAL = {"guede_1": "brun_1", "guede_2": "terre_1", "guede_3": "terre_2",
+            "bronze_1": "gris_1", "bronze_2": "gris_2", "bronze_3": "gris_3", "bronze_4": "gris_4", "bronze_5": "gris_5",
+            "patine_1": "garance_1", "patine_2": "garance_2"}
+ENLUMINURE = {"guede_1": "brun_1", "guede_2": "garance_1", "guede_3": "garance_2", "patine_1": "guede_2", "patine_2": "guede_3"}
+HABILLAGE_MEDIEVAL = {"fenetre_laine": "fenetre_chene", "bulle_laine": "bulle_chene", "bouton_bronze": "bouton_ferrure",
+                      "bouton_bronze_presse": "bouton_ferrure_presse", "laine": "chene", "atelier_lin": "atelier_parchemin",
+                      "arbre_lin": "arbre_parchemin", "cadre_bronze": "cadre_ferrure", "medaillon_bronze": "medaillon_enlumine",
+                      "motif_soleil": "motif_soleil", "sac_laine": "sac_chene", "case_bronze": "case_ferrure",
+                      "case_bronze_choisie": "case_ferrure_choisie", "frise_spirale": "frise_medieval", "cordon_laine": "cordon_chene"}
+
+
+def motif_rosace():
+    """Rosace de cathédrale : cercles de pierre, huit pétales de vitrail (azur, vermillon, or)."""
+    n = 96
+    t = AA.Toile(n, n, 1)
+    y, x = AA.coords(t)
+    r = np.hypot(x - 48, y - 48)
+    a = np.arctan2(y - 48, x - 48)
+    t.peindre((r < 44) & (r > 40), "terre_1")
+    petales = (r < 38) & (r > 12) & (np.cos(a * 8) > -.2)
+    t.peindre(petales & (np.cos(a * 4) > 0), "guede_2")
+    t.peindre(petales & (np.cos(a * 4) <= 0), "garance_2")
+    t.peindre((r < 38) & (r > 12) & (np.abs(np.cos(a * 8) + .2) < .12), "terre_1")
+    t.peindre((r < 11) & (r > 8), "terre_1")
+    t.peindre(r < 8, "bronze_4")
+    return t
+
+
+def habillage_medieval():
+    for src, dst in HABILLAGE_MEDIEVAL.items():
+        img = Image.open(os.path.join(RACINE, "assets/ui/antiquite/%s.png" % src))
+        table = ENLUMINURE if src == "medaillon_bronze" else MEDIEVAL
+        AB.ecrire(repeindre(img, table), "ui/medieval/%s.png" % dst)
+    AB.ecrire(motif_rosace().image(), "ui/medieval/motif_rosace.png")
+
+
+def ic_papier(t):
+    t.poly([(4, 4), (14, 3), (16, 16), (6, 17)], "lin_4")
+    t.poly([(6, 6), (16, 5), (17, 17), (7, 18)], "lin_3")
+    for yy in (8, 10, 12, 14):
+        t.ligne((9, yy), (15, yy - .3), "lin_2")
+
+
+def ic_aiguille(t):
+    t.ellipse(10, 10, 8, 8, "terre_2")
+    t.ellipse(10, 10, 6.5, 6.5, "lin_4")
+    t.ligne((10, 4), (10, 10), "garance_2")
+    t.ligne((10, 10), (10, 16), "gris_2")
+    t.px(10, 10, "bronze_3")
+
+
+def ic_lunettes(t):
+    for cx in (6, 14):
+        t.ellipse(cx, 11, 4, 4, "terre_1")
+        t.ellipse(cx, 11, 3, 3, "eau_2")
+        t.px(cx - 1, 10, "ciel_4")
+    t.ligne((9, 9), (11, 9), "terre_1")
+
+
+def ic_livre(t):
+    t.poly([(4, 5), (16, 5), (16, 17), (4, 17)], "brun_2")
+    t.poly([(5, 6), (15, 6), (15, 16), (5, 16)], "terre_1")
+    t.ligne((5, 16), (15, 16), "lin_3")
+    t.ellipse(10, 10.5, 2.5, 2.5, "bronze_4")
+    for (x0, y0) in ((5, 6), (14, 6), (5, 15), (14, 15)):
+        t.px(x0, y0, "bronze_5")
+
+
+def sol_papier(g):
+    t, rng = AA.Toile(), np.random.RandomState(g)
+    for k in range(3):
+        dx, dy = rng.uniform(-3, 3), k * 2.5
+        f = AA.poly(t, [(8 + dx, 8 + dy), (30 + dx, 6 + dy), (32 + dx, 30 + dy), (10 + dx, 32 + dy)])
+        AA.modele(t, f, ["lin_2", "lin_3", "lin_4"], g + k, .04, relief=.4)
+    y, x = AA.coords(t)
+    for yy in range(16, 34, 3):
+        t.peindre(t.plein & (np.abs(y - yy + x * .07) < .3) & (x > 14) & (x < 30) & (hache(t.h, t.w, g) < .7), "brun_1")
+    return AA.finir(t, contour="terre_1")
+
+
+def sol_aiguille(g):
+    t = AA.Toile()
+    boite = AA.ellipse(t, 20, 21, 13, 11)
+    AA.modele(t, boite, AA.BOIS, g, .05)
+    fond = AA.ellipse(t, 20, 20, 10, 8.5)
+    t.peindre(fond, "lin_4")
+    y, x = AA.coords(t)
+    for k in range(8):
+        a = k * math.pi / 4
+        t.peindre(AA.trait(t, [(20 + math.cos(a) * 7, 20 + math.sin(a) * 6), (20 + math.cos(a) * 9, 20 + math.sin(a) * 7.6)], 1) & fond, "terre_2")
+    t.peindre(AA.trait(t, [(20, 20), (23, 13)], 1.3), "garance_2")
+    t.peindre(AA.trait(t, [(20, 20), (17, 27)], 1.3), "gris_2")
+    t.peindre(AA.ellipse(t, 20, 20, 1.2, 1.2), "bronze_4")
+    return AA.finir(t, contour="nuit_1")
+
+
+def sol_lunettes(g):
+    t = AA.Toile()
+    for cx in (12, 28):
+        cercle = AA.ellipse(t, cx, 22, 8, 7) & ~AA.ellipse(t, cx, 22, 6.2, 5.3)
+        AA.modele(t, cercle, AA.BOIS, g, .03)
+        verre = AA.ellipse(t, cx, 22, 6.2, 5.3)
+        t.peindre(verre, "eau_2")
+        t.peindre(AA.ellipse(t, cx - 2, 20, 1.6, 1.2), "ciel_4")
+    t.peindre(AA.trait(t, [(19, 19), (21, 19)], 1.4), "terre_2")
+    return AA.finir(t, contour="nuit_1")
+
+
+def sol_livre(g):
+    t, rng = AA.Toile(), np.random.RandomState(g)
+    tranche = AA.poly(t, [(8, 24), (32, 20), (33, 26), (9, 30)])
+    AA.modele(t, tranche, ["lin_2", "lin_3", "lin_4"], g, .03)
+    y, x = AA.coords(t)
+    t.peindre(tranche & (np.floor(y * 2) % 2 == 0), "lin_2")
+    plat = AA.poly(t, [(7, 14), (31, 10), (33, 21), (9, 25)])
+    AA.modele(t, plat, ["brun_1", "brun_2", "terre_1", "terre_2"], g + 1, .06)
+    t.peindre(AA.ellipse(t, 20, 17.5, 3.4, 2.6), "bronze_3")
+    t.peindre(AA.ellipse(t, 20, 17.5, 2, 1.4), "bronze_5")
+    for (cx, cy) in ((9.5, 15), (30, 11.5), (31.5, 20), (11, 23.5)):
+        t.peindre(AA.ellipse(t, cx, cy, 1.3, 1.3), "bronze_4")
+    return AA.finir(t, contour="nuit_1")
+
+
+ICONES_SUITE.update({"papier": ic_papier, "aiguille_aimantee": ic_aiguille, "lunettes": ic_lunettes, "livre": ic_livre})
+AU_SOL_SUITE.update({"papier": sol_papier, "aiguille_aimantee": sol_aiguille, "lunettes": sol_lunettes, "livre": sol_livre})
+
+
+def horloge():
+    """Tour d'horloge (beffroi) : pierre appareillée, cadran à une aiguille sous un auvent, cloche dans
+    la chambre ajourée, toit pointu d'ardoise."""
+    W, H = 32, 72
+    t = AA.Toile(W * 2, H * 2, 2)
+    y, x = AA.coords(t)
+    tour = AA.poly(t, [(6, 22), (26, 22), (27, 70), (5, 70)])
+    AA.modele(t, tour, CALCAIRE, 61, .1, relief=.5)
+    assise = np.floor(y / 3.0).astype(int)
+    t.peindre(tour & ((np.abs(y - assise * 3.0) < .35) | (np.abs((x + (assise % 2) * 2.5) % 5) < .4)), "gris_3")
+    chambre = AA.poly(t, [(9, 12), (23, 12), (23, 22), (9, 22)])
+    t.peindre(chambre, "nuit_1")
+    cloche = AA.poly(t, [(14, 14), (18, 14), (20, 20), (12, 20)])
+    AA.modele(t, cloche, ["bronze_2", "bronze_3", "bronze_4"], 62, .03)
+    for cx in (8, 24):
+        _colonne(t, cx, 12, 22, 1.2)
+    toit = AA.poly(t, [(4, 13), (16, 0), (28, 13)])
+    AA.modele(t, toit, ["nuit_2", "gris_1", "gris_2"], 63, .05)
+    t.peindre(toit & (np.floor(y * 1.5) % 3 == 0), "nuit_1")
+    cadran = AA.ellipse(t, 16, 33, 7, 7)
+    t.peindre(cadran, "bronze_3")
+    t.peindre(AA.ellipse(t, 16, 33, 6, 6), "lin_4")
+    for k in range(12):
+        a = k * math.pi / 6
+        t.peindre(AA.ellipse(t, 16 + math.cos(a) * 4.8, 33 + math.sin(a) * 4.8, .5, .5), "nuit_2")
+    t.peindre(AA.trait(t, [(16, 33), (19.5, 30)], 1), "nuit_1")
+    t.peindre(AA.poly(t, [(12, 60), (20, 60), (20, 70), (12, 70)]), "brun_1")
+    t.peindre(AA.ellipse(t, 16, 60, 4, 3) & (y < 60), "brun_1")
+    AA.finir(t, contour="nuit_1", ombre=False)
+    AB.ecrire(t.image(), "sprites/antiquite/horloge.png")
+
+
+def haut_fourneau():
+    """Haut fourneau : tour de pierre tronconique, gueulard fumant, roue hydraulique qui mène les
+    soufflets, coulée de fonte rougeoyante dans la rigole de sable."""
+    W, H = 48, 60
+    t = AA.Toile(W * 2, H * 2, 2)
+    y, x = AA.coords(t)
+    corps = AA.poly(t, [(10, 14), (30, 14), (36, 54), (4, 54)])
+    AA.modele(t, corps, CALCAIRE, 71, .1, relief=.6)
+    assise = np.floor(y / 3.0).astype(int)
+    t.peindre(corps & ((np.abs(y - assise * 3.0) < .35) | (np.abs((x + (assise % 2) * 2.5) % 5) < .4)), "gris_3")
+    t.peindre(corps & (y < 20), "roche_ombre")
+    t.peindre(AA.ellipse(t, 20, 14, 10, 2.5), "nuit_1")
+    t.peindre(AA.ellipse(t, 20, 14, 7, 1.6), "feu_1")
+    for k in range(3):
+        fum = AA.trait(t, [(18 + k * 3, 12), (16 + k * 4, 6), (19 + k * 4, 1)], 1.4)
+        t.peindre(fum & (hache(t.h, t.w, 72 + k) < .5), "gris_4")
+    gueule = AA.ellipse(t, 20, 49, 4.5, 4) & (y < 54)
+    t.peindre(gueule, "nuit_1")
+    t.peindre(AA.ellipse(t, 20, 51, 3, 2.5) & gueule, "feu_2")
+    rigole = AA.poly(t, [(19, 54), (22, 54), (24, 60), (17, 60)])
+    t.peindre(rigole, "sable_1")
+    t.peindre(AA.trait(t, [(20.5, 54), (20.5, 59)], 1), "feu_1")
+    _roue_aubes(t, 40, 40, 8, .3)
+    t.peindre(AA.poly(t, [(30, 37), (36, 36), (36, 42), (30, 43)]), "brun_2")          # soufflet
+    AA.finir(t, contour="nuit_1", ombre=False)
+    AB.ecrire(t.image(), "sprites/antiquite/haut_fourneau.png")
+
+
 def moyen_age():
+    habillage_medieval()
+    horloge()
+    haut_fourneau()
     moulin_eau()
     moulin_vent()
 

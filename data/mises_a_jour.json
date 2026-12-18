@@ -2,42 +2,109 @@
   "note": "Notes de mises à jour montrées dans le petit onglet discret (rouleau de peau). La plus récente EN PREMIER. Une entrée par publication : id unique (date + lettre), date lisible, notes courtes pour un joueur (une phrase, sans jargon), chacune avec une icône (chemin sous assets/, 20x20 px fins conseillé). Marche à suivre : CLAUDE.md, section « Notes de mises à jour ».",
   "mises_a_jour": [
     {
+      "id": "2026-12-18zm",
+      "date": "18 décembre, nuit",
+      "notes": [
+        {
+          "icone": "ui/ressources/livre.png",
+          "texte": "L'imprimerie ouvre les âges intermédiaires : tes fenêtres prennent le chêne et l'enluminure."
+        },
+        {
+          "icone": "ui/ressources/papier.png",
+          "texte": "Fabrique du papier, taille des lunettes, puis imprime tes premiers livres."
+        },
+        {
+          "icone": "ui/ressources/aiguille_aimantee.png",
+          "texte": "Une aiguille aimantée garde le cap : ton bateau file plus vite sur l'eau."
+        },
+        {
+          "icone": "ui/ressources/fer.png",
+          "texte": "Le haut fourneau coule deux fois plus de fer, et une tour d'horloge rythme la vie du camp."
+        }
+      ]
+    },
+    {
       "id": "2026-12-18zl",
       "date": "18 décembre, nuit",
       "notes": [
-        {"icone": "ui/ressources/farine.png", "texte": "Bâtis un moulin à eau au bord de la rivière : sa roue moud ton grain bien plus vite."},
-        {"icone": "ui/ressources/soc.png", "texte": "Le Moyen Âge commence : forge un soc, et la charrue lourde triple tes récoltes."},
-        {"icone": "ui/ressources/collier_epaule.png", "texte": "Assolement triennal, collier d'épaule, moulin à vent : la campagne médiévale prend forme."}
+        {
+          "icone": "ui/ressources/farine.png",
+          "texte": "Bâtis un moulin à eau au bord de la rivière : sa roue moud ton grain bien plus vite."
+        },
+        {
+          "icone": "ui/ressources/soc.png",
+          "texte": "Le Moyen Âge commence : forge un soc, et la charrue lourde triple tes récoltes."
+        },
+        {
+          "icone": "ui/ressources/collier_epaule.png",
+          "texte": "Assolement triennal, collier d'épaule, moulin à vent : la campagne médiévale prend forme."
+        }
       ]
     },
     {
       "id": "2026-12-18zk",
       "date": "18 décembre, nuit",
       "notes": [
-        {"icone": "ui/ressources/tisane.png", "texte": "Hippocrate arrive : prépare des tisanes d'herbes et d'orties qui soignent."},
-        {"icone": "ui/ressources/ostracon.png", "texte": "Bâtis une agora : la tribu débat sous le portique et se porte mieux."},
-        {"icone": "ui/ressources/pierre.png", "texte": "Pave une voie romaine : autour du camp, tu marches bien plus vite."},
-        {"icone": "ui/ressources/mortier.png", "texte": "Des thermes chauffés par un foyer sous le sol : un bain qui soigne toute la tribu."}
+        {
+          "icone": "ui/ressources/tisane.png",
+          "texte": "Hippocrate arrive : prépare des tisanes d'herbes et d'orties qui soignent."
+        },
+        {
+          "icone": "ui/ressources/ostracon.png",
+          "texte": "Bâtis une agora : la tribu débat sous le portique et se porte mieux."
+        },
+        {
+          "icone": "ui/ressources/pierre.png",
+          "texte": "Pave une voie romaine : autour du camp, tu marches bien plus vite."
+        },
+        {
+          "icone": "ui/ressources/mortier.png",
+          "texte": "Des thermes chauffés par un foyer sous le sol : un bain qui soigne toute la tribu."
+        }
       ]
     },
     {
       "id": "2026-12-18zj",
       "date": "18 décembre, nuit",
       "notes": [
-        {"icone": "ui/ressources/ostracon.png", "texte": "L'Antiquité classique s'ouvre : écris sur des tessons, trace des plans, bâtis plus vite grâce à la géométrie."},
-        {"icone": "ui/ressources/mortier.png", "texte": "Cuis la chaux, gâche le mortier et dresse un aqueduc : l'eau propre coule jusqu'au camp."},
-        {"icone": "ui/ressources/argent.png", "texte": "Des falaises de calcaire cachent la galène : coupelle-la au four pour en tirer de l'argent."},
-        {"icone": "ui/ressources/voile.png", "texte": "Ta voile se hisse sur le bateau, et des marchands voyagent avec leurs chevaux de bât."},
-        {"icone": "ui/ressources/plan_geometre.png", "texte": "Avec l'alphabet, les fenêtres prennent le marbre, la terre cuite et le méandre des Grecs."}
+        {
+          "icone": "ui/ressources/ostracon.png",
+          "texte": "L'Antiquité classique s'ouvre : écris sur des tessons, trace des plans, bâtis plus vite grâce à la géométrie."
+        },
+        {
+          "icone": "ui/ressources/mortier.png",
+          "texte": "Cuis la chaux, gâche le mortier et dresse un aqueduc : l'eau propre coule jusqu'au camp."
+        },
+        {
+          "icone": "ui/ressources/argent.png",
+          "texte": "Des falaises de calcaire cachent la galène : coupelle-la au four pour en tirer de l'argent."
+        },
+        {
+          "icone": "ui/ressources/voile.png",
+          "texte": "Ta voile se hisse sur le bateau, et des marchands voyagent avec leurs chevaux de bât."
+        },
+        {
+          "icone": "ui/ressources/plan_geometre.png",
+          "texte": "Avec l'alphabet, les fenêtres prennent le marbre, la terre cuite et le méandre des Grecs."
+        }
       ]
     },
     {
       "id": "2026-12-18zi",
       "date": "18 décembre, nuit",
       "notes": [
-        {"icone": "ui/icone_menu.png", "texte": "Sur PC, un clic ne bascule plus en plein écran : les boutons du haut répondent du premier coup."},
-        {"icone": "ui/ressources/baies.png", "texte": "Le bouton Manger n'apparaît que quand ton sac contient de quoi manger."},
-        {"icone": "ui/icone_agir.png", "texte": "Échap ferme la fenêtre ouverte sans te sortir du plein écran ni perdre ton clic suivant."}
+        {
+          "icone": "ui/icone_menu.png",
+          "texte": "Sur PC, un clic ne bascule plus en plein écran : les boutons du haut répondent du premier coup."
+        },
+        {
+          "icone": "ui/ressources/baies.png",
+          "texte": "Le bouton Manger n'apparaît que quand ton sac contient de quoi manger."
+        },
+        {
+          "icone": "ui/icone_agir.png",
+          "texte": "Échap ferme la fenêtre ouverte sans te sortir du plein écran ni perdre ton clic suivant."
+        }
       ]
     },
     {
@@ -70,9 +137,18 @@
       "id": "2026-12-18zg",
       "date": "18 décembre, soir",
       "notes": [
-        {"icone": "ui/icone_agir.png", "texte": "Touche ou clique un objet tout près de toi pour agir dessus ; la main tremble s'il n'y a rien à faire."},
-        {"icone": "ui/ressources/baies.png", "texte": "Quand tu manges, ce que tu avales s'élève au-dessus de ta tête ; le bouton tremble si le sac est vide."},
-        {"icone": "ui/icone_menu.png", "texte": "Les fenêtres Commandes et Aide tiennent dans les petites fenêtres, et les touches s'affichent en clair."}
+        {
+          "icone": "ui/icone_agir.png",
+          "texte": "Touche ou clique un objet tout près de toi pour agir dessus ; la main tremble s'il n'y a rien à faire."
+        },
+        {
+          "icone": "ui/ressources/baies.png",
+          "texte": "Quand tu manges, ce que tu avales s'élève au-dessus de ta tête ; le bouton tremble si le sac est vide."
+        },
+        {
+          "icone": "ui/icone_menu.png",
+          "texte": "Les fenêtres Commandes et Aide tiennent dans les petites fenêtres, et les touches s'affichent en clair."
+        }
       ]
     },
     {
