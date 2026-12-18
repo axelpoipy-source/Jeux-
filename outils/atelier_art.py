@@ -10,7 +10,7 @@ Les tirages servent seulement à varier les formes et sont fixés par une graine
 est toujours la même.
 
 Usage : python3 outils/atelier_art.py   (depuis la racine du projet)
-Écrit assets/ui/atelier_terre.png (motif répétable), assets/ui/atelier_peau.png (9 tranches), assets/props/atelier/*.png et le champ « au_sol » de chaque
+Écrit assets/ui/atelier_cadre.png, assets/props/atelier/*.png et le champ « au_sol » de chaque (la litière et la peau de bête : outils/atelier_decor.py)
 ressource dans data/ressources/*.json.
 """
 import glob
