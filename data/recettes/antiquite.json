@@ -520,6 +520,96 @@
       },
       "evenement": "thermes_construits",
       "unique": true
+    },
+    {
+      "id": "batir_moulin_eau",
+      "nom": "Bâtir un moulin à eau",
+      "cout": {
+        "pierre": 12,
+        "bois": 10,
+        "mortier": 2
+      },
+      "place_objet": "moulin_eau",
+      "camp": true,
+      "camp_seulement": true,
+      "pres_d_eau": true,
+      "chantier": {
+        "gestes": 14
+      },
+      "requiert": {
+        "technologie": "moulin_eau",
+        "etats": [
+          "en_apprentissage",
+          "maitrisee"
+        ]
+      },
+      "evenement": "moulin_eau_construit",
+      "unique": true
+    },
+    {
+      "id": "forger_soc",
+      "nom": "Forger un soc de charrue",
+      "cout": {
+        "fer": 2,
+        "bois": 2
+      },
+      "produit": {
+        "soc": 1
+      },
+      "duree": 5.0,
+      "requiert": {
+        "technologie": "charrue_lourde",
+        "etats": [
+          "en_apprentissage",
+          "maitrisee"
+        ]
+      },
+      "evenement": "soc_forge"
+    },
+    {
+      "id": "coudre_collier",
+      "nom": "Coudre un collier d'épaule",
+      "cout": {
+        "cuir": 2,
+        "bois": 1,
+        "fibres": 2
+      },
+      "produit": {
+        "collier_epaule": 1
+      },
+      "duree": 5.0,
+      "requiert": {
+        "technologie": "collier_epaule",
+        "etats": [
+          "en_apprentissage",
+          "maitrisee"
+        ]
+      },
+      "evenement": "collier_cousu"
+    },
+    {
+      "id": "batir_moulin_vent",
+      "nom": "Bâtir un moulin à vent",
+      "cout": {
+        "bois": 16,
+        "pierre": 6,
+        "voile": 2
+      },
+      "place_objet": "moulin_vent",
+      "camp": true,
+      "camp_seulement": true,
+      "chantier": {
+        "gestes": 16
+      },
+      "requiert": {
+        "technologie": "moulin_vent",
+        "etats": [
+          "en_apprentissage",
+          "maitrisee"
+        ]
+      },
+      "evenement": "moulin_vent_construit",
+      "unique": true
     }
   ]
 }

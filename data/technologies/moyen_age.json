@@ -1,0 +1,188 @@
+{
+  "_doc": "Âges intermédiaires (Moyen Âge, Renaissance) : savoirs dans l'ordre réel avant l'imprimerie, qui ouvre l'âge (docs/moyen-age.md).",
+  "technologies": [
+    {
+      "id": "charrue_lourde",
+      "nom": "Charrue lourde à versoir",
+      "age": "ages_intermediaires",
+      "branche": "agriculture",
+      "etats": [
+        "cachee",
+        "eclairee",
+        "en_apprentissage",
+        "maitrisee"
+      ],
+      "eclairee_par": [
+        "cereales_cultivees"
+      ],
+      "eclairee_si_prerequis": true,
+      "message_eclairement": "L'araire gratte à peine les terres lourdes du nord : un coutre et un soc de fer, un versoir qui retourne la motte, et tout change.",
+      "prerequis": [
+        "fer",
+        "agriculture",
+        "roue"
+      ],
+      "apprentissage": {
+        "cout": {
+          "fer": 2,
+          "bois": 4
+        },
+        "temps_chercheur": 240,
+        "objectifs": [
+          {
+            "id": "soc_forge",
+            "libelle": "Forger un soc de charrue",
+            "evenement": "soc_forge",
+            "quantite": 1
+          },
+          {
+            "id": "cereales_cultivees",
+            "libelle": "Labourer et récolter",
+            "evenement": "cereales_cultivees",
+            "quantite": 2
+          }
+        ]
+      },
+      "effets": {
+        "debloque": [
+          "forger_soc"
+        ],
+        "modificateurs": {}
+      },
+      "fiche_savoir": "fiches/charrue_lourde.md",
+      "il_y_a_ans": 1400
+    },
+    {
+      "id": "assolement_triennal",
+      "nom": "Assolement triennal",
+      "age": "ages_intermediaires",
+      "branche": "agriculture",
+      "etats": [
+        "cachee",
+        "eclairee",
+        "en_apprentissage",
+        "maitrisee"
+      ],
+      "eclairee_par": [
+        "cereales_cultivees"
+      ],
+      "eclairee_si_prerequis": true,
+      "message_eclairement": "Blé d'hiver, avoine de printemps, puis une année de repos : en tournant sur trois champs, la terre ne s'épuise plus.",
+      "prerequis": [
+        "charrue_lourde"
+      ],
+      "apprentissage": {
+        "cout": {
+          "ble_amidonnier": 3,
+          "orge": 3
+        },
+        "temps_chercheur": 240,
+        "objectifs": [
+          {
+            "id": "cereales_cultivees",
+            "libelle": "Récolter trois saisons de suite",
+            "evenement": "cereales_cultivees",
+            "quantite": 3
+          }
+        ]
+      },
+      "effets": {
+        "debloque": [],
+        "modificateurs": {}
+      },
+      "fiche_savoir": "fiches/assolement_triennal.md",
+      "il_y_a_ans": 1220
+    },
+    {
+      "id": "collier_epaule",
+      "nom": "Collier d'épaule",
+      "age": "ages_intermediaires",
+      "branche": "voyage",
+      "etats": [
+        "cachee",
+        "eclairee",
+        "en_apprentissage",
+        "maitrisee"
+      ],
+      "eclairee_par": [
+        "charrette_construite",
+        "soc_forge"
+      ],
+      "eclairee_si_prerequis": true,
+      "message_eclairement": "Le joug étrangle le cheval qui tire. Un collier rembourré, posé sur les épaules, et il traîne quatre fois plus lourd.",
+      "prerequis": [
+        "roue",
+        "travail_peaux"
+      ],
+      "apprentissage": {
+        "cout": {
+          "cuir": 3,
+          "bois": 2
+        },
+        "temps_chercheur": 200,
+        "objectifs": [
+          {
+            "id": "collier_cousu",
+            "libelle": "Coudre un collier d'épaule",
+            "evenement": "collier_cousu",
+            "quantite": 1
+          }
+        ]
+      },
+      "effets": {
+        "debloque": [
+          "coudre_collier"
+        ],
+        "modificateurs": {
+          "gestes_chantier": 0.85
+        }
+      },
+      "fiche_savoir": "fiches/collier_epaule.md",
+      "il_y_a_ans": 1100
+    },
+    {
+      "id": "moulin_vent",
+      "nom": "Moulin à vent",
+      "age": "ages_intermediaires",
+      "branche": "agriculture",
+      "etats": [
+        "cachee",
+        "eclairee",
+        "en_apprentissage",
+        "maitrisee"
+      ],
+      "eclairee_par": [
+        "farine_moulue_moulin"
+      ],
+      "eclairee_si_prerequis": true,
+      "message_eclairement": "Là où aucune rivière ne coule, le vent souffle encore : des ailes de toile pourraient tourner la meule.",
+      "prerequis": [
+        "moulin_eau",
+        "charrue_lourde"
+      ],
+      "apprentissage": {
+        "cout": {
+          "bois": 8,
+          "voile": 1
+        },
+        "temps_chercheur": 260,
+        "objectifs": [
+          {
+            "id": "moulin_vent_construit",
+            "libelle": "Bâtir un moulin à vent",
+            "evenement": "moulin_vent_construit",
+            "quantite": 1
+          }
+        ]
+      },
+      "effets": {
+        "debloque": [
+          "batir_moulin_vent"
+        ],
+        "modificateurs": {}
+      },
+      "fiche_savoir": "fiches/moulin_vent.md",
+      "il_y_a_ans": 830
+    }
+  ]
+}

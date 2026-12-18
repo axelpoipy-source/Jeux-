@@ -2,6 +2,15 @@
   "note": "Notes de mises à jour montrées dans le petit onglet discret (rouleau de peau). La plus récente EN PREMIER. Une entrée par publication : id unique (date + lettre), date lisible, notes courtes pour un joueur (une phrase, sans jargon), chacune avec une icône (chemin sous assets/, 20x20 px fins conseillé). Marche à suivre : CLAUDE.md, section « Notes de mises à jour ».",
   "mises_a_jour": [
     {
+      "id": "2026-12-18zl",
+      "date": "18 décembre, nuit",
+      "notes": [
+        {"icone": "ui/ressources/farine.png", "texte": "Bâtis un moulin à eau au bord de la rivière : sa roue moud ton grain bien plus vite."},
+        {"icone": "ui/ressources/soc.png", "texte": "Le Moyen Âge commence : forge un soc, et la charrue lourde triple tes récoltes."},
+        {"icone": "ui/ressources/collier_epaule.png", "texte": "Assolement triennal, collier d'épaule, moulin à vent : la campagne médiévale prend forme."}
+      ]
+    },
+    {
       "id": "2026-12-18zk",
       "date": "18 décembre, nuit",
       "notes": [

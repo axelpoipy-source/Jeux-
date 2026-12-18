@@ -967,6 +967,52 @@
       },
       "fiche_savoir": "fiches/thermes.md",
       "il_y_a_ans": 2100
+    },
+    {
+      "id": "moulin_eau",
+      "nom": "Moulin à eau (Barbegal)",
+      "age": "antiquite",
+      "branche": "agriculture",
+      "etats": [
+        "cachee",
+        "eclairee",
+        "en_apprentissage",
+        "maitrisee"
+      ],
+      "eclairee_par": [
+        "farine_moulue",
+        "canal_creuse"
+      ],
+      "eclairee_si_prerequis": true,
+      "message_eclairement": "Le courant fait tourner une roue sans jamais se lasser : et si elle faisait tourner la meule à la place des bras ?",
+      "prerequis": [
+        "roue",
+        "geometrie",
+        "mouture"
+      ],
+      "apprentissage": {
+        "cout": {
+          "pierre": 6,
+          "bois": 6
+        },
+        "temps_chercheur": 220,
+        "objectifs": [
+          {
+            "id": "farine_moulue_moulin",
+            "libelle": "Moudre au moulin à eau",
+            "evenement": "farine_moulue_moulin",
+            "quantite": 2
+          }
+        ]
+      },
+      "effets": {
+        "debloque": [
+          "batir_moulin_eau"
+        ],
+        "modificateurs": {}
+      },
+      "fiche_savoir": "fiches/moulin_eau.md",
+      "il_y_a_ans": 1900
     }
   ]
 }

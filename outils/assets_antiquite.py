@@ -993,6 +993,151 @@ def thermes():
     AB.ecrire(t.image(), "sprites/antiquite/thermes.png")
 
 
+# ------------------------------------------------------------------ Moyen Âge (en pixels)
+def ic_soc(t):
+    t.poly([(4, 14), (13, 10), (16, 13), (8, 17)], "gris_3")
+    t.poly([(4, 14), (13, 10), (13, 12), (6, 15)], "gris_5")
+    t.ligne((12, 3), (12, 11), "gris_2")
+    t.ligne((13, 3), (13, 10), "gris_4")
+    t.ligne((15, 13), (18, 8), "terre_2")
+
+
+def ic_collier(t):
+    t.ellipse(10, 10, 7, 8, "terre_2")
+    t.ellipse(10, 10, 5, 6, "terre_3")
+    t.ellipse(10, 11, 3.3, 4.5, "nuit_2")
+    t.px(6, 6, "terre_4")
+    t.ligne((4, 4), (6, 2), "gris_3")
+    t.ligne((16, 4), (14, 2), "gris_3")
+
+
+def sol_soc(g):
+    t, rng = AA.Toile(), np.random.RandomState(g)
+    soc = AA.poly(t, [(6, 28), (26, 20), (33, 26), (14, 33)])
+    AA.modele(t, soc, ["gris_1", "gris_2", "gris_3", "gris_4", "gris_5"], g, .05)
+    coutre = AA.poly(t, [(23, 4), (27, 4), (26, 22), (23, 22)])
+    AA.modele(t, coutre, ["gris_1", "gris_2", "gris_3", "gris_4"], g + 1, .04)
+    t.peindre(AA.trait(t, [(8, 28), (26, 21)], 1), "gris_5")
+    return AA.finir(t, contour="nuit_1")
+
+
+def sol_collier(g):
+    t = AA.Toile()
+    y, x = AA.coords(t)
+    r = np.hypot((x - 20) / 13, (y - 20) / 15)
+    bois = (r < 1) & (r > .72)
+    AA.modele(t, bois, AA.BOIS, g, .05)
+    cuir = (r < .8) & (r > .62)
+    AA.modele(t, cuir, ["brun_1", "brun_2", "terre_2", "terre_3"], g + 1, .04)
+    t.peindre(cuir & (np.abs(np.sin(np.arctan2(y - 20, x - 20) * 10)) < .2), "brun_1")     # piqûres
+    for cx in (9, 31):
+        t.peindre(AA.ellipse(t, cx, 12, 1.6, 1.6), "gris_4")
+    return AA.finir(t, contour="nuit_1")
+
+
+ICONES_SUITE.update({"soc": ic_soc, "collier_epaule": ic_collier})
+AU_SOL_SUITE.update({"soc": sol_soc, "collier_epaule": sol_collier})
+
+
+def _roue_aubes(t, cx, cy, r, angle):
+    y, x = AA.coords(t)
+    d = np.hypot(x - cx, y - cy)
+    jante = (d < r) & (d > r - 1.6)
+    t.peindre(jante, "terre_1")
+    t.peindre(jante & (d > r - .8), "terre_3")
+    for k in range(8):
+        a = angle + k * math.pi / 4
+        p1 = (cx + math.cos(a) * 1.5, cy + math.sin(a) * 1.5)
+        p2 = (cx + math.cos(a) * (r - 1), cy + math.sin(a) * (r - 1))
+        t.peindre(AA.trait(t, [p1, p2], 1), "terre_2")
+        pa = (cx + math.cos(a) * (r + 2), cy + math.sin(a) * (r + 2))
+        t.peindre(AA.trait(t, [(cx + math.cos(a) * (r - 1.5), cy + math.sin(a) * (r - 1.5)), pa], 1.6), "terre_3")
+    t.peindre(AA.ellipse(t, cx, cy, 2, 2), "terre_1")
+
+
+def moulin_eau():
+    """Moulin à eau : maison de pierre au toit de tuiles, roue à aubes en bois sur le bief (4 images,
+    la roue tourne), l'eau tombe de la goulotte en écume."""
+    W, H = 56, 48
+    images = []
+    for f in range(4):
+        t = AA.Toile(W * 2, H * 2, 2)
+        y, x = AA.coords(t)
+        murs = AA.poly(t, [(4, 18), (36, 18), (36, 44), (4, 44)])
+        AA.modele(t, murs, CALCAIRE, 51, .1, relief=.5)
+        assise = np.floor(y / 3.0).astype(int)
+        t.peindre(murs & ((np.abs(y - assise * 3.0) < .35) | (np.abs((x + (assise % 2) * 2.5) % 5) < .4)), "gris_3")
+        toit = AA.poly(t, [(1, 19), (20, 6), (39, 19)])
+        AA.modele(t, toit, TERRE_CUITE, 52, .05, relief=.6)
+        t.peindre(toit & ((np.floor(x * 1.3) % 3) == 0) & (y > 8), "terre_1")
+        t.peindre(AA.poly(t, [(9, 32), (16, 32), (16, 44), (9, 44)]), "nuit_1")
+        t.peindre(AA.poly(t, [(10, 33), (15, 33), (15, 44), (10, 44)]), "terre_2")
+        t.peindre(AA.poly(t, [(23, 25), (29, 25), (29, 31), (23, 31)]), "nuit_2")
+        # bief et goulotte
+        bief = AA.poly(t, [(34, 40), (56, 40), (56, 48), (34, 48)])
+        t.peindre(bief, "eau_1")
+        t.peindre(bief & (hache(t.h, t.w, 53 + f) < .08), "ciel_4")
+        t.peindre(AA.poly(t, [(36, 12), (56, 12), (56, 15), (36, 15)]), "terre_2")
+        chute = AA.poly(t, [(36, 15), (39, 15), (39, 40), (36, 40)])
+        t.peindre(chute, "eau_2")
+        t.peindre(chute & ((np.floor(y * 1.4) + f) % 3 == 0), "ciel_4")
+        _roue_aubes(t, 46, 30, 11, f * math.pi / 16)
+        ecume = AA.ellipse(t, 44, 41, 8, 1.6)
+        t.peindre(ecume & (hache(t.h, t.w, 60 + f) < .5), "ciel_4")
+        AA.finir(t, contour="nuit_1", ombre=False)
+        images.append(t.image())
+    feuille = Image.new("RGBA", (W * 2 * 4, H * 2))
+    for i, im in enumerate(images):
+        feuille.paste(im, (i * W * 2, 0))
+    AB.ecrire(feuille, "sprites/antiquite/moulin_eau.png")
+
+
+def moulin_vent():
+    """Moulin à vent sur pivot (XIIe siècle) : cage de planches au toit pentu, poteau et tréteau,
+    quatre ailes à claire-voie tendues de toile (4 images, les ailes tournent)."""
+    W, H = 56, 64
+    images = []
+    for f in range(4):
+        t = AA.Toile(W * 2, H * 2, 2)
+        y, x = AA.coords(t)
+        for (a, b) in (((16, 62), (28, 46)), ((40, 62), (28, 46)), ((28, 62), (28, 44))):
+            AA.modele(t, AA.trait(t, [a, b], 1.6), AA.BOIS, 54, .04)
+        cage = AA.poly(t, [(18, 24), (38, 24), (38, 46), (18, 46)])
+        AA.modele(t, cage, AA.BOIS, 55, .06, relief=.5)
+        t.peindre(cage & (np.floor(x) % 3 == 0), "terre_1")                    # planches
+        toit = AA.poly(t, [(16, 25), (28, 14), (40, 25)])
+        AA.modele(t, toit, ["brun_1", "terre_1", "terre_2"], 56, .05)
+        t.peindre(AA.poly(t, [(25, 36), (31, 36), (31, 46), (25, 46)]), "nuit_1")
+        t.peindre(AA.trait(t, [(28, 46), (34, 56)], 1), "terre_3")            # échelle / queue
+        cx, cy = 28, 26
+        ang = f * math.pi / 8
+        for k in range(4):
+            a = ang + k * math.pi / 2
+            ux, uy = math.cos(a), math.sin(a)
+            vx, vy = -uy, ux
+            bout = (cx + ux * 25, cy + uy * 25)
+            t.peindre(AA.trait(t, [(cx, cy), bout], 1.2), "terre_1")
+            toile = AA.poly(t, [(cx + ux * 6, cy + uy * 6), (cx + ux * 24, cy + uy * 24),
+                                (cx + ux * 24 + vx * 6, cy + uy * 24 + vy * 6), (cx + ux * 6 + vx * 6, cy + uy * 6 + vy * 6)])
+            t.peindre(toile, "lin_3")
+            t.peindre(toile & (hache(t.h, t.w, 57 + k) < .2), "lin_2")
+            for j in range(1, 5):
+                q = 6 + j * 3.6
+                t.peindre(AA.trait(t, [(cx + ux * q, cy + uy * q), (cx + ux * q + vx * 6, cy + uy * q + vy * 6)], 1), "terre_2")
+        t.peindre(AA.ellipse(t, cx, cy, 1.8, 1.8), "gris_2")
+        AA.finir(t, contour="nuit_1", ombre=False)
+        images.append(t.image())
+    feuille = Image.new("RGBA", (W * 2 * 4, H * 2))
+    for i, im in enumerate(images):
+        feuille.paste(im, (i * W * 2, 0))
+    AB.ecrire(feuille, "sprites/antiquite/moulin_vent.png")
+
+
+def moyen_age():
+    moulin_eau()
+    moulin_vent()
+
+
 def classique():
     agora()
     voie_pavee()
@@ -1003,6 +1148,7 @@ def classique():
 
 
 def suite():
+    moyen_age()
     classique()
     cheval_bate()
     flanc_or()

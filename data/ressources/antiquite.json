@@ -273,6 +273,26 @@
         "props/atelier/tisane_1.png"
       ],
       "au_sol_petit": "props/atelier/petit/tisane.png"
+    },
+    "soc": {
+      "nom": "soc de charrue",
+      "icone": "ui/ressources/soc.png",
+      "description": "Coutre et soc de fer forgés pour la charrue lourde : ils tranchent et retournent les terres grasses du nord.",
+      "au_sol": [
+        "props/atelier/soc_0.png",
+        "props/atelier/soc_1.png"
+      ],
+      "au_sol_petit": "props/atelier/petit/soc.png"
+    },
+    "collier_epaule": {
+      "nom": "collier d'épaule",
+      "icone": "ui/ressources/collier_epaule.png",
+      "description": "Collier de bois rembourré de cuir, posé sur les épaules du cheval : il tire sans s'étrangler.",
+      "au_sol": [
+        "props/atelier/collier_epaule_0.png",
+        "props/atelier/collier_epaule_1.png"
+      ],
+      "au_sol_petit": "props/atelier/petit/collier_epaule.png"
     }
   }
 }
