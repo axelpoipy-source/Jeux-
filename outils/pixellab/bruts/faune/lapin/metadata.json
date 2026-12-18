@@ -41,16 +41,40 @@
             ]
           },
           "marche": {
+            "south": [
+              "Idle/animations/marche/south/frame_000.png",
+              "Idle/animations/marche/south/frame_001.png",
+              "Idle/animations/marche/south/frame_002.png",
+              "Idle/animations/marche/south/frame_003.png",
+              "Idle/animations/marche/south/frame_004.png",
+              "Idle/animations/marche/south/frame_005.png",
+              "Idle/animations/marche/south/frame_006.png",
+              "Idle/animations/marche/south/frame_007.png",
+              "Idle/animations/marche/south/frame_008.png"
+            ],
+            "north": [
+              "Idle/animations/marche/north/frame_000.png",
+              "Idle/animations/marche/north/frame_001.png",
+              "Idle/animations/marche/north/frame_002.png",
+              "Idle/animations/marche/north/frame_003.png",
+              "Idle/animations/marche/north/frame_004.png",
+              "Idle/animations/marche/north/frame_005.png",
+              "Idle/animations/marche/north/frame_006.png",
+              "Idle/animations/marche/north/frame_007.png",
+              "Idle/animations/marche/north/frame_008.png"
+            ]
+          },
+          "marche-bbaaa7a7": {
             "east": [
-              "Idle/animations/marche/east/frame_000.png",
-              "Idle/animations/marche/east/frame_001.png",
-              "Idle/animations/marche/east/frame_002.png",
-              "Idle/animations/marche/east/frame_003.png",
-              "Idle/animations/marche/east/frame_004.png",
-              "Idle/animations/marche/east/frame_005.png",
-              "Idle/animations/marche/east/frame_006.png",
-              "Idle/animations/marche/east/frame_007.png",
-              "Idle/animations/marche/east/frame_008.png"
+              "Idle/animations/marche-bbaaa7a7/east/frame_000.png",
+              "Idle/animations/marche-bbaaa7a7/east/frame_001.png",
+              "Idle/animations/marche-bbaaa7a7/east/frame_002.png",
+              "Idle/animations/marche-bbaaa7a7/east/frame_003.png",
+              "Idle/animations/marche-bbaaa7a7/east/frame_004.png",
+              "Idle/animations/marche-bbaaa7a7/east/frame_005.png",
+              "Idle/animations/marche-bbaaa7a7/east/frame_006.png",
+              "Idle/animations/marche-bbaaa7a7/east/frame_007.png",
+              "Idle/animations/marche-bbaaa7a7/east/frame_008.png"
             ]
           },
           "fuite": {
@@ -65,11 +89,35 @@
               "Idle/animations/fuite/east/frame_007.png",
               "Idle/animations/fuite/east/frame_008.png"
             ]
+          },
+          "fuite-fc702921": {
+            "south": [
+              "Idle/animations/fuite-fc702921/south/frame_000.png",
+              "Idle/animations/fuite-fc702921/south/frame_001.png",
+              "Idle/animations/fuite-fc702921/south/frame_002.png",
+              "Idle/animations/fuite-fc702921/south/frame_003.png",
+              "Idle/animations/fuite-fc702921/south/frame_004.png",
+              "Idle/animations/fuite-fc702921/south/frame_005.png",
+              "Idle/animations/fuite-fc702921/south/frame_006.png",
+              "Idle/animations/fuite-fc702921/south/frame_007.png",
+              "Idle/animations/fuite-fc702921/south/frame_008.png"
+            ],
+            "north": [
+              "Idle/animations/fuite-fc702921/north/frame_000.png",
+              "Idle/animations/fuite-fc702921/north/frame_001.png",
+              "Idle/animations/fuite-fc702921/north/frame_002.png",
+              "Idle/animations/fuite-fc702921/north/frame_003.png",
+              "Idle/animations/fuite-fc702921/north/frame_004.png",
+              "Idle/animations/fuite-fc702921/north/frame_005.png",
+              "Idle/animations/fuite-fc702921/north/frame_006.png",
+              "Idle/animations/fuite-fc702921/north/frame_007.png",
+              "Idle/animations/fuite-fc702921/north/frame_008.png"
+            ]
           }
         }
       }
     }
   ],
   "export_version": "3.1",
-  "export_date": "2026-12-18T18:24:35.343803"
+  "export_date": "2026-12-18T19:49:46.370669"
 }

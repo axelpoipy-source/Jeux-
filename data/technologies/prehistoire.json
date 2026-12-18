@@ -16,7 +16,7 @@
       "prerequis": [],
       "apprentissage": {
         "cout": {
-          "silex": 3
+          "silex": 1
         },
         "temps_chercheur": 30,
         "objectifs": [

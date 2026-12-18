@@ -12,6 +12,16 @@
    "fuite": [
     "6184cdfc-7a67-41ca-a784-674e8295382f"
    ]
+  },
+  "vues": {
+   "marche": [
+    "81378226-619e-4371-81f1-36c806980cc6",
+    "b48ed1af-fd21-41a2-8711-aab98ad93241"
+   ],
+   "fuite": [
+    "9f7a60ab-3aa7-40bf-acba-5fb5fcb14ef0",
+    "5212b46e-5157-4964-9cd7-7cc0f0568369"
+   ]
   }
  },
  "lievre_desert": {
@@ -26,6 +36,16 @@
    ],
    "fuite": [
     "2909f9ea-2cce-4110-810f-1bbb0d38d0ba"
+   ]
+  },
+  "vues": {
+   "marche": [
+    "5d2ced1e-b991-48c9-99ed-9dbcbe3eddfc",
+    "6d1ee3e0-7026-407a-a85b-de93404d1d1f"
+   ],
+   "fuite": [
+    "6c1998ff-24b6-4add-9177-b4d7fd3bbc46",
+    "fef8fbcd-a76b-4fb0-b408-6b874bfddb75"
    ]
   }
  },
@@ -42,6 +62,16 @@
    "fuite": [
     "9619bde3-0731-4685-ab03-f0073dc844ed"
    ]
+  },
+  "vues": {
+   "marche": [
+    "6708c60b-7596-4284-97bb-7200b667f677",
+    "eec7074a-3b55-463c-a1f3-0fcc6cc7f9d3"
+   ],
+   "fuite": [
+    "1e32531a-3f8e-4d13-93f8-1eb8f023a0ac",
+    "f6f2243a-379a-4f73-a306-15cfa889def5"
+   ]
   }
  },
  "loup": {
@@ -56,6 +86,16 @@
    ],
    "fuite": [
     "0e56646f-451a-4f9b-8aa1-7585abd71bea"
+   ]
+  },
+  "vues": {
+   "marche": [
+    "483d64e8-2d2a-43c3-9187-eda52e8e2ebb",
+    "0405ab02-a22d-4401-90ef-87044168c538"
+   ],
+   "fuite": [
+    "284d0a43-98f5-494b-931a-5574bfd267cd",
+    "51f363cd-ad9e-431d-b7b4-8f582c3be522"
    ]
   }
  },
@@ -72,6 +112,16 @@
    "fuite": [
     "6a78e8d9-abcf-4c2d-b8cd-dbffac20cfbe"
    ]
+  },
+  "vues": {
+   "marche": [
+    "aeaf817a-b4cf-4ac1-b5ee-a9d653e29d9c",
+    "b6fda526-cb3e-42bf-9c06-79e36612a38e"
+   ],
+   "fuite": [
+    "a5ccee23-1f43-470c-97ce-c5f10e494e75",
+    "7a680e05-6a2e-4912-a886-f50b5d726fb1"
+   ]
   }
  },
  "biche": {
@@ -86,6 +136,16 @@
    ],
    "fuite": [
     "b338a5d0-a8dc-42ad-b58d-38025f024880"
+   ]
+  },
+  "vues": {
+   "marche": [
+    "e638a7de-a83f-4e39-9eac-c3924cda5103",
+    "5922846b-9159-408a-9192-614d6c6f5037"
+   ],
+   "fuite": [
+    "086d223e-a8d3-4f98-b8a4-bb61e288417d",
+    "70da0f47-aa68-4b96-9a5e-28b8ab2210dc"
    ]
   }
  },
@@ -102,6 +162,16 @@
    "fuite": [
     "600e618c-3e83-431c-ad48-cc57111396f5"
    ]
+  },
+  "vues": {
+   "marche": [
+    "1a136ccb-5995-45a8-94bf-404b3155b97f",
+    "63e88ff1-9cc5-4243-b7d6-271f523f3d5f"
+   ],
+   "fuite": [
+    "e2112c99-a478-4f80-8913-2b3be88a1548",
+    "8b393406-f399-473c-8469-b796f72287ea"
+   ]
   }
  },
  "gazelle": {
@@ -116,6 +186,16 @@
    ],
    "fuite": [
     "f6b476e3-44ff-4071-89c7-91dc0b8de1be"
+   ]
+  },
+  "vues": {
+   "marche": [
+    "2caa529a-c607-4453-9492-19d0980482a2",
+    "2fc4c47d-41f6-48a4-a2d9-52c30e19a6d2"
+   ],
+   "fuite": [
+    "336e9bc7-971a-4d5e-a1da-6b1cbc7406e1",
+    "dc8a1626-a40d-4206-a89d-cd330417a0ce"
    ]
   }
  },
@@ -132,6 +212,16 @@
    "fuite": [
     "2993d5ce-259e-45c2-98f7-07bbb91e6176"
    ]
+  },
+  "vues": {
+   "marche": [
+    "073931ab-8fe5-4826-8efa-4f9fb0e3e27e",
+    "5c78db99-1e93-497b-a91d-97afff65e685"
+   ],
+   "fuite": [
+    "599df08b-82c7-44a8-98c7-6a560173d9ff",
+    "ec338a37-8f70-49ed-8902-a40520c8f593"
+   ]
   }
  },
  "renne": {
@@ -146,6 +236,16 @@
    ],
    "fuite": [
     "7eab856f-4b9c-40b9-8fc7-ae97cb6f1a36"
+   ]
+  },
+  "vues": {
+   "marche": [
+    "59767606-df67-48a2-8bb6-2b74afe0a17b",
+    "75d48434-bc84-4f52-bf35-1c3cdc13d54b"
+   ],
+   "fuite": [
+    "ed687998-b3fd-48b7-8638-8501aab18034",
+    "8641aeab-cd1e-4d9e-adbb-c6620fd30f66"
    ]
   }
  },
@@ -162,6 +262,16 @@
    "fuite": [
     "31ebf070-43f9-4c3f-acab-3d1eebfb8295"
    ]
+  },
+  "vues": {
+   "marche": [
+    "f7f48097-9d4e-47c1-8dde-f7afe81eea9c",
+    "117ec959-2fe7-4299-8199-2bec1329146f"
+   ],
+   "fuite": [
+    "2e2096be-f837-4f93-a818-b7b99b01a72f",
+    "197f3640-1ef2-4bbc-84ca-94dda4790645"
+   ]
   }
  },
  "aurochs": {
@@ -176,6 +286,16 @@
    ],
    "fuite": [
     "46852d8c-7502-440b-90b1-11ecadb21655"
+   ]
+  },
+  "vues": {
+   "marche": [
+    "a8278e7a-ed5f-4d17-9ddd-9176b736586c",
+    "af5c85b8-6ba4-4a45-921e-844c5b736ce5"
+   ],
+   "fuite": [
+    "8d5c33a4-1580-45fe-94ff-deb21c6caccd",
+    "6c8276f2-440a-460e-98f0-b9d55f17142a"
    ]
   }
  },
@@ -192,6 +312,16 @@
    "fuite": [
     "e4097e3e-55ef-4b12-b1dd-47b3430f2006"
    ]
+  },
+  "vues": {
+   "marche": [
+    "e38c8c15-89ca-4962-a46d-e9918c678785",
+    "20dd53c8-b76f-4ea7-b71e-346f3aa65e58"
+   ],
+   "fuite": [
+    "60fa5d84-24cd-4ff4-9b47-500551afaeb0",
+    "af43f73d-763a-4761-92f0-928f261ee329"
+   ]
   }
  },
  "sanglier": {
@@ -206,6 +336,16 @@
    ],
    "fuite": [
     "07990217-a299-4533-9aec-2674d3798b46"
+   ]
+  },
+  "vues": {
+   "marche": [
+    "d8a2d9ea-f46d-476d-b0c4-fb131f33e582",
+    "ef7f4a67-4f8e-46bf-8828-df77032835a3"
+   ],
+   "fuite": [
+    "a5ab061d-3b66-4bd0-bdc9-a36a3a995558",
+    "df1e3b95-33d5-4b1e-b6c9-f7bfec5f6870"
    ]
   }
  },

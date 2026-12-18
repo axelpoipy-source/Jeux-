@@ -78,11 +78,11 @@
       2.5,
       7.0
     ],
-    "traversee": 0.35,
+    "traversee": 0.12,
     "bestioles": [
       {
         "id": "fourmi",
-        "nombre": 5,
+        "nombre": 1,
         "vitesse": [
           16,
           26
@@ -100,13 +100,14 @@
       },
       {
         "id": "cloporte",
-        "nombre": 2,
+        "nombre": 0,
         "vitesse": [
           6,
           10
         ],
         "planche": "ui/atelier/bestiole_cloporte.png"
       }
-    ]
+    ],
+    "note_nombre": "Demande d'Axel (18/12 soir) : « trop d'insectes sur la peau de craft » : deux bestioles au plus, qui traversent rarement la peau."
   }
 }
