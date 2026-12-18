@@ -11,3 +11,5 @@
 {"date": "2026-12-18 15:30", "quoi": "57 arbres de la bibliothèque en objets pro (create-1-direction-object, ~8,6 chacun ; petits arbres à 4-16 candidats)", "cout": 565.0, "solde": 1296.0}
 {"date": "2026-12-18 15:32", "quoi": "arbres sapin_3 et palmier_2 (objets pro)", "cout": 20.0, "solde": 1276.0}
 {"date": "2026-12-18 16:40", "quoi": "tribu : homme, femme, enfant (8 directions, 6) + 2 tenues chacun (60) + 8 gestes x 3 vues pour les 9 tenues (216)", "cout": 282.0, "solde": 994.0}
+{"date": "2026-12-18 18:00", "quoi": "héros : 2 tenues (create-character-state)", "cout": 100.0, "solde": 894.0}
+{"date": "2026-12-18 18:01", "quoi": "capes de fourrure : héros + tribu (create-character-state)", "cout": 0.0, "solde": 809.0}

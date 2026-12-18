@@ -205,22 +205,9 @@ func _usure(m: Dictionary, delta: float) -> bool:
 
 
 # ------------------------------------------------------------------ climat et vêtements
-## Meilleure protection contre un climat (chaleur ou froid) parmi les vêtements du stock, et
-## combien de membres peuvent en porter un.
-func protection(type: String) -> Array:
-	var meilleur := 0
-	var nombre := 0
-	for id in inventaire:
-		var v: Dictionary = Donnees.ressources.get(id, {}).get("vetement", {})
-		if int(v.get(type, 0)) > meilleur and quantite(id) > 0:
-			meilleur = int(v[type])
-			nombre = quantite(id)
-	return [meilleur, nombre]
-
-
 ## Vêtement que porte un membre (id de ressource), "" s'il n'en a pas. Les vêtements vont aux
-## membres dans l'ordre de la tribu ; qui en a plusieurs porte celui qui le protège du climat
-## du moment.
+## membres dans l'ordre de la tribu ; qui en a plusieurs enfile celui qui le protège le mieux du
+## climat du moment (la fourrure dans la neige, la tunique légère au désert).
 func vetement_porte(m: Dictionary) -> String:
 	var rang := membres.find(m)
 	var portes: Array = []
@@ -232,23 +219,31 @@ func vetement_porte(m: Dictionary) -> String:
 		return ""
 	portes.sort()
 	var clim: Dictionary = climat_membres.get(int(m["id"]), {})
+	var choix: String = portes[0]
+	var meilleur := 0
 	for id in portes:
-		for type in Donnees.ressources[id]["vetement"]:
-			if int(clim.get(type, 0)) > 0:
-				return id
-	return portes[0]
+		var v: Dictionary = Donnees.ressources[id]["vetement"]
+		var couvre := 0     # ce qu'il couvre du climat, puis (à égalité) le plus protecteur
+		for type in clim:
+			couvre += mini(int(v.get(type, 0)), int(clim[type])) * 100 + int(v.get(type, 0))
+		if couvre > meilleur:
+			meilleur = couvre
+			choix = id
+	return choix
 
 
-## Niveau de chaleur ou de froid que subit un membre, vêtement déduit. Les vêtements vont
-## aux membres dans l'ordre de la tribu, un par personne.
+## Protection qu'offre au membre, contre un climat, le vêtement qu'il porte.
+func protection_portee(m: Dictionary, type: String) -> int:
+	var v := vetement_porte(m)
+	return int(Donnees.ressources[v]["vetement"].get(type, 0)) if v != "" else 0
+
+
+## Niveau de chaleur ou de froid que subit un membre, vêtement porté déduit.
 func exposition(m: Dictionary, type: String) -> int:
 	var niveau := int(climat_membres.get(int(m["id"]), {}).get(type, 0))
 	if niveau <= 0:
 		return 0
-	var p := protection(type)
-	if membres.find(m) < int(p[1]):
-		niveau -= int(p[0])
-	return max(0, niveau)
+	return max(0, niveau - protection_portee(m, type))
 
 
 func _acceleration_climat(m: Dictionary, besoin: String) -> float:
@@ -333,9 +328,12 @@ func _degats_climat(m: Dictionary, delta: float) -> bool:
 ## Ce que la tribu subit au camp : niveau du climat moins la protection, si chacun est vêtu.
 func exposition_camp(type: String) -> int:
 	var niveau := int(climat_camp.get(type, 0))
-	var p := protection(type)
-	if niveau > 0 and int(p[1]) >= membres.size():
-		niveau -= int(p[0])
+	if niveau > 0 and not membres.is_empty():
+		# la tribu est protégée comme son membre le moins bien vêtu
+		var moins := 1 << 20
+		for m in membres:
+			moins = mini(moins, protection_portee(m, type))
+		niveau -= moins
 	# les bâtiments du camp (hutte chaude, tas de bois qui garde le feu la nuit) protègent aussi
 	niveau -= int(camp_effets.get("protection", {}).get(type, 0))
 	return max(0, niveau)

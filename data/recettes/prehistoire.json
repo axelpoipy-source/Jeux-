@@ -151,6 +151,25 @@
       "evenement": "cuir_prepare"
     },
     {
+      "id": "nouer_cape_fourrure",
+      "nom": "Nouer une cape de fourrure",
+      "cout": {
+        "cuir": 1
+      },
+      "produit": {
+        "cape_fourrure": 1
+      },
+      "duree": 3.0,
+      "requiert": {
+        "technologie": "cape_fourrure",
+        "etats": [
+          "en_apprentissage",
+          "maitrisee"
+        ]
+      },
+      "evenement": "cape_nouee"
+    },
+    {
       "id": "coudre_vetement_chaud",
       "nom": "Coudre un vêtement chaud",
       "cout": {

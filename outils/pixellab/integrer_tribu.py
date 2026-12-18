@@ -16,7 +16,7 @@ import palette_pl as pp
 
 BRUT = os.path.join(ih.ICI, "bruts", "tribu")
 RANGEES = ["idle", "marche", "course", "action", "cueillir", "cueillir_haut", "frapper", "boire"]
-TENUES = {"": "Idle", "vetement_chaud": "vetement_chaud", "vetement_leger": "vetement_leger"}
+TENUES = {"": "Idle", "cape_fourrure": "cape_fourrure", "vetement_chaud": "vetement_chaud", "vetement_leger": "vetement_leger"}
 PERSONNES = {"homme": ("variantes", 1), "femme": ("variantes", 2), "enfant": ("variante_enfant", None)}
 NOMADES = {"nomade_homme": "homme", "nomade_femme": "femme", "nomade_enfant": "enfant"}
 _GESTES_FRAPPER = ["abattre", "miner", "miner_percuteur", "miner_pic_pierre", "miner_pic_andouiller", "tailler",

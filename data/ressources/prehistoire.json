@@ -100,6 +100,14 @@
       ],
       "au_sol_petit": "props/atelier/petit/cuir.png"
     },
+    "cape_fourrure": {
+      "nom": "cape de fourrure",
+      "vetement": {
+        "froid": 1
+      },
+      "description": "Une peau à poils jetée sur les épaules et nouée au cou : coupe le vent, mais l'air froid passe dessous.",
+      "icone": "ui/ressources/cape_fourrure.png"
+    },
     "vetement_chaud": {
       "nom": "vêtement chaud",
       "vetement": {

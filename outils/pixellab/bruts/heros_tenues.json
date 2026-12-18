@@ -1,0 +1,57 @@
+{
+ "vetement_chaud": {
+  "perso": "cb522e53-d128-4fb4-91e5-a70eb404f079",
+  "job": "9c80ae35-d8a1-4e4a-adba-9d1cdc99b54a",
+  "anims": {
+   "idle": [
+    "b37a3367-ba24-43c7-b1cd-e3a315e54062",
+    "9a355478-6faa-4ab1-90af-5ceaee28e846",
+    "7ad39b15-41b5-44c3-9654-468cb228fe7a"
+   ],
+   "marche": [
+    "a14078af-f57d-4f46-b4b3-3ff330b37c73",
+    "b227f7fc-5477-47e8-bd7f-dff1936ef21a",
+    "f734ce23-bca5-4a84-84a4-b7497675d850"
+   ],
+   "course": [
+    "6b429bbd-f4d6-4673-b3b9-b468c64bc0cf",
+    "ebdc4061-70a7-414d-ae72-711c654e42a7",
+    "ba69d46a-cc8f-47c8-907d-52d936a0d36d"
+   ],
+   "action": [
+    "9ca461bd-35bb-43bd-9f1e-ae0a9204882e",
+    "9a9c522f-ec72-44d4-8c7f-8c122f79b552",
+    "aebf3049-f27d-4b44-9cc0-cd0a2f50ac5d"
+   ],
+   "cueillir": [
+    "cd41de4b-1e1a-4a7f-8e16-3e6f5e92853a",
+    "d1713faf-7264-4d41-b21d-bfa990eb3b15",
+    "520027be-1bc3-47b6-bf00-facfb4c775a7"
+   ]
+  }
+ },
+ "vetement_leger": {
+  "perso": "64a9c29f-2999-4bc2-b741-d633b2adb8de",
+  "job": "5fb0219e-c496-484b-9ceb-2fb7e84a8af4"
+ },
+ "cape_fourrure": {
+  "perso": "bdc640db-c53b-4113-bdee-cbf7631ae5da",
+  "job": "c3e344a0-a7e1-4cc5-a796-0df152d0ae16",
+  "personne": "heros"
+ },
+ "homme_cape_fourrure": {
+  "perso": "05b657ac-7939-4632-a8a7-11e568ef9844",
+  "job": "ae8a6983-f170-4002-8eaf-a25752458f33",
+  "personne": "homme"
+ },
+ "femme_cape_fourrure": {
+  "perso": "d48b2d27-058d-4a12-9cb4-d74e04659f4d",
+  "job": "c7d0e1df-f3aa-4342-9fbb-01fadbe9ac5d",
+  "personne": "femme"
+ },
+ "enfant_cape_fourrure": {
+  "perso": "4f2952f1-55aa-4a51-99e3-b441c7c6f366",
+  "job": "ad5db347-a224-42a8-a2cc-5ed5b31f9fa7",
+  "personne": "enfant"
+ }
+}
