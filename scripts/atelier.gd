@@ -275,6 +275,7 @@ func combiner() -> void:
 		return
 	var avant := pieces.duplicate(true)
 	var res: Dictionary = partie.combiner(compte(), true)
+	Sons.interface("reussi" if res["resultat"] in ["reussi", "lieu"] else "rate")
 	match res["resultat"]:
 		"reussi":
 			_fabriquer_sur_la_peau(res["recette"], avant)

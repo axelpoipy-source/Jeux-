@@ -1,0 +1,109 @@
+extends SceneTree
+## Vérifie les sons (data/sons.json) : chaque fichier existe et se charge, chaque geste, pas,
+## événement, ambiance, cri et musique renvoie à un son connu ; les bus Musique et Bruits existent
+## et suivent les curseurs du panneau Réglages ; en partie, les pas, gestes et boucles d'ambiance
+## se déclenchent.
+## Usage : godot --headless --path . -s tests/test_sons.gd
+
+var echecs := 0
+var _partie: Node
+var _n := 0
+
+
+func verifier(cond: bool, texte: String) -> void:
+	print(("  ok   " if cond else "  ÉCHEC ") + texte)
+	if not cond:
+		echecs += 1
+
+
+func _initialize() -> void:
+	var E: Node = root.get_node("Etat")
+	E.FICHIER_SAUVEGARDE = "user://sauvegarde_sons_test.json"
+	E.effacer_sauvegarde()
+	await process_frame
+	var S: Node = root.get_node("Sons")
+	var d: Dictionary = S.donnees
+	verifier(not d.is_empty(), "data/sons.json se lit")
+	var sons: Dictionary = d.get("sons", {})
+	var ok := true
+	for id in sons:
+		for f in sons[id].get("fichiers", []):
+			var chemin: String = S.RACINE_AUDIO + str(f)
+			if not ResourceLoader.exists(chemin) or not (load(chemin) is AudioStream):
+				ok = false
+				print("    fichier absent : ", chemin)
+		if not (str(sons[id].get("bus", "")) in ["Musique", "Bruits"]):
+			ok = false
+			print("    bus inconnu : ", id)
+	verifier(ok, "les %d sons ont leurs fichiers et un bus connu" % sons.size())
+	var refs := []
+	refs.append_array(d.get("interface", {}).values())
+	for g in d.get("gestes", {}).values():
+		refs.append(g.get("son", ""))
+	var p: Dictionary = d.get("pas", {})
+	refs.append_array([p.get("ramer", ""), p.get("eau", ""), p.get("defaut", "")])
+	refs.append_array(p.get("biomes", {}).values())
+	refs.append_array(d.get("evenements", {}).values())
+	refs.append_array(d.get("jingles", {}).values())
+	var c: Dictionary = d.get("cris", {})
+	refs.append_array(c.get("especes", {}).values())
+	refs.append_array(c.get("nuit", {}).get("sons", []))
+	refs.append_array(c.get("jour", {}).get("sons", []))
+	refs.append(c.get("tonnerre", {}).get("son", ""))
+	var manquants := refs.filter(func(r): return not sons.has(str(r)))
+	verifier(manquants.is_empty(), "chaque geste, pas, événement et cri renvoie à un son connu %s" % str(manquants))
+	var fichiers := []
+	for a in d.get("ambiances", []):
+		fichiers.append(a.get("fichier", ""))
+	for liste in d.get("musique", {}).get("pieces", {}).values():
+		fichiers.append_array(liste)
+	verifier(fichiers.all(func(f): return ResourceLoader.exists(S.RACINE_AUDIO + str(f))), "boucles d'ambiance et musiques présentes")
+	# les espèces qui crient existent bien parmi les objets
+	var D: Node = root.get_node("Donnees")
+	verifier(c.get("especes", {}).keys().all(func(e): return D.objets.has(e)), "chaque espèce qui crie est une bête du jeu")
+	# bus et curseurs du panneau Réglages
+	var bm := AudioServer.get_bus_index("Musique")
+	var bb := AudioServer.get_bus_index("Bruits")
+	verifier(bm > 0 and bb > 0, "bus Musique et Bruits créés")
+	E.regler_volume("musique", 0.5)
+	verifier(absf(AudioServer.get_bus_volume_db(bm) - linear_to_db(0.5)) < 0.1, "le curseur Musique règle le bus")
+	E.regler_volume("bruits", 0.0)
+	verifier(AudioServer.is_bus_mute(bb), "le curseur Bruits à zéro coupe les bruits")
+	E.regler_volume("bruits", 0.8)
+	E.regler_volume("musique", 0.8)
+	_partie = load("res://scenes/carte.tscn").instantiate()
+	root.add_child(_partie)
+
+
+func _process(_delta: float) -> bool:
+	_n += 1
+	var S: Node = root.get_node("Sons")
+	if _n == 3:
+		_partie.nouvelle_partie(7)
+	if _n == 10:
+		_partie.hud.fermer_panneau()
+		verifier(S.partie == _partie, "la partie s'inscrit auprès des sons")
+		var h: Node2D = _partie.humain
+		var joue: Node = S.jouer("abattre", h.global_position)
+		verifier(joue != null and joue.playing, "un son se joue à la place du personnage")
+		verifier(S.jouer("abattre", h.global_position + Vector2(5000, 0)) == null, "un son trop loin ne se joue pas")
+		var avant: int = _voix_actives(S)
+		for k in 6:
+			S.pas(h, 5.0)
+		verifier(_voix_actives(S) > avant, "marcher fait des pas")
+		verifier(S._son_du_sol(h.global_position).begins_with("pas_"), "le pas dépend du sol (%s)" % S._son_du_sol(h.global_position))
+		h.geste(2.0, Callable(), null, "abattre")
+		verifier(S._gestes.has(h.get_instance_id()), "abattre répète ses coups pendant le geste")
+	if _n == 40:
+		var n_amb := 0
+		for id in S._ambiances:
+			if S._ambiances[id]["joueur"].playing:
+				n_amb += 1
+		verifier(n_amb > 0, "au moins une boucle d'ambiance tourne (%d) : %s" % [n_amb, str(S._mesures)])
+		print("RÉUSSI" if echecs == 0 else "ÉCHOUÉ")
+		quit(0 if echecs == 0 else 1)
+	return false
+
+
+func _voix_actives(S: Node) -> int:
+	return S._voix_2d.filter(func(v): return v.playing).size()

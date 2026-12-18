@@ -137,6 +137,7 @@ func geste(duree: float, fin: Callable, vers = null, anim := "action") -> void:
 	_lever()
 	_geste_restant = maxf(0.05, duree)
 	_geste_fin = fin
+	Sons.geste(self, anim)
 	if anim == "dormir" and not sprite.sprite_frames.has_animation("dormir"):
 		_coucher(vers)
 		return
@@ -464,6 +465,7 @@ func _marcher(dir: Vector2, delta: float, max_d := INF, allure := 1.0) -> void:
 		anim = "ramer"
 	if sprite.animation != anim:
 		sprite.play(anim)
+	Sons.pas(self, p.distance_to(position), anim)
 	if anim == "ramer":
 		sprite.speed_scale = 1.0
 		position = p

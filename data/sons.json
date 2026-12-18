@@ -1,0 +1,699 @@
+{
+  "note": "Sons et musique (tous fabriqués par outils/sons.py, synthèse maison, aucun enregistrement extérieur). « sons » : id -> fichiers (sous assets/audio/, un tiré au hasard), volume_db, hauteur (plage de variation), bus (Bruits ou Musique, réglés dans le panneau Réglages). « interface » : son de chaque geste d'interface (clic : tout bouton). « gestes » : animation du personnage -> son et intervalle de répétition pendant le geste (0 : une fois). « pas » : un pas tous les distance_px, son selon le sol (eau d'abord, puis biome). « evenements » : événement de jeu (Etat.signaler) -> son joué sur le personnage dirigé. « ambiances » : boucles dont le volume suit le lieu et le temps. « cris » : cris d'animaux proches (espèce -> son), de temps en temps. « musique » : pièces jouées de temps en temps, puis silence.",
+  "portee_px": 360,
+  "sons": {
+    "clic": {
+      "fichiers": [
+        "ui/clic_1.wav",
+        "ui/clic_2.wav",
+        "ui/clic_3.wav"
+      ],
+      "volume_db": -8,
+      "hauteur": [
+        0.95,
+        1.08
+      ],
+      "bus": "Bruits"
+    },
+    "ouvrir": {
+      "fichiers": [
+        "ui/ouvrir.wav"
+      ],
+      "volume_db": -10,
+      "hauteur": [
+        0.94,
+        1.06
+      ],
+      "bus": "Bruits"
+    },
+    "fermer": {
+      "fichiers": [
+        "ui/fermer.wav"
+      ],
+      "volume_db": -12,
+      "hauteur": [
+        0.94,
+        1.06
+      ],
+      "bus": "Bruits"
+    },
+    "page": {
+      "fichiers": [
+        "ui/page.wav"
+      ],
+      "volume_db": -8,
+      "hauteur": [
+        0.94,
+        1.06
+      ],
+      "bus": "Bruits"
+    },
+    "valider": {
+      "fichiers": [
+        "ui/valider.wav"
+      ],
+      "volume_db": -6,
+      "hauteur": [
+        0.98,
+        1.02
+      ],
+      "bus": "Bruits"
+    },
+    "rien": {
+      "fichiers": [
+        "ui/rien.wav"
+      ],
+      "volume_db": -9,
+      "hauteur": [
+        0.94,
+        1.06
+      ],
+      "bus": "Bruits"
+    },
+    "pas_herbe": {
+      "fichiers": [
+        "gestes/pas_herbe_1.wav",
+        "gestes/pas_herbe_2.wav",
+        "gestes/pas_herbe_3.wav"
+      ],
+      "volume_db": -15,
+      "hauteur": [
+        0.9,
+        1.1
+      ],
+      "bus": "Bruits"
+    },
+    "pas_terre": {
+      "fichiers": [
+        "gestes/pas_terre_1.wav",
+        "gestes/pas_terre_2.wav",
+        "gestes/pas_terre_3.wav"
+      ],
+      "volume_db": -15,
+      "hauteur": [
+        0.9,
+        1.1
+      ],
+      "bus": "Bruits"
+    },
+    "pas_sable": {
+      "fichiers": [
+        "gestes/pas_sable_1.wav",
+        "gestes/pas_sable_2.wav",
+        "gestes/pas_sable_3.wav"
+      ],
+      "volume_db": -15,
+      "hauteur": [
+        0.9,
+        1.1
+      ],
+      "bus": "Bruits"
+    },
+    "pas_neige": {
+      "fichiers": [
+        "gestes/pas_neige_1.wav",
+        "gestes/pas_neige_2.wav",
+        "gestes/pas_neige_3.wav"
+      ],
+      "volume_db": -15,
+      "hauteur": [
+        0.9,
+        1.1
+      ],
+      "bus": "Bruits"
+    },
+    "pas_eau": {
+      "fichiers": [
+        "gestes/pas_eau_1.wav",
+        "gestes/pas_eau_2.wav",
+        "gestes/pas_eau_3.wav"
+      ],
+      "volume_db": -12,
+      "hauteur": [
+        0.9,
+        1.1
+      ],
+      "bus": "Bruits"
+    },
+    "abattre": {
+      "fichiers": [
+        "gestes/abattre_1.wav",
+        "gestes/abattre_2.wav",
+        "gestes/abattre_3.wav"
+      ],
+      "volume_db": -6,
+      "hauteur": [
+        0.94,
+        1.06
+      ],
+      "bus": "Bruits"
+    },
+    "arbre_tombe": {
+      "fichiers": [
+        "gestes/arbre_tombe.wav"
+      ],
+      "volume_db": -4,
+      "hauteur": [
+        0.95,
+        1.05
+      ],
+      "bus": "Bruits"
+    },
+    "miner": {
+      "fichiers": [
+        "gestes/miner_1.wav",
+        "gestes/miner_2.wav",
+        "gestes/miner_3.wav"
+      ],
+      "volume_db": -6,
+      "hauteur": [
+        0.94,
+        1.06
+      ],
+      "bus": "Bruits"
+    },
+    "piocher": {
+      "fichiers": [
+        "gestes/piocher_1.wav",
+        "gestes/piocher_2.wav"
+      ],
+      "volume_db": -6,
+      "hauteur": [
+        0.94,
+        1.06
+      ],
+      "bus": "Bruits"
+    },
+    "tailler": {
+      "fichiers": [
+        "gestes/tailler_1.wav",
+        "gestes/tailler_2.wav",
+        "gestes/tailler_3.wav"
+      ],
+      "volume_db": -7,
+      "hauteur": [
+        0.94,
+        1.06
+      ],
+      "bus": "Bruits"
+    },
+    "cueillir": {
+      "fichiers": [
+        "gestes/cueillir_1.wav",
+        "gestes/cueillir_2.wav",
+        "gestes/cueillir_3.wav"
+      ],
+      "volume_db": -8,
+      "hauteur": [
+        0.94,
+        1.06
+      ],
+      "bus": "Bruits"
+    },
+    "ramasser": {
+      "fichiers": [
+        "gestes/ramasser_1.wav",
+        "gestes/ramasser_2.wav"
+      ],
+      "volume_db": -9,
+      "hauteur": [
+        0.94,
+        1.06
+      ],
+      "bus": "Bruits"
+    },
+    "boire": {
+      "fichiers": [
+        "gestes/boire.wav"
+      ],
+      "volume_db": -8,
+      "hauteur": [
+        0.94,
+        1.06
+      ],
+      "bus": "Bruits"
+    },
+    "ramer": {
+      "fichiers": [
+        "gestes/ramer_1.wav",
+        "gestes/ramer_2.wav"
+      ],
+      "volume_db": -9,
+      "hauteur": [
+        0.94,
+        1.06
+      ],
+      "bus": "Bruits"
+    },
+    "lancer": {
+      "fichiers": [
+        "gestes/lancer.wav"
+      ],
+      "volume_db": -7,
+      "hauteur": [
+        0.94,
+        1.06
+      ],
+      "bus": "Bruits"
+    },
+    "plouf": {
+      "fichiers": [
+        "gestes/plouf.wav"
+      ],
+      "volume_db": -7,
+      "hauteur": [
+        0.94,
+        1.06
+      ],
+      "bus": "Bruits"
+    },
+    "allumer": {
+      "fichiers": [
+        "gestes/allumer.wav"
+      ],
+      "volume_db": -4,
+      "hauteur": [
+        1,
+        1
+      ],
+      "bus": "Bruits"
+    },
+    "batir": {
+      "fichiers": [
+        "gestes/batir_1.wav",
+        "gestes/batir_2.wav"
+      ],
+      "volume_db": -7,
+      "hauteur": [
+        0.94,
+        1.06
+      ],
+      "bus": "Bruits"
+    },
+    "respirer": {
+      "fichiers": [
+        "gestes/respirer.wav"
+      ],
+      "volume_db": -18,
+      "hauteur": [
+        0.9,
+        1.0
+      ],
+      "bus": "Bruits"
+    },
+    "cri_cerf": {
+      "fichiers": [
+        "cris/cerf.wav"
+      ],
+      "volume_db": -6,
+      "hauteur": [
+        0.9,
+        1.08
+      ],
+      "bus": "Bruits"
+    },
+    "cri_aurochs": {
+      "fichiers": [
+        "cris/aurochs.wav"
+      ],
+      "volume_db": -6,
+      "hauteur": [
+        0.9,
+        1.08
+      ],
+      "bus": "Bruits"
+    },
+    "cri_cheval": {
+      "fichiers": [
+        "cris/cheval.wav"
+      ],
+      "volume_db": -6,
+      "hauteur": [
+        0.9,
+        1.08
+      ],
+      "bus": "Bruits"
+    },
+    "cri_sanglier": {
+      "fichiers": [
+        "cris/sanglier.wav"
+      ],
+      "volume_db": -6,
+      "hauteur": [
+        0.9,
+        1.08
+      ],
+      "bus": "Bruits"
+    },
+    "cri_loup": {
+      "fichiers": [
+        "cris/loup.wav"
+      ],
+      "volume_db": -6,
+      "hauteur": [
+        0.9,
+        1.08
+      ],
+      "bus": "Bruits"
+    },
+    "cri_hibou": {
+      "fichiers": [
+        "cris/hibou.wav"
+      ],
+      "volume_db": -6,
+      "hauteur": [
+        0.9,
+        1.08
+      ],
+      "bus": "Bruits"
+    },
+    "cri_corbeau": {
+      "fichiers": [
+        "cris/corbeau.wav"
+      ],
+      "volume_db": -6,
+      "hauteur": [
+        0.9,
+        1.08
+      ],
+      "bus": "Bruits"
+    },
+    "cri_oiseau": {
+      "fichiers": [
+        "cris/oiseau_1.wav",
+        "cris/oiseau_2.wav",
+        "cris/oiseau_3.wav"
+      ],
+      "volume_db": -12,
+      "hauteur": [
+        0.9,
+        1.15
+      ],
+      "bus": "Bruits"
+    },
+    "tonnerre": {
+      "fichiers": [
+        "cris/tonnerre_1.wav",
+        "cris/tonnerre_2.wav"
+      ],
+      "volume_db": -2,
+      "hauteur": [
+        0.85,
+        1.1
+      ],
+      "bus": "Bruits"
+    },
+    "musique_decouverte": {
+      "fichiers": [
+        "musique/decouverte.ogg"
+      ],
+      "volume_db": -6,
+      "hauteur": [
+        1,
+        1
+      ],
+      "bus": "Musique"
+    },
+    "musique_maitrise": {
+      "fichiers": [
+        "musique/maitrise.ogg"
+      ],
+      "volume_db": -6,
+      "hauteur": [
+        1,
+        1
+      ],
+      "bus": "Musique"
+    },
+    "musique_arrivee": {
+      "fichiers": [
+        "musique/arrivee.ogg"
+      ],
+      "volume_db": -6,
+      "hauteur": [
+        1,
+        1
+      ],
+      "bus": "Musique"
+    },
+    "musique_deuil": {
+      "fichiers": [
+        "musique/deuil.ogg"
+      ],
+      "volume_db": -6,
+      "hauteur": [
+        1,
+        1
+      ],
+      "bus": "Musique"
+    }
+  },
+  "interface": {
+    "clic": "clic",
+    "ouvrir": "ouvrir",
+    "fermer": "fermer",
+    "page": "page",
+    "reussi": "valider",
+    "rate": "rien"
+  },
+  "gestes": {
+    "abattre": {
+      "son": "abattre",
+      "intervalle_s": 0.6
+    },
+    "miner": {
+      "son": "miner",
+      "intervalle_s": 0.55
+    },
+    "miner_percuteur": {
+      "son": "miner",
+      "intervalle_s": 0.55
+    },
+    "tailler": {
+      "son": "tailler",
+      "intervalle_s": 0.45
+    },
+    "cueillir": {
+      "son": "cueillir",
+      "intervalle_s": 0.7
+    },
+    "cueillir_haut": {
+      "son": "cueillir",
+      "intervalle_s": 0.7
+    },
+    "action": {
+      "son": "ramasser",
+      "intervalle_s": 0.0
+    },
+    "boire": {
+      "son": "boire",
+      "intervalle_s": 0.0
+    },
+    "lancer": {
+      "son": "lancer",
+      "intervalle_s": 0.0
+    },
+    "chasser": {
+      "son": "lancer",
+      "intervalle_s": 0.0
+    },
+    "pecher": {
+      "son": "plouf",
+      "intervalle_s": 1.2
+    },
+    "dormir": {
+      "son": "respirer",
+      "intervalle_s": 3.2
+    },
+    "batir": {
+      "son": "batir",
+      "intervalle_s": 0.5
+    },
+    "miner_pic_pierre": {
+      "son": "piocher",
+      "intervalle_s": 0.6
+    },
+    "miner_pic_andouiller": {
+      "son": "piocher",
+      "intervalle_s": 0.6
+    }
+  },
+  "pas": {
+    "distance_px": 13,
+    "course_distance_px": 17,
+    "ramer_distance_px": 26,
+    "ramer": "ramer",
+    "eau": "pas_eau",
+    "biomes": {
+      "plaine": "pas_herbe",
+      "foret": "pas_terre",
+      "savane": "pas_herbe",
+      "marais": "pas_eau",
+      "desert": "pas_sable",
+      "toundra": "pas_neige"
+    },
+    "defaut": "pas_herbe"
+  },
+  "evenements": {
+    "arbre_abattu": "arbre_tombe",
+    "feu_allume": "allumer",
+    "feu_tribu_allume": "allumer",
+    "feu_alimente": "allumer",
+    "poisson_peche": "plouf"
+  },
+  "jingles": {
+    "recette_decouverte": "musique_decouverte",
+    "savoir_maitrise": "musique_maitrise",
+    "membre_arrive": "musique_arrivee",
+    "membre_mort": "musique_deuil"
+  },
+  "ambiances": [
+    {
+      "id": "vent",
+      "fichier": "ambiance/vent.ogg",
+      "volume_db": -14,
+      "regle": "vent",
+      "minimum": 0.25,
+      "gain": 0.9
+    },
+    {
+      "id": "pluie",
+      "fichier": "ambiance/pluie.ogg",
+      "volume_db": -8,
+      "regle": "precipitation",
+      "type": "pluie"
+    },
+    {
+      "id": "feu",
+      "fichier": "ambiance/feu.ogg",
+      "volume_db": -6,
+      "regle": "objet",
+      "objets": [
+        "feu_camp",
+        "feu_tribu",
+        "foyer_hutte"
+      ],
+      "portee_px": 140
+    },
+    {
+      "id": "riviere",
+      "fichier": "ambiance/riviere.ogg",
+      "volume_db": -9,
+      "regle": "eau",
+      "eaux": [
+        3,
+        4,
+        1
+      ],
+      "portee_px": 110
+    },
+    {
+      "id": "mer",
+      "fichier": "ambiance/mer.ogg",
+      "volume_db": -7,
+      "regle": "eau",
+      "eaux": [
+        2
+      ],
+      "portee_px": 170
+    },
+    {
+      "id": "oiseaux",
+      "fichier": "ambiance/oiseaux.ogg",
+      "volume_db": -12,
+      "regle": "jour",
+      "sauf_biomes": [
+        "desert",
+        "toundra"
+      ],
+      "sauf_meteo": [
+        "pluie",
+        "orage",
+        "neige"
+      ]
+    },
+    {
+      "id": "grillons",
+      "fichier": "ambiance/grillons.ogg",
+      "volume_db": -14,
+      "regle": "nuit",
+      "sauf_biomes": [
+        "toundra"
+      ]
+    }
+  ],
+  "fondu_s": 1.5,
+  "cris": {
+    "intervalle_s": [
+      14,
+      40
+    ],
+    "especes": {
+      "cerf": "cri_cerf",
+      "aurochs": "cri_aurochs",
+      "buffle": "cri_aurochs",
+      "cheval": "cri_cheval",
+      "sanglier": "cri_sanglier",
+      "corbeau": "cri_corbeau",
+      "choucas": "cri_corbeau",
+      "loup": "cri_loup",
+      "hibou": "cri_hibou"
+    },
+    "nuit": {
+      "sons": [
+        "cri_hibou",
+        "cri_loup"
+      ],
+      "chance": 0.5,
+      "distance_px": [
+        160,
+        300
+      ]
+    },
+    "jour": {
+      "sons": [
+        "cri_oiseau"
+      ],
+      "chance": 0.5,
+      "distance_px": [
+        60,
+        200
+      ],
+      "sauf_biomes": [
+        "desert",
+        "toundra"
+      ]
+    },
+    "tonnerre": {
+      "son": "tonnerre",
+      "meteo": [
+        "orage"
+      ],
+      "intervalle_s": [
+        8,
+        25
+      ]
+    }
+  },
+  "musique": {
+    "volume_db": -8,
+    "premiere_apres_s": 25,
+    "silence_s": [
+      80,
+      180
+    ],
+    "pieces": {
+      "aube": [
+        "musique/aube_1.ogg"
+      ],
+      "jour": [
+        "musique/jour_1.ogg",
+        "musique/jour_2.ogg"
+      ],
+      "nuit": [
+        "musique/nuit_1.ogg"
+      ]
+    },
+    "aube_jusqua": 0.12
+  }
+}
