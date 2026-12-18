@@ -111,7 +111,9 @@
   },
   "toucher": {
     "double_appui_s": 0.35,
-    "double_appui_px": 24
+    "double_appui_px": 24,
+    "deplacement_au_clic": false,
+    "note": "Demande d'Axel (18/12 soir) : on ne se déplace plus en cliquant ou en touchant le sol : ZQSD / flèches sur PC, manette à l'écran sur téléphone. Toucher un membre de la tribu ouvre toujours ses tâches, et la pose d'un bâtiment se fait toujours au doigt. deplacement_au_clic: true remet l'ancien comportement (aller vers le point ou l'objet touché)."
   },
   "joystick": {
     "note": "Manette virtuelle des écrans tactiles (carte vue de dessus), en bas à gauche. Tailles en part de la hauteur de l'écran : rayon du socle, centre [x, y] ; zone : rayon (en socles) où un doigt posé prend la manette ; zone_morte : poussée minimale ; course_au_dela : au-delà de cette poussée, le personnage court ; toujours : l'afficher aussi sans écran tactile.",
