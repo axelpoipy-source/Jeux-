@@ -613,6 +613,52 @@ func decouvrir_recette(id: String) -> void:
 # ------------------------------------------------------------------ astuces
 ## Astuces découvertes par le joueur : elles se débloquent quand il essaie la chose concernée
 ## (« echec:abattre », « fait:ramasser », « signal:feu_allume »…) et restent d'une partie à l'autre.
+# ------------------------------------------------------------------ réglages du joueur
+## Volumes (0 à 1) des curseurs de data/reglages.json, gardés d'une partie à l'autre.
+const FICHIER_REGLAGES := "user://reglages.json"
+var volumes: Dictionary = {}
+var _reglages_lus := false
+
+
+func _lire_reglages() -> void:
+	if _reglages_lus:
+		return
+	_reglages_lus = true
+	if FileAccess.file_exists(FICHIER_REGLAGES):
+		var d = JSON.parse_string(FileAccess.get_file_as_string(FICHIER_REGLAGES))
+		if d is Dictionary:
+			volumes = d.get("volumes", {})
+
+
+func volume(id: String) -> float:
+	_lire_reglages()
+	if volumes.has(id):
+		return float(volumes[id])
+	for v in Donnees.reglages.get("volumes", []):
+		if v["id"] == id:
+			return float(v.get("defaut", 1.0))
+	return 1.0
+
+
+func regler_volume(id: String, valeur: float) -> void:
+	_lire_reglages()
+	volumes[id] = clampf(valeur, 0.0, 1.0)
+	var f := FileAccess.open(FICHIER_REGLAGES, FileAccess.WRITE)
+	if f:
+		f.store_string(JSON.stringify({"volumes": volumes}))
+	appliquer_volumes()
+
+
+## Règle chaque bus audio déclaré qui existe ; à rappeler quand de nouveaux bus sont créés.
+func appliquer_volumes() -> void:
+	for v in Donnees.reglages.get("volumes", []):
+		var bus := AudioServer.get_bus_index(str(v.get("bus", "")))
+		if bus >= 0:
+			var x := volume(v["id"])
+			AudioServer.set_bus_mute(bus, x <= 0.001)
+			AudioServer.set_bus_volume_db(bus, linear_to_db(maxf(x, 0.001)))
+
+
 const FICHIER_ASTUCES := "user://astuces.json"
 var astuces_vues: Dictionary = {}
 var _astuces_lues := false

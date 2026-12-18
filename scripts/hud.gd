@@ -37,7 +37,7 @@ var _bouton_camp: Button          # campement : visible dès que le feu de la tr
 var _anneau: Control = null       # cercle des tâches autour du villageois touché
 var _anneau_de: Node2D = null
 var _placement: HBoxContainer     # valider / annuler la pose d'un bâtiment
-var _onglet_maj: Button           # petit rouleau discret : notes des mises à jour (data/mises_a_jour.json)
+var _onglet_maj: Button           # icône « Réglages et options » (le rouleau des mises à jour est dedans)
 var _onglet_maj_point: ColorRect  # pastille tant que la dernière mise à jour n'a pas été lue
 const FICHIER_MAJ_VUE := "user://mise_a_jour_lue"
 
@@ -86,7 +86,8 @@ func _ready() -> void:
 	_ajouter_bouton("arbre", "arbre", func(): basculer("arbre"))
 	_ajouter_bouton("fabriquer", "fabriquer", func(): basculer("fabriquer"))
 	_ajouter_bouton("manger", "manger", func(): partie.manger())
-	_bouton_vitesse = _ajouter_bouton("vitesse", "vitesse", func(): partie.changer_vitesse(); _maj_vitesse())
+	# la vitesse, la sauvegarde, les commandes, les mises à jour et le volume sont rangés derrière
+	# l'icône « Réglages et options » (demande d'Axel : peu de boutons en haut à droite)
 	_bouton_sac = _ajouter_bouton("sac", "inventaire", func(): basculer("sac"))
 	_bouton_sac.custom_minimum_size = Vector2(26, 22)
 	# l'outil en main, en petit dans le coin du sac
@@ -98,7 +99,8 @@ func _ready() -> void:
 	_bouton_sac.add_child(_sac_outil)
 	_bouton_camp = _ajouter_bouton("camp", "camp", func(): basculer("camp"))
 	_bouton_camp.visible = false
-	_ajouter_bouton("menu", "menu", func(): basculer("menu"))
+	_onglet_maj = _ajouter_bouton("reglages", "menu", func(): basculer("menu"))
+	_bouton_vitesse = _onglet_maj      # la vitesse choisie (×2, ×3…) s'affiche à côté de la roue
 
 	# pose d'un bâtiment : deux gros boutons en bas, au centre
 	_placement = HBoxContainer.new()
@@ -148,22 +150,11 @@ func _ready() -> void:
 	_bulle_compte.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_bulle.add_child(_bulle_compte)
 
-	# Onglet « Mises à jour » : un petit rouleau de peau à demi transparent sous les boutons,
-	# qui ne s'allume (pastille) que lorsqu'une nouvelle mise à jour n'a pas encore été lue.
-	_onglet_maj = Button.new()
-	_onglet_maj.icon = Donnees.texture("ui/icone_mises_a_jour.png")
-	_onglet_maj.flat = true
-	_onglet_maj.focus_mode = Control.FOCUS_NONE
-	_onglet_maj.custom_minimum_size = Vector2(12, 12)
-	_onglet_maj.tooltip_text = "Mises à jour"
-	_onglet_maj.set_anchors_preset(Control.PRESET_TOP_RIGHT)
-	_onglet_maj.position = Vector2(-18, 28)
-	_onglet_maj.pressed.connect(func(): basculer("maj"))
-	_racine.add_child(_onglet_maj)
+	# pastille sur l'icône des réglages tant qu'une nouvelle mise à jour n'a pas été lue
 	_onglet_maj_point = ColorRect.new()
 	_onglet_maj_point.color = Donnees.couleur("vegetation_4")
-	_onglet_maj_point.size = Vector2(2, 2)
-	_onglet_maj_point.position = Vector2(10, 1)
+	_onglet_maj_point.size = Vector2(3, 3)
+	_onglet_maj_point.position = Vector2(17, 2)
 	_onglet_maj_point.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_onglet_maj.add_child(_onglet_maj_point)
 	var lueur := _onglet_maj_point.create_tween().set_loops()
@@ -1497,18 +1488,112 @@ func _md_vers_bbcode(md: String) -> String:
 	return "\n".join(res)
 
 
+## Réglages et options : des tuiles d'icônes (un mot dessous), puis les curseurs de volume
+## déclarés dans data/reglages.json.
 func _remplir_menu(boite: Control) -> void:
-	_titre(boite, "L'Aube des Âges")
-	_ligne(boite, "Graine du monde : %d" % Etat.graine, "ciel_2", 180)
-	_bouton(boite, "Reprendre", fermer_panneau)
-	_bouton(boite, "Sauvegarder", func(): partie.sauvegarder(); fermer_panneau())
-	_bouton(boite, "Charger la sauvegarde", func(): fermer_panneau(); partie.charger())
-	_bouton(boite, "Nouvelle partie", func(): fermer_panneau(); partie.nouvelle_tentative(false))
-	_bouton(boite, "Commandes", func(): _ouvrir("commandes"))
+	var tete := HBoxContainer.new()
+	tete.add_theme_constant_override("separation", 4)
+	boite.add_child(tete)
+	var ic := TextureRect.new()
+	ic.texture = Donnees.texture("ui/icone_reglages.png")
+	ic.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
+	tete.add_child(ic)
+	var titre := Label.new()
+	titre.text = "Réglages"
+	titre.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	titre.add_theme_color_override("font_color", Donnees.couleur("sable_3"))
+	tete.add_child(titre)
+	var fermer := Button.new()
+	fermer.icon = Donnees.texture("ui/icone_fermer.png")
+	fermer.flat = true
+	fermer.focus_mode = Control.FOCUS_NONE
+	fermer.custom_minimum_size = Vector2(14, 14)
+	fermer.pressed.connect(fermer_panneau)
+	tete.add_child(fermer)
+	boite.add_child(_motif("ui/sac_frise.png", Vector2(0, 6)))
+
+	var grille := GridContainer.new()
+	grille.columns = 4
+	grille.add_theme_constant_override("h_separation", 4)
+	grille.add_theme_constant_override("v_separation", 4)
+	boite.add_child(grille)
+	var v: int = partie.vitesse_actuelle() if partie else 1
+	_tuile(grille, "ui/icone_vitesse.png", "Vitesse ×%d" % v, func(): partie.changer_vitesse(); _maj_vitesse(); _remplir(null))
+	_tuile(grille, "ui/reglages/sauver.png", "Sauver", func(): partie.sauvegarder(); fermer_panneau())
+	_tuile(grille, "ui/reglages/charger.png", "Charger", func(): fermer_panneau(); partie.charger())
+	_tuile(grille, "ui/reglages/nouvelle.png", "Nouvelle", func(): fermer_panneau(); partie.nouvelle_tentative(false))
+	_tuile(grille, "ui/reglages/commandes.png", "Commandes", func(): _ouvrir("commandes"))
+	var maj := _tuile(grille, "ui/icone_mises_a_jour.png", "Nouveautés", func(): _ouvrir("maj"))
+	if maj_non_lue():
+		var point := ColorRect.new()
+		point.color = Donnees.couleur("vegetation_4")
+		point.size = Vector2(3, 3)
+		point.position = Vector2(32, 3)
+		point.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		maj.add_child(point)
 	if not OS.has_feature("web"):
-		_bouton(boite, "Plein écran", func(): _basculer_plein_ecran())
-	if not OS.has_feature("web"):
-		_bouton(boite, "Quitter", func(): partie.sauvegarder(); get_tree().quit())
+		_tuile(grille, "ui/reglages/plein_ecran.png", "Plein écran", func(): _basculer_plein_ecran())
+		_tuile(grille, "ui/reglages/quitter.png", "Quitter", func(): partie.sauvegarder(); get_tree().quit())
+
+	var volumes: Array = Donnees.reglages.get("volumes", [])
+	if not volumes.is_empty():
+		boite.add_child(_motif("ui/sac_frise.png", Vector2(0, 4)))
+	for vol in volumes:
+		var rang := HBoxContainer.new()
+		rang.add_theme_constant_override("separation", 6)
+		boite.add_child(rang)
+		var pic := TextureRect.new()
+		pic.texture = Donnees.texture(str(vol.get("icone", "ui/icone_reglages.png")))
+		pic.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
+		pic.tooltip_text = str(vol.get("nom", vol["id"]))
+		rang.add_child(pic)
+		var curseur := HSlider.new()
+		curseur.min_value = 0.0
+		curseur.max_value = 1.0
+		curseur.step = 0.05
+		curseur.value = Etat.volume(vol["id"])
+		curseur.focus_mode = Control.FOCUS_NONE
+		curseur.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		curseur.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		curseur.tooltip_text = pic.tooltip_text
+		# lanière de cuir, remplie de sable jusqu'au galet qu'on fait glisser
+		var rail := StyleBoxFlat.new()
+		rail.bg_color = Donnees.couleur("terre_1")
+		rail.border_color = Donnees.couleur("terre_3")
+		rail.set_border_width_all(1)
+		rail.set_corner_radius_all(2)
+		rail.content_margin_top = 2
+		rail.content_margin_bottom = 2
+		var plein := rail.duplicate()
+		plein.bg_color = Donnees.couleur("sable_2")
+		curseur.add_theme_stylebox_override("slider", rail)
+		curseur.add_theme_stylebox_override("grabber_area", plein)
+		curseur.add_theme_stylebox_override("grabber_area_highlight", plein)
+		var galet := Donnees.texture("ui/ressources/pierre.png")
+		curseur.add_theme_icon_override("grabber", galet)
+		curseur.add_theme_icon_override("grabber_highlight", galet)
+		var id: String = vol["id"]
+		curseur.value_changed.connect(func(x): Etat.regler_volume(id, x))
+		rang.add_child(curseur)
+	var g := _ligne(boite, "Graine du monde : %d" % Etat.graine, "ciel_2", 180)
+	g.add_theme_font_size_override("font_size", 8)
+	g.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+
+
+## Tuile du panneau des réglages : grosse icône dans une case cousue, un mot dessous.
+func _tuile(parent: Control, icone: String, mot: String, action: Callable) -> Button:
+	var b := Button.new()
+	b.icon = Donnees.texture(icone)
+	b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	b.vertical_icon_alignment = VERTICAL_ALIGNMENT_TOP
+	b.text = mot
+	b.tooltip_text = mot
+	b.add_theme_font_size_override("font_size", 8)
+	b.custom_minimum_size = Vector2(40, 30)
+	b.focus_mode = Control.FOCUS_NONE
+	b.pressed.connect(action)
+	parent.add_child(b)
+	return b
 
 
 ## Tutoriel du premier lancement : fonctionnement de départ et but, page par page.
@@ -1623,10 +1708,7 @@ func maj_non_lue() -> bool:
 func _maj_onglet_maj() -> void:
 	if _onglet_maj == null:
 		return
-	_onglet_maj.visible = not Donnees.mises_a_jour.is_empty()
-	var nouveau := maj_non_lue()
-	_onglet_maj_point.visible = nouveau
-	_onglet_maj.modulate.a = 0.85 if nouveau else 0.4
+	_onglet_maj_point.visible = maj_non_lue()
 
 
 ## Notes des mises à jour, la plus récente en haut : une icône et une phrase courte par note.

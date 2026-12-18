@@ -50,12 +50,22 @@ func _initialize() -> void:
 	for i in 3:
 		await process_frame
 	var hud: Node = partie.hud
-	verifier(hud._onglet_maj != null and hud._onglet_maj.visible, "le petit onglet est là")
-	verifier(hud.maj_non_lue() and hud._onglet_maj_point.visible, "une mise à jour pas encore lue allume la pastille")
-	hud.basculer("maj")
+	verifier(hud._onglet_maj != null and hud._onglet_maj.visible, "l'icône des réglages est là")
+	verifier(hud._boutons.get_child_count() <= 6, "pas plus de six boutons en haut à droite")
+	verifier(hud.maj_non_lue() and hud._onglet_maj_point.visible, "une mise à jour pas encore lue allume la pastille des réglages")
+	hud.basculer("menu")
 	await process_frame
-	verifier(hud._panneau_nom == "maj", "toucher l'onglet ouvre les notes")
+	verifier(hud._panneau_nom == "menu", "l'icône ouvre les réglages")
+	hud._ouvrir("maj")
+	await process_frame
+	verifier(hud._panneau_nom == "maj", "les nouveautés s'ouvrent depuis les réglages")
 	verifier(not hud.maj_non_lue() and not hud._onglet_maj_point.visible, "une fois lues, la pastille s'éteint")
 	hud.fermer_panneau()
+	var E: Node = root.get_node("Etat")
+	E.regler_volume("musique", 0.3)
+	E._reglages_lus = false
+	E.volumes.clear()
+	verifier(is_equal_approx(E.volume("musique"), 0.3), "le volume réglé est gardé d'une partie à l'autre")
+	DirAccess.remove_absolute(ProjectSettings.globalize_path("user://reglages.json"))
 	print("RÉUSSI" if echecs == 0 else "ÉCHOUÉ (%d)" % echecs)
 	quit(echecs)
