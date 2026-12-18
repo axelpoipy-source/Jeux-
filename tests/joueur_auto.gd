@@ -201,6 +201,8 @@ func _sur_evenement(ev: String) -> void:
 	if M.is_empty():
 		return
 	M["evenements"][ev] = int(M["evenements"].get(ev, 0)) + 1
+	if ev == "eau_bue":
+		_soif_t = 0.0
 	match ev:
 		"naissance":
 			M["naissances"] += 1
@@ -372,7 +374,10 @@ func _suivante() -> bool:
 	_faites.clear()
 	_proche.clear()
 	_abandons.clear()
+	_deja_poses.clear()
 	_eaux.clear()
+	_balayage_eau = 0.0
+	_revoir_eau = 0.0
 	_temps_obj.clear()
 	_pause_obj.clear()
 	_dernier_releve = -999.0
@@ -419,6 +424,12 @@ func _decider(h: Node) -> void:
 	# 3. progresser : l'inconnu croisé, savoirs en cours, savoirs éclairés, camp
 	if _recruter(h, 700.0):
 		return
+	# le feu de la tribu dès qu'on peut : c'est le but de tout début de partie
+	if p.feu_tribu() == null and E.membres.size() >= 2:
+		for r in recettes_par_evenement.get("feu_tribu_allume", []):
+			if E.recette_connue(r["id"]) and _faire_recette(r, 0):
+				_activite = "feu_tribu"
+				return
 	if _savoirs_en_cours():
 		return
 	if _savoirs_eclaires():
@@ -441,19 +452,33 @@ func _decider(h: Node) -> void:
 
 func _boire(h: Node) -> bool:
 	var k: Node = p.monde
+	# une eau qu'on n'arrive pas à atteindre (au-delà d'un fleuve, dans un marais) : on l'oublie
+	_soif_t += PAS_DECISION
+	if _soif_t > 45.0:
+		_soif_t = 0.0
+		var ec := _eau_connue(h.position)
+		if not is_nan(ec.x):
+			_eaux.erase(ec)
+		_balayage_eau = 0.0
 	var e: Dictionary = k.eau_proche(h.position, 30.0)
 	if not e.is_empty() and int(e["type"]) != 2:
 		var o: Node = k._eau_douce
 		o.position = e["pos"]
 		p.agir_sur(o)
 		return true
-	for r in [400.0, 900.0]:
-		e = k.eau_proche(h.position, r)
+	# un joueur se souvient d'où il a vu de l'eau douce (eau_proche coûte cher : on ne balaie
+	# alentour que de temps en temps)
+	var loin := _eau_connue(h.position)
+	if not is_nan(loin.x) and loin.distance_to(h.position) < 500.0:
+		h.aller_vers(h.position.move_toward(loin, maxf(0.0, h.position.distance_to(loin) - 3.0)))
+		return true
+	if t >= _balayage_eau:
+		_balayage_eau = t + 6.0
+		e = k.eau_proche(h.position, 400.0)
 		if not e.is_empty() and int(e["type"]) != 2:
+			_eaux.append(e["pos"])
 			h.aller_vers(h.position.move_toward(e["pos"], maxf(0.0, h.position.distance_to(e["pos"]) - 3.0)))
 			return true
-	# un joueur se souvient d'où il a vu de l'eau douce
-	var loin := _eau_connue(h.position)
 	if not is_nan(loin.x):
 		h.aller_vers(loin)
 		return true
@@ -463,13 +488,15 @@ func _boire(h: Node) -> bool:
 
 var _eaux: Array = []                # points d'eau douce vus (mémoire du joueur)
 var _revoir_eau := 0.0
+var _balayage_eau := 0.0
+var _soif_t := 0.0                  # temps passé à chercher à boire depuis la dernière gorgée
 
 
 func _noter_eau(h: Node) -> void:
 	if t < _revoir_eau:
 		return
-	_revoir_eau = t + 5.0
-	var e: Dictionary = p.monde.eau_proche(h.position, 160.0)
+	_revoir_eau = t + 8.0
+	var e: Dictionary = p.monde.eau_proche(h.position, 120.0)
 	if e.is_empty() or int(e["type"]) == 2:
 		return
 	for q in _eaux:
@@ -886,8 +913,10 @@ func _aller_agir(o: Node, prof: int) -> bool:
 				return true
 		return false
 	# le même objet visé encore et encore sans que rien ne change : on l'oublie un moment
-	_repet[o] = int(_repet.get(o, 0)) + 1
-	if int(_repet[o]) > 8:
+	# (seulement une fois arrivé : marcher vers un objet lointain n'est pas s'acharner)
+	if o.position.distance_to(p.humain.position) < maxf(48.0, o.portee() + 24.0):
+		_repet[o] = int(_repet.get(o, 0)) + 1
+	if int(_repet.get(o, 0)) > 6:
 		noire[o] = t + 120.0
 		_repet.erase(o)
 		return false
@@ -933,10 +962,10 @@ func _faire_recette(r: Dictionary, prof: int) -> bool:
 					return _essayer(true)
 			return false
 	if r.has("pres_d_eau") and str(r["pres_d_eau"]) != "pont" and p.monde.eau_proche(h.position, 40.0).is_empty():
-		var e: Dictionary = p.monde.eau_proche(h.position, 600.0)
-		if e.is_empty():
+		var ec := _eau_connue(h.position)
+		if is_nan(ec.x):
 			return false
-		h.aller_vers(h.position.move_toward(e["pos"], maxf(0.0, h.position.distance_to(e["pos"]) - 20.0)))
+		h.aller_vers(h.position.move_toward(ec, maxf(0.0, h.position.distance_to(ec) - 20.0)))
 		return true
 	if not p.verifier_recette(r)["ok"]:
 		if trace and n % 50 == 0:
@@ -1012,7 +1041,10 @@ func _essayer(guide: bool) -> bool:
 			var ids: Array = pose.keys()
 			ids.sort()
 			if (_proche.is_empty() or _proche["ids"] != ids) and float(_abandons.get(str(ids), 0.0)) <= t:
-				_proche = {"ids": ids, "vus": {}, "max": 4}
+				# le joueur se souvient des quantités déjà posées pour ce jeu de ressources
+				if not _deja_poses.has(str(ids)):
+					_deja_poses[str(ids)] = {}
+				_proche = {"ids": ids, "vus": _deja_poses[str(ids)], "max": 4}
 			if not _proche.is_empty():
 				_proche["vus"][_cle(pose)] = true
 		"reussi", "lieu":
@@ -1023,6 +1055,7 @@ func _essayer(guide: bool) -> bool:
 	return true
 
 
+var _deja_poses := {}               # jeu de ressources -> combinaisons déjà posées
 var _abandons := {}                 # jeu de ressources « presque » abandonné -> jusqu'à t
 
 

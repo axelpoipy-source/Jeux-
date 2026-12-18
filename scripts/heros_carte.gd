@@ -486,6 +486,10 @@ func _marcher(dir: Vector2, delta: float, max_d := INF, allure := 1.0) -> void:
 	var p := position
 	if carte.libre(voulu, r, self):
 		p = voulu
+	elif not carte.libre(position, r, self) and not carte.eau_bloque(voulu):
+		# déjà pris dans l'emprise d'un rocher ou d'un flanc (morceau chargé sous ses pieds) :
+		# on le laisse en sortir, sinon il resterait figé pour toujours
+		p = voulu
 	elif absf(dir.x) > 0.01 and carte.libre(position + Vector2(signf(dir.x) * pas, 0), r, self):
 		p = position + Vector2(signf(dir.x) * pas, 0)
 	elif absf(dir.y) > 0.01 and carte.libre(position + Vector2(0, signf(dir.y) * pas), r, self):
