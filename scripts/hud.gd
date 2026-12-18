@@ -37,6 +37,9 @@ var _bouton_camp: Button          # campement : visible dès que le feu de la tr
 var _anneau: Control = null       # cercle des tâches autour du villageois touché
 var _anneau_de: Node2D = null
 var _placement: HBoxContainer     # valider / annuler la pose d'un bâtiment
+var _onglet_maj: Button           # petit rouleau discret : notes des mises à jour (data/mises_a_jour.json)
+var _onglet_maj_point: ColorRect  # pastille tant que la dernière mise à jour n'a pas été lue
+const FICHIER_MAJ_VUE := "user://mise_a_jour_lue"
 
 
 const LIGNE_BESOIN := 12.0      # hauteur d'une ligne de jauge (unités d'interface)
@@ -144,6 +147,29 @@ func _ready() -> void:
 	_bulle_compte.add_theme_color_override("font_color", Donnees.couleur("ciel_4"))
 	_bulle_compte.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_bulle.add_child(_bulle_compte)
+
+	# Onglet « Mises à jour » : un petit rouleau de peau à demi transparent sous les boutons,
+	# qui ne s'allume (pastille) que lorsqu'une nouvelle mise à jour n'a pas encore été lue.
+	_onglet_maj = Button.new()
+	_onglet_maj.icon = Donnees.texture("ui/icone_mises_a_jour.png")
+	_onglet_maj.flat = true
+	_onglet_maj.focus_mode = Control.FOCUS_NONE
+	_onglet_maj.custom_minimum_size = Vector2(12, 12)
+	_onglet_maj.tooltip_text = "Mises à jour"
+	_onglet_maj.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	_onglet_maj.position = Vector2(-18, 28)
+	_onglet_maj.pressed.connect(func(): basculer("maj"))
+	_racine.add_child(_onglet_maj)
+	_onglet_maj_point = ColorRect.new()
+	_onglet_maj_point.color = Donnees.couleur("vegetation_4")
+	_onglet_maj_point.size = Vector2(2, 2)
+	_onglet_maj_point.position = Vector2(10, 1)
+	_onglet_maj_point.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_onglet_maj.add_child(_onglet_maj_point)
+	var lueur := _onglet_maj_point.create_tween().set_loops()
+	lueur.tween_property(_onglet_maj_point, "modulate:a", 0.3, 0.8)
+	lueur.tween_property(_onglet_maj_point, "modulate:a", 1.0, 0.8)
+	_maj_onglet_maj()
 
 
 	Etat.astuce_debloquee.connect(_sur_astuce)
@@ -597,7 +623,7 @@ func _entree_zoom(event: InputEvent) -> bool:
 
 # ------------------------------------------------------------------ panneaux
 func basculer(nom: String) -> void:
-	if not (nom in ["arbre", "fabriquer", "livre", "menu", "aide", "commandes", "sac", "camp"]):
+	if not (nom in ["arbre", "fabriquer", "livre", "menu", "aide", "commandes", "sac", "camp", "maj"]):
 		return
 	if _panneau_nom == nom:
 		fermer_panneau()
@@ -665,6 +691,8 @@ func _remplir(arg) -> void:
 			_remplir_aide(boite)
 		"commandes":
 			_remplir_commandes(boite)
+		"maj":
+			_remplir_mises_a_jour(boite)
 		"defaite":
 			_remplir_defaite(boite, arg)
 		"tutoriel":
@@ -1418,6 +1446,88 @@ func _remplir_aide(boite: Control) -> void:
 	_non_lus = _nouvelles.size()
 	_maj_bulle()
 	_bouton(boite, "Fermer", fermer_panneau)
+
+
+## ------------------------------------------------------------------ mises à jour
+## Dernière mise à jour publiée (la première de data/mises_a_jour.json).
+func _derniere_maj() -> String:
+	return str(Donnees.mises_a_jour[0].get("id", "")) if not Donnees.mises_a_jour.is_empty() else ""
+
+
+func _maj_lue() -> String:
+	var f := FileAccess.open(FICHIER_MAJ_VUE, FileAccess.READ)
+	return f.get_as_text().strip_edges() if f else ""
+
+
+func maj_non_lue() -> bool:
+	return _derniere_maj() != "" and _derniere_maj() != _maj_lue()
+
+
+func _maj_onglet_maj() -> void:
+	if _onglet_maj == null:
+		return
+	_onglet_maj.visible = not Donnees.mises_a_jour.is_empty()
+	var nouveau := maj_non_lue()
+	_onglet_maj_point.visible = nouveau
+	_onglet_maj.modulate.a = 0.85 if nouveau else 0.4
+
+
+## Notes des mises à jour, la plus récente en haut : une icône et une phrase courte par note.
+func _remplir_mises_a_jour(boite: Control) -> void:
+	var lue := _maj_lue()
+	var tete := HBoxContainer.new()
+	tete.add_theme_constant_override("separation", 4)
+	boite.add_child(tete)
+	var ic := TextureRect.new()
+	ic.texture = Donnees.texture("ui/icone_mises_a_jour.png")
+	ic.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
+	tete.add_child(ic)
+	var titre := Label.new()
+	titre.text = "Mises à jour"
+	titre.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	titre.add_theme_color_override("font_color", Donnees.couleur("sable_3"))
+	tete.add_child(titre)
+	var fermer := Button.new()
+	fermer.icon = Donnees.texture("ui/icone_fermer.png")
+	fermer.flat = true
+	fermer.focus_mode = Control.FOCUS_NONE
+	fermer.custom_minimum_size = Vector2(14, 14)
+	fermer.pressed.connect(fermer_panneau)
+	tete.add_child(fermer)
+	boite.add_child(_motif("ui/sac_frise.png", Vector2(0, 6)))
+	var liste := VBoxContainer.new()
+	liste.add_theme_constant_override("separation", 3)
+	var defile := ScrollContainer.new()
+	defile.custom_minimum_size = Vector2(300, 160)
+	defile.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	defile.add_child(liste)
+	boite.add_child(defile)
+	var neuve := lue != ""      # tout ce qui précède la dernière note lue est nouveau
+	for m in Donnees.mises_a_jour:
+		if str(m.get("id", "")) == lue:
+			neuve = false
+		var date := _ligne(liste, str(m.get("date", "")), "vegetation_4" if neuve else "sable_2", 290)
+		date.add_theme_font_size_override("font_size", 9)
+		for n in m.get("notes", []):
+			var rang := HBoxContainer.new()
+			rang.add_theme_constant_override("separation", 4)
+			liste.add_child(rang)
+			var pic := TextureRect.new()
+			pic.texture = Donnees.texture(str(n.get("icone", "ui/icone_mises_a_jour.png")))
+			pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+			pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+			pic.custom_minimum_size = Vector2(12, 12)
+			pic.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+			rang.add_child(pic)
+			var t := _ligne(rang, str(n.get("texte", "")), "ciel_4", 270)
+			t.add_theme_font_size_override("font_size", 9)
+		liste.add_child(_motif("ui/sac_frise.png", Vector2(0, 4)))
+	# ouvert une fois : la dernière mise à jour est lue, la pastille s'éteint
+	var f := FileAccess.open(FICHIER_MAJ_VUE, FileAccess.WRITE)
+	if f:
+		f.store_string(_derniere_maj())
+		f.close()
+	_maj_onglet_maj()
 
 
 var _capture := ""
