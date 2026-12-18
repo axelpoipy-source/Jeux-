@@ -2,6 +2,16 @@
   "note": "Notes de mises à jour montrées dans le petit onglet discret (rouleau de peau). La plus récente EN PREMIER. Une entrée par publication : id unique (date + lettre), date lisible, notes courtes pour un joueur (une phrase, sans jargon), chacune avec une icône (chemin sous assets/, 20x20 px fins conseillé). Marche à suivre : CLAUDE.md, section « Notes de mises à jour ».",
   "mises_a_jour": [
     {
+      "id": "2026-12-18v",
+      "date": "18 décembre, après-midi",
+      "notes": [
+        {"icone": "ui/reglages/bruits.png", "texte": "Le monde a enfin des sons : tes pas changent selon le sol, et chaque geste s'entend, de la hache à la pagaie."},
+        {"icone": "ui/reglages/musique.png", "texte": "De temps en temps, des tambours et une flûte jouent doucement, puis le silence revient."},
+        {"icone": "ui/ressources/bois.png", "texte": "Le feu crépite, la rivière coule, la pluie tombe, les oiseaux chantent le jour et les grillons la nuit."},
+        {"icone": "ui/tribu.png", "texte": "Les bêtes proches se font entendre : cerf, aurochs, cheval, sanglier, corbeau, hibou."}
+      ]
+    },
+    {
       "id": "2026-12-18u",
       "date": "18 décembre, après-midi",
       "notes": [
