@@ -33,6 +33,10 @@ var _pince_ecart := 0.0
 var _pince_zoom := 0.0
 var _geste := 1.0          # pincement du pavé tactile cumulé depuis le dernier cran de zoom
 var _bouton_agir: Button
+var _bouton_camp: Button          # campement : visible dès que le feu de la tribu brûle (vue de dessus)
+var _anneau: Control = null       # cercle des tâches autour du villageois touché
+var _anneau_de: Node2D = null
+var _placement: HBoxContainer     # valider / annuler la pose d'un bâtiment
 
 
 const LIGNE_BESOIN := 12.0      # hauteur d'une ligne de jauge (unités d'interface)
@@ -89,7 +93,25 @@ func _ready() -> void:
 	_sac_outil.position = Vector2(16, 12)
 	_sac_outil.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_bouton_sac.add_child(_sac_outil)
+	_bouton_camp = _ajouter_bouton("camp", "camp", func(): basculer("camp"))
+	_bouton_camp.visible = false
 	_ajouter_bouton("menu", "menu", func(): basculer("menu"))
+
+	# pose d'un bâtiment : deux gros boutons en bas, au centre
+	_placement = HBoxContainer.new()
+	_placement.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+	_placement.position = Vector2(-27, -34)
+	_placement.add_theme_constant_override("separation", 6)
+	_placement.visible = false
+	_racine.add_child(_placement)
+	for nom in ["confirmer", "annuler"]:
+		var b := Button.new()
+		b.icon = Donnees.texture("ui/icone_%s.png" % nom)
+		b.custom_minimum_size = Vector2(24, 24)
+		b.focus_mode = Control.FOCUS_NONE
+		b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		b.pressed.connect(func(): partie.valider_placement() if nom == "confirmer" else partie.annuler_placement())
+		_placement.add_child(b)
 
 	# grand bouton d'action, sous le pouce droit
 	_bouton_agir = Button.new()
@@ -425,6 +447,11 @@ func _process(_delta: float) -> void:
 		maj_tribu()
 	if partie == null or partie.humain == null or partie.monde == null:
 		return
+	var avec_camp: bool = "camp" in partie and partie.camp != null
+	if Engine.get_process_frames() % 15 == 0:
+		_bouton_camp.visible = avec_camp and partie.feu_tribu() != null
+	_placement.visible = avec_camp and not partie.placement.is_empty() and _panneau == null
+	_suivre_anneau()
 	var h: Node = partie.humain
 	var proche: Node = partie.objet_a_portee(h)
 	if _cible and (not is_instance_valid(_cible) or not _cible.est_interactif() or h.cible_objet != _cible):
@@ -460,6 +487,10 @@ func _unhandled_input(event: InputEvent) -> void:
 	# Toucher le sol et garder le doigt posé : l'humain marche vers le doigt, et s'arrête au relâché.
 	# Toucher un objet : l'humain y va et agit.
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
+		if event.pressed and _anneau != null:
+			fermer_taches()
+			get_viewport().set_input_as_handled()
+			return
 		if event.pressed and _panneau == null and Etat.vivant:
 			_maintien = partie.toucher_monde(partie.monde.get_global_mouse_position())
 			get_viewport().set_input_as_handled()
@@ -487,6 +518,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		basculer("aide")
 	elif event.is_action("inventaire"):
 		basculer("sac")
+	elif event.is_action("camp"):
+		if _bouton_camp.visible:
+			basculer("camp")
 	elif _panneau != null:
 		return
 	elif event.is_action("agir"):
@@ -563,7 +597,7 @@ func _entree_zoom(event: InputEvent) -> bool:
 
 # ------------------------------------------------------------------ panneaux
 func basculer(nom: String) -> void:
-	if not (nom in ["arbre", "fabriquer", "livre", "menu", "aide", "commandes", "sac"]):
+	if not (nom in ["arbre", "fabriquer", "livre", "menu", "aide", "commandes", "sac", "camp"]):
 		return
 	if _panneau_nom == nom:
 		fermer_panneau()
@@ -637,6 +671,8 @@ func _remplir(arg) -> void:
 			_remplir_tutoriel(boite, int(arg if arg != null else 0))
 		"sac":
 			_remplir_sac(boite)
+		"camp":
+			_remplir_camp(boite)
 	_panneau.reset_size()
 	await get_tree().process_frame
 	if not is_instance_valid(_panneau) or not is_instance_valid(boite):
@@ -1117,6 +1153,131 @@ func _icone_objet(id: String, taille := 12) -> Texture2D:
 	t.set_size_override(Vector2i(max(1, img.get_width() / e), max(1, img.get_height() / e)))
 	_icones_objets[id] = t
 	return t
+
+
+# ------------------------------------------------------------------ campement
+## Menu du campement : les places au camp (logement), puis une carte par bâtiment que la tribu sait
+## bâtir, avec son dessin et son coût en icônes. Toucher une carte : on choisit où le poser.
+func _remplir_camp(boite: Control) -> void:
+	var camp: Node = partie.camp
+	var tete := HBoxContainer.new()
+	tete.add_theme_constant_override("separation", 4)
+	boite.add_child(tete)
+	var ic := TextureRect.new()
+	ic.texture = Donnees.texture("ui/icone_logement.png")
+	ic.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
+	ic.tooltip_text = "Places pour dormir au camp / membres de la tribu"
+	ic.mouse_filter = Control.MOUSE_FILTER_PASS
+	tete.add_child(ic)
+	var places := int(Etat.camp_effets.get("places", 0))
+	var l := Label.new()
+	l.text = "%d / %d" % [places, Etat.membres.size()]
+	l.add_theme_color_override("font_color", Donnees.couleur("ciel_4" if places >= Etat.membres.size() else "fruit_2"))
+	tete.add_child(l)
+	var grille := GridContainer.new()
+	grille.columns = 5
+	grille.add_theme_constant_override("h_separation", 4)
+	grille.add_theme_constant_override("v_separation", 4)
+	boite.add_child(grille)
+	var liste: Array = camp.recettes()
+	if liste.is_empty():
+		_ligne(boite, "Aucun bâtiment connu pour l'instant : de nouveaux savoirs en ouvriront.", "ciel_3", 220)
+	for r in liste:
+		var v: Dictionary = camp.verifier(r)
+		var carte := Button.new()
+		carte.focus_mode = Control.FOCUS_NONE
+		carte.custom_minimum_size = Vector2(58, 50)
+		carte.tooltip_text = "%s\n%s" % [r.get("nom", ""), v["raison"]] if not v["ok"] else str(r.get("nom", ""))
+		carte.pressed.connect(func():
+			fermer_panneau()
+			partie.commencer_placement(r))
+		var col := VBoxContainer.new()
+		col.alignment = BoxContainer.ALIGNMENT_CENTER
+		col.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		col.set_anchors_preset(Control.PRESET_FULL_RECT)
+		col.add_theme_constant_override("separation", 1)
+		carte.add_child(col)
+		var img := TextureRect.new()
+		img.texture = _icone_objet(r["place_objet"], 28)
+		img.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
+		img.custom_minimum_size = Vector2(56, 30)
+		img.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		col.add_child(img)
+		var cout := _rangee_ressources(col, r.get("cout", {}), "ciel_4" if v["ok"] else "fruit_2")
+		cout.alignment = BoxContainer.ALIGNMENT_CENTER
+		cout.add_theme_constant_override("separation", 2)
+		cout.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		if r.has("remplace"):
+			var fl := TextureRect.new()
+			fl.texture = _icone_objet(r["remplace"], 10)
+			fl.position = Vector2(2, 2)
+			fl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			fl.modulate.a = 0.8
+			carte.add_child(fl)
+		if not v["ok"]:
+			img.modulate = Color(1, 1, 1, 0.45)
+		grille.add_child(carte)
+
+
+## Cercle de tâches autour d'un villageois : une icône par tâche possible, plus « diriger ».
+func ouvrir_taches(h: Node2D) -> void:
+	fermer_taches()
+	if partie.camp == null:
+		return
+	_anneau_de = h
+	_anneau = Control.new()
+	_anneau.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_racine.add_child(_anneau)
+	var choix: Array = []
+	if h.peut_travailler():
+		choix = partie.camp.taches_possibles()
+	var actuelle: String = h.tache()
+	var n := choix.size() + 1
+	var rayon := 24.0 + maxf(0.0, n - 6) * 2.5
+	for k in n:
+		var b := Button.new()
+		b.focus_mode = Control.FOCUS_NONE
+		b.custom_minimum_size = Vector2(18, 18)
+		b.size = Vector2(18, 18)
+		b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		var a := -PI / 2 + TAU * k / n
+		b.position = Vector2(cos(a), sin(a)) * rayon - Vector2(9, 9)
+		if k == 0:
+			b.icon = Donnees.texture("ui/taches/diriger.png")
+			b.tooltip_text = "Diriger " + str(Etat.membre(h.membre_id).get("nom", ""))
+			b.pressed.connect(func():
+				fermer_taches()
+				partie.selectionner(h)
+				maj_tribu())
+		else:
+			var t: Dictionary = choix[k - 1]
+			b.icon = Donnees.texture(t["icone"])
+			b.tooltip_text = str(t.get("nom", t["id"]))
+			if t["id"] == actuelle:
+				b.modulate = Donnees.couleur("sable_3").lightened(0.3)
+				b.add_theme_stylebox_override("normal", _theme.get_stylebox("pressed", "Button"))
+			b.pressed.connect(func():
+				fermer_taches()
+				h.confier(t["id"]))
+		_anneau.add_child(b)
+	_suivre_anneau()
+
+
+func fermer_taches() -> void:
+	if _anneau:
+		_anneau.queue_free()
+	_anneau = null
+	_anneau_de = null
+
+
+func _suivre_anneau() -> void:
+	if _anneau == null:
+		return
+	if not is_instance_valid(_anneau_de) or _panneau != null:
+		fermer_taches()
+		return
+	var ecran: Vector2 = _anneau_de.get_global_transform_with_canvas().origin
+	_anneau.position = (ecran / scale - Vector2(0, 14)).round()
 
 
 func ouvrir_fiche(id: String) -> void:

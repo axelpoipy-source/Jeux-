@@ -27,6 +27,7 @@ var _largeur := 16.0
 var index := 0                # pour la géologie (scripts/minage.gd)
 var gisement: Dictionary = {}
 var minage_reste: Dictionary = {}
+var chantier: Dictionary = {}   # chantier du camp : {"recette": id, "fait": gestes déjà faits}
 
 
 func configurer(d: Dictionary, c: String, pos: Vector2, k: Node) -> void:
@@ -92,6 +93,10 @@ func rect_clic() -> Rect2:
 func verifier() -> Dictionary:
 	if epuise:
 		return {"ok": restes > 0, "raison": ""}
+	if def.get("action", "") == "batir":
+		return {"ok": not chantier.is_empty(), "raison": ""}
+	if _camp().has("transformations"):
+		return _verifier_poste()
 	if def.has("minage"):
 		var vm := Minage.verifier(self)
 		if not vm["ok"]:
@@ -117,6 +122,40 @@ func verifier() -> Dictionary:
 	if not Etat.possede(cout):
 		return {"ok": false, "raison": "Il manque : " + Etat.manquants(cout)}
 	return {"ok": true, "raison": ""}
+
+
+## Bloc « camp » de l'objet (bâtiment du campement), ou {}.
+func _camp() -> Dictionary:
+	var c = def.get("camp")
+	return c if c is Dictionary else {}
+
+
+## Poste de travail du camp (foyer, séchoir, four…) : la saison convient et une transformation est
+## possible avec le stock.
+func _verifier_poste() -> Dictionary:
+	var c: Dictionary = def["camp"]
+	if c.has("saisons") and not (Etat.saison().get("id", "") in c["saisons"]):
+		return {"ok": false, "raison": "Pas en cette saison."}
+	var manque := {}
+	for t in c["transformations"]:
+		if Etat.possede(t.get("entree", {})):
+			return {"ok": true, "raison": ""}
+		if manque.is_empty():
+			manque = t.get("entree", {})
+	return {"ok": false, "raison": "Il manque : " + Etat.manquants(manque)}
+
+
+## Un geste au poste : la première transformation possible (entrée du stock -> sortie au stock).
+func _travailler() -> void:
+	for t in def["camp"]["transformations"]:
+		if Etat.possede(t.get("entree", {})):
+			Etat.retirer(t.get("entree", {}))
+			Etat.ajouter(t.get("sortie", {}))
+			Etat.dire("+ " + Donnees.texte_cout(t.get("sortie", {})))
+			Etat.essayer("fait:travailler")
+			if t.has("evenement"):
+				Etat.signaler(t["evenement"])
+			return
 
 
 func duree_usage() -> float:
@@ -147,6 +186,16 @@ func agir(acteur_id: int) -> void:
 		restes -= 1
 		if restes <= 0:
 			self.selectionne = false
+		return
+	if def.get("action", "") == "batir":
+		carte.camp.avancer(self)
+		return
+	if def.get("action", "") == "examiner":
+		Etat.dire(str(def.get("description", "")))
+		Etat.essayer("fait:examiner")
+		return
+	if _camp().has("transformations"):
+		_travailler()
 		return
 	Etat.retirer(def.get("cout", {}))
 	var recolte := _recolte()
@@ -457,6 +506,13 @@ func _draw() -> void:
 		var ang := TAU * k / 16.0
 		pts.append(Vector2(round(cos(ang) * l), round(sin(ang) * hh - 1)))
 	draw_colored_polygon(pts, ombre)
+	if not chantier.is_empty() and carte and carte.camp:
+		# avancement du chantier : une barre de cuir sous le bâtiment, et l'icône de ce qu'il deviendra
+		var r: Dictionary = carte.camp.recette(chantier.get("recette", ""))
+		var total := maxi(1, int(r.get("chantier", {}).get("gestes", 1)))
+		var f := float(chantier.get("fait", 0)) / total
+		draw_rect(Rect2(-12, 4, 24, 3), Donnees.couleur("terre_1"))
+		draw_rect(Rect2(-11, 5, round(22 * f), 1), Donnees.couleur("sable_3"))
 	if selectionne:
 		var c := Donnees.couleur("sable_3")
 		for k in 16:
@@ -484,7 +540,10 @@ func _creer_lumiere(l: Dictionary) -> void:
 
 
 func vers_dict() -> Dictionary:
-	return {"usages": usages, "epuise": epuise, "repousse": repousse_restante, "restes": restes, "vie": vie}
+	var d := {"usages": usages, "epuise": epuise, "repousse": repousse_restante, "restes": restes, "vie": vie}
+	if not chantier.is_empty():
+		d["chantier"] = chantier.duplicate()
+	return d
 
 
 func depuis_dict(d: Dictionary) -> void:
@@ -492,6 +551,7 @@ func depuis_dict(d: Dictionary) -> void:
 	repousse_restante = float(d.get("repousse", 0.0))
 	restes = int(d.get("restes", 0))
 	vie = float(d.get("vie", vie))
+	chantier = d.get("chantier", {}).duplicate()
 	_revoir_traitement()
 	if d.get("epuise", false):
 		epuise = true

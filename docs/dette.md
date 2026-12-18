@@ -72,3 +72,21 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 - La géologie du minage (filons) se lit encore selon la seule abscisse x de la roche.
 - Collisions simples : un disque aplati au pied des arbres et rochers, l'eau d'après les quatre coins de la case lissés (à quelques pixels près du bord dessiné). Le personnage glisse le long des obstacles mais ne cherche pas de chemin : toucher un point derrière une forêt dense peut l'arrêter contre un tronc.
 - La température et l'humidité changent sur quelques kilomètres : désert et toundra peuvent se trouver à une heure de marche l'un de l'autre. À régler en jouant (`data/carte/generation.json`, fréquences des bruits).
+
+## Campement et tâches des villageois (18/12, carte vue de dessus)
+- Les villageois ne cherchent pas de chemin : coincés contre un tronc ou l'eau, ils oublient leur cible 40 s et en prennent une autre. Une tâche sans cible atteignable (pas de branches, pas d'outil pour abattre) les laisse flâner autour du feu.
+- La récolte d'un villageois entre directement dans le stock commun ; le retour au feu toutes les 4 récoltes est une mise en scène (pas de charge portée ni de limite de sac).
+- Les outils sont ceux du stock pour toute la tribu (pas d'outil par villageois) : un seul biface suffit pour que tous abattent.
+- Les gestes des villageois reprennent l'animation de leur feuille de profil (pas de geste dédié au bâtir, au tannage, au tissage).
+- Vivres périssables : un quart se perd chaque nuit, seulement une fois le feu de la tribu allumé. La viande cuite et le poisson grillé ne se gâtent pas encore.
+- Bâtiments dessinés par procédé (`outils/assets_camp.py`), une seule image chacun (le foyer de pierres a 3 images de flammes) ; pas d'intérieur où entrer, pas de version décorative désaturée.
+- Le champ produit à chaque geste en saison chaude, sans semis ni récolte distincts ; l'enclos ne montre pas de bêtes qui bougent.
+- Le sanctuaire (âge du bronze) attend que l'Antiquité soit ouverte ; le four de fondeur donne du cuivre mais rien ne s'en sert encore.
+- Le placement refuse tout chevauchement de dessins avec un bâtiment, un arbre ou un rocher : en forêt dense, il faut chercher une clairière (pas encore d'abattage automatique pour faire place).
+
+## Cohérence d'ensemble (audit du 18/12)
+- Vue de dessus : pêche, nasse, radeau, pirogue, pont et peinture pariétale ne peuvent pas encore être maîtrisés (pas de poissons, de grottes ni d'événement « bord d'eau » sur la carte), et le filon de cuivre du pont vers le bronze n'y est pas (flancs de montagne écartés). La règle des époques exige donc la moitié d'une époque, pas plus, tant que ces lieux manquent.
+- Le radeau, la pirogue et la malachite n'ont pas encore d'usage (navigation et bronze à venir). Le pot sert de creuset au four de fondeur, mais pas encore à stocker l'eau ou à cuire une bouillie.
+- Les clés « debloque » des savoirs sont pour la plupart de simples libellés : seules « abattre », « chasser » et « chasse_distance » sont lues par le jeu ; les recettes sont liées à leur savoir par « requiert ».
+- Le lion des cavernes vit aussi en savane (c'était un félin des steppes froides d'Eurasie) : à remplacer par un lion de savane quand il aura son dessin.
+- `docs/arbre-prehistoire.md` : rites funéraires prévus mais absents des données.

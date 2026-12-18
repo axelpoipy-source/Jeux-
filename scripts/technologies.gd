@@ -60,10 +60,43 @@ func peut_apprendre(id: String) -> Dictionary:
 	for p in t.get("prerequis", []):
 		if etat(p) != MAITRISEE:
 			return {"ok": false, "raison": "Il faut d'abord maîtriser : " + Donnees.technologies_par_id[p]["nom"]}
+	var ep := epoque_ouverte(id)
+	if not ep["ok"]:
+		return ep
 	var cout: Dictionary = t["apprentissage"].get("cout", {})
 	if not Etat.possede(cout):
 		return {"ok": false, "raison": "Il manque : " + Etat.manquants(cout)}
 	return {"ok": true, "raison": ""}
+
+
+## Époque d'un savoir : rang dans data/technologies/branches.json « epoques », d'après sa date.
+func epoque(id: String) -> int:
+	var ans := float(Donnees.technologies_par_id[id].get("il_y_a_ans", 0))
+	var rang := 0
+	var liste: Array = Donnees.epoques.get("liste", [])
+	for i in liste.size():
+		if ans <= float(liste[i]["depuis_ans"]):
+			rang = i
+	return rang
+
+
+## On ne brûle pas les étapes : l'époque précédente doit être maîtrisée à la part voulue.
+func epoque_ouverte(id: String) -> Dictionary:
+	var rang := epoque(id)
+	var liste: Array = Donnees.epoques.get("liste", [])
+	if rang == 0 or liste.is_empty():
+		return {"ok": true, "raison": ""}
+	var total := 0
+	var faits := 0
+	for t in Donnees.technologies:
+		if epoque(t["id"]) == rang - 1:
+			total += 1
+			if etat(t["id"]) == MAITRISEE:
+				faits += 1
+	var requis := ceili(float(Donnees.epoques.get("part_requise", 0.5)) * total)
+	if faits >= requis:
+		return {"ok": true, "raison": ""}
+	return {"ok": false, "raison": "Trop tôt : maîtrise d'abord %d savoir(s) de plus du %s." % [requis - faits, liste[rang - 1]["nom"]]}
 
 
 func commencer(id: String) -> bool:

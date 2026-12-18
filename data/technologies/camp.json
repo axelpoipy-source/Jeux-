@@ -1,0 +1,506 @@
+{
+  "note": "Savoirs du campement (demande d'Axel du 18/12 : chaque bâtiment du camp passe par l'arbre, à sa date réelle). Ils débloquent les bâtiments de data/recettes/camp.json. Dates : docs/chronologie.md et fiches.",
+  "technologies": [
+    {
+      "id": "hutte_herbes",
+      "nom": "Hutte d'herbes",
+      "age": "prehistoire",
+      "branche": "habitat",
+      "etats": [
+        "cachee",
+        "eclairee",
+        "en_apprentissage",
+        "maitrisee"
+      ],
+      "eclairee_par": [
+        "manque_logement"
+      ],
+      "message_eclairement": "Tout le monde ne tient pas sous le même toit... Des herbes liées en bottes sur des perches couvriraient vite une hutte de plus.",
+      "prerequis": [
+        "abri_branches",
+        "cordes_fibres"
+      ],
+      "apprentissage": {
+        "cout": {
+          "herbes": 4
+        },
+        "temps_chercheur": 60,
+        "objectifs": [
+          {
+            "id": "hutte_herbes_construite",
+            "libelle": "Bâtir une hutte d'herbes",
+            "evenement": "hutte_herbes_construite",
+            "quantite": 1
+          }
+        ]
+      },
+      "effets": {
+        "debloque": [
+          "hutte_herbes"
+        ],
+        "modificateurs": {}
+      },
+      "fiche_savoir": "fiches/hutte_herbes.md",
+      "il_y_a_ans": 23000
+    },
+    {
+      "id": "fosse_stockage",
+      "nom": "Fosse de réserve",
+      "age": "prehistoire",
+      "branche": "habitat",
+      "etats": [
+        "cachee",
+        "eclairee",
+        "en_apprentissage",
+        "maitrisee"
+      ],
+      "eclairee_par": [
+        "nourriture_perdue"
+      ],
+      "message_eclairement": "La viande a tourné pendant la nuit. Dans un trou frais, couvert de pierres et de branches, elle tiendrait plus longtemps...",
+      "prerequis": [
+        "abri_branches"
+      ],
+      "apprentissage": {
+        "cout": {
+          "bois": 2
+        },
+        "temps_chercheur": 60,
+        "objectifs": [
+          {
+            "id": "fosse_reserve_construite",
+            "libelle": "Creuser une fosse de réserve",
+            "evenement": "fosse_reserve_construite",
+            "quantite": 1
+          }
+        ]
+      },
+      "effets": {
+        "debloque": [
+          "fosse_reserve"
+        ],
+        "modificateurs": {}
+      },
+      "fiche_savoir": "fiches/fosse_stockage.md",
+      "il_y_a_ans": 15000
+    },
+    {
+      "id": "hutte_mammouth",
+      "nom": "Hutte en os de mammouth",
+      "age": "prehistoire",
+      "branche": "habitat",
+      "etats": [
+        "cachee",
+        "eclairee",
+        "en_apprentissage",
+        "maitrisee"
+      ],
+      "eclairee_par": [
+        "gros_gibier_chasse"
+      ],
+      "message_eclairement": "Ces os immenses ne pourrissent pas et ne brûlent pas. Emboîtés en cercle, ils feraient des murs que rien ne renverse...",
+      "prerequis": [
+        "abri_construit"
+      ],
+      "apprentissage": {
+        "cout": {
+          "os": 3
+        },
+        "temps_chercheur": 90,
+        "objectifs": [
+          {
+            "id": "hutte_mammouth_construite",
+            "libelle": "Monter une hutte en os",
+            "evenement": "hutte_mammouth_construite",
+            "quantite": 1
+          }
+        ]
+      },
+      "effets": {
+        "debloque": [
+          "hutte_mammouth"
+        ],
+        "modificateurs": {}
+      },
+      "fiche_savoir": "fiches/hutte_mammouth.md",
+      "il_y_a_ans": 15000
+    },
+    {
+      "id": "nasse",
+      "nom": "Nasse et barrage à poissons",
+      "age": "prehistoire",
+      "branche": "chasse",
+      "etats": [
+        "cachee",
+        "eclairee",
+        "en_apprentissage",
+        "maitrisee"
+      ],
+      "eclairee_par": [
+        "poisson_peche"
+      ],
+      "message_eclairement": "Les poissons remontent toujours par le même passage. Un panier ouvert d'un côté, posé là, les attraperait à notre place...",
+      "prerequis": [
+        "vannerie",
+        "peche"
+      ],
+      "apprentissage": {
+        "cout": {
+          "fibres": 3
+        },
+        "temps_chercheur": 90,
+        "objectifs": [
+          {
+            "id": "nasse_construite",
+            "libelle": "Poser une nasse dans l'eau",
+            "evenement": "nasse_construite",
+            "quantite": 1
+          }
+        ]
+      },
+      "effets": {
+        "debloque": [
+          "nasse",
+          "fumoir"
+        ],
+        "modificateurs": {}
+      },
+      "fiche_savoir": "fiches/nasse.md",
+      "il_y_a_ans": 9000
+    },
+    {
+      "id": "agriculture",
+      "nom": "Agriculture",
+      "age": "prehistoire",
+      "branche": "agriculture",
+      "etats": [
+        "cachee",
+        "eclairee",
+        "en_apprentissage",
+        "maitrisee"
+      ],
+      "eclairee_par": [
+        "cereales_cueillies"
+      ],
+      "message_eclairement": "Les grains tombés l'an dernier près du camp ont germé. Et si on les semait exprès ?",
+      "prerequis": [
+        "moisson_sauvage"
+      ],
+      "apprentissage": {
+        "cout": {
+          "cereales": 4
+        },
+        "temps_chercheur": 120,
+        "objectifs": [
+          {
+            "id": "champ_construit",
+            "libelle": "Semer un premier champ",
+            "evenement": "champ_construit",
+            "quantite": 1
+          }
+        ]
+      },
+      "effets": {
+        "debloque": [
+          "champ"
+        ],
+        "modificateurs": {}
+      },
+      "fiche_savoir": "fiches/agriculture.md",
+      "il_y_a_ans": 11500
+    },
+    {
+      "id": "grenier",
+      "nom": "Grenier",
+      "age": "prehistoire",
+      "branche": "agriculture",
+      "etats": [
+        "cachee",
+        "eclairee",
+        "en_apprentissage",
+        "maitrisee"
+      ],
+      "eclairee_par": [
+        "nourriture_perdue",
+        "cereales_cueillies"
+      ],
+      "message_eclairement": "Les souris ont trouvé les grains. Sur un plancher surélevé, à l'abri, ils seraient hors d'atteinte...",
+      "prerequis": [
+        "moisson_sauvage"
+      ],
+      "apprentissage": {
+        "cout": {
+          "bois": 3
+        },
+        "temps_chercheur": 90,
+        "objectifs": [
+          {
+            "id": "grenier_construit",
+            "libelle": "Bâtir un grenier",
+            "evenement": "grenier_construit",
+            "quantite": 1
+          }
+        ]
+      },
+      "effets": {
+        "debloque": [
+          "grenier"
+        ],
+        "modificateurs": {}
+      },
+      "fiche_savoir": "fiches/grenier.md",
+      "il_y_a_ans": 11300
+    },
+    {
+      "id": "puits",
+      "nom": "Puits",
+      "age": "prehistoire",
+      "branche": "habitat",
+      "etats": [
+        "cachee",
+        "eclairee",
+        "en_apprentissage",
+        "maitrisee"
+      ],
+      "eclairee_par": [
+        "eau_lointaine",
+        "maison_construite"
+      ],
+      "message_eclairement": "La rivière est loin pour porter l'eau chaque jour. Sous nos pieds, la terre humide cache peut-être de l'eau...",
+      "prerequis": [
+        "agriculture"
+      ],
+      "apprentissage": {
+        "cout": {
+          "pierre": 3
+        },
+        "temps_chercheur": 120,
+        "objectifs": [
+          {
+            "id": "puits_construit",
+            "libelle": "Creuser un puits",
+            "evenement": "puits_construit",
+            "quantite": 1
+          }
+        ]
+      },
+      "effets": {
+        "debloque": [
+          "puits"
+        ],
+        "modificateurs": {}
+      },
+      "fiche_savoir": "fiches/puits.md",
+      "il_y_a_ans": 10500
+    },
+    {
+      "id": "elevage",
+      "nom": "Élevage",
+      "age": "prehistoire",
+      "branche": "agriculture",
+      "etats": [
+        "cachee",
+        "eclairee",
+        "en_apprentissage",
+        "maitrisee"
+      ],
+      "eclairee_par": [
+        "gibier_chasse",
+        "gros_gibier_chasse"
+      ],
+      "message_eclairement": "Ce jeune animal ne fuit plus quand on lui tend du grain. Gardé dans un enclos, il ne serait plus à chasser...",
+      "prerequis": [
+        "agriculture"
+      ],
+      "apprentissage": {
+        "cout": {
+          "cereales": 4
+        },
+        "temps_chercheur": 120,
+        "objectifs": [
+          {
+            "id": "enclos_construit",
+            "libelle": "Bâtir un enclos",
+            "evenement": "enclos_construit",
+            "quantite": 1
+          }
+        ]
+      },
+      "effets": {
+        "debloque": [
+          "enclos"
+        ],
+        "modificateurs": {}
+      },
+      "fiche_savoir": "fiches/elevage.md",
+      "il_y_a_ans": 10500
+    },
+    {
+      "id": "tissage",
+      "nom": "Tissage",
+      "age": "prehistoire",
+      "branche": "vetements",
+      "etats": [
+        "cachee",
+        "eclairee",
+        "en_apprentissage",
+        "maitrisee"
+      ],
+      "eclairee_par": [
+        "cordelette_tressee"
+      ],
+      "message_eclairement": "Des fils croisés à angle droit, serrés les uns contre les autres, feraient une étoffe souple et légère...",
+      "prerequis": [
+        "cordes_fibres",
+        "agriculture"
+      ],
+      "apprentissage": {
+        "cout": {
+          "fibres": 4
+        },
+        "temps_chercheur": 120,
+        "objectifs": [
+          {
+            "id": "metier_construit",
+            "libelle": "Monter un métier à tisser",
+            "evenement": "metier_construit",
+            "quantite": 1
+          }
+        ]
+      },
+      "effets": {
+        "debloque": [
+          "metier_tisser"
+        ],
+        "modificateurs": {}
+      },
+      "fiche_savoir": "fiches/tissage.md",
+      "il_y_a_ans": 9000
+    },
+    {
+      "id": "palissade",
+      "nom": "Palissade",
+      "age": "prehistoire",
+      "branche": "habitat",
+      "etats": [
+        "cachee",
+        "eclairee",
+        "en_apprentissage",
+        "maitrisee"
+      ],
+      "eclairee_par": [
+        "maison_construite"
+      ],
+      "message_eclairement": "Les maisons sont là pour durer. Une rangée de pieux tout autour garderait les bêtes et les étrangers dehors la nuit...",
+      "prerequis": [
+        "maison_torchis"
+      ],
+      "apprentissage": {
+        "cout": {
+          "bois": 6
+        },
+        "temps_chercheur": 120,
+        "objectifs": [
+          {
+            "id": "palissade_construite",
+            "libelle": "Planter une palissade",
+            "evenement": "palissade_construite",
+            "quantite": 1
+          }
+        ]
+      },
+      "effets": {
+        "debloque": [
+          "palissade"
+        ],
+        "modificateurs": {}
+      },
+      "fiche_savoir": "fiches/palissade.md",
+      "il_y_a_ans": 7000
+    },
+    {
+      "id": "megalithes",
+      "nom": "Mégalithes",
+      "age": "prehistoire",
+      "branche": "art",
+      "etats": [
+        "cachee",
+        "eclairee",
+        "en_apprentissage",
+        "maitrisee"
+      ],
+      "eclairee_par": [
+        "tribu_nombreuse"
+      ],
+      "message_eclairement": "La tribu est nombreuse maintenant. Ensemble, nous pourrions dresser une pierre si grande qu'on la verrait de loin, pour toujours...",
+      "prerequis": [
+        "maison_torchis",
+        "pierre_polie"
+      ],
+      "apprentissage": {
+        "cout": {
+          "pierre": 6
+        },
+        "temps_chercheur": 150,
+        "objectifs": [
+          {
+            "id": "menhir_construit",
+            "libelle": "Dresser un menhir",
+            "evenement": "menhir_construit",
+            "quantite": 1
+          }
+        ]
+      },
+      "effets": {
+        "debloque": [
+          "menhir"
+        ],
+        "modificateurs": {}
+      },
+      "fiche_savoir": "fiches/megalithes.md",
+      "il_y_a_ans": 6500
+    },
+    {
+      "id": "fonte_cuivre",
+      "nom": "Fonte du cuivre",
+      "age": "prehistoire",
+      "branche": "feu",
+      "etats": [
+        "cachee",
+        "eclairee",
+        "en_apprentissage",
+        "maitrisee"
+      ],
+      "eclairee_par": [
+        "extrait_malachite"
+      ],
+      "message_eclairement": "Cette pierre verte, chauffée bien plus fort qu'un feu de camp, laisserait couler un métal rouge...",
+      "prerequis": [
+        "poterie"
+      ],
+      "apprentissage": {
+        "cout": {
+          "malachite": 1,
+          "bois": 4
+        },
+        "temps_chercheur": 150,
+        "objectifs": [
+          {
+            "id": "four_fondeur_construit",
+            "libelle": "Bâtir un four de fondeur",
+            "evenement": "four_fondeur_construit",
+            "quantite": 1
+          }
+        ]
+      },
+      "effets": {
+        "debloque": [
+          "four_fondeur"
+        ],
+        "modificateurs": {}
+      },
+      "fiche_savoir": "fiches/fonte_cuivre.md",
+      "il_y_a_ans": 7000
+    }
+  ]
+}

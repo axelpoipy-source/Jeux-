@@ -28,6 +28,13 @@
       },
       "place_objet": "feu_camp",
       "duree": 3.0,
+      "requiert": {
+        "technologie": "taille_silex",
+        "etats": [
+          "en_apprentissage",
+          "maitrisee"
+        ]
+      },
       "evenement": "feu_allume"
     },
     {
@@ -71,6 +78,13 @@
         "viande_cuite": 1
       },
       "duree": 3.0,
+      "requiert": {
+        "technologie": "maitrise_feu",
+        "etats": [
+          "en_apprentissage",
+          "maitrisee"
+        ]
+      },
       "pres_de": "feu_camp",
       "evenement": "repas_cuisine"
     },
@@ -164,6 +178,13 @@
         "poisson_grille": 1
       },
       "duree": 3.0,
+      "requiert": {
+        "technologie": "maitrise_feu",
+        "etats": [
+          "en_apprentissage",
+          "maitrisee"
+        ]
+      },
       "pres_de": "feu_camp",
       "evenement": "repas_cuisine"
     },

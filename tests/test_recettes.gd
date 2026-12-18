@@ -55,6 +55,10 @@ func _jouer() -> void:
 	E.recette_decouverte.connect(func(id): notees.append(id))
 	verifier(p.combiner({"bois": 1, "peau": 1})["resultat"] == "rate", "mauvaise combinaison : rien ne se passe")
 	verifier(E.quantite("bois") == 5 and E.quantite("peau") == 1, "… et les ressources restent au joueur")
+	verifier(p.combiner({"bois": 3, "silex": 1})["resultat"] == "rate", "sans savoir, pas de feu (tout passe par l'arbre)")
+	verifier(E.quantite("bois") == 5, "… rien n'est consommé")
+	T.etats["taille_silex"]["etat"] = "en_apprentissage"
+	T.etats["maitrise_feu"]["etat"] = "en_apprentissage"
 	verifier(p.combiner({"bois": 2, "silex": 1})["resultat"] == "proche", "bonnes ressources, mauvaises quantités : indice")
 	verifier(p.combiner({"bois": 9, "silex": 1})["resultat"] == "manque", "on ne pose pas ce qu'on n'a pas")
 	var r: Dictionary = p.combiner({"bois": 3, "silex": 1})

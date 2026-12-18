@@ -19,6 +19,7 @@ var technologies: Array = []          # ordre de déclaration
 var technologies_par_id: Dictionary = {}
 var branches: Dictionary = {}
 var ages: Array = []                   # âges du jeu, dans l'ordre (onglets de l'arbre)          # branches de l'arbre des savoirs (data/technologies/branches.json)
+var epoques: Dictionary = {}           # époques de l'arbre (branches.json « epoques ») : on ne brûle pas les étapes
 var segments: Array = []
 var segments_par_id: Dictionary = {}
 var fonds: Dictionary = {}            # ciel, couches, brume
@@ -44,6 +45,7 @@ var meteo: Dictionary = {}          # data/meteo.json
 var saisons: Dictionary = {}        # data/saisons.json       # cycle du jour, lucioles (data/ambiance/)         # effets de la chaleur et du froid sur les besoins
 var minage: Dictionary = {}         # data/minage.json : outils, minerais, procédés du minage
 var inventaire: Dictionary = {}     # data/inventaire.json : sac à dos, emplacements d'outils, ouverture
+var camp: Dictionary = {}           # data/camp.json : campement (tâches, logement, réserves)
 var carte: Dictionary = {}          # data/carte/generation.json : carte vue de dessus (terrains, biomes, peuplement)
 var erreurs: Array = []
 
@@ -80,8 +82,10 @@ func charger() -> void:
 	technologies_par_id.clear()
 	branches.clear()
 	ages.clear()
+	epoques.clear()
 	for d in _lire_dossier("technologies"):
 		branches.merge(d.get("branches", {}))
+		epoques.merge(d.get("epoques", {}))
 		ages.append_array(d.get("ages", []))
 		for t in d.get("technologies", []):
 			technologies.append(t)
@@ -120,6 +124,7 @@ func charger() -> void:
 	minage = _lire(RACINE + "minage.json")
 	inventaire = _lire(RACINE + "inventaire.json")
 	carte = _lire(RACINE + "carte/generation.json")
+	camp = _lire(RACINE + "camp.json")
 	var c := _lire(RACINE + "controles.json")
 	camera = c.get("camera", {})
 	toucher = c.get("toucher", {})

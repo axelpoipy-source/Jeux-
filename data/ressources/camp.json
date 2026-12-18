@@ -1,0 +1,17 @@
+{
+  "ressources": {
+    "poisson_fume": {
+      "nom": "poisson fumé",
+      "icone": "ui/ressources/poisson_fume.png",
+      "aliment": {
+        "nourriture": 24
+      },
+      "description": "Poisson fendu et fumé au-dessus d'un feu couvant : il se garde des semaines."
+    },
+    "cuivre": {
+      "nom": "cuivre",
+      "icone": "ui/ressources/cuivre.png",
+      "description": "Galette de cuivre tirée de la malachite fondue : le premier métal."
+    }
+  }
+}
