@@ -32,6 +32,10 @@
         {
           "categorie": "arbre",
           "poids": 3
+        },
+        {
+          "id": "os_sol",
+          "poids": 1
         }
       ],
       "chance": 0.6
@@ -63,6 +67,10 @@
         {
           "categorie": "arbre",
           "poids": 3
+        },
+        {
+          "id": "os_sol",
+          "poids": 1
         }
       ],
       "chance": 0.6
@@ -197,6 +205,10 @@
         {
           "categorie": "arbre",
           "poids": 2
+        },
+        {
+          "id": "os_sol",
+          "poids": 1
         }
       ]
     },
@@ -996,6 +1008,10 @@
         {
           "categorie": "fruitier",
           "poids": 1
+        },
+        {
+          "id": "os_sol",
+          "poids": 1
         }
       ],
       "commentaire": "Ressources de base, plantes du biome.",
@@ -1066,6 +1082,10 @@
         {
           "categorie": "baies",
           "poids": 2
+        },
+        {
+          "id": "os_sol",
+          "poids": 1
         }
       ],
       "commentaire": "Ressources de base, plantes du biome.",

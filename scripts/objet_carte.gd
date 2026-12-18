@@ -51,7 +51,7 @@ func configurer(d: Dictionary, c: String, pos: Vector2, k: Node) -> void:
 		# les variantes d'une même espèce se tournent au hasard, pour la diversité
 		if def.has("comportement") or _rng.randf() < 0.5:
 			sprite.flip_h = _rng.randf() < 0.5
-		sprite.frame = _rng.randi_range(0, maxi(0, sprite.sprite_frames.get_frame_count(sprite.animation) - 1))
+		_desynchroniser()
 	var solides: Dictionary = Donnees.carte.get("peuplement", {}).get("solides", {})
 	for cle_s in [def.get("categorie", ""), def.get("id", "")]:
 		if solides.has(cle_s):
@@ -487,11 +487,22 @@ func _pas(dir: Vector2, longueur: float) -> bool:
 	return false
 
 
+## Chaque bête (chaque plante animée) part d'une image au hasard et à sa propre cadence : une
+## harde ne broute pas d'un même mouvement (demande d'Axel du 18/12).
+func _desynchroniser() -> void:
+	var n := sprite.sprite_frames.get_frame_count(sprite.animation)
+	sprite.frame = _rng.randi_range(0, maxi(0, n - 1))
+	sprite.frame_progress = _rng.randf()
+	var ec: Array = Donnees.carte.get("cadence_animations", [0.75, 1.25])
+	sprite.speed_scale = _rng.randf_range(float(ec[0]), float(ec[1]))
+
+
 func _animer(anim: String, dx: float) -> void:
 	if not sprite.sprite_frames.has_animation(anim):
 		anim = "marche" if anim == "fuite" and sprite.sprite_frames.has_animation("marche") else sprite.sprite_frames.get_animation_names()[0]
 	if sprite.animation != anim:
 		sprite.play(anim)
+		_desynchroniser()
 	if absf(dx) > 0.1:
 		# les feuilles des bêtes regardent vers la droite
 		sprite.flip_h = dx < 0.0

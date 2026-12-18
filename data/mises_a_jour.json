@@ -7,9 +7,9 @@
       "notes": [
         {"icone": "ui/ressources/poisson_cru.png", "texte": "Des poissons nagent dans les rivières, les lacs et la mer : harponne-les depuis la berge."},
         {"icone": "ui/ressources/ocre.png", "texte": "Des grottes s'ouvrent dans les collines et la montagne : explore-les, peins leurs parois."},
-        {"icone": "ui/ressources/bois.png", "texte": "Jette un pont de rondins sur un grand fleuve pour le traverser."},
-        {"icone": "ui/ressources/radeau.png", "texte": "Avec un radeau, navigue sur les lacs ; avec une pirogue, aussi en mer."},
-        {"icone": "ui/ressources/os.png", "texte": "La tribu honore ses morts sous un tumulus, et un filon de cuivre attend loin du départ."}
+        {"icone": "ui/ressources/radeau.png", "texte": "Jette un pont sur un grand fleuve, navigue en radeau sur les lacs, en pirogue sur la mer."},
+        {"icone": "ui/ressources/malachite.png", "texte": "La tribu honore ses morts sous un tumulus, et un filon de cuivre attend loin du départ."},
+        {"icone": "ui/ressources/os.png", "texte": "Les bêtes d'une harde ne broutent plus en même temps, et les os au sol se ramassent."}
       ]
     },
     {

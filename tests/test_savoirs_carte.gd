@@ -162,6 +162,29 @@ func _process(_delta: float) -> bool:
 		k.suivre(cuivre_pos, true)
 		var fc: Node = k.objet_id_proche("flanc_cuivre", cuivre_pos, 4.0)
 		verifier(fc != null and fc.gisement.get("minerai", "") == "malachite", "le filon porte de la malachite")
+	# --- animaux désynchronisés : une harde ne broute pas d'un même geste
+	k.suivre(depart, true)
+	var images := {}
+	var cadences := {}
+	for o in k._tous():
+		if "troupeau" in o and not o.troupeau.is_empty() and o.sprite:
+			images[o.sprite.frame] = true
+			cadences[snappedf(o.sprite.speed_scale, 0.01)] = true
+	verifier(images.size() > 1 and cadences.size() > 1, "les bêtes d'une harde ne bougent pas en même temps")
+	# --- os au sol, à ramasser
+	var os_vus := 0
+	for my in range(-3, 4):
+		for mx in range(-3, 4):
+			for o in gen.morceau(mx, my)["objets"]:
+				if o["id"] == "os_sol":
+					os_vus += 1
+				verifier(o["id"] != "os_blanchi", "pas d'os décoratif impossible à ramasser") if o["id"] == "os_blanchi" else null
+	verifier(os_vus > 0, "des os au sol autour du départ (%d)" % os_vus)
+	var un_os: Node = k.objet_id_proche("os_sol", depart, 2000.0)
+	if un_os:
+		var avant_os: int = etat.quantite("os")
+		un_os.agir(etat.membres[0]["id"])
+		verifier(etat.quantite("os") == avant_os + 1, "on ramasse l'os")
 	etat.effacer_sauvegarde()
 	print("RÉUSSI" if _ok else "ÉCHOUÉ")
 	quit(0 if _ok else 1)

@@ -13,6 +13,10 @@
     "ride_vie_s": 1.2,
     "ecume_px": 6
   },
+  "cadence_animations": [
+    0.75,
+    1.25
+  ],
   "bords": {
     "note": "Code d'eau (voir CODES_EAU) → type de bord signalé quand un membre bute dessus : « bord_<type> » éclaire pont, radeau ou pirogue (data/technologies/eau.json).",
     "1": "lac",
@@ -294,7 +298,8 @@
       "cascade",
       "source_chaude",
       "heron",
-      "grotte"
+      "grotte",
+      "os_blanchi"
     ],
     "exclus_actions": [
       "effrayer"
@@ -416,5 +421,6 @@
         "degagement_px": 40
       }
     ]
-  }
+  },
+  "note_cadence_animations": "Chaque animation (bête qui broute, plante qui bouge) part d'une image au hasard et joue à une vitesse tirée dans cet intervalle, pour qu'une harde ne bouge pas d'un même geste."
 }
