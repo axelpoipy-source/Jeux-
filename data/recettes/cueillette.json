@@ -1,0 +1,27 @@
+{
+  "_doc": "Recettes liées aux cultures de la cueillette.",
+  "recettes": [
+    {
+      "id": "batir_champ_legumes",
+      "nom": "Semer des lentilles et des pois",
+      "cout": {
+        "legumineuses": 4,
+        "bois": 2
+      },
+      "place_objet": "champ_legumes",
+      "camp": true,
+      "camp_seulement": true,
+      "chantier": {
+        "gestes": 6
+      },
+      "requiert": {
+        "technologie": "legumineuses",
+        "etats": [
+          "en_apprentissage",
+          "maitrisee"
+        ]
+      },
+      "evenement": "champ_legumes_construit"
+    }
+  ]
+}

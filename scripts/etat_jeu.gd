@@ -435,17 +435,27 @@ func _bilan_journalier() -> void:
 	var t := _tribu()
 	var besoin := besoin_nourriture_jour()
 	var mange := 0
-	# on consomme d'abord les aliments les moins nourrissants
+	# repas variés (data/alimentation.json) : on prend un peu de chaque aliment à tour de rôle,
+	# les moins nourrissants d'abord
 	var aliments := []
 	for id in inventaire:
 		var al = Donnees.ressources.get(id, {}).get("aliment")
-		if al != null:
+		if al != null and int(al.get("nourriture", 0)) > 0:
 			aliments.append([int(al.get("nourriture", 0)), id])
 	aliments.sort()
-	for a in aliments:
-		while mange < besoin and quantite(a[1]) > 0:
-			retirer({a[1]: 1})
-			mange += a[0]
+	var sortes := {}
+	var encore := true
+	while mange < besoin and encore:
+		encore = false
+		for a in aliments:
+			if mange >= besoin:
+				break
+			if quantite(a[1]) > 0:
+				retirer({a[1]: 1})
+				mange += a[0]
+				sortes[a[1]] = true
+				encore = true
+	var bonus_varie := bonus_variete(sortes.size())
 	var sat_n: float = 1.0 if besoin == 0 else min(1.0, float(mange) / besoin)
 	_gacher_vivres()
 	var eau_ok := eau_accessible or bool(camp_effets.get("eau_potable", false))
@@ -472,8 +482,11 @@ func _bilan_journalier() -> void:
 		etat_tribu = min(100.0, etat_tribu + float(t["gain_jour_comble"]))
 	else:
 		etat_tribu = max(0.0, etat_tribu - float(t["perte_manque_total"]) * (1.0 - sat))
-	etat_tribu = clampf(etat_tribu + float(camp_effets.get("bonus_etat_jour", 0)), 0.0, 100.0)
-	dernier_bilan = {"jour": jour, "besoin": besoin, "mange": mange, "eau": eau_ok, "etat": etat_tribu, "sans_toit": sans_toit}
+	etat_tribu = clampf(etat_tribu + float(camp_effets.get("bonus_etat_jour", 0)) + bonus_varie, 0.0, 100.0)
+	if bonus_varie > 0.0:
+		signaler(str(Donnees.alimentation.get("variete", {}).get("evenement", "repas_varie")))
+	dernier_bilan = {"jour": jour, "besoin": besoin, "mange": mange, "eau": eau_ok, "etat": etat_tribu,
+		"sans_toit": sans_toit, "sortes": sortes.size(), "bonus_varie": bonus_varie}
 	if etat_tribu <= 0.0 and not membres.is_empty():
 		var faible: Dictionary = membres[0]
 		for m in membres:
@@ -496,9 +509,15 @@ func _gacher_vivres() -> void:
 	if pr.is_empty() or camp_effets.is_empty():
 		return
 	var conserve: Array = camp_effets.get("conserve", [])
+	var gatables: Array = pr.get("ressources", [])
 	var perdu := {}
-	for id in pr.get("ressources", []):
-		if id in conserve:
+	for id in inventaire.keys():
+		# la liste nomme des ressources ou des familles (« baies » : mûres, framboises…)
+		if not (id in gatables or Donnees.famille(id) in gatables):
+			continue
+		if id in conserve or Donnees.famille(id) in conserve:
+			continue
+		if not bool(Donnees.ressources.get(id, {}).get("perissable", true)):
 			continue
 		var n := int(floor(quantite(id) * float(pr.get("perte_jour", 0.25))))
 		if n > 0:
@@ -633,9 +652,19 @@ func quantite(id: String) -> int:
 	return int(inventaire.get(id, 0))
 
 
+## Quantité disponible pour un coût : la ressource elle-même et, si id nomme une famille
+## (« baies »), tous ses membres (mûres, framboises…).
+func disponible(id: String) -> int:
+	var n := quantite(id)
+	for r in inventaire:
+		if r != id and Donnees.famille(r) == id:
+			n += quantite(r)
+	return n
+
+
 func possede(cout: Dictionary) -> bool:
 	for id in cout:
-		if quantite(id) < int(cout[id]):
+		if disponible(id) < int(cout[id]):
 			return false
 	return true
 
@@ -643,16 +672,36 @@ func possede(cout: Dictionary) -> bool:
 func manquants(cout: Dictionary) -> String:
 	var m := {}
 	for id in cout:
-		if quantite(id) < int(cout[id]):
-			m[id] = int(cout[id]) - quantite(id)
+		if disponible(id) < int(cout[id]):
+			m[id] = int(cout[id]) - disponible(id)
 	return Donnees.texte_cout(m)
+
+
+## Ce qu'on prend vraiment au stock pour payer cout : une famille se paie d'abord avec la
+## ressource générique, puis avec ses membres les moins nourrissants.
+func detail_cout(cout: Dictionary) -> Dictionary:
+	var pris := {}
+	for id in cout:
+		var reste := int(cout[id])
+		var membres_f := [[0, id]]
+		for r in inventaire:
+			if r != id and Donnees.famille(r) == id:
+				membres_f.append([1 + int(Donnees.ressources[r].get("aliment", {}).get("nourriture", 0)), r])
+		membres_f.sort()
+		for mf in membres_f:
+			var k := mini(reste, quantite(mf[1]) - int(pris.get(mf[1], 0)))
+			if k > 0:
+				pris[mf[1]] = int(pris.get(mf[1], 0)) + k
+				reste -= k
+	return pris
 
 
 func retirer(cout: Dictionary) -> bool:
 	if not possede(cout):
 		return false
-	for id in cout:
-		inventaire[id] = quantite(id) - int(cout[id])
+	var pris := detail_cout(cout)
+	for id in pris:
+		inventaire[id] = quantite(id) - int(pris[id])
 		if inventaire[id] <= 0:
 			inventaire.erase(id)
 			_retirer_de_l_equipement(id)
@@ -813,21 +862,49 @@ func appliquer_besoins(effet: Dictionary, membre_id: int) -> void:
 	besoins_change.emit()
 
 
-## Le membre mange l'aliment le plus nourrissant du stock. Renvoie le nom mangé ou "".
+## Le membre mange l'aliment le plus nourrissant du stock, en changeant de sorte d'un repas à
+## l'autre quand il le peut : un repas différent du précédent donne en plus le bonus de
+## data/alimentation.json (« variete.bonus_sante »). Renvoie le nom mangé ou "".
 func manger(membre_id: int) -> String:
+	var m := membre(membre_id)
+	var avant: String = str(m.get("dernier_repas", "")) if not m.is_empty() else ""
 	var meilleur := ""
 	var valeur := 0.0
+	var autre := ""
+	var valeur_autre := 0.0
 	for id in inventaire:
 		var al = Donnees.ressources.get(id, {}).get("aliment")
-		if al != null and float(al.get("nourriture", 0)) > valeur:
-			valeur = float(al["nourriture"])
+		if al == null or quantite(id) <= 0:
+			continue
+		var v := float(al.get("nourriture", 0))
+		if v > valeur:
+			valeur = v
 			meilleur = id
+		if id != avant and v > valeur_autre:
+			valeur_autre = v
+			autre = id
 	if meilleur == "":
 		return ""
+	var va: Dictionary = Donnees.alimentation.get("variete", {})
+	# une autre sorte, si elle nourrit au moins la part voulue du meilleur aliment
+	if autre != "" and avant != "" and valeur_autre >= valeur * float(va.get("part_min", 0.5)):
+		meilleur = autre
 	retirer({meilleur: 1})
 	appliquer_besoins(Donnees.ressources[meilleur]["aliment"], membre_id)
+	if not m.is_empty():
+		if avant != "" and meilleur != avant and va.has("bonus_sante"):
+			appliquer_besoins({"sante": float(va["bonus_sante"])}, membre_id)
+		m["dernier_repas"] = meilleur
 	signaler("repas_mange")
 	return Donnees.nom_ressource(meilleur)
+
+
+## Bonus d'état de la tribu pour une journée où elle a mangé n sortes d'aliments.
+func bonus_variete(n: int) -> float:
+	var va: Dictionary = Donnees.alimentation.get("variete", {})
+	if va.is_empty() or n < int(va.get("sortes_min", 3)):
+		return 0.0
+	return minf(float(va.get("bonus_max", 4.0)), float(n - int(va.get("sortes_min", 3)) + 1) * float(va.get("bonus_par_sorte", 1.0)))
 
 
 # ------------------------------------------------------------------ sauvegarde

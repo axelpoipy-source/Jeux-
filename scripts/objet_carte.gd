@@ -541,6 +541,26 @@ func _nager(delta: float) -> void:
 		sprite.flip_h = pas.x < 0.0
 
 
+# ------------------------------------------------------------------ outil requis
+## L'outil qu'il faudrait tenir pour agir sur cet objet quand rien d'utile n'est équipé, ou "" :
+## son icône s'affiche au-dessus de l'objet visé (le plus simple des outils qui conviennent).
+func outil_manquant() -> String:
+	if epuise or not est_interactif():
+		return ""
+	if def.has("minage"):
+		var outils: Array = Donnees.minage.get("outils", [])
+		if Minage.outil().is_empty() and not outils.is_empty():
+			return str(outils[-1]["ressource"])
+		return ""
+	var req: Dictionary = def.get("requiert", {})
+	if req.has("outil") and not Etat.est_equipe(req["outil"]) and Etat.outil_equipe_pour(str(def.get("action", ""))) == "":
+		return str(req["outil"])
+	var go: Dictionary = Donnees.inventaire.get("gestes_outilles", {}).get(str(def.get("action", "")), {})
+	if not go.is_empty() and Etat.outil_equipe_pour(str(def.get("action", ""))) == "":
+		return str(go.get("outil_montre", ""))
+	return ""
+
+
 # ------------------------------------------------------------------ dessin
 func _set_selectionne(v: bool) -> void:
 	selectionne = v
@@ -570,6 +590,8 @@ func _draw() -> void:
 		var f := float(chantier.get("fait", 0)) / total
 		draw_rect(Rect2(-12, 4, 24, 3), Donnees.couleur("terre_1"))
 		draw_rect(Rect2(-11, 5, round(22 * f), 1), Donnees.couleur("sable_3"))
+	if selectionne:
+		_dessiner_outil_manquant()
 	if selectionne:
 		var c := Donnees.couleur("sable_3")
 		for k in 16:
@@ -617,3 +639,30 @@ func depuis_dict(d: Dictionary) -> void:
 			sprite.play(ep["animation_epuise"])
 		else:
 			visible = false
+
+
+## Icône de l'outil requis, sur une pastille de peau, au-dessus de l'objet visé.
+func _dessiner_outil_manquant() -> void:
+	var id := outil_manquant()
+	if id == "":
+		return
+	var chemin := Donnees.icone_ressource(id)
+	if chemin == "":
+		return
+	var tex: Texture2D = Donnees.texture(chemin)
+	if tex == null:
+		return
+	# au-dessus de la partie dessinée de l'image (le cadre a souvent du vide en haut)
+	var haut := -FabriqueSprites.taille(def["sprite"]).y - 14.0
+	var t: Texture2D = sprite.sprite_frames.get_frame_texture(sprite.animation, sprite.frame)
+	if t:
+		var img := t.get_image()
+		if img:
+			var u := img.get_used_rect()
+			var e := float(t.get_height()) / float(img.get_height())
+			haut = -FabriqueSprites.taille(def["sprite"]).y + u.position.y * e - 16.0
+	var fond := Donnees.couleur("terre_1")
+	fond.a = 0.85
+	draw_circle(Vector2(0, haut + 6), 8.0, fond)
+	draw_arc(Vector2(0, haut + 6), 8.0, 0.0, TAU, 20, Donnees.couleur("terre_3"), 1.0)
+	draw_texture_rect(tex, Rect2(-6, haut, 12, 12), false)

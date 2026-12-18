@@ -100,8 +100,28 @@ func _process(_delta: float) -> bool:
 	if k.eau_a(lac) == 1:
 		verifier(not k.libre(lac, 4.0, h), "sans embarcation, le lac arrête la marche")
 		etat.ajouter({"radeau": 1})
-		verifier(k.libre(lac, 4.0, h), "avec un radeau, on navigue sur le lac")
+		verifier(not k.libre(lac, 4.0, h), "un radeau sans pagaie ne quitte pas la rive")
+		k._bords_signales.clear()
+		h.position = rive
+		h._marcher((lac - rive).normalized(), 0.5)
+		verifier(_vus.has("sans_pagaie"), "buter sur l'eau avec un radeau sans pagaie le fait remarquer")
+		var rec := {}
+		for r in donnees.recettes:
+			if r.get("id", "") == "tailler_pagaie":
+				rec = r
+		verifier(rec.get("produit", {}).has("pagaie") and rec.get("requiert", {}).get("technologie", "") == "radeau", "la pagaie se taille avec le savoir du radeau")
+		etat.ajouter({"pagaie": 1})
+		verifier(k.libre(lac, 4.0, h), "avec un radeau et une pagaie, on navigue sur le lac")
 		h.position = lac
+		var d: Node = h.get_node_or_null("DansLEau")
+		verifier(d != null, "le personnage porte son radeau")
+		if d:
+			d._process(0.05)
+			verifier(d.bateau == "radeau", "sur le lac, le personnage est sur son radeau")
+			h._marcher(Vector2.RIGHT, 0.05)
+			verifier(h.sprite.animation == "ramer", "sur le radeau, il avance à genoux en ramant (anim %s)" % h.sprite.animation)
+			verifier(h._nom_repos() == "ramer_repos", "arrêté sur l'eau, il reste à genoux la pagaie en main")
+		etat.retirer({"pagaie": 1})
 	# --- grand fleuve : on jette un pont
 	var fleuve := _chercher(depart, func(q): return k.eau_a(q) == 4, 16.0, 300)
 	verifier(fleuve.x != INF, "un grand fleuve sur la carte")
@@ -176,15 +196,35 @@ func _process(_delta: float) -> bool:
 	for my in range(-3, 4):
 		for mx in range(-3, 4):
 			for o in gen.morceau(mx, my)["objets"]:
-				if o["id"] == "os_sol":
+				if str(o["id"]).begins_with("carcasse"):
 					os_vus += 1
 				verifier(o["id"] != "os_blanchi", "pas d'os décoratif impossible à ramasser") if o["id"] == "os_blanchi" else null
-	verifier(os_vus > 0, "des os au sol autour du départ (%d)" % os_vus)
-	var un_os: Node = k.objet_id_proche("os_sol", depart, 2000.0)
+	verifier(os_vus > 0, "des carcasses de bêtes mortes autour du départ (%d)" % os_vus)
+	var un_os: Node = null
+	for o in k._tous():
+		if "def" in o and o.def.get("categorie", "") == "carcasse":
+			un_os = o
+			break
 	if un_os:
 		var avant_os: int = etat.quantite("os")
 		un_os.agir(etat.membres[0]["id"])
-		verifier(etat.quantite("os") == avant_os + 1, "on ramasse l'os")
+		verifier(etat.quantite("os") > avant_os, "on récupère les os de la carcasse")
+	# --- rochers : tous se cassent ; sans outil, l'icône du percuteur se montre
+	var roc: Node = null
+	for o in k._tous():
+		if "def" in o and o.def.get("categorie", "") == "rocher" and o.def.has("minage"):
+			roc = o
+			break
+	verifier(roc != null and roc.def.get("action", "") == "miner", "les rochers du décor se cassent")
+	if roc:
+		for e in etat.emplacements():
+			etat.equipement[e] = ""
+		verifier(roc.outil_manquant() == "percuteur", "sans outil, le rocher montre le percuteur")
+		etat.ajouter({"percuteur": 1})
+		etat.equiper("percuteur")
+		verifier(roc.outil_manquant() == "", "percuteur en main : plus d'icône")
+		var hc = load("res://scripts/heros_carte.gd")
+		verifier(hc.anim_geste(roc.def) == "miner_percuteur", "on frappe le rocher avec le galet percuteur, pas une pioche")
 	etat.effacer_sauvegarde()
 	print("RÉUSSI" if _ok else "ÉCHOUÉ")
 	quit(0 if _ok else 1)

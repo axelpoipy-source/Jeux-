@@ -1,0 +1,11 @@
+{
+  "note": "Alimentation (demande d'Axel du 18/12 : beaucoup de baies, fruits, légumes et grains différents). Chaque aliment de la cueillette a sa ressource (data/ressources/cueillette.json) avec une « famille » : un coût ou une liste du camp qui nomme la famille (« baies », « cereales », « legumineuses »…) accepte chacun de ses membres. variete (GDD : alimentation variée) : chaque aube, la tribu fixée mange un peu de chaque aliment du stock à tour de rôle ; si elle a mangé au moins sortes_min sortes (GDD : au moins 2 sources par jour), son état gagne bonus_par_sorte par sorte au-delà de sortes_min - 1, plafonné à bonus_max. Avant le feu de la tribu, un repas d'une autre sorte que le précédent donne bonus_sante de santé ; on change de sorte si elle nourrit au moins part_min du meilleur aliment.",
+  "variete": {
+    "sortes_min": 2,
+    "bonus_par_sorte": 1.0,
+    "bonus_max": 5.0,
+    "bonus_sante": 4,
+    "part_min": 0.5,
+    "evenement": "repas_varie"
+  }
+}

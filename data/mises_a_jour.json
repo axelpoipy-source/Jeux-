@@ -2,12 +2,50 @@
   "note": "Notes de mises à jour montrées dans le petit onglet discret (rouleau de peau). La plus récente EN PREMIER. Une entrée par publication : id unique (date + lettre), date lisible, notes courtes pour un joueur (une phrase, sans jargon), chacune avec une icône (chemin sous assets/, 20x20 px fins conseillé). Marche à suivre : CLAUDE.md, section « Notes de mises à jour ».",
   "mises_a_jour": [
     {
-      "id": "2026-12-18e",
+      "id": "2026-12-18h",
       "date": "18 décembre, après-midi",
       "notes": [
         {"icone": "ui/besoin_sommeil.png", "texte": "Nouvelle jauge de sommeil : une journée sans dormir et tu tombes de fatigue, puis ta santé s'use."},
         {"icone": "ui/ressources/feuilles.png", "texte": "Avec 4 feuilles, étends un lit de feuilles et touche-le pour t'y allonger : la jauge se remplit."},
         {"icone": "ui/icone_camp.png", "texte": "Les villageois fatigués vont dormir seuls, au lit le plus proche ou à même le sol."}
+      ]
+    },
+    {
+      "id": "2026-12-18g",
+      "date": "18 décembre, fin de matinée",
+      "notes": [
+        {
+          "icone": "ui/ressources/pagaie.png",
+          "texte": "Il faut une pagaie pour naviguer : taille-la dans du bois avec un éclat, dès que tu sais faire un radeau."
+        },
+        {
+          "icone": "ui/ressources/radeau.png",
+          "texte": "Sur l'eau, ton personnage rame à genoux sur son radeau, et la pagaie fait gicler l'eau."
+        },
+        {
+          "icone": "ui/ressources/pirogue.png",
+          "texte": "Sans pagaie, ton radeau ou ta pirogue reste au bord : le carnet d'astuces te le rappelle."
+        }
+      ]
+    },
+    {
+      "id": "2026-12-18f",
+      "date": "18 décembre, après-midi",
+      "notes": [
+        {"icone": "ui/ressources/mure.png", "texte": "Chaque buisson donne ses baies : mûres, framboises, myrtilles, cassis, airelles… une vingtaine en tout."},
+        {"icone": "ui/ressources/pomme.png", "texte": "Chaque arbre donne ses fruits : pommes, poires, prunes, figues, dattes, noisettes, châtaignes…"},
+        {"icone": "ui/ressources/orge_sauvage.png", "texte": "Céréales, lentilles, racines et légumes sauvages poussent chacun dans son paysage et à sa saison."},
+        {"icone": "ui/ressources/lentille.png", "texte": "Après l'agriculture, sème du blé, de l'orge, puis des lentilles et des pois."},
+        {"icone": "ui/ressources/melon_tsamma.png", "texte": "Varie les repas : ta tribu se porte mieux. Certains fruits désaltèrent, d'autres soignent."}
+      ]
+    },
+    {
+      "id": "2026-12-18e",
+      "date": "18 décembre, début d'après-midi",
+      "notes": [
+        {"icone": "ui/ressources/percuteur.png", "texte": "Tous les rochers se cassent ; sans outil, l'icône du galet percuteur apparaît au-dessus."},
+        {"icone": "ui/ressources/pic_andouiller.png", "texte": "On frappe au galet tenu en main, puis au pic de pierre ou en bois de cerf : plus de pioche."},
+        {"icone": "ui/ressources/os.png", "texte": "Des carcasses de bêtes mortes gisent au sol : récupère leurs os, et le bois des cerfs."}
       ]
     },
     {
@@ -18,7 +56,7 @@
         {"icone": "ui/ressources/ocre.png", "texte": "Des grottes s'ouvrent dans les collines et la montagne : explore-les, peins leurs parois."},
         {"icone": "ui/ressources/radeau.png", "texte": "Jette un pont sur un grand fleuve, navigue en radeau sur les lacs, en pirogue sur la mer."},
         {"icone": "ui/ressources/malachite.png", "texte": "La tribu honore ses morts sous un tumulus, et un filon de cuivre attend loin du départ."},
-        {"icone": "ui/ressources/os.png", "texte": "Les bêtes d'une harde ne broutent plus en même temps, et les os au sol se ramassent."}
+        {"icone": "ui/ressources/os.png", "texte": "Les bêtes d'une harde ne broutent plus en même temps."}
       ]
     },
     {

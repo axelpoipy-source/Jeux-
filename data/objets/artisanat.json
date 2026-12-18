@@ -172,7 +172,8 @@
       "libelle_action": "Récolter les épis",
       "duree_usage": 2.0,
       "ressource": {
-        "cereales": 2
+        "engrain_sauvage": 1,
+        "orge_sauvage": 1
       },
       "evenement": "cereales_cueillies",
       "epuisement": {

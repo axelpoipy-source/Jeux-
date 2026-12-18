@@ -2371,10 +2371,10 @@
     }
    },
    "action": "cueillir",
-   "libelle_action": "Cueillir les fruits du pommier sauvage",
+   "libelle_action": "Cueillir les pommes du pommier sauvage",
    "duree_usage": 2.0,
    "ressource": {
-    "fruits": 1
+    "pomme": 1
    },
    "evenement": "fruits_cueillis",
    "saisons_recolte": [
@@ -2418,10 +2418,10 @@
     }
    },
    "action": "cueillir",
-   "libelle_action": "Cueillir les fruits du pommier sauvage",
+   "libelle_action": "Cueillir les pommes du pommier sauvage",
    "duree_usage": 2.0,
    "ressource": {
-    "fruits": 1
+    "pomme": 1
    },
    "evenement": "fruits_cueillis",
    "saisons_recolte": [
@@ -2466,10 +2466,10 @@
     }
    },
    "action": "cueillir",
-   "libelle_action": "Cueillir les fruits du poirier sauvage",
+   "libelle_action": "Cueillir les poires du poirier sauvage",
    "duree_usage": 2.0,
    "ressource": {
-    "fruits": 1
+    "poire": 1
    },
    "evenement": "fruits_cueillis",
    "saisons_recolte": [
@@ -2514,10 +2514,10 @@
     }
    },
    "action": "cueillir",
-   "libelle_action": "Cueillir les fruits du poirier sauvage",
+   "libelle_action": "Cueillir les poires du poirier sauvage",
    "duree_usage": 2.0,
    "ressource": {
-    "fruits": 1
+    "poire": 1
    },
    "evenement": "fruits_cueillis",
    "saisons_recolte": [
@@ -2563,15 +2563,14 @@
     }
    },
    "action": "cueillir",
-   "libelle_action": "Cueillir les fruits du merisier",
+   "libelle_action": "Cueillir les merises du merisier",
    "duree_usage": 2.0,
    "ressource": {
-    "fruits": 1
+    "merise": 1
    },
    "evenement": "fruits_cueillis",
    "saisons_recolte": [
-    "ete",
-    "automne"
+    "ete"
    ],
    "epuisement": {
     "apres_usages": 4,
@@ -2612,15 +2611,14 @@
     }
    },
    "action": "cueillir",
-   "libelle_action": "Cueillir les fruits du merisier",
+   "libelle_action": "Cueillir les merises du merisier",
    "duree_usage": 2.0,
    "ressource": {
-    "fruits": 1
+    "merise": 1
    },
    "evenement": "fruits_cueillis",
    "saisons_recolte": [
-    "ete",
-    "automne"
+    "ete"
    ],
    "epuisement": {
     "apres_usages": 4,
@@ -2659,10 +2657,10 @@
     }
    },
    "action": "cueillir",
-   "libelle_action": "Cueillir les fruits du prunier sauvage",
+   "libelle_action": "Cueillir les prunes du prunier sauvage",
    "duree_usage": 2.0,
    "ressource": {
-    "fruits": 1
+    "prune": 1
    },
    "evenement": "fruits_cueillis",
    "saisons_recolte": [
@@ -2706,10 +2704,10 @@
     }
    },
    "action": "cueillir",
-   "libelle_action": "Cueillir les fruits du prunier sauvage",
+   "libelle_action": "Cueillir les prunes du prunier sauvage",
    "duree_usage": 2.0,
    "ressource": {
-    "fruits": 1
+    "prune": 1
    },
    "evenement": "fruits_cueillis",
    "saisons_recolte": [
@@ -2756,7 +2754,7 @@
    "libelle_action": "Cueillir les noix du noyer",
    "duree_usage": 2.0,
    "ressource": {
-    "noix": 1
+    "noix_commune": 1
    },
    "evenement": "fruits_cueillis",
    "saisons_recolte": [
@@ -2802,7 +2800,7 @@
    "libelle_action": "Cueillir les noix du noyer",
    "duree_usage": 2.0,
    "ressource": {
-    "noix": 1
+    "noix_commune": 1
    },
    "evenement": "fruits_cueillis",
    "saisons_recolte": [
@@ -2844,10 +2842,10 @@
     }
    },
    "action": "cueillir",
-   "libelle_action": "Cueillir les noix du châtaignier",
+   "libelle_action": "Cueillir les châtaignes du châtaignier",
    "duree_usage": 2.0,
    "ressource": {
-    "noix": 1
+    "chataigne": 1
    },
    "evenement": "fruits_cueillis",
    "saisons_recolte": [
@@ -2889,10 +2887,10 @@
     }
    },
    "action": "cueillir",
-   "libelle_action": "Cueillir les noix du châtaignier",
+   "libelle_action": "Cueillir les châtaignes du châtaignier",
    "duree_usage": 2.0,
    "ressource": {
-    "noix": 1
+    "chataigne": 1
    },
    "evenement": "fruits_cueillis",
    "saisons_recolte": [
@@ -2936,10 +2934,10 @@
     }
    },
    "action": "cueillir",
-   "libelle_action": "Cueillir les noix du noisetier",
+   "libelle_action": "Cueillir les noisettes du noisetier",
    "duree_usage": 2.0,
    "ressource": {
-    "noix": 1
+    "noisette": 1
    },
    "evenement": "fruits_cueillis",
    "saisons_recolte": [
@@ -2983,10 +2981,10 @@
     }
    },
    "action": "cueillir",
-   "libelle_action": "Cueillir les noix du noisetier",
+   "libelle_action": "Cueillir les noisettes du noisetier",
    "duree_usage": 2.0,
    "ressource": {
-    "noix": 1
+    "noisette": 1
    },
    "evenement": "fruits_cueillis",
    "saisons_recolte": [
@@ -3029,10 +3027,10 @@
     }
    },
    "action": "cueillir",
-   "libelle_action": "Cueillir les fruits du figuier",
+   "libelle_action": "Cueillir les figues du figuier",
    "duree_usage": 2.0,
    "ressource": {
-    "fruits": 1
+    "figue": 1
    },
    "evenement": "fruits_cueillis",
    "saisons_recolte": [
@@ -3076,10 +3074,10 @@
     }
    },
    "action": "cueillir",
-   "libelle_action": "Cueillir les fruits du figuier",
+   "libelle_action": "Cueillir les figues du figuier",
    "duree_usage": 2.0,
    "ressource": {
-    "fruits": 1
+    "figue": 1
    },
    "evenement": "fruits_cueillis",
    "saisons_recolte": [
@@ -3098,7 +3096,8 @@
    "categorie": "fruitier",
    "espece": "olivier",
    "biomes": [
-    "collines"
+    "collines",
+    "desert"
    ],
    "plan": "jeu",
    "sprite": {
@@ -3121,15 +3120,15 @@
     }
    },
    "action": "cueillir",
-   "libelle_action": "Cueillir les fruits de l'olivier",
+   "libelle_action": "Cueillir les olives de l'olivier",
    "duree_usage": 2.0,
    "ressource": {
-    "fruits": 1
+    "olive": 1
    },
    "evenement": "fruits_cueillis",
    "saisons_recolte": [
-    "ete",
-    "automne"
+    "automne",
+    "hiver"
    ],
    "epuisement": {
     "apres_usages": 4,
@@ -3143,7 +3142,8 @@
    "categorie": "fruitier",
    "espece": "olivier",
    "biomes": [
-    "collines"
+    "collines",
+    "desert"
    ],
    "plan": "jeu",
    "sprite": {
@@ -3166,15 +3166,15 @@
     }
    },
    "action": "cueillir",
-   "libelle_action": "Cueillir les fruits de l'olivier",
+   "libelle_action": "Cueillir les olives de l'olivier",
    "duree_usage": 2.0,
    "ressource": {
-    "fruits": 1
+    "olive": 1
    },
    "evenement": "fruits_cueillis",
    "saisons_recolte": [
-    "ete",
-    "automne"
+    "automne",
+    "hiver"
    ],
    "epuisement": {
     "apres_usages": 4,
@@ -3214,12 +3214,11 @@
    "libelle_action": "Cueillir les fruits du marula",
    "duree_usage": 2.0,
    "ressource": {
-    "fruits": 1
+    "fruit_marula": 1
    },
    "evenement": "fruits_cueillis",
    "saisons_recolte": [
-    "ete",
-    "automne"
+    "ete"
    ],
    "epuisement": {
     "apres_usages": 4,
@@ -3259,12 +3258,11 @@
    "libelle_action": "Cueillir les fruits du marula",
    "duree_usage": 2.0,
    "ressource": {
-    "fruits": 1
+    "fruit_marula": 1
    },
    "evenement": "fruits_cueillis",
    "saisons_recolte": [
-    "ete",
-    "automne"
+    "ete"
    ],
    "epuisement": {
     "apres_usages": 4,
@@ -3302,14 +3300,13 @@
     }
    },
    "action": "cueillir",
-   "libelle_action": "Cueillir les fruits du jujubier",
+   "libelle_action": "Cueillir les jujubes du jujubier",
    "duree_usage": 2.0,
    "ressource": {
-    "fruits": 1
+    "jujube": 1
    },
    "evenement": "fruits_cueillis",
    "saisons_recolte": [
-    "ete",
     "automne"
    ],
    "epuisement": {
@@ -3348,14 +3345,13 @@
     }
    },
    "action": "cueillir",
-   "libelle_action": "Cueillir les fruits du jujubier",
+   "libelle_action": "Cueillir les jujubes du jujubier",
    "duree_usage": 2.0,
    "ressource": {
-    "fruits": 1
+    "jujube": 1
    },
    "evenement": "fruits_cueillis",
    "saisons_recolte": [
-    "ete",
     "automne"
    ],
    "epuisement": {
@@ -3393,14 +3389,13 @@
     }
    },
    "action": "cueillir",
-   "libelle_action": "Cueillir les fruits du palmier dattier",
+   "libelle_action": "Cueillir les dattes du palmier dattier",
    "duree_usage": 2.0,
    "ressource": {
-    "fruits": 1
+    "datte": 1
    },
    "evenement": "fruits_cueillis",
    "saisons_recolte": [
-    "ete",
     "automne"
    ],
    "epuisement": {
@@ -3438,14 +3433,195 @@
     }
    },
    "action": "cueillir",
-   "libelle_action": "Cueillir les fruits du palmier dattier",
+   "libelle_action": "Cueillir les dattes du palmier dattier",
    "duree_usage": 2.0,
    "ressource": {
-    "fruits": 1
+    "datte": 1
    },
    "evenement": "fruits_cueillis",
    "saisons_recolte": [
-    "ete",
+    "automne"
+   ],
+   "epuisement": {
+    "apres_usages": 4,
+    "repousse_s": 360,
+    "animation_epuise": "cueilli"
+   }
+  },
+  {
+   "id": "pistachier_1",
+   "nom": "pistachier de l'Atlas",
+   "categorie": "fruitier",
+   "espece": "pistachier",
+   "biomes": [
+    "collines",
+    "desert"
+   ],
+   "plan": "jeu",
+   "sprite": {
+    "feuille": "bibliotheque/fruitier/pistachier_1.png",
+    "cadre": [
+     76,
+     64
+    ],
+    "animations": {
+     "boucle": {
+      "ligne": 0,
+      "frames": 2,
+      "fps": 2
+     },
+     "cueilli": {
+      "ligne": 1,
+      "frames": 2,
+      "fps": 2
+     }
+    }
+   },
+   "action": "cueillir",
+   "libelle_action": "Cueillir les pistaches du pistachier de l'Atlas",
+   "duree_usage": 2.0,
+   "ressource": {
+    "pistache": 1
+   },
+   "evenement": "fruits_cueillis",
+   "saisons_recolte": [
+    "automne"
+   ],
+   "epuisement": {
+    "apres_usages": 4,
+    "repousse_s": 360,
+    "animation_epuise": "cueilli"
+   }
+  },
+  {
+   "id": "pistachier_2",
+   "nom": "pistachier de l'Atlas",
+   "categorie": "fruitier",
+   "espece": "pistachier",
+   "biomes": [
+    "collines",
+    "desert"
+   ],
+   "plan": "jeu",
+   "sprite": {
+    "feuille": "bibliotheque/fruitier/pistachier_2.png",
+    "cadre": [
+     68,
+     64
+    ],
+    "animations": {
+     "boucle": {
+      "ligne": 0,
+      "frames": 2,
+      "fps": 2
+     },
+     "cueilli": {
+      "ligne": 1,
+      "frames": 2,
+      "fps": 2
+     }
+    }
+   },
+   "action": "cueillir",
+   "libelle_action": "Cueillir les pistaches du pistachier de l'Atlas",
+   "duree_usage": 2.0,
+   "ressource": {
+    "pistache": 1
+   },
+   "evenement": "fruits_cueillis",
+   "saisons_recolte": [
+    "automne"
+   ],
+   "epuisement": {
+    "apres_usages": 4,
+    "repousse_s": 360,
+    "animation_epuise": "cueilli"
+   }
+  },
+  {
+   "id": "sorbier_1",
+   "nom": "sorbier des oiseleurs",
+   "categorie": "fruitier",
+   "espece": "sorbier",
+   "biomes": [
+    "collines",
+    "foret",
+    "toundra"
+   ],
+   "plan": "jeu",
+   "sprite": {
+    "feuille": "bibliotheque/fruitier/sorbier_1.png",
+    "cadre": [
+     56,
+     72
+    ],
+    "animations": {
+     "boucle": {
+      "ligne": 0,
+      "frames": 2,
+      "fps": 2
+     },
+     "cueilli": {
+      "ligne": 1,
+      "frames": 2,
+      "fps": 2
+     }
+    }
+   },
+   "action": "cueillir",
+   "libelle_action": "Cueillir les sorbes du sorbier des oiseleurs",
+   "duree_usage": 2.0,
+   "ressource": {
+    "sorbe": 1
+   },
+   "evenement": "fruits_cueillis",
+   "saisons_recolte": [
+    "automne"
+   ],
+   "epuisement": {
+    "apres_usages": 4,
+    "repousse_s": 360,
+    "animation_epuise": "cueilli"
+   }
+  },
+  {
+   "id": "sorbier_2",
+   "nom": "sorbier des oiseleurs",
+   "categorie": "fruitier",
+   "espece": "sorbier",
+   "biomes": [
+    "collines",
+    "foret",
+    "toundra"
+   ],
+   "plan": "jeu",
+   "sprite": {
+    "feuille": "bibliotheque/fruitier/sorbier_2.png",
+    "cadre": [
+     48,
+     72
+    ],
+    "animations": {
+     "boucle": {
+      "ligne": 0,
+      "frames": 2,
+      "fps": 2
+     },
+     "cueilli": {
+      "ligne": 1,
+      "frames": 2,
+      "fps": 2
+     }
+    }
+   },
+   "action": "cueillir",
+   "libelle_action": "Cueillir les sorbes du sorbier des oiseleurs",
+   "duree_usage": 2.0,
+   "ressource": {
+    "sorbe": 1
+   },
+   "evenement": "fruits_cueillis",
+   "saisons_recolte": [
     "automne"
    ],
    "epuisement": {
@@ -3486,10 +3662,10 @@
     }
    },
    "action": "cueillir",
-   "libelle_action": "Cueillir les baies du ronce à mûres",
+   "libelle_action": "Cueillir les mûres du ronce à mûres",
    "duree_usage": 1.5,
    "ressource": {
-    "baies": 1
+    "mure": 1
    },
    "evenement": "baies_cueillies",
    "saisons_recolte": [
@@ -3543,10 +3719,10 @@
     }
    },
    "action": "cueillir",
-   "libelle_action": "Cueillir les baies du ronce à mûres",
+   "libelle_action": "Cueillir les mûres du ronce à mûres",
    "duree_usage": 1.5,
    "ressource": {
-    "baies": 1
+    "mure": 1
    },
    "evenement": "baies_cueillies",
    "saisons_recolte": [
@@ -3598,15 +3774,14 @@
     }
    },
    "action": "cueillir",
-   "libelle_action": "Cueillir les baies du framboisier",
+   "libelle_action": "Cueillir les framboises du framboisier",
    "duree_usage": 1.5,
    "ressource": {
-    "baies": 1
+    "framboise": 1
    },
    "evenement": "baies_cueillies",
    "saisons_recolte": [
-    "ete",
-    "automne"
+    "ete"
    ],
    "epuisement": {
     "apres_usages": 3,
@@ -3653,15 +3828,14 @@
     }
    },
    "action": "cueillir",
-   "libelle_action": "Cueillir les baies du framboisier",
+   "libelle_action": "Cueillir les framboises du framboisier",
    "duree_usage": 1.5,
    "ressource": {
-    "baies": 1
+    "framboise": 1
    },
    "evenement": "baies_cueillies",
    "saisons_recolte": [
-    "ete",
-    "automne"
+    "ete"
    ],
    "epuisement": {
     "apres_usages": 3,
@@ -3708,15 +3882,14 @@
     }
    },
    "action": "cueillir",
-   "libelle_action": "Cueillir les baies du myrtillier",
+   "libelle_action": "Cueillir les myrtilles du myrtillier",
    "duree_usage": 1.5,
    "ressource": {
-    "baies": 1
+    "myrtille": 1
    },
    "evenement": "baies_cueillies",
    "saisons_recolte": [
-    "ete",
-    "automne"
+    "ete"
    ],
    "epuisement": {
     "apres_usages": 3,
@@ -3763,15 +3936,14 @@
     }
    },
    "action": "cueillir",
-   "libelle_action": "Cueillir les baies du myrtillier",
+   "libelle_action": "Cueillir les myrtilles du myrtillier",
    "duree_usage": 1.5,
    "ressource": {
-    "baies": 1
+    "myrtille": 1
    },
    "evenement": "baies_cueillies",
    "saisons_recolte": [
-    "ete",
-    "automne"
+    "ete"
    ],
    "epuisement": {
     "apres_usages": 3,
@@ -3820,10 +3992,10 @@
     }
    },
    "action": "cueillir",
-   "libelle_action": "Cueillir les baies du sureau",
+   "libelle_action": "Cueillir les baies de sureau du sureau",
    "duree_usage": 1.5,
    "ressource": {
-    "baies": 1
+    "baie_sureau": 1
    },
    "evenement": "baies_cueillies",
    "saisons_recolte": [
@@ -3877,10 +4049,10 @@
     }
    },
    "action": "cueillir",
-   "libelle_action": "Cueillir les baies du sureau",
+   "libelle_action": "Cueillir les baies de sureau du sureau",
    "duree_usage": 1.5,
    "ressource": {
-    "baies": 1
+    "baie_sureau": 1
    },
    "evenement": "baies_cueillies",
    "saisons_recolte": [
@@ -3934,15 +4106,14 @@
     }
    },
    "action": "cueillir",
-   "libelle_action": "Cueillir les baies du groseillier",
+   "libelle_action": "Cueillir les groseilles du groseillier",
    "duree_usage": 1.5,
    "ressource": {
-    "baies": 1
+    "groseille": 1
    },
    "evenement": "baies_cueillies",
    "saisons_recolte": [
-    "ete",
-    "automne"
+    "ete"
    ],
    "epuisement": {
     "apres_usages": 3,
@@ -3991,15 +4162,14 @@
     }
    },
    "action": "cueillir",
-   "libelle_action": "Cueillir les baies du groseillier",
+   "libelle_action": "Cueillir les groseilles du groseillier",
    "duree_usage": 1.5,
    "ressource": {
-    "baies": 1
+    "groseille": 1
    },
    "evenement": "baies_cueillies",
    "saisons_recolte": [
-    "ete",
-    "automne"
+    "ete"
    ],
    "epuisement": {
     "apres_usages": 3,
@@ -4048,15 +4218,15 @@
     }
    },
    "action": "cueillir",
-   "libelle_action": "Cueillir les baies de l'églantier",
+   "libelle_action": "Cueillir les cynorrhodons de l'églantier",
    "duree_usage": 1.5,
    "ressource": {
-    "baies": 1
+    "cynorrhodon": 1
    },
    "evenement": "baies_cueillies",
    "saisons_recolte": [
-    "ete",
-    "automne"
+    "automne",
+    "hiver"
    ],
    "epuisement": {
     "apres_usages": 3,
@@ -4103,15 +4273,15 @@
     }
    },
    "action": "cueillir",
-   "libelle_action": "Cueillir les baies du genévrier",
+   "libelle_action": "Cueillir les baies de genièvre du genévrier",
    "duree_usage": 1.5,
    "ressource": {
-    "baies": 1
+    "baie_genievre": 1
    },
    "evenement": "baies_cueillies",
    "saisons_recolte": [
-    "ete",
-    "automne"
+    "automne",
+    "hiver"
    ],
    "epuisement": {
     "apres_usages": 3,
@@ -4158,15 +4328,15 @@
     }
    },
    "action": "cueillir",
-   "libelle_action": "Cueillir les baies du genévrier",
+   "libelle_action": "Cueillir les baies de genièvre du genévrier",
    "duree_usage": 1.5,
    "ressource": {
-    "baies": 1
+    "baie_genievre": 1
    },
    "evenement": "baies_cueillies",
    "saisons_recolte": [
-    "ete",
-    "automne"
+    "automne",
+    "hiver"
    ],
    "epuisement": {
     "apres_usages": 3,
@@ -4212,15 +4382,15 @@
     }
    },
    "action": "cueillir",
-   "libelle_action": "Cueillir les baies de l'arbousier",
+   "libelle_action": "Cueillir les arbouses de l'arbousier",
    "duree_usage": 1.5,
    "ressource": {
-    "baies": 1
+    "arbouse": 1
    },
    "evenement": "baies_cueillies",
    "saisons_recolte": [
-    "ete",
-    "automne"
+    "automne",
+    "hiver"
    ],
    "epuisement": {
     "apres_usages": 3,
@@ -4266,15 +4436,15 @@
     }
    },
    "action": "cueillir",
-   "libelle_action": "Cueillir les baies de l'arbousier",
+   "libelle_action": "Cueillir les arbouses de l'arbousier",
    "duree_usage": 1.5,
    "ressource": {
-    "baies": 1
+    "arbouse": 1
    },
    "evenement": "baies_cueillies",
    "saisons_recolte": [
-    "ete",
-    "automne"
+    "automne",
+    "hiver"
    ],
    "epuisement": {
     "apres_usages": 3,
@@ -4322,15 +4492,14 @@
     }
    },
    "action": "cueillir",
-   "libelle_action": "Cueillir les baies du cassissier",
+   "libelle_action": "Cueillir le cassis du cassissier",
    "duree_usage": 1.5,
    "ressource": {
-    "baies": 1
+    "cassis": 1
    },
    "evenement": "baies_cueillies",
    "saisons_recolte": [
-    "ete",
-    "automne"
+    "ete"
    ],
    "epuisement": {
     "apres_usages": 3,
@@ -4378,15 +4547,14 @@
     }
    },
    "action": "cueillir",
-   "libelle_action": "Cueillir les baies du cassissier",
+   "libelle_action": "Cueillir le cassis du cassissier",
    "duree_usage": 1.5,
    "ressource": {
-    "baies": 1
+    "cassis": 1
    },
    "evenement": "baies_cueillies",
    "saisons_recolte": [
-    "ete",
-    "automne"
+    "ete"
    ],
    "epuisement": {
     "apres_usages": 3,
@@ -4433,10 +4601,10 @@
     }
    },
    "action": "cueillir",
-   "libelle_action": "Cueillir les baies de l'airelle rouge",
+   "libelle_action": "Cueillir les airelles de l'airelle rouge",
    "duree_usage": 1.5,
    "ressource": {
-    "baies": 1
+    "airelle": 1
    },
    "evenement": "baies_cueillies",
    "saisons_recolte": [
@@ -4488,10 +4656,10 @@
     }
    },
    "action": "cueillir",
-   "libelle_action": "Cueillir les baies de l'airelle rouge",
+   "libelle_action": "Cueillir les airelles de l'airelle rouge",
    "duree_usage": 1.5,
    "ressource": {
-    "baies": 1
+    "airelle": 1
    },
    "evenement": "baies_cueillies",
    "saisons_recolte": [
@@ -4542,10 +4710,10 @@
     }
    },
    "action": "cueillir",
-   "libelle_action": "Cueillir les baies du camarine noire",
+   "libelle_action": "Cueillir les camarines du camarine noire",
    "duree_usage": 1.5,
    "ressource": {
-    "baies": 1
+    "camarine": 1
    },
    "evenement": "baies_cueillies",
    "saisons_recolte": [
@@ -4596,10 +4764,10 @@
     }
    },
    "action": "cueillir",
-   "libelle_action": "Cueillir les baies du camarine noire",
+   "libelle_action": "Cueillir les camarines du camarine noire",
    "duree_usage": 1.5,
    "ressource": {
-    "baies": 1
+    "camarine": 1
    },
    "evenement": "baies_cueillies",
    "saisons_recolte": [
@@ -4650,15 +4818,15 @@
     }
    },
    "action": "cueillir",
-   "libelle_action": "Cueillir les baies du canneberge",
+   "libelle_action": "Cueillir les canneberges du canneberge",
    "duree_usage": 1.5,
    "ressource": {
-    "baies": 1
+    "canneberge": 1
    },
    "evenement": "baies_cueillies",
    "saisons_recolte": [
-    "ete",
-    "automne"
+    "automne",
+    "hiver"
    ],
    "epuisement": {
     "apres_usages": 3,
@@ -4704,15 +4872,15 @@
     }
    },
    "action": "cueillir",
-   "libelle_action": "Cueillir les baies du canneberge",
+   "libelle_action": "Cueillir les canneberges du canneberge",
    "duree_usage": 1.5,
    "ressource": {
-    "baies": 1
+    "canneberge": 1
    },
    "evenement": "baies_cueillies",
    "saisons_recolte": [
-    "ete",
-    "automne"
+    "automne",
+    "hiver"
    ],
    "epuisement": {
     "apres_usages": 3,
@@ -4759,15 +4927,14 @@
     }
    },
    "action": "cueillir",
-   "libelle_action": "Cueillir les baies du plaquebière",
+   "libelle_action": "Cueillir les plaquebières du plaquebière",
    "duree_usage": 1.5,
    "ressource": {
-    "baies": 1
+    "plaquebiere": 1
    },
    "evenement": "baies_cueillies",
    "saisons_recolte": [
-    "ete",
-    "automne"
+    "ete"
    ],
    "epuisement": {
     "apres_usages": 3,
@@ -4814,15 +4981,14 @@
     }
    },
    "action": "cueillir",
-   "libelle_action": "Cueillir les baies du plaquebière",
+   "libelle_action": "Cueillir les plaquebières du plaquebière",
    "duree_usage": 1.5,
    "ressource": {
-    "baies": 1
+    "plaquebiere": 1
    },
    "evenement": "baies_cueillies",
    "saisons_recolte": [
-    "ete",
-    "automne"
+    "ete"
    ],
    "epuisement": {
     "apres_usages": 3,
@@ -4845,7 +5011,11 @@
    "categorie": "baies",
    "espece": "argousier",
    "biomes": [
-    "collines"
+    "collines",
+    "cote",
+    "montagne",
+    "riviere",
+    "toundra"
    ],
    "plan": "jeu",
    "sprite": {
@@ -4868,15 +5038,15 @@
     }
    },
    "action": "cueillir",
-   "libelle_action": "Cueillir les baies de l'argousier",
+   "libelle_action": "Cueillir les argouses de l'argousier",
    "duree_usage": 1.5,
    "ressource": {
-    "baies": 1
+    "argouse": 1
    },
    "evenement": "baies_cueillies",
    "saisons_recolte": [
-    "ete",
-    "automne"
+    "automne",
+    "hiver"
    ],
    "epuisement": {
     "apres_usages": 3,
@@ -4899,7 +5069,11 @@
    "categorie": "baies",
    "espece": "argousier",
    "biomes": [
-    "collines"
+    "collines",
+    "cote",
+    "montagne",
+    "riviere",
+    "toundra"
    ],
    "plan": "jeu",
    "sprite": {
@@ -4922,10 +5096,732 @@
     }
    },
    "action": "cueillir",
-   "libelle_action": "Cueillir les baies de l'argousier",
+   "libelle_action": "Cueillir les argouses de l'argousier",
    "duree_usage": 1.5,
    "ressource": {
-    "baies": 1
+    "argouse": 1
+   },
+   "evenement": "baies_cueillies",
+   "saisons_recolte": [
+    "automne",
+    "hiver"
+   ],
+   "epuisement": {
+    "apres_usages": 3,
+    "repousse_s": 240,
+    "animation_epuise": "cueilli",
+    "restes": {
+     "libelle_action": "Ramasser des branches",
+     "usages": 1,
+     "duree_usage": 1.0,
+     "ressource": {
+      "bois": 1
+     },
+     "evenement": "bois_ramasse"
+    }
+   }
+  },
+  {
+   "id": "fraisier_1",
+   "nom": "fraisier des bois",
+   "categorie": "baies",
+   "espece": "fraisier",
+   "biomes": [
+    "foret",
+    "plaine",
+    "riviere",
+    "transition"
+   ],
+   "plan": "jeu",
+   "sprite": {
+    "feuille": "bibliotheque/baies/fraisier_1.png",
+    "cadre": [
+     20,
+     10
+    ],
+    "animations": {
+     "boucle": {
+      "ligne": 0,
+      "frames": 2,
+      "fps": 2
+     },
+     "cueilli": {
+      "ligne": 1,
+      "frames": 2,
+      "fps": 2
+     }
+    }
+   },
+   "action": "cueillir",
+   "libelle_action": "Cueillir les fraises du fraisier des bois",
+   "duree_usage": 1.5,
+   "ressource": {
+    "fraise_des_bois": 1
+   },
+   "evenement": "baies_cueillies",
+   "saisons_recolte": [
+    "printemps",
+    "ete"
+   ],
+   "epuisement": {
+    "apres_usages": 3,
+    "repousse_s": 240,
+    "animation_epuise": "cueilli",
+    "restes": {
+     "libelle_action": "Ramasser des branches",
+     "usages": 1,
+     "duree_usage": 1.0,
+     "ressource": {
+      "bois": 1
+     },
+     "evenement": "bois_ramasse"
+    }
+   }
+  },
+  {
+   "id": "fraisier_2",
+   "nom": "fraisier des bois",
+   "categorie": "baies",
+   "espece": "fraisier",
+   "biomes": [
+    "foret",
+    "plaine",
+    "riviere",
+    "transition"
+   ],
+   "plan": "jeu",
+   "sprite": {
+    "feuille": "bibliotheque/baies/fraisier_2.png",
+    "cadre": [
+     16,
+     10
+    ],
+    "animations": {
+     "boucle": {
+      "ligne": 0,
+      "frames": 2,
+      "fps": 2
+     },
+     "cueilli": {
+      "ligne": 1,
+      "frames": 2,
+      "fps": 2
+     }
+    }
+   },
+   "action": "cueillir",
+   "libelle_action": "Cueillir les fraises du fraisier des bois",
+   "duree_usage": 1.5,
+   "ressource": {
+    "fraise_des_bois": 1
+   },
+   "evenement": "baies_cueillies",
+   "saisons_recolte": [
+    "printemps",
+    "ete"
+   ],
+   "epuisement": {
+    "apres_usages": 3,
+    "repousse_s": 240,
+    "animation_epuise": "cueilli",
+    "restes": {
+     "libelle_action": "Ramasser des branches",
+     "usages": 1,
+     "duree_usage": 1.0,
+     "ressource": {
+      "bois": 1
+     },
+     "evenement": "bois_ramasse"
+    }
+   }
+  },
+  {
+   "id": "prunellier_1",
+   "nom": "prunellier",
+   "categorie": "baies",
+   "espece": "prunellier",
+   "biomes": [
+    "collines",
+    "plaine",
+    "riviere",
+    "transition"
+   ],
+   "plan": "jeu",
+   "sprite": {
+    "feuille": "bibliotheque/baies/prunellier_1.png",
+    "cadre": [
+     40,
+     28
+    ],
+    "animations": {
+     "boucle": {
+      "ligne": 0,
+      "frames": 2,
+      "fps": 2
+     },
+     "cueilli": {
+      "ligne": 1,
+      "frames": 2,
+      "fps": 2
+     }
+    }
+   },
+   "action": "cueillir",
+   "libelle_action": "Cueillir les prunelles du prunellier",
+   "duree_usage": 1.5,
+   "ressource": {
+    "prunelle": 1
+   },
+   "evenement": "baies_cueillies",
+   "saisons_recolte": [
+    "automne",
+    "hiver"
+   ],
+   "epuisement": {
+    "apres_usages": 3,
+    "repousse_s": 240,
+    "animation_epuise": "cueilli",
+    "restes": {
+     "libelle_action": "Ramasser des branches",
+     "usages": 1,
+     "duree_usage": 1.0,
+     "ressource": {
+      "bois": 1
+     },
+     "evenement": "bois_ramasse"
+    }
+   }
+  },
+  {
+   "id": "prunellier_2",
+   "nom": "prunellier",
+   "categorie": "baies",
+   "espece": "prunellier",
+   "biomes": [
+    "collines",
+    "plaine",
+    "riviere",
+    "transition"
+   ],
+   "plan": "jeu",
+   "sprite": {
+    "feuille": "bibliotheque/baies/prunellier_2.png",
+    "cadre": [
+     36,
+     28
+    ],
+    "animations": {
+     "boucle": {
+      "ligne": 0,
+      "frames": 2,
+      "fps": 2
+     },
+     "cueilli": {
+      "ligne": 1,
+      "frames": 2,
+      "fps": 2
+     }
+    }
+   },
+   "action": "cueillir",
+   "libelle_action": "Cueillir les prunelles du prunellier",
+   "duree_usage": 1.5,
+   "ressource": {
+    "prunelle": 1
+   },
+   "evenement": "baies_cueillies",
+   "saisons_recolte": [
+    "automne",
+    "hiver"
+   ],
+   "epuisement": {
+    "apres_usages": 3,
+    "repousse_s": 240,
+    "animation_epuise": "cueilli",
+    "restes": {
+     "libelle_action": "Ramasser des branches",
+     "usages": 1,
+     "duree_usage": 1.0,
+     "ressource": {
+      "bois": 1
+     },
+     "evenement": "bois_ramasse"
+    }
+   }
+  },
+  {
+   "id": "aubepine_1",
+   "nom": "aubépine",
+   "categorie": "baies",
+   "espece": "aubepine",
+   "biomes": [
+    "foret",
+    "plaine",
+    "riviere",
+    "transition"
+   ],
+   "plan": "jeu",
+   "sprite": {
+    "feuille": "bibliotheque/baies/aubepine_1.png",
+    "cadre": [
+     40,
+     32
+    ],
+    "animations": {
+     "boucle": {
+      "ligne": 0,
+      "frames": 2,
+      "fps": 2
+     },
+     "cueilli": {
+      "ligne": 1,
+      "frames": 2,
+      "fps": 2
+     }
+    }
+   },
+   "action": "cueillir",
+   "libelle_action": "Cueillir les cenelles de l'aubépine",
+   "duree_usage": 1.5,
+   "ressource": {
+    "cenelle": 1
+   },
+   "evenement": "baies_cueillies",
+   "saisons_recolte": [
+    "automne"
+   ],
+   "epuisement": {
+    "apres_usages": 3,
+    "repousse_s": 240,
+    "animation_epuise": "cueilli",
+    "restes": {
+     "libelle_action": "Ramasser des branches",
+     "usages": 1,
+     "duree_usage": 1.0,
+     "ressource": {
+      "bois": 1
+     },
+     "evenement": "bois_ramasse"
+    }
+   }
+  },
+  {
+   "id": "aubepine_2",
+   "nom": "aubépine",
+   "categorie": "baies",
+   "espece": "aubepine",
+   "biomes": [
+    "foret",
+    "plaine",
+    "riviere",
+    "transition"
+   ],
+   "plan": "jeu",
+   "sprite": {
+    "feuille": "bibliotheque/baies/aubepine_2.png",
+    "cadre": [
+     36,
+     32
+    ],
+    "animations": {
+     "boucle": {
+      "ligne": 0,
+      "frames": 2,
+      "fps": 2
+     },
+     "cueilli": {
+      "ligne": 1,
+      "frames": 2,
+      "fps": 2
+     }
+    }
+   },
+   "action": "cueillir",
+   "libelle_action": "Cueillir les cenelles de l'aubépine",
+   "duree_usage": 1.5,
+   "ressource": {
+    "cenelle": 1
+   },
+   "evenement": "baies_cueillies",
+   "saisons_recolte": [
+    "automne"
+   ],
+   "epuisement": {
+    "apres_usages": 3,
+    "repousse_s": 240,
+    "animation_epuise": "cueilli",
+    "restes": {
+     "libelle_action": "Ramasser des branches",
+     "usages": 1,
+     "duree_usage": 1.0,
+     "ressource": {
+      "bois": 1
+     },
+     "evenement": "bois_ramasse"
+    }
+   }
+  },
+  {
+   "id": "cornouiller_1",
+   "nom": "cornouiller mâle",
+   "categorie": "baies",
+   "espece": "cornouiller",
+   "biomes": [
+    "collines",
+    "foret"
+   ],
+   "plan": "jeu",
+   "sprite": {
+    "feuille": "bibliotheque/baies/cornouiller_1.png",
+    "cadre": [
+     36,
+     30
+    ],
+    "animations": {
+     "boucle": {
+      "ligne": 0,
+      "frames": 2,
+      "fps": 2
+     },
+     "cueilli": {
+      "ligne": 1,
+      "frames": 2,
+      "fps": 2
+     }
+    }
+   },
+   "action": "cueillir",
+   "libelle_action": "Cueillir les cornouilles du cornouiller mâle",
+   "duree_usage": 1.5,
+   "ressource": {
+    "cornouille": 1
+   },
+   "evenement": "baies_cueillies",
+   "saisons_recolte": [
+    "ete",
+    "automne"
+   ],
+   "epuisement": {
+    "apres_usages": 3,
+    "repousse_s": 240,
+    "animation_epuise": "cueilli",
+    "restes": {
+     "libelle_action": "Ramasser des branches",
+     "usages": 1,
+     "duree_usage": 1.0,
+     "ressource": {
+      "bois": 1
+     },
+     "evenement": "bois_ramasse"
+    }
+   }
+  },
+  {
+   "id": "cornouiller_2",
+   "nom": "cornouiller mâle",
+   "categorie": "baies",
+   "espece": "cornouiller",
+   "biomes": [
+    "collines",
+    "foret"
+   ],
+   "plan": "jeu",
+   "sprite": {
+    "feuille": "bibliotheque/baies/cornouiller_2.png",
+    "cadre": [
+     32,
+     30
+    ],
+    "animations": {
+     "boucle": {
+      "ligne": 0,
+      "frames": 2,
+      "fps": 2
+     },
+     "cueilli": {
+      "ligne": 1,
+      "frames": 2,
+      "fps": 2
+     }
+    }
+   },
+   "action": "cueillir",
+   "libelle_action": "Cueillir les cornouilles du cornouiller mâle",
+   "duree_usage": 1.5,
+   "ressource": {
+    "cornouille": 1
+   },
+   "evenement": "baies_cueillies",
+   "saisons_recolte": [
+    "ete",
+    "automne"
+   ],
+   "epuisement": {
+    "apres_usages": 3,
+    "repousse_s": 240,
+    "animation_epuise": "cueilli",
+    "restes": {
+     "libelle_action": "Ramasser des branches",
+     "usages": 1,
+     "duree_usage": 1.0,
+     "ressource": {
+      "bois": 1
+     },
+     "evenement": "bois_ramasse"
+    }
+   }
+  },
+  {
+   "id": "vigne_sauvage_1",
+   "nom": "vigne sauvage",
+   "categorie": "baies",
+   "espece": "vigne_sauvage",
+   "biomes": [
+    "foret",
+    "riviere"
+   ],
+   "plan": "jeu",
+   "sprite": {
+    "feuille": "bibliotheque/baies/vigne_sauvage_1.png",
+    "cadre": [
+     40,
+     30
+    ],
+    "animations": {
+     "boucle": {
+      "ligne": 0,
+      "frames": 2,
+      "fps": 2
+     },
+     "cueilli": {
+      "ligne": 1,
+      "frames": 2,
+      "fps": 2
+     }
+    }
+   },
+   "action": "cueillir",
+   "libelle_action": "Cueillir le raisin du vigne sauvage",
+   "duree_usage": 1.5,
+   "ressource": {
+    "raisin_sauvage": 1
+   },
+   "evenement": "baies_cueillies",
+   "saisons_recolte": [
+    "automne"
+   ],
+   "epuisement": {
+    "apres_usages": 3,
+    "repousse_s": 240,
+    "animation_epuise": "cueilli",
+    "restes": {
+     "libelle_action": "Ramasser des branches",
+     "usages": 1,
+     "duree_usage": 1.0,
+     "ressource": {
+      "bois": 1
+     },
+     "evenement": "bois_ramasse"
+    }
+   }
+  },
+  {
+   "id": "grewia_1",
+   "nom": "grewia",
+   "categorie": "baies",
+   "espece": "grewia",
+   "biomes": [
+    "savane"
+   ],
+   "plan": "jeu",
+   "sprite": {
+    "feuille": "bibliotheque/baies/grewia_1.png",
+    "cadre": [
+     36,
+     26
+    ],
+    "animations": {
+     "boucle": {
+      "ligne": 0,
+      "frames": 2,
+      "fps": 2
+     },
+     "cueilli": {
+      "ligne": 1,
+      "frames": 2,
+      "fps": 2
+     }
+    }
+   },
+   "action": "cueillir",
+   "libelle_action": "Cueillir les baies du grewia",
+   "duree_usage": 1.5,
+   "ressource": {
+    "baie_grewia": 1
+   },
+   "evenement": "baies_cueillies",
+   "saisons_recolte": [
+    "ete",
+    "automne"
+   ],
+   "epuisement": {
+    "apres_usages": 3,
+    "repousse_s": 240,
+    "animation_epuise": "cueilli",
+    "restes": {
+     "libelle_action": "Ramasser des branches",
+     "usages": 1,
+     "duree_usage": 1.0,
+     "ressource": {
+      "bois": 1
+     },
+     "evenement": "bois_ramasse"
+    }
+   }
+  },
+  {
+   "id": "grewia_2",
+   "nom": "grewia",
+   "categorie": "baies",
+   "espece": "grewia",
+   "biomes": [
+    "savane"
+   ],
+   "plan": "jeu",
+   "sprite": {
+    "feuille": "bibliotheque/baies/grewia_2.png",
+    "cadre": [
+     32,
+     26
+    ],
+    "animations": {
+     "boucle": {
+      "ligne": 0,
+      "frames": 2,
+      "fps": 2
+     },
+     "cueilli": {
+      "ligne": 1,
+      "frames": 2,
+      "fps": 2
+     }
+    }
+   },
+   "action": "cueillir",
+   "libelle_action": "Cueillir les baies du grewia",
+   "duree_usage": 1.5,
+   "ressource": {
+    "baie_grewia": 1
+   },
+   "evenement": "baies_cueillies",
+   "saisons_recolte": [
+    "ete",
+    "automne"
+   ],
+   "epuisement": {
+    "apres_usages": 3,
+    "repousse_s": 240,
+    "animation_epuise": "cueilli",
+    "restes": {
+     "libelle_action": "Ramasser des branches",
+     "usages": 1,
+     "duree_usage": 1.0,
+     "ressource": {
+      "bois": 1
+     },
+     "evenement": "bois_ramasse"
+    }
+   }
+  },
+  {
+   "id": "salvadora_1",
+   "nom": "arbre-brosse",
+   "categorie": "baies",
+   "espece": "salvadora",
+   "biomes": [
+    "desert",
+    "savane"
+   ],
+   "plan": "jeu",
+   "sprite": {
+    "feuille": "bibliotheque/baies/salvadora_1.png",
+    "cadre": [
+     40,
+     28
+    ],
+    "animations": {
+     "boucle": {
+      "ligne": 0,
+      "frames": 2,
+      "fps": 2
+     },
+     "cueilli": {
+      "ligne": 1,
+      "frames": 2,
+      "fps": 2
+     }
+    }
+   },
+   "action": "cueillir",
+   "libelle_action": "Cueillir les baies de l'arbre-brosse",
+   "duree_usage": 1.5,
+   "ressource": {
+    "baie_salvadora": 1
+   },
+   "evenement": "baies_cueillies",
+   "saisons_recolte": [
+    "ete",
+    "automne"
+   ],
+   "epuisement": {
+    "apres_usages": 3,
+    "repousse_s": 240,
+    "animation_epuise": "cueilli",
+    "restes": {
+     "libelle_action": "Ramasser des branches",
+     "usages": 1,
+     "duree_usage": 1.0,
+     "ressource": {
+      "bois": 1
+     },
+     "evenement": "bois_ramasse"
+    }
+   }
+  },
+  {
+   "id": "salvadora_2",
+   "nom": "arbre-brosse",
+   "categorie": "baies",
+   "espece": "salvadora",
+   "biomes": [
+    "desert",
+    "savane"
+   ],
+   "plan": "jeu",
+   "sprite": {
+    "feuille": "bibliotheque/baies/salvadora_2.png",
+    "cadre": [
+     36,
+     28
+    ],
+    "animations": {
+     "boucle": {
+      "ligne": 0,
+      "frames": 2,
+      "fps": 2
+     },
+     "cueilli": {
+      "ligne": 1,
+      "frames": 2,
+      "fps": 2
+     }
+    }
+   },
+   "action": "cueillir",
+   "libelle_action": "Cueillir les baies de l'arbre-brosse",
+   "duree_usage": 1.5,
+   "ressource": {
+    "baie_salvadora": 1
    },
    "evenement": "baies_cueillies",
    "saisons_recolte": [
@@ -5316,6 +6212,2034 @@
    "epuisement": {
     "apres_usages": 2,
     "repousse_s": 300,
+    "animation_epuise": "cueilli"
+   }
+  },
+  {
+   "id": "engrain_sauvage_1",
+   "nom": "engrain sauvage",
+   "categorie": "grain",
+   "espece": "engrain_sauvage",
+   "biomes": [
+    "collines",
+    "plaine",
+    "riviere",
+    "transition"
+   ],
+   "plan": "jeu",
+   "sprite": {
+    "feuille": "bibliotheque/grain/engrain_sauvage_1.png",
+    "cadre": [
+     24,
+     20
+    ],
+    "animations": {
+     "boucle": {
+      "ligne": 0,
+      "frames": 2,
+      "fps": 2
+     },
+     "cueilli": {
+      "ligne": 1,
+      "frames": 2,
+      "fps": 2
+     }
+    }
+   },
+   "action": "cueillir",
+   "libelle_action": "Récolter les épis",
+   "duree_usage": 2.0,
+   "ressource": {
+    "engrain_sauvage": 1
+   },
+   "evenement": "cereales_cueillies",
+   "saisons_recolte": [
+    "ete"
+   ],
+   "epuisement": {
+    "apres_usages": 2,
+    "repousse_s": 360,
+    "animation_epuise": "cueilli"
+   }
+  },
+  {
+   "id": "engrain_sauvage_2",
+   "nom": "engrain sauvage",
+   "categorie": "grain",
+   "espece": "engrain_sauvage",
+   "biomes": [
+    "collines",
+    "plaine",
+    "riviere",
+    "transition"
+   ],
+   "plan": "jeu",
+   "sprite": {
+    "feuille": "bibliotheque/grain/engrain_sauvage_2.png",
+    "cadre": [
+     20,
+     20
+    ],
+    "animations": {
+     "boucle": {
+      "ligne": 0,
+      "frames": 2,
+      "fps": 2
+     },
+     "cueilli": {
+      "ligne": 1,
+      "frames": 2,
+      "fps": 2
+     }
+    }
+   },
+   "action": "cueillir",
+   "libelle_action": "Récolter les épis",
+   "duree_usage": 2.0,
+   "ressource": {
+    "engrain_sauvage": 1
+   },
+   "evenement": "cereales_cueillies",
+   "saisons_recolte": [
+    "ete"
+   ],
+   "epuisement": {
+    "apres_usages": 2,
+    "repousse_s": 360,
+    "animation_epuise": "cueilli"
+   }
+  },
+  {
+   "id": "orge_sauvage_1",
+   "nom": "orge sauvage",
+   "categorie": "grain",
+   "espece": "orge_sauvage",
+   "biomes": [
+    "collines",
+    "desert",
+    "plaine",
+    "riviere",
+    "transition"
+   ],
+   "plan": "jeu",
+   "sprite": {
+    "feuille": "bibliotheque/grain/orge_sauvage_1.png",
+    "cadre": [
+     24,
+     18
+    ],
+    "animations": {
+     "boucle": {
+      "ligne": 0,
+      "frames": 2,
+      "fps": 2
+     },
+     "cueilli": {
+      "ligne": 1,
+      "frames": 2,
+      "fps": 2
+     }
+    }
+   },
+   "action": "cueillir",
+   "libelle_action": "Récolter les épis",
+   "duree_usage": 2.0,
+   "ressource": {
+    "orge_sauvage": 1
+   },
+   "evenement": "cereales_cueillies",
+   "saisons_recolte": [
+    "ete"
+   ],
+   "epuisement": {
+    "apres_usages": 2,
+    "repousse_s": 360,
+    "animation_epuise": "cueilli"
+   }
+  },
+  {
+   "id": "orge_sauvage_2",
+   "nom": "orge sauvage",
+   "categorie": "grain",
+   "espece": "orge_sauvage",
+   "biomes": [
+    "collines",
+    "desert",
+    "plaine",
+    "riviere",
+    "transition"
+   ],
+   "plan": "jeu",
+   "sprite": {
+    "feuille": "bibliotheque/grain/orge_sauvage_2.png",
+    "cadre": [
+     20,
+     18
+    ],
+    "animations": {
+     "boucle": {
+      "ligne": 0,
+      "frames": 2,
+      "fps": 2
+     },
+     "cueilli": {
+      "ligne": 1,
+      "frames": 2,
+      "fps": 2
+     }
+    }
+   },
+   "action": "cueillir",
+   "libelle_action": "Récolter les épis",
+   "duree_usage": 2.0,
+   "ressource": {
+    "orge_sauvage": 1
+   },
+   "evenement": "cereales_cueillies",
+   "saisons_recolte": [
+    "ete"
+   ],
+   "epuisement": {
+    "apres_usages": 2,
+    "repousse_s": 360,
+    "animation_epuise": "cueilli"
+   }
+  },
+  {
+   "id": "avoine_sauvage_1",
+   "nom": "avoine sauvage",
+   "categorie": "grain",
+   "espece": "avoine_sauvage",
+   "biomes": [
+    "plaine",
+    "riviere",
+    "transition"
+   ],
+   "plan": "jeu",
+   "sprite": {
+    "feuille": "bibliotheque/grain/avoine_sauvage_1.png",
+    "cadre": [
+     24,
+     22
+    ],
+    "animations": {
+     "boucle": {
+      "ligne": 0,
+      "frames": 2,
+      "fps": 2
+     },
+     "cueilli": {
+      "ligne": 1,
+      "frames": 2,
+      "fps": 2
+     }
+    }
+   },
+   "action": "cueillir",
+   "libelle_action": "Récolter les grains",
+   "duree_usage": 2.0,
+   "ressource": {
+    "avoine_sauvage": 1
+   },
+   "evenement": "cereales_cueillies",
+   "saisons_recolte": [
+    "ete"
+   ],
+   "epuisement": {
+    "apres_usages": 2,
+    "repousse_s": 360,
+    "animation_epuise": "cueilli"
+   }
+  },
+  {
+   "id": "avoine_sauvage_2",
+   "nom": "avoine sauvage",
+   "categorie": "grain",
+   "espece": "avoine_sauvage",
+   "biomes": [
+    "plaine",
+    "riviere",
+    "transition"
+   ],
+   "plan": "jeu",
+   "sprite": {
+    "feuille": "bibliotheque/grain/avoine_sauvage_2.png",
+    "cadre": [
+     20,
+     22
+    ],
+    "animations": {
+     "boucle": {
+      "ligne": 0,
+      "frames": 2,
+      "fps": 2
+     },
+     "cueilli": {
+      "ligne": 1,
+      "frames": 2,
+      "fps": 2
+     }
+    }
+   },
+   "action": "cueillir",
+   "libelle_action": "Récolter les grains",
+   "duree_usage": 2.0,
+   "ressource": {
+    "avoine_sauvage": 1
+   },
+   "evenement": "cereales_cueillies",
+   "saisons_recolte": [
+    "ete"
+   ],
+   "epuisement": {
+    "apres_usages": 2,
+    "repousse_s": 360,
+    "animation_epuise": "cueilli"
+   }
+  },
+  {
+   "id": "seigle_sauvage_1",
+   "nom": "seigle sauvage",
+   "categorie": "grain",
+   "espece": "seigle_sauvage",
+   "biomes": [
+    "collines",
+    "montagne"
+   ],
+   "plan": "jeu",
+   "sprite": {
+    "feuille": "bibliotheque/grain/seigle_sauvage_1.png",
+    "cadre": [
+     24,
+     22
+    ],
+    "animations": {
+     "boucle": {
+      "ligne": 0,
+      "frames": 2,
+      "fps": 2
+     },
+     "cueilli": {
+      "ligne": 1,
+      "frames": 2,
+      "fps": 2
+     }
+    }
+   },
+   "action": "cueillir",
+   "libelle_action": "Récolter les épis",
+   "duree_usage": 2.0,
+   "ressource": {
+    "seigle_sauvage": 1
+   },
+   "evenement": "cereales_cueillies",
+   "saisons_recolte": [
+    "ete"
+   ],
+   "epuisement": {
+    "apres_usages": 2,
+    "repousse_s": 360,
+    "animation_epuise": "cueilli"
+   }
+  },
+  {
+   "id": "seigle_sauvage_2",
+   "nom": "seigle sauvage",
+   "categorie": "grain",
+   "espece": "seigle_sauvage",
+   "biomes": [
+    "collines",
+    "montagne"
+   ],
+   "plan": "jeu",
+   "sprite": {
+    "feuille": "bibliotheque/grain/seigle_sauvage_2.png",
+    "cadre": [
+     20,
+     22
+    ],
+    "animations": {
+     "boucle": {
+      "ligne": 0,
+      "frames": 2,
+      "fps": 2
+     },
+     "cueilli": {
+      "ligne": 1,
+      "frames": 2,
+      "fps": 2
+     }
+    }
+   },
+   "action": "cueillir",
+   "libelle_action": "Récolter les épis",
+   "duree_usage": 2.0,
+   "ressource": {
+    "seigle_sauvage": 1
+   },
+   "evenement": "cereales_cueillies",
+   "saisons_recolte": [
+    "ete"
+   ],
+   "epuisement": {
+    "apres_usages": 2,
+    "repousse_s": 360,
+    "animation_epuise": "cueilli"
+   }
+  },
+  {
+   "id": "sorgho_sauvage_1",
+   "nom": "sorgho sauvage",
+   "categorie": "grain",
+   "espece": "sorgho_sauvage",
+   "biomes": [
+    "savane"
+   ],
+   "plan": "jeu",
+   "sprite": {
+    "feuille": "bibliotheque/grain/sorgho_sauvage_1.png",
+    "cadre": [
+     28,
+     32
+    ],
+    "animations": {
+     "boucle": {
+      "ligne": 0,
+      "frames": 2,
+      "fps": 2
+     },
+     "cueilli": {
+      "ligne": 1,
+      "frames": 2,
+      "fps": 2
+     }
+    }
+   },
+   "action": "cueillir",
+   "libelle_action": "Récolter les grains",
+   "duree_usage": 2.0,
+   "ressource": {
+    "sorgho_sauvage": 1
+   },
+   "evenement": "cereales_cueillies",
+   "saisons_recolte": [
+    "ete",
+    "automne"
+   ],
+   "epuisement": {
+    "apres_usages": 2,
+    "repousse_s": 360,
+    "animation_epuise": "cueilli"
+   }
+  },
+  {
+   "id": "sorgho_sauvage_2",
+   "nom": "sorgho sauvage",
+   "categorie": "grain",
+   "espece": "sorgho_sauvage",
+   "biomes": [
+    "savane"
+   ],
+   "plan": "jeu",
+   "sprite": {
+    "feuille": "bibliotheque/grain/sorgho_sauvage_2.png",
+    "cadre": [
+     24,
+     32
+    ],
+    "animations": {
+     "boucle": {
+      "ligne": 0,
+      "frames": 2,
+      "fps": 2
+     },
+     "cueilli": {
+      "ligne": 1,
+      "frames": 2,
+      "fps": 2
+     }
+    }
+   },
+   "action": "cueillir",
+   "libelle_action": "Récolter les grains",
+   "duree_usage": 2.0,
+   "ressource": {
+    "sorgho_sauvage": 1
+   },
+   "evenement": "cereales_cueillies",
+   "saisons_recolte": [
+    "ete",
+    "automne"
+   ],
+   "epuisement": {
+    "apres_usages": 2,
+    "repousse_s": 360,
+    "animation_epuise": "cueilli"
+   }
+  },
+  {
+   "id": "riz_sauvage_1",
+   "nom": "riz sauvage",
+   "categorie": "grain",
+   "espece": "riz_sauvage",
+   "biomes": [
+    "marais"
+   ],
+   "plan": "jeu",
+   "sprite": {
+    "feuille": "bibliotheque/grain/riz_sauvage_1.png",
+    "cadre": [
+     24,
+     22
+    ],
+    "animations": {
+     "boucle": {
+      "ligne": 0,
+      "frames": 2,
+      "fps": 2
+     },
+     "cueilli": {
+      "ligne": 1,
+      "frames": 2,
+      "fps": 2
+     }
+    }
+   },
+   "action": "cueillir",
+   "libelle_action": "Récolter les grains",
+   "duree_usage": 2.0,
+   "ressource": {
+    "riz_sauvage": 1
+   },
+   "evenement": "cereales_cueillies",
+   "saisons_recolte": [
+    "automne"
+   ],
+   "epuisement": {
+    "apres_usages": 2,
+    "repousse_s": 360,
+    "animation_epuise": "cueilli"
+   }
+  },
+  {
+   "id": "riz_sauvage_2",
+   "nom": "riz sauvage",
+   "categorie": "grain",
+   "espece": "riz_sauvage",
+   "biomes": [
+    "marais"
+   ],
+   "plan": "jeu",
+   "sprite": {
+    "feuille": "bibliotheque/grain/riz_sauvage_2.png",
+    "cadre": [
+     20,
+     22
+    ],
+    "animations": {
+     "boucle": {
+      "ligne": 0,
+      "frames": 2,
+      "fps": 2
+     },
+     "cueilli": {
+      "ligne": 1,
+      "frames": 2,
+      "fps": 2
+     }
+    }
+   },
+   "action": "cueillir",
+   "libelle_action": "Récolter les grains",
+   "duree_usage": 2.0,
+   "ressource": {
+    "riz_sauvage": 1
+   },
+   "evenement": "cereales_cueillies",
+   "saisons_recolte": [
+    "automne"
+   ],
+   "epuisement": {
+    "apres_usages": 2,
+    "repousse_s": 360,
+    "animation_epuise": "cueilli"
+   }
+  },
+  {
+   "id": "lentille_sauvage_1",
+   "nom": "lentille sauvage",
+   "categorie": "legume",
+   "espece": "lentille_sauvage",
+   "biomes": [
+    "collines",
+    "desert",
+    "montagne"
+   ],
+   "plan": "jeu",
+   "sprite": {
+    "feuille": "bibliotheque/legume/lentille_sauvage_1.png",
+    "cadre": [
+     16,
+     10
+    ],
+    "animations": {
+     "boucle": {
+      "ligne": 0,
+      "frames": 2,
+      "fps": 2
+     },
+     "cueilli": {
+      "ligne": 1,
+      "frames": 2,
+      "fps": 2
+     }
+    }
+   },
+   "action": "cueillir",
+   "libelle_action": "Récolter les gousses",
+   "duree_usage": 1.5,
+   "ressource": {
+    "lentille_sauvage": 1
+   },
+   "evenement": "legumineuses_cueillies",
+   "saisons_recolte": [
+    "ete"
+   ],
+   "epuisement": {
+    "apres_usages": 2,
+    "repousse_s": 360,
+    "animation_epuise": "cueilli"
+   }
+  },
+  {
+   "id": "lentille_sauvage_2",
+   "nom": "lentille sauvage",
+   "categorie": "legume",
+   "espece": "lentille_sauvage",
+   "biomes": [
+    "collines",
+    "desert",
+    "montagne"
+   ],
+   "plan": "jeu",
+   "sprite": {
+    "feuille": "bibliotheque/legume/lentille_sauvage_2.png",
+    "cadre": [
+     12,
+     10
+    ],
+    "animations": {
+     "boucle": {
+      "ligne": 0,
+      "frames": 2,
+      "fps": 2
+     },
+     "cueilli": {
+      "ligne": 1,
+      "frames": 2,
+      "fps": 2
+     }
+    }
+   },
+   "action": "cueillir",
+   "libelle_action": "Récolter les gousses",
+   "duree_usage": 1.5,
+   "ressource": {
+    "lentille_sauvage": 1
+   },
+   "evenement": "legumineuses_cueillies",
+   "saisons_recolte": [
+    "ete"
+   ],
+   "epuisement": {
+    "apres_usages": 2,
+    "repousse_s": 360,
+    "animation_epuise": "cueilli"
+   }
+  },
+  {
+   "id": "pois_sauvage_1",
+   "nom": "pois sauvage",
+   "categorie": "legume",
+   "espece": "pois_sauvage",
+   "biomes": [
+    "foret",
+    "plaine",
+    "riviere",
+    "transition"
+   ],
+   "plan": "jeu",
+   "sprite": {
+    "feuille": "bibliotheque/legume/pois_sauvage_1.png",
+    "cadre": [
+     20,
+     12
+    ],
+    "animations": {
+     "boucle": {
+      "ligne": 0,
+      "frames": 2,
+      "fps": 2
+     },
+     "cueilli": {
+      "ligne": 1,
+      "frames": 2,
+      "fps": 2
+     }
+    }
+   },
+   "action": "cueillir",
+   "libelle_action": "Récolter les gousses",
+   "duree_usage": 1.5,
+   "ressource": {
+    "pois_sauvage": 1
+   },
+   "evenement": "legumineuses_cueillies",
+   "saisons_recolte": [
+    "ete"
+   ],
+   "epuisement": {
+    "apres_usages": 2,
+    "repousse_s": 360,
+    "animation_epuise": "cueilli"
+   }
+  },
+  {
+   "id": "pois_sauvage_2",
+   "nom": "pois sauvage",
+   "categorie": "legume",
+   "espece": "pois_sauvage",
+   "biomes": [
+    "foret",
+    "plaine",
+    "riviere",
+    "transition"
+   ],
+   "plan": "jeu",
+   "sprite": {
+    "feuille": "bibliotheque/legume/pois_sauvage_2.png",
+    "cadre": [
+     16,
+     12
+    ],
+    "animations": {
+     "boucle": {
+      "ligne": 0,
+      "frames": 2,
+      "fps": 2
+     },
+     "cueilli": {
+      "ligne": 1,
+      "frames": 2,
+      "fps": 2
+     }
+    }
+   },
+   "action": "cueillir",
+   "libelle_action": "Récolter les gousses",
+   "duree_usage": 1.5,
+   "ressource": {
+    "pois_sauvage": 1
+   },
+   "evenement": "legumineuses_cueillies",
+   "saisons_recolte": [
+    "ete"
+   ],
+   "epuisement": {
+    "apres_usages": 2,
+    "repousse_s": 360,
+    "animation_epuise": "cueilli"
+   }
+  },
+  {
+   "id": "pois_chiche_sauvage_1",
+   "nom": "pois chiche sauvage",
+   "categorie": "legume",
+   "espece": "pois_chiche_sauvage",
+   "biomes": [
+    "collines",
+    "montagne"
+   ],
+   "plan": "jeu",
+   "sprite": {
+    "feuille": "bibliotheque/legume/pois_chiche_sauvage_1.png",
+    "cadre": [
+     16,
+     10
+    ],
+    "animations": {
+     "boucle": {
+      "ligne": 0,
+      "frames": 2,
+      "fps": 2
+     },
+     "cueilli": {
+      "ligne": 1,
+      "frames": 2,
+      "fps": 2
+     }
+    }
+   },
+   "action": "cueillir",
+   "libelle_action": "Récolter les gousses",
+   "duree_usage": 1.5,
+   "ressource": {
+    "pois_chiche_sauvage": 1
+   },
+   "evenement": "legumineuses_cueillies",
+   "saisons_recolte": [
+    "ete"
+   ],
+   "epuisement": {
+    "apres_usages": 2,
+    "repousse_s": 360,
+    "animation_epuise": "cueilli"
+   }
+  },
+  {
+   "id": "pois_chiche_sauvage_2",
+   "nom": "pois chiche sauvage",
+   "categorie": "legume",
+   "espece": "pois_chiche_sauvage",
+   "biomes": [
+    "collines",
+    "montagne"
+   ],
+   "plan": "jeu",
+   "sprite": {
+    "feuille": "bibliotheque/legume/pois_chiche_sauvage_2.png",
+    "cadre": [
+     12,
+     10
+    ],
+    "animations": {
+     "boucle": {
+      "ligne": 0,
+      "frames": 2,
+      "fps": 2
+     },
+     "cueilli": {
+      "ligne": 1,
+      "frames": 2,
+      "fps": 2
+     }
+    }
+   },
+   "action": "cueillir",
+   "libelle_action": "Récolter les gousses",
+   "duree_usage": 1.5,
+   "ressource": {
+    "pois_chiche_sauvage": 1
+   },
+   "evenement": "legumineuses_cueillies",
+   "saisons_recolte": [
+    "ete"
+   ],
+   "epuisement": {
+    "apres_usages": 2,
+    "repousse_s": 360,
+    "animation_epuise": "cueilli"
+   }
+  },
+  {
+   "id": "vesce_1",
+   "nom": "vesce",
+   "categorie": "legume",
+   "espece": "vesce",
+   "biomes": [
+    "plaine",
+    "riviere",
+    "transition"
+   ],
+   "plan": "jeu",
+   "sprite": {
+    "feuille": "bibliotheque/legume/vesce_1.png",
+    "cadre": [
+     20,
+     12
+    ],
+    "animations": {
+     "boucle": {
+      "ligne": 0,
+      "frames": 2,
+      "fps": 2
+     },
+     "cueilli": {
+      "ligne": 1,
+      "frames": 2,
+      "fps": 2
+     }
+    }
+   },
+   "action": "cueillir",
+   "libelle_action": "Récolter les gousses",
+   "duree_usage": 1.5,
+   "ressource": {
+    "vesce": 1
+   },
+   "evenement": "legumineuses_cueillies",
+   "saisons_recolte": [
+    "ete"
+   ],
+   "epuisement": {
+    "apres_usages": 2,
+    "repousse_s": 360,
+    "animation_epuise": "cueilli"
+   }
+  },
+  {
+   "id": "vesce_2",
+   "nom": "vesce",
+   "categorie": "legume",
+   "espece": "vesce",
+   "biomes": [
+    "plaine",
+    "riviere",
+    "transition"
+   ],
+   "plan": "jeu",
+   "sprite": {
+    "feuille": "bibliotheque/legume/vesce_2.png",
+    "cadre": [
+     16,
+     12
+    ],
+    "animations": {
+     "boucle": {
+      "ligne": 0,
+      "frames": 2,
+      "fps": 2
+     },
+     "cueilli": {
+      "ligne": 1,
+      "frames": 2,
+      "fps": 2
+     }
+    }
+   },
+   "action": "cueillir",
+   "libelle_action": "Récolter les gousses",
+   "duree_usage": 1.5,
+   "ressource": {
+    "vesce": 1
+   },
+   "evenement": "legumineuses_cueillies",
+   "saisons_recolte": [
+    "ete"
+   ],
+   "epuisement": {
+    "apres_usages": 2,
+    "repousse_s": 360,
+    "animation_epuise": "cueilli"
+   }
+  },
+  {
+   "id": "carotte_sauvage_1",
+   "nom": "carotte sauvage",
+   "categorie": "legume",
+   "espece": "carotte_sauvage",
+   "biomes": [
+    "collines",
+    "plaine",
+    "riviere",
+    "transition"
+   ],
+   "plan": "jeu",
+   "sprite": {
+    "feuille": "bibliotheque/legume/carotte_sauvage_1.png",
+    "cadre": [
+     16,
+     16
+    ],
+    "animations": {
+     "boucle": {
+      "ligne": 0,
+      "frames": 2,
+      "fps": 2
+     },
+     "cueilli": {
+      "ligne": 1,
+      "frames": 2,
+      "fps": 2
+     }
+    }
+   },
+   "action": "cueillir",
+   "libelle_action": "Récolter les racines",
+   "duree_usage": 1.5,
+   "ressource": {
+    "carotte_sauvage": 1
+   },
+   "evenement": "legumes_cueillis",
+   "saisons_recolte": [
+    "ete",
+    "automne"
+   ],
+   "epuisement": {
+    "apres_usages": 2,
+    "repousse_s": 360,
+    "animation_epuise": "cueilli"
+   }
+  },
+  {
+   "id": "carotte_sauvage_2",
+   "nom": "carotte sauvage",
+   "categorie": "legume",
+   "espece": "carotte_sauvage",
+   "biomes": [
+    "collines",
+    "plaine",
+    "riviere",
+    "transition"
+   ],
+   "plan": "jeu",
+   "sprite": {
+    "feuille": "bibliotheque/legume/carotte_sauvage_2.png",
+    "cadre": [
+     12,
+     16
+    ],
+    "animations": {
+     "boucle": {
+      "ligne": 0,
+      "frames": 2,
+      "fps": 2
+     },
+     "cueilli": {
+      "ligne": 1,
+      "frames": 2,
+      "fps": 2
+     }
+    }
+   },
+   "action": "cueillir",
+   "libelle_action": "Récolter les racines",
+   "duree_usage": 1.5,
+   "ressource": {
+    "carotte_sauvage": 1
+   },
+   "evenement": "legumes_cueillis",
+   "saisons_recolte": [
+    "ete",
+    "automne"
+   ],
+   "epuisement": {
+    "apres_usages": 2,
+    "repousse_s": 360,
+    "animation_epuise": "cueilli"
+   }
+  },
+  {
+   "id": "ail_des_ours_1",
+   "nom": "ail des ours",
+   "categorie": "legume",
+   "espece": "ail_des_ours",
+   "biomes": [
+    "foret"
+   ],
+   "plan": "jeu",
+   "sprite": {
+    "feuille": "bibliotheque/legume/ail_des_ours_1.png",
+    "cadre": [
+     20,
+     10
+    ],
+    "animations": {
+     "boucle": {
+      "ligne": 0,
+      "frames": 2,
+      "fps": 2
+     },
+     "cueilli": {
+      "ligne": 1,
+      "frames": 2,
+      "fps": 2
+     }
+    }
+   },
+   "action": "cueillir",
+   "libelle_action": "Récolter les feuilles",
+   "duree_usage": 1.5,
+   "ressource": {
+    "ail_des_ours": 1
+   },
+   "evenement": "legumes_cueillis",
+   "saisons_recolte": [
+    "printemps"
+   ],
+   "epuisement": {
+    "apres_usages": 2,
+    "repousse_s": 360,
+    "animation_epuise": "cueilli"
+   }
+  },
+  {
+   "id": "ail_des_ours_2",
+   "nom": "ail des ours",
+   "categorie": "legume",
+   "espece": "ail_des_ours",
+   "biomes": [
+    "foret"
+   ],
+   "plan": "jeu",
+   "sprite": {
+    "feuille": "bibliotheque/legume/ail_des_ours_2.png",
+    "cadre": [
+     16,
+     10
+    ],
+    "animations": {
+     "boucle": {
+      "ligne": 0,
+      "frames": 2,
+      "fps": 2
+     },
+     "cueilli": {
+      "ligne": 1,
+      "frames": 2,
+      "fps": 2
+     }
+    }
+   },
+   "action": "cueillir",
+   "libelle_action": "Récolter les feuilles",
+   "duree_usage": 1.5,
+   "ressource": {
+    "ail_des_ours": 1
+   },
+   "evenement": "legumes_cueillis",
+   "saisons_recolte": [
+    "printemps"
+   ],
+   "epuisement": {
+    "apres_usages": 2,
+    "repousse_s": 360,
+    "animation_epuise": "cueilli"
+   }
+  },
+  {
+   "id": "oignon_sauvage_1",
+   "nom": "oignon sauvage",
+   "categorie": "legume",
+   "espece": "oignon_sauvage",
+   "biomes": [
+    "collines",
+    "montagne",
+    "plaine",
+    "riviere",
+    "transition"
+   ],
+   "plan": "jeu",
+   "sprite": {
+    "feuille": "bibliotheque/legume/oignon_sauvage_1.png",
+    "cadre": [
+     12,
+     14
+    ],
+    "animations": {
+     "boucle": {
+      "ligne": 0,
+      "frames": 2,
+      "fps": 2
+     },
+     "cueilli": {
+      "ligne": 1,
+      "frames": 2,
+      "fps": 2
+     }
+    }
+   },
+   "action": "cueillir",
+   "libelle_action": "Récolter les bulbes",
+   "duree_usage": 1.5,
+   "ressource": {
+    "oignon_sauvage": 1
+   },
+   "evenement": "legumes_cueillis",
+   "saisons_recolte": [
+    "printemps",
+    "ete"
+   ],
+   "epuisement": {
+    "apres_usages": 2,
+    "repousse_s": 360,
+    "animation_epuise": "cueilli"
+   }
+  },
+  {
+   "id": "oignon_sauvage_2",
+   "nom": "oignon sauvage",
+   "categorie": "legume",
+   "espece": "oignon_sauvage",
+   "biomes": [
+    "collines",
+    "montagne",
+    "plaine",
+    "riviere",
+    "transition"
+   ],
+   "plan": "jeu",
+   "sprite": {
+    "feuille": "bibliotheque/legume/oignon_sauvage_2.png",
+    "cadre": [
+     8,
+     14
+    ],
+    "animations": {
+     "boucle": {
+      "ligne": 0,
+      "frames": 2,
+      "fps": 2
+     },
+     "cueilli": {
+      "ligne": 1,
+      "frames": 2,
+      "fps": 2
+     }
+    }
+   },
+   "action": "cueillir",
+   "libelle_action": "Récolter les bulbes",
+   "duree_usage": 1.5,
+   "ressource": {
+    "oignon_sauvage": 1
+   },
+   "evenement": "legumes_cueillis",
+   "saisons_recolte": [
+    "printemps",
+    "ete"
+   ],
+   "epuisement": {
+    "apres_usages": 2,
+    "repousse_s": 360,
+    "animation_epuise": "cueilli"
+   }
+  },
+  {
+   "id": "asperge_sauvage_1",
+   "nom": "asperge sauvage",
+   "categorie": "legume",
+   "espece": "asperge_sauvage",
+   "biomes": [
+    "collines",
+    "plaine",
+    "riviere",
+    "transition"
+   ],
+   "plan": "jeu",
+   "sprite": {
+    "feuille": "bibliotheque/legume/asperge_sauvage_1.png",
+    "cadre": [
+     16,
+     16
+    ],
+    "animations": {
+     "boucle": {
+      "ligne": 0,
+      "frames": 2,
+      "fps": 2
+     },
+     "cueilli": {
+      "ligne": 1,
+      "frames": 2,
+      "fps": 2
+     }
+    }
+   },
+   "action": "cueillir",
+   "libelle_action": "Récolter les pousses",
+   "duree_usage": 1.5,
+   "ressource": {
+    "asperge_sauvage": 1
+   },
+   "evenement": "legumes_cueillis",
+   "saisons_recolte": [
+    "printemps"
+   ],
+   "epuisement": {
+    "apres_usages": 2,
+    "repousse_s": 360,
+    "animation_epuise": "cueilli"
+   }
+  },
+  {
+   "id": "asperge_sauvage_2",
+   "nom": "asperge sauvage",
+   "categorie": "legume",
+   "espece": "asperge_sauvage",
+   "biomes": [
+    "collines",
+    "plaine",
+    "riviere",
+    "transition"
+   ],
+   "plan": "jeu",
+   "sprite": {
+    "feuille": "bibliotheque/legume/asperge_sauvage_2.png",
+    "cadre": [
+     12,
+     16
+    ],
+    "animations": {
+     "boucle": {
+      "ligne": 0,
+      "frames": 2,
+      "fps": 2
+     },
+     "cueilli": {
+      "ligne": 1,
+      "frames": 2,
+      "fps": 2
+     }
+    }
+   },
+   "action": "cueillir",
+   "libelle_action": "Récolter les pousses",
+   "duree_usage": 1.5,
+   "ressource": {
+    "asperge_sauvage": 1
+   },
+   "evenement": "legumes_cueillis",
+   "saisons_recolte": [
+    "printemps"
+   ],
+   "epuisement": {
+    "apres_usages": 2,
+    "repousse_s": 360,
+    "animation_epuise": "cueilli"
+   }
+  },
+  {
+   "id": "ortie_1",
+   "nom": "ortie",
+   "categorie": "legume",
+   "espece": "ortie",
+   "biomes": [
+    "foret",
+    "plaine",
+    "riviere",
+    "transition"
+   ],
+   "plan": "jeu",
+   "sprite": {
+    "feuille": "bibliotheque/legume/ortie_1.png",
+    "cadre": [
+     20,
+     20
+    ],
+    "animations": {
+     "boucle": {
+      "ligne": 0,
+      "frames": 2,
+      "fps": 2
+     },
+     "cueilli": {
+      "ligne": 1,
+      "frames": 2,
+      "fps": 2
+     }
+    }
+   },
+   "action": "cueillir",
+   "libelle_action": "Récolter les orties",
+   "duree_usage": 1.5,
+   "ressource": {
+    "ortie": 1,
+    "fibres": 1
+   },
+   "evenement": "legumes_cueillis",
+   "saisons_recolte": [
+    "printemps",
+    "ete"
+   ],
+   "epuisement": {
+    "apres_usages": 2,
+    "repousse_s": 360,
+    "animation_epuise": "cueilli"
+   }
+  },
+  {
+   "id": "ortie_2",
+   "nom": "ortie",
+   "categorie": "legume",
+   "espece": "ortie",
+   "biomes": [
+    "foret",
+    "plaine",
+    "riviere",
+    "transition"
+   ],
+   "plan": "jeu",
+   "sprite": {
+    "feuille": "bibliotheque/legume/ortie_2.png",
+    "cadre": [
+     16,
+     20
+    ],
+    "animations": {
+     "boucle": {
+      "ligne": 0,
+      "frames": 2,
+      "fps": 2
+     },
+     "cueilli": {
+      "ligne": 1,
+      "frames": 2,
+      "fps": 2
+     }
+    }
+   },
+   "action": "cueillir",
+   "libelle_action": "Récolter les orties",
+   "duree_usage": 1.5,
+   "ressource": {
+    "ortie": 1,
+    "fibres": 1
+   },
+   "evenement": "legumes_cueillis",
+   "saisons_recolte": [
+    "printemps",
+    "ete"
+   ],
+   "epuisement": {
+    "apres_usages": 2,
+    "repousse_s": 360,
+    "animation_epuise": "cueilli"
+   }
+  },
+  {
+   "id": "chou_sauvage_1",
+   "nom": "chou sauvage",
+   "categorie": "legume",
+   "espece": "chou_sauvage",
+   "biomes": [
+    "cote"
+   ],
+   "plan": "jeu",
+   "sprite": {
+    "feuille": "bibliotheque/legume/chou_sauvage_1.png",
+    "cadre": [
+     20,
+     16
+    ],
+    "animations": {
+     "boucle": {
+      "ligne": 0,
+      "frames": 2,
+      "fps": 2
+     },
+     "cueilli": {
+      "ligne": 1,
+      "frames": 2,
+      "fps": 2
+     }
+    }
+   },
+   "action": "cueillir",
+   "libelle_action": "Récolter les feuilles",
+   "duree_usage": 1.5,
+   "ressource": {
+    "chou_sauvage": 1
+   },
+   "evenement": "legumes_cueillis",
+   "saisons_recolte": [
+    "printemps",
+    "ete",
+    "automne"
+   ],
+   "epuisement": {
+    "apres_usages": 2,
+    "repousse_s": 360,
+    "animation_epuise": "cueilli"
+   }
+  },
+  {
+   "id": "chou_sauvage_2",
+   "nom": "chou sauvage",
+   "categorie": "legume",
+   "espece": "chou_sauvage",
+   "biomes": [
+    "cote"
+   ],
+   "plan": "jeu",
+   "sprite": {
+    "feuille": "bibliotheque/legume/chou_sauvage_2.png",
+    "cadre": [
+     16,
+     16
+    ],
+    "animations": {
+     "boucle": {
+      "ligne": 0,
+      "frames": 2,
+      "fps": 2
+     },
+     "cueilli": {
+      "ligne": 1,
+      "frames": 2,
+      "fps": 2
+     }
+    }
+   },
+   "action": "cueillir",
+   "libelle_action": "Récolter les feuilles",
+   "duree_usage": 1.5,
+   "ressource": {
+    "chou_sauvage": 1
+   },
+   "evenement": "legumes_cueillis",
+   "saisons_recolte": [
+    "printemps",
+    "ete",
+    "automne"
+   ],
+   "epuisement": {
+    "apres_usages": 2,
+    "repousse_s": 360,
+    "animation_epuise": "cueilli"
+   }
+  },
+  {
+   "id": "bette_maritime_1",
+   "nom": "bette maritime",
+   "categorie": "legume",
+   "espece": "bette_maritime",
+   "biomes": [
+    "cote"
+   ],
+   "plan": "jeu",
+   "sprite": {
+    "feuille": "bibliotheque/legume/bette_maritime_1.png",
+    "cadre": [
+     20,
+     10
+    ],
+    "animations": {
+     "boucle": {
+      "ligne": 0,
+      "frames": 2,
+      "fps": 2
+     },
+     "cueilli": {
+      "ligne": 1,
+      "frames": 2,
+      "fps": 2
+     }
+    }
+   },
+   "action": "cueillir",
+   "libelle_action": "Récolter les feuilles",
+   "duree_usage": 1.5,
+   "ressource": {
+    "bette_maritime": 1
+   },
+   "evenement": "legumes_cueillis",
+   "saisons_recolte": [
+    "printemps",
+    "ete"
+   ],
+   "epuisement": {
+    "apres_usages": 2,
+    "repousse_s": 360,
+    "animation_epuise": "cueilli"
+   }
+  },
+  {
+   "id": "bette_maritime_2",
+   "nom": "bette maritime",
+   "categorie": "legume",
+   "espece": "bette_maritime",
+   "biomes": [
+    "cote"
+   ],
+   "plan": "jeu",
+   "sprite": {
+    "feuille": "bibliotheque/legume/bette_maritime_2.png",
+    "cadre": [
+     16,
+     10
+    ],
+    "animations": {
+     "boucle": {
+      "ligne": 0,
+      "frames": 2,
+      "fps": 2
+     },
+     "cueilli": {
+      "ligne": 1,
+      "frames": 2,
+      "fps": 2
+     }
+    }
+   },
+   "action": "cueillir",
+   "libelle_action": "Récolter les feuilles",
+   "duree_usage": 1.5,
+   "ressource": {
+    "bette_maritime": 1
+   },
+   "evenement": "legumes_cueillis",
+   "saisons_recolte": [
+    "printemps",
+    "ete"
+   ],
+   "epuisement": {
+    "apres_usages": 2,
+    "repousse_s": 360,
+    "animation_epuise": "cueilli"
+   }
+  },
+  {
+   "id": "massette_1",
+   "nom": "massette",
+   "categorie": "legume",
+   "espece": "massette",
+   "biomes": [
+    "marais",
+    "riviere"
+   ],
+   "plan": "jeu",
+   "sprite": {
+    "feuille": "bibliotheque/legume/massette_1.png",
+    "cadre": [
+     20,
+     28
+    ],
+    "animations": {
+     "boucle": {
+      "ligne": 0,
+      "frames": 2,
+      "fps": 2
+     },
+     "cueilli": {
+      "ligne": 1,
+      "frames": 2,
+      "fps": 2
+     }
+    }
+   },
+   "action": "cueillir",
+   "libelle_action": "Récolter les rhizomes",
+   "duree_usage": 1.5,
+   "ressource": {
+    "racine_massette": 1
+   },
+   "evenement": "legumes_cueillis",
+   "saisons_recolte": [
+    "automne",
+    "hiver",
+    "printemps"
+   ],
+   "epuisement": {
+    "apres_usages": 2,
+    "repousse_s": 360,
+    "animation_epuise": "cueilli"
+   }
+  },
+  {
+   "id": "massette_2",
+   "nom": "massette",
+   "categorie": "legume",
+   "espece": "massette",
+   "biomes": [
+    "marais",
+    "riviere"
+   ],
+   "plan": "jeu",
+   "sprite": {
+    "feuille": "bibliotheque/legume/massette_2.png",
+    "cadre": [
+     16,
+     28
+    ],
+    "animations": {
+     "boucle": {
+      "ligne": 0,
+      "frames": 2,
+      "fps": 2
+     },
+     "cueilli": {
+      "ligne": 1,
+      "frames": 2,
+      "fps": 2
+     }
+    }
+   },
+   "action": "cueillir",
+   "libelle_action": "Récolter les rhizomes",
+   "duree_usage": 1.5,
+   "ressource": {
+    "racine_massette": 1
+   },
+   "evenement": "legumes_cueillis",
+   "saisons_recolte": [
+    "automne",
+    "hiver",
+    "printemps"
+   ],
+   "epuisement": {
+    "apres_usages": 2,
+    "repousse_s": 360,
+    "animation_epuise": "cueilli"
+   }
+  },
+  {
+   "id": "macre_1",
+   "nom": "macre (châtaigne d'eau)",
+   "categorie": "legume",
+   "espece": "macre",
+   "biomes": [
+    "marais"
+   ],
+   "plan": "jeu",
+   "sprite": {
+    "feuille": "bibliotheque/legume/macre_1.png",
+    "cadre": [
+     28,
+     10
+    ],
+    "animations": {
+     "boucle": {
+      "ligne": 0,
+      "frames": 2,
+      "fps": 2
+     },
+     "cueilli": {
+      "ligne": 1,
+      "frames": 2,
+      "fps": 2
+     }
+    }
+   },
+   "action": "cueillir",
+   "libelle_action": "Récolter les châtaignes d'eau",
+   "duree_usage": 1.5,
+   "ressource": {
+    "macre": 1
+   },
+   "evenement": "legumes_cueillis",
+   "saisons_recolte": [
+    "automne"
+   ],
+   "epuisement": {
+    "apres_usages": 2,
+    "repousse_s": 360,
+    "animation_epuise": "cueilli"
+   }
+  },
+  {
+   "id": "macre_2",
+   "nom": "macre (châtaigne d'eau)",
+   "categorie": "legume",
+   "espece": "macre",
+   "biomes": [
+    "marais"
+   ],
+   "plan": "jeu",
+   "sprite": {
+    "feuille": "bibliotheque/legume/macre_2.png",
+    "cadre": [
+     24,
+     10
+    ],
+    "animations": {
+     "boucle": {
+      "ligne": 0,
+      "frames": 2,
+      "fps": 2
+     },
+     "cueilli": {
+      "ligne": 1,
+      "frames": 2,
+      "fps": 2
+     }
+    }
+   },
+   "action": "cueillir",
+   "libelle_action": "Récolter les châtaignes d'eau",
+   "duree_usage": 1.5,
+   "ressource": {
+    "macre": 1
+   },
+   "evenement": "legumes_cueillis",
+   "saisons_recolte": [
+    "automne"
+   ],
+   "epuisement": {
+    "apres_usages": 2,
+    "repousse_s": 360,
+    "animation_epuise": "cueilli"
+   }
+  },
+  {
+   "id": "igname_sauvage_1",
+   "nom": "igname sauvage",
+   "categorie": "legume",
+   "espece": "igname_sauvage",
+   "biomes": [
+    "savane"
+   ],
+   "plan": "jeu",
+   "sprite": {
+    "feuille": "bibliotheque/legume/igname_sauvage_1.png",
+    "cadre": [
+     28,
+     20
+    ],
+    "animations": {
+     "boucle": {
+      "ligne": 0,
+      "frames": 2,
+      "fps": 2
+     },
+     "cueilli": {
+      "ligne": 1,
+      "frames": 2,
+      "fps": 2
+     }
+    }
+   },
+   "action": "cueillir",
+   "libelle_action": "Récolter les tubercules",
+   "duree_usage": 1.5,
+   "ressource": {
+    "igname_sauvage": 1
+   },
+   "evenement": "legumes_cueillis",
+   "saisons_recolte": [
+    "automne",
+    "hiver"
+   ],
+   "epuisement": {
+    "apres_usages": 2,
+    "repousse_s": 360,
+    "animation_epuise": "cueilli"
+   }
+  },
+  {
+   "id": "igname_sauvage_2",
+   "nom": "igname sauvage",
+   "categorie": "legume",
+   "espece": "igname_sauvage",
+   "biomes": [
+    "savane"
+   ],
+   "plan": "jeu",
+   "sprite": {
+    "feuille": "bibliotheque/legume/igname_sauvage_2.png",
+    "cadre": [
+     24,
+     20
+    ],
+    "animations": {
+     "boucle": {
+      "ligne": 0,
+      "frames": 2,
+      "fps": 2
+     },
+     "cueilli": {
+      "ligne": 1,
+      "frames": 2,
+      "fps": 2
+     }
+    }
+   },
+   "action": "cueillir",
+   "libelle_action": "Récolter les tubercules",
+   "duree_usage": 1.5,
+   "ressource": {
+    "igname_sauvage": 1
+   },
+   "evenement": "legumes_cueillis",
+   "saisons_recolte": [
+    "automne",
+    "hiver"
+   ],
+   "epuisement": {
+    "apres_usages": 2,
+    "repousse_s": 360,
+    "animation_epuise": "cueilli"
+   }
+  },
+  {
+   "id": "melon_tsamma_1",
+   "nom": "melon tsamma",
+   "categorie": "legume",
+   "espece": "melon_tsamma",
+   "biomes": [
+    "desert",
+    "savane"
+   ],
+   "plan": "jeu",
+   "sprite": {
+    "feuille": "bibliotheque/legume/melon_tsamma_1.png",
+    "cadre": [
+     32,
+     12
+    ],
+    "animations": {
+     "boucle": {
+      "ligne": 0,
+      "frames": 2,
+      "fps": 2
+     },
+     "cueilli": {
+      "ligne": 1,
+      "frames": 2,
+      "fps": 2
+     }
+    }
+   },
+   "action": "cueillir",
+   "libelle_action": "Récolter les melons",
+   "duree_usage": 1.5,
+   "ressource": {
+    "melon_tsamma": 1
+   },
+   "evenement": "legumes_cueillis",
+   "saisons_recolte": [
+    "ete",
+    "automne"
+   ],
+   "epuisement": {
+    "apres_usages": 2,
+    "repousse_s": 360,
+    "animation_epuise": "cueilli"
+   }
+  },
+  {
+   "id": "melon_tsamma_2",
+   "nom": "melon tsamma",
+   "categorie": "legume",
+   "espece": "melon_tsamma",
+   "biomes": [
+    "desert",
+    "savane"
+   ],
+   "plan": "jeu",
+   "sprite": {
+    "feuille": "bibliotheque/legume/melon_tsamma_2.png",
+    "cadre": [
+     28,
+     12
+    ],
+    "animations": {
+     "boucle": {
+      "ligne": 0,
+      "frames": 2,
+      "fps": 2
+     },
+     "cueilli": {
+      "ligne": 1,
+      "frames": 2,
+      "fps": 2
+     }
+    }
+   },
+   "action": "cueillir",
+   "libelle_action": "Récolter les melons",
+   "duree_usage": 1.5,
+   "ressource": {
+    "melon_tsamma": 1
+   },
+   "evenement": "legumes_cueillis",
+   "saisons_recolte": [
+    "ete",
+    "automne"
+   ],
+   "epuisement": {
+    "apres_usages": 2,
+    "repousse_s": 360,
+    "animation_epuise": "cueilli"
+   }
+  },
+  {
+   "id": "oxyrie_1",
+   "nom": "oxyrie (oseille des montagnes)",
+   "categorie": "legume",
+   "espece": "oxyrie",
+   "biomes": [
+    "collines",
+    "toundra"
+   ],
+   "plan": "jeu",
+   "sprite": {
+    "feuille": "bibliotheque/legume/oxyrie_1.png",
+    "cadre": [
+     16,
+     10
+    ],
+    "animations": {
+     "boucle": {
+      "ligne": 0,
+      "frames": 2,
+      "fps": 2
+     },
+     "cueilli": {
+      "ligne": 1,
+      "frames": 2,
+      "fps": 2
+     }
+    }
+   },
+   "action": "cueillir",
+   "libelle_action": "Récolter les feuilles",
+   "duree_usage": 1.5,
+   "ressource": {
+    "oxyrie": 1
+   },
+   "evenement": "legumes_cueillis",
+   "saisons_recolte": [
+    "ete"
+   ],
+   "epuisement": {
+    "apres_usages": 2,
+    "repousse_s": 360,
+    "animation_epuise": "cueilli"
+   }
+  },
+  {
+   "id": "oxyrie_2",
+   "nom": "oxyrie (oseille des montagnes)",
+   "categorie": "legume",
+   "espece": "oxyrie",
+   "biomes": [
+    "collines",
+    "toundra"
+   ],
+   "plan": "jeu",
+   "sprite": {
+    "feuille": "bibliotheque/legume/oxyrie_2.png",
+    "cadre": [
+     12,
+     10
+    ],
+    "animations": {
+     "boucle": {
+      "ligne": 0,
+      "frames": 2,
+      "fps": 2
+     },
+     "cueilli": {
+      "ligne": 1,
+      "frames": 2,
+      "fps": 2
+     }
+    }
+   },
+   "action": "cueillir",
+   "libelle_action": "Récolter les feuilles",
+   "duree_usage": 1.5,
+   "ressource": {
+    "oxyrie": 1
+   },
+   "evenement": "legumes_cueillis",
+   "saisons_recolte": [
+    "ete"
+   ],
+   "epuisement": {
+    "apres_usages": 2,
+    "repousse_s": 360,
     "animation_epuise": "cueilli"
    }
   },

@@ -233,6 +233,11 @@ class Lance extends Node2D:
 ## Animation du geste fait sur un objet, d'après « gestes » du personnage (data/objets) :
 ## d'abord l'identifiant de l'objet, puis sa catégorie, puis son action.
 static func anim_geste(def: Dictionary) -> String:
+	if def.has("minage"):
+		# le geste suit l'outil vraiment tenu (galet percuteur, pic de pierre, pic en bois de cerf)
+		var a: String = Minage.outil().get("anim", "")
+		if a != "":
+			return a
 	var g: Dictionary = Donnees.personnage.get("gestes", {})
 	for cle in [def.get("id", ""), def.get("categorie", ""), def.get("action", "")]:
 		if g.has(cle):

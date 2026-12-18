@@ -24,14 +24,16 @@
     "4": "riviere"
   },
   "navigation": {
-    "note": "Embarcations du sac qui laissent naviguer sur chaque eau : le radeau sur les lacs, la pirogue sur les lacs et la mer (comme dans la vue de côté). Les grands fleuves se passent sur un pont.",
+    "note": "Embarcations du sac qui laissent naviguer sur chaque eau : le radeau sur les lacs, la pirogue sur les lacs et la mer (comme dans la vue de côté). Les grands fleuves se passent sur un pont. Il faut aussi une pagaie au sac (« pagaie ») pour avancer sur l'eau : sans elle, on reste au bord. recul_coque_px : le radeau est dessiné un peu plus haut que les genoux du rameur, pour que la pagaie plonge dans l'eau devant lui.",
     "1": [
       "radeau",
       "pirogue"
     ],
     "2": [
       "pirogue"
-    ]
+    ],
+    "pagaie": "pagaie",
+    "recul_coque_px": 7
   },
   "pont": {
     "note": "Pont de rondins (recette construire_pont, « pres_d_eau ») : jeté d'une rive à l'autre d'un grand fleuve, au plus court, depuis un bord à moins de portee_px ; un fleuve plus large que longueur_max_px ne se ponte pas.",
@@ -72,6 +74,42 @@
           "frames": 1,
           "fps": 1
         }
+      }
+    }
+  },
+  "rochers_minables": {
+    "note": "Demande d'Axel (18/12) : « je n'arrive pas à casser tous les cailloux ». Sur la carte, tout rocher de la bibliothèque (categorie rocher, sans action propre) se casse comme un bloc : même minage, nombre de coups selon sa largeur, il disparaît quand il est épuisé. Les galets, eux, se ramassent.",
+    "categories": [
+      "rocher"
+    ],
+    "coups_par_largeur_px": 16,
+    "coups": [
+      1,
+      4
+    ],
+    "modele": {
+      "plan": "jeu",
+      "action": "miner",
+      "libelle_action": "Casser le rocher",
+      "duree_usage": 3.0,
+      "portee_action_px": 24,
+      "evenement": "roche_minee",
+      "minage": {
+        "pierre_par_coup": 2,
+        "minerai_par_coup": 2,
+        "gisements": [
+          {
+            "minerai": "silex",
+            "facteur": 0.5
+          },
+          {
+            "minerai": "ocre",
+            "facteur": 0.4
+          }
+        ]
+      },
+      "epuisement": {
+        "apres_usages": 2
       }
     }
   },

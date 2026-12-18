@@ -45,6 +45,8 @@ func _ready() -> void:
 		_shader.code = SHADER
 	_coque = Coque.new()
 	_coque.z_index = -1      # sous le personnage, sur l'eau
+	# le rameur s'agenouille près du bord avant : sa pagaie plonge dans l'eau, pas sur les rondins
+	_coque.position.y = -float(Donnees.carte.get("navigation", {}).get("recul_coque_px", 7))
 	_coque.z_as_relative = true
 	corps.add_child.call_deferred(_coque)
 
@@ -79,6 +81,8 @@ func _process(delta: float) -> void:
 		bateau = k.embarcation_a(corps.position)
 	if _coque.type != bateau:
 		_coque.type = bateau
+		z_index = -2 if bateau != "" else 1      # les rides passent sous l'embarcation
+		corps.queue_redraw()
 		_coque.queue_redraw()
 	if bateau != "" and absf(corps.position.x - _avant.x) > 0.05:
 		_coque.vers_gauche = corps.position.x < _avant.x
