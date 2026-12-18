@@ -259,6 +259,20 @@
         "props/atelier/mortier_1.png"
       ],
       "au_sol_petit": "props/atelier/petit/mortier.png"
+    },
+    "tisane": {
+      "nom": "tisane de plantes",
+      "icone": "ui/ressources/tisane.png",
+      "aliment": {
+        "eau": 8,
+        "sante": 20
+      },
+      "description": "Herbes et orties infusées dans l'eau chaude, comme le notaient les médecins grecs : elle soulage et soigne.",
+      "au_sol": [
+        "props/atelier/tisane_0.png",
+        "props/atelier/tisane_1.png"
+      ],
+      "au_sol_petit": "props/atelier/petit/tisane.png"
     }
   }
 }

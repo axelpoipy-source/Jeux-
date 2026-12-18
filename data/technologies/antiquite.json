@@ -786,6 +786,187 @@
       },
       "fiche_savoir": "fiches/aqueduc.md",
       "il_y_a_ans": 2150
+    },
+    {
+      "id": "philosophie",
+      "nom": "Philosophie (Socrate, Aristote)",
+      "age": "antiquite",
+      "branche": "art",
+      "etats": [
+        "cachee",
+        "eclairee",
+        "en_apprentissage",
+        "maitrisee"
+      ],
+      "eclairee_par": [
+        "ostracon_ecrit",
+        "plan_trace"
+      ],
+      "eclairee_si_prerequis": true,
+      "message_eclairement": "Pourquoi le monde est-il ainsi ? Au lieu des mythes, certains cherchent des raisons, et en débattent sur la place publique.",
+      "prerequis": [
+        "alphabet",
+        "geometrie"
+      ],
+      "apprentissage": {
+        "cout": {
+          "ostracon": 3,
+          "pieces": 2
+        },
+        "temps_chercheur": 200,
+        "objectifs": [
+          {
+            "id": "agora_construite",
+            "libelle": "Bâtir une agora",
+            "evenement": "agora_construite",
+            "quantite": 1
+          }
+        ]
+      },
+      "effets": {
+        "debloque": [
+          "batir_agora"
+        ],
+        "modificateurs": {
+          "temps_apprentissage": 0.9
+        }
+      },
+      "fiche_savoir": "fiches/philosophie.md",
+      "il_y_a_ans": 2450
+    },
+    {
+      "id": "medecine",
+      "nom": "Médecine (Hippocrate)",
+      "age": "antiquite",
+      "branche": "art",
+      "etats": [
+        "cachee",
+        "eclairee",
+        "en_apprentissage",
+        "maitrisee"
+      ],
+      "eclairee_par": [
+        "ostracon_ecrit",
+        "plan_trace"
+      ],
+      "eclairee_si_prerequis": true,
+      "message_eclairement": "Le mal n'est pas la colère des esprits : on peut observer le malade, noter ce qui le soulage, et recommencer.",
+      "prerequis": [
+        "alphabet",
+        "agriculture"
+      ],
+      "apprentissage": {
+        "cout": {
+          "herbes": 4,
+          "ostracon": 2
+        },
+        "temps_chercheur": 180,
+        "objectifs": [
+          {
+            "id": "tisane_preparee",
+            "libelle": "Préparer des tisanes de plantes",
+            "evenement": "tisane_preparee",
+            "quantite": 3
+          }
+        ]
+      },
+      "effets": {
+        "debloque": [
+          "preparer_tisane"
+        ],
+        "modificateurs": {}
+      },
+      "fiche_savoir": "fiches/medecine.md",
+      "il_y_a_ans": 2420
+    },
+    {
+      "id": "voie_pavee",
+      "nom": "Voies pavées (Rome)",
+      "age": "antiquite",
+      "branche": "voyage",
+      "etats": [
+        "cachee",
+        "eclairee",
+        "en_apprentissage",
+        "maitrisee"
+      ],
+      "eclairee_par": [
+        "charrette_construite",
+        "plan_trace"
+      ],
+      "eclairee_si_prerequis": true,
+      "message_eclairement": "Les roues des charrettes s'enlisent dans la boue : un lit de pierres, du gravier, des dalles bien jointes, et la route tiendrait des siècles.",
+      "prerequis": [
+        "geometrie",
+        "roue"
+      ],
+      "apprentissage": {
+        "cout": {
+          "pierre": 10,
+          "sable": 4
+        },
+        "temps_chercheur": 200,
+        "objectifs": [
+          {
+            "id": "voie_construite",
+            "libelle": "Paver une voie autour du camp",
+            "evenement": "voie_construite",
+            "quantite": 1
+          }
+        ]
+      },
+      "effets": {
+        "debloque": [
+          "batir_voie_pavee"
+        ],
+        "modificateurs": {}
+      },
+      "fiche_savoir": "fiches/voie_pavee.md",
+      "il_y_a_ans": 2310
+    },
+    {
+      "id": "thermes",
+      "nom": "Thermes (Rome)",
+      "age": "antiquite",
+      "branche": "habitat",
+      "etats": [
+        "cachee",
+        "eclairee",
+        "en_apprentissage",
+        "maitrisee"
+      ],
+      "eclairee_par": [
+        "aqueduc_construit"
+      ],
+      "eclairee_si_prerequis": true,
+      "message_eclairement": "L'eau de l'aqueduc ne s'arrête jamais : chauffée par un foyer sous le sol, elle pourrait laver et soigner toute la tribu.",
+      "prerequis": [
+        "aqueduc",
+        "beton"
+      ],
+      "apprentissage": {
+        "cout": {
+          "mortier": 4,
+          "bois": 8
+        },
+        "temps_chercheur": 220,
+        "objectifs": [
+          {
+            "id": "thermes_construits",
+            "libelle": "Bâtir des thermes",
+            "evenement": "thermes_construits",
+            "quantite": 1
+          }
+        ]
+      },
+      "effets": {
+        "debloque": [
+          "batir_thermes"
+        ],
+        "modificateurs": {}
+      },
+      "fiche_savoir": "fiches/thermes.md",
+      "il_y_a_ans": 2100
     }
   ]
 }

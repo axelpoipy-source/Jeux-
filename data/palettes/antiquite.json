@@ -74,6 +74,7 @@
     "props/atelier/petit/plan_geometre.png",
     "props/atelier/petit/roue.png",
     "props/atelier/petit/tablette_argile.png",
+    "props/atelier/petit/tisane.png",
     "props/atelier/petit/voile.png",
     "props/atelier/pic_bronze_0.png",
     "props/atelier/pic_bronze_1.png",
@@ -87,8 +88,11 @@
     "props/atelier/roue_1.png",
     "props/atelier/tablette_argile_0.png",
     "props/atelier/tablette_argile_1.png",
+    "props/atelier/tisane_0.png",
+    "props/atelier/tisane_1.png",
     "props/atelier/voile_0.png",
     "props/atelier/voile_1.png",
+    "sprites/antiquite/agora.png",
     "sprites/antiquite/aqueduc.png",
     "sprites/antiquite/bas_fourneau.png",
     "sprites/antiquite/cadran_solaire.png",
@@ -103,6 +107,8 @@
     "sprites/antiquite/four_a_chaux.png",
     "sprites/antiquite/scories_fondeur_1.png",
     "sprites/antiquite/scories_fondeur_2.png",
+    "sprites/antiquite/thermes.png",
+    "sprites/antiquite/voie_pavee.png",
     "sprites/camp/four_fondeur.png",
     "sprites/roches/flanc_argent.png",
     "sprites/roches/flanc_granite.png",
@@ -177,6 +183,7 @@
     "ui/ressources/plan_geometre.png",
     "ui/ressources/roue.png",
     "ui/ressources/tablette_argile.png",
+    "ui/ressources/tisane.png",
     "ui/ressources/voile.png"
   ]
 }

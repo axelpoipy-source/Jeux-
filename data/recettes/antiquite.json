@@ -425,6 +425,101 @@
       },
       "evenement": "aqueduc_construit",
       "unique": true
+    },
+    {
+      "id": "preparer_tisane",
+      "nom": "Préparer une tisane",
+      "cout": {
+        "herbes": 2,
+        "ortie": 1,
+        "pot": 1
+      },
+      "produit": {
+        "tisane": 2,
+        "pot": 1
+      },
+      "duree": 4.0,
+      "requiert": {
+        "technologie": "medecine",
+        "etats": [
+          "en_apprentissage",
+          "maitrisee"
+        ]
+      },
+      "evenement": "tisane_preparee"
+    },
+    {
+      "id": "batir_agora",
+      "nom": "Bâtir une agora",
+      "cout": {
+        "pierre": 16,
+        "mortier": 4,
+        "bois": 4
+      },
+      "place_objet": "agora",
+      "camp": true,
+      "camp_seulement": true,
+      "chantier": {
+        "gestes": 12
+      },
+      "requiert": {
+        "technologie": "philosophie",
+        "etats": [
+          "en_apprentissage",
+          "maitrisee"
+        ]
+      },
+      "evenement": "agora_construite",
+      "unique": true
+    },
+    {
+      "id": "batir_voie_pavee",
+      "nom": "Paver une voie",
+      "cout": {
+        "pierre": 14,
+        "sable": 6,
+        "bois": 2
+      },
+      "place_objet": "voie_pavee",
+      "camp": true,
+      "camp_seulement": true,
+      "chantier": {
+        "gestes": 10
+      },
+      "requiert": {
+        "technologie": "voie_pavee",
+        "etats": [
+          "en_apprentissage",
+          "maitrisee"
+        ]
+      },
+      "evenement": "voie_construite",
+      "unique": true
+    },
+    {
+      "id": "batir_thermes",
+      "nom": "Bâtir des thermes",
+      "cout": {
+        "pierre": 20,
+        "mortier": 8,
+        "bois": 10,
+        "pot": 4
+      },
+      "place_objet": "thermes",
+      "camp": true,
+      "camp_seulement": true,
+      "chantier": {
+        "gestes": 18
+      },
+      "requiert": {
+        "technologie": "thermes",
+        "etats": [
+          "en_apprentissage",
+          "maitrisee"
+        ]
+      },
+      "evenement": "thermes_construits",
+      "unique": true
     }
   ]
 }

@@ -78,6 +78,8 @@ func configurer(d: Dictionary, c: String, pos: Vector2, k: Node) -> void:
 		teinte.a = float(Donnees.carte.get("poissons", {}).get("opacite", 0.7))
 		sprite.modulate = teinte
 	maj_saison()
+	if def.get("plan", "") == "sol":
+		z_index = -4        # posé à plat (voie pavée) : on marche dessus, sous les personnages
 	if def.has("visible_si"):
 		Technologies.progression_changee.connect(_maj_visible_si)
 		_maj_visible_si()

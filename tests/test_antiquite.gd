@@ -348,6 +348,40 @@ func _process(_delta: float) -> bool:
 	verifier(bool(etat.camp_effets.get("eau_potable", false)), "l'aqueduc apporte l'eau potable au camp")
 	verifier(_partie.hud._habillage().get("fenetre_panneau", "") == "ui/classique/fenetre_classique.png", "l'Antiquité classique habille les fenêtres de marbre et de terre cuite")
 	verifier(donnees.habillage_textures.get("ui/sac_panneau.png", "") == "ui/classique/sac_classique.png", "le sac prend l'habit de l'Antiquité classique")
+	# --- philosophie, médecine, voies pavées, thermes
+	etat.signaler("ostracon_ecrit")
+	verifier(tech.etat("philosophie") == "eclairee" and tech.etat("medecine") == "eclairee", "les tessons écrits éclairent la philosophie et la médecine")
+	for tid in ["philosophie", "medecine"]:
+		etat.ajouter(donnees.technologies_par_id[tid]["apprentissage"].get("cout", {}))
+		verifier(tech.commencer(tid), "%s s'apprend" % tid)
+	etat.ajouter({"herbes": 2, "ortie": 1, "pot": 1})
+	_partie.combiner({"herbes": 2, "ortie": 1, "pot": 1}, true)
+	verifier(etat.quantite("tisane") == 2 and _vus.has("tisane_preparee"), "préparer des tisanes de plantes")
+	_maitriser(tech, "philosophie")
+	_maitriser(tech, "medecine")
+	_poste("agora", depart + Vector2(60, 90))
+	etat.signaler("plan_trace")
+	verifier(tech.etat("voie_pavee") == "eclairee", "un plan éclaire les voies pavées (roue et géométrie maîtrisées)")
+	etat.ajouter(donnees.technologies_par_id["voie_pavee"]["apprentissage"].get("cout", {}))
+	verifier(tech.commencer("voie_pavee"), "les voies pavées s'apprennent")
+	_maitriser(tech, "voie_pavee")
+	var pres: Vector2 = feu_t.position + Vector2(30, 30)
+	_partie.camp._maj_effets()
+	var v_avant: float = k.vitesse_a(pres)
+	_poste("voie_pavee", feu_t.position + Vector2(-60, 60))
+	_partie.camp._maj_effets()
+	verifier(k.vitesse_a(pres) > v_avant * 1.2, "on marche plus vite sur les voies du camp (%.2f -> %.2f)" % [v_avant, k.vitesse_a(pres)])
+	etat.signaler("aqueduc_construit")
+	verifier(tech.etat("thermes") == "eclairee", "l'aqueduc éclaire les thermes")
+	etat.ajouter(donnees.technologies_par_id["thermes"]["apprentissage"].get("cout", {}))
+	verifier(tech.commencer("thermes"), "les thermes s'apprennent")
+	_maitriser(tech, "thermes")
+	var th: Node = _poste("thermes", feu_t.position + Vector2(90, -40))
+	var s0: float = float(etat.membres[0]["besoins"].get("sante", 100.0))
+	etat.membres[0]["besoins"]["sante"] = 40.0
+	th.agir(mid)
+	verifier(float(etat.membres[0]["besoins"]["sante"]) > 40.0, "un bain aux thermes soigne")
+	etat.membres[0]["besoins"]["sante"] = s0
 	var images_manquantes: Array = []
 	for a in donnees.ages:
 		for e in a.get("etapes", []):

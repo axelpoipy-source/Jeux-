@@ -68,7 +68,8 @@ func _maj_effets() -> void:
 	if f == null:
 		Etat.camp_effets = {}
 		return
-	var e := {"places": 0, "protection": {}, "conserve": [], "bonus_etat_jour": 0, "eau_potable": false}
+	var e := {"places": 0, "protection": {}, "conserve": [], "bonus_etat_jour": 0, "eau_potable": false,
+		"centre": f.position, "vitesse_pres_du_camp": 1.0}
 	for o in batiments():
 		var c: Dictionary = o.def["camp"]
 		e["places"] += int(c.get("places", 0))
@@ -84,6 +85,8 @@ func _maj_effets() -> void:
 		e["bonus_etat_jour"] += int(c.get("bonus_etat_jour", 0))
 		if c.get("eau_potable", false):
 			e["eau_potable"] = true
+		# voies pavées : on marche plus vite autour du camp
+		e["vitesse_pres_du_camp"] = maxf(float(e["vitesse_pres_du_camp"]), float(c.get("vitesse_pres_du_camp", 1.0)))
 	Etat.camp_effets = e
 	if _eau_feu != f.position:
 		_eau_feu = f.position
