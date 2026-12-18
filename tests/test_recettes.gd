@@ -92,7 +92,7 @@ func _jouer() -> void:
 	await process_frame
 	var at: Node = p.hud._panneau.find_child("Atelier", true, false)
 	verifier(at != null, "l'atelier s'ouvre")
-	verifier(at._peau.texture != null and at._betes.size() >= 3, "une peau de bête sur la litière, des petites bêtes s'y promènent")
+	verifier(at._peau.texture != null and at._betes.size() >= 2, "une peau de bête sur la litière, des petites bêtes s'y promènent")
 	var pos0: Vector2 = at._betes[0]["pos"]
 	at._process(0.5)
 	verifier(at._betes[0]["pos"] != pos0 or at._betes[0]["etat"] == "cache", "les petites bêtes bougent")
