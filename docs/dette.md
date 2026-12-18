@@ -162,3 +162,9 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 - Le canal d'irrigation n'a pas à être relié à la rivière ni au champ : c'est le savoir maîtrisé qui double la
   récolte de tous les champs.
 - Le fer ne change pas encore l'habillage de l'interface (il reste celui de l'âge du bronze).
+
+## Version Android (18/12)
+- L'APK de test est fait sans Gradle (modèle Android précompilé de Godot) : il vise l'API 35 et ne peut pas devenir un AAB pour le Play Store. Il faudra l'export Gradle avec le vrai SDK Android (voir `docs/android.md`).
+- APK signé avec une clé de test (dossier partagé `builds/android/cle-test/`), pas la clé d'envoi définitive du Play Store.
+- Pas d'essai sur téléphone ni émulateur depuis la session cloud : l'APK est vérifié (signature, icônes, bibliothèques arm64 et armv7), le jeu au doigt a été éprouvé par la version web sur téléphone.
+- Pas de rendu Vulkan (Mobile) : le rendu Compatibilité reste, comme sur PC et web.

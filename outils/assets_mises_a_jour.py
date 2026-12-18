@@ -137,6 +137,26 @@ def ic_envol(t):
     t.poly([(7, 11), (5, 13), (8, 12)], "nuit_1")                   # queue
 
 
+def ic_telephone(t):
+    """Version Android : un téléphone tenu à l'horizontale, un camp sous la lune à l'écran."""
+    t.rect(1, 5, 18, 15, "gris_2")
+    t.rect(1, 5, 18, 5, "gris_3")
+    t.rect(3, 7, 16, 13, "ciel_1")
+    t.rect(3, 12, 16, 13, "aiguille_1")
+    t.poly([(8, 12), (10, 8), (12, 12)], "peau_3")                 # tente
+    t.px(14, 8, "ciel_4")                                          # lune
+    t.px(17, 10, "gris_4")                                         # bouton
+
+
+def ic_retour(t):
+    """Touche retour : une flèche qui revient en arrière, gravée sur la pierre."""
+    t.ellipse(10, 10, 8, 8, "pierre_1")
+    t.ellipse(10, 10, 6.5, 6.5, "pierre_2")
+    t.membre((13, 14), (13, 9), 1.0, 1.0, "terre_1")
+    t.membre((13, 9), (8, 8), 1.0, 1.0, "terre_1")
+    t.poly([(4, 8), (8, 4), (8, 12)], "terre_1")
+
+
 def tout():
     icone("ui/icone_mises_a_jour.png", ic_rouleau)
     icone("ui/mises_a_jour/carte.png", ic_carte)
@@ -148,6 +168,8 @@ def tout():
     icone("ui/mises_a_jour/genoux.png", ic_genoux)
     icone("ui/mises_a_jour/loup.png", ic_loup)
     icone("ui/mises_a_jour/envol.png", ic_envol)
+    icone("ui/mises_a_jour/telephone.png", ic_telephone)
+    icone("ui/mises_a_jour/retour.png", ic_retour)
     print("Icônes des mises à jour générées.")
 
 
