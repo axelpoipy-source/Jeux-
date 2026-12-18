@@ -1,5 +1,5 @@
 {
-  "note": "Ressources de l'âge du bronze (docs/arbre-prehistoire.md « Pont vers l'Antiquité »). Dessins : outils/assets_bronze.py (palette de l'Antiquité).",
+  "note": "Ressources de l'Antiquité : âge du bronze (docs/arbre-prehistoire.md « Pont vers l'Antiquité »), puis roue, écriture, commerce et fer (docs/antiquite.md). Dessins : outils/assets_bronze.py et outils/assets_antiquite.py (PixelLab).",
   "ressources": {
     "bronze": {
       "nom": "bronze",
@@ -7,7 +7,8 @@
       "description": "Lingot de cuivre et d'étain fondus ensemble : un métal dur, qui garde son tranchant et se coule dans un moule.",
       "au_sol": [
         "props/atelier/bronze_0.png",
-        "props/atelier/bronze_1.png"
+        "props/atelier/bronze_1.png",
+        "props/atelier/bronze_pl.png"
       ],
       "au_sol_petit": "props/atelier/petit/bronze.png"
     },
@@ -70,6 +71,84 @@
         "props/atelier/faucille_bronze_1.png"
       ],
       "au_sol_petit": "props/atelier/petit/faucille_bronze.png"
+    },
+    "roue": {
+      "nom": "roue",
+      "icone": "ui/ressources/roue.png",
+      "description": "Roue pleine de trois planches chevillées, percée pour l'essieu : deux roues et une caisse font une charrette.",
+      "au_sol": [
+        "props/atelier/roue_0.png",
+        "props/atelier/roue_1.png"
+      ],
+      "au_sol_petit": "props/atelier/petit/roue.png"
+    },
+    "tablette_argile": {
+      "nom": "tablette d'argile",
+      "icone": "ui/ressources/tablette_argile.png",
+      "description": "Petite tablette d'argile marquée de coins au roseau : on y compte le grain, les bêtes, ce que l'on doit. Les marchands l'exigent pour commercer.",
+      "au_sol": [
+        "props/atelier/tablette_argile_0.png",
+        "props/atelier/tablette_argile_1.png"
+      ],
+      "au_sol_petit": "props/atelier/petit/tablette_argile.png"
+    },
+    "hematite": {
+      "nom": "hématite",
+      "icone": "ui/ressources/hematite.png",
+      "description": "Pierre gris d'acier veinée de rouge, qui tache les doigts comme l'ocre : le minerai de fer.",
+      "au_sol": [
+        "props/atelier/hematite_0.png",
+        "props/atelier/hematite_1.png"
+      ],
+      "au_sol_petit": "props/atelier/petit/hematite.png"
+    },
+    "fer": {
+      "nom": "fer",
+      "icone": "ui/ressources/fer.png",
+      "description": "Loupe de fer tirée du bas fourneau, martelée pour chasser les scories : un métal plus commun que le bronze, et plus dur une fois forgé.",
+      "au_sol": [
+        "props/atelier/fer_0.png",
+        "props/atelier/fer_1.png"
+      ],
+      "au_sol_petit": "props/atelier/petit/fer.png"
+    },
+    "hache_fer": {
+      "nom": "hache de fer",
+      "icone": "ui/ressources/hache_fer.png",
+      "description": "Lame forgée au marteau sur l'enclume : elle abat un arbre en deux coups et ne s'émousse presque pas.",
+      "outil": {
+        "gestes": [
+          "abattre"
+        ],
+        "rang": 3,
+        "effets": {
+          "abattre": {
+            "duree": 0.18,
+            "rendement": 3
+          }
+        }
+      },
+      "au_sol": [
+        "props/atelier/hache_fer_0.png",
+        "props/atelier/hache_fer_1.png"
+      ],
+      "au_sol_petit": "props/atelier/petit/hache_fer.png"
+    },
+    "pic_fer": {
+      "nom": "pic de fer",
+      "icone": "ui/ressources/pic_fer.png",
+      "description": "Pic forgé, pointe trempée : il entame les roches les plus dures et sépare les veines les plus fines.",
+      "outil": {
+        "gestes": [
+          "miner"
+        ],
+        "rang": 5
+      },
+      "au_sol": [
+        "props/atelier/pic_fer_0.png",
+        "props/atelier/pic_fer_1.png"
+      ],
+      "au_sol_petit": "props/atelier/petit/pic_fer.png"
     }
   }
 }

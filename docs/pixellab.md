@@ -60,3 +60,4 @@ métallique même en demandant du silex.
 | 2a | 59 arbres de la bibliothèque (24 espèces) en objets pro ; essais map-objects | 597 | captures envoyées à Axel le 18/12 |
 | 2b | Tribu : homme, femme, enfant en 8 directions, 2 tenues chacun (create-character-state, 10 l'une), 8 gestes x 3 vues pour les 9 tenues ; nomades habillés de fourrure | 282 | captures envoyées à Axel le 18/12 |
 | 1 bis | Essai sol d'herbe pro sans palette (écarté) ; 192 petits détails du sol (153 gardés) ; famille de couleurs PixelLab | 45 | retour d'Axel « plus de détail » |
+| Antiquité | Caravanes de marchands (3), comptoir, charrettes (2), canal, bas fourneau, four de fondeur, scories (2), 12 objets d'atelier, lingots (`antiquite_pl.py` : objets pro à plusieurs candidats décrits un à un, `item_descriptions` ; 160 px = 85, 128 px = 40, 80 px x 16 = 45) | 170 | intégré, fil « Faire avancer l'âge du bronze » |

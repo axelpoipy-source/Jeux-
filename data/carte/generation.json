@@ -708,6 +708,26 @@
           "montagne"
         ],
         "degagement_px": 40
+      },
+      {
+        "id": "filon_fer",
+        "note": "Le minerai de fer est commun : une falaise d'hématite par territoire moyen, à distance raisonnable. Elle paraît stérile tant que le bronze n'est pas maîtrisé (data/objets/antiquite.json).",
+        "territoire_morceaux": 10,
+        "chance": 1.0,
+        "distance_depart_min_morceaux": 4,
+        "objets": ["flanc_fer"],
+        "biomes": ["collines", "montagne", "savane", "desert"],
+        "degagement_px": 40
+      },
+      {
+        "id": "caravanes",
+        "note": "Marchands d'étain de l'âge du bronze : rares, loin du départ, en plaine. Ils n'apparaissent qu'une fois le bronze maîtrisé (visible_si dans data/objets/antiquite.json).",
+        "territoire_morceaux": 9,
+        "chance": 0.7,
+        "distance_depart_min_morceaux": 4,
+        "objets": ["caravane_marchande_1", "caravane_marchande_2", "caravane_marchande_3"],
+        "biomes": ["plaine", "savane", "collines", "cote", "desert", "foret"],
+        "degagement_px": 50
       }
     ]
   },

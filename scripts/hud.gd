@@ -299,6 +299,11 @@ func _sur_maitrise(id: String) -> void:
 			celebrer(a["celebration"])
 			Etat.signaler("age_atteint")
 			Etat.signaler("age_atteint_" + str(a["id"]))
+			return
+	# un grand tournant à l'intérieur d'un âge (l'âge du fer dans l'Antiquité) : « celebration » du savoir
+	var t: Dictionary = Donnees.technologies_par_id.get(id, {})
+	if t.has("celebration"):
+		celebrer(t["celebration"])
 
 
 var _bandeau_age: PanelContainer

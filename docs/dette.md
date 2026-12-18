@@ -152,3 +152,13 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 - Aucun hurlement de loup retenu par Axel (deux tours d'écoute). Pas de ritournelles (découverte, maîtrise, arrivée, deuil) pour l'instant. Le tonnerre ne gronde que si la météo de la carte tire un orage.
 - Les quatre morceaux de musique sont assemblés à partir des enregistrements validés (tambours, flûte, tambour sur cadre) par `outils/sons_cc0/musique.py` ; Axel n'a pas encore écouté l'assemblage lui-même.
 - Les aperçus Freesound utilisés sont des mp3 128 kb/s ; pour la version vendue, retélécharger les originaux (compte Freesound) et relancer `outils/sons_cc0/traiter.py`.
+
+## Antiquité (18/12, fil « Faire avancer l'âge du bronze »)
+
+- Les caravanes de marchands sont immobiles (un campement de marchands posé par la graine) ; elles pourraient
+  voyager d'une ville à l'autre et venir d'elles-mêmes au camp.
+- Les échanges prennent la première offre que le stock permet : pas encore de fenêtre de marchandage où le
+  joueur choisit.
+- Le canal d'irrigation n'a pas à être relié à la rivière ni au champ : c'est le savoir maîtrisé qui double la
+  récolte de tous les champs.
+- Le fer ne change pas encore l'habillage de l'interface (il reste celui de l'âge du bronze).

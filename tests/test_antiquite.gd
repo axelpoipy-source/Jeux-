@@ -1,0 +1,200 @@
+extends SceneTree
+## Suite de l'âge du bronze sur la carte vue de dessus (docs/antiquite.md) : trace du passage d'âge,
+## écriture, roue, irrigation, commerce de l'étain avec les caravanes, puis le fer et l'âge du fer.
+## Usage : godot --headless --path . -s tests/test_antiquite.gd
+
+var _partie: Node
+var _n := 0
+var _ok := true
+var _vus := {}
+
+
+func _initialize() -> void:
+	root.get_node("Etat").FICHIER_SAUVEGARDE = "user://sauvegarde_antiquite_test.json"
+	root.get_node("Etat").effacer_sauvegarde()
+	_partie = load("res://scenes/carte.tscn").instantiate()
+	root.add_child(_partie)
+
+
+func verifier(cond: bool, texte: String) -> void:
+	print(("ok " if cond else "ÉCHEC ") + texte)
+	if not cond:
+		_ok = false
+
+
+func _maitriser(tech, id: String) -> void:
+	tech.etats[id]["etat"] = "en_apprentissage"
+	tech.etats[id]["temps_restant"] = 0.0
+	for o in tech.etats[id]["progression"]:
+		tech.etats[id]["progression"][o] = 99
+	var t: Dictionary = root.get_node("Donnees").technologies_par_id[id]
+	for o in t["apprentissage"].get("objectifs", []):
+		tech.etats[id]["progression"][o["id"]] = int(o["quantite"])
+	tech._verifier(id)
+
+
+func _poste(id: String, pos: Vector2) -> Node:
+	var o: Node = _partie.monde.placer_objet(id, pos)
+	return o
+
+
+func _process(_delta: float) -> bool:
+	_n += 1
+	if _n > 3000:
+		print("ÉCHOUÉ (délai)")
+		quit(1)
+		return true
+	var etat = root.get_node("Etat")
+	var donnees = root.get_node("Donnees")
+	var tech = root.get_node("Technologies")
+	if _n == 3:
+		etat.evenement.connect(func(id): _vus[id] = true)
+		_partie.nouvelle_partie(7)
+	if _n != 8:
+		return false
+	_partie.hud.fermer_panneau()
+	var k: Node = _partie.monde
+	var h: Node2D = _partie.humain
+	var depart: Vector2 = h.position
+	var gen = load("res://scripts/generateur_carte.gd").new(7)
+	var mid: int = etat.membres[0]["id"]
+
+	# --- l'ordre réel : tous les savoirs de l'Antiquité après le bronze, le fer dans l'âge du fer
+	for id in ["ecriture", "roue", "irrigation", "commerce_etain"]:
+		verifier(tech.epoque(id) == tech.epoque("bronze"), "%s appartient à l'âge du bronze" % id)
+	verifier(tech.epoque("fer") == tech.epoque("bronze") + 1, "le fer ouvre l'âge du fer")
+
+	# --- une récolte n'éclaire pas l'écriture tant que le bronze n'est pas maîtrisé
+	tech.etats["grenier"]["etat"] = "maitrisee"
+	etat.signaler("cereales_cultivees")
+	verifier(tech.etat("ecriture") == "cachee", "avant le bronze, une récolte n'éclaire pas l'écriture")
+
+	# --- les caravanes de marchands : placées par la graine, invisibles avant le bronze
+	var g_car: Dictionary = {}
+	for g in donnees.carte["rencontres"]["groupes"]:
+		if g["id"] == "caravanes":
+			g_car = g
+	var car_pos := Vector2(INF, INF)
+	var car_id := ""
+	for r in range(1, 40):
+		for my in range(-r, r + 1):
+			for mx in range(-r, r + 1):
+				if car_pos.x != INF or (abs(mx) != r and abs(my) != r) or not gen.morceau_elu(g_car, mx, my):
+					continue
+				for o in gen.morceau(mx, my)["objets"]:
+					if str(o["id"]).begins_with("caravane_marchande"):
+						car_pos = o["pos"]
+						car_id = o["id"]
+		if car_pos.x != INF:
+			break
+	print("caravane à %.0f px du départ" % car_pos.distance_to(depart))
+	verifier(car_pos.x != INF and car_pos.distance_to(depart) > 4 * 384 * 0.9, "une caravane de marchands, loin du départ")
+	k.suivre(car_pos, true)
+	var car: Node = null
+	for o in k._tous():
+		if is_instance_valid(o) and "def" in o and o.def.get("id", "") == car_id and o.position.distance_to(car_pos) < 4.0:
+			car = o
+	verifier(car != null and not car.visible and not car.est_interactif(), "avant le bronze, aucune caravane sur la carte")
+
+	# --- bronze maîtrisé : la trace du passage d'âge près du four, les caravanes paraissent
+	for t in donnees.technologies:
+		if tech.epoque(t["id"]) < tech.epoque("bronze"):
+			tech.etats[t["id"]]["etat"] = "maitrisee"
+	k.suivre(depart, true)
+	var four: Node = _poste("four_fondeur", depart + Vector2(60, 20))
+	_maitriser(tech, "bronze")
+	verifier(tech.age_courant() == "antiquite", "le bronze maîtrisé : Antiquité")
+	var trace: Node = k.objet_place_proche("scories_fondeur", four.position, 60.0)
+	verifier(trace != null, "les scories du fondeur restent au pied du four (trace du passage d'âge)")
+	verifier(car.visible and car.est_interactif(), "le bronze maîtrisé, les marchands d'étain parcourent la carte")
+
+	# --- les marchands avant le commerce : la rencontre éclaire le savoir
+	etat.ajouter({"peau": 10, "pot": 4, "cuir": 4, "viande_sechee": 8, "argile": 10, "herbes": 6, "bois": 60,
+		"cordelette": 6, "pierre": 30, "tablette_argile": 0})
+	verifier(car.verifier()["ok"], "on peut aborder les marchands sans savoir commercer")
+	car.agir(mid)
+	verifier(etat.quantite("cassiterite") == 0, "sans le commerce, pas d'échange")
+
+	# --- écriture : une récolte l'éclaire désormais ; elle accélère les apprentissages suivants
+	etat.signaler("cereales_cultivees")
+	verifier(tech.etat("ecriture") == "eclairee", "le bronze maîtrisé, une récolte éclaire l'écriture")
+	verifier(tech.commencer("ecriture"), "l'écriture s'apprend")
+	var res: Dictionary = _partie.combiner({"argile": 1, "herbes": 1}, true)
+	verifier(res.get("resultat", "") == "reussi" and etat.quantite("tablette_argile") == 1, "graver une tablette d'argile")
+	_maitriser(tech, "ecriture")
+	verifier(is_equal_approx(tech.modificateur("temps_apprentissage"), 0.75), "l'écriture : apprentissages un quart plus rapides")
+
+	# --- roue : tronc abattu -> roue, charrette, tour de potier
+	etat.signaler("arbre_abattu")
+	verifier(tech.etat("roue") == "eclairee", "un arbre abattu éclaire la roue")
+	verifier(tech.commencer("roue"), "la roue s'apprend")
+	verifier(is_equal_approx(tech.etats["roue"]["temps_restant"], 150.0 * 0.75), "la roue s'apprend plus vite grâce à l'écriture")
+	res = _partie.combiner({"bois": 3, "cordelette": 1}, true)
+	verifier(etat.quantite("roue") == 1, "tailler une roue pleine")
+	_maitriser(tech, "roue")
+	var fp: Node = _poste("four_potier", depart + Vector2(-60, 20))
+	var pots: int = etat.quantite("pot")
+	fp.agir(mid)
+	verifier(etat.quantite("pot") == pots + 2, "le tour de potier : deux pots par fournée")
+
+	# --- irrigation : le champ irrigué double la récolte
+	etat.signaler("cereales_cultivees")
+	verifier(tech.etat("irrigation") == "eclairee", "une récolte éclaire l'irrigation")
+	var champ: Node = _poste("champ", depart + Vector2(0, 70))
+	var ble: int = etat.quantite("ble_amidonnier")
+	_maitriser(tech, "irrigation")
+	if champ.verifier()["ok"]:
+		champ.agir(mid)
+		verifier(etat.quantite("ble_amidonnier") == ble + 2, "champ irrigué : récolte doublée")
+
+	# --- commerce : les caravanes échangent l'étain, le comptoir au camp
+	etat.signaler("marchands_rencontres")
+	verifier(tech.etat("commerce_etain") == "eclairee", "la rencontre des marchands éclaire le commerce")
+	verifier(tech.commencer("commerce_etain"), "le commerce de l'étain s'apprend (roue et écriture maîtrisées)")
+	car.agir(mid)
+	verifier(etat.quantite("cassiterite") == 2 and _vus.has("echange_conclu"), "les marchands échangent de l'étain")
+	_maitriser(tech, "commerce_etain")
+	var cpt: Node = _poste("comptoir", depart + Vector2(-60, -30))
+	var cas: int = etat.quantite("cassiterite")
+	cpt.agir(mid)
+	verifier(etat.quantite("cassiterite") == cas + 1, "le comptoir fait venir l'étain jusqu'au camp")
+
+	# --- fer : hématite (visible après le bronze), bas fourneau, outils, célébration
+	var g_fer: Dictionary = {}
+	for g in donnees.carte["rencontres"]["groupes"]:
+		if g["id"] == "filon_fer":
+			g_fer = g
+	var nb_fer := 0
+	for my in range(-20, 21):
+		for mx in range(-20, 21):
+			if gen.morceau_elu(g_fer, mx, my):
+				for o in gen.morceau(mx, my)["objets"]:
+					if o["id"] == "flanc_fer":
+						nb_fer += 1
+	print("%d falaises d'hématite à moins de 20 morceaux" % nb_fer)
+	verifier(nb_fer >= 3, "le minerai de fer est commun")
+	var r: Dictionary = tech.peut_apprendre("fer")
+	etat.signaler("extrait_hematite")
+	verifier(tech.etat("fer") == "eclairee", "l'hématite extraite éclaire le fer")
+	etat.ajouter({"hematite": 8})
+	verifier(tech.commencer("fer"), "le fer s'apprend : la moitié de l'âge du bronze est maîtrisée")
+	var bf: Node = _poste("bas_fourneau", depart + Vector2(80, -30))
+	bf.agir(mid)
+	verifier(etat.quantite("fer") == 1 and _vus.has("fer_reduit"), "le bas fourneau réduit l'hématite en fer")
+	etat.ajouter({"fer": 3, "cuir": 2})
+	res = _partie.combiner({"fer": 1, "bois": 1, "cuir": 1}, true)
+	verifier(etat.quantite("hache_fer") == 1, "forger une hache de fer")
+	_maitriser(tech, "fer")
+	verifier(_partie.hud._bandeau_age != null and is_instance_valid(_partie.hud._bandeau_age), "un bandeau célèbre l'âge du fer")
+	etat.ajouter({"pic_fer": 1})
+	etat.equiper("pic_fer")
+	verifier(load("res://scripts/minage.gd").outil().get("ressource", "") == "pic_fer", "le pic de fer est le meilleur outil de mineur")
+
+	# --- sauvegarde : la trace reste
+	_partie.sauvegarder()
+	_partie.charger()
+	verifier(_partie.monde.places.any(func(o): return is_instance_valid(o) and o.def["id"] == "scories_fondeur"),
+		"les scories restent après le chargement")
+	print("RÉUSSI" if _ok else "ÉCHOUÉ")
+	quit(0 if _ok else 1)
+	return true

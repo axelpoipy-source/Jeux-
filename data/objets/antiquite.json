@@ -1,0 +1,525 @@
+{
+  "note": "Objets de l'Antiquité (docs/antiquite.md) : caravanes de marchands d'étain, bâtiments du camp (charrette, canal, comptoir, bas fourneau), trace du passage d'âge, filon de fer. Dessins PixelLab : outils/assets_antiquite.py.",
+  "objets": [
+    {
+      "id": "caravane_marchande_1",
+      "nom": "marchands d'étain",
+      "plan": "jeu",
+      "categorie": "caravane",
+      "sprite": {
+        "feuille": "sprites/antiquite/caravane_marchande_1.png",
+        "cadre": [
+          58,
+          54
+        ],
+        "animations": {
+          "statique": {
+            "ligne": 0,
+            "frames": 1,
+            "fps": 1
+          }
+        }
+      },
+      "visible_si": {
+        "technologie": "bronze",
+        "etats": [
+          "maitrisee"
+        ]
+      },
+      "portee_action_px": 8,
+      "action": "echanger",
+      "libelle_action": "Échanger avec les marchands",
+      "duree_usage": 3.0,
+      "camp": {
+        "sans_savoir": {
+          "message": "Des marchands venus de loin, avec un âne chargé de pierres noires d'étain. On se sourit, on montre les paniers... mais personne ne sait encore comment échanger.",
+          "evenement": "marchands_rencontres"
+        },
+        "transformations": [
+          {
+            "entree": {
+              "peau": 3,
+              "pot": 1
+            },
+            "sortie": {
+              "cassiterite": 2
+            },
+            "evenement": "echange_conclu",
+            "requiert": {
+              "technologie": "commerce_etain",
+              "etats": [
+                "en_apprentissage",
+                "maitrisee"
+              ]
+            }
+          },
+          {
+            "entree": {
+              "cuir": 2,
+              "viande_sechee": 2
+            },
+            "sortie": {
+              "cassiterite": 2
+            },
+            "evenement": "echange_conclu",
+            "requiert": {
+              "technologie": "commerce_etain",
+              "etats": [
+                "en_apprentissage",
+                "maitrisee"
+              ]
+            }
+          },
+          {
+            "entree": {
+              "viande_sechee": 4
+            },
+            "sortie": {
+              "cuivre": 1
+            },
+            "evenement": "echange_conclu",
+            "requiert": {
+              "technologie": "commerce_etain",
+              "etats": [
+                "en_apprentissage",
+                "maitrisee"
+              ]
+            }
+          }
+        ],
+        "note": "Les marchands échangent l'étain contre des peaux, du cuir, des pots et de la viande séchée : la première offre que le stock permet. Avant le savoir du commerce, la rencontre l'éclaire (sans_savoir)."
+      },
+      "note": "Caravane de marchands d'étain (PixelLab), rare et loin du départ (data/carte/generation.json « caravanes »). Elle n'existe sur la carte qu'une fois le bronze maîtrisé (visible_si)."
+    },
+    {
+      "id": "caravane_marchande_2",
+      "nom": "marchands d'étain",
+      "plan": "jeu",
+      "categorie": "caravane",
+      "sprite": {
+        "feuille": "sprites/antiquite/caravane_marchande_2.png",
+        "cadre": [
+          66,
+          62
+        ],
+        "animations": {
+          "statique": {
+            "ligne": 0,
+            "frames": 1,
+            "fps": 1
+          }
+        }
+      },
+      "visible_si": {
+        "technologie": "bronze",
+        "etats": [
+          "maitrisee"
+        ]
+      },
+      "portee_action_px": 8,
+      "action": "echanger",
+      "libelle_action": "Échanger avec les marchands",
+      "duree_usage": 3.0,
+      "camp": {
+        "sans_savoir": {
+          "message": "Des marchands venus de loin, avec un âne chargé de pierres noires d'étain. On se sourit, on montre les paniers... mais personne ne sait encore comment échanger.",
+          "evenement": "marchands_rencontres"
+        },
+        "transformations": [
+          {
+            "entree": {
+              "peau": 3,
+              "pot": 1
+            },
+            "sortie": {
+              "cassiterite": 2
+            },
+            "evenement": "echange_conclu",
+            "requiert": {
+              "technologie": "commerce_etain",
+              "etats": [
+                "en_apprentissage",
+                "maitrisee"
+              ]
+            }
+          },
+          {
+            "entree": {
+              "cuir": 2,
+              "viande_sechee": 2
+            },
+            "sortie": {
+              "cassiterite": 2
+            },
+            "evenement": "echange_conclu",
+            "requiert": {
+              "technologie": "commerce_etain",
+              "etats": [
+                "en_apprentissage",
+                "maitrisee"
+              ]
+            }
+          },
+          {
+            "entree": {
+              "viande_sechee": 4
+            },
+            "sortie": {
+              "cuivre": 1
+            },
+            "evenement": "echange_conclu",
+            "requiert": {
+              "technologie": "commerce_etain",
+              "etats": [
+                "en_apprentissage",
+                "maitrisee"
+              ]
+            }
+          }
+        ],
+        "note": "Les marchands échangent l'étain contre des peaux, du cuir, des pots et de la viande séchée : la première offre que le stock permet. Avant le savoir du commerce, la rencontre l'éclaire (sans_savoir)."
+      },
+      "note": "Caravane de marchands d'étain (PixelLab), rare et loin du départ (data/carte/generation.json « caravanes »). Elle n'existe sur la carte qu'une fois le bronze maîtrisé (visible_si)."
+    },
+    {
+      "id": "caravane_marchande_3",
+      "nom": "marchands d'étain",
+      "plan": "jeu",
+      "categorie": "caravane",
+      "sprite": {
+        "feuille": "sprites/antiquite/caravane_marchande_3.png",
+        "cadre": [
+          60,
+          46
+        ],
+        "animations": {
+          "statique": {
+            "ligne": 0,
+            "frames": 1,
+            "fps": 1
+          }
+        }
+      },
+      "visible_si": {
+        "technologie": "bronze",
+        "etats": [
+          "maitrisee"
+        ]
+      },
+      "portee_action_px": 8,
+      "action": "echanger",
+      "libelle_action": "Échanger avec les marchands",
+      "duree_usage": 3.0,
+      "camp": {
+        "sans_savoir": {
+          "message": "Des marchands venus de loin, avec un âne chargé de pierres noires d'étain. On se sourit, on montre les paniers... mais personne ne sait encore comment échanger.",
+          "evenement": "marchands_rencontres"
+        },
+        "transformations": [
+          {
+            "entree": {
+              "peau": 3,
+              "pot": 1
+            },
+            "sortie": {
+              "cassiterite": 2
+            },
+            "evenement": "echange_conclu",
+            "requiert": {
+              "technologie": "commerce_etain",
+              "etats": [
+                "en_apprentissage",
+                "maitrisee"
+              ]
+            }
+          },
+          {
+            "entree": {
+              "cuir": 2,
+              "viande_sechee": 2
+            },
+            "sortie": {
+              "cassiterite": 2
+            },
+            "evenement": "echange_conclu",
+            "requiert": {
+              "technologie": "commerce_etain",
+              "etats": [
+                "en_apprentissage",
+                "maitrisee"
+              ]
+            }
+          },
+          {
+            "entree": {
+              "viande_sechee": 4
+            },
+            "sortie": {
+              "cuivre": 1
+            },
+            "evenement": "echange_conclu",
+            "requiert": {
+              "technologie": "commerce_etain",
+              "etats": [
+                "en_apprentissage",
+                "maitrisee"
+              ]
+            }
+          }
+        ],
+        "note": "Les marchands échangent l'étain contre des peaux, du cuir, des pots et de la viande séchée : la première offre que le stock permet. Avant le savoir du commerce, la rencontre l'éclaire (sans_savoir)."
+      },
+      "note": "Caravane de marchands d'étain (PixelLab), rare et loin du départ (data/carte/generation.json « caravanes »). Elle n'existe sur la carte qu'une fois le bronze maîtrisé (visible_si)."
+    },
+    {
+      "id": "comptoir",
+      "nom": "comptoir",
+      "plan": "jeu",
+      "categorie": "camp",
+      "sprite": {
+        "feuille": "sprites/antiquite/comptoir.png",
+        "cadre": [
+          50,
+          48
+        ],
+        "animations": {
+          "statique": {
+            "ligne": 0,
+            "frames": 1,
+            "fps": 1
+          }
+        }
+      },
+      "portee_action_px": 6,
+      "camp": {
+        "tache": "artisan",
+        "transformations": [
+          {
+            "entree": {
+              "peau": 3,
+              "pot": 1
+            },
+            "sortie": {
+              "cassiterite": 1
+            },
+            "evenement": "echange_conclu"
+          },
+          {
+            "entree": {
+              "cuir": 2,
+              "viande_sechee": 3
+            },
+            "sortie": {
+              "cuivre": 1
+            },
+            "evenement": "echange_conclu"
+          }
+        ],
+        "note": "Les marchands passent désormais par le camp : on échange sans voyager, à un moins bon prix qu'auprès des caravanes."
+      },
+      "action": "travailler",
+      "libelle_action": "Commercer au comptoir",
+      "duree_usage": 4.0
+    },
+    {
+      "id": "charrette",
+      "nom": "charrette",
+      "plan": "jeu",
+      "categorie": "camp",
+      "sprite": {
+        "feuille": "sprites/antiquite/charrette.png",
+        "cadre": [
+          46,
+          40
+        ],
+        "variantes": [
+          "sprites/antiquite/charrette.png",
+          "sprites/antiquite/charrette_bois.png"
+        ],
+        "animations": {
+          "statique": {
+            "ligne": 0,
+            "frames": 1,
+            "fps": 1
+          }
+        }
+      },
+      "portee_action_px": 6,
+      "camp": {
+        "cycle_jour": {
+          "produit": {
+            "bois": 2
+          }
+        },
+        "note": "Chaque jour, la charrette ramène deux charges de bois de la forêt."
+      },
+      "action": "examiner",
+      "libelle_action": "Regarder la charrette",
+      "duree_usage": 1.0,
+      "description": "Deux roues pleines, un essieu, une caisse : la charrette ramène chaque jour du bois de la forêt, bien plus qu'on n'en porterait à bras."
+    },
+    {
+      "id": "canal",
+      "nom": "canal d'irrigation",
+      "plan": "jeu",
+      "categorie": "camp",
+      "sprite": {
+        "feuille": "sprites/antiquite/canal.png",
+        "cadre": [
+          56,
+          44
+        ],
+        "animations": {
+          "statique": {
+            "ligne": 0,
+            "frames": 1,
+            "fps": 1
+          }
+        }
+      },
+      "portee_action_px": 6,
+      "camp": {
+        "note": "Le canal lui-même n'a pas d'effet direct : c'est l'irrigation maîtrisée qui double la récolte des champs (data/objets/camp.json, champ)."
+      },
+      "action": "examiner",
+      "libelle_action": "Regarder le canal",
+      "duree_usage": 1.0,
+      "description": "Un fossé mène l'eau de la rivière jusqu'au champ ; une vanne de planches règle son débit. Les épis ne craignent plus la sécheresse."
+    },
+    {
+      "id": "bas_fourneau",
+      "nom": "bas fourneau",
+      "plan": "jeu",
+      "categorie": "camp",
+      "sprite": {
+        "feuille": "sprites/antiquite/bas_fourneau.png",
+        "cadre": [
+          38,
+          40
+        ],
+        "animations": {
+          "statique": {
+            "ligne": 0,
+            "frames": 1,
+            "fps": 1
+          }
+        }
+      },
+      "portee_action_px": 6,
+      "camp": {
+        "tache": "artisan",
+        "transformations": [
+          {
+            "entree": {
+              "hematite": 3,
+              "bois": 6
+            },
+            "sortie": {
+              "fer": 1
+            },
+            "evenement": "fer_reduit"
+          }
+        ],
+        "note": "Le fer ne coule pas : il se réduit en une loupe spongieuse qu'on martèle ensuite."
+      },
+      "action": "travailler",
+      "libelle_action": "Réduire le minerai de fer",
+      "duree_usage": 8.0,
+      "lumiere": {
+        "couleur": "feu_2",
+        "rayon_px": 56,
+        "energie": 0.75,
+        "scintillement": 0.18
+      }
+    },
+    {
+      "id": "scories_fondeur",
+      "nom": "scories du fondeur",
+      "plan": "jeu",
+      "categorie": "trace",
+      "sprite": {
+        "feuille": "sprites/antiquite/scories_fondeur_1.png",
+        "cadre": [
+          26,
+          20
+        ],
+        "variantes": [
+          "sprites/antiquite/scories_fondeur_1.png",
+          "sprites/antiquite/scories_fondeur_2.png"
+        ],
+        "animations": {
+          "statique": {
+            "ligne": 0,
+            "frames": 1,
+            "fps": 1
+          }
+        }
+      },
+      "portee_action_px": 6,
+      "action": "examiner",
+      "libelle_action": "Regarder les scories",
+      "duree_usage": 1.0,
+      "description": "Scories noires et vitreuses, moules d'argile brisés après la coulée : la trace du premier bronze de la tribu. Elles resteront là longtemps.",
+      "note": "Trace du passage à l'âge du bronze sur la carte (technologies/antiquite.json, bronze, effets.place_objet)."
+    },
+    {
+      "id": "flanc_fer",
+      "nom": "falaise d'hématite",
+      "plan": "jeu",
+      "sprite": {
+        "feuille": "sprites/roches/flanc_hematite.png",
+        "cadre": [
+          56,
+          52
+        ],
+        "animations": {
+          "sterile": {
+            "ligne": 0,
+            "frames": 4,
+            "fps": 1
+          },
+          "hematite_pauvre": {
+            "ligne": 1,
+            "frames": 4,
+            "fps": 1
+          },
+          "hematite_riche": {
+            "ligne": 2,
+            "frames": 4,
+            "fps": 1
+          }
+        }
+      },
+      "action": "miner",
+      "libelle_action": "Attaquer la falaise",
+      "duree_usage": 4.0,
+      "portee_action_px": 36,
+      "evenement": "roche_minee",
+      "minage": {
+        "pierre_par_coup": 4,
+        "minerai_par_coup": 3,
+        "gisements": [
+          {
+            "minerai": "hematite",
+            "chance": 1.0,
+            "teneur": [
+              0.35,
+              0.75
+            ],
+            "apparait_si": {
+              "technologie": "bronze",
+              "etats": [
+                "maitrisee"
+              ]
+            }
+          }
+        ]
+      },
+      "epuisement": {
+        "apres_usages": 8,
+        "trace": "front_taille"
+      },
+      "commentaire": "Filon de fer de l'âge du fer : grès ferrugineux à rognons d'hématite. Le minerai de fer est bien plus commun que l'étain (falaises plus nombreuses), mais on ne le reconnaît qu'une fois le bronze maîtrisé."
+    }
+  ]
+}

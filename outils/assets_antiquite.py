@@ -1,0 +1,351 @@
+#!/usr/bin/env python3
+"""Suite de l'âge du bronze et âge du fer : tout ce qu'il faut dessiner (docs/antiquite.md).
+
+- Dessins PixelLab (outils/pixellab/antiquite_pl.py, bruts dans outils/pixellab/bruts/antiquite/) :
+  caravanes de marchands d'étain (3 variantes), comptoir, charrettes (vide et chargée), canal
+  d'irrigation, bas fourneau, four de fondeur redessiné, scories du fondeur (trace du passage
+  d'âge, 2 variantes) et les objets posés sur la peau de l'atelier (roue, tablette d'argile,
+  hématite, fer, hache et pic de fer, lingots de bronze), deux variantes chacun.
+- Famille de couleurs PixelLab de l'Antiquité (data/palettes/antiquite_pixellab.json) : les teintes
+  les plus fréquentes des bruts (k-moyennes en Lab), jamais proches de l'orange du feu. Seuls les
+  assets listés dans « assets » peuvent l'employer (tests/test_assets.gd). Chaque dessin est ramené
+  aux couleurs permises : préhistoire (hors feu) + Antiquité + cette famille.
+- Dessinés ici, en pixels : la falaise d'hématite (filon de fer, d'après la falaise de basalte) et
+  les icônes 20x20 des nouvelles ressources.
+
+Tailles : un brut PixelLab est déjà à la résolution d'art (2 pixels par unité du monde) ; les grands
+bâtiments trop hauts pour un humain sont réduits (facteur dans OBJETS) puis requantifiés.
+Usage : python3 outils/assets_antiquite.py   (depuis la racine du projet)
+"""
+import colorsys
+import json
+import os
+import sys
+
+import numpy as np
+from PIL import Image
+
+ICI = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, ICI)
+import assets_bronze as AB  # noqa: E402
+import atelier_art as AA  # noqa: E402
+from atelier_art import RACINE, hache, rgb  # noqa: E402
+import icones_ressources  # noqa: E402
+
+BRUTS = os.path.join(ICI, "pixellab", "bruts", "antiquite")
+PAL_PL = os.path.join(RACINE, "data", "palettes", "antiquite_pixellab.json")
+NB = 64
+
+# id -> (brut, réduction, chemin sous assets/)
+OBJETS = {
+    "caravane_marchande_1": ("caravane_0", 1.0, "sprites/antiquite/caravane_marchande_1.png"),
+    "caravane_marchande_2": ("caravane_1", 1.0, "sprites/antiquite/caravane_marchande_2.png"),
+    "caravane_marchande_3": ("caravane_2", 1.0, "sprites/antiquite/caravane_marchande_3.png"),
+    "comptoir": ("caravane_3", 0.8, "sprites/antiquite/comptoir.png"),
+    "charrette": ("batiments_0", 0.8, "sprites/antiquite/charrette.png"),
+    "charrette_bois": ("batiments_1", 0.8, "sprites/antiquite/charrette_bois.png"),
+    "canal": ("batiments_2", 0.9, "sprites/antiquite/canal.png"),
+    "bas_fourneau": ("batiments_3", 0.7, "sprites/antiquite/bas_fourneau.png"),
+    "four_fondeur": ("petits_14", 1.0, "sprites/camp/four_fondeur.png"),
+    "scories_1": ("petits_12", 0.7, "sprites/antiquite/scories_fondeur_1.png"),
+    "scories_2": ("petits_13", 0.7, "sprites/antiquite/scories_fondeur_2.png"),
+}
+# ressource -> bruts (80 px) posés sur la peau de l'atelier
+AU_SOL = {"roue": ["petits_0", "petits_1"], "tablette_argile": ["petits_2", "petits_3"],
+          "hematite": ["petits_4", "petits_5"], "fer": ["petits_6", "petits_7"],
+          "hache_fer": ["petits_8", "petits_9"], "pic_fer": ["petits_10", "petits_11"]}
+AU_SOL_EN_PLUS = {"bronze": "petits_15"}       # lingots : une variante de plus pour le bronze
+ECRITS_PL = []
+
+
+# ------------------------------------------------------------------ couleurs
+def lab(a):
+    c = np.asarray(a, dtype=np.float64) / 255.0
+    c = np.where(c > 0.04045, ((c + 0.055) / 1.055) ** 2.4, c / 12.92)
+    m = np.array([[0.4124, 0.3576, 0.1805], [0.2126, 0.7152, 0.0722], [0.0193, 0.1192, 0.9505]])
+    xyz = c @ m.T / np.array([0.95047, 1.0, 1.08883])
+    f = np.where(xyz > 0.008856, np.cbrt(xyz), 7.787 * xyz + 16 / 116)
+    return np.stack([116 * f[..., 1] - 16, 500 * (f[..., 0] - f[..., 1]), 200 * (f[..., 1] - f[..., 2])], -1)
+
+
+def _hex(h):
+    return tuple(int(h[i:i + 2], 16) for i in (0, 2, 4))
+
+
+PREHISTO = json.load(open(os.path.join(RACINE, "data/palettes/prehistoire.json")))
+FEU = [_hex(PREHISTO["couleurs"][n]) for n in PREHISTO["reservees_feu"]]
+
+
+def est_feu(p):
+    h, s, v = colorsys.rgb_to_hsv(*[x / 255 for x in p])
+    if 0.0 <= h <= 0.13 and s > 0.55 and v > 0.55:
+        return True
+    return float(np.min(np.linalg.norm(lab(np.array(FEU)) - lab(np.array(p)), axis=1))) < 14
+
+
+def brut(nom):
+    return Image.open(os.path.join(BRUTS, nom + ".png")).convert("RGBA")
+
+
+def famille():
+    """Les NB teintes les plus représentatives des bruts, hors feu (k-moyennes en Lab)."""
+    px = []
+    for f in sorted(os.listdir(BRUTS)):
+        a = np.asarray(Image.open(os.path.join(BRUTS, f)).convert("RGBA")).reshape(-1, 4)
+        px.append(a[a[:, 3] > 128, :3])
+    px = np.concatenate(px)
+    uniq, nb = np.unique(px, axis=0, return_counts=True)
+    garde = np.array([not est_feu(tuple(p)) for p in uniq])
+    uniq, nb = uniq[garde], nb[garde]
+    L = lab(uniq)
+    rng = np.random.default_rng(7)
+    c = L[rng.choice(len(L), NB, replace=False, p=nb / nb.sum())]
+    for _ in range(25):
+        d = ((L[:, None, :] - c[None]) ** 2).sum(-1)
+        k = d.argmin(1)
+        for j in range(NB):
+            m = k == j
+            if m.any():
+                c[j] = (L[m] * nb[m, None]).sum(0) / nb[m].sum()
+    # chaque centre devient la vraie couleur la plus proche (pas de teinte inventée)
+    d = ((L[:, None, :] - c[None]) ** 2).sum(-1)
+    choisis = sorted({tuple(int(v) for v in uniq[d[:, j].argmin()]) for j in range(NB)})
+    return ["%02x%02x%02x" % p for p in choisis if not est_feu(p)]
+
+
+def permises(fam):
+    cs = [v for n, v in PREHISTO["couleurs"].items() if n not in PREHISTO["reservees_feu"]]
+    cs += list(json.load(open(AB.PAL_ANTIQ))["couleurs"].values())
+    cs += fam
+    rgbs = np.array([_hex(c) for c in cs])
+    return rgbs, lab(rgbs)
+
+
+def quantifier(img, pal):
+    rgbs, L = pal
+    a = np.asarray(img.convert("RGBA")).copy()
+    m = a[..., 3] > 128
+    px = a[m][:, :3]
+    uniq, inv = np.unique(px, axis=0, return_inverse=True)
+    idx = ((lab(uniq)[:, None, :] - L[None]) ** 2).sum(-1).argmin(1)
+    a[m, :3] = rgbs[idx][inv.reshape(-1)]
+    a[m, 3] = 255
+    a[~m] = 0
+    return Image.fromarray(a, "RGBA")
+
+
+def recadrer(img, mult=4, base=True):
+    """Coupe au contenu ; largeur et hauteur multiples de 4 ; le pied reste en bas au centre."""
+    bb = img.getbbox()
+    img = img.crop(bb)
+    w = (img.width + mult - 1) // mult * mult
+    h = (img.height + mult - 1) // mult * mult
+    out = Image.new("RGBA", (w, h))
+    out.paste(img, ((w - img.width) // 2, h - img.height if base else (h - img.height) // 2))
+    return out
+
+
+def reduire(img, f):
+    if f >= 1.0:
+        return img
+    a = np.asarray(img).astype(np.float64)
+    # prémultiplié pour que les bords transparents ne déteignent pas
+    a[..., :3] *= a[..., 3:] / 255.0
+    pm = Image.fromarray(a.clip(0, 255).astype(np.uint8), "RGBA")
+    w, h = round(img.width * f), round(img.height * f)
+    r = np.asarray(pm.resize((w, h), Image.BOX)).astype(np.float64)
+    al = r[..., 3:]
+    r[..., :3] = np.where(al > 0, r[..., :3] * 255.0 / np.maximum(al, 1), 0)
+    return Image.fromarray(r.clip(0, 255).astype(np.uint8), "RGBA")
+
+
+def ecrire_pl(img, rel):
+    chemin = os.path.join(RACINE, "assets", rel)
+    os.makedirs(os.path.dirname(chemin), exist_ok=True)
+    img.save(chemin)
+    if rel not in ECRITS_PL:
+        ECRITS_PL.append(rel)
+
+
+# ------------------------------------------------------------------ falaise d'hématite
+HEMATITE_ROCHE = {"nuit_1": "roux_1", "nuit_2": "roux_2", "ciel_1": "roux_3", "ciel_2": "peau_4",
+                  "pierre_1": "roux_3", "pierre_2": "roux_4", "roche_ombre": "roux_2", "gris_3": "roux_3",
+                  "gris_2": "roux_2", "gris_4": "peau_4", "gris_5": "roux_5"}
+HEMATITE_GRAINS = {"pierre_2": "gris_2", "pierre_1": "gris_1", "nuit_1": "brun_1", "nuit_2": "gris_1",
+                   "ciel_1": "gris_2", "ciel_2": "gris_2", "roche_ombre": "gris_1", "gris_5": "gris_2", "gris_4": "gris_2"}
+
+
+def flanc_hematite():
+    """Falaise de basalte repeinte en grès ferrugineux rouge sombre, rognons d'hématite gris acier
+    aux reflets métalliques à la place des rognons de silex (stérile, pauvre, riche)."""
+    src = np.array(Image.open(os.path.join(RACINE, "assets/sprites/roches/flanc_sombre.png")).convert("RGBA"))
+    fh = src.shape[0] // 7
+    nom_de = {v.lower(): k for k, v in PREHISTO["couleurs"].items()}
+    lignes = []
+    for r in (0, 3, 4):
+        bloc = src[r * fh:(r + 1) * fh].copy()
+        grains = (bloc != src[0:fh]).any(2) if r else np.zeros(bloc.shape[:2], bool)
+        out = bloc.copy()
+        h, w = bloc.shape[:2]
+        hs = hache(h, w, 91)
+        for y in range(h):
+            for x in range(w):
+                p = bloc[y, x]
+                if p[3] == 0:
+                    continue
+                nom = nom_de.get("%02x%02x%02x" % tuple(p[:3]))
+                if nom is None:
+                    continue
+                if grains[y, x]:
+                    nouveau = HEMATITE_GRAINS.get(nom, nom)
+                    if hs[y, x] > .92:
+                        nouveau = "gris_4"          # éclat métallique de l'hématite
+                else:
+                    nouveau = HEMATITE_ROCHE.get(nom, nom)
+                    if hs[y, x] < .05:
+                        nouveau = "terre_3"         # veine d'ocre jaune
+                    elif hs[y, x] > .96:
+                        nouveau = "gris_2"          # petit rognon dans la roche
+                out[y, x] = rgb(nouveau)
+        lignes.append(out)
+    AB.ecrire(Image.fromarray(np.concatenate(lignes, 0), "RGBA"), "sprites/roches/flanc_hematite.png")
+
+
+# ------------------------------------------------------------------ icônes 20x20
+def ic_roue(t):
+    t.ellipse(10, 10, 8, 8, "terre_1")
+    t.ellipse(10, 10, 7, 7, "terre_3")
+    t.rect(3, 7, 17, 7, "terre_2")
+    t.rect(3, 13, 17, 13, "terre_2")
+    t.ligne((5, 5), (8, 4), "terre_4")
+    t.ellipse(10, 10, 2, 2, "terre_1")
+    t.px(10, 10, "brun_1")
+
+
+def ic_tablette(t):
+    t.poly([(4, 3), (16, 3), (17, 17), (3, 17)], "sable_1")
+    t.poly([(5, 4), (15, 4), (16, 16), (4, 16)], "sable_2")
+    for y in (6, 9, 12, 15):
+        for x in range(6, 15, 3):
+            t.px(x, y, "terre_2")
+            t.px(x + 1, y, "sable_1")
+    t.ligne((5, 4), (14, 4), "sable_3")
+
+
+def ic_hematite(t):
+    t.poly([(3, 13), (5, 7), (10, 4), (16, 6), (17, 13), (11, 17), (5, 16)], "roux_2")
+    t.poly([(5, 8), (10, 5), (12, 9), (7, 11)], "gris_3")
+    t.poly([(12, 9), (16, 7), (16, 12), (12, 14)], "roux_3")
+    t.ligne((7, 7), (10, 6), "gris_5")
+    t.px(14, 8, "gris_5")
+    t.px(8, 14, "fruit_1")
+
+
+def ic_fer(t):
+    t.ellipse(10, 11, 8, 6, "gris_1")
+    t.ellipse(10, 10, 7, 5, "gris_2")
+    for (x, y) in ((6, 9), (9, 8), (13, 10), (11, 12), (7, 12), (14, 8)):
+        t.px(x, y, "gris_1")
+    t.ligne((6, 7), (11, 6), "gris_4")
+    t.px(12, 6, "gris_5")
+
+
+def ic_hache_fer(t):
+    t.membre((5, 18), (11, 3), 1.2, 1.2, "terre_3")
+    t.poly([(9, 5), (15, 3), (18, 8), (16, 11), (10, 9)], "gris_2")
+    t.ligne((15, 4), (17, 9), "gris_5")
+    t.ligne((10, 8), (15, 10), "gris_1")
+
+
+def ic_pic_fer(t):
+    t.membre((6, 18), (11, 5), 1.2, 1.2, "terre_3")
+    t.poly([(3, 6), (10, 3), (18, 6), (11, 7)], "gris_2")
+    t.ligne((4, 6), (10, 4), "gris_4")
+    t.ligne((11, 6), (17, 6), "gris_1")
+
+
+ICONES = {"roue": ic_roue, "tablette_argile": ic_tablette, "hematite": ic_hematite, "fer": ic_fer,
+          "hache_fer": ic_hache_fer, "pic_fer": ic_pic_fer}
+
+
+def maj_cadres(ids_chemins):
+    """Recopie la taille de chaque dessin dans le « cadre » de sa déclaration (unités du monde)."""
+    for fic in ("data/objets/antiquite.json", "data/objets/camp.json"):
+        chemin = os.path.join(RACINE, fic)
+        if not os.path.exists(chemin):
+            continue
+        d = json.load(open(chemin))
+        for o in d["objets"]:
+            sp = o.get("sprite", {})
+            if sp.get("feuille") in ids_chemins:
+                w, h = ids_chemins[sp["feuille"]]
+                sp["cadre"] = [w // 2, h // 2]
+        open(chemin, "w").write(json.dumps(d, ensure_ascii=False, indent=2) + "\n")
+
+
+def main():
+    fam = famille()
+    pal = permises(fam)
+    tailles = {}
+    for oid, (nom, f, rel) in OBJETS.items():
+        img = recadrer(quantifier(reduire(brut(nom), f), pal))
+        ecrire_pl(img, rel)
+        tailles[rel] = img.size
+    # variantes d'une même déclaration (tas de scories, charrettes) : un seul cadre, pied en bas au centre
+    for groupe in (("scories_1", "scories_2"), ("charrette", "charrette_bois")):
+        w = max(tailles[OBJETS[k][2]][0] for k in groupe)
+        h = max(tailles[OBJETS[k][2]][1] for k in groupe)
+        for k in groupe:
+            rel = OBJETS[k][2]
+            img = Image.open(os.path.join(RACINE, "assets", rel))
+            out = Image.new("RGBA", (w, h))
+            out.paste(img, ((w - img.width) // 2, h - img.height))
+            ecrire_pl(out, rel)
+            tailles[rel] = (w, h)
+    maj_cadres(tailles)
+    # objets sur la peau de l'atelier : 80 px doublés (160), et la petite version (80)
+    chemins, petits = {}, {}
+    for res, noms in list(AU_SOL.items()) + [(k, [v]) for k, v in AU_SOL_EN_PLUS.items()]:
+        for i, nom in enumerate(noms):
+            # ramené à la taille des autres objets de la peau (environ 120 px sur 160)
+            img = quantifier(reduire(brut(nom), 0.78), pal)
+            img = img.crop(img.getbbox())
+            grand = Image.new("RGBA", (160, 160))
+            g2 = img.resize((img.width * 2, img.height * 2), Image.NEAREST)
+            grand.paste(g2, ((160 - g2.width) // 2, (160 - g2.height) // 2))
+            suffixe = i if res in AU_SOL else "pl"
+            rel = "props/atelier/%s_%s.png" % (res, suffixe)
+            ecrire_pl(grand, rel)
+            chemins.setdefault(res, []).append(rel)
+            if i == 0 and res in AU_SOL:
+                petit = Image.new("RGBA", (80, 80))
+                petit.paste(img, ((80 - img.width) // 2, (80 - img.height) // 2))
+                petits[res] = "props/atelier/petit/%s.png" % res
+                ecrire_pl(petit, petits[res])
+    chemin = os.path.join(RACINE, "data/ressources/antiquite.json")
+    d = json.load(open(chemin))
+    for rid, r in d["ressources"].items():
+        if rid in AU_SOL:
+            r["au_sol"] = chemins[rid]
+            r["au_sol_petit"] = petits[rid]
+        elif rid in AU_SOL_EN_PLUS:
+            r["au_sol"] = [p for p in r["au_sol"] if not p.endswith("_pl.png")] + chemins[rid]
+    open(chemin, "w").write(json.dumps(d, ensure_ascii=False, indent=2) + "\n")
+    # dessins en pixels : falaise d'hématite, icônes (palette de l'Antiquité)
+    flanc_hematite()
+    for nom, dessin in ICONES.items():
+        AB.ecrire(icones_ressources.icone(dessin), "ui/ressources/%s.png" % nom)
+    pa = json.load(open(AB.PAL_ANTIQ))
+    pa["assets"] = sorted(set(pa["assets"]) | set(AB.ECRITS) | set(ECRITS_PL))
+    open(AB.PAL_ANTIQ, "w").write(json.dumps(pa, ensure_ascii=False, indent=2) + "\n")
+    json.dump({"age": "antiquite", "herite": "antiquite",
+               "note": "Famille PixelLab de l'Antiquité (outils/assets_antiquite.py) : teintes tirées des dessins "
+                       "PixelLab de l'âge du bronze et du fer, aucune proche de l'orange du feu. Seuls les assets "
+                       "listés dans « assets » peuvent l'employer (tests/test_assets.gd).",
+               "couleurs": {"pl_ant_%02d" % i: c for i, c in enumerate(fam)},
+               "assets": sorted(ECRITS_PL)}, open(PAL_PL, "w"), ensure_ascii=False, indent=2)
+    print("%d dessins PixelLab, %d dessins en pixels, %d teintes" % (len(ECRITS_PL), len(AB.ECRITS), len(fam)))
+
+
+if __name__ == "__main__":
+    main()
