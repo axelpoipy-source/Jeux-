@@ -136,11 +136,19 @@
       "requiert": {
         "technologie": "lit_feuilles",
         "etats": [
+          "cachee",
+          "eclairee",
           "en_apprentissage",
           "maitrisee"
         ]
       },
-      "evenement": "lit_feuilles_etendu"
+      "evenement": "lit_feuilles_etendu",
+      "decouverte": {
+        "ressources": [
+          "feuilles"
+        ],
+        "message": "Un tas de feuilles sèches bien épais ferait une couche douce pour la nuit."
+      }
     },
     {
       "id": "etendre_litiere",

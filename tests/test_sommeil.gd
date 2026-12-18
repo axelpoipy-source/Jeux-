@@ -47,16 +47,16 @@ func _initialize() -> void:
 	verifier(m["besoins"]["sommeil"] <= float(b["seuil_alerte"]), "après une journée éveillé, on tombe de sommeil (%.0f)" % m["besoins"]["sommeil"])
 	verifier(T.etat("lit_feuilles") == "eclairee", "la fatigue éclaire le lit de feuilles")
 
-	# la recette du lit suit le savoir
+	# le lit de feuilles se fait dès le départ (Axel, 18/12) ; le savoir se maîtrise en y dormant
 	var r: Dictionary = {}
 	for rc in D.recettes:
 		if rc["id"] == "etendre_lit_feuilles":
 			r = rc
 	verifier(not r.is_empty() and r["cout"].has("feuilles") and r["place_objet"] == "lit_feuilles", "recette : des feuilles donnent un lit posé au sol")
-	verifier(not E.savoir_atteint(r), "pas de lit avant d'apprendre")
+	verifier(E.savoir_atteint(r), "le lit de feuilles se fait dès le départ, sans rien apprendre")
 	verifier(T.peut_apprendre("lit_feuilles")["ok"], "le lit s'apprend dès le départ (Paléolithique inférieur, sans prérequis)")
 	T.commencer("lit_feuilles")
-	verifier(E.savoir_atteint(r), "en apprentissage : la recette s'ouvre")
+	verifier(E.savoir_atteint(r), "en apprentissage : la recette reste ouverte")
 
 	# dormir dans le lit remplit la jauge
 	var lit: Dictionary = D.objets["lit_feuilles"]

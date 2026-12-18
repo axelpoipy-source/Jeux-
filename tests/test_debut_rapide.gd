@@ -215,7 +215,7 @@ func _process(delta: float) -> bool:
 		print("graine %d : feu de la tribu en %.0f s de jeu" % [g, t])
 		verifier(fini, "graine %d : campement avant 10 minutes" % g)
 		verifier(t <= BUT_JOUEUR_S, "graine %d : un joueur qui sait quoi faire s'installe en 5 minutes au plus" % g)
-		for id in ["tailler_eclat", "tailler_biface", "monter_kit_allumage", "preparer_allume_feu", "allumer_feu", "allumer_feu_tribu"]:
+		for id in ["tailler_eclat", "tailler_biface", "monter_kit_allumage", "preparer_allume_feu", "allumer_feu", "allumer_feu_tribu", "etendre_lit_feuilles"]:
 			verifier(E.recette_connue(id), "graine %d : recette pressentie sans combiner à l'aveugle : %s" % [g, id])
 		Engine.time_scale = 1.0
 		gi += 1

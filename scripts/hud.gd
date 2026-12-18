@@ -1197,7 +1197,9 @@ func _remplir_savoir(boite: Control, id: String) -> void:
 		var v := Technologies.peut_apprendre(id)
 		if not v["ok"]:
 			_ligne(boite, v["raison"], "pierre_2")
-		_bouton(boite, "Rechercher", func(): Technologies.commencer(id); _ouvrir("savoir", id), v["ok"])
+		# bouton grisé : il dit lui-même ce qui manque, pour qu'on ne croie pas à un bouton cassé
+		_bouton(boite, "Rechercher" if v["ok"] else (v["raison"] if v["raison"] != "" else "Pas encore"),
+			func(): Technologies.commencer(id); _ouvrir("savoir", id), v["ok"])
 	elif etat == "en_apprentissage":
 		for o in app.get("objectifs", []):
 			var n := int(e["progression"].get(o["id"], 0))

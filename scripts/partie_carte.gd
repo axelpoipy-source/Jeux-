@@ -382,6 +382,9 @@ func toucher_monde(point: Vector2) -> bool:
 			return false
 	if humain == null or humain.occupe():
 		return false
+	# demande d'Axel : plus de déplacement au clic (clavier sur PC, manette à l'écran sur téléphone)
+	if not bool(Donnees.toucher.get("deplacement_au_clic", false)):
+		return false
 	var courir := _double_appui(point)
 	var o = monde.objet_sous(point)
 	if o:
