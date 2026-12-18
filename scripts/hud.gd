@@ -592,6 +592,9 @@ func marquer_cible(o: Node) -> void:
 	_cible = o
 
 
+var _proche: Node = null
+
+
 func _process(_delta: float) -> void:
 	# les jauges bougent lentement : les redessiner 10 fois par seconde suffit
 	if Engine.get_process_frames() % 6 == 0:
@@ -606,7 +609,10 @@ func _process(_delta: float) -> void:
 	_placement.visible = avec_camp and not partie.placement.is_empty() and _panneau == null
 	_suivre_anneau()
 	var h: Node = partie.humain
-	var proche: Node = partie.objet_a_portee(h)
+	# chercher l'objet à portée parcourt les objets voisins : 7 à 8 fois par seconde suffit
+	if Engine.get_process_frames() % 8 == 0 or (_proche != null and not is_instance_valid(_proche)):
+		_proche = partie.objet_a_portee(h)
+	var proche: Node = _proche
 	if _cible and (not is_instance_valid(_cible) or not _cible.est_interactif() or h.cible_objet != _cible):
 		_cible = null
 	var montre: Node = _cible if _cible else proche

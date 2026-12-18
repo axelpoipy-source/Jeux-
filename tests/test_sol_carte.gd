@@ -74,6 +74,16 @@ func _process(_delta: float) -> bool:
 			par_terrain[t] = [cases, maxi]
 			verifier(float(maxi) / cases < 0.02, "terrain %s : la case la plus fréquente revient %d fois sur %d" % [k.gen.terrains[t]["id"], maxi, cases])
 	verifier(not par_terrain.is_empty(), "au moins un grand terrain mesuré")
+	# décor figé (demande d'Axel du 18/12) : arbres et plantes ne s'animent plus, le feu et les bêtes si
+	var figes: Array = conf.get("decor_fige", {}).get("categories", [])
+	var plantes := 0
+	var animees := 0
+	for o in k._tous():
+		if is_instance_valid(o) and "def" in o and o.sprite and str(o.def.get("categorie", "")) in figes:
+			plantes += 1
+			if o.sprite.is_playing():
+				animees += 1
+	verifier(plantes > 100 and animees == 0, "arbres et plantes figés (%d sur %d s'animent)" % [animees, plantes])
 	print("RÉUSSI" if _ok else "ÉCHOUÉ")
 	quit(0 if _ok else 1)
 	return true

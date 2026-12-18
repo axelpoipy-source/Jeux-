@@ -334,9 +334,19 @@ func _maj_masque_chaud(c: Vector2i) -> void:
 		Rect2((Vector2(i0, j0) - Vector2(pas, pas) * 0.5) * case_u, Vector2(cote, cote) * pas * case_u))
 
 
-func _process(_delta: float) -> void:
+var _t_reflets := 0.0
+var _pas_reflets := 0.0
+
+
+func _process(delta: float) -> void:
 	if heros:
 		suivre(heros.position)
+	# reflets de l'eau : une seule horloge, quelques fois par seconde
+	_t_reflets += delta
+	_pas_reflets += delta
+	if _pas_reflets >= 0.2:
+		_pas_reflets = 0.0
+		get_tree().call_group("reflets", "maj", _t_reflets)
 	# nouvelle saison : les plantes à fruits se dépouillent ou se couvrent de fruits
 	var s: String = Etat.saison().get("id", "")
 	if s != _saison:
@@ -792,15 +802,15 @@ func _pieds_dans_l_eau(n: Node) -> void:
 ## Éclat de lumière sur l'eau : deux petits traits qui scintillent tour à tour.
 class Reflet extends Node2D:
 	var phase := 0.0
-	var _t := 0.0
 	var _etat := -1
 
 	func _ready() -> void:
 		z_index = -5
+		add_to_group("reflets")
 
-	func _process(delta: float) -> void:
-		_t += delta
-		var e := int(_t * 1.5 + phase) % 3
+	## Appelé par la carte (une horloge pour tous les reflets, pas un traitement par reflet).
+	func maj(t: float) -> void:
+		var e := int(t * 1.5 + phase) % 3
 		if e != _etat:
 			_etat = e
 			queue_redraw()
