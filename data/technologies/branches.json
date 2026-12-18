@@ -166,6 +166,55 @@
               "ui/sac_cordon.png": "ui/fer/cordon_fer.png"
             }
           }
+        },
+        {
+          "savoir": "alphabet",
+          "note": "Antiquité classique (après l'alphabet) : cadre de marbre, terre cuite, vases à figures noires, méandre grec (outils/assets_antiquite.py, habillage_classique).",
+          "interface": {
+            "fenetre_panneau": "ui/classique/fenetre_classique.png",
+            "fenetre_frise": "ui/classique/frise_classique.png",
+            "fenetre_bouton": "ui/classique/bouton_classique.png",
+            "fenetre_bouton_presse": "ui/classique/bouton_classique_presse.png",
+            "fenetre_bulle": "ui/classique/bulle_classique.png",
+            "titre": "lin_4",
+            "arbre_fond": "ui/classique/terre_cuite.png",
+            "arbre_peau": "ui/classique/arbre_lin_classique.png",
+            "arbre_cadre": "ui/classique/cadre_classique.png",
+            "arbre_medaillon": "ui/classique/medaillon_classique.png",
+            "arbre_motifs": [
+              {
+                "image": "ui/classique/motif_meandre.png",
+                "coin": [
+                  0,
+                  1
+                ]
+              },
+              {
+                "image": "ui/classique/motif_soleil.png",
+                "coin": [
+                  1,
+                  1
+                ]
+              }
+            ],
+            "encre": "peau_1",
+            "manque": "garance_2",
+            "trait": "gris_4",
+            "trait_ombre": "gris_1",
+            "creux": "gris_2",
+            "lueur": "ciel_4",
+            "progression": "terre_3",
+            "textures": {
+              "ui/atelier_terre.png": "ui/classique/terre_cuite.png",
+              "ui/atelier_peau_bete.png": "ui/classique/atelier_lin_classique.png",
+              "ui/atelier_cadre.png": "ui/classique/cadre_classique.png",
+              "ui/sac_panneau.png": "ui/classique/sac_classique.png",
+              "ui/sac_case.png": "ui/classique/case_classique.png",
+              "ui/sac_case_choisie.png": "ui/classique/case_classique_choisie.png",
+              "ui/sac_frise.png": "ui/classique/frise_classique.png",
+              "ui/sac_cordon.png": "ui/classique/cordon_classique.png"
+            }
+          }
         }
       ]
     },
@@ -203,9 +252,10 @@
       {"id": "paleolithique_superieur", "nom": "Paléolithique supérieur", "depuis_ans": 50000},
       {"id": "neolithique", "nom": "Néolithique", "depuis_ans": 12000},
       {"id": "age_du_bronze", "nom": "Âge du bronze", "depuis_ans": 5500},
-      {"id": "age_du_fer", "nom": "Âge du fer", "depuis_ans": 3200}
+      {"id": "age_du_fer", "nom": "Âge du fer", "depuis_ans": 3200}, {"id": "antiquite_classique", "nom": "Antiquité classique", "depuis_ans": 2800}
     ],
     "note_bronze": "L'âge du bronze commence vers 3500 avant notre ère (bronze à l'arsenic au Proche-Orient, puis à l'étain vers 3300) : le bronze ne s'apprend qu'une fois la moitié des savoirs du Néolithique maîtrisés.",
-    "note_fer": "L'âge du fer commence vers 1200 avant notre ère (Hittites, Levant) : le fer ne s'apprend qu'une fois la moitié des savoirs de l'âge du bronze maîtrisés (bronze, écriture, roue, irrigation, commerce de l'étain)."
+    "note_fer": "L'âge du fer commence vers 1200 avant notre ère (Hittites, Levant) : le fer ne s'apprend qu'une fois la moitié des savoirs de l'âge du bronze maîtrisés (bronze, écriture, roue, irrigation, commerce de l'étain).",
+    "note_classique": "L'Antiquité classique commence vers 800 avant notre ère avec l'alphabet grec : alphabet, monnaie, géométrie, béton, astronomie et aqueducs ne s'apprennent qu'une fois la moitié de l'âge du fer maîtrisée."
   }
 }

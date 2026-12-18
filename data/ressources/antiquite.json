@@ -199,6 +199,66 @@
         "props/atelier/pieces_1.png"
       ],
       "au_sol_petit": "props/atelier/petit/pieces.png"
+    },
+    "galene": {
+      "nom": "galène",
+      "icone": "ui/ressources/galene.png",
+      "description": "Minerai de plomb en cubes gris et lourds, brillant comme un miroir : il cache un peu d'argent.",
+      "au_sol": [
+        "props/atelier/galene_0.png",
+        "props/atelier/galene_1.png"
+      ],
+      "au_sol_petit": "props/atelier/petit/galene.png"
+    },
+    "argent": {
+      "nom": "argent",
+      "icone": "ui/ressources/argent.png",
+      "description": "Argent tiré du plomb fondu sur une coupelle de cendre d'os : blanc, brillant, rare.",
+      "au_sol": [
+        "props/atelier/argent_0.png",
+        "props/atelier/argent_1.png"
+      ],
+      "au_sol_petit": "props/atelier/petit/argent.png"
+    },
+    "ostracon": {
+      "nom": "ostracon",
+      "icone": "ui/ressources/ostracon.png",
+      "description": "Tesson de poterie gravé de lettres : le papier du pauvre, pour un compte, un nom, un vote.",
+      "au_sol": [
+        "props/atelier/ostracon_0.png",
+        "props/atelier/ostracon_1.png"
+      ],
+      "au_sol_petit": "props/atelier/petit/ostracon.png"
+    },
+    "plan_geometre": {
+      "nom": "plan de géomètre",
+      "icone": "ui/ressources/plan_geometre.png",
+      "description": "Champs et murs tracés à la règle et au cordeau sur une tablette : on bâtit plus vite quand tout est mesuré.",
+      "au_sol": [
+        "props/atelier/plan_geometre_0.png",
+        "props/atelier/plan_geometre_1.png"
+      ],
+      "au_sol_petit": "props/atelier/petit/plan_geometre.png"
+    },
+    "chaux": {
+      "nom": "chaux",
+      "icone": "ui/ressources/chaux.png",
+      "description": "Calcaire cuit au four, blanc et friable : mouillé, il chauffe et devient pâte.",
+      "au_sol": [
+        "props/atelier/chaux_0.png",
+        "props/atelier/chaux_1.png"
+      ],
+      "au_sol_petit": "props/atelier/petit/chaux.png"
+    },
+    "mortier": {
+      "nom": "mortier",
+      "icone": "ui/ressources/mortier.png",
+      "description": "Chaux et sable gâchés à l'eau : il lie les pierres et durcit avec les années.",
+      "au_sol": [
+        "props/atelier/mortier_0.png",
+        "props/atelier/mortier_1.png"
+      ],
+      "au_sol_petit": "props/atelier/petit/mortier.png"
     }
   }
 }

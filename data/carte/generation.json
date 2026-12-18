@@ -1208,6 +1208,16 @@
         "degagement_px": 40
       },
       {
+        "id": "filon_argent",
+        "note": "Galène (plomb argentifère) dans le calcaire : assez rare, en collines, montagne et forêt. Elle paraît stérile tant que le bronze n'est pas maîtrisé.",
+        "territoire_morceaux": 12,
+        "chance": 0.8,
+        "distance_depart_min_morceaux": 5,
+        "objets": ["flanc_argent"],
+        "biomes": ["collines", "montagne", "foret"],
+        "degagement_px": 40
+      },
+      {
         "id": "filon_or",
         "note": "Or natif dans le quartz : rare, en montagne et collines, loin du départ. Il paraît stérile tant que le bronze n'est pas maîtrisé.",
         "territoire_morceaux": 14,
@@ -1215,6 +1225,17 @@
         "distance_depart_min_morceaux": 6,
         "objets": ["flanc_or"],
         "biomes": ["collines", "montagne"],
+        "degagement_px": 40
+      },
+      {
+        "id": "convois",
+        "note": "Marchands d'étain en route avec leurs chevaux de bât : un marchand mène un à trois chevaux qui restent groupés et errent lentement. N'apparaissent qu'une fois le bronze maîtrisé (visible_si).",
+        "territoire_morceaux": 10,
+        "chance": 0.75,
+        "distance_depart_min_morceaux": 3,
+        "membres": ["marchand_convoi", "cheval_bate", "cheval_bate", "cheval_bate"],
+        "taille": [2, 4],
+        "biomes": ["plaine", "savane", "collines", "cote", "desert", "foret"],
         "degagement_px": 40
       },
       {

@@ -166,6 +166,35 @@ func _process(_delta: float) -> bool:
 	cpt.agir(-1)      # un villageois au comptoir : la première offre possible
 	verifier(etat.quantite("cassiterite") == cas + 1, "le comptoir fait venir l'étain jusqu'au camp")
 
+	# --- convois : marchands en route avec leurs chevaux de bât
+	var g_cv: Dictionary = {}
+	for g in donnees.carte["rencontres"]["groupes"]:
+		if g["id"] == "convois":
+			g_cv = g
+	var nb_cv := 0
+	var groupe_ok := false
+	for my in range(-20, 21):
+		for mx in range(-20, 21):
+			if gen.morceau_elu(g_cv, mx, my):
+				var ids: Array = []
+				for o in gen.morceau(mx, my)["objets"]:
+					if o["id"] in ["marchand_convoi", "cheval_bate"]:
+						ids.append(o["id"])
+				if ids.size() > 0:
+					nb_cv += 1
+					if ids.has("marchand_convoi") and ids.has("cheval_bate"):
+						groupe_ok = true
+	print("%d convois de marchands à moins de 20 morceaux" % nb_cv)
+	verifier(nb_cv >= 3 and groupe_ok, "des marchands voyagent avec leurs chevaux de bât")
+	var mc: Node = _poste("marchand_convoi", depart + Vector2(-400, 300))
+	var p0: Vector2 = mc.position
+	for i in 200:
+		mc._bouger(0.1)
+	verifier(mc.position.distance_to(p0) > 4.0, "le marchand en route se déplace (%.0f px)" % mc.position.distance_to(p0))
+	mc.agir(mid)
+	verifier(_partie.hud._panneau_nom == "echange", "aborder le marchand en route ouvre l'échange")
+	_partie.hud.fermer_panneau()
+
 	# --- une caravane passe au camp un jour sur six, reste un jour, puis repart
 	var feu_t: Node = _partie.feu_tribu()
 	if feu_t == null:
@@ -244,6 +273,17 @@ func _process(_delta: float) -> bool:
 	etat.ajouter({"sable": 3, "bois": 4})
 	four2.agir(mid)
 	verifier(etat.quantite("perles_verre") == 2 and _vus.has("perles_fondues"), "le four fond le sable en perles de verre")
+	# --- argent : galène, coupellation au four
+	etat.signaler("extrait_galene")
+	verifier(tech.etat("argent") == "eclairee", "la galène éclaire l'argent")
+	etat.ajouter(donnees.technologies_par_id["argent"]["apprentissage"].get("cout", {}))
+	verifier(tech.commencer("argent"), "l'argent s'apprend")
+	for rid in ["cuivre", "cassiterite", "malachite", "sable"]:
+		etat.ajouter({rid: -etat.quantite(rid)})
+	etat.ajouter({"galene": 3, "os": 1, "bois": 4})
+	four2.agir(mid)
+	verifier(etat.quantite("argent") == 1 and _vus.has("argent_coupelle"), "le four coupelle la galène en argent")
+	verifier(car.offres().any(func(t): return t["entree"].has("argent")), "les marchands prennent l'argent")
 	etat.signaler("extrait_or")
 	verifier(tech.etat("orfevrerie") == "eclairee", "une pépite d'or éclaire l'orfèvrerie")
 	etat.ajouter(donnees.technologies_par_id["orfevrerie"]["apprentissage"].get("cout", {}))
@@ -261,6 +301,61 @@ func _process(_delta: float) -> bool:
 	verifier(etat.quantite("pieces") == 6, "frapper des pièces")
 	_maitriser(tech, "monnaie")
 	verifier(car.offres().any(func(t): return t["entree"].has("pieces")), "les marchands acceptent les pièces")
+
+	# --- Antiquité classique : alphabet, géométrie, béton, astronomie, aqueduc
+	etat.signaler("echange_conclu")
+	verifier(tech.etat("alphabet") == "eclairee", "les marchands éclairent l'alphabet")
+	etat.ajouter(donnees.technologies_par_id["alphabet"]["apprentissage"].get("cout", {}))
+	verifier(tech.commencer("alphabet"), "l'alphabet s'apprend (la moitié de l'âge du fer est maîtrisée)")
+	etat.ajouter({"pot": 1})
+	_partie.combiner({"pot": 1}, true)
+	verifier(etat.quantite("ostracon") >= 3 and _vus.has("ostracon_ecrit"), "on écrit sur des tessons de poterie")
+	_maitriser(tech, "alphabet")
+	etat.signaler("canal_creuse")
+	verifier(tech.etat("geometrie") == "eclairee", "le canal éclaire la géométrie")
+	etat.ajouter(donnees.technologies_par_id["geometrie"]["apprentissage"].get("cout", {}))
+	verifier(tech.commencer("geometrie"), "la géométrie s'apprend")
+	etat.ajouter({"tablette_argile": 1, "cordelette": 1})
+	_partie.combiner({"tablette_argile": 1, "cordelette": 1}, true)
+	verifier(etat.quantite("plan_geometre") == 1, "tracer un plan de géomètre")
+	var g_avant: int = _partie.camp.gestes_chantier(_partie.camp.recette("batir_aqueduc"))
+	_maitriser(tech, "geometrie")
+	var g_apres: int = _partie.camp.gestes_chantier(_partie.camp.recette("batir_aqueduc"))
+	verifier(g_apres < g_avant, "la géométrie fait bâtir plus vite (%d gestes au lieu de %d)" % [g_apres, g_avant])
+	etat.signaler("plan_trace")
+	verifier(tech.etat("beton") == "eclairee" and tech.etat("astronomie") == "eclairee", "le plan éclaire le béton et l'astronomie")
+	etat.ajouter(donnees.technologies_par_id["beton"]["apprentissage"].get("cout", {}))
+	verifier(tech.commencer("beton"), "le béton s'apprend")
+	var fc: Node = _poste("four_a_chaux", depart + Vector2(-100, 60))
+	etat.ajouter({"pierre": 3, "bois": 3})
+	var chaux0: int = etat.quantite("chaux")
+	fc.agir(mid)
+	verifier(etat.quantite("chaux") == chaux0 + 2, "le four à chaux cuit le calcaire")
+	etat.ajouter({"sable": 2})
+	_partie.combiner({"chaux": 1, "sable": 2}, true)
+	verifier(etat.quantite("mortier") == 2 and _vus.has("mortier_gache"), "gâcher du mortier")
+	_maitriser(tech, "beton")
+	etat.ajouter(donnees.technologies_par_id["astronomie"]["apprentissage"].get("cout", {}))
+	verifier(tech.commencer("astronomie"), "l'astronomie s'apprend")
+	_maitriser(tech, "astronomie")
+	etat.signaler("mortier_gache")
+	verifier(tech.etat("aqueduc") == "eclairee", "le mortier éclaire l'aqueduc")
+	etat.ajouter(donnees.technologies_par_id["aqueduc"]["apprentissage"].get("cout", {}))
+	verifier(tech.commencer("aqueduc"), "l'aqueduc s'apprend")
+	_maitriser(tech, "aqueduc")
+	_poste("aqueduc", depart + Vector2(-20, 40))
+	_partie.camp._maj_effets()
+	verifier(bool(etat.camp_effets.get("eau_potable", false)), "l'aqueduc apporte l'eau potable au camp")
+	verifier(_partie.hud._habillage().get("fenetre_panneau", "") == "ui/classique/fenetre_classique.png", "l'Antiquité classique habille les fenêtres de marbre et de terre cuite")
+	verifier(donnees.habillage_textures.get("ui/sac_panneau.png", "") == "ui/classique/sac_classique.png", "le sac prend l'habit de l'Antiquité classique")
+	var images_manquantes: Array = []
+	for a in donnees.ages:
+		for e in a.get("etapes", []):
+			var txt := JSON.stringify(e["interface"])
+			for m in RegEx.create_from_string("\"(ui/[^\"]+\\.png)\"").search_all(txt):
+				if not FileAccess.file_exists("res://assets/" + m.get_string(1)):
+					images_manquantes.append(m.get_string(1))
+	verifier(images_manquantes.is_empty(), "toutes les images des habillages d'étape existent %s" % str(images_manquantes))
 
 	# --- sauvegarde : la trace reste
 	_partie.sauvegarder()
