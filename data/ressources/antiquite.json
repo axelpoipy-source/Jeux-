@@ -199,6 +199,140 @@
         "props/atelier/pieces_1.png"
       ],
       "au_sol_petit": "props/atelier/petit/pieces.png"
+    },
+    "galene": {
+      "nom": "galène",
+      "icone": "ui/ressources/galene.png",
+      "description": "Minerai de plomb en cubes gris et lourds, brillant comme un miroir : il cache un peu d'argent.",
+      "au_sol": [
+        "props/atelier/galene_0.png",
+        "props/atelier/galene_1.png"
+      ],
+      "au_sol_petit": "props/atelier/petit/galene.png"
+    },
+    "argent": {
+      "nom": "argent",
+      "icone": "ui/ressources/argent.png",
+      "description": "Argent tiré du plomb fondu sur une coupelle de cendre d'os : blanc, brillant, rare.",
+      "au_sol": [
+        "props/atelier/argent_0.png",
+        "props/atelier/argent_1.png"
+      ],
+      "au_sol_petit": "props/atelier/petit/argent.png"
+    },
+    "ostracon": {
+      "nom": "ostracon",
+      "icone": "ui/ressources/ostracon.png",
+      "description": "Tesson de poterie gravé de lettres : le papier du pauvre, pour un compte, un nom, un vote.",
+      "au_sol": [
+        "props/atelier/ostracon_0.png",
+        "props/atelier/ostracon_1.png"
+      ],
+      "au_sol_petit": "props/atelier/petit/ostracon.png"
+    },
+    "plan_geometre": {
+      "nom": "plan de géomètre",
+      "icone": "ui/ressources/plan_geometre.png",
+      "description": "Champs et murs tracés à la règle et au cordeau sur une tablette : on bâtit plus vite quand tout est mesuré.",
+      "au_sol": [
+        "props/atelier/plan_geometre_0.png",
+        "props/atelier/plan_geometre_1.png"
+      ],
+      "au_sol_petit": "props/atelier/petit/plan_geometre.png"
+    },
+    "chaux": {
+      "nom": "chaux",
+      "icone": "ui/ressources/chaux.png",
+      "description": "Calcaire cuit au four, blanc et friable : mouillé, il chauffe et devient pâte.",
+      "au_sol": [
+        "props/atelier/chaux_0.png",
+        "props/atelier/chaux_1.png"
+      ],
+      "au_sol_petit": "props/atelier/petit/chaux.png"
+    },
+    "mortier": {
+      "nom": "mortier",
+      "icone": "ui/ressources/mortier.png",
+      "description": "Chaux et sable gâchés à l'eau : il lie les pierres et durcit avec les années.",
+      "au_sol": [
+        "props/atelier/mortier_0.png",
+        "props/atelier/mortier_1.png"
+      ],
+      "au_sol_petit": "props/atelier/petit/mortier.png"
+    },
+    "tisane": {
+      "nom": "tisane de plantes",
+      "icone": "ui/ressources/tisane.png",
+      "aliment": {
+        "eau": 8,
+        "sante": 20
+      },
+      "description": "Herbes et orties infusées dans l'eau chaude, comme le notaient les médecins grecs : elle soulage et soigne.",
+      "au_sol": [
+        "props/atelier/tisane_0.png",
+        "props/atelier/tisane_1.png"
+      ],
+      "au_sol_petit": "props/atelier/petit/tisane.png"
+    },
+    "soc": {
+      "nom": "soc de charrue",
+      "icone": "ui/ressources/soc.png",
+      "description": "Coutre et soc de fer forgés pour la charrue lourde : ils tranchent et retournent les terres grasses du nord.",
+      "au_sol": [
+        "props/atelier/soc_0.png",
+        "props/atelier/soc_1.png"
+      ],
+      "au_sol_petit": "props/atelier/petit/soc.png"
+    },
+    "collier_epaule": {
+      "nom": "collier d'épaule",
+      "icone": "ui/ressources/collier_epaule.png",
+      "description": "Collier de bois rembourré de cuir, posé sur les épaules du cheval : il tire sans s'étrangler.",
+      "au_sol": [
+        "props/atelier/collier_epaule_0.png",
+        "props/atelier/collier_epaule_1.png"
+      ],
+      "au_sol_petit": "props/atelier/petit/collier_epaule.png"
+    },
+    "papier": {
+      "nom": "papier",
+      "icone": "ui/ressources/papier.png",
+      "description": "Feuilles de pâte de chiffons de lin séchées sur le tamis : on y écrit et on y imprime.",
+      "au_sol": [
+        "props/atelier/papier_0.png",
+        "props/atelier/papier_1.png"
+      ],
+      "au_sol_petit": "props/atelier/petit/papier.png"
+    },
+    "aiguille_aimantee": {
+      "nom": "boussole",
+      "icone": "ui/ressources/aiguille_aimantee.png",
+      "description": "Aiguille de fer aimantée dans sa boîte : elle montre le nord, même sous les nuages. Au sac, on navigue plus droit et plus vite.",
+      "au_sol": [
+        "props/atelier/aiguille_aimantee_0.png",
+        "props/atelier/aiguille_aimantee_1.png"
+      ],
+      "au_sol_petit": "props/atelier/petit/aiguille_aimantee.png"
+    },
+    "lunettes": {
+      "nom": "lunettes",
+      "icone": "ui/ressources/lunettes.png",
+      "description": "Deux verres polis montés sur une monture de bois : les savants lisent encore à la lueur de la chandelle.",
+      "au_sol": [
+        "props/atelier/lunettes_0.png",
+        "props/atelier/lunettes_1.png"
+      ],
+      "au_sol_petit": "props/atelier/petit/lunettes.png"
+    },
+    "livre": {
+      "nom": "livre imprimé",
+      "icone": "ui/ressources/livre.png",
+      "description": "Feuilles imprimées, pliées et cousues dans une reliure de cuir : le savoir se recopie par centaines.",
+      "au_sol": [
+        "props/atelier/livre_0.png",
+        "props/atelier/livre_1.png"
+      ],
+      "au_sol_petit": "props/atelier/petit/livre.png"
     }
   }
 }

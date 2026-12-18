@@ -469,6 +469,38 @@
           {
             "entree": {},
             "sortie": {
+              "ble_amidonnier": 3,
+              "orge": 2,
+              "avoine_sauvage": 2,
+              "chou_sauvage": 1
+            },
+            "evenement": "cereales_cultivees",
+            "requiert": {
+              "technologie": "assolement_triennal",
+              "etats": [
+                "maitrisee"
+              ]
+            },
+            "note": "Assolement triennal : blé d'hiver, avoine et légumes de printemps, une sole au repos."
+          },
+          {
+            "entree": {},
+            "sortie": {
+              "ble_amidonnier": 3,
+              "orge": 3
+            },
+            "evenement": "cereales_cultivees",
+            "requiert": {
+              "technologie": "charrue_lourde",
+              "etats": [
+                "maitrisee"
+              ]
+            },
+            "note": "Charrue lourde : terres lourdes retournées, récolte triplée."
+          },
+          {
+            "entree": {},
+            "sortie": {
               "ble_amidonnier": 2,
               "orge": 2
             },
@@ -825,6 +857,25 @@
               ]
             },
             "note": "Verre : sable fondu au four, en perles."
+          },
+          {
+            "entree": {
+              "galene": 3,
+              "os": 1,
+              "bois": 4
+            },
+            "sortie": {
+              "argent": 1
+            },
+            "evenement": "argent_coupelle",
+            "requiert": {
+              "technologie": "argent",
+              "etats": [
+                "en_apprentissage",
+                "maitrisee"
+              ]
+            },
+            "note": "Coupellation : le plomb fondu sur une coupelle de cendre d'os s'oxyde et boit la cendre, la goutte d'argent reste."
           }
         ],
         "note": "Chaque geste fait la première transformation possible avec le stock ; une transformation peut exiger un savoir (« requiert »). L'alliage passe avant la fonte : le cuivre fondu sert au bronze."

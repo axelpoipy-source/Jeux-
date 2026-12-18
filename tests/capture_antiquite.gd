@@ -9,6 +9,7 @@ var _n := 0
 var _args: PackedStringArray
 var _dossier := "user://"
 var _car: Node = null
+var _h := Vector2.ZERO
 
 
 func _initialize() -> void:
@@ -73,6 +74,7 @@ func _process(_delta: float) -> bool:
 			if t.epoque(x["id"]) < t.epoque("bronze"):
 				t.etats[x["id"]]["etat"] = "maitrisee"
 		var h: Vector2 = _clairiere(k, _partie.humain.position)
+		_h = h
 		_partie.humain.position = h
 		k.suivre(h, true)
 		_partie._cadrer()
@@ -90,10 +92,15 @@ func _process(_delta: float) -> bool:
 		k.placer_objet("comptoir", _libre(k, h + Vector2(-110, -20), 30.0))
 		k.placer_objet("bas_fourneau", _libre(k, h + Vector2(100, 30), 30.0))
 		_car = k.placer_objet("caravane_marchande_2", _libre(k, h + Vector2(20, 60), 30.0))
+		# un convoi en route : le marchand et ses chevaux de bât
+		# (immobiles le temps de la capture : sous xvfb une image dure longtemps et ils fileraient)
+		for pc in [["marchand_convoi", Vector2(-30, 95), 12.0], ["cheval_bate", Vector2(-75, 92), 20.0], ["cheval_bate", Vector2(-120, 104), 20.0]]:
+			var oc: Node = k.placer_objet(pc[0], _libre(k, h + pc[1], pc[2]))
+			oc.set_process(false)
 		# mise en scène : on dégage la clairière (arbres et buissons masqués autour du camp)
 		for o in k._tous():
 			if is_instance_valid(o) and "def" in o and not (o in k.places) and o.position.distance_to(h) < 190.0 \
-					and not str(o.def.get("id", "")).begins_with("caravane"):
+					and not str(o.def.get("categorie", "")) == "caravane":
 				o.visible = false
 		e.ajouter({"roue": 2, "tablette_argile": 3, "hematite": 3, "fer": 2, "hache_fer": 1, "pic_fer": 1, "bronze": 2})
 		_partie.hud.fermer_panneau()
@@ -136,5 +143,44 @@ func _process(_delta: float) -> bool:
 		_partie.hud.basculer("sac")
 	if _n == 830:
 		_photo("fer_sac.png")
+		_partie.hud.fermer_panneau()
+		# Antiquité classique : aqueduc, cadran solaire, four à chaux dans une autre clairière
+		var h2: Vector2 = _h
+		for o in k.places:
+			if is_instance_valid(o):
+				o.visible = false
+		for o in k._tous():
+			if is_instance_valid(o) and "def" in o and str(o.def.get("categorie", "")) == "caravane":
+				o.visible = false
+		_partie.humain.position = h2
+		k.suivre(h2, true)
+		_partie._cadrer()
+		k.placer_objet("aqueduc", _libre(k, h2 + Vector2(-20, -40), 50.0))
+		k.placer_objet("cadran_solaire", _libre(k, h2 + Vector2(70, 10), 14.0))
+		k.placer_objet("four_a_chaux", _libre(k, h2 + Vector2(-80, 40), 20.0))
+		k.placer_objet("voie_pavee", _libre(k, h2 + Vector2(10, 62), 30.0))
+		k.placer_objet("agora", _libre(k, h2 + Vector2(-130, -20), 40.0))
+		k.placer_objet("thermes", _libre(k, h2 + Vector2(140, -40), 44.0))
+		e.ajouter({"ostracon": 3, "plan_geometre": 1, "chaux": 2, "mortier": 2})
+		for o in k._tous():
+			if is_instance_valid(o) and "def" in o and not (o in k.places) and o.position.distance_to(h2) < 190.0:
+				o.visible = false
+	if _n == 880:
+		_photo("classique_camp.png")
+		# sur l'eau, la voile hissée sur la pirogue
+		e.ajouter({"pirogue": 1, "radeau": 1, "pagaie": 1, "voile": 1})
+		var h0: Vector2 = _partie.humain.position
+		for i in 4000:
+			var q := h0 + Vector2.from_angle(i * 2.4) * (i * 3.0)
+			if k.eau_a(q) in [1, 2] and k.eau_a(q + Vector2(60, 0)) in [1, 2] and k.eau_a(q - Vector2(60, 0)) in [1, 2] \
+					and k.eau_a(q + Vector2(0, -50)) in [1, 2]:
+				_partie.humain.position = q
+				k.suivre(q, true)
+				_partie._cadrer()
+				break
+	if _n == 940:
+		_partie.humain.position += Vector2(1, 0)
+	if _n == 1000:
+		_photo("voile_pirogue.png")
 		return true
 	return false

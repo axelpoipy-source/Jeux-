@@ -78,6 +78,8 @@ func configurer(d: Dictionary, c: String, pos: Vector2, k: Node) -> void:
 		teinte.a = float(Donnees.carte.get("poissons", {}).get("opacite", 0.7))
 		sprite.modulate = teinte
 	maj_saison()
+	if def.get("plan", "") == "sol":
+		z_index = -4        # posé à plat (voie pavée) : on marche dessus, sous les personnages
 	if def.has("visible_si"):
 		Technologies.progression_changee.connect(_maj_visible_si)
 		_maj_visible_si()
@@ -853,6 +855,19 @@ func _draw() -> void:
 	var hh := maxf(2.0, round(l * 0.35))
 	var ombre := Donnees.couleur("nuit_1")
 	ombre.a = 0.28
+	var ob: Dictionary = Donnees.carte.get("assises", {}).get("ombre", {}) if has_meta("assise") else {}
+	if not ob.is_empty():
+		# bâtiment : ombre large et douce qui l'assoit, plus dense au pied des murs
+		l = round(_largeur * float(ob.get("largeur", 0.46)))
+		hh = maxf(3.0, round(l * float(ob.get("aplati", 0.3))))
+		ombre.a = float(ob.get("opacite", 0.18))
+		var large := PackedVector2Array()
+		for k in 20:
+			var ang := TAU * k / 20.0
+			large.append(Vector2(round(cos(ang) * l * 1.12), round(sin(ang) * hh * 1.2 - 1)))
+		draw_colored_polygon(large, ombre)
+		l = round(l * 0.86)
+		hh = round(hh * 0.7)
 	var pts := PackedVector2Array()
 	for k in 16:
 		var ang := TAU * k / 16.0
@@ -861,7 +876,7 @@ func _draw() -> void:
 	if not chantier.is_empty() and carte and carte.camp:
 		# avancement du chantier : une barre de cuir sous le bâtiment, et l'icône de ce qu'il deviendra
 		var r: Dictionary = carte.camp.recette(chantier.get("recette", ""))
-		var total := maxi(1, int(r.get("chantier", {}).get("gestes", 1)))
+		var total: int = carte.camp.gestes_chantier(r)
 		var f := float(chantier.get("fait", 0)) / total
 		draw_rect(Rect2(-12, 4, 24, 3), Donnees.couleur("terre_1"))
 		draw_rect(Rect2(-11, 5, round(22 * f), 1), Donnees.couleur("sable_3"))

@@ -217,9 +217,14 @@ var _permis_cache := {}
 ## biomes de la bibliothèque valent pour un biome de la carte, « vegetation_en_plus » et
 ## « vegetation_exclus » ajoutent ou retirent des espèces ; près de l'eau (règle « berge ») les
 ## plantes de rivière s'ajoutent.
-func objets_permis(r: Dictionary, biome: String) -> Array:
+##
+## Géologie (generation.json « geologie_carte ») : chaque province a un socle (calcaire, granite,
+## grès, basalte) tiré de la graine parmi ceux de son biome ; une roche d'une famille n'est posée
+## que sur son socle (pas de granite au milieu de la craie), et le silex au sol ne se trouve que là
+## où le socle en contient (craie, calcaire) ou parmi les galets des plages.
+func objets_permis(r: Dictionary, biome: String, socle := "") -> Array:
 	var berge: bool = r.get("type", "sol") == "berge"
-	var cle := "%d|%s" % [int(r.get("_rang", -1)), biome]
+	var cle := "%d|%s|%s" % [int(r.get("_rang", -1)), biome, socle]
 	if _permis_cache.has(cle):
 		return _permis_cache[cle]
 	var vb: Dictionary = conf.get("vegetation_biomes", {})
@@ -228,12 +233,25 @@ func objets_permis(r: Dictionary, biome: String) -> Array:
 		permis.append("riviere")
 	var en_plus: Array = conf.get("vegetation_en_plus", {}).get(biome, [])
 	var exclus: Array = conf.get("vegetation_exclus", {}).get(biome, [])
+	var geo: Dictionary = conf.get("geologie_carte", {})
+	var familles: Dictionary = geo.get("roches", {})
+	var silex: Dictionary = geo.get("silex", {})
 	var res := []
 	for o in r["objets"]:
 		var def: Dictionary = Donnees.objets.get(o["id"], {})
 		var espece: String = def.get("espece", o["id"])
 		if espece in exclus:
 			continue
+		if socle != "":
+			var hors_socle := false
+			for f in familles:
+				if espece in familles[f] and f != socle:
+					hors_socle = true
+			if espece in silex.get("especes", []) and not (socle in silex.get("socles", [])) \
+					and not (r.get("type", "sol") in silex.get("types_regle", [])):
+				hors_socle = true
+			if hors_socle:
+				continue
 		if espece in en_plus:
 			res.append(o)
 			continue
@@ -247,6 +265,33 @@ func objets_permis(r: Dictionary, biome: String) -> Array:
 				break
 	_permis_cache[cle] = res
 	return res
+
+
+## Socle rocheux de la province qui contient la case (i, j), pour le biome b : tiré de la graine
+## parmi les socles permis du biome (poids), le même pour toute la province ; la province du
+## départ a le socle « depart » (du silex à portée de main). "" si le biome n'en déclare pas.
+func socle_a(i: int, j: int, b: String) -> String:
+	var geo: Dictionary = conf.get("geologie_carte", {})
+	var poids: Dictionary = geo.get("par_biome", {}).get(b, {})
+	if poids.is_empty():
+		return ""
+	var t := float(geo.get("province_cases", 48))
+	var pi := int(floor(i / t))
+	var pj := int(floor(j / t))
+	var d := Vector2i(int(floor(depart.x / case_u / t)), int(floor(depart.y / case_u / t)))
+	if Vector2i(pi, pj) == d and geo.has("depart"):
+		return geo["depart"]
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash([graine, "socle", pi, pj])
+	var total := 0.0
+	for k in poids:
+		total += float(poids[k])
+	var x := rng.randf() * total
+	for k in poids:
+		x -= float(poids[k])
+		if x <= 0.0:
+			return k
+	return poids.keys()[-1]
 
 
 func _tirer(rng: RandomNumberGenerator, objets: Array) -> String:
@@ -284,6 +329,7 @@ func _peupler(cx: int, cy: int, i0: int, j0: int, cote: int, ter: PackedByteArra
 			# biome de la zone : celui de son sommet central
 			var kc := (1 + zj + z / 2) * cote + (1 + zi + z / 2)
 			var biome_zone: String = biomes[kc]
+			var socle_zone := socle_a(i0 + 1 + zi + z / 2, j0 + 1 + zj + z / 2, biome_zone)
 			for r in regles():
 				if not (biome_zone in r.get("biomes", [])):
 					continue
@@ -292,7 +338,7 @@ func _peupler(cx: int, cy: int, i0: int, j0: int, cote: int, ter: PackedByteArra
 					continue
 				if rng.randf() > float(r.get("chance", 1.0)) * mult:
 					continue
-				var permis := objets_permis(r, biome_zone)
+				var permis := objets_permis(r, biome_zone, socle_zone)
 				if permis.is_empty():
 					continue
 				if r.get("predateurs", false) and not predateur_permis:
@@ -324,7 +370,7 @@ func _peupler(cx: int, cy: int, i0: int, j0: int, cote: int, ter: PackedByteArra
 						if r.get("predateurs", false):
 							predateur_permis = false      # un seul par territoire
 						if Donnees.objets[id].has("comportement") and not Donnees.objets[id].get("comportement", {}).has("voler"):
-							var betes := _placer_betes(id, pos, rng, res, cx, cy)
+							var betes := _placer_betes(id, pos, rng, res, cx, cy, biome_zone)
 							if betes.is_empty():
 								break
 							for b in betes:
@@ -382,13 +428,17 @@ func part_du_biome(p: Vector2, b: String, rayon: int) -> float:
 
 ## Une bête seule ou un troupeau entier, posés autour de p, ou [] si le biome est trop petit, ou
 ## si une autre bête solitaire de la même espèce vit trop près.
-func _placer_betes(id: String, p: Vector2, rng: RandomNumberGenerator, deja: Array, cx: int, cy: int) -> Array:
+func _placer_betes(id: String, p: Vector2, rng: RandomNumberGenerator, deja: Array, cx: int, cy: int, biome_regle := "") -> Array:
 	var f: Dictionary = conf.get("faune", {})
 	var c: Dictionary = Donnees.objets[id].get("comportement", {})
 	var s := sommet_brut(roundi(p.x / case_u), roundi(p.y / case_u))
 	if s[2] != "":
 		return []
 	var biome: String = s[1]
+	# une bête ne vit que dans un biome où sa règle la met (le sommet le plus proche peut être d'un
+	# autre biome que la zone)
+	if biome_regle != "" and biome != biome_regle:
+		return []
 	var tr: Dictionary = c.get("troupeau", {})
 	var rayon := int(f.get("rayon_troupeau_cases", 10)) if not tr.is_empty() else int(f.get("rayon_seul_cases", 5))
 	if part_du_biome(p, biome, rayon) < float(f.get("part_min", 0.8)):

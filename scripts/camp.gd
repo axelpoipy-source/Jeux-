@@ -68,7 +68,8 @@ func _maj_effets() -> void:
 	if f == null:
 		Etat.camp_effets = {}
 		return
-	var e := {"places": 0, "protection": {}, "conserve": [], "bonus_etat_jour": 0, "eau_potable": false}
+	var e := {"places": 0, "protection": {}, "conserve": [], "bonus_etat_jour": 0, "eau_potable": false,
+		"centre": f.position, "vitesse_pres_du_camp": 1.0}
 	for o in batiments():
 		var c: Dictionary = o.def["camp"]
 		e["places"] += int(c.get("places", 0))
@@ -84,6 +85,8 @@ func _maj_effets() -> void:
 		e["bonus_etat_jour"] += int(c.get("bonus_etat_jour", 0))
 		if c.get("eau_potable", false):
 			e["eau_potable"] = true
+		# voies pavées : on marche plus vite autour du camp
+		e["vitesse_pres_du_camp"] = maxf(float(e["vitesse_pres_du_camp"]), float(c.get("vitesse_pres_du_camp", 1.0)))
 	Etat.camp_effets = e
 	if _eau_feu != f.position:
 		_eau_feu = f.position
@@ -338,6 +341,13 @@ func poser_chantier(r: Dictionary, p: Vector2) -> Node:
 	return o
 
 
+## Gestes qu'il faut pour finir le chantier de la recette r ; un savoir peut les réduire
+## (« modificateurs.gestes_chantier » : la géométrie fait bâtir plus vite).
+func gestes_chantier(r: Dictionary) -> int:
+	var g := int(r.get("chantier", {}).get("gestes", 1))
+	return maxi(1, int(ceil(g * Technologies.modificateur("gestes_chantier") - 0.001)))
+
+
 ## Un geste « bâtir » sur un chantier ; renvoie vrai si le bâtiment est fini.
 func avancer(o: Node) -> bool:
 	var r := recette(o.chantier.get("recette", ""))
@@ -346,7 +356,7 @@ func avancer(o: Node) -> bool:
 	o.chantier["fait"] = int(o.chantier.get("fait", 0)) + 1
 	o.queue_redraw()
 	partie.monde.noter_etat(o)
-	if int(o.chantier["fait"]) < int(r.get("chantier", {}).get("gestes", 1)):
+	if int(o.chantier["fait"]) < gestes_chantier(r):
 		return false
 	var p: Vector2 = o.position
 	partie.monde.retirer_objet(o)

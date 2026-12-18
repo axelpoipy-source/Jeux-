@@ -17,7 +17,7 @@ func verifier(cond: bool, quoi: String) -> void:
 		print("  ÉCHEC " + quoi)
 
 
-func _init() -> void:
+func _initialize() -> void:
 	var args := OS.get_cmdline_user_args()
 	var premiere := int(args[0]) if args.size() > 0 else 1
 	var nombre := int(args[1]) if args.size() > 1 else 40

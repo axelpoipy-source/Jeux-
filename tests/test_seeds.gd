@@ -4,7 +4,7 @@ extends SceneTree
 ## Vérifie : lieux clés présents et à bonne distance, gué accessible, pentes praticables,
 ## ressources garanties près du départ, déterminisme (même graine = même monde).
 
-func _init() -> void:
+func _initialize() -> void:
 	var args := OS.get_cmdline_user_args()
 	var premiere := int(args[0]) if args.size() > 0 else 1
 	var nombre := int(args[1]) if args.size() > 1 else 300

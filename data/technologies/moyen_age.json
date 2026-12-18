@@ -1,0 +1,465 @@
+{
+  "_doc": "Âges intermédiaires (Moyen Âge, Renaissance) : savoirs dans l'ordre réel avant l'imprimerie, qui ouvre l'âge (docs/moyen-age.md).",
+  "technologies": [
+    {
+      "id": "charrue_lourde",
+      "nom": "Charrue lourde à versoir",
+      "age": "ages_intermediaires",
+      "branche": "agriculture",
+      "etats": [
+        "cachee",
+        "eclairee",
+        "en_apprentissage",
+        "maitrisee"
+      ],
+      "eclairee_par": [
+        "cereales_cultivees"
+      ],
+      "eclairee_si_prerequis": true,
+      "message_eclairement": "L'araire gratte à peine les terres lourdes du nord : un coutre et un soc de fer, un versoir qui retourne la motte, et tout change.",
+      "prerequis": [
+        "fer",
+        "agriculture",
+        "roue"
+      ],
+      "apprentissage": {
+        "cout": {
+          "fer": 2,
+          "bois": 4
+        },
+        "temps_chercheur": 240,
+        "objectifs": [
+          {
+            "id": "soc_forge",
+            "libelle": "Forger un soc de charrue",
+            "evenement": "soc_forge",
+            "quantite": 1
+          },
+          {
+            "id": "cereales_cultivees",
+            "libelle": "Labourer et récolter",
+            "evenement": "cereales_cultivees",
+            "quantite": 2
+          }
+        ]
+      },
+      "effets": {
+        "debloque": [
+          "forger_soc"
+        ],
+        "modificateurs": {}
+      },
+      "fiche_savoir": "fiches/charrue_lourde.md",
+      "il_y_a_ans": 1400
+    },
+    {
+      "id": "assolement_triennal",
+      "nom": "Assolement triennal",
+      "age": "ages_intermediaires",
+      "branche": "agriculture",
+      "etats": [
+        "cachee",
+        "eclairee",
+        "en_apprentissage",
+        "maitrisee"
+      ],
+      "eclairee_par": [
+        "cereales_cultivees"
+      ],
+      "eclairee_si_prerequis": true,
+      "message_eclairement": "Blé d'hiver, avoine de printemps, puis une année de repos : en tournant sur trois champs, la terre ne s'épuise plus.",
+      "prerequis": [
+        "charrue_lourde"
+      ],
+      "apprentissage": {
+        "cout": {
+          "ble_amidonnier": 3,
+          "orge": 3
+        },
+        "temps_chercheur": 240,
+        "objectifs": [
+          {
+            "id": "cereales_cultivees",
+            "libelle": "Récolter trois saisons de suite",
+            "evenement": "cereales_cultivees",
+            "quantite": 3
+          }
+        ]
+      },
+      "effets": {
+        "debloque": [],
+        "modificateurs": {}
+      },
+      "fiche_savoir": "fiches/assolement_triennal.md",
+      "il_y_a_ans": 1220
+    },
+    {
+      "id": "collier_epaule",
+      "nom": "Collier d'épaule",
+      "age": "ages_intermediaires",
+      "branche": "voyage",
+      "etats": [
+        "cachee",
+        "eclairee",
+        "en_apprentissage",
+        "maitrisee"
+      ],
+      "eclairee_par": [
+        "charrette_construite",
+        "soc_forge"
+      ],
+      "eclairee_si_prerequis": true,
+      "message_eclairement": "Le joug étrangle le cheval qui tire. Un collier rembourré, posé sur les épaules, et il traîne quatre fois plus lourd.",
+      "prerequis": [
+        "roue",
+        "travail_peaux"
+      ],
+      "apprentissage": {
+        "cout": {
+          "cuir": 3,
+          "bois": 2
+        },
+        "temps_chercheur": 200,
+        "objectifs": [
+          {
+            "id": "collier_cousu",
+            "libelle": "Coudre un collier d'épaule",
+            "evenement": "collier_cousu",
+            "quantite": 1
+          }
+        ]
+      },
+      "effets": {
+        "debloque": [
+          "coudre_collier"
+        ],
+        "modificateurs": {
+          "gestes_chantier": 0.85
+        }
+      },
+      "fiche_savoir": "fiches/collier_epaule.md",
+      "il_y_a_ans": 1100
+    },
+    {
+      "id": "moulin_vent",
+      "nom": "Moulin à vent",
+      "age": "ages_intermediaires",
+      "branche": "agriculture",
+      "etats": [
+        "cachee",
+        "eclairee",
+        "en_apprentissage",
+        "maitrisee"
+      ],
+      "eclairee_par": [
+        "farine_moulue_moulin"
+      ],
+      "eclairee_si_prerequis": true,
+      "message_eclairement": "Là où aucune rivière ne coule, le vent souffle encore : des ailes de toile pourraient tourner la meule.",
+      "prerequis": [
+        "moulin_eau",
+        "charrue_lourde"
+      ],
+      "apprentissage": {
+        "cout": {
+          "bois": 8,
+          "voile": 1
+        },
+        "temps_chercheur": 260,
+        "objectifs": [
+          {
+            "id": "moulin_vent_construit",
+            "libelle": "Bâtir un moulin à vent",
+            "evenement": "moulin_vent_construit",
+            "quantite": 1
+          }
+        ]
+      },
+      "effets": {
+        "debloque": [
+          "batir_moulin_vent"
+        ],
+        "modificateurs": {}
+      },
+      "fiche_savoir": "fiches/moulin_vent.md",
+      "il_y_a_ans": 830
+    },
+    {
+      "id": "papier",
+      "nom": "Papier (moulin à papier)",
+      "age": "ages_intermediaires",
+      "branche": "art",
+      "etats": [
+        "cachee",
+        "eclairee",
+        "en_apprentissage",
+        "maitrisee"
+      ],
+      "eclairee_par": [
+        "farine_moulue_moulin",
+        "ostracon_ecrit"
+      ],
+      "eclairee_si_prerequis": true,
+      "message_eclairement": "Des chiffons de lin pilés dans l'eau par les maillets du moulin, une pâte étalée sur un tamis : une feuille mince, bien moins chère que le parchemin.",
+      "prerequis": [
+        "moulin_eau",
+        "ecriture"
+      ],
+      "apprentissage": {
+        "cout": {
+          "fibres": 4,
+          "tablette_argile": 1
+        },
+        "temps_chercheur": 220,
+        "objectifs": [
+          {
+            "id": "papier_fabrique",
+            "libelle": "Fabriquer du papier",
+            "evenement": "papier_fabrique",
+            "quantite": 2
+          }
+        ]
+      },
+      "effets": {
+        "debloque": [
+          "fabriquer_papier"
+        ],
+        "modificateurs": {
+          "temps_apprentissage": 0.9
+        }
+      },
+      "fiche_savoir": "fiches/papier.md",
+      "il_y_a_ans": 876
+    },
+    {
+      "id": "boussole",
+      "nom": "Boussole",
+      "age": "ages_intermediaires",
+      "branche": "voyage",
+      "etats": [
+        "cachee",
+        "eclairee",
+        "en_apprentissage",
+        "maitrisee"
+      ],
+      "eclairee_par": [
+        "bord_mer",
+        "bord_lac"
+      ],
+      "eclairee_si_prerequis": true,
+      "message_eclairement": "Une aiguille de fer frottée à la pierre d'aimant, posée sur un brin de paille dans l'eau, se tourne toujours vers le nord.",
+      "prerequis": [
+        "voile",
+        "fer"
+      ],
+      "apprentissage": {
+        "cout": {
+          "fer": 1,
+          "bois": 2
+        },
+        "temps_chercheur": 200,
+        "objectifs": [
+          {
+            "id": "aiguille_aimantee",
+            "libelle": "Aimanter une aiguille",
+            "evenement": "aiguille_aimantee",
+            "quantite": 1
+          }
+        ]
+      },
+      "effets": {
+        "debloque": [
+          "aimanter_aiguille"
+        ],
+        "modificateurs": {}
+      },
+      "fiche_savoir": "fiches/boussole.md",
+      "il_y_a_ans": 836
+    },
+    {
+      "id": "lunettes",
+      "nom": "Lunettes (Pise)",
+      "age": "ages_intermediaires",
+      "branche": "art",
+      "etats": [
+        "cachee",
+        "eclairee",
+        "en_apprentissage",
+        "maitrisee"
+      ],
+      "eclairee_par": [
+        "papier_fabrique",
+        "perles_fondues"
+      ],
+      "eclairee_si_prerequis": true,
+      "message_eclairement": "Le vieux moine ne lit plus ses manuscrits : deux verres bombés, bien polis, et les lettres redeviennent nettes.",
+      "prerequis": [
+        "verre",
+        "papier"
+      ],
+      "apprentissage": {
+        "cout": {
+          "perles_verre": 2,
+          "bronze": 1
+        },
+        "temps_chercheur": 200,
+        "objectifs": [
+          {
+            "id": "lunettes_taillees",
+            "libelle": "Tailler une paire de lunettes",
+            "evenement": "lunettes_taillees",
+            "quantite": 1
+          }
+        ]
+      },
+      "effets": {
+        "debloque": [
+          "tailler_lunettes"
+        ],
+        "modificateurs": {
+          "temps_apprentissage": 0.9
+        }
+      },
+      "fiche_savoir": "fiches/lunettes.md",
+      "il_y_a_ans": 740
+    },
+    {
+      "id": "horloge",
+      "nom": "Horloge mécanique",
+      "age": "ages_intermediaires",
+      "branche": "habitat",
+      "etats": [
+        "cachee",
+        "eclairee",
+        "en_apprentissage",
+        "maitrisee"
+      ],
+      "eclairee_par": [
+        "moulin_vent_construit",
+        "moulin_eau_construit",
+        "farine_moulue_moulin"
+      ],
+      "eclairee_si_prerequis": true,
+      "message_eclairement": "Un poids qui descend, une roue dentée retenue dent par dent : l'heure pourrait se compter sans soleil ni sablier.",
+      "prerequis": [
+        "moulin_eau",
+        "fer",
+        "astronomie"
+      ],
+      "apprentissage": {
+        "cout": {
+          "fer": 3,
+          "bois": 4
+        },
+        "temps_chercheur": 240,
+        "objectifs": [
+          {
+            "id": "horloge_construite",
+            "libelle": "Dresser une tour d'horloge",
+            "evenement": "horloge_construite",
+            "quantite": 1
+          }
+        ]
+      },
+      "effets": {
+        "debloque": [
+          "batir_horloge"
+        ],
+        "modificateurs": {}
+      },
+      "fiche_savoir": "fiches/horloge.md",
+      "il_y_a_ans": 726
+    },
+    {
+      "id": "haut_fourneau",
+      "nom": "Haut fourneau",
+      "age": "ages_intermediaires",
+      "branche": "feu",
+      "etats": [
+        "cachee",
+        "eclairee",
+        "en_apprentissage",
+        "maitrisee"
+      ],
+      "eclairee_par": [
+        "fer_reduit"
+      ],
+      "eclairee_si_prerequis": true,
+      "message_eclairement": "Avec les soufflets mus par la roue du moulin, le feu monte si haut que le fer coule liquide comme le bronze.",
+      "prerequis": [
+        "fer",
+        "moulin_eau"
+      ],
+      "apprentissage": {
+        "cout": {
+          "hematite": 4,
+          "pierre": 8
+        },
+        "temps_chercheur": 240,
+        "objectifs": [
+          {
+            "id": "fonte_haut_fourneau",
+            "libelle": "Couler du fer au haut fourneau",
+            "evenement": "fonte_haut_fourneau",
+            "quantite": 2
+          }
+        ]
+      },
+      "effets": {
+        "debloque": [
+          "batir_haut_fourneau"
+        ],
+        "modificateurs": {}
+      },
+      "fiche_savoir": "fiches/haut_fourneau.md",
+      "il_y_a_ans": 700
+    },
+    {
+      "id": "imprimerie",
+      "nom": "Imprimerie à caractères mobiles (Gutenberg)",
+      "age": "ages_intermediaires",
+      "branche": "art",
+      "etats": [
+        "cachee",
+        "eclairee",
+        "en_apprentissage",
+        "maitrisee"
+      ],
+      "eclairee_par": [
+        "papier_fabrique"
+      ],
+      "eclairee_si_prerequis": true,
+      "message_eclairement": "Des lettres de métal fondues une à une, rangées en lignes, encrées et pressées sur le papier : cent livres au lieu d'un seul.",
+      "prerequis": [
+        "papier",
+        "lunettes",
+        "alphabet"
+      ],
+      "apprentissage": {
+        "cout": {
+          "papier": 4,
+          "galene": 2
+        },
+        "temps_chercheur": 280,
+        "objectifs": [
+          {
+            "id": "livre_imprime",
+            "libelle": "Imprimer des livres",
+            "evenement": "livre_imprime",
+            "quantite": 2
+          }
+        ]
+      },
+      "effets": {
+        "debloque": [
+          "imprimer_livre"
+        ],
+        "modificateurs": {
+          "temps_apprentissage": 0.75
+        }
+      },
+      "fiche_savoir": "fiches/imprimerie.md",
+      "il_y_a_ans": 576
+    }
+  ]
+}
