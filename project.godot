@@ -13,6 +13,9 @@ config_version=5
 config/name="L'Aube des Âges"
 run/main_scene="res://scenes/carte.tscn"
 config/features=PackedStringArray("4.4", "GL Compatibility")
+config/icon="res://assets/ui/icone_app.png"
+; Android : la touche « retour » ferme la fenêtre ouverte ou ouvre les Réglages (hud._notification), elle ne coupe plus la partie.
+config/quit_on_go_back=false
 
 [autoload]
 

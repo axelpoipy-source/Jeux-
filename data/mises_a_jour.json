@@ -2,6 +2,15 @@
   "note": "Notes de mises à jour montrées dans le petit onglet discret (rouleau de peau). La plus récente EN PREMIER. Une entrée par publication : id unique (date + lettre), date lisible, notes courtes pour un joueur (une phrase, sans jargon), chacune avec une icône (chemin sous assets/, 20x20 px fins conseillé). Marche à suivre : CLAUDE.md, section « Notes de mises à jour ».",
   "mises_a_jour": [
     {
+      "id": "2026-12-18t",
+      "date": "18 décembre, soir",
+      "notes": [
+        {"icone": "ui/mises_a_jour/telephone.png", "texte": "Le jeu s'installe sur les téléphones Android : plein écran, à l'horizontale, tout au doigt."},
+        {"icone": "ui/mises_a_jour/retour.png", "texte": "Sur téléphone, la touche retour ferme la fenêtre ouverte ou ouvre les réglages, sans couper la partie."},
+        {"icone": "ui/icone_camp.png", "texte": "Le jeu a son icône : le feu de la tribu sous la lune, sur l'écran du téléphone comme sur PC."}
+      ]
+    },
+    {
       "id": "2026-12-18s",
       "date": "18 décembre, après-midi",
       "notes": [
