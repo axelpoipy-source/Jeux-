@@ -10,6 +10,11 @@ uniform vec4 dst_chaud[8];
 uniform int nz = 0;
 uniform vec2 zones[8];
 uniform float force = 1.0;
+// Carte vue de dessus : les zones chaudes sont un masque (une case de carte par pixel, rouge =
+// biome chaud) posé sur le rectangle masque_rect (x, y, largeur, hauteur en unités du monde).
+uniform bool masque_actif = false;
+uniform sampler2D masque_chaud : filter_nearest;
+uniform vec4 masque_rect = vec4(0.0, 0.0, 1.0, 1.0);
 // Vent : la cime se déplace de vent * souplesse px par px de hauteur, le pied reste fixe.
 // L'origine des sprites est en bas au centre : la hauteur est -VERTEX.y.
 uniform float vent = 0.0;
@@ -32,6 +37,12 @@ void fragment() {
 	for (int i = 0; i < nz; i++) {
 		if (monde_pos.x >= zones[i].x && monde_pos.x < zones[i].y) {
 			chaud = true;
+		}
+	}
+	if (masque_actif) {
+		vec2 uv = (monde_pos - masque_rect.xy) / masque_rect.zw;
+		if (uv.x >= 0.0 && uv.y >= 0.0 && uv.x < 1.0 && uv.y < 1.0) {
+			chaud = texture(masque_chaud, uv).r > 0.5;
 		}
 	}
 	for (int i = 0; i < n; i++) {

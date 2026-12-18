@@ -2,6 +2,17 @@
   "note": "Notes de mises à jour montrées dans le petit onglet discret (rouleau de peau). La plus récente EN PREMIER. Une entrée par publication : id unique (date + lettre), date lisible, notes courtes pour un joueur (une phrase, sans jargon), chacune avec une icône (chemin sous assets/, 20x20 px fins conseillé). Marche à suivre : CLAUDE.md, section « Notes de mises à jour ».",
   "mises_a_jour": [
     {
+      "id": "2026-12-18j",
+      "date": "18 décembre, midi",
+      "notes": [
+        {"icone": "ui/saison_hiver.png", "texte": "L'hiver blanchit la carte et les fruits disparaissent : pense aux réserves dès l'automne."},
+        {"icone": "ui/temps_neige.png", "texte": "Pluie et neige tombent sur la carte : elles refroidissent, usent les feux et la neige ralentit la marche."},
+        {"icone": "ui/ressenti_froid.png", "texte": "Un feu réchauffe ceux qui s'en approchent. Sans feu, abri ni vêtement chaud, le grand froid blesse."},
+        {"icone": "ui/ressources/galette.png", "texte": "Nouveaux savoirs de cuisine : moudre le grain à la meule, cuire une galette sur la pierre chaude."},
+        {"icone": "ui/ressources/soupe.png", "texte": "Avec un pot au sac près du feu : bouillie de grain et soupe de légumes, bien plus nourrissantes."}
+      ]
+    },
+    {
       "id": "2026-12-18i",
       "date": "18 décembre, fin de matinée",
       "notes": [

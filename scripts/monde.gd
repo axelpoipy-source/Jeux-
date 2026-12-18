@@ -496,32 +496,8 @@ func _biome_pur(x: float) -> String:
 
 ## Climat du biome en x : {chaleur: n} ou {froid: n} (data/biomes).
 func climat_a(x: float) -> Dictionary:
-	var c: Dictionary = Donnees.biomes["biomes"].get(_biome_sol(x), {}).get("climat", {}).duplicate()
-	# la saison ajoute son froid ou sa chaleur ; au désert, l'hiver ne fait que tempérer
-	var s: Dictionary = Etat.saison().get("climat", {})
-	for type in s:
-		c[type] = int(c.get(type, 0)) + int(s[type])
-	# la pluie et la neige refroidissent, sauf dans les zones chaudes où elles ne tombent pas
-	var m := Etat.meteo(_biome_sol(x))
 	var abri := abri_a(x)
-	var ab: Dictionary = abri.def["abri"] if abri else {}
-	if ab.has("froid_retire") and c.has("froid"):
-		c["froid"] = int(c["froid"]) - int(ab["froid_retire"])
-		if int(c["froid"]) <= 0:
-			c.erase("froid")
-	if m["force"] >= 0.5 and not ab.get("meteo", false):
-		var mc: Dictionary = m.get("climat", {})
-		for type in mc:
-			c[type] = int(c.get(type, 0)) + int(mc[type])
-	if c.has("chaleur") and c.has("froid"):
-		var net := int(c["chaleur"]) - int(c["froid"])
-		c.erase("chaleur")
-		c.erase("froid")
-		if net > 0:
-			c["chaleur"] = net
-		elif net < 0:
-			c["froid"] = -net
-	return c
+	return Etat.climat_compose(_biome_sol(x), abri.def["abri"] if abri else {})
 
 
 func est_zone_chaude(x: float) -> bool:

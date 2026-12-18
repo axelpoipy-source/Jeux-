@@ -19,6 +19,9 @@ var position_arrivee := Vector2(INF, INF)   # où apparaît la prochaine recrue 
 var _a_charger: Array = []
 var _eau_douce: Node2D                  # eau où l'on boit (invisible, déplacée au bord voulu)
 var _eau_salee: Node2D
+var _saison := ""
+var cycle: Node = null                  # cycle du jour et des saisons (teinte de saison)
+var _centre_masque := Vector2i(1 << 30, 0)
 var case_u := 16.0
 var n := 24
 
@@ -76,6 +79,7 @@ func morceau_de(p: Vector2) -> Vector2i:
 ## les lointains.
 func suivre(p: Vector2, immediat := false) -> void:
 	var c := morceau_de(p)
+	_maj_masque_chaud(c)
 	var r := int(Donnees.carte.get("rayon_morceaux", 2))
 	var voulus := {}
 	for dy in range(-r, r + 1):
@@ -169,12 +173,72 @@ func _creer(id: String, cle: String, pos: Vector2) -> Node2D:
 	var o := ObjetCarte.new()
 	objets.add_child(o)
 	o.configurer(def_carte(id), cle, pos, self)
+	_teinter(o)
 	return o
+
+
+# ------------------------------------------------------------------ saisons
+## Branche le cycle du jour et des saisons (scripts/cycle_jour.gd) : son matériau d'échange de
+## couleurs teinte le sol et tout ce qui pousse ou est bâti (pas les bêtes ni les humains).
+func brancher_cycle(c: Node) -> void:
+	cycle = c
+	for calque in _calques:
+		calque.material = c.materiau_saison
+	for o in _tous():
+		if is_instance_valid(o) and o.has_method("maj_saison"):
+			_teinter(o)
+	_centre_masque = Vector2i(1 << 30, 0)
+	if heros:
+		_maj_masque_chaud(morceau_de(heros.position))
+
+
+func _teinter(o: Node) -> void:
+	if cycle == null or o.def.has("comportement") or o.def.has("aquatique") or o.sprite == null:
+		return
+	o.material = cycle.materiau_saison
+	o.sprite.use_parent_material = true
+
+
+## Masque des zones chaudes autour du morceau c (désert, savane : l'hiver n'y blanchit rien), une
+## case par pixel, transmis au cycle.
+func _maj_masque_chaud(c: Vector2i) -> void:
+	if cycle == null or c == _centre_masque:
+		return
+	_centre_masque = c
+	var r := int(Donnees.carte.get("rayon_morceaux", 2))
+	var pas := 2                          # un pixel pour 2 x 2 cases : assez fin pour une lisière
+	var cote := (2 * r + 1) * n / pas
+	var i0 := (c.x - r) * n
+	var j0 := (c.y - r) * n
+	var img := Image.create(cote, cote, false, Image.FORMAT_L8)
+	var chauds := {}
+	for b in Donnees.biomes.get("biomes", {}):
+		chauds[b] = int(Donnees.biomes["biomes"][b].get("climat", {}).get("chaleur", 0)) > 0
+	# chaud si la plupart des sommets voisins le sont : un sommet isolé de savane, aux lisières
+	# fondues, ne fait pas un carré vert au milieu de la neige
+	var autour := [Vector2i(0, 0), Vector2i(-2, 0), Vector2i(2, 0), Vector2i(0, -2), Vector2i(0, 2)]
+	for y in cote:
+		for x in cote:
+			var nb := 0
+			for d in autour:
+				if chauds.get(sommet(i0 + x * pas + d.x, j0 + y * pas + d.y)[2], false):
+					nb += 1
+			if nb >= 3:
+				img.set_pixel(x, y, Color.WHITE)
+	cycle.maj_masque(ImageTexture.create_from_image(img),
+		Rect2((Vector2(i0, j0) - Vector2(pas, pas) * 0.5) * case_u, Vector2(cote, cote) * pas * case_u))
 
 
 func _process(_delta: float) -> void:
 	if heros:
 		suivre(heros.position)
+	# nouvelle saison : les plantes à fruits se dépouillent ou se couvrent de fruits
+	var s: String = Etat.saison().get("id", "")
+	if s != _saison:
+		_saison = s
+		for o in _tous():
+			if is_instance_valid(o) and o.has_method("maj_saison"):
+				o.maj_saison()
 
 
 # ------------------------------------------------------------------ terrain
@@ -231,7 +295,41 @@ func vitesse_a(p: Vector2) -> float:
 	if eau_a(p) == 3:
 		return float(Donnees.carte.get("gue_vitesse", 0.5))
 	var t: int = sommet(roundi(p.x / case_u), roundi(p.y / case_u))[0]
-	return float(gen.terrains[t].get("vitesse", 1.0))
+	return float(gen.terrains[t].get("vitesse", 1.0)) * allure_du_temps(biome_a(p))
+
+
+## La neige et la boue ralentissent la marche : « vitesse » de la saison (data/saisons.json) et du
+## temps qu'il fait (data/meteo.json, selon sa force).
+func allure_du_temps(biome: String) -> float:
+	var f := float(Etat.saison().get("vitesse", 1.0))
+	var m := Etat.meteo(biome)
+	if m.has("vitesse"):
+		f *= lerpf(1.0, float(m["vitesse"]), float(m["force"]))
+	return f
+
+
+## Abri le plus protecteur à portée de p (feu, grotte, hutte, source chaude : objets dont la
+## définition a un bloc « abri » avec son rayon), ou null.
+func abri_a(p: Vector2) -> Node:
+	var meilleur: Node = null
+	var retire := -1
+	for o in _tous():
+		if not is_instance_valid(o) or not ("def" in o) or not o.def.has("abri") or o.epuise:
+			continue
+		var ab: Dictionary = o.def["abri"]
+		if o.position.distance_to(p) > float(ab.get("rayon_px", 30)):
+			continue
+		var r := int(ab.get("froid_retire", 0)) * 2 + (1 if ab.get("meteo", false) else 0)
+		if r > retire:
+			retire = r
+			meilleur = o
+	return meilleur
+
+
+## Climat ressenti en p : biome, saison, temps qu'il fait, abri proche (Etat.climat_compose).
+func climat_a(p: Vector2) -> Dictionary:
+	var abri := abri_a(p)
+	return Etat.climat_compose(biome_a(p), abri.def["abri"] if abri else {})
 
 
 ## Vrai si un corps de rayon r peut se tenir en p : pas d'eau, pas d'élément solide.

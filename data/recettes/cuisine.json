@@ -1,0 +1,110 @@
+{
+  "_doc": "Cuisine (demande d'Axel du 18/12) : farine, galette, bouillie et soupe au pot, chacune liée à un savoir daté (data/technologies/cuisine.json). La meule et le pot sont des ustensiles : il faut les avoir au sac (requiert.outil), ils ne s'usent pas. « cereales » et « legumes » acceptent chaque grain ou légume de leur famille.",
+  "recettes": [
+    {
+      "id": "tailler_meule",
+      "nom": "Façonner une meule et sa molette",
+      "cout": {
+        "pierre": 2
+      },
+      "produit": {
+        "meule": 1
+      },
+      "duree": 4.0,
+      "requiert": {
+        "technologie": "mouture",
+        "etats": [
+          "en_apprentissage",
+          "maitrisee"
+        ]
+      },
+      "evenement": "meule_faconnee"
+    },
+    {
+      "id": "moudre_farine",
+      "nom": "Moudre du grain en farine",
+      "cout": {
+        "cereales": 2
+      },
+      "produit": {
+        "farine": 1
+      },
+      "duree": 3.0,
+      "requiert": {
+        "technologie": "mouture",
+        "etats": [
+          "en_apprentissage",
+          "maitrisee"
+        ],
+        "outil": "meule",
+        "message_outil": "Il faut une meule pour écraser le grain (2 pierres)."
+      },
+      "evenement": "farine_moulue"
+    },
+    {
+      "id": "cuire_galette",
+      "nom": "Cuire une galette sur la pierre chaude",
+      "cout": {
+        "farine": 1
+      },
+      "produit": {
+        "galette": 1
+      },
+      "duree": 3.0,
+      "pres_de": "feu_camp",
+      "requiert": {
+        "technologie": "galette",
+        "etats": [
+          "en_apprentissage",
+          "maitrisee"
+        ]
+      },
+      "evenement": "galette_cuite"
+    },
+    {
+      "id": "cuire_bouillie",
+      "nom": "Faire une bouillie au pot",
+      "cout": {
+        "farine": 1,
+        "cereales": 1
+      },
+      "produit": {
+        "bouillie": 2
+      },
+      "duree": 4.0,
+      "pres_de": "feu_camp",
+      "requiert": {
+        "technologie": "cuisine_pot",
+        "etats": [
+          "en_apprentissage",
+          "maitrisee"
+        ],
+        "outil": "pot",
+        "message_outil": "Il faut un pot de terre cuite pour faire bouillir."
+      },
+      "evenement": "plat_mijote"
+    },
+    {
+      "id": "cuire_soupe",
+      "nom": "Faire une soupe de légumes au pot",
+      "cout": {
+        "legumes": 3
+      },
+      "produit": {
+        "soupe": 2
+      },
+      "duree": 4.0,
+      "pres_de": "feu_camp",
+      "requiert": {
+        "technologie": "cuisine_pot",
+        "etats": [
+          "en_apprentissage",
+          "maitrisee"
+        ],
+        "outil": "pot",
+        "message_outil": "Il faut un pot de terre cuite pour faire bouillir."
+      },
+      "evenement": "plat_mijote"
+    }
+  ]
+}

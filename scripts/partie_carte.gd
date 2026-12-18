@@ -42,6 +42,17 @@ func _construire(graine: int) -> void:
 	move_child(monde, 0)
 	monde.construire(graine)
 	monde.camp = camp
+	# jour et nuit, saisons (le sol blanchit l'hiver, sauf aux zones chaudes) et météo
+	var amb: Dictionary = Donnees.ambiance.duplicate()
+	amb.erase("lucioles")
+	var cycle: Node = preload("res://scenes/cycle_jour.tscn").instantiate()
+	monde.add_child(cycle)
+	cycle.cle_couleurs = "couleurs_carte"
+	cycle.configurer(monde, amb, _ambiance, null)
+	monde.brancher_cycle(cycle)
+	var meteo: Node2D = preload("res://scripts/meteo_carte.gd").new()
+	monde.add_child(meteo)
+	meteo.configurer(monde, cycle)
 	annuler_placement()
 	camp.reservations.clear()
 	humains.clear()
@@ -231,36 +242,21 @@ func _process(delta: float) -> void:
 	if humain and camera:
 		_cadrer(delta)
 	_depuis_sauvegarde += delta
-	_teinte_du_jour()
 	if monde and humain and Engine.get_process_frames() % 30 == 0:
 		var biome: String = monde.biome_a(humain.position)
 		Etat.biome_ici = biome
-		var climat: Dictionary = Donnees.biomes.get("biomes", {}).get(biome, {}).get("climat", {})
 		if feu_tribu() == null:
 			Etat.eau_accessible = true      # (le camp, une fois posé, cherche lui-même l'eau : camp.gd)
-		Etat.climat_camp = climat
+		# froid et chaleur : biome, saison, pluie ou neige, abri ou feu proche
+		var ft = feu_tribu()
+		Etat.climat_camp = monde.climat_a(ft.position if ft else humain.position)
 		for id in humains:
 			if is_instance_valid(humains[id]):
-				Etat.climat_membres[int(id)] = Donnees.biomes.get("biomes", {}).get(monde.biome_a(humains[id].position), {}).get("climat", {})
+				Etat.climat_membres[int(id)] = monde.climat_a(humains[id].position)
 		if hud:
 			hud.maj_tribu()
 	if _depuis_sauvegarde >= SAUVEGARDE_AUTO_S and Etat.vivant:
 		sauvegarder()
-
-
-## Lumière du jour : teinte de data/ambiance (cycle) selon l'heure.
-func _teinte_du_jour() -> void:
-	var cycle: Array = Donnees.ambiance.get("cycle", [])
-	if cycle.size() < 2:
-		return
-	var h := Etat.heure()
-	for k in cycle.size() - 1:
-		var a: Dictionary = cycle[k]
-		var b: Dictionary = cycle[k + 1]
-		if h >= float(a["heure"]) and h <= float(b["heure"]):
-			var t := (h - float(a["heure"])) / maxf(0.0001, float(b["heure"]) - float(a["heure"]))
-			_ambiance.color = Color.html(a["teinte"]).lerp(Color.html(b["teinte"]), t)
-			return
 
 
 # ------------------------------------------------------------------ toucher et actions

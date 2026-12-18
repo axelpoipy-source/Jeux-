@@ -110,3 +110,11 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 - Un villageois fatigué sans lit à portée s'allonge où il est (récupère 60 %) ; le joueur, lui, a besoin d'un lit. Deux villageois peuvent dormir sur le même lit.
 - Une fois la tribu gérée en commun (feu de la tribu), la jauge de sommeil suit l'état de la tribu comme les autres besoins : on ne gère plus le sommeil de chacun.
 - La date du lit de feuilles (1,8 million d'années, *Homo erectus* dormant au sol) est une estimation ; les plus vieilles couches conservées ont 200 000 ans. `docs/arbre-prehistoire.md` ne le liste pas encore.
+
+## Saisons, météo et cuisine sur la carte (18/12)
+- La météo de la carte (`scripts/meteo_carte.gd`) prolonge celle de la vue de côté (`scripts/meteo.gd`) : même temps tiré de la graine, mêmes réglages ; seul le dessin vu d'en haut change. Le vent ne courbe pas encore les plantes de la carte (pas de souplesse posée sur leurs sprites).
+- L'hiver blanchit la carte par échange de couleurs de la palette (`couleurs_carte` de l'hiver dans `data/saisons.json`) : pas de vraie couche de neige qui s'accumule ou fond, pas de traces de pas. Les zones chaudes (désert, savane) sont épargnées grâce à un masque d'une case sur deux autour du personnage : à leur lisière, la limite reste en marches de 32 unités.
+- Le froid ressenti = biome + saison + pluie ou neige − abri le plus proche (feu, grotte, hutte, source chaude). Le feu ne retire qu'un niveau : sous la neige, aux collines ou en montagne, il faut aussi un vêtement chaud. Au-delà de 2 niveaux, la santé baisse (`data/besoins.json`, « degats »).
+- Posées sur la peau, des ressources d'une même famille valent le coût de la famille (2 grains d'engrain = « 2 céréales ») ; mais le prélèvement prend dans le sac les membres les moins nourrissants, pas forcément ceux posés.
+- Les plats cuisinés (farine, galette, bouillie, soupe) n'ont qu'une icône : pas d'image posée sur la peau de l'atelier ni de geste « moudre » dédié. La meule et le pot ne se voient pas dans les mains.
+- Bouillie et soupe exigent un pot ; en vrai, on faisait aussi bouillir de l'eau avec des pierres chauffées dans une peau, bien avant la poterie : pas modélisé.
