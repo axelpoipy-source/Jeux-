@@ -88,5 +88,5 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 - Vue de dessus : pêche, nasse, radeau, pirogue, pont et peinture pariétale ne peuvent pas encore être maîtrisés (pas de poissons, de grottes ni d'événement « bord d'eau » sur la carte), et le filon de cuivre du pont vers le bronze n'y est pas (flancs de montagne écartés). La règle des époques exige donc la moitié d'une époque, pas plus, tant que ces lieux manquent.
 - Le radeau, la pirogue et la malachite n'ont pas encore d'usage (navigation et bronze à venir). Le pot sert de creuset au four de fondeur, mais pas encore à stocker l'eau ou à cuire une bouillie.
 - Les clés « debloque » des savoirs sont pour la plupart de simples libellés : seules « abattre », « chasser » et « chasse_distance » sont lues par le jeu ; les recettes sont liées à leur savoir par « requiert ».
-- Le lion des cavernes vit aussi en savane (c'était un félin des steppes froides d'Eurasie) : à remplacer par un lion de savane quand il aura son dessin.
-- `docs/arbre-prehistoire.md` : rites funéraires prévus mais absents des données.
+- Le lion des cavernes ne vit plus en savane (félin des steppes froides) : la savane n'a plus que la hyène comme prédateur, en attendant un lion de savane dessiné.
+- Rites funéraires : le tumulus réconforte la tribu (bonus d'état du jour) mais le deuil ne pèse pas encore sur le bonheur (pas de bonheur dans les besoins).

@@ -9,7 +9,7 @@ func _initialize() -> void:
 	var d = root.get_node("Donnees")
 	d.charger()
 	erreurs.append_array(d.erreurs)
-	var evenements := {"repas_mange": true}
+	var evenements := {"repas_mange": true, "deces": true}   # émis par Etat (repas, mort d'un membre)
 	for id in d.meteo.get("temps", {}):
 		var fo: Dictionary = d.meteo["temps"][id].get("foudre", {})
 		if fo.has("evenement"):

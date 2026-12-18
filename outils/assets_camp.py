@@ -553,6 +553,28 @@ def menhir():
     fin(t, "sprites/camp/menhir.png")
 
 
+
+def tumulus():
+    """Sépulture des rites funéraires (vers 100 000 ans) : butte de terre cerclée de pierres,
+    saupoudrée d'ocre rouge, un bois de cerf planté au sommet."""
+    t = toile(36, 18)
+    w, h = 72, 36
+    rng = random.Random(11)
+    t.ellipse(36, h - 4, 34, 3, "terre_1")
+    t.ellipse(36, h - 6, 30, 14, "terre_1")
+    t.ellipse(35, h - 7, 28, 12.5, "terre_2")
+    t.ellipse(31, h - 11, 17, 7, "terre_3")
+    for _ in range(10):
+        x, y = rng.randint(18, 52), rng.randint(h - 16, h - 6)
+        t.ellipse(x, y, 1.6, 1, rng.choice(["fruit_1", "fruit_2"]))
+    for k in range(9):
+        a = math.pi * (0.05 + 0.9 * k / 8)
+        galet(t, 36 - math.cos(a) * 32, h - 4 - math.sin(a) * 2.5 + 1, 3.2, 2.2)
+    t.ligne((37, 18), (37, 9), "sable_2")
+    t.ligne((37, 14), (41, 10), "sable_2")
+    t.ligne((37, 12), (33, 8), "sable_1")
+    fin(t, "sprites/camp/tumulus.png")
+
 # ------------------------------------------------------------------ chalcolithique
 def four_fondeur():
     t = toile(32, 36)
@@ -701,7 +723,7 @@ def icones():
 
 BATIMENTS = [tas_bois, foyer_pierres, cadre_tanner, aire_taille, sechoir, fosse_reserve, hutte_herbes,
              hutte_mammouth, paroi_peinte, nasse, fumoir, champ, grenier, enclos, four_potier, puits,
-             metier_tisser, palissade, menhir, four_fondeur, chantier]
+             metier_tisser, palissade, menhir, tumulus, four_fondeur, chantier]
 
 
 def tout():

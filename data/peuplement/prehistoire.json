@@ -1220,10 +1220,6 @@
       "etalement_px": 60,
       "objets": [
         {
-          "id": "lion_cavernes",
-          "poids": 2
-        },
-        {
           "id": "hyene",
           "poids": 2
         }
