@@ -166,6 +166,7 @@ func tourner(sens: int) -> void:
 	if _anime or cible < 0 or cible >= nb_doubles():
 		return
 	_anime = true
+	Sons.interface("page")
 	var depart := 1 if sens > 0 else 0          # la page qui se soulève
 	var arrivee := 1 - depart
 	_feuille.visible = true

@@ -19,6 +19,7 @@ var placement: Dictionary = {}        # bâtiment en cours de placement : {"rece
 func _ready() -> void:
 	# la carte a sa propre sauvegarde : elle ne se mêle pas à celle de la vue de côté
 	Etat.FICHIER_SAUVEGARDE = FICHIER_CARTE
+	Sons.partie = self
 	_ambiance = CanvasModulate.new()
 	add_child(_ambiance)
 	camp = ScriptCamp.new()

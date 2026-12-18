@@ -133,6 +133,7 @@ func geste(duree: float, fin: Callable, vers = null, anim := "action") -> void:
 	_lever()
 	_geste_restant = maxf(0.05, duree)
 	_geste_fin = fin
+	Sons.geste(self, anim)
 	_effet = Effets.du_geste(anim)
 	_effet_vers = vers
 	_effet_attente = float(_effet.get("decalage_s", 0.3))
@@ -511,6 +512,7 @@ func _marcher(dir: Vector2, delta: float, max_d := INF, allure := 1.0) -> void:
 		anim = FabriqueSprites.nom(sprite, anim, vue)
 	if sprite.animation != anim:
 		sprite.play(anim)
+	Sons.pas(self, p.distance_to(position), anim)
 	if anim == "course" and carte.effets:
 		carte.effets.pas(self, "course")
 	if anim == "ramer":
