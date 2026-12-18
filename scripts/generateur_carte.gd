@@ -203,8 +203,50 @@ func regles() -> Array:
 			var r2: Dictionary = r.duplicate()
 			r2["objets"] = objets
 			r2["predateurs"] = de_predateurs
+			r2["_rang"] = _regles_cache.size()     # clé du cache d'objets_permis
 			_regles_cache.append(r2)
 	return _regles_cache
+
+
+var _permis_cache := {}
+
+
+## Objets d'une règle qui poussent vraiment dans le biome de la zone : une plante, un arbre ou un
+## rocher qui déclare ses « biomes » n'est posé que dans l'un d'eux (une règle commune à la forêt et
+## au désert ne met pas de chêne dans le sable). generation.json « vegetation_biomes » dit quels
+## biomes de la bibliothèque valent pour un biome de la carte, « vegetation_en_plus » et
+## « vegetation_exclus » ajoutent ou retirent des espèces ; près de l'eau (règle « berge ») les
+## plantes de rivière s'ajoutent.
+func objets_permis(r: Dictionary, biome: String) -> Array:
+	var berge: bool = r.get("type", "sol") == "berge"
+	var cle := "%d|%s" % [int(r.get("_rang", -1)), biome]
+	if _permis_cache.has(cle):
+		return _permis_cache[cle]
+	var vb: Dictionary = conf.get("vegetation_biomes", {})
+	var permis: Array = vb.get(biome, [biome]).duplicate()
+	if berge:
+		permis.append("riviere")
+	var en_plus: Array = conf.get("vegetation_en_plus", {}).get(biome, [])
+	var exclus: Array = conf.get("vegetation_exclus", {}).get(biome, [])
+	var res := []
+	for o in r["objets"]:
+		var def: Dictionary = Donnees.objets.get(o["id"], {})
+		var espece: String = def.get("espece", o["id"])
+		if espece in exclus:
+			continue
+		if espece in en_plus:
+			res.append(o)
+			continue
+		var bs: Array = def.get("biomes", [])
+		if bs.is_empty():
+			res.append(o)
+			continue
+		for b in bs:
+			if b in permis:
+				res.append(o)
+				break
+	_permis_cache[cle] = res
+	return res
 
 
 func _tirer(rng: RandomNumberGenerator, objets: Array) -> String:
@@ -250,6 +292,9 @@ func _peupler(cx: int, cy: int, i0: int, j0: int, cote: int, ter: PackedByteArra
 					continue
 				if rng.randf() > float(r.get("chance", 1.0)) * mult:
 					continue
+				var permis := objets_permis(r, biome_zone)
+				if permis.is_empty():
+					continue
 				if r.get("predateurs", false) and not predateur_permis:
 					continue
 				var g: Array = r.get("grappe", [1, 1])
@@ -275,7 +320,7 @@ func _peupler(cx: int, cy: int, i0: int, j0: int, cote: int, ter: PackedByteArra
 							continue
 						if r.get("predateurs", false) and pos.distance_to(depart) < float(conf_pr.get("distance_depart_min_px", 0)):
 							break
-						var id := _tirer(rng, r["objets"])
+						var id := _tirer(rng, permis)
 						if r.get("predateurs", false):
 							predateur_permis = false      # un seul par territoire
 						if Donnees.objets[id].has("comportement") and not Donnees.objets[id].get("comportement", {}).has("voler"):

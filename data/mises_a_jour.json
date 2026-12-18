@@ -6,8 +6,16 @@
       "date": "18 décembre, nuit",
       "notes": [
         {
+          "texte": "Chaque plante, arbre et rocher ne pousse plus que dans un milieu qui lui convient.",
+          "icone": "ui/ressources/bois.png"
+        },
+        {
           "texte": "Ton campement est redessiné : huttes d'herbes et d'os, séchoir, palissade, puits, menhir…",
           "icone": "ui/icone_camp.png"
+        },
+        {
+          "texte": "Cerfs, loups, aurochs et bien d'autres se montrent de face et de dos quand ils marchent ou fuient.",
+          "icone": "ui/ressources/peau.png"
         },
         {
           "texte": "Toutes les icônes de ressources ont un nouveau dessin, plus fin et plus lisible.",
