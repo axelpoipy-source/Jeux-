@@ -918,86 +918,6 @@ def tamponner(t, f, x, y, *args):
             f(x + dx, y + dy, *args)
 
 
-TERRE = 256       # motif de terre battue répétable de l'atelier (pixels fins)
-PEAU = 280        # peau tendue à 9 tranches : coins de 40 pixels fins (piquets), bords et centre répétables
-MARGE_PEAU = 40
-
-
-def terre():
-    """Sol en terre battue, répétable dans les deux sens : l'atelier le pose sur tout l'écran."""
-    n = TERRE
-    t = Toile(n, n, 1)
-    tout = np.ones((n, n), bool)
-    mot = doux_periodique(n, n, 7, 16) * .4 + doux_periodique(n, n, 8, 64) * .6
-    fin = hache(n, n, 9)
-    niv = np.where(mot > .64, 2, np.where(mot < .34, 0, 1))
-    niv = np.where(fin > .96, 3, niv)
-    niv = np.where(fin < .03, 0, niv)
-    for i, nom in enumerate(["terre_1", "terre_2", "terre_3", "terre_4"]):
-        t.peindre(tout & (niv == i), nom)
-    rng = np.random.RandomState(3)
-
-    def caillou(cx, cy, r, g):
-        c = galet(t, np.random.RandomState(g), cx, cy, r, r * .7, .3, 6)
-        t.a[decale(c, 1, 1) & ~c] = rgb("terre_1")
-        modele(t, c, ["roche_ombre", "gris_3", "pierre_1", "gris_4", "pierre_2"], g, .1)
-
-    def brindille(x0, y0, dx, dy):
-        t.peindre(trait(t, [(x0, y0), (x0 + dx, y0 + dy)], 1), "terre_4")
-    for i in range(22):
-        tamponner(t, caillou, rng.uniform(0, n), rng.uniform(0, n), rng.uniform(1.5, 4), i)
-    for _ in range(8):
-        tamponner(t, brindille, rng.uniform(0, n), rng.uniform(0, n), rng.uniform(-9, 9), rng.uniform(-3, 3))
-    return t
-
-
-def peau9():
-    """Peau tendue en 9 tranches : les coins portent les piquets et les lanières, les bords la
-    fourrure, le centre la face chair ; bords et centre se répètent sans raccord visible."""
-    n, m = PEAU, MARGE_PEAU
-    t = Toile(n, n, 1)
-    y, x = np.mgrid[0:n, 0:n]
-    per = n - 2 * m                           # période des bords et du centre (200 pixels fins)
-    bord0 = 16                                # la peau commence à 16 pixels du bord de la texture
-    # bord légèrement ondulé, de période per (raccord parfait d'une tranche à l'autre)
-    ond_x = (np.sin((x - m) * 2 * np.pi / per) * 1.5).round().astype(int)
-    ond_y = (np.sin((y - m) * 2 * np.pi / per + 1) * 1.5).round().astype(int)
-    peau_m = (x >= bord0 + ond_y) & (x < n - bord0 - ond_y) & (y >= bord0 + ond_x) & (y < n - bord0 - ond_x)
-    # coins arrondis
-    for (cx, cy) in ((bord0, bord0), (n - bord0, bord0), (bord0, n - bord0), (n - bord0, n - bord0)):
-        coin = (np.abs(x - cx) < 6) & (np.abs(y - cy) < 6) & (np.hypot(x - cx - np.sign(n / 2 - cx) * 6, y - cy - np.sign(n / 2 - cy) * 6) > 6)
-        peau_m &= ~coin
-    t.a[(decale(peau_m, 3, 4) | decale(peau_m, 2, 3)) & ~peau_m] = rgb("terre_1")
-    d = erosions(peau_m, 30)
-    fin = hache(n, n, 23)
-    bruit_bord = doux_periodique(n, n, 24, 10)
-    ton = np.where(d + (bruit_bord * 6).astype(int) < 10, 1, 2)
-    ton = np.where((fin < .015) & (d > 4), ton - 1, ton)
-    ton = np.where((fin > .992) & (d > 4), ton + 1, ton)
-    for i, nom in enumerate(["peau_2", "peau_3", "peau_4", "peau_5"]):
-        t.peindre(peau_m & (np.clip(ton, 0, 3) == i), nom)
-    autour = peau_m.copy()
-    for k in range(1, 4):
-        autour |= decale(peau_m, k, 0) | decale(peau_m, -k, 0) | decale(peau_m, 0, k) | decale(peau_m, 0, -k)
-    hs = hache(n, n, 31)
-    poil = (autour & ~peau_m & (hs < .55)) | (peau_m & (d <= 2))
-    t.peindre(poil & (hs < .3), "roux_3")
-    t.peindre(poil & (hs >= .3), "roux_4")
-    t.peindre(poil & (hs > .8), "roux_5")
-    t.peindre(poil & (hs < .08), "roux_2")
-    # lanières et piquets aux quatre coins
-    for (px, py) in ((bord0 + 4, bord0 + 4), (n - bord0 - 4, bord0 + 4), (bord0 + 4, n - bord0 - 4), (n - bord0 - 4, n - bord0 - 4)):
-        sx, sy = (-1 if px < n / 2 else 1), (-1 if py < n / 2 else 1)
-        qx, qy = px + sx * 11, py + sy * 8
-        t.peindre(ellipse(t, px, py, 2.5, 2.5), "roux_1")
-        lan = trait(t, [(px, py), (qx, qy - 3)], 4)
-        modele(t, lan, ["sable_1", "sable_2", "sable_3"], int(px), .05)
-        piquet = trait(t, [(qx, qy - 8), (qx + 1, qy + 4)], 6)
-        t.a[decale(piquet, 2, 2) & ~piquet & ~t.plein] = rgb("terre_1")
-        modele(t, piquet, BOIS, int(qx), .1)
-        modele(t, ellipse(t, qx, qy - 8, 3, 2), AUBIER, int(qy), .05)
-        t.peindre(trait(t, [(qx - 4, qy - 4), (qx + 4, qy - 3)], 2), "sable_2")
-    return t
 
 
 CADRE = 72        # cadre à 9 tranches de l'atelier : coins et bords de 24 pixels fins
@@ -1042,8 +962,7 @@ def cadre():
 
 def main():
     cadre().image().save(os.path.join(RACINE, "assets/ui/atelier_cadre.png"))
-    terre().image().save(os.path.join(RACINE, "assets/ui/atelier_terre.png"))
-    peau9().image().save(os.path.join(RACINE, "assets/ui/atelier_peau.png"))
+    # la litière et la peau de bête sont dessinées par outils/atelier_decor.py
     global K
     chemins, petits = {}, {}
     os.makedirs(os.path.join(RACINE, "assets/props/atelier/petit"), exist_ok=True)

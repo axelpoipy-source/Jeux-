@@ -2,6 +2,16 @@
   "note": "Notes de mises à jour montrées dans le petit onglet discret (rouleau de peau). La plus récente EN PREMIER. Une entrée par publication : id unique (date + lettre), date lisible, notes courtes pour un joueur (une phrase, sans jargon), chacune avec une icône (chemin sous assets/, 20x20 px fins conseillé). Marche à suivre : CLAUDE.md, section « Notes de mises à jour ».",
   "mises_a_jour": [
     {
+      "id": "2026-12-18k",
+      "date": "18 décembre, après-midi",
+      "notes": [
+        {"icone": "ui/ressources/peau.png", "texte": "L'atelier se fait sur une vraie peau de bête tendue entre ses piquets, posée sur un tapis de feuilles mortes."},
+        {"icone": "ui/atelier/icone_fourmi.png", "texte": "Fourmis, scarabée et cloportes s'y promènent et vont parfois se cacher sous tes objets."},
+        {"icone": "ui/ressources/bois.png", "texte": "Sur la peau de l'atelier, chaque objet est plus détaillé : fourrure, écorce, lichen, fêlures, reflets."},
+        {"icone": "ui/icone_fabriquer.png", "texte": "Sur la peau de l'atelier, pile les bons matériaux : un « ? » si l'objet reste à découvrir, son icône sinon."}
+      ]
+    },
+    {
       "id": "2026-12-18j",
       "date": "18 décembre, midi",
       "notes": [
@@ -93,14 +103,6 @@
         {"icone": "ui/ressources/radeau.png", "texte": "Jette un pont sur un grand fleuve, navigue en radeau sur les lacs, en pirogue sur la mer."},
         {"icone": "ui/ressources/malachite.png", "texte": "La tribu honore ses morts sous un tumulus, et un filon de cuivre attend loin du départ."},
         {"icone": "ui/ressources/os.png", "texte": "Les bêtes d'une harde ne broutent plus en même temps."}
-      ]
-    },
-    {
-      "id": "2026-12-18c",
-      "date": "18 décembre, midi",
-      "notes": [
-        {"icone": "ui/ressources/bois.png", "texte": "Sur la peau de l'atelier, chaque objet est plus détaillé : fourrure, écorce, lichen, fêlures, reflets."},
-        {"icone": "ui/icone_fabriquer.png", "texte": "Sur la peau de l'atelier, pile les bons matériaux : un « ? » si l'objet reste à découvrir, son icône sinon."}
       ]
     },
     {
