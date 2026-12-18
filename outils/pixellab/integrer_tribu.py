@@ -8,7 +8,7 @@ data/population.json (variantes 1 et 2, variante_enfant, une par tenue) et des n
 data/objets/prehistoire.json (habillés de fourrure, comme avant).
 Usage : python3 outils/pixellab/integrer_tribu.py
 """
-import copy, glob, json, os
+import copy, glob, json, os, sys
 from PIL import Image
 
 import integrer_heros as ih
@@ -108,3 +108,7 @@ def generer():
 
 if __name__ == "__main__":
     generer()
+    # rangée « ramer » (à genoux, la pagaie en main) ajoutée aux feuilles de profil
+    sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+    import anim_pagaie_tribu
+    anim_pagaie_tribu.main()

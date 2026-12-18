@@ -183,7 +183,7 @@ def tessons():
 # ---------------------------------------------------------------- pas, flaques
 def pas(nom, creux, bord):
     """Une empreinte de pied nu : talon, plante, cinq orteils ; creux sombre, bourrelet clair."""
-    W, H = 4, 7
+    W, H = 4, 8
     out = {}
     for (cx, cy, rx, ry) in [(4, 11, 1.8, 2.0), (4.3, 6.5, 2.0, 3.0)]:
         ellipse(out, cx, cy, rx, ry, creux)
