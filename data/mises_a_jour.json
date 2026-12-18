@@ -2,6 +2,15 @@
   "note": "Notes de mises à jour montrées dans le petit onglet discret (rouleau de peau). La plus récente EN PREMIER. Une entrée par publication : id unique (date + lettre), date lisible, notes courtes pour un joueur (une phrase, sans jargon), chacune avec une icône (chemin sous assets/, 20x20 px fins conseillé). Marche à suivre : CLAUDE.md, section « Notes de mises à jour ».",
   "mises_a_jour": [
     {
+      "id": "2026-12-18n",
+      "date": "18 décembre, début d'après-midi",
+      "notes": [
+        {"icone": "ui/icone_menu.png", "texte": "Toutes les fenêtres sont habillées de cuir orné : cordelette tressée, disques d'os, titres soulignés d'une frise."},
+        {"icone": "ui/icone_arbre.png", "texte": "L'arbre des savoirs est peint sur une peau ornée et montre les ressources à apporter pour chaque recherche."},
+        {"icone": "ui/icone_livre.png", "texte": "Textes plus chauds et plus lisibles, boutons cousus, barres de défilement en lanière."}
+      ]
+    },
+    {
       "id": "2026-12-18m",
       "date": "18 décembre, après-midi",
       "notes": [

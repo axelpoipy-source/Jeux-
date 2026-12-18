@@ -68,6 +68,7 @@ tests/           # scripts de validation du seed et des données
 - Animations en trois niveaux de vie : statique, boucle légère (2-3 frames), animé à états déclenchés par le jeu (idle, marche, fuite, action).
 - Le monde réactif : chaque événement et chaque technologie maîtrisée laisse une trace persistante (prop ou tuile altérée avec durée de vie, fondu à l'effacement). Un seul système générique gère traces, props et fondus.
 - Les nouveaux assets passent la validation visuelle (grille stricte, palette de l'âge, fond transparent) avant intégration.
+- **Règle d'Axel (18/12) : toutes les fenêtres sont ornementées et agréables à lire et à regarder.** Aucune fenêtre nue ni contour noir sec. Une fenêtre passe par `Hud._ouvrir` (cadre de cuir orné du thème) et titre avec `_titre` (centré, frise) ; les textes passent par `_ligne` / `_encre` pour que l'habillage puisse corriger une teinte peu lisible. Une fenêtre à part (atelier, arbre, livre, sac) a son propre habillage, aussi orné. L'habillage change à chaque âge : il est déclaré dans `data/technologies/branches.json`, `ages[].interface` (fenêtres : `outils/assets_fenetres.py` ; arbre : `outils/assets_arbre.py`). Vérifier par `tests/capture_fenetres.gd` (captures de toutes les fenêtres) avant de livrer.
 
 ## 7. Interdits
 

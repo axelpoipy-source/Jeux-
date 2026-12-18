@@ -218,7 +218,61 @@ func _creer_theme() -> Theme:
 	t.set_constant("shadow_offset_x", "Label", 1)
 	t.set_constant("shadow_offset_y", "Label", 1)
 	t.set_color("default_color", "RichTextLabel", Donnees.couleur("ciel_4"))
+	_habiller_theme(t)
 	return t
+
+
+var _habillage_applique: Dictionary = {}
+
+
+## Habille fenêtres, boutons et infobulles au style de l'âge (data/technologies/branches.json,
+## « ages[].interface » : fenetre_*). Rappelé à chaque ouverture de fenêtre : quand un nouvel âge
+## s'ouvre, toute l'interface change d'habit d'un coup.
+func _habiller_theme(t: Theme) -> void:
+	var h := _habillage()
+	if h == _habillage_applique or not h.has("fenetre_panneau"):
+		return
+	_habillage_applique = h
+	# marge en pixels fins de la texture (deux par unité d'interface)
+	var m: float = float(h.get("fenetre_marge", 24))
+	var fen := _cuir(h["fenetre_panneau"], m / 2.0 + 2.0)
+	fen.set_texture_margin_all(m)
+	t.set_stylebox("panel", "PanelContainer", fen)
+	for etat in ["normal", "hover", "pressed", "disabled", "focus"]:
+		var b := _cuir(h["fenetre_bouton_presse"] if etat == "pressed" else h["fenetre_bouton"], 3)
+		b.set_texture_margin_all(8)       # la couture est à 4 pixels fins du bord
+		b.set_content_margin(SIDE_LEFT, 5)
+		b.set_content_margin(SIDE_RIGHT, 5)
+		b.modulate_color = {"hover": Color(1.12, 1.1, 1.04), "disabled": Color(0.75, 0.72, 0.7)}.get(etat, Color.WHITE)
+		t.set_stylebox(etat, "Button", b)
+	if h.has("fenetre_bulle"):
+		var bu := _cuir(h["fenetre_bulle"], 4)
+		t.set_stylebox("panel", "TooltipPanel", bu)
+		t.set_color("font_color", "TooltipLabel", Donnees.couleur("ciel_4"))
+	t.set_color("font_shadow_color", "Label", Donnees.couleur(h.get("ombre_texte", "brun_1")))
+	# barres de défilement : une rainure discrète, une lanière de cuir
+	var rainure := StyleBoxFlat.new()
+	rainure.bg_color = Donnees.couleur(h.get("trait_ombre", "terre_2"))
+	rainure.bg_color.a = 0.35
+	rainure.set_corner_radius_all(2)
+	rainure.set_content_margin_all(1)
+	var lan := StyleBoxFlat.new()
+	lan.bg_color = Donnees.couleur(h.get("trait", "roux_4"))
+	lan.set_corner_radius_all(2)
+	lan.set_content_margin_all(2)
+	var lan_vive := lan.duplicate()
+	lan_vive.bg_color = Donnees.couleur(h.get("ligature", "sable_1"))
+	for barre in ["VScrollBar", "HScrollBar"]:
+		t.set_stylebox("scroll", barre, rainure)
+		t.set_stylebox("grabber", barre, lan)
+		t.set_stylebox("grabber_highlight", barre, lan_vive)
+		t.set_stylebox("grabber_pressed", barre, lan_vive)
+
+
+## Couleur d'encre d'une fenêtre : l'habillage de l'âge peut remplacer une teinte peu lisible
+## sur son cuir (« encres » : ancien nom -> nouveau).
+func _encre(nom: String) -> Color:
+	return Donnees.couleur(_habillage().get("encres", {}).get(nom, nom))
 
 
 func _cuir(chemin: String, marge: float) -> StyleBoxTexture:
@@ -382,7 +436,7 @@ func _rangee_ressources(parent: Control, quantites: Dictionary, couleur := "ciel
 		var l := Label.new()
 		l.text = str(int(quantites[id])) if chemin != "" else "%d %s" % [int(quantites[id]), Donnees.nom_ressource(id)]
 		l.add_theme_font_size_override("font_size", 10)
-		l.add_theme_color_override("font_color", Donnees.couleur(couleur))
+		l.add_theme_color_override("font_color", _encre(couleur))
 		paire.add_child(l)
 		rangee.add_child(paire)
 	parent.add_child(rangee)
@@ -400,7 +454,7 @@ func _duree(parent: Control, secondes: int, couleur := "ciel_4") -> void:
 	var l := Label.new()
 	l.text = "%d s" % secondes
 	l.add_theme_font_size_override("font_size", 10)
-	l.add_theme_color_override("font_color", Donnees.couleur(couleur))
+	l.add_theme_color_override("font_color", _encre(couleur))
 	parent.add_child(l)
 
 
@@ -633,6 +687,7 @@ func fermer_panneau() -> void:
 
 
 func _ouvrir(nom: String, arg = null) -> void:
+	_habiller_theme(_theme)
 	if _panneau:
 		_panneau.queue_free()
 	_panneau_nom = nom
@@ -640,7 +695,7 @@ func _ouvrir(nom: String, arg = null) -> void:
 	_panneau = PanelContainer.new()
 	_panneau.set_anchors_preset(Control.PRESET_CENTER)
 	# l'atelier et l'arbre (plein écran, cadre de branches) et le livre (couverture ornée) n'ont pas de cadre de cuir
-	if nom in ["fabriquer", "livre"] or (nom == "arbre" and not _habillage_arbre().is_empty()):
+	if nom in ["fabriquer", "livre"] or (nom == "arbre" and not _habillage().is_empty()):
 		_panneau.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
 	elif nom == "sac":
 		_panneau.add_theme_stylebox_override("panel", _style_sac())
@@ -719,11 +774,17 @@ func _remplir(arg) -> void:
 		_panneau.position = ((vp - _panneau.size) / 2).round()
 
 
+## Titre de fenêtre : centré, couleur d'os, souligné de la frise de l'âge.
 func _titre(boite: Control, texte: String) -> void:
 	var l := Label.new()
 	l.text = texte
 	l.add_theme_font_size_override("font_size", 16)
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	var h := _habillage()
+	l.add_theme_color_override("font_color", Donnees.couleur(h.get("titre", "ciel_4")))
 	boite.add_child(l)
+	if h.has("fenetre_frise"):
+		boite.add_child(_motif(h["fenetre_frise"], Vector2(0, 6)))
 
 
 func _ligne(boite: Control, texte: String, couleur := "ciel_4", largeur := 300) -> Label:
@@ -731,7 +792,7 @@ func _ligne(boite: Control, texte: String, couleur := "ciel_4", largeur := 300) 
 	l.text = texte
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	l.custom_minimum_size = Vector2(largeur, 0)
-	l.add_theme_color_override("font_color", Donnees.couleur(couleur))
+	l.add_theme_color_override("font_color", _encre(couleur))
 	boite.add_child(l)
 	return l
 
@@ -751,12 +812,12 @@ var _onglet_age := "prehistoire"
 
 ## Les panneaux qui occupent tout l'écran (collés au coin, jamais enveloppés d'un défilement).
 func _plein_ecran() -> bool:
-	return _panneau_nom == "fabriquer" or (_panneau_nom == "arbre" and not _habillage_arbre().is_empty())
+	return _panneau_nom == "fabriquer" or (_panneau_nom == "arbre" and not _habillage().is_empty())
 
 
 ## Habillage de l'arbre des savoirs : celui du dernier âge ouvert qui en déclare un
 ## (data/technologies/branches.json, « ages[].interface »). L'interface change ainsi d'âge en âge.
-func _habillage_arbre() -> Dictionary:
+func _habillage() -> Dictionary:
 	var h: Dictionary = {}
 	for a in Donnees.ages:
 		if a.has("interface") and (h.is_empty() or Technologies.age_ouvert(a["id"])):
@@ -765,7 +826,7 @@ func _habillage_arbre() -> Dictionary:
 
 
 func _remplir_arbre(boite: Control) -> void:
-	var h := _habillage_arbre()
+	var h := _habillage()
 	if h.is_empty():
 		_remplir_arbre_sobre(boite)
 		return
@@ -854,7 +915,6 @@ func _remplir_arbre(boite: Control) -> void:
 		page.add_child(l)
 		return
 	var defile := ScrollContainer.new()
-	_habiller_defilement(defile, h)
 	defile.position = zone.position
 	defile.size = zone.size
 	page.add_child(defile)
@@ -874,26 +934,6 @@ func _remplir_arbre(boite: Control) -> void:
 			var p := arbre.position + cible
 			defile.scroll_vertical = int(p.y - zone.size.y / 2)
 			defile.scroll_horizontal = int(p.x - zone.size.x / 2))
-
-
-## Barres de défilement aux couleurs de la peau : une rainure claire, une lanière de cuir.
-func _habiller_defilement(defile: ScrollContainer, h: Dictionary) -> void:
-	for barre in [defile.get_v_scroll_bar(), defile.get_h_scroll_bar()]:
-		var rainure := StyleBoxFlat.new()
-		rainure.bg_color = Donnees.couleur(h.get("trait_ombre", "terre_2"))
-		rainure.bg_color.a = 0.25
-		rainure.set_corner_radius_all(2)
-		rainure.set_content_margin_all(1)
-		var lan := StyleBoxFlat.new()
-		lan.bg_color = Donnees.couleur(h.get("trait", "roux_4"))
-		lan.set_corner_radius_all(2)
-		var lan_vive := lan.duplicate()
-		lan_vive.bg_color = Donnees.couleur(h.get("ligature", "sable_1"))
-		barre.add_theme_stylebox_override("scroll", rainure)
-		barre.add_theme_stylebox_override("grabber", lan)
-		barre.add_theme_stylebox_override("grabber_highlight", lan_vive)
-		barre.add_theme_stylebox_override("grabber_pressed", lan_vive)
-		barre.custom_minimum_size = Vector2(4, 4)
 
 
 ## Onglets des âges, dans le conteneur donné ; toucher un onglet redessine l'arbre de cet âge.
@@ -1463,10 +1503,15 @@ func ouvrir_fiche(id: String) -> void:
 func _remplir_fiche(boite: Control, id) -> void:
 	var t: Dictionary = Donnees.technologies_par_id[id]
 	var texte := Donnees.lire_fiche(t["fiche_savoir"])
+	# le titre de la fiche devient le titre orné de la fenêtre
+	if texte.begins_with("# "):
+		var fin := texte.find("\n")
+		_titre(boite, texte.substr(2, fin - 2 if fin > 0 else -1).strip_edges())
+		texte = texte.substr(fin + 1) if fin > 0 else ""
 	var r := RichTextLabel.new()
 	r.bbcode_enabled = true
 	r.text = _md_vers_bbcode(texte)
-	r.custom_minimum_size = Vector2(340, 190)
+	r.custom_minimum_size = Vector2(340, 150)    # titre orné au-dessus : la fenêtre tient sur un écran de téléphone
 	r.scroll_active = true
 	r.add_theme_font_size_override("normal_font_size", 10)
 	r.add_theme_font_size_override("bold_font_size", 10)
@@ -1482,7 +1527,7 @@ func _md_vers_bbcode(md: String) -> String:
 		if ligne.begins_with("# "):
 			res.append("[font_size=16]%s[/font_size]" % ligne.substr(2))
 		elif ligne.begins_with("## "):
-			res.append("[color=#%s][b]%s[/b][/color]" % [Donnees.palette_brute["couleurs"]["ciel_3"], ligne.substr(3)])
+			res.append("[color=#%s][b]%s[/b][/color]" % [Donnees.palette_brute["couleurs"][_habillage().get("titre", "ciel_3")], ligne.substr(3)])
 		else:
 			res.append(ligne)
 	return "\n".join(res)
