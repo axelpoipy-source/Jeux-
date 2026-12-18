@@ -141,6 +141,8 @@ func _process(_delta: float) -> bool:
 	if _etape == 3 and _n - _t0 == 120:
 		verifier(etat.quantite("bois") >= 1, "branches ramassées : bois au sac")
 		etat.ajouter({"bois": 3, "silex": 1})
+		# allumer un feu passe par la taille du silex (toute recette dépend d'un savoir)
+		root.get_node("Technologies").etats["taille_silex"]["etat"] = "en_apprentissage"
 		var r: Dictionary = _partie.combiner({"bois": 3, "silex": 1}, true)
 		verifier(r["resultat"] == "reussi", "atelier : bois + silex = feu (%s)" % r["resultat"])
 		verifier(_partie.monde.objet_place_proche("feu_camp", _partie.humain.position, 40.0) != null, "le feu est posé sur la carte")
