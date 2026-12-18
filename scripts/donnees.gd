@@ -47,7 +47,9 @@ var saisons: Dictionary = {}        # data/saisons.json       # cycle du jour, l
 var minage: Dictionary = {}         # data/minage.json : outils, minerais, procédés du minage
 var inventaire: Dictionary = {}     # data/inventaire.json : sac à dos, emplacements d'outils, ouverture
 var camp: Dictionary = {}           # data/camp.json : campement (tâches, logement, réserves)
+var reglages: Dictionary = {}       # data/reglages.json : panneau Réglages et options (curseurs de volume)
 var carte: Dictionary = {}          # data/carte/generation.json : carte vue de dessus (terrains, biomes, peuplement)
+var effets: Dictionary = {}        # data/effets.json : effets visuels des actions (particules)
 var alimentation: Dictionary = {}   # data/alimentation.json : familles d'aliments, repas variés
 var erreurs: Array = []
 
@@ -64,6 +66,14 @@ func charger() -> void:
 	palette.clear()
 	for nom in palette_brute.get("couleurs", {}):
 		palette[nom] = Color.html("#" + palette_brute["couleurs"][nom])
+	# palettes des âges suivants : chacune hérite de la précédente et ajoute sa famille propre
+	# (bronze, tissus teints…) ; les noms ne se recouvrent pas
+	for p in _lire_dossier("palettes"):
+		if p.get("age", "") == "prehistoire":
+			continue
+		for nom in p.get("couleurs", {}):
+			palette[nom] = Color.html("#" + p["couleurs"][nom])
+			palette_brute["couleurs"][nom] = p["couleurs"][nom]
 
 	objets.clear()
 	for d in _lire_dossier("objets"):
@@ -128,7 +138,9 @@ func charger() -> void:
 	inventaire = _lire(RACINE + "inventaire.json")
 	carte = _lire(RACINE + "carte/generation.json")
 	camp = _lire(RACINE + "camp.json")
+	reglages = _lire(RACINE + "reglages.json")
 	alimentation = _lire(RACINE + "alimentation.json")
+	effets = _lire(RACINE + "effets.json")
 	var c := _lire(RACINE + "controles.json")
 	camera = c.get("camera", {})
 	toucher = c.get("toucher", {})
@@ -217,7 +229,25 @@ func lire_fiche(chemin: String) -> String:
 	return f.get_as_text()
 
 
+## Habillage de l'âge atteint : image d'interface de l'âge précédent -> image de cet âge
+## (data/technologies/branches.json, « ages[].interface.textures »). Toute l'interface passe par
+## texture(), si bien que panneaux, boutons, sac, atelier et livre changent ensemble d'âge en âge.
+var habillage_textures: Dictionary = {}
+
+
+## Prend l'habillage des âges atteints jusqu'à « age » (le plus récent l'emporte).
+func appliquer_habillage(age: String) -> void:
+	habillage_textures.clear()
+	for a in ages:
+		var tx: Dictionary = a.get("interface", {}).get("textures", {})
+		for k in tx:
+			habillage_textures[k] = tx[k]
+		if a["id"] == age:
+			break
+
+
 func texture(chemin: String) -> Texture2D:
+	chemin = habillage_textures.get(chemin, chemin)
 	if _textures.has(chemin):
 		return _textures[chemin]
 	var t = load("res://assets/" + chemin)

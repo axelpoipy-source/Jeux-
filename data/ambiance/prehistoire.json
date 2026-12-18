@@ -62,5 +62,51 @@
   "messages": {
     "crepuscule": "Le soleil se couche. Les bêtes de la nuit s'éveillent.",
     "aube": "L'aube revient."
+  },
+  "atelier": {
+    "note": "Décor de l'atelier pour cet âge (outils/atelier_decor.py). sol : motif répété sur tout l'écran ; peau : image posée au centre de la place libre ; zone : rectangle de la peau (pixels fins de l'image) où l'on pose les pièces. bestioles : planches de 8 directions x 2 images (case en pixels fins), vitesse en unités d'interface par seconde ; elles errent sur la litière, traversent parfois la peau et se cachent un moment sous une pièce posée.",
+    "sol": "ui/atelier_terre.png",
+    "peau": "ui/atelier_peau_bete.png",
+    "zone": [
+      120,
+      84,
+      480,
+      264
+    ],
+    "case_bestiole": 24,
+    "cachette_s": [
+      2.5,
+      7.0
+    ],
+    "traversee": 0.35,
+    "bestioles": [
+      {
+        "id": "fourmi",
+        "nombre": 5,
+        "vitesse": [
+          16,
+          26
+        ],
+        "planche": "ui/atelier/bestiole_fourmi.png"
+      },
+      {
+        "id": "scarabee",
+        "nombre": 1,
+        "vitesse": [
+          7,
+          11
+        ],
+        "planche": "ui/atelier/bestiole_scarabee.png"
+      },
+      {
+        "id": "cloporte",
+        "nombre": 2,
+        "vitesse": [
+          6,
+          10
+        ],
+        "planche": "ui/atelier/bestiole_cloporte.png"
+      }
+    ]
   }
 }

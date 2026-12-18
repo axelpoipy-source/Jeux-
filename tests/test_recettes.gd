@@ -92,6 +92,10 @@ func _jouer() -> void:
 	await process_frame
 	var at: Node = p.hud._panneau.find_child("Atelier", true, false)
 	verifier(at != null, "l'atelier s'ouvre")
+	verifier(at._peau.texture != null and at._betes.size() >= 3, "une peau de bête sur la litière, des petites bêtes s'y promènent")
+	var pos0: Vector2 = at._betes[0]["pos"]
+	at._process(0.5)
+	verifier(at._betes[0]["pos"] != pos0 or at._betes[0]["etat"] == "cache", "les petites bêtes bougent")
 	at.poser("bois", 1, Vector2(0.2, 0.3))
 	at.poser("bois")
 	verifier(int(at.compte().get("bois", 0)) == 2 and at.reste("bois") == 0, "deux bois posés sur la peau")
@@ -116,6 +120,12 @@ func _jouer() -> void:
 	# aperçu : les bonnes pièces sur la peau montrent « ? » avant la découverte, l'icône après
 	E.recettes_connues.erase("tailler_eclat")
 	at.poser("silex", 1, Vector2(0.4, 0.5))
+	var c: Dictionary = {}
+	for k in 20:
+		c = at._cachette()
+		if c["cache"]:
+			break
+	verifier(c["cache"] and c["cible"].distance_to(at._piles.position + at._piles.get_child(at._piles.get_child_count() - 1).position + at.PIECE / 2) < 1.0, "une petite bête peut aller se cacher sous une pièce posée")
 	verifier(at._apercu.visible and at._apercu_texte.visible and at._apercu_icone.texture == null, "pile la bonne combinaison, pas encore trouvée : un « ? »")
 	E.decouvrir_recette("tailler_eclat")
 	at.maj()

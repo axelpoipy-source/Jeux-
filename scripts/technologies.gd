@@ -24,6 +24,7 @@ func reinitialiser() -> void:
 	etats.clear()
 	for t in Donnees.technologies:
 		etats[t["id"]] = {"etat": CACHEE, "progression": {}, "temps_restant": 0.0}
+	progression_changee.emit()
 
 
 func etat(id: String) -> String:
@@ -209,3 +210,25 @@ func age_ouvert(age: String) -> bool:
 		if t.get("age", "") == age and etat(t["id"]) != CACHEE:
 			return true
 	return false
+
+
+## Un âge est atteint quand son savoir d'entrée (« ages[].entree_id ») est maîtrisé : c'est le
+## passage d'âge, célébré par le HUD ; l'interface prend alors l'habillage de l'âge. La préhistoire
+## est atteinte d'emblée.
+func age_atteint(age: String) -> bool:
+	for i in Donnees.ages.size():
+		var a: Dictionary = Donnees.ages[i]
+		if a["id"] == age:
+			if i == 0:
+				return true
+			return a.has("entree_id") and etat(str(a["entree_id"])) == MAITRISEE
+	return false
+
+
+## Dernier âge atteint (id), dans l'ordre de l'histoire.
+func age_courant() -> String:
+	var res := ""
+	for a in Donnees.ages:
+		if age_atteint(a["id"]):
+			res = a["id"]
+	return res

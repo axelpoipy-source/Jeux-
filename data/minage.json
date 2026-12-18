@@ -2,6 +2,14 @@
   "note": "Minage : rendement selon l'outil. Le meilleur outil équipé sert (le premier de la liste qui est en main ou à la ceinture, voir data/inventaire.json). teneur_min : concentration minimale qu'un outil sait séparer ; en dessous, le minerai part avec les gravats, sauf si un procédé connu (technologie en apprentissage ou maîtrisée) le récupère sous forme de gravats à traiter. La teneur de chaque roche est tirée de la graine du monde.",
   "outils": [
     {
+      "ressource": "pic_bronze",
+      "rendement_pierre": 1.1,
+      "rendement_minerai": 1.0,
+      "teneur_min": 0.08,
+      "duree": 0.8,
+      "anim": "miner_pic_pierre"
+    },
+    {
       "ressource": "pic_andouiller",
       "rendement_pierre": 0.9,
       "rendement_minerai": 0.9,
@@ -54,6 +62,11 @@
     "malachite": {
       "ressource": "malachite",
       "message_perdu": "Les taches vertes sont trop éparses : elles s'en vont avec les gravats.",
+      "procedes": []
+    },
+    "cassiterite": {
+      "ressource": "cassiterite",
+      "message_perdu": "Les grains noirs d'étain sont trop fins : ils s'en vont avec les gravats.",
       "procedes": []
     }
   },

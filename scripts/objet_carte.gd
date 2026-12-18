@@ -69,6 +69,7 @@ func configurer(d: Dictionary, c: String, pos: Vector2, k: Node) -> void:
 		var teinte := Donnees.couleur("eau_2").lerp(Color.WHITE, 0.4)
 		teinte.a = float(Donnees.carte.get("poissons", {}).get("opacite", 0.7))
 		sprite.modulate = teinte
+	maj_saison()
 	_revoir_traitement()
 	queue_redraw()
 
@@ -149,7 +150,7 @@ func _verifier_poste() -> Dictionary:
 	if c.has("saisons") and not (Etat.saison().get("id", "") in c["saisons"]):
 		return {"ok": false, "raison": "Pas en cette saison."}
 	var manque := {}
-	for t in c["transformations"]:
+	for t in _transformations_connues():
 		if Etat.possede(t.get("entree", {})):
 			return {"ok": true, "raison": ""}
 		if manque.is_empty():
@@ -157,9 +158,21 @@ func _verifier_poste() -> Dictionary:
 	return {"ok": false, "raison": "Il manque : " + Etat.manquants(manque)}
 
 
+## Transformations du poste que la tribu sait faire : une transformation qui porte « requiert »
+## (technologie, états) attend ce savoir (l'alliage du bronze au four de fondeur, par exemple).
+func _transformations_connues() -> Array:
+	var res := []
+	for t in def["camp"]["transformations"]:
+		var req: Dictionary = t.get("requiert", {})
+		if req.has("technologie") and not (Technologies.etat(req["technologie"]) in req.get("etats", ["maitrisee"])):
+			continue
+		res.append(t)
+	return res
+
+
 ## Un geste au poste : la première transformation possible (entrée du stock -> sortie au stock).
 func _travailler() -> void:
-	for t in def["camp"]["transformations"]:
+	for t in _transformations_connues():
 		if Etat.possede(t.get("entree", {})):
 			Etat.retirer(t.get("entree", {}))
 			Etat.ajouter(t.get("sortie", {}))
@@ -205,6 +218,16 @@ func agir(acteur_id: int) -> void:
 	if def.get("action", "") == "examiner":
 		Etat.dire(str(def.get("description", "")))
 		Etat.essayer("fait:examiner")
+		return
+	if def.get("comportement", {}).has("predateur") and def.get("action", "") == "effrayer":
+		# crier, agiter les bras : il détale
+		var pr: Dictionary = def["comportement"]["predateur"]
+		var h: Node2D = carte.humain_proche(position, 1e9)
+		_reculer(h.position if h else position + Vector2.LEFT, float(pr.get("recul_s", 15)))
+		Etat.dire(pr.get("message_effraye", ""))
+		Etat.essayer("fait:effrayer")
+		if def.has("evenement"):
+			Etat.signaler(def["evenement"])
 		return
 	if _camp().has("transformations"):
 		_travailler()
@@ -257,6 +280,20 @@ func _recruter() -> bool:
 	return true
 
 
+## Plante à fruits : hors de ses « saisons_recolte », elle se montre dépouillée (l'image
+## « cueillie »), en saison elle reprend ses fruits. Appelé à la pose et à chaque changement de saison.
+func maj_saison() -> void:
+	if not def.has("saisons_recolte") or epuise or sprite == null:
+		return
+	var ae: String = def.get("epuisement", {}).get("animation_epuise", "")
+	var en_saison: bool = Etat.saison().get("id", "") in def["saisons_recolte"]
+	var voulue: String = sprite.sprite_frames.get_animation_names()[0] if en_saison else ae
+	if voulue != "" and sprite.animation != voulue and sprite.sprite_frames.has_animation(voulue):
+		sprite.play(voulue)
+	if not en_saison:
+		self.selectionne = false
+
+
 func _epuiser() -> void:
 	var ep: Dictionary = def.get("epuisement", {})
 	epuise = true
@@ -281,14 +318,22 @@ func _process(delta: float) -> void:
 			visible = true
 			if sprite:
 				sprite.play(sprite.sprite_frames.get_animation_names()[0])
+				maj_saison()
 			carte.noter_etat(self)
 	if vie > 0.0:
-		vie -= delta
+		# la pluie et la neige usent le feu plus vite (data/meteo.json « usure_feu »)
+		var m := Etat.meteo(carte.biome_a(position))
+		var usure := 1.0
+		if m.has("usure_feu"):
+			usure = lerpf(1.0, float(m["usure_feu"]), float(m["force"]))
+		vie -= delta * usure
 		if vie <= 0.0:
 			carte.retirer_objet(self)
 			return
 	if def.has("comportement") and not epuise and sprite:
 		_bouger(delta)
+		if carte.effets and not def["comportement"].has("voler"):
+			carte.effets.souffler(self, delta, _largeur, _hauteur_image(), sprite.flip_h)
 	elif def.has("aquatique") and not epuise and sprite:
 		_nager(delta)
 	if sprite:
@@ -311,6 +356,8 @@ var _retard := 0.0               # distance de la bête à sa place dans la hard
 ## fuit ensemble dès qu'un de ses membres voit le personnage de trop près (data : comportement).
 func _bouger(delta: float) -> void:
 	var c: Dictionary = def["comportement"]
+	if c.has("predateur") and _chasser(c["predateur"], delta):
+		return
 	var cr: Dictionary = c.get("craintif", {})
 	var h: Node2D = carte.heros
 	if _peur == "cache":
@@ -338,6 +385,8 @@ func _bouger(delta: float) -> void:
 			dir = Vector2.RIGHT
 		_contourner(dir, v_fuite * delta)
 		_animer("fuite", dir)
+		if carte.effets:
+			carte.effets.pas(self, "fuite")
 		if troupeau.is_empty() and cr.has("terrier") and h and position.distance_to(h.position) > float(cr.get("fuite_px", 40)) * 1.3 \
 				and _rng.randf() < delta * 0.6:
 			_peur = "cache"
@@ -468,8 +517,8 @@ func _point_du_biome(p: Vector2, r: float) -> Vector2:
 
 
 ## Avance vers dir, ou de biais si un obstacle barre la route. Renvoie la direction prise.
-func _contourner(dir: Vector2, longueur: float) -> Vector2:
-	for a in [0.0, 0.6, -0.6, 1.2, -1.2]:
+func _contourner(dir: Vector2, longueur: float, large := false) -> Vector2:
+	for a in ([0.0, 0.6, -0.6, 1.2, -1.2, 1.8, -1.8] if large else [0.0, 0.6, -0.6, 1.2, -1.2]):
 		var d := dir.rotated(a)
 		if _pas(d, longueur):
 			return d
@@ -482,7 +531,8 @@ func _pas(dir: Vector2, longueur: float) -> bool:
 	var p := position + dir * longueur
 	if biome != "" and _peur != "fuite" and carte.biome_a(p) != biome and carte.biome_a(position) == biome:
 		return false
-	if carte.libre(p, 3.0, self):
+	if carte.libre(p, 3.0, self) or (_proie != null and not carte.libre(position, 3.0, self)):
+		# (un prédateur coincé contre un obstacle s'en dégage)
 		position = p
 		return true
 	return false
@@ -498,6 +548,12 @@ func _desynchroniser() -> void:
 	sprite.speed_scale = _rng.randf_range(float(ec[0]), float(ec[1]))
 
 
+## Hauteur de l'image de la bête (unités du monde), pour placer la buée de son souffle.
+func _hauteur_image() -> float:
+	var t: Texture2D = sprite.sprite_frames.get_frame_texture(sprite.animation, 0) if sprite.sprite_frames else null
+	return t.get_size().y if t else 16.0
+
+
 ## d : sens du déplacement ou du regard (nul : on garde le sens). Un humain dont la déclaration a
 ## des « directions » se montre de face ou de dos (voir FabriqueSprites.vue).
 func _animer(anim: String, d: Vector2) -> void:
@@ -511,6 +567,94 @@ func _animer(anim: String, d: Vector2) -> void:
 	if absf(d.x) > 0.1:
 		# les feuilles des bêtes regardent vers la droite
 		sprite.flip_h = d.x < 0.0
+
+
+# ------------------------------------------------------------------ prédateurs
+var _recul := 0.0                # le prédateur s'éloigne de _menace pendant ce temps
+var _menace := Vector2.ZERO
+var _proie: Node2D = null        # membre traqué (la nuit seulement)
+var _guet := 0.0                 # grognement avant la charge
+var _recharge := 0.0
+
+
+## Prédateur, en douceur (data/carte/generation.json « predateurs ») : le jour il garde ses
+## distances ; la nuit il traque qui passe à sa portée hors de la protection d'un feu, d'une
+## palissade ou d'une torche, grogne, charge, mord une fois puis s'éloigne. Renvoie vrai quand
+## la chasse (ou le recul) dicte le mouvement.
+func _chasser(pr: Dictionary, delta: float) -> bool:
+	var reg: Dictionary = Donnees.carte.get("predateurs", {})
+	var v := float(pr.get("vitesse_traque_px_s", 40))
+	# un feu, une palissade ou une torche tout près : il recule
+	var rep: Vector2 = carte.repoussoir_proche(position)
+	if rep.x != INF:
+		_reculer(rep, 2.0)
+	if _recul > 0.0:
+		_recul -= delta
+		_lacher_proie()
+		var dir := (position - _menace).normalized()
+		if dir == Vector2.ZERO:
+			dir = Vector2.RIGHT
+		var dd := _contourner(dir, v * 0.8 * delta)
+		_animer("fuite", dd if dd != Vector2.ZERO else dir)
+		if _recul <= 0.0:
+			_origine = position
+			_cible = position
+		return true
+	var nuit := Etat.est_nuit()
+	if not nuit:
+		_lacher_proie()
+		# le jour : il s'écarte de l'homme qui approche, sans courir
+		var h: Node2D = carte.humain_proche(position, float(reg.get("distance_jour_px", 70)))
+		if h == null:
+			return false
+		var dir := (position - h.position).normalized()
+		var dd := _contourner(dir if dir != Vector2.ZERO else Vector2.RIGHT, float(def["comportement"].get("vitesse_px_s", 12)) * 1.5 * delta)
+		_animer("marche", dd)
+		return true
+	var portee_vue := float(pr.get("detection_px", 70)) * float(pr.get("detection_nuit", 1.0))
+	if _proie == null or not is_instance_valid(_proie) or carte.est_protege(_proie.position) \
+			or position.distance_to(_proie.position) > portee_vue * 1.5:
+		_lacher_proie()
+		var h: Node2D = carte.humain_proche(position, portee_vue, true)
+		if h == null:
+			return false
+		_proie = h
+		_guet = float(reg.get("avertissement_s", 1.5))
+		_recharge = 0.0
+		Etat.dire(pr.get("message_approche", ""))
+		Etat.signaler("predateur_approche")
+	var vers := _proie.position - position
+	if _guet > 0.0:
+		# il se fige et grogne : le temps de rejoindre le feu ou de crier
+		_guet -= delta
+		_animer("idle", vers)
+		return true
+	if vers.length() > float(pr.get("morsure_px", 14)):
+		var dd := _contourner(vers.normalized(), minf(v * delta, vers.length()), true)
+		_animer("fuite", dd if dd != Vector2.ZERO else vers)
+		return true
+	var m := Etat.membre(_proie.membre_id)
+	if not m.is_empty():
+		Etat.dire(pr.get("message_morsure", "%s est blessé !") % m["nom"])
+	Etat.signaler(pr.get("evenement", "attaque_predateur"))
+	Etat.blesser(_proie.membre_id, float(pr.get("degats", 20)) * float(reg.get("facteur_degats", 1.0)), pr.get("cause", "un fauve"))
+	# une morsure, puis il s'éloigne
+	_reculer(_proie.position, float(reg.get("recul_apres_morsure_s", 4.0)))
+	return true
+
+
+func _reculer(depuis: Vector2, duree: float) -> void:
+	_menace = depuis
+	_recul = maxf(_recul, duree)
+	_peur = "fuite"         # il peut quitter son biome pour s'éloigner
+
+
+func _lacher_proie() -> void:
+	if _proie != null:
+		_proie = null
+		_guet = 0.0
+	if _recul <= 0.0 and _peur == "fuite":
+		_peur = "calme"
 
 
 # ------------------------------------------------------------------ poissons

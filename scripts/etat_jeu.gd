@@ -151,7 +151,7 @@ func _process(delta: float) -> void:
 		besoins_change.emit()
 		return
 	for m in membres.duplicate():
-		if _usure(m, delta):
+		if _usure(m, delta) or _degats_climat(m, delta):
 			continue
 		for b in Donnees.besoins:
 			var id: String = b["id"]
@@ -267,6 +267,67 @@ func _acceleration_climat(m: Dictionary, besoin: String) -> float:
 			_ressenti.erase(cle)
 		f += float(c["acceleration_par_niveau"]) * e
 	return f
+
+
+## Climat d'un endroit : celui du biome, plus la saison (froid de l'hiver, chaleur de l'été), plus
+## le temps qu'il fait (la pluie et la neige refroidissent, sauf sous un abri qui protège de la
+## météo), moins ce que retire l'abri le plus proche (feu, grotte, hutte, source chaude).
+## Chaleur et froid s'annulent. Partagé par la vue de côté et la carte.
+func climat_compose(biome: String, abri: Dictionary = {}) -> Dictionary:
+	var c: Dictionary = Donnees.biomes.get("biomes", {}).get(biome, {}).get("climat", {}).duplicate()
+	var s: Dictionary = saison().get("climat", {})
+	for type in s:
+		c[type] = int(c.get(type, 0)) + int(s[type])
+	var m := meteo(biome)
+	if m["force"] >= 0.5 and not abri.get("meteo", false):
+		var mc: Dictionary = m.get("climat", {})
+		for type in mc:
+			c[type] = int(c.get(type, 0)) + int(mc[type])
+	if abri.has("froid_retire") and c.has("froid"):
+		c["froid"] = int(c["froid"]) - int(abri["froid_retire"])
+		if int(c["froid"]) <= 0:
+			c.erase("froid")
+	if c.has("chaleur") and c.has("froid"):
+		var net := int(c["chaleur"]) - int(c["froid"])
+		c.erase("chaleur")
+		c.erase("froid")
+		if net > 0:
+			c["chaleur"] = net
+		elif net < 0:
+			c["froid"] = -net
+	return c
+
+
+## Grand froid (ou grande chaleur) : au-delà de « degats.des_niveau » niveaux d'exposition, le
+## besoin visé (la santé) s'use à chaque seconde (data/besoins.json, climat). Vrai si le membre en
+## est mort.
+func _degats_climat(m: Dictionary, delta: float) -> bool:
+	for type in Donnees.climat:
+		var c = Donnees.climat[type]
+		if not (c is Dictionary) or not c.has("degats"):
+			continue
+		var d: Dictionary = c["degats"]
+		var e := exposition(m, type)
+		var cle := "%d:degats:%s" % [int(m["id"]), type]
+		if e < int(d.get("des_niveau", 2)):
+			_ressenti.erase(cle)
+			continue
+		if not _ressenti.get(cle, false):
+			_ressenti[cle] = true
+			if d.has("message"):
+				dire(str(d["message"]) % m["nom"])
+			signaler(str(d.get("evenement", "grand_froid")))
+		var cible := str(d.get("besoin", "sante"))
+		var bc: Dictionary = Donnees.besoin(cible)
+		if bc.is_empty():
+			continue
+		var perte := float(d.get("par_s_par_niveau", 0.3)) * float(e - int(d.get("des_niveau", 2)) + 1)
+		m["besoins"][cible] = clampf(float(m["besoins"].get(cible, 0.0)) - perte * delta, 0.0, float(bc["max"]))
+		if m["besoins"][cible] <= 0.0:
+			var cause := str(d.get("cause", type))
+			_mourir(m, cause, "%s est mort de %s." % [m["nom"], cause])
+			return true
+	return false
 
 
 ## Ce que la tribu subit au camp : niveau du climat moins la protection, si chacun est vêtu.
@@ -613,6 +674,52 @@ func decouvrir_recette(id: String) -> void:
 # ------------------------------------------------------------------ astuces
 ## Astuces découvertes par le joueur : elles se débloquent quand il essaie la chose concernée
 ## (« echec:abattre », « fait:ramasser », « signal:feu_allume »…) et restent d'une partie à l'autre.
+# ------------------------------------------------------------------ réglages du joueur
+## Volumes (0 à 1) des curseurs de data/reglages.json, gardés d'une partie à l'autre.
+const FICHIER_REGLAGES := "user://reglages.json"
+var volumes: Dictionary = {}
+var _reglages_lus := false
+
+
+func _lire_reglages() -> void:
+	if _reglages_lus:
+		return
+	_reglages_lus = true
+	if FileAccess.file_exists(FICHIER_REGLAGES):
+		var d = JSON.parse_string(FileAccess.get_file_as_string(FICHIER_REGLAGES))
+		if d is Dictionary:
+			volumes = d.get("volumes", {})
+
+
+func volume(id: String) -> float:
+	_lire_reglages()
+	if volumes.has(id):
+		return float(volumes[id])
+	for v in Donnees.reglages.get("volumes", []):
+		if v["id"] == id:
+			return float(v.get("defaut", 1.0))
+	return 1.0
+
+
+func regler_volume(id: String, valeur: float) -> void:
+	_lire_reglages()
+	volumes[id] = clampf(valeur, 0.0, 1.0)
+	var f := FileAccess.open(FICHIER_REGLAGES, FileAccess.WRITE)
+	if f:
+		f.store_string(JSON.stringify({"volumes": volumes}))
+	appliquer_volumes()
+
+
+## Règle chaque bus audio déclaré qui existe ; à rappeler quand de nouveaux bus sont créés.
+func appliquer_volumes() -> void:
+	for v in Donnees.reglages.get("volumes", []):
+		var bus := AudioServer.get_bus_index(str(v.get("bus", "")))
+		if bus >= 0:
+			var x := volume(v["id"])
+			AudioServer.set_bus_mute(bus, x <= 0.001)
+			AudioServer.set_bus_volume_db(bus, linear_to_db(maxf(x, 0.001)))
+
+
 const FICHIER_ASTUCES := "user://astuces.json"
 var astuces_vues: Dictionary = {}
 var _astuces_lues := false

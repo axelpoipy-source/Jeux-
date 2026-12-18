@@ -2,8 +2,8 @@
   "note": "Notes de mises à jour montrées dans le petit onglet discret (rouleau de peau). La plus récente EN PREMIER. Une entrée par publication : id unique (date + lettre), date lisible, notes courtes pour un joueur (une phrase, sans jargon), chacune avec une icône (chemin sous assets/, 20x20 px fins conseillé). Marche à suivre : CLAUDE.md, section « Notes de mises à jour ».",
   "mises_a_jour": [
     {
-      "id": "2026-12-18m",
-      "date": "18 décembre, début d'après-midi",
+      "id": "2026-12-18t",
+      "date": "18 décembre, après-midi",
       "notes": [
         {
           "icone": "ui/tribu.png",
@@ -16,7 +16,91 @@
       ]
     },
     {
-      "id": "2026-12-18j",
+      "id": "2026-12-18s",
+      "date": "18 décembre, après-midi",
+      "notes": [
+        {
+          "icone": "ui/ressources/herbes.png",
+          "texte": "Le sol change sans cesse : herbe grasse, prairies fleuries, terre nue, mousse, litière de feuilles."
+        },
+        {
+          "icone": "ui/ressources/pierre.png",
+          "texte": "Galets, éboulis, lichens, vase et roseaux couvrent les rives, la roche et la toundra par grandes taches."
+        },
+        {
+          "icone": "ui/ressources/baies.png",
+          "texte": "Fleurs, cailloux, champignons, coquillages et feuilles mortes sont semés partout, jamais au même endroit."
+        }
+      ]
+    },
+    {
+      "id": "2026-12-18r",
+      "date": "18 décembre, midi",
+      "notes": [
+        {
+          "icone": "ui/saison_hiver.png",
+          "texte": "L'hiver blanchit la carte et les fruits disparaissent : pense aux réserves dès l'automne."
+        },
+        {
+          "icone": "ui/temps_neige.png",
+          "texte": "Pluie et neige tombent sur la carte : elles refroidissent, usent les feux et la neige ralentit la marche."
+        },
+        {
+          "icone": "ui/ressenti_froid.png",
+          "texte": "Un feu réchauffe ceux qui s'en approchent. Sans feu, abri ni vêtement chaud, le grand froid blesse."
+        },
+        {
+          "icone": "ui/ressources/galette.png",
+          "texte": "Nouveaux savoirs de cuisine : moudre le grain à la meule, cuire une galette sur la pierre chaude."
+        },
+        {
+          "icone": "ui/ressources/soupe.png",
+          "texte": "Avec un pot au sac près du feu : bouillie de grain et soupe de légumes, bien plus nourrissantes."
+        }
+      ]
+    },
+    {
+      "id": "2026-12-18q",
+      "date": "18 décembre, début d'après-midi",
+      "notes": [
+        {
+          "icone": "ui/ressources/bois.png",
+          "texte": "Tes gestes laissent de petites traces vivantes : copeaux à la hache, éclats de pierre, feuilles qui tombent."
+        },
+        {
+          "icone": "ui/ressources/kit_allumage.png",
+          "texte": "Allumer un feu fait jaillir quelques étincelles du kit d'allumage."
+        },
+        {
+          "icone": "ui/icone_camp.png",
+          "texte": "Un peu de poussière quand tu cours ou quand les bêtes fuient, des éclaboussures au gué, de la buée par grand froid."
+        }
+      ]
+    },
+    {
+      "id": "2026-12-18p",
+      "date": "18 décembre, après-midi",
+      "notes": [
+        {
+          "icone": "ui/ressources/bronze.png",
+          "texte": "L'âge du bronze s'ouvre : fonds cuivre et étain au four de fondeur, puis coule ta première hache."
+        },
+        {
+          "icone": "ui/ressources/cassiterite.png",
+          "texte": "Une fois le cuivre fondu, cherche très loin une falaise de granite : sa pierre noire est l'étain."
+        },
+        {
+          "icone": "ui/ressources/pic_bronze.png",
+          "texte": "Hache, pic et faucille de bronze : on abat, on mine et on moissonne bien plus vite."
+        },
+        {
+          "icone": "ui/icone_arbre.png",
+          "texte": "En entrant dans l'âge du bronze, toute l'interface passe au métal et au tissu teint."
+        }
+      ]
+    },
+    {
+      "id": "2026-12-18o",
       "date": "18 décembre, midi",
       "notes": [
         {
@@ -30,6 +114,100 @@
         {
           "icone": "ui/icone_camp.png",
           "texte": "Les villageois, les enfants et les nomades ont aussi leurs vues de face et de dos, dans chaque tenue."
+        }
+      ]
+    },
+    {
+      "id": "2026-12-18n",
+      "date": "18 décembre, début d'après-midi",
+      "notes": [
+        {
+          "icone": "ui/icone_menu.png",
+          "texte": "Toutes les fenêtres sont habillées de cuir orné : cordelette tressée, disques d'os, titres soulignés d'une frise."
+        },
+        {
+          "icone": "ui/icone_arbre.png",
+          "texte": "L'arbre des savoirs est peint sur une peau ornée et montre les ressources à apporter pour chaque recherche."
+        },
+        {
+          "icone": "ui/icone_livre.png",
+          "texte": "Textes plus chauds et plus lisibles, boutons cousus, barres de défilement en lanière."
+        }
+      ]
+    },
+    {
+      "id": "2026-12-18m",
+      "date": "18 décembre, après-midi",
+      "notes": [
+        {
+          "icone": "ui/mises_a_jour/loup.png",
+          "texte": "Les prédateurs reviennent, rares : loup, ours, hyène, lion des cavernes dans la steppe froide."
+        },
+        {
+          "icone": "ui/besoin_sante.png",
+          "texte": "Le jour, ils t'évitent. La nuit, loin du feu, ils grognent puis chargent : rejoins vite la lumière."
+        },
+        {
+          "icone": "ui/ressources/torche.png",
+          "texte": "Un feu, une palissade autour du camp ou une torche en main les tiennent à distance."
+        },
+        {
+          "icone": "ui/icone_camp.png",
+          "texte": "Touche un prédateur pour crier et agiter les bras : il détale."
+        }
+      ]
+    },
+    {
+      "id": "2026-12-18l",
+      "date": "18 décembre, après-midi",
+      "notes": [
+        {
+          "icone": "ui/icone_reglages.png",
+          "texte": "Moins de boutons en haut à droite : vitesse, sauvegarde, commandes et nouveautés sont rangées sous la roue de pierre."
+        },
+        {
+          "icone": "ui/reglages/musique.png",
+          "texte": "Les réglages ont leurs curseurs de volume, prêts pour la musique et les bruits du monde."
+        }
+      ]
+    },
+    {
+      "id": "2026-12-18k",
+      "date": "18 décembre, après-midi",
+      "notes": [
+        {
+          "icone": "ui/ressources/peau.png",
+          "texte": "L'atelier se fait sur une vraie peau de bête tendue entre ses piquets, posée sur un tapis de feuilles mortes."
+        },
+        {
+          "icone": "ui/atelier/icone_fourmi.png",
+          "texte": "Fourmis, scarabée et cloportes s'y promènent et vont parfois se cacher sous tes objets."
+        },
+        {
+          "icone": "ui/ressources/bois.png",
+          "texte": "Sur la peau de l'atelier, chaque objet est plus détaillé : fourrure, écorce, lichen, fêlures, reflets."
+        },
+        {
+          "icone": "ui/icone_fabriquer.png",
+          "texte": "Sur la peau de l'atelier, pile les bons matériaux : un « ? » si l'objet reste à découvrir, son icône sinon."
+        }
+      ]
+    },
+    {
+      "id": "2026-12-18j",
+      "date": "18 décembre, midi",
+      "notes": [
+        {
+          "icone": "ui/icone_camp.png",
+          "texte": "Le jeu passe pour de bon en carte vue de dessus : tu explores le monde dans toutes les directions."
+        },
+        {
+          "icone": "ui/ressources/bois.png",
+          "texte": "L'ancienne vue de côté est retirée. Ta partie sur la carte continue là où tu l'as laissée."
+        },
+        {
+          "icone": "ui/ressources/radeau.png",
+          "texte": "Lacs, fleuves, mer, nomades, grottes et campements : tout ce qui a été ajouté ces derniers jours est là."
         }
       ]
     },
@@ -154,16 +332,6 @@
         {
           "icone": "ui/ressources/os.png",
           "texte": "Les bêtes d'une harde ne broutent plus en même temps."
-        }
-      ]
-    },
-    {
-      "id": "2026-12-18c",
-      "date": "18 décembre, midi",
-      "notes": [
-        {
-          "icone": "ui/icone_fabriquer.png",
-          "texte": "Sur la peau de l'atelier, pile les bons matériaux : un « ? » si l'objet reste à découvrir, son icône sinon."
         }
       ]
     },

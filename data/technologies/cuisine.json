@@ -1,0 +1,124 @@
+{
+  "_doc": "Cuisine, dans l'ordre réel : moudre le grain (Paglicci, Italie, 32 000 ans), cuire au pot (Japon, poteries Jōmon, 16 000 ans), cuire une galette (Shubayqa, Jordanie, 14 400 ans).",
+  "technologies": [
+    {
+      "id": "mouture",
+      "nom": "Moudre le grain",
+      "age": "prehistoire",
+      "branche": "agriculture",
+      "etats": [
+        "cachee",
+        "eclairee",
+        "en_apprentissage",
+        "maitrisee"
+      ],
+      "eclairee_par": [
+        "cereales_cueillies"
+      ],
+      "message_eclairement": "Ces petits grains sont durs sous la dent. Et si on les écrasait entre deux pierres ?",
+      "prerequis": [
+        "maitrise_feu"
+      ],
+      "apprentissage": {
+        "cout": {
+          "cereales": 2,
+          "pierre": 2
+        },
+        "temps_chercheur": 80,
+        "objectifs": [
+          {
+            "id": "farine_moulue",
+            "libelle": "Moudre 3 poignées de farine",
+            "evenement": "farine_moulue",
+            "quantite": 3
+          }
+        ]
+      },
+      "effets": {
+        "debloque": [],
+        "modificateurs": {}
+      },
+      "fiche_savoir": "fiches/mouture.md",
+      "il_y_a_ans": 32000
+    },
+    {
+      "id": "cuisine_pot",
+      "nom": "Cuisine au pot",
+      "age": "prehistoire",
+      "branche": "feu",
+      "etats": [
+        "cachee",
+        "eclairee",
+        "en_apprentissage",
+        "maitrisee"
+      ],
+      "eclairee_par": [
+        "pot_cuit"
+      ],
+      "message_eclairement": "Ce pot tient au feu sans brûler. On pourrait y faire bouillir de l'eau, et ce qu'on y met.",
+      "prerequis": [
+        "poterie"
+      ],
+      "apprentissage": {
+        "cout": {
+          "bois": 3
+        },
+        "temps_chercheur": 90,
+        "objectifs": [
+          {
+            "id": "plats_mijotes",
+            "libelle": "Faire mijoter 2 plats au pot",
+            "evenement": "plat_mijote",
+            "quantite": 2
+          }
+        ]
+      },
+      "effets": {
+        "debloque": [],
+        "modificateurs": {}
+      },
+      "fiche_savoir": "fiches/cuisine_pot.md",
+      "il_y_a_ans": 16000
+    },
+    {
+      "id": "galette",
+      "nom": "Galette cuite",
+      "age": "prehistoire",
+      "branche": "feu",
+      "etats": [
+        "cachee",
+        "eclairee",
+        "en_apprentissage",
+        "maitrisee"
+      ],
+      "eclairee_par": [
+        "farine_moulue"
+      ],
+      "message_eclairement": "Un peu de farine tombée sur une pierre chaude a doré. Ça sent bon.",
+      "prerequis": [
+        "mouture"
+      ],
+      "apprentissage": {
+        "cout": {
+          "farine": 2,
+          "bois": 2
+        },
+        "temps_chercheur": 80,
+        "objectifs": [
+          {
+            "id": "galettes_cuites",
+            "libelle": "Cuire 3 galettes",
+            "evenement": "galette_cuite",
+            "quantite": 3
+          }
+        ]
+      },
+      "effets": {
+        "debloque": [],
+        "modificateurs": {}
+      },
+      "fiche_savoir": "fiches/galette.md",
+      "il_y_a_ans": 14400
+    }
+  ]
+}

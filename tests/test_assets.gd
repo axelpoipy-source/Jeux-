@@ -1,6 +1,7 @@
 extends SceneTree
 ## Validation visuelle automatique des assets (CLAUDE.md §6) :
-## dimensions sur la grille de 4 px, couleurs dans la palette de l'âge, fond transparent
+## dimensions sur la grille de 4 px, couleurs dans la palette de l'âge (préhistoire, plus la famille propre d'un âge suivant pour les
+## assets que sa palette liste), fond transparent
 ## (aucun pixel semi-transparent), couleurs du feu réservées aux assets autorisés.
 ## Usage : godot --headless --path . -s tests/test_assets.gd
 
@@ -17,6 +18,18 @@ func _initialize() -> void:
 		autorisees[c] = true
 		if nom in pal["reservees_feu"]:
 			feu[c] = true
+	# palettes des âges suivants : leurs couleurs propres ne sont permises qu'aux assets qu'elles
+	# listent (« assets »), en plus de toute la palette de la préhistoire
+	var par_asset := {}
+	for fichier in DirAccess.get_files_at("res://data/palettes"):
+		if not fichier.ends_with(".json") or fichier == "prehistoire.json":
+			continue
+		var pa: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/palettes/" + fichier))
+		for rel in pa.get("assets", []):
+			if not par_asset.has(rel):
+				par_asset[rel] = {}
+			for nom in pa["couleurs"]:
+				par_asset[rel][pa["couleurs"][nom].to_lower()] = true
 	var n := 0
 	for chemin: String in _lister("res://assets"):
 		n += 1
@@ -36,7 +49,7 @@ func _initialize() -> void:
 					break
 				vues[c.to_html(false)] = true
 		for c in vues:
-			if not autorisees.has(c):
+			if not autorisees.has(c) and not par_asset.get(rel, {}).has(c):
 				erreurs.append("%s : couleur #%s hors palette" % [rel, c])
 			elif feu.has(c) and not (rel in pal["assets_feu_autorises"]):
 				erreurs.append("%s : couleur du feu #%s interdite ici" % [rel, c])

@@ -92,6 +92,7 @@ def accorder(img: np.ndarray, cible: np.ndarray) -> np.ndarray:
 
 
 def generer():
+    ct.periode(ct.PERIODE)
     faits = []
     for terrain in ct.TERRAINS:
         src = os.path.join(ICI, "sols", terrain + ".png")

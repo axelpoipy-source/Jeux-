@@ -1,0 +1,140 @@
+extends "res://scripts/meteo.gd"
+## Météo de la carte vue de dessus : le même temps qu'en vue de côté (Etat.meteo(), data/meteo.json),
+## vu d'en haut. Pluie en traits obliques, neige en flocons qui dérivent, ciel assombri, voile de
+## brouillard, éclairs d'orage dont la foudre peut embraser un arbre proche. La pluie et la neige ne
+## tombent que là où le biome a ce temps-là (rien au désert voisin).
+
+var _biomes_vus: Dictionary = {}     # case de 64 unités -> biome (oublié à chaque image)
+
+
+func configurer(m: Node, c: Node) -> void:
+	monde = m
+	cycle = c
+	z_index = 60                     # au-dessus des objets, sous l'interface
+	_id = Etat.meteo().get("id", "")
+	_t_prec = Etat.temps_jeu
+	_bruit.seed = hash([Etat.graine, "vent"])
+	_bruit.frequency = 1.0
+
+
+func _process(delta: float) -> void:
+	if monde.heros:
+		Etat.biome_ici = monde.biome_a(monde.heros.position)
+	var m := Etat.meteo()
+	if m["id"] != _id:
+		_id = m["id"]
+		if Etat.en_cours and Etat.temps_jeu > 1.0 and m.get("message", "") != "":
+			Etat.dire(m["message"])
+		Etat.signaler("meteo_" + _id)
+	if cycle:
+		cycle.teinte_meteo = Color.WHITE.lerp(Color.html("#" + m.get("teinte", "ffffff")), float(m["force"]))
+		cycle.eclair = _eclair
+	_eclair = max(0.0, _eclair - delta * 4.0)
+	_souffler(m, delta)
+	_foudre(m)
+	_t_prec = Etat.temps_jeu
+	queue_redraw()
+
+
+## Coup de foudre : l'éclair illumine tout ; parfois il frappe un arbre près du personnage et y
+## allume un feu (data/meteo.json, orage.foudre).
+func _frapper(f: Dictionary, g: int) -> void:
+	var vue := _vue()
+	_eclair = 1.0
+	_eclair_x = vue.position.x + float((g / 1000) % 1000) / 1000.0 * vue.size.x
+	_eclair_y = vue.position.y + vue.size.y * (0.4 + 0.3 * float((g / 3) % 100) / 100.0)
+	var chance := float((g / 7) % 100) / 100.0
+	if chance >= float(f.get("chance_arbre", 0.5)) or monde.heros == null:
+		return
+	var centre: Vector2 = monde.heros.position
+	var arbres := []
+	for o in monde._tous():
+		if is_instance_valid(o) and o.has_method("maj_saison") and not o.epuise and o.def.get("categorie", "") == "arbre" \
+				and o.position.distance_to(centre) <= float(f.get("portee_px", 200)):
+			arbres.append(o)
+	if arbres.is_empty():
+		return
+	arbres.sort_custom(func(a, b): return a.index < b.index)
+	var cible: Node = arbres[(g / 13) % arbres.size()]
+	_eclair_x = cible.position.x
+	_eclair_y = cible.position.y
+	var id: String = f.get("objet", "feu_camp")
+	var pos: Vector2 = cible.position + Vector2(0, 6)
+	if monde.objet_place_proche(id, pos, 60.0) == null:
+		monde.placer_objet(id, pos)
+		Etat.dire(f.get("message", ""))
+		Etat.signaler(f.get("evenement", "foudre_tombee"))
+
+
+## Le temps tombe-t-il en p ? Seulement si le biome de p a le même type de précipitation.
+func _tombe_ici(p: Vector2, type: String) -> bool:
+	var k := Vector2i(floori(p.x / 64.0), floori(p.y / 64.0))
+	if not _biomes_vus.has(k):
+		var b: String = monde.biome_a(Vector2(k) * 64.0 + Vector2(32, 32))
+		_biomes_vus[k] = Etat.meteo(b).get("precipitation", {}).get("type", "") == type
+	return _biomes_vus[k]
+
+
+func _draw() -> void:
+	_biomes_vus.clear()
+	var m := Etat.meteo()
+	var force := float(m["force"])
+	var vue := _vue()
+	# brouillard : un voile pâle sur toute la vue
+	var b: Dictionary = m.get("brouillard", {})
+	if not b.is_empty() and force > 0.0:
+		var voile := Donnees.couleur("ciel_4")
+		voile.a = (1.0 - float(b.get("milieu", 1.0))) * 0.6 * force
+		draw_rect(vue.grow(4.0), voile)
+	var p: Dictionary = m.get("precipitation", {})
+	if not p.is_empty() and force > 0.0:
+		var type: String = p.get("type", "pluie")
+		var neige := type == "neige"
+		# vue de dessus : on voit tomber plus de gouttes à la fois (toute la profondeur du sol)
+		var nb := int(float(p.get("gouttes", 100)) * 1.6 * force)
+		var col := Donnees.couleur(p.get("couleur", "ciel_2"))
+		col.a = 0.9 if neige else 0.7
+		var v := float(p.get("vitesse", 200)) * (0.5 if neige else 0.8)
+		var vent := float(p.get("vent", 0))
+		var t := Etat.temps_jeu
+		var h := vue.size.y + 40.0
+		var w := vue.size.x + 40.0
+		for i in nb:
+			var g := hash([i, "goutte"])
+			var vi := v * (0.8 + 0.4 * float(g % 100) / 100.0)
+			var y := fposmod(float(g % 997) * 1.7 + vi * t, h) + vue.position.y - 20.0
+			var x := fposmod(float((g / 997) % 2000) + vent * t * (vi / v), w) + vue.position.x - 20.0
+			if neige:
+				x += sin(t * 1.5 + float(g % 31)) * 3.0
+			var q := Vector2(round(x * 2.0) / 2.0, round(y * 2.0) / 2.0)
+			if not _tombe_ici(q, type):
+				continue
+			if neige:
+				var taille: float = [1.5, 1.0, 1.0, 0.5][g % 4]
+				draw_rect(Rect2(q, Vector2(taille, taille)), col)
+			else:
+				# trait fin penché par le vent, et parfois un petit cercle d'impact au sol
+				var dx := signf(vent) * 0.5
+				for s in 10:
+					draw_rect(Rect2(q.x - dx * float(s / 3), q.y - 0.5 * float(s), 0.5, 0.5), col)
+				if g % 5 == 0 and fposmod(float(g % 997) * 1.7 + vi * t, h) > h - 30.0:
+					draw_rect(Rect2(q.x - 1.0, q.y + 2.0, 2.0, 0.5), col)
+	if _eclair > 0.6:
+		_dessiner_eclair_carte()
+
+
+## Éclair vu d'en haut : une ligne brisée claire qui descend du haut de la vue vers le point frappé.
+func _dessiner_eclair_carte() -> void:
+	var vue := _vue()
+	var col := Donnees.couleur("ciel_4")
+	var x := _eclair_x
+	var y := vue.position.y
+	var k := 0
+	while y < _eclair_y:
+		var g := hash([int(_eclair_x), k])
+		var dx := float(g % 5) - 2.0
+		for s in 8:
+			draw_rect(Rect2(round(x), round(y) + 0.5 * s, 0.5, 0.5), col)
+		x += dx
+		y += 4.0
+		k += 1

@@ -1,0 +1,128 @@
+#!/usr/bin/env python3
+"""Icônes du panneau « Réglages et options » (demande d'Axel du 18/12 : moins de boutons en haut
+à droite, tout ce qui est réglage rangé derrière une seule icône). Pixels fins, palette de la
+préhistoire (pierre, os, peau), contour sombre ; l'orange vif reste réservé au feu.
+
+Usage : python3 outils/assets_reglages.py   (depuis la racine du projet)
+"""
+import math
+import os
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from generer_assets import P, sauver  # noqa: E402
+from art_fin import Toile  # noqa: E402
+
+
+def icone(chemin, dessin, taille=24):
+    t = Toile(P, taille, taille)
+    dessin(t)
+    t.contour()
+    t.img.info["fine"] = True
+    sauver(t.img, chemin)
+
+
+def ic_reglages(t):
+    """Le bouton : une roue de pierre crantée percée d'un trou, cheville d'os au centre."""
+    cx, cy = 11.5, 11.5
+    pts = []
+    for k in range(48):
+        a = k / 48 * 2 * math.pi
+        r = 10 if (k // 3) % 2 == 0 else 7.6
+        pts.append((cx + r * math.cos(a), cy + r * math.sin(a)))
+    t.poly(pts, "pierre_1")
+    t.ellipse(cx - 0.8, cy - 0.8, 6.4, 6.4, "pierre_2")
+    t.ellipse(cx, cy, 3.2, 3.2, "roche_ombre")
+    t.membre((cx - 3.5, cy + 3.5), (cx + 3.5, cy - 3.5), 1.3, 1.1, "sable_3")
+    t.px(cx + 3.5, cy - 4.5, "sable_3")
+
+
+def ic_sauver(t):
+    """Sauvegarder : un ballot de peau ficelé, prêt à emporter."""
+    t.ellipse(12, 14, 9, 7, "peau_2")
+    t.ellipse(11, 13, 7.5, 5.5, "peau_3")
+    t.poly([(8, 7), (16, 7), (13, 3), (11, 3)], "peau_3")
+    t.rect(3, 12, 20, 13, "terre_2")
+    t.rect(11, 5, 12, 20, "terre_2")
+    t.ellipse(11.5, 12.5, 1.8, 1.8, "terre_3")
+
+
+def ic_charger(t):
+    """Charger : le ballot ouvert, une flèche qui en ressort."""
+    t.ellipse(12, 17, 9, 4.5, "peau_2")
+    t.ellipse(12, 16, 7, 3, "peau_1")
+    t.poly([(12, 2), (6, 9), (10, 9), (10, 15), (14, 15), (14, 9), (18, 9)], "sable_3")
+
+
+def ic_nouvelle(t):
+    """Nouvelle partie : une pousse qui sort de terre."""
+    t.ellipse(12, 19, 9, 3, "terre_2")
+    t.ellipse(12, 18.5, 7, 1.8, "terre_3")
+    t.membre((12, 18), (12, 8), 1.1, 0.9, "vegetation_3")
+    t.ellipse(8, 9, 3.6, 2, "vegetation_4")
+    t.ellipse(16, 7, 3.6, 2, "vegetation_3")
+    t.ellipse(12, 5, 1.6, 2.4, "vegetation_5")
+
+
+def ic_commandes(t):
+    """Commandes : quatre galets plats gravés de flèches (les touches)."""
+    for (x, y, a) in ((12, 5, 0), (5, 14, 3), (12, 14, 2), (19, 14, 1)):
+        t.ellipse(x, y, 3.8, 3.4, "pierre_1")
+        t.ellipse(x - 0.4, y - 0.4, 3, 2.6, "pierre_2")
+        d = [(0, -1.6), (1.6, 0), (0, 1.6), (-1.6, 0)][a]
+        n = (-d[1], d[0])
+        t.poly([(x + d[0], y + d[1]), (x - d[0] + n[0], y - d[1] + n[1]), (x - d[0] - n[0], y - d[1] - n[1])], "sable_3")
+
+
+def ic_plein_ecran(t):
+    """Plein écran : quatre coins d'os qui s'écartent."""
+    for (x, y, sx, sy) in ((3, 3, 1, 1), (20, 3, -1, 1), (3, 20, 1, -1), (20, 20, -1, -1)):
+        t.membre((x, y), (x + 6 * sx, y), 1.2, 1.0, "sable_3")
+        t.membre((x, y), (x, y + 6 * sy), 1.2, 1.0, "sable_3")
+    t.rect(8, 8, 15, 15, "peau_2")
+
+
+def ic_quitter(t):
+    """Quitter : l'entrée de la hutte et des pas qui s'en vont."""
+    t.poly([(1, 21), (9, 3), (17, 21)], "peau_3")
+    t.poly([(1, 21), (9, 3), (6, 21)], "peau_2")
+    t.poly([(6, 21), (9, 12), (12, 21)], "nuit_1")
+    for (x, y) in ((17, 16), (21, 11)):
+        t.ellipse(x, y, 1.4, 2.2, "sable_2")
+
+
+def ic_musique(t):
+    """Musique : une flûte d'os percée de trous."""
+    t.membre((3, 19), (20, 4), 2.4, 2.0, "sable_3")
+    t.membre((3, 19), (20, 4), 1.2, 1.0, "sable_2")
+    t.ellipse(3, 19, 2.8, 2.8, "sable_3")
+    for k in range(4):
+        t.ellipse(7.5 + k * 3.2, 15 - k * 2.85, 0.9, 0.9, "terre_1")
+
+
+def ic_bruits(t):
+    """Bruits : une oreille et les ondes du monde."""
+    t.ellipse(9, 12, 5.5, 8, "peau_4")
+    t.ellipse(10, 11, 3, 5, "peau_3")
+    t.ellipse(10.5, 12, 1.2, 2, "peau_1")
+    for r in (4, 7):
+        for k in range(-3, 4):
+            a = k * 0.3
+            t.px(15 + r * math.cos(a) - 2, 12 + r * math.sin(a), "ciel_4")
+
+
+def tout():
+    icone("ui/icone_reglages.png", ic_reglages)
+    icone("ui/reglages/sauver.png", ic_sauver)
+    icone("ui/reglages/charger.png", ic_charger)
+    icone("ui/reglages/nouvelle.png", ic_nouvelle)
+    icone("ui/reglages/commandes.png", ic_commandes)
+    icone("ui/reglages/plein_ecran.png", ic_plein_ecran)
+    icone("ui/reglages/quitter.png", ic_quitter)
+    icone("ui/reglages/musique.png", ic_musique)
+    icone("ui/reglages/bruits.png", ic_bruits)
+    print("Icônes des réglages générées.")
+
+
+if __name__ == "__main__":
+    tout()

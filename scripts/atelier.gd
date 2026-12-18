@@ -1,6 +1,7 @@
 extends Control
-## Atelier de fabrication, en plein écran : une peau tendue sur le sol en terre devant le
-## personnage, le stock rangé à gauche sur la terre. Les ressources posées sur la peau sont
+## Atelier de fabrication, en plein écran : une peau de bête tendue entre ses piquets sur une
+## litière de feuilles et de cailloux, où de petites bêtes se promènent (et se cachent sous les
+## pièces posées) ; le stock rangé à gauche. Décor de l'âge : data/ambiance/<âge>.json, « atelier ». Les ressources posées sur la peau sont
 ## dessinées en grand, chaque pièce avec son propre aspect (data/ressources : « au_sol »,
 ## dessins et scène par outils/atelier_art.py).
 ## On pose des ressources sur la peau, où l'on veut : glisser depuis le stock et lâcher à
@@ -10,7 +11,6 @@ extends Control
 ## Rien n'est retiré du stock avant la réussite : la peau n'est qu'une réservation.
 
 # l'atelier s'adapte à l'écran : la terre se répète, la peau (9 tranches) s'étire entre ses piquets
-const MARGE_PEAU := 20                    # coins de la peau (piquets), unités d'interface
 const PIECE := Vector2(80, 80)            # une pièce dessinée sur la peau (160 pixels fins)
 
 var hud: Node
@@ -26,6 +26,10 @@ var _apercu: Button           # coin de la peau : ce que la combinaison posée f
 var _apercu_icone: TextureRect
 var _apercu_texte: Label
 var _apercu_id := ""          # recette montrée (pour ne relancer l'animation qu'au changement)
+var _peau: TextureRect        # la peau de bête
+var _betes_calque: Control    # petites bêtes : sous les pièces (elles s'y cachent), sur la peau et la litière
+var _betes: Array = []        # {noeud, images (8 directions x 2), pos, cap, vitesse, etat, cible, minuteur, pas}
+var _rng := RandomNumberGenerator.new()
 
 
 func construire(h: Node, p: Node, s: Array, taille: Vector2) -> void:
@@ -37,35 +41,40 @@ func construire(h: Node, p: Node, s: Array, taille: Vector2) -> void:
 	taille = taille.ceil()
 	custom_minimum_size = taille
 	size = taille
+	var decor: Dictionary = Donnees.ambiance.get("atelier", {})
 	var terre := TextureRect.new()
-	terre.texture = Donnees.texture("ui/atelier_terre.png")
+	terre.texture = Donnees.texture(decor.get("sol", "ui/atelier_terre.png"))
 	terre.stretch_mode = TextureRect.STRETCH_TILE
 	terre.size = taille
 	terre.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(terre)
 
-	# stock à gauche, sur la terre (même grille que le sac à dos)
+	# stock à gauche, sur la litière (même grille que le sac à dos)
 	_stock = Control.new()
 	_stock.position = Vector2(14, 22)
 	_stock.size = Vector2(92, taille.y - 60)
 	_stock.set_drag_forwarding(Callable(), _peut_reprendre, _deposer_au_stock)
 	add_child(_stock)
 
-	# la peau occupe le reste, au-dessus de la rangée de boutons
-	var peau_r := Rect2(Vector2(112, 14), Vector2(taille.x - 112 - 12, taille.y - 14 - 38))
-	var peau := NinePatchRect.new()
-	peau.texture = Donnees.texture("ui/atelier_peau.png")
-	for c in ["patch_margin_left", "patch_margin_right", "patch_margin_top", "patch_margin_bottom"]:
-		peau.set(c, MARGE_PEAU)
-	peau.axis_stretch_horizontal = NinePatchRect.AXIS_STRETCH_MODE_TILE
-	peau.axis_stretch_vertical = NinePatchRect.AXIS_STRETCH_MODE_TILE
-	peau.position = peau_r.position
-	peau.size = peau_r.size
-	peau.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(peau)
+	# la peau de bête, centrée dans la place libre au-dessus de la rangée de boutons
+	_peau = TextureRect.new()
+	_peau.texture = Donnees.texture(decor.get("peau", "ui/atelier_peau_bete.png"))
+	_peau.size = _peau.texture.get_size()
+	var libre := Rect2(Vector2(112, 2), Vector2(taille.x - 112 - 4, taille.y - 2 - 36))
+	_peau.position = (libre.get_center() - _peau.size / 2).floor()
+	_peau.position.x = maxf(_peau.position.x, 106)
+	_peau.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_peau)
+	# le dos de la peau, où l'on pose : rectangle donné en pixels fins de l'image
+	var z: Array = decor.get("zone", [0, 0, _peau.size.x * Donnees.ECHELLE_ART, _peau.size.y * Donnees.ECHELLE_ART])
+	var peau_r := Rect2(_peau.position + Vector2(z[0], z[1]) / Donnees.ECHELLE_ART, Vector2(z[2], z[3]) / Donnees.ECHELLE_ART)
+	_betes_calque = Control.new()
+	_betes_calque.size = taille
+	_betes_calque.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_betes_calque)
 	_zone = Control.new()
-	_zone.position = peau_r.position + Vector2(8, 8)
-	_zone.size = peau_r.size - Vector2(16, 16)
+	_zone.position = peau_r.position
+	_zone.size = peau_r.size
 	_zone.set_drag_forwarding(Callable(), _peut_poser, _deposer_au_sol)
 	add_child(_zone)
 	_piles = Control.new()
@@ -86,7 +95,8 @@ func construire(h: Node, p: Node, s: Array, taille: Vector2) -> void:
 	_retour_texte.add_theme_font_size_override("font_size", 16)
 	_retour_texte.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_retour_texte)
-	_construire_apercu(peau_r)
+	_construire_apercu(Rect2(_peau.position + Vector2(0, 6), _peau.size - Vector2(24, 0)))
+	_lacher_betes(decor, Rect2(Vector2(108, 0), taille - Vector2(108, 0)))
 
 	# actions sous la peau : combiner, tout reprendre, livre de recettes, fermer
 	var actions := HBoxContainer.new()
@@ -497,3 +507,119 @@ func _notification(what: int) -> void:
 	if what == NOTIFICATION_DRAG_END and is_inside_tree():
 		for c in _piles.get_children():
 			c.modulate.a = 1.0
+
+
+# ------------------------------------------------------------------ petites bêtes
+## Fourmis, scarabée, cloportes (data/ambiance, « atelier.bestioles ») : elles errent sur la litière,
+## traversent parfois la peau et vont se cacher un moment sous une pièce posée. Décor pur, mais
+## leurs tirages ont une graine (celle de la partie), jamais d'aléatoire nu.
+var _terrain_betes: Rect2
+var _decor_betes: Dictionary
+
+
+func _lacher_betes(decor: Dictionary, terrain: Rect2) -> void:
+	_decor_betes = decor
+	_terrain_betes = terrain.grow(-6)
+	_rng.seed = hash([Etat.graine, "atelier"])
+	var case_px: int = int(decor.get("case_bestiole", 24))
+	for b in decor.get("bestioles", []):
+		var images := _images_bete(str(b["planche"]), case_px)
+		if images.is_empty():
+			continue
+		var v: Array = b.get("vitesse", [10, 20])
+		for i in int(b.get("nombre", 1)):
+			var n := TextureRect.new()
+			n.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			n.size = Vector2(case_px, case_px) / Donnees.ECHELLE_ART
+			_betes_calque.add_child(n)
+			var bete := {"noeud": n, "images": images, "pos": _point_litiere(), "cap": _rng.randf() * TAU,
+				"vitesse": _rng.randf_range(float(v[0]), float(v[1])), "etat": "erre", "cible": Vector2.ZERO,
+				"minuteur": _rng.randf_range(1.0, 5.0), "pas": 0.0, "image": 0}
+			_betes.append(bete)
+			_placer_bete(bete)
+
+
+func _images_bete(chemin: String, case_px: int) -> Array:
+	var tex = load("res://assets/" + chemin)
+	if tex == null:
+		return []
+	var img: Image = tex.get_image()
+	if img.is_compressed():
+		img.decompress()
+	var res := []
+	for d in 8:
+		for f in 2:
+			var it := ImageTexture.create_from_image(img.get_region(Rect2i(f * case_px, d * case_px, case_px, case_px)))
+			it.set_size_override(Vector2i(case_px, case_px) / Donnees.ECHELLE_ART)
+			res.append(it)
+	return res
+
+
+## Un point de la litière, hors de la peau.
+func _point_litiere() -> Vector2:
+	for essai in 12:
+		var p := Vector2(_rng.randf_range(_terrain_betes.position.x, _terrain_betes.end.x), _rng.randf_range(_terrain_betes.position.y, _terrain_betes.end.y))
+		if not Rect2(_peau.position, _peau.size).grow(-10).has_point(p):
+			return p
+	return _terrain_betes.position + Vector2(4, 4)
+
+
+## Où se cacher : sous une pièce posée (son centre, en coordonnées de l'atelier), sinon de l'autre côté de la peau.
+func _cachette() -> Dictionary:
+	var choix := []
+	for b in _piles.get_children():
+		if not b.is_queued_for_deletion():
+			choix.append(_piles.position + b.position + PIECE / 2)
+	if not choix.is_empty() and _rng.randf() < 0.75:
+		return {"cible": choix[_rng.randi() % choix.size()], "cache": true}
+	return {"cible": _point_litiere(), "cache": false}
+
+
+func _process(delta: float) -> void:
+	if _betes.is_empty() or not is_visible_in_tree():
+		return
+	var cachette: Array = _decor_betes.get("cachette_s", [2.5, 7.0])
+	for b in _betes:
+		b["minuteur"] -= delta
+		match b["etat"]:
+			"cache":
+				if b["minuteur"] <= 0:
+					b["etat"] = "va"
+					b["cible"] = _point_litiere()
+					b["cache"] = false
+				continue
+			"erre":
+				b["cap"] += _rng.randf_range(-2.5, 2.5) * delta
+				if not _terrain_betes.has_point(b["pos"]):
+					b["cap"] = (_terrain_betes.get_center() - b["pos"]).angle()
+				if b["minuteur"] <= 0:
+					b["minuteur"] = _rng.randf_range(3.0, 8.0)
+					if _rng.randf() < float(_decor_betes.get("traversee", 0.35)):
+						var c := _cachette()
+						b["etat"] = "va"
+						b["cible"] = c["cible"]
+						b["cache"] = c["cache"]
+			"va":
+				var vers: Vector2 = b["cible"] - b["pos"]
+				if vers.length() < 2.0:
+					if b.get("cache", false):
+						b["etat"] = "cache"
+						b["minuteur"] = _rng.randf_range(float(cachette[0]), float(cachette[1]))
+					else:
+						b["etat"] = "erre"
+					continue
+				b["cap"] = lerp_angle(b["cap"], vers.angle(), clampf(delta * 6.0, 0, 1))
+		b["pos"] += Vector2.from_angle(b["cap"]) * b["vitesse"] * delta
+		b["pas"] += delta
+		if b["pas"] > 0.11:
+			b["pas"] = 0.0
+			b["image"] = 1 - int(b["image"])
+		_placer_bete(b)
+
+
+func _placer_bete(b: Dictionary) -> void:
+	var n: TextureRect = b["noeud"]
+	# planche : direction 0 = vers le haut, puis sens horaire par 45°
+	var d := int(round(fposmod(b["cap"] + PI / 2, TAU) / (PI / 4))) % 8
+	n.texture = b["images"][d * 2 + int(b["image"])]
+	n.position = (b["pos"] - n.size / 2).round()
