@@ -108,5 +108,17 @@
   "toucher": {
     "double_appui_s": 0.35,
     "double_appui_px": 24
+  },
+  "joystick": {
+    "note": "Manette virtuelle des écrans tactiles (carte vue de dessus), en bas à gauche. Tailles en part de la hauteur de l'écran : rayon du socle, centre [x, y] ; zone : rayon (en socles) où un doigt posé prend la manette ; zone_morte : poussée minimale ; course_au_dela : au-delà de cette poussée, le personnage court ; toujours : l'afficher aussi sans écran tactile.",
+    "rayon": 0.11,
+    "centre": [
+      0.2,
+      0.66
+    ],
+    "zone": 1.6,
+    "zone_morte": 0.18,
+    "course_au_dela": 0.92,
+    "toujours": false
   }
 }

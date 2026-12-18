@@ -8,6 +8,7 @@ const ScriptHeros := preload("res://scripts/heros_carte.gd")
 const FICHIER_CARTE := "user://sauvegarde_carte.json"
 
 var _ambiance: CanvasModulate
+var joystick: Control = null          # manette virtuelle des écrans tactiles
 var _cam := Vector2(NAN, NAN)
 var _cam_vit := Vector2.ZERO
 
@@ -18,6 +19,12 @@ func _ready() -> void:
 	_ambiance = CanvasModulate.new()
 	add_child(_ambiance)
 	super._ready()
+	var couche := CanvasLayer.new()
+	couche.layer = 5
+	add_child(couche)
+	joystick = preload("res://scripts/joystick.gd").new()
+	joystick.partie = self
+	couche.add_child(joystick)
 
 
 func _construire(graine: int) -> void:
@@ -59,7 +66,7 @@ func point_de_depart() -> Vector2:
 				for q in 8:
 					var b := TAU * q / 8.0
 					var t := gen.sommet_brut(i + roundi(cos(b) * e), j + roundi(sin(b) * e))
-					if t[2] == "douce" or t[2] == "riviere":
+					if t[2] in ["douce", "riviere", "fleuve"]:
 						return Vector2(i * c + c * 0.5, j * c + c * 0.5)
 	return Vector2.ZERO
 

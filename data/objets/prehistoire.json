@@ -100,7 +100,8 @@
           "vitesse_fuite_px_s": 75,
           "cache_s": 12,
           "terrier": "props/terrier.png"
-        }
+        },
+        "solitaire": true
       },
       "action": "chasser",
       "libelle_action": "Chasser le lapin (approche doucement)",
@@ -160,6 +161,13 @@
           "fuite_px": 56,
           "vitesse_fuite_px_s": 80,
           "distance_fuite": 2.5
+        },
+        "troupeau": {
+          "taille": [
+            3,
+            8
+          ],
+          "ecart_px": 18
         }
       },
       "action": "chasser",
@@ -222,6 +230,13 @@
           "fuite_px": 36,
           "vitesse_fuite_px_s": 55,
           "distance_fuite": 2.5
+        },
+        "troupeau": {
+          "taille": [
+            4,
+            9
+          ],
+          "ecart_px": 18
         }
       },
       "action": "chasser",
@@ -284,6 +299,13 @@
           "fuite_px": 64,
           "vitesse_fuite_px_s": 105,
           "distance_fuite": 2.5
+        },
+        "troupeau": {
+          "taille": [
+            5,
+            12
+          ],
+          "ecart_px": 18
         }
       },
       "action": "chasser",
@@ -346,6 +368,13 @@
           "fuite_px": 60,
           "vitesse_fuite_px_s": 95,
           "distance_fuite": 2.5
+        },
+        "troupeau": {
+          "taille": [
+            3,
+            6
+          ],
+          "ecart_px": 18
         }
       },
       "action": "chasser",
@@ -408,6 +437,13 @@
           "fuite_px": 60,
           "vitesse_fuite_px_s": 95,
           "distance_fuite": 2.5
+        },
+        "troupeau": {
+          "taille": [
+            2,
+            4
+          ],
+          "ecart_px": 18
         }
       },
       "action": "chasser",
@@ -470,6 +506,13 @@
           "fuite_px": 70,
           "vitesse_fuite_px_s": 110,
           "distance_fuite": 2.5
+        },
+        "troupeau": {
+          "taille": [
+            5,
+            12
+          ],
+          "ecart_px": 18
         }
       },
       "action": "chasser",
@@ -532,6 +575,13 @@
           "fuite_px": 30,
           "vitesse_fuite_px_s": 70,
           "distance_fuite": 2.5
+        },
+        "troupeau": {
+          "taille": [
+            3,
+            6
+          ],
+          "ecart_px": 18
         }
       },
       "action": "chasser",
@@ -595,7 +645,8 @@
           "vitesse_fuite_px_s": 60,
           "cache_s": 12,
           "terrier": "props/terrier.png"
-        }
+        },
+        "solitaire": true
       },
       "action": "chasser",
       "libelle_action": "Chasser la marmotte (elle siffle et file au terrier)",
@@ -657,7 +708,8 @@
           "vitesse_fuite_px_s": 85,
           "cache_s": 12,
           "terrier": "props/terrier.png"
-        }
+        },
+        "solitaire": true
       },
       "action": "chasser",
       "libelle_action": "Chasser le lièvre (approche doucement)",
@@ -1737,6 +1789,13 @@
           "fuite_px": 70,
           "vitesse_fuite_px_s": 95,
           "distance_fuite": 2.5
+        },
+        "troupeau": {
+          "taille": [
+            6,
+            14
+          ],
+          "ecart_px": 18
         }
       },
       "action": "chasser",
@@ -1799,6 +1858,13 @@
           "fuite_px": 50,
           "vitesse_fuite_px_s": 45,
           "distance_fuite": 2.5
+        },
+        "troupeau": {
+          "taille": [
+            3,
+            7
+          ],
+          "ecart_px": 18
         }
       },
       "action": "chasser",
@@ -1861,6 +1927,13 @@
           "fuite_px": 40,
           "vitesse_fuite_px_s": 60,
           "distance_fuite": 2.5
+        },
+        "troupeau": {
+          "taille": [
+            6,
+            14
+          ],
+          "ecart_px": 18
         }
       },
       "action": "chasser",

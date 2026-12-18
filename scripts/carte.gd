@@ -120,6 +120,7 @@ func _charger(m: Vector2i) -> void:
 				_calques[t].set_cell(Vector2i(gi, gj), 0, Vector2i(masque, var_))
 	var noeuds: Array = []
 	var solides: Array = []
+	var troupeaux := {}
 	for o in d["objets"]:
 		if o["id"] == "_reflet":
 			var rf := Reflet.new()
@@ -131,6 +132,13 @@ func _charger(m: Vector2i) -> void:
 		if retires.has(o["cle"]):
 			continue
 		var obj := _creer(o["id"], o["cle"], o["pos"])
+		obj.biome = o.get("biome", "")
+		if o.has("troupeau"):
+			if not troupeaux.has(o["troupeau"]):
+				troupeaux[o["troupeau"]] = {"centre": o["pos"], "cible": o["pos"], "membres": [], "fuite": -1.0,
+					"menace": Vector2.ZERO, "pause": 0.0}
+			obj.troupeau = troupeaux[o["troupeau"]]
+			obj.troupeau["membres"].append(obj)
 		if etats.has(o["cle"]):
 			obj.depuis_dict(etats[o["cle"]])
 		noeuds.append(obj)
@@ -167,7 +175,7 @@ func _process(_delta: float) -> void:
 
 
 # ------------------------------------------------------------------ terrain
-## [rang du terrain, eau (0 terre, 1 lac, 2 mer, 3 rivière), biome] du sommet (i, j).
+## [rang du terrain, eau (0 terre, 1 lac, 2 mer, 3 rivière, 4 fleuve), biome] du sommet (i, j).
 func sommet(i: int, j: int) -> Array:
 	var m := Vector2i(floori(float(i) / n), floori(float(j) / n))
 	if morceaux.has(m):
@@ -178,7 +186,7 @@ func sommet(i: int, j: int) -> Array:
 	return [s[0], GenerateurCarte.CODES_EAU[s[2]], s[1]]
 
 
-## Eau sous le point p : 0 terre, 1 lac, 2 mer, 3 rivière. Même raccord que les tuiles (lissé
+## Eau sous le point p : 0 terre, 1 lac, 2 mer, 3 rivière, 4 fleuve. Même raccord que les tuiles (lissé
 ## entre les quatre coins de la case), à quelques pixels près.
 func eau_a(p: Vector2) -> int:
 	var fx := p.x / case_u
@@ -198,16 +206,17 @@ func eau_a(p: Vector2) -> int:
 	if w <= 0.5:
 		return 0
 	var codes := [s00[1], s10[1], s01[1], s11[1]]
-	for c in [2, 1, 3]:
+	for c in [2, 1, 4, 3]:
 		if c in codes:
 			return c
 	return 0
 
 
-## Eau qu'on ne peut pas traverser à pied (lac, mer) ; la rivière se passe à gué, lentement.
+## Eau qu'on ne peut pas traverser à pied (lac, mer, grand fleuve) ; la petite rivière se passe
+## à gué, lentement.
 func eau_bloque(p: Vector2) -> bool:
 	var e := eau_a(p)
-	return e == 1 or e == 2
+	return e == 1 or e == 2 or e == 4
 
 
 func biome_a(p: Vector2) -> String:

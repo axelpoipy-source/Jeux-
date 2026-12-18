@@ -212,8 +212,14 @@ func _process(delta: float) -> void:
 
 
 # ------------------------------------------------------------------ bêtes
-## Errance en deux dimensions autour du lieu d'origine ; une bête craintive fuit le personnage
-## (data : comportement.craintif) et, si elle a un terrier, s'y cache un moment.
+var biome := ""                  # biome où la bête est née : elle y reste
+var troupeau: Dictionary = {}    # harde partagée par ses membres (centre, cible, fuite…), ou {}
+var _decalage := Vector2.ZERO    # place de la bête dans sa harde
+var _retard := 0.0               # distance de la bête à sa place dans la harde
+
+
+## Une bête erre dans son biome ; une harde se déplace ensemble autour d'un centre qui dérive, et
+## fuit ensemble dès qu'un de ses membres voit le personnage de trop près (data : comportement).
 func _bouger(delta: float) -> void:
 	var c: Dictionary = def["comportement"]
 	var cr: Dictionary = c.get("craintif", {})
@@ -224,49 +230,166 @@ func _bouger(delta: float) -> void:
 			_peur = "calme"
 			visible = true
 		return
+	var v_fuite := float(cr.get("vitesse_fuite_px_s", 60))
+	# alerte
+	var menace := Vector2(INF, INF)
 	if not cr.is_empty() and h != null:
 		var d := position.distance_to(h.position)
 		if d < float(cr.get("fuite_px", 40)) or (_peur == "fuite" and d < float(cr.get("alerte_px", 80)) * 1.4):
-			_peur = "fuite"
-			var dir := (position - h.position).normalized()
-			if dir == Vector2.ZERO:
-				dir = Vector2.RIGHT
-			var p := position + dir * float(cr.get("vitesse_fuite_px_s", 60)) * delta
-			if carte.libre(p, 3.0, self):
-				position = p
-			else:
-				var lat := Vector2(-dir.y, dir.x)
-				p = position + lat * float(cr.get("vitesse_fuite_px_s", 60)) * delta
-				if carte.libre(p, 3.0, self):
-					position = p
-			_animer("fuite", dir.x)
-			if cr.has("terrier") and d > float(cr.get("fuite_px", 40)) * 1.3 and _rng.randf() < delta * 0.6:
-				_peur = "cache"
-				_cache = float(cr.get("cache_s", 10))
-				visible = false
-				selectionne = false
-			return
-		if _peur == "fuite":
-			_peur = "calme"
-			_origine = position
+			menace = h.position
+			if not troupeau.is_empty():
+				troupeau["fuite"] = Etat.temps_jeu + 2.5     # fin de la fuite de toute la harde
+				troupeau["menace"] = h.position
+	if not troupeau.is_empty() and float(troupeau["fuite"]) > Etat.temps_jeu:
+		menace = troupeau["menace"]
+	if menace.x != INF:
+		_peur = "fuite"
+		var dir := (position - menace).normalized()
+		if dir == Vector2.ZERO:
+			dir = Vector2.RIGHT
+		_contourner(dir, v_fuite * delta)
+		_animer("fuite", dir.x)
+		if troupeau.is_empty() and cr.has("terrier") and h and position.distance_to(h.position) > float(cr.get("fuite_px", 40)) * 1.3 \
+				and _rng.randf() < delta * 0.6:
+			_peur = "cache"
+			_cache = float(cr.get("cache_s", 10))
+			visible = false
+			selectionne = false
+		return
+	if _peur == "fuite":
+		_peur = "calme"
+		_apres_fuite()
+	var v := float(c.get("vitesse_px_s", 15))
+	if not troupeau.is_empty():
+		_suivre_troupeau(c, v, delta)
+		return
 	_pause -= delta
 	if _pause > 0.0:
 		_animer("idle", 0.0)
 		return
-	var v := float(c.get("vitesse_px_s", 15))
 	var vers := _cible - position
 	if vers.length() < 2.0:
 		var ps: Array = c.get("pause_s", [1.5, 4.0])
 		_pause = _rng.randf_range(float(ps[0]), float(ps[1]))
-		var r := float(c.get("rayon_px", 60))
-		_cible = _origine + Vector2(_rng.randf_range(-r, r), _rng.randf_range(-r, r) * 0.6)
+		_cible = _point_du_biome(_origine, float(c.get("rayon_px", 60)))
 		return
-	var p := position + vers.normalized() * minf(v * delta, vers.length())
-	if carte.libre(p, 3.0, self):
-		position = p
-		_animer("marche", vers.x)
+	var dd := _contourner(vers.normalized(), minf(v * delta, vers.length()))
+	if dd != Vector2.ZERO:
+		_animer("marche", dd.x)
 	else:
 		_cible = position
+
+
+## Le meneur (premier membre encore là) fait dériver le centre de la harde dans son biome ; chacun
+## garde sa place autour du centre.
+func _suivre_troupeau(c: Dictionary, v: float, delta: float) -> void:
+	var t := troupeau
+	if float(t["fuite"]) > Etat.temps_jeu:
+		return
+	var meneur: Node = null
+	for m in t["membres"]:
+		if is_instance_valid(m) and m.visible and not m.epuise:
+			meneur = m
+			break
+	var ecart := float(c.get("troupeau", {}).get("ecart_px", 18))
+	if meneur == self:
+		t["pause"] = float(t["pause"]) - delta
+		# le centre n'avance que si la harde suit : personne ne reste en arrière
+		var retard := 0.0
+		for m in t["membres"]:
+			if is_instance_valid(m) and m.visible:
+				retard = maxf(retard, m._retard)
+		var vc: Vector2 = t["cible"] - t["centre"]
+		if retard > ecart * 2.0:
+			vc = Vector2.ZERO
+			t["pause"] = maxf(float(t["pause"]), 0.5)
+		if vc.length() < 2.0:
+			if t["pause"] <= 0.0:
+				var ps: Array = c.get("pause_s", [1.5, 4.0])
+				t["pause"] = _rng.randf_range(float(ps[0]), float(ps[1])) * 2.0
+				t["cible"] = _point_du_biome(t["centre"], float(c.get("rayon_px", 60)) * 1.5)
+		else:
+			t["centre"] = t["centre"] + vc.normalized() * minf(v * 0.6 * delta, vc.length())
+	if _decalage == Vector2.ZERO:
+		_decalage = position - t["centre"]
+	var but: Vector2 = t["centre"] + _decalage
+	var vers := but - position
+	_retard = vers.length()
+	if vers.length() < 2.0:
+		_animer("idle", 0.0)
+		return
+	# une bête distancée trotte pour rejoindre les autres
+	var allure := v * (1.8 if _retard > ecart * 2.0 else 1.0)
+	var d := _contourner(vers.normalized(), minf(allure * delta, vers.length()))
+	if d != Vector2.ZERO:
+		_animer("marche", d.x)
+	else:
+		# bloquée (arbre, eau) : elle prend une autre place dans la harde
+		_decalage = _decalage.rotated(_rng.randf_range(0.8, 2.4)) * 0.8
+		_animer("idle", 0.0)
+
+
+## Après une fuite, la harde se reforme là où ses membres se sont arrêtés (si c'est encore leur
+## biome, sinon elle y revient) ; la bête seule reprend son errance.
+func _apres_fuite() -> void:
+	if troupeau.is_empty():
+		if carte.biome_a(position) == biome or biome == "":
+			_origine = position
+		_cible = _origine
+		return
+	var t := troupeau
+	t["fuite"] = -1.0
+	var somme := Vector2.ZERO
+	var n := 0
+	for m in t["membres"]:
+		if is_instance_valid(m):
+			somme += m.position
+			n += 1
+	var centre := somme / maxf(1.0, float(n))
+	if biome == "" or carte.biome_a(centre) == biome:
+		t["centre"] = centre
+	t["cible"] = t["centre"]
+	for m in t["membres"]:
+		if is_instance_valid(m):
+			m._decalage = (m.position - centre).limit_length(float(def["comportement"]["troupeau"].get("ecart_px", 18)) * 2.5)
+
+
+## Un point de terre libre de son biome autour de p, à moins de r, qu'on rejoint en ligne droite
+## sans quitter le biome ni traverser l'eau ; p lui-même à défaut.
+func _point_du_biome(p: Vector2, r: float) -> Vector2:
+	for _k in 6:
+		var q := p + Vector2(_rng.randf_range(-r, r), _rng.randf_range(-r, r) * 0.7)
+		var ok := true
+		var n := int(p.distance_to(q) / 8.0) + 1
+		for i in range(1, n + 1):
+			var e := p.lerp(q, float(i) / n)
+			if (biome != "" and carte.biome_a(e) != biome) or carte.eau_bloque(e):
+				ok = false
+				break
+		if ok and carte.libre(q, 3.0, self):
+			return q
+	return p
+
+
+## Avance vers dir, ou de biais si un obstacle barre la route. Renvoie la direction prise.
+func _contourner(dir: Vector2, longueur: float) -> Vector2:
+	for a in [0.0, 0.6, -0.6, 1.2, -1.2]:
+		var d := dir.rotated(a)
+		if _pas(d, longueur):
+			return d
+	return Vector2.ZERO
+
+
+## Un pas dans la direction dir s'il mène à un endroit libre ; renvoie vrai s'il est fait.
+## Au calme, une bête ne sort pas de son biome (en fuyant, si ; elle y revient ensuite).
+func _pas(dir: Vector2, longueur: float) -> bool:
+	var p := position + dir * longueur
+	if biome != "" and _peur != "fuite" and carte.biome_a(p) != biome and carte.biome_a(position) == biome:
+		return false
+	if carte.libre(p, 3.0, self):
+		position = p
+		return true
+	return false
 
 
 func _animer(anim: String, dx: float) -> void:

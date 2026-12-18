@@ -1,5 +1,5 @@
 {
-  "note": "Carte vue de dessus (vue 3/4). Le monde est une grille de cases de taille_case unités ; chaque sommet de la grille porte un terrain, et les tuiles (outils/carte_tuiles.py) raccordent les terrains par des bords organiques. La carte est générée par morceaux de morceau_cases x morceau_cases cases autour du personnage, tout découle de la graine. Les rivières se passent à gué (vitesse réduite de gue_vitesse) ; lacs et mer arrêtent la marche (radeau, pirogue plus tard).",
+  "note": "Carte vue de dessus (vue 3/4). Le monde est une grille de cases de taille_case unités ; chaque sommet de la grille porte un terrain, et les tuiles (outils/carte_tuiles.py) raccordent les terrains par des bords organiques. La carte est générée par morceaux de morceau_cases x morceau_cases cases autour du personnage, tout découle de la graine. Les petites rivières se passent à gué (vitesse réduite de gue_vitesse) ; lacs, grands fleuves et mer arrêtent la marche (radeau, pirogue plus tard).",
   "taille_case": 16,
   "morceau_cases": 24,
   "rayon_morceaux": 2,
@@ -62,7 +62,7 @@
     }
   ],
   "bruits": {
-    "note": "Fréquences en 1/unité du monde. altitude : continents et montagnes ; temperature et humidite : choix du biome ; melange : petite perturbation qui mêle les biomes voisins près de leur frontière (transitions progressives) ; riviere : une rivière suit les lignes où ce bruit s'annule.",
+    "note": "Fréquences en 1/unité du monde. altitude : continents et montagnes ; temperature et humidite : choix du biome ; melange : petite perturbation qui mêle les biomes voisins près de leur frontière (transitions progressives) ; riviere : une rivière suit les lignes où ce bruit s'annule. Une rivière s'élargit de largeur à largeur_max en descendant vers la mer, selon son débit (bruit lent debit) ; au-delà de fleuve_au_dela, c'est un grand fleuve qu'on ne traverse pas à pied (demande d'Axel du 18/12), les petites rivières se passent à gué.",
     "altitude": {
       "frequence": 0.00022,
       "octaves": 5
@@ -83,13 +83,19 @@
     "riviere": {
       "frequence": 0.0003,
       "octaves": 2,
-      "largeur": 0.022,
-      "altitude_max": 0.38
+      "largeur": 0.018,
+      "altitude_max": 0.38,
+      "largeur_max": 0.06,
+      "fleuve_au_dela": 0.045
     },
     "lac": {
       "frequence": 0.0012,
       "octaves": 2,
       "seuil": 0.5
+    },
+    "debit": {
+      "frequence": 0.0002,
+      "octaves": 1
     }
   },
   "altitudes": {
@@ -252,5 +258,13 @@
   "reflets": {
     "note": "Éclats animés sur l'eau, un tous les n cases d'eau environ.",
     "par_cases": 10
+  },
+  "faune": {
+    "note": "Bêtes de la carte (demande d'Axel du 18/12). Une espèce dont le comportement déclare « troupeau » (taille [min, max], ecart_px) apparaît en groupe, se déplace en groupe et fuit en groupe ; les autres vivent seules, à au moins ecart_solitaires_px d'une autre bête de leur espèce. Chaque bête reste dans le biome où elle est née. Une bête n'apparaît que si son biome est assez grand autour d'elle : part_min des points échantillonnés dans un rayon de rayon_troupeau_cases (troupeau) ou rayon_seul_cases (solitaire) doivent être de la terre de ce biome. Une seule harde d'une espèce par territoire de territoire_troupeau_morceaux x territoire_troupeau_morceaux morceaux.",
+    "rayon_troupeau_cases": 10,
+    "rayon_seul_cases": 5,
+    "part_min": 0.8,
+    "ecart_solitaires_px": 140,
+    "territoire_troupeau_morceaux": 2
   }
 }

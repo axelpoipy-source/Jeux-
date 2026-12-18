@@ -23,6 +23,9 @@ func _process(_delta: float) -> bool:
 		_partie.nouvelle_partie(int(_args[1]))
 	if _n == 6:
 		_partie.hud.fermer_panneau()
+		# la manette virtuelle se montre aussi sur la capture (elle n'apparaît que sur écran tactile)
+		_partie.joystick._montre = true
+		_partie.joystick.queue_redraw()
 	if _n == 8 and _args.size() > 3:
 		var h: Node2D = _partie.humain
 		h.position += Vector2(float(_args[2]), float(_args[3]))

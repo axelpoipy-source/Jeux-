@@ -33,6 +33,7 @@ var controles: Dictionary = {}
 var controles_defaut: Dictionary = {}
 var camera: Dictionary = {}            # suivi de la caméra (data/controles.json)
 var toucher: Dictionary = {}   # réglages du pointeur (double appui pour courir)
+var joystick: Dictionary = {}  # manette virtuelle des écrans tactiles (carte vue de dessus)
 var noms_commandes: Dictionary = {}
 const FICHIER_CONTROLES := "user://controles.json"
 var climat: Dictionary = {}
@@ -122,6 +123,7 @@ func charger() -> void:
 	var c := _lire(RACINE + "controles.json")
 	camera = c.get("camera", {})
 	toucher = c.get("toucher", {})
+	joystick = c.get("joystick", {})
 	controles_defaut = c.get("actions", {})
 	noms_commandes = c.get("noms", {})
 	controles = controles_defaut.duplicate(true)

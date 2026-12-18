@@ -151,6 +151,14 @@ func _process(delta: float) -> void:
 		court = InputMap.has_action("courir") and Input.is_action_pressed("courir")
 		_marcher(dir.normalized(), delta)
 		return
+	# manette virtuelle (téléphone) : la poussée règle l'allure, au bord on court
+	var j: Control = partie.joystick if partie and "joystick" in partie else null
+	if j and j.direction != Vector2.ZERO:
+		annuler()
+		var f: float = j.direction.length()
+		court = f >= float(Donnees.joystick.get("course_au_dela", 0.92))
+		_marcher(j.direction.normalized(), delta, INF, 1.0 if court else clampf(f / 0.9, 0.35, 1.0))
+		return
 	if cible_objet != null and (not is_instance_valid(cible_objet) or not cible_objet.est_interactif()):
 		annuler()
 	if not is_nan(cible.x):
@@ -187,9 +195,10 @@ func _process(delta: float) -> void:
 		sprite.play("idle")
 
 
-## Avance dans la direction dir (unitaire), en glissant le long des obstacles.
-func _marcher(dir: Vector2, delta: float, max_d := INF) -> void:
-	var f := float(Donnees.personnage.get("course", {}).get("facteur_vitesse", 1.6)) if court else 1.0
+## Avance dans la direction dir (unitaire), en glissant le long des obstacles. allure : part de la
+## vitesse de marche (manette à demi poussée).
+func _marcher(dir: Vector2, delta: float, max_d := INF, allure := 1.0) -> void:
+	var f := float(Donnees.personnage.get("course", {}).get("facteur_vitesse", 1.6)) if court else allure
 	var pas := minf(vitesse * f * carte.vitesse_a(position) * delta, max_d)
 	var voulu := position + dir * pas
 	var r := 4.0

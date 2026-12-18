@@ -9,6 +9,7 @@ var _n := 0
 var _ok := true
 var _etape := 0
 var _t0 := 0
+var _x0 := 0.0
 
 
 func _initialize() -> void:
@@ -26,6 +27,11 @@ func verifier(cond: bool, texte: String) -> void:
 
 func _process(_delta: float) -> bool:
 	_n += 1
+	if _n > 3000:
+		print("ÉCHEC délai dépassé à l'étape %d" % _etape)
+		print("ÉCHOUÉ")
+		quit(1)
+		return true
 	var etat = root.get_node("Etat")
 	if _n == 3:
 		_partie.nouvelle_partie(7)
@@ -47,6 +53,61 @@ func _process(_delta: float) -> bool:
 			for i in range(-60, 60, 3):
 				vus[k.gen.sommet_brut(i, j)[1]] = true
 		print("biomes autour du départ : ", vus.keys())
+		# faune : hardes groupées et dans leur biome, solitaires seuls, rien dans un biome trop petit
+		var gen = load("res://scripts/generateur_carte.gd").new(7)
+		var hardes := 0
+		var seuls := 0
+		var hors := 0
+		var trop_pres := 0
+		var petit := 0
+		for my in range(-3, 4):
+			for mx in range(-3, 4):
+				var mo: Dictionary = gen.morceau(mx, my)
+				var par_harde := {}
+				for o in mo["objets"]:
+					if not o.has("biome"):
+						continue
+					var s: Array = gen.sommet_brut(roundi(o["pos"].x / 16.0), roundi(o["pos"].y / 16.0))
+					if s[1] != o["biome"]:
+						hors += 1
+					var tr: Dictionary = root.get_node("Donnees").objets[o["id"]]["comportement"].get("troupeau", {})
+					var rayon: int = 10 if not tr.is_empty() else 5
+					if gen.part_du_biome(o["pos"], o["biome"], rayon) < 0.8:
+						petit += 1
+					if o.has("troupeau"):
+						par_harde.get_or_add(o["troupeau"], []).append(o["pos"])
+					else:
+						seuls += 1
+						for q in mo["objets"]:
+							if q != o and q.get("id") == o["id"] and not q.has("troupeau") and q["pos"].distance_to(o["pos"]) < 140.0:
+								trop_pres += 1
+				for t in par_harde:
+					hardes += 1
+					var cg := Vector2.ZERO
+					for p in par_harde[t]:
+						cg += p
+					cg /= par_harde[t].size()
+					for p in par_harde[t]:
+						if p.distance_to(cg) > 120.0:
+							hors += 1
+		print("faune : %d hardes, %d bêtes seules" % [hardes, seuls])
+		verifier(hardes > 0 and seuls > 0, "il y a des hardes et des bêtes seules")
+		verifier(hors == 0, "chaque bête est dans son biome et près de sa harde (%d écarts)" % hors)
+		verifier(trop_pres == 0, "les solitaires vivent seuls (%d trop proches)" % trop_pres)
+		verifier(petit == 0, "pas de bête dans un biome trop petit (%d)" % petit)
+		# grands fleuves : infranchissables ; petites rivières : à gué
+		var fleuve := false
+		var gue := false
+		for j in range(-300, 300, 2):
+			for i in range(-300, 300, 2):
+				var s2: Array = gen.sommet_brut(i, j)
+				if s2[2] == "fleuve":
+					fleuve = true
+				elif s2[2] == "riviere":
+					gue = true
+			if fleuve and gue:
+				break
+		verifier(fleuve and gue, "la carte a de grands fleuves et de petites rivières")
 		# marche vers un point libre
 		_t0 = _n
 		h.aller_vers(h.position + Vector2(30, 20))
@@ -86,6 +147,19 @@ func _process(_delta: float) -> bool:
 		_partie.sauvegarder()
 		verifier(not etat.lire_sauvegarde().is_empty(), "sauvegarde de la carte écrite")
 		etat.effacer_sauvegarde()
+		# manette virtuelle : poussée vers la droite, le personnage avance vers la droite
+		var j: Control = _partie.joystick
+		verifier(j != null, "manette virtuelle créée")
+		j._montre = true
+		j._viser(j._centre + Vector2(j._rayon, 0))
+		_x0 = _partie.humain.position.x
+		_t0 = _n
+		_etape = 4
+	if _etape == 4 and _n - _t0 == 30:
+		var j: Control = _partie.joystick
+		verifier(_partie.humain.position.x > _x0 + 2.0 or _partie.monde.eau_bloque(_partie.humain.position + Vector2(6, 0)) \
+			or not _partie.monde.libre(_partie.humain.position + Vector2(6, 0), 4.0, _partie.humain), "la manette fait marcher le personnage")
+		j._relacher()
 		print("RÉUSSI" if _ok else "ÉCHOUÉ")
 		quit(0 if _ok else 1)
 	return false
