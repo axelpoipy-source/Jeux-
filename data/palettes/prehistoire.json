@@ -72,6 +72,11 @@
     "props/atelier/lampe_graisse_0.png",
     "props/atelier/lampe_graisse_1.png",
     "props/atelier/petit/torche.png",
-    "props/atelier/petit/lampe_graisse.png"
+    "props/atelier/petit/lampe_graisse.png",
+    "sprites/camp/foyer_pierres.png",
+    "sprites/camp/four_potier.png",
+    "sprites/camp/four_fondeur.png",
+    "sprites/camp/fumoir.png",
+    "ui/icone_camp.png"
   ]
 }

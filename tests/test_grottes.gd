@@ -50,6 +50,7 @@ func _jouer() -> void:
 	E.temps_jeu = 10.0
 	T.etats["maitrise_feu"]["etat"] = "maitrisee"
 	T.etats["taille_silex"]["etat"] = "maitrisee"
+	T.etats["lit_feuilles"]["etat"] = "maitrisee"   # 3 savoirs sur 5 ouvrent le Paléolithique moyen
 	p.humain.placer(x + 10)
 	p.agir_sur(grotte)
 	for i in 100:

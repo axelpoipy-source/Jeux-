@@ -33,6 +33,13 @@ var _pince_ecart := 0.0
 var _pince_zoom := 0.0
 var _geste := 1.0          # pincement du pavé tactile cumulé depuis le dernier cran de zoom
 var _bouton_agir: Button
+var _bouton_camp: Button          # campement : visible dès que le feu de la tribu brûle (vue de dessus)
+var _anneau: Control = null       # cercle des tâches autour du villageois touché
+var _anneau_de: Node2D = null
+var _placement: HBoxContainer     # valider / annuler la pose d'un bâtiment
+var _onglet_maj: Button           # icône « Réglages et options » (le rouleau des mises à jour est dedans)
+var _onglet_maj_point: ColorRect  # pastille tant que la dernière mise à jour n'a pas été lue
+const FICHIER_MAJ_VUE := "user://mise_a_jour_lue"
 
 
 const LIGNE_BESOIN := 12.0      # hauteur d'une ligne de jauge (unités d'interface)
@@ -79,7 +86,8 @@ func _ready() -> void:
 	_ajouter_bouton("arbre", "arbre", func(): basculer("arbre"))
 	_ajouter_bouton("fabriquer", "fabriquer", func(): basculer("fabriquer"))
 	_ajouter_bouton("manger", "manger", func(): partie.manger())
-	_bouton_vitesse = _ajouter_bouton("vitesse", "vitesse", func(): partie.changer_vitesse(); _maj_vitesse())
+	# la vitesse, la sauvegarde, les commandes, les mises à jour et le volume sont rangés derrière
+	# l'icône « Réglages et options » (demande d'Axel : peu de boutons en haut à droite)
 	_bouton_sac = _ajouter_bouton("sac", "inventaire", func(): basculer("sac"))
 	_bouton_sac.custom_minimum_size = Vector2(26, 22)
 	# l'outil en main, en petit dans le coin du sac
@@ -89,7 +97,26 @@ func _ready() -> void:
 	_sac_outil.position = Vector2(16, 12)
 	_sac_outil.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_bouton_sac.add_child(_sac_outil)
-	_ajouter_bouton("menu", "menu", func(): basculer("menu"))
+	_bouton_camp = _ajouter_bouton("camp", "camp", func(): basculer("camp"))
+	_bouton_camp.visible = false
+	_onglet_maj = _ajouter_bouton("reglages", "menu", func(): basculer("menu"))
+	_bouton_vitesse = _onglet_maj      # la vitesse choisie (×2, ×3…) s'affiche à côté de la roue
+
+	# pose d'un bâtiment : deux gros boutons en bas, au centre
+	_placement = HBoxContainer.new()
+	_placement.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+	_placement.position = Vector2(-27, -34)
+	_placement.add_theme_constant_override("separation", 6)
+	_placement.visible = false
+	_racine.add_child(_placement)
+	for nom in ["confirmer", "annuler"]:
+		var b := Button.new()
+		b.icon = Donnees.texture("ui/icone_%s.png" % nom)
+		b.custom_minimum_size = Vector2(24, 24)
+		b.focus_mode = Control.FOCUS_NONE
+		b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		b.pressed.connect(func(): partie.valider_placement() if nom == "confirmer" else partie.annuler_placement())
+		_placement.add_child(b)
 
 	# grand bouton d'action, sous le pouce droit
 	_bouton_agir = Button.new()
@@ -122,6 +149,18 @@ func _ready() -> void:
 	_bulle_compte.add_theme_color_override("font_color", Donnees.couleur("ciel_4"))
 	_bulle_compte.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_bulle.add_child(_bulle_compte)
+
+	# pastille sur l'icône des réglages tant qu'une nouvelle mise à jour n'a pas été lue
+	_onglet_maj_point = ColorRect.new()
+	_onglet_maj_point.color = Donnees.couleur("vegetation_4")
+	_onglet_maj_point.size = Vector2(3, 3)
+	_onglet_maj_point.position = Vector2(17, 2)
+	_onglet_maj_point.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_onglet_maj.add_child(_onglet_maj_point)
+	var lueur := _onglet_maj_point.create_tween().set_loops()
+	lueur.tween_property(_onglet_maj_point, "modulate:a", 0.3, 0.8)
+	lueur.tween_property(_onglet_maj_point, "modulate:a", 1.0, 0.8)
+	_maj_onglet_maj()
 
 
 	Etat.astuce_debloquee.connect(_sur_astuce)
@@ -179,7 +218,61 @@ func _creer_theme() -> Theme:
 	t.set_constant("shadow_offset_x", "Label", 1)
 	t.set_constant("shadow_offset_y", "Label", 1)
 	t.set_color("default_color", "RichTextLabel", Donnees.couleur("ciel_4"))
+	_habiller_theme(t)
 	return t
+
+
+var _habillage_applique: Dictionary = {}
+
+
+## Habille fenêtres, boutons et infobulles au style de l'âge (data/technologies/branches.json,
+## « ages[].interface » : fenetre_*). Rappelé à chaque ouverture de fenêtre : quand un nouvel âge
+## s'ouvre, toute l'interface change d'habit d'un coup.
+func _habiller_theme(t: Theme) -> void:
+	var h := _habillage()
+	if h == _habillage_applique or not h.has("fenetre_panneau"):
+		return
+	_habillage_applique = h
+	# marge en pixels fins de la texture (deux par unité d'interface)
+	var m: float = float(h.get("fenetre_marge", 24))
+	var fen := _cuir(h["fenetre_panneau"], m / 2.0 + 2.0)
+	fen.set_texture_margin_all(m)
+	t.set_stylebox("panel", "PanelContainer", fen)
+	for etat in ["normal", "hover", "pressed", "disabled", "focus"]:
+		var b := _cuir(h["fenetre_bouton_presse"] if etat == "pressed" else h["fenetre_bouton"], 3)
+		b.set_texture_margin_all(8)       # la couture est à 4 pixels fins du bord
+		b.set_content_margin(SIDE_LEFT, 5)
+		b.set_content_margin(SIDE_RIGHT, 5)
+		b.modulate_color = {"hover": Color(1.12, 1.1, 1.04), "disabled": Color(0.75, 0.72, 0.7)}.get(etat, Color.WHITE)
+		t.set_stylebox(etat, "Button", b)
+	if h.has("fenetre_bulle"):
+		var bu := _cuir(h["fenetre_bulle"], 4)
+		t.set_stylebox("panel", "TooltipPanel", bu)
+		t.set_color("font_color", "TooltipLabel", Donnees.couleur("ciel_4"))
+	t.set_color("font_shadow_color", "Label", Donnees.couleur(h.get("ombre_texte", "brun_1")))
+	# barres de défilement : une rainure discrète, une lanière de cuir
+	var rainure := StyleBoxFlat.new()
+	rainure.bg_color = Donnees.couleur(h.get("trait_ombre", "terre_2"))
+	rainure.bg_color.a = 0.35
+	rainure.set_corner_radius_all(2)
+	rainure.set_content_margin_all(1)
+	var lan := StyleBoxFlat.new()
+	lan.bg_color = Donnees.couleur(h.get("trait", "roux_4"))
+	lan.set_corner_radius_all(2)
+	lan.set_content_margin_all(2)
+	var lan_vive := lan.duplicate()
+	lan_vive.bg_color = Donnees.couleur(h.get("ligature", "sable_1"))
+	for barre in ["VScrollBar", "HScrollBar"]:
+		t.set_stylebox("scroll", barre, rainure)
+		t.set_stylebox("grabber", barre, lan)
+		t.set_stylebox("grabber_highlight", barre, lan_vive)
+		t.set_stylebox("grabber_pressed", barre, lan_vive)
+
+
+## Couleur d'encre d'une fenêtre : l'habillage de l'âge peut remplacer une teinte peu lisible
+## sur son cuir (« encres » : ancien nom -> nouveau).
+func _encre(nom: String) -> Color:
+	return Donnees.couleur(_habillage().get("encres", {}).get(nom, nom))
 
 
 func _cuir(chemin: String, marge: float) -> StyleBoxTexture:
@@ -343,7 +436,7 @@ func _rangee_ressources(parent: Control, quantites: Dictionary, couleur := "ciel
 		var l := Label.new()
 		l.text = str(int(quantites[id])) if chemin != "" else "%d %s" % [int(quantites[id]), Donnees.nom_ressource(id)]
 		l.add_theme_font_size_override("font_size", 10)
-		l.add_theme_color_override("font_color", Donnees.couleur(couleur))
+		l.add_theme_color_override("font_color", _encre(couleur))
 		paire.add_child(l)
 		rangee.add_child(paire)
 	parent.add_child(rangee)
@@ -361,7 +454,7 @@ func _duree(parent: Control, secondes: int, couleur := "ciel_4") -> void:
 	var l := Label.new()
 	l.text = "%d s" % secondes
 	l.add_theme_font_size_override("font_size", 10)
-	l.add_theme_color_override("font_color", Donnees.couleur(couleur))
+	l.add_theme_color_override("font_color", _encre(couleur))
 	parent.add_child(l)
 
 
@@ -425,8 +518,13 @@ func _process(_delta: float) -> void:
 		maj_tribu()
 	if partie == null or partie.humain == null or partie.monde == null:
 		return
+	var avec_camp: bool = "camp" in partie and partie.camp != null
+	if Engine.get_process_frames() % 15 == 0:
+		_bouton_camp.visible = avec_camp and partie.feu_tribu() != null
+	_placement.visible = avec_camp and not partie.placement.is_empty() and _panneau == null
+	_suivre_anneau()
 	var h: Node = partie.humain
-	var proche: Node = partie.monde.objet_proche(h.position.x, h.portee)
+	var proche: Node = partie.objet_a_portee(h)
 	if _cible and (not is_instance_valid(_cible) or not _cible.est_interactif() or h.cible_objet != _cible):
 		_cible = null
 	var montre: Node = _cible if _cible else proche
@@ -460,6 +558,10 @@ func _unhandled_input(event: InputEvent) -> void:
 	# Toucher le sol et garder le doigt posé : l'humain marche vers le doigt, et s'arrête au relâché.
 	# Toucher un objet : l'humain y va et agit.
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
+		if event.pressed and _anneau != null:
+			fermer_taches()
+			get_viewport().set_input_as_handled()
+			return
 		if event.pressed and _panneau == null and Etat.vivant:
 			_maintien = partie.toucher_monde(partie.monde.get_global_mouse_position())
 			get_viewport().set_input_as_handled()
@@ -487,6 +589,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		basculer("aide")
 	elif event.is_action("inventaire"):
 		basculer("sac")
+	elif event.is_action("camp"):
+		if _bouton_camp.visible:
+			basculer("camp")
 	elif _panneau != null:
 		return
 	elif event.is_action("agir"):
@@ -563,7 +668,7 @@ func _entree_zoom(event: InputEvent) -> bool:
 
 # ------------------------------------------------------------------ panneaux
 func basculer(nom: String) -> void:
-	if not (nom in ["arbre", "fabriquer", "livre", "menu", "aide", "commandes", "sac"]):
+	if not (nom in ["arbre", "fabriquer", "livre", "menu", "aide", "commandes", "sac", "camp", "maj"]):
 		return
 	if _panneau_nom == nom:
 		fermer_panneau()
@@ -582,14 +687,15 @@ func fermer_panneau() -> void:
 
 
 func _ouvrir(nom: String, arg = null) -> void:
+	_habiller_theme(_theme)
 	if _panneau:
 		_panneau.queue_free()
 	_panneau_nom = nom
 	_panneau_arg = arg
 	_panneau = PanelContainer.new()
 	_panneau.set_anchors_preset(Control.PRESET_CENTER)
-	# l'atelier (plein écran, cadre de branches) et le livre (couverture ornée) n'ont pas de cadre de cuir
-	if nom in ["fabriquer", "livre"]:
+	# l'atelier et l'arbre (plein écran, cadre de branches) et le livre (couverture ornée) n'ont pas de cadre de cuir
+	if nom in ["fabriquer", "livre"] or (nom == "arbre" and not _habillage().is_empty()):
 		_panneau.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
 	elif nom == "sac":
 		_panneau.add_theme_stylebox_override("panel", _style_sac())
@@ -631,12 +737,16 @@ func _remplir(arg) -> void:
 			_remplir_aide(boite)
 		"commandes":
 			_remplir_commandes(boite)
+		"maj":
+			_remplir_mises_a_jour(boite)
 		"defaite":
 			_remplir_defaite(boite, arg)
 		"tutoriel":
 			_remplir_tutoriel(boite, int(arg if arg != null else 0))
 		"sac":
 			_remplir_sac(boite)
+		"camp":
+			_remplir_camp(boite)
 	_panneau.reset_size()
 	await get_tree().process_frame
 	if not is_instance_valid(_panneau) or not is_instance_valid(boite):
@@ -645,7 +755,7 @@ func _remplir(arg) -> void:
 	var vp := _taille_ecran()
 	# une fenêtre plus grande que l'écran défile au lieu de déborder (petit écran, fenêtre réduite)
 	var marge := Vector2(8, 8)   # (l'atelier, lui, occupe exactement tout l'écran)
-	if _panneau_nom != "fabriquer" and (_panneau.size.x > vp.x - marge.x or _panneau.size.y > vp.y - marge.y):
+	if not _plein_ecran() and (_panneau.size.x > vp.x - marge.x or _panneau.size.y > vp.y - marge.y):
 		var cadre := _panneau.size - boite.size
 		var defile := ScrollContainer.new()
 		defile.custom_minimum_size = Vector2(minf(boite.size.x, vp.x - marge.x - cadre.x), minf(boite.size.y, vp.y - marge.y - cadre.y))
@@ -658,17 +768,23 @@ func _remplir(arg) -> void:
 		if not is_instance_valid(_panneau):
 			return
 		_panneau.reset_size()
-	if _panneau_nom == "fabriquer":
+	if _plein_ecran():
 		_panneau.position = Vector2.ZERO     # plein écran, collé au coin : rien ne dépasse ni ne manque
 	else:
 		_panneau.position = ((vp - _panneau.size) / 2).round()
 
 
+## Titre de fenêtre : centré, couleur d'os, souligné de la frise de l'âge.
 func _titre(boite: Control, texte: String) -> void:
 	var l := Label.new()
 	l.text = texte
 	l.add_theme_font_size_override("font_size", 16)
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	var h := _habillage()
+	l.add_theme_color_override("font_color", Donnees.couleur(h.get("titre", "ciel_4")))
 	boite.add_child(l)
+	if h.has("fenetre_frise"):
+		boite.add_child(_motif(h["fenetre_frise"], Vector2(0, 6)))
 
 
 func _ligne(boite: Control, texte: String, couleur := "ciel_4", largeur := 300) -> Label:
@@ -676,7 +792,7 @@ func _ligne(boite: Control, texte: String, couleur := "ciel_4", largeur := 300) 
 	l.text = texte
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	l.custom_minimum_size = Vector2(largeur, 0)
-	l.add_theme_color_override("font_color", Donnees.couleur(couleur))
+	l.add_theme_color_override("font_color", _encre(couleur))
 	boite.add_child(l)
 	return l
 
@@ -694,12 +810,134 @@ func _bouton(boite: Control, texte: String, action: Callable, actif := true) -> 
 var _onglet_age := "prehistoire"
 
 
+## Les panneaux qui occupent tout l'écran (collés au coin, jamais enveloppés d'un défilement).
+func _plein_ecran() -> bool:
+	return _panneau_nom == "fabriquer" or (_panneau_nom == "arbre" and not _habillage().is_empty())
+
+
+## Habillage de l'arbre des savoirs : celui du dernier âge ouvert qui en déclare un
+## (data/technologies/branches.json, « ages[].interface »). L'interface change ainsi d'âge en âge.
+func _habillage() -> Dictionary:
+	var h: Dictionary = {}
+	for a in Donnees.ages:
+		if a.has("interface") and (h.is_empty() or Technologies.age_ouvert(a["id"])):
+			h = a["interface"]
+	return h
+
+
 func _remplir_arbre(boite: Control) -> void:
-	_titre(boite, "Savoirs")
-	# un onglet par âge ; les âges pas encore atteints restent fermés
-	var onglets := HBoxContainer.new()
-	onglets.add_theme_constant_override("separation", 2)
-	boite.add_child(onglets)
+	var h := _habillage()
+	if h.is_empty():
+		_remplir_arbre_sobre(boite)
+		return
+	# plein écran : terre, peau tendue au milieu, cadre de branches ligaturées
+	var taille := _taille_ecran().ceil()
+	var page := Control.new()
+	page.custom_minimum_size = taille
+	page.size = taille
+	boite.add_child(page)
+	var fond := TextureRect.new()
+	fond.texture = Donnees.texture(h["arbre_fond"])
+	fond.stretch_mode = TextureRect.STRETCH_TILE
+	fond.size = taille
+	fond.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	page.add_child(fond)
+	var peau_r := Rect2(Vector2(14, 30), taille - Vector2(28, 42))
+	var peau := NinePatchRect.new()
+	peau.texture = Donnees.texture(h["arbre_peau"])
+	var m: int = int(h.get("arbre_peau_marge", 20))
+	for c in ["patch_margin_left", "patch_margin_right", "patch_margin_top", "patch_margin_bottom"]:
+		peau.set(c, m)
+	peau.axis_stretch_horizontal = NinePatchRect.AXIS_STRETCH_MODE_TILE
+	peau.axis_stretch_vertical = NinePatchRect.AXIS_STRETCH_MODE_TILE
+	peau.position = peau_r.position
+	peau.size = peau_r.size
+	peau.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	page.add_child(peau)
+	# motifs peints sur la peau, discrets, derrière l'arbre (main négative, animal…)
+	for mo in h.get("arbre_motifs", []):
+		var img := TextureRect.new()
+		img.texture = Donnees.texture(mo["image"])
+		var coin: Vector2 = Vector2(mo.get("coin", [0, 1])[0], mo.get("coin", [0, 1])[1])
+		var marge := Vector2(m, m) * 1.3
+		img.position = (peau_r.position + marge + (peau_r.size - marge * 2 - img.texture.get_size()) * coin).round()
+		img.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		page.add_child(img)
+	var cadre := NinePatchRect.new()
+	cadre.texture = Donnees.texture(h["arbre_cadre"])
+	for c in ["patch_margin_left", "patch_margin_right", "patch_margin_top", "patch_margin_bottom"]:
+		cadre.set(c, 12)
+	cadre.axis_stretch_horizontal = NinePatchRect.AXIS_STRETCH_MODE_TILE_FIT
+	cadre.axis_stretch_vertical = NinePatchRect.AXIS_STRETCH_MODE_TILE_FIT
+	cadre.draw_center = false
+	cadre.size = taille
+	cadre.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	page.add_child(cadre)
+
+	# en haut, sur la terre : l'icône des savoirs puis un onglet par âge (fermés tant qu'inatteints)
+	var haut := HBoxContainer.new()
+	haut.add_theme_constant_override("separation", 3)
+	haut.position = Vector2(14, 9)
+	page.add_child(haut)
+	var icone := TextureRect.new()
+	icone.texture = Donnees.texture("ui/icone_arbre.png")
+	icone.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
+	icone.tooltip_text = "Savoirs"
+	haut.add_child(icone)
+	_onglets_ages(haut)
+	var fermer := Button.new()
+	fermer.icon = Donnees.texture("ui/icone_fermer.png")
+	fermer.tooltip_text = "Fermer"
+	fermer.custom_minimum_size = Vector2(26, 18)
+	fermer.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	fermer.focus_mode = Control.FOCUS_NONE
+	fermer.position = Vector2(taille.x - 40, 7)
+	fermer.pressed.connect(fermer_panneau)
+	page.add_child(fermer)
+
+	# sur la peau : l'arbre, ou un mot quand il n'y a encore rien à peindre
+	var zone := Rect2(peau_r.position + Vector2(m, m) * 0.9, peau_r.size - Vector2(m, m) * 1.8)
+	if not Technologies.age_ouvert(_onglet_age) or Technologies.visibles().is_empty():
+		var l := Label.new()
+		l.text = "?" if not Technologies.age_ouvert(_onglet_age) else "…"
+		l.add_theme_font_size_override("font_size", 32)
+		l.add_theme_color_override("font_color", Donnees.couleur(h.get("esquisse", "gris_3")))
+		l.add_theme_constant_override("shadow_offset_x", 0)
+		l.add_theme_constant_override("shadow_offset_y", 0)
+		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		l.position = zone.position
+		l.size = zone.size
+		for a in Donnees.ages:
+			if a["id"] == _onglet_age and a.has("entree") and not Technologies.age_ouvert(_onglet_age):
+				l.tooltip_text = "%s : s'ouvrira avec %s" % [a["nom"], a["entree"]]
+				l.mouse_filter = Control.MOUSE_FILTER_PASS
+		page.add_child(l)
+		return
+	var defile := ScrollContainer.new()
+	defile.position = zone.position
+	defile.size = zone.size
+	page.add_child(defile)
+	var centre := CenterContainer.new()
+	centre.custom_minimum_size = zone.size
+	defile.add_child(centre)
+	var arbre := ScArbre.new()
+	arbre.habillage = h
+	arbre.construire(_onglet_age)
+	arbre.tooltip_text = "Touche un savoir pour le découvrir et lancer la recherche."
+	centre.add_child(arbre)
+	arbre.bulle_touchee.connect(func(id): _ouvrir("savoir", id))
+	# à l'ouverture, la peau défile jusqu'au savoir qui compte maintenant (une fois la mise en page faite)
+	var cible := arbre.point_d_interet()
+	get_tree().create_timer(0.05, true).timeout.connect(func():
+		if is_instance_valid(defile) and is_instance_valid(arbre):
+			var p := arbre.position + cible
+			defile.scroll_vertical = int(p.y - zone.size.y / 2)
+			defile.scroll_horizontal = int(p.x - zone.size.x / 2))
+
+
+## Onglets des âges, dans le conteneur donné ; toucher un onglet redessine l'arbre de cet âge.
+func _onglets_ages(parent: Control) -> void:
 	for a in Donnees.ages:
 		var b := Button.new()
 		var ouvert := Technologies.age_ouvert(a["id"])
@@ -714,7 +952,17 @@ func _remplir_arbre(boite: Control) -> void:
 			b.modulate = Donnees.couleur("pierre_1")
 		var id: String = a["id"]
 		b.pressed.connect(func(): _onglet_age = id; _remplir(null))
-		onglets.add_child(b)
+		parent.add_child(b)
+
+
+## Arbre sans habillage d'âge : panneau de cuir et bulles sobres.
+func _remplir_arbre_sobre(boite: Control) -> void:
+	_titre(boite, "Savoirs")
+	# un onglet par âge ; les âges pas encore atteints restent fermés
+	var onglets := HBoxContainer.new()
+	onglets.add_theme_constant_override("separation", 2)
+	boite.add_child(onglets)
+	_onglets_ages(onglets)
 	var age: Dictionary = {}
 	for a in Donnees.ages:
 		if a["id"] == _onglet_age:
@@ -1073,6 +1321,10 @@ func _icone_produit(r: Dictionary) -> Texture2D:
 
 ## Icône du lieu requis par une recette (feu, grotte, bâtiment, bord de l'eau), ou null.
 func icone_lieu_texture(r: Dictionary) -> Texture2D:
+	# un outil demandé et absent du sac (kit d'allumage) passe avant le lieu
+	var outil: String = str(r.get("requiert", {}).get("outil", ""))
+	if outil != "" and not Etat.possede({outil: 1}):
+		return Donnees.texture(str(Donnees.ressources.get(outil, {}).get("icone", "")))
 	if r.has("pres_d_eau"):
 		return Donnees.texture("ui/besoin_eau.png")
 	var lieu: String = r.get("remplace", r.get("pres_de", ""))
@@ -1119,6 +1371,131 @@ func _icone_objet(id: String, taille := 12) -> Texture2D:
 	return t
 
 
+# ------------------------------------------------------------------ campement
+## Menu du campement : les places au camp (logement), puis une carte par bâtiment que la tribu sait
+## bâtir, avec son dessin et son coût en icônes. Toucher une carte : on choisit où le poser.
+func _remplir_camp(boite: Control) -> void:
+	var camp: Node = partie.camp
+	var tete := HBoxContainer.new()
+	tete.add_theme_constant_override("separation", 4)
+	boite.add_child(tete)
+	var ic := TextureRect.new()
+	ic.texture = Donnees.texture("ui/icone_logement.png")
+	ic.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
+	ic.tooltip_text = "Places pour dormir au camp / membres de la tribu"
+	ic.mouse_filter = Control.MOUSE_FILTER_PASS
+	tete.add_child(ic)
+	var places := int(Etat.camp_effets.get("places", 0))
+	var l := Label.new()
+	l.text = "%d / %d" % [places, Etat.membres.size()]
+	l.add_theme_color_override("font_color", Donnees.couleur("ciel_4" if places >= Etat.membres.size() else "fruit_2"))
+	tete.add_child(l)
+	var grille := GridContainer.new()
+	grille.columns = 5
+	grille.add_theme_constant_override("h_separation", 4)
+	grille.add_theme_constant_override("v_separation", 4)
+	boite.add_child(grille)
+	var liste: Array = camp.recettes()
+	if liste.is_empty():
+		_ligne(boite, "Aucun bâtiment connu pour l'instant : de nouveaux savoirs en ouvriront.", "ciel_3", 220)
+	for r in liste:
+		var v: Dictionary = camp.verifier(r)
+		var carte := Button.new()
+		carte.focus_mode = Control.FOCUS_NONE
+		carte.custom_minimum_size = Vector2(58, 50)
+		carte.tooltip_text = "%s\n%s" % [r.get("nom", ""), v["raison"]] if not v["ok"] else str(r.get("nom", ""))
+		carte.pressed.connect(func():
+			fermer_panneau()
+			partie.commencer_placement(r))
+		var col := VBoxContainer.new()
+		col.alignment = BoxContainer.ALIGNMENT_CENTER
+		col.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		col.set_anchors_preset(Control.PRESET_FULL_RECT)
+		col.add_theme_constant_override("separation", 1)
+		carte.add_child(col)
+		var img := TextureRect.new()
+		img.texture = _icone_objet(r["place_objet"], 28)
+		img.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
+		img.custom_minimum_size = Vector2(56, 30)
+		img.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		col.add_child(img)
+		var cout := _rangee_ressources(col, r.get("cout", {}), "ciel_4" if v["ok"] else "fruit_2")
+		cout.alignment = BoxContainer.ALIGNMENT_CENTER
+		cout.add_theme_constant_override("separation", 2)
+		cout.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		if r.has("remplace"):
+			var fl := TextureRect.new()
+			fl.texture = _icone_objet(r["remplace"], 10)
+			fl.position = Vector2(2, 2)
+			fl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			fl.modulate.a = 0.8
+			carte.add_child(fl)
+		if not v["ok"]:
+			img.modulate = Color(1, 1, 1, 0.45)
+		grille.add_child(carte)
+
+
+## Cercle de tâches autour d'un villageois : une icône par tâche possible, plus « diriger ».
+func ouvrir_taches(h: Node2D) -> void:
+	fermer_taches()
+	if partie.camp == null:
+		return
+	_anneau_de = h
+	_anneau = Control.new()
+	_anneau.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_racine.add_child(_anneau)
+	var choix: Array = []
+	if h.peut_travailler():
+		choix = partie.camp.taches_possibles()
+	var actuelle: String = h.tache()
+	var n := choix.size() + 1
+	var rayon := 24.0 + maxf(0.0, n - 6) * 2.5
+	for k in n:
+		var b := Button.new()
+		b.focus_mode = Control.FOCUS_NONE
+		b.custom_minimum_size = Vector2(18, 18)
+		b.size = Vector2(18, 18)
+		b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		var a := -PI / 2 + TAU * k / n
+		b.position = Vector2(cos(a), sin(a)) * rayon - Vector2(9, 9)
+		if k == 0:
+			b.icon = Donnees.texture("ui/taches/diriger.png")
+			b.tooltip_text = "Diriger " + str(Etat.membre(h.membre_id).get("nom", ""))
+			b.pressed.connect(func():
+				fermer_taches()
+				partie.selectionner(h)
+				maj_tribu())
+		else:
+			var t: Dictionary = choix[k - 1]
+			b.icon = Donnees.texture(t["icone"])
+			b.tooltip_text = str(t.get("nom", t["id"]))
+			if t["id"] == actuelle:
+				b.modulate = Donnees.couleur("sable_3").lightened(0.3)
+				b.add_theme_stylebox_override("normal", _theme.get_stylebox("pressed", "Button"))
+			b.pressed.connect(func():
+				fermer_taches()
+				h.confier(t["id"]))
+		_anneau.add_child(b)
+	_suivre_anneau()
+
+
+func fermer_taches() -> void:
+	if _anneau:
+		_anneau.queue_free()
+	_anneau = null
+	_anneau_de = null
+
+
+func _suivre_anneau() -> void:
+	if _anneau == null:
+		return
+	if not is_instance_valid(_anneau_de) or _panneau != null:
+		fermer_taches()
+		return
+	var ecran: Vector2 = _anneau_de.get_global_transform_with_canvas().origin
+	_anneau.position = (ecran / scale - Vector2(0, 14)).round()
+
+
 func ouvrir_fiche(id: String) -> void:
 	_ouvrir("fiche", id)
 
@@ -1126,10 +1503,15 @@ func ouvrir_fiche(id: String) -> void:
 func _remplir_fiche(boite: Control, id) -> void:
 	var t: Dictionary = Donnees.technologies_par_id[id]
 	var texte := Donnees.lire_fiche(t["fiche_savoir"])
+	# le titre de la fiche devient le titre orné de la fenêtre
+	if texte.begins_with("# "):
+		var fin := texte.find("\n")
+		_titre(boite, texte.substr(2, fin - 2 if fin > 0 else -1).strip_edges())
+		texte = texte.substr(fin + 1) if fin > 0 else ""
 	var r := RichTextLabel.new()
 	r.bbcode_enabled = true
 	r.text = _md_vers_bbcode(texte)
-	r.custom_minimum_size = Vector2(340, 190)
+	r.custom_minimum_size = Vector2(340, 150)    # titre orné au-dessus : la fenêtre tient sur un écran de téléphone
 	r.scroll_active = true
 	r.add_theme_font_size_override("normal_font_size", 10)
 	r.add_theme_font_size_override("bold_font_size", 10)
@@ -1145,24 +1527,118 @@ func _md_vers_bbcode(md: String) -> String:
 		if ligne.begins_with("# "):
 			res.append("[font_size=16]%s[/font_size]" % ligne.substr(2))
 		elif ligne.begins_with("## "):
-			res.append("[color=#%s][b]%s[/b][/color]" % [Donnees.palette_brute["couleurs"]["ciel_3"], ligne.substr(3)])
+			res.append("[color=#%s][b]%s[/b][/color]" % [Donnees.palette_brute["couleurs"][_habillage().get("titre", "ciel_3")], ligne.substr(3)])
 		else:
 			res.append(ligne)
 	return "\n".join(res)
 
 
+## Réglages et options : des tuiles d'icônes (un mot dessous), puis les curseurs de volume
+## déclarés dans data/reglages.json.
 func _remplir_menu(boite: Control) -> void:
-	_titre(boite, "L'Aube des Âges")
-	_ligne(boite, "Graine du monde : %d" % Etat.graine, "ciel_2", 180)
-	_bouton(boite, "Reprendre", fermer_panneau)
-	_bouton(boite, "Sauvegarder", func(): partie.sauvegarder(); fermer_panneau())
-	_bouton(boite, "Charger la sauvegarde", func(): fermer_panneau(); partie.charger())
-	_bouton(boite, "Nouvelle partie", func(): fermer_panneau(); partie.nouvelle_tentative(false))
-	_bouton(boite, "Commandes", func(): _ouvrir("commandes"))
+	var tete := HBoxContainer.new()
+	tete.add_theme_constant_override("separation", 4)
+	boite.add_child(tete)
+	var ic := TextureRect.new()
+	ic.texture = Donnees.texture("ui/icone_reglages.png")
+	ic.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
+	tete.add_child(ic)
+	var titre := Label.new()
+	titre.text = "Réglages"
+	titre.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	titre.add_theme_color_override("font_color", Donnees.couleur("sable_3"))
+	tete.add_child(titre)
+	var fermer := Button.new()
+	fermer.icon = Donnees.texture("ui/icone_fermer.png")
+	fermer.flat = true
+	fermer.focus_mode = Control.FOCUS_NONE
+	fermer.custom_minimum_size = Vector2(14, 14)
+	fermer.pressed.connect(fermer_panneau)
+	tete.add_child(fermer)
+	boite.add_child(_motif("ui/sac_frise.png", Vector2(0, 6)))
+
+	var grille := GridContainer.new()
+	grille.columns = 4
+	grille.add_theme_constant_override("h_separation", 4)
+	grille.add_theme_constant_override("v_separation", 4)
+	boite.add_child(grille)
+	var v: int = partie.vitesse_actuelle() if partie else 1
+	_tuile(grille, "ui/icone_vitesse.png", "Vitesse ×%d" % v, func(): partie.changer_vitesse(); _maj_vitesse(); _remplir(null))
+	_tuile(grille, "ui/reglages/sauver.png", "Sauver", func(): partie.sauvegarder(); fermer_panneau())
+	_tuile(grille, "ui/reglages/charger.png", "Charger", func(): fermer_panneau(); partie.charger())
+	_tuile(grille, "ui/reglages/nouvelle.png", "Nouvelle", func(): fermer_panneau(); partie.nouvelle_tentative(false))
+	_tuile(grille, "ui/reglages/commandes.png", "Commandes", func(): _ouvrir("commandes"))
+	var maj := _tuile(grille, "ui/icone_mises_a_jour.png", "Nouveautés", func(): _ouvrir("maj"))
+	if maj_non_lue():
+		var point := ColorRect.new()
+		point.color = Donnees.couleur("vegetation_4")
+		point.size = Vector2(3, 3)
+		point.position = Vector2(32, 3)
+		point.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		maj.add_child(point)
 	if not OS.has_feature("web"):
-		_bouton(boite, "Plein écran", func(): _basculer_plein_ecran())
-	if not OS.has_feature("web"):
-		_bouton(boite, "Quitter", func(): partie.sauvegarder(); get_tree().quit())
+		_tuile(grille, "ui/reglages/plein_ecran.png", "Plein écran", func(): _basculer_plein_ecran())
+		_tuile(grille, "ui/reglages/quitter.png", "Quitter", func(): partie.sauvegarder(); get_tree().quit())
+
+	var volumes: Array = Donnees.reglages.get("volumes", [])
+	if not volumes.is_empty():
+		boite.add_child(_motif("ui/sac_frise.png", Vector2(0, 4)))
+	for vol in volumes:
+		var rang := HBoxContainer.new()
+		rang.add_theme_constant_override("separation", 6)
+		boite.add_child(rang)
+		var pic := TextureRect.new()
+		pic.texture = Donnees.texture(str(vol.get("icone", "ui/icone_reglages.png")))
+		pic.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
+		pic.tooltip_text = str(vol.get("nom", vol["id"]))
+		rang.add_child(pic)
+		var curseur := HSlider.new()
+		curseur.min_value = 0.0
+		curseur.max_value = 1.0
+		curseur.step = 0.05
+		curseur.value = Etat.volume(vol["id"])
+		curseur.focus_mode = Control.FOCUS_NONE
+		curseur.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		curseur.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		curseur.tooltip_text = pic.tooltip_text
+		# lanière de cuir, remplie de sable jusqu'au galet qu'on fait glisser
+		var rail := StyleBoxFlat.new()
+		rail.bg_color = Donnees.couleur("terre_1")
+		rail.border_color = Donnees.couleur("terre_3")
+		rail.set_border_width_all(1)
+		rail.set_corner_radius_all(2)
+		rail.content_margin_top = 2
+		rail.content_margin_bottom = 2
+		var plein := rail.duplicate()
+		plein.bg_color = Donnees.couleur("sable_2")
+		curseur.add_theme_stylebox_override("slider", rail)
+		curseur.add_theme_stylebox_override("grabber_area", plein)
+		curseur.add_theme_stylebox_override("grabber_area_highlight", plein)
+		var galet := Donnees.texture("ui/ressources/pierre.png")
+		curseur.add_theme_icon_override("grabber", galet)
+		curseur.add_theme_icon_override("grabber_highlight", galet)
+		var id: String = vol["id"]
+		curseur.value_changed.connect(func(x): Etat.regler_volume(id, x))
+		rang.add_child(curseur)
+	var g := _ligne(boite, "Graine du monde : %d" % Etat.graine, "ciel_2", 180)
+	g.add_theme_font_size_override("font_size", 8)
+	g.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+
+
+## Tuile du panneau des réglages : grosse icône dans une case cousue, un mot dessous.
+func _tuile(parent: Control, icone: String, mot: String, action: Callable) -> Button:
+	var b := Button.new()
+	b.icon = Donnees.texture(icone)
+	b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	b.vertical_icon_alignment = VERTICAL_ALIGNMENT_TOP
+	b.text = mot
+	b.tooltip_text = mot
+	b.add_theme_font_size_override("font_size", 8)
+	b.custom_minimum_size = Vector2(40, 30)
+	b.focus_mode = Control.FOCUS_NONE
+	b.pressed.connect(action)
+	parent.add_child(b)
+	return b
 
 
 ## Tutoriel du premier lancement : fonctionnement de départ et but, page par page.
@@ -1257,6 +1733,85 @@ func _remplir_aide(boite: Control) -> void:
 	_non_lus = _nouvelles.size()
 	_maj_bulle()
 	_bouton(boite, "Fermer", fermer_panneau)
+
+
+## ------------------------------------------------------------------ mises à jour
+## Dernière mise à jour publiée (la première de data/mises_a_jour.json).
+func _derniere_maj() -> String:
+	return str(Donnees.mises_a_jour[0].get("id", "")) if not Donnees.mises_a_jour.is_empty() else ""
+
+
+func _maj_lue() -> String:
+	var f := FileAccess.open(FICHIER_MAJ_VUE, FileAccess.READ)
+	return f.get_as_text().strip_edges() if f else ""
+
+
+func maj_non_lue() -> bool:
+	return _derniere_maj() != "" and _derniere_maj() != _maj_lue()
+
+
+func _maj_onglet_maj() -> void:
+	if _onglet_maj == null:
+		return
+	_onglet_maj_point.visible = maj_non_lue()
+
+
+## Notes des mises à jour, la plus récente en haut : une icône et une phrase courte par note.
+func _remplir_mises_a_jour(boite: Control) -> void:
+	var lue := _maj_lue()
+	var tete := HBoxContainer.new()
+	tete.add_theme_constant_override("separation", 4)
+	boite.add_child(tete)
+	var ic := TextureRect.new()
+	ic.texture = Donnees.texture("ui/icone_mises_a_jour.png")
+	ic.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
+	tete.add_child(ic)
+	var titre := Label.new()
+	titre.text = "Mises à jour"
+	titre.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	titre.add_theme_color_override("font_color", Donnees.couleur("sable_3"))
+	tete.add_child(titre)
+	var fermer := Button.new()
+	fermer.icon = Donnees.texture("ui/icone_fermer.png")
+	fermer.flat = true
+	fermer.focus_mode = Control.FOCUS_NONE
+	fermer.custom_minimum_size = Vector2(14, 14)
+	fermer.pressed.connect(fermer_panneau)
+	tete.add_child(fermer)
+	boite.add_child(_motif("ui/sac_frise.png", Vector2(0, 6)))
+	var liste := VBoxContainer.new()
+	liste.add_theme_constant_override("separation", 3)
+	var defile := ScrollContainer.new()
+	defile.custom_minimum_size = Vector2(300, 160)
+	defile.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	defile.add_child(liste)
+	boite.add_child(defile)
+	var neuve := lue != ""      # tout ce qui précède la dernière note lue est nouveau
+	for m in Donnees.mises_a_jour:
+		if str(m.get("id", "")) == lue:
+			neuve = false
+		var date := _ligne(liste, str(m.get("date", "")), "vegetation_4" if neuve else "sable_2", 290)
+		date.add_theme_font_size_override("font_size", 9)
+		for n in m.get("notes", []):
+			var rang := HBoxContainer.new()
+			rang.add_theme_constant_override("separation", 4)
+			liste.add_child(rang)
+			var pic := TextureRect.new()
+			pic.texture = Donnees.texture(str(n.get("icone", "ui/icone_mises_a_jour.png")))
+			pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+			pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+			pic.custom_minimum_size = Vector2(12, 12)
+			pic.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+			rang.add_child(pic)
+			var t := _ligne(rang, str(n.get("texte", "")), "ciel_4", 270)
+			t.add_theme_font_size_override("font_size", 9)
+		liste.add_child(_motif("ui/sac_frise.png", Vector2(0, 4)))
+	# ouvert une fois : la dernière mise à jour est lue, la pastille s'éteint
+	var f := FileAccess.open(FICHIER_MAJ_VUE, FileAccess.WRITE)
+	if f:
+		f.store_string(_derniere_maj())
+		f.close()
+	_maj_onglet_maj()
 
 
 var _capture := ""

@@ -50,17 +50,25 @@ func _jouer() -> void:
 	E.inventaire.clear()
 	E.recettes_connues.clear()
 	verifier(p.recettes_visibles().is_empty(), "au départ, le livre de recettes est vide")
-	E.ajouter({"bois": 5, "silex": 2, "viande_crue": 1, "peau": 1})
+	E.ajouter({"bois": 5, "silex": 2, "viande_crue": 1, "peau": 1, "allume_feu": 1})
 	var notees := []
 	E.recette_decouverte.connect(func(id): notees.append(id))
 	verifier(p.combiner({"bois": 1, "peau": 1})["resultat"] == "rate", "mauvaise combinaison : rien ne se passe")
 	verifier(E.quantite("bois") == 5 and E.quantite("peau") == 1, "… et les ressources restent au joueur")
-	verifier(p.combiner({"bois": 2, "silex": 1})["resultat"] == "proche", "bonnes ressources, mauvaises quantités : indice")
-	verifier(p.combiner({"bois": 9, "silex": 1})["resultat"] == "manque", "on ne pose pas ce qu'on n'a pas")
-	var r: Dictionary = p.combiner({"bois": 3, "silex": 1})
-	verifier(r["resultat"] == "reussi" and r["recette"]["id"] == "allumer_feu", "bois ×3 + silex : un feu")
+	verifier(p.combiner({"bois": 3, "allume_feu": 1})["resultat"] == "rate", "sans savoir, pas de feu (tout passe par l'arbre)")
+	verifier(E.quantite("bois") == 5, "… rien n'est consommé")
+	T.etats["taille_silex"]["etat"] = "en_apprentissage"
+	T.etats["maitrise_feu"]["etat"] = "en_apprentissage"
+	verifier(p.combiner({"bois": 2, "allume_feu": 1})["resultat"] == "proche", "bonnes ressources, mauvaises quantités : indice")
+	verifier(p.combiner({"bois": 9, "allume_feu": 1})["resultat"] == "manque", "on ne pose pas ce qu'on n'a pas")
+	var r: Dictionary = p.combiner({"bois": 3, "allume_feu": 1})
+	verifier(r["resultat"] == "lieu" and "kit" in str(r.get("raison", "")), "sans kit d'allumage, pas d'étincelle (%s)" % r.get("raison", ""))
+	verifier(E.quantite("bois") == 5 and E.quantite("allume_feu") == 1, "… rien n'est consommé")
+	E.ajouter({"kit_allumage": 1})
+	r = p.combiner({"bois": 3, "allume_feu": 1})
+	verifier(r["resultat"] == "reussi" and r["recette"]["id"] == "allumer_feu", "bois ×3 + allume-feu, kit au sac : un feu")
 	await attendre_geste()
-	verifier(E.quantite("bois") == 2 and E.quantite("silex") == 1, "la réussite consomme les ressources")
+	verifier(E.quantite("bois") == 2 and E.quantite("allume_feu") == 0 and E.quantite("kit_allumage") == 1, "la réussite consomme bois et allume-feu, pas le kit")
 	verifier("allumer_feu" in ids(p.recettes_visibles()) and "allumer_feu" in notees, "le feu est noté dans le livre")
 	verifier(E.astuces_vues.has("recettes"), "l'astuce « Recettes » est rangée dans le carnet")
 	p.humain.placer(p.humain.position.x + 900.0)
@@ -69,7 +77,9 @@ func _jouer() -> void:
 	verifier(E.recette_connue("cuire_viande") and E.quantite("viande_crue") == 1, "… notée sans rien consommer")
 	E.ajouter({"cuir": 2, "os": 1})
 	verifier(p.combiner({"cuir": 2, "os": 1})["resultat"] == "rate", "couture sans le savoir : impossible (chronologie)")
+	verifier(p.recette_exacte({"cuir": 2, "os": 1}).is_empty(), "sans le savoir, la peau n'annonce rien")
 	T.etats["aiguille_os"]["etat"] = "en_apprentissage"
+	verifier(p.recette_exacte({"cuir": 2, "os": 1}).get("id", "") == "coudre_vetement_chaud", "avec le savoir, la peau l'annonce")
 	verifier(p.combiner({"cuir": 2, "os": 1})["resultat"] == "reussi", "avec le savoir, la couture se trouve")
 	await attendre_geste()
 	var d: Dictionary = E.vers_dict()
@@ -82,6 +92,10 @@ func _jouer() -> void:
 	await process_frame
 	var at: Node = p.hud._panneau.find_child("Atelier", true, false)
 	verifier(at != null, "l'atelier s'ouvre")
+	verifier(at._peau.texture != null and at._betes.size() >= 3, "une peau de bête sur la litière, des petites bêtes s'y promènent")
+	var pos0: Vector2 = at._betes[0]["pos"]
+	at._process(0.5)
+	verifier(at._betes[0]["pos"] != pos0 or at._betes[0]["etat"] == "cache", "les petites bêtes bougent")
 	at.poser("bois", 1, Vector2(0.2, 0.3))
 	at.poser("bois")
 	verifier(int(at.compte().get("bois", 0)) == 2 and at.reste("bois") == 0, "deux bois posés sur la peau")
@@ -103,7 +117,22 @@ func _jouer() -> void:
 		T.etats[req["technologie"]]["etat"] = req["etats"][0]
 	E.ajouter({"silex": 1})
 	var eclats_avant: int = E.quantite("eclat")
+	# aperçu : les bonnes pièces sur la peau montrent « ? » avant la découverte, l'icône après
+	E.recettes_connues.erase("tailler_eclat")
 	at.poser("silex", 1, Vector2(0.4, 0.5))
+	var c: Dictionary = {}
+	for k in 20:
+		c = at._cachette()
+		if c["cache"]:
+			break
+	verifier(c["cache"] and c["cible"].distance_to(at._piles.position + at._piles.get_child(at._piles.get_child_count() - 1).position + at.PIECE / 2) < 1.0, "une petite bête peut aller se cacher sous une pièce posée")
+	verifier(at._apercu.visible and at._apercu_texte.visible and at._apercu_icone.texture == null, "pile la bonne combinaison, pas encore trouvée : un « ? »")
+	E.decouvrir_recette("tailler_eclat")
+	at.maj()
+	verifier(at._apercu.visible and not at._apercu_texte.visible and at._apercu_icone.texture != null, "déjà dans le livre : l'icône de l'objet")
+	at.poser("bois")
+	verifier(not at._apercu.visible, "une pièce de trop : plus d'aperçu")
+	at.reprendre("bois")
 	at.combiner()
 	await create_timer(0.8, true).timeout
 	verifier(p.hud._panneau != null and p.hud._panneau.find_child("Atelier", true, false) == at, "fabriquer à l'atelier ne ferme pas la fenêtre")

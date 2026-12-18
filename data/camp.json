@@ -1,0 +1,148 @@
+{
+  "note": "Le campement (demande d'Axel du 18/12) : ce qu'on y bâtit, les tâches qu'on confie aux villageois, ce que la tribu y gagne ou y perd chaque jour.",
+  "rayon_camp_px": 200,
+  "placement": {
+    "distance_feu_px": [
+      36,
+      170
+    ],
+    "ecart_px": 6,
+    "pres_d_eau_px": 40
+  },
+  "logement": {
+    "penalite_sans_toit": 0.35,
+    "evenement": "manque_logement",
+    "message": "%d membres dorment dehors : il faut plus de logements au camp."
+  },
+  "perissables": {
+    "perte_jour": 0.25,
+    "ressources": [
+      "viande_crue",
+      "poisson_cru",
+      "baies",
+      "fruits",
+      "champignons",
+      "cereales",
+      "legumes"
+    ],
+    "evenement": "nourriture_perdue",
+    "message": "Une part des vivres s'est gâtée pendant la nuit (%s)."
+  },
+  "tribu_nombreuse": 6,
+  "eau_lointaine_evenement": "eau_lointaine",
+  "taches": [
+    {
+      "id": "libre",
+      "icone": "ui/taches/libre.png",
+      "nom": "Libre"
+    },
+    {
+      "id": "bois",
+      "icone": "ui/ressources/bois.png",
+      "cibles": {
+        "ressources": [
+          "bois"
+        ]
+      },
+      "nom": "Bois"
+    },
+    {
+      "id": "cueillette",
+      "icone": "ui/ressources/baies.png",
+      "cibles": {
+        "actions": [
+          "cueillir"
+        ]
+      },
+      "nom": "Cueillette"
+    },
+    {
+      "id": "chasse",
+      "icone": "ui/ressources/lance.png",
+      "cibles": {
+        "actions": [
+          "chasser"
+        ]
+      },
+      "nom": "Chasse"
+    },
+    {
+      "id": "pierres",
+      "icone": "ui/ressources/silex.png",
+      "cibles": {
+        "actions": [
+          "ramasser"
+        ],
+        "ressources": [
+          "silex",
+          "pierre",
+          "argile",
+          "ocre",
+          "sable"
+        ]
+      },
+      "nom": "Pierres et argile"
+    },
+    {
+      "id": "batir",
+      "icone": "ui/ressources/percuteur.png",
+      "cibles": {
+        "ids": [
+          "chantier"
+        ]
+      },
+      "nom": "Bâtir"
+    },
+    {
+      "id": "cuisine",
+      "icone": "ui/ressources/viande_cuite.png",
+      "cibles": {
+        "poste": "cuisine"
+      },
+      "nom": "Cuisine"
+    },
+    {
+      "id": "artisan",
+      "icone": "ui/ressources/cuir.png",
+      "cibles": {
+        "poste": "artisan"
+      },
+      "nom": "Artisanat"
+    },
+    {
+      "id": "cultiver",
+      "icone": "ui/ressources/cereales.png",
+      "cibles": {
+        "poste": "cultiver"
+      },
+      "nom": "Cultiver"
+    }
+  ],
+  "travail": {
+    "rayon_px": 360,
+    "charge": 4,
+    "pause_s": [
+      0.6,
+      1.6
+    ],
+    "rayon_errance_px": 56,
+    "suite_ecart_px": 18,
+    "boire_sous": 45,
+    "chercher_eau_px": 400
+  },
+  "rencontres": {
+    "objet": "etranger",
+    "distance_depart_px": [
+      180,
+      260
+    ]
+  },
+  "evenements": [
+    "manque_logement",
+    "nourriture_perdue",
+    "eau_lointaine",
+    "tribu_nombreuse",
+    "chantier_pose"
+  ],
+  "note_evenements": "Événements émis par scripts/camp.gd et Etat (bilan du jour) : ils éclairent des savoirs du camp."
+}

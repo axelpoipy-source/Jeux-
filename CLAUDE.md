@@ -4,7 +4,7 @@ Contexte et conventions pour Claude Code. À lire en entier avant toute modifica
 
 ## 1. Le projet en bref
 
-- Jeu de gestion 2D pixel art, vue de côté, où une civilisation évolue de la préhistoire à l'ère futuriste.
+- Jeu de gestion 2D pixel art, carte vue de dessus (vue 3/4, façon Don't Starve ; décision d'Axel du 18/12, la vue de côté est retirée du jeu), où une civilisation évolue de la préhistoire à l'ère futuriste.
 - Moteur : Godot 4. Cibles : PC (Steam, itch.io), Android (Play Store), export navigateur pour les démos. Objectif : un jeu commercialisable.
 - Contrôles : tout se joue au pointeur (toucher ou souris : toucher un objet y envoie le personnage et déclenche l'action), le clavier est un raccourci sur PC. L'interface reste lisible sur un téléphone en paysage.
 - Temps réel avec pause. Survie exigeante : la colonie peut être anéantie, défaite façon roguelite (repartir de zéro).
@@ -55,7 +55,8 @@ tests/           # scripts de validation du seed et des données
 ## 5. Règles de monde et de génération
 
 - Tout ce qui est généré découle du seed. Aucun appel à l'aléatoire sans graine enregistrée : utiliser un RNG dérivé du seed, jamais `randf()` nu.
-- Le monde latéral est composé de segments de fonds assemblés aléatoirement avec liaisons cohérentes (bords compatibles ou brume masquant la jointure), par-dessus lesquels la bande de sol suit une carte de hauteur par biome : plat en plaine, ondulé sur 3 à 5 segments pour les collines, raide avec cols pour les montagnes.
+- Le monde est une carte vue de dessus, générée par morceaux autour du personnage (`scenes/carte.tscn`, `scripts/carte.gd`, `scripts/generateur_carte.gd`, réglages `data/carte/generation.json`) : terrains et biomes par bruits de température et d'humidité, rivières à gué, grands fleuves, lacs et mer, peuplement par biome.
+- L'ancien moteur latéral (`partie.tscn`, `monde.gd`, `generateur_monde.gd`, segments de fonds) n'est plus joué : `partie_carte.gd` hérite encore de `partie.gd`, et des tests s'en servent pour vérifier la logique commune (recettes, inventaire, savoirs). Ne plus y ajouter de contenu visible ; l'élaguer progressivement (voir `docs/dette.md`).
 - Le bruit de terrain utilise FastNoiseLite, paramétré par le seed.
 - Un script dans `tests/` valide chaque seed : accessibilité du gué, présence des lieux clés, respect des distances entre lieux clés.
 
@@ -67,6 +68,7 @@ tests/           # scripts de validation du seed et des données
 - Animations en trois niveaux de vie : statique, boucle légère (2-3 frames), animé à états déclenchés par le jeu (idle, marche, fuite, action).
 - Le monde réactif : chaque événement et chaque technologie maîtrisée laisse une trace persistante (prop ou tuile altérée avec durée de vie, fondu à l'effacement). Un seul système générique gère traces, props et fondus.
 - Les nouveaux assets passent la validation visuelle (grille stricte, palette de l'âge, fond transparent) avant intégration.
+- **Règle d'Axel (18/12) : toutes les fenêtres sont ornementées et agréables à lire et à regarder.** Aucune fenêtre nue ni contour noir sec. Une fenêtre passe par `Hud._ouvrir` (cadre de cuir orné du thème) et titre avec `_titre` (centré, frise) ; les textes passent par `_ligne` / `_encre` pour que l'habillage puisse corriger une teinte peu lisible. Une fenêtre à part (atelier, arbre, livre, sac) a son propre habillage, aussi orné. L'habillage change à chaque âge : il est déclaré dans `data/technologies/branches.json`, `ages[].interface` (fenêtres : `outils/assets_fenetres.py` ; arbre : `outils/assets_arbre.py`). Vérifier par `tests/capture_fenetres.gd` (captures de toutes les fenêtres) avant de livrer.
 
 ## 7. Interdits
 
@@ -83,3 +85,16 @@ tests/           # scripts de validation du seed et des données
 - Travailler par petites modifications testables, commiter avec des messages décrivant l'effet de jeu.
 - Après chaque livraison, indiquer : ce qui est jouable, ce qui reste approximatif, les décisions à prendre.
 - Consigner toute approximation volontaire dans `docs/dette.md` plutôt que de la laisser invisible.
+
+## 9. Notes de mises à jour (onglet discret en jeu)
+
+Le joueur voit un résumé de chaque mise à jour sous « Nouveautés », dans le panneau Réglages (roue de pierre en haut à droite ; pastille verte sur la roue tant que la dernière n'a pas été lue). **À chaque publication (build web ou zip), le fil qui publie ajoute une entrée** :
+
+1. Dans `data/mises_a_jour.json`, ajouter une entrée **en tête** de `mises_a_jour` : `id` unique et croissant (`AAAA-MM-JJ` + lettre, ex. `2026-12-18c`), `date` lisible (« 18 décembre, soir »), `notes`.
+2. Chaque note : une phrase courte pour un joueur (≤ 120 signes, tutoiement, effet de jeu, pas de jargon ni de nom de fichier), et une `icone` (chemin sous `assets/`). Réutiliser une icône existante (`ui/icone_camp.png`, `ui/ressources/*.png`…) ; sinon en dessiner une dans `outils/assets_mises_a_jour.py` (20x20 px fins, palette de l'âge) et relancer ce script.
+3. Trois à cinq notes par entrée, les plus visibles d'abord ; ne pas réécrire les anciennes entrées.
+4. Vérifier : `godot --headless --path . -s tests/test_mises_a_jour.gd` (inclus dans `tests/lancer_tests.sh`).
+
+## 10. Réglages et options
+
+En haut à droite, peu de boutons (demande d'Axel) : tout réglage va dans le panneau « Réglages » (roue de pierre, `hud._remplir_menu`), en tuiles d'icônes (`outils/assets_reglages.py`), jamais en nouveau bouton de la barre. Les curseurs de volume sont déclarés dans `data/reglages.json` (id, icône, bus audio, valeur par défaut) ; la valeur du joueur est gardée par `Etat.volume()` / `Etat.regler_volume()` (`user://reglages.json`) et `Etat.appliquer_volumes()` règle les bus qui existent (à rappeler après avoir créé les bus).

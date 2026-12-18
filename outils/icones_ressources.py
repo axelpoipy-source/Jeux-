@@ -155,6 +155,14 @@ def harpon(t):
     t.ligne((11, 9), (13, 11), "sable_3")
 
 
+def pagaie(t):
+    """Pagaie taillée d'une pièce : manche à pommeau, pale en feuille de saule."""
+    t.membre((4, 3), (12, 12), 1, 1, "terre_3")
+    t.px(3, 2, "terre_4")
+    t.poly([(11, 9), (16, 11), (19, 17), (18, 19), (12, 16), (9, 11)], "sable_1")
+    t.ligne((12, 12), (16, 16), "sable_2")
+
+
 def ocre(t):
     t.poly([(4, 12), (8, 6), (14, 5), (17, 10), (14, 16), (7, 16)], "sable_1")
     t.poly([(8, 7), (13, 6), (15, 10), (11, 12)], "sable_2")
@@ -447,7 +455,7 @@ ICONES = {
     "viande_cuite": viande_cuite, "peau": peau, "os": os_, "cuir": cuir,
     "vetement_chaud": vetement_chaud, "vetement_leger": vetement_leger, "fruits": fruits,
     "noix": noix, "champignons": champignons, "poisson_cru": poisson_cru,
-    "poisson_grille": poisson_grille, "coquillages": coquillages, "harpon": harpon, "ocre": ocre,
+    "poisson_grille": poisson_grille, "coquillages": coquillages, "harpon": harpon, "pagaie": pagaie, "ocre": ocre,
     "gravats_ocre": gravats_ocre, "pierre": pierre, "andouiller": andouiller,
     "percuteur": percuteur, "pic_pierre": pic_pierre, "pic_andouiller": pic_andouiller,
     "radeau": radeau, "pirogue": pirogue, "pot": pot, "malachite": malachite, "argile": argile,

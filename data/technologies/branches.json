@@ -35,13 +35,49 @@
       "nom": "Habitat",
       "picto": "ui/branche_habitat.png",
       "couleur": "sable_2"
+    },
+    "agriculture": {
+      "nom": "Agriculture",
+      "picto": "ui/branche_agriculture.png",
+      "couleur": "vegetation_3"
     }
   },
   "ages": [
     {
       "id": "prehistoire",
       "nom": "Préhistoire",
-      "court": "Préhist."
+      "court": "Préhist.",
+      "interface": {
+        "note": "Habillage de l'interface pour cet âge : fenêtres, boutons, infobulles (outils/assets_fenetres.py) et arbre des savoirs (peau blanchie, médaillons d'os : outils/assets_arbre.py). Un âge sans « interface » garde celui de l'âge précédent.",
+        "fenetre_panneau": "ui/fenetre_panneau.png",
+        "fenetre_marge": 28,
+        "fenetre_frise": "ui/fenetre_frise.png",
+        "fenetre_bouton": "ui/fenetre_bouton.png",
+        "fenetre_bouton_presse": "ui/fenetre_bouton_presse.png",
+        "fenetre_bulle": "ui/fenetre_bulle.png",
+        "titre": "sable_3",
+        "ombre_texte": "brun_1",
+        "encres": {"ciel_2": "sable_2", "ciel_3": "terre_4"},
+        "arbre_fond": "ui/atelier_terre.png",
+        "arbre_peau": "ui/arbre_peau.png",
+        "arbre_peau_marge": 20,
+        "arbre_cadre": "ui/atelier_cadre.png",
+        "arbre_medaillon": "ui/arbre_medaillon.png",
+        "arbre_motifs": [
+          {"image": "ui/arbre_motif_main.png", "coin": [0, 1]},
+          {"image": "ui/arbre_motif_aurochs.png", "coin": [1, 1]}
+        ],
+        "encre": "brun_2",
+        "encre_pale": "terre_2",
+        "manque": "fruit_1",
+        "trait": "roux_4",
+        "trait_ombre": "terre_2",
+        "ligature": "sable_1",
+        "esquisse": "gris_3",
+        "creux": "roux_2",
+        "lueur": "ciel_4",
+        "progression": "vegetation_2"
+      }
     },
     {
       "id": "antiquite",
@@ -73,5 +109,15 @@
       "court": "Futur",
       "entree": "Fusée orbitale réutilisable"
     }
-  ]
+  ],
+  "epoques": {
+    "note": "Règle « on ne brûle pas les étapes » (exigence d'Axel, docs/gdd.md « Chronologie réelle ») : chaque savoir appartient à l'époque de sa date (il_y_a_ans, de la plus ancienne à la plus récente) ; il ne peut passer en apprentissage que si l'époque précédente est maîtrisée à la part « part_requise » (savoirs maîtrisés / savoirs de l'époque). Les prérequis restent la logique fine à l'intérieur d'une époque.",
+    "part_requise": 0.5,
+    "liste": [
+      {"id": "paleolithique_inferieur", "nom": "Paléolithique inférieur", "depuis_ans": 3000000},
+      {"id": "paleolithique_moyen", "nom": "Paléolithique moyen", "depuis_ans": 300000},
+      {"id": "paleolithique_superieur", "nom": "Paléolithique supérieur", "depuis_ans": 50000},
+      {"id": "neolithique", "nom": "Néolithique", "depuis_ans": 12000}
+    ]
+  }
 }

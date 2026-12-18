@@ -58,6 +58,28 @@ def litiere_herbes():
     return A.finir(t, ombre=False)
 
 
+def lit_feuilles():
+    """Lit de feuilles vu de la carte (3/4) : bourrelet de branchages, couche de feuilles mêlées
+    d'herbes, creux un peu plus sombre où l'on s'allonge."""
+    t, rng = _toile(30, 14), np.random.RandomState(23)
+    bord = A.ellipse(t, 15, 8, 14, 5.6)
+    A.modele(t, bord, ["brun_2", "terre_1", "terre_2", "terre_3"], 29, .3)
+    for i in range(14):                                   # bouts de branches qui dépassent
+        a = rng.uniform(0, 2 * math.pi)
+        x0, y0 = 15 + math.cos(a) * 12.5, 8 + math.sin(a) * 5
+        x1, y1 = 15 + math.cos(a) * 14.5, 8 + math.sin(a) * 6.2
+        t.peindre(A.trait(t, [(x0, y0), (x1, y1)], 1), "terre_2" if i % 2 else "brun_2")
+    lit = A.ellipse(t, 15, 7.6, 12, 4.4)
+    A.modele(t, lit, ["vegetation_1", "vegetation_2", "roux_3", "vegetation_3"], 31, .35)
+    for i in range(40):                                   # feuilles posées en tous sens
+        cx, cy = rng.uniform(4, 26), rng.uniform(4, 11.5)
+        f = A.ellipse(t, cx, cy, rng.uniform(1.2, 1.9), rng.uniform(.6, 1.0)) & lit
+        t.peindre(f, ["vegetation_2", "roux_2", "vegetation_3", "roux_4", "sable_2", "vegetation_4"][i % 6])
+    creux = A.ellipse(t, 15.5, 8, 7, 2.4)
+    A.modele(t, creux, ["vegetation_1", "roux_2", "vegetation_2"], 37, .3)
+    return A.finir(t, ombre=False)
+
+
 def flute_os():
     t, rng = _toile(20, 12), np.random.RandomState(13)
     pierre = A.galet(t, rng, 10, 9, 9, 2.8, .1, 10)
@@ -80,9 +102,9 @@ def statuette():
 
 
 def main():
-    for nom, f in (("feuilles_mortes", feuilles_mortes), ("sable_sol", sable_sol), ("litiere_herbes", litiere_herbes), ("flute_os", flute_os), ("statuette", statuette)):
+    for nom, f in (("feuilles_mortes", feuilles_mortes), ("sable_sol", sable_sol), ("litiere_herbes", litiere_herbes), ("lit_feuilles", lit_feuilles), ("flute_os", flute_os), ("statuette", statuette)):
         f().image().save(os.path.join(RACINE, "assets/sprites/%s.png" % nom))
-    print("5 sprites")
+    print("6 sprites")
 
 
 if __name__ == "__main__":

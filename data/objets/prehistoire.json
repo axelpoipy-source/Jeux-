@@ -100,7 +100,8 @@
           "vitesse_fuite_px_s": 75,
           "cache_s": 12,
           "terrier": "props/terrier.png"
-        }
+        },
+        "solitaire": true
       },
       "action": "chasser",
       "libelle_action": "Chasser le lapin (approche doucement)",
@@ -160,6 +161,13 @@
           "fuite_px": 56,
           "vitesse_fuite_px_s": 80,
           "distance_fuite": 2.5
+        },
+        "troupeau": {
+          "taille": [
+            3,
+            8
+          ],
+          "ecart_px": 18
         }
       },
       "action": "chasser",
@@ -222,6 +230,13 @@
           "fuite_px": 36,
           "vitesse_fuite_px_s": 55,
           "distance_fuite": 2.5
+        },
+        "troupeau": {
+          "taille": [
+            4,
+            9
+          ],
+          "ecart_px": 18
         }
       },
       "action": "chasser",
@@ -284,6 +299,13 @@
           "fuite_px": 64,
           "vitesse_fuite_px_s": 105,
           "distance_fuite": 2.5
+        },
+        "troupeau": {
+          "taille": [
+            5,
+            12
+          ],
+          "ecart_px": 18
         }
       },
       "action": "chasser",
@@ -346,6 +368,13 @@
           "fuite_px": 60,
           "vitesse_fuite_px_s": 95,
           "distance_fuite": 2.5
+        },
+        "troupeau": {
+          "taille": [
+            3,
+            6
+          ],
+          "ecart_px": 18
         }
       },
       "action": "chasser",
@@ -408,6 +437,13 @@
           "fuite_px": 60,
           "vitesse_fuite_px_s": 95,
           "distance_fuite": 2.5
+        },
+        "troupeau": {
+          "taille": [
+            2,
+            4
+          ],
+          "ecart_px": 18
         }
       },
       "action": "chasser",
@@ -470,6 +506,13 @@
           "fuite_px": 70,
           "vitesse_fuite_px_s": 110,
           "distance_fuite": 2.5
+        },
+        "troupeau": {
+          "taille": [
+            5,
+            12
+          ],
+          "ecart_px": 18
         }
       },
       "action": "chasser",
@@ -532,6 +575,13 @@
           "fuite_px": 30,
           "vitesse_fuite_px_s": 70,
           "distance_fuite": 2.5
+        },
+        "troupeau": {
+          "taille": [
+            3,
+            6
+          ],
+          "ecart_px": 18
         }
       },
       "action": "chasser",
@@ -595,7 +645,8 @@
           "vitesse_fuite_px_s": 60,
           "cache_s": 12,
           "terrier": "props/terrier.png"
-        }
+        },
+        "solitaire": true
       },
       "action": "chasser",
       "libelle_action": "Chasser la marmotte (elle siffle et file au terrier)",
@@ -657,7 +708,8 @@
           "vitesse_fuite_px_s": 85,
           "cache_s": 12,
           "terrier": "props/terrier.png"
-        }
+        },
+        "solitaire": true
       },
       "action": "chasser",
       "libelle_action": "Chasser le lièvre (approche doucement)",
@@ -706,7 +758,7 @@
     },
     {
       "id": "feu_camp",
-      "nom": "feu de camp",
+      "nom": "foyer de feu",
       "plan": "jeu",
       "sprite": {
         "feuille": "sprites/feu_camp.png",
@@ -805,6 +857,280 @@
       }
     },
     {
+      "id": "nomade_homme",
+      "nom": "nomade",
+      "plan": "jeu",
+      "categorie": "nomade",
+      "sprite": {
+        "feuille": "sprites/humain_b.png",
+        "cadre": [
+          32,
+          32
+        ],
+        "animations": {
+          "idle": {
+            "ligne": 0,
+            "frames": 6,
+            "fps": 4
+          },
+          "marche": {
+            "ligne": 1,
+            "frames": 8,
+            "fps": 14
+          },
+          "action": {
+            "ligne": 2,
+            "frames": 6,
+            "fps": 10
+          }
+        }
+      },
+      "comportement": {
+        "vitesse_px_s": 9,
+        "rayon_px": 240,
+        "pause_s": [
+          4.0,
+          9.0
+        ],
+        "nomade": true,
+        "troupeau": {
+          "ecart_px": 14
+        },
+        "curieux": {
+          "arret_px": 70
+        }
+      },
+      "action": "rencontrer",
+      "libelle_action": "Aller à la rencontre des nomades",
+      "duree_usage": 2.0,
+      "recrue": true,
+      "variante_recrue": 1,
+      "evenement": "rencontre",
+      "epuisement": {
+        "apres_usages": 1
+      },
+      "note": "Petit groupe de nomades qui erre sur la carte vue de dessus (rare : data/carte/generation.json « rencontres »). Aborder un adulte peut le faire rejoindre la tribu (data/population.json « rencontre »)."
+    },
+    {
+      "id": "nomade_femme",
+      "nom": "nomade",
+      "plan": "jeu",
+      "categorie": "nomade",
+      "sprite": {
+        "feuille": "sprites/humain_c.png",
+        "cadre": [
+          32,
+          32
+        ],
+        "animations": {
+          "idle": {
+            "ligne": 0,
+            "frames": 6,
+            "fps": 4
+          },
+          "marche": {
+            "ligne": 1,
+            "frames": 8,
+            "fps": 14
+          },
+          "action": {
+            "ligne": 2,
+            "frames": 6,
+            "fps": 10
+          }
+        }
+      },
+      "comportement": {
+        "vitesse_px_s": 9,
+        "rayon_px": 240,
+        "pause_s": [
+          4.0,
+          9.0
+        ],
+        "nomade": true,
+        "troupeau": {
+          "ecart_px": 14
+        },
+        "curieux": {
+          "arret_px": 70
+        }
+      },
+      "action": "rencontrer",
+      "libelle_action": "Aller à la rencontre des nomades",
+      "duree_usage": 2.0,
+      "recrue": true,
+      "variante_recrue": 2,
+      "evenement": "rencontre",
+      "epuisement": {
+        "apres_usages": 1
+      },
+      "note": "Petit groupe de nomades qui erre sur la carte vue de dessus (rare : data/carte/generation.json « rencontres »). Aborder un adulte peut le faire rejoindre la tribu (data/population.json « rencontre »)."
+    },
+    {
+      "id": "nomade_enfant",
+      "nom": "enfant nomade",
+      "plan": "decor",
+      "categorie": "nomade",
+      "sprite": {
+        "feuille": "sprites/enfant.png",
+        "cadre": [
+          32,
+          32
+        ],
+        "animations": {
+          "idle": {
+            "ligne": 0,
+            "frames": 6,
+            "fps": 4
+          },
+          "marche": {
+            "ligne": 1,
+            "frames": 8,
+            "fps": 14
+          },
+          "action": {
+            "ligne": 2,
+            "frames": 6,
+            "fps": 10
+          }
+        }
+      },
+      "comportement": {
+        "vitesse_px_s": 9,
+        "rayon_px": 240,
+        "pause_s": [
+          4.0,
+          9.0
+        ],
+        "nomade": true,
+        "troupeau": {
+          "ecart_px": 14
+        },
+        "curieux": {
+          "arret_px": 70
+        }
+      },
+      "note": "Petit groupe de nomades qui erre sur la carte vue de dessus (rare : data/carte/generation.json « rencontres »). Aborder un adulte peut le faire rejoindre la tribu (data/population.json « rencontre »)."
+    },
+    {
+      "id": "campement_abandonne_1",
+      "nom": "campement abandonné",
+      "plan": "jeu",
+      "categorie": "campement_abandonne",
+      "sprite": {
+        "feuille": "sprites/campement_abandonne_1.png",
+        "cadre": [
+          64,
+          40
+        ],
+        "animations": {
+          "statique": {
+            "ligne": 0,
+            "frames": 1,
+            "fps": 1
+          },
+          "fouille": {
+            "ligne": 1,
+            "frames": 1,
+            "fps": 1
+          }
+        }
+      },
+      "action": "fouiller",
+      "libelle_action": "Fouiller le campement abandonné",
+      "duree_usage": 3.0,
+      "ressource": {
+        "silex": 2,
+        "os": 2,
+        "peau": 1
+      },
+      "evenement": "campement_abandonne",
+      "epuisement": {
+        "apres_usages": 1,
+        "animation_epuise": "fouille"
+      },
+      "note": "Campement de nomades passés par là : foyer froid, abri effondré, os de repas, ballot oublié. Rare (data/carte/generation.json « rencontres »). Une fois fouillé, il reste sur la carte (image du ballot vidé)."
+    },
+    {
+      "id": "campement_abandonne_2",
+      "nom": "campement abandonné",
+      "plan": "jeu",
+      "categorie": "campement_abandonne",
+      "sprite": {
+        "feuille": "sprites/campement_abandonne_2.png",
+        "cadre": [
+          64,
+          40
+        ],
+        "animations": {
+          "statique": {
+            "ligne": 0,
+            "frames": 1,
+            "fps": 1
+          },
+          "fouille": {
+            "ligne": 1,
+            "frames": 1,
+            "fps": 1
+          }
+        }
+      },
+      "action": "fouiller",
+      "libelle_action": "Fouiller le campement abandonné",
+      "duree_usage": 3.0,
+      "ressource": {
+        "silex": 1,
+        "os": 3,
+        "bois": 2
+      },
+      "evenement": "campement_abandonne",
+      "epuisement": {
+        "apres_usages": 1,
+        "animation_epuise": "fouille"
+      },
+      "note": "Campement de nomades passés par là : foyer froid, abri effondré, os de repas, ballot oublié. Rare (data/carte/generation.json « rencontres »). Une fois fouillé, il reste sur la carte (image du ballot vidé)."
+    },
+    {
+      "id": "campement_abandonne_3",
+      "nom": "campement abandonné",
+      "plan": "jeu",
+      "categorie": "campement_abandonne",
+      "sprite": {
+        "feuille": "sprites/campement_abandonne_3.png",
+        "cadre": [
+          64,
+          40
+        ],
+        "animations": {
+          "statique": {
+            "ligne": 0,
+            "frames": 1,
+            "fps": 1
+          },
+          "fouille": {
+            "ligne": 1,
+            "frames": 1,
+            "fps": 1
+          }
+        }
+      },
+      "action": "fouiller",
+      "libelle_action": "Fouiller le campement abandonné",
+      "duree_usage": 3.0,
+      "ressource": {
+        "eclat": 2,
+        "os": 1,
+        "peau": 1,
+        "cordelette": 1
+      },
+      "evenement": "campement_abandonne",
+      "epuisement": {
+        "apres_usages": 1,
+        "animation_epuise": "fouille"
+      },
+      "note": "Campement de nomades passés par là : foyer froid, abri effondré, os de repas, ballot oublié. Rare (data/carte/generation.json « rencontres »). Une fois fouillé, il reste sur la carte (image du ballot vidé)."
+    },
+    {
       "id": "os_blanchi",
       "nom": "os blanchi",
       "plan": "decor",
@@ -822,6 +1148,100 @@
           }
         }
       }
+    },
+    {
+      "id": "carcasse_aurochs",
+      "nom": "carcasse d'aurochs",
+      "plan": "jeu",
+      "categorie": "carcasse",
+      "sprite": {
+        "feuille": "sprites/carte/carcasse_aurochs.png",
+        "cadre": [
+          48,
+          22
+        ],
+        "animations": {
+          "statique": {
+            "ligne": 0,
+            "frames": 1,
+            "fps": 1
+          }
+        }
+      },
+      "action": "ramasser",
+      "libelle_action": "Récupérer les os",
+      "duree_usage": 1.5,
+      "ressource": {
+        "os": 3
+      },
+      "evenement": "os_ramasse",
+      "epuisement": {
+        "apres_usages": 1
+      },
+      "note": "Carcasse d'une bête morte depuis longtemps (demande d'Axel du 18/12 : les os au sol sont des carcasses). On en récupère les os (et le bois du cerf)."
+    },
+    {
+      "id": "carcasse_cerf",
+      "nom": "carcasse de cerf",
+      "plan": "jeu",
+      "categorie": "carcasse",
+      "sprite": {
+        "feuille": "sprites/carte/carcasse_cerf.png",
+        "cadre": [
+          44,
+          24
+        ],
+        "animations": {
+          "statique": {
+            "ligne": 0,
+            "frames": 1,
+            "fps": 1
+          }
+        }
+      },
+      "action": "ramasser",
+      "libelle_action": "Récupérer les os",
+      "duree_usage": 1.5,
+      "ressource": {
+        "os": 2,
+        "andouiller": 1
+      },
+      "evenement": "os_ramasse",
+      "epuisement": {
+        "apres_usages": 1
+      },
+      "note": "Carcasse d'une bête morte depuis longtemps (demande d'Axel du 18/12 : les os au sol sont des carcasses). On en récupère les os (et le bois du cerf)."
+    },
+    {
+      "id": "carcasse_cheval",
+      "nom": "carcasse de cheval",
+      "plan": "jeu",
+      "categorie": "carcasse",
+      "sprite": {
+        "feuille": "sprites/carte/carcasse_cheval.png",
+        "cadre": [
+          46,
+          20
+        ],
+        "animations": {
+          "statique": {
+            "ligne": 0,
+            "frames": 1,
+            "fps": 1
+          }
+        }
+      },
+      "action": "ramasser",
+      "libelle_action": "Récupérer les os",
+      "duree_usage": 1.5,
+      "ressource": {
+        "os": 3
+      },
+      "evenement": "os_ramasse",
+      "epuisement": {
+        "apres_usages": 1
+      },
+      "note": "Carcasse d'une bête morte depuis longtemps (demande d'Axel du 18/12 : les os au sol sont des carcasses). On en récupère les os (et le bois du cerf)."
     },
     {
       "id": "cadrage_herbes",
@@ -1737,6 +2157,13 @@
           "fuite_px": 70,
           "vitesse_fuite_px_s": 95,
           "distance_fuite": 2.5
+        },
+        "troupeau": {
+          "taille": [
+            6,
+            14
+          ],
+          "ecart_px": 18
         }
       },
       "action": "chasser",
@@ -1799,6 +2226,13 @@
           "fuite_px": 50,
           "vitesse_fuite_px_s": 45,
           "distance_fuite": 2.5
+        },
+        "troupeau": {
+          "taille": [
+            3,
+            7
+          ],
+          "ecart_px": 18
         }
       },
       "action": "chasser",
@@ -1861,6 +2295,13 @@
           "fuite_px": 40,
           "vitesse_fuite_px_s": 60,
           "distance_fuite": 2.5
+        },
+        "troupeau": {
+          "taille": [
+            6,
+            14
+          ],
+          "ecart_px": 18
         }
       },
       "action": "chasser",
@@ -2393,6 +2834,31 @@
               "pointe": "pierre_2"
             }
           }
+        },
+        "miner_percuteur": {
+          "ligne": 9,
+          "frames": 8,
+          "fps": 10
+        },
+        "miner_pic_pierre": {
+          "ligne": 13,
+          "frames": 8,
+          "fps": 10
+        },
+        "miner_pic_andouiller": {
+          "ligne": 14,
+          "frames": 8,
+          "fps": 10
+        },
+        "ramer": {
+          "ligne": 15,
+          "frames": 8,
+          "fps": 9
+        },
+        "ramer_repos": {
+          "ligne": 15,
+          "frames": 1,
+          "fps": 1
         }
       }
     },
@@ -2414,6 +2880,13 @@
       "tailler": "tailler",
       "boire": "boire",
       "recette": "tailler",
+      "dormir": "dormir",
+      "lit_feuilles": "dormir",
+      "litiere_herbes": "dormir",
+      "couche_feuilles": "dormir",
+      "couche_peaux": "dormir",
+      "hutte_herbes": "dormir",
+      "hutte_mammouth": "dormir",
       "_repli": {
         "lancer": "chasser"
       }
@@ -2423,7 +2896,8 @@
       "facteur_vitesse": 1.9,
       "fatigue": {
         "eau": 2.5,
-        "nourriture": 2.0
+        "nourriture": 2.0,
+        "sommeil": 1.5
       }
     }
   }

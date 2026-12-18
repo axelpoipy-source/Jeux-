@@ -32,6 +32,10 @@
         {
           "categorie": "arbre",
           "poids": 3
+        },
+        {
+          "poids": 1,
+          "categorie": "carcasse"
         }
       ],
       "chance": 0.6
@@ -63,6 +67,10 @@
         {
           "categorie": "arbre",
           "poids": 3
+        },
+        {
+          "poids": 1,
+          "categorie": "carcasse"
         }
       ],
       "chance": 0.6
@@ -197,6 +205,10 @@
         {
           "categorie": "arbre",
           "poids": 2
+        },
+        {
+          "poids": 1,
+          "categorie": "carcasse"
         }
       ]
     },
@@ -858,8 +870,7 @@
     {
       "biomes": [
         "plaine",
-        "collines",
-        "montagne"
+        "collines"
       ],
       "type": "sol",
       "tag": "interactif",
@@ -878,7 +889,32 @@
           "poids": 1
         }
       ],
-      "commentaire": "Prédateurs des espaces ouverts. Le feu les tient à distance.",
+      "commentaire": "Prédateurs des espaces ouverts : loup, et lion des cavernes des steppes froides. Le feu les tient à distance.",
+      "distance_camp_min_px": 720,
+      "chance": 0.35
+    },
+    {
+      "biomes": [
+        "montagne"
+      ],
+      "type": "sol",
+      "tag": "interactif",
+      "grappe": [
+        0,
+        1
+      ],
+      "etalement_px": 60,
+      "objets": [
+        {
+          "id": "ours",
+          "poids": 2
+        },
+        {
+          "id": "loup",
+          "poids": 1
+        }
+      ],
+      "commentaire": "Prédateurs des montagnes : l'ours des cavernes hiverne dans les grottes, le loup suit les hardes.",
       "distance_camp_min_px": 720,
       "chance": 0.35
     },
@@ -996,6 +1032,10 @@
         {
           "categorie": "fruitier",
           "poids": 1
+        },
+        {
+          "poids": 1,
+          "categorie": "carcasse"
         }
       ],
       "commentaire": "Ressources de base, plantes du biome.",
@@ -1066,6 +1106,10 @@
         {
           "categorie": "baies",
           "poids": 2
+        },
+        {
+          "poids": 1,
+          "categorie": "carcasse"
         }
       ],
       "commentaire": "Ressources de base, plantes du biome.",
@@ -1220,10 +1264,6 @@
       "etalement_px": 60,
       "objets": [
         {
-          "id": "lion_cavernes",
-          "poids": 2
-        },
-        {
           "id": "hyene",
           "poids": 2
         }
@@ -1366,14 +1406,14 @@
       "objets": [
         {
           "id": "loup",
-          "poids": 1
+          "poids": 2
         },
         {
-          "id": "ours",
-          "poids": 1
+          "id": "lion_cavernes",
+          "poids": 2
         }
       ],
-      "commentaire": "Prédateurs du grand froid.",
+      "commentaire": "Prédateurs de la steppe froide : loup et lion des cavernes, grand félin de la steppe à mammouths.",
       "biomes_variantes": [
         "toundra"
       ],

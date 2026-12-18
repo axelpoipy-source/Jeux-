@@ -1,0 +1,535 @@
+extends Node2D
+## Un membre de la tribu sur la carte vue de dessus. Celui que le joueur dirige marche dans les
+## huit directions (clavier, manette) ou vers le point touché ; il contourne l'eau et les éléments
+## solides en glissant le long, et exécute les gestes (ramasser, abattre, boire…).
+## Les autres vivent seuls (demande d'Axel du 18/12) : ils suivent le meneur tant que la tribu n'a
+## pas de feu, flânent autour du camp ensuite, boivent et mangent quand il le faut, et font la tâche
+## qu'on leur a confiée (data/camp.json « taches ») : bois, cueillette, chasse, pierres, bâtir,
+## cuisine, artisanat, culture.
+
+var membre_id := 0
+var carte: Node = null
+var partie: Node = null
+var sprite: AnimatedSprite2D = null
+var vitesse := 56.0
+var portee := 22.0
+var selectionne := true
+var court := false
+var cible := Vector2(NAN, NAN)       # point où l'on marche (NAN : aucun)
+var cible_objet: Node = null
+var _geste_restant := 0.0
+var _geste_fin: Callable
+var _enfant := false
+var _tenue := ""
+var _revoir_tenue := 0.0
+var _marche_cadence := 0.0
+var _marche_fps := 1.0
+var _course_fps := 1.0
+var _course_cadence := 0.0
+var _bloque := 0.0
+var _rng := RandomNumberGenerator.new()
+var _reflexion := 0.0
+var _charge := 0                     # gestes faits depuis le dernier retour au camp
+var _boire_ici := false              # la marche en cours mène au bord de l'eau, pour boire
+var _icone_tache: Texture2D = null
+var _tache_dessinee := ""
+var _suit := false                   # marche derrière le meneur (tribu sans feu)
+var _couche := false                 # allongé pour dormir (voir _coucher)
+var _offset_debout := Vector2.ZERO
+var inaccessibles: Dictionary = {}   # objet -> temps de jeu jusqu'auquel on ne le vise plus (coincé)
+
+
+func configurer(k: Node, p: Node, id: int, pos: Vector2) -> void:
+	carte = k
+	partie = p
+	membre_id = id
+	var perso: Dictionary = Donnees.personnage
+	vitesse = float(perso.get("vitesse_px_s", 56))
+	portee = float(perso.get("portee_action_px", 22))
+	position = pos
+	_rng.seed = hash([Etat.graine, "villageois", id])
+	_reflexion = _rng.randf_range(0.2, 1.0)
+	mettre_a_jour_apparence()
+
+
+## Feuille du membre selon son âge et le vêtement porté (même règle que la vue de côté).
+func mettre_a_jour_apparence() -> void:
+	var m := Etat.membre(membre_id)
+	if m.is_empty():
+		return
+	var enfant := not Etat.est_adulte(m)
+	var tenue := Etat.vetement_porte(m)
+	if sprite != null and enfant == _enfant and tenue == _tenue:
+		return
+	_enfant = enfant
+	_tenue = tenue
+	var pop: Dictionary = Donnees.population
+	var decl: Dictionary = Donnees.personnage["sprite"].duplicate(true)
+	var v: Variant = pop["variante_enfant"] if enfant else pop["variantes"][int(m["variante"]) % pop["variantes"].size()]
+	if v is Dictionary and v.has("tenues"):
+		v = v["tenues"].get(tenue, v["tenues"][""])
+	if v is Dictionary:
+		decl = v.duplicate(true)
+	else:
+		decl["feuille"] = v
+	var m_anim: Dictionary = decl.get("animations", {}).get("marche", {})
+	_marche_fps = float(m_anim.get("fps", 1))
+	_marche_cadence = float(m_anim.get("frames", 1)) / float(m_anim["pas_px"]) if m_anim.has("pas_px") else 0.0
+	var c_anim: Dictionary = decl.get("animations", {}).get("course", {})
+	_course_fps = float(c_anim.get("fps", 1))
+	_course_cadence = float(c_anim.get("frames", 1)) / float(c_anim["pas_px"]) if c_anim.has("pas_px") else 0.0
+	var ancien := sprite
+	sprite = FabriqueSprites.creer(decl)
+	if ancien:
+		sprite.flip_h = ancien.flip_h
+		ancien.queue_free()
+	add_child(sprite)
+	sprite.play(_nom_repos())
+
+
+func peut_travailler() -> bool:
+	var m := Etat.membre(membre_id)
+	return not m.is_empty() and Etat.est_adulte(m)
+
+
+func occupe() -> bool:
+	return _geste_restant > 0.0
+
+
+func annuler() -> void:
+	cible = Vector2(NAN, NAN)
+	cible_objet = null
+	court = false
+
+
+func aller_vers(p: Vector2, en_courant := false) -> void:
+	if occupe():
+		return
+	cible_objet = null
+	cible = p
+	court = en_courant
+
+
+func aller_agir(o: Node, en_courant := false) -> void:
+	if occupe():
+		return
+	cible_objet = o
+	cible = o.position
+	court = en_courant
+
+
+static func anim_geste(def: Dictionary) -> String:
+	if def.has("minage"):
+		# le geste suit l'outil vraiment tenu (galet percuteur, pic de pierre, pic en bois de cerf)
+		var a: String = Minage.outil().get("anim", "")
+		if a != "":
+			return a
+	var g: Dictionary = Donnees.personnage.get("gestes", {})
+	for c in [def.get("id", ""), def.get("categorie", ""), def.get("action", "")]:
+		if g.has(c):
+			return g[c]
+	return "action"
+
+
+## Geste de duree secondes ; fin est appelé à la fin. vers : point regardé.
+func geste(duree: float, fin: Callable, vers = null, anim := "action") -> void:
+	annuler()
+	_lever()
+	_geste_restant = maxf(0.05, duree)
+	_geste_fin = fin
+	if anim == "dormir" and not sprite.sprite_frames.has_animation("dormir"):
+		_coucher(vers)
+		return
+	if vers is Vector2 and absf(vers.x - position.x) > 1.0:
+		sprite.flip_h = vers.x < position.x
+	if not sprite.sprite_frames.has_animation(anim):
+		anim = Donnees.personnage.get("gestes", {}).get("_repli", {}).get(anim, "action")
+	if not sprite.sprite_frames.has_animation(anim):
+		anim = "action"
+	sprite.speed_scale = 1.0
+	sprite.play(anim)
+
+
+## Dormir : sans dessin « allongé » dans sa feuille, le personnage se couche sur le côté, sur le lit
+## (vers) s'il y en a un, sinon là où il est ; il reste immobile jusqu'au réveil.
+func _coucher(vers) -> void:
+	if vers is Vector2:
+		position = vers + Vector2(0, 1)       # un rien devant le lit pour être dessiné par-dessus
+	_couche = true
+	sprite.play(_nom_repos())
+	sprite.speed_scale = 0.0
+	sprite.rotation = -PI / 2.0              # pieds à droite, tête à gauche
+	# décalage dans le repère de l'image tournée : le corps se pose au milieu du lit
+	# (sprite.position appartient au réglage « dans l'eau », on n'y touche pas)
+	_offset_debout = sprite.offset
+	sprite.offset += Vector2(6, 10)
+
+
+func _lever() -> void:
+	if not _couche:
+		return
+	_couche = false
+	sprite.rotation = 0.0
+	sprite.offset = _offset_debout
+	sprite.speed_scale = 1.0
+
+
+func _process(delta: float) -> void:
+	if sprite == null:
+		return
+	_revoir_tenue -= delta
+	if _revoir_tenue <= 0.0:
+		_revoir_tenue = 1.0
+		mettre_a_jour_apparence()
+		_maj_icone_tache()
+	if occupe():
+		_geste_restant -= delta
+		if _geste_restant <= 0.0:
+			_geste_restant = 0.0
+			_lever()
+			sprite.play(_nom_repos())
+			var f := _geste_fin
+			_geste_fin = Callable()
+			if f.is_valid():
+				f.call()
+		return
+	if selectionne:
+		if _commandes(delta):
+			return
+	elif partie and partie.feu_tribu() == null and not _boire_ici and (is_nan(cible.x) or _suit) \
+			and (tache() == "libre" or not peut_travailler()):
+		# sans feu de tribu, on marche en file derrière le meneur ; les besoins passent avant
+		_reflexion -= delta
+		if _reflexion <= 0.0:
+			_reflexion = 1.0
+			_suit = false
+			cible = Vector2(NAN, NAN)
+			_decider()
+			if not is_nan(cible.x) or occupe():
+				return
+		_suivre_meneur(delta)
+		return
+	elif is_nan(cible.x):
+		_reflexion -= delta
+		if _reflexion <= 0.0:
+			var pause: Array = Donnees.camp.get("travail", {}).get("pause_s", [0.6, 1.6])
+			_reflexion = _rng.randf_range(float(pause[0]), float(pause[1]))
+			_decider()
+	_vers_la_cible(delta)
+
+
+## Clavier et manette du membre dirigé. Renvoie vrai si l'image est prise.
+func _commandes(delta: float) -> bool:
+	# clavier : huit directions
+	var dir := Vector2.ZERO
+	if InputMap.has_action("haut"):
+		dir = Input.get_vector("gauche", "droite", "haut", "bas")
+	if dir != Vector2.ZERO:
+		annuler()
+		court = InputMap.has_action("courir") and Input.is_action_pressed("courir")
+		_marcher(dir.normalized(), delta)
+		return true
+	# manette virtuelle (téléphone) : la poussée règle l'allure, au bord on court
+	var j: Control = partie.joystick if partie and "joystick" in partie else null
+	if j and j.direction != Vector2.ZERO:
+		annuler()
+		var f: float = j.direction.length()
+		court = f >= float(Donnees.joystick.get("course_au_dela", 0.92))
+		_marcher(j.direction.normalized(), delta, INF, 1.0 if court else clampf(f / 0.9, 0.35, 1.0))
+		return true
+	return false
+
+
+## Marche vers la cible (point ou objet), et action à l'arrivée.
+func _vers_la_cible(delta: float) -> void:
+	if cible_objet != null and (not is_instance_valid(cible_objet) or not cible_objet.est_interactif()):
+		annuler()
+	if not is_nan(cible.x):
+		if cible_objet != null:
+			cible = cible_objet.position
+			var arret: float = maxf(portee, cible_objet.portee()) * 0.8 + cible_objet.rayon_solide + 2.0
+			if position.distance_to(cible) <= arret:
+				var o := cible_objet
+				annuler()
+				sprite.play(_nom_repos())
+				_agir(o)
+				return
+		var vers := cible - position
+		if vers.length() < 1.5:
+			annuler()
+			sprite.play(_nom_repos())
+			_arrive()
+			return
+		var avant := position
+		_marcher(vers.normalized(), delta, vers.length())
+		# coincé contre un obstacle : on agit si l'objet est assez près, sinon on renonce
+		if position.distance_to(avant) < 0.05:
+			_bloque += delta
+			if _bloque > 0.3:
+				_bloque = 0.0
+				var o := cible_objet
+				annuler()
+				sprite.play(_nom_repos())
+				if o and position.distance_to(o.position) <= maxf(portee, o.portee()) + o.rayon_solide + 14.0:
+					_agir(o)
+				elif o == null:
+					_arrive()
+				elif not selectionne:
+					# hors d'atteinte (derrière l'eau, des troncs) : on l'oublie un moment
+					inaccessibles[o] = Etat.temps_jeu + 40.0
+					_liberer()
+		else:
+			_bloque = 0.0
+		return
+	if sprite.animation != _nom_repos():
+		sprite.play(_nom_repos())
+
+
+# ------------------------------------------------------------------ vie autonome
+func _agir(o: Node) -> void:
+	if selectionne:
+		partie.agir_sur(o)
+		return
+	# un villageois n'insiste pas en silence : s'il ne peut pas, il cherchera autre chose
+	if not is_instance_valid(o) or not o.est_interactif() or not o.verifier()["ok"] \
+			or not (peut_travailler() or o.def.has("effet_besoins")):
+		_liberer()
+		return
+	var id := membre_id
+	geste(o.duree_usage(), func():
+		if is_instance_valid(o):
+			o.agir(id)
+		_charge += 1
+		_liberer(), o.position, anim_geste(o.def))
+
+
+## Arrivé au bout d'une marche sans objet : boire si l'on venait pour ça, poser sa charge au camp.
+func _arrive() -> void:
+	if selectionne:
+		return
+	if _boire_ici:
+		_boire_ici = false
+		var e: Dictionary = Donnees.objets.get("point_eau", {})
+		var id := membre_id
+		geste(float(e.get("duree_usage", 1.5)), func(): Etat.appliquer_besoins(e.get("effet_besoins", {}), id),
+			null, anim_geste(e))
+	elif _charge >= _charge_max() and _camp_proche():
+		_charge = 0
+		geste(0.8, Callable())
+
+
+func _liberer() -> void:
+	if partie and partie.camp:
+		partie.camp.reserver(null, membre_id)
+
+
+func _charge_max() -> int:
+	return int(Donnees.camp.get("travail", {}).get("charge", 4))
+
+
+func _camp_proche() -> bool:
+	var f: Node = partie.feu_tribu()
+	return f != null and position.distance_to(f.position) < 48.0
+
+
+func tache() -> String:
+	var m := Etat.membre(membre_id)
+	return str(m.get("tache", "libre")) if not m.is_empty() else "libre"
+
+
+## Le villageois choisit quoi faire : ses besoins d'abord, puis sa tâche, sinon il suit ou flâne.
+func _decider() -> void:
+	_suit = false
+	var m := Etat.membre(membre_id)
+	if m.is_empty() or partie == null:
+		return
+	var tr: Dictionary = Donnees.camp.get("travail", {})
+	var auto: Dictionary = Donnees.population.get("autonomie", {})
+	if not Etat.gestion_tribu:
+		# avant le feu de la tribu, chacun boit et mange pour lui-même
+		if float(m["besoins"].get("eau", 100.0)) < float(tr.get("boire_sous", 45)):
+			var eau: Dictionary = carte.eau_proche(position, float(tr.get("chercher_eau_px", 400)))
+			if not eau.is_empty() and int(eau["type"]) != 2:
+				aller_vers(position.move_toward(eau["pos"], maxf(0.0, position.distance_to(eau["pos"]) - 3.0)))
+				_boire_ici = true
+				return
+		if float(m["besoins"].get("nourriture", 100.0)) < float(auto.get("manger_sous", 45)):
+			if Etat.manger(membre_id) != "":
+				geste(1.0, Callable())
+				return
+		if float(m["besoins"].get("sommeil", 100.0)) < float(auto.get("dormir_sous", 25)):
+			var lit := _lit_proche(float(auto.get("chercher_lit_px", 300)))
+			if lit:
+				aller_agir(lit)
+				return
+			var sol: Dictionary = auto.get("dormir_par_terre", {})
+			if not sol.is_empty():
+				var mid := membre_id
+				geste(float(sol.get("duree_s", 6.0)), func(): Etat.appliquer_besoins(sol.get("effet_besoins", {}), mid), null, "dormir")
+				return
+	var f: Node = partie.feu_tribu()
+	var t := tache()
+	if t != "libre" and peut_travailler() and partie.camp:
+		# chargé : on rapporte au camp avant de repartir
+		if _charge >= _charge_max() and f != null:
+			var b := _rng.randf() * TAU
+			aller_vers(f.position + Vector2(cos(b) * 30.0, sin(b) * 14.0 + 4.0))
+			return
+		var o: Node = partie.camp.cible_pour(self, t)
+		if o:
+			partie.camp.reserver(o, membre_id)
+			aller_agir(o)
+			return
+	if f != null:
+		var r := float(tr.get("rayon_errance_px", 56))
+		if position.distance_to(f.position) > r * 1.5 or _rng.randf() < 0.35:
+			var a := _rng.randf() * TAU
+			aller_vers(f.position + Vector2(cos(a), sin(a) * 0.6) * _rng.randf_range(30.0, r))
+		return
+	_suivre()
+
+
+## Sans feu de tribu : un membre recruté marche en file derrière celui que le joueur dirige
+## (data/population.json « suite »).
+func _suivre() -> void:
+	_suit = true
+
+
+func _suivre_meneur(delta: float) -> void:
+	var m: Node2D = partie.humain
+	if m == null or m == self:
+		return
+	var su: Dictionary = Donnees.population.get("suite", {})
+	var rang := 1
+	for h in partie.humains.values():
+		if h == self:
+			break
+		if h != m:
+			rang += 1
+	var ecart := float(su.get("ecart_px", 14)) + float(su.get("espacement_px", 13)) * (rang - 1)
+	var vers := m.position - position
+	if vers.length() <= ecart:
+		if sprite.animation != "idle":
+			sprite.play(_nom_repos())
+		return
+	court = vers.length() > ecart * 3.0
+	_marcher(vers.normalized(), delta, vers.length() - ecart, float(su.get("vitesse_facteur", 1.2)))
+
+
+## Lit le plus proche (objet posé qui rend du sommeil : lit de feuilles, litière, couche), ou null.
+func _lit_proche(rayon: float) -> Node:
+	var meilleur: Node = null
+	for o in carte.places:
+		if is_instance_valid(o) and o.def.get("effet_besoins", {}).has("sommeil") and o.est_interactif() and not evite(o):
+			var d := position.distance_to(o.position)
+			if d < rayon:
+				rayon = d
+				meilleur = o
+	return meilleur
+
+
+## L'objet est-il à éviter pour l'instant (on n'a pas pu l'atteindre) ?
+func evite(o: Node) -> bool:
+	return inaccessibles.has(o) and float(inaccessibles[o]) > Etat.temps_jeu
+
+
+## Avance dans la direction dir (unitaire), en glissant le long des obstacles. allure : part de la
+## vitesse de marche (manette à demi poussée).
+func _marcher(dir: Vector2, delta: float, max_d := INF, allure := 1.0) -> void:
+	var f := float(Donnees.personnage.get("course", {}).get("facteur_vitesse", 1.6)) if court else allure
+	var pas := minf(vitesse * f * carte.vitesse_a(position) * delta, max_d)
+	var voulu := position + dir * pas
+	var r := 4.0
+	var p := position
+	if carte.libre(voulu, r, self):
+		p = voulu
+	elif absf(dir.x) > 0.01 and carte.libre(position + Vector2(signf(dir.x) * pas, 0), r, self):
+		p = position + Vector2(signf(dir.x) * pas, 0)
+	elif absf(dir.y) > 0.01 and carte.libre(position + Vector2(0, signf(dir.y) * pas), r, self):
+		p = position + Vector2(0, signf(dir.y) * pas)
+	else:
+		# bloqué de face (rocher dans l'axe) : on tente de contourner en biais, puis de côté
+		for angle in [PI / 4.0, -PI / 4.0, PI / 2.0, -PI / 2.0]:
+			var q := position + dir.rotated(angle) * pas
+			if carte.libre(q, r, self):
+				p = q
+				break
+	if p != voulu and carte.eau_bloque(voulu):
+		# au bord d'une eau qu'on ne passe pas : l'idée d'un pont ou d'une embarcation vient
+		carte.signaler_bord(voulu)
+	if absf(dir.x) > 0.2:
+		sprite.flip_h = dir.x < 0.0
+	var anim := "course" if court and sprite.sprite_frames.has_animation("course") else "marche"
+	if en_bateau() and sprite.sprite_frames.has_animation("ramer"):
+		anim = "ramer"
+	if sprite.animation != anim:
+		sprite.play(anim)
+	if anim == "ramer":
+		sprite.speed_scale = 1.0
+		position = p
+		return
+	var cadence := _course_cadence if anim == "course" else _marche_cadence
+	var fps := _course_fps if anim == "course" else _marche_fps
+	if cadence > 0.0 and delta > 0.0:
+		sprite.speed_scale = clampf(p.distance_to(position) / delta * cadence / fps, 0.25, 2.5)
+	position = p
+
+
+## Vrai quand le personnage navigue (radeau ou pirogue sous lui, voir scripts/dans_l_eau.gd).
+func en_bateau() -> bool:
+	var d := get_node_or_null("DansLEau")
+	return d != null and d.bateau != ""
+
+
+## Pose au repos : debout sur la terre, à genoux la pagaie en main sur l'eau.
+func _nom_repos() -> String:
+	if en_bateau() and sprite.sprite_frames.has_animation("ramer_repos"):
+		return "ramer_repos"
+	return "idle"
+
+
+func rect_clic() -> Rect2:
+	return Rect2(global_position.x - 9, global_position.y - 28, 18, 30)
+
+
+func _draw() -> void:
+	var ombre := Donnees.couleur("nuit_1")
+	ombre.a = 0.3
+	var pts := PackedVector2Array()
+	for k in 12:
+		var a := TAU * k / 12.0
+		pts.append(Vector2(round(cos(a) * 6.0), round(sin(a) * 2.0) - 0.5))
+	if not en_bateau():         # sur l'eau, c'est l'embarcation qui porte l'ombre
+		draw_colored_polygon(pts, ombre)
+	# la tâche confiée, en petit au-dessus de la tête ; un liseré sous celui que l'on dirige
+	if selectionne and partie and partie.humains.size() > 1:
+		var c := Donnees.couleur("sable_3")
+		for k in 12:
+			if k % 2 == 0:
+				draw_line(pts[k] * 1.4, pts[(k + 1) % 12] * 1.4, c, 0.5)
+	elif not selectionne and _icone_tache:
+		draw_texture(_icone_tache, Vector2(-5, -42))
+
+
+func _maj_icone_tache() -> void:
+	var t := tache() if not selectionne else ""
+	if t == _tache_dessinee:
+		return
+	_tache_dessinee = t
+	var d: Dictionary = partie.camp.tache_def(t) if partie and partie.camp and t != "" and t != "libre" else {}
+	_icone_tache = Donnees.texture(d["icone"]) if d.has("icone") else null
+	queue_redraw()
+
+
+## Le joueur confie une tâche à ce villageois (data/camp.json « taches »).
+func confier(id_tache: String) -> void:
+	var m := Etat.membre(membre_id)
+	if m.is_empty():
+		return
+	m["tache"] = id_tache
+	_charge = 0
+	_liberer()
+	annuler()
+	_reflexion = 0.0
+	_maj_icone_tache()
+	Etat.essayer("fait:tache")

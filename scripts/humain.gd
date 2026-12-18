@@ -233,6 +233,11 @@ class Lance extends Node2D:
 ## Animation du geste fait sur un objet, d'après « gestes » du personnage (data/objets) :
 ## d'abord l'identifiant de l'objet, puis sa catégorie, puis son action.
 static func anim_geste(def: Dictionary) -> String:
+	if def.has("minage"):
+		# le geste suit l'outil vraiment tenu (galet percuteur, pic de pierre, pic en bois de cerf)
+		var a: String = Minage.outil().get("anim", "")
+		if a != "":
+			return a
 	var g: Dictionary = Donnees.personnage.get("gestes", {})
 	for cle in [def.get("id", ""), def.get("categorie", ""), def.get("action", "")]:
 		if g.has(cle):
@@ -350,6 +355,13 @@ func _besoins_urgents(portee_eau := INF) -> bool:
 		var nom := Etat.manger(membre_id)
 		if nom != "":
 			geste(1.0, Callable())
+			return true
+	if m["besoins"].get("sommeil", 100.0) < float(auto.get("dormir_sous", 25)):
+		# vue de côté : le villageois fatigué s'assoupit sur place
+		var sol: Dictionary = auto.get("dormir_par_terre", {})
+		if not sol.is_empty():
+			var id := membre_id
+			geste(float(sol.get("duree_s", 6.0)), func(): Etat.appliquer_besoins(sol.get("effet_besoins", {}), id))
 			return true
 	return false
 

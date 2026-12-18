@@ -9,6 +9,15 @@
       "Right",
       "D"
     ],
+    "haut": [
+      "Up",
+      "Z",
+      "W"
+    ],
+    "bas": [
+      "Down",
+      "S"
+    ],
     "agir": [
       "Space",
       "Enter"
@@ -57,11 +66,16 @@
     "zoom_moins": [
       "Minus",
       "Kp Subtract"
+    ],
+    "camp": [
+      "B"
     ]
   },
   "noms": {
     "gauche": "Aller à gauche",
     "droite": "Aller à droite",
+    "haut": "Aller en haut",
+    "bas": "Aller en bas",
     "agir": "Agir / ramasser",
     "fabriquer": "Fabriquer",
     "manger": "Manger",
@@ -76,7 +90,8 @@
     "courir": "Courir (avec une direction)",
     "inventaire": "Sac à dos",
     "zoom_plus": "Zoomer",
-    "zoom_moins": "Dézoomer"
+    "zoom_moins": "Dézoomer",
+    "camp": "Campement"
   },
   "camera": {
     "note": "Suivi de la caméra par un ressort amorti : elle accélère et freine en douceur vers le personnage (lissage_s : temps de rattrapage en secondes, plus grand = plus souple), regarde un peu devant lui quand il marche (avance_px, en unités du monde, atteint en lissage_avance_s) et glisse vers un autre membre quand on change de sélection.",
@@ -97,5 +112,17 @@
   "toucher": {
     "double_appui_s": 0.35,
     "double_appui_px": 24
+  },
+  "joystick": {
+    "note": "Manette virtuelle des écrans tactiles (carte vue de dessus), en bas à gauche. Tailles en part de la hauteur de l'écran : rayon du socle, centre [x, y] ; zone : rayon (en socles) où un doigt posé prend la manette ; zone_morte : poussée minimale ; course_au_dela : au-delà de cette poussée, le personnage court ; toujours : l'afficher aussi sans écran tactile.",
+    "rayon": 0.11,
+    "centre": [
+      0.2,
+      0.66
+    ],
+    "zone": 1.6,
+    "zone_morte": 0.18,
+    "course_au_dela": 0.92,
+    "toujours": false
   }
 }

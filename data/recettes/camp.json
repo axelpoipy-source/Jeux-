@@ -1,0 +1,472 @@
+{
+  "note": "Bâtiments que l'on bâtit depuis le menu du campement (camp_seulement : pas à l'atelier). Le coût est payé à la pose du chantier ; il faut ensuite chantier.gestes gestes « bâtir » (joueur ou villageois à la tâche Bâtir). Chaque recette dépend d'un savoir (requiert), à sa date réelle.",
+  "recettes": [
+    {
+      "id": "batir_tas_bois",
+      "nom": "Empiler un tas de bois",
+      "cout": {
+        "bois": 4
+      },
+      "place_objet": "tas_bois",
+      "camp": true,
+      "camp_seulement": true,
+      "chantier": {
+        "gestes": 3
+      },
+      "requiert": {
+        "technologie": "maitrise_feu",
+        "etats": [
+          "en_apprentissage",
+          "maitrisee"
+        ]
+      },
+      "evenement": "tas_bois_construit"
+    },
+    {
+      "id": "batir_foyer_pierres",
+      "nom": "Bâtir un foyer de pierres",
+      "cout": {
+        "pierre": 6
+      },
+      "place_objet": "foyer_pierres",
+      "camp": true,
+      "camp_seulement": true,
+      "chantier": {
+        "gestes": 4
+      },
+      "requiert": {
+        "technologie": "maitrise_feu",
+        "etats": [
+          "en_apprentissage",
+          "maitrisee"
+        ]
+      },
+      "evenement": "foyer_pierres_construit",
+      "unique": true
+    },
+    {
+      "id": "batir_cadre_tanner",
+      "nom": "Dresser un cadre à tanner",
+      "cout": {
+        "bois": 4,
+        "os": 2
+      },
+      "place_objet": "cadre_tanner",
+      "camp": true,
+      "camp_seulement": true,
+      "chantier": {
+        "gestes": 4
+      },
+      "requiert": {
+        "technologie": "travail_peaux",
+        "etats": [
+          "en_apprentissage",
+          "maitrisee"
+        ]
+      },
+      "evenement": "cadre_tanner_construit"
+    },
+    {
+      "id": "batir_aire_taille",
+      "nom": "Installer une aire de taille",
+      "cout": {
+        "pierre": 4
+      },
+      "place_objet": "aire_taille",
+      "camp": true,
+      "camp_seulement": true,
+      "chantier": {
+        "gestes": 3
+      },
+      "requiert": {
+        "technologie": "taille_silex",
+        "etats": [
+          "en_apprentissage",
+          "maitrisee"
+        ]
+      },
+      "evenement": "aire_taille_construite"
+    },
+    {
+      "id": "batir_sechoir",
+      "nom": "Monter un séchoir à viande",
+      "cout": {
+        "bois": 5,
+        "cordelette": 2
+      },
+      "place_objet": "sechoir",
+      "camp": true,
+      "camp_seulement": true,
+      "chantier": {
+        "gestes": 4
+      },
+      "requiert": {
+        "technologie": "fumage_sechage",
+        "etats": [
+          "en_apprentissage",
+          "maitrisee"
+        ]
+      },
+      "evenement": "sechoir_construit"
+    },
+    {
+      "id": "batir_fosse_reserve",
+      "nom": "Creuser une fosse de réserve",
+      "cout": {
+        "bois": 3,
+        "pierre": 2
+      },
+      "place_objet": "fosse_reserve",
+      "camp": true,
+      "camp_seulement": true,
+      "chantier": {
+        "gestes": 5
+      },
+      "requiert": {
+        "technologie": "fosse_stockage",
+        "etats": [
+          "en_apprentissage",
+          "maitrisee"
+        ]
+      },
+      "evenement": "fosse_reserve_construite"
+    },
+    {
+      "id": "batir_hutte_herbes",
+      "nom": "Bâtir une hutte d'herbes",
+      "cout": {
+        "herbes": 8,
+        "bois": 4,
+        "cordelette": 1
+      },
+      "place_objet": "hutte_herbes",
+      "camp": true,
+      "camp_seulement": true,
+      "chantier": {
+        "gestes": 6
+      },
+      "requiert": {
+        "technologie": "hutte_herbes",
+        "etats": [
+          "en_apprentissage",
+          "maitrisee"
+        ]
+      },
+      "evenement": "hutte_herbes_construite"
+    },
+    {
+      "id": "batir_hutte_mammouth",
+      "nom": "Monter une hutte en os de mammouth",
+      "cout": {
+        "os": 10,
+        "cuir": 6,
+        "bois": 4
+      },
+      "place_objet": "hutte_mammouth",
+      "camp": true,
+      "camp_seulement": true,
+      "chantier": {
+        "gestes": 10
+      },
+      "requiert": {
+        "technologie": "hutte_mammouth",
+        "etats": [
+          "en_apprentissage",
+          "maitrisee"
+        ]
+      },
+      "evenement": "hutte_mammouth_construite"
+    },
+    {
+      "id": "batir_paroi_peinte",
+      "nom": "Peindre une paroi",
+      "cout": {
+        "ocre": 2,
+        "graisse": 1,
+        "pierre": 4
+      },
+      "place_objet": "paroi_peinte",
+      "camp": true,
+      "camp_seulement": true,
+      "chantier": {
+        "gestes": 4
+      },
+      "requiert": {
+        "technologie": "peinture_rupestre",
+        "etats": [
+          "en_apprentissage",
+          "maitrisee"
+        ]
+      },
+      "evenement": "paroi_peinte"
+    },
+    {
+      "id": "batir_tumulus",
+      "nom": "Élever un tumulus",
+      "cout": {
+        "pierre": 8,
+        "ocre": 1
+      },
+      "place_objet": "tumulus",
+      "camp": true,
+      "camp_seulement": true,
+      "chantier": {
+        "gestes": 6
+      },
+      "requiert": {
+        "technologie": "rites_funeraires",
+        "etats": [
+          "en_apprentissage",
+          "maitrisee"
+        ]
+      },
+      "evenement": "tumulus_eleve"
+    },
+    {
+      "id": "batir_nasse",
+      "nom": "Poser une nasse",
+      "cout": {
+        "bois": 6,
+        "fibres": 4
+      },
+      "place_objet": "nasse",
+      "camp": true,
+      "camp_seulement": true,
+      "chantier": {
+        "gestes": 4
+      },
+      "requiert": {
+        "technologie": "nasse",
+        "etats": [
+          "en_apprentissage",
+          "maitrisee"
+        ]
+      },
+      "evenement": "nasse_construite",
+      "pres_d_eau": true
+    },
+    {
+      "id": "batir_fumoir",
+      "nom": "Bâtir un fumoir",
+      "cout": {
+        "bois": 6,
+        "pierre": 4,
+        "ecorce_bouleau": 2
+      },
+      "place_objet": "fumoir",
+      "camp": true,
+      "camp_seulement": true,
+      "chantier": {
+        "gestes": 6
+      },
+      "requiert": {
+        "technologie": "nasse",
+        "etats": [
+          "en_apprentissage",
+          "maitrisee"
+        ]
+      },
+      "evenement": "fumoir_construit"
+    },
+    {
+      "id": "batir_champ",
+      "nom": "Semer un champ",
+      "cout": {
+        "cereales": 4,
+        "bois": 2
+      },
+      "place_objet": "champ",
+      "camp": true,
+      "camp_seulement": true,
+      "chantier": {
+        "gestes": 6
+      },
+      "requiert": {
+        "technologie": "agriculture",
+        "etats": [
+          "en_apprentissage",
+          "maitrisee"
+        ]
+      },
+      "evenement": "champ_construit"
+    },
+    {
+      "id": "batir_grenier",
+      "nom": "Bâtir un grenier",
+      "cout": {
+        "bois": 10,
+        "argile": 4
+      },
+      "place_objet": "grenier",
+      "camp": true,
+      "camp_seulement": true,
+      "chantier": {
+        "gestes": 8
+      },
+      "requiert": {
+        "technologie": "grenier",
+        "etats": [
+          "en_apprentissage",
+          "maitrisee"
+        ]
+      },
+      "evenement": "grenier_construit"
+    },
+    {
+      "id": "batir_enclos",
+      "nom": "Bâtir un enclos",
+      "cout": {
+        "bois": 12,
+        "cordelette": 2
+      },
+      "place_objet": "enclos",
+      "camp": true,
+      "camp_seulement": true,
+      "chantier": {
+        "gestes": 8
+      },
+      "requiert": {
+        "technologie": "elevage",
+        "etats": [
+          "en_apprentissage",
+          "maitrisee"
+        ]
+      },
+      "evenement": "enclos_construit"
+    },
+    {
+      "id": "batir_four_potier",
+      "nom": "Bâtir un four de potier",
+      "cout": {
+        "argile": 8,
+        "pierre": 4
+      },
+      "place_objet": "four_potier",
+      "camp": true,
+      "camp_seulement": true,
+      "chantier": {
+        "gestes": 6
+      },
+      "requiert": {
+        "technologie": "poterie",
+        "etats": [
+          "en_apprentissage",
+          "maitrisee"
+        ]
+      },
+      "evenement": "four_potier_construit"
+    },
+    {
+      "id": "batir_puits",
+      "nom": "Creuser un puits",
+      "cout": {
+        "pierre": 8,
+        "bois": 4
+      },
+      "place_objet": "puits",
+      "camp": true,
+      "camp_seulement": true,
+      "chantier": {
+        "gestes": 10
+      },
+      "requiert": {
+        "technologie": "puits",
+        "etats": [
+          "en_apprentissage",
+          "maitrisee"
+        ]
+      },
+      "evenement": "puits_construit"
+    },
+    {
+      "id": "batir_metier_tisser",
+      "nom": "Monter un métier à tisser",
+      "cout": {
+        "bois": 6,
+        "cordelette": 2,
+        "pierre": 2
+      },
+      "place_objet": "metier_tisser",
+      "camp": true,
+      "camp_seulement": true,
+      "chantier": {
+        "gestes": 5
+      },
+      "requiert": {
+        "technologie": "tissage",
+        "etats": [
+          "en_apprentissage",
+          "maitrisee"
+        ]
+      },
+      "evenement": "metier_construit"
+    },
+    {
+      "id": "batir_palissade",
+      "nom": "Planter une palissade",
+      "cout": {
+        "bois": 20
+      },
+      "place_objet": "palissade",
+      "camp": true,
+      "camp_seulement": true,
+      "chantier": {
+        "gestes": 10
+      },
+      "requiert": {
+        "technologie": "palissade",
+        "etats": [
+          "en_apprentissage",
+          "maitrisee"
+        ]
+      },
+      "evenement": "palissade_construite"
+    },
+    {
+      "id": "batir_menhir",
+      "nom": "Dresser un menhir",
+      "cout": {
+        "pierre": 20
+      },
+      "place_objet": "menhir",
+      "camp": true,
+      "camp_seulement": true,
+      "chantier": {
+        "gestes": 14
+      },
+      "requiert": {
+        "technologie": "megalithes",
+        "etats": [
+          "en_apprentissage",
+          "maitrisee"
+        ]
+      },
+      "evenement": "menhir_construit",
+      "membres_min": 6,
+      "unique": true
+    },
+    {
+      "id": "batir_four_fondeur",
+      "nom": "Bâtir un four de fondeur",
+      "cout": {
+        "argile": 10,
+        "pierre": 6,
+        "pot": 2
+      },
+      "place_objet": "four_fondeur",
+      "camp": true,
+      "camp_seulement": true,
+      "chantier": {
+        "gestes": 8
+      },
+      "requiert": {
+        "technologie": "fonte_cuivre",
+        "etats": [
+          "en_apprentissage",
+          "maitrisee"
+        ]
+      },
+      "evenement": "four_fondeur_construit"
+    }
+  ]
+}

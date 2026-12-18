@@ -20,14 +20,63 @@
       "evenement": "eclat_taille"
     },
     {
+      "id": "preparer_allume_feu",
+      "nom": "Préparer un allume-feu",
+      "cout": {
+        "feuilles": 2,
+        "amadou": 1
+      },
+      "produit": {
+        "allume_feu": 1
+      },
+      "duree": 1.5,
+      "requiert": {
+        "technologie": "taille_silex",
+        "etats": [
+          "en_apprentissage",
+          "maitrisee"
+        ]
+      },
+      "evenement": "allume_feu_prepare"
+    },
+    {
+      "id": "monter_kit_allumage",
+      "nom": "Monter un kit d'allumage",
+      "cout": {
+        "silex": 2,
+        "amadou": 1
+      },
+      "produit": {
+        "kit_allumage": 1
+      },
+      "duree": 2.0,
+      "requiert": {
+        "technologie": "taille_silex",
+        "etats": [
+          "en_apprentissage",
+          "maitrisee"
+        ]
+      },
+      "evenement": "kit_allumage_monte"
+    },
+    {
       "id": "allumer_feu",
       "nom": "Allumer un feu",
       "cout": {
         "bois": 3,
-        "silex": 1
+        "allume_feu": 1
       },
       "place_objet": "feu_camp",
       "duree": 3.0,
+      "requiert": {
+        "technologie": "taille_silex",
+        "etats": [
+          "en_apprentissage",
+          "maitrisee"
+        ],
+        "outil": "kit_allumage",
+        "message_outil": "Il faut un kit d'allumage (2 silex et de l'amadou)."
+      },
       "evenement": "feu_allume"
     },
     {
@@ -71,6 +120,13 @@
         "viande_cuite": 1
       },
       "duree": 3.0,
+      "requiert": {
+        "technologie": "maitrise_feu",
+        "etats": [
+          "en_apprentissage",
+          "maitrisee"
+        ]
+      },
       "pres_de": "feu_camp",
       "evenement": "repas_cuisine"
     },
@@ -164,6 +220,13 @@
         "poisson_grille": 1
       },
       "duree": 3.0,
+      "requiert": {
+        "technologie": "maitrise_feu",
+        "etats": [
+          "en_apprentissage",
+          "maitrisee"
+        ]
+      },
       "pres_de": "feu_camp",
       "evenement": "repas_cuisine"
     },

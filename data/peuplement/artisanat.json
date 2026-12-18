@@ -157,6 +157,49 @@
         }
       ],
       "chance": 0.5
+    },
+    {
+      "biomes": [
+        "foret",
+        "transition",
+        "collines",
+        "toundra"
+      ],
+      "type": "sous_bois",
+      "tag": "interactif",
+      "grappe": [
+        0,
+        1
+      ],
+      "etalement_px": 60,
+      "chance": 0.35,
+      "commentaire": "Souches de bouleau mort portant des amadouviers (allume-feu, kit d'allumage).",
+      "objets": [
+        {
+          "id": "souche_amadouvier",
+          "poids": 1
+        }
+      ]
+    },
+    {
+      "biomes": [
+        "plaine",
+        "riviere"
+      ],
+      "type": "sol",
+      "tag": "interactif",
+      "grappe": [
+        0,
+        1
+      ],
+      "etalement_px": 60,
+      "chance": 0.15,
+      "objets": [
+        {
+          "id": "souche_amadouvier",
+          "poids": 1
+        }
+      ]
     }
   ]
 }

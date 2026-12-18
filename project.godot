@@ -11,7 +11,7 @@ config_version=5
 [application]
 
 config/name="L'Aube des Âges"
-run/main_scene="res://scenes/partie.tscn"
+run/main_scene="res://scenes/carte.tscn"
 config/features=PackedStringArray("4.4", "GL Compatibility")
 
 [autoload]

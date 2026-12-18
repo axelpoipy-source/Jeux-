@@ -359,6 +359,11 @@ func agir_sur(o: Node, h: Node2D = null) -> void:
 	h.geste(o.duree_usage(), func(): o.agir(id), o.position.x, h.anim_geste(o.def), o)
 
 
+## L'objet sur lequel h peut agir là où il se tient (bouton d'action).
+func objet_a_portee(h: Node2D) -> Node:
+	return monde.objet_proche(h.position.x, h.portee)
+
+
 func agir_le_plus_proche() -> void:
 	if humain == null or humain.occupe():
 		return
@@ -443,23 +448,10 @@ func combiner(sol: Dictionary, sur_place := false) -> Dictionary:
 		return {"resultat": "manque"}
 	var proche := false
 	for r in Donnees.recettes:
-		if not Etat.savoir_atteint(r):
-			continue
-		var cout: Dictionary = r.get("cout", {})
-		if cout.keys().size() != pose.keys().size():
-			continue
-		var memes_ressources := true
-		var memes_quantites := true
-		for id in cout:
-			if not pose.has(id):
-				memes_ressources = false
-				break
-			if int(pose[id]) != int(cout[id]):
-				memes_quantites = false
-		if not memes_ressources:
-			continue
-		if not memes_quantites:
+		var acc := _accord(r, pose)
+		if acc == 1:
 			proche = true
+		if acc < 2:
 			continue
 		Etat.decouvrir_recette(r["id"])
 		var v := verifier_recette(r)
@@ -477,6 +469,39 @@ func combiner(sol: Dictionary, sur_place := false) -> Dictionary:
 	return {"resultat": "proche" if proche else "rate"}
 
 
+## Ce que donnent ces ressources posées sur la peau : 2 = exactement le coût d'une recette,
+## 1 = les bonnes ressources en d'autres quantités, 0 = rien. Une recette d'un savoir pas encore
+## atteint (ou réservée au camp) ne répond jamais : on ne brûle pas les étapes.
+func _accord(r: Dictionary, pose: Dictionary) -> int:
+	if not Etat.savoir_atteint(r) or r.get("camp_seulement", false):
+		return 0
+	var cout: Dictionary = r.get("cout", {})
+	if cout.is_empty() or cout.keys().size() != pose.keys().size():
+		return 0
+	var exact := 2
+	for id in cout:
+		if not pose.has(id):
+			return 0
+		if int(pose[id]) != int(cout[id]):
+			exact = 1
+	return exact
+
+
+## La recette que ces ressources posées sur la peau fabriqueraient, ou {} : sert à l'aperçu de
+## l'atelier (un « ? » tant qu'elle n'est pas découverte, l'icône du produit ensuite).
+func recette_exacte(sol: Dictionary) -> Dictionary:
+	var pose := {}
+	for id in sol:
+		if int(sol[id]) > 0:
+			pose[id] = int(sol[id])
+	if pose.is_empty():
+		return {}
+	for r in Donnees.recettes:
+		if _accord(r, pose) == 2:
+			return r
+	return {}
+
+
 func verifier_recette(r: Dictionary) -> Dictionary:
 	if r.has("pres_d_eau") and monde.eau_a_ponter(humain.position.x, 40.0).is_empty():
 		return {"ok": false, "raison": Donnees.generation["pont"]["raison_loin"]}
@@ -488,6 +513,9 @@ func verifier_recette(r: Dictionary) -> Dictionary:
 		for o in monde.places:
 			if is_instance_valid(o) and o.def["id"] == r["place_objet"]:
 				return {"ok": false, "raison": "Il y en a déjà un."}
+	var outil := Etat.outil_recette_manquant(r)
+	if outil != "":
+		return {"ok": false, "raison": outil}
 	if Etat.membres.size() < int(r.get("membres_min", 0)):
 		return {"ok": false, "raison": "Il faut être au moins %d dans la tribu." % int(r["membres_min"])}
 	if not Etat.possede(r.get("cout", {})):

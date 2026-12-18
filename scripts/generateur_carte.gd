@@ -1,0 +1,458 @@
+class_name GenerateurCarte
+extends RefCounted
+## Carte vue de dessus : tout découle de la graine. Chaque sommet de la grille (i, j) reçoit un
+## terrain et un biome, tirés de bruits FastNoiseLite (altitude, température, humidité, rivières,
+## lacs) selon les seuils de data/carte/generation.json. Les morceaux de carte sont générés à la
+## demande, dans n'importe quel ordre : un sommet donne toujours le même résultat.
+
+var graine := 0
+var conf: Dictionary
+var case_u := 16.0
+var n_morceau := 24
+var terrains: Array = []           # définitions, dans l'ordre d'empilement
+var index_terrain: Dictionary = {} # id -> rang
+var _bruits: Dictionary = {}
+var depart := Vector2.ZERO         # point de départ de la partie (aucun prédateur tout près)
+const CODES_EAU := {"": 0, "douce": 1, "mer": 2, "riviere": 3, "fleuve": 4}
+
+
+func _init(g: int) -> void:
+	graine = g
+	conf = Donnees.carte
+	case_u = float(conf.get("taille_case", 16))
+	n_morceau = int(conf.get("morceau_cases", 24))
+	terrains = conf.get("terrains", [])
+	for k in terrains.size():
+		index_terrain[terrains[k]["id"]] = k
+	var b: Dictionary = conf.get("bruits", {})
+	for nom in b:
+		if typeof(b[nom]) != TYPE_DICTIONARY:
+			continue
+		var n := FastNoiseLite.new()
+		n.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH
+		n.seed = hash([graine, nom]) & 0x7fffffff
+		n.frequency = float(b[nom].get("frequence", 0.01))
+		n.fractal_type = FastNoiseLite.FRACTAL_FBM
+		n.fractal_octaves = int(b[nom].get("octaves", 2))
+		_bruits[nom] = n
+
+
+func _b(nom: String, x: float, y: float) -> float:
+	return _bruits[nom].get_noise_2d(x, y)
+
+
+## Biome et terrain « bruts » d'un sommet (sans les berges). Renvoie [rang du terrain, biome, eau].
+## eau : "" (terre), "douce" (lac), "riviere" (petite rivière que l'on passe à gué), "fleuve"
+## (grand fleuve, infranchissable à pied) ou "mer".
+func sommet_brut(i: int, j: int) -> Array:
+	var x := i * case_u
+	var y := j * case_u
+	var bconf: Dictionary = conf["bruits"]
+	var alt: Dictionary = conf["altitudes"]
+	var m := _b("melange", x, y) * float(bconf["melange"].get("amplitude", 0.1))
+	# l'altitude est étirée (le bruit fractal reste le plus souvent entre -0,6 et 0,6)
+	var a := _b("altitude", x, y) * float(conf["altitudes"].get("etirement", 1.3)) + m * 0.5
+	if a < float(alt["mer_profonde"]):
+		return [index_terrain["eau_profonde"], "mer", "mer"]
+	if a < float(alt["mer"]):
+		return [index_terrain["eau"], "mer", "mer"]
+	var r: Dictionary = bconf["riviere"]
+	if a < float(r["altitude_max"]):
+		# la rivière s'élargit en descendant vers la mer, et selon son débit (bruit lent) : en
+		# plaine basse, elle devient un grand fleuve qu'on ne passe pas à pied
+		var bas := clampf((float(r["altitude_max"]) - a) / (float(r["altitude_max"]) - float(alt["mer"])), 0.0, 1.0)
+		var debit := clampf(_b("debit", x, y) * 1.6 * 0.5 + 0.5, 0.0, 1.0)
+		var largeur := lerpf(float(r["largeur"]), float(r.get("largeur_max", r["largeur"])), bas * debit)
+		var v := absf(_b("riviere", x, y))
+		if v < largeur:
+			if largeur >= float(r.get("fleuve_au_dela", 1e9)):
+				# grand fleuve : chenal profond au milieu
+				var t := "eau_profonde" if v < largeur * 0.45 else "eau"
+				return [index_terrain[t], "fleuve", "fleuve"]
+			return [index_terrain["eau"], "riviere", "riviere"]
+	if a < float(alt["collines"]) and _b("lac", x, y) > float(bconf["lac"]["seuil"]):
+		return [index_terrain["eau"], "lac", "douce"]
+	var mo: Dictionary = conf["montagne"]
+	if a > float(alt["neige"]):
+		return [index_terrain[mo["neige"]], "montagne", ""]
+	if a > float(alt["montagne"]):
+		return [index_terrain[mo["terrain"]], "montagne", ""]
+	var t := _b("temperature", x, y) * 1.8 + m - maxf(0.0, a) * 0.6   # il fait plus froid en altitude
+	var h := _b("humidite", x, y) * 1.8 + m
+	var biome: Dictionary = biome_climat(t, h)
+	if a > float(alt["collines"]) and biome["id"] in ["plaine", "foret"]:
+		return [index_terrain[biome["terrain"]], conf["collines"]["id"], ""]
+	return [index_terrain[biome["terrain"]], biome["id"], ""]
+
+
+func biome_climat(t: float, h: float) -> Dictionary:
+	for b in conf["biomes"]:
+		if t >= float(b["temperature"][0]) and t <= float(b["temperature"][1]) \
+				and h >= float(b["humidite"][0]) and h <= float(b["humidite"][1]):
+			return b
+	return conf["biomes"][-1]
+
+
+func biome_def(id: String) -> Dictionary:
+	for b in conf["biomes"]:
+		if b["id"] == id:
+			return b
+	if id == conf["montagne"]["id"]:
+		return conf["montagne"]
+	return conf["collines"]
+
+
+## Génère un morceau de carte (cx, cy) : terrains des sommets (avec une marge d'un sommet), biomes,
+## berges, et la liste des objets à poser. Le résultat ne dépend que de la graine et de (cx, cy).
+func morceau(cx: int, cy: int) -> Dictionary:
+	var n := n_morceau
+	var i0 := cx * n - 1
+	var j0 := cy * n - 1
+	var cote := n + 3          # sommets de i0 à i0 + n + 2
+	var ter := PackedByteArray()
+	ter.resize(cote * cote)
+	var eau := PackedByteArray()     # 0 terre, 1 lac, 2 mer, 3 rivière (gué)
+	eau.resize(cote * cote)
+	var biomes: Array = []
+	biomes.resize(cote * cote)
+	for dj in cote:
+		for di in cote:
+			var s := sommet_brut(i0 + di, j0 + dj)
+			var k := dj * cote + di
+			ter[k] = s[0]
+			biomes[k] = s[1]
+			eau[k] = CODES_EAU[s[2]]
+	# berges : un sommet de terre voisin de l'eau prend le terrain de rive de son biome (sable sur
+	# la côte et dans les pays secs, boue ailleurs)
+	var rive := PackedByteArray()
+	rive.resize(cote * cote)
+	for dj in range(1, cote - 1):
+		for di in range(1, cote - 1):
+			var k := dj * cote + di
+			if eau[k] != 0:
+				continue
+			var mer := false
+			var douce := false
+			for d in [-1, 1, -cote, cote, -cote - 1, -cote + 1, cote - 1, cote + 1]:
+				if eau[k + d] == 2:
+					mer = true
+				elif eau[k + d] != 0:
+					douce = true
+			if mer or douce:
+				rive[k] = 2 if mer else 1
+				var bd := biome_def(biomes[k])
+				var id_rive: String = conf["cote"]["terrain"] if mer else bd.get("rive", "sable")
+				if biomes[k] != "montagne":
+					ter[k] = index_terrain[id_rive]
+				if mer and biomes[k] != "montagne":
+					biomes[k] = conf["cote"]["id"]
+	return {"cx": cx, "cy": cy, "i0": i0, "j0": j0, "cote": cote, "terrains": ter, "eau": eau,
+		"rive": rive, "biomes": biomes, "objets": _peupler(cx, cy, i0, j0, cote, ter, eau, rive, biomes)}
+
+
+# ------------------------------------------------------------------ peuplement
+var _regles_cache: Array = []
+
+
+## Règles de data/peuplement/ applicables à la carte (objets exclus retirés).
+func regles() -> Array:
+	if not _regles_cache.is_empty():
+		return _regles_cache
+	var p: Dictionary = conf.get("peuplement", {})
+	var exclus: Array = p.get("exclus", [])
+	var exclus_actions: Array = p.get("exclus_actions", [])
+	var exclus_plans: Array = p.get("exclus_plans", [])
+	var exclus_cat: Array = p.get("exclus_categories", [])
+	var predateurs: bool = conf.get("predateurs", {}).get("actif", false)
+	for r in Donnees.peuplement:
+		var de_predateurs := false
+		for o in r.get("objets", []):
+			if Donnees.objets.get(o.get("id", ""), {}).get("comportement", {}).has("predateur"):
+				de_predateurs = true
+		if de_predateurs and not predateurs:
+			continue
+		var objets := []
+		for o in r.get("objets", []):
+			var def: Dictionary = Donnees.objets.get(o.get("id", ""), {})
+			if def.is_empty() or o["id"] in exclus or def.get("action", "") in exclus_actions \
+					or def.get("plan", "") in exclus_plans \
+					or def.get("categorie", "") in exclus_cat:
+				continue
+			objets.append(o)
+		if not objets.is_empty():
+			var r2: Dictionary = r.duplicate()
+			r2["objets"] = objets
+			r2["predateurs"] = de_predateurs
+			_regles_cache.append(r2)
+	return _regles_cache
+
+
+func _tirer(rng: RandomNumberGenerator, objets: Array) -> String:
+	var total := 0.0
+	for o in objets:
+		total += float(o.get("poids", 1.0))
+	var t := rng.randf() * total
+	for o in objets:
+		t -= float(o.get("poids", 1.0))
+		if t <= 0.0:
+			return o["id"]
+	return objets[-1]["id"]
+
+
+func _peupler(cx: int, cy: int, i0: int, j0: int, cote: int, ter: PackedByteArray, eau: PackedByteArray,
+		rive: PackedByteArray, biomes: Array) -> Array:
+	var p: Dictionary = conf.get("peuplement", {})
+	var z := int(p.get("zone_cases", 6))
+	var mult := float(p.get("multiplicateur", 1.0))
+	var ecart := float(p.get("ecart_min", 10))
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash([graine, "carte", cx, cy])
+	var res: Array = []
+	var poses: Array = []      # positions déjà prises
+	var grands: Array = []     # [position, rayon] des grands éléments (arbres, gros rochers)
+	var eg: Dictionary = p.get("ecart_grands", {})
+	var larg_min := float(eg.get("largeur_min", 1e9))
+	var f_grand := float(eg.get("facteur", 0.5))
+	var n := n_morceau
+	# prédateurs : rares, un au plus par territoire (data/carte/generation.json « predateurs »)
+	var conf_pr: Dictionary = conf.get("predateurs", {})
+	var predateur_permis := not conf_pr.is_empty() and morceau_elu(conf_pr, cx, cy)
+	for zj in range(0, n, z):
+		for zi in range(0, n, z):
+			# biome de la zone : celui de son sommet central
+			var kc := (1 + zj + z / 2) * cote + (1 + zi + z / 2)
+			var biome_zone: String = biomes[kc]
+			for r in regles():
+				if not (biome_zone in r.get("biomes", [])):
+					continue
+				var type: String = r.get("type", "sol")
+				if type in ["crete", "falaise"] and biome_zone != "montagne" and biome_zone != "collines":
+					continue
+				if rng.randf() > float(r.get("chance", 1.0)) * mult:
+					continue
+				if r.get("predateurs", false) and not predateur_permis:
+					continue
+				var g: Array = r.get("grappe", [1, 1])
+				var nb := rng.randi_range(int(g[0]), int(g[1]))
+				for _q in nb:
+					# une case de la zone, au hasard, qui convient à la règle
+					for _essai in 6:
+						var di := zi + rng.randi_range(0, z - 1)
+						var dj := zj + rng.randi_range(0, z - 1)
+						var k := (1 + dj) * cote + (1 + di)
+						if eau[k] != 0 or biomes[k] != biome_zone and biomes[k] != conf["cote"]["id"]:
+							continue
+						if (type == "berge") != (rive[k] != 0):
+							continue
+						var pos := Vector2((i0 + 1 + di) * case_u + rng.randf_range(2.0, case_u - 2.0),
+							(j0 + 1 + dj) * case_u + rng.randf_range(2.0, case_u - 2.0))
+						var libre := true
+						for q in poses:
+							if q.distance_to(pos) < ecart:
+								libre = false
+								break
+						if not libre:
+							continue
+						if r.get("predateurs", false) and pos.distance_to(depart) < float(conf_pr.get("distance_depart_min_px", 0)):
+							break
+						var id := _tirer(rng, r["objets"])
+						if r.get("predateurs", false):
+							predateur_permis = false      # un seul par territoire
+						if Donnees.objets[id].has("comportement") and not Donnees.objets[id].get("comportement", {}).has("voler"):
+							var betes := _placer_betes(id, pos, rng, res, cx, cy)
+							if betes.is_empty():
+								break
+							for b in betes:
+								poses.append(b["pos"])
+							res.append_array(betes)
+							break
+						var larg := float(Donnees.objets[id].get("sprite", {}).get("cadre", [0, 0])[0])
+						if larg >= larg_min:
+							var r_g := larg * f_grand
+							for q in grands:
+								if q[0].distance_to(pos) < maxf(r_g, q[1]):
+									libre = false
+									break
+							if not libre:
+								continue
+							grands.append([pos, r_g])
+						poses.append(pos)
+						res.append({"id": id, "pos": pos, "cle": "%d:%d:%d" % [cx, cy, res.size()]})
+						break
+	_betes_posees.clear()
+	for g in conf.get("rencontres", {}).get("groupes", []):
+		_placer_rencontre(g, cx, cy, i0, j0, cote, eau, biomes, res)
+	_peupler_eaux(cx, cy, i0, j0, cote, eau, biomes, rng, res)
+	# éclats de lumière sur l'eau
+	var pe := int(conf.get("reflets", {}).get("par_cases", 10))
+	for dj in n:
+		for di in n:
+			var k := (1 + dj) * cote + (1 + di)
+			if eau[k] != 0 and rng.randi() % pe == 0:
+				res.append({"id": "_reflet", "pos": Vector2((i0 + 1 + di) * case_u + rng.randf_range(0, case_u),
+					(j0 + 1 + dj) * case_u + rng.randf_range(0, case_u)), "cle": ""})
+	return res
+
+
+# ------------------------------------------------------------------ faune
+var _betes_posees: Array = []   # [id, position] des bêtes posées dans ce morceau
+
+
+## Part de terre du biome b autour de p (rayon en cases), par échantillons tous les 2 cases.
+func part_du_biome(p: Vector2, b: String, rayon: int) -> float:
+	var i0 := roundi(p.x / case_u)
+	var j0 := roundi(p.y / case_u)
+	var dans := 0
+	var total := 0
+	for dj in range(-rayon, rayon + 1, 2):
+		for di in range(-rayon, rayon + 1, 2):
+			if di * di + dj * dj > rayon * rayon:
+				continue
+			total += 1
+			var s := sommet_brut(i0 + di, j0 + dj)
+			if s[2] == "" and s[1] == b:
+				dans += 1
+	return float(dans) / maxf(1.0, float(total))
+
+
+## Une bête seule ou un troupeau entier, posés autour de p, ou [] si le biome est trop petit, ou
+## si une autre bête solitaire de la même espèce vit trop près.
+func _placer_betes(id: String, p: Vector2, rng: RandomNumberGenerator, deja: Array, cx: int, cy: int) -> Array:
+	var f: Dictionary = conf.get("faune", {})
+	var c: Dictionary = Donnees.objets[id].get("comportement", {})
+	var s := sommet_brut(roundi(p.x / case_u), roundi(p.y / case_u))
+	if s[2] != "":
+		return []
+	var biome: String = s[1]
+	var tr: Dictionary = c.get("troupeau", {})
+	var rayon := int(f.get("rayon_troupeau_cases", 10)) if not tr.is_empty() else int(f.get("rayon_seul_cases", 5))
+	if part_du_biome(p, biome, rayon) < float(f.get("part_min", 0.8)):
+		return []
+	if tr.is_empty():
+		var ecart := float(f.get("ecart_solitaires_px", 140))
+		for b in _betes_posees:
+			if b[0] == id and b[1].distance_to(p) < ecart:
+				return []
+		_betes_posees.append([id, p])
+		return [{"id": id, "pos": p, "cle": "%d:%d:%d" % [cx, cy, deja.size()], "biome": biome}]
+	# troupeau : une seule harde de cette espèce par territoire de n x n morceaux, dans le morceau
+	# que la graine choisit
+	var n_t := maxi(1, int(f.get("territoire_troupeau_morceaux", 2)))
+	var choisi := posmod(hash([graine, id, floori(float(cx) / n_t), floori(float(cy) / n_t)]), n_t * n_t)
+	if choisi != posmod(cx, n_t) + n_t * posmod(cy, n_t):
+		return []
+	for b in _betes_posees:
+		if b[0] == id:
+			return []
+	_betes_posees.append([id, p])
+	var g: Array = tr.get("taille", [3, 6])
+	var n := rng.randi_range(int(g[0]), int(g[1]))
+	var ecart_t := float(tr.get("ecart_px", 18))
+	var cle_t := "t%d:%d:%s" % [cx, cy, id]
+	var res := []
+	for k in n:
+		for _essai in 8:
+			var q := p + Vector2(rng.randf_range(-1, 1), rng.randf_range(-0.6, 0.6)) * ecart_t * sqrt(float(n))
+			var sq := sommet_brut(roundi(q.x / case_u), roundi(q.y / case_u))
+			if sq[2] != "" or sq[1] != biome or part_du_biome(q, biome, rayon) < float(f.get("part_min", 0.8)):
+				continue
+			res.append({"id": id, "pos": q, "cle": "%d:%d:%d" % [cx, cy, deja.size() + res.size()],
+				"biome": biome, "troupeau": cle_t})
+			break
+	return res
+
+
+# ------------------------------------------------------------------ poissons
+## Poissons dans l'eau du morceau, espèces selon le milieu (rivière, lac, marais, mer : listes de
+## data/monde/generation.json « poissons », partagées avec la vue de côté).
+func _peupler_eaux(cx: int, cy: int, i0: int, j0: int, cote: int, eau: PackedByteArray, biomes: Array,
+		rng: RandomNumberGenerator, res: Array) -> void:
+	var conf_p: Dictionary = conf.get("poissons", {})
+	var par := int(conf_p.get("par_cases", 30))
+	var milieux: Dictionary = conf_p.get("milieux", {})
+	var especes: Dictionary = Donnees.generation.get("poissons", {})
+	var n := n_morceau
+	for dj in n:
+		for di in n:
+			var k := (1 + dj) * cote + (1 + di)
+			if eau[k] == 0 or rng.randi() % par != 0:
+				continue
+			var milieu: String = milieux.get(str(eau[k]), "")
+			if eau[k] == 1 and biomes[k] == conf_p.get("marais_si_biome", "marais"):
+				milieu = "marais"
+			var liste: Array = especes.get(milieu, {}).get("especes", [])
+			if liste.is_empty():
+				continue
+			res.append({"id": _tirer(rng, liste), "pos": Vector2((i0 + 1 + di) * case_u + case_u * 0.5,
+				(j0 + 1 + dj) * case_u + case_u * 0.5), "cle": "%d:%d:p%d" % [cx, cy, k]})
+
+
+# ------------------------------------------------------------------ rencontres rares
+## Le morceau élu de son territoire (n x n morceaux) par la graine pour ce groupe, ou faux.
+func morceau_elu(g: Dictionary, cx: int, cy: int) -> bool:
+	var n_t := maxi(1, int(g.get("territoire_morceaux", 8)))
+	var tx := floori(float(cx) / n_t)
+	var ty := floori(float(cy) / n_t)
+	var choisi := posmod(hash([graine, g["id"], tx, ty]), n_t * n_t)
+	if choisi != posmod(cx, n_t) + n_t * posmod(cy, n_t):
+		return false
+	var dmin := int(g.get("distance_depart_min_morceaux", 0))
+	if absi(cx) < dmin and absi(cy) < dmin:
+		return false
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash([graine, g["id"], "chance", tx, ty])
+	return rng.randf() < float(g.get("chance", 1.0))
+
+
+## Une rencontre rare (groupe de nomades, campement abandonné) posée sur une case de terre d'un
+## biome permis du morceau élu ; les objets du peuplement trop proches lui laissent la place.
+func _placer_rencontre(g: Dictionary, cx: int, cy: int, i0: int, j0: int, cote: int, eau: PackedByteArray,
+		biomes: Array, res: Array) -> void:
+	if not morceau_elu(g, cx, cy):
+		return
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash([graine, g["id"], cx, cy])
+	var n := n_morceau
+	for _essai in 40:
+		var di := rng.randi_range(3, n - 4)
+		# assez haut dans le morceau pour qu'aucun arbre du morceau d'en dessous ne la cache
+		var dj := rng.randi_range(3, n - 11)
+		var k := (1 + dj) * cote + (1 + di)
+		var b: String = biomes[k]
+		if not (b in g.get("biomes", [])):
+			continue
+		# toute la place autour doit être de la terre ferme
+		var sec := true
+		for d in [-2, 2, -2 * cote, 2 * cote, -cote - 1, cote + 1]:
+			if eau[k + d] != 0:
+				sec = false
+				break
+		if not sec:
+			continue
+		var p := Vector2((i0 + 1 + di) * case_u + case_u * 0.5, (j0 + 1 + dj) * case_u + case_u * 0.5)
+		# la place est dégagée : rien ne pousse dessus, et aucun grand arbre posé devant (plus bas
+		# sur la carte) ne la cache sous son feuillage
+		var deg := float(g.get("degagement_px", 24))
+		var zone := Rect2(p - Vector2(deg, deg), Vector2(deg * 2.0, deg * 1.5))
+		for q in range(res.size() - 1, -1, -1):
+			if res[q].has("troupeau") or res[q]["id"] == "_reflet":
+				continue
+			var cadre: Array = Donnees.objets[res[q]["id"]].get("sprite", {}).get("cadre", [8, 8])
+			var qp: Vector2 = res[q]["pos"]
+			var emprise := Rect2(qp.x - float(cadre[0]) / 2.0, qp.y - float(cadre[1]), float(cadre[0]), float(cadre[1]) + 2.0)
+			if emprise.intersects(zone) or qp.distance_to(p) < deg:
+				res.remove_at(q)
+		if g.has("objets"):
+			var objets: Array = g["objets"]
+			res.append({"id": objets[rng.randi_range(0, objets.size() - 1)], "pos": p,
+				"cle": "r%d:%d:%s" % [cx, cy, g["id"]]})
+			return
+		var membres: Array = g.get("membres", [])
+		var t: Array = g.get("taille", [2, 3])
+		var nb := mini(membres.size(), rng.randi_range(int(t[0]), int(t[1])))
+		var cle_t := "r%d:%d:%s" % [cx, cy, g["id"]]
+		for m in nb:
+			var a := TAU * float(m) / float(nb) + rng.randf_range(-0.3, 0.3)
+			res.append({"id": membres[m], "pos": p + Vector2(cos(a), sin(a) * 0.6) * 18.0,
+				"cle": "%s:%d" % [cle_t, m], "troupeau": cle_t})
+		return

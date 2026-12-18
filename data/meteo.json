@@ -140,6 +140,8 @@
       "plante_eau": 0.25,
       "plante_desert": 0.1,
       "baies": 0.15,
+      "grain": 0.3,
+      "legume": 0.2,
       "buisson": 0.15,
       "champignon": 0.0,
       "fruitier": 0.08,

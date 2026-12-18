@@ -414,6 +414,21 @@
         "props/atelier/collier_1.png"
       ],
       "au_sol_petit": "props/atelier/petit/collier.png"
+    },
+    "amadou": {
+      "nom": "amadou",
+      "icone": "ui/ressources/amadou.png",
+      "description": "Chair feutrée de l'amadouvier, le champignon des bouleaux morts : battue et séchée, elle prend la moindre étincelle."
+    },
+    "allume_feu": {
+      "nom": "allume-feu",
+      "icone": "ui/ressources/allume_feu.png",
+      "description": "Nid de feuilles sèches autour d'un cœur d'amadou : on y fait tomber l'étincelle, on souffle, la flamme naît."
+    },
+    "kit_allumage": {
+      "nom": "kit d'allumage",
+      "icone": "ui/ressources/kit_allumage.png",
+      "description": "Pochette avec deux silex et de l'amadou : on frappe pour faire jaillir l'étincelle. Il ne s'use pas."
     }
   }
 }

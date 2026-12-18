@@ -69,6 +69,8 @@ Technologie clé de l'âge courant → matériau trouvé en exploration → tech
 
 ## Exploration et monde latéral
 
+> **En cours de remplacement (17/12, demande d'Axel) :** la vue de côté laisse place à une carte vue de dessus, voir « Carte vue de dessus » plus bas. Cette section décrit la version de côté, encore en ligne tant qu'Axel n'a pas validé le prototype.
+
 - Un monde est un ruban horizontal de segments de fonds de 480 px, assemblés par le seed (CLAUDE.md §5). Tranche 0 : 20 segments, camp de départ au centre.
 - Lieux clés placés par le seed : point d'eau près du départ (moins de 3 segments), gué, lieux d'exploration, rencontres, filon de cuivre (loin, à plus de 8 segments du départ).
 - Le brouillard couvre ce qui n'a jamais été vu ; ce qui a été vu reste visible.
@@ -189,7 +191,7 @@ Le lointain n'apparaît plus en fondu : il est posé dans le paysage, à l'endro
 
 - Buter sur une eau qu'on ne sait pas franchir l'éclaire : « bord_riviere » éclaire le pont de rondins, « bord_lac » le radeau, « bord_mer » le radeau et la pirogue. Ces savoirs forment la branche « Eau et voyages ».
 - Chronologie réelle : radeau vers 50 000 ans (traversée vers l'Australie), pirogue vers 10 000 ans (pirogue de Pesse), pont de rondins vers 5 800 ans (Sweet Track). Le radeau demande la pêche, la pirogue le radeau et le feu.
-- Sur un lac ou en mer, l'embarcation se dessine sous le personnage, qui flotte à la surface. Les animaux ne traversent ni lacs, ni mer, ni rivières profondes (mais empruntent les ponts).
+- Sur un lac ou en mer, l'embarcation se dessine sous le personnage, qui flotte à la surface. Sur la carte vue de dessus (demande d'Axel du 18/12, « comme dans Don't Starve »), il faut aussi une pagaie au sac : elle se taille avec le savoir du radeau (2 bois, 1 éclat) ; sans elle, l'embarcation reste au bord et l'astuce « La pagaie » s'ouvre. Sur l'eau, le personnage rame à genoux près de l'avant du radeau, la pale plonge et fait gicler l'eau ; arrêté, il reste à genoux la pagaie en main. Les animaux ne traversent ni lacs, ni mer, ni rivières profondes (mais empruntent les ponts).
 - Poissons par milieu : rivière, lac, marais, mer.
 
 ## Montagnes (17/12, demande d'Axel)
@@ -217,6 +219,10 @@ Les poissons nagent sous la surface de chaque étendue d'eau, d'une rive à l'au
 ## Chronologie réelle (exigence d'Axel, 17/12)
 
 Le jeu suit l'ordre réel de l'histoire humaine : on ne brûle pas les étapes. Chaque technologie porte `il_y_a_ans`, la date de sa première trace archéologique ; `tests/test_donnees.gd` refuse un prérequis plus récent que la technologie qu'il ouvre, ou d'un âge plus tardif.
+
+Les prérequis ne forment qu'un ordre partiel : seuls, ils laisseraient bâtir un pont de rondins (5 800 ans) juste après la taille du silex. D'où les **époques** (`data/technologies/branches.json`, « epoques », 18/12) : Paléolithique inférieur, moyen (dès 300 000 ans), supérieur (dès 50 000), Néolithique (dès 12 000). Un savoir ne passe en apprentissage que si l'époque précédente est maîtrisée à la part `part_requise` (la moitié par défaut, pour ne pas bloquer une partie dont le monde n'a ni mer ni grotte). Toute recette dépend d'un savoir, même allumer un feu (taille du silex) ou cuire (maîtrise du feu, dès l'apprentissage) ; `tests/test_epoques.gd` le vérifie.
+
+**Allumer un feu** (demande d'Axel, 18/12) : on cueille l'amadou sur les souches de bouleau mort (forêt, collines, toundra, plus rare en plaine) ; 2 feuilles + 1 amadou font un allume-feu, 2 silex + 1 amadou un kit d'allumage qui ne s'use pas. Le feu (« foyer de feu ») coûte 3 bois + 1 allume-feu, kit au sac (`requiert.outil` d'une recette : outil exigé, non consommé ; son icône clignote à l'atelier s'il manque).
 
 ## Faune et besoins (17/12, retour d'Axel)
 
@@ -304,3 +310,34 @@ Dessins : icônes dans `outils/icones_ressources.py`, aspects sur la peau dans `
 - Les membres recrutés en exploration marchent en file derrière celui que le joueur dirige (rang 0 juste derrière, les suivants espacés ; réglages dans `data/population.json` « suite »). Ils boivent seuls si l'eau est proche et mangent sur le stock quand la faim presse.
 - Le **feu de la tribu** est un grand foyer cerclé de pierres (recette `allumer_feu_tribu` : bois et pierre, savoir « maîtrise du feu » en apprentissage, au moins 2 membres, un seul par tribu). Il ne s'éteint pas et sert de feu (cuire, tanner, tenir les bêtes à distance).
 - Une fois allumé, il fixe le camp : les membres cessent de suivre et vivent autour, et les besoins de la tribu passent au bilan journalier sur le stock commun (événement `tribu.evenement_camp`). C'est le premier point fixe de la tribu, en avance sur le niveau « semi-nomade » du tableau Nomadisme : voir `docs/dette.md`.
+
+## Carte vue de dessus (prototype du 17/12, demande d'Axel)
+
+Axel a demandé de passer d'un ruban vu de côté à une carte en deux dimensions où l'on se déplace en haut, en bas, à gauche et à droite, dans l'esprit d'une vue 3/4 (sol vu d'au-dessus, arbres, rochers, bêtes et personnages debout, triés en profondeur). Le prototype vit sur sa propre branche et dans sa propre version de test ; la version de côté reste en ligne jusqu'à validation.
+
+**Ce qui ne change pas.** Tout le contenu de `data/` (savoirs, recettes, ressources, objets, peuplement, besoins, saisons, astuces), l'interface (sac, atelier sur la peau, livre de recettes, arbre en bulles, aide et astuces), la survie, la graine, la chronologie réelle, l'absence d'objectif imposé hormis passer d'âge en âge.
+
+**Le monde.** Une grille de cases de 16 unités (1 m) ; chaque sommet porte un terrain : eau profonde, eau, sable, berge, marais, steppe, herbe, sol de forêt, toundra, roche, neige (`data/carte/generation.json`). Les terrains viennent de bruits FastNoiseLite tirés de la graine :
+- l'altitude dessine continents, mers, collines, montagnes et neiges éternelles ;
+- la température (plus froide en altitude) et l'humidité choisissent le biome : toundra, désert, savane, marais, forêt, plaine ;
+- les rivières suivent les lignes où un bruit s'annule, les lacs les creux d'un autre ;
+- une petite perturbation mêle les biomes voisins près de leur frontière : la transition est progressive, par plaques de plus en plus nombreuses ;
+- chaque terre qui touche l'eau devient berge (sable sur la côte et en pays sec, boue ailleurs).
+
+La carte est générée par morceaux de 24 × 24 cases autour du personnage, dans n'importe quel ordre, et oubliée quand on s'éloigne ; ce qui a changé (arbre abattu, silex ramassé) est retenu objet par objet. Le monde est sans fin dans les quatre directions.
+
+**Peuplement.** Les règles de `data/peuplement/` (biome, chance, grappe, objets pondérés, catégories de la bibliothèque) s'appliquent par zone de 8 × 8 cases ; « berge » ne vaut qu'au bord de l'eau, « crête » et « falaise » que sur les hauteurs. Les grands éléments (arbres, gros rochers) gardent de la place autour d'eux pour qu'on circule. Quelques objets attendent leur version vue de dessus et sont écartés (`peuplement.exclus`) : grottes, flancs de montagne, oiseaux en vol, poissons, cascade, source chaude.
+
+**Se déplacer.** PC : ZQSD (ou WASD, ou les flèches), huit directions, Maj pour courir (demande d'Axel du 18/12). Téléphone : une manette virtuelle en bas à gauche (demande d'Axel du 18/12) ; plus on la pousse, plus le personnage va vite, et poussée jusqu'au bord il court ; l'autre pouce reste libre pour le bouton d'action en bas à droite. La manette n'apparaît que sur un écran tactile (réglages : `data/controles.json`, « joystick »). Toucher et souris, en plus : toucher le sol y envoie le personnage, garder le doigt posé le fait suivre, toucher un objet l'y envoie et déclenche l'action, double appui pour courir. Lacs, grands fleuves et mer arrêtent la marche (radeau, pirogue et ponts viendront les franchir) ; seules les petites rivières se passent à gué, deux fois plus lentement (demande d'Axel du 18/12). Une rivière s'élargit en descendant vers la mer ; devenue fleuve, elle a un chenal profond au milieu. Marais, sable, roche et neige ralentissent. Un arbre ou un rocher bloque le passage par son pied ; un grand élément qui cache le personnage devient translucide.
+
+**Faune** (demande d'Axel du 18/12). Les espèces qui vivent en troupeau (aurochs, cheval, cerf, biche, renne, mammouth, buffle, gazelle, bouquetin, sanglier : `comportement.troupeau` dans `data/objets/`) apparaissent en harde, se déplacent ensemble autour d'un centre qui dérive, attendent les traînards et fuient ensemble dès que l'une voit le personnage de trop près ; les autres (lapin, lièvre, marmotte) vivent seules, loin des autres bêtes de leur espèce. Chaque bête reste dans le biome où elle est née (en fuyant elle peut en sortir, puis elle y revient). Une bête n'apparaît que si son biome est assez grand autour d'elle (`data/carte/generation.json`, « faune ») : pas de harde dans un bosquet ni de bête sur un îlot de biome.
+
+**Rencontres rares** (demande d'Axel du 18/12 : « il y avait très peu de monde à cette époque, il était difficile de croiser des semblables »). De petits groupes de nomades (2 à 4, adultes et parfois un enfant, vêtus de peaux) errent lentement sur la carte, sans s'attacher à un biome ; quand le personnage approche, ils s'arrêtent et le regardent. Aborder un adulte suit la règle de rencontre de `data/population.json` (tribu en assez bon état, ou une parure offerte) : il rejoint la tribu et marche derrière celui qu'on dirige jusqu'au feu de la tribu. Des campements abandonnés (foyer froid, abri de perches effondré, os de repas, ballot oublié) se fouillent une fois pour quelques restes (silex, os, peau, cordelette) puis restent sur la carte. Rareté réglée dans `data/carte/generation.json`, « rencontres » : un seul morceau par territoire (11 × 11 morceaux pour les nomades, 8 × 8 pour les campements) peut en recevoir un, avec une probabilité, et jamais près du départ. Sur 1,5 km de côté autour du départ on compte une vingtaine de groupes de nomades et une trentaine de campements.
+
+**Lieux et eau sur la carte** (18/12, pour que tous les savoirs restent atteignables). Poissons dans les rivières, lacs, marais et la mer (espèces par milieu, comme la vue de côté), à pêcher au harpon depuis la berge ou le gué. Grottes vues de dessus (butte rocheuse percée d'une bouche) dans les collines et la montagne : on les explore, on y peint la paroi. Buter sur un lac, la mer ou un grand fleuve éclaire radeau, pirogue ou pont ; le pont de rondins se jette au plus court d'une rive à l'autre d'un grand fleuve, le radeau navigue sur les lacs, la pirogue aussi en mer. Un seul filon riche de malachite par grand territoire, loin du départ, qui paraît stérile avant la poterie. Dans une petite rivière à gué, personnages et bêtes ont de l'eau jusqu'aux genoux (demande d'Axel).
+
+**Boire.** Aucun point d'eau dessiné : on boit au bord de n'importe quelle eau douce (rivière, lac), en touchant l'eau ou avec le bouton d'action ; la mer est salée.
+
+**Lumière.** Le cycle du jour teinte toute la carte (`data/ambiance`), le feu porte sa lumière.
+
+**Sauvegarde.** Fichier séparé (`user://sauvegarde_carte.json`) : graine, état du camp, objets modifiés, objets posés, positions.

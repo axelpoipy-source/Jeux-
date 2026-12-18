@@ -21,6 +21,26 @@
       "evenement": "radeau_construit"
     },
     {
+      "id": "tailler_pagaie",
+      "nom": "Tailler une pagaie",
+      "cout": {
+        "bois": 2,
+        "eclat": 1
+      },
+      "produit": {
+        "pagaie": 1
+      },
+      "duree": 4.0,
+      "requiert": {
+        "technologie": "radeau",
+        "etats": [
+          "en_apprentissage",
+          "maitrisee"
+        ]
+      },
+      "evenement": "pagaie_taillee"
+    },
+    {
       "id": "creuser_pirogue",
       "nom": "Creuser une pirogue",
       "cout": {

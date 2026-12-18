@@ -1,0 +1,185 @@
+{
+  "_doc": "Céréales, légumineuses et légumes SAUVAGES (catégories « grain » et « legume » de la bibliothèque) : chaque biome reçoit ce qui y pousse vraiment (outils/bibliotheque.py, table RECOLTES). Les formes cultivées ne viennent que des champs.",
+  "regles": [
+    {
+      "biomes": [
+        "plaine",
+        "transition",
+        "riviere"
+      ],
+      "type": "sol",
+      "tag": "interactif",
+      "grappe": [
+        1,
+        3
+      ],
+      "etalement_px": 40,
+      "chance": 0.55,
+      "objets": [
+        {
+          "categorie": "grain",
+          "poids": 3
+        },
+        {
+          "categorie": "legume",
+          "poids": 2
+        }
+      ]
+    },
+    {
+      "biomes": [
+        "collines",
+        "montagne"
+      ],
+      "type": "sol",
+      "tag": "interactif",
+      "grappe": [
+        0,
+        2
+      ],
+      "etalement_px": 40,
+      "chance": 0.5,
+      "objets": [
+        {
+          "categorie": "grain",
+          "poids": 2
+        },
+        {
+          "categorie": "legume",
+          "poids": 2
+        }
+      ]
+    },
+    {
+      "biomes": [
+        "foret",
+        "transition"
+      ],
+      "type": "sous_bois",
+      "tag": "interactif",
+      "grappe": [
+        0,
+        2
+      ],
+      "etalement_px": 40,
+      "chance": 0.5,
+      "objets": [
+        {
+          "categorie": "legume",
+          "poids": 1
+        }
+      ]
+    },
+    {
+      "biomes": [
+        "desert",
+        "transition"
+      ],
+      "type": "sable",
+      "tag": "interactif",
+      "grappe": [
+        0,
+        1
+      ],
+      "etalement_px": 40,
+      "chance": 0.4,
+      "objets": [
+        {
+          "categorie": "grain",
+          "poids": 1
+        },
+        {
+          "categorie": "legume",
+          "poids": 1
+        }
+      ]
+    },
+    {
+      "biomes": [
+        "savane",
+        "transition"
+      ],
+      "type": "savane",
+      "tag": "interactif",
+      "grappe": [
+        1,
+        3
+      ],
+      "etalement_px": 40,
+      "chance": 0.5,
+      "objets": [
+        {
+          "categorie": "grain",
+          "poids": 2
+        },
+        {
+          "categorie": "legume",
+          "poids": 1
+        }
+      ]
+    },
+    {
+      "biomes": [
+        "marais",
+        "transition"
+      ],
+      "type": "marais",
+      "tag": "interactif",
+      "grappe": [
+        1,
+        3
+      ],
+      "etalement_px": 40,
+      "chance": 0.5,
+      "objets": [
+        {
+          "categorie": "grain",
+          "poids": 1
+        },
+        {
+          "categorie": "legume",
+          "poids": 2
+        }
+      ]
+    },
+    {
+      "biomes": [
+        "toundra",
+        "transition"
+      ],
+      "type": "toundra",
+      "tag": "interactif",
+      "grappe": [
+        0,
+        1
+      ],
+      "etalement_px": 40,
+      "chance": 0.4,
+      "objets": [
+        {
+          "categorie": "legume",
+          "poids": 1
+        }
+      ]
+    },
+    {
+      "biomes": [
+        "cote"
+      ],
+      "type": "plage",
+      "tag": "interactif",
+      "grappe": [
+        0,
+        2
+      ],
+      "etalement_px": 40,
+      "chance": 0.5,
+      "objets": [
+        {
+          "categorie": "legume",
+          "poids": 1
+        }
+      ]
+    }
+  ]
+}

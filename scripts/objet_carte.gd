@@ -1,0 +1,769 @@
+extends Node2D
+## Objet de la carte vue de dessus : un élément de data/objets/ posé à plat sur la carte, pied au
+## sol (origine en bas au centre), trié en profondeur par sa position y. Même logique de jeu que
+## l'objet de la vue de côté (verifier, agir, épuisement, repousse), lue dans les mêmes données ;
+## seuls le placement et les déplacements des bêtes passent en deux dimensions.
+
+var def: Dictionary = {}
+var cle := ""                 # identifiant stable dans la carte (morceau:rang), "" si posé par le joueur
+var carte: Node = null
+var sprite: AnimatedSprite2D = null
+var usages := 0
+var epuise := false
+var repousse_restante := 0.0
+var restes := 0
+var vie := -1.0
+var selectionne := false : set = _set_selectionne
+var rayon_solide := 0.0       # rayon de l'emprise au sol qui bloque le passage (0 : aucune)
+var invisible := false        # eau où l'on boit : pas de dessin
+var _origine := Vector2.ZERO
+var _cible := Vector2.ZERO
+var _pause := 0.0
+var _peur := "calme"
+var _cache := 0.0
+var _rng := RandomNumberGenerator.new()
+var _lumiere: PointLight2D = null
+var _largeur := 16.0
+var index := 0                # pour la géologie (scripts/minage.gd)
+var gisement: Dictionary = {}
+var minage_reste: Dictionary = {}
+var chantier: Dictionary = {}   # chantier du camp : {"recette": id, "fait": gestes déjà faits}
+
+
+func configurer(d: Dictionary, c: String, pos: Vector2, k: Node) -> void:
+	def = d
+	cle = c
+	carte = k
+	position = pos.round()
+	_origine = position
+	_cible = position
+	_rng.seed = hash([Etat.graine, "objet", c, d.get("id", "")])
+	if def.has("sprite") and not invisible:
+		var decl: Dictionary = def["sprite"]
+		if decl.has("variantes"):
+			# plusieurs feuilles possibles (entrées de grotte…) : la graine choisit
+			decl = decl.duplicate()
+			var vs: Array = decl["variantes"]
+			decl["feuille"] = vs[_rng.randi_range(0, vs.size() - 1)]
+		sprite = FabriqueSprites.creer(decl)
+		_largeur = float(def["sprite"]["cadre"][0])
+		add_child(sprite)
+		# les variantes d'une même espèce se tournent au hasard, pour la diversité
+		if def.has("comportement") or _rng.randf() < 0.5:
+			sprite.flip_h = _rng.randf() < 0.5
+		_desynchroniser()
+	var solides: Dictionary = Donnees.carte.get("peuplement", {}).get("solides", {})
+	for cle_s in [def.get("categorie", ""), def.get("id", "")]:
+		if solides.has(cle_s):
+			rayon_solide = _largeur * float(solides[cle_s])
+	index = hash(c) & 0xffffff
+	if def.has("minage") and sprite:
+		Minage.preparer(self)
+	if def.has("duree_vie_s"):
+		vie = float(def["duree_vie_s"]) * Technologies.modificateur(def.get("modificateur_duree", ""))
+	if def.has("lumiere"):
+		_creer_lumiere(def["lumiere"])
+	if def.has("aquatique") and sprite:
+		# poisson vu à travers l'eau : plus pâle, teinté de l'eau, sans ombre au sol
+		var teinte := Donnees.couleur("eau_2").lerp(Color.WHITE, 0.4)
+		teinte.a = float(Donnees.carte.get("poissons", {}).get("opacite", 0.7))
+		sprite.modulate = teinte
+	_revoir_traitement()
+	queue_redraw()
+
+
+## Seuls les objets qui changent d'eux-mêmes (bêtes, feu qui s'éteint, plante qui repousse, grand
+## élément qui peut cacher le personnage) sont traités à chaque image.
+func _revoir_traitement() -> void:
+	set_process(def.has("comportement") or def.has("aquatique") or vie > 0.0 or repousse_restante > 0.0 or (sprite != null and _largeur > 40.0))
+
+
+func est_interactif() -> bool:
+	if epuise:
+		return restes > 0
+	if def.get("plan", "") != "jeu" or not def.has("action") or _peur == "cache":
+		return false
+	if def.has("saisons_recolte") and not (Etat.saison().get("id", "") in def["saisons_recolte"]):
+		return false
+	var p: String = def.get("periode", "")
+	return p == "" or (p == "nuit") == Etat.est_nuit()
+
+
+func portee() -> float:
+	return float(def.get("portee_action_px", 0))
+
+
+## Rectangle touchable (coordonnées du monde).
+func rect_clic() -> Rect2:
+	if sprite == null:
+		return Rect2(position - Vector2(8, 8), Vector2(16, 16))
+	var t := FabriqueSprites.taille(def["sprite"])
+	return Rect2(position.x - t.x / 2 - 3, position.y - t.y - 3, t.x + 6, t.y + 6)
+
+
+func verifier() -> Dictionary:
+	if epuise:
+		return {"ok": restes > 0, "raison": ""}
+	if def.get("action", "") == "batir":
+		return {"ok": not chantier.is_empty(), "raison": ""}
+	if _camp().has("transformations"):
+		return _verifier_poste()
+	if def.has("minage"):
+		var vm := Minage.verifier(self)
+		if not vm["ok"]:
+			return vm
+	var req: Dictionary = def.get("requiert", {})
+	if req.has("debloque") and not Technologies.est_debloque(req["debloque"]):
+		return {"ok": false, "raison": req.get("message", "Impossible pour l'instant.")}
+	if req.has("technologie") and not (Technologies.etat(req["technologie"]) in req["etats"]):
+		return {"ok": false, "raison": req.get("message", "Impossible pour l'instant.")}
+	if req.has("outil") and not Etat.est_equipe(req["outil"]) and Etat.outil_equipe_pour(str(def.get("action", ""))) == "":
+		if Etat.possede({req["outil"]: 1}):
+			Etat.essayer("echec:outil_au_sac")
+			return {"ok": false, "raison": Donnees.inventaire.get("message_outil_au_sac", "L'outil est au sac.")}
+		return {"ok": false, "raison": req.get("message_outil", "Il manque un outil.")}
+	var geste: String = def.get("action", "")
+	var go: Dictionary = Donnees.inventaire.get("gestes_outilles", {}).get(geste, {})
+	if not go.is_empty() and not def.has("minage") and Etat.outil_equipe_pour(geste) == "":
+		if Etat.possede_outil_pour(geste):
+			Etat.essayer("echec:outil_au_sac")
+			return {"ok": false, "raison": Donnees.inventaire.get("message_outil_au_sac", "L'outil est au sac.")}
+		return {"ok": false, "raison": go.get("message", "Il manque un outil.")}
+	var cout: Dictionary = def.get("cout", {})
+	if not Etat.possede(cout):
+		return {"ok": false, "raison": "Il manque : " + Etat.manquants(cout)}
+	return {"ok": true, "raison": ""}
+
+
+## Bloc « camp » de l'objet (bâtiment du campement), ou {}.
+func _camp() -> Dictionary:
+	var c = def.get("camp")
+	return c if c is Dictionary else {}
+
+
+## Poste de travail du camp (foyer, séchoir, four…) : la saison convient et une transformation est
+## possible avec le stock.
+func _verifier_poste() -> Dictionary:
+	var c: Dictionary = def["camp"]
+	if c.has("saisons") and not (Etat.saison().get("id", "") in c["saisons"]):
+		return {"ok": false, "raison": "Pas en cette saison."}
+	var manque := {}
+	for t in c["transformations"]:
+		if Etat.possede(t.get("entree", {})):
+			return {"ok": true, "raison": ""}
+		if manque.is_empty():
+			manque = t.get("entree", {})
+	return {"ok": false, "raison": "Il manque : " + Etat.manquants(manque)}
+
+
+## Un geste au poste : la première transformation possible (entrée du stock -> sortie au stock).
+func _travailler() -> void:
+	for t in def["camp"]["transformations"]:
+		if Etat.possede(t.get("entree", {})):
+			Etat.retirer(t.get("entree", {}))
+			Etat.ajouter(t.get("sortie", {}))
+			Etat.dire("+ " + Donnees.texte_cout(t.get("sortie", {})))
+			Etat.essayer("fait:travailler")
+			if t.has("evenement"):
+				Etat.signaler(t["evenement"])
+			return
+
+
+func duree_usage() -> float:
+	if epuise and restes > 0:
+		return float(def.get("epuisement", {}).get("restes", {}).get("duree_usage", 1.0))
+	var f: float = Etat.effet_outils(str(def.get("action", "")))["duree"]
+	return float(def.get("duree_usage", 1.0)) * (Minage.facteur_duree() if def.has("minage") else 1.0) * f
+
+
+func _recolte() -> Dictionary:
+	var ef: Dictionary = Etat.effet_outils(str(def.get("action", "")))
+	var r := {}
+	for id in def.get("ressource", {}):
+		r[id] = int(ceil(int(def["ressource"][id]) * float(ef["rendement"]) - 0.001))
+	if def.has("ressource"):
+		for id in ef["bonus"]:
+			r[id] = int(r.get(id, 0)) + int(ef["bonus"][id])
+	return r
+
+
+func agir(acteur_id: int) -> void:
+	if not est_interactif() or not verifier()["ok"]:
+		return
+	if epuise:
+		var rs: Dictionary = def.get("epuisement", {}).get("restes", {})
+		Etat.ajouter(rs.get("ressource", {}))
+		Etat.essayer("fait:restes")
+		restes -= 1
+		if restes <= 0:
+			self.selectionne = false
+		return
+	if def.get("action", "") == "batir":
+		carte.camp.avancer(self)
+		return
+	if def.get("action", "") == "examiner":
+		Etat.dire(str(def.get("description", "")))
+		Etat.essayer("fait:examiner")
+		return
+	if def.get("comportement", {}).has("predateur") and def.get("action", "") == "effrayer":
+		# crier, agiter les bras : il détale
+		var pr: Dictionary = def["comportement"]["predateur"]
+		var h: Node2D = carte.humain_proche(position, 1e9)
+		_reculer(h.position if h else position + Vector2.LEFT, float(pr.get("recul_s", 15)))
+		Etat.dire(pr.get("message_effraye", ""))
+		Etat.essayer("fait:effrayer")
+		if def.has("evenement"):
+			Etat.signaler(def["evenement"])
+		return
+	if _camp().has("transformations"):
+		_travailler()
+		return
+	Etat.retirer(def.get("cout", {}))
+	var recolte := _recolte()
+	Etat.ajouter(recolte)
+	Etat.essayer("fait:" + str(def.get("action", "")))
+	Etat.appliquer_besoins(def.get("effet_besoins", {}), acteur_id)
+	if def.has("prolongation_s"):
+		vie += float(def["prolongation_s"]) * Technologies.modificateur(def.get("modificateur_duree", ""))
+	if not recolte.is_empty():
+		Etat.dire("+ " + Donnees.texte_cout(recolte))
+	if def.has("minage"):
+		Minage.coup(self)
+	if def.get("recrue", false) and not _recruter():
+		# refus : le nomade reste avec les siens, on pourra revenir le voir
+		if def.has("evenement"):
+			Etat.signaler(def["evenement"])
+		return
+	if def.has("evenement"):
+		Etat.signaler(def["evenement"])
+	var ep: Dictionary = def.get("epuisement", {})
+	if not ep.is_empty():
+		usages += 1
+		if usages >= int(ep.get("apres_usages", 1)):
+			_epuiser()
+	if def.has("minage") and not epuise:
+		Minage.apparence(self)
+
+
+## Même règle que la rencontre de la vue de côté (data/population.json « rencontre ») : l'inconnu
+## rejoint la tribu si elle va assez bien, ou contre une parure offerte. Renvoie vrai s'il vient.
+func _recruter() -> bool:
+	var r: Dictionary = Donnees.population["rencontre"]
+	var accepte := Etat.moyenne_besoins() >= float(r["besoins_min"])
+	var cadeau: String = r.get("cadeau", "")
+	if not accepte and cadeau != "" and Etat.possede({cadeau: 1}):
+		Etat.retirer({cadeau: 1})
+		Etat.essayer("fait:cadeau")
+		accepte = true
+	if not accepte:
+		Etat.dire(r["message_refus"] % def.get("nom", "L'inconnu").capitalize())
+		return false
+	carte.position_arrivee = position
+	var id := Etat.ajouter_membre(-1, int(def.get("variante_recrue", -1)))
+	Etat.dire(r["message_accueil"] % Etat.membre(id)["nom"])
+	if r.has("evenement_accueil"):
+		Etat.signaler(r["evenement_accueil"])
+	return true
+
+
+func _epuiser() -> void:
+	var ep: Dictionary = def.get("epuisement", {})
+	epuise = true
+	self.selectionne = false
+	restes = int(ep.get("restes", {}).get("usages", 0)) if ep.has("animation_epuise") else 0
+	if ep.has("repousse_s"):
+		repousse_restante = float(ep["repousse_s"])
+	_revoir_traitement()
+	if ep.has("animation_epuise") and sprite and sprite.sprite_frames.has_animation(ep["animation_epuise"]):
+		sprite.play(ep["animation_epuise"])
+	else:
+		visible = false
+	carte.noter_etat(self)
+
+
+func _process(delta: float) -> void:
+	if epuise and repousse_restante > 0.0:
+		repousse_restante -= delta
+		if repousse_restante <= 0.0:
+			epuise = false
+			usages = 0
+			visible = true
+			if sprite:
+				sprite.play(sprite.sprite_frames.get_animation_names()[0])
+			carte.noter_etat(self)
+	if vie > 0.0:
+		vie -= delta
+		if vie <= 0.0:
+			carte.retirer_objet(self)
+			return
+	if def.has("comportement") and not epuise and sprite:
+		_bouger(delta)
+	elif def.has("aquatique") and not epuise and sprite:
+		_nager(delta)
+	if sprite:
+		# un grand élément qui cache le personnage devient translucide
+		var h: Node2D = carte.heros
+		var cache := h != null and h.position.y < position.y - 2 and rect_clic().has_point(h.position - Vector2(0, 10)) \
+			and _largeur > 40.0
+		var a := 0.5 if cache else 1.0
+		sprite.modulate.a = move_toward(sprite.modulate.a, a, delta * 3.0)
+
+
+# ------------------------------------------------------------------ bêtes
+var biome := ""                  # biome où la bête est née : elle y reste
+var troupeau: Dictionary = {}    # harde partagée par ses membres (centre, cible, fuite…), ou {}
+var _decalage := Vector2.ZERO    # place de la bête dans sa harde
+var _retard := 0.0               # distance de la bête à sa place dans la harde
+
+
+## Une bête erre dans son biome ; une harde se déplace ensemble autour d'un centre qui dérive, et
+## fuit ensemble dès qu'un de ses membres voit le personnage de trop près (data : comportement).
+func _bouger(delta: float) -> void:
+	var c: Dictionary = def["comportement"]
+	if c.has("predateur") and _chasser(c["predateur"], delta):
+		return
+	var cr: Dictionary = c.get("craintif", {})
+	var h: Node2D = carte.heros
+	if _peur == "cache":
+		_cache -= delta
+		if _cache <= 0.0:
+			_peur = "calme"
+			visible = true
+		return
+	var v_fuite := float(cr.get("vitesse_fuite_px_s", 60))
+	# alerte
+	var menace := Vector2(INF, INF)
+	if not cr.is_empty() and h != null:
+		var d := position.distance_to(h.position)
+		if d < float(cr.get("fuite_px", 40)) or (_peur == "fuite" and d < float(cr.get("alerte_px", 80)) * 1.4):
+			menace = h.position
+			if not troupeau.is_empty():
+				troupeau["fuite"] = Etat.temps_jeu + 2.5     # fin de la fuite de toute la harde
+				troupeau["menace"] = h.position
+	if not troupeau.is_empty() and float(troupeau["fuite"]) > Etat.temps_jeu:
+		menace = troupeau["menace"]
+	if menace.x != INF:
+		_peur = "fuite"
+		var dir := (position - menace).normalized()
+		if dir == Vector2.ZERO:
+			dir = Vector2.RIGHT
+		_contourner(dir, v_fuite * delta)
+		_animer("fuite", dir.x)
+		if troupeau.is_empty() and cr.has("terrier") and h and position.distance_to(h.position) > float(cr.get("fuite_px", 40)) * 1.3 \
+				and _rng.randf() < delta * 0.6:
+			_peur = "cache"
+			_cache = float(cr.get("cache_s", 10))
+			visible = false
+			selectionne = false
+		return
+	if _peur == "fuite":
+		_peur = "calme"
+		_apres_fuite()
+	# des humains curieux s'arrêtent et regardent celui qui approche
+	var cu: Dictionary = c.get("curieux", {})
+	if not cu.is_empty() and h != null and position.distance_to(h.position) < float(cu.get("arret_px", 60)):
+		if not troupeau.is_empty():
+			troupeau["cible"] = troupeau["centre"]
+		_animer("idle", h.position.x - position.x)
+		return
+	var v := float(c.get("vitesse_px_s", 15))
+	if not troupeau.is_empty():
+		_suivre_troupeau(c, v, delta)
+		return
+	_pause -= delta
+	if _pause > 0.0:
+		_animer("idle", 0.0)
+		return
+	var vers := _cible - position
+	if vers.length() < 2.0:
+		var ps: Array = c.get("pause_s", [1.5, 4.0])
+		_pause = _rng.randf_range(float(ps[0]), float(ps[1]))
+		_cible = _point_du_biome(_origine, float(c.get("rayon_px", 60)))
+		return
+	var dd := _contourner(vers.normalized(), minf(v * delta, vers.length()))
+	if dd != Vector2.ZERO:
+		_animer("marche", dd.x)
+	else:
+		_cible = position
+
+
+## Le meneur (premier membre encore là) fait dériver le centre de la harde dans son biome ; chacun
+## garde sa place autour du centre.
+func _suivre_troupeau(c: Dictionary, v: float, delta: float) -> void:
+	var t := troupeau
+	if float(t["fuite"]) > Etat.temps_jeu:
+		return
+	var meneur: Node = null
+	for m in t["membres"]:
+		if is_instance_valid(m) and m.visible and not m.epuise:
+			meneur = m
+			break
+	var ecart := float(c.get("troupeau", {}).get("ecart_px", 18))
+	if meneur == self:
+		t["pause"] = float(t["pause"]) - delta
+		# le centre n'avance que si la harde suit : personne ne reste en arrière
+		var retard := 0.0
+		for m in t["membres"]:
+			if is_instance_valid(m) and m.visible:
+				retard = maxf(retard, m._retard)
+		var vc: Vector2 = t["cible"] - t["centre"]
+		if retard > ecart * 2.0:
+			vc = Vector2.ZERO
+			t["pause"] = maxf(float(t["pause"]), 0.5)
+		if vc.length() < 2.0:
+			if t["pause"] <= 0.0:
+				var ps: Array = c.get("pause_s", [1.5, 4.0])
+				t["pause"] = _rng.randf_range(float(ps[0]), float(ps[1])) * 2.0
+				t["cible"] = _point_du_biome(t["centre"], float(c.get("rayon_px", 60)) * 1.5)
+		else:
+			t["centre"] = t["centre"] + vc.normalized() * minf(v * 0.6 * delta, vc.length())
+	if _decalage == Vector2.ZERO:
+		_decalage = position - t["centre"]
+	var but: Vector2 = t["centre"] + _decalage
+	var vers := but - position
+	_retard = vers.length()
+	if vers.length() < 2.0:
+		_animer("idle", 0.0)
+		return
+	# une bête distancée trotte pour rejoindre les autres
+	var allure := v * (1.8 if _retard > ecart * 2.0 else 1.0)
+	var d := _contourner(vers.normalized(), minf(allure * delta, vers.length()))
+	if d != Vector2.ZERO:
+		_animer("marche", d.x)
+	else:
+		# bloquée (arbre, eau) : elle prend une autre place dans la harde
+		_decalage = _decalage.rotated(_rng.randf_range(0.8, 2.4)) * 0.8
+		_animer("idle", 0.0)
+
+
+## Après une fuite, la harde se reforme là où ses membres se sont arrêtés (si c'est encore leur
+## biome, sinon elle y revient) ; la bête seule reprend son errance.
+func _apres_fuite() -> void:
+	if troupeau.is_empty():
+		if carte.biome_a(position) == biome or biome == "":
+			_origine = position
+		_cible = _origine
+		return
+	var t := troupeau
+	t["fuite"] = -1.0
+	var somme := Vector2.ZERO
+	var n := 0
+	for m in t["membres"]:
+		if is_instance_valid(m):
+			somme += m.position
+			n += 1
+	var centre := somme / maxf(1.0, float(n))
+	if biome == "" or carte.biome_a(centre) == biome:
+		t["centre"] = centre
+	t["cible"] = t["centre"]
+	for m in t["membres"]:
+		if is_instance_valid(m):
+			m._decalage = (m.position - centre).limit_length(float(def["comportement"]["troupeau"].get("ecart_px", 18)) * 2.5)
+
+
+## Un point de terre libre de son biome autour de p, à moins de r, qu'on rejoint en ligne droite
+## sans quitter le biome ni traverser l'eau ; p lui-même à défaut.
+func _point_du_biome(p: Vector2, r: float) -> Vector2:
+	for _k in 6:
+		var q := p + Vector2(_rng.randf_range(-r, r), _rng.randf_range(-r, r) * 0.7)
+		var ok := true
+		var n := int(p.distance_to(q) / 8.0) + 1
+		for i in range(1, n + 1):
+			var e := p.lerp(q, float(i) / n)
+			if (biome != "" and carte.biome_a(e) != biome) or carte.eau_bloque(e):
+				ok = false
+				break
+		if ok and carte.libre(q, 3.0, self):
+			return q
+	return p
+
+
+## Avance vers dir, ou de biais si un obstacle barre la route. Renvoie la direction prise.
+func _contourner(dir: Vector2, longueur: float, large := false) -> Vector2:
+	for a in ([0.0, 0.6, -0.6, 1.2, -1.2, 1.8, -1.8] if large else [0.0, 0.6, -0.6, 1.2, -1.2]):
+		var d := dir.rotated(a)
+		if _pas(d, longueur):
+			return d
+	return Vector2.ZERO
+
+
+## Un pas dans la direction dir s'il mène à un endroit libre ; renvoie vrai s'il est fait.
+## Au calme, une bête ne sort pas de son biome (en fuyant, si ; elle y revient ensuite).
+func _pas(dir: Vector2, longueur: float) -> bool:
+	var p := position + dir * longueur
+	if biome != "" and _peur != "fuite" and carte.biome_a(p) != biome and carte.biome_a(position) == biome:
+		return false
+	if carte.libre(p, 3.0, self) or (_proie != null and not carte.libre(position, 3.0, self)):
+		# (un prédateur coincé contre un obstacle s'en dégage)
+		position = p
+		return true
+	return false
+
+
+## Chaque bête (chaque plante animée) part d'une image au hasard et à sa propre cadence : une
+## harde ne broute pas d'un même mouvement (demande d'Axel du 18/12).
+func _desynchroniser() -> void:
+	var n := sprite.sprite_frames.get_frame_count(sprite.animation)
+	sprite.frame = _rng.randi_range(0, maxi(0, n - 1))
+	sprite.frame_progress = _rng.randf()
+	var ec: Array = Donnees.carte.get("cadence_animations", [0.75, 1.25])
+	sprite.speed_scale = _rng.randf_range(float(ec[0]), float(ec[1]))
+
+
+func _animer(anim: String, dx: float) -> void:
+	if not sprite.sprite_frames.has_animation(anim):
+		anim = "marche" if anim == "fuite" and sprite.sprite_frames.has_animation("marche") else sprite.sprite_frames.get_animation_names()[0]
+	if sprite.animation != anim:
+		sprite.play(anim)
+		_desynchroniser()
+	if absf(dx) > 0.1:
+		# les feuilles des bêtes regardent vers la droite
+		sprite.flip_h = dx < 0.0
+
+
+# ------------------------------------------------------------------ prédateurs
+var _recul := 0.0                # le prédateur s'éloigne de _menace pendant ce temps
+var _menace := Vector2.ZERO
+var _proie: Node2D = null        # membre traqué (la nuit seulement)
+var _guet := 0.0                 # grognement avant la charge
+var _recharge := 0.0
+
+
+## Prédateur, en douceur (data/carte/generation.json « predateurs ») : le jour il garde ses
+## distances ; la nuit il traque qui passe à sa portée hors de la protection d'un feu, d'une
+## palissade ou d'une torche, grogne, charge, mord une fois puis s'éloigne. Renvoie vrai quand
+## la chasse (ou le recul) dicte le mouvement.
+func _chasser(pr: Dictionary, delta: float) -> bool:
+	var reg: Dictionary = Donnees.carte.get("predateurs", {})
+	var v := float(pr.get("vitesse_traque_px_s", 40))
+	# un feu, une palissade ou une torche tout près : il recule
+	var rep: Vector2 = carte.repoussoir_proche(position)
+	if rep.x != INF:
+		_reculer(rep, 2.0)
+	if _recul > 0.0:
+		_recul -= delta
+		_lacher_proie()
+		var dir := (position - _menace).normalized()
+		if dir == Vector2.ZERO:
+			dir = Vector2.RIGHT
+		var dd := _contourner(dir, v * 0.8 * delta)
+		_animer("fuite", dd.x if dd != Vector2.ZERO else dir.x)
+		if _recul <= 0.0:
+			_origine = position
+			_cible = position
+		return true
+	var nuit := Etat.est_nuit()
+	if not nuit:
+		_lacher_proie()
+		# le jour : il s'écarte de l'homme qui approche, sans courir
+		var h: Node2D = carte.humain_proche(position, float(reg.get("distance_jour_px", 70)))
+		if h == null:
+			return false
+		var dir := (position - h.position).normalized()
+		var dd := _contourner(dir if dir != Vector2.ZERO else Vector2.RIGHT, float(def["comportement"].get("vitesse_px_s", 12)) * 1.5 * delta)
+		_animer("marche", dd.x)
+		return true
+	var portee_vue := float(pr.get("detection_px", 70)) * float(pr.get("detection_nuit", 1.0))
+	if _proie == null or not is_instance_valid(_proie) or carte.est_protege(_proie.position) \
+			or position.distance_to(_proie.position) > portee_vue * 1.5:
+		_lacher_proie()
+		var h: Node2D = carte.humain_proche(position, portee_vue, true)
+		if h == null:
+			return false
+		_proie = h
+		_guet = float(reg.get("avertissement_s", 1.5))
+		_recharge = 0.0
+		Etat.dire(pr.get("message_approche", ""))
+		Etat.signaler("predateur_approche")
+	var vers := _proie.position - position
+	if _guet > 0.0:
+		# il se fige et grogne : le temps de rejoindre le feu ou de crier
+		_guet -= delta
+		_animer("idle", vers.x)
+		return true
+	if vers.length() > float(pr.get("morsure_px", 14)):
+		var dd := _contourner(vers.normalized(), minf(v * delta, vers.length()), true)
+		_animer("fuite", dd.x if dd != Vector2.ZERO else vers.x)
+		return true
+	var m := Etat.membre(_proie.membre_id)
+	if not m.is_empty():
+		Etat.dire(pr.get("message_morsure", "%s est blessé !") % m["nom"])
+	Etat.signaler(pr.get("evenement", "attaque_predateur"))
+	Etat.blesser(_proie.membre_id, float(pr.get("degats", 20)) * float(reg.get("facteur_degats", 1.0)), pr.get("cause", "un fauve"))
+	# une morsure, puis il s'éloigne
+	_reculer(_proie.position, float(reg.get("recul_apres_morsure_s", 4.0)))
+	return true
+
+
+func _reculer(depuis: Vector2, duree: float) -> void:
+	_menace = depuis
+	_recul = maxf(_recul, duree)
+	_peur = "fuite"         # il peut quitter son biome pour s'éloigner
+
+
+func _lacher_proie() -> void:
+	if _proie != null:
+		_proie = null
+		_guet = 0.0
+	if _recul <= 0.0 and _peur == "fuite":
+		_peur = "calme"
+
+
+# ------------------------------------------------------------------ poissons
+## Un poisson nage d'un point à l'autre de son eau (même nature d'eau : rivière, lac, mer), sans
+## jamais en sortir, et file plus vite quand quelqu'un s'approche de la berge.
+func _nager(delta: float) -> void:
+	var aq: Dictionary = def["aquatique"]
+	var v := float(aq.get("vitesse_px_s", 10))
+	var h: Node2D = carte.heros
+	if h != null and position.distance_to(h.position) < 30.0:
+		v *= 1.8
+	_pause -= delta
+	if _pause > 0.0:
+		return
+	var vers := _cible - position
+	if vers.length() < 1.5:
+		_pause = _rng.randf_range(0.5, 2.5)
+		var eau: int = carte.eau_a(_origine)
+		for _k in 6:
+			var q := _origine + Vector2(_rng.randf_range(-48, 48), _rng.randf_range(-32, 32))
+			var ok := true
+			for i in range(1, 5):
+				if carte.eau_a(position.lerp(q, i / 4.0)) != eau:
+					ok = false
+					break
+			if ok:
+				_cible = q
+				break
+		return
+	var pas := vers.normalized() * minf(v * delta, vers.length())
+	position += pas
+	if absf(pas.x) > 0.01:
+		sprite.flip_h = pas.x < 0.0
+
+
+# ------------------------------------------------------------------ outil requis
+## L'outil qu'il faudrait tenir pour agir sur cet objet quand rien d'utile n'est équipé, ou "" :
+## son icône s'affiche au-dessus de l'objet visé (le plus simple des outils qui conviennent).
+func outil_manquant() -> String:
+	if epuise or not est_interactif():
+		return ""
+	if def.has("minage"):
+		var outils: Array = Donnees.minage.get("outils", [])
+		if Minage.outil().is_empty() and not outils.is_empty():
+			return str(outils[-1]["ressource"])
+		return ""
+	var req: Dictionary = def.get("requiert", {})
+	if req.has("outil") and not Etat.est_equipe(req["outil"]) and Etat.outil_equipe_pour(str(def.get("action", ""))) == "":
+		return str(req["outil"])
+	var go: Dictionary = Donnees.inventaire.get("gestes_outilles", {}).get(str(def.get("action", "")), {})
+	if not go.is_empty() and Etat.outil_equipe_pour(str(def.get("action", ""))) == "":
+		return str(go.get("outil_montre", ""))
+	return ""
+
+
+# ------------------------------------------------------------------ dessin
+func _set_selectionne(v: bool) -> void:
+	selectionne = v
+	if sprite:
+		# lueur de sélection : l'objet visé s'éclaircit
+		sprite.self_modulate = Color(1.3, 1.25, 1.1) if v else Color.WHITE
+	queue_redraw()
+
+
+## Ombre au sol, ellipse pixelisée sous le pied ; anneau sous l'objet visé.
+func _draw() -> void:
+	if sprite == null or def.has("aquatique"):
+		return
+	var l := clampf(_largeur * 0.32, 4.0, 30.0)
+	var hh := maxf(2.0, round(l * 0.35))
+	var ombre := Donnees.couleur("nuit_1")
+	ombre.a = 0.28
+	var pts := PackedVector2Array()
+	for k in 16:
+		var ang := TAU * k / 16.0
+		pts.append(Vector2(round(cos(ang) * l), round(sin(ang) * hh - 1)))
+	draw_colored_polygon(pts, ombre)
+	if not chantier.is_empty() and carte and carte.camp:
+		# avancement du chantier : une barre de cuir sous le bâtiment, et l'icône de ce qu'il deviendra
+		var r: Dictionary = carte.camp.recette(chantier.get("recette", ""))
+		var total := maxi(1, int(r.get("chantier", {}).get("gestes", 1)))
+		var f := float(chantier.get("fait", 0)) / total
+		draw_rect(Rect2(-12, 4, 24, 3), Donnees.couleur("terre_1"))
+		draw_rect(Rect2(-11, 5, round(22 * f), 1), Donnees.couleur("sable_3"))
+	if selectionne:
+		_dessiner_outil_manquant()
+	if selectionne:
+		var c := Donnees.couleur("sable_3")
+		for k in 16:
+			if k % 2 == 0:
+				draw_line(pts[k] * 1.25, pts[(k + 1) % 16] * 1.25, c, 1.0)
+
+
+func _creer_lumiere(l: Dictionary) -> void:
+	var g := Gradient.new()
+	g.set_color(0, Color(1, 1, 1, 1))
+	g.set_color(1, Color(1, 1, 1, 0))
+	var tex := GradientTexture2D.new()
+	tex.gradient = g
+	tex.fill = GradientTexture2D.FILL_RADIAL
+	tex.fill_from = Vector2(0.5, 0.5)
+	tex.fill_to = Vector2(1.0, 0.5)
+	tex.width = int(l["rayon_px"]) * 2
+	tex.height = int(l["rayon_px"]) * 2
+	_lumiere = PointLight2D.new()
+	_lumiere.texture = tex
+	_lumiere.color = Donnees.couleur(l["couleur"])
+	_lumiere.energy = float(l["energie"])
+	_lumiere.position = Vector2(0, -8)
+	add_child(_lumiere)
+
+
+func vers_dict() -> Dictionary:
+	var d := {"usages": usages, "epuise": epuise, "repousse": repousse_restante, "restes": restes, "vie": vie}
+	if not chantier.is_empty():
+		d["chantier"] = chantier.duplicate()
+	return d
+
+
+func depuis_dict(d: Dictionary) -> void:
+	usages = int(d.get("usages", 0))
+	repousse_restante = float(d.get("repousse", 0.0))
+	restes = int(d.get("restes", 0))
+	vie = float(d.get("vie", vie))
+	chantier = d.get("chantier", {}).duplicate()
+	_revoir_traitement()
+	if d.get("epuise", false):
+		epuise = true
+		var ep: Dictionary = def.get("epuisement", {})
+		if ep.has("animation_epuise") and sprite and sprite.sprite_frames.has_animation(ep["animation_epuise"]):
+			sprite.play(ep["animation_epuise"])
+		else:
+			visible = false
+
+
+## Icône de l'outil requis, sur une pastille de peau, au-dessus de l'objet visé.
+func _dessiner_outil_manquant() -> void:
+	var id := outil_manquant()
+	if id == "":
+		return
+	var chemin := Donnees.icone_ressource(id)
+	if chemin == "":
+		return
+	var tex: Texture2D = Donnees.texture(chemin)
+	if tex == null:
+		return
+	# au-dessus de la partie dessinée de l'image (le cadre a souvent du vide en haut)
+	var haut := -FabriqueSprites.taille(def["sprite"]).y - 14.0
+	var t: Texture2D = sprite.sprite_frames.get_frame_texture(sprite.animation, sprite.frame)
+	if t:
+		var img := t.get_image()
+		if img:
+			var u := img.get_used_rect()
+			var e := float(t.get_height()) / float(img.get_height())
+			haut = -FabriqueSprites.taille(def["sprite"]).y + u.position.y * e - 16.0
+	var fond := Donnees.couleur("terre_1")
+	fond.a = 0.85
+	draw_circle(Vector2(0, haut + 6), 8.0, fond)
+	draw_arc(Vector2(0, haut + 6), 8.0, 0.0, TAU, 20, Donnees.couleur("terre_3"), 1.0)
+	draw_texture_rect(tex, Rect2(-6, haut, 12, 12), false)

@@ -72,10 +72,20 @@
       "id": "rencontre",
       "rubrique": "survie",
       "titre": "Rencontres",
-      "texte": "En explorant, on croise d'autres humains. Aborde-les : ils peuvent rejoindre ta tribu. À plusieurs, on survit mieux et des enfants naîtront.",
+      "texte": "Il y a très peu d'humains en ce temps-là. De petits groupes de nomades errent au loin : si tu en croises un, aborde-les, l'un d'eux peut rejoindre ta tribu. À plusieurs, on survit mieux et des enfants naîtront.",
       "declencheurs": [
         "signal:rencontre",
         "fait:rencontrer"
+      ]
+    },
+    {
+      "id": "campement_abandonne",
+      "rubrique": "survie",
+      "titre": "Campements abandonnés",
+      "texte": "Parfois, on tombe sur le campement froid de nomades partis depuis longtemps. Fouille-le : ils ont pu laisser des os, du silex ou une peau. Des humains sont passés par là, d'autres ne sont peut-être pas loin.",
+      "declencheurs": [
+        "signal:campement_abandonne",
+        "fait:fouiller"
       ]
     },
     {
@@ -554,6 +564,16 @@
       "texte": "La mer est salée : la boire donne encore plus soif. On boit au bord des rivières, des lacs, des mares et aux cascades.",
       "declencheurs": [
         "echec:boire"
+      ]
+    },
+    {
+      "id": "pagaie",
+      "rubrique": "survie",
+      "titre": "La pagaie",
+      "texte": "Un radeau ou une pirogue ne va nulle part sans pagaie. Avec le savoir du radeau, on en taille une dans du bois avec un éclat de pierre ; garde-la dans le sac.",
+      "declencheurs": [
+        "signal:sans_pagaie",
+        "signal:pagaie_taillee"
       ]
     }
   ]

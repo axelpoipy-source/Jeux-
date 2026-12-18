@@ -9,7 +9,7 @@ func _initialize() -> void:
 	var d = root.get_node("Donnees")
 	d.charger()
 	erreurs.append_array(d.erreurs)
-	var evenements := {"repas_mange": true}
+	var evenements := {"repas_mange": true, "deces": true}   # émis par Etat (repas, mort d'un membre)
 	for id in d.meteo.get("temps", {}):
 		var fo: Dictionary = d.meteo["temps"][id].get("foudre", {})
 		if fo.has("evenement"):
@@ -17,6 +17,10 @@ func _initialize() -> void:
 	for cle in d.climat:
 		if d.climat[cle] is Dictionary and d.climat[cle].has("evenement"):
 			evenements[d.climat[cle]["evenement"]] = true
+	# besoins (data/besoins.json) : alerte émise par Etat quand un besoin passe sous son seuil
+	for b in d.besoins:
+		if b.has("evenement_alerte"):
+			evenements[b["evenement_alerte"]] = true
 	for o in d.objets.values():
 		if o.has("evenement"):
 			evenements[o["evenement"]] = true
@@ -28,6 +32,14 @@ func _initialize() -> void:
 	# minage (data/minage.json) : événements émis par scripts/minage.gd
 	for ev in d.minage.get("evenements", []):
 		evenements[ev] = true
+	# campement (data/camp.json) : événements émis par scripts/camp.gd et le bilan du jour
+	for ev in d.camp.get("evenements", []):
+		evenements[ev] = true
+	for o in d.objets.values():
+		if o.get("camp") is Dictionary:
+			for t in o["camp"].get("transformations", []):
+				if t.has("evenement"):
+					evenements[t["evenement"]] = true
 	for mid in d.minage.get("minerais", {}):
 		evenements["extrait_" + mid] = true
 		evenements["perdu_" + mid] = true

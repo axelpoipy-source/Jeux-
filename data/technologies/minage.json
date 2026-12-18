@@ -151,7 +151,8 @@
       "eclairee_par": "argile_ramassee",
       "message_eclairement": "L'argile mouillée garde la forme des doigts. Et si le feu la durcissait ?",
       "prerequis": [
-        "maitrise_feu"
+        "maitrise_feu",
+        "vannerie"
       ],
       "apprentissage": {
         "cout": {

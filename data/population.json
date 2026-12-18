@@ -23,7 +23,16 @@
   "autonomie": {
     "boire_sous": 40,
     "manger_sous": 45,
-    "rayon_errance_px": 64
+    "rayon_errance_px": 64,
+    "dormir_sous": 25,
+    "chercher_lit_px": 300,
+    "dormir_par_terre": {
+      "duree_s": 6,
+      "effet_besoins": {
+        "sommeil": 60
+      },
+      "_doc": "Un villageois fatigué sans lit à portée s'allonge où il est : il récupère moins bien qu'au lit."
+    }
   },
   "variantes": [
     "sprites/humain.png",
