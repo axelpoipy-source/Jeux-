@@ -147,6 +147,6 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 
 ## Sons (18/12)
 
-- Sons en attente d'un nouveau choix d'Axel (page d'écoute, 3e tour) : pas dans le sable (le désert prend les pas sur la terre), miner au percuteur (prend le son du pic), bâtir, tonnerre et vent (muets), fabrication réussie et combinaison ratée (muettes). Aucun hurlement de loup retenu. Pas de ritournelles (découverte, maîtrise, arrivée, deuil) pour l'instant.
+- Aucun hurlement de loup retenu par Axel (deux tours d'écoute). Pas de ritournelles (découverte, maîtrise, arrivée, deuil) pour l'instant. Le tonnerre ne gronde que si la météo de la carte tire un orage.
 - Les quatre morceaux de musique sont assemblés à partir des enregistrements validés (tambours, flûte, tambour sur cadre) par `outils/sons_cc0/musique.py` ; Axel n'a pas encore écouté l'assemblage lui-même.
 - Les aperçus Freesound utilisés sont des mp3 128 kb/s ; pour la version vendue, retélécharger les originaux (compte Freesound) et relancer `outils/sons_cc0/traiter.py`.

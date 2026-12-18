@@ -40,3 +40,10 @@ Tous les enregistrements viennent de Freesound sous licence **Creative Commons 0
 | gestes/respirer | Man Sleeping Breathing Sound | wesleywestmusic | https://freesound.org/people/wesleywestmusic/sounds/680668/ |
 | musique/musique_flute | flute loop | wkalmar | https://freesound.org/people/wkalmar/sounds/750762/ |
 | musique/musique_chamane | detuned frame drum bass.WAV | HarpDave | https://freesound.org/people/HarpDave/sounds/518943/ |
+| gestes/pas_sable | Gravel/Sand Walking 2 | Cornwallis89 | https://freesound.org/people/Cornwallis89/sounds/244591/ |
+| gestes/miner | Stone.wav | danielpodlovics | https://freesound.org/people/danielpodlovics/sounds/530354/ |
+| gestes/batir | Hit Wood | Abacagi | https://freesound.org/people/Abacagi/sounds/494476/ |
+| cris/tonnerre | Distant Thunder 4 | Fission9 | https://freesound.org/people/Fission9/sounds/581125/ |
+| ambiance/vent | Strong Wind | decembered | https://freesound.org/people/decembered/sounds/509560/ |
+| ui/valider | Wood Block.wav | jimbo555 | https://freesound.org/people/jimbo555/sounds/630492/ |
+| ui/rien | thumpshort_Bb_1.R.aif | batchku | https://freesound.org/people/batchku/sounds/10930/ |

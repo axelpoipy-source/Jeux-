@@ -7,7 +7,7 @@
       "notes": [
         {"icone": "ui/reglages/bruits.png", "texte": "Le monde a enfin des sons : tes pas changent selon le sol, et chaque geste s'entend, de la hache à la pagaie."},
         {"icone": "ui/reglages/musique.png", "texte": "De temps en temps, des tambours et une flûte jouent doucement, puis le silence revient."},
-        {"icone": "ui/ressources/bois.png", "texte": "Le feu crépite, la rivière coule, la pluie tombe, les oiseaux chantent le jour et les grillons la nuit."},
+        {"icone": "ui/ressources/bois.png", "texte": "Le feu crépite, la rivière coule, le vent souffle, la pluie tombe, et l'orage gronde au loin."},
         {"icone": "ui/tribu.png", "texte": "Les bêtes proches se font entendre : cerf, aurochs, cheval, sanglier, corbeau, hibou."}
       ]
     },

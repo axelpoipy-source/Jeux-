@@ -308,13 +308,84 @@
         1.06
       ],
       "bus": "Bruits"
+    },
+    "pas_sable": {
+      "fichiers": [
+        "gestes/pas_sable_1.wav",
+        "gestes/pas_sable_2.wav",
+        "gestes/pas_sable_3.wav"
+      ],
+      "volume_db": -8,
+      "hauteur": [
+        0.9,
+        1.08
+      ],
+      "bus": "Bruits"
+    },
+    "miner": {
+      "fichiers": [
+        "gestes/miner_1.wav",
+        "gestes/miner_2.wav"
+      ],
+      "volume_db": -3,
+      "hauteur": [
+        0.9,
+        1.1
+      ],
+      "bus": "Bruits"
+    },
+    "batir": {
+      "fichiers": [
+        "gestes/batir.wav"
+      ],
+      "volume_db": -4,
+      "hauteur": [
+        0.9,
+        1.1
+      ],
+      "bus": "Bruits"
+    },
+    "tonnerre": {
+      "fichiers": [
+        "cris/tonnerre.wav"
+      ],
+      "volume_db": -2,
+      "hauteur": [
+        0.85,
+        1.05
+      ],
+      "bus": "Bruits"
+    },
+    "valider": {
+      "fichiers": [
+        "ui/valider.wav"
+      ],
+      "volume_db": -4,
+      "hauteur": [
+        0.97,
+        1.03
+      ],
+      "bus": "Bruits"
+    },
+    "rien": {
+      "fichiers": [
+        "ui/rien.wav"
+      ],
+      "volume_db": -6,
+      "hauteur": [
+        0.94,
+        1.06
+      ],
+      "bus": "Bruits"
     }
   },
   "interface": {
     "clic": "clic",
     "ouvrir": "ouvrir",
     "fermer": "fermer",
-    "page": "page"
+    "page": "page",
+    "reussi": "valider",
+    "rate": "rien"
   },
   "gestes": {
     "abattre": {
@@ -322,11 +393,11 @@
       "intervalle_s": 0.6
     },
     "miner": {
-      "son": "piocher",
+      "son": "miner",
       "intervalle_s": 0.55
     },
     "miner_percuteur": {
-      "son": "piocher",
+      "son": "miner",
       "intervalle_s": 0.55
     },
     "tailler": {
@@ -372,6 +443,10 @@
     "miner_pic_andouiller": {
       "son": "piocher",
       "intervalle_s": 0.6
+    },
+    "batir": {
+      "son": "batir",
+      "intervalle_s": 0.6
     }
   },
   "pas": {
@@ -385,7 +460,7 @@
       "foret": "pas_terre",
       "savane": "pas_herbe",
       "marais": "pas_eau",
-      "desert": "pas_terre",
+      "desert": "pas_sable",
       "toundra": "pas_neige"
     },
     "defaut": "pas_herbe"
@@ -398,6 +473,14 @@
   },
   "jingles": {},
   "ambiances": [
+    {
+      "id": "vent",
+      "fichier": "ambiance/vent.ogg",
+      "volume_db": -8,
+      "regle": "vent",
+      "minimum": 0.2,
+      "gain": 0.9
+    },
     {
       "id": "pluie",
       "fichier": "ambiance/pluie.ogg",
@@ -503,6 +586,16 @@
         "desert",
         "toundra"
       ]
+    },
+    "tonnerre": {
+      "son": "tonnerre",
+      "meteo": [
+        "orage"
+      ],
+      "intervalle_s": [
+        10,
+        28
+      ]
     }
   },
   "musique": {
@@ -540,7 +633,8 @@
       "arbre_tombe",
       "cri_cerf",
       "cri_aurochs",
-      "cri_cheval"
+      "cri_cheval",
+      "tonnerre"
     ]
   }
 }

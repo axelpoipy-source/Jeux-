@@ -3366,6 +3366,7 @@
       "chasser": "lancer",
       "pecher": "pecher",
       "tailler": "tailler",
+      "batir": "batir",
       "boire": "boire",
       "recette": "tailler",
       "dormir": "dormir",
@@ -3376,6 +3377,7 @@
       "hutte_herbes": "dormir",
       "hutte_mammouth": "dormir",
       "_repli": {
+        "batir": "action",
         "lancer": "chasser"
       }
     },
