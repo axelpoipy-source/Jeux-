@@ -256,59 +256,59 @@
       "seuil": 0.35
     }
   ],
-  "details_note": "Petits détails posés sur une part (densite) des cases entièrement couvertes par un terrain : touffes, fleurs, cailloux, feuilles, coquillages, flaques, congères… choisis par un hachage de la position et de la graine. Chaque planche est une ligne (ou une grille) de cases de 32 px fins : on peut en ajouter autant qu'on veut, dessinées à la main ou ailleurs (Retro Diffusion…), sans toucher au code. Une case pleine et opaque remplace simplement le sol à cet endroit. Planches par défaut : outils/carte_details.py.",
+  "details_note": "Petits détails posés sur une part (densite) des cases entièrement couvertes par un terrain : touffes, fleurs, cailloux, feuilles, coquillages, flaques, congères… choisis par un hachage de la position et de la graine. Chaque planche est une ligne (ou une grille) de cases de 32 px fins : on peut en ajouter autant qu'on veut, dessinées à la main ou ailleurs (Retro Diffusion…), sans toucher au code. Une case pleine et opaque remplace simplement le sol à cet endroit. Planches par défaut : outils/carte_details.py ; planches dessinées par PixelLab (pl_<terrain>.png) : outils/pixellab/details_pixellab.py.",
   "details": {
     "herbe": {
       "planches": [
-        "tiles/carte/details/herbe.png"
+        "tiles/carte/details/pl_herbe.png"
       ],
       "densite": 0.16
     },
     "foret": {
       "planches": [
-        "tiles/carte/details/foret.png"
+        "tiles/carte/details/pl_foret.png"
       ],
       "densite": 0.22
     },
     "steppe": {
       "planches": [
-        "tiles/carte/details/steppe.png"
+        "tiles/carte/details/pl_steppe.png"
       ],
       "densite": 0.14
     },
     "sable": {
       "planches": [
-        "tiles/carte/details/sable.png"
+        "tiles/carte/details/pl_sable.png"
       ],
       "densite": 0.12
     },
     "rive": {
       "planches": [
-        "tiles/carte/details/rive.png"
+        "tiles/carte/details/pl_rive.png"
       ],
       "densite": 0.18
     },
     "marais": {
       "planches": [
-        "tiles/carte/details/marais.png"
+        "tiles/carte/details/pl_marais.png"
       ],
       "densite": 0.2
     },
     "toundra": {
       "planches": [
-        "tiles/carte/details/toundra.png"
+        "tiles/carte/details/pl_toundra.png"
       ],
       "densite": 0.16
     },
     "roche": {
       "planches": [
-        "tiles/carte/details/roche.png"
+        "tiles/carte/details/pl_roche.png"
       ],
       "densite": 0.18
     },
     "neige": {
       "planches": [
-        "tiles/carte/details/neige.png"
+        "tiles/carte/details/pl_neige.png"
       ],
       "densite": 0.1
     },
