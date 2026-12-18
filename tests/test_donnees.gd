@@ -40,6 +40,8 @@ func _initialize() -> void:
 			for t in o["camp"].get("transformations", []):
 				if t.has("evenement"):
 					evenements[t["evenement"]] = true
+			if o["camp"].get("sans_savoir", {}).has("evenement"):
+				evenements[o["camp"]["sans_savoir"]["evenement"]] = true
 	for mid in d.minage.get("minerais", {}):
 		evenements["extrait_" + mid] = true
 		evenements["perdu_" + mid] = true

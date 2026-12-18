@@ -1,0 +1,75 @@
+{
+  "group_id": "6105e2f2-b1aa-4cc5-bae8-67c9d177e1b2",
+  "states": [
+    {
+      "character": {
+        "id": "c82c6eef-7ad6-416b-a3be-9ed9152d9cea",
+        "name": "Idle",
+        "prompt": "wild boar, bristly dark grey-brown coat, small tusks, wild animal, realistic proportions, natural muted colors, highly detailed, no orange",
+        "size": {
+          "width": 80,
+          "height": 80
+        },
+        "template_id": "bear",
+        "directions": 8,
+        "view": "low top-down",
+        "created_at": "2026-12-18T18:07:49.939250+00:00"
+      },
+      "folder": "Idle",
+      "frames": {
+        "rotations": {
+          "south": "Idle/rotations/south.png",
+          "south-east": "Idle/rotations/south-east.png",
+          "east": "Idle/rotations/east.png",
+          "north-east": "Idle/rotations/north-east.png",
+          "north": "Idle/rotations/north.png",
+          "north-west": "Idle/rotations/north-west.png",
+          "west": "Idle/rotations/west.png",
+          "south-west": "Idle/rotations/south-west.png"
+        },
+        "animations": {
+          "fuite": {
+            "east": [
+              "Idle/animations/fuite/east/frame_000.png",
+              "Idle/animations/fuite/east/frame_001.png",
+              "Idle/animations/fuite/east/frame_002.png",
+              "Idle/animations/fuite/east/frame_003.png",
+              "Idle/animations/fuite/east/frame_004.png",
+              "Idle/animations/fuite/east/frame_005.png",
+              "Idle/animations/fuite/east/frame_006.png",
+              "Idle/animations/fuite/east/frame_007.png",
+              "Idle/animations/fuite/east/frame_008.png"
+            ]
+          },
+          "marche": {
+            "east": [
+              "Idle/animations/marche/east/frame_000.png",
+              "Idle/animations/marche/east/frame_001.png",
+              "Idle/animations/marche/east/frame_002.png",
+              "Idle/animations/marche/east/frame_003.png",
+              "Idle/animations/marche/east/frame_004.png",
+              "Idle/animations/marche/east/frame_005.png",
+              "Idle/animations/marche/east/frame_006.png",
+              "Idle/animations/marche/east/frame_007.png",
+              "Idle/animations/marche/east/frame_008.png"
+            ]
+          },
+          "idle": {
+            "east": [
+              "Idle/animations/idle/east/frame_000.png",
+              "Idle/animations/idle/east/frame_001.png",
+              "Idle/animations/idle/east/frame_002.png",
+              "Idle/animations/idle/east/frame_003.png",
+              "Idle/animations/idle/east/frame_004.png",
+              "Idle/animations/idle/east/frame_005.png",
+              "Idle/animations/idle/east/frame_006.png",
+              "Idle/animations/idle/east/frame_007.png"
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "export_version": "3.1",
+  "export_date": "2026-12-18T18:24:50.902736"
+}

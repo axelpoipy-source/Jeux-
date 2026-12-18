@@ -232,7 +232,38 @@ func _sur_deces(id: int, _cause: String) -> void:
 
 
 func _sur_maitrise(id: String) -> void:
+	_poser_trace_savoir(Donnees.technologies_par_id[id])
 	hud.ouvrir_fiche(id)
+
+
+## Le monde réactif (CLAUDE.md §6) : un savoir maîtrisé peut laisser sa trace sur la carte
+## (effets.place_objet : objet, près de quel bâtiment, écart). Ex. : le bronze maîtrisé laisse les
+## scories et les moules brisés du fondeur au pied du four, trace du passage à l'âge du bronze.
+## L'objet est posé comme un bâtiment (gardé dans la sauvegarde).
+func _poser_trace_savoir(t: Dictionary) -> void:
+	var po = t.get("effets", {}).get("place_objet")
+	if not (po is Dictionary) or monde == null or humain == null:
+		return
+	var centre: Vector2 = humain.position
+	var pres: Node = null
+	for o in monde.places:
+		if is_instance_valid(o) and o.def.get("id", "") == str(po.get("pres_de", "")) \
+				and (pres == null or o.position.distance_to(humain.position) < pres.position.distance_to(humain.position)):
+			pres = o
+	if pres:
+		centre = pres.position
+	elif feu_tribu():
+		centre = feu_tribu().position
+	var ecart := float(po.get("ecart_px", 20))
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash([Etat.graine, "trace_savoir", t["id"]])
+	var a0 := rng.randf() * TAU
+	for i in 16:
+		var p := centre + Vector2.from_angle(a0 + i * TAU / 8.0) * ecart * (1.0 + floorf(i / 8.0) * 0.6)
+		if monde.libre(p, 10.0):
+			monde.placer_objet(str(po["objet"]), p.round())
+			return
+	monde.placer_objet(str(po["objet"]), (centre + Vector2(ecart, 6)).round())
 
 
 func position_camp() -> float:
