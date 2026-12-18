@@ -56,7 +56,7 @@
     "marais_si_biome": "marais"
   },
   "apparence_carte": {
-    "note": "Objets dont la vue de côté ne convient pas sur la carte : même définition de jeu (data/objets), image vue de dessus à la place.",
+    "note": "Objets dont la vue de côté ne convient pas sur la carte : même définition de jeu (data/objets), image vue de dessus à la place. Flancs de montagne (18/12) : escarpements en 3/4 dessinés par outils/assets_flancs_carte.py, plusieurs dessins par roche choisis par la graine ; le filon de cuivre a l'air d'un flanc de basalte ordinaire.",
     "grotte": {
       "feuille": "sprites/carte/grotte_1.png",
       "variantes": [
@@ -75,7 +75,481 @@
           "fps": 1
         }
       }
+    },
+    "flanc_gris": {
+      "feuille": "sprites/carte/flanc_gris_1.png",
+      "variantes": [
+        "sprites/carte/flanc_gris_1.png",
+        "sprites/carte/flanc_gris_2.png",
+        "sprites/carte/flanc_gris_3.png",
+        "sprites/carte/flanc_gris_4.png"
+      ],
+      "cadre": [
+        72,
+        52
+      ],
+      "animations": {
+        "sterile": {
+          "ligne": 0,
+          "frames": 4,
+          "fps": 1
+        },
+        "ocre_pauvre": {
+          "ligne": 1,
+          "frames": 4,
+          "fps": 1
+        },
+        "ocre_riche": {
+          "ligne": 2,
+          "frames": 4,
+          "fps": 1
+        },
+        "silex_pauvre": {
+          "ligne": 3,
+          "frames": 4,
+          "fps": 1
+        },
+        "silex_riche": {
+          "ligne": 4,
+          "frames": 4,
+          "fps": 1
+        },
+        "malachite_pauvre": {
+          "ligne": 5,
+          "frames": 4,
+          "fps": 1
+        },
+        "malachite_riche": {
+          "ligne": 6,
+          "frames": 4,
+          "fps": 1
+        }
+      }
+    },
+    "flanc_sombre": {
+      "feuille": "sprites/carte/flanc_sombre_1.png",
+      "variantes": [
+        "sprites/carte/flanc_sombre_1.png",
+        "sprites/carte/flanc_sombre_2.png",
+        "sprites/carte/flanc_sombre_3.png",
+        "sprites/carte/flanc_sombre_4.png"
+      ],
+      "cadre": [
+        60,
+        56
+      ],
+      "animations": {
+        "sterile": {
+          "ligne": 0,
+          "frames": 4,
+          "fps": 1
+        },
+        "ocre_pauvre": {
+          "ligne": 1,
+          "frames": 4,
+          "fps": 1
+        },
+        "ocre_riche": {
+          "ligne": 2,
+          "frames": 4,
+          "fps": 1
+        },
+        "silex_pauvre": {
+          "ligne": 3,
+          "frames": 4,
+          "fps": 1
+        },
+        "silex_riche": {
+          "ligne": 4,
+          "frames": 4,
+          "fps": 1
+        },
+        "malachite_pauvre": {
+          "ligne": 5,
+          "frames": 4,
+          "fps": 1
+        },
+        "malachite_riche": {
+          "ligne": 6,
+          "frames": 4,
+          "fps": 1
+        }
+      }
+    },
+    "flanc_gres": {
+      "feuille": "sprites/carte/flanc_gres_1.png",
+      "variantes": [
+        "sprites/carte/flanc_gres_1.png",
+        "sprites/carte/flanc_gres_2.png",
+        "sprites/carte/flanc_gres_3.png",
+        "sprites/carte/flanc_gres_4.png"
+      ],
+      "cadre": [
+        80,
+        46
+      ],
+      "animations": {
+        "sterile": {
+          "ligne": 0,
+          "frames": 4,
+          "fps": 1
+        },
+        "ocre_pauvre": {
+          "ligne": 1,
+          "frames": 4,
+          "fps": 1
+        },
+        "ocre_riche": {
+          "ligne": 2,
+          "frames": 4,
+          "fps": 1
+        },
+        "silex_pauvre": {
+          "ligne": 3,
+          "frames": 4,
+          "fps": 1
+        },
+        "silex_riche": {
+          "ligne": 4,
+          "frames": 4,
+          "fps": 1
+        },
+        "malachite_pauvre": {
+          "ligne": 5,
+          "frames": 4,
+          "fps": 1
+        },
+        "malachite_riche": {
+          "ligne": 6,
+          "frames": 4,
+          "fps": 1
+        }
+      }
+    },
+    "flanc_cuivre": {
+      "feuille": "sprites/carte/flanc_sombre_1.png",
+      "variantes": [
+        "sprites/carte/flanc_sombre_1.png",
+        "sprites/carte/flanc_sombre_2.png",
+        "sprites/carte/flanc_sombre_3.png",
+        "sprites/carte/flanc_sombre_4.png"
+      ],
+      "cadre": [
+        60,
+        56
+      ],
+      "animations": {
+        "sterile": {
+          "ligne": 0,
+          "frames": 4,
+          "fps": 1
+        },
+        "ocre_pauvre": {
+          "ligne": 1,
+          "frames": 4,
+          "fps": 1
+        },
+        "ocre_riche": {
+          "ligne": 2,
+          "frames": 4,
+          "fps": 1
+        },
+        "silex_pauvre": {
+          "ligne": 3,
+          "frames": 4,
+          "fps": 1
+        },
+        "silex_riche": {
+          "ligne": 4,
+          "frames": 4,
+          "fps": 1
+        },
+        "malachite_pauvre": {
+          "ligne": 5,
+          "frames": 4,
+          "fps": 1
+        },
+        "malachite_riche": {
+          "ligne": 6,
+          "frames": 4,
+          "fps": 1
+        }
+      }
+    },
+    "flanc_etain": {
+      "feuille": "sprites/carte/flanc_granite_1.png",
+      "variantes": [
+        "sprites/carte/flanc_granite_1.png",
+        "sprites/carte/flanc_granite_2.png",
+        "sprites/carte/flanc_granite_3.png"
+      ],
+      "cadre": [
+        64,
+        54
+      ],
+      "animations": {
+        "sterile": {
+          "ligne": 0,
+          "frames": 4,
+          "fps": 1
+        },
+        "cassiterite_pauvre": {
+          "ligne": 1,
+          "frames": 4,
+          "fps": 1
+        },
+        "cassiterite_riche": {
+          "ligne": 2,
+          "frames": 4,
+          "fps": 1
+        }
+      }
+    },
+    "bloc_granite": {
+      "feuille": "sprites/carte/bloc_granite_1.png",
+      "variantes": [
+        "sprites/carte/bloc_granite_1.png",
+        "sprites/carte/bloc_granite_2.png",
+        "sprites/carte/bloc_granite_3.png"
+      ],
+      "cadre": [
+        32,
+        32
+      ],
+      "animations": {
+        "sterile": {
+          "ligne": 0,
+          "frames": 3,
+          "fps": 1
+        },
+        "ocre_pauvre": {
+          "ligne": 1,
+          "frames": 3,
+          "fps": 1
+        },
+        "ocre_riche": {
+          "ligne": 2,
+          "frames": 3,
+          "fps": 1
+        }
+      }
+    },
+    "bloc_gres": {
+      "feuille": "sprites/carte/bloc_gres_1.png",
+      "variantes": [
+        "sprites/carte/bloc_gres_1.png",
+        "sprites/carte/bloc_gres_2.png",
+        "sprites/carte/bloc_gres_3.png"
+      ],
+      "cadre": [
+        40,
+        30
+      ],
+      "animations": {
+        "sterile": {
+          "ligne": 0,
+          "frames": 3,
+          "fps": 1
+        },
+        "ocre_pauvre": {
+          "ligne": 1,
+          "frames": 3,
+          "fps": 1
+        },
+        "ocre_riche": {
+          "ligne": 2,
+          "frames": 3,
+          "fps": 1
+        }
+      }
+    },
+    "bloc_basalte": {
+      "feuille": "sprites/carte/bloc_basalte_1.png",
+      "variantes": [
+        "sprites/carte/bloc_basalte_1.png",
+        "sprites/carte/bloc_basalte_2.png",
+        "sprites/carte/bloc_basalte_3.png"
+      ],
+      "cadre": [
+        26,
+        38
+      ],
+      "animations": {
+        "sterile": {
+          "ligne": 0,
+          "frames": 3,
+          "fps": 1
+        },
+        "ocre_pauvre": {
+          "ligne": 1,
+          "frames": 3,
+          "fps": 1
+        },
+        "ocre_riche": {
+          "ligne": 2,
+          "frames": 3,
+          "fps": 1
+        }
+      }
+    },
+    "bloc_calcaire": {
+      "feuille": "sprites/carte/bloc_calcaire_1.png",
+      "variantes": [
+        "sprites/carte/bloc_calcaire_1.png",
+        "sprites/carte/bloc_calcaire_2.png",
+        "sprites/carte/bloc_calcaire_3.png"
+      ],
+      "cadre": [
+        36,
+        32
+      ],
+      "animations": {
+        "sterile": {
+          "ligne": 0,
+          "frames": 3,
+          "fps": 1
+        },
+        "ocre_pauvre": {
+          "ligne": 1,
+          "frames": 3,
+          "fps": 1
+        },
+        "ocre_riche": {
+          "ligne": 2,
+          "frames": 3,
+          "fps": 1
+        }
+      }
+    },
+    "craie_ronde": {
+      "feuille": "sprites/carte/craie_ronde_1.png",
+      "variantes": [
+        "sprites/carte/craie_ronde_1.png",
+        "sprites/carte/craie_ronde_2.png",
+        "sprites/carte/craie_ronde_3.png"
+      ],
+      "cadre": [
+        32,
+        28
+      ],
+      "animations": {
+        "sterile": {
+          "ligne": 0,
+          "frames": 3,
+          "fps": 1
+        },
+        "silex_pauvre": {
+          "ligne": 1,
+          "frames": 3,
+          "fps": 1
+        },
+        "silex_riche": {
+          "ligne": 2,
+          "frames": 3,
+          "fps": 1
+        }
+      }
+    },
+    "craie_petite": {
+      "feuille": "sprites/carte/craie_petite_1.png",
+      "variantes": [
+        "sprites/carte/craie_petite_1.png",
+        "sprites/carte/craie_petite_2.png",
+        "sprites/carte/craie_petite_3.png"
+      ],
+      "cadre": [
+        20,
+        20
+      ],
+      "animations": {
+        "sterile": {
+          "ligne": 0,
+          "frames": 2,
+          "fps": 1
+        },
+        "silex_pauvre": {
+          "ligne": 1,
+          "frames": 2,
+          "fps": 1
+        },
+        "silex_riche": {
+          "ligne": 2,
+          "frames": 2,
+          "fps": 1
+        }
+      }
+    },
+    "craie_eboulee": {
+      "feuille": "sprites/carte/craie_eboulee_1.png",
+      "variantes": [
+        "sprites/carte/craie_eboulee_1.png",
+        "sprites/carte/craie_eboulee_2.png",
+        "sprites/carte/craie_eboulee_3.png"
+      ],
+      "cadre": [
+        44,
+        32
+      ],
+      "animations": {
+        "sterile": {
+          "ligne": 0,
+          "frames": 4,
+          "fps": 1
+        },
+        "silex_pauvre": {
+          "ligne": 1,
+          "frames": 4,
+          "fps": 1
+        },
+        "silex_riche": {
+          "ligne": 2,
+          "frames": 4,
+          "fps": 1
+        }
+      }
     }
+  },
+  "traces_pas": {
+    "note": "Empreintes laissées par les membres de la tribu (traces persistantes, data/traces/) : une tous les ecart_u (plus espacées en courant), alternativement à gauche et à droite du chemin. Selon le terrain ; l'hiver (saisons_neige), une fois la neige tombée (avancement de la saison au moins neige_tenue), la neige des terres non chaudes garde les pas partout sauf sur les terrains sans_neige ; sous une pluie ou un orage assez fort, la terre détrempée garde les pas (boue).",
+    "ecart_u": 7,
+    "ecart_pieds_u": 1.5,
+    "terrains": {
+      "neige": "pas_neige",
+      "sable": "pas_sable",
+      "marais": "pas_boue",
+      "rive": "pas_boue"
+    },
+    "saisons_neige": [
+      "hiver"
+    ],
+    "neige": "pas_neige",
+    "neige_tenue": 0.5,
+    "sans_neige": [
+      "sable"
+    ],
+    "meteo_boue": [
+      "pluie",
+      "orage"
+    ],
+    "boue": "pas_boue"
+  },
+  "flaques": {
+    "note": "Flaques de pluie (traces persistantes, data/traces/ « flaque ») : tant qu'il pleut fort là où est le personnage (force au moins force_min), une flaque se forme toutes les intervalle_s secondes à une distance tirée entre rayon_min_u et rayon_max_u, sur la terre (pas l'eau, ni les terrains « sans »). Elles sèchent d'elles-mêmes (duree_s de la trace). Tirage par la graine et le temps de jeu.",
+    "meteo": [
+      "pluie",
+      "orage"
+    ],
+    "force_min": 0.6,
+    "intervalle_s": 2.5,
+    "rayon_min_u": 40,
+    "rayon_max_u": 220,
+    "sans": [
+      "sable",
+      "roche",
+      "neige",
+      "eau",
+      "eau_profonde"
+    ]
   },
   "rochers_minables": {
     "note": "Demande d'Axel (18/12) : « je n'arrive pas à casser tous les cailloux ». Sur la carte, tout rocher de la bibliothèque (categorie rocher, sans action propre) se casse comme un bloc : même minage, nombre de coups selon sa largeur, il disparaît quand il est épuisé. Les galets, eux, se ramassent.",
@@ -109,7 +583,8 @@
         ]
       },
       "epuisement": {
-        "apres_usages": 2
+        "apres_usages": 2,
+        "trace": "eboulis"
       }
     }
   },
@@ -594,9 +1069,7 @@
       "flanc_etain": 0.4
     },
     "point_eau_cases": 3,
-    "exclus_categories": [
-      "flanc_mine"
-    ],
+    "exclus_categories": [],
     "ecart_grands": {
       "largeur_min": 60,
       "facteur": 0.55

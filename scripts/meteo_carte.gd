@@ -5,6 +5,7 @@ extends "res://scripts/meteo.gd"
 ## tombent que là où le biome a ce temps-là (rien au désert voisin).
 
 var _biomes_vus: Dictionary = {}     # case de 64 unités -> biome (oublié à chaque image)
+var _vers_flaque := 0.0              # temps depuis la dernière flaque formée
 
 
 func configurer(m: Node, c: Node) -> void:
@@ -32,6 +33,7 @@ func _process(delta: float) -> void:
 	_eclair = max(0.0, _eclair - delta * 4.0)
 	_souffler(m, delta)
 	_foudre(m)
+	_flaques(delta)
 	_t_prec = Etat.temps_jeu
 	queue_redraw()
 
@@ -64,6 +66,32 @@ func _frapper(f: Dictionary, g: int) -> void:
 		monde.placer_objet(id, pos)
 		Etat.dire(f.get("message", ""))
 		Etat.signaler(f.get("evenement", "foudre_tombee"))
+
+
+## Sous une pluie forte, des flaques se forment autour du personnage puis sèchent (traces
+## persistantes, data/carte/generation.json « flaques »). Emplacements tirés de la graine et du
+## temps de jeu : une même partie revoit les mêmes flaques.
+func _flaques(delta: float) -> void:
+	var f: Dictionary = Donnees.carte.get("flaques", {})
+	if f.is_empty() or monde.heros == null or monde.traces == null:
+		return
+	var m := Etat.meteo(monde.biome_a(monde.heros.position))
+	if not str(m.get("id", "")) in f.get("meteo", []) or float(m.get("force", 0.0)) < float(f.get("force_min", 0.6)):
+		_vers_flaque = 0.0
+		return
+	_vers_flaque += delta
+	if _vers_flaque < float(f.get("intervalle_s", 2.5)):
+		return
+	_vers_flaque = 0.0
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash([Etat.graine, "flaque", int(Etat.temps_jeu * 10.0)])
+	for _essai in 4:
+		var a := rng.randf() * TAU
+		var r := rng.randf_range(float(f.get("rayon_min_u", 40)), float(f.get("rayon_max_u", 220)))
+		var p: Vector2 = (monde.heros.position + Vector2(cos(a), sin(a) * 0.7) * r).round()
+		if monde.flaque_possible(p) and _tombe_ici(p, "pluie"):
+			monde.traces.ajouter("flaque", p.x, 0.0, p.y)
+			return
 
 
 ## Le temps tombe-t-il en p ? Seulement si le biome de p a le même type de précipitation.

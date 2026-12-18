@@ -182,6 +182,8 @@ func _sur_deces(id: int, _cause: String) -> void:
 	var h: Node2D = humains[id]
 	humains.erase(id)
 	h.queue_free()
+	if monde and monde.traces:
+		monde.traces.ajouter("corps", h.position.x, 0.0, h.position.y)
 	if h == humain:
 		humain = null
 		monde.heros = null
@@ -191,6 +193,11 @@ func _sur_deces(id: int, _cause: String) -> void:
 
 
 func _sur_maitrise(id: String) -> void:
+	# la technologie maîtrisée laisse sa trace près du feu de la tribu, ou aux pieds du meneur
+	var trace = Donnees.technologies_par_id[id].get("effets", {}).get("trace")
+	if trace and monde and monde.traces and humain:
+		var p: Vector2 = feu_tribu().position + Vector2(22, 10) if feu_tribu() else humain.position + Vector2(12, 6)
+		monde.traces.ajouter(trace, p.x, 0.0, p.y)
 	hud.ouvrir_fiche(id)
 
 
@@ -424,6 +431,10 @@ func _terminer_recette(r: Dictionary) -> void:
 				p = ancien.position
 				monde.retirer_objet(ancien)
 		monde.placer_objet(r["place_objet"], p)
+	if r.has("trace") and monde.traces:
+		var lieu: Node = monde.objet_id_proche(r.get("pres_de", ""), humain.position, 40.0) if r.has("pres_de") else null
+		var pt: Vector2 = lieu.position if lieu else humain.position + Vector2(0, 3)
+		monde.traces.ajouter(r["trace"], pt.x, 0.0, pt.y)
 	if r.has("evenement"):
 		Etat.signaler(r["evenement"])
 
