@@ -22,6 +22,10 @@ var _piles: Control
 var _retour: TextureRect
 var _retour_texte: Label
 var _anime := false          # fabrication en cours d'animation sur la peau
+var _apercu: Button           # coin de la peau : ce que la combinaison posée fabriquerait
+var _apercu_icone: TextureRect
+var _apercu_texte: Label
+var _apercu_id := ""          # recette montrée (pour ne relancer l'animation qu'au changement)
 
 
 func construire(h: Node, p: Node, s: Array, taille: Vector2) -> void:
@@ -82,6 +86,7 @@ func construire(h: Node, p: Node, s: Array, taille: Vector2) -> void:
 	_retour_texte.add_theme_font_size_override("font_size", 16)
 	_retour_texte.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_retour_texte)
+	_construire_apercu(peau_r)
 
 	# actions sous la peau : combiner, tout reprendre, livre de recettes, fermer
 	var actions := HBoxContainer.new()
@@ -118,6 +123,63 @@ func construire(h: Node, p: Node, s: Array, taille: Vector2) -> void:
 	cadre.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(cadre)
 	maj()
+
+
+## Aperçu, dans le coin haut droit de la peau : dès que les pièces posées sont exactement celles
+## d'une recette permise par le savoir atteint, un « ? » (pas encore découverte) ou l'icône de
+## l'objet (déjà dans le livre). Le toucher combine.
+func _construire_apercu(peau_r: Rect2) -> void:
+	_apercu = Button.new()
+	_apercu.name = "Apercu"
+	_apercu.focus_mode = Control.FOCUS_NONE
+	_apercu.size = Vector2(30, 30)
+	_apercu.position = Vector2(peau_r.end.x - 30 - 10, peau_r.position.y + 10)
+	_apercu.pivot_offset = _apercu.size / 2
+	var case: StyleBox = hud._style_case(true)
+	for st in ["normal", "hover", "pressed", "focus"]:
+		_apercu.add_theme_stylebox_override(st, case)
+	_apercu.pressed.connect(combiner)
+	_apercu.visible = false
+	add_child(_apercu)
+	_apercu_icone = TextureRect.new()
+	_apercu_icone.size = _apercu.size
+	_apercu_icone.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
+	_apercu_icone.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_apercu_icone.pivot_offset = _apercu.size / 2
+	_apercu_icone.scale = Vector2(2, 2)     # icône d'inventaire doublée (échelle entière) : lisible au pouce
+	_apercu.add_child(_apercu_icone)
+	_apercu_texte = Label.new()
+	_apercu_texte.text = "?"
+	_apercu_texte.size = _apercu.size
+	_apercu_texte.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_apercu_texte.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_apercu_texte.add_theme_font_size_override("font_size", 20)
+	_apercu_texte.add_theme_color_override("font_color", Donnees.couleur("ciel_3"))
+	_apercu_texte.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_apercu.add_child(_apercu_texte)
+
+
+## Recette que fabriquerait la peau telle qu'elle est (ou {}) ; met l'aperçu à jour.
+func _maj_apercu() -> void:
+	if _apercu == null:
+		return
+	var r: Dictionary = {} if _anime else partie.recette_exacte(compte())
+	_apercu.visible = not r.is_empty()
+	if r.is_empty():
+		_apercu_id = ""
+		return
+	var connue: bool = Etat.recette_connue(r["id"])
+	var tex: Texture2D = hud.icone_produit(r) if connue else null
+	_apercu_icone.texture = tex
+	_apercu_texte.visible = tex == null
+	_apercu.tooltip_text = str(r.get("nom", "")) if connue else ""
+	var cle := str(r["id"]) + (":c" if connue else ":?")
+	if cle != _apercu_id:
+		_apercu_id = cle
+		_apercu.scale = Vector2(0.4, 0.4)
+		var tw := _apercu.create_tween()
+		tw.tween_property(_apercu, "scale", Vector2(1.25, 1.25), 0.14).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		tw.tween_property(_apercu, "scale", Vector2.ONE, 0.12)
 
 
 func _bouton_icone(parent: Control, chemin: String, nom: String, action: Callable) -> Button:
@@ -256,6 +318,7 @@ func _clignoter(c: CanvasItem) -> void:
 ## d'une ressource, sinon son icône y brille un instant). La fenêtre reste ouverte.
 func _fabriquer_sur_la_peau(r: Dictionary, avant: Array) -> void:
 	_anime = true
+	_apercu.visible = false
 	var centre := Vector2(0.5, 0.5)
 	if not avant.is_empty():
 		centre = Vector2.ZERO
@@ -303,6 +366,7 @@ func _apparaitre(r: Dictionary, centre: Vector2) -> void:
 		tw.tween_interval(0.8)
 		tw.tween_property(_retour, "modulate:a", 0.0, 0.4)
 	_anime = false
+	_maj_apercu()
 
 
 ## Petit nuage de poussière de terre là où la fabrication a eu lieu.
@@ -350,6 +414,7 @@ func maj() -> void:
 		b.set_drag_forwarding(func(_p): return _glisser(b, id, "ressource") if reste(id) > 0 else null, _peut_reprendre, _deposer_au_stock)
 	for i in pieces.size():
 		_piles.add_child(_piece(i))
+	_maj_apercu()
 
 
 ## Une pièce sur la peau, là où le joueur l'a lâchée : la toucher la reprend, la glisser la

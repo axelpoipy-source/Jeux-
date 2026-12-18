@@ -3096,7 +3096,8 @@
    "categorie": "fruitier",
    "espece": "olivier",
    "biomes": [
-    "collines"
+    "collines",
+    "desert"
    ],
    "plan": "jeu",
    "sprite": {
@@ -3141,7 +3142,8 @@
    "categorie": "fruitier",
    "espece": "olivier",
    "biomes": [
-    "collines"
+    "collines",
+    "desert"
    ],
    "plan": "jeu",
    "sprite": {
@@ -5009,7 +5011,11 @@
    "categorie": "baies",
    "espece": "argousier",
    "biomes": [
-    "collines"
+    "collines",
+    "cote",
+    "montagne",
+    "riviere",
+    "toundra"
    ],
    "plan": "jeu",
    "sprite": {
@@ -5063,7 +5069,11 @@
    "categorie": "baies",
    "espece": "argousier",
    "biomes": [
-    "collines"
+    "collines",
+    "cote",
+    "montagne",
+    "riviere",
+    "toundra"
    ],
    "plan": "jeu",
    "sprite": {

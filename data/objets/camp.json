@@ -334,6 +334,35 @@
       "evenement": "objet_d_art"
     },
     {
+      "id": "tumulus",
+      "nom": "tumulus",
+      "plan": "jeu",
+      "categorie": "camp",
+      "sprite": {
+        "feuille": "sprites/camp/tumulus.png",
+        "cadre": [
+          36,
+          18
+        ],
+        "animations": {
+          "statique": {
+            "ligne": 0,
+            "frames": 1,
+            "fps": 1
+          }
+        }
+      },
+      "portee_action_px": 6,
+      "camp": {
+        "bonus_etat_jour": 2
+      },
+      "action": "contempler",
+      "libelle_action": "Se recueillir au tumulus",
+      "duree_usage": 2.0,
+      "evenement": "souvenir_honore",
+      "note": "Sépulture des rites funéraires : le souvenir des défunts réconforte la tribu (bonus d'état du jour)."
+    },
+    {
       "id": "nasse",
       "nom": "nasse",
       "plan": "jeu",

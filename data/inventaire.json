@@ -24,13 +24,17 @@
   "gestes_outilles": {
     "note": "Gestes qui exigent un outil équipé (en main ou à la ceinture) dont le bloc « outil » liste ce geste (biface ou hache pour abattre ; biface, épieu, lance, arc… pour chasser ; harpon, filet, hameçon pour pêcher). Un outil d'un autre geste ne sert à rien : on n'abat pas un arbre au harpon. Le minage a ses propres outils (data/minage.json).",
     "abattre": {
-      "message": "Il faut un outil tranchant en main : un biface, puis une hache polie."
+      "message": "Il faut un outil tranchant en main : un biface, puis une hache polie.",
+      "outil_montre": "biface"
     },
     "chasser": {
-      "message": "Il faut une arme en main pour chasser : biface, épieu, lance…"
+      "message": "Il faut une arme en main pour chasser : biface, épieu, lance…",
+      "outil_montre": "biface"
     },
     "pecher": {
-      "message": "Il faut un harpon en main pour pêcher."
-    }
+      "message": "Il faut un harpon en main pour pêcher.",
+      "outil_montre": "harpon"
+    },
+    "note_outil_montre": "« outil_montre » : l'outil le plus simple pour ce geste, dont l'icône s'affiche au-dessus de l'objet visé quand on n'a rien d'utile en main."
   }
 }
