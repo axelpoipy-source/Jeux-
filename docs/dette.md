@@ -63,11 +63,13 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 
 ## Carte vue de dessus (prototype, 17/12)
 - Le personnage et les bêtes n'ont que des feuilles de profil : vers le haut ou le bas, ils marchent de profil. Feuilles de face et de dos à dessiner (ou PixelLab le mois prochain).
-- Écartés de la carte faute de version vue de dessus : grottes, flancs de montagne à miner, cascade, source chaude, oiseaux en vol, poissons, héron, étranger fixe de la vue de côté (remplacé par les nomades errants, 18/12). Les recrues suivent le meneur en file jusqu'au feu de la tribu, puis restent immobiles au camp : leur vie autonome sur la carte (boire, manger, errer autour du feu) reste à faire.
+- Écartés de la carte faute de version vue de dessus : flancs de montagne à miner (sauf le filon de cuivre, posé tel quel en escarpement), cascade, source chaude, oiseaux en vol, héron, étranger fixe de la vue de côté (remplacé par les nomades errants, 18/12). Les recrues suivent le meneur en file jusqu'au feu de la tribu, puis restent immobiles au camp : leur vie autonome sur la carte (boire, manger, errer autour du feu) reste à faire.
 - Nomades : un groupe déchargé avec son morceau réapparaît à sa place d'origine quand on revient (comme les hardes) ; ils ne parlent pas, ne commercent pas et ne campent pas. Un nomade enfant n'est jamais recruté. Les campements abandonnés n'ont qu'un aspect par disposition (3 dispositions) et ne varient pas selon le biome.
 - Pas encore de traces persistantes sur la carte (cendres, souches, terre retournée) : le système générique `traces.gd` est fait pour la bande de sol et reste à étendre en deux dimensions.
 - Pas de météo visible (pluie, neige, brouillard) ni de vent sur la carte ; le cycle du jour, si.
-- Ponts, radeau et pirogue ne sont pas branchés : lacs, grands fleuves et mer arrêtent la marche, seules les petites rivières se passent à gué. Le départ peut donc tomber sur une terre bordée de fleuves (on ne vérifie pas encore qu'elle est assez grande).
+- Eau (18/12) : pont de rondins jeté au plus court sur un grand fleuve (dessiné en code, sans sprite), radeau sur les lacs, pirogue sur les lacs et la mer, dès qu'on en a une au sac (pas de mise à l'eau, d'usure ni de rame). Les bêtes ne prennent pas les ponts. Le départ peut tomber sur une terre bordée de fleuves (on ne vérifie pas qu'elle est assez grande).
+- Poissons : silhouettes de profil vues à travers l'eau (pas de feuille vue de dessus) ; ils nagent sans fuir vraiment. Grottes : une butte rocheuse percée d'une bouche, trois dispositions, sans intérieur.
+- Patauger : seules les petites rivières à gué enfoncent jusqu'aux genoux ; pas d'éclaboussures à la course.
 - Faune : une harde par espèce et par territoire de 2 x 2 morceaux, tirée morceau par morceau (deux hardes peuvent se trouver de part et d'autre d'une limite de territoire) ; l'écart entre solitaires n'est vérifié qu'à l'intérieur d'un morceau. Les hardes ne migrent pas d'une saison à l'autre.
 - La géologie du minage (filons) se lit encore selon la seule abscisse x de la roche.
 - Collisions simples : un disque aplati au pied des arbres et rochers, l'eau d'après les quatre coins de la case lissés (à quelques pixels près du bord dessiné). Le personnage glisse le long des obstacles mais ne cherche pas de chemin : toucher un point derrière une forêt dense peut l'arrêter contre un tronc.
@@ -85,7 +87,7 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 - Le placement refuse tout chevauchement de dessins avec un bâtiment, un arbre ou un rocher : en forêt dense, il faut chercher une clairière (pas encore d'abattage automatique pour faire place).
 
 ## Cohérence d'ensemble (audit du 18/12)
-- Vue de dessus : pêche, nasse, radeau, pirogue, pont et peinture pariétale ne peuvent pas encore être maîtrisés (pas de poissons, de grottes ni d'événement « bord d'eau » sur la carte), et le filon de cuivre du pont vers le bronze n'y est pas (flancs de montagne écartés). La règle des époques exige donc la moitié d'une époque, pas plus, tant que ces lieux manquent.
+- Vue de dessus (corrigé le 18/12) : poissons, grottes, bords d'eau, pont, radeau, pirogue et filon de cuivre sont sur la carte (tests/test_savoirs_carte.gd) ; pêche, nasse, radeau, pirogue, pont, peinture pariétale et le pont vers le bronze sont donc atteignables.
 - Le radeau, la pirogue et la malachite n'ont pas encore d'usage (navigation et bronze à venir). Le pot sert de creuset au four de fondeur, mais pas encore à stocker l'eau ou à cuire une bouillie.
 - Les clés « debloque » des savoirs sont pour la plupart de simples libellés : seules « abattre », « chasser » et « chasse_distance » sont lues par le jeu ; les recettes sont liées à leur savoir par « requiert ».
 - Le lion des cavernes vit aussi en savane (c'était un félin des steppes froides d'Eurasie) : à remplacer par un lion de savane quand il aura son dessin.

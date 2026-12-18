@@ -1,0 +1,168 @@
+extends SceneTree
+## Savoirs qui dépendent du monde, sur la carte vue de dessus (audit de cohérence du 18/12) :
+## poissons à pêcher, grottes à explorer, bords d'eau qui éclairent pont et bateaux, pont jeté sur
+## un grand fleuve, navigation en radeau, filon de cuivre loin du départ.
+## Usage : godot --headless --path . -s tests/test_savoirs_carte.gd
+
+var _partie: Node
+var _n := 0
+var _ok := true
+var _vus := {}
+
+
+func _initialize() -> void:
+	root.get_node("Etat").FICHIER_SAUVEGARDE = "user://sauvegarde_carte_test.json"
+	root.get_node("Etat").effacer_sauvegarde()
+	_partie = load("res://scenes/carte.tscn").instantiate()
+	root.add_child(_partie)
+
+
+func verifier(cond: bool, texte: String) -> void:
+	print(("ok " if cond else "ÉCHEC ") + texte)
+	if not cond:
+		_ok = false
+
+
+## Premier point (en spirale autour de p) où la condition est vraie.
+func _chercher(p: Vector2, cond: Callable, pas := 8.0, rmax := 400) -> Vector2:
+	for r in range(1, rmax):
+		for a in 32:
+			var q := p + Vector2.RIGHT.rotated(TAU * a / 32.0) * r * pas
+			if cond.call(q):
+				return q
+	return Vector2(INF, INF)
+
+
+func _objet(k: Node, prefixe: String) -> Node:
+	for o in k._tous():
+		if "def" in o and str(o.def.get("id", "")).begins_with(prefixe):
+			return o
+	return null
+
+
+func _process(_delta: float) -> bool:
+	_n += 1
+	if _n > 3000:
+		print("ÉCHOUÉ (délai)")
+		quit(1)
+		return true
+	var etat = root.get_node("Etat")
+	var donnees = root.get_node("Donnees")
+	if _n == 3:
+		etat.evenement.connect(func(id): _vus[id] = true)
+		_partie.nouvelle_partie(7)
+	if _n != 8:
+		return false
+	_partie.hud.fermer_panneau()
+	var k: Node = _partie.monde
+	var h: Node2D = _partie.humain
+	var gen = load("res://scripts/generateur_carte.gd").new(7)
+	var depart: Vector2 = h.position
+	# --- poissons : dans l'eau, espèce selon le milieu
+	var poissons := 0
+	var hors_eau := 0
+	var mer_ok := true
+	for my in range(-3, 4):
+		for mx in range(-3, 4):
+			for o in gen.morceau(mx, my)["objets"]:
+				if not donnees.objets.get(o["id"], {}).has("aquatique"):
+					continue
+				poissons += 1
+				var s: Array = gen.sommet_brut(floori(o["pos"].x / 16.0), floori(o["pos"].y / 16.0))
+				if s[2] == "":
+					hors_eau += 1
+				if s[2] == "mer" and not (o["id"] in ["poisson_bar", "poisson_maquereau", "poisson_dorade"]):
+					mer_ok = false
+	print("poissons autour du départ : %d" % poissons)
+	verifier(poissons > 10, "des poissons dans les eaux autour du départ")
+	verifier(hors_eau <= poissons / 10, "les poissons sont dans l'eau (%d hors)" % hors_eau)
+	verifier(mer_ok, "poissons de mer en mer")
+	# --- pêche : harpon en main, savoir en apprentissage
+	var tech = root.get_node("Technologies")
+	tech.etats["peche"]["etat"] = "en_apprentissage"
+	etat.ajouter({"harpon": 1})
+	etat.equiper("harpon")
+	var poisson: Node = _objet(k, "poisson")
+	verifier(poisson != null, "un poisson nage près du départ")
+	if poisson:
+		var avant: int = etat.quantite("poisson_cru")
+		poisson.agir(etat.membres[0]["id"])
+		verifier(etat.quantite("poisson_cru") > avant and _vus.has("poisson_peche"), "on pêche le poisson au harpon")
+	# --- bord d'un lac ou de la mer : l'idée d'un bateau vient
+	var lac := _chercher(depart, func(q): return k.eau_a(q) == 1 or k.eau_a(q) == 2)
+	verifier(lac.x != INF, "un lac ou la mer près du départ")
+	k.suivre(lac, true)
+	var rive := _chercher(lac, func(q): return k.eau_a(q) == 0 and k.libre(q, 4.0, h), 4.0, 60)
+	h.position = rive
+	h._marcher((lac - rive).normalized(), 0.5)
+	verifier(_vus.has("bord_lac") or _vus.has("bord_mer"), "buter sur le lac ou la mer éclaire les bateaux")
+	# --- navigation : avec un radeau, on avance sur le lac
+	if k.eau_a(lac) == 1:
+		verifier(not k.libre(lac, 4.0, h), "sans embarcation, le lac arrête la marche")
+		etat.ajouter({"radeau": 1})
+		verifier(k.libre(lac, 4.0, h), "avec un radeau, on navigue sur le lac")
+		h.position = lac
+	# --- grand fleuve : on jette un pont
+	var fleuve := _chercher(depart, func(q): return k.eau_a(q) == 4, 16.0, 300)
+	verifier(fleuve.x != INF, "un grand fleuve sur la carte")
+	if fleuve.x != INF:
+		k.suivre(fleuve, true)
+		var berge := Vector2(INF, INF)
+		for r in range(1, 40):
+			for a in 32:
+				var q := fleuve + Vector2.RIGHT.rotated(TAU * a / 32.0) * r * 4.0
+				if k.eau_a(q) == 0 and not k.traversee_a_ponter(q).is_empty():
+					berge = q
+					break
+			if berge.x != INF:
+				break
+		verifier(berge.x != INF, "une berge d'où jeter un pont")
+		if berge.x != INF:
+			var t: Array = k.traversee_a_ponter(berge)
+			var milieu: Vector2 = (t[0] + t[1]) * 0.5
+			verifier(k.eau_bloque(milieu) and not k.libre(milieu, 4.0, h), "sans pont, le fleuve arrête la marche")
+			k.poser_pont(t[0], t[1])
+			verifier(k.libre(milieu, 4.0, h), "sur le pont, on passe le fleuve")
+	# --- grotte : vue de dessus, on l'explore
+	var g_grotte: Dictionary = {}
+	var g_cuivre: Dictionary = {}
+	for g in donnees.carte["rencontres"]["groupes"]:
+		if g["id"] == "grottes":
+			g_grotte = g
+		elif g["id"] == "filon_cuivre":
+			g_cuivre = g
+	var grotte_pos := Vector2(INF, INF)
+	var cuivre_pos := Vector2(INF, INF)
+	var elus := []
+	for my in range(-30, 31):
+		for mx in range(-30, 31):
+			if gen.morceau_elu(g_grotte, mx, my) or gen.morceau_elu(g_cuivre, mx, my):
+				elus.append(Vector2i(mx, my))
+	elus.sort_custom(func(a, b): return Vector2(a).length() < Vector2(b).length())
+	for m in elus:
+		if grotte_pos.x != INF and cuivre_pos.x != INF:
+			break
+		for o in gen.morceau(m.x, m.y)["objets"]:
+			if o["id"] == "grotte" and grotte_pos.x == INF:
+				grotte_pos = o["pos"]
+			if o["id"] == "flanc_cuivre" and cuivre_pos.x == INF:
+				cuivre_pos = o["pos"]
+	print("grotte à %.0f px du départ, filon de cuivre à %.0f px" % [grotte_pos.distance_to(depart), cuivre_pos.distance_to(depart)])
+	verifier(grotte_pos.x != INF, "une grotte sur la carte")
+	verifier(cuivre_pos.x != INF and cuivre_pos.distance_to(depart) > 6 * 384 * 0.9, "un filon de cuivre, loin du départ")
+	if grotte_pos.x != INF:
+		k.suivre(grotte_pos, true)
+		var gr: Node = k.objet_id_proche("grotte", grotte_pos, 4.0)
+		verifier(gr != null and str(gr.def["sprite"]["feuille"]).contains("carte/grotte_") and int(gr.def["sprite"]["cadre"][0]) == 80,
+			"la grotte a son image vue de dessus")
+		if gr:
+			gr.agir(etat.membres[0]["id"])
+			verifier(_vus.has("grotte_exploree"), "explorer la grotte (peinture pariétale)")
+	if cuivre_pos.x != INF:
+		k.suivre(cuivre_pos, true)
+		var fc: Node = k.objet_id_proche("flanc_cuivre", cuivre_pos, 4.0)
+		verifier(fc != null and fc.gisement.get("minerai", "") == "malachite", "le filon porte de la malachite")
+	etat.effacer_sauvegarde()
+	print("RÉUSSI" if _ok else "ÉCHOUÉ")
+	quit(0 if _ok else 1)
+	return true
