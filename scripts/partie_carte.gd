@@ -85,6 +85,7 @@ func _construire_et_lancer(g: int) -> void:
 	Technologies.reinitialiser()
 	await _construire(g)
 	var depart := point_de_depart()
+	monde.gen.depart = depart
 	monde.suivre(depart, true)
 	# pas de départ dans un arbre ou un rocher
 	var p := depart
@@ -455,6 +456,7 @@ func charger(c: Dictionary = {}) -> void:
 	Technologies.depuis_dict(c["technologies"])
 	await _construire(Etat.graine)
 	monde.depuis_dict(c["monde"])
+	monde.gen.depart = point_de_depart()
 	var depart := Vector2.ZERO
 	for m in Etat.membres:
 		var p: Array = c["positions"].get(str(m["id"]), [0, 0])

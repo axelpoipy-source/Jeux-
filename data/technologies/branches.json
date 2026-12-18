@@ -123,7 +123,7 @@
         "progression": "patine_2",
         "textures": {
           "ui/atelier_terre.png": "ui/antiquite/laine.png",
-          "ui/atelier_peau.png": "ui/antiquite/atelier_lin.png",
+          "ui/atelier_peau_bete.png": "ui/antiquite/atelier_lin.png",
           "ui/atelier_cadre.png": "ui/antiquite/cadre_bronze.png",
           "ui/sac_panneau.png": "ui/antiquite/sac_laine.png",
           "ui/sac_case.png": "ui/antiquite/case_bronze.png",

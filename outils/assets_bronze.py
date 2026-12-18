@@ -6,7 +6,7 @@
   grains noirs de cassitérite ;
 - les icônes (20x20 pixels fins) et les dessins sur la peau de l'atelier (160 et 80 pixels) de la
   cassitérite, du bronze et des outils de bronze ;
-- l'habillage de l'interface pour l'âge du bronze, métal et tissu : laine teinte à la guède,
+- l'habillage de l'interface pour l'âge du bronze (fenêtres, sac, atelier, arbre), métal et tissu : laine teinte à la guède,
   lin écru, bronze riveté, spirales de l'âge du bronze (data/technologies/branches.json,
   « ages[].interface »). Mêmes tailles et mêmes marges que les images de cuir et de peau qu'elles
   remplacent, pour que les textures à 9 tranches se posent de la même façon.
@@ -343,6 +343,24 @@ def lin9(n, marge, pas, clair, galon):
     return t
 
 
+def nappe_lin(w=720, h=432, x0=84, y0=56):
+    """Atelier de l'âge du bronze : une toile de lin posée à plat (même taille que la peau de bête
+    de la préhistoire, data/ambiance « atelier » : la zone où l'on pose reste au même endroit),
+    ourlet roulé, galon guède et garance, poids de bronze à spirale aux quatre coins."""
+    t = Toile(w, h, 1)
+    y, x = np.mgrid[0:h, 0:w]
+    m = (x >= x0) & (x < w - x0) & (y >= y0) & (y < h - y0)
+    t.a[(decale(m, 4, 5) | decale(m, 2, 3)) & ~m] = rgb("guede_1")
+    d = erosions(m, 30)
+    _lin(t, m, x, y)
+    t.peindre(m & (d < 2), "lin_1")
+    t.peindre(m & (d >= 2) & (d < 4), "lin_2")
+    _bande_tissee(t, m, d, x, y, 8, 16, 16)
+    for (cx, cy) in ((x0 + 6, y0 + 6), (w - x0 - 7, y0 + 6), (x0 + 6, h - y0 - 7), (w - x0 - 7, h - y0 - 7)):
+        _agrafe(t, cx, cy, 11)
+    return t
+
+
 def _agrafe(t, cx, cy, r=9):
     t.peindre(ellipse(t, cx + 1, cy + 1.5, r, r), "bronze_1")
     modele(t, ellipse(t, cx, cy, r, r), BRONZE, int(cx + cy), .03)
@@ -521,7 +539,7 @@ def interface():
     ecrire(bouton_bronze().image(), "ui/antiquite/bouton_bronze.png")
     ecrire(bouton_bronze(True).image(), "ui/antiquite/bouton_bronze_presse.png")
     ecrire(laine_fond().image(), "ui/antiquite/laine.png")
-    ecrire(lin9(280, 40, 20, False, False).image(), "ui/antiquite/atelier_lin.png")
+    ecrire(nappe_lin().image(), "ui/antiquite/atelier_lin.png")
     ecrire(lin9(256, 40, 16, True, True).image(), "ui/antiquite/arbre_lin.png")
     ecrire(finir(cadre_bronze(), contour="bronze_1", ombre=False).image(), "ui/antiquite/cadre_bronze.png")
     ecrire(medaillon_bronze().image(), "ui/antiquite/medaillon_bronze.png")
