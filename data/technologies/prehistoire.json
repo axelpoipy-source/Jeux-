@@ -16,7 +16,7 @@
       "prerequis": [],
       "apprentissage": {
         "cout": {
-          "silex": 3
+          "silex": 1
         },
         "temps_chercheur": 30,
         "objectifs": [
@@ -135,6 +135,45 @@
       "il_y_a_ans": 400000
     },
     {
+      "id": "cape_fourrure",
+      "nom": "Cape de fourrure",
+      "age": "prehistoire",
+      "branche": "vetements",
+      "etats": [
+        "cachee",
+        "eclairee",
+        "en_apprentissage",
+        "maitrisee"
+      ],
+      "eclairee_par": "froid_ressenti",
+      "message_eclairement": "Le vent glace les épaules. Et si l'on gardait sur soi la peau de la bête, poil contre poil ?",
+      "prerequis": [
+        "travail_peaux"
+      ],
+      "apprentissage": {
+        "cout": {
+          "cuir": 1
+        },
+        "temps_chercheur": 40,
+        "objectifs": [
+          {
+            "id": "nouer_cape",
+            "libelle": "Nouer une cape de fourrure",
+            "evenement": "cape_nouee",
+            "quantite": 1
+          }
+        ]
+      },
+      "effets": {
+        "debloque": [
+          "cape_fourrure"
+        ],
+        "modificateurs": {}
+      },
+      "fiche_savoir": "fiches/cape_fourrure.md",
+      "il_y_a_ans": 120000
+    },
+    {
       "id": "aiguille_os",
       "nom": "Aiguille en os",
       "age": "prehistoire",
@@ -146,9 +185,9 @@
         "maitrisee"
       ],
       "eclairee_par": "froid_ressenti",
-      "message_eclairement": "Le vent mord la peau. Si l'on pouvait assembler les cuirs autour du corps...",
+      "message_eclairement": "La cape laisse passer le vent par en dessous. Si l'on pouvait ajuster les cuirs autour du corps...",
       "prerequis": [
-        "travail_peaux"
+        "cape_fourrure"
       ],
       "apprentissage": {
         "cout": {

@@ -974,6 +974,16 @@
             "ligne": 3,
             "frames": 9,
             "fps": 14
+          },
+          "ramer": {
+            "ligne": 8,
+            "frames": 8,
+            "fps": 9
+          },
+          "ramer_repos": {
+            "ligne": 8,
+            "frames": 1,
+            "fps": 1
           }
         },
         "directions": {
@@ -1219,6 +1229,16 @@
             "ligne": 3,
             "frames": 9,
             "fps": 14
+          },
+          "ramer": {
+            "ligne": 8,
+            "frames": 8,
+            "fps": 9
+          },
+          "ramer_repos": {
+            "ligne": 8,
+            "frames": 1,
+            "fps": 1
           }
         },
         "directions": {
@@ -1464,6 +1484,16 @@
             "ligne": 3,
             "frames": 9,
             "fps": 14
+          },
+          "ramer": {
+            "ligne": 8,
+            "frames": 8,
+            "fps": 9
+          },
+          "ramer_repos": {
+            "ligne": 8,
+            "frames": 1,
+            "fps": 1
           }
         },
         "directions": {

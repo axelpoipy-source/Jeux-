@@ -121,6 +121,19 @@ func _process(_delta: float) -> bool:
 			h._marcher(Vector2.RIGHT, 0.05)
 			verifier(h.sprite.animation == "ramer", "sur le radeau, il avance à genoux en ramant (anim %s)" % h.sprite.animation)
 			verifier(h._nom_repos() == "ramer_repos", "arrêté sur l'eau, il reste à genoux la pagaie en main")
+			# une recrue qui suit le meneur rame elle aussi, à genoux (18/12)
+			var id_r: int = etat.ajouter_membre(-1, 1)
+			var r: Node2D = _partie.humains.get(id_r)
+			verifier(r != null, "une recrue rejoint la tribu")
+			if r:
+				r.position = lac
+				k._pieds_dans_l_eau(r)
+				var dr: Node = r.get_node_or_null("DansLEau")
+				if dr:
+					dr._process(0.05)
+				r._marcher(Vector2.RIGHT, 0.05)
+				verifier(r.sprite.animation == "ramer", "la recrue rame aussi, à genoux (anim %s)" % r.sprite.animation)
+				verifier(r._nom_repos() == "ramer_repos", "arrêtée sur l'eau, la recrue reste à genoux")
 		etat.retirer({"pagaie": 1})
 	# --- grand fleuve : on jette un pont
 	var fleuve := _chercher(depart, func(q): return k.eau_a(q) == 4, 16.0, 300)

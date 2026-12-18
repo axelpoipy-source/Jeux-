@@ -368,6 +368,9 @@ func _epuiser() -> void:
 		sprite.play(ep["animation_epuise"])
 	else:
 		visible = false
+		# l'objet disparaît : il laisse sa trace (souche, éboulis, front de taille…)
+		if ep.has("trace") and carte.traces:
+			carte.traces.ajouter(ep["trace"], position.x, 0.0, position.y)
 	carte.noter_etat(self)
 
 
@@ -381,6 +384,9 @@ func _process(delta: float) -> void:
 			if sprite:
 				sprite.play(sprite.sprite_frames.get_animation_names()[0])
 				maj_saison()
+			var tr: String = def.get("epuisement", {}).get("trace", "")
+			if tr != "" and carte.traces:
+				carte.traces.retirer_a(tr, position.x, position.y)
 			carte.noter_etat(self)
 	if vie > 0.0:
 		# la pluie et la neige usent le feu plus vite (data/meteo.json « usure_feu »)
@@ -390,6 +396,9 @@ func _process(delta: float) -> void:
 			usure = lerpf(1.0, float(m["usure_feu"]), float(m["force"]))
 		vie -= delta * usure
 		if vie <= 0.0:
+			var f: Dictionary = def.get("fin_de_vie", {})
+			if f.has("trace") and carte.traces:
+				carte.traces.ajouter(f["trace"], position.x, 0.0, position.y)
 			carte.retirer_objet(self)
 			return
 	if def.has("comportement") and not epuise and sprite:

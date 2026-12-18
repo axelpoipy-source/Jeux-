@@ -10,6 +10,7 @@ var gen: GenerateurCarte
 var heros: Node2D = null
 var effets: Node2D = null        # particules des actions (scripts/effets.gd, data/effets.json)
 var objets: Node2D                      # calque trié en profondeur (y)
+var traces: Node2D                      # traces persistantes au ras du sol (scripts/traces.gd)
 var _calques: Array = []                # un TileMapLayer par terrain
 var _sol: Array = []                    # tous les calques du sol : terrains, nappes, détails
 var _nappes: Array = []                 # [{calque, terrain (index), bruit, seuil}]
@@ -60,6 +61,10 @@ func construire(graine: int) -> void:
 			_nappes.append({"calque": _calque_sol(_jeu_de_tuiles(nd["tuiles"])), "terrain": k,
 				"bruit": b, "seuil": float(nd.get("seuil", 0.3))})
 	_construire_details()
+	# traces au ras du sol (souches, cendres, éboulis, pas, flaques) : sous les objets
+	traces = preload("res://scenes/traces.tscn").instantiate()
+	traces.monde = self
+	add_child(traces)
 	objets = Node2D.new()
 	objets.y_sort_enabled = true
 	add_child(objets)
@@ -533,6 +538,38 @@ func vitesse_a(p: Vector2) -> float:
 	return float(gen.terrains[t].get("vitesse", 1.0)) * allure_du_temps(biome_a(p))
 
 
+## Trace de pas laissée en p (data/carte/generation.json « traces_pas ») : selon le sol (neige,
+## sable, vase), la neige de l'hiver sur les terres qui ne sont pas chaudes, la terre détrempée
+## après la pluie. "" : le sol ne garde rien (herbe sèche, roche, eau).
+func trace_de_pas(p: Vector2) -> String:
+	var tp: Dictionary = Donnees.carte.get("traces_pas", {})
+	if tp.is_empty() or eau_a(p) != 0:
+		return ""
+	var s := sommet(roundi(p.x / case_u), roundi(p.y / case_u))
+	var terrain: String = gen.terrains[s[0]]["id"]
+	var id: String = tp.get("terrains", {}).get(terrain, "")
+	if _chauds.is_empty():
+		for b in Donnees.biomes["biomes"]:
+			_chauds[b] = int(Donnees.biomes["biomes"][b].get("climat", {}).get("chaleur", 0)) > 0
+	var chaud: bool = _chauds.get(s[2], false)
+	if not chaud and str(Etat.saison().get("id", "")) in tp.get("saisons_neige", []) \
+			and Etat.avancement_saison() >= float(tp.get("neige_tenue", 0.5)) and not terrain in tp.get("sans_neige", []):
+		return str(tp.get("neige", id))
+	if id == "" and not chaud and not terrain in tp.get("sans_neige", []):
+		var m := Etat.meteo(s[2])
+		if str(m.get("id", "")) in tp.get("meteo_boue", []) and float(m.get("force", 0.0)) >= 0.5:
+			return str(tp.get("boue", ""))
+	return id
+
+
+## Point où une flaque peut se former après la pluie : terre (ni eau, ni sable, ni roche nue).
+func flaque_possible(p: Vector2) -> bool:
+	if eau_a(p) != 0 or not libre(p, 6.0):
+		return false
+	var s := sommet(roundi(p.x / case_u), roundi(p.y / case_u))
+	return not gen.terrains[s[0]]["id"] in Donnees.carte.get("flaques", {}).get("sans", [])
+
+
 ## La neige et la boue ralentissent la marche : « vitesse » de la saison (data/saisons.json) et du
 ## temps qu'il fait (data/meteo.json, selon sa force).
 func allure_du_temps(biome: String) -> float:
@@ -888,7 +925,7 @@ func vers_dict() -> Dictionary:
 	var pts := []
 	for pt in ponts:
 		pts.append([pt[0].x, pt[0].y, pt[1].x, pt[1].y])
-	return {"etats": etats, "retires": retires.keys(), "places": p, "ponts": pts}
+	return {"etats": etats, "retires": retires.keys(), "places": p, "ponts": pts, "traces": traces.vers_liste()}
 
 
 func depuis_dict(d: Dictionary) -> void:
@@ -900,6 +937,7 @@ func depuis_dict(d: Dictionary) -> void:
 		o.depuis_dict(e.get("etat", {}))
 	for pt in d.get("ponts", []):
 		poser_pont(Vector2(pt[0], pt[1]), Vector2(pt[2], pt[3]))
+	traces.depuis_liste(d.get("traces", []))
 
 
 ## Tout ce qui marche (membres de la tribu, nomades, bêtes au sol) s'enfonce jusqu'aux genoux

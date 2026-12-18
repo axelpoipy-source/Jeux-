@@ -41,6 +41,9 @@ var _ressenti: Dictionary = {}        # "id:type" -> vrai tant que l'exposition 
 var _rng := RandomNumberGenerator.new()
 # recettes de fabrication trouvées dans cette tentative (en combinant des ressources au sol)
 var recettes_connues: Dictionary = {}
+# événements déjà survenus dans cette tentative (pour les recettes pressenties, « decouverte »)
+var evenements_vus: Dictionary = {}
+var _intuition_attente := 0.0
 # outils équipés : emplacement (data/inventaire.json) -> id de ressource. Ils restent comptés
 # dans le stock ; seuls les outils équipés servent aux gestes (minage, pêche...).
 var equipement: Dictionary = {}
@@ -63,6 +66,7 @@ func nouvelle_partie(g: int) -> void:
 	camp_effets = {}
 	_ressenti.clear()
 	recettes_connues.clear()
+	evenements_vus.clear()
 	equipement.clear()
 	vivant = true
 	en_cours = true
@@ -141,6 +145,10 @@ func _process(delta: float) -> void:
 	if not en_cours or not vivant:
 		return
 	temps_jeu += delta
+	_intuition_attente -= delta
+	if _intuition_attente <= 0.0:
+		_intuition_attente = 1.0
+		verifier_intuitions()
 	_journee()
 	if gestion_tribu:
 		# les besoins individuels suivent l'état de la tribu ; la mort vient du bilan quotidien
@@ -205,22 +213,9 @@ func _usure(m: Dictionary, delta: float) -> bool:
 
 
 # ------------------------------------------------------------------ climat et vêtements
-## Meilleure protection contre un climat (chaleur ou froid) parmi les vêtements du stock, et
-## combien de membres peuvent en porter un.
-func protection(type: String) -> Array:
-	var meilleur := 0
-	var nombre := 0
-	for id in inventaire:
-		var v: Dictionary = Donnees.ressources.get(id, {}).get("vetement", {})
-		if int(v.get(type, 0)) > meilleur and quantite(id) > 0:
-			meilleur = int(v[type])
-			nombre = quantite(id)
-	return [meilleur, nombre]
-
-
 ## Vêtement que porte un membre (id de ressource), "" s'il n'en a pas. Les vêtements vont aux
-## membres dans l'ordre de la tribu ; qui en a plusieurs porte celui qui le protège du climat
-## du moment.
+## membres dans l'ordre de la tribu ; qui en a plusieurs enfile celui qui le protège le mieux du
+## climat du moment (la fourrure dans la neige, la tunique légère au désert).
 func vetement_porte(m: Dictionary) -> String:
 	var rang := membres.find(m)
 	var portes: Array = []
@@ -232,23 +227,31 @@ func vetement_porte(m: Dictionary) -> String:
 		return ""
 	portes.sort()
 	var clim: Dictionary = climat_membres.get(int(m["id"]), {})
+	var choix: String = portes[0]
+	var meilleur := 0
 	for id in portes:
-		for type in Donnees.ressources[id]["vetement"]:
-			if int(clim.get(type, 0)) > 0:
-				return id
-	return portes[0]
+		var v: Dictionary = Donnees.ressources[id]["vetement"]
+		var couvre := 0     # ce qu'il couvre du climat, puis (à égalité) le plus protecteur
+		for type in clim:
+			couvre += mini(int(v.get(type, 0)), int(clim[type])) * 100 + int(v.get(type, 0))
+		if couvre > meilleur:
+			meilleur = couvre
+			choix = id
+	return choix
 
 
-## Niveau de chaleur ou de froid que subit un membre, vêtement déduit. Les vêtements vont
-## aux membres dans l'ordre de la tribu, un par personne.
+## Protection qu'offre au membre, contre un climat, le vêtement qu'il porte.
+func protection_portee(m: Dictionary, type: String) -> int:
+	var v := vetement_porte(m)
+	return int(Donnees.ressources[v]["vetement"].get(type, 0)) if v != "" else 0
+
+
+## Niveau de chaleur ou de froid que subit un membre, vêtement porté déduit.
 func exposition(m: Dictionary, type: String) -> int:
 	var niveau := int(climat_membres.get(int(m["id"]), {}).get(type, 0))
 	if niveau <= 0:
 		return 0
-	var p := protection(type)
-	if membres.find(m) < int(p[1]):
-		niveau -= int(p[0])
-	return max(0, niveau)
+	return max(0, niveau - protection_portee(m, type))
 
 
 func _acceleration_climat(m: Dictionary, besoin: String) -> float:
@@ -333,9 +336,12 @@ func _degats_climat(m: Dictionary, delta: float) -> bool:
 ## Ce que la tribu subit au camp : niveau du climat moins la protection, si chacun est vêtu.
 func exposition_camp(type: String) -> int:
 	var niveau := int(climat_camp.get(type, 0))
-	var p := protection(type)
-	if niveau > 0 and int(p[1]) >= membres.size():
-		niveau -= int(p[0])
+	if niveau > 0 and not membres.is_empty():
+		# la tribu est protégée comme son membre le moins bien vêtu
+		var moins := 1 << 20
+		for m in membres:
+			moins = mini(moins, protection_portee(m, type))
+		niveau -= moins
 	# les bâtiments du camp (hutte chaude, tas de bois qui garde le feu la nuit) protègent aussi
 	niveau -= int(camp_effets.get("protection", {}).get(type, 0))
 	return max(0, niveau)
@@ -637,6 +643,7 @@ func _mourir(m: Dictionary, cause: String, texte := "") -> void:
 func signaler(id: String) -> void:
 	if id == str(_tribu().get("evenement_camp", "")):
 		fixer_tribu()
+	evenements_vus[id] = true
 	evenement.emit(id)
 	essayer("signal:" + id)
 
@@ -661,6 +668,30 @@ func outil_recette_manquant(r: Dictionary) -> String:
 
 func recette_connue(id: String) -> bool:
 	return recettes_connues.has(id)
+
+
+## Recettes pressenties (bloc « decouverte » d'une recette) : les premiers gestes vitaux ne se
+## devinent pas à l'aveugle. Dès que le savoir de la recette est atteint, que ses événements sont
+## survenus (« evenements », tous) et que le joueur a en main au moins un exemplaire de chacune de
+## ses « ressources », l'idée vient d'elle-même : la recette s'inscrit dans le livre, avec un
+## message (« message », sinon le nom de la recette). Les autres recettes se trouvent toujours en
+## combinant librement sur la peau.
+func verifier_intuitions() -> void:
+	for r in Donnees.recettes:
+		var dec = r.get("decouverte")
+		if not (dec is Dictionary) or recettes_connues.has(r["id"]) or not savoir_atteint(r):
+			continue
+		var pret := true
+		for ev in dec.get("evenements", []):
+			if not evenements_vus.has(str(ev)):
+				pret = false
+		for res in dec.get("ressources", []):
+			if quantite(str(res)) <= 0:
+				pret = false
+		if not pret:
+			continue
+		decouvrir_recette(r["id"])
+		dire(str(dec.get("message", "Une idée te vient : %s." % r.get("nom", r["id"]))))
 
 
 func decouvrir_recette(id: String) -> void:
@@ -1028,7 +1059,7 @@ func vers_dict() -> Dictionary:
 	return {"graine": graine, "temps_jeu": temps_jeu, "inventaire": inventaire.duplicate(),
 		"membres": membres.duplicate(true), "prochain_id": prochain_id, "attente_naissance": _attente_naissance,
 		"gestion_tribu": gestion_tribu, "etat_tribu": etat_tribu, "jour": jour,
-		"recettes_connues": recettes_connues.keys(), "equipement": equipement.duplicate()}
+		"recettes_connues": recettes_connues.keys(), "evenements_vus": evenements_vus.keys(), "equipement": equipement.duplicate()}
 
 
 func depuis_dict(d: Dictionary) -> void:
@@ -1049,6 +1080,9 @@ func depuis_dict(d: Dictionary) -> void:
 	recettes_connues.clear()
 	for id in d.get("recettes_connues", []):
 		recettes_connues[str(id)] = true
+	evenements_vus.clear()
+	for id in d.get("evenements_vus", []):
+		evenements_vus[str(id)] = true
 	equipement.clear()
 	for e in d.get("equipement", {}):
 		if quantite(str(d["equipement"][e])) > 0:

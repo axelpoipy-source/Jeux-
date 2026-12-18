@@ -8,7 +8,7 @@ data/population.json (variantes 1 et 2, variante_enfant, une par tenue) et des n
 data/objets/prehistoire.json (habillés de fourrure, comme avant).
 Usage : python3 outils/pixellab/integrer_tribu.py
 """
-import copy, glob, json, os
+import copy, glob, json, os, sys
 from PIL import Image
 
 import integrer_heros as ih
@@ -16,15 +16,21 @@ import palette_pl as pp
 
 BRUT = os.path.join(ih.ICI, "bruts", "tribu")
 RANGEES = ["idle", "marche", "course", "action", "cueillir", "cueillir_haut", "frapper", "boire"]
-TENUES = {"": "Idle", "vetement_chaud": "vetement_chaud", "vetement_leger": "vetement_leger"}
+TENUES = {"": "Idle", "cape_fourrure": "cape_fourrure", "vetement_chaud": "vetement_chaud", "vetement_leger": "vetement_leger"}
 PERSONNES = {"homme": ("variantes", 1), "femme": ("variantes", 2), "enfant": ("variante_enfant", None)}
 NOMADES = {"nomade_homme": "homme", "nomade_femme": "femme", "nomade_enfant": "enfant"}
 _GESTES_FRAPPER = ["abattre", "miner", "miner_percuteur", "miner_pic_pierre", "miner_pic_andouiller", "tailler",
                    "chasser", "lancer"]
 
 
+# gestes non dessinés pour une tenue (la cape, par budget) : le plus proche qui l'est
+REPLI = {"action": "cueillir", "cueillir_haut": "cueillir", "boire": "cueillir"}
+
+
 def _images(dossier, anim, d):
     fs = sorted(glob.glob(os.path.join(dossier, "animations", anim, d, "*.png")))
+    if not fs and anim in REPLI:
+        return _images(dossier, REPLI[anim], d)
     return [Image.open(f).convert("RGBA") for f in fs]
 
 
@@ -108,3 +114,7 @@ def generer():
 
 if __name__ == "__main__":
     generer()
+    # rangée « ramer » (à genoux, la pagaie en main) ajoutée aux feuilles de profil
+    sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+    import anim_pagaie_tribu
+    anim_pagaie_tribu.main()
