@@ -69,6 +69,16 @@ tests/           # scripts de validation du seed et des données
 - Le monde réactif : chaque événement et chaque technologie maîtrisée laisse une trace persistante (prop ou tuile altérée avec durée de vie, fondu à l'effacement). Un seul système générique gère traces, props et fondus.
 - Les nouveaux assets passent la validation visuelle (grille stricte, palette de l'âge, fond transparent) avant intégration.
 
+### Générateurs de pixel art (API)
+
+Les clés d'Axel sont des secrets réseau de l'environnement cloud, injectés par le proxy : ne jamais les demander, les afficher ni les écrire dans le dépôt. Envoyer une valeur factice dans l'en-tête, le proxy la remplace. Rien n'est généré sans l'accord d'Axel ; toujours vérifier le solde ou le prix (gratuit) avant.
+
+- **PixelLab** (`api.pixellab.ai`, en-tête `Authorization: Bearer x`) : quota mensuel de générations, réservé aux éléments les plus visibles (personnages, animaux, animations, fonds). Pipeline : `outils/integrer_pixellab.py`.
+- **Retro Diffusion** (`api.retrodiffusion.ai/v2`, en-tête `X-RD-Token: rdpk-x`) : solde prépayé en dollars, facturé par image. Usage conseillé : tuiles de sol sans raccord (`rd_craft__texture`, 16-32 px, 0,03 $), icônes d'objets et de ressources (`rd_craft__item`, 16-32 px, 0,03 $), objets et props (`rd_core__default` ou `rd_core__topdown`, 0,10 $), variantes de tuiles (`rd_tile__tile_variation`, 0,06 $). Garder `upscale_output_factor: 1` et `remove_bg: true` pour les objets.
+  - Solde : `GET /v2/inferences/credits` (gratuit). Prix : même requête avec `"check_cost": true` (gratuit, ne génère rien).
+  - Génération : `POST /v2/inferences` (asynchrone, en-tête `Idempotency-Key` enregistré avant l'envoi), puis `GET /v2/inferences/tasks/{task_id}`. Styles et limites à jour : `GET /v2/styles/selector`. Référence : https://www.retrodiffusion.ai/app/guide/api
+  - Passer chaque sortie par la validation visuelle et la palette de l'âge (`palette_converter`, 0,001 $, ou notre propre script) avant intégration.
+
 ## 7. Interdits
 
 - Pas de logique de jeu (technologies, recettes, événements, objets) codée en dur dans GDScript.
