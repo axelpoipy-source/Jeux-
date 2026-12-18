@@ -33,6 +33,7 @@
       "pirogue"
     ],
     "pagaie": "pagaie",
+    "voile": {"ressource": "voile", "facteur": 1.7, "note": "Une voile au sac : l'embarcation file 1,7 fois plus vite (savoir voile)."},
     "recul_coque_px": 7
   },
   "pont": {
@@ -727,6 +728,16 @@
         "distance_depart_min_morceaux": 4,
         "objets": ["flanc_fer"],
         "biomes": ["collines", "montagne", "savane", "desert"],
+        "degagement_px": 40
+      },
+      {
+        "id": "filon_or",
+        "note": "Or natif dans le quartz : rare, en montagne et collines, loin du départ. Il paraît stérile tant que le bronze n'est pas maîtrisé.",
+        "territoire_morceaux": 14,
+        "chance": 0.8,
+        "distance_depart_min_morceaux": 6,
+        "objets": ["flanc_or"],
+        "biomes": ["collines", "montagne"],
         "degagement_px": 40
       },
       {

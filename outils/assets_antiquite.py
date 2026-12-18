@@ -18,6 +18,7 @@ bâtiments trop hauts pour un humain sont réduits (facteur dans OBJETS) puis re
 Usage : python3 outils/assets_antiquite.py   (depuis la racine du projet)
 """
 import colorsys
+import math
 import json
 import os
 import sys
@@ -268,6 +269,238 @@ ICONES = {"roue": ic_roue, "tablette_argile": ic_tablette, "hematite": ic_hemati
           "hache_fer": ic_hache_fer, "pic_fer": ic_pic_fer}
 
 
+# ------------------------------------------------------------------ habillage de l'âge du fer
+# L'âge du fer (Hallstatt, La Tène) : fer forgé gris sombre au lieu du bronze doré, laine teinte à la
+# garance (rouge brun) au lieu de la guède, rouille au lieu de la patine, triskèle celte. Chaque image
+# de l'habillage du bronze est repeinte couleur par couleur (mêmes tailles, mêmes marges).
+FER = {"bronze_1": "gris_1", "bronze_2": "gris_2", "bronze_3": "gris_3", "bronze_4": "gris_4", "bronze_5": "gris_5",
+       "patine_1": "roux_2", "patine_2": "roux_4", "guede_1": "peau_1", "guede_2": "garance_1",
+       "guede_3": "garance_2", "garance_1": "guede_2", "garance_2": "guede_3"}
+HABILLAGE_FER = {"fenetre_laine": "fenetre_fer", "bulle_laine": "bulle_fer", "bouton_bronze": "bouton_fer",
+                 "bouton_bronze_presse": "bouton_fer_presse", "laine": "laine_garance", "atelier_lin": "atelier_lin_fer",
+                 "arbre_lin": "arbre_lin_fer", "cadre_bronze": "cadre_fer", "medaillon_bronze": "medaillon_fer",
+                 "motif_soleil": "motif_soleil", "sac_laine": "sac_fer", "case_bronze": "case_fer",
+                 "case_bronze_choisie": "case_fer_choisie", "frise_spirale": "frise_fer", "cordon_laine": "cordon_fer"}
+
+
+def repeindre(img, table):
+    pal = dict(PREHISTO["couleurs"])
+    pal.update(json.load(open(AB.PAL_ANTIQ))["couleurs"])
+    a = np.asarray(img.convert("RGBA")).copy()
+    sortie = a.copy()
+    for src, dst in table.items():
+        r = np.array(_hex(pal[src]))
+        m = (a[..., :3] == r).all(-1) & (a[..., 3] > 0)
+        sortie[m, :3] = _hex(pal[dst])
+    return Image.fromarray(sortie, "RGBA")
+
+
+def motif_triskele():
+    """Triskèle de La Tène (trois spirales tournant autour d'un centre), tissé en lin plus foncé."""
+    n = 96
+    t = AA.Toile(n, n, 1)
+    import math
+    for b in range(3):
+        a0 = b * math.tau / 3
+        cx, cy = 48 + 17 * math.cos(a0), 48 + 17 * math.sin(a0)
+        for k in range(90):
+            a = a0 + math.pi + k * .16
+            rr = 1 + k * .14
+            t.peindre(AA.ellipse(t, cx + rr * math.cos(a), cy + rr * math.sin(a), 1.3, 1.3), "lin_2")
+    t.peindre(AA.ellipse(t, 48, 48, 3, 3), "lin_2")
+    return t
+
+
+def habillage_fer():
+    for src, dst in HABILLAGE_FER.items():
+        img = Image.open(os.path.join(RACINE, "assets/ui/antiquite/%s.png" % src))
+        AB.ecrire(repeindre(img, FER), "ui/fer/%s.png" % dst)
+    AB.ecrire(motif_triskele().image(), "ui/fer/motif_triskele.png")
+
+
+# ------------------------------------------------------------------ voile, verre, or, monnaie (en pixels)
+OR = ["bronze_2", "bronze_3", "bronze_4", "bronze_5", "sable_3"]
+VERRE = [("guede_2", "guede_3"), ("patine_1", "patine_2"), ("eau_1", "eau_2"), ("garance_1", "garance_2")]
+
+
+def ic_voile(t):
+    t.ligne((10, 2), (10, 18), "terre_2")
+    t.poly([(11, 3), (17, 5), (16, 14), (11, 15)], "lin_3")
+    t.poly([(11, 3), (17, 5), (16, 8), (11, 7)], "lin_4")
+    t.ligne((11, 11), (16, 11), "garance_2")
+    t.ligne((4, 17), (16, 17), "terre_3")
+
+
+def ic_perles(t):
+    for i, (x, y) in enumerate(((5, 12), (9, 14), (13, 12), (11, 8), (7, 8))):
+        a, b = VERRE[i % 4]
+        t.ellipse(x, y, 2.4, 2.4, a)
+        t.px(x - 1, y - 1, b)
+        t.px(x - 1, y - 2, "ciel_4")
+
+
+def ic_pepite(t):
+    t.poly([(4, 12), (7, 7), (12, 6), (16, 9), (15, 14), (9, 16)], "bronze_3")
+    t.poly([(7, 8), (12, 7), (13, 10), (8, 11)], "bronze_4")
+    t.ligne((8, 8), (11, 7), "bronze_5")
+    t.px(14, 11, "sable_3")
+
+
+def ic_bijou(t):
+    t.ellipse(10, 9, 7, 6, "bronze_3")
+    t.ellipse(10, 9, 5, 4, "nuit_2")
+    t.ellipse(10, 15, 2.5, 2.5, "bronze_4")
+    t.px(9, 14, "bronze_5")
+    t.ligne((5, 6), (8, 4), "bronze_5")
+
+
+def ic_pieces(t):
+    for (x, y) in ((7, 13), (13, 12), (10, 8)):
+        t.ellipse(x, y, 4, 3, "bronze_2")
+        t.ellipse(x, y - 1, 4, 3, "bronze_4")
+        t.px(x - 1, y - 2, "bronze_5")
+        t.px(x + 1, y - 1, "bronze_3")
+
+
+ICONES_SUITE = {"voile": ic_voile, "perles_verre": ic_perles, "pepite_or": ic_pepite, "bijou_or": ic_bijou,
+                "pieces": ic_pieces}
+
+
+def sol_voile(g):
+    t, rng = AA.Toile(), np.random.RandomState(g)
+    toile = AA.poly(t, [(6, 10), (32, 6), (35, 30), (9, 33)])
+    AA.modele(t, toile, ["lin_1", "lin_2", "lin_3", "lin_4"], g, .05)
+    y, x = AA.coords(t)
+    t.peindre(toile & ((y // t.k) % 6 == 0), "lin_2")                        # coutures des lés
+    t.peindre(toile & (np.abs(y / t.k - (18 + rng.uniform(-2, 2))) < 1.2), "garance_2")
+    vergue = AA.trait(t, [(4, 8), (36, 5)], 2.2)
+    AA.modele(t, vergue, AA.BOIS, g, .05)
+    return AA.finir(t, contour="terre_1")
+
+
+def sol_perles(g):
+    t, rng = AA.Toile(), np.random.RandomState(g)
+    fil = AA.trait(t, [(6, 26), (14, 30), (24, 30), (34, 25)], 1)
+    t.peindre(fil, "terre_2")
+    for i in range(7):
+        u = i / 6
+        cx, cy = 7 + 27 * u, 27 + 4 * math.sin(u * math.pi)
+        a, b = VERRE[(i + g) % 4]
+        m = AA.ellipse(t, cx, cy, 2.6, 2.6)
+        AA.modele(t, m, [a, a, b, b], g + i, .02)
+        t.peindre(AA.ellipse(t, cx - .8, cy - .9, .6, .6), "ciel_4")
+    for i in range(3):
+        cx, cy = rng.uniform(10, 30), rng.uniform(10, 18)
+        a, b = VERRE[(i + 1) % 4]
+        AA.modele(t, AA.ellipse(t, cx, cy, 2.4, 2.4), [a, a, b, b], g, .02)
+        t.peindre(AA.ellipse(t, cx - .8, cy - .9, .6, .6), "ciel_4")
+    return AA.finir(t, contour="brun_1")
+
+
+def sol_pepite(g):
+    t, rng = AA.Toile(), np.random.RandomState(g)
+    m = AA.galet(t, rng, 20, 22, rng.uniform(7, 9), rng.uniform(5, 7), .35, 9)
+    AA.modele(t, m, OR, g, .08)
+    for _ in range(3):
+        m2 = AA.galet(t, rng, rng.uniform(8, 32), rng.uniform(26, 32), 2.2, 1.8, .3, 7)
+        AA.modele(t, m2, OR, g + 1, .05)
+    return AA.finir(t, contour="bronze_1")
+
+
+def sol_bijou(g):
+    t = AA.Toile()
+    y, x = AA.coords(t)
+    r = np.hypot(x / t.k - 20, (y / t.k - 18) * 1.15)
+    torque = (r < 13) & (r > 9.5) & ~((y / t.k > 24) & (np.abs(x / t.k - 20) < 5))
+    AA.modele(t, torque, OR, g, .03)
+    t.peindre(torque & (((x + y) // t.k) % 3 == 0), "bronze_2")             # torsade
+    for cx in (14.5, 25.5):
+        AA.modele(t, AA.ellipse(t, cx, 29, 2.6, 2.6), OR, g, .02)
+    return AA.finir(t, contour="bronze_1")
+
+
+def sol_pieces(g):
+    t, rng = AA.Toile(), np.random.RandomState(g)
+    for i in range(5):
+        cx, cy = 12 + 16 * rng.uniform(), 14 + 14 * rng.uniform()
+        tranche = AA.ellipse(t, cx, cy + 1.2, 5, 3.6)
+        t.peindre(tranche, "bronze_2")
+        face = AA.ellipse(t, cx, cy, 5, 3.6)
+        AA.modele(t, face, OR, g + i, .03)
+        t.peindre(AA.ellipse(t, cx + .5, cy, 2.2, 1.4) & ~AA.ellipse(t, cx + .9, cy - .3, 1.4, .9), "bronze_2")   # tête de lion
+    return AA.finir(t, contour="bronze_1")
+
+
+AU_SOL_SUITE = {"voile": sol_voile, "perles_verre": sol_perles, "pepite_or": sol_pepite, "bijou_or": sol_bijou,
+                "pieces": sol_pieces}
+QUARTZ_ROCHE = {"nuit_1": "gris_2", "nuit_2": "gris_4", "ciel_1": "pierre_2", "ciel_2": "gris_5", "pierre_1": "gris_5",
+                "pierre_2": "ciel_4", "roche_ombre": "gris_3", "gris_3": "gris_4", "gris_2": "gris_3"}
+QUARTZ_GRAINS = {"pierre_2": "bronze_5", "pierre_1": "bronze_4", "nuit_1": "bronze_2", "nuit_2": "bronze_3",
+                 "ciel_1": "bronze_4", "ciel_2": "bronze_4", "roche_ombre": "bronze_2", "gris_5": "bronze_5", "gris_4": "bronze_4"}
+
+
+def boucher_trous(m):
+    """Remplit les creux fermés d'un masque (ce que le dehors n'atteint pas)."""
+    dehors = np.zeros_like(m)
+    dehors[0, :] = ~m[0, :]; dehors[-1, :] = ~m[-1, :]; dehors[:, 0] = ~m[:, 0]; dehors[:, -1] = ~m[:, -1]
+    while True:
+        n = dehors.copy()
+        n[1:] |= dehors[:-1]; n[:-1] |= dehors[1:]; n[:, 1:] |= dehors[:, :-1]; n[:, :-1] |= dehors[:, 1:]
+        n &= ~m
+        if (n == dehors).all():
+            return m | ~dehors
+        dehors = n
+
+
+def flanc_or():
+    """Falaise de quartz blanc veinée d'or : la feuille de basalte repeinte, rognons devenus paillettes."""
+    src = np.array(Image.open(os.path.join(RACINE, "assets/sprites/roches/flanc_sombre.png")).convert("RGBA"))
+    fh = src.shape[0] // 7
+    nom_de = {v.lower(): k for k, v in PREHISTO["couleurs"].items()}
+    lignes = []
+    for r in (0, 3, 4):
+        bloc = src[r * fh:(r + 1) * fh].copy()
+        grains = (bloc != src[0:fh]).any(2) if r else np.zeros(bloc.shape[:2], bool)
+        grains = boucher_trous(grains) & (bloc[..., 3] > 0)   # paillettes pleines, pas des anneaux
+        out = bloc.copy()
+        hs = hache(bloc.shape[0], bloc.shape[1], 57)
+        for y, x in zip(*np.nonzero(bloc[..., 3])):
+            nom = nom_de.get("%02x%02x%02x" % tuple(bloc[y, x, :3]))
+            if nom is None:
+                continue
+            if grains[y, x]:
+                nouveau = QUARTZ_GRAINS.get(nom, nom)
+            else:
+                nouveau = QUARTZ_ROCHE.get(nom, nom)
+                if hs[y, x] < .04:
+                    nouveau = "roux_4"          # oxyde de fer dans le quartz
+            out[y, x] = rgb(nouveau)
+        lignes.append(out)
+    AB.ecrire(Image.fromarray(np.concatenate(lignes, 0), "RGBA"), "sprites/roches/flanc_or.png")
+
+
+def suite():
+    flanc_or()
+    for nom, dessin in ICONES_SUITE.items():
+        AB.ecrire(icones_ressources.icone(dessin), "ui/ressources/%s.png" % nom)
+    chemin = os.path.join(RACINE, "data/ressources/antiquite.json")
+    d = json.load(open(chemin))
+    for res, f in AU_SOL_SUITE.items():
+        rels = []
+        for v in range(2):
+            rel = "props/atelier/%s_%d.png" % (res, v)
+            AB.ecrire(f(2000 + v * 37 + len(res)).image(), rel)
+            rels.append(rel)
+        k, AA.K = AA.K, 2
+        petit = "props/atelier/petit/%s.png" % res
+        AB.ecrire(f(2000 + len(res)).image(), petit)
+        AA.K = k
+        if res in d["ressources"]:
+            d["ressources"][res]["au_sol"] = rels
+            d["ressources"][res]["au_sol_petit"] = petit
+    open(chemin, "w").write(json.dumps(d, ensure_ascii=False, indent=2) + "\n")
+
+
 def maj_cadres(ids_chemins):
     """Recopie la taille de chaque dessin dans le « cadre » de sa déclaration (unités du monde)."""
     for fic in ("data/objets/antiquite.json", "data/objets/camp.json"):
@@ -333,6 +566,8 @@ def main():
     open(chemin, "w").write(json.dumps(d, ensure_ascii=False, indent=2) + "\n")
     # dessins en pixels : falaise d'hématite, icônes (palette de l'Antiquité)
     flanc_hematite()
+    habillage_fer()
+    suite()
     for nom, dessin in ICONES.items():
         AB.ecrire(icones_ressources.icone(dessin), "ui/ressources/%s.png" % nom)
     pa = json.load(open(AB.PAL_ANTIQ))

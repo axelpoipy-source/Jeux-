@@ -149,6 +149,56 @@
         "props/atelier/pic_fer_1.png"
       ],
       "au_sol_petit": "props/atelier/petit/pic_fer.png"
+    },
+    "voile": {
+      "nom": "voile",
+      "icone": "ui/ressources/voile.png",
+      "description": "Grande toile de lin cousue en lés, tendue sur une vergue : au sac, elle pousse l'embarcation bien plus vite que la pagaie seule.",
+      "au_sol": [
+        "props/atelier/voile_0.png",
+        "props/atelier/voile_1.png"
+      ],
+      "au_sol_petit": "props/atelier/petit/voile.png"
+    },
+    "perles_verre": {
+      "nom": "perles de verre",
+      "icone": "ui/ressources/perles_verre.png",
+      "description": "Perles de sable fondu, bleues, vertes et rouges : un luxe venu du feu, que les marchands recherchent.",
+      "au_sol": [
+        "props/atelier/perles_verre_0.png",
+        "props/atelier/perles_verre_1.png"
+      ],
+      "au_sol_petit": "props/atelier/petit/perles_verre.png"
+    },
+    "pepite_or": {
+      "nom": "pépite d'or",
+      "icone": "ui/ressources/pepite_or.png",
+      "description": "Or natif arraché au quartz : un métal mou qui ne ternit jamais.",
+      "au_sol": [
+        "props/atelier/pepite_or_0.png",
+        "props/atelier/pepite_or_1.png"
+      ],
+      "au_sol_petit": "props/atelier/petit/pepite_or.png"
+    },
+    "bijou_or": {
+      "nom": "torque d'or",
+      "icone": "ui/ressources/bijou_or.png",
+      "description": "Collier d'or torsadé, martelé à froid : une parure de chef, très prisée des marchands.",
+      "au_sol": [
+        "props/atelier/bijou_or_0.png",
+        "props/atelier/bijou_or_1.png"
+      ],
+      "au_sol_petit": "props/atelier/petit/bijou_or.png"
+    },
+    "pieces": {
+      "nom": "pièces",
+      "icone": "ui/ressources/pieces.png",
+      "description": "Petites pièces d'or au poids garanti, frappées d'une tête de lion : on paie sans peser ni marchander.",
+      "au_sol": [
+        "props/atelier/pieces_0.png",
+        "props/atelier/pieces_1.png"
+      ],
+      "au_sol_petit": "props/atelier/petit/pieces.png"
     }
   }
 }

@@ -161,13 +161,13 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 
 ## Antiquité (18/12, fil « Faire avancer l'âge du bronze »)
 
-- Les caravanes de marchands sont immobiles (un campement de marchands posé par la graine) ; elles pourraient
-  voyager d'une ville à l'autre et venir d'elles-mêmes au camp.
-- Les échanges prennent la première offre que le stock permet : pas encore de fenêtre de marchandage où le
-  joueur choisit.
+- Les caravanes de la carte restent immobiles ; celles qui font halte au camp (une fois le commerce maîtrisé)
+  apparaissent et repartent sans qu'on les voie marcher.
+- Le héros choisit son échange dans une fenêtre ; un villageois au comptoir prend la première offre possible.
 - Le canal d'irrigation n'a pas à être relié à la rivière ni au champ : c'est le savoir maîtrisé qui double la
   récolte de tous les champs.
-- Le fer ne change pas encore l'habillage de l'interface (il reste celui de l'âge du bronze).
+- La voile n'est pas dessinée sur l'embarcation : elle ne fait qu'accélérer la navigation quand elle est au sac.
+- L'argent (coupellation) n'est pas encore là : seul l'or est extrait et travaillé.
 
 ## Version Android (18/12)
 - L'APK de test est fait sans Gradle (modèle Android précompilé de Godot) : il vise l'API 35 et ne peut pas devenir un AAB pour le Play Store. Il faudra l'export Gradle avec le vrai SDK Android (voir `docs/android.md`).

@@ -259,6 +259,140 @@
       "il_y_a_ans": 4500
     },
     {
+      "id": "voile",
+      "nom": "Voile",
+      "age": "antiquite",
+      "branche": "voyage",
+      "etats": [
+        "cachee",
+        "eclairee",
+        "en_apprentissage",
+        "maitrisee"
+      ],
+      "eclairee_par": [
+        "bord_mer",
+        "bord_lac"
+      ],
+      "eclairee_si_prerequis": true,
+      "message_eclairement": "Le vent gonfle les peaux étendues au bord de l'eau... Une grande toile dressée sur la pirogue la pousserait sans ramer.",
+      "prerequis": [
+        "pirogue",
+        "tissage",
+        "bronze"
+      ],
+      "apprentissage": {
+        "cout": {
+          "cordelette": 3,
+          "bois": 4
+        },
+        "temps_chercheur": 150,
+        "objectifs": [
+          {
+            "id": "voile_tissee",
+            "libelle": "Tisser une voile",
+            "evenement": "voile_tissee",
+            "quantite": 1
+          }
+        ]
+      },
+      "effets": {
+        "debloque": [
+          "tisser_voile"
+        ],
+        "modificateurs": {},
+        "note": "Une voile au sac : on file sur l'eau (data/carte/generation.json, navigation.voile)."
+      },
+      "fiche_savoir": "fiches/voile.md",
+      "il_y_a_ans": 5200
+    },
+    {
+      "id": "orfevrerie",
+      "nom": "Orfèvrerie",
+      "age": "antiquite",
+      "branche": "art",
+      "etats": [
+        "cachee",
+        "eclairee",
+        "en_apprentissage",
+        "maitrisee"
+      ],
+      "eclairee_par": [
+        "extrait_or"
+      ],
+      "eclairee_si_prerequis": true,
+      "message_eclairement": "Ces paillettes jaunes dans le quartz ne rouillent pas, et l'or se plie sous le marteau sans casser.",
+      "prerequis": [
+        "bronze",
+        "parure"
+      ],
+      "apprentissage": {
+        "cout": {
+          "pepite_or": 1
+        },
+        "temps_chercheur": 140,
+        "objectifs": [
+          {
+            "id": "torque_martele",
+            "libelle": "Marteler un torque d'or",
+            "evenement": "torque_martele",
+            "quantite": 1
+          }
+        ]
+      },
+      "effets": {
+        "debloque": [
+          "marteler_torque"
+        ],
+        "modificateurs": {}
+      },
+      "fiche_savoir": "fiches/orfevrerie.md",
+      "il_y_a_ans": 4600
+    },
+    {
+      "id": "verre",
+      "nom": "Verre",
+      "age": "antiquite",
+      "branche": "feu",
+      "etats": [
+        "cachee",
+        "eclairee",
+        "en_apprentissage",
+        "maitrisee"
+      ],
+      "eclairee_par": [
+        "sable_ramasse"
+      ],
+      "eclairee_si_prerequis": true,
+      "message_eclairement": "Au fond du four de fondeur, le sable a coulé en gouttes luisantes, comme de la glace qui ne fond pas.",
+      "prerequis": [
+        "bronze",
+        "poterie"
+      ],
+      "apprentissage": {
+        "cout": {
+          "sable": 4,
+          "bois": 4
+        },
+        "temps_chercheur": 160,
+        "objectifs": [
+          {
+            "id": "perles_fondues",
+            "libelle": "Fondre des perles de verre au four de fondeur",
+            "evenement": "perles_fondues",
+            "quantite": 2
+          }
+        ]
+      },
+      "effets": {
+        "debloque": [
+          "perles_verre"
+        ],
+        "modificateurs": {}
+      },
+      "fiche_savoir": "fiches/verre.md",
+      "il_y_a_ans": 4500
+    },
+    {
       "id": "fer",
       "nom": "Fer",
       "age": "antiquite",
@@ -319,6 +453,56 @@
         "texte": "Le fer rougi cède sous le marteau : la tribu entre dans l'âge du fer.",
         "icone": "ui/ressources/fer.png"
       }
+    },
+    {
+      "id": "monnaie",
+      "nom": "Monnaie",
+      "age": "antiquite",
+      "branche": "voyage",
+      "etats": [
+        "cachee",
+        "eclairee",
+        "en_apprentissage",
+        "maitrisee"
+      ],
+      "eclairee_par": [
+        "echange_conclu"
+      ],
+      "eclairee_si_prerequis": true,
+      "message_eclairement": "Toujours peser, toujours marchander... Et si un morceau d'or portait une marque qui garantit son poids ?",
+      "prerequis": [
+        "orfevrerie",
+        "commerce_etain"
+      ],
+      "apprentissage": {
+        "cout": {
+          "pepite_or": 2,
+          "tablette_argile": 1
+        },
+        "temps_chercheur": 200,
+        "objectifs": [
+          {
+            "id": "monnaie_frappee",
+            "libelle": "Frapper des pièces",
+            "evenement": "monnaie_frappee",
+            "quantite": 1
+          },
+          {
+            "id": "paye_en_pieces",
+            "libelle": "Payer des marchands en pièces",
+            "evenement": "paye_en_pieces",
+            "quantite": 1
+          }
+        ]
+      },
+      "effets": {
+        "debloque": [
+          "frapper_monnaie"
+        ],
+        "modificateurs": {}
+      },
+      "fiche_savoir": "fiches/monnaie.md",
+      "il_y_a_ans": 2650
     }
   ]
 }

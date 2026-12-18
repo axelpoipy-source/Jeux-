@@ -8,6 +8,7 @@ var _partie: Node
 var _n := 0
 var _args: PackedStringArray
 var _dossier := "user://"
+var _car: Node = null
 
 
 func _initialize() -> void:
@@ -88,7 +89,7 @@ func _process(_delta: float) -> bool:
 		k.placer_objet("canal", _libre(k, h + Vector2(-70, 40), 30.0))
 		k.placer_objet("comptoir", _libre(k, h + Vector2(-110, -20), 30.0))
 		k.placer_objet("bas_fourneau", _libre(k, h + Vector2(100, 30), 30.0))
-		k.placer_objet("caravane_marchande_2", _libre(k, h + Vector2(20, 60), 30.0))
+		_car = k.placer_objet("caravane_marchande_2", _libre(k, h + Vector2(20, 60), 30.0))
 		# mise en scène : on dégage la clairière (arbres et buissons masqués autour du camp)
 		for o in k._tous():
 			if is_instance_valid(o) and "def" in o and not (o in k.places) and o.position.distance_to(h) < 190.0 \
@@ -113,5 +114,27 @@ func _process(_delta: float) -> bool:
 				a.poser(id, 1)
 	if _n == 480:
 		_photo("antiquite_atelier.png")
+		_partie.hud.fermer_panneau()
+		e.ajouter({"peau": 4, "pot": 4, "cuir": 2, "viande_sechee": 2})
+		_partie.hud.ouvrir_echange(_car)
+	if _n == 520:
+		_photo("antiquite_echange.png")
+		_partie.hud.fermer_panneau()
+		for id in ["irrigation", "commerce_etain", "fer"]:
+			_maitriser(t, d, id)
+	if _n == 700:
+		_partie.hud.fermer_panneau()
+		_partie.hud.ouvrir_echange(_car)
+	if _n == 740:
+		_photo("fer_echange.png")
+		_partie.hud.fermer_panneau()
+		_partie.hud._onglet_age = "antiquite"
+		_partie.hud.basculer("arbre")
+	if _n == 780:
+		_photo("fer_arbre.png")
+		_partie.hud.fermer_panneau()
+		_partie.hud.basculer("sac")
+	if _n == 830:
+		_photo("fer_sac.png")
 		return true
 	return false

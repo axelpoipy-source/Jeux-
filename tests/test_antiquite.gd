@@ -152,12 +152,32 @@ func _process(_delta: float) -> bool:
 	verifier(tech.etat("commerce_etain") == "eclairee", "la rencontre des marchands éclaire le commerce")
 	verifier(tech.commencer("commerce_etain"), "le commerce de l'étain s'apprend (roue et écriture maîtrisées)")
 	car.agir(mid)
-	verifier(etat.quantite("cassiterite") == 2 and _vus.has("echange_conclu"), "les marchands échangent de l'étain")
+	verifier(_partie.hud._panneau_nom == "echange", "aborder les marchands ouvre la fenêtre d'échange")
+	verifier(car.offres().size() >= 4, "les marchands proposent plusieurs échanges (%d)" % car.offres().size())
+	var pots_avant: int = etat.quantite("pot")
+	verifier(car.echanger(car.offres()[3]) and etat.quantite("cuivre") >= 1 and etat.quantite("pot") == pots_avant - 3,
+		"on choisit son échange : des pots contre du cuivre")
+	verifier(car.echanger(car.offres()[0]) and etat.quantite("cassiterite") == 2 and _vus.has("echange_conclu"),
+		"les marchands échangent de l'étain")
+	_partie.hud.fermer_panneau()
 	_maitriser(tech, "commerce_etain")
 	var cpt: Node = _poste("comptoir", depart + Vector2(-60, -30))
 	var cas: int = etat.quantite("cassiterite")
-	cpt.agir(mid)
+	cpt.agir(-1)      # un villageois au comptoir : la première offre possible
 	verifier(etat.quantite("cassiterite") == cas + 1, "le comptoir fait venir l'étain jusqu'au camp")
+
+	# --- une caravane passe au camp un jour sur six, reste un jour, puis repart
+	var feu_t: Node = _partie.feu_tribu()
+	if feu_t == null:
+		feu_t = _poste("feu_tribu" if donnees.objets.has("feu_tribu") else str(donnees.population["tribu"].get("camp_objet", "")), depart + Vector2(0, -40))
+	var vue := false
+	for j in 8:
+		etat.jour += 1
+		_partie.camp._sur_aube()
+		if _partie.monde.places.any(func(o): return is_instance_valid(o) and str(o.def["id"]).begins_with("caravane_de_passage")):
+			vue = true
+			break
+	verifier(vue, "une caravane de marchands fait halte au camp")
 
 	# --- fer : hématite (visible après le bronze), bas fourneau, outils, célébration
 	var g_fer: Dictionary = {}
@@ -186,9 +206,61 @@ func _process(_delta: float) -> bool:
 	verifier(etat.quantite("hache_fer") == 1, "forger une hache de fer")
 	_maitriser(tech, "fer")
 	verifier(_partie.hud._bandeau_age != null and is_instance_valid(_partie.hud._bandeau_age), "un bandeau célèbre l'âge du fer")
+	verifier(_partie.hud._habillage().get("fenetre_panneau", "") == "ui/fer/fenetre_fer.png", "l'âge du fer habille les fenêtres de fer et de garance")
+	verifier(_partie.hud._habillage().get("arbre_peau", "") == "ui/fer/arbre_lin_fer.png", "l'arbre des savoirs prend l'habit du fer")
+	verifier(donnees.habillage_textures.get("ui/sac_panneau.png", "") == "ui/fer/sac_fer.png", "le sac prend l'habit du fer")
 	etat.ajouter({"pic_fer": 1})
 	etat.equiper("pic_fer")
 	verifier(load("res://scripts/minage.gd").outil().get("ressource", "") == "pic_fer", "le pic de fer est le meilleur outil de mineur")
+
+	# --- voile, verre, orfèvrerie, monnaie (Âge du bronze, dans l'ordre réel)
+	etat.signaler("bord_mer")
+	verifier(tech.etat("voile") == "eclairee", "la mer éclaire la voile (pirogue, tissage et bronze maîtrisés)")
+	verifier(tech.commencer("voile"), "la voile s'apprend")
+	etat.ajouter({"fibres": 6, "cordelette": 2, "bois": 2})
+	_partie.combiner({"fibres": 6, "cordelette": 2, "bois": 2}, true)
+	verifier(etat.quantite("voile") == 1 and _vus.has("voile_tissee"), "tisser une voile")
+	var pe: Vector2 = Vector2.ZERO
+	var trouve := false
+	for yy in range(-60, 61, 2):
+		for xx in range(-60, 61, 2):
+			var q: Vector2 = depart + Vector2(xx, yy) * float(k.case_u)
+			if k.eau_a(q) == 1 or k.eau_a(q) == 2:
+				pe = q
+				trouve = true
+				break
+		if trouve:
+			break
+	if trouve:
+		var avec: float = k.vitesse_a(pe)
+		verifier(avec > 1.2, "la voile pousse l'embarcation (vitesse %.2f)" % avec)
+	etat.signaler("sable_ramasse")
+	verifier(tech.etat("verre") == "eclairee", "le sable éclaire le verre")
+	etat.ajouter(donnees.technologies_par_id["verre"]["apprentissage"].get("cout", {}))
+	verifier(tech.commencer("verre"), "le verre s'apprend")
+	var four2: Node = _poste("four_fondeur", depart + Vector2(100, 60))
+	for rid in ["cuivre", "cassiterite", "malachite"]:
+		etat.ajouter({rid: -etat.quantite(rid)})
+	etat.ajouter({"sable": 3, "bois": 4})
+	four2.agir(mid)
+	verifier(etat.quantite("perles_verre") == 2 and _vus.has("perles_fondues"), "le four fond le sable en perles de verre")
+	etat.signaler("extrait_or")
+	verifier(tech.etat("orfevrerie") == "eclairee", "une pépite d'or éclaire l'orfèvrerie")
+	etat.ajouter(donnees.technologies_par_id["orfevrerie"]["apprentissage"].get("cout", {}))
+	verifier(tech.commencer("orfevrerie"), "l'orfèvrerie s'apprend")
+	etat.ajouter({"pepite_or": 3})
+	_partie.combiner({"pepite_or": 2}, true)
+	verifier(etat.quantite("bijou_or") == 1, "marteler un torque d'or")
+	_maitriser(tech, "orfevrerie")
+	etat.signaler("echange_conclu")
+	verifier(tech.etat("monnaie") == "eclairee", "les échanges éclairent la monnaie (orfèvrerie et commerce maîtrisés)")
+	etat.ajouter(donnees.technologies_par_id["monnaie"]["apprentissage"].get("cout", {}))
+	verifier(tech.commencer("monnaie"), "la monnaie s'apprend")
+	etat.ajouter({"bronze": 1})
+	_partie.combiner({"pepite_or": 1, "bronze": 1}, true)
+	verifier(etat.quantite("pieces") == 6, "frapper des pièces")
+	_maitriser(tech, "monnaie")
+	verifier(car.offres().any(func(t): return t["entree"].has("pieces")), "les marchands acceptent les pièces")
 
 	# --- sauvegarde : la trace reste
 	_partie.sauvegarder()

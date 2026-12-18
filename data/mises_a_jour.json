@@ -2,6 +2,15 @@
   "note": "Notes de mises à jour montrées dans le petit onglet discret (rouleau de peau). La plus récente EN PREMIER. Une entrée par publication : id unique (date + lettre), date lisible, notes courtes pour un joueur (une phrase, sans jargon), chacune avec une icône (chemin sous assets/, 20x20 px fins conseillé). Marche à suivre : CLAUDE.md, section « Notes de mises à jour ».",
   "mises_a_jour": [
     {
+      "id": "2026-12-18zd",
+      "date": "18 décembre, soir",
+      "notes": [
+        {"icone": "ui/ressources/pieces.png", "texte": "Choisis ton échange avec les marchands, puis paie-les en pièces d'or que tu frappes toi-même."},
+        {"icone": "ui/ressources/voile.png", "texte": "Tisse une voile pour filer sur l'eau, fonds le sable en perles de verre, martèle l'or des falaises de quartz."},
+        {"icone": "ui/ressources/fer.png", "texte": "À l'âge du fer, ton sac, ton livre et tes fenêtres prennent l'aspect du métal forgé."}
+      ]
+    },
+    {
       "id": "2026-12-18zc",
       "date": "18 décembre, soir",
       "notes": [

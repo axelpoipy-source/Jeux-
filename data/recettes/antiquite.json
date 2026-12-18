@@ -234,6 +234,66 @@
         ]
       },
       "evenement": "bas_fourneau_construit"
+    },
+    {
+      "id": "tisser_voile",
+      "nom": "Tisser une voile",
+      "cout": {
+        "fibres": 6,
+        "cordelette": 2,
+        "bois": 2
+      },
+      "produit": {
+        "voile": 1
+      },
+      "duree": 6.0,
+      "requiert": {
+        "technologie": "voile",
+        "etats": [
+          "en_apprentissage",
+          "maitrisee"
+        ]
+      },
+      "evenement": "voile_tissee"
+    },
+    {
+      "id": "marteler_torque",
+      "nom": "Marteler un torque d'or",
+      "cout": {
+        "pepite_or": 2
+      },
+      "produit": {
+        "bijou_or": 1
+      },
+      "duree": 5.0,
+      "requiert": {
+        "technologie": "orfevrerie",
+        "etats": [
+          "en_apprentissage",
+          "maitrisee"
+        ]
+      },
+      "evenement": "torque_martele"
+    },
+    {
+      "id": "frapper_monnaie",
+      "nom": "Frapper des pièces",
+      "cout": {
+        "pepite_or": 1,
+        "bronze": 1
+      },
+      "produit": {
+        "pieces": 6
+      },
+      "duree": 4.0,
+      "requiert": {
+        "technologie": "monnaie",
+        "etats": [
+          "en_apprentissage",
+          "maitrisee"
+        ]
+      },
+      "evenement": "monnaie_frappee"
     }
   ]
 }
