@@ -38,7 +38,7 @@ Le plan autorise à couper une technologie sur deux en cas de débordement de la
 
 ### 1. Taille du silex — `taille_silex`
 - **Déclencheur** : ramasser un premier silex au sol.
-- **Coût** : 3 silex, 30 s.
+- **Coût** : 1 silex, 30 s (le silex qu'on vient de ramasser : la toute première recherche se lance aussitôt, demande d'Axel du 18/12 sur un début plus rapide).
 - **Objectifs** : produire un lot de 3 éclats tranchants.
 - **Effets** : débloque l'éclat tranchant (outil), l'action « tailler » ; vitesse de dépeçage et de coupe accrue. Trace : éclats de débitage autour du camp.
 - **Fiche de savoir** : la fracture conchoïdale du silex, roche à grain très fin sans plan de clivage.
