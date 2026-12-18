@@ -1,0 +1,46 @@
+{
+  "note": "Notes de mises à jour montrées dans le petit onglet discret (rouleau de peau). La plus récente EN PREMIER. Une entrée par publication : id unique (date + lettre), date lisible, notes courtes pour un joueur (une phrase, sans jargon), chacune avec une icône (chemin sous assets/, 20x20 px fins conseillé). Marche à suivre : CLAUDE.md, section « Notes de mises à jour ».",
+  "mises_a_jour": [
+    {
+      "id": "2026-12-18c",
+      "date": "18 décembre, midi",
+      "notes": [
+        {"icone": "ui/ressources/mure.png", "texte": "Chaque buisson donne ses baies : mûres, framboises, myrtilles, cassis, airelles… une vingtaine en tout."},
+        {"icone": "ui/ressources/pomme.png", "texte": "Chaque arbre donne ses fruits : pommes, poires, prunes, figues, dattes, noisettes, châtaignes…"},
+        {"icone": "ui/ressources/orge_sauvage.png", "texte": "Céréales, lentilles, racines et légumes sauvages poussent chacun dans son paysage et à sa saison."},
+        {"icone": "ui/ressources/lentille.png", "texte": "Après l'agriculture, sème du blé, de l'orge, puis des lentilles et des pois."},
+        {"icone": "ui/ressources/melon_tsamma.png", "texte": "Varie les repas : ta tribu se porte mieux. Certains fruits désaltèrent, d'autres soignent."}
+      ]
+    },
+    {
+      "id": "2026-12-18b",
+      "date": "18 décembre, matin",
+      "notes": [
+        {"icone": "ui/icone_camp.png", "texte": "Autour du feu de la tribu, bâtis des huttes et une vingtaine de bâtiments, chacun à son époque."},
+        {"icone": "ui/taches/diriger.png", "texte": "Confie une tâche à chaque villageois : il s'y met tout seul."},
+        {"icone": "ui/mises_a_jour/ordre.png", "texte": "On ne brûle plus les étapes : chaque savoir attend que l'époque d'avant soit à moitié maîtrisée."},
+        {"icone": "ui/ressources/pot.png", "texte": "Recettes remises dans l'ordre : le feu vient après le silex, la poterie après la vannerie."},
+        {"icone": "ui/mises_a_jour/genoux.png", "texte": "Dans une rivière à gué, on a de l'eau jusqu'aux genoux."}
+      ]
+    },
+    {
+      "id": "2026-12-18a",
+      "date": "18 décembre, aube",
+      "notes": [
+        {"icone": "ui/mises_a_jour/manette.png", "texte": "Sur téléphone, une manette au pouce ; sur PC, Z Q S D."},
+        {"icone": "ui/mises_a_jour/harde.png", "texte": "Les bêtes de troupeau vivent en hardes groupées, chacune dans son paysage."},
+        {"icone": "ui/mises_a_jour/fleuve.png", "texte": "Les grands fleuves ne se traversent pas ; les petites rivières, si, à gué."},
+        {"icone": "ui/mises_a_jour/nomades.png", "texte": "De rares nomades errent : aborde-les, l'un d'eux peut rejoindre ta tribu."},
+        {"icone": "ui/icone_sac.png", "texte": "De rares campements abandonnés sont à fouiller."}
+      ]
+    },
+    {
+      "id": "2026-12-17a",
+      "date": "17 décembre, soir",
+      "notes": [
+        {"icone": "ui/mises_a_jour/carte.png", "texte": "Le monde se voit maintenant de dessus : marche dans toutes les directions."},
+        {"icone": "ui/ressources/feuilles.png", "texte": "Mers, lacs, montagnes et neuf paysages, tous tirés de la graine du monde."}
+      ]
+    }
+  ]
+}
