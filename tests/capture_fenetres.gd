@@ -3,7 +3,8 @@ extends SceneTree
 ## Usage (avec un affichage, ex. xvfb-run) :
 ##   godot --path . -s tests/capture_fenetres.gd -- dossier_sortie [largeur] [hauteur] [fenêtres…]
 ## Sans liste, capture : sac camp livre fabriquer arbre savoir fiche menu aide commandes maj
-## tutoriel defaite. Écrit dossier_sortie/<fenêtre>.png.
+## tutoriel defaite. Écrit dossier_sortie/<fenêtre>.png. Avec « bronze » dans la liste : la partie
+## est d'abord menée à l'âge du bronze (habillage métal et tissu).
 
 const TOUTES := ["sac", "camp", "livre", "fabriquer", "arbre", "savoir", "fiche", "menu", "aide",
 	"commandes", "maj", "tutoriel", "defaite"]
@@ -13,6 +14,7 @@ var _n := 0
 var _args: PackedStringArray
 var _liste: Array = []
 var _i := 0
+var _bronze := false
 
 
 func _initialize() -> void:
@@ -20,6 +22,10 @@ func _initialize() -> void:
 	if _args.size() > 2:
 		DisplayServer.window_set_size(Vector2i(int(_args[1]), int(_args[2])))
 	_liste = Array(_args.slice(3)) if _args.size() > 3 else TOUTES.duplicate()
+	_bronze = "bronze" in _liste
+	_liste.erase("bronze")
+	if _liste.is_empty():
+		_liste = TOUTES.duplicate()
 	root.get_node("Etat").FICHIER_SAUVEGARDE = "user://sauvegarde_capture_fenetres.json"
 	root.get_node("Etat").effacer_sauvegarde()
 	_partie = load("res://scenes/carte.tscn").instantiate()
@@ -54,6 +60,14 @@ func _process(_delta: float) -> bool:
 			t.etats[id]["etat"] = "eclairee"
 		var e = root.get_node("Etat")
 		e.ajouter({"bois": 3, "silex": 2, "fibres": 2, "baies": 4})
+		if _bronze:
+			var d = root.get_node("Donnees")
+			for x in d.technologies:
+				if x["id"] != "bronze" and t.epoque(x["id"]) < t.epoque("bronze"):
+					t.etats[x["id"]]["etat"] = "maitrisee"
+			t.etats["bronze"]["etat"] = "maitrisee"
+			t.progression_changee.emit()
+			e.ajouter({"bronze": 2, "hache_bronze": 1, "cassiterite": 1})
 	if _n >= 10 and (_n - 10) % 30 == 0:
 		if _i > 0:
 			var img := root.get_texture().get_image()

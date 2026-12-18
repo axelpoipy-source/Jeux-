@@ -8,6 +8,7 @@ var def: Dictionary = {}
 var cle := ""                 # identifiant stable dans la carte (morceau:rang), "" si posé par le joueur
 var carte: Node = null
 var sprite: AnimatedSprite2D = null
+var _vue := ""                # vue d'un humain de la carte : « face », « dos » ou profil
 var usages := 0
 var epuise := false
 var repousse_restante := 0.0
@@ -68,6 +69,7 @@ func configurer(d: Dictionary, c: String, pos: Vector2, k: Node) -> void:
 		var teinte := Donnees.couleur("eau_2").lerp(Color.WHITE, 0.4)
 		teinte.a = float(Donnees.carte.get("poissons", {}).get("opacite", 0.7))
 		sprite.modulate = teinte
+	maj_saison()
 	_revoir_traitement()
 	queue_redraw()
 
@@ -148,7 +150,7 @@ func _verifier_poste() -> Dictionary:
 	if c.has("saisons") and not (Etat.saison().get("id", "") in c["saisons"]):
 		return {"ok": false, "raison": "Pas en cette saison."}
 	var manque := {}
-	for t in c["transformations"]:
+	for t in _transformations_connues():
 		if Etat.possede(t.get("entree", {})):
 			return {"ok": true, "raison": ""}
 		if manque.is_empty():
@@ -156,9 +158,21 @@ func _verifier_poste() -> Dictionary:
 	return {"ok": false, "raison": "Il manque : " + Etat.manquants(manque)}
 
 
+## Transformations du poste que la tribu sait faire : une transformation qui porte « requiert »
+## (technologie, états) attend ce savoir (l'alliage du bronze au four de fondeur, par exemple).
+func _transformations_connues() -> Array:
+	var res := []
+	for t in def["camp"]["transformations"]:
+		var req: Dictionary = t.get("requiert", {})
+		if req.has("technologie") and not (Technologies.etat(req["technologie"]) in req.get("etats", ["maitrisee"])):
+			continue
+		res.append(t)
+	return res
+
+
 ## Un geste au poste : la première transformation possible (entrée du stock -> sortie au stock).
 func _travailler() -> void:
-	for t in def["camp"]["transformations"]:
+	for t in _transformations_connues():
 		if Etat.possede(t.get("entree", {})):
 			Etat.retirer(t.get("entree", {}))
 			Etat.ajouter(t.get("sortie", {}))
@@ -266,6 +280,20 @@ func _recruter() -> bool:
 	return true
 
 
+## Plante à fruits : hors de ses « saisons_recolte », elle se montre dépouillée (l'image
+## « cueillie »), en saison elle reprend ses fruits. Appelé à la pose et à chaque changement de saison.
+func maj_saison() -> void:
+	if not def.has("saisons_recolte") or epuise or sprite == null:
+		return
+	var ae: String = def.get("epuisement", {}).get("animation_epuise", "")
+	var en_saison: bool = Etat.saison().get("id", "") in def["saisons_recolte"]
+	var voulue: String = sprite.sprite_frames.get_animation_names()[0] if en_saison else ae
+	if voulue != "" and sprite.animation != voulue and sprite.sprite_frames.has_animation(voulue):
+		sprite.play(voulue)
+	if not en_saison:
+		self.selectionne = false
+
+
 func _epuiser() -> void:
 	var ep: Dictionary = def.get("epuisement", {})
 	epuise = true
@@ -290,14 +318,22 @@ func _process(delta: float) -> void:
 			visible = true
 			if sprite:
 				sprite.play(sprite.sprite_frames.get_animation_names()[0])
+				maj_saison()
 			carte.noter_etat(self)
 	if vie > 0.0:
-		vie -= delta
+		# la pluie et la neige usent le feu plus vite (data/meteo.json « usure_feu »)
+		var m := Etat.meteo(carte.biome_a(position))
+		var usure := 1.0
+		if m.has("usure_feu"):
+			usure = lerpf(1.0, float(m["usure_feu"]), float(m["force"]))
+		vie -= delta * usure
 		if vie <= 0.0:
 			carte.retirer_objet(self)
 			return
 	if def.has("comportement") and not epuise and sprite:
 		_bouger(delta)
+		if carte.effets and not def["comportement"].has("voler"):
+			carte.effets.souffler(self, delta, _largeur, _hauteur_image(), sprite.flip_h)
 	elif def.has("aquatique") and not epuise and sprite:
 		_nager(delta)
 	if sprite:
@@ -348,7 +384,9 @@ func _bouger(delta: float) -> void:
 		if dir == Vector2.ZERO:
 			dir = Vector2.RIGHT
 		_contourner(dir, v_fuite * delta)
-		_animer("fuite", dir.x)
+		_animer("fuite", dir)
+		if carte.effets:
+			carte.effets.pas(self, "fuite")
 		if troupeau.is_empty() and cr.has("terrier") and h and position.distance_to(h.position) > float(cr.get("fuite_px", 40)) * 1.3 \
 				and _rng.randf() < delta * 0.6:
 			_peur = "cache"
@@ -364,7 +402,7 @@ func _bouger(delta: float) -> void:
 	if not cu.is_empty() and h != null and position.distance_to(h.position) < float(cu.get("arret_px", 60)):
 		if not troupeau.is_empty():
 			troupeau["cible"] = troupeau["centre"]
-		_animer("idle", h.position.x - position.x)
+		_animer("idle", h.position - position)
 		return
 	var v := float(c.get("vitesse_px_s", 15))
 	if not troupeau.is_empty():
@@ -372,7 +410,7 @@ func _bouger(delta: float) -> void:
 		return
 	_pause -= delta
 	if _pause > 0.0:
-		_animer("idle", 0.0)
+		_animer("idle", Vector2.ZERO)
 		return
 	var vers := _cible - position
 	if vers.length() < 2.0:
@@ -382,7 +420,7 @@ func _bouger(delta: float) -> void:
 		return
 	var dd := _contourner(vers.normalized(), minf(v * delta, vers.length()))
 	if dd != Vector2.ZERO:
-		_animer("marche", dd.x)
+		_animer("marche", dd)
 	else:
 		_cible = position
 
@@ -423,17 +461,17 @@ func _suivre_troupeau(c: Dictionary, v: float, delta: float) -> void:
 	var vers := but - position
 	_retard = vers.length()
 	if vers.length() < 2.0:
-		_animer("idle", 0.0)
+		_animer("idle", Vector2.ZERO)
 		return
 	# une bête distancée trotte pour rejoindre les autres
 	var allure := v * (1.8 if _retard > ecart * 2.0 else 1.0)
 	var d := _contourner(vers.normalized(), minf(allure * delta, vers.length()))
 	if d != Vector2.ZERO:
-		_animer("marche", d.x)
+		_animer("marche", d)
 	else:
 		# bloquée (arbre, eau) : elle prend une autre place dans la harde
 		_decalage = _decalage.rotated(_rng.randf_range(0.8, 2.4)) * 0.8
-		_animer("idle", 0.0)
+		_animer("idle", Vector2.ZERO)
 
 
 ## Après une fuite, la harde se reforme là où ses membres se sont arrêtés (si c'est encore leur
@@ -510,15 +548,25 @@ func _desynchroniser() -> void:
 	sprite.speed_scale = _rng.randf_range(float(ec[0]), float(ec[1]))
 
 
-func _animer(anim: String, dx: float) -> void:
+## Hauteur de l'image de la bête (unités du monde), pour placer la buée de son souffle.
+func _hauteur_image() -> float:
+	var t: Texture2D = sprite.sprite_frames.get_frame_texture(sprite.animation, 0) if sprite.sprite_frames else null
+	return t.get_size().y if t else 16.0
+
+
+## d : sens du déplacement ou du regard (nul : on garde le sens). Un humain dont la déclaration a
+## des « directions » se montre de face ou de dos (voir FabriqueSprites.vue).
+func _animer(anim: String, d: Vector2) -> void:
 	if not sprite.sprite_frames.has_animation(anim):
 		anim = "marche" if anim == "fuite" and sprite.sprite_frames.has_animation("marche") else sprite.sprite_frames.get_animation_names()[0]
+	_vue = FabriqueSprites.vue(d, _vue)
+	anim = FabriqueSprites.nom(sprite, anim, _vue)
 	if sprite.animation != anim:
 		sprite.play(anim)
 		_desynchroniser()
-	if absf(dx) > 0.1:
+	if absf(d.x) > 0.1:
 		# les feuilles des bêtes regardent vers la droite
-		sprite.flip_h = dx < 0.0
+		sprite.flip_h = d.x < 0.0
 
 
 # ------------------------------------------------------------------ prédateurs
@@ -547,7 +595,7 @@ func _chasser(pr: Dictionary, delta: float) -> bool:
 		if dir == Vector2.ZERO:
 			dir = Vector2.RIGHT
 		var dd := _contourner(dir, v * 0.8 * delta)
-		_animer("fuite", dd.x if dd != Vector2.ZERO else dir.x)
+		_animer("fuite", dd if dd != Vector2.ZERO else dir)
 		if _recul <= 0.0:
 			_origine = position
 			_cible = position
@@ -561,7 +609,7 @@ func _chasser(pr: Dictionary, delta: float) -> bool:
 			return false
 		var dir := (position - h.position).normalized()
 		var dd := _contourner(dir if dir != Vector2.ZERO else Vector2.RIGHT, float(def["comportement"].get("vitesse_px_s", 12)) * 1.5 * delta)
-		_animer("marche", dd.x)
+		_animer("marche", dd)
 		return true
 	var portee_vue := float(pr.get("detection_px", 70)) * float(pr.get("detection_nuit", 1.0))
 	if _proie == null or not is_instance_valid(_proie) or carte.est_protege(_proie.position) \
@@ -579,11 +627,11 @@ func _chasser(pr: Dictionary, delta: float) -> bool:
 	if _guet > 0.0:
 		# il se fige et grogne : le temps de rejoindre le feu ou de crier
 		_guet -= delta
-		_animer("idle", vers.x)
+		_animer("idle", vers)
 		return true
 	if vers.length() > float(pr.get("morsure_px", 14)):
 		var dd := _contourner(vers.normalized(), minf(v * delta, vers.length()), true)
-		_animer("fuite", dd.x if dd != Vector2.ZERO else vers.x)
+		_animer("fuite", dd if dd != Vector2.ZERO else vers)
 		return true
 	var m := Etat.membre(_proie.membre_id)
 	if not m.is_empty():

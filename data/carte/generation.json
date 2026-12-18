@@ -113,6 +113,42 @@
       }
     }
   },
+  "nappes_note": "Demande d'Axel (18/12) : aucune tuile de sol qui se répète des centaines de fois. Une nappe est une grande tache d'un autre sol dans un terrain (« sur ») : herbe grasse, prairie fleurie, terre nue, litière, mousse, aiguilles, herbe sèche, terre craquelée, galets, vase, lichen, éboulis, neige tassée, herbiers… Elle couvre les sommets du terrain où son bruit lent (frequence, en 1/unité) passe le seuil, avec les mêmes bords organiques que les terrains. Planches : outils/carte_tuiles.py (16 colonnes de masques x k*k lignes de variantes, k quelconque).",
+  "nappes": [
+    {"id": "herbe_grasse_herbe", "sur": "herbe", "tuiles": "tiles/carte/nappes/herbe_grasse.png", "frequence": 0.0027, "seuil": 0.28},
+    {"id": "prairie_fleurie_herbe", "sur": "herbe", "tuiles": "tiles/carte/nappes/prairie_fleurie.png", "frequence": 0.0049, "seuil": 0.36},
+    {"id": "terre_nue_herbe", "sur": "herbe", "tuiles": "tiles/carte/nappes/terre_nue.png", "frequence": 0.0077, "seuil": 0.45},
+    {"id": "litiere_foret", "sur": "foret", "tuiles": "tiles/carte/nappes/litiere.png", "frequence": 0.0036, "seuil": 0.25},
+    {"id": "mousse_foret", "sur": "foret", "tuiles": "tiles/carte/nappes/mousse.png", "frequence": 0.0063, "seuil": 0.38},
+    {"id": "aiguilles_foret", "sur": "foret", "tuiles": "tiles/carte/nappes/aiguilles.png", "frequence": 0.0027, "seuil": 0.4},
+    {"id": "herbe_seche_steppe", "sur": "steppe", "tuiles": "tiles/carte/nappes/herbe_seche.png", "frequence": 0.0032, "seuil": 0.22},
+    {"id": "terre_craquelee_steppe", "sur": "steppe", "tuiles": "tiles/carte/nappes/terre_craquelee.png", "frequence": 0.0059, "seuil": 0.38},
+    {"id": "sable_mouille_sable", "sur": "sable", "tuiles": "tiles/carte/nappes/sable_mouille.png", "frequence": 0.0054, "seuil": 0.3},
+    {"id": "galets_sable", "sur": "sable", "tuiles": "tiles/carte/nappes/galets.png", "frequence": 0.0090, "seuil": 0.42},
+    {"id": "galets_rive", "sur": "rive", "tuiles": "tiles/carte/nappes/galets.png", "frequence": 0.0067, "seuil": 0.3},
+    {"id": "vase_rive", "sur": "rive", "tuiles": "tiles/carte/nappes/vase.png", "frequence": 0.0054, "seuil": 0.4},
+    {"id": "vase_marais", "sur": "marais", "tuiles": "tiles/carte/nappes/vase.png", "frequence": 0.0045, "seuil": 0.25},
+    {"id": "roseliere_marais", "sur": "marais", "tuiles": "tiles/carte/nappes/roseliere.png", "frequence": 0.0063, "seuil": 0.3},
+    {"id": "lichen_toundra", "sur": "toundra", "tuiles": "tiles/carte/nappes/lichen.png", "frequence": 0.0040, "seuil": 0.25},
+    {"id": "neige_tassee_toundra", "sur": "toundra", "tuiles": "tiles/carte/nappes/neige_tassee.png", "frequence": 0.0054, "seuil": 0.4},
+    {"id": "eboulis_roche", "sur": "roche", "tuiles": "tiles/carte/nappes/eboulis.png", "frequence": 0.0054, "seuil": 0.28},
+    {"id": "lichen_roche", "sur": "roche", "tuiles": "tiles/carte/nappes/lichen.png", "frequence": 0.0067, "seuil": 0.4},
+    {"id": "neige_tassee_neige", "sur": "neige", "tuiles": "tiles/carte/nappes/neige_tassee.png", "frequence": 0.0040, "seuil": 0.3},
+    {"id": "herbier_eau", "sur": "eau", "tuiles": "tiles/carte/nappes/herbier.png", "frequence": 0.0054, "seuil": 0.35}
+  ],
+  "details_note": "Petits détails posés sur une part (densite) des cases entièrement couvertes par un terrain : touffes, fleurs, cailloux, feuilles, coquillages, flaques, congères… choisis par un hachage de la position et de la graine. Chaque planche est une ligne (ou une grille) de cases de 32 px fins : on peut en ajouter autant qu'on veut, dessinées à la main ou ailleurs (Retro Diffusion…), sans toucher au code. Une case pleine et opaque remplace simplement le sol à cet endroit. Planches par défaut : outils/carte_details.py.",
+  "details": {
+    "herbe": {"planches": ["tiles/carte/details/herbe.png"], "densite": 0.16},
+    "foret": {"planches": ["tiles/carte/details/foret.png"], "densite": 0.22},
+    "steppe": {"planches": ["tiles/carte/details/steppe.png"], "densite": 0.14},
+    "sable": {"planches": ["tiles/carte/details/sable.png"], "densite": 0.12},
+    "rive": {"planches": ["tiles/carte/details/rive.png"], "densite": 0.18},
+    "marais": {"planches": ["tiles/carte/details/marais.png"], "densite": 0.2},
+    "toundra": {"planches": ["tiles/carte/details/toundra.png"], "densite": 0.16},
+    "roche": {"planches": ["tiles/carte/details/roche.png"], "densite": 0.18},
+    "neige": {"planches": ["tiles/carte/details/neige.png"], "densite": 0.1},
+    "eau": {"planches": ["tiles/carte/details/eau.png"], "densite": 0.05}
+  },
   "terrains": [
     {
       "id": "eau_profonde",
@@ -353,7 +389,8 @@
       "termitiere": 0.3,
       "habitat": 0.3,
       "grotte": 0.4,
-      "flanc_cuivre": 0.4
+      "flanc_cuivre": 0.4,
+      "flanc_etain": 0.4
     },
     "point_eau_cases": 3,
     "exclus_categories": [
@@ -449,6 +486,21 @@
         "distance_depart_min_morceaux": 6,
         "objets": [
           "flanc_cuivre"
+        ],
+        "biomes": [
+          "collines",
+          "montagne"
+        ],
+        "degagement_px": 40
+      },
+      {
+        "id": "filon_etain",
+        "note": "L'étain du bronze : un seul granite à cassitérite par très grand territoire, encore plus loin du départ que le cuivre (l'étain est bien plus rare). Il paraît stérile tant que la fonte du cuivre n'est pas maîtrisée (data/objets/minage.json).",
+        "territoire_morceaux": 18,
+        "chance": 1.0,
+        "distance_depart_min_morceaux": 8,
+        "objets": [
+          "flanc_etain"
         ],
         "biomes": [
           "collines",

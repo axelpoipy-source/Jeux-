@@ -2,6 +2,99 @@
   "note": "Notes de mises à jour montrées dans le petit onglet discret (rouleau de peau). La plus récente EN PREMIER. Une entrée par publication : id unique (date + lettre), date lisible, notes courtes pour un joueur (une phrase, sans jargon), chacune avec une icône (chemin sous assets/, 20x20 px fins conseillé). Marche à suivre : CLAUDE.md, section « Notes de mises à jour ».",
   "mises_a_jour": [
     {
+      "id": "2026-12-18s",
+      "date": "18 décembre, après-midi",
+      "notes": [
+        {"icone": "ui/ressources/herbes.png", "texte": "Le sol change sans cesse : herbe grasse, prairies fleuries, terre nue, mousse, litière de feuilles."},
+        {"icone": "ui/ressources/pierre.png", "texte": "Galets, éboulis, lichens, vase et roseaux couvrent les rives, la roche et la toundra par grandes taches."},
+        {"icone": "ui/ressources/baies.png", "texte": "Fleurs, cailloux, champignons, coquillages et feuilles mortes sont semés partout, jamais au même endroit."}
+      ]
+    },
+    {
+      "id": "2026-12-18r",
+      "date": "18 décembre, midi",
+      "notes": [
+        {
+          "icone": "ui/saison_hiver.png",
+          "texte": "L'hiver blanchit la carte et les fruits disparaissent : pense aux réserves dès l'automne."
+        },
+        {
+          "icone": "ui/temps_neige.png",
+          "texte": "Pluie et neige tombent sur la carte : elles refroidissent, usent les feux et la neige ralentit la marche."
+        },
+        {
+          "icone": "ui/ressenti_froid.png",
+          "texte": "Un feu réchauffe ceux qui s'en approchent. Sans feu, abri ni vêtement chaud, le grand froid blesse."
+        },
+        {
+          "icone": "ui/ressources/galette.png",
+          "texte": "Nouveaux savoirs de cuisine : moudre le grain à la meule, cuire une galette sur la pierre chaude."
+        },
+        {
+          "icone": "ui/ressources/soupe.png",
+          "texte": "Avec un pot au sac près du feu : bouillie de grain et soupe de légumes, bien plus nourrissantes."
+        }
+      ]
+    },
+    {
+      "id": "2026-12-18q",
+      "date": "18 décembre, début d'après-midi",
+      "notes": [
+        {
+          "icone": "ui/ressources/bois.png",
+          "texte": "Tes gestes laissent de petites traces vivantes : copeaux à la hache, éclats de pierre, feuilles qui tombent."
+        },
+        {
+          "icone": "ui/ressources/kit_allumage.png",
+          "texte": "Allumer un feu fait jaillir quelques étincelles du kit d'allumage."
+        },
+        {
+          "icone": "ui/icone_camp.png",
+          "texte": "Un peu de poussière quand tu cours ou quand les bêtes fuient, des éclaboussures au gué, de la buée par grand froid."
+        }
+      ]
+    },
+    {
+      "id": "2026-12-18p",
+      "date": "18 décembre, après-midi",
+      "notes": [
+        {
+          "icone": "ui/ressources/bronze.png",
+          "texte": "L'âge du bronze s'ouvre : fonds cuivre et étain au four de fondeur, puis coule ta première hache."
+        },
+        {
+          "icone": "ui/ressources/cassiterite.png",
+          "texte": "Une fois le cuivre fondu, cherche très loin une falaise de granite : sa pierre noire est l'étain."
+        },
+        {
+          "icone": "ui/ressources/pic_bronze.png",
+          "texte": "Hache, pic et faucille de bronze : on abat, on mine et on moissonne bien plus vite."
+        },
+        {
+          "icone": "ui/icone_arbre.png",
+          "texte": "En entrant dans l'âge du bronze, toute l'interface passe au métal et au tissu teint."
+        }
+      ]
+    },
+    {
+      "id": "2026-12-18o",
+      "date": "18 décembre, midi",
+      "notes": [
+        {
+          "icone": "ui/tribu.png",
+          "texte": "Ton personnage se montre de dos quand il monte et de face quand il descend, à la marche comme à la course."
+        },
+        {
+          "icone": "ui/ressources/bois.png",
+          "texte": "Il se tourne vers ce qu'il touche : il abat, cueille ou boit de face ou de dos selon où se trouve l'objet."
+        },
+        {
+          "icone": "ui/icone_camp.png",
+          "texte": "Les villageois, les enfants et les nomades ont aussi leurs vues de face et de dos, dans chaque tenue."
+        }
+      ]
+    },
+    {
       "id": "2026-12-18n",
       "date": "18 décembre, début d'après-midi",
       "notes": [
