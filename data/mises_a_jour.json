@@ -2,6 +2,24 @@
   "note": "Notes de mises à jour montrées dans le petit onglet discret (rouleau de peau). La plus récente EN PREMIER. Une entrée par publication : id unique (date + lettre), date lisible, notes courtes pour un joueur (une phrase, sans jargon), chacune avec une icône (chemin sous assets/, 20x20 px fins conseillé). Marche à suivre : CLAUDE.md, section « Notes de mises à jour ».",
   "mises_a_jour": [
     {
+      "id": "2026-12-18k",
+      "date": "18 décembre, début d'après-midi",
+      "notes": [
+        {
+          "icone": "ui/ressources/bois.png",
+          "texte": "Tes gestes laissent de petites traces vivantes : copeaux à la hache, éclats de pierre, feuilles qui tombent."
+        },
+        {
+          "icone": "ui/ressources/kit_allumage.png",
+          "texte": "Allumer un feu fait jaillir quelques étincelles du kit d'allumage."
+        },
+        {
+          "icone": "ui/icone_camp.png",
+          "texte": "Un peu de poussière quand tu cours ou quand les bêtes fuient, des éclaboussures au gué, de la buée par grand froid."
+        }
+      ]
+    },
+    {
       "id": "2026-12-18j",
       "date": "18 décembre, midi",
       "notes": [

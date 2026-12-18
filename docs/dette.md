@@ -111,3 +111,10 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 - Un villageois fatigué sans lit à portée s'allonge où il est (récupère 60 %) ; le joueur, lui, a besoin d'un lit. Deux villageois peuvent dormir sur le même lit.
 - Une fois la tribu gérée en commun (feu de la tribu), la jauge de sommeil suit l'état de la tribu comme les autres besoins : on ne gère plus le sommeil de chacun.
 - La date du lit de feuilles (1,8 million d'années, *Homo erectus* dormant au sol) est une estimation ; les plus vieilles couches conservées ont 200 000 ans. `docs/arbre-prehistoire.md` ne le liste pas encore.
+
+## Effets visuels des actions (18/12)
+- Un seul système (`scripts/effets.gd`, `data/effets.json`) : petites particules d'un pixel d'art, volontairement discrètes (demande d'Axel : « c'est du détail »).
+- Les coups sont rythmés par une cadence fixe (`cadence_s`), pas par l'image d'impact de l'animation : un éclat peut tomber un rien avant ou après le geste.
+- Les particules passent devant tout (feuillage compris) ; elles ne sont pas triées en profondeur avec les objets.
+- Les villageois autonomes ont les mêmes effets que le joueur ; les nomades et les bêtes n'ont que la poussière de fuite, les éclaboussures et la buée.
+- La buée du souffle se place d'après la taille de l'image (pas de point « museau » déclaré par espèce).

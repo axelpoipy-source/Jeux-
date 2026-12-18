@@ -48,6 +48,7 @@ var minage: Dictionary = {}         # data/minage.json : outils, minerais, proc�
 var inventaire: Dictionary = {}     # data/inventaire.json : sac à dos, emplacements d'outils, ouverture
 var camp: Dictionary = {}           # data/camp.json : campement (tâches, logement, réserves)
 var carte: Dictionary = {}          # data/carte/generation.json : carte vue de dessus (terrains, biomes, peuplement)
+var effets: Dictionary = {}        # data/effets.json : effets visuels des actions (particules)
 var alimentation: Dictionary = {}   # data/alimentation.json : familles d'aliments, repas variés
 var erreurs: Array = []
 
@@ -129,6 +130,7 @@ func charger() -> void:
 	carte = _lire(RACINE + "carte/generation.json")
 	camp = _lire(RACINE + "camp.json")
 	alimentation = _lire(RACINE + "alimentation.json")
+	effets = _lire(RACINE + "effets.json")
 	var c := _lire(RACINE + "controles.json")
 	camera = c.get("camera", {})
 	toucher = c.get("toucher", {})
