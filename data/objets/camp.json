@@ -750,6 +750,24 @@
         "transformations": [
           {
             "entree": {
+              "cuivre": 2,
+              "cassiterite": 1,
+              "bois": 3
+            },
+            "sortie": {
+              "bronze": 1
+            },
+            "evenement": "bronze_allie",
+            "requiert": {
+              "technologie": "bronze",
+              "etats": [
+                "en_apprentissage",
+                "maitrisee"
+              ]
+            }
+          },
+          {
+            "entree": {
               "malachite": 2,
               "bois": 3
             },
@@ -758,10 +776,11 @@
             },
             "evenement": "cuivre_fondu"
           }
-        ]
+        ],
+        "note": "Chaque geste fait la première transformation possible avec le stock ; une transformation peut exiger un savoir (« requiert »). L'alliage passe avant la fonte : le cuivre fondu sert au bronze."
       },
       "action": "travailler",
-      "libelle_action": "Fondre le minerai",
+      "libelle_action": "Fondre le métal",
       "duree_usage": 6.0,
       "lumiere": {
         "couleur": "feu_2",

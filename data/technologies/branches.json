@@ -83,7 +83,55 @@
       "id": "antiquite",
       "nom": "Antiquité",
       "court": "Antiq.",
-      "entree": "Bronze"
+      "entree": "Bronze",
+      "entree_id": "bronze",
+      "celebration": {
+        "note": "Passage d'âge : quand le savoir d'entrée (« entree_id ») est maîtrisé, l'âge est atteint ; le jeu le célèbre (bandeau, message) et toute l'interface prend l'habillage de l'âge.",
+        "titre": "L'âge du bronze",
+        "texte": "Le métal coule dans le moule : la tribu entre dans l'âge du bronze.",
+        "icone": "ui/ressources/bronze.png"
+      },
+      "interface": {
+        "note": "Habillage de l'âge du bronze, métal et tissu (outils/assets_bronze.py) : lin écru tendu, laine teinte à la guède, bronze riveté. Fenêtres, boutons et infobulles : clés fenetre_*. « textures » remplace en plus, dans le reste de l'interface (sac, atelier, livre), chaque image de l'âge précédent par celle de cet âge, dès que l'âge est atteint.",
+        "fenetre_panneau": "ui/antiquite/fenetre_laine.png",
+        "fenetre_marge": 28,
+        "fenetre_frise": "ui/antiquite/frise_spirale.png",
+        "fenetre_bouton": "ui/antiquite/bouton_bronze.png",
+        "fenetre_bouton_presse": "ui/antiquite/bouton_bronze_presse.png",
+        "fenetre_bulle": "ui/antiquite/bulle_laine.png",
+        "titre": "bronze_5",
+        "ombre_texte": "brun_1",
+        "encres": {"ciel_2": "lin_2", "ciel_3": "lin_3"},
+        "arbre_fond": "ui/antiquite/laine.png",
+        "arbre_peau": "ui/antiquite/arbre_lin.png",
+        "arbre_peau_marge": 20,
+        "arbre_cadre": "ui/antiquite/cadre_bronze.png",
+        "arbre_medaillon": "ui/antiquite/medaillon_bronze.png",
+        "arbre_motifs": [
+          {"image": "ui/antiquite/motif_spirales.png", "coin": [0, 1]},
+          {"image": "ui/antiquite/motif_soleil.png", "coin": [1, 1]}
+        ],
+        "encre": "guede_1",
+        "encre_pale": "lin_1",
+        "manque": "garance_2",
+        "trait": "bronze_3",
+        "trait_ombre": "bronze_1",
+        "ligature": "lin_3",
+        "esquisse": "lin_2",
+        "creux": "bronze_2",
+        "lueur": "bronze_5",
+        "progression": "patine_2",
+        "textures": {
+          "ui/atelier_terre.png": "ui/antiquite/laine.png",
+          "ui/atelier_peau_bete.png": "ui/antiquite/atelier_lin.png",
+          "ui/atelier_cadre.png": "ui/antiquite/cadre_bronze.png",
+          "ui/sac_panneau.png": "ui/antiquite/sac_laine.png",
+          "ui/sac_case.png": "ui/antiquite/case_bronze.png",
+          "ui/sac_case_choisie.png": "ui/antiquite/case_bronze_choisie.png",
+          "ui/sac_frise.png": "ui/antiquite/frise_spirale.png",
+          "ui/sac_cordon.png": "ui/antiquite/cordon_laine.png"
+        }
+      }
     },
     {
       "id": "ages_intermediaires",
@@ -117,7 +165,9 @@
       {"id": "paleolithique_inferieur", "nom": "Paléolithique inférieur", "depuis_ans": 3000000},
       {"id": "paleolithique_moyen", "nom": "Paléolithique moyen", "depuis_ans": 300000},
       {"id": "paleolithique_superieur", "nom": "Paléolithique supérieur", "depuis_ans": 50000},
-      {"id": "neolithique", "nom": "Néolithique", "depuis_ans": 12000}
-    ]
+      {"id": "neolithique", "nom": "Néolithique", "depuis_ans": 12000},
+      {"id": "age_du_bronze", "nom": "Âge du bronze", "depuis_ans": 5500}
+    ],
+    "note_bronze": "L'âge du bronze commence vers 3500 avant notre ère (bronze à l'arsenic au Proche-Orient, puis à l'étain vers 3300) : le bronze ne s'apprend qu'une fois la moitié des savoirs du Néolithique maîtrisés."
   }
 }

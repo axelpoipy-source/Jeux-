@@ -4,7 +4,7 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 | Date | Élément | Approximation | À faire |
 |------|---------|---------------|---------|
 | 2026-12-16 | `project.godot` | Godot 4.4 retenu par décision (Axel a délégué le choix). | Vérifier à la première ouverture dans l'éditeur. |
-| 2026-12-17 | Pont vers l'Antiquité | Le bronze n'exige que le cuivre ; l'étain est ignoré. | Ajouter l'étain comme ressource commerciale au début de l'Antiquité. |
+| 2026-12-17 | Pont vers l'Antiquité | ~~Le bronze n'exige que le cuivre ; l'étain est ignoré.~~ Levé le 18/12 : cassitérite minée dans un granite loin du départ. | Commerce de l'étain plus tard dans l'Antiquité. |
 | 2026-12-17 | Coûts et durées de l'arbre | Valeurs de départ non mesurées. | Recalibrer en phase 3 sur les playtests. |
 | 2026-12-17 | Palettes des âges suivants | Seule la palette de la préhistoire est fixée. | Fixer chaque palette au début de la tranche de son âge. |
 | 2026-12-17 | Assets | Sprites et fonds provisoires dessinés en code (`outils/generer_assets.py`). | Remplacer par du pixel art fait main (Claude, pack ou artiste) avant la sortie. |
@@ -98,7 +98,7 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 - Le lion des cavernes ne vit plus en savane (félin des steppes froides) : la savane n'a plus que la hyène comme prédateur, en attendant un lion de savane dessiné.
 - Rites funéraires : le tumulus réconforte la tribu (bonus d'état du jour) mais le deuil ne pèse pas encore sur le bonheur (pas de bonheur dans les besoins).
 - Kit d'allumage : en vrai, l'étincelle vient du silex frappé contre de la pyrite (kit d'Ötzi : silex, pyrite, amadou) ; le jeu se contente de deux silex, faute de pyrite à miner.
-- Arbre des savoirs : seul l'habillage de la préhistoire existe (peau blanchie, médaillons d'os). Les autres âges reprennent le dernier habillage déclaré tant qu'ils n'ont ni palette ni « interface » (bronze : métal et tissu, à dessiner avec la palette de l'Antiquité). Le coût affiché à droite d'un savoir éclairé suppose qu'il n'a pas encore de branche fille visible, ce qui est vrai par construction (un savoir n'est deviné qu'après la maîtrise de son parent).
+- Arbre des savoirs : habillages de la préhistoire (peau blanchie, médaillons d'os) et de l'âge du bronze (lin, médaillons de bronze, 18/12) ; les âges suivants reprennent le dernier habillage déclaré. Le coût affiché à droite d'un savoir éclairé suppose qu'il n'a pas encore de branche fille visible, ce qui est vrai par construction (un savoir n'est deviné qu'après la maîtrise de son parent).
 
 ## Cueillette : baies, fruits, grains et légumes (18/12)
 - Chaque plante donne sa propre ressource (mûres, noisettes, orge sauvage…), rangée dans une famille (« baies », « fruits », « noix », « cereales », « legumineuses », « legumes ») : les coûts et les listes du camp qui nomment une famille acceptent tous ses membres. Les anciennes ressources génériques restent pour les sauvegardes et les coûts.
@@ -115,3 +115,14 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 - La date du lit de feuilles (1,8 million d'années, *Homo erectus* dormant au sol) est une estimation ; les plus vieilles couches conservées ont 200 000 ans. `docs/arbre-prehistoire.md` ne le liste pas encore.
 | 2026-12-18 | Prédateurs (vue de dessus) | Réactivés en douceur (data/carte/generation.json « predateurs ») : un au plus par territoire de 3x3 morceaux, rien à moins de 900 unités du départ. La torche équipée protège le meneur et ceux qui marchent près de lui (l'équipement est commun à la tribu) ; elle ne s'use pas et n'éclaire pas encore. Les bêtes ne sont pas sauvegardées : un prédateur effrayé revient à sa place quand son morceau est rechargé. Les villageois autonomes ne fuient pas d'eux-mêmes ; pas d'animation de morsure. Les prédateurs ne chassent pas encore le gibier. | Torche lumineuse qui se consume ; réflexe de fuite vers le feu ; morsure animée ; chasse du gibier par les prédateurs ; sagaie pour les abattre. |
 - Fenêtres : seul l'habillage de la préhistoire existe (cuir tressé, disques d'os). Les âges suivants reprennent le dernier habillage déclaré jusqu'à ce que leur palette et leur « interface » soient dessinées. Les cartes de bâtiments du camp restent pâlies quand on ne peut pas les bâtir (choix de lisibilité de l'état, pas de l'habillage).
+- Fenêtres : habillages de la préhistoire (cuir tressé, disques d'os) et de l'âge du bronze (laine teinte, bronze riveté). Les âges suivants reprennent le dernier habillage déclaré jusqu'à ce que leur palette et leur « interface » soient dessinées. Les cartes de bâtiments du camp restent pâlies quand on ne peut pas les bâtir (choix de lisibilité de l'état, pas de l'habillage).
+
+## Passage à l'âge du bronze (18/12)
+- L'étain se mine dans un seul granite par très grand territoire ; en vrai, il venait surtout des graviers de rivière (étain alluvial) et du commerce lointain. Pas de lavage des sables ni de commerce pour l'instant.
+- Le bronze est coulé à l'atelier (moule d'argile compté dans la recette) et non au four de fondeur ; l'alliage, lui, se fait bien au four. Le four fait la première transformation possible : avec cuivre et étain au stock, il allie plutôt que de fondre la malachite.
+- La falaise de granite reprend la forme de la falaise de basalte, repeinte (pas de dessin propre) ; les grains de cassitérite sont les rognons de silex recolorés.
+- Le passage d'âge est célébré par un bandeau et un message, sans trace persistante sur la carte (les traces n'existent pas encore en vue de dessus) ni fête de la tribu.
+- Un seul savoir d'Antiquité pour l'instant (le bronze) : roue, écriture, irrigation, fer restent à faire. L'onglet Antiquité de l'arbre est donc presque vide.
+- Palette de l'Antiquité : famille bronze, patine, lin, guède et garance ajoutée à celle de la préhistoire ; seuls les assets qu'elle liste peuvent l'employer. Le décor de la carte reste dans la palette préhistorique.
+- L'habillage par âge remplace les images de l'interface une à une (« interface.textures ») : les icônes de boutons (sac, arbre, livre…) restent celles de la préhistoire.
+

@@ -361,6 +361,16 @@
       ]
     },
     {
+      "id": "cassiterite",
+      "rubrique": "mines",
+      "titre": "La pierre lourde",
+      "texte": "Cette pierre noire et lourde est de la cassitérite, le minerai d'étain. Au four, un peu d'étain avec le cuivre donne le bronze, bien plus dur.",
+      "declencheurs": [
+        "signal:extrait_cassiterite",
+        "signal:perdu_cassiterite"
+      ]
+    },
+    {
       "id": "craintifs",
       "rubrique": "animaux",
       "titre": "Bêtes craintives",

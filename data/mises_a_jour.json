@@ -2,6 +2,28 @@
   "note": "Notes de mises à jour montrées dans le petit onglet discret (rouleau de peau). La plus récente EN PREMIER. Une entrée par publication : id unique (date + lettre), date lisible, notes courtes pour un joueur (une phrase, sans jargon), chacune avec une icône (chemin sous assets/, 20x20 px fins conseillé). Marche à suivre : CLAUDE.md, section « Notes de mises à jour ».",
   "mises_a_jour": [
     {
+      "id": "2026-12-18p",
+      "date": "18 décembre, après-midi",
+      "notes": [
+        {
+          "icone": "ui/ressources/bronze.png",
+          "texte": "L'âge du bronze s'ouvre : fonds cuivre et étain au four de fondeur, puis coule ta première hache."
+        },
+        {
+          "icone": "ui/ressources/cassiterite.png",
+          "texte": "Une fois le cuivre fondu, cherche très loin une falaise de granite : sa pierre noire est l'étain."
+        },
+        {
+          "icone": "ui/ressources/pic_bronze.png",
+          "texte": "Hache, pic et faucille de bronze : on abat, on mine et on moissonne bien plus vite."
+        },
+        {
+          "icone": "ui/icone_arbre.png",
+          "texte": "En entrant dans l'âge du bronze, toute l'interface passe au métal et au tissu teint."
+        }
+      ]
+    },
+    {
       "id": "2026-12-18o",
       "date": "18 décembre, midi",
       "notes": [

@@ -353,7 +353,8 @@
       "termitiere": 0.3,
       "habitat": 0.3,
       "grotte": 0.4,
-      "flanc_cuivre": 0.4
+      "flanc_cuivre": 0.4,
+      "flanc_etain": 0.4
     },
     "point_eau_cases": 3,
     "exclus_categories": [
@@ -449,6 +450,21 @@
         "distance_depart_min_morceaux": 6,
         "objets": [
           "flanc_cuivre"
+        ],
+        "biomes": [
+          "collines",
+          "montagne"
+        ],
+        "degagement_px": 40
+      },
+      {
+        "id": "filon_etain",
+        "note": "L'étain du bronze : un seul granite à cassitérite par très grand territoire, encore plus loin du départ que le cuivre (l'étain est bien plus rare). Il paraît stérile tant que la fonte du cuivre n'est pas maîtrisée (data/objets/minage.json).",
+        "territoire_morceaux": 18,
+        "chance": 1.0,
+        "distance_depart_min_morceaux": 8,
+        "objets": [
+          "flanc_etain"
         ],
         "biomes": [
           "collines",
