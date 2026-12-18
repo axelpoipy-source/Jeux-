@@ -4,6 +4,15 @@
   "morceau_cases": 24,
   "rayon_morceaux": 2,
   "gue_vitesse": 0.5,
+  "patauger": {
+    "note": "Demande d'Axel (18/12) : dans une rivière à gué, on a de l'eau jusqu'aux genoux. genoux_px : enfoncement (plafonné à part_max de la hauteur de l'image, pour les petites bêtes) ; vitesse_px_s : vitesse à laquelle on s'enfonce en entrant ; rides_s : une ride toutes les rides_s secondes quand on avance ; ride_vie_s : durée d'une ride ; ecume_px : demi-largeur de la couronne d'écume pour un corps de 16 unités.",
+    "genoux_px": 7,
+    "part_max": 0.3,
+    "vitesse_px_s": 30,
+    "rides_s": 0.4,
+    "ride_vie_s": 1.2,
+    "ecume_px": 6
+  },
   "terrains": [
     {
       "id": "eau_profonde",
