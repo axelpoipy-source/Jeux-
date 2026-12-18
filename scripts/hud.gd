@@ -355,6 +355,86 @@ func _cuir(chemin: String, marge: float) -> StyleBoxTexture:
 	return s
 
 
+# ------------------------------------------------------------------ cadres cuits
+## Les textures à 9 tranches répétées (TILE_FIT) sont calculées par la carte graphique ; sur les
+## téléphones (navigateur, précision réduite des calculs), les grands panneaux se zébraient de
+## stries et laissaient voir le décor au travers. On « cuit » donc le cadre d'une fenêtre : ses
+## tranches sont recopiées une fois, sur le processeur, dans une image à la taille exacte de la
+## fenêtre, que la carte graphique n'a plus qu'à poser telle quelle.
+var _cadres_cuits: Dictionary = {}
+
+
+## Image d'un cadre à 9 tranches à la taille donnée (unités d'interface). marge : en pixels de la
+## texture. Les bords et le centre se répètent à leur pas (dernier motif coupé), comme TILE.
+func cuire_9_tranches(tex: Texture2D, marge: int, taille: Vector2, centre := true) -> ImageTexture:
+	var e: int = Donnees.ECHELLE_ART
+	var w := maxi(int(ceil(taille.x)) * e, marge * 2 + 1)
+	var h := maxi(int(ceil(taille.y)) * e, marge * 2 + 1)
+	var cle := "%s|%d|%d|%d|%s" % [tex.get_rid(), marge, w, h, centre]
+	if _cadres_cuits.has(cle):
+		return _cadres_cuits[cle]
+	var src: Image = tex.get_image()
+	if src.is_compressed():
+		src.decompress()
+	src.convert(Image.FORMAT_RGBA8)
+	var sw := src.get_width()
+	var sh := src.get_height()
+	var img := Image.create(w, h, false, Image.FORMAT_RGBA8)
+	# [départ source, largeur source, départ cible, largeur cible] pour chaque tiers
+	var cols := [[0, marge, 0, marge], [marge, sw - 2 * marge, marge, w - 2 * marge], [sw - marge, marge, w - marge, marge]]
+	var rangs := [[0, marge, 0, marge], [marge, sh - 2 * marge, marge, h - 2 * marge], [sh - marge, marge, h - marge, marge]]
+	for i in 3:
+		for j in 3:
+			if i == 1 and j == 1 and not centre:
+				continue
+			var c: Array = cols[i]
+			var r: Array = rangs[j]
+			if c[1] <= 0 or r[1] <= 0:
+				continue
+			var y: int = r[2]
+			while y < r[2] + r[3]:
+				var x: int = c[2]
+				var hh: int = mini(r[1], r[2] + r[3] - y)
+				while x < c[2] + c[3]:
+					var ww: int = mini(c[1], c[2] + c[3] - x)
+					img.blit_rect(src, Rect2i(c[0], r[0], ww, hh), Vector2i(x, y))
+					x += c[1]
+				y += r[1]
+	var t := ImageTexture.create_from_image(img)
+	t.set_size_override(Vector2i(w / e, h / e))
+	if _cadres_cuits.size() > 40:
+		_cadres_cuits.clear()
+	_cadres_cuits[cle] = t
+	return t
+
+
+## Un cadre cuit prêt à poser : TextureRect à la taille donnée (remplace un NinePatchRect répété).
+func cadre_cuit(chemin: String, marge: int, taille: Vector2, centre := true) -> TextureRect:
+	var r := TextureRect.new()
+	r.texture = cuire_9_tranches(Donnees.texture(chemin), marge, taille, centre)
+	r.size = r.texture.get_size()
+	r.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return r
+
+
+## Remplace le style d'un panneau par son cadre cuit à sa taille (rappelé quand il change de taille).
+func _cuire_panneau(p: PanelContainer) -> void:
+	if not is_instance_valid(p) or p.size.x < 1 or p.size.y < 1:
+		return
+	var sb = p.get_meta("style_source") if p.has_meta("style_source") else p.get_theme_stylebox("panel")
+	if not (sb is StyleBoxTexture) or sb.texture == null:
+		return
+	if not p.has_meta("style_source"):
+		p.set_meta("style_source", sb)
+	var cuit := StyleBoxTexture.new()
+	var marge: int = int(sb.get_meta("marge_px", sb.texture_margin_left))
+	cuit.texture = cuire_9_tranches(sb.texture, marge, p.size)
+	for cote in [SIDE_LEFT, SIDE_TOP, SIDE_RIGHT, SIDE_BOTTOM]:
+		cuit.set_content_margin(cote, sb.get_content_margin(cote))
+	cuit.modulate_color = sb.modulate_color
+	p.add_theme_stylebox_override("panel", cuit)
+
+
 ## Boutons dont l'infobulle rappelle la touche de l'action (mise à jour si le joueur change ses touches).
 var _infobulles: Dictionary = {}
 
@@ -789,6 +869,9 @@ func _ouvrir(nom: String, arg = null) -> void:
 		_panneau.add_theme_stylebox_override("panel", _style_sac())
 		_panneau.modulate.a = 0.0      # invisible le temps d'être mis en place, puis jaillit du sac
 	_racine.add_child(_panneau)
+	if not (nom in ["fabriquer", "livre"]) and not (nom == "arbre" and not _habillage().is_empty()):
+		var p := _panneau
+		p.resized.connect(func(): _cuire_panneau(p))
 	get_tree().paused = true
 	_remplir(arg)
 	if nom == "sac":
@@ -931,16 +1014,9 @@ func _remplir_arbre(boite: Control) -> void:
 	fond.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	page.add_child(fond)
 	var peau_r := Rect2(Vector2(14, 30), taille - Vector2(28, 42))
-	var peau := NinePatchRect.new()
-	peau.texture = Donnees.texture(h["arbre_peau"])
 	var m: int = int(h.get("arbre_peau_marge", 20))
-	for c in ["patch_margin_left", "patch_margin_right", "patch_margin_top", "patch_margin_bottom"]:
-		peau.set(c, m)
-	peau.axis_stretch_horizontal = NinePatchRect.AXIS_STRETCH_MODE_TILE
-	peau.axis_stretch_vertical = NinePatchRect.AXIS_STRETCH_MODE_TILE
+	var peau := cadre_cuit(h["arbre_peau"], m * Donnees.ECHELLE_ART, peau_r.size)
 	peau.position = peau_r.position
-	peau.size = peau_r.size
-	peau.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	page.add_child(peau)
 	# motifs peints sur la peau, discrets, derrière l'arbre (main négative, animal…)
 	for mo in h.get("arbre_motifs", []):
@@ -951,15 +1027,7 @@ func _remplir_arbre(boite: Control) -> void:
 		img.position = (peau_r.position + marge + (peau_r.size - marge * 2 - img.texture.get_size()) * coin).round()
 		img.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		page.add_child(img)
-	var cadre := NinePatchRect.new()
-	cadre.texture = Donnees.texture(h["arbre_cadre"])
-	for c in ["patch_margin_left", "patch_margin_right", "patch_margin_top", "patch_margin_bottom"]:
-		cadre.set(c, 12)
-	cadre.axis_stretch_horizontal = NinePatchRect.AXIS_STRETCH_MODE_TILE_FIT
-	cadre.axis_stretch_vertical = NinePatchRect.AXIS_STRETCH_MODE_TILE_FIT
-	cadre.draw_center = false
-	cadre.size = taille
-	cadre.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var cadre := cadre_cuit(h["arbre_cadre"], 12 * Donnees.ECHELLE_ART, taille, false)
 	page.add_child(cadre)
 
 	# en haut, sur la terre : l'icône des savoirs puis un onglet par âge (fermés tant qu'inatteints)
@@ -1177,6 +1245,7 @@ func _style_sac() -> StyleBoxTexture:
 	var s := StyleBoxTexture.new()
 	s.texture = Donnees.texture("ui/sac_panneau.png")
 	s.set_texture_margin_all(14)
+	s.set_meta("marge_px", 28)        # coins de 28 pixels fins (disques d'os) pour le cadre cuit
 	s.axis_stretch_horizontal = StyleBoxTexture.AXIS_STRETCH_MODE_TILE_FIT
 	s.axis_stretch_vertical = StyleBoxTexture.AXIS_STRETCH_MODE_TILE_FIT
 	s.set_content_margin_all(15)
