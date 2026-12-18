@@ -19,12 +19,20 @@ selon `docs/chronologie.md`.
 | `collier_epaule` | Collier d'épaule | 1 100 | Moyen Âge | roue, travail des peaux | charrette bâtie, soc forgé | coudre un collier | chantiers 15 % plus courts |
 | `moulin_vent` | Moulin à vent sur pivot | 830 | Moyen Âge | moulin à eau, charrue lourde | farine moulue au moulin | bâtir un moulin à vent | moulin n'importe où : 4 grains → 5 farines |
 
+| `papier` | Papier de chiffons (moulin à papier) | 876* | Moyen Âge | moulin à eau, écriture | farine moulue, tesson écrit | 2 papiers | fibres + bois → 3 papiers ; apprentissages 10 % plus courts |
+| `boussole` | Boussole (aiguille aimantée) | 836* | Moyen Âge | voile, fer | bord de mer ou de lac | aimanter une aiguille | sur l'eau, vitesse ×1,25 avec l'aiguille au sac |
+| `lunettes` | Lunettes (verres de lecture) | 740 | Moyen Âge | verre, papier | papier, perles fondues | tailler des lunettes | — (prérequis de l'imprimerie) |
+| `horloge` | Horloge mécanique à échappement | 726 | Moyen Âge | moulin à eau, fer, astronomie | moulins bâtis | dresser la tour d'horloge | tour unique : +1 à l'état du camp chaque jour |
+| `haut_fourneau` | Haut fourneau (soufflets hydrauliques) | 700 | Moyen Âge | fer, moulin à eau | fer réduit | 2 coulées | 3 hématite + 4 bois → 2 fer |
+| `imprimerie` | Imprimerie à caractères mobiles | 576 | Renaissance (entrée des âges intermédiaires) | papier, lunettes, alphabet | papier fabriqué | 2 livres | bandeau, habillage chêne et enluminure, apprentissages 25 % plus courts |
+
+\* dates d'arrivée en Europe (papier : moulins d'Espagne ; boussole : mentions vers 1190).
+
 Dessins à la main (`outils/assets_antiquite.py`, `moyen_age()`) : moulin à eau et moulin à vent animés
 (4 images, la roue et les ailes tournent), soc et collier. Données : `data/technologies/moyen_age.json`,
 recettes et objets dans les fichiers `antiquite.json`. Test : `tests/test_antiquite.gd`.
 
 ## À venir (ordre réel)
 
-Boussole (vers 1190 en Europe), lunettes, horloge mécanique, poudre noire, haut fourneau, papier,
-puis l'imprimerie (vers 1450) et le passage aux âges intermédiaires avec leur habillage. Villes et
-convois qui vont de ville en ville, avec la sédentarisation avancée.
+Poudre noire (absente pour l'instant : voir `docs/dette.md`), navires (caraque), villes et convois qui
+vont de ville en ville avec la sédentarisation avancée, puis la Renaissance.

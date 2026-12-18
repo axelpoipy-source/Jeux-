@@ -222,7 +222,70 @@
       "id": "ages_intermediaires",
       "nom": "Âges intermédiaires",
       "court": "Médiév.",
-      "entree": "Imprimerie à caractères mobiles"
+      "entree": "Imprimerie à caractères mobiles",
+      "entree_id": "imprimerie",
+      "celebration": {
+        "titre": "Les âges intermédiaires",
+        "texte": "La presse grince et les feuilles s'empilent : le savoir ne tient plus dans un seul manuscrit.",
+        "icone": "ui/ressources/livre.png",
+        "note": "Passage d'âge : l'imprimerie maîtrisée."
+      },
+      "interface": {
+        "note": "Âges intermédiaires (après l'imprimerie) : chêne sombre, ferrures, parchemin, enluminures d'or et de vermillon, rosace (outils/assets_antiquite.py, habillage_medieval).",
+        "fenetre_panneau": "ui/medieval/fenetre_chene.png",
+        "fenetre_marge": 28,
+        "fenetre_frise": "ui/medieval/frise_medieval.png",
+        "fenetre_bouton": "ui/medieval/bouton_ferrure.png",
+        "fenetre_bouton_presse": "ui/medieval/bouton_ferrure_presse.png",
+        "fenetre_bulle": "ui/medieval/bulle_chene.png",
+        "titre": "bronze_5",
+        "ombre_texte": "brun_1",
+        "encres": {
+          "ciel_2": "lin_2",
+          "ciel_3": "lin_3"
+        },
+        "arbre_fond": "ui/medieval/chene.png",
+        "arbre_peau": "ui/medieval/arbre_parchemin.png",
+        "arbre_peau_marge": 20,
+        "arbre_cadre": "ui/medieval/cadre_ferrure.png",
+        "arbre_medaillon": "ui/medieval/medaillon_enlumine.png",
+        "arbre_motifs": [
+          {
+            "image": "ui/medieval/motif_rosace.png",
+            "coin": [
+              0,
+              1
+            ]
+          },
+          {
+            "image": "ui/medieval/motif_soleil.png",
+            "coin": [
+              1,
+              1
+            ]
+          }
+        ],
+        "encre": "brun_1",
+        "encre_pale": "lin_1",
+        "manque": "garance_2",
+        "trait": "terre_1",
+        "trait_ombre": "bronze_1",
+        "ligature": "lin_3",
+        "esquisse": "lin_2",
+        "creux": "terre_2",
+        "lueur": "bronze_5",
+        "progression": "garance_2",
+        "textures": {
+          "ui/atelier_terre.png": "ui/medieval/chene.png",
+          "ui/atelier_peau_bete.png": "ui/medieval/atelier_parchemin.png",
+          "ui/atelier_cadre.png": "ui/medieval/cadre_ferrure.png",
+          "ui/sac_panneau.png": "ui/medieval/sac_chene.png",
+          "ui/sac_case.png": "ui/medieval/case_ferrure.png",
+          "ui/sac_case_choisie.png": "ui/medieval/case_ferrure_choisie.png",
+          "ui/sac_frise.png": "ui/medieval/frise_medieval.png",
+          "ui/sac_cordon.png": "ui/medieval/cordon_chene.png"
+        }
+      }
     },
     {
       "id": "industriel",
@@ -252,7 +315,7 @@
       {"id": "paleolithique_superieur", "nom": "Paléolithique supérieur", "depuis_ans": 50000},
       {"id": "neolithique", "nom": "Néolithique", "depuis_ans": 12000},
       {"id": "age_du_bronze", "nom": "Âge du bronze", "depuis_ans": 5500},
-      {"id": "age_du_fer", "nom": "Âge du fer", "depuis_ans": 3200}, {"id": "antiquite_classique", "nom": "Antiquité classique", "depuis_ans": 2800}, {"id": "moyen_age", "nom": "Moyen Âge", "depuis_ans": 1500}
+      {"id": "age_du_fer", "nom": "Âge du fer", "depuis_ans": 3200}, {"id": "antiquite_classique", "nom": "Antiquité classique", "depuis_ans": 2800}, {"id": "moyen_age", "nom": "Moyen Âge", "depuis_ans": 1500}, {"id": "renaissance", "nom": "Renaissance", "depuis_ans": 580}
     ],
     "note_bronze": "L'âge du bronze commence vers 3500 avant notre ère (bronze à l'arsenic au Proche-Orient, puis à l'étain vers 3300) : le bronze ne s'apprend qu'une fois la moitié des savoirs du Néolithique maîtrisés.",
     "note_fer": "L'âge du fer commence vers 1200 avant notre ère (Hittites, Levant) : le fer ne s'apprend qu'une fois la moitié des savoirs de l'âge du bronze maîtrisés (bronze, écriture, roue, irrigation, commerce de l'étain).",

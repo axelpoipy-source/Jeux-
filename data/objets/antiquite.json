@@ -2111,6 +2111,81 @@
           }
         ]
       }
+    },
+    {
+      "id": "horloge",
+      "nom": "tour d'horloge",
+      "plan": "jeu",
+      "categorie": "camp",
+      "sprite": {
+        "feuille": "sprites/antiquite/horloge.png",
+        "cadre": [
+          32,
+          72
+        ],
+        "animations": {
+          "statique": {
+            "ligne": 0,
+            "frames": 1,
+            "fps": 1
+          }
+        }
+      },
+      "portee_action_px": 8,
+      "camp": {
+        "bonus_etat_jour": 1,
+        "note": "La cloche sonne les heures : travail, repas et repos s'accordent pour toute la tribu."
+      },
+      "action": "examiner",
+      "libelle_action": "Regarder l'heure",
+      "duree_usage": 1.0,
+      "description": "Une tour de pierre, un cadran à une seule aiguille, une cloche : le poids descend, l'échappement retient la roue dent par dent."
+    },
+    {
+      "id": "haut_fourneau",
+      "nom": "haut fourneau",
+      "plan": "jeu",
+      "categorie": "camp",
+      "sprite": {
+        "feuille": "sprites/antiquite/haut_fourneau.png",
+        "cadre": [
+          48,
+          60
+        ],
+        "animations": {
+          "statique": {
+            "ligne": 0,
+            "frames": 1,
+            "fps": 1
+          }
+        }
+      },
+      "lumiere": {
+        "couleur": "feu_2",
+        "rayon_px": 60,
+        "energie": 0.7,
+        "scintillement": 0.12
+      },
+      "portee_action_px": 8,
+      "action": "travailler",
+      "libelle_action": "Couler la fonte",
+      "duree_usage": 5.0,
+      "camp": {
+        "tache": "artisan",
+        "transformations": [
+          {
+            "entree": {
+              "hematite": 3,
+              "bois": 4
+            },
+            "sortie": {
+              "fer": 2
+            },
+            "evenement": "fonte_haut_fourneau",
+            "note": "Soufflets hydrauliques : le fer coule liquide, deux fois plus de métal que le bas fourneau."
+          }
+        ]
+      }
     }
   ]
 }
