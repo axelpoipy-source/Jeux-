@@ -8,6 +8,7 @@ var def: Dictionary = {}
 var cle := ""                 # identifiant stable dans la carte (morceau:rang), "" si posé par le joueur
 var carte: Node = null
 var sprite: AnimatedSprite2D = null
+var _vue := ""                # vue d'un humain de la carte : « face », « dos » ou profil
 var usages := 0
 var epuise := false
 var repousse_restante := 0.0
@@ -336,7 +337,7 @@ func _bouger(delta: float) -> void:
 		if dir == Vector2.ZERO:
 			dir = Vector2.RIGHT
 		_contourner(dir, v_fuite * delta)
-		_animer("fuite", dir.x)
+		_animer("fuite", dir)
 		if troupeau.is_empty() and cr.has("terrier") and h and position.distance_to(h.position) > float(cr.get("fuite_px", 40)) * 1.3 \
 				and _rng.randf() < delta * 0.6:
 			_peur = "cache"
@@ -352,7 +353,7 @@ func _bouger(delta: float) -> void:
 	if not cu.is_empty() and h != null and position.distance_to(h.position) < float(cu.get("arret_px", 60)):
 		if not troupeau.is_empty():
 			troupeau["cible"] = troupeau["centre"]
-		_animer("idle", h.position.x - position.x)
+		_animer("idle", h.position - position)
 		return
 	var v := float(c.get("vitesse_px_s", 15))
 	if not troupeau.is_empty():
@@ -360,7 +361,7 @@ func _bouger(delta: float) -> void:
 		return
 	_pause -= delta
 	if _pause > 0.0:
-		_animer("idle", 0.0)
+		_animer("idle", Vector2.ZERO)
 		return
 	var vers := _cible - position
 	if vers.length() < 2.0:
@@ -370,7 +371,7 @@ func _bouger(delta: float) -> void:
 		return
 	var dd := _contourner(vers.normalized(), minf(v * delta, vers.length()))
 	if dd != Vector2.ZERO:
-		_animer("marche", dd.x)
+		_animer("marche", dd)
 	else:
 		_cible = position
 
@@ -411,17 +412,17 @@ func _suivre_troupeau(c: Dictionary, v: float, delta: float) -> void:
 	var vers := but - position
 	_retard = vers.length()
 	if vers.length() < 2.0:
-		_animer("idle", 0.0)
+		_animer("idle", Vector2.ZERO)
 		return
 	# une bête distancée trotte pour rejoindre les autres
 	var allure := v * (1.8 if _retard > ecart * 2.0 else 1.0)
 	var d := _contourner(vers.normalized(), minf(allure * delta, vers.length()))
 	if d != Vector2.ZERO:
-		_animer("marche", d.x)
+		_animer("marche", d)
 	else:
 		# bloquée (arbre, eau) : elle prend une autre place dans la harde
 		_decalage = _decalage.rotated(_rng.randf_range(0.8, 2.4)) * 0.8
-		_animer("idle", 0.0)
+		_animer("idle", Vector2.ZERO)
 
 
 ## Après une fuite, la harde se reforme là où ses membres se sont arrêtés (si c'est encore leur
@@ -497,15 +498,19 @@ func _desynchroniser() -> void:
 	sprite.speed_scale = _rng.randf_range(float(ec[0]), float(ec[1]))
 
 
-func _animer(anim: String, dx: float) -> void:
+## d : sens du déplacement ou du regard (nul : on garde le sens). Un humain dont la déclaration a
+## des « directions » se montre de face ou de dos (voir FabriqueSprites.vue).
+func _animer(anim: String, d: Vector2) -> void:
 	if not sprite.sprite_frames.has_animation(anim):
 		anim = "marche" if anim == "fuite" and sprite.sprite_frames.has_animation("marche") else sprite.sprite_frames.get_animation_names()[0]
+	_vue = FabriqueSprites.vue(d, _vue)
+	anim = FabriqueSprites.nom(sprite, anim, _vue)
 	if sprite.animation != anim:
 		sprite.play(anim)
 		_desynchroniser()
-	if absf(dx) > 0.1:
+	if absf(d.x) > 0.1:
 		# les feuilles des bêtes regardent vers la droite
-		sprite.flip_h = dx < 0.0
+		sprite.flip_h = d.x < 0.0
 
 
 # ------------------------------------------------------------------ poissons

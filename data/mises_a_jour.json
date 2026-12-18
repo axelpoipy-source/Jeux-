@@ -2,6 +2,15 @@
   "note": "Notes de mises à jour montrées dans le petit onglet discret (rouleau de peau). La plus récente EN PREMIER. Une entrée par publication : id unique (date + lettre), date lisible, notes courtes pour un joueur (une phrase, sans jargon), chacune avec une icône (chemin sous assets/, 20x20 px fins conseillé). Marche à suivre : CLAUDE.md, section « Notes de mises à jour ».",
   "mises_a_jour": [
     {
+      "id": "2026-12-18j",
+      "date": "18 décembre, midi",
+      "notes": [
+        {"icone": "ui/tribu.png", "texte": "Ton personnage se montre de dos quand il monte et de face quand il descend, à la marche comme à la course."},
+        {"icone": "ui/ressources/bois.png", "texte": "Il se tourne vers ce qu'il touche : il abat, cueille ou boit de face ou de dos selon où se trouve l'objet."},
+        {"icone": "ui/icone_camp.png", "texte": "Les villageois, les enfants et les nomades ont aussi leurs vues de face et de dos, dans chaque tenue."}
+      ]
+    },
+    {
       "id": "2026-12-18i",
       "date": "18 décembre, fin de matinée",
       "notes": [
