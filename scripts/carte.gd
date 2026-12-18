@@ -40,6 +40,7 @@ func construire(graine: int) -> void:
 	objets = Node2D.new()
 	objets.y_sort_enabled = true
 	add_child(objets)
+	objets.child_entered_tree.connect(func(n: Node): _pieds_dans_l_eau.call_deferred(n))
 	_eau_douce = _objet_virtuel("point_eau")
 	_eau_salee = _objet_virtuel("eau_mer")
 
@@ -398,6 +399,23 @@ func depuis_dict(d: Dictionary) -> void:
 
 
 ## Éclat de lumière sur l'eau : deux petits traits qui scintillent tour à tour.
+## Tout ce qui marche (membres de la tribu, nomades, bêtes au sol) s'enfonce jusqu'aux genoux
+## quand il passe une rivière à gué (scripts/dans_l_eau.gd).
+func _pieds_dans_l_eau(n: Node) -> void:
+	if not is_instance_valid(n) or not ("sprite" in n) or n.has_node("DansLEau"):
+		return
+	var marche := "membre_id" in n
+	if "def" in n:
+		var c: Dictionary = n.def.get("comportement", {})
+		marche = not c.is_empty() and not c.has("voler")
+	if not marche:
+		return
+	var d := Node2D.new()
+	d.set_script(load("res://scripts/dans_l_eau.gd"))
+	d.name = "DansLEau"
+	n.add_child(d)
+
+
 class Reflet extends Node2D:
 	var phase := 0.0
 	var _t := 0.0
