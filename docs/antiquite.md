@@ -16,8 +16,14 @@ Suite du « Pont vers l'Antiquité » (`docs/arbre-prehistoire.md`). Ordre réel
 | `commerce_etain` | Commerce de l'étain | 4 500 | Âge du bronze | roue, écriture | marchands rencontrés | 3 échanges ; bâtir un comptoir | échanges avec les caravanes ; comptoir au camp |
 | `voile` | Voile (Égypte, Mésopotamie) | 5 200 | Âge du bronze | pirogue, tissage, bronze | bord de mer ou de lac | tisser une voile | voile au sac : on navigue 1,7 fois plus vite (`navigation.voile`) |
 | `orfevrerie` | Orfèvrerie (Varna, Ur) | 4 600 | Âge du bronze | bronze, parure | pépite d'or extraite (falaise de quartz aurifère, rare) | marteler un torque | bijoux d'or, très prisés des marchands |
+| `argent` | Argent (coupellation) | 5 000 | Âge du bronze | bronze | galène extraite (falaise de calcaire) | coupeller 2 fois au four de fondeur (galène, os, bois) | argent, échangé aux marchands |
 | `verre` | Verre (Mésopotamie) | 4 500 | Âge du bronze | bronze, poterie | sable ramassé | fondre 2 fois des perles au four | perles de verre (four de fondeur), monnaie d'échange |
 | `monnaie` | Monnaie (Lydie) | 2 650 | Âge du fer | orfèvrerie, commerce de l'étain | échange conclu | frapper des pièces ; payer en pièces | pièces : les marchands et le comptoir les acceptent |
+| `alphabet` | Alphabet (Phéniciens, Grecs) | 2 800 | **Antiquité classique** | écriture, commerce de l'étain | échange conclu, tablette gravée | écrire 3 tessons (ostraca) | savoirs appris 15 % plus vite ; bandeau « L'Antiquité classique » |
+| `geometrie` | Géométrie (Thalès, Pythagore) | 2 550 | Antiquité classique | alphabet, irrigation | canal creusé, champ semé | tracer 2 plans | chantiers bâtis en 25 % de gestes en moins (`modificateurs.gestes_chantier`) |
+| `beton` | Mortier et béton (Rome) | 2 300 | Antiquité classique | géométrie, poterie | plan tracé, pot cuit | cuire la chaux (four à chaux) ; gâcher du mortier | four à chaux, mortier |
+| `astronomie` | Astronomie (Ératosthène, Hipparque) | 2 250 | Antiquité classique | géométrie | plan tracé, tesson écrit | dresser un cadran solaire | savoirs appris 10 % plus vite ; cadran (+1 état de la tribu par jour) |
+| `aqueduc` | Aqueduc (Rome) | 2 150 | Antiquité classique | béton, irrigation | mortier gâché, eau bue | bâtir un aqueduc | eau potable au camp, +1 état par jour |
 | `fer` | Fer (Hittites, Levant) | 3 200 | **Âge du fer** | bronze | hématite extraite | bas fourneau ; loupe de fer ; hache de fer | outils de fer ; bandeau « L'âge du fer » |
 
 L'âge du fer est une nouvelle époque (`branches.json` « epoques ») : le fer ne s'apprend qu'une fois la moitié
@@ -63,5 +69,5 @@ d'hématite et d'or (quartz veiné), icônes 20 x 20 et ressources au sol de la 
 
 ## À venir (ordre réel)
 
-Argent (coupellation), navire à voile visible sur l'eau, puis
-mathématiques et astronomie grecques, aqueducs et béton romains. Commerce par la mer (pirogue → navire à voile).
+Philosophie et médecine grecques, routes pavées et thermes romains, puis les âges intermédiaires ; pour
+l'instant pas d'habillage propre à l'Antiquité classique (il garde celui de l'âge du fer).

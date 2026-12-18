@@ -624,7 +624,211 @@ def rgb_t(nom):
     return tuple(int(v) for v in rgb(nom)[:3]) + (255,)
 
 
+# ------------------------------------------------------------------ Antiquité classique (Grèce, Rome), en pixels
+CALCAIRE = ["gris_3", "pierre_1", "gris_4", "pierre_2", "gris_5", "ciel_4"]
+TERRE_CUITE = ["terre_1", "terre_2", "terre_3", "terre_4"]
+
+
+def ic_ostracon(t):
+    t.poly([(3, 8), (9, 4), (16, 6), (17, 13), (11, 17), (4, 14)], "terre_3")
+    t.poly([(3, 8), (9, 4), (16, 6), (10, 8)], "terre_4")
+    for (a, b) in (((6, 10), (8, 10)), ((10, 10), (13, 9)), ((6, 13), (10, 13)), ((12, 12), (14, 12))):
+        t.ligne(a, b, "nuit_2")
+
+
+def ic_plan(t):
+    t.poly([(3, 4), (17, 4), (17, 16), (3, 16)], "terre_3")
+    t.poly([(4, 5), (16, 5), (16, 15), (4, 15)], "terre_4")
+    t.ligne((6, 13), (14, 13), "nuit_2")
+    t.ligne((6, 13), (6, 7), "nuit_2")
+    t.ligne((6, 7), (14, 13), "garance_2")
+    t.ligne((9, 6), (15, 8), "terre_1")
+
+
+def ic_chaux(t):
+    t.ellipse(10, 13, 7, 4.5, "gris_4")
+    t.ellipse(10, 11, 5.5, 3.5, "gris_5")
+    t.ellipse(8, 10, 2.5, 1.5, "ciel_4")
+    t.px(14, 13, "gris_3")
+
+
+def ic_mortier(t):
+    t.poly([(3, 12), (17, 12), (15, 17), (5, 17)], "terre_2")
+    t.ellipse(10, 12, 7, 2.5, "gris_4")
+    t.ellipse(9, 11, 4, 1.5, "gris_5")
+    t.ligne((13, 3), (11, 11), "terre_3")
+    t.poly([(10, 10), (14, 9), (13, 12)], "gris_2")
+
+
+def sol_ostracon(g):
+    t, rng = AA.Toile(), np.random.RandomState(g)
+    for i in range(3):
+        cx, cy = 10 + 10 * i + rng.uniform(-2, 2), 16 + rng.uniform(-4, 8)
+        m = AA.galet(t, rng, cx, cy, rng.uniform(6, 8), rng.uniform(4.5, 6), .35, 7, rng.uniform(0, 3))
+        AA.modele(t, m, TERRE_CUITE, g + i, .05)
+        y, x = AA.coords(t)
+        for j in range(2):
+            ly = cy - 1.5 + j * 2.5
+            lettres = m & (np.abs(y - ly) < .35) & (np.abs(x - cx) < 4) & ((np.floor(x * 1.3 + i) % 3) != 0)
+            t.peindre(lettres, "nuit_2")
+    return AA.finir(t, contour="terre_1")
+
+
+def sol_plan(g):
+    t, rng = AA.Toile(), np.random.RandomState(g)
+    tab = AA.poly(t, [(6, 8), (34, 6), (35, 32), (7, 34)])
+    AA.modele(t, tab, TERRE_CUITE, g, .04)
+    y, x = AA.coords(t)
+    traits = (np.abs(y - 28) < .4) & (x > 11) & (x < 30) | (np.abs(x - 11) < .4) & (y > 12) & (y < 28)
+    diag = np.abs((y - 28) + (x - 11) * 16 / 19) < .45
+    t.peindre(tab & traits, "nuit_2")
+    t.peindre(tab & diag & (x > 11) & (x < 30) & (y > 12), "garance_2")
+    corde = AA.trait(t, [(30, 10), (24, 14), (31, 18)], 1)
+    t.peindre(corde, "sable_2")
+    for k in range(4):
+        t.peindre(AA.ellipse(t, 30 - k * 2, 10 + k * 1.2, .7, .7) & corde.any(), "terre_1")
+    return AA.finir(t, contour="terre_1")
+
+
+def sol_chaux(g):
+    t, rng = AA.Toile(), np.random.RandomState(g)
+    tas = AA.galet(t, rng, 20, 24, 12, 8, .15, 13)
+    AA.modele(t, tas, CALCAIRE, g, .1)
+    for _ in range(4):
+        m = AA.galet(t, rng, rng.uniform(10, 30), rng.uniform(18, 30), rng.uniform(2, 3.5), rng.uniform(1.5, 2.5), .3, 7)
+        AA.modele(t, m, CALCAIRE[1:], g + 3, .05)
+    return AA.finir(t, contour="gris_2")
+
+
+def sol_mortier(g):
+    t, rng = AA.Toile(), np.random.RandomState(g)
+    auge = AA.poly(t, [(5, 16), (35, 16), (32, 32), (8, 32)])
+    AA.modele(t, auge, AA.BOIS, g, .05)
+    pate = AA.ellipse(t, 20, 17, 14, 4)
+    AA.modele(t, pate, ["gris_3", "gris_4", "gris_5", "pierre_2"], g, .12)
+    truelle = AA.poly(t, [(24, 13), (32, 11), (30, 16)])
+    t.peindre(truelle, "gris_2")
+    t.peindre(AA.trait(t, [(31, 12), (36, 6)], 1.2), "terre_3")
+    return AA.finir(t, contour="terre_1")
+
+
+ICONES_SUITE.update({"ostracon": ic_ostracon, "plan_geometre": ic_plan, "chaux": ic_chaux, "mortier": ic_mortier})
+AU_SOL_SUITE.update({"ostracon": sol_ostracon, "plan_geometre": sol_plan, "chaux": sol_chaux, "mortier": sol_mortier})
+
+
+def cadran_solaire():
+    """Cadran solaire grec : colonne de calcaire, demi-coupe creusée (hémicycle) aux lignes d'heures
+    gravées, gnomon de bronze ; vu en 3/4."""
+    t = AA.Toile(44, 52, 1)      # un pixel par unité de dessin : la feuille fait 44 x 52 px fins
+    base = AA.poly(t, [(5, 44), (17, 44), (17, 48), (5, 48)]) | AA.ellipse(t, 11, 48, 7, 2)
+    AA.modele(t, base, CALCAIRE, 4, .08)
+    fut = AA.poly(t, [(7, 22), (15, 22), (15, 45), (7, 45)])
+    AA.modele(t, fut, CALCAIRE, 5, .06)
+    y, x = AA.coords(t)
+    t.peindre(fut & (np.floor(x) % 3 == 0) & (x > 7.5) & (x < 14.5), "gris_3")          # cannelures
+    chap = AA.poly(t, [(4, 18), (18, 18), (18, 23), (4, 23)])
+    AA.modele(t, chap, CALCAIRE, 6, .05)
+    coupe = AA.ellipse(t, 11, 15, 9, 5) & (y > 12)
+    AA.modele(t, coupe | AA.poly(t, [(2, 12), (20, 12), (20, 15), (2, 15)]), CALCAIRE, 7, .05)
+    creux = AA.ellipse(t, 11, 13, 7.5, 3.2)
+    t.peindre(creux, "gris_3")
+    t.peindre(creux & (y < 12.5), "roche_ombre")
+    for a in np.linspace(.25, 2.9, 7):
+        l = AA.trait(t, [(11, 14.5), (11 + 7 * math.cos(a), 14.5 - 3 * math.sin(a))], 1)
+        t.peindre(l & creux, "pierre_1")
+    t.peindre(AA.trait(t, [(11, 13.5), (17, 7)], 1), "bronze_3")
+    t.peindre(AA.trait(t, [(12, 13.5), (17.5, 8)], 1) & ~AA.trait(t, [(11, 13.5), (17, 7)], 1), "bronze_5")
+    ombre = AA.trait(t, [(11, 14.5), (6, 15.5)], 1)
+    t.peindre(ombre & creux, "nuit_2")
+    AA.finir(t, contour="nuit_1", ombre=False)
+    t.a = np.roll(t.a, 11, axis=1)          # dessiné à gauche de la feuille : on le recentre
+    AB.ecrire(t.image(), "sprites/antiquite/cadran_solaire.png")
+
+
+def aqueduc():
+    """Tronçon d'aqueduc romain qui finit dans un bassin au camp : trois arches de calcaire appareillé,
+    canal (specus) couvert de dalles où l'eau brille aux regards, bassin de déversoir."""
+    W, H = 96, 52
+    t = AA.Toile(W * 2, H * 2, 2)
+    y, x = AA.coords(t)
+    # dessus du canal (vu de haut) et face
+    dessus = AA.poly(t, [(2, 6), (74, 6), (76, 12), (4, 12)])
+    face = AA.poly(t, [(4, 12), (76, 12), (76, 48), (4, 48)])
+    arches = vide = np.zeros_like(face)
+    for i in range(3):
+        cx = 15 + i * 24
+        arche = AA.ellipse(t, cx, 27, 8.5, 9) | AA.poly(t, [(cx - 8.5, 27), (cx + 8.5, 27), (cx + 8.5, 49), (cx - 8.5, 49)])
+        arches = arches | arche
+    murs = face & ~arches
+    AA.modele(t, murs, CALCAIRE, 11, .08, relief=.6)
+    # appareil de pierres : assises et joints décalés
+    assise = (np.floor(y / 3.2).astype(int))
+    joint_h = (np.abs(y - assise * 3.2) < .35)
+    joint_v = (np.abs(((x + (assise % 2) * 3) % 6)) < .45)
+    t.peindre(murs & (joint_h | joint_v), "gris_3")
+    # claveaux autour des arches
+    for i in range(3):
+        cx = 15 + i * 24
+        r = np.hypot((x - cx) / 10.5, (y - 27) / 11)
+        anneau = (r < 1) & ~AA.ellipse(t, cx, 27, 8.5, 9) & (y < 27.5)
+        t.peindre(anneau, "pierre_2")
+        ray = anneau & (np.abs(np.sin(np.arctan2(y - 27, x - cx) * 9)) < .25)
+        t.peindre(ray, "gris_3")
+    # intérieur des arches : ombre et sol vu à travers
+    # sous les arches : on voit le pré de l'autre côté, assombri sous la voûte
+    hs = hache(t.h, t.w, 23)
+    voute = arches & face
+    t.peindre(voute, "roche_ombre")
+    t.peindre(voute & (y > 30), "vegetation_1")
+    t.peindre(voute & (y > 30) & (hs < .35), "vegetation_2")
+    t.peindre(voute & (y > 38) & (hs > .7), "vegetation_3")
+    t.peindre(voute & (y > 29) & (y < 31.5) & (hs < .5), "roche_ombre")
+    # pieds des piles : touffes d'herbe qui mangent la base
+    base = face & (y > 46.5) & ~arches
+    t.peindre(base & (hs < .55), "vegetation_2")
+    t.peindre(base & (hs < .2), "vegetation_3")
+    # corniche et dessus du canal
+    corn = AA.poly(t, [(3, 11), (77, 11), (77, 14), (3, 14)])
+    AA.modele(t, corn, CALCAIRE, 12, .04)
+    AA.modele(t, dessus, CALCAIRE, 13, .06)
+    for k in range(10):
+        dal = (np.abs(x - (6 + k * 7.2)) < .4) & dessus
+        t.peindre(dal, "gris_3")
+    regard = AA.poly(t, [(36, 7.5), (44, 7.5), (44.6, 10.5), (36.6, 10.5)])
+    t.peindre(regard, "eau_1")
+    t.peindre(regard & (y < 8.6), "eau_2")
+    # bassin de déversoir au bout, l'eau coule dedans
+    bas_b = AA.poly(t, [(74, 34), (94, 34), (94, 48), (74, 48)])
+    AA.modele(t, bas_b, CALCAIRE, 14, .05)
+    t.peindre(bas_b & (np.abs(x - 84) < 9) & (y > 34) & (y < 36.2), "gris_3")
+    eau = AA.ellipse(t, 84, 35, 9, 2.6)
+    t.peindre(eau, "eau_1")
+    t.peindre(eau & (np.hypot(x - 81, (y - 34.5) * 2) < 2), "ciel_4")
+    chute = AA.poly(t, [(76, 13), (79, 13), (80, 35), (77, 35)])
+    t.peindre(chute, "eau_2")
+    t.peindre(chute & (np.floor(y * 1.5) % 3 == 0), "ciel_4")
+    t.peindre(AA.poly(t, [(75, 12), (80, 12), (80, 14), (75, 14)]), "gris_4")
+    AA.finir(t, contour="nuit_1", ombre=False)
+    AB.ecrire(t.image(), "sprites/antiquite/aqueduc.png")
+
+
+CHAUX = {"terre_1": "gris_2", "terre_2": "gris_3", "terre_3": "gris_4", "terre_4": "gris_5", "sable_2": "ciel_4"}
+
+
+def four_a_chaux():
+    """Four à chaux : le four de potier repeint en pierre calcaire blanchie par la chaux."""
+    img = Image.open(os.path.join(RACINE, "assets/sprites/camp/four_potier.png"))
+    AB.ecrire(repeindre(img, CHAUX), "sprites/antiquite/four_a_chaux.png")
+
+
+def classique():
+    cadran_solaire()
+    aqueduc()
+    four_a_chaux()
+
+
 def suite():
+    classique()
     cheval_bate()
     flanc_or()
     flanc_argent()

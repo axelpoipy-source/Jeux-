@@ -161,8 +161,10 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 - Le héros choisit son échange dans une fenêtre ; un villageois au comptoir prend la première offre possible.
 - Le canal d'irrigation n'a pas à être relié à la rivière ni au champ : c'est le savoir maîtrisé qui double la
   récolte de tous les champs.
-- La voile n'est pas dessinée sur l'embarcation : elle ne fait qu'accélérer la navigation quand elle est au sac.
-- L'argent (coupellation) n'est pas encore là : seul l'or est extrait et travaillé.
+- Les convois de marchands (marchand + chevaux de bât) errent autour de leur lieu de départ : ils ne vont pas
+  d'une ville à l'autre. Le cheval de bât est le cheval sauvage repeint et bâté, de profil seulement.
+- L'aqueduc est un bâtiment du camp : il n'a pas à être relié à une source sur la carte.
+- L'Antiquité classique garde l'habillage d'interface de l'âge du fer.
 
 ## Version Android (18/12)
 - L'APK de test est fait sans Gradle (modèle Android précompilé de Godot) : il vise l'API 35 et ne peut pas devenir un AAB pour le Play Store. Il faudra l'export Gradle avec le vrai SDK Android (voir `docs/android.md`).

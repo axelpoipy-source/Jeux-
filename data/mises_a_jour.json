@@ -2,6 +2,16 @@
   "note": "Notes de mises à jour montrées dans le petit onglet discret (rouleau de peau). La plus récente EN PREMIER. Une entrée par publication : id unique (date + lettre), date lisible, notes courtes pour un joueur (une phrase, sans jargon), chacune avec une icône (chemin sous assets/, 20x20 px fins conseillé). Marche à suivre : CLAUDE.md, section « Notes de mises à jour ».",
   "mises_a_jour": [
     {
+      "id": "2026-12-18zd",
+      "date": "18 décembre, nuit",
+      "notes": [
+        {"icone": "ui/ressources/ostracon.png", "texte": "L'Antiquité classique s'ouvre : écris sur des tessons, trace des plans, bâtis plus vite grâce à la géométrie."},
+        {"icone": "ui/ressources/mortier.png", "texte": "Cuis la chaux, gâche le mortier et dresse un aqueduc : l'eau propre coule jusqu'au camp."},
+        {"icone": "ui/ressources/argent.png", "texte": "Des falaises de calcaire cachent la galène : coupelle-la au four pour en tirer de l'argent."},
+        {"icone": "ui/ressources/voile.png", "texte": "Ta voile se hisse sur le bateau, et des marchands voyagent avec leurs chevaux de bât."}
+      ]
+    },
+    {
       "id": "2026-12-18zc",
       "date": "18 décembre, soir",
       "notes": [

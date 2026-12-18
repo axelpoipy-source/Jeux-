@@ -9,6 +9,7 @@ var _n := 0
 var _args: PackedStringArray
 var _dossier := "user://"
 var _car: Node = null
+var _h := Vector2.ZERO
 
 
 func _initialize() -> void:
@@ -73,6 +74,7 @@ func _process(_delta: float) -> bool:
 			if t.epoque(x["id"]) < t.epoque("bronze"):
 				t.etats[x["id"]]["etat"] = "maitrisee"
 		var h: Vector2 = _clairiere(k, _partie.humain.position)
+		_h = h
 		_partie.humain.position = h
 		k.suivre(h, true)
 		_partie._cadrer()
@@ -142,6 +144,26 @@ func _process(_delta: float) -> bool:
 	if _n == 830:
 		_photo("fer_sac.png")
 		_partie.hud.fermer_panneau()
+		# Antiquité classique : aqueduc, cadran solaire, four à chaux dans une autre clairière
+		var h2: Vector2 = _h
+		for o in k.places:
+			if is_instance_valid(o):
+				o.visible = false
+		for o in k._tous():
+			if is_instance_valid(o) and "def" in o and str(o.def.get("categorie", "")) == "caravane":
+				o.visible = false
+		_partie.humain.position = h2
+		k.suivre(h2, true)
+		_partie._cadrer()
+		k.placer_objet("aqueduc", _libre(k, h2 + Vector2(-20, -40), 50.0))
+		k.placer_objet("cadran_solaire", _libre(k, h2 + Vector2(70, 10), 14.0))
+		k.placer_objet("four_a_chaux", _libre(k, h2 + Vector2(-80, 40), 20.0))
+		e.ajouter({"ostracon": 3, "plan_geometre": 1, "chaux": 2, "mortier": 2})
+		for o in k._tous():
+			if is_instance_valid(o) and "def" in o and not (o in k.places) and o.position.distance_to(h2) < 190.0:
+				o.visible = false
+	if _n == 880:
+		_photo("classique_camp.png")
 		# sur l'eau, la voile hissée sur la pirogue
 		e.ajouter({"pirogue": 1, "radeau": 1, "pagaie": 1, "voile": 1})
 		var h0: Vector2 = _partie.humain.position
@@ -153,9 +175,9 @@ func _process(_delta: float) -> bool:
 				k.suivre(q, true)
 				_partie._cadrer()
 				break
-	if _n == 900:
+	if _n == 940:
 		_partie.humain.position += Vector2(1, 0)
-	if _n == 960:
+	if _n == 1000:
 		_photo("voile_pirogue.png")
 		return true
 	return false

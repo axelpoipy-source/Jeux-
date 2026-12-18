@@ -1828,6 +1828,114 @@
         "trace": "front_taille"
       },
       "commentaire": "Filon de galène (plomb argentifère) dans le calcaire : on en tire l'argent par coupellation. On ne le remarque qu'une fois le bronze maîtrisé."
+    },
+    {
+      "id": "cadran_solaire",
+      "nom": "cadran solaire",
+      "plan": "jeu",
+      "categorie": "camp",
+      "sprite": {
+        "feuille": "sprites/antiquite/cadran_solaire.png",
+        "cadre": [
+          22,
+          26
+        ],
+        "animations": {
+          "statique": {
+            "ligne": 0,
+            "frames": 1,
+            "fps": 1
+          }
+        }
+      },
+      "portee_action_px": 6,
+      "camp": {
+        "bonus_etat_jour": 1,
+        "note": "On sait l'heure et le jour de l'année : semailles et récoltes tombent juste."
+      },
+      "action": "examiner",
+      "libelle_action": "Lire l'ombre du gnomon",
+      "duree_usage": 1.0,
+      "description": "Une pierre creusée en demi-coupe, lignes gravées, et la pointe de bronze du gnomon : l'ombre dit l'heure, sa longueur à midi dit la saison."
+    },
+    {
+      "id": "aqueduc",
+      "nom": "aqueduc",
+      "plan": "jeu",
+      "categorie": "camp",
+      "sprite": {
+        "feuille": "sprites/antiquite/aqueduc.png",
+        "cadre": [
+          96,
+          52
+        ],
+        "animations": {
+          "statique": {
+            "ligne": 0,
+            "frames": 1,
+            "fps": 1
+          }
+        }
+      },
+      "portee_action_px": 8,
+      "camp": {
+        "eau_potable": true,
+        "bonus_etat_jour": 1,
+        "note": "L'eau d'une source lointaine coule jusqu'au camp : de l'eau propre pour tous, chaque jour."
+      },
+      "action": "boire",
+      "libelle_action": "Boire au bassin de l'aqueduc",
+      "duree_usage": 1.5,
+      "effet_besoins": {
+        "eau": 50
+      },
+      "evenement": "eau_bue"
+    },
+    {
+      "id": "four_a_chaux",
+      "nom": "four à chaux",
+      "plan": "jeu",
+      "categorie": "camp",
+      "sprite": {
+        "feuille": "sprites/antiquite/four_a_chaux.png",
+        "cadre": [
+          36,
+          32
+        ],
+        "animations": {
+          "statique": {
+            "ligne": 0,
+            "frames": 1,
+            "fps": 1
+          }
+        }
+      },
+      "portee_action_px": 6,
+      "action": "travailler",
+      "libelle_action": "Cuire de la chaux",
+      "duree_usage": 5.0,
+      "lumiere": {
+        "couleur": "feu_2",
+        "rayon_px": 50,
+        "energie": 0.6,
+        "scintillement": 0.1
+      },
+      "camp": {
+        "tache": "artisan",
+        "transformations": [
+          {
+            "entree": {
+              "pierre": 3,
+              "bois": 3
+            },
+            "sortie": {
+              "chaux": 2
+            },
+            "evenement": "chaux_cuite",
+            "note": "Le calcaire cuit perd son gaz carbonique et devient chaux vive."
+          }
+        ]
+      }
     }
   ]
 }

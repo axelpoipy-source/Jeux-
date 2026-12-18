@@ -352,7 +352,7 @@
       "id": "argent",
       "nom": "Argent (coupellation)",
       "age": "antiquite",
-      "branche": "metallurgie",
+      "branche": "feu",
       "etats": [
         "cachee",
         "eclairee",
@@ -544,6 +544,248 @@
       },
       "fiche_savoir": "fiches/monnaie.md",
       "il_y_a_ans": 2650
+    },
+    {
+      "id": "alphabet",
+      "nom": "Alphabet (Phéniciens, Grecs)",
+      "age": "antiquite",
+      "branche": "art",
+      "etats": [
+        "cachee",
+        "eclairee",
+        "en_apprentissage",
+        "maitrisee"
+      ],
+      "eclairee_par": [
+        "echange_conclu",
+        "tablette_gravee"
+      ],
+      "eclairee_si_prerequis": true,
+      "message_eclairement": "Les marchands notent leurs comptes avec une vingtaine de signes seulement, un par son de la voix. N'importe qui pourrait apprendre à lire.",
+      "prerequis": [
+        "ecriture",
+        "commerce_etain"
+      ],
+      "apprentissage": {
+        "cout": {
+          "tablette_argile": 2,
+          "pot": 1
+        },
+        "temps_chercheur": 170,
+        "objectifs": [
+          {
+            "id": "ostracon_ecrit",
+            "libelle": "Écrire sur des tessons de poterie",
+            "evenement": "ostracon_ecrit",
+            "quantite": 3
+          }
+        ]
+      },
+      "effets": {
+        "debloque": [
+          "ecrire_ostracon"
+        ],
+        "modificateurs": {
+          "temps_apprentissage": 0.85
+        }
+      },
+      "fiche_savoir": "fiches/alphabet.md",
+      "il_y_a_ans": 2800,
+      "celebration": {
+        "titre": "L'Antiquité classique",
+        "texte": "Une vingtaine de lettres suffisent à tout écrire : le temps des cités grecques et de Rome commence.",
+        "icone": "ui/ressources/ostracon.png"
+      }
+    },
+    {
+      "id": "geometrie",
+      "nom": "Géométrie (Thalès, Pythagore)",
+      "age": "antiquite",
+      "branche": "agriculture",
+      "etats": [
+        "cachee",
+        "eclairee",
+        "en_apprentissage",
+        "maitrisee"
+      ],
+      "eclairee_par": [
+        "canal_creuse",
+        "champ_construit"
+      ],
+      "eclairee_si_prerequis": true,
+      "message_eclairement": "Après la crue, il faut retracer les champs : une corde à douze nœuds tendue en triangle donne toujours un angle droit.",
+      "prerequis": [
+        "alphabet",
+        "irrigation"
+      ],
+      "apprentissage": {
+        "cout": {
+          "cordelette": 3,
+          "ostracon": 1
+        },
+        "temps_chercheur": 180,
+        "objectifs": [
+          {
+            "id": "plan_trace",
+            "libelle": "Tracer un plan de géomètre",
+            "evenement": "plan_trace",
+            "quantite": 2
+          }
+        ]
+      },
+      "effets": {
+        "debloque": [
+          "tracer_plan"
+        ],
+        "modificateurs": {
+          "gestes_chantier": 0.75
+        }
+      },
+      "fiche_savoir": "fiches/geometrie.md",
+      "il_y_a_ans": 2550
+    },
+    {
+      "id": "beton",
+      "nom": "Mortier et béton (Rome)",
+      "age": "antiquite",
+      "branche": "habitat",
+      "etats": [
+        "cachee",
+        "eclairee",
+        "en_apprentissage",
+        "maitrisee"
+      ],
+      "eclairee_par": [
+        "plan_trace",
+        "pot_cuit"
+      ],
+      "eclairee_si_prerequis": true,
+      "message_eclairement": "La pierre calcaire cuite au four se change en chaux ; mêlée au sable et mouillée, elle durcit comme de la roche.",
+      "prerequis": [
+        "geometrie",
+        "poterie"
+      ],
+      "apprentissage": {
+        "cout": {
+          "pierre": 4,
+          "bois": 4
+        },
+        "temps_chercheur": 190,
+        "objectifs": [
+          {
+            "id": "chaux_cuite",
+            "libelle": "Cuire de la chaux au four",
+            "evenement": "chaux_cuite",
+            "quantite": 2
+          },
+          {
+            "id": "mortier_gache",
+            "libelle": "Gâcher du mortier",
+            "evenement": "mortier_gache",
+            "quantite": 2
+          }
+        ]
+      },
+      "effets": {
+        "debloque": [
+          "batir_four_a_chaux",
+          "gacher_mortier"
+        ],
+        "modificateurs": {}
+      },
+      "fiche_savoir": "fiches/beton.md",
+      "il_y_a_ans": 2300
+    },
+    {
+      "id": "astronomie",
+      "nom": "Astronomie (Ératosthène, Hipparque)",
+      "age": "antiquite",
+      "branche": "art",
+      "etats": [
+        "cachee",
+        "eclairee",
+        "en_apprentissage",
+        "maitrisee"
+      ],
+      "eclairee_par": [
+        "plan_trace",
+        "ostracon_ecrit"
+      ],
+      "eclairee_si_prerequis": true,
+      "message_eclairement": "L'ombre du bâton qui sert à tracer les plans raccourcit et s'allonge au fil des saisons : le ciel tient le compte des jours.",
+      "prerequis": [
+        "geometrie"
+      ],
+      "apprentissage": {
+        "cout": {
+          "ostracon": 2,
+          "bois": 2
+        },
+        "temps_chercheur": 180,
+        "objectifs": [
+          {
+            "id": "cadran_construit",
+            "libelle": "Dresser un cadran solaire",
+            "evenement": "cadran_construit",
+            "quantite": 1
+          }
+        ]
+      },
+      "effets": {
+        "debloque": [
+          "batir_cadran_solaire"
+        ],
+        "modificateurs": {
+          "temps_apprentissage": 0.9
+        }
+      },
+      "fiche_savoir": "fiches/astronomie.md",
+      "il_y_a_ans": 2250
+    },
+    {
+      "id": "aqueduc",
+      "nom": "Aqueduc (Rome)",
+      "age": "antiquite",
+      "branche": "habitat",
+      "etats": [
+        "cachee",
+        "eclairee",
+        "en_apprentissage",
+        "maitrisee"
+      ],
+      "eclairee_par": [
+        "mortier_gache",
+        "eau_bue"
+      ],
+      "eclairee_si_prerequis": true,
+      "message_eclairement": "Avec une pente d'un pas sur deux cents, l'eau d'une source lointaine pourrait couler toute seule jusqu'au camp.",
+      "prerequis": [
+        "beton",
+        "irrigation"
+      ],
+      "apprentissage": {
+        "cout": {
+          "mortier": 2,
+          "pierre": 6
+        },
+        "temps_chercheur": 220,
+        "objectifs": [
+          {
+            "id": "aqueduc_construit",
+            "libelle": "Bâtir un aqueduc",
+            "evenement": "aqueduc_construit",
+            "quantite": 1
+          }
+        ]
+      },
+      "effets": {
+        "debloque": [
+          "batir_aqueduc"
+        ],
+        "modificateurs": {}
+      },
+      "fiche_savoir": "fiches/aqueduc.md",
+      "il_y_a_ans": 2150
     }
   ]
 }

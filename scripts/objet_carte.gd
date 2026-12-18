@@ -852,7 +852,7 @@ func _draw() -> void:
 	if not chantier.is_empty() and carte and carte.camp:
 		# avancement du chantier : une barre de cuir sous le bâtiment, et l'icône de ce qu'il deviendra
 		var r: Dictionary = carte.camp.recette(chantier.get("recette", ""))
-		var total := maxi(1, int(r.get("chantier", {}).get("gestes", 1)))
+		var total: int = carte.camp.gestes_chantier(r)
 		var f := float(chantier.get("fait", 0)) / total
 		draw_rect(Rect2(-12, 4, 24, 3), Donnees.couleur("terre_1"))
 		draw_rect(Rect2(-11, 5, round(22 * f), 1), Donnees.couleur("sable_3"))

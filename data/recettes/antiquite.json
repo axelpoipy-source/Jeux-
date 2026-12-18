@@ -294,6 +294,137 @@
         ]
       },
       "evenement": "monnaie_frappee"
+    },
+    {
+      "id": "ecrire_ostracon",
+      "nom": "Écrire sur un tesson",
+      "cout": {
+        "pot": 1
+      },
+      "produit": {
+        "ostracon": 3
+      },
+      "duree": 3.0,
+      "requiert": {
+        "technologie": "alphabet",
+        "etats": [
+          "en_apprentissage",
+          "maitrisee"
+        ]
+      },
+      "evenement": "ostracon_ecrit"
+    },
+    {
+      "id": "tracer_plan",
+      "nom": "Tracer un plan de géomètre",
+      "cout": {
+        "tablette_argile": 1,
+        "cordelette": 1
+      },
+      "produit": {
+        "plan_geometre": 1
+      },
+      "duree": 4.0,
+      "requiert": {
+        "technologie": "geometrie",
+        "etats": [
+          "en_apprentissage",
+          "maitrisee"
+        ]
+      },
+      "evenement": "plan_trace"
+    },
+    {
+      "id": "batir_four_a_chaux",
+      "nom": "Bâtir un four à chaux",
+      "cout": {
+        "pierre": 8,
+        "argile": 4
+      },
+      "place_objet": "four_a_chaux",
+      "camp": true,
+      "camp_seulement": true,
+      "chantier": {
+        "gestes": 6
+      },
+      "requiert": {
+        "technologie": "beton",
+        "etats": [
+          "en_apprentissage",
+          "maitrisee"
+        ]
+      },
+      "evenement": "four_chaux_construit",
+      "unique": true
+    },
+    {
+      "id": "gacher_mortier",
+      "nom": "Gâcher du mortier",
+      "cout": {
+        "chaux": 1,
+        "sable": 2
+      },
+      "produit": {
+        "mortier": 2
+      },
+      "duree": 3.0,
+      "requiert": {
+        "technologie": "beton",
+        "etats": [
+          "en_apprentissage",
+          "maitrisee"
+        ]
+      },
+      "evenement": "mortier_gache"
+    },
+    {
+      "id": "batir_cadran_solaire",
+      "nom": "Dresser un cadran solaire",
+      "cout": {
+        "pierre": 6,
+        "ostracon": 1,
+        "bois": 1
+      },
+      "place_objet": "cadran_solaire",
+      "camp": true,
+      "camp_seulement": true,
+      "chantier": {
+        "gestes": 6
+      },
+      "requiert": {
+        "technologie": "astronomie",
+        "etats": [
+          "en_apprentissage",
+          "maitrisee"
+        ]
+      },
+      "evenement": "cadran_construit",
+      "unique": true
+    },
+    {
+      "id": "batir_aqueduc",
+      "nom": "Bâtir un aqueduc",
+      "cout": {
+        "pierre": 20,
+        "mortier": 6,
+        "bois": 6,
+        "plan_geometre": 1
+      },
+      "place_objet": "aqueduc",
+      "camp": true,
+      "camp_seulement": true,
+      "chantier": {
+        "gestes": 16
+      },
+      "requiert": {
+        "technologie": "aqueduc",
+        "etats": [
+          "en_apprentissage",
+          "maitrisee"
+        ]
+      },
+      "evenement": "aqueduc_construit",
+      "unique": true
     }
   ]
 }
