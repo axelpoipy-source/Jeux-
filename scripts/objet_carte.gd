@@ -298,6 +298,8 @@ func _process(delta: float) -> void:
 			return
 	if def.has("comportement") and not epuise and sprite:
 		_bouger(delta)
+		if carte.effets and not def["comportement"].has("voler"):
+			carte.effets.souffler(self, delta, _largeur, _hauteur_image(), sprite.flip_h)
 	elif def.has("aquatique") and not epuise and sprite:
 		_nager(delta)
 	if sprite:
@@ -349,6 +351,8 @@ func _bouger(delta: float) -> void:
 			dir = Vector2.RIGHT
 		_contourner(dir, v_fuite * delta)
 		_animer("fuite", dir.x)
+		if carte.effets:
+			carte.effets.pas(self, "fuite")
 		if troupeau.is_empty() and cr.has("terrier") and h and position.distance_to(h.position) > float(cr.get("fuite_px", 40)) * 1.3 \
 				and _rng.randf() < delta * 0.6:
 			_peur = "cache"
@@ -508,6 +512,12 @@ func _desynchroniser() -> void:
 	sprite.frame_progress = _rng.randf()
 	var ec: Array = Donnees.carte.get("cadence_animations", [0.75, 1.25])
 	sprite.speed_scale = _rng.randf_range(float(ec[0]), float(ec[1]))
+
+
+## Hauteur de l'image de la bête (unités du monde), pour placer la buée de son souffle.
+func _hauteur_image() -> float:
+	var t: Texture2D = sprite.sprite_frames.get_frame_texture(sprite.animation, 0) if sprite.sprite_frames else null
+	return t.get_size().y if t else 16.0
 
 
 func _animer(anim: String, dx: float) -> void:

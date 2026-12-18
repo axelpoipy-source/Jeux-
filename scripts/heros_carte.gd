@@ -36,6 +36,9 @@ var _tache_dessinee := ""
 var _suit := false                   # marche derrière le meneur (tribu sans feu)
 var _couche := false                 # allongé pour dormir (voir _coucher)
 var _offset_debout := Vector2.ZERO
+var _effet: Dictionary = {}          # effet visuel du geste en cours (data/effets.json)
+var _effet_vers = null
+var _effet_attente := 0.0
 var inaccessibles: Dictionary = {}   # objet -> temps de jeu jusqu'auquel on ne le vise plus (coincé)
 
 
@@ -137,6 +140,9 @@ func geste(duree: float, fin: Callable, vers = null, anim := "action") -> void:
 	_lever()
 	_geste_restant = maxf(0.05, duree)
 	_geste_fin = fin
+	_effet = Effets.du_geste(anim)
+	_effet_vers = vers
+	_effet_attente = float(_effet.get("decalage_s", 0.3))
 	if anim == "dormir" and not sprite.sprite_frames.has_animation("dormir"):
 		_coucher(vers)
 		return
@@ -148,6 +154,36 @@ func geste(duree: float, fin: Callable, vers = null, anim := "action") -> void:
 		anim = "action"
 	sprite.speed_scale = 1.0
 	sprite.play(anim)
+
+
+## La recette en cours a son propre effet (allumer un feu : étincelles du kit d'allumage).
+func effet_recette(id: String) -> void:
+	var e := Effets.du_geste("", id)
+	if not e.is_empty():
+		_effet = e
+		_effet_attente = float(e.get("decalage_s", 0.3))
+
+
+## Particules du geste en cours, à chaque coup, au point travaillé (data/effets.json « gestes »).
+func _effet_du_geste(delta: float) -> void:
+	if _effet.is_empty() or carte == null or carte.effets == null:
+		return
+	_effet_attente -= delta
+	if _effet_attente > 0.0:
+		return
+	_effet_attente += maxf(0.1, float(_effet.get("cadence_s", 0.5)))
+	var p := position
+	if _effet.has("devant_px") or not (_effet_vers is Vector2):
+		p += Vector2(-1.0 if sprite.flip_h else 1.0, 0) * float(_effet.get("devant_px", 6))
+	else:
+		p = (_effet_vers as Vector2).lerp(position, float(_effet.get("vers_acteur", 0.3)))
+	carte.effets.emettre(str(_effet.get("effet", "")), p, p - (_effet_vers if _effet_vers is Vector2 else position))
+
+
+## Taille de l'image du personnage, en unités du monde.
+func _taille() -> Vector2:
+	var t: Texture2D = sprite.sprite_frames.get_frame_texture(sprite.animation, sprite.frame) if sprite.sprite_frames else null
+	return t.get_size() if t else Vector2(16, 26)
 
 
 ## Dormir : sans dessin « allongé » dans sa feuille, le personnage se couche sur le côté, sur le lit
@@ -182,8 +218,11 @@ func _process(delta: float) -> void:
 		_revoir_tenue = 1.0
 		mettre_a_jour_apparence()
 		_maj_icone_tache()
+	if carte and carte.effets and not _couche:
+		carte.effets.souffler(self, delta, _taille().x, _taille().y, sprite.flip_h)
 	if occupe():
 		_geste_restant -= delta
+		_effet_du_geste(delta)
 		if _geste_restant <= 0.0:
 			_geste_restant = 0.0
 			_lever()
@@ -464,6 +503,8 @@ func _marcher(dir: Vector2, delta: float, max_d := INF, allure := 1.0) -> void:
 		anim = "ramer"
 	if sprite.animation != anim:
 		sprite.play(anim)
+	if anim == "course" and carte.effets:
+		carte.effets.pas(self, "course")
 	if anim == "ramer":
 		sprite.speed_scale = 1.0
 		position = p

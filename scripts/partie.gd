@@ -538,6 +538,8 @@ func fabriquer(r: Dictionary) -> void:
 	Etat.retirer(r.get("cout", {}))
 	humain.geste(float(r.get("duree", 1.0)), func(): _terminer_recette(r), NAN,
 		r.get("geste", Donnees.personnage.get("gestes", {}).get("recette", "action")))
+	if humain.has_method("effet_recette"):
+		humain.effet_recette(r["id"])
 
 
 func _terminer_recette(r: Dictionary) -> void:
