@@ -2,6 +2,14 @@
   "note": "Notes de mises à jour montrées dans le petit onglet discret (rouleau de peau). La plus récente EN PREMIER. Une entrée par publication : id unique (date + lettre), date lisible, notes courtes pour un joueur (une phrase, sans jargon), chacune avec une icône (chemin sous assets/, 20x20 px fins conseillé). Marche à suivre : CLAUDE.md, section « Notes de mises à jour ».",
   "mises_a_jour": [
     {
+      "id": "2026-12-18k",
+      "date": "18 décembre, après-midi",
+      "notes": [
+        {"icone": "ui/icone_reglages.png", "texte": "Moins de boutons en haut à droite : vitesse, sauvegarde, commandes et nouveautés sont rangées sous la roue de pierre."},
+        {"icone": "ui/reglages/musique.png", "texte": "Les réglages ont leurs curseurs de volume, prêts pour la musique et les bruits du monde."}
+      ]
+    },
+    {
       "id": "2026-12-18j",
       "date": "18 décembre, midi",
       "notes": [

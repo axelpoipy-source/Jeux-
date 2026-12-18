@@ -87,9 +87,13 @@ tests/           # scripts de validation du seed et des données
 
 ## 9. Notes de mises à jour (onglet discret en jeu)
 
-Le joueur voit un résumé de chaque mise à jour dans un petit rouleau de peau, en haut à droite sous les boutons (pastille verte tant que la dernière n'a pas été lue). **À chaque publication (build web ou zip), le fil qui publie ajoute une entrée** :
+Le joueur voit un résumé de chaque mise à jour sous « Nouveautés », dans le panneau Réglages (roue de pierre en haut à droite ; pastille verte sur la roue tant que la dernière n'a pas été lue). **À chaque publication (build web ou zip), le fil qui publie ajoute une entrée** :
 
 1. Dans `data/mises_a_jour.json`, ajouter une entrée **en tête** de `mises_a_jour` : `id` unique et croissant (`AAAA-MM-JJ` + lettre, ex. `2026-12-18c`), `date` lisible (« 18 décembre, soir »), `notes`.
 2. Chaque note : une phrase courte pour un joueur (≤ 120 signes, tutoiement, effet de jeu, pas de jargon ni de nom de fichier), et une `icone` (chemin sous `assets/`). Réutiliser une icône existante (`ui/icone_camp.png`, `ui/ressources/*.png`…) ; sinon en dessiner une dans `outils/assets_mises_a_jour.py` (20x20 px fins, palette de l'âge) et relancer ce script.
 3. Trois à cinq notes par entrée, les plus visibles d'abord ; ne pas réécrire les anciennes entrées.
 4. Vérifier : `godot --headless --path . -s tests/test_mises_a_jour.gd` (inclus dans `tests/lancer_tests.sh`).
+
+## 10. Réglages et options
+
+En haut à droite, peu de boutons (demande d'Axel) : tout réglage va dans le panneau « Réglages » (roue de pierre, `hud._remplir_menu`), en tuiles d'icônes (`outils/assets_reglages.py`), jamais en nouveau bouton de la barre. Les curseurs de volume sont déclarés dans `data/reglages.json` (id, icône, bus audio, valeur par défaut) ; la valeur du joueur est gardée par `Etat.volume()` / `Etat.regler_volume()` (`user://reglages.json`) et `Etat.appliquer_volumes()` règle les bus qui existent (à rappeler après avoir créé les bus).
