@@ -2,6 +2,24 @@
   "note": "Notes de mises à jour montrées dans le petit onglet discret (rouleau de peau). La plus récente EN PREMIER. Une entrée par publication : id unique (date + lettre), date lisible, notes courtes pour un joueur (une phrase, sans jargon), chacune avec une icône (chemin sous assets/, 20x20 px fins conseillé). Marche à suivre : CLAUDE.md, section « Notes de mises à jour ».",
   "mises_a_jour": [
     {
+      "id": "2026-12-18i",
+      "date": "18 décembre, fin de matinée",
+      "notes": [
+        {
+          "icone": "ui/ressources/amadou.png",
+          "texte": "L'amadou se cueille sur les souches de bouleau mort : c'est lui qui prend l'étincelle."
+        },
+        {
+          "icone": "ui/ressources/kit_allumage.png",
+          "texte": "Pour allumer un feu, il te faut un kit d'allumage au sac (2 silex et de l'amadou) et un allume-feu."
+        },
+        {
+          "icone": "ui/ressources/pierre.png",
+          "texte": "Bloqué par un rocher, ton personnage le contourne au lieu de rester coincé derrière."
+        }
+      ]
+    },
+    {
       "id": "2026-12-18h",
       "date": "18 décembre, après-midi",
       "notes": [
