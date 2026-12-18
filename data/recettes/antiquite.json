@@ -425,6 +425,191 @@
       },
       "evenement": "aqueduc_construit",
       "unique": true
+    },
+    {
+      "id": "preparer_tisane",
+      "nom": "Préparer une tisane",
+      "cout": {
+        "herbes": 2,
+        "ortie": 1,
+        "pot": 1
+      },
+      "produit": {
+        "tisane": 2,
+        "pot": 1
+      },
+      "duree": 4.0,
+      "requiert": {
+        "technologie": "medecine",
+        "etats": [
+          "en_apprentissage",
+          "maitrisee"
+        ]
+      },
+      "evenement": "tisane_preparee"
+    },
+    {
+      "id": "batir_agora",
+      "nom": "Bâtir une agora",
+      "cout": {
+        "pierre": 16,
+        "mortier": 4,
+        "bois": 4
+      },
+      "place_objet": "agora",
+      "camp": true,
+      "camp_seulement": true,
+      "chantier": {
+        "gestes": 12
+      },
+      "requiert": {
+        "technologie": "philosophie",
+        "etats": [
+          "en_apprentissage",
+          "maitrisee"
+        ]
+      },
+      "evenement": "agora_construite",
+      "unique": true
+    },
+    {
+      "id": "batir_voie_pavee",
+      "nom": "Paver une voie",
+      "cout": {
+        "pierre": 14,
+        "sable": 6,
+        "bois": 2
+      },
+      "place_objet": "voie_pavee",
+      "camp": true,
+      "camp_seulement": true,
+      "chantier": {
+        "gestes": 10
+      },
+      "requiert": {
+        "technologie": "voie_pavee",
+        "etats": [
+          "en_apprentissage",
+          "maitrisee"
+        ]
+      },
+      "evenement": "voie_construite",
+      "unique": true
+    },
+    {
+      "id": "batir_thermes",
+      "nom": "Bâtir des thermes",
+      "cout": {
+        "pierre": 20,
+        "mortier": 8,
+        "bois": 10,
+        "pot": 4
+      },
+      "place_objet": "thermes",
+      "camp": true,
+      "camp_seulement": true,
+      "chantier": {
+        "gestes": 18
+      },
+      "requiert": {
+        "technologie": "thermes",
+        "etats": [
+          "en_apprentissage",
+          "maitrisee"
+        ]
+      },
+      "evenement": "thermes_construits",
+      "unique": true
+    },
+    {
+      "id": "batir_moulin_eau",
+      "nom": "Bâtir un moulin à eau",
+      "cout": {
+        "pierre": 12,
+        "bois": 10,
+        "mortier": 2
+      },
+      "place_objet": "moulin_eau",
+      "camp": true,
+      "camp_seulement": true,
+      "pres_d_eau": true,
+      "chantier": {
+        "gestes": 14
+      },
+      "requiert": {
+        "technologie": "moulin_eau",
+        "etats": [
+          "en_apprentissage",
+          "maitrisee"
+        ]
+      },
+      "evenement": "moulin_eau_construit",
+      "unique": true
+    },
+    {
+      "id": "forger_soc",
+      "nom": "Forger un soc de charrue",
+      "cout": {
+        "fer": 2,
+        "bois": 2
+      },
+      "produit": {
+        "soc": 1
+      },
+      "duree": 5.0,
+      "requiert": {
+        "technologie": "charrue_lourde",
+        "etats": [
+          "en_apprentissage",
+          "maitrisee"
+        ]
+      },
+      "evenement": "soc_forge"
+    },
+    {
+      "id": "coudre_collier",
+      "nom": "Coudre un collier d'épaule",
+      "cout": {
+        "cuir": 2,
+        "bois": 1,
+        "fibres": 2
+      },
+      "produit": {
+        "collier_epaule": 1
+      },
+      "duree": 5.0,
+      "requiert": {
+        "technologie": "collier_epaule",
+        "etats": [
+          "en_apprentissage",
+          "maitrisee"
+        ]
+      },
+      "evenement": "collier_cousu"
+    },
+    {
+      "id": "batir_moulin_vent",
+      "nom": "Bâtir un moulin à vent",
+      "cout": {
+        "bois": 16,
+        "pierre": 6,
+        "voile": 2
+      },
+      "place_objet": "moulin_vent",
+      "camp": true,
+      "camp_seulement": true,
+      "chantier": {
+        "gestes": 16
+      },
+      "requiert": {
+        "technologie": "moulin_vent",
+        "etats": [
+          "en_apprentissage",
+          "maitrisee"
+        ]
+      },
+      "evenement": "moulin_vent_construit",
+      "unique": true
     }
   ]
 }

@@ -535,7 +535,12 @@ func vitesse_a(p: Vector2) -> float:
 		var t0: int = sommet(roundi(p.x / case_u), roundi(p.y / case_u))[0]
 		return float(gen.terrains[t0].get("vitesse", 1.0)) * float(vo.get("facteur", 1.0))
 	var t: int = sommet(roundi(p.x / case_u), roundi(p.y / case_u))[0]
-	return float(gen.terrains[t].get("vitesse", 1.0)) * allure_du_temps(biome_a(p))
+	var v := float(gen.terrains[t].get("vitesse", 1.0)) * allure_du_temps(biome_a(p))
+	# voies pavées du camp (bloc camp « vitesse_pres_du_camp ») : plus vite à portée du feu
+	var vc := float(Etat.camp_effets.get("vitesse_pres_du_camp", 1.0))
+	if vc != 1.0 and p.distance_to(Etat.camp_effets.get("centre", Vector2.INF)) < float(Donnees.camp.get("rayon_camp_px", 200)):
+		v *= vc
+	return v
 
 
 ## Trace de pas laissée en p (data/carte/generation.json « traces_pas ») : selon le sol (neige,

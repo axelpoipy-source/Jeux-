@@ -158,6 +158,9 @@ func _process(_delta: float) -> bool:
 		k.placer_objet("aqueduc", _libre(k, h2 + Vector2(-20, -40), 50.0))
 		k.placer_objet("cadran_solaire", _libre(k, h2 + Vector2(70, 10), 14.0))
 		k.placer_objet("four_a_chaux", _libre(k, h2 + Vector2(-80, 40), 20.0))
+		k.placer_objet("voie_pavee", _libre(k, h2 + Vector2(10, 62), 30.0))
+		k.placer_objet("agora", _libre(k, h2 + Vector2(-130, -20), 40.0))
+		k.placer_objet("thermes", _libre(k, h2 + Vector2(140, -40), 44.0))
 		e.ajouter({"ostracon": 3, "plan_geometre": 1, "chaux": 2, "mortier": 2})
 		for o in k._tous():
 			if is_instance_valid(o) and "def" in o and not (o in k.places) and o.position.distance_to(h2) < 190.0:

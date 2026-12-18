@@ -1936,6 +1936,181 @@
           }
         ]
       }
+    },
+    {
+      "id": "agora",
+      "nom": "agora",
+      "plan": "jeu",
+      "categorie": "camp",
+      "sprite": {
+        "feuille": "sprites/antiquite/agora.png",
+        "cadre": [
+          72,
+          44
+        ],
+        "animations": {
+          "statique": {
+            "ligne": 0,
+            "frames": 1,
+            "fps": 1
+          }
+        }
+      },
+      "portee_action_px": 8,
+      "camp": {
+        "bonus_etat_jour": 1,
+        "note": "On s'y retrouve pour débattre, juger et décider ensemble : la tribu se sent mieux."
+      },
+      "action": "examiner",
+      "libelle_action": "Écouter les débats sous le portique",
+      "duree_usage": 1.5,
+      "description": "Un portique de colonnes, des bancs de pierre : on y discute de tout, des récoltes aux étoiles, et l'on décide ensemble."
+    },
+    {
+      "id": "voie_pavee",
+      "nom": "voie pavée",
+      "plan": "sol",
+      "categorie": "camp",
+      "sprite": {
+        "feuille": "sprites/antiquite/voie_pavee.png",
+        "cadre": [
+          80,
+          30
+        ],
+        "animations": {
+          "statique": {
+            "ligne": 0,
+            "frames": 1,
+            "fps": 1
+          }
+        }
+      },
+      "portee_action_px": 6,
+      "camp": {
+        "vitesse_pres_du_camp": 1.3,
+        "note": "Autour du camp, on marche 30 % plus vite sur les dalles."
+      },
+      "action": "examiner",
+      "libelle_action": "Lire la borne milliaire",
+      "duree_usage": 1.0,
+      "description": "Dalles de basalte jointes sur un lit de pierres et de mortier, une borne qui compte les pas : la route ne s'enlise plus."
+    },
+    {
+      "id": "thermes",
+      "nom": "thermes",
+      "plan": "jeu",
+      "categorie": "camp",
+      "sprite": {
+        "feuille": "sprites/antiquite/thermes.png",
+        "cadre": [
+          80,
+          56
+        ],
+        "animations": {
+          "statique": {
+            "ligne": 0,
+            "frames": 1,
+            "fps": 1
+          }
+        }
+      },
+      "portee_action_px": 8,
+      "camp": {
+        "bonus_etat_jour": 2,
+        "note": "Bains chauds chaque jour : propreté et santé pour toute la tribu."
+      },
+      "lumiere": {
+        "couleur": "feu_2",
+        "rayon_px": 40,
+        "energie": 0.4,
+        "scintillement": 0.1
+      },
+      "action": "boire",
+      "libelle_action": "Se baigner aux thermes",
+      "duree_usage": 3.0,
+      "effet_besoins": {
+        "sante": 30,
+        "eau": 20
+      },
+      "evenement": "bain_pris"
+    },
+    {
+      "id": "moulin_eau",
+      "nom": "moulin à eau",
+      "plan": "jeu",
+      "categorie": "camp",
+      "sprite": {
+        "feuille": "sprites/antiquite/moulin_eau.png",
+        "cadre": [
+          56,
+          48
+        ],
+        "animations": {
+          "tourne": {
+            "ligne": 0,
+            "frames": 4,
+            "fps": 4
+          }
+        }
+      },
+      "portee_action_px": 8,
+      "action": "travailler",
+      "libelle_action": "Moudre au moulin",
+      "duree_usage": 3.0,
+      "camp": {
+        "tache": "artisan",
+        "transformations": [
+          {
+            "entree": {
+              "cereales": 4
+            },
+            "sortie": {
+              "farine": 4
+            },
+            "evenement": "farine_moulue_moulin",
+            "note": "La roue mue par le courant tourne la meule : quatre mesures de grain moulues d'un coup."
+          }
+        ]
+      }
+    },
+    {
+      "id": "moulin_vent",
+      "nom": "moulin à vent",
+      "plan": "jeu",
+      "categorie": "camp",
+      "sprite": {
+        "feuille": "sprites/antiquite/moulin_vent.png",
+        "cadre": [
+          56,
+          64
+        ],
+        "animations": {
+          "tourne": {
+            "ligne": 0,
+            "frames": 4,
+            "fps": 3
+          }
+        }
+      },
+      "portee_action_px": 8,
+      "action": "travailler",
+      "libelle_action": "Moudre au moulin à vent",
+      "duree_usage": 3.0,
+      "camp": {
+        "tache": "artisan",
+        "transformations": [
+          {
+            "entree": {
+              "cereales": 4
+            },
+            "sortie": {
+              "farine": 5
+            },
+            "evenement": "farine_moulue_moulin",
+            "note": "Le vent tourne les ailes de toile : la meule moud même loin de toute rivière."
+          }
+        ]
+      }
     }
   ]
 }

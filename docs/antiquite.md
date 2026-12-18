@@ -24,6 +24,10 @@ Suite du « Pont vers l'Antiquité » (`docs/arbre-prehistoire.md`). Ordre réel
 | `beton` | Mortier et béton (Rome) | 2 300 | Antiquité classique | géométrie, poterie | plan tracé, pot cuit | cuire la chaux (four à chaux) ; gâcher du mortier | four à chaux, mortier |
 | `astronomie` | Astronomie (Ératosthène, Hipparque) | 2 250 | Antiquité classique | géométrie | plan tracé, tesson écrit | dresser un cadran solaire | savoirs appris 10 % plus vite ; cadran (+1 état de la tribu par jour) |
 | `aqueduc` | Aqueduc (Rome) | 2 150 | Antiquité classique | béton, irrigation | mortier gâché, eau bue | bâtir un aqueduc | eau potable au camp, +1 état par jour |
+| `philosophie` | Philosophie (Socrate, Aristote) | 2 450 | Antiquité classique | alphabet, géométrie | tesson écrit, plan tracé | bâtir une agora | savoirs appris 10 % plus vite ; agora (+1 état par jour) |
+| `medecine` | Médecine (Hippocrate) | 2 420 | Antiquité classique | alphabet, agriculture | tesson écrit, plan tracé | préparer 3 tisanes | tisanes (eau et santé) |
+| `voie_pavee` | Voies pavées (via Appia) | 2 310 | Antiquité classique | géométrie, roue | charrette bâtie, plan tracé | paver une voie | on marche 30 % plus vite à portée du feu (bloc camp `vitesse_pres_du_camp`) |
+| `thermes` | Thermes (Rome) | 2 100 | Antiquité classique | aqueduc, béton | aqueduc bâti | bâtir des thermes | bain qui soigne ; +2 état par jour |
 | `fer` | Fer (Hittites, Levant) | 3 200 | **Âge du fer** | bronze | hématite extraite | bas fourneau ; loupe de fer ; hache de fer | outils de fer ; bandeau « L'âge du fer » |
 
 L'âge du fer est une nouvelle époque (`branches.json` « epoques ») : le fer ne s'apprend qu'une fois la moitié
@@ -69,5 +73,5 @@ d'hématite et d'or (quartz veiné), icônes 20 x 20 et ressources au sol de la 
 
 ## À venir (ordre réel)
 
-Philosophie et médecine grecques, routes pavées et thermes romains, puis les âges intermédiaires.
+Ingénierie navale (trière, navire marchand), puis les âges intermédiaires.
 L'habillage de l'interface change avec l'alphabet : cadre de marbre, terre cuite, méandre grec (étape « alphabet » de branches.json).
