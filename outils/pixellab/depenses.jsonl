@@ -14,3 +14,7 @@
 {"date": "2026-12-18 18:01", "quoi": "antiquite petits", "cout": 45.0, "solde": 864.0}
 {"date": "2026-12-18 18:01", "quoi": "antiquite caravane", "cout": 85.0, "solde": 779.0}
 {"date": "2026-12-18 18:02", "quoi": "antiquite batiments", "cout": 40.0, "solde": 739.0}
+{"date": "2026-12-18 18:23", "quoi": "aspect cueilli de 91 baies et fruitiers (edit-image-pixen)", "cout": 117.0, "solde": 232.0}
+{"date": "2026-12-18 18:24", "quoi": "nature : 25 lots pro (rochers, buissons, herbes, fleurs, baies, fruitiers, champignons, céréales, légumes, désert, eau, bois mort, coquillages, termitières) : 388 éléments", "cout": 355, "solde": 639}
+{"date": "2026-12-18 18:24", "quoi": "faune : 17 bêtes créées (create-character-v3, gabarits dog/horse/bear/lion, 40-128 px)", "cout": 145, "solde": 494}
+{"date": "2026-12-18 18:24", "quoi": "faune : repos, marche, fuite de profil pour 17 bêtes (51)", "cout": 0.0, "solde": 223.0}

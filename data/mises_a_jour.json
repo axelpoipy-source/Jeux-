@@ -2,6 +2,15 @@
   "note": "Notes de mises à jour montrées dans le petit onglet discret (rouleau de peau). La plus récente EN PREMIER. Une entrée par publication : id unique (date + lettre), date lisible, notes courtes pour un joueur (une phrase, sans jargon), chacune avec une icône (chemin sous assets/, 20x20 px fins conseillé). Marche à suivre : CLAUDE.md, section « Notes de mises à jour ».",
   "mises_a_jour": [
     {
+      "id": "2026-12-18zb",
+      "date": "18 décembre, soir",
+      "notes": [
+        {"icone": "ui/ressources/herbes.png", "texte": "Toute la nature est redessinée : rochers, buissons, herbes, fleurs, cactus, roseaux… avec bien plus de variété."},
+        {"icone": "ui/ressources/baies.png", "texte": "Baies et fruitiers montrent leurs fruits, puis se dépouillent quand tu les cueilles."},
+        {"icone": "ui/ressources/viande_crue.png", "texte": "Les animaux sont redessinés : aurochs, cerfs, chevaux, loups, ours, mammouths…"}
+      ]
+    },
+    {
       "id": "2026-12-18za",
       "date": "18 décembre, soir",
       "notes": [
