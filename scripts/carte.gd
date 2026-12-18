@@ -23,6 +23,7 @@ var places: Array = []                  # objets posés par le joueur (feu, abri
 var camp: Node = null                   # système du campement (scripts/camp.gd), tenu par la partie
 var position_arrivee := Vector2(INF, INF)   # où apparaît la prochaine recrue (nomade rencontré)
 var _a_charger: Array = []
+var _en_attente: Array = []             # [morceau, objet] à poser dans les images qui viennent
 var _eau_douce: Node2D                  # eau où l'on boit (invisible, déplacée au bord voulu)
 var _eau_salee: Node2D
 var _saison := ""
@@ -177,9 +178,12 @@ func suivre(p: Vector2, immediat := false) -> void:
 	for dy in range(-r, r + 1):
 		for dx in range(-r, r + 1):
 			voulus[c + Vector2i(dx, dy)] = true
+	# les morceaux lointains s'oublient un par image (tous d'un coup si immediat)
 	for m in morceaux.keys():
 		if not voulus.has(m):
 			_decharger(m)
+			if not immediat:
+				break
 	_a_charger.clear()
 	for m in voulus:
 		if not morceaux.has(m):
@@ -189,88 +193,130 @@ func suivre(p: Vector2, immediat := false) -> void:
 		while not _a_charger.is_empty():
 			_charger(_a_charger.pop_front())
 	elif not _a_charger.is_empty():
-		# le morceau sous le personnage passe tout de suite, les autres un par image
-		_charger(_a_charger.pop_front())
+		# celui du personnage tout de suite ; les autres un à la fois, une fois le précédent posé
+		# (son sol par rangées et ses objets par lots, quelques millisecondes par image)
+		if _a_charger[0] == c:
+			_charger(_a_charger.pop_front())
+		elif _en_attente.is_empty():
+			_charger(_a_charger.pop_front(), true)
 
 
-func _charger(m: Vector2i) -> void:
+## Charge le morceau m : tout de suite, ou (etale) son sol par rangées et ses objets par petits
+## lots, image après image (_poser_en_attente), pour que la course ne saccade pas.
+func _charger(m: Vector2i, etale := false) -> void:
 	var d := gen.morceau(m.x, m.y)
-	var cote: int = d["cote"]
-	var ter: PackedByteArray = d["terrains"]
 	if _periodes.is_empty():
 		for cq in _calques:
 			_periodes.append(_periode(cq))
-	var sommets := {}       # valeurs des bruits de nappes aux sommets de ce morceau
+	var e := {"donnees": d, "noeuds": [], "solides": [], "troupeaux": {}, "sommets": {}}
+	morceaux[m] = e
+	if etale:
+		# le sol par rangées et les objets par lots, dans les images qui viennent
+		for cj in n:
+			_en_attente.append([m, cj])
+		for o in d["objets"]:
+			_en_attente.append([m, o])
+		return
 	for cj in n:
-		for ci in n:
-			var gi := m.x * n + ci
-			var gj := m.y * n + cj
-			var k := (1 + cj) * cote + (1 + ci)
-			var c := [ter[k], ter[k + 1], ter[k + cote], ter[k + cote + 1]]
-			var bas: int = c.min()
-			var faits := {}
-			for t in c:
-				if faits.has(t):
-					continue
-				faits[t] = true
-				var masque := 15
-				if t != bas:
-					masque = 0
-					for b in 4:
-						if c[b] >= t:
-							masque |= 1 << b
-				var p: int = _periodes[t]
-				_calques[t].set_cell(Vector2i(gi, gj), 0, Vector2i(masque, gen.variante_sol(t, gi, gj, posmod(gi, p) + p * posmod(gj, p))))
-				_poser_nappes(t, gi, gj, c, sommets)
-			# un petit détail sur une part des cases pleines, tiré de la position et de la graine
-			var haut: int = c.max()
-			if bas == haut and _choix_details.has(haut):
-				var dd: Dictionary = _choix_details[haut]
-				var h := hash([gen.graine, gi, gj]) & 0x7fffffff
-				if float(h % 10000) / 10000.0 < dd["densite"]:
-					var ch: Array = dd["choix"][(h / 10000) % dd["choix"].size()]
-					_details.set_cell(Vector2i(gi, gj), ch[0], ch[1])
-	var noeuds: Array = []
-	var solides: Array = []
-	var troupeaux := {}
+		_poser_rang(m, e, cj)
 	for o in d["objets"]:
-		if o["id"] == "_reflet":
-			var rf := Reflet.new()
-			rf.position = o["pos"].round()
-			rf.phase = fposmod(o["pos"].x * 0.37 + o["pos"].y * 0.11, 3.0)
-			objets.add_child(rf)
-			noeuds.append(rf)
-			continue
-		if retires.has(o["cle"]):
-			continue
-		var obj := _creer(o["id"], o["cle"], o["pos"])
-		obj.biome = o.get("biome", "")
-		if o.has("troupeau"):
-			if not troupeaux.has(o["troupeau"]):
-				troupeaux[o["troupeau"]] = {"centre": o["pos"], "cible": o["pos"], "membres": [], "fuite": -1.0,
-					"menace": Vector2.ZERO, "pause": 0.0}
-			obj.troupeau = troupeaux[o["troupeau"]]
-			obj.troupeau["membres"].append(obj)
-		if etats.has(o["cle"]):
-			obj.depuis_dict(etats[o["cle"]])
-		noeuds.append(obj)
-		if obj.rayon_solide > 0.0:
-			solides.append(obj)
-	morceaux[m] = {"donnees": d, "noeuds": noeuds, "solides": solides}
+		_poser(e, o)
+
+
+## Une rangée de cases du sol du morceau m (cj : rangée dans le morceau).
+func _poser_rang(m: Vector2i, e: Dictionary, cj: int) -> void:
+	var d: Dictionary = e["donnees"]
+	var cote: int = d["cote"]
+	var ter: PackedByteArray = d["terrains"]
+	var sommets: Dictionary = e["sommets"]
+	for ci in n:
+		var gi := m.x * n + ci
+		var gj := m.y * n + cj
+		var k := (1 + cj) * cote + (1 + ci)
+		var c := [ter[k], ter[k + 1], ter[k + cote], ter[k + cote + 1]]
+		var bas: int = c.min()
+		var faits := {}
+		for t in c:
+			if faits.has(t):
+				continue
+			faits[t] = true
+			var masque := 15
+			if t != bas:
+				masque = 0
+				for b in 4:
+					if c[b] >= t:
+						masque |= 1 << b
+			var p: int = _periodes[t]
+			_calques[t].set_cell(Vector2i(gi, gj), 0, Vector2i(masque, gen.variante_sol(t, gi, gj, posmod(gi, p) + p * posmod(gj, p))))
+			_poser_nappes(t, gi, gj, c, sommets)
+		# un petit détail sur une part des cases pleines, tiré de la position et de la graine
+		var haut: int = c.max()
+		if bas == haut and _choix_details.has(haut):
+			var dd: Dictionary = _choix_details[haut]
+			var h := hash([gen.graine, gi, gj]) & 0x7fffffff
+			if float(h % 10000) / 10000.0 < dd["densite"]:
+				var ch: Array = dd["choix"][(h / 10000) % dd["choix"].size()]
+				_details.set_cell(Vector2i(gi, gj), ch[0], ch[1])
+
+
+## Objets des morceaux chargés « par lots » : quelques millisecondes par image au plus.
+func _poser_en_attente() -> void:
+	var t0 := Time.get_ticks_usec()
+	var budget := int(float(Donnees.carte.get("chargement_ms_par_image", 3.0)) * 1000.0)
+	while not _en_attente.is_empty() and Time.get_ticks_usec() - t0 < budget:
+		var a: Array = _en_attente.pop_front()
+		if morceaux.has(a[0]):
+			if a[1] is int:
+				_poser_rang(a[0], morceaux[a[0]], a[1])
+			else:
+				_poser(morceaux[a[0]], a[1])
+
+
+func _poser(e: Dictionary, o: Dictionary) -> void:
+	var noeuds: Array = e["noeuds"]
+	var solides: Array = e["solides"]
+	var troupeaux: Dictionary = e["troupeaux"]
+	if o["id"] == "_reflet":
+		var rf := Reflet.new()
+		rf.position = o["pos"].round()
+		rf.phase = fposmod(o["pos"].x * 0.37 + o["pos"].y * 0.11, 3.0)
+		objets.add_child(rf)
+		noeuds.append(rf)
+		return
+	if retires.has(o["cle"]):
+		return
+	var obj := _creer(o["id"], o["cle"], o["pos"])
+	obj.biome = o.get("biome", "")
+	if o.has("troupeau"):
+		if not troupeaux.has(o["troupeau"]):
+			troupeaux[o["troupeau"]] = {"centre": o["pos"], "cible": o["pos"], "membres": [], "fuite": -1.0,
+				"menace": Vector2.ZERO, "pause": 0.0}
+		obj.troupeau = troupeaux[o["troupeau"]]
+		obj.troupeau["membres"].append(obj)
+	if etats.has(o["cle"]):
+		obj.depuis_dict(etats[o["cle"]])
+	noeuds.append(obj)
+	if obj.rayon_solide > 0.0:
+		solides.append(obj)
 
 
 func _decharger(m: Vector2i) -> void:
 	var e: Dictionary = morceaux[m]
+	if not _en_attente.is_empty():
+		_en_attente = _en_attente.filter(func(a): return a[0] != m)
 	for o in e["noeuds"]:
 		if is_instance_valid(o):
 			if o is ObjetCarte and o.cle != "":
 				etats[o.cle] = o.vers_dict()
 			o.queue_free()
-	for cj in n:
-		for ci in n:
-			var cell := Vector2i(m.x * n + ci, m.y * n + cj)
-			for c in _sol:
-				c.erase_cell(cell)
+	# seuls les calques qui ont des cases dans ce morceau (beaucoup de nappes n'en ont aucune)
+	var rect := Rect2i(m * n, Vector2i(n, n))
+	for c in _sol:
+		if not c.get_used_rect().intersects(rect):
+			continue
+		for cj in n:
+			for ci in n:
+				c.erase_cell(Vector2i(m.x * n + ci, m.y * n + cj))
 	morceaux.erase(m)
 
 
@@ -341,6 +387,8 @@ var _pas_reflets := 0.0
 func _process(delta: float) -> void:
 	if heros:
 		suivre(heros.position)
+	if not _en_attente.is_empty():
+		_poser_en_attente()
 	# reflets de l'eau : une seule horloge, quelques fois par seconde
 	_t_reflets += delta
 	_pas_reflets += delta
