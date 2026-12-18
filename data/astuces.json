@@ -565,6 +565,16 @@
       "declencheurs": [
         "echec:boire"
       ]
+    },
+    {
+      "id": "pagaie",
+      "rubrique": "survie",
+      "titre": "La pagaie",
+      "texte": "Un radeau ou une pirogue ne va nulle part sans pagaie. Avec le savoir du radeau, on en taille une dans du bois avec un éclat de pierre ; garde-la dans le sac.",
+      "declencheurs": [
+        "signal:sans_pagaie",
+        "signal:pagaie_taillee"
+      ]
     }
   ]
 }

@@ -34,6 +34,8 @@ var _boire_ici := false              # la marche en cours mène au bord de l'eau
 var _icone_tache: Texture2D = null
 var _tache_dessinee := ""
 var _suit := false                   # marche derrière le meneur (tribu sans feu)
+var _couche := false                 # allongé pour dormir (voir _coucher)
+var _offset_debout := Vector2.ZERO
 var inaccessibles: Dictionary = {}   # objet -> temps de jeu jusqu'auquel on ne le vise plus (coincé)
 
 
@@ -82,7 +84,7 @@ func mettre_a_jour_apparence() -> void:
 		sprite.flip_h = ancien.flip_h
 		ancien.queue_free()
 	add_child(sprite)
-	sprite.play("idle")
+	sprite.play(_nom_repos())
 
 
 func peut_travailler() -> bool:
@@ -117,6 +119,11 @@ func aller_agir(o: Node, en_courant := false) -> void:
 
 
 static func anim_geste(def: Dictionary) -> String:
+	if def.has("minage"):
+		# le geste suit l'outil vraiment tenu (galet percuteur, pic de pierre, pic en bois de cerf)
+		var a: String = Minage.outil().get("anim", "")
+		if a != "":
+			return a
 	var g: Dictionary = Donnees.personnage.get("gestes", {})
 	for c in [def.get("id", ""), def.get("categorie", ""), def.get("action", "")]:
 		if g.has(c):
@@ -127,8 +134,12 @@ static func anim_geste(def: Dictionary) -> String:
 ## Geste de duree secondes ; fin est appelé à la fin. vers : point regardé.
 func geste(duree: float, fin: Callable, vers = null, anim := "action") -> void:
 	annuler()
+	_lever()
 	_geste_restant = maxf(0.05, duree)
 	_geste_fin = fin
+	if anim == "dormir" and not sprite.sprite_frames.has_animation("dormir"):
+		_coucher(vers)
+		return
 	if vers is Vector2 and absf(vers.x - position.x) > 1.0:
 		sprite.flip_h = vers.x < position.x
 	if not sprite.sprite_frames.has_animation(anim):
@@ -137,6 +148,30 @@ func geste(duree: float, fin: Callable, vers = null, anim := "action") -> void:
 		anim = "action"
 	sprite.speed_scale = 1.0
 	sprite.play(anim)
+
+
+## Dormir : sans dessin « allongé » dans sa feuille, le personnage se couche sur le côté, sur le lit
+## (vers) s'il y en a un, sinon là où il est ; il reste immobile jusqu'au réveil.
+func _coucher(vers) -> void:
+	if vers is Vector2:
+		position = vers + Vector2(0, 1)       # un rien devant le lit pour être dessiné par-dessus
+	_couche = true
+	sprite.play(_nom_repos())
+	sprite.speed_scale = 0.0
+	sprite.rotation = -PI / 2.0              # pieds à droite, tête à gauche
+	# décalage dans le repère de l'image tournée : le corps se pose au milieu du lit
+	# (sprite.position appartient au réglage « dans l'eau », on n'y touche pas)
+	_offset_debout = sprite.offset
+	sprite.offset += Vector2(6, 10)
+
+
+func _lever() -> void:
+	if not _couche:
+		return
+	_couche = false
+	sprite.rotation = 0.0
+	sprite.offset = _offset_debout
+	sprite.speed_scale = 1.0
 
 
 func _process(delta: float) -> void:
@@ -151,7 +186,8 @@ func _process(delta: float) -> void:
 		_geste_restant -= delta
 		if _geste_restant <= 0.0:
 			_geste_restant = 0.0
-			sprite.play("idle")
+			_lever()
+			sprite.play(_nom_repos())
 			var f := _geste_fin
 			_geste_fin = Callable()
 			if f.is_valid():
@@ -215,13 +251,13 @@ func _vers_la_cible(delta: float) -> void:
 			if position.distance_to(cible) <= arret:
 				var o := cible_objet
 				annuler()
-				sprite.play("idle")
+				sprite.play(_nom_repos())
 				_agir(o)
 				return
 		var vers := cible - position
 		if vers.length() < 1.5:
 			annuler()
-			sprite.play("idle")
+			sprite.play(_nom_repos())
 			_arrive()
 			return
 		var avant := position
@@ -233,7 +269,7 @@ func _vers_la_cible(delta: float) -> void:
 				_bloque = 0.0
 				var o := cible_objet
 				annuler()
-				sprite.play("idle")
+				sprite.play(_nom_repos())
 				if o and position.distance_to(o.position) <= maxf(portee, o.portee()) + o.rayon_solide + 14.0:
 					_agir(o)
 				elif o == null:
@@ -245,8 +281,8 @@ func _vers_la_cible(delta: float) -> void:
 		else:
 			_bloque = 0.0
 		return
-	if sprite.animation != "idle":
-		sprite.play("idle")
+	if sprite.animation != _nom_repos():
+		sprite.play(_nom_repos())
 
 
 # ------------------------------------------------------------------ vie autonome
@@ -255,7 +291,8 @@ func _agir(o: Node) -> void:
 		partie.agir_sur(o)
 		return
 	# un villageois n'insiste pas en silence : s'il ne peut pas, il cherchera autre chose
-	if not is_instance_valid(o) or not o.est_interactif() or not o.verifier()["ok"] or not peut_travailler():
+	if not is_instance_valid(o) or not o.est_interactif() or not o.verifier()["ok"] \
+			or not (peut_travailler() or o.def.has("effet_besoins")):
 		_liberer()
 		return
 	var id := membre_id
@@ -320,6 +357,16 @@ func _decider() -> void:
 			if Etat.manger(membre_id) != "":
 				geste(1.0, Callable())
 				return
+		if float(m["besoins"].get("sommeil", 100.0)) < float(auto.get("dormir_sous", 25)):
+			var lit := _lit_proche(float(auto.get("chercher_lit_px", 300)))
+			if lit:
+				aller_agir(lit)
+				return
+			var sol: Dictionary = auto.get("dormir_par_terre", {})
+			if not sol.is_empty():
+				var mid := membre_id
+				geste(float(sol.get("duree_s", 6.0)), func(): Etat.appliquer_besoins(sol.get("effet_besoins", {}), mid), null, "dormir")
+				return
 	var f: Node = partie.feu_tribu()
 	var t := tache()
 	if t != "libre" and peut_travailler() and partie.camp:
@@ -363,10 +410,22 @@ func _suivre_meneur(delta: float) -> void:
 	var vers := m.position - position
 	if vers.length() <= ecart:
 		if sprite.animation != "idle":
-			sprite.play("idle")
+			sprite.play(_nom_repos())
 		return
 	court = vers.length() > ecart * 3.0
 	_marcher(vers.normalized(), delta, vers.length() - ecart, float(su.get("vitesse_facteur", 1.2)))
+
+
+## Lit le plus proche (objet posé qui rend du sommeil : lit de feuilles, litière, couche), ou null.
+func _lit_proche(rayon: float) -> Node:
+	var meilleur: Node = null
+	for o in carte.places:
+		if is_instance_valid(o) and o.def.get("effet_besoins", {}).has("sommeil") and o.est_interactif() and not evite(o):
+			var d := position.distance_to(o.position)
+			if d < rayon:
+				rayon = d
+				meilleur = o
+	return meilleur
 
 
 ## L'objet est-il à éviter pour l'instant (on n'a pas pu l'atteindre) ?
@@ -388,16 +447,45 @@ func _marcher(dir: Vector2, delta: float, max_d := INF, allure := 1.0) -> void:
 		p = position + Vector2(signf(dir.x) * pas, 0)
 	elif absf(dir.y) > 0.01 and carte.libre(position + Vector2(0, signf(dir.y) * pas), r, self):
 		p = position + Vector2(0, signf(dir.y) * pas)
+	else:
+		# bloqué de face (rocher dans l'axe) : on tente de contourner en biais, puis de côté
+		for angle in [PI / 4.0, -PI / 4.0, PI / 2.0, -PI / 2.0]:
+			var q := position + dir.rotated(angle) * pas
+			if carte.libre(q, r, self):
+				p = q
+				break
+	if p != voulu and carte.eau_bloque(voulu):
+		# au bord d'une eau qu'on ne passe pas : l'idée d'un pont ou d'une embarcation vient
+		carte.signaler_bord(voulu)
 	if absf(dir.x) > 0.2:
 		sprite.flip_h = dir.x < 0.0
 	var anim := "course" if court and sprite.sprite_frames.has_animation("course") else "marche"
+	if en_bateau() and sprite.sprite_frames.has_animation("ramer"):
+		anim = "ramer"
 	if sprite.animation != anim:
 		sprite.play(anim)
+	if anim == "ramer":
+		sprite.speed_scale = 1.0
+		position = p
+		return
 	var cadence := _course_cadence if anim == "course" else _marche_cadence
 	var fps := _course_fps if anim == "course" else _marche_fps
 	if cadence > 0.0 and delta > 0.0:
 		sprite.speed_scale = clampf(p.distance_to(position) / delta * cadence / fps, 0.25, 2.5)
 	position = p
+
+
+## Vrai quand le personnage navigue (radeau ou pirogue sous lui, voir scripts/dans_l_eau.gd).
+func en_bateau() -> bool:
+	var d := get_node_or_null("DansLEau")
+	return d != null and d.bateau != ""
+
+
+## Pose au repos : debout sur la terre, à genoux la pagaie en main sur l'eau.
+func _nom_repos() -> String:
+	if en_bateau() and sprite.sprite_frames.has_animation("ramer_repos"):
+		return "ramer_repos"
+	return "idle"
 
 
 func rect_clic() -> Rect2:
@@ -411,7 +499,8 @@ func _draw() -> void:
 	for k in 12:
 		var a := TAU * k / 12.0
 		pts.append(Vector2(round(cos(a) * 6.0), round(sin(a) * 2.0) - 0.5))
-	draw_colored_polygon(pts, ombre)
+	if not en_bateau():         # sur l'eau, c'est l'embarcation qui porte l'ombre
+		draw_colored_polygon(pts, ombre)
 	# la tâche confiée, en petit au-dessus de la tête ; un liseré sous celui que l'on dirige
 	if selectionne and partie and partie.humains.size() > 1:
 		var c := Donnees.couleur("sable_3")

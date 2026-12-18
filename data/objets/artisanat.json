@@ -172,7 +172,8 @@
       "libelle_action": "Récolter les épis",
       "duree_usage": 2.0,
       "ressource": {
-        "cereales": 2
+        "engrain_sauvage": 1,
+        "orge_sauvage": 1
       },
       "evenement": "cereales_cueillies",
       "epuisement": {
@@ -236,9 +237,37 @@
       "libelle_action": "Se reposer",
       "duree_usage": 3.0,
       "effet_besoins": {
-        "sante": 15
+        "sante": 15,
+        "sommeil": 60
       },
       "evenement": "repos_pris"
+    },
+    {
+      "id": "lit_feuilles",
+      "nom": "lit de feuilles",
+      "plan": "jeu",
+      "sprite": {
+        "feuille": "sprites/lit_feuilles.png",
+        "cadre": [
+          30,
+          14
+        ],
+        "animations": {
+          "statique": {
+            "ligne": 0,
+            "frames": 1,
+            "fps": 1
+          }
+        }
+      },
+      "action": "dormir",
+      "libelle_action": "Dormir",
+      "duree_usage": 6.0,
+      "effet_besoins": {
+        "sommeil": 100,
+        "sante": 10
+      },
+      "evenement": "sommeil_pris"
     },
     {
       "id": "flute_os",
@@ -291,6 +320,36 @@
         "sante": 8
       },
       "evenement": "statuette_contemplee"
+    },
+    {
+      "id": "souche_amadouvier",
+      "nom": "souche à amadouviers",
+      "plan": "jeu",
+      "sprite": {
+        "feuille": "sprites/souche_amadouvier.png",
+        "cadre": [
+          20,
+          20
+        ],
+        "animations": {
+          "statique": {
+            "ligne": 0,
+            "frames": 1,
+            "fps": 1
+          }
+        }
+      },
+      "action": "cueillir",
+      "libelle_action": "Détacher l'amadou",
+      "duree_usage": 1.5,
+      "ressource": {
+        "amadou": 1
+      },
+      "evenement": "amadou_cueilli",
+      "epuisement": {
+        "apres_usages": 2,
+        "repousse_s": 400
+      }
     }
   ]
 }

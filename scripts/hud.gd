@@ -648,8 +648,8 @@ func _ouvrir(nom: String, arg = null) -> void:
 	_panneau_arg = arg
 	_panneau = PanelContainer.new()
 	_panneau.set_anchors_preset(Control.PRESET_CENTER)
-	# l'atelier (plein écran, cadre de branches) et le livre (couverture ornée) n'ont pas de cadre de cuir
-	if nom in ["fabriquer", "livre"]:
+	# l'atelier et l'arbre (plein écran, cadre de branches) et le livre (couverture ornée) n'ont pas de cadre de cuir
+	if nom in ["fabriquer", "livre"] or (nom == "arbre" and not _habillage_arbre().is_empty()):
 		_panneau.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
 	elif nom == "sac":
 		_panneau.add_theme_stylebox_override("panel", _style_sac())
@@ -709,7 +709,7 @@ func _remplir(arg) -> void:
 	var vp := _taille_ecran()
 	# une fenêtre plus grande que l'écran défile au lieu de déborder (petit écran, fenêtre réduite)
 	var marge := Vector2(8, 8)   # (l'atelier, lui, occupe exactement tout l'écran)
-	if _panneau_nom != "fabriquer" and (_panneau.size.x > vp.x - marge.x or _panneau.size.y > vp.y - marge.y):
+	if not _plein_ecran() and (_panneau.size.x > vp.x - marge.x or _panneau.size.y > vp.y - marge.y):
 		var cadre := _panneau.size - boite.size
 		var defile := ScrollContainer.new()
 		defile.custom_minimum_size = Vector2(minf(boite.size.x, vp.x - marge.x - cadre.x), minf(boite.size.y, vp.y - marge.y - cadre.y))
@@ -722,7 +722,7 @@ func _remplir(arg) -> void:
 		if not is_instance_valid(_panneau):
 			return
 		_panneau.reset_size()
-	if _panneau_nom == "fabriquer":
+	if _plein_ecran():
 		_panneau.position = Vector2.ZERO     # plein écran, collé au coin : rien ne dépasse ni ne manque
 	else:
 		_panneau.position = ((vp - _panneau.size) / 2).round()
@@ -758,12 +758,155 @@ func _bouton(boite: Control, texte: String, action: Callable, actif := true) -> 
 var _onglet_age := "prehistoire"
 
 
+## Les panneaux qui occupent tout l'écran (collés au coin, jamais enveloppés d'un défilement).
+func _plein_ecran() -> bool:
+	return _panneau_nom == "fabriquer" or (_panneau_nom == "arbre" and not _habillage_arbre().is_empty())
+
+
+## Habillage de l'arbre des savoirs : celui du dernier âge ouvert qui en déclare un
+## (data/technologies/branches.json, « ages[].interface »). L'interface change ainsi d'âge en âge.
+func _habillage_arbre() -> Dictionary:
+	var h: Dictionary = {}
+	for a in Donnees.ages:
+		if a.has("interface") and (h.is_empty() or Technologies.age_ouvert(a["id"])):
+			h = a["interface"]
+	return h
+
+
 func _remplir_arbre(boite: Control) -> void:
-	_titre(boite, "Savoirs")
-	# un onglet par âge ; les âges pas encore atteints restent fermés
-	var onglets := HBoxContainer.new()
-	onglets.add_theme_constant_override("separation", 2)
-	boite.add_child(onglets)
+	var h := _habillage_arbre()
+	if h.is_empty():
+		_remplir_arbre_sobre(boite)
+		return
+	# plein écran : terre, peau tendue au milieu, cadre de branches ligaturées
+	var taille := _taille_ecran().ceil()
+	var page := Control.new()
+	page.custom_minimum_size = taille
+	page.size = taille
+	boite.add_child(page)
+	var fond := TextureRect.new()
+	fond.texture = Donnees.texture(h["arbre_fond"])
+	fond.stretch_mode = TextureRect.STRETCH_TILE
+	fond.size = taille
+	fond.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	page.add_child(fond)
+	var peau_r := Rect2(Vector2(14, 30), taille - Vector2(28, 42))
+	var peau := NinePatchRect.new()
+	peau.texture = Donnees.texture(h["arbre_peau"])
+	var m: int = int(h.get("arbre_peau_marge", 20))
+	for c in ["patch_margin_left", "patch_margin_right", "patch_margin_top", "patch_margin_bottom"]:
+		peau.set(c, m)
+	peau.axis_stretch_horizontal = NinePatchRect.AXIS_STRETCH_MODE_TILE
+	peau.axis_stretch_vertical = NinePatchRect.AXIS_STRETCH_MODE_TILE
+	peau.position = peau_r.position
+	peau.size = peau_r.size
+	peau.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	page.add_child(peau)
+	# motifs peints sur la peau, discrets, derrière l'arbre (main négative, animal…)
+	for mo in h.get("arbre_motifs", []):
+		var img := TextureRect.new()
+		img.texture = Donnees.texture(mo["image"])
+		var coin: Vector2 = Vector2(mo.get("coin", [0, 1])[0], mo.get("coin", [0, 1])[1])
+		var marge := Vector2(m, m) * 1.3
+		img.position = (peau_r.position + marge + (peau_r.size - marge * 2 - img.texture.get_size()) * coin).round()
+		img.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		page.add_child(img)
+	var cadre := NinePatchRect.new()
+	cadre.texture = Donnees.texture(h["arbre_cadre"])
+	for c in ["patch_margin_left", "patch_margin_right", "patch_margin_top", "patch_margin_bottom"]:
+		cadre.set(c, 12)
+	cadre.axis_stretch_horizontal = NinePatchRect.AXIS_STRETCH_MODE_TILE_FIT
+	cadre.axis_stretch_vertical = NinePatchRect.AXIS_STRETCH_MODE_TILE_FIT
+	cadre.draw_center = false
+	cadre.size = taille
+	cadre.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	page.add_child(cadre)
+
+	# en haut, sur la terre : l'icône des savoirs puis un onglet par âge (fermés tant qu'inatteints)
+	var haut := HBoxContainer.new()
+	haut.add_theme_constant_override("separation", 3)
+	haut.position = Vector2(14, 9)
+	page.add_child(haut)
+	var icone := TextureRect.new()
+	icone.texture = Donnees.texture("ui/icone_arbre.png")
+	icone.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
+	icone.tooltip_text = "Savoirs"
+	haut.add_child(icone)
+	_onglets_ages(haut)
+	var fermer := Button.new()
+	fermer.icon = Donnees.texture("ui/icone_fermer.png")
+	fermer.tooltip_text = "Fermer"
+	fermer.custom_minimum_size = Vector2(26, 18)
+	fermer.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	fermer.focus_mode = Control.FOCUS_NONE
+	fermer.position = Vector2(taille.x - 40, 7)
+	fermer.pressed.connect(fermer_panneau)
+	page.add_child(fermer)
+
+	# sur la peau : l'arbre, ou un mot quand il n'y a encore rien à peindre
+	var zone := Rect2(peau_r.position + Vector2(m, m) * 0.9, peau_r.size - Vector2(m, m) * 1.8)
+	if not Technologies.age_ouvert(_onglet_age) or Technologies.visibles().is_empty():
+		var l := Label.new()
+		l.text = "?" if not Technologies.age_ouvert(_onglet_age) else "…"
+		l.add_theme_font_size_override("font_size", 32)
+		l.add_theme_color_override("font_color", Donnees.couleur(h.get("esquisse", "gris_3")))
+		l.add_theme_constant_override("shadow_offset_x", 0)
+		l.add_theme_constant_override("shadow_offset_y", 0)
+		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		l.position = zone.position
+		l.size = zone.size
+		for a in Donnees.ages:
+			if a["id"] == _onglet_age and a.has("entree") and not Technologies.age_ouvert(_onglet_age):
+				l.tooltip_text = "%s : s'ouvrira avec %s" % [a["nom"], a["entree"]]
+				l.mouse_filter = Control.MOUSE_FILTER_PASS
+		page.add_child(l)
+		return
+	var defile := ScrollContainer.new()
+	_habiller_defilement(defile, h)
+	defile.position = zone.position
+	defile.size = zone.size
+	page.add_child(defile)
+	var centre := CenterContainer.new()
+	centre.custom_minimum_size = zone.size
+	defile.add_child(centre)
+	var arbre := ScArbre.new()
+	arbre.habillage = h
+	arbre.construire(_onglet_age)
+	arbre.tooltip_text = "Touche un savoir pour le découvrir et lancer la recherche."
+	centre.add_child(arbre)
+	arbre.bulle_touchee.connect(func(id): _ouvrir("savoir", id))
+	# à l'ouverture, la peau défile jusqu'au savoir qui compte maintenant (une fois la mise en page faite)
+	var cible := arbre.point_d_interet()
+	get_tree().create_timer(0.05, true).timeout.connect(func():
+		if is_instance_valid(defile) and is_instance_valid(arbre):
+			var p := arbre.position + cible
+			defile.scroll_vertical = int(p.y - zone.size.y / 2)
+			defile.scroll_horizontal = int(p.x - zone.size.x / 2))
+
+
+## Barres de défilement aux couleurs de la peau : une rainure claire, une lanière de cuir.
+func _habiller_defilement(defile: ScrollContainer, h: Dictionary) -> void:
+	for barre in [defile.get_v_scroll_bar(), defile.get_h_scroll_bar()]:
+		var rainure := StyleBoxFlat.new()
+		rainure.bg_color = Donnees.couleur(h.get("trait_ombre", "terre_2"))
+		rainure.bg_color.a = 0.25
+		rainure.set_corner_radius_all(2)
+		rainure.set_content_margin_all(1)
+		var lan := StyleBoxFlat.new()
+		lan.bg_color = Donnees.couleur(h.get("trait", "roux_4"))
+		lan.set_corner_radius_all(2)
+		var lan_vive := lan.duplicate()
+		lan_vive.bg_color = Donnees.couleur(h.get("ligature", "sable_1"))
+		barre.add_theme_stylebox_override("scroll", rainure)
+		barre.add_theme_stylebox_override("grabber", lan)
+		barre.add_theme_stylebox_override("grabber_highlight", lan_vive)
+		barre.add_theme_stylebox_override("grabber_pressed", lan_vive)
+		barre.custom_minimum_size = Vector2(4, 4)
+
+
+## Onglets des âges, dans le conteneur donné ; toucher un onglet redessine l'arbre de cet âge.
+func _onglets_ages(parent: Control) -> void:
 	for a in Donnees.ages:
 		var b := Button.new()
 		var ouvert := Technologies.age_ouvert(a["id"])
@@ -778,7 +921,17 @@ func _remplir_arbre(boite: Control) -> void:
 			b.modulate = Donnees.couleur("pierre_1")
 		var id: String = a["id"]
 		b.pressed.connect(func(): _onglet_age = id; _remplir(null))
-		onglets.add_child(b)
+		parent.add_child(b)
+
+
+## Arbre sans habillage d'âge : panneau de cuir et bulles sobres.
+func _remplir_arbre_sobre(boite: Control) -> void:
+	_titre(boite, "Savoirs")
+	# un onglet par âge ; les âges pas encore atteints restent fermés
+	var onglets := HBoxContainer.new()
+	onglets.add_theme_constant_override("separation", 2)
+	boite.add_child(onglets)
+	_onglets_ages(onglets)
 	var age: Dictionary = {}
 	for a in Donnees.ages:
 		if a["id"] == _onglet_age:
@@ -1137,6 +1290,10 @@ func _icone_produit(r: Dictionary) -> Texture2D:
 
 ## Icône du lieu requis par une recette (feu, grotte, bâtiment, bord de l'eau), ou null.
 func icone_lieu_texture(r: Dictionary) -> Texture2D:
+	# un outil demandé et absent du sac (kit d'allumage) passe avant le lieu
+	var outil: String = str(r.get("requiert", {}).get("outil", ""))
+	if outil != "" and not Etat.possede({outil: 1}):
+		return Donnees.texture(str(Donnees.ressources.get(outil, {}).get("icone", "")))
 	if r.has("pres_d_eau"):
 		return Donnees.texture("ui/besoin_eau.png")
 	var lieu: String = r.get("remplace", r.get("pres_de", ""))

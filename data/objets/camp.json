@@ -231,7 +231,8 @@
           "baies",
           "fruits",
           "noix",
-          "champignons"
+          "champignons",
+          "legumes"
         ]
       },
       "action": "examiner",
@@ -266,7 +267,8 @@
       "libelle_action": "Se reposer dans la hutte",
       "duree_usage": 3.0,
       "effet_besoins": {
-        "sante": 6
+        "sante": 6,
+        "sommeil": 60
       },
       "evenement": "repos_pris"
     },
@@ -300,7 +302,8 @@
       "libelle_action": "Se reposer au chaud",
       "duree_usage": 3.0,
       "effet_besoins": {
-        "sante": 10
+        "sante": 10,
+        "sommeil": 80
       },
       "evenement": "repos_pris"
     },
@@ -331,6 +334,35 @@
       "libelle_action": "Contempler les peintures",
       "duree_usage": 2.0,
       "evenement": "objet_d_art"
+    },
+    {
+      "id": "tumulus",
+      "nom": "tumulus",
+      "plan": "jeu",
+      "categorie": "camp",
+      "sprite": {
+        "feuille": "sprites/camp/tumulus.png",
+        "cadre": [
+          36,
+          18
+        ],
+        "animations": {
+          "statique": {
+            "ligne": 0,
+            "frames": 1,
+            "fps": 1
+          }
+        }
+      },
+      "portee_action_px": 6,
+      "camp": {
+        "bonus_etat_jour": 2
+      },
+      "action": "contempler",
+      "libelle_action": "Se recueillir au tumulus",
+      "duree_usage": 2.0,
+      "evenement": "souvenir_honore",
+      "note": "Sépulture des rites funéraires : le souvenir des défunts réconforte la tribu (bonus d'état du jour)."
     },
     {
       "id": "nasse",
@@ -437,7 +469,8 @@
           {
             "entree": {},
             "sortie": {
-              "cereales": 2
+              "ble_amidonnier": 1,
+              "orge": 1
             },
             "evenement": "cereales_cultivees"
           }
@@ -475,6 +508,7 @@
       "camp": {
         "conserve": [
           "cereales",
+          "legumineuses",
           "noix",
           "fruits",
           "baies"

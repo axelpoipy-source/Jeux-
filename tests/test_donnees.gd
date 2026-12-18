@@ -9,7 +9,7 @@ func _initialize() -> void:
 	var d = root.get_node("Donnees")
 	d.charger()
 	erreurs.append_array(d.erreurs)
-	var evenements := {"repas_mange": true}
+	var evenements := {"repas_mange": true, "deces": true}   # émis par Etat (repas, mort d'un membre)
 	for id in d.meteo.get("temps", {}):
 		var fo: Dictionary = d.meteo["temps"][id].get("foudre", {})
 		if fo.has("evenement"):
@@ -17,6 +17,10 @@ func _initialize() -> void:
 	for cle in d.climat:
 		if d.climat[cle] is Dictionary and d.climat[cle].has("evenement"):
 			evenements[d.climat[cle]["evenement"]] = true
+	# besoins (data/besoins.json) : alerte émise par Etat quand un besoin passe sous son seuil
+	for b in d.besoins:
+		if b.has("evenement_alerte"):
+			evenements[b["evenement_alerte"]] = true
 	for o in d.objets.values():
 		if o.has("evenement"):
 			evenements[o["evenement"]] = true

@@ -102,8 +102,16 @@ func _jouer() -> void:
 			await agir_sur_type("arbre")
 	verifier(E.quantite("bois") >= 16, "16 bois réunis (%d)" % E.quantite("bois"))
 
+	# allumer : un kit d'allumage (2 silex + amadou) et un allume-feu (feuilles + amadou) par feu
+	E.ajouter({"amadou": 3, "feuilles": 4, "silex": 2})
+	await recette("monter_kit_allumage")
+	verifier(E.quantite("kit_allumage") == 1, "kit d'allumage monté")
+	await recette("preparer_allume_feu")
+	await recette("preparer_allume_feu")
+	verifier(E.quantite("allume_feu") == 2, "deux allume-feu préparés")
 	await recette("allumer_feu")
 	verifier(p.monde.places.size() == 1, "un feu de camp posé")
+	verifier(E.quantite("kit_allumage") == 1, "le kit ne s'use pas")
 	verifier(T.etat("maitrise_feu") == "eclairee", "maîtrise du feu éclairée par le premier feu")
 	verifier(T.commencer("maitrise_feu"), "apprentissage de la maîtrise du feu commencé")
 	await recette("allumer_feu")

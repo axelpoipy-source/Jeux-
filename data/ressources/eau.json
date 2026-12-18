@@ -11,6 +11,17 @@
       "sprite": "sprites/pirogue.png",
       "description": "Un tronc creusé au feu et à l'herminette : assez stable pour longer les côtes et passer la mer.",
       "icone": "ui/ressources/pirogue.png"
+    },
+    "pagaie": {
+      "nom": "pagaie",
+      "description": "Une planche taillée dans un tronc fendu, manche et pale d'une pièce : sans elle, l'embarcation dérive.",
+      "icone": "ui/ressources/pagaie.png",
+      "outil": {
+        "gestes": [
+          "ramer"
+        ],
+        "rang": 1
+      }
     }
   }
 }

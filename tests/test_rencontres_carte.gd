@@ -60,6 +60,8 @@ func _process(_delta: float) -> bool:
 		var groupes: Array = donnees.carte["rencontres"]["groupes"]
 		# rareté : sur 61 x 61 morceaux (environ 1,5 km de côté), quelques-uns seulement
 		for g in groupes:
+			if not (g["id"] in ["nomades", "campements"]):
+				continue
 			var elus := 0
 			var trop_pres := 0
 			var dmin := int(g.get("distance_depart_min_morceaux", 0))

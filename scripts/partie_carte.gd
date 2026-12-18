@@ -281,7 +281,7 @@ func agir_sur(o: Node, h: Node2D = null) -> void:
 		h = humain
 	if h == null or not is_instance_valid(o) or not o.est_interactif():
 		return
-	if not h.peut_travailler() and o.def.get("action") != "boire":
+	if not h.peut_travailler() and not o.def.has("effet_besoins"):   # boire, dormir : permis aux enfants
 		Etat.dire("Un enfant ne peut pas encore faire cela.")
 		return
 	var v: Dictionary = o.verifier()
@@ -387,8 +387,10 @@ func annuler_placement() -> void:
 # ------------------------------------------------------------------ recettes
 func verifier_recette(r: Dictionary) -> Dictionary:
 	var p: Vector2 = humain.position
-	if r.has("pres_d_eau"):
-		return {"ok": false, "raison": Donnees.generation["pont"]["raison_loin"]}
+	if str(r.get("pres_d_eau", "")) == "pont" and monde.traversee_a_ponter(p).is_empty():
+		return {"ok": false, "raison": Donnees.carte["pont"]["raison_loin"]}
+	if r.has("pres_d_eau") and str(r["pres_d_eau"]) != "pont" and monde.eau_proche(p, 40.0).is_empty():
+		return {"ok": false, "raison": "Il faut être au bord de l'eau."}
 	if r.has("remplace") and monde.objet_place_proche(r["remplace"], p, float(r.get("portee_px", 60))) == null:
 		return {"ok": false, "raison": "Il faut être près d'un " + Donnees.objets[r["remplace"]].get("nom", r["remplace"])}
 	if r.has("pres_de") and monde.objet_id_proche(r["pres_de"], p, float(r.get("portee_px", 40))) == null:
@@ -397,6 +399,9 @@ func verifier_recette(r: Dictionary) -> Dictionary:
 		for o in monde.places:
 			if is_instance_valid(o) and o.def["id"] == r["place_objet"]:
 				return {"ok": false, "raison": "Il y en a déjà un."}
+	var outil := Etat.outil_recette_manquant(r)
+	if outil != "":
+		return {"ok": false, "raison": outil}
 	if Etat.membres.size() < int(r.get("membres_min", 0)):
 		return {"ok": false, "raison": "Il faut être au moins %d dans la tribu." % int(r["membres_min"])}
 	if not Etat.possede(r.get("cout", {})):
@@ -405,6 +410,10 @@ func verifier_recette(r: Dictionary) -> Dictionary:
 
 
 func _terminer_recette(r: Dictionary) -> void:
+	if str(r.get("pres_d_eau", "")) == "pont":
+		var t: Array = monde.traversee_a_ponter(humain.position)
+		if not t.is_empty():
+			monde.poser_pont(t[0], t[1])
 	if r.has("produit"):
 		Etat.ajouter(r["produit"])
 		Etat.dire("+ " + Donnees.texte_cout(r["produit"]))

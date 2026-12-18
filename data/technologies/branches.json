@@ -46,7 +46,29 @@
     {
       "id": "prehistoire",
       "nom": "Préhistoire",
-      "court": "Préhist."
+      "court": "Préhist.",
+      "interface": {
+        "note": "Habillage de l'arbre des savoirs pour cet âge (peau blanchie, médaillons d'os : outils/assets_arbre.py). Un âge sans « interface » garde celui de l'âge précédent.",
+        "arbre_fond": "ui/atelier_terre.png",
+        "arbre_peau": "ui/arbre_peau.png",
+        "arbre_peau_marge": 20,
+        "arbre_cadre": "ui/atelier_cadre.png",
+        "arbre_medaillon": "ui/arbre_medaillon.png",
+        "arbre_motifs": [
+          {"image": "ui/arbre_motif_main.png", "coin": [0, 1]},
+          {"image": "ui/arbre_motif_aurochs.png", "coin": [1, 1]}
+        ],
+        "encre": "brun_2",
+        "encre_pale": "terre_2",
+        "manque": "fruit_1",
+        "trait": "roux_4",
+        "trait_ombre": "terre_2",
+        "ligature": "sable_1",
+        "esquisse": "gris_3",
+        "creux": "roux_2",
+        "lueur": "ciel_4",
+        "progression": "vegetation_2"
+      }
     },
     {
       "id": "antiquite",

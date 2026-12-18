@@ -44,6 +44,48 @@
       "il_y_a_ans": 23000
     },
     {
+      "id": "rites_funeraires",
+      "nom": "Rites funéraires",
+      "age": "prehistoire",
+      "branche": "art",
+      "etats": [
+        "cachee",
+        "eclairee",
+        "en_apprentissage",
+        "maitrisee"
+      ],
+      "eclairee_par": [
+        "deces"
+      ],
+      "message_eclairement": "Il ne se relèvera plus. Le laisser aux bêtes ? Non : le coucher sous la terre, avec de l'ocre, pour qu'on se souvienne...",
+      "prerequis": [
+        "broyage_ocre"
+      ],
+      "apprentissage": {
+        "cout": {
+          "ocre": 2,
+          "pierre": 5
+        },
+        "temps_chercheur": 60,
+        "objectifs": [
+          {
+            "id": "tumulus_eleve",
+            "libelle": "Élever un tumulus",
+            "evenement": "tumulus_eleve",
+            "quantite": 1
+          }
+        ]
+      },
+      "effets": {
+        "debloque": [
+          "tumulus"
+        ],
+        "modificateurs": {}
+      },
+      "fiche_savoir": "fiches/rites_funeraires.md",
+      "il_y_a_ans": 100000
+    },
+    {
       "id": "fosse_stockage",
       "nom": "Fosse de réserve",
       "age": "prehistoire",

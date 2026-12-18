@@ -48,11 +48,13 @@ func _initialize() -> void:
 	var r: Dictionary = T.peut_apprendre("pont_rondins")
 	verifier(not r["ok"] and r["raison"].begins_with("Trop tôt"), "pont juste après le silex : trop tôt (%s)" % r["raison"])
 
-	# la corde (100 000 ans) attend la moitié du Paléolithique inférieur
+	# la corde (100 000 ans) attend la moitié du Paléolithique inférieur (5 savoirs : il en faut 3)
 	eclairer("cordes_fibres")
 	verifier(not T.peut_apprendre("cordes_fibres")["ok"], "cordes avec le seul silex : trop tôt")
 	maitriser("maitrise_feu")
-	verifier(T.peut_apprendre("cordes_fibres")["ok"], "silex et feu maîtrisés : les cordes s'apprennent")
+	verifier(not T.peut_apprendre("cordes_fibres")["ok"], "silex et feu seuls : encore trop tôt (3 savoirs sur 5)")
+	maitriser("lit_feuilles")
+	verifier(T.peut_apprendre("cordes_fibres")["ok"], "silex, feu et lit de feuilles maîtrisés : les cordes s'apprennent")
 
 	# toute l'époque précédente à moitié, puis le Néolithique s'ouvre
 	for rang in [1, 2]:

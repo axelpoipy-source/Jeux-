@@ -1,5 +1,5 @@
 {
-  "note": "Carte vue de dessus (vue 3/4). Le monde est une grille de cases de taille_case unités ; chaque sommet de la grille porte un terrain, et les tuiles (outils/carte_tuiles.py) raccordent les terrains par des bords organiques. La carte est générée par morceaux de morceau_cases x morceau_cases cases autour du personnage, tout découle de la graine. Les petites rivières se passent à gué (vitesse réduite de gue_vitesse) ; lacs, grands fleuves et mer arrêtent la marche (radeau, pirogue plus tard).",
+  "note": "Carte vue de dessus (vue 3/4). Le monde est une grille de cases de taille_case unités ; chaque sommet de la grille porte un terrain, et les tuiles (outils/carte_tuiles.py) raccordent les terrains par des bords organiques. La carte est générée par morceaux de morceau_cases x morceau_cases cases autour du personnage, tout découle de la graine. Les petites rivières se passent à gué (vitesse réduite de gue_vitesse) ; lacs, grands fleuves et mer arrêtent la marche : pont sur les fleuves, radeau sur les lacs, pirogue en mer (« pont », « navigation »).",
   "taille_case": 16,
   "morceau_cases": 24,
   "rayon_morceaux": 2,
@@ -12,6 +12,106 @@
     "rides_s": 0.4,
     "ride_vie_s": 1.2,
     "ecume_px": 6
+  },
+  "cadence_animations": [
+    0.75,
+    1.25
+  ],
+  "bords": {
+    "note": "Code d'eau (voir CODES_EAU) → type de bord signalé quand un membre bute dessus : « bord_<type> » éclaire pont, radeau ou pirogue (data/technologies/eau.json).",
+    "1": "lac",
+    "2": "mer",
+    "4": "riviere"
+  },
+  "navigation": {
+    "note": "Embarcations du sac qui laissent naviguer sur chaque eau : le radeau sur les lacs, la pirogue sur les lacs et la mer (comme dans la vue de côté). Les grands fleuves se passent sur un pont. Il faut aussi une pagaie au sac (« pagaie ») pour avancer sur l'eau : sans elle, on reste au bord. recul_coque_px : le radeau est dessiné un peu plus haut que les genoux du rameur, pour que la pagaie plonge dans l'eau devant lui.",
+    "1": [
+      "radeau",
+      "pirogue"
+    ],
+    "2": [
+      "pirogue"
+    ],
+    "pagaie": "pagaie",
+    "recul_coque_px": 7
+  },
+  "pont": {
+    "note": "Pont de rondins (recette construire_pont, « pres_d_eau ») : jeté d'une rive à l'autre d'un grand fleuve, au plus court, depuis un bord à moins de portee_px ; un fleuve plus large que longueur_max_px ne se ponte pas.",
+    "portee_px": 40,
+    "longueur_max_px": 140,
+    "largeur_px": 14,
+    "raison_loin": "Il faut être au bord d'un grand fleuve, pas trop large.",
+    "longueur_min_px": 32
+  },
+  "poissons": {
+    "note": "Un poisson pour par_cases cases d'eau, en moyenne. Espèces : data/monde/generation.json « poissons », selon le milieu de chaque code d'eau (un lac dans le marais est un marais).",
+    "par_cases": 45,
+    "opacite": 0.7,
+    "milieux": {
+      "1": "lac",
+      "2": "mer",
+      "3": "riviere",
+      "4": "riviere"
+    },
+    "marais_si_biome": "marais"
+  },
+  "apparence_carte": {
+    "note": "Objets dont la vue de côté ne convient pas sur la carte : même définition de jeu (data/objets), image vue de dessus à la place.",
+    "grotte": {
+      "feuille": "sprites/carte/grotte_1.png",
+      "variantes": [
+        "sprites/carte/grotte_1.png",
+        "sprites/carte/grotte_2.png",
+        "sprites/carte/grotte_3.png"
+      ],
+      "cadre": [
+        80,
+        56
+      ],
+      "animations": {
+        "idle": {
+          "ligne": 0,
+          "frames": 1,
+          "fps": 1
+        }
+      }
+    }
+  },
+  "rochers_minables": {
+    "note": "Demande d'Axel (18/12) : « je n'arrive pas à casser tous les cailloux ». Sur la carte, tout rocher de la bibliothèque (categorie rocher, sans action propre) se casse comme un bloc : même minage, nombre de coups selon sa largeur, il disparaît quand il est épuisé. Les galets, eux, se ramassent.",
+    "categories": [
+      "rocher"
+    ],
+    "coups_par_largeur_px": 16,
+    "coups": [
+      1,
+      4
+    ],
+    "modele": {
+      "plan": "jeu",
+      "action": "miner",
+      "libelle_action": "Casser le rocher",
+      "duree_usage": 3.0,
+      "portee_action_px": 24,
+      "evenement": "roche_minee",
+      "minage": {
+        "pierre_par_coup": 2,
+        "minerai_par_coup": 2,
+        "gisements": [
+          {
+            "minerai": "silex",
+            "facteur": 0.5
+          },
+          {
+            "minerai": "ocre",
+            "facteur": 0.4
+          }
+        ]
+      },
+      "epuisement": {
+        "apres_usages": 2
+      }
+    }
   },
   "terrains": [
     {
@@ -236,10 +336,10 @@
       "cascade",
       "source_chaude",
       "heron",
-      "grotte"
+      "grotte",
+      "os_blanchi"
     ],
     "exclus_actions": [
-      "pecher",
       "effrayer"
     ],
     "exclus_plans": [
@@ -253,7 +353,9 @@
       "craie_mine": 0.35,
       "flanc_mine": 0.4,
       "termitiere": 0.3,
-      "habitat": 0.3
+      "habitat": 0.3,
+      "grotte": 0.4,
+      "flanc_cuivre": 0.4
     },
     "point_eau_cases": 3,
     "exclus_categories": [
@@ -326,7 +428,37 @@
           "cote"
         ],
         "degagement_px": 44
+      },
+      {
+        "id": "grottes",
+        "territoire_morceaux": 5,
+        "chance": 0.8,
+        "distance_depart_min_morceaux": 2,
+        "objets": [
+          "grotte"
+        ],
+        "biomes": [
+          "collines",
+          "montagne"
+        ],
+        "degagement_px": 50
+      },
+      {
+        "id": "filon_cuivre",
+        "note": "Le pont vers le bronze : un seul filon riche de malachite par grand territoire, loin du départ (comme dans la vue de côté). Il paraît stérile tant que la poterie n'est pas maîtrisée (data/objets/minage.json).",
+        "territoire_morceaux": 16,
+        "chance": 1.0,
+        "distance_depart_min_morceaux": 6,
+        "objets": [
+          "flanc_cuivre"
+        ],
+        "biomes": [
+          "collines",
+          "montagne"
+        ],
+        "degagement_px": 40
       }
     ]
-  }
+  },
+  "note_cadence_animations": "Chaque animation (bête qui broute, plante qui bouge) part d'une image au hasard et joue à une vitesse tirée dans cet intervalle, pour qu'une harde ne bouge pas d'un même geste."
 }
