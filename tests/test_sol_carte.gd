@@ -72,7 +72,9 @@ func _process(_delta: float) -> bool:
 			for s in compte:
 				maxi = maxi(maxi, compte[s])
 			par_terrain[t] = [cases, maxi]
-			verifier(float(maxi) / cases < 0.02, "terrain %s : la case la plus fréquente revient %d fois sur %d" % [k.gen.terrains[t]["id"], maxi, cases])
+			# 64 variantes périodiques : 2 % ; 16 tuiles de Wang (sols PixelLab) : 5 %
+			var plafond := 0.05 if k.gen.terrains[t].get("variantes", "") == "wang" else 0.02
+			verifier(float(maxi) / cases < plafond, "terrain %s : la case la plus fréquente revient %d fois sur %d" % [k.gen.terrains[t]["id"], maxi, cases])
 	verifier(not par_terrain.is_empty(), "au moins un grand terrain mesuré")
 	# décor figé (demande d'Axel du 18/12) : arbres et plantes ne s'animent plus, le feu et les bêtes si
 	var figes: Array = conf.get("decor_fige", {}).get("categories", [])
