@@ -32,6 +32,7 @@ var _pincement := false
 var _pince_ecart := 0.0
 var _pince_zoom := 0.0
 var _geste := 1.0          # pincement du pavé tactile cumulé depuis le dernier cran de zoom
+var _bouton_manger: Button        # visible seulement quand le sac contient de quoi manger
 var _bouton_agir: Button
 var _bouton_camp: Button          # campement : visible dès que le feu de la tribu brûle (vue de dessus)
 var _anneau: Control = null       # cercle des tâches autour du villageois touché
@@ -85,8 +86,9 @@ func _ready() -> void:
 	_racine.add_child(_boutons)
 	_ajouter_bouton("arbre", "arbre", func(): basculer("arbre"))
 	_ajouter_bouton("fabriquer", "fabriquer", func(): basculer("fabriquer"))
-	var b_manger := _ajouter_bouton("manger", "manger", func(): pass)
-	b_manger.pressed.connect(func(): _manger(b_manger))
+	_bouton_manger = _ajouter_bouton("manger", "manger", func(): pass)
+	_bouton_manger.pressed.connect(func(): _manger(_bouton_manger))
+	_bouton_manger.visible = false     # n'apparaît que s'il y a de quoi manger dans le sac
 	# la vitesse, la sauvegarde, les commandes, les mises à jour et le volume sont rangés derrière
 	# l'icône « Réglages et options » (demande d'Axel : peu de boutons en haut à droite)
 	_bouton_sac = _ajouter_bouton("sac", "inventaire", func(): basculer("sac"))
@@ -707,6 +709,14 @@ func _manger(b: Control) -> void:
 	icone_au_dessus(partie.humain, "ui/ressources/%s.png" % mange)
 
 
+## Le sac contient-il un aliment ? (le bouton Manger ne se montre que dans ce cas)
+func _de_quoi_manger() -> bool:
+	for id in Etat.inventaire:
+		if Etat.quantite(id) > 0 and Donnees.ressources.get(id, {}).get("aliment") != null:
+			return true
+	return false
+
+
 ## Petit rebond d'un bouton qui a fait quelque chose.
 func rebondir(b: Control) -> void:
 	if not is_instance_valid(b):
@@ -763,6 +773,7 @@ func _process(_delta: float) -> void:
 	var avec_camp: bool = "camp" in partie and partie.camp != null
 	if Engine.get_process_frames() % 15 == 0:
 		_bouton_camp.visible = avec_camp and partie.feu_tribu() != null
+		_bouton_manger.visible = _de_quoi_manger()
 	_placement.visible = avec_camp and not partie.placement.is_empty() and _panneau == null
 	_suivre_anneau()
 	var h: Node = partie.humain

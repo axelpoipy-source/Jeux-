@@ -2,6 +2,15 @@
   "note": "Notes de mises à jour montrées dans le petit onglet discret (rouleau de peau). La plus récente EN PREMIER. Une entrée par publication : id unique (date + lettre), date lisible, notes courtes pour un joueur (une phrase, sans jargon), chacune avec une icône (chemin sous assets/, 20x20 px fins conseillé). Marche à suivre : CLAUDE.md, section « Notes de mises à jour ».",
   "mises_a_jour": [
     {
+      "id": "2026-12-18zi",
+      "date": "18 décembre, nuit",
+      "notes": [
+        {"icone": "ui/icone_menu.png", "texte": "Sur PC, un clic ne bascule plus en plein écran : les boutons du haut répondent du premier coup."},
+        {"icone": "ui/ressources/baies.png", "texte": "Le bouton Manger n'apparaît que quand ton sac contient de quoi manger."},
+        {"icone": "ui/icone_agir.png", "texte": "Échap ferme la fenêtre ouverte sans te sortir du plein écran ni perdre ton clic suivant."}
+      ]
+    },
+    {
       "id": "2026-12-18zh",
       "date": "18 décembre, nuit",
       "notes": [
