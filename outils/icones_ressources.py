@@ -87,6 +87,17 @@ def vetement_chaud(t):
     t.ligne((10, 5), (10, 15), "terre_2")
 
 
+def cape_fourrure(t):
+    """Peau à poils jetée sur les épaules, nouée au cou d'un lacet : bord frangé de poils."""
+    t.poly([(7, 3), (13, 3), (17, 8), (18, 16), (14, 18), (10, 16), (6, 18), (2, 16), (3, 8)], "terre_3")
+    t.poly([(8, 4), (12, 4), (14, 8), (10, 7), (6, 8)], "terre_4")
+    for x in range(3, 18, 2):
+        t.px(x, 17 if x % 4 == 1 else 16, "terre_4")
+    t.ligne((9, 4), (11, 6), "sable_3")                # lacet du cou
+    t.ligne((5, 10), (6, 14), "terre_2")
+    t.ligne((15, 10), (14, 14), "terre_2")
+
+
 def vetement_leger(t):
     t.ellipse(10, 4, 6, 1.5, "sable_2")             # couvre-chef
     t.rect(8, 2, 12, 4, "sable_2")
@@ -453,7 +464,7 @@ def collier(t):
 ICONES = {
     "silex": silex, "eclat": eclat, "bois": bois, "baies": baies, "viande_crue": viande_crue,
     "viande_cuite": viande_cuite, "peau": peau, "os": os_, "cuir": cuir,
-    "vetement_chaud": vetement_chaud, "vetement_leger": vetement_leger, "fruits": fruits,
+    "cape_fourrure": cape_fourrure, "vetement_chaud": vetement_chaud, "vetement_leger": vetement_leger, "fruits": fruits,
     "noix": noix, "champignons": champignons, "poisson_cru": poisson_cru,
     "poisson_grille": poisson_grille, "coquillages": coquillages, "harpon": harpon, "pagaie": pagaie, "ocre": ocre,
     "gravats_ocre": gravats_ocre, "pierre": pierre, "andouiller": andouiller,
