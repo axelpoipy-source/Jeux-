@@ -1150,14 +1150,15 @@
       }
     },
     {
-      "id": "os_sol",
-      "nom": "os",
+      "id": "carcasse_aurochs",
+      "nom": "carcasse d'aurochs",
       "plan": "jeu",
+      "categorie": "carcasse",
       "sprite": {
-        "feuille": "props/os_blanchi.png",
+        "feuille": "sprites/carte/carcasse_aurochs.png",
         "cadre": [
-          16,
-          8
+          48,
+          22
         ],
         "animations": {
           "statique": {
@@ -1168,16 +1169,79 @@
         }
       },
       "action": "ramasser",
-      "libelle_action": "Ramasser l'os",
-      "duree_usage": 0.8,
+      "libelle_action": "Récupérer les os",
+      "duree_usage": 1.5,
       "ressource": {
-        "os": 1
+        "os": 3
       },
       "evenement": "os_ramasse",
       "epuisement": {
         "apres_usages": 1
       },
-      "note": "Os blanchi d'une bête morte, à ramasser (demande d'Axel du 18/12) : la version décorative os_blanchi reste au fond de la vue de côté."
+      "note": "Carcasse d'une bête morte depuis longtemps (demande d'Axel du 18/12 : les os au sol sont des carcasses). On en récupère les os (et le bois du cerf)."
+    },
+    {
+      "id": "carcasse_cerf",
+      "nom": "carcasse de cerf",
+      "plan": "jeu",
+      "categorie": "carcasse",
+      "sprite": {
+        "feuille": "sprites/carte/carcasse_cerf.png",
+        "cadre": [
+          44,
+          24
+        ],
+        "animations": {
+          "statique": {
+            "ligne": 0,
+            "frames": 1,
+            "fps": 1
+          }
+        }
+      },
+      "action": "ramasser",
+      "libelle_action": "Récupérer les os",
+      "duree_usage": 1.5,
+      "ressource": {
+        "os": 2,
+        "andouiller": 1
+      },
+      "evenement": "os_ramasse",
+      "epuisement": {
+        "apres_usages": 1
+      },
+      "note": "Carcasse d'une bête morte depuis longtemps (demande d'Axel du 18/12 : les os au sol sont des carcasses). On en récupère les os (et le bois du cerf)."
+    },
+    {
+      "id": "carcasse_cheval",
+      "nom": "carcasse de cheval",
+      "plan": "jeu",
+      "categorie": "carcasse",
+      "sprite": {
+        "feuille": "sprites/carte/carcasse_cheval.png",
+        "cadre": [
+          46,
+          20
+        ],
+        "animations": {
+          "statique": {
+            "ligne": 0,
+            "frames": 1,
+            "fps": 1
+          }
+        }
+      },
+      "action": "ramasser",
+      "libelle_action": "Récupérer les os",
+      "duree_usage": 1.5,
+      "ressource": {
+        "os": 3
+      },
+      "evenement": "os_ramasse",
+      "epuisement": {
+        "apres_usages": 1
+      },
+      "note": "Carcasse d'une bête morte depuis longtemps (demande d'Axel du 18/12 : les os au sol sont des carcasses). On en récupère les os (et le bois du cerf)."
     },
     {
       "id": "cadrage_herbes",
@@ -2770,6 +2834,21 @@
               "pointe": "pierre_2"
             }
           }
+        },
+        "miner_percuteur": {
+          "ligne": 9,
+          "frames": 8,
+          "fps": 10
+        },
+        "miner_pic_pierre": {
+          "ligne": 13,
+          "frames": 8,
+          "fps": 10
+        },
+        "miner_pic_andouiller": {
+          "ligne": 14,
+          "frames": 8,
+          "fps": 10
         }
       }
     },

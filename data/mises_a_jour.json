@@ -2,6 +2,15 @@
   "note": "Notes de mises à jour montrées dans le petit onglet discret (rouleau de peau). La plus récente EN PREMIER. Une entrée par publication : id unique (date + lettre), date lisible, notes courtes pour un joueur (une phrase, sans jargon), chacune avec une icône (chemin sous assets/, 20x20 px fins conseillé). Marche à suivre : CLAUDE.md, section « Notes de mises à jour ».",
   "mises_a_jour": [
     {
+      "id": "2026-12-18e",
+      "date": "18 décembre, début d'après-midi",
+      "notes": [
+        {"icone": "ui/ressources/percuteur.png", "texte": "Tous les rochers se cassent ; sans outil, l'icône du galet percuteur apparaît au-dessus."},
+        {"icone": "ui/ressources/pic_andouiller.png", "texte": "On frappe au galet tenu en main, puis au pic de pierre ou en bois de cerf : plus de pioche."},
+        {"icone": "ui/ressources/os.png", "texte": "Des carcasses de bêtes mortes gisent au sol : récupère leurs os, et le bois des cerfs."}
+      ]
+    },
+    {
       "id": "2026-12-18d",
       "date": "18 décembre, midi",
       "notes": [
@@ -9,7 +18,7 @@
         {"icone": "ui/ressources/ocre.png", "texte": "Des grottes s'ouvrent dans les collines et la montagne : explore-les, peins leurs parois."},
         {"icone": "ui/ressources/radeau.png", "texte": "Jette un pont sur un grand fleuve, navigue en radeau sur les lacs, en pirogue sur la mer."},
         {"icone": "ui/ressources/malachite.png", "texte": "La tribu honore ses morts sous un tumulus, et un filon de cuivre attend loin du départ."},
-        {"icone": "ui/ressources/os.png", "texte": "Les bêtes d'une harde ne broutent plus en même temps, et les os au sol se ramassent."}
+        {"icone": "ui/ressources/os.png", "texte": "Les bêtes d'une harde ne broutent plus en même temps."}
       ]
     },
     {

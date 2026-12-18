@@ -264,6 +264,7 @@ func libre(p: Vector2, r: float, ignore: Node = null) -> bool:
 var ponts: Array = []                   # [a, b] : tabliers posés d'une rive à l'autre
 var _bords_signales := {}
 var _calque_ponts: Node2D = null
+var _defs_carte: Dictionary = {}       # définitions vues par la carte (apparence, rochers à casser)
 
 
 ## Un membre bute sur une eau qu'il ne peut pas passer : cela éclaire pont, radeau ou pirogue
@@ -355,12 +356,22 @@ func _dessiner_ponts() -> void:
 ## Définition d'un objet telle que la carte la montre : même logique de jeu, mais une apparence
 ## vue de dessus quand data/carte/generation.json « apparence_carte » en donne une (grotte…).
 func def_carte(id: String) -> Dictionary:
+	if _defs_carte.has(id):
+		return _defs_carte[id]
 	var d: Dictionary = Donnees.objets[id]
 	var app: Dictionary = Donnees.carte.get("apparence_carte", {})
-	if not app.has(id):
-		return d
-	d = d.duplicate()
-	d["sprite"] = app[id]
+	if app.has(id):
+		d = d.duplicate()
+		d["sprite"] = app[id]
+	# rochers du décor : sur la carte, ils se cassent comme des blocs
+	var rm: Dictionary = Donnees.carte.get("rochers_minables", {})
+	if str(d.get("categorie", "")) in rm.get("categories", []) and not d.has("action"):
+		d = d.duplicate(true)
+		d.merge(rm["modele"].duplicate(true), true)
+		var larg := float(d.get("sprite", {}).get("cadre", [16, 16])[0])
+		var c: Array = rm.get("coups", [1, 4])
+		d["epuisement"]["apres_usages"] = clampi(roundi(larg / float(rm.get("coups_par_largeur_px", 16))), int(c[0]), int(c[1]))
+	_defs_carte[id] = d
 	return d
 
 

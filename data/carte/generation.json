@@ -75,6 +75,42 @@
       }
     }
   },
+  "rochers_minables": {
+    "note": "Demande d'Axel (18/12) : « je n'arrive pas à casser tous les cailloux ». Sur la carte, tout rocher de la bibliothèque (categorie rocher, sans action propre) se casse comme un bloc : même minage, nombre de coups selon sa largeur, il disparaît quand il est épuisé. Les galets, eux, se ramassent.",
+    "categories": [
+      "rocher"
+    ],
+    "coups_par_largeur_px": 16,
+    "coups": [
+      1,
+      4
+    ],
+    "modele": {
+      "plan": "jeu",
+      "action": "miner",
+      "libelle_action": "Casser le rocher",
+      "duree_usage": 3.0,
+      "portee_action_px": 24,
+      "evenement": "roche_minee",
+      "minage": {
+        "pierre_par_coup": 2,
+        "minerai_par_coup": 2,
+        "gisements": [
+          {
+            "minerai": "silex",
+            "facteur": 0.5
+          },
+          {
+            "minerai": "ocre",
+            "facteur": 0.4
+          }
+        ]
+      },
+      "epuisement": {
+        "apres_usages": 2
+      }
+    }
+  },
   "terrains": [
     {
       "id": "eau_profonde",

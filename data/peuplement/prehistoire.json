@@ -34,8 +34,8 @@
           "poids": 3
         },
         {
-          "id": "os_sol",
-          "poids": 1
+          "poids": 1,
+          "categorie": "carcasse"
         }
       ],
       "chance": 0.6
@@ -69,8 +69,8 @@
           "poids": 3
         },
         {
-          "id": "os_sol",
-          "poids": 1
+          "poids": 1,
+          "categorie": "carcasse"
         }
       ],
       "chance": 0.6
@@ -207,8 +207,8 @@
           "poids": 2
         },
         {
-          "id": "os_sol",
-          "poids": 1
+          "poids": 1,
+          "categorie": "carcasse"
         }
       ]
     },
@@ -1010,8 +1010,8 @@
           "poids": 1
         },
         {
-          "id": "os_sol",
-          "poids": 1
+          "poids": 1,
+          "categorie": "carcasse"
         }
       ],
       "commentaire": "Ressources de base, plantes du biome.",
@@ -1084,8 +1084,8 @@
           "poids": 2
         },
         {
-          "id": "os_sol",
-          "poids": 1
+          "poids": 1,
+          "categorie": "carcasse"
         }
       ],
       "commentaire": "Ressources de base, plantes du biome.",

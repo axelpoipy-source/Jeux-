@@ -117,6 +117,11 @@ func aller_agir(o: Node, en_courant := false) -> void:
 
 
 static func anim_geste(def: Dictionary) -> String:
+	if def.has("minage"):
+		# le geste suit l'outil vraiment tenu (galet percuteur, pic de pierre, pic en bois de cerf)
+		var a: String = Minage.outil().get("anim", "")
+		if a != "":
+			return a
 	var g: Dictionary = Donnees.personnage.get("gestes", {})
 	for c in [def.get("id", ""), def.get("categorie", ""), def.get("action", "")]:
 		if g.has(c):

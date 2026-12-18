@@ -69,6 +69,8 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 - Pas de météo visible (pluie, neige, brouillard) ni de vent sur la carte ; le cycle du jour, si.
 - Eau (18/12) : pont de rondins jeté au plus court sur un grand fleuve (dessiné en code, sans sprite), radeau sur les lacs, pirogue sur les lacs et la mer, dès qu'on en a une au sac (pas de mise à l'eau, d'usure ni de rame). Les bêtes ne prennent pas les ponts. Le départ peut tomber sur une terre bordée de fleuves (on ne vérifie pas qu'elle est assez grande).
 - Poissons : silhouettes de profil vues à travers l'eau (pas de feuille vue de dessus) ; ils nagent sans fuir vraiment. Grottes : une butte rocheuse percée d'une bouche, trois dispositions, sans intérieur.
+- Minage sur la carte (18/12) : les rochers du décor se cassent avec le modèle de data/carte/generation.json « rochers_minables » ; leur image ne montre pas les veines (pas de lignes de minerai). Le geste au percuteur reprend la ligne « tailler » (accroupi), les pics sont la pioche PixelLab recolorée (outils/anim_minage.py) : la forme de la tête reste celle d'une pioche.
+- Carcasses : trois espèces seulement, dessinées en code, sans charognards ni décomposition.
 - Patauger : seules les petites rivières à gué enfoncent jusqu'aux genoux ; pas d'éclaboussures à la course.
 - Faune : une harde par espèce et par territoire de 2 x 2 morceaux, tirée morceau par morceau (deux hardes peuvent se trouver de part et d'autre d'une limite de territoire) ; l'écart entre solitaires n'est vérifié qu'à l'intérieur d'un morceau. Les hardes ne migrent pas d'une saison à l'autre.
 - La géologie du minage (filons) se lit encore selon la seule abscisse x de la roche.
