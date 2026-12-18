@@ -21,6 +21,7 @@ Contexte et conventions pour Claude Code. À lire en entier avant toute modifica
 - `docs/chronologie.md` : chronologie technique réelle, base du contenu par âge.
 - `docs/arbre-prehistoire.md` : les 16 technologies de la préhistoire (déclencheurs, prérequis, apprentissages, fiches de savoir, effets), pont vers le bronze.
 - `docs/antiquite.md` : l'Antiquité après le bronze (écriture, roue, irrigation, commerce de l'étain, fer), caravanes de marchands, trace du passage d'âge.
+- `docs/moyen-age.md` : le Moyen Âge avant l'imprimerie (moulins, charrue lourde, assolement, collier d'épaule).
 - `docs/direction-artistique.md` : palettes par âge, banque de fonds assemblables, éléments préfabriqués et règle du plan d'interaction, monde réactif.
 - `docs/plan-developpement.md` : phases, priorités, critères de fin.
 - `docs/bibliotheque.md` : bibliothèque d'éléments (arbres, rochers, herbes…) où piocher pour peupler les mondes.

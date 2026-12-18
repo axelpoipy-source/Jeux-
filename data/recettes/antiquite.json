@@ -294,6 +294,452 @@
         ]
       },
       "evenement": "monnaie_frappee"
+    },
+    {
+      "id": "ecrire_ostracon",
+      "nom": "Écrire sur un tesson",
+      "cout": {
+        "pot": 1
+      },
+      "produit": {
+        "ostracon": 3
+      },
+      "duree": 3.0,
+      "requiert": {
+        "technologie": "alphabet",
+        "etats": [
+          "en_apprentissage",
+          "maitrisee"
+        ]
+      },
+      "evenement": "ostracon_ecrit"
+    },
+    {
+      "id": "tracer_plan",
+      "nom": "Tracer un plan de géomètre",
+      "cout": {
+        "tablette_argile": 1,
+        "cordelette": 1
+      },
+      "produit": {
+        "plan_geometre": 1
+      },
+      "duree": 4.0,
+      "requiert": {
+        "technologie": "geometrie",
+        "etats": [
+          "en_apprentissage",
+          "maitrisee"
+        ]
+      },
+      "evenement": "plan_trace"
+    },
+    {
+      "id": "batir_four_a_chaux",
+      "nom": "Bâtir un four à chaux",
+      "cout": {
+        "pierre": 8,
+        "argile": 4
+      },
+      "place_objet": "four_a_chaux",
+      "camp": true,
+      "camp_seulement": true,
+      "chantier": {
+        "gestes": 6
+      },
+      "requiert": {
+        "technologie": "beton",
+        "etats": [
+          "en_apprentissage",
+          "maitrisee"
+        ]
+      },
+      "evenement": "four_chaux_construit",
+      "unique": true
+    },
+    {
+      "id": "gacher_mortier",
+      "nom": "Gâcher du mortier",
+      "cout": {
+        "chaux": 1,
+        "sable": 2
+      },
+      "produit": {
+        "mortier": 2
+      },
+      "duree": 3.0,
+      "requiert": {
+        "technologie": "beton",
+        "etats": [
+          "en_apprentissage",
+          "maitrisee"
+        ]
+      },
+      "evenement": "mortier_gache"
+    },
+    {
+      "id": "batir_cadran_solaire",
+      "nom": "Dresser un cadran solaire",
+      "cout": {
+        "pierre": 6,
+        "ostracon": 1,
+        "bois": 1
+      },
+      "place_objet": "cadran_solaire",
+      "camp": true,
+      "camp_seulement": true,
+      "chantier": {
+        "gestes": 6
+      },
+      "requiert": {
+        "technologie": "astronomie",
+        "etats": [
+          "en_apprentissage",
+          "maitrisee"
+        ]
+      },
+      "evenement": "cadran_construit",
+      "unique": true
+    },
+    {
+      "id": "batir_aqueduc",
+      "nom": "Bâtir un aqueduc",
+      "cout": {
+        "pierre": 20,
+        "mortier": 6,
+        "bois": 6,
+        "plan_geometre": 1
+      },
+      "place_objet": "aqueduc",
+      "camp": true,
+      "camp_seulement": true,
+      "chantier": {
+        "gestes": 16
+      },
+      "requiert": {
+        "technologie": "aqueduc",
+        "etats": [
+          "en_apprentissage",
+          "maitrisee"
+        ]
+      },
+      "evenement": "aqueduc_construit",
+      "unique": true
+    },
+    {
+      "id": "preparer_tisane",
+      "nom": "Préparer une tisane",
+      "cout": {
+        "herbes": 2,
+        "ortie": 1,
+        "pot": 1
+      },
+      "produit": {
+        "tisane": 2,
+        "pot": 1
+      },
+      "duree": 4.0,
+      "requiert": {
+        "technologie": "medecine",
+        "etats": [
+          "en_apprentissage",
+          "maitrisee"
+        ]
+      },
+      "evenement": "tisane_preparee"
+    },
+    {
+      "id": "batir_agora",
+      "nom": "Bâtir une agora",
+      "cout": {
+        "pierre": 16,
+        "mortier": 4,
+        "bois": 4
+      },
+      "place_objet": "agora",
+      "camp": true,
+      "camp_seulement": true,
+      "chantier": {
+        "gestes": 12
+      },
+      "requiert": {
+        "technologie": "philosophie",
+        "etats": [
+          "en_apprentissage",
+          "maitrisee"
+        ]
+      },
+      "evenement": "agora_construite",
+      "unique": true
+    },
+    {
+      "id": "batir_voie_pavee",
+      "nom": "Paver une voie",
+      "cout": {
+        "pierre": 14,
+        "sable": 6,
+        "bois": 2
+      },
+      "place_objet": "voie_pavee",
+      "camp": true,
+      "camp_seulement": true,
+      "chantier": {
+        "gestes": 10
+      },
+      "requiert": {
+        "technologie": "voie_pavee",
+        "etats": [
+          "en_apprentissage",
+          "maitrisee"
+        ]
+      },
+      "evenement": "voie_construite",
+      "unique": true
+    },
+    {
+      "id": "batir_thermes",
+      "nom": "Bâtir des thermes",
+      "cout": {
+        "pierre": 20,
+        "mortier": 8,
+        "bois": 10,
+        "pot": 4
+      },
+      "place_objet": "thermes",
+      "camp": true,
+      "camp_seulement": true,
+      "chantier": {
+        "gestes": 18
+      },
+      "requiert": {
+        "technologie": "thermes",
+        "etats": [
+          "en_apprentissage",
+          "maitrisee"
+        ]
+      },
+      "evenement": "thermes_construits",
+      "unique": true
+    },
+    {
+      "id": "batir_moulin_eau",
+      "nom": "Bâtir un moulin à eau",
+      "cout": {
+        "pierre": 12,
+        "bois": 10,
+        "mortier": 2
+      },
+      "place_objet": "moulin_eau",
+      "camp": true,
+      "camp_seulement": true,
+      "pres_d_eau": true,
+      "chantier": {
+        "gestes": 14
+      },
+      "requiert": {
+        "technologie": "moulin_eau",
+        "etats": [
+          "en_apprentissage",
+          "maitrisee"
+        ]
+      },
+      "evenement": "moulin_eau_construit",
+      "unique": true
+    },
+    {
+      "id": "forger_soc",
+      "nom": "Forger un soc de charrue",
+      "cout": {
+        "fer": 2,
+        "bois": 2
+      },
+      "produit": {
+        "soc": 1
+      },
+      "duree": 5.0,
+      "requiert": {
+        "technologie": "charrue_lourde",
+        "etats": [
+          "en_apprentissage",
+          "maitrisee"
+        ]
+      },
+      "evenement": "soc_forge"
+    },
+    {
+      "id": "coudre_collier",
+      "nom": "Coudre un collier d'épaule",
+      "cout": {
+        "cuir": 2,
+        "bois": 1,
+        "fibres": 2
+      },
+      "produit": {
+        "collier_epaule": 1
+      },
+      "duree": 5.0,
+      "requiert": {
+        "technologie": "collier_epaule",
+        "etats": [
+          "en_apprentissage",
+          "maitrisee"
+        ]
+      },
+      "evenement": "collier_cousu"
+    },
+    {
+      "id": "batir_moulin_vent",
+      "nom": "Bâtir un moulin à vent",
+      "cout": {
+        "bois": 16,
+        "pierre": 6,
+        "voile": 2
+      },
+      "place_objet": "moulin_vent",
+      "camp": true,
+      "camp_seulement": true,
+      "chantier": {
+        "gestes": 16
+      },
+      "requiert": {
+        "technologie": "moulin_vent",
+        "etats": [
+          "en_apprentissage",
+          "maitrisee"
+        ]
+      },
+      "evenement": "moulin_vent_construit",
+      "unique": true
+    },
+    {
+      "id": "fabriquer_papier",
+      "nom": "Fabriquer du papier",
+      "cout": {
+        "fibres": 3,
+        "bois": 1
+      },
+      "produit": {
+        "papier": 3
+      },
+      "duree": 5.0,
+      "requiert": {
+        "technologie": "papier",
+        "etats": [
+          "en_apprentissage",
+          "maitrisee"
+        ]
+      },
+      "evenement": "papier_fabrique"
+    },
+    {
+      "id": "aimanter_aiguille",
+      "nom": "Aimanter une aiguille",
+      "cout": {
+        "fer": 1,
+        "bois": 1
+      },
+      "produit": {
+        "aiguille_aimantee": 1
+      },
+      "duree": 4.0,
+      "requiert": {
+        "technologie": "boussole",
+        "etats": [
+          "en_apprentissage",
+          "maitrisee"
+        ]
+      },
+      "evenement": "aiguille_aimantee"
+    },
+    {
+      "id": "tailler_lunettes",
+      "nom": "Tailler des lunettes",
+      "cout": {
+        "perles_verre": 2,
+        "bois": 1
+      },
+      "produit": {
+        "lunettes": 1
+      },
+      "duree": 5.0,
+      "requiert": {
+        "technologie": "lunettes",
+        "etats": [
+          "en_apprentissage",
+          "maitrisee"
+        ]
+      },
+      "evenement": "lunettes_taillees"
+    },
+    {
+      "id": "batir_horloge",
+      "nom": "Dresser une tour d'horloge",
+      "cout": {
+        "pierre": 18,
+        "bois": 8,
+        "fer": 3,
+        "bronze": 1
+      },
+      "place_objet": "horloge",
+      "camp": true,
+      "camp_seulement": true,
+      "chantier": {
+        "gestes": 16
+      },
+      "requiert": {
+        "technologie": "horloge",
+        "etats": [
+          "en_apprentissage",
+          "maitrisee"
+        ]
+      },
+      "evenement": "horloge_construite",
+      "unique": true
+    },
+    {
+      "id": "batir_haut_fourneau",
+      "nom": "Bâtir un haut fourneau",
+      "cout": {
+        "pierre": 20,
+        "argile": 8,
+        "bois": 6
+      },
+      "place_objet": "haut_fourneau",
+      "camp": true,
+      "camp_seulement": true,
+      "chantier": {
+        "gestes": 16
+      },
+      "requiert": {
+        "technologie": "haut_fourneau",
+        "etats": [
+          "en_apprentissage",
+          "maitrisee"
+        ]
+      },
+      "evenement": "haut_fourneau_construit",
+      "unique": true
+    },
+    {
+      "id": "imprimer_livre",
+      "nom": "Imprimer un livre",
+      "cout": {
+        "papier": 4,
+        "galene": 1,
+        "cuir": 1
+      },
+      "produit": {
+        "livre": 1
+      },
+      "duree": 6.0,
+      "requiert": {
+        "technologie": "imprimerie",
+        "etats": [
+          "en_apprentissage",
+          "maitrisee"
+        ]
+      },
+      "evenement": "livre_imprime"
     }
   ]
 }

@@ -34,6 +34,7 @@
     ],
     "pagaie": "pagaie",
     "voile": {"ressource": "voile", "facteur": 1.7, "note": "Une voile au sac : l'embarcation file 1,7 fois plus vite (savoir voile)."},
+    "boussole": {"ressource": "aiguille_aimantee", "facteur": 1.25, "note": "Une boussole au sac : on navigue droit, 1,25 fois plus vite (savoir boussole). Se cumule avec la voile."},
     "recul_coque_px": 7
   },
   "pont": {
@@ -533,6 +534,110 @@
       "orage"
     ],
     "boue": "pas_boue"
+  },
+  "assises": {
+    "note": "Demande d'Axel (18/12) : les bâtiments s'intègrent à ce qui les entoure. Sous chaque bâtiment des catégories (ou ids) listées, une plaque de sol tassé (largeur = part de la largeur du sprite, la plus grande des tailles qui tient, plus petite si elle toucherait l'eau), dessinée dans la famille du terrain de la case (terrains : terrain de la carte -> famille ; dessins outils/assets_assises_carte.py) ; une touffe au pied de chaque mur (ecart = part de la largeur) ; une ombre large et douce ; une teinte du terrain [r, g, b, part] posée sur le bâtiment ; des sentiers foulés jusqu'au feu de la tribu (vers) à moins de portee_u. Tout découle de la position et de la graine.",
+    "categories": [
+      "camp",
+      "camp_plat",
+      "habitat",
+      "feu_camp"
+    ],
+    "ids": [
+      "feu_tribu",
+      "campement_abandonne_1",
+      "campement_abandonne_2",
+      "campement_abandonne_3"
+    ],
+    "exclus": [
+      "foyer_hutte"
+    ],
+    "dossier": "props/carte/assises",
+    "tailles": [
+      48,
+      64,
+      80,
+      104,
+      128
+    ],
+    "variantes": 3,
+    "largeur": 1.45,
+    "decalage": -0.12,
+    "z": -7,
+    "familles": [
+      "herbe",
+      "steppe",
+      "foret",
+      "marais",
+      "toundra",
+      "sable",
+      "rive",
+      "roche",
+      "neige"
+    ],
+    "famille_defaut": "herbe",
+    "terrains": {},
+    "touffes": {
+      "variantes": 4,
+      "ecart": 0.44,
+      "y": 1,
+      "sans": [
+        "camp_plat",
+        "feu_camp"
+      ]
+    },
+    "ombre": {
+      "largeur": 0.5,
+      "aplati": 0.3,
+      "opacite": 0.17
+    },
+    "teintes": {
+      "sable": [
+        226,
+        201,
+        147,
+        0.07
+      ],
+      "steppe": [
+        226,
+        201,
+        147,
+        0.05
+      ],
+      "neige": [
+        174,
+        182,
+        204,
+        0.08
+      ],
+      "toundra": [
+        174,
+        182,
+        204,
+        0.05
+      ],
+      "foret": [
+        47,
+        61,
+        42,
+        0.07
+      ],
+      "marais": [
+        65,
+        94,
+        74,
+        0.07
+      ]
+    },
+    "sentiers": {
+      "vers": [
+        "feu_tribu"
+      ],
+      "portee_u": 260,
+      "pas_u": 3.5,
+      "courbure": 0.35,
+      "variantes": 4
+    }
   },
   "flaques": {
     "note": "Flaques de pluie (traces persistantes, data/traces/ « flaque ») : tant qu'il pleut fort là où est le personnage (force au moins force_min), une flaque se forme toutes les intervalle_s secondes à une distance tirée entre rayon_min_u et rayon_max_u, sur la terre (pas l'eau, ni les terrains « sans »). Elles sèchent d'elles-mêmes (duree_s de la trace). Tirage par la graine et le temps de jeu.",
@@ -1047,6 +1152,29 @@
   "vegetation_biomes": {"montagne": ["montagne", "toundra"]},
   "vegetation_en_plus": {"montagne": ["pin", "sapin", "meleze", "cedre", "if", "bouleau", "edelweiss", "herbe_alpine", "saxifrage", "bruyere", "myrtillier", "framboisier", "genevrier", "airelle", "sorbier", "girolle", "branches_tombees", "tronc_couche", "arbre_mort", "aiguille", "basalte", "granit", "calcaire", "lichen_rocher", "dalle_givree", "galets", "roche_plate", "flanc_gres", "flanc_gris", "flanc_sombre", "seigle_sauvage"]},
   "vegetation_exclus": {"collines": ["edelweiss", "saxifrage", "herbe_alpine", "dalle_givree", "olivier", "pistachier", "lavande"], "plaine": ["papyrus"]},
+  "geologie_carte_note": "Socle rocheux par province de province_cases cases, tiré de la graine selon les poids du biome (par_biome) ; la province du départ prend le socle « depart ». Une roche listée dans une famille de « roches » n'est posée que sur ce socle ; les roches non listées (galets, rochers moussus, blocs erratiques…) vont partout où leur biome le permet. Silex au sol : seulement sur les socles « socles » (rognons de la craie et du calcaire) ou dans les règles de « types_regle » (galets des plages). Voir generateur_carte.socle_a / objets_permis.",
+  "geologie_carte": {
+    "province_cases": 48,
+    "depart": "calcaire",
+    "roches": {
+      "calcaire": ["calcaire", "bloc_calcaire", "craie_eboulee", "craie_petite", "craie_ronde"],
+      "granite": ["granit", "bloc_granite", "flanc_gris", "kopje"],
+      "gres": ["gres", "bloc_gres", "flanc_gres", "aiguille"],
+      "basalte": ["basalte", "bloc_basalte", "flanc_sombre"]
+    },
+    "par_biome": {
+      "plaine": {"calcaire": 5, "granite": 2, "gres": 2},
+      "foret": {"calcaire": 4, "granite": 3, "gres": 2},
+      "collines": {"calcaire": 4, "granite": 3, "gres": 2, "basalte": 1},
+      "montagne": {"granite": 4, "calcaire": 3, "basalte": 2, "gres": 1},
+      "toundra": {"granite": 3, "basalte": 1, "calcaire": 1},
+      "desert": {"gres": 5, "calcaire": 3},
+      "savane": {"granite": 4, "gres": 3, "calcaire": 1},
+      "marais": {"calcaire": 2, "granite": 1},
+      "cote": {"calcaire": 2, "granite": 1}
+    },
+    "silex": {"especes": ["silex_sol"], "socles": ["calcaire"], "types_regle": ["plage"]}
+  },
   "peuplement": {
     "note": "On reprend les règles de data/peuplement/ (biomes, chance, grappe, objets pondérés). Une règle s'applique par zone de zone_cases x zone_cases cases ; « berge » ne vaut que près de l'eau, « crete » et « falaise » que sur les hauteurs. exclus, exclus_categories : objets qui n'ont pas encore leur version vue de dessus (oiseaux en vol, poissons, plans de cadrage). solides : catégories et actions qui bloquent le passage (rayon = part de la largeur du sprite). ecart_grands : un élément plus large que largeur_min (arbre, grand rocher) garde autour de lui facteur x sa largeur libre d'autres grands éléments, pour des bois où l'on circule.",
     "zone_cases": 8,
@@ -1208,6 +1336,16 @@
         "degagement_px": 40
       },
       {
+        "id": "filon_argent",
+        "note": "Galène (plomb argentifère) dans le calcaire : assez rare, en collines, montagne et forêt. Elle paraît stérile tant que le bronze n'est pas maîtrisé.",
+        "territoire_morceaux": 12,
+        "chance": 0.8,
+        "distance_depart_min_morceaux": 5,
+        "objets": ["flanc_argent"],
+        "biomes": ["collines", "montagne", "foret"],
+        "degagement_px": 40
+      },
+      {
         "id": "filon_or",
         "note": "Or natif dans le quartz : rare, en montagne et collines, loin du départ. Il paraît stérile tant que le bronze n'est pas maîtrisé.",
         "territoire_morceaux": 14,
@@ -1215,6 +1353,17 @@
         "distance_depart_min_morceaux": 6,
         "objets": ["flanc_or"],
         "biomes": ["collines", "montagne"],
+        "degagement_px": 40
+      },
+      {
+        "id": "convois",
+        "note": "Marchands d'étain en route avec leurs chevaux de bât : un marchand mène un à trois chevaux qui restent groupés et errent lentement. N'apparaissent qu'une fois le bronze maîtrisé (visible_si).",
+        "territoire_morceaux": 10,
+        "chance": 0.75,
+        "distance_depart_min_morceaux": 3,
+        "membres": ["marchand_convoi", "cheval_bate", "cheval_bate", "cheval_bate"],
+        "taille": [2, 4],
+        "biomes": ["plaine", "savane", "collines", "cote", "desert", "foret"],
         "degagement_px": 40
       },
       {

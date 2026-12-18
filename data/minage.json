@@ -86,6 +86,11 @@
       "ressource": "pepite_or",
       "message_perdu": "Les paillettes d'or sont trop fines : elles partent avec les éclats de quartz.",
       "procedes": []
+    },
+    "galene": {
+      "ressource": "galene",
+      "message_perdu": "Les cubes de galène sont trop menus : ils partent avec les éclats de calcaire.",
+      "procedes": []
     }
   },
   "evenements": [

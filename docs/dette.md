@@ -91,6 +91,7 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 - Le champ produit à chaque geste en saison chaude, sans semis ni récolte distincts ; l'enclos ne montre pas de bêtes qui bougent.
 - Le sanctuaire (âge du bronze) attend que l'Antiquité soit ouverte ; le four de fondeur donne du cuivre mais rien ne s'en sert encore.
 - Le placement refuse tout chevauchement de dessins avec un bâtiment, un arbre ou un rocher : en forêt dense, il faut chercher une clairière (pas encore d'abattage automatique pour faire place).
+- Assises des bâtiments (sol tassé, touffes au pied des murs, ombre large, sentiers vers le feu, `generation.json` « assises ») : dessins par procédé (`outils/assets_assises_carte.py`), pas PixelLab. L'assise suit le terrain de la case au centre du bâtiment (pas de plaque à cheval sur deux terrains) ; elle disparaît avec le bâtiment au lieu de laisser une aire abandonnée ; les sentiers relient chaque bâtiment au feu le plus proche en courbe douce, sans contourner les autres bâtiments ni les arbres (ils passent dessous, au ras du sol).
 
 ## Cohérence d'ensemble (audit du 18/12)
 - Vue de dessus (corrigé le 18/12) : poissons, grottes, bords d'eau, pont, radeau, pirogue et filon de cuivre sont sur la carte (tests/test_savoirs_carte.gd) ; pêche, nasse, radeau, pirogue, pont, peinture pariétale et le pont vers le bronze sont donc atteignables.
@@ -172,8 +173,9 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 - Le héros choisit son échange dans une fenêtre ; un villageois au comptoir prend la première offre possible.
 - Le canal d'irrigation n'a pas à être relié à la rivière ni au champ : c'est le savoir maîtrisé qui double la
   récolte de tous les champs.
-- La voile n'est pas dessinée sur l'embarcation : elle ne fait qu'accélérer la navigation quand elle est au sac.
-- L'argent (coupellation) n'est pas encore là : seul l'or est extrait et travaillé.
+- Les convois de marchands (marchand + chevaux de bât) errent autour de leur lieu de départ : ils ne vont pas
+  d'une ville à l'autre. Le cheval de bât est le cheval sauvage repeint et bâté, de profil seulement.
+- L'aqueduc est un bâtiment du camp : il n'a pas à être relié à une source sur la carte.
 
 ## Version Android (18/12)
 - L'APK de test est fait sans Gradle (modèle Android précompilé de Godot) : il vise l'API 35 et ne peut pas devenir un AAB pour le Play Store. Il faudra l'export Gradle avec le vrai SDK Android (voir `docs/android.md`).
@@ -182,3 +184,7 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 - Pas de rendu Vulkan (Mobile) : le rendu Compatibilité reste, comme sur PC et web.
 - Végétation et biomes (18/12 soir, demande d'Axel « la végétation doit être en accord avec le biome ») : une règle de peuplement commune à plusieurs biomes posait n'importe laquelle de ses variantes dans chacun (chêne dans le désert, sapin en plaine). Le générateur de la carte filtre désormais par biome de la case (`objets_permis`, réglages `vegetation_biomes` / `vegetation_en_plus` / `vegetation_exclus` de generation.json, test `test_vegetation_biome`). Les étiquettes « biomes » de la bibliothèque restent celles de la vue de côté (« riviere », « transition ») : à revoir espèce par espèce dans outils/bibliotheque.py.
 - Joueur automatique d'équilibrage (`tests/joueur_auto.gd`, 18/12 soir) : il ne cherche pas de chemin (détours au hasard quand il bute, comme `test_debut_rapide`) ; il lit dans les données quel geste ou quelle recette fait avancer un objectif, l'équivalent de ce que l'interface montre au joueur, mais il trouve les recettes inconnues en combinant sur la peau, guidé par les ressources de la recette visée (un joueur qui lit l'objectif devine les ingrédients, pas les quantités). Il ne se bat pas, ne gère ni vêtements ni échanges des marchands, et pose ses bâtiments à l'endroit proposé par le camp. Ses chiffres mesurent l'équilibre pour un joueur appliqué, pas pour un débutant.
+- Géologie de la carte (18/12 nuit, Axel « et pour les pierres et tout le reste ») : socle par province carrée de 48 cases (`geologie_carte`), sans lien avec les filons de minerais de `data/minage.json` (encore calculés à la manière de la vue de côté). Les frontières de province sont droites (invisibles en pratique, seules les roches changent). À terme : provinces par bruit et filons rattachés au socle.
+
+- Moyen Âge : la poudre noire (vers 1250 en Europe) n'est pas encore un savoir ; à ajouter avec un usage cohérent (mines, défense) plutôt qu'en simple étape.
+- Habillage médiéval : la frise des fenêtres reste un zigzag sobre ; une frise enluminée (rinceaux d'or et de vermillon) serait plus riche.

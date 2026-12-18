@@ -92,6 +92,12 @@ func _process(delta: float) -> void:
 		z_index = -2 if bateau != "" else 1      # les rides passent sous l'embarcation
 		corps.queue_redraw()
 		_coque.queue_redraw()
+	# une voile au sac se hisse sur l'embarcation (navigation.voile)
+	var vo: Dictionary = Donnees.carte.get("navigation", {}).get("voile", {})
+	var hissee: bool = bateau != "" and not vo.is_empty() and Etat.quantite(str(vo.get("ressource", ""))) > 0
+	if _coque.voile != hissee:
+		_coque.voile = hissee
+		_coque.queue_redraw()
 	if bateau != "" and absf(corps.position.x - _avant.x) > 0.05:
 		_coque.vers_gauche = corps.position.x < _avant.x
 		_coque.queue_redraw()
@@ -181,6 +187,44 @@ func _ellipse(o: Vector2, rx: float, ry: float, c: Color, pas: int) -> void:
 class Coque extends Node2D:
 	var type := ""
 	var vers_gauche := false
+	var voile := false
+
+	## Mât planté vers la proue et voile carrée de lin rayée de garance, gonflée par le vent
+	## (dessinée sous le rameur : elle dépasse derrière lui).
+	func _hisser(mat_x: float, pied_y: float) -> void:
+		var s := -1.0 if vers_gauche else 1.0
+		var bois := Donnees.couleur("terre_2")
+		var sombre := Donnees.couleur("terre_1")
+		var lin := Donnees.couleur("lin_3")
+		var lin_clair := Donnees.couleur("lin_4")
+		var lin_ombre := Donnees.couleur("lin_2")
+		var raie := Donnees.couleur("garance_2")
+		var ombre := Donnees.couleur("nuit_1")
+		ombre.a = 0.22
+		var x0 := mat_x * s
+		draw_rect(Rect2(x0 - 1, pied_y - 40, 2, 40), sombre)                     # mât
+		draw_rect(Rect2(x0, pied_y - 40, 1, 40), bois)
+		var haut := pied_y - 36.0
+		var bas := pied_y - 12.0
+		var g := x0 - 9.0
+		var d := x0 + 9.0
+		draw_rect(Rect2(g - 1, haut - 2, d - g + 2, 2), sombre)                   # vergue
+		for y in range(int(haut), int(bas)):
+			var u := (y - haut) / (bas - haut)
+			var ventre := roundf(sin(u * PI) * 2.0) * s                             # la toile se gonfle
+			var c := lin if u > 0.25 else lin_clair
+			if absf(u - 0.55) < 0.07:
+				c = raie
+			draw_rect(Rect2(g + ventre, y, d - g, 1), c)
+			if c != raie:
+				for xs in [g + 5.0, g + 11.0]:                                    # coutures des lés
+					draw_rect(Rect2(xs + ventre, y, 1, 1), lin_ombre if u > 0.25 else lin)
+			if u > 0.75:
+				draw_rect(Rect2(g + ventre, y, d - g, 1), Color(lin_ombre, 0.35 * (u - 0.75) * 4.0))
+			draw_rect(Rect2((d if s > 0 else g) + ventre - (1 if s > 0 else 0), y, 1, 1), lin_ombre)
+		draw_rect(Rect2(g + 2, bas, d - g, 2), ombre)                               # ombre de la toile
+		for x in [g, d - 1]:
+			draw_line(Vector2(x, bas), Vector2(x0 - 6 * s if x == g else x0 + 6 * s, pied_y - 2), lin_ombre, 1.0)   # écoutes
 
 	func _draw() -> void:
 		if type == "":
@@ -200,6 +244,8 @@ class Coque extends Node2D:
 				draw_rect(Rect2(-12 + (k % 2), y, 24 - (k % 2), 1), clair if k % 2 == 0 else bois)
 			for x in [-8, 7]:
 				draw_rect(Rect2(x, -5, 1, 10), lien)
+			if voile:
+				_hisser(9.0, 0.0)
 			return
 		# pirogue : coque allongée, bord clair, creux sombre, proue du côté où l'on va
 		var s := -1.0 if vers_gauche else 1.0
@@ -220,3 +266,5 @@ class Coque extends Node2D:
 		draw_colored_polygon(bord, bois)
 		draw_colored_polygon(creux, sombre)
 		draw_line(Vector2(-12, -2), Vector2(12, -2), clair, 1.0)
+		if voile:
+			_hisser(10.0, 0.0)
