@@ -154,9 +154,9 @@ func _sur_arrivee(id: int) -> void:
 		return
 	# recrue : le nouveau venu paraît là où on l'a rencontré ; naissance : près du feu ou du meneur
 	var p: Vector2 = humain.position + Vector2(10, 4)
-	if not is_nan(monde.arrivee.x):
-		p = monde.arrivee
-		monde.arrivee = Vector2(NAN, NAN)
+	if monde.position_arrivee.x != INF:
+		p = monde.position_arrivee
+		monde.position_arrivee = Vector2(INF, INF)
 	elif feu_tribu():
 		p = feu_tribu().position + Vector2(12, 8)
 	_creer_humain(id, p)

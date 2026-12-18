@@ -63,7 +63,8 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 
 ## Carte vue de dessus (prototype, 17/12)
 - Le personnage et les bêtes n'ont que des feuilles de profil : vers le haut ou le bas, ils marchent de profil. Feuilles de face et de dos à dessiner (ou PixelLab le mois prochain).
-- Écartés de la carte faute de version vue de dessus : grottes, flancs de montagne à miner, cascade, source chaude, oiseaux en vol, poissons, héron, étranger à rencontrer. La tribu ne se forme donc pas encore sur la carte (pas de rencontre) ; les membres nés ou recrutés apparaissent près du personnage mais ne vivent pas seuls.
+- Écartés de la carte faute de version vue de dessus : grottes, flancs de montagne à miner, cascade, source chaude, oiseaux en vol, poissons, héron, étranger fixe de la vue de côté (remplacé par les nomades errants, 18/12). Les recrues suivent le meneur en file jusqu'au feu de la tribu, puis restent immobiles au camp : leur vie autonome sur la carte (boire, manger, errer autour du feu) reste à faire.
+- Nomades : un groupe déchargé avec son morceau réapparaît à sa place d'origine quand on revient (comme les hardes) ; ils ne parlent pas, ne commercent pas et ne campent pas. Un nomade enfant n'est jamais recruté. Les campements abandonnés n'ont qu'un aspect par disposition (3 dispositions) et ne varient pas selon le biome.
 - Pas encore de traces persistantes sur la carte (cendres, souches, terre retournée) : le système générique `traces.gd` est fait pour la bande de sol et reste à étendre en deux dimensions.
 - Pas de météo visible (pluie, neige, brouillard) ni de vent sur la carte ; le cycle du jour, si.
 - Ponts, radeau et pirogue ne sont pas branchés : lacs, grands fleuves et mer arrêtent la marche, seules les petites rivières se passent à gué. Le départ peut donc tomber sur une terre bordée de fleuves (on ne vérifie pas encore qu'elle est assez grande).

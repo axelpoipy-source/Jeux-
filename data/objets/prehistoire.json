@@ -857,6 +857,280 @@
       }
     },
     {
+      "id": "nomade_homme",
+      "nom": "nomade",
+      "plan": "jeu",
+      "categorie": "nomade",
+      "sprite": {
+        "feuille": "sprites/humain_b.png",
+        "cadre": [
+          32,
+          32
+        ],
+        "animations": {
+          "idle": {
+            "ligne": 0,
+            "frames": 6,
+            "fps": 4
+          },
+          "marche": {
+            "ligne": 1,
+            "frames": 8,
+            "fps": 14
+          },
+          "action": {
+            "ligne": 2,
+            "frames": 6,
+            "fps": 10
+          }
+        }
+      },
+      "comportement": {
+        "vitesse_px_s": 9,
+        "rayon_px": 240,
+        "pause_s": [
+          4.0,
+          9.0
+        ],
+        "nomade": true,
+        "troupeau": {
+          "ecart_px": 14
+        },
+        "curieux": {
+          "arret_px": 70
+        }
+      },
+      "action": "rencontrer",
+      "libelle_action": "Aller à la rencontre des nomades",
+      "duree_usage": 2.0,
+      "recrue": true,
+      "variante_recrue": 1,
+      "evenement": "rencontre",
+      "epuisement": {
+        "apres_usages": 1
+      },
+      "note": "Petit groupe de nomades qui erre sur la carte vue de dessus (rare : data/carte/generation.json « rencontres »). Aborder un adulte peut le faire rejoindre la tribu (data/population.json « rencontre »)."
+    },
+    {
+      "id": "nomade_femme",
+      "nom": "nomade",
+      "plan": "jeu",
+      "categorie": "nomade",
+      "sprite": {
+        "feuille": "sprites/humain_c.png",
+        "cadre": [
+          32,
+          32
+        ],
+        "animations": {
+          "idle": {
+            "ligne": 0,
+            "frames": 6,
+            "fps": 4
+          },
+          "marche": {
+            "ligne": 1,
+            "frames": 8,
+            "fps": 14
+          },
+          "action": {
+            "ligne": 2,
+            "frames": 6,
+            "fps": 10
+          }
+        }
+      },
+      "comportement": {
+        "vitesse_px_s": 9,
+        "rayon_px": 240,
+        "pause_s": [
+          4.0,
+          9.0
+        ],
+        "nomade": true,
+        "troupeau": {
+          "ecart_px": 14
+        },
+        "curieux": {
+          "arret_px": 70
+        }
+      },
+      "action": "rencontrer",
+      "libelle_action": "Aller à la rencontre des nomades",
+      "duree_usage": 2.0,
+      "recrue": true,
+      "variante_recrue": 2,
+      "evenement": "rencontre",
+      "epuisement": {
+        "apres_usages": 1
+      },
+      "note": "Petit groupe de nomades qui erre sur la carte vue de dessus (rare : data/carte/generation.json « rencontres »). Aborder un adulte peut le faire rejoindre la tribu (data/population.json « rencontre »)."
+    },
+    {
+      "id": "nomade_enfant",
+      "nom": "enfant nomade",
+      "plan": "decor",
+      "categorie": "nomade",
+      "sprite": {
+        "feuille": "sprites/enfant.png",
+        "cadre": [
+          32,
+          32
+        ],
+        "animations": {
+          "idle": {
+            "ligne": 0,
+            "frames": 6,
+            "fps": 4
+          },
+          "marche": {
+            "ligne": 1,
+            "frames": 8,
+            "fps": 14
+          },
+          "action": {
+            "ligne": 2,
+            "frames": 6,
+            "fps": 10
+          }
+        }
+      },
+      "comportement": {
+        "vitesse_px_s": 9,
+        "rayon_px": 240,
+        "pause_s": [
+          4.0,
+          9.0
+        ],
+        "nomade": true,
+        "troupeau": {
+          "ecart_px": 14
+        },
+        "curieux": {
+          "arret_px": 70
+        }
+      },
+      "note": "Petit groupe de nomades qui erre sur la carte vue de dessus (rare : data/carte/generation.json « rencontres »). Aborder un adulte peut le faire rejoindre la tribu (data/population.json « rencontre »)."
+    },
+    {
+      "id": "campement_abandonne_1",
+      "nom": "campement abandonné",
+      "plan": "jeu",
+      "categorie": "campement_abandonne",
+      "sprite": {
+        "feuille": "sprites/campement_abandonne_1.png",
+        "cadre": [
+          64,
+          40
+        ],
+        "animations": {
+          "statique": {
+            "ligne": 0,
+            "frames": 1,
+            "fps": 1
+          },
+          "fouille": {
+            "ligne": 1,
+            "frames": 1,
+            "fps": 1
+          }
+        }
+      },
+      "action": "fouiller",
+      "libelle_action": "Fouiller le campement abandonné",
+      "duree_usage": 3.0,
+      "ressource": {
+        "silex": 2,
+        "os": 2,
+        "peau": 1
+      },
+      "evenement": "campement_abandonne",
+      "epuisement": {
+        "apres_usages": 1,
+        "animation_epuise": "fouille"
+      },
+      "note": "Campement de nomades passés par là : foyer froid, abri effondré, os de repas, ballot oublié. Rare (data/carte/generation.json « rencontres »). Une fois fouillé, il reste sur la carte (image du ballot vidé)."
+    },
+    {
+      "id": "campement_abandonne_2",
+      "nom": "campement abandonné",
+      "plan": "jeu",
+      "categorie": "campement_abandonne",
+      "sprite": {
+        "feuille": "sprites/campement_abandonne_2.png",
+        "cadre": [
+          64,
+          40
+        ],
+        "animations": {
+          "statique": {
+            "ligne": 0,
+            "frames": 1,
+            "fps": 1
+          },
+          "fouille": {
+            "ligne": 1,
+            "frames": 1,
+            "fps": 1
+          }
+        }
+      },
+      "action": "fouiller",
+      "libelle_action": "Fouiller le campement abandonné",
+      "duree_usage": 3.0,
+      "ressource": {
+        "silex": 1,
+        "os": 3,
+        "bois": 2
+      },
+      "evenement": "campement_abandonne",
+      "epuisement": {
+        "apres_usages": 1,
+        "animation_epuise": "fouille"
+      },
+      "note": "Campement de nomades passés par là : foyer froid, abri effondré, os de repas, ballot oublié. Rare (data/carte/generation.json « rencontres »). Une fois fouillé, il reste sur la carte (image du ballot vidé)."
+    },
+    {
+      "id": "campement_abandonne_3",
+      "nom": "campement abandonné",
+      "plan": "jeu",
+      "categorie": "campement_abandonne",
+      "sprite": {
+        "feuille": "sprites/campement_abandonne_3.png",
+        "cadre": [
+          64,
+          40
+        ],
+        "animations": {
+          "statique": {
+            "ligne": 0,
+            "frames": 1,
+            "fps": 1
+          },
+          "fouille": {
+            "ligne": 1,
+            "frames": 1,
+            "fps": 1
+          }
+        }
+      },
+      "action": "fouiller",
+      "libelle_action": "Fouiller le campement abandonné",
+      "duree_usage": 3.0,
+      "ressource": {
+        "eclat": 2,
+        "os": 1,
+        "peau": 1,
+        "cordelette": 1
+      },
+      "evenement": "campement_abandonne",
+      "epuisement": {
+        "apres_usages": 1,
+        "animation_epuise": "fouille"
+      },
+      "note": "Campement de nomades passés par là : foyer froid, abri effondré, os de repas, ballot oublié. Rare (data/carte/generation.json « rencontres »). Une fois fouillé, il reste sur la carte (image du ballot vidé)."
+    },
+    {
       "id": "os_blanchi",
       "nom": "os blanchi",
       "plan": "decor",
