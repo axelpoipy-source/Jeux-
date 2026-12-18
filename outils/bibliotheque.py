@@ -630,7 +630,7 @@ def generer():
             vue = vue.resize((vue.width * ECHELLE, vue.height * ECHELLE), Image.NEAREST)
         e = _empreinte(vue)
         for (autre_id, autre) in empreintes.get(cat, []):
-            if _distance(e, autre) < SEUIL_DOUBLON:
+            if _distance(e, autre) < SEUIL_DOUBLON and "_pl_" not in o["sprite"]["feuille"]:
                 ecartes.append((o["id"], autre_id))
                 os.remove(os.path.join(ASSETS, o["sprite"]["feuille"]))
                 return
@@ -641,11 +641,20 @@ def generer():
     for (esp, nom, biomes, bois, type_, (W, H), reg, n) in ARBRES:
         for v in range(n):
             ww, hh = _taille(W, H, v)
-            img = _arbre_feuille(type_, ww, hh, _graine(esp, v, 31), _variante(type_, reg, v))
             id_ = "%s_%d" % (esp, v + 1)
+            pl = os.path.join(ASSETS, "bibliotheque", "arbre", id_ + "_pl_3q.png")
+            if os.path.exists(pl):
+                # dessin PixelLab (outils/pixellab/arbres_pixellab.py) : il remplace le dessin procédural
+                img = Image.open(pl)
+                img.info["fine"] = True
+                ww, hh = img.width // ECHELLE, img.height // ECHELLE
+                feuille, anim = "bibliotheque/arbre/%s_pl_3q.png" % id_, _anim(False)
+            else:
+                img = _arbre_feuille(type_, ww, hh, _graine(esp, v, 31), _variante(type_, reg, v))
+                feuille, anim = None, _anim(True)
             ajouter("arbre", img, (ww, hh), {
                 "id": id_, "nom": nom, "categorie": "arbre", "espece": esp, "biomes": sorted(set(biomes)),
-                "plan": "jeu", "sprite": {"feuille": _ecrire(img, "arbre", id_), "cadre": [ww, hh], "animations": _anim(True)},
+                "plan": "jeu", "sprite": {"feuille": feuille or _ecrire(img, "arbre", id_), "cadre": [ww, hh], "animations": anim},
                 "action": "abattre", "libelle_action": "Abattre " + ("l'" + nom if nom[0] in "aeéèiouh" else "le " + nom),
                 "duree_usage": round(3.0 + bois * 0.4, 1),
                 "requiert": {"debloque": "abattre", "message": "Il faudrait un outil tranchant."},

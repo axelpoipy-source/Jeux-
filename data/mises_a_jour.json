@@ -5,6 +5,7 @@
       "id": "2026-12-18v",
       "date": "18 décembre, fin d'après-midi",
       "notes": [
+        {"icone": "ui/ressources/bois.png", "texte": "Tous les arbres sont redessinés, bien plus détaillés : chênes noueux, saules pleureurs, baobabs, pins…"},
         {"icone": "ui/ressources/herbes.png", "texte": "Le sol fourmille de petits détails : fleurs, mousses, cailloux, insectes, traces dans la neige, roseaux…"},
         {"icone": "ui/tribu.png", "texte": "Ton personnage garde toutes ses nuances de couleur : peau, cuir et fourrure sont mieux modelés."}
       ]

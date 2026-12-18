@@ -13,7 +13,8 @@ pour Retro Diffusion). Réserve gardée : **200 générations**. Dépenses ligne
 | Nouvelle tenue gardant le personnage | `POST /v2/create-character-state` | selon taille |
 | Sol de Wang (16 tuiles raccordées) | `POST /v2/create-tileset` | 1 (standard) ; 15 (pro) |
 | Tuiles variées, kits de bâtiments | `POST /v2/create-tiles-pro` | 10 à 25 |
-| Objet de décor détouré | `POST /v2/map-objects`, `create-image-pixen` | ≈ 1 |
+| Objet de décor détouré | `POST /v2/map-objects`, `create-image-pixen` | ≈ 1 (rendu plus « dessin animé », moins fin) |
+| Grand objet détaillé (arbre) | `POST /v2/create-1-direction-object`, `size` 171-256 (1 candidat) | ≈ 8,6 |
 | Lot d'objets de même style (16-42 px) | `POST /v2/create-1-direction-object` (64 candidats, puis `select-frames`, image par `/v2/objects/{id}/zip`) | 10 |
 | Retouche par une phrase | `POST /v2/edit-image-pixen` | 1 |
 | Effets animés (feu, fumée) | outil VFX | gratuit |
@@ -36,6 +37,11 @@ métallique même en demandant du silex.
 - Détails du sol : `details_demandes.py` (3 lots de 64 objets 24 px, un par groupe de terrains) puis
   `details_pixellab.py` (planches `tiles/carte/details/pl_<terrain>.png`, déclarées dans
   `data/carte/generation.json` « details » ; ce qui ressemble à une ressource ramassable est écarté).
+- Arbres : `arbres_pro.py` (une demande par arbre de la bibliothèque : espèce + aspect de la variante) puis
+  `arbres_pixellab.py` (`bibliotheque/arbre/<id>_pl_3q.png`) ; `outils/bibliotheque.py` prend ce dessin à la
+  place du dessin procédural quand il existe (cadre = taille / 2, image fixe, jamais écarté comme doublon).
+  Essai comparé le 18/12 : `map-objects` (1 génération) donne un arbre lisse de dessin animé, l'objet pro un
+  arbre noueux très détaillé.
 - Couleurs : `palette_pl.py` calcule la famille PixelLab (`data/palettes/prehistoire_pixellab.json`,
   90 teintes tirées des dessins bruts, aucune proche de l'orange du feu) ; `quantifier()` ramène un dessin
   aux couleurs permises et `declarer()` inscrit l'asset dans la liste de ceux qui peuvent l'employer
@@ -47,4 +53,5 @@ métallique même en demandant du silex.
 | Lot | Contenu | Générations | État |
 | --- | --- | --- | --- |
 | 1 | Héros 8 directions + 11 animations ; sols de 9 terrains | 82 | avant/après envoyé à Axel le 18/12 |
+| 2a | 59 arbres de la bibliothèque (24 espèces) en objets pro ; essais map-objects | 597 | captures envoyées à Axel le 18/12 |
 | 1 bis | Essai sol d'herbe pro sans palette (écarté) ; 192 petits détails du sol (153 gardés) ; famille de couleurs PixelLab | 45 | retour d'Axel « plus de détail » |
