@@ -144,3 +144,9 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 - Les plats cuisinés (farine, galette, bouillie, soupe) n'ont qu'une icône : pas d'image posée sur la peau de l'atelier ni de geste « moudre » dédié. La meule et le pot ne se voient pas dans les mains.
 - Bouillie et soupe exigent un pot ; en vrai, on faisait aussi bouillir de l'eau avec des pierres chauffées dans une peau, bien avant la poterie : pas modélisé.
 - Cadres de fenêtres « cuits » sur le processeur (Hud.cuire_9_tranches) : la répétition des tranches par la carte graphique zébrait les grandes fenêtres dans Chrome sur Android. Les boutons et les cases gardent la répétition matérielle (petits, pas de défaut constaté) ; à cuire aussi si un téléphone en montre.
+
+## Sons (18/12)
+
+- Sons en attente d'un nouveau choix d'Axel (page d'écoute, 3e tour) : pas dans le sable (le désert prend les pas sur la terre), miner au percuteur (prend le son du pic), bâtir, tonnerre et vent (muets), fabrication réussie et combinaison ratée (muettes). Aucun hurlement de loup retenu. Pas de ritournelles (découverte, maîtrise, arrivée, deuil) pour l'instant.
+- Les quatre morceaux de musique sont assemblés à partir des enregistrements validés (tambours, flûte, tambour sur cadre) par `outils/sons_cc0/musique.py` ; Axel n'a pas encore écouté l'assemblage lui-même.
+- Les aperçus Freesound utilisés sont des mp3 128 kb/s ; pour la version vendue, retélécharger les originaux (compte Freesound) et relancer `outils/sons_cc0/traiter.py`.
