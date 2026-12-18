@@ -18,7 +18,7 @@ ou DECORS, relancer.
 Usage : python3 outils/bibliotheque.py   (depuis la racine du projet)
 Sortie annexe : outils/planche_bibliotheque.png, planche de toutes les variantes.
 """
-import json
+import copy, json
 import math
 import os
 import random
@@ -609,6 +609,25 @@ def _graine(esp, v, k):
     return sum(map(ord, esp)) * k + v * 1009
 
 
+def _pixellab(cat, o):
+    """Dessin PixelLab de l'élément (outils/pixellab/biblio_pixellab.py, arbres_pixellab.py), s'il existe :
+    il remplace le dessin procédural (image fixe ; une 2e rangée = aspect cueilli). Rend l'image ou None."""
+    chemin = "bibliotheque/%s/%s_pl_3q.png" % (cat, o["id"])
+    if not os.path.exists(os.path.join(ASSETS, chemin)):
+        return None
+    ancien = o["sprite"]["feuille"]
+    if "_pl_" not in ancien and os.path.exists(os.path.join(ASSETS, ancien)):
+        os.remove(os.path.join(ASSETS, ancien))
+    img = Image.open(os.path.join(ASSETS, chemin))
+    img.info["fine"] = True
+    rangs = 2 if "cueilli" in o["sprite"]["animations"] else 1
+    anims = {"statique": {"ligne": 0, "frames": 1, "fps": 1}}
+    if rangs == 2:
+        anims = {"boucle": {"ligne": 0, "frames": 1, "fps": 1}, "cueilli": {"ligne": 1, "frames": 1, "fps": 1}}
+    o["sprite"] = {"feuille": chemin, "cadre": [img.width // ECHELLE, img.height // rangs // ECHELLE], "animations": anims}
+    return img
+
+
 def generer():
     sortie = os.path.join(ASSETS, "bibliotheque")
     if os.path.isdir(sortie):
@@ -622,6 +641,9 @@ def generer():
     ecartes = []
 
     def ajouter(cat, img, cadre, o):
+        pl = _pixellab(cat, o)
+        if pl is not None:
+            img, cadre = pl, o["sprite"]["cadre"]
         # contrôle anti-doublon : une variante trop proche d'un élément déjà retenu de la même
         # catégorie (même silhouette, mêmes couleurs) n'entre pas dans la bibliothèque
         k = ECHELLE if img.info.get("fine") else 1
@@ -760,6 +782,30 @@ def generer():
             ajouter(cat, img, (W, H), {
                 "id": id_, "nom": nom, "categorie": cat, "espece": esp, "biomes": sorted(set(biomes)),
                 "plan": "decor", "sprite": {"feuille": _ecrire(img, cat, id_), "cadre": [W, H], "animations": _anim(False)}})
+
+    # variantes PixelLab en plus de celles du dessin procédural (demande d'Axel : jamais deux fois le
+    # même élément) : <espece>_<k>_pl_3q.png sans élément de ce nom -> copie de l'espèce, autre dessin
+    connus = {o["id"] for o in objets}
+    modeles = {}
+    for o in objets:
+        modeles.setdefault((o["categorie"], o["espece"]), o)
+    for (cat, esp), modele in sorted(modeles.items()):
+        k = 1
+        while True:
+            k += 1
+            id_ = "%s_%d" % (esp, k)
+            if not os.path.exists(os.path.join(ASSETS, "bibliotheque", cat, id_ + "_pl_3q.png")):
+                if k > 12:
+                    break
+                continue
+            if id_ in connus:
+                continue
+            o = copy.deepcopy(modele)
+            o["id"] = id_
+            img = _pixellab(cat, o)
+            planche.append((cat, img.crop((0, 0, img.width, img.height // (2 if "cueilli" in o["sprite"]["animations"] else 1)))))
+            objets.append(o)
+            connus.add(id_)
 
     for (a, b) in ecartes:
         print("  écarté (trop proche de %s) : %s" % (b, a))

@@ -855,6 +855,19 @@ func basculer(nom: String) -> void:
 		_ouvrir(nom)
 
 
+## Touche « retour » d'Android (project.godot : quit_on_go_back=false) : elle ferme la fenêtre ouverte,
+## sinon ouvre les Réglages (tuile Quitter) au lieu de couper la partie d'un coup, comme Échap sur PC.
+func _notification(what: int) -> void:
+	if what != NOTIFICATION_WM_GO_BACK_REQUEST or partie == null:
+		return
+	if _anneau != null:
+		fermer_taches()
+	elif _panneau != null and _panneau_nom != "defaite":
+		fermer_panneau()
+	elif _panneau == null:
+		basculer("menu")
+
+
 func fermer_panneau() -> void:
 	if _panneau:
 		Sons.interface("fermer")

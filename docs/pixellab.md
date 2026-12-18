@@ -46,6 +46,10 @@ métallique même en demandant du silex.
   tenues) puis `integrer_tribu.py` (feuilles `sprites/tribu_pl_<personne>[_<tenue>][_face|_dos].png` et
   déclarations de `data/population.json` et des nomades). Les animations passent quelques-unes à la fois chez
   PixelLab : 72 demandes ont pris environ 1 h 15.
+- Nature : `biblio_pro.py` (plan des lots par taille, `item_descriptions` par espèce et variante) puis
+  `cueilli_pixen.py` (baies et fruitiers sans fruits) et `biblio_pixellab.py` ; `outils/bibliotheque.py` prend
+  tout fichier `bibliotheque/<cat>/<id>_pl_3q.png` et ajoute en nouveaux éléments les variantes en plus.
+- Faune : `faune_pl.py` (gabarits dog/horse/bear/lion) puis `integrer_faune.py` (`sprites/<bête>_pl.png`).
 - Couleurs : `palette_pl.py` calcule la famille PixelLab (`data/palettes/prehistoire_pixellab.json`,
   90 teintes tirées des dessins bruts, aucune proche de l'orange du feu) ; `quantifier()` ramène un dessin
   aux couleurs permises et `declarer()` inscrit l'asset dans la liste de ceux qui peuvent l'employer
@@ -59,5 +63,6 @@ métallique même en demandant du silex.
 | 1 | Héros 8 directions + 11 animations ; sols de 9 terrains | 82 | avant/après envoyé à Axel le 18/12 |
 | 2a | 59 arbres de la bibliothèque (24 espèces) en objets pro ; essais map-objects | 597 | captures envoyées à Axel le 18/12 |
 | 2b | Tribu : homme, femme, enfant en 8 directions, 2 tenues chacun (create-character-state, 10 l'une), 8 gestes x 3 vues pour les 9 tenues ; nomades habillés de fourrure | 282 | captures envoyées à Axel le 18/12 |
+| 3 | Nature : 25 lots pro, 388 éléments (447 dans la bibliothèque), 91 aspects « cueilli » (edit-image-pixen) ; faune : 17 bêtes, repos/marche/fuite de profil | ≈ 640 | captures du 18/12 soir |
 | 1 bis | Essai sol d'herbe pro sans palette (écarté) ; 192 petits détails du sol (153 gardés) ; famille de couleurs PixelLab | 45 | retour d'Axel « plus de détail » |
 | Antiquité | Caravanes de marchands (3), comptoir, charrettes (2), canal, bas fourneau, four de fondeur, scories (2), 12 objets d'atelier, lingots (`antiquite_pl.py` : objets pro à plusieurs candidats décrits un à un, `item_descriptions` ; 160 px = 85, 128 px = 40, 80 px x 16 = 45) | 170 | intégré, fil « Faire avancer l'âge du bronze » |

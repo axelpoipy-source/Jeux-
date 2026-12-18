@@ -146,6 +146,7 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 - Cadres de fenêtres « cuits » sur le processeur (Hud.cuire_9_tranches) : la répétition des tranches par la carte graphique zébrait les grandes fenêtres dans Chrome sur Android. Les boutons et les cases gardent la répétition matérielle (petits, pas de défaut constaté) ; à cuire aussi si un téléphone en montre.
 - Arbres PixelLab (18/12, lot 2a) : les 59 arbres de la bibliothèque sont dessinés par PixelLab (`outils/pixellab/arbres_pro.py`), image fixe, sans souche ni version abattue dessinée par PixelLab ; les fruitiers, buissons à baies et arbres phares de profil (`arbres_phares.json`) restent à l'ancien style. Tailles prises sur le dessin (un peu plus petites que l'échelle de référence pour les plus grands, 256 px au plus). À faire : fruitiers et buissons, souches.
 - Tribu PixelLab (18/12, lot 2b) : homme, femme et enfant redessinés en trois tenues avec 8 gestes (repos, marche, course, ramasser, cueillir, cueillir en haut, frapper, boire) en face, dos et profil. Les autres gestes (lancer, pêcher) reprennent « frapper » ou « ramasser » ; les recrues n'ont pas de geste « ramer ». Le héros n'a toujours qu'une tenue (sa feuille ne change pas avec les vêtements). Les anciennes feuilles humain_b/c et enfant restent dans assets/ (plus déclarées) : à supprimer avec le moteur latéral.
+- Nature et faune PixelLab (18/12 soir, lot 3) : toute la bibliothèque (447 éléments, 3-4 variantes par espèce) et les 17 bêtes sont dessinées par PixelLab. Les objets des lots « pro » remplissent leur cadre : certains rochers et fleurs sont plus grands que l'échelle de référence (ex. granit ~80 px au lieu de 64). Aspect « cueilli » : baies et fruitiers redessinés sans fruits (edit-image-pixen) ; céréales = bas des tiges ; champignons et légumes = restes génériques. Bêtes : profil seulement (pas de face/dos, budget), repos / marche / fuite ; le lion des cavernes a une crinière et paraît de trois quarts face ; la biche est tachetée comme un faon ; l'aurochs ressemble à un bison. À refaire quand le budget revient.
 
 ## Sons (18/12)
 
@@ -162,3 +163,9 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
   récolte de tous les champs.
 - La voile n'est pas dessinée sur l'embarcation : elle ne fait qu'accélérer la navigation quand elle est au sac.
 - L'argent (coupellation) n'est pas encore là : seul l'or est extrait et travaillé.
+
+## Version Android (18/12)
+- L'APK de test est fait sans Gradle (modèle Android précompilé de Godot) : il vise l'API 35 et ne peut pas devenir un AAB pour le Play Store. Il faudra l'export Gradle avec le vrai SDK Android (voir `docs/android.md`).
+- APK signé avec une clé de test (dossier partagé `builds/android/cle-test/`), pas la clé d'envoi définitive du Play Store.
+- Pas d'essai sur téléphone ni émulateur depuis la session cloud : l'APK est vérifié (signature, icônes, bibliothèques arm64 et armv7), le jeu au doigt a été éprouvé par la version web sur téléphone.
+- Pas de rendu Vulkan (Mobile) : le rendu Compatibilité reste, comme sur PC et web.
