@@ -7,7 +7,9 @@
       "notes": [
         {"icone": "ui/ressources/silex.png", "texte": "La toute première recherche, la taille du silex, se lance dès ton premier silex ramassé."},
         {"icone": "ui/ressources/feuilles.png", "texte": "Le lit de feuilles se fait dès le départ, avec 4 feuilles sèches : de quoi dormir dès la première nuit."},
-        {"icone": "ui/ressources/bois.png", "texte": "Un bouton grisé te dit maintenant ce qui manque, au lieu de rester muet."}
+        {"icone": "ui/ressources/bois.png", "texte": "Un bouton grisé te dit maintenant ce qui manque, au lieu de rester muet."},
+        {"icone": "ui/icone_camp.png", "texte": "On ne marche plus en cliquant : Z, Q, S, D sur PC, la manette en bas à gauche sur téléphone."},
+        {"icone": "ui/icone_menu.png", "texte": "Moins de bestioles sur la peau de l'atelier : une fourmi et un scarabée, de temps en temps."}
       ]
     },
     {
