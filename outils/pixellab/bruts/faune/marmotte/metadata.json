@@ -65,11 +65,59 @@
               "Idle/animations/fuite/east/frame_007.png",
               "Idle/animations/fuite/east/frame_008.png"
             ]
+          },
+          "fuite-a79f2a42": {
+            "north": [
+              "Idle/animations/fuite-a79f2a42/north/frame_000.png",
+              "Idle/animations/fuite-a79f2a42/north/frame_001.png",
+              "Idle/animations/fuite-a79f2a42/north/frame_002.png",
+              "Idle/animations/fuite-a79f2a42/north/frame_003.png",
+              "Idle/animations/fuite-a79f2a42/north/frame_004.png",
+              "Idle/animations/fuite-a79f2a42/north/frame_005.png",
+              "Idle/animations/fuite-a79f2a42/north/frame_006.png",
+              "Idle/animations/fuite-a79f2a42/north/frame_007.png",
+              "Idle/animations/fuite-a79f2a42/north/frame_008.png"
+            ],
+            "south": [
+              "Idle/animations/fuite-a79f2a42/south/frame_000.png",
+              "Idle/animations/fuite-a79f2a42/south/frame_001.png",
+              "Idle/animations/fuite-a79f2a42/south/frame_002.png",
+              "Idle/animations/fuite-a79f2a42/south/frame_003.png",
+              "Idle/animations/fuite-a79f2a42/south/frame_004.png",
+              "Idle/animations/fuite-a79f2a42/south/frame_005.png",
+              "Idle/animations/fuite-a79f2a42/south/frame_006.png",
+              "Idle/animations/fuite-a79f2a42/south/frame_007.png",
+              "Idle/animations/fuite-a79f2a42/south/frame_008.png"
+            ]
+          },
+          "marche-b1a81ed0": {
+            "north": [
+              "Idle/animations/marche-b1a81ed0/north/frame_000.png",
+              "Idle/animations/marche-b1a81ed0/north/frame_001.png",
+              "Idle/animations/marche-b1a81ed0/north/frame_002.png",
+              "Idle/animations/marche-b1a81ed0/north/frame_003.png",
+              "Idle/animations/marche-b1a81ed0/north/frame_004.png",
+              "Idle/animations/marche-b1a81ed0/north/frame_005.png",
+              "Idle/animations/marche-b1a81ed0/north/frame_006.png",
+              "Idle/animations/marche-b1a81ed0/north/frame_007.png",
+              "Idle/animations/marche-b1a81ed0/north/frame_008.png"
+            ],
+            "south": [
+              "Idle/animations/marche-b1a81ed0/south/frame_000.png",
+              "Idle/animations/marche-b1a81ed0/south/frame_001.png",
+              "Idle/animations/marche-b1a81ed0/south/frame_002.png",
+              "Idle/animations/marche-b1a81ed0/south/frame_003.png",
+              "Idle/animations/marche-b1a81ed0/south/frame_004.png",
+              "Idle/animations/marche-b1a81ed0/south/frame_005.png",
+              "Idle/animations/marche-b1a81ed0/south/frame_006.png",
+              "Idle/animations/marche-b1a81ed0/south/frame_007.png",
+              "Idle/animations/marche-b1a81ed0/south/frame_008.png"
+            ]
           }
         }
       }
     }
   ],
   "export_version": "3.1",
-  "export_date": "2026-12-18T18:24:38.336759"
+  "export_date": "2026-12-18T19:49:50.978234"
 }
