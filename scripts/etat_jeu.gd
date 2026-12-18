@@ -589,6 +589,15 @@ func savoir_atteint(r: Dictionary) -> bool:
 	return not req.has("technologie") or Technologies.etat(req["technologie"]) in req["etats"]
 
 
+## Outil qu'une recette demande sans le consommer (« requiert.outil », ex. le kit d'allumage pour
+## allumer un feu) : renvoie la raison du refus, ou "" s'il est au sac.
+func outil_recette_manquant(r: Dictionary) -> String:
+	var req: Dictionary = r.get("requiert", {})
+	if req.has("outil") and not possede({req["outil"]: 1}):
+		return str(req.get("message_outil", "Il manque : " + str(Donnees.ressources.get(req["outil"], {}).get("nom", req["outil"]))))
+	return ""
+
+
 func recette_connue(id: String) -> bool:
 	return recettes_connues.has(id)
 

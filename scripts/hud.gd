@@ -1290,6 +1290,10 @@ func _icone_produit(r: Dictionary) -> Texture2D:
 
 ## Icône du lieu requis par une recette (feu, grotte, bâtiment, bord de l'eau), ou null.
 func icone_lieu_texture(r: Dictionary) -> Texture2D:
+	# un outil demandé et absent du sac (kit d'allumage) passe avant le lieu
+	var outil: String = str(r.get("requiert", {}).get("outil", ""))
+	if outil != "" and not Etat.possede({outil: 1}):
+		return Donnees.texture(str(Donnees.ressources.get(outil, {}).get("icone", "")))
 	if r.has("pres_d_eau"):
 		return Donnees.texture("ui/besoin_eau.png")
 	var lieu: String = r.get("remplace", r.get("pres_de", ""))

@@ -447,6 +447,13 @@ func _marcher(dir: Vector2, delta: float, max_d := INF, allure := 1.0) -> void:
 		p = position + Vector2(signf(dir.x) * pas, 0)
 	elif absf(dir.y) > 0.01 and carte.libre(position + Vector2(0, signf(dir.y) * pas), r, self):
 		p = position + Vector2(0, signf(dir.y) * pas)
+	else:
+		# bloqué de face (rocher dans l'axe) : on tente de contourner en biais, puis de côté
+		for angle in [PI / 4.0, -PI / 4.0, PI / 2.0, -PI / 2.0]:
+			var q := position + dir.rotated(angle) * pas
+			if carte.libre(q, r, self):
+				p = q
+				break
 	if p != voulu and carte.eau_bloque(voulu):
 		# au bord d'une eau qu'on ne passe pas : l'idée d'un pont ou d'une embarcation vient
 		carte.signaler_bord(voulu)

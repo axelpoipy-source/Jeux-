@@ -94,6 +94,7 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 - Les clés « debloque » des savoirs sont pour la plupart de simples libellés : seules « abattre », « chasser » et « chasse_distance » sont lues par le jeu ; les recettes sont liées à leur savoir par « requiert ».
 - Le lion des cavernes ne vit plus en savane (félin des steppes froides) : la savane n'a plus que la hyène comme prédateur, en attendant un lion de savane dessiné.
 - Rites funéraires : le tumulus réconforte la tribu (bonus d'état du jour) mais le deuil ne pèse pas encore sur le bonheur (pas de bonheur dans les besoins).
+- Kit d'allumage : en vrai, l'étincelle vient du silex frappé contre de la pyrite (kit d'Ötzi : silex, pyrite, amadou) ; le jeu se contente de deux silex, faute de pyrite à miner.
 - Arbre des savoirs : seul l'habillage de la préhistoire existe (peau blanchie, médaillons d'os). Les autres âges reprennent le dernier habillage déclaré tant qu'ils n'ont ni palette ni « interface » (bronze : métal et tissu, à dessiner avec la palette de l'Antiquité). Le coût affiché à droite d'un savoir éclairé suppose qu'il n'a pas encore de branche fille visible, ce qui est vrai par construction (un savoir n'est deviné qu'après la maîtrise de son parent).
 
 ## Cueillette : baies, fruits, grains et légumes (18/12)
