@@ -385,7 +385,6 @@ func _bouger(delta: float) -> void:
 			dir = Vector2.RIGHT
 		_contourner(dir, v_fuite * delta)
 		_animer("fuite", dir)
-		_animer("fuite", dir.x)
 		if carte.effets:
 			carte.effets.pas(self, "fuite")
 		if troupeau.is_empty() and cr.has("terrier") and h and position.distance_to(h.position) > float(cr.get("fuite_px", 40)) * 1.3 \
@@ -549,16 +548,15 @@ func _desynchroniser() -> void:
 	sprite.speed_scale = _rng.randf_range(float(ec[0]), float(ec[1]))
 
 
-## d : sens du déplacement ou du regard (nul : on garde le sens). Un humain dont la déclaration a
-## des « directions » se montre de face ou de dos (voir FabriqueSprites.vue).
-func _animer(anim: String, d: Vector2) -> void:
 ## Hauteur de l'image de la bête (unités du monde), pour placer la buée de son souffle.
 func _hauteur_image() -> float:
 	var t: Texture2D = sprite.sprite_frames.get_frame_texture(sprite.animation, 0) if sprite.sprite_frames else null
 	return t.get_size().y if t else 16.0
 
 
-func _animer(anim: String, dx: float) -> void:
+## d : sens du déplacement ou du regard (nul : on garde le sens). Un humain dont la déclaration a
+## des « directions » se montre de face ou de dos (voir FabriqueSprites.vue).
+func _animer(anim: String, d: Vector2) -> void:
 	if not sprite.sprite_frames.has_animation(anim):
 		anim = "marche" if anim == "fuite" and sprite.sprite_frames.has_animation("marche") else sprite.sprite_frames.get_animation_names()[0]
 	_vue = FabriqueSprites.vue(d, _vue)
@@ -597,7 +595,7 @@ func _chasser(pr: Dictionary, delta: float) -> bool:
 		if dir == Vector2.ZERO:
 			dir = Vector2.RIGHT
 		var dd := _contourner(dir, v * 0.8 * delta)
-		_animer("fuite", dd.x if dd != Vector2.ZERO else dir.x)
+		_animer("fuite", dd if dd != Vector2.ZERO else dir)
 		if _recul <= 0.0:
 			_origine = position
 			_cible = position
@@ -611,7 +609,7 @@ func _chasser(pr: Dictionary, delta: float) -> bool:
 			return false
 		var dir := (position - h.position).normalized()
 		var dd := _contourner(dir if dir != Vector2.ZERO else Vector2.RIGHT, float(def["comportement"].get("vitesse_px_s", 12)) * 1.5 * delta)
-		_animer("marche", dd.x)
+		_animer("marche", dd)
 		return true
 	var portee_vue := float(pr.get("detection_px", 70)) * float(pr.get("detection_nuit", 1.0))
 	if _proie == null or not is_instance_valid(_proie) or carte.est_protege(_proie.position) \
@@ -629,11 +627,11 @@ func _chasser(pr: Dictionary, delta: float) -> bool:
 	if _guet > 0.0:
 		# il se fige et grogne : le temps de rejoindre le feu ou de crier
 		_guet -= delta
-		_animer("idle", vers.x)
+		_animer("idle", vers)
 		return true
 	if vers.length() > float(pr.get("morsure_px", 14)):
 		var dd := _contourner(vers.normalized(), minf(v * delta, vers.length()), true)
-		_animer("fuite", dd.x if dd != Vector2.ZERO else vers.x)
+		_animer("fuite", dd if dd != Vector2.ZERO else vers)
 		return true
 	var m := Etat.membre(_proie.membre_id)
 	if not m.is_empty():
