@@ -903,8 +903,204 @@
           }
         }
       }
+    },
+    {
+      "character": {
+        "id": "4f2952f1-55aa-4a51-99e3-b441c7c6f366",
+        "name": "cape_fourrure",
+        "prompt": "prehistoric child about eight years old, small and slim, messy short brown hair, wearing a small hide loincloth, a simple untailored brown fur hide draped over the shoulders like a cape and tied at the neck with a leather cord, bare legs, barefoot, muted earthy natural colors, prehistoric, realistic proportions, detailed, no weapon, no orange",
+        "size": {
+          "width": 48,
+          "height": 48
+        },
+        "template_id": "mannequin",
+        "directions": 8,
+        "view": "low top-down",
+        "created_at": "2026-12-18T18:01:37.149415+00:00"
+      },
+      "folder": "cape_fourrure",
+      "frames": {
+        "rotations": {
+          "south": "cape_fourrure/rotations/south.png",
+          "south-east": "cape_fourrure/rotations/south-east.png",
+          "east": "cape_fourrure/rotations/east.png",
+          "north-east": "cape_fourrure/rotations/north-east.png",
+          "north": "cape_fourrure/rotations/north.png",
+          "north-west": "cape_fourrure/rotations/north-west.png",
+          "west": "cape_fourrure/rotations/west.png",
+          "south-west": "cape_fourrure/rotations/south-west.png"
+        },
+        "animations": {
+          "frapper": {
+            "north": [
+              "cape_fourrure/animations/frapper/north/frame_000.png",
+              "cape_fourrure/animations/frapper/north/frame_001.png",
+              "cape_fourrure/animations/frapper/north/frame_002.png",
+              "cape_fourrure/animations/frapper/north/frame_003.png",
+              "cape_fourrure/animations/frapper/north/frame_004.png",
+              "cape_fourrure/animations/frapper/north/frame_005.png",
+              "cape_fourrure/animations/frapper/north/frame_006.png",
+              "cape_fourrure/animations/frapper/north/frame_007.png",
+              "cape_fourrure/animations/frapper/north/frame_008.png"
+            ],
+            "south": [
+              "cape_fourrure/animations/frapper/south/frame_000.png",
+              "cape_fourrure/animations/frapper/south/frame_001.png",
+              "cape_fourrure/animations/frapper/south/frame_002.png",
+              "cape_fourrure/animations/frapper/south/frame_003.png",
+              "cape_fourrure/animations/frapper/south/frame_004.png",
+              "cape_fourrure/animations/frapper/south/frame_005.png",
+              "cape_fourrure/animations/frapper/south/frame_006.png",
+              "cape_fourrure/animations/frapper/south/frame_007.png",
+              "cape_fourrure/animations/frapper/south/frame_008.png"
+            ],
+            "east": [
+              "cape_fourrure/animations/frapper/east/frame_000.png",
+              "cape_fourrure/animations/frapper/east/frame_001.png",
+              "cape_fourrure/animations/frapper/east/frame_002.png",
+              "cape_fourrure/animations/frapper/east/frame_003.png",
+              "cape_fourrure/animations/frapper/east/frame_004.png",
+              "cape_fourrure/animations/frapper/east/frame_005.png",
+              "cape_fourrure/animations/frapper/east/frame_006.png",
+              "cape_fourrure/animations/frapper/east/frame_007.png",
+              "cape_fourrure/animations/frapper/east/frame_008.png"
+            ]
+          },
+          "idle": {
+            "south": [
+              "cape_fourrure/animations/idle/south/frame_000.png",
+              "cape_fourrure/animations/idle/south/frame_001.png",
+              "cape_fourrure/animations/idle/south/frame_002.png",
+              "cape_fourrure/animations/idle/south/frame_003.png",
+              "cape_fourrure/animations/idle/south/frame_004.png",
+              "cape_fourrure/animations/idle/south/frame_005.png",
+              "cape_fourrure/animations/idle/south/frame_006.png",
+              "cape_fourrure/animations/idle/south/frame_007.png"
+            ],
+            "east": [
+              "cape_fourrure/animations/idle/east/frame_000.png",
+              "cape_fourrure/animations/idle/east/frame_001.png",
+              "cape_fourrure/animations/idle/east/frame_002.png",
+              "cape_fourrure/animations/idle/east/frame_003.png",
+              "cape_fourrure/animations/idle/east/frame_004.png",
+              "cape_fourrure/animations/idle/east/frame_005.png",
+              "cape_fourrure/animations/idle/east/frame_006.png",
+              "cape_fourrure/animations/idle/east/frame_007.png"
+            ],
+            "north": [
+              "cape_fourrure/animations/idle/north/frame_000.png",
+              "cape_fourrure/animations/idle/north/frame_001.png",
+              "cape_fourrure/animations/idle/north/frame_002.png",
+              "cape_fourrure/animations/idle/north/frame_003.png",
+              "cape_fourrure/animations/idle/north/frame_004.png",
+              "cape_fourrure/animations/idle/north/frame_005.png",
+              "cape_fourrure/animations/idle/north/frame_006.png",
+              "cape_fourrure/animations/idle/north/frame_007.png"
+            ]
+          },
+          "course": {
+            "east": [
+              "cape_fourrure/animations/course/east/frame_000.png",
+              "cape_fourrure/animations/course/east/frame_001.png",
+              "cape_fourrure/animations/course/east/frame_002.png",
+              "cape_fourrure/animations/course/east/frame_003.png",
+              "cape_fourrure/animations/course/east/frame_004.png",
+              "cape_fourrure/animations/course/east/frame_005.png",
+              "cape_fourrure/animations/course/east/frame_006.png",
+              "cape_fourrure/animations/course/east/frame_007.png"
+            ],
+            "south": [
+              "cape_fourrure/animations/course/south/frame_000.png",
+              "cape_fourrure/animations/course/south/frame_001.png",
+              "cape_fourrure/animations/course/south/frame_002.png",
+              "cape_fourrure/animations/course/south/frame_003.png",
+              "cape_fourrure/animations/course/south/frame_004.png",
+              "cape_fourrure/animations/course/south/frame_005.png",
+              "cape_fourrure/animations/course/south/frame_006.png",
+              "cape_fourrure/animations/course/south/frame_007.png"
+            ],
+            "north": [
+              "cape_fourrure/animations/course/north/frame_000.png",
+              "cape_fourrure/animations/course/north/frame_001.png",
+              "cape_fourrure/animations/course/north/frame_002.png",
+              "cape_fourrure/animations/course/north/frame_003.png",
+              "cape_fourrure/animations/course/north/frame_004.png",
+              "cape_fourrure/animations/course/north/frame_005.png",
+              "cape_fourrure/animations/course/north/frame_006.png",
+              "cape_fourrure/animations/course/north/frame_007.png"
+            ]
+          },
+          "marche": {
+            "north": [
+              "cape_fourrure/animations/marche/north/frame_000.png",
+              "cape_fourrure/animations/marche/north/frame_001.png",
+              "cape_fourrure/animations/marche/north/frame_002.png",
+              "cape_fourrure/animations/marche/north/frame_003.png",
+              "cape_fourrure/animations/marche/north/frame_004.png",
+              "cape_fourrure/animations/marche/north/frame_005.png",
+              "cape_fourrure/animations/marche/north/frame_006.png",
+              "cape_fourrure/animations/marche/north/frame_007.png"
+            ],
+            "east": [
+              "cape_fourrure/animations/marche/east/frame_000.png",
+              "cape_fourrure/animations/marche/east/frame_001.png",
+              "cape_fourrure/animations/marche/east/frame_002.png",
+              "cape_fourrure/animations/marche/east/frame_003.png",
+              "cape_fourrure/animations/marche/east/frame_004.png",
+              "cape_fourrure/animations/marche/east/frame_005.png",
+              "cape_fourrure/animations/marche/east/frame_006.png",
+              "cape_fourrure/animations/marche/east/frame_007.png"
+            ],
+            "south": [
+              "cape_fourrure/animations/marche/south/frame_000.png",
+              "cape_fourrure/animations/marche/south/frame_001.png",
+              "cape_fourrure/animations/marche/south/frame_002.png",
+              "cape_fourrure/animations/marche/south/frame_003.png",
+              "cape_fourrure/animations/marche/south/frame_004.png",
+              "cape_fourrure/animations/marche/south/frame_005.png",
+              "cape_fourrure/animations/marche/south/frame_006.png",
+              "cape_fourrure/animations/marche/south/frame_007.png"
+            ]
+          },
+          "cueillir": {
+            "north": [
+              "cape_fourrure/animations/cueillir/north/frame_000.png",
+              "cape_fourrure/animations/cueillir/north/frame_001.png",
+              "cape_fourrure/animations/cueillir/north/frame_002.png",
+              "cape_fourrure/animations/cueillir/north/frame_003.png",
+              "cape_fourrure/animations/cueillir/north/frame_004.png",
+              "cape_fourrure/animations/cueillir/north/frame_005.png",
+              "cape_fourrure/animations/cueillir/north/frame_006.png",
+              "cape_fourrure/animations/cueillir/north/frame_007.png",
+              "cape_fourrure/animations/cueillir/north/frame_008.png"
+            ],
+            "east": [
+              "cape_fourrure/animations/cueillir/east/frame_000.png",
+              "cape_fourrure/animations/cueillir/east/frame_001.png",
+              "cape_fourrure/animations/cueillir/east/frame_002.png",
+              "cape_fourrure/animations/cueillir/east/frame_003.png",
+              "cape_fourrure/animations/cueillir/east/frame_004.png",
+              "cape_fourrure/animations/cueillir/east/frame_005.png",
+              "cape_fourrure/animations/cueillir/east/frame_006.png",
+              "cape_fourrure/animations/cueillir/east/frame_007.png",
+              "cape_fourrure/animations/cueillir/east/frame_008.png"
+            ],
+            "south": [
+              "cape_fourrure/animations/cueillir/south/frame_000.png",
+              "cape_fourrure/animations/cueillir/south/frame_001.png",
+              "cape_fourrure/animations/cueillir/south/frame_002.png",
+              "cape_fourrure/animations/cueillir/south/frame_003.png",
+              "cape_fourrure/animations/cueillir/south/frame_004.png",
+              "cape_fourrure/animations/cueillir/south/frame_005.png",
+              "cape_fourrure/animations/cueillir/south/frame_006.png",
+              "cape_fourrure/animations/cueillir/south/frame_007.png",
+              "cape_fourrure/animations/cueillir/south/frame_008.png"
+            ]
+          }
+        }
+      }
     }
   ],
   "export_version": "3.1",
-  "export_date": "2026-12-18T16:40:29.597190"
+  "export_date": "2026-12-18T18:37:21.840600"
 }

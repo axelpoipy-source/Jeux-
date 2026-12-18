@@ -23,8 +23,14 @@ _GESTES_FRAPPER = ["abattre", "miner", "miner_percuteur", "miner_pic_pierre", "m
                    "chasser", "lancer"]
 
 
+# gestes non dessinés pour une tenue (la cape, par budget) : le plus proche qui l'est
+REPLI = {"action": "cueillir", "cueillir_haut": "cueillir", "boire": "cueillir"}
+
+
 def _images(dossier, anim, d):
     fs = sorted(glob.glob(os.path.join(dossier, "animations", anim, d, "*.png")))
+    if not fs and anim in REPLI:
+        return _images(dossier, REPLI[anim], d)
     return [Image.open(f).convert("RGBA") for f in fs]
 
 

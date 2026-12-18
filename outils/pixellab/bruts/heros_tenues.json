@@ -27,31 +27,235 @@
     "cd41de4b-1e1a-4a7f-8e16-3e6f5e92853a",
     "d1713faf-7264-4d41-b21d-bfa990eb3b15",
     "520027be-1bc3-47b6-bf00-facfb4c775a7"
+   ],
+   "cueillir_haut": [
+    "98f9d269-8c67-4851-8ec5-3db5808be39f",
+    "fe914f91-7680-4303-abde-a7d67e2dbf11",
+    "7cf4185b-1f7b-4a04-98aa-30e414a665ee"
+   ],
+   "frapper": [
+    "ccca5925-9c79-4e86-a387-012ddf1361d7",
+    "0cad121f-cc1c-4108-8dee-00da3b70dcaf",
+    "273ae90e-f3ea-480b-af3a-338df735ad11"
+   ],
+   "boire": [
+    "ac82fa56-faff-40f2-b3b5-e88f99de1b35",
+    "15715085-71c3-4e4b-b51d-58206c6f32c9",
+    "99b6177a-3682-4e33-830e-845b36e4f73f"
+   ],
+   "lancer": [
+    "1c513e67-5391-491d-bdd5-66eac5b90c49"
+   ],
+   "pecher": [
+    "54a33618-f51c-4d10-bf75-44d83801bac9"
+   ],
+   "ramer": [
+    "d9880eb6-b57a-4747-8470-80ed01c5bb62"
    ]
   }
  },
  "vetement_leger": {
   "perso": "64a9c29f-2999-4bc2-b741-d633b2adb8de",
-  "job": "5fb0219e-c496-484b-9ceb-2fb7e84a8af4"
+  "job": "5fb0219e-c496-484b-9ceb-2fb7e84a8af4",
+  "anims": {
+   "idle": [
+    "b2dd2c4e-836d-4dae-8a02-99bb5f21ec65",
+    "77ddd994-8468-4005-93cd-dafe0776459b",
+    "837c7175-ed39-42ed-9c24-836487ccecaa"
+   ],
+   "marche": [
+    "f32aec68-6a1c-4cd0-a559-7f87e8c83e06",
+    "48519528-1009-4458-a774-ae7bdce20fa2",
+    "1f5c232f-6057-4839-bbfc-1a75a6cd205c"
+   ],
+   "course": [
+    "908069ef-d34c-4e2b-9568-5409dc0c5408",
+    "967051d0-4162-4d09-9615-b00d0ffc18b9",
+    "c017dbe7-3c61-4a7b-b386-1d0d8b53cd6a"
+   ],
+   "action": [
+    "96c4e290-cfd8-4be7-bdc1-2f0e3b5399a5",
+    "404d970b-933c-4d6e-b1e5-32898574c40e",
+    "0417c208-c23f-4fee-80eb-6f1e995b1257"
+   ],
+   "cueillir": [
+    "3110a2fb-75a2-406c-be38-993093c91f3b",
+    "92e904a0-68fe-47be-ab4a-96c348a5c5d8",
+    "95705014-a292-4b84-abb6-b56be5d5682e"
+   ],
+   "cueillir_haut": [
+    "8efe3ef5-f21d-473b-bb1e-d8767777d577",
+    "ee98c5e0-b345-46d2-941b-44ce8f82be3f"
+   ],
+   "frapper": [
+    "661235fa-58b5-4dd4-9b1a-319f6a9d4891",
+    "c1ed6c7b-0bb0-438e-a516-0dd29976e1a0",
+    "76140bc4-cc8a-4dfb-b506-acbab1c2f07e"
+   ],
+   "boire": [
+    "3998c340-c5f9-482f-9d42-a02f0cac54bb",
+    "65079189-fc87-4faf-bf30-40bafc95e1dc"
+   ],
+   "lancer": [
+    "f94007ba-5c24-46dd-a0bd-21ed3360f96e"
+   ],
+   "pecher": [
+    "68572313-9074-446a-9bef-95e6e83b7408"
+   ],
+   "ramer": [
+    "05dcdef6-3379-487f-b664-52a30e9ad9e4"
+   ]
+  }
  },
  "cape_fourrure": {
   "perso": "bdc640db-c53b-4113-bdee-cbf7631ae5da",
   "job": "c3e344a0-a7e1-4cc5-a796-0df152d0ae16",
-  "personne": "heros"
+  "personne": "heros",
+  "anims": {
+   "idle": [
+    "54503e0b-56ba-4ad6-9418-2121228400b1",
+    "b8d788bc-cb20-45e7-bb5a-e0459b484ca5",
+    "6be02cbd-9212-42f4-9194-5197af51ab50"
+   ],
+   "marche": [
+    "975adc36-1fcd-4c6b-8f2c-b6a3ef2e712d",
+    "9d6b9c9e-3b25-4003-8d6b-55cd2b776ca9"
+   ],
+   "course": [
+    "c75a6e9f-5ab5-40f5-bfff-d89acbc25e24",
+    "b3dfc69e-afc6-44b5-8f73-e4a0ce3b9826",
+    "158a87bc-19a4-418f-90ca-2c928c37ae59"
+   ],
+   "action": [
+    "b1bf75e5-18bb-4c28-be6e-60847ff4e03e",
+    "28253dd2-a6c4-4eba-bd5e-66f2c0905b5e",
+    "15915543-1bab-4bab-b8a5-b03585a75b8d"
+   ],
+   "cueillir": [
+    "6ec86111-f04d-45bf-b7df-d2eb2487cd06",
+    "403261b5-b133-4112-a87b-b88ac85555df",
+    "e5a15fcd-b2d5-4129-a8ac-8a4500c5f11c"
+   ],
+   "cueillir_haut": [
+    "ae421dae-55bd-445f-8763-98778e5e222a",
+    "93e6fb27-91b0-4974-83e5-bdae9a5fd54f",
+    "4425ed50-c5af-40a3-9e1f-6c6d2cad7f58"
+   ],
+   "frapper": [
+    "d937dfdb-40c9-49ba-ab0f-a590be4a9da5",
+    "c1509c3c-6ead-4853-8832-a7d21e831a6d",
+    "8b9993c3-26d7-4bcb-bb23-df1a659c8f08"
+   ],
+   "boire": [
+    "3e096ca5-9947-47ac-b2c5-2cbbb7fd0905",
+    "f33250c0-44e5-4159-8b13-6bb9405da8f9",
+    "98bf4523-cf3a-42c2-ab99-0d923d7bb5be"
+   ],
+   "lancer": [
+    "90c8bfeb-7812-4228-93bf-4108b5fe38d2"
+   ],
+   "pecher": [
+    "55b7e3a3-7fd7-4cc0-9326-b9915d54ad1b"
+   ],
+   "ramer": [
+    "48fb72ce-834a-4fb0-b1ca-283a7e3eaa45"
+   ]
+  }
  },
  "homme_cape_fourrure": {
   "perso": "05b657ac-7939-4632-a8a7-11e568ef9844",
   "job": "ae8a6983-f170-4002-8eaf-a25752458f33",
-  "personne": "homme"
+  "personne": "homme",
+  "anims": {
+   "idle": [
+    "e9dd64f2-f818-4151-ba86-5fd75c71eacd",
+    "5cad980c-fc94-4746-bd14-13e3fc36926e",
+    "8a461549-1e5e-4488-bc3a-fd1da20cf3d9"
+   ],
+   "marche": [
+    "24d9490a-8084-48f0-b931-c18dec214283",
+    "26e1b804-f823-41f2-b5d5-ea8e424ec546",
+    "23951d4c-9232-4190-bf8d-556533ac3ebe"
+   ],
+   "course": [
+    "44c9e749-e0a0-498b-af94-eadd9945569f",
+    "463162bd-0066-42bc-b0ed-41c32ec96b90",
+    "6ceae0f6-e243-41da-809d-a31656c6a1b4"
+   ],
+   "cueillir": [
+    "fc385e2f-0d51-471b-9f46-e434f9e4f72d",
+    "e956ecd5-5f9c-4a7d-9efa-3b0d661618e1",
+    "a276fdf1-ce8f-4add-8e7f-479ba5f8a9e5"
+   ],
+   "frapper": [
+    "1ae87709-6f52-4299-9e91-de172c510167",
+    "767c34ba-2fba-4b44-8bc9-f1155661bd5b",
+    "b5aaa03c-ba34-4678-a837-a5ec7320e5c5"
+   ]
+  }
  },
  "femme_cape_fourrure": {
   "perso": "d48b2d27-058d-4a12-9cb4-d74e04659f4d",
   "job": "c7d0e1df-f3aa-4342-9fbb-01fadbe9ac5d",
-  "personne": "femme"
+  "personne": "femme",
+  "anims": {
+   "idle": [
+    "b053ec37-b796-4e48-a2e4-f6a9a7cd1939",
+    "963a7b1c-e172-429a-bc28-61ab1ea007e6",
+    "91a84af0-f4a8-4894-9f4f-49396f1f7b63"
+   ],
+   "marche": [
+    "8c10804a-3be1-4427-add8-f5764381ca43",
+    "f336e9f6-44b2-457a-9943-d64a4611cf75",
+    "cd9118d7-f555-41da-9c02-74f2230362a0"
+   ],
+   "course": [
+    "fa03e2dc-311d-4231-a9cb-537564f46d55",
+    "eac0f697-1cf3-4ffe-8b90-4475e1c9b452",
+    "dfe3a11e-c882-43d0-9bcb-09e4f47f4be0"
+   ],
+   "cueillir": [
+    "2d67712c-eccb-468c-a5c4-d679cf07b5fc",
+    "c8fd7a66-dba2-40db-bde3-a09c0e3c89a0",
+    "2365c633-df7d-4606-b0a7-d60848fcff94"
+   ],
+   "frapper": [
+    "0a70d649-e536-4001-bccb-a16ff8c63de7",
+    "6d8fc715-866b-472c-a450-747fbf0d7662",
+    "c9ed3975-c5cf-481b-bea3-2c8e1d504ffd"
+   ]
+  }
  },
  "enfant_cape_fourrure": {
   "perso": "4f2952f1-55aa-4a51-99e3-b441c7c6f366",
   "job": "ad5db347-a224-42a8-a2cc-5ed5b31f9fa7",
-  "personne": "enfant"
+  "personne": "enfant",
+  "anims": {
+   "idle": [
+    "ed1793a9-a9ca-4501-8c5b-32457bc919df",
+    "46e6ad78-b358-4e1f-abcc-1028f50259a8",
+    "87de116b-5855-41c3-bd01-fef0a1512e02"
+   ],
+   "marche": [
+    "f1510132-3c16-4c93-a789-cbf9863c1f3d",
+    "6f9bec27-5024-473a-a648-ce579dccb330",
+    "95abf55f-a2d9-4009-bc70-051354c443bb"
+   ],
+   "course": [
+    "d199171e-9701-4459-b129-99a9b5a88df0",
+    "3f225b4f-eb1b-435e-a5fc-747f6ba9b07d",
+    "bb6512e5-060d-47c9-a653-9b4c5e4ef95d"
+   ],
+   "cueillir": [
+    "28220fb2-2ebd-41cc-8577-83c2a5d94a1b",
+    "909b3eeb-6fd1-4090-ac38-cc59b5a69510",
+    "f2a7d96e-1fc7-4679-bb09-6e895b559047"
+   ],
+   "frapper": [
+    "088f8cc3-3d42-4d4c-887a-b6a07b527ed5",
+    "64f38124-9d5c-46f1-bb60-8be83f6160a7",
+    "5eda814e-5d6a-4a3f-a16f-de75ff4ad915"
+   ]
+  }
  }
 }

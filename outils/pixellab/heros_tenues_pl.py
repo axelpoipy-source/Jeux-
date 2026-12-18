@@ -82,7 +82,10 @@ def animer(cles=None):
         if cles and cle not in cles:
             continue
         v.setdefault("anims", {})
-        liste = ANIMS_HEROS if v.get("personne", "heros") == "heros" else [a for a in ANIMS_HEROS if a[2] is TROIS]
+        # la cape de la tribu : gestes principaux seulement (budget) ; integrer_tribu.py comble les
+        # autres rangées avec le geste le plus proche (REPLI)
+        liste = ANIMS_HEROS if v.get("personne", "heros") == "heros" else \
+            [a for a in ANIMS_HEROS if a[0] in ("idle", "marche", "course", "cueillir", "frapper")]
         for nom, opts, dirs in liste:
             if nom in v["anims"]:
                 continue

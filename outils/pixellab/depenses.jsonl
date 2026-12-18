@@ -13,3 +13,5 @@
 {"date": "2026-12-18 16:40", "quoi": "tribu : homme, femme, enfant (8 directions, 6) + 2 tenues chacun (60) + 8 gestes x 3 vues pour les 9 tenues (216)", "cout": 282.0, "solde": 994.0}
 {"date": "2026-12-18 18:00", "quoi": "héros : 2 tenues (create-character-state)", "cout": 100.0, "solde": 894.0}
 {"date": "2026-12-18 18:01", "quoi": "capes de fourrure : héros + tribu (create-character-state)", "cout": 0.0, "solde": 809.0}
+{"date": "2026-12-18 18:31", "quoi": "gestes des tenues : vetement_chaud, vetement_leger, cape_fourrure, homme_cape_fourrure, femme_cape_fourrure, enfant_cape_fourrure", "cout": 151.0, "solde": 173.0}
+{"date": "2026-12-18 18:37", "quoi": "gestes des tenues : héros fourrure, tunique, cape (11 gestes) + cape de la tribu (5 gestes x 3 vues) ; solde partagé avec un autre fil", "cout": -169.0, "solde": 169.0}
