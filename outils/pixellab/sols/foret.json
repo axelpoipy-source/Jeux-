@@ -1,0 +1,31 @@
+{
+ "tileset_id": "e7078575-0fd4-4a17-8edc-a8073cc9df67",
+ "mode": "standard",
+ "prompts": [
+  "dark forest floor with moss, fallen dead leaves and small twigs, deep shade greens and browns",
+  "dark forest floor with ferns, pine needles and a few small mushrooms"
+ ],
+ "metadata": {
+  "edge_types": [
+   "lower",
+   "upper"
+  ],
+  "terrain_prompts": {
+   "lower": "dense dark forest floor with intricate moss patches, scattered fallen dead leaves, and tiny twigs rendered in flat solid greens and browns with no gradients or shadows",
+   "upper": "rich dark forest floor surface featuring detailed fern fronds, a thick carpet of pine needles, and a few small mushrooms drawn in flat solid earthy tones without highlights or shading"
+  },
+  "terrain_ids": {
+   "lower": "c8d6e19c-67be-495c-b9b4-c92ea2ba49a4",
+   "upper": "1cd7027b-2fa7-4fd7-b433-a3e5afd7ec79"
+  },
+  "transition_size": 0.0,
+  "view": "high top-down",
+  "generation_parameters": {
+   "tile_strength": 1.0,
+   "tileset_adherence": 100.0,
+   "text_guidance_scale": 8.0,
+   "tileset_adherence_freedom": 500
+  },
+  "created_at": "2026-12-18T12:31:45.014109+00:00"
+ }
+}

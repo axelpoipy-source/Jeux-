@@ -125,6 +125,38 @@ def ic_loup(t):
     t.rect(12, 9, 13, 9, "sable_3")
 
 
+def ic_envol(t):
+    """Oiseaux : un corbeau qui s'envole au-dessus de son ombre, ailes levées."""
+    t.rect(0, 0, 19, 19, "ciel_3")
+    t.ellipse(10, 17, 4, 1.2, "terre_2")                           # ombre au sol
+    t.poly([(3, 4), (9, 9), (6, 10)], "nuit_2")                     # aile gauche levée
+    t.poly([(17, 3), (11, 9), (14, 10)], "nuit_2")                  # aile droite
+    t.ellipse(10, 10, 3, 2, "nuit_1")                              # corps
+    t.poly([(12, 9), (15, 8), (13, 10)], "nuit_1")                 # tête
+    t.px(15, 8, "sable_2")                                         # bec
+    t.poly([(7, 11), (5, 13), (8, 12)], "nuit_1")                   # queue
+
+
+def ic_telephone(t):
+    """Version Android : un téléphone tenu à l'horizontale, un camp sous la lune à l'écran."""
+    t.rect(1, 5, 18, 15, "gris_2")
+    t.rect(1, 5, 18, 5, "gris_3")
+    t.rect(3, 7, 16, 13, "ciel_1")
+    t.rect(3, 12, 16, 13, "aiguille_1")
+    t.poly([(8, 12), (10, 8), (12, 12)], "peau_3")                 # tente
+    t.px(14, 8, "ciel_4")                                          # lune
+    t.px(17, 10, "gris_4")                                         # bouton
+
+
+def ic_retour(t):
+    """Touche retour : une flèche qui revient en arrière, gravée sur la pierre."""
+    t.ellipse(10, 10, 8, 8, "pierre_1")
+    t.ellipse(10, 10, 6.5, 6.5, "pierre_2")
+    t.membre((13, 14), (13, 9), 1.0, 1.0, "terre_1")
+    t.membre((13, 9), (8, 8), 1.0, 1.0, "terre_1")
+    t.poly([(4, 8), (8, 4), (8, 12)], "terre_1")
+
+
 def tout():
     icone("ui/icone_mises_a_jour.png", ic_rouleau)
     icone("ui/mises_a_jour/carte.png", ic_carte)
@@ -135,6 +167,9 @@ def tout():
     icone("ui/mises_a_jour/ordre.png", ic_ordre)
     icone("ui/mises_a_jour/genoux.png", ic_genoux)
     icone("ui/mises_a_jour/loup.png", ic_loup)
+    icone("ui/mises_a_jour/envol.png", ic_envol)
+    icone("ui/mises_a_jour/telephone.png", ic_telephone)
+    icone("ui/mises_a_jour/retour.png", ic_retour)
     print("Icônes des mises à jour générées.")
 
 

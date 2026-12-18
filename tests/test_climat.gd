@@ -46,17 +46,26 @@ func _initialize() -> void:
 	E.climat_membres[id] = {}
 	var n1 := baisse("nourriture", 5.0)
 	verifier(n0 > n1, "en altitude, le froid creuse la faim")
-	verifier(T.etat("aiguille_os") == "eclairee", "le froid éclaire l'aiguille en os")
+	verifier(T.etat("cape_fourrure") == "eclairee", "le froid éclaire la cape de fourrure")
+	# la cape (froid 1) ne suffit pas au grand froid ; la fourrure cousue (froid 2), si
+	E.ajouter({"cape_fourrure": 1})
+	E.climat_membres[id] = {"froid": 2}
+	verifier(E.vetement_porte(E.membres[0]) == "cape_fourrure", "au froid, on jette la cape sur les épaules")
+	verifier(E.exposition(E.membres[0], "froid") == 1, "sous la cape, le grand froid mord encore un peu")
 	E.ajouter({"vetement_chaud": 1})
 	E.climat_membres[id] = {"froid": 1}
-	verifier(E.vetement_porte(E.membres[0]) == "vetement_chaud", "au froid, on enfile le vêtement chaud")
+	verifier(E.vetement_porte(E.membres[0]) == "vetement_chaud", "au froid, on enfile le vêtement chaud plutôt que la cape")
+	E.climat_membres[id] = {"froid": 2}
+	verifier(E.exposition(E.membres[0], "froid") == 0, "en fourrure cousue, le grand froid ne passe plus")
+	E.climat_membres[id] = {"froid": 1}
 	E.climat_membres[id] = {"chaleur": 2}
 	verifier(E.vetement_porte(E.membres[0]) == "vetement_leger", "à la chaleur, on remet le vêtement léger")
 	# chaque variante de la tribu a une feuille par tenue
 	var pop: Dictionary = root.get_node("Donnees").population
 	for v in pop["variantes"] + [pop["variante_enfant"]]:
+		verifier(v is Dictionary and v.has("tenues"), "chaque personne (héros compris) change de tenue")
 		if v is Dictionary and v.has("tenues"):
-			for cle in ["", "vetement_chaud", "vetement_leger"]:
+			for cle in ["", "cape_fourrure", "vetement_chaud", "vetement_leger"]:
 				verifier(v["tenues"].has(cle) and ResourceLoader.exists("res://assets/" + v["tenues"][cle]["feuille"]),
 					"tenue « %s » dessinée" % cle)
 	E.climat_membres[id] = {"froid": 1}

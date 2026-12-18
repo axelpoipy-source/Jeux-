@@ -1,0 +1,1106 @@
+{
+  "group_id": "88a06915-4530-412b-923b-0e5fc4823c60",
+  "states": [
+    {
+      "character": {
+        "id": "df8c35dc-3ab6-4c42-a89f-f4db3eb04c56",
+        "name": "Idle",
+        "prompt": "prehistoric hunter-gatherer woman, long braided dark brown hair, light brown skin, wearing a simple hide wrap skirt and a hide band across the chest, barefoot, bone bead necklace, muted earthy natural colors, prehistoric, realistic proportions, detailed, no weapon, no orange",
+        "size": {
+          "width": 64,
+          "height": 64
+        },
+        "template_id": "mannequin",
+        "directions": 8,
+        "view": "low top-down",
+        "created_at": "2026-12-18T16:03:31.959884+00:00"
+      },
+      "folder": "Idle",
+      "frames": {
+        "rotations": {
+          "south": "Idle/rotations/south.png",
+          "south-east": "Idle/rotations/south-east.png",
+          "east": "Idle/rotations/east.png",
+          "north-east": "Idle/rotations/north-east.png",
+          "north": "Idle/rotations/north.png",
+          "north-west": "Idle/rotations/north-west.png",
+          "west": "Idle/rotations/west.png",
+          "south-west": "Idle/rotations/south-west.png"
+        },
+        "animations": {
+          "cueillir_haut": {
+            "east": [
+              "Idle/animations/cueillir_haut/east/frame_000.png",
+              "Idle/animations/cueillir_haut/east/frame_001.png",
+              "Idle/animations/cueillir_haut/east/frame_002.png",
+              "Idle/animations/cueillir_haut/east/frame_003.png",
+              "Idle/animations/cueillir_haut/east/frame_004.png",
+              "Idle/animations/cueillir_haut/east/frame_005.png",
+              "Idle/animations/cueillir_haut/east/frame_006.png",
+              "Idle/animations/cueillir_haut/east/frame_007.png",
+              "Idle/animations/cueillir_haut/east/frame_008.png"
+            ],
+            "south": [
+              "Idle/animations/cueillir_haut/south/frame_000.png",
+              "Idle/animations/cueillir_haut/south/frame_001.png",
+              "Idle/animations/cueillir_haut/south/frame_002.png",
+              "Idle/animations/cueillir_haut/south/frame_003.png",
+              "Idle/animations/cueillir_haut/south/frame_004.png",
+              "Idle/animations/cueillir_haut/south/frame_005.png",
+              "Idle/animations/cueillir_haut/south/frame_006.png",
+              "Idle/animations/cueillir_haut/south/frame_007.png",
+              "Idle/animations/cueillir_haut/south/frame_008.png"
+            ],
+            "north": [
+              "Idle/animations/cueillir_haut/north/frame_000.png",
+              "Idle/animations/cueillir_haut/north/frame_001.png",
+              "Idle/animations/cueillir_haut/north/frame_002.png",
+              "Idle/animations/cueillir_haut/north/frame_003.png",
+              "Idle/animations/cueillir_haut/north/frame_004.png",
+              "Idle/animations/cueillir_haut/north/frame_005.png",
+              "Idle/animations/cueillir_haut/north/frame_006.png",
+              "Idle/animations/cueillir_haut/north/frame_007.png",
+              "Idle/animations/cueillir_haut/north/frame_008.png"
+            ]
+          },
+          "idle": {
+            "north": [
+              "Idle/animations/idle/north/frame_000.png",
+              "Idle/animations/idle/north/frame_001.png",
+              "Idle/animations/idle/north/frame_002.png",
+              "Idle/animations/idle/north/frame_003.png",
+              "Idle/animations/idle/north/frame_004.png",
+              "Idle/animations/idle/north/frame_005.png",
+              "Idle/animations/idle/north/frame_006.png",
+              "Idle/animations/idle/north/frame_007.png"
+            ],
+            "south": [
+              "Idle/animations/idle/south/frame_000.png",
+              "Idle/animations/idle/south/frame_001.png",
+              "Idle/animations/idle/south/frame_002.png",
+              "Idle/animations/idle/south/frame_003.png",
+              "Idle/animations/idle/south/frame_004.png",
+              "Idle/animations/idle/south/frame_005.png",
+              "Idle/animations/idle/south/frame_006.png",
+              "Idle/animations/idle/south/frame_007.png"
+            ],
+            "east": [
+              "Idle/animations/idle/east/frame_000.png",
+              "Idle/animations/idle/east/frame_001.png",
+              "Idle/animations/idle/east/frame_002.png",
+              "Idle/animations/idle/east/frame_003.png",
+              "Idle/animations/idle/east/frame_004.png",
+              "Idle/animations/idle/east/frame_005.png",
+              "Idle/animations/idle/east/frame_006.png",
+              "Idle/animations/idle/east/frame_007.png"
+            ]
+          },
+          "marche": {
+            "north": [
+              "Idle/animations/marche/north/frame_000.png",
+              "Idle/animations/marche/north/frame_001.png",
+              "Idle/animations/marche/north/frame_002.png",
+              "Idle/animations/marche/north/frame_003.png",
+              "Idle/animations/marche/north/frame_004.png",
+              "Idle/animations/marche/north/frame_005.png",
+              "Idle/animations/marche/north/frame_006.png",
+              "Idle/animations/marche/north/frame_007.png"
+            ],
+            "south": [
+              "Idle/animations/marche/south/frame_000.png",
+              "Idle/animations/marche/south/frame_001.png",
+              "Idle/animations/marche/south/frame_002.png",
+              "Idle/animations/marche/south/frame_003.png",
+              "Idle/animations/marche/south/frame_004.png",
+              "Idle/animations/marche/south/frame_005.png",
+              "Idle/animations/marche/south/frame_006.png",
+              "Idle/animations/marche/south/frame_007.png"
+            ],
+            "east": [
+              "Idle/animations/marche/east/frame_000.png",
+              "Idle/animations/marche/east/frame_001.png",
+              "Idle/animations/marche/east/frame_002.png",
+              "Idle/animations/marche/east/frame_003.png",
+              "Idle/animations/marche/east/frame_004.png",
+              "Idle/animations/marche/east/frame_005.png",
+              "Idle/animations/marche/east/frame_006.png",
+              "Idle/animations/marche/east/frame_007.png"
+            ]
+          },
+          "action": {
+            "south": [
+              "Idle/animations/action/south/frame_000.png",
+              "Idle/animations/action/south/frame_001.png",
+              "Idle/animations/action/south/frame_002.png",
+              "Idle/animations/action/south/frame_003.png",
+              "Idle/animations/action/south/frame_004.png",
+              "Idle/animations/action/south/frame_005.png",
+              "Idle/animations/action/south/frame_006.png",
+              "Idle/animations/action/south/frame_007.png",
+              "Idle/animations/action/south/frame_008.png"
+            ],
+            "east": [
+              "Idle/animations/action/east/frame_000.png",
+              "Idle/animations/action/east/frame_001.png",
+              "Idle/animations/action/east/frame_002.png",
+              "Idle/animations/action/east/frame_003.png",
+              "Idle/animations/action/east/frame_004.png",
+              "Idle/animations/action/east/frame_005.png",
+              "Idle/animations/action/east/frame_006.png",
+              "Idle/animations/action/east/frame_007.png",
+              "Idle/animations/action/east/frame_008.png"
+            ],
+            "north": [
+              "Idle/animations/action/north/frame_000.png",
+              "Idle/animations/action/north/frame_001.png",
+              "Idle/animations/action/north/frame_002.png",
+              "Idle/animations/action/north/frame_003.png",
+              "Idle/animations/action/north/frame_004.png",
+              "Idle/animations/action/north/frame_005.png",
+              "Idle/animations/action/north/frame_006.png",
+              "Idle/animations/action/north/frame_007.png",
+              "Idle/animations/action/north/frame_008.png"
+            ]
+          },
+          "course": {
+            "south": [
+              "Idle/animations/course/south/frame_000.png",
+              "Idle/animations/course/south/frame_001.png",
+              "Idle/animations/course/south/frame_002.png",
+              "Idle/animations/course/south/frame_003.png",
+              "Idle/animations/course/south/frame_004.png",
+              "Idle/animations/course/south/frame_005.png",
+              "Idle/animations/course/south/frame_006.png",
+              "Idle/animations/course/south/frame_007.png"
+            ],
+            "north": [
+              "Idle/animations/course/north/frame_000.png",
+              "Idle/animations/course/north/frame_001.png",
+              "Idle/animations/course/north/frame_002.png",
+              "Idle/animations/course/north/frame_003.png",
+              "Idle/animations/course/north/frame_004.png",
+              "Idle/animations/course/north/frame_005.png",
+              "Idle/animations/course/north/frame_006.png",
+              "Idle/animations/course/north/frame_007.png"
+            ],
+            "east": [
+              "Idle/animations/course/east/frame_000.png",
+              "Idle/animations/course/east/frame_001.png",
+              "Idle/animations/course/east/frame_002.png",
+              "Idle/animations/course/east/frame_003.png",
+              "Idle/animations/course/east/frame_004.png",
+              "Idle/animations/course/east/frame_005.png",
+              "Idle/animations/course/east/frame_006.png",
+              "Idle/animations/course/east/frame_007.png"
+            ]
+          },
+          "boire": {
+            "east": [
+              "Idle/animations/boire/east/frame_000.png",
+              "Idle/animations/boire/east/frame_001.png",
+              "Idle/animations/boire/east/frame_002.png",
+              "Idle/animations/boire/east/frame_003.png",
+              "Idle/animations/boire/east/frame_004.png",
+              "Idle/animations/boire/east/frame_005.png",
+              "Idle/animations/boire/east/frame_006.png",
+              "Idle/animations/boire/east/frame_007.png",
+              "Idle/animations/boire/east/frame_008.png"
+            ],
+            "south": [
+              "Idle/animations/boire/south/frame_000.png",
+              "Idle/animations/boire/south/frame_001.png",
+              "Idle/animations/boire/south/frame_002.png",
+              "Idle/animations/boire/south/frame_003.png",
+              "Idle/animations/boire/south/frame_004.png",
+              "Idle/animations/boire/south/frame_005.png",
+              "Idle/animations/boire/south/frame_006.png",
+              "Idle/animations/boire/south/frame_007.png",
+              "Idle/animations/boire/south/frame_008.png"
+            ],
+            "north": [
+              "Idle/animations/boire/north/frame_000.png",
+              "Idle/animations/boire/north/frame_001.png",
+              "Idle/animations/boire/north/frame_002.png",
+              "Idle/animations/boire/north/frame_003.png",
+              "Idle/animations/boire/north/frame_004.png",
+              "Idle/animations/boire/north/frame_005.png",
+              "Idle/animations/boire/north/frame_006.png",
+              "Idle/animations/boire/north/frame_007.png",
+              "Idle/animations/boire/north/frame_008.png"
+            ]
+          },
+          "cueillir": {
+            "east": [
+              "Idle/animations/cueillir/east/frame_000.png",
+              "Idle/animations/cueillir/east/frame_001.png",
+              "Idle/animations/cueillir/east/frame_002.png",
+              "Idle/animations/cueillir/east/frame_003.png",
+              "Idle/animations/cueillir/east/frame_004.png",
+              "Idle/animations/cueillir/east/frame_005.png",
+              "Idle/animations/cueillir/east/frame_006.png",
+              "Idle/animations/cueillir/east/frame_007.png",
+              "Idle/animations/cueillir/east/frame_008.png"
+            ],
+            "south": [
+              "Idle/animations/cueillir/south/frame_000.png",
+              "Idle/animations/cueillir/south/frame_001.png",
+              "Idle/animations/cueillir/south/frame_002.png",
+              "Idle/animations/cueillir/south/frame_003.png",
+              "Idle/animations/cueillir/south/frame_004.png",
+              "Idle/animations/cueillir/south/frame_005.png",
+              "Idle/animations/cueillir/south/frame_006.png",
+              "Idle/animations/cueillir/south/frame_007.png",
+              "Idle/animations/cueillir/south/frame_008.png"
+            ],
+            "north": [
+              "Idle/animations/cueillir/north/frame_000.png",
+              "Idle/animations/cueillir/north/frame_001.png",
+              "Idle/animations/cueillir/north/frame_002.png",
+              "Idle/animations/cueillir/north/frame_003.png",
+              "Idle/animations/cueillir/north/frame_004.png",
+              "Idle/animations/cueillir/north/frame_005.png",
+              "Idle/animations/cueillir/north/frame_006.png",
+              "Idle/animations/cueillir/north/frame_007.png",
+              "Idle/animations/cueillir/north/frame_008.png"
+            ]
+          },
+          "frapper": {
+            "north": [
+              "Idle/animations/frapper/north/frame_000.png",
+              "Idle/animations/frapper/north/frame_001.png",
+              "Idle/animations/frapper/north/frame_002.png",
+              "Idle/animations/frapper/north/frame_003.png",
+              "Idle/animations/frapper/north/frame_004.png",
+              "Idle/animations/frapper/north/frame_005.png",
+              "Idle/animations/frapper/north/frame_006.png",
+              "Idle/animations/frapper/north/frame_007.png",
+              "Idle/animations/frapper/north/frame_008.png"
+            ],
+            "east": [
+              "Idle/animations/frapper/east/frame_000.png",
+              "Idle/animations/frapper/east/frame_001.png",
+              "Idle/animations/frapper/east/frame_002.png",
+              "Idle/animations/frapper/east/frame_003.png",
+              "Idle/animations/frapper/east/frame_004.png",
+              "Idle/animations/frapper/east/frame_005.png",
+              "Idle/animations/frapper/east/frame_006.png",
+              "Idle/animations/frapper/east/frame_007.png",
+              "Idle/animations/frapper/east/frame_008.png"
+            ],
+            "south": [
+              "Idle/animations/frapper/south/frame_000.png",
+              "Idle/animations/frapper/south/frame_001.png",
+              "Idle/animations/frapper/south/frame_002.png",
+              "Idle/animations/frapper/south/frame_003.png",
+              "Idle/animations/frapper/south/frame_004.png",
+              "Idle/animations/frapper/south/frame_005.png",
+              "Idle/animations/frapper/south/frame_006.png",
+              "Idle/animations/frapper/south/frame_007.png",
+              "Idle/animations/frapper/south/frame_008.png"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "character": {
+        "id": "144fbc0c-c2b7-4dc7-8602-cd628d319f39",
+        "name": "vetement_chaud",
+        "prompt": "prehistoric hunter-gatherer woman, long braided dark brown hair, light brown skin, wearing a thick brown fur coat with hood down, fur leggings and fur-wrapped boots, bone bead necklace, muted earthy natural colors, prehistoric, realistic proportions, detailed, no weapon, no orange",
+        "size": {
+          "width": 64,
+          "height": 64
+        },
+        "template_id": "mannequin",
+        "directions": 8,
+        "view": "low top-down",
+        "created_at": "2026-12-18T16:05:16.368072+00:00"
+      },
+      "folder": "vetement_chaud",
+      "frames": {
+        "rotations": {
+          "south": "vetement_chaud/rotations/south.png",
+          "south-east": "vetement_chaud/rotations/south-east.png",
+          "east": "vetement_chaud/rotations/east.png",
+          "north-east": "vetement_chaud/rotations/north-east.png",
+          "north": "vetement_chaud/rotations/north.png",
+          "north-west": "vetement_chaud/rotations/north-west.png",
+          "west": "vetement_chaud/rotations/west.png",
+          "south-west": "vetement_chaud/rotations/south-west.png"
+        },
+        "animations": {
+          "frapper": {
+            "north": [
+              "vetement_chaud/animations/frapper/north/frame_000.png",
+              "vetement_chaud/animations/frapper/north/frame_001.png",
+              "vetement_chaud/animations/frapper/north/frame_002.png",
+              "vetement_chaud/animations/frapper/north/frame_003.png",
+              "vetement_chaud/animations/frapper/north/frame_004.png",
+              "vetement_chaud/animations/frapper/north/frame_005.png",
+              "vetement_chaud/animations/frapper/north/frame_006.png",
+              "vetement_chaud/animations/frapper/north/frame_007.png",
+              "vetement_chaud/animations/frapper/north/frame_008.png"
+            ],
+            "east": [
+              "vetement_chaud/animations/frapper/east/frame_000.png",
+              "vetement_chaud/animations/frapper/east/frame_001.png",
+              "vetement_chaud/animations/frapper/east/frame_002.png",
+              "vetement_chaud/animations/frapper/east/frame_003.png",
+              "vetement_chaud/animations/frapper/east/frame_004.png",
+              "vetement_chaud/animations/frapper/east/frame_005.png",
+              "vetement_chaud/animations/frapper/east/frame_006.png",
+              "vetement_chaud/animations/frapper/east/frame_007.png",
+              "vetement_chaud/animations/frapper/east/frame_008.png"
+            ],
+            "south": [
+              "vetement_chaud/animations/frapper/south/frame_000.png",
+              "vetement_chaud/animations/frapper/south/frame_001.png",
+              "vetement_chaud/animations/frapper/south/frame_002.png",
+              "vetement_chaud/animations/frapper/south/frame_003.png",
+              "vetement_chaud/animations/frapper/south/frame_004.png",
+              "vetement_chaud/animations/frapper/south/frame_005.png",
+              "vetement_chaud/animations/frapper/south/frame_006.png",
+              "vetement_chaud/animations/frapper/south/frame_007.png",
+              "vetement_chaud/animations/frapper/south/frame_008.png"
+            ]
+          },
+          "boire": {
+            "south": [
+              "vetement_chaud/animations/boire/south/frame_000.png",
+              "vetement_chaud/animations/boire/south/frame_001.png",
+              "vetement_chaud/animations/boire/south/frame_002.png",
+              "vetement_chaud/animations/boire/south/frame_003.png",
+              "vetement_chaud/animations/boire/south/frame_004.png",
+              "vetement_chaud/animations/boire/south/frame_005.png",
+              "vetement_chaud/animations/boire/south/frame_006.png",
+              "vetement_chaud/animations/boire/south/frame_007.png",
+              "vetement_chaud/animations/boire/south/frame_008.png"
+            ],
+            "north": [
+              "vetement_chaud/animations/boire/north/frame_000.png",
+              "vetement_chaud/animations/boire/north/frame_001.png",
+              "vetement_chaud/animations/boire/north/frame_002.png",
+              "vetement_chaud/animations/boire/north/frame_003.png",
+              "vetement_chaud/animations/boire/north/frame_004.png",
+              "vetement_chaud/animations/boire/north/frame_005.png",
+              "vetement_chaud/animations/boire/north/frame_006.png",
+              "vetement_chaud/animations/boire/north/frame_007.png",
+              "vetement_chaud/animations/boire/north/frame_008.png"
+            ],
+            "east": [
+              "vetement_chaud/animations/boire/east/frame_000.png",
+              "vetement_chaud/animations/boire/east/frame_001.png",
+              "vetement_chaud/animations/boire/east/frame_002.png",
+              "vetement_chaud/animations/boire/east/frame_003.png",
+              "vetement_chaud/animations/boire/east/frame_004.png",
+              "vetement_chaud/animations/boire/east/frame_005.png",
+              "vetement_chaud/animations/boire/east/frame_006.png",
+              "vetement_chaud/animations/boire/east/frame_007.png",
+              "vetement_chaud/animations/boire/east/frame_008.png"
+            ]
+          },
+          "cueillir_haut": {
+            "south": [
+              "vetement_chaud/animations/cueillir_haut/south/frame_000.png",
+              "vetement_chaud/animations/cueillir_haut/south/frame_001.png",
+              "vetement_chaud/animations/cueillir_haut/south/frame_002.png",
+              "vetement_chaud/animations/cueillir_haut/south/frame_003.png",
+              "vetement_chaud/animations/cueillir_haut/south/frame_004.png",
+              "vetement_chaud/animations/cueillir_haut/south/frame_005.png",
+              "vetement_chaud/animations/cueillir_haut/south/frame_006.png",
+              "vetement_chaud/animations/cueillir_haut/south/frame_007.png",
+              "vetement_chaud/animations/cueillir_haut/south/frame_008.png"
+            ],
+            "east": [
+              "vetement_chaud/animations/cueillir_haut/east/frame_000.png",
+              "vetement_chaud/animations/cueillir_haut/east/frame_001.png",
+              "vetement_chaud/animations/cueillir_haut/east/frame_002.png",
+              "vetement_chaud/animations/cueillir_haut/east/frame_003.png",
+              "vetement_chaud/animations/cueillir_haut/east/frame_004.png",
+              "vetement_chaud/animations/cueillir_haut/east/frame_005.png",
+              "vetement_chaud/animations/cueillir_haut/east/frame_006.png",
+              "vetement_chaud/animations/cueillir_haut/east/frame_007.png",
+              "vetement_chaud/animations/cueillir_haut/east/frame_008.png"
+            ],
+            "north": [
+              "vetement_chaud/animations/cueillir_haut/north/frame_000.png",
+              "vetement_chaud/animations/cueillir_haut/north/frame_001.png",
+              "vetement_chaud/animations/cueillir_haut/north/frame_002.png",
+              "vetement_chaud/animations/cueillir_haut/north/frame_003.png",
+              "vetement_chaud/animations/cueillir_haut/north/frame_004.png",
+              "vetement_chaud/animations/cueillir_haut/north/frame_005.png",
+              "vetement_chaud/animations/cueillir_haut/north/frame_006.png",
+              "vetement_chaud/animations/cueillir_haut/north/frame_007.png",
+              "vetement_chaud/animations/cueillir_haut/north/frame_008.png"
+            ]
+          },
+          "cueillir": {
+            "north": [
+              "vetement_chaud/animations/cueillir/north/frame_000.png",
+              "vetement_chaud/animations/cueillir/north/frame_001.png",
+              "vetement_chaud/animations/cueillir/north/frame_002.png",
+              "vetement_chaud/animations/cueillir/north/frame_003.png",
+              "vetement_chaud/animations/cueillir/north/frame_004.png",
+              "vetement_chaud/animations/cueillir/north/frame_005.png",
+              "vetement_chaud/animations/cueillir/north/frame_006.png",
+              "vetement_chaud/animations/cueillir/north/frame_007.png",
+              "vetement_chaud/animations/cueillir/north/frame_008.png"
+            ],
+            "east": [
+              "vetement_chaud/animations/cueillir/east/frame_000.png",
+              "vetement_chaud/animations/cueillir/east/frame_001.png",
+              "vetement_chaud/animations/cueillir/east/frame_002.png",
+              "vetement_chaud/animations/cueillir/east/frame_003.png",
+              "vetement_chaud/animations/cueillir/east/frame_004.png",
+              "vetement_chaud/animations/cueillir/east/frame_005.png",
+              "vetement_chaud/animations/cueillir/east/frame_006.png",
+              "vetement_chaud/animations/cueillir/east/frame_007.png",
+              "vetement_chaud/animations/cueillir/east/frame_008.png"
+            ],
+            "south": [
+              "vetement_chaud/animations/cueillir/south/frame_000.png",
+              "vetement_chaud/animations/cueillir/south/frame_001.png",
+              "vetement_chaud/animations/cueillir/south/frame_002.png",
+              "vetement_chaud/animations/cueillir/south/frame_003.png",
+              "vetement_chaud/animations/cueillir/south/frame_004.png",
+              "vetement_chaud/animations/cueillir/south/frame_005.png",
+              "vetement_chaud/animations/cueillir/south/frame_006.png",
+              "vetement_chaud/animations/cueillir/south/frame_007.png",
+              "vetement_chaud/animations/cueillir/south/frame_008.png"
+            ]
+          },
+          "course": {
+            "east": [
+              "vetement_chaud/animations/course/east/frame_000.png",
+              "vetement_chaud/animations/course/east/frame_001.png",
+              "vetement_chaud/animations/course/east/frame_002.png",
+              "vetement_chaud/animations/course/east/frame_003.png",
+              "vetement_chaud/animations/course/east/frame_004.png",
+              "vetement_chaud/animations/course/east/frame_005.png",
+              "vetement_chaud/animations/course/east/frame_006.png",
+              "vetement_chaud/animations/course/east/frame_007.png"
+            ],
+            "south": [
+              "vetement_chaud/animations/course/south/frame_000.png",
+              "vetement_chaud/animations/course/south/frame_001.png",
+              "vetement_chaud/animations/course/south/frame_002.png",
+              "vetement_chaud/animations/course/south/frame_003.png",
+              "vetement_chaud/animations/course/south/frame_004.png",
+              "vetement_chaud/animations/course/south/frame_005.png",
+              "vetement_chaud/animations/course/south/frame_006.png",
+              "vetement_chaud/animations/course/south/frame_007.png"
+            ],
+            "north": [
+              "vetement_chaud/animations/course/north/frame_000.png",
+              "vetement_chaud/animations/course/north/frame_001.png",
+              "vetement_chaud/animations/course/north/frame_002.png",
+              "vetement_chaud/animations/course/north/frame_003.png",
+              "vetement_chaud/animations/course/north/frame_004.png",
+              "vetement_chaud/animations/course/north/frame_005.png",
+              "vetement_chaud/animations/course/north/frame_006.png",
+              "vetement_chaud/animations/course/north/frame_007.png"
+            ]
+          },
+          "marche": {
+            "south": [
+              "vetement_chaud/animations/marche/south/frame_000.png",
+              "vetement_chaud/animations/marche/south/frame_001.png",
+              "vetement_chaud/animations/marche/south/frame_002.png",
+              "vetement_chaud/animations/marche/south/frame_003.png",
+              "vetement_chaud/animations/marche/south/frame_004.png",
+              "vetement_chaud/animations/marche/south/frame_005.png",
+              "vetement_chaud/animations/marche/south/frame_006.png",
+              "vetement_chaud/animations/marche/south/frame_007.png"
+            ],
+            "north": [
+              "vetement_chaud/animations/marche/north/frame_000.png",
+              "vetement_chaud/animations/marche/north/frame_001.png",
+              "vetement_chaud/animations/marche/north/frame_002.png",
+              "vetement_chaud/animations/marche/north/frame_003.png",
+              "vetement_chaud/animations/marche/north/frame_004.png",
+              "vetement_chaud/animations/marche/north/frame_005.png",
+              "vetement_chaud/animations/marche/north/frame_006.png",
+              "vetement_chaud/animations/marche/north/frame_007.png"
+            ],
+            "east": [
+              "vetement_chaud/animations/marche/east/frame_000.png",
+              "vetement_chaud/animations/marche/east/frame_001.png",
+              "vetement_chaud/animations/marche/east/frame_002.png",
+              "vetement_chaud/animations/marche/east/frame_003.png",
+              "vetement_chaud/animations/marche/east/frame_004.png",
+              "vetement_chaud/animations/marche/east/frame_005.png",
+              "vetement_chaud/animations/marche/east/frame_006.png",
+              "vetement_chaud/animations/marche/east/frame_007.png"
+            ]
+          },
+          "action": {
+            "south": [
+              "vetement_chaud/animations/action/south/frame_000.png",
+              "vetement_chaud/animations/action/south/frame_001.png",
+              "vetement_chaud/animations/action/south/frame_002.png",
+              "vetement_chaud/animations/action/south/frame_003.png",
+              "vetement_chaud/animations/action/south/frame_004.png",
+              "vetement_chaud/animations/action/south/frame_005.png",
+              "vetement_chaud/animations/action/south/frame_006.png",
+              "vetement_chaud/animations/action/south/frame_007.png",
+              "vetement_chaud/animations/action/south/frame_008.png"
+            ],
+            "north": [
+              "vetement_chaud/animations/action/north/frame_000.png",
+              "vetement_chaud/animations/action/north/frame_001.png",
+              "vetement_chaud/animations/action/north/frame_002.png",
+              "vetement_chaud/animations/action/north/frame_003.png",
+              "vetement_chaud/animations/action/north/frame_004.png",
+              "vetement_chaud/animations/action/north/frame_005.png",
+              "vetement_chaud/animations/action/north/frame_006.png",
+              "vetement_chaud/animations/action/north/frame_007.png",
+              "vetement_chaud/animations/action/north/frame_008.png"
+            ],
+            "east": [
+              "vetement_chaud/animations/action/east/frame_000.png",
+              "vetement_chaud/animations/action/east/frame_001.png",
+              "vetement_chaud/animations/action/east/frame_002.png",
+              "vetement_chaud/animations/action/east/frame_003.png",
+              "vetement_chaud/animations/action/east/frame_004.png",
+              "vetement_chaud/animations/action/east/frame_005.png",
+              "vetement_chaud/animations/action/east/frame_006.png",
+              "vetement_chaud/animations/action/east/frame_007.png",
+              "vetement_chaud/animations/action/east/frame_008.png"
+            ]
+          },
+          "idle": {
+            "south": [
+              "vetement_chaud/animations/idle/south/frame_000.png",
+              "vetement_chaud/animations/idle/south/frame_001.png",
+              "vetement_chaud/animations/idle/south/frame_002.png",
+              "vetement_chaud/animations/idle/south/frame_003.png",
+              "vetement_chaud/animations/idle/south/frame_004.png",
+              "vetement_chaud/animations/idle/south/frame_005.png",
+              "vetement_chaud/animations/idle/south/frame_006.png",
+              "vetement_chaud/animations/idle/south/frame_007.png"
+            ],
+            "east": [
+              "vetement_chaud/animations/idle/east/frame_000.png",
+              "vetement_chaud/animations/idle/east/frame_001.png",
+              "vetement_chaud/animations/idle/east/frame_002.png",
+              "vetement_chaud/animations/idle/east/frame_003.png",
+              "vetement_chaud/animations/idle/east/frame_004.png",
+              "vetement_chaud/animations/idle/east/frame_005.png",
+              "vetement_chaud/animations/idle/east/frame_006.png",
+              "vetement_chaud/animations/idle/east/frame_007.png"
+            ],
+            "north": [
+              "vetement_chaud/animations/idle/north/frame_000.png",
+              "vetement_chaud/animations/idle/north/frame_001.png",
+              "vetement_chaud/animations/idle/north/frame_002.png",
+              "vetement_chaud/animations/idle/north/frame_003.png",
+              "vetement_chaud/animations/idle/north/frame_004.png",
+              "vetement_chaud/animations/idle/north/frame_005.png",
+              "vetement_chaud/animations/idle/north/frame_006.png",
+              "vetement_chaud/animations/idle/north/frame_007.png"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "character": {
+        "id": "bc43ee1c-3937-4473-9781-86c6595d6de9",
+        "name": "vetement_leger",
+        "prompt": "prehistoric hunter-gatherer woman, long braided dark brown hair, light brown skin, wearing a light loose sleeveless tunic of pale woven plant fibers, sandals, bone bead necklace, muted earthy natural colors, prehistoric, realistic proportions, detailed, no weapon, no orange",
+        "size": {
+          "width": 64,
+          "height": 64
+        },
+        "template_id": "mannequin",
+        "directions": 8,
+        "view": "low top-down",
+        "created_at": "2026-12-18T16:05:19.295238+00:00"
+      },
+      "folder": "vetement_leger",
+      "frames": {
+        "rotations": {
+          "south": "vetement_leger/rotations/south.png",
+          "south-east": "vetement_leger/rotations/south-east.png",
+          "east": "vetement_leger/rotations/east.png",
+          "north-east": "vetement_leger/rotations/north-east.png",
+          "north": "vetement_leger/rotations/north.png",
+          "north-west": "vetement_leger/rotations/north-west.png",
+          "west": "vetement_leger/rotations/west.png",
+          "south-west": "vetement_leger/rotations/south-west.png"
+        },
+        "animations": {
+          "course": {
+            "north": [
+              "vetement_leger/animations/course/north/frame_000.png",
+              "vetement_leger/animations/course/north/frame_001.png",
+              "vetement_leger/animations/course/north/frame_002.png",
+              "vetement_leger/animations/course/north/frame_003.png",
+              "vetement_leger/animations/course/north/frame_004.png",
+              "vetement_leger/animations/course/north/frame_005.png",
+              "vetement_leger/animations/course/north/frame_006.png",
+              "vetement_leger/animations/course/north/frame_007.png"
+            ],
+            "east": [
+              "vetement_leger/animations/course/east/frame_000.png",
+              "vetement_leger/animations/course/east/frame_001.png",
+              "vetement_leger/animations/course/east/frame_002.png",
+              "vetement_leger/animations/course/east/frame_003.png",
+              "vetement_leger/animations/course/east/frame_004.png",
+              "vetement_leger/animations/course/east/frame_005.png",
+              "vetement_leger/animations/course/east/frame_006.png",
+              "vetement_leger/animations/course/east/frame_007.png"
+            ],
+            "south": [
+              "vetement_leger/animations/course/south/frame_000.png",
+              "vetement_leger/animations/course/south/frame_001.png",
+              "vetement_leger/animations/course/south/frame_002.png",
+              "vetement_leger/animations/course/south/frame_003.png",
+              "vetement_leger/animations/course/south/frame_004.png",
+              "vetement_leger/animations/course/south/frame_005.png",
+              "vetement_leger/animations/course/south/frame_006.png",
+              "vetement_leger/animations/course/south/frame_007.png"
+            ]
+          },
+          "idle": {
+            "east": [
+              "vetement_leger/animations/idle/east/frame_000.png",
+              "vetement_leger/animations/idle/east/frame_001.png",
+              "vetement_leger/animations/idle/east/frame_002.png",
+              "vetement_leger/animations/idle/east/frame_003.png",
+              "vetement_leger/animations/idle/east/frame_004.png",
+              "vetement_leger/animations/idle/east/frame_005.png",
+              "vetement_leger/animations/idle/east/frame_006.png",
+              "vetement_leger/animations/idle/east/frame_007.png"
+            ],
+            "south": [
+              "vetement_leger/animations/idle/south/frame_000.png",
+              "vetement_leger/animations/idle/south/frame_001.png",
+              "vetement_leger/animations/idle/south/frame_002.png",
+              "vetement_leger/animations/idle/south/frame_003.png",
+              "vetement_leger/animations/idle/south/frame_004.png",
+              "vetement_leger/animations/idle/south/frame_005.png",
+              "vetement_leger/animations/idle/south/frame_006.png",
+              "vetement_leger/animations/idle/south/frame_007.png"
+            ],
+            "north": [
+              "vetement_leger/animations/idle/north/frame_000.png",
+              "vetement_leger/animations/idle/north/frame_001.png",
+              "vetement_leger/animations/idle/north/frame_002.png",
+              "vetement_leger/animations/idle/north/frame_003.png",
+              "vetement_leger/animations/idle/north/frame_004.png",
+              "vetement_leger/animations/idle/north/frame_005.png",
+              "vetement_leger/animations/idle/north/frame_006.png",
+              "vetement_leger/animations/idle/north/frame_007.png"
+            ]
+          },
+          "cueillir_haut": {
+            "north": [
+              "vetement_leger/animations/cueillir_haut/north/frame_000.png",
+              "vetement_leger/animations/cueillir_haut/north/frame_001.png",
+              "vetement_leger/animations/cueillir_haut/north/frame_002.png",
+              "vetement_leger/animations/cueillir_haut/north/frame_003.png",
+              "vetement_leger/animations/cueillir_haut/north/frame_004.png",
+              "vetement_leger/animations/cueillir_haut/north/frame_005.png",
+              "vetement_leger/animations/cueillir_haut/north/frame_006.png",
+              "vetement_leger/animations/cueillir_haut/north/frame_007.png",
+              "vetement_leger/animations/cueillir_haut/north/frame_008.png"
+            ],
+            "east": [
+              "vetement_leger/animations/cueillir_haut/east/frame_000.png",
+              "vetement_leger/animations/cueillir_haut/east/frame_001.png",
+              "vetement_leger/animations/cueillir_haut/east/frame_002.png",
+              "vetement_leger/animations/cueillir_haut/east/frame_003.png",
+              "vetement_leger/animations/cueillir_haut/east/frame_004.png",
+              "vetement_leger/animations/cueillir_haut/east/frame_005.png",
+              "vetement_leger/animations/cueillir_haut/east/frame_006.png",
+              "vetement_leger/animations/cueillir_haut/east/frame_007.png",
+              "vetement_leger/animations/cueillir_haut/east/frame_008.png"
+            ],
+            "south": [
+              "vetement_leger/animations/cueillir_haut/south/frame_000.png",
+              "vetement_leger/animations/cueillir_haut/south/frame_001.png",
+              "vetement_leger/animations/cueillir_haut/south/frame_002.png",
+              "vetement_leger/animations/cueillir_haut/south/frame_003.png",
+              "vetement_leger/animations/cueillir_haut/south/frame_004.png",
+              "vetement_leger/animations/cueillir_haut/south/frame_005.png",
+              "vetement_leger/animations/cueillir_haut/south/frame_006.png",
+              "vetement_leger/animations/cueillir_haut/south/frame_007.png",
+              "vetement_leger/animations/cueillir_haut/south/frame_008.png"
+            ]
+          },
+          "action": {
+            "north": [
+              "vetement_leger/animations/action/north/frame_000.png",
+              "vetement_leger/animations/action/north/frame_001.png",
+              "vetement_leger/animations/action/north/frame_002.png",
+              "vetement_leger/animations/action/north/frame_003.png",
+              "vetement_leger/animations/action/north/frame_004.png",
+              "vetement_leger/animations/action/north/frame_005.png",
+              "vetement_leger/animations/action/north/frame_006.png",
+              "vetement_leger/animations/action/north/frame_007.png",
+              "vetement_leger/animations/action/north/frame_008.png"
+            ],
+            "east": [
+              "vetement_leger/animations/action/east/frame_000.png",
+              "vetement_leger/animations/action/east/frame_001.png",
+              "vetement_leger/animations/action/east/frame_002.png",
+              "vetement_leger/animations/action/east/frame_003.png",
+              "vetement_leger/animations/action/east/frame_004.png",
+              "vetement_leger/animations/action/east/frame_005.png",
+              "vetement_leger/animations/action/east/frame_006.png",
+              "vetement_leger/animations/action/east/frame_007.png",
+              "vetement_leger/animations/action/east/frame_008.png"
+            ],
+            "south": [
+              "vetement_leger/animations/action/south/frame_000.png",
+              "vetement_leger/animations/action/south/frame_001.png",
+              "vetement_leger/animations/action/south/frame_002.png",
+              "vetement_leger/animations/action/south/frame_003.png",
+              "vetement_leger/animations/action/south/frame_004.png",
+              "vetement_leger/animations/action/south/frame_005.png",
+              "vetement_leger/animations/action/south/frame_006.png",
+              "vetement_leger/animations/action/south/frame_007.png",
+              "vetement_leger/animations/action/south/frame_008.png"
+            ]
+          },
+          "frapper": {
+            "south": [
+              "vetement_leger/animations/frapper/south/frame_000.png",
+              "vetement_leger/animations/frapper/south/frame_001.png",
+              "vetement_leger/animations/frapper/south/frame_002.png",
+              "vetement_leger/animations/frapper/south/frame_003.png",
+              "vetement_leger/animations/frapper/south/frame_004.png",
+              "vetement_leger/animations/frapper/south/frame_005.png",
+              "vetement_leger/animations/frapper/south/frame_006.png",
+              "vetement_leger/animations/frapper/south/frame_007.png",
+              "vetement_leger/animations/frapper/south/frame_008.png"
+            ],
+            "east": [
+              "vetement_leger/animations/frapper/east/frame_000.png",
+              "vetement_leger/animations/frapper/east/frame_001.png",
+              "vetement_leger/animations/frapper/east/frame_002.png",
+              "vetement_leger/animations/frapper/east/frame_003.png",
+              "vetement_leger/animations/frapper/east/frame_004.png",
+              "vetement_leger/animations/frapper/east/frame_005.png",
+              "vetement_leger/animations/frapper/east/frame_006.png",
+              "vetement_leger/animations/frapper/east/frame_007.png",
+              "vetement_leger/animations/frapper/east/frame_008.png"
+            ],
+            "north": [
+              "vetement_leger/animations/frapper/north/frame_000.png",
+              "vetement_leger/animations/frapper/north/frame_001.png",
+              "vetement_leger/animations/frapper/north/frame_002.png",
+              "vetement_leger/animations/frapper/north/frame_003.png",
+              "vetement_leger/animations/frapper/north/frame_004.png",
+              "vetement_leger/animations/frapper/north/frame_005.png",
+              "vetement_leger/animations/frapper/north/frame_006.png",
+              "vetement_leger/animations/frapper/north/frame_007.png",
+              "vetement_leger/animations/frapper/north/frame_008.png"
+            ]
+          },
+          "marche": {
+            "south": [
+              "vetement_leger/animations/marche/south/frame_000.png",
+              "vetement_leger/animations/marche/south/frame_001.png",
+              "vetement_leger/animations/marche/south/frame_002.png",
+              "vetement_leger/animations/marche/south/frame_003.png",
+              "vetement_leger/animations/marche/south/frame_004.png",
+              "vetement_leger/animations/marche/south/frame_005.png",
+              "vetement_leger/animations/marche/south/frame_006.png",
+              "vetement_leger/animations/marche/south/frame_007.png"
+            ],
+            "east": [
+              "vetement_leger/animations/marche/east/frame_000.png",
+              "vetement_leger/animations/marche/east/frame_001.png",
+              "vetement_leger/animations/marche/east/frame_002.png",
+              "vetement_leger/animations/marche/east/frame_003.png",
+              "vetement_leger/animations/marche/east/frame_004.png",
+              "vetement_leger/animations/marche/east/frame_005.png",
+              "vetement_leger/animations/marche/east/frame_006.png",
+              "vetement_leger/animations/marche/east/frame_007.png"
+            ],
+            "north": [
+              "vetement_leger/animations/marche/north/frame_000.png",
+              "vetement_leger/animations/marche/north/frame_001.png",
+              "vetement_leger/animations/marche/north/frame_002.png",
+              "vetement_leger/animations/marche/north/frame_003.png",
+              "vetement_leger/animations/marche/north/frame_004.png",
+              "vetement_leger/animations/marche/north/frame_005.png",
+              "vetement_leger/animations/marche/north/frame_006.png",
+              "vetement_leger/animations/marche/north/frame_007.png"
+            ]
+          },
+          "boire": {
+            "south": [
+              "vetement_leger/animations/boire/south/frame_000.png",
+              "vetement_leger/animations/boire/south/frame_001.png",
+              "vetement_leger/animations/boire/south/frame_002.png",
+              "vetement_leger/animations/boire/south/frame_003.png",
+              "vetement_leger/animations/boire/south/frame_004.png",
+              "vetement_leger/animations/boire/south/frame_005.png",
+              "vetement_leger/animations/boire/south/frame_006.png",
+              "vetement_leger/animations/boire/south/frame_007.png",
+              "vetement_leger/animations/boire/south/frame_008.png"
+            ],
+            "north": [
+              "vetement_leger/animations/boire/north/frame_000.png",
+              "vetement_leger/animations/boire/north/frame_001.png",
+              "vetement_leger/animations/boire/north/frame_002.png",
+              "vetement_leger/animations/boire/north/frame_003.png",
+              "vetement_leger/animations/boire/north/frame_004.png",
+              "vetement_leger/animations/boire/north/frame_005.png",
+              "vetement_leger/animations/boire/north/frame_006.png",
+              "vetement_leger/animations/boire/north/frame_007.png",
+              "vetement_leger/animations/boire/north/frame_008.png"
+            ],
+            "east": [
+              "vetement_leger/animations/boire/east/frame_000.png",
+              "vetement_leger/animations/boire/east/frame_001.png",
+              "vetement_leger/animations/boire/east/frame_002.png",
+              "vetement_leger/animations/boire/east/frame_003.png",
+              "vetement_leger/animations/boire/east/frame_004.png",
+              "vetement_leger/animations/boire/east/frame_005.png",
+              "vetement_leger/animations/boire/east/frame_006.png",
+              "vetement_leger/animations/boire/east/frame_007.png",
+              "vetement_leger/animations/boire/east/frame_008.png"
+            ]
+          },
+          "cueillir": {
+            "east": [
+              "vetement_leger/animations/cueillir/east/frame_000.png",
+              "vetement_leger/animations/cueillir/east/frame_001.png",
+              "vetement_leger/animations/cueillir/east/frame_002.png",
+              "vetement_leger/animations/cueillir/east/frame_003.png",
+              "vetement_leger/animations/cueillir/east/frame_004.png",
+              "vetement_leger/animations/cueillir/east/frame_005.png",
+              "vetement_leger/animations/cueillir/east/frame_006.png",
+              "vetement_leger/animations/cueillir/east/frame_007.png",
+              "vetement_leger/animations/cueillir/east/frame_008.png"
+            ],
+            "north": [
+              "vetement_leger/animations/cueillir/north/frame_000.png",
+              "vetement_leger/animations/cueillir/north/frame_001.png",
+              "vetement_leger/animations/cueillir/north/frame_002.png",
+              "vetement_leger/animations/cueillir/north/frame_003.png",
+              "vetement_leger/animations/cueillir/north/frame_004.png",
+              "vetement_leger/animations/cueillir/north/frame_005.png",
+              "vetement_leger/animations/cueillir/north/frame_006.png",
+              "vetement_leger/animations/cueillir/north/frame_007.png",
+              "vetement_leger/animations/cueillir/north/frame_008.png"
+            ],
+            "south": [
+              "vetement_leger/animations/cueillir/south/frame_000.png",
+              "vetement_leger/animations/cueillir/south/frame_001.png",
+              "vetement_leger/animations/cueillir/south/frame_002.png",
+              "vetement_leger/animations/cueillir/south/frame_003.png",
+              "vetement_leger/animations/cueillir/south/frame_004.png",
+              "vetement_leger/animations/cueillir/south/frame_005.png",
+              "vetement_leger/animations/cueillir/south/frame_006.png",
+              "vetement_leger/animations/cueillir/south/frame_007.png",
+              "vetement_leger/animations/cueillir/south/frame_008.png"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "character": {
+        "id": "d48b2d27-058d-4a12-9cb4-d74e04659f4d",
+        "name": "cape_fourrure",
+        "prompt": "prehistoric hunter-gatherer woman, long braided dark brown hair, light brown skin, wearing a simple untailored brown fur hide draped over the shoulders like a cape, tied at the neck with a leather cord, with a simple hide loincloth underneath, bare legs, barefoot, bone bead necklace, muted earthy natural colors, prehistoric, realistic proportions, detailed, no weapon, no orange",
+        "size": {
+          "width": 64,
+          "height": 64
+        },
+        "template_id": "mannequin",
+        "directions": 8,
+        "view": "low top-down",
+        "created_at": "2026-12-18T18:01:36.775656+00:00"
+      },
+      "folder": "cape_fourrure",
+      "frames": {
+        "rotations": {
+          "south": "cape_fourrure/rotations/south.png",
+          "south-east": "cape_fourrure/rotations/south-east.png",
+          "east": "cape_fourrure/rotations/east.png",
+          "north-east": "cape_fourrure/rotations/north-east.png",
+          "north": "cape_fourrure/rotations/north.png",
+          "north-west": "cape_fourrure/rotations/north-west.png",
+          "west": "cape_fourrure/rotations/west.png",
+          "south-west": "cape_fourrure/rotations/south-west.png"
+        },
+        "animations": {
+          "cueillir": {
+            "south": [
+              "cape_fourrure/animations/cueillir/south/frame_000.png",
+              "cape_fourrure/animations/cueillir/south/frame_001.png",
+              "cape_fourrure/animations/cueillir/south/frame_002.png",
+              "cape_fourrure/animations/cueillir/south/frame_003.png",
+              "cape_fourrure/animations/cueillir/south/frame_004.png",
+              "cape_fourrure/animations/cueillir/south/frame_005.png",
+              "cape_fourrure/animations/cueillir/south/frame_006.png",
+              "cape_fourrure/animations/cueillir/south/frame_007.png",
+              "cape_fourrure/animations/cueillir/south/frame_008.png"
+            ],
+            "east": [
+              "cape_fourrure/animations/cueillir/east/frame_000.png",
+              "cape_fourrure/animations/cueillir/east/frame_001.png",
+              "cape_fourrure/animations/cueillir/east/frame_002.png",
+              "cape_fourrure/animations/cueillir/east/frame_003.png",
+              "cape_fourrure/animations/cueillir/east/frame_004.png",
+              "cape_fourrure/animations/cueillir/east/frame_005.png",
+              "cape_fourrure/animations/cueillir/east/frame_006.png",
+              "cape_fourrure/animations/cueillir/east/frame_007.png",
+              "cape_fourrure/animations/cueillir/east/frame_008.png"
+            ],
+            "north": [
+              "cape_fourrure/animations/cueillir/north/frame_000.png",
+              "cape_fourrure/animations/cueillir/north/frame_001.png",
+              "cape_fourrure/animations/cueillir/north/frame_002.png",
+              "cape_fourrure/animations/cueillir/north/frame_003.png",
+              "cape_fourrure/animations/cueillir/north/frame_004.png",
+              "cape_fourrure/animations/cueillir/north/frame_005.png",
+              "cape_fourrure/animations/cueillir/north/frame_006.png",
+              "cape_fourrure/animations/cueillir/north/frame_007.png",
+              "cape_fourrure/animations/cueillir/north/frame_008.png"
+            ]
+          },
+          "course": {
+            "north": [
+              "cape_fourrure/animations/course/north/frame_000.png",
+              "cape_fourrure/animations/course/north/frame_001.png",
+              "cape_fourrure/animations/course/north/frame_002.png",
+              "cape_fourrure/animations/course/north/frame_003.png",
+              "cape_fourrure/animations/course/north/frame_004.png",
+              "cape_fourrure/animations/course/north/frame_005.png",
+              "cape_fourrure/animations/course/north/frame_006.png",
+              "cape_fourrure/animations/course/north/frame_007.png"
+            ],
+            "south": [
+              "cape_fourrure/animations/course/south/frame_000.png",
+              "cape_fourrure/animations/course/south/frame_001.png",
+              "cape_fourrure/animations/course/south/frame_002.png",
+              "cape_fourrure/animations/course/south/frame_003.png",
+              "cape_fourrure/animations/course/south/frame_004.png",
+              "cape_fourrure/animations/course/south/frame_005.png",
+              "cape_fourrure/animations/course/south/frame_006.png",
+              "cape_fourrure/animations/course/south/frame_007.png"
+            ],
+            "east": [
+              "cape_fourrure/animations/course/east/frame_000.png",
+              "cape_fourrure/animations/course/east/frame_001.png",
+              "cape_fourrure/animations/course/east/frame_002.png",
+              "cape_fourrure/animations/course/east/frame_003.png",
+              "cape_fourrure/animations/course/east/frame_004.png",
+              "cape_fourrure/animations/course/east/frame_005.png",
+              "cape_fourrure/animations/course/east/frame_006.png",
+              "cape_fourrure/animations/course/east/frame_007.png"
+            ]
+          },
+          "idle": {
+            "north": [
+              "cape_fourrure/animations/idle/north/frame_000.png",
+              "cape_fourrure/animations/idle/north/frame_001.png",
+              "cape_fourrure/animations/idle/north/frame_002.png",
+              "cape_fourrure/animations/idle/north/frame_003.png",
+              "cape_fourrure/animations/idle/north/frame_004.png",
+              "cape_fourrure/animations/idle/north/frame_005.png",
+              "cape_fourrure/animations/idle/north/frame_006.png",
+              "cape_fourrure/animations/idle/north/frame_007.png"
+            ],
+            "east": [
+              "cape_fourrure/animations/idle/east/frame_000.png",
+              "cape_fourrure/animations/idle/east/frame_001.png",
+              "cape_fourrure/animations/idle/east/frame_002.png",
+              "cape_fourrure/animations/idle/east/frame_003.png",
+              "cape_fourrure/animations/idle/east/frame_004.png",
+              "cape_fourrure/animations/idle/east/frame_005.png",
+              "cape_fourrure/animations/idle/east/frame_006.png",
+              "cape_fourrure/animations/idle/east/frame_007.png"
+            ],
+            "south": [
+              "cape_fourrure/animations/idle/south/frame_000.png",
+              "cape_fourrure/animations/idle/south/frame_001.png",
+              "cape_fourrure/animations/idle/south/frame_002.png",
+              "cape_fourrure/animations/idle/south/frame_003.png",
+              "cape_fourrure/animations/idle/south/frame_004.png",
+              "cape_fourrure/animations/idle/south/frame_005.png",
+              "cape_fourrure/animations/idle/south/frame_006.png",
+              "cape_fourrure/animations/idle/south/frame_007.png"
+            ]
+          },
+          "frapper": {
+            "north": [
+              "cape_fourrure/animations/frapper/north/frame_000.png",
+              "cape_fourrure/animations/frapper/north/frame_001.png",
+              "cape_fourrure/animations/frapper/north/frame_002.png",
+              "cape_fourrure/animations/frapper/north/frame_003.png",
+              "cape_fourrure/animations/frapper/north/frame_004.png",
+              "cape_fourrure/animations/frapper/north/frame_005.png",
+              "cape_fourrure/animations/frapper/north/frame_006.png",
+              "cape_fourrure/animations/frapper/north/frame_007.png",
+              "cape_fourrure/animations/frapper/north/frame_008.png"
+            ],
+            "east": [
+              "cape_fourrure/animations/frapper/east/frame_000.png",
+              "cape_fourrure/animations/frapper/east/frame_001.png",
+              "cape_fourrure/animations/frapper/east/frame_002.png",
+              "cape_fourrure/animations/frapper/east/frame_003.png",
+              "cape_fourrure/animations/frapper/east/frame_004.png",
+              "cape_fourrure/animations/frapper/east/frame_005.png",
+              "cape_fourrure/animations/frapper/east/frame_006.png",
+              "cape_fourrure/animations/frapper/east/frame_007.png",
+              "cape_fourrure/animations/frapper/east/frame_008.png"
+            ],
+            "south": [
+              "cape_fourrure/animations/frapper/south/frame_000.png",
+              "cape_fourrure/animations/frapper/south/frame_001.png",
+              "cape_fourrure/animations/frapper/south/frame_002.png",
+              "cape_fourrure/animations/frapper/south/frame_003.png",
+              "cape_fourrure/animations/frapper/south/frame_004.png",
+              "cape_fourrure/animations/frapper/south/frame_005.png",
+              "cape_fourrure/animations/frapper/south/frame_006.png",
+              "cape_fourrure/animations/frapper/south/frame_007.png",
+              "cape_fourrure/animations/frapper/south/frame_008.png"
+            ]
+          },
+          "marche": {
+            "east": [
+              "cape_fourrure/animations/marche/east/frame_000.png",
+              "cape_fourrure/animations/marche/east/frame_001.png",
+              "cape_fourrure/animations/marche/east/frame_002.png",
+              "cape_fourrure/animations/marche/east/frame_003.png",
+              "cape_fourrure/animations/marche/east/frame_004.png",
+              "cape_fourrure/animations/marche/east/frame_005.png",
+              "cape_fourrure/animations/marche/east/frame_006.png",
+              "cape_fourrure/animations/marche/east/frame_007.png"
+            ],
+            "north": [
+              "cape_fourrure/animations/marche/north/frame_000.png",
+              "cape_fourrure/animations/marche/north/frame_001.png",
+              "cape_fourrure/animations/marche/north/frame_002.png",
+              "cape_fourrure/animations/marche/north/frame_003.png",
+              "cape_fourrure/animations/marche/north/frame_004.png",
+              "cape_fourrure/animations/marche/north/frame_005.png",
+              "cape_fourrure/animations/marche/north/frame_006.png",
+              "cape_fourrure/animations/marche/north/frame_007.png"
+            ],
+            "south": [
+              "cape_fourrure/animations/marche/south/frame_000.png",
+              "cape_fourrure/animations/marche/south/frame_001.png",
+              "cape_fourrure/animations/marche/south/frame_002.png",
+              "cape_fourrure/animations/marche/south/frame_003.png",
+              "cape_fourrure/animations/marche/south/frame_004.png",
+              "cape_fourrure/animations/marche/south/frame_005.png",
+              "cape_fourrure/animations/marche/south/frame_006.png",
+              "cape_fourrure/animations/marche/south/frame_007.png"
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "export_version": "3.1",
+  "export_date": "2026-12-18T18:37:13.200769"
+}

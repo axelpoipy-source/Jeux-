@@ -137,12 +137,24 @@
       260
     ]
   },
+  "visites": [
+    {
+      "id": "marchands_etain",
+      "note": "Une fois le commerce de l'étain maîtrisé, une caravane de marchands passe au feu de la tribu un jour sur six (jour tiré de la graine), y reste une journée (duree_vie_s de l'objet) puis repart.",
+      "requiert": {"technologie": "commerce_etain", "etats": ["maitrisee"]},
+      "tous_les_jours": 6,
+      "objets": ["caravane_de_passage_1", "caravane_de_passage_2"],
+      "ecart_px": [70, 110],
+      "message": "Une caravane de marchands s'arrête près du feu pour la journée.",
+      "evenement": "marchands_au_camp"
+    }
+  ],
   "evenements": [
     "manque_logement",
     "nourriture_perdue",
     "eau_lointaine",
     "tribu_nombreuse",
     "chantier_pose"
-  ],
+  , "marchands_au_camp"],
   "note_evenements": "Événements émis par scripts/camp.gd et Etat (bilan du jour) : ils éclairent des savoirs du camp."
 }

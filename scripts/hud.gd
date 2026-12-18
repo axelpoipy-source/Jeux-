@@ -279,9 +279,14 @@ var _age_habille := ""
 ## prend son habillage. Sans célébration : c'est _sur_maitrise qui fête le passage en jeu.
 func _maj_age() -> void:
 	var age := Technologies.age_courant()
-	if age == _age_habille:
+	var cle := age
+	for a in Donnees.ages:
+		if a["id"] == age:
+			for e in Donnees.etapes_atteintes(a):
+				cle += ":" + str(e.get("savoir", ""))
+	if cle == _age_habille:
 		return
-	_age_habille = age
+	_age_habille = cle
 	Donnees.appliquer_habillage(age)
 	_habillage_applique = {}
 	_habiller_theme(_theme)
@@ -299,6 +304,12 @@ func _sur_maitrise(id: String) -> void:
 			celebrer(a["celebration"])
 			Etat.signaler("age_atteint")
 			Etat.signaler("age_atteint_" + str(a["id"]))
+			return
+	# un grand tournant à l'intérieur d'un âge (l'âge du fer dans l'Antiquité) : « celebration » du savoir
+	var t: Dictionary = Donnees.technologies_par_id.get(id, {})
+	if t.has("celebration"):
+		_maj_age()
+		celebrer(t["celebration"])
 
 
 var _bandeau_age: PanelContainer
@@ -353,6 +364,86 @@ func _cuir(chemin: String, marge: float) -> StyleBoxTexture:
 	s.axis_stretch_vertical = StyleBoxTexture.AXIS_STRETCH_MODE_TILE_FIT
 	s.set_content_margin_all(marge)
 	return s
+
+
+# ------------------------------------------------------------------ cadres cuits
+## Les textures à 9 tranches répétées (TILE_FIT) sont calculées par la carte graphique ; sur les
+## téléphones (navigateur, précision réduite des calculs), les grands panneaux se zébraient de
+## stries et laissaient voir le décor au travers. On « cuit » donc le cadre d'une fenêtre : ses
+## tranches sont recopiées une fois, sur le processeur, dans une image à la taille exacte de la
+## fenêtre, que la carte graphique n'a plus qu'à poser telle quelle.
+var _cadres_cuits: Dictionary = {}
+
+
+## Image d'un cadre à 9 tranches à la taille donnée (unités d'interface). marge : en pixels de la
+## texture. Les bords et le centre se répètent à leur pas (dernier motif coupé), comme TILE.
+func cuire_9_tranches(tex: Texture2D, marge: int, taille: Vector2, centre := true) -> ImageTexture:
+	var e: int = Donnees.ECHELLE_ART
+	var w := maxi(int(ceil(taille.x)) * e, marge * 2 + 1)
+	var h := maxi(int(ceil(taille.y)) * e, marge * 2 + 1)
+	var cle := "%s|%d|%d|%d|%s" % [tex.get_rid(), marge, w, h, centre]
+	if _cadres_cuits.has(cle):
+		return _cadres_cuits[cle]
+	var src: Image = tex.get_image()
+	if src.is_compressed():
+		src.decompress()
+	src.convert(Image.FORMAT_RGBA8)
+	var sw := src.get_width()
+	var sh := src.get_height()
+	var img := Image.create(w, h, false, Image.FORMAT_RGBA8)
+	# [départ source, largeur source, départ cible, largeur cible] pour chaque tiers
+	var cols := [[0, marge, 0, marge], [marge, sw - 2 * marge, marge, w - 2 * marge], [sw - marge, marge, w - marge, marge]]
+	var rangs := [[0, marge, 0, marge], [marge, sh - 2 * marge, marge, h - 2 * marge], [sh - marge, marge, h - marge, marge]]
+	for i in 3:
+		for j in 3:
+			if i == 1 and j == 1 and not centre:
+				continue
+			var c: Array = cols[i]
+			var r: Array = rangs[j]
+			if c[1] <= 0 or r[1] <= 0:
+				continue
+			var y: int = r[2]
+			while y < r[2] + r[3]:
+				var x: int = c[2]
+				var hh: int = mini(r[1], r[2] + r[3] - y)
+				while x < c[2] + c[3]:
+					var ww: int = mini(c[1], c[2] + c[3] - x)
+					img.blit_rect(src, Rect2i(c[0], r[0], ww, hh), Vector2i(x, y))
+					x += c[1]
+				y += r[1]
+	var t := ImageTexture.create_from_image(img)
+	t.set_size_override(Vector2i(w / e, h / e))
+	if _cadres_cuits.size() > 40:
+		_cadres_cuits.clear()
+	_cadres_cuits[cle] = t
+	return t
+
+
+## Un cadre cuit prêt à poser : TextureRect à la taille donnée (remplace un NinePatchRect répété).
+func cadre_cuit(chemin: String, marge: int, taille: Vector2, centre := true) -> TextureRect:
+	var r := TextureRect.new()
+	r.texture = cuire_9_tranches(Donnees.texture(chemin), marge, taille, centre)
+	r.size = r.texture.get_size()
+	r.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return r
+
+
+## Remplace le style d'un panneau par son cadre cuit à sa taille (rappelé quand il change de taille).
+func _cuire_panneau(p: PanelContainer) -> void:
+	if not is_instance_valid(p) or p.size.x < 1 or p.size.y < 1:
+		return
+	var sb = p.get_meta("style_source") if p.has_meta("style_source") else p.get_theme_stylebox("panel")
+	if not (sb is StyleBoxTexture) or sb.texture == null:
+		return
+	if not p.has_meta("style_source"):
+		p.set_meta("style_source", sb)
+	var cuit := StyleBoxTexture.new()
+	var marge: int = int(sb.get_meta("marge_px", sb.texture_margin_left))
+	cuit.texture = cuire_9_tranches(sb.texture, marge, p.size)
+	for cote in [SIDE_LEFT, SIDE_TOP, SIDE_RIGHT, SIDE_BOTTOM]:
+		cuit.set_content_margin(cote, sb.get_content_margin(cote))
+	cuit.modulate_color = sb.modulate_color
+	p.add_theme_stylebox_override("panel", cuit)
 
 
 ## Boutons dont l'infobulle rappelle la touche de l'action (mise à jour si le joueur change ses touches).
@@ -592,6 +683,9 @@ func marquer_cible(o: Node) -> void:
 	_cible = o
 
 
+var _proche: Node = null
+
+
 func _process(_delta: float) -> void:
 	# les jauges bougent lentement : les redessiner 10 fois par seconde suffit
 	if Engine.get_process_frames() % 6 == 0:
@@ -606,7 +700,10 @@ func _process(_delta: float) -> void:
 	_placement.visible = avec_camp and not partie.placement.is_empty() and _panneau == null
 	_suivre_anneau()
 	var h: Node = partie.humain
-	var proche: Node = partie.objet_a_portee(h)
+	# chercher l'objet à portée parcourt les objets voisins : 7 à 8 fois par seconde suffit
+	if Engine.get_process_frames() % 8 == 0 or (_proche != null and not is_instance_valid(_proche)):
+		_proche = partie.objet_a_portee(h)
+	var proche: Node = _proche
 	if _cible and (not is_instance_valid(_cible) or not _cible.est_interactif() or h.cible_objet != _cible):
 		_cible = null
 	var montre: Node = _cible if _cible else proche
@@ -758,7 +855,22 @@ func basculer(nom: String) -> void:
 		_ouvrir(nom)
 
 
+## Touche « retour » d'Android (project.godot : quit_on_go_back=false) : elle ferme la fenêtre ouverte,
+## sinon ouvre les Réglages (tuile Quitter) au lieu de couper la partie d'un coup, comme Échap sur PC.
+func _notification(what: int) -> void:
+	if what != NOTIFICATION_WM_GO_BACK_REQUEST or partie == null:
+		return
+	if _anneau != null:
+		fermer_taches()
+	elif _panneau != null and _panneau_nom != "defaite":
+		fermer_panneau()
+	elif _panneau == null:
+		basculer("menu")
+
+
 func fermer_panneau() -> void:
+	if _panneau:
+		Sons.interface("fermer")
 	if _panneau and _panneau_nom == "sac":
 		_animer_fermeture_sac(_panneau)
 	elif _panneau:
@@ -772,6 +884,8 @@ func _ouvrir(nom: String, arg = null) -> void:
 	_habiller_theme(_theme)
 	if _panneau:
 		_panneau.queue_free()
+	if _panneau_nom == "":
+		Sons.interface("ouvrir")
 	_panneau_nom = nom
 	_panneau_arg = arg
 	_panneau = PanelContainer.new()
@@ -783,6 +897,9 @@ func _ouvrir(nom: String, arg = null) -> void:
 		_panneau.add_theme_stylebox_override("panel", _style_sac())
 		_panneau.modulate.a = 0.0      # invisible le temps d'être mis en place, puis jaillit du sac
 	_racine.add_child(_panneau)
+	if not (nom in ["fabriquer", "livre"]) and not (nom == "arbre" and not _habillage().is_empty()):
+		var p := _panneau
+		p.resized.connect(func(): _cuire_panneau(p))
 	get_tree().paused = true
 	_remplir(arg)
 	if nom == "sac":
@@ -829,6 +946,8 @@ func _remplir(arg) -> void:
 			_remplir_sac(boite)
 		"camp":
 			_remplir_camp(boite)
+		"echange":
+			_remplir_echange(boite, arg)
 	_panneau.reset_size()
 	await get_tree().process_frame
 	if not is_instance_valid(_panneau) or not is_instance_valid(boite):
@@ -901,9 +1020,15 @@ func _plein_ecran() -> bool:
 ## (data/technologies/branches.json, « ages[].interface »). L'interface change ainsi d'âge en âge.
 func _habillage() -> Dictionary:
 	var h: Dictionary = {}
+	var age: Dictionary = {}
 	for a in Donnees.ages:
 		if a.has("interface") and (h.is_empty() or Technologies.age_atteint(a["id"])):
 			h = a["interface"]
+			age = a
+	# étapes à l'intérieur de l'âge (l'âge du fer dans l'Antiquité) : « ages[].etapes »
+	for e in Donnees.etapes_atteintes(age):
+		h = h.duplicate()
+		h.merge(e.get("interface", {}), true)
 	return h
 
 
@@ -925,16 +1050,9 @@ func _remplir_arbre(boite: Control) -> void:
 	fond.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	page.add_child(fond)
 	var peau_r := Rect2(Vector2(14, 30), taille - Vector2(28, 42))
-	var peau := NinePatchRect.new()
-	peau.texture = Donnees.texture(h["arbre_peau"])
 	var m: int = int(h.get("arbre_peau_marge", 20))
-	for c in ["patch_margin_left", "patch_margin_right", "patch_margin_top", "patch_margin_bottom"]:
-		peau.set(c, m)
-	peau.axis_stretch_horizontal = NinePatchRect.AXIS_STRETCH_MODE_TILE
-	peau.axis_stretch_vertical = NinePatchRect.AXIS_STRETCH_MODE_TILE
+	var peau := cadre_cuit(h["arbre_peau"], m * Donnees.ECHELLE_ART, peau_r.size)
 	peau.position = peau_r.position
-	peau.size = peau_r.size
-	peau.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	page.add_child(peau)
 	# motifs peints sur la peau, discrets, derrière l'arbre (main négative, animal…)
 	for mo in h.get("arbre_motifs", []):
@@ -945,15 +1063,7 @@ func _remplir_arbre(boite: Control) -> void:
 		img.position = (peau_r.position + marge + (peau_r.size - marge * 2 - img.texture.get_size()) * coin).round()
 		img.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		page.add_child(img)
-	var cadre := NinePatchRect.new()
-	cadre.texture = Donnees.texture(h["arbre_cadre"])
-	for c in ["patch_margin_left", "patch_margin_right", "patch_margin_top", "patch_margin_bottom"]:
-		cadre.set(c, 12)
-	cadre.axis_stretch_horizontal = NinePatchRect.AXIS_STRETCH_MODE_TILE_FIT
-	cadre.axis_stretch_vertical = NinePatchRect.AXIS_STRETCH_MODE_TILE_FIT
-	cadre.draw_center = false
-	cadre.size = taille
-	cadre.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var cadre := cadre_cuit(h["arbre_cadre"], 12 * Donnees.ECHELLE_ART, taille, false)
 	page.add_child(cadre)
 
 	# en haut, sur la terre : l'icône des savoirs puis un onglet par âge (fermés tant qu'inatteints)
@@ -1171,6 +1281,7 @@ func _style_sac() -> StyleBoxTexture:
 	var s := StyleBoxTexture.new()
 	s.texture = Donnees.texture("ui/sac_panneau.png")
 	s.set_texture_margin_all(14)
+	s.set_meta("marge_px", 28)        # coins de 28 pixels fins (disques d'os) pour le cadre cuit
 	s.axis_stretch_horizontal = StyleBoxTexture.AXIS_STRETCH_MODE_TILE_FIT
 	s.axis_stretch_vertical = StyleBoxTexture.AXIS_STRETCH_MODE_TILE_FIT
 	s.set_content_margin_all(15)
@@ -1576,6 +1687,53 @@ func _suivre_anneau() -> void:
 		return
 	var ecran: Vector2 = _anneau_de.get_global_transform_with_canvas().origin
 	_anneau.position = (ecran / scale - Vector2(0, 14)).round()
+
+
+## Marchands (caravane, comptoir) : on choisit son échange. Une rangée par offre, en icônes : ce
+## qu'on donne, une flèche, ce qu'on reçoit ; grisée quand le stock ne suffit pas.
+func ouvrir_echange(poste: Node) -> void:
+	_ouvrir("echange", poste)
+
+
+func _remplir_echange(boite: Control, poste) -> void:
+	if not is_instance_valid(poste):
+		fermer_panneau()
+		return
+	var nom := str(poste.def.get("nom", "Échanger"))
+	_titre(boite, nom.left(1).to_upper() + nom.substr(1))
+	var liste := VBoxContainer.new()
+	liste.add_theme_constant_override("separation", 3)
+	boite.add_child(liste)
+	for t in poste.offres():
+		var ok: bool = Etat.possede(t.get("entree", {}))
+		var b := Button.new()
+		b.focus_mode = Control.FOCUS_NONE
+		b.custom_minimum_size = Vector2(200, 22)
+		b.disabled = not ok
+		b.tooltip_text = "Il manque : " + Etat.manquants(t.get("entree", {})) if not ok else "Échanger"
+		var rang := HBoxContainer.new()
+		rang.alignment = BoxContainer.ALIGNMENT_CENTER
+		rang.add_theme_constant_override("separation", 6)
+		rang.set_anchors_preset(Control.PRESET_FULL_RECT)
+		rang.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		b.add_child(rang)
+		var donne := _rangee_ressources(rang, t.get("entree", {}), "ciel_4" if ok else "fruit_2")
+		donne.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var fleche := Label.new()
+		fleche.text = "→"
+		fleche.add_theme_color_override("font_color", _encre("ciel_4"))
+		fleche.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		rang.add_child(fleche)
+		var recoit := _rangee_ressources(rang, t.get("sortie", {}), "ciel_4")
+		recoit.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		if not ok:
+			rang.modulate = Color(1, 1, 1, 0.55)
+		b.pressed.connect(func():
+			if poste.echanger(t):
+				Sons.interface("ouvrir")
+			_remplir.call_deferred(poste))
+		liste.add_child(b)
+	_bouton(boite, "Fermer", fermer_panneau)
 
 
 func ouvrir_fiche(id: String) -> void:

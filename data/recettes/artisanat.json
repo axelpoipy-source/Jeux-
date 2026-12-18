@@ -17,7 +17,14 @@
           "maitrisee"
         ]
       },
-      "evenement": "biface_taille"
+      "evenement": "biface_taille",
+      "decouverte": {
+        "ressources": [
+          "silex",
+          "pierre"
+        ],
+        "message": "Un silex taillé à grands coups de galet ferait un biface, de quoi entamer un tronc."
+      }
     },
     {
       "id": "retoucher_racloir",

@@ -47,12 +47,20 @@ func configurer(d: Dictionary, c: String, pos: Vector2, k: Node) -> void:
 			var vs: Array = decl["variantes"]
 			decl["feuille"] = vs[_rng.randi_range(0, vs.size() - 1)]
 		sprite = FabriqueSprites.creer(decl)
+		_offset_sol = sprite.offset.y
 		_largeur = float(def["sprite"]["cadre"][0])
 		add_child(sprite)
 		# les variantes d'une même espèce se tournent au hasard, pour la diversité
 		if def.has("comportement") or _rng.randf() < 0.5:
 			sprite.flip_h = _rng.randf() < 0.5
 		_desynchroniser()
+		# décor figé (demande d'Axel du 18/12 : arbres, buissons et plantes ne bougent plus ; le jeu
+		# rame moins sur téléphone) : data/carte/generation.json « decor_fige »
+		var fige: Dictionary = Donnees.carte.get("decor_fige", {})
+		if not def.has("comportement") and str(def.get("categorie", "")) in fige.get("categories", []):
+			_fige = true
+			sprite.animation_changed.connect(_figer.call_deferred)
+			_figer()
 	var solides: Dictionary = Donnees.carte.get("peuplement", {}).get("solides", {})
 	for cle_s in [def.get("categorie", ""), def.get("id", "")]:
 		if solides.has(cle_s):
@@ -70,8 +78,23 @@ func configurer(d: Dictionary, c: String, pos: Vector2, k: Node) -> void:
 		teinte.a = float(Donnees.carte.get("poissons", {}).get("opacite", 0.7))
 		sprite.modulate = teinte
 	maj_saison()
+	if def.has("visible_si"):
+		Technologies.progression_changee.connect(_maj_visible_si)
+		_maj_visible_si()
 	_revoir_traitement()
 	queue_redraw()
+
+
+## Objet qui n'existe pas encore à l'époque du joueur (« visible_si » : technologie, états) : les
+## caravanes de marchands d'étain ne parcourent la carte qu'une fois le bronze maîtrisé. La place est
+## tirée de la graine dès le début ; l'objet paraît quand le savoir est là.
+func _maj_visible_si() -> void:
+	var c: Dictionary = def["visible_si"]
+	var v: bool = Technologies.etat(str(c.get("technologie", ""))) in c.get("etats", ["maitrisee"])
+	if v != visible and not epuise:
+		visible = v
+		if not v:
+			self.selectionne = false
 
 
 ## Seuls les objets qui changent d'eux-mêmes (bêtes, feu qui s'éteint, plante qui repousse, grand
@@ -81,9 +104,11 @@ func _revoir_traitement() -> void:
 
 
 func est_interactif() -> bool:
+	if def.has("visible_si") and not visible:
+		return false
 	if epuise:
 		return restes > 0
-	if def.get("plan", "") != "jeu" or not def.has("action") or _peur == "cache":
+	if def.get("plan", "") != "jeu" or not def.has("action") or _peur == "cache" or _peur == "envol":
 		return false
 	if def.has("saisons_recolte") and not (Etat.saison().get("id", "") in def["saisons_recolte"]):
 		return false
@@ -149,8 +174,13 @@ func _verifier_poste() -> Dictionary:
 	var c: Dictionary = def["camp"]
 	if c.has("saisons") and not (Etat.saison().get("id", "") in c["saisons"]):
 		return {"ok": false, "raison": "Pas en cette saison."}
+	var connues := _transformations_connues()
+	if connues.is_empty() and def["camp"].has("sans_savoir"):
+		return {"ok": true, "raison": ""}
+	if not connues.is_empty() and def["camp"].get("choix", false):
+		return {"ok": true, "raison": ""}      # marchands : la fenêtre d'échange montre ce qui manque
 	var manque := {}
-	for t in _transformations_connues():
+	for t in connues:
 		if Etat.possede(t.get("entree", {})):
 			return {"ok": true, "raison": ""}
 		if manque.is_empty():
@@ -171,8 +201,22 @@ func _transformations_connues() -> Array:
 
 
 ## Un geste au poste : la première transformation possible (entrée du stock -> sortie au stock).
-func _travailler() -> void:
-	for t in _transformations_connues():
+## Un poste dont on ne connaît encore aucune transformation mais qui déclare « sans_savoir »
+## (les marchands d'étain croisés avant de savoir commercer) dit son message et émet son événement.
+func _travailler(acteur_id := -1) -> void:
+	var connues := _transformations_connues()
+	var ss: Dictionary = def["camp"].get("sans_savoir", {})
+	if connues.is_empty() and not ss.is_empty():
+		Etat.dire(str(ss.get("message", "")))
+		if ss.has("evenement"):
+			Etat.signaler(ss["evenement"])
+		return
+	# marchands (« choix ») : le joueur choisit son échange dans une fenêtre (Hud.ouvrir_echange)
+	if def["camp"].get("choix", false) and carte and carte.heros and "partie" in carte.heros \
+			and carte.heros.partie and carte.heros.partie.hud and acteur_id == carte.heros.membre_id:
+		carte.heros.partie.hud.ouvrir_echange(self)
+		return
+	for t in connues:
 		if Etat.possede(t.get("entree", {})):
 			Etat.retirer(t.get("entree", {}))
 			Etat.ajouter(t.get("sortie", {}))
@@ -181,6 +225,24 @@ func _travailler() -> void:
 			if t.has("evenement"):
 				Etat.signaler(t["evenement"])
 			return
+
+
+## Les offres que l'on sait faire à ce poste (marchands : ce qu'on peut échanger).
+func offres() -> Array:
+	return _transformations_connues()
+
+
+## Un échange choisi dans la fenêtre : l'offre t (entrée -> sortie), si le stock le permet.
+func echanger(t: Dictionary) -> bool:
+	if not (t in _transformations_connues()) or not Etat.possede(t.get("entree", {})):
+		return false
+	Etat.retirer(t.get("entree", {}))
+	Etat.ajouter(t.get("sortie", {}))
+	Etat.dire("+ " + Donnees.texte_cout(t.get("sortie", {})))
+	Etat.essayer("fait:echanger")
+	if t.has("evenement"):
+		Etat.signaler(t["evenement"])
+	return true
 
 
 func duree_usage() -> float:
@@ -230,7 +292,7 @@ func agir(acteur_id: int) -> void:
 			Etat.signaler(def["evenement"])
 		return
 	if _camp().has("transformations"):
-		_travailler()
+		_travailler(acteur_id)
 		return
 	Etat.retirer(def.get("cout", {}))
 	var recolte := _recolte()
@@ -306,6 +368,9 @@ func _epuiser() -> void:
 		sprite.play(ep["animation_epuise"])
 	else:
 		visible = false
+		# l'objet disparaît : il laisse sa trace (souche, éboulis, front de taille…)
+		if ep.has("trace") and carte.traces:
+			carte.traces.ajouter(ep["trace"], position.x, 0.0, position.y)
 	carte.noter_etat(self)
 
 
@@ -319,6 +384,9 @@ func _process(delta: float) -> void:
 			if sprite:
 				sprite.play(sprite.sprite_frames.get_animation_names()[0])
 				maj_saison()
+			var tr: String = def.get("epuisement", {}).get("trace", "")
+			if tr != "" and carte.traces:
+				carte.traces.retirer_a(tr, position.x, position.y)
 			carte.noter_etat(self)
 	if vie > 0.0:
 		# la pluie et la neige usent le feu plus vite (data/meteo.json « usure_feu »)
@@ -328,6 +396,9 @@ func _process(delta: float) -> void:
 			usure = lerpf(1.0, float(m["usure_feu"]), float(m["force"]))
 		vie -= delta * usure
 		if vie <= 0.0:
+			var f: Dictionary = def.get("fin_de_vie", {})
+			if f.has("trace") and carte.traces:
+				carte.traces.ajouter(f["trace"], position.x, 0.0, position.y)
 			carte.retirer_objet(self)
 			return
 	if def.has("comportement") and not epuise and sprite:
@@ -339,6 +410,8 @@ func _process(delta: float) -> void:
 	if sprite:
 		# un grand élément qui cache le personnage devient translucide
 		var h: Node2D = carte.heros
+		if h == null or (sprite.modulate.a >= 1.0 and absf(h.position.x - position.x) > _largeur):
+			return      # personne derrière : rien à faire (la plupart des arbres, la plupart du temps)
 		var cache := h != null and h.position.y < position.y - 2 and rect_clic().has_point(h.position - Vector2(0, 10)) \
 			and _largeur > 40.0
 		var a := 0.5 if cache else 1.0
@@ -346,6 +419,11 @@ func _process(delta: float) -> void:
 
 
 # ------------------------------------------------------------------ bêtes
+var _fige := false               # décor qui ne s'anime pas (voir _figer)
+var _envol := 0.0                # temps depuis l'envol
+var _dir_envol := Vector2.RIGHT
+var _hauteur_vol := 0.0          # hauteur de l'oiseau au-dessus de son ombre
+var _offset_sol := 0.0           # décalage d'origine de l'image (posée au sol)
 var biome := ""                  # biome où la bête est née : elle y reste
 var troupeau: Dictionary = {}    # harde partagée par ses membres (centre, cible, fuite…), ou {}
 var _decalage := Vector2.ZERO    # place de la bête dans sa harde
@@ -366,6 +444,9 @@ func _bouger(delta: float) -> void:
 			_peur = "calme"
 			visible = true
 		return
+	if _peur == "envol":
+		_voler(cr, delta)
+		return
 	var v_fuite := float(cr.get("vitesse_fuite_px_s", 60))
 	# alerte
 	var menace := Vector2(INF, INF)
@@ -379,10 +460,17 @@ func _bouger(delta: float) -> void:
 	if not troupeau.is_empty() and float(troupeau["fuite"]) > Etat.temps_jeu:
 		menace = troupeau["menace"]
 	if menace.x != INF:
-		_peur = "fuite"
 		var dir := (position - menace).normalized()
 		if dir == Vector2.ZERO:
 			dir = Vector2.RIGHT
+		if cr.get("envol", false) and sprite.sprite_frames.has_animation("vol"):
+			# un oiseau ne court pas : il s'envole, s'éloigne en montant puis disparaît un moment
+			_peur = "envol"
+			_dir_envol = dir.rotated(_rng.randf_range(-0.4, 0.4))
+			_envol = 0.0
+			selectionne = false
+			return
+		_peur = "fuite"
 		_contourner(dir, v_fuite * delta)
 		_animer("fuite", dir)
 		if carte.effets:
@@ -460,7 +548,10 @@ func _suivre_troupeau(c: Dictionary, v: float, delta: float) -> void:
 	var but: Vector2 = t["centre"] + _decalage
 	var vers := but - position
 	_retard = vers.length()
-	if vers.length() < 2.0:
+	# arrêtée, une bête ne repart que si sa place s'est vraiment éloignée : sans cette marge, elle
+	# passait de l'arrêt à la marche d'une image à l'autre et l'animation tressautait
+	var arret := 5.0 if sprite.animation.begins_with("idle") else 2.0
+	if vers.length() < arret:
 		_animer("idle", Vector2.ZERO)
 		return
 	# une bête distancée trotte pour rejoindre les autres
@@ -472,6 +563,31 @@ func _suivre_troupeau(c: Dictionary, v: float, delta: float) -> void:
 		# bloquée (arbre, eau) : elle prend une autre place dans la harde
 		_decalage = _decalage.rotated(_rng.randf_range(0.8, 2.4)) * 0.8
 		_animer("idle", Vector2.ZERO)
+
+
+## Envol (data/carte/generation.json « envol ») : l'oiseau bat des ailes, file en montant (l'image
+## s'élève au-dessus de son ombre, qui rapetisse), puis disparaît cache_s secondes et revient se
+## poser chez lui.
+func _voler(cr: Dictionary, delta: float) -> void:
+	var conf: Dictionary = Donnees.carte.get("envol", {})
+	_envol += delta
+	var duree := float(conf.get("duree_s", 2.5))
+	var haut := minf(float(cr.get("plafond_px", 60)), float(conf.get("hauteur_max_px", 60)))
+	position += _dir_envol * float(cr.get("vitesse_fuite_px_s", 60)) * float(conf.get("facteur_vitesse", 1.4)) * delta
+	_hauteur_vol = haut * clampf(_envol / (duree * 0.6), 0.0, 1.0)
+	sprite.offset.y = _offset_sol - round(_hauteur_vol)
+	_animer("vol", _dir_envol)
+	queue_redraw()
+	if _envol >= duree:
+		_peur = "cache"
+		_cache = float(cr.get("cache_s", 20))
+		visible = false
+		_hauteur_vol = 0.0
+		sprite.offset.y = _offset_sol
+		position = _origine
+		_cible = _origine
+		_animer("idle", Vector2.ZERO)
+		queue_redraw()
 
 
 ## Après une fuite, la harde se reforme là où ses membres se sont arrêtés (si c'est encore leur
@@ -538,6 +654,13 @@ func _pas(dir: Vector2, longueur: float) -> bool:
 	return false
 
 
+## Un élément du décor figé reste sur la première image de son animation.
+func _figer() -> void:
+	if sprite:
+		sprite.pause()
+		sprite.frame = 0
+
+
 ## Chaque bête (chaque plante animée) part d'une image au hasard et à sa propre cadence : une
 ## harde ne broute pas d'un même mouvement (demande d'Axel du 18/12).
 func _desynchroniser() -> void:
@@ -562,8 +685,9 @@ func _animer(anim: String, d: Vector2) -> void:
 	_vue = FabriqueSprites.vue(d, _vue)
 	anim = FabriqueSprites.nom(sprite, anim, _vue)
 	if sprite.animation != anim:
+		# changer d'allure garde la cadence propre de la bête (choisie une fois, _desynchroniser) :
+		# repartir d'une image au hasard à chaque changement faisait sauter l'animation
 		sprite.play(anim)
-		_desynchroniser()
 	if absf(d.x) > 0.1:
 		# les feuilles des bêtes regardent vers la droite
 		sprite.flip_h = d.x < 0.0
@@ -724,6 +848,8 @@ func _draw() -> void:
 	if sprite == null or def.has("aquatique"):
 		return
 	var l := clampf(_largeur * 0.32, 4.0, 30.0)
+	if _hauteur_vol > 0.0:
+		l = maxf(2.0, l * (1.0 - 0.5 * _hauteur_vol / 60.0))     # l'ombre rapetisse en vol
 	var hh := maxf(2.0, round(l * 0.35))
 	var ombre := Donnees.couleur("nuit_1")
 	ombre.a = 0.28

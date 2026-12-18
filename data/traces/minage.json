@@ -3,17 +3,25 @@
     "eboulis": {
       "sprite": "props/eboulis.png",
       "duree_s": 1200,
-      "fondu_s": 6
+      "fondu_s": 6,
+      "variantes_carte": [
+        "props/carte/eboulis_1.png",
+        "props/carte/eboulis_2.png",
+        "props/carte/eboulis_3.png",
+        "props/carte/eboulis_4.png"
+      ]
     },
     "front_taille": {
       "sprite": "props/front_taille.png",
       "duree_s": 0,
-      "fondu_s": 3
+      "fondu_s": 3,
+      "sprite_carte": "props/carte/front_taille.png"
     },
     "tessons": {
       "sprite": "props/tessons.png",
       "duree_s": 0,
-      "fondu_s": 2
+      "fondu_s": 2,
+      "sprite_carte": "props/carte/tessons.png"
     }
   }
 }

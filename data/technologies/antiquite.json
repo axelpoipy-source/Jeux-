@@ -1,5 +1,5 @@
 {
-  "note": "Antiquité, entrée par le bronze (docs/chronologie.md, docs/arbre-prehistoire.md « Pont vers l'Antiquité ») : poterie maîtrisée, puis filon de cuivre et fonte du cuivre, puis étain trouvé en exploration ; le bronze maîtrisé fait passer l'âge (branches.json « ages[].entree_id »).",
+  "note": "Antiquité, entrée par le bronze (docs/chronologie.md, docs/arbre-prehistoire.md « Pont vers l'Antiquité ») : poterie maîtrisée, puis filon de cuivre et fonte du cuivre, puis étain trouvé en exploration ; le bronze maîtrisé fait passer l'âge (branches.json « ages[].entree_id »). Suite dans l'ordre réel (docs/antiquite.md) : écriture (Uruk, 5 200 ans), roue (Ljubljana, 5 150 ans), irrigation (Sumer, 5 000 ans), commerce de l'étain (4 500 ans), puis le fer (3 200 ans), qui ouvre l'époque « Âge du fer ». « eclairee_si_prerequis » : l'idée ne germe qu'une fois les prérequis maîtrisés (des événements courants, comme une récolte, l'éclairent alors).",
   "technologies": [
     {
       "id": "bronze",
@@ -46,10 +46,463 @@
           "pic_bronze",
           "faucille_bronze"
         ],
-        "modificateurs": {}
+        "modificateurs": {},
+        "place_objet": {
+          "objet": "scories_fondeur",
+          "pres_de": "four_fondeur",
+          "ecart_px": 24,
+          "note": "Trace du passage d'âge sur la carte : scories et moules brisés au pied du four (permanente)."
+        }
       },
       "fiche_savoir": "fiches/bronze.md",
       "il_y_a_ans": 5300
+    },
+    {
+      "id": "ecriture",
+      "nom": "Écriture",
+      "age": "antiquite",
+      "branche": "art",
+      "etats": [
+        "cachee",
+        "eclairee",
+        "en_apprentissage",
+        "maitrisee"
+      ],
+      "eclairee_par": [
+        "cereales_cultivees",
+        "grenier_construit"
+      ],
+      "eclairee_si_prerequis": true,
+      "message_eclairement": "Tant de sacs de grain, tant de mains qui en réclament... Et si l'on marquait l'argile pour s'en souvenir ?",
+      "prerequis": [
+        "bronze",
+        "grenier"
+      ],
+      "apprentissage": {
+        "cout": {
+          "argile": 4,
+          "pot": 1
+        },
+        "temps_chercheur": 160,
+        "objectifs": [
+          {
+            "id": "tablette_gravee",
+            "libelle": "Graver trois tablettes d'argile",
+            "evenement": "tablette_gravee",
+            "quantite": 3
+          }
+        ]
+      },
+      "effets": {
+        "debloque": [
+          "graver_tablette"
+        ],
+        "modificateurs": {
+          "temps_apprentissage": 0.75
+        },
+        "note": "Ce qui est écrit ne s'oublie plus : tous les savoirs suivants s'apprennent un quart plus vite."
+      },
+      "fiche_savoir": "fiches/ecriture.md",
+      "il_y_a_ans": 5200
+    },
+    {
+      "id": "roue",
+      "nom": "Roue",
+      "age": "antiquite",
+      "branche": "voyage",
+      "etats": [
+        "cachee",
+        "eclairee",
+        "en_apprentissage",
+        "maitrisee"
+      ],
+      "eclairee_par": [
+        "arbre_abattu",
+        "hache_bronze_coulee"
+      ],
+      "eclairee_si_prerequis": true,
+      "message_eclairement": "Ce tronc roule tout seul sous la charge... Une tranche de bois, un essieu, et l'on porterait bien plus loin.",
+      "prerequis": [
+        "bronze"
+      ],
+      "apprentissage": {
+        "cout": {
+          "bois": 6
+        },
+        "temps_chercheur": 150,
+        "objectifs": [
+          {
+            "id": "roue_taillee",
+            "libelle": "Tailler deux roues pleines",
+            "evenement": "roue_taillee",
+            "quantite": 2
+          },
+          {
+            "id": "charrette_construite",
+            "libelle": "Bâtir une charrette",
+            "evenement": "charrette_construite",
+            "quantite": 1
+          }
+        ]
+      },
+      "effets": {
+        "debloque": [
+          "tailler_roue",
+          "batir_charrette",
+          "tour_potier"
+        ],
+        "modificateurs": {}
+      },
+      "fiche_savoir": "fiches/roue.md",
+      "il_y_a_ans": 5150
+    },
+    {
+      "id": "irrigation",
+      "nom": "Irrigation",
+      "age": "antiquite",
+      "branche": "agriculture",
+      "etats": [
+        "cachee",
+        "eclairee",
+        "en_apprentissage",
+        "maitrisee"
+      ],
+      "eclairee_par": [
+        "cereales_cultivees",
+        "champ_construit"
+      ],
+      "eclairee_si_prerequis": true,
+      "message_eclairement": "L'eau de la rivière est si proche du champ. Un fossé la mènerait jusqu'aux épis.",
+      "prerequis": [
+        "agriculture",
+        "bronze"
+      ],
+      "apprentissage": {
+        "cout": {
+          "bois": 4,
+          "pot": 2
+        },
+        "temps_chercheur": 160,
+        "objectifs": [
+          {
+            "id": "canal_creuse",
+            "libelle": "Creuser un canal d'irrigation",
+            "evenement": "canal_creuse",
+            "quantite": 1
+          },
+          {
+            "id": "cereales_cultivees",
+            "libelle": "Récolter trois fois le champ",
+            "evenement": "cereales_cultivees",
+            "quantite": 3
+          }
+        ]
+      },
+      "effets": {
+        "debloque": [
+          "batir_canal",
+          "champ_irrigue"
+        ],
+        "modificateurs": {}
+      },
+      "fiche_savoir": "fiches/irrigation.md",
+      "il_y_a_ans": 5000
+    },
+    {
+      "id": "commerce_etain",
+      "nom": "Commerce de l'étain",
+      "age": "antiquite",
+      "branche": "voyage",
+      "etats": [
+        "cachee",
+        "eclairee",
+        "en_apprentissage",
+        "maitrisee"
+      ],
+      "eclairee_par": [
+        "marchands_rencontres"
+      ],
+      "eclairee_si_prerequis": true,
+      "message_eclairement": "Ces marchands venus de loin portent des pierres noires d'étain. Que voudraient-ils en échange ?",
+      "prerequis": [
+        "roue",
+        "ecriture"
+      ],
+      "apprentissage": {
+        "cout": {
+          "tablette_argile": 1,
+          "peau": 2
+        },
+        "temps_chercheur": 180,
+        "objectifs": [
+          {
+            "id": "echange_conclu",
+            "libelle": "Conclure trois échanges avec des marchands",
+            "evenement": "echange_conclu",
+            "quantite": 3
+          },
+          {
+            "id": "comptoir_construit",
+            "libelle": "Bâtir un comptoir au camp",
+            "evenement": "comptoir_construit",
+            "quantite": 1
+          }
+        ]
+      },
+      "effets": {
+        "debloque": [
+          "batir_comptoir"
+        ],
+        "modificateurs": {}
+      },
+      "fiche_savoir": "fiches/commerce_etain.md",
+      "il_y_a_ans": 4500
+    },
+    {
+      "id": "voile",
+      "nom": "Voile",
+      "age": "antiquite",
+      "branche": "voyage",
+      "etats": [
+        "cachee",
+        "eclairee",
+        "en_apprentissage",
+        "maitrisee"
+      ],
+      "eclairee_par": [
+        "bord_mer",
+        "bord_lac"
+      ],
+      "eclairee_si_prerequis": true,
+      "message_eclairement": "Le vent gonfle les peaux étendues au bord de l'eau... Une grande toile dressée sur la pirogue la pousserait sans ramer.",
+      "prerequis": [
+        "pirogue",
+        "tissage",
+        "bronze"
+      ],
+      "apprentissage": {
+        "cout": {
+          "cordelette": 3,
+          "bois": 4
+        },
+        "temps_chercheur": 150,
+        "objectifs": [
+          {
+            "id": "voile_tissee",
+            "libelle": "Tisser une voile",
+            "evenement": "voile_tissee",
+            "quantite": 1
+          }
+        ]
+      },
+      "effets": {
+        "debloque": [
+          "tisser_voile"
+        ],
+        "modificateurs": {},
+        "note": "Une voile au sac : on file sur l'eau (data/carte/generation.json, navigation.voile)."
+      },
+      "fiche_savoir": "fiches/voile.md",
+      "il_y_a_ans": 5200
+    },
+    {
+      "id": "orfevrerie",
+      "nom": "Orfèvrerie",
+      "age": "antiquite",
+      "branche": "art",
+      "etats": [
+        "cachee",
+        "eclairee",
+        "en_apprentissage",
+        "maitrisee"
+      ],
+      "eclairee_par": [
+        "extrait_or"
+      ],
+      "eclairee_si_prerequis": true,
+      "message_eclairement": "Ces paillettes jaunes dans le quartz ne rouillent pas, et l'or se plie sous le marteau sans casser.",
+      "prerequis": [
+        "bronze",
+        "parure"
+      ],
+      "apprentissage": {
+        "cout": {
+          "pepite_or": 1
+        },
+        "temps_chercheur": 140,
+        "objectifs": [
+          {
+            "id": "torque_martele",
+            "libelle": "Marteler un torque d'or",
+            "evenement": "torque_martele",
+            "quantite": 1
+          }
+        ]
+      },
+      "effets": {
+        "debloque": [
+          "marteler_torque"
+        ],
+        "modificateurs": {}
+      },
+      "fiche_savoir": "fiches/orfevrerie.md",
+      "il_y_a_ans": 4600
+    },
+    {
+      "id": "verre",
+      "nom": "Verre",
+      "age": "antiquite",
+      "branche": "feu",
+      "etats": [
+        "cachee",
+        "eclairee",
+        "en_apprentissage",
+        "maitrisee"
+      ],
+      "eclairee_par": [
+        "sable_ramasse"
+      ],
+      "eclairee_si_prerequis": true,
+      "message_eclairement": "Au fond du four de fondeur, le sable a coulé en gouttes luisantes, comme de la glace qui ne fond pas.",
+      "prerequis": [
+        "bronze",
+        "poterie"
+      ],
+      "apprentissage": {
+        "cout": {
+          "sable": 4,
+          "bois": 4
+        },
+        "temps_chercheur": 160,
+        "objectifs": [
+          {
+            "id": "perles_fondues",
+            "libelle": "Fondre des perles de verre au four de fondeur",
+            "evenement": "perles_fondues",
+            "quantite": 2
+          }
+        ]
+      },
+      "effets": {
+        "debloque": [
+          "perles_verre"
+        ],
+        "modificateurs": {}
+      },
+      "fiche_savoir": "fiches/verre.md",
+      "il_y_a_ans": 4500
+    },
+    {
+      "id": "fer",
+      "nom": "Fer",
+      "age": "antiquite",
+      "branche": "feu",
+      "etats": [
+        "cachee",
+        "eclairee",
+        "en_apprentissage",
+        "maitrisee"
+      ],
+      "eclairee_par": [
+        "extrait_hematite"
+      ],
+      "eclairee_si_prerequis": true,
+      "message_eclairement": "Cette pierre rouge tache les doigts comme l'ocre, mais elle est lourde. Un feu plus fort encore en tirerait-il un métal ?",
+      "prerequis": [
+        "bronze"
+      ],
+      "apprentissage": {
+        "cout": {
+          "hematite": 2,
+          "bois": 6
+        },
+        "temps_chercheur": 220,
+        "objectifs": [
+          {
+            "id": "bas_fourneau_construit",
+            "libelle": "Bâtir un bas fourneau",
+            "evenement": "bas_fourneau_construit",
+            "quantite": 1
+          },
+          {
+            "id": "fer_reduit",
+            "libelle": "Réduire une loupe de fer",
+            "evenement": "fer_reduit",
+            "quantite": 1
+          },
+          {
+            "id": "hache_fer_forgee",
+            "libelle": "Forger une hache de fer",
+            "evenement": "hache_fer_forgee",
+            "quantite": 1
+          }
+        ]
+      },
+      "effets": {
+        "debloque": [
+          "batir_bas_fourneau",
+          "hache_fer",
+          "pic_fer"
+        ],
+        "modificateurs": {}
+      },
+      "fiche_savoir": "fiches/fer.md",
+      "il_y_a_ans": 3200,
+      "celebration": {
+        "titre": "L'âge du fer",
+        "texte": "Le fer rougi cède sous le marteau : la tribu entre dans l'âge du fer.",
+        "icone": "ui/ressources/fer.png"
+      }
+    },
+    {
+      "id": "monnaie",
+      "nom": "Monnaie",
+      "age": "antiquite",
+      "branche": "voyage",
+      "etats": [
+        "cachee",
+        "eclairee",
+        "en_apprentissage",
+        "maitrisee"
+      ],
+      "eclairee_par": [
+        "echange_conclu"
+      ],
+      "eclairee_si_prerequis": true,
+      "message_eclairement": "Toujours peser, toujours marchander... Et si un morceau d'or portait une marque qui garantit son poids ?",
+      "prerequis": [
+        "orfevrerie",
+        "commerce_etain"
+      ],
+      "apprentissage": {
+        "cout": {
+          "pepite_or": 2,
+          "tablette_argile": 1
+        },
+        "temps_chercheur": 200,
+        "objectifs": [
+          {
+            "id": "monnaie_frappee",
+            "libelle": "Frapper des pièces",
+            "evenement": "monnaie_frappee",
+            "quantite": 1
+          },
+          {
+            "id": "paye_en_pieces",
+            "libelle": "Payer des marchands en pièces",
+            "evenement": "paye_en_pieces",
+            "quantite": 1
+          }
+        ]
+      },
+      "effets": {
+        "debloque": [
+          "frapper_monnaie"
+        ],
+        "modificateurs": {}
+      },
+      "fiche_savoir": "fiches/monnaie.md",
+      "il_y_a_ans": 2650
     }
   ]
 }

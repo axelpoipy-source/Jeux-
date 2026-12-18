@@ -3,12 +3,23 @@
     "souche": {
       "sprite": "props/souche.png",
       "duree_s": 0,
-      "fondu_s": 1.5
+      "fondu_s": 1.5,
+      "variantes_carte": [
+        "props/carte/souche_1.png",
+        "props/carte/souche_2.png",
+        "props/carte/souche_3.png",
+        "props/carte/souche_4.png"
+      ]
     },
     "cendres": {
       "sprite": "props/cendres.png",
       "duree_s": 900,
-      "fondu_s": 6
+      "fondu_s": 6,
+      "variantes_carte": [
+        "props/carte/cendres_1.png",
+        "props/carte/cendres_2.png",
+        "props/carte/cendres_3.png"
+      ]
     },
     "buisson_cueilli": {
       "sprite": "props/buisson_cueilli.png",
@@ -18,12 +29,14 @@
     "eclats_debitage": {
       "sprite": "props/eclats_debitage.png",
       "duree_s": 0,
-      "fondu_s": 2
+      "fondu_s": 2,
+      "sprite_carte": "props/carte/eclats_debitage.png"
     },
     "foyer_pierres": {
       "sprite": "props/foyer_pierres.png",
       "duree_s": 0,
-      "fondu_s": 2
+      "fondu_s": 2,
+      "sprite_carte": "props/carte/foyer_pierres.png"
     },
     "corps": {
       "sprite": "props/corps.png",
@@ -35,8 +48,46 @@
       "duree_s": 0,
       "fondu_s": 4,
       "hauteur_px": 22,
-      "devant": true
+      "devant": true,
+      "carte": false
+    },
+    "pas_neige": {
+      "sprite": "props/carte/pas_neige.png",
+      "duree_s": 90,
+      "fondu_s": 20,
+      "fondu_entree_s": 0.2,
+      "opacite": 0.85,
+      "max": 260
+    },
+    "pas_sable": {
+      "sprite": "props/carte/pas_sable.png",
+      "duree_s": 50,
+      "fondu_s": 15,
+      "fondu_entree_s": 0.2,
+      "opacite": 0.7,
+      "max": 160
+    },
+    "pas_boue": {
+      "sprite": "props/carte/pas_boue.png",
+      "duree_s": 70,
+      "fondu_s": 15,
+      "fondu_entree_s": 0.2,
+      "opacite": 0.8,
+      "max": 160
+    },
+    "flaque": {
+      "sprite": "props/carte/flaque_1.png",
+      "variantes_carte": [
+        "props/carte/flaque_1.png",
+        "props/carte/flaque_2.png",
+        "props/carte/flaque_3.png"
+      ],
+      "duree_s": 240,
+      "fondu_s": 40,
+      "fondu_entree_s": 12,
+      "opacite": 0.9,
+      "max": 40
     }
   },
-  "note": "duree_s = 0 : trace permanente. Durées en secondes de jeu, en attendant les saisons (phase 2)."
+  "note": "duree_s = 0 : trace permanente. Durées en secondes de jeu, en attendant les saisons (phase 2). Sur la carte vue de dessus : « sprite_carte » ou « variantes_carte » (image vue de dessus, la position choisit la variante), « carte »: false si la trace n'y a pas de sens, « max » (au-delà, la plus vieille s'efface), « opacite », « fondu_entree_s ». Dessins : outils/assets_traces_carte.py."
 }

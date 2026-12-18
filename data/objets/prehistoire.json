@@ -63,25 +63,26 @@
       "nom": "lapin",
       "plan": "jeu",
       "sprite": {
-        "feuille": "sprites/lapin.png",
+        "_doc": "Bête PixelLab (outils/pixellab/integrer_faune.py), profil vers l'est.",
+        "feuille": "sprites/lapin_pl.png",
         "cadre": [
-          20,
-          16
+          28,
+          28
         ],
         "animations": {
           "idle": {
             "ligne": 0,
-            "frames": 6,
+            "frames": 8,
             "fps": 4
           },
           "marche": {
             "ligne": 1,
-            "frames": 6,
+            "frames": 9,
             "fps": 10
           },
           "fuite": {
             "ligne": 2,
-            "frames": 6,
+            "frames": 9,
             "fps": 14
           }
         }
@@ -125,10 +126,11 @@
       "nom": "bouquetin",
       "plan": "jeu",
       "sprite": {
-        "feuille": "sprites/bouquetin.png",
+        "_doc": "Bête PixelLab (outils/pixellab/integrer_faune.py), profil vers l'est.",
+        "feuille": "sprites/bouquetin_pl.png",
         "cadre": [
-          44,
-          36
+          60,
+          60
         ],
         "animations": {
           "idle": {
@@ -138,13 +140,13 @@
           },
           "marche": {
             "ligne": 1,
-            "frames": 8,
+            "frames": 9,
             "fps": 10
           },
           "fuite": {
             "ligne": 2,
-            "frames": 6,
-            "fps": 12
+            "frames": 9,
+            "fps": 14
           }
         }
       },
@@ -194,25 +196,26 @@
       "nom": "aurochs",
       "plan": "jeu",
       "sprite": {
-        "feuille": "sprites/aurochs.png",
+        "_doc": "Bête PixelLab (outils/pixellab/integrer_faune.py), profil vers l'est.",
+        "feuille": "sprites/aurochs_pl.png",
         "cadre": [
-          48,
-          32
+          66,
+          66
         ],
         "animations": {
           "idle": {
             "ligne": 0,
-            "frames": 4,
-            "fps": 3
+            "frames": 8,
+            "fps": 4
           },
           "marche": {
             "ligne": 1,
-            "frames": 8,
+            "frames": 9,
             "fps": 10
           },
           "fuite": {
             "ligne": 2,
-            "frames": 8,
+            "frames": 9,
             "fps": 14
           }
         }
@@ -263,10 +266,11 @@
       "nom": "cheval sauvage",
       "plan": "jeu",
       "sprite": {
-        "feuille": "sprites/cheval.png",
+        "_doc": "Bête PixelLab (outils/pixellab/integrer_faune.py), profil vers l'est.",
+        "feuille": "sprites/cheval_pl.png",
         "cadre": [
-          56,
-          44
+          74,
+          74
         ],
         "animations": {
           "idle": {
@@ -276,13 +280,13 @@
           },
           "marche": {
             "ligne": 1,
-            "frames": 8,
+            "frames": 9,
             "fps": 10
           },
           "fuite": {
             "ligne": 2,
-            "frames": 6,
-            "fps": 12
+            "frames": 9,
+            "fps": 14
           }
         }
       },
@@ -332,25 +336,26 @@
       "nom": "biche",
       "plan": "jeu",
       "sprite": {
-        "feuille": "sprites/biche.png",
+        "_doc": "Bête PixelLab (outils/pixellab/integrer_faune.py), profil vers l'est.",
+        "feuille": "sprites/biche_pl.png",
         "cadre": [
-          32,
-          24
+          44,
+          44
         ],
         "animations": {
           "idle": {
             "ligne": 0,
-            "frames": 4,
-            "fps": 3
+            "frames": 8,
+            "fps": 4
           },
           "marche": {
             "ligne": 1,
-            "frames": 8,
+            "frames": 9,
             "fps": 10
           },
           "fuite": {
             "ligne": 2,
-            "frames": 8,
+            "frames": 9,
             "fps": 14
           }
         }
@@ -401,25 +406,26 @@
       "nom": "cerf",
       "plan": "jeu",
       "sprite": {
-        "feuille": "sprites/cerf.png",
+        "_doc": "Bête PixelLab (outils/pixellab/integrer_faune.py), profil vers l'est.",
+        "feuille": "sprites/cerf_pl.png",
         "cadre": [
-          36,
-          32
+          52,
+          52
         ],
         "animations": {
           "idle": {
             "ligne": 0,
-            "frames": 4,
-            "fps": 3
+            "frames": 8,
+            "fps": 4
           },
           "marche": {
             "ligne": 1,
-            "frames": 8,
+            "frames": 9,
             "fps": 10
           },
           "fuite": {
             "ligne": 2,
-            "frames": 8,
+            "frames": 9,
             "fps": 14
           }
         }
@@ -470,10 +476,11 @@
       "nom": "gazelle",
       "plan": "jeu",
       "sprite": {
-        "feuille": "sprites/gazelle.png",
+        "_doc": "Bête PixelLab (outils/pixellab/integrer_faune.py), profil vers l'est.",
+        "feuille": "sprites/gazelle_pl.png",
         "cadre": [
-          40,
-          32
+          52,
+          52
         ],
         "animations": {
           "idle": {
@@ -483,13 +490,13 @@
           },
           "marche": {
             "ligne": 1,
-            "frames": 8,
+            "frames": 9,
             "fps": 10
           },
           "fuite": {
             "ligne": 2,
-            "frames": 6,
-            "fps": 12
+            "frames": 9,
+            "fps": 14
           }
         }
       },
@@ -539,10 +546,11 @@
       "nom": "sanglier",
       "plan": "jeu",
       "sprite": {
-        "feuille": "sprites/sanglier.png",
+        "_doc": "Bête PixelLab (outils/pixellab/integrer_faune.py), profil vers l'est.",
+        "feuille": "sprites/sanglier_pl.png",
         "cadre": [
-          40,
-          24
+          54,
+          54
         ],
         "animations": {
           "idle": {
@@ -552,13 +560,13 @@
           },
           "marche": {
             "ligne": 1,
-            "frames": 8,
+            "frames": 9,
             "fps": 10
           },
           "fuite": {
             "ligne": 2,
-            "frames": 6,
-            "fps": 12
+            "frames": 9,
+            "fps": 14
           }
         }
       },
@@ -608,25 +616,26 @@
       "nom": "marmotte",
       "plan": "jeu",
       "sprite": {
-        "feuille": "sprites/marmotte.png",
+        "_doc": "Bête PixelLab (outils/pixellab/integrer_faune.py), profil vers l'est.",
+        "feuille": "sprites/marmotte_pl.png",
         "cadre": [
-          22,
-          18
+          28,
+          28
         ],
         "animations": {
           "idle": {
             "ligne": 0,
-            "frames": 6,
+            "frames": 8,
             "fps": 4
           },
           "marche": {
             "ligne": 1,
-            "frames": 6,
+            "frames": 9,
             "fps": 10
           },
           "fuite": {
             "ligne": 2,
-            "frames": 6,
+            "frames": 9,
             "fps": 14
           }
         }
@@ -671,25 +680,26 @@
       "nom": "lièvre du désert",
       "plan": "jeu",
       "sprite": {
-        "feuille": "sprites/lievre_desert.png",
+        "_doc": "Bête PixelLab (outils/pixellab/integrer_faune.py), profil vers l'est.",
+        "feuille": "sprites/lievre_desert_pl.png",
         "cadre": [
-          22,
-          18
+          30,
+          30
         ],
         "animations": {
           "idle": {
             "ligne": 0,
-            "frames": 6,
+            "frames": 8,
             "fps": 4
           },
           "marche": {
             "ligne": 1,
-            "frames": 6,
+            "frames": 9,
             "fps": 10
           },
           "fuite": {
             "ligne": 2,
-            "frames": 6,
+            "frames": 9,
             "fps": 14
           }
         }
@@ -872,73 +882,155 @@
       "plan": "jeu",
       "categorie": "nomade",
       "sprite": {
-        "feuille": "sprites/humain_b.png",
+        "feuille": "sprites/tribu_pl_homme_vetement_chaud.png",
         "cadre": [
-          32,
-          32
+          40,
+          40
         ],
         "animations": {
           "idle": {
             "ligne": 0,
-            "frames": 6,
-            "fps": 4
+            "frames": 8,
+            "fps": 6
           },
           "marche": {
             "ligne": 1,
             "frames": 8,
-            "fps": 14
+            "fps": 12,
+            "pas_px": 23
+          },
+          "course": {
+            "ligne": 2,
+            "frames": 8,
+            "fps": 20,
+            "pas_px": 30
           },
           "action": {
-            "ligne": 2,
-            "frames": 6,
+            "ligne": 3,
+            "frames": 9,
+            "fps": 14
+          },
+          "cueillir": {
+            "ligne": 4,
+            "frames": 9,
             "fps": 10
+          },
+          "cueillir_haut": {
+            "ligne": 5,
+            "frames": 9,
+            "fps": 10
+          },
+          "frapper": {
+            "ligne": 6,
+            "frames": 9,
+            "fps": 12
+          },
+          "boire": {
+            "ligne": 7,
+            "frames": 9,
+            "fps": 9
+          },
+          "abattre": {
+            "ligne": 6,
+            "frames": 9,
+            "fps": 12
+          },
+          "miner": {
+            "ligne": 6,
+            "frames": 9,
+            "fps": 12
+          },
+          "miner_percuteur": {
+            "ligne": 6,
+            "frames": 9,
+            "fps": 12
+          },
+          "miner_pic_pierre": {
+            "ligne": 6,
+            "frames": 9,
+            "fps": 12
+          },
+          "miner_pic_andouiller": {
+            "ligne": 6,
+            "frames": 9,
+            "fps": 12
+          },
+          "tailler": {
+            "ligne": 6,
+            "frames": 9,
+            "fps": 12
+          },
+          "chasser": {
+            "ligne": 6,
+            "frames": 9,
+            "fps": 12
+          },
+          "lancer": {
+            "ligne": 6,
+            "frames": 9,
+            "fps": 12
+          },
+          "pecher": {
+            "ligne": 3,
+            "frames": 9,
+            "fps": 14
+          },
+          "ramer": {
+            "ligne": 8,
+            "frames": 8,
+            "fps": 9
+          },
+          "ramer_repos": {
+            "ligne": 8,
+            "frames": 1,
+            "fps": 1
           }
         },
         "directions": {
           "face": {
-            "feuille": "sprites/humain_b_face.png",
+            "feuille": "sprites/tribu_pl_homme_vetement_chaud_face.png",
             "animations": {
               "idle": {
                 "ligne": 0,
-                "frames": 6,
-                "fps": 4
+                "frames": 8,
+                "fps": 6
               },
               "marche": {
                 "ligne": 1,
                 "frames": 8,
-                "fps": 16,
+                "fps": 12,
                 "pas_px": 23
               },
               "course": {
                 "ligne": 2,
                 "frames": 8,
-                "fps": 30,
-                "pas_px": 26
+                "fps": 20,
+                "pas_px": 30
               },
               "action": {
                 "ligne": 3,
-                "frames": 6,
-                "fps": 10
+                "frames": 9,
+                "fps": 14
               },
               "cueillir": {
                 "ligne": 4,
-                "frames": 6,
+                "frames": 9,
                 "fps": 10
               },
               "cueillir_haut": {
                 "ligne": 5,
-                "frames": 6,
+                "frames": 9,
                 "fps": 10
               },
               "frapper": {
                 "ligne": 6,
-                "frames": 6,
-                "fps": 10
+                "frames": 9,
+                "fps": 12
               },
               "boire": {
                 "ligne": 7,
-                "frames": 6,
-                "fps": 8
+                "frames": 9,
+                "fps": 9
               }
             },
             "equivalents": {
@@ -954,49 +1046,49 @@
             }
           },
           "dos": {
-            "feuille": "sprites/humain_b_dos.png",
+            "feuille": "sprites/tribu_pl_homme_vetement_chaud_dos.png",
             "animations": {
               "idle": {
                 "ligne": 0,
-                "frames": 6,
-                "fps": 4
+                "frames": 8,
+                "fps": 6
               },
               "marche": {
                 "ligne": 1,
                 "frames": 8,
-                "fps": 16,
+                "fps": 12,
                 "pas_px": 23
               },
               "course": {
                 "ligne": 2,
                 "frames": 8,
-                "fps": 30,
-                "pas_px": 26
+                "fps": 20,
+                "pas_px": 30
               },
               "action": {
                 "ligne": 3,
-                "frames": 6,
-                "fps": 10
+                "frames": 9,
+                "fps": 14
               },
               "cueillir": {
                 "ligne": 4,
-                "frames": 6,
+                "frames": 9,
                 "fps": 10
               },
               "cueillir_haut": {
                 "ligne": 5,
-                "frames": 6,
+                "frames": 9,
                 "fps": 10
               },
               "frapper": {
                 "ligne": 6,
-                "frames": 6,
-                "fps": 10
+                "frames": 9,
+                "fps": 12
               },
               "boire": {
                 "ligne": 7,
-                "frames": 6,
-                "fps": 8
+                "frames": 9,
+                "fps": 9
               }
             },
             "equivalents": {
@@ -1045,73 +1137,155 @@
       "plan": "jeu",
       "categorie": "nomade",
       "sprite": {
-        "feuille": "sprites/humain_c.png",
+        "feuille": "sprites/tribu_pl_femme_vetement_chaud.png",
         "cadre": [
-          32,
-          32
+          40,
+          40
         ],
         "animations": {
           "idle": {
             "ligne": 0,
-            "frames": 6,
-            "fps": 4
+            "frames": 8,
+            "fps": 6
           },
           "marche": {
             "ligne": 1,
             "frames": 8,
-            "fps": 14
+            "fps": 12,
+            "pas_px": 23
+          },
+          "course": {
+            "ligne": 2,
+            "frames": 8,
+            "fps": 20,
+            "pas_px": 30
           },
           "action": {
-            "ligne": 2,
-            "frames": 6,
+            "ligne": 3,
+            "frames": 9,
+            "fps": 14
+          },
+          "cueillir": {
+            "ligne": 4,
+            "frames": 9,
             "fps": 10
+          },
+          "cueillir_haut": {
+            "ligne": 5,
+            "frames": 9,
+            "fps": 10
+          },
+          "frapper": {
+            "ligne": 6,
+            "frames": 9,
+            "fps": 12
+          },
+          "boire": {
+            "ligne": 7,
+            "frames": 9,
+            "fps": 9
+          },
+          "abattre": {
+            "ligne": 6,
+            "frames": 9,
+            "fps": 12
+          },
+          "miner": {
+            "ligne": 6,
+            "frames": 9,
+            "fps": 12
+          },
+          "miner_percuteur": {
+            "ligne": 6,
+            "frames": 9,
+            "fps": 12
+          },
+          "miner_pic_pierre": {
+            "ligne": 6,
+            "frames": 9,
+            "fps": 12
+          },
+          "miner_pic_andouiller": {
+            "ligne": 6,
+            "frames": 9,
+            "fps": 12
+          },
+          "tailler": {
+            "ligne": 6,
+            "frames": 9,
+            "fps": 12
+          },
+          "chasser": {
+            "ligne": 6,
+            "frames": 9,
+            "fps": 12
+          },
+          "lancer": {
+            "ligne": 6,
+            "frames": 9,
+            "fps": 12
+          },
+          "pecher": {
+            "ligne": 3,
+            "frames": 9,
+            "fps": 14
+          },
+          "ramer": {
+            "ligne": 8,
+            "frames": 8,
+            "fps": 9
+          },
+          "ramer_repos": {
+            "ligne": 8,
+            "frames": 1,
+            "fps": 1
           }
         },
         "directions": {
           "face": {
-            "feuille": "sprites/humain_c_face.png",
+            "feuille": "sprites/tribu_pl_femme_vetement_chaud_face.png",
             "animations": {
               "idle": {
                 "ligne": 0,
-                "frames": 6,
-                "fps": 4
+                "frames": 8,
+                "fps": 6
               },
               "marche": {
                 "ligne": 1,
                 "frames": 8,
-                "fps": 16,
+                "fps": 12,
                 "pas_px": 23
               },
               "course": {
                 "ligne": 2,
                 "frames": 8,
-                "fps": 30,
-                "pas_px": 26
+                "fps": 20,
+                "pas_px": 30
               },
               "action": {
                 "ligne": 3,
-                "frames": 6,
-                "fps": 10
+                "frames": 9,
+                "fps": 14
               },
               "cueillir": {
                 "ligne": 4,
-                "frames": 6,
+                "frames": 9,
                 "fps": 10
               },
               "cueillir_haut": {
                 "ligne": 5,
-                "frames": 6,
+                "frames": 9,
                 "fps": 10
               },
               "frapper": {
                 "ligne": 6,
-                "frames": 6,
-                "fps": 10
+                "frames": 9,
+                "fps": 12
               },
               "boire": {
                 "ligne": 7,
-                "frames": 6,
-                "fps": 8
+                "frames": 9,
+                "fps": 9
               }
             },
             "equivalents": {
@@ -1127,49 +1301,49 @@
             }
           },
           "dos": {
-            "feuille": "sprites/humain_c_dos.png",
+            "feuille": "sprites/tribu_pl_femme_vetement_chaud_dos.png",
             "animations": {
               "idle": {
                 "ligne": 0,
-                "frames": 6,
-                "fps": 4
+                "frames": 8,
+                "fps": 6
               },
               "marche": {
                 "ligne": 1,
                 "frames": 8,
-                "fps": 16,
+                "fps": 12,
                 "pas_px": 23
               },
               "course": {
                 "ligne": 2,
                 "frames": 8,
-                "fps": 30,
-                "pas_px": 26
+                "fps": 20,
+                "pas_px": 30
               },
               "action": {
                 "ligne": 3,
-                "frames": 6,
-                "fps": 10
+                "frames": 9,
+                "fps": 14
               },
               "cueillir": {
                 "ligne": 4,
-                "frames": 6,
+                "frames": 9,
                 "fps": 10
               },
               "cueillir_haut": {
                 "ligne": 5,
-                "frames": 6,
+                "frames": 9,
                 "fps": 10
               },
               "frapper": {
                 "ligne": 6,
-                "frames": 6,
-                "fps": 10
+                "frames": 9,
+                "fps": 12
               },
               "boire": {
                 "ligne": 7,
-                "frames": 6,
-                "fps": 8
+                "frames": 9,
+                "fps": 9
               }
             },
             "equivalents": {
@@ -1218,73 +1392,155 @@
       "plan": "decor",
       "categorie": "nomade",
       "sprite": {
-        "feuille": "sprites/enfant.png",
+        "feuille": "sprites/tribu_pl_enfant_vetement_chaud.png",
         "cadre": [
-          32,
-          32
+          40,
+          40
         ],
         "animations": {
           "idle": {
             "ligne": 0,
-            "frames": 6,
-            "fps": 4
+            "frames": 8,
+            "fps": 6
           },
           "marche": {
             "ligne": 1,
             "frames": 8,
-            "fps": 14
+            "fps": 12,
+            "pas_px": 23
+          },
+          "course": {
+            "ligne": 2,
+            "frames": 8,
+            "fps": 20,
+            "pas_px": 30
           },
           "action": {
-            "ligne": 2,
-            "frames": 6,
+            "ligne": 3,
+            "frames": 9,
+            "fps": 14
+          },
+          "cueillir": {
+            "ligne": 4,
+            "frames": 9,
             "fps": 10
+          },
+          "cueillir_haut": {
+            "ligne": 5,
+            "frames": 9,
+            "fps": 10
+          },
+          "frapper": {
+            "ligne": 6,
+            "frames": 9,
+            "fps": 12
+          },
+          "boire": {
+            "ligne": 7,
+            "frames": 9,
+            "fps": 9
+          },
+          "abattre": {
+            "ligne": 6,
+            "frames": 9,
+            "fps": 12
+          },
+          "miner": {
+            "ligne": 6,
+            "frames": 9,
+            "fps": 12
+          },
+          "miner_percuteur": {
+            "ligne": 6,
+            "frames": 9,
+            "fps": 12
+          },
+          "miner_pic_pierre": {
+            "ligne": 6,
+            "frames": 9,
+            "fps": 12
+          },
+          "miner_pic_andouiller": {
+            "ligne": 6,
+            "frames": 9,
+            "fps": 12
+          },
+          "tailler": {
+            "ligne": 6,
+            "frames": 9,
+            "fps": 12
+          },
+          "chasser": {
+            "ligne": 6,
+            "frames": 9,
+            "fps": 12
+          },
+          "lancer": {
+            "ligne": 6,
+            "frames": 9,
+            "fps": 12
+          },
+          "pecher": {
+            "ligne": 3,
+            "frames": 9,
+            "fps": 14
+          },
+          "ramer": {
+            "ligne": 8,
+            "frames": 8,
+            "fps": 9
+          },
+          "ramer_repos": {
+            "ligne": 8,
+            "frames": 1,
+            "fps": 1
           }
         },
         "directions": {
           "face": {
-            "feuille": "sprites/enfant_face.png",
+            "feuille": "sprites/tribu_pl_enfant_vetement_chaud_face.png",
             "animations": {
               "idle": {
                 "ligne": 0,
-                "frames": 6,
-                "fps": 4
+                "frames": 8,
+                "fps": 6
               },
               "marche": {
                 "ligne": 1,
                 "frames": 8,
-                "fps": 16,
+                "fps": 12,
                 "pas_px": 23
               },
               "course": {
                 "ligne": 2,
                 "frames": 8,
-                "fps": 30,
-                "pas_px": 26
+                "fps": 20,
+                "pas_px": 30
               },
               "action": {
                 "ligne": 3,
-                "frames": 6,
-                "fps": 10
+                "frames": 9,
+                "fps": 14
               },
               "cueillir": {
                 "ligne": 4,
-                "frames": 6,
+                "frames": 9,
                 "fps": 10
               },
               "cueillir_haut": {
                 "ligne": 5,
-                "frames": 6,
+                "frames": 9,
                 "fps": 10
               },
               "frapper": {
                 "ligne": 6,
-                "frames": 6,
-                "fps": 10
+                "frames": 9,
+                "fps": 12
               },
               "boire": {
                 "ligne": 7,
-                "frames": 6,
-                "fps": 8
+                "frames": 9,
+                "fps": 9
               }
             },
             "equivalents": {
@@ -1300,49 +1556,49 @@
             }
           },
           "dos": {
-            "feuille": "sprites/enfant_dos.png",
+            "feuille": "sprites/tribu_pl_enfant_vetement_chaud_dos.png",
             "animations": {
               "idle": {
                 "ligne": 0,
-                "frames": 6,
-                "fps": 4
+                "frames": 8,
+                "fps": 6
               },
               "marche": {
                 "ligne": 1,
                 "frames": 8,
-                "fps": 16,
+                "fps": 12,
                 "pas_px": 23
               },
               "course": {
                 "ligne": 2,
                 "frames": 8,
-                "fps": 30,
-                "pas_px": 26
+                "fps": 20,
+                "pas_px": 30
               },
               "action": {
                 "ligne": 3,
-                "frames": 6,
-                "fps": 10
+                "frames": 9,
+                "fps": 14
               },
               "cueillir": {
                 "ligne": 4,
-                "frames": 6,
+                "frames": 9,
                 "fps": 10
               },
               "cueillir_haut": {
                 "ligne": 5,
-                "frames": 6,
+                "frames": 9,
                 "fps": 10
               },
               "frapper": {
                 "ligne": 6,
-                "frames": 6,
-                "fps": 10
+                "frames": 9,
+                "fps": 12
               },
               "boire": {
                 "ligne": 7,
-                "frames": 6,
-                "fps": 8
+                "frames": 9,
+                "fps": 9
               }
             },
             "equivalents": {
@@ -2163,25 +2419,26 @@
       "nom": "loup",
       "plan": "jeu",
       "sprite": {
-        "feuille": "sprites/loup.png",
+        "_doc": "Bête PixelLab (outils/pixellab/integrer_faune.py), profil vers l'est.",
+        "feuille": "sprites/loup_pl.png",
         "cadre": [
-          32,
-          20
+          42,
+          42
         ],
         "animations": {
           "idle": {
             "ligne": 0,
-            "frames": 4,
-            "fps": 3
+            "frames": 8,
+            "fps": 4
           },
           "marche": {
             "ligne": 1,
-            "frames": 8,
-            "fps": 12
+            "frames": 9,
+            "fps": 10
           },
           "fuite": {
             "ligne": 2,
-            "frames": 8,
+            "frames": 9,
             "fps": 14
           }
         }
@@ -2221,10 +2478,11 @@
       "nom": "ours des cavernes",
       "plan": "jeu",
       "sprite": {
-        "feuille": "sprites/ours.png",
+        "_doc": "Bête PixelLab (outils/pixellab/integrer_faune.py), profil vers l'est.",
+        "feuille": "sprites/ours_pl.png",
         "cadre": [
-          56,
-          36
+          76,
+          76
         ],
         "animations": {
           "idle": {
@@ -2234,13 +2492,13 @@
           },
           "marche": {
             "ligne": 1,
-            "frames": 8,
+            "frames": 9,
             "fps": 10
           },
           "fuite": {
             "ligne": 2,
-            "frames": 6,
-            "fps": 12
+            "frames": 9,
+            "fps": 14
           }
         }
       },
@@ -2279,10 +2537,11 @@
       "nom": "lion des cavernes",
       "plan": "jeu",
       "sprite": {
-        "feuille": "sprites/lion_cavernes.png",
+        "_doc": "Bête PixelLab (outils/pixellab/integrer_faune.py), profil vers l'est.",
+        "feuille": "sprites/lion_cavernes_pl.png",
         "cadre": [
-          64,
-          36
+          82,
+          82
         ],
         "animations": {
           "idle": {
@@ -2292,13 +2551,13 @@
           },
           "marche": {
             "ligne": 1,
-            "frames": 8,
+            "frames": 9,
             "fps": 10
           },
           "fuite": {
             "ligne": 2,
-            "frames": 6,
-            "fps": 12
+            "frames": 9,
+            "fps": 14
           }
         }
       },
@@ -2337,10 +2596,11 @@
       "nom": "hyène",
       "plan": "jeu",
       "sprite": {
-        "feuille": "sprites/hyene.png",
+        "_doc": "Bête PixelLab (outils/pixellab/integrer_faune.py), profil vers l'est.",
+        "feuille": "sprites/hyene_pl.png",
         "cadre": [
-          44,
-          32
+          62,
+          62
         ],
         "animations": {
           "idle": {
@@ -2350,13 +2610,13 @@
           },
           "marche": {
             "ligne": 1,
-            "frames": 8,
+            "frames": 9,
             "fps": 10
           },
           "fuite": {
             "ligne": 2,
-            "frames": 6,
-            "fps": 12
+            "frames": 9,
+            "fps": 14
           }
         }
       },
@@ -2485,10 +2745,11 @@
       "nom": "renne",
       "plan": "jeu",
       "sprite": {
-        "feuille": "sprites/renne.png",
+        "_doc": "Bête PixelLab (outils/pixellab/integrer_faune.py), profil vers l'est.",
+        "feuille": "sprites/renne_pl.png",
         "cadre": [
-          52,
-          48
+          70,
+          70
         ],
         "animations": {
           "idle": {
@@ -2498,13 +2759,13 @@
           },
           "marche": {
             "ligne": 1,
-            "frames": 8,
+            "frames": 9,
             "fps": 10
           },
           "fuite": {
             "ligne": 2,
-            "frames": 6,
-            "fps": 12
+            "frames": 9,
+            "fps": 14
           }
         }
       },
@@ -2554,10 +2815,11 @@
       "nom": "mammouth laineux",
       "plan": "jeu",
       "sprite": {
-        "feuille": "sprites/mammouth.png",
+        "_doc": "Bête PixelLab (outils/pixellab/integrer_faune.py), profil vers l'est.",
+        "feuille": "sprites/mammouth_pl.png",
         "cadre": [
-          96,
-          76
+          84,
+          84
         ],
         "animations": {
           "idle": {
@@ -2567,13 +2829,13 @@
           },
           "marche": {
             "ligne": 1,
-            "frames": 8,
+            "frames": 9,
             "fps": 10
           },
           "fuite": {
             "ligne": 2,
-            "frames": 6,
-            "fps": 12
+            "frames": 9,
+            "fps": 14
           }
         }
       },
@@ -2623,10 +2885,11 @@
       "nom": "buffle",
       "plan": "jeu",
       "sprite": {
-        "feuille": "sprites/buffle.png",
+        "_doc": "Bête PixelLab (outils/pixellab/integrer_faune.py), profil vers l'est.",
+        "feuille": "sprites/buffle_pl.png",
         "cadre": [
-          64,
-          44
+          84,
+          84
         ],
         "animations": {
           "idle": {
@@ -2636,13 +2899,13 @@
           },
           "marche": {
             "ligne": 1,
-            "frames": 8,
+            "frames": 9,
             "fps": 10
           },
           "fuite": {
             "ligne": 2,
-            "frames": 6,
-            "fps": 12
+            "frames": 9,
+            "fps": 14
           }
         }
       },
@@ -3107,10 +3370,11 @@
   ],
   "personnage": {
     "sprite": {
-      "feuille": "sprites/humain.png",
+      "_doc": "Héros PixelLab (outils/pixellab/integrer_heros.py) : feuille de profil (vers l'est, l'ouest en miroir), vues face et dos. Cadres de 80 px d'art (40 unités), pieds calés en bas.",
+      "feuille": "sprites/heros_pl.png",
       "cadre": [
-        32,
-        32
+        40,
+        40
       ],
       "animations": {
         "idle": {
@@ -3120,69 +3384,79 @@
         },
         "marche": {
           "ligne": 1,
-          "frames": 16,
-          "fps": 39,
+          "frames": 8,
+          "fps": 12,
           "pas_px": 23
         },
-        "action": {
+        "course": {
           "ligne": 2,
           "frames": 8,
+          "fps": 20,
+          "pas_px": 30
+        },
+        "action": {
+          "ligne": 3,
+          "frames": 9,
           "fps": 14
         },
         "cueillir": {
-          "ligne": 3,
-          "frames": 8,
+          "ligne": 4,
+          "frames": 9,
           "fps": 10
         },
         "cueillir_haut": {
-          "ligne": 4,
-          "frames": 8,
+          "ligne": 5,
+          "frames": 9,
           "fps": 10
         },
+        "frapper": {
+          "ligne": 6,
+          "frames": 9,
+          "fps": 12
+        },
         "abattre": {
-          "ligne": 5,
-          "frames": 8,
-          "fps": 10
+          "ligne": 6,
+          "frames": 9,
+          "fps": 12
         },
         "miner": {
           "ligne": 6,
-          "frames": 8,
-          "fps": 10
+          "frames": 9,
+          "fps": 12
         },
-        "chasser": {
-          "ligne": 7,
-          "frames": 8,
-          "fps": 10
+        "miner_percuteur": {
+          "ligne": 6,
+          "frames": 9,
+          "fps": 12
         },
-        "pecher": {
-          "ligne": 8,
-          "frames": 8,
-          "fps": 10
+        "miner_pic_pierre": {
+          "ligne": 6,
+          "frames": 9,
+          "fps": 12
+        },
+        "miner_pic_andouiller": {
+          "ligne": 6,
+          "frames": 9,
+          "fps": 12
         },
         "tailler": {
-          "ligne": 9,
-          "frames": 8,
-          "fps": 10
+          "ligne": 6,
+          "frames": 9,
+          "fps": 12
         },
         "boire": {
-          "ligne": 10,
-          "frames": 8,
-          "fps": 10
-        },
-        "course": {
-          "ligne": 11,
-          "frames": 7,
-          "fps": 32,
-          "pas_px": 23
+          "ligne": 7,
+          "frames": 9,
+          "fps": 9
         },
         "lancer": {
-          "ligne": 12,
-          "frames": 8,
-          "fps": 12,
+          "ligne": 8,
+          "frames": 9,
+          "fps": 14,
           "boucle": false,
           "projectile": {
             "note": "La lance part de la main à l'image « image » et vole vers la bête visée (scripts/humain.gd). Longueur et main en unités du monde, vitesse en unités par seconde.",
-            "image": 3,
+            "image": 5,
             "main": [
               8,
               -20
@@ -3199,77 +3473,72 @@
             }
           }
         },
-        "miner_percuteur": {
+        "chasser": {
+          "ligne": 8,
+          "frames": 9,
+          "fps": 14
+        },
+        "pecher": {
           "ligne": 9,
-          "frames": 8,
-          "fps": 10
-        },
-        "miner_pic_pierre": {
-          "ligne": 13,
-          "frames": 8,
-          "fps": 10
-        },
-        "miner_pic_andouiller": {
-          "ligne": 14,
-          "frames": 8,
+          "frames": 9,
           "fps": 10
         },
         "ramer": {
-          "ligne": 15,
-          "frames": 8,
+          "ligne": 10,
+          "frames": 9,
           "fps": 9
         },
         "ramer_repos": {
-          "ligne": 15,
+          "ligne": 10,
           "frames": 1,
           "fps": 1
         }
       },
       "directions": {
         "face": {
-          "feuille": "sprites/humain_face.png",
+          "feuille": "sprites/heros_pl_face.png",
           "animations": {
             "idle": {
               "ligne": 0,
-              "frames": 6,
-              "fps": 4
+              "frames": 8,
+              "fps": 6
             },
             "marche": {
               "ligne": 1,
               "frames": 8,
-              "fps": 16,
+              "fps": 12,
               "pas_px": 23
             },
             "course": {
               "ligne": 2,
               "frames": 8,
-              "fps": 30,
-              "pas_px": 26
+              "fps": 20,
+              "pas_px": 30
             },
             "action": {
               "ligne": 3,
-              "frames": 6,
-              "fps": 10
+              "frames": 9,
+              "fps": 14
             },
             "cueillir": {
               "ligne": 4,
-              "frames": 6,
+              "frames": 9,
               "fps": 10
             },
             "cueillir_haut": {
               "ligne": 5,
-              "frames": 6,
+              "frames": 9,
               "fps": 10
             },
             "frapper": {
               "ligne": 6,
-              "frames": 6,
-              "fps": 10
+              "frames": 9,
+              "fps": 12
             },
             "boire": {
               "ligne": 7,
-              "frames": 6,
-              "fps": 8
+              "frames": 9,
+              "fps": 9
             }
           },
           "equivalents": {
@@ -3285,49 +3554,49 @@
           }
         },
         "dos": {
-          "feuille": "sprites/humain_dos.png",
+          "feuille": "sprites/heros_pl_dos.png",
           "animations": {
             "idle": {
               "ligne": 0,
-              "frames": 6,
-              "fps": 4
+              "frames": 8,
+              "fps": 6
             },
             "marche": {
               "ligne": 1,
               "frames": 8,
-              "fps": 16,
+              "fps": 12,
               "pas_px": 23
             },
             "course": {
               "ligne": 2,
               "frames": 8,
-              "fps": 30,
-              "pas_px": 26
+              "fps": 20,
+              "pas_px": 30
             },
             "action": {
               "ligne": 3,
-              "frames": 6,
-              "fps": 10
+              "frames": 9,
+              "fps": 14
             },
             "cueillir": {
               "ligne": 4,
-              "frames": 6,
+              "frames": 9,
               "fps": 10
             },
             "cueillir_haut": {
               "ligne": 5,
-              "frames": 6,
+              "frames": 9,
               "fps": 10
             },
             "frapper": {
               "ligne": 6,
-              "frames": 6,
-              "fps": 10
+              "frames": 9,
+              "fps": 12
             },
             "boire": {
               "ligne": 7,
-              "frames": 6,
-              "fps": 8
+              "frames": 9,
+              "fps": 9
             }
           },
           "equivalents": {
@@ -3360,6 +3629,7 @@
       "chasser": "lancer",
       "pecher": "pecher",
       "tailler": "tailler",
+      "batir": "batir",
       "boire": "boire",
       "recette": "tailler",
       "dormir": "dormir",
@@ -3370,6 +3640,7 @@
       "hutte_herbes": "dormir",
       "hutte_mammouth": "dormir",
       "_repli": {
+        "batir": "action",
         "lancer": "chasser"
       }
     },

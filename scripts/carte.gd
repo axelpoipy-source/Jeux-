@@ -10,6 +10,7 @@ var gen: GenerateurCarte
 var heros: Node2D = null
 var effets: Node2D = null        # particules des actions (scripts/effets.gd, data/effets.json)
 var objets: Node2D                      # calque trié en profondeur (y)
+var traces: Node2D                      # traces persistantes au ras du sol (scripts/traces.gd)
 var _calques: Array = []                # un TileMapLayer par terrain
 var _sol: Array = []                    # tous les calques du sol : terrains, nappes, détails
 var _nappes: Array = []                 # [{calque, terrain (index), bruit, seuil}]
@@ -23,11 +24,17 @@ var places: Array = []                  # objets posés par le joueur (feu, abri
 var camp: Node = null                   # système du campement (scripts/camp.gd), tenu par la partie
 var position_arrivee := Vector2(INF, INF)   # où apparaît la prochaine recrue (nomade rencontré)
 var _a_charger: Array = []
+var _a_effacer: Array = []              # [morceau, lot d'objets ou rangée de sol] à effacer
+const LOT_DESTRUCTION := 24
+var _en_attente: Array = []             # [morceau, objet] à poser dans les images qui viennent
 var _eau_douce: Node2D                  # eau où l'on boit (invisible, déplacée au bord voulu)
 var _eau_salee: Node2D
 var _saison := ""
 var cycle: Node = null                  # cycle du jour et des saisons (teinte de saison)
 var _centre_masque := Vector2i(1 << 30, 0)
+var _masque_sale := false               # un morceau est arrivé : réassembler le masque chaud
+var _chauds := {}                        # biome -> chaud ?
+const PAS_MASQUE := 2                    # un pixel du masque chaud pour 2 x 2 cases
 var case_u := 16.0
 var n := 24
 
@@ -54,6 +61,10 @@ func construire(graine: int) -> void:
 			_nappes.append({"calque": _calque_sol(_jeu_de_tuiles(nd["tuiles"])), "terrain": k,
 				"bruit": b, "seuil": float(nd.get("seuil", 0.3))})
 	_construire_details()
+	# traces au ras du sol (souches, cendres, éboulis, pas, flaques) : sous les objets
+	traces = preload("res://scenes/traces.tscn").instantiate()
+	traces.monde = self
+	add_child(traces)
 	objets = Node2D.new()
 	objets.y_sort_enabled = true
 	add_child(objets)
@@ -177,9 +188,14 @@ func suivre(p: Vector2, immediat := false) -> void:
 	for dy in range(-r, r + 1):
 		for dx in range(-r, r + 1):
 			voulus[c + Vector2i(dx, dy)] = true
+	# les morceaux lointains s'oublient un par image (tous d'un coup si immediat)
 	for m in morceaux.keys():
 		if not voulus.has(m):
 			_decharger(m)
+			if not immediat:
+				break
+	if immediat:
+		_effacer_en_attente(1 << 40)
 	_a_charger.clear()
 	for m in voulus:
 		if not morceaux.has(m):
@@ -189,89 +205,166 @@ func suivre(p: Vector2, immediat := false) -> void:
 		while not _a_charger.is_empty():
 			_charger(_a_charger.pop_front())
 	elif not _a_charger.is_empty():
-		# le morceau sous le personnage passe tout de suite, les autres un par image
-		_charger(_a_charger.pop_front())
+		# celui du personnage tout de suite ; les autres un à la fois, une fois le précédent posé
+		# (son sol par rangées et ses objets par lots, quelques millisecondes par image)
+		if _a_charger[0] == c:
+			_charger(_a_charger.pop_front())
+		elif _en_attente.is_empty():
+			_charger(_a_charger.pop_front(), true)
 
 
-func _charger(m: Vector2i) -> void:
+## Charge le morceau m : tout de suite, ou (etale) son sol par rangées et ses objets par petits
+## lots, image après image (_poser_en_attente), pour que la course ne saccade pas.
+func _charger(m: Vector2i, etale := false) -> void:
 	var d := gen.morceau(m.x, m.y)
-	var cote: int = d["cote"]
-	var ter: PackedByteArray = d["terrains"]
 	if _periodes.is_empty():
 		for cq in _calques:
 			_periodes.append(_periode(cq))
-	var sommets := {}       # valeurs des bruits de nappes aux sommets de ce morceau
+	var e := {"donnees": d, "noeuds": [], "solides": [], "troupeaux": {}, "sommets": {}}
+	morceaux[m] = e
+	# revenu avant la fin de son effacement : son sol ne doit plus être effacé (ses anciens objets,
+	# cachés, finissent d'être détruits)
+	if not _a_effacer.is_empty():
+		_a_effacer = _a_effacer.filter(func(a): return a[0] != m or a[1] is Array)
+	if cycle != null:
+		e["chaud"] = _masque_morceau(d)
+		_masque_sale = true
+	if etale:
+		# le sol par rangées et les objets par lots, dans les images qui viennent
+		for cj in n:
+			_en_attente.append([m, cj])
+		for o in d["objets"]:
+			_en_attente.append([m, o])
+		return
 	for cj in n:
-		for ci in n:
-			var gi := m.x * n + ci
-			var gj := m.y * n + cj
-			var k := (1 + cj) * cote + (1 + ci)
-			var c := [ter[k], ter[k + 1], ter[k + cote], ter[k + cote + 1]]
-			var bas: int = c.min()
-			var faits := {}
-			for t in c:
-				if faits.has(t):
-					continue
-				faits[t] = true
-				var masque := 15
-				if t != bas:
-					masque = 0
-					for b in 4:
-						if c[b] >= t:
-							masque |= 1 << b
-				var p: int = _periodes[t]
-				_calques[t].set_cell(Vector2i(gi, gj), 0, Vector2i(masque, posmod(gi, p) + p * posmod(gj, p)))
-				_poser_nappes(t, gi, gj, c, sommets)
-			# un petit détail sur une part des cases pleines, tiré de la position et de la graine
-			var haut: int = c.max()
-			if bas == haut and _choix_details.has(haut):
-				var dd: Dictionary = _choix_details[haut]
-				var h := hash([gen.graine, gi, gj]) & 0x7fffffff
-				if float(h % 10000) / 10000.0 < dd["densite"]:
-					var ch: Array = dd["choix"][(h / 10000) % dd["choix"].size()]
-					_details.set_cell(Vector2i(gi, gj), ch[0], ch[1])
-	var noeuds: Array = []
-	var solides: Array = []
-	var troupeaux := {}
+		_poser_rang(m, e, cj)
 	for o in d["objets"]:
-		if o["id"] == "_reflet":
-			var rf := Reflet.new()
-			rf.position = o["pos"].round()
-			rf.phase = fposmod(o["pos"].x * 0.37 + o["pos"].y * 0.11, 3.0)
-			objets.add_child(rf)
-			noeuds.append(rf)
-			continue
-		if retires.has(o["cle"]):
-			continue
-		var obj := _creer(o["id"], o["cle"], o["pos"])
-		obj.biome = o.get("biome", "")
-		if o.has("troupeau"):
-			if not troupeaux.has(o["troupeau"]):
-				troupeaux[o["troupeau"]] = {"centre": o["pos"], "cible": o["pos"], "membres": [], "fuite": -1.0,
-					"menace": Vector2.ZERO, "pause": 0.0}
-			obj.troupeau = troupeaux[o["troupeau"]]
-			obj.troupeau["membres"].append(obj)
-		if etats.has(o["cle"]):
-			obj.depuis_dict(etats[o["cle"]])
-		noeuds.append(obj)
-		if obj.rayon_solide > 0.0:
-			solides.append(obj)
-	morceaux[m] = {"donnees": d, "noeuds": noeuds, "solides": solides}
+		_poser(e, o)
+
+
+## Une rangée de cases du sol du morceau m (cj : rangée dans le morceau).
+func _poser_rang(m: Vector2i, e: Dictionary, cj: int) -> void:
+	var d: Dictionary = e["donnees"]
+	var cote: int = d["cote"]
+	var ter: PackedByteArray = d["terrains"]
+	var sommets: Dictionary = e["sommets"]
+	for ci in n:
+		var gi := m.x * n + ci
+		var gj := m.y * n + cj
+		var k := (1 + cj) * cote + (1 + ci)
+		var c := [ter[k], ter[k + 1], ter[k + cote], ter[k + cote + 1]]
+		var bas: int = c.min()
+		var faits := {}
+		for t in c:
+			if faits.has(t):
+				continue
+			faits[t] = true
+			var masque := 15
+			if t != bas:
+				masque = 0
+				for b in 4:
+					if c[b] >= t:
+						masque |= 1 << b
+			var p: int = _periodes[t]
+			_calques[t].set_cell(Vector2i(gi, gj), 0, Vector2i(masque, gen.variante_sol(t, gi, gj, posmod(gi, p) + p * posmod(gj, p))))
+			_poser_nappes(t, gi, gj, c, sommets)
+		# un petit détail sur une part des cases pleines, tiré de la position et de la graine
+		var haut: int = c.max()
+		if bas == haut and _choix_details.has(haut):
+			var dd: Dictionary = _choix_details[haut]
+			var h := hash([gen.graine, gi, gj]) & 0x7fffffff
+			if float(h % 10000) / 10000.0 < dd["densite"]:
+				var ch: Array = dd["choix"][(h / 10000) % dd["choix"].size()]
+				_details.set_cell(Vector2i(gi, gj), ch[0], ch[1])
+
+
+## Objets des morceaux chargés « par lots » : quelques millisecondes par image au plus.
+func _poser_en_attente() -> void:
+	var t0 := Time.get_ticks_usec()
+	var budget := int(float(Donnees.carte.get("chargement_ms_par_image", 3.0)) * 1000.0)
+	while not _en_attente.is_empty() and Time.get_ticks_usec() - t0 < budget:
+		var a: Array = _en_attente.pop_front()
+		if morceaux.has(a[0]):
+			if a[1] is int:
+				_poser_rang(a[0], morceaux[a[0]], a[1])
+			else:
+				_poser(morceaux[a[0]], a[1])
+
+
+func _poser(e: Dictionary, o: Dictionary) -> void:
+	var noeuds: Array = e["noeuds"]
+	var solides: Array = e["solides"]
+	var troupeaux: Dictionary = e["troupeaux"]
+	if o["id"] == "_reflet":
+		var rf := Reflet.new()
+		rf.position = o["pos"].round()
+		rf.phase = fposmod(o["pos"].x * 0.37 + o["pos"].y * 0.11, 3.0)
+		objets.add_child(rf)
+		noeuds.append(rf)
+		return
+	if retires.has(o["cle"]):
+		return
+	var obj := _creer(o["id"], o["cle"], o["pos"])
+	obj.biome = o.get("biome", "")
+	if o.has("troupeau"):
+		if not troupeaux.has(o["troupeau"]):
+			troupeaux[o["troupeau"]] = {"centre": o["pos"], "cible": o["pos"], "membres": [], "fuite": -1.0,
+				"menace": Vector2.ZERO, "pause": 0.0}
+		obj.troupeau = troupeaux[o["troupeau"]]
+		obj.troupeau["membres"].append(obj)
+	if etats.has(o["cle"]):
+		obj.depuis_dict(etats[o["cle"]])
+	noeuds.append(obj)
+	if obj.rayon_solide > 0.0:
+		solides.append(obj)
 
 
 func _decharger(m: Vector2i) -> void:
 	var e: Dictionary = morceaux[m]
+	if not _en_attente.is_empty():
+		_en_attente = _en_attente.filter(func(a): return a[0] != m)
+	# l'état des objets est gardé tout de suite ; ils disparaissent aussitôt, mais ne sont détruits
+	# (et leur sol effacé) que par petits bouts, dans les images qui viennent (_effacer_en_attente)
+	var lot: Array = []
 	for o in e["noeuds"]:
 		if is_instance_valid(o):
 			if o is ObjetCarte and o.cle != "":
 				etats[o.cle] = o.vers_dict()
-			o.queue_free()
+			o.visible = false
+			o.process_mode = Node.PROCESS_MODE_DISABLED
+			lot.append(o)
+			if lot.size() >= LOT_DESTRUCTION:
+				_a_effacer.append([m, lot])
+				lot = []
+	if not lot.is_empty():
+		_a_effacer.append([m, lot])
 	for cj in n:
-		for ci in n:
-			var cell := Vector2i(m.x * n + ci, m.y * n + cj)
-			for c in _sol:
-				c.erase_cell(cell)
+		_a_effacer.append([m, cj])
 	morceaux.erase(m)
+
+
+## Détruit les objets et efface le sol des morceaux oubliés, quelques millisecondes par image.
+func _effacer_en_attente(budget_us: int) -> void:
+	var t0 := Time.get_ticks_usec()
+	while not _a_effacer.is_empty() and Time.get_ticks_usec() - t0 < budget_us:
+		var a: Array = _a_effacer.pop_front()
+		var m: Vector2i = a[0]
+		if a[1] is Array:
+			for o in a[1]:
+				if is_instance_valid(o):
+					o.queue_free()
+			continue
+		# une rangée, calque par calque : reprise au calque suivant si le temps manque
+		var gj: int = m.y * n + a[1]
+		var k: int = a[2] if a.size() > 2 else 0
+		while k < _sol.size():
+			var c: TileMapLayer = _sol[k]
+			for ci in n:
+				c.erase_cell(Vector2i(m.x * n + ci, gj))
+			k += 1
+			if k < _sol.size() and Time.get_ticks_usec() - t0 >= budget_us:
+				_a_effacer.push_front([m, a[1], k])
+				return
 
 
 func _creer(id: String, cle: String, pos: Vector2) -> Node2D:
@@ -304,39 +397,75 @@ func _teinter(o: Node) -> void:
 	o.sprite.use_parent_material = true
 
 
-## Masque des zones chaudes autour du morceau c (désert, savane : l'hiver n'y blanchit rien), une
-## case par pixel, transmis au cycle.
+## Masque des zones chaudes autour du morceau c (désert, savane : l'hiver n'y blanchit rien), un
+## pixel pour 2 x 2 cases, transmis au cycle. Chaque morceau calcule son bout de masque une fois, à
+## son chargement (_masque_morceau) ; ici on ne fait que les assembler (rapide, même en courant).
 func _maj_masque_chaud(c: Vector2i) -> void:
-	if cycle == null or c == _centre_masque:
+	if cycle == null:
+		return
+	if c == _centre_masque and not _masque_sale:
 		return
 	_centre_masque = c
+	_masque_sale = false
 	var r := int(Donnees.carte.get("rayon_morceaux", 2))
-	var pas := 2                          # un pixel pour 2 x 2 cases : assez fin pour une lisière
-	var cote := (2 * r + 1) * n / pas
+	var bout := n / PAS_MASQUE
+	var cote := (2 * r + 1) * bout
 	var i0 := (c.x - r) * n
 	var j0 := (c.y - r) * n
 	var img := Image.create(cote, cote, false, Image.FORMAT_L8)
-	var chauds := {}
-	for b in Donnees.biomes.get("biomes", {}):
-		chauds[b] = int(Donnees.biomes["biomes"][b].get("climat", {}).get("chaleur", 0)) > 0
-	# chaud si la plupart des sommets voisins le sont : un sommet isolé de savane, aux lisières
-	# fondues, ne fait pas un carré vert au milieu de la neige
+	for dy in range(-r, r + 1):
+		for dx in range(-r, r + 1):
+			var e: Dictionary = morceaux.get(c + Vector2i(dx, dy), {})
+			if e.has("donnees") and not e.has("chaud"):
+				e["chaud"] = _masque_morceau(e["donnees"])
+			if e.has("chaud"):
+				img.blit_rect(e["chaud"], Rect2i(0, 0, bout, bout), Vector2i(dx + r, dy + r) * bout)
+	cycle.maj_masque(ImageTexture.create_from_image(img),
+		Rect2((Vector2(i0, j0) - Vector2(PAS_MASQUE, PAS_MASQUE) * 0.5) * case_u, Vector2(cote, cote) * PAS_MASQUE * case_u))
+
+
+## Bout de masque chaud d'un morceau, tiré de ses propres sommets : chaud si la plupart des sommets
+## voisins le sont (un sommet isolé de savane, aux lisières fondues, ne fait pas un carré vert au
+## milieu de la neige). Les voisins hors du morceau sont pris au bord.
+func _masque_morceau(d: Dictionary) -> Image:
+	if _chauds.is_empty():
+		for b in Donnees.biomes.get("biomes", {}):
+			_chauds[b] = int(Donnees.biomes["biomes"][b].get("climat", {}).get("chaleur", 0)) > 0
+	var bout := n / PAS_MASQUE
+	var cote: int = d["cote"]
+	var biomes: Array = d["biomes"]
+	var img := Image.create(bout, bout, false, Image.FORMAT_L8)
 	var autour := [Vector2i(0, 0), Vector2i(-2, 0), Vector2i(2, 0), Vector2i(0, -2), Vector2i(0, 2)]
-	for y in cote:
-		for x in cote:
+	for y in bout:
+		for x in bout:
 			var nb := 0
-			for d in autour:
-				if chauds.get(sommet(i0 + x * pas + d.x, j0 + y * pas + d.y)[2], false):
+			for a in autour:
+				var di := clampi(1 + x * PAS_MASQUE + a.x, 0, cote - 1)
+				var dj := clampi(1 + y * PAS_MASQUE + a.y, 0, cote - 1)
+				if _chauds.get(biomes[dj * cote + di], false):
 					nb += 1
 			if nb >= 3:
 				img.set_pixel(x, y, Color.WHITE)
-	cycle.maj_masque(ImageTexture.create_from_image(img),
-		Rect2((Vector2(i0, j0) - Vector2(pas, pas) * 0.5) * case_u, Vector2(cote, cote) * pas * case_u))
+	return img
 
 
-func _process(_delta: float) -> void:
+var _t_reflets := 0.0
+var _pas_reflets := 0.0
+
+
+func _process(delta: float) -> void:
 	if heros:
 		suivre(heros.position)
+	if not _a_effacer.is_empty():
+		_effacer_en_attente(int(float(Donnees.carte.get("chargement_ms_par_image", 3.0)) * 500.0))
+	if not _en_attente.is_empty():
+		_poser_en_attente()
+	# reflets de l'eau : une seule horloge, quelques fois par seconde
+	_t_reflets += delta
+	_pas_reflets += delta
+	if _pas_reflets >= 0.2:
+		_pas_reflets = 0.0
+		get_tree().call_group("reflets", "maj", _t_reflets)
 	# nouvelle saison : les plantes à fruits se dépouillent ou se couvrent de fruits
 	var s: String = Etat.saison().get("id", "")
 	if s != _saison:
@@ -397,10 +526,48 @@ func biome_a(p: Vector2) -> String:
 
 ## Facteur de vitesse du terrain sous p (marais, neige, gué… ralentissent).
 func vitesse_a(p: Vector2) -> float:
-	if eau_a(p) == 3:
+	var e := eau_a(p)
+	if e == 3:
 		return float(Donnees.carte.get("gue_vitesse", 0.5))
+	# une voile au sac pousse l'embarcation (navigation.voile)
+	var vo: Dictionary = Donnees.carte.get("navigation", {}).get("voile", {})
+	if (e == 1 or e == 2) and not vo.is_empty() and Etat.quantite(str(vo.get("ressource", ""))) > 0:
+		var t0: int = sommet(roundi(p.x / case_u), roundi(p.y / case_u))[0]
+		return float(gen.terrains[t0].get("vitesse", 1.0)) * float(vo.get("facteur", 1.0))
 	var t: int = sommet(roundi(p.x / case_u), roundi(p.y / case_u))[0]
 	return float(gen.terrains[t].get("vitesse", 1.0)) * allure_du_temps(biome_a(p))
+
+
+## Trace de pas laissée en p (data/carte/generation.json « traces_pas ») : selon le sol (neige,
+## sable, vase), la neige de l'hiver sur les terres qui ne sont pas chaudes, la terre détrempée
+## après la pluie. "" : le sol ne garde rien (herbe sèche, roche, eau).
+func trace_de_pas(p: Vector2) -> String:
+	var tp: Dictionary = Donnees.carte.get("traces_pas", {})
+	if tp.is_empty() or eau_a(p) != 0:
+		return ""
+	var s := sommet(roundi(p.x / case_u), roundi(p.y / case_u))
+	var terrain: String = gen.terrains[s[0]]["id"]
+	var id: String = tp.get("terrains", {}).get(terrain, "")
+	if _chauds.is_empty():
+		for b in Donnees.biomes["biomes"]:
+			_chauds[b] = int(Donnees.biomes["biomes"][b].get("climat", {}).get("chaleur", 0)) > 0
+	var chaud: bool = _chauds.get(s[2], false)
+	if not chaud and str(Etat.saison().get("id", "")) in tp.get("saisons_neige", []) \
+			and Etat.avancement_saison() >= float(tp.get("neige_tenue", 0.5)) and not terrain in tp.get("sans_neige", []):
+		return str(tp.get("neige", id))
+	if id == "" and not chaud and not terrain in tp.get("sans_neige", []):
+		var m := Etat.meteo(s[2])
+		if str(m.get("id", "")) in tp.get("meteo_boue", []) and float(m.get("force", 0.0)) >= 0.5:
+			return str(tp.get("boue", ""))
+	return id
+
+
+## Point où une flaque peut se former après la pluie : terre (ni eau, ni sable, ni roche nue).
+func flaque_possible(p: Vector2) -> bool:
+	if eau_a(p) != 0 or not libre(p, 6.0):
+		return false
+	var s := sommet(roundi(p.x / case_u), roundi(p.y / case_u))
+	return not gen.terrains[s[0]]["id"] in Donnees.carte.get("flaques", {}).get("sans", [])
 
 
 ## La neige et la boue ralentissent la marche : « vitesse » de la saison (data/saisons.json) et du
@@ -758,7 +925,7 @@ func vers_dict() -> Dictionary:
 	var pts := []
 	for pt in ponts:
 		pts.append([pt[0].x, pt[0].y, pt[1].x, pt[1].y])
-	return {"etats": etats, "retires": retires.keys(), "places": p, "ponts": pts}
+	return {"etats": etats, "retires": retires.keys(), "places": p, "ponts": pts, "traces": traces.vers_liste()}
 
 
 func depuis_dict(d: Dictionary) -> void:
@@ -770,6 +937,7 @@ func depuis_dict(d: Dictionary) -> void:
 		o.depuis_dict(e.get("etat", {}))
 	for pt in d.get("ponts", []):
 		poser_pont(Vector2(pt[0], pt[1]), Vector2(pt[2], pt[3]))
+	traces.depuis_liste(d.get("traces", []))
 
 
 ## Tout ce qui marche (membres de la tribu, nomades, bêtes au sol) s'enfonce jusqu'aux genoux
@@ -792,15 +960,15 @@ func _pieds_dans_l_eau(n: Node) -> void:
 ## Éclat de lumière sur l'eau : deux petits traits qui scintillent tour à tour.
 class Reflet extends Node2D:
 	var phase := 0.0
-	var _t := 0.0
 	var _etat := -1
 
 	func _ready() -> void:
 		z_index = -5
+		add_to_group("reflets")
 
-	func _process(delta: float) -> void:
-		_t += delta
-		var e := int(_t * 1.5 + phase) % 3
+	## Appelé par la carte (une horloge pour tous les reflets, pas un traitement par reflet).
+	func maj(t: float) -> void:
+		var e := int(t * 1.5 + phase) % 3
 		if e != _etat:
 			_etat = e
 			queue_redraw()

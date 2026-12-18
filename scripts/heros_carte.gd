@@ -37,6 +37,8 @@ var _offset_debout := Vector2.ZERO
 var _effet: Dictionary = {}          # effet visuel du geste en cours (data/effets.json)
 var _effet_vers = null
 var _effet_attente := 0.0
+var _vers_pas := 0.0                 # distance parcourue depuis la dernière empreinte
+var _pied := 1.0                     # pied gauche, pied droit
 var inaccessibles: Dictionary = {}   # objet -> temps de jeu jusqu'auquel on ne le vise plus (coincé)
 
 
@@ -133,6 +135,7 @@ func geste(duree: float, fin: Callable, vers = null, anim := "action") -> void:
 	_lever()
 	_geste_restant = maxf(0.05, duree)
 	_geste_fin = fin
+	Sons.geste(self, anim)
 	_effet = Effets.du_geste(anim)
 	_effet_vers = vers
 	_effet_attente = float(_effet.get("decalage_s", 0.3))
@@ -511,6 +514,7 @@ func _marcher(dir: Vector2, delta: float, max_d := INF, allure := 1.0) -> void:
 		anim = FabriqueSprites.nom(sprite, anim, vue)
 	if sprite.animation != anim:
 		sprite.play(anim)
+	Sons.pas(self, p.distance_to(position), anim)
 	if anim == "course" and carte.effets:
 		carte.effets.pas(self, "course")
 	if anim == "ramer":
@@ -520,7 +524,29 @@ func _marcher(dir: Vector2, delta: float, max_d := INF, allure := 1.0) -> void:
 	var cad: Array = _cadences.get(anim, [0.0, 1.0])
 	if float(cad[0]) > 0.0 and delta > 0.0:
 		sprite.speed_scale = clampf(p.distance_to(position) / delta * float(cad[0]) / float(cad[1]), 0.25, 2.5)
+	_empreinte(p - position)
 	position = p
+
+
+## Empreintes dans la neige, le sable, la boue : une tous les « ecart_u », pied gauche puis pied
+## droit de part et d'autre du chemin (traces persistantes, data/traces/, qui s'effacent).
+func _empreinte(d: Vector2) -> void:
+	if carte.traces == null or d.length() < 0.001:
+		return
+	var tp: Dictionary = Donnees.carte.get("traces_pas", {})
+	_vers_pas += d.length()
+	var ecart := float(tp.get("ecart_u", 7.0)) * (1.4 if court else 1.0)
+	if _vers_pas < ecart:
+		return
+	_vers_pas = 0.0
+	var id: String = carte.trace_de_pas(position)
+	if id == "":
+		return
+	_pied = -_pied
+	var cote := Vector2(-d.y, d.x).normalized() * float(tp.get("ecart_pieds_u", 1.5)) * _pied
+	var q := position + cote
+	# tournée d'un quart de tour au plus près du sens de marche : les pixels restent sur la grille
+	carte.traces.ajouter(id, q.x, 0.0, q.y, snappedf(d.angle() + PI / 2.0, PI / 2.0))
 
 
 ## Vrai quand le personnage navigue (radeau ou pirogue sous lui, voir scripts/dans_l_eau.gd).

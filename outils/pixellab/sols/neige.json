@@ -1,0 +1,31 @@
+{
+ "tileset_id": "0b1b3326-bf0e-464e-9771-48ee3fa9d0c1",
+ "mode": "standard",
+ "prompts": [
+  "fresh white snow with soft blue-grey shadows",
+  "snow with small wind ripples and a few icy crystals"
+ ],
+ "metadata": {
+  "edge_types": [
+   "lower",
+   "upper"
+  ],
+  "terrain_prompts": {
+   "lower": "pristine deep white snow with intricate micro-texture and soft blue-grey shadows across packed drifts",
+   "upper": "dense packed snow featuring sharp wind ripples and scattered crystalline ice flecks with strong tonal variation"
+  },
+  "terrain_ids": {
+   "lower": "829bb68b-1095-4c9c-80d2-8e5a5aa51f7b",
+   "upper": "a6a753fb-1f75-4c9d-a70a-084bd929d1b3"
+  },
+  "transition_size": 0.0,
+  "view": "high top-down",
+  "generation_parameters": {
+   "tile_strength": 1.0,
+   "tileset_adherence": 100.0,
+   "text_guidance_scale": 8.0,
+   "tileset_adherence_freedom": 500
+  },
+  "created_at": "2026-12-18T12:31:47.822556+00:00"
+ }
+}

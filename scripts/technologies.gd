@@ -107,7 +107,9 @@ func commencer(id: String) -> bool:
 	Etat.retirer(t["apprentissage"].get("cout", {}))
 	var e: Dictionary = etats[id]
 	e["etat"] = EN_APPRENTISSAGE
-	e["temps_restant"] = float(t["apprentissage"].get("temps_chercheur", 0))
+	# l'écriture garde la mémoire des essais : les savoirs suivants s'apprennent plus vite
+	# (effets.modificateurs.temps_apprentissage)
+	e["temps_restant"] = float(t["apprentissage"].get("temps_chercheur", 0)) * modificateur("temps_apprentissage")
 	e["progression"] = {}
 	for o in t["apprentissage"].get("objectifs", []):
 		e["progression"][o["id"]] = 0
@@ -133,6 +135,12 @@ func _sur_evenement(ev: String) -> void:
 			continue
 		var declencheur = t.get("eclairee_par", "")
 		var eclaire: bool = (ev in declencheur) if declencheur is Array else declencheur == ev
+		# « eclairee_si_prerequis » : l'idée ne vient qu'une fois les prérequis maîtrisés (la roue ne
+		# germe pas devant un tronc qui roule tant qu'on ne travaille pas le bronze)
+		if eclaire and t.get("eclairee_si_prerequis", false):
+			for p in t.get("prerequis", []):
+				if etat(p) != MAITRISEE:
+					eclaire = false
 		if e["etat"] == CACHEE and eclaire:
 			e["etat"] = ECLAIREE
 			technologie_eclairee.emit(id)
@@ -195,7 +203,7 @@ func avancement(id: String) -> float:
 	var total := 0.0
 	for o in objectifs:
 		total += min(1.0, float(e["progression"].get(o["id"], 0)) / max(1.0, float(o["quantite"])))
-	var duree := float(t["apprentissage"].get("temps_chercheur", 0))
+	var duree := maxf(float(t["apprentissage"].get("temps_chercheur", 0)) * modificateur("temps_apprentissage"), float(e["temps_restant"]))
 	total += 1.0 - (float(e["temps_restant"]) / duree if duree > 0.0 else 0.0)
 	return total / float(objectifs.size() + 1)
 

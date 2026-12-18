@@ -35,77 +35,178 @@
     }
   },
   "variantes": [
-    "sprites/humain.png",
     {
+      "_doc": "Héros PixelLab, une feuille par tenue (outils/pixellab/integrer_tenues.py).",
       "tenues": {
         "": {
-          "feuille": "sprites/humain_b_pagne.png",
+          "feuille": "sprites/heros_pl.png",
           "cadre": [
-            32,
-            32
+            40,
+            40
           ],
           "animations": {
             "idle": {
               "ligne": 0,
-              "frames": 6,
-              "fps": 4
+              "frames": 8,
+              "fps": 6
             },
             "marche": {
               "ligne": 1,
               "frames": 8,
-              "fps": 14
+              "fps": 12,
+              "pas_px": 23
+            },
+            "course": {
+              "ligne": 2,
+              "frames": 8,
+              "fps": 20,
+              "pas_px": 30
             },
             "action": {
-              "ligne": 2,
-              "frames": 6,
+              "ligne": 3,
+              "frames": 9,
+              "fps": 14
+            },
+            "cueillir": {
+              "ligne": 4,
+              "frames": 9,
               "fps": 10
+            },
+            "cueillir_haut": {
+              "ligne": 5,
+              "frames": 9,
+              "fps": 10
+            },
+            "frapper": {
+              "ligne": 6,
+              "frames": 9,
+              "fps": 12
+            },
+            "abattre": {
+              "ligne": 6,
+              "frames": 9,
+              "fps": 12
+            },
+            "miner": {
+              "ligne": 6,
+              "frames": 9,
+              "fps": 12
+            },
+            "miner_percuteur": {
+              "ligne": 6,
+              "frames": 9,
+              "fps": 12
+            },
+            "miner_pic_pierre": {
+              "ligne": 6,
+              "frames": 9,
+              "fps": 12
+            },
+            "miner_pic_andouiller": {
+              "ligne": 6,
+              "frames": 9,
+              "fps": 12
+            },
+            "tailler": {
+              "ligne": 6,
+              "frames": 9,
+              "fps": 12
+            },
+            "boire": {
+              "ligne": 7,
+              "frames": 9,
+              "fps": 9
+            },
+            "lancer": {
+              "ligne": 8,
+              "frames": 9,
+              "fps": 14,
+              "boucle": false,
+              "projectile": {
+                "note": "La lance part de la main à l'image « image » et vole vers la bête visée (scripts/humain.gd). Longueur et main en unités du monde, vitesse en unités par seconde.",
+                "image": 5,
+                "main": [
+                  8,
+                  -20
+                ],
+                "longueur": 26,
+                "vitesse": 260,
+                "fleche_max": 10,
+                "plantee_s": 0.6,
+                "effacement_s": 0.3,
+                "couleurs": {
+                  "hampe": "terre_3",
+                  "contour": "nuit_1",
+                  "pointe": "pierre_2"
+                }
+              }
+            },
+            "chasser": {
+              "ligne": 8,
+              "frames": 9,
+              "fps": 14
+            },
+            "pecher": {
+              "ligne": 9,
+              "frames": 9,
+              "fps": 10
+            },
+            "ramer": {
+              "ligne": 10,
+              "frames": 9,
+              "fps": 9
+            },
+            "ramer_repos": {
+              "ligne": 10,
+              "frames": 1,
+              "fps": 1
             }
           },
           "directions": {
             "face": {
-              "feuille": "sprites/humain_b_pagne_face.png",
+              "feuille": "sprites/heros_pl_face.png",
               "animations": {
                 "idle": {
                   "ligne": 0,
-                  "frames": 6,
-                  "fps": 4
+                  "frames": 8,
+                  "fps": 6
                 },
                 "marche": {
                   "ligne": 1,
                   "frames": 8,
-                  "fps": 16,
+                  "fps": 12,
                   "pas_px": 23
                 },
                 "course": {
                   "ligne": 2,
                   "frames": 8,
-                  "fps": 30,
-                  "pas_px": 26
+                  "fps": 20,
+                  "pas_px": 30
                 },
                 "action": {
                   "ligne": 3,
-                  "frames": 6,
-                  "fps": 10
+                  "frames": 9,
+                  "fps": 14
                 },
                 "cueillir": {
                   "ligne": 4,
-                  "frames": 6,
+                  "frames": 9,
                   "fps": 10
                 },
                 "cueillir_haut": {
                   "ligne": 5,
-                  "frames": 6,
+                  "frames": 9,
                   "fps": 10
                 },
                 "frapper": {
                   "ligne": 6,
-                  "frames": 6,
-                  "fps": 10
+                  "frames": 9,
+                  "fps": 12
                 },
                 "boire": {
                   "ligne": 7,
-                  "frames": 6,
-                  "fps": 8
+                  "frames": 9,
+                  "fps": 9
                 }
               },
               "equivalents": {
@@ -121,49 +222,292 @@
               }
             },
             "dos": {
-              "feuille": "sprites/humain_b_pagne_dos.png",
+              "feuille": "sprites/heros_pl_dos.png",
               "animations": {
                 "idle": {
                   "ligne": 0,
-                  "frames": 6,
-                  "fps": 4
+                  "frames": 8,
+                  "fps": 6
                 },
                 "marche": {
                   "ligne": 1,
                   "frames": 8,
-                  "fps": 16,
+                  "fps": 12,
                   "pas_px": 23
                 },
                 "course": {
                   "ligne": 2,
                   "frames": 8,
-                  "fps": 30,
-                  "pas_px": 26
+                  "fps": 20,
+                  "pas_px": 30
                 },
                 "action": {
                   "ligne": 3,
-                  "frames": 6,
-                  "fps": 10
+                  "frames": 9,
+                  "fps": 14
                 },
                 "cueillir": {
                   "ligne": 4,
-                  "frames": 6,
+                  "frames": 9,
                   "fps": 10
                 },
                 "cueillir_haut": {
                   "ligne": 5,
-                  "frames": 6,
+                  "frames": 9,
                   "fps": 10
                 },
                 "frapper": {
                   "ligne": 6,
-                  "frames": 6,
-                  "fps": 10
+                  "frames": 9,
+                  "fps": 12
                 },
                 "boire": {
                   "ligne": 7,
-                  "frames": 6,
-                  "fps": 8
+                  "frames": 9,
+                  "fps": 9
+                }
+              },
+              "equivalents": {
+                "abattre": "frapper",
+                "miner": "frapper",
+                "miner_percuteur": "frapper",
+                "miner_pic_pierre": "frapper",
+                "miner_pic_andouiller": "frapper",
+                "tailler": "frapper",
+                "chasser": "frapper",
+                "lancer": "frapper",
+                "pecher": "action"
+              }
+            }
+          }
+        },
+        "cape_fourrure": {
+          "feuille": "sprites/heros_pl_cape_fourrure.png",
+          "cadre": [
+            40,
+            40
+          ],
+          "animations": {
+            "idle": {
+              "ligne": 0,
+              "frames": 8,
+              "fps": 6
+            },
+            "marche": {
+              "ligne": 1,
+              "frames": 8,
+              "fps": 12,
+              "pas_px": 23
+            },
+            "course": {
+              "ligne": 2,
+              "frames": 8,
+              "fps": 20,
+              "pas_px": 30
+            },
+            "action": {
+              "ligne": 3,
+              "frames": 9,
+              "fps": 14
+            },
+            "cueillir": {
+              "ligne": 4,
+              "frames": 9,
+              "fps": 10
+            },
+            "cueillir_haut": {
+              "ligne": 5,
+              "frames": 9,
+              "fps": 10
+            },
+            "frapper": {
+              "ligne": 6,
+              "frames": 9,
+              "fps": 12
+            },
+            "abattre": {
+              "ligne": 6,
+              "frames": 9,
+              "fps": 12
+            },
+            "miner": {
+              "ligne": 6,
+              "frames": 9,
+              "fps": 12
+            },
+            "miner_percuteur": {
+              "ligne": 6,
+              "frames": 9,
+              "fps": 12
+            },
+            "miner_pic_pierre": {
+              "ligne": 6,
+              "frames": 9,
+              "fps": 12
+            },
+            "miner_pic_andouiller": {
+              "ligne": 6,
+              "frames": 9,
+              "fps": 12
+            },
+            "tailler": {
+              "ligne": 6,
+              "frames": 9,
+              "fps": 12
+            },
+            "boire": {
+              "ligne": 7,
+              "frames": 9,
+              "fps": 9
+            },
+            "lancer": {
+              "ligne": 8,
+              "frames": 9,
+              "fps": 14,
+              "boucle": false,
+              "projectile": {
+                "note": "La lance part de la main à l'image « image » et vole vers la bête visée (scripts/humain.gd). Longueur et main en unités du monde, vitesse en unités par seconde.",
+                "image": 5,
+                "main": [
+                  8,
+                  -20
+                ],
+                "longueur": 26,
+                "vitesse": 260,
+                "fleche_max": 10,
+                "plantee_s": 0.6,
+                "effacement_s": 0.3,
+                "couleurs": {
+                  "hampe": "terre_3",
+                  "contour": "nuit_1",
+                  "pointe": "pierre_2"
+                }
+              }
+            },
+            "chasser": {
+              "ligne": 8,
+              "frames": 9,
+              "fps": 14
+            },
+            "pecher": {
+              "ligne": 9,
+              "frames": 9,
+              "fps": 10
+            },
+            "ramer": {
+              "ligne": 10,
+              "frames": 9,
+              "fps": 9
+            },
+            "ramer_repos": {
+              "ligne": 10,
+              "frames": 1,
+              "fps": 1
+            }
+          },
+          "directions": {
+            "face": {
+              "feuille": "sprites/heros_pl_cape_fourrure_face.png",
+              "animations": {
+                "idle": {
+                  "ligne": 0,
+                  "frames": 8,
+                  "fps": 6
+                },
+                "marche": {
+                  "ligne": 1,
+                  "frames": 8,
+                  "fps": 12,
+                  "pas_px": 23
+                },
+                "course": {
+                  "ligne": 2,
+                  "frames": 8,
+                  "fps": 20,
+                  "pas_px": 30
+                },
+                "action": {
+                  "ligne": 3,
+                  "frames": 9,
+                  "fps": 14
+                },
+                "cueillir": {
+                  "ligne": 4,
+                  "frames": 9,
+                  "fps": 10
+                },
+                "cueillir_haut": {
+                  "ligne": 5,
+                  "frames": 9,
+                  "fps": 10
+                },
+                "frapper": {
+                  "ligne": 6,
+                  "frames": 9,
+                  "fps": 12
+                },
+                "boire": {
+                  "ligne": 7,
+                  "frames": 9,
+                  "fps": 9
+                }
+              },
+              "equivalents": {
+                "abattre": "frapper",
+                "miner": "frapper",
+                "miner_percuteur": "frapper",
+                "miner_pic_pierre": "frapper",
+                "miner_pic_andouiller": "frapper",
+                "tailler": "frapper",
+                "chasser": "frapper",
+                "lancer": "frapper",
+                "pecher": "action"
+              }
+            },
+            "dos": {
+              "feuille": "sprites/heros_pl_cape_fourrure_dos.png",
+              "animations": {
+                "idle": {
+                  "ligne": 0,
+                  "frames": 8,
+                  "fps": 6
+                },
+                "marche": {
+                  "ligne": 1,
+                  "frames": 8,
+                  "fps": 12,
+                  "pas_px": 23
+                },
+                "course": {
+                  "ligne": 2,
+                  "frames": 8,
+                  "fps": 20,
+                  "pas_px": 30
+                },
+                "action": {
+                  "ligne": 3,
+                  "frames": 9,
+                  "fps": 14
+                },
+                "cueillir": {
+                  "ligne": 4,
+                  "frames": 9,
+                  "fps": 10
+                },
+                "cueillir_haut": {
+                  "ligne": 5,
+                  "frames": 9,
+                  "fps": 10
+                },
+                "frapper": {
+                  "ligne": 6,
+                  "frames": 9,
+                  "fps": 12
+                },
+                "boire": {
+                  "ligne": 7,
+                  "frames": 9,
+                  "fps": 9
                 }
               },
               "equivalents": {
@@ -181,73 +525,174 @@
           }
         },
         "vetement_chaud": {
-          "feuille": "sprites/humain_b.png",
+          "feuille": "sprites/heros_pl_vetement_chaud.png",
           "cadre": [
-            32,
-            32
+            40,
+            40
           ],
           "animations": {
             "idle": {
               "ligne": 0,
-              "frames": 6,
-              "fps": 4
+              "frames": 8,
+              "fps": 6
             },
             "marche": {
               "ligne": 1,
               "frames": 8,
-              "fps": 14
+              "fps": 12,
+              "pas_px": 23
+            },
+            "course": {
+              "ligne": 2,
+              "frames": 8,
+              "fps": 20,
+              "pas_px": 30
             },
             "action": {
-              "ligne": 2,
-              "frames": 6,
+              "ligne": 3,
+              "frames": 9,
+              "fps": 14
+            },
+            "cueillir": {
+              "ligne": 4,
+              "frames": 9,
               "fps": 10
+            },
+            "cueillir_haut": {
+              "ligne": 5,
+              "frames": 9,
+              "fps": 10
+            },
+            "frapper": {
+              "ligne": 6,
+              "frames": 9,
+              "fps": 12
+            },
+            "abattre": {
+              "ligne": 6,
+              "frames": 9,
+              "fps": 12
+            },
+            "miner": {
+              "ligne": 6,
+              "frames": 9,
+              "fps": 12
+            },
+            "miner_percuteur": {
+              "ligne": 6,
+              "frames": 9,
+              "fps": 12
+            },
+            "miner_pic_pierre": {
+              "ligne": 6,
+              "frames": 9,
+              "fps": 12
+            },
+            "miner_pic_andouiller": {
+              "ligne": 6,
+              "frames": 9,
+              "fps": 12
+            },
+            "tailler": {
+              "ligne": 6,
+              "frames": 9,
+              "fps": 12
+            },
+            "boire": {
+              "ligne": 7,
+              "frames": 9,
+              "fps": 9
+            },
+            "lancer": {
+              "ligne": 8,
+              "frames": 9,
+              "fps": 14,
+              "boucle": false,
+              "projectile": {
+                "note": "La lance part de la main à l'image « image » et vole vers la bête visée (scripts/humain.gd). Longueur et main en unités du monde, vitesse en unités par seconde.",
+                "image": 5,
+                "main": [
+                  8,
+                  -20
+                ],
+                "longueur": 26,
+                "vitesse": 260,
+                "fleche_max": 10,
+                "plantee_s": 0.6,
+                "effacement_s": 0.3,
+                "couleurs": {
+                  "hampe": "terre_3",
+                  "contour": "nuit_1",
+                  "pointe": "pierre_2"
+                }
+              }
+            },
+            "chasser": {
+              "ligne": 8,
+              "frames": 9,
+              "fps": 14
+            },
+            "pecher": {
+              "ligne": 9,
+              "frames": 9,
+              "fps": 10
+            },
+            "ramer": {
+              "ligne": 10,
+              "frames": 9,
+              "fps": 9
+            },
+            "ramer_repos": {
+              "ligne": 10,
+              "frames": 1,
+              "fps": 1
             }
           },
           "directions": {
             "face": {
-              "feuille": "sprites/humain_b_face.png",
+              "feuille": "sprites/heros_pl_vetement_chaud_face.png",
               "animations": {
                 "idle": {
                   "ligne": 0,
-                  "frames": 6,
-                  "fps": 4
+                  "frames": 8,
+                  "fps": 6
                 },
                 "marche": {
                   "ligne": 1,
                   "frames": 8,
-                  "fps": 16,
+                  "fps": 12,
                   "pas_px": 23
                 },
                 "course": {
                   "ligne": 2,
                   "frames": 8,
-                  "fps": 30,
-                  "pas_px": 26
+                  "fps": 20,
+                  "pas_px": 30
                 },
                 "action": {
                   "ligne": 3,
-                  "frames": 6,
-                  "fps": 10
+                  "frames": 9,
+                  "fps": 14
                 },
                 "cueillir": {
                   "ligne": 4,
-                  "frames": 6,
+                  "frames": 9,
                   "fps": 10
                 },
                 "cueillir_haut": {
                   "ligne": 5,
-                  "frames": 6,
+                  "frames": 9,
                   "fps": 10
                 },
                 "frapper": {
                   "ligne": 6,
-                  "frames": 6,
-                  "fps": 10
+                  "frames": 9,
+                  "fps": 12
                 },
                 "boire": {
                   "ligne": 7,
-                  "frames": 6,
-                  "fps": 8
+                  "frames": 9,
+                  "fps": 9
                 }
               },
               "equivalents": {
@@ -263,49 +708,49 @@
               }
             },
             "dos": {
-              "feuille": "sprites/humain_b_dos.png",
+              "feuille": "sprites/heros_pl_vetement_chaud_dos.png",
               "animations": {
                 "idle": {
                   "ligne": 0,
-                  "frames": 6,
-                  "fps": 4
+                  "frames": 8,
+                  "fps": 6
                 },
                 "marche": {
                   "ligne": 1,
                   "frames": 8,
-                  "fps": 16,
+                  "fps": 12,
                   "pas_px": 23
                 },
                 "course": {
                   "ligne": 2,
                   "frames": 8,
-                  "fps": 30,
-                  "pas_px": 26
+                  "fps": 20,
+                  "pas_px": 30
                 },
                 "action": {
                   "ligne": 3,
-                  "frames": 6,
-                  "fps": 10
+                  "frames": 9,
+                  "fps": 14
                 },
                 "cueillir": {
                   "ligne": 4,
-                  "frames": 6,
+                  "frames": 9,
                   "fps": 10
                 },
                 "cueillir_haut": {
                   "ligne": 5,
-                  "frames": 6,
+                  "frames": 9,
                   "fps": 10
                 },
                 "frapper": {
                   "ligne": 6,
-                  "frames": 6,
-                  "fps": 10
+                  "frames": 9,
+                  "fps": 12
                 },
                 "boire": {
                   "ligne": 7,
-                  "frames": 6,
-                  "fps": 8
+                  "frames": 9,
+                  "fps": 9
                 }
               },
               "equivalents": {
@@ -323,73 +768,174 @@
           }
         },
         "vetement_leger": {
-          "feuille": "sprites/humain_b_leger.png",
+          "feuille": "sprites/heros_pl_vetement_leger.png",
           "cadre": [
-            32,
-            32
+            40,
+            40
           ],
           "animations": {
             "idle": {
               "ligne": 0,
-              "frames": 6,
-              "fps": 4
+              "frames": 8,
+              "fps": 6
             },
             "marche": {
               "ligne": 1,
               "frames": 8,
-              "fps": 14
+              "fps": 12,
+              "pas_px": 23
+            },
+            "course": {
+              "ligne": 2,
+              "frames": 8,
+              "fps": 20,
+              "pas_px": 30
             },
             "action": {
-              "ligne": 2,
-              "frames": 6,
+              "ligne": 3,
+              "frames": 9,
+              "fps": 14
+            },
+            "cueillir": {
+              "ligne": 4,
+              "frames": 9,
               "fps": 10
+            },
+            "cueillir_haut": {
+              "ligne": 5,
+              "frames": 9,
+              "fps": 10
+            },
+            "frapper": {
+              "ligne": 6,
+              "frames": 9,
+              "fps": 12
+            },
+            "abattre": {
+              "ligne": 6,
+              "frames": 9,
+              "fps": 12
+            },
+            "miner": {
+              "ligne": 6,
+              "frames": 9,
+              "fps": 12
+            },
+            "miner_percuteur": {
+              "ligne": 6,
+              "frames": 9,
+              "fps": 12
+            },
+            "miner_pic_pierre": {
+              "ligne": 6,
+              "frames": 9,
+              "fps": 12
+            },
+            "miner_pic_andouiller": {
+              "ligne": 6,
+              "frames": 9,
+              "fps": 12
+            },
+            "tailler": {
+              "ligne": 6,
+              "frames": 9,
+              "fps": 12
+            },
+            "boire": {
+              "ligne": 7,
+              "frames": 9,
+              "fps": 9
+            },
+            "lancer": {
+              "ligne": 8,
+              "frames": 9,
+              "fps": 14,
+              "boucle": false,
+              "projectile": {
+                "note": "La lance part de la main à l'image « image » et vole vers la bête visée (scripts/humain.gd). Longueur et main en unités du monde, vitesse en unités par seconde.",
+                "image": 5,
+                "main": [
+                  8,
+                  -20
+                ],
+                "longueur": 26,
+                "vitesse": 260,
+                "fleche_max": 10,
+                "plantee_s": 0.6,
+                "effacement_s": 0.3,
+                "couleurs": {
+                  "hampe": "terre_3",
+                  "contour": "nuit_1",
+                  "pointe": "pierre_2"
+                }
+              }
+            },
+            "chasser": {
+              "ligne": 8,
+              "frames": 9,
+              "fps": 14
+            },
+            "pecher": {
+              "ligne": 9,
+              "frames": 9,
+              "fps": 10
+            },
+            "ramer": {
+              "ligne": 10,
+              "frames": 9,
+              "fps": 9
+            },
+            "ramer_repos": {
+              "ligne": 10,
+              "frames": 1,
+              "fps": 1
             }
           },
           "directions": {
             "face": {
-              "feuille": "sprites/humain_b_leger_face.png",
+              "feuille": "sprites/heros_pl_vetement_leger_face.png",
               "animations": {
                 "idle": {
                   "ligne": 0,
-                  "frames": 6,
-                  "fps": 4
+                  "frames": 8,
+                  "fps": 6
                 },
                 "marche": {
                   "ligne": 1,
                   "frames": 8,
-                  "fps": 16,
+                  "fps": 12,
                   "pas_px": 23
                 },
                 "course": {
                   "ligne": 2,
                   "frames": 8,
-                  "fps": 30,
-                  "pas_px": 26
+                  "fps": 20,
+                  "pas_px": 30
                 },
                 "action": {
                   "ligne": 3,
-                  "frames": 6,
-                  "fps": 10
+                  "frames": 9,
+                  "fps": 14
                 },
                 "cueillir": {
                   "ligne": 4,
-                  "frames": 6,
+                  "frames": 9,
                   "fps": 10
                 },
                 "cueillir_haut": {
                   "ligne": 5,
-                  "frames": 6,
+                  "frames": 9,
                   "fps": 10
                 },
                 "frapper": {
                   "ligne": 6,
-                  "frames": 6,
-                  "fps": 10
+                  "frames": 9,
+                  "fps": 12
                 },
                 "boire": {
                   "ligne": 7,
-                  "frames": 6,
-                  "fps": 8
+                  "frames": 9,
+                  "fps": 9
                 }
               },
               "equivalents": {
@@ -405,49 +951,49 @@
               }
             },
             "dos": {
-              "feuille": "sprites/humain_b_leger_dos.png",
+              "feuille": "sprites/heros_pl_vetement_leger_dos.png",
               "animations": {
                 "idle": {
                   "ligne": 0,
-                  "frames": 6,
-                  "fps": 4
+                  "frames": 8,
+                  "fps": 6
                 },
                 "marche": {
                   "ligne": 1,
                   "frames": 8,
-                  "fps": 16,
+                  "fps": 12,
                   "pas_px": 23
                 },
                 "course": {
                   "ligne": 2,
                   "frames": 8,
-                  "fps": 30,
-                  "pas_px": 26
+                  "fps": 20,
+                  "pas_px": 30
                 },
                 "action": {
                   "ligne": 3,
-                  "frames": 6,
-                  "fps": 10
+                  "frames": 9,
+                  "fps": 14
                 },
                 "cueillir": {
                   "ligne": 4,
-                  "frames": 6,
+                  "frames": 9,
                   "fps": 10
                 },
                 "cueillir_haut": {
                   "ligne": 5,
-                  "frames": 6,
+                  "frames": 9,
                   "fps": 10
                 },
                 "frapper": {
                   "ligne": 6,
-                  "frames": 6,
-                  "fps": 10
+                  "frames": 9,
+                  "fps": 12
                 },
                 "boire": {
                   "ligne": 7,
-                  "frames": 6,
-                  "fps": 8
+                  "frames": 9,
+                  "fps": 9
                 }
               },
               "equivalents": {
@@ -467,75 +1013,158 @@
       }
     },
     {
+      "_doc": "Tribu PixelLab (outils/pixellab/integrer_tribu.py) : une feuille par tenue.",
       "tenues": {
         "": {
-          "feuille": "sprites/humain_c_pagne.png",
+          "feuille": "sprites/tribu_pl_homme.png",
           "cadre": [
-            32,
-            32
+            40,
+            40
           ],
           "animations": {
             "idle": {
               "ligne": 0,
-              "frames": 6,
-              "fps": 4
+              "frames": 8,
+              "fps": 6
             },
             "marche": {
               "ligne": 1,
               "frames": 8,
-              "fps": 14
+              "fps": 12,
+              "pas_px": 23
+            },
+            "course": {
+              "ligne": 2,
+              "frames": 8,
+              "fps": 20,
+              "pas_px": 30
             },
             "action": {
-              "ligne": 2,
-              "frames": 6,
+              "ligne": 3,
+              "frames": 9,
+              "fps": 14
+            },
+            "cueillir": {
+              "ligne": 4,
+              "frames": 9,
               "fps": 10
+            },
+            "cueillir_haut": {
+              "ligne": 5,
+              "frames": 9,
+              "fps": 10
+            },
+            "frapper": {
+              "ligne": 6,
+              "frames": 9,
+              "fps": 12
+            },
+            "boire": {
+              "ligne": 7,
+              "frames": 9,
+              "fps": 9
+            },
+            "abattre": {
+              "ligne": 6,
+              "frames": 9,
+              "fps": 12
+            },
+            "miner": {
+              "ligne": 6,
+              "frames": 9,
+              "fps": 12
+            },
+            "miner_percuteur": {
+              "ligne": 6,
+              "frames": 9,
+              "fps": 12
+            },
+            "miner_pic_pierre": {
+              "ligne": 6,
+              "frames": 9,
+              "fps": 12
+            },
+            "miner_pic_andouiller": {
+              "ligne": 6,
+              "frames": 9,
+              "fps": 12
+            },
+            "tailler": {
+              "ligne": 6,
+              "frames": 9,
+              "fps": 12
+            },
+            "chasser": {
+              "ligne": 6,
+              "frames": 9,
+              "fps": 12
+            },
+            "lancer": {
+              "ligne": 6,
+              "frames": 9,
+              "fps": 12
+            },
+            "pecher": {
+              "ligne": 3,
+              "frames": 9,
+              "fps": 14
+            },
+            "ramer": {
+              "ligne": 8,
+              "frames": 8,
+              "fps": 9
+            },
+            "ramer_repos": {
+              "ligne": 8,
+              "frames": 1,
+              "fps": 1
             }
           },
           "directions": {
             "face": {
-              "feuille": "sprites/humain_c_pagne_face.png",
+              "feuille": "sprites/tribu_pl_homme_face.png",
               "animations": {
                 "idle": {
                   "ligne": 0,
-                  "frames": 6,
-                  "fps": 4
+                  "frames": 8,
+                  "fps": 6
                 },
                 "marche": {
                   "ligne": 1,
                   "frames": 8,
-                  "fps": 16,
+                  "fps": 12,
                   "pas_px": 23
                 },
                 "course": {
                   "ligne": 2,
                   "frames": 8,
-                  "fps": 30,
-                  "pas_px": 26
+                  "fps": 20,
+                  "pas_px": 30
                 },
                 "action": {
                   "ligne": 3,
-                  "frames": 6,
-                  "fps": 10
+                  "frames": 9,
+                  "fps": 14
                 },
                 "cueillir": {
                   "ligne": 4,
-                  "frames": 6,
+                  "frames": 9,
                   "fps": 10
                 },
                 "cueillir_haut": {
                   "ligne": 5,
-                  "frames": 6,
+                  "frames": 9,
                   "fps": 10
                 },
                 "frapper": {
                   "ligne": 6,
-                  "frames": 6,
-                  "fps": 10
+                  "frames": 9,
+                  "fps": 12
                 },
                 "boire": {
                   "ligne": 7,
-                  "frames": 6,
-                  "fps": 8
+                  "frames": 9,
+                  "fps": 9
                 }
               },
               "equivalents": {
@@ -551,49 +1180,263 @@
               }
             },
             "dos": {
-              "feuille": "sprites/humain_c_pagne_dos.png",
+              "feuille": "sprites/tribu_pl_homme_dos.png",
               "animations": {
                 "idle": {
                   "ligne": 0,
-                  "frames": 6,
-                  "fps": 4
+                  "frames": 8,
+                  "fps": 6
                 },
                 "marche": {
                   "ligne": 1,
                   "frames": 8,
-                  "fps": 16,
+                  "fps": 12,
                   "pas_px": 23
                 },
                 "course": {
                   "ligne": 2,
                   "frames": 8,
-                  "fps": 30,
-                  "pas_px": 26
+                  "fps": 20,
+                  "pas_px": 30
                 },
                 "action": {
                   "ligne": 3,
-                  "frames": 6,
-                  "fps": 10
+                  "frames": 9,
+                  "fps": 14
                 },
                 "cueillir": {
                   "ligne": 4,
-                  "frames": 6,
+                  "frames": 9,
                   "fps": 10
                 },
                 "cueillir_haut": {
                   "ligne": 5,
-                  "frames": 6,
+                  "frames": 9,
                   "fps": 10
                 },
                 "frapper": {
                   "ligne": 6,
-                  "frames": 6,
-                  "fps": 10
+                  "frames": 9,
+                  "fps": 12
                 },
                 "boire": {
                   "ligne": 7,
-                  "frames": 6,
-                  "fps": 8
+                  "frames": 9,
+                  "fps": 9
+                }
+              },
+              "equivalents": {
+                "abattre": "frapper",
+                "miner": "frapper",
+                "miner_percuteur": "frapper",
+                "miner_pic_pierre": "frapper",
+                "miner_pic_andouiller": "frapper",
+                "tailler": "frapper",
+                "chasser": "frapper",
+                "lancer": "frapper",
+                "pecher": "action"
+              }
+            }
+          }
+        },
+        "cape_fourrure": {
+          "feuille": "sprites/tribu_pl_homme_cape_fourrure.png",
+          "cadre": [
+            40,
+            40
+          ],
+          "animations": {
+            "idle": {
+              "ligne": 0,
+              "frames": 8,
+              "fps": 6
+            },
+            "marche": {
+              "ligne": 1,
+              "frames": 8,
+              "fps": 12,
+              "pas_px": 23
+            },
+            "course": {
+              "ligne": 2,
+              "frames": 8,
+              "fps": 20,
+              "pas_px": 30
+            },
+            "action": {
+              "ligne": 3,
+              "frames": 9,
+              "fps": 14
+            },
+            "cueillir": {
+              "ligne": 4,
+              "frames": 9,
+              "fps": 10
+            },
+            "cueillir_haut": {
+              "ligne": 5,
+              "frames": 9,
+              "fps": 10
+            },
+            "frapper": {
+              "ligne": 6,
+              "frames": 9,
+              "fps": 12
+            },
+            "boire": {
+              "ligne": 7,
+              "frames": 9,
+              "fps": 9
+            },
+            "abattre": {
+              "ligne": 6,
+              "frames": 9,
+              "fps": 12
+            },
+            "miner": {
+              "ligne": 6,
+              "frames": 9,
+              "fps": 12
+            },
+            "miner_percuteur": {
+              "ligne": 6,
+              "frames": 9,
+              "fps": 12
+            },
+            "miner_pic_pierre": {
+              "ligne": 6,
+              "frames": 9,
+              "fps": 12
+            },
+            "miner_pic_andouiller": {
+              "ligne": 6,
+              "frames": 9,
+              "fps": 12
+            },
+            "tailler": {
+              "ligne": 6,
+              "frames": 9,
+              "fps": 12
+            },
+            "chasser": {
+              "ligne": 6,
+              "frames": 9,
+              "fps": 12
+            },
+            "lancer": {
+              "ligne": 6,
+              "frames": 9,
+              "fps": 12
+            },
+            "pecher": {
+              "ligne": 3,
+              "frames": 9,
+              "fps": 14
+            }
+          },
+          "directions": {
+            "face": {
+              "feuille": "sprites/tribu_pl_homme_cape_fourrure_face.png",
+              "animations": {
+                "idle": {
+                  "ligne": 0,
+                  "frames": 8,
+                  "fps": 6
+                },
+                "marche": {
+                  "ligne": 1,
+                  "frames": 8,
+                  "fps": 12,
+                  "pas_px": 23
+                },
+                "course": {
+                  "ligne": 2,
+                  "frames": 8,
+                  "fps": 20,
+                  "pas_px": 30
+                },
+                "action": {
+                  "ligne": 3,
+                  "frames": 9,
+                  "fps": 14
+                },
+                "cueillir": {
+                  "ligne": 4,
+                  "frames": 9,
+                  "fps": 10
+                },
+                "cueillir_haut": {
+                  "ligne": 5,
+                  "frames": 9,
+                  "fps": 10
+                },
+                "frapper": {
+                  "ligne": 6,
+                  "frames": 9,
+                  "fps": 12
+                },
+                "boire": {
+                  "ligne": 7,
+                  "frames": 9,
+                  "fps": 9
+                }
+              },
+              "equivalents": {
+                "abattre": "frapper",
+                "miner": "frapper",
+                "miner_percuteur": "frapper",
+                "miner_pic_pierre": "frapper",
+                "miner_pic_andouiller": "frapper",
+                "tailler": "frapper",
+                "chasser": "frapper",
+                "lancer": "frapper",
+                "pecher": "action"
+              }
+            },
+            "dos": {
+              "feuille": "sprites/tribu_pl_homme_cape_fourrure_dos.png",
+              "animations": {
+                "idle": {
+                  "ligne": 0,
+                  "frames": 8,
+                  "fps": 6
+                },
+                "marche": {
+                  "ligne": 1,
+                  "frames": 8,
+                  "fps": 12,
+                  "pas_px": 23
+                },
+                "course": {
+                  "ligne": 2,
+                  "frames": 8,
+                  "fps": 20,
+                  "pas_px": 30
+                },
+                "action": {
+                  "ligne": 3,
+                  "frames": 9,
+                  "fps": 14
+                },
+                "cueillir": {
+                  "ligne": 4,
+                  "frames": 9,
+                  "fps": 10
+                },
+                "cueillir_haut": {
+                  "ligne": 5,
+                  "frames": 9,
+                  "fps": 10
+                },
+                "frapper": {
+                  "ligne": 6,
+                  "frames": 9,
+                  "fps": 12
+                },
+                "boire": {
+                  "ligne": 7,
+                  "frames": 9,
+                  "fps": 9
                 }
               },
               "equivalents": {
@@ -611,73 +1454,155 @@
           }
         },
         "vetement_chaud": {
-          "feuille": "sprites/humain_c.png",
+          "feuille": "sprites/tribu_pl_homme_vetement_chaud.png",
           "cadre": [
-            32,
-            32
+            40,
+            40
           ],
           "animations": {
             "idle": {
               "ligne": 0,
-              "frames": 6,
-              "fps": 4
+              "frames": 8,
+              "fps": 6
             },
             "marche": {
               "ligne": 1,
               "frames": 8,
-              "fps": 14
+              "fps": 12,
+              "pas_px": 23
+            },
+            "course": {
+              "ligne": 2,
+              "frames": 8,
+              "fps": 20,
+              "pas_px": 30
             },
             "action": {
-              "ligne": 2,
-              "frames": 6,
+              "ligne": 3,
+              "frames": 9,
+              "fps": 14
+            },
+            "cueillir": {
+              "ligne": 4,
+              "frames": 9,
               "fps": 10
+            },
+            "cueillir_haut": {
+              "ligne": 5,
+              "frames": 9,
+              "fps": 10
+            },
+            "frapper": {
+              "ligne": 6,
+              "frames": 9,
+              "fps": 12
+            },
+            "boire": {
+              "ligne": 7,
+              "frames": 9,
+              "fps": 9
+            },
+            "abattre": {
+              "ligne": 6,
+              "frames": 9,
+              "fps": 12
+            },
+            "miner": {
+              "ligne": 6,
+              "frames": 9,
+              "fps": 12
+            },
+            "miner_percuteur": {
+              "ligne": 6,
+              "frames": 9,
+              "fps": 12
+            },
+            "miner_pic_pierre": {
+              "ligne": 6,
+              "frames": 9,
+              "fps": 12
+            },
+            "miner_pic_andouiller": {
+              "ligne": 6,
+              "frames": 9,
+              "fps": 12
+            },
+            "tailler": {
+              "ligne": 6,
+              "frames": 9,
+              "fps": 12
+            },
+            "chasser": {
+              "ligne": 6,
+              "frames": 9,
+              "fps": 12
+            },
+            "lancer": {
+              "ligne": 6,
+              "frames": 9,
+              "fps": 12
+            },
+            "pecher": {
+              "ligne": 3,
+              "frames": 9,
+              "fps": 14
+            },
+            "ramer": {
+              "ligne": 8,
+              "frames": 8,
+              "fps": 9
+            },
+            "ramer_repos": {
+              "ligne": 8,
+              "frames": 1,
+              "fps": 1
             }
           },
           "directions": {
             "face": {
-              "feuille": "sprites/humain_c_face.png",
+              "feuille": "sprites/tribu_pl_homme_vetement_chaud_face.png",
               "animations": {
                 "idle": {
                   "ligne": 0,
-                  "frames": 6,
-                  "fps": 4
+                  "frames": 8,
+                  "fps": 6
                 },
                 "marche": {
                   "ligne": 1,
                   "frames": 8,
-                  "fps": 16,
+                  "fps": 12,
                   "pas_px": 23
                 },
                 "course": {
                   "ligne": 2,
                   "frames": 8,
-                  "fps": 30,
-                  "pas_px": 26
+                  "fps": 20,
+                  "pas_px": 30
                 },
                 "action": {
                   "ligne": 3,
-                  "frames": 6,
-                  "fps": 10
+                  "frames": 9,
+                  "fps": 14
                 },
                 "cueillir": {
                   "ligne": 4,
-                  "frames": 6,
+                  "frames": 9,
                   "fps": 10
                 },
                 "cueillir_haut": {
                   "ligne": 5,
-                  "frames": 6,
+                  "frames": 9,
                   "fps": 10
                 },
                 "frapper": {
                   "ligne": 6,
-                  "frames": 6,
-                  "fps": 10
+                  "frames": 9,
+                  "fps": 12
                 },
                 "boire": {
                   "ligne": 7,
-                  "frames": 6,
-                  "fps": 8
+                  "frames": 9,
+                  "fps": 9
                 }
               },
               "equivalents": {
@@ -693,49 +1618,49 @@
               }
             },
             "dos": {
-              "feuille": "sprites/humain_c_dos.png",
+              "feuille": "sprites/tribu_pl_homme_vetement_chaud_dos.png",
               "animations": {
                 "idle": {
                   "ligne": 0,
-                  "frames": 6,
-                  "fps": 4
+                  "frames": 8,
+                  "fps": 6
                 },
                 "marche": {
                   "ligne": 1,
                   "frames": 8,
-                  "fps": 16,
+                  "fps": 12,
                   "pas_px": 23
                 },
                 "course": {
                   "ligne": 2,
                   "frames": 8,
-                  "fps": 30,
-                  "pas_px": 26
+                  "fps": 20,
+                  "pas_px": 30
                 },
                 "action": {
                   "ligne": 3,
-                  "frames": 6,
-                  "fps": 10
+                  "frames": 9,
+                  "fps": 14
                 },
                 "cueillir": {
                   "ligne": 4,
-                  "frames": 6,
+                  "frames": 9,
                   "fps": 10
                 },
                 "cueillir_haut": {
                   "ligne": 5,
-                  "frames": 6,
+                  "frames": 9,
                   "fps": 10
                 },
                 "frapper": {
                   "ligne": 6,
-                  "frames": 6,
-                  "fps": 10
+                  "frames": 9,
+                  "fps": 12
                 },
                 "boire": {
                   "ligne": 7,
-                  "frames": 6,
-                  "fps": 8
+                  "frames": 9,
+                  "fps": 9
                 }
               },
               "equivalents": {
@@ -753,73 +1678,155 @@
           }
         },
         "vetement_leger": {
-          "feuille": "sprites/humain_c_leger.png",
+          "feuille": "sprites/tribu_pl_homme_vetement_leger.png",
           "cadre": [
-            32,
-            32
+            40,
+            40
           ],
           "animations": {
             "idle": {
               "ligne": 0,
-              "frames": 6,
-              "fps": 4
+              "frames": 8,
+              "fps": 6
             },
             "marche": {
               "ligne": 1,
               "frames": 8,
-              "fps": 14
+              "fps": 12,
+              "pas_px": 23
+            },
+            "course": {
+              "ligne": 2,
+              "frames": 8,
+              "fps": 20,
+              "pas_px": 30
             },
             "action": {
-              "ligne": 2,
-              "frames": 6,
+              "ligne": 3,
+              "frames": 9,
+              "fps": 14
+            },
+            "cueillir": {
+              "ligne": 4,
+              "frames": 9,
               "fps": 10
+            },
+            "cueillir_haut": {
+              "ligne": 5,
+              "frames": 9,
+              "fps": 10
+            },
+            "frapper": {
+              "ligne": 6,
+              "frames": 9,
+              "fps": 12
+            },
+            "boire": {
+              "ligne": 7,
+              "frames": 9,
+              "fps": 9
+            },
+            "abattre": {
+              "ligne": 6,
+              "frames": 9,
+              "fps": 12
+            },
+            "miner": {
+              "ligne": 6,
+              "frames": 9,
+              "fps": 12
+            },
+            "miner_percuteur": {
+              "ligne": 6,
+              "frames": 9,
+              "fps": 12
+            },
+            "miner_pic_pierre": {
+              "ligne": 6,
+              "frames": 9,
+              "fps": 12
+            },
+            "miner_pic_andouiller": {
+              "ligne": 6,
+              "frames": 9,
+              "fps": 12
+            },
+            "tailler": {
+              "ligne": 6,
+              "frames": 9,
+              "fps": 12
+            },
+            "chasser": {
+              "ligne": 6,
+              "frames": 9,
+              "fps": 12
+            },
+            "lancer": {
+              "ligne": 6,
+              "frames": 9,
+              "fps": 12
+            },
+            "pecher": {
+              "ligne": 3,
+              "frames": 9,
+              "fps": 14
+            },
+            "ramer": {
+              "ligne": 8,
+              "frames": 8,
+              "fps": 9
+            },
+            "ramer_repos": {
+              "ligne": 8,
+              "frames": 1,
+              "fps": 1
             }
           },
           "directions": {
             "face": {
-              "feuille": "sprites/humain_c_leger_face.png",
+              "feuille": "sprites/tribu_pl_homme_vetement_leger_face.png",
               "animations": {
                 "idle": {
                   "ligne": 0,
-                  "frames": 6,
-                  "fps": 4
+                  "frames": 8,
+                  "fps": 6
                 },
                 "marche": {
                   "ligne": 1,
                   "frames": 8,
-                  "fps": 16,
+                  "fps": 12,
                   "pas_px": 23
                 },
                 "course": {
                   "ligne": 2,
                   "frames": 8,
-                  "fps": 30,
-                  "pas_px": 26
+                  "fps": 20,
+                  "pas_px": 30
                 },
                 "action": {
                   "ligne": 3,
-                  "frames": 6,
-                  "fps": 10
+                  "frames": 9,
+                  "fps": 14
                 },
                 "cueillir": {
                   "ligne": 4,
-                  "frames": 6,
+                  "frames": 9,
                   "fps": 10
                 },
                 "cueillir_haut": {
                   "ligne": 5,
-                  "frames": 6,
+                  "frames": 9,
                   "fps": 10
                 },
                 "frapper": {
                   "ligne": 6,
-                  "frames": 6,
-                  "fps": 10
+                  "frames": 9,
+                  "fps": 12
                 },
                 "boire": {
                   "ligne": 7,
-                  "frames": 6,
-                  "fps": 8
+                  "frames": 9,
+                  "fps": 9
                 }
               },
               "equivalents": {
@@ -835,49 +1842,940 @@
               }
             },
             "dos": {
-              "feuille": "sprites/humain_c_leger_dos.png",
+              "feuille": "sprites/tribu_pl_homme_vetement_leger_dos.png",
               "animations": {
                 "idle": {
                   "ligne": 0,
-                  "frames": 6,
-                  "fps": 4
+                  "frames": 8,
+                  "fps": 6
                 },
                 "marche": {
                   "ligne": 1,
                   "frames": 8,
-                  "fps": 16,
+                  "fps": 12,
                   "pas_px": 23
                 },
                 "course": {
                   "ligne": 2,
                   "frames": 8,
-                  "fps": 30,
-                  "pas_px": 26
+                  "fps": 20,
+                  "pas_px": 30
                 },
                 "action": {
                   "ligne": 3,
-                  "frames": 6,
-                  "fps": 10
+                  "frames": 9,
+                  "fps": 14
                 },
                 "cueillir": {
                   "ligne": 4,
-                  "frames": 6,
+                  "frames": 9,
                   "fps": 10
                 },
                 "cueillir_haut": {
                   "ligne": 5,
-                  "frames": 6,
+                  "frames": 9,
                   "fps": 10
                 },
                 "frapper": {
                   "ligne": 6,
-                  "frames": 6,
-                  "fps": 10
+                  "frames": 9,
+                  "fps": 12
                 },
                 "boire": {
                   "ligne": 7,
-                  "frames": 6,
-                  "fps": 8
+                  "frames": 9,
+                  "fps": 9
+                }
+              },
+              "equivalents": {
+                "abattre": "frapper",
+                "miner": "frapper",
+                "miner_percuteur": "frapper",
+                "miner_pic_pierre": "frapper",
+                "miner_pic_andouiller": "frapper",
+                "tailler": "frapper",
+                "chasser": "frapper",
+                "lancer": "frapper",
+                "pecher": "action"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "_doc": "Tribu PixelLab (outils/pixellab/integrer_tribu.py) : une feuille par tenue.",
+      "tenues": {
+        "": {
+          "feuille": "sprites/tribu_pl_femme.png",
+          "cadre": [
+            40,
+            40
+          ],
+          "animations": {
+            "idle": {
+              "ligne": 0,
+              "frames": 8,
+              "fps": 6
+            },
+            "marche": {
+              "ligne": 1,
+              "frames": 8,
+              "fps": 12,
+              "pas_px": 23
+            },
+            "course": {
+              "ligne": 2,
+              "frames": 8,
+              "fps": 20,
+              "pas_px": 30
+            },
+            "action": {
+              "ligne": 3,
+              "frames": 9,
+              "fps": 14
+            },
+            "cueillir": {
+              "ligne": 4,
+              "frames": 9,
+              "fps": 10
+            },
+            "cueillir_haut": {
+              "ligne": 5,
+              "frames": 9,
+              "fps": 10
+            },
+            "frapper": {
+              "ligne": 6,
+              "frames": 9,
+              "fps": 12
+            },
+            "boire": {
+              "ligne": 7,
+              "frames": 9,
+              "fps": 9
+            },
+            "abattre": {
+              "ligne": 6,
+              "frames": 9,
+              "fps": 12
+            },
+            "miner": {
+              "ligne": 6,
+              "frames": 9,
+              "fps": 12
+            },
+            "miner_percuteur": {
+              "ligne": 6,
+              "frames": 9,
+              "fps": 12
+            },
+            "miner_pic_pierre": {
+              "ligne": 6,
+              "frames": 9,
+              "fps": 12
+            },
+            "miner_pic_andouiller": {
+              "ligne": 6,
+              "frames": 9,
+              "fps": 12
+            },
+            "tailler": {
+              "ligne": 6,
+              "frames": 9,
+              "fps": 12
+            },
+            "chasser": {
+              "ligne": 6,
+              "frames": 9,
+              "fps": 12
+            },
+            "lancer": {
+              "ligne": 6,
+              "frames": 9,
+              "fps": 12
+            },
+            "pecher": {
+              "ligne": 3,
+              "frames": 9,
+              "fps": 14
+            },
+            "ramer": {
+              "ligne": 8,
+              "frames": 8,
+              "fps": 9
+            },
+            "ramer_repos": {
+              "ligne": 8,
+              "frames": 1,
+              "fps": 1
+            }
+          },
+          "directions": {
+            "face": {
+              "feuille": "sprites/tribu_pl_femme_face.png",
+              "animations": {
+                "idle": {
+                  "ligne": 0,
+                  "frames": 8,
+                  "fps": 6
+                },
+                "marche": {
+                  "ligne": 1,
+                  "frames": 8,
+                  "fps": 12,
+                  "pas_px": 23
+                },
+                "course": {
+                  "ligne": 2,
+                  "frames": 8,
+                  "fps": 20,
+                  "pas_px": 30
+                },
+                "action": {
+                  "ligne": 3,
+                  "frames": 9,
+                  "fps": 14
+                },
+                "cueillir": {
+                  "ligne": 4,
+                  "frames": 9,
+                  "fps": 10
+                },
+                "cueillir_haut": {
+                  "ligne": 5,
+                  "frames": 9,
+                  "fps": 10
+                },
+                "frapper": {
+                  "ligne": 6,
+                  "frames": 9,
+                  "fps": 12
+                },
+                "boire": {
+                  "ligne": 7,
+                  "frames": 9,
+                  "fps": 9
+                }
+              },
+              "equivalents": {
+                "abattre": "frapper",
+                "miner": "frapper",
+                "miner_percuteur": "frapper",
+                "miner_pic_pierre": "frapper",
+                "miner_pic_andouiller": "frapper",
+                "tailler": "frapper",
+                "chasser": "frapper",
+                "lancer": "frapper",
+                "pecher": "action"
+              }
+            },
+            "dos": {
+              "feuille": "sprites/tribu_pl_femme_dos.png",
+              "animations": {
+                "idle": {
+                  "ligne": 0,
+                  "frames": 8,
+                  "fps": 6
+                },
+                "marche": {
+                  "ligne": 1,
+                  "frames": 8,
+                  "fps": 12,
+                  "pas_px": 23
+                },
+                "course": {
+                  "ligne": 2,
+                  "frames": 8,
+                  "fps": 20,
+                  "pas_px": 30
+                },
+                "action": {
+                  "ligne": 3,
+                  "frames": 9,
+                  "fps": 14
+                },
+                "cueillir": {
+                  "ligne": 4,
+                  "frames": 9,
+                  "fps": 10
+                },
+                "cueillir_haut": {
+                  "ligne": 5,
+                  "frames": 9,
+                  "fps": 10
+                },
+                "frapper": {
+                  "ligne": 6,
+                  "frames": 9,
+                  "fps": 12
+                },
+                "boire": {
+                  "ligne": 7,
+                  "frames": 9,
+                  "fps": 9
+                }
+              },
+              "equivalents": {
+                "abattre": "frapper",
+                "miner": "frapper",
+                "miner_percuteur": "frapper",
+                "miner_pic_pierre": "frapper",
+                "miner_pic_andouiller": "frapper",
+                "tailler": "frapper",
+                "chasser": "frapper",
+                "lancer": "frapper",
+                "pecher": "action"
+              }
+            }
+          }
+        },
+        "cape_fourrure": {
+          "feuille": "sprites/tribu_pl_femme_cape_fourrure.png",
+          "cadre": [
+            40,
+            40
+          ],
+          "animations": {
+            "idle": {
+              "ligne": 0,
+              "frames": 8,
+              "fps": 6
+            },
+            "marche": {
+              "ligne": 1,
+              "frames": 8,
+              "fps": 12,
+              "pas_px": 23
+            },
+            "course": {
+              "ligne": 2,
+              "frames": 8,
+              "fps": 20,
+              "pas_px": 30
+            },
+            "action": {
+              "ligne": 3,
+              "frames": 9,
+              "fps": 14
+            },
+            "cueillir": {
+              "ligne": 4,
+              "frames": 9,
+              "fps": 10
+            },
+            "cueillir_haut": {
+              "ligne": 5,
+              "frames": 9,
+              "fps": 10
+            },
+            "frapper": {
+              "ligne": 6,
+              "frames": 9,
+              "fps": 12
+            },
+            "boire": {
+              "ligne": 7,
+              "frames": 9,
+              "fps": 9
+            },
+            "abattre": {
+              "ligne": 6,
+              "frames": 9,
+              "fps": 12
+            },
+            "miner": {
+              "ligne": 6,
+              "frames": 9,
+              "fps": 12
+            },
+            "miner_percuteur": {
+              "ligne": 6,
+              "frames": 9,
+              "fps": 12
+            },
+            "miner_pic_pierre": {
+              "ligne": 6,
+              "frames": 9,
+              "fps": 12
+            },
+            "miner_pic_andouiller": {
+              "ligne": 6,
+              "frames": 9,
+              "fps": 12
+            },
+            "tailler": {
+              "ligne": 6,
+              "frames": 9,
+              "fps": 12
+            },
+            "chasser": {
+              "ligne": 6,
+              "frames": 9,
+              "fps": 12
+            },
+            "lancer": {
+              "ligne": 6,
+              "frames": 9,
+              "fps": 12
+            },
+            "pecher": {
+              "ligne": 3,
+              "frames": 9,
+              "fps": 14
+            }
+          },
+          "directions": {
+            "face": {
+              "feuille": "sprites/tribu_pl_femme_cape_fourrure_face.png",
+              "animations": {
+                "idle": {
+                  "ligne": 0,
+                  "frames": 8,
+                  "fps": 6
+                },
+                "marche": {
+                  "ligne": 1,
+                  "frames": 8,
+                  "fps": 12,
+                  "pas_px": 23
+                },
+                "course": {
+                  "ligne": 2,
+                  "frames": 8,
+                  "fps": 20,
+                  "pas_px": 30
+                },
+                "action": {
+                  "ligne": 3,
+                  "frames": 9,
+                  "fps": 14
+                },
+                "cueillir": {
+                  "ligne": 4,
+                  "frames": 9,
+                  "fps": 10
+                },
+                "cueillir_haut": {
+                  "ligne": 5,
+                  "frames": 9,
+                  "fps": 10
+                },
+                "frapper": {
+                  "ligne": 6,
+                  "frames": 9,
+                  "fps": 12
+                },
+                "boire": {
+                  "ligne": 7,
+                  "frames": 9,
+                  "fps": 9
+                }
+              },
+              "equivalents": {
+                "abattre": "frapper",
+                "miner": "frapper",
+                "miner_percuteur": "frapper",
+                "miner_pic_pierre": "frapper",
+                "miner_pic_andouiller": "frapper",
+                "tailler": "frapper",
+                "chasser": "frapper",
+                "lancer": "frapper",
+                "pecher": "action"
+              }
+            },
+            "dos": {
+              "feuille": "sprites/tribu_pl_femme_cape_fourrure_dos.png",
+              "animations": {
+                "idle": {
+                  "ligne": 0,
+                  "frames": 8,
+                  "fps": 6
+                },
+                "marche": {
+                  "ligne": 1,
+                  "frames": 8,
+                  "fps": 12,
+                  "pas_px": 23
+                },
+                "course": {
+                  "ligne": 2,
+                  "frames": 8,
+                  "fps": 20,
+                  "pas_px": 30
+                },
+                "action": {
+                  "ligne": 3,
+                  "frames": 9,
+                  "fps": 14
+                },
+                "cueillir": {
+                  "ligne": 4,
+                  "frames": 9,
+                  "fps": 10
+                },
+                "cueillir_haut": {
+                  "ligne": 5,
+                  "frames": 9,
+                  "fps": 10
+                },
+                "frapper": {
+                  "ligne": 6,
+                  "frames": 9,
+                  "fps": 12
+                },
+                "boire": {
+                  "ligne": 7,
+                  "frames": 9,
+                  "fps": 9
+                }
+              },
+              "equivalents": {
+                "abattre": "frapper",
+                "miner": "frapper",
+                "miner_percuteur": "frapper",
+                "miner_pic_pierre": "frapper",
+                "miner_pic_andouiller": "frapper",
+                "tailler": "frapper",
+                "chasser": "frapper",
+                "lancer": "frapper",
+                "pecher": "action"
+              }
+            }
+          }
+        },
+        "vetement_chaud": {
+          "feuille": "sprites/tribu_pl_femme_vetement_chaud.png",
+          "cadre": [
+            40,
+            40
+          ],
+          "animations": {
+            "idle": {
+              "ligne": 0,
+              "frames": 8,
+              "fps": 6
+            },
+            "marche": {
+              "ligne": 1,
+              "frames": 8,
+              "fps": 12,
+              "pas_px": 23
+            },
+            "course": {
+              "ligne": 2,
+              "frames": 8,
+              "fps": 20,
+              "pas_px": 30
+            },
+            "action": {
+              "ligne": 3,
+              "frames": 9,
+              "fps": 14
+            },
+            "cueillir": {
+              "ligne": 4,
+              "frames": 9,
+              "fps": 10
+            },
+            "cueillir_haut": {
+              "ligne": 5,
+              "frames": 9,
+              "fps": 10
+            },
+            "frapper": {
+              "ligne": 6,
+              "frames": 9,
+              "fps": 12
+            },
+            "boire": {
+              "ligne": 7,
+              "frames": 9,
+              "fps": 9
+            },
+            "abattre": {
+              "ligne": 6,
+              "frames": 9,
+              "fps": 12
+            },
+            "miner": {
+              "ligne": 6,
+              "frames": 9,
+              "fps": 12
+            },
+            "miner_percuteur": {
+              "ligne": 6,
+              "frames": 9,
+              "fps": 12
+            },
+            "miner_pic_pierre": {
+              "ligne": 6,
+              "frames": 9,
+              "fps": 12
+            },
+            "miner_pic_andouiller": {
+              "ligne": 6,
+              "frames": 9,
+              "fps": 12
+            },
+            "tailler": {
+              "ligne": 6,
+              "frames": 9,
+              "fps": 12
+            },
+            "chasser": {
+              "ligne": 6,
+              "frames": 9,
+              "fps": 12
+            },
+            "lancer": {
+              "ligne": 6,
+              "frames": 9,
+              "fps": 12
+            },
+            "pecher": {
+              "ligne": 3,
+              "frames": 9,
+              "fps": 14
+            },
+            "ramer": {
+              "ligne": 8,
+              "frames": 8,
+              "fps": 9
+            },
+            "ramer_repos": {
+              "ligne": 8,
+              "frames": 1,
+              "fps": 1
+            }
+          },
+          "directions": {
+            "face": {
+              "feuille": "sprites/tribu_pl_femme_vetement_chaud_face.png",
+              "animations": {
+                "idle": {
+                  "ligne": 0,
+                  "frames": 8,
+                  "fps": 6
+                },
+                "marche": {
+                  "ligne": 1,
+                  "frames": 8,
+                  "fps": 12,
+                  "pas_px": 23
+                },
+                "course": {
+                  "ligne": 2,
+                  "frames": 8,
+                  "fps": 20,
+                  "pas_px": 30
+                },
+                "action": {
+                  "ligne": 3,
+                  "frames": 9,
+                  "fps": 14
+                },
+                "cueillir": {
+                  "ligne": 4,
+                  "frames": 9,
+                  "fps": 10
+                },
+                "cueillir_haut": {
+                  "ligne": 5,
+                  "frames": 9,
+                  "fps": 10
+                },
+                "frapper": {
+                  "ligne": 6,
+                  "frames": 9,
+                  "fps": 12
+                },
+                "boire": {
+                  "ligne": 7,
+                  "frames": 9,
+                  "fps": 9
+                }
+              },
+              "equivalents": {
+                "abattre": "frapper",
+                "miner": "frapper",
+                "miner_percuteur": "frapper",
+                "miner_pic_pierre": "frapper",
+                "miner_pic_andouiller": "frapper",
+                "tailler": "frapper",
+                "chasser": "frapper",
+                "lancer": "frapper",
+                "pecher": "action"
+              }
+            },
+            "dos": {
+              "feuille": "sprites/tribu_pl_femme_vetement_chaud_dos.png",
+              "animations": {
+                "idle": {
+                  "ligne": 0,
+                  "frames": 8,
+                  "fps": 6
+                },
+                "marche": {
+                  "ligne": 1,
+                  "frames": 8,
+                  "fps": 12,
+                  "pas_px": 23
+                },
+                "course": {
+                  "ligne": 2,
+                  "frames": 8,
+                  "fps": 20,
+                  "pas_px": 30
+                },
+                "action": {
+                  "ligne": 3,
+                  "frames": 9,
+                  "fps": 14
+                },
+                "cueillir": {
+                  "ligne": 4,
+                  "frames": 9,
+                  "fps": 10
+                },
+                "cueillir_haut": {
+                  "ligne": 5,
+                  "frames": 9,
+                  "fps": 10
+                },
+                "frapper": {
+                  "ligne": 6,
+                  "frames": 9,
+                  "fps": 12
+                },
+                "boire": {
+                  "ligne": 7,
+                  "frames": 9,
+                  "fps": 9
+                }
+              },
+              "equivalents": {
+                "abattre": "frapper",
+                "miner": "frapper",
+                "miner_percuteur": "frapper",
+                "miner_pic_pierre": "frapper",
+                "miner_pic_andouiller": "frapper",
+                "tailler": "frapper",
+                "chasser": "frapper",
+                "lancer": "frapper",
+                "pecher": "action"
+              }
+            }
+          }
+        },
+        "vetement_leger": {
+          "feuille": "sprites/tribu_pl_femme_vetement_leger.png",
+          "cadre": [
+            40,
+            40
+          ],
+          "animations": {
+            "idle": {
+              "ligne": 0,
+              "frames": 8,
+              "fps": 6
+            },
+            "marche": {
+              "ligne": 1,
+              "frames": 8,
+              "fps": 12,
+              "pas_px": 23
+            },
+            "course": {
+              "ligne": 2,
+              "frames": 8,
+              "fps": 20,
+              "pas_px": 30
+            },
+            "action": {
+              "ligne": 3,
+              "frames": 9,
+              "fps": 14
+            },
+            "cueillir": {
+              "ligne": 4,
+              "frames": 9,
+              "fps": 10
+            },
+            "cueillir_haut": {
+              "ligne": 5,
+              "frames": 9,
+              "fps": 10
+            },
+            "frapper": {
+              "ligne": 6,
+              "frames": 9,
+              "fps": 12
+            },
+            "boire": {
+              "ligne": 7,
+              "frames": 9,
+              "fps": 9
+            },
+            "abattre": {
+              "ligne": 6,
+              "frames": 9,
+              "fps": 12
+            },
+            "miner": {
+              "ligne": 6,
+              "frames": 9,
+              "fps": 12
+            },
+            "miner_percuteur": {
+              "ligne": 6,
+              "frames": 9,
+              "fps": 12
+            },
+            "miner_pic_pierre": {
+              "ligne": 6,
+              "frames": 9,
+              "fps": 12
+            },
+            "miner_pic_andouiller": {
+              "ligne": 6,
+              "frames": 9,
+              "fps": 12
+            },
+            "tailler": {
+              "ligne": 6,
+              "frames": 9,
+              "fps": 12
+            },
+            "chasser": {
+              "ligne": 6,
+              "frames": 9,
+              "fps": 12
+            },
+            "lancer": {
+              "ligne": 6,
+              "frames": 9,
+              "fps": 12
+            },
+            "pecher": {
+              "ligne": 3,
+              "frames": 9,
+              "fps": 14
+            },
+            "ramer": {
+              "ligne": 8,
+              "frames": 8,
+              "fps": 9
+            },
+            "ramer_repos": {
+              "ligne": 8,
+              "frames": 1,
+              "fps": 1
+            }
+          },
+          "directions": {
+            "face": {
+              "feuille": "sprites/tribu_pl_femme_vetement_leger_face.png",
+              "animations": {
+                "idle": {
+                  "ligne": 0,
+                  "frames": 8,
+                  "fps": 6
+                },
+                "marche": {
+                  "ligne": 1,
+                  "frames": 8,
+                  "fps": 12,
+                  "pas_px": 23
+                },
+                "course": {
+                  "ligne": 2,
+                  "frames": 8,
+                  "fps": 20,
+                  "pas_px": 30
+                },
+                "action": {
+                  "ligne": 3,
+                  "frames": 9,
+                  "fps": 14
+                },
+                "cueillir": {
+                  "ligne": 4,
+                  "frames": 9,
+                  "fps": 10
+                },
+                "cueillir_haut": {
+                  "ligne": 5,
+                  "frames": 9,
+                  "fps": 10
+                },
+                "frapper": {
+                  "ligne": 6,
+                  "frames": 9,
+                  "fps": 12
+                },
+                "boire": {
+                  "ligne": 7,
+                  "frames": 9,
+                  "fps": 9
+                }
+              },
+              "equivalents": {
+                "abattre": "frapper",
+                "miner": "frapper",
+                "miner_percuteur": "frapper",
+                "miner_pic_pierre": "frapper",
+                "miner_pic_andouiller": "frapper",
+                "tailler": "frapper",
+                "chasser": "frapper",
+                "lancer": "frapper",
+                "pecher": "action"
+              }
+            },
+            "dos": {
+              "feuille": "sprites/tribu_pl_femme_vetement_leger_dos.png",
+              "animations": {
+                "idle": {
+                  "ligne": 0,
+                  "frames": 8,
+                  "fps": 6
+                },
+                "marche": {
+                  "ligne": 1,
+                  "frames": 8,
+                  "fps": 12,
+                  "pas_px": 23
+                },
+                "course": {
+                  "ligne": 2,
+                  "frames": 8,
+                  "fps": 20,
+                  "pas_px": 30
+                },
+                "action": {
+                  "ligne": 3,
+                  "frames": 9,
+                  "fps": 14
+                },
+                "cueillir": {
+                  "ligne": 4,
+                  "frames": 9,
+                  "fps": 10
+                },
+                "cueillir_haut": {
+                  "ligne": 5,
+                  "frames": 9,
+                  "fps": 10
+                },
+                "frapper": {
+                  "ligne": 6,
+                  "frames": 9,
+                  "fps": 12
+                },
+                "boire": {
+                  "ligne": 7,
+                  "frames": 9,
+                  "fps": 9
                 }
               },
               "equivalents": {
@@ -898,75 +2796,158 @@
     }
   ],
   "variante_enfant": {
+    "_doc": "Tribu PixelLab (outils/pixellab/integrer_tribu.py) : une feuille par tenue.",
     "tenues": {
       "": {
-        "feuille": "sprites/enfant_pagne.png",
+        "feuille": "sprites/tribu_pl_enfant.png",
         "cadre": [
-          32,
-          32
+          40,
+          40
         ],
         "animations": {
           "idle": {
             "ligne": 0,
-            "frames": 6,
-            "fps": 4
+            "frames": 8,
+            "fps": 6
           },
           "marche": {
             "ligne": 1,
             "frames": 8,
-            "fps": 14
+            "fps": 12,
+            "pas_px": 23
+          },
+          "course": {
+            "ligne": 2,
+            "frames": 8,
+            "fps": 20,
+            "pas_px": 30
           },
           "action": {
-            "ligne": 2,
-            "frames": 6,
+            "ligne": 3,
+            "frames": 9,
+            "fps": 14
+          },
+          "cueillir": {
+            "ligne": 4,
+            "frames": 9,
             "fps": 10
+          },
+          "cueillir_haut": {
+            "ligne": 5,
+            "frames": 9,
+            "fps": 10
+          },
+          "frapper": {
+            "ligne": 6,
+            "frames": 9,
+            "fps": 12
+          },
+          "boire": {
+            "ligne": 7,
+            "frames": 9,
+            "fps": 9
+          },
+          "abattre": {
+            "ligne": 6,
+            "frames": 9,
+            "fps": 12
+          },
+          "miner": {
+            "ligne": 6,
+            "frames": 9,
+            "fps": 12
+          },
+          "miner_percuteur": {
+            "ligne": 6,
+            "frames": 9,
+            "fps": 12
+          },
+          "miner_pic_pierre": {
+            "ligne": 6,
+            "frames": 9,
+            "fps": 12
+          },
+          "miner_pic_andouiller": {
+            "ligne": 6,
+            "frames": 9,
+            "fps": 12
+          },
+          "tailler": {
+            "ligne": 6,
+            "frames": 9,
+            "fps": 12
+          },
+          "chasser": {
+            "ligne": 6,
+            "frames": 9,
+            "fps": 12
+          },
+          "lancer": {
+            "ligne": 6,
+            "frames": 9,
+            "fps": 12
+          },
+          "pecher": {
+            "ligne": 3,
+            "frames": 9,
+            "fps": 14
+          },
+          "ramer": {
+            "ligne": 8,
+            "frames": 8,
+            "fps": 9
+          },
+          "ramer_repos": {
+            "ligne": 8,
+            "frames": 1,
+            "fps": 1
           }
         },
         "directions": {
           "face": {
-            "feuille": "sprites/enfant_pagne_face.png",
+            "feuille": "sprites/tribu_pl_enfant_face.png",
             "animations": {
               "idle": {
                 "ligne": 0,
-                "frames": 6,
-                "fps": 4
+                "frames": 8,
+                "fps": 6
               },
               "marche": {
                 "ligne": 1,
                 "frames": 8,
-                "fps": 16,
+                "fps": 12,
                 "pas_px": 23
               },
               "course": {
                 "ligne": 2,
                 "frames": 8,
-                "fps": 30,
-                "pas_px": 26
+                "fps": 20,
+                "pas_px": 30
               },
               "action": {
                 "ligne": 3,
-                "frames": 6,
-                "fps": 10
+                "frames": 9,
+                "fps": 14
               },
               "cueillir": {
                 "ligne": 4,
-                "frames": 6,
+                "frames": 9,
                 "fps": 10
               },
               "cueillir_haut": {
                 "ligne": 5,
-                "frames": 6,
+                "frames": 9,
                 "fps": 10
               },
               "frapper": {
                 "ligne": 6,
-                "frames": 6,
-                "fps": 10
+                "frames": 9,
+                "fps": 12
               },
               "boire": {
                 "ligne": 7,
-                "frames": 6,
-                "fps": 8
+                "frames": 9,
+                "fps": 9
               }
             },
             "equivalents": {
@@ -982,49 +2963,263 @@
             }
           },
           "dos": {
-            "feuille": "sprites/enfant_pagne_dos.png",
+            "feuille": "sprites/tribu_pl_enfant_dos.png",
             "animations": {
               "idle": {
                 "ligne": 0,
-                "frames": 6,
-                "fps": 4
+                "frames": 8,
+                "fps": 6
               },
               "marche": {
                 "ligne": 1,
                 "frames": 8,
-                "fps": 16,
+                "fps": 12,
                 "pas_px": 23
               },
               "course": {
                 "ligne": 2,
                 "frames": 8,
-                "fps": 30,
-                "pas_px": 26
+                "fps": 20,
+                "pas_px": 30
               },
               "action": {
                 "ligne": 3,
-                "frames": 6,
-                "fps": 10
+                "frames": 9,
+                "fps": 14
               },
               "cueillir": {
                 "ligne": 4,
-                "frames": 6,
+                "frames": 9,
                 "fps": 10
               },
               "cueillir_haut": {
                 "ligne": 5,
-                "frames": 6,
+                "frames": 9,
                 "fps": 10
               },
               "frapper": {
                 "ligne": 6,
-                "frames": 6,
-                "fps": 10
+                "frames": 9,
+                "fps": 12
               },
               "boire": {
                 "ligne": 7,
-                "frames": 6,
-                "fps": 8
+                "frames": 9,
+                "fps": 9
+              }
+            },
+            "equivalents": {
+              "abattre": "frapper",
+              "miner": "frapper",
+              "miner_percuteur": "frapper",
+              "miner_pic_pierre": "frapper",
+              "miner_pic_andouiller": "frapper",
+              "tailler": "frapper",
+              "chasser": "frapper",
+              "lancer": "frapper",
+              "pecher": "action"
+            }
+          }
+        }
+      },
+      "cape_fourrure": {
+        "feuille": "sprites/tribu_pl_enfant_cape_fourrure.png",
+        "cadre": [
+          40,
+          40
+        ],
+        "animations": {
+          "idle": {
+            "ligne": 0,
+            "frames": 8,
+            "fps": 6
+          },
+          "marche": {
+            "ligne": 1,
+            "frames": 8,
+            "fps": 12,
+            "pas_px": 23
+          },
+          "course": {
+            "ligne": 2,
+            "frames": 8,
+            "fps": 20,
+            "pas_px": 30
+          },
+          "action": {
+            "ligne": 3,
+            "frames": 9,
+            "fps": 14
+          },
+          "cueillir": {
+            "ligne": 4,
+            "frames": 9,
+            "fps": 10
+          },
+          "cueillir_haut": {
+            "ligne": 5,
+            "frames": 9,
+            "fps": 10
+          },
+          "frapper": {
+            "ligne": 6,
+            "frames": 9,
+            "fps": 12
+          },
+          "boire": {
+            "ligne": 7,
+            "frames": 9,
+            "fps": 9
+          },
+          "abattre": {
+            "ligne": 6,
+            "frames": 9,
+            "fps": 12
+          },
+          "miner": {
+            "ligne": 6,
+            "frames": 9,
+            "fps": 12
+          },
+          "miner_percuteur": {
+            "ligne": 6,
+            "frames": 9,
+            "fps": 12
+          },
+          "miner_pic_pierre": {
+            "ligne": 6,
+            "frames": 9,
+            "fps": 12
+          },
+          "miner_pic_andouiller": {
+            "ligne": 6,
+            "frames": 9,
+            "fps": 12
+          },
+          "tailler": {
+            "ligne": 6,
+            "frames": 9,
+            "fps": 12
+          },
+          "chasser": {
+            "ligne": 6,
+            "frames": 9,
+            "fps": 12
+          },
+          "lancer": {
+            "ligne": 6,
+            "frames": 9,
+            "fps": 12
+          },
+          "pecher": {
+            "ligne": 3,
+            "frames": 9,
+            "fps": 14
+          }
+        },
+        "directions": {
+          "face": {
+            "feuille": "sprites/tribu_pl_enfant_cape_fourrure_face.png",
+            "animations": {
+              "idle": {
+                "ligne": 0,
+                "frames": 8,
+                "fps": 6
+              },
+              "marche": {
+                "ligne": 1,
+                "frames": 8,
+                "fps": 12,
+                "pas_px": 23
+              },
+              "course": {
+                "ligne": 2,
+                "frames": 8,
+                "fps": 20,
+                "pas_px": 30
+              },
+              "action": {
+                "ligne": 3,
+                "frames": 9,
+                "fps": 14
+              },
+              "cueillir": {
+                "ligne": 4,
+                "frames": 9,
+                "fps": 10
+              },
+              "cueillir_haut": {
+                "ligne": 5,
+                "frames": 9,
+                "fps": 10
+              },
+              "frapper": {
+                "ligne": 6,
+                "frames": 9,
+                "fps": 12
+              },
+              "boire": {
+                "ligne": 7,
+                "frames": 9,
+                "fps": 9
+              }
+            },
+            "equivalents": {
+              "abattre": "frapper",
+              "miner": "frapper",
+              "miner_percuteur": "frapper",
+              "miner_pic_pierre": "frapper",
+              "miner_pic_andouiller": "frapper",
+              "tailler": "frapper",
+              "chasser": "frapper",
+              "lancer": "frapper",
+              "pecher": "action"
+            }
+          },
+          "dos": {
+            "feuille": "sprites/tribu_pl_enfant_cape_fourrure_dos.png",
+            "animations": {
+              "idle": {
+                "ligne": 0,
+                "frames": 8,
+                "fps": 6
+              },
+              "marche": {
+                "ligne": 1,
+                "frames": 8,
+                "fps": 12,
+                "pas_px": 23
+              },
+              "course": {
+                "ligne": 2,
+                "frames": 8,
+                "fps": 20,
+                "pas_px": 30
+              },
+              "action": {
+                "ligne": 3,
+                "frames": 9,
+                "fps": 14
+              },
+              "cueillir": {
+                "ligne": 4,
+                "frames": 9,
+                "fps": 10
+              },
+              "cueillir_haut": {
+                "ligne": 5,
+                "frames": 9,
+                "fps": 10
+              },
+              "frapper": {
+                "ligne": 6,
+                "frames": 9,
+                "fps": 12
+              },
+              "boire": {
+                "ligne": 7,
+                "frames": 9,
+                "fps": 9
               }
             },
             "equivalents": {
@@ -1042,73 +3237,155 @@
         }
       },
       "vetement_chaud": {
-        "feuille": "sprites/enfant.png",
+        "feuille": "sprites/tribu_pl_enfant_vetement_chaud.png",
         "cadre": [
-          32,
-          32
+          40,
+          40
         ],
         "animations": {
           "idle": {
             "ligne": 0,
-            "frames": 6,
-            "fps": 4
+            "frames": 8,
+            "fps": 6
           },
           "marche": {
             "ligne": 1,
             "frames": 8,
-            "fps": 14
+            "fps": 12,
+            "pas_px": 23
+          },
+          "course": {
+            "ligne": 2,
+            "frames": 8,
+            "fps": 20,
+            "pas_px": 30
           },
           "action": {
-            "ligne": 2,
-            "frames": 6,
+            "ligne": 3,
+            "frames": 9,
+            "fps": 14
+          },
+          "cueillir": {
+            "ligne": 4,
+            "frames": 9,
             "fps": 10
+          },
+          "cueillir_haut": {
+            "ligne": 5,
+            "frames": 9,
+            "fps": 10
+          },
+          "frapper": {
+            "ligne": 6,
+            "frames": 9,
+            "fps": 12
+          },
+          "boire": {
+            "ligne": 7,
+            "frames": 9,
+            "fps": 9
+          },
+          "abattre": {
+            "ligne": 6,
+            "frames": 9,
+            "fps": 12
+          },
+          "miner": {
+            "ligne": 6,
+            "frames": 9,
+            "fps": 12
+          },
+          "miner_percuteur": {
+            "ligne": 6,
+            "frames": 9,
+            "fps": 12
+          },
+          "miner_pic_pierre": {
+            "ligne": 6,
+            "frames": 9,
+            "fps": 12
+          },
+          "miner_pic_andouiller": {
+            "ligne": 6,
+            "frames": 9,
+            "fps": 12
+          },
+          "tailler": {
+            "ligne": 6,
+            "frames": 9,
+            "fps": 12
+          },
+          "chasser": {
+            "ligne": 6,
+            "frames": 9,
+            "fps": 12
+          },
+          "lancer": {
+            "ligne": 6,
+            "frames": 9,
+            "fps": 12
+          },
+          "pecher": {
+            "ligne": 3,
+            "frames": 9,
+            "fps": 14
+          },
+          "ramer": {
+            "ligne": 8,
+            "frames": 8,
+            "fps": 9
+          },
+          "ramer_repos": {
+            "ligne": 8,
+            "frames": 1,
+            "fps": 1
           }
         },
         "directions": {
           "face": {
-            "feuille": "sprites/enfant_face.png",
+            "feuille": "sprites/tribu_pl_enfant_vetement_chaud_face.png",
             "animations": {
               "idle": {
                 "ligne": 0,
-                "frames": 6,
-                "fps": 4
+                "frames": 8,
+                "fps": 6
               },
               "marche": {
                 "ligne": 1,
                 "frames": 8,
-                "fps": 16,
+                "fps": 12,
                 "pas_px": 23
               },
               "course": {
                 "ligne": 2,
                 "frames": 8,
-                "fps": 30,
-                "pas_px": 26
+                "fps": 20,
+                "pas_px": 30
               },
               "action": {
                 "ligne": 3,
-                "frames": 6,
-                "fps": 10
+                "frames": 9,
+                "fps": 14
               },
               "cueillir": {
                 "ligne": 4,
-                "frames": 6,
+                "frames": 9,
                 "fps": 10
               },
               "cueillir_haut": {
                 "ligne": 5,
-                "frames": 6,
+                "frames": 9,
                 "fps": 10
               },
               "frapper": {
                 "ligne": 6,
-                "frames": 6,
-                "fps": 10
+                "frames": 9,
+                "fps": 12
               },
               "boire": {
                 "ligne": 7,
-                "frames": 6,
-                "fps": 8
+                "frames": 9,
+                "fps": 9
               }
             },
             "equivalents": {
@@ -1124,49 +3401,49 @@
             }
           },
           "dos": {
-            "feuille": "sprites/enfant_dos.png",
+            "feuille": "sprites/tribu_pl_enfant_vetement_chaud_dos.png",
             "animations": {
               "idle": {
                 "ligne": 0,
-                "frames": 6,
-                "fps": 4
+                "frames": 8,
+                "fps": 6
               },
               "marche": {
                 "ligne": 1,
                 "frames": 8,
-                "fps": 16,
+                "fps": 12,
                 "pas_px": 23
               },
               "course": {
                 "ligne": 2,
                 "frames": 8,
-                "fps": 30,
-                "pas_px": 26
+                "fps": 20,
+                "pas_px": 30
               },
               "action": {
                 "ligne": 3,
-                "frames": 6,
-                "fps": 10
+                "frames": 9,
+                "fps": 14
               },
               "cueillir": {
                 "ligne": 4,
-                "frames": 6,
+                "frames": 9,
                 "fps": 10
               },
               "cueillir_haut": {
                 "ligne": 5,
-                "frames": 6,
+                "frames": 9,
                 "fps": 10
               },
               "frapper": {
                 "ligne": 6,
-                "frames": 6,
-                "fps": 10
+                "frames": 9,
+                "fps": 12
               },
               "boire": {
                 "ligne": 7,
-                "frames": 6,
-                "fps": 8
+                "frames": 9,
+                "fps": 9
               }
             },
             "equivalents": {
@@ -1184,73 +3461,155 @@
         }
       },
       "vetement_leger": {
-        "feuille": "sprites/enfant_leger.png",
+        "feuille": "sprites/tribu_pl_enfant_vetement_leger.png",
         "cadre": [
-          32,
-          32
+          40,
+          40
         ],
         "animations": {
           "idle": {
             "ligne": 0,
-            "frames": 6,
-            "fps": 4
+            "frames": 8,
+            "fps": 6
           },
           "marche": {
             "ligne": 1,
             "frames": 8,
-            "fps": 14
+            "fps": 12,
+            "pas_px": 23
+          },
+          "course": {
+            "ligne": 2,
+            "frames": 8,
+            "fps": 20,
+            "pas_px": 30
           },
           "action": {
-            "ligne": 2,
-            "frames": 6,
+            "ligne": 3,
+            "frames": 9,
+            "fps": 14
+          },
+          "cueillir": {
+            "ligne": 4,
+            "frames": 9,
             "fps": 10
+          },
+          "cueillir_haut": {
+            "ligne": 5,
+            "frames": 9,
+            "fps": 10
+          },
+          "frapper": {
+            "ligne": 6,
+            "frames": 9,
+            "fps": 12
+          },
+          "boire": {
+            "ligne": 7,
+            "frames": 9,
+            "fps": 9
+          },
+          "abattre": {
+            "ligne": 6,
+            "frames": 9,
+            "fps": 12
+          },
+          "miner": {
+            "ligne": 6,
+            "frames": 9,
+            "fps": 12
+          },
+          "miner_percuteur": {
+            "ligne": 6,
+            "frames": 9,
+            "fps": 12
+          },
+          "miner_pic_pierre": {
+            "ligne": 6,
+            "frames": 9,
+            "fps": 12
+          },
+          "miner_pic_andouiller": {
+            "ligne": 6,
+            "frames": 9,
+            "fps": 12
+          },
+          "tailler": {
+            "ligne": 6,
+            "frames": 9,
+            "fps": 12
+          },
+          "chasser": {
+            "ligne": 6,
+            "frames": 9,
+            "fps": 12
+          },
+          "lancer": {
+            "ligne": 6,
+            "frames": 9,
+            "fps": 12
+          },
+          "pecher": {
+            "ligne": 3,
+            "frames": 9,
+            "fps": 14
+          },
+          "ramer": {
+            "ligne": 8,
+            "frames": 8,
+            "fps": 9
+          },
+          "ramer_repos": {
+            "ligne": 8,
+            "frames": 1,
+            "fps": 1
           }
         },
         "directions": {
           "face": {
-            "feuille": "sprites/enfant_leger_face.png",
+            "feuille": "sprites/tribu_pl_enfant_vetement_leger_face.png",
             "animations": {
               "idle": {
                 "ligne": 0,
-                "frames": 6,
-                "fps": 4
+                "frames": 8,
+                "fps": 6
               },
               "marche": {
                 "ligne": 1,
                 "frames": 8,
-                "fps": 16,
+                "fps": 12,
                 "pas_px": 23
               },
               "course": {
                 "ligne": 2,
                 "frames": 8,
-                "fps": 30,
-                "pas_px": 26
+                "fps": 20,
+                "pas_px": 30
               },
               "action": {
                 "ligne": 3,
-                "frames": 6,
-                "fps": 10
+                "frames": 9,
+                "fps": 14
               },
               "cueillir": {
                 "ligne": 4,
-                "frames": 6,
+                "frames": 9,
                 "fps": 10
               },
               "cueillir_haut": {
                 "ligne": 5,
-                "frames": 6,
+                "frames": 9,
                 "fps": 10
               },
               "frapper": {
                 "ligne": 6,
-                "frames": 6,
-                "fps": 10
+                "frames": 9,
+                "fps": 12
               },
               "boire": {
                 "ligne": 7,
-                "frames": 6,
-                "fps": 8
+                "frames": 9,
+                "fps": 9
               }
             },
             "equivalents": {
@@ -1266,49 +3625,49 @@
             }
           },
           "dos": {
-            "feuille": "sprites/enfant_leger_dos.png",
+            "feuille": "sprites/tribu_pl_enfant_vetement_leger_dos.png",
             "animations": {
               "idle": {
                 "ligne": 0,
-                "frames": 6,
-                "fps": 4
+                "frames": 8,
+                "fps": 6
               },
               "marche": {
                 "ligne": 1,
                 "frames": 8,
-                "fps": 16,
+                "fps": 12,
                 "pas_px": 23
               },
               "course": {
                 "ligne": 2,
                 "frames": 8,
-                "fps": 30,
-                "pas_px": 26
+                "fps": 20,
+                "pas_px": 30
               },
               "action": {
                 "ligne": 3,
-                "frames": 6,
-                "fps": 10
+                "frames": 9,
+                "fps": 14
               },
               "cueillir": {
                 "ligne": 4,
-                "frames": 6,
+                "frames": 9,
                 "fps": 10
               },
               "cueillir_haut": {
                 "ligne": 5,
-                "frames": 6,
+                "frames": 9,
                 "fps": 10
               },
               "frapper": {
                 "ligne": 6,
-                "frames": 6,
-                "fps": 10
+                "frames": 9,
+                "fps": 12
               },
               "boire": {
                 "ligne": 7,
-                "frames": 6,
-                "fps": 8
+                "frames": 9,
+                "fps": 9
               }
             },
             "equivalents": {

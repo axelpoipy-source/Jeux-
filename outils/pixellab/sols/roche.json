@@ -1,0 +1,31 @@
+{
+ "tileset_id": "dbba8205-83b2-4593-ad45-bd323b7ac06c",
+ "mode": "standard",
+ "prompts": [
+  "bare grey rocky ground, cracked stone slabs",
+  "grey rocky ground with gravel, scree and small pebbles"
+ ],
+ "metadata": {
+  "edge_types": [
+   "lower",
+   "upper"
+  ],
+  "terrain_prompts": {
+   "lower": "intricate fractured stone slabs with deep jagged fissures and varied grey mineral tones, rendered in flat solid colours without gradients or shadows",
+   "upper": "dense accumulation of sharp grey gravel, angular scree, and scattered miniature pebbles forming a rugged textured field, drawn in flat solid tones"
+  },
+  "terrain_ids": {
+   "lower": "39f46ca3-b97e-4638-8bef-e61d0a164820",
+   "upper": "9547b646-7934-4d42-ad5d-1f0b506f8591"
+  },
+  "transition_size": 0.0,
+  "view": "high top-down",
+  "generation_parameters": {
+   "tile_strength": 1.0,
+   "tileset_adherence": 100.0,
+   "text_guidance_scale": 8.0,
+   "tileset_adherence_freedom": 500
+  },
+  "created_at": "2026-12-18T12:31:47.452107+00:00"
+ }
+}

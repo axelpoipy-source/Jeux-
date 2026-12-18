@@ -1,0 +1,31 @@
+{
+ "tileset_id": "6ffa275e-5cb0-4650-95f1-e57b6a91db1c",
+ "mode": "standard",
+ "prompts": [
+  "lush short green meadow grass, natural muted earthy greens",
+  "meadow grass mixed with clover, tiny pale wildflowers and a few dry yellow blades"
+ ],
+ "metadata": {
+  "edge_types": [
+   "lower",
+   "upper"
+  ],
+  "terrain_prompts": {
+   "lower": "dense meadow grass with blade-by-blade micro-texture and natural muted earthy greens in flat solid tones, no gradients or shadows",
+   "upper": "lush clover-mixed turf featuring tiny pale wildflowers and sparse dry yellow blades with intricate surface detail in flat solid colors, no gradients or shadows"
+  },
+  "terrain_ids": {
+   "lower": "37ac1748-a4fc-4ee2-af5f-dade98d94f7a",
+   "upper": "6422073f-e8fb-4188-901a-5102327cf5d6"
+  },
+  "transition_size": 0.0,
+  "view": "high top-down",
+  "generation_parameters": {
+   "tile_strength": 1.0,
+   "tileset_adherence": 100.0,
+   "text_guidance_scale": 8.0,
+   "tileset_adherence_freedom": 500
+  },
+  "created_at": "2026-12-18T12:24:32.372981+00:00"
+ }
+}
