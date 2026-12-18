@@ -158,25 +158,6 @@ func _travailler() -> void:
 			return
 
 
-## Un inconnu rencontré rejoint la tribu si elle va assez bien (ou si on lui offre une parure).
-func _recruter() -> void:
-	var r: Dictionary = Donnees.population["rencontre"]
-	var accepte := Etat.moyenne_besoins() >= float(r["besoins_min"])
-	var cadeau: String = r.get("cadeau", "")
-	if not accepte and cadeau != "" and Etat.possede({cadeau: 1}):
-		Etat.retirer({cadeau: 1})
-		Etat.essayer("fait:cadeau")
-		accepte = true
-	if accepte:
-		carte.arrivee = position
-		var id := Etat.ajouter_membre(-1)
-		Etat.dire(r["message_accueil"] % Etat.membre(id)["nom"])
-		if r.has("evenement_accueil"):
-			Etat.signaler(r["evenement_accueil"])
-	else:
-		Etat.dire(r["message_refus"] % "L'inconnu")
-
-
 func duree_usage() -> float:
 	if epuise and restes > 0:
 		return float(def.get("epuisement", {}).get("restes", {}).get("duree_usage", 1.0))
@@ -221,14 +202,17 @@ func agir(acteur_id: int) -> void:
 	Etat.ajouter(recolte)
 	Etat.essayer("fait:" + str(def.get("action", "")))
 	Etat.appliquer_besoins(def.get("effet_besoins", {}), acteur_id)
-	if def.get("recrue", false):
-		_recruter()
 	if def.has("prolongation_s"):
 		vie += float(def["prolongation_s"]) * Technologies.modificateur(def.get("modificateur_duree", ""))
 	if not recolte.is_empty():
 		Etat.dire("+ " + Donnees.texte_cout(recolte))
 	if def.has("minage"):
 		Minage.coup(self)
+	if def.get("recrue", false) and not _recruter():
+		# refus : le nomade reste avec les siens, on pourra revenir le voir
+		if def.has("evenement"):
+			Etat.signaler(def["evenement"])
+		return
 	if def.has("evenement"):
 		Etat.signaler(def["evenement"])
 	var ep: Dictionary = def.get("epuisement", {})
@@ -238,6 +222,27 @@ func agir(acteur_id: int) -> void:
 			_epuiser()
 	if def.has("minage") and not epuise:
 		Minage.apparence(self)
+
+
+## Même règle que la rencontre de la vue de côté (data/population.json « rencontre ») : l'inconnu
+## rejoint la tribu si elle va assez bien, ou contre une parure offerte. Renvoie vrai s'il vient.
+func _recruter() -> bool:
+	var r: Dictionary = Donnees.population["rencontre"]
+	var accepte := Etat.moyenne_besoins() >= float(r["besoins_min"])
+	var cadeau: String = r.get("cadeau", "")
+	if not accepte and cadeau != "" and Etat.possede({cadeau: 1}):
+		Etat.retirer({cadeau: 1})
+		Etat.essayer("fait:cadeau")
+		accepte = true
+	if not accepte:
+		Etat.dire(r["message_refus"] % def.get("nom", "L'inconnu").capitalize())
+		return false
+	carte.position_arrivee = position
+	var id := Etat.ajouter_membre(-1, int(def.get("variante_recrue", -1)))
+	Etat.dire(r["message_accueil"] % Etat.membre(id)["nom"])
+	if r.has("evenement_accueil"):
+		Etat.signaler(r["evenement_accueil"])
+	return true
 
 
 func _epuiser() -> void:
@@ -329,6 +334,13 @@ func _bouger(delta: float) -> void:
 	if _peur == "fuite":
 		_peur = "calme"
 		_apres_fuite()
+	# des humains curieux s'arrêtent et regardent celui qui approche
+	var cu: Dictionary = c.get("curieux", {})
+	if not cu.is_empty() and h != null and position.distance_to(h.position) < float(cu.get("arret_px", 60)):
+		if not troupeau.is_empty():
+			troupeau["cible"] = troupeau["centre"]
+		_animer("idle", h.position.x - position.x)
+		return
 	var v := float(c.get("vitesse_px_s", 15))
 	if not troupeau.is_empty():
 		_suivre_troupeau(c, v, delta)

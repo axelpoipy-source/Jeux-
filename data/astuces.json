@@ -72,10 +72,20 @@
       "id": "rencontre",
       "rubrique": "survie",
       "titre": "Rencontres",
-      "texte": "En explorant, on croise d'autres humains. Aborde-les : ils peuvent rejoindre ta tribu. À plusieurs, on survit mieux et des enfants naîtront.",
+      "texte": "Il y a très peu d'humains en ce temps-là. De petits groupes de nomades errent au loin : si tu en croises un, aborde-les, l'un d'eux peut rejoindre ta tribu. À plusieurs, on survit mieux et des enfants naîtront.",
       "declencheurs": [
         "signal:rencontre",
         "fait:rencontrer"
+      ]
+    },
+    {
+      "id": "campement_abandonne",
+      "rubrique": "survie",
+      "titre": "Campements abandonnés",
+      "texte": "Parfois, on tombe sur le campement froid de nomades partis depuis longtemps. Fouille-le : ils ont pu laisser des os, du silex ou une peau. Des humains sont passés par là, d'autres ne sont peut-être pas loin.",
+      "declencheurs": [
+        "signal:campement_abandonne",
+        "fait:fouiller"
       ]
     },
     {

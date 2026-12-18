@@ -34,7 +34,6 @@ var _boire_ici := false              # la marche en cours mène au bord de l'eau
 var _icone_tache: Texture2D = null
 var _tache_dessinee := ""
 var _suit := false                   # marche derrière le meneur (tribu sans feu)
-var _revoir_suite := 0.0
 var inaccessibles: Dictionary = {}   # objet -> temps de jeu jusqu'auquel on ne le vise plus (coincé)
 
 
@@ -161,12 +160,19 @@ func _process(delta: float) -> void:
 	if selectionne:
 		if _commandes(delta):
 			return
-	elif _suit and not is_nan(cible.x):
-		# en file : la place suit le meneur qui avance
-		_revoir_suite -= delta
-		if _revoir_suite <= 0.0:
-			_revoir_suite = 0.25
-			_suivre()
+	elif partie and partie.feu_tribu() == null and not _boire_ici and (is_nan(cible.x) or _suit) \
+			and (tache() == "libre" or not peut_travailler()):
+		# sans feu de tribu, on marche en file derrière le meneur ; les besoins passent avant
+		_reflexion -= delta
+		if _reflexion <= 0.0:
+			_reflexion = 1.0
+			_suit = false
+			cible = Vector2(NAN, NAN)
+			_decider()
+			if not is_nan(cible.x) or occupe():
+				return
+		_suivre_meneur(delta)
+		return
 	elif is_nan(cible.x):
 		_reflexion -= delta
 		if _reflexion <= 0.0:
@@ -219,7 +225,7 @@ func _vers_la_cible(delta: float) -> void:
 			_arrive()
 			return
 		var avant := position
-		_marcher(vers.normalized(), delta, vers.length(), 1.15 if _suit else 1.0)
+		_marcher(vers.normalized(), delta, vers.length())
 		# coincé contre un obstacle : on agit si l'objet est assez près, sinon on renonce
 		if position.distance_to(avant) < 0.05:
 			_bloque += delta
@@ -336,28 +342,31 @@ func _decider() -> void:
 	_suivre()
 
 
-## Sans feu de tribu : marcher derrière le meneur, chacun à sa place en éventail.
+## Sans feu de tribu : un membre recruté marche en file derrière celui que le joueur dirige
+## (data/population.json « suite »).
 func _suivre() -> void:
-	var chef: Node2D = partie.humain
-	if chef == null or chef == self:
-		return
-	var ecart := float(Donnees.camp.get("travail", {}).get("suite_ecart_px", 18))
-	var rang := 0
-	for id in partie.humains:
-		if partie.humains[id] == self:
-			break
-		if partie.humains[id] != chef:
-			rang += 1
-	var derriere := 1.0 if chef.sprite.flip_h else -1.0       # côté opposé au regard du meneur
-	var place: Vector2 = chef.position + Vector2(derriere * (ecart + (rang / 5) * 12.0 + absf(rang % 5 - 2) * 4.0), (rang % 5 - 2) * 7.0)
 	_suit = true
-	if position.distance_to(place) > ecart * 0.6:
-		cible_objet = null
-		cible = place
-		court = position.distance_to(place) > 60.0
-	elif not is_nan(cible.x) and cible_objet == null:
-		annuler()
-		_suit = true
+
+
+func _suivre_meneur(delta: float) -> void:
+	var m: Node2D = partie.humain
+	if m == null or m == self:
+		return
+	var su: Dictionary = Donnees.population.get("suite", {})
+	var rang := 1
+	for h in partie.humains.values():
+		if h == self:
+			break
+		if h != m:
+			rang += 1
+	var ecart := float(su.get("ecart_px", 14)) + float(su.get("espacement_px", 13)) * (rang - 1)
+	var vers := m.position - position
+	if vers.length() <= ecart:
+		if sprite.animation != "idle":
+			sprite.play("idle")
+		return
+	court = vers.length() > ecart * 3.0
+	_marcher(vers.normalized(), delta, vers.length() - ecart, float(su.get("vitesse_facteur", 1.2)))
 
 
 ## L'objet est-il à éviter pour l'instant (on n'a pas pu l'atteindre) ?
