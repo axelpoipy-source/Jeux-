@@ -1,0 +1,75 @@
+{
+  "group_id": "c7a44049-0950-4170-bde4-b6eee3886ec9",
+  "states": [
+    {
+      "character": {
+        "id": "cb44fa4c-02a8-4055-acfe-01e9ec4ebd5a",
+        "name": "Idle",
+        "prompt": "woolly mammoth, long shaggy brown hair, long curved tusks, trunk, wild animal, realistic proportions, natural muted colors, highly detailed, no orange",
+        "size": {
+          "width": 128,
+          "height": 128
+        },
+        "template_id": "bear",
+        "directions": 8,
+        "view": "low top-down",
+        "created_at": "2026-12-18T18:07:50.516772+00:00"
+      },
+      "folder": "Idle",
+      "frames": {
+        "rotations": {
+          "south": "Idle/rotations/south.png",
+          "south-east": "Idle/rotations/south-east.png",
+          "east": "Idle/rotations/east.png",
+          "north-east": "Idle/rotations/north-east.png",
+          "north": "Idle/rotations/north.png",
+          "north-west": "Idle/rotations/north-west.png",
+          "west": "Idle/rotations/west.png",
+          "south-west": "Idle/rotations/south-west.png"
+        },
+        "animations": {
+          "marche": {
+            "east": [
+              "Idle/animations/marche/east/frame_000.png",
+              "Idle/animations/marche/east/frame_001.png",
+              "Idle/animations/marche/east/frame_002.png",
+              "Idle/animations/marche/east/frame_003.png",
+              "Idle/animations/marche/east/frame_004.png",
+              "Idle/animations/marche/east/frame_005.png",
+              "Idle/animations/marche/east/frame_006.png",
+              "Idle/animations/marche/east/frame_007.png",
+              "Idle/animations/marche/east/frame_008.png"
+            ]
+          },
+          "fuite": {
+            "east": [
+              "Idle/animations/fuite/east/frame_000.png",
+              "Idle/animations/fuite/east/frame_001.png",
+              "Idle/animations/fuite/east/frame_002.png",
+              "Idle/animations/fuite/east/frame_003.png",
+              "Idle/animations/fuite/east/frame_004.png",
+              "Idle/animations/fuite/east/frame_005.png",
+              "Idle/animations/fuite/east/frame_006.png",
+              "Idle/animations/fuite/east/frame_007.png",
+              "Idle/animations/fuite/east/frame_008.png"
+            ]
+          },
+          "idle": {
+            "east": [
+              "Idle/animations/idle/east/frame_000.png",
+              "Idle/animations/idle/east/frame_001.png",
+              "Idle/animations/idle/east/frame_002.png",
+              "Idle/animations/idle/east/frame_003.png",
+              "Idle/animations/idle/east/frame_004.png",
+              "Idle/animations/idle/east/frame_005.png",
+              "Idle/animations/idle/east/frame_006.png",
+              "Idle/animations/idle/east/frame_007.png"
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "export_version": "3.1",
+  "export_date": "2026-12-18T18:24:55.145915"
+}

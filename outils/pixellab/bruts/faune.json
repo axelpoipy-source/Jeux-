@@ -1,0 +1,257 @@
+{
+ "lapin": {
+  "perso": "152e4ab8-7304-497d-9561-1e4194e983e6",
+  "job": "607faaab-2870-4339-897b-1117868e8822",
+  "anims": {
+   "idle": [
+    "3b09d804-132d-44ff-9032-ce53ebacc964"
+   ],
+   "marche": [
+    "ca8d53e6-1382-408d-8f3f-84334be39c0c"
+   ],
+   "fuite": [
+    "6184cdfc-7a67-41ca-a784-674e8295382f"
+   ]
+  }
+ },
+ "lievre_desert": {
+  "perso": "cc106c10-4003-480c-a6d3-1558ee5e9f70",
+  "job": "99bc1547-08e2-4fd1-a182-7f8175756d28",
+  "anims": {
+   "idle": [
+    "f1cb408b-2956-46b0-9b8f-2fcc356cf7bb"
+   ],
+   "marche": [
+    "a49b6a00-328c-49fc-b4c5-ad50002d9f72"
+   ],
+   "fuite": [
+    "2909f9ea-2cce-4110-810f-1bbb0d38d0ba"
+   ]
+  }
+ },
+ "marmotte": {
+  "perso": "1fe42b64-6e4c-4f31-a0d7-5b594fe34e60",
+  "job": "b282fff4-f7a0-4a8b-ae45-47c41577e387",
+  "anims": {
+   "idle": [
+    "6bbd9d57-fa8b-4526-a9e9-20410402c613"
+   ],
+   "marche": [
+    "177510dd-5589-4f04-9529-25fe5bc4f240"
+   ],
+   "fuite": [
+    "9619bde3-0731-4685-ab03-f0073dc844ed"
+   ]
+  }
+ },
+ "loup": {
+  "perso": "26abe06c-5d4b-494e-b482-4344ab5625c0",
+  "job": "4a9bac44-933f-4fb0-9ab0-5cae9a15eab6",
+  "anims": {
+   "idle": [
+    "fcedd811-9e3e-4292-b23e-6ed9e92dac06"
+   ],
+   "marche": [
+    "e657be28-6cad-40fe-b4df-e0220a325ba0"
+   ],
+   "fuite": [
+    "0e56646f-451a-4f9b-8aa1-7585abd71bea"
+   ]
+  }
+ },
+ "hyene": {
+  "perso": "606ec46a-c140-4e1c-9b85-c279f7bc1ca5",
+  "job": "f7d13b08-3184-4ffb-bf92-434b32d3d697",
+  "anims": {
+   "idle": [
+    "141869bb-f5e6-4e80-a8bc-b0e395f6b3d6"
+   ],
+   "marche": [
+    "80637ce8-3e7e-43ef-94d2-a85bef69ad3d"
+   ],
+   "fuite": [
+    "6a78e8d9-abcf-4c2d-b8cd-dbffac20cfbe"
+   ]
+  }
+ },
+ "biche": {
+  "perso": "99f01b81-4d01-4778-89de-3e8ec33702b8",
+  "job": "0d53da6b-761a-4cd8-9c8c-0463546b7f02",
+  "anims": {
+   "idle": [
+    "d490005a-3ebd-4389-95a7-419ba726134a"
+   ],
+   "marche": [
+    "aa1069ab-4280-480f-a61c-748e5e7329fc"
+   ],
+   "fuite": [
+    "b338a5d0-a8dc-42ad-b58d-38025f024880"
+   ]
+  }
+ },
+ "cerf": {
+  "perso": "1aa1730d-423b-4b95-a317-21f21fa82a62",
+  "job": "20852be7-dae6-45e0-9e3a-d9ef06b3202f",
+  "anims": {
+   "idle": [
+    "ded9a95d-0a52-47c8-956a-9856941e13a9"
+   ],
+   "marche": [
+    "e8c23cea-2fc5-42e8-a1f1-98a666185243"
+   ],
+   "fuite": [
+    "600e618c-3e83-431c-ad48-cc57111396f5"
+   ]
+  }
+ },
+ "gazelle": {
+  "perso": "053bf2ac-2d67-4b30-b140-71ffab0e7928",
+  "job": "0f369e7e-35d4-4299-9067-41cef13d76e2",
+  "anims": {
+   "idle": [
+    "81241b45-5996-4d21-9322-d6c254ed9201"
+   ],
+   "marche": [
+    "658e782f-3b3b-49fd-8a10-274923cc9968"
+   ],
+   "fuite": [
+    "f6b476e3-44ff-4071-89c7-91dc0b8de1be"
+   ]
+  }
+ },
+ "bouquetin": {
+  "perso": "dbec7b07-1d5a-45e9-96f0-54c0114ee802",
+  "job": "cb2337bc-0d38-4df3-9e59-a0bb08f5fe97",
+  "anims": {
+   "idle": [
+    "691b0ca6-e71e-4e9e-9dcd-0fd567957e55"
+   ],
+   "marche": [
+    "403fcb54-abf6-4732-9591-1bc651f1e119"
+   ],
+   "fuite": [
+    "2993d5ce-259e-45c2-98f7-07bbb91e6176"
+   ]
+  }
+ },
+ "renne": {
+  "perso": "365f41d6-5ea4-46dd-803b-ec212ece2817",
+  "job": "5c29213b-c31e-467d-b626-ebaecde52337",
+  "anims": {
+   "idle": [
+    "8c616643-7626-4710-937b-aaea3e08f873"
+   ],
+   "marche": [
+    "cc3b7a1d-32be-4ee7-81b2-85f87cf6ec9e"
+   ],
+   "fuite": [
+    "7eab856f-4b9c-40b9-8fc7-ae97cb6f1a36"
+   ]
+  }
+ },
+ "cheval": {
+  "perso": "9b42c725-3338-44d8-bd94-290e02ee97b8",
+  "job": "eb464c24-1c17-4356-a69c-2c3bc1acdd19",
+  "anims": {
+   "idle": [
+    "3023f6a1-c150-444c-9884-28422af4c045"
+   ],
+   "marche": [
+    "e44557b7-576b-44c8-943d-69fb8511848f"
+   ],
+   "fuite": [
+    "31ebf070-43f9-4c3f-acab-3d1eebfb8295"
+   ]
+  }
+ },
+ "aurochs": {
+  "perso": "322fa40c-f18f-4f85-9a93-a276b4878f01",
+  "job": "729e6deb-3a6b-4ab2-9c75-912971c1ba5e",
+  "anims": {
+   "idle": [
+    "c0ebc4bf-6bdf-46c6-ab81-dbf358d926a6"
+   ],
+   "marche": [
+    "993d39c5-fd18-482b-b0c8-d322949cbc2d"
+   ],
+   "fuite": [
+    "46852d8c-7502-440b-90b1-11ecadb21655"
+   ]
+  }
+ },
+ "buffle": {
+  "perso": "66ec428b-0b78-4cd9-a756-a125bc12a1c0",
+  "job": "de67bb45-a606-43f0-ac15-2fb2844e4803",
+  "anims": {
+   "idle": [
+    "d74390c2-6810-45c1-915e-1ae4949692ad"
+   ],
+   "marche": [
+    "9c4b493b-443c-4aea-96b9-c4f0a3fc9a64"
+   ],
+   "fuite": [
+    "e4097e3e-55ef-4b12-b1dd-47b3430f2006"
+   ]
+  }
+ },
+ "sanglier": {
+  "perso": "c82c6eef-7ad6-416b-a3be-9ed9152d9cea",
+  "job": "b60e0d90-21fa-4795-8f4e-c6ce91400ad2",
+  "anims": {
+   "idle": [
+    "8b78b13b-b6d1-4592-aeca-445af44f90f5"
+   ],
+   "marche": [
+    "25983ae3-272b-4778-90e7-5d12765dad38"
+   ],
+   "fuite": [
+    "07990217-a299-4533-9aec-2674d3798b46"
+   ]
+  }
+ },
+ "ours": {
+  "perso": "d705abb8-803d-4916-8b12-0da89e336943",
+  "job": "180f44b7-c3eb-4ed1-9192-3d31301daca5",
+  "anims": {
+   "idle": [
+    "320e3d8f-31c3-48b4-8969-51f966845978"
+   ],
+   "marche": [
+    "ac7a8650-fa41-4dff-862b-6705bacbb7b3"
+   ],
+   "fuite": [
+    "c930ab50-3820-4847-b78c-8f03a9211f8a"
+   ]
+  }
+ },
+ "lion_cavernes": {
+  "perso": "a3058439-e666-4cee-9f81-06a4df97a673",
+  "job": "2e977eab-d5b1-49fb-a29a-a5b5d1afeced",
+  "anims": {
+   "idle": [
+    "b8880877-8a82-43e0-9129-d3de74ba6b0a"
+   ],
+   "marche": [
+    "b9c5be6a-a325-4c06-95fc-d40c2e877cf8"
+   ],
+   "fuite": [
+    "5f1d682d-07ce-42ca-9a69-42a7c17dc11e"
+   ]
+  }
+ },
+ "mammouth": {
+  "perso": "cb44fa4c-02a8-4055-acfe-01e9ec4ebd5a",
+  "job": "1cd9cd14-83b4-4365-83b1-bdf6a324fca4",
+  "anims": {
+   "idle": [
+    "97b79fa4-7a88-4be9-b3b6-84515858435b"
+   ],
+   "marche": [
+    "1d462dcb-d5e5-4015-87a7-4c2bf1b89544"
+   ],
+   "fuite": [
+    "9bb15a55-544e-4889-9299-2e1cc0a2a58a"
+   ]
+  }
+ }
+}

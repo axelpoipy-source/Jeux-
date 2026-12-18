@@ -61,6 +61,14 @@ func _initialize() -> void:
 	verifier(hud._panneau_nom == "maj", "les nouveautés s'ouvrent depuis les réglages")
 	verifier(not hud.maj_non_lue() and not hud._onglet_maj_point.visible, "une fois lues, la pastille s'éteint")
 	hud.fermer_panneau()
+	# touche retour d'Android : ouvre les réglages, la referme, et ne quitte jamais le jeu
+	verifier(not ProjectSettings.get_setting("application/config/quit_on_go_back"), "la touche retour ne coupe pas la partie")
+	hud.notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST)
+	await process_frame
+	verifier(hud._panneau_nom == "menu", "la touche retour ouvre les réglages")
+	hud.notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST)
+	await process_frame
+	verifier(hud._panneau == null, "la touche retour referme la fenêtre ouverte")
 	var E: Node = root.get_node("Etat")
 	E.regler_volume("musique", 0.3)
 	E._reglages_lus = false

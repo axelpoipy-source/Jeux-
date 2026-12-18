@@ -469,6 +469,21 @@
           {
             "entree": {},
             "sortie": {
+              "ble_amidonnier": 2,
+              "orge": 2
+            },
+            "evenement": "cereales_cultivees",
+            "requiert": {
+              "technologie": "irrigation",
+              "etats": [
+                "maitrisee"
+              ]
+            },
+            "note": "Champ irrigué : récolte doublée."
+          },
+          {
+            "entree": {},
+            "sortie": {
               "ble_amidonnier": 1,
               "orge": 1
             },
@@ -578,6 +593,23 @@
       "camp": {
         "tache": "artisan",
         "transformations": [
+          {
+            "entree": {
+              "argile": 3,
+              "bois": 1
+            },
+            "sortie": {
+              "pot": 2
+            },
+            "evenement": "pot_cuit",
+            "requiert": {
+              "technologie": "roue",
+              "etats": [
+                "maitrisee"
+              ]
+            },
+            "note": "Tour de potier : deux pots par fournée."
+          },
           {
             "entree": {
               "argile": 2,
@@ -733,7 +765,7 @@
       "sprite": {
         "feuille": "sprites/camp/four_fondeur.png",
         "cadre": [
-          32,
+          38,
           36
         ],
         "animations": {
@@ -775,6 +807,24 @@
               "cuivre": 1
             },
             "evenement": "cuivre_fondu"
+          },
+          {
+            "entree": {
+              "sable": 3,
+              "bois": 4
+            },
+            "sortie": {
+              "perles_verre": 2
+            },
+            "evenement": "perles_fondues",
+            "requiert": {
+              "technologie": "verre",
+              "etats": [
+                "en_apprentissage",
+                "maitrisee"
+              ]
+            },
+            "note": "Verre : sable fondu au four, en perles."
           }
         ],
         "note": "Chaque geste fait la première transformation possible avec le stock ; une transformation peut exiger un savoir (« requiert »). L'alliage passe avant la fonte : le cuivre fondu sert au bronze."

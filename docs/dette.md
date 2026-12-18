@@ -143,9 +143,15 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 - Posées sur la peau, des ressources d'une même famille valent le coût de la famille (2 grains d'engrain = « 2 céréales ») ; mais le prélèvement prend dans le sac les membres les moins nourrissants, pas forcément ceux posés.
 - Les plats cuisinés (farine, galette, bouillie, soupe) n'ont qu'une icône : pas d'image posée sur la peau de l'atelier ni de geste « moudre » dédié. La meule et le pot ne se voient pas dans les mains.
 - Bouillie et soupe exigent un pot ; en vrai, on faisait aussi bouillir de l'eau avec des pierres chauffées dans une peau, bien avant la poterie : pas modélisé.
+
+## Début de partie rapide (18/12)
+- Le chronométrage (`tests/test_debut_rapide.gd`) est celui d'un joueur qui connaît le chemin et ne combine jamais à l'aveugle ; il ne mange ni ne boit (besoins remis à plein) et contourne l'eau par petits détours. Un vrai premier joueur mettra plus longtemps : l'objectif de 10 minutes n'est vérifié qu'en ordre de grandeur.
+- Les objets du départ (`depart.autour`) sont des objets posés (comme le premier inconnu) : ils s'ajoutent au peuplement de la graine sans le remplacer et sont sauvegardés avec les objets du joueur.
+- La vérification des recettes pressenties tourne une fois par seconde de jeu sur toutes les recettes à bloc `decouverte` (six aujourd'hui) ; à revoir si elles deviennent des centaines.
 - Cadres de fenêtres « cuits » sur le processeur (Hud.cuire_9_tranches) : la répétition des tranches par la carte graphique zébrait les grandes fenêtres dans Chrome sur Android. Les boutons et les cases gardent la répétition matérielle (petits, pas de défaut constaté) ; à cuire aussi si un téléphone en montre.
 - Arbres PixelLab (18/12, lot 2a) : les 59 arbres de la bibliothèque sont dessinés par PixelLab (`outils/pixellab/arbres_pro.py`), image fixe, sans souche ni version abattue dessinée par PixelLab ; les fruitiers, buissons à baies et arbres phares de profil (`arbres_phares.json`) restent à l'ancien style. Tailles prises sur le dessin (un peu plus petites que l'échelle de référence pour les plus grands, 256 px au plus). À faire : fruitiers et buissons, souches.
 - Tribu PixelLab (18/12, lot 2b) : homme, femme et enfant redessinés en trois tenues avec 8 gestes (repos, marche, course, ramasser, cueillir, cueillir en haut, frapper, boire) en face, dos et profil. Les autres gestes (lancer, pêcher) reprennent « frapper » ou « ramasser » ; le geste « ramer » des recrues est ajouté par outils/anim_pagaie_tribu.py (pagaie dessinée par-dessus la pose à genoux de « boire »). Le héros n'a toujours qu'une tenue (sa feuille ne change pas avec les vêtements). Les anciennes feuilles humain_b/c et enfant restent dans assets/ (plus déclarées) : à supprimer avec le moteur latéral.
+- Nature et faune PixelLab (18/12 soir, lot 3) : toute la bibliothèque (447 éléments, 3-4 variantes par espèce) et les 17 bêtes sont dessinées par PixelLab. Les objets des lots « pro » remplissent leur cadre : certains rochers et fleurs sont plus grands que l'échelle de référence (ex. granit ~80 px au lieu de 64). Aspect « cueilli » : baies et fruitiers redessinés sans fruits (edit-image-pixen) ; céréales = bas des tiges ; champignons et légumes = restes génériques. Bêtes : profil seulement (pas de face/dos, budget), repos / marche / fuite ; le lion des cavernes a une crinière et paraît de trois quarts face ; la biche est tachetée comme un faon ; l'aurochs ressemble à un bison. À refaire quand le budget revient.
 
 ## Sons (18/12)
 
@@ -159,3 +165,18 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 - Le filon de cuivre reprend les dessins du flanc de basalte (il doit avoir l'air ordinaire) ; le granite à étain a ses trois dessins.
 - L'emprise au sol reste un disque au pied (data/carte/generation.json « solides ») : on peut passer derrière la partie haute d'un flanc, qui devient translucide. On ne grimpe pas sur les flancs et ils ne font pas de falaise continue : la montagne reste un sol rocheux semé d'escarpements.
 
+## Antiquité (18/12, fil « Faire avancer l'âge du bronze »)
+
+- Les caravanes de la carte restent immobiles ; celles qui font halte au camp (une fois le commerce maîtrisé)
+  apparaissent et repartent sans qu'on les voie marcher.
+- Le héros choisit son échange dans une fenêtre ; un villageois au comptoir prend la première offre possible.
+- Le canal d'irrigation n'a pas à être relié à la rivière ni au champ : c'est le savoir maîtrisé qui double la
+  récolte de tous les champs.
+- La voile n'est pas dessinée sur l'embarcation : elle ne fait qu'accélérer la navigation quand elle est au sac.
+- L'argent (coupellation) n'est pas encore là : seul l'or est extrait et travaillé.
+
+## Version Android (18/12)
+- L'APK de test est fait sans Gradle (modèle Android précompilé de Godot) : il vise l'API 35 et ne peut pas devenir un AAB pour le Play Store. Il faudra l'export Gradle avec le vrai SDK Android (voir `docs/android.md`).
+- APK signé avec une clé de test (dossier partagé `builds/android/cle-test/`), pas la clé d'envoi définitive du Play Store.
+- Pas d'essai sur téléphone ni émulateur depuis la session cloud : l'APK est vérifié (signature, icônes, bibliothèques arm64 et armv7), le jeu au doigt a été éprouvé par la version web sur téléphone.
+- Pas de rendu Vulkan (Mobile) : le rendu Compatibilité reste, comme sur PC et web.

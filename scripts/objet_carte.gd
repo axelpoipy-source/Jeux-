@@ -78,8 +78,23 @@ func configurer(d: Dictionary, c: String, pos: Vector2, k: Node) -> void:
 		teinte.a = float(Donnees.carte.get("poissons", {}).get("opacite", 0.7))
 		sprite.modulate = teinte
 	maj_saison()
+	if def.has("visible_si"):
+		Technologies.progression_changee.connect(_maj_visible_si)
+		_maj_visible_si()
 	_revoir_traitement()
 	queue_redraw()
+
+
+## Objet qui n'existe pas encore à l'époque du joueur (« visible_si » : technologie, états) : les
+## caravanes de marchands d'étain ne parcourent la carte qu'une fois le bronze maîtrisé. La place est
+## tirée de la graine dès le début ; l'objet paraît quand le savoir est là.
+func _maj_visible_si() -> void:
+	var c: Dictionary = def["visible_si"]
+	var v: bool = Technologies.etat(str(c.get("technologie", ""))) in c.get("etats", ["maitrisee"])
+	if v != visible and not epuise:
+		visible = v
+		if not v:
+			self.selectionne = false
 
 
 ## Seuls les objets qui changent d'eux-mêmes (bêtes, feu qui s'éteint, plante qui repousse, grand
@@ -89,6 +104,8 @@ func _revoir_traitement() -> void:
 
 
 func est_interactif() -> bool:
+	if def.has("visible_si") and not visible:
+		return false
 	if epuise:
 		return restes > 0
 	if def.get("plan", "") != "jeu" or not def.has("action") or _peur == "cache" or _peur == "envol":
@@ -157,8 +174,13 @@ func _verifier_poste() -> Dictionary:
 	var c: Dictionary = def["camp"]
 	if c.has("saisons") and not (Etat.saison().get("id", "") in c["saisons"]):
 		return {"ok": false, "raison": "Pas en cette saison."}
+	var connues := _transformations_connues()
+	if connues.is_empty() and def["camp"].has("sans_savoir"):
+		return {"ok": true, "raison": ""}
+	if not connues.is_empty() and def["camp"].get("choix", false):
+		return {"ok": true, "raison": ""}      # marchands : la fenêtre d'échange montre ce qui manque
 	var manque := {}
-	for t in _transformations_connues():
+	for t in connues:
 		if Etat.possede(t.get("entree", {})):
 			return {"ok": true, "raison": ""}
 		if manque.is_empty():
@@ -179,8 +201,22 @@ func _transformations_connues() -> Array:
 
 
 ## Un geste au poste : la première transformation possible (entrée du stock -> sortie au stock).
-func _travailler() -> void:
-	for t in _transformations_connues():
+## Un poste dont on ne connaît encore aucune transformation mais qui déclare « sans_savoir »
+## (les marchands d'étain croisés avant de savoir commercer) dit son message et émet son événement.
+func _travailler(acteur_id := -1) -> void:
+	var connues := _transformations_connues()
+	var ss: Dictionary = def["camp"].get("sans_savoir", {})
+	if connues.is_empty() and not ss.is_empty():
+		Etat.dire(str(ss.get("message", "")))
+		if ss.has("evenement"):
+			Etat.signaler(ss["evenement"])
+		return
+	# marchands (« choix ») : le joueur choisit son échange dans une fenêtre (Hud.ouvrir_echange)
+	if def["camp"].get("choix", false) and carte and carte.heros and "partie" in carte.heros \
+			and carte.heros.partie and carte.heros.partie.hud and acteur_id == carte.heros.membre_id:
+		carte.heros.partie.hud.ouvrir_echange(self)
+		return
+	for t in connues:
 		if Etat.possede(t.get("entree", {})):
 			Etat.retirer(t.get("entree", {}))
 			Etat.ajouter(t.get("sortie", {}))
@@ -189,6 +225,24 @@ func _travailler() -> void:
 			if t.has("evenement"):
 				Etat.signaler(t["evenement"])
 			return
+
+
+## Les offres que l'on sait faire à ce poste (marchands : ce qu'on peut échanger).
+func offres() -> Array:
+	return _transformations_connues()
+
+
+## Un échange choisi dans la fenêtre : l'offre t (entrée -> sortie), si le stock le permet.
+func echanger(t: Dictionary) -> bool:
+	if not (t in _transformations_connues()) or not Etat.possede(t.get("entree", {})):
+		return false
+	Etat.retirer(t.get("entree", {}))
+	Etat.ajouter(t.get("sortie", {}))
+	Etat.dire("+ " + Donnees.texte_cout(t.get("sortie", {})))
+	Etat.essayer("fait:echanger")
+	if t.has("evenement"):
+		Etat.signaler(t["evenement"])
+	return true
 
 
 func duree_usage() -> float:
@@ -238,7 +292,7 @@ func agir(acteur_id: int) -> void:
 			Etat.signaler(def["evenement"])
 		return
 	if _camp().has("transformations"):
-		_travailler()
+		_travailler(acteur_id)
 		return
 	Etat.retirer(def.get("cout", {}))
 	var recolte := _recolte()

@@ -1,5 +1,5 @@
 {
-  "note": "Recettes de l'âge du bronze : on coule le bronze dans un moule d'argile, puis on emmanche. L'alliage lui-même se fait au four de fondeur (data/objets/camp.json, transformations). Chaque recette a ses propres quantités (l'atelier reconnaît une recette à ce qui est posé sur la toile) : le pic demande une tête plus lourde, la faucille un manche ligaturé.",
+  "note": "Recettes de l'âge du bronze : on coule le bronze dans un moule d'argile, puis on emmanche. L'alliage lui-même se fait au four de fondeur (data/objets/camp.json, transformations). Chaque recette a ses propres quantités (l'atelier reconnaît une recette à ce qui est posé sur la toile) : le pic demande une tête plus lourde, la faucille un manche ligaturé. Suite de l'Antiquité (docs/antiquite.md) : roue et charrette, tablettes d'argile, canal, comptoir, bas fourneau et outils de fer forgés.",
   "recettes": [
     {
       "id": "couler_hache_bronze",
@@ -62,6 +62,238 @@
         ]
       },
       "evenement": "faucille_bronze_coulee"
+    },
+    {
+      "id": "tailler_roue",
+      "nom": "Tailler une roue pleine",
+      "cout": {
+        "bois": 3,
+        "cordelette": 1
+      },
+      "produit": {
+        "roue": 1
+      },
+      "duree": 5.0,
+      "requiert": {
+        "technologie": "roue",
+        "etats": [
+          "en_apprentissage",
+          "maitrisee"
+        ]
+      },
+      "evenement": "roue_taillee"
+    },
+    {
+      "id": "graver_tablette",
+      "nom": "Graver une tablette d'argile",
+      "cout": {
+        "argile": 1,
+        "herbes": 1
+      },
+      "produit": {
+        "tablette_argile": 1
+      },
+      "duree": 3.0,
+      "requiert": {
+        "technologie": "ecriture",
+        "etats": [
+          "en_apprentissage",
+          "maitrisee"
+        ]
+      },
+      "evenement": "tablette_gravee"
+    },
+    {
+      "id": "forger_hache_fer",
+      "nom": "Forger une hache de fer",
+      "cout": {
+        "fer": 1,
+        "bois": 1,
+        "cuir": 1
+      },
+      "produit": {
+        "hache_fer": 1
+      },
+      "duree": 6.0,
+      "requiert": {
+        "technologie": "fer",
+        "etats": [
+          "en_apprentissage",
+          "maitrisee"
+        ]
+      },
+      "evenement": "hache_fer_forgee"
+    },
+    {
+      "id": "forger_pic_fer",
+      "nom": "Forger un pic de fer",
+      "cout": {
+        "fer": 2,
+        "bois": 1
+      },
+      "produit": {
+        "pic_fer": 1
+      },
+      "duree": 6.0,
+      "requiert": {
+        "technologie": "fer",
+        "etats": [
+          "maitrisee"
+        ]
+      },
+      "evenement": "pic_fer_forge"
+    },
+    {
+      "id": "batir_charrette",
+      "nom": "Bâtir une charrette",
+      "cout": {
+        "roue": 2,
+        "bois": 6,
+        "cordelette": 2
+      },
+      "place_objet": "charrette",
+      "camp": true,
+      "camp_seulement": true,
+      "chantier": {
+        "gestes": 8
+      },
+      "requiert": {
+        "technologie": "roue",
+        "etats": [
+          "en_apprentissage",
+          "maitrisee"
+        ]
+      },
+      "evenement": "charrette_construite"
+    },
+    {
+      "id": "batir_canal",
+      "nom": "Creuser un canal d'irrigation",
+      "cout": {
+        "bois": 2,
+        "pierre": 4
+      },
+      "place_objet": "canal",
+      "camp": true,
+      "camp_seulement": true,
+      "chantier": {
+        "gestes": 12
+      },
+      "requiert": {
+        "technologie": "irrigation",
+        "etats": [
+          "en_apprentissage",
+          "maitrisee"
+        ]
+      },
+      "evenement": "canal_creuse"
+    },
+    {
+      "id": "batir_comptoir",
+      "nom": "Bâtir un comptoir",
+      "cout": {
+        "bois": 8,
+        "argile": 6,
+        "pot": 2,
+        "tablette_argile": 1
+      },
+      "place_objet": "comptoir",
+      "camp": true,
+      "camp_seulement": true,
+      "chantier": {
+        "gestes": 10
+      },
+      "requiert": {
+        "technologie": "commerce_etain",
+        "etats": [
+          "en_apprentissage",
+          "maitrisee"
+        ]
+      },
+      "evenement": "comptoir_construit",
+      "unique": true
+    },
+    {
+      "id": "batir_bas_fourneau",
+      "nom": "Bâtir un bas fourneau",
+      "cout": {
+        "argile": 12,
+        "pierre": 8
+      },
+      "place_objet": "bas_fourneau",
+      "camp": true,
+      "camp_seulement": true,
+      "chantier": {
+        "gestes": 10
+      },
+      "requiert": {
+        "technologie": "fer",
+        "etats": [
+          "en_apprentissage",
+          "maitrisee"
+        ]
+      },
+      "evenement": "bas_fourneau_construit"
+    },
+    {
+      "id": "tisser_voile",
+      "nom": "Tisser une voile",
+      "cout": {
+        "fibres": 6,
+        "cordelette": 2,
+        "bois": 2
+      },
+      "produit": {
+        "voile": 1
+      },
+      "duree": 6.0,
+      "requiert": {
+        "technologie": "voile",
+        "etats": [
+          "en_apprentissage",
+          "maitrisee"
+        ]
+      },
+      "evenement": "voile_tissee"
+    },
+    {
+      "id": "marteler_torque",
+      "nom": "Marteler un torque d'or",
+      "cout": {
+        "pepite_or": 2
+      },
+      "produit": {
+        "bijou_or": 1
+      },
+      "duree": 5.0,
+      "requiert": {
+        "technologie": "orfevrerie",
+        "etats": [
+          "en_apprentissage",
+          "maitrisee"
+        ]
+      },
+      "evenement": "torque_martele"
+    },
+    {
+      "id": "frapper_monnaie",
+      "nom": "Frapper des pièces",
+      "cout": {
+        "pepite_or": 1,
+        "bronze": 1
+      },
+      "produit": {
+        "pieces": 6
+      },
+      "duree": 4.0,
+      "requiert": {
+        "technologie": "monnaie",
+        "etats": [
+          "en_apprentissage",
+          "maitrisee"
+        ]
+      },
+      "evenement": "monnaie_frappee"
     }
   ]
 }

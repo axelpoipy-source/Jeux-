@@ -1,0 +1,75 @@
+{
+  "group_id": "88c87b65-d8e4-4b7b-960a-5374cb588332",
+  "states": [
+    {
+      "character": {
+        "id": "322fa40c-f18f-4f85-9a93-a276b4878f01",
+        "name": "Idle",
+        "prompt": "aurochs bull, extinct wild cattle, very dark brown coat with pale back stripe, long forward-curving horns, wild animal, realistic proportions, natural muted colors, highly detailed, no orange",
+        "size": {
+          "width": 96,
+          "height": 96
+        },
+        "template_id": "horse",
+        "directions": 8,
+        "view": "low top-down",
+        "created_at": "2026-12-18T18:07:29.033237+00:00"
+      },
+      "folder": "Idle",
+      "frames": {
+        "rotations": {
+          "south": "Idle/rotations/south.png",
+          "south-east": "Idle/rotations/south-east.png",
+          "east": "Idle/rotations/east.png",
+          "north-east": "Idle/rotations/north-east.png",
+          "north": "Idle/rotations/north.png",
+          "north-west": "Idle/rotations/north-west.png",
+          "west": "Idle/rotations/west.png",
+          "south-west": "Idle/rotations/south-west.png"
+        },
+        "animations": {
+          "marche": {
+            "east": [
+              "Idle/animations/marche/east/frame_000.png",
+              "Idle/animations/marche/east/frame_001.png",
+              "Idle/animations/marche/east/frame_002.png",
+              "Idle/animations/marche/east/frame_003.png",
+              "Idle/animations/marche/east/frame_004.png",
+              "Idle/animations/marche/east/frame_005.png",
+              "Idle/animations/marche/east/frame_006.png",
+              "Idle/animations/marche/east/frame_007.png",
+              "Idle/animations/marche/east/frame_008.png"
+            ]
+          },
+          "fuite": {
+            "east": [
+              "Idle/animations/fuite/east/frame_000.png",
+              "Idle/animations/fuite/east/frame_001.png",
+              "Idle/animations/fuite/east/frame_002.png",
+              "Idle/animations/fuite/east/frame_003.png",
+              "Idle/animations/fuite/east/frame_004.png",
+              "Idle/animations/fuite/east/frame_005.png",
+              "Idle/animations/fuite/east/frame_006.png",
+              "Idle/animations/fuite/east/frame_007.png",
+              "Idle/animations/fuite/east/frame_008.png"
+            ]
+          },
+          "idle": {
+            "east": [
+              "Idle/animations/idle/east/frame_000.png",
+              "Idle/animations/idle/east/frame_001.png",
+              "Idle/animations/idle/east/frame_002.png",
+              "Idle/animations/idle/east/frame_003.png",
+              "Idle/animations/idle/east/frame_004.png",
+              "Idle/animations/idle/east/frame_005.png",
+              "Idle/animations/idle/east/frame_006.png",
+              "Idle/animations/idle/east/frame_007.png"
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "export_version": "3.1",
+  "export_date": "2026-12-18T18:24:48.834781"
+}

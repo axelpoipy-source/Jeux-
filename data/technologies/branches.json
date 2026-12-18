@@ -131,7 +131,43 @@
           "ui/sac_frise.png": "ui/antiquite/frise_spirale.png",
           "ui/sac_cordon.png": "ui/antiquite/cordon_laine.png"
         }
-      }
+      },
+      "etapes": [
+        {
+          "savoir": "fer",
+          "note": "Étape à l'intérieur d'un âge : une fois ce savoir maîtrisé, ces clés remplacent celles de « interface » (outils/assets_antiquite.py, habillage_fer). Âge du fer (Hallstatt, La Tène) : fer forgé, laine teinte à la garance, triskèle.",
+          "interface": {
+            "fenetre_panneau": "ui/fer/fenetre_fer.png",
+            "fenetre_frise": "ui/fer/frise_fer.png",
+            "fenetre_bouton": "ui/fer/bouton_fer.png",
+            "fenetre_bouton_presse": "ui/fer/bouton_fer_presse.png",
+            "fenetre_bulle": "ui/fer/bulle_fer.png",
+            "titre": "lin_4",
+            "arbre_fond": "ui/fer/laine_garance.png",
+            "arbre_peau": "ui/fer/arbre_lin_fer.png",
+            "arbre_cadre": "ui/fer/cadre_fer.png",
+            "arbre_medaillon": "ui/fer/medaillon_fer.png",
+            "arbre_motifs": [{"image": "ui/fer/motif_triskele.png", "coin": [0, 1]}, {"image": "ui/fer/motif_soleil.png", "coin": [1, 1]}],
+            "encre": "peau_1",
+            "manque": "guede_3",
+            "trait": "gris_3",
+            "trait_ombre": "gris_1",
+            "creux": "gris_2",
+            "lueur": "gris_5",
+            "progression": "roux_4",
+            "textures": {
+              "ui/atelier_terre.png": "ui/fer/laine_garance.png",
+              "ui/atelier_peau_bete.png": "ui/fer/atelier_lin_fer.png",
+              "ui/atelier_cadre.png": "ui/fer/cadre_fer.png",
+              "ui/sac_panneau.png": "ui/fer/sac_fer.png",
+              "ui/sac_case.png": "ui/fer/case_fer.png",
+              "ui/sac_case_choisie.png": "ui/fer/case_fer_choisie.png",
+              "ui/sac_frise.png": "ui/fer/frise_fer.png",
+              "ui/sac_cordon.png": "ui/fer/cordon_fer.png"
+            }
+          }
+        }
+      ]
     },
     {
       "id": "ages_intermediaires",
@@ -166,8 +202,10 @@
       {"id": "paleolithique_moyen", "nom": "Paléolithique moyen", "depuis_ans": 300000},
       {"id": "paleolithique_superieur", "nom": "Paléolithique supérieur", "depuis_ans": 50000},
       {"id": "neolithique", "nom": "Néolithique", "depuis_ans": 12000},
-      {"id": "age_du_bronze", "nom": "Âge du bronze", "depuis_ans": 5500}
+      {"id": "age_du_bronze", "nom": "Âge du bronze", "depuis_ans": 5500},
+      {"id": "age_du_fer", "nom": "Âge du fer", "depuis_ans": 3200}
     ],
-    "note_bronze": "L'âge du bronze commence vers 3500 avant notre ère (bronze à l'arsenic au Proche-Orient, puis à l'étain vers 3300) : le bronze ne s'apprend qu'une fois la moitié des savoirs du Néolithique maîtrisés."
+    "note_bronze": "L'âge du bronze commence vers 3500 avant notre ère (bronze à l'arsenic au Proche-Orient, puis à l'étain vers 3300) : le bronze ne s'apprend qu'une fois la moitié des savoirs du Néolithique maîtrisés.",
+    "note_fer": "L'âge du fer commence vers 1200 avant notre ère (Hittites, Levant) : le fer ne s'apprend qu'une fois la moitié des savoirs de l'âge du bronze maîtrisés (bronze, écriture, roue, irrigation, commerce de l'étain)."
   }
 }

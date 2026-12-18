@@ -33,6 +33,7 @@
       "pirogue"
     ],
     "pagaie": "pagaie",
+    "voile": {"ressource": "voile", "facteur": 1.7, "note": "Une voile au sac : l'embarcation file 1,7 fois plus vite (savoir voile)."},
     "recul_coque_px": 7
   },
   "pont": {
@@ -935,7 +936,17 @@
       "foret"
     ],
     "eau_a_moins_de_cases": 10,
-    "recherche_cases": 600
+    "recherche_cases": 600,
+    "autour_note": "Demande d'Axel (18/12) : un campement en moins de 10 minutes. Autour du départ, la graine ajoute de quoi faire les premiers gestes sans errer : silex (taille, biface, kit d'allumage), galets (biface, cercle du feu de la tribu), branches, une souche à amadou et des feuilles sèches (allume-feu). Chaque objet est posé sur la terre ferme, à distance_px [min, max] du départ, rejoignable à pied, à ecart_px (12 par défaut) au moins de tout autre objet.",
+    "autour": [
+      {"objet": "silex_sol", "nombre": 5, "distance_px": [40, 170]},
+      {"objet": "galets_1", "nombre": 1, "distance_px": [50, 160]},
+      {"objet": "galets_2", "nombre": 1, "distance_px": [50, 160]},
+      {"objet": "galets_3", "nombre": 1, "distance_px": [60, 180]},
+      {"objet": "branches_sol", "nombre": 3, "distance_px": [40, 150]},
+      {"objet": "souche_amadouvier", "nombre": 1, "distance_px": [60, 170], "ecart_px": 16},
+      {"objet": "feuilles_mortes", "nombre": 1, "distance_px": [40, 150]}
+    ]
   },
   "biomes": [
     {
@@ -1181,6 +1192,36 @@
           "montagne"
         ],
         "degagement_px": 40
+      },
+      {
+        "id": "filon_fer",
+        "note": "Le minerai de fer est commun : une falaise d'hématite par territoire moyen, à distance raisonnable. Elle paraît stérile tant que le bronze n'est pas maîtrisé (data/objets/antiquite.json).",
+        "territoire_morceaux": 10,
+        "chance": 1.0,
+        "distance_depart_min_morceaux": 4,
+        "objets": ["flanc_fer"],
+        "biomes": ["collines", "montagne", "savane", "desert"],
+        "degagement_px": 40
+      },
+      {
+        "id": "filon_or",
+        "note": "Or natif dans le quartz : rare, en montagne et collines, loin du départ. Il paraît stérile tant que le bronze n'est pas maîtrisé.",
+        "territoire_morceaux": 14,
+        "chance": 0.8,
+        "distance_depart_min_morceaux": 6,
+        "objets": ["flanc_or"],
+        "biomes": ["collines", "montagne"],
+        "degagement_px": 40
+      },
+      {
+        "id": "caravanes",
+        "note": "Marchands d'étain de l'âge du bronze : rares, loin du départ, en plaine. Ils n'apparaissent qu'une fois le bronze maîtrisé (visible_si dans data/objets/antiquite.json).",
+        "territoire_morceaux": 9,
+        "chance": 0.7,
+        "distance_depart_min_morceaux": 4,
+        "objets": ["caravane_marchande_1", "caravane_marchande_2", "caravane_marchande_3"],
+        "biomes": ["plaine", "savane", "collines", "cote", "desert", "foret"],
+        "degagement_px": 50
       }
     ]
   },

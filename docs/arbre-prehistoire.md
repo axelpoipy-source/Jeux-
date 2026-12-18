@@ -201,6 +201,8 @@ Contradiction signalée : ce document fait éclairer le bronze par le retour de 
 
 Outils de bronze (bronze maîtrisé, coulés à l'atelier) : hache (abat 4 fois plus vite qu'à mains nues, rendement double), pic (meilleur outil de mineur, sépare les veines fines), faucille (moisson triple).
 
+La suite (écriture, roue, irrigation, commerce de l'étain, fer) et la trace du passage d'âge sur la carte : `docs/antiquite.md`.
+
 ## Savoirs du campement (ajout du 18/12, demande d'Axel)
 
 Chaque bâtiment du campement passe par l'arbre, à sa date réelle (`data/technologies/camp.json`, bâtiments dans `data/objets/camp.json`, recettes dans `data/recettes/camp.json`). Les bâtiments déjà liés à un savoir existant (tas de bois et foyer de pierres : maîtrise du feu ; cadre à tanner : travail des peaux ; aire de taille : taille du silex ; séchoir : fumage et séchage ; paroi peinte : peinture rupestre ; four de potier : poterie ; habitats existants) n'ont pas de savoir propre.
@@ -222,3 +224,15 @@ Chaque bâtiment du campement passe par l'arbre, à sa date réelle (`data/techn
 | `megalithes` | Mégalithes (Carnac) | 6 500 | maison_torchis, pierre_polie | tribu de 6 | menhir |
 
 Écart signalé : le tableau du début de ce document donne à l'agriculture les prérequis vannerie et pierre polie ; or la pierre polie (10 000 ans) est plus récente que les premiers champs (11 500 ans). Les données suivent l'ordre réel : agriculture après la moisson sauvage seulement. À trancher.
+
+## Vêtements selon le climat (ajout du 18/12, demande d'Axel)
+
+Trois paliers, chacun à sa date réelle, éclairés par ce que la tribu ressent (`data/besoins.json`, `climat`) :
+
+| id | Nom | Il y a | Prérequis | Éclairé par | Débloque |
+|---|---|---|---|---|---|
+| `cape_fourrure` | Cape de fourrure (grotte des Contrebandiers, Maroc) | 120 000 | travail_peaux | froid ressenti | cape de fourrure (froid 1 : collines, hiver doux) |
+| `vetements_legers` | Vêtements légers (fibres de lin de Dzudzuana) | 34 000 | travail_peaux | chaleur ressentie | tunique légère (chaleur 2 : désert) |
+| `aiguille_os` | Aiguille en os (Denisova) | 45 000 | **cape_fourrure** | froid ressenti | vêtement chaud cousu (froid 2 : toundra, montagne, hiver) |
+
+Écart avec la fiche 6 ci-dessus : l'aiguille en os demande désormais la cape de fourrure (on se couvre d'une peau avant de savoir coudre). Chacun enfile, parmi les vêtements du stock, celui qui le protège le mieux du climat du moment (`Etat.vetement_porte`) ; le héros et la tribu ont une feuille PixelLab par tenue (pagne, cape, fourrure cousue, tunique légère).

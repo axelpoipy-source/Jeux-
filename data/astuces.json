@@ -251,7 +251,7 @@
       "titre": "Le feu de la tribu",
       "texte": "Ceux qui te rejoignent marchent derrière toi. Quand l'endroit te plaît, près de l'eau, allume le grand feu de la tribu, cerclé de pierres : il ne s'éteint pas, la tribu s'installe autour, et ses besoins se comptent alors chaque jour sur les réserves.",
       "declencheurs": [
-        "signal:membre_recrute",
+        "signal:rencontre",
         "signal:feu_tribu_allume"
       ]
     },

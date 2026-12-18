@@ -279,9 +279,14 @@ var _age_habille := ""
 ## prend son habillage. Sans célébration : c'est _sur_maitrise qui fête le passage en jeu.
 func _maj_age() -> void:
 	var age := Technologies.age_courant()
-	if age == _age_habille:
+	var cle := age
+	for a in Donnees.ages:
+		if a["id"] == age:
+			for e in Donnees.etapes_atteintes(a):
+				cle += ":" + str(e.get("savoir", ""))
+	if cle == _age_habille:
 		return
-	_age_habille = age
+	_age_habille = cle
 	Donnees.appliquer_habillage(age)
 	_habillage_applique = {}
 	_habiller_theme(_theme)
@@ -299,6 +304,12 @@ func _sur_maitrise(id: String) -> void:
 			celebrer(a["celebration"])
 			Etat.signaler("age_atteint")
 			Etat.signaler("age_atteint_" + str(a["id"]))
+			return
+	# un grand tournant à l'intérieur d'un âge (l'âge du fer dans l'Antiquité) : « celebration » du savoir
+	var t: Dictionary = Donnees.technologies_par_id.get(id, {})
+	if t.has("celebration"):
+		_maj_age()
+		celebrer(t["celebration"])
 
 
 var _bandeau_age: PanelContainer
@@ -844,6 +855,19 @@ func basculer(nom: String) -> void:
 		_ouvrir(nom)
 
 
+## Touche « retour » d'Android (project.godot : quit_on_go_back=false) : elle ferme la fenêtre ouverte,
+## sinon ouvre les Réglages (tuile Quitter) au lieu de couper la partie d'un coup, comme Échap sur PC.
+func _notification(what: int) -> void:
+	if what != NOTIFICATION_WM_GO_BACK_REQUEST or partie == null:
+		return
+	if _anneau != null:
+		fermer_taches()
+	elif _panneau != null and _panneau_nom != "defaite":
+		fermer_panneau()
+	elif _panneau == null:
+		basculer("menu")
+
+
 func fermer_panneau() -> void:
 	if _panneau:
 		Sons.interface("fermer")
@@ -922,6 +946,8 @@ func _remplir(arg) -> void:
 			_remplir_sac(boite)
 		"camp":
 			_remplir_camp(boite)
+		"echange":
+			_remplir_echange(boite, arg)
 	_panneau.reset_size()
 	await get_tree().process_frame
 	if not is_instance_valid(_panneau) or not is_instance_valid(boite):
@@ -994,9 +1020,15 @@ func _plein_ecran() -> bool:
 ## (data/technologies/branches.json, « ages[].interface »). L'interface change ainsi d'âge en âge.
 func _habillage() -> Dictionary:
 	var h: Dictionary = {}
+	var age: Dictionary = {}
 	for a in Donnees.ages:
 		if a.has("interface") and (h.is_empty() or Technologies.age_atteint(a["id"])):
 			h = a["interface"]
+			age = a
+	# étapes à l'intérieur de l'âge (l'âge du fer dans l'Antiquité) : « ages[].etapes »
+	for e in Donnees.etapes_atteintes(age):
+		h = h.duplicate()
+		h.merge(e.get("interface", {}), true)
 	return h
 
 
@@ -1655,6 +1687,53 @@ func _suivre_anneau() -> void:
 		return
 	var ecran: Vector2 = _anneau_de.get_global_transform_with_canvas().origin
 	_anneau.position = (ecran / scale - Vector2(0, 14)).round()
+
+
+## Marchands (caravane, comptoir) : on choisit son échange. Une rangée par offre, en icônes : ce
+## qu'on donne, une flèche, ce qu'on reçoit ; grisée quand le stock ne suffit pas.
+func ouvrir_echange(poste: Node) -> void:
+	_ouvrir("echange", poste)
+
+
+func _remplir_echange(boite: Control, poste) -> void:
+	if not is_instance_valid(poste):
+		fermer_panneau()
+		return
+	var nom := str(poste.def.get("nom", "Échanger"))
+	_titre(boite, nom.left(1).to_upper() + nom.substr(1))
+	var liste := VBoxContainer.new()
+	liste.add_theme_constant_override("separation", 3)
+	boite.add_child(liste)
+	for t in poste.offres():
+		var ok: bool = Etat.possede(t.get("entree", {}))
+		var b := Button.new()
+		b.focus_mode = Control.FOCUS_NONE
+		b.custom_minimum_size = Vector2(200, 22)
+		b.disabled = not ok
+		b.tooltip_text = "Il manque : " + Etat.manquants(t.get("entree", {})) if not ok else "Échanger"
+		var rang := HBoxContainer.new()
+		rang.alignment = BoxContainer.ALIGNMENT_CENTER
+		rang.add_theme_constant_override("separation", 6)
+		rang.set_anchors_preset(Control.PRESET_FULL_RECT)
+		rang.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		b.add_child(rang)
+		var donne := _rangee_ressources(rang, t.get("entree", {}), "ciel_4" if ok else "fruit_2")
+		donne.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var fleche := Label.new()
+		fleche.text = "→"
+		fleche.add_theme_color_override("font_color", _encre("ciel_4"))
+		fleche.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		rang.add_child(fleche)
+		var recoit := _rangee_ressources(rang, t.get("sortie", {}), "ciel_4")
+		recoit.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		if not ok:
+			rang.modulate = Color(1, 1, 1, 0.55)
+		b.pressed.connect(func():
+			if poste.echanger(t):
+				Sons.interface("ouvrir")
+			_remplir.call_deferred(poste))
+		liste.add_child(b)
+	_bouton(boite, "Fermer", fermer_panneau)
 
 
 func ouvrir_fiche(id: String) -> void:

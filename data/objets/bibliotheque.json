@@ -2431,21 +2431,21 @@
    ],
    "plan": "jeu",
    "sprite": {
-    "feuille": "bibliotheque/fruitier/pommier_1.png",
+    "feuille": "bibliotheque/fruitier/pommier_1_pl_3q.png",
     "cadre": [
-     80,
-     76
+     66,
+     64
     ],
     "animations": {
      "boucle": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      },
      "cueilli": {
       "ligne": 1,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      }
     }
    },
@@ -2478,21 +2478,21 @@
    ],
    "plan": "jeu",
    "sprite": {
-    "feuille": "bibliotheque/fruitier/pommier_2.png",
+    "feuille": "bibliotheque/fruitier/pommier_2_pl_3q.png",
     "cadre": [
-     72,
-     76
+     64,
+     60
     ],
     "animations": {
      "boucle": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      },
      "cueilli": {
       "ligne": 1,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      }
     }
    },
@@ -2526,21 +2526,21 @@
    ],
    "plan": "jeu",
    "sprite": {
-    "feuille": "bibliotheque/fruitier/poirier_1.png",
+    "feuille": "bibliotheque/fruitier/poirier_1_pl_3q.png",
     "cadre": [
-     64,
-     80
+     46,
+     74
     ],
     "animations": {
      "boucle": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      },
      "cueilli": {
       "ligne": 1,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      }
     }
    },
@@ -2574,21 +2574,21 @@
    ],
    "plan": "jeu",
    "sprite": {
-    "feuille": "bibliotheque/fruitier/poirier_2.png",
+    "feuille": "bibliotheque/fruitier/poirier_2_pl_3q.png",
     "cadre": [
-     56,
-     80
+     68,
+     62
     ],
     "animations": {
      "boucle": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      },
      "cueilli": {
       "ligne": 1,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      }
     }
    },
@@ -2623,21 +2623,21 @@
    ],
    "plan": "jeu",
    "sprite": {
-    "feuille": "bibliotheque/fruitier/merisier_1.png",
+    "feuille": "bibliotheque/fruitier/merisier_1_pl_3q.png",
     "cadre": [
-     84,
-     80
+     72,
+     68
     ],
     "animations": {
      "boucle": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      },
      "cueilli": {
       "ligne": 1,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      }
     }
    },
@@ -2671,21 +2671,21 @@
    ],
    "plan": "jeu",
    "sprite": {
-    "feuille": "bibliotheque/fruitier/merisier_2.png",
+    "feuille": "bibliotheque/fruitier/merisier_2_pl_3q.png",
     "cadre": [
-     76,
-     80
+     66,
+     70
     ],
     "animations": {
      "boucle": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      },
      "cueilli": {
       "ligne": 1,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      }
     }
    },
@@ -2717,21 +2717,21 @@
    ],
    "plan": "jeu",
    "sprite": {
-    "feuille": "bibliotheque/fruitier/prunier_1.png",
+    "feuille": "bibliotheque/fruitier/prunier_1_pl_3q.png",
     "cadre": [
-     68,
-     64
+     64,
+     68
     ],
     "animations": {
      "boucle": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      },
      "cueilli": {
       "ligne": 1,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      }
     }
    },
@@ -2764,21 +2764,21 @@
    ],
    "plan": "jeu",
    "sprite": {
-    "feuille": "bibliotheque/fruitier/prunier_2.png",
+    "feuille": "bibliotheque/fruitier/prunier_2_pl_3q.png",
     "cadre": [
-     60,
-     64
+     70,
+     58
     ],
     "animations": {
      "boucle": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      },
      "cueilli": {
       "ligne": 1,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      }
     }
    },
@@ -2811,21 +2811,21 @@
    ],
    "plan": "jeu",
    "sprite": {
-    "feuille": "bibliotheque/fruitier/noyer_1.png",
+    "feuille": "bibliotheque/fruitier/noyer_1_pl_3q.png",
     "cadre": [
-     92,
-     84
+     70,
+     74
     ],
     "animations": {
      "boucle": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      },
      "cueilli": {
       "ligne": 1,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      }
     }
    },
@@ -2857,21 +2857,21 @@
    ],
    "plan": "jeu",
    "sprite": {
-    "feuille": "bibliotheque/fruitier/noyer_2.png",
+    "feuille": "bibliotheque/fruitier/noyer_2_pl_3q.png",
     "cadre": [
-     84,
-     84
+     76,
+     72
     ],
     "animations": {
      "boucle": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      },
      "cueilli": {
       "ligne": 1,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      }
     }
    },
@@ -2902,21 +2902,21 @@
    ],
    "plan": "jeu",
    "sprite": {
-    "feuille": "bibliotheque/fruitier/chataignier_1.png",
+    "feuille": "bibliotheque/fruitier/chataignier_1_pl_3q.png",
     "cadre": [
-     92,
-     84
+     78,
+     76
     ],
     "animations": {
      "boucle": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      },
      "cueilli": {
       "ligne": 1,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      }
     }
    },
@@ -2947,21 +2947,21 @@
    ],
    "plan": "jeu",
    "sprite": {
-    "feuille": "bibliotheque/fruitier/chataignier_2.png",
+    "feuille": "bibliotheque/fruitier/chataignier_2_pl_3q.png",
     "cadre": [
-     84,
-     84
+     78,
+     62
     ],
     "animations": {
      "boucle": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      },
      "cueilli": {
       "ligne": 1,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      }
     }
    },
@@ -2994,21 +2994,21 @@
    ],
    "plan": "jeu",
    "sprite": {
-    "feuille": "bibliotheque/fruitier/noisetier_1.png",
+    "feuille": "bibliotheque/fruitier/noisetier_1_pl_3q.png",
     "cadre": [
-     60,
-     56
+     66,
+     66
     ],
     "animations": {
      "boucle": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      },
      "cueilli": {
       "ligne": 1,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      }
     }
    },
@@ -3041,21 +3041,21 @@
    ],
    "plan": "jeu",
    "sprite": {
-    "feuille": "bibliotheque/fruitier/noisetier_2.png",
+    "feuille": "bibliotheque/fruitier/noisetier_2_pl_3q.png",
     "cadre": [
-     52,
-     56
+     70,
+     70
     ],
     "animations": {
      "boucle": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      },
      "cueilli": {
       "ligne": 1,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      }
     }
    },
@@ -3087,21 +3087,21 @@
    ],
    "plan": "jeu",
    "sprite": {
-    "feuille": "bibliotheque/fruitier/figuier_1.png",
+    "feuille": "bibliotheque/fruitier/figuier_1_pl_3q.png",
     "cadre": [
-     80,
-     60
+     74,
+     68
     ],
     "animations": {
      "boucle": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      },
      "cueilli": {
       "ligne": 1,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      }
     }
    },
@@ -3134,21 +3134,21 @@
    ],
    "plan": "jeu",
    "sprite": {
-    "feuille": "bibliotheque/fruitier/figuier_2.png",
+    "feuille": "bibliotheque/fruitier/figuier_2_pl_3q.png",
     "cadre": [
-     72,
-     60
+     76,
+     70
     ],
     "animations": {
      "boucle": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      },
      "cueilli": {
       "ligne": 1,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      }
     }
    },
@@ -3180,21 +3180,21 @@
    ],
    "plan": "jeu",
    "sprite": {
-    "feuille": "bibliotheque/fruitier/olivier_1.png",
+    "feuille": "bibliotheque/fruitier/olivier_1_pl_3q.png",
     "cadre": [
-     76,
+     64,
      64
     ],
     "animations": {
      "boucle": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      },
      "cueilli": {
       "ligne": 1,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      }
     }
    },
@@ -3226,21 +3226,21 @@
    ],
    "plan": "jeu",
    "sprite": {
-    "feuille": "bibliotheque/fruitier/olivier_2.png",
+    "feuille": "bibliotheque/fruitier/olivier_2_pl_3q.png",
     "cadre": [
      68,
-     64
+     68
     ],
     "animations": {
      "boucle": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      },
      "cueilli": {
       "ligne": 1,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      }
     }
    },
@@ -3271,21 +3271,21 @@
    ],
    "plan": "jeu",
    "sprite": {
-    "feuille": "bibliotheque/fruitier/marula_1.png",
+    "feuille": "bibliotheque/fruitier/marula_1_pl_3q.png",
     "cadre": [
-     100,
-     76
+     70,
+     64
     ],
     "animations": {
      "boucle": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      },
      "cueilli": {
       "ligne": 1,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      }
     }
    },
@@ -3315,21 +3315,21 @@
    ],
    "plan": "jeu",
    "sprite": {
-    "feuille": "bibliotheque/fruitier/marula_2.png",
+    "feuille": "bibliotheque/fruitier/marula_2_pl_3q.png",
     "cadre": [
-     92,
-     76
+     76,
+     70
     ],
     "animations": {
      "boucle": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      },
      "cueilli": {
       "ligne": 1,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      }
     }
    },
@@ -3360,21 +3360,21 @@
    ],
    "plan": "jeu",
    "sprite": {
-    "feuille": "bibliotheque/fruitier/jujubier_1.png",
+    "feuille": "bibliotheque/fruitier/jujubier_1_pl_3q.png",
     "cadre": [
-     64,
-     56
+     62,
+     64
     ],
     "animations": {
      "boucle": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      },
      "cueilli": {
       "ligne": 1,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      }
     }
    },
@@ -3405,21 +3405,21 @@
    ],
    "plan": "jeu",
    "sprite": {
-    "feuille": "bibliotheque/fruitier/jujubier_2.png",
+    "feuille": "bibliotheque/fruitier/jujubier_2_pl_3q.png",
     "cadre": [
-     56,
-     56
+     68,
+     60
     ],
     "animations": {
      "boucle": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      },
      "cueilli": {
       "ligne": 1,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      }
     }
    },
@@ -3449,21 +3449,21 @@
    ],
    "plan": "jeu",
    "sprite": {
-    "feuille": "bibliotheque/fruitier/dattier_1.png",
+    "feuille": "bibliotheque/fruitier/dattier_1_pl_3q.png",
     "cadre": [
-     72,
-     112
+     52,
+     68
     ],
     "animations": {
      "boucle": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      },
      "cueilli": {
       "ligne": 1,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      }
     }
    },
@@ -3493,21 +3493,21 @@
    ],
    "plan": "jeu",
    "sprite": {
-    "feuille": "bibliotheque/fruitier/dattier_2.png",
+    "feuille": "bibliotheque/fruitier/dattier_2_pl_3q.png",
     "cadre": [
-     64,
-     112
+     56,
+     66
     ],
     "animations": {
      "boucle": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      },
      "cueilli": {
       "ligne": 1,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      }
     }
    },
@@ -3538,21 +3538,21 @@
    ],
    "plan": "jeu",
    "sprite": {
-    "feuille": "bibliotheque/fruitier/pistachier_1.png",
+    "feuille": "bibliotheque/fruitier/pistachier_1_pl_3q.png",
     "cadre": [
-     76,
-     64
+     74,
+     72
     ],
     "animations": {
      "boucle": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      },
      "cueilli": {
       "ligne": 1,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      }
     }
    },
@@ -3583,21 +3583,21 @@
    ],
    "plan": "jeu",
    "sprite": {
-    "feuille": "bibliotheque/fruitier/pistachier_2.png",
+    "feuille": "bibliotheque/fruitier/pistachier_2_pl_3q.png",
     "cadre": [
-     68,
-     64
+     76,
+     66
     ],
     "animations": {
      "boucle": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      },
      "cueilli": {
       "ligne": 1,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      }
     }
    },
@@ -3629,7 +3629,7 @@
    ],
    "plan": "jeu",
    "sprite": {
-    "feuille": "bibliotheque/fruitier/sorbier_1.png",
+    "feuille": "bibliotheque/fruitier/sorbier_1_pl_3q.png",
     "cadre": [
      56,
      72
@@ -3637,13 +3637,13 @@
     "animations": {
      "boucle": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      },
      "cueilli": {
       "ligne": 1,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      }
     }
    },
@@ -3675,21 +3675,21 @@
    ],
    "plan": "jeu",
    "sprite": {
-    "feuille": "bibliotheque/fruitier/sorbier_2.png",
+    "feuille": "bibliotheque/fruitier/sorbier_2_pl_3q.png",
     "cadre": [
-     48,
-     72
+     72,
+     70
     ],
     "animations": {
      "boucle": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      },
      "cueilli": {
       "ligne": 1,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      }
     }
    },
@@ -3722,21 +3722,21 @@
    ],
    "plan": "jeu",
    "sprite": {
-    "feuille": "bibliotheque/baies/ronce_1.png",
+    "feuille": "bibliotheque/baies/ronce_1_pl_3q.png",
     "cadre": [
-     44,
-     22
+     40,
+     38
     ],
     "animations": {
      "boucle": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      },
      "cueilli": {
       "ligne": 1,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      }
     }
    },
@@ -3779,21 +3779,21 @@
    ],
    "plan": "jeu",
    "sprite": {
-    "feuille": "bibliotheque/baies/ronce_2.png",
+    "feuille": "bibliotheque/baies/ronce_2_pl_3q.png",
     "cadre": [
      40,
-     22
+     40
     ],
     "animations": {
      "boucle": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      },
      "cueilli": {
       "ligne": 1,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      }
     }
    },
@@ -3834,21 +3834,21 @@
    ],
    "plan": "jeu",
    "sprite": {
-    "feuille": "bibliotheque/baies/framboisier_1.png",
+    "feuille": "bibliotheque/baies/framboisier_1_pl_3q.png",
     "cadre": [
-     36,
-     28
+     38,
+     38
     ],
     "animations": {
      "boucle": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      },
      "cueilli": {
       "ligne": 1,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      }
     }
    },
@@ -3888,21 +3888,21 @@
    ],
    "plan": "jeu",
    "sprite": {
-    "feuille": "bibliotheque/baies/framboisier_2.png",
+    "feuille": "bibliotheque/baies/framboisier_2_pl_3q.png",
     "cadre": [
-     32,
-     28
+     40,
+     40
     ],
     "animations": {
      "boucle": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      },
      "cueilli": {
       "ligne": 1,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      }
     }
    },
@@ -3942,21 +3942,21 @@
    ],
    "plan": "jeu",
    "sprite": {
-    "feuille": "bibliotheque/baies/myrtillier_1.png",
+    "feuille": "bibliotheque/baies/myrtillier_1_pl_3q.png",
     "cadre": [
-     32,
-     16
+     40,
+     34
     ],
     "animations": {
      "boucle": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      },
      "cueilli": {
       "ligne": 1,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      }
     }
    },
@@ -3996,21 +3996,21 @@
    ],
    "plan": "jeu",
    "sprite": {
-    "feuille": "bibliotheque/baies/myrtillier_2.png",
+    "feuille": "bibliotheque/baies/myrtillier_2_pl_3q.png",
     "cadre": [
-     28,
-     16
+     36,
+     32
     ],
     "animations": {
      "boucle": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      },
      "cueilli": {
       "ligne": 1,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      }
     }
    },
@@ -4052,21 +4052,21 @@
    ],
    "plan": "jeu",
    "sprite": {
-    "feuille": "bibliotheque/baies/sureau_1.png",
+    "feuille": "bibliotheque/baies/sureau_1_pl_3q.png",
     "cadre": [
-     44,
-     32
+     40,
+     40
     ],
     "animations": {
      "boucle": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      },
      "cueilli": {
       "ligne": 1,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      }
     }
    },
@@ -4109,21 +4109,21 @@
    ],
    "plan": "jeu",
    "sprite": {
-    "feuille": "bibliotheque/baies/sureau_2.png",
+    "feuille": "bibliotheque/baies/sureau_2_pl_3q.png",
     "cadre": [
      40,
-     32
+     40
     ],
     "animations": {
      "boucle": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      },
      "cueilli": {
       "ligne": 1,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      }
     }
    },
@@ -4166,21 +4166,21 @@
    ],
    "plan": "jeu",
    "sprite": {
-    "feuille": "bibliotheque/baies/groseillier_1.png",
+    "feuille": "bibliotheque/baies/groseillier_1_pl_3q.png",
     "cadre": [
-     32,
-     24
+     40,
+     38
     ],
     "animations": {
      "boucle": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      },
      "cueilli": {
       "ligne": 1,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      }
     }
    },
@@ -4222,21 +4222,21 @@
    ],
    "plan": "jeu",
    "sprite": {
-    "feuille": "bibliotheque/baies/groseillier_2.png",
+    "feuille": "bibliotheque/baies/groseillier_2_pl_3q.png",
     "cadre": [
-     28,
-     24
+     40,
+     40
     ],
     "animations": {
      "boucle": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      },
      "cueilli": {
       "ligne": 1,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      }
     }
    },
@@ -4278,21 +4278,78 @@
    ],
    "plan": "jeu",
    "sprite": {
-    "feuille": "bibliotheque/baies/eglantier_1.png",
+    "feuille": "bibliotheque/baies/eglantier_1_pl_3q.png",
     "cadre": [
      40,
-     28
+     40
     ],
     "animations": {
      "boucle": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      },
      "cueilli": {
       "ligne": 1,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
+     }
+    }
+   },
+   "action": "cueillir",
+   "libelle_action": "Cueillir les cynorrhodons de l'églantier",
+   "duree_usage": 1.5,
+   "ressource": {
+    "cynorrhodon": 1
+   },
+   "evenement": "baies_cueillies",
+   "saisons_recolte": [
+    "automne",
+    "hiver"
+   ],
+   "epuisement": {
+    "apres_usages": 3,
+    "repousse_s": 240,
+    "animation_epuise": "cueilli",
+    "restes": {
+     "libelle_action": "Ramasser des branches",
+     "usages": 1,
+     "duree_usage": 1.0,
+     "ressource": {
+      "bois": 1
+     },
+     "evenement": "bois_ramasse"
+    }
+   }
+  },
+  {
+   "id": "eglantier_2",
+   "nom": "églantier",
+   "categorie": "baies",
+   "espece": "eglantier",
+   "biomes": [
+    "collines",
+    "plaine",
+    "riviere",
+    "transition"
+   ],
+   "plan": "jeu",
+   "sprite": {
+    "feuille": "bibliotheque/baies/eglantier_2_pl_3q.png",
+    "cadre": [
+     40,
+     36
+    ],
+    "animations": {
+     "boucle": {
+      "ligne": 0,
+      "frames": 1,
+      "fps": 1
+     },
+     "cueilli": {
+      "ligne": 1,
+      "frames": 1,
+      "fps": 1
      }
     }
    },
@@ -4333,21 +4390,21 @@
    ],
    "plan": "jeu",
    "sprite": {
-    "feuille": "bibliotheque/baies/genevrier_1.png",
+    "feuille": "bibliotheque/baies/genevrier_1_pl_3q.png",
     "cadre": [
-     32,
+     40,
      32
     ],
     "animations": {
      "boucle": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      },
      "cueilli": {
       "ligne": 1,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      }
     }
    },
@@ -4388,21 +4445,21 @@
    ],
    "plan": "jeu",
    "sprite": {
-    "feuille": "bibliotheque/baies/genevrier_2.png",
+    "feuille": "bibliotheque/baies/genevrier_2_pl_3q.png",
     "cadre": [
-     28,
-     32
+     40,
+     34
     ],
     "animations": {
      "boucle": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      },
      "cueilli": {
       "ligne": 1,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      }
     }
    },
@@ -4442,21 +4499,21 @@
    ],
    "plan": "jeu",
    "sprite": {
-    "feuille": "bibliotheque/baies/arbousier_1.png",
+    "feuille": "bibliotheque/baies/arbousier_1_pl_3q.png",
     "cadre": [
      40,
-     32
+     36
     ],
     "animations": {
      "boucle": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      },
      "cueilli": {
       "ligne": 1,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      }
     }
    },
@@ -4496,21 +4553,21 @@
    ],
    "plan": "jeu",
    "sprite": {
-    "feuille": "bibliotheque/baies/arbousier_2.png",
+    "feuille": "bibliotheque/baies/arbousier_2_pl_3q.png",
     "cadre": [
-     36,
-     32
+     40,
+     36
     ],
     "animations": {
      "boucle": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      },
      "cueilli": {
       "ligne": 1,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      }
     }
    },
@@ -4552,21 +4609,21 @@
    ],
    "plan": "jeu",
    "sprite": {
-    "feuille": "bibliotheque/baies/cassissier_1.png",
+    "feuille": "bibliotheque/baies/cassissier_1_pl_3q.png",
     "cadre": [
-     32,
-     24
+     38,
+     36
     ],
     "animations": {
      "boucle": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      },
      "cueilli": {
       "ligne": 1,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      }
     }
    },
@@ -4607,21 +4664,21 @@
    ],
    "plan": "jeu",
    "sprite": {
-    "feuille": "bibliotheque/baies/cassissier_2.png",
+    "feuille": "bibliotheque/baies/cassissier_2_pl_3q.png",
     "cadre": [
-     28,
-     24
+     40,
+     36
     ],
     "animations": {
      "boucle": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      },
      "cueilli": {
       "ligne": 1,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      }
     }
    },
@@ -4661,21 +4718,21 @@
    ],
    "plan": "jeu",
    "sprite": {
-    "feuille": "bibliotheque/baies/airelle_1.png",
+    "feuille": "bibliotheque/baies/airelle_1_pl_3q.png",
     "cadre": [
-     28,
-     14
+     38,
+     28
     ],
     "animations": {
      "boucle": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      },
      "cueilli": {
       "ligne": 1,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      }
     }
    },
@@ -4716,21 +4773,21 @@
    ],
    "plan": "jeu",
    "sprite": {
-    "feuille": "bibliotheque/baies/airelle_2.png",
+    "feuille": "bibliotheque/baies/airelle_2_pl_3q.png",
     "cadre": [
-     24,
-     14
+     40,
+     28
     ],
     "animations": {
      "boucle": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      },
      "cueilli": {
       "ligne": 1,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      }
     }
    },
@@ -4770,21 +4827,21 @@
    ],
    "plan": "jeu",
    "sprite": {
-    "feuille": "bibliotheque/baies/camarine_1.png",
+    "feuille": "bibliotheque/baies/camarine_1_pl_3q.png",
     "cadre": [
-     32,
-     14
+     40,
+     28
     ],
     "animations": {
      "boucle": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      },
      "cueilli": {
       "ligne": 1,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      }
     }
    },
@@ -4824,21 +4881,21 @@
    ],
    "plan": "jeu",
    "sprite": {
-    "feuille": "bibliotheque/baies/camarine_2.png",
+    "feuille": "bibliotheque/baies/camarine_2_pl_3q.png",
     "cadre": [
-     28,
-     14
+     40,
+     28
     ],
     "animations": {
      "boucle": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      },
      "cueilli": {
       "ligne": 1,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      }
     }
    },
@@ -4878,21 +4935,21 @@
    ],
    "plan": "jeu",
    "sprite": {
-    "feuille": "bibliotheque/baies/canneberge_1.png",
+    "feuille": "bibliotheque/baies/canneberge_1_pl_3q.png",
     "cadre": [
-     32,
-     12
+     40,
+     28
     ],
     "animations": {
      "boucle": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      },
      "cueilli": {
       "ligne": 1,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      }
     }
    },
@@ -4932,21 +4989,21 @@
    ],
    "plan": "jeu",
    "sprite": {
-    "feuille": "bibliotheque/baies/canneberge_2.png",
+    "feuille": "bibliotheque/baies/canneberge_2_pl_3q.png",
     "cadre": [
-     28,
-     12
+     40,
+     28
     ],
     "animations": {
      "boucle": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      },
      "cueilli": {
       "ligne": 1,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      }
     }
    },
@@ -4987,21 +5044,21 @@
    ],
    "plan": "jeu",
    "sprite": {
-    "feuille": "bibliotheque/baies/plaquebiere_1.png",
+    "feuille": "bibliotheque/baies/plaquebiere_1_pl_3q.png",
     "cadre": [
-     24,
-     14
+     14,
+     16
     ],
     "animations": {
      "boucle": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      },
      "cueilli": {
       "ligne": 1,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      }
     }
    },
@@ -5041,21 +5098,21 @@
    ],
    "plan": "jeu",
    "sprite": {
-    "feuille": "bibliotheque/baies/plaquebiere_2.png",
+    "feuille": "bibliotheque/baies/plaquebiere_2_pl_3q.png",
     "cadre": [
-     20,
-     14
+     18,
+     20
     ],
     "animations": {
      "boucle": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      },
      "cueilli": {
       "ligne": 1,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      }
     }
    },
@@ -5098,21 +5155,21 @@
    ],
    "plan": "jeu",
    "sprite": {
-    "feuille": "bibliotheque/baies/argousier_1.png",
+    "feuille": "bibliotheque/baies/argousier_1_pl_3q.png",
     "cadre": [
-     40,
-     32
+     38,
+     34
     ],
     "animations": {
      "boucle": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      },
      "cueilli": {
       "ligne": 1,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      }
     }
    },
@@ -5156,21 +5213,21 @@
    ],
    "plan": "jeu",
    "sprite": {
-    "feuille": "bibliotheque/baies/argousier_2.png",
+    "feuille": "bibliotheque/baies/argousier_2_pl_3q.png",
     "cadre": [
-     36,
-     32
+     34,
+     38
     ],
     "animations": {
      "boucle": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      },
      "cueilli": {
       "ligne": 1,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      }
     }
    },
@@ -5213,21 +5270,21 @@
    ],
    "plan": "jeu",
    "sprite": {
-    "feuille": "bibliotheque/baies/fraisier_1.png",
+    "feuille": "bibliotheque/baies/fraisier_1_pl_3q.png",
     "cadre": [
-     20,
-     10
+     16,
+     16
     ],
     "animations": {
      "boucle": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      },
      "cueilli": {
       "ligne": 1,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      }
     }
    },
@@ -5270,21 +5327,21 @@
    ],
    "plan": "jeu",
    "sprite": {
-    "feuille": "bibliotheque/baies/fraisier_2.png",
+    "feuille": "bibliotheque/baies/fraisier_2_pl_3q.png",
     "cadre": [
-     16,
-     10
+     18,
+     16
     ],
     "animations": {
      "boucle": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      },
      "cueilli": {
       "ligne": 1,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      }
     }
    },
@@ -5327,21 +5384,21 @@
    ],
    "plan": "jeu",
    "sprite": {
-    "feuille": "bibliotheque/baies/prunellier_1.png",
+    "feuille": "bibliotheque/baies/prunellier_1_pl_3q.png",
     "cadre": [
      40,
-     28
+     36
     ],
     "animations": {
      "boucle": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      },
      "cueilli": {
       "ligne": 1,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      }
     }
    },
@@ -5384,21 +5441,21 @@
    ],
    "plan": "jeu",
    "sprite": {
-    "feuille": "bibliotheque/baies/prunellier_2.png",
+    "feuille": "bibliotheque/baies/prunellier_2_pl_3q.png",
     "cadre": [
-     36,
-     28
+     38,
+     36
     ],
     "animations": {
      "boucle": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      },
      "cueilli": {
       "ligne": 1,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      }
     }
    },
@@ -5441,21 +5498,21 @@
    ],
    "plan": "jeu",
    "sprite": {
-    "feuille": "bibliotheque/baies/aubepine_1.png",
+    "feuille": "bibliotheque/baies/aubepine_1_pl_3q.png",
     "cadre": [
-     40,
-     32
+     38,
+     36
     ],
     "animations": {
      "boucle": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      },
      "cueilli": {
       "ligne": 1,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      }
     }
    },
@@ -5497,21 +5554,21 @@
    ],
    "plan": "jeu",
    "sprite": {
-    "feuille": "bibliotheque/baies/aubepine_2.png",
+    "feuille": "bibliotheque/baies/aubepine_2_pl_3q.png",
     "cadre": [
      36,
-     32
+     38
     ],
     "animations": {
      "boucle": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      },
      "cueilli": {
       "ligne": 1,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      }
     }
    },
@@ -5551,21 +5608,21 @@
    ],
    "plan": "jeu",
    "sprite": {
-    "feuille": "bibliotheque/baies/cornouiller_1.png",
+    "feuille": "bibliotheque/baies/cornouiller_1_pl_3q.png",
     "cadre": [
-     36,
-     30
+     38,
+     36
     ],
     "animations": {
      "boucle": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      },
      "cueilli": {
       "ligne": 1,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      }
     }
    },
@@ -5606,21 +5663,21 @@
    ],
    "plan": "jeu",
    "sprite": {
-    "feuille": "bibliotheque/baies/cornouiller_2.png",
+    "feuille": "bibliotheque/baies/cornouiller_2_pl_3q.png",
     "cadre": [
-     32,
-     30
+     34,
+     38
     ],
     "animations": {
      "boucle": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      },
      "cueilli": {
       "ligne": 1,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      }
     }
    },
@@ -5661,21 +5718,75 @@
    ],
    "plan": "jeu",
    "sprite": {
-    "feuille": "bibliotheque/baies/vigne_sauvage_1.png",
+    "feuille": "bibliotheque/baies/vigne_sauvage_1_pl_3q.png",
     "cadre": [
      40,
-     30
+     40
     ],
     "animations": {
      "boucle": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      },
      "cueilli": {
       "ligne": 1,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
+     }
+    }
+   },
+   "action": "cueillir",
+   "libelle_action": "Cueillir le raisin du vigne sauvage",
+   "duree_usage": 1.5,
+   "ressource": {
+    "raisin_sauvage": 1
+   },
+   "evenement": "baies_cueillies",
+   "saisons_recolte": [
+    "automne"
+   ],
+   "epuisement": {
+    "apres_usages": 3,
+    "repousse_s": 240,
+    "animation_epuise": "cueilli",
+    "restes": {
+     "libelle_action": "Ramasser des branches",
+     "usages": 1,
+     "duree_usage": 1.0,
+     "ressource": {
+      "bois": 1
+     },
+     "evenement": "bois_ramasse"
+    }
+   }
+  },
+  {
+   "id": "vigne_sauvage_2",
+   "nom": "vigne sauvage",
+   "categorie": "baies",
+   "espece": "vigne_sauvage",
+   "biomes": [
+    "foret",
+    "riviere"
+   ],
+   "plan": "jeu",
+   "sprite": {
+    "feuille": "bibliotheque/baies/vigne_sauvage_2_pl_3q.png",
+    "cadre": [
+     30,
+     42
+    ],
+    "animations": {
+     "boucle": {
+      "ligne": 0,
+      "frames": 1,
+      "fps": 1
+     },
+     "cueilli": {
+      "ligne": 1,
+      "frames": 1,
+      "fps": 1
      }
     }
    },
@@ -5714,21 +5825,21 @@
    ],
    "plan": "jeu",
    "sprite": {
-    "feuille": "bibliotheque/baies/grewia_1.png",
+    "feuille": "bibliotheque/baies/grewia_1_pl_3q.png",
     "cadre": [
-     36,
-     26
+     38,
+     34
     ],
     "animations": {
      "boucle": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      },
      "cueilli": {
       "ligne": 1,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      }
     }
    },
@@ -5768,21 +5879,21 @@
    ],
    "plan": "jeu",
    "sprite": {
-    "feuille": "bibliotheque/baies/grewia_2.png",
+    "feuille": "bibliotheque/baies/grewia_2_pl_3q.png",
     "cadre": [
-     32,
-     26
+     34,
+     40
     ],
     "animations": {
      "boucle": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      },
      "cueilli": {
       "ligne": 1,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      }
     }
    },
@@ -5823,21 +5934,21 @@
    ],
    "plan": "jeu",
    "sprite": {
-    "feuille": "bibliotheque/baies/salvadora_1.png",
+    "feuille": "bibliotheque/baies/salvadora_1_pl_3q.png",
     "cadre": [
      40,
-     28
+     34
     ],
     "animations": {
      "boucle": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      },
      "cueilli": {
       "ligne": 1,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      }
     }
    },
@@ -5878,21 +5989,21 @@
    ],
    "plan": "jeu",
    "sprite": {
-    "feuille": "bibliotheque/baies/salvadora_2.png",
+    "feuille": "bibliotheque/baies/salvadora_2_pl_3q.png",
     "cadre": [
-     36,
-     28
+     40,
+     34
     ],
     "animations": {
      "boucle": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      },
      "cueilli": {
       "ligne": 1,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      }
     }
    },
@@ -5932,21 +6043,21 @@
    ],
    "plan": "jeu",
    "sprite": {
-    "feuille": "bibliotheque/champignon/cepe_1.png",
+    "feuille": "bibliotheque/champignon/cepe_1_pl_3q.png",
     "cadre": [
-     16,
-     12
+     18,
+     16
     ],
     "animations": {
      "boucle": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      },
      "cueilli": {
       "ligne": 1,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      }
     }
    },
@@ -5977,21 +6088,21 @@
    ],
    "plan": "jeu",
    "sprite": {
-    "feuille": "bibliotheque/champignon/cepe_2.png",
+    "feuille": "bibliotheque/champignon/cepe_2_pl_3q.png",
     "cadre": [
-     16,
-     12
+     18,
+     18
     ],
     "animations": {
      "boucle": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      },
      "cueilli": {
       "ligne": 1,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      }
     }
    },
@@ -6023,21 +6134,21 @@
    ],
    "plan": "jeu",
    "sprite": {
-    "feuille": "bibliotheque/champignon/girolle_1.png",
+    "feuille": "bibliotheque/champignon/girolle_1_pl_3q.png",
     "cadre": [
-     16,
-     12
+     18,
+     16
     ],
     "animations": {
      "boucle": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      },
      "cueilli": {
       "ligne": 1,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      }
     }
    },
@@ -6069,21 +6180,21 @@
    ],
    "plan": "jeu",
    "sprite": {
-    "feuille": "bibliotheque/champignon/girolle_2.png",
+    "feuille": "bibliotheque/champignon/girolle_2_pl_3q.png",
     "cadre": [
-     16,
-     12
+     18,
+     18
     ],
     "animations": {
      "boucle": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      },
      "cueilli": {
       "ligne": 1,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      }
     }
    },
@@ -6117,21 +6228,21 @@
    ],
    "plan": "jeu",
    "sprite": {
-    "feuille": "bibliotheque/champignon/coulemelle_1.png",
+    "feuille": "bibliotheque/champignon/coulemelle_1_pl_3q.png",
     "cadre": [
-     16,
-     12
+     18,
+     20
     ],
     "animations": {
      "boucle": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      },
      "cueilli": {
       "ligne": 1,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      }
     }
    },
@@ -6165,21 +6276,21 @@
    ],
    "plan": "jeu",
    "sprite": {
-    "feuille": "bibliotheque/champignon/coulemelle_2.png",
+    "feuille": "bibliotheque/champignon/coulemelle_2_pl_3q.png",
     "cadre": [
-     16,
-     12
+     18,
+     20
     ],
     "animations": {
      "boucle": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      },
      "cueilli": {
       "ligne": 1,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      }
     }
    },
@@ -6211,21 +6322,21 @@
    ],
    "plan": "jeu",
    "sprite": {
-    "feuille": "bibliotheque/champignon/pleurote_1.png",
+    "feuille": "bibliotheque/champignon/pleurote_1_pl_3q.png",
     "cadre": [
-     16,
-     12
+     20,
+     18
     ],
     "animations": {
      "boucle": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      },
      "cueilli": {
       "ligne": 1,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      }
     }
    },
@@ -6259,21 +6370,21 @@
    ],
    "plan": "jeu",
    "sprite": {
-    "feuille": "bibliotheque/champignon/morille_1.png",
+    "feuille": "bibliotheque/champignon/morille_1_pl_3q.png",
     "cadre": [
-     16,
-     12
+     18,
+     18
     ],
     "animations": {
      "boucle": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      },
      "cueilli": {
       "ligne": 1,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      }
     }
    },
@@ -6307,21 +6418,21 @@
    ],
    "plan": "jeu",
    "sprite": {
-    "feuille": "bibliotheque/grain/engrain_sauvage_1.png",
+    "feuille": "bibliotheque/grain/engrain_sauvage_1_pl_3q.png",
     "cadre": [
-     24,
+     6,
      20
     ],
     "animations": {
      "boucle": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      },
      "cueilli": {
       "ligne": 1,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      }
     }
    },
@@ -6354,21 +6465,21 @@
    ],
    "plan": "jeu",
    "sprite": {
-    "feuille": "bibliotheque/grain/engrain_sauvage_2.png",
+    "feuille": "bibliotheque/grain/engrain_sauvage_2_pl_3q.png",
     "cadre": [
-     20,
+     18,
      20
     ],
     "animations": {
      "boucle": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      },
      "cueilli": {
       "ligne": 1,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      }
     }
    },
@@ -6402,21 +6513,21 @@
    ],
    "plan": "jeu",
    "sprite": {
-    "feuille": "bibliotheque/grain/orge_sauvage_1.png",
+    "feuille": "bibliotheque/grain/orge_sauvage_1_pl_3q.png",
     "cadre": [
-     24,
-     18
+     16,
+     16
     ],
     "animations": {
      "boucle": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      },
      "cueilli": {
       "ligne": 1,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      }
     }
    },
@@ -6450,21 +6561,21 @@
    ],
    "plan": "jeu",
    "sprite": {
-    "feuille": "bibliotheque/grain/orge_sauvage_2.png",
+    "feuille": "bibliotheque/grain/orge_sauvage_2_pl_3q.png",
     "cadre": [
-     20,
-     18
+     18,
+     20
     ],
     "animations": {
      "boucle": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      },
      "cueilli": {
       "ligne": 1,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      }
     }
    },
@@ -6496,21 +6607,21 @@
    ],
    "plan": "jeu",
    "sprite": {
-    "feuille": "bibliotheque/grain/avoine_sauvage_1.png",
+    "feuille": "bibliotheque/grain/avoine_sauvage_1_pl_3q.png",
     "cadre": [
-     24,
-     22
+     14,
+     20
     ],
     "animations": {
      "boucle": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      },
      "cueilli": {
       "ligne": 1,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      }
     }
    },
@@ -6542,21 +6653,21 @@
    ],
    "plan": "jeu",
    "sprite": {
-    "feuille": "bibliotheque/grain/avoine_sauvage_2.png",
+    "feuille": "bibliotheque/grain/avoine_sauvage_2_pl_3q.png",
     "cadre": [
      20,
-     22
+     20
     ],
     "animations": {
      "boucle": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      },
      "cueilli": {
       "ligne": 1,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      }
     }
    },
@@ -6587,21 +6698,21 @@
    ],
    "plan": "jeu",
    "sprite": {
-    "feuille": "bibliotheque/grain/seigle_sauvage_1.png",
+    "feuille": "bibliotheque/grain/seigle_sauvage_1_pl_3q.png",
     "cadre": [
-     24,
-     22
+     16,
+     20
     ],
     "animations": {
      "boucle": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      },
      "cueilli": {
       "ligne": 1,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      }
     }
    },
@@ -6632,21 +6743,21 @@
    ],
    "plan": "jeu",
    "sprite": {
-    "feuille": "bibliotheque/grain/seigle_sauvage_2.png",
+    "feuille": "bibliotheque/grain/seigle_sauvage_2_pl_3q.png",
     "cadre": [
-     20,
-     22
+     18,
+     20
     ],
     "animations": {
      "boucle": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      },
      "cueilli": {
       "ligne": 1,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      }
     }
    },
@@ -6676,21 +6787,21 @@
    ],
    "plan": "jeu",
    "sprite": {
-    "feuille": "bibliotheque/grain/sorgho_sauvage_1.png",
+    "feuille": "bibliotheque/grain/sorgho_sauvage_1_pl_3q.png",
     "cadre": [
-     28,
-     32
+     30,
+     40
     ],
     "animations": {
      "boucle": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      },
      "cueilli": {
       "ligne": 1,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      }
     }
    },
@@ -6721,21 +6832,21 @@
    ],
    "plan": "jeu",
    "sprite": {
-    "feuille": "bibliotheque/grain/sorgho_sauvage_2.png",
+    "feuille": "bibliotheque/grain/sorgho_sauvage_2_pl_3q.png",
     "cadre": [
-     24,
-     32
+     32,
+     40
     ],
     "animations": {
      "boucle": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      },
      "cueilli": {
       "ligne": 1,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      }
     }
    },
@@ -6766,21 +6877,21 @@
    ],
    "plan": "jeu",
    "sprite": {
-    "feuille": "bibliotheque/grain/riz_sauvage_1.png",
+    "feuille": "bibliotheque/grain/riz_sauvage_1_pl_3q.png",
     "cadre": [
-     24,
-     22
+     18,
+     20
     ],
     "animations": {
      "boucle": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      },
      "cueilli": {
       "ligne": 1,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      }
     }
    },
@@ -6810,21 +6921,21 @@
    ],
    "plan": "jeu",
    "sprite": {
-    "feuille": "bibliotheque/grain/riz_sauvage_2.png",
+    "feuille": "bibliotheque/grain/riz_sauvage_2_pl_3q.png",
     "cadre": [
      20,
-     22
+     20
     ],
     "animations": {
      "boucle": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      },
      "cueilli": {
       "ligne": 1,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      }
     }
    },
@@ -6856,21 +6967,21 @@
    ],
    "plan": "jeu",
    "sprite": {
-    "feuille": "bibliotheque/legume/lentille_sauvage_1.png",
+    "feuille": "bibliotheque/legume/lentille_sauvage_1_pl_3q.png",
     "cadre": [
-     16,
-     10
+     20,
+     20
     ],
     "animations": {
      "boucle": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      },
      "cueilli": {
       "ligne": 1,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      }
     }
    },
@@ -6902,21 +7013,21 @@
    ],
    "plan": "jeu",
    "sprite": {
-    "feuille": "bibliotheque/legume/lentille_sauvage_2.png",
+    "feuille": "bibliotheque/legume/lentille_sauvage_2_pl_3q.png",
     "cadre": [
-     12,
-     10
+     20,
+     20
     ],
     "animations": {
      "boucle": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      },
      "cueilli": {
       "ligne": 1,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      }
     }
    },
@@ -6949,21 +7060,21 @@
    ],
    "plan": "jeu",
    "sprite": {
-    "feuille": "bibliotheque/legume/pois_sauvage_1.png",
+    "feuille": "bibliotheque/legume/pois_sauvage_1_pl_3q.png",
     "cadre": [
-     20,
-     12
+     18,
+     20
     ],
     "animations": {
      "boucle": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      },
      "cueilli": {
       "ligne": 1,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      }
     }
    },
@@ -6996,21 +7107,21 @@
    ],
    "plan": "jeu",
    "sprite": {
-    "feuille": "bibliotheque/legume/pois_sauvage_2.png",
+    "feuille": "bibliotheque/legume/pois_sauvage_2_pl_3q.png",
     "cadre": [
-     16,
-     12
+     18,
+     20
     ],
     "animations": {
      "boucle": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      },
      "cueilli": {
       "ligne": 1,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      }
     }
    },
@@ -7041,21 +7152,21 @@
    ],
    "plan": "jeu",
    "sprite": {
-    "feuille": "bibliotheque/legume/pois_chiche_sauvage_1.png",
+    "feuille": "bibliotheque/legume/pois_chiche_sauvage_1_pl_3q.png",
     "cadre": [
-     16,
-     10
+     20,
+     20
     ],
     "animations": {
      "boucle": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      },
      "cueilli": {
       "ligne": 1,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      }
     }
    },
@@ -7086,21 +7197,21 @@
    ],
    "plan": "jeu",
    "sprite": {
-    "feuille": "bibliotheque/legume/pois_chiche_sauvage_2.png",
+    "feuille": "bibliotheque/legume/pois_chiche_sauvage_2_pl_3q.png",
     "cadre": [
-     12,
-     10
+     18,
+     20
     ],
     "animations": {
      "boucle": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      },
      "cueilli": {
       "ligne": 1,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      }
     }
    },
@@ -7132,21 +7243,21 @@
    ],
    "plan": "jeu",
    "sprite": {
-    "feuille": "bibliotheque/legume/vesce_1.png",
+    "feuille": "bibliotheque/legume/vesce_1_pl_3q.png",
     "cadre": [
-     20,
-     12
+     18,
+     20
     ],
     "animations": {
      "boucle": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      },
      "cueilli": {
       "ligne": 1,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      }
     }
    },
@@ -7178,21 +7289,21 @@
    ],
    "plan": "jeu",
    "sprite": {
-    "feuille": "bibliotheque/legume/vesce_2.png",
+    "feuille": "bibliotheque/legume/vesce_2_pl_3q.png",
     "cadre": [
-     16,
-     12
+     20,
+     20
     ],
     "animations": {
      "boucle": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      },
      "cueilli": {
       "ligne": 1,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      }
     }
    },
@@ -7225,21 +7336,21 @@
    ],
    "plan": "jeu",
    "sprite": {
-    "feuille": "bibliotheque/legume/carotte_sauvage_1.png",
+    "feuille": "bibliotheque/legume/carotte_sauvage_1_pl_3q.png",
     "cadre": [
-     16,
-     16
+     18,
+     20
     ],
     "animations": {
      "boucle": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      },
      "cueilli": {
       "ligne": 1,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      }
     }
    },
@@ -7273,21 +7384,21 @@
    ],
    "plan": "jeu",
    "sprite": {
-    "feuille": "bibliotheque/legume/carotte_sauvage_2.png",
+    "feuille": "bibliotheque/legume/carotte_sauvage_2_pl_3q.png",
     "cadre": [
-     12,
-     16
+     20,
+     20
     ],
     "animations": {
      "boucle": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      },
      "cueilli": {
       "ligne": 1,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      }
     }
    },
@@ -7318,21 +7429,21 @@
    ],
    "plan": "jeu",
    "sprite": {
-    "feuille": "bibliotheque/legume/ail_des_ours_1.png",
+    "feuille": "bibliotheque/legume/ail_des_ours_1_pl_3q.png",
     "cadre": [
      20,
-     10
+     20
     ],
     "animations": {
      "boucle": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      },
      "cueilli": {
       "ligne": 1,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      }
     }
    },
@@ -7362,21 +7473,21 @@
    ],
    "plan": "jeu",
    "sprite": {
-    "feuille": "bibliotheque/legume/ail_des_ours_2.png",
+    "feuille": "bibliotheque/legume/ail_des_ours_2_pl_3q.png",
     "cadre": [
-     16,
-     10
+     20,
+     18
     ],
     "animations": {
      "boucle": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      },
      "cueilli": {
       "ligne": 1,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      }
     }
    },
@@ -7410,21 +7521,21 @@
    ],
    "plan": "jeu",
    "sprite": {
-    "feuille": "bibliotheque/legume/oignon_sauvage_1.png",
+    "feuille": "bibliotheque/legume/oignon_sauvage_1_pl_3q.png",
     "cadre": [
-     12,
-     14
+     16,
+     20
     ],
     "animations": {
      "boucle": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      },
      "cueilli": {
       "ligne": 1,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      }
     }
    },
@@ -7459,21 +7570,21 @@
    ],
    "plan": "jeu",
    "sprite": {
-    "feuille": "bibliotheque/legume/oignon_sauvage_2.png",
+    "feuille": "bibliotheque/legume/oignon_sauvage_2_pl_3q.png",
     "cadre": [
-     8,
-     14
+     18,
+     20
     ],
     "animations": {
      "boucle": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      },
      "cueilli": {
       "ligne": 1,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      }
     }
    },
@@ -7507,21 +7618,21 @@
    ],
    "plan": "jeu",
    "sprite": {
-    "feuille": "bibliotheque/legume/asperge_sauvage_1.png",
+    "feuille": "bibliotheque/legume/asperge_sauvage_1_pl_3q.png",
     "cadre": [
      16,
-     16
+     20
     ],
     "animations": {
      "boucle": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      },
      "cueilli": {
       "ligne": 1,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      }
     }
    },
@@ -7554,21 +7665,21 @@
    ],
    "plan": "jeu",
    "sprite": {
-    "feuille": "bibliotheque/legume/asperge_sauvage_2.png",
+    "feuille": "bibliotheque/legume/asperge_sauvage_2_pl_3q.png",
     "cadre": [
-     12,
-     16
+     16,
+     20
     ],
     "animations": {
      "boucle": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      },
      "cueilli": {
       "ligne": 1,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      }
     }
    },
@@ -7601,21 +7712,21 @@
    ],
    "plan": "jeu",
    "sprite": {
-    "feuille": "bibliotheque/legume/ortie_1.png",
+    "feuille": "bibliotheque/legume/ortie_1_pl_3q.png",
     "cadre": [
-     20,
+     16,
      20
     ],
     "animations": {
      "boucle": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      },
      "cueilli": {
       "ligne": 1,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      }
     }
    },
@@ -7650,21 +7761,21 @@
    ],
    "plan": "jeu",
    "sprite": {
-    "feuille": "bibliotheque/legume/ortie_2.png",
+    "feuille": "bibliotheque/legume/ortie_2_pl_3q.png",
     "cadre": [
-     16,
+     18,
      20
     ],
     "animations": {
      "boucle": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      },
      "cueilli": {
       "ligne": 1,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      }
     }
    },
@@ -7696,21 +7807,21 @@
    ],
    "plan": "jeu",
    "sprite": {
-    "feuille": "bibliotheque/legume/chou_sauvage_1.png",
+    "feuille": "bibliotheque/legume/chou_sauvage_1_pl_3q.png",
     "cadre": [
      20,
-     16
+     20
     ],
     "animations": {
      "boucle": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      },
      "cueilli": {
       "ligne": 1,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      }
     }
    },
@@ -7742,21 +7853,21 @@
    ],
    "plan": "jeu",
    "sprite": {
-    "feuille": "bibliotheque/legume/chou_sauvage_2.png",
+    "feuille": "bibliotheque/legume/chou_sauvage_2_pl_3q.png",
     "cadre": [
      16,
-     16
+     18
     ],
     "animations": {
      "boucle": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      },
      "cueilli": {
       "ligne": 1,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      }
     }
    },
@@ -7788,21 +7899,21 @@
    ],
    "plan": "jeu",
    "sprite": {
-    "feuille": "bibliotheque/legume/bette_maritime_1.png",
+    "feuille": "bibliotheque/legume/bette_maritime_1_pl_3q.png",
     "cadre": [
      20,
-     10
+     20
     ],
     "animations": {
      "boucle": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      },
      "cueilli": {
       "ligne": 1,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      }
     }
    },
@@ -7833,21 +7944,21 @@
    ],
    "plan": "jeu",
    "sprite": {
-    "feuille": "bibliotheque/legume/bette_maritime_2.png",
+    "feuille": "bibliotheque/legume/bette_maritime_2_pl_3q.png",
     "cadre": [
-     16,
-     10
+     20,
+     20
     ],
     "animations": {
      "boucle": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      },
      "cueilli": {
       "ligne": 1,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      }
     }
    },
@@ -7879,21 +7990,21 @@
    ],
    "plan": "jeu",
    "sprite": {
-    "feuille": "bibliotheque/legume/massette_1.png",
+    "feuille": "bibliotheque/legume/massette_1_pl_3q.png",
     "cadre": [
-     20,
-     28
+     26,
+     40
     ],
     "animations": {
      "boucle": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      },
      "cueilli": {
       "ligne": 1,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      }
     }
    },
@@ -7926,21 +8037,21 @@
    ],
    "plan": "jeu",
    "sprite": {
-    "feuille": "bibliotheque/legume/massette_2.png",
+    "feuille": "bibliotheque/legume/massette_2_pl_3q.png",
     "cadre": [
-     16,
-     28
+     34,
+     40
     ],
     "animations": {
      "boucle": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      },
      "cueilli": {
       "ligne": 1,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      }
     }
    },
@@ -7972,21 +8083,21 @@
    ],
    "plan": "jeu",
    "sprite": {
-    "feuille": "bibliotheque/legume/macre_1.png",
+    "feuille": "bibliotheque/legume/macre_1_pl_3q.png",
     "cadre": [
-     28,
-     10
+     40,
+     24
     ],
     "animations": {
      "boucle": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      },
      "cueilli": {
       "ligne": 1,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      }
     }
    },
@@ -8016,21 +8127,21 @@
    ],
    "plan": "jeu",
    "sprite": {
-    "feuille": "bibliotheque/legume/macre_2.png",
+    "feuille": "bibliotheque/legume/macre_2_pl_3q.png",
     "cadre": [
-     24,
-     10
+     38,
+     34
     ],
     "animations": {
      "boucle": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      },
      "cueilli": {
       "ligne": 1,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      }
     }
    },
@@ -8060,21 +8171,21 @@
    ],
    "plan": "jeu",
    "sprite": {
-    "feuille": "bibliotheque/legume/igname_sauvage_1.png",
+    "feuille": "bibliotheque/legume/igname_sauvage_1_pl_3q.png",
     "cadre": [
-     28,
-     20
+     34,
+     42
     ],
     "animations": {
      "boucle": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      },
      "cueilli": {
       "ligne": 1,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      }
     }
    },
@@ -8105,21 +8216,21 @@
    ],
    "plan": "jeu",
    "sprite": {
-    "feuille": "bibliotheque/legume/igname_sauvage_2.png",
+    "feuille": "bibliotheque/legume/igname_sauvage_2_pl_3q.png",
     "cadre": [
-     24,
-     20
+     40,
+     32
     ],
     "animations": {
      "boucle": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      },
      "cueilli": {
       "ligne": 1,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      }
     }
    },
@@ -8151,21 +8262,21 @@
    ],
    "plan": "jeu",
    "sprite": {
-    "feuille": "bibliotheque/legume/melon_tsamma_1.png",
+    "feuille": "bibliotheque/legume/melon_tsamma_1_pl_3q.png",
     "cadre": [
-     32,
-     12
+     40,
+     36
     ],
     "animations": {
      "boucle": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      },
      "cueilli": {
       "ligne": 1,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      }
     }
    },
@@ -8197,21 +8308,21 @@
    ],
    "plan": "jeu",
    "sprite": {
-    "feuille": "bibliotheque/legume/melon_tsamma_2.png",
+    "feuille": "bibliotheque/legume/melon_tsamma_2_pl_3q.png",
     "cadre": [
-     28,
-     12
+     40,
+     40
     ],
     "animations": {
      "boucle": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      },
      "cueilli": {
       "ligne": 1,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      }
     }
    },
@@ -8243,21 +8354,21 @@
    ],
    "plan": "jeu",
    "sprite": {
-    "feuille": "bibliotheque/legume/oxyrie_1.png",
+    "feuille": "bibliotheque/legume/oxyrie_1_pl_3q.png",
     "cadre": [
-     16,
-     10
+     20,
+     20
     ],
     "animations": {
      "boucle": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      },
      "cueilli": {
       "ligne": 1,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      }
     }
    },
@@ -8288,21 +8399,21 @@
    ],
    "plan": "jeu",
    "sprite": {
-    "feuille": "bibliotheque/legume/oxyrie_2.png",
+    "feuille": "bibliotheque/legume/oxyrie_2_pl_3q.png",
     "cadre": [
-     12,
-     10
+     16,
+     18
     ],
     "animations": {
      "boucle": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      },
      "cueilli": {
       "ligne": 1,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      }
     }
    },
@@ -8335,10 +8446,10 @@
    ],
    "plan": "decor",
    "sprite": {
-    "feuille": "bibliotheque/rocher/granit_1.png",
+    "feuille": "bibliotheque/rocher/granit_1_pl_3q.png",
     "cadre": [
-     32,
-     20
+     40,
+     36
     ],
     "animations": {
      "statique": {
@@ -8362,10 +8473,10 @@
    ],
    "plan": "decor",
    "sprite": {
-    "feuille": "bibliotheque/rocher/granit_2.png",
+    "feuille": "bibliotheque/rocher/granit_2_pl_3q.png",
     "cadre": [
-     28,
-     20
+     38,
+     36
     ],
     "animations": {
      "statique": {
@@ -8389,10 +8500,10 @@
    ],
    "plan": "decor",
    "sprite": {
-    "feuille": "bibliotheque/rocher/granit_3.png",
+    "feuille": "bibliotheque/rocher/granit_3_pl_3q.png",
     "cadre": [
-     32,
-     16
+     38,
+     34
     ],
     "animations": {
      "statique": {
@@ -8416,10 +8527,10 @@
    ],
    "plan": "decor",
    "sprite": {
-    "feuille": "bibliotheque/rocher/granit_4.png",
+    "feuille": "bibliotheque/rocher/granit_4_pl_3q.png",
     "cadre": [
-     28,
-     20
+     40,
+     34
     ],
     "animations": {
      "statique": {
@@ -8443,10 +8554,10 @@
    ],
    "plan": "decor",
    "sprite": {
-    "feuille": "bibliotheque/rocher/calcaire_1.png",
+    "feuille": "bibliotheque/rocher/calcaire_1_pl_3q.png",
     "cadre": [
-     28,
-     20
+     38,
+     34
     ],
     "animations": {
      "statique": {
@@ -8470,10 +8581,10 @@
    ],
    "plan": "decor",
    "sprite": {
-    "feuille": "bibliotheque/rocher/calcaire_2.png",
+    "feuille": "bibliotheque/rocher/calcaire_2_pl_3q.png",
     "cadre": [
-     24,
-     20
+     38,
+     34
     ],
     "animations": {
      "statique": {
@@ -8497,10 +8608,10 @@
    ],
    "plan": "decor",
    "sprite": {
-    "feuille": "bibliotheque/rocher/calcaire_3.png",
+    "feuille": "bibliotheque/rocher/calcaire_3_pl_3q.png",
     "cadre": [
-     28,
-     16
+     38,
+     36
     ],
     "animations": {
      "statique": {
@@ -8522,10 +8633,10 @@
    ],
    "plan": "decor",
    "sprite": {
-    "feuille": "bibliotheque/rocher/rocher_moussu_1.png",
+    "feuille": "bibliotheque/rocher/rocher_moussu_1_pl_3q.png",
     "cadre": [
      36,
-     24
+     30
     ],
     "animations": {
      "statique": {
@@ -8547,10 +8658,10 @@
    ],
    "plan": "decor",
    "sprite": {
-    "feuille": "bibliotheque/rocher/rocher_moussu_2.png",
+    "feuille": "bibliotheque/rocher/rocher_moussu_2_pl_3q.png",
     "cadre": [
-     32,
-     24
+     40,
+     36
     ],
     "animations": {
      "statique": {
@@ -8572,10 +8683,10 @@
    ],
    "plan": "decor",
    "sprite": {
-    "feuille": "bibliotheque/rocher/rocher_moussu_3.png",
+    "feuille": "bibliotheque/rocher/rocher_moussu_3_pl_3q.png",
     "cadre": [
-     36,
-     20
+     38,
+     28
     ],
     "animations": {
      "statique": {
@@ -8597,10 +8708,10 @@
    ],
    "plan": "decor",
    "sprite": {
-    "feuille": "bibliotheque/rocher/rocher_moussu_4.png",
+    "feuille": "bibliotheque/rocher/rocher_moussu_4_pl_3q.png",
     "cadre": [
-     32,
-     24
+     38,
+     28
     ],
     "animations": {
      "statique": {
@@ -8624,10 +8735,10 @@
    ],
    "plan": "decor",
    "sprite": {
-    "feuille": "bibliotheque/rocher/roche_plate_1.png",
+    "feuille": "bibliotheque/rocher/roche_plate_1_pl_3q.png",
     "cadre": [
      40,
-     12
+     24
     ],
     "animations": {
      "statique": {
@@ -8651,10 +8762,37 @@
    ],
    "plan": "decor",
    "sprite": {
-    "feuille": "bibliotheque/rocher/roche_plate_2.png",
+    "feuille": "bibliotheque/rocher/roche_plate_2_pl_3q.png",
     "cadre": [
-     36,
-     12
+     40,
+     24
+    ],
+    "animations": {
+     "statique": {
+      "ligne": 0,
+      "frames": 1,
+      "fps": 1
+     }
+    }
+   }
+  },
+  {
+   "id": "roche_plate_3",
+   "nom": "roche plate",
+   "categorie": "rocher",
+   "espece": "roche_plate",
+   "biomes": [
+    "collines",
+    "plaine",
+    "riviere",
+    "transition"
+   ],
+   "plan": "decor",
+   "sprite": {
+    "feuille": "bibliotheque/rocher/roche_plate_3_pl_3q.png",
+    "cadre": [
+     40,
+     20
     ],
     "animations": {
      "statique": {
@@ -8675,10 +8813,10 @@
    ],
    "plan": "decor",
    "sprite": {
-    "feuille": "bibliotheque/rocher/gres_1.png",
+    "feuille": "bibliotheque/rocher/gres_1_pl_3q.png",
     "cadre": [
-     32,
-     24
+     38,
+     36
     ],
     "animations": {
      "statique": {
@@ -8699,10 +8837,10 @@
    ],
    "plan": "decor",
    "sprite": {
-    "feuille": "bibliotheque/rocher/gres_2.png",
+    "feuille": "bibliotheque/rocher/gres_2_pl_3q.png",
     "cadre": [
-     28,
-     24
+     40,
+     36
     ],
     "animations": {
      "statique": {
@@ -8723,10 +8861,10 @@
    ],
    "plan": "decor",
    "sprite": {
-    "feuille": "bibliotheque/rocher/gres_3.png",
+    "feuille": "bibliotheque/rocher/gres_3_pl_3q.png",
     "cadre": [
-     32,
-     20
+     38,
+     34
     ],
     "animations": {
      "statique": {
@@ -8747,10 +8885,10 @@
    ],
    "plan": "decor",
    "sprite": {
-    "feuille": "bibliotheque/rocher/gres_4.png",
+    "feuille": "bibliotheque/rocher/gres_4_pl_3q.png",
     "cadre": [
-     28,
-     24
+     40,
+     34
     ],
     "animations": {
      "statique": {
@@ -8771,10 +8909,10 @@
    ],
    "plan": "decor",
    "sprite": {
-    "feuille": "bibliotheque/rocher/basalte_1.png",
+    "feuille": "bibliotheque/rocher/basalte_1_pl_3q.png",
     "cadre": [
-     28,
-     24
+     34,
+     38
     ],
     "animations": {
      "statique": {
@@ -8795,10 +8933,10 @@
    ],
    "plan": "decor",
    "sprite": {
-    "feuille": "bibliotheque/rocher/basalte_2.png",
+    "feuille": "bibliotheque/rocher/basalte_2_pl_3q.png",
     "cadre": [
-     24,
-     24
+     36,
+     38
     ],
     "animations": {
      "statique": {
@@ -8820,10 +8958,10 @@
    ],
    "plan": "decor",
    "sprite": {
-    "feuille": "bibliotheque/rocher/aiguille_1.png",
+    "feuille": "bibliotheque/rocher/aiguille_1_pl_3q.png",
     "cadre": [
-     20,
-     36
+     22,
+     40
     ],
     "animations": {
      "statique": {
@@ -8845,10 +8983,10 @@
    ],
    "plan": "decor",
    "sprite": {
-    "feuille": "bibliotheque/rocher/aiguille_2.png",
+    "feuille": "bibliotheque/rocher/aiguille_2_pl_3q.png",
     "cadre": [
-     16,
-     36
+     20,
+     40
     ],
     "animations": {
      "statique": {
@@ -8869,10 +9007,10 @@
    ],
    "plan": "decor",
    "sprite": {
-    "feuille": "bibliotheque/rocher/bloc_erratique_1.png",
+    "feuille": "bibliotheque/rocher/bloc_erratique_1_pl_3q.png",
     "cadre": [
-     40,
-     28
+     38,
+     36
     ],
     "animations": {
      "statique": {
@@ -8893,10 +9031,10 @@
    ],
    "plan": "decor",
    "sprite": {
-    "feuille": "bibliotheque/rocher/bloc_erratique_2.png",
+    "feuille": "bibliotheque/rocher/bloc_erratique_2_pl_3q.png",
     "cadre": [
-     36,
-     28
+     38,
+     34
     ],
     "animations": {
      "statique": {
@@ -8917,10 +9055,10 @@
    ],
    "plan": "decor",
    "sprite": {
-    "feuille": "bibliotheque/rocher/bloc_erratique_3.png",
+    "feuille": "bibliotheque/rocher/bloc_erratique_3_pl_3q.png",
     "cadre": [
      40,
-     24
+     34
     ],
     "animations": {
      "statique": {
@@ -8942,10 +9080,10 @@
    ],
    "plan": "decor",
    "sprite": {
-    "feuille": "bibliotheque/rocher/dalle_givree_1.png",
+    "feuille": "bibliotheque/rocher/dalle_givree_1_pl_3q.png",
     "cadre": [
-     36,
-     12
+     40,
+     20
     ],
     "animations": {
      "statique": {
@@ -8967,10 +9105,34 @@
    ],
    "plan": "decor",
    "sprite": {
-    "feuille": "bibliotheque/rocher/dalle_givree_2.png",
+    "feuille": "bibliotheque/rocher/dalle_givree_2_pl_3q.png",
     "cadre": [
-     32,
-     12
+     40,
+     24
+    ],
+    "animations": {
+     "statique": {
+      "ligne": 0,
+      "frames": 1,
+      "fps": 1
+     }
+    }
+   }
+  },
+  {
+   "id": "kopje_1",
+   "nom": "kopje de granit",
+   "categorie": "rocher",
+   "espece": "kopje",
+   "biomes": [
+    "savane"
+   ],
+   "plan": "decor",
+   "sprite": {
+    "feuille": "bibliotheque/rocher/kopje_1_pl_3q.png",
+    "cadre": [
+     40,
+     36
     ],
     "animations": {
      "statique": {
@@ -8991,10 +9153,10 @@
    ],
    "plan": "decor",
    "sprite": {
-    "feuille": "bibliotheque/rocher/kopje_2.png",
+    "feuille": "bibliotheque/rocher/kopje_2_pl_3q.png",
     "cadre": [
      40,
-     28
+     32
     ],
     "animations": {
      "statique": {
@@ -9017,10 +9179,10 @@
    ],
    "plan": "jeu",
    "sprite": {
-    "feuille": "bibliotheque/rocher/galets_1.png",
+    "feuille": "bibliotheque/rocher/galets_1_pl_3q.png",
     "cadre": [
-     32,
-     12
+     38,
+     30
     ],
     "animations": {
      "statique": {
@@ -9053,10 +9215,10 @@
    ],
    "plan": "jeu",
    "sprite": {
-    "feuille": "bibliotheque/rocher/galets_2.png",
+    "feuille": "bibliotheque/rocher/galets_2_pl_3q.png",
     "cadre": [
-     28,
-     12
+     38,
+     28
     ],
     "animations": {
      "statique": {
@@ -9089,10 +9251,10 @@
    ],
    "plan": "jeu",
    "sprite": {
-    "feuille": "bibliotheque/rocher/galets_3.png",
+    "feuille": "bibliotheque/rocher/galets_3_pl_3q.png",
     "cadre": [
-     32,
-     12
+     38,
+     28
     ],
     "animations": {
      "statique": {
@@ -9125,16 +9287,16 @@
    ],
    "plan": "decor",
    "sprite": {
-    "feuille": "bibliotheque/herbe/graminees_1.png",
+    "feuille": "bibliotheque/herbe/graminees_1_pl_3q.png",
     "cadre": [
-     24,
-     12
+     18,
+     16
     ],
     "animations": {
-     "boucle": {
+     "statique": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      }
     }
    }
@@ -9151,16 +9313,16 @@
    ],
    "plan": "decor",
    "sprite": {
-    "feuille": "bibliotheque/herbe/graminees_2.png",
+    "feuille": "bibliotheque/herbe/graminees_2_pl_3q.png",
     "cadre": [
      20,
-     10
+     20
     ],
     "animations": {
-     "boucle": {
+     "statique": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      }
     }
    }
@@ -9177,16 +9339,16 @@
    ],
    "plan": "decor",
    "sprite": {
-    "feuille": "bibliotheque/herbe/graminees_3.png",
+    "feuille": "bibliotheque/herbe/graminees_3_pl_3q.png",
     "cadre": [
-     24,
-     8
+     18,
+     18
     ],
     "animations": {
-     "boucle": {
+     "statique": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      }
     }
    }
@@ -9203,16 +9365,16 @@
    ],
    "plan": "decor",
    "sprite": {
-    "feuille": "bibliotheque/herbe/herbe_haute_1.png",
+    "feuille": "bibliotheque/herbe/herbe_haute_1_pl_3q.png",
     "cadre": [
-     28,
-     20
+     36,
+     38
     ],
     "animations": {
-     "boucle": {
+     "statique": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      }
     }
    }
@@ -9229,16 +9391,16 @@
    ],
    "plan": "decor",
    "sprite": {
-    "feuille": "bibliotheque/herbe/herbe_haute_2.png",
+    "feuille": "bibliotheque/herbe/herbe_haute_2_pl_3q.png",
     "cadre": [
-     24,
-     16
+     36,
+     40
     ],
     "animations": {
-     "boucle": {
+     "statique": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      }
     }
    }
@@ -9255,16 +9417,16 @@
    ],
    "plan": "decor",
    "sprite": {
-    "feuille": "bibliotheque/herbe/herbe_haute_3.png",
+    "feuille": "bibliotheque/herbe/herbe_haute_3_pl_3q.png",
     "cadre": [
-     28,
-     12
+     36,
+     40
     ],
     "animations": {
-     "boucle": {
+     "statique": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      }
     }
    }
@@ -9281,16 +9443,16 @@
    ],
    "plan": "decor",
    "sprite": {
-    "feuille": "bibliotheque/herbe/ble_sauvage_1.png",
+    "feuille": "bibliotheque/herbe/ble_sauvage_1_pl_3q.png",
     "cadre": [
-     24,
+     20,
      20
     ],
     "animations": {
-     "boucle": {
+     "statique": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      }
     }
    }
@@ -9307,16 +9469,16 @@
    ],
    "plan": "decor",
    "sprite": {
-    "feuille": "bibliotheque/herbe/ble_sauvage_2.png",
+    "feuille": "bibliotheque/herbe/ble_sauvage_2_pl_3q.png",
     "cadre": [
-     20,
-     16
+     18,
+     18
     ],
     "animations": {
-     "boucle": {
+     "statique": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      }
     }
    }
@@ -9332,16 +9494,16 @@
    ],
    "plan": "decor",
    "sprite": {
-    "feuille": "bibliotheque/herbe/herbe_seche_1.png",
+    "feuille": "bibliotheque/herbe/herbe_seche_1_pl_3q.png",
     "cadre": [
-     24,
-     12
+     18,
+     18
     ],
     "animations": {
-     "boucle": {
+     "statique": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      }
     }
    }
@@ -9357,16 +9519,16 @@
    ],
    "plan": "decor",
    "sprite": {
-    "feuille": "bibliotheque/herbe/herbe_seche_2.png",
+    "feuille": "bibliotheque/herbe/herbe_seche_2_pl_3q.png",
     "cadre": [
      20,
-     10
+     18
     ],
     "animations": {
-     "boucle": {
+     "statique": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      }
     }
    }
@@ -9382,16 +9544,16 @@
    ],
    "plan": "decor",
    "sprite": {
-    "feuille": "bibliotheque/herbe/herbe_seche_3.png",
+    "feuille": "bibliotheque/herbe/herbe_seche_3_pl_3q.png",
     "cadre": [
-     24,
-     8
+     18,
+     16
     ],
     "animations": {
-     "boucle": {
+     "statique": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      }
     }
    }
@@ -9406,16 +9568,16 @@
    ],
    "plan": "decor",
    "sprite": {
-    "feuille": "bibliotheque/herbe/fougere_1.png",
+    "feuille": "bibliotheque/herbe/fougere_1_pl_3q.png",
     "cadre": [
-     32,
-     20
+     40,
+     38
     ],
     "animations": {
-     "boucle": {
+     "statique": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      }
     }
    }
@@ -9430,16 +9592,16 @@
    ],
    "plan": "decor",
    "sprite": {
-    "feuille": "bibliotheque/herbe/fougere_2.png",
+    "feuille": "bibliotheque/herbe/fougere_2_pl_3q.png",
     "cadre": [
-     28,
-     16
+     40,
+     40
     ],
     "animations": {
-     "boucle": {
+     "statique": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      }
     }
    }
@@ -9454,16 +9616,16 @@
    ],
    "plan": "decor",
    "sprite": {
-    "feuille": "bibliotheque/herbe/fougere_3.png",
+    "feuille": "bibliotheque/herbe/fougere_3_pl_3q.png",
     "cadre": [
-     32,
-     12
+     40,
+     36
     ],
     "animations": {
-     "boucle": {
+     "statique": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      }
     }
    }
@@ -9479,16 +9641,16 @@
    ],
    "plan": "decor",
    "sprite": {
-    "feuille": "bibliotheque/herbe/joncs_1.png",
+    "feuille": "bibliotheque/herbe/joncs_1_pl_3q.png",
     "cadre": [
-     24,
-     24
+     16,
+     20
     ],
     "animations": {
-     "boucle": {
+     "statique": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      }
     }
    }
@@ -9504,16 +9666,16 @@
    ],
    "plan": "decor",
    "sprite": {
-    "feuille": "bibliotheque/herbe/joncs_2.png",
+    "feuille": "bibliotheque/herbe/joncs_2_pl_3q.png",
     "cadre": [
      20,
-     18
+     20
     ],
     "animations": {
-     "boucle": {
+     "statique": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      }
     }
    }
@@ -9528,16 +9690,16 @@
    ],
    "plan": "decor",
    "sprite": {
-    "feuille": "bibliotheque/herbe/herbe_alpine_1.png",
+    "feuille": "bibliotheque/herbe/herbe_alpine_1_pl_3q.png",
     "cadre": [
-     20,
-     8
+     16,
+     12
     ],
     "animations": {
-     "boucle": {
+     "statique": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      }
     }
    }
@@ -9552,16 +9714,16 @@
    ],
    "plan": "decor",
    "sprite": {
-    "feuille": "bibliotheque/herbe/herbe_alpine_2.png",
+    "feuille": "bibliotheque/herbe/herbe_alpine_2_pl_3q.png",
     "cadre": [
-     16,
-     6
+     18,
+     12
     ],
     "animations": {
-     "boucle": {
+     "statique": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      }
     }
    }
@@ -9580,16 +9742,16 @@
    ],
    "plan": "decor",
    "sprite": {
-    "feuille": "bibliotheque/buisson/buisson_vert_1.png",
+    "feuille": "bibliotheque/buisson/buisson_vert_1_pl_3q.png",
     "cadre": [
-     40,
-     28
+     36,
+     34
     ],
     "animations": {
-     "boucle": {
+     "statique": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      }
     }
    }
@@ -9608,16 +9770,16 @@
    ],
    "plan": "decor",
    "sprite": {
-    "feuille": "bibliotheque/buisson/buisson_vert_2.png",
+    "feuille": "bibliotheque/buisson/buisson_vert_2_pl_3q.png",
     "cadre": [
      36,
-     22
+     40
     ],
     "animations": {
-     "boucle": {
+     "statique": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      }
     }
    }
@@ -9636,16 +9798,16 @@
    ],
    "plan": "decor",
    "sprite": {
-    "feuille": "bibliotheque/buisson/buisson_vert_3.png",
+    "feuille": "bibliotheque/buisson/buisson_vert_3_pl_3q.png",
     "cadre": [
      40,
-     16
+     34
     ],
     "animations": {
-     "boucle": {
+     "statique": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      }
     }
    }
@@ -9663,16 +9825,16 @@
    ],
    "plan": "decor",
    "sprite": {
-    "feuille": "bibliotheque/buisson/genet_1.png",
+    "feuille": "bibliotheque/buisson/genet_1_pl_3q.png",
     "cadre": [
-     36,
-     28
+     32,
+     38
     ],
     "animations": {
-     "boucle": {
+     "statique": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      }
     }
    }
@@ -9690,16 +9852,16 @@
    ],
    "plan": "decor",
    "sprite": {
-    "feuille": "bibliotheque/buisson/genet_2.png",
+    "feuille": "bibliotheque/buisson/genet_2_pl_3q.png",
     "cadre": [
-     32,
-     22
+     38,
+     36
     ],
     "animations": {
-     "boucle": {
+     "statique": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      }
     }
    }
@@ -9714,16 +9876,16 @@
    ],
    "plan": "decor",
    "sprite": {
-    "feuille": "bibliotheque/buisson/bruyere_1.png",
+    "feuille": "bibliotheque/buisson/bruyere_1_pl_3q.png",
     "cadre": [
-     32,
-     14
+     40,
+     26
     ],
     "animations": {
-     "boucle": {
+     "statique": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      }
     }
    }
@@ -9738,16 +9900,16 @@
    ],
    "plan": "decor",
    "sprite": {
-    "feuille": "bibliotheque/buisson/bruyere_2.png",
+    "feuille": "bibliotheque/buisson/bruyere_2_pl_3q.png",
     "cadre": [
-     28,
-     12
+     40,
+     28
     ],
     "animations": {
-     "boucle": {
+     "statique": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      }
     }
    }
@@ -9762,16 +9924,16 @@
    ],
    "plan": "decor",
    "sprite": {
-    "feuille": "bibliotheque/buisson/epineux_sec_1.png",
+    "feuille": "bibliotheque/buisson/epineux_sec_1_pl_3q.png",
     "cadre": [
-     36,
-     22
+     40,
+     34
     ],
     "animations": {
-     "boucle": {
+     "statique": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      }
     }
    }
@@ -9786,16 +9948,16 @@
    ],
    "plan": "decor",
    "sprite": {
-    "feuille": "bibliotheque/buisson/epineux_sec_2.png",
+    "feuille": "bibliotheque/buisson/epineux_sec_2_pl_3q.png",
     "cadre": [
-     32,
-     18
+     40,
+     36
     ],
     "animations": {
-     "boucle": {
+     "statique": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      }
     }
    }
@@ -9813,16 +9975,16 @@
    ],
    "plan": "decor",
    "sprite": {
-    "feuille": "bibliotheque/fleur/fleurs_blanches_1.png",
+    "feuille": "bibliotheque/fleur/fleurs_blanches_1_pl_3q.png",
     "cadre": [
      16,
-     8
+     14
     ],
     "animations": {
-     "boucle": {
+     "statique": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      }
     }
    }
@@ -9839,16 +10001,16 @@
    ],
    "plan": "decor",
    "sprite": {
-    "feuille": "bibliotheque/fleur/fleurs_roses_1.png",
+    "feuille": "bibliotheque/fleur/fleurs_roses_1_pl_3q.png",
     "cadre": [
      16,
-     8
+     14
     ],
     "animations": {
-     "boucle": {
+     "statique": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      }
     }
    }
@@ -9866,16 +10028,16 @@
    ],
    "plan": "decor",
    "sprite": {
-    "feuille": "bibliotheque/fleur/fleurs_bleues_1.png",
+    "feuille": "bibliotheque/fleur/fleurs_bleues_1_pl_3q.png",
     "cadre": [
      16,
-     8
+     14
     ],
     "animations": {
-     "boucle": {
+     "statique": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      }
     }
    }
@@ -9892,16 +10054,16 @@
    ],
    "plan": "decor",
    "sprite": {
-    "feuille": "bibliotheque/fleur/fleurs_melees_1.png",
+    "feuille": "bibliotheque/fleur/fleurs_melees_1_pl_3q.png",
     "cadre": [
-     24,
-     8
+     20,
+     18
     ],
     "animations": {
-     "boucle": {
+     "statique": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      }
     }
    }
@@ -9916,16 +10078,16 @@
    ],
    "plan": "decor",
    "sprite": {
-    "feuille": "bibliotheque/plante_desert/cactus_colonne_1.png",
+    "feuille": "bibliotheque/plante_desert/cactus_colonne_1_pl_3q.png",
     "cadre": [
-     36,
-     60
+     34,
+     70
     ],
     "animations": {
-     "boucle": {
+     "statique": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      }
     }
    }
@@ -9940,16 +10102,16 @@
    ],
    "plan": "decor",
    "sprite": {
-    "feuille": "bibliotheque/plante_desert/cactus_colonne_2.png",
+    "feuille": "bibliotheque/plante_desert/cactus_colonne_2_pl_3q.png",
     "cadre": [
-     32,
-     46
+     36,
+     70
     ],
     "animations": {
-     "boucle": {
+     "statique": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      }
     }
    }
@@ -9964,16 +10126,16 @@
    ],
    "plan": "decor",
    "sprite": {
-    "feuille": "bibliotheque/plante_desert/cactus_colonne_3.png",
+    "feuille": "bibliotheque/plante_desert/cactus_colonne_3_pl_3q.png",
     "cadre": [
      36,
-     32
+     70
     ],
     "animations": {
-     "boucle": {
+     "statique": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      }
     }
    }
@@ -9988,16 +10150,16 @@
    ],
    "plan": "decor",
    "sprite": {
-    "feuille": "bibliotheque/plante_desert/figuier_barbarie_1.png",
+    "feuille": "bibliotheque/plante_desert/figuier_barbarie_1_pl_3q.png",
     "cadre": [
-     40,
-     36
+     32,
+     38
     ],
     "animations": {
-     "boucle": {
+     "statique": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      }
     }
    }
@@ -10012,16 +10174,16 @@
    ],
    "plan": "decor",
    "sprite": {
-    "feuille": "bibliotheque/plante_desert/figuier_barbarie_2.png",
+    "feuille": "bibliotheque/plante_desert/figuier_barbarie_2_pl_3q.png",
     "cadre": [
-     36,
-     28
+     40,
+     36
     ],
     "animations": {
-     "boucle": {
+     "statique": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      }
     }
    }
@@ -10036,16 +10198,16 @@
    ],
    "plan": "decor",
    "sprite": {
-    "feuille": "bibliotheque/plante_desert/figuier_barbarie_3.png",
+    "feuille": "bibliotheque/plante_desert/figuier_barbarie_3_pl_3q.png",
     "cadre": [
-     40,
-     20
+     38,
+     40
     ],
     "animations": {
-     "boucle": {
+     "statique": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      }
     }
    }
@@ -10060,16 +10222,16 @@
    ],
    "plan": "decor",
    "sprite": {
-    "feuille": "bibliotheque/plante_desert/aloes_1.png",
+    "feuille": "bibliotheque/plante_desert/aloes_1_pl_3q.png",
     "cadre": [
-     28,
-     28
+     40,
+     38
     ],
     "animations": {
-     "boucle": {
+     "statique": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      }
     }
    }
@@ -10084,16 +10246,16 @@
    ],
    "plan": "decor",
    "sprite": {
-    "feuille": "bibliotheque/plante_desert/aloes_2.png",
+    "feuille": "bibliotheque/plante_desert/aloes_2_pl_3q.png",
     "cadre": [
-     24,
-     22
+     36,
+     32
     ],
     "animations": {
-     "boucle": {
+     "statique": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      }
     }
    }
@@ -10108,16 +10270,16 @@
    ],
    "plan": "decor",
    "sprite": {
-    "feuille": "bibliotheque/plante_desert/agave_1.png",
+    "feuille": "bibliotheque/plante_desert/agave_1_pl_3q.png",
     "cadre": [
      36,
-     24
+     30
     ],
     "animations": {
-     "boucle": {
+     "statique": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      }
     }
    }
@@ -10132,16 +10294,16 @@
    ],
    "plan": "decor",
    "sprite": {
-    "feuille": "bibliotheque/plante_desert/agave_2.png",
+    "feuille": "bibliotheque/plante_desert/agave_2_pl_3q.png",
     "cadre": [
-     32,
-     18
+     40,
+     38
     ],
     "animations": {
-     "boucle": {
+     "statique": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      }
     }
    }
@@ -10156,16 +10318,16 @@
    ],
    "plan": "decor",
    "sprite": {
-    "feuille": "bibliotheque/plante_desert/euphorbe_1.png",
+    "feuille": "bibliotheque/plante_desert/euphorbe_1_pl_3q.png",
     "cadre": [
-     44,
-     56
+     48,
+     70
     ],
     "animations": {
-     "boucle": {
+     "statique": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      }
     }
    }
@@ -10180,16 +10342,16 @@
    ],
    "plan": "decor",
    "sprite": {
-    "feuille": "bibliotheque/plante_desert/euphorbe_2.png",
+    "feuille": "bibliotheque/plante_desert/euphorbe_2_pl_3q.png",
     "cadre": [
-     40,
-     42
+     50,
+     70
     ],
     "animations": {
-     "boucle": {
+     "statique": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      }
     }
    }
@@ -10207,16 +10369,16 @@
    ],
    "plan": "decor",
    "sprite": {
-    "feuille": "bibliotheque/plante_desert/palmier_nain_1.png",
+    "feuille": "bibliotheque/plante_desert/palmier_nain_1_pl_3q.png",
     "cadre": [
-     32,
-     24
+     38,
+     38
     ],
     "animations": {
-     "boucle": {
+     "statique": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      }
     }
    }
@@ -10234,16 +10396,16 @@
    ],
    "plan": "decor",
    "sprite": {
-    "feuille": "bibliotheque/plante_desert/palmier_nain_2.png",
+    "feuille": "bibliotheque/plante_desert/palmier_nain_2_pl_3q.png",
     "cadre": [
-     28,
-     18
+     40,
+     36
     ],
     "animations": {
-     "boucle": {
+     "statique": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      }
     }
    }
@@ -10258,16 +10420,16 @@
    ],
    "plan": "decor",
    "sprite": {
-    "feuille": "bibliotheque/champignon/amanite_1.png",
+    "feuille": "bibliotheque/champignon/amanite_1_pl_3q.png",
     "cadre": [
-     16,
-     12
+     18,
+     32
     ],
     "animations": {
-     "boucle": {
+     "statique": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      }
     }
    }
@@ -10282,16 +10444,16 @@
    ],
    "plan": "decor",
    "sprite": {
-    "feuille": "bibliotheque/champignon/amanite_2.png",
+    "feuille": "bibliotheque/champignon/amanite_2_pl_3q.png",
     "cadre": [
-     12,
-     10
+     18,
+     32
     ],
     "animations": {
-     "boucle": {
+     "statique": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      }
     }
    }
@@ -10309,16 +10471,16 @@
    ],
    "plan": "decor",
    "sprite": {
-    "feuille": "bibliotheque/champignon/vesse_loup_1.png",
+    "feuille": "bibliotheque/champignon/vesse_loup_1_pl_3q.png",
     "cadre": [
-     16,
-     8
+     18,
+     32
     ],
     "animations": {
-     "boucle": {
+     "statique": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      }
     }
    }
@@ -10334,16 +10496,16 @@
    ],
    "plan": "decor",
    "sprite": {
-    "feuille": "bibliotheque/plante_eau/iris_1.png",
+    "feuille": "bibliotheque/plante_eau/iris_1_pl_3q.png",
     "cadre": [
-     28,
-     28
+     24,
+     32
     ],
     "animations": {
-     "boucle": {
+     "statique": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      }
     }
    }
@@ -10359,16 +10521,16 @@
    ],
    "plan": "decor",
    "sprite": {
-    "feuille": "bibliotheque/plante_eau/iris_2.png",
+    "feuille": "bibliotheque/plante_eau/iris_2_pl_3q.png",
     "cadre": [
-     24,
-     22
+     38,
+     36
     ],
     "animations": {
-     "boucle": {
+     "statique": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      }
     }
    }
@@ -10384,16 +10546,16 @@
    ],
    "plan": "decor",
    "sprite": {
-    "feuille": "bibliotheque/plante_eau/papyrus_1.png",
+    "feuille": "bibliotheque/plante_eau/papyrus_1_pl_3q.png",
     "cadre": [
      32,
      40
     ],
     "animations": {
-     "boucle": {
+     "statique": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      }
     }
    }
@@ -10409,16 +10571,16 @@
    ],
    "plan": "decor",
    "sprite": {
-    "feuille": "bibliotheque/plante_eau/papyrus_2.png",
+    "feuille": "bibliotheque/plante_eau/papyrus_2_pl_3q.png",
     "cadre": [
-     28,
-     30
+     38,
+     40
     ],
     "animations": {
-     "boucle": {
+     "statique": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      }
     }
    }
@@ -10435,16 +10597,16 @@
    ],
    "plan": "decor",
    "sprite": {
-    "feuille": "bibliotheque/plante_eau/prele_1.png",
+    "feuille": "bibliotheque/plante_eau/prele_1_pl_3q.png",
     "cadre": [
-     24,
-     24
+     14,
+     20
     ],
     "animations": {
-     "boucle": {
+     "statique": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      }
     }
    }
@@ -10461,16 +10623,16 @@
    ],
    "plan": "decor",
    "sprite": {
-    "feuille": "bibliotheque/plante_eau/prele_2.png",
+    "feuille": "bibliotheque/plante_eau/prele_2_pl_3q.png",
     "cadre": [
      20,
-     18
+     20
     ],
     "animations": {
-     "boucle": {
+     "statique": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      }
     }
    }
@@ -10486,16 +10648,16 @@
    ],
    "plan": "decor",
    "sprite": {
-    "feuille": "bibliotheque/plante_eau/roseau_plumet_1.png",
+    "feuille": "bibliotheque/plante_eau/roseau_plumet_1_pl_3q.png",
     "cadre": [
-     28,
-     44
+     34,
+     40
     ],
     "animations": {
-     "boucle": {
+     "statique": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      }
     }
    }
@@ -10511,16 +10673,16 @@
    ],
    "plan": "decor",
    "sprite": {
-    "feuille": "bibliotheque/plante_eau/roseau_plumet_2.png",
+    "feuille": "bibliotheque/plante_eau/roseau_plumet_2_pl_3q.png",
     "cadre": [
-     24,
-     34
+     38,
+     40
     ],
     "animations": {
-     "boucle": {
+     "statique": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      }
     }
    }
@@ -10535,16 +10697,16 @@
    ],
    "plan": "decor",
    "sprite": {
-    "feuille": "bibliotheque/herbe/herbe_savane_1.png",
+    "feuille": "bibliotheque/herbe/herbe_savane_1_pl_3q.png",
     "cadre": [
-     28,
-     24
+     40,
+     36
     ],
     "animations": {
-     "boucle": {
+     "statique": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      }
     }
    }
@@ -10559,16 +10721,16 @@
    ],
    "plan": "decor",
    "sprite": {
-    "feuille": "bibliotheque/herbe/herbe_savane_2.png",
+    "feuille": "bibliotheque/herbe/herbe_savane_2_pl_3q.png",
     "cadre": [
      24,
-     18
+     28
     ],
     "animations": {
-     "boucle": {
+     "statique": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      }
     }
    }
@@ -10583,16 +10745,16 @@
    ],
    "plan": "decor",
    "sprite": {
-    "feuille": "bibliotheque/herbe/herbe_savane_3.png",
+    "feuille": "bibliotheque/herbe/herbe_savane_3_pl_3q.png",
     "cadre": [
-     28,
-     12
+     30,
+     28
     ],
     "animations": {
-     "boucle": {
+     "statique": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      }
     }
    }
@@ -10608,16 +10770,16 @@
    ],
    "plan": "decor",
    "sprite": {
-    "feuille": "bibliotheque/herbe/herbe_elephant_1.png",
+    "feuille": "bibliotheque/herbe/herbe_elephant_1_pl_3q.png",
     "cadre": [
-     32,
-     48
+     34,
+     40
     ],
     "animations": {
-     "boucle": {
+     "statique": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      }
     }
    }
@@ -10633,16 +10795,16 @@
    ],
    "plan": "decor",
    "sprite": {
-    "feuille": "bibliotheque/herbe/herbe_elephant_2.png",
+    "feuille": "bibliotheque/herbe/herbe_elephant_2_pl_3q.png",
     "cadre": [
-     28,
-     36
+     38,
+     38
     ],
     "animations": {
-     "boucle": {
+     "statique": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      }
     }
    }
@@ -10657,16 +10819,16 @@
    ],
    "plan": "decor",
    "sprite": {
-    "feuille": "bibliotheque/herbe/carex_1.png",
+    "feuille": "bibliotheque/herbe/carex_1_pl_3q.png",
     "cadre": [
-     24,
-     16
+     18,
+     18
     ],
     "animations": {
-     "boucle": {
+     "statique": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      }
     }
    }
@@ -10681,16 +10843,16 @@
    ],
    "plan": "decor",
    "sprite": {
-    "feuille": "bibliotheque/herbe/carex_2.png",
+    "feuille": "bibliotheque/herbe/carex_2_pl_3q.png",
     "cadre": [
      20,
-     12
+     18
     ],
     "animations": {
-     "boucle": {
+     "statique": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      }
     }
    }
@@ -10706,16 +10868,16 @@
    ],
    "plan": "decor",
    "sprite": {
-    "feuille": "bibliotheque/fleur/linaigrette_1.png",
+    "feuille": "bibliotheque/fleur/linaigrette_1_pl_3q.png",
     "cadre": [
-     20,
-     16
+     16,
+     20
     ],
     "animations": {
-     "boucle": {
+     "statique": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      }
     }
    }
@@ -10731,16 +10893,16 @@
    ],
    "plan": "decor",
    "sprite": {
-    "feuille": "bibliotheque/fleur/linaigrette_2.png",
+    "feuille": "bibliotheque/fleur/linaigrette_2_pl_3q.png",
     "cadre": [
      16,
-     12
+     18
     ],
     "animations": {
-     "boucle": {
+     "statique": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      }
     }
    }
@@ -10755,16 +10917,16 @@
    ],
    "plan": "decor",
    "sprite": {
-    "feuille": "bibliotheque/herbe/mousse_toundra_1.png",
+    "feuille": "bibliotheque/herbe/mousse_toundra_1_pl_3q.png",
     "cadre": [
-     24,
-     8
+     20,
+     16
     ],
     "animations": {
-     "boucle": {
+     "statique": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      }
     }
    }
@@ -10779,16 +10941,16 @@
    ],
    "plan": "decor",
    "sprite": {
-    "feuille": "bibliotheque/herbe/mousse_toundra_2.png",
+    "feuille": "bibliotheque/herbe/mousse_toundra_2_pl_3q.png",
     "cadre": [
      20,
-     6
+     16
     ],
     "animations": {
-     "boucle": {
+     "statique": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      }
     }
    }
@@ -10803,16 +10965,16 @@
    ],
    "plan": "decor",
    "sprite": {
-    "feuille": "bibliotheque/buisson/saule_arctique_1.png",
+    "feuille": "bibliotheque/buisson/saule_arctique_1_pl_3q.png",
     "cadre": [
-     32,
-     12
+     40,
+     26
     ],
     "animations": {
-     "boucle": {
+     "statique": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      }
     }
    }
@@ -10827,16 +10989,16 @@
    ],
    "plan": "decor",
    "sprite": {
-    "feuille": "bibliotheque/buisson/saule_arctique_2.png",
+    "feuille": "bibliotheque/buisson/saule_arctique_2_pl_3q.png",
     "cadre": [
-     28,
-     10
+     40,
+     26
     ],
     "animations": {
-     "boucle": {
+     "statique": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      }
     }
    }
@@ -10851,16 +11013,16 @@
    ],
    "plan": "decor",
    "sprite": {
-    "feuille": "bibliotheque/fleur/pavot_arctique_1.png",
+    "feuille": "bibliotheque/fleur/pavot_arctique_1_pl_3q.png",
     "cadre": [
-     12,
-     8
+     16,
+     20
     ],
     "animations": {
-     "boucle": {
+     "statique": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      }
     }
    }
@@ -10876,16 +11038,16 @@
    ],
    "plan": "decor",
    "sprite": {
-    "feuille": "bibliotheque/fleur/saxifrage_1.png",
+    "feuille": "bibliotheque/fleur/saxifrage_1_pl_3q.png",
     "cadre": [
-     12,
-     8
+     18,
+     14
     ],
     "animations": {
-     "boucle": {
+     "statique": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      }
     }
    }
@@ -10900,16 +11062,16 @@
    ],
    "plan": "decor",
    "sprite": {
-    "feuille": "bibliotheque/buisson/epineux_savane_1.png",
+    "feuille": "bibliotheque/buisson/epineux_savane_1_pl_3q.png",
     "cadre": [
-     36,
-     22
+     38,
+     34
     ],
     "animations": {
-     "boucle": {
+     "statique": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      }
     }
    }
@@ -10924,16 +11086,16 @@
    ],
    "plan": "decor",
    "sprite": {
-    "feuille": "bibliotheque/buisson/epineux_savane_2.png",
+    "feuille": "bibliotheque/buisson/epineux_savane_2_pl_3q.png",
     "cadre": [
-     32,
-     18
+     38,
+     34
     ],
     "animations": {
-     "boucle": {
+     "statique": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      }
     }
    }
@@ -10948,16 +11110,16 @@
    ],
    "plan": "decor",
    "sprite": {
-    "feuille": "bibliotheque/herbe/oyat_1.png",
+    "feuille": "bibliotheque/herbe/oyat_1_pl_3q.png",
     "cadre": [
-     24,
-     20
+     18,
+     18
     ],
     "animations": {
-     "boucle": {
+     "statique": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      }
     }
    }
@@ -10972,16 +11134,16 @@
    ],
    "plan": "decor",
    "sprite": {
-    "feuille": "bibliotheque/herbe/oyat_2.png",
+    "feuille": "bibliotheque/herbe/oyat_2_pl_3q.png",
     "cadre": [
      20,
-     16
+     18
     ],
     "animations": {
-     "boucle": {
+     "statique": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      }
     }
    }
@@ -10996,16 +11158,16 @@
    ],
    "plan": "decor",
    "sprite": {
-    "feuille": "bibliotheque/fleur/panicaut_1.png",
+    "feuille": "bibliotheque/fleur/panicaut_1_pl_3q.png",
     "cadre": [
-     16,
-     12
+     20,
+     18
     ],
     "animations": {
-     "boucle": {
+     "statique": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      }
     }
    }
@@ -11022,16 +11184,16 @@
    ],
    "plan": "decor",
    "sprite": {
-    "feuille": "bibliotheque/fleur/coquelicots_1.png",
+    "feuille": "bibliotheque/fleur/coquelicots_1_pl_3q.png",
     "cadre": [
-     16,
-     12
+     20,
+     20
     ],
     "animations": {
-     "boucle": {
+     "statique": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      }
     }
    }
@@ -11049,16 +11211,16 @@
    ],
    "plan": "decor",
    "sprite": {
-    "feuille": "bibliotheque/fleur/pissenlits_1.png",
+    "feuille": "bibliotheque/fleur/pissenlits_1_pl_3q.png",
     "cadre": [
-     16,
-     8
+     20,
+     18
     ],
     "animations": {
-     "boucle": {
+     "statique": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      }
     }
    }
@@ -11073,16 +11235,16 @@
    ],
    "plan": "decor",
    "sprite": {
-    "feuille": "bibliotheque/fleur/edelweiss_1.png",
+    "feuille": "bibliotheque/fleur/edelweiss_1_pl_3q.png",
     "cadre": [
-     12,
-     8
+     20,
+     18
     ],
     "animations": {
-     "boucle": {
+     "statique": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      }
     }
    }
@@ -11098,16 +11260,16 @@
    ],
    "plan": "decor",
    "sprite": {
-    "feuille": "bibliotheque/fleur/lavande_1.png",
+    "feuille": "bibliotheque/fleur/lavande_1_pl_3q.png",
     "cadre": [
-     20,
-     12
+     18,
+     20
     ],
     "animations": {
-     "boucle": {
+     "statique": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      }
     }
    }
@@ -11123,16 +11285,16 @@
    ],
    "plan": "decor",
    "sprite": {
-    "feuille": "bibliotheque/fleur/lavande_2.png",
+    "feuille": "bibliotheque/fleur/lavande_2_pl_3q.png",
     "cadre": [
-     16,
-     10
+     18,
+     20
     ],
     "animations": {
-     "boucle": {
+     "statique": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      }
     }
    }
@@ -11147,16 +11309,16 @@
    ],
    "plan": "decor",
    "sprite": {
-    "feuille": "bibliotheque/fleur/orchidee_1.png",
+    "feuille": "bibliotheque/fleur/orchidee_1_pl_3q.png",
     "cadre": [
      12,
-     12
+     20
     ],
     "animations": {
-     "boucle": {
+     "statique": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      }
     }
    }
@@ -11171,16 +11333,16 @@
    ],
    "plan": "decor",
    "sprite": {
-    "feuille": "bibliotheque/buisson/houx_1.png",
+    "feuille": "bibliotheque/buisson/houx_1_pl_3q.png",
     "cadre": [
-     32,
-     28
+     36,
+     34
     ],
     "animations": {
-     "boucle": {
+     "statique": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      }
     }
    }
@@ -11195,16 +11357,16 @@
    ],
    "plan": "decor",
    "sprite": {
-    "feuille": "bibliotheque/buisson/houx_2.png",
+    "feuille": "bibliotheque/buisson/houx_2_pl_3q.png",
     "cadre": [
-     28,
-     22
+     36,
+     34
     ],
     "animations": {
-     "boucle": {
+     "statique": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      }
     }
    }
@@ -11219,10 +11381,10 @@
    ],
    "plan": "decor",
    "sprite": {
-    "feuille": "bibliotheque/bois_mort/bois_flotte_1.png",
+    "feuille": "bibliotheque/bois_mort/bois_flotte_1_pl_3q.png",
     "cadre": [
-     32,
-     8
+     40,
+     32
     ],
     "animations": {
      "statique": {
@@ -11243,10 +11405,10 @@
    ],
    "plan": "decor",
    "sprite": {
-    "feuille": "bibliotheque/bois_mort/bois_flotte_2.png",
+    "feuille": "bibliotheque/bois_mort/bois_flotte_2_pl_3q.png",
     "cadre": [
-     32,
-     8
+     38,
+     34
     ],
     "animations": {
      "statique": {
@@ -11267,10 +11429,10 @@
    ],
    "plan": "decor",
    "sprite": {
-    "feuille": "bibliotheque/coquillage/coquillages_1.png",
+    "feuille": "bibliotheque/coquillage/coquillages_1_pl_3q.png",
     "cadre": [
      16,
-     8
+     14
     ],
     "animations": {
      "statique": {
@@ -11291,10 +11453,10 @@
    ],
    "plan": "decor",
    "sprite": {
-    "feuille": "bibliotheque/coquillage/coquillages_2.png",
+    "feuille": "bibliotheque/coquillage/coquillages_2_pl_3q.png",
     "cadre": [
-     16,
-     8
+     18,
+     14
     ],
     "animations": {
      "statique": {
@@ -11315,10 +11477,10 @@
    ],
    "plan": "decor",
    "sprite": {
-    "feuille": "bibliotheque/coquillage/coquillages_3.png",
+    "feuille": "bibliotheque/coquillage/coquillages_3_pl_3q.png",
     "cadre": [
      16,
-     8
+     14
     ],
     "animations": {
      "statique": {
@@ -11339,10 +11501,10 @@
    ],
    "plan": "decor",
    "sprite": {
-    "feuille": "bibliotheque/coquillage/etoile_de_mer_1.png",
+    "feuille": "bibliotheque/coquillage/etoile_de_mer_1_pl_3q.png",
     "cadre": [
-     12,
-     8
+     16,
+     14
     ],
     "animations": {
      "statique": {
@@ -11363,10 +11525,10 @@
    ],
    "plan": "decor",
    "sprite": {
-    "feuille": "bibliotheque/coquillage/algues_1.png",
+    "feuille": "bibliotheque/coquillage/algues_1_pl_3q.png",
     "cadre": [
-     28,
-     4
+     38,
+     28
     ],
     "animations": {
      "statique": {
@@ -11387,10 +11549,10 @@
    ],
    "plan": "decor",
    "sprite": {
-    "feuille": "bibliotheque/coquillage/algues_2.png",
+    "feuille": "bibliotheque/coquillage/algues_2_pl_3q.png",
     "cadre": [
-     28,
-     4
+     38,
+     32
     ],
     "animations": {
      "statique": {
@@ -11412,10 +11574,35 @@
    ],
    "plan": "decor",
    "sprite": {
-    "feuille": "bibliotheque/termitiere/termitiere_1.png",
+    "feuille": "bibliotheque/termitiere/termitiere_1_pl_3q.png",
     "cadre": [
-     24,
-     32
+     34,
+     40
+    ],
+    "animations": {
+     "statique": {
+      "ligne": 0,
+      "frames": 1,
+      "fps": 1
+     }
+    }
+   }
+  },
+  {
+   "id": "termitiere_2",
+   "nom": "termitière",
+   "categorie": "termitiere",
+   "espece": "termitiere",
+   "biomes": [
+    "desert",
+    "savane"
+   ],
+   "plan": "decor",
+   "sprite": {
+    "feuille": "bibliotheque/termitiere/termitiere_2_pl_3q.png",
+    "cadre": [
+     34,
+     40
     ],
     "animations": {
      "statique": {
@@ -11437,10 +11624,10 @@
    ],
    "plan": "decor",
    "sprite": {
-    "feuille": "bibliotheque/termitiere/fourmiliere_1.png",
+    "feuille": "bibliotheque/termitiere/fourmiliere_1_pl_3q.png",
     "cadre": [
-     24,
-     12
+     20,
+     18
     ],
     "animations": {
      "statique": {
@@ -11461,10 +11648,10 @@
    ],
    "plan": "decor",
    "sprite": {
-    "feuille": "bibliotheque/rocher/lierre_rocher_1.png",
+    "feuille": "bibliotheque/rocher/lierre_rocher_1_pl_3q.png",
     "cadre": [
-     32,
-     24
+     36,
+     32
     ],
     "animations": {
      "statique": {
@@ -11485,10 +11672,10 @@
    ],
    "plan": "decor",
    "sprite": {
-    "feuille": "bibliotheque/rocher/lierre_rocher_2.png",
+    "feuille": "bibliotheque/rocher/lierre_rocher_2_pl_3q.png",
     "cadre": [
-     32,
-     24
+     38,
+     36
     ],
     "animations": {
      "statique": {
@@ -11510,10 +11697,10 @@
    ],
    "plan": "decor",
    "sprite": {
-    "feuille": "bibliotheque/rocher/lichen_rocher_1.png",
+    "feuille": "bibliotheque/rocher/lichen_rocher_1_pl_3q.png",
     "cadre": [
-     28,
-     20
+     36,
+     32
     ],
     "animations": {
      "statique": {
@@ -11535,10 +11722,10 @@
    ],
    "plan": "decor",
    "sprite": {
-    "feuille": "bibliotheque/rocher/lichen_rocher_2.png",
+    "feuille": "bibliotheque/rocher/lichen_rocher_2_pl_3q.png",
     "cadre": [
-     28,
-     20
+     36,
+     30
     ],
     "animations": {
      "statique": {
@@ -11564,10 +11751,39 @@
    ],
    "plan": "decor",
    "sprite": {
-    "feuille": "bibliotheque/bois_mort/tronc_couche_1.png",
+    "feuille": "bibliotheque/bois_mort/tronc_couche_1_pl_3q.png",
     "cadre": [
-     40,
-     12
+     38,
+     34
+    ],
+    "animations": {
+     "statique": {
+      "ligne": 0,
+      "frames": 1,
+      "fps": 1
+     }
+    }
+   }
+  },
+  {
+   "id": "tronc_couche_2",
+   "nom": "tronc couché",
+   "categorie": "bois_mort",
+   "espece": "tronc_couche",
+   "biomes": [
+    "collines",
+    "foret",
+    "marais",
+    "plaine",
+    "riviere",
+    "transition"
+   ],
+   "plan": "decor",
+   "sprite": {
+    "feuille": "bibliotheque/bois_mort/tronc_couche_2_pl_3q.png",
+    "cadre": [
+     38,
+     28
     ],
     "animations": {
      "statique": {
@@ -11588,10 +11804,10 @@
    ],
    "plan": "decor",
    "sprite": {
-    "feuille": "bibliotheque/bois_mort/souche_1.png",
+    "feuille": "bibliotheque/bois_mort/souche_1_pl_3q.png",
     "cadre": [
-     24,
-     12
+     20,
+     18
     ],
     "animations": {
      "statique": {
@@ -11619,10 +11835,4563 @@
    ],
    "plan": "decor",
    "sprite": {
-    "feuille": "bibliotheque/bois_mort/branches_tombees_1.png",
+    "feuille": "bibliotheque/bois_mort/branches_tombees_1_pl_3q.png",
     "cadre": [
-     24,
-     8
+     20,
+     18
+    ],
+    "animations": {
+     "statique": {
+      "ligne": 0,
+      "frames": 1,
+      "fps": 1
+     }
+    }
+   }
+  },
+  {
+   "id": "airelle_3",
+   "nom": "airelle rouge",
+   "categorie": "baies",
+   "espece": "airelle",
+   "biomes": [
+    "collines",
+    "toundra"
+   ],
+   "plan": "jeu",
+   "sprite": {
+    "feuille": "bibliotheque/baies/airelle_3_pl_3q.png",
+    "cadre": [
+     40,
+     26
+    ],
+    "animations": {
+     "boucle": {
+      "ligne": 0,
+      "frames": 1,
+      "fps": 1
+     },
+     "cueilli": {
+      "ligne": 1,
+      "frames": 1,
+      "fps": 1
+     }
+    }
+   },
+   "action": "cueillir",
+   "libelle_action": "Cueillir les airelles de l'airelle rouge",
+   "duree_usage": 1.5,
+   "ressource": {
+    "airelle": 1
+   },
+   "evenement": "baies_cueillies",
+   "saisons_recolte": [
+    "ete",
+    "automne"
+   ],
+   "epuisement": {
+    "apres_usages": 3,
+    "repousse_s": 240,
+    "animation_epuise": "cueilli",
+    "restes": {
+     "libelle_action": "Ramasser des branches",
+     "usages": 1,
+     "duree_usage": 1.0,
+     "ressource": {
+      "bois": 1
+     },
+     "evenement": "bois_ramasse"
+    }
+   }
+  },
+  {
+   "id": "arbousier_3",
+   "nom": "arbousier",
+   "categorie": "baies",
+   "espece": "arbousier",
+   "biomes": [
+    "foret"
+   ],
+   "plan": "jeu",
+   "sprite": {
+    "feuille": "bibliotheque/baies/arbousier_3_pl_3q.png",
+    "cadre": [
+     40,
+     38
+    ],
+    "animations": {
+     "boucle": {
+      "ligne": 0,
+      "frames": 1,
+      "fps": 1
+     },
+     "cueilli": {
+      "ligne": 1,
+      "frames": 1,
+      "fps": 1
+     }
+    }
+   },
+   "action": "cueillir",
+   "libelle_action": "Cueillir les arbouses de l'arbousier",
+   "duree_usage": 1.5,
+   "ressource": {
+    "arbouse": 1
+   },
+   "evenement": "baies_cueillies",
+   "saisons_recolte": [
+    "automne",
+    "hiver"
+   ],
+   "epuisement": {
+    "apres_usages": 3,
+    "repousse_s": 240,
+    "animation_epuise": "cueilli",
+    "restes": {
+     "libelle_action": "Ramasser des branches",
+     "usages": 1,
+     "duree_usage": 1.0,
+     "ressource": {
+      "bois": 1
+     },
+     "evenement": "bois_ramasse"
+    }
+   }
+  },
+  {
+   "id": "argousier_3",
+   "nom": "argousier",
+   "categorie": "baies",
+   "espece": "argousier",
+   "biomes": [
+    "collines",
+    "cote",
+    "montagne",
+    "riviere",
+    "toundra"
+   ],
+   "plan": "jeu",
+   "sprite": {
+    "feuille": "bibliotheque/baies/argousier_3_pl_3q.png",
+    "cadre": [
+     40,
+     38
+    ],
+    "animations": {
+     "boucle": {
+      "ligne": 0,
+      "frames": 1,
+      "fps": 1
+     },
+     "cueilli": {
+      "ligne": 1,
+      "frames": 1,
+      "fps": 1
+     }
+    }
+   },
+   "action": "cueillir",
+   "libelle_action": "Cueillir les argouses de l'argousier",
+   "duree_usage": 1.5,
+   "ressource": {
+    "argouse": 1
+   },
+   "evenement": "baies_cueillies",
+   "saisons_recolte": [
+    "automne",
+    "hiver"
+   ],
+   "epuisement": {
+    "apres_usages": 3,
+    "repousse_s": 240,
+    "animation_epuise": "cueilli",
+    "restes": {
+     "libelle_action": "Ramasser des branches",
+     "usages": 1,
+     "duree_usage": 1.0,
+     "ressource": {
+      "bois": 1
+     },
+     "evenement": "bois_ramasse"
+    }
+   }
+  },
+  {
+   "id": "aubepine_3",
+   "nom": "aubépine",
+   "categorie": "baies",
+   "espece": "aubepine",
+   "biomes": [
+    "foret",
+    "plaine",
+    "riviere",
+    "transition"
+   ],
+   "plan": "jeu",
+   "sprite": {
+    "feuille": "bibliotheque/baies/aubepine_3_pl_3q.png",
+    "cadre": [
+     40,
+     36
+    ],
+    "animations": {
+     "boucle": {
+      "ligne": 0,
+      "frames": 1,
+      "fps": 1
+     },
+     "cueilli": {
+      "ligne": 1,
+      "frames": 1,
+      "fps": 1
+     }
+    }
+   },
+   "action": "cueillir",
+   "libelle_action": "Cueillir les cenelles de l'aubépine",
+   "duree_usage": 1.5,
+   "ressource": {
+    "cenelle": 1
+   },
+   "evenement": "baies_cueillies",
+   "saisons_recolte": [
+    "automne"
+   ],
+   "epuisement": {
+    "apres_usages": 3,
+    "repousse_s": 240,
+    "animation_epuise": "cueilli",
+    "restes": {
+     "libelle_action": "Ramasser des branches",
+     "usages": 1,
+     "duree_usage": 1.0,
+     "ressource": {
+      "bois": 1
+     },
+     "evenement": "bois_ramasse"
+    }
+   }
+  },
+  {
+   "id": "camarine_3",
+   "nom": "camarine noire",
+   "categorie": "baies",
+   "espece": "camarine",
+   "biomes": [
+    "toundra"
+   ],
+   "plan": "jeu",
+   "sprite": {
+    "feuille": "bibliotheque/baies/camarine_3_pl_3q.png",
+    "cadre": [
+     40,
+     36
+    ],
+    "animations": {
+     "boucle": {
+      "ligne": 0,
+      "frames": 1,
+      "fps": 1
+     },
+     "cueilli": {
+      "ligne": 1,
+      "frames": 1,
+      "fps": 1
+     }
+    }
+   },
+   "action": "cueillir",
+   "libelle_action": "Cueillir les camarines du camarine noire",
+   "duree_usage": 1.5,
+   "ressource": {
+    "camarine": 1
+   },
+   "evenement": "baies_cueillies",
+   "saisons_recolte": [
+    "ete",
+    "automne"
+   ],
+   "epuisement": {
+    "apres_usages": 3,
+    "repousse_s": 240,
+    "animation_epuise": "cueilli",
+    "restes": {
+     "libelle_action": "Ramasser des branches",
+     "usages": 1,
+     "duree_usage": 1.0,
+     "ressource": {
+      "bois": 1
+     },
+     "evenement": "bois_ramasse"
+    }
+   }
+  },
+  {
+   "id": "canneberge_3",
+   "nom": "canneberge",
+   "categorie": "baies",
+   "espece": "canneberge",
+   "biomes": [
+    "marais"
+   ],
+   "plan": "jeu",
+   "sprite": {
+    "feuille": "bibliotheque/baies/canneberge_3_pl_3q.png",
+    "cadre": [
+     40,
+     32
+    ],
+    "animations": {
+     "boucle": {
+      "ligne": 0,
+      "frames": 1,
+      "fps": 1
+     },
+     "cueilli": {
+      "ligne": 1,
+      "frames": 1,
+      "fps": 1
+     }
+    }
+   },
+   "action": "cueillir",
+   "libelle_action": "Cueillir les canneberges du canneberge",
+   "duree_usage": 1.5,
+   "ressource": {
+    "canneberge": 1
+   },
+   "evenement": "baies_cueillies",
+   "saisons_recolte": [
+    "automne",
+    "hiver"
+   ],
+   "epuisement": {
+    "apres_usages": 3,
+    "repousse_s": 240,
+    "animation_epuise": "cueilli",
+    "restes": {
+     "libelle_action": "Ramasser des branches",
+     "usages": 1,
+     "duree_usage": 1.0,
+     "ressource": {
+      "bois": 1
+     },
+     "evenement": "bois_ramasse"
+    }
+   }
+  },
+  {
+   "id": "cassissier_3",
+   "nom": "cassissier",
+   "categorie": "baies",
+   "espece": "cassissier",
+   "biomes": [
+    "plaine",
+    "riviere",
+    "transition"
+   ],
+   "plan": "jeu",
+   "sprite": {
+    "feuille": "bibliotheque/baies/cassissier_3_pl_3q.png",
+    "cadre": [
+     40,
+     36
+    ],
+    "animations": {
+     "boucle": {
+      "ligne": 0,
+      "frames": 1,
+      "fps": 1
+     },
+     "cueilli": {
+      "ligne": 1,
+      "frames": 1,
+      "fps": 1
+     }
+    }
+   },
+   "action": "cueillir",
+   "libelle_action": "Cueillir le cassis du cassissier",
+   "duree_usage": 1.5,
+   "ressource": {
+    "cassis": 1
+   },
+   "evenement": "baies_cueillies",
+   "saisons_recolte": [
+    "ete"
+   ],
+   "epuisement": {
+    "apres_usages": 3,
+    "repousse_s": 240,
+    "animation_epuise": "cueilli",
+    "restes": {
+     "libelle_action": "Ramasser des branches",
+     "usages": 1,
+     "duree_usage": 1.0,
+     "ressource": {
+      "bois": 1
+     },
+     "evenement": "bois_ramasse"
+    }
+   }
+  },
+  {
+   "id": "cornouiller_3",
+   "nom": "cornouiller mâle",
+   "categorie": "baies",
+   "espece": "cornouiller",
+   "biomes": [
+    "collines",
+    "foret"
+   ],
+   "plan": "jeu",
+   "sprite": {
+    "feuille": "bibliotheque/baies/cornouiller_3_pl_3q.png",
+    "cadre": [
+     40,
+     38
+    ],
+    "animations": {
+     "boucle": {
+      "ligne": 0,
+      "frames": 1,
+      "fps": 1
+     },
+     "cueilli": {
+      "ligne": 1,
+      "frames": 1,
+      "fps": 1
+     }
+    }
+   },
+   "action": "cueillir",
+   "libelle_action": "Cueillir les cornouilles du cornouiller mâle",
+   "duree_usage": 1.5,
+   "ressource": {
+    "cornouille": 1
+   },
+   "evenement": "baies_cueillies",
+   "saisons_recolte": [
+    "ete",
+    "automne"
+   ],
+   "epuisement": {
+    "apres_usages": 3,
+    "repousse_s": 240,
+    "animation_epuise": "cueilli",
+    "restes": {
+     "libelle_action": "Ramasser des branches",
+     "usages": 1,
+     "duree_usage": 1.0,
+     "ressource": {
+      "bois": 1
+     },
+     "evenement": "bois_ramasse"
+    }
+   }
+  },
+  {
+   "id": "eglantier_3",
+   "nom": "églantier",
+   "categorie": "baies",
+   "espece": "eglantier",
+   "biomes": [
+    "collines",
+    "plaine",
+    "riviere",
+    "transition"
+   ],
+   "plan": "jeu",
+   "sprite": {
+    "feuille": "bibliotheque/baies/eglantier_3_pl_3q.png",
+    "cadre": [
+     40,
+     34
+    ],
+    "animations": {
+     "boucle": {
+      "ligne": 0,
+      "frames": 1,
+      "fps": 1
+     },
+     "cueilli": {
+      "ligne": 1,
+      "frames": 1,
+      "fps": 1
+     }
+    }
+   },
+   "action": "cueillir",
+   "libelle_action": "Cueillir les cynorrhodons de l'églantier",
+   "duree_usage": 1.5,
+   "ressource": {
+    "cynorrhodon": 1
+   },
+   "evenement": "baies_cueillies",
+   "saisons_recolte": [
+    "automne",
+    "hiver"
+   ],
+   "epuisement": {
+    "apres_usages": 3,
+    "repousse_s": 240,
+    "animation_epuise": "cueilli",
+    "restes": {
+     "libelle_action": "Ramasser des branches",
+     "usages": 1,
+     "duree_usage": 1.0,
+     "ressource": {
+      "bois": 1
+     },
+     "evenement": "bois_ramasse"
+    }
+   }
+  },
+  {
+   "id": "fraisier_3",
+   "nom": "fraisier des bois",
+   "categorie": "baies",
+   "espece": "fraisier",
+   "biomes": [
+    "foret",
+    "plaine",
+    "riviere",
+    "transition"
+   ],
+   "plan": "jeu",
+   "sprite": {
+    "feuille": "bibliotheque/baies/fraisier_3_pl_3q.png",
+    "cadre": [
+     20,
+     18
+    ],
+    "animations": {
+     "boucle": {
+      "ligne": 0,
+      "frames": 1,
+      "fps": 1
+     },
+     "cueilli": {
+      "ligne": 1,
+      "frames": 1,
+      "fps": 1
+     }
+    }
+   },
+   "action": "cueillir",
+   "libelle_action": "Cueillir les fraises du fraisier des bois",
+   "duree_usage": 1.5,
+   "ressource": {
+    "fraise_des_bois": 1
+   },
+   "evenement": "baies_cueillies",
+   "saisons_recolte": [
+    "printemps",
+    "ete"
+   ],
+   "epuisement": {
+    "apres_usages": 3,
+    "repousse_s": 240,
+    "animation_epuise": "cueilli",
+    "restes": {
+     "libelle_action": "Ramasser des branches",
+     "usages": 1,
+     "duree_usage": 1.0,
+     "ressource": {
+      "bois": 1
+     },
+     "evenement": "bois_ramasse"
+    }
+   }
+  },
+  {
+   "id": "framboisier_3",
+   "nom": "framboisier",
+   "categorie": "baies",
+   "espece": "framboisier",
+   "biomes": [
+    "collines",
+    "foret"
+   ],
+   "plan": "jeu",
+   "sprite": {
+    "feuille": "bibliotheque/baies/framboisier_3_pl_3q.png",
+    "cadre": [
+     40,
+     36
+    ],
+    "animations": {
+     "boucle": {
+      "ligne": 0,
+      "frames": 1,
+      "fps": 1
+     },
+     "cueilli": {
+      "ligne": 1,
+      "frames": 1,
+      "fps": 1
+     }
+    }
+   },
+   "action": "cueillir",
+   "libelle_action": "Cueillir les framboises du framboisier",
+   "duree_usage": 1.5,
+   "ressource": {
+    "framboise": 1
+   },
+   "evenement": "baies_cueillies",
+   "saisons_recolte": [
+    "ete"
+   ],
+   "epuisement": {
+    "apres_usages": 3,
+    "repousse_s": 240,
+    "animation_epuise": "cueilli",
+    "restes": {
+     "libelle_action": "Ramasser des branches",
+     "usages": 1,
+     "duree_usage": 1.0,
+     "ressource": {
+      "bois": 1
+     },
+     "evenement": "bois_ramasse"
+    }
+   }
+  },
+  {
+   "id": "genevrier_3",
+   "nom": "genévrier",
+   "categorie": "baies",
+   "espece": "genevrier",
+   "biomes": [
+    "collines",
+    "desert"
+   ],
+   "plan": "jeu",
+   "sprite": {
+    "feuille": "bibliotheque/baies/genevrier_3_pl_3q.png",
+    "cadre": [
+     30,
+     40
+    ],
+    "animations": {
+     "boucle": {
+      "ligne": 0,
+      "frames": 1,
+      "fps": 1
+     },
+     "cueilli": {
+      "ligne": 1,
+      "frames": 1,
+      "fps": 1
+     }
+    }
+   },
+   "action": "cueillir",
+   "libelle_action": "Cueillir les baies de genièvre du genévrier",
+   "duree_usage": 1.5,
+   "ressource": {
+    "baie_genievre": 1
+   },
+   "evenement": "baies_cueillies",
+   "saisons_recolte": [
+    "automne",
+    "hiver"
+   ],
+   "epuisement": {
+    "apres_usages": 3,
+    "repousse_s": 240,
+    "animation_epuise": "cueilli",
+    "restes": {
+     "libelle_action": "Ramasser des branches",
+     "usages": 1,
+     "duree_usage": 1.0,
+     "ressource": {
+      "bois": 1
+     },
+     "evenement": "bois_ramasse"
+    }
+   }
+  },
+  {
+   "id": "grewia_3",
+   "nom": "grewia",
+   "categorie": "baies",
+   "espece": "grewia",
+   "biomes": [
+    "savane"
+   ],
+   "plan": "jeu",
+   "sprite": {
+    "feuille": "bibliotheque/baies/grewia_3_pl_3q.png",
+    "cadre": [
+     34,
+     32
+    ],
+    "animations": {
+     "boucle": {
+      "ligne": 0,
+      "frames": 1,
+      "fps": 1
+     },
+     "cueilli": {
+      "ligne": 1,
+      "frames": 1,
+      "fps": 1
+     }
+    }
+   },
+   "action": "cueillir",
+   "libelle_action": "Cueillir les baies du grewia",
+   "duree_usage": 1.5,
+   "ressource": {
+    "baie_grewia": 1
+   },
+   "evenement": "baies_cueillies",
+   "saisons_recolte": [
+    "ete",
+    "automne"
+   ],
+   "epuisement": {
+    "apres_usages": 3,
+    "repousse_s": 240,
+    "animation_epuise": "cueilli",
+    "restes": {
+     "libelle_action": "Ramasser des branches",
+     "usages": 1,
+     "duree_usage": 1.0,
+     "ressource": {
+      "bois": 1
+     },
+     "evenement": "bois_ramasse"
+    }
+   }
+  },
+  {
+   "id": "groseillier_3",
+   "nom": "groseillier",
+   "categorie": "baies",
+   "espece": "groseillier",
+   "biomes": [
+    "foret",
+    "plaine",
+    "riviere",
+    "transition"
+   ],
+   "plan": "jeu",
+   "sprite": {
+    "feuille": "bibliotheque/baies/groseillier_3_pl_3q.png",
+    "cadre": [
+     40,
+     40
+    ],
+    "animations": {
+     "boucle": {
+      "ligne": 0,
+      "frames": 1,
+      "fps": 1
+     },
+     "cueilli": {
+      "ligne": 1,
+      "frames": 1,
+      "fps": 1
+     }
+    }
+   },
+   "action": "cueillir",
+   "libelle_action": "Cueillir les groseilles du groseillier",
+   "duree_usage": 1.5,
+   "ressource": {
+    "groseille": 1
+   },
+   "evenement": "baies_cueillies",
+   "saisons_recolte": [
+    "ete"
+   ],
+   "epuisement": {
+    "apres_usages": 3,
+    "repousse_s": 240,
+    "animation_epuise": "cueilli",
+    "restes": {
+     "libelle_action": "Ramasser des branches",
+     "usages": 1,
+     "duree_usage": 1.0,
+     "ressource": {
+      "bois": 1
+     },
+     "evenement": "bois_ramasse"
+    }
+   }
+  },
+  {
+   "id": "myrtillier_3",
+   "nom": "myrtillier",
+   "categorie": "baies",
+   "espece": "myrtillier",
+   "biomes": [
+    "collines",
+    "foret"
+   ],
+   "plan": "jeu",
+   "sprite": {
+    "feuille": "bibliotheque/baies/myrtillier_3_pl_3q.png",
+    "cadre": [
+     40,
+     30
+    ],
+    "animations": {
+     "boucle": {
+      "ligne": 0,
+      "frames": 1,
+      "fps": 1
+     },
+     "cueilli": {
+      "ligne": 1,
+      "frames": 1,
+      "fps": 1
+     }
+    }
+   },
+   "action": "cueillir",
+   "libelle_action": "Cueillir les myrtilles du myrtillier",
+   "duree_usage": 1.5,
+   "ressource": {
+    "myrtille": 1
+   },
+   "evenement": "baies_cueillies",
+   "saisons_recolte": [
+    "ete"
+   ],
+   "epuisement": {
+    "apres_usages": 3,
+    "repousse_s": 240,
+    "animation_epuise": "cueilli",
+    "restes": {
+     "libelle_action": "Ramasser des branches",
+     "usages": 1,
+     "duree_usage": 1.0,
+     "ressource": {
+      "bois": 1
+     },
+     "evenement": "bois_ramasse"
+    }
+   }
+  },
+  {
+   "id": "plaquebiere_3",
+   "nom": "plaquebière",
+   "categorie": "baies",
+   "espece": "plaquebiere",
+   "biomes": [
+    "marais",
+    "toundra"
+   ],
+   "plan": "jeu",
+   "sprite": {
+    "feuille": "bibliotheque/baies/plaquebiere_3_pl_3q.png",
+    "cadre": [
+     20,
+     18
+    ],
+    "animations": {
+     "boucle": {
+      "ligne": 0,
+      "frames": 1,
+      "fps": 1
+     },
+     "cueilli": {
+      "ligne": 1,
+      "frames": 1,
+      "fps": 1
+     }
+    }
+   },
+   "action": "cueillir",
+   "libelle_action": "Cueillir les plaquebières du plaquebière",
+   "duree_usage": 1.5,
+   "ressource": {
+    "plaquebiere": 1
+   },
+   "evenement": "baies_cueillies",
+   "saisons_recolte": [
+    "ete"
+   ],
+   "epuisement": {
+    "apres_usages": 3,
+    "repousse_s": 240,
+    "animation_epuise": "cueilli",
+    "restes": {
+     "libelle_action": "Ramasser des branches",
+     "usages": 1,
+     "duree_usage": 1.0,
+     "ressource": {
+      "bois": 1
+     },
+     "evenement": "bois_ramasse"
+    }
+   }
+  },
+  {
+   "id": "prunellier_3",
+   "nom": "prunellier",
+   "categorie": "baies",
+   "espece": "prunellier",
+   "biomes": [
+    "collines",
+    "plaine",
+    "riviere",
+    "transition"
+   ],
+   "plan": "jeu",
+   "sprite": {
+    "feuille": "bibliotheque/baies/prunellier_3_pl_3q.png",
+    "cadre": [
+     40,
+     38
+    ],
+    "animations": {
+     "boucle": {
+      "ligne": 0,
+      "frames": 1,
+      "fps": 1
+     },
+     "cueilli": {
+      "ligne": 1,
+      "frames": 1,
+      "fps": 1
+     }
+    }
+   },
+   "action": "cueillir",
+   "libelle_action": "Cueillir les prunelles du prunellier",
+   "duree_usage": 1.5,
+   "ressource": {
+    "prunelle": 1
+   },
+   "evenement": "baies_cueillies",
+   "saisons_recolte": [
+    "automne",
+    "hiver"
+   ],
+   "epuisement": {
+    "apres_usages": 3,
+    "repousse_s": 240,
+    "animation_epuise": "cueilli",
+    "restes": {
+     "libelle_action": "Ramasser des branches",
+     "usages": 1,
+     "duree_usage": 1.0,
+     "ressource": {
+      "bois": 1
+     },
+     "evenement": "bois_ramasse"
+    }
+   }
+  },
+  {
+   "id": "ronce_3",
+   "nom": "ronce à mûres",
+   "categorie": "baies",
+   "espece": "ronce",
+   "biomes": [
+    "foret",
+    "plaine",
+    "riviere",
+    "transition"
+   ],
+   "plan": "jeu",
+   "sprite": {
+    "feuille": "bibliotheque/baies/ronce_3_pl_3q.png",
+    "cadre": [
+     40,
+     34
+    ],
+    "animations": {
+     "boucle": {
+      "ligne": 0,
+      "frames": 1,
+      "fps": 1
+     },
+     "cueilli": {
+      "ligne": 1,
+      "frames": 1,
+      "fps": 1
+     }
+    }
+   },
+   "action": "cueillir",
+   "libelle_action": "Cueillir les mûres du ronce à mûres",
+   "duree_usage": 1.5,
+   "ressource": {
+    "mure": 1
+   },
+   "evenement": "baies_cueillies",
+   "saisons_recolte": [
+    "ete",
+    "automne"
+   ],
+   "epuisement": {
+    "apres_usages": 3,
+    "repousse_s": 240,
+    "animation_epuise": "cueilli",
+    "restes": {
+     "libelle_action": "Ramasser des branches",
+     "usages": 1,
+     "duree_usage": 1.0,
+     "ressource": {
+      "bois": 1
+     },
+     "evenement": "bois_ramasse"
+    }
+   }
+  },
+  {
+   "id": "salvadora_3",
+   "nom": "arbre-brosse",
+   "categorie": "baies",
+   "espece": "salvadora",
+   "biomes": [
+    "desert",
+    "savane"
+   ],
+   "plan": "jeu",
+   "sprite": {
+    "feuille": "bibliotheque/baies/salvadora_3_pl_3q.png",
+    "cadre": [
+     40,
+     32
+    ],
+    "animations": {
+     "boucle": {
+      "ligne": 0,
+      "frames": 1,
+      "fps": 1
+     },
+     "cueilli": {
+      "ligne": 1,
+      "frames": 1,
+      "fps": 1
+     }
+    }
+   },
+   "action": "cueillir",
+   "libelle_action": "Cueillir les baies de l'arbre-brosse",
+   "duree_usage": 1.5,
+   "ressource": {
+    "baie_salvadora": 1
+   },
+   "evenement": "baies_cueillies",
+   "saisons_recolte": [
+    "ete",
+    "automne"
+   ],
+   "epuisement": {
+    "apres_usages": 3,
+    "repousse_s": 240,
+    "animation_epuise": "cueilli",
+    "restes": {
+     "libelle_action": "Ramasser des branches",
+     "usages": 1,
+     "duree_usage": 1.0,
+     "ressource": {
+      "bois": 1
+     },
+     "evenement": "bois_ramasse"
+    }
+   }
+  },
+  {
+   "id": "sureau_3",
+   "nom": "sureau",
+   "categorie": "baies",
+   "espece": "sureau",
+   "biomes": [
+    "foret",
+    "plaine",
+    "riviere",
+    "transition"
+   ],
+   "plan": "jeu",
+   "sprite": {
+    "feuille": "bibliotheque/baies/sureau_3_pl_3q.png",
+    "cadre": [
+     40,
+     40
+    ],
+    "animations": {
+     "boucle": {
+      "ligne": 0,
+      "frames": 1,
+      "fps": 1
+     },
+     "cueilli": {
+      "ligne": 1,
+      "frames": 1,
+      "fps": 1
+     }
+    }
+   },
+   "action": "cueillir",
+   "libelle_action": "Cueillir les baies de sureau du sureau",
+   "duree_usage": 1.5,
+   "ressource": {
+    "baie_sureau": 1
+   },
+   "evenement": "baies_cueillies",
+   "saisons_recolte": [
+    "ete",
+    "automne"
+   ],
+   "epuisement": {
+    "apres_usages": 3,
+    "repousse_s": 240,
+    "animation_epuise": "cueilli",
+    "restes": {
+     "libelle_action": "Ramasser des branches",
+     "usages": 1,
+     "duree_usage": 1.0,
+     "ressource": {
+      "bois": 1
+     },
+     "evenement": "bois_ramasse"
+    }
+   }
+  },
+  {
+   "id": "vigne_sauvage_3",
+   "nom": "vigne sauvage",
+   "categorie": "baies",
+   "espece": "vigne_sauvage",
+   "biomes": [
+    "foret",
+    "riviere"
+   ],
+   "plan": "jeu",
+   "sprite": {
+    "feuille": "bibliotheque/baies/vigne_sauvage_3_pl_3q.png",
+    "cadre": [
+     40,
+     40
+    ],
+    "animations": {
+     "boucle": {
+      "ligne": 0,
+      "frames": 1,
+      "fps": 1
+     },
+     "cueilli": {
+      "ligne": 1,
+      "frames": 1,
+      "fps": 1
+     }
+    }
+   },
+   "action": "cueillir",
+   "libelle_action": "Cueillir le raisin du vigne sauvage",
+   "duree_usage": 1.5,
+   "ressource": {
+    "raisin_sauvage": 1
+   },
+   "evenement": "baies_cueillies",
+   "saisons_recolte": [
+    "automne"
+   ],
+   "epuisement": {
+    "apres_usages": 3,
+    "repousse_s": 240,
+    "animation_epuise": "cueilli",
+    "restes": {
+     "libelle_action": "Ramasser des branches",
+     "usages": 1,
+     "duree_usage": 1.0,
+     "ressource": {
+      "bois": 1
+     },
+     "evenement": "bois_ramasse"
+    }
+   }
+  },
+  {
+   "id": "bois_flotte_3",
+   "nom": "bois flotté",
+   "categorie": "bois_mort",
+   "espece": "bois_flotte",
+   "biomes": [
+    "cote"
+   ],
+   "plan": "decor",
+   "sprite": {
+    "feuille": "bibliotheque/bois_mort/bois_flotte_3_pl_3q.png",
+    "cadre": [
+     34,
+     34
+    ],
+    "animations": {
+     "statique": {
+      "ligne": 0,
+      "frames": 1,
+      "fps": 1
+     }
+    }
+   }
+  },
+  {
+   "id": "branches_tombees_2",
+   "nom": "branches tombées",
+   "categorie": "bois_mort",
+   "espece": "branches_tombees",
+   "biomes": [
+    "collines",
+    "desert",
+    "foret",
+    "plaine",
+    "riviere",
+    "savane",
+    "toundra",
+    "transition"
+   ],
+   "plan": "decor",
+   "sprite": {
+    "feuille": "bibliotheque/bois_mort/branches_tombees_2_pl_3q.png",
+    "cadre": [
+     20,
+     18
+    ],
+    "animations": {
+     "statique": {
+      "ligne": 0,
+      "frames": 1,
+      "fps": 1
+     }
+    }
+   }
+  },
+  {
+   "id": "branches_tombees_3",
+   "nom": "branches tombées",
+   "categorie": "bois_mort",
+   "espece": "branches_tombees",
+   "biomes": [
+    "collines",
+    "desert",
+    "foret",
+    "plaine",
+    "riviere",
+    "savane",
+    "toundra",
+    "transition"
+   ],
+   "plan": "decor",
+   "sprite": {
+    "feuille": "bibliotheque/bois_mort/branches_tombees_3_pl_3q.png",
+    "cadre": [
+     20,
+     18
+    ],
+    "animations": {
+     "statique": {
+      "ligne": 0,
+      "frames": 1,
+      "fps": 1
+     }
+    }
+   }
+  },
+  {
+   "id": "souche_2",
+   "nom": "souche moussue",
+   "categorie": "bois_mort",
+   "espece": "souche",
+   "biomes": [
+    "foret"
+   ],
+   "plan": "decor",
+   "sprite": {
+    "feuille": "bibliotheque/bois_mort/souche_2_pl_3q.png",
+    "cadre": [
+     20,
+     20
+    ],
+    "animations": {
+     "statique": {
+      "ligne": 0,
+      "frames": 1,
+      "fps": 1
+     }
+    }
+   }
+  },
+  {
+   "id": "souche_3",
+   "nom": "souche moussue",
+   "categorie": "bois_mort",
+   "espece": "souche",
+   "biomes": [
+    "foret"
+   ],
+   "plan": "decor",
+   "sprite": {
+    "feuille": "bibliotheque/bois_mort/souche_3_pl_3q.png",
+    "cadre": [
+     20,
+     18
+    ],
+    "animations": {
+     "statique": {
+      "ligne": 0,
+      "frames": 1,
+      "fps": 1
+     }
+    }
+   }
+  },
+  {
+   "id": "tronc_couche_3",
+   "nom": "tronc couché",
+   "categorie": "bois_mort",
+   "espece": "tronc_couche",
+   "biomes": [
+    "collines",
+    "foret",
+    "marais",
+    "plaine",
+    "riviere",
+    "transition"
+   ],
+   "plan": "decor",
+   "sprite": {
+    "feuille": "bibliotheque/bois_mort/tronc_couche_3_pl_3q.png",
+    "cadre": [
+     38,
+     32
+    ],
+    "animations": {
+     "statique": {
+      "ligne": 0,
+      "frames": 1,
+      "fps": 1
+     }
+    }
+   }
+  },
+  {
+   "id": "bruyere_3",
+   "nom": "bruyère",
+   "categorie": "buisson",
+   "espece": "bruyere",
+   "biomes": [
+    "collines"
+   ],
+   "plan": "decor",
+   "sprite": {
+    "feuille": "bibliotheque/buisson/bruyere_3_pl_3q.png",
+    "cadre": [
+     40,
+     26
+    ],
+    "animations": {
+     "statique": {
+      "ligne": 0,
+      "frames": 1,
+      "fps": 1
+     }
+    }
+   }
+  },
+  {
+   "id": "bruyere_4",
+   "nom": "bruyère",
+   "categorie": "buisson",
+   "espece": "bruyere",
+   "biomes": [
+    "collines"
+   ],
+   "plan": "decor",
+   "sprite": {
+    "feuille": "bibliotheque/buisson/bruyere_4_pl_3q.png",
+    "cadre": [
+     40,
+     22
+    ],
+    "animations": {
+     "statique": {
+      "ligne": 0,
+      "frames": 1,
+      "fps": 1
+     }
+    }
+   }
+  },
+  {
+   "id": "buisson_vert_4",
+   "nom": "buisson",
+   "categorie": "buisson",
+   "espece": "buisson_vert",
+   "biomes": [
+    "collines",
+    "foret",
+    "plaine",
+    "riviere",
+    "transition"
+   ],
+   "plan": "decor",
+   "sprite": {
+    "feuille": "bibliotheque/buisson/buisson_vert_4_pl_3q.png",
+    "cadre": [
+     38,
+     36
+    ],
+    "animations": {
+     "statique": {
+      "ligne": 0,
+      "frames": 1,
+      "fps": 1
+     }
+    }
+   }
+  },
+  {
+   "id": "epineux_savane_3",
+   "nom": "buisson d'épineux de savane",
+   "categorie": "buisson",
+   "espece": "epineux_savane",
+   "biomes": [
+    "savane"
+   ],
+   "plan": "decor",
+   "sprite": {
+    "feuille": "bibliotheque/buisson/epineux_savane_3_pl_3q.png",
+    "cadre": [
+     38,
+     28
+    ],
+    "animations": {
+     "statique": {
+      "ligne": 0,
+      "frames": 1,
+      "fps": 1
+     }
+    }
+   }
+  },
+  {
+   "id": "epineux_savane_4",
+   "nom": "buisson d'épineux de savane",
+   "categorie": "buisson",
+   "espece": "epineux_savane",
+   "biomes": [
+    "savane"
+   ],
+   "plan": "decor",
+   "sprite": {
+    "feuille": "bibliotheque/buisson/epineux_savane_4_pl_3q.png",
+    "cadre": [
+     38,
+     38
+    ],
+    "animations": {
+     "statique": {
+      "ligne": 0,
+      "frames": 1,
+      "fps": 1
+     }
+    }
+   }
+  },
+  {
+   "id": "epineux_sec_3",
+   "nom": "buisson épineux",
+   "categorie": "buisson",
+   "espece": "epineux_sec",
+   "biomes": [
+    "desert"
+   ],
+   "plan": "decor",
+   "sprite": {
+    "feuille": "bibliotheque/buisson/epineux_sec_3_pl_3q.png",
+    "cadre": [
+     40,
+     32
+    ],
+    "animations": {
+     "statique": {
+      "ligne": 0,
+      "frames": 1,
+      "fps": 1
+     }
+    }
+   }
+  },
+  {
+   "id": "epineux_sec_4",
+   "nom": "buisson épineux",
+   "categorie": "buisson",
+   "espece": "epineux_sec",
+   "biomes": [
+    "desert"
+   ],
+   "plan": "decor",
+   "sprite": {
+    "feuille": "bibliotheque/buisson/epineux_sec_4_pl_3q.png",
+    "cadre": [
+     38,
+     40
+    ],
+    "animations": {
+     "statique": {
+      "ligne": 0,
+      "frames": 1,
+      "fps": 1
+     }
+    }
+   }
+  },
+  {
+   "id": "genet_3",
+   "nom": "genêt",
+   "categorie": "buisson",
+   "espece": "genet",
+   "biomes": [
+    "collines",
+    "plaine",
+    "riviere",
+    "transition"
+   ],
+   "plan": "decor",
+   "sprite": {
+    "feuille": "bibliotheque/buisson/genet_3_pl_3q.png",
+    "cadre": [
+     40,
+     36
+    ],
+    "animations": {
+     "statique": {
+      "ligne": 0,
+      "frames": 1,
+      "fps": 1
+     }
+    }
+   }
+  },
+  {
+   "id": "genet_4",
+   "nom": "genêt",
+   "categorie": "buisson",
+   "espece": "genet",
+   "biomes": [
+    "collines",
+    "plaine",
+    "riviere",
+    "transition"
+   ],
+   "plan": "decor",
+   "sprite": {
+    "feuille": "bibliotheque/buisson/genet_4_pl_3q.png",
+    "cadre": [
+     38,
+     40
+    ],
+    "animations": {
+     "statique": {
+      "ligne": 0,
+      "frames": 1,
+      "fps": 1
+     }
+    }
+   }
+  },
+  {
+   "id": "houx_3",
+   "nom": "houx",
+   "categorie": "buisson",
+   "espece": "houx",
+   "biomes": [
+    "foret"
+   ],
+   "plan": "decor",
+   "sprite": {
+    "feuille": "bibliotheque/buisson/houx_3_pl_3q.png",
+    "cadre": [
+     38,
+     38
+    ],
+    "animations": {
+     "statique": {
+      "ligne": 0,
+      "frames": 1,
+      "fps": 1
+     }
+    }
+   }
+  },
+  {
+   "id": "houx_4",
+   "nom": "houx",
+   "categorie": "buisson",
+   "espece": "houx",
+   "biomes": [
+    "foret"
+   ],
+   "plan": "decor",
+   "sprite": {
+    "feuille": "bibliotheque/buisson/houx_4_pl_3q.png",
+    "cadre": [
+     36,
+     32
+    ],
+    "animations": {
+     "statique": {
+      "ligne": 0,
+      "frames": 1,
+      "fps": 1
+     }
+    }
+   }
+  },
+  {
+   "id": "saule_arctique_3",
+   "nom": "saule arctique rampant",
+   "categorie": "buisson",
+   "espece": "saule_arctique",
+   "biomes": [
+    "toundra"
+   ],
+   "plan": "decor",
+   "sprite": {
+    "feuille": "bibliotheque/buisson/saule_arctique_3_pl_3q.png",
+    "cadre": [
+     40,
+     26
+    ],
+    "animations": {
+     "statique": {
+      "ligne": 0,
+      "frames": 1,
+      "fps": 1
+     }
+    }
+   }
+  },
+  {
+   "id": "saule_arctique_4",
+   "nom": "saule arctique rampant",
+   "categorie": "buisson",
+   "espece": "saule_arctique",
+   "biomes": [
+    "toundra"
+   ],
+   "plan": "decor",
+   "sprite": {
+    "feuille": "bibliotheque/buisson/saule_arctique_4_pl_3q.png",
+    "cadre": [
+     40,
+     28
+    ],
+    "animations": {
+     "statique": {
+      "ligne": 0,
+      "frames": 1,
+      "fps": 1
+     }
+    }
+   }
+  },
+  {
+   "id": "amanite_3",
+   "nom": "amanite (toxique)",
+   "categorie": "champignon",
+   "espece": "amanite",
+   "biomes": [
+    "foret"
+   ],
+   "plan": "decor",
+   "sprite": {
+    "feuille": "bibliotheque/champignon/amanite_3_pl_3q.png",
+    "cadre": [
+     16,
+     36
+    ],
+    "animations": {
+     "statique": {
+      "ligne": 0,
+      "frames": 1,
+      "fps": 1
+     }
+    }
+   }
+  },
+  {
+   "id": "cepe_3",
+   "nom": "cèpe",
+   "categorie": "champignon",
+   "espece": "cepe",
+   "biomes": [
+    "foret"
+   ],
+   "plan": "jeu",
+   "sprite": {
+    "feuille": "bibliotheque/champignon/cepe_3_pl_3q.png",
+    "cadre": [
+     18,
+     16
+    ],
+    "animations": {
+     "boucle": {
+      "ligne": 0,
+      "frames": 1,
+      "fps": 1
+     },
+     "cueilli": {
+      "ligne": 1,
+      "frames": 1,
+      "fps": 1
+     }
+    }
+   },
+   "action": "cueillir",
+   "libelle_action": "Cueillir les cèpes",
+   "duree_usage": 1.0,
+   "ressource": {
+    "champignons": 1
+   },
+   "evenement": "champignons_cueillis",
+   "saisons_recolte": [
+    "printemps",
+    "automne"
+   ],
+   "epuisement": {
+    "apres_usages": 2,
+    "repousse_s": 300,
+    "animation_epuise": "cueilli"
+   }
+  },
+  {
+   "id": "coulemelle_3",
+   "nom": "coulemelle",
+   "categorie": "champignon",
+   "espece": "coulemelle",
+   "biomes": [
+    "foret",
+    "plaine",
+    "riviere",
+    "transition"
+   ],
+   "plan": "jeu",
+   "sprite": {
+    "feuille": "bibliotheque/champignon/coulemelle_3_pl_3q.png",
+    "cadre": [
+     16,
+     20
+    ],
+    "animations": {
+     "boucle": {
+      "ligne": 0,
+      "frames": 1,
+      "fps": 1
+     },
+     "cueilli": {
+      "ligne": 1,
+      "frames": 1,
+      "fps": 1
+     }
+    }
+   },
+   "action": "cueillir",
+   "libelle_action": "Cueillir les coulemelles",
+   "duree_usage": 1.0,
+   "ressource": {
+    "champignons": 1
+   },
+   "evenement": "champignons_cueillis",
+   "saisons_recolte": [
+    "printemps",
+    "automne"
+   ],
+   "epuisement": {
+    "apres_usages": 2,
+    "repousse_s": 300,
+    "animation_epuise": "cueilli"
+   }
+  },
+  {
+   "id": "girolle_3",
+   "nom": "girolle",
+   "categorie": "champignon",
+   "espece": "girolle",
+   "biomes": [
+    "collines",
+    "foret"
+   ],
+   "plan": "jeu",
+   "sprite": {
+    "feuille": "bibliotheque/champignon/girolle_3_pl_3q.png",
+    "cadre": [
+     18,
+     16
+    ],
+    "animations": {
+     "boucle": {
+      "ligne": 0,
+      "frames": 1,
+      "fps": 1
+     },
+     "cueilli": {
+      "ligne": 1,
+      "frames": 1,
+      "fps": 1
+     }
+    }
+   },
+   "action": "cueillir",
+   "libelle_action": "Cueillir les girolles",
+   "duree_usage": 1.0,
+   "ressource": {
+    "champignons": 1
+   },
+   "evenement": "champignons_cueillis",
+   "saisons_recolte": [
+    "printemps",
+    "automne"
+   ],
+   "epuisement": {
+    "apres_usages": 2,
+    "repousse_s": 300,
+    "animation_epuise": "cueilli"
+   }
+  },
+  {
+   "id": "morille_2",
+   "nom": "morille",
+   "categorie": "champignon",
+   "espece": "morille",
+   "biomes": [
+    "foret",
+    "plaine",
+    "riviere",
+    "transition"
+   ],
+   "plan": "jeu",
+   "sprite": {
+    "feuille": "bibliotheque/champignon/morille_2_pl_3q.png",
+    "cadre": [
+     18,
+     18
+    ],
+    "animations": {
+     "boucle": {
+      "ligne": 0,
+      "frames": 1,
+      "fps": 1
+     },
+     "cueilli": {
+      "ligne": 1,
+      "frames": 1,
+      "fps": 1
+     }
+    }
+   },
+   "action": "cueillir",
+   "libelle_action": "Cueillir les morilles",
+   "duree_usage": 1.0,
+   "ressource": {
+    "champignons": 1
+   },
+   "evenement": "champignons_cueillis",
+   "saisons_recolte": [
+    "printemps",
+    "automne"
+   ],
+   "epuisement": {
+    "apres_usages": 2,
+    "repousse_s": 300,
+    "animation_epuise": "cueilli"
+   }
+  },
+  {
+   "id": "morille_3",
+   "nom": "morille",
+   "categorie": "champignon",
+   "espece": "morille",
+   "biomes": [
+    "foret",
+    "plaine",
+    "riviere",
+    "transition"
+   ],
+   "plan": "jeu",
+   "sprite": {
+    "feuille": "bibliotheque/champignon/morille_3_pl_3q.png",
+    "cadre": [
+     18,
+     18
+    ],
+    "animations": {
+     "boucle": {
+      "ligne": 0,
+      "frames": 1,
+      "fps": 1
+     },
+     "cueilli": {
+      "ligne": 1,
+      "frames": 1,
+      "fps": 1
+     }
+    }
+   },
+   "action": "cueillir",
+   "libelle_action": "Cueillir les morilles",
+   "duree_usage": 1.0,
+   "ressource": {
+    "champignons": 1
+   },
+   "evenement": "champignons_cueillis",
+   "saisons_recolte": [
+    "printemps",
+    "automne"
+   ],
+   "epuisement": {
+    "apres_usages": 2,
+    "repousse_s": 300,
+    "animation_epuise": "cueilli"
+   }
+  },
+  {
+   "id": "pleurote_2",
+   "nom": "pleurote",
+   "categorie": "champignon",
+   "espece": "pleurote",
+   "biomes": [
+    "foret",
+    "riviere"
+   ],
+   "plan": "jeu",
+   "sprite": {
+    "feuille": "bibliotheque/champignon/pleurote_2_pl_3q.png",
+    "cadre": [
+     20,
+     18
+    ],
+    "animations": {
+     "boucle": {
+      "ligne": 0,
+      "frames": 1,
+      "fps": 1
+     },
+     "cueilli": {
+      "ligne": 1,
+      "frames": 1,
+      "fps": 1
+     }
+    }
+   },
+   "action": "cueillir",
+   "libelle_action": "Cueillir les pleurotes",
+   "duree_usage": 1.0,
+   "ressource": {
+    "champignons": 1
+   },
+   "evenement": "champignons_cueillis",
+   "saisons_recolte": [
+    "printemps",
+    "automne"
+   ],
+   "epuisement": {
+    "apres_usages": 2,
+    "repousse_s": 300,
+    "animation_epuise": "cueilli"
+   }
+  },
+  {
+   "id": "pleurote_3",
+   "nom": "pleurote",
+   "categorie": "champignon",
+   "espece": "pleurote",
+   "biomes": [
+    "foret",
+    "riviere"
+   ],
+   "plan": "jeu",
+   "sprite": {
+    "feuille": "bibliotheque/champignon/pleurote_3_pl_3q.png",
+    "cadre": [
+     18,
+     18
+    ],
+    "animations": {
+     "boucle": {
+      "ligne": 0,
+      "frames": 1,
+      "fps": 1
+     },
+     "cueilli": {
+      "ligne": 1,
+      "frames": 1,
+      "fps": 1
+     }
+    }
+   },
+   "action": "cueillir",
+   "libelle_action": "Cueillir les pleurotes",
+   "duree_usage": 1.0,
+   "ressource": {
+    "champignons": 1
+   },
+   "evenement": "champignons_cueillis",
+   "saisons_recolte": [
+    "printemps",
+    "automne"
+   ],
+   "epuisement": {
+    "apres_usages": 2,
+    "repousse_s": 300,
+    "animation_epuise": "cueilli"
+   }
+  },
+  {
+   "id": "vesse_loup_2",
+   "nom": "vesse-de-loup",
+   "categorie": "champignon",
+   "espece": "vesse_loup",
+   "biomes": [
+    "foret",
+    "plaine",
+    "riviere",
+    "transition"
+   ],
+   "plan": "decor",
+   "sprite": {
+    "feuille": "bibliotheque/champignon/vesse_loup_2_pl_3q.png",
+    "cadre": [
+     20,
+     36
+    ],
+    "animations": {
+     "statique": {
+      "ligne": 0,
+      "frames": 1,
+      "fps": 1
+     }
+    }
+   }
+  },
+  {
+   "id": "vesse_loup_3",
+   "nom": "vesse-de-loup",
+   "categorie": "champignon",
+   "espece": "vesse_loup",
+   "biomes": [
+    "foret",
+    "plaine",
+    "riviere",
+    "transition"
+   ],
+   "plan": "decor",
+   "sprite": {
+    "feuille": "bibliotheque/champignon/vesse_loup_3_pl_3q.png",
+    "cadre": [
+     18,
+     28
+    ],
+    "animations": {
+     "statique": {
+      "ligne": 0,
+      "frames": 1,
+      "fps": 1
+     }
+    }
+   }
+  },
+  {
+   "id": "algues_3",
+   "nom": "laisse de mer",
+   "categorie": "coquillage",
+   "espece": "algues",
+   "biomes": [
+    "cote"
+   ],
+   "plan": "decor",
+   "sprite": {
+    "feuille": "bibliotheque/coquillage/algues_3_pl_3q.png",
+    "cadre": [
+     38,
+     28
+    ],
+    "animations": {
+     "statique": {
+      "ligne": 0,
+      "frames": 1,
+      "fps": 1
+     }
+    }
+   }
+  },
+  {
+   "id": "etoile_de_mer_2",
+   "nom": "étoile de mer échouée",
+   "categorie": "coquillage",
+   "espece": "etoile_de_mer",
+   "biomes": [
+    "cote"
+   ],
+   "plan": "decor",
+   "sprite": {
+    "feuille": "bibliotheque/coquillage/etoile_de_mer_2_pl_3q.png",
+    "cadre": [
+     16,
+     14
+    ],
+    "animations": {
+     "statique": {
+      "ligne": 0,
+      "frames": 1,
+      "fps": 1
+     }
+    }
+   }
+  },
+  {
+   "id": "etoile_de_mer_3",
+   "nom": "étoile de mer échouée",
+   "categorie": "coquillage",
+   "espece": "etoile_de_mer",
+   "biomes": [
+    "cote"
+   ],
+   "plan": "decor",
+   "sprite": {
+    "feuille": "bibliotheque/coquillage/etoile_de_mer_3_pl_3q.png",
+    "cadre": [
+     18,
+     14
+    ],
+    "animations": {
+     "statique": {
+      "ligne": 0,
+      "frames": 1,
+      "fps": 1
+     }
+    }
+   }
+  },
+  {
+   "id": "coquelicots_2",
+   "nom": "coquelicots",
+   "categorie": "fleur",
+   "espece": "coquelicots",
+   "biomes": [
+    "plaine",
+    "riviere",
+    "transition"
+   ],
+   "plan": "decor",
+   "sprite": {
+    "feuille": "bibliotheque/fleur/coquelicots_2_pl_3q.png",
+    "cadre": [
+     20,
+     18
+    ],
+    "animations": {
+     "statique": {
+      "ligne": 0,
+      "frames": 1,
+      "fps": 1
+     }
+    }
+   }
+  },
+  {
+   "id": "coquelicots_3",
+   "nom": "coquelicots",
+   "categorie": "fleur",
+   "espece": "coquelicots",
+   "biomes": [
+    "plaine",
+    "riviere",
+    "transition"
+   ],
+   "plan": "decor",
+   "sprite": {
+    "feuille": "bibliotheque/fleur/coquelicots_3_pl_3q.png",
+    "cadre": [
+     18,
+     20
+    ],
+    "animations": {
+     "statique": {
+      "ligne": 0,
+      "frames": 1,
+      "fps": 1
+     }
+    }
+   }
+  },
+  {
+   "id": "edelweiss_2",
+   "nom": "edelweiss",
+   "categorie": "fleur",
+   "espece": "edelweiss",
+   "biomes": [
+    "collines"
+   ],
+   "plan": "decor",
+   "sprite": {
+    "feuille": "bibliotheque/fleur/edelweiss_2_pl_3q.png",
+    "cadre": [
+     20,
+     20
+    ],
+    "animations": {
+     "statique": {
+      "ligne": 0,
+      "frames": 1,
+      "fps": 1
+     }
+    }
+   }
+  },
+  {
+   "id": "edelweiss_3",
+   "nom": "edelweiss",
+   "categorie": "fleur",
+   "espece": "edelweiss",
+   "biomes": [
+    "collines"
+   ],
+   "plan": "decor",
+   "sprite": {
+    "feuille": "bibliotheque/fleur/edelweiss_3_pl_3q.png",
+    "cadre": [
+     20,
+     16
+    ],
+    "animations": {
+     "statique": {
+      "ligne": 0,
+      "frames": 1,
+      "fps": 1
+     }
+    }
+   }
+  },
+  {
+   "id": "fleurs_blanches_2",
+   "nom": "fleurs blanches",
+   "categorie": "fleur",
+   "espece": "fleurs_blanches",
+   "biomes": [
+    "collines",
+    "plaine",
+    "riviere",
+    "transition"
+   ],
+   "plan": "decor",
+   "sprite": {
+    "feuille": "bibliotheque/fleur/fleurs_blanches_2_pl_3q.png",
+    "cadre": [
+     16,
+     14
+    ],
+    "animations": {
+     "statique": {
+      "ligne": 0,
+      "frames": 1,
+      "fps": 1
+     }
+    }
+   }
+  },
+  {
+   "id": "fleurs_blanches_3",
+   "nom": "fleurs blanches",
+   "categorie": "fleur",
+   "espece": "fleurs_blanches",
+   "biomes": [
+    "collines",
+    "plaine",
+    "riviere",
+    "transition"
+   ],
+   "plan": "decor",
+   "sprite": {
+    "feuille": "bibliotheque/fleur/fleurs_blanches_3_pl_3q.png",
+    "cadre": [
+     20,
+     16
+    ],
+    "animations": {
+     "statique": {
+      "ligne": 0,
+      "frames": 1,
+      "fps": 1
+     }
+    }
+   }
+  },
+  {
+   "id": "fleurs_bleues_2",
+   "nom": "fleurs bleues",
+   "categorie": "fleur",
+   "espece": "fleurs_bleues",
+   "biomes": [
+    "collines",
+    "plaine",
+    "riviere",
+    "transition"
+   ],
+   "plan": "decor",
+   "sprite": {
+    "feuille": "bibliotheque/fleur/fleurs_bleues_2_pl_3q.png",
+    "cadre": [
+     20,
+     18
+    ],
+    "animations": {
+     "statique": {
+      "ligne": 0,
+      "frames": 1,
+      "fps": 1
+     }
+    }
+   }
+  },
+  {
+   "id": "fleurs_bleues_3",
+   "nom": "fleurs bleues",
+   "categorie": "fleur",
+   "espece": "fleurs_bleues",
+   "biomes": [
+    "collines",
+    "plaine",
+    "riviere",
+    "transition"
+   ],
+   "plan": "decor",
+   "sprite": {
+    "feuille": "bibliotheque/fleur/fleurs_bleues_3_pl_3q.png",
+    "cadre": [
+     20,
+     16
+    ],
+    "animations": {
+     "statique": {
+      "ligne": 0,
+      "frames": 1,
+      "fps": 1
+     }
+    }
+   }
+  },
+  {
+   "id": "fleurs_melees_2",
+   "nom": "prairie fleurie",
+   "categorie": "fleur",
+   "espece": "fleurs_melees",
+   "biomes": [
+    "plaine",
+    "riviere",
+    "transition"
+   ],
+   "plan": "decor",
+   "sprite": {
+    "feuille": "bibliotheque/fleur/fleurs_melees_2_pl_3q.png",
+    "cadre": [
+     20,
+     20
+    ],
+    "animations": {
+     "statique": {
+      "ligne": 0,
+      "frames": 1,
+      "fps": 1
+     }
+    }
+   }
+  },
+  {
+   "id": "fleurs_melees_3",
+   "nom": "prairie fleurie",
+   "categorie": "fleur",
+   "espece": "fleurs_melees",
+   "biomes": [
+    "plaine",
+    "riviere",
+    "transition"
+   ],
+   "plan": "decor",
+   "sprite": {
+    "feuille": "bibliotheque/fleur/fleurs_melees_3_pl_3q.png",
+    "cadre": [
+     20,
+     20
+    ],
+    "animations": {
+     "statique": {
+      "ligne": 0,
+      "frames": 1,
+      "fps": 1
+     }
+    }
+   }
+  },
+  {
+   "id": "fleurs_roses_2",
+   "nom": "fleurs roses",
+   "categorie": "fleur",
+   "espece": "fleurs_roses",
+   "biomes": [
+    "plaine",
+    "riviere",
+    "transition"
+   ],
+   "plan": "decor",
+   "sprite": {
+    "feuille": "bibliotheque/fleur/fleurs_roses_2_pl_3q.png",
+    "cadre": [
+     18,
+     16
+    ],
+    "animations": {
+     "statique": {
+      "ligne": 0,
+      "frames": 1,
+      "fps": 1
+     }
+    }
+   }
+  },
+  {
+   "id": "fleurs_roses_3",
+   "nom": "fleurs roses",
+   "categorie": "fleur",
+   "espece": "fleurs_roses",
+   "biomes": [
+    "plaine",
+    "riviere",
+    "transition"
+   ],
+   "plan": "decor",
+   "sprite": {
+    "feuille": "bibliotheque/fleur/fleurs_roses_3_pl_3q.png",
+    "cadre": [
+     20,
+     14
+    ],
+    "animations": {
+     "statique": {
+      "ligne": 0,
+      "frames": 1,
+      "fps": 1
+     }
+    }
+   }
+  },
+  {
+   "id": "lavande_3",
+   "nom": "lavande",
+   "categorie": "fleur",
+   "espece": "lavande",
+   "biomes": [
+    "collines",
+    "desert"
+   ],
+   "plan": "decor",
+   "sprite": {
+    "feuille": "bibliotheque/fleur/lavande_3_pl_3q.png",
+    "cadre": [
+     20,
+     18
+    ],
+    "animations": {
+     "statique": {
+      "ligne": 0,
+      "frames": 1,
+      "fps": 1
+     }
+    }
+   }
+  },
+  {
+   "id": "linaigrette_3",
+   "nom": "linaigrette",
+   "categorie": "fleur",
+   "espece": "linaigrette",
+   "biomes": [
+    "marais",
+    "toundra"
+   ],
+   "plan": "decor",
+   "sprite": {
+    "feuille": "bibliotheque/fleur/linaigrette_3_pl_3q.png",
+    "cadre": [
+     20,
+     20
+    ],
+    "animations": {
+     "statique": {
+      "ligne": 0,
+      "frames": 1,
+      "fps": 1
+     }
+    }
+   }
+  },
+  {
+   "id": "orchidee_2",
+   "nom": "orchidée sauvage",
+   "categorie": "fleur",
+   "espece": "orchidee",
+   "biomes": [
+    "foret"
+   ],
+   "plan": "decor",
+   "sprite": {
+    "feuille": "bibliotheque/fleur/orchidee_2_pl_3q.png",
+    "cadre": [
+     16,
+     20
+    ],
+    "animations": {
+     "statique": {
+      "ligne": 0,
+      "frames": 1,
+      "fps": 1
+     }
+    }
+   }
+  },
+  {
+   "id": "orchidee_3",
+   "nom": "orchidée sauvage",
+   "categorie": "fleur",
+   "espece": "orchidee",
+   "biomes": [
+    "foret"
+   ],
+   "plan": "decor",
+   "sprite": {
+    "feuille": "bibliotheque/fleur/orchidee_3_pl_3q.png",
+    "cadre": [
+     16,
+     18
+    ],
+    "animations": {
+     "statique": {
+      "ligne": 0,
+      "frames": 1,
+      "fps": 1
+     }
+    }
+   }
+  },
+  {
+   "id": "panicaut_2",
+   "nom": "panicaut maritime",
+   "categorie": "fleur",
+   "espece": "panicaut",
+   "biomes": [
+    "cote"
+   ],
+   "plan": "decor",
+   "sprite": {
+    "feuille": "bibliotheque/fleur/panicaut_2_pl_3q.png",
+    "cadre": [
+     18,
+     20
+    ],
+    "animations": {
+     "statique": {
+      "ligne": 0,
+      "frames": 1,
+      "fps": 1
+     }
+    }
+   }
+  },
+  {
+   "id": "panicaut_3",
+   "nom": "panicaut maritime",
+   "categorie": "fleur",
+   "espece": "panicaut",
+   "biomes": [
+    "cote"
+   ],
+   "plan": "decor",
+   "sprite": {
+    "feuille": "bibliotheque/fleur/panicaut_3_pl_3q.png",
+    "cadre": [
+     20,
+     20
+    ],
+    "animations": {
+     "statique": {
+      "ligne": 0,
+      "frames": 1,
+      "fps": 1
+     }
+    }
+   }
+  },
+  {
+   "id": "pavot_arctique_2",
+   "nom": "pavot arctique",
+   "categorie": "fleur",
+   "espece": "pavot_arctique",
+   "biomes": [
+    "toundra"
+   ],
+   "plan": "decor",
+   "sprite": {
+    "feuille": "bibliotheque/fleur/pavot_arctique_2_pl_3q.png",
+    "cadre": [
+     18,
+     20
+    ],
+    "animations": {
+     "statique": {
+      "ligne": 0,
+      "frames": 1,
+      "fps": 1
+     }
+    }
+   }
+  },
+  {
+   "id": "pavot_arctique_3",
+   "nom": "pavot arctique",
+   "categorie": "fleur",
+   "espece": "pavot_arctique",
+   "biomes": [
+    "toundra"
+   ],
+   "plan": "decor",
+   "sprite": {
+    "feuille": "bibliotheque/fleur/pavot_arctique_3_pl_3q.png",
+    "cadre": [
+     18,
+     16
+    ],
+    "animations": {
+     "statique": {
+      "ligne": 0,
+      "frames": 1,
+      "fps": 1
+     }
+    }
+   }
+  },
+  {
+   "id": "pissenlits_2",
+   "nom": "pissenlits",
+   "categorie": "fleur",
+   "espece": "pissenlits",
+   "biomes": [
+    "collines",
+    "plaine",
+    "riviere",
+    "transition"
+   ],
+   "plan": "decor",
+   "sprite": {
+    "feuille": "bibliotheque/fleur/pissenlits_2_pl_3q.png",
+    "cadre": [
+     20,
+     20
+    ],
+    "animations": {
+     "statique": {
+      "ligne": 0,
+      "frames": 1,
+      "fps": 1
+     }
+    }
+   }
+  },
+  {
+   "id": "pissenlits_3",
+   "nom": "pissenlits",
+   "categorie": "fleur",
+   "espece": "pissenlits",
+   "biomes": [
+    "collines",
+    "plaine",
+    "riviere",
+    "transition"
+   ],
+   "plan": "decor",
+   "sprite": {
+    "feuille": "bibliotheque/fleur/pissenlits_3_pl_3q.png",
+    "cadre": [
+     18,
+     18
+    ],
+    "animations": {
+     "statique": {
+      "ligne": 0,
+      "frames": 1,
+      "fps": 1
+     }
+    }
+   }
+  },
+  {
+   "id": "saxifrage_2",
+   "nom": "saxifrage",
+   "categorie": "fleur",
+   "espece": "saxifrage",
+   "biomes": [
+    "collines",
+    "toundra"
+   ],
+   "plan": "decor",
+   "sprite": {
+    "feuille": "bibliotheque/fleur/saxifrage_2_pl_3q.png",
+    "cadre": [
+     20,
+     14
+    ],
+    "animations": {
+     "statique": {
+      "ligne": 0,
+      "frames": 1,
+      "fps": 1
+     }
+    }
+   }
+  },
+  {
+   "id": "saxifrage_3",
+   "nom": "saxifrage",
+   "categorie": "fleur",
+   "espece": "saxifrage",
+   "biomes": [
+    "collines",
+    "toundra"
+   ],
+   "plan": "decor",
+   "sprite": {
+    "feuille": "bibliotheque/fleur/saxifrage_3_pl_3q.png",
+    "cadre": [
+     20,
+     16
+    ],
+    "animations": {
+     "statique": {
+      "ligne": 0,
+      "frames": 1,
+      "fps": 1
+     }
+    }
+   }
+  },
+  {
+   "id": "avoine_sauvage_3",
+   "nom": "avoine sauvage",
+   "categorie": "grain",
+   "espece": "avoine_sauvage",
+   "biomes": [
+    "plaine",
+    "riviere",
+    "transition"
+   ],
+   "plan": "jeu",
+   "sprite": {
+    "feuille": "bibliotheque/grain/avoine_sauvage_3_pl_3q.png",
+    "cadre": [
+     18,
+     18
+    ],
+    "animations": {
+     "boucle": {
+      "ligne": 0,
+      "frames": 1,
+      "fps": 1
+     },
+     "cueilli": {
+      "ligne": 1,
+      "frames": 1,
+      "fps": 1
+     }
+    }
+   },
+   "action": "cueillir",
+   "libelle_action": "Récolter les grains",
+   "duree_usage": 2.0,
+   "ressource": {
+    "avoine_sauvage": 1
+   },
+   "evenement": "cereales_cueillies",
+   "saisons_recolte": [
+    "ete"
+   ],
+   "epuisement": {
+    "apres_usages": 2,
+    "repousse_s": 360,
+    "animation_epuise": "cueilli"
+   }
+  },
+  {
+   "id": "engrain_sauvage_3",
+   "nom": "engrain sauvage",
+   "categorie": "grain",
+   "espece": "engrain_sauvage",
+   "biomes": [
+    "collines",
+    "plaine",
+    "riviere",
+    "transition"
+   ],
+   "plan": "jeu",
+   "sprite": {
+    "feuille": "bibliotheque/grain/engrain_sauvage_3_pl_3q.png",
+    "cadre": [
+     16,
+     20
+    ],
+    "animations": {
+     "boucle": {
+      "ligne": 0,
+      "frames": 1,
+      "fps": 1
+     },
+     "cueilli": {
+      "ligne": 1,
+      "frames": 1,
+      "fps": 1
+     }
+    }
+   },
+   "action": "cueillir",
+   "libelle_action": "Récolter les épis",
+   "duree_usage": 2.0,
+   "ressource": {
+    "engrain_sauvage": 1
+   },
+   "evenement": "cereales_cueillies",
+   "saisons_recolte": [
+    "ete"
+   ],
+   "epuisement": {
+    "apres_usages": 2,
+    "repousse_s": 360,
+    "animation_epuise": "cueilli"
+   }
+  },
+  {
+   "id": "orge_sauvage_3",
+   "nom": "orge sauvage",
+   "categorie": "grain",
+   "espece": "orge_sauvage",
+   "biomes": [
+    "collines",
+    "desert",
+    "plaine",
+    "riviere",
+    "transition"
+   ],
+   "plan": "jeu",
+   "sprite": {
+    "feuille": "bibliotheque/grain/orge_sauvage_3_pl_3q.png",
+    "cadre": [
+     16,
+     18
+    ],
+    "animations": {
+     "boucle": {
+      "ligne": 0,
+      "frames": 1,
+      "fps": 1
+     },
+     "cueilli": {
+      "ligne": 1,
+      "frames": 1,
+      "fps": 1
+     }
+    }
+   },
+   "action": "cueillir",
+   "libelle_action": "Récolter les épis",
+   "duree_usage": 2.0,
+   "ressource": {
+    "orge_sauvage": 1
+   },
+   "evenement": "cereales_cueillies",
+   "saisons_recolte": [
+    "ete"
+   ],
+   "epuisement": {
+    "apres_usages": 2,
+    "repousse_s": 360,
+    "animation_epuise": "cueilli"
+   }
+  },
+  {
+   "id": "riz_sauvage_3",
+   "nom": "riz sauvage",
+   "categorie": "grain",
+   "espece": "riz_sauvage",
+   "biomes": [
+    "marais"
+   ],
+   "plan": "jeu",
+   "sprite": {
+    "feuille": "bibliotheque/grain/riz_sauvage_3_pl_3q.png",
+    "cadre": [
+     16,
+     20
+    ],
+    "animations": {
+     "boucle": {
+      "ligne": 0,
+      "frames": 1,
+      "fps": 1
+     },
+     "cueilli": {
+      "ligne": 1,
+      "frames": 1,
+      "fps": 1
+     }
+    }
+   },
+   "action": "cueillir",
+   "libelle_action": "Récolter les grains",
+   "duree_usage": 2.0,
+   "ressource": {
+    "riz_sauvage": 1
+   },
+   "evenement": "cereales_cueillies",
+   "saisons_recolte": [
+    "automne"
+   ],
+   "epuisement": {
+    "apres_usages": 2,
+    "repousse_s": 360,
+    "animation_epuise": "cueilli"
+   }
+  },
+  {
+   "id": "seigle_sauvage_3",
+   "nom": "seigle sauvage",
+   "categorie": "grain",
+   "espece": "seigle_sauvage",
+   "biomes": [
+    "collines",
+    "montagne"
+   ],
+   "plan": "jeu",
+   "sprite": {
+    "feuille": "bibliotheque/grain/seigle_sauvage_3_pl_3q.png",
+    "cadre": [
+     18,
+     20
+    ],
+    "animations": {
+     "boucle": {
+      "ligne": 0,
+      "frames": 1,
+      "fps": 1
+     },
+     "cueilli": {
+      "ligne": 1,
+      "frames": 1,
+      "fps": 1
+     }
+    }
+   },
+   "action": "cueillir",
+   "libelle_action": "Récolter les épis",
+   "duree_usage": 2.0,
+   "ressource": {
+    "seigle_sauvage": 1
+   },
+   "evenement": "cereales_cueillies",
+   "saisons_recolte": [
+    "ete"
+   ],
+   "epuisement": {
+    "apres_usages": 2,
+    "repousse_s": 360,
+    "animation_epuise": "cueilli"
+   }
+  },
+  {
+   "id": "sorgho_sauvage_3",
+   "nom": "sorgho sauvage",
+   "categorie": "grain",
+   "espece": "sorgho_sauvage",
+   "biomes": [
+    "savane"
+   ],
+   "plan": "jeu",
+   "sprite": {
+    "feuille": "bibliotheque/grain/sorgho_sauvage_3_pl_3q.png",
+    "cadre": [
+     32,
+     42
+    ],
+    "animations": {
+     "boucle": {
+      "ligne": 0,
+      "frames": 1,
+      "fps": 1
+     },
+     "cueilli": {
+      "ligne": 1,
+      "frames": 1,
+      "fps": 1
+     }
+    }
+   },
+   "action": "cueillir",
+   "libelle_action": "Récolter les grains",
+   "duree_usage": 2.0,
+   "ressource": {
+    "sorgho_sauvage": 1
+   },
+   "evenement": "cereales_cueillies",
+   "saisons_recolte": [
+    "ete",
+    "automne"
+   ],
+   "epuisement": {
+    "apres_usages": 2,
+    "repousse_s": 360,
+    "animation_epuise": "cueilli"
+   }
+  },
+  {
+   "id": "ble_sauvage_3",
+   "nom": "céréales sauvages",
+   "categorie": "herbe",
+   "espece": "ble_sauvage",
+   "biomes": [
+    "plaine",
+    "riviere",
+    "transition"
+   ],
+   "plan": "decor",
+   "sprite": {
+    "feuille": "bibliotheque/herbe/ble_sauvage_3_pl_3q.png",
+    "cadre": [
+     18,
+     20
+    ],
+    "animations": {
+     "statique": {
+      "ligne": 0,
+      "frames": 1,
+      "fps": 1
+     }
+    }
+   }
+  },
+  {
+   "id": "carex_3",
+   "nom": "laîches",
+   "categorie": "herbe",
+   "espece": "carex",
+   "biomes": [
+    "marais"
+   ],
+   "plan": "decor",
+   "sprite": {
+    "feuille": "bibliotheque/herbe/carex_3_pl_3q.png",
+    "cadre": [
+     20,
+     20
+    ],
+    "animations": {
+     "statique": {
+      "ligne": 0,
+      "frames": 1,
+      "fps": 1
+     }
+    }
+   }
+  },
+  {
+   "id": "herbe_alpine_3",
+   "nom": "herbe rase d'altitude",
+   "categorie": "herbe",
+   "espece": "herbe_alpine",
+   "biomes": [
+    "collines"
+   ],
+   "plan": "decor",
+   "sprite": {
+    "feuille": "bibliotheque/herbe/herbe_alpine_3_pl_3q.png",
+    "cadre": [
+     20,
+     12
+    ],
+    "animations": {
+     "statique": {
+      "ligne": 0,
+      "frames": 1,
+      "fps": 1
+     }
+    }
+   }
+  },
+  {
+   "id": "herbe_elephant_3",
+   "nom": "herbe à éléphant",
+   "categorie": "herbe",
+   "espece": "herbe_elephant",
+   "biomes": [
+    "marais",
+    "savane"
+   ],
+   "plan": "decor",
+   "sprite": {
+    "feuille": "bibliotheque/herbe/herbe_elephant_3_pl_3q.png",
+    "cadre": [
+     34,
+     40
+    ],
+    "animations": {
+     "statique": {
+      "ligne": 0,
+      "frames": 1,
+      "fps": 1
+     }
+    }
+   }
+  },
+  {
+   "id": "joncs_3",
+   "nom": "joncs et massettes",
+   "categorie": "herbe",
+   "espece": "joncs",
+   "biomes": [
+    "marais",
+    "riviere"
+   ],
+   "plan": "decor",
+   "sprite": {
+    "feuille": "bibliotheque/herbe/joncs_3_pl_3q.png",
+    "cadre": [
+     16,
+     18
+    ],
+    "animations": {
+     "statique": {
+      "ligne": 0,
+      "frames": 1,
+      "fps": 1
+     }
+    }
+   }
+  },
+  {
+   "id": "mousse_toundra_3",
+   "nom": "mousses et lichens",
+   "categorie": "herbe",
+   "espece": "mousse_toundra",
+   "biomes": [
+    "toundra"
+   ],
+   "plan": "decor",
+   "sprite": {
+    "feuille": "bibliotheque/herbe/mousse_toundra_3_pl_3q.png",
+    "cadre": [
+     20,
+     16
+    ],
+    "animations": {
+     "statique": {
+      "ligne": 0,
+      "frames": 1,
+      "fps": 1
+     }
+    }
+   }
+  },
+  {
+   "id": "oyat_3",
+   "nom": "oyat des dunes",
+   "categorie": "herbe",
+   "espece": "oyat",
+   "biomes": [
+    "cote"
+   ],
+   "plan": "decor",
+   "sprite": {
+    "feuille": "bibliotheque/herbe/oyat_3_pl_3q.png",
+    "cadre": [
+     20,
+     18
+    ],
+    "animations": {
+     "statique": {
+      "ligne": 0,
+      "frames": 1,
+      "fps": 1
+     }
+    }
+   }
+  },
+  {
+   "id": "ail_des_ours_3",
+   "nom": "ail des ours",
+   "categorie": "legume",
+   "espece": "ail_des_ours",
+   "biomes": [
+    "foret"
+   ],
+   "plan": "jeu",
+   "sprite": {
+    "feuille": "bibliotheque/legume/ail_des_ours_3_pl_3q.png",
+    "cadre": [
+     20,
+     20
+    ],
+    "animations": {
+     "boucle": {
+      "ligne": 0,
+      "frames": 1,
+      "fps": 1
+     },
+     "cueilli": {
+      "ligne": 1,
+      "frames": 1,
+      "fps": 1
+     }
+    }
+   },
+   "action": "cueillir",
+   "libelle_action": "Récolter les feuilles",
+   "duree_usage": 1.5,
+   "ressource": {
+    "ail_des_ours": 1
+   },
+   "evenement": "legumes_cueillis",
+   "saisons_recolte": [
+    "printemps"
+   ],
+   "epuisement": {
+    "apres_usages": 2,
+    "repousse_s": 360,
+    "animation_epuise": "cueilli"
+   }
+  },
+  {
+   "id": "asperge_sauvage_3",
+   "nom": "asperge sauvage",
+   "categorie": "legume",
+   "espece": "asperge_sauvage",
+   "biomes": [
+    "collines",
+    "plaine",
+    "riviere",
+    "transition"
+   ],
+   "plan": "jeu",
+   "sprite": {
+    "feuille": "bibliotheque/legume/asperge_sauvage_3_pl_3q.png",
+    "cadre": [
+     18,
+     18
+    ],
+    "animations": {
+     "boucle": {
+      "ligne": 0,
+      "frames": 1,
+      "fps": 1
+     },
+     "cueilli": {
+      "ligne": 1,
+      "frames": 1,
+      "fps": 1
+     }
+    }
+   },
+   "action": "cueillir",
+   "libelle_action": "Récolter les pousses",
+   "duree_usage": 1.5,
+   "ressource": {
+    "asperge_sauvage": 1
+   },
+   "evenement": "legumes_cueillis",
+   "saisons_recolte": [
+    "printemps"
+   ],
+   "epuisement": {
+    "apres_usages": 2,
+    "repousse_s": 360,
+    "animation_epuise": "cueilli"
+   }
+  },
+  {
+   "id": "bette_maritime_3",
+   "nom": "bette maritime",
+   "categorie": "legume",
+   "espece": "bette_maritime",
+   "biomes": [
+    "cote"
+   ],
+   "plan": "jeu",
+   "sprite": {
+    "feuille": "bibliotheque/legume/bette_maritime_3_pl_3q.png",
+    "cadre": [
+     20,
+     18
+    ],
+    "animations": {
+     "boucle": {
+      "ligne": 0,
+      "frames": 1,
+      "fps": 1
+     },
+     "cueilli": {
+      "ligne": 1,
+      "frames": 1,
+      "fps": 1
+     }
+    }
+   },
+   "action": "cueillir",
+   "libelle_action": "Récolter les feuilles",
+   "duree_usage": 1.5,
+   "ressource": {
+    "bette_maritime": 1
+   },
+   "evenement": "legumes_cueillis",
+   "saisons_recolte": [
+    "printemps",
+    "ete"
+   ],
+   "epuisement": {
+    "apres_usages": 2,
+    "repousse_s": 360,
+    "animation_epuise": "cueilli"
+   }
+  },
+  {
+   "id": "carotte_sauvage_3",
+   "nom": "carotte sauvage",
+   "categorie": "legume",
+   "espece": "carotte_sauvage",
+   "biomes": [
+    "collines",
+    "plaine",
+    "riviere",
+    "transition"
+   ],
+   "plan": "jeu",
+   "sprite": {
+    "feuille": "bibliotheque/legume/carotte_sauvage_3_pl_3q.png",
+    "cadre": [
+     16,
+     20
+    ],
+    "animations": {
+     "boucle": {
+      "ligne": 0,
+      "frames": 1,
+      "fps": 1
+     },
+     "cueilli": {
+      "ligne": 1,
+      "frames": 1,
+      "fps": 1
+     }
+    }
+   },
+   "action": "cueillir",
+   "libelle_action": "Récolter les racines",
+   "duree_usage": 1.5,
+   "ressource": {
+    "carotte_sauvage": 1
+   },
+   "evenement": "legumes_cueillis",
+   "saisons_recolte": [
+    "ete",
+    "automne"
+   ],
+   "epuisement": {
+    "apres_usages": 2,
+    "repousse_s": 360,
+    "animation_epuise": "cueilli"
+   }
+  },
+  {
+   "id": "chou_sauvage_3",
+   "nom": "chou sauvage",
+   "categorie": "legume",
+   "espece": "chou_sauvage",
+   "biomes": [
+    "cote"
+   ],
+   "plan": "jeu",
+   "sprite": {
+    "feuille": "bibliotheque/legume/chou_sauvage_3_pl_3q.png",
+    "cadre": [
+     20,
+     18
+    ],
+    "animations": {
+     "boucle": {
+      "ligne": 0,
+      "frames": 1,
+      "fps": 1
+     },
+     "cueilli": {
+      "ligne": 1,
+      "frames": 1,
+      "fps": 1
+     }
+    }
+   },
+   "action": "cueillir",
+   "libelle_action": "Récolter les feuilles",
+   "duree_usage": 1.5,
+   "ressource": {
+    "chou_sauvage": 1
+   },
+   "evenement": "legumes_cueillis",
+   "saisons_recolte": [
+    "printemps",
+    "ete",
+    "automne"
+   ],
+   "epuisement": {
+    "apres_usages": 2,
+    "repousse_s": 360,
+    "animation_epuise": "cueilli"
+   }
+  },
+  {
+   "id": "igname_sauvage_3",
+   "nom": "igname sauvage",
+   "categorie": "legume",
+   "espece": "igname_sauvage",
+   "biomes": [
+    "savane"
+   ],
+   "plan": "jeu",
+   "sprite": {
+    "feuille": "bibliotheque/legume/igname_sauvage_3_pl_3q.png",
+    "cadre": [
+     38,
+     40
+    ],
+    "animations": {
+     "boucle": {
+      "ligne": 0,
+      "frames": 1,
+      "fps": 1
+     },
+     "cueilli": {
+      "ligne": 1,
+      "frames": 1,
+      "fps": 1
+     }
+    }
+   },
+   "action": "cueillir",
+   "libelle_action": "Récolter les tubercules",
+   "duree_usage": 1.5,
+   "ressource": {
+    "igname_sauvage": 1
+   },
+   "evenement": "legumes_cueillis",
+   "saisons_recolte": [
+    "automne",
+    "hiver"
+   ],
+   "epuisement": {
+    "apres_usages": 2,
+    "repousse_s": 360,
+    "animation_epuise": "cueilli"
+   }
+  },
+  {
+   "id": "lentille_sauvage_3",
+   "nom": "lentille sauvage",
+   "categorie": "legume",
+   "espece": "lentille_sauvage",
+   "biomes": [
+    "collines",
+    "desert",
+    "montagne"
+   ],
+   "plan": "jeu",
+   "sprite": {
+    "feuille": "bibliotheque/legume/lentille_sauvage_3_pl_3q.png",
+    "cadre": [
+     18,
+     20
+    ],
+    "animations": {
+     "boucle": {
+      "ligne": 0,
+      "frames": 1,
+      "fps": 1
+     },
+     "cueilli": {
+      "ligne": 1,
+      "frames": 1,
+      "fps": 1
+     }
+    }
+   },
+   "action": "cueillir",
+   "libelle_action": "Récolter les gousses",
+   "duree_usage": 1.5,
+   "ressource": {
+    "lentille_sauvage": 1
+   },
+   "evenement": "legumineuses_cueillies",
+   "saisons_recolte": [
+    "ete"
+   ],
+   "epuisement": {
+    "apres_usages": 2,
+    "repousse_s": 360,
+    "animation_epuise": "cueilli"
+   }
+  },
+  {
+   "id": "macre_3",
+   "nom": "macre (châtaigne d'eau)",
+   "categorie": "legume",
+   "espece": "macre",
+   "biomes": [
+    "marais"
+   ],
+   "plan": "jeu",
+   "sprite": {
+    "feuille": "bibliotheque/legume/macre_3_pl_3q.png",
+    "cadre": [
+     38,
+     32
+    ],
+    "animations": {
+     "boucle": {
+      "ligne": 0,
+      "frames": 1,
+      "fps": 1
+     },
+     "cueilli": {
+      "ligne": 1,
+      "frames": 1,
+      "fps": 1
+     }
+    }
+   },
+   "action": "cueillir",
+   "libelle_action": "Récolter les châtaignes d'eau",
+   "duree_usage": 1.5,
+   "ressource": {
+    "macre": 1
+   },
+   "evenement": "legumes_cueillis",
+   "saisons_recolte": [
+    "automne"
+   ],
+   "epuisement": {
+    "apres_usages": 2,
+    "repousse_s": 360,
+    "animation_epuise": "cueilli"
+   }
+  },
+  {
+   "id": "massette_3",
+   "nom": "massette",
+   "categorie": "legume",
+   "espece": "massette",
+   "biomes": [
+    "marais",
+    "riviere"
+   ],
+   "plan": "jeu",
+   "sprite": {
+    "feuille": "bibliotheque/legume/massette_3_pl_3q.png",
+    "cadre": [
+     34,
+     40
+    ],
+    "animations": {
+     "boucle": {
+      "ligne": 0,
+      "frames": 1,
+      "fps": 1
+     },
+     "cueilli": {
+      "ligne": 1,
+      "frames": 1,
+      "fps": 1
+     }
+    }
+   },
+   "action": "cueillir",
+   "libelle_action": "Récolter les rhizomes",
+   "duree_usage": 1.5,
+   "ressource": {
+    "racine_massette": 1
+   },
+   "evenement": "legumes_cueillis",
+   "saisons_recolte": [
+    "automne",
+    "hiver",
+    "printemps"
+   ],
+   "epuisement": {
+    "apres_usages": 2,
+    "repousse_s": 360,
+    "animation_epuise": "cueilli"
+   }
+  },
+  {
+   "id": "melon_tsamma_3",
+   "nom": "melon tsamma",
+   "categorie": "legume",
+   "espece": "melon_tsamma",
+   "biomes": [
+    "desert",
+    "savane"
+   ],
+   "plan": "jeu",
+   "sprite": {
+    "feuille": "bibliotheque/legume/melon_tsamma_3_pl_3q.png",
+    "cadre": [
+     40,
+     34
+    ],
+    "animations": {
+     "boucle": {
+      "ligne": 0,
+      "frames": 1,
+      "fps": 1
+     },
+     "cueilli": {
+      "ligne": 1,
+      "frames": 1,
+      "fps": 1
+     }
+    }
+   },
+   "action": "cueillir",
+   "libelle_action": "Récolter les melons",
+   "duree_usage": 1.5,
+   "ressource": {
+    "melon_tsamma": 1
+   },
+   "evenement": "legumes_cueillis",
+   "saisons_recolte": [
+    "ete",
+    "automne"
+   ],
+   "epuisement": {
+    "apres_usages": 2,
+    "repousse_s": 360,
+    "animation_epuise": "cueilli"
+   }
+  },
+  {
+   "id": "oignon_sauvage_3",
+   "nom": "oignon sauvage",
+   "categorie": "legume",
+   "espece": "oignon_sauvage",
+   "biomes": [
+    "collines",
+    "montagne",
+    "plaine",
+    "riviere",
+    "transition"
+   ],
+   "plan": "jeu",
+   "sprite": {
+    "feuille": "bibliotheque/legume/oignon_sauvage_3_pl_3q.png",
+    "cadre": [
+     18,
+     20
+    ],
+    "animations": {
+     "boucle": {
+      "ligne": 0,
+      "frames": 1,
+      "fps": 1
+     },
+     "cueilli": {
+      "ligne": 1,
+      "frames": 1,
+      "fps": 1
+     }
+    }
+   },
+   "action": "cueillir",
+   "libelle_action": "Récolter les bulbes",
+   "duree_usage": 1.5,
+   "ressource": {
+    "oignon_sauvage": 1
+   },
+   "evenement": "legumes_cueillis",
+   "saisons_recolte": [
+    "printemps",
+    "ete"
+   ],
+   "epuisement": {
+    "apres_usages": 2,
+    "repousse_s": 360,
+    "animation_epuise": "cueilli"
+   }
+  },
+  {
+   "id": "ortie_3",
+   "nom": "ortie",
+   "categorie": "legume",
+   "espece": "ortie",
+   "biomes": [
+    "foret",
+    "plaine",
+    "riviere",
+    "transition"
+   ],
+   "plan": "jeu",
+   "sprite": {
+    "feuille": "bibliotheque/legume/ortie_3_pl_3q.png",
+    "cadre": [
+     20,
+     18
+    ],
+    "animations": {
+     "boucle": {
+      "ligne": 0,
+      "frames": 1,
+      "fps": 1
+     },
+     "cueilli": {
+      "ligne": 1,
+      "frames": 1,
+      "fps": 1
+     }
+    }
+   },
+   "action": "cueillir",
+   "libelle_action": "Récolter les orties",
+   "duree_usage": 1.5,
+   "ressource": {
+    "ortie": 1,
+    "fibres": 1
+   },
+   "evenement": "legumes_cueillis",
+   "saisons_recolte": [
+    "printemps",
+    "ete"
+   ],
+   "epuisement": {
+    "apres_usages": 2,
+    "repousse_s": 360,
+    "animation_epuise": "cueilli"
+   }
+  },
+  {
+   "id": "oxyrie_3",
+   "nom": "oxyrie (oseille des montagnes)",
+   "categorie": "legume",
+   "espece": "oxyrie",
+   "biomes": [
+    "collines",
+    "toundra"
+   ],
+   "plan": "jeu",
+   "sprite": {
+    "feuille": "bibliotheque/legume/oxyrie_3_pl_3q.png",
+    "cadre": [
+     20,
+     18
+    ],
+    "animations": {
+     "boucle": {
+      "ligne": 0,
+      "frames": 1,
+      "fps": 1
+     },
+     "cueilli": {
+      "ligne": 1,
+      "frames": 1,
+      "fps": 1
+     }
+    }
+   },
+   "action": "cueillir",
+   "libelle_action": "Récolter les feuilles",
+   "duree_usage": 1.5,
+   "ressource": {
+    "oxyrie": 1
+   },
+   "evenement": "legumes_cueillis",
+   "saisons_recolte": [
+    "ete"
+   ],
+   "epuisement": {
+    "apres_usages": 2,
+    "repousse_s": 360,
+    "animation_epuise": "cueilli"
+   }
+  },
+  {
+   "id": "pois_chiche_sauvage_3",
+   "nom": "pois chiche sauvage",
+   "categorie": "legume",
+   "espece": "pois_chiche_sauvage",
+   "biomes": [
+    "collines",
+    "montagne"
+   ],
+   "plan": "jeu",
+   "sprite": {
+    "feuille": "bibliotheque/legume/pois_chiche_sauvage_3_pl_3q.png",
+    "cadre": [
+     18,
+     18
+    ],
+    "animations": {
+     "boucle": {
+      "ligne": 0,
+      "frames": 1,
+      "fps": 1
+     },
+     "cueilli": {
+      "ligne": 1,
+      "frames": 1,
+      "fps": 1
+     }
+    }
+   },
+   "action": "cueillir",
+   "libelle_action": "Récolter les gousses",
+   "duree_usage": 1.5,
+   "ressource": {
+    "pois_chiche_sauvage": 1
+   },
+   "evenement": "legumineuses_cueillies",
+   "saisons_recolte": [
+    "ete"
+   ],
+   "epuisement": {
+    "apres_usages": 2,
+    "repousse_s": 360,
+    "animation_epuise": "cueilli"
+   }
+  },
+  {
+   "id": "pois_sauvage_3",
+   "nom": "pois sauvage",
+   "categorie": "legume",
+   "espece": "pois_sauvage",
+   "biomes": [
+    "foret",
+    "plaine",
+    "riviere",
+    "transition"
+   ],
+   "plan": "jeu",
+   "sprite": {
+    "feuille": "bibliotheque/legume/pois_sauvage_3_pl_3q.png",
+    "cadre": [
+     20,
+     18
+    ],
+    "animations": {
+     "boucle": {
+      "ligne": 0,
+      "frames": 1,
+      "fps": 1
+     },
+     "cueilli": {
+      "ligne": 1,
+      "frames": 1,
+      "fps": 1
+     }
+    }
+   },
+   "action": "cueillir",
+   "libelle_action": "Récolter les gousses",
+   "duree_usage": 1.5,
+   "ressource": {
+    "pois_sauvage": 1
+   },
+   "evenement": "legumineuses_cueillies",
+   "saisons_recolte": [
+    "ete"
+   ],
+   "epuisement": {
+    "apres_usages": 2,
+    "repousse_s": 360,
+    "animation_epuise": "cueilli"
+   }
+  },
+  {
+   "id": "vesce_3",
+   "nom": "vesce",
+   "categorie": "legume",
+   "espece": "vesce",
+   "biomes": [
+    "plaine",
+    "riviere",
+    "transition"
+   ],
+   "plan": "jeu",
+   "sprite": {
+    "feuille": "bibliotheque/legume/vesce_3_pl_3q.png",
+    "cadre": [
+     20,
+     18
+    ],
+    "animations": {
+     "boucle": {
+      "ligne": 0,
+      "frames": 1,
+      "fps": 1
+     },
+     "cueilli": {
+      "ligne": 1,
+      "frames": 1,
+      "fps": 1
+     }
+    }
+   },
+   "action": "cueillir",
+   "libelle_action": "Récolter les gousses",
+   "duree_usage": 1.5,
+   "ressource": {
+    "vesce": 1
+   },
+   "evenement": "legumineuses_cueillies",
+   "saisons_recolte": [
+    "ete"
+   ],
+   "epuisement": {
+    "apres_usages": 2,
+    "repousse_s": 360,
+    "animation_epuise": "cueilli"
+   }
+  },
+  {
+   "id": "agave_3",
+   "nom": "agave",
+   "categorie": "plante_desert",
+   "espece": "agave",
+   "biomes": [
+    "desert"
+   ],
+   "plan": "decor",
+   "sprite": {
+    "feuille": "bibliotheque/plante_desert/agave_3_pl_3q.png",
+    "cadre": [
+     36,
+     34
+    ],
+    "animations": {
+     "statique": {
+      "ligne": 0,
+      "frames": 1,
+      "fps": 1
+     }
+    }
+   }
+  },
+  {
+   "id": "aloes_3",
+   "nom": "aloès",
+   "categorie": "plante_desert",
+   "espece": "aloes",
+   "biomes": [
+    "desert"
+   ],
+   "plan": "decor",
+   "sprite": {
+    "feuille": "bibliotheque/plante_desert/aloes_3_pl_3q.png",
+    "cadre": [
+     40,
+     36
+    ],
+    "animations": {
+     "statique": {
+      "ligne": 0,
+      "frames": 1,
+      "fps": 1
+     }
+    }
+   }
+  },
+  {
+   "id": "euphorbe_3",
+   "nom": "euphorbe candélabre",
+   "categorie": "plante_desert",
+   "espece": "euphorbe",
+   "biomes": [
+    "desert"
+   ],
+   "plan": "decor",
+   "sprite": {
+    "feuille": "bibliotheque/plante_desert/euphorbe_3_pl_3q.png",
+    "cadre": [
+     66,
+     66
+    ],
+    "animations": {
+     "statique": {
+      "ligne": 0,
+      "frames": 1,
+      "fps": 1
+     }
+    }
+   }
+  },
+  {
+   "id": "palmier_nain_3",
+   "nom": "palmier nain",
+   "categorie": "plante_desert",
+   "espece": "palmier_nain",
+   "biomes": [
+    "desert",
+    "plaine",
+    "riviere",
+    "transition"
+   ],
+   "plan": "decor",
+   "sprite": {
+    "feuille": "bibliotheque/plante_desert/palmier_nain_3_pl_3q.png",
+    "cadre": [
+     40,
+     40
+    ],
+    "animations": {
+     "statique": {
+      "ligne": 0,
+      "frames": 1,
+      "fps": 1
+     }
+    }
+   }
+  },
+  {
+   "id": "iris_3",
+   "nom": "iris des marais",
+   "categorie": "plante_eau",
+   "espece": "iris",
+   "biomes": [
+    "marais",
+    "riviere"
+   ],
+   "plan": "decor",
+   "sprite": {
+    "feuille": "bibliotheque/plante_eau/iris_3_pl_3q.png",
+    "cadre": [
+     38,
+     38
+    ],
+    "animations": {
+     "statique": {
+      "ligne": 0,
+      "frames": 1,
+      "fps": 1
+     }
+    }
+   }
+  },
+  {
+   "id": "papyrus_3",
+   "nom": "papyrus",
+   "categorie": "plante_eau",
+   "espece": "papyrus",
+   "biomes": [
+    "desert",
+    "riviere"
+   ],
+   "plan": "decor",
+   "sprite": {
+    "feuille": "bibliotheque/plante_eau/papyrus_3_pl_3q.png",
+    "cadre": [
+     38,
+     40
+    ],
+    "animations": {
+     "statique": {
+      "ligne": 0,
+      "frames": 1,
+      "fps": 1
+     }
+    }
+   }
+  },
+  {
+   "id": "prele_3",
+   "nom": "prêle",
+   "categorie": "plante_eau",
+   "espece": "prele",
+   "biomes": [
+    "foret",
+    "marais",
+    "riviere"
+   ],
+   "plan": "decor",
+   "sprite": {
+    "feuille": "bibliotheque/plante_eau/prele_3_pl_3q.png",
+    "cadre": [
+     14,
+     16
+    ],
+    "animations": {
+     "statique": {
+      "ligne": 0,
+      "frames": 1,
+      "fps": 1
+     }
+    }
+   }
+  },
+  {
+   "id": "roseau_plumet_3",
+   "nom": "roseaux à plumet",
+   "categorie": "plante_eau",
+   "espece": "roseau_plumet",
+   "biomes": [
+    "marais",
+    "riviere"
+   ],
+   "plan": "decor",
+   "sprite": {
+    "feuille": "bibliotheque/plante_eau/roseau_plumet_3_pl_3q.png",
+    "cadre": [
+     34,
+     40
+    ],
+    "animations": {
+     "statique": {
+      "ligne": 0,
+      "frames": 1,
+      "fps": 1
+     }
+    }
+   }
+  },
+  {
+   "id": "aiguille_3",
+   "nom": "aiguille rocheuse",
+   "categorie": "rocher",
+   "espece": "aiguille",
+   "biomes": [
+    "collines",
+    "desert"
+   ],
+   "plan": "decor",
+   "sprite": {
+    "feuille": "bibliotheque/rocher/aiguille_3_pl_3q.png",
+    "cadre": [
+     18,
+     40
+    ],
+    "animations": {
+     "statique": {
+      "ligne": 0,
+      "frames": 1,
+      "fps": 1
+     }
+    }
+   }
+  },
+  {
+   "id": "aiguille_4",
+   "nom": "aiguille rocheuse",
+   "categorie": "rocher",
+   "espece": "aiguille",
+   "biomes": [
+    "collines",
+    "desert"
+   ],
+   "plan": "decor",
+   "sprite": {
+    "feuille": "bibliotheque/rocher/aiguille_4_pl_3q.png",
+    "cadre": [
+     22,
+     40
+    ],
+    "animations": {
+     "statique": {
+      "ligne": 0,
+      "frames": 1,
+      "fps": 1
+     }
+    }
+   }
+  },
+  {
+   "id": "basalte_3",
+   "nom": "basalte",
+   "categorie": "rocher",
+   "espece": "basalte",
+   "biomes": [
+    "collines"
+   ],
+   "plan": "decor",
+   "sprite": {
+    "feuille": "bibliotheque/rocher/basalte_3_pl_3q.png",
+    "cadre": [
+     38,
+     38
+    ],
+    "animations": {
+     "statique": {
+      "ligne": 0,
+      "frames": 1,
+      "fps": 1
+     }
+    }
+   }
+  },
+  {
+   "id": "basalte_4",
+   "nom": "basalte",
+   "categorie": "rocher",
+   "espece": "basalte",
+   "biomes": [
+    "collines"
+   ],
+   "plan": "decor",
+   "sprite": {
+    "feuille": "bibliotheque/rocher/basalte_4_pl_3q.png",
+    "cadre": [
+     34,
+     40
+    ],
+    "animations": {
+     "statique": {
+      "ligne": 0,
+      "frames": 1,
+      "fps": 1
+     }
+    }
+   }
+  },
+  {
+   "id": "bloc_erratique_4",
+   "nom": "bloc erratique",
+   "categorie": "rocher",
+   "espece": "bloc_erratique",
+   "biomes": [
+    "toundra"
+   ],
+   "plan": "decor",
+   "sprite": {
+    "feuille": "bibliotheque/rocher/bloc_erratique_4_pl_3q.png",
+    "cadre": [
+     36,
+     34
+    ],
+    "animations": {
+     "statique": {
+      "ligne": 0,
+      "frames": 1,
+      "fps": 1
+     }
+    }
+   }
+  },
+  {
+   "id": "calcaire_4",
+   "nom": "rocher calcaire",
+   "categorie": "rocher",
+   "espece": "calcaire",
+   "biomes": [
+    "collines",
+    "plaine",
+    "riviere",
+    "transition"
+   ],
+   "plan": "decor",
+   "sprite": {
+    "feuille": "bibliotheque/rocher/calcaire_4_pl_3q.png",
+    "cadre": [
+     38,
+     34
+    ],
+    "animations": {
+     "statique": {
+      "ligne": 0,
+      "frames": 1,
+      "fps": 1
+     }
+    }
+   }
+  },
+  {
+   "id": "dalle_givree_3",
+   "nom": "dalle givrée",
+   "categorie": "rocher",
+   "espece": "dalle_givree",
+   "biomes": [
+    "collines",
+    "toundra"
+   ],
+   "plan": "decor",
+   "sprite": {
+    "feuille": "bibliotheque/rocher/dalle_givree_3_pl_3q.png",
+    "cadre": [
+     40,
+     20
+    ],
+    "animations": {
+     "statique": {
+      "ligne": 0,
+      "frames": 1,
+      "fps": 1
+     }
+    }
+   }
+  },
+  {
+   "id": "dalle_givree_4",
+   "nom": "dalle givrée",
+   "categorie": "rocher",
+   "espece": "dalle_givree",
+   "biomes": [
+    "collines",
+    "toundra"
+   ],
+   "plan": "decor",
+   "sprite": {
+    "feuille": "bibliotheque/rocher/dalle_givree_4_pl_3q.png",
+    "cadre": [
+     40,
+     26
+    ],
+    "animations": {
+     "statique": {
+      "ligne": 0,
+      "frames": 1,
+      "fps": 1
+     }
+    }
+   }
+  },
+  {
+   "id": "galets_4",
+   "nom": "galets",
+   "categorie": "rocher",
+   "espece": "galets",
+   "biomes": [
+    "collines",
+    "marais",
+    "riviere"
+   ],
+   "plan": "jeu",
+   "sprite": {
+    "feuille": "bibliotheque/rocher/galets_4_pl_3q.png",
+    "cadre": [
+     38,
+     30
+    ],
+    "animations": {
+     "statique": {
+      "ligne": 0,
+      "frames": 1,
+      "fps": 1
+     }
+    }
+   },
+   "action": "ramasser",
+   "libelle_action": "Ramasser des pierres",
+   "duree_usage": 1.0,
+   "ressource": {
+    "pierre": 2
+   },
+   "evenement": "pierre_ramassee",
+   "epuisement": {
+    "apres_usages": 1
+   }
+  },
+  {
+   "id": "kopje_3",
+   "nom": "kopje de granit",
+   "categorie": "rocher",
+   "espece": "kopje",
+   "biomes": [
+    "savane"
+   ],
+   "plan": "decor",
+   "sprite": {
+    "feuille": "bibliotheque/rocher/kopje_3_pl_3q.png",
+    "cadre": [
+     40,
+     32
+    ],
+    "animations": {
+     "statique": {
+      "ligne": 0,
+      "frames": 1,
+      "fps": 1
+     }
+    }
+   }
+  },
+  {
+   "id": "kopje_4",
+   "nom": "kopje de granit",
+   "categorie": "rocher",
+   "espece": "kopje",
+   "biomes": [
+    "savane"
+   ],
+   "plan": "decor",
+   "sprite": {
+    "feuille": "bibliotheque/rocher/kopje_4_pl_3q.png",
+    "cadre": [
+     40,
+     36
+    ],
+    "animations": {
+     "statique": {
+      "ligne": 0,
+      "frames": 1,
+      "fps": 1
+     }
+    }
+   }
+  },
+  {
+   "id": "lichen_rocher_3",
+   "nom": "rocher à lichens",
+   "categorie": "rocher",
+   "espece": "lichen_rocher",
+   "biomes": [
+    "collines",
+    "toundra"
+   ],
+   "plan": "decor",
+   "sprite": {
+    "feuille": "bibliotheque/rocher/lichen_rocher_3_pl_3q.png",
+    "cadre": [
+     36,
+     30
+    ],
+    "animations": {
+     "statique": {
+      "ligne": 0,
+      "frames": 1,
+      "fps": 1
+     }
+    }
+   }
+  },
+  {
+   "id": "lichen_rocher_4",
+   "nom": "rocher à lichens",
+   "categorie": "rocher",
+   "espece": "lichen_rocher",
+   "biomes": [
+    "collines",
+    "toundra"
+   ],
+   "plan": "decor",
+   "sprite": {
+    "feuille": "bibliotheque/rocher/lichen_rocher_4_pl_3q.png",
+    "cadre": [
+     36,
+     30
+    ],
+    "animations": {
+     "statique": {
+      "ligne": 0,
+      "frames": 1,
+      "fps": 1
+     }
+    }
+   }
+  },
+  {
+   "id": "lierre_rocher_3",
+   "nom": "rocher couvert de lierre",
+   "categorie": "rocher",
+   "espece": "lierre_rocher",
+   "biomes": [
+    "foret"
+   ],
+   "plan": "decor",
+   "sprite": {
+    "feuille": "bibliotheque/rocher/lierre_rocher_3_pl_3q.png",
+    "cadre": [
+     38,
+     36
+    ],
+    "animations": {
+     "statique": {
+      "ligne": 0,
+      "frames": 1,
+      "fps": 1
+     }
+    }
+   }
+  },
+  {
+   "id": "lierre_rocher_4",
+   "nom": "rocher couvert de lierre",
+   "categorie": "rocher",
+   "espece": "lierre_rocher",
+   "biomes": [
+    "foret"
+   ],
+   "plan": "decor",
+   "sprite": {
+    "feuille": "bibliotheque/rocher/lierre_rocher_4_pl_3q.png",
+    "cadre": [
+     38,
+     38
+    ],
+    "animations": {
+     "statique": {
+      "ligne": 0,
+      "frames": 1,
+      "fps": 1
+     }
+    }
+   }
+  },
+  {
+   "id": "roche_plate_4",
+   "nom": "roche plate",
+   "categorie": "rocher",
+   "espece": "roche_plate",
+   "biomes": [
+    "collines",
+    "plaine",
+    "riviere",
+    "transition"
+   ],
+   "plan": "decor",
+   "sprite": {
+    "feuille": "bibliotheque/rocher/roche_plate_4_pl_3q.png",
+    "cadre": [
+     40,
+     24
+    ],
+    "animations": {
+     "statique": {
+      "ligne": 0,
+      "frames": 1,
+      "fps": 1
+     }
+    }
+   }
+  },
+  {
+   "id": "fourmiliere_2",
+   "nom": "fourmilière",
+   "categorie": "termitiere",
+   "espece": "fourmiliere",
+   "biomes": [
+    "collines",
+    "foret"
+   ],
+   "plan": "decor",
+   "sprite": {
+    "feuille": "bibliotheque/termitiere/fourmiliere_2_pl_3q.png",
+    "cadre": [
+     20,
+     14
     ],
     "animations": {
      "statique": {

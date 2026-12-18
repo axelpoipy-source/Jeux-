@@ -109,6 +109,7 @@ func _construire_et_lancer(g: int) -> void:
 		_creer_humain(m["id"], p)
 	selectionner(humains.values()[0])
 	_poser_premiere_rencontre(p)
+	_poser_autour_du_depart(p)
 	signaler_tribu()
 	_cadrer()
 	hud.initialiser()
@@ -122,17 +123,57 @@ func _poser_premiere_rencontre(depart: Vector2) -> void:
 	var rc: Dictionary = Donnees.camp.get("rencontres", {})
 	if rc.is_empty():
 		return
+	_poser_pres_du_depart(depart, str(rc.get("objet", "etranger")), rc.get("distance_depart_px", [180, 260]),
+		"premiere_rencontre", 10.0)
+
+
+## De quoi faire ses premiers gestes à portée de main (data/carte/generation.json, « depart »
+## « autour ») : quelques silex, galets, branches, une souche à amadou… Le monde reste celui de la
+## graine ; ces objets s'y ajoutent, posés par la graine, sur la terre ferme et atteignables à pied.
+func _poser_autour_du_depart(depart: Vector2) -> void:
+	var liste: Array = Donnees.carte.get("depart", {}).get("autour", [])
+	for k in liste.size():
+		var e: Dictionary = liste[k]
+		if not Donnees.objets.has(str(e.get("objet", ""))):
+			continue
+		for i in int(e.get("nombre", 1)):
+			_poser_pres_du_depart(depart, str(e["objet"]), e.get("distance_px", [40, 160]),
+				"autour:%d:%d" % [k, i], float(e.get("ecart_px", 12)))
+
+
+## Pose un objet du monde à une distance [min, max] du départ, sur une place libre, hors de l'eau,
+## sans autre objet à moins d'ecart px, et rejoignable à pied en ligne droite (aucune eau
+## infranchissable entre les deux). Rien n'est posé si la graine ne trouve pas de place.
+func _poser_pres_du_depart(depart: Vector2, id: String, d: Array, sel: String, ecart: float) -> Node:
 	var rng := RandomNumberGenerator.new()
-	rng.seed = hash([Etat.graine, "premiere_rencontre"])
-	var d: Array = rc.get("distance_depart_px", [180, 260])
-	for essai in 40:
+	rng.seed = hash([Etat.graine, sel])
+	var pose: Node = null
+	for essai in 60:
 		var a := rng.randf() * TAU
-		var q := depart + Vector2(cos(a), sin(a)) * rng.randf_range(float(d[0]), float(d[1]))
+		var q := (depart + Vector2(cos(a), sin(a)) * rng.randf_range(float(d[0]), float(d[1]))).round()
 		monde.suivre(q, true)
-		if monde.libre(q, 10.0):
-			monde.placer_objet(rc.get("objet", "etranger"), q.round())
-			break
+		if monde.eau_a(q) != 0 or not monde.libre(q, 10.0) or not _rejoignable(depart, q) or _encombre(q, ecart):
+			continue
+		pose = monde.placer_objet(id, q)
+		break
 	monde.suivre(depart, true)
+	return pose
+
+
+func _rejoignable(a: Vector2, b: Vector2) -> bool:
+	var n := maxi(1, ceili(a.distance_to(b) / 6.0))
+	for k in n + 1:
+		var q := a.lerp(b, float(k) / float(n))
+		if monde.eau_bloque(q) and not monde.sur_pont(q):
+			return false
+	return true
+
+
+func _encombre(q: Vector2, ecart: float) -> bool:
+	for o in monde._tous():
+		if is_instance_valid(o) and o.visible and o.position.distance_to(q) < ecart:
+			return true
+	return false
 
 
 func _creer_humain(id: int, pos) -> Node2D:
@@ -198,7 +239,38 @@ func _sur_maitrise(id: String) -> void:
 	if trace and monde and monde.traces and humain:
 		var p: Vector2 = feu_tribu().position + Vector2(22, 10) if feu_tribu() else humain.position + Vector2(12, 6)
 		monde.traces.ajouter(trace, p.x, 0.0, p.y)
+	_poser_trace_savoir(Donnees.technologies_par_id[id])
 	hud.ouvrir_fiche(id)
+
+
+## Le monde réactif (CLAUDE.md §6) : un savoir maîtrisé peut laisser sa trace sur la carte
+## (effets.place_objet : objet, près de quel bâtiment, écart). Ex. : le bronze maîtrisé laisse les
+## scories et les moules brisés du fondeur au pied du four, trace du passage à l'âge du bronze.
+## L'objet est posé comme un bâtiment (gardé dans la sauvegarde).
+func _poser_trace_savoir(t: Dictionary) -> void:
+	var po = t.get("effets", {}).get("place_objet")
+	if not (po is Dictionary) or monde == null or humain == null:
+		return
+	var centre: Vector2 = humain.position
+	var pres: Node = null
+	for o in monde.places:
+		if is_instance_valid(o) and o.def.get("id", "") == str(po.get("pres_de", "")) \
+				and (pres == null or o.position.distance_to(humain.position) < pres.position.distance_to(humain.position)):
+			pres = o
+	if pres:
+		centre = pres.position
+	elif feu_tribu():
+		centre = feu_tribu().position
+	var ecart := float(po.get("ecart_px", 20))
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash([Etat.graine, "trace_savoir", t["id"]])
+	var a0 := rng.randf() * TAU
+	for i in 16:
+		var p := centre + Vector2.from_angle(a0 + i * TAU / 8.0) * ecart * (1.0 + floorf(i / 8.0) * 0.6)
+		if monde.libre(p, 10.0):
+			monde.placer_objet(str(po["objet"]), p.round())
+			return
+	monde.placer_objet(str(po["objet"]), (centre + Vector2(ecart, 6)).round())
 
 
 func position_camp() -> float:
