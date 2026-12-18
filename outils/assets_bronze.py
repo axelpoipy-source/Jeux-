@@ -255,8 +255,8 @@ def _coins_arrondis(m, n, r):
 
 
 def panneau_laine():
-    """Panneau (32x32, 9 tranches à marges de 8 pixels) : laine sombre bordée d'une bande de bronze,
-    rivets aux coins. Le texte clair du jeu s'y lit comme sur le cuir sombre."""
+    """Petit panneau (32x32, marges de 8 pixels) : laine sombre bordée d'une bande de bronze,
+    rivets aux coins (non utilisé depuis les fenêtres de 96 pixels ; gardé pour un cartouche)."""
     n = 32
     t = Toile(n, n, 1)
     y, x = np.mgrid[0:n, 0:n]
@@ -437,13 +437,32 @@ def motif_soleil():
     return t
 
 
-def sac_laine():
-    """Panneau du sac (88x88, marges de 28 pixels) : laine teinte, bande de bronze rivetée, ourlet
-    de lin et quatre bossettes à spirale aux coins."""
-    n = 88
+def fenetre_laine():
+    """Fenêtre (96x96, marges de 28 pixels) : même habit que le sac, laine teinte bordée de bronze
+    riveté, ourlet de lin et bossettes à spirale aux coins."""
+    return sac_laine(96, 6)
+
+
+def bulle_laine():
+    """Infobulle (24x24, marges de 8) : laine sombre sertie d'un fil de bronze."""
+    n = 24
     t = Toile(n, n, 1)
     y, x = np.mgrid[0:n, 0:n]
-    tout = _coins_arrondis(np.ones((n, n), bool), n, 5)
+    tout = _coins_arrondis(np.ones((n, n), bool), n, 3)
+    d = erosions(tout, 8)
+    _laine(t, tout, x, y)
+    t.peindre(tout & (d < 2), "bronze_2")
+    t.peindre(tout & (d == 0 + 1) & ((x + y) < n), "bronze_4")
+    t.peindre(tout & (d == 0), "bronze_1")
+    return t
+
+
+def sac_laine(n=88, r_coin=5):
+    """Panneau du sac (88x88, marges de 28 pixels) : laine teinte, bande de bronze rivetée, ourlet
+    de lin et quatre bossettes à spirale aux coins."""
+    t = Toile(n, n, 1)
+    y, x = np.mgrid[0:n, 0:n]
+    tout = _coins_arrondis(np.ones((n, n), bool), n, r_coin)
     d = erosions(tout, 30)
     _laine(t, tout, x, y)
     bande = tout & (d >= 2) & (d < 8)
@@ -497,7 +516,8 @@ def cordon_laine():
 
 
 def interface():
-    ecrire(panneau_laine().image(), "ui/antiquite/panneau_laine.png")
+    ecrire(fenetre_laine().image(), "ui/antiquite/fenetre_laine.png")
+    ecrire(bulle_laine().image(), "ui/antiquite/bulle_laine.png")
     ecrire(bouton_bronze().image(), "ui/antiquite/bouton_bronze.png")
     ecrire(bouton_bronze(True).image(), "ui/antiquite/bouton_bronze_presse.png")
     ecrire(laine_fond().image(), "ui/antiquite/laine.png")

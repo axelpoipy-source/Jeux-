@@ -118,11 +118,13 @@ func _process(_delta: float) -> bool:
 	verifier(tech.age_atteint("antiquite") and tech.age_courant() == "antiquite", "l'Antiquité est atteinte")
 	verifier(_vus.has("age_atteint_antiquite"), "le passage d'âge est signalé")
 	verifier(_partie.hud._bandeau_age != null and is_instance_valid(_partie.hud._bandeau_age), "un bandeau célèbre l'âge du bronze")
-	verifier(donnees.habillage_textures.get("ui/cuir_panneau.png", "") == "ui/antiquite/panneau_laine.png",
-		"les panneaux de cuir deviennent de la laine")
+	verifier(_partie.hud._habillage().get("fenetre_panneau", "") == "ui/antiquite/fenetre_laine.png",
+		"les fenêtres de cuir deviennent de la laine")
+	verifier(donnees.habillage_textures.get("ui/sac_panneau.png", "") == "ui/antiquite/sac_laine.png",
+		"le sac devient un sac de laine")
 	verifier(donnees.texture("ui/atelier_peau.png") == donnees.texture("ui/antiquite/atelier_lin.png"),
 		"l'atelier se pose sur une toile de lin")
-	verifier(_partie.hud._habillage_arbre().get("arbre_medaillon", "") == "ui/antiquite/medaillon_bronze.png",
+	verifier(_partie.hud._habillage().get("arbre_medaillon", "") == "ui/antiquite/medaillon_bronze.png",
 		"l'arbre des savoirs prend ses médaillons de bronze")
 	# --- outils de bronze
 	verifier(_partie.combiner({"bronze": 2, "argile": 2, "bois": 1}, false).get("resultat", "") == "reussi"

@@ -2,13 +2,40 @@
   "note": "Notes de mises à jour montrées dans le petit onglet discret (rouleau de peau). La plus récente EN PREMIER. Une entrée par publication : id unique (date + lettre), date lisible, notes courtes pour un joueur (une phrase, sans jargon), chacune avec une icône (chemin sous assets/, 20x20 px fins conseillé). Marche à suivre : CLAUDE.md, section « Notes de mises à jour ».",
   "mises_a_jour": [
     {
-      "id": "2026-12-18j",
-      "date": "18 décembre, midi",
+      "id": "2026-12-18m",
+      "date": "18 décembre, après-midi",
       "notes": [
         {"icone": "ui/ressources/bronze.png", "texte": "L'âge du bronze s'ouvre : fonds cuivre et étain au four de fondeur, puis coule ta première hache."},
         {"icone": "ui/ressources/cassiterite.png", "texte": "Une fois le cuivre fondu, cherche très loin une falaise de granite : sa pierre noire est l'étain."},
         {"icone": "ui/ressources/pic_bronze.png", "texte": "Hache, pic et faucille de bronze : on abat, on mine et on moissonne bien plus vite."},
         {"icone": "ui/icone_arbre.png", "texte": "En entrant dans l'âge du bronze, toute l'interface passe au métal et au tissu teint."}
+      ]
+    },
+    {
+      "id": "2026-12-18l",
+      "date": "18 décembre, début d'après-midi",
+      "notes": [
+        {"icone": "ui/icone_menu.png", "texte": "Toutes les fenêtres sont habillées de cuir orné : cordelette tressée, disques d'os, titres soulignés d'une frise."},
+        {"icone": "ui/icone_arbre.png", "texte": "L'arbre des savoirs est peint sur une peau ornée et montre les ressources à apporter pour chaque recherche."},
+        {"icone": "ui/icone_livre.png", "texte": "Textes plus chauds et plus lisibles, boutons cousus, barres de défilement en lanière."}
+      ]
+    },
+    {
+      "id": "2026-12-18j",
+      "date": "18 décembre, midi",
+      "notes": [
+        {
+          "icone": "ui/icone_camp.png",
+          "texte": "Le jeu passe pour de bon en carte vue de dessus : tu explores le monde dans toutes les directions."
+        },
+        {
+          "icone": "ui/ressources/bois.png",
+          "texte": "L'ancienne vue de côté est retirée. Ta partie sur la carte continue là où tu l'as laissée."
+        },
+        {
+          "icone": "ui/ressources/radeau.png",
+          "texte": "Lacs, fleuves, mer, nomades, grottes et campements : tout ce qui a été ajouté ces derniers jours est là."
+        }
       ]
     },
     {

@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://b1vo2en1cnqjo"
-path="res://.godot/imported/panneau_laine.png-613fefe0b95ac555d41185431b6b97c7.ctex"
+uid="uid://dftf8klfyxolp"
+path="res://.godot/imported/fenetre_panneau.png-cd479fe76f17d6cecb2e777ce617436a.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/ui/antiquite/panneau_laine.png"
-dest_files=["res://.godot/imported/panneau_laine.png-613fefe0b95ac555d41185431b6b97c7.ctex"]
+source_file="res://assets/ui/fenetre_panneau.png"
+dest_files=["res://.godot/imported/fenetre_panneau.png-cd479fe76f17d6cecb2e777ce617436a.ctex"]
 
 [params]
 

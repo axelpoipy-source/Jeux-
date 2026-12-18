@@ -4,7 +4,7 @@ Contexte et conventions pour Claude Code. À lire en entier avant toute modifica
 
 ## 1. Le projet en bref
 
-- Jeu de gestion 2D pixel art, vue de côté, où une civilisation évolue de la préhistoire à l'ère futuriste.
+- Jeu de gestion 2D pixel art, carte vue de dessus (vue 3/4, façon Don't Starve ; décision d'Axel du 18/12, la vue de côté est retirée du jeu), où une civilisation évolue de la préhistoire à l'ère futuriste.
 - Moteur : Godot 4. Cibles : PC (Steam, itch.io), Android (Play Store), export navigateur pour les démos. Objectif : un jeu commercialisable.
 - Contrôles : tout se joue au pointeur (toucher ou souris : toucher un objet y envoie le personnage et déclenche l'action), le clavier est un raccourci sur PC. L'interface reste lisible sur un téléphone en paysage.
 - Temps réel avec pause. Survie exigeante : la colonie peut être anéantie, défaite façon roguelite (repartir de zéro).
@@ -55,7 +55,8 @@ tests/           # scripts de validation du seed et des données
 ## 5. Règles de monde et de génération
 
 - Tout ce qui est généré découle du seed. Aucun appel à l'aléatoire sans graine enregistrée : utiliser un RNG dérivé du seed, jamais `randf()` nu.
-- Le monde latéral est composé de segments de fonds assemblés aléatoirement avec liaisons cohérentes (bords compatibles ou brume masquant la jointure), par-dessus lesquels la bande de sol suit une carte de hauteur par biome : plat en plaine, ondulé sur 3 à 5 segments pour les collines, raide avec cols pour les montagnes.
+- Le monde est une carte vue de dessus, générée par morceaux autour du personnage (`scenes/carte.tscn`, `scripts/carte.gd`, `scripts/generateur_carte.gd`, réglages `data/carte/generation.json`) : terrains et biomes par bruits de température et d'humidité, rivières à gué, grands fleuves, lacs et mer, peuplement par biome.
+- L'ancien moteur latéral (`partie.tscn`, `monde.gd`, `generateur_monde.gd`, segments de fonds) n'est plus joué : `partie_carte.gd` hérite encore de `partie.gd`, et des tests s'en servent pour vérifier la logique commune (recettes, inventaire, savoirs). Ne plus y ajouter de contenu visible ; l'élaguer progressivement (voir `docs/dette.md`).
 - Le bruit de terrain utilise FastNoiseLite, paramétré par le seed.
 - Un script dans `tests/` valide chaque seed : accessibilité du gué, présence des lieux clés, respect des distances entre lieux clés.
 
@@ -67,6 +68,7 @@ tests/           # scripts de validation du seed et des données
 - Animations en trois niveaux de vie : statique, boucle légère (2-3 frames), animé à états déclenchés par le jeu (idle, marche, fuite, action).
 - Le monde réactif : chaque événement et chaque technologie maîtrisée laisse une trace persistante (prop ou tuile altérée avec durée de vie, fondu à l'effacement). Un seul système générique gère traces, props et fondus.
 - Les nouveaux assets passent la validation visuelle (grille stricte, palette de l'âge, fond transparent) avant intégration.
+- **Règle d'Axel (18/12) : toutes les fenêtres sont ornementées et agréables à lire et à regarder.** Aucune fenêtre nue ni contour noir sec. Une fenêtre passe par `Hud._ouvrir` (cadre de cuir orné du thème) et titre avec `_titre` (centré, frise) ; les textes passent par `_ligne` / `_encre` pour que l'habillage puisse corriger une teinte peu lisible. Une fenêtre à part (atelier, arbre, livre, sac) a son propre habillage, aussi orné. L'habillage change à chaque âge : il est déclaré dans `data/technologies/branches.json`, `ages[].interface` (fenêtres : `outils/assets_fenetres.py` ; arbre : `outils/assets_arbre.py`). Vérifier par `tests/capture_fenetres.gd` (captures de toutes les fenêtres) avant de livrer.
 
 ## 7. Interdits
 
