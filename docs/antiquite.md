@@ -14,6 +14,10 @@ Suite du « Pont vers l'Antiquité » (`docs/arbre-prehistoire.md`). Ordre réel
 | `roue` | Roue (Ljubljana) | 5 150 | Âge du bronze | bronze | arbre abattu, hache de bronze coulée | tailler 2 roues ; bâtir une charrette | charrette (+2 bois par jour) ; tour de potier (2 pots par fournée) |
 | `irrigation` | Irrigation (Sumer) | 5 000 | Âge du bronze | agriculture, bronze | récolte, champ semé | creuser un canal ; récolter 3 fois | champs à récolte doublée |
 | `commerce_etain` | Commerce de l'étain | 4 500 | Âge du bronze | roue, écriture | marchands rencontrés | 3 échanges ; bâtir un comptoir | échanges avec les caravanes ; comptoir au camp |
+| `voile` | Voile (Égypte, Mésopotamie) | 5 200 | Âge du bronze | pirogue, tissage, bronze | bord de mer ou de lac | tisser une voile | voile au sac : on navigue 1,7 fois plus vite (`navigation.voile`) |
+| `orfevrerie` | Orfèvrerie (Varna, Ur) | 4 600 | Âge du bronze | bronze, parure | pépite d'or extraite (falaise de quartz aurifère, rare) | marteler un torque | bijoux d'or, très prisés des marchands |
+| `verre` | Verre (Mésopotamie) | 4 500 | Âge du bronze | bronze, poterie | sable ramassé | fondre 2 fois des perles au four | perles de verre (four de fondeur), monnaie d'échange |
+| `monnaie` | Monnaie (Lydie) | 2 650 | Âge du fer | orfèvrerie, commerce de l'étain | échange conclu | frapper des pièces ; payer en pièces | pièces : les marchands et le comptoir les acceptent |
 | `fer` | Fer (Hittites, Levant) | 3 200 | **Âge du fer** | bronze | hématite extraite | bas fourneau ; loupe de fer ; hache de fer | outils de fer ; bandeau « L'âge du fer » |
 
 L'âge du fer est une nouvelle époque (`branches.json` « epoques ») : le fer ne s'apprend qu'une fois la moitié
@@ -54,10 +58,10 @@ l'examiner.
 
 PixelLab (`outils/pixellab/antiquite_pl.py`, 3 appels « pro » à plusieurs candidats, 170 générations) puis
 `outils/assets_antiquite.py` : couleurs ramenées à la palette de l'âge + une famille PixelLab de 64 teintes
-(`data/palettes/antiquite_pixellab.json`, aucune proche du feu), bâtiments trop grands réduits. Falaise
-d'hématite et icônes 20 x 20 dessinées en pixels dans le même outil. Le four de fondeur est redessiné.
+(`data/palettes/antiquite_pixellab.json`, aucune proche du feu), bâtiments trop grands réduits. Falaises
+d'hématite et d'or (quartz veiné), icônes 20 x 20 et ressources au sol de la voile, du verre, de l'or et des pièces 20 x 20 dessinées en pixels dans le même outil. Le four de fondeur est redessiné.
 
 ## À venir (ordre réel)
 
-Voile (vers 5 000 ans), verre (4 500), orfèvrerie de l'or et de l'argent, monnaie (Lydie, 2 600 ans),
+Argent (coupellation), navire à voile visible sur l'eau, puis
 mathématiques et astronomie grecques, aqueducs et béton romains. Commerce par la mer (pirogue → navire à voile).

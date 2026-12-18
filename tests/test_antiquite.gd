@@ -213,6 +213,55 @@ func _process(_delta: float) -> bool:
 	etat.equiper("pic_fer")
 	verifier(load("res://scripts/minage.gd").outil().get("ressource", "") == "pic_fer", "le pic de fer est le meilleur outil de mineur")
 
+	# --- voile, verre, orfèvrerie, monnaie (Âge du bronze, dans l'ordre réel)
+	etat.signaler("bord_mer")
+	verifier(tech.etat("voile") == "eclairee", "la mer éclaire la voile (pirogue, tissage et bronze maîtrisés)")
+	verifier(tech.commencer("voile"), "la voile s'apprend")
+	etat.ajouter({"fibres": 6, "cordelette": 2, "bois": 2})
+	_partie.combiner({"fibres": 6, "cordelette": 2, "bois": 2}, true)
+	verifier(etat.quantite("voile") == 1 and _vus.has("voile_tissee"), "tisser une voile")
+	var pe: Vector2 = Vector2.ZERO
+	var trouve := false
+	for yy in range(-60, 61, 2):
+		for xx in range(-60, 61, 2):
+			var q: Vector2 = depart + Vector2(xx, yy) * float(k.case_u)
+			if k.eau_a(q) == 1 or k.eau_a(q) == 2:
+				pe = q
+				trouve = true
+				break
+		if trouve:
+			break
+	if trouve:
+		var avec: float = k.vitesse_a(pe)
+		verifier(avec > 1.2, "la voile pousse l'embarcation (vitesse %.2f)" % avec)
+	etat.signaler("sable_ramasse")
+	verifier(tech.etat("verre") == "eclairee", "le sable éclaire le verre")
+	etat.ajouter(donnees.technologies_par_id["verre"]["apprentissage"].get("cout", {}))
+	verifier(tech.commencer("verre"), "le verre s'apprend")
+	var four2: Node = _poste("four_fondeur", depart + Vector2(100, 60))
+	for rid in ["cuivre", "cassiterite", "malachite"]:
+		etat.ajouter({rid: -etat.quantite(rid)})
+	etat.ajouter({"sable": 3, "bois": 4})
+	four2.agir(mid)
+	verifier(etat.quantite("perles_verre") == 2 and _vus.has("perles_fondues"), "le four fond le sable en perles de verre")
+	etat.signaler("extrait_or")
+	verifier(tech.etat("orfevrerie") == "eclairee", "une pépite d'or éclaire l'orfèvrerie")
+	etat.ajouter(donnees.technologies_par_id["orfevrerie"]["apprentissage"].get("cout", {}))
+	verifier(tech.commencer("orfevrerie"), "l'orfèvrerie s'apprend")
+	etat.ajouter({"pepite_or": 3})
+	_partie.combiner({"pepite_or": 2}, true)
+	verifier(etat.quantite("bijou_or") == 1, "marteler un torque d'or")
+	_maitriser(tech, "orfevrerie")
+	etat.signaler("echange_conclu")
+	verifier(tech.etat("monnaie") == "eclairee", "les échanges éclairent la monnaie (orfèvrerie et commerce maîtrisés)")
+	etat.ajouter(donnees.technologies_par_id["monnaie"]["apprentissage"].get("cout", {}))
+	verifier(tech.commencer("monnaie"), "la monnaie s'apprend")
+	etat.ajouter({"bronze": 1})
+	_partie.combiner({"pepite_or": 1, "bronze": 1}, true)
+	verifier(etat.quantite("pieces") == 6, "frapper des pièces")
+	_maitriser(tech, "monnaie")
+	verifier(car.offres().any(func(t): return t["entree"].has("pieces")), "les marchands acceptent les pièces")
+
 	# --- sauvegarde : la trace reste
 	_partie.sauvegarder()
 	_partie.charger()

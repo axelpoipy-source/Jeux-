@@ -101,6 +101,84 @@
                 "maitrisee"
               ]
             }
+          },
+          {
+            "entree": {
+              "perles_verre": 3
+            },
+            "sortie": {
+              "cassiterite": 2
+            },
+            "evenement": "echange_conclu",
+            "requiert": {
+              "technologie": "commerce_etain",
+              "etats": [
+                "en_apprentissage",
+                "maitrisee"
+              ]
+            }
+          },
+          {
+            "entree": {
+              "bijou_or": 1
+            },
+            "sortie": {
+              "cassiterite": 3,
+              "cuivre": 2
+            },
+            "evenement": "echange_conclu",
+            "requiert": {
+              "technologie": "commerce_etain",
+              "etats": [
+                "en_apprentissage",
+                "maitrisee"
+              ]
+            }
+          },
+          {
+            "entree": {
+              "pieces": 2
+            },
+            "sortie": {
+              "cassiterite": 2
+            },
+            "evenement": "paye_en_pieces",
+            "requiert": {
+              "technologie": "monnaie",
+              "etats": [
+                "maitrisee"
+              ]
+            }
+          },
+          {
+            "entree": {
+              "pieces": 2
+            },
+            "sortie": {
+              "cuivre": 2
+            },
+            "evenement": "paye_en_pieces",
+            "requiert": {
+              "technologie": "monnaie",
+              "etats": [
+                "maitrisee"
+              ]
+            }
+          },
+          {
+            "entree": {
+              "pieces": 3
+            },
+            "sortie": {
+              "fer": 1
+            },
+            "evenement": "paye_en_pieces",
+            "requiert": {
+              "technologie": "monnaie",
+              "etats": [
+                "maitrisee"
+              ]
+            }
           }
         ],
         "note": "Les marchands échangent l'étain et le cuivre contre des peaux, du cuir, des pots et de la viande séchée. Le joueur choisit son offre dans une fenêtre (« choix », Hud.ouvrir_echange) ; un villageois prend la première possible. Avant le savoir du commerce, la rencontre l'éclaire (sans_savoir).",
@@ -205,6 +283,84 @@
               "technologie": "commerce_etain",
               "etats": [
                 "en_apprentissage",
+                "maitrisee"
+              ]
+            }
+          },
+          {
+            "entree": {
+              "perles_verre": 3
+            },
+            "sortie": {
+              "cassiterite": 2
+            },
+            "evenement": "echange_conclu",
+            "requiert": {
+              "technologie": "commerce_etain",
+              "etats": [
+                "en_apprentissage",
+                "maitrisee"
+              ]
+            }
+          },
+          {
+            "entree": {
+              "bijou_or": 1
+            },
+            "sortie": {
+              "cassiterite": 3,
+              "cuivre": 2
+            },
+            "evenement": "echange_conclu",
+            "requiert": {
+              "technologie": "commerce_etain",
+              "etats": [
+                "en_apprentissage",
+                "maitrisee"
+              ]
+            }
+          },
+          {
+            "entree": {
+              "pieces": 2
+            },
+            "sortie": {
+              "cassiterite": 2
+            },
+            "evenement": "paye_en_pieces",
+            "requiert": {
+              "technologie": "monnaie",
+              "etats": [
+                "maitrisee"
+              ]
+            }
+          },
+          {
+            "entree": {
+              "pieces": 2
+            },
+            "sortie": {
+              "cuivre": 2
+            },
+            "evenement": "paye_en_pieces",
+            "requiert": {
+              "technologie": "monnaie",
+              "etats": [
+                "maitrisee"
+              ]
+            }
+          },
+          {
+            "entree": {
+              "pieces": 3
+            },
+            "sortie": {
+              "fer": 1
+            },
+            "evenement": "paye_en_pieces",
+            "requiert": {
+              "technologie": "monnaie",
+              "etats": [
                 "maitrisee"
               ]
             }
@@ -315,6 +471,84 @@
                 "maitrisee"
               ]
             }
+          },
+          {
+            "entree": {
+              "perles_verre": 3
+            },
+            "sortie": {
+              "cassiterite": 2
+            },
+            "evenement": "echange_conclu",
+            "requiert": {
+              "technologie": "commerce_etain",
+              "etats": [
+                "en_apprentissage",
+                "maitrisee"
+              ]
+            }
+          },
+          {
+            "entree": {
+              "bijou_or": 1
+            },
+            "sortie": {
+              "cassiterite": 3,
+              "cuivre": 2
+            },
+            "evenement": "echange_conclu",
+            "requiert": {
+              "technologie": "commerce_etain",
+              "etats": [
+                "en_apprentissage",
+                "maitrisee"
+              ]
+            }
+          },
+          {
+            "entree": {
+              "pieces": 2
+            },
+            "sortie": {
+              "cassiterite": 2
+            },
+            "evenement": "paye_en_pieces",
+            "requiert": {
+              "technologie": "monnaie",
+              "etats": [
+                "maitrisee"
+              ]
+            }
+          },
+          {
+            "entree": {
+              "pieces": 2
+            },
+            "sortie": {
+              "cuivre": 2
+            },
+            "evenement": "paye_en_pieces",
+            "requiert": {
+              "technologie": "monnaie",
+              "etats": [
+                "maitrisee"
+              ]
+            }
+          },
+          {
+            "entree": {
+              "pieces": 3
+            },
+            "sortie": {
+              "fer": 1
+            },
+            "evenement": "paye_en_pieces",
+            "requiert": {
+              "technologie": "monnaie",
+              "etats": [
+                "maitrisee"
+              ]
+            }
           }
         ],
         "note": "Les marchands échangent l'étain et le cuivre contre des peaux, du cuir, des pots et de la viande séchée. Le joueur choisit son offre dans une fenêtre (« choix », Hud.ouvrir_echange) ; un villageois prend la première possible. Avant le savoir du commerce, la rencontre l'éclaire (sans_savoir).",
@@ -409,6 +643,84 @@
               "technologie": "commerce_etain",
               "etats": [
                 "en_apprentissage",
+                "maitrisee"
+              ]
+            }
+          },
+          {
+            "entree": {
+              "perles_verre": 3
+            },
+            "sortie": {
+              "cassiterite": 2
+            },
+            "evenement": "echange_conclu",
+            "requiert": {
+              "technologie": "commerce_etain",
+              "etats": [
+                "en_apprentissage",
+                "maitrisee"
+              ]
+            }
+          },
+          {
+            "entree": {
+              "bijou_or": 1
+            },
+            "sortie": {
+              "cassiterite": 3,
+              "cuivre": 2
+            },
+            "evenement": "echange_conclu",
+            "requiert": {
+              "technologie": "commerce_etain",
+              "etats": [
+                "en_apprentissage",
+                "maitrisee"
+              ]
+            }
+          },
+          {
+            "entree": {
+              "pieces": 2
+            },
+            "sortie": {
+              "cassiterite": 2
+            },
+            "evenement": "paye_en_pieces",
+            "requiert": {
+              "technologie": "monnaie",
+              "etats": [
+                "maitrisee"
+              ]
+            }
+          },
+          {
+            "entree": {
+              "pieces": 2
+            },
+            "sortie": {
+              "cuivre": 2
+            },
+            "evenement": "paye_en_pieces",
+            "requiert": {
+              "technologie": "monnaie",
+              "etats": [
+                "maitrisee"
+              ]
+            }
+          },
+          {
+            "entree": {
+              "pieces": 3
+            },
+            "sortie": {
+              "fer": 1
+            },
+            "evenement": "paye_en_pieces",
+            "requiert": {
+              "technologie": "monnaie",
+              "etats": [
                 "maitrisee"
               ]
             }
@@ -510,6 +822,84 @@
                 "maitrisee"
               ]
             }
+          },
+          {
+            "entree": {
+              "perles_verre": 3
+            },
+            "sortie": {
+              "cassiterite": 2
+            },
+            "evenement": "echange_conclu",
+            "requiert": {
+              "technologie": "commerce_etain",
+              "etats": [
+                "en_apprentissage",
+                "maitrisee"
+              ]
+            }
+          },
+          {
+            "entree": {
+              "bijou_or": 1
+            },
+            "sortie": {
+              "cassiterite": 3,
+              "cuivre": 2
+            },
+            "evenement": "echange_conclu",
+            "requiert": {
+              "technologie": "commerce_etain",
+              "etats": [
+                "en_apprentissage",
+                "maitrisee"
+              ]
+            }
+          },
+          {
+            "entree": {
+              "pieces": 2
+            },
+            "sortie": {
+              "cassiterite": 2
+            },
+            "evenement": "paye_en_pieces",
+            "requiert": {
+              "technologie": "monnaie",
+              "etats": [
+                "maitrisee"
+              ]
+            }
+          },
+          {
+            "entree": {
+              "pieces": 2
+            },
+            "sortie": {
+              "cuivre": 2
+            },
+            "evenement": "paye_en_pieces",
+            "requiert": {
+              "technologie": "monnaie",
+              "etats": [
+                "maitrisee"
+              ]
+            }
+          },
+          {
+            "entree": {
+              "pieces": 3
+            },
+            "sortie": {
+              "fer": 1
+            },
+            "evenement": "paye_en_pieces",
+            "requiert": {
+              "technologie": "monnaie",
+              "etats": [
+                "maitrisee"
+              ]
+            }
           }
         ],
         "note": "Les marchands échangent l'étain et le cuivre contre des peaux, du cuir, des pots et de la viande séchée. Le joueur choisit son offre dans une fenêtre (« choix », Hud.ouvrir_echange) ; un villageois prend la première possible. Avant le savoir du commerce, la rencontre l'éclaire (sans_savoir).",
@@ -560,6 +950,36 @@
               "cuivre": 1
             },
             "evenement": "echange_conclu"
+          },
+          {
+            "entree": {
+              "pieces": 2
+            },
+            "sortie": {
+              "cassiterite": 1
+            },
+            "evenement": "paye_en_pieces",
+            "requiert": {
+              "technologie": "monnaie",
+              "etats": [
+                "maitrisee"
+              ]
+            }
+          },
+          {
+            "entree": {
+              "pieces": 2
+            },
+            "sortie": {
+              "cuivre": 1
+            },
+            "evenement": "paye_en_pieces",
+            "requiert": {
+              "technologie": "monnaie",
+              "etats": [
+                "maitrisee"
+              ]
+            }
           }
         ],
         "note": "Les marchands passent désormais par le camp : on échange sans voyager, à un moins bon prix qu'auprès des caravanes.",
@@ -768,6 +1188,65 @@
         "trace": "front_taille"
       },
       "commentaire": "Filon de fer de l'âge du fer : grès ferrugineux à rognons d'hématite. Le minerai de fer est bien plus commun que l'étain (falaises plus nombreuses), mais on ne le reconnaît qu'une fois le bronze maîtrisé."
+    },
+    {
+      "id": "flanc_or",
+      "nom": "falaise de quartz",
+      "plan": "jeu",
+      "sprite": {
+        "feuille": "sprites/roches/flanc_or.png",
+        "cadre": [
+          56,
+          52
+        ],
+        "animations": {
+          "sterile": {
+            "ligne": 0,
+            "frames": 4,
+            "fps": 1
+          },
+          "or_pauvre": {
+            "ligne": 1,
+            "frames": 4,
+            "fps": 1
+          },
+          "or_riche": {
+            "ligne": 2,
+            "frames": 4,
+            "fps": 1
+          }
+        }
+      },
+      "action": "miner",
+      "libelle_action": "Attaquer la falaise",
+      "duree_usage": 4.0,
+      "portee_action_px": 36,
+      "evenement": "roche_minee",
+      "minage": {
+        "pierre_par_coup": 3,
+        "minerai_par_coup": 2,
+        "gisements": [
+          {
+            "minerai": "or",
+            "chance": 1.0,
+            "teneur": [
+              0.2,
+              0.5
+            ],
+            "apparait_si": {
+              "technologie": "bronze",
+              "etats": [
+                "maitrisee"
+              ]
+            }
+          }
+        ]
+      },
+      "epuisement": {
+        "apres_usages": 6,
+        "trace": "front_taille"
+      },
+      "commentaire": "Filon d'or natif dans le quartz (orfèvrerie). Rare, en montagne ; on ne le remarque qu'une fois le bronze maîtrisé."
     }
   ]
 }

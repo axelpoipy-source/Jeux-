@@ -521,8 +521,14 @@ func biome_a(p: Vector2) -> String:
 
 ## Facteur de vitesse du terrain sous p (marais, neige, gué… ralentissent).
 func vitesse_a(p: Vector2) -> float:
-	if eau_a(p) == 3:
+	var e := eau_a(p)
+	if e == 3:
 		return float(Donnees.carte.get("gue_vitesse", 0.5))
+	# une voile au sac pousse l'embarcation (navigation.voile)
+	var vo: Dictionary = Donnees.carte.get("navigation", {}).get("voile", {})
+	if (e == 1 or e == 2) and not vo.is_empty() and Etat.quantite(str(vo.get("ressource", ""))) > 0:
+		var t0: int = sommet(roundi(p.x / case_u), roundi(p.y / case_u))[0]
+		return float(gen.terrains[t0].get("vitesse", 1.0)) * float(vo.get("facteur", 1.0))
 	var t: int = sommet(roundi(p.x / case_u), roundi(p.y / case_u))[0]
 	return float(gen.terrains[t].get("vitesse", 1.0)) * allure_du_temps(biome_a(p))
 

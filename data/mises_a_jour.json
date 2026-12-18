@@ -6,9 +6,10 @@
       "date": "18 décembre, soir",
       "notes": [
         {"icone": "ui/ressources/cassiterite.png", "texte": "Après le bronze, des marchands d'étain parcourent la carte avec leurs ânes : apprends à commercer avec eux."},
+        {"icone": "ui/ressources/pieces.png", "texte": "Choisis ton échange avec les marchands, puis paie-les en pièces d'or que tu frappes toi-même."},
         {"icone": "ui/ressources/fer.png", "texte": "Nouvel âge : trouve les falaises rouges d'hématite, bâtis un bas fourneau et forge le fer."},
         {"icone": "ui/ressources/roue.png", "texte": "Roue, écriture, irrigation : une charrette ramène du bois, on grave l'argile, les champs donnent double."},
-        {"icone": "ui/ressources/bronze.png", "texte": "Ton premier bronze laisse ses scories et ses moules brisés au pied du four, pour toujours."}
+        {"icone": "ui/ressources/voile.png", "texte": "Tisse une voile pour filer sur l'eau, fonds le sable en perles de verre, martèle l'or des falaises de quartz."}
       ]
     },
     {

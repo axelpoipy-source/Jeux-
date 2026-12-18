@@ -81,6 +81,11 @@
       "ressource": "hematite",
       "message_perdu": "Les rognons d'hématite sont trop petits : ils partent avec les gravats rouges.",
       "procedes": []
+    },
+    "or": {
+      "ressource": "pepite_or",
+      "message_perdu": "Les paillettes d'or sont trop fines : elles partent avec les éclats de quartz.",
+      "procedes": []
     }
   },
   "evenements": [
