@@ -1,0 +1,65 @@
+extends SceneTree
+## Capture de chaque fenêtre du jeu (vue de dessus), pour la validation visuelle.
+## Usage (avec un affichage, ex. xvfb-run) :
+##   godot --path . -s tests/capture_fenetres.gd -- dossier_sortie [largeur] [hauteur] [fenêtres…]
+## Sans liste, capture : sac camp livre fabriquer arbre savoir fiche menu aide commandes maj
+## tutoriel defaite. Écrit dossier_sortie/<fenêtre>.png.
+
+const TOUTES := ["sac", "camp", "livre", "fabriquer", "arbre", "savoir", "fiche", "menu", "aide",
+	"commandes", "maj", "tutoriel", "defaite"]
+
+var _partie: Node
+var _n := 0
+var _args: PackedStringArray
+var _liste: Array = []
+var _i := 0
+
+
+func _initialize() -> void:
+	_args = OS.get_cmdline_user_args()
+	if _args.size() > 2:
+		DisplayServer.window_set_size(Vector2i(int(_args[1]), int(_args[2])))
+	_liste = Array(_args.slice(3)) if _args.size() > 3 else TOUTES.duplicate()
+	root.get_node("Etat").FICHIER_SAUVEGARDE = "user://sauvegarde_capture_fenetres.json"
+	root.get_node("Etat").effacer_sauvegarde()
+	_partie = load("res://scenes/carte.tscn").instantiate()
+	root.add_child(_partie)
+
+
+func _ouvrir(nom: String) -> void:
+	var hud = _partie.hud
+	hud.fermer_panneau()
+	match nom:
+		"savoir":
+			hud._ouvrir("savoir", "vannerie")
+		"fiche":
+			hud.ouvrir_fiche("taille_silex")
+		"defaite":
+			hud._ouvrir("defaite", "soif")
+		"tutoriel":
+			hud._ouvrir("tutoriel", 0)
+		_:
+			hud.basculer(nom)
+
+
+func _process(_delta: float) -> bool:
+	_n += 1
+	if _n == 3:
+		_partie.nouvelle_partie(7)
+	if _n == 6:
+		var t = root.get_node("Technologies")
+		for id in ["taille_silex", "maitrise_feu", "travail_peaux", "cordes_fibres", "emmanchement", "abri_branches"]:
+			t.etats[id]["etat"] = "maitrisee"
+		for id in ["vannerie", "peche", "aiguille_os"]:
+			t.etats[id]["etat"] = "eclairee"
+		var e = root.get_node("Etat")
+		e.ajouter({"bois": 3, "silex": 2, "fibres": 2, "baies": 4})
+	if _n >= 10 and (_n - 10) % 30 == 0:
+		if _i > 0:
+			var img := root.get_texture().get_image()
+			img.save_png("%s/%s.png" % [_args[0] if _args.size() > 0 else "user://", _liste[_i - 1]])
+		if _i >= _liste.size():
+			return true
+		_ouvrir(_liste[_i])
+		_i += 1
+	return false
