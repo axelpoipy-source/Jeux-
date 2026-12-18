@@ -382,8 +382,17 @@ func toucher_monde(point: Vector2) -> bool:
 			return false
 	if humain == null or humain.occupe():
 		return false
-	# demande d'Axel : plus de déplacement au clic (clavier sur PC, manette à l'écran sur téléphone)
+	# demande d'Axel : plus de déplacement au clic (clavier sur PC, manette à l'écran sur téléphone) ;
+	# toucher un objet tout proche agit dessus, sans traverser la carte pour l'atteindre
 	if not bool(Donnees.toucher.get("deplacement_au_clic", false)):
+		var proche = monde.objet_sous(point)
+		if proche and is_instance_valid(proche) and humain.position.distance_to(proche.position) \
+				<= humain.portee * float(Donnees.toucher.get("portee_clic", 3.0)):
+			hud.marquer_cible(proche)
+			if proche.has_method("verifier") and not proche.verifier().get("ok", true):
+				Etat.dire(str(proche.verifier().get("raison", "")))
+			else:
+				humain.aller_agir(proche, false)
 		return false
 	var courir := _double_appui(point)
 	var o = monde.objet_sous(point)

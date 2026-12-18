@@ -947,10 +947,10 @@ func depuis_dict(d: Dictionary) -> void:
 
 ## Tout ce qui marche (membres de la tribu, nomades, bêtes au sol) s'enfonce jusqu'aux genoux
 ## quand il passe une rivière à gué (scripts/dans_l_eau.gd).
-func _pieds_dans_l_eau(n: Node) -> void:
+func _pieds_dans_l_eau(n) -> void:   # non typé : le nœud a pu être détruit avant l'appel différé
 	if not is_instance_valid(n) or not ("sprite" in n) or n.has_node("DansLEau"):
 		return
-	var marche := "membre_id" in n
+	var marche: bool = "membre_id" in n
 	if "def" in n:
 		var c: Dictionary = n.def.get("comportement", {})
 		marche = not c.is_empty() and not c.has("voler")

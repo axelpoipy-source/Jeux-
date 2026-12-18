@@ -1,0 +1,77 @@
+{
+ "lots": [
+  {
+   "taille": 84,
+   "cles": [
+    "tas_bois",
+    "foyer_pierres",
+    "cadre_tanner",
+    "aire_taille",
+    "sechoir",
+    "fosse_reserve",
+    "paroi_peinte",
+    "tumulus",
+    "nasse",
+    "fumoir",
+    "four_potier",
+    "puits",
+    "metier_tisser",
+    "four_fondeur",
+    "chantier",
+    "grenier"
+   ],
+   "objet": "748795d5-356e-4484-ae75-fd2cd46cfc04",
+   "crees": [
+    "309f193b-c0a4-42ed-971d-dbb9332bd6ff",
+    "3100171c-e7fa-4772-bb27-3c0f91a9d8c8",
+    "7a629a76-0c74-4e48-a2d9-c7904233b711",
+    "19a73761-a0fa-4aa3-8327-1a4969b8ccfd",
+    "b47eeee7-de55-43a4-8eae-5803e45618d5",
+    "d1e0ae63-87b5-4199-bc25-4cad72534b6c",
+    "b86c2f30-ebac-4421-a87f-6550c53d6231",
+    "5fdf6cff-39b0-46e0-a09b-ea64430c6f1e",
+    "f648054f-49b2-457c-86fc-08cf184b6818",
+    "363919f6-5dcb-4c56-b59c-c43a7df7b9d5",
+    "48cb4f6f-398c-407a-8f68-7e7e46fd372f",
+    "bba027f0-39d5-481a-a22d-1154c0abf7a9",
+    "4aa49ee4-fb5f-4d09-a598-0ac69b4248f0",
+    "f2791b40-6d9c-4edb-a379-74a8a69823b0",
+    "d8fbdf55-f865-4320-995c-2ec2b27b42f1",
+    "845dfead-ed20-4b44-81b8-8f493f506fee"
+   ],
+   "fini": true
+  },
+  {
+   "taille": 168,
+   "cles": [
+    "hutte_herbes",
+    "hutte_mammouth",
+    "champ",
+    "enclos"
+   ],
+   "objet": "d65b51c5-5940-4867-a8d6-b9f26179a5a2",
+   "crees": [
+    "31594722-83af-4bd0-a1d4-aa37f6af8db5",
+    "d92db86b-3dcc-499f-bdad-11097dd2c6dd",
+    "e452a43c-9e19-4f7f-bce2-1367241c7b9e",
+    "4be39821-c186-46a3-aa74-8d05a37eeeca"
+   ],
+   "fini": true
+  },
+  {
+   "taille": 168,
+   "cles": [
+    "palissade",
+    "menhir"
+   ],
+   "objet": "2bea8990-0219-4245-acb7-ea6958e71718",
+   "crees": [
+    "7fe6e0d6-e57d-4449-ab40-10160b61da5c",
+    "22ca0b74-7312-4684-8ff9-866978528a20",
+    "a9751340-d44b-4dcb-bea9-9cfca068a898",
+    "adca9cdf-ae1f-4cb0-9990-e38fd470272a"
+   ],
+   "fini": true
+  }
+ ]
+}
