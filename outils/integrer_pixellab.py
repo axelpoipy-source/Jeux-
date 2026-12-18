@@ -221,6 +221,10 @@ def feuille(chemin, d):
     if chemin == "sprites/humain.png":
         import anim_lancer  # ligne « lancer » retouchée à la main à partir de « chasser »
         anim_lancer.main(os.path.join(ASSETS, chemin))
+        import anim_minage  # gestes de minage selon l'outil (pic de pierre, pic en bois de cerf)
+        anim_minage.main(os.path.join(ASSETS, chemin))
+        import anim_pagaie  # à genoux sur le radeau, la pagaie en main (ligne « ramer »)
+        anim_pagaie.main()
 
 
 def arbre(chemin, d):

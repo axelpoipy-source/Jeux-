@@ -6,21 +6,24 @@
       "rendement_pierre": 0.9,
       "rendement_minerai": 0.9,
       "teneur_min": 0.12,
-      "duree": 1.0
+      "duree": 1.0,
+      "anim": "miner_pic_andouiller"
     },
     {
       "ressource": "pic_pierre",
       "rendement_pierre": 0.7,
       "rendement_minerai": 0.7,
       "teneur_min": 0.3,
-      "duree": 1.25
+      "duree": 1.25,
+      "anim": "miner_pic_pierre"
     },
     {
       "ressource": "percuteur",
       "rendement_pierre": 0.45,
       "rendement_minerai": 0.45,
       "teneur_min": 0.5,
-      "duree": 1.6
+      "duree": 1.6,
+      "anim": "miner_percuteur"
     }
   ],
   "message_sans_outil": "La roche ne cède pas à mains nues. Il faudrait frapper avec une pierre plus dure.",
@@ -118,5 +121,6 @@
         "rarete": "Rare : le cuivre ne forme qu'environ 0,006 % de la croûte (près de mille fois moins que le fer) et ses minerais affleurent dans quelques districts (Timna, Chypre, Balkans). Le jeu garantit un seul filon riche loin du départ (flanc_cuivre) ; ailleurs il est exceptionnel."
       }
     }
-  }
+  },
+  "note_anim": "« anim » : geste du personnage avec cet outil (ligne de sa feuille, data/objets/prehistoire.json personnage) : le galet percuteur frappe accroupi, les pics se manient à deux mains (outils/anim_minage.py)."
 }

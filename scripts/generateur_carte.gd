@@ -267,6 +267,7 @@ func _peupler(cx: int, cy: int, i0: int, j0: int, cote: int, ter: PackedByteArra
 	_betes_posees.clear()
 	for g in conf.get("rencontres", {}).get("groupes", []):
 		_placer_rencontre(g, cx, cy, i0, j0, cote, eau, biomes, res)
+	_peupler_eaux(cx, cy, i0, j0, cote, eau, biomes, rng, res)
 	# éclats de lumière sur l'eau
 	var pe := int(conf.get("reflets", {}).get("par_cases", 10))
 	for dj in n:
@@ -344,6 +345,31 @@ func _placer_betes(id: String, p: Vector2, rng: RandomNumberGenerator, deja: Arr
 				"biome": biome, "troupeau": cle_t})
 			break
 	return res
+
+
+# ------------------------------------------------------------------ poissons
+## Poissons dans l'eau du morceau, espèces selon le milieu (rivière, lac, marais, mer : listes de
+## data/monde/generation.json « poissons », partagées avec la vue de côté).
+func _peupler_eaux(cx: int, cy: int, i0: int, j0: int, cote: int, eau: PackedByteArray, biomes: Array,
+		rng: RandomNumberGenerator, res: Array) -> void:
+	var conf_p: Dictionary = conf.get("poissons", {})
+	var par := int(conf_p.get("par_cases", 30))
+	var milieux: Dictionary = conf_p.get("milieux", {})
+	var especes: Dictionary = Donnees.generation.get("poissons", {})
+	var n := n_morceau
+	for dj in n:
+		for di in n:
+			var k := (1 + dj) * cote + (1 + di)
+			if eau[k] == 0 or rng.randi() % par != 0:
+				continue
+			var milieu: String = milieux.get(str(eau[k]), "")
+			if eau[k] == 1 and biomes[k] == conf_p.get("marais_si_biome", "marais"):
+				milieu = "marais"
+			var liste: Array = especes.get(milieu, {}).get("especes", [])
+			if liste.is_empty():
+				continue
+			res.append({"id": _tirer(rng, liste), "pos": Vector2((i0 + 1 + di) * case_u + case_u * 0.5,
+				(j0 + 1 + dj) * case_u + case_u * 0.5), "cle": "%d:%d:p%d" % [cx, cy, k]})
 
 
 # ------------------------------------------------------------------ rencontres rares

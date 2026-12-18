@@ -231,7 +231,8 @@
           "baies",
           "fruits",
           "noix",
-          "champignons"
+          "champignons",
+          "legumes"
         ]
       },
       "action": "examiner",
@@ -466,7 +467,8 @@
           {
             "entree": {},
             "sortie": {
-              "cereales": 2
+              "ble_amidonnier": 1,
+              "orge": 1
             },
             "evenement": "cereales_cultivees"
           }
@@ -504,6 +506,7 @@
       "camp": {
         "conserve": [
           "cereales",
+          "legumineuses",
           "noix",
           "fruits",
           "baies"

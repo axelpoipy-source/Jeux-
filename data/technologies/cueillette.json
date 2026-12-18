@@ -1,0 +1,46 @@
+{
+  "note": "Savoirs de la cueillette et des cultures (demande d'Axel du 18/12), datés dans l'ordre réel.",
+  "technologies": [
+    {
+      "id": "legumineuses",
+      "nom": "Culture des légumineuses",
+      "age": "prehistoire",
+      "branche": "agriculture",
+      "etats": [
+        "cachee",
+        "eclairee",
+        "en_apprentissage",
+        "maitrisee"
+      ],
+      "eclairee_par": [
+        "legumineuses_cueillies"
+      ],
+      "message_eclairement": "Ces petites graines de gousses tiennent au corps. Pourquoi ne pas les semer à côté du blé ?",
+      "prerequis": [
+        "agriculture"
+      ],
+      "apprentissage": {
+        "cout": {
+          "legumineuses": 4
+        },
+        "temps_chercheur": 100,
+        "objectifs": [
+          {
+            "id": "champ_legumes_construit",
+            "libelle": "Semer un champ de lentilles et de pois",
+            "evenement": "champ_legumes_construit",
+            "quantite": 1
+          }
+        ]
+      },
+      "effets": {
+        "debloque": [
+          "champ_legumes"
+        ],
+        "modificateurs": {}
+      },
+      "fiche_savoir": "fiches/legumineuses.md",
+      "il_y_a_ans": 10500
+    }
+  ]
+}

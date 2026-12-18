@@ -448,23 +448,10 @@ func combiner(sol: Dictionary, sur_place := false) -> Dictionary:
 		return {"resultat": "manque"}
 	var proche := false
 	for r in Donnees.recettes:
-		if not Etat.savoir_atteint(r) or r.get("camp_seulement", false):
-			continue
-		var cout: Dictionary = r.get("cout", {})
-		if cout.keys().size() != pose.keys().size():
-			continue
-		var memes_ressources := true
-		var memes_quantites := true
-		for id in cout:
-			if not pose.has(id):
-				memes_ressources = false
-				break
-			if int(pose[id]) != int(cout[id]):
-				memes_quantites = false
-		if not memes_ressources:
-			continue
-		if not memes_quantites:
+		var acc := _accord(r, pose)
+		if acc == 1:
 			proche = true
+		if acc < 2:
 			continue
 		Etat.decouvrir_recette(r["id"])
 		var v := verifier_recette(r)
@@ -480,6 +467,39 @@ func combiner(sol: Dictionary, sur_place := false) -> Dictionary:
 		return {"resultat": "reussi", "recette": r}
 	Etat.essayer("echec:combiner")
 	return {"resultat": "proche" if proche else "rate"}
+
+
+## Ce que donnent ces ressources posées sur la peau : 2 = exactement le coût d'une recette,
+## 1 = les bonnes ressources en d'autres quantités, 0 = rien. Une recette d'un savoir pas encore
+## atteint (ou réservée au camp) ne répond jamais : on ne brûle pas les étapes.
+func _accord(r: Dictionary, pose: Dictionary) -> int:
+	if not Etat.savoir_atteint(r) or r.get("camp_seulement", false):
+		return 0
+	var cout: Dictionary = r.get("cout", {})
+	if cout.is_empty() or cout.keys().size() != pose.keys().size():
+		return 0
+	var exact := 2
+	for id in cout:
+		if not pose.has(id):
+			return 0
+		if int(pose[id]) != int(cout[id]):
+			exact = 1
+	return exact
+
+
+## La recette que ces ressources posées sur la peau fabriqueraient, ou {} : sert à l'aperçu de
+## l'atelier (un « ? » tant qu'elle n'est pas découverte, l'icône du produit ensuite).
+func recette_exacte(sol: Dictionary) -> Dictionary:
+	var pose := {}
+	for id in sol:
+		if int(sol[id]) > 0:
+			pose[id] = int(sol[id])
+	if pose.is_empty():
+		return {}
+	for r in Donnees.recettes:
+		if _accord(r, pose) == 2:
+			return r
+	return {}
 
 
 func verifier_recette(r: Dictionary) -> Dictionary:

@@ -77,7 +77,9 @@ func _jouer() -> void:
 	verifier(E.recette_connue("cuire_viande") and E.quantite("viande_crue") == 1, "… notée sans rien consommer")
 	E.ajouter({"cuir": 2, "os": 1})
 	verifier(p.combiner({"cuir": 2, "os": 1})["resultat"] == "rate", "couture sans le savoir : impossible (chronologie)")
+	verifier(p.recette_exacte({"cuir": 2, "os": 1}).is_empty(), "sans le savoir, la peau n'annonce rien")
 	T.etats["aiguille_os"]["etat"] = "en_apprentissage"
+	verifier(p.recette_exacte({"cuir": 2, "os": 1}).get("id", "") == "coudre_vetement_chaud", "avec le savoir, la peau l'annonce")
 	verifier(p.combiner({"cuir": 2, "os": 1})["resultat"] == "reussi", "avec le savoir, la couture se trouve")
 	await attendre_geste()
 	var d: Dictionary = E.vers_dict()
@@ -111,7 +113,16 @@ func _jouer() -> void:
 		T.etats[req["technologie"]]["etat"] = req["etats"][0]
 	E.ajouter({"silex": 1})
 	var eclats_avant: int = E.quantite("eclat")
+	# aperçu : les bonnes pièces sur la peau montrent « ? » avant la découverte, l'icône après
+	E.recettes_connues.erase("tailler_eclat")
 	at.poser("silex", 1, Vector2(0.4, 0.5))
+	verifier(at._apercu.visible and at._apercu_texte.visible and at._apercu_icone.texture == null, "pile la bonne combinaison, pas encore trouvée : un « ? »")
+	E.decouvrir_recette("tailler_eclat")
+	at.maj()
+	verifier(at._apercu.visible and not at._apercu_texte.visible and at._apercu_icone.texture != null, "déjà dans le livre : l'icône de l'objet")
+	at.poser("bois")
+	verifier(not at._apercu.visible, "une pièce de trop : plus d'aperçu")
+	at.reprendre("bois")
 	at.combiner()
 	await create_timer(0.8, true).timeout
 	verifier(p.hud._panneau != null and p.hud._panneau.find_child("Atelier", true, false) == at, "fabriquer à l'atelier ne ferme pas la fenêtre")

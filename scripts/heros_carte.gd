@@ -82,7 +82,7 @@ func mettre_a_jour_apparence() -> void:
 		sprite.flip_h = ancien.flip_h
 		ancien.queue_free()
 	add_child(sprite)
-	sprite.play("idle")
+	sprite.play(_nom_repos())
 
 
 func peut_travailler() -> bool:
@@ -117,6 +117,11 @@ func aller_agir(o: Node, en_courant := false) -> void:
 
 
 static func anim_geste(def: Dictionary) -> String:
+	if def.has("minage"):
+		# le geste suit l'outil vraiment tenu (galet percuteur, pic de pierre, pic en bois de cerf)
+		var a: String = Minage.outil().get("anim", "")
+		if a != "":
+			return a
 	var g: Dictionary = Donnees.personnage.get("gestes", {})
 	for c in [def.get("id", ""), def.get("categorie", ""), def.get("action", "")]:
 		if g.has(c):
@@ -151,7 +156,7 @@ func _process(delta: float) -> void:
 		_geste_restant -= delta
 		if _geste_restant <= 0.0:
 			_geste_restant = 0.0
-			sprite.play("idle")
+			sprite.play(_nom_repos())
 			var f := _geste_fin
 			_geste_fin = Callable()
 			if f.is_valid():
@@ -215,13 +220,13 @@ func _vers_la_cible(delta: float) -> void:
 			if position.distance_to(cible) <= arret:
 				var o := cible_objet
 				annuler()
-				sprite.play("idle")
+				sprite.play(_nom_repos())
 				_agir(o)
 				return
 		var vers := cible - position
 		if vers.length() < 1.5:
 			annuler()
-			sprite.play("idle")
+			sprite.play(_nom_repos())
 			_arrive()
 			return
 		var avant := position
@@ -233,7 +238,7 @@ func _vers_la_cible(delta: float) -> void:
 				_bloque = 0.0
 				var o := cible_objet
 				annuler()
-				sprite.play("idle")
+				sprite.play(_nom_repos())
 				if o and position.distance_to(o.position) <= maxf(portee, o.portee()) + o.rayon_solide + 14.0:
 					_agir(o)
 				elif o == null:
@@ -245,8 +250,8 @@ func _vers_la_cible(delta: float) -> void:
 		else:
 			_bloque = 0.0
 		return
-	if sprite.animation != "idle":
-		sprite.play("idle")
+	if sprite.animation != _nom_repos():
+		sprite.play(_nom_repos())
 
 
 # ------------------------------------------------------------------ vie autonome
@@ -363,7 +368,7 @@ func _suivre_meneur(delta: float) -> void:
 	var vers := m.position - position
 	if vers.length() <= ecart:
 		if sprite.animation != "idle":
-			sprite.play("idle")
+			sprite.play(_nom_repos())
 		return
 	court = vers.length() > ecart * 3.0
 	_marcher(vers.normalized(), delta, vers.length() - ecart, float(su.get("vitesse_facteur", 1.2)))
@@ -395,16 +400,38 @@ func _marcher(dir: Vector2, delta: float, max_d := INF, allure := 1.0) -> void:
 			if carte.libre(q, r, self):
 				p = q
 				break
+	if p != voulu and carte.eau_bloque(voulu):
+		# au bord d'une eau qu'on ne passe pas : l'idée d'un pont ou d'une embarcation vient
+		carte.signaler_bord(voulu)
 	if absf(dir.x) > 0.2:
 		sprite.flip_h = dir.x < 0.0
 	var anim := "course" if court and sprite.sprite_frames.has_animation("course") else "marche"
+	if en_bateau() and sprite.sprite_frames.has_animation("ramer"):
+		anim = "ramer"
 	if sprite.animation != anim:
 		sprite.play(anim)
+	if anim == "ramer":
+		sprite.speed_scale = 1.0
+		position = p
+		return
 	var cadence := _course_cadence if anim == "course" else _marche_cadence
 	var fps := _course_fps if anim == "course" else _marche_fps
 	if cadence > 0.0 and delta > 0.0:
 		sprite.speed_scale = clampf(p.distance_to(position) / delta * cadence / fps, 0.25, 2.5)
 	position = p
+
+
+## Vrai quand le personnage navigue (radeau ou pirogue sous lui, voir scripts/dans_l_eau.gd).
+func en_bateau() -> bool:
+	var d := get_node_or_null("DansLEau")
+	return d != null and d.bateau != ""
+
+
+## Pose au repos : debout sur la terre, à genoux la pagaie en main sur l'eau.
+func _nom_repos() -> String:
+	if en_bateau() and sprite.sprite_frames.has_animation("ramer_repos"):
+		return "ramer_repos"
+	return "idle"
 
 
 func rect_clic() -> Rect2:
@@ -418,7 +445,8 @@ func _draw() -> void:
 	for k in 12:
 		var a := TAU * k / 12.0
 		pts.append(Vector2(round(cos(a) * 6.0), round(sin(a) * 2.0) - 0.5))
-	draw_colored_polygon(pts, ombre)
+	if not en_bateau():         # sur l'eau, c'est l'embarcation qui porte l'ombre
+		draw_colored_polygon(pts, ombre)
 	# la tâche confiée, en petit au-dessus de la tête ; un liseré sous celui que l'on dirige
 	if selectionne and partie and partie.humains.size() > 1:
 		var c := Donnees.couleur("sable_3")

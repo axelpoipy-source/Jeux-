@@ -291,10 +291,12 @@ FRUITIERS = [
     ("chataignier", "châtaignier", FORET + HAUTS, "noix", "feuillu", (92, 84), dict(hauteur_tronc=0.3, ep=9, ecart=1.0, ratio=0.6, rayon=14), ("vegetation_4", "sable_3"), 2),
     ("noisetier", "noisetier", FORET + PRAIRIE, "noix", "feuillu", (60, 56), dict(hauteur_tronc=0.12, ep=2.5, prof=2, ecart=1.2, ratio=0.7, rayon=10, n_div=(4, 5)), ("terre_3", "terre_4"), 2),
     ("figuier", "figuier", PRAIRIE, "fruits", "feuillu", (80, 60), dict(hauteur_tronc=0.3, ep=6, ecart=1.2, ratio=0.6, rayon=12, ecorce=E_GRIS, texture="aucune", feuilles=F_CLAIR), ("nuit_2", "fruit_2"), 2),
-    ("olivier", "olivier", HAUTS, "fruits", "feuillu", (76, 64), dict(hauteur_tronc=0.38, ep=8, ecart=1.1, ratio=0.55, rayon=10, ecorce=E_GRIS, feuilles=F_GRIS), ("nuit_1", "nuit_2"), 2),
+    ("olivier", "olivier", HAUTS + DESERT, "fruits", "feuillu", (76, 64), dict(hauteur_tronc=0.38, ep=8, ecart=1.1, ratio=0.55, rayon=10, ecorce=E_GRIS, feuilles=F_GRIS), ("nuit_1", "nuit_2"), 2),
     ("marula", "marula", SAVANE, "fruits", "feuillu", (100, 76), dict(hauteur_tronc=0.45, ep=6, ecart=1.0, ratio=0.6, montee=1.3, rayon=12, aplat=0.5, ecorce=E_GRIS), ("sable_3", "vegetation_5"), 2),
     ("jujubier", "jujubier", SAVANE + DESERT, "fruits", "feuillu", (64, 56), dict(hauteur_tronc=0.28, ep=4, ecart=1.3, ratio=0.6, rayon=10, feuilles=F_SEC), ("fruit_1", "terre_3"), 2),
     ("dattier", "palmier dattier", DESERT, "fruits", "palmier", (72, 112), dict(), ("terre_3", "sable_2"), 2),
+    ("pistachier", "pistachier de l'Atlas", HAUTS + DESERT, "noix", "feuillu", (76, 64), dict(hauteur_tronc=0.3, ep=6, ecart=1.2, ratio=0.6, montee=1.2, rayon=11, aplat=0.6, ecorce=E_GRIS, feuilles=F_SOMBRE), ("fruit_2", "ciel_3"), 2),
+    ("sorbier", "sorbier des oiseleurs", HAUTS + FORET + TOUNDRA, "fruits", "feuillu", (56, 72), dict(hauteur_tronc=0.4, ep=4, ecart=0.6, ratio=0.6, rayon=10, feuilles=F_CLAIR), ("fruit_1", "fruit_2"), 2),
 ]
 
 # Buissons à baies : id, nom, biomes, taille, feuilles, fruits, forme, variantes
@@ -312,8 +314,109 @@ BAIES = [
     ("camarine", "camarine noire", TOUNDRA, (32, 14), ("vegetation_1", "vegetation_2", "terre_3"), ("nuit_1", "nuit_2"), "bas", 2),
     ("canneberge", "canneberge", MARAIS, (32, 12), ("vegetation_1", "vegetation_2", "terre_3"), ("fruit_1",), "bas", 2),
     ("plaquebiere", "plaquebière", TOUNDRA + MARAIS, (24, 14), ("vegetation_2", "vegetation_3", "vegetation_4"), ("sable_3", "sable_2"), "bas", 2),
-    ("argousier", "argousier", HAUTS, (40, 32), ("pierre_1", "vegetation_2", "pierre_2"), ("sable_3", "sable_2"), "epineux", 2),
+    ("argousier", "argousier", HAUTS + ["montagne"] + TOUNDRA + COTE + EAU, (40, 32), ("pierre_1", "vegetation_2", "pierre_2"), ("sable_3", "sable_2"), "epineux", 2),
+    ("fraisier", "fraisier des bois", FORET + PRAIRIE, (20, 10), ("vegetation_2", "vegetation_3", "vegetation_4"), ("fruit_1", "fruit_2"), "bas", 2),
+    ("prunellier", "prunellier", PRAIRIE + HAUTS, (40, 28), ("vegetation_0", "vegetation_1", "vegetation_2"), ("ciel_1", "nuit_2"), "epineux", 2),
+    ("aubepine", "aubépine", PRAIRIE + FORET, (40, 32), ("vegetation_1", "vegetation_2", "vegetation_3"), ("fruit_1",), "epineux", 2),
+    ("cornouiller", "cornouiller mâle", FORET + HAUTS, (36, 30), ("vegetation_2", "vegetation_3", "vegetation_4"), ("fruit_1", "fruit_2"), "rond", 2),
+    ("vigne_sauvage", "vigne sauvage", FORET + EAU, (40, 30), ("vegetation_1", "vegetation_2", "vegetation_3"), ("nuit_1", "ciel_1"), "rond", 2),
+    ("grewia", "grewia", SAVANE, (36, 26), ("vegetation_1", "vegetation_2", "sable_2"), ("terre_3", "sable_1"), "epineux", 2),
+    ("salvadora", "arbre-brosse", DESERT + SAVANE, (40, 28), ("vegetation_2", "vegetation_3", "vegetation_4"), ("fruit_1", "fruit_2"), "rond", 2),
 ]
+
+# Ce que chaque espèce donne à la cueillette (demande d'Axel : chaque baie, chaque fruit attribué à
+# sa plante) : espèce -> (ressource de data/ressources/cueillette.json, ce qu'on cueille, saisons).
+CUEILLETTE = {
+    # buissons à baies
+    "ronce": ("mure", "les mûres", ["ete", "automne"]),
+    "framboisier": ("framboise", "les framboises", ["ete"]),
+    "myrtillier": ("myrtille", "les myrtilles", ["ete"]),
+    "sureau": ("baie_sureau", "les baies de sureau", ["ete", "automne"]),
+    "groseillier": ("groseille", "les groseilles", ["ete"]),
+    "eglantier": ("cynorrhodon", "les cynorrhodons", ["automne", "hiver"]),
+    "genevrier": ("baie_genievre", "les baies de genièvre", ["automne", "hiver"]),
+    "arbousier": ("arbouse", "les arbouses", ["automne", "hiver"]),
+    "cassissier": ("cassis", "le cassis", ["ete"]),
+    "airelle": ("airelle", "les airelles", ["ete", "automne"]),
+    "camarine": ("camarine", "les camarines", ["ete", "automne"]),
+    "canneberge": ("canneberge", "les canneberges", ["automne", "hiver"]),
+    "plaquebiere": ("plaquebiere", "les plaquebières", ["ete"]),
+    "argousier": ("argouse", "les argouses", ["automne", "hiver"]),
+    "fraisier": ("fraise_des_bois", "les fraises", ["printemps", "ete"]),
+    "prunellier": ("prunelle", "les prunelles", ["automne", "hiver"]),
+    "aubepine": ("cenelle", "les cenelles", ["automne"]),
+    "cornouiller": ("cornouille", "les cornouilles", ["ete", "automne"]),
+    "vigne_sauvage": ("raisin_sauvage", "le raisin", ["automne"]),
+    "grewia": ("baie_grewia", "les baies", ["ete", "automne"]),
+    "salvadora": ("baie_salvadora", "les baies", ["ete", "automne"]),
+    # arbres fruitiers
+    "pommier": ("pomme", "les pommes", ["ete", "automne"]),
+    "poirier": ("poire", "les poires", ["ete", "automne"]),
+    "merisier": ("merise", "les merises", ["ete"]),
+    "prunier": ("prune", "les prunes", ["ete", "automne"]),
+    "noyer": ("noix_commune", "les noix", ["automne"]),
+    "chataignier": ("chataigne", "les châtaignes", ["automne"]),
+    "noisetier": ("noisette", "les noisettes", ["automne"]),
+    "figuier": ("figue", "les figues", ["ete", "automne"]),
+    "olivier": ("olive", "les olives", ["automne", "hiver"]),
+    "marula": ("fruit_marula", "les fruits", ["ete"]),
+    "jujubier": ("jujube", "les jujubes", ["automne"]),
+    "dattier": ("datte", "les dattes", ["automne"]),
+    "pistachier": ("pistache", "les pistaches", ["automne"]),
+    "sorbier": ("sorbe", "les sorbes", ["automne"]),
+}
+
+
+def _epi(W, H, couleurs, n, hmin, hmax, epi, raide=False):
+    """Céréale sauvage : touffe d'herbes à épis ; une fois moissonnée, les tiges sans épis."""
+    return lambda g: lambda vent, sf: V.herbes(P, W, H, g, couleurs, n, hmin, hmax, raide, None if sf else epi, vent)
+
+
+def _gousses(W, H, fleur, feuilles=("vegetation_2", "vegetation_3", "vegetation_4")):
+    """Légumineuse ou légume en fleurs ; une fois récolté, il ne reste que le pied feuillé."""
+    return lambda g: lambda vent, sf: (V.herbes(P, W, H // 2, g, list(feuilles), 6, 2, max(3, H // 3), False, None, vent) if sf
+                                       else V.fleurs(P, W, H, g, fleur, 6, vent, _f5(feuilles), False))
+
+
+def _herbe_haute(W, H, couleurs, epi):
+    """Plante à tige (ortie, massette) ; récoltée, elle est coupée à mi-hauteur."""
+    return lambda g: lambda vent, sf: V.herbes(P, W, H, g, couleurs, 8, (H // 4 if sf else H // 2), (H // 3 if sf else H - 2), True, None if sf else epi, vent)
+
+
+def _tapis(W, H, feuilles, fruits):
+    """Plante rampante à gros fruits (melon sauvage, macre) ; cueillie, seulement les feuilles."""
+    return lambda g: lambda vent, sf: V.buisson(P, W, H, g, _f5(feuilles), fruits, 5, "bas", sf, vent)
+
+
+# Céréales, légumineuses et légumes SAUVAGES à récolter (Paléolithique) : id, catégorie, nom, biomes,
+# taille, dessin, ressource, ce qu'on récolte, saisons, ressources en plus. Les formes cultivées
+# (blé amidonnier, orge, lentille, pois) ne viennent que des champs, après l'agriculture.
+RECOLTES = [
+    ("engrain_sauvage", "grain", "engrain sauvage", PRAIRIE + HAUTS, (24, 20), _epi(24, 20, ["vegetation_3", "vegetation_4"], 10, 10, 18, "sable_3"), "engrain_sauvage", "les épis", ["ete"], {}),
+    ("orge_sauvage", "grain", "orge sauvage", PRAIRIE + HAUTS + DESERT, (24, 18), _epi(24, 18, ["vegetation_3", "sable_2"], 10, 8, 16, "sable_2"), "orge_sauvage", "les épis", ["ete"], {}),
+    ("avoine_sauvage", "grain", "avoine sauvage", PRAIRIE, (24, 22), _epi(24, 22, ["vegetation_3", "vegetation_4"], 8, 12, 20, "vegetation_5"), "avoine_sauvage", "les grains", ["ete"], {}),
+    ("seigle_sauvage", "grain", "seigle sauvage", HAUTS + ["montagne"], (24, 22), _epi(24, 22, ["vegetation_2", "vegetation_3"], 10, 12, 20, "pierre_2", True), "seigle_sauvage", "les épis", ["ete"], {}),
+    ("sorgho_sauvage", "grain", "sorgho sauvage", SAVANE, (28, 32), _epi(28, 32, ["vegetation_2", "sable_2", "sable_3"], 8, 18, 30, "terre_2", True), "sorgho_sauvage", "les grains", ["ete", "automne"], {}),
+    ("riz_sauvage", "grain", "riz sauvage", MARAIS, (24, 22), _epi(24, 22, ["vegetation_2", "vegetation_3"], 12, 10, 20, "sable_2"), "riz_sauvage", "les grains", ["automne"], {}),
+    ("lentille_sauvage", "legume", "lentille sauvage", HAUTS + DESERT + ["montagne"], (16, 10), _gousses(16, 10, ["ciel_2", "ciel_4"]), "lentille_sauvage", "les gousses", ["ete"], {}),
+    ("pois_sauvage", "legume", "pois sauvage", PRAIRIE + FORET, (20, 12), _gousses(20, 12, ["fruit_2", "ciel_3"]), "pois_sauvage", "les gousses", ["ete"], {}),
+    ("pois_chiche_sauvage", "legume", "pois chiche sauvage", HAUTS + ["montagne"], (16, 10), _gousses(16, 10, ["ciel_3", "ciel_4"], ("vegetation_2", "vegetation_3", "pierre_2")), "pois_chiche_sauvage", "les gousses", ["ete"], {}),
+    ("vesce", "legume", "vesce", PRAIRIE, (20, 12), _gousses(20, 12, ["fruit_2", "ciel_2"]), "vesce", "les gousses", ["ete"], {}),
+    ("carotte_sauvage", "legume", "carotte sauvage", PRAIRIE + HAUTS, (16, 16), _gousses(16, 16, ["ciel_4"]), "carotte_sauvage", "les racines", ["ete", "automne"], {}),
+    ("ail_des_ours", "legume", "ail des ours", FORET, (20, 10), _gousses(20, 10, ["ciel_4"], ("vegetation_1", "vegetation_2", "vegetation_3")), "ail_des_ours", "les feuilles", ["printemps"], {}),
+    ("oignon_sauvage", "legume", "oignon sauvage", HAUTS + PRAIRIE + ["montagne"], (12, 14), _gousses(12, 14, ["fruit_2", "ciel_3"]), "oignon_sauvage", "les bulbes", ["printemps", "ete"], {}),
+    ("asperge_sauvage", "legume", "asperge sauvage", HAUTS + PRAIRIE, (16, 16), _herbe_haute(16, 16, ["vegetation_2", "vegetation_3", "vegetation_4"], None), "asperge_sauvage", "les pousses", ["printemps"], {}),
+    ("ortie", "legume", "ortie", FORET + PRAIRIE, (20, 20), _herbe_haute(20, 20, ["vegetation_1", "vegetation_2", "vegetation_3"], "vegetation_4"), "ortie", "les orties", ["printemps", "ete"], {"fibres": 1}),
+    ("chou_sauvage", "legume", "chou sauvage", COTE, (20, 16), _gousses(20, 16, ["sable_3"], ("vegetation_2", "pierre_1", "pierre_2")), "chou_sauvage", "les feuilles", ["printemps", "ete", "automne"], {}),
+    ("bette_maritime", "legume", "bette maritime", COTE, (20, 10), _gousses(20, 10, ["vegetation_4"], ("vegetation_1", "vegetation_2", "vegetation_3")), "bette_maritime", "les feuilles", ["printemps", "ete"], {}),
+    ("massette", "legume", "massette", MARAIS + EAU, (20, 28), _herbe_haute(20, 28, ["vegetation_2", "vegetation_3"], "terre_2"), "racine_massette", "les rhizomes", ["automne", "hiver", "printemps"], {}),
+    ("macre", "legume", "macre (châtaigne d'eau)", MARAIS, (28, 10), _tapis(28, 10, ("vegetation_1", "vegetation_2", "vegetation_3"), ("terre_1", "nuit_2")), "macre", "les châtaignes d'eau", ["automne"], {}),
+    ("igname_sauvage", "legume", "igname sauvage", SAVANE, (28, 20), _tapis(28, 20, ("vegetation_1", "vegetation_2", "vegetation_3"), ("terre_2", "terre_3")), "igname_sauvage", "les tubercules", ["automne", "hiver"], {}),
+    ("melon_tsamma", "legume", "melon tsamma", DESERT + SAVANE, (32, 12), _tapis(32, 12, ("vegetation_2", "vegetation_3", "vegetation_4"), ("vegetation_4", "sable_3")), "melon_tsamma", "les melons", ["ete", "automne"], {}),
+    ("oxyrie", "legume", "oxyrie (oseille des montagnes)", TOUNDRA + HAUTS, (16, 10), _gousses(16, 10, ["fruit_1", "fruit_2"]), "oxyrie", "les feuilles", ["ete"], {}),
+]
+EVENEMENT_RECOLTE = {"grain": "cereales_cueillies", "legume": "legumes_cueillis"}
+LEGUMINEUSES = {"lentille_sauvage", "pois_sauvage", "pois_chiche_sauvage", "vesce"}
 
 
 def _h(W, H, couleurs, n, hmin, hmax, raide=False, epi=None):
@@ -511,7 +614,7 @@ def generer():
     if os.path.isdir(sortie):
         for racine, _, fichiers in os.walk(sortie):
             for f in fichiers:
-                if f.endswith(".png"):
+                if f.endswith(".png") and "_pl_" not in f:
                     os.remove(os.path.join(racine, f))
     objets, planche = [], []
 
@@ -555,13 +658,13 @@ def generer():
             ww, hh = _taille(W, H, v)
             img = _arbre_feuille(type_, ww, hh, _graine(esp, v, 37), _variante(type_, reg, v), True, fr, 14)
             id_ = "%s_%d" % (esp, v + 1)
-            quoi = "les noix" if res == "noix" else "les fruits"
+            res, quoi, saisons = CUEILLETTE[esp]
             ajouter("fruitier", img, (ww, hh), {
                 "id": id_, "nom": nom, "categorie": "fruitier", "espece": esp, "biomes": sorted(set(biomes)),
                 "plan": "jeu", "sprite": {"feuille": _ecrire(img, "fruitier", id_), "cadre": [ww, hh], "animations": _anim(True, True)},
                 "action": "cueillir", "libelle_action": "Cueillir %s %s" % (quoi, _du(nom)),
                 "duree_usage": 2.0, "ressource": {res: 1}, "evenement": "fruits_cueillis",
-                "saisons_recolte": ["automne"] if res == "noix" else ["ete", "automne"],
+                "saisons_recolte": saisons,
                 "epuisement": {"apres_usages": 4, "repousse_s": 360, "animation_epuise": "cueilli"},
             })
 
@@ -571,12 +674,13 @@ def generer():
             g = _graine(esp, v, 41)
             img = V.feuille_anim(lambda vent, sf: V.buisson(P, ww, H, g, _f5(feuilles), fr, 9, forme, sf, vent), ww, H, True)
             id_ = "%s_%d" % (esp, v + 1)
+            res, quoi, saisons = CUEILLETTE[esp]
             ajouter("baies", img, (ww, H), {
                 "id": id_, "nom": nom, "categorie": "baies", "espece": esp, "biomes": sorted(set(biomes)),
                 "plan": "jeu", "sprite": {"feuille": _ecrire(img, "baies", id_), "cadre": [ww, H], "animations": _anim(True, True)},
-                "action": "cueillir", "libelle_action": "Cueillir les baies %s" % _du(nom),
-                "duree_usage": 1.5, "ressource": {"baies": 1}, "evenement": "baies_cueillies",
-                "saisons_recolte": ["ete", "automne"],
+                "action": "cueillir", "libelle_action": "Cueillir %s %s" % (quoi, _du(nom)),
+                "duree_usage": 1.5, "ressource": {res: 1}, "evenement": "baies_cueillies",
+                "saisons_recolte": saisons,
                 "epuisement": {"apres_usages": 3, "repousse_s": 240, "animation_epuise": "cueilli",
                                # demande d'Axel : le buisson dépouillé donne encore des branches
                                "restes": RESTES_BUISSON},
@@ -594,6 +698,21 @@ def generer():
                 "duree_usage": 1.0, "ressource": {"champignons": 1}, "evenement": "champignons_cueillis",
                 "saisons_recolte": ["printemps", "automne"],
                 "epuisement": {"apres_usages": 2, "repousse_s": 300, "animation_epuise": "cueilli"},
+            })
+
+    for (esp, cat, nom, biomes, (W, H), dessin, res, quoi, saisons, plus) in RECOLTES:
+        for v in range(2):
+            ww = W - 4 * v
+            img = V.feuille_anim(dessin(_graine(esp, v, 59)), ww, H, True)
+            id_ = "%s_%d" % (esp, v + 1)
+            evt = "legumineuses_cueillies" if res in LEGUMINEUSES else EVENEMENT_RECOLTE[cat]
+            ajouter(cat, img, (ww, H), {
+                "id": id_, "nom": nom, "categorie": cat, "espece": esp, "biomes": sorted(set(biomes)),
+                "plan": "jeu", "sprite": {"feuille": _ecrire(img, cat, id_), "cadre": [ww, H], "animations": _anim(True, True)},
+                "action": "cueillir", "libelle_action": "Récolter %s" % quoi,
+                "duree_usage": 2.0 if cat == "grain" else 1.5, "ressource": dict({res: 1}, **plus), "evenement": evt,
+                "saisons_recolte": saisons,
+                "epuisement": {"apres_usages": 2, "repousse_s": 360, "animation_epuise": "cueilli"},
             })
 
     for (esp, cols_nom, nom, biomes, cols, forme, mousse, (W, H), n) in [(r[0], None, r[1], r[2], r[3], r[4], r[5], r[6], r[7]) for r in ROCHERS]:

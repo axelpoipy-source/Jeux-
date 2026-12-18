@@ -41,12 +41,14 @@ var climat: Dictionary = {}
 var ambiance: Dictionary = {}
 var tutoriel: Dictionary = {}       # data/tutoriel.json : pages du premier lancement
 var astuces: Dictionary = {}        # data/astuces.json : rubriques et astuces à découvrir
+var mises_a_jour: Array = []        # data/mises_a_jour.json : notes de l'onglet « Mises à jour », la plus récente d'abord
 var meteo: Dictionary = {}          # data/meteo.json
 var saisons: Dictionary = {}        # data/saisons.json       # cycle du jour, lucioles (data/ambiance/)         # effets de la chaleur et du froid sur les besoins
 var minage: Dictionary = {}         # data/minage.json : outils, minerais, procédés du minage
 var inventaire: Dictionary = {}     # data/inventaire.json : sac à dos, emplacements d'outils, ouverture
 var camp: Dictionary = {}           # data/camp.json : campement (tâches, logement, réserves)
 var carte: Dictionary = {}          # data/carte/generation.json : carte vue de dessus (terrains, biomes, peuplement)
+var alimentation: Dictionary = {}   # data/alimentation.json : familles d'aliments, repas variés
 var erreurs: Array = []
 
 
@@ -121,10 +123,12 @@ func charger() -> void:
 	meteo = _lire(RACINE + "meteo.json")
 	astuces = _lire(RACINE + "astuces.json")
 	tutoriel = _lire(RACINE + "tutoriel.json")
+	mises_a_jour = _lire(RACINE + "mises_a_jour.json").get("mises_a_jour", [])
 	minage = _lire(RACINE + "minage.json")
 	inventaire = _lire(RACINE + "inventaire.json")
 	carte = _lire(RACINE + "carte/generation.json")
 	camp = _lire(RACINE + "camp.json")
+	alimentation = _lire(RACINE + "alimentation.json")
 	var c := _lire(RACINE + "controles.json")
 	camera = c.get("camera", {})
 	toucher = c.get("toucher", {})
@@ -169,6 +173,17 @@ func _resoudre_categories() -> void:
 
 func couleur(nom: String) -> Color:
 	return palette.get(nom, Color.MAGENTA)
+
+
+## Famille d'une ressource (« baies », « cereales »…, data/ressources « famille »), ou "".
+## Un coût ou une liste qui nomme une famille accepte chacun de ses membres.
+func famille(id: String) -> String:
+	return str(ressources.get(id, {}).get("famille", ""))
+
+
+## Vrai si la ressource id est la ressource ou la famille nommée par cle.
+func est_de(id: String, cle: String) -> bool:
+	return id == cle or famille(id) == cle
 
 
 func nom_ressource(id: String) -> String:
