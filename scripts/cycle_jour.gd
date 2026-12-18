@@ -14,6 +14,7 @@ var _etait_nuit := false
 var _ambiance: Dictionary = {}
 var materiau_saison: ShaderMaterial
 var _saison_id := ""
+var cle_couleurs := "couleurs"   # « couleurs_carte » sur la carte vue de dessus (data/saisons.json)
 var teinte_meteo := Color.WHITE   # réglée par la météo (ciel couvert)
 var eclair := 0.0                 # éclair d'orage, 0..1
 var vent := 0.0                   # réglé par la météo : < 0 vers la gauche, > 0 vers la droite
@@ -30,13 +31,16 @@ func configurer(m: Node, ambiance: Dictionary, modulation: CanvasModulate, etoil
 	z_index = 6
 	materiau_saison = ShaderMaterial.new()
 	materiau_saison.shader = ShaderSaison
-	maj_zones(monde.zones_chaudes())
+	if monde.has_method("zones_chaudes"):
+		maj_zones(monde.zones_chaudes())
 	_saison_id = Etat.saison().get("id", "")
 	_appliquer()
 
 
 ## Zones chaudes (désert) passées au shader : il n'en prend que 8, on garde les plus proches du camp.
 func maj_zones(toutes: Array) -> void:
+	if not ("desc" in monde):
+		return            # carte vue de dessus : les zones chaudes passent par maj_masque
 	var camp := float(monde.desc.get("camp_x", 0))
 	var zones := toutes.duplicate()
 	zones.sort_custom(func(a, b): return absf((a.x + a.y) / 2.0 - camp) < absf((b.x + b.y) / 2.0 - camp))
@@ -46,6 +50,13 @@ func maj_zones(toutes: Array) -> void:
 		zv.append(Vector2(-1, -1))
 	_param("zones", zv)
 	_param("nz", zones.size())
+
+
+## Carte vue de dessus : masque des zones chaudes (une case par pixel) sur le rectangle donné.
+func maj_masque(texture: Texture2D, rect: Rect2) -> void:
+	_param("masque_actif", true)
+	_param("masque_chaud", texture)
+	_param("masque_rect", Vector4(rect.position.x, rect.position.y, rect.size.x, rect.size.y))
 
 
 ## Nœud ajouté après coup (continent généré en route) : il hérite des matériaux de saison.
@@ -99,10 +110,10 @@ func _regler_saison() -> void:
 	var av := Etat.avancement_saison()
 	var regle: Dictionary = s
 	var force := av
-	if s.get("couleurs", {}).is_empty() and av < 1.0:
+	if s.get(cle_couleurs, s.get("couleurs", {})).is_empty() and av < 1.0:
 		regle = Etat.saison_precedente()  # on efface doucement la saison passée
 		force = 1.0 - av
-	var cs: Dictionary = regle.get("couleurs", {})
+	var cs: Dictionary = regle.get(cle_couleurs, regle.get("couleurs", {}))
 	var chaud: Dictionary = regle.get("couleurs_chaud", {})
 	var src := PackedColorArray()
 	var dst := PackedColorArray()

@@ -744,6 +744,65 @@
         "trace": "front_taille"
       },
       "commentaire": "Filon de cuivre du pont vers l'Antiquité : un flanc de montagne loin du départ, d'apparence stérile tant que la poterie n'est pas maîtrisée."
+    },
+    {
+      "id": "flanc_etain",
+      "nom": "falaise de granite",
+      "plan": "jeu",
+      "sprite": {
+        "feuille": "sprites/roches/flanc_granite.png",
+        "cadre": [
+          56,
+          52
+        ],
+        "animations": {
+          "sterile": {
+            "ligne": 0,
+            "frames": 4,
+            "fps": 1
+          },
+          "cassiterite_pauvre": {
+            "ligne": 1,
+            "frames": 4,
+            "fps": 1
+          },
+          "cassiterite_riche": {
+            "ligne": 2,
+            "frames": 4,
+            "fps": 1
+          }
+        }
+      },
+      "action": "miner",
+      "libelle_action": "Attaquer la falaise",
+      "duree_usage": 4.0,
+      "portee_action_px": 36,
+      "evenement": "roche_minee",
+      "minage": {
+        "pierre_par_coup": 4,
+        "minerai_par_coup": 3,
+        "gisements": [
+          {
+            "minerai": "cassiterite",
+            "chance": 1.0,
+            "teneur": [
+              0.45,
+              0.8
+            ],
+            "apparait_si": {
+              "technologie": "fonte_cuivre",
+              "etats": [
+                "maitrisee"
+              ]
+            }
+          }
+        ]
+      },
+      "epuisement": {
+        "apres_usages": 8,
+        "trace": "front_taille"
+      },
+      "commentaire": "Filon d'étain du passage à l'âge du bronze : un granite à cassitérite loin du départ, d'apparence stérile tant que la fonte du cuivre n'est pas maîtrisée (on ne cherche l'étain qu'une fois le cuivre connu)."
     }
   ]
 }

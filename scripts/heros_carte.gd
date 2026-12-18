@@ -22,10 +22,8 @@ var _geste_fin: Callable
 var _enfant := false
 var _tenue := ""
 var _revoir_tenue := 0.0
-var _marche_cadence := 0.0
-var _marche_fps := 1.0
-var _course_fps := 1.0
-var _course_cadence := 0.0
+var _cadences: Dictionary = {}       # animation -> [images par unité parcourue, fps]
+var vue := ""                        # « face », « dos » ou « » (profil), voir FabriqueSprites.vue
 var _bloque := 0.0
 var _rng := RandomNumberGenerator.new()
 var _reflexion := 0.0
@@ -36,6 +34,9 @@ var _tache_dessinee := ""
 var _suit := false                   # marche derrière le meneur (tribu sans feu)
 var _couche := false                 # allongé pour dormir (voir _coucher)
 var _offset_debout := Vector2.ZERO
+var _effet: Dictionary = {}          # effet visuel du geste en cours (data/effets.json)
+var _effet_vers = null
+var _effet_attente := 0.0
 var inaccessibles: Dictionary = {}   # objet -> temps de jeu jusqu'auquel on ne le vise plus (coincé)
 
 
@@ -72,12 +73,7 @@ func mettre_a_jour_apparence() -> void:
 		decl = v.duplicate(true)
 	else:
 		decl["feuille"] = v
-	var m_anim: Dictionary = decl.get("animations", {}).get("marche", {})
-	_marche_fps = float(m_anim.get("fps", 1))
-	_marche_cadence = float(m_anim.get("frames", 1)) / float(m_anim["pas_px"]) if m_anim.has("pas_px") else 0.0
-	var c_anim: Dictionary = decl.get("animations", {}).get("course", {})
-	_course_fps = float(c_anim.get("fps", 1))
-	_course_cadence = float(c_anim.get("frames", 1)) / float(c_anim["pas_px"]) if c_anim.has("pas_px") else 0.0
+	_cadences = FabriqueSprites.cadences(decl)
 	var ancien := sprite
 	sprite = FabriqueSprites.creer(decl)
 	if ancien:
@@ -138,17 +134,57 @@ func geste(duree: float, fin: Callable, vers = null, anim := "action") -> void:
 	_geste_restant = maxf(0.05, duree)
 	_geste_fin = fin
 	Sons.geste(self, anim)
+	_effet = Effets.du_geste(anim)
+	_effet_vers = vers
+	_effet_attente = float(_effet.get("decalage_s", 0.3))
 	if anim == "dormir" and not sprite.sprite_frames.has_animation("dormir"):
 		_coucher(vers)
 		return
-	if vers is Vector2 and absf(vers.x - position.x) > 1.0:
-		sprite.flip_h = vers.x < position.x
 	if not sprite.sprite_frames.has_animation(anim):
 		anim = Donnees.personnage.get("gestes", {}).get("_repli", {}).get(anim, "action")
 	if not sprite.sprite_frames.has_animation(anim):
 		anim = "action"
+	# on se tourne vers ce qu'on touche : de face, de dos, ou de profil si la vue n'a pas ce geste
+	vue = ""
+	if vers is Vector2:
+		var d: Vector2 = vers - position
+		vue = FabriqueSprites.vue(d, "")
+		if vue != "" and FabriqueSprites.nom(sprite, anim, vue) == anim:
+			vue = ""
+		if vue == "" and absf(d.x) > 1.0:
+			sprite.flip_h = d.x < 0.0
 	sprite.speed_scale = 1.0
-	sprite.play(anim)
+	sprite.play(FabriqueSprites.nom(sprite, anim, vue))
+
+
+## La recette en cours a son propre effet (allumer un feu : étincelles du kit d'allumage).
+func effet_recette(id: String) -> void:
+	var e := Effets.du_geste("", id)
+	if not e.is_empty():
+		_effet = e
+		_effet_attente = float(e.get("decalage_s", 0.3))
+
+
+## Particules du geste en cours, à chaque coup, au point travaillé (data/effets.json « gestes »).
+func _effet_du_geste(delta: float) -> void:
+	if _effet.is_empty() or carte == null or carte.effets == null:
+		return
+	_effet_attente -= delta
+	if _effet_attente > 0.0:
+		return
+	_effet_attente += maxf(0.1, float(_effet.get("cadence_s", 0.5)))
+	var p := position
+	if _effet.has("devant_px") or not (_effet_vers is Vector2):
+		p += Vector2(-1.0 if sprite.flip_h else 1.0, 0) * float(_effet.get("devant_px", 6))
+	else:
+		p = (_effet_vers as Vector2).lerp(position, float(_effet.get("vers_acteur", 0.3)))
+	carte.effets.emettre(str(_effet.get("effet", "")), p, p - (_effet_vers if _effet_vers is Vector2 else position))
+
+
+## Taille de l'image du personnage, en unités du monde.
+func _taille() -> Vector2:
+	var t: Texture2D = sprite.sprite_frames.get_frame_texture(sprite.animation, sprite.frame) if sprite.sprite_frames else null
+	return t.get_size() if t else Vector2(16, 26)
 
 
 ## Dormir : sans dessin « allongé » dans sa feuille, le personnage se couche sur le côté, sur le lit
@@ -157,6 +193,7 @@ func _coucher(vers) -> void:
 	if vers is Vector2:
 		position = vers + Vector2(0, 1)       # un rien devant le lit pour être dessiné par-dessus
 	_couche = true
+	vue = ""
 	sprite.play(_nom_repos())
 	sprite.speed_scale = 0.0
 	sprite.rotation = -PI / 2.0              # pieds à droite, tête à gauche
@@ -183,8 +220,11 @@ func _process(delta: float) -> void:
 		_revoir_tenue = 1.0
 		mettre_a_jour_apparence()
 		_maj_icone_tache()
+	if carte and carte.effets and not _couche:
+		carte.effets.souffler(self, delta, _taille().x, _taille().y, sprite.flip_h)
 	if occupe():
 		_geste_restant -= delta
+		_effet_du_geste(delta)
 		if _geste_restant <= 0.0:
 			_geste_restant = 0.0
 			_lever()
@@ -410,7 +450,7 @@ func _suivre_meneur(delta: float) -> void:
 	var ecart := float(su.get("ecart_px", 14)) + float(su.get("espacement_px", 13)) * (rang - 1)
 	var vers := m.position - position
 	if vers.length() <= ecart:
-		if sprite.animation != "idle":
+		if sprite.animation != _nom_repos():
 			sprite.play(_nom_repos())
 		return
 	court = vers.length() > ecart * 3.0
@@ -463,17 +503,25 @@ func _marcher(dir: Vector2, delta: float, max_d := INF, allure := 1.0) -> void:
 	var anim := "course" if court and sprite.sprite_frames.has_animation("course") else "marche"
 	if en_bateau() and sprite.sprite_frames.has_animation("ramer"):
 		anim = "ramer"
+		vue = ""
+	else:
+		# de dos en montant, de face en descendant, de profil en travers (le pas réel compte,
+		# pas la direction voulue : on glisse de côté le long d'un rocher)
+		var reel := p - position
+		vue = FabriqueSprites.vue(reel if reel.length() > 0.01 else dir, vue)
+		anim = FabriqueSprites.nom(sprite, anim, vue)
 	if sprite.animation != anim:
 		sprite.play(anim)
 	Sons.pas(self, p.distance_to(position), anim)
+	if anim == "course" and carte.effets:
+		carte.effets.pas(self, "course")
 	if anim == "ramer":
 		sprite.speed_scale = 1.0
 		position = p
 		return
-	var cadence := _course_cadence if anim == "course" else _marche_cadence
-	var fps := _course_fps if anim == "course" else _marche_fps
-	if cadence > 0.0 and delta > 0.0:
-		sprite.speed_scale = clampf(p.distance_to(position) / delta * cadence / fps, 0.25, 2.5)
+	var cad: Array = _cadences.get(anim, [0.0, 1.0])
+	if float(cad[0]) > 0.0 and delta > 0.0:
+		sprite.speed_scale = clampf(p.distance_to(position) / delta * float(cad[0]) / float(cad[1]), 0.25, 2.5)
 	position = p
 
 
@@ -487,7 +535,7 @@ func en_bateau() -> bool:
 func _nom_repos() -> String:
 	if en_bateau() and sprite.sprite_frames.has_animation("ramer_repos"):
 		return "ramer_repos"
-	return "idle"
+	return FabriqueSprites.nom(sprite, "idle", vue)
 
 
 func rect_clic() -> Rect2:

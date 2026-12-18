@@ -12,6 +12,7 @@ var n_morceau := 24
 var terrains: Array = []           # définitions, dans l'ordre d'empilement
 var index_terrain: Dictionary = {} # id -> rang
 var _bruits: Dictionary = {}
+var depart := Vector2.ZERO         # point de départ de la partie (aucun prédateur tout près)
 const CODES_EAU := {"": 0, "douce": 1, "mer": 2, "riviere": 3, "fleuve": 4}
 
 
@@ -38,6 +39,26 @@ func _init(g: int) -> void:
 
 func _b(nom: String, x: float, y: float) -> float:
 	return _bruits[nom].get_noise_2d(x, y)
+
+
+## Rangée de la planche de tuiles du terrain t pour la case (i, j). Par défaut, la case de la
+## texture périodique 4 x 4 (periodique). Terrain « variantes »: "wang" (sols PixelLab) : la rangée est
+## le code de Wang des quatre coins de la case (bit 1 haut gauche, 2 haut droit, 4 bas gauche, 8 bas
+## droit), chaque sommet tiré de la graine (part_wang de sommets « variés ») : les 16 tuiles se
+## raccordent toujours et le sol ne se répète jamais en motif.
+func variante_sol(t: int, i: int, j: int, periodique: int) -> int:
+	var d: Dictionary = terrains[t]
+	if d.get("variantes", "") != "wang":
+		return periodique
+	var seuil := int(float(d.get("part_wang", 0.5)) * 1000.0)
+	var code := 0
+	var k := 0
+	for dj in 2:
+		for di in 2:
+			if posmod(hash([graine, t, i + di, j + dj]), 1000) < seuil:
+				code |= 1 << k
+			k += 1
+	return code
 
 
 ## Biome et terrain « bruts » d'un sommet (sans les berges). Renvoie [rang du terrain, biome, eau].
@@ -162,9 +183,13 @@ func regles() -> Array:
 	var exclus_actions: Array = p.get("exclus_actions", [])
 	var exclus_plans: Array = p.get("exclus_plans", [])
 	var exclus_cat: Array = p.get("exclus_categories", [])
-	var predateurs: bool = Donnees.generation.get("predateurs", true)
+	var predateurs: bool = conf.get("predateurs", {}).get("actif", false)
 	for r in Donnees.peuplement:
-		if r.has("distance_camp_min_px") and not predateurs:
+		var de_predateurs := false
+		for o in r.get("objets", []):
+			if Donnees.objets.get(o.get("id", ""), {}).get("comportement", {}).has("predateur"):
+				de_predateurs = true
+		if de_predateurs and not predateurs:
 			continue
 		var objets := []
 		for o in r.get("objets", []):
@@ -177,6 +202,7 @@ func regles() -> Array:
 		if not objets.is_empty():
 			var r2: Dictionary = r.duplicate()
 			r2["objets"] = objets
+			r2["predateurs"] = de_predateurs
 			_regles_cache.append(r2)
 	return _regles_cache
 
@@ -208,6 +234,9 @@ func _peupler(cx: int, cy: int, i0: int, j0: int, cote: int, ter: PackedByteArra
 	var larg_min := float(eg.get("largeur_min", 1e9))
 	var f_grand := float(eg.get("facteur", 0.5))
 	var n := n_morceau
+	# prédateurs : rares, un au plus par territoire (data/carte/generation.json « predateurs »)
+	var conf_pr: Dictionary = conf.get("predateurs", {})
+	var predateur_permis := not conf_pr.is_empty() and morceau_elu(conf_pr, cx, cy)
 	for zj in range(0, n, z):
 		for zi in range(0, n, z):
 			# biome de la zone : celui de son sommet central
@@ -220,6 +249,8 @@ func _peupler(cx: int, cy: int, i0: int, j0: int, cote: int, ter: PackedByteArra
 				if type in ["crete", "falaise"] and biome_zone != "montagne" and biome_zone != "collines":
 					continue
 				if rng.randf() > float(r.get("chance", 1.0)) * mult:
+					continue
+				if r.get("predateurs", false) and not predateur_permis:
 					continue
 				var g: Array = r.get("grappe", [1, 1])
 				var nb := rng.randi_range(int(g[0]), int(g[1]))
@@ -242,7 +273,11 @@ func _peupler(cx: int, cy: int, i0: int, j0: int, cote: int, ter: PackedByteArra
 								break
 						if not libre:
 							continue
+						if r.get("predateurs", false) and pos.distance_to(depart) < float(conf_pr.get("distance_depart_min_px", 0)):
+							break
 						var id := _tirer(rng, r["objets"])
+						if r.get("predateurs", false):
+							predateur_permis = false      # un seul par territoire
 						if Donnees.objets[id].has("comportement") and not Donnees.objets[id].get("comportement", {}).has("voler"):
 							var betes := _placer_betes(id, pos, rng, res, cx, cy)
 							if betes.is_empty():

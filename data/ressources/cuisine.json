@@ -1,0 +1,45 @@
+{
+  "_doc": "Ingrédients, ustensiles et plats cuisinés (data/recettes/cuisine.json). Un plat nourrit plus que ses ingrédients crus.",
+  "ressources": {
+    "meule": {
+      "nom": "meule",
+      "icone": "ui/ressources/meule.png",
+      "description": "Pierre plate et molette ronde : on écrase le grain à genoux, d'avant en arrière. Elle ne s'use pas."
+    },
+    "farine": {
+      "nom": "farine",
+      "icone": "ui/ressources/farine.png",
+      "aliment": {
+        "nourriture": 8
+      },
+      "description": "Grain écrasé à la meule : crue, elle nourrit peu ; cuite, elle devient galette ou bouillie."
+    },
+    "galette": {
+      "nom": "galette",
+      "icone": "ui/ressources/galette.png",
+      "aliment": {
+        "nourriture": 26
+      },
+      "description": "Pâte de farine et d'eau aplatie sur une pierre brûlante : le premier pain, sans levain."
+    },
+    "bouillie": {
+      "nom": "bouillie",
+      "icone": "ui/ressources/bouillie.png",
+      "aliment": {
+        "nourriture": 22,
+        "eau": 6
+      },
+      "description": "Grain et farine cuits longtemps dans l'eau du pot : épais, chaud, facile à digérer."
+    },
+    "soupe": {
+      "nom": "soupe",
+      "icone": "ui/ressources/soupe.png",
+      "aliment": {
+        "nourriture": 18,
+        "eau": 14,
+        "sante": 4
+      },
+      "description": "Légumes mijotés dans le pot : l'eau de cuisson garde ce que la plante avait de bon."
+    }
+  }
+}

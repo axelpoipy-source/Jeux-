@@ -114,6 +114,9 @@ def main():
     with open(POPULATION, "w", encoding="utf-8") as f:
         f.write(json.dumps(pop, ensure_ascii=False, indent=2))
     print("%d feuilles dessinées, %d déclarations mises à jour" % (len(decls), n))
+    # les vues de face et de dos (carte vue de dessus) se déclarent dans les mêmes déclarations
+    import generer_faces
+    generer_faces.main()
 
 
 if __name__ == "__main__":

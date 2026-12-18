@@ -8,8 +8,14 @@ const ObjetCarte := preload("res://scripts/objet_carte.gd")
 
 var gen: GenerateurCarte
 var heros: Node2D = null
+var effets: Node2D = null        # particules des actions (scripts/effets.gd, data/effets.json)
 var objets: Node2D                      # calque trié en profondeur (y)
 var _calques: Array = []                # un TileMapLayer par terrain
+var _sol: Array = []                    # tous les calques du sol : terrains, nappes, détails
+var _nappes: Array = []                 # [{calque, terrain (index), bruit, seuil}]
+var _details: TileMapLayer               # petits détails posés sur les cases pleines
+var _choix_details := {}
+var _periodes: Array = []               # période de la texture de chaque terrain                # index de terrain -> {densite, choix: [[source, colonne]]}
 var morceaux: Dictionary = {}           # Vector2i -> {"donnees", "noeuds": [], "solides": []}
 var etats: Dictionary = {}              # clé d'objet -> état sauvegardé (épuisé, usages…)
 var retires: Dictionary = {}            # clé d'objet -> true (objet disparu pour de bon)
@@ -19,6 +25,9 @@ var position_arrivee := Vector2(INF, INF)   # où apparaît la prochaine recrue 
 var _a_charger: Array = []
 var _eau_douce: Node2D                  # eau où l'on boit (invisible, déplacée au bord voulu)
 var _eau_salee: Node2D
+var _saison := ""
+var cycle: Node = null                  # cycle du jour et des saisons (teinte de saison)
+var _centre_masque := Vector2i(1 << 30, 0)
 var case_u := 16.0
 var n := 24
 
@@ -27,36 +36,122 @@ func construire(graine: int) -> void:
 	gen = GenerateurCarte.new(graine)
 	case_u = gen.case_u
 	n = gen.n_morceau
+	var conf_nappes: Array = Donnees.carte.get("nappes", [])
 	for k in gen.terrains.size():
 		var t: Dictionary = gen.terrains[k]
-		var calque := TileMapLayer.new()
-		calque.tile_set = _jeu_de_tuiles(t["tuiles"])
-		# tuiles dessinées en résolution d'art (32 px) pour une case de 16 unités
-		calque.scale = Vector2.ONE / Donnees.ECHELLE_ART
-		calque.z_index = -10
-		calque.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-		add_child(calque)
-		_calques.append(calque)
+		_calques.append(_calque_sol(_jeu_de_tuiles(t["tuiles"])))
+		# les nappes de ce terrain (taches d'un autre sol) passent juste au-dessus de lui, sous
+		# les terrains plus hauts
+		for nd in conf_nappes:
+			if nd.get("sur", "") != t["id"]:
+				continue
+			var b := FastNoiseLite.new()
+			b.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH
+			b.seed = hash([graine, "nappe", nd["id"]]) & 0x7fffffff
+			b.frequency = float(nd.get("frequence", 0.01))
+			b.fractal_type = FastNoiseLite.FRACTAL_FBM
+			b.fractal_octaves = 2
+			_nappes.append({"calque": _calque_sol(_jeu_de_tuiles(nd["tuiles"])), "terrain": k,
+				"bruit": b, "seuil": float(nd.get("seuil", 0.3))})
+	_construire_details()
 	objets = Node2D.new()
 	objets.y_sort_enabled = true
 	add_child(objets)
 	objets.child_entered_tree.connect(func(n: Node): _pieds_dans_l_eau.call_deferred(n))
+	if effets == null:
+		effets = Node2D.new()
+		effets.set_script(load("res://scripts/effets.gd"))
+		effets.name = "Effets"
+		add_child(effets)
+	effets.configurer(self)
 	_eau_douce = _objet_virtuel("point_eau")
 	_eau_salee = _objet_virtuel("eau_mer")
 
 
+## Un calque du sol, dessiné en résolution d'art (32 px) pour une case de 16 unités.
+func _calque_sol(ts: TileSet) -> TileMapLayer:
+	var calque := TileMapLayer.new()
+	calque.tile_set = ts
+	calque.scale = Vector2.ONE / Donnees.ECHELLE_ART
+	calque.z_index = -10
+	calque.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	add_child(calque)
+	_sol.append(calque)
+	return calque
+
+
+## Planche de 16 colonnes (masques de coins) x k*k lignes (texture périodique de k x k cases).
 func _jeu_de_tuiles(chemin: String) -> TileSet:
 	var ts := TileSet.new()
 	var t := int(case_u) * Donnees.ECHELLE_ART
 	ts.tile_size = Vector2i(t, t)
+	ts.add_source(_source(chemin, t), 0)
+	return ts
+
+
+func _source(chemin: String, t: int) -> TileSetAtlasSource:
 	var src := TileSetAtlasSource.new()
 	src.texture = load("res://assets/" + chemin)
 	src.texture_region_size = Vector2i(t, t)
-	for y in 16:
-		for x in 16:
+	for y in int(src.texture.get_height()) / t:
+		for x in int(src.texture.get_width()) / t:
 			src.create_tile(Vector2i(x, y))
-	ts.add_source(src, 0)
-	return ts
+	return src
+
+
+## Période de la texture d'une planche : k pour k x k lignes de variantes.
+func _periode(calque: TileMapLayer) -> int:
+	var src: TileSetAtlasSource = calque.tile_set.get_source(0)
+	return maxi(1, int(round(sqrt(src.get_atlas_grid_size().y))))
+
+
+## Détails du sol (data/carte/generation.json « details ») : chaque planche est une ligne de cases
+## de 32 px, de n'importe quelle longueur ; toutes les planches d'un terrain forment son choix.
+func _construire_details() -> void:
+	var ts := TileSet.new()
+	var t := int(case_u) * Donnees.ECHELLE_ART
+	ts.tile_size = Vector2i(t, t)
+	var conf: Dictionary = Donnees.carte.get("details", {})
+	var id_src := 0
+	for id in conf:
+		if not gen.index_terrain.has(id):
+			continue
+		var d: Dictionary = conf[id]
+		var choix: Array = []
+		for chemin in d.get("planches", []):
+			var src := _source(chemin, t)
+			ts.add_source(src, id_src)
+			for x in src.get_atlas_grid_size().x:
+				for y in src.get_atlas_grid_size().y:
+					choix.append([id_src, Vector2i(x, y)])
+			id_src += 1
+		if not choix.is_empty():
+			_choix_details[gen.index_terrain[id]] = {"densite": float(d.get("densite", 0.1)), "choix": choix}
+	_details = _calque_sol(ts)
+
+
+## Nappes du terrain t sur la case (gi, gj) : les coins couverts par t (ou par un terrain plus
+## haut, qui la recouvre) où le bruit lent de la nappe passe son seuil.
+func _poser_nappes(t: int, gi: int, gj: int, c: Array, sommets: Dictionary) -> void:
+	for k in _nappes.size():
+		var nd: Dictionary = _nappes[k]
+		if nd["terrain"] != t:
+			continue
+		var masque := 0
+		for b in 4:
+			if c[b] < t:
+				continue
+			var sv := Vector3i(gi + (b & 1), gj + (b >> 1), k)
+			if not sommets.has(sv):
+				sommets[sv] = nd["bruit"].get_noise_2d(sv.x * case_u, sv.y * case_u)
+			if sommets[sv] > nd["seuil"]:
+				masque |= 1 << b
+		if masque != 0:
+			var cq: TileMapLayer = nd["calque"]
+			if not nd.has("periode"):
+				nd["periode"] = _periode(cq)
+			var p: int = nd["periode"]
+			cq.set_cell(Vector2i(gi, gj), 0, Vector2i(masque, posmod(gi, p) + p * posmod(gj, p)))
 
 
 func _objet_virtuel(id: String) -> Node2D:
@@ -76,6 +171,7 @@ func morceau_de(p: Vector2) -> Vector2i:
 ## les lointains.
 func suivre(p: Vector2, immediat := false) -> void:
 	var c := morceau_de(p)
+	_maj_masque_chaud(c)
 	var r := int(Donnees.carte.get("rayon_morceaux", 2))
 	var voulus := {}
 	for dy in range(-r, r + 1):
@@ -101,6 +197,10 @@ func _charger(m: Vector2i) -> void:
 	var d := gen.morceau(m.x, m.y)
 	var cote: int = d["cote"]
 	var ter: PackedByteArray = d["terrains"]
+	if _periodes.is_empty():
+		for cq in _calques:
+			_periodes.append(_periode(cq))
+	var sommets := {}       # valeurs des bruits de nappes aux sommets de ce morceau
 	for cj in n:
 		for ci in n:
 			var gi := m.x * n + ci
@@ -108,7 +208,6 @@ func _charger(m: Vector2i) -> void:
 			var k := (1 + cj) * cote + (1 + ci)
 			var c := [ter[k], ter[k + 1], ter[k + cote], ter[k + cote + 1]]
 			var bas: int = c.min()
-			var var_ := posmod(gi, 4) + 4 * posmod(gj, 4)
 			var faits := {}
 			for t in c:
 				if faits.has(t):
@@ -120,7 +219,17 @@ func _charger(m: Vector2i) -> void:
 					for b in 4:
 						if c[b] >= t:
 							masque |= 1 << b
-				_calques[t].set_cell(Vector2i(gi, gj), 0, Vector2i(masque, var_))
+				var p: int = _periodes[t]
+				_calques[t].set_cell(Vector2i(gi, gj), 0, Vector2i(masque, gen.variante_sol(t, gi, gj, posmod(gi, p) + p * posmod(gj, p))))
+				_poser_nappes(t, gi, gj, c, sommets)
+			# un petit détail sur une part des cases pleines, tiré de la position et de la graine
+			var haut: int = c.max()
+			if bas == haut and _choix_details.has(haut):
+				var dd: Dictionary = _choix_details[haut]
+				var h := hash([gen.graine, gi, gj]) & 0x7fffffff
+				if float(h % 10000) / 10000.0 < dd["densite"]:
+					var ch: Array = dd["choix"][(h / 10000) % dd["choix"].size()]
+					_details.set_cell(Vector2i(gi, gj), ch[0], ch[1])
 	var noeuds: Array = []
 	var solides: Array = []
 	var troupeaux := {}
@@ -160,7 +269,7 @@ func _decharger(m: Vector2i) -> void:
 	for cj in n:
 		for ci in n:
 			var cell := Vector2i(m.x * n + ci, m.y * n + cj)
-			for c in _calques:
+			for c in _sol:
 				c.erase_cell(cell)
 	morceaux.erase(m)
 
@@ -169,12 +278,82 @@ func _creer(id: String, cle: String, pos: Vector2) -> Node2D:
 	var o := ObjetCarte.new()
 	objets.add_child(o)
 	o.configurer(def_carte(id), cle, pos, self)
+	_teinter(o)
 	return o
 
 
-func _process(_delta: float) -> void:
+# ------------------------------------------------------------------ saisons
+## Branche le cycle du jour et des saisons (scripts/cycle_jour.gd) : son matériau d'échange de
+## couleurs teinte le sol et tout ce qui pousse ou est bâti (pas les bêtes ni les humains).
+func brancher_cycle(c: Node) -> void:
+	cycle = c
+	for calque in _sol:
+		calque.material = c.materiau_saison
+	for o in _tous():
+		if is_instance_valid(o) and o.has_method("maj_saison"):
+			_teinter(o)
+	_centre_masque = Vector2i(1 << 30, 0)
+	if heros:
+		_maj_masque_chaud(morceau_de(heros.position))
+
+
+func _teinter(o: Node) -> void:
+	if cycle == null or o.def.has("comportement") or o.def.has("aquatique") or o.sprite == null:
+		return
+	o.material = cycle.materiau_saison
+	o.sprite.use_parent_material = true
+
+
+## Masque des zones chaudes autour du morceau c (désert, savane : l'hiver n'y blanchit rien), une
+## case par pixel, transmis au cycle.
+func _maj_masque_chaud(c: Vector2i) -> void:
+	if cycle == null or c == _centre_masque:
+		return
+	_centre_masque = c
+	var r := int(Donnees.carte.get("rayon_morceaux", 2))
+	var pas := 2                          # un pixel pour 2 x 2 cases : assez fin pour une lisière
+	var cote := (2 * r + 1) * n / pas
+	var i0 := (c.x - r) * n
+	var j0 := (c.y - r) * n
+	var img := Image.create(cote, cote, false, Image.FORMAT_L8)
+	var chauds := {}
+	for b in Donnees.biomes.get("biomes", {}):
+		chauds[b] = int(Donnees.biomes["biomes"][b].get("climat", {}).get("chaleur", 0)) > 0
+	# chaud si la plupart des sommets voisins le sont : un sommet isolé de savane, aux lisières
+	# fondues, ne fait pas un carré vert au milieu de la neige
+	var autour := [Vector2i(0, 0), Vector2i(-2, 0), Vector2i(2, 0), Vector2i(0, -2), Vector2i(0, 2)]
+	for y in cote:
+		for x in cote:
+			var nb := 0
+			for d in autour:
+				if chauds.get(sommet(i0 + x * pas + d.x, j0 + y * pas + d.y)[2], false):
+					nb += 1
+			if nb >= 3:
+				img.set_pixel(x, y, Color.WHITE)
+	cycle.maj_masque(ImageTexture.create_from_image(img),
+		Rect2((Vector2(i0, j0) - Vector2(pas, pas) * 0.5) * case_u, Vector2(cote, cote) * pas * case_u))
+
+
+var _t_reflets := 0.0
+var _pas_reflets := 0.0
+
+
+func _process(delta: float) -> void:
 	if heros:
 		suivre(heros.position)
+	# reflets de l'eau : une seule horloge, quelques fois par seconde
+	_t_reflets += delta
+	_pas_reflets += delta
+	if _pas_reflets >= 0.2:
+		_pas_reflets = 0.0
+		get_tree().call_group("reflets", "maj", _t_reflets)
+	# nouvelle saison : les plantes à fruits se dépouillent ou se couvrent de fruits
+	var s: String = Etat.saison().get("id", "")
+	if s != _saison:
+		_saison = s
+		for o in _tous():
+			if is_instance_valid(o) and o.has_method("maj_saison"):
+				o.maj_saison()
 
 
 # ------------------------------------------------------------------ terrain
@@ -231,7 +410,41 @@ func vitesse_a(p: Vector2) -> float:
 	if eau_a(p) == 3:
 		return float(Donnees.carte.get("gue_vitesse", 0.5))
 	var t: int = sommet(roundi(p.x / case_u), roundi(p.y / case_u))[0]
-	return float(gen.terrains[t].get("vitesse", 1.0))
+	return float(gen.terrains[t].get("vitesse", 1.0)) * allure_du_temps(biome_a(p))
+
+
+## La neige et la boue ralentissent la marche : « vitesse » de la saison (data/saisons.json) et du
+## temps qu'il fait (data/meteo.json, selon sa force).
+func allure_du_temps(biome: String) -> float:
+	var f := float(Etat.saison().get("vitesse", 1.0))
+	var m := Etat.meteo(biome)
+	if m.has("vitesse"):
+		f *= lerpf(1.0, float(m["vitesse"]), float(m["force"]))
+	return f
+
+
+## Abri le plus protecteur à portée de p (feu, grotte, hutte, source chaude : objets dont la
+## définition a un bloc « abri » avec son rayon), ou null.
+func abri_a(p: Vector2) -> Node:
+	var meilleur: Node = null
+	var retire := -1
+	for o in _tous():
+		if not is_instance_valid(o) or not ("def" in o) or not o.def.has("abri") or o.epuise:
+			continue
+		var ab: Dictionary = o.def["abri"]
+		if o.position.distance_to(p) > float(ab.get("rayon_px", 30)):
+			continue
+		var r := int(ab.get("froid_retire", 0)) * 2 + (1 if ab.get("meteo", false) else 0)
+		if r > retire:
+			retire = r
+			meilleur = o
+	return meilleur
+
+
+## Climat ressenti en p : biome, saison, temps qu'il fait, abri proche (Etat.climat_compose).
+func climat_a(p: Vector2) -> Dictionary:
+	var abri := abri_a(p)
+	return Etat.climat_compose(biome_a(p), abri.def["abri"] if abri else {})
 
 
 ## Vrai si un corps de rayon r peut se tenir en p : pas d'eau, pas d'élément solide.
@@ -476,6 +689,50 @@ func objet_place_proche(id: String, p: Vector2, r: float) -> Node:
 	return null
 
 
+# ------------------------------------------------------------------ prédateurs
+## Les membres de la tribu présents sur la carte.
+func humains() -> Array:
+	if heros == null or not is_instance_valid(heros) or heros.partie == null:
+		return [] if heros == null else [heros]
+	return heros.partie.humains.values()
+
+
+## Le membre le plus proche de p à moins de r ; hors de toute protection si exposes.
+func humain_proche(p: Vector2, r: float, exposes := false) -> Node2D:
+	var meilleur: Node2D = null
+	var d_min := r
+	for h in humains():
+		if not is_instance_valid(h):
+			continue
+		var d: float = p.distance_to(h.position)
+		if d <= d_min and not (exposes and est_protege(h.position)):
+			d_min = d
+			meilleur = h
+	return meilleur
+
+
+## Centre du repoussoir (feu, palissade, torche du meneur) qui couvre p, ou (INF, INF).
+func repoussoir_proche(p: Vector2) -> Vector2:
+	var reg: Dictionary = Donnees.carte.get("predateurs", {})
+	var rep: Dictionary = reg.get("repoussoirs", {})
+	for o in places:
+		if not is_instance_valid(o):
+			continue
+		# par identifiant, ou par catégorie (le foyer d'une hutte est de la catégorie feu_camp)
+		var cle_r: String = o.def.get("id", "") if rep.has(o.def.get("id", "")) else str(o.def.get("categorie", ""))
+		if rep.has(cle_r) and o.position.distance_to(p) <= float(rep[cle_r]):
+			return o.position
+	var t: Dictionary = reg.get("torche", {})
+	if not t.is_empty() and heros != null and is_instance_valid(heros) and Etat.est_equipe(str(t.get("ressource", "torche"))) \
+			and heros.position.distance_to(p) <= float(t.get("rayon_px", 70)):
+		return heros.position
+	return Vector2(INF, INF)
+
+
+func est_protege(p: Vector2) -> bool:
+	return repoussoir_proche(p).x != INF
+
+
 func placer_objet(id: String, p: Vector2) -> Node:
 	var o := _creer(id, "", p)
 	places.append(o)
@@ -545,15 +802,15 @@ func _pieds_dans_l_eau(n: Node) -> void:
 ## Éclat de lumière sur l'eau : deux petits traits qui scintillent tour à tour.
 class Reflet extends Node2D:
 	var phase := 0.0
-	var _t := 0.0
 	var _etat := -1
 
 	func _ready() -> void:
 		z_index = -5
+		add_to_group("reflets")
 
-	func _process(delta: float) -> void:
-		_t += delta
-		var e := int(_t * 1.5 + phase) % 3
+	## Appelé par la carte (une horloge pour tous les reflets, pas un traitement par reflet).
+	func maj(t: float) -> void:
+		var e := int(t * 1.5 + phase) % 3
 		if e != _etat:
 			_etat = e
 			queue_redraw()

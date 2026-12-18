@@ -57,7 +57,7 @@ Décision : l'âge du bronze ouvre l'Antiquité plutôt que de former un âge à
 | Filon de cuivre (matériau) | Cuivre natif martelé vers 9 ka ; fonte vers 5000 AEC (Belovode) | La malachite, minerai vert, réduite dans un four donne le cuivre. |
 | Bronze (entrée de l'âge suivant) | Bronze à l'arsenic vers 4000 AEC, bronze à l'étain vers 3000 AEC | Un alliage cuivre-étain est plus dur que chacun de ses métaux. |
 
-Approximation volontaire : le pont n'exige que le cuivre, l'étain étant traité comme une ressource commerciale de l'Antiquité (voir `docs/dette.md`).
+Depuis le 18/12, le pont exige aussi l'étain : la cassitérite se mine dans un granite loin du départ (voir `docs/arbre-prehistoire.md`, « Pont vers l'Antiquité »). L'étain reste, dans la réalité, une ressource de commerce lointain ; le commerce viendra plus tard dans l'Antiquité.
 
 ## Antiquité
 
@@ -92,7 +92,7 @@ Demande d'Axel (17/12) : les matières les plus utilisées du monde réel, chacu
 | Préhistoire | Calcaire (chaux) | Enduits de chaux vers 12-9 ka (Göbekli Tepe, Néolithique précéramique) | Enduits, puis mortier |
 | Préhistoire | Sel (halite) | Sources salées exploitées vers 6000 AEC (Poiana Slatinei, Roumanie) | Conservation des aliments |
 | Préhistoire, fin (pont) | Cuivre (malachite, puis chalcopyrite) | Cuivre natif martelé vers 10 ka ; fonte de la malachite vers 5000 AEC | Métal, bronze |
-| Antiquité (bronze) | Étain (cassitérite) | Bronze à l'étain vers 3000 AEC | Bronze |
+| Antiquité (bronze) | Étain (cassitérite) ✓ | Bronze à l'étain vers 3000 AEC | Bronze |
 | Antiquité (bronze) | Or (natif) | Orfèvrerie de Varna vers 4500 AEC | Parure, échanges |
 | Antiquité (bronze) | Plomb (galène) | Perles de galène vers 6500 AEC (Çatal Höyük) ; plomb fondu au IVe millénaire AEC | Tuyaux, poids |
 | Antiquité (bronze) | Argent (galène argentifère) | Coupellation au IVe millénaire AEC | Monnaie, parure |

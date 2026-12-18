@@ -1,0 +1,67 @@
+{
+  "note": "Recettes de l'âge du bronze : on coule le bronze dans un moule d'argile, puis on emmanche. L'alliage lui-même se fait au four de fondeur (data/objets/camp.json, transformations). Chaque recette a ses propres quantités (l'atelier reconnaît une recette à ce qui est posé sur la toile) : le pic demande une tête plus lourde, la faucille un manche ligaturé.",
+  "recettes": [
+    {
+      "id": "couler_hache_bronze",
+      "nom": "Couler une hache de bronze",
+      "cout": {
+        "bronze": 1,
+        "argile": 1,
+        "bois": 1
+      },
+      "produit": {
+        "hache_bronze": 1
+      },
+      "duree": 5.0,
+      "requiert": {
+        "technologie": "bronze",
+        "etats": [
+          "en_apprentissage",
+          "maitrisee"
+        ]
+      },
+      "evenement": "hache_bronze_coulee"
+    },
+    {
+      "id": "couler_pic_bronze",
+      "nom": "Couler un pic de bronze",
+      "cout": {
+        "bronze": 2,
+        "argile": 2,
+        "bois": 1
+      },
+      "produit": {
+        "pic_bronze": 1
+      },
+      "duree": 5.0,
+      "requiert": {
+        "technologie": "bronze",
+        "etats": [
+          "maitrisee"
+        ]
+      },
+      "evenement": "pic_bronze_coule"
+    },
+    {
+      "id": "couler_faucille_bronze",
+      "nom": "Couler une faucille de bronze",
+      "cout": {
+        "bronze": 1,
+        "argile": 1,
+        "bois": 1,
+        "cordelette": 1
+      },
+      "produit": {
+        "faucille_bronze": 1
+      },
+      "duree": 5.0,
+      "requiert": {
+        "technologie": "bronze",
+        "etats": [
+          "maitrisee"
+        ]
+      },
+      "evenement": "faucille_bronze_coulee"
+    }
+  ]
+}

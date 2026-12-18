@@ -169,6 +169,8 @@ func _ready() -> void:
 	Etat.equipement_change.connect(_maj_stock)
 	Etat.besoins_change.connect(_besoins.queue_redraw)
 	Technologies.progression_changee.connect(_rafraichir_panneau)
+	Technologies.progression_changee.connect(_maj_age)
+	Technologies.technologie_maitrisee.connect(_sur_maitrise)
 	Technologies.technologie_eclairee.connect(func(_id): _clignoter_bouton(0))
 
 
@@ -204,12 +206,6 @@ func _creer_theme() -> Theme:
 	ThemeDB.fallback_font = police
 	t.default_font = police
 	t.default_font_size = 10
-	# panneaux et boutons en pièces de cuir cousues (assets/ui/cuir_*.png, textures à 9 tranches)
-	t.set_stylebox("panel", "PanelContainer", _cuir("ui/cuir_panneau.png", 8))
-	for etat in ["normal", "hover", "pressed", "disabled", "focus"]:
-		var b := _cuir("ui/cuir_bouton_presse.png" if etat == "pressed" else "ui/cuir_bouton.png", 3)
-		b.modulate_color = {"hover": Color(1.15, 1.12, 1.05), "disabled": Color(0.7, 0.7, 0.75)}.get(etat, Color.WHITE)
-		t.set_stylebox(etat, "Button", b)
 	t.set_color("font_color", "Button", Donnees.couleur("ciel_4"))
 	t.set_color("font_disabled_color", "Button", Donnees.couleur("pierre_1"))
 	t.set_color("font_hover_color", "Button", Donnees.couleur("ciel_4"))
@@ -218,7 +214,134 @@ func _creer_theme() -> Theme:
 	t.set_constant("shadow_offset_x", "Label", 1)
 	t.set_constant("shadow_offset_y", "Label", 1)
 	t.set_color("default_color", "RichTextLabel", Donnees.couleur("ciel_4"))
+	_habiller_theme(t)
 	return t
+
+
+var _habillage_applique: Dictionary = {}
+
+
+## Habille fenêtres, boutons et infobulles au style de l'âge (data/technologies/branches.json,
+## « ages[].interface » : fenetre_*). Rappelé à chaque ouverture de fenêtre : quand un nouvel âge
+## s'ouvre, toute l'interface change d'habit d'un coup.
+func _habiller_theme(t: Theme) -> void:
+	var h := _habillage()
+	if h == _habillage_applique or not h.has("fenetre_panneau"):
+		return
+	_habillage_applique = h
+	# marge en pixels fins de la texture (deux par unité d'interface)
+	var m: float = float(h.get("fenetre_marge", 24))
+	var fen := _cuir(h["fenetre_panneau"], m / 2.0 + 2.0)
+	fen.set_texture_margin_all(m)
+	t.set_stylebox("panel", "PanelContainer", fen)
+	for etat in ["normal", "hover", "pressed", "disabled", "focus"]:
+		var b := _cuir(h["fenetre_bouton_presse"] if etat == "pressed" else h["fenetre_bouton"], 3)
+		b.set_texture_margin_all(8)       # la couture est à 4 pixels fins du bord
+		b.set_content_margin(SIDE_LEFT, 5)
+		b.set_content_margin(SIDE_RIGHT, 5)
+		b.modulate_color = {"hover": Color(1.12, 1.1, 1.04), "disabled": Color(0.75, 0.72, 0.7)}.get(etat, Color.WHITE)
+		t.set_stylebox(etat, "Button", b)
+	if h.has("fenetre_bulle"):
+		var bu := _cuir(h["fenetre_bulle"], 4)
+		t.set_stylebox("panel", "TooltipPanel", bu)
+		t.set_color("font_color", "TooltipLabel", Donnees.couleur("ciel_4"))
+	t.set_color("font_shadow_color", "Label", Donnees.couleur(h.get("ombre_texte", "brun_1")))
+	# barres de défilement : une rainure discrète, une lanière de cuir
+	var rainure := StyleBoxFlat.new()
+	rainure.bg_color = Donnees.couleur(h.get("trait_ombre", "terre_2"))
+	rainure.bg_color.a = 0.35
+	rainure.set_corner_radius_all(2)
+	rainure.set_content_margin_all(1)
+	var lan := StyleBoxFlat.new()
+	lan.bg_color = Donnees.couleur(h.get("trait", "roux_4"))
+	lan.set_corner_radius_all(2)
+	lan.set_content_margin_all(2)
+	var lan_vive := lan.duplicate()
+	lan_vive.bg_color = Donnees.couleur(h.get("ligature", "sable_1"))
+	for barre in ["VScrollBar", "HScrollBar"]:
+		t.set_stylebox("scroll", barre, rainure)
+		t.set_stylebox("grabber", barre, lan)
+		t.set_stylebox("grabber_highlight", barre, lan_vive)
+		t.set_stylebox("grabber_pressed", barre, lan_vive)
+
+
+## Couleur d'encre d'une fenêtre : l'habillage de l'âge peut remplacer une teinte peu lisible
+## sur son cuir (« encres » : ancien nom -> nouveau).
+func _encre(nom: String) -> Color:
+	return Donnees.couleur(_habillage().get("encres", {}).get(nom, nom))
+
+
+# ------------------------------------------------------------------ passage d'âge
+var _age_habille := ""
+
+
+## L'âge atteint a changé (maîtrise du savoir d'entrée, ou partie chargée) : toute l'interface
+## prend son habillage. Sans célébration : c'est _sur_maitrise qui fête le passage en jeu.
+func _maj_age() -> void:
+	var age := Technologies.age_courant()
+	if age == _age_habille:
+		return
+	_age_habille = age
+	Donnees.appliquer_habillage(age)
+	_habillage_applique = {}
+	_habiller_theme(_theme)
+	if _panneau and _panneau_nom != "":
+		var nom := _panneau_nom
+		var arg = _panneau_arg
+		_ouvrir(nom, arg)
+
+
+## Un savoir d'entrée d'âge vient d'être maîtrisé : bandeau de célébration (ages[].celebration).
+func _sur_maitrise(id: String) -> void:
+	for a in Donnees.ages:
+		if str(a.get("entree_id", "")) == id and a.has("celebration"):
+			_maj_age()
+			celebrer(a["celebration"])
+			Etat.signaler("age_atteint")
+			Etat.signaler("age_atteint_" + str(a["id"]))
+
+
+var _bandeau_age: PanelContainer
+
+
+func celebrer(c: Dictionary) -> void:
+	if _bandeau_age and is_instance_valid(_bandeau_age):
+		_bandeau_age.queue_free()
+	Etat.dire(str(c.get("texte", "")))
+	var p := PanelContainer.new()
+	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	p.z_index = 50      # au-dessus de la fiche de savoir qui s'ouvre au même moment
+	var ligne := HBoxContainer.new()
+	ligne.add_theme_constant_override("separation", 6)
+	p.add_child(ligne)
+	if c.has("icone"):
+		var ic := TextureRect.new()
+		ic.texture = Donnees.texture(str(c["icone"]))
+		ic.custom_minimum_size = Vector2(20, 20)
+		ic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		ligne.add_child(ic)
+	var textes := VBoxContainer.new()
+	ligne.add_child(textes)
+	var titre := Label.new()
+	titre.text = str(c.get("titre", ""))
+	titre.add_theme_font_size_override("font_size", 16)
+	titre.add_theme_color_override("font_color", Donnees.couleur("bronze_5" if Donnees.palette.has("bronze_5") else "ciel_4"))
+	textes.add_child(titre)
+	var texte := Label.new()
+	texte.text = str(c.get("texte", ""))
+	texte.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	texte.custom_minimum_size = Vector2(220, 0)
+	textes.add_child(texte)
+	_racine.add_child(p)
+	p.reset_size()
+	p.position = Vector2((_taille_ecran().x - p.size.x) / 2.0, 40)
+	_bandeau_age = p
+	p.modulate.a = 0.0
+	var tw := p.create_tween()
+	tw.tween_property(p, "modulate:a", 1.0, 0.6)
+	tw.tween_interval(7.0)
+	tw.tween_property(p, "modulate:a", 0.0, 1.2)
+	tw.tween_callback(p.queue_free)
 
 
 func _cuir(chemin: String, marge: float) -> StyleBoxTexture:
@@ -230,6 +353,86 @@ func _cuir(chemin: String, marge: float) -> StyleBoxTexture:
 	s.axis_stretch_vertical = StyleBoxTexture.AXIS_STRETCH_MODE_TILE_FIT
 	s.set_content_margin_all(marge)
 	return s
+
+
+# ------------------------------------------------------------------ cadres cuits
+## Les textures à 9 tranches répétées (TILE_FIT) sont calculées par la carte graphique ; sur les
+## téléphones (navigateur, précision réduite des calculs), les grands panneaux se zébraient de
+## stries et laissaient voir le décor au travers. On « cuit » donc le cadre d'une fenêtre : ses
+## tranches sont recopiées une fois, sur le processeur, dans une image à la taille exacte de la
+## fenêtre, que la carte graphique n'a plus qu'à poser telle quelle.
+var _cadres_cuits: Dictionary = {}
+
+
+## Image d'un cadre à 9 tranches à la taille donnée (unités d'interface). marge : en pixels de la
+## texture. Les bords et le centre se répètent à leur pas (dernier motif coupé), comme TILE.
+func cuire_9_tranches(tex: Texture2D, marge: int, taille: Vector2, centre := true) -> ImageTexture:
+	var e: int = Donnees.ECHELLE_ART
+	var w := maxi(int(ceil(taille.x)) * e, marge * 2 + 1)
+	var h := maxi(int(ceil(taille.y)) * e, marge * 2 + 1)
+	var cle := "%s|%d|%d|%d|%s" % [tex.get_rid(), marge, w, h, centre]
+	if _cadres_cuits.has(cle):
+		return _cadres_cuits[cle]
+	var src: Image = tex.get_image()
+	if src.is_compressed():
+		src.decompress()
+	src.convert(Image.FORMAT_RGBA8)
+	var sw := src.get_width()
+	var sh := src.get_height()
+	var img := Image.create(w, h, false, Image.FORMAT_RGBA8)
+	# [départ source, largeur source, départ cible, largeur cible] pour chaque tiers
+	var cols := [[0, marge, 0, marge], [marge, sw - 2 * marge, marge, w - 2 * marge], [sw - marge, marge, w - marge, marge]]
+	var rangs := [[0, marge, 0, marge], [marge, sh - 2 * marge, marge, h - 2 * marge], [sh - marge, marge, h - marge, marge]]
+	for i in 3:
+		for j in 3:
+			if i == 1 and j == 1 and not centre:
+				continue
+			var c: Array = cols[i]
+			var r: Array = rangs[j]
+			if c[1] <= 0 or r[1] <= 0:
+				continue
+			var y: int = r[2]
+			while y < r[2] + r[3]:
+				var x: int = c[2]
+				var hh: int = mini(r[1], r[2] + r[3] - y)
+				while x < c[2] + c[3]:
+					var ww: int = mini(c[1], c[2] + c[3] - x)
+					img.blit_rect(src, Rect2i(c[0], r[0], ww, hh), Vector2i(x, y))
+					x += c[1]
+				y += r[1]
+	var t := ImageTexture.create_from_image(img)
+	t.set_size_override(Vector2i(w / e, h / e))
+	if _cadres_cuits.size() > 40:
+		_cadres_cuits.clear()
+	_cadres_cuits[cle] = t
+	return t
+
+
+## Un cadre cuit prêt à poser : TextureRect à la taille donnée (remplace un NinePatchRect répété).
+func cadre_cuit(chemin: String, marge: int, taille: Vector2, centre := true) -> TextureRect:
+	var r := TextureRect.new()
+	r.texture = cuire_9_tranches(Donnees.texture(chemin), marge, taille, centre)
+	r.size = r.texture.get_size()
+	r.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return r
+
+
+## Remplace le style d'un panneau par son cadre cuit à sa taille (rappelé quand il change de taille).
+func _cuire_panneau(p: PanelContainer) -> void:
+	if not is_instance_valid(p) or p.size.x < 1 or p.size.y < 1:
+		return
+	var sb = p.get_meta("style_source") if p.has_meta("style_source") else p.get_theme_stylebox("panel")
+	if not (sb is StyleBoxTexture) or sb.texture == null:
+		return
+	if not p.has_meta("style_source"):
+		p.set_meta("style_source", sb)
+	var cuit := StyleBoxTexture.new()
+	var marge: int = int(sb.get_meta("marge_px", sb.texture_margin_left))
+	cuit.texture = cuire_9_tranches(sb.texture, marge, p.size)
+	for cote in [SIDE_LEFT, SIDE_TOP, SIDE_RIGHT, SIDE_BOTTOM]:
+		cuit.set_content_margin(cote, sb.get_content_margin(cote))
+	cuit.modulate_color = sb.modulate_color
+	p.add_theme_stylebox_override("panel", cuit)
 
 
 ## Boutons dont l'infobulle rappelle la touche de l'action (mise à jour si le joueur change ses touches).
@@ -321,6 +524,18 @@ func _dessiner_besoins() -> void:
 			ressenti = "ui/ressenti_froid.png"
 		if ressenti != "":
 			_icone(ressenti, Vector2(JAUGE.x + 16, 0), true)
+	_dessiner_ciel(Vector2(JAUGE.x + 16, LIGNE_BESOIN))
+
+
+## Saison et temps qu'il fait, en pictogrammes l'un sous l'autre (data/saisons.json et
+## data/meteo.json, champ « icone » ; rien par temps clair).
+func _dessiner_ciel(pos: Vector2) -> void:
+	var s: String = Etat.saison().get("icone", "")
+	if s != "":
+		_icone(s, pos)
+	var m := Etat.meteo()
+	if m.get("icone", "") != "" and float(m.get("force", 0.0)) >= 0.5:
+		_icone(m["icone"], pos + Vector2(0, LIGNE_BESOIN))
 
 
 func _dessiner_tribu() -> void:
@@ -330,6 +545,7 @@ func _dessiner_tribu() -> void:
 	var e := Etat.etat_tribu / 100.0
 	_icone("ui/tribu.png", Vector2(0, 0), e <= 0.2)
 	_jauge(Vector2(13, 3), e, "vegetation_4" if e > 0.5 else ("sable_2" if e > 0.2 else "fruit_2"), e <= 0.2)
+	_dessiner_ciel(Vector2(JAUGE.x + 16, 0))
 	var besoin: float = maxf(1.0, float(Etat.besoin_nourriture_jour()))
 	var jours: float = float(Etat.reserve_nourriture()) / besoin
 	_icone("ui/vivres.png", Vector2(0, LIGNE_BESOIN), jours < 1.0)
@@ -382,7 +598,7 @@ func _rangee_ressources(parent: Control, quantites: Dictionary, couleur := "ciel
 		var l := Label.new()
 		l.text = str(int(quantites[id])) if chemin != "" else "%d %s" % [int(quantites[id]), Donnees.nom_ressource(id)]
 		l.add_theme_font_size_override("font_size", 10)
-		l.add_theme_color_override("font_color", Donnees.couleur(couleur))
+		l.add_theme_color_override("font_color", _encre(couleur))
 		paire.add_child(l)
 		rangee.add_child(paire)
 	parent.add_child(rangee)
@@ -400,7 +616,7 @@ func _duree(parent: Control, secondes: int, couleur := "ciel_4") -> void:
 	var l := Label.new()
 	l.text = "%d s" % secondes
 	l.add_theme_font_size_override("font_size", 10)
-	l.add_theme_color_override("font_color", Donnees.couleur(couleur))
+	l.add_theme_color_override("font_color", _encre(couleur))
 	parent.add_child(l)
 
 
@@ -456,6 +672,9 @@ func marquer_cible(o: Node) -> void:
 	_cible = o
 
 
+var _proche: Node = null
+
+
 func _process(_delta: float) -> void:
 	# les jauges bougent lentement : les redessiner 10 fois par seconde suffit
 	if Engine.get_process_frames() % 6 == 0:
@@ -470,7 +689,10 @@ func _process(_delta: float) -> void:
 	_placement.visible = avec_camp and not partie.placement.is_empty() and _panneau == null
 	_suivre_anneau()
 	var h: Node = partie.humain
-	var proche: Node = partie.objet_a_portee(h)
+	# chercher l'objet à portée parcourt les objets voisins : 7 à 8 fois par seconde suffit
+	if Engine.get_process_frames() % 8 == 0 or (_proche != null and not is_instance_valid(_proche)):
+		_proche = partie.objet_a_portee(h)
+	var proche: Node = _proche
 	if _cible and (not is_instance_valid(_cible) or not _cible.est_interactif() or h.cible_objet != _cible):
 		_cible = null
 	var montre: Node = _cible if _cible else proche
@@ -635,6 +857,7 @@ func fermer_panneau() -> void:
 
 
 func _ouvrir(nom: String, arg = null) -> void:
+	_habiller_theme(_theme)
 	if _panneau:
 		_panneau.queue_free()
 	if _panneau_nom == "":
@@ -644,12 +867,15 @@ func _ouvrir(nom: String, arg = null) -> void:
 	_panneau = PanelContainer.new()
 	_panneau.set_anchors_preset(Control.PRESET_CENTER)
 	# l'atelier et l'arbre (plein écran, cadre de branches) et le livre (couverture ornée) n'ont pas de cadre de cuir
-	if nom in ["fabriquer", "livre"] or (nom == "arbre" and not _habillage_arbre().is_empty()):
+	if nom in ["fabriquer", "livre"] or (nom == "arbre" and not _habillage().is_empty()):
 		_panneau.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
 	elif nom == "sac":
 		_panneau.add_theme_stylebox_override("panel", _style_sac())
 		_panneau.modulate.a = 0.0      # invisible le temps d'être mis en place, puis jaillit du sac
 	_racine.add_child(_panneau)
+	if not (nom in ["fabriquer", "livre"]) and not (nom == "arbre" and not _habillage().is_empty()):
+		var p := _panneau
+		p.resized.connect(func(): _cuire_panneau(p))
 	get_tree().paused = true
 	_remplir(arg)
 	if nom == "sac":
@@ -723,11 +949,17 @@ func _remplir(arg) -> void:
 		_panneau.position = ((vp - _panneau.size) / 2).round()
 
 
+## Titre de fenêtre : centré, couleur d'os, souligné de la frise de l'âge.
 func _titre(boite: Control, texte: String) -> void:
 	var l := Label.new()
 	l.text = texte
 	l.add_theme_font_size_override("font_size", 16)
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	var h := _habillage()
+	l.add_theme_color_override("font_color", Donnees.couleur(h.get("titre", "ciel_4")))
 	boite.add_child(l)
+	if h.has("fenetre_frise"):
+		boite.add_child(_motif(h["fenetre_frise"], Vector2(0, 6)))
 
 
 func _ligne(boite: Control, texte: String, couleur := "ciel_4", largeur := 300) -> Label:
@@ -735,7 +967,7 @@ func _ligne(boite: Control, texte: String, couleur := "ciel_4", largeur := 300) 
 	l.text = texte
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	l.custom_minimum_size = Vector2(largeur, 0)
-	l.add_theme_color_override("font_color", Donnees.couleur(couleur))
+	l.add_theme_color_override("font_color", _encre(couleur))
 	boite.add_child(l)
 	return l
 
@@ -755,21 +987,21 @@ var _onglet_age := "prehistoire"
 
 ## Les panneaux qui occupent tout l'écran (collés au coin, jamais enveloppés d'un défilement).
 func _plein_ecran() -> bool:
-	return _panneau_nom == "fabriquer" or (_panneau_nom == "arbre" and not _habillage_arbre().is_empty())
+	return _panneau_nom == "fabriquer" or (_panneau_nom == "arbre" and not _habillage().is_empty())
 
 
-## Habillage de l'arbre des savoirs : celui du dernier âge ouvert qui en déclare un
+## Habillage de l'arbre des savoirs : celui du dernier âge atteint qui en déclare un
 ## (data/technologies/branches.json, « ages[].interface »). L'interface change ainsi d'âge en âge.
-func _habillage_arbre() -> Dictionary:
+func _habillage() -> Dictionary:
 	var h: Dictionary = {}
 	for a in Donnees.ages:
-		if a.has("interface") and (h.is_empty() or Technologies.age_ouvert(a["id"])):
+		if a.has("interface") and (h.is_empty() or Technologies.age_atteint(a["id"])):
 			h = a["interface"]
 	return h
 
 
 func _remplir_arbre(boite: Control) -> void:
-	var h := _habillage_arbre()
+	var h := _habillage()
 	if h.is_empty():
 		_remplir_arbre_sobre(boite)
 		return
@@ -786,16 +1018,9 @@ func _remplir_arbre(boite: Control) -> void:
 	fond.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	page.add_child(fond)
 	var peau_r := Rect2(Vector2(14, 30), taille - Vector2(28, 42))
-	var peau := NinePatchRect.new()
-	peau.texture = Donnees.texture(h["arbre_peau"])
 	var m: int = int(h.get("arbre_peau_marge", 20))
-	for c in ["patch_margin_left", "patch_margin_right", "patch_margin_top", "patch_margin_bottom"]:
-		peau.set(c, m)
-	peau.axis_stretch_horizontal = NinePatchRect.AXIS_STRETCH_MODE_TILE
-	peau.axis_stretch_vertical = NinePatchRect.AXIS_STRETCH_MODE_TILE
+	var peau := cadre_cuit(h["arbre_peau"], m * Donnees.ECHELLE_ART, peau_r.size)
 	peau.position = peau_r.position
-	peau.size = peau_r.size
-	peau.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	page.add_child(peau)
 	# motifs peints sur la peau, discrets, derrière l'arbre (main négative, animal…)
 	for mo in h.get("arbre_motifs", []):
@@ -806,15 +1031,7 @@ func _remplir_arbre(boite: Control) -> void:
 		img.position = (peau_r.position + marge + (peau_r.size - marge * 2 - img.texture.get_size()) * coin).round()
 		img.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		page.add_child(img)
-	var cadre := NinePatchRect.new()
-	cadre.texture = Donnees.texture(h["arbre_cadre"])
-	for c in ["patch_margin_left", "patch_margin_right", "patch_margin_top", "patch_margin_bottom"]:
-		cadre.set(c, 12)
-	cadre.axis_stretch_horizontal = NinePatchRect.AXIS_STRETCH_MODE_TILE_FIT
-	cadre.axis_stretch_vertical = NinePatchRect.AXIS_STRETCH_MODE_TILE_FIT
-	cadre.draw_center = false
-	cadre.size = taille
-	cadre.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var cadre := cadre_cuit(h["arbre_cadre"], 12 * Donnees.ECHELLE_ART, taille, false)
 	page.add_child(cadre)
 
 	# en haut, sur la terre : l'icône des savoirs puis un onglet par âge (fermés tant qu'inatteints)
@@ -858,7 +1075,6 @@ func _remplir_arbre(boite: Control) -> void:
 		page.add_child(l)
 		return
 	var defile := ScrollContainer.new()
-	_habiller_defilement(defile, h)
 	defile.position = zone.position
 	defile.size = zone.size
 	page.add_child(defile)
@@ -878,26 +1094,6 @@ func _remplir_arbre(boite: Control) -> void:
 			var p := arbre.position + cible
 			defile.scroll_vertical = int(p.y - zone.size.y / 2)
 			defile.scroll_horizontal = int(p.x - zone.size.x / 2))
-
-
-## Barres de défilement aux couleurs de la peau : une rainure claire, une lanière de cuir.
-func _habiller_defilement(defile: ScrollContainer, h: Dictionary) -> void:
-	for barre in [defile.get_v_scroll_bar(), defile.get_h_scroll_bar()]:
-		var rainure := StyleBoxFlat.new()
-		rainure.bg_color = Donnees.couleur(h.get("trait_ombre", "terre_2"))
-		rainure.bg_color.a = 0.25
-		rainure.set_corner_radius_all(2)
-		rainure.set_content_margin_all(1)
-		var lan := StyleBoxFlat.new()
-		lan.bg_color = Donnees.couleur(h.get("trait", "roux_4"))
-		lan.set_corner_radius_all(2)
-		var lan_vive := lan.duplicate()
-		lan_vive.bg_color = Donnees.couleur(h.get("ligature", "sable_1"))
-		barre.add_theme_stylebox_override("scroll", rainure)
-		barre.add_theme_stylebox_override("grabber", lan)
-		barre.add_theme_stylebox_override("grabber_highlight", lan_vive)
-		barre.add_theme_stylebox_override("grabber_pressed", lan_vive)
-		barre.custom_minimum_size = Vector2(4, 4)
 
 
 ## Onglets des âges, dans le conteneur donné ; toucher un onglet redessine l'arbre de cet âge.
@@ -1053,6 +1249,7 @@ func _style_sac() -> StyleBoxTexture:
 	var s := StyleBoxTexture.new()
 	s.texture = Donnees.texture("ui/sac_panneau.png")
 	s.set_texture_margin_all(14)
+	s.set_meta("marge_px", 28)        # coins de 28 pixels fins (disques d'os) pour le cadre cuit
 	s.axis_stretch_horizontal = StyleBoxTexture.AXIS_STRETCH_MODE_TILE_FIT
 	s.axis_stretch_vertical = StyleBoxTexture.AXIS_STRETCH_MODE_TILE_FIT
 	s.set_content_margin_all(15)
@@ -1467,10 +1664,15 @@ func ouvrir_fiche(id: String) -> void:
 func _remplir_fiche(boite: Control, id) -> void:
 	var t: Dictionary = Donnees.technologies_par_id[id]
 	var texte := Donnees.lire_fiche(t["fiche_savoir"])
+	# le titre de la fiche devient le titre orné de la fenêtre
+	if texte.begins_with("# "):
+		var fin := texte.find("\n")
+		_titre(boite, texte.substr(2, fin - 2 if fin > 0 else -1).strip_edges())
+		texte = texte.substr(fin + 1) if fin > 0 else ""
 	var r := RichTextLabel.new()
 	r.bbcode_enabled = true
 	r.text = _md_vers_bbcode(texte)
-	r.custom_minimum_size = Vector2(340, 190)
+	r.custom_minimum_size = Vector2(340, 150)    # titre orné au-dessus : la fenêtre tient sur un écran de téléphone
 	r.scroll_active = true
 	r.add_theme_font_size_override("normal_font_size", 10)
 	r.add_theme_font_size_override("bold_font_size", 10)
@@ -1486,7 +1688,7 @@ func _md_vers_bbcode(md: String) -> String:
 		if ligne.begins_with("# "):
 			res.append("[font_size=16]%s[/font_size]" % ligne.substr(2))
 		elif ligne.begins_with("## "):
-			res.append("[color=#%s][b]%s[/b][/color]" % [Donnees.palette_brute["couleurs"]["ciel_3"], ligne.substr(3)])
+			res.append("[color=#%s][b]%s[/b][/color]" % [Donnees.palette_brute["couleurs"][_habillage().get("titre", "ciel_3")], ligne.substr(3)])
 		else:
 			res.append(ligne)
 	return "\n".join(res)
