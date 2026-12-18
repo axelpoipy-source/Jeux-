@@ -85,6 +85,48 @@
             "frames": 9,
             "fps": 14
           }
+        },
+        "directions": {
+          "face": {
+            "feuille": "sprites/lapin_pl_face.png",
+            "animations": {
+              "idle": {
+                "ligne": 0,
+                "frames": 1,
+                "fps": 4
+              },
+              "marche": {
+                "ligne": 1,
+                "frames": 9,
+                "fps": 10
+              },
+              "fuite": {
+                "ligne": 2,
+                "frames": 9,
+                "fps": 14
+              }
+            }
+          },
+          "dos": {
+            "feuille": "sprites/lapin_pl_dos.png",
+            "animations": {
+              "idle": {
+                "ligne": 0,
+                "frames": 1,
+                "fps": 4
+              },
+              "marche": {
+                "ligne": 1,
+                "frames": 9,
+                "fps": 10
+              },
+              "fuite": {
+                "ligne": 2,
+                "frames": 9,
+                "fps": 14
+              }
+            }
+          }
         }
       },
       "comportement": {
@@ -147,6 +189,48 @@
             "ligne": 2,
             "frames": 9,
             "fps": 14
+          }
+        },
+        "directions": {
+          "face": {
+            "feuille": "sprites/bouquetin_pl_face.png",
+            "animations": {
+              "idle": {
+                "ligne": 0,
+                "frames": 1,
+                "fps": 4
+              },
+              "marche": {
+                "ligne": 1,
+                "frames": 9,
+                "fps": 10
+              },
+              "fuite": {
+                "ligne": 2,
+                "frames": 9,
+                "fps": 14
+              }
+            }
+          },
+          "dos": {
+            "feuille": "sprites/bouquetin_pl_dos.png",
+            "animations": {
+              "idle": {
+                "ligne": 0,
+                "frames": 1,
+                "fps": 4
+              },
+              "marche": {
+                "ligne": 1,
+                "frames": 9,
+                "fps": 10
+              },
+              "fuite": {
+                "ligne": 2,
+                "frames": 9,
+                "fps": 14
+              }
+            }
           }
         }
       },
@@ -218,6 +302,48 @@
             "frames": 9,
             "fps": 14
           }
+        },
+        "directions": {
+          "face": {
+            "feuille": "sprites/aurochs_pl_face.png",
+            "animations": {
+              "idle": {
+                "ligne": 0,
+                "frames": 1,
+                "fps": 4
+              },
+              "marche": {
+                "ligne": 1,
+                "frames": 9,
+                "fps": 10
+              },
+              "fuite": {
+                "ligne": 2,
+                "frames": 9,
+                "fps": 14
+              }
+            }
+          },
+          "dos": {
+            "feuille": "sprites/aurochs_pl_dos.png",
+            "animations": {
+              "idle": {
+                "ligne": 0,
+                "frames": 1,
+                "fps": 4
+              },
+              "marche": {
+                "ligne": 1,
+                "frames": 9,
+                "fps": 10
+              },
+              "fuite": {
+                "ligne": 2,
+                "frames": 9,
+                "fps": 14
+              }
+            }
+          }
         }
       },
       "comportement": {
@@ -269,8 +395,8 @@
         "_doc": "Bête PixelLab (outils/pixellab/integrer_faune.py), profil vers l'est.",
         "feuille": "sprites/cheval_pl.png",
         "cadre": [
-          74,
-          74
+          76,
+          76
         ],
         "animations": {
           "idle": {
@@ -287,6 +413,48 @@
             "ligne": 2,
             "frames": 9,
             "fps": 14
+          }
+        },
+        "directions": {
+          "face": {
+            "feuille": "sprites/cheval_pl_face.png",
+            "animations": {
+              "idle": {
+                "ligne": 0,
+                "frames": 1,
+                "fps": 4
+              },
+              "marche": {
+                "ligne": 1,
+                "frames": 9,
+                "fps": 10
+              },
+              "fuite": {
+                "ligne": 2,
+                "frames": 9,
+                "fps": 14
+              }
+            }
+          },
+          "dos": {
+            "feuille": "sprites/cheval_pl_dos.png",
+            "animations": {
+              "idle": {
+                "ligne": 0,
+                "frames": 1,
+                "fps": 4
+              },
+              "marche": {
+                "ligne": 1,
+                "frames": 9,
+                "fps": 10
+              },
+              "fuite": {
+                "ligne": 2,
+                "frames": 9,
+                "fps": 14
+              }
+            }
           }
         }
       },
@@ -358,6 +526,48 @@
             "frames": 9,
             "fps": 14
           }
+        },
+        "directions": {
+          "face": {
+            "feuille": "sprites/biche_pl_face.png",
+            "animations": {
+              "idle": {
+                "ligne": 0,
+                "frames": 1,
+                "fps": 4
+              },
+              "marche": {
+                "ligne": 1,
+                "frames": 9,
+                "fps": 10
+              },
+              "fuite": {
+                "ligne": 2,
+                "frames": 9,
+                "fps": 14
+              }
+            }
+          },
+          "dos": {
+            "feuille": "sprites/biche_pl_dos.png",
+            "animations": {
+              "idle": {
+                "ligne": 0,
+                "frames": 1,
+                "fps": 4
+              },
+              "marche": {
+                "ligne": 1,
+                "frames": 9,
+                "fps": 10
+              },
+              "fuite": {
+                "ligne": 2,
+                "frames": 9,
+                "fps": 14
+              }
+            }
+          }
         }
       },
       "comportement": {
@@ -428,6 +638,48 @@
             "frames": 9,
             "fps": 14
           }
+        },
+        "directions": {
+          "face": {
+            "feuille": "sprites/cerf_pl_face.png",
+            "animations": {
+              "idle": {
+                "ligne": 0,
+                "frames": 1,
+                "fps": 4
+              },
+              "marche": {
+                "ligne": 1,
+                "frames": 9,
+                "fps": 10
+              },
+              "fuite": {
+                "ligne": 2,
+                "frames": 9,
+                "fps": 14
+              }
+            }
+          },
+          "dos": {
+            "feuille": "sprites/cerf_pl_dos.png",
+            "animations": {
+              "idle": {
+                "ligne": 0,
+                "frames": 1,
+                "fps": 4
+              },
+              "marche": {
+                "ligne": 1,
+                "frames": 9,
+                "fps": 10
+              },
+              "fuite": {
+                "ligne": 2,
+                "frames": 9,
+                "fps": 14
+              }
+            }
+          }
         }
       },
       "comportement": {
@@ -479,8 +731,8 @@
         "_doc": "Bête PixelLab (outils/pixellab/integrer_faune.py), profil vers l'est.",
         "feuille": "sprites/gazelle_pl.png",
         "cadre": [
-          52,
-          52
+          54,
+          54
         ],
         "animations": {
           "idle": {
@@ -497,6 +749,48 @@
             "ligne": 2,
             "frames": 9,
             "fps": 14
+          }
+        },
+        "directions": {
+          "face": {
+            "feuille": "sprites/gazelle_pl_face.png",
+            "animations": {
+              "idle": {
+                "ligne": 0,
+                "frames": 1,
+                "fps": 4
+              },
+              "marche": {
+                "ligne": 1,
+                "frames": 9,
+                "fps": 10
+              },
+              "fuite": {
+                "ligne": 2,
+                "frames": 9,
+                "fps": 14
+              }
+            }
+          },
+          "dos": {
+            "feuille": "sprites/gazelle_pl_dos.png",
+            "animations": {
+              "idle": {
+                "ligne": 0,
+                "frames": 1,
+                "fps": 4
+              },
+              "marche": {
+                "ligne": 1,
+                "frames": 9,
+                "fps": 10
+              },
+              "fuite": {
+                "ligne": 2,
+                "frames": 9,
+                "fps": 14
+              }
+            }
           }
         }
       },
@@ -568,6 +862,48 @@
             "frames": 9,
             "fps": 14
           }
+        },
+        "directions": {
+          "face": {
+            "feuille": "sprites/sanglier_pl_face.png",
+            "animations": {
+              "idle": {
+                "ligne": 0,
+                "frames": 1,
+                "fps": 4
+              },
+              "marche": {
+                "ligne": 1,
+                "frames": 9,
+                "fps": 10
+              },
+              "fuite": {
+                "ligne": 2,
+                "frames": 9,
+                "fps": 14
+              }
+            }
+          },
+          "dos": {
+            "feuille": "sprites/sanglier_pl_dos.png",
+            "animations": {
+              "idle": {
+                "ligne": 0,
+                "frames": 1,
+                "fps": 4
+              },
+              "marche": {
+                "ligne": 1,
+                "frames": 9,
+                "fps": 10
+              },
+              "fuite": {
+                "ligne": 2,
+                "frames": 9,
+                "fps": 14
+              }
+            }
+          }
         }
       },
       "comportement": {
@@ -638,6 +974,48 @@
             "frames": 9,
             "fps": 14
           }
+        },
+        "directions": {
+          "face": {
+            "feuille": "sprites/marmotte_pl_face.png",
+            "animations": {
+              "idle": {
+                "ligne": 0,
+                "frames": 1,
+                "fps": 4
+              },
+              "marche": {
+                "ligne": 1,
+                "frames": 9,
+                "fps": 10
+              },
+              "fuite": {
+                "ligne": 2,
+                "frames": 9,
+                "fps": 14
+              }
+            }
+          },
+          "dos": {
+            "feuille": "sprites/marmotte_pl_dos.png",
+            "animations": {
+              "idle": {
+                "ligne": 0,
+                "frames": 1,
+                "fps": 4
+              },
+              "marche": {
+                "ligne": 1,
+                "frames": 9,
+                "fps": 10
+              },
+              "fuite": {
+                "ligne": 2,
+                "frames": 9,
+                "fps": 14
+              }
+            }
+          }
         }
       },
       "comportement": {
@@ -683,8 +1061,8 @@
         "_doc": "Bête PixelLab (outils/pixellab/integrer_faune.py), profil vers l'est.",
         "feuille": "sprites/lievre_desert_pl.png",
         "cadre": [
-          30,
-          30
+          32,
+          32
         ],
         "animations": {
           "idle": {
@@ -701,6 +1079,48 @@
             "ligne": 2,
             "frames": 9,
             "fps": 14
+          }
+        },
+        "directions": {
+          "face": {
+            "feuille": "sprites/lievre_desert_pl_face.png",
+            "animations": {
+              "idle": {
+                "ligne": 0,
+                "frames": 1,
+                "fps": 4
+              },
+              "marche": {
+                "ligne": 1,
+                "frames": 9,
+                "fps": 10
+              },
+              "fuite": {
+                "ligne": 2,
+                "frames": 9,
+                "fps": 14
+              }
+            }
+          },
+          "dos": {
+            "feuille": "sprites/lievre_desert_pl_dos.png",
+            "animations": {
+              "idle": {
+                "ligne": 0,
+                "frames": 1,
+                "fps": 4
+              },
+              "marche": {
+                "ligne": 1,
+                "frames": 9,
+                "fps": 10
+              },
+              "fuite": {
+                "ligne": 2,
+                "frames": 9,
+                "fps": 14
+              }
+            }
           }
         }
       },
@@ -2441,6 +2861,48 @@
             "frames": 9,
             "fps": 14
           }
+        },
+        "directions": {
+          "face": {
+            "feuille": "sprites/loup_pl_face.png",
+            "animations": {
+              "idle": {
+                "ligne": 0,
+                "frames": 1,
+                "fps": 4
+              },
+              "marche": {
+                "ligne": 1,
+                "frames": 9,
+                "fps": 10
+              },
+              "fuite": {
+                "ligne": 2,
+                "frames": 9,
+                "fps": 14
+              }
+            }
+          },
+          "dos": {
+            "feuille": "sprites/loup_pl_dos.png",
+            "animations": {
+              "idle": {
+                "ligne": 0,
+                "frames": 1,
+                "fps": 4
+              },
+              "marche": {
+                "ligne": 1,
+                "frames": 9,
+                "fps": 10
+              },
+              "fuite": {
+                "ligne": 2,
+                "frames": 9,
+                "fps": 14
+              }
+            }
+          }
         }
       },
       "comportement": {
@@ -2618,6 +3080,48 @@
             "frames": 9,
             "fps": 14
           }
+        },
+        "directions": {
+          "face": {
+            "feuille": "sprites/hyene_pl_face.png",
+            "animations": {
+              "idle": {
+                "ligne": 0,
+                "frames": 1,
+                "fps": 4
+              },
+              "marche": {
+                "ligne": 1,
+                "frames": 9,
+                "fps": 10
+              },
+              "fuite": {
+                "ligne": 2,
+                "frames": 9,
+                "fps": 14
+              }
+            }
+          },
+          "dos": {
+            "feuille": "sprites/hyene_pl_dos.png",
+            "animations": {
+              "idle": {
+                "ligne": 0,
+                "frames": 1,
+                "fps": 4
+              },
+              "marche": {
+                "ligne": 1,
+                "frames": 9,
+                "fps": 10
+              },
+              "fuite": {
+                "ligne": 2,
+                "frames": 9,
+                "fps": 14
+              }
+            }
+          }
         }
       },
       "comportement": {
@@ -2767,6 +3271,48 @@
             "frames": 9,
             "fps": 14
           }
+        },
+        "directions": {
+          "face": {
+            "feuille": "sprites/renne_pl_face.png",
+            "animations": {
+              "idle": {
+                "ligne": 0,
+                "frames": 1,
+                "fps": 4
+              },
+              "marche": {
+                "ligne": 1,
+                "frames": 9,
+                "fps": 10
+              },
+              "fuite": {
+                "ligne": 2,
+                "frames": 9,
+                "fps": 14
+              }
+            }
+          },
+          "dos": {
+            "feuille": "sprites/renne_pl_dos.png",
+            "animations": {
+              "idle": {
+                "ligne": 0,
+                "frames": 1,
+                "fps": 4
+              },
+              "marche": {
+                "ligne": 1,
+                "frames": 9,
+                "fps": 10
+              },
+              "fuite": {
+                "ligne": 2,
+                "frames": 9,
+                "fps": 14
+              }
+            }
+          }
         }
       },
       "comportement": {
@@ -2906,6 +3452,48 @@
             "ligne": 2,
             "frames": 9,
             "fps": 14
+          }
+        },
+        "directions": {
+          "face": {
+            "feuille": "sprites/buffle_pl_face.png",
+            "animations": {
+              "idle": {
+                "ligne": 0,
+                "frames": 1,
+                "fps": 4
+              },
+              "marche": {
+                "ligne": 1,
+                "frames": 9,
+                "fps": 10
+              },
+              "fuite": {
+                "ligne": 2,
+                "frames": 9,
+                "fps": 14
+              }
+            }
+          },
+          "dos": {
+            "feuille": "sprites/buffle_pl_dos.png",
+            "animations": {
+              "idle": {
+                "ligne": 0,
+                "frames": 1,
+                "fps": 4
+              },
+              "marche": {
+                "ligne": 1,
+                "frames": 9,
+                "fps": 10
+              },
+              "fuite": {
+                "ligne": 2,
+                "frames": 9,
+                "fps": 14
+              }
+            }
           }
         }
       },

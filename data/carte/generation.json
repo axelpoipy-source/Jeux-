@@ -1043,6 +1043,10 @@
     "id": "cote",
     "terrain": "sable"
   },
+  "vegetation_biomes_note": "Biomes de la bibliothèque (champ « biomes » des objets) acceptés pour chaque biome de la carte : un élément qui déclare ses biomes ne pousse que là (generateur_carte.objets_permis). Biome absent : lui seul. vegetation_en_plus / vegetation_exclus : espèces ajoutées ou retirées pour un biome de la carte (montagne : conifères et plantes alpines ; collines : ni plantes alpines ni méditerranéennes). Les règles « berge » acceptent aussi les plantes de rivière.",
+  "vegetation_biomes": {"montagne": ["montagne", "toundra"]},
+  "vegetation_en_plus": {"montagne": ["pin", "sapin", "meleze", "cedre", "if", "bouleau", "edelweiss", "herbe_alpine", "saxifrage", "bruyere", "myrtillier", "framboisier", "genevrier", "airelle", "sorbier", "girolle", "branches_tombees", "tronc_couche", "arbre_mort", "aiguille", "basalte", "granit", "calcaire", "lichen_rocher", "dalle_givree", "galets", "roche_plate", "flanc_gres", "flanc_gris", "flanc_sombre", "seigle_sauvage"]},
+  "vegetation_exclus": {"collines": ["edelweiss", "saxifrage", "herbe_alpine", "dalle_givree", "olivier", "pistachier", "lavande"], "plaine": ["papyrus"]},
   "peuplement": {
     "note": "On reprend les règles de data/peuplement/ (biomes, chance, grappe, objets pondérés). Une règle s'applique par zone de zone_cases x zone_cases cases ; « berge » ne vaut que près de l'eau, « crete » et « falaise » que sur les hauteurs. exclus, exclus_categories : objets qui n'ont pas encore leur version vue de dessus (oiseaux en vol, poissons, plans de cadrage). solides : catégories et actions qui bloquent le passage (rayon = part de la largeur du sprite). ecart_grands : un élément plus large que largeur_min (arbre, grand rocher) garde autour de lui facteur x sa largeur libre d'autres grands éléments, pour des bois où l'on circule.",
     "zone_cases": 8,
