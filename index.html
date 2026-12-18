@@ -92,7 +92,7 @@ body {
 		</style>
 		<link id="-gd-engine-icon" rel="icon" type="image/png" href="index.icon.png" />
 <link rel="apple-touch-icon" href="index.apple-touch-icon.png"/>
-<style>#rotation{display:none;position:fixed;inset:0;background:#1b1a24;color:#e8d8c0;font:20px sans-serif;align-items:center;justify-content:center;text-align:center;z-index:10;padding:2em;line-height:1.6}@media (orientation: portrait){#rotation{display:flex}}</style><script>document.addEventListener('DOMContentLoaded',function(){var d=document.createElement('div');d.id='rotation';d.innerHTML='Tourne ton téléphone à l’horizontale<br>puis touche l’écran pour jouer en plein écran';document.body.appendChild(d);});function pleinEcran(){var e=document.documentElement;if(document.fullscreenElement||!e.requestFullscreen)return;e.requestFullscreen({navigationUI:'hide'}).then(function(){if(screen.orientation&&screen.orientation.lock){screen.orientation.lock('landscape').catch(function(){});}}).catch(function(){});}document.addEventListener('pointerdown',pleinEcran);document.addEventListener('touchend',pleinEcran);</script>
+<style>#rotation{display:none;position:fixed;inset:0;background:#1b1a24;color:#e8d8c0;font:20px sans-serif;align-items:center;justify-content:center;text-align:center;z-index:10;padding:2em;line-height:1.6}@media (orientation: portrait){#rotation{display:flex}}</style><script>document.addEventListener('DOMContentLoaded',function(){var d=document.createElement('div');d.id='rotation';d.innerHTML='Tourne ton téléphone à l’horizontale<br>puis touche l’écran pour jouer en plein écran';document.body.appendChild(d);});function pleinEcran(){var e=document.documentElement;if(document.fullscreenElement||!e.requestFullscreen)return;e.requestFullscreen({navigationUI:'hide'}).then(function(){if(screen.orientation&&screen.orientation.lock){screen.orientation.lock('landscape').catch(function(){});}}).catch(function(){});}document.addEventListener('pointerdown',function(ev){if(ev.pointerType==='touch')pleinEcran();});document.addEventListener('touchend',pleinEcran);</script>
 	</head>
 	<body>
 		<canvas id="canvas">
@@ -111,7 +111,7 @@ body {
 
 		<script src="index.js"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":12858496,"index.wasm":43699190},"focusCanvas":true,"gdextensionLibs":[]};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":12859296,"index.wasm":43699190},"focusCanvas":true,"gdextensionLibs":[]};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 
