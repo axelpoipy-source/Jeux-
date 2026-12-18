@@ -236,9 +236,37 @@
       "libelle_action": "Se reposer",
       "duree_usage": 3.0,
       "effet_besoins": {
-        "sante": 15
+        "sante": 15,
+        "sommeil": 60
       },
       "evenement": "repos_pris"
+    },
+    {
+      "id": "lit_feuilles",
+      "nom": "lit de feuilles",
+      "plan": "jeu",
+      "sprite": {
+        "feuille": "sprites/lit_feuilles.png",
+        "cadre": [
+          30,
+          14
+        ],
+        "animations": {
+          "statique": {
+            "ligne": 0,
+            "frames": 1,
+            "fps": 1
+          }
+        }
+      },
+      "action": "dormir",
+      "libelle_action": "Dormir",
+      "duree_usage": 6.0,
+      "effet_besoins": {
+        "sommeil": 100,
+        "sante": 10
+      },
+      "evenement": "sommeil_pris"
     },
     {
       "id": "flute_os",

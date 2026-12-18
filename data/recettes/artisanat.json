@@ -118,6 +118,24 @@
       "evenement": "torche_faite"
     },
     {
+      "id": "etendre_lit_feuilles",
+      "nom": "Étendre un lit de feuilles",
+      "cout": {
+        "feuilles": 4
+      },
+      "place_objet": "lit_feuilles",
+      "ecart_px": 22,
+      "duree": 3.0,
+      "requiert": {
+        "technologie": "lit_feuilles",
+        "etats": [
+          "en_apprentissage",
+          "maitrisee"
+        ]
+      },
+      "evenement": "lit_feuilles_etendu"
+    },
+    {
       "id": "etendre_litiere",
       "nom": "Étendre une litière d'herbes",
       "cout": {

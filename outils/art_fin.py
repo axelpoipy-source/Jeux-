@@ -413,8 +413,18 @@ def _vivres(t, ox, oy):
     t.rect(ox + 3, oy + 10, ox + 17, oy + 10, "terre_4")
 
 
+def _lune(t, ox, oy):
+    # sommeil : croissant de lune et deux petites étoiles
+    t.ellipse(ox + 9, oy + 10, 7, 7, "sable_3")
+    t.ellipse(ox + 9, oy + 10, 5.5, 5.5, "ciel_4")
+    t.ellipse(ox + 13, oy + 7.5, 6, 6, VIDE)
+    t.px(ox + 16, oy + 12, "ciel_4")
+    t.px(ox + 17, oy + 3, "sable_3")
+    t.px(ox + 13, oy + 2, "ciel_4")
+
+
 ICONES_INTERFACE = {
-    "besoin_eau": _goutte, "besoin_nourriture": _cuissot, "besoin_sante": _coeur,
+    "besoin_eau": _goutte, "besoin_nourriture": _cuissot, "besoin_sante": _coeur, "besoin_sommeil": _lune,
     "ressenti_chaleur": _soleil, "ressenti_froid": _flocon, "tribu": _tribu, "vivres": _vivres,
 }
 

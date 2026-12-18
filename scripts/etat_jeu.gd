@@ -151,6 +151,8 @@ func _process(delta: float) -> void:
 		besoins_change.emit()
 		return
 	for m in membres.duplicate():
+		if _usure(m, delta):
+			continue
 		for b in Donnees.besoins:
 			var id: String = b["id"]
 			var vitesse: float = float(b["baisse_par_s"]) * _acceleration_climat(m, id)
@@ -166,6 +168,40 @@ func _process(delta: float) -> void:
 				m["manque"][id] = 0.0
 	_naissances(delta)
 	besoins_change.emit()
+
+
+## Effets d'un besoin bas déclarés dans data/besoins.json : « evenement_alerte » (une fois sous le
+## seuil d'alerte, réarmé au-dessus) et « a_zero » (à zéro, d'autres besoins s'usent chaque seconde,
+## ex. le manque de sommeil ronge la santé ; « cause_a_zero » si l'un d'eux tombe à zéro).
+## Renvoie vrai si le membre en est mort.
+func _usure(m: Dictionary, delta: float) -> bool:
+	var alertes: Dictionary = m.get("alertes", {})
+	m["alertes"] = alertes
+	for b in Donnees.besoins:
+		var id: String = b["id"]
+		if not m["besoins"].has(id):          # sauvegarde d'avant ce besoin
+			m["besoins"][id] = float(b["depart"])
+			m["manque"][id] = 0.0
+		var v: float = m["besoins"][id]
+		if b.has("evenement_alerte"):
+			var bas: bool = v <= float(b.get("seuil_alerte", 0))
+			if bas and not alertes.get(id, false):
+				if b.has("message_alerte"):
+					dire(str(b["message_alerte"]) % m["nom"])
+				signaler(str(b["evenement_alerte"]))
+			alertes[id] = bas
+		if v > 0.0 or not b.has("a_zero"):
+			continue
+		for cible in b["a_zero"]:
+			var bc: Dictionary = Donnees.besoin(cible)
+			if bc.is_empty():
+				continue
+			m["besoins"][cible] = clampf(float(m["besoins"].get(cible, 0.0)) + float(b["a_zero"][cible]) * delta, 0.0, float(bc["max"]))
+			if m["besoins"][cible] <= 0.0:
+				var cause := str(b.get("cause_a_zero", b["nom"]))
+				_mourir(m, cause, "%s est mort de %s." % [m["nom"], cause])
+				return true
+	return false
 
 
 # ------------------------------------------------------------------ climat et vêtements
@@ -773,7 +809,7 @@ func appliquer_besoins(effet: Dictionary, membre_id: int) -> void:
 	for b in Donnees.besoins:
 		var id: String = b["id"]
 		if effet.has(id):
-			m["besoins"][id] = clamp(m["besoins"][id] + float(effet[id]), 0.0, float(b["max"]))
+			m["besoins"][id] = clamp(float(m["besoins"].get(id, b["depart"])) + float(effet[id]), 0.0, float(b["max"]))
 	besoins_change.emit()
 
 

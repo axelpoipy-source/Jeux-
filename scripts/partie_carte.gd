@@ -281,7 +281,7 @@ func agir_sur(o: Node, h: Node2D = null) -> void:
 		h = humain
 	if h == null or not is_instance_valid(o) or not o.est_interactif():
 		return
-	if not h.peut_travailler() and o.def.get("action") != "boire":
+	if not h.peut_travailler() and not o.def.has("effet_besoins"):   # boire, dormir : permis aux enfants
 		Etat.dire("Un enfant ne peut pas encore faire cela.")
 		return
 	var v: Dictionary = o.verifier()

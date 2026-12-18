@@ -351,6 +351,13 @@ func _besoins_urgents(portee_eau := INF) -> bool:
 		if nom != "":
 			geste(1.0, Callable())
 			return true
+	if m["besoins"].get("sommeil", 100.0) < float(auto.get("dormir_sous", 25)):
+		# vue de côté : le villageois fatigué s'assoupit sur place
+		var sol: Dictionary = auto.get("dormir_par_terre", {})
+		if not sol.is_empty():
+			var id := membre_id
+			geste(float(sol.get("duree_s", 6.0)), func(): Etat.appliquer_besoins(sol.get("effet_besoins", {}), id))
+			return true
 	return false
 
 

@@ -2761,6 +2761,13 @@
       "tailler": "tailler",
       "boire": "boire",
       "recette": "tailler",
+      "dormir": "dormir",
+      "lit_feuilles": "dormir",
+      "litiere_herbes": "dormir",
+      "couche_feuilles": "dormir",
+      "couche_peaux": "dormir",
+      "hutte_herbes": "dormir",
+      "hutte_mammouth": "dormir",
       "_repli": {
         "lancer": "chasser"
       }
@@ -2770,7 +2777,8 @@
       "facteur_vitesse": 1.9,
       "fatigue": {
         "eau": 2.5,
-        "nourriture": 2.0
+        "nourriture": 2.0,
+        "sommeil": 1.5
       }
     }
   }

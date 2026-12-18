@@ -2,6 +2,49 @@
   "note": "Savoirs de l'habitat : des abris où l'on entre (système générique des bâtiments, bloc « batiment » des objets). Dates réelles : docs/chronologie.md.",
   "technologies": [
     {
+      "id": "lit_feuilles",
+      "nom": "Lit de feuilles",
+      "age": "prehistoire",
+      "branche": "habitat",
+      "etats": [
+        "cachee",
+        "eclairee",
+        "en_apprentissage",
+        "maitrisee"
+      ],
+      "eclairee_par": [
+        "fatigue_ressentie"
+      ],
+      "message_eclairement": "Les paupières tombent. Un tas de feuilles bien épais, à l'écart de l'humidité, ferait une couche douce...",
+      "prerequis": [],
+      "apprentissage": {
+        "cout": {},
+        "temps_chercheur": 20,
+        "objectifs": [
+          {
+            "id": "etendre_lit",
+            "libelle": "Étendre un lit de feuilles",
+            "evenement": "lit_feuilles_etendu",
+            "quantite": 1
+          },
+          {
+            "id": "nuit_lit",
+            "libelle": "Y dormir",
+            "evenement": "sommeil_pris",
+            "quantite": 1
+          }
+        ]
+      },
+      "effets": {
+        "debloque": [
+          "lit_feuilles"
+        ],
+        "modificateurs": {}
+      },
+      "fiche_savoir": "fiches/lit_feuilles.md",
+      "il_y_a_ans": 1800000
+    },
+    {
       "id": "abri_branches",
       "nom": "Abri de branches",
       "age": "prehistoire",

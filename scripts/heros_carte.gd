@@ -34,6 +34,8 @@ var _boire_ici := false              # la marche en cours mène au bord de l'eau
 var _icone_tache: Texture2D = null
 var _tache_dessinee := ""
 var _suit := false                   # marche derrière le meneur (tribu sans feu)
+var _couche := false                 # allongé pour dormir (voir _coucher)
+var _offset_debout := Vector2.ZERO
 var inaccessibles: Dictionary = {}   # objet -> temps de jeu jusqu'auquel on ne le vise plus (coincé)
 
 
@@ -127,8 +129,12 @@ static func anim_geste(def: Dictionary) -> String:
 ## Geste de duree secondes ; fin est appelé à la fin. vers : point regardé.
 func geste(duree: float, fin: Callable, vers = null, anim := "action") -> void:
 	annuler()
+	_lever()
 	_geste_restant = maxf(0.05, duree)
 	_geste_fin = fin
+	if anim == "dormir" and not sprite.sprite_frames.has_animation("dormir"):
+		_coucher(vers)
+		return
 	if vers is Vector2 and absf(vers.x - position.x) > 1.0:
 		sprite.flip_h = vers.x < position.x
 	if not sprite.sprite_frames.has_animation(anim):
@@ -137,6 +143,30 @@ func geste(duree: float, fin: Callable, vers = null, anim := "action") -> void:
 		anim = "action"
 	sprite.speed_scale = 1.0
 	sprite.play(anim)
+
+
+## Dormir : sans dessin « allongé » dans sa feuille, le personnage se couche sur le côté, sur le lit
+## (vers) s'il y en a un, sinon là où il est ; il reste immobile jusqu'au réveil.
+func _coucher(vers) -> void:
+	if vers is Vector2:
+		position = vers + Vector2(0, 1)       # un rien devant le lit pour être dessiné par-dessus
+	_couche = true
+	sprite.play("idle")
+	sprite.speed_scale = 0.0
+	sprite.rotation = -PI / 2.0              # pieds à droite, tête à gauche
+	# décalage dans le repère de l'image tournée : le corps se pose au milieu du lit
+	# (sprite.position appartient au réglage « dans l'eau », on n'y touche pas)
+	_offset_debout = sprite.offset
+	sprite.offset += Vector2(6, 10)
+
+
+func _lever() -> void:
+	if not _couche:
+		return
+	_couche = false
+	sprite.rotation = 0.0
+	sprite.offset = _offset_debout
+	sprite.speed_scale = 1.0
 
 
 func _process(delta: float) -> void:
@@ -151,6 +181,7 @@ func _process(delta: float) -> void:
 		_geste_restant -= delta
 		if _geste_restant <= 0.0:
 			_geste_restant = 0.0
+			_lever()
 			sprite.play("idle")
 			var f := _geste_fin
 			_geste_fin = Callable()
@@ -255,7 +286,8 @@ func _agir(o: Node) -> void:
 		partie.agir_sur(o)
 		return
 	# un villageois n'insiste pas en silence : s'il ne peut pas, il cherchera autre chose
-	if not is_instance_valid(o) or not o.est_interactif() or not o.verifier()["ok"] or not peut_travailler():
+	if not is_instance_valid(o) or not o.est_interactif() or not o.verifier()["ok"] \
+			or not (peut_travailler() or o.def.has("effet_besoins")):
 		_liberer()
 		return
 	var id := membre_id
@@ -320,6 +352,16 @@ func _decider() -> void:
 			if Etat.manger(membre_id) != "":
 				geste(1.0, Callable())
 				return
+		if float(m["besoins"].get("sommeil", 100.0)) < float(auto.get("dormir_sous", 25)):
+			var lit := _lit_proche(float(auto.get("chercher_lit_px", 300)))
+			if lit:
+				aller_agir(lit)
+				return
+			var sol: Dictionary = auto.get("dormir_par_terre", {})
+			if not sol.is_empty():
+				var mid := membre_id
+				geste(float(sol.get("duree_s", 6.0)), func(): Etat.appliquer_besoins(sol.get("effet_besoins", {}), mid), null, "dormir")
+				return
 	var f: Node = partie.feu_tribu()
 	var t := tache()
 	if t != "libre" and peut_travailler() and partie.camp:
@@ -367,6 +409,18 @@ func _suivre_meneur(delta: float) -> void:
 		return
 	court = vers.length() > ecart * 3.0
 	_marcher(vers.normalized(), delta, vers.length() - ecart, float(su.get("vitesse_facteur", 1.2)))
+
+
+## Lit le plus proche (objet posé qui rend du sommeil : lit de feuilles, litière, couche), ou null.
+func _lit_proche(rayon: float) -> Node:
+	var meilleur: Node = null
+	for o in carte.places:
+		if is_instance_valid(o) and o.def.get("effet_besoins", {}).has("sommeil") and o.est_interactif() and not evite(o):
+			var d := position.distance_to(o.position)
+			if d < rayon:
+				rayon = d
+				meilleur = o
+	return meilleur
 
 
 ## L'objet est-il à éviter pour l'instant (on n'a pas pu l'atteindre) ?

@@ -136,6 +136,14 @@ func charger() -> void:
 	_installer_controles()
 
 
+## Définition d'un besoin (data/besoins.json) par son id, {} s'il n'existe pas.
+func besoin(id: String) -> Dictionary:
+	for b in besoins:
+		if b["id"] == id:
+			return b
+	return {}
+
+
 ## Bibliothèque : une règle de peuplement peut demander une catégorie (« categorie »: "rocher")
 ## au lieu d'un objet. Elle est remplacée ici par toutes les variantes de cette catégorie qui
 ## conviennent à au moins un biome de la règle, le poids étant partagé entre elles.

@@ -33,6 +33,24 @@
       "delai_mortel_s": 100000,
       "seuil_alerte": 35,
       "_doc": "Baisse négative : la santé remonte doucement. Elle tombe sous les morsures des prédateurs (Etat.blesser) ; à zéro, la mort est immédiate."
+    },
+    {
+      "id": "sommeil",
+      "nom": "Sommeil",
+      "icone": "ui/besoin_sommeil.png",
+      "couleur": "lointain_2",
+      "max": 100,
+      "depart": 100,
+      "baisse_par_s": 0.2,
+      "delai_mortel_s": 100000,
+      "seuil_alerte": 30,
+      "evenement_alerte": "fatigue_ressentie",
+      "message_alerte": "%s tombe de sommeil : un lit de feuilles ferait l'affaire.",
+      "a_zero": {
+        "sante": -0.5
+      },
+      "cause_a_zero": "l'épuisement",
+      "_doc": "Baisse d'environ une journée (360 s) jusqu'au seuil d'alerte. Sous le seuil : evenement_alerte (une fois, éclaire le savoir du lit de feuilles). À zéro : pas de mort directe, mais a_zero retire de la santé chaque seconde ; si la santé tombe à zéro, le membre meurt de cause_a_zero. Dormir (lit de feuilles, litière, couches) remonte le sommeil."
     }
   ],
   "climat": {

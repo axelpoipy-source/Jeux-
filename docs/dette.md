@@ -90,3 +90,10 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 - Les clés « debloque » des savoirs sont pour la plupart de simples libellés : seules « abattre », « chasser » et « chasse_distance » sont lues par le jeu ; les recettes sont liées à leur savoir par « requiert ».
 - Le lion des cavernes vit aussi en savane (c'était un félin des steppes froides d'Eurasie) : à remplacer par un lion de savane quand il aura son dessin.
 - `docs/arbre-prehistoire.md` : rites funéraires prévus mais absents des données.
+
+## Sommeil et lit de feuilles (18/12)
+- Dormir dure quelques secondes (6 s au lit de feuilles) et remplit la jauge, de jour comme de nuit : la nuit ne passe pas plus vite pendant le sommeil.
+- Pas de dessin « allongé » dans les feuilles des personnages : le dormeur est l'image de repos tournée d'un quart de tour, posée sur le lit.
+- Un villageois fatigué sans lit à portée s'allonge où il est (récupère 60 %) ; le joueur, lui, a besoin d'un lit. Deux villageois peuvent dormir sur le même lit.
+- Une fois la tribu gérée en commun (feu de la tribu), la jauge de sommeil suit l'état de la tribu comme les autres besoins : on ne gère plus le sommeil de chacun.
+- La date du lit de feuilles (1,8 million d'années, *Homo erectus* dormant au sol) est une estimation ; les plus vieilles couches conservées ont 200 000 ans. `docs/arbre-prehistoire.md` ne le liste pas encore.

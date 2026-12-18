@@ -214,7 +214,8 @@
       "libelle_action": "Se reposer",
       "duree_usage": 3.0,
       "effet_besoins": {
-        "sante": 10
+        "sante": 10,
+        "sommeil": 70
       },
       "evenement": "repos_pris"
     },
@@ -240,7 +241,8 @@
       "libelle_action": "Dormir sur les fourrures",
       "duree_usage": 3.0,
       "effet_besoins": {
-        "sante": 20
+        "sante": 20,
+        "sommeil": 100
       },
       "evenement": "repos_pris"
     },
