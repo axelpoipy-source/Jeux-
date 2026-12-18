@@ -47,6 +47,7 @@ var minage: Dictionary = {}         # data/minage.json : outils, minerais, proc�
 var inventaire: Dictionary = {}     # data/inventaire.json : sac à dos, emplacements d'outils, ouverture
 var camp: Dictionary = {}           # data/camp.json : campement (tâches, logement, réserves)
 var carte: Dictionary = {}          # data/carte/generation.json : carte vue de dessus (terrains, biomes, peuplement)
+var alimentation: Dictionary = {}   # data/alimentation.json : familles d'aliments, repas variés
 var erreurs: Array = []
 
 
@@ -125,6 +126,7 @@ func charger() -> void:
 	inventaire = _lire(RACINE + "inventaire.json")
 	carte = _lire(RACINE + "carte/generation.json")
 	camp = _lire(RACINE + "camp.json")
+	alimentation = _lire(RACINE + "alimentation.json")
 	var c := _lire(RACINE + "controles.json")
 	camera = c.get("camera", {})
 	toucher = c.get("toucher", {})
@@ -169,6 +171,17 @@ func _resoudre_categories() -> void:
 
 func couleur(nom: String) -> Color:
 	return palette.get(nom, Color.MAGENTA)
+
+
+## Famille d'une ressource (« baies », « cereales »…, data/ressources « famille »), ou "".
+## Un coût ou une liste qui nomme une famille accepte chacun de ses membres.
+func famille(id: String) -> String:
+	return str(ressources.get(id, {}).get("famille", ""))
+
+
+## Vrai si la ressource id est la ressource ou la famille nommée par cle.
+func est_de(id: String, cle: String) -> bool:
+	return id == cle or famille(id) == cle
 
 
 func nom_ressource(id: String) -> String:

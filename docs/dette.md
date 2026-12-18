@@ -90,3 +90,11 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 - Les clés « debloque » des savoirs sont pour la plupart de simples libellés : seules « abattre », « chasser » et « chasse_distance » sont lues par le jeu ; les recettes sont liées à leur savoir par « requiert ».
 - Le lion des cavernes vit aussi en savane (c'était un félin des steppes froides d'Eurasie) : à remplacer par un lion de savane quand il aura son dessin.
 - `docs/arbre-prehistoire.md` : rites funéraires prévus mais absents des données.
+
+## Cueillette : baies, fruits, grains et légumes (18/12)
+- Chaque plante donne sa propre ressource (mûres, noisettes, orge sauvage…), rangée dans une famille (« baies », « fruits », « noix », « cereales », « legumineuses », « legumes ») : les coûts et les listes du camp qui nomment une famille acceptent tous ses membres. Les anciennes ressources génériques restent pour les sauvegardes et les coûts.
+- Les plantes ne poussent que dans leurs biomes ; « collines » n'existe pas sur la carte vue de dessus : l'olivier et l'argousier (collines seulement) n'y apparaissent pas encore.
+- Les aliments n'ont pas encore de recette propre (farine, bouillie, huile d'olive, vin) : ils nourrissent, désaltèrent (melon tsamma, raisin) ou soignent (vitamines), et comptent pour les repas variés. L'olive reste peu nourrissante tant qu'aucun savoir ne la prépare.
+- Le gland du chêne, le fruit du baobab et la noix de kigelia ne sont pas cueillables : ces arbres s'abattent (un objet n'a qu'une action).
+- Le riz sauvage asiatique et le sorgho africain se côtoient avec les plantes d'Europe : le monde est un assemblage de biomes, pas une carte réelle.
+- Le cactus raquette et le cactus cierge (plantes d'Amérique) restent en décor du désert, sans fruits à cueillir.

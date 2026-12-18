@@ -1,0 +1,47 @@
+{
+  "_doc": "Cultures du Néolithique issues de la cueillette (demande d'Axel du 18/12). Le champ de céréales est dans camp.json.",
+  "objets": [
+    {
+      "id": "champ_legumes",
+      "nom": "champ de lentilles et de pois",
+      "plan": "jeu",
+      "categorie": "champ",
+      "sprite": {
+        "feuille": "sprites/camp/champ_legumes.png",
+        "cadre": [
+          64,
+          32
+        ],
+        "animations": {
+          "statique": {
+            "ligne": 0,
+            "frames": 1,
+            "fps": 1
+          }
+        }
+      },
+      "portee_action_px": 6,
+      "camp": {
+        "tache": "cultiver",
+        "transformations": [
+          {
+            "entree": {},
+            "sortie": {
+              "lentille": 1,
+              "pois": 1
+            },
+            "evenement": "legumineuses_cultivees"
+          }
+        ],
+        "saisons": [
+          "printemps",
+          "ete",
+          "automne"
+        ]
+      },
+      "action": "travailler",
+      "libelle_action": "Cultiver les légumineuses",
+      "duree_usage": 4.0
+    }
+  ]
+}

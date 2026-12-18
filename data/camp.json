@@ -22,7 +22,8 @@
       "baies",
       "fruits",
       "champignons",
-      "cereales"
+      "cereales",
+      "legumes"
     ],
     "evenement": "nourriture_perdue",
     "message": "Une part des vivres s'est gâtée pendant la nuit (%s)."

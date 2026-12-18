@@ -130,7 +130,7 @@
       "au_sol_petit": "props/atelier/petit/fruits.png"
     },
     "noix": {
-      "nom": "noix",
+      "nom": "fruits à coque",
       "aliment": {
         "nourriture": 22
       },
