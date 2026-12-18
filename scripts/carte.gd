@@ -8,6 +8,7 @@ const ObjetCarte := preload("res://scripts/objet_carte.gd")
 
 var gen: GenerateurCarte
 var heros: Node2D = null
+var effets: Node2D = null        # particules des actions (scripts/effets.gd, data/effets.json)
 var objets: Node2D                      # calque trié en profondeur (y)
 var _calques: Array = []                # un TileMapLayer par terrain
 var morceaux: Dictionary = {}           # Vector2i -> {"donnees", "noeuds": [], "solides": []}
@@ -41,6 +42,12 @@ func construire(graine: int) -> void:
 	objets.y_sort_enabled = true
 	add_child(objets)
 	objets.child_entered_tree.connect(func(n: Node): _pieds_dans_l_eau.call_deferred(n))
+	if effets == null:
+		effets = Node2D.new()
+		effets.set_script(load("res://scripts/effets.gd"))
+		effets.name = "Effets"
+		add_child(effets)
+	effets.configurer(self)
 	_eau_douce = _objet_virtuel("point_eau")
 	_eau_salee = _objet_virtuel("eau_mer")
 

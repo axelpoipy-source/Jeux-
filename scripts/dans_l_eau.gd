@@ -97,6 +97,8 @@ func _process(delta: float) -> void:
 	var depl := corps.global_position.distance_to(_avant)
 	_avant = corps.global_position
 	_depuis_ride += delta
+	if p > 0.0 and bateau == "" and depl > 0.05 and k.effets:
+		k.effets.pas(corps, "gue")
 	if (p > 0.0 or bateau != "") and depl > 0.05 and _depuis_ride >= float(_reg.get("rides_s", 0.4)):
 		_depuis_ride = 0.0
 		_rides.append([0.0, corps.global_position])

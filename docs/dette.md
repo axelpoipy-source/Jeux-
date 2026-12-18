@@ -126,3 +126,10 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 - Palette de l'Antiquité : famille bronze, patine, lin, guède et garance ajoutée à celle de la préhistoire ; seuls les assets qu'elle liste peuvent l'employer. Le décor de la carte reste dans la palette préhistorique.
 - L'habillage par âge remplace les images de l'interface une à une (« interface.textures ») : les icônes de boutons (sac, arbre, livre…) restent celles de la préhistoire.
 
+
+## Effets visuels des actions (18/12)
+- Un seul système (`scripts/effets.gd`, `data/effets.json`) : petites particules d'un pixel d'art, volontairement discrètes (demande d'Axel : « c'est du détail »).
+- Les coups sont rythmés par une cadence fixe (`cadence_s`), pas par l'image d'impact de l'animation : un éclat peut tomber un rien avant ou après le geste.
+- Les particules passent devant tout (feuillage compris) ; elles ne sont pas triées en profondeur avec les objets.
+- Les villageois autonomes ont les mêmes effets que le joueur ; les nomades et les bêtes n'ont que la poussière de fuite, les éclaboussures et la buée.
+- La buée du souffle se place d'après la taille de l'image (pas de point « museau » déclaré par espèce).

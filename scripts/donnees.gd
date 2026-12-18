@@ -49,6 +49,7 @@ var inventaire: Dictionary = {}     # data/inventaire.json : sac à dos, emplace
 var camp: Dictionary = {}           # data/camp.json : campement (tâches, logement, réserves)
 var reglages: Dictionary = {}       # data/reglages.json : panneau Réglages et options (curseurs de volume)
 var carte: Dictionary = {}          # data/carte/generation.json : carte vue de dessus (terrains, biomes, peuplement)
+var effets: Dictionary = {}        # data/effets.json : effets visuels des actions (particules)
 var alimentation: Dictionary = {}   # data/alimentation.json : familles d'aliments, repas variés
 var erreurs: Array = []
 
@@ -139,6 +140,7 @@ func charger() -> void:
 	camp = _lire(RACINE + "camp.json")
 	reglages = _lire(RACINE + "reglages.json")
 	alimentation = _lire(RACINE + "alimentation.json")
+	effets = _lire(RACINE + "effets.json")
 	var c := _lire(RACINE + "controles.json")
 	camera = c.get("camera", {})
 	toucher = c.get("toucher", {})
