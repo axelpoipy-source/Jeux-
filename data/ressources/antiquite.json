@@ -199,6 +199,26 @@
         "props/atelier/pieces_1.png"
       ],
       "au_sol_petit": "props/atelier/petit/pieces.png"
+    },
+    "galene": {
+      "nom": "galène",
+      "icone": "ui/ressources/galene.png",
+      "description": "Minerai de plomb en cubes gris et lourds, brillant comme un miroir : il cache un peu d'argent.",
+      "au_sol": [
+        "props/atelier/galene_0.png",
+        "props/atelier/galene_1.png"
+      ],
+      "au_sol_petit": "props/atelier/petit/galene.png"
+    },
+    "argent": {
+      "nom": "argent",
+      "icone": "ui/ressources/argent.png",
+      "description": "Argent tiré du plomb fondu sur une coupelle de cendre d'os : blanc, brillant, rare.",
+      "au_sol": [
+        "props/atelier/argent_0.png",
+        "props/atelier/argent_1.png"
+      ],
+      "au_sol_petit": "props/atelier/petit/argent.png"
     }
   }
 }

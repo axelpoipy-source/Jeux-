@@ -137,6 +137,16 @@
           },
           {
             "entree": {
+              "argent": 1
+            },
+            "sortie": {
+              "cassiterite": 2,
+              "cuivre": 1
+            },
+            "evenement": "echange_conclu"
+          },
+          {
+            "entree": {
               "pieces": 2
             },
             "sortie": {
@@ -319,6 +329,16 @@
                 "maitrisee"
               ]
             }
+          },
+          {
+            "entree": {
+              "argent": 1
+            },
+            "sortie": {
+              "cassiterite": 2,
+              "cuivre": 1
+            },
+            "evenement": "echange_conclu"
           },
           {
             "entree": {
@@ -507,6 +527,16 @@
           },
           {
             "entree": {
+              "argent": 1
+            },
+            "sortie": {
+              "cassiterite": 2,
+              "cuivre": 1
+            },
+            "evenement": "echange_conclu"
+          },
+          {
+            "entree": {
               "pieces": 2
             },
             "sortie": {
@@ -679,6 +709,16 @@
                 "maitrisee"
               ]
             }
+          },
+          {
+            "entree": {
+              "argent": 1
+            },
+            "sortie": {
+              "cassiterite": 2,
+              "cuivre": 1
+            },
+            "evenement": "echange_conclu"
           },
           {
             "entree": {
@@ -858,6 +898,16 @@
           },
           {
             "entree": {
+              "argent": 1
+            },
+            "sortie": {
+              "cassiterite": 2,
+              "cuivre": 1
+            },
+            "evenement": "echange_conclu"
+          },
+          {
+            "entree": {
               "pieces": 2
             },
             "sortie": {
@@ -947,6 +997,16 @@
               "viande_sechee": 3
             },
             "sortie": {
+              "cuivre": 1
+            },
+            "evenement": "echange_conclu"
+          },
+          {
+            "entree": {
+              "argent": 1
+            },
+            "sortie": {
+              "cassiterite": 2,
               "cuivre": 1
             },
             "evenement": "echange_conclu"
@@ -1247,6 +1307,65 @@
         "trace": "front_taille"
       },
       "commentaire": "Filon d'or natif dans le quartz (orfèvrerie). Rare, en montagne ; on ne le remarque qu'une fois le bronze maîtrisé."
+    },
+    {
+      "id": "flanc_argent",
+      "nom": "falaise de calcaire",
+      "plan": "jeu",
+      "sprite": {
+        "feuille": "sprites/roches/flanc_argent.png",
+        "cadre": [
+          56,
+          52
+        ],
+        "animations": {
+          "sterile": {
+            "ligne": 0,
+            "frames": 4,
+            "fps": 1
+          },
+          "galene_pauvre": {
+            "ligne": 1,
+            "frames": 4,
+            "fps": 1
+          },
+          "galene_riche": {
+            "ligne": 2,
+            "frames": 4,
+            "fps": 1
+          }
+        }
+      },
+      "action": "miner",
+      "libelle_action": "Attaquer la falaise",
+      "duree_usage": 4.0,
+      "portee_action_px": 36,
+      "evenement": "roche_minee",
+      "minage": {
+        "pierre_par_coup": 4,
+        "minerai_par_coup": 3,
+        "gisements": [
+          {
+            "minerai": "galene",
+            "chance": 1.0,
+            "teneur": [
+              0.3,
+              0.6
+            ],
+            "apparait_si": {
+              "technologie": "bronze",
+              "etats": [
+                "maitrisee"
+              ]
+            }
+          }
+        ]
+      },
+      "epuisement": {
+        "apres_usages": 7,
+        "trace": "front_taille"
+      },
+      "commentaire": "Filon de galène (plomb argentifère) dans le calcaire : on en tire l'argent par coupellation. On ne le remarque qu'une fois le bronze maîtrisé."
     }
   ]
 }

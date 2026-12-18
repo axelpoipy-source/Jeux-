@@ -825,6 +825,25 @@
               ]
             },
             "note": "Verre : sable fondu au four, en perles."
+          },
+          {
+            "entree": {
+              "galene": 3,
+              "os": 1,
+              "bois": 4
+            },
+            "sortie": {
+              "argent": 1
+            },
+            "evenement": "argent_coupelle",
+            "requiert": {
+              "technologie": "argent",
+              "etats": [
+                "en_apprentissage",
+                "maitrisee"
+              ]
+            },
+            "note": "Coupellation : le plomb fondu sur une coupelle de cendre d'os s'oxyde et boit la cendre, la goutte d'argent reste."
           }
         ],
         "note": "Chaque geste fait la première transformation possible avec le stock ; une transformation peut exiger un savoir (« requiert »). L'alliage passe avant la fonte : le cuivre fondu sert au bronze."

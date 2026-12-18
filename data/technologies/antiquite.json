@@ -349,6 +349,47 @@
       "il_y_a_ans": 4600
     },
     {
+      "id": "argent",
+      "nom": "Argent (coupellation)",
+      "age": "antiquite",
+      "branche": "metallurgie",
+      "etats": [
+        "cachee",
+        "eclairee",
+        "en_apprentissage",
+        "maitrisee"
+      ],
+      "eclairee_par": [
+        "extrait_galene"
+      ],
+      "eclairee_si_prerequis": true,
+      "message_eclairement": "Ce minerai gris et lourd brille comme un miroir là où on le casse. Fondu, il laisse couler du plomb… et peut-être autre chose.",
+      "prerequis": [
+        "bronze"
+      ],
+      "apprentissage": {
+        "cout": {
+          "galene": 2,
+          "os": 2
+        },
+        "temps_chercheur": 150,
+        "objectifs": [
+          {
+            "id": "argent_coupelle",
+            "libelle": "Coupeller l'argent au four",
+            "evenement": "argent_coupelle",
+            "quantite": 2
+          }
+        ]
+      },
+      "effets": {
+        "debloque": [],
+        "modificateurs": {}
+      },
+      "fiche_savoir": "fiches/argent.md",
+      "il_y_a_ans": 5000
+    },
+    {
       "id": "verre",
       "nom": "Verre",
       "age": "antiquite",

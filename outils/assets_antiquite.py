@@ -452,8 +452,8 @@ def boucher_trous(m):
         dehors = n
 
 
-def flanc_or():
-    """Falaise de quartz blanc veinée d'or : la feuille de basalte repeinte, rognons devenus paillettes."""
+def flanc_repeint(roche, grains_map, oxyde, nom_fichier, graine):
+    """Falaise tirée de la feuille de basalte : roche repeinte, rognons devenus le minerai (paillettes pleines)."""
     src = np.array(Image.open(os.path.join(RACINE, "assets/sprites/roches/flanc_sombre.png")).convert("RGBA"))
     fh = src.shape[0] // 7
     nom_de = {v.lower(): k for k, v in PREHISTO["couleurs"].items()}
@@ -463,24 +463,86 @@ def flanc_or():
         grains = (bloc != src[0:fh]).any(2) if r else np.zeros(bloc.shape[:2], bool)
         grains = boucher_trous(grains) & (bloc[..., 3] > 0)   # paillettes pleines, pas des anneaux
         out = bloc.copy()
-        hs = hache(bloc.shape[0], bloc.shape[1], 57)
+        hs = hache(bloc.shape[0], bloc.shape[1], graine)
         for y, x in zip(*np.nonzero(bloc[..., 3])):
             nom = nom_de.get("%02x%02x%02x" % tuple(bloc[y, x, :3]))
             if nom is None:
                 continue
             if grains[y, x]:
-                nouveau = QUARTZ_GRAINS.get(nom, nom)
+                nouveau = grains_map.get(nom, nom)
             else:
-                nouveau = QUARTZ_ROCHE.get(nom, nom)
+                nouveau = roche.get(nom, nom)
                 if hs[y, x] < .04:
-                    nouveau = "roux_4"          # oxyde de fer dans le quartz
+                    nouveau = oxyde
             out[y, x] = rgb(nouveau)
         lignes.append(out)
-    AB.ecrire(Image.fromarray(np.concatenate(lignes, 0), "RGBA"), "sprites/roches/flanc_or.png")
+    AB.ecrire(Image.fromarray(np.concatenate(lignes, 0), "RGBA"), "sprites/roches/%s.png" % nom_fichier)
+
+
+def flanc_or():
+    """Falaise de quartz blanc veinée d'or."""
+    flanc_repeint(QUARTZ_ROCHE, QUARTZ_GRAINS, "roux_4", "flanc_or", 57)
+
+
+# calcaire crème à cubes de galène gris acier, reflets de miroir
+CALCAIRE_ROCHE = {"nuit_1": "terre_1", "nuit_2": "sable_1", "ciel_1": "sable_2", "ciel_2": "sable_3", "pierre_1": "sable_3",
+                  "pierre_2": "lin_4", "roche_ombre": "sable_1", "gris_3": "sable_2", "gris_2": "sable_1",
+                  "gris_4": "sable_3", "gris_5": "lin_4", "gris_1": "terre_2"}
+GALENE_GRAINS = {"pierre_2": "ciel_4", "pierre_1": "gris_4", "nuit_1": "nuit_1", "nuit_2": "gris_1",
+                 "ciel_1": "gris_3", "ciel_2": "gris_4", "roche_ombre": "gris_2", "gris_5": "ciel_4", "gris_4": "gris_3",
+                 "gris_3": "gris_2", "gris_2": "gris_1"}
+
+
+def flanc_argent():
+    flanc_repeint(CALCAIRE_ROCHE, GALENE_GRAINS, "brun_2", "flanc_argent", 91)
+
+
+ARGENT = ["gris_2", "gris_3", "gris_4", "gris_5", "ciel_4"]
+
+
+def ic_galene(t):
+    for (x, y, c) in ((5, 10, 5), (11, 8, 6), (9, 14, 4)):
+        t.poly([(x, y), (x + c, y - 2), (x + c + 2, y + c - 2), (x + 2, y + c)], "gris_2")
+        t.poly([(x, y), (x + c, y - 2), (x + c - 1, y + 1), (x + 1, y + 2)], "gris_4")
+        t.px(x + 1, y, "ciel_4")
+
+
+def ic_argent(t):
+    t.ellipse(10, 12, 7, 4, "gris_3")
+    t.ellipse(10, 11, 6, 3.4, "gris_5")
+    t.ellipse(8, 10, 2.5, 1.2, "ciel_4")
+    t.px(13, 12, "gris_4")
+
+
+def sol_galene(g):
+    t, rng = AA.Toile(), np.random.RandomState(g)
+    for i in range(4):
+        cx, cy, c = rng.uniform(10, 28), rng.uniform(12, 28), rng.uniform(5, 8)
+        cube = AA.poly(t, [(cx, cy), (cx + c, cy - 2), (cx + c + 2, cy + c - 2), (cx + 2, cy + c)])
+        AA.modele(t, cube, ["gris_1", "gris_2", "gris_3", "gris_4"], g + i, .04)
+        dessus = AA.poly(t, [(cx, cy), (cx + c, cy - 2), (cx + c - 1.5, cy + .8), (cx + .8, cy + 2)])
+        t.peindre(dessus, "gris_5")
+        t.peindre(AA.ellipse(t, cx + 1.5, cy, .7, .5), "ciel_4")
+    return AA.finir(t, contour="nuit_1")
+
+
+def sol_argent(g):
+    t, rng = AA.Toile(), np.random.RandomState(g)
+    for i in range(2 + g % 2):
+        cx, cy = 14 + 12 * i + rng.uniform(-2, 2), 22 + rng.uniform(-5, 5)
+        t.peindre(AA.ellipse(t, cx, cy + 1.5, 7, 4), "gris_2")
+        AA.modele(t, AA.ellipse(t, cx, cy, 7, 4), ARGENT, g + i, .03)
+        t.peindre(AA.ellipse(t, cx - 2, cy - 1.2, 2.4, 1), "ciel_4")
+    return AA.finir(t, contour="nuit_1")
+
+
+ICONES_SUITE.update({"galene": ic_galene, "argent": ic_argent})
+AU_SOL_SUITE.update({"galene": sol_galene, "argent": sol_argent})
 
 
 def suite():
     flanc_or()
+    flanc_argent()
     for nom, dessin in ICONES_SUITE.items():
         AB.ecrire(icones_ressources.icone(dessin), "ui/ressources/%s.png" % nom)
     chemin = os.path.join(RACINE, "data/ressources/antiquite.json")

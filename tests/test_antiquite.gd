@@ -244,6 +244,17 @@ func _process(_delta: float) -> bool:
 	etat.ajouter({"sable": 3, "bois": 4})
 	four2.agir(mid)
 	verifier(etat.quantite("perles_verre") == 2 and _vus.has("perles_fondues"), "le four fond le sable en perles de verre")
+	# --- argent : galène, coupellation au four
+	etat.signaler("extrait_galene")
+	verifier(tech.etat("argent") == "eclairee", "la galène éclaire l'argent")
+	etat.ajouter(donnees.technologies_par_id["argent"]["apprentissage"].get("cout", {}))
+	verifier(tech.commencer("argent"), "l'argent s'apprend")
+	for rid in ["cuivre", "cassiterite", "malachite", "sable"]:
+		etat.ajouter({rid: -etat.quantite(rid)})
+	etat.ajouter({"galene": 3, "os": 1, "bois": 4})
+	four2.agir(mid)
+	verifier(etat.quantite("argent") == 1 and _vus.has("argent_coupelle"), "le four coupelle la galène en argent")
+	verifier(car.offres().any(func(t): return t["entree"].has("argent")), "les marchands prennent l'argent")
 	etat.signaler("extrait_or")
 	verifier(tech.etat("orfevrerie") == "eclairee", "une pépite d'or éclaire l'orfèvrerie")
 	etat.ajouter(donnees.technologies_par_id["orfevrerie"]["apprentissage"].get("cout", {}))
