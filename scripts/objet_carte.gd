@@ -69,6 +69,7 @@ func configurer(d: Dictionary, c: String, pos: Vector2, k: Node) -> void:
 		var teinte := Donnees.couleur("eau_2").lerp(Color.WHITE, 0.4)
 		teinte.a = float(Donnees.carte.get("poissons", {}).get("opacite", 0.7))
 		sprite.modulate = teinte
+	maj_saison()
 	_revoir_traitement()
 	queue_redraw()
 
@@ -279,6 +280,20 @@ func _recruter() -> bool:
 	return true
 
 
+## Plante à fruits : hors de ses « saisons_recolte », elle se montre dépouillée (l'image
+## « cueillie »), en saison elle reprend ses fruits. Appelé à la pose et à chaque changement de saison.
+func maj_saison() -> void:
+	if not def.has("saisons_recolte") or epuise or sprite == null:
+		return
+	var ae: String = def.get("epuisement", {}).get("animation_epuise", "")
+	var en_saison: bool = Etat.saison().get("id", "") in def["saisons_recolte"]
+	var voulue: String = sprite.sprite_frames.get_animation_names()[0] if en_saison else ae
+	if voulue != "" and sprite.animation != voulue and sprite.sprite_frames.has_animation(voulue):
+		sprite.play(voulue)
+	if not en_saison:
+		self.selectionne = false
+
+
 func _epuiser() -> void:
 	var ep: Dictionary = def.get("epuisement", {})
 	epuise = true
@@ -303,9 +318,15 @@ func _process(delta: float) -> void:
 			visible = true
 			if sprite:
 				sprite.play(sprite.sprite_frames.get_animation_names()[0])
+				maj_saison()
 			carte.noter_etat(self)
 	if vie > 0.0:
-		vie -= delta
+		# la pluie et la neige usent le feu plus vite (data/meteo.json « usure_feu »)
+		var m := Etat.meteo(carte.biome_a(position))
+		var usure := 1.0
+		if m.has("usure_feu"):
+			usure = lerpf(1.0, float(m["usure_feu"]), float(m["force"]))
+		vie -= delta * usure
 		if vie <= 0.0:
 			carte.retirer_objet(self)
 			return

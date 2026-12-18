@@ -469,9 +469,28 @@
       "id": "neige",
       "rubrique": "climat",
       "titre": "Neige",
-      "texte": "La neige tombe l'hiver, sauf au désert. Abrite-toi.",
+      "texte": "La neige tombe l'hiver, sauf au désert. Elle glace et ralentit la marche : reste près du feu ou sous un abri.",
       "declencheurs": [
         "signal:meteo_neige"
+      ]
+    },
+    {
+      "id": "grand_froid",
+      "rubrique": "climat",
+      "titre": "Le grand froid",
+      "texte": "Neige, hiver et collines s'additionnent : sans feu, abri ni vêtement chaud, le grand froid blesse puis tue.",
+      "declencheurs": [
+        "signal:grand_froid"
+      ]
+    },
+    {
+      "id": "hiver_reserves",
+      "rubrique": "climat",
+      "titre": "Préparer l'hiver",
+      "texte": "L'hiver, les plantes ne donnent plus rien. Noix, grains et viande séchée se gardent : fais des réserves dès l'automne.",
+      "declencheurs": [
+        "signal:saison_automne",
+        "signal:saison_hiver"
       ]
     },
     {
@@ -584,6 +603,26 @@
       "declencheurs": [
         "signal:sans_pagaie",
         "signal:pagaie_taillee"
+      ]
+    },
+    {
+      "id": "cuisine",
+      "rubrique": "feu",
+      "titre": "Cuisiner",
+      "texte": "Une meule écrase le grain en farine. Cuite au feu, en galette ou au pot, elle nourrit bien plus que le grain cru.",
+      "declencheurs": [
+        "signal:farine_moulue",
+        "signal:meule_faconnee"
+      ]
+    },
+    {
+      "id": "pot_au_feu",
+      "rubrique": "feu",
+      "titre": "Le pot sur le feu",
+      "texte": "Un pot au sac et un feu tout près : grain et farine font une bouillie, les légumes une soupe qui désaltère.",
+      "declencheurs": [
+        "signal:plat_mijote",
+        "signal:pot_cuit"
       ]
     }
   ]

@@ -784,6 +784,11 @@
       "duree_vie_s": 90,
       "prolongation_s": 60,
       "modificateur_duree": "feu_camp.duree_vie",
+      "abri": {
+        "rayon_px": 48,
+        "froid_retire": 1,
+        "message": "Le feu réchauffe."
+      },
       "fin_de_vie": {
         "trace": "cendres"
       },
@@ -821,6 +826,11 @@
       },
       "evenement": "feu_tribu_attise",
       "camp": true,
+      "abri": {
+        "rayon_px": 72,
+        "froid_retire": 1,
+        "message": "Le feu de la tribu réchauffe."
+      },
       "lumiere": {
         "couleur": "feu_2",
         "rayon_px": 160,

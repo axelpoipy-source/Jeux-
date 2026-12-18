@@ -1,11 +1,12 @@
 {
-  "note": "Les quatre saisons. Une saison dure duree_jours journées. couleurs : échanges de palette appliqués aux fonds, au sol et aux plantes (« chaud » : version des zones chaudes, sans neige). climat : niveaux de froid ou de chaleur ajoutés partout. recolte : les plantes dont le champ saisons_recolte ne contient pas la saison n'ont pas de fruits. saison_depart : rang de la saison au début d'une partie (1 = été, pour trouver des fruits).",
+  "note": "Les quatre saisons. Une saison dure duree_jours journées. couleurs : échanges de palette appliqués aux fonds, au sol et aux plantes (« chaud » : version des zones chaudes, sans neige). climat : niveaux de froid ou de chaleur ajoutés partout. recolte : les plantes dont le champ saisons_recolte ne contient pas la saison n'ont pas de fruits. saison_depart : rang de la saison au début d'une partie (1 = été, pour trouver des fruits). vitesse : la marche est ralentie (neige au sol l'hiver). couleurs_carte : échanges propres à la carte vue de dessus (on y voit le sol d'en haut : la neige le couvre davantage) ; à défaut, couleurs. icone : pictogramme de la saison, à côté des jauges.",
   "duree_jours": 12,
   "transition_jours": 2,
   "saisons": [
     {
       "id": "printemps",
       "nom": "Printemps",
+      "icone": "ui/saison_printemps.png",
       "message": "Le printemps : les bourgeons éclatent.",
       "couleurs": {
         "vegetation_2": "vegetation_3",
@@ -16,6 +17,7 @@
     {
       "id": "ete",
       "nom": "Été",
+      "icone": "ui/saison_ete.png",
       "message": "L'été : les fruits mûrissent.",
       "couleurs": {},
       "climat": {
@@ -25,11 +27,17 @@
     {
       "id": "automne",
       "nom": "Automne",
-      "message": "L'automne : les feuilles roussissent, les noix tombent.",
+      "icone": "ui/saison_automne.png",
+      "message": "L'automne : les feuilles roussissent, les noix tombent. Fais des réserves avant l'hiver.",
       "couleurs": {
         "vegetation_2": "terre_3",
         "vegetation_3": "sable_1",
         "vegetation_4": "sable_2"
+      },
+      "couleurs_carte": {
+        "vegetation_4": "sable_2",
+        "vegetation_2": "terre_3",
+        "vegetation_5": "sable_3"
       },
       "couleurs_chaud": {
         "vegetation_3": "sable_1",
@@ -40,11 +48,19 @@
     {
       "id": "hiver",
       "nom": "Hiver",
-      "message": "L'hiver : la neige recouvre tout. Il faut des vêtements chauds.",
+      "icone": "ui/saison_hiver.png",
+      "message": "L'hiver : la neige recouvre tout, les fruits ont disparu. Il faut du feu, un abri, des vêtements chauds.",
       "couleurs": {
         "vegetation_2": "pierre_2",
         "vegetation_3": "ciel_4",
         "vegetation_4": "ciel_4",
+        "vegetation_1": "pierre_1"
+      },
+      "couleurs_carte": {
+        "vegetation_3": "ciel_4",
+        "vegetation_4": "ciel_4",
+        "vegetation_5": "ciel_4",
+        "vegetation_2": "neige_ombre",
         "vegetation_1": "pierre_1"
       },
       "couleurs_chaud": {
@@ -53,7 +69,8 @@
       },
       "climat": {
         "froid": 1
-      }
+      },
+      "vitesse": 0.9
     }
   ],
   "saison_depart": 1

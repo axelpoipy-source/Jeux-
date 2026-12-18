@@ -133,3 +133,11 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 - Les particules passent devant tout (feuillage compris) ; elles ne sont pas triées en profondeur avec les objets.
 - Les villageois autonomes ont les mêmes effets que le joueur ; les nomades et les bêtes n'ont que la poussière de fuite, les éclaboussures et la buée.
 - La buée du souffle se place d'après la taille de l'image (pas de point « museau » déclaré par espèce).
+
+## Saisons, météo et cuisine sur la carte (18/12)
+- La météo de la carte (`scripts/meteo_carte.gd`) prolonge celle de la vue de côté (`scripts/meteo.gd`) : même temps tiré de la graine, mêmes réglages ; seul le dessin vu d'en haut change. Le vent ne courbe pas encore les plantes de la carte (pas de souplesse posée sur leurs sprites).
+- L'hiver blanchit la carte par échange de couleurs de la palette (`couleurs_carte` de l'hiver dans `data/saisons.json`) : pas de vraie couche de neige qui s'accumule ou fond, pas de traces de pas. Les zones chaudes (désert, savane) sont épargnées grâce à un masque d'une case sur deux autour du personnage : à leur lisière, la limite reste en marches de 32 unités.
+- Le froid ressenti = biome + saison + pluie ou neige − abri le plus proche (feu, grotte, hutte, source chaude). Le feu ne retire qu'un niveau : sous la neige, aux collines ou en montagne, il faut aussi un vêtement chaud. Au-delà de 2 niveaux, la santé baisse (`data/besoins.json`, « degats »).
+- Posées sur la peau, des ressources d'une même famille valent le coût de la famille (2 grains d'engrain = « 2 céréales ») ; mais le prélèvement prend dans le sac les membres les moins nourrissants, pas forcément ceux posés.
+- Les plats cuisinés (farine, galette, bouillie, soupe) n'ont qu'une icône : pas d'image posée sur la peau de l'atelier ni de geste « moudre » dédié. La meule et le pot ne se voient pas dans les mains.
+- Bouillie et soupe exigent un pot ; en vrai, on faisait aussi bouillir de l'eau avec des pierres chauffées dans une peau, bien avant la poterie : pas modélisé.

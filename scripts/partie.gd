@@ -476,6 +476,15 @@ func _accord(r: Dictionary, pose: Dictionary) -> int:
 	if not Etat.savoir_atteint(r) or r.get("camp_seulement", false):
 		return 0
 	var cout: Dictionary = r.get("cout", {})
+	# un coût qui nomme une famille (« cereales », « legumes ») accepte chacun de ses membres :
+	# deux grains d'engrain posés valent « 2 céréales »
+	var groupe := {}
+	for id in pose:
+		var cle: String = id
+		if not cout.has(id) and cout.has(Donnees.famille(id)):
+			cle = Donnees.famille(id)
+		groupe[cle] = int(groupe.get(cle, 0)) + int(pose[id])
+	pose = groupe
 	if cout.is_empty() or cout.keys().size() != pose.keys().size():
 		return 0
 	var exact := 2

@@ -444,6 +444,18 @@ func _dessiner_besoins() -> void:
 			ressenti = "ui/ressenti_froid.png"
 		if ressenti != "":
 			_icone(ressenti, Vector2(JAUGE.x + 16, 0), true)
+	_dessiner_ciel(Vector2(JAUGE.x + 16, LIGNE_BESOIN))
+
+
+## Saison et temps qu'il fait, en pictogrammes l'un sous l'autre (data/saisons.json et
+## data/meteo.json, champ « icone » ; rien par temps clair).
+func _dessiner_ciel(pos: Vector2) -> void:
+	var s: String = Etat.saison().get("icone", "")
+	if s != "":
+		_icone(s, pos)
+	var m := Etat.meteo()
+	if m.get("icone", "") != "" and float(m.get("force", 0.0)) >= 0.5:
+		_icone(m["icone"], pos + Vector2(0, LIGNE_BESOIN))
 
 
 func _dessiner_tribu() -> void:
@@ -453,6 +465,7 @@ func _dessiner_tribu() -> void:
 	var e := Etat.etat_tribu / 100.0
 	_icone("ui/tribu.png", Vector2(0, 0), e <= 0.2)
 	_jauge(Vector2(13, 3), e, "vegetation_4" if e > 0.5 else ("sable_2" if e > 0.2 else "fruit_2"), e <= 0.2)
+	_dessiner_ciel(Vector2(JAUGE.x + 16, 0))
 	var besoin: float = maxf(1.0, float(Etat.besoin_nourriture_jour()))
 	var jours: float = float(Etat.reserve_nourriture()) / besoin
 	_icone("ui/vivres.png", Vector2(0, LIGNE_BESOIN), jours < 1.0)

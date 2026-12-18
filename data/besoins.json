@@ -54,7 +54,7 @@
     }
   ],
   "climat": {
-    "_doc": "Exposition = niveau du biome (chaleur ou froid) moins la protection du vêtement porté. Chaque niveau non couvert accélère la baisse d'un besoin.",
+    "_doc": "Exposition = niveau du biome (chaleur ou froid) moins la protection du vêtement porté. Chaque niveau non couvert accélère la baisse d'un besoin. degats : au-delà d'un niveau d'exposition (des_niveau), le besoin visé (la santé) baisse de par_s_par_niveau par seconde et par niveau atteint : un grand froid sans protection finit par tuer.",
     "chaleur": {
       "besoin": "eau",
       "acceleration_par_niveau": 0.6,
@@ -67,7 +67,15 @@
       "acceleration_par_niveau": 0.7,
       "evenement": "froid_ressenti",
       "message": "%s grelotte : le froid creuse la faim.",
-      "penalite_tribu_par_niveau": 0.15
+      "penalite_tribu_par_niveau": 0.15,
+      "degats": {
+        "besoin": "sante",
+        "des_niveau": 2,
+        "par_s_par_niveau": 0.5,
+        "message": "%s gèle sur place : vite, un feu ou un abri !",
+        "evenement": "grand_froid",
+        "cause": "le froid"
+      }
     }
   }
 }
