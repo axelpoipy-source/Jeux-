@@ -534,6 +534,110 @@
     ],
     "boue": "pas_boue"
   },
+  "assises": {
+    "note": "Demande d'Axel (18/12) : les bâtiments s'intègrent à ce qui les entoure. Sous chaque bâtiment des catégories (ou ids) listées, une plaque de sol tassé (largeur = part de la largeur du sprite, la plus grande des tailles qui tient, plus petite si elle toucherait l'eau), dessinée dans la famille du terrain de la case (terrains : terrain de la carte -> famille ; dessins outils/assets_assises_carte.py) ; une touffe au pied de chaque mur (ecart = part de la largeur) ; une ombre large et douce ; une teinte du terrain [r, g, b, part] posée sur le bâtiment ; des sentiers foulés jusqu'au feu de la tribu (vers) à moins de portee_u. Tout découle de la position et de la graine.",
+    "categories": [
+      "camp",
+      "camp_plat",
+      "habitat",
+      "feu_camp"
+    ],
+    "ids": [
+      "feu_tribu",
+      "campement_abandonne_1",
+      "campement_abandonne_2",
+      "campement_abandonne_3"
+    ],
+    "exclus": [
+      "foyer_hutte"
+    ],
+    "dossier": "props/carte/assises",
+    "tailles": [
+      48,
+      64,
+      80,
+      104,
+      128
+    ],
+    "variantes": 3,
+    "largeur": 1.45,
+    "decalage": -0.12,
+    "z": -7,
+    "familles": [
+      "herbe",
+      "steppe",
+      "foret",
+      "marais",
+      "toundra",
+      "sable",
+      "rive",
+      "roche",
+      "neige"
+    ],
+    "famille_defaut": "herbe",
+    "terrains": {},
+    "touffes": {
+      "variantes": 4,
+      "ecart": 0.44,
+      "y": 1,
+      "sans": [
+        "camp_plat",
+        "feu_camp"
+      ]
+    },
+    "ombre": {
+      "largeur": 0.5,
+      "aplati": 0.3,
+      "opacite": 0.17
+    },
+    "teintes": {
+      "sable": [
+        226,
+        201,
+        147,
+        0.07
+      ],
+      "steppe": [
+        226,
+        201,
+        147,
+        0.05
+      ],
+      "neige": [
+        174,
+        182,
+        204,
+        0.08
+      ],
+      "toundra": [
+        174,
+        182,
+        204,
+        0.05
+      ],
+      "foret": [
+        47,
+        61,
+        42,
+        0.07
+      ],
+      "marais": [
+        65,
+        94,
+        74,
+        0.07
+      ]
+    },
+    "sentiers": {
+      "vers": [
+        "feu_tribu"
+      ],
+      "portee_u": 260,
+      "pas_u": 3.5,
+      "courbure": 0.35,
+      "variantes": 4
+    }
+  },
   "flaques": {
     "note": "Flaques de pluie (traces persistantes, data/traces/ « flaque ») : tant qu'il pleut fort là où est le personnage (force au moins force_min), une flaque se forme toutes les intervalle_s secondes à une distance tirée entre rayon_min_u et rayon_max_u, sur la terre (pas l'eau, ni les terrains « sans »). Elles sèchent d'elles-mêmes (duree_s de la trace). Tirage par la graine et le temps de jeu.",
     "meteo": [

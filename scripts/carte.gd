@@ -372,6 +372,7 @@ func _creer(id: String, cle: String, pos: Vector2) -> Node2D:
 	objets.add_child(o)
 	o.configurer(def_carte(id), cle, pos, self)
 	_teinter(o)
+	_asseoir(o)
 	return o
 
 
@@ -382,6 +383,8 @@ func brancher_cycle(c: Node) -> void:
 	cycle = c
 	for calque in _sol:
 		calque.material = c.materiau_saison
+	if _sentiers:
+		_sentiers.material = c.materiau_saison
 	for o in _tous():
 		if is_instance_valid(o) and o.has_method("maj_saison"):
 			_teinter(o)
@@ -893,12 +896,15 @@ func est_protege(p: Vector2) -> bool:
 func placer_objet(id: String, p: Vector2) -> Node:
 	var o := _creer(id, "", p)
 	places.append(o)
+	_sentiers_a_refaire()
 	return o
 
 
 func retirer_objet(o: Node) -> void:
 	if o.cle != "":
 		retires[o.cle] = true
+	if places.has(o):
+		_sentiers_a_refaire()
 	places.erase(o)
 	for e in morceaux.values():
 		e["noeuds"].erase(o)
@@ -910,6 +916,168 @@ func retirer_objet(o: Node) -> void:
 func noter_etat(o: Node) -> void:
 	if o.cle != "" and not o.cle.begins_with("_"):
 		etats[o.cle] = o.vers_dict()
+
+
+# ------------------------------------------------------------------ assises des bâtiments
+## Demande d'Axel (18/12) : les bâtiments s'intègrent à ce qui les entoure. Sous chaque bâtiment
+## (data/carte/generation.json « assises »), une plaque de sol tassé dans les teintes du terrain de
+## la case, l'herbe couchée au bord ; une touffe (herbe, congère, sable, cailloux) à chaque pied des
+## murs ; une ombre plus large ; une teinte du terrain à peine posée sur le bâtiment. Tout découle
+## de la position et de la graine : rien à sauvegarder, l'assise revient avec le bâtiment.
+var _sentiers: Node2D = null
+var _sentiers_sales := false
+
+
+func assise_reglages(o: Node) -> Dictionary:
+	var a: Dictionary = Donnees.carte.get("assises", {})
+	if a.is_empty() or o.sprite == null or o.invisible:
+		return {}
+	var id: String = o.def.get("id", "")
+	if id in a.get("exclus", []):
+		return {}
+	if not (str(o.def.get("categorie", "")) in a.get("categories", []) or id in a.get("ids", [])):
+		return {}
+	return a
+
+
+## Famille de dessins (herbe, sable, neige…) du terrain sous p.
+func terrain_assise(p: Vector2, a: Dictionary) -> String:
+	var t: String = gen.terrains[sommet(roundi(p.x / case_u), roundi(p.y / case_u))[0]]["id"]
+	return str(a.get("terrains", {}).get(t, t if t in a.get("familles", []) else a.get("famille_defaut", "herbe")))
+
+
+func _asseoir(o: Node) -> void:
+	var a := assise_reglages(o)
+	if a.is_empty():
+		return
+	var famille := terrain_assise(o.position, a)
+	var h := hash([Etat.graine, "assise", o.position.round()])
+	var tailles: Array = a.get("tailles", [64])
+	var cible: float = o._largeur * float(a.get("largeur", 1.3))
+	var k := 0
+	for i in tailles.size():
+		if absf(float(tailles[i]) - cible) < absf(float(tailles[k]) - cible):
+			k = i
+	# la plaque ne déborde jamais sur l'eau : plus petite près d'une rive
+	var dec := float(a.get("decalage", -0.15))
+	while k > 0:
+		var w := float(tailles[k]) * 0.5
+		var c: Vector2 = o.position + Vector2(0, round(w * 0.5 * 2.0 * dec))
+		var mouille := false
+		for d in [Vector2(w * 0.9, 0), Vector2(-w * 0.9, 0), Vector2(0, w * 0.45), Vector2(0, -w * 0.45)]:
+			if eau_a(c + d) != 0:
+				mouille = true
+				break
+		if not mouille:
+			break
+		k -= 1
+	var lw := int(tailles[k])
+	var lh := maxi(16, int(round(lw * 0.5 / 4.0)) * 4)
+	var v := 1 + (h % int(a.get("variantes", 3)))
+	var dossier: String = a.get("dossier", "props/carte/assises")
+	var plaque := Sprite2D.new()
+	plaque.name = "Assise"
+	plaque.texture = Donnees.texture("%s/%s_%d_%d.png" % [dossier, famille, lw, v])
+	plaque.flip_h = (h >> 4) & 1 == 1
+	plaque.position = Vector2(0, round(lh * dec))
+	plaque.z_as_relative = false
+	plaque.z_index = int(a.get("z", -7))
+	plaque.use_parent_material = true
+	o.add_child(plaque)
+	o.set_meta("assise", Rect2(plaque.position - Vector2(lw, lh) * 0.5, Vector2(lw, lh)))
+	# une touffe au pied de chaque mur, devant le bâtiment
+	var tf: Dictionary = a.get("touffes", {})
+	if not tf.is_empty() and not str(o.def.get("categorie", "")) in tf.get("sans", []):
+		for cote in [-1, 1]:
+			var t := Sprite2D.new()
+			var ht := hash([h, cote])
+			t.texture = Donnees.texture("%s/touffe_%s_%d.png" % [dossier, famille, 1 + ht % int(tf.get("variantes", 4))])
+			t.centered = true
+			t.offset = Vector2(0, -t.texture.get_height() * 0.5 + 3)
+			t.position = Vector2(round(cote * o._largeur * float(tf.get("ecart", 0.42))), float(tf.get("y", 1)))
+			t.flip_h = cote > 0
+			t.use_parent_material = true
+			o.add_child(t)
+	var teinte: Array = a.get("teintes", {}).get(famille, [])
+	if teinte.size() == 4:
+		var c := Color8(int(teinte[0]), int(teinte[1]), int(teinte[2]))
+		var m: Color = Color.WHITE.lerp(c, float(teinte[3]))
+		o.sprite.modulate = Color(m.r, m.g, m.b, o.sprite.modulate.a)
+
+
+func _sentiers_a_refaire() -> void:
+	if not _sentiers_sales:
+		_sentiers_sales = true
+		_refaire_sentiers.call_deferred()
+
+
+## Sentiers foulés de chaque bâtiment au feu de la tribu (« assises.sentiers ») : un chapelet de
+## petits bouts de sol nu, le long d'une courbe douce tirée de la graine, jamais dans l'eau.
+func _refaire_sentiers() -> void:
+	_sentiers_sales = false
+	var a: Dictionary = Donnees.carte.get("assises", {})
+	var cfg: Dictionary = a.get("sentiers", {})
+	if cfg.is_empty():
+		return
+	if _sentiers == null:
+		_sentiers = Sentiers.new()
+		_sentiers.z_as_relative = false
+		_sentiers.z_index = int(a.get("z", -7))
+		add_child(_sentiers)
+	if cycle:
+		_sentiers.material = cycle.materiau_saison
+	var marques := []
+	var feux := []
+	for o in places:
+		if is_instance_valid(o) and o.def.get("id", "") in cfg.get("vers", []):
+			feux.append(o)
+	var dossier: String = a.get("dossier", "props/carte/assises")
+	var pas := float(cfg.get("pas_u", 6.0))
+	for o in places:
+		if not is_instance_valid(o) or o in feux or not o.has_meta("assise"):
+			continue
+		var feu: Node = null
+		for f in feux:
+			var d: float = f.position.distance_to(o.position)
+			if d <= float(cfg.get("portee_u", 260.0)) and (feu == null or d < feu.position.distance_to(o.position)):
+				feu = f
+		if feu == null:
+			continue
+		var r0: Rect2 = o.get_meta("assise")
+		var r1: Rect2 = feu.get_meta("assise") if feu.has_meta("assise") else Rect2(-8, -4, 16, 8)
+		var a0: Vector2 = o.position + r0.get_center()
+		var a1: Vector2 = feu.position + r1.get_center()
+		var h := hash([Etat.graine, "sentier", o.position.round()])
+		var normale := (a1 - a0).orthogonal().normalized()
+		var ctrl := (a0 + a1) * 0.5 + normale * a0.distance_to(a1) * (float(h % 100) / 100.0 - 0.5) * float(cfg.get("courbure", 0.3))
+		var nb := int(a0.distance_to(a1) / pas)
+		for i in range(1, nb):
+			var t := float(i) / nb
+			var p := a0.lerp(ctrl, t).lerp(ctrl.lerp(a1, t), t)
+			p += normale * (float(hash([h, i]) % 5) - 2.0) * 0.5
+			if _dans_assise(p, o, r0) or _dans_assise(p, feu, r1) or eau_a(p) != 0:
+				continue
+			var hi := hash([h, i, "v"])
+			marques.append([Donnees.texture("%s/sentier_%s_%d.png" % [dossier, terrain_assise(p, a), 1 + hi % int(cfg.get("variantes", 4))]),
+				p.round(), hi & 16 == 16])
+	_sentiers.marques = marques
+	_sentiers.queue_redraw()
+
+
+func _dans_assise(p: Vector2, o: Node, r: Rect2) -> bool:
+	var q: Vector2 = (p - o.position - r.get_center()) / (r.size * 0.5 * 0.8)
+	return q.length_squared() < 1.0
+
+
+class Sentiers extends Node2D:
+	var marques: Array = []
+
+	func _draw() -> void:
+		for m in marques:
+			var tx: Texture2D = m[0]
+			draw_set_transform(m[1], 0.0, Vector2(-1, 1) if m[2] else Vector2.ONE)
+			draw_texture(tx, -tx.get_size() * 0.5)
+		draw_set_transform(Vector2.ZERO)
 
 
 # ------------------------------------------------------------------ sauvegarde
