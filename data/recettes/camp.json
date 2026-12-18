@@ -428,7 +428,8 @@
       "nom": "Bâtir un four de fondeur",
       "cout": {
         "argile": 10,
-        "pierre": 6
+        "pierre": 6,
+        "pot": 2
       },
       "place_objet": "four_fondeur",
       "camp": true,
