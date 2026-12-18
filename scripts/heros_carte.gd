@@ -142,6 +142,10 @@ func _process(delta: float) -> void:
 			if f.is_valid():
 				f.call()
 		return
+	# les autres membres ne prennent pas les commandes : ils suivent celui qu'on dirige
+	if partie and partie.humain != self:
+		_suivre_meneur(delta)
+		return
 	# clavier : huit directions
 	var dir := Vector2.ZERO
 	if InputMap.has_action("haut"):
@@ -193,6 +197,31 @@ func _process(delta: float) -> void:
 		return
 	if sprite.animation != "idle":
 		sprite.play("idle")
+
+
+## Avant le feu de la tribu, un membre recruté marche en file derrière celui que le joueur dirige
+## (data/population.json « suite ») ; après, il reste au camp.
+func _suivre_meneur(delta: float) -> void:
+	var m: Node2D = partie.humain
+	if m == null or partie.feu_tribu() != null:
+		if sprite.animation != "idle":
+			sprite.play("idle")
+		return
+	var su: Dictionary = Donnees.population.get("suite", {})
+	var rang := 1
+	for h in partie.humains.values():
+		if h == self:
+			break
+		if h != m:
+			rang += 1
+	var ecart := float(su.get("ecart_px", 14)) + float(su.get("espacement_px", 13)) * (rang - 1)
+	var vers := m.position - position
+	if vers.length() <= ecart:
+		if sprite.animation != "idle":
+			sprite.play("idle")
+		return
+	court = vers.length() > ecart * 3.0
+	_marcher(vers.normalized(), delta, vers.length() - ecart, float(su.get("vitesse_facteur", 1.2)))
 
 
 ## Avance dans la direction dir (unitaire), en glissant le long des obstacles. allure : part de la

@@ -266,5 +266,58 @@
     "part_min": 0.8,
     "ecart_solitaires_px": 140,
     "territoire_troupeau_morceaux": 2
+  },
+  "rencontres": {
+    "note": "Demande d'Axel (18/12) : il y avait très peu de monde à cette époque, croiser des semblables doit être rare. La carte est découpée en territoires de n x n morceaux (un morceau = 24 cases = 24 m) ; la graine choisit un seul morceau par territoire, qui reçoit la rencontre avec la probabilité « chance ». Rien près du départ.",
+    "groupes": [
+      {
+        "id": "nomades",
+        "territoire_morceaux": 11,
+        "chance": 0.55,
+        "distance_depart_min_morceaux": 4,
+        "membres": [
+          "nomade_homme",
+          "nomade_femme",
+          "nomade_homme",
+          "nomade_enfant"
+        ],
+        "taille": [
+          2,
+          4
+        ],
+        "biomes": [
+          "plaine",
+          "foret",
+          "savane",
+          "toundra",
+          "marais",
+          "desert",
+          "collines",
+          "cote"
+        ],
+        "degagement_px": 24
+      },
+      {
+        "id": "campements",
+        "territoire_morceaux": 8,
+        "chance": 0.6,
+        "distance_depart_min_morceaux": 2,
+        "objets": [
+          "campement_abandonne_1",
+          "campement_abandonne_2",
+          "campement_abandonne_3"
+        ],
+        "biomes": [
+          "plaine",
+          "foret",
+          "savane",
+          "toundra",
+          "desert",
+          "collines",
+          "cote"
+        ],
+        "degagement_px": 44
+      }
+    ]
   }
 }

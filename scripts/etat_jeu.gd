@@ -79,7 +79,7 @@ func _pop() -> Dictionary:
 
 
 ## age : -1 = adulte d'âge de départ (tiré par la graine), 0 = nouveau-né.
-func ajouter_membre(age: float) -> int:
+func ajouter_membre(age: float, variante := -1) -> int:
 	var p := _pop()
 	_rng.seed = hash([graine, "membre", prochain_id])
 	if age < 0.0:
@@ -89,7 +89,7 @@ func ajouter_membre(age: float) -> int:
 		"id": prochain_id,
 		"nom": noms[_rng.randi_range(0, noms.size() - 1)],
 		"naissance": temps_jeu - age * float(p["duree_annee_s"]),
-		"variante": _rng.randi_range(0, p["variantes"].size() - 1),
+		"variante": variante if variante >= 0 and variante < p["variantes"].size() else _rng.randi_range(0, p["variantes"].size() - 1),
 		"besoins": {},
 		"manque": {},
 	}

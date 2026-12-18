@@ -115,7 +115,11 @@ func _sur_arrivee(id: int) -> void:
 		return
 	# naissance ou recrue : le nouveau venu apparaît près du personnage (la vie de la tribu sur la
 	# carte viendra ensuite, voir docs/dette.md)
-	_creer_humain(id, humain.position + Vector2(10, 4))
+	var p: Vector2 = humain.position + Vector2(10, 4)
+	if monde.position_arrivee.x != INF:
+		p = monde.position_arrivee
+		monde.position_arrivee = Vector2(INF, INF)
+	_creer_humain(id, p)
 	signaler_tribu()
 
 

@@ -265,6 +265,8 @@ func _peupler(cx: int, cy: int, i0: int, j0: int, cote: int, ter: PackedByteArra
 						res.append({"id": id, "pos": pos, "cle": "%d:%d:%d" % [cx, cy, res.size()]})
 						break
 	_betes_posees.clear()
+	for g in conf.get("rencontres", {}).get("groupes", []):
+		_placer_rencontre(g, cx, cy, i0, j0, cote, eau, biomes, res)
 	# éclats de lumière sur l'eau
 	var pe := int(conf.get("reflets", {}).get("par_cases", 10))
 	for dj in n:
@@ -342,3 +344,74 @@ func _placer_betes(id: String, p: Vector2, rng: RandomNumberGenerator, deja: Arr
 				"biome": biome, "troupeau": cle_t})
 			break
 	return res
+
+
+# ------------------------------------------------------------------ rencontres rares
+## Le morceau élu de son territoire (n x n morceaux) par la graine pour ce groupe, ou faux.
+func morceau_elu(g: Dictionary, cx: int, cy: int) -> bool:
+	var n_t := maxi(1, int(g.get("territoire_morceaux", 8)))
+	var tx := floori(float(cx) / n_t)
+	var ty := floori(float(cy) / n_t)
+	var choisi := posmod(hash([graine, g["id"], tx, ty]), n_t * n_t)
+	if choisi != posmod(cx, n_t) + n_t * posmod(cy, n_t):
+		return false
+	var dmin := int(g.get("distance_depart_min_morceaux", 0))
+	if absi(cx) < dmin and absi(cy) < dmin:
+		return false
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash([graine, g["id"], "chance", tx, ty])
+	return rng.randf() < float(g.get("chance", 1.0))
+
+
+## Une rencontre rare (groupe de nomades, campement abandonné) posée sur une case de terre d'un
+## biome permis du morceau élu ; les objets du peuplement trop proches lui laissent la place.
+func _placer_rencontre(g: Dictionary, cx: int, cy: int, i0: int, j0: int, cote: int, eau: PackedByteArray,
+		biomes: Array, res: Array) -> void:
+	if not morceau_elu(g, cx, cy):
+		return
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash([graine, g["id"], cx, cy])
+	var n := n_morceau
+	for _essai in 40:
+		var di := rng.randi_range(3, n - 4)
+		# assez haut dans le morceau pour qu'aucun arbre du morceau d'en dessous ne la cache
+		var dj := rng.randi_range(3, n - 11)
+		var k := (1 + dj) * cote + (1 + di)
+		var b: String = biomes[k]
+		if not (b in g.get("biomes", [])):
+			continue
+		# toute la place autour doit être de la terre ferme
+		var sec := true
+		for d in [-2, 2, -2 * cote, 2 * cote, -cote - 1, cote + 1]:
+			if eau[k + d] != 0:
+				sec = false
+				break
+		if not sec:
+			continue
+		var p := Vector2((i0 + 1 + di) * case_u + case_u * 0.5, (j0 + 1 + dj) * case_u + case_u * 0.5)
+		# la place est dégagée : rien ne pousse dessus, et aucun grand arbre posé devant (plus bas
+		# sur la carte) ne la cache sous son feuillage
+		var deg := float(g.get("degagement_px", 24))
+		var zone := Rect2(p - Vector2(deg, deg), Vector2(deg * 2.0, deg * 1.5))
+		for q in range(res.size() - 1, -1, -1):
+			if res[q].has("troupeau") or res[q]["id"] == "_reflet":
+				continue
+			var cadre: Array = Donnees.objets[res[q]["id"]].get("sprite", {}).get("cadre", [8, 8])
+			var qp: Vector2 = res[q]["pos"]
+			var emprise := Rect2(qp.x - float(cadre[0]) / 2.0, qp.y - float(cadre[1]), float(cadre[0]), float(cadre[1]) + 2.0)
+			if emprise.intersects(zone) or qp.distance_to(p) < deg:
+				res.remove_at(q)
+		if g.has("objets"):
+			var objets: Array = g["objets"]
+			res.append({"id": objets[rng.randi_range(0, objets.size() - 1)], "pos": p,
+				"cle": "r%d:%d:%s" % [cx, cy, g["id"]]})
+			return
+		var membres: Array = g.get("membres", [])
+		var t: Array = g.get("taille", [2, 3])
+		var nb := mini(membres.size(), rng.randi_range(int(t[0]), int(t[1])))
+		var cle_t := "r%d:%d:%s" % [cx, cy, g["id"]]
+		for m in nb:
+			var a := TAU * float(m) / float(nb) + rng.randf_range(-0.3, 0.3)
+			res.append({"id": membres[m], "pos": p + Vector2(cos(a), sin(a) * 0.6) * 18.0,
+				"cle": "%s:%d" % [cle_t, m], "troupeau": cle_t})
+		return
