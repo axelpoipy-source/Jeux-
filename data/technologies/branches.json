@@ -199,7 +199,7 @@
     "part_requise": 0.5,
     "liste": [
       {"id": "paleolithique_inferieur", "nom": "Paléolithique inférieur", "depuis_ans": 3000000},
-      {"id": "paleolithique_moyen", "nom": "Paléolithique moyen", "depuis_ans": 300000},
+      {"id": "paleolithique_moyen", "nom": "Paléolithique moyen", "depuis_ans": 300000, "part_requise": 0.4, "note_part": "4 savoirs sur 9 (et non 5) : 5 des 9 dépendent du monde ou du hasard (mer pour la parure, grotte pour la peinture, un deuil pour les rites, ocre minée pour le broyage, lapins pour l'arc). Le joueur automatique (tests/joueur_auto.gd, 18/12) restait 20 à 30 min bloqué sur ce seuil sans rien pouvoir apprendre."},
       {"id": "paleolithique_superieur", "nom": "Paléolithique supérieur", "depuis_ans": 50000},
       {"id": "neolithique", "nom": "Néolithique", "depuis_ans": 12000},
       {"id": "age_du_bronze", "nom": "Âge du bronze", "depuis_ans": 5500},
