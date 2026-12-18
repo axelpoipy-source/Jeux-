@@ -112,6 +112,19 @@ def ic_genoux(t):
     t.ligne((14, 11), (17, 11), "ciel_4")
 
 
+def ic_loup(t):
+    """Prédateurs : tête de loup de face dans la nuit, deux yeux clairs."""
+    t.rect(0, 0, 19, 19, "nuit_2")
+    t.poly([(4, 2), (8, 7), (3, 9)], "gris_2")                     # oreilles
+    t.poly([(16, 2), (12, 7), (17, 9)], "gris_2")
+    t.ellipse(10, 10, 6.5, 5.5, "gris_3")                          # crâne
+    t.poly([(7, 11), (13, 11), (11, 18), (9, 18)], "gris_4")       # museau
+    t.px(10, 17, "nuit_1")                                         # truffe
+    t.px(10, 16, "nuit_1")
+    t.rect(7, 9, 8, 9, "sable_3")                                  # yeux
+    t.rect(12, 9, 13, 9, "sable_3")
+
+
 def tout():
     icone("ui/icone_mises_a_jour.png", ic_rouleau)
     icone("ui/mises_a_jour/carte.png", ic_carte)
@@ -121,6 +134,7 @@ def tout():
     icone("ui/mises_a_jour/nomades.png", ic_nomades)
     icone("ui/mises_a_jour/ordre.png", ic_ordre)
     icone("ui/mises_a_jour/genoux.png", ic_genoux)
+    icone("ui/mises_a_jour/loup.png", ic_loup)
     print("Icônes des mises à jour générées.")
 
 
