@@ -113,6 +113,10 @@
       }
     }
   },
+  "decor_fige": {
+    "note": "Demande d'Axel (18/12, le jeu rame sur téléphone) : les arbres, buissons et plantes de ces catégories ne s'animent plus sur la carte (première image de leur animation). Le feu, l'eau, les bêtes et les humains restent animés.",
+    "categories": ["arbre", "fruitier", "baies", "buisson", "herbe", "fleur", "plante_desert", "plante_eau", "champignon", "grain", "legume"]
+  },
   "nappes_note": "Demande d'Axel (18/12) : aucune tuile de sol qui se répète des centaines de fois. Une nappe est une grande tache d'un autre sol dans un terrain (« sur ») : herbe grasse, prairie fleurie, terre nue, litière, mousse, aiguilles, herbe sèche, terre craquelée, galets, vase, lichen, éboulis, neige tassée, herbiers… Elle couvre les sommets du terrain où son bruit lent (frequence, en 1/unité) passe le seuil, avec les mêmes bords organiques que les terrains. Planches : outils/carte_tuiles.py (16 colonnes de masques x k*k lignes de variantes, k quelconque).",
   "nappes": [
     {
@@ -280,7 +284,7 @@
       "planches": [
         "tiles/carte/details/pl_sable.png"
       ],
-      "densite": 0.12
+      "densite": 0.18
     },
     "rive": {
       "planches": [

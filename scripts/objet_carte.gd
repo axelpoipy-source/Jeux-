@@ -53,6 +53,13 @@ func configurer(d: Dictionary, c: String, pos: Vector2, k: Node) -> void:
 		if def.has("comportement") or _rng.randf() < 0.5:
 			sprite.flip_h = _rng.randf() < 0.5
 		_desynchroniser()
+		# décor figé (demande d'Axel du 18/12 : arbres, buissons et plantes ne bougent plus ; le jeu
+		# rame moins sur téléphone) : data/carte/generation.json « decor_fige »
+		var fige: Dictionary = Donnees.carte.get("decor_fige", {})
+		if not def.has("comportement") and str(def.get("categorie", "")) in fige.get("categories", []):
+			_fige = true
+			sprite.animation_changed.connect(_figer.call_deferred)
+			_figer()
 	var solides: Dictionary = Donnees.carte.get("peuplement", {}).get("solides", {})
 	for cle_s in [def.get("categorie", ""), def.get("id", "")]:
 		if solides.has(cle_s):
@@ -339,6 +346,8 @@ func _process(delta: float) -> void:
 	if sprite:
 		# un grand élément qui cache le personnage devient translucide
 		var h: Node2D = carte.heros
+		if h == null or (sprite.modulate.a >= 1.0 and absf(h.position.x - position.x) > _largeur):
+			return      # personne derrière : rien à faire (la plupart des arbres, la plupart du temps)
 		var cache := h != null and h.position.y < position.y - 2 and rect_clic().has_point(h.position - Vector2(0, 10)) \
 			and _largeur > 40.0
 		var a := 0.5 if cache else 1.0
@@ -346,6 +355,7 @@ func _process(delta: float) -> void:
 
 
 # ------------------------------------------------------------------ bêtes
+var _fige := false               # décor qui ne s'anime pas (voir _figer)
 var biome := ""                  # biome où la bête est née : elle y reste
 var troupeau: Dictionary = {}    # harde partagée par ses membres (centre, cible, fuite…), ou {}
 var _decalage := Vector2.ZERO    # place de la bête dans sa harde
@@ -536,6 +546,13 @@ func _pas(dir: Vector2, longueur: float) -> bool:
 		position = p
 		return true
 	return false
+
+
+## Un élément du décor figé reste sur la première image de son animation.
+func _figer() -> void:
+	if sprite:
+		sprite.pause()
+		sprite.frame = 0
 
 
 ## Chaque bête (chaque plante animée) part d'une image au hasard et à sa propre cadence : une

@@ -33,6 +33,8 @@ var _reg: Dictionary = {}
 var _temps := 0.0
 var _coque: Node2D = null         # radeau ou pirogue sous un membre qui navigue
 var bateau := ""
+var _attente := 0.0               # temps avant de regarder à nouveau l'eau (hors de l'eau)
+var _trace := false               # quelque chose est dessiné (écume, rides)
 
 
 func _ready() -> void:
@@ -74,6 +76,12 @@ func _process(delta: float) -> void:
 			_sprite.material = _mat
 	if _sprite == null or not is_instance_valid(corps.get("carte")):
 		return
+	# hors de l'eau et immobile : on ne regarde l'eau sous ses pieds que quelques fois par seconde
+	if profondeur == 0.0 and bateau == "" and _rides.is_empty() and corps.global_position == _avant:
+		_attente -= delta
+		if _attente > 0.0:
+			return
+		_attente = 0.25
 	var k: Node = corps.carte
 	var dans: bool = corps.visible and k.eau_a(corps.position) == 3
 	bateau = ""
@@ -108,8 +116,10 @@ func _process(delta: float) -> void:
 	_rides = _rides.filter(func(r): return r[0] < vie)
 	if p > 0.0 or not _rides.is_empty():
 		queue_redraw()
-	elif profondeur == 0.0 and _rides.is_empty():
-		queue_redraw()
+		_trace = true
+	elif _trace:
+		queue_redraw()      # une dernière fois, pour effacer
+		_trace = false
 
 
 func _draw() -> void:

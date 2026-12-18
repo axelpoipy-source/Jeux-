@@ -2,6 +2,15 @@
   "note": "Notes de mises à jour montrées dans le petit onglet discret (rouleau de peau). La plus récente EN PREMIER. Une entrée par publication : id unique (date + lettre), date lisible, notes courtes pour un joueur (une phrase, sans jargon), chacune avec une icône (chemin sous assets/, 20x20 px fins conseillé). Marche à suivre : CLAUDE.md, section « Notes de mises à jour ».",
   "mises_a_jour": [
     {
+      "id": "2026-12-18u",
+      "date": "18 décembre, après-midi",
+      "notes": [
+        {"icone": "ui/ressources/bois.png", "texte": "Les arbres, buissons et plantes ne se balancent plus : le jeu est plus fluide, surtout sur téléphone."},
+        {"icone": "ui/icone_menu.png", "texte": "Sur téléphone, les fenêtres ne sont plus rayées ni transparentes."},
+        {"icone": "ui/ressources/radeau.png", "texte": "L'eau scintille toujours, en demandant moins d'efforts à ton appareil."}
+      ]
+    },
+    {
       "id": "2026-12-18t",
       "date": "18 décembre, après-midi",
       "notes": [
