@@ -111,3 +111,4 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 - Un villageois fatigué sans lit à portée s'allonge où il est (récupère 60 %) ; le joueur, lui, a besoin d'un lit. Deux villageois peuvent dormir sur le même lit.
 - Une fois la tribu gérée en commun (feu de la tribu), la jauge de sommeil suit l'état de la tribu comme les autres besoins : on ne gère plus le sommeil de chacun.
 - La date du lit de feuilles (1,8 million d'années, *Homo erectus* dormant au sol) est une estimation ; les plus vieilles couches conservées ont 200 000 ans. `docs/arbre-prehistoire.md` ne le liste pas encore.
+- Fenêtres : seul l'habillage de la préhistoire existe (cuir tressé, disques d'os). Les âges suivants reprennent le dernier habillage déclaré jusqu'à ce que leur palette et leur « interface » soient dessinées. Les cartes de bâtiments du camp restent pâlies quand on ne peut pas les bâtir (choix de lisibilité de l'état, pas de l'habillage).
