@@ -15,16 +15,16 @@
    ],
    "plan": "jeu",
    "sprite": {
-    "feuille": "bibliotheque/arbre/chene_1.png",
+    "feuille": "bibliotheque/arbre/chene_1_pl_3q.png",
     "cadre": [
-     132,
-     144
+     116,
+     114
     ],
     "animations": {
-     "boucle": {
+     "statique": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      }
     }
    },
@@ -59,16 +59,16 @@
    ],
    "plan": "jeu",
    "sprite": {
-    "feuille": "bibliotheque/arbre/chene_2.png",
+    "feuille": "bibliotheque/arbre/chene_2_pl_3q.png",
     "cadre": [
      124,
-     144
+     120
     ],
     "animations": {
-     "boucle": {
+     "statique": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      }
     }
    },
@@ -103,16 +103,16 @@
    ],
    "plan": "jeu",
    "sprite": {
-    "feuille": "bibliotheque/arbre/chene_3.png",
+    "feuille": "bibliotheque/arbre/chene_3_pl_3q.png",
     "cadre": [
-     132,
-     132
+     118,
+     116
     ],
     "animations": {
-     "boucle": {
+     "statique": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      }
     }
    },
@@ -147,16 +147,16 @@
    ],
    "plan": "jeu",
    "sprite": {
-    "feuille": "bibliotheque/arbre/chene_4.png",
+    "feuille": "bibliotheque/arbre/chene_4_pl_3q.png",
     "cadre": [
      124,
-     140
+     118
     ],
     "animations": {
-     "boucle": {
+     "statique": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      }
     }
    },
@@ -187,16 +187,16 @@
    ],
    "plan": "jeu",
    "sprite": {
-    "feuille": "bibliotheque/arbre/hetre_1.png",
+    "feuille": "bibliotheque/arbre/hetre_1_pl_3q.png",
     "cadre": [
-     116,
-     150
+     106,
+     120
     ],
     "animations": {
-     "boucle": {
+     "statique": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      }
     }
    },
@@ -227,16 +227,16 @@
    ],
    "plan": "jeu",
    "sprite": {
-    "feuille": "bibliotheque/arbre/hetre_2.png",
+    "feuille": "bibliotheque/arbre/hetre_2_pl_3q.png",
     "cadre": [
-     108,
-     150
+     102,
+     124
     ],
     "animations": {
-     "boucle": {
+     "statique": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      }
     }
    },
@@ -267,16 +267,16 @@
    ],
    "plan": "jeu",
    "sprite": {
-    "feuille": "bibliotheque/arbre/hetre_3.png",
+    "feuille": "bibliotheque/arbre/hetre_3_pl_3q.png",
     "cadre": [
-     116,
-     138
+     54,
+     118
     ],
     "animations": {
-     "boucle": {
+     "statique": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      }
     }
    },
@@ -310,16 +310,16 @@
    ],
    "plan": "jeu",
    "sprite": {
-    "feuille": "bibliotheque/arbre/frene_1.png",
+    "feuille": "bibliotheque/arbre/frene_1_pl_3q.png",
     "cadre": [
-     104,
-     146
+     114,
+     124
     ],
     "animations": {
-     "boucle": {
+     "statique": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      }
     }
    },
@@ -353,16 +353,16 @@
    ],
    "plan": "jeu",
    "sprite": {
-    "feuille": "bibliotheque/arbre/frene_2.png",
+    "feuille": "bibliotheque/arbre/frene_2_pl_3q.png",
     "cadre": [
-     96,
-     146
+     102,
+     122
     ],
     "animations": {
-     "boucle": {
+     "statique": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      }
     }
    },
@@ -396,16 +396,16 @@
    ],
    "plan": "jeu",
    "sprite": {
-    "feuille": "bibliotheque/arbre/frene_3.png",
+    "feuille": "bibliotheque/arbre/frene_3_pl_3q.png",
     "cadre": [
-     104,
-     134
+     92,
+     120
     ],
     "animations": {
-     "boucle": {
+     "statique": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      }
     }
    },
@@ -439,16 +439,16 @@
    ],
    "plan": "jeu",
    "sprite": {
-    "feuille": "bibliotheque/arbre/bouleau_1.png",
+    "feuille": "bibliotheque/arbre/bouleau_1_pl_3q.png",
     "cadre": [
-     64,
-     128
+     92,
+     124
     ],
     "animations": {
-     "boucle": {
+     "statique": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      }
     }
    },
@@ -483,16 +483,16 @@
    ],
    "plan": "jeu",
    "sprite": {
-    "feuille": "bibliotheque/arbre/bouleau_2.png",
+    "feuille": "bibliotheque/arbre/bouleau_2_pl_3q.png",
     "cadre": [
-     56,
-     128
+     96,
+     124
     ],
     "animations": {
-     "boucle": {
+     "statique": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      }
     }
    },
@@ -527,16 +527,16 @@
    ],
    "plan": "jeu",
    "sprite": {
-    "feuille": "bibliotheque/arbre/bouleau_3.png",
+    "feuille": "bibliotheque/arbre/bouleau_3_pl_3q.png",
     "cadre": [
-     64,
-     116
+     76,
+     110
     ],
     "animations": {
-     "boucle": {
+     "statique": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      }
     }
    },
@@ -570,16 +570,16 @@
    ],
    "plan": "jeu",
    "sprite": {
-    "feuille": "bibliotheque/arbre/saule_1.png",
+    "feuille": "bibliotheque/arbre/saule_1_pl_3q.png",
     "cadre": [
-     124,
-     120
+     112,
+     112
     ],
     "animations": {
-     "boucle": {
+     "statique": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      }
     }
    },
@@ -612,16 +612,16 @@
    ],
    "plan": "jeu",
    "sprite": {
-    "feuille": "bibliotheque/arbre/saule_2.png",
+    "feuille": "bibliotheque/arbre/saule_2_pl_3q.png",
     "cadre": [
-     116,
-     120
+     108,
+     110
     ],
     "animations": {
-     "boucle": {
+     "statique": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      }
     }
    },
@@ -654,16 +654,16 @@
    ],
    "plan": "jeu",
    "sprite": {
-    "feuille": "bibliotheque/arbre/saule_3.png",
+    "feuille": "bibliotheque/arbre/saule_3_pl_3q.png",
     "cadre": [
-     124,
-     108
+     80,
+     106
     ],
     "animations": {
-     "boucle": {
+     "statique": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      }
     }
    },
@@ -696,16 +696,16 @@
    ],
    "plan": "jeu",
    "sprite": {
-    "feuille": "bibliotheque/arbre/peuplier_1.png",
+    "feuille": "bibliotheque/arbre/peuplier_1_pl_3q.png",
     "cadre": [
-     44,
-     150
+     38,
+     126
     ],
     "animations": {
-     "boucle": {
+     "statique": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      }
     }
    },
@@ -738,16 +738,16 @@
    ],
    "plan": "jeu",
    "sprite": {
-    "feuille": "bibliotheque/arbre/peuplier_2.png",
+    "feuille": "bibliotheque/arbre/peuplier_2_pl_3q.png",
     "cadre": [
-     36,
-     150
+     60,
+     124
     ],
     "animations": {
-     "boucle": {
+     "statique": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      }
     }
    },
@@ -780,16 +780,16 @@
    ],
    "plan": "jeu",
    "sprite": {
-    "feuille": "bibliotheque/arbre/peuplier_3.png",
+    "feuille": "bibliotheque/arbre/peuplier_3_pl_3q.png",
     "cadre": [
-     44,
-     138
+     30,
+     118
     ],
     "animations": {
-     "boucle": {
+     "statique": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      }
     }
    },
@@ -821,16 +821,16 @@
    ],
    "plan": "jeu",
    "sprite": {
-    "feuille": "bibliotheque/arbre/pin_1.png",
+    "feuille": "bibliotheque/arbre/pin_1_pl_3q.png",
     "cadre": [
-     100,
-     146
+     80,
+     118
     ],
     "animations": {
-     "boucle": {
+     "statique": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      }
     }
    },
@@ -862,16 +862,16 @@
    ],
    "plan": "jeu",
    "sprite": {
-    "feuille": "bibliotheque/arbre/pin_2.png",
+    "feuille": "bibliotheque/arbre/pin_2_pl_3q.png",
     "cadre": [
-     92,
-     146
+     98,
+     118
     ],
     "animations": {
-     "boucle": {
+     "statique": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      }
     }
    },
@@ -903,16 +903,16 @@
    ],
    "plan": "jeu",
    "sprite": {
-    "feuille": "bibliotheque/arbre/pin_3.png",
+    "feuille": "bibliotheque/arbre/pin_3_pl_3q.png",
     "cadre": [
-     100,
-     134
+     74,
+     118
     ],
     "animations": {
-     "boucle": {
+     "statique": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      }
     }
    },
@@ -944,16 +944,16 @@
    ],
    "plan": "jeu",
    "sprite": {
-    "feuille": "bibliotheque/arbre/sapin_1.png",
+    "feuille": "bibliotheque/arbre/sapin_1_pl_3q.png",
     "cadre": [
-     76,
-     148
+     84,
+     126
     ],
     "animations": {
-     "boucle": {
+     "statique": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      }
     }
    },
@@ -984,16 +984,56 @@
    ],
    "plan": "jeu",
    "sprite": {
-    "feuille": "bibliotheque/arbre/sapin_2.png",
+    "feuille": "bibliotheque/arbre/sapin_2_pl_3q.png",
     "cadre": [
-     68,
-     148
+     110,
+     126
     ],
     "animations": {
-     "boucle": {
+     "statique": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
+     }
+    }
+   },
+   "action": "abattre",
+   "libelle_action": "Abattre le sapin",
+   "duree_usage": 4.6,
+   "requiert": {
+    "debloque": "abattre",
+    "message": "Il faudrait un outil tranchant."
+   },
+   "ressource": {
+    "bois": 4
+   },
+   "evenement": "arbre_abattu",
+   "epuisement": {
+    "apres_usages": 1,
+    "trace": "souche"
+   }
+  },
+  {
+   "id": "sapin_3",
+   "nom": "sapin",
+   "categorie": "arbre",
+   "espece": "sapin",
+   "biomes": [
+    "collines",
+    "foret"
+   ],
+   "plan": "jeu",
+   "sprite": {
+    "feuille": "bibliotheque/arbre/sapin_3_pl_3q.png",
+    "cadre": [
+     82,
+     122
+    ],
+    "animations": {
+     "statique": {
+      "ligne": 0,
+      "frames": 1,
+      "fps": 1
      }
     }
    },
@@ -1024,16 +1064,16 @@
    ],
    "plan": "jeu",
    "sprite": {
-    "feuille": "bibliotheque/arbre/acacia_1.png",
+    "feuille": "bibliotheque/arbre/acacia_1_pl_3q.png",
     "cadre": [
-     136,
-     112
+     126,
+     100
     ],
     "animations": {
-     "boucle": {
+     "statique": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      }
     }
    },
@@ -1065,16 +1105,16 @@
    ],
    "plan": "jeu",
    "sprite": {
-    "feuille": "bibliotheque/arbre/acacia_2.png",
+    "feuille": "bibliotheque/arbre/acacia_2_pl_3q.png",
     "cadre": [
-     128,
-     112
+     126,
+     98
     ],
     "animations": {
-     "boucle": {
+     "statique": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      }
     }
    },
@@ -1106,16 +1146,16 @@
    ],
    "plan": "jeu",
    "sprite": {
-    "feuille": "bibliotheque/arbre/acacia_3.png",
+    "feuille": "bibliotheque/arbre/acacia_3_pl_3q.png",
     "cadre": [
-     136,
-     100
+     118,
+     102
     ],
     "animations": {
-     "boucle": {
+     "statique": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      }
     }
    },
@@ -1146,16 +1186,55 @@
    ],
    "plan": "jeu",
    "sprite": {
-    "feuille": "bibliotheque/arbre/palmier_1.png",
+    "feuille": "bibliotheque/arbre/palmier_1_pl_3q.png",
     "cadre": [
-     84,
-     140
+     108,
+     124
     ],
     "animations": {
-     "boucle": {
+     "statique": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
+     }
+    }
+   },
+   "action": "abattre",
+   "libelle_action": "Abattre le palmier",
+   "duree_usage": 3.8,
+   "requiert": {
+    "debloque": "abattre",
+    "message": "Il faudrait un outil tranchant."
+   },
+   "ressource": {
+    "bois": 2
+   },
+   "evenement": "arbre_abattu",
+   "epuisement": {
+    "apres_usages": 1,
+    "trace": "souche"
+   }
+  },
+  {
+   "id": "palmier_2",
+   "nom": "palmier",
+   "categorie": "arbre",
+   "espece": "palmier",
+   "biomes": [
+    "desert"
+   ],
+   "plan": "jeu",
+   "sprite": {
+    "feuille": "bibliotheque/arbre/palmier_2_pl_3q.png",
+    "cadre": [
+     112,
+     124
+    ],
+    "animations": {
+     "statique": {
+      "ligne": 0,
+      "frames": 1,
+      "fps": 1
      }
     }
    },
@@ -1185,16 +1264,16 @@
    ],
    "plan": "jeu",
    "sprite": {
-    "feuille": "bibliotheque/arbre/palmier_3.png",
+    "feuille": "bibliotheque/arbre/palmier_3_pl_3q.png",
     "cadre": [
-     84,
-     128
+     90,
+     112
     ],
     "animations": {
-     "boucle": {
+     "statique": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      }
     }
    },
@@ -1227,16 +1306,16 @@
    ],
    "plan": "jeu",
    "sprite": {
-    "feuille": "bibliotheque/arbre/arbre_mort_1.png",
+    "feuille": "bibliotheque/arbre/arbre_mort_1_pl_3q.png",
     "cadre": [
-     80,
-     116
+     104,
+     110
     ],
     "animations": {
-     "boucle": {
+     "statique": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      }
     }
    },
@@ -1269,16 +1348,16 @@
    ],
    "plan": "jeu",
    "sprite": {
-    "feuille": "bibliotheque/arbre/arbre_mort_2.png",
+    "feuille": "bibliotheque/arbre/arbre_mort_2_pl_3q.png",
     "cadre": [
-     72,
-     116
+     104,
+     112
     ],
     "animations": {
-     "boucle": {
+     "statique": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      }
     }
    },
@@ -1308,16 +1387,16 @@
    ],
    "plan": "jeu",
    "sprite": {
-    "feuille": "bibliotheque/arbre/baobab_1.png",
+    "feuille": "bibliotheque/arbre/baobab_1_pl_3q.png",
     "cadre": [
-     124,
-     128
+     108,
+     112
     ],
     "animations": {
-     "boucle": {
+     "statique": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      }
     }
    },
@@ -1348,16 +1427,16 @@
    ],
    "plan": "jeu",
    "sprite": {
-    "feuille": "bibliotheque/arbre/baobab_2.png",
+    "feuille": "bibliotheque/arbre/baobab_2_pl_3q.png",
     "cadre": [
-     116,
-     128
+     102,
+     114
     ],
     "animations": {
-     "boucle": {
+     "statique": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      }
     }
    },
@@ -1388,16 +1467,16 @@
    ],
    "plan": "jeu",
    "sprite": {
-    "feuille": "bibliotheque/arbre/dragonnier_1.png",
+    "feuille": "bibliotheque/arbre/dragonnier_1_pl_3q.png",
     "cadre": [
      96,
-     100
+     86
     ],
     "animations": {
-     "boucle": {
+     "statique": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      }
     }
    },
@@ -1428,16 +1507,16 @@
    ],
    "plan": "jeu",
    "sprite": {
-    "feuille": "bibliotheque/arbre/dragonnier_2.png",
+    "feuille": "bibliotheque/arbre/dragonnier_2_pl_3q.png",
     "cadre": [
-     88,
-     100
+     82,
+     78
     ],
     "animations": {
-     "boucle": {
+     "statique": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      }
     }
    },
@@ -1468,16 +1547,16 @@
    ],
    "plan": "jeu",
    "sprite": {
-    "feuille": "bibliotheque/arbre/cedre_1.png",
+    "feuille": "bibliotheque/arbre/cedre_1_pl_3q.png",
     "cadre": [
-     136,
-     140
+     128,
+     108
     ],
     "animations": {
-     "boucle": {
+     "statique": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      }
     }
    },
@@ -1508,16 +1587,16 @@
    ],
    "plan": "jeu",
    "sprite": {
-    "feuille": "bibliotheque/arbre/cedre_2.png",
+    "feuille": "bibliotheque/arbre/cedre_2_pl_3q.png",
     "cadre": [
-     128,
-     140
+     124,
+     112
     ],
     "animations": {
-     "boucle": {
+     "statique": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      }
     }
    },
@@ -1548,16 +1627,16 @@
    ],
    "plan": "jeu",
    "sprite": {
-    "feuille": "bibliotheque/arbre/meleze_1.png",
+    "feuille": "bibliotheque/arbre/meleze_1_pl_3q.png",
     "cadre": [
      64,
-     146
+     122
     ],
     "animations": {
-     "boucle": {
+     "statique": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      }
     }
    },
@@ -1587,16 +1666,16 @@
    ],
    "plan": "jeu",
    "sprite": {
-    "feuille": "bibliotheque/arbre/meleze_2.png",
+    "feuille": "bibliotheque/arbre/meleze_2_pl_3q.png",
     "cadre": [
-     56,
-     146
+     74,
+     122
     ],
     "animations": {
-     "boucle": {
+     "statique": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      }
     }
    },
@@ -1627,16 +1706,16 @@
    ],
    "plan": "jeu",
    "sprite": {
-    "feuille": "bibliotheque/arbre/if_1.png",
+    "feuille": "bibliotheque/arbre/if_1_pl_3q.png",
     "cadre": [
-     92,
-     104
+     90,
+     90
     ],
     "animations": {
-     "boucle": {
+     "statique": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      }
     }
    },
@@ -1668,16 +1747,16 @@
    ],
    "plan": "jeu",
    "sprite": {
-    "feuille": "bibliotheque/arbre/if_2.png",
+    "feuille": "bibliotheque/arbre/if_2_pl_3q.png",
     "cadre": [
-     84,
-     104
+     100,
+     96
     ],
     "animations": {
-     "boucle": {
+     "statique": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      }
     }
    },
@@ -1708,16 +1787,16 @@
    ],
    "plan": "jeu",
    "sprite": {
-    "feuille": "bibliotheque/arbre/acacia_epineux_1.png",
+    "feuille": "bibliotheque/arbre/acacia_epineux_1_pl_3q.png",
     "cadre": [
-     96,
-     92
+     82,
+     64
     ],
     "animations": {
-     "boucle": {
+     "statique": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      }
     }
    },
@@ -1748,16 +1827,16 @@
    ],
    "plan": "jeu",
    "sprite": {
-    "feuille": "bibliotheque/arbre/acacia_epineux_2.png",
+    "feuille": "bibliotheque/arbre/acacia_epineux_2_pl_3q.png",
     "cadre": [
-     88,
-     92
+     82,
+     58
     ],
     "animations": {
-     "boucle": {
+     "statique": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      }
     }
    },
@@ -1788,16 +1867,16 @@
    ],
    "plan": "jeu",
    "sprite": {
-    "feuille": "bibliotheque/arbre/kigelia_1.png",
+    "feuille": "bibliotheque/arbre/kigelia_1_pl_3q.png",
     "cadre": [
-     120,
+     116,
      112
     ],
     "animations": {
-     "boucle": {
+     "statique": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      }
     }
    },
@@ -1828,16 +1907,16 @@
    ],
    "plan": "jeu",
    "sprite": {
-    "feuille": "bibliotheque/arbre/kigelia_2.png",
+    "feuille": "bibliotheque/arbre/kigelia_2_pl_3q.png",
     "cadre": [
-     112,
-     112
+     110,
+     110
     ],
     "animations": {
-     "boucle": {
+     "statique": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      }
     }
    },
@@ -1869,16 +1948,16 @@
    ],
    "plan": "jeu",
    "sprite": {
-    "feuille": "bibliotheque/arbre/saule_tetard_1.png",
+    "feuille": "bibliotheque/arbre/saule_tetard_1_pl_3q.png",
     "cadre": [
-     84,
-     92
+     68,
+     78
     ],
     "animations": {
-     "boucle": {
+     "statique": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      }
     }
    },
@@ -1910,16 +1989,16 @@
    ],
    "plan": "jeu",
    "sprite": {
-    "feuille": "bibliotheque/arbre/saule_tetard_2.png",
+    "feuille": "bibliotheque/arbre/saule_tetard_2_pl_3q.png",
     "cadre": [
-     76,
-     92
+     72,
+     84
     ],
     "animations": {
-     "boucle": {
+     "statique": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      }
     }
    },
@@ -1950,16 +2029,16 @@
    ],
    "plan": "jeu",
    "sprite": {
-    "feuille": "bibliotheque/arbre/cypres_chauve_1.png",
+    "feuille": "bibliotheque/arbre/cypres_chauve_1_pl_3q.png",
     "cadre": [
-     72,
-     148
+     102,
+     118
     ],
     "animations": {
-     "boucle": {
+     "statique": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      }
     }
    },
@@ -1990,16 +2069,16 @@
    ],
    "plan": "jeu",
    "sprite": {
-    "feuille": "bibliotheque/arbre/cypres_chauve_2.png",
+    "feuille": "bibliotheque/arbre/cypres_chauve_2_pl_3q.png",
     "cadre": [
-     64,
-     148
+     108,
+     122
     ],
     "animations": {
-     "boucle": {
+     "statique": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      }
     }
    },
@@ -2030,16 +2109,16 @@
    ],
    "plan": "jeu",
    "sprite": {
-    "feuille": "bibliotheque/arbre/aulne_glutineux_1.png",
+    "feuille": "bibliotheque/arbre/aulne_glutineux_1_pl_3q.png",
     "cadre": [
-     76,
-     132
+     112,
+     122
     ],
     "animations": {
-     "boucle": {
+     "statique": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      }
     }
    },
@@ -2070,16 +2149,16 @@
    ],
    "plan": "jeu",
    "sprite": {
-    "feuille": "bibliotheque/arbre/aulne_glutineux_2.png",
+    "feuille": "bibliotheque/arbre/aulne_glutineux_2_pl_3q.png",
     "cadre": [
-     68,
-     132
+     82,
+     114
     ],
     "animations": {
-     "boucle": {
+     "statique": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      }
     }
    },
@@ -2110,16 +2189,16 @@
    ],
    "plan": "jeu",
    "sprite": {
-    "feuille": "bibliotheque/arbre/epicea_nain_1.png",
+    "feuille": "bibliotheque/arbre/epicea_nain_1_pl_3q.png",
     "cadre": [
-     36,
-     64
+     40,
+     56
     ],
     "animations": {
-     "boucle": {
+     "statique": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      }
     }
    },
@@ -2149,16 +2228,16 @@
    ],
    "plan": "jeu",
    "sprite": {
-    "feuille": "bibliotheque/arbre/epicea_nain_2.png",
+    "feuille": "bibliotheque/arbre/epicea_nain_2_pl_3q.png",
     "cadre": [
-     28,
-     64
+     44,
+     58
     ],
     "animations": {
-     "boucle": {
+     "statique": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      }
     }
    },
@@ -2188,16 +2267,16 @@
    ],
    "plan": "jeu",
    "sprite": {
-    "feuille": "bibliotheque/arbre/meleze_dahurie_1.png",
+    "feuille": "bibliotheque/arbre/meleze_dahurie_1_pl_3q.png",
     "cadre": [
-     52,
-     104
+     54,
+     90
     ],
     "animations": {
-     "boucle": {
+     "statique": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      }
     }
    },
@@ -2227,16 +2306,16 @@
    ],
    "plan": "jeu",
    "sprite": {
-    "feuille": "bibliotheque/arbre/meleze_dahurie_2.png",
+    "feuille": "bibliotheque/arbre/meleze_dahurie_2_pl_3q.png",
     "cadre": [
-     44,
-     104
+     68,
+     98
     ],
     "animations": {
-     "boucle": {
+     "statique": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      }
     }
    },
@@ -2267,16 +2346,16 @@
    ],
    "plan": "jeu",
    "sprite": {
-    "feuille": "bibliotheque/arbre/bouleau_nain_1.png",
+    "feuille": "bibliotheque/arbre/bouleau_nain_1_pl_3q.png",
     "cadre": [
      40,
-     32
+     26
     ],
     "animations": {
-     "boucle": {
+     "statique": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      }
     }
    },
@@ -2309,16 +2388,16 @@
    ],
    "plan": "jeu",
    "sprite": {
-    "feuille": "bibliotheque/arbre/bouleau_nain_2.png",
+    "feuille": "bibliotheque/arbre/bouleau_nain_2_pl_3q.png",
     "cadre": [
      32,
-     32
+     20
     ],
     "animations": {
-     "boucle": {
+     "statique": {
       "ligne": 0,
-      "frames": 2,
-      "fps": 2
+      "frames": 1,
+      "fps": 1
      }
     }
    },

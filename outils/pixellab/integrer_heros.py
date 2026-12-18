@@ -14,6 +14,7 @@ from PIL import Image
 import sys
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import integrer_pixellab as ip  # noqa: E402
+import palette_pl as pp  # noqa: E402
 
 ICI = os.path.dirname(os.path.abspath(__file__))
 RACINE = os.path.dirname(os.path.dirname(ICI))
@@ -35,16 +36,10 @@ def images(anim, d):
 
 
 def sans_orange(im):
-    """Alpha binaire et couleurs ramenées à la plus proche de la palette de l'âge (espace Lab, jamais
-    les couleurs du feu), comme outils/integrer_pixellab.py : tests/test_assets.gd l'exige."""
-    a = np.array(im)
-    out = np.zeros_like(a)
-    vis = a[..., 3] >= 128
-    for c in np.unique(a[vis][:, :3], axis=0):
-        m = vis & np.all(a[..., :3] == c, axis=-1)
-        out[m, :3] = ip._COULEURS[ip._proche(tuple(int(v) for v in c))]
-        out[m, 3] = 255
-    return Image.fromarray(out)
+    """Alpha binaire et couleurs ramenées à la plus proche des couleurs permises (palette de l'âge +
+    famille PixelLab, data/palettes/prehistoire_pixellab.json ; jamais les couleurs du feu) :
+    garde le modelé de PixelLab (retour d'Axel « plus de détail ») et passe tests/test_assets.gd."""
+    return pp.quantifier(im)
 
 
 def en_silex(im):
@@ -77,6 +72,7 @@ def generer():
                     planche.alpha_composite(sans_orange(im).crop((-x, 0, im.width + x, im.height)), (i * CADRE, r * CADRE + y))
         dest = os.path.join(RACINE, "assets", "sprites", f"heros_pl{suffixe}.png")
         planche.save(dest)
+        pp.declarer([os.path.relpath(dest, os.path.join(RACINE, "assets"))])
         print(dest, planche.size)
 
 
