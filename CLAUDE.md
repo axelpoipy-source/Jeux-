@@ -75,6 +75,7 @@ Les clés d'Axel sont des secrets réseau de l'environnement cloud, injectés pa
 
 - **PixelLab** (`api.pixellab.ai`, en-tête `Authorization: Bearer x`) : quota mensuel de générations, réservé aux éléments les plus visibles (personnages, animaux, animations, fonds). Pipeline : `outils/integrer_pixellab.py`.
 - **Retro Diffusion** (`api.retrodiffusion.ai/v2`, en-tête `X-RD-Token: rdpk-x`) : solde prépayé en dollars, facturé par image. Usage conseillé : tuiles de sol sans raccord (`rd_craft__texture`, 16-32 px, 0,03 $), icônes d'objets et de ressources (`rd_craft__item`, 16-32 px, 0,03 $), objets et props (`rd_core__default` ou `rd_core__topdown`, 0,10 $), variantes de tuiles (`rd_tile__tile_variation`, 0,06 $). Garder `upscale_output_factor: 1` et `remove_bg: true` pour les objets.
+  - **Règle d'Axel : seulement le gratuit** (lot gratuit quotidien, environ 5 images RD Lite, cumul limité). Aucune dépense en dollars.
   - Solde : `GET /v2/inferences/credits` (gratuit). Prix : même requête avec `"check_cost": true` (gratuit, ne génère rien).
   - Génération : `POST /v2/inferences` (asynchrone, en-tête `Idempotency-Key` enregistré avant l'envoi), puis `GET /v2/inferences/tasks/{task_id}`. Styles et limites à jour : `GET /v2/styles/selector`. Référence : https://www.retrodiffusion.ai/app/guide/api
   - Passer chaque sortie par la validation visuelle et la palette de l'âge (`palette_converter`, 0,001 $, ou notre propre script) avant intégration.
