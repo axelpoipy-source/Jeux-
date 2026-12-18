@@ -17,7 +17,13 @@
           "maitrisee"
         ]
       },
-      "evenement": "eclat_taille"
+      "evenement": "eclat_taille",
+      "decouverte": {
+        "ressources": [
+          "silex"
+        ],
+        "message": "Frappé contre un autre, ce silex lâcherait un éclat coupant. L'idée est notée dans Fabriquer."
+      }
     },
     {
       "id": "preparer_allume_feu",
@@ -37,7 +43,14 @@
           "maitrisee"
         ]
       },
-      "evenement": "allume_feu_prepare"
+      "evenement": "allume_feu_prepare",
+      "decouverte": {
+        "ressources": [
+          "feuilles",
+          "amadou"
+        ],
+        "message": "Des feuilles sèches autour de l'amadou : de quoi faire prendre une braise."
+      }
     },
     {
       "id": "monter_kit_allumage",
@@ -57,7 +70,14 @@
           "maitrisee"
         ]
       },
-      "evenement": "kit_allumage_monte"
+      "evenement": "kit_allumage_monte",
+      "decouverte": {
+        "ressources": [
+          "silex",
+          "amadou"
+        ],
+        "message": "Deux silex frappés au-dessus de l'amadou feraient jaillir des étincelles."
+      }
     },
     {
       "id": "allumer_feu",
@@ -77,7 +97,14 @@
         "outil": "kit_allumage",
         "message_outil": "Il faut un kit d'allumage (2 silex et de l'amadou)."
       },
-      "evenement": "feu_allume"
+      "evenement": "feu_allume",
+      "decouverte": {
+        "ressources": [
+          "bois",
+          "allume_feu"
+        ],
+        "message": "Du bois, un allume-feu et des étincelles : tu sais comment faire naître un feu."
+      }
     },
     {
       "id": "allumer_feu_tribu",
@@ -105,8 +132,9 @@
         ],
         "evenements": [
           "feu_allume",
-          "membre_recrute"
-        ]
+          "rencontre"
+        ],
+        "message": "Vous voilà plusieurs : un grand feu cerclé de pierres fixerait la tribu ici."
       },
       "evenement": "feu_tribu_allume"
     },

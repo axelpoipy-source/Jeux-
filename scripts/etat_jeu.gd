@@ -41,6 +41,9 @@ var _ressenti: Dictionary = {}        # "id:type" -> vrai tant que l'exposition 
 var _rng := RandomNumberGenerator.new()
 # recettes de fabrication trouvées dans cette tentative (en combinant des ressources au sol)
 var recettes_connues: Dictionary = {}
+# événements déjà survenus dans cette tentative (pour les recettes pressenties, « decouverte »)
+var evenements_vus: Dictionary = {}
+var _intuition_attente := 0.0
 # outils équipés : emplacement (data/inventaire.json) -> id de ressource. Ils restent comptés
 # dans le stock ; seuls les outils équipés servent aux gestes (minage, pêche...).
 var equipement: Dictionary = {}
@@ -63,6 +66,7 @@ func nouvelle_partie(g: int) -> void:
 	camp_effets = {}
 	_ressenti.clear()
 	recettes_connues.clear()
+	evenements_vus.clear()
 	equipement.clear()
 	vivant = true
 	en_cours = true
@@ -141,6 +145,10 @@ func _process(delta: float) -> void:
 	if not en_cours or not vivant:
 		return
 	temps_jeu += delta
+	_intuition_attente -= delta
+	if _intuition_attente <= 0.0:
+		_intuition_attente = 1.0
+		verifier_intuitions()
 	_journee()
 	if gestion_tribu:
 		# les besoins individuels suivent l'état de la tribu ; la mort vient du bilan quotidien
@@ -637,6 +645,7 @@ func _mourir(m: Dictionary, cause: String, texte := "") -> void:
 func signaler(id: String) -> void:
 	if id == str(_tribu().get("evenement_camp", "")):
 		fixer_tribu()
+	evenements_vus[id] = true
 	evenement.emit(id)
 	essayer("signal:" + id)
 
@@ -661,6 +670,30 @@ func outil_recette_manquant(r: Dictionary) -> String:
 
 func recette_connue(id: String) -> bool:
 	return recettes_connues.has(id)
+
+
+## Recettes pressenties (bloc « decouverte » d'une recette) : les premiers gestes vitaux ne se
+## devinent pas à l'aveugle. Dès que le savoir de la recette est atteint, que ses événements sont
+## survenus (« evenements », tous) et que le joueur a en main au moins un exemplaire de chacune de
+## ses « ressources », l'idée vient d'elle-même : la recette s'inscrit dans le livre, avec un
+## message (« message », sinon le nom de la recette). Les autres recettes se trouvent toujours en
+## combinant librement sur la peau.
+func verifier_intuitions() -> void:
+	for r in Donnees.recettes:
+		var dec = r.get("decouverte")
+		if not (dec is Dictionary) or recettes_connues.has(r["id"]) or not savoir_atteint(r):
+			continue
+		var pret := true
+		for ev in dec.get("evenements", []):
+			if not evenements_vus.has(str(ev)):
+				pret = false
+		for res in dec.get("ressources", []):
+			if quantite(str(res)) <= 0:
+				pret = false
+		if not pret:
+			continue
+		decouvrir_recette(r["id"])
+		dire(str(dec.get("message", "Une idée te vient : %s." % r.get("nom", r["id"]))))
 
 
 func decouvrir_recette(id: String) -> void:
@@ -1028,7 +1061,7 @@ func vers_dict() -> Dictionary:
 	return {"graine": graine, "temps_jeu": temps_jeu, "inventaire": inventaire.duplicate(),
 		"membres": membres.duplicate(true), "prochain_id": prochain_id, "attente_naissance": _attente_naissance,
 		"gestion_tribu": gestion_tribu, "etat_tribu": etat_tribu, "jour": jour,
-		"recettes_connues": recettes_connues.keys(), "equipement": equipement.duplicate()}
+		"recettes_connues": recettes_connues.keys(), "evenements_vus": evenements_vus.keys(), "equipement": equipement.duplicate()}
 
 
 func depuis_dict(d: Dictionary) -> void:
@@ -1049,6 +1082,9 @@ func depuis_dict(d: Dictionary) -> void:
 	recettes_connues.clear()
 	for id in d.get("recettes_connues", []):
 		recettes_connues[str(id)] = true
+	evenements_vus.clear()
+	for id in d.get("evenements_vus", []):
+		evenements_vus[str(id)] = true
 	equipement.clear()
 	for e in d.get("equipement", {}):
 		if quantite(str(d["equipement"][e])) > 0:

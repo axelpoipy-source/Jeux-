@@ -142,3 +142,8 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 - Posées sur la peau, des ressources d'une même famille valent le coût de la famille (2 grains d'engrain = « 2 céréales ») ; mais le prélèvement prend dans le sac les membres les moins nourrissants, pas forcément ceux posés.
 - Les plats cuisinés (farine, galette, bouillie, soupe) n'ont qu'une icône : pas d'image posée sur la peau de l'atelier ni de geste « moudre » dédié. La meule et le pot ne se voient pas dans les mains.
 - Bouillie et soupe exigent un pot ; en vrai, on faisait aussi bouillir de l'eau avec des pierres chauffées dans une peau, bien avant la poterie : pas modélisé.
+
+## Début de partie rapide (18/12)
+- Le chronométrage (`tests/test_debut_rapide.gd`) est celui d'un joueur qui connaît le chemin et ne combine jamais à l'aveugle ; il ne mange ni ne boit (besoins remis à plein) et contourne l'eau par petits détours. Un vrai premier joueur mettra plus longtemps : l'objectif de 10 minutes n'est vérifié qu'en ordre de grandeur.
+- Les objets du départ (`depart.autour`) sont des objets posés (comme le premier inconnu) : ils s'ajoutent au peuplement de la graine sans le remplacer et sont sauvegardés avec les objets du joueur.
+- La vérification des recettes pressenties tourne une fois par seconde de jeu sur toutes les recettes à bloc `decouverte` (six aujourd'hui) ; à revoir si elles deviennent des centaines.

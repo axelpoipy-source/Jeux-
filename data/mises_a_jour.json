@@ -2,6 +2,16 @@
   "note": "Notes de mises à jour montrées dans le petit onglet discret (rouleau de peau). La plus récente EN PREMIER. Une entrée par publication : id unique (date + lettre), date lisible, notes courtes pour un joueur (une phrase, sans jargon), chacune avec une icône (chemin sous assets/, 20x20 px fins conseillé). Marche à suivre : CLAUDE.md, section « Notes de mises à jour ».",
   "mises_a_jour": [
     {
+      "id": "2026-12-18z",
+      "date": "18 décembre, soir",
+      "notes": [
+        {"icone": "ui/icone_camp.png", "texte": "Le début va bien plus vite : on peut fonder son campement en quelques minutes."},
+        {"icone": "ui/ressources/silex.png", "texte": "Silex, galets, branches, amadou et feuilles sèches traînent tout près de ton point de départ."},
+        {"icone": "ui/ressources/allume_feu.png", "texte": "Les premières idées viennent seules : dès que tu as en main ce qu'il faut, la recette s'inscrit au livre."},
+        {"icone": "ui/ressources/bois.png", "texte": "Le premier inconnu t'attend toujours de ton côté de l'eau, à quelques pas du départ."}
+      ]
+    },
+    {
       "id": "2026-12-18s",
       "date": "18 décembre, après-midi",
       "notes": [

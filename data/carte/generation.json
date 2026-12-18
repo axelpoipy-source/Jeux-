@@ -259,7 +259,17 @@
       "foret"
     ],
     "eau_a_moins_de_cases": 10,
-    "recherche_cases": 600
+    "recherche_cases": 600,
+    "autour_note": "Demande d'Axel (18/12) : un campement en moins de 10 minutes. Autour du départ, la graine ajoute de quoi faire les premiers gestes sans errer : silex (taille, biface, kit d'allumage), galets (biface, cercle du feu de la tribu), branches, une souche à amadou et des feuilles sèches (allume-feu). Chaque objet est posé sur la terre ferme, à distance_px [min, max] du départ, rejoignable à pied, à ecart_px (12 par défaut) au moins de tout autre objet.",
+    "autour": [
+      {"objet": "silex_sol", "nombre": 5, "distance_px": [40, 170]},
+      {"objet": "galets_1", "nombre": 1, "distance_px": [50, 160]},
+      {"objet": "galets_2", "nombre": 1, "distance_px": [50, 160]},
+      {"objet": "galets_3", "nombre": 1, "distance_px": [60, 180]},
+      {"objet": "branches_sol", "nombre": 3, "distance_px": [40, 150]},
+      {"objet": "souche_amadouvier", "nombre": 1, "distance_px": [60, 170], "ecart_px": 16},
+      {"objet": "feuilles_mortes", "nombre": 1, "distance_px": [40, 150]}
+    ]
   },
   "biomes": [
     {
