@@ -30,7 +30,7 @@ Les 16 technologies de la préhistoire et le pont vers l'Antiquité (voir CLAUDE
 | 15 | `elevage` | Élevage | alimentation | sagaie_propulseur, abri_construit | | 2 |
 | 16 | `poterie` | Poterie | feu | maitrise_feu, vannerie | sédentaire (2/2), pont | 2 |
 
-État des données au 18/12 (audit de cohérence) : cette vue d'ensemble est le plan d'origine. Les données comptent aujourd'hui 39 savoirs (sections Mines, Artisanat et Campement ci-dessous, plus abri de branches, pêche, peinture pariétale, vêtements légers, radeau, pirogue, pont). Écarts restants : `pigments_ocre` est couvert par `broyage_ocre` et `peinture_rupestre` ; `rites_funeraires` n'existe pas encore ; `abri_construit` dépend de l'abri de branches et du travail des peaux (pas de l'emmanchement) ; l'arc dépend de l'emmanchement et des cordes (voir plus bas).
+État des données au 18/12 (audit de cohérence) : cette vue d'ensemble est le plan d'origine. Les données comptent aujourd'hui 40 savoirs (sections Mines, Artisanat et Campement ci-dessous, plus abri de branches, pêche, peinture pariétale, vêtements légers, radeau, pirogue, pont). Écarts restants : `pigments_ocre` est couvert par `broyage_ocre` et `peinture_rupestre` ; `rites_funeraires` est dans `data/technologies/camp.json` (100 000 ans, Qafzeh et Skhul ; prérequis `broyage_ocre`, qui remplace `pigments_ocre` ; tumulus bâti au camp) ; `abri_construit` dépend de l'abri de branches et du travail des peaux (pas de l'emmanchement) ; l'arc dépend de l'emmanchement et des cordes (voir plus bas).
 
 Le plan autorise à couper une technologie sur deux en cas de débordement de la phase 2. Ordre de coupe proposé, du moins au plus essentiel : arc, élevage, pierre polie, rites funéraires.
 
@@ -193,6 +193,7 @@ Chaque bâtiment du campement passe par l'arbre, à sa date réelle (`data/techn
 
 | id | Nom | Il y a | Prérequis | Éclairé par | Débloque |
 |---|---|---|---|---|---|
+| `rites_funeraires` | Rites funéraires (Qafzeh, Skhul) | 100 000 | broyage_ocre | premier décès | tumulus (réconforte la tribu) |
 | `hutte_herbes` | Hutte d'herbes (Ohalo II) | 23 000 | abri_branches, cordes_fibres | manque de logement | hutte d'herbes (3 places) |
 | `fosse_stockage` | Fosse de réserve (Mezhyrich) | 15 000 | abri_branches | vivres gâtés | fosse de réserve |
 | `hutte_mammouth` | Hutte en os de mammouth | 15 000 | abri_construit | gros gibier chassé | hutte en os (6 places, chaude) |
