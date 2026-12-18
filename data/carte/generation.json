@@ -339,9 +339,7 @@
       "grotte",
       "os_blanchi"
     ],
-    "exclus_actions": [
-      "effrayer"
-    ],
+    "exclus_actions": [],
     "exclus_plans": [
       "cadrage"
     ],
@@ -460,5 +458,26 @@
       }
     ]
   },
-  "note_cadence_animations": "Chaque animation (bête qui broute, plante qui bouge) part d'une image au hasard et joue à une vitesse tirée dans cet intervalle, pour qu'une harde ne bouge pas d'un même geste."
+  "note_cadence_animations": "Chaque animation (bête qui broute, plante qui bouge) part d'une image au hasard et joue à une vitesse tirée dans cet intervalle, pour qu'une harde ne bouge pas d'un même geste.",
+  "predateurs": {
+    "note": "Prédateurs réactivés en douceur (Axel, 18/12). RARES : la graine élit un seul morceau par territoire de territoire_morceaux x territoire_morceaux morceaux, qui reçoit au plus un prédateur avec la probabilité « chance » (espèces par biome : règles de data/peuplement/), jamais à moins de distance_depart_min_px du départ. Le JOUR, un prédateur garde ses distances (il s'écarte à moins de distance_jour_px). La NUIT, il chasse qui passe à sa portée (detection_px x detection_nuit de l'objet), grogne avertissement_s secondes avant de charger, mord une fois (degats x facteur_degats) puis s'éloigne recul_apres_morsure_s secondes. Il ne s'approche jamais d'un repoussoir (feu, foyer de la tribu, palissade : rayon_px autour de l'objet posé) ; la torche équipée protège le meneur et ceux qui marchent à moins de torche.rayon_px de lui. Crier (action « effrayer ») le fait fuir recul_s secondes.",
+    "actif": true,
+    "id": "predateurs",
+    "territoire_morceaux": 3,
+    "chance": 0.5,
+    "distance_depart_min_px": 900,
+    "distance_jour_px": 70,
+    "avertissement_s": 1.5,
+    "facteur_degats": 0.6,
+    "recul_apres_morsure_s": 4.0,
+    "repoussoirs": {
+      "feu_camp": 110,
+      "feu_tribu": 150,
+      "palissade": 120
+    },
+    "torche": {
+      "ressource": "torche",
+      "rayon_px": 70
+    }
+  }
 }

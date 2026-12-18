@@ -2,6 +2,28 @@
   "note": "Notes de mises à jour montrées dans le petit onglet discret (rouleau de peau). La plus récente EN PREMIER. Une entrée par publication : id unique (date + lettre), date lisible, notes courtes pour un joueur (une phrase, sans jargon), chacune avec une icône (chemin sous assets/, 20x20 px fins conseillé). Marche à suivre : CLAUDE.md, section « Notes de mises à jour ».",
   "mises_a_jour": [
     {
+      "id": "2026-12-18m",
+      "date": "18 décembre, après-midi",
+      "notes": [
+        {
+          "icone": "ui/mises_a_jour/loup.png",
+          "texte": "Les prédateurs reviennent, rares : loup, ours, hyène, lion des cavernes dans la steppe froide."
+        },
+        {
+          "icone": "ui/besoin_sante.png",
+          "texte": "Le jour, ils t'évitent. La nuit, loin du feu, ils grognent puis chargent : rejoins vite la lumière."
+        },
+        {
+          "icone": "ui/ressources/torche.png",
+          "texte": "Un feu, une palissade autour du camp ou une torche en main les tiennent à distance."
+        },
+        {
+          "icone": "ui/icone_camp.png",
+          "texte": "Touche un prédateur pour crier et agiter les bras : il détale."
+        }
+      ]
+    },
+    {
       "id": "2026-12-18l",
       "date": "18 décembre, après-midi",
       "notes": [
