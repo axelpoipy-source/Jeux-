@@ -5,6 +5,7 @@
       "id": "2026-12-18c",
       "date": "18 décembre, midi",
       "notes": [
+        {"icone": "ui/ressources/bois.png", "texte": "Sur la peau de l'atelier, chaque objet est plus détaillé : fourrure, écorce, lichen, fêlures, reflets."},
         {"icone": "ui/icone_fabriquer.png", "texte": "Sur la peau de l'atelier, pile les bons matériaux : un « ? » si l'objet reste à découvrir, son icône sinon."}
       ]
     },
