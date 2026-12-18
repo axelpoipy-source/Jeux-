@@ -178,6 +178,8 @@ func regles() -> Array:
 			var r2: Dictionary = r.duplicate()
 			r2["objets"] = objets
 			_regles_cache.append(r2)
+	# règles propres à la carte (inconnus à rencontrer…), au même format que data/peuplement/
+	_regles_cache.append_array(p.get("regles_carte", []))
 	return _regles_cache
 
 

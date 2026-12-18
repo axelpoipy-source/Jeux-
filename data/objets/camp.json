@@ -1,0 +1,765 @@
+{
+  "note": "Bâtiments du campement (demande d'Axel du 18/12). Le bloc « camp » dit ce que le bâtiment apporte à la tribu quand il est à moins de rayon_camp_px du feu de la tribu (data/camp.json) : places (logement), protection (froid…), conserve (ressources qui ne se gâtent plus), cycle_jour (consomme/produit chaque aube), bonus_etat_jour, eau_potable, tache + transformations (poste où un villageois travaille : entree -> sortie à chaque geste).",
+  "objets": [
+    {
+      "id": "tas_bois",
+      "nom": "tas de bois",
+      "plan": "jeu",
+      "categorie": "camp",
+      "sprite": {
+        "feuille": "sprites/camp/tas_bois.png",
+        "cadre": [
+          32,
+          20
+        ],
+        "animations": {
+          "statique": {
+            "ligne": 0,
+            "frames": 1,
+            "fps": 1
+          }
+        }
+      },
+      "portee_action_px": 6,
+      "camp": {
+        "cycle_jour": {
+          "consomme": {
+            "bois": 1
+          },
+          "protection": {
+            "froid": 1
+          }
+        },
+        "note": "Le feu de la tribu brûle toute la nuit tant que le tas fournit une bûche par jour."
+      },
+      "action": "examiner",
+      "libelle_action": "Regarder",
+      "duree_usage": 0.6,
+      "description": "Le tas de bois garde le feu de la tribu allumé toute la nuit : une bûche par jour, et le camp a moins froid."
+    },
+    {
+      "id": "foyer_pierres",
+      "nom": "foyer de pierres",
+      "plan": "jeu",
+      "categorie": "camp",
+      "sprite": {
+        "feuille": "sprites/camp/foyer_pierres.png",
+        "cadre": [
+          32,
+          20
+        ],
+        "animations": {
+          "boucle": {
+            "ligne": 0,
+            "frames": 3,
+            "fps": 6
+          }
+        }
+      },
+      "portee_action_px": 6,
+      "camp": {
+        "tache": "cuisine",
+        "transformations": [
+          {
+            "entree": {
+              "viande_crue": 1
+            },
+            "sortie": {
+              "viande_cuite": 1
+            },
+            "evenement": "repas_cuisine"
+          },
+          {
+            "entree": {
+              "poisson_cru": 1
+            },
+            "sortie": {
+              "poisson_grille": 1
+            },
+            "evenement": "repas_cuisine"
+          }
+        ]
+      },
+      "action": "travailler",
+      "libelle_action": "Cuisiner au foyer",
+      "duree_usage": 2.0,
+      "lumiere": {
+        "couleur": "feu_2",
+        "rayon_px": 70,
+        "energie": 0.8,
+        "scintillement": 0.12
+      }
+    },
+    {
+      "id": "cadre_tanner",
+      "nom": "cadre à tanner",
+      "plan": "jeu",
+      "categorie": "camp",
+      "sprite": {
+        "feuille": "sprites/camp/cadre_tanner.png",
+        "cadre": [
+          32,
+          32
+        ],
+        "animations": {
+          "statique": {
+            "ligne": 0,
+            "frames": 1,
+            "fps": 1
+          }
+        }
+      },
+      "portee_action_px": 6,
+      "camp": {
+        "tache": "artisan",
+        "transformations": [
+          {
+            "entree": {
+              "peau": 1
+            },
+            "sortie": {
+              "cuir": 1
+            },
+            "evenement": "cuir_prepare"
+          }
+        ]
+      },
+      "action": "travailler",
+      "libelle_action": "Tanner une peau",
+      "duree_usage": 3.0
+    },
+    {
+      "id": "aire_taille",
+      "nom": "aire de taille",
+      "plan": "jeu",
+      "categorie": "camp",
+      "sprite": {
+        "feuille": "sprites/camp/aire_taille.png",
+        "cadre": [
+          32,
+          16
+        ],
+        "animations": {
+          "statique": {
+            "ligne": 0,
+            "frames": 1,
+            "fps": 1
+          }
+        }
+      },
+      "portee_action_px": 6,
+      "camp": {
+        "tache": "artisan",
+        "transformations": [
+          {
+            "entree": {
+              "silex": 1
+            },
+            "sortie": {
+              "eclat": 1
+            },
+            "evenement": "eclat_taille"
+          }
+        ]
+      },
+      "action": "travailler",
+      "libelle_action": "Tailler des éclats",
+      "duree_usage": 2.0
+    },
+    {
+      "id": "sechoir",
+      "nom": "séchoir à viande",
+      "plan": "jeu",
+      "categorie": "camp",
+      "sprite": {
+        "feuille": "sprites/camp/sechoir.png",
+        "cadre": [
+          40,
+          32
+        ],
+        "animations": {
+          "statique": {
+            "ligne": 0,
+            "frames": 1,
+            "fps": 1
+          }
+        }
+      },
+      "portee_action_px": 6,
+      "camp": {
+        "tache": "artisan",
+        "transformations": [
+          {
+            "entree": {
+              "viande_crue": 2
+            },
+            "sortie": {
+              "viande_sechee": 2
+            },
+            "evenement": "viande_sechee"
+          }
+        ]
+      },
+      "action": "travailler",
+      "libelle_action": "Suspendre la viande au séchoir",
+      "duree_usage": 3.0
+    },
+    {
+      "id": "fosse_reserve",
+      "nom": "fosse de réserve",
+      "plan": "jeu",
+      "categorie": "camp_plat",
+      "sprite": {
+        "feuille": "sprites/camp/fosse_reserve.png",
+        "cadre": [
+          32,
+          16
+        ],
+        "animations": {
+          "statique": {
+            "ligne": 0,
+            "frames": 1,
+            "fps": 1
+          }
+        }
+      },
+      "portee_action_px": 6,
+      "camp": {
+        "conserve": [
+          "viande_crue",
+          "poisson_cru",
+          "baies",
+          "fruits",
+          "noix",
+          "champignons"
+        ]
+      },
+      "action": "examiner",
+      "libelle_action": "Regarder",
+      "duree_usage": 0.6,
+      "description": "Dans la fosse fraîche, la viande, le poisson et les fruits ne se gâtent plus."
+    },
+    {
+      "id": "hutte_herbes",
+      "nom": "hutte d'herbes",
+      "plan": "jeu",
+      "categorie": "habitat",
+      "sprite": {
+        "feuille": "sprites/camp/hutte_herbes.png",
+        "cadre": [
+          56,
+          40
+        ],
+        "animations": {
+          "statique": {
+            "ligne": 0,
+            "frames": 1,
+            "fps": 1
+          }
+        }
+      },
+      "portee_action_px": 6,
+      "camp": {
+        "places": 3
+      },
+      "action": "se_reposer",
+      "libelle_action": "Se reposer dans la hutte",
+      "duree_usage": 3.0,
+      "effet_besoins": {
+        "sante": 6
+      },
+      "evenement": "repos_pris"
+    },
+    {
+      "id": "hutte_mammouth",
+      "nom": "hutte en os de mammouth",
+      "plan": "jeu",
+      "categorie": "habitat",
+      "sprite": {
+        "feuille": "sprites/camp/hutte_mammouth.png",
+        "cadre": [
+          64,
+          44
+        ],
+        "animations": {
+          "statique": {
+            "ligne": 0,
+            "frames": 1,
+            "fps": 1
+          }
+        }
+      },
+      "portee_action_px": 6,
+      "camp": {
+        "places": 6,
+        "protection": {
+          "froid": 1
+        }
+      },
+      "action": "se_reposer",
+      "libelle_action": "Se reposer au chaud",
+      "duree_usage": 3.0,
+      "effet_besoins": {
+        "sante": 10
+      },
+      "evenement": "repos_pris"
+    },
+    {
+      "id": "paroi_peinte",
+      "nom": "paroi peinte",
+      "plan": "jeu",
+      "categorie": "camp",
+      "sprite": {
+        "feuille": "sprites/camp/paroi_peinte.png",
+        "cadre": [
+          40,
+          36
+        ],
+        "animations": {
+          "statique": {
+            "ligne": 0,
+            "frames": 1,
+            "fps": 1
+          }
+        }
+      },
+      "portee_action_px": 6,
+      "camp": {
+        "bonus_etat_jour": 2
+      },
+      "action": "contempler",
+      "libelle_action": "Contempler les peintures",
+      "duree_usage": 2.0,
+      "evenement": "objet_d_art"
+    },
+    {
+      "id": "nasse",
+      "nom": "nasse",
+      "plan": "jeu",
+      "categorie": "camp_plat",
+      "sprite": {
+        "feuille": "sprites/camp/nasse.png",
+        "cadre": [
+          32,
+          20
+        ],
+        "animations": {
+          "statique": {
+            "ligne": 0,
+            "frames": 1,
+            "fps": 1
+          }
+        }
+      },
+      "portee_action_px": 6,
+      "camp": {
+        "cycle_jour": {
+          "produit": {
+            "poisson_cru": 2
+          }
+        }
+      },
+      "action": "examiner",
+      "libelle_action": "Regarder",
+      "duree_usage": 0.6,
+      "description": "Chaque matin, la nasse donne du poisson, sans personne pour pêcher."
+    },
+    {
+      "id": "fumoir",
+      "nom": "fumoir",
+      "plan": "jeu",
+      "categorie": "camp",
+      "sprite": {
+        "feuille": "sprites/camp/fumoir.png",
+        "cadre": [
+          40,
+          36
+        ],
+        "animations": {
+          "statique": {
+            "ligne": 0,
+            "frames": 1,
+            "fps": 1
+          }
+        }
+      },
+      "portee_action_px": 6,
+      "camp": {
+        "tache": "artisan",
+        "transformations": [
+          {
+            "entree": {
+              "poisson_cru": 2
+            },
+            "sortie": {
+              "poisson_fume": 2
+            },
+            "evenement": "poisson_fume"
+          },
+          {
+            "entree": {
+              "viande_crue": 2
+            },
+            "sortie": {
+              "viande_sechee": 2
+            },
+            "evenement": "viande_sechee"
+          }
+        ]
+      },
+      "action": "travailler",
+      "libelle_action": "Fumer le poisson",
+      "duree_usage": 3.0
+    },
+    {
+      "id": "champ",
+      "nom": "champ",
+      "plan": "jeu",
+      "categorie": "champ",
+      "sprite": {
+        "feuille": "sprites/camp/champ.png",
+        "cadre": [
+          64,
+          32
+        ],
+        "animations": {
+          "statique": {
+            "ligne": 0,
+            "frames": 1,
+            "fps": 1
+          }
+        }
+      },
+      "portee_action_px": 6,
+      "camp": {
+        "tache": "cultiver",
+        "transformations": [
+          {
+            "entree": {},
+            "sortie": {
+              "cereales": 2
+            },
+            "evenement": "cereales_cultivees"
+          }
+        ],
+        "saisons": [
+          "printemps",
+          "ete",
+          "automne"
+        ]
+      },
+      "action": "travailler",
+      "libelle_action": "Cultiver le champ",
+      "duree_usage": 4.0
+    },
+    {
+      "id": "grenier",
+      "nom": "grenier",
+      "plan": "jeu",
+      "categorie": "camp",
+      "sprite": {
+        "feuille": "sprites/camp/grenier.png",
+        "cadre": [
+          40,
+          44
+        ],
+        "animations": {
+          "statique": {
+            "ligne": 0,
+            "frames": 1,
+            "fps": 1
+          }
+        }
+      },
+      "portee_action_px": 6,
+      "camp": {
+        "conserve": [
+          "cereales",
+          "noix",
+          "fruits",
+          "baies"
+        ]
+      },
+      "action": "examiner",
+      "libelle_action": "Regarder",
+      "duree_usage": 0.6,
+      "description": "Au grenier, à l'abri des souris, les grains, les noix et les fruits se gardent."
+    },
+    {
+      "id": "enclos",
+      "nom": "enclos",
+      "plan": "jeu",
+      "categorie": "camp",
+      "sprite": {
+        "feuille": "sprites/camp/enclos.png",
+        "cadre": [
+          72,
+          40
+        ],
+        "animations": {
+          "statique": {
+            "ligne": 0,
+            "frames": 1,
+            "fps": 1
+          }
+        }
+      },
+      "portee_action_px": 6,
+      "camp": {
+        "cycle_jour": {
+          "consomme": {
+            "cereales": 1
+          },
+          "produit": {
+            "viande_crue": 1,
+            "peau": 1
+          }
+        }
+      },
+      "action": "examiner",
+      "libelle_action": "Regarder",
+      "duree_usage": 0.6,
+      "description": "Les bêtes de l'enclos mangent un peu de grain chaque jour et donnent viande et peau."
+    },
+    {
+      "id": "four_potier",
+      "nom": "four de potier",
+      "plan": "jeu",
+      "categorie": "camp",
+      "sprite": {
+        "feuille": "sprites/camp/four_potier.png",
+        "cadre": [
+          36,
+          32
+        ],
+        "animations": {
+          "statique": {
+            "ligne": 0,
+            "frames": 1,
+            "fps": 1
+          }
+        }
+      },
+      "portee_action_px": 6,
+      "camp": {
+        "tache": "artisan",
+        "transformations": [
+          {
+            "entree": {
+              "argile": 2,
+              "bois": 1
+            },
+            "sortie": {
+              "pot": 1
+            },
+            "evenement": "pot_cuit"
+          }
+        ]
+      },
+      "action": "travailler",
+      "libelle_action": "Cuire un pot",
+      "duree_usage": 4.0,
+      "lumiere": {
+        "couleur": "feu_2",
+        "rayon_px": 50,
+        "energie": 0.6,
+        "scintillement": 0.1
+      }
+    },
+    {
+      "id": "puits",
+      "nom": "puits",
+      "plan": "jeu",
+      "categorie": "camp",
+      "sprite": {
+        "feuille": "sprites/camp/puits.png",
+        "cadre": [
+          32,
+          28
+        ],
+        "animations": {
+          "statique": {
+            "ligne": 0,
+            "frames": 1,
+            "fps": 1
+          }
+        }
+      },
+      "portee_action_px": 6,
+      "camp": {
+        "eau_potable": true
+      },
+      "action": "boire",
+      "libelle_action": "Boire l'eau du puits",
+      "duree_usage": 1.5,
+      "effet_besoins": {
+        "eau": 40
+      },
+      "evenement": "eau_bue"
+    },
+    {
+      "id": "metier_tisser",
+      "nom": "métier à tisser",
+      "plan": "jeu",
+      "categorie": "camp",
+      "sprite": {
+        "feuille": "sprites/camp/metier_tisser.png",
+        "cadre": [
+          32,
+          36
+        ],
+        "animations": {
+          "statique": {
+            "ligne": 0,
+            "frames": 1,
+            "fps": 1
+          }
+        }
+      },
+      "portee_action_px": 6,
+      "camp": {
+        "tache": "artisan",
+        "transformations": [
+          {
+            "entree": {
+              "fibres": 3
+            },
+            "sortie": {
+              "vetement_leger": 1
+            },
+            "evenement": "vetement_leger_taille"
+          }
+        ]
+      },
+      "action": "travailler",
+      "libelle_action": "Tisser une étoffe",
+      "duree_usage": 5.0
+    },
+    {
+      "id": "palissade",
+      "nom": "palissade",
+      "plan": "jeu",
+      "categorie": "camp",
+      "sprite": {
+        "feuille": "sprites/camp/palissade.png",
+        "cadre": [
+          96,
+          32
+        ],
+        "animations": {
+          "statique": {
+            "ligne": 0,
+            "frames": 1,
+            "fps": 1
+          }
+        }
+      },
+      "portee_action_px": 6,
+      "camp": {
+        "bonus_etat_jour": 1
+      },
+      "action": "examiner",
+      "libelle_action": "Regarder",
+      "duree_usage": 0.6,
+      "description": "Derrière la palissade, la tribu dort tranquille."
+    },
+    {
+      "id": "menhir",
+      "nom": "menhir",
+      "plan": "jeu",
+      "categorie": "camp",
+      "sprite": {
+        "feuille": "sprites/camp/menhir.png",
+        "cadre": [
+          20,
+          48
+        ],
+        "animations": {
+          "statique": {
+            "ligne": 0,
+            "frames": 1,
+            "fps": 1
+          }
+        }
+      },
+      "portee_action_px": 6,
+      "camp": {
+        "bonus_etat_jour": 3
+      },
+      "action": "contempler",
+      "libelle_action": "Contempler le menhir",
+      "duree_usage": 2.0,
+      "evenement": "objet_d_art"
+    },
+    {
+      "id": "four_fondeur",
+      "nom": "four de fondeur",
+      "plan": "jeu",
+      "categorie": "camp",
+      "sprite": {
+        "feuille": "sprites/camp/four_fondeur.png",
+        "cadre": [
+          32,
+          36
+        ],
+        "animations": {
+          "statique": {
+            "ligne": 0,
+            "frames": 1,
+            "fps": 1
+          }
+        }
+      },
+      "portee_action_px": 6,
+      "camp": {
+        "tache": "artisan",
+        "transformations": [
+          {
+            "entree": {
+              "malachite": 2,
+              "bois": 3
+            },
+            "sortie": {
+              "cuivre": 1
+            },
+            "evenement": "cuivre_fondu"
+          }
+        ]
+      },
+      "action": "travailler",
+      "libelle_action": "Fondre le minerai",
+      "duree_usage": 6.0,
+      "lumiere": {
+        "couleur": "feu_2",
+        "rayon_px": 60,
+        "energie": 0.8,
+        "scintillement": 0.15
+      }
+    },
+    {
+      "id": "chantier",
+      "nom": "chantier",
+      "plan": "jeu",
+      "categorie": "camp",
+      "sprite": {
+        "feuille": "sprites/camp/chantier.png",
+        "cadre": [
+          40,
+          32
+        ],
+        "animations": {
+          "statique": {
+            "ligne": 0,
+            "frames": 1,
+            "fps": 1
+          }
+        }
+      },
+      "action": "batir",
+      "libelle_action": "Bâtir",
+      "duree_usage": 2.0,
+      "portee_action_px": 6,
+      "note": "Bâtiment en cours : chaque geste « bâtir » avance le chantier (recette du camp, bloc « chantier.gestes »). Fini, il laisse la place au bâtiment."
+    }
+  ]
+}

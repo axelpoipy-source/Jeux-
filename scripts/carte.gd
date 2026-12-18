@@ -14,6 +14,8 @@ var morceaux: Dictionary = {}           # Vector2i -> {"donnees", "noeuds": [], 
 var etats: Dictionary = {}              # clé d'objet -> état sauvegardé (épuisé, usages…)
 var retires: Dictionary = {}            # clé d'objet -> true (objet disparu pour de bon)
 var places: Array = []                  # objets posés par le joueur (feu, abri…)
+var camp: Node = null                   # système du campement (scripts/camp.gd), tenu par la partie
+var arrivee := Vector2(NAN, NAN)        # où paraît le prochain membre (inconnu qui rejoint la tribu)
 var _a_charger: Array = []
 var _eau_douce: Node2D                  # eau où l'on boit (invisible, déplacée au bord voulu)
 var _eau_salee: Node2D

@@ -17,7 +17,8 @@
           "maitrisee"
         ]
       },
-      "evenement": "abri_branches_construit"
+      "evenement": "abri_branches_construit",
+      "camp": true
     },
     {
       "id": "construire_hutte_peaux",
@@ -36,7 +37,8 @@
           "maitrisee"
         ]
       },
-      "evenement": "hutte_construite"
+      "evenement": "hutte_construite",
+      "camp": true
     },
     {
       "id": "construire_maison_torchis",
@@ -55,7 +57,8 @@
           "maitrisee"
         ]
       },
-      "evenement": "maison_construite"
+      "evenement": "maison_construite",
+      "camp": true
     }
   ]
 }

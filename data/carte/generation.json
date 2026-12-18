@@ -253,7 +253,35 @@
     "ecart_grands": {
       "largeur_min": 60,
       "facteur": 0.55
-    }
+    },
+    "regles_carte": [
+      {
+        "note": "Inconnus à rencontrer : ils rejoignent la tribu (demande d'Axel du 18/12, la tribu se forme aussi sur la carte). Environ un tous les quinze morceaux.",
+        "type": "sol",
+        "biomes": [
+          "plaine",
+          "foret",
+          "savane",
+          "collines",
+          "toundra",
+          "taiga",
+          "marais",
+          "desert",
+          "steppe"
+        ],
+        "chance": 0.006,
+        "grappe": [
+          1,
+          1
+        ],
+        "objets": [
+          {
+            "id": "etranger",
+            "poids": 1
+          }
+        ]
+      }
+    ]
   },
   "reflets": {
     "note": "Éclats animés sur l'eau, un tous les n cases d'eau environ.",

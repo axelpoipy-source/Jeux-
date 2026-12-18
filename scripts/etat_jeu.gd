@@ -11,6 +11,7 @@ signal membre_mort(id: int, cause: String)
 signal astuce_debloquee(id: String)
 signal recette_decouverte(id: String)
 signal mort(cause: String)        # la tribu entière s'est éteinte
+signal aube                        # nouveau jour de la tribu fixée, juste avant le bilan (productions du camp)
 
 ## Fichier de sauvegarde : la carte vue de dessus a le sien (partie_carte.gd le change).
 var FICHIER_SAUVEGARDE := "user://sauvegarde.json"
@@ -33,6 +34,9 @@ var biome_ici := ""                # biome sous la caméra, tenu à jour par la 
 var dernier_bilan: Dictionary = {}
 var climat_membres: Dictionary = {}   # id de membre -> {chaleur: n, froid: n}, tenu à jour par la partie
 var climat_camp: Dictionary = {}
+## Ce que les bâtiments du camp apportent (tenu à jour par scripts/camp.gd) : places, protection,
+## conserve, bonus_etat_jour, eau_potable. Vide tant qu'aucun camp n'est posé.
+var camp_effets: Dictionary = {}
 var _ressenti: Dictionary = {}        # "id:type" -> vrai tant que l'exposition dure
 var _rng := RandomNumberGenerator.new()
 # recettes de fabrication trouvées dans cette tentative (en combinant des ressources au sol)
@@ -56,6 +60,7 @@ func nouvelle_partie(g: int) -> void:
 	dernier_bilan = {}
 	climat_membres.clear()
 	climat_camp = {}
+	camp_effets = {}
 	_ressenti.clear()
 	recettes_connues.clear()
 	equipement.clear()
@@ -92,6 +97,7 @@ func ajouter_membre(age: float) -> int:
 		"variante": _rng.randi_range(0, p["variantes"].size() - 1),
 		"besoins": {},
 		"manque": {},
+		"tache": "libre",          # tâche confiée au villageois (data/camp.json « taches »)
 	}
 	for b in Donnees.besoins:
 		m["besoins"][b["id"]] = float(b["depart"])
@@ -233,6 +239,8 @@ func exposition_camp(type: String) -> int:
 	var p := protection(type)
 	if niveau > 0 and int(p[1]) >= membres.size():
 		niveau -= int(p[0])
+	# les bâtiments du camp (hutte chaude, tas de bois qui garde le feu la nuit) protègent aussi
+	niveau -= int(camp_effets.get("protection", {}).get(type, 0))
 	return max(0, niveau)
 
 
@@ -369,6 +377,7 @@ func _journee() -> void:
 		return
 	jour = j
 	if gestion_tribu:
+		aube.emit()
 		_bilan_journalier()
 
 
@@ -402,7 +411,11 @@ func _bilan_journalier() -> void:
 			retirer({a[1]: 1})
 			mange += a[0]
 	var sat_n: float = 1.0 if besoin == 0 else min(1.0, float(mange) / besoin)
-	var sat_e := 1.0 if eau_accessible else 0.0
+	_gacher_vivres()
+	var eau_ok := eau_accessible or bool(camp_effets.get("eau_potable", false))
+	if not eau_ok:
+		signaler(str(Donnees.camp.get("eau_lointaine_evenement", "eau_lointaine")))
+	var sat_e := 1.0 if eau_ok else 0.0
 	var sat: float = min(sat_n, sat_e)
 	# un camp exposé à la chaleur ou au froid, sans vêtements pour tous, use la tribu
 	for type in Donnees.climat:
@@ -410,12 +423,21 @@ func _bilan_journalier() -> void:
 		if c is Dictionary and exposition_camp(type) > 0:
 			sat -= float(c["penalite_tribu_par_niveau"]) * exposition_camp(type)
 			signaler(c["evenement"])
+	# un toit pour chacun : ceux qui dorment dehors usent la tribu (data/camp.json « logement »)
+	var sans_toit := sans_logement()
+	if sans_toit > 0 and not camp_effets.is_empty():
+		var lg: Dictionary = Donnees.camp.get("logement", {})
+		sat -= float(lg.get("penalite_sans_toit", 0.3)) * float(sans_toit) / float(maxi(1, membres.size()))
+		signaler(str(lg.get("evenement", "manque_logement")))
+		if lg.has("message"):
+			dire(lg["message"] % sans_toit)
 	sat = max(0.0, sat)
 	if sat >= 1.0:
 		etat_tribu = min(100.0, etat_tribu + float(t["gain_jour_comble"]))
 	else:
 		etat_tribu = max(0.0, etat_tribu - float(t["perte_manque_total"]) * (1.0 - sat))
-	dernier_bilan = {"jour": jour, "besoin": besoin, "mange": mange, "eau": eau_accessible, "etat": etat_tribu}
+	etat_tribu = clampf(etat_tribu + float(camp_effets.get("bonus_etat_jour", 0)), 0.0, 100.0)
+	dernier_bilan = {"jour": jour, "besoin": besoin, "mange": mange, "eau": eau_ok, "etat": etat_tribu, "sans_toit": sans_toit}
 	if etat_tribu <= 0.0 and not membres.is_empty():
 		var faible: Dictionary = membres[0]
 		for m in membres:
@@ -424,6 +446,33 @@ func _bilan_journalier() -> void:
 		dire(t["message_deces"] % faible["nom"])
 		_mourir(faible, "nourriture" if sat_n < sat_e else "eau")
 	besoins_change.emit()
+
+
+## Membres sans place dans un logement du camp.
+func sans_logement() -> int:
+	return maxi(0, membres.size() - int(camp_effets.get("places", 0)))
+
+
+## Chaque nuit, une part des vivres périssables se gâte, sauf ceux qu'un bâtiment du camp conserve
+## (fosse de réserve, grenier). Seulement une fois la tribu fixée autour de son feu.
+func _gacher_vivres() -> void:
+	var pr: Dictionary = Donnees.camp.get("perissables", {})
+	if pr.is_empty() or camp_effets.is_empty():
+		return
+	var conserve: Array = camp_effets.get("conserve", [])
+	var perdu := {}
+	for id in pr.get("ressources", []):
+		if id in conserve:
+			continue
+		var n := int(floor(quantite(id) * float(pr.get("perte_jour", 0.25))))
+		if n > 0:
+			perdu[id] = n
+	if perdu.is_empty():
+		return
+	retirer(perdu)
+	signaler(str(pr.get("evenement", "nourriture_perdue")))
+	if pr.has("message"):
+		dire(pr["message"] % Donnees.texte_cout(perdu))
 
 
 func _naissances(delta: float) -> void:

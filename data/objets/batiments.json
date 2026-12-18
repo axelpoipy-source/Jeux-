@@ -53,6 +53,9 @@
             "x": 8
           }
         ]
+      },
+      "camp": {
+        "places": 2
       }
     },
     {
@@ -112,6 +115,12 @@
             "x": 12
           }
         ]
+      },
+      "camp": {
+        "places": 4,
+        "protection": {
+          "froid": 1
+        }
       }
     },
     {
@@ -175,6 +184,12 @@
             "x": 26
           }
         ]
+      },
+      "camp": {
+        "places": 6,
+        "protection": {
+          "froid": 1
+        }
       }
     },
     {

@@ -35,6 +35,11 @@
       "nom": "Habitat",
       "picto": "ui/branche_habitat.png",
       "couleur": "sable_2"
+    },
+    "agriculture": {
+      "nom": "Agriculture",
+      "picto": "ui/branche_agriculture.png",
+      "couleur": "vegetation_3"
     }
   },
   "ages": [

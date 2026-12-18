@@ -1,0 +1,7 @@
+# Fonte du cuivre
+
+À Belovode (Serbie), il y a environ 7 000 ans, des villageois ont fondu de la malachite pour en tirer du cuivre : ce sont les plus anciennes traces sûres de métallurgie. La poterie les y avait préparés : un four de potier atteint déjà de très hautes températures.
+
+**Comment une pierre devient-elle du métal ?** La malachite est un carbonate de cuivre : du cuivre lié à du carbone et de l'oxygène. Chauffée à plus de 1 000 °C au milieu du charbon de bois, sans assez d'air, elle perd son oxygène, que le carbone du charbon lui arrache. Il reste du cuivre pur, qui fond à 1 085 °C et coule au fond du four. Un soufflet de peau pousse l'air qui fait monter la température.
+
+C'est la première marche vers l'âge du bronze.

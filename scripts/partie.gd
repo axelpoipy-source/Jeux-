@@ -448,7 +448,7 @@ func combiner(sol: Dictionary, sur_place := false) -> Dictionary:
 		return {"resultat": "manque"}
 	var proche := false
 	for r in Donnees.recettes:
-		if not Etat.savoir_atteint(r):
+		if not Etat.savoir_atteint(r) or r.get("camp_seulement", false):
 			continue
 		var cout: Dictionary = r.get("cout", {})
 		if cout.keys().size() != pose.keys().size():

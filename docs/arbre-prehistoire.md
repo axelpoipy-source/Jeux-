@@ -184,3 +184,24 @@ Contradiction signalée : la vue d'ensemble faisait dépendre l'arc de la sagaie
 1. **Poterie maîtrisée** (technologie clé de la préhistoire). Le four de potier atteint les hautes températures.
 2. **Filon de cuivre trouvé en exploration** : un lieu d'exploration de montagne, placé par le seed à distance du camp de départ. Il n'apparaît qu'une fois la poterie maîtrisée, pour garder l'ordre des trois étapes. Le joueur doit y mener une expédition et rapporter de la malachite.
 3. **Bronze maîtrisé** (technologie d'entrée de l'Antiquité). Éclairé par le retour de la malachite au camp. Objectifs : réduire le minerai dans le four ; couler un premier outil. Sa maîtrise déclenche la célébration du passage d'âge.
+
+## Savoirs du campement (ajout du 18/12, demande d'Axel)
+
+Chaque bâtiment du campement passe par l'arbre, à sa date réelle (`data/technologies/camp.json`, bâtiments dans `data/objets/camp.json`, recettes dans `data/recettes/camp.json`). Les bâtiments déjà liés à un savoir existant (tas de bois et foyer de pierres : maîtrise du feu ; cadre à tanner : travail des peaux ; aire de taille : taille du silex ; séchoir : fumage et séchage ; paroi peinte : peinture rupestre ; four de potier : poterie ; habitats existants) n'ont pas de savoir propre.
+
+| id | Nom | Il y a | Prérequis | Éclairé par | Débloque |
+|---|---|---|---|---|---|
+| `hutte_herbes` | Hutte d'herbes (Ohalo II) | 23 000 | abri_branches, cordes_fibres | manque de logement | hutte d'herbes (3 places) |
+| `fosse_stockage` | Fosse de réserve (Mezhyrich) | 15 000 | abri_branches | vivres gâtés | fosse de réserve |
+| `hutte_mammouth` | Hutte en os de mammouth | 15 000 | abri_construit | gros gibier chassé | hutte en os (6 places, chaude) |
+| `agriculture` | Agriculture (Croissant fertile) | 11 500 | moisson_sauvage | céréales cueillies | champ |
+| `grenier` | Grenier (Dhra') | 11 300 | moisson_sauvage | vivres gâtés, céréales | grenier |
+| `puits` | Puits (Mylouthkia) | 10 500 | agriculture | eau lointaine, maison bâtie | puits |
+| `elevage` | Élevage (Zagros) | 10 500 | agriculture | gibier chassé | enclos |
+| `nasse` | Nasse et barrage à poissons | 9 000 | vannerie, peche | poisson pêché | nasse, fumoir |
+| `tissage` | Tissage (Nahal Hemar) | 9 000 | cordes_fibres, agriculture | cordelette tressée | métier à tisser |
+| `fonte_cuivre` | Fonte du cuivre (Belovode) | 7 000 | poterie | malachite extraite | four de fondeur |
+| `palissade` | Palissade | 7 000 | maison_torchis | maison bâtie | palissade |
+| `megalithes` | Mégalithes (Carnac) | 6 500 | maison_torchis, pierre_polie | tribu de 6 | menhir |
+
+Écart signalé : le tableau du début de ce document donne à l'agriculture les prérequis vannerie et pierre polie ; or la pierre polie (10 000 ans) est plus récente que les premiers champs (11 500 ans). Les données suivent l'ordre réel : agriculture après la moisson sauvage seulement. À trancher.
