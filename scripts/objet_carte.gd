@@ -39,13 +39,19 @@ func configurer(d: Dictionary, c: String, pos: Vector2, k: Node) -> void:
 	_cible = position
 	_rng.seed = hash([Etat.graine, "objet", c, d.get("id", "")])
 	if def.has("sprite") and not invisible:
-		sprite = FabriqueSprites.creer(def["sprite"])
+		var decl: Dictionary = def["sprite"]
+		if decl.has("variantes"):
+			# plusieurs feuilles possibles (entrées de grotte…) : la graine choisit
+			decl = decl.duplicate()
+			var vs: Array = decl["variantes"]
+			decl["feuille"] = vs[_rng.randi_range(0, vs.size() - 1)]
+		sprite = FabriqueSprites.creer(decl)
 		_largeur = float(def["sprite"]["cadre"][0])
 		add_child(sprite)
 		# les variantes d'une même espèce se tournent au hasard, pour la diversité
 		if def.has("comportement") or _rng.randf() < 0.5:
 			sprite.flip_h = _rng.randf() < 0.5
-		sprite.frame = _rng.randi_range(0, maxi(0, sprite.sprite_frames.get_frame_count(sprite.animation) - 1))
+		_desynchroniser()
 	var solides: Dictionary = Donnees.carte.get("peuplement", {}).get("solides", {})
 	for cle_s in [def.get("categorie", ""), def.get("id", "")]:
 		if solides.has(cle_s):
@@ -57,6 +63,11 @@ func configurer(d: Dictionary, c: String, pos: Vector2, k: Node) -> void:
 		vie = float(def["duree_vie_s"]) * Technologies.modificateur(def.get("modificateur_duree", ""))
 	if def.has("lumiere"):
 		_creer_lumiere(def["lumiere"])
+	if def.has("aquatique") and sprite:
+		# poisson vu à travers l'eau : plus pâle, teinté de l'eau, sans ombre au sol
+		var teinte := Donnees.couleur("eau_2").lerp(Color.WHITE, 0.4)
+		teinte.a = float(Donnees.carte.get("poissons", {}).get("opacite", 0.7))
+		sprite.modulate = teinte
 	_revoir_traitement()
 	queue_redraw()
 
@@ -64,7 +75,7 @@ func configurer(d: Dictionary, c: String, pos: Vector2, k: Node) -> void:
 ## Seuls les objets qui changent d'eux-mêmes (bêtes, feu qui s'éteint, plante qui repousse, grand
 ## élément qui peut cacher le personnage) sont traités à chaque image.
 func _revoir_traitement() -> void:
-	set_process(def.has("comportement") or vie > 0.0 or repousse_restante > 0.0 or (sprite != null and _largeur > 40.0))
+	set_process(def.has("comportement") or def.has("aquatique") or vie > 0.0 or repousse_restante > 0.0 or (sprite != null and _largeur > 40.0))
 
 
 func est_interactif() -> bool:
@@ -277,6 +288,8 @@ func _process(delta: float) -> void:
 			return
 	if def.has("comportement") and not epuise and sprite:
 		_bouger(delta)
+	elif def.has("aquatique") and not epuise and sprite:
+		_nager(delta)
 	if sprite:
 		# un grand élément qui cache le personnage devient translucide
 		var h: Node2D = carte.heros
@@ -474,14 +487,58 @@ func _pas(dir: Vector2, longueur: float) -> bool:
 	return false
 
 
+## Chaque bête (chaque plante animée) part d'une image au hasard et à sa propre cadence : une
+## harde ne broute pas d'un même mouvement (demande d'Axel du 18/12).
+func _desynchroniser() -> void:
+	var n := sprite.sprite_frames.get_frame_count(sprite.animation)
+	sprite.frame = _rng.randi_range(0, maxi(0, n - 1))
+	sprite.frame_progress = _rng.randf()
+	var ec: Array = Donnees.carte.get("cadence_animations", [0.75, 1.25])
+	sprite.speed_scale = _rng.randf_range(float(ec[0]), float(ec[1]))
+
+
 func _animer(anim: String, dx: float) -> void:
 	if not sprite.sprite_frames.has_animation(anim):
 		anim = "marche" if anim == "fuite" and sprite.sprite_frames.has_animation("marche") else sprite.sprite_frames.get_animation_names()[0]
 	if sprite.animation != anim:
 		sprite.play(anim)
+		_desynchroniser()
 	if absf(dx) > 0.1:
 		# les feuilles des bêtes regardent vers la droite
 		sprite.flip_h = dx < 0.0
+
+
+# ------------------------------------------------------------------ poissons
+## Un poisson nage d'un point à l'autre de son eau (même nature d'eau : rivière, lac, mer), sans
+## jamais en sortir, et file plus vite quand quelqu'un s'approche de la berge.
+func _nager(delta: float) -> void:
+	var aq: Dictionary = def["aquatique"]
+	var v := float(aq.get("vitesse_px_s", 10))
+	var h: Node2D = carte.heros
+	if h != null and position.distance_to(h.position) < 30.0:
+		v *= 1.8
+	_pause -= delta
+	if _pause > 0.0:
+		return
+	var vers := _cible - position
+	if vers.length() < 1.5:
+		_pause = _rng.randf_range(0.5, 2.5)
+		var eau: int = carte.eau_a(_origine)
+		for _k in 6:
+			var q := _origine + Vector2(_rng.randf_range(-48, 48), _rng.randf_range(-32, 32))
+			var ok := true
+			for i in range(1, 5):
+				if carte.eau_a(position.lerp(q, i / 4.0)) != eau:
+					ok = false
+					break
+			if ok:
+				_cible = q
+				break
+		return
+	var pas := vers.normalized() * minf(v * delta, vers.length())
+	position += pas
+	if absf(pas.x) > 0.01:
+		sprite.flip_h = pas.x < 0.0
 
 
 # ------------------------------------------------------------------ dessin
@@ -495,7 +552,7 @@ func _set_selectionne(v: bool) -> void:
 
 ## Ombre au sol, ellipse pixelisée sous le pied ; anneau sous l'objet visé.
 func _draw() -> void:
-	if sprite == null:
+	if sprite == null or def.has("aquatique"):
 		return
 	var l := clampf(_largeur * 0.32, 4.0, 30.0)
 	var hh := maxf(2.0, round(l * 0.35))

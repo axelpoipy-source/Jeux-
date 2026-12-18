@@ -1150,6 +1150,36 @@
       }
     },
     {
+      "id": "os_sol",
+      "nom": "os",
+      "plan": "jeu",
+      "sprite": {
+        "feuille": "props/os_blanchi.png",
+        "cadre": [
+          16,
+          8
+        ],
+        "animations": {
+          "statique": {
+            "ligne": 0,
+            "frames": 1,
+            "fps": 1
+          }
+        }
+      },
+      "action": "ramasser",
+      "libelle_action": "Ramasser l'os",
+      "duree_usage": 0.8,
+      "ressource": {
+        "os": 1
+      },
+      "evenement": "os_ramasse",
+      "epuisement": {
+        "apres_usages": 1
+      },
+      "note": "Os blanchi d'une bête morte, à ramasser (demande d'Axel du 18/12) : la version décorative os_blanchi reste au fond de la vue de côté."
+    },
+    {
       "id": "cadrage_herbes",
       "nom": "herbes",
       "plan": "cadrage",

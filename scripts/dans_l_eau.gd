@@ -31,6 +31,8 @@ var _sprite: AnimatedSprite2D = null
 var _mat: ShaderMaterial = null
 var _reg: Dictionary = {}
 var _temps := 0.0
+var _coque: Node2D = null         # radeau ou pirogue sous un membre qui navigue
+var bateau := ""
 
 
 func _ready() -> void:
@@ -41,6 +43,10 @@ func _ready() -> void:
 	if _shader == null:
 		_shader = Shader.new()
 		_shader.code = SHADER
+	_coque = Coque.new()
+	_coque.z_index = -1      # sous le personnage, sur l'eau
+	_coque.z_as_relative = true
+	corps.add_child.call_deferred(_coque)
 
 
 ## Hauteur des genoux pour ce corps : une part de la taille de son image, plafonnée.
@@ -66,7 +72,17 @@ func _process(delta: float) -> void:
 			_sprite.material = _mat
 	if _sprite == null or not is_instance_valid(corps.get("carte")):
 		return
-	var dans: bool = corps.visible and corps.carte.eau_a(corps.position) == 3
+	var k: Node = corps.carte
+	var dans: bool = corps.visible and k.eau_a(corps.position) == 3
+	bateau = ""
+	if "membre_id" in corps and k.eau_bloque(corps.position) and not k.sur_pont(corps.position):
+		bateau = k.embarcation_a(corps.position)
+	if _coque.type != bateau:
+		_coque.type = bateau
+		_coque.queue_redraw()
+	if bateau != "" and absf(corps.position.x - _avant.x) > 0.05:
+		_coque.vers_gauche = corps.position.x < _avant.x
+		_coque.queue_redraw()
 	var cible := _genoux() if dans else 0.0
 	var v := float(_reg.get("vitesse_px_s", 30))
 	profondeur = move_toward(profondeur, cible, v * delta)
@@ -77,7 +93,7 @@ func _process(delta: float) -> void:
 	var depl := corps.global_position.distance_to(_avant)
 	_avant = corps.global_position
 	_depuis_ride += delta
-	if p > 0.0 and depl > 0.05 and _depuis_ride >= float(_reg.get("rides_s", 0.4)):
+	if (p > 0.0 or bateau != "") and depl > 0.05 and _depuis_ride >= float(_reg.get("rides_s", 0.4)):
 		_depuis_ride = 0.0
 		_rides.append([0.0, corps.global_position])
 	var vie := float(_reg.get("ride_vie_s", 1.2))
@@ -143,3 +159,48 @@ func _ellipse(o: Vector2, rx: float, ry: float, c: Color, pas: int) -> void:
 			continue
 		var ang := TAU * k / n
 		draw_rect(Rect2((o + Vector2(cos(ang) * rx, sin(ang) * ry)).round(), Vector2.ONE), c)
+
+
+## Radeau de rondins liés ou pirogue creusée dans un tronc, vus de dessus, sous les pieds.
+class Coque extends Node2D:
+	var type := ""
+	var vers_gauche := false
+
+	func _draw() -> void:
+		if type == "":
+			return
+		var clair := Donnees.couleur("terre_3")
+		var bois := Donnees.couleur("terre_2")
+		var sombre := Donnees.couleur("terre_1")
+		var lien := Donnees.couleur("sable_2")
+		var ombre := Donnees.couleur("nuit_1")
+		ombre.a = 0.3
+		if type == "radeau":
+			# cinq rondins côte à côte, liés par deux cordes
+			draw_rect(Rect2(-13, -4, 26, 11), ombre)
+			for k in 5:
+				var y := -5 + k * 2
+				draw_rect(Rect2(-13 + (k % 2), y, 26 - (k % 2), 2), sombre)
+				draw_rect(Rect2(-12 + (k % 2), y, 24 - (k % 2), 1), clair if k % 2 == 0 else bois)
+			for x in [-8, 7]:
+				draw_rect(Rect2(x, -5, 1, 10), lien)
+			return
+		# pirogue : coque allongée, bord clair, creux sombre, proue du côté où l'on va
+		var s := -1.0 if vers_gauche else 1.0
+		var pts := PackedVector2Array()
+		var creux := PackedVector2Array()
+		for k in 20:
+			var a := TAU * k / 20.0
+			var x := cos(a) * 18.0
+			var y := sin(a) * 4.5
+			if x * s > 10.0:
+				y *= 0.6       # proue effilée
+			pts.append(Vector2(round(x), round(y + 1)))
+			creux.append(Vector2(round(cos(a) * 14.0), round(sin(a) * 2.5 + 1)))
+		draw_colored_polygon(pts, sombre)
+		var bord := PackedVector2Array()
+		for q in pts:
+			bord.append(q * 0.94)
+		draw_colored_polygon(bord, bois)
+		draw_colored_polygon(creux, sombre)
+		draw_line(Vector2(-12, -2), Vector2(12, -2), clair, 1.0)

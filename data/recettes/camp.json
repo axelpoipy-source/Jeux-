@@ -201,6 +201,28 @@
       "evenement": "paroi_peinte"
     },
     {
+      "id": "batir_tumulus",
+      "nom": "Élever un tumulus",
+      "cout": {
+        "pierre": 8,
+        "ocre": 1
+      },
+      "place_objet": "tumulus",
+      "camp": true,
+      "camp_seulement": true,
+      "chantier": {
+        "gestes": 6
+      },
+      "requiert": {
+        "technologie": "rites_funeraires",
+        "etats": [
+          "en_apprentissage",
+          "maitrisee"
+        ]
+      },
+      "evenement": "tumulus_eleve"
+    },
+    {
       "id": "batir_nasse",
       "nom": "Poser une nasse",
       "cout": {

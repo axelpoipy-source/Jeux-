@@ -41,6 +41,7 @@ var climat: Dictionary = {}
 var ambiance: Dictionary = {}
 var tutoriel: Dictionary = {}       # data/tutoriel.json : pages du premier lancement
 var astuces: Dictionary = {}        # data/astuces.json : rubriques et astuces à découvrir
+var mises_a_jour: Array = []        # data/mises_a_jour.json : notes de l'onglet « Mises à jour », la plus récente d'abord
 var meteo: Dictionary = {}          # data/meteo.json
 var saisons: Dictionary = {}        # data/saisons.json       # cycle du jour, lucioles (data/ambiance/)         # effets de la chaleur et du froid sur les besoins
 var minage: Dictionary = {}         # data/minage.json : outils, minerais, procédés du minage
@@ -121,6 +122,7 @@ func charger() -> void:
 	meteo = _lire(RACINE + "meteo.json")
 	astuces = _lire(RACINE + "astuces.json")
 	tutoriel = _lire(RACINE + "tutoriel.json")
+	mises_a_jour = _lire(RACINE + "mises_a_jour.json").get("mises_a_jour", [])
 	minage = _lire(RACINE + "minage.json")
 	inventaire = _lire(RACINE + "inventaire.json")
 	carte = _lire(RACINE + "carte/generation.json")
