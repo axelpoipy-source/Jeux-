@@ -268,11 +268,14 @@ TERRAINS = {
 }
 
 
-def tuile(terrain: str, m: int, var: int, k: int = PERIODE) -> np.ndarray:
+def tuile(terrain: str, m: int, var: int, k: int = PERIODE, tex=None) -> np.ndarray:
+    """tex : texture 32x32 imposée (tuile de Wang PixelLab, outils/pixellab/sols_pixellab.py) au lieu
+    de la case var de la texture périodique."""
     tex_f, tranche, arete, ecume = TERRAINS[terrain] if terrain in TERRAINS else (None, [], None, False)
-    tex = _TEX[terrain]
-    vx, vy = var % k, var // k
-    tex = tex[vy * T:(vy + 1) * T, vx * T:(vx + 1) * T]
+    if tex is None:
+        tex = _TEX[terrain]
+        vx, vy = var % k, var // k
+        tex = tex[vy * T:(vy + 1) * T, vx * T:(vx + 1) * T]
     rng_m = np.random.default_rng(_graine(m, var % 4, "bord"))
     e = masque_etendu(m, rng_m)
     dedans = e[1:T + 1, 1:T + 1]
@@ -527,6 +530,9 @@ def generer():
     periode(PERIODE)
     for terrain, (tex_f, *_r) in TERRAINS.items():
         _TEX[terrain] = tex_f(np.random.default_rng(_graine(terrain, "texture")))
+        # terrains qui ont leurs tuiles PixelLab : planche faite par outils/pixellab/sols_pixellab.py
+        if os.path.exists(os.path.join(os.path.dirname(os.path.abspath(__file__)), "pixellab", "sols", terrain + ".png")):
+            continue
         Image.fromarray(_planche(terrain, PERIODE), "RGBA").save(os.path.join(SORTIE, terrain + ".png"))
     print("tuiles :", ", ".join(TERRAINS))
     # nappes : taches d'un autre sol dans un terrain (data/carte/generation.json « nappes »)

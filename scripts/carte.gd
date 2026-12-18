@@ -220,7 +220,7 @@ func _charger(m: Vector2i) -> void:
 						if c[b] >= t:
 							masque |= 1 << b
 				var p: int = _periodes[t]
-				_calques[t].set_cell(Vector2i(gi, gj), 0, Vector2i(masque, posmod(gi, p) + p * posmod(gj, p)))
+				_calques[t].set_cell(Vector2i(gi, gj), 0, Vector2i(masque, gen.variante_sol(t, gi, gj, posmod(gi, p) + p * posmod(gj, p))))
 				_poser_nappes(t, gi, gj, c, sommets)
 			# un petit détail sur une part des cases pleines, tiré de la position et de la graine
 			var haut: int = c.max()

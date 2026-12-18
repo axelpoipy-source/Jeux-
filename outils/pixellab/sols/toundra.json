@@ -1,0 +1,31 @@
+{
+ "tileset_id": "287ffebb-20d8-4a35-bb75-f8451b961762",
+ "mode": "standard",
+ "prompts": [
+  "cold tundra ground, grey-green lichen and low moss over pale stony soil",
+  "the same cold tundra ground with a few more small grey stones and sparse dwarf shrubs, same colors"
+ ],
+ "metadata": {
+  "edge_types": [
+   "lower",
+   "upper"
+  ],
+  "terrain_prompts": {
+   "lower": "cold tundra ground with dense grey-green lichen and low moss over pale stony soil, featuring intricate micro-texture, strong tonal and colour variation with soft highlights and shadows, moderate depth",
+   "upper": "cold tundra ground with numerous small grey stones and sparse dwarf shrubs over pale stony soil, featuring intricate micro-texture, strong tonal and colour variation with soft highlights and shadows, moderate depth"
+  },
+  "terrain_ids": {
+   "lower": "c4349f2b-43f6-42a8-a797-99e75f4c1802",
+   "upper": "0330dceb-cdd9-4329-a515-7de7ad901f6e"
+  },
+  "transition_size": 0.0,
+  "view": "high top-down",
+  "generation_parameters": {
+   "tile_strength": 1.0,
+   "tileset_adherence": 100.0,
+   "text_guidance_scale": 8.0,
+   "tileset_adherence_freedom": 500
+  },
+  "created_at": "2026-12-18T12:37:38.576187+00:00"
+ }
+}

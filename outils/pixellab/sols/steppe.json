@@ -1,0 +1,31 @@
+{
+ "tileset_id": "815c94e8-e0bd-4a0f-ba09-5a042a0a218c",
+ "mode": "standard",
+ "prompts": [
+  "dry yellow-green steppe grass, sparse short tufts on pale dusty soil",
+  "dry steppe with bare sandy soil patches, small pebbles and straw-colored grass"
+ ],
+ "metadata": {
+  "edge_types": [
+   "lower",
+   "upper"
+  ],
+  "terrain_prompts": {
+   "lower": "dry yellow-green steppe grass with dense short tufts and straw-colored blades scattered across pale dusty soil, rendered in flat solid tones with no gradients or shadows",
+   "upper": "arid steppe terrain featuring bare sandy soil patches mixed with small grey pebbles and sparse straw-colored grass, rendered in flat solid hues with no gradients or shadows"
+  },
+  "terrain_ids": {
+   "lower": "eab1674a-27fb-4933-8725-1cbb1b6e273a",
+   "upper": "e5405bf8-8090-4db2-8e8c-5b459f1f6f43"
+  },
+  "transition_size": 0.0,
+  "view": "high top-down",
+  "generation_parameters": {
+   "tile_strength": 1.0,
+   "tileset_adherence": 100.0,
+   "text_guidance_scale": 8.0,
+   "tileset_adherence_freedom": 500
+  },
+  "created_at": "2026-12-18T12:31:45.381733+00:00"
+ }
+}

@@ -1,0 +1,31 @@
+{
+ "tileset_id": "63cd87a1-2b01-4c64-9431-8e28b60ff780",
+ "mode": "standard",
+ "prompts": [
+  "calm shallow fresh water, blue-green with soft light ripples",
+  "shallow water with gentle wave ripples and a few light reflections"
+ ],
+ "metadata": {
+  "edge_types": [
+   "lower",
+   "upper"
+  ],
+  "terrain_prompts": {
+   "lower": "crystal clear shallow fresh water featuring intricate micro-ripples and complex aquatic current patterns rendered in flat solid blue-greens without any gradients or shadows",
+   "upper": "interconnected shallow water surface showing dense wave interference patterns and delicate surface caustic ripples drawn in uniform flat tones lacking any lighting or depth effects"
+  },
+  "terrain_ids": {
+   "lower": "e3e4e772-8cd7-47ba-b2ca-8e765afe4a8a",
+   "upper": "138b0e4e-5184-4367-8c52-be5c2ea6973a"
+  },
+  "transition_size": 0.0,
+  "view": "high top-down",
+  "generation_parameters": {
+   "tile_strength": 1.0,
+   "tileset_adherence": 100.0,
+   "text_guidance_scale": 8.0,
+   "tileset_adherence_freedom": 500
+  },
+  "created_at": "2026-12-18T12:32:48.379837+00:00"
+ }
+}
