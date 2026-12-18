@@ -2,7 +2,7 @@
   "note": "Notes de mises à jour montrées dans le petit onglet discret (rouleau de peau). La plus récente EN PREMIER. Une entrée par publication : id unique (date + lettre), date lisible, notes courtes pour un joueur (une phrase, sans jargon), chacune avec une icône (chemin sous assets/, 20x20 px fins conseillé). Marche à suivre : CLAUDE.md, section « Notes de mises à jour ».",
   "mises_a_jour": [
     {
-      "id": "2026-12-18j",
+      "id": "2026-12-18k",
       "date": "18 décembre, midi",
       "notes": [
         {
@@ -20,6 +20,24 @@
         {
           "icone": "ui/icone_camp.png",
           "texte": "Touche un prédateur pour crier et agiter les bras : il détale."
+        }
+      ]
+    },
+    {
+      "id": "2026-12-18j",
+      "date": "18 décembre, midi",
+      "notes": [
+        {
+          "icone": "ui/icone_camp.png",
+          "texte": "Le jeu passe pour de bon en carte vue de dessus : tu explores le monde dans toutes les directions."
+        },
+        {
+          "icone": "ui/ressources/bois.png",
+          "texte": "L'ancienne vue de côté est retirée. Ta partie sur la carte continue là où tu l'as laissée."
+        },
+        {
+          "icone": "ui/ressources/radeau.png",
+          "texte": "Lacs, fleuves, mer, nomades, grottes et campements : tout ce qui a été ajouté ces derniers jours est là."
         }
       ]
     },
