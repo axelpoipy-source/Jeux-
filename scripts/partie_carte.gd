@@ -397,6 +397,9 @@ func verifier_recette(r: Dictionary) -> Dictionary:
 		for o in monde.places:
 			if is_instance_valid(o) and o.def["id"] == r["place_objet"]:
 				return {"ok": false, "raison": "Il y en a déjà un."}
+	var outil := Etat.outil_recette_manquant(r)
+	if outil != "":
+		return {"ok": false, "raison": outil}
 	if Etat.membres.size() < int(r.get("membres_min", 0)):
 		return {"ok": false, "raison": "Il faut être au moins %d dans la tribu." % int(r["membres_min"])}
 	if not Etat.possede(r.get("cout", {})):

@@ -758,7 +758,7 @@
     },
     {
       "id": "feu_camp",
-      "nom": "feu de camp",
+      "nom": "foyer de feu",
       "plan": "jeu",
       "sprite": {
         "feuille": "sprites/feu_camp.png",

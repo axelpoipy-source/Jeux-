@@ -222,6 +222,8 @@ Le jeu suit l'ordre réel de l'histoire humaine : on ne brûle pas les étapes. 
 
 Les prérequis ne forment qu'un ordre partiel : seuls, ils laisseraient bâtir un pont de rondins (5 800 ans) juste après la taille du silex. D'où les **époques** (`data/technologies/branches.json`, « epoques », 18/12) : Paléolithique inférieur, moyen (dès 300 000 ans), supérieur (dès 50 000), Néolithique (dès 12 000). Un savoir ne passe en apprentissage que si l'époque précédente est maîtrisée à la part `part_requise` (la moitié par défaut, pour ne pas bloquer une partie dont le monde n'a ni mer ni grotte). Toute recette dépend d'un savoir, même allumer un feu (taille du silex) ou cuire (maîtrise du feu, dès l'apprentissage) ; `tests/test_epoques.gd` le vérifie.
 
+**Allumer un feu** (demande d'Axel, 18/12) : on cueille l'amadou sur les souches de bouleau mort (forêt, collines, toundra, plus rare en plaine) ; 2 feuilles + 1 amadou font un allume-feu, 2 silex + 1 amadou un kit d'allumage qui ne s'use pas. Le feu (« foyer de feu ») coûte 3 bois + 1 allume-feu, kit au sac (`requiert.outil` d'une recette : outil exigé, non consommé ; son icône clignote à l'atelier s'il manque).
+
 ## Faune et besoins (17/12, retour d'Axel)
 
 Faune clairsemée : chaque règle de peuplement a une « chance » de s'appliquer à un point d'ancrage. Effrayé, un animal sans terrier a une chance sur deux de fuir le long du chemin ; sinon il s'enfonce dans le décor (remonte vers l'arrière-plan, s'assombrit, passe derrière la végétation) et revient à sa place plus tard : on ne pousse plus devant soi un troupeau. Soif et faim baissent plus lentement (eau 0,18/s, nourriture 0,08/s ; journée de 120 s).

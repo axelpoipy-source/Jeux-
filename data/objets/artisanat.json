@@ -291,6 +291,36 @@
         "sante": 8
       },
       "evenement": "statuette_contemplee"
+    },
+    {
+      "id": "souche_amadouvier",
+      "nom": "souche à amadouviers",
+      "plan": "jeu",
+      "sprite": {
+        "feuille": "sprites/souche_amadouvier.png",
+        "cadre": [
+          20,
+          20
+        ],
+        "animations": {
+          "statique": {
+            "ligne": 0,
+            "frames": 1,
+            "fps": 1
+          }
+        }
+      },
+      "action": "cueillir",
+      "libelle_action": "Détacher l'amadou",
+      "duree_usage": 1.5,
+      "ressource": {
+        "amadou": 1
+      },
+      "evenement": "amadou_cueilli",
+      "epuisement": {
+        "apres_usages": 2,
+        "repousse_s": 400
+      }
     }
   ]
 }
