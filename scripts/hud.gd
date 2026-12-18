@@ -850,6 +850,8 @@ func basculer(nom: String) -> void:
 
 
 func fermer_panneau() -> void:
+	if _panneau:
+		Sons.interface("fermer")
 	if _panneau and _panneau_nom == "sac":
 		_animer_fermeture_sac(_panneau)
 	elif _panneau:
@@ -863,6 +865,8 @@ func _ouvrir(nom: String, arg = null) -> void:
 	_habiller_theme(_theme)
 	if _panneau:
 		_panneau.queue_free()
+	if _panneau_nom == "":
+		Sons.interface("ouvrir")
 	_panneau_nom = nom
 	_panneau_arg = arg
 	_panneau = PanelContainer.new()

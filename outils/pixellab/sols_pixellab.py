@@ -15,6 +15,7 @@ ICI = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(ICI))
 import carte_tuiles as ct  # noqa: E402
 import integrer_pixellab as ip  # noqa: E402
+import palette_pl as pp  # noqa: E402
 
 T = ct.T
 
@@ -87,8 +88,9 @@ def accorder(img: np.ndarray, cible: np.ndarray) -> np.ndarray:
         q = qb if (t in cbas and t not in chaut) else qh if (t in chaut and t not in cbas) else (qb + qh) / 2
         m = vis & np.all(img[..., :3] == c, axis=-1)
         rgb = tuple(int(v) for v in np.round(rampe[int(np.clip(q * 255, 0, 255))]))
-        out[m, :3] = ip._COULEURS[ip._proche(rgb)]     # puis la couleur de la palette la plus proche
-    return out
+        out[m, :3] = rgb
+    # puis la couleur permise la plus proche (palette de l'âge + famille PixelLab, jamais le feu)
+    return np.array(pp.quantifier(Image.fromarray(out, "RGBA")))
 
 
 def generer():
@@ -107,6 +109,7 @@ def generer():
             for m in range(16):
                 planche[code * T:(code + 1) * T, m * T:(m + 1) * T] = ct.tuile(terrain, m, code, tex=tex)
         Image.fromarray(planche, "RGBA").save(os.path.join(ct.SORTIE, terrain + ".png"))
+        pp.declarer([os.path.relpath(os.path.join(ct.SORTIE, terrain + ".png"), os.path.join(pp.RACINE, "assets"))])
         faits.append(terrain)
     print("sols PixelLab :", ", ".join(faits))
 
