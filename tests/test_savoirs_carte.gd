@@ -100,8 +100,28 @@ func _process(_delta: float) -> bool:
 	if k.eau_a(lac) == 1:
 		verifier(not k.libre(lac, 4.0, h), "sans embarcation, le lac arrête la marche")
 		etat.ajouter({"radeau": 1})
-		verifier(k.libre(lac, 4.0, h), "avec un radeau, on navigue sur le lac")
+		verifier(not k.libre(lac, 4.0, h), "un radeau sans pagaie ne quitte pas la rive")
+		k._bords_signales.clear()
+		h.position = rive
+		h._marcher((lac - rive).normalized(), 0.5)
+		verifier(_vus.has("sans_pagaie"), "buter sur l'eau avec un radeau sans pagaie le fait remarquer")
+		var rec := {}
+		for r in donnees.recettes:
+			if r.get("id", "") == "tailler_pagaie":
+				rec = r
+		verifier(rec.get("produit", {}).has("pagaie") and rec.get("requiert", {}).get("technologie", "") == "radeau", "la pagaie se taille avec le savoir du radeau")
+		etat.ajouter({"pagaie": 1})
+		verifier(k.libre(lac, 4.0, h), "avec un radeau et une pagaie, on navigue sur le lac")
 		h.position = lac
+		var d: Node = h.get_node_or_null("DansLEau")
+		verifier(d != null, "le personnage porte son radeau")
+		if d:
+			d._process(0.05)
+			verifier(d.bateau == "radeau", "sur le lac, le personnage est sur son radeau")
+			h._marcher(Vector2.RIGHT, 0.05)
+			verifier(h.sprite.animation == "ramer", "sur le radeau, il avance à genoux en ramant (anim %s)" % h.sprite.animation)
+			verifier(h._nom_repos() == "ramer_repos", "arrêté sur l'eau, il reste à genoux la pagaie en main")
+		etat.retirer({"pagaie": 1})
 	# --- grand fleuve : on jette un pont
 	var fleuve := _chercher(depart, func(q): return k.eau_a(q) == 4, 16.0, 300)
 	verifier(fleuve.x != INF, "un grand fleuve sur la carte")

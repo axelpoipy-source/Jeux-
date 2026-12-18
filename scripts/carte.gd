@@ -279,11 +279,18 @@ func signaler_bord(p: Vector2) -> void:
 		return
 	_bords_signales[type] = maintenant
 	Etat.signaler("bord_" + type)
+	if embarcation_a(p, false) != "" and embarcation_a(p) == "":
+		# l'embarcation est au sac mais rien pour la faire avancer
+		Etat.signaler("sans_pagaie")
 
 
 ## Embarcation du sac qui permet de naviguer sur l'eau en p (la plus simple d'abord), ou "".
-func embarcation_a(p: Vector2) -> String:
+## Il faut aussi la pagaie au sac (navigation.pagaie), sauf si avec_pagaie est faux.
+func embarcation_a(p: Vector2, avec_pagaie := true) -> String:
 	var nav: Dictionary = Donnees.carte.get("navigation", {})
+	var pagaie: String = nav.get("pagaie", "")
+	if avec_pagaie and pagaie != "" and Etat.quantite(pagaie) <= 0:
+		return ""
 	for id in nav.get(str(eau_a(p)), []):
 		if Etat.quantite(id) > 0:
 			return id

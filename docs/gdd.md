@@ -191,7 +191,7 @@ Le lointain n'apparaît plus en fondu : il est posé dans le paysage, à l'endro
 
 - Buter sur une eau qu'on ne sait pas franchir l'éclaire : « bord_riviere » éclaire le pont de rondins, « bord_lac » le radeau, « bord_mer » le radeau et la pirogue. Ces savoirs forment la branche « Eau et voyages ».
 - Chronologie réelle : radeau vers 50 000 ans (traversée vers l'Australie), pirogue vers 10 000 ans (pirogue de Pesse), pont de rondins vers 5 800 ans (Sweet Track). Le radeau demande la pêche, la pirogue le radeau et le feu.
-- Sur un lac ou en mer, l'embarcation se dessine sous le personnage, qui flotte à la surface. Les animaux ne traversent ni lacs, ni mer, ni rivières profondes (mais empruntent les ponts).
+- Sur un lac ou en mer, l'embarcation se dessine sous le personnage, qui flotte à la surface. Sur la carte vue de dessus (demande d'Axel du 18/12, « comme dans Don't Starve »), il faut aussi une pagaie au sac : elle se taille avec le savoir du radeau (2 bois, 1 éclat) ; sans elle, l'embarcation reste au bord et l'astuce « La pagaie » s'ouvre. Sur l'eau, le personnage rame à genoux près de l'avant du radeau, la pale plonge et fait gicler l'eau ; arrêté, il reste à genoux la pagaie en main. Les animaux ne traversent ni lacs, ni mer, ni rivières profondes (mais empruntent les ponts).
 - Poissons par milieu : rivière, lac, marais, mer.
 
 ## Montagnes (17/12, demande d'Axel)

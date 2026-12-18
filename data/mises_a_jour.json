@@ -2,6 +2,24 @@
   "note": "Notes de mises à jour montrées dans le petit onglet discret (rouleau de peau). La plus récente EN PREMIER. Une entrée par publication : id unique (date + lettre), date lisible, notes courtes pour un joueur (une phrase, sans jargon), chacune avec une icône (chemin sous assets/, 20x20 px fins conseillé). Marche à suivre : CLAUDE.md, section « Notes de mises à jour ».",
   "mises_a_jour": [
     {
+      "id": "2026-12-18g",
+      "date": "18 décembre, fin de matinée",
+      "notes": [
+        {
+          "icone": "ui/ressources/pagaie.png",
+          "texte": "Il faut une pagaie pour naviguer : taille-la dans du bois avec un éclat, dès que tu sais faire un radeau."
+        },
+        {
+          "icone": "ui/ressources/radeau.png",
+          "texte": "Sur l'eau, ton personnage rame à genoux sur son radeau, et la pagaie fait gicler l'eau."
+        },
+        {
+          "icone": "ui/ressources/pirogue.png",
+          "texte": "Sans pagaie, ton radeau ou ta pirogue reste au bord : le carnet d'astuces te le rappelle."
+        }
+      ]
+    },
+    {
       "id": "2026-12-18f",
       "date": "18 décembre, après-midi",
       "notes": [

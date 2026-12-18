@@ -2849,6 +2849,16 @@
           "ligne": 14,
           "frames": 8,
           "fps": 10
+        },
+        "ramer": {
+          "ligne": 15,
+          "frames": 8,
+          "fps": 9
+        },
+        "ramer_repos": {
+          "ligne": 15,
+          "frames": 1,
+          "fps": 1
         }
       }
     },
