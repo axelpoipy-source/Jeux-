@@ -52,6 +52,7 @@ func _mesurer() -> void:
 	var t0 := Time.get_ticks_usec()
 	var n := 0
 	var pire := 0.0
+	var lents := 0
 	var proc := 0.0
 	var appels := 0.0
 	while Time.get_ticks_usec() - t0 < 8_000_000:
@@ -59,9 +60,11 @@ func _mesurer() -> void:
 		await process_frame
 		var d := float(Time.get_ticks_usec() - a) / 1000.0
 		pire = maxf(pire, d)
+		if d > 20.0:
+			lents += 1
 		proc += Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0
 		appels += Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)
 		n += 1
 	Input.action_release("droite")
-	print("images=", n, " ips=", n / 8.0, " pire_ms=", pire, " process_moy_ms=", proc / n, " appels_dessin_moy=", appels / n)
+	print("images=", n, " ips=", n / 8.0, " pire_ms=", pire, " process_moy_ms=", proc / n, " appels_dessin_moy=", appels / n, " images_lentes(>20ms)=", lents)
 	quit()
