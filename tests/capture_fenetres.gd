@@ -4,7 +4,8 @@ extends SceneTree
 ##   godot --path . -s tests/capture_fenetres.gd -- dossier_sortie [largeur] [hauteur] [fenêtres…]
 ## Sans liste, capture : sac camp livre fabriquer arbre savoir fiche menu aide commandes maj
 ## tutoriel defaite. Écrit dossier_sortie/<fenêtre>.png. Avec « bronze » dans la liste : la partie
-## est d'abord menée à l'âge du bronze (habillage métal et tissu).
+## est d'abord menée à l'âge du bronze (habillage métal et tissu) ; avec « classique », jusqu'à
+## l'alphabet (Antiquité classique : marbre et terre cuite).
 
 const TOUTES := ["sac", "camp", "livre", "fabriquer", "arbre", "savoir", "fiche", "menu", "aide",
 	"commandes", "maj", "tutoriel", "defaite"]
@@ -15,6 +16,7 @@ var _args: PackedStringArray
 var _liste: Array = []
 var _i := 0
 var _bronze := false
+var _classique := false
 
 
 func _initialize() -> void:
@@ -24,6 +26,9 @@ func _initialize() -> void:
 	_liste = Array(_args.slice(3)) if _args.size() > 3 else TOUTES.duplicate()
 	_bronze = "bronze" in _liste
 	_liste.erase("bronze")
+	_classique = "classique" in _liste
+	_liste.erase("classique")
+	_bronze = _bronze or _classique
 	if _liste.is_empty():
 		_liste = TOUTES.duplicate()
 	root.get_node("Etat").FICHIER_SAUVEGARDE = "user://sauvegarde_capture_fenetres.json"
@@ -66,6 +71,10 @@ func _process(_delta: float) -> bool:
 				if x["id"] != "bronze" and t.epoque(x["id"]) < t.epoque("bronze"):
 					t.etats[x["id"]]["etat"] = "maitrisee"
 			t.etats["bronze"]["etat"] = "maitrisee"
+			if _classique:
+				for x in d.technologies:
+					if int(x["il_y_a_ans"]) >= 2800 and t.epoque(x["id"]) >= t.epoque("bronze"):
+						t.etats[x["id"]]["etat"] = "maitrisee"
 			t.progression_changee.emit()
 			e.ajouter({"bronze": 2, "hache_bronze": 1, "cassiterite": 1})
 	if _n >= 10 and (_n - 10) % 30 == 0:

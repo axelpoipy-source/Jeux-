@@ -8,7 +8,8 @@
         {"icone": "ui/ressources/ostracon.png", "texte": "L'Antiquité classique s'ouvre : écris sur des tessons, trace des plans, bâtis plus vite grâce à la géométrie."},
         {"icone": "ui/ressources/mortier.png", "texte": "Cuis la chaux, gâche le mortier et dresse un aqueduc : l'eau propre coule jusqu'au camp."},
         {"icone": "ui/ressources/argent.png", "texte": "Des falaises de calcaire cachent la galène : coupelle-la au four pour en tirer de l'argent."},
-        {"icone": "ui/ressources/voile.png", "texte": "Ta voile se hisse sur le bateau, et des marchands voyagent avec leurs chevaux de bât."}
+        {"icone": "ui/ressources/voile.png", "texte": "Ta voile se hisse sur le bateau, et des marchands voyagent avec leurs chevaux de bât."},
+        {"icone": "ui/ressources/plan_geometre.png", "texte": "Avec l'alphabet, les fenêtres prennent le marbre, la terre cuite et le méandre des Grecs."}
       ]
     },
     {

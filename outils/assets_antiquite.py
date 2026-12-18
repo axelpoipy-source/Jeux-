@@ -318,6 +318,37 @@ def habillage_fer():
     AB.ecrire(motif_triskele().image(), "ui/fer/motif_triskele.png")
 
 
+# Antiquité classique (étape « alphabet ») : cadre de marbre, laine devenue terre cuite, motifs de
+# vase à figures noires, méandre grec
+CLASSIQUE = {"bronze_1": "gris_2", "bronze_2": "gris_3", "bronze_3": "gris_4", "bronze_4": "gris_5", "bronze_5": "ciel_4",
+             "patine_1": "terre_1", "patine_2": "terre_2", "guede_1": "terre_1", "guede_2": "terre_2",
+             "guede_3": "terre_3", "garance_1": "nuit_1", "garance_2": "nuit_2"}
+HABILLAGE_CLASSIQUE = {k: v.replace("_fer", "_classique").replace("laine_garance", "terre_cuite")
+                       for k, v in HABILLAGE_FER.items()}
+
+
+def motif_meandre():
+    """Méandre grec (la « grecque ») en carré, tracé à l'encre de vase sur le lin."""
+    n = 96
+    t = AA.Toile(n, n, 1)
+    def seg(a, b):
+        t.peindre(AA.trait(t, [a, b], 3), "terre_1")
+    # deux tours de spirale carrée imbriqués, comme sur une frise de vase
+    pts = [(14, 82), (14, 14), (82, 14), (82, 70), (30, 70), (30, 30), (66, 30), (66, 54), (46, 54), (46, 44)]
+    for a, b in zip(pts, pts[1:]):
+        seg(a, b)
+    t.peindre(AA.trait(t, [(8, 90), (90, 90)], 2), "terre_2")
+    t.peindre(AA.trait(t, [(8, 6), (90, 6)], 2), "terre_2")
+    return t
+
+
+def habillage_classique():
+    for src, dst in HABILLAGE_CLASSIQUE.items():
+        img = Image.open(os.path.join(RACINE, "assets/ui/antiquite/%s.png" % src))
+        AB.ecrire(repeindre(img, CLASSIQUE), "ui/classique/%s.png" % dst)
+    AB.ecrire(motif_meandre().image(), "ui/classique/motif_meandre.png")
+
+
 # ------------------------------------------------------------------ voile, verre, or, monnaie (en pixels)
 OR = ["bronze_2", "bronze_3", "bronze_4", "bronze_5", "sable_3"]
 VERRE = [("guede_2", "guede_3"), ("patine_1", "patine_2"), ("eau_1", "eau_2"), ("garance_1", "garance_2")]
@@ -918,6 +949,7 @@ def main():
     # dessins en pixels : falaise d'hématite, icônes (palette de l'Antiquité)
     flanc_hematite()
     habillage_fer()
+    habillage_classique()
     suite()
     for nom, dessin in ICONES.items():
         AB.ecrire(icones_ressources.icone(dessin), "ui/ressources/%s.png" % nom)

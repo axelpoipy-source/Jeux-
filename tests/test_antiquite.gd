@@ -346,6 +346,16 @@ func _process(_delta: float) -> bool:
 	_poste("aqueduc", depart + Vector2(-20, 40))
 	_partie.camp._maj_effets()
 	verifier(bool(etat.camp_effets.get("eau_potable", false)), "l'aqueduc apporte l'eau potable au camp")
+	verifier(_partie.hud._habillage().get("fenetre_panneau", "") == "ui/classique/fenetre_classique.png", "l'Antiquité classique habille les fenêtres de marbre et de terre cuite")
+	verifier(donnees.habillage_textures.get("ui/sac_panneau.png", "") == "ui/classique/sac_classique.png", "le sac prend l'habit de l'Antiquité classique")
+	var images_manquantes: Array = []
+	for a in donnees.ages:
+		for e in a.get("etapes", []):
+			var txt := JSON.stringify(e["interface"])
+			for m in RegEx.create_from_string("\"(ui/[^\"]+\\.png)\"").search_all(txt):
+				if not FileAccess.file_exists("res://assets/" + m.get_string(1)):
+					images_manquantes.append(m.get_string(1))
+	verifier(images_manquantes.is_empty(), "toutes les images des habillages d'étape existent %s" % str(images_manquantes))
 
 	# --- sauvegarde : la trace reste
 	_partie.sauvegarder()

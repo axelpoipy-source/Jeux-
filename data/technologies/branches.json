@@ -166,6 +166,55 @@
               "ui/sac_cordon.png": "ui/fer/cordon_fer.png"
             }
           }
+        },
+        {
+          "savoir": "alphabet",
+          "note": "Antiquité classique (après l'alphabet) : cadre de marbre, terre cuite, vases à figures noires, méandre grec (outils/assets_antiquite.py, habillage_classique).",
+          "interface": {
+            "fenetre_panneau": "ui/classique/fenetre_classique.png",
+            "fenetre_frise": "ui/classique/frise_classique.png",
+            "fenetre_bouton": "ui/classique/bouton_classique.png",
+            "fenetre_bouton_presse": "ui/classique/bouton_classique_presse.png",
+            "fenetre_bulle": "ui/classique/bulle_classique.png",
+            "titre": "lin_4",
+            "arbre_fond": "ui/classique/terre_cuite.png",
+            "arbre_peau": "ui/classique/arbre_lin_classique.png",
+            "arbre_cadre": "ui/classique/cadre_classique.png",
+            "arbre_medaillon": "ui/classique/medaillon_classique.png",
+            "arbre_motifs": [
+              {
+                "image": "ui/classique/motif_meandre.png",
+                "coin": [
+                  0,
+                  1
+                ]
+              },
+              {
+                "image": "ui/classique/motif_soleil.png",
+                "coin": [
+                  1,
+                  1
+                ]
+              }
+            ],
+            "encre": "peau_1",
+            "manque": "garance_2",
+            "trait": "gris_4",
+            "trait_ombre": "gris_1",
+            "creux": "gris_2",
+            "lueur": "ciel_4",
+            "progression": "terre_3",
+            "textures": {
+              "ui/atelier_terre.png": "ui/classique/terre_cuite.png",
+              "ui/atelier_peau_bete.png": "ui/classique/atelier_lin_classique.png",
+              "ui/atelier_cadre.png": "ui/classique/cadre_classique.png",
+              "ui/sac_panneau.png": "ui/classique/sac_classique.png",
+              "ui/sac_case.png": "ui/classique/case_classique.png",
+              "ui/sac_case_choisie.png": "ui/classique/case_classique_choisie.png",
+              "ui/sac_frise.png": "ui/classique/frise_classique.png",
+              "ui/sac_cordon.png": "ui/classique/cordon_classique.png"
+            }
+          }
         }
       ]
     },

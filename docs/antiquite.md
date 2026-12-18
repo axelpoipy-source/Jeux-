@@ -69,5 +69,5 @@ d'hématite et d'or (quartz veiné), icônes 20 x 20 et ressources au sol de la 
 
 ## À venir (ordre réel)
 
-Philosophie et médecine grecques, routes pavées et thermes romains, puis les âges intermédiaires ; pour
-l'instant pas d'habillage propre à l'Antiquité classique (il garde celui de l'âge du fer).
+Philosophie et médecine grecques, routes pavées et thermes romains, puis les âges intermédiaires.
+L'habillage de l'interface change avec l'alphabet : cadre de marbre, terre cuite, méandre grec (étape « alphabet » de branches.json).
