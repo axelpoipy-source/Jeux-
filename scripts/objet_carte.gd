@@ -47,6 +47,7 @@ func configurer(d: Dictionary, c: String, pos: Vector2, k: Node) -> void:
 			var vs: Array = decl["variantes"]
 			decl["feuille"] = vs[_rng.randi_range(0, vs.size() - 1)]
 		sprite = FabriqueSprites.creer(decl)
+		_offset_sol = sprite.offset.y
 		_largeur = float(def["sprite"]["cadre"][0])
 		add_child(sprite)
 		# les variantes d'une même espèce se tournent au hasard, pour la diversité
@@ -90,7 +91,7 @@ func _revoir_traitement() -> void:
 func est_interactif() -> bool:
 	if epuise:
 		return restes > 0
-	if def.get("plan", "") != "jeu" or not def.has("action") or _peur == "cache":
+	if def.get("plan", "") != "jeu" or not def.has("action") or _peur == "cache" or _peur == "envol":
 		return false
 	if def.has("saisons_recolte") and not (Etat.saison().get("id", "") in def["saisons_recolte"]):
 		return false
@@ -356,6 +357,10 @@ func _process(delta: float) -> void:
 
 # ------------------------------------------------------------------ bêtes
 var _fige := false               # décor qui ne s'anime pas (voir _figer)
+var _envol := 0.0                # temps depuis l'envol
+var _dir_envol := Vector2.RIGHT
+var _hauteur_vol := 0.0          # hauteur de l'oiseau au-dessus de son ombre
+var _offset_sol := 0.0           # décalage d'origine de l'image (posée au sol)
 var biome := ""                  # biome où la bête est née : elle y reste
 var troupeau: Dictionary = {}    # harde partagée par ses membres (centre, cible, fuite…), ou {}
 var _decalage := Vector2.ZERO    # place de la bête dans sa harde
@@ -376,6 +381,9 @@ func _bouger(delta: float) -> void:
 			_peur = "calme"
 			visible = true
 		return
+	if _peur == "envol":
+		_voler(cr, delta)
+		return
 	var v_fuite := float(cr.get("vitesse_fuite_px_s", 60))
 	# alerte
 	var menace := Vector2(INF, INF)
@@ -389,10 +397,17 @@ func _bouger(delta: float) -> void:
 	if not troupeau.is_empty() and float(troupeau["fuite"]) > Etat.temps_jeu:
 		menace = troupeau["menace"]
 	if menace.x != INF:
-		_peur = "fuite"
 		var dir := (position - menace).normalized()
 		if dir == Vector2.ZERO:
 			dir = Vector2.RIGHT
+		if cr.get("envol", false) and sprite.sprite_frames.has_animation("vol"):
+			# un oiseau ne court pas : il s'envole, s'éloigne en montant puis disparaît un moment
+			_peur = "envol"
+			_dir_envol = dir.rotated(_rng.randf_range(-0.4, 0.4))
+			_envol = 0.0
+			selectionne = false
+			return
+		_peur = "fuite"
 		_contourner(dir, v_fuite * delta)
 		_animer("fuite", dir)
 		if carte.effets:
@@ -470,7 +485,10 @@ func _suivre_troupeau(c: Dictionary, v: float, delta: float) -> void:
 	var but: Vector2 = t["centre"] + _decalage
 	var vers := but - position
 	_retard = vers.length()
-	if vers.length() < 2.0:
+	# arrêtée, une bête ne repart que si sa place s'est vraiment éloignée : sans cette marge, elle
+	# passait de l'arrêt à la marche d'une image à l'autre et l'animation tressautait
+	var arret := 5.0 if sprite.animation.begins_with("idle") else 2.0
+	if vers.length() < arret:
 		_animer("idle", Vector2.ZERO)
 		return
 	# une bête distancée trotte pour rejoindre les autres
@@ -482,6 +500,31 @@ func _suivre_troupeau(c: Dictionary, v: float, delta: float) -> void:
 		# bloquée (arbre, eau) : elle prend une autre place dans la harde
 		_decalage = _decalage.rotated(_rng.randf_range(0.8, 2.4)) * 0.8
 		_animer("idle", Vector2.ZERO)
+
+
+## Envol (data/carte/generation.json « envol ») : l'oiseau bat des ailes, file en montant (l'image
+## s'élève au-dessus de son ombre, qui rapetisse), puis disparaît cache_s secondes et revient se
+## poser chez lui.
+func _voler(cr: Dictionary, delta: float) -> void:
+	var conf: Dictionary = Donnees.carte.get("envol", {})
+	_envol += delta
+	var duree := float(conf.get("duree_s", 2.5))
+	var haut := minf(float(cr.get("plafond_px", 60)), float(conf.get("hauteur_max_px", 60)))
+	position += _dir_envol * float(cr.get("vitesse_fuite_px_s", 60)) * float(conf.get("facteur_vitesse", 1.4)) * delta
+	_hauteur_vol = haut * clampf(_envol / (duree * 0.6), 0.0, 1.0)
+	sprite.offset.y = _offset_sol - round(_hauteur_vol)
+	_animer("vol", _dir_envol)
+	queue_redraw()
+	if _envol >= duree:
+		_peur = "cache"
+		_cache = float(cr.get("cache_s", 20))
+		visible = false
+		_hauteur_vol = 0.0
+		sprite.offset.y = _offset_sol
+		position = _origine
+		_cible = _origine
+		_animer("idle", Vector2.ZERO)
+		queue_redraw()
 
 
 ## Après une fuite, la harde se reforme là où ses membres se sont arrêtés (si c'est encore leur
@@ -579,8 +622,9 @@ func _animer(anim: String, d: Vector2) -> void:
 	_vue = FabriqueSprites.vue(d, _vue)
 	anim = FabriqueSprites.nom(sprite, anim, _vue)
 	if sprite.animation != anim:
+		# changer d'allure garde la cadence propre de la bête (choisie une fois, _desynchroniser) :
+		# repartir d'une image au hasard à chaque changement faisait sauter l'animation
 		sprite.play(anim)
-		_desynchroniser()
 	if absf(d.x) > 0.1:
 		# les feuilles des bêtes regardent vers la droite
 		sprite.flip_h = d.x < 0.0
@@ -741,6 +785,8 @@ func _draw() -> void:
 	if sprite == null or def.has("aquatique"):
 		return
 	var l := clampf(_largeur * 0.32, 4.0, 30.0)
+	if _hauteur_vol > 0.0:
+		l = maxf(2.0, l * (1.0 - 0.5 * _hauteur_vol / 60.0))     # l'ombre rapetisse en vol
 	var hh := maxf(2.0, round(l * 0.35))
 	var ombre := Donnees.couleur("nuit_1")
 	ombre.a = 0.28
