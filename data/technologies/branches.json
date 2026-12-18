@@ -166,8 +166,10 @@
       {"id": "paleolithique_moyen", "nom": "Paléolithique moyen", "depuis_ans": 300000},
       {"id": "paleolithique_superieur", "nom": "Paléolithique supérieur", "depuis_ans": 50000},
       {"id": "neolithique", "nom": "Néolithique", "depuis_ans": 12000},
-      {"id": "age_du_bronze", "nom": "Âge du bronze", "depuis_ans": 5500}
+      {"id": "age_du_bronze", "nom": "Âge du bronze", "depuis_ans": 5500},
+      {"id": "age_du_fer", "nom": "Âge du fer", "depuis_ans": 3200}
     ],
-    "note_bronze": "L'âge du bronze commence vers 3500 avant notre ère (bronze à l'arsenic au Proche-Orient, puis à l'étain vers 3300) : le bronze ne s'apprend qu'une fois la moitié des savoirs du Néolithique maîtrisés."
+    "note_bronze": "L'âge du bronze commence vers 3500 avant notre ère (bronze à l'arsenic au Proche-Orient, puis à l'étain vers 3300) : le bronze ne s'apprend qu'une fois la moitié des savoirs du Néolithique maîtrisés.",
+    "note_fer": "L'âge du fer commence vers 1200 avant notre ère (Hittites, Levant) : le fer ne s'apprend qu'une fois la moitié des savoirs de l'âge du bronze maîtrisés (bronze, écriture, roue, irrigation, commerce de l'étain)."
   }
 }

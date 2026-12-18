@@ -78,8 +78,23 @@ func configurer(d: Dictionary, c: String, pos: Vector2, k: Node) -> void:
 		teinte.a = float(Donnees.carte.get("poissons", {}).get("opacite", 0.7))
 		sprite.modulate = teinte
 	maj_saison()
+	if def.has("visible_si"):
+		Technologies.progression_changee.connect(_maj_visible_si)
+		_maj_visible_si()
 	_revoir_traitement()
 	queue_redraw()
+
+
+## Objet qui n'existe pas encore à l'époque du joueur (« visible_si » : technologie, états) : les
+## caravanes de marchands d'étain ne parcourent la carte qu'une fois le bronze maîtrisé. La place est
+## tirée de la graine dès le début ; l'objet paraît quand le savoir est là.
+func _maj_visible_si() -> void:
+	var c: Dictionary = def["visible_si"]
+	var v: bool = Technologies.etat(str(c.get("technologie", ""))) in c.get("etats", ["maitrisee"])
+	if v != visible and not epuise:
+		visible = v
+		if not v:
+			self.selectionne = false
 
 
 ## Seuls les objets qui changent d'eux-mêmes (bêtes, feu qui s'éteint, plante qui repousse, grand
@@ -89,6 +104,8 @@ func _revoir_traitement() -> void:
 
 
 func est_interactif() -> bool:
+	if def.has("visible_si") and not visible:
+		return false
 	if epuise:
 		return restes > 0
 	if def.get("plan", "") != "jeu" or not def.has("action") or _peur == "cache" or _peur == "envol":
@@ -157,8 +174,11 @@ func _verifier_poste() -> Dictionary:
 	var c: Dictionary = def["camp"]
 	if c.has("saisons") and not (Etat.saison().get("id", "") in c["saisons"]):
 		return {"ok": false, "raison": "Pas en cette saison."}
+	var connues := _transformations_connues()
+	if connues.is_empty() and def["camp"].has("sans_savoir"):
+		return {"ok": true, "raison": ""}
 	var manque := {}
-	for t in _transformations_connues():
+	for t in connues:
 		if Etat.possede(t.get("entree", {})):
 			return {"ok": true, "raison": ""}
 		if manque.is_empty():
@@ -179,8 +199,17 @@ func _transformations_connues() -> Array:
 
 
 ## Un geste au poste : la première transformation possible (entrée du stock -> sortie au stock).
+## Un poste dont on ne connaît encore aucune transformation mais qui déclare « sans_savoir »
+## (les marchands d'étain croisés avant de savoir commercer) dit son message et émet son événement.
 func _travailler() -> void:
-	for t in _transformations_connues():
+	var connues := _transformations_connues()
+	var ss: Dictionary = def["camp"].get("sans_savoir", {})
+	if connues.is_empty() and not ss.is_empty():
+		Etat.dire(str(ss.get("message", "")))
+		if ss.has("evenement"):
+			Etat.signaler(ss["evenement"])
+		return
+	for t in connues:
 		if Etat.possede(t.get("entree", {})):
 			Etat.retirer(t.get("entree", {}))
 			Etat.ajouter(t.get("sortie", {}))

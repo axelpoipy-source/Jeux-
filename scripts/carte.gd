@@ -23,12 +23,17 @@ var places: Array = []                  # objets posés par le joueur (feu, abri
 var camp: Node = null                   # système du campement (scripts/camp.gd), tenu par la partie
 var position_arrivee := Vector2(INF, INF)   # où apparaît la prochaine recrue (nomade rencontré)
 var _a_charger: Array = []
+var _a_effacer: Array = []              # [morceau, lot d'objets ou rangée de sol] à effacer
+const LOT_DESTRUCTION := 24
 var _en_attente: Array = []             # [morceau, objet] à poser dans les images qui viennent
 var _eau_douce: Node2D                  # eau où l'on boit (invisible, déplacée au bord voulu)
 var _eau_salee: Node2D
 var _saison := ""
 var cycle: Node = null                  # cycle du jour et des saisons (teinte de saison)
 var _centre_masque := Vector2i(1 << 30, 0)
+var _masque_sale := false               # un morceau est arrivé : réassembler le masque chaud
+var _chauds := {}                        # biome -> chaud ?
+const PAS_MASQUE := 2                    # un pixel du masque chaud pour 2 x 2 cases
 var case_u := 16.0
 var n := 24
 
@@ -184,6 +189,8 @@ func suivre(p: Vector2, immediat := false) -> void:
 			_decharger(m)
 			if not immediat:
 				break
+	if immediat:
+		_effacer_en_attente(1 << 40)
 	_a_charger.clear()
 	for m in voulus:
 		if not morceaux.has(m):
@@ -210,6 +217,13 @@ func _charger(m: Vector2i, etale := false) -> void:
 			_periodes.append(_periode(cq))
 	var e := {"donnees": d, "noeuds": [], "solides": [], "troupeaux": {}, "sommets": {}}
 	morceaux[m] = e
+	# revenu avant la fin de son effacement : son sol ne doit plus être effacé (ses anciens objets,
+	# cachés, finissent d'être détruits)
+	if not _a_effacer.is_empty():
+		_a_effacer = _a_effacer.filter(func(a): return a[0] != m or a[1] is Array)
+	if cycle != null:
+		e["chaud"] = _masque_morceau(d)
+		_masque_sale = true
 	if etale:
 		# le sol par rangées et les objets par lots, dans les images qui viennent
 		for cj in n:
@@ -304,20 +318,48 @@ func _decharger(m: Vector2i) -> void:
 	var e: Dictionary = morceaux[m]
 	if not _en_attente.is_empty():
 		_en_attente = _en_attente.filter(func(a): return a[0] != m)
+	# l'état des objets est gardé tout de suite ; ils disparaissent aussitôt, mais ne sont détruits
+	# (et leur sol effacé) que par petits bouts, dans les images qui viennent (_effacer_en_attente)
+	var lot: Array = []
 	for o in e["noeuds"]:
 		if is_instance_valid(o):
 			if o is ObjetCarte and o.cle != "":
 				etats[o.cle] = o.vers_dict()
-			o.queue_free()
-	# seuls les calques qui ont des cases dans ce morceau (beaucoup de nappes n'en ont aucune)
-	var rect := Rect2i(m * n, Vector2i(n, n))
-	for c in _sol:
-		if not c.get_used_rect().intersects(rect):
-			continue
-		for cj in n:
-			for ci in n:
-				c.erase_cell(Vector2i(m.x * n + ci, m.y * n + cj))
+			o.visible = false
+			o.process_mode = Node.PROCESS_MODE_DISABLED
+			lot.append(o)
+			if lot.size() >= LOT_DESTRUCTION:
+				_a_effacer.append([m, lot])
+				lot = []
+	if not lot.is_empty():
+		_a_effacer.append([m, lot])
+	for cj in n:
+		_a_effacer.append([m, cj])
 	morceaux.erase(m)
+
+
+## Détruit les objets et efface le sol des morceaux oubliés, quelques millisecondes par image.
+func _effacer_en_attente(budget_us: int) -> void:
+	var t0 := Time.get_ticks_usec()
+	while not _a_effacer.is_empty() and Time.get_ticks_usec() - t0 < budget_us:
+		var a: Array = _a_effacer.pop_front()
+		var m: Vector2i = a[0]
+		if a[1] is Array:
+			for o in a[1]:
+				if is_instance_valid(o):
+					o.queue_free()
+			continue
+		# une rangée, calque par calque : reprise au calque suivant si le temps manque
+		var gj: int = m.y * n + a[1]
+		var k: int = a[2] if a.size() > 2 else 0
+		while k < _sol.size():
+			var c: TileMapLayer = _sol[k]
+			for ci in n:
+				c.erase_cell(Vector2i(m.x * n + ci, gj))
+			k += 1
+			if k < _sol.size() and Time.get_ticks_usec() - t0 >= budget_us:
+				_a_effacer.push_front([m, a[1], k])
+				return
 
 
 func _creer(id: String, cle: String, pos: Vector2) -> Node2D:
@@ -350,34 +392,56 @@ func _teinter(o: Node) -> void:
 	o.sprite.use_parent_material = true
 
 
-## Masque des zones chaudes autour du morceau c (désert, savane : l'hiver n'y blanchit rien), une
-## case par pixel, transmis au cycle.
+## Masque des zones chaudes autour du morceau c (désert, savane : l'hiver n'y blanchit rien), un
+## pixel pour 2 x 2 cases, transmis au cycle. Chaque morceau calcule son bout de masque une fois, à
+## son chargement (_masque_morceau) ; ici on ne fait que les assembler (rapide, même en courant).
 func _maj_masque_chaud(c: Vector2i) -> void:
-	if cycle == null or c == _centre_masque:
+	if cycle == null:
+		return
+	if c == _centre_masque and not _masque_sale:
 		return
 	_centre_masque = c
+	_masque_sale = false
 	var r := int(Donnees.carte.get("rayon_morceaux", 2))
-	var pas := 2                          # un pixel pour 2 x 2 cases : assez fin pour une lisière
-	var cote := (2 * r + 1) * n / pas
+	var bout := n / PAS_MASQUE
+	var cote := (2 * r + 1) * bout
 	var i0 := (c.x - r) * n
 	var j0 := (c.y - r) * n
 	var img := Image.create(cote, cote, false, Image.FORMAT_L8)
-	var chauds := {}
-	for b in Donnees.biomes.get("biomes", {}):
-		chauds[b] = int(Donnees.biomes["biomes"][b].get("climat", {}).get("chaleur", 0)) > 0
-	# chaud si la plupart des sommets voisins le sont : un sommet isolé de savane, aux lisières
-	# fondues, ne fait pas un carré vert au milieu de la neige
+	for dy in range(-r, r + 1):
+		for dx in range(-r, r + 1):
+			var e: Dictionary = morceaux.get(c + Vector2i(dx, dy), {})
+			if e.has("donnees") and not e.has("chaud"):
+				e["chaud"] = _masque_morceau(e["donnees"])
+			if e.has("chaud"):
+				img.blit_rect(e["chaud"], Rect2i(0, 0, bout, bout), Vector2i(dx + r, dy + r) * bout)
+	cycle.maj_masque(ImageTexture.create_from_image(img),
+		Rect2((Vector2(i0, j0) - Vector2(PAS_MASQUE, PAS_MASQUE) * 0.5) * case_u, Vector2(cote, cote) * PAS_MASQUE * case_u))
+
+
+## Bout de masque chaud d'un morceau, tiré de ses propres sommets : chaud si la plupart des sommets
+## voisins le sont (un sommet isolé de savane, aux lisières fondues, ne fait pas un carré vert au
+## milieu de la neige). Les voisins hors du morceau sont pris au bord.
+func _masque_morceau(d: Dictionary) -> Image:
+	if _chauds.is_empty():
+		for b in Donnees.biomes.get("biomes", {}):
+			_chauds[b] = int(Donnees.biomes["biomes"][b].get("climat", {}).get("chaleur", 0)) > 0
+	var bout := n / PAS_MASQUE
+	var cote: int = d["cote"]
+	var biomes: Array = d["biomes"]
+	var img := Image.create(bout, bout, false, Image.FORMAT_L8)
 	var autour := [Vector2i(0, 0), Vector2i(-2, 0), Vector2i(2, 0), Vector2i(0, -2), Vector2i(0, 2)]
-	for y in cote:
-		for x in cote:
+	for y in bout:
+		for x in bout:
 			var nb := 0
-			for d in autour:
-				if chauds.get(sommet(i0 + x * pas + d.x, j0 + y * pas + d.y)[2], false):
+			for a in autour:
+				var di := clampi(1 + x * PAS_MASQUE + a.x, 0, cote - 1)
+				var dj := clampi(1 + y * PAS_MASQUE + a.y, 0, cote - 1)
+				if _chauds.get(biomes[dj * cote + di], false):
 					nb += 1
 			if nb >= 3:
 				img.set_pixel(x, y, Color.WHITE)
-	cycle.maj_masque(ImageTexture.create_from_image(img),
-		Rect2((Vector2(i0, j0) - Vector2(pas, pas) * 0.5) * case_u, Vector2(cote, cote) * pas * case_u))
+	return img
 
 
 var _t_reflets := 0.0
@@ -387,6 +451,8 @@ var _pas_reflets := 0.0
 func _process(delta: float) -> void:
 	if heros:
 		suivre(heros.position)
+	if not _a_effacer.is_empty():
+		_effacer_en_attente(int(float(Donnees.carte.get("chargement_ms_par_image", 3.0)) * 500.0))
 	if not _en_attente.is_empty():
 		_poser_en_attente()
 	# reflets de l'eau : une seule horloge, quelques fois par seconde

@@ -2,13 +2,60 @@
   "note": "Notes de mises à jour montrées dans le petit onglet discret (rouleau de peau). La plus récente EN PREMIER. Une entrée par publication : id unique (date + lettre), date lisible, notes courtes pour un joueur (une phrase, sans jargon), chacune avec une icône (chemin sous assets/, 20x20 px fins conseillé). Marche à suivre : CLAUDE.md, section « Notes de mises à jour ».",
   "mises_a_jour": [
     {
-      "id": "2026-12-18w",
-      "date": "18 décembre, fin d'après-midi",
+      "id": "2026-12-18zb",
+      "date": "18 décembre, soir",
+      "notes": [
+        {"icone": "ui/ressources/herbes.png", "texte": "Toute la nature est redessinée : rochers, buissons, herbes, fleurs, cactus, roseaux… avec bien plus de variété."},
+        {"icone": "ui/ressources/baies.png", "texte": "Baies et fruitiers montrent leurs fruits, puis se dépouillent quand tu les cueilles."},
+        {"icone": "ui/ressources/viande_crue.png", "texte": "Les animaux sont redessinés : aurochs, cerfs, chevaux, loups, ours, mammouths…"}
+      ]
+    },
+    {
+      "id": "2026-12-18za",
+      "date": "18 décembre, soir",
+      "notes": [
+        {"icone": "ui/mises_a_jour/telephone.png", "texte": "Le jeu s'installe sur les téléphones Android : plein écran, à l'horizontale, tout au doigt."},
+        {"icone": "ui/mises_a_jour/retour.png", "texte": "Sur téléphone, la touche retour ferme la fenêtre ouverte ou ouvre les réglages, sans couper la partie."},
+        {"icone": "ui/icone_camp.png", "texte": "Le jeu a son icône : le feu de la tribu sous la lune, sur l'écran du téléphone comme sur PC."}
+      ]
+    },
+    {
+      "id": "2026-12-18z",
+      "date": "18 décembre, soir",
+      "notes": [
+        {"icone": "ui/ressources/cassiterite.png", "texte": "Après le bronze, des marchands d'étain parcourent la carte avec leurs ânes : apprends à commercer avec eux."},
+        {"icone": "ui/ressources/fer.png", "texte": "Nouvel âge : trouve les falaises rouges d'hématite, bâtis un bas fourneau et forge le fer."},
+        {"icone": "ui/ressources/roue.png", "texte": "Roue, écriture, irrigation : une charrette ramène du bois, on grave l'argile, les champs donnent double."},
+        {"icone": "ui/ressources/bronze.png", "texte": "Ton premier bronze laisse ses scories et ses moules brisés au pied du four, pour toujours."}
+      ]
+    },
+    {
+      "id": "2026-12-18y",
+      "date": "18 décembre, soir",
+      "notes": [
+        {"icone": "ui/reglages/bruits.png", "texte": "Le monde a enfin des sons : tes pas changent selon le sol, et chaque geste s'entend, de la hache à la pagaie."},
+        {"icone": "ui/reglages/musique.png", "texte": "De temps en temps, des tambours et une flûte jouent doucement, puis le silence revient."},
+        {"icone": "ui/ressources/bois.png", "texte": "Le feu crépite, la rivière coule, le vent souffle, la pluie tombe, et l'orage gronde au loin."},
+        {"icone": "ui/tribu.png", "texte": "Les bêtes proches se font entendre : cerf, aurochs, cheval, sanglier, corbeau, hibou."}
+      ]
+    },
+    {
+      "id": "2026-12-18x",
+      "date": "18 décembre, soir",
       "notes": [
         {"icone": "ui/tribu.png", "texte": "Ta tribu est redessinée : hommes, femmes et enfants détaillés, en pagne, en fourrure ou en tunique légère."},
         {"icone": "ui/ressources/bois.png", "texte": "Tous les arbres sont redessinés, bien plus détaillés : chênes noueux, saules pleureurs, baobabs, pins…"},
         {"icone": "ui/ressources/herbes.png", "texte": "Le sol fourmille de petits détails : fleurs, mousses, cailloux, insectes, traces dans la neige, roseaux…"},
         {"icone": "ui/tribu.png", "texte": "Ton personnage garde toutes ses nuances de couleur : peau, cuir et fourrure sont mieux modelés."}
+      ]
+    },
+    {
+      "id": "2026-12-18w",
+      "date": "18 décembre, soir",
+      "notes": [
+        {"icone": "ui/icone_camp.png", "texte": "Course encore plus fluide : passer d'une région à l'autre ne fait plus hoqueter le jeu."},
+        {"icone": "ui/ressources/bois.png", "texte": "Les régions lointaines s'effacent petit à petit derrière toi, sans à-coup."},
+        {"icone": "ui/icone_menu.png", "texte": "L'hiver blanchit toujours le nord et épargne les déserts, en demandant moins d'efforts à ton téléphone."}
       ]
     },
     {

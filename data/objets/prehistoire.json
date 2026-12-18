@@ -63,25 +63,26 @@
       "nom": "lapin",
       "plan": "jeu",
       "sprite": {
-        "feuille": "sprites/lapin.png",
+        "_doc": "Bête PixelLab (outils/pixellab/integrer_faune.py), profil vers l'est.",
+        "feuille": "sprites/lapin_pl.png",
         "cadre": [
-          20,
-          16
+          28,
+          28
         ],
         "animations": {
           "idle": {
             "ligne": 0,
-            "frames": 6,
+            "frames": 8,
             "fps": 4
           },
           "marche": {
             "ligne": 1,
-            "frames": 6,
+            "frames": 9,
             "fps": 10
           },
           "fuite": {
             "ligne": 2,
-            "frames": 6,
+            "frames": 9,
             "fps": 14
           }
         }
@@ -125,10 +126,11 @@
       "nom": "bouquetin",
       "plan": "jeu",
       "sprite": {
-        "feuille": "sprites/bouquetin.png",
+        "_doc": "Bête PixelLab (outils/pixellab/integrer_faune.py), profil vers l'est.",
+        "feuille": "sprites/bouquetin_pl.png",
         "cadre": [
-          44,
-          36
+          60,
+          60
         ],
         "animations": {
           "idle": {
@@ -138,13 +140,13 @@
           },
           "marche": {
             "ligne": 1,
-            "frames": 8,
+            "frames": 9,
             "fps": 10
           },
           "fuite": {
             "ligne": 2,
-            "frames": 6,
-            "fps": 12
+            "frames": 9,
+            "fps": 14
           }
         }
       },
@@ -194,25 +196,26 @@
       "nom": "aurochs",
       "plan": "jeu",
       "sprite": {
-        "feuille": "sprites/aurochs.png",
+        "_doc": "Bête PixelLab (outils/pixellab/integrer_faune.py), profil vers l'est.",
+        "feuille": "sprites/aurochs_pl.png",
         "cadre": [
-          48,
-          32
+          66,
+          66
         ],
         "animations": {
           "idle": {
             "ligne": 0,
-            "frames": 4,
-            "fps": 3
+            "frames": 8,
+            "fps": 4
           },
           "marche": {
             "ligne": 1,
-            "frames": 8,
+            "frames": 9,
             "fps": 10
           },
           "fuite": {
             "ligne": 2,
-            "frames": 8,
+            "frames": 9,
             "fps": 14
           }
         }
@@ -263,10 +266,11 @@
       "nom": "cheval sauvage",
       "plan": "jeu",
       "sprite": {
-        "feuille": "sprites/cheval.png",
+        "_doc": "Bête PixelLab (outils/pixellab/integrer_faune.py), profil vers l'est.",
+        "feuille": "sprites/cheval_pl.png",
         "cadre": [
-          56,
-          44
+          74,
+          74
         ],
         "animations": {
           "idle": {
@@ -276,13 +280,13 @@
           },
           "marche": {
             "ligne": 1,
-            "frames": 8,
+            "frames": 9,
             "fps": 10
           },
           "fuite": {
             "ligne": 2,
-            "frames": 6,
-            "fps": 12
+            "frames": 9,
+            "fps": 14
           }
         }
       },
@@ -332,25 +336,26 @@
       "nom": "biche",
       "plan": "jeu",
       "sprite": {
-        "feuille": "sprites/biche.png",
+        "_doc": "Bête PixelLab (outils/pixellab/integrer_faune.py), profil vers l'est.",
+        "feuille": "sprites/biche_pl.png",
         "cadre": [
-          32,
-          24
+          44,
+          44
         ],
         "animations": {
           "idle": {
             "ligne": 0,
-            "frames": 4,
-            "fps": 3
+            "frames": 8,
+            "fps": 4
           },
           "marche": {
             "ligne": 1,
-            "frames": 8,
+            "frames": 9,
             "fps": 10
           },
           "fuite": {
             "ligne": 2,
-            "frames": 8,
+            "frames": 9,
             "fps": 14
           }
         }
@@ -401,25 +406,26 @@
       "nom": "cerf",
       "plan": "jeu",
       "sprite": {
-        "feuille": "sprites/cerf.png",
+        "_doc": "Bête PixelLab (outils/pixellab/integrer_faune.py), profil vers l'est.",
+        "feuille": "sprites/cerf_pl.png",
         "cadre": [
-          36,
-          32
+          52,
+          52
         ],
         "animations": {
           "idle": {
             "ligne": 0,
-            "frames": 4,
-            "fps": 3
+            "frames": 8,
+            "fps": 4
           },
           "marche": {
             "ligne": 1,
-            "frames": 8,
+            "frames": 9,
             "fps": 10
           },
           "fuite": {
             "ligne": 2,
-            "frames": 8,
+            "frames": 9,
             "fps": 14
           }
         }
@@ -470,10 +476,11 @@
       "nom": "gazelle",
       "plan": "jeu",
       "sprite": {
-        "feuille": "sprites/gazelle.png",
+        "_doc": "Bête PixelLab (outils/pixellab/integrer_faune.py), profil vers l'est.",
+        "feuille": "sprites/gazelle_pl.png",
         "cadre": [
-          40,
-          32
+          52,
+          52
         ],
         "animations": {
           "idle": {
@@ -483,13 +490,13 @@
           },
           "marche": {
             "ligne": 1,
-            "frames": 8,
+            "frames": 9,
             "fps": 10
           },
           "fuite": {
             "ligne": 2,
-            "frames": 6,
-            "fps": 12
+            "frames": 9,
+            "fps": 14
           }
         }
       },
@@ -539,10 +546,11 @@
       "nom": "sanglier",
       "plan": "jeu",
       "sprite": {
-        "feuille": "sprites/sanglier.png",
+        "_doc": "Bête PixelLab (outils/pixellab/integrer_faune.py), profil vers l'est.",
+        "feuille": "sprites/sanglier_pl.png",
         "cadre": [
-          40,
-          24
+          54,
+          54
         ],
         "animations": {
           "idle": {
@@ -552,13 +560,13 @@
           },
           "marche": {
             "ligne": 1,
-            "frames": 8,
+            "frames": 9,
             "fps": 10
           },
           "fuite": {
             "ligne": 2,
-            "frames": 6,
-            "fps": 12
+            "frames": 9,
+            "fps": 14
           }
         }
       },
@@ -608,25 +616,26 @@
       "nom": "marmotte",
       "plan": "jeu",
       "sprite": {
-        "feuille": "sprites/marmotte.png",
+        "_doc": "Bête PixelLab (outils/pixellab/integrer_faune.py), profil vers l'est.",
+        "feuille": "sprites/marmotte_pl.png",
         "cadre": [
-          22,
-          18
+          28,
+          28
         ],
         "animations": {
           "idle": {
             "ligne": 0,
-            "frames": 6,
+            "frames": 8,
             "fps": 4
           },
           "marche": {
             "ligne": 1,
-            "frames": 6,
+            "frames": 9,
             "fps": 10
           },
           "fuite": {
             "ligne": 2,
-            "frames": 6,
+            "frames": 9,
             "fps": 14
           }
         }
@@ -671,25 +680,26 @@
       "nom": "lièvre du désert",
       "plan": "jeu",
       "sprite": {
-        "feuille": "sprites/lievre_desert.png",
+        "_doc": "Bête PixelLab (outils/pixellab/integrer_faune.py), profil vers l'est.",
+        "feuille": "sprites/lievre_desert_pl.png",
         "cadre": [
-          22,
-          18
+          30,
+          30
         ],
         "animations": {
           "idle": {
             "ligne": 0,
-            "frames": 6,
+            "frames": 8,
             "fps": 4
           },
           "marche": {
             "ligne": 1,
-            "frames": 6,
+            "frames": 9,
             "fps": 10
           },
           "fuite": {
             "ligne": 2,
-            "frames": 6,
+            "frames": 9,
             "fps": 14
           }
         }
@@ -2379,25 +2389,26 @@
       "nom": "loup",
       "plan": "jeu",
       "sprite": {
-        "feuille": "sprites/loup.png",
+        "_doc": "Bête PixelLab (outils/pixellab/integrer_faune.py), profil vers l'est.",
+        "feuille": "sprites/loup_pl.png",
         "cadre": [
-          32,
-          20
+          42,
+          42
         ],
         "animations": {
           "idle": {
             "ligne": 0,
-            "frames": 4,
-            "fps": 3
+            "frames": 8,
+            "fps": 4
           },
           "marche": {
             "ligne": 1,
-            "frames": 8,
-            "fps": 12
+            "frames": 9,
+            "fps": 10
           },
           "fuite": {
             "ligne": 2,
-            "frames": 8,
+            "frames": 9,
             "fps": 14
           }
         }
@@ -2437,10 +2448,11 @@
       "nom": "ours des cavernes",
       "plan": "jeu",
       "sprite": {
-        "feuille": "sprites/ours.png",
+        "_doc": "Bête PixelLab (outils/pixellab/integrer_faune.py), profil vers l'est.",
+        "feuille": "sprites/ours_pl.png",
         "cadre": [
-          56,
-          36
+          76,
+          76
         ],
         "animations": {
           "idle": {
@@ -2450,13 +2462,13 @@
           },
           "marche": {
             "ligne": 1,
-            "frames": 8,
+            "frames": 9,
             "fps": 10
           },
           "fuite": {
             "ligne": 2,
-            "frames": 6,
-            "fps": 12
+            "frames": 9,
+            "fps": 14
           }
         }
       },
@@ -2495,10 +2507,11 @@
       "nom": "lion des cavernes",
       "plan": "jeu",
       "sprite": {
-        "feuille": "sprites/lion_cavernes.png",
+        "_doc": "Bête PixelLab (outils/pixellab/integrer_faune.py), profil vers l'est.",
+        "feuille": "sprites/lion_cavernes_pl.png",
         "cadre": [
-          64,
-          36
+          82,
+          82
         ],
         "animations": {
           "idle": {
@@ -2508,13 +2521,13 @@
           },
           "marche": {
             "ligne": 1,
-            "frames": 8,
+            "frames": 9,
             "fps": 10
           },
           "fuite": {
             "ligne": 2,
-            "frames": 6,
-            "fps": 12
+            "frames": 9,
+            "fps": 14
           }
         }
       },
@@ -2553,10 +2566,11 @@
       "nom": "hyène",
       "plan": "jeu",
       "sprite": {
-        "feuille": "sprites/hyene.png",
+        "_doc": "Bête PixelLab (outils/pixellab/integrer_faune.py), profil vers l'est.",
+        "feuille": "sprites/hyene_pl.png",
         "cadre": [
-          44,
-          32
+          62,
+          62
         ],
         "animations": {
           "idle": {
@@ -2566,13 +2580,13 @@
           },
           "marche": {
             "ligne": 1,
-            "frames": 8,
+            "frames": 9,
             "fps": 10
           },
           "fuite": {
             "ligne": 2,
-            "frames": 6,
-            "fps": 12
+            "frames": 9,
+            "fps": 14
           }
         }
       },
@@ -2701,10 +2715,11 @@
       "nom": "renne",
       "plan": "jeu",
       "sprite": {
-        "feuille": "sprites/renne.png",
+        "_doc": "Bête PixelLab (outils/pixellab/integrer_faune.py), profil vers l'est.",
+        "feuille": "sprites/renne_pl.png",
         "cadre": [
-          52,
-          48
+          70,
+          70
         ],
         "animations": {
           "idle": {
@@ -2714,13 +2729,13 @@
           },
           "marche": {
             "ligne": 1,
-            "frames": 8,
+            "frames": 9,
             "fps": 10
           },
           "fuite": {
             "ligne": 2,
-            "frames": 6,
-            "fps": 12
+            "frames": 9,
+            "fps": 14
           }
         }
       },
@@ -2770,10 +2785,11 @@
       "nom": "mammouth laineux",
       "plan": "jeu",
       "sprite": {
-        "feuille": "sprites/mammouth.png",
+        "_doc": "Bête PixelLab (outils/pixellab/integrer_faune.py), profil vers l'est.",
+        "feuille": "sprites/mammouth_pl.png",
         "cadre": [
-          96,
-          76
+          84,
+          84
         ],
         "animations": {
           "idle": {
@@ -2783,13 +2799,13 @@
           },
           "marche": {
             "ligne": 1,
-            "frames": 8,
+            "frames": 9,
             "fps": 10
           },
           "fuite": {
             "ligne": 2,
-            "frames": 6,
-            "fps": 12
+            "frames": 9,
+            "fps": 14
           }
         }
       },
@@ -2839,10 +2855,11 @@
       "nom": "buffle",
       "plan": "jeu",
       "sprite": {
-        "feuille": "sprites/buffle.png",
+        "_doc": "Bête PixelLab (outils/pixellab/integrer_faune.py), profil vers l'est.",
+        "feuille": "sprites/buffle_pl.png",
         "cadre": [
-          64,
-          44
+          84,
+          84
         ],
         "animations": {
           "idle": {
@@ -2852,13 +2869,13 @@
           },
           "marche": {
             "ligne": 1,
-            "frames": 8,
+            "frames": 9,
             "fps": 10
           },
           "fuite": {
             "ligne": 2,
-            "frames": 6,
-            "fps": 12
+            "frames": 9,
+            "fps": 14
           }
         }
       },
@@ -3582,6 +3599,7 @@
       "chasser": "lancer",
       "pecher": "pecher",
       "tailler": "tailler",
+      "batir": "batir",
       "boire": "boire",
       "recette": "tailler",
       "dormir": "dormir",
@@ -3592,6 +3610,7 @@
       "hutte_herbes": "dormir",
       "hutte_mammouth": "dormir",
       "_repli": {
+        "batir": "action",
         "lancer": "chasser"
       }
     },

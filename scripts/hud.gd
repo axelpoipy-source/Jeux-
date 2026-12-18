@@ -299,6 +299,11 @@ func _sur_maitrise(id: String) -> void:
 			celebrer(a["celebration"])
 			Etat.signaler("age_atteint")
 			Etat.signaler("age_atteint_" + str(a["id"]))
+			return
+	# un grand tournant à l'intérieur d'un âge (l'âge du fer dans l'Antiquité) : « celebration » du savoir
+	var t: Dictionary = Donnees.technologies_par_id.get(id, {})
+	if t.has("celebration"):
+		celebrer(t["celebration"])
 
 
 var _bandeau_age: PanelContainer
@@ -844,7 +849,22 @@ func basculer(nom: String) -> void:
 		_ouvrir(nom)
 
 
+## Touche « retour » d'Android (project.godot : quit_on_go_back=false) : elle ferme la fenêtre ouverte,
+## sinon ouvre les Réglages (tuile Quitter) au lieu de couper la partie d'un coup, comme Échap sur PC.
+func _notification(what: int) -> void:
+	if what != NOTIFICATION_WM_GO_BACK_REQUEST or partie == null:
+		return
+	if _anneau != null:
+		fermer_taches()
+	elif _panneau != null and _panneau_nom != "defaite":
+		fermer_panneau()
+	elif _panneau == null:
+		basculer("menu")
+
+
 func fermer_panneau() -> void:
+	if _panneau:
+		Sons.interface("fermer")
 	if _panneau and _panneau_nom == "sac":
 		_animer_fermeture_sac(_panneau)
 	elif _panneau:
@@ -858,6 +878,8 @@ func _ouvrir(nom: String, arg = null) -> void:
 	_habiller_theme(_theme)
 	if _panneau:
 		_panneau.queue_free()
+	if _panneau_nom == "":
+		Sons.interface("ouvrir")
 	_panneau_nom = nom
 	_panneau_arg = arg
 	_panneau = PanelContainer.new()

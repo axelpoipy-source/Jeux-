@@ -1,0 +1,428 @@
+extends Node
+## Sons et musique (autoload « Sons »). Tout est décrit dans data/sons.json : sons ponctuels,
+## gestes, pas, événements, boucles d'ambiance, cris d'animaux et musique ; les fichiers sont
+## fabriqués par outils/sons.py (synthèse maison, sans enregistrement extérieur).
+## Deux bus, « Musique » et « Bruits », réglés par les curseurs du panneau Réglages
+## (data/reglages.json, Etat.volume()). La variation (choix du fichier, hauteur, moments des cris
+## et de la musique) passe par un RNG à graine fixe : rien n'est tiré par randf() nu.
+
+const RACINE_AUDIO := "res://assets/audio/"
+const NB_VOIX := 10
+const NB_VOIX_2D := 16
+
+var partie: Node = null              # la partie en cours (partie_carte.gd s'y inscrit)
+var donnees: Dictionary = {}
+var _rng := RandomNumberGenerator.new()
+var _flux: Dictionary = {}            # chemin -> AudioStream
+var _voix: Array = []                 # AudioStreamPlayer (interface, musique ponctuelle)
+var _voix_2d: Array = []              # AudioStreamPlayer2D (sons placés dans le monde)
+var _ambiances: Dictionary = {}       # id -> {"joueur", "def", "niveau"}
+var _musique: AudioStreamPlayer
+var _prochaine_musique := 0.0
+var _prochain_cri := 0.0
+var _prochain_tonnerre := 0.0
+var _gestes: Dictionary = {}          # id d'instance -> {"noeud", "son", "intervalle", "attente"}
+var _pas: Dictionary = {}             # id d'instance -> distance parcourue depuis le dernier pas
+var _sondage := 0.0                   # prochaine mesure de l'eau et des feux autour du joueur
+var _mesures: Dictionary = {}         # id d'ambiance -> niveau voulu (0..1)
+var _baisse := 0.0                    # temps restant où la musique se fait discrète (gros bruit)
+var _baisse_db := 0.0                 # baisse actuelle de la musique, lissée
+
+
+func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	_rng.seed = hash("sons")
+	donnees = _lire("res://data/sons.json")
+	for nom in ["Musique", "Bruits"]:
+		if AudioServer.get_bus_index(nom) < 0:
+			AudioServer.add_bus()
+			var i := AudioServer.bus_count - 1
+			AudioServer.set_bus_name(i, nom)
+			AudioServer.set_bus_send(i, "Master")
+	_habiller_bus()
+	if Etat.has_method("appliquer_volumes"):
+		Etat.appliquer_volumes()
+	for k in NB_VOIX:
+		var v := AudioStreamPlayer.new()
+		add_child(v)
+		_voix.append(v)
+	for k in NB_VOIX_2D:
+		var v := AudioStreamPlayer2D.new()
+		v.max_distance = float(donnees.get("portee_px", 360))
+		v.attenuation = 1.2
+		add_child(v)
+		_voix_2d.append(v)
+	_musique = AudioStreamPlayer.new()
+	_musique.bus = "Musique"
+	add_child(_musique)
+	for a in donnees.get("ambiances", []):
+		var j := AudioStreamPlayer.new()
+		j.bus = "Bruits"
+		var flux := _charger(str(a.get("fichier", "")))
+		if flux is AudioStreamOggVorbis:
+			flux.loop = true
+		elif flux is AudioStreamWAV:
+			flux.loop_mode = AudioStreamWAV.LOOP_FORWARD
+		j.stream = flux
+		j.volume_db = -80.0
+		add_child(j)
+		_ambiances[a["id"]] = {"joueur": j, "def": a, "niveau": 0.0}
+	_prochaine_musique = float(donnees.get("musique", {}).get("premiere_apres_s", 25))
+	_prochain_cri = _tirer(donnees.get("cris", {}).get("intervalle_s", [15, 40]))
+	# un toc de peau sur chaque bouton de l'interface, où qu'il soit créé
+	get_tree().node_added.connect(_sur_noeud)
+	Etat.evenement.connect(_sur_evenement)
+	Etat.recette_decouverte.connect(func(_id): jingle("recette_decouverte"))
+	Etat.membre_arrive.connect(func(_id): if Etat.temps_jeu > 2.0: jingle("membre_arrive"))
+	Etat.membre_mort.connect(func(_id, _c): jingle("membre_mort"))
+	Technologies.technologie_maitrisee.connect(func(_id): if Etat.temps_jeu > 2.0: jingle("savoir_maitrise"))
+
+
+## Bruits fondus dans l'ambiance (data/sons.json « mixage ») : un peu d'écho de plein air et des
+## aigus adoucis, appliqués au bus entier pour que tous les bruits partagent le même espace.
+func _habiller_bus() -> void:
+	var b := AudioServer.get_bus_index("Bruits")
+	var m: Dictionary = donnees.get("mixage", {}).get("bruits", {})
+	if b < 0 or m.is_empty() or AudioServer.get_bus_effect_count(b) > 0:
+		return
+	var r := AudioEffectReverb.new()
+	r.room_size = float(m.get("reverb_piece", 0.35))
+	r.wet = float(m.get("reverb_humide", 0.1))
+	r.dry = 1.0
+	r.damping = float(m.get("reverb_amorti", 0.6))
+	AudioServer.add_bus_effect(b, r)
+	var f := AudioEffectLowPassFilter.new()
+	f.cutoff_hz = float(m.get("coupe_aigus_hz", 9000))
+	AudioServer.add_bus_effect(b, f)
+
+
+func _lire(chemin: String) -> Dictionary:
+	var f := FileAccess.open(chemin, FileAccess.READ)
+	if f == null:
+		return {}
+	var d = JSON.parse_string(f.get_as_text())
+	return d if d is Dictionary else {}
+
+
+func _charger(fichier: String) -> AudioStream:
+	if fichier == "":
+		return null
+	if not _flux.has(fichier):
+		var chemin := RACINE_AUDIO + fichier
+		_flux[fichier] = load(chemin) if ResourceLoader.exists(chemin) else null
+	return _flux[fichier]
+
+
+func _tirer(plage) -> float:
+	if plage is Array and plage.size() >= 2:
+		return _rng.randf_range(float(plage[0]), float(plage[1]))
+	return float(plage)
+
+
+## Joue le son id (data/sons.json « sons ») ; à la position pos dans le monde si elle est donnée,
+## sinon partout (interface). Renvoie le lecteur utilisé, ou null.
+func jouer(id: String, pos = null, volume_db := 0.0) -> Node:
+	var s: Dictionary = donnees.get("sons", {}).get(id, {})
+	var fichiers: Array = s.get("fichiers", [])
+	if fichiers.is_empty():
+		return null
+	var flux := _charger(str(fichiers[_rng.randi() % fichiers.size()]))
+	if flux == null:
+		return null
+	var j: Node = null
+	if pos is Vector2:
+		if _camera_centre().distance_to(pos) > float(donnees.get("portee_px", 360)):
+			return null
+		j = _libre(_voix_2d)
+		j.global_position = pos
+	else:
+		j = _libre(_voix)
+	j.stream = flux
+	j.bus = str(s.get("bus", "Bruits"))
+	j.volume_db = float(s.get("volume_db", 0.0)) + volume_db
+	var h: Array = s.get("hauteur", [1.0, 1.0])
+	j.pitch_scale = _tirer(h) if h.size() >= 2 else 1.0
+	j.play()
+	if id in donnees.get("mixage", {}).get("sons_qui_baissent_la_musique", []):
+		_baisse = float(donnees.get("mixage", {}).get("musique_baisse_s", 2.5))
+	return j
+
+
+func _libre(liste: Array) -> Node:
+	for j in liste:
+		if not j.playing:
+			return j
+	# toutes les voix sont prises : on reprend la plus ancienne
+	var j: Node = liste.pop_front()
+	liste.append(j)
+	return j
+
+
+func interface(geste: String) -> void:
+	var id: String = donnees.get("interface", {}).get(geste, "")
+	if id != "":
+		jouer(id)
+
+
+func jingle(cle: String) -> void:
+	var id: String = donnees.get("jingles", {}).get(cle, "")
+	if id != "" and Etat.en_cours:
+		jouer(id)
+
+
+func _sur_noeud(n: Node) -> void:
+	if n is BaseButton and not n.has_meta("sans_son"):
+		n.pressed.connect(func(): interface("clic"))
+
+
+func _sur_evenement(id: String) -> void:
+	var son: String = donnees.get("evenements", {}).get(id, "")
+	var h := _heros()
+	if son != "" and h:
+		jouer(son, h.global_position)
+
+
+# ------------------------------------------------------------------ gestes et pas
+## Un personnage commence un geste (animation anim) : son au début, puis à intervalles tant
+## qu'il est occupé (data/sons.json « gestes »).
+func geste(n: Node2D, anim: String) -> void:
+	var g: Dictionary = donnees.get("gestes", {}).get(anim, {})
+	if g.is_empty():
+		_gestes.erase(n.get_instance_id())
+		return
+	jouer(str(g["son"]), n.global_position)
+	var iv := float(g.get("intervalle_s", 0.0))
+	if iv > 0.0:
+		_gestes[n.get_instance_id()] = {"noeud": n, "son": str(g["son"]), "intervalle": iv, "attente": iv}
+	else:
+		_gestes.erase(n.get_instance_id())
+
+
+## Un personnage a avancé de distance px : un pas (ou un coup de pagaie) de temps en temps,
+## selon le sol sous lui.
+func pas(n: Node2D, distance: float, mode := "marche") -> void:
+	var p: Dictionary = donnees.get("pas", {})
+	if p.is_empty() or distance <= 0.0:
+		return
+	var k := n.get_instance_id()
+	var fait: float = _pas.get(k, 0.0) + distance
+	var cle: String = {"course": "course_distance_px", "ramer": "ramer_distance_px"}.get(mode, "distance_px")
+	var seuil := float(p.get(cle, 13))
+	if fait < seuil:
+		_pas[k] = fait
+		return
+	_pas[k] = fmod(fait, seuil)
+	var id := str(p.get("ramer", "")) if mode == "ramer" else _son_du_sol(n.global_position)
+	jouer(id, n.global_position, 0.0 if mode != "course" else 2.0)
+
+
+func _son_du_sol(pos: Vector2) -> String:
+	var p: Dictionary = donnees.get("pas", {})
+	var carte := _carte()
+	if carte == null:
+		return str(p.get("defaut", ""))
+	if carte.has_method("eau_a") and carte.eau_a(pos) != 0:
+		return str(p.get("eau", p.get("defaut", "")))
+	var b: String = carte.biome_a(pos) if carte.has_method("biome_a") else ""
+	return str(p.get("biomes", {}).get(b, p.get("defaut", "")))
+
+
+func _suivre_gestes(delta: float) -> void:
+	for k in _gestes.keys():
+		var g: Dictionary = _gestes[k]
+		var n = g["noeud"]
+		if not is_instance_valid(n) or not n.occupe():
+			_gestes.erase(k)
+			continue
+		g["attente"] -= delta
+		if g["attente"] <= 0.0:
+			g["attente"] += g["intervalle"]
+			jouer(g["son"], n.global_position)
+
+
+# ------------------------------------------------------------------ ambiance
+func _process(delta: float) -> void:
+	var en_jeu := partie != null and is_instance_valid(partie) and Etat.en_cours and _heros() != null
+	if en_jeu and not get_tree().paused:
+		_suivre_gestes(delta)
+	_sondage -= delta
+	if _sondage <= 0.0:
+		_sondage = 0.4
+		_mesurer(en_jeu)
+	var vitesse := delta / maxf(0.1, float(donnees.get("fondu_s", 1.5)))
+	for id in _ambiances:
+		var a: Dictionary = _ambiances[id]
+		var voulu: float = _mesures.get(id, 0.0)
+		a["niveau"] = move_toward(a["niveau"], voulu, vitesse)
+		var j: AudioStreamPlayer = a["joueur"]
+		if a["niveau"] > 0.005:
+			j.volume_db = float(a["def"].get("volume_db", 0.0)) + linear_to_db(a["niveau"])
+			if not j.playing and j.stream:
+				j.play(_rng.randf() * j.stream.get_length())
+		elif j.playing:
+			j.stop()
+	if en_jeu and not get_tree().paused:
+		_cris(delta)
+		_musique_de_fond(delta)
+	# la musique s'efface un instant derrière un gros bruit, puis revient doucement
+	_baisse = maxf(0.0, _baisse - delta)
+	var voulu_db := float(donnees.get("mixage", {}).get("musique_baisse_db", -6.0)) if _baisse > 0.0 else 0.0
+	_baisse_db = move_toward(_baisse_db, voulu_db, delta * (12.0 if voulu_db < _baisse_db else 3.0))
+	if _musique.playing:
+		_musique.volume_db = float(donnees.get("musique", {}).get("volume_db", -6)) + _baisse_db
+
+
+## Niveau voulu de chaque boucle d'ambiance, selon le lieu, l'heure et le temps qu'il fait.
+func _mesurer(en_jeu: bool) -> void:
+	_mesures.clear()
+	if not en_jeu:
+		return
+	var h := _heros()
+	var pos: Vector2 = h.global_position
+	var carte := _carte()
+	var biome: String = carte.biome_a(pos) if carte and carte.has_method("biome_a") else ""
+	var m: Dictionary = Etat.meteo(biome) if Etat.has_method("meteo") else {}
+	var meteo_id: String = m.get("id", "")
+	var force := float(m.get("force", 0.0))
+	for a in donnees.get("ambiances", []):
+		var v := 0.0
+		if biome in a.get("sauf_biomes", []) or meteo_id in a.get("sauf_meteo", []):
+			_mesures[a["id"]] = 0.0
+			continue
+		match str(a.get("regle", "")):
+			"vent":
+				var vent: Dictionary = m.get("vent", {})
+				v = float(a.get("minimum", 0.2)) + float(a.get("gain", 1.0)) * force \
+					* (float(vent.get("force", 0.0)) + 0.5 * float(vent.get("rafales", 0.0)))
+			"precipitation":
+				if m.get("precipitation", {}).get("type", "") == a.get("type", ""):
+					v = force
+			"objet":
+				v = _proximite_objet(pos, a.get("objets", []), float(a.get("portee_px", 140)))
+			"eau":
+				v = _proximite_eau(pos, a.get("eaux", []), float(a.get("portee_px", 120)))
+			"jour":
+				v = 0.0 if Etat.est_nuit() else 1.0
+			"nuit":
+				v = 1.0 if Etat.est_nuit() else 0.0
+		_mesures[a["id"]] = clampf(v, 0.0, 1.0)
+
+
+func _proximite_objet(pos: Vector2, ids: Array, portee: float) -> float:
+	var carte := _carte()
+	if carte == null or not carte.has_method("objet_id_proche"):
+		return 0.0
+	var meilleure := portee
+	for id in ids:
+		var o = carte.objet_id_proche(str(id), pos, portee)
+		if o and is_instance_valid(o):
+			meilleure = minf(meilleure, pos.distance_to(o.global_position))
+	return 1.0 - meilleure / portee
+
+
+## Distance à l'eau d'un des types voulus (codes de carte.eau_a), sondée sur quelques anneaux.
+func _proximite_eau(pos: Vector2, codes: Array, portee: float) -> float:
+	var carte := _carte()
+	if carte == null or not carte.has_method("eau_a"):
+		return 0.0
+	if int(carte.eau_a(pos)) in codes:
+		return 1.0
+	for r in [0.2, 0.4, 0.6, 0.8, 1.0]:
+		for k in 12:
+			var q: Vector2 = pos + Vector2.from_angle(TAU * k / 12.0) * portee * r
+			if int(carte.eau_a(q)) in codes:
+				return 1.0 - r + 0.2
+	return 0.0
+
+
+# ------------------------------------------------------------------ cris et tonnerre
+func _cris(delta: float) -> void:
+	var c: Dictionary = donnees.get("cris", {})
+	var h := _heros()
+	var pos: Vector2 = h.global_position
+	var carte := _carte()
+	# tonnerre pendant l'orage
+	var t: Dictionary = c.get("tonnerre", {})
+	var m: Dictionary = Etat.meteo() if Etat.has_method("meteo") else {}
+	if not t.is_empty() and m.get("id", "") in t.get("meteo", []) and float(m.get("force", 0.0)) > 0.5:
+		_prochain_tonnerre -= delta
+		if _prochain_tonnerre <= 0.0:
+			_prochain_tonnerre = _tirer(t.get("intervalle_s", [10, 25]))
+			jouer(str(t.get("son", "")))
+	_prochain_cri -= delta
+	if _prochain_cri > 0.0:
+		return
+	_prochain_cri = _tirer(c.get("intervalle_s", [15, 40]))
+	# une bête proche qui sait crier
+	var especes: Dictionary = c.get("especes", {})
+	var candidats := []
+	if carte and carte.has_method("_tous"):
+		var portee := float(donnees.get("portee_px", 360))
+		for o in carte._tous():
+			if is_instance_valid(o) and "def" in o and especes.has(o.def.get("id", "")) \
+					and pos.distance_to(o.global_position) < portee:
+				candidats.append(o)
+	if not candidats.is_empty() and _rng.randf() < 0.7:
+		var o: Node2D = candidats[_rng.randi() % candidats.size()]
+		jouer(str(especes[o.def["id"]]), o.global_position)
+		return
+	# sinon un cri lointain qui ne se montre pas : hibou ou loup la nuit, oiseau le jour
+	var biome: String = carte.biome_a(pos) if carte and carte.has_method("biome_a") else ""
+	var r: Dictionary = c.get("nuit" if Etat.est_nuit() else "jour", {})
+	if r.is_empty() or biome in r.get("sauf_biomes", []) or _rng.randf() > float(r.get("chance", 0.5)):
+		return
+	var sons: Array = r.get("sons", [])
+	if sons.is_empty():
+		return
+	var q := pos + Vector2.from_angle(_rng.randf() * TAU) * _tirer(r.get("distance_px", [100, 250]))
+	jouer(str(sons[_rng.randi() % sons.size()]), q)
+
+
+# ------------------------------------------------------------------ musique
+func _musique_de_fond(delta: float) -> void:
+	if _musique.playing:
+		return
+	_prochaine_musique -= delta
+	if _prochaine_musique > 0.0:
+		return
+	var m: Dictionary = donnees.get("musique", {})
+	var moment := "jour"
+	if Etat.est_nuit():
+		moment = "nuit"
+	elif Etat.heure() < float(m.get("aube_jusqua", 0.12)):
+		moment = "aube"
+	var pieces: Array = m.get("pieces", {}).get(moment, [])
+	if pieces.is_empty():
+		pieces = m.get("pieces", {}).get("jour", [])
+	if pieces.is_empty():
+		return
+	var flux := _charger(str(pieces[_rng.randi() % pieces.size()]))
+	if flux == null:
+		return
+	_musique.stream = flux
+	_musique.volume_db = float(m.get("volume_db", -8))
+	_musique.play()
+	_prochaine_musique = _tirer(m.get("silence_s", [80, 180]))
+
+
+# ------------------------------------------------------------------ utilitaires
+func _heros() -> Node2D:
+	if partie == null or not is_instance_valid(partie):
+		return null
+	var h = partie.get("humain")
+	return h if h is Node2D and is_instance_valid(h) else null
+
+
+func _carte() -> Node:
+	if partie == null or not is_instance_valid(partie):
+		return null
+	var c = partie.get("monde")
+	return c if c is Node and is_instance_valid(c) else null
+
+
+func _camera_centre() -> Vector2:
+	var cam := get_viewport().get_camera_2d()
+	if cam:
+		return cam.get_screen_center_position()
+	var h := _heros()
+	return h.global_position if h else Vector2.ZERO

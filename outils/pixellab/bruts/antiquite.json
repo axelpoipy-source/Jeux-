@@ -1,0 +1,74 @@
+{
+ "petits": {
+  "objet": "f0ab7e0d-4843-4f7b-b2af-4b1e83fe1a36",
+  "taille": 80,
+  "items": [
+   "solid wooden wheel made of three planks joined by battens, round hole in the center",
+   "solid wooden wheel, older, darker wood, cracked edge",
+   "small clay tablet with cuneiform wedge marks, beige baked clay",
+   "small rounded clay tablet with rows of wedge marks and a counting token",
+   "lump of red hematite iron ore, dark metallic grey with reddish streaks",
+   "two pieces of kidney shaped hematite iron ore, rusty red and steel grey",
+   "rough iron bloom, spongy dark grey metal lump with bits of slag",
+   "small bar of wrought iron, dark grey, hammered",
+   "iron axe with a wooden handle, dark grey forged blade",
+   "iron axe head with socket on a short wooden haft, dark metal",
+   "iron pick, dark forged pointed head on a wooden handle",
+   "iron mattock pick with a wooden handle, dark metal",
+   "heap of black glassy slag and broken clay moulds from a bronze foundry",
+   "small heap of dark slag lumps, broken crucible and charcoal",
+   "bronze age copper smelting furnace: low round clay furnace with a chimney mouth, reed blowpipes, small stone base",
+   "stack of three small bronze ingots, golden brown with green patina"
+  ],
+  "candidats": [
+   "87168b6b-642b-450a-b771-88383848d3b6",
+   "90835fae-aa90-48cd-9a02-97277dbcddff",
+   "4eaf3959-c210-4d05-a4e2-478be122c6f8",
+   "3f840b30-1e60-47d7-af72-f33fb1f26da9",
+   "fac412c6-746c-4254-adfa-12f08acab658",
+   "21f335a8-4576-4eef-b28c-a56f6601a04f",
+   "e70b39d4-9e5c-4d3d-808a-d06734ac6712",
+   "b870815d-7f97-4e52-90da-5c6114962f7e",
+   "84188f39-e99b-4c8e-8322-34a363109aac",
+   "3b99787b-91e1-4cd0-9cfb-2b1b02ccdd57",
+   "b5a60b1d-c025-4e70-b805-9dae2f6c5290",
+   "e0c9a42c-e0b7-4e93-bdab-ad68fdcf1ed9",
+   "4a59eabe-1747-4dfe-a6ba-3e130f0e4c2f",
+   "1ef82328-373f-4cac-addc-0845202c94de",
+   "6cef39f6-e4b2-47ad-9e3c-b86484229924",
+   "c2889bf9-6d49-4e9c-865a-9a3462f7c1c5"
+  ]
+ },
+ "caravane": {
+  "objet": "a0a48768-bf8b-4c41-bec1-29e2f72a4ea3",
+  "taille": 160,
+  "items": [
+   "bronze age tin merchants' caravan resting: a grey donkey carrying two woven baskets of dark tin ore, a bearded trader in a blue wool cloak standing beside it, clay jars and bundles of hides on the ground",
+   "bronze age travelling traders' camp: small linen awning on wooden poles, a donkey with saddle bags, copper ingots shaped like ox hides stacked on a reed mat, two sealed clay amphorae",
+   "bronze age pedlar with a laden donkey: leather packs, coiled rope, a bronze balance scale, baskets of black tin pebbles, a walking staff stuck in the ground",
+   "bronze age trading post: low counter of mud brick under a striped blue and undyed linen awning, bronze scales, stacked clay jars, folded hides, a row of small ingots"
+  ],
+  "candidats": [
+   "f39c80a2-2d75-4e57-b005-1cd0353cc6fa",
+   "00fbd903-f4af-422d-a928-4c742e0caf35",
+   "332eb979-b247-4f7e-9af4-a5719dc5bb84",
+   "ece02f81-df04-4977-9b86-8e8f80d5c095"
+  ]
+ },
+ "batiments": {
+  "objet": "8eecda77-e7dd-4da7-a79a-9c3905fff9d0",
+  "taille": 128,
+  "items": [
+   "bronze age ox cart with two solid wooden disc wheels made of three planks, empty wooden box, long draw pole",
+   "bronze age wooden cart with solid disc wheels loaded with split firewood logs, draw pole on the ground",
+   "short straight irrigation ditch dug in dark earth, muddy water flowing, low earth banks, a few reeds, a small wooden sluice board at one end",
+   "iron age clay bloomery furnace: a squat conical shaft of baked clay, a small arched opening at the base, leather bellows beside it, a heap of charcoal and reddish iron ore"
+  ],
+  "candidats": [
+   "50c3c5c6-d151-4dce-a2ad-6a05530a5ee4",
+   "e247d3cf-02e2-4485-9620-5d1abbb03a97",
+   "8f8e9db9-b6d1-4fb8-8f59-e21acf2097aa",
+   "0affe186-2875-4173-a880-6d86e2999286"
+  ]
+ }
+}
