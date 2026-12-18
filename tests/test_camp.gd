@@ -108,7 +108,12 @@ func _process(_delta: float) -> bool:
 				var h: Node2D = _partie.humain
 				for a in 16:
 					var q: Vector2 = h.position + Vector2(cos(a * 0.4), sin(a * 0.4)) * 160.0
-					if k.libre(q, 6.0):
+					# chemin dégagé tout du long : personne ne cherche de chemin (docs/dette.md)
+					var degage := true
+					for i in range(1, 17):
+						if not k.libre(h.position.lerp(q, i / 16.0), 8.0):
+							degage = false
+					if degage:
 						h.aller_vers(q)
 						break
 			if _n - _t > 400:
