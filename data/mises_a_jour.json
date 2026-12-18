@@ -2,6 +2,15 @@
   "note": "Notes de mises à jour montrées dans le petit onglet discret (rouleau de peau). La plus récente EN PREMIER. Une entrée par publication : id unique (date + lettre), date lisible, notes courtes pour un joueur (une phrase, sans jargon), chacune avec une icône (chemin sous assets/, 20x20 px fins conseillé). Marche à suivre : CLAUDE.md, section « Notes de mises à jour ».",
   "mises_a_jour": [
     {
+      "id": "2026-12-18s",
+      "date": "18 décembre, après-midi",
+      "notes": [
+        {"icone": "ui/ressources/herbes.png", "texte": "Le sol change sans cesse : herbe grasse, prairies fleuries, terre nue, mousse, litière de feuilles."},
+        {"icone": "ui/ressources/pierre.png", "texte": "Galets, éboulis, lichens, vase et roseaux couvrent les rives, la roche et la toundra par grandes taches."},
+        {"icone": "ui/ressources/baies.png", "texte": "Fleurs, cailloux, champignons, coquillages et feuilles mortes sont semés partout, jamais au même endroit."}
+      ]
+    },
+    {
       "id": "2026-12-18r",
       "date": "18 décembre, midi",
       "notes": [

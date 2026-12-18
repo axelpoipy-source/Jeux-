@@ -11,6 +11,11 @@ var heros: Node2D = null
 var effets: Node2D = null        # particules des actions (scripts/effets.gd, data/effets.json)
 var objets: Node2D                      # calque trié en profondeur (y)
 var _calques: Array = []                # un TileMapLayer par terrain
+var _sol: Array = []                    # tous les calques du sol : terrains, nappes, détails
+var _nappes: Array = []                 # [{calque, terrain (index), bruit, seuil}]
+var _details: TileMapLayer               # petits détails posés sur les cases pleines
+var _choix_details := {}
+var _periodes: Array = []               # période de la texture de chaque terrain                # index de terrain -> {densite, choix: [[source, colonne]]}
 var morceaux: Dictionary = {}           # Vector2i -> {"donnees", "noeuds": [], "solides": []}
 var etats: Dictionary = {}              # clé d'objet -> état sauvegardé (épuisé, usages…)
 var retires: Dictionary = {}            # clé d'objet -> true (objet disparu pour de bon)
@@ -31,16 +36,24 @@ func construire(graine: int) -> void:
 	gen = GenerateurCarte.new(graine)
 	case_u = gen.case_u
 	n = gen.n_morceau
+	var conf_nappes: Array = Donnees.carte.get("nappes", [])
 	for k in gen.terrains.size():
 		var t: Dictionary = gen.terrains[k]
-		var calque := TileMapLayer.new()
-		calque.tile_set = _jeu_de_tuiles(t["tuiles"])
-		# tuiles dessinées en résolution d'art (32 px) pour une case de 16 unités
-		calque.scale = Vector2.ONE / Donnees.ECHELLE_ART
-		calque.z_index = -10
-		calque.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-		add_child(calque)
-		_calques.append(calque)
+		_calques.append(_calque_sol(_jeu_de_tuiles(t["tuiles"])))
+		# les nappes de ce terrain (taches d'un autre sol) passent juste au-dessus de lui, sous
+		# les terrains plus hauts
+		for nd in conf_nappes:
+			if nd.get("sur", "") != t["id"]:
+				continue
+			var b := FastNoiseLite.new()
+			b.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH
+			b.seed = hash([graine, "nappe", nd["id"]]) & 0x7fffffff
+			b.frequency = float(nd.get("frequence", 0.01))
+			b.fractal_type = FastNoiseLite.FRACTAL_FBM
+			b.fractal_octaves = 2
+			_nappes.append({"calque": _calque_sol(_jeu_de_tuiles(nd["tuiles"])), "terrain": k,
+				"bruit": b, "seuil": float(nd.get("seuil", 0.3))})
+	_construire_details()
 	objets = Node2D.new()
 	objets.y_sort_enabled = true
 	add_child(objets)
@@ -55,18 +68,90 @@ func construire(graine: int) -> void:
 	_eau_salee = _objet_virtuel("eau_mer")
 
 
+## Un calque du sol, dessiné en résolution d'art (32 px) pour une case de 16 unités.
+func _calque_sol(ts: TileSet) -> TileMapLayer:
+	var calque := TileMapLayer.new()
+	calque.tile_set = ts
+	calque.scale = Vector2.ONE / Donnees.ECHELLE_ART
+	calque.z_index = -10
+	calque.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	add_child(calque)
+	_sol.append(calque)
+	return calque
+
+
+## Planche de 16 colonnes (masques de coins) x k*k lignes (texture périodique de k x k cases).
 func _jeu_de_tuiles(chemin: String) -> TileSet:
 	var ts := TileSet.new()
 	var t := int(case_u) * Donnees.ECHELLE_ART
 	ts.tile_size = Vector2i(t, t)
+	ts.add_source(_source(chemin, t), 0)
+	return ts
+
+
+func _source(chemin: String, t: int) -> TileSetAtlasSource:
 	var src := TileSetAtlasSource.new()
 	src.texture = load("res://assets/" + chemin)
 	src.texture_region_size = Vector2i(t, t)
-	for y in 16:
-		for x in 16:
+	for y in int(src.texture.get_height()) / t:
+		for x in int(src.texture.get_width()) / t:
 			src.create_tile(Vector2i(x, y))
-	ts.add_source(src, 0)
-	return ts
+	return src
+
+
+## Période de la texture d'une planche : k pour k x k lignes de variantes.
+func _periode(calque: TileMapLayer) -> int:
+	var src: TileSetAtlasSource = calque.tile_set.get_source(0)
+	return maxi(1, int(round(sqrt(src.get_atlas_grid_size().y))))
+
+
+## Détails du sol (data/carte/generation.json « details ») : chaque planche est une ligne de cases
+## de 32 px, de n'importe quelle longueur ; toutes les planches d'un terrain forment son choix.
+func _construire_details() -> void:
+	var ts := TileSet.new()
+	var t := int(case_u) * Donnees.ECHELLE_ART
+	ts.tile_size = Vector2i(t, t)
+	var conf: Dictionary = Donnees.carte.get("details", {})
+	var id_src := 0
+	for id in conf:
+		if not gen.index_terrain.has(id):
+			continue
+		var d: Dictionary = conf[id]
+		var choix: Array = []
+		for chemin in d.get("planches", []):
+			var src := _source(chemin, t)
+			ts.add_source(src, id_src)
+			for x in src.get_atlas_grid_size().x:
+				for y in src.get_atlas_grid_size().y:
+					choix.append([id_src, Vector2i(x, y)])
+			id_src += 1
+		if not choix.is_empty():
+			_choix_details[gen.index_terrain[id]] = {"densite": float(d.get("densite", 0.1)), "choix": choix}
+	_details = _calque_sol(ts)
+
+
+## Nappes du terrain t sur la case (gi, gj) : les coins couverts par t (ou par un terrain plus
+## haut, qui la recouvre) où le bruit lent de la nappe passe son seuil.
+func _poser_nappes(t: int, gi: int, gj: int, c: Array, sommets: Dictionary) -> void:
+	for k in _nappes.size():
+		var nd: Dictionary = _nappes[k]
+		if nd["terrain"] != t:
+			continue
+		var masque := 0
+		for b in 4:
+			if c[b] < t:
+				continue
+			var sv := Vector3i(gi + (b & 1), gj + (b >> 1), k)
+			if not sommets.has(sv):
+				sommets[sv] = nd["bruit"].get_noise_2d(sv.x * case_u, sv.y * case_u)
+			if sommets[sv] > nd["seuil"]:
+				masque |= 1 << b
+		if masque != 0:
+			var cq: TileMapLayer = nd["calque"]
+			if not nd.has("periode"):
+				nd["periode"] = _periode(cq)
+			var p: int = nd["periode"]
+			cq.set_cell(Vector2i(gi, gj), 0, Vector2i(masque, posmod(gi, p) + p * posmod(gj, p)))
 
 
 func _objet_virtuel(id: String) -> Node2D:
@@ -112,6 +197,10 @@ func _charger(m: Vector2i) -> void:
 	var d := gen.morceau(m.x, m.y)
 	var cote: int = d["cote"]
 	var ter: PackedByteArray = d["terrains"]
+	if _periodes.is_empty():
+		for cq in _calques:
+			_periodes.append(_periode(cq))
+	var sommets := {}       # valeurs des bruits de nappes aux sommets de ce morceau
 	for cj in n:
 		for ci in n:
 			var gi := m.x * n + ci
@@ -119,7 +208,6 @@ func _charger(m: Vector2i) -> void:
 			var k := (1 + cj) * cote + (1 + ci)
 			var c := [ter[k], ter[k + 1], ter[k + cote], ter[k + cote + 1]]
 			var bas: int = c.min()
-			var var_ := posmod(gi, 4) + 4 * posmod(gj, 4)
 			var faits := {}
 			for t in c:
 				if faits.has(t):
@@ -131,7 +219,17 @@ func _charger(m: Vector2i) -> void:
 					for b in 4:
 						if c[b] >= t:
 							masque |= 1 << b
-				_calques[t].set_cell(Vector2i(gi, gj), 0, Vector2i(masque, var_))
+				var p: int = _periodes[t]
+				_calques[t].set_cell(Vector2i(gi, gj), 0, Vector2i(masque, posmod(gi, p) + p * posmod(gj, p)))
+				_poser_nappes(t, gi, gj, c, sommets)
+			# un petit détail sur une part des cases pleines, tiré de la position et de la graine
+			var haut: int = c.max()
+			if bas == haut and _choix_details.has(haut):
+				var dd: Dictionary = _choix_details[haut]
+				var h := hash([gen.graine, gi, gj]) & 0x7fffffff
+				if float(h % 10000) / 10000.0 < dd["densite"]:
+					var ch: Array = dd["choix"][(h / 10000) % dd["choix"].size()]
+					_details.set_cell(Vector2i(gi, gj), ch[0], ch[1])
 	var noeuds: Array = []
 	var solides: Array = []
 	var troupeaux := {}
@@ -171,7 +269,7 @@ func _decharger(m: Vector2i) -> void:
 	for cj in n:
 		for ci in n:
 			var cell := Vector2i(m.x * n + ci, m.y * n + cj)
-			for c in _calques:
+			for c in _sol:
 				c.erase_cell(cell)
 	morceaux.erase(m)
 
@@ -189,7 +287,7 @@ func _creer(id: String, cle: String, pos: Vector2) -> Node2D:
 ## couleurs teinte le sol et tout ce qui pousse ou est bâti (pas les bêtes ni les humains).
 func brancher_cycle(c: Node) -> void:
 	cycle = c
-	for calque in _calques:
+	for calque in _sol:
 		calque.material = c.materiau_saison
 	for o in _tous():
 		if is_instance_valid(o) and o.has_method("maj_saison"):
