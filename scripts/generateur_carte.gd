@@ -40,6 +40,26 @@ func _b(nom: String, x: float, y: float) -> float:
 	return _bruits[nom].get_noise_2d(x, y)
 
 
+## Rangée de la planche de tuiles du terrain t pour la case (i, j). Par défaut, la case de la
+## texture périodique 4 x 4 (periodique). Terrain « variantes »: "wang" (sols PixelLab) : la rangée est
+## le code de Wang des quatre coins de la case (bit 1 haut gauche, 2 haut droit, 4 bas gauche, 8 bas
+## droit), chaque sommet tiré de la graine (part_wang de sommets « variés ») : les 16 tuiles se
+## raccordent toujours et le sol ne se répète jamais en motif.
+func variante_sol(t: int, i: int, j: int, periodique: int) -> int:
+	var d: Dictionary = terrains[t]
+	if d.get("variantes", "") != "wang":
+		return periodique
+	var seuil := int(float(d.get("part_wang", 0.5)) * 1000.0)
+	var code := 0
+	var k := 0
+	for dj in 2:
+		for di in 2:
+			if posmod(hash([graine, t, i + di, j + dj]), 1000) < seuil:
+				code |= 1 << k
+			k += 1
+	return code
+
+
 ## Biome et terrain « bruts » d'un sommet (sans les berges). Renvoie [rang du terrain, biome, eau].
 ## eau : "" (terre), "douce" (lac), "riviere" (petite rivière que l'on passe à gué), "fleuve"
 ## (grand fleuve, infranchissable à pied) ou "mer".

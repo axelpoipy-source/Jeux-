@@ -3097,10 +3097,11 @@
   ],
   "personnage": {
     "sprite": {
-      "feuille": "sprites/humain.png",
+      "_doc": "Héros PixelLab (outils/pixellab/integrer_heros.py) : feuille de profil (vers l'est, l'ouest en miroir), vues face et dos. Cadres de 80 px d'art (40 unités), pieds calés en bas.",
+      "feuille": "sprites/heros_pl.png",
       "cadre": [
-        32,
-        32
+        40,
+        40
       ],
       "animations": {
         "idle": {
@@ -3110,69 +3111,79 @@
         },
         "marche": {
           "ligne": 1,
-          "frames": 16,
-          "fps": 39,
+          "frames": 8,
+          "fps": 12,
           "pas_px": 23
         },
-        "action": {
+        "course": {
           "ligne": 2,
           "frames": 8,
+          "fps": 20,
+          "pas_px": 30
+        },
+        "action": {
+          "ligne": 3,
+          "frames": 9,
           "fps": 14
         },
         "cueillir": {
-          "ligne": 3,
-          "frames": 8,
+          "ligne": 4,
+          "frames": 9,
           "fps": 10
         },
         "cueillir_haut": {
-          "ligne": 4,
-          "frames": 8,
+          "ligne": 5,
+          "frames": 9,
           "fps": 10
         },
+        "frapper": {
+          "ligne": 6,
+          "frames": 9,
+          "fps": 12
+        },
         "abattre": {
-          "ligne": 5,
-          "frames": 8,
-          "fps": 10
+          "ligne": 6,
+          "frames": 9,
+          "fps": 12
         },
         "miner": {
           "ligne": 6,
-          "frames": 8,
-          "fps": 10
+          "frames": 9,
+          "fps": 12
         },
-        "chasser": {
-          "ligne": 7,
-          "frames": 8,
-          "fps": 10
+        "miner_percuteur": {
+          "ligne": 6,
+          "frames": 9,
+          "fps": 12
         },
-        "pecher": {
-          "ligne": 8,
-          "frames": 8,
-          "fps": 10
+        "miner_pic_pierre": {
+          "ligne": 6,
+          "frames": 9,
+          "fps": 12
+        },
+        "miner_pic_andouiller": {
+          "ligne": 6,
+          "frames": 9,
+          "fps": 12
         },
         "tailler": {
-          "ligne": 9,
-          "frames": 8,
-          "fps": 10
+          "ligne": 6,
+          "frames": 9,
+          "fps": 12
         },
         "boire": {
-          "ligne": 10,
-          "frames": 8,
-          "fps": 10
-        },
-        "course": {
-          "ligne": 11,
-          "frames": 7,
-          "fps": 32,
-          "pas_px": 23
+          "ligne": 7,
+          "frames": 9,
+          "fps": 9
         },
         "lancer": {
-          "ligne": 12,
-          "frames": 8,
-          "fps": 12,
+          "ligne": 8,
+          "frames": 9,
+          "fps": 14,
           "boucle": false,
           "projectile": {
             "note": "La lance part de la main à l'image « image » et vole vers la bête visée (scripts/humain.gd). Longueur et main en unités du monde, vitesse en unités par seconde.",
-            "image": 3,
+            "image": 5,
             "main": [
               8,
               -20
@@ -3189,77 +3200,72 @@
             }
           }
         },
-        "miner_percuteur": {
+        "chasser": {
+          "ligne": 8,
+          "frames": 9,
+          "fps": 14
+        },
+        "pecher": {
           "ligne": 9,
-          "frames": 8,
-          "fps": 10
-        },
-        "miner_pic_pierre": {
-          "ligne": 13,
-          "frames": 8,
-          "fps": 10
-        },
-        "miner_pic_andouiller": {
-          "ligne": 14,
-          "frames": 8,
+          "frames": 9,
           "fps": 10
         },
         "ramer": {
-          "ligne": 15,
-          "frames": 8,
+          "ligne": 10,
+          "frames": 9,
           "fps": 9
         },
         "ramer_repos": {
-          "ligne": 15,
+          "ligne": 10,
           "frames": 1,
           "fps": 1
         }
       },
       "directions": {
         "face": {
-          "feuille": "sprites/humain_face.png",
+          "feuille": "sprites/heros_pl_face.png",
           "animations": {
             "idle": {
               "ligne": 0,
-              "frames": 6,
-              "fps": 4
+              "frames": 8,
+              "fps": 6
             },
             "marche": {
               "ligne": 1,
               "frames": 8,
-              "fps": 16,
+              "fps": 12,
               "pas_px": 23
             },
             "course": {
               "ligne": 2,
               "frames": 8,
-              "fps": 30,
-              "pas_px": 26
+              "fps": 20,
+              "pas_px": 30
             },
             "action": {
               "ligne": 3,
-              "frames": 6,
-              "fps": 10
+              "frames": 9,
+              "fps": 14
             },
             "cueillir": {
               "ligne": 4,
-              "frames": 6,
+              "frames": 9,
               "fps": 10
             },
             "cueillir_haut": {
               "ligne": 5,
-              "frames": 6,
+              "frames": 9,
               "fps": 10
             },
             "frapper": {
               "ligne": 6,
-              "frames": 6,
-              "fps": 10
+              "frames": 9,
+              "fps": 12
             },
             "boire": {
               "ligne": 7,
-              "frames": 6,
-              "fps": 8
+              "frames": 9,
+              "fps": 9
             }
           },
           "equivalents": {
@@ -3275,49 +3281,49 @@
           }
         },
         "dos": {
-          "feuille": "sprites/humain_dos.png",
+          "feuille": "sprites/heros_pl_dos.png",
           "animations": {
             "idle": {
               "ligne": 0,
-              "frames": 6,
-              "fps": 4
+              "frames": 8,
+              "fps": 6
             },
             "marche": {
               "ligne": 1,
               "frames": 8,
-              "fps": 16,
+              "fps": 12,
               "pas_px": 23
             },
             "course": {
               "ligne": 2,
               "frames": 8,
-              "fps": 30,
-              "pas_px": 26
+              "fps": 20,
+              "pas_px": 30
             },
             "action": {
               "ligne": 3,
-              "frames": 6,
-              "fps": 10
+              "frames": 9,
+              "fps": 14
             },
             "cueillir": {
               "ligne": 4,
-              "frames": 6,
+              "frames": 9,
               "fps": 10
             },
             "cueillir_haut": {
               "ligne": 5,
-              "frames": 6,
+              "frames": 9,
               "fps": 10
             },
             "frapper": {
               "ligne": 6,
-              "frames": 6,
-              "fps": 10
+              "frames": 9,
+              "fps": 12
             },
             "boire": {
               "ligne": 7,
-              "frames": 6,
-              "fps": 8
+              "frames": 9,
+              "fps": 9
             }
           },
           "equivalents": {

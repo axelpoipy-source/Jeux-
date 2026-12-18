@@ -2,12 +2,35 @@
   "note": "Notes de mises à jour montrées dans le petit onglet discret (rouleau de peau). La plus récente EN PREMIER. Une entrée par publication : id unique (date + lettre), date lisible, notes courtes pour un joueur (une phrase, sans jargon), chacune avec une icône (chemin sous assets/, 20x20 px fins conseillé). Marche à suivre : CLAUDE.md, section « Notes de mises à jour ».",
   "mises_a_jour": [
     {
+      "id": "2026-12-18m",
+      "date": "18 décembre, début d'après-midi",
+      "notes": [
+        {
+          "icone": "ui/tribu.png",
+          "texte": "Ton personnage est redessiné, bien plus détaillé, avec de nouveaux gestes : marcher, courir, cueillir, boire, lancer."
+        },
+        {
+          "icone": "ui/ressources/herbes.png",
+          "texte": "Les sols sont redessinés et ne se répètent plus en motif : herbe, forêt, sable, berges, marais, roche, neige…"
+        }
+      ]
+    },
+    {
       "id": "2026-12-18j",
       "date": "18 décembre, midi",
       "notes": [
-        {"icone": "ui/tribu.png", "texte": "Ton personnage se montre de dos quand il monte et de face quand il descend, à la marche comme à la course."},
-        {"icone": "ui/ressources/bois.png", "texte": "Il se tourne vers ce qu'il touche : il abat, cueille ou boit de face ou de dos selon où se trouve l'objet."},
-        {"icone": "ui/icone_camp.png", "texte": "Les villageois, les enfants et les nomades ont aussi leurs vues de face et de dos, dans chaque tenue."}
+        {
+          "icone": "ui/tribu.png",
+          "texte": "Ton personnage se montre de dos quand il monte et de face quand il descend, à la marche comme à la course."
+        },
+        {
+          "icone": "ui/ressources/bois.png",
+          "texte": "Il se tourne vers ce qu'il touche : il abat, cueille ou boit de face ou de dos selon où se trouve l'objet."
+        },
+        {
+          "icone": "ui/icone_camp.png",
+          "texte": "Les villageois, les enfants et les nomades ont aussi leurs vues de face et de dos, dans chaque tenue."
+        }
       ]
     },
     {
@@ -32,9 +55,18 @@
       "id": "2026-12-18h",
       "date": "18 décembre, après-midi",
       "notes": [
-        {"icone": "ui/besoin_sommeil.png", "texte": "Nouvelle jauge de sommeil : une journée sans dormir et tu tombes de fatigue, puis ta santé s'use."},
-        {"icone": "ui/ressources/feuilles.png", "texte": "Avec 4 feuilles, étends un lit de feuilles et touche-le pour t'y allonger : la jauge se remplit."},
-        {"icone": "ui/icone_camp.png", "texte": "Les villageois fatigués vont dormir seuls, au lit le plus proche ou à même le sol."}
+        {
+          "icone": "ui/besoin_sommeil.png",
+          "texte": "Nouvelle jauge de sommeil : une journée sans dormir et tu tombes de fatigue, puis ta santé s'use."
+        },
+        {
+          "icone": "ui/ressources/feuilles.png",
+          "texte": "Avec 4 feuilles, étends un lit de feuilles et touche-le pour t'y allonger : la jauge se remplit."
+        },
+        {
+          "icone": "ui/icone_camp.png",
+          "texte": "Les villageois fatigués vont dormir seuls, au lit le plus proche ou à même le sol."
+        }
       ]
     },
     {
@@ -59,68 +91,146 @@
       "id": "2026-12-18f",
       "date": "18 décembre, après-midi",
       "notes": [
-        {"icone": "ui/ressources/mure.png", "texte": "Chaque buisson donne ses baies : mûres, framboises, myrtilles, cassis, airelles… une vingtaine en tout."},
-        {"icone": "ui/ressources/pomme.png", "texte": "Chaque arbre donne ses fruits : pommes, poires, prunes, figues, dattes, noisettes, châtaignes…"},
-        {"icone": "ui/ressources/orge_sauvage.png", "texte": "Céréales, lentilles, racines et légumes sauvages poussent chacun dans son paysage et à sa saison."},
-        {"icone": "ui/ressources/lentille.png", "texte": "Après l'agriculture, sème du blé, de l'orge, puis des lentilles et des pois."},
-        {"icone": "ui/ressources/melon_tsamma.png", "texte": "Varie les repas : ta tribu se porte mieux. Certains fruits désaltèrent, d'autres soignent."}
+        {
+          "icone": "ui/ressources/mure.png",
+          "texte": "Chaque buisson donne ses baies : mûres, framboises, myrtilles, cassis, airelles… une vingtaine en tout."
+        },
+        {
+          "icone": "ui/ressources/pomme.png",
+          "texte": "Chaque arbre donne ses fruits : pommes, poires, prunes, figues, dattes, noisettes, châtaignes…"
+        },
+        {
+          "icone": "ui/ressources/orge_sauvage.png",
+          "texte": "Céréales, lentilles, racines et légumes sauvages poussent chacun dans son paysage et à sa saison."
+        },
+        {
+          "icone": "ui/ressources/lentille.png",
+          "texte": "Après l'agriculture, sème du blé, de l'orge, puis des lentilles et des pois."
+        },
+        {
+          "icone": "ui/ressources/melon_tsamma.png",
+          "texte": "Varie les repas : ta tribu se porte mieux. Certains fruits désaltèrent, d'autres soignent."
+        }
       ]
     },
     {
       "id": "2026-12-18e",
       "date": "18 décembre, début d'après-midi",
       "notes": [
-        {"icone": "ui/ressources/percuteur.png", "texte": "Tous les rochers se cassent ; sans outil, l'icône du galet percuteur apparaît au-dessus."},
-        {"icone": "ui/ressources/pic_andouiller.png", "texte": "On frappe au galet tenu en main, puis au pic de pierre ou en bois de cerf : plus de pioche."},
-        {"icone": "ui/ressources/os.png", "texte": "Des carcasses de bêtes mortes gisent au sol : récupère leurs os, et le bois des cerfs."}
+        {
+          "icone": "ui/ressources/percuteur.png",
+          "texte": "Tous les rochers se cassent ; sans outil, l'icône du galet percuteur apparaît au-dessus."
+        },
+        {
+          "icone": "ui/ressources/pic_andouiller.png",
+          "texte": "On frappe au galet tenu en main, puis au pic de pierre ou en bois de cerf : plus de pioche."
+        },
+        {
+          "icone": "ui/ressources/os.png",
+          "texte": "Des carcasses de bêtes mortes gisent au sol : récupère leurs os, et le bois des cerfs."
+        }
       ]
     },
     {
       "id": "2026-12-18d",
       "date": "18 décembre, midi",
       "notes": [
-        {"icone": "ui/ressources/poisson_cru.png", "texte": "Des poissons nagent dans les rivières, les lacs et la mer : harponne-les depuis la berge."},
-        {"icone": "ui/ressources/ocre.png", "texte": "Des grottes s'ouvrent dans les collines et la montagne : explore-les, peins leurs parois."},
-        {"icone": "ui/ressources/radeau.png", "texte": "Jette un pont sur un grand fleuve, navigue en radeau sur les lacs, en pirogue sur la mer."},
-        {"icone": "ui/ressources/malachite.png", "texte": "La tribu honore ses morts sous un tumulus, et un filon de cuivre attend loin du départ."},
-        {"icone": "ui/ressources/os.png", "texte": "Les bêtes d'une harde ne broutent plus en même temps."}
+        {
+          "icone": "ui/ressources/poisson_cru.png",
+          "texte": "Des poissons nagent dans les rivières, les lacs et la mer : harponne-les depuis la berge."
+        },
+        {
+          "icone": "ui/ressources/ocre.png",
+          "texte": "Des grottes s'ouvrent dans les collines et la montagne : explore-les, peins leurs parois."
+        },
+        {
+          "icone": "ui/ressources/radeau.png",
+          "texte": "Jette un pont sur un grand fleuve, navigue en radeau sur les lacs, en pirogue sur la mer."
+        },
+        {
+          "icone": "ui/ressources/malachite.png",
+          "texte": "La tribu honore ses morts sous un tumulus, et un filon de cuivre attend loin du départ."
+        },
+        {
+          "icone": "ui/ressources/os.png",
+          "texte": "Les bêtes d'une harde ne broutent plus en même temps."
+        }
       ]
     },
     {
       "id": "2026-12-18c",
       "date": "18 décembre, midi",
       "notes": [
-        {"icone": "ui/icone_fabriquer.png", "texte": "Sur la peau de l'atelier, pile les bons matériaux : un « ? » si l'objet reste à découvrir, son icône sinon."}
+        {
+          "icone": "ui/icone_fabriquer.png",
+          "texte": "Sur la peau de l'atelier, pile les bons matériaux : un « ? » si l'objet reste à découvrir, son icône sinon."
+        }
       ]
     },
     {
       "id": "2026-12-18b",
       "date": "18 décembre, matin",
       "notes": [
-        {"icone": "ui/icone_camp.png", "texte": "Autour du feu de la tribu, bâtis des huttes et une vingtaine de bâtiments, chacun à son époque."},
-        {"icone": "ui/taches/diriger.png", "texte": "Confie une tâche à chaque villageois : il s'y met tout seul."},
-        {"icone": "ui/mises_a_jour/ordre.png", "texte": "On ne brûle plus les étapes : chaque savoir attend que l'époque d'avant soit à moitié maîtrisée."},
-        {"icone": "ui/ressources/pot.png", "texte": "Recettes remises dans l'ordre : le feu vient après le silex, la poterie après la vannerie."},
-        {"icone": "ui/mises_a_jour/genoux.png", "texte": "Dans une rivière à gué, on a de l'eau jusqu'aux genoux."}
+        {
+          "icone": "ui/icone_camp.png",
+          "texte": "Autour du feu de la tribu, bâtis des huttes et une vingtaine de bâtiments, chacun à son époque."
+        },
+        {
+          "icone": "ui/taches/diriger.png",
+          "texte": "Confie une tâche à chaque villageois : il s'y met tout seul."
+        },
+        {
+          "icone": "ui/mises_a_jour/ordre.png",
+          "texte": "On ne brûle plus les étapes : chaque savoir attend que l'époque d'avant soit à moitié maîtrisée."
+        },
+        {
+          "icone": "ui/ressources/pot.png",
+          "texte": "Recettes remises dans l'ordre : le feu vient après le silex, la poterie après la vannerie."
+        },
+        {
+          "icone": "ui/mises_a_jour/genoux.png",
+          "texte": "Dans une rivière à gué, on a de l'eau jusqu'aux genoux."
+        }
       ]
     },
     {
       "id": "2026-12-18a",
       "date": "18 décembre, aube",
       "notes": [
-        {"icone": "ui/mises_a_jour/manette.png", "texte": "Sur téléphone, une manette au pouce ; sur PC, Z Q S D."},
-        {"icone": "ui/mises_a_jour/harde.png", "texte": "Les bêtes de troupeau vivent en hardes groupées, chacune dans son paysage."},
-        {"icone": "ui/mises_a_jour/fleuve.png", "texte": "Les grands fleuves ne se traversent pas ; les petites rivières, si, à gué."},
-        {"icone": "ui/mises_a_jour/nomades.png", "texte": "De rares nomades errent : aborde-les, l'un d'eux peut rejoindre ta tribu."},
-        {"icone": "ui/icone_sac.png", "texte": "De rares campements abandonnés sont à fouiller."}
+        {
+          "icone": "ui/mises_a_jour/manette.png",
+          "texte": "Sur téléphone, une manette au pouce ; sur PC, Z Q S D."
+        },
+        {
+          "icone": "ui/mises_a_jour/harde.png",
+          "texte": "Les bêtes de troupeau vivent en hardes groupées, chacune dans son paysage."
+        },
+        {
+          "icone": "ui/mises_a_jour/fleuve.png",
+          "texte": "Les grands fleuves ne se traversent pas ; les petites rivières, si, à gué."
+        },
+        {
+          "icone": "ui/mises_a_jour/nomades.png",
+          "texte": "De rares nomades errent : aborde-les, l'un d'eux peut rejoindre ta tribu."
+        },
+        {
+          "icone": "ui/icone_sac.png",
+          "texte": "De rares campements abandonnés sont à fouiller."
+        }
       ]
     },
     {
       "id": "2026-12-17a",
       "date": "17 décembre, soir",
       "notes": [
-        {"icone": "ui/mises_a_jour/carte.png", "texte": "Le monde se voit maintenant de dessus : marche dans toutes les directions."},
-        {"icone": "ui/ressources/feuilles.png", "texte": "Mers, lacs, montagnes et neuf paysages, tous tirés de la graine du monde."}
+        {
+          "icone": "ui/mises_a_jour/carte.png",
+          "texte": "Le monde se voit maintenant de dessus : marche dans toutes les directions."
+        },
+        {
+          "icone": "ui/ressources/feuilles.png",
+          "texte": "Mers, lacs, montagnes et neuf paysages, tous tirés de la graine du monde."
+        }
       ]
     }
   ]

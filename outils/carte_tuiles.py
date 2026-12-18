@@ -258,11 +258,14 @@ TERRAINS = {
 }
 
 
-def tuile(terrain: str, m: int, var: int) -> np.ndarray:
+def tuile(terrain: str, m: int, var: int, tex=None) -> np.ndarray:
+    """Tuile du terrain pour le masque m et la variante var. tex : texture 32x32 imposée (tuile de
+    Wang PixelLab, outils/pixellab/sols_pixellab.py) au lieu de la case var de la texture périodique."""
     tex_f, tranche, arete, ecume = TERRAINS[terrain]
-    tex = _TEX[terrain]
-    vx, vy = var % 4, var // 4
-    tex = tex[vy * T:(vy + 1) * T, vx * T:(vx + 1) * T]
+    if tex is None:
+        tex = _TEX[terrain]
+        vx, vy = var % 4, var // 4
+        tex = tex[vy * T:(vy + 1) * T, vx * T:(vx + 1) * T]
     rng_m = np.random.default_rng(_graine(m, var % 4, "bord"))
     e = masque_etendu(m, rng_m)
     dedans = e[1:T + 1, 1:T + 1]
@@ -297,10 +300,14 @@ _TEX = {}
 
 
 def generer():
+    """Terrains encore procéduraux : ceux qui ont leur jeu de tuiles PixelLab
+    (outils/pixellab/sols/<terrain>.json) sont faits par outils/pixellab/sols_pixellab.py."""
     os.makedirs(SORTIE, exist_ok=True)
     for terrain, (tex_f, *_r) in TERRAINS.items():
         _TEX[terrain] = tex_f(np.random.default_rng(_graine(terrain, "texture")))
     for terrain in TERRAINS:
+        if os.path.exists(os.path.join(RACINE, "outils", "pixellab", "sols", terrain + ".json")):
+            continue
         planche = np.zeros((T * VARIANTES, T * 16, 4), np.uint8)
         for var in range(VARIANTES):
             for m in range(16):

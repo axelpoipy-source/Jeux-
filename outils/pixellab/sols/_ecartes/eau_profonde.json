@@ -1,0 +1,31 @@
+{
+ "tileset_id": "9bc3e0e0-7185-401e-9f12-918d865ff02f",
+ "mode": "standard",
+ "prompts": [
+  "deep dark blue-green water",
+  "deep water with slow darker swirls and small wave highlights"
+ ],
+ "metadata": {
+  "edge_types": [
+   "lower",
+   "upper"
+  ],
+  "terrain_prompts": {
+   "lower": "deep dark blue-green water with intricate micro-ripples and strong tonal variation in flat solid hues, no gradients or shadows",
+   "upper": "deep water featuring slow darker swirls and small wave highlights amidst dense fluid patterns, drawn in flat uniform tones without gradients"
+  },
+  "terrain_ids": {
+   "lower": "3c7bd4dd-54c1-4a47-a2a5-ce5db05fe633",
+   "upper": "c19492b6-454a-42d7-a6fa-7e406c44a161"
+  },
+  "transition_size": 0.0,
+  "view": "high top-down",
+  "generation_parameters": {
+   "tile_strength": 1.0,
+   "tileset_adherence": 100.0,
+   "text_guidance_scale": 8.0,
+   "tileset_adherence_freedom": 500
+  },
+  "created_at": "2026-12-18T12:32:48.766993+00:00"
+ }
+}

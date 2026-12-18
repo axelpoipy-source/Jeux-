@@ -120,7 +120,7 @@ func _charger(m: Vector2i) -> void:
 					for b in 4:
 						if c[b] >= t:
 							masque |= 1 << b
-				_calques[t].set_cell(Vector2i(gi, gj), 0, Vector2i(masque, var_))
+				_calques[t].set_cell(Vector2i(gi, gj), 0, Vector2i(masque, gen.variante_sol(t, gi, gj, var_)))
 	var noeuds: Array = []
 	var solides: Array = []
 	var troupeaux := {}

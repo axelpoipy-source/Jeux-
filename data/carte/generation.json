@@ -129,45 +129,63 @@
     {
       "id": "sable",
       "tuiles": "tiles/carte/sable.png",
-      "vitesse": 0.9
+      "vitesse": 0.9,
+      "variantes": "wang",
+      "part_wang": 0.5
     },
     {
       "id": "rive",
       "tuiles": "tiles/carte/rive.png",
-      "vitesse": 0.85
+      "vitesse": 0.85,
+      "variantes": "wang",
+      "part_wang": 0.5
     },
     {
       "id": "marais",
       "tuiles": "tiles/carte/marais.png",
-      "vitesse": 0.7
+      "vitesse": 0.7,
+      "variantes": "wang",
+      "part_wang": 0.5
     },
     {
       "id": "steppe",
-      "tuiles": "tiles/carte/steppe.png"
+      "tuiles": "tiles/carte/steppe.png",
+      "variantes": "wang",
+      "part_wang": 0.5
     },
     {
       "id": "herbe",
-      "tuiles": "tiles/carte/herbe.png"
+      "tuiles": "tiles/carte/herbe.png",
+      "variantes": "wang",
+      "part_wang": 0.5
     },
     {
       "id": "foret",
       "tuiles": "tiles/carte/foret.png",
-      "vitesse": 0.95
+      "vitesse": 0.95,
+      "variantes": "wang",
+      "part_wang": 0.5
     },
     {
       "id": "toundra",
       "tuiles": "tiles/carte/toundra.png",
-      "vitesse": 0.9
+      "vitesse": 0.9,
+      "variantes": "wang",
+      "part_wang": 0.5
     },
     {
       "id": "roche",
       "tuiles": "tiles/carte/roche.png",
-      "vitesse": 0.8
+      "vitesse": 0.8,
+      "variantes": "wang",
+      "part_wang": 0.5
     },
     {
       "id": "neige",
       "tuiles": "tiles/carte/neige.png",
-      "vitesse": 0.6
+      "vitesse": 0.6,
+      "variantes": "wang",
+      "part_wang": 0.5
     }
   ],
   "bruits": {
@@ -460,5 +478,6 @@
       }
     ]
   },
-  "note_cadence_animations": "Chaque animation (bête qui broute, plante qui bouge) part d'une image au hasard et joue à une vitesse tirée dans cet intervalle, pour qu'une harde ne bouge pas d'un même geste."
+  "note_cadence_animations": "Chaque animation (bête qui broute, plante qui bouge) part d'une image au hasard et joue à une vitesse tirée dans cet intervalle, pour qu'une harde ne bouge pas d'un même geste.",
+  "note_variantes": "Terrains « variantes »: \"wang\" : sol PixelLab (outils/pixellab/sols_pixellab.py), 16 tuiles de Wang mêlées selon la graine (part_wang = part des sommets « variés ») pour qu'aucune tuile ne se répète en motif (demande d'Axel du 18/12). Sinon, texture périodique 4 x 4 (outils/carte_tuiles.py)."
 }
