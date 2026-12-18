@@ -300,7 +300,8 @@
     },
     "toundra": {
       "planches": [
-        "tiles/carte/details/pl_toundra.png"
+        "tiles/carte/details/pl_toundra.png",
+        "tiles/carte/details/pl_roche.png"
       ],
       "densite": 0.16
     },

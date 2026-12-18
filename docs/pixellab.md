@@ -14,6 +14,7 @@ pour Retro Diffusion). Réserve gardée : **200 générations**. Dépenses ligne
 | Sol de Wang (16 tuiles raccordées) | `POST /v2/create-tileset` | 1 (standard) ; 15 (pro) |
 | Tuiles variées, kits de bâtiments | `POST /v2/create-tiles-pro` | 10 à 25 |
 | Objet de décor détouré | `POST /v2/map-objects`, `create-image-pixen` | ≈ 1 |
+| Lot d'objets de même style (16-42 px) | `POST /v2/create-1-direction-object` (64 candidats, puis `select-frames`, image par `/v2/objects/{id}/zip`) | 10 |
 | Retouche par une phrase | `POST /v2/edit-image-pixen` | 1 |
 | Effets animés (feu, fumée) | outil VFX | gratuit |
 | Cadres d'interface | `POST /v2/create-ui-asset` | 10 |
@@ -32,9 +33,18 @@ métallique même en demandant du silex.
   séparation effacé, couleurs accordées à la palette du terrain (appariement de clarté par variante), planche
   masques x codes de Wang. En jeu, `GenerateurCarte.variante_sol` tire les coins de chaque case de la graine :
   plus de motif répété.
+- Détails du sol : `details_demandes.py` (3 lots de 64 objets 24 px, un par groupe de terrains) puis
+  `details_pixellab.py` (planches `tiles/carte/details/pl_<terrain>.png`, déclarées dans
+  `data/carte/generation.json` « details » ; ce qui ressemble à une ressource ramassable est écarté).
+- Couleurs : `palette_pl.py` calcule la famille PixelLab (`data/palettes/prehistoire_pixellab.json`,
+  90 teintes tirées des dessins bruts, aucune proche de l'orange du feu) ; `quantifier()` ramène un dessin
+  aux couleurs permises et `declarer()` inscrit l'asset dans la liste de ceux qui peuvent l'employer
+  (vérifié par `tests/test_assets.gd`). Ajoutée le 18/12 après le retour d'Axel « plus de détail » : les 53
+  couleurs de l'âge seules aplatissaient le modelé (héros : 52 teintes réduites à 27).
 
 ## Lots
 
 | Lot | Contenu | Générations | État |
 | --- | --- | --- | --- |
 | 1 | Héros 8 directions + 11 animations ; sols de 9 terrains | 82 | avant/après envoyé à Axel le 18/12 |
+| 1 bis | Essai sol d'herbe pro sans palette (écarté) ; 192 petits détails du sol (153 gardés) ; famille de couleurs PixelLab | 45 | retour d'Axel « plus de détail » |
