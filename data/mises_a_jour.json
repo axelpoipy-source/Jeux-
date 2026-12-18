@@ -2,6 +2,15 @@
   "note": "Notes de mises à jour montrées dans le petit onglet discret (rouleau de peau). La plus récente EN PREMIER. Une entrée par publication : id unique (date + lettre), date lisible, notes courtes pour un joueur (une phrase, sans jargon), chacune avec une icône (chemin sous assets/, 20x20 px fins conseillé). Marche à suivre : CLAUDE.md, section « Notes de mises à jour ».",
   "mises_a_jour": [
     {
+      "id": "2026-12-18zf",
+      "date": "18 décembre, soir",
+      "notes": [
+        {"icone": "ui/ressources/silex.png", "texte": "La toute première recherche, la taille du silex, se lance dès ton premier silex ramassé."},
+        {"icone": "ui/ressources/feuilles.png", "texte": "Le lit de feuilles se fait dès le départ, avec 4 feuilles sèches : de quoi dormir dès la première nuit."},
+        {"icone": "ui/ressources/bois.png", "texte": "Un bouton grisé te dit maintenant ce qui manque, au lieu de rester muet."}
+      ]
+    },
+    {
       "id": "2026-12-18ze",
       "date": "18 décembre, soir",
       "notes": [

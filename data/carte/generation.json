@@ -945,7 +945,7 @@
       {"objet": "galets_3", "nombre": 1, "distance_px": [60, 180]},
       {"objet": "branches_sol", "nombre": 3, "distance_px": [40, 150]},
       {"objet": "souche_amadouvier", "nombre": 1, "distance_px": [60, 170], "ecart_px": 16},
-      {"objet": "feuilles_mortes", "nombre": 1, "distance_px": [40, 150]}
+      {"objet": "feuilles_mortes", "nombre": 2, "distance_px": [40, 150]}
     ]
   },
   "biomes": [
