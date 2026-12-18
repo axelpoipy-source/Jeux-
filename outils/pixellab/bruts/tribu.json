@@ -1,0 +1,416 @@
+{
+ "homme_": {
+  "perso": "566d85bb-6dd0-427f-b792-110a30ec1fdb",
+  "job": "513dd183-4889-44fe-8181-fccec9c60597",
+  "anims": {
+   "idle": [
+    "dd4be5fb-28db-4e56-b719-2f290e6fba55",
+    "b2f13ba6-f7c2-4387-85a0-0a139c571383",
+    "77ae550f-9d13-437e-870b-90ada94d683c"
+   ],
+   "marche": [
+    "8ccdf75b-a023-4dc8-8bfa-47cf25d9a9a7",
+    "bbd8186b-b8f2-4a56-9a1c-f4a8b578f68b",
+    "149d7658-6b54-48a3-a922-81c223e96649"
+   ],
+   "course": [
+    "56249c7e-c5f6-4c87-922c-9daf42c8a0ce",
+    "a87d2f09-ed61-4430-ac5c-1cc7536e7ff0",
+    "3900b505-5631-40ad-b991-9b2c12c220f9"
+   ],
+   "action": [
+    "fbafc3ad-3c53-4c01-b460-d3588dcc1bde",
+    "c3419745-8720-4035-994a-e5c488f19fac",
+    "c3ec0e8e-0a38-499f-be6f-2065ee5eb60f"
+   ],
+   "cueillir": [
+    "8b351aac-3daa-419a-8e1d-ca12cc4520dc",
+    "32459b30-080f-4b7d-be91-548814e547f1",
+    "2caec0ca-c940-4c1b-9947-b9668a1e690a"
+   ],
+   "cueillir_haut": [
+    "4fbba208-ebb4-405a-8ace-01ffa268c3c6",
+    "a5f8763f-7d23-4919-99e3-80ec11f311b4",
+    "e74a43a8-d6e9-4e4d-a892-19b6c4ad0305"
+   ],
+   "frapper": [
+    "118a8e81-fcb8-4e22-b92a-081903591da7",
+    "9cb1a5a2-c51d-4acd-ab06-c96e4acc5187",
+    "603df6ee-8299-493b-8cfe-94d11ac3f0bb"
+   ],
+   "boire": [
+    "6f1901f2-2f4b-4c4b-89c2-e80395067575",
+    "9d936070-a520-4603-891b-87c4370133c4",
+    "a90d63d2-1185-43fc-a230-ad3eb5090ef6"
+   ]
+  }
+ },
+ "femme_": {
+  "perso": "df8c35dc-3ab6-4c42-a89f-f4db3eb04c56",
+  "job": "e08eadc3-332c-4979-8662-fe00c837b838",
+  "anims": {
+   "idle": [
+    "36eda238-ff88-4baf-8427-a7718670a261",
+    "cd48b965-7c1c-4b55-9fa0-fdbdad30d13a",
+    "a114697c-5943-4151-a8a6-b97f695a325b"
+   ],
+   "marche": [
+    "9186209e-65b6-4dd0-999e-9f32ef94d1b4",
+    "e51119cd-1ebc-4eae-a3c8-0ad80c9cee28",
+    "168166fe-9adc-4e01-8464-83a837050e67"
+   ],
+   "course": [
+    "344ffb22-cea8-4a89-b03f-8e62d41dc4b5",
+    "7945d8a5-09b5-46ac-b9cb-95dec4f886e9",
+    "991f24db-b9d4-462d-8fea-f219b4d7e5fd"
+   ],
+   "action": [
+    "f9e3c259-df0e-411b-83cd-60382e9a5fa0",
+    "829ab7cc-9044-42ad-885a-5a9b398b76c5",
+    "169a80d3-f7b7-4e8c-9b30-6bc84acea15f"
+   ],
+   "cueillir": [
+    "63eb7fdb-1b5b-42a8-b91e-1fd7c9d9958f",
+    "4edd9076-3c61-4af6-812b-d9457dc5413e",
+    "ca2d1220-2f6d-49d3-87e3-1eca9dca5fe9"
+   ],
+   "cueillir_haut": [
+    "301e3306-71e0-4448-97cb-5c03ce7751f3",
+    "7268414a-19e1-4278-aeed-758e76211035",
+    "76bdc68b-c8dd-499a-be2c-9f5550d97499"
+   ],
+   "frapper": [
+    "be8ead77-4436-4e55-8873-3b9239cf83f8",
+    "8fe5aabd-2036-4346-813f-76dd98171246",
+    "ba748cab-843b-4e2b-bfb6-e0bbd546cb9c"
+   ],
+   "boire": [
+    "f518519a-a1d5-4078-b07f-c323f7704475",
+    "0e0d5c31-b611-4468-b304-4f5eb5a6b61e",
+    "c4f05ae6-f85e-4637-b815-06ffddc54353"
+   ]
+  }
+ },
+ "enfant_": {
+  "perso": "1ac40be2-443f-4214-a95d-1af19c252374",
+  "job": "a0ae49e3-f7a8-450b-bb6f-c6dd15abb05d",
+  "anims": {
+   "idle": [
+    "a4898900-c8b6-45b1-bf86-2813094e5a8f",
+    "1bb1b68b-6c9a-4e7b-9440-ee18c618a868",
+    "72b75552-1446-48a5-8dee-8de99261b9e9"
+   ],
+   "marche": [
+    "05c916a6-fffa-41c7-96ce-087151a94e36",
+    "680e99cc-a04b-4316-995e-68c1c7ad1110",
+    "07bddde9-63b1-48d3-9fd1-679d80354d25"
+   ],
+   "course": [
+    "c3b7289d-2310-4897-af0c-f95a7dfb5429",
+    "0ad63d3f-c53b-4c37-b401-dcb272eb43f3",
+    "a2076996-79d3-445a-9fd3-ea1d0c739221"
+   ],
+   "action": [
+    "4fbfebe7-393c-410d-ba07-cb9c5e5c1795",
+    "ce156b74-126c-41c6-a1d8-ee4148403d2d",
+    "d179f647-7307-4f65-9a6a-08747fdc3787"
+   ],
+   "cueillir": [
+    "75e0f539-dbe0-4923-aba8-236b7a0d56b1",
+    "d4d0e189-4987-416b-ab90-0564d6f104f1",
+    "6b1995c2-7640-4beb-b3d2-9316b680b8bb"
+   ],
+   "cueillir_haut": [
+    "8313a8cd-5db4-4eb7-9c29-818eaa49818c",
+    "9d42b415-f1e6-4696-bad0-c43876ec7399",
+    "de92d6c9-6b91-4f22-8fdc-6b5ed744b92a"
+   ],
+   "frapper": [
+    "ca2c7ed6-5508-4d67-a965-725632f8d60b",
+    "081aa90a-412a-421a-9862-3b69953997b3",
+    "290b8cd4-431b-435b-b7d0-e5a1716b7992"
+   ],
+   "boire": [
+    "555a4bed-d49f-485b-8050-3255fae06393",
+    "2e4a50f9-a85b-484b-98b2-d81757d70abc",
+    "29b6334b-068d-4963-bb7b-6a68eefaabe0"
+   ]
+  }
+ },
+ "homme_vetement_chaud": {
+  "perso": "daabe474-deb4-4ff1-ac47-d37e48c0e21b",
+  "job": "0f6e4c5d-893a-4c0e-9275-4ef116502687",
+  "anims": {
+   "idle": [
+    "44083672-1500-42df-9c27-7e164a35e199",
+    "05656ff3-6122-4f18-a41e-e9af70681df5",
+    "b51acd52-5446-452a-be2b-65b2f950deaf"
+   ],
+   "marche": [
+    "7e125b8b-485c-4511-8493-433e0af6802c",
+    "31d1e0ea-46be-40fe-84b4-ebf4c7245dfe",
+    "5b3f8993-19da-40e7-86b8-3021146d4236"
+   ],
+   "course": [
+    "61a0ea01-9538-44b0-bef0-6526e15d9b83",
+    "ad80cc29-68ef-4034-8db6-7286783317b0",
+    "ebdf4884-bbb6-4c98-aaab-522db18c52a8"
+   ],
+   "action": [
+    "69195897-9546-423b-a084-a192ab4e9764",
+    "1d714703-f3b7-4f93-8958-d68e7db75b15",
+    "037053d3-ce4a-4259-81b9-7d271e5f4924"
+   ],
+   "cueillir": [
+    "e6f6819b-ab2f-4589-a1b2-7435316a2f8a",
+    "10782f44-2415-43e3-8aa2-f8514e50a5ac",
+    "ca071770-3940-4334-888e-c41b75461660"
+   ],
+   "cueillir_haut": [
+    "03ff9bc1-8263-4b8d-bd8d-e285e17a000c",
+    "49375c0c-6197-4363-b354-0ab9b91e62dd",
+    "6a7223f8-05c8-4a2a-8fe5-a194fdcc68f6"
+   ],
+   "frapper": [
+    "ecde4af0-9fad-460b-a76c-b4389837303d",
+    "1b1ed442-0b24-40fb-a950-d479fad3d25b",
+    "fdd91de3-9e36-4e4d-ac00-b5a4b9a87246"
+   ],
+   "boire": [
+    "13e1cf74-e0df-46d9-a1f1-6fd64abf2157",
+    "e7c221c8-28b1-44a6-8bd0-42659a29b073",
+    "fd588261-b48a-43f8-802e-aa55e6f4a9f0"
+   ]
+  }
+ },
+ "homme_vetement_leger": {
+  "perso": "1954a333-5076-4699-b316-068ae32513b3",
+  "job": "c2d47559-1de7-4f55-b8b5-ed01a16ea896",
+  "anims": {
+   "idle": [
+    "46ca8356-ccda-473a-a593-9f60404db2f4",
+    "67c7080b-ea0a-44b9-9d3e-99c3a95808ef",
+    "39747ce9-c4b4-45a0-8f64-7efddd446880"
+   ],
+   "marche": [
+    "32d39ca1-dc2b-46d8-a426-3711a9982ab8",
+    "002673dc-38d8-44a8-9e51-028dafd947da",
+    "9d29b8f1-2741-4c0f-ae5c-2d944187a701"
+   ],
+   "course": [
+    "ab865d78-2db8-4e43-8d7c-4bbe06ff5e11",
+    "926e2272-882f-4830-8e0f-cd5cad63d36b",
+    "3c2a9781-034e-44d2-80c3-64df02a6a35b"
+   ],
+   "action": [
+    "afefe055-4fe5-41b3-92cc-183d77a7bf1f",
+    "044bf68b-0c69-44d8-9eef-e769eaf4dda4",
+    "854d11d6-7bd2-48ad-a7f7-1673b9efa041"
+   ],
+   "cueillir": [
+    "92e66f12-0fde-48b6-b96a-57fa243f3482",
+    "eef0ffdd-7dba-471e-95c5-03ad23566586",
+    "c7b5ff85-fd8a-4643-a8df-94c82ba00a05"
+   ],
+   "cueillir_haut": [
+    "d2955698-d372-4623-beed-f9d94c49993f",
+    "25baf6ae-2aca-44ad-96d8-800598510414",
+    "ecc0035b-0b62-4d14-b240-69b1fa0344b0"
+   ],
+   "frapper": [
+    "125520c1-6dfb-4462-a6c0-31a6d49a3c12",
+    "3b8a7c1e-41cc-4fb8-9810-f1f0144a4ccd",
+    "61414f0f-3ecc-4ac4-b0ff-53b4233b4a28"
+   ],
+   "boire": [
+    "8a6cbfdd-36d7-400d-bc33-0d7b502fcbc3",
+    "1c85a5a8-e161-49f7-8d08-1c2f3309fa60",
+    "f6f2a66c-2bbf-44bf-9098-ab126f970232"
+   ]
+  }
+ },
+ "femme_vetement_chaud": {
+  "perso": "144fbc0c-c2b7-4dc7-8602-cd628d319f39",
+  "job": "f0d94182-5822-4eb2-82a8-e278f331fb3f",
+  "anims": {
+   "idle": [
+    "9f2f2ad7-9bee-4ffc-8a8f-51f742d5cb29",
+    "9764e611-eb1d-4b82-af67-c1e490f24d8b",
+    "ef8d1275-b1a4-4513-b83f-e645d154f8ae"
+   ],
+   "marche": [
+    "ff8573f6-02ad-42e4-ae60-1ac205887e68",
+    "a3cec28b-4eb8-4718-92d8-4e2d37f8f720",
+    "27160c5e-3382-419f-894a-98ee94adb17b"
+   ],
+   "course": [
+    "bf989067-b62e-4730-b23c-90cfd34b4a3e",
+    "8a5d49e7-6f71-43ae-9214-a90db4f18686",
+    "0d14a740-ede8-4ddf-ba23-99ff43352661"
+   ],
+   "action": [
+    "ccc21858-973e-48f7-ad37-8fb75bba0c87",
+    "ee71cddf-1ae3-4223-b197-be5c7e672cda",
+    "ec8dee94-208a-44a9-95cc-eeb60735c0e3"
+   ],
+   "cueillir": [
+    "87ed5f81-755b-48b2-86f1-ac887065261a",
+    "3f5a2ad8-86ea-4149-a7d2-339194e22319",
+    "fc6b4404-ec40-48ab-9e82-adc4acec47d2"
+   ],
+   "cueillir_haut": [
+    "fb4f341f-e2bb-418b-899a-3e6d4619454b",
+    "0285cb86-0d42-4ef7-a287-a66e06cbb3ac",
+    "ee3f1099-8bbe-4c41-9277-b7dcfc9a5d05"
+   ],
+   "frapper": [
+    "ebf8dc41-bbdc-4ed6-815b-8b1e400b3d96",
+    "d4d36738-2426-4f49-ade9-8953e36f6ab0",
+    "9058c438-3b73-4628-98f6-4932e01b34dd"
+   ],
+   "boire": [
+    "500d26bf-8894-4d3c-a443-d4242cba4b7b",
+    "cbebd991-6788-46e7-9cf5-3096f018cc76",
+    "f0d7f26c-2dc8-4985-868e-cd2432610400"
+   ]
+  }
+ },
+ "femme_vetement_leger": {
+  "perso": "bc43ee1c-3937-4473-9781-86c6595d6de9",
+  "job": "cd06ded3-97c8-490a-b48d-464fdd4c0ad3",
+  "anims": {
+   "idle": [
+    "c4f0ead5-5715-4910-8d92-36302879d8c7",
+    "ccb8378d-e918-42a8-a9ff-c7b0a5530794",
+    "efaa471c-be76-4bda-ab8a-4cfaa2f67bff"
+   ],
+   "marche": [
+    "2f397440-5772-469e-8c6f-f1289380ae10",
+    "9afaff1c-7eff-4820-9272-427885b1ab6c",
+    "85119326-b6b2-4de5-a16b-34b1265cef82"
+   ],
+   "course": [
+    "d5920078-2370-49a4-aa65-d1fa47d6f2c7",
+    "6d032c7a-a94e-465e-a23c-0d9419272aa5",
+    "66182c75-24bf-4980-8036-efaaf35af7c2"
+   ],
+   "action": [
+    "a6ad3760-eeda-4ec4-b104-741d5d9053df",
+    "fb2275d6-e8b4-48b1-a7ec-2350fffb9a75",
+    "c762d9ea-91a2-458b-a588-6097bd48f089"
+   ],
+   "cueillir": [
+    "9d98a4b2-fd43-41bd-bfd9-ed1feea24cc9",
+    "491210b6-5296-4f23-aa41-86741c09df94",
+    "51160248-b0c6-4fa1-be4d-dcc637a26f6c"
+   ],
+   "cueillir_haut": [
+    "6d7a970f-a9cd-421a-a04e-b2636a9be1a9",
+    "fee8e4dd-616f-4887-91d1-80a38d613543",
+    "596cdcf6-e693-40c9-9fff-b5385305d092"
+   ],
+   "frapper": [
+    "820684fd-b43e-473d-af59-1e9ba250cb24",
+    "5d11d3f2-8609-441a-a989-c3dbb5a4ee92",
+    "2953860c-19cb-434f-a3ab-7edf6a5d3119"
+   ],
+   "boire": [
+    "7aa311e0-e35d-4d32-861e-4e1cd2c908ef",
+    "98a92470-2104-4fef-8039-424e62dac250",
+    "fd9cf08c-c08b-41f0-9eb9-bd2d16539e89"
+   ]
+  }
+ },
+ "enfant_vetement_chaud": {
+  "perso": "9c59086c-575e-4d49-93a5-6623fd366d21",
+  "job": "6bd3b1bf-97b8-46c7-a39d-275efb0a1294",
+  "anims": {
+   "idle": [
+    "6a5d712c-0edb-449f-a484-02daa3b77149",
+    "1e372278-1473-4e1a-8645-dfeb7c8871bd",
+    "ea3feeb7-1c4d-4c49-9543-c3c7de6aa300"
+   ],
+   "marche": [
+    "9594bdbb-ce36-424e-bfee-795b3537dfac",
+    "3f7fd2d7-97fb-40af-9623-55e905b3f0f8",
+    "bb8f3aff-f18c-4180-a79a-282b489516f6"
+   ],
+   "course": [
+    "91fad28e-2efa-4518-b283-9ca58a93dd49",
+    "25a73544-70c1-4cca-82db-db0dc462bb50",
+    "bed6a687-c620-473f-b441-461105f046ca"
+   ],
+   "action": [
+    "06da44c8-b84f-4115-961c-913d3e6649c4",
+    "310d2ef4-3fe9-42f1-9993-3fcd6bb3e861",
+    "d1e00cef-9755-4016-ab03-303b896c0f52"
+   ],
+   "cueillir": [
+    "b5f9aa3b-e6cb-43f0-9abd-0ac88fbb8f2b",
+    "19c4c9bd-02f9-4020-b842-7c793dd985f1",
+    "05bfeca7-53f9-4a3e-afdb-b2b253aa9688"
+   ],
+   "cueillir_haut": [
+    "83e5d4ff-8975-4080-bc1f-3ed0957b1c16",
+    "85439e91-6135-4639-9d36-2c3525db70a8",
+    "187b059a-e188-4825-9c5d-e64e8bd757e3"
+   ],
+   "frapper": [
+    "82c525d7-909c-4e48-989c-93b9dab70bc9",
+    "6dac734b-75a1-4b14-87d6-5f03238ae2a0",
+    "41206551-72f4-4764-9343-178326637e56"
+   ],
+   "boire": [
+    "75478a88-0793-45ef-8ab6-6174572c2776",
+    "08bd3941-e43e-4e19-a099-c4dcd79a1fc6",
+    "30e6641f-d5f9-4fc1-b2b1-7cb6e56d38a1"
+   ]
+  }
+ },
+ "enfant_vetement_leger": {
+  "perso": "bbab310b-c6a1-473e-874c-08306ef83b6f",
+  "job": "582de51c-9d43-4be9-b5d8-9b16c4618873",
+  "anims": {
+   "idle": [
+    "716212ea-f974-43b1-a5ea-f906f1384735",
+    "e4fa82ff-04ee-4281-912f-b3337e651d9a",
+    "cfb8147d-2220-48d5-b390-5b741fea89a1"
+   ],
+   "marche": [
+    "dba6f29e-2997-46ba-b1eb-72eee4852691",
+    "b3a86745-b6b7-4aa3-9589-c5b273c2e742",
+    "d9b4abf9-2cb5-44bf-8ae5-997c8a5aec36"
+   ],
+   "course": [
+    "c8aa6aa1-530c-4b8b-b338-6a4abfb28eac",
+    "6d0ecbc5-5e94-4f53-8f68-2317810bf721",
+    "89b6085c-5ecf-46e6-9d4a-76795c096dd1"
+   ],
+   "action": [
+    "f393bf77-f3aa-4b0f-8933-4554dec44ed5",
+    "88d7c825-d5e7-4fb1-af3a-2e286d93aeba",
+    "e8c78bb9-b02d-453d-8df4-421afb3a1e00"
+   ],
+   "cueillir": [
+    "da1d6381-1cfa-4e22-933a-2e88a5b469d2",
+    "abf152df-c4c4-458f-88dd-cbd21f7523aa",
+    "794b697c-299f-44de-8bb0-d2f89b68e7b9"
+   ],
+   "cueillir_haut": [
+    "9d9e7adb-a59b-4bd8-b357-fd2be6a463b0",
+    "7b08e11c-955e-4a7b-ac0c-bc07fe8d9d05",
+    "e97540d4-7c3e-4556-bd95-e87cfc2e38cc"
+   ],
+   "frapper": [
+    "09acb109-e5f7-4dac-ab33-b0b21633cd5b",
+    "cbbdc61a-149f-4764-a02d-f1ddfd13c7dc",
+    "b7e97738-62f5-4480-85f6-6b48a8f0d62b"
+   ],
+   "boire": [
+    "94f14080-4100-4724-aea3-746525949ff6",
+    "9a747907-5d50-4a37-b410-ff45a366641a",
+    "9c3f44cb-cdf2-45d9-8ea7-3458d41d2c63"
+   ]
+  }
+ }
+}

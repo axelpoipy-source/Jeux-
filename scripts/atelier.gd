@@ -120,17 +120,8 @@ func construire(h: Node, p: Node, s: Array, taille: Vector2) -> void:
 	actions.add_child(fermer)
 
 	# cadre de branches ligaturées autour de l'écran
-	var cadre := NinePatchRect.new()
-	cadre.texture = Donnees.texture("ui/atelier_cadre.png")
-	cadre.patch_margin_left = 12
-	cadre.patch_margin_right = 12
-	cadre.patch_margin_top = 12
-	cadre.patch_margin_bottom = 12
-	cadre.axis_stretch_horizontal = NinePatchRect.AXIS_STRETCH_MODE_TILE_FIT
-	cadre.axis_stretch_vertical = NinePatchRect.AXIS_STRETCH_MODE_TILE_FIT
-	cadre.draw_center = false
-	cadre.size = taille
-	cadre.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	# (cuit à la taille de l'écran : la répétition par la carte graphique zébrait l'écran des téléphones)
+	var cadre: TextureRect = hud.cadre_cuit("ui/atelier_cadre.png", 12 * Donnees.ECHELLE_ART, taille, false)
 	add_child(cadre)
 	maj()
 
@@ -285,6 +276,7 @@ func combiner() -> void:
 		return
 	var avant := pieces.duplicate(true)
 	var res: Dictionary = partie.combiner(compte(), true)
+	Sons.interface("reussi" if res["resultat"] in ["reussi", "lieu"] else "rate")
 	match res["resultat"]:
 		"reussi":
 			_fabriquer_sur_la_peau(res["recette"], avant)

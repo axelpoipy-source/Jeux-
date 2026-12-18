@@ -19,6 +19,7 @@ config/features=PackedStringArray("4.4", "GL Compatibility")
 Donnees="*res://scripts/donnees.gd"
 Etat="*res://scripts/etat_jeu.gd"
 Technologies="*res://scripts/technologies.gd"
+Sons="*res://scripts/sons.gd"
 
 [display]
 

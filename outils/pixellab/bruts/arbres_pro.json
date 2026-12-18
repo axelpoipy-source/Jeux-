@@ -1,0 +1,345 @@
+{
+ "chene_1": {
+  "objet": "f38e9a73-d491-4ca4-906a-d91096290a39",
+  "texte": "essai",
+  "taille": 256
+ },
+ "chene_2": {
+  "objet": "cb527a16-b93e-4745-ad34-fe8fe56057f3",
+  "texte": "large old oak tree, thick gnarled trunk with deep bark, broad rounded crown of small lobed leaves in clumps, old and large, with a broken dead branch, prehistoric wild nature, seen from a low 3/4 top-down angle like a top-down survival game, highly detailed pixel art, natural muted colors, detailed bark and foliage, no ground, no grass, no shadow, transparent background, no orange",
+  "taille": 256
+ },
+ "chene_3": {
+  "objet": "30a6ec9a-14de-46d9-b8ea-d26b5c81a67f",
+  "texte": "large old oak tree, thick gnarled trunk with deep bark, broad rounded crown of small lobed leaves in clumps, young and slimmer, lighter foliage, prehistoric wild nature, seen from a low 3/4 top-down angle like a top-down survival game, highly detailed pixel art, natural muted colors, detailed bark and foliage, no ground, no grass, no shadow, transparent background, no orange",
+  "taille": 256
+ },
+ "chene_4": {
+  "objet": "d2e64530-df55-4412-ade7-0ec5230fc2dc",
+  "texte": "large old oak tree, thick gnarled trunk with deep bark, broad rounded crown of small lobed leaves in clumps, leaning slightly, asymmetric crown, prehistoric wild nature, seen from a low 3/4 top-down angle like a top-down survival game, highly detailed pixel art, natural muted colors, detailed bark and foliage, no ground, no grass, no shadow, transparent background, no orange",
+  "taille": 256
+ },
+ "hetre_1": {
+  "objet": "e1edf6a1-a22b-43ba-b097-77ba104b2447",
+  "texte": "tall beech tree, smooth grey trunk, dense layered crown of light green leaves, prehistoric wild nature, seen from a low 3/4 top-down angle like a top-down survival game, highly detailed pixel art, natural muted colors, detailed bark and foliage, no ground, no grass, no shadow, transparent background, no orange",
+  "taille": 256
+ },
+ "hetre_2": {
+  "objet": "ab2f47f1-ec84-408b-9347-5f51ba8ab9cb",
+  "texte": "tall beech tree, smooth grey trunk, dense layered crown of light green leaves, old and large, with a broken dead branch, prehistoric wild nature, seen from a low 3/4 top-down angle like a top-down survival game, highly detailed pixel art, natural muted colors, detailed bark and foliage, no ground, no grass, no shadow, transparent background, no orange",
+  "taille": 256
+ },
+ "hetre_3": {
+  "objet": "d3a9521e-cabc-4da7-9ec9-6fc8e0c4f9ac",
+  "texte": "tall beech tree, smooth grey trunk, dense layered crown of light green leaves, young and slimmer, lighter foliage, prehistoric wild nature, seen from a low 3/4 top-down angle like a top-down survival game, highly detailed pixel art, natural muted colors, detailed bark and foliage, no ground, no grass, no shadow, transparent background, no orange",
+  "taille": 256
+ },
+ "frene_1": {
+  "objet": "580de71f-0c72-4a6f-8f3d-de2a0c53a820",
+  "texte": "ash tree, straight trunk with grey ridged bark, airy crown of feathery compound leaves, prehistoric wild nature, seen from a low 3/4 top-down angle like a top-down survival game, highly detailed pixel art, natural muted colors, detailed bark and foliage, no ground, no grass, no shadow, transparent background, no orange",
+  "taille": 256
+ },
+ "frene_2": {
+  "objet": "f66796ab-251d-4879-9349-37476bae1e26",
+  "texte": "ash tree, straight trunk with grey ridged bark, airy crown of feathery compound leaves, old and large, with a broken dead branch, prehistoric wild nature, seen from a low 3/4 top-down angle like a top-down survival game, highly detailed pixel art, natural muted colors, detailed bark and foliage, no ground, no grass, no shadow, transparent background, no orange",
+  "taille": 256
+ },
+ "frene_3": {
+  "objet": "aa221d01-5d77-4978-9446-db7ab7eb12dc",
+  "texte": "ash tree, straight trunk with grey ridged bark, airy crown of feathery compound leaves, young and slimmer, lighter foliage, prehistoric wild nature, seen from a low 3/4 top-down angle like a top-down survival game, highly detailed pixel art, natural muted colors, detailed bark and foliage, no ground, no grass, no shadow, transparent background, no orange",
+  "taille": 256
+ },
+ "bouleau_1": {
+  "objet": "371b41dd-0fbf-43c2-8947-20a1b6466487",
+  "texte": "slender silver birch tree, white bark with black marks, light drooping crown of small leaves, prehistoric wild nature, seen from a low 3/4 top-down angle like a top-down survival game, highly detailed pixel art, natural muted colors, detailed bark and foliage, no ground, no grass, no shadow, transparent background, no orange",
+  "taille": 256
+ },
+ "bouleau_2": {
+  "objet": "b79b0948-9b15-4320-95cb-4dca144f451b",
+  "texte": "slender silver birch tree, white bark with black marks, light drooping crown of small leaves, old and large, with a broken dead branch, prehistoric wild nature, seen from a low 3/4 top-down angle like a top-down survival game, highly detailed pixel art, natural muted colors, detailed bark and foliage, no ground, no grass, no shadow, transparent background, no orange",
+  "taille": 256
+ },
+ "bouleau_3": {
+  "objet": "edd90469-38d3-4363-8d25-d4a498c0bbbf",
+  "texte": "slender silver birch tree, white bark with black marks, light drooping crown of small leaves, young and slimmer, lighter foliage, prehistoric wild nature, seen from a low 3/4 top-down angle like a top-down survival game, highly detailed pixel art, natural muted colors, detailed bark and foliage, no ground, no grass, no shadow, transparent background, no orange",
+  "taille": 232
+ },
+ "saule_1": {
+  "objet": "5fe06b38-2ac0-41ec-b376-d800695c5b21",
+  "texte": "weeping willow tree, curved trunk, long hanging curtains of thin silvery green leaves, prehistoric wild nature, seen from a low 3/4 top-down angle like a top-down survival game, highly detailed pixel art, natural muted colors, detailed bark and foliage, no ground, no grass, no shadow, transparent background, no orange",
+  "taille": 248
+ },
+ "saule_2": {
+  "objet": "58095fdb-5cb0-4122-b469-c1d4f362a9a1",
+  "texte": "weeping willow tree, curved trunk, long hanging curtains of thin silvery green leaves, old and large, with a broken dead branch, prehistoric wild nature, seen from a low 3/4 top-down angle like a top-down survival game, highly detailed pixel art, natural muted colors, detailed bark and foliage, no ground, no grass, no shadow, transparent background, no orange",
+  "taille": 240
+ },
+ "saule_3": {
+  "objet": "d45052ae-7e40-4d0b-b47b-7c3296f3f923",
+  "texte": "weeping willow tree, curved trunk, long hanging curtains of thin silvery green leaves, young and slimmer, lighter foliage, prehistoric wild nature, seen from a low 3/4 top-down angle like a top-down survival game, highly detailed pixel art, natural muted colors, detailed bark and foliage, no ground, no grass, no shadow, transparent background, no orange",
+  "taille": 248
+ },
+ "peuplier_1": {
+  "objet": "6bd74dc8-518d-4e10-a3cc-28b6a25581a4",
+  "texte": "lombardy poplar, very tall narrow columnar tree, upright branches, small shimmering leaves, prehistoric wild nature, seen from a low 3/4 top-down angle like a top-down survival game, highly detailed pixel art, natural muted colors, detailed bark and foliage, no ground, no grass, no shadow, transparent background, no orange",
+  "taille": 256
+ },
+ "peuplier_2": {
+  "objet": "991c6005-b087-4ec2-9a1c-ff5af31d77a6",
+  "texte": "lombardy poplar, very tall narrow columnar tree, upright branches, small shimmering leaves, old and large, with a broken dead branch, prehistoric wild nature, seen from a low 3/4 top-down angle like a top-down survival game, highly detailed pixel art, natural muted colors, detailed bark and foliage, no ground, no grass, no shadow, transparent background, no orange",
+  "taille": 256
+ },
+ "peuplier_3": {
+  "objet": "1fe371be-922b-4e66-8d1f-e042dfdcdf81",
+  "texte": "lombardy poplar, very tall narrow columnar tree, upright branches, small shimmering leaves, young and slimmer, lighter foliage, prehistoric wild nature, seen from a low 3/4 top-down angle like a top-down survival game, highly detailed pixel art, natural muted colors, detailed bark and foliage, no ground, no grass, no shadow, transparent background, no orange",
+  "taille": 256
+ },
+ "pin_1": {
+  "objet": "7f92c291-979e-4e61-843f-308780087165",
+  "texte": "scots pine, tall trunk with reddish brown bark on top, flat clumps of blue-green needles, prehistoric wild nature, seen from a low 3/4 top-down angle like a top-down survival game, highly detailed pixel art, natural muted colors, detailed bark and foliage, no ground, no grass, no shadow, transparent background, no orange",
+  "taille": 256
+ },
+ "pin_2": {
+  "objet": "93070790-2d41-45b9-a488-3e8b64f45462",
+  "texte": "scots pine, tall trunk with reddish brown bark on top, flat clumps of blue-green needles, old and large, with a broken dead branch, prehistoric wild nature, seen from a low 3/4 top-down angle like a top-down survival game, highly detailed pixel art, natural muted colors, detailed bark and foliage, no ground, no grass, no shadow, transparent background, no orange",
+  "taille": 256
+ },
+ "pin_3": {
+  "objet": "067cb437-fd1e-4e80-9f82-df1ff7c7e0f4",
+  "texte": "scots pine, tall trunk with reddish brown bark on top, flat clumps of blue-green needles, young and slimmer, lighter foliage, prehistoric wild nature, seen from a low 3/4 top-down angle like a top-down survival game, highly detailed pixel art, natural muted colors, detailed bark and foliage, no ground, no grass, no shadow, transparent background, no orange",
+  "taille": 256
+ },
+ "sapin_1": {
+  "objet": "964e5352-21ba-4a64-9570-e202adef8f32",
+  "texte": "fir tree, dense conical dark green tree with layered drooping branches, prehistoric wild nature, seen from a low 3/4 top-down angle like a top-down survival game, highly detailed pixel art, natural muted colors, detailed bark and foliage, no ground, no grass, no shadow, transparent background, no orange",
+  "taille": 256
+ },
+ "sapin_2": {
+  "objet": "408b4a2f-ffd6-43af-a49c-eaab8fcb34e6",
+  "texte": "fir tree, dense conical dark green tree with layered drooping branches, old and large, with a broken dead branch, prehistoric wild nature, seen from a low 3/4 top-down angle like a top-down survival game, highly detailed pixel art, natural muted colors, detailed bark and foliage, no ground, no grass, no shadow, transparent background, no orange",
+  "taille": 256
+ },
+ "acacia_1": {
+  "objet": "8969a573-b590-4276-9046-601789c3b7c6",
+  "texte": "umbrella acacia tree of the savanna, twisted thin trunk, wide flat-topped crown, prehistoric wild nature, seen from a low 3/4 top-down angle like a top-down survival game, highly detailed pixel art, natural muted colors, detailed bark and foliage, no ground, no grass, no shadow, transparent background, no orange",
+  "taille": 256
+ },
+ "acacia_2": {
+  "objet": "a4ed766c-b3ef-4ce4-9929-bb85e1f02aa7",
+  "texte": "umbrella acacia tree of the savanna, twisted thin trunk, wide flat-topped crown, old and large, with a broken dead branch, prehistoric wild nature, seen from a low 3/4 top-down angle like a top-down survival game, highly detailed pixel art, natural muted colors, detailed bark and foliage, no ground, no grass, no shadow, transparent background, no orange",
+  "taille": 256
+ },
+ "acacia_3": {
+  "objet": "8dcc2d47-d186-4c93-b30f-a01ae0076960",
+  "texte": "umbrella acacia tree of the savanna, twisted thin trunk, wide flat-topped crown, young and slimmer, lighter foliage, prehistoric wild nature, seen from a low 3/4 top-down angle like a top-down survival game, highly detailed pixel art, natural muted colors, detailed bark and foliage, no ground, no grass, no shadow, transparent background, no orange",
+  "taille": 256
+ },
+ "palmier_1": {
+  "objet": "250f5bc7-3410-45a0-80e0-06531b611227",
+  "texte": "date palm tree, tall rough ringed trunk, crown of long arching fronds, prehistoric wild nature, seen from a low 3/4 top-down angle like a top-down survival game, highly detailed pixel art, natural muted colors, detailed bark and foliage, no ground, no grass, no shadow, transparent background, no orange",
+  "taille": 256
+ },
+ "palmier_3": {
+  "objet": "3239e53a-86de-4c7c-b0ff-1b823439b006",
+  "texte": "date palm tree, tall rough ringed trunk, crown of long arching fronds, young and slimmer, lighter foliage, prehistoric wild nature, seen from a low 3/4 top-down angle like a top-down survival game, highly detailed pixel art, natural muted colors, detailed bark and foliage, no ground, no grass, no shadow, transparent background, no orange",
+  "taille": 256
+ },
+ "arbre_mort_1": {
+  "objet": "ac63d29c-0855-4685-b447-f32f12672fa6",
+  "texte": "dead leafless tree, grey weathered wood, broken twisted branches, prehistoric wild nature, seen from a low 3/4 top-down angle like a top-down survival game, highly detailed pixel art, natural muted colors, detailed bark and foliage, no ground, no grass, no shadow, transparent background, no orange",
+  "taille": 232
+ },
+ "arbre_mort_2": {
+  "objet": "511326c6-16d7-43a6-ba85-31105c3ea421",
+  "texte": "dead leafless tree, grey weathered wood, broken twisted branches, old and large, with a broken dead branch, prehistoric wild nature, seen from a low 3/4 top-down angle like a top-down survival game, highly detailed pixel art, natural muted colors, detailed bark and foliage, no ground, no grass, no shadow, transparent background, no orange",
+  "taille": 232
+ },
+ "baobab_1": {
+  "objet": "5ac5c87a-234e-4da3-8e11-3bfb558219ce",
+  "texte": "baobab tree, enormous swollen bottle trunk, short root-like bare branches with few leaves, prehistoric wild nature, seen from a low 3/4 top-down angle like a top-down survival game, highly detailed pixel art, natural muted colors, detailed bark and foliage, no ground, no grass, no shadow, transparent background, no orange",
+  "taille": 256
+ },
+ "baobab_2": {
+  "objet": "52f05f5d-7bc2-4cf3-8668-6fd9e22b5f5a",
+  "texte": "baobab tree, enormous swollen bottle trunk, short root-like bare branches with few leaves, old and large, with a broken dead branch, prehistoric wild nature, seen from a low 3/4 top-down angle like a top-down survival game, highly detailed pixel art, natural muted colors, detailed bark and foliage, no ground, no grass, no shadow, transparent background, no orange",
+  "taille": 256
+ },
+ "dragonnier_1": {
+  "objet": "8dbf0e69-3e0e-4607-bab5-3d3ed06ac9d1",
+  "texte": "dragon blood tree, thick trunk splitting into many branches, dense umbrella crown of stiff leaves, prehistoric wild nature, seen from a low 3/4 top-down angle like a top-down survival game, highly detailed pixel art, natural muted colors, detailed bark and foliage, no ground, no grass, no shadow, transparent background, no orange",
+  "taille": 200
+ },
+ "dragonnier_2": {
+  "objet": "7b6135fa-1f25-489f-92ce-56d21af77e18",
+  "texte": "dragon blood tree, thick trunk splitting into many branches, dense umbrella crown of stiff leaves, old and large, with a broken dead branch, prehistoric wild nature, seen from a low 3/4 top-down angle like a top-down survival game, highly detailed pixel art, natural muted colors, detailed bark and foliage, no ground, no grass, no shadow, transparent background, no orange",
+  "taille": 200
+ },
+ "cedre_1": {
+  "objet": "3863e564-4d69-4bd9-853c-25119757f4cd",
+  "texte": "cedar of lebanon, massive trunk, wide horizontal flat tiers of dark blue-green needles, prehistoric wild nature, seen from a low 3/4 top-down angle like a top-down survival game, highly detailed pixel art, natural muted colors, detailed bark and foliage, no ground, no grass, no shadow, transparent background, no orange",
+  "taille": 256
+ },
+ "cedre_2": {
+  "objet": "f165e152-5039-4b77-9a99-0de70a1ba6c3",
+  "texte": "cedar of lebanon, massive trunk, wide horizontal flat tiers of dark blue-green needles, old and large, with a broken dead branch, prehistoric wild nature, seen from a low 3/4 top-down angle like a top-down survival game, highly detailed pixel art, natural muted colors, detailed bark and foliage, no ground, no grass, no shadow, transparent background, no orange",
+  "taille": 256
+ },
+ "meleze_1": {
+  "objet": "1fe306d5-7f83-4835-b5cd-ce133dac33bd",
+  "texte": "larch tree, slim conical tree with soft light green needle tufts, drooping branchlets, prehistoric wild nature, seen from a low 3/4 top-down angle like a top-down survival game, highly detailed pixel art, natural muted colors, detailed bark and foliage, no ground, no grass, no shadow, transparent background, no orange",
+  "taille": 256
+ },
+ "meleze_2": {
+  "objet": "0c322f02-be4e-4398-bcdb-3585441c8e92",
+  "texte": "larch tree, slim conical tree with soft light green needle tufts, drooping branchlets, old and large, with a broken dead branch, prehistoric wild nature, seen from a low 3/4 top-down angle like a top-down survival game, highly detailed pixel art, natural muted colors, detailed bark and foliage, no ground, no grass, no shadow, transparent background, no orange",
+  "taille": 256
+ },
+ "if_1": {
+  "objet": "c808aa5d-da08-40e8-9b2c-c6af2cbc6457",
+  "texte": "yew tree, short thick reddish fluted trunk, dense dark green rounded crown, prehistoric wild nature, seen from a low 3/4 top-down angle like a top-down survival game, highly detailed pixel art, natural muted colors, detailed bark and foliage, no ground, no grass, no shadow, transparent background, no orange",
+  "taille": 208
+ },
+ "if_2": {
+  "objet": "f999f1a7-8759-47da-8784-1d5b70bb1409",
+  "texte": "yew tree, short thick reddish fluted trunk, dense dark green rounded crown, old and large, with a broken dead branch, prehistoric wild nature, seen from a low 3/4 top-down angle like a top-down survival game, highly detailed pixel art, natural muted colors, detailed bark and foliage, no ground, no grass, no shadow, transparent background, no orange",
+  "taille": 208
+ },
+ "acacia_epineux_1": {
+  "objet": "fa9685fe-4d79-4523-86ec-32edf325c752",
+  "texte": "thorny savanna acacia bush tree, many crooked thin trunks, sparse small leaves, prehistoric wild nature, seen from a low 3/4 top-down angle like a top-down survival game, highly detailed pixel art, natural muted colors, detailed bark and foliage, no ground, no grass, no shadow, transparent background, no orange",
+  "taille": 192
+ },
+ "acacia_epineux_2": {
+  "objet": "bbcef4e3-b62d-4c16-8f01-c0bf4fef54aa",
+  "texte": "thorny savanna acacia bush tree, many crooked thin trunks, sparse small leaves, old and large, with a broken dead branch, prehistoric wild nature, seen from a low 3/4 top-down angle like a top-down survival game, highly detailed pixel art, natural muted colors, detailed bark and foliage, no ground, no grass, no shadow, transparent background, no orange",
+  "taille": 184
+ },
+ "kigelia_1": {
+  "objet": "a6888d44-9eda-41f9-ac4b-9c5a17fc8953",
+  "texte": "sausage tree, sturdy trunk, broad dense crown with hanging long grey fruits on cords, prehistoric wild nature, seen from a low 3/4 top-down angle like a top-down survival game, highly detailed pixel art, natural muted colors, detailed bark and foliage, no ground, no grass, no shadow, transparent background, no orange",
+  "taille": 240
+ },
+ "kigelia_2": {
+  "objet": "e6685678-d68c-40e9-8715-145691cf271d",
+  "texte": "sausage tree, sturdy trunk, broad dense crown with hanging long grey fruits on cords, old and large, with a broken dead branch, prehistoric wild nature, seen from a low 3/4 top-down angle like a top-down survival game, highly detailed pixel art, natural muted colors, detailed bark and foliage, no ground, no grass, no shadow, transparent background, no orange",
+  "taille": 224
+ },
+ "saule_tetard_1": {
+  "objet": "2f1abfc9-2d0d-465a-8181-41ba0a3f4f01",
+  "texte": "pollarded willow, short thick knobbly trunk with a bushy head of thin upright shoots, prehistoric wild nature, seen from a low 3/4 top-down angle like a top-down survival game, highly detailed pixel art, natural muted colors, detailed bark and foliage, no ground, no grass, no shadow, transparent background, no orange",
+  "taille": 184
+ },
+ "saule_tetard_2": {
+  "objet": "cb6a7c1b-9faf-4f04-a526-cb18232a45af",
+  "texte": "pollarded willow, short thick knobbly trunk with a bushy head of thin upright shoots, old and large, with a broken dead branch, prehistoric wild nature, seen from a low 3/4 top-down angle like a top-down survival game, highly detailed pixel art, natural muted colors, detailed bark and foliage, no ground, no grass, no shadow, transparent background, no orange",
+  "taille": 184
+ },
+ "cypres_chauve_1": {
+  "objet": "2268aa9f-1c35-4cb8-82a5-33f0542f5e47",
+  "texte": "bald cypress of the swamp, buttressed flared trunk base with knees, feathery green crown, prehistoric wild nature, seen from a low 3/4 top-down angle like a top-down survival game, highly detailed pixel art, natural muted colors, detailed bark and foliage, no ground, no grass, no shadow, transparent background, no orange",
+  "taille": 256
+ },
+ "cypres_chauve_2": {
+  "objet": "71aafada-4840-4c73-9e49-c95db1602164",
+  "texte": "bald cypress of the swamp, buttressed flared trunk base with knees, feathery green crown, old and large, with a broken dead branch, prehistoric wild nature, seen from a low 3/4 top-down angle like a top-down survival game, highly detailed pixel art, natural muted colors, detailed bark and foliage, no ground, no grass, no shadow, transparent background, no orange",
+  "taille": 256
+ },
+ "aulne_glutineux_1": {
+  "objet": "3de4c66b-9ac5-4ddf-8689-ac60b8851d6b",
+  "texte": "black alder tree, dark bark, oval crown of round dark green leaves and small cones, prehistoric wild nature, seen from a low 3/4 top-down angle like a top-down survival game, highly detailed pixel art, natural muted colors, detailed bark and foliage, no ground, no grass, no shadow, transparent background, no orange",
+  "taille": 256
+ },
+ "aulne_glutineux_2": {
+  "objet": "d0e5466b-0971-4c6a-9b4e-dd788ca79e99",
+  "texte": "black alder tree, dark bark, oval crown of round dark green leaves and small cones, old and large, with a broken dead branch, prehistoric wild nature, seen from a low 3/4 top-down angle like a top-down survival game, highly detailed pixel art, natural muted colors, detailed bark and foliage, no ground, no grass, no shadow, transparent background, no orange",
+  "taille": 256
+ },
+ "epicea_nain_1": {
+  "objet": "9d94208b-4878-429c-967f-697e80952153",
+  "texte": "small stunted tundra spruce, narrow, sparse dark needles, wind-bent, prehistoric wild nature, seen from a low 3/4 top-down angle like a top-down survival game, highly detailed pixel art, natural muted colors, detailed bark and foliage, no ground, no grass, no shadow, transparent background, no orange",
+  "taille": 128,
+  "candidats": [
+   "eead01d9-6b93-4baf-a3d6-06798a607458",
+   "81a5029f-2850-4a9c-b9c0-e95fd23361b2",
+   "6ce24752-a647-443d-acbe-764b1368e410",
+   "3c49f8f6-757d-40ac-8de3-d4be39dcd504"
+  ]
+ },
+ "epicea_nain_2": {
+  "objet": "454d8252-ddcb-445e-a4c3-6b38730138b6",
+  "texte": "small stunted tundra spruce, narrow, sparse dark needles, wind-bent, old and large, with a broken dead branch, prehistoric wild nature, seen from a low 3/4 top-down angle like a top-down survival game, highly detailed pixel art, natural muted colors, detailed bark and foliage, no ground, no grass, no shadow, transparent background, no orange",
+  "taille": 128,
+  "candidats": [
+   "8c595472-5396-4b38-9fff-6ef5affd87c6",
+   "539e4d28-c369-401f-9a56-157dd779a9ee",
+   "912dc337-44c7-4a56-b3a2-76ff095ee5cc",
+   "9aceae93-201f-4cab-ad9c-aec6d5e0ca18"
+  ]
+ },
+ "meleze_dahurie_1": {
+  "objet": "7c7ff6c7-9566-4bb8-977f-9664583bc6ad",
+  "texte": "dahurian larch of the taiga, thin trunk, sparse irregular tufts of needles, prehistoric wild nature, seen from a low 3/4 top-down angle like a top-down survival game, highly detailed pixel art, natural muted colors, detailed bark and foliage, no ground, no grass, no shadow, transparent background, no orange",
+  "taille": 208
+ },
+ "meleze_dahurie_2": {
+  "objet": "6b33a524-23aa-4b2d-9d2b-7e400891311a",
+  "texte": "dahurian larch of the taiga, thin trunk, sparse irregular tufts of needles, old and large, with a broken dead branch, prehistoric wild nature, seen from a low 3/4 top-down angle like a top-down survival game, highly detailed pixel art, natural muted colors, detailed bark and foliage, no ground, no grass, no shadow, transparent background, no orange",
+  "taille": 208
+ },
+ "bouleau_nain_1": {
+  "objet": "d9630c19-fe3d-4cc0-ae4b-ee321876c88e",
+  "texte": "dwarf birch shrub of the tundra, low spreading twiggy bush with tiny round leaves, prehistoric wild nature, seen from a low 3/4 top-down angle like a top-down survival game, highly detailed pixel art, natural muted colors, detailed bark and foliage, no ground, no grass, no shadow, transparent background, no orange",
+  "taille": 80,
+  "candidats": [
+   "d663587f-f83e-4b64-b441-896e0f4251fb",
+   "187d265c-dabb-42a9-97ba-d84e508b1c5b",
+   "dea7a938-f53a-424b-8425-61d51d809b65",
+   "d5344ec0-2e6b-4ca1-8415-74afe04aa17f",
+   "5edb670d-1b49-421c-b661-86bbaa18116f",
+   "67f8dc8a-31db-4ae1-958d-7dd4c5533e28",
+   "8d0d0277-c84f-4fa5-9627-d95423b50da9",
+   "bc03bc73-09ba-4b2e-a9dc-eccd2186a697",
+   "61016b2e-ef3b-4be2-a8b6-a42dd6dda3f2",
+   "2930711b-e801-4dff-a782-fd15fe739822",
+   "355dc2e9-106d-486f-99df-45b9c4f325d4",
+   "2d5537dd-0183-4841-afc8-e7c7586d60c3",
+   "5e7fac34-db9c-472c-8174-cea8beea4e60",
+   "964b3da3-ff90-4514-9ddb-e61aeefa6a14",
+   "c088b86d-5a6b-4107-b1bf-e5773d256efb",
+   "75bc27cc-87e5-416e-978c-deda2279a95d"
+  ]
+ },
+ "bouleau_nain_2": {
+  "objet": "f5c6bede-8f55-4e59-8db9-6c6607a94a20",
+  "texte": "dwarf birch shrub of the tundra, low spreading twiggy bush with tiny round leaves, old and large, with a broken dead branch, prehistoric wild nature, seen from a low 3/4 top-down angle like a top-down survival game, highly detailed pixel art, natural muted colors, detailed bark and foliage, no ground, no grass, no shadow, transparent background, no orange",
+  "taille": 64,
+  "candidats": [
+   "696a8233-e40d-433e-a1a6-cdabdfab071b",
+   "fc1e4a9b-8fa9-4753-b23d-9df1d6e0e8ea",
+   "b89d738b-300f-497f-b884-8a01e2b01803",
+   "3a84e306-76a9-4b1a-a8c8-679411bf8550",
+   "cbf0ee20-ba7c-4d3f-b9c6-984c157a25cb",
+   "ec1b002e-3d5f-4eaf-be49-b8cce9b06c33",
+   "fc656c98-58ef-4071-8dee-cd409001c198",
+   "08d4ff3e-9d07-42b2-baf5-e9348f3b5236",
+   "8a89ad45-7cac-4bb1-9867-2681fa45607e",
+   "f5ddfc8f-324d-401a-843a-a4a28588dd1e",
+   "4947e072-4d4b-44ce-b366-72d5fe3cdc74",
+   "0a339cfb-b0a9-455c-a1db-8a75c5575bd0",
+   "df2d008d-a0ab-48c3-bb12-56a54cd10ec2",
+   "1ed0e969-8e55-429d-9f90-effe20281fc1",
+   "8db9ed59-24bc-4496-b182-b2f2b57080c6",
+   "5d766897-dbfe-4f10-9634-8d2dd2d854fa"
+  ]
+ },
+ "sapin_3": {
+  "objet": "5c40821d-3491-4b8e-9b8b-7131bbd8e119",
+  "texte": "fir tree, dense conical dark green tree with layered drooping branches, young and slimmer, lighter foliage, prehistoric wild nature, seen from a low 3/4 top-down angle like a top-down survival game, highly detailed pixel art, natural muted colors, detailed bark and foliage, no ground, no grass, no shadow, transparent background, no orange",
+  "taille": 256
+ },
+ "palmier_2": {
+  "objet": "8fa2e862-ce96-4cc1-9809-4a54a12b94a7",
+  "texte": "date palm tree, tall rough ringed trunk, crown of long arching fronds, old and large, with a broken dead branch, prehistoric wild nature, seen from a low 3/4 top-down angle like a top-down survival game, highly detailed pixel art, natural muted colors, detailed bark and foliage, no ground, no grass, no shadow, transparent background, no orange",
+  "taille": 256
+ }
+}

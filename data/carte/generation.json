@@ -113,41 +113,224 @@
       }
     }
   },
+  "chargement_ms_par_image": 3.0,
+  "chargement_note": "Les morceaux qui entrent dans le rayon se posent par petits bouts : au plus chargement_ms_par_image millisecondes par image (sol par rangées, objets par lots), pour que la marche et la course restent fluides sur téléphone.",
+  "envol": {
+    "note": "Demande d'Axel (18/12) : les oiseaux s'envolent. Un oiseau craintif (comportement.craintif.envol) qui voit le personnage de trop près s'envole : il file à facteur_vitesse x sa vitesse de fuite en montant jusqu'à hauteur_max_px (au plus son plafond_px), pendant duree_s, puis disparaît cache_s secondes et revient se poser chez lui.",
+    "duree_s": 2.5,
+    "hauteur_max_px": 60,
+    "facteur_vitesse": 1.4
+  },
+  "decor_fige": {
+    "note": "Demande d'Axel (18/12, le jeu rame sur téléphone) : les arbres, buissons et plantes de ces catégories ne s'animent plus sur la carte (première image de leur animation). Le feu, l'eau, les bêtes et les humains restent animés.",
+    "categories": ["arbre", "fruitier", "baies", "buisson", "herbe", "fleur", "plante_desert", "plante_eau", "champignon", "grain", "legume"]
+  },
   "nappes_note": "Demande d'Axel (18/12) : aucune tuile de sol qui se répète des centaines de fois. Une nappe est une grande tache d'un autre sol dans un terrain (« sur ») : herbe grasse, prairie fleurie, terre nue, litière, mousse, aiguilles, herbe sèche, terre craquelée, galets, vase, lichen, éboulis, neige tassée, herbiers… Elle couvre les sommets du terrain où son bruit lent (frequence, en 1/unité) passe le seuil, avec les mêmes bords organiques que les terrains. Planches : outils/carte_tuiles.py (16 colonnes de masques x k*k lignes de variantes, k quelconque).",
   "nappes": [
-    {"id": "herbe_grasse_herbe", "sur": "herbe", "tuiles": "tiles/carte/nappes/herbe_grasse.png", "frequence": 0.0027, "seuil": 0.28},
-    {"id": "prairie_fleurie_herbe", "sur": "herbe", "tuiles": "tiles/carte/nappes/prairie_fleurie.png", "frequence": 0.0049, "seuil": 0.36},
-    {"id": "terre_nue_herbe", "sur": "herbe", "tuiles": "tiles/carte/nappes/terre_nue.png", "frequence": 0.0077, "seuil": 0.45},
-    {"id": "litiere_foret", "sur": "foret", "tuiles": "tiles/carte/nappes/litiere.png", "frequence": 0.0036, "seuil": 0.25},
-    {"id": "mousse_foret", "sur": "foret", "tuiles": "tiles/carte/nappes/mousse.png", "frequence": 0.0063, "seuil": 0.38},
-    {"id": "aiguilles_foret", "sur": "foret", "tuiles": "tiles/carte/nappes/aiguilles.png", "frequence": 0.0027, "seuil": 0.4},
-    {"id": "herbe_seche_steppe", "sur": "steppe", "tuiles": "tiles/carte/nappes/herbe_seche.png", "frequence": 0.0032, "seuil": 0.22},
-    {"id": "terre_craquelee_steppe", "sur": "steppe", "tuiles": "tiles/carte/nappes/terre_craquelee.png", "frequence": 0.0059, "seuil": 0.38},
-    {"id": "sable_mouille_sable", "sur": "sable", "tuiles": "tiles/carte/nappes/sable_mouille.png", "frequence": 0.0054, "seuil": 0.3},
-    {"id": "galets_sable", "sur": "sable", "tuiles": "tiles/carte/nappes/galets.png", "frequence": 0.0090, "seuil": 0.42},
-    {"id": "galets_rive", "sur": "rive", "tuiles": "tiles/carte/nappes/galets.png", "frequence": 0.0067, "seuil": 0.3},
-    {"id": "vase_rive", "sur": "rive", "tuiles": "tiles/carte/nappes/vase.png", "frequence": 0.0054, "seuil": 0.4},
-    {"id": "vase_marais", "sur": "marais", "tuiles": "tiles/carte/nappes/vase.png", "frequence": 0.0045, "seuil": 0.25},
-    {"id": "roseliere_marais", "sur": "marais", "tuiles": "tiles/carte/nappes/roseliere.png", "frequence": 0.0063, "seuil": 0.3},
-    {"id": "lichen_toundra", "sur": "toundra", "tuiles": "tiles/carte/nappes/lichen.png", "frequence": 0.0040, "seuil": 0.25},
-    {"id": "neige_tassee_toundra", "sur": "toundra", "tuiles": "tiles/carte/nappes/neige_tassee.png", "frequence": 0.0054, "seuil": 0.4},
-    {"id": "eboulis_roche", "sur": "roche", "tuiles": "tiles/carte/nappes/eboulis.png", "frequence": 0.0054, "seuil": 0.28},
-    {"id": "lichen_roche", "sur": "roche", "tuiles": "tiles/carte/nappes/lichen.png", "frequence": 0.0067, "seuil": 0.4},
-    {"id": "neige_tassee_neige", "sur": "neige", "tuiles": "tiles/carte/nappes/neige_tassee.png", "frequence": 0.0040, "seuil": 0.3},
-    {"id": "herbier_eau", "sur": "eau", "tuiles": "tiles/carte/nappes/herbier.png", "frequence": 0.0054, "seuil": 0.35}
+    {
+      "id": "herbe_grasse_herbe",
+      "sur": "herbe",
+      "tuiles": "tiles/carte/nappes/herbe_grasse.png",
+      "frequence": 0.0027,
+      "seuil": 0.28
+    },
+    {
+      "id": "prairie_fleurie_herbe",
+      "sur": "herbe",
+      "tuiles": "tiles/carte/nappes/prairie_fleurie.png",
+      "frequence": 0.0049,
+      "seuil": 0.36
+    },
+    {
+      "id": "terre_nue_herbe",
+      "sur": "herbe",
+      "tuiles": "tiles/carte/nappes/terre_nue.png",
+      "frequence": 0.0077,
+      "seuil": 0.45
+    },
+    {
+      "id": "litiere_foret",
+      "sur": "foret",
+      "tuiles": "tiles/carte/nappes/litiere.png",
+      "frequence": 0.0036,
+      "seuil": 0.25
+    },
+    {
+      "id": "mousse_foret",
+      "sur": "foret",
+      "tuiles": "tiles/carte/nappes/mousse.png",
+      "frequence": 0.0063,
+      "seuil": 0.38
+    },
+    {
+      "id": "aiguilles_foret",
+      "sur": "foret",
+      "tuiles": "tiles/carte/nappes/aiguilles.png",
+      "frequence": 0.0027,
+      "seuil": 0.4
+    },
+    {
+      "id": "herbe_seche_steppe",
+      "sur": "steppe",
+      "tuiles": "tiles/carte/nappes/herbe_seche.png",
+      "frequence": 0.0032,
+      "seuil": 0.22
+    },
+    {
+      "id": "terre_craquelee_steppe",
+      "sur": "steppe",
+      "tuiles": "tiles/carte/nappes/terre_craquelee.png",
+      "frequence": 0.0059,
+      "seuil": 0.38
+    },
+    {
+      "id": "sable_mouille_sable",
+      "sur": "sable",
+      "tuiles": "tiles/carte/nappes/sable_mouille.png",
+      "frequence": 0.0054,
+      "seuil": 0.3
+    },
+    {
+      "id": "galets_sable",
+      "sur": "sable",
+      "tuiles": "tiles/carte/nappes/galets.png",
+      "frequence": 0.009,
+      "seuil": 0.42
+    },
+    {
+      "id": "galets_rive",
+      "sur": "rive",
+      "tuiles": "tiles/carte/nappes/galets.png",
+      "frequence": 0.0067,
+      "seuil": 0.3
+    },
+    {
+      "id": "vase_rive",
+      "sur": "rive",
+      "tuiles": "tiles/carte/nappes/vase.png",
+      "frequence": 0.0054,
+      "seuil": 0.4
+    },
+    {
+      "id": "vase_marais",
+      "sur": "marais",
+      "tuiles": "tiles/carte/nappes/vase.png",
+      "frequence": 0.0045,
+      "seuil": 0.25
+    },
+    {
+      "id": "roseliere_marais",
+      "sur": "marais",
+      "tuiles": "tiles/carte/nappes/roseliere.png",
+      "frequence": 0.0063,
+      "seuil": 0.3
+    },
+    {
+      "id": "lichen_toundra",
+      "sur": "toundra",
+      "tuiles": "tiles/carte/nappes/lichen.png",
+      "frequence": 0.004,
+      "seuil": 0.25
+    },
+    {
+      "id": "neige_tassee_toundra",
+      "sur": "toundra",
+      "tuiles": "tiles/carte/nappes/neige_tassee.png",
+      "frequence": 0.0054,
+      "seuil": 0.4
+    },
+    {
+      "id": "eboulis_roche",
+      "sur": "roche",
+      "tuiles": "tiles/carte/nappes/eboulis.png",
+      "frequence": 0.0054,
+      "seuil": 0.28
+    },
+    {
+      "id": "lichen_roche",
+      "sur": "roche",
+      "tuiles": "tiles/carte/nappes/lichen.png",
+      "frequence": 0.0067,
+      "seuil": 0.4
+    },
+    {
+      "id": "neige_tassee_neige",
+      "sur": "neige",
+      "tuiles": "tiles/carte/nappes/neige_tassee.png",
+      "frequence": 0.004,
+      "seuil": 0.3
+    },
+    {
+      "id": "herbier_eau",
+      "sur": "eau",
+      "tuiles": "tiles/carte/nappes/herbier.png",
+      "frequence": 0.0054,
+      "seuil": 0.35
+    }
   ],
-  "details_note": "Petits détails posés sur une part (densite) des cases entièrement couvertes par un terrain : touffes, fleurs, cailloux, feuilles, coquillages, flaques, congères… choisis par un hachage de la position et de la graine. Chaque planche est une ligne (ou une grille) de cases de 32 px fins : on peut en ajouter autant qu'on veut, dessinées à la main ou ailleurs (Retro Diffusion…), sans toucher au code. Une case pleine et opaque remplace simplement le sol à cet endroit. Planches par défaut : outils/carte_details.py.",
+  "details_note": "Petits détails posés sur une part (densite) des cases entièrement couvertes par un terrain : touffes, fleurs, cailloux, feuilles, coquillages, flaques, congères… choisis par un hachage de la position et de la graine. Chaque planche est une ligne (ou une grille) de cases de 32 px fins : on peut en ajouter autant qu'on veut, dessinées à la main ou ailleurs (Retro Diffusion…), sans toucher au code. Une case pleine et opaque remplace simplement le sol à cet endroit. Planches par défaut : outils/carte_details.py ; planches dessinées par PixelLab (pl_<terrain>.png) : outils/pixellab/details_pixellab.py.",
   "details": {
-    "herbe": {"planches": ["tiles/carte/details/herbe.png"], "densite": 0.16},
-    "foret": {"planches": ["tiles/carte/details/foret.png"], "densite": 0.22},
-    "steppe": {"planches": ["tiles/carte/details/steppe.png"], "densite": 0.14},
-    "sable": {"planches": ["tiles/carte/details/sable.png"], "densite": 0.12},
-    "rive": {"planches": ["tiles/carte/details/rive.png"], "densite": 0.18},
-    "marais": {"planches": ["tiles/carte/details/marais.png"], "densite": 0.2},
-    "toundra": {"planches": ["tiles/carte/details/toundra.png"], "densite": 0.16},
-    "roche": {"planches": ["tiles/carte/details/roche.png"], "densite": 0.18},
-    "neige": {"planches": ["tiles/carte/details/neige.png"], "densite": 0.1},
-    "eau": {"planches": ["tiles/carte/details/eau.png"], "densite": 0.05}
+    "herbe": {
+      "planches": [
+        "tiles/carte/details/pl_herbe.png"
+      ],
+      "densite": 0.16
+    },
+    "foret": {
+      "planches": [
+        "tiles/carte/details/pl_foret.png"
+      ],
+      "densite": 0.22
+    },
+    "steppe": {
+      "planches": [
+        "tiles/carte/details/pl_steppe.png"
+      ],
+      "densite": 0.14
+    },
+    "sable": {
+      "planches": [
+        "tiles/carte/details/pl_sable.png"
+      ],
+      "densite": 0.18
+    },
+    "rive": {
+      "planches": [
+        "tiles/carte/details/pl_rive.png"
+      ],
+      "densite": 0.18
+    },
+    "marais": {
+      "planches": [
+        "tiles/carte/details/pl_marais.png"
+      ],
+      "densite": 0.2
+    },
+    "toundra": {
+      "planches": [
+        "tiles/carte/details/pl_toundra.png",
+        "tiles/carte/details/pl_roche.png"
+      ],
+      "densite": 0.16
+    },
+    "roche": {
+      "planches": [
+        "tiles/carte/details/pl_roche.png"
+      ],
+      "densite": 0.18
+    },
+    "neige": {
+      "planches": [
+        "tiles/carte/details/pl_neige.png"
+      ],
+      "densite": 0.1
+    },
+    "eau": {
+      "planches": [
+        "tiles/carte/details/eau.png"
+      ],
+      "densite": 0.05
+    }
   },
   "terrains": [
     {
@@ -165,45 +348,63 @@
     {
       "id": "sable",
       "tuiles": "tiles/carte/sable.png",
-      "vitesse": 0.9
+      "vitesse": 0.9,
+      "variantes": "wang",
+      "part_wang": 0.5
     },
     {
       "id": "rive",
       "tuiles": "tiles/carte/rive.png",
-      "vitesse": 0.85
+      "vitesse": 0.85,
+      "variantes": "wang",
+      "part_wang": 0.5
     },
     {
       "id": "marais",
       "tuiles": "tiles/carte/marais.png",
-      "vitesse": 0.7
+      "vitesse": 0.7,
+      "variantes": "wang",
+      "part_wang": 0.5
     },
     {
       "id": "steppe",
-      "tuiles": "tiles/carte/steppe.png"
+      "tuiles": "tiles/carte/steppe.png",
+      "variantes": "wang",
+      "part_wang": 0.5
     },
     {
       "id": "herbe",
-      "tuiles": "tiles/carte/herbe.png"
+      "tuiles": "tiles/carte/herbe.png",
+      "variantes": "wang",
+      "part_wang": 0.5
     },
     {
       "id": "foret",
       "tuiles": "tiles/carte/foret.png",
-      "vitesse": 0.95
+      "vitesse": 0.95,
+      "variantes": "wang",
+      "part_wang": 0.5
     },
     {
       "id": "toundra",
       "tuiles": "tiles/carte/toundra.png",
-      "vitesse": 0.9
+      "vitesse": 0.9,
+      "variantes": "wang",
+      "part_wang": 0.5
     },
     {
       "id": "roche",
       "tuiles": "tiles/carte/roche.png",
-      "vitesse": 0.8
+      "vitesse": 0.8,
+      "variantes": "wang",
+      "part_wang": 0.5
     },
     {
       "id": "neige",
       "tuiles": "tiles/carte/neige.png",
-      "vitesse": 0.6
+      "vitesse": 0.6,
+      "variantes": "wang",
+      "part_wang": 0.5
     }
   ],
   "bruits": {
@@ -541,5 +742,6 @@
       "ressource": "torche",
       "rayon_px": 70
     }
-  }
+  },
+  "note_variantes": "Terrains « variantes »: \"wang\" : sol PixelLab (outils/pixellab/sols_pixellab.py), 16 tuiles de Wang mêlées selon la graine (part_wang = part des sommets « variés ») pour qu'aucune tuile ne se répète en motif (demande d'Axel du 18/12). Sinon, texture périodique (outils/carte_tuiles.py)."
 }

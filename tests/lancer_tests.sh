@@ -4,7 +4,7 @@ GODOT="${GODOT:-godot}"
 cd "$(dirname "$0")/.." || exit 1
 $GODOT --headless --path . --import >/dev/null 2>&1
 ok=0
-for t in test_donnees test_sommeil test_assets test_seeds test_eau test_boucle test_tribu test_suite_tribu test_climat test_saisons test_meteo test_oiseaux test_predateurs test_grottes test_vent test_astuces test_minage test_batiments test_recettes test_terrier test_inventaire test_voisins test_zoom test_artisanat test_outils test_carte test_faune_carte test_rencontres_carte test_camp test_epoques test_patauger test_savoirs_carte test_mises_a_jour test_sol_carte test_cueillette test_predateurs_carte test_vues test_bronze test_effets test_hiver_cuisine test_debut_rapide; do
+for t in test_donnees test_sommeil test_assets test_seeds test_eau test_boucle test_tribu test_suite_tribu test_climat test_saisons test_meteo test_oiseaux test_predateurs test_grottes test_vent test_astuces test_minage test_batiments test_recettes test_terrier test_inventaire test_voisins test_zoom test_artisanat test_outils test_carte test_faune_carte test_rencontres_carte test_camp test_epoques test_patauger test_savoirs_carte test_mises_a_jour test_sol_carte test_envol test_cueillette test_predateurs_carte test_vues test_bronze test_effets test_hiver_cuisine test_sons test_debut_rapide; do
 	echo "== $t"
 	sortie=$(timeout 600 $GODOT --headless --path . -s tests/$t.gd </dev/null 2>&1) || ok=1
 	echo "$sortie" | grep -E "ok |ÉCHEC|RÉUSSI|ÉCHOUÉ|graines|vérifiés|Données|SCRIPT ERROR" || true

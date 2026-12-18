@@ -1,0 +1,116 @@
+{
+ "clic": [
+  "wooden click",
+  0.03,
+  1.5,
+  3
+ ],
+ "ouvrir": [
+  "leather",
+  0.2,
+  4,
+  3
+ ],
+ "fermer": [
+  "cloth rustle",
+  0.2,
+  3,
+  3
+ ],
+ "valider": [
+  "bamboo hit",
+  0.05,
+  3,
+  3
+ ],
+ "rien": [
+  "wood thud",
+  0.05,
+  2,
+  3
+ ],
+ "tailler": [
+  "stone scrape",
+  0.3,
+  20,
+  3
+ ],
+ "ramasser": [
+  "pebbles",
+  0.3,
+  15,
+  3
+ ],
+ "cri_cerf": [
+  "red deer",
+  1,
+  60,
+  3
+ ],
+ "cri_cheval": [
+  "horse whinny",
+  0.5,
+  15,
+  3
+ ],
+ "cri_sanglier": [
+  "pig grunt",
+  0.5,
+  30,
+  3
+ ],
+ "cri_loup": [
+  "wolves howling",
+  2,
+  60,
+  3
+ ],
+ "cri_oiseau": [
+  "songbird",
+  0.5,
+  30,
+  3
+ ],
+ "vent": [
+  "wind nature",
+  20,
+  300,
+  3
+ ],
+ "pluie": [
+  "rain forest",
+  20,
+  300,
+  3
+ ],
+ "grillons": [
+  "crickets",
+  20,
+  300,
+  3
+ ],
+ "allumer": [
+  "fire whoosh",
+  0.5,
+  8,
+  3
+ ],
+ "respirer": [
+  "sleeping breathing man",
+  3,
+  60,
+  3
+ ],
+ "musique_flute": [
+  "wooden flute",
+  10,
+  240,
+  4
+ ],
+ "musique_chamane": [
+  "frame drum",
+  15,
+  300,
+  3
+ ]
+}
