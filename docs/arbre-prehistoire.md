@@ -30,6 +30,8 @@ Les 16 technologies de la préhistoire et le pont vers l'Antiquité (voir CLAUDE
 | 15 | `elevage` | Élevage | alimentation | sagaie_propulseur, abri_construit | | 2 |
 | 16 | `poterie` | Poterie | feu | maitrise_feu, vannerie | sédentaire (2/2), pont | 2 |
 
+État des données au 18/12 (audit de cohérence) : cette vue d'ensemble est le plan d'origine. Les données comptent aujourd'hui 39 savoirs (sections Mines, Artisanat et Campement ci-dessous, plus abri de branches, pêche, peinture pariétale, vêtements légers, radeau, pirogue, pont). Écarts restants : `pigments_ocre` est couvert par `broyage_ocre` et `peinture_rupestre` ; `rites_funeraires` n'existe pas encore ; `abri_construit` dépend de l'abri de branches et du travail des peaux (pas de l'emmanchement) ; l'arc dépend de l'emmanchement et des cordes (voir plus bas).
+
 Le plan autorise à couper une technologie sur deux en cas de débordement de la phase 2. Ordre de coupe proposé, du moins au plus essentiel : arc, élevage, pierre polie, rites funéraires.
 
 ## Fiches technologiques
@@ -156,7 +158,7 @@ Trois technologies de plus, hors des 16 du plan, pour le minage (voir `docs/gdd.
 | `extraction_miniere` | Extraction minière | taille_silex | 43 ka | casser une roche | tailler un pic de pierre ; extraire 3 minerais | pic de pierre |
 | `puits_silex` | Minières à silex | extraction_miniere | 6,5 ka | ramasser un bois de cerf tombé | tailler un pic en bois de cerf ; extraire 5 minerais | pic en bois de cerf |
 
-La poterie (`data/technologies/minage.json`) et le filon de cuivre du pont sont en jeu depuis le 17/12 : le filon est un flanc de montagne (`flanc_cuivre`) dont le gisement de malachite porte `apparait_si` poterie maîtrisée. Écart provisoire : la poterie n'exige que la maîtrise du feu (la vannerie n'existe pas encore) et s'éclaire en prenant de l'argile.
+La poterie (`data/technologies/minage.json`) et le filon de cuivre du pont sont en jeu depuis le 17/12 : le filon est un flanc de montagne (`flanc_cuivre`) dont le gisement de malachite porte `apparait_si` poterie maîtrisée. Depuis l'audit de cohérence du 18/12, la poterie exige aussi la vannerie, comme prévu dans la vue d'ensemble ; elle s'éclaire toujours en prenant de l'argile.
 
 ## Artisanat (ajouté le 17/12, demande d'Axel)
 

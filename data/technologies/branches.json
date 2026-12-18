@@ -78,5 +78,15 @@
       "court": "Futur",
       "entree": "Fusée orbitale réutilisable"
     }
-  ]
+  ],
+  "epoques": {
+    "note": "Règle « on ne brûle pas les étapes » (exigence d'Axel, docs/gdd.md « Chronologie réelle ») : chaque savoir appartient à l'époque de sa date (il_y_a_ans, de la plus ancienne à la plus récente) ; il ne peut passer en apprentissage que si l'époque précédente est maîtrisée à la part « part_requise » (savoirs maîtrisés / savoirs de l'époque). Les prérequis restent la logique fine à l'intérieur d'une époque.",
+    "part_requise": 0.5,
+    "liste": [
+      {"id": "paleolithique_inferieur", "nom": "Paléolithique inférieur", "depuis_ans": 3000000},
+      {"id": "paleolithique_moyen", "nom": "Paléolithique moyen", "depuis_ans": 300000},
+      {"id": "paleolithique_superieur", "nom": "Paléolithique supérieur", "depuis_ans": 50000},
+      {"id": "neolithique", "nom": "Néolithique", "depuis_ans": 12000}
+    ]
+  }
 }
