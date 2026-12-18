@@ -90,10 +90,15 @@ func _process(_delta: float) -> bool:
 		k.placer_objet("comptoir", _libre(k, h + Vector2(-110, -20), 30.0))
 		k.placer_objet("bas_fourneau", _libre(k, h + Vector2(100, 30), 30.0))
 		_car = k.placer_objet("caravane_marchande_2", _libre(k, h + Vector2(20, 60), 30.0))
+		# un convoi en route : le marchand et ses chevaux de bât
+		# (immobiles le temps de la capture : sous xvfb une image dure longtemps et ils fileraient)
+		for pc in [["marchand_convoi", Vector2(-30, 95), 12.0], ["cheval_bate", Vector2(-75, 92), 20.0], ["cheval_bate", Vector2(-120, 104), 20.0]]:
+			var oc: Node = k.placer_objet(pc[0], _libre(k, h + pc[1], pc[2]))
+			oc.set_process(false)
 		# mise en scène : on dégage la clairière (arbres et buissons masqués autour du camp)
 		for o in k._tous():
 			if is_instance_valid(o) and "def" in o and not (o in k.places) and o.position.distance_to(h) < 190.0 \
-					and not str(o.def.get("id", "")).begins_with("caravane"):
+					and not str(o.def.get("categorie", "")) == "caravane":
 				o.visible = false
 		e.ajouter({"roue": 2, "tablette_argile": 3, "hematite": 3, "fer": 2, "hache_fer": 1, "pic_fer": 1, "bronze": 2})
 		_partie.hud.fermer_panneau()
@@ -136,5 +141,21 @@ func _process(_delta: float) -> bool:
 		_partie.hud.basculer("sac")
 	if _n == 830:
 		_photo("fer_sac.png")
+		_partie.hud.fermer_panneau()
+		# sur l'eau, la voile hissée sur la pirogue
+		e.ajouter({"pirogue": 1, "radeau": 1, "pagaie": 1, "voile": 1})
+		var h0: Vector2 = _partie.humain.position
+		for i in 4000:
+			var q := h0 + Vector2.from_angle(i * 2.4) * (i * 3.0)
+			if k.eau_a(q) in [1, 2] and k.eau_a(q + Vector2(60, 0)) in [1, 2] and k.eau_a(q - Vector2(60, 0)) in [1, 2] \
+					and k.eau_a(q + Vector2(0, -50)) in [1, 2]:
+				_partie.humain.position = q
+				k.suivre(q, true)
+				_partie._cadrer()
+				break
+	if _n == 900:
+		_partie.humain.position += Vector2(1, 0)
+	if _n == 960:
+		_photo("voile_pirogue.png")
 		return true
 	return false

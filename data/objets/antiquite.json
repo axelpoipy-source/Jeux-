@@ -959,6 +959,468 @@
       "duree_vie_s": 360
     },
     {
+      "id": "marchand_convoi",
+      "nom": "marchand en route",
+      "plan": "jeu",
+      "categorie": "caravane",
+      "sprite": {
+        "feuille": "sprites/tribu_pl_homme_vetement_leger.png",
+        "cadre": [
+          40,
+          40
+        ],
+        "animations": {
+          "idle": {
+            "ligne": 0,
+            "frames": 8,
+            "fps": 6
+          },
+          "marche": {
+            "ligne": 1,
+            "frames": 8,
+            "fps": 12,
+            "pas_px": 23
+          },
+          "course": {
+            "ligne": 2,
+            "frames": 8,
+            "fps": 20,
+            "pas_px": 30
+          },
+          "action": {
+            "ligne": 3,
+            "frames": 9,
+            "fps": 14
+          },
+          "cueillir": {
+            "ligne": 4,
+            "frames": 9,
+            "fps": 10
+          },
+          "cueillir_haut": {
+            "ligne": 5,
+            "frames": 9,
+            "fps": 10
+          },
+          "frapper": {
+            "ligne": 6,
+            "frames": 9,
+            "fps": 12
+          },
+          "boire": {
+            "ligne": 7,
+            "frames": 9,
+            "fps": 9
+          },
+          "abattre": {
+            "ligne": 6,
+            "frames": 9,
+            "fps": 12
+          },
+          "miner": {
+            "ligne": 6,
+            "frames": 9,
+            "fps": 12
+          },
+          "miner_percuteur": {
+            "ligne": 6,
+            "frames": 9,
+            "fps": 12
+          },
+          "miner_pic_pierre": {
+            "ligne": 6,
+            "frames": 9,
+            "fps": 12
+          },
+          "miner_pic_andouiller": {
+            "ligne": 6,
+            "frames": 9,
+            "fps": 12
+          },
+          "tailler": {
+            "ligne": 6,
+            "frames": 9,
+            "fps": 12
+          },
+          "chasser": {
+            "ligne": 6,
+            "frames": 9,
+            "fps": 12
+          },
+          "lancer": {
+            "ligne": 6,
+            "frames": 9,
+            "fps": 12
+          },
+          "pecher": {
+            "ligne": 3,
+            "frames": 9,
+            "fps": 14
+          }
+        },
+        "directions": {
+          "face": {
+            "feuille": "sprites/tribu_pl_homme_vetement_leger_face.png",
+            "animations": {
+              "idle": {
+                "ligne": 0,
+                "frames": 8,
+                "fps": 6
+              },
+              "marche": {
+                "ligne": 1,
+                "frames": 8,
+                "fps": 12,
+                "pas_px": 23
+              },
+              "course": {
+                "ligne": 2,
+                "frames": 8,
+                "fps": 20,
+                "pas_px": 30
+              },
+              "action": {
+                "ligne": 3,
+                "frames": 9,
+                "fps": 14
+              },
+              "cueillir": {
+                "ligne": 4,
+                "frames": 9,
+                "fps": 10
+              },
+              "cueillir_haut": {
+                "ligne": 5,
+                "frames": 9,
+                "fps": 10
+              },
+              "frapper": {
+                "ligne": 6,
+                "frames": 9,
+                "fps": 12
+              },
+              "boire": {
+                "ligne": 7,
+                "frames": 9,
+                "fps": 9
+              }
+            },
+            "equivalents": {
+              "abattre": "frapper",
+              "miner": "frapper",
+              "miner_percuteur": "frapper",
+              "miner_pic_pierre": "frapper",
+              "miner_pic_andouiller": "frapper",
+              "tailler": "frapper",
+              "chasser": "frapper",
+              "lancer": "frapper",
+              "pecher": "action"
+            }
+          },
+          "dos": {
+            "feuille": "sprites/tribu_pl_homme_vetement_leger_dos.png",
+            "animations": {
+              "idle": {
+                "ligne": 0,
+                "frames": 8,
+                "fps": 6
+              },
+              "marche": {
+                "ligne": 1,
+                "frames": 8,
+                "fps": 12,
+                "pas_px": 23
+              },
+              "course": {
+                "ligne": 2,
+                "frames": 8,
+                "fps": 20,
+                "pas_px": 30
+              },
+              "action": {
+                "ligne": 3,
+                "frames": 9,
+                "fps": 14
+              },
+              "cueillir": {
+                "ligne": 4,
+                "frames": 9,
+                "fps": 10
+              },
+              "cueillir_haut": {
+                "ligne": 5,
+                "frames": 9,
+                "fps": 10
+              },
+              "frapper": {
+                "ligne": 6,
+                "frames": 9,
+                "fps": 12
+              },
+              "boire": {
+                "ligne": 7,
+                "frames": 9,
+                "fps": 9
+              }
+            },
+            "equivalents": {
+              "abattre": "frapper",
+              "miner": "frapper",
+              "miner_percuteur": "frapper",
+              "miner_pic_pierre": "frapper",
+              "miner_pic_andouiller": "frapper",
+              "tailler": "frapper",
+              "chasser": "frapper",
+              "lancer": "frapper",
+              "pecher": "action"
+            }
+          }
+        }
+      },
+      "visible_si": {
+        "technologie": "bronze",
+        "etats": [
+          "maitrisee"
+        ]
+      },
+      "comportement": {
+        "vitesse_px_s": 8,
+        "rayon_px": 520,
+        "pause_s": [
+          3.0,
+          8.0
+        ],
+        "troupeau": {
+          "ecart_px": 16
+        },
+        "curieux": {
+          "arret_px": 64
+        }
+      },
+      "action": "echanger",
+      "libelle_action": "Échanger avec le marchand",
+      "duree_usage": 3.0,
+      "portee_action_px": 10,
+      "camp": {
+        "sans_savoir": {
+          "message": "Des marchands venus de loin, avec un âne chargé de pierres noires d'étain. On se sourit, on montre les paniers... mais personne ne sait encore comment échanger.",
+          "evenement": "marchands_rencontres"
+        },
+        "transformations": [
+          {
+            "entree": {
+              "peau": 3,
+              "pot": 1
+            },
+            "sortie": {
+              "cassiterite": 2
+            },
+            "evenement": "echange_conclu",
+            "requiert": {
+              "technologie": "commerce_etain",
+              "etats": [
+                "en_apprentissage",
+                "maitrisee"
+              ]
+            }
+          },
+          {
+            "entree": {
+              "cuir": 2,
+              "viande_sechee": 2
+            },
+            "sortie": {
+              "cassiterite": 2
+            },
+            "evenement": "echange_conclu",
+            "requiert": {
+              "technologie": "commerce_etain",
+              "etats": [
+                "en_apprentissage",
+                "maitrisee"
+              ]
+            }
+          },
+          {
+            "entree": {
+              "viande_sechee": 4
+            },
+            "sortie": {
+              "cuivre": 1
+            },
+            "evenement": "echange_conclu",
+            "requiert": {
+              "technologie": "commerce_etain",
+              "etats": [
+                "en_apprentissage",
+                "maitrisee"
+              ]
+            }
+          },
+          {
+            "entree": {
+              "pot": 3
+            },
+            "sortie": {
+              "cuivre": 1
+            },
+            "evenement": "echange_conclu",
+            "requiert": {
+              "technologie": "commerce_etain",
+              "etats": [
+                "en_apprentissage",
+                "maitrisee"
+              ]
+            }
+          },
+          {
+            "entree": {
+              "perles_verre": 3
+            },
+            "sortie": {
+              "cassiterite": 2
+            },
+            "evenement": "echange_conclu",
+            "requiert": {
+              "technologie": "commerce_etain",
+              "etats": [
+                "en_apprentissage",
+                "maitrisee"
+              ]
+            }
+          },
+          {
+            "entree": {
+              "bijou_or": 1
+            },
+            "sortie": {
+              "cassiterite": 3,
+              "cuivre": 2
+            },
+            "evenement": "echange_conclu",
+            "requiert": {
+              "technologie": "commerce_etain",
+              "etats": [
+                "en_apprentissage",
+                "maitrisee"
+              ]
+            }
+          },
+          {
+            "entree": {
+              "argent": 1
+            },
+            "sortie": {
+              "cassiterite": 2,
+              "cuivre": 1
+            },
+            "evenement": "echange_conclu"
+          },
+          {
+            "entree": {
+              "pieces": 2
+            },
+            "sortie": {
+              "cassiterite": 2
+            },
+            "evenement": "paye_en_pieces",
+            "requiert": {
+              "technologie": "monnaie",
+              "etats": [
+                "maitrisee"
+              ]
+            }
+          },
+          {
+            "entree": {
+              "pieces": 2
+            },
+            "sortie": {
+              "cuivre": 2
+            },
+            "evenement": "paye_en_pieces",
+            "requiert": {
+              "technologie": "monnaie",
+              "etats": [
+                "maitrisee"
+              ]
+            }
+          },
+          {
+            "entree": {
+              "pieces": 3
+            },
+            "sortie": {
+              "fer": 1
+            },
+            "evenement": "paye_en_pieces",
+            "requiert": {
+              "technologie": "monnaie",
+              "etats": [
+                "maitrisee"
+              ]
+            }
+          }
+        ],
+        "note": "Les marchands échangent l'étain et le cuivre contre des peaux, du cuir, des pots et de la viande séchée. Le joueur choisit son offre dans une fenêtre (« choix », Hud.ouvrir_echange) ; un villageois prend la première possible. Avant le savoir du commerce, la rencontre l'éclaire (sans_savoir).",
+        "choix": true
+      },
+      "note": "Marchand d'étain qui voyage avec ses chevaux de bât (data/carte/generation.json « convois ») : il erre lentement d'un pays à l'autre et s'arrête quand on approche. Mêmes échanges que les caravanes posées."
+    },
+    {
+      "id": "cheval_bate",
+      "nom": "cheval de bât",
+      "plan": "jeu",
+      "categorie": "caravane",
+      "sprite": {
+        "_doc": "Cheval PixelLab repeint et bâté à la main (outils/assets_antiquite.py, cheval_bate).",
+        "feuille": "sprites/antiquite/cheval_bate.png",
+        "cadre": [
+          46,
+          46
+        ],
+        "animations": {
+          "idle": {
+            "ligne": 0,
+            "frames": 8,
+            "fps": 4
+          },
+          "marche": {
+            "ligne": 1,
+            "frames": 9,
+            "fps": 10
+          },
+          "fuite": {
+            "ligne": 2,
+            "frames": 9,
+            "fps": 14
+          }
+        }
+      },
+      "visible_si": {
+        "technologie": "bronze",
+        "etats": [
+          "maitrisee"
+        ]
+      },
+      "comportement": {
+        "vitesse_px_s": 8,
+        "rayon_px": 520,
+        "pause_s": [
+          3.0,
+          8.0
+        ],
+        "troupeau": {
+          "ecart_px": 20
+        }
+      },
+      "action": "examiner",
+      "libelle_action": "Regarder le cheval de bât",
+      "duree_usage": 1.0,
+      "portee_action_px": 8,
+      "description": "Couverture de laine teinte, deux paniers d'osier lourds de minerai, un ballot de lin : le cheval porte l'étain des montagnes lointaines."
+    },
+    {
       "id": "comptoir",
       "nom": "comptoir",
       "plan": "jeu",

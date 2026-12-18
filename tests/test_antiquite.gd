@@ -166,6 +166,35 @@ func _process(_delta: float) -> bool:
 	cpt.agir(-1)      # un villageois au comptoir : la première offre possible
 	verifier(etat.quantite("cassiterite") == cas + 1, "le comptoir fait venir l'étain jusqu'au camp")
 
+	# --- convois : marchands en route avec leurs chevaux de bât
+	var g_cv: Dictionary = {}
+	for g in donnees.carte["rencontres"]["groupes"]:
+		if g["id"] == "convois":
+			g_cv = g
+	var nb_cv := 0
+	var groupe_ok := false
+	for my in range(-20, 21):
+		for mx in range(-20, 21):
+			if gen.morceau_elu(g_cv, mx, my):
+				var ids: Array = []
+				for o in gen.morceau(mx, my)["objets"]:
+					if o["id"] in ["marchand_convoi", "cheval_bate"]:
+						ids.append(o["id"])
+				if ids.size() > 0:
+					nb_cv += 1
+					if ids.has("marchand_convoi") and ids.has("cheval_bate"):
+						groupe_ok = true
+	print("%d convois de marchands à moins de 20 morceaux" % nb_cv)
+	verifier(nb_cv >= 3 and groupe_ok, "des marchands voyagent avec leurs chevaux de bât")
+	var mc: Node = _poste("marchand_convoi", depart + Vector2(-400, 300))
+	var p0: Vector2 = mc.position
+	for i in 200:
+		mc._bouger(0.1)
+	verifier(mc.position.distance_to(p0) > 4.0, "le marchand en route se déplace (%.0f px)" % mc.position.distance_to(p0))
+	mc.agir(mid)
+	verifier(_partie.hud._panneau_nom == "echange", "aborder le marchand en route ouvre l'échange")
+	_partie.hud.fermer_panneau()
+
 	# --- une caravane passe au camp un jour sur six, reste un jour, puis repart
 	var feu_t: Node = _partie.feu_tribu()
 	if feu_t == null:

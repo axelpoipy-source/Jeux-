@@ -24,7 +24,7 @@ import os
 import sys
 
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageDraw
 
 ICI = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, ICI)
@@ -540,7 +540,92 @@ ICONES_SUITE.update({"galene": ic_galene, "argent": ic_argent})
 AU_SOL_SUITE.update({"galene": sol_galene, "argent": sol_argent})
 
 
+
+# ------------------------------------------------------------------ convoi de marchands (ânes bâtés)
+def _lum(px):
+    return 0.3 * px[..., 0] + 0.59 * px[..., 1] + 0.11 * px[..., 2]
+
+
+ECHELLE_BATE = 0.62
+
+
+def cheval_bate():
+    """Cheval de bât du convoi de marchands : le cheval PixelLab (marche, repos, fuite) repeint en gris d'âne,
+    ventre et museau clairs, avec un bât (couverture de laine teinte, deux paniers d'osier, ballot de lin
+    ficelé) qui suit le dos à chaque image."""
+    src = np.array(Image.open(os.path.join(RACINE, "assets/sprites/cheval_pl.png")).convert("RGBA"))
+    f = 148
+    out = src.copy()
+    a = src[..., 3] > 0
+    L = _lum(src.astype(float))
+    gris = ["nuit_1", "gris_1", "gris_2", "gris_3", "gris_4", "gris_5"]
+    seuils = [40, 70, 105, 140, 175]
+    idx = np.digitize(L, seuils)
+    for k, nom in enumerate(gris):
+        out[a & (idx == k)] = rgb(nom)
+    rangs, cols = src.shape[0] // f, src.shape[1] // f
+    for r in range(rangs):
+        for c in range(cols):
+            y0, x0 = r * f, c * f
+            m = a[y0:y0 + f, x0:x0 + f]
+            if not m.any():
+                continue
+            ys, xs = np.nonzero(m)
+            gx, dx = xs.min(), xs.max()
+            cx = int(gx + (dx - gx) * 0.40)
+            col = np.nonzero(m[:, cx])[0]
+            if col.size == 0:
+                continue
+            haut = int(col.min())
+            bas = int(np.nonzero(m[:, cx])[0].max())
+            img = Image.fromarray(out[y0:y0 + f, x0:x0 + f])
+            t = ImageDraw.Draw(img)
+            # couverture de laine bleue bordée de garance
+            t.rectangle([cx - 20, haut + 1, cx + 20, haut + 14], fill=rgb_t("guede_2"))
+            t.rectangle([cx - 20, haut + 12, cx + 20, haut + 14], fill=rgb_t("garance_2"))
+            t.line([cx - 20, haut + 1, cx + 20, haut + 1], fill=rgb_t("guede_3"))
+            # paniers d'osier pendus au flanc
+            for px0 in (cx - 18, cx + 2):
+                t.rounded_rectangle([px0, haut + 8, px0 + 16, haut + 28], radius=4, fill=rgb_t("terre_3"), outline=rgb_t("terre_1"))
+                for yy in range(haut + 11, haut + 27, 3):
+                    t.line([px0 + 2, yy, px0 + 14, yy], fill=rgb_t("sable_2"))
+                for xx in range(px0 + 3, px0 + 15, 4):
+                    t.line([xx, haut + 10, xx, haut + 27], fill=rgb_t("terre_2"))
+                t.ellipse([px0 + 3, haut + 6, px0 + 13, haut + 11], fill=rgb_t("gris_2"))       # minerai d'étain
+            # ballot de lin ficelé sur le dos
+            t.rounded_rectangle([cx - 13, haut - 9, cx + 13, haut + 4], radius=5, fill=rgb_t("lin_3"), outline=rgb_t("terre_1"))
+            t.line([cx - 11, haut - 6, cx + 11, haut - 6], fill=rgb_t("lin_4"))
+            for xx in (cx - 5, cx + 6):
+                t.line([xx, haut - 9, xx, haut + 4], fill=rgb_t("terre_2"))
+            # sangle sous le ventre
+            t.line([cx, haut + 14, cx, bas - 2], fill=rgb_t("terre_1"), width=2)
+            out[y0:y0 + f, x0:x0 + f] = np.array(img)
+    # un cheval de bât est petit (poney de l'âge du bronze, ~1,3 m au garrot) : la feuille est réduite
+    # puis ramenée aux teintes déjà employées
+    ech = ECHELLE_BATE
+    n = int(round(f * ech))
+    feuille = Image.new("RGBA", (cols * n, rangs * n))
+    teintes = np.unique(out[out[..., 3] > 0][:, :3], axis=0).astype(int)
+    for r in range(rangs):
+        for c in range(cols):
+            im = Image.fromarray(out[r * f:(r + 1) * f, c * f:(c + 1) * f]).resize((n, n), Image.LANCZOS)
+            a2 = np.array(im).astype(int)
+            m = a2[..., 3] > 110
+            q = np.zeros_like(a2)
+            px = a2[m][:, :3]
+            d = ((px[:, None, :] - teintes[None, :, :]) ** 2).sum(2)
+            q[m, :3] = teintes[d.argmin(1)]
+            q[m, 3] = 255
+            feuille.paste(Image.fromarray(q.astype(np.uint8), "RGBA"), (c * n, r * n))
+    AB.ecrire(feuille, "sprites/antiquite/cheval_bate.png")
+
+
+def rgb_t(nom):
+    return tuple(int(v) for v in rgb(nom)[:3]) + (255,)
+
+
 def suite():
+    cheval_bate()
     flanc_or()
     flanc_argent()
     for nom, dessin in ICONES_SUITE.items():
