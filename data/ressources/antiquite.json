@@ -1,0 +1,75 @@
+{
+  "note": "Ressources de l'âge du bronze (docs/arbre-prehistoire.md « Pont vers l'Antiquité »). Dessins : outils/assets_bronze.py (palette de l'Antiquité).",
+  "ressources": {
+    "bronze": {
+      "nom": "bronze",
+      "icone": "ui/ressources/bronze.png",
+      "description": "Lingot de cuivre et d'étain fondus ensemble : un métal dur, qui garde son tranchant et se coule dans un moule.",
+      "au_sol": [
+        "props/atelier/bronze_0.png",
+        "props/atelier/bronze_1.png"
+      ],
+      "au_sol_petit": "props/atelier/petit/bronze.png"
+    },
+    "hache_bronze": {
+      "nom": "hache de bronze",
+      "icone": "ui/ressources/hache_bronze.png",
+      "description": "Lame coulée dans un moule d'argile et emmanchée : elle abat un arbre en quelques coups et s'aiguise au lieu de s'ébrécher.",
+      "outil": {
+        "gestes": [
+          "abattre"
+        ],
+        "rang": 2,
+        "effets": {
+          "abattre": {
+            "duree": 0.25,
+            "rendement": 2
+          }
+        }
+      },
+      "au_sol": [
+        "props/atelier/hache_bronze_0.png",
+        "props/atelier/hache_bronze_1.png"
+      ],
+      "au_sol_petit": "props/atelier/petit/hache_bronze.png"
+    },
+    "pic_bronze": {
+      "nom": "pic de bronze",
+      "icone": "ui/ressources/pic_bronze.png",
+      "description": "Pointe de bronze emmanchée : elle mord la roche dure et sépare même les veines fines.",
+      "outil": {
+        "gestes": [
+          "miner"
+        ],
+        "rang": 4
+      },
+      "au_sol": [
+        "props/atelier/pic_bronze_0.png",
+        "props/atelier/pic_bronze_1.png"
+      ],
+      "au_sol_petit": "props/atelier/petit/pic_bronze.png"
+    },
+    "faucille_bronze": {
+      "nom": "faucille de bronze",
+      "icone": "ui/ressources/faucille_bronze.png",
+      "description": "Lame courbe coulée d'une seule pièce : on moissonne deux fois plus vite qu'avec les éclats de silex.",
+      "outil": {
+        "gestes": [
+          "cueillir"
+        ],
+        "rang": 2,
+        "effets": {
+          "cueillir": {
+            "duree": 0.35,
+            "rendement": 3
+          }
+        }
+      },
+      "au_sol": [
+        "props/atelier/faucille_bronze_0.png",
+        "props/atelier/faucille_bronze_1.png"
+      ],
+      "au_sol_petit": "props/atelier/petit/faucille_bronze.png"
+    }
+  }
+}

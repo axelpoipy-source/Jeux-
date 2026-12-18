@@ -178,6 +178,8 @@ func _ready() -> void:
 	Etat.equipement_change.connect(_maj_stock)
 	Etat.besoins_change.connect(_besoins.queue_redraw)
 	Technologies.progression_changee.connect(_rafraichir_panneau)
+	Technologies.progression_changee.connect(_maj_age)
+	Technologies.technologie_maitrisee.connect(_sur_maitrise)
 	Technologies.technologie_eclairee.connect(func(_id): _clignoter_bouton(0))
 
 
@@ -213,12 +215,7 @@ func _creer_theme() -> Theme:
 	ThemeDB.fallback_font = police
 	t.default_font = police
 	t.default_font_size = 10
-	# panneaux et boutons en pièces de cuir cousues (assets/ui/cuir_*.png, textures à 9 tranches)
-	t.set_stylebox("panel", "PanelContainer", _cuir("ui/cuir_panneau.png", 8))
-	for etat in ["normal", "hover", "pressed", "disabled", "focus"]:
-		var b := _cuir("ui/cuir_bouton_presse.png" if etat == "pressed" else "ui/cuir_bouton.png", 3)
-		b.modulate_color = {"hover": Color(1.15, 1.12, 1.05), "disabled": Color(0.7, 0.7, 0.75)}.get(etat, Color.WHITE)
-		t.set_stylebox(etat, "Button", b)
+	_habiller_theme(t)
 	t.set_color("font_color", "Button", Donnees.couleur("ciel_4"))
 	t.set_color("font_disabled_color", "Button", Donnees.couleur("pierre_1"))
 	t.set_color("font_hover_color", "Button", Donnees.couleur("ciel_4"))
@@ -228,6 +225,88 @@ func _creer_theme() -> Theme:
 	t.set_constant("shadow_offset_y", "Label", 1)
 	t.set_color("default_color", "RichTextLabel", Donnees.couleur("ciel_4"))
 	return t
+
+
+## Panneaux et boutons en pièces de cuir cousues (assets/ui/cuir_*.png, textures à 9 tranches) ;
+## à l'âge du bronze, Donnees.texture() rend la laine teinte et le bronze riveté à la place.
+func _habiller_theme(t: Theme) -> void:
+	t.set_stylebox("panel", "PanelContainer", _cuir("ui/cuir_panneau.png", 8))
+	for etat in ["normal", "hover", "pressed", "disabled", "focus"]:
+		var b := _cuir("ui/cuir_bouton_presse.png" if etat == "pressed" else "ui/cuir_bouton.png", 3)
+		b.modulate_color = {"hover": Color(1.15, 1.12, 1.05), "disabled": Color(0.7, 0.7, 0.75)}.get(etat, Color.WHITE)
+		t.set_stylebox(etat, "Button", b)
+
+
+# ------------------------------------------------------------------ passage d'âge
+var _age_habille := ""
+
+
+## L'âge atteint a changé (maîtrise du savoir d'entrée, ou partie chargée) : toute l'interface
+## prend son habillage. Sans célébration : c'est _sur_maitrise qui fête le passage en jeu.
+func _maj_age() -> void:
+	var age := Technologies.age_courant()
+	if age == _age_habille:
+		return
+	_age_habille = age
+	Donnees.appliquer_habillage(age)
+	_habiller_theme(_theme)
+	if _panneau and _panneau_nom != "":
+		var nom := _panneau_nom
+		var arg = _panneau_arg
+		_ouvrir(nom, arg)
+
+
+## Un savoir d'entrée d'âge vient d'être maîtrisé : bandeau de célébration (ages[].celebration).
+func _sur_maitrise(id: String) -> void:
+	for a in Donnees.ages:
+		if str(a.get("entree_id", "")) == id and a.has("celebration"):
+			_maj_age()
+			celebrer(a["celebration"])
+			Etat.signaler("age_atteint")
+			Etat.signaler("age_atteint_" + str(a["id"]))
+
+
+var _bandeau_age: PanelContainer
+
+
+func celebrer(c: Dictionary) -> void:
+	if _bandeau_age and is_instance_valid(_bandeau_age):
+		_bandeau_age.queue_free()
+	Etat.dire(str(c.get("texte", "")))
+	var p := PanelContainer.new()
+	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	p.z_index = 50      # au-dessus de la fiche de savoir qui s'ouvre au même moment
+	var ligne := HBoxContainer.new()
+	ligne.add_theme_constant_override("separation", 6)
+	p.add_child(ligne)
+	if c.has("icone"):
+		var ic := TextureRect.new()
+		ic.texture = Donnees.texture(str(c["icone"]))
+		ic.custom_minimum_size = Vector2(20, 20)
+		ic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		ligne.add_child(ic)
+	var textes := VBoxContainer.new()
+	ligne.add_child(textes)
+	var titre := Label.new()
+	titre.text = str(c.get("titre", ""))
+	titre.add_theme_font_size_override("font_size", 16)
+	titre.add_theme_color_override("font_color", Donnees.couleur("bronze_5" if Donnees.palette.has("bronze_5") else "ciel_4"))
+	textes.add_child(titre)
+	var texte := Label.new()
+	texte.text = str(c.get("texte", ""))
+	texte.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	texte.custom_minimum_size = Vector2(220, 0)
+	textes.add_child(texte)
+	_racine.add_child(p)
+	p.reset_size()
+	p.position = Vector2((_taille_ecran().x - p.size.x) / 2.0, 40)
+	_bandeau_age = p
+	p.modulate.a = 0.0
+	var tw := p.create_tween()
+	tw.tween_property(p, "modulate:a", 1.0, 0.6)
+	tw.tween_interval(7.0)
+	tw.tween_property(p, "modulate:a", 0.0, 1.2)
+	tw.tween_callback(p.queue_free)
 
 
 func _cuir(chemin: String, marge: float) -> StyleBoxTexture:
@@ -763,12 +842,12 @@ func _plein_ecran() -> bool:
 	return _panneau_nom == "fabriquer" or (_panneau_nom == "arbre" and not _habillage_arbre().is_empty())
 
 
-## Habillage de l'arbre des savoirs : celui du dernier âge ouvert qui en déclare un
+## Habillage de l'arbre des savoirs : celui du dernier âge atteint qui en déclare un
 ## (data/technologies/branches.json, « ages[].interface »). L'interface change ainsi d'âge en âge.
 func _habillage_arbre() -> Dictionary:
 	var h: Dictionary = {}
 	for a in Donnees.ages:
-		if a.has("interface") and (h.is_empty() or Technologies.age_ouvert(a["id"])):
+		if a.has("interface") and (h.is_empty() or Technologies.age_atteint(a["id"])):
 			h = a["interface"]
 	return h
 

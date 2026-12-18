@@ -148,7 +148,7 @@ func _verifier_poste() -> Dictionary:
 	if c.has("saisons") and not (Etat.saison().get("id", "") in c["saisons"]):
 		return {"ok": false, "raison": "Pas en cette saison."}
 	var manque := {}
-	for t in c["transformations"]:
+	for t in _transformations_connues():
 		if Etat.possede(t.get("entree", {})):
 			return {"ok": true, "raison": ""}
 		if manque.is_empty():
@@ -156,9 +156,21 @@ func _verifier_poste() -> Dictionary:
 	return {"ok": false, "raison": "Il manque : " + Etat.manquants(manque)}
 
 
+## Transformations du poste que la tribu sait faire : une transformation qui porte « requiert »
+## (technologie, états) attend ce savoir (l'alliage du bronze au four de fondeur, par exemple).
+func _transformations_connues() -> Array:
+	var res := []
+	for t in def["camp"]["transformations"]:
+		var req: Dictionary = t.get("requiert", {})
+		if req.has("technologie") and not (Technologies.etat(req["technologie"]) in req.get("etats", ["maitrisee"])):
+			continue
+		res.append(t)
+	return res
+
+
 ## Un geste au poste : la première transformation possible (entrée du stock -> sortie au stock).
 func _travailler() -> void:
-	for t in def["camp"]["transformations"]:
+	for t in _transformations_connues():
 		if Etat.possede(t.get("entree", {})):
 			Etat.retirer(t.get("entree", {}))
 			Etat.ajouter(t.get("sortie", {}))

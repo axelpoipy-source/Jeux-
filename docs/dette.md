@@ -4,7 +4,7 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 | Date | Élément | Approximation | À faire |
 |------|---------|---------------|---------|
 | 2026-12-16 | `project.godot` | Godot 4.4 retenu par décision (Axel a délégué le choix). | Vérifier à la première ouverture dans l'éditeur. |
-| 2026-12-17 | Pont vers l'Antiquité | Le bronze n'exige que le cuivre ; l'étain est ignoré. | Ajouter l'étain comme ressource commerciale au début de l'Antiquité. |
+| 2026-12-17 | Pont vers l'Antiquité | ~~Le bronze n'exige que le cuivre ; l'étain est ignoré.~~ Levé le 18/12 : cassitérite minée dans un granite loin du départ. | Commerce de l'étain plus tard dans l'Antiquité. |
 | 2026-12-17 | Coûts et durées de l'arbre | Valeurs de départ non mesurées. | Recalibrer en phase 3 sur les playtests. |
 | 2026-12-17 | Palettes des âges suivants | Seule la palette de la préhistoire est fixée. | Fixer chaque palette au début de la tranche de son âge. |
 | 2026-12-17 | Assets | Sprites et fonds provisoires dessinés en code (`outils/generer_assets.py`). | Remplacer par du pixel art fait main (Claude, pack ou artiste) avant la sortie. |
@@ -110,3 +110,13 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 - Un villageois fatigué sans lit à portée s'allonge où il est (récupère 60 %) ; le joueur, lui, a besoin d'un lit. Deux villageois peuvent dormir sur le même lit.
 - Une fois la tribu gérée en commun (feu de la tribu), la jauge de sommeil suit l'état de la tribu comme les autres besoins : on ne gère plus le sommeil de chacun.
 - La date du lit de feuilles (1,8 million d'années, *Homo erectus* dormant au sol) est une estimation ; les plus vieilles couches conservées ont 200 000 ans. `docs/arbre-prehistoire.md` ne le liste pas encore.
+
+## Passage à l'âge du bronze (18/12)
+- L'étain se mine dans un seul granite par très grand territoire ; en vrai, il venait surtout des graviers de rivière (étain alluvial) et du commerce lointain. Pas de lavage des sables ni de commerce pour l'instant.
+- Le bronze est coulé à l'atelier (moule d'argile compté dans la recette) et non au four de fondeur ; l'alliage, lui, se fait bien au four. Le four fait la première transformation possible : avec cuivre et étain au stock, il allie plutôt que de fondre la malachite.
+- La falaise de granite reprend la forme de la falaise de basalte, repeinte (pas de dessin propre) ; les grains de cassitérite sont les rognons de silex recolorés.
+- Le passage d'âge est célébré par un bandeau et un message, sans trace persistante sur la carte (les traces n'existent pas encore en vue de dessus) ni fête de la tribu.
+- Un seul savoir d'Antiquité pour l'instant (le bronze) : roue, écriture, irrigation, fer restent à faire. L'onglet Antiquité de l'arbre est donc presque vide.
+- Palette de l'Antiquité : famille bronze, patine, lin, guède et garance ajoutée à celle de la préhistoire ; seuls les assets qu'elle liste peuvent l'employer. Le décor de la carte reste dans la palette préhistorique.
+- L'habillage par âge remplace les images de l'interface une à une (« interface.textures ») : les icônes de boutons (sac, arbre, livre…) restent celles de la préhistoire.
+

@@ -85,6 +85,17 @@
         "props/atelier/malachite_2.png"
       ],
       "au_sol_petit": "props/atelier/petit/malachite.png"
+    },
+    "cassiterite": {
+      "nom": "cassitérite",
+      "description": "Pierre noire et très lourde aux reflets gras : le minerai d'étain, qu'on fond avec le cuivre.",
+      "icone": "ui/ressources/cassiterite.png",
+      "au_sol": [
+        "props/atelier/cassiterite_0.png",
+        "props/atelier/cassiterite_1.png",
+        "props/atelier/cassiterite_2.png"
+      ],
+      "au_sol_petit": "props/atelier/petit/cassiterite.png"
     }
   }
 }

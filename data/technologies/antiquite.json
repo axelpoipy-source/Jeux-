@@ -1,0 +1,55 @@
+{
+  "note": "Antiquité, entrée par le bronze (docs/chronologie.md, docs/arbre-prehistoire.md « Pont vers l'Antiquité ») : poterie maîtrisée, puis filon de cuivre et fonte du cuivre, puis étain trouvé en exploration ; le bronze maîtrisé fait passer l'âge (branches.json « ages[].entree_id »).",
+  "technologies": [
+    {
+      "id": "bronze",
+      "nom": "Bronze",
+      "age": "antiquite",
+      "branche": "feu",
+      "etats": [
+        "cachee",
+        "eclairee",
+        "en_apprentissage",
+        "maitrisee"
+      ],
+      "eclairee_par": [
+        "extrait_cassiterite"
+      ],
+      "message_eclairement": "Cette pierre noire est lourde comme du métal. Fondue avec le cuivre, le rendrait-elle plus dur ?",
+      "prerequis": [
+        "fonte_cuivre"
+      ],
+      "apprentissage": {
+        "cout": {
+          "cuivre": 2,
+          "cassiterite": 1
+        },
+        "temps_chercheur": 180,
+        "objectifs": [
+          {
+            "id": "allier_bronze",
+            "libelle": "Fondre ensemble cuivre et étain au four de fondeur",
+            "evenement": "bronze_allie",
+            "quantite": 1
+          },
+          {
+            "id": "couler_hache",
+            "libelle": "Couler une hache de bronze dans un moule d'argile",
+            "evenement": "hache_bronze_coulee",
+            "quantite": 1
+          }
+        ]
+      },
+      "effets": {
+        "debloque": [
+          "hache_bronze",
+          "pic_bronze",
+          "faucille_bronze"
+        ],
+        "modificateurs": {}
+      },
+      "fiche_savoir": "fiches/bronze.md",
+      "il_y_a_ans": 5300
+    }
+  ]
+}

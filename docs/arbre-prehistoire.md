@@ -187,6 +187,20 @@ Contradiction signalée : la vue d'ensemble faisait dépendre l'arc de la sagaie
 2. **Filon de cuivre trouvé en exploration** : un lieu d'exploration de montagne, placé par le seed à distance du camp de départ. Il n'apparaît qu'une fois la poterie maîtrisée, pour garder l'ordre des trois étapes. Le joueur doit y mener une expédition et rapporter de la malachite.
 3. **Bronze maîtrisé** (technologie d'entrée de l'Antiquité). Éclairé par le retour de la malachite au camp. Objectifs : réduire le minerai dans le four ; couler un premier outil. Sa maîtrise déclenche la célébration du passage d'âge.
 
+**Jouable depuis le 18/12 (vue de dessus).** Données : `data/technologies/antiquite.json`, `data/recettes/antiquite.json`, `data/ressources/antiquite.json`. Le chemin réel est plus long que les trois étapes et le jeu le suit :
+
+| Étape | Ce que fait le joueur | Données |
+|---|---|---|
+| Poterie maîtrisée | la malachite apparaît dans le filon de cuivre (`flanc_cuivre`, loin du départ) | `apparait_si` poterie |
+| Fonte du cuivre (7 000 ans) | four de fondeur bâti ; malachite + bois → cuivre | `data/objets/camp.json` |
+| Étain | un granite à cassitérite (`flanc_etain`), encore plus loin (8 morceaux au moins), paraît stérile tant que la fonte du cuivre n'est pas maîtrisée | `data/carte/generation.json` « filon_etain » |
+| Bronze (5 300 ans, entrée de l'Antiquité) | éclairé par la cassitérite extraite ; s'apprend une fois la moitié du Néolithique maîtrisée (époque « Âge du bronze ») ; objectifs : allier cuivre et étain au four, couler une hache dans un moule d'argile | `bronze_allie`, `hache_bronze_coulee` |
+| Passage d'âge | bandeau de célébration ; toute l'interface passe au métal et au tissu | `branches.json` « entree_id », « celebration », « interface.textures » |
+
+Contradiction signalée : ce document fait éclairer le bronze par le retour de la malachite. Le jeu a ajouté entre-temps la fonte du cuivre (éclairée par la malachite) ; le bronze à l'étain demande en plus de l'étain, que la chronologie réelle impose. Le bronze s'éclaire donc à la première cassitérite extraite. L'ancienne approximation « le bronze n'exige que le cuivre » (`docs/dette.md`) est levée.
+
+Outils de bronze (bronze maîtrisé, coulés à l'atelier) : hache (abat 4 fois plus vite qu'à mains nues, rendement double), pic (meilleur outil de mineur, sépare les veines fines), faucille (moisson triple).
+
 ## Savoirs du campement (ajout du 18/12, demande d'Axel)
 
 Chaque bâtiment du campement passe par l'arbre, à sa date réelle (`data/technologies/camp.json`, bâtiments dans `data/objets/camp.json`, recettes dans `data/recettes/camp.json`). Les bâtiments déjà liés à un savoir existant (tas de bois et foyer de pierres : maîtrise du feu ; cadre à tanner : travail des peaux ; aire de taille : taille du silex ; séchoir : fumage et séchage ; paroi peinte : peinture rupestre ; four de potier : poterie ; habitats existants) n'ont pas de savoir propre.

@@ -38,7 +38,7 @@ La palette de référence en machine est `data/palettes/prehistoire.json`. Les t
 
 ### Âges suivants
 
-Principe : chaque âge garde la structure (ombres, ciel, terre, végétation, eau, pierre, feu réservé) et y ajoute une famille propre à l'âge : bronze et ocres saturés pour l'Antiquité, pigments d'enluminure pour les âges intermédiaires, suies et briques pour l'industrie, couleurs artificielles pour l'ère moderne, lumières froides pour le futurisme. Chaque palette est fixée au début de la tranche de son âge (plan, phase 5).
+Principe : chaque âge garde la structure (ombres, ciel, terre, végétation, eau, pierre, feu réservé) et y ajoute une famille propre à l'âge : bronze et ocres saturés pour l'Antiquité, pigments d'enluminure pour les âges intermédiaires, suies et briques pour l'industrie, couleurs artificielles pour l'ère moderne, lumières froides pour le futurisme. Chaque palette est fixée au début de la tranche de son âge (plan, phase 5). Antiquité fixée le 18/12 (`data/palettes/antiquite.json`) : bronze (cinq tons du brun sombre au doré, jamais orange vif), patine vert-de-gris, lin écru, laine teinte à la guède (bleu) et à la garance (rouge). L'interface de l'âge du bronze est en métal et tissu : laine à carreaux, toile de lin tendue par des agrafes à spirale, cadre et boutons de bronze riveté (`outils/assets_bronze.py`).
 
 ## Banque de fonds assemblables
 
