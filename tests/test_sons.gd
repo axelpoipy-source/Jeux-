@@ -49,7 +49,8 @@ func _initialize() -> void:
 	refs.append_array(c.get("especes", {}).values())
 	refs.append_array(c.get("nuit", {}).get("sons", []))
 	refs.append_array(c.get("jour", {}).get("sons", []))
-	refs.append(c.get("tonnerre", {}).get("son", ""))
+	if c.has("tonnerre"):
+		refs.append(c["tonnerre"].get("son", ""))
 	var manquants := refs.filter(func(r): return not sons.has(str(r)))
 	verifier(manquants.is_empty(), "chaque geste, pas, événement et cri renvoie à un son connu %s" % str(manquants))
 	var fichiers := []

@@ -25,6 +25,8 @@ var _gestes: Dictionary = {}          # id d'instance -> {"noeud", "son", "inter
 var _pas: Dictionary = {}             # id d'instance -> distance parcourue depuis le dernier pas
 var _sondage := 0.0                   # prochaine mesure de l'eau et des feux autour du joueur
 var _mesures: Dictionary = {}         # id d'ambiance -> niveau voulu (0..1)
+var _baisse := 0.0                    # temps restant où la musique se fait discrète (gros bruit)
+var _baisse_db := 0.0                 # baisse actuelle de la musique, lissée
 
 
 func _ready() -> void:
@@ -37,6 +39,7 @@ func _ready() -> void:
 			var i := AudioServer.bus_count - 1
 			AudioServer.set_bus_name(i, nom)
 			AudioServer.set_bus_send(i, "Master")
+	_habiller_bus()
 	if Etat.has_method("appliquer_volumes"):
 		Etat.appliquer_volumes()
 	for k in NB_VOIX:
@@ -73,6 +76,24 @@ func _ready() -> void:
 	Etat.membre_arrive.connect(func(_id): if Etat.temps_jeu > 2.0: jingle("membre_arrive"))
 	Etat.membre_mort.connect(func(_id, _c): jingle("membre_mort"))
 	Technologies.technologie_maitrisee.connect(func(_id): if Etat.temps_jeu > 2.0: jingle("savoir_maitrise"))
+
+
+## Bruits fondus dans l'ambiance (data/sons.json « mixage ») : un peu d'écho de plein air et des
+## aigus adoucis, appliqués au bus entier pour que tous les bruits partagent le même espace.
+func _habiller_bus() -> void:
+	var b := AudioServer.get_bus_index("Bruits")
+	var m: Dictionary = donnees.get("mixage", {}).get("bruits", {})
+	if b < 0 or m.is_empty() or AudioServer.get_bus_effect_count(b) > 0:
+		return
+	var r := AudioEffectReverb.new()
+	r.room_size = float(m.get("reverb_piece", 0.35))
+	r.wet = float(m.get("reverb_humide", 0.1))
+	r.dry = 1.0
+	r.damping = float(m.get("reverb_amorti", 0.6))
+	AudioServer.add_bus_effect(b, r)
+	var f := AudioEffectLowPassFilter.new()
+	f.cutoff_hz = float(m.get("coupe_aigus_hz", 9000))
+	AudioServer.add_bus_effect(b, f)
 
 
 func _lire(chemin: String) -> Dictionary:
@@ -122,6 +143,8 @@ func jouer(id: String, pos = null, volume_db := 0.0) -> Node:
 	var h: Array = s.get("hauteur", [1.0, 1.0])
 	j.pitch_scale = _tirer(h) if h.size() >= 2 else 1.0
 	j.play()
+	if id in donnees.get("mixage", {}).get("sons_qui_baissent_la_musique", []):
+		_baisse = float(donnees.get("mixage", {}).get("musique_baisse_s", 2.5))
 	return j
 
 
@@ -183,7 +206,7 @@ func pas(n: Node2D, distance: float, mode := "marche") -> void:
 		return
 	var k := n.get_instance_id()
 	var fait: float = _pas.get(k, 0.0) + distance
-	var cle := {"course": "course_distance_px", "ramer": "ramer_distance_px"}.get(mode, "distance_px")
+	var cle: String = {"course": "course_distance_px", "ramer": "ramer_distance_px"}.get(mode, "distance_px")
 	var seuil := float(p.get(cle, 13))
 	if fait < seuil:
 		_pas[k] = fait
@@ -241,6 +264,12 @@ func _process(delta: float) -> void:
 	if en_jeu and not get_tree().paused:
 		_cris(delta)
 		_musique_de_fond(delta)
+	# la musique s'efface un instant derrière un gros bruit, puis revient doucement
+	_baisse = maxf(0.0, _baisse - delta)
+	var voulu_db := float(donnees.get("mixage", {}).get("musique_baisse_db", -6.0)) if _baisse > 0.0 else 0.0
+	_baisse_db = move_toward(_baisse_db, voulu_db, delta * (12.0 if voulu_db < _baisse_db else 3.0))
+	if _musique.playing:
+		_musique.volume_db = float(donnees.get("musique", {}).get("volume_db", -6)) + _baisse_db
 
 
 ## Niveau voulu de chaque boucle d'ambiance, selon le lieu, l'heure et le temps qu'il fait.
@@ -300,7 +329,7 @@ func _proximite_eau(pos: Vector2, codes: Array, portee: float) -> float:
 		return 1.0
 	for r in [0.2, 0.4, 0.6, 0.8, 1.0]:
 		for k in 12:
-			var q := pos + Vector2.from_angle(TAU * k / 12.0) * portee * r
+			var q: Vector2 = pos + Vector2.from_angle(TAU * k / 12.0) * portee * r
 			if int(carte.eau_a(q)) in codes:
 				return 1.0 - r + 0.2
 	return 0.0
