@@ -243,7 +243,21 @@ func appliquer_habillage(age: String) -> void:
 		for k in tx:
 			habillage_textures[k] = tx[k]
 		if a["id"] == age:
+			for e in etapes_atteintes(a):
+				var te: Dictionary = e.get("interface", {}).get("textures", {})
+				for k in te:
+					habillage_textures[k] = te[k]
 			break
+
+
+## Étapes d'un âge (« ages[].etapes » : un savoir, un habillage qui complète celui de l'âge) dont le
+## savoir est maîtrisé, dans l'ordre : l'âge du fer habille l'Antiquité de fer et de garance.
+func etapes_atteintes(age: Dictionary) -> Array:
+	var res := []
+	for e in age.get("etapes", []):
+		if Technologies.etat(str(e.get("savoir", ""))) == Technologies.MAITRISEE:
+			res.append(e)
+	return res
 
 
 func texture(chemin: String) -> Texture2D:

@@ -85,9 +85,26 @@
                 "maitrisee"
               ]
             }
+          },
+          {
+            "entree": {
+              "pot": 3
+            },
+            "sortie": {
+              "cuivre": 1
+            },
+            "evenement": "echange_conclu",
+            "requiert": {
+              "technologie": "commerce_etain",
+              "etats": [
+                "en_apprentissage",
+                "maitrisee"
+              ]
+            }
           }
         ],
-        "note": "Les marchands échangent l'étain contre des peaux, du cuir, des pots et de la viande séchée : la première offre que le stock permet. Avant le savoir du commerce, la rencontre l'éclaire (sans_savoir)."
+        "note": "Les marchands échangent l'étain et le cuivre contre des peaux, du cuir, des pots et de la viande séchée. Le joueur choisit son offre dans une fenêtre (« choix », Hud.ouvrir_echange) ; un villageois prend la première possible. Avant le savoir du commerce, la rencontre l'éclaire (sans_savoir).",
+        "choix": true
       },
       "note": "Caravane de marchands d'étain (PixelLab), rare et loin du départ (data/carte/generation.json « caravanes »). Elle n'existe sur la carte qu'une fois le bronze maîtrisé (visible_si)."
     },
@@ -175,9 +192,26 @@
                 "maitrisee"
               ]
             }
+          },
+          {
+            "entree": {
+              "pot": 3
+            },
+            "sortie": {
+              "cuivre": 1
+            },
+            "evenement": "echange_conclu",
+            "requiert": {
+              "technologie": "commerce_etain",
+              "etats": [
+                "en_apprentissage",
+                "maitrisee"
+              ]
+            }
           }
         ],
-        "note": "Les marchands échangent l'étain contre des peaux, du cuir, des pots et de la viande séchée : la première offre que le stock permet. Avant le savoir du commerce, la rencontre l'éclaire (sans_savoir)."
+        "note": "Les marchands échangent l'étain et le cuivre contre des peaux, du cuir, des pots et de la viande séchée. Le joueur choisit son offre dans une fenêtre (« choix », Hud.ouvrir_echange) ; un villageois prend la première possible. Avant le savoir du commerce, la rencontre l'éclaire (sans_savoir).",
+        "choix": true
       },
       "note": "Caravane de marchands d'étain (PixelLab), rare et loin du départ (data/carte/generation.json « caravanes »). Elle n'existe sur la carte qu'une fois le bronze maîtrisé (visible_si)."
     },
@@ -265,11 +299,224 @@
                 "maitrisee"
               ]
             }
+          },
+          {
+            "entree": {
+              "pot": 3
+            },
+            "sortie": {
+              "cuivre": 1
+            },
+            "evenement": "echange_conclu",
+            "requiert": {
+              "technologie": "commerce_etain",
+              "etats": [
+                "en_apprentissage",
+                "maitrisee"
+              ]
+            }
           }
         ],
-        "note": "Les marchands échangent l'étain contre des peaux, du cuir, des pots et de la viande séchée : la première offre que le stock permet. Avant le savoir du commerce, la rencontre l'éclaire (sans_savoir)."
+        "note": "Les marchands échangent l'étain et le cuivre contre des peaux, du cuir, des pots et de la viande séchée. Le joueur choisit son offre dans une fenêtre (« choix », Hud.ouvrir_echange) ; un villageois prend la première possible. Avant le savoir du commerce, la rencontre l'éclaire (sans_savoir).",
+        "choix": true
       },
       "note": "Caravane de marchands d'étain (PixelLab), rare et loin du départ (data/carte/generation.json « caravanes »). Elle n'existe sur la carte qu'une fois le bronze maîtrisé (visible_si)."
+    },
+    {
+      "id": "caravane_de_passage_2",
+      "nom": "marchands d'étain",
+      "plan": "jeu",
+      "categorie": "caravane",
+      "sprite": {
+        "feuille": "sprites/antiquite/caravane_marchande_3.png",
+        "cadre": [
+          60,
+          46
+        ],
+        "animations": {
+          "statique": {
+            "ligne": 0,
+            "frames": 1,
+            "fps": 1
+          }
+        }
+      },
+      "portee_action_px": 8,
+      "action": "echanger",
+      "libelle_action": "Échanger avec les marchands",
+      "duree_usage": 3.0,
+      "camp": {
+        "transformations": [
+          {
+            "entree": {
+              "peau": 3,
+              "pot": 1
+            },
+            "sortie": {
+              "cassiterite": 2
+            },
+            "evenement": "echange_conclu",
+            "requiert": {
+              "technologie": "commerce_etain",
+              "etats": [
+                "en_apprentissage",
+                "maitrisee"
+              ]
+            }
+          },
+          {
+            "entree": {
+              "cuir": 2,
+              "viande_sechee": 2
+            },
+            "sortie": {
+              "cassiterite": 2
+            },
+            "evenement": "echange_conclu",
+            "requiert": {
+              "technologie": "commerce_etain",
+              "etats": [
+                "en_apprentissage",
+                "maitrisee"
+              ]
+            }
+          },
+          {
+            "entree": {
+              "viande_sechee": 4
+            },
+            "sortie": {
+              "cuivre": 1
+            },
+            "evenement": "echange_conclu",
+            "requiert": {
+              "technologie": "commerce_etain",
+              "etats": [
+                "en_apprentissage",
+                "maitrisee"
+              ]
+            }
+          },
+          {
+            "entree": {
+              "pot": 3
+            },
+            "sortie": {
+              "cuivre": 1
+            },
+            "evenement": "echange_conclu",
+            "requiert": {
+              "technologie": "commerce_etain",
+              "etats": [
+                "en_apprentissage",
+                "maitrisee"
+              ]
+            }
+          }
+        ],
+        "note": "Les marchands échangent l'étain et le cuivre contre des peaux, du cuir, des pots et de la viande séchée. Le joueur choisit son offre dans une fenêtre (« choix », Hud.ouvrir_echange) ; un villageois prend la première possible. Avant le savoir du commerce, la rencontre l'éclaire (sans_savoir).",
+        "choix": true
+      },
+      "note": "Caravane qui fait halte au feu de la tribu pour une journée (data/camp.json « visites »), une fois le commerce maîtrisé : on y échange sans voyager, aux prix des caravanes.",
+      "duree_vie_s": 360
+    },
+    {
+      "id": "caravane_de_passage_1",
+      "nom": "marchands d'étain",
+      "plan": "jeu",
+      "categorie": "caravane",
+      "sprite": {
+        "feuille": "sprites/antiquite/caravane_marchande_1.png",
+        "cadre": [
+          58,
+          54
+        ],
+        "animations": {
+          "statique": {
+            "ligne": 0,
+            "frames": 1,
+            "fps": 1
+          }
+        }
+      },
+      "portee_action_px": 8,
+      "action": "echanger",
+      "libelle_action": "Échanger avec les marchands",
+      "duree_usage": 3.0,
+      "camp": {
+        "transformations": [
+          {
+            "entree": {
+              "peau": 3,
+              "pot": 1
+            },
+            "sortie": {
+              "cassiterite": 2
+            },
+            "evenement": "echange_conclu",
+            "requiert": {
+              "technologie": "commerce_etain",
+              "etats": [
+                "en_apprentissage",
+                "maitrisee"
+              ]
+            }
+          },
+          {
+            "entree": {
+              "cuir": 2,
+              "viande_sechee": 2
+            },
+            "sortie": {
+              "cassiterite": 2
+            },
+            "evenement": "echange_conclu",
+            "requiert": {
+              "technologie": "commerce_etain",
+              "etats": [
+                "en_apprentissage",
+                "maitrisee"
+              ]
+            }
+          },
+          {
+            "entree": {
+              "viande_sechee": 4
+            },
+            "sortie": {
+              "cuivre": 1
+            },
+            "evenement": "echange_conclu",
+            "requiert": {
+              "technologie": "commerce_etain",
+              "etats": [
+                "en_apprentissage",
+                "maitrisee"
+              ]
+            }
+          },
+          {
+            "entree": {
+              "pot": 3
+            },
+            "sortie": {
+              "cuivre": 1
+            },
+            "evenement": "echange_conclu",
+            "requiert": {
+              "technologie": "commerce_etain",
+              "etats": [
+                "en_apprentissage",
+                "maitrisee"
+              ]
+            }
+          }
+        ],
+        "note": "Les marchands échangent l'étain et le cuivre contre des peaux, du cuir, des pots et de la viande séchée. Le joueur choisit son offre dans une fenêtre (« choix », Hud.ouvrir_echange) ; un villageois prend la première possible. Avant le savoir du commerce, la rencontre l'éclaire (sans_savoir).",
+        "choix": true
+      },
+      "note": "Caravane qui fait halte au feu de la tribu pour une journée (data/camp.json « visites »), une fois le commerce maîtrisé : on y échange sans voyager, aux prix des caravanes.",
+      "duree_vie_s": 360
     },
     {
       "id": "comptoir",
@@ -315,7 +562,8 @@
             "evenement": "echange_conclu"
           }
         ],
-        "note": "Les marchands passent désormais par le camp : on échange sans voyager, à un moins bon prix qu'auprès des caravanes."
+        "note": "Les marchands passent désormais par le camp : on échange sans voyager, à un moins bon prix qu'auprès des caravanes.",
+        "choix": true
       },
       "action": "travailler",
       "libelle_action": "Commercer au comptoir",

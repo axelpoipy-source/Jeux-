@@ -268,6 +268,55 @@ ICONES = {"roue": ic_roue, "tablette_argile": ic_tablette, "hematite": ic_hemati
           "hache_fer": ic_hache_fer, "pic_fer": ic_pic_fer}
 
 
+# ------------------------------------------------------------------ habillage de l'âge du fer
+# L'âge du fer (Hallstatt, La Tène) : fer forgé gris sombre au lieu du bronze doré, laine teinte à la
+# garance (rouge brun) au lieu de la guède, rouille au lieu de la patine, triskèle celte. Chaque image
+# de l'habillage du bronze est repeinte couleur par couleur (mêmes tailles, mêmes marges).
+FER = {"bronze_1": "gris_1", "bronze_2": "gris_2", "bronze_3": "gris_3", "bronze_4": "gris_4", "bronze_5": "gris_5",
+       "patine_1": "roux_2", "patine_2": "roux_4", "guede_1": "peau_1", "guede_2": "garance_1",
+       "guede_3": "garance_2", "garance_1": "guede_2", "garance_2": "guede_3"}
+HABILLAGE_FER = {"fenetre_laine": "fenetre_fer", "bulle_laine": "bulle_fer", "bouton_bronze": "bouton_fer",
+                 "bouton_bronze_presse": "bouton_fer_presse", "laine": "laine_garance", "atelier_lin": "atelier_lin_fer",
+                 "arbre_lin": "arbre_lin_fer", "cadre_bronze": "cadre_fer", "medaillon_bronze": "medaillon_fer",
+                 "motif_soleil": "motif_soleil", "sac_laine": "sac_fer", "case_bronze": "case_fer",
+                 "case_bronze_choisie": "case_fer_choisie", "frise_spirale": "frise_fer", "cordon_laine": "cordon_fer"}
+
+
+def repeindre(img, table):
+    pal = dict(PREHISTO["couleurs"])
+    pal.update(json.load(open(AB.PAL_ANTIQ))["couleurs"])
+    a = np.asarray(img.convert("RGBA")).copy()
+    sortie = a.copy()
+    for src, dst in table.items():
+        r = np.array(_hex(pal[src]))
+        m = (a[..., :3] == r).all(-1) & (a[..., 3] > 0)
+        sortie[m, :3] = _hex(pal[dst])
+    return Image.fromarray(sortie, "RGBA")
+
+
+def motif_triskele():
+    """Triskèle de La Tène (trois spirales tournant autour d'un centre), tissé en lin plus foncé."""
+    n = 96
+    t = AA.Toile(n, n, 1)
+    import math
+    for b in range(3):
+        a0 = b * math.tau / 3
+        cx, cy = 48 + 17 * math.cos(a0), 48 + 17 * math.sin(a0)
+        for k in range(90):
+            a = a0 + math.pi + k * .16
+            rr = 1 + k * .14
+            t.peindre(AA.ellipse(t, cx + rr * math.cos(a), cy + rr * math.sin(a), 1.3, 1.3), "lin_2")
+    t.peindre(AA.ellipse(t, 48, 48, 3, 3), "lin_2")
+    return t
+
+
+def habillage_fer():
+    for src, dst in HABILLAGE_FER.items():
+        img = Image.open(os.path.join(RACINE, "assets/ui/antiquite/%s.png" % src))
+        AB.ecrire(repeindre(img, FER), "ui/fer/%s.png" % dst)
+    AB.ecrire(motif_triskele().image(), "ui/fer/motif_triskele.png")
+
+
 def maj_cadres(ids_chemins):
     """Recopie la taille de chaque dessin dans le « cadre » de sa déclaration (unités du monde)."""
     for fic in ("data/objets/antiquite.json", "data/objets/camp.json"):
@@ -333,6 +382,7 @@ def main():
     open(chemin, "w").write(json.dumps(d, ensure_ascii=False, indent=2) + "\n")
     # dessins en pixels : falaise d'hématite, icônes (palette de l'Antiquité)
     flanc_hematite()
+    habillage_fer()
     for nom, dessin in ICONES.items():
         AB.ecrire(icones_ressources.icone(dessin), "ui/ressources/%s.png" % nom)
     pa = json.load(open(AB.PAL_ANTIQ))

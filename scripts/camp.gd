@@ -126,7 +126,43 @@ func _sur_aube() -> void:
 	if not gain.is_empty():
 		Etat.ajouter(gain)
 		Etat.dire("Le camp a produit : " + Donnees.texte_cout(gain))
+	_visites()
 	_maj_effets()
+
+
+## Visiteurs du camp (data/camp.json « visites ») : une caravane de marchands passe de temps en
+## temps au feu de la tribu une fois le commerce connu, reste un jour puis repart. Le jour de passage
+## est tiré de la graine (un jour sur « tous_les_jours », décalé par visite).
+func _visites() -> void:
+	var f := feu()
+	if f == null or partie.monde == null:
+		return
+	for v in conf().get("visites", []):
+		var req: Dictionary = v.get("requiert", {})
+		if req.has("technologie") and not (Technologies.etat(req["technologie"]) in req.get("etats", ["maitrisee"])):
+			continue
+		var n := maxi(1, int(v.get("tous_les_jours", 5)))
+		var decal := absi(hash([Etat.graine, "visite", v.get("id", "")])) % n
+		if Etat.jour % n != decal:
+			continue
+		var deja := false
+		for o in partie.monde.places:
+			if is_instance_valid(o) and str(o.def.get("id", "")) in v["objets"]:
+				deja = true
+		if deja:
+			continue
+		var rng := RandomNumberGenerator.new()
+		rng.seed = hash([Etat.graine, "visite", v.get("id", ""), Etat.jour])
+		var id: String = v["objets"][rng.randi_range(0, v["objets"].size() - 1)]
+		var ec: Array = v.get("ecart_px", [70, 110])
+		for i in 24:
+			var q: Vector2 = f.position + Vector2.from_angle(rng.randf() * TAU) * rng.randf_range(float(ec[0]), float(ec[1]))
+			if partie.monde.libre(q, 24.0):
+				partie.monde.placer_objet(id, q.round())
+				Etat.dire(str(v.get("message", "")))
+				if v.has("evenement"):
+					Etat.signaler(v["evenement"])
+				break
 
 
 # ------------------------------------------------------------------ construction
