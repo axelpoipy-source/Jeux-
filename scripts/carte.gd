@@ -483,6 +483,50 @@ func objet_place_proche(id: String, p: Vector2, r: float) -> Node:
 	return null
 
 
+# ------------------------------------------------------------------ prédateurs
+## Les membres de la tribu présents sur la carte.
+func humains() -> Array:
+	if heros == null or not is_instance_valid(heros) or heros.partie == null:
+		return [] if heros == null else [heros]
+	return heros.partie.humains.values()
+
+
+## Le membre le plus proche de p à moins de r ; hors de toute protection si exposes.
+func humain_proche(p: Vector2, r: float, exposes := false) -> Node2D:
+	var meilleur: Node2D = null
+	var d_min := r
+	for h in humains():
+		if not is_instance_valid(h):
+			continue
+		var d: float = p.distance_to(h.position)
+		if d <= d_min and not (exposes and est_protege(h.position)):
+			d_min = d
+			meilleur = h
+	return meilleur
+
+
+## Centre du repoussoir (feu, palissade, torche du meneur) qui couvre p, ou (INF, INF).
+func repoussoir_proche(p: Vector2) -> Vector2:
+	var reg: Dictionary = Donnees.carte.get("predateurs", {})
+	var rep: Dictionary = reg.get("repoussoirs", {})
+	for o in places:
+		if not is_instance_valid(o):
+			continue
+		# par identifiant, ou par catégorie (le foyer d'une hutte est de la catégorie feu_camp)
+		var cle_r: String = o.def.get("id", "") if rep.has(o.def.get("id", "")) else str(o.def.get("categorie", ""))
+		if rep.has(cle_r) and o.position.distance_to(p) <= float(rep[cle_r]):
+			return o.position
+	var t: Dictionary = reg.get("torche", {})
+	if not t.is_empty() and heros != null and is_instance_valid(heros) and Etat.est_equipe(str(t.get("ressource", "torche"))) \
+			and heros.position.distance_to(p) <= float(t.get("rayon_px", 70)):
+		return heros.position
+	return Vector2(INF, INF)
+
+
+func est_protege(p: Vector2) -> bool:
+	return repoussoir_proche(p).x != INF
+
+
 func placer_objet(id: String, p: Vector2) -> Node:
 	var o := _creer(id, "", p)
 	places.append(o)

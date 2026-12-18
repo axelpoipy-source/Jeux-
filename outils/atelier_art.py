@@ -10,7 +10,7 @@ Les tirages servent seulement à varier les formes et sont fixés par une graine
 est toujours la même.
 
 Usage : python3 outils/atelier_art.py   (depuis la racine du projet)
-Écrit assets/ui/atelier_terre.png (motif répétable), assets/ui/atelier_peau.png (9 tranches), assets/props/atelier/*.png et le champ « au_sol » de chaque
+Écrit assets/ui/atelier_cadre.png, assets/props/atelier/*.png et le champ « au_sol » de chaque (la litière et la peau de bête : outils/atelier_decor.py)
 ressource dans data/ressources/*.json.
 """
 import glob
@@ -78,7 +78,7 @@ def poly(t, pts):
 def trait(t, pts, ep):
     k = t.k
     if ep <= 1:
-        k_ep = max(1, int(k * 0.75))      # les traits fins restent fins : c'est là qu'est le détail
+        k_ep = max(1, int(k * 0.75 * ep))   # les traits fins restent fins (jusqu'au pixel) : c'est là qu'est le détail
     else:
         k_ep = ep * k
 
@@ -119,22 +119,46 @@ def hache(h, w, graine):
     return (v & 0xFFFF) / 65535.0
 
 
-def modele(t, m, rampe, graine=0, grain=0.12, base=None):
-    """Peint m en volume : clair vers le haut-gauche, sombre vers le bas-droite, grain de matière."""
+BAYER = np.array([[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]]) / 16.0 - 0.47
+
+
+def _bruit_doux(h, w, graine, pas):
+    """Taches organiques de la matière (valeurs 0..1 interpolées tous les pas pixels)."""
+    pas = max(2, int(pas))
+    g = hache(h // pas + 2, w // pas + 2, graine)
+    im = Image.fromarray((g * 255).astype(np.uint8), "L")
+    im = im.resize(((w // pas + 2) * pas, (h // pas + 2) * pas), Image.BICUBIC)
+    return np.array(im)[:h, :w] / 255.0
+
+
+def modele(t, m, rampe, graine=0, grain=0.12, base=None, relief=1.0, taches=0.4):
+    """Peint m en volume, comme une petite sculpture éclairée du haut-gauche :
+    - un relief bombé (hauteur tirée de la distance au bord) dont la pente donne la lumière ;
+    - un liseré de lumière sur le bord éclairé et une ombre de contact sur le bord opposé ;
+    - les taches de la matière (bruit doux à deux échelles) et son grain fin ;
+    - un tramage ordonné entre deux teintes de la rampe : des dégradés sans couleur hors palette."""
     n = len(rampe)
     base = n // 2 if base is None else base
-    niv = np.full(m.shape, float(base))
-    for k in range(1, 1 + 2 * t.k):
-        niv += (m & ~decale(m, k, k)) * 0.8 / t.k    # bord tourné vers la lumière
-    for k in range(1, 1 + 3 * t.k):
-        niv -= (m & ~decale(m, -k, -k)) * 0.7 / t.k  # bord dans l'ombre
-    niv += (m & ~decale(m, 1, 1)) * 0.6              # liseré de lumière d'un pixel
+    if not m.any():
+        return
+    R = int(max(2, min(6 * t.k, erosions(m, 8 * t.k).max())))   # le relief couvre toute l'épaisseur
+    d = erosions(m, R).astype(float)
+    hauteur = np.sqrt(np.clip(1 - (1 - d / R) ** 2, 0, 1)) * R   # dôme jusqu'au cœur de la pièce
+    gy, gx = np.gradient(hauteur)
+    nz = 1.0 / np.sqrt(gx * gx + gy * gy + 1.0)
+    lum = (-gx * 0.55 - gy * 0.65) * nz + nz * 0.55             # lumière du haut-gauche, un peu de face
+    niv = np.full(m.shape, float(base)) + (lum - 0.62) * 3.2 * relief
+    niv += (m & ~decale(m, 1, 1)) * 0.8                           # liseré de lumière d'un pixel
+    niv -= (m & ~decale(m, -1, -1)) * 0.6                         # bord dans l'ombre
     ys = np.where(m.any(1))[0]
-    if len(ys):
-        y = np.mgrid[0:t.h, 0:t.w][0]
-        niv -= (y - ys.min()) / max(1, ys.max() - ys.min()) * 0.8 - 0.4
+    y = np.mgrid[0:t.h, 0:t.w][0]
+    niv -= (y - ys.min()) / max(1, ys.max() - ys.min()) * 0.5 - 0.25
+    if taches:
+        niv += (_bruit_doux(t.h, t.w, graine + 71, 2.5 * t.k) - 0.5) * taches * 1.5
+        niv += (_bruit_doux(t.h, t.w, graine + 13, t.k) - 0.5) * taches * 0.7
     hs = hache(t.h, t.w, graine)
-    niv += np.where(hs < grain, 1, 0) - np.where(hs > 1 - grain, 1, 0)
+    niv += np.where(hs < grain, 0.8, 0) - np.where(hs > 1 - grain, 0.8, 0)
+    niv += np.tile(BAYER, (t.h // 4 + 1, t.w // 4 + 1))[:t.h, :t.w] * 0.45
     niv = np.clip(np.round(niv), 0, n - 1).astype(int)
     for i, nom in enumerate(rampe):
         t.peindre(m & (niv == i), nom)
@@ -174,29 +198,60 @@ POISSON = ["nuit_2", "ciel_1", "lointain_1", "eau_2", "lointain_2", "neige_ombre
 COQUILLE = ["terre_4", "sable_2", "sable_3", "ciel_4", "ciel_3"]
 
 
+def fissure(t, rng, m, x0, y0, longueur, angle, sombre, clair, ep=1):
+    """Fêlure ou sillon : un trait sombre qui serpente, sa lèvre basse éclairée (on la voit en creux)."""
+    pts, x, y = [(x0, y0)], x0, y0
+    for _ in range(4):
+        angle += rng.uniform(-.25, .25)
+        x, y = x + math.cos(angle) * longueur / 4, y + math.sin(angle) * longueur / 4
+        pts.append((x, y))
+    f = trait(t, pts, ep) & decale(m, 1, 1) & decale(m, -1, -1)
+    t.peindre(decale(f, 1, 1) & m & ~f, clair)
+    t.peindre(f, sombre)
+    return f
+
+
+def mouchetures(t, m, graine, pas, seuil, nom):
+    """Petites taches groupées (lichen, pores, poudre) : là où un bruit doux dépasse le seuil."""
+    b = _bruit_doux(t.h, t.w, graine, pas) * (0.6 + 0.4 * hache(t.h, t.w, graine + 5))
+    t.peindre(m & (b > seuil) & decale(m, 1, 1) & decale(m, -1, -1), nom)
+
+
 # ------------------------------------------------------------------ ressources
 def pierre(g):
     t, rng = Toile(), np.random.RandomState(g)
     m = galet(t, rng, 20, 21, rng.uniform(11, 15), rng.uniform(8, 11), 0.2, angle=rng.uniform(-.5, .5))
-    modele(t, m, PIERRE, g, 0.16)
-    # veines et éclats de lumière sur la surface
+    modele(t, m, PIERRE, g, 0.12, taches=.55)
+    # une face plane taillée par l'usure, plus claire, et son arête
+    fa = galet(t, rng, 17 + rng.uniform(-2, 2), 18, rng.uniform(5, 7), rng.uniform(3, 4), .2, 7) & m
+    modele(t, fa, PIERRE, g + 4, .06, base=4, relief=.4, taches=.25)
+    t.peindre(fa & ~decale(fa, -1, -1) & ~decale(fa, 0, -1), "gris_3")
+    # fêlures, piqûres et lichen
     for _ in range(rng.randint(1, 3)):
-        x0, y0 = rng.uniform(12, 26), rng.uniform(16, 24)
-        v = trait(t, [(x0, y0), (x0 + rng.uniform(-6, 6), y0 + rng.uniform(2, 6))], 1) & m
-        t.peindre(v & ~decale(~m, 0, 0), "gris_3")
+        fissure(t, rng, m, rng.uniform(13, 26), rng.uniform(16, 24), rng.uniform(6, 11), rng.uniform(0, math.pi), "roche_ombre", "gris_5", ep=.5)
+    t.peindre(m & (hache(t.h, t.w, g + 8) > .985) & decale(m, 2, 2), "roche_ombre")
+    mouchetures(t, m, g + 30, 1.5 * t.k, .72, "vegetation_3")
+    mouchetures(t, m, g + 31, t.k, .78, "sable_3")
     return finir(t)
 
 
 def silex(g):
     t, rng = Toile(), np.random.RandomState(g)
     m = galet(t, rng, 20, 21, rng.uniform(10, 14), rng.uniform(8, 11), 0.28, 9, rng.uniform(-.6, .6))
-    modele(t, m, CORTEX, g, 0.2)           # cortex crayeux
-    # cassure : le cœur vitreux sombre apparaît sur une face
-    c = galet(t, rng, 20 + rng.uniform(-3, 3), 20 + rng.uniform(-2, 2), rng.uniform(5, 9), rng.uniform(4, 7), 0.3, 7) & m
-    c &= decale(m, 1, 1) & decale(m, -1, -1)
-    modele(t, c, SILEX, g + 1, 0.1)
-    reflet = c & ~decale(c, 2, 1)
-    t.peindre(reflet & (hache(t.h, t.w, g) < 0.5), "ciel_2")
+    modele(t, m, CORTEX, g, 0.22, taches=.6)        # cortex crayeux, poreux
+    mouchetures(t, m, g + 3, t.k, .7, "terre_4")
+    # cassure : le cœur vitreux sombre apparaît sur une face, avec ses ondes de choc
+    cx, cy = 20 + rng.uniform(-3, 3), 20 + rng.uniform(-2, 2)
+    c = galet(t, rng, cx, cy, rng.uniform(6, 9), rng.uniform(4, 7), 0.3, 7) & m
+    c &= decale(m, 2, 2) & decale(m, -2, -2)
+    modele(t, c, SILEX, g + 1, 0.04, relief=.7, taches=.3)
+    y, x = coords(t)
+    px, py = cx - 6, cy + 4                          # point d'impact
+    r = np.hypot(x - px, (y - py) * 1.2)
+    ondes = c & ((r * 1.4).astype(int) % 3 == 0) & ~decale(c, 1, 1) | (c & ((r * 1.4).astype(int) % 3 == 0) & (hache(t.h, t.w, g + 2) < .35))
+    t.peindre(ondes, "gris_2")
+    t.peindre(c & ~decale(c, 2, 1), "ciel_1")
+    t.peindre(c & ~decale(c, 1, 1) & (hache(t.h, t.w, g) < .6), "ciel_2")   # tranchant translucide
     return finir(t)
 
 
@@ -212,9 +267,11 @@ def eclat(g):
     modele(t, m, SILEX, g, 0.08, base=3)
     # tranchant translucide et ondes de percussion
     t.peindre(m & ~decale(m, 1, 1), "ciel_2")
-    for k in range(2, 7, 2):
-        o = m & ~decale(m, k, 0) & decale(m, k - 1, 0)
-        t.peindre(o & (hache(t.h, t.w, g + k) < .6), "gris_2")
+    y, x = coords(t)
+    px, py = pts[2]                                  # talon : point d'impact du percuteur
+    r = np.hypot(x - px, y - py)
+    t.peindre(m & ((r * 1.3).astype(int) % 3 == 0) & decale(m, 2, 2) & (hache(t.h, t.w, g + 4) < .7), "gris_2")
+    t.peindre(m & (r < 2.2) & (r > 1.2), "ciel_1")      # bulbe de percussion
     return finir(t)
 
 
@@ -278,16 +335,29 @@ def bois(g):
     if rng.rand() < .7:                                      # moignon de branche
         f = rng.uniform(.2, .7)
         b0 = (p0[0] + (p1[0] - p0[0]) * f, p0[1] + (p1[1] - p0[1]) * f)
-        m |= trait(t, [b0, (b0[0] + rng.uniform(-4, 4), b0[1] - rng.uniform(5, 8))], 3)
-    modele(t, m, BOIS, g, .1)
-    # écorce : stries le long du bois
-    y, x = coords(t)
-    u = -(x - 20) * math.sin(a) + (y - 21) * math.cos(a)
-    t.peindre(m & (np.abs((u * 1.3 * t.k).astype(int)) % 3 == 0) & (hache(t.h, t.w, g) < .55) & decale(m, 1, 1), "brun_2")
-    # bout scié : cernes clairs
+        bout_b = (b0[0] + rng.uniform(-4, 4), b0[1] - rng.uniform(5, 8))
+        m |= trait(t, [b0, bout_b], 3)
+    modele(t, m, BOIS, g, .08, taches=.5)
+    # écorce : longs sillons qui suivent le fil du bois, chacun avec sa lèvre éclairée
+    for _ in range(rng.randint(7, 11)):
+        f = rng.uniform(.05, .9)
+        off = rng.uniform(-e * .8, e * .8)
+        x0 = p0[0] + (p1[0] - p0[0]) * f - math.sin(a) * off
+        y0 = p0[1] + (p1[1] - p0[1]) * f + math.cos(a) * off
+        fissure(t, rng, m, x0, y0, rng.uniform(5, 12), a + rng.uniform(-.08, .08), "brun_2", "terre_3", ep=.5)
+    # un nœud dans l'écorce
+    f = rng.uniform(.25, .6)
+    nx, ny = p0[0] + (p1[0] - p0[0]) * f, p0[1] + (p1[1] - p0[1]) * f + 1
+    t.peindre(ellipse(t, nx, ny, 1.8, 1.2) & m, "brun_2")
+    t.peindre(ellipse(t, nx - .4, ny - .4, .8, .5) & m, "terre_3")
+    # bout coupé : aubier clair, cernes concentriques, écorce en bord, fente de séchage
     bout = ellipse(t, p1[0], p1[1], e * .7, e) & m
-    modele(t, bout, AUBIER, g + 3, .05)
-    t.peindre(ellipse(t, p1[0], p1[1], e * .35, e * .5) & bout & ~ellipse(t, p1[0], p1[1], e * .2, e * .3), "sable_1")
+    modele(t, bout, AUBIER, g + 3, .03, relief=.5, taches=.2)
+    y, x = coords(t)
+    rr = np.hypot((x - p1[0] + .6) / (e * .7), (y - p1[1] + .4) / e)
+    t.peindre(bout & ((rr * 9).astype(int) % 2 == 0) & (rr > .12) & (rr < .82), "sable_1")
+    t.peindre(bout & (rr >= .86), "terre_2")
+    t.peindre(trait(t, [(p1[0], p1[1]), (p1[0] + e * .5, p1[1] - e * .6)], 1) & bout, "terre_2")
     return finir(t)
 
 
@@ -301,7 +371,14 @@ def os_(g):
         bx, by = 20 + sens * c * (l + 1), 21 + sens * s * (l + 1)
         for d in (-1, 1):
             m |= ellipse(t, bx - s * d * 3, by + c * d * 3, 4, 4)
-    modele(t, m, OS, g, .08)
+    modele(t, m, OS, g, .06, taches=.35)
+    # pores aux extrémités, fine fêlure sur le fût, taches de terre
+    for sens in (-1, 1):
+        bx, by = 20 + sens * c * (l + 1), 21 + sens * s * (l + 1)
+        z = ellipse(t, bx, by, 5, 5) & m
+        t.peindre(z & (hache(t.h, t.w, g + sens + 3) < .06), "terre_4")
+    fissure(t, rng, m, 20 - c * l * .5, 21 - s * l * .5, l * .9, a, "terre_4", "ciel_4", ep=.3)
+    mouchetures(t, m, g + 40, 1.5 * t.k, .76, "terre_3")
     return finir(t)
 
 
@@ -322,12 +399,22 @@ def andouiller(g):
 def peau(g):
     t, rng = Toile(), np.random.RandomState(g)
     m = galet(t, rng, 20, 21, 16, 12, .22, 14, rng.uniform(-.3, .3))
-    modele(t, m, FOURRURE, g, .1)
-    # mèches de poil en petits traits obliques
-    h = hache(t.h, t.w, g)
-    mec = m & (h < .22) & decale(m, 0, 2)
-    t.peindre(mec, "roux_5")
-    t.peindre(decale(mec, 1, 1) & m, "roux_2")
+    # deux pattes et la queue dépassent de la fourrure
+    for (x, y, dx, dy) in ((7, 14, -3, -3), (33, 14, 3, -3), (8, 29, -3, 3), (32, 29, 3, 3)):
+        m |= trait(t, [(x, y), (x + dx, y + dy)], 3.2)
+    m |= trait(t, [(36, 21), (39, 23)], 2)
+    modele(t, m, FOURRURE, g, .06, taches=.6)
+    # mèches de poil : petits traits courbes, couchés dans le même sens, clairs au-dessus, sombres dessous
+    y, x = coords(t)
+    for i in range(260):
+        mx, my = rng.uniform(5, 35), rng.uniform(9, 33)
+        ang = .9 + .25 * math.sin(mx * .3) + rng.uniform(-.2, .2)
+        lg = rng.uniform(1.2, 2.4)
+        tr = trait(t, [(mx, my), (mx + math.cos(ang) * lg * .5, my + math.sin(ang) * lg * .5 - .2), (mx + math.cos(ang) * lg, my + math.sin(ang) * lg)], .4) & decale(m, 2, 2) & decale(m, -2, -2)
+        t.peindre(decale(tr, 1, 1) & m, "roux_1")
+        t.peindre(tr, "roux_5" if i % 3 else "roux_4")
+    # raie dorsale plus sombre
+    t.peindre(trait(t, [(6, 20), (20, 19), (34, 21)], 1.6) & decale(m, 2, 2) & (hache(t.h, t.w, g) < .7), "roux_2")
     return finir(t)
 
 
@@ -364,11 +451,16 @@ def baies(g):
     f = poly(t, [(20, 10), (32, 8), (26, 15)])
     modele(t, f, VERT, g, .05)
     t.peindre(trait(t, [(20, 10), (32, 8)], 1), "vegetation_1")
+    t.peindre(trait(t, [(24, 10), (26, 12)], 1) & f, "vegetation_1")
+    tige = trait(t, [(22, 12), (19, 17), (16, 22)], 1) | trait(t, [(19, 17), (25, 22)], 1)
+    t.peindre(tige, "terre_1")
     for i in range(rng.randint(6, 9)):
         cx, cy = rng.uniform(11, 29), rng.uniform(17, 30)
-        b = ellipse(t, cx, cy, 3, 3)
-        modele(t, b, ["peau_1", "fruit_1", "fruit_2"], g + i, 0)
-        t.peindre(ellipse(t, cx - 1, cy - 1, .6, .6), "ciel_3")
+        b = ellipse(t, cx, cy, 3.2, 3.2) & ~t.plein | (ellipse(t, cx, cy, 3.2, 3.2) & tige)
+        modele(t, b, ["nuit_1", "peau_1", "fruit_1", "fruit_2"], g + i, 0, base=2, taches=.15)
+        t.peindre(ellipse(t, cx - 1.1, cy - 1.1, .7, .7) & b, "ciel_3")      # reflet
+        t.peindre(ellipse(t, cx + .2, cy + 2.2, .6, .5) & b, "nuit_1")        # calice
+        t.peindre(ellipse(t, cx + 1.4, cy + 1.2, .5, .5) & b, "fruit_2")      # lumière renvoyée
     return finir(t)
 
 
@@ -475,7 +567,11 @@ def feuilles(g):
         f |= ellipse(t, cx, cy, e, e)
         f &= ~t.plein
         modele(t, f, rampes[(i + g) % len(rampes)], g + i, .04)
-        t.peindre(trait(t, [(cx - c * l * .8, cy - s_ * l * .8), (cx + c * l * .8, cy + s_ * l * .8)], 1) & f, "vegetation_1")
+        t.peindre(trait(t, [(cx - c * l * .8, cy - s_ * l * .8), (cx + c * l * .8, cy + s_ * l * .8)], .5) & f, "vegetation_1")
+        for k in (-.5, -.15, .2, .55):                       # nervures secondaires en chevrons
+            bx, by = cx + c * l * k, cy + s_ * l * k
+            for sg in (-1, 1):
+                t.peindre(trait(t, [(bx, by), (bx + c * 1.6 + sg * -s_ * e * .8, by + s_ * 1.6 + sg * c * e * .8)], .3) & f, "vegetation_1")
     return finir(t)
 
 
@@ -822,86 +918,6 @@ def tamponner(t, f, x, y, *args):
             f(x + dx, y + dy, *args)
 
 
-TERRE = 256       # motif de terre battue répétable de l'atelier (pixels fins)
-PEAU = 280        # peau tendue à 9 tranches : coins de 40 pixels fins (piquets), bords et centre répétables
-MARGE_PEAU = 40
-
-
-def terre():
-    """Sol en terre battue, répétable dans les deux sens : l'atelier le pose sur tout l'écran."""
-    n = TERRE
-    t = Toile(n, n, 1)
-    tout = np.ones((n, n), bool)
-    mot = doux_periodique(n, n, 7, 16) * .4 + doux_periodique(n, n, 8, 64) * .6
-    fin = hache(n, n, 9)
-    niv = np.where(mot > .64, 2, np.where(mot < .34, 0, 1))
-    niv = np.where(fin > .96, 3, niv)
-    niv = np.where(fin < .03, 0, niv)
-    for i, nom in enumerate(["terre_1", "terre_2", "terre_3", "terre_4"]):
-        t.peindre(tout & (niv == i), nom)
-    rng = np.random.RandomState(3)
-
-    def caillou(cx, cy, r, g):
-        c = galet(t, np.random.RandomState(g), cx, cy, r, r * .7, .3, 6)
-        t.a[decale(c, 1, 1) & ~c] = rgb("terre_1")
-        modele(t, c, ["roche_ombre", "gris_3", "pierre_1", "gris_4", "pierre_2"], g, .1)
-
-    def brindille(x0, y0, dx, dy):
-        t.peindre(trait(t, [(x0, y0), (x0 + dx, y0 + dy)], 1), "terre_4")
-    for i in range(22):
-        tamponner(t, caillou, rng.uniform(0, n), rng.uniform(0, n), rng.uniform(1.5, 4), i)
-    for _ in range(8):
-        tamponner(t, brindille, rng.uniform(0, n), rng.uniform(0, n), rng.uniform(-9, 9), rng.uniform(-3, 3))
-    return t
-
-
-def peau9():
-    """Peau tendue en 9 tranches : les coins portent les piquets et les lanières, les bords la
-    fourrure, le centre la face chair ; bords et centre se répètent sans raccord visible."""
-    n, m = PEAU, MARGE_PEAU
-    t = Toile(n, n, 1)
-    y, x = np.mgrid[0:n, 0:n]
-    per = n - 2 * m                           # période des bords et du centre (200 pixels fins)
-    bord0 = 16                                # la peau commence à 16 pixels du bord de la texture
-    # bord légèrement ondulé, de période per (raccord parfait d'une tranche à l'autre)
-    ond_x = (np.sin((x - m) * 2 * np.pi / per) * 1.5).round().astype(int)
-    ond_y = (np.sin((y - m) * 2 * np.pi / per + 1) * 1.5).round().astype(int)
-    peau_m = (x >= bord0 + ond_y) & (x < n - bord0 - ond_y) & (y >= bord0 + ond_x) & (y < n - bord0 - ond_x)
-    # coins arrondis
-    for (cx, cy) in ((bord0, bord0), (n - bord0, bord0), (bord0, n - bord0), (n - bord0, n - bord0)):
-        coin = (np.abs(x - cx) < 6) & (np.abs(y - cy) < 6) & (np.hypot(x - cx - np.sign(n / 2 - cx) * 6, y - cy - np.sign(n / 2 - cy) * 6) > 6)
-        peau_m &= ~coin
-    t.a[(decale(peau_m, 3, 4) | decale(peau_m, 2, 3)) & ~peau_m] = rgb("terre_1")
-    d = erosions(peau_m, 30)
-    fin = hache(n, n, 23)
-    bruit_bord = doux_periodique(n, n, 24, 10)
-    ton = np.where(d + (bruit_bord * 6).astype(int) < 10, 1, 2)
-    ton = np.where((fin < .015) & (d > 4), ton - 1, ton)
-    ton = np.where((fin > .992) & (d > 4), ton + 1, ton)
-    for i, nom in enumerate(["peau_2", "peau_3", "peau_4", "peau_5"]):
-        t.peindre(peau_m & (np.clip(ton, 0, 3) == i), nom)
-    autour = peau_m.copy()
-    for k in range(1, 4):
-        autour |= decale(peau_m, k, 0) | decale(peau_m, -k, 0) | decale(peau_m, 0, k) | decale(peau_m, 0, -k)
-    hs = hache(n, n, 31)
-    poil = (autour & ~peau_m & (hs < .55)) | (peau_m & (d <= 2))
-    t.peindre(poil & (hs < .3), "roux_3")
-    t.peindre(poil & (hs >= .3), "roux_4")
-    t.peindre(poil & (hs > .8), "roux_5")
-    t.peindre(poil & (hs < .08), "roux_2")
-    # lanières et piquets aux quatre coins
-    for (px, py) in ((bord0 + 4, bord0 + 4), (n - bord0 - 4, bord0 + 4), (bord0 + 4, n - bord0 - 4), (n - bord0 - 4, n - bord0 - 4)):
-        sx, sy = (-1 if px < n / 2 else 1), (-1 if py < n / 2 else 1)
-        qx, qy = px + sx * 11, py + sy * 8
-        t.peindre(ellipse(t, px, py, 2.5, 2.5), "roux_1")
-        lan = trait(t, [(px, py), (qx, qy - 3)], 4)
-        modele(t, lan, ["sable_1", "sable_2", "sable_3"], int(px), .05)
-        piquet = trait(t, [(qx, qy - 8), (qx + 1, qy + 4)], 6)
-        t.a[decale(piquet, 2, 2) & ~piquet & ~t.plein] = rgb("terre_1")
-        modele(t, piquet, BOIS, int(qx), .1)
-        modele(t, ellipse(t, qx, qy - 8, 3, 2), AUBIER, int(qy), .05)
-        t.peindre(trait(t, [(qx - 4, qy - 4), (qx + 4, qy - 3)], 2), "sable_2")
-    return t
 
 
 CADRE = 72        # cadre à 9 tranches de l'atelier : coins et bords de 24 pixels fins
@@ -946,8 +962,7 @@ def cadre():
 
 def main():
     cadre().image().save(os.path.join(RACINE, "assets/ui/atelier_cadre.png"))
-    terre().image().save(os.path.join(RACINE, "assets/ui/atelier_terre.png"))
-    peau9().image().save(os.path.join(RACINE, "assets/ui/atelier_peau.png"))
+    # la litière et la peau de bête sont dessinées par outils/atelier_decor.py
     global K
     chemins, petits = {}, {}
     os.makedirs(os.path.join(RACINE, "assets/props/atelier/petit"), exist_ok=True)

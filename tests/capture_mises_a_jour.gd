@@ -26,7 +26,7 @@ func _process(_delta: float) -> bool:
 		_partie.hud.fermer_panneau()
 	if _n == 50:
 		root.get_texture().get_image().save_png(_args[0])
-		_partie.hud.basculer("maj")
+		_partie.hud.basculer("menu" if _args.size() > 3 else "maj")
 	if _n == 80:
 		root.get_texture().get_image().save_png(_args[1])
 		return true

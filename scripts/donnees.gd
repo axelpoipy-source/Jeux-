@@ -47,6 +47,7 @@ var saisons: Dictionary = {}        # data/saisons.json       # cycle du jour, l
 var minage: Dictionary = {}         # data/minage.json : outils, minerais, procédés du minage
 var inventaire: Dictionary = {}     # data/inventaire.json : sac à dos, emplacements d'outils, ouverture
 var camp: Dictionary = {}           # data/camp.json : campement (tâches, logement, réserves)
+var reglages: Dictionary = {}       # data/reglages.json : panneau Réglages et options (curseurs de volume)
 var carte: Dictionary = {}          # data/carte/generation.json : carte vue de dessus (terrains, biomes, peuplement)
 var effets: Dictionary = {}        # data/effets.json : effets visuels des actions (particules)
 var alimentation: Dictionary = {}   # data/alimentation.json : familles d'aliments, repas variés
@@ -129,6 +130,7 @@ func charger() -> void:
 	inventaire = _lire(RACINE + "inventaire.json")
 	carte = _lire(RACINE + "carte/generation.json")
 	camp = _lire(RACINE + "camp.json")
+	reglages = _lire(RACINE + "reglages.json")
 	alimentation = _lire(RACINE + "alimentation.json")
 	effets = _lire(RACINE + "effets.json")
 	var c := _lire(RACINE + "controles.json")

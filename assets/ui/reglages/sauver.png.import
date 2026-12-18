@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://qsh38sh8kma2"
-path="res://.godot/imported/atelier_peau.png-fe0842b022e37c684f6ce159e111b9e6.ctex"
+uid="uid://bmg7aelmipqwa"
+path="res://.godot/imported/sauver.png-ec9079cdc50db4124586d4028a31d787.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/ui/atelier_peau.png"
-dest_files=["res://.godot/imported/atelier_peau.png-fe0842b022e37c684f6ce159e111b9e6.ctex"]
+source_file="res://assets/ui/reglages/sauver.png"
+dest_files=["res://.godot/imported/sauver.png-ec9079cdc50db4124586d4028a31d787.ctex"]
 
 [params]
 
