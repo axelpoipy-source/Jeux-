@@ -263,8 +263,12 @@
         "en_apprentissage",
         "maitrisee"
       ],
-      "eclairee_par": "eau_bue",
-      "message_eclairement": "En buvant, tu vois des poissons filer dans le courant. Comment les attraper ?",
+      "eclairee_par": [
+        "eau_bue",
+        "bord_riviere",
+        "bord_lac"
+      ],
+      "message_eclairement": "Au bord de l'eau, tu vois des poissons filer dans le courant. Comment les attraper ?",
       "prerequis": [
         "taille_silex"
       ],
