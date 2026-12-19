@@ -35,16 +35,16 @@
       "nom": "herbes hautes",
       "plan": "jeu",
       "sprite": {
-        "feuille": "bibliotheque/herbe/herbe_haute_1.png",
+        "feuille": "bibliotheque/herbe/herbe_haute_1_pl_3q.png",
         "cadre": [
-          28,
-          20
+          36,
+          38
         ],
         "animations": {
-          "boucle": {
+          "statique": {
             "ligne": 0,
-            "frames": 2,
-            "fps": 2
+            "frames": 1,
+            "fps": 1
           }
         }
       },
@@ -65,16 +65,16 @@
       "nom": "herbes de savane",
       "plan": "jeu",
       "sprite": {
-        "feuille": "bibliotheque/herbe/herbe_savane_1.png",
+        "feuille": "bibliotheque/herbe/herbe_savane_1_pl_3q.png",
         "cadre": [
-          28,
-          24
+          40,
+          36
         ],
         "animations": {
-          "boucle": {
+          "statique": {
             "ligne": 0,
-            "frames": 2,
-            "fps": 2
+            "frames": 1,
+            "fps": 1
           }
         }
       },
@@ -95,16 +95,16 @@
       "nom": "joncs",
       "plan": "jeu",
       "sprite": {
-        "feuille": "bibliotheque/herbe/joncs_1.png",
+        "feuille": "bibliotheque/herbe/joncs_1_pl_3q.png",
         "cadre": [
-          24,
-          24
+          16,
+          20
         ],
         "animations": {
-          "boucle": {
+          "statique": {
             "ligne": 0,
-            "frames": 2,
-            "fps": 2
+            "frames": 1,
+            "fps": 1
           }
         }
       },
@@ -125,16 +125,16 @@
       "nom": "palmier nain",
       "plan": "jeu",
       "sprite": {
-        "feuille": "bibliotheque/plante_desert/palmier_nain_1.png",
+        "feuille": "bibliotheque/plante_desert/palmier_nain_1_pl_3q.png",
         "cadre": [
-          32,
-          24
+          38,
+          38
         ],
         "animations": {
-          "boucle": {
+          "statique": {
             "ligne": 0,
-            "frames": 2,
-            "fps": 2
+            "frames": 1,
+            "fps": 1
           }
         }
       },
@@ -155,16 +155,16 @@
       "nom": "céréales sauvages",
       "plan": "jeu",
       "sprite": {
-        "feuille": "bibliotheque/herbe/ble_sauvage_1.png",
+        "feuille": "bibliotheque/herbe/ble_sauvage_1_pl_3q.png",
         "cadre": [
-          24,
+          20,
           20
         ],
         "animations": {
-          "boucle": {
+          "statique": {
             "ligne": 0,
-            "frames": 2,
-            "fps": 2
+            "frames": 1,
+            "fps": 1
           }
         }
       },

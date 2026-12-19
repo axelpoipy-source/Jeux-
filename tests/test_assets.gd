@@ -53,6 +53,11 @@ func _initialize() -> void:
 				erreurs.append("%s : couleur #%s hors palette" % [rel, c])
 			elif feu.has(c) and not (rel in pal["assets_feu_autorises"]):
 				erreurs.append("%s : couleur du feu #%s interdite ici" % [rel, c])
+	# toute image nommée dans data/ (feuille d'un sprite, icône) doit exister : un .png renommé
+	# laissait des objets invisibles sur la carte (céréales sauvages, joncs… le 19/12)
+	for chemin: String in _lister_json("res://data"):
+		var d = JSON.parse_string(FileAccess.get_file_as_string(chemin))
+		_images_nommees(d, chemin.trim_prefix("res://"))
 	for e in erreurs:
 		print("ÉCHEC " + e)
 	print("%d assets vérifiés, %d erreur(s)." % [n, erreurs.size()])
@@ -68,3 +73,28 @@ func _lister(dossier: String) -> Array:
 		if fichier.ends_with(".png"):
 			res.append(dossier + "/" + fichier)
 	return res
+
+
+func _lister_json(dossier: String) -> Array:
+	var res := []
+	var dir := DirAccess.open(dossier)
+	for sous in dir.get_directories():
+		res.append_array(_lister_json(dossier + "/" + sous))
+	for fichier in dir.get_files():
+		if fichier.ends_with(".json"):
+			res.append(dossier + "/" + fichier)
+	return res
+
+
+func _images_nommees(x, fichier: String) -> void:
+	if x is Dictionary:
+		for k in x:
+			var v = x[k]
+			if k in ["feuille", "icone"] and v is String and v.ends_with(".png"):
+				if not FileAccess.file_exists("res://assets/" + v):
+					erreurs.append("%s : image introuvable %s" % [fichier, v])
+			else:
+				_images_nommees(v, fichier)
+	elif x is Array:
+		for v in x:
+			_images_nommees(v, fichier)

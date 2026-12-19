@@ -52,6 +52,8 @@
           "bois"
         ]
       },
+      "assez": 60,
+      "_doc_assez": "Équilibrage (19/12) : au-delà de 60 bois en réserve, le bûcheron attend au camp ; le joueur automatique voyait le bois s'entasser jusqu'à 156 sans usage.",
       "nom": "Bois"
     },
     {
@@ -60,8 +62,10 @@
       "cibles": {
         "actions": [
           "cueillir"
-        ]
+        ],
+        "aliments": true
       },
+      "_doc_aliments": "Équilibrage (19/12) : la cueillette ne rapporte que ce qui se mange ; le joueur automatique voyait les herbes s'entasser jusqu'à 104 pendant que la tribu avait faim.",
       "nom": "Cueillette"
     },
     {

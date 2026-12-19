@@ -39,7 +39,13 @@
         "outil": "meule",
         "message_outil": "Il faut une meule pour écraser le grain (2 pierres)."
       },
-      "evenement": "farine_moulue"
+      "evenement": "farine_moulue",
+      "decouverte": {
+        "ressources": [
+          "cereales"
+        ],
+        "message": "Des grains écrasés entre deux pierres donneraient une farine. L'idée est notée dans Fabriquer."
+      }
     },
     {
       "id": "cuire_galette",

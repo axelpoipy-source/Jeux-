@@ -4,8 +4,9 @@
       "id": "choisir_percuteur",
       "nom": "Choisir un percuteur",
       "cout": {
-        "silex": 2
+        "pierre": 1
       },
+      "note_cout": "Un percuteur est un galet dur choisi pour frapper, pas un silex (19/12 : il coûtait 2 silex, que le joueur automatique n'avait plus après la taille et le kit d'allumage).",
       "produit": {
         "percuteur": 1
       },
@@ -17,7 +18,13 @@
           "maitrisee"
         ]
       },
-      "evenement": "percuteur_choisi"
+      "evenement": "percuteur_choisi",
+      "decouverte": {
+        "ressources": [
+          "pierre"
+        ],
+        "message": "Ce galet lourd tient bien dans la main : un percuteur pour frapper la pierre."
+      }
     },
     {
       "id": "tailler_pic_pierre",

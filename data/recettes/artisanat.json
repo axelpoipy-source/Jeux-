@@ -225,7 +225,14 @@
           "maitrisee"
         ]
       },
-      "evenement": "panier_tresse"
+      "evenement": "panier_tresse",
+      "decouverte": {
+        "ressources": [
+          "fibres",
+          "cordelette"
+        ],
+        "message": "Des fibres tressées serré autour d'une cordelette : un panier pour tout rapporter d'un coup."
+      }
     },
     {
       "id": "fabriquer_arc",
@@ -326,7 +333,13 @@
           "maitrisee"
         ]
       },
-      "evenement": "viande_sechee"
+      "evenement": "viande_sechee",
+      "decouverte": {
+        "ressources": [
+          "viande_crue"
+        ],
+        "message": "Des lanières de viande pendues à la fumée du feu ne pourriraient plus : de quoi tenir des jours."
+      }
     },
     {
       "id": "enfiler_collier",

@@ -686,7 +686,8 @@ func verifier_intuitions() -> void:
 			if not evenements_vus.has(str(ev)):
 				pret = false
 		for res in dec.get("ressources", []):
-			if quantite(str(res)) <= 0:
+			# une famille (« cereales ») compte tous ses membres
+			if disponible(str(res)) <= 0:
 				pret = false
 		if not pret:
 			continue
