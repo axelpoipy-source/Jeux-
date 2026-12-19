@@ -1025,6 +1025,8 @@ func _remplir(arg) -> void:
 			_remplir_camp(boite)
 		"echange":
 			_remplir_echange(boite, arg)
+		"poste":
+			_remplir_poste(boite, arg)
 	_panneau.reset_size()
 	await get_tree().process_frame
 	if not is_instance_valid(_panneau) or not is_instance_valid(boite):
@@ -1778,6 +1780,25 @@ func _suivre_anneau() -> void:
 
 ## Marchands (caravane, comptoir) : on choisit son échange. Une rangée par offre, en icônes : ce
 ## qu'on donne, une flèche, ce qu'on reçoit ; grisée quand le stock ne suffit pas.
+## Fenêtre d'un bâtiment de production ou de transformation (scripts/fenetre_poste.gd).
+const ScPoste := preload("res://scripts/fenetre_poste.gd")
+var fenetres_postes := true      # le joueur automatique d'équilibrage les éteint
+
+
+func ouvrir_poste(poste: Node) -> void:
+	_ouvrir("poste", poste)
+
+
+func _remplir_poste(boite: Control, poste) -> void:
+	if not is_instance_valid(poste):
+		fermer_panneau()
+		return
+	var f := ScPoste.new()
+	f.name = "Poste"
+	boite.add_child(f)
+	f.construire(self, poste)
+
+
 func ouvrir_echange(poste: Node) -> void:
 	_ouvrir("echange", poste)
 

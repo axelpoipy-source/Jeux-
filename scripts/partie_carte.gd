@@ -361,6 +361,10 @@ func agir_sur(o: Node, h: Node2D = null) -> void:
 	if not h.peut_travailler() and not o.def.has("effet_besoins"):   # boire, dormir : permis aux enfants
 		Etat.dire("Un enfant ne peut pas encore faire cela.")
 		return
+	# bâtiment de production : sa fenêtre montre le travail (cases d'entrée, flèche, cases de sortie)
+	if h == humain and hud and hud.fenetres_postes and o.has_method("est_poste") and o.est_poste():
+		hud.ouvrir_poste(o)
+		return
 	var v: Dictionary = o.verifier()
 	if not v["ok"]:
 		Etat.dire(v["raison"])

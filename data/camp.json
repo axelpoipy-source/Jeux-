@@ -1,6 +1,14 @@
 {
   "note": "Le campement (demande d'Axel du 18/12) : ce qu'on y bâtit, les tâches qu'on confie aux villageois, ce que la tribu y gagne ou y perd chaque jour.",
   "rayon_camp_px": 200,
+  "fenetre_poste": {
+    "note": "Fenêtre d'un bâtiment de production (demande d'Axel du 19/12) : cases des ressources brutes, bâtiment et flèche de travail, cases des produits. Durée d'un geste devant la fenêtre = durée d'usage × facteur, bornée (secondes réelles, le monde est en pause).",
+    "facteur_duree": 0.5,
+    "duree_s": [1.0, 3.0],
+    "repetitions_max": 20,
+    "hauteur_batiment": 46,
+    "vol_s": 0.35
+  },
   "placement": {
     "distance_feu_px": [
       36,
