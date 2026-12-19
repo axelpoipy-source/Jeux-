@@ -728,7 +728,10 @@ def generer():
                 "action": "cueillir", "libelle_action": "Cueillir les %ss" % nom,
                 "duree_usage": 1.0, "ressource": {"champignons": 1}, "evenement": "champignons_cueillis",
                 "saisons_recolte": ["printemps", "automne"],
-                "epuisement": {"apres_usages": 2, "repousse_s": 300, "animation_epuise": "cueilli"},
+                # demande d'Axel (19/12) : les ressources n'apparaissent qu'à leur saison ; un
+                # champignon cueilli disparaît (pas de tas de champignons qu'on ne peut pas prendre)
+                "hors_saison": "cache",
+                "epuisement": {"apres_usages": 2, "repousse_s": 300},
             })
 
     for (esp, cat, nom, biomes, (W, H), dessin, res, quoi, saisons, plus) in RECOLTES:
@@ -743,6 +746,8 @@ def generer():
                 "action": "cueillir", "libelle_action": "Récolter %s" % quoi,
                 "duree_usage": 2.0 if cat == "grain" else 1.5, "ressource": dict({res: 1}, **plus), "evenement": evt,
                 "saisons_recolte": saisons,
+                # plantes herbacées : hors saison, elles ne sont pas là (demande d'Axel, 19/12)
+                "hors_saison": "cache",
                 "epuisement": {"apres_usages": 2, "repousse_s": 360, "animation_epuise": "cueilli"},
             })
 

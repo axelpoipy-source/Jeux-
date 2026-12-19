@@ -100,6 +100,34 @@ func _process(_delta: float) -> bool:
 	verifier(not pommier.est_interactif() and pommier.sprite.animation == "cueilli", "l'hiver, le pommier est dépouillé")
 	k.retirer_objet(pommier)
 
+	# ---- demande d'Axel (19/12) : hors saison, les champignons ne sont pas là du tout
+	var cepe: Node = k.placer_objet("cepe_1", p + Vector2(-40, 20))
+	E.temps_jeu = t_clair
+	cepe.maj_saison()
+	verifier(not cepe.visible and k.objet_sous(cepe.position - Vector2(0, 4)) != cepe, "l'été, pas de cèpe : on ne le voit pas")
+	E.temps_jeu = t_clair + float(E._tribu()["duree_jour_s"]) * float(D.saisons["duree_jours"])
+	cepe.maj_saison()
+	verifier(cepe.visible and cepe.est_interactif(), "à l'automne, le cèpe sort et se cueille")
+	cepe._epuiser()
+	verifier(not cepe.visible and not cepe.est_interactif(), "cueilli, le cèpe disparaît (pas de tas qu'on ne peut pas prendre)")
+	cepe.repousse_restante = 0.01
+	cepe._process(0.1)
+	verifier(cepe.visible and cepe.est_interactif(), "en saison, il repousse")
+	cepe._epuiser()
+	E.temps_jeu = t_hiver
+	cepe.repousse_restante = 0.01
+	cepe._process(0.1)
+	verifier(not cepe.visible, "sa repousse tombe en hiver : il attend sa saison pour reparaître")
+	k.retirer_objet(cepe)
+	var engrain: Node = k.placer_objet("engrain_sauvage_1", p + Vector2(-60, 20))
+	E.temps_jeu = t_clair
+	engrain.maj_saison()
+	verifier(engrain.visible and engrain.est_interactif(), "l'été, l'engrain sauvage porte ses épis")
+	E.temps_jeu = t_hiver
+	engrain.maj_saison()
+	verifier(not engrain.visible, "l'hiver, l'engrain sauvage n'est plus là")
+	k.retirer_objet(engrain)
+
 	# ---- cuisine : savoirs datés dans l'ordre réel
 	var ans := func(id: String) -> int: return int(D.technologies_par_id[id]["il_y_a_ans"])
 	verifier(ans.call("mouture") > ans.call("poterie") and ans.call("poterie") > ans.call("cuisine_pot") \

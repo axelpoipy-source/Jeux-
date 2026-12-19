@@ -346,11 +346,20 @@ func _recruter() -> bool:
 
 ## Plante à fruits : hors de ses « saisons_recolte », elle se montre dépouillée (l'image
 ## « cueillie »), en saison elle reprend ses fruits. Appelé à la pose et à chaque changement de saison.
+## « hors_saison »: « cache » (champignons, céréales et légumes sauvages) : hors saison, la plante
+## n'est pas là du tout (demande d'Axel : les ressources n'apparaissent qu'à leur saison).
 func maj_saison() -> void:
-	if not def.has("saisons_recolte") or epuise or sprite == null:
+	if not def.has("saisons_recolte") or sprite == null:
+		return
+	var en_saison: bool = Etat.saison().get("id", "") in def["saisons_recolte"]
+	if def.get("hors_saison", "") == "cache":
+		# cueillie sans image « dépouillée », la plante reste absente jusqu'à sa repousse
+		visible = en_saison and not (epuise and not def.get("epuisement", {}).has("animation_epuise"))
+		if not en_saison:
+			self.selectionne = false
+	if epuise:
 		return
 	var ae: String = def.get("epuisement", {}).get("animation_epuise", "")
-	var en_saison: bool = Etat.saison().get("id", "") in def["saisons_recolte"]
 	var voulue: String = sprite.sprite_frames.get_animation_names()[0] if en_saison else ae
 	if voulue != "" and sprite.animation != voulue and sprite.sprite_frames.has_animation(voulue):
 		sprite.play(voulue)
