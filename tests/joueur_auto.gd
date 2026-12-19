@@ -249,6 +249,11 @@ func _mesurer(delta: float) -> void:
 		var b: Dictionary = E.dernier_bilan.duplicate()
 		b["t"] = _t()
 		b["membres"] = E.membres.size()
+		var expo := {}
+		for type in D.climat:
+			if D.climat[type] is Dictionary and E.exposition_camp(type) > 0:
+				expo[type] = E.exposition_camp(type)
+		b["climat"] = expo
 		M["bilans"].append(b)
 	if t - _dernier_releve >= RELEVE_S:
 		_dernier_releve = t
@@ -1467,6 +1472,13 @@ func _alertes() -> Array:
 				dis += 1
 		if bil.size() >= 3 and float(dis) / bil.size() > SEUILS["disette_max"]:
 			A.append("graine %d : disette %d jours sur %d" % [g, dis, bil.size()])
+		# la tribu s'use sans manquer de rien : froid ou chaleur du camp, toits
+		var usure := {}
+		for b in bil:
+			for type in b.get("climat", {}):
+				usure[type] = maxi(int(usure.get(type, 0)), int(b["climat"][type]))
+		for type in usure:
+			A.append("graine %d : camp exposé %s (niveau %d) : la tribu s'use chaque jour sans vêtements adaptés pour tous" % [g, {"froid": "au froid", "chaleur": "à la chaleur"}.get(type, "au " + str(type)), usure[type]])
 	# blocages faute de moyen (pas les prérequis normaux)
 	var bl := {}
 	for m in _resultats:
