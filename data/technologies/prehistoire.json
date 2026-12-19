@@ -266,7 +266,8 @@
       "eclairee_par": [
         "eau_bue",
         "bord_riviere",
-        "bord_lac"
+        "bord_lac",
+        "bord_mer"
       ],
       "message_eclairement": "Au bord de l'eau, tu vois des poissons filer dans le courant. Comment les attraper ?",
       "prerequis": [
