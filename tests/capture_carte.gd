@@ -28,6 +28,7 @@ func _process(_delta: float) -> bool:
 		# la manette virtuelle se montre aussi sur la capture (elle n'apparaît que sur écran tactile)
 		_partie.joystick._montre = true
 		_partie.joystick.queue_redraw()
+		_partie.hud._taille_bouton_agir(true)      # bouton d'action à sa taille de téléphone
 	if _n == 8 and _args.size() > 3:
 		var h: Node2D = _partie.humain
 		h.position += Vector2(float(_args[2]), float(_args[3]))

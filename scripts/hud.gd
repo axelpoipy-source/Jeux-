@@ -34,6 +34,7 @@ var _pince_zoom := 0.0
 var _geste := 1.0          # pincement du pavé tactile cumulé depuis le dernier cran de zoom
 var _bouton_manger: Button        # visible seulement quand le sac contient de quoi manger
 var _bouton_agir: Button
+var _bouton_agir_tactile := false
 var _bouton_camp: Button          # campement : visible dès que le feu de la tribu brûle (vue de dessus)
 var _anneau: Control = null       # cercle des tâches autour du villageois touché
 var _anneau_de: Node2D = null
@@ -121,14 +122,14 @@ func _ready() -> void:
 		b.pressed.connect(func(): partie.valider_placement() if nom == "confirmer" else partie.annuler_placement())
 		_placement.add_child(b)
 
-	# grand bouton d'action, sous le pouce droit
+	# grand bouton d'action, sous le pouce droit (encore plus grand sur écran tactile)
 	_bouton_agir = Button.new()
 	_bouton_agir.icon = Donnees.texture("ui/icone_agir.png")
-	_bouton_agir.custom_minimum_size = Vector2(34, 34)
 	_bouton_agir.focus_mode = Control.FOCUS_NONE
 	_bouton_agir.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_bouton_agir.expand_icon = true
 	_bouton_agir.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
-	_bouton_agir.position = Vector2(-42, -42)
+	_taille_bouton_agir(Donnees.appareil_tactile())
 	_infobulles["agir"] = _bouton_agir
 	_bouton_agir.pressed.connect(_agir)
 	_racine.add_child(_bouton_agir)
@@ -175,6 +176,24 @@ func _ready() -> void:
 	Technologies.progression_changee.connect(_maj_age)
 	Technologies.technologie_maitrisee.connect(_sur_maitrise)
 	Technologies.technologie_eclairee.connect(func(_id): _clignoter_bouton(0))
+
+
+## Taille du bouton d'action (data/controles.json, « bouton_agir ») ; « tactile » : la version
+## agrandie pour le pouce, sur téléphone ou dès qu'un doigt touche l'écran.
+func _taille_bouton_agir(tactile: bool) -> void:
+	var conf: Dictionary = Donnees.bouton_agir
+	if tactile:
+		conf = conf.get("tactile", conf)
+	var cote := float(conf.get("taille", 34))
+	var marge := float(conf.get("marge", 8))
+	_bouton_agir_tactile = tactile
+	_bouton_agir.add_theme_constant_override("icon_max_width", int(conf.get("icone", 16)))
+	_bouton_agir.custom_minimum_size = Vector2(cote, cote)
+	# décalages depuis le coin bas droit (ancres), quelle que soit la taille de l'écran
+	_bouton_agir.offset_left = -cote - marge
+	_bouton_agir.offset_top = -cote - marge
+	_bouton_agir.offset_right = -marge
+	_bouton_agir.offset_bottom = -marge
 
 
 func _ajuster_racine() -> void:
@@ -796,6 +815,12 @@ func _process(_delta: float) -> void:
 
 
 # ------------------------------------------------------------------ entrées
+func _input(event: InputEvent) -> void:
+	# un doigt sur l'écran d'un PC tactile : le bouton d'action prend sa taille de pouce
+	if event is InputEventScreenTouch and not _bouton_agir_tactile and _bouton_agir:
+		_taille_bouton_agir(true)
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	if partie == null or partie.humain == null:
 		return
