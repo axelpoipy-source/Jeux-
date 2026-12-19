@@ -377,6 +377,17 @@
         1.06
       ],
       "bus": "Bruits"
+    },
+    "musique_decouverte": {
+      "fichiers": [
+        "musique/decouverte.wav"
+      ],
+      "volume_db": -4,
+      "hauteur": [
+        1.0,
+        1.0
+      ],
+      "bus": "Musique"
     }
   },
   "interface": {
@@ -471,7 +482,9 @@
     "feu_tribu_allume": "allumer",
     "poisson_peche": "plouf"
   },
-  "jingles": {},
+  "jingles": {
+    "recette_decouverte": "musique_decouverte"
+  },
   "ambiances": [
     {
       "id": "vent",
@@ -606,15 +619,8 @@
       180
     ],
     "pieces": {
-      "aube": [
-        "musique/aube_1.ogg"
-      ],
       "jour": [
-        "musique/jour_1.ogg",
         "musique/jour_2.ogg"
-      ],
-      "nuit": [
-        "musique/nuit_1.ogg"
       ]
     },
     "aube_jusqua": 0.12

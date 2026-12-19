@@ -94,7 +94,9 @@ func epoque_ouverte(id: String) -> Dictionary:
 			total += 1
 			if etat(t["id"]) == MAITRISEE:
 				faits += 1
-	var requis := ceili(float(Donnees.epoques.get("part_requise", 0.5)) * total)
+	# part propre à l'époque (« part_requise » dans sa ligne de « liste »), sinon la part commune
+	var part := float(liste[rang - 1].get("part_requise", Donnees.epoques.get("part_requise", 0.5)))
+	var requis := ceili(part * total)
 	if faits >= requis:
 		return {"ok": true, "raison": ""}
 	return {"ok": false, "raison": "Trop tôt : maîtrise d'abord %d savoir(s) de plus du %s." % [requis - faits, liste[rang - 1]["nom"]]}

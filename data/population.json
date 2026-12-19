@@ -10,8 +10,9 @@
   "naissance": {
     "adultes_min": 2,
     "besoins_min": 55,
-    "duree_s": 150,
-    "age_max_parent": 40
+    "duree_s": 300,
+    "age_max_parent": 40,
+    "_doc": "Une naissance toutes les 300 s (environ 3 ans de jeu, l'écart réel entre deux naissances chez les chasseurs-cueilleurs). À 150 s, le joueur automatique (tests/joueur_auto.gd, 18/12) voyait 4 à 8 naissances avant même le feu de la tribu."
   },
   "rencontre": {
     "besoins_min": 45,

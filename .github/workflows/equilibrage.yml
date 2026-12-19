@@ -1,0 +1,51 @@
+# Joueur automatique d'équilibrage (tests/joueur_auto.gd) : à chaque changement du jeu poussé sur
+# la branche d'intégration ou sur main, et chaque nuit, il joue plusieurs parties et publie son
+# rapport. Les problèmes d'équilibre trouvés apparaissent en avertissements (onglet Actions) et en
+# tête du résumé ; le rapport complet est joint à l'exécution (artefact « equilibrage »).
+name: Équilibrage (joueur automatique)
+
+on:
+  push:
+    branches: [main, claude/project-thread-epslf0]
+    paths: ["data/**", "scripts/**", "scenes/**", "tests/joueur_auto.gd", "tests/equilibrage.sh", ".github/workflows/equilibrage.yml"]
+  schedule:
+    - cron: "0 3 * * *"
+  workflow_dispatch:
+    inputs:
+      graines:
+        description: "Graines (séparées par des espaces)"
+        default: "1 2 3 7"
+      minutes:
+        description: "Minutes de jeu par partie"
+        default: "45"
+
+concurrency:
+  group: equilibrage-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  jouer:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - name: Godot 4.4.1 (sans interface)
+        run: |
+          curl -sSL -o godot.zip https://github.com/godotengine/godot/releases/download/4.4.1-stable/Godot_v4.4.1-stable_linux.x86_64.zip
+          unzip -q godot.zip
+          sudo mv Godot_v4.4.1-stable_linux.x86_64 /usr/local/bin/godot
+          rm godot.zip
+      - name: Parties du joueur automatique
+        run: tests/equilibrage.sh "${{ github.event.inputs.graines || '1 2 3 7' }}" "${{ github.event.inputs.minutes || '45' }}" "$PWD/equilibrage"
+      - name: Problèmes repérés
+        if: always()
+        run: |
+          if [ -s equilibrage/alertes.txt ]; then
+            while IFS= read -r ligne; do echo "::warning title=Équilibrage::$ligne"; done < equilibrage/alertes.txt
+          fi
+          cat equilibrage/rapport.md >> "$GITHUB_STEP_SUMMARY" || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: equilibrage
+          path: equilibrage/
