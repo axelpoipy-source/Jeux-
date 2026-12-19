@@ -220,13 +220,28 @@ func _travailler(acteur_id := -1) -> void:
 		return
 	for t in connues:
 		if Etat.possede(t.get("entree", {})):
-			Etat.retirer(t.get("entree", {}))
-			Etat.ajouter(t.get("sortie", {}))
-			Etat.dire("+ " + Donnees.texte_cout(t.get("sortie", {})))
-			Etat.essayer("fait:travailler")
-			if t.has("evenement"):
-				Etat.signaler(t["evenement"])
+			transformer(t)
 			return
+
+
+## Bâtiment de production ou de transformation que le joueur fait marcher dans sa fenêtre
+## (Hud.ouvrir_poste) : poste du camp qui n'est pas un marchand et dont on connaît un savoir-faire.
+func est_poste() -> bool:
+	var c := _camp()
+	return c.has("transformations") and not c.get("choix", false) and not _transformations_connues().is_empty()
+
+
+## Un geste au poste avec la transformation t choisie (entrée du stock -> sortie au stock).
+func transformer(t: Dictionary) -> bool:
+	if not (t in _transformations_connues()) or not Etat.possede(t.get("entree", {})):
+		return false
+	Etat.retirer(t.get("entree", {}))
+	Etat.ajouter(t.get("sortie", {}))
+	Etat.dire("+ " + Donnees.texte_cout(t.get("sortie", {})))
+	Etat.essayer("fait:travailler")
+	if t.has("evenement"):
+		Etat.signaler(t["evenement"])
+	return true
 
 
 ## Les offres que l'on sait faire à ce poste (marchands : ce qu'on peut échanger).

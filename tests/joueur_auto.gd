@@ -296,6 +296,7 @@ func _process(delta: float) -> bool:
 		return false
 	if n == 10:
 		p.hud.fermer_panneau()
+		p.hud.fenetres_postes = false      # il travaille aux postes d'un geste, sans leur fenêtre
 		_remettre_mesures()
 		Engine.time_scale = vitesse
 		_depart = p.humain.position

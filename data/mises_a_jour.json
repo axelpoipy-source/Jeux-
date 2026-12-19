@@ -3,12 +3,12 @@
   "mises_a_jour": [
     {
       "id": "2026-12-19d",
-      "date": "19 décembre, nuit",
+      "date": "19 décembre, soir",
       "notes": [
-        {
-          "icone": "ui/icone_agir.png",
-          "texte": "Sur téléphone, le bouton pour ramasser est bien plus grand : ton pouce le trouve sans viser."
-        }
+        {"icone": "ui/ressources/pot.png", "texte": "Chaque bâtiment de production a sa fenêtre : ressources brutes à gauche, produit à droite."},
+        {"icone": "ui/icone_agir.png", "texte": "Une flèche se remplit pendant le travail, les ressources volent jusqu'au bâtiment puis en ressortent."},
+        {"icone": "ui/ressources/viande_sechee.png", "texte": "Fumoir, four, foyer : choisis ce que tu transformes, une fois ou tout ton stock d'un coup."},
+        {"icone": "ui/icone_agir.png", "texte": "Sur téléphone, le bouton pour ramasser est bien plus grand : ton pouce le trouve sans viser."}
       ]
     },
     {

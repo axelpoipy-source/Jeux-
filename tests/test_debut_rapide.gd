@@ -28,6 +28,9 @@ var _explore := 0.0
 var _detour := 0.0
 var _pos_fenetre := Vector2.ZERO
 var _essais := 0
+var _horloge := 0                   # Time.get_ticks_usec() de l'image précédente
+const PAS_MAX_S := 0.1              # pas de jeu le plus long qu'on laisse passer en une image
+const VITESSE := 4.0                # accélération voulue quand la machine suit
 
 
 func _initialize() -> void:
@@ -188,6 +191,19 @@ func _jouer() -> void:
 		_fabriquer("allumer_feu_tribu")
 
 
+## Le temps mesuré est du temps de JEU (delta), jamais du temps réel. Mais une image lente
+## (import tout juste fini, shaders compilés, machine chargée) multipliée par l'accélération
+## ferait un pas de plusieurs secondes : le héros sauterait par-dessus son but et le détecteur
+## d'immobilité se déclencherait à tort. On ralentit donc l'accélération quand une image traîne,
+## pour que chaque pas de jeu reste sous PAS_MAX_S, quelle que soit la charge de la machine.
+func _regler_vitesse() -> void:
+	var maintenant := Time.get_ticks_usec()
+	if _horloge > 0 and n > 10:
+		var reel := maxf(0.000001, float(maintenant - _horloge) / 1000000.0)
+		Engine.time_scale = clampf(PAS_MAX_S / reel, 0.05, VITESSE)
+	_horloge = maintenant
+
+
 func _process(delta: float) -> bool:
 	n += 1
 	if n == 3:
@@ -200,7 +216,8 @@ func _process(delta: float) -> bool:
 		_verifier_depart()
 		# rien n'est su au départ : les recettes viendront d'elles-mêmes
 		verifier(not E.recette_connue("tailler_eclat"), "aucune recette connue au départ")
-		Engine.time_scale = 4.0
+		Engine.time_scale = VITESSE
+	_regler_vitesse()
 	if paused:
 		p.hud.fermer_panneau()
 		paused = false
@@ -237,11 +254,12 @@ func _process(delta: float) -> bool:
 	# pas de recherche de chemin : comme un joueur, on contourne ce qui barre la route (eau,
 	# rocher) par un détour, et on renonce à un objet qu'on n'atteint toujours pas
 	if _detour > 0.0:
-		_detour -= delta
+		_detour -= minf(delta, PAS_MAX_S)
 		if h.position.distance_to(_pos) > 1.0:
 			_pos = h.position
 			return false
-	_immobile += delta
+	# une image lente ne compte pas pour plusieurs secondes d'immobilité
+	_immobile += minf(delta, PAS_MAX_S)
 	if _immobile > 3.0:
 		var bouge: bool = h.position.distance_to(_pos_fenetre) > 12.0
 		_pos_fenetre = h.position
