@@ -47,3 +47,4 @@ Tous les enregistrements viennent de Freesound sous licence **Creative Commons 0
 | ambiance/vent | Strong Wind | decembered | https://freesound.org/people/decembered/sounds/509560/ |
 | ui/valider | Wood Block.wav | jimbo555 | https://freesound.org/people/jimbo555/sounds/630492/ |
 | ui/rien | thumpshort_Bb_1.R.aif | batchku | https://freesound.org/people/batchku/sounds/10930/ |
+| musique/decouverte (mélodie jouée avec cette note) | G4 soft - kalimba | hollandm | https://freesound.org/people/hollandm/sounds/691805/ |
