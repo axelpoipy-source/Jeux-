@@ -119,7 +119,7 @@
     }
   ],
   "travail": {
-    "rayon_px": 360,
+    "rayon_px": 520,
     "charge": 4,
     "pause_s": [
       0.6,

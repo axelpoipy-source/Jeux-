@@ -188,3 +188,4 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 
 - Moyen Âge : la poudre noire (vers 1250 en Europe) n'est pas encore un savoir ; à ajouter avec un usage cohérent (mines, défense) plutôt qu'en simple étape.
 - Habillage médiéval : la frise des fenêtres reste un zigzag sobre ; une frise enluminée (rinceaux d'or et de vermillon) serait plus riche.
+- Équilibrage du 19/12 (joueur automatique) : ration de la tribu ramenée à 45 par adulte et 22 par enfant (contre 90/45), rayon de travail des villageois porté à 520 unités, souche à amadouviers à 2 amadou par geste, idée qui vient seule (bloc « decouverte ») pour l'abri de branches, le vêtement léger et le pic de pierre. Les villageois vident encore les buissons proches du camp sans en replanter : la famine peut revenir avec une grande tribu tant que la cueillette ne repousse pas plus vite ou que l'agriculture n'est pas là.

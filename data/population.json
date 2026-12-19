@@ -3712,8 +3712,9 @@
   "tribu": {
     "note": "Gestion collective : s'active quand la tribu allume son feu (objet « camp_objet ») et se fixe autour. Les besoins sont alors comptés par jour sur le stock commun.",
     "duree_jour_s": 360,
-    "nourriture_par_adulte": 90,
-    "nourriture_par_enfant": 45,
+    "nourriture_par_adulte": 45,
+    "nourriture_par_enfant": 22,
+    "note_ration": "Équilibrage (joueur automatique, 19/12) : un adulte seul use 0,08 de faim par seconde, soit environ 29 par journée de 360 s ; un membre de la tribu qui travaille mange une fois et demie cela (45). À 90, la tribu mangeait trois fois plus que le meneur seul et mourait de faim dès que les buissons proches étaient vides.",
     "distance_eau_max_px": 1440,
     "etat_depart": 70,
     "gain_jour_comble": 12,
