@@ -440,8 +440,6 @@ func cible_pour(h: Node2D, id_tache: String) -> Node:
 	var t := tache_def(id_tache)
 	if t.is_empty() or not t.has("cibles"):
 		return null
-	if reserve_pleine(t):
-		return null
 	var f := feu()
 	var centre: Vector2 = f.position if f else (partie.humain.position if partie.humain else h.position)
 	var r := float(conf().get("travail", {}).get("rayon_px", 360))
@@ -455,7 +453,7 @@ func cible_pour(h: Node2D, id_tache: String) -> Node:
 		var res = reservations.get(o)
 		if res != null and int(res) != h.membre_id:
 			continue
-		if h.evite(o) or not convient(o, t) or not o.verifier()["ok"]:
+		if h.evite(o) or not convient(o, t) or not o.verifier()["ok"] or reserve_pleine(t, o):
 			continue
 		var d: float = o.position.distance_to(h.position)
 		if d < note:
@@ -464,12 +462,18 @@ func cible_pour(h: Node2D, id_tache: String) -> Node:
 	return meilleur
 
 
-## Les réserves du camp suffisent pour cette tâche (data/camp.json, « assez » : au-delà de
-## cette quantité de chacune de ses ressources, le villageois attend au camp au lieu d'entasser).
-func reserve_pleine(t: Dictionary) -> bool:
+## Les réserves du camp suffisent pour ce que rapporterait o (data/camp.json, « assez » : quand
+## le camp a déjà cette quantité de chacune des ressources de l'objet, le villageois le laisse et
+## cherche autre chose, ou attend au camp, au lieu d'entasser).
+func reserve_pleine(t: Dictionary, o: Node) -> bool:
 	if not t.has("assez"):
 		return false
-	for id in t.get("cibles", {}).get("ressources", []):
+	var donne: Dictionary = o.def.get("ressource", {})
+	if o.epuise:
+		donne = o.def.get("epuisement", {}).get("restes", {}).get("ressource", {})
+	if donne.is_empty():
+		return false
+	for id in donne:
 		if Etat.disponible(str(id)) < int(t["assez"]):
 			return false
 	return true

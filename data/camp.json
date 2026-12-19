@@ -76,6 +76,8 @@
           "chasser"
         ]
       },
+      "assez": 40,
+      "_doc_assez": "Équilibrage (19/12) : au-delà de 40 morceaux de viande crue (qui se gâte), le chasseur attend ; le joueur automatique en voyait 81.",
       "nom": "Chasse"
     },
     {
@@ -93,6 +95,8 @@
           "sable"
         ]
       },
+      "assez": 60,
+      "_doc_assez": "Équilibrage (19/12) : au-delà de 60 d'une ressource (pierre, silex, argile…), le villageois laisse ce qui ne rapporte que celle-là ; le joueur automatique voyait la pierre monter à 637.",
       "nom": "Pierres et argile"
     },
     {
