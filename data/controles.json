@@ -127,5 +127,16 @@
     "zone_morte": 0.18,
     "course_au_dela": 0.92,
     "toujours": false
+  },
+  "bouton_agir": {
+    "note": "Bouton d'action (ramasser, cueillir…), en bas à droite, en unités d'interface (l'écran fait 270 de haut). taille : côté du bouton ; icone : côté de l'icône (32 = deux fois sa taille, pixels nets) ; marge : écart au coin de l'écran. « tactile » s'applique sur téléphone et tablette, ou dès qu'un doigt touche l'écran.",
+    "taille": 34,
+    "icone": 16,
+    "marge": 8,
+    "tactile": {
+      "taille": 58,
+      "icone": 32,
+      "marge": 10
+    }
   }
 }

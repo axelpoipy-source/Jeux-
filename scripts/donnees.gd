@@ -35,6 +35,7 @@ var controles_defaut: Dictionary = {}
 var camera: Dictionary = {}            # suivi de la caméra (data/controles.json)
 var toucher: Dictionary = {}   # réglages du pointeur (double appui pour courir)
 var joystick: Dictionary = {}  # manette virtuelle des écrans tactiles (carte vue de dessus)
+var bouton_agir: Dictionary = {}  # taille du bouton d'action, agrandi sur écran tactile
 var noms_commandes: Dictionary = {}
 const FICHIER_CONTROLES := "user://controles.json"
 var climat: Dictionary = {}
@@ -145,6 +146,7 @@ func charger() -> void:
 	camera = c.get("camera", {})
 	toucher = c.get("toucher", {})
 	joystick = c.get("joystick", {})
+	bouton_agir = c.get("bouton_agir", {})
 	controles_defaut = c.get("actions", {})
 	noms_commandes = c.get("noms", {})
 	controles = controles_defaut.duplicate(true)
@@ -264,6 +266,12 @@ func etapes_atteintes(age: Dictionary) -> Array:
 		if tech.etat(str(e.get("savoir", ""))) == tech.MAITRISEE:
 			res.append(e)
 	return res
+
+
+## Vrai sur téléphone ou tablette (ou PC à écran tactile) : manette et grand bouton d'action.
+func appareil_tactile() -> bool:
+	return DisplayServer.is_touchscreen_available() or OS.has_feature("mobile") \
+		or OS.has_feature("web_android") or OS.has_feature("web_ios")
 
 
 func texture(chemin: String) -> Texture2D:
