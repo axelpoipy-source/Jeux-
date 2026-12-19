@@ -2,6 +2,14 @@
   "note": "Notes de mises à jour montrées dans le petit onglet discret (rouleau de peau). La plus récente EN PREMIER. Une entrée par publication : id unique (date + lettre), date lisible, notes courtes pour un joueur (une phrase, sans jargon), chacune avec une icône (chemin sous assets/, 20x20 px fins conseillé). Marche à suivre : CLAUDE.md, section « Notes de mises à jour ».",
   "mises_a_jour": [
     {
+      "id": "2026-12-19a",
+      "date": "19 décembre, nuit",
+      "notes": [
+        {"icone": "ui/reglages/musique.png", "texte": "Une petite mélodie de kalimba salue chaque recette ou savoir que tu découvres."},
+        {"icone": "ui/reglages/musique.png", "texte": "La musique de fond se réduit au morceau de flûte et tambour sur cadre, le temps d'en choisir d'autres."}
+      ]
+    },
+    {
       "id": "2026-12-18zp",
       "date": "18 décembre, nuit",
       "notes": [
