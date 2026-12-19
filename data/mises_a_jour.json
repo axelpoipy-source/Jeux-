@@ -6,7 +6,9 @@
       "date": "19 décembre, nuit",
       "notes": [
         {"icone": "ui/reglages/musique.png", "texte": "Une petite mélodie de kalimba salue chaque recette ou savoir que tu découvres."},
-        {"icone": "ui/reglages/musique.png", "texte": "La musique de fond se réduit au morceau de flûte et tambour sur cadre, le temps d'en choisir d'autres."}
+        {"icone": "ui/reglages/musique.png", "texte": "La musique de fond se réduit au morceau de flûte et tambour sur cadre, le temps d'en choisir d'autres."},
+        {"icone": "ui/icone_agir.png", "texte": "Ton personnage ne reste plus coincé dans un rocher ou un flanc de montagne apparu sous ses pieds."},
+        {"icone": "ui/tribu.png", "texte": "Les naissances sont deux fois plus espacées, et l'arbre des savoirs se débloque plus tôt au Paléolithique moyen."}
       ]
     },
     {
