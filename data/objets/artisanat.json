@@ -343,7 +343,7 @@
       "libelle_action": "Détacher l'amadou",
       "duree_usage": 1.5,
       "ressource": {
-        "amadou": 1
+        "amadou": 2
       },
       "evenement": "amadou_cueilli",
       "epuisement": {

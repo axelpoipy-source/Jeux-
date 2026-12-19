@@ -235,7 +235,14 @@
           "maitrisee"
         ]
       },
-      "evenement": "vetement_leger_taille"
+      "evenement": "vetement_leger_taille",
+      "decouverte": {
+        "ressources": [
+          "cuir",
+          "eclat"
+        ],
+        "message": "Un cuir souple, découpé à l'éclat : un pagne léger qui protège sans étouffer."
+      }
     },
     {
       "id": "tailler_harpon",

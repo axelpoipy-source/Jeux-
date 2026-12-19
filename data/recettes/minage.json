@@ -37,7 +37,14 @@
           "maitrisee"
         ]
       },
-      "evenement": "pic_pierre_taille"
+      "evenement": "pic_pierre_taille",
+      "decouverte": {
+        "ressources": [
+          "pierre",
+          "silex"
+        ],
+        "message": "Une pierre dure, affûtée au silex en pointe : elle mordrait mieux dans la roche que tes mains."
+      }
     },
     {
       "id": "tailler_pic_andouiller",

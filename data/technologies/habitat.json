@@ -56,9 +56,10 @@
         "maitrisee"
       ],
       "eclairee_par": [
-        "froid_ressenti"
+        "froid_ressenti",
+        "manque_logement"
       ],
-      "message_eclairement": "Le vent glacé traverse tout. Des branches appuyées les unes contre les autres arrêteraient peut-être le froid...",
+      "message_eclairement": "Le vent glacé traverse tout et l'on dort à la belle étoile. Des branches appuyées les unes contre les autres arrêteraient peut-être le froid...",
       "prerequis": [
         "taille_silex"
       ],

@@ -18,6 +18,13 @@
         ]
       },
       "evenement": "abri_branches_construit",
+      "decouverte": {
+        "ressources": [
+          "bois",
+          "feuilles"
+        ],
+        "message": "Des branches plantées en cercle, couvertes de feuilles : de quoi dormir à l'abri. L'idée est notée dans Fabriquer."
+      },
       "camp": true
     },
     {
