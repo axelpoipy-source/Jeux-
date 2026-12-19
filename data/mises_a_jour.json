@@ -2,6 +2,15 @@
   "note": "Notes de mises à jour montrées dans le petit onglet discret (rouleau de peau). La plus récente EN PREMIER. Une entrée par publication : id unique (date + lettre), date lisible, notes courtes pour un joueur (une phrase, sans jargon), chacune avec une icône (chemin sous assets/, 20x20 px fins conseillé). Marche à suivre : CLAUDE.md, section « Notes de mises à jour ».",
   "mises_a_jour": [
     {
+      "id": "2026-12-19c",
+      "date": "19 décembre, midi",
+      "notes": [
+        {"icone": "ui/ressources/champignons.png", "texte": "Les champignons ne sortent qu'au printemps et à l'automne : hors saison, tu n'en vois plus."},
+        {"icone": "ui/ressources/cereales.png", "texte": "Céréales et légumes sauvages poussent à leur saison et disparaissent l'hiver."},
+        {"icone": "ui/ressources/baies.png", "texte": "Un champignon cueilli disparaît et ne repousse qu'à sa saison suivante."}
+      ]
+    },
+    {
       "id": "2026-12-19b",
       "date": "19 décembre, midi",
       "notes": [
