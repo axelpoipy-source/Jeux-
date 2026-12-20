@@ -418,10 +418,20 @@ func relacher() -> void:
 
 
 ## Recettes trouvées (carnet de l'atelier), dans l'ordre des données.
+## Recettes du livre, la dernière trouvée en premier : elle s'ouvre sur la première page
+## (test en conditions réelles, 20/12 : rangées dans l'ordre des données, la recette qu'on venait
+## de trouver se perdait au milieu du livre). L'ordre des découvertes est celui de
+## Etat.recettes_connues, gardé par la sauvegarde.
 func recettes_visibles() -> Array:
-	var res := []
+	var par_id := {}
 	for r in Donnees.recettes:
-		if Etat.recette_connue(r["id"]) and Etat.savoir_atteint(r):
+		par_id[r["id"]] = r
+	var res := []
+	var ids: Array = Etat.recettes_connues.keys()
+	ids.reverse()
+	for id in ids:
+		var r: Dictionary = par_id.get(id, {})
+		if not r.is_empty() and Etat.savoir_atteint(r):
 			res.append(r)
 	return res
 
