@@ -82,6 +82,22 @@
     "sprites/camp/fumoir.png",
     "ui/icone_camp.png",
     "ui/icone_app.png",
-    "ui/icone_app_avant.png"
+    "ui/icone_app_avant.png",
+    "props/carte/souche_calcinee.png",
+    "sprites/feu/flammes_bouche.png",
+    "sprites/feu/flammes_brasier.png",
+    "sprites/feu/flammes_cheminee.png",
+    "sprites/feu/flammes_cuisson.png",
+    "sprites/feu/flammes_foyer.png",
+    "sprites/feu/flammes_foyer_faible.png",
+    "sprites/feu/flammes_incendie.png",
+    "sprites/feu/flammes_veilleuse.png",
+    "sprites/feu/foyer_hutte.png",
+    "sprites/feu/foyer_hutte_devant.png",
+    "sprites/feu/foyer_tribu.png",
+    "sprites/feu/foyer_tribu_devant.png",
+    "sprites/feu/foyer_voyage.png",
+    "sprites/feu/foyer_voyage_devant.png",
+    "ui/ressenti_rechauffe.png"
   ]
 }

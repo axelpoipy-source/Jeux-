@@ -88,6 +88,22 @@
         "rayon_px": 70,
         "energie": 0.8,
         "scintillement": 0.12
+      },
+      "flammes": [
+        {
+          "type": "cuisson",
+          "x": 0,
+          "y": -11
+        }
+      ],
+      "abri": {
+        "rayon_px": 48,
+        "froid_retire": 2,
+        "rechauffe": {
+          "besoin": "sante",
+          "par_s": 0.3
+        },
+        "message": "Le foyer de cuisine réchauffe."
       }
     },
     {
@@ -662,7 +678,14 @@
         "rayon_px": 50,
         "energie": 0.6,
         "scintillement": 0.1
-      }
+      },
+      "flammes": [
+        {
+          "type": "bouche",
+          "x": 7,
+          "y": -6
+        }
+      ]
     },
     {
       "id": "puits",
@@ -888,7 +911,14 @@
         "rayon_px": 60,
         "energie": 0.8,
         "scintillement": 0.15
-      }
+      },
+      "flammes": [
+        {
+          "type": "cheminee",
+          "x": 0,
+          "y": -27
+        }
+      ]
     },
     {
       "id": "chantier",

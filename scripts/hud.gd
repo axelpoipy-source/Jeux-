@@ -555,8 +555,10 @@ func _dessiner_besoins() -> void:
 			ressenti = "ui/ressenti_chaleur.png"
 		elif Etat.exposition(m, "froid") > 0:
 			ressenti = "ui/ressenti_froid.png"
+		elif Etat.rechauffe_membres.has(int(m["id"])):
+			ressenti = "ui/ressenti_rechauffe.png"     # au chaud près d'un feu, par temps froid
 		if ressenti != "":
-			_icone(ressenti, Vector2(JAUGE.x + 16, 0), true)
+			_icone(ressenti, Vector2(JAUGE.x + 16, 0), not ressenti.ends_with("rechauffe.png"))
 	_dessiner_ciel(Vector2(JAUGE.x + 16, LIGNE_BESOIN))
 
 

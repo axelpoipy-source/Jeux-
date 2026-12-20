@@ -331,9 +331,18 @@ func _process(delta: float) -> void:
 		# froid et chaleur : biome, saison, pluie ou neige, abri ou feu proche
 		var ft = feu_tribu()
 		Etat.climat_camp = monde.climat_a(ft.position if ft else humain.position)
+		var au_chaud := false
 		for id in humains:
 			if is_instance_valid(humains[id]):
 				Etat.climat_membres[int(id)] = monde.climat_a(humains[id].position)
+				var r: Dictionary = monde.rechauffe_a(humains[id].position)
+				if r.is_empty():
+					Etat.rechauffe_membres.erase(int(id))
+				else:
+					Etat.rechauffe_membres[int(id)] = r
+					au_chaud = true
+		if not au_chaud:
+			Etat._ressenti.erase("rechauffe_dit")     # le message reviendra au prochain feu
 		if hud:
 			hud.maj_tribu()
 	if _depuis_sauvegarde >= SAUVEGARDE_AUTO_S and Etat.vivant:

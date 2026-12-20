@@ -554,7 +554,7 @@ func _dormir(h: Node) -> bool:
 func _rechauffer(h: Node, m: Dictionary) -> bool:
 	if E.exposition(m, "froid") <= 0 and float(m["besoins"].get("sante", 100)) >= 50.0:
 		return false
-	var abri: Node = p.monde.abri_a(h.position)
+	var abri: bool = not p.monde.abri_ici(h.position).is_empty()
 	if abri and E.exposition(m, "froid") < 2:
 		_activite = "se_rechauffer"
 		_attente = 3.0

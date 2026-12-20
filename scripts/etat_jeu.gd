@@ -33,6 +33,7 @@ var jour := 0
 var biome_ici := ""                # biome sous la caméra, tenu à jour par la météo : le temps qu'il fait en dépend
 var dernier_bilan: Dictionary = {}
 var climat_membres: Dictionary = {}   # id de membre -> {chaleur: n, froid: n}, tenu à jour par la partie
+var rechauffe_membres: Dictionary = {}   # id de membre -> {besoin, par_s, message} : un feu proche le réchauffe
 var climat_camp: Dictionary = {}
 ## Ce que les bâtiments du camp apportent (tenu à jour par scripts/camp.gd) : places, protection,
 ## conserve, bonus_etat_jour, eau_potable. Vide tant qu'aucun camp n'est posé.
@@ -62,6 +63,7 @@ func nouvelle_partie(g: int) -> void:
 	jour = 0
 	dernier_bilan = {}
 	climat_membres.clear()
+	rechauffe_membres.clear()
 	climat_camp = {}
 	camp_effets = {}
 	_ressenti.clear()
@@ -161,6 +163,7 @@ func _process(delta: float) -> void:
 	for m in membres.duplicate():
 		if _usure(m, delta) or _degats_climat(m, delta):
 			continue
+		_rechauffer(m, delta)
 		for b in Donnees.besoins:
 			var id: String = b["id"]
 			var vitesse: float = float(b["baisse_par_s"]) * _acceleration_climat(m, id)
@@ -299,6 +302,29 @@ func climat_compose(biome: String, abri: Dictionary = {}) -> Dictionary:
 		elif net < 0:
 			c["froid"] = -net
 	return c
+
+
+## Près d'un feu, qui aurait froid sans lui se réchauffe : le feu retire le froid (abri) et rend peu
+## à peu le besoin qu'il nomme (la santé que le froid a mordue). Données : bloc « abri.rechauffe » des
+## feux (data/objets), carte.rechauffe_a.
+func _rechauffer(m: Dictionary, delta: float) -> void:
+	var r: Dictionary = rechauffe_membres.get(int(m["id"]), {})
+	var cle := "%d:rechauffe" % int(m["id"])
+	if r.is_empty():
+		_ressenti.erase(cle)
+		return
+	if not _ressenti.get(cle, false):
+		_ressenti[cle] = true
+		# un seul message pour toute la tribu autour du même feu
+		if not _ressenti.get("rechauffe_dit", false) and str(r.get("message", "")) != "":
+			dire(str(r["message"]))
+		_ressenti["rechauffe_dit"] = true
+		signaler("rechauffe")
+	var cible := str(r.get("besoin", "sante"))
+	var bc: Dictionary = Donnees.besoin(cible)
+	if bc.is_empty():
+		return
+	m["besoins"][cible] = clampf(float(m["besoins"].get(cible, 0.0)) + float(r.get("par_s", 0.0)) * delta, 0.0, float(bc["max"]))
 
 
 ## Grand froid (ou grande chaleur) : au-delà de « degats.des_niveau » niveaux d'exposition, le

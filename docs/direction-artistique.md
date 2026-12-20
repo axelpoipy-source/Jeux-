@@ -32,7 +32,7 @@ Un seul humain accroupi près d'un petit feu, à la lisière d'une plaine. Ciel 
 | Pierre et silex | `#7a7670` `#a8a39a` |
 | Roche à l'ombre | `#56534f` |
 | Lointains (perspective atmosphérique) | `#5a6684` `#8d93ab` roche ombre/lumière, `#566a6e` `#7f8f84` forêts et alpages au loin, `#aeb6cc` neige à l'ombre (ajout du 17/12 : les montagnes lointaines gardent leurs couleurs, de plus en plus fondues dans l'air, au lieu d'aplats bleu-gris) |
-| **Feu (réservé)** | `#ff7a1a` `#ffc24a` `#c2381f` |
+| **Feu (réservé)** | `#ff7a1a` `#ffc24a` `#c2381f`, plus `#fff2c2` (cœur pâle) et `#7e2317` (pointes et braises sombres) pour les flammes animées (ajout du 20/12, `data/palettes/feu.json`, réservés aux images qu'elle liste) |
 
 La palette de référence en machine est `data/palettes/prehistoire.json`. Les trois couleurs de feu sont interdites partout ailleurs que sur le feu, les braises et leur lueur (CLAUDE.md §6). Le test de validation des assets le vérifie.
 
