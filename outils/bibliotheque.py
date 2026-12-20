@@ -586,6 +586,15 @@ RAMASSABLES = {
         "ressource": {"pierre": 2}, "evenement": "pierre_ramassee", "epuisement": {"apres_usages": 1},
     },
 }
+# Buissons feuillus où l'on arrache une brassée de feuilles à la main (demande d'Axel, 20/12 :
+# « c'est difficile de trouver des feuilles »). Le buisson reste en place, dégarni le temps de repousser.
+_BRASSEE = {
+    "plan": "jeu", "action": "cueillir", "libelle_action": "Arracher des feuilles", "duree_usage": 1.0,
+    "ressource": {"feuilles": 2}, "evenement": "feuilles_ramassees",
+    "epuisement": {"apres_usages": 2, "repousse_s": 240},
+}
+for _esp in ("buisson_vert", "houx", "saule_arctique", "genet"):
+    RAMASSABLES[_esp] = _BRASSEE
 
 
 def _anim(anime, recolte=False):
@@ -811,6 +820,12 @@ def generer():
             planche.append((cat, img.crop((0, 0, img.width, img.height // (2 if "cueilli" in o["sprite"]["animations"] else 1)))))
             objets.append(o)
             connus.add(id_)
+
+    # buissons feuillus : une brassée de feuilles à arracher ; dégarni, le buisson garde son image
+    for o in objets:
+        if o.get("espece") in RAMASSABLES and o.get("categorie") == "buisson":
+            o.update(copy.deepcopy(RAMASSABLES[o["espece"]]))
+            o["epuisement"]["animation_epuise"] = next(iter(o["sprite"]["animations"]))
 
     for (a, b) in ecartes:
         print("  écarté (trop proche de %s) : %s" % (b, a))

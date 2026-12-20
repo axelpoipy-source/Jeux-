@@ -2,6 +2,11 @@
   "note": "Carnet d'astuces, rangé par rubriques. Une astuce reste cachée tant que le joueur n'a pas essayé la chose : « echec:<action> » (tentative ratée), « fait:<action> » (action réussie), « signal:<événement> » (événement du jeu). Les astuces découvertes restent d'une tentative à l'autre (fichier user://astuces.json).",
   "rubriques": [
     {
+      "id": "pistes",
+      "nom": "À chercher",
+      "pistes": true
+    },
+    {
       "id": "survie",
       "nom": "Survie"
     },

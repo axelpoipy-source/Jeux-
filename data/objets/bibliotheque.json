@@ -6068,11 +6068,11 @@
     "champignons": 1
    },
    "evenement": "champignons_cueillis",
-   "hors_saison": "cache",
    "saisons_recolte": [
     "printemps",
     "automne"
    ],
+   "hors_saison": "cache",
    "epuisement": {
     "apres_usages": 2,
     "repousse_s": 300
@@ -6113,11 +6113,11 @@
     "champignons": 1
    },
    "evenement": "champignons_cueillis",
-   "hors_saison": "cache",
    "saisons_recolte": [
     "printemps",
     "automne"
    ],
+   "hors_saison": "cache",
    "epuisement": {
     "apres_usages": 2,
     "repousse_s": 300
@@ -6159,11 +6159,11 @@
     "champignons": 1
    },
    "evenement": "champignons_cueillis",
-   "hors_saison": "cache",
    "saisons_recolte": [
     "printemps",
     "automne"
    ],
+   "hors_saison": "cache",
    "epuisement": {
     "apres_usages": 2,
     "repousse_s": 300
@@ -6205,11 +6205,11 @@
     "champignons": 1
    },
    "evenement": "champignons_cueillis",
-   "hors_saison": "cache",
    "saisons_recolte": [
     "printemps",
     "automne"
    ],
+   "hors_saison": "cache",
    "epuisement": {
     "apres_usages": 2,
     "repousse_s": 300
@@ -6253,11 +6253,11 @@
     "champignons": 1
    },
    "evenement": "champignons_cueillis",
-   "hors_saison": "cache",
    "saisons_recolte": [
     "printemps",
     "automne"
    ],
+   "hors_saison": "cache",
    "epuisement": {
     "apres_usages": 2,
     "repousse_s": 300
@@ -6301,11 +6301,11 @@
     "champignons": 1
    },
    "evenement": "champignons_cueillis",
-   "hors_saison": "cache",
    "saisons_recolte": [
     "printemps",
     "automne"
    ],
+   "hors_saison": "cache",
    "epuisement": {
     "apres_usages": 2,
     "repousse_s": 300
@@ -6347,11 +6347,11 @@
     "champignons": 1
    },
    "evenement": "champignons_cueillis",
-   "hors_saison": "cache",
    "saisons_recolte": [
     "printemps",
     "automne"
    ],
+   "hors_saison": "cache",
    "epuisement": {
     "apres_usages": 2,
     "repousse_s": 300
@@ -6395,11 +6395,11 @@
     "champignons": 1
    },
    "evenement": "champignons_cueillis",
-   "hors_saison": "cache",
    "saisons_recolte": [
     "printemps",
     "automne"
    ],
+   "hors_saison": "cache",
    "epuisement": {
     "apres_usages": 2,
     "repousse_s": 300
@@ -6443,10 +6443,10 @@
     "engrain_sauvage": 1
    },
    "evenement": "cereales_cueillies",
-   "hors_saison": "cache",
    "saisons_recolte": [
     "ete"
    ],
+   "hors_saison": "cache",
    "epuisement": {
     "apres_usages": 2,
     "repousse_s": 360,
@@ -6491,10 +6491,10 @@
     "engrain_sauvage": 1
    },
    "evenement": "cereales_cueillies",
-   "hors_saison": "cache",
    "saisons_recolte": [
     "ete"
    ],
+   "hors_saison": "cache",
    "epuisement": {
     "apres_usages": 2,
     "repousse_s": 360,
@@ -6540,10 +6540,10 @@
     "orge_sauvage": 1
    },
    "evenement": "cereales_cueillies",
-   "hors_saison": "cache",
    "saisons_recolte": [
     "ete"
    ],
+   "hors_saison": "cache",
    "epuisement": {
     "apres_usages": 2,
     "repousse_s": 360,
@@ -6589,10 +6589,10 @@
     "orge_sauvage": 1
    },
    "evenement": "cereales_cueillies",
-   "hors_saison": "cache",
    "saisons_recolte": [
     "ete"
    ],
+   "hors_saison": "cache",
    "epuisement": {
     "apres_usages": 2,
     "repousse_s": 360,
@@ -6636,10 +6636,10 @@
     "avoine_sauvage": 1
    },
    "evenement": "cereales_cueillies",
-   "hors_saison": "cache",
    "saisons_recolte": [
     "ete"
    ],
+   "hors_saison": "cache",
    "epuisement": {
     "apres_usages": 2,
     "repousse_s": 360,
@@ -6683,10 +6683,10 @@
     "avoine_sauvage": 1
    },
    "evenement": "cereales_cueillies",
-   "hors_saison": "cache",
    "saisons_recolte": [
     "ete"
    ],
+   "hors_saison": "cache",
    "epuisement": {
     "apres_usages": 2,
     "repousse_s": 360,
@@ -6729,10 +6729,10 @@
     "seigle_sauvage": 1
    },
    "evenement": "cereales_cueillies",
-   "hors_saison": "cache",
    "saisons_recolte": [
     "ete"
    ],
+   "hors_saison": "cache",
    "epuisement": {
     "apres_usages": 2,
     "repousse_s": 360,
@@ -6775,10 +6775,10 @@
     "seigle_sauvage": 1
    },
    "evenement": "cereales_cueillies",
-   "hors_saison": "cache",
    "saisons_recolte": [
     "ete"
    ],
+   "hors_saison": "cache",
    "epuisement": {
     "apres_usages": 2,
     "repousse_s": 360,
@@ -6820,11 +6820,11 @@
     "sorgho_sauvage": 1
    },
    "evenement": "cereales_cueillies",
-   "hors_saison": "cache",
    "saisons_recolte": [
     "ete",
     "automne"
    ],
+   "hors_saison": "cache",
    "epuisement": {
     "apres_usages": 2,
     "repousse_s": 360,
@@ -6866,11 +6866,11 @@
     "sorgho_sauvage": 1
    },
    "evenement": "cereales_cueillies",
-   "hors_saison": "cache",
    "saisons_recolte": [
     "ete",
     "automne"
    ],
+   "hors_saison": "cache",
    "epuisement": {
     "apres_usages": 2,
     "repousse_s": 360,
@@ -6912,10 +6912,10 @@
     "riz_sauvage": 1
    },
    "evenement": "cereales_cueillies",
-   "hors_saison": "cache",
    "saisons_recolte": [
     "automne"
    ],
+   "hors_saison": "cache",
    "epuisement": {
     "apres_usages": 2,
     "repousse_s": 360,
@@ -6957,10 +6957,10 @@
     "riz_sauvage": 1
    },
    "evenement": "cereales_cueillies",
-   "hors_saison": "cache",
    "saisons_recolte": [
     "automne"
    ],
+   "hors_saison": "cache",
    "epuisement": {
     "apres_usages": 2,
     "repousse_s": 360,
@@ -7004,10 +7004,10 @@
     "lentille_sauvage": 1
    },
    "evenement": "legumineuses_cueillies",
-   "hors_saison": "cache",
    "saisons_recolte": [
     "ete"
    ],
+   "hors_saison": "cache",
    "epuisement": {
     "apres_usages": 2,
     "repousse_s": 360,
@@ -7051,10 +7051,10 @@
     "lentille_sauvage": 1
    },
    "evenement": "legumineuses_cueillies",
-   "hors_saison": "cache",
    "saisons_recolte": [
     "ete"
    ],
+   "hors_saison": "cache",
    "epuisement": {
     "apres_usages": 2,
     "repousse_s": 360,
@@ -7099,10 +7099,10 @@
     "pois_sauvage": 1
    },
    "evenement": "legumineuses_cueillies",
-   "hors_saison": "cache",
    "saisons_recolte": [
     "ete"
    ],
+   "hors_saison": "cache",
    "epuisement": {
     "apres_usages": 2,
     "repousse_s": 360,
@@ -7147,10 +7147,10 @@
     "pois_sauvage": 1
    },
    "evenement": "legumineuses_cueillies",
-   "hors_saison": "cache",
    "saisons_recolte": [
     "ete"
    ],
+   "hors_saison": "cache",
    "epuisement": {
     "apres_usages": 2,
     "repousse_s": 360,
@@ -7193,10 +7193,10 @@
     "pois_chiche_sauvage": 1
    },
    "evenement": "legumineuses_cueillies",
-   "hors_saison": "cache",
    "saisons_recolte": [
     "ete"
    ],
+   "hors_saison": "cache",
    "epuisement": {
     "apres_usages": 2,
     "repousse_s": 360,
@@ -7239,10 +7239,10 @@
     "pois_chiche_sauvage": 1
    },
    "evenement": "legumineuses_cueillies",
-   "hors_saison": "cache",
    "saisons_recolte": [
     "ete"
    ],
+   "hors_saison": "cache",
    "epuisement": {
     "apres_usages": 2,
     "repousse_s": 360,
@@ -7286,10 +7286,10 @@
     "vesce": 1
    },
    "evenement": "legumineuses_cueillies",
-   "hors_saison": "cache",
    "saisons_recolte": [
     "ete"
    ],
+   "hors_saison": "cache",
    "epuisement": {
     "apres_usages": 2,
     "repousse_s": 360,
@@ -7333,10 +7333,10 @@
     "vesce": 1
    },
    "evenement": "legumineuses_cueillies",
-   "hors_saison": "cache",
    "saisons_recolte": [
     "ete"
    ],
+   "hors_saison": "cache",
    "epuisement": {
     "apres_usages": 2,
     "repousse_s": 360,
@@ -7381,11 +7381,11 @@
     "carotte_sauvage": 1
    },
    "evenement": "legumes_cueillis",
-   "hors_saison": "cache",
    "saisons_recolte": [
     "ete",
     "automne"
    ],
+   "hors_saison": "cache",
    "epuisement": {
     "apres_usages": 2,
     "repousse_s": 360,
@@ -7430,11 +7430,11 @@
     "carotte_sauvage": 1
    },
    "evenement": "legumes_cueillis",
-   "hors_saison": "cache",
    "saisons_recolte": [
     "ete",
     "automne"
    ],
+   "hors_saison": "cache",
    "epuisement": {
     "apres_usages": 2,
     "repousse_s": 360,
@@ -7476,10 +7476,10 @@
     "ail_des_ours": 1
    },
    "evenement": "legumes_cueillis",
-   "hors_saison": "cache",
    "saisons_recolte": [
     "printemps"
    ],
+   "hors_saison": "cache",
    "epuisement": {
     "apres_usages": 2,
     "repousse_s": 360,
@@ -7521,10 +7521,10 @@
     "ail_des_ours": 1
    },
    "evenement": "legumes_cueillis",
-   "hors_saison": "cache",
    "saisons_recolte": [
     "printemps"
    ],
+   "hors_saison": "cache",
    "epuisement": {
     "apres_usages": 2,
     "repousse_s": 360,
@@ -7570,11 +7570,11 @@
     "oignon_sauvage": 1
    },
    "evenement": "legumes_cueillis",
-   "hors_saison": "cache",
    "saisons_recolte": [
     "printemps",
     "ete"
    ],
+   "hors_saison": "cache",
    "epuisement": {
     "apres_usages": 2,
     "repousse_s": 360,
@@ -7620,11 +7620,11 @@
     "oignon_sauvage": 1
    },
    "evenement": "legumes_cueillis",
-   "hors_saison": "cache",
    "saisons_recolte": [
     "printemps",
     "ete"
    ],
+   "hors_saison": "cache",
    "epuisement": {
     "apres_usages": 2,
     "repousse_s": 360,
@@ -7669,10 +7669,10 @@
     "asperge_sauvage": 1
    },
    "evenement": "legumes_cueillis",
-   "hors_saison": "cache",
    "saisons_recolte": [
     "printemps"
    ],
+   "hors_saison": "cache",
    "epuisement": {
     "apres_usages": 2,
     "repousse_s": 360,
@@ -7717,10 +7717,10 @@
     "asperge_sauvage": 1
    },
    "evenement": "legumes_cueillis",
-   "hors_saison": "cache",
    "saisons_recolte": [
     "printemps"
    ],
+   "hors_saison": "cache",
    "epuisement": {
     "apres_usages": 2,
     "repousse_s": 360,
@@ -7766,11 +7766,11 @@
     "fibres": 1
    },
    "evenement": "legumes_cueillis",
-   "hors_saison": "cache",
    "saisons_recolte": [
     "printemps",
     "ete"
    ],
+   "hors_saison": "cache",
    "epuisement": {
     "apres_usages": 2,
     "repousse_s": 360,
@@ -7816,11 +7816,11 @@
     "fibres": 1
    },
    "evenement": "legumes_cueillis",
-   "hors_saison": "cache",
    "saisons_recolte": [
     "printemps",
     "ete"
    ],
+   "hors_saison": "cache",
    "epuisement": {
     "apres_usages": 2,
     "repousse_s": 360,
@@ -7862,12 +7862,12 @@
     "chou_sauvage": 1
    },
    "evenement": "legumes_cueillis",
-   "hors_saison": "cache",
    "saisons_recolte": [
     "printemps",
     "ete",
     "automne"
    ],
+   "hors_saison": "cache",
    "epuisement": {
     "apres_usages": 2,
     "repousse_s": 360,
@@ -7909,12 +7909,12 @@
     "chou_sauvage": 1
    },
    "evenement": "legumes_cueillis",
-   "hors_saison": "cache",
    "saisons_recolte": [
     "printemps",
     "ete",
     "automne"
    ],
+   "hors_saison": "cache",
    "epuisement": {
     "apres_usages": 2,
     "repousse_s": 360,
@@ -7956,11 +7956,11 @@
     "bette_maritime": 1
    },
    "evenement": "legumes_cueillis",
-   "hors_saison": "cache",
    "saisons_recolte": [
     "printemps",
     "ete"
    ],
+   "hors_saison": "cache",
    "epuisement": {
     "apres_usages": 2,
     "repousse_s": 360,
@@ -8002,11 +8002,11 @@
     "bette_maritime": 1
    },
    "evenement": "legumes_cueillis",
-   "hors_saison": "cache",
    "saisons_recolte": [
     "printemps",
     "ete"
    ],
+   "hors_saison": "cache",
    "epuisement": {
     "apres_usages": 2,
     "repousse_s": 360,
@@ -8049,12 +8049,12 @@
     "racine_massette": 1
    },
    "evenement": "legumes_cueillis",
-   "hors_saison": "cache",
    "saisons_recolte": [
     "automne",
     "hiver",
     "printemps"
    ],
+   "hors_saison": "cache",
    "epuisement": {
     "apres_usages": 2,
     "repousse_s": 360,
@@ -8097,12 +8097,12 @@
     "racine_massette": 1
    },
    "evenement": "legumes_cueillis",
-   "hors_saison": "cache",
    "saisons_recolte": [
     "automne",
     "hiver",
     "printemps"
    ],
+   "hors_saison": "cache",
    "epuisement": {
     "apres_usages": 2,
     "repousse_s": 360,
@@ -8144,10 +8144,10 @@
     "macre": 1
    },
    "evenement": "legumes_cueillis",
-   "hors_saison": "cache",
    "saisons_recolte": [
     "automne"
    ],
+   "hors_saison": "cache",
    "epuisement": {
     "apres_usages": 2,
     "repousse_s": 360,
@@ -8189,10 +8189,10 @@
     "macre": 1
    },
    "evenement": "legumes_cueillis",
-   "hors_saison": "cache",
    "saisons_recolte": [
     "automne"
    ],
+   "hors_saison": "cache",
    "epuisement": {
     "apres_usages": 2,
     "repousse_s": 360,
@@ -8234,11 +8234,11 @@
     "igname_sauvage": 1
    },
    "evenement": "legumes_cueillis",
-   "hors_saison": "cache",
    "saisons_recolte": [
     "automne",
     "hiver"
    ],
+   "hors_saison": "cache",
    "epuisement": {
     "apres_usages": 2,
     "repousse_s": 360,
@@ -8280,11 +8280,11 @@
     "igname_sauvage": 1
    },
    "evenement": "legumes_cueillis",
-   "hors_saison": "cache",
    "saisons_recolte": [
     "automne",
     "hiver"
    ],
+   "hors_saison": "cache",
    "epuisement": {
     "apres_usages": 2,
     "repousse_s": 360,
@@ -8327,11 +8327,11 @@
     "melon_tsamma": 1
    },
    "evenement": "legumes_cueillis",
-   "hors_saison": "cache",
    "saisons_recolte": [
     "ete",
     "automne"
    ],
+   "hors_saison": "cache",
    "epuisement": {
     "apres_usages": 2,
     "repousse_s": 360,
@@ -8374,11 +8374,11 @@
     "melon_tsamma": 1
    },
    "evenement": "legumes_cueillis",
-   "hors_saison": "cache",
    "saisons_recolte": [
     "ete",
     "automne"
    ],
+   "hors_saison": "cache",
    "epuisement": {
     "apres_usages": 2,
     "repousse_s": 360,
@@ -8421,10 +8421,10 @@
     "oxyrie": 1
    },
    "evenement": "legumes_cueillis",
-   "hors_saison": "cache",
    "saisons_recolte": [
     "ete"
    ],
+   "hors_saison": "cache",
    "epuisement": {
     "apres_usages": 2,
     "repousse_s": 360,
@@ -8467,10 +8467,10 @@
     "oxyrie": 1
    },
    "evenement": "legumes_cueillis",
-   "hors_saison": "cache",
    "saisons_recolte": [
     "ete"
    ],
+   "hors_saison": "cache",
    "epuisement": {
     "apres_usages": 2,
     "repousse_s": 360,
@@ -9784,7 +9784,7 @@
     "riviere",
     "transition"
    ],
-   "plan": "decor",
+   "plan": "jeu",
    "sprite": {
     "feuille": "bibliotheque/buisson/buisson_vert_1_pl_3q.png",
     "cadre": [
@@ -9798,6 +9798,18 @@
       "fps": 1
      }
     }
+   },
+   "action": "cueillir",
+   "libelle_action": "Arracher des feuilles",
+   "duree_usage": 1.0,
+   "ressource": {
+    "feuilles": 2
+   },
+   "evenement": "feuilles_ramassees",
+   "epuisement": {
+    "apres_usages": 2,
+    "repousse_s": 240,
+    "animation_epuise": "statique"
    }
   },
   {
@@ -9812,7 +9824,7 @@
     "riviere",
     "transition"
    ],
-   "plan": "decor",
+   "plan": "jeu",
    "sprite": {
     "feuille": "bibliotheque/buisson/buisson_vert_2_pl_3q.png",
     "cadre": [
@@ -9826,6 +9838,18 @@
       "fps": 1
      }
     }
+   },
+   "action": "cueillir",
+   "libelle_action": "Arracher des feuilles",
+   "duree_usage": 1.0,
+   "ressource": {
+    "feuilles": 2
+   },
+   "evenement": "feuilles_ramassees",
+   "epuisement": {
+    "apres_usages": 2,
+    "repousse_s": 240,
+    "animation_epuise": "statique"
    }
   },
   {
@@ -9840,7 +9864,7 @@
     "riviere",
     "transition"
    ],
-   "plan": "decor",
+   "plan": "jeu",
    "sprite": {
     "feuille": "bibliotheque/buisson/buisson_vert_3_pl_3q.png",
     "cadre": [
@@ -9854,6 +9878,18 @@
       "fps": 1
      }
     }
+   },
+   "action": "cueillir",
+   "libelle_action": "Arracher des feuilles",
+   "duree_usage": 1.0,
+   "ressource": {
+    "feuilles": 2
+   },
+   "evenement": "feuilles_ramassees",
+   "epuisement": {
+    "apres_usages": 2,
+    "repousse_s": 240,
+    "animation_epuise": "statique"
    }
   },
   {
@@ -9867,7 +9903,7 @@
     "riviere",
     "transition"
    ],
-   "plan": "decor",
+   "plan": "jeu",
    "sprite": {
     "feuille": "bibliotheque/buisson/genet_1_pl_3q.png",
     "cadre": [
@@ -9881,6 +9917,18 @@
       "fps": 1
      }
     }
+   },
+   "action": "cueillir",
+   "libelle_action": "Arracher des feuilles",
+   "duree_usage": 1.0,
+   "ressource": {
+    "feuilles": 2
+   },
+   "evenement": "feuilles_ramassees",
+   "epuisement": {
+    "apres_usages": 2,
+    "repousse_s": 240,
+    "animation_epuise": "statique"
    }
   },
   {
@@ -9894,7 +9942,7 @@
     "riviere",
     "transition"
    ],
-   "plan": "decor",
+   "plan": "jeu",
    "sprite": {
     "feuille": "bibliotheque/buisson/genet_2_pl_3q.png",
     "cadre": [
@@ -9908,6 +9956,18 @@
       "fps": 1
      }
     }
+   },
+   "action": "cueillir",
+   "libelle_action": "Arracher des feuilles",
+   "duree_usage": 1.0,
+   "ressource": {
+    "feuilles": 2
+   },
+   "evenement": "feuilles_ramassees",
+   "epuisement": {
+    "apres_usages": 2,
+    "repousse_s": 240,
+    "animation_epuise": "statique"
    }
   },
   {
@@ -11007,7 +11067,7 @@
    "biomes": [
     "toundra"
    ],
-   "plan": "decor",
+   "plan": "jeu",
    "sprite": {
     "feuille": "bibliotheque/buisson/saule_arctique_1_pl_3q.png",
     "cadre": [
@@ -11021,6 +11081,18 @@
       "fps": 1
      }
     }
+   },
+   "action": "cueillir",
+   "libelle_action": "Arracher des feuilles",
+   "duree_usage": 1.0,
+   "ressource": {
+    "feuilles": 2
+   },
+   "evenement": "feuilles_ramassees",
+   "epuisement": {
+    "apres_usages": 2,
+    "repousse_s": 240,
+    "animation_epuise": "statique"
    }
   },
   {
@@ -11031,7 +11103,7 @@
    "biomes": [
     "toundra"
    ],
-   "plan": "decor",
+   "plan": "jeu",
    "sprite": {
     "feuille": "bibliotheque/buisson/saule_arctique_2_pl_3q.png",
     "cadre": [
@@ -11045,6 +11117,18 @@
       "fps": 1
      }
     }
+   },
+   "action": "cueillir",
+   "libelle_action": "Arracher des feuilles",
+   "duree_usage": 1.0,
+   "ressource": {
+    "feuilles": 2
+   },
+   "evenement": "feuilles_ramassees",
+   "epuisement": {
+    "apres_usages": 2,
+    "repousse_s": 240,
+    "animation_epuise": "statique"
    }
   },
   {
@@ -11375,7 +11459,7 @@
    "biomes": [
     "foret"
    ],
-   "plan": "decor",
+   "plan": "jeu",
    "sprite": {
     "feuille": "bibliotheque/buisson/houx_1_pl_3q.png",
     "cadre": [
@@ -11389,6 +11473,18 @@
       "fps": 1
      }
     }
+   },
+   "action": "cueillir",
+   "libelle_action": "Arracher des feuilles",
+   "duree_usage": 1.0,
+   "ressource": {
+    "feuilles": 2
+   },
+   "evenement": "feuilles_ramassees",
+   "epuisement": {
+    "apres_usages": 2,
+    "repousse_s": 240,
+    "animation_epuise": "statique"
    }
   },
   {
@@ -11399,7 +11495,7 @@
    "biomes": [
     "foret"
    ],
-   "plan": "decor",
+   "plan": "jeu",
    "sprite": {
     "feuille": "bibliotheque/buisson/houx_2_pl_3q.png",
     "cadre": [
@@ -11413,6 +11509,18 @@
       "fps": 1
      }
     }
+   },
+   "action": "cueillir",
+   "libelle_action": "Arracher des feuilles",
+   "duree_usage": 1.0,
+   "ressource": {
+    "feuilles": 2
+   },
+   "evenement": "feuilles_ramassees",
+   "epuisement": {
+    "apres_usages": 2,
+    "repousse_s": 240,
+    "animation_epuise": "statique"
    }
   },
   {
@@ -13278,7 +13386,7 @@
     "riviere",
     "transition"
    ],
-   "plan": "decor",
+   "plan": "jeu",
    "sprite": {
     "feuille": "bibliotheque/buisson/buisson_vert_4_pl_3q.png",
     "cadre": [
@@ -13292,6 +13400,18 @@
       "fps": 1
      }
     }
+   },
+   "action": "cueillir",
+   "libelle_action": "Arracher des feuilles",
+   "duree_usage": 1.0,
+   "ressource": {
+    "feuilles": 2
+   },
+   "evenement": "feuilles_ramassees",
+   "epuisement": {
+    "apres_usages": 2,
+    "repousse_s": 240,
+    "animation_epuise": "statique"
    }
   },
   {
@@ -13401,7 +13521,7 @@
     "riviere",
     "transition"
    ],
-   "plan": "decor",
+   "plan": "jeu",
    "sprite": {
     "feuille": "bibliotheque/buisson/genet_3_pl_3q.png",
     "cadre": [
@@ -13415,6 +13535,18 @@
       "fps": 1
      }
     }
+   },
+   "action": "cueillir",
+   "libelle_action": "Arracher des feuilles",
+   "duree_usage": 1.0,
+   "ressource": {
+    "feuilles": 2
+   },
+   "evenement": "feuilles_ramassees",
+   "epuisement": {
+    "apres_usages": 2,
+    "repousse_s": 240,
+    "animation_epuise": "statique"
    }
   },
   {
@@ -13428,7 +13560,7 @@
     "riviere",
     "transition"
    ],
-   "plan": "decor",
+   "plan": "jeu",
    "sprite": {
     "feuille": "bibliotheque/buisson/genet_4_pl_3q.png",
     "cadre": [
@@ -13442,6 +13574,18 @@
       "fps": 1
      }
     }
+   },
+   "action": "cueillir",
+   "libelle_action": "Arracher des feuilles",
+   "duree_usage": 1.0,
+   "ressource": {
+    "feuilles": 2
+   },
+   "evenement": "feuilles_ramassees",
+   "epuisement": {
+    "apres_usages": 2,
+    "repousse_s": 240,
+    "animation_epuise": "statique"
    }
   },
   {
@@ -13452,7 +13596,7 @@
    "biomes": [
     "foret"
    ],
-   "plan": "decor",
+   "plan": "jeu",
    "sprite": {
     "feuille": "bibliotheque/buisson/houx_3_pl_3q.png",
     "cadre": [
@@ -13466,6 +13610,18 @@
       "fps": 1
      }
     }
+   },
+   "action": "cueillir",
+   "libelle_action": "Arracher des feuilles",
+   "duree_usage": 1.0,
+   "ressource": {
+    "feuilles": 2
+   },
+   "evenement": "feuilles_ramassees",
+   "epuisement": {
+    "apres_usages": 2,
+    "repousse_s": 240,
+    "animation_epuise": "statique"
    }
   },
   {
@@ -13476,7 +13632,7 @@
    "biomes": [
     "foret"
    ],
-   "plan": "decor",
+   "plan": "jeu",
    "sprite": {
     "feuille": "bibliotheque/buisson/houx_4_pl_3q.png",
     "cadre": [
@@ -13490,6 +13646,18 @@
       "fps": 1
      }
     }
+   },
+   "action": "cueillir",
+   "libelle_action": "Arracher des feuilles",
+   "duree_usage": 1.0,
+   "ressource": {
+    "feuilles": 2
+   },
+   "evenement": "feuilles_ramassees",
+   "epuisement": {
+    "apres_usages": 2,
+    "repousse_s": 240,
+    "animation_epuise": "statique"
    }
   },
   {
@@ -13500,7 +13668,7 @@
    "biomes": [
     "toundra"
    ],
-   "plan": "decor",
+   "plan": "jeu",
    "sprite": {
     "feuille": "bibliotheque/buisson/saule_arctique_3_pl_3q.png",
     "cadre": [
@@ -13514,6 +13682,18 @@
       "fps": 1
      }
     }
+   },
+   "action": "cueillir",
+   "libelle_action": "Arracher des feuilles",
+   "duree_usage": 1.0,
+   "ressource": {
+    "feuilles": 2
+   },
+   "evenement": "feuilles_ramassees",
+   "epuisement": {
+    "apres_usages": 2,
+    "repousse_s": 240,
+    "animation_epuise": "statique"
    }
   },
   {
@@ -13524,7 +13704,7 @@
    "biomes": [
     "toundra"
    ],
-   "plan": "decor",
+   "plan": "jeu",
    "sprite": {
     "feuille": "bibliotheque/buisson/saule_arctique_4_pl_3q.png",
     "cadre": [
@@ -13538,6 +13718,18 @@
       "fps": 1
      }
     }
+   },
+   "action": "cueillir",
+   "libelle_action": "Arracher des feuilles",
+   "duree_usage": 1.0,
+   "ressource": {
+    "feuilles": 2
+   },
+   "evenement": "feuilles_ramassees",
+   "epuisement": {
+    "apres_usages": 2,
+    "repousse_s": 240,
+    "animation_epuise": "statique"
    }
   },
   {
@@ -13599,11 +13791,11 @@
     "champignons": 1
    },
    "evenement": "champignons_cueillis",
-   "hors_saison": "cache",
    "saisons_recolte": [
     "printemps",
     "automne"
    ],
+   "hors_saison": "cache",
    "epuisement": {
     "apres_usages": 2,
     "repousse_s": 300
@@ -13647,11 +13839,11 @@
     "champignons": 1
    },
    "evenement": "champignons_cueillis",
-   "hors_saison": "cache",
    "saisons_recolte": [
     "printemps",
     "automne"
    ],
+   "hors_saison": "cache",
    "epuisement": {
     "apres_usages": 2,
     "repousse_s": 300
@@ -13693,11 +13885,11 @@
     "champignons": 1
    },
    "evenement": "champignons_cueillis",
-   "hors_saison": "cache",
    "saisons_recolte": [
     "printemps",
     "automne"
    ],
+   "hors_saison": "cache",
    "epuisement": {
     "apres_usages": 2,
     "repousse_s": 300
@@ -13741,11 +13933,11 @@
     "champignons": 1
    },
    "evenement": "champignons_cueillis",
-   "hors_saison": "cache",
    "saisons_recolte": [
     "printemps",
     "automne"
    ],
+   "hors_saison": "cache",
    "epuisement": {
     "apres_usages": 2,
     "repousse_s": 300
@@ -13789,11 +13981,11 @@
     "champignons": 1
    },
    "evenement": "champignons_cueillis",
-   "hors_saison": "cache",
    "saisons_recolte": [
     "printemps",
     "automne"
    ],
+   "hors_saison": "cache",
    "epuisement": {
     "apres_usages": 2,
     "repousse_s": 300
@@ -13835,11 +14027,11 @@
     "champignons": 1
    },
    "evenement": "champignons_cueillis",
-   "hors_saison": "cache",
    "saisons_recolte": [
     "printemps",
     "automne"
    ],
+   "hors_saison": "cache",
    "epuisement": {
     "apres_usages": 2,
     "repousse_s": 300
@@ -13881,11 +14073,11 @@
     "champignons": 1
    },
    "evenement": "champignons_cueillis",
-   "hors_saison": "cache",
    "saisons_recolte": [
     "printemps",
     "automne"
    ],
+   "hors_saison": "cache",
    "epuisement": {
     "apres_usages": 2,
     "repousse_s": 300
@@ -14664,10 +14856,10 @@
     "avoine_sauvage": 1
    },
    "evenement": "cereales_cueillies",
-   "hors_saison": "cache",
    "saisons_recolte": [
     "ete"
    ],
+   "hors_saison": "cache",
    "epuisement": {
     "apres_usages": 2,
     "repousse_s": 360,
@@ -14712,10 +14904,10 @@
     "engrain_sauvage": 1
    },
    "evenement": "cereales_cueillies",
-   "hors_saison": "cache",
    "saisons_recolte": [
     "ete"
    ],
+   "hors_saison": "cache",
    "epuisement": {
     "apres_usages": 2,
     "repousse_s": 360,
@@ -14761,10 +14953,10 @@
     "orge_sauvage": 1
    },
    "evenement": "cereales_cueillies",
-   "hors_saison": "cache",
    "saisons_recolte": [
     "ete"
    ],
+   "hors_saison": "cache",
    "epuisement": {
     "apres_usages": 2,
     "repousse_s": 360,
@@ -14806,10 +14998,10 @@
     "riz_sauvage": 1
    },
    "evenement": "cereales_cueillies",
-   "hors_saison": "cache",
    "saisons_recolte": [
     "automne"
    ],
+   "hors_saison": "cache",
    "epuisement": {
     "apres_usages": 2,
     "repousse_s": 360,
@@ -14852,10 +15044,10 @@
     "seigle_sauvage": 1
    },
    "evenement": "cereales_cueillies",
-   "hors_saison": "cache",
    "saisons_recolte": [
     "ete"
    ],
+   "hors_saison": "cache",
    "epuisement": {
     "apres_usages": 2,
     "repousse_s": 360,
@@ -14897,11 +15089,11 @@
     "sorgho_sauvage": 1
    },
    "evenement": "cereales_cueillies",
-   "hors_saison": "cache",
    "saisons_recolte": [
     "ete",
     "automne"
    ],
+   "hors_saison": "cache",
    "epuisement": {
     "apres_usages": 2,
     "repousse_s": 360,
@@ -15115,10 +15307,10 @@
     "ail_des_ours": 1
    },
    "evenement": "legumes_cueillis",
-   "hors_saison": "cache",
    "saisons_recolte": [
     "printemps"
    ],
+   "hors_saison": "cache",
    "epuisement": {
     "apres_usages": 2,
     "repousse_s": 360,
@@ -15163,10 +15355,10 @@
     "asperge_sauvage": 1
    },
    "evenement": "legumes_cueillis",
-   "hors_saison": "cache",
    "saisons_recolte": [
     "printemps"
    ],
+   "hors_saison": "cache",
    "epuisement": {
     "apres_usages": 2,
     "repousse_s": 360,
@@ -15208,11 +15400,11 @@
     "bette_maritime": 1
    },
    "evenement": "legumes_cueillis",
-   "hors_saison": "cache",
    "saisons_recolte": [
     "printemps",
     "ete"
    ],
+   "hors_saison": "cache",
    "epuisement": {
     "apres_usages": 2,
     "repousse_s": 360,
@@ -15257,11 +15449,11 @@
     "carotte_sauvage": 1
    },
    "evenement": "legumes_cueillis",
-   "hors_saison": "cache",
    "saisons_recolte": [
     "ete",
     "automne"
    ],
+   "hors_saison": "cache",
    "epuisement": {
     "apres_usages": 2,
     "repousse_s": 360,
@@ -15303,12 +15495,12 @@
     "chou_sauvage": 1
    },
    "evenement": "legumes_cueillis",
-   "hors_saison": "cache",
    "saisons_recolte": [
     "printemps",
     "ete",
     "automne"
    ],
+   "hors_saison": "cache",
    "epuisement": {
     "apres_usages": 2,
     "repousse_s": 360,
@@ -15350,11 +15542,11 @@
     "igname_sauvage": 1
    },
    "evenement": "legumes_cueillis",
-   "hors_saison": "cache",
    "saisons_recolte": [
     "automne",
     "hiver"
    ],
+   "hors_saison": "cache",
    "epuisement": {
     "apres_usages": 2,
     "repousse_s": 360,
@@ -15398,10 +15590,10 @@
     "lentille_sauvage": 1
    },
    "evenement": "legumineuses_cueillies",
-   "hors_saison": "cache",
    "saisons_recolte": [
     "ete"
    ],
+   "hors_saison": "cache",
    "epuisement": {
     "apres_usages": 2,
     "repousse_s": 360,
@@ -15443,10 +15635,10 @@
     "macre": 1
    },
    "evenement": "legumes_cueillis",
-   "hors_saison": "cache",
    "saisons_recolte": [
     "automne"
    ],
+   "hors_saison": "cache",
    "epuisement": {
     "apres_usages": 2,
     "repousse_s": 360,
@@ -15489,12 +15681,12 @@
     "racine_massette": 1
    },
    "evenement": "legumes_cueillis",
-   "hors_saison": "cache",
    "saisons_recolte": [
     "automne",
     "hiver",
     "printemps"
    ],
+   "hors_saison": "cache",
    "epuisement": {
     "apres_usages": 2,
     "repousse_s": 360,
@@ -15537,11 +15729,11 @@
     "melon_tsamma": 1
    },
    "evenement": "legumes_cueillis",
-   "hors_saison": "cache",
    "saisons_recolte": [
     "ete",
     "automne"
    ],
+   "hors_saison": "cache",
    "epuisement": {
     "apres_usages": 2,
     "repousse_s": 360,
@@ -15587,11 +15779,11 @@
     "oignon_sauvage": 1
    },
    "evenement": "legumes_cueillis",
-   "hors_saison": "cache",
    "saisons_recolte": [
     "printemps",
     "ete"
    ],
+   "hors_saison": "cache",
    "epuisement": {
     "apres_usages": 2,
     "repousse_s": 360,
@@ -15637,11 +15829,11 @@
     "fibres": 1
    },
    "evenement": "legumes_cueillis",
-   "hors_saison": "cache",
    "saisons_recolte": [
     "printemps",
     "ete"
    ],
+   "hors_saison": "cache",
    "epuisement": {
     "apres_usages": 2,
     "repousse_s": 360,
@@ -15684,10 +15876,10 @@
     "oxyrie": 1
    },
    "evenement": "legumes_cueillis",
-   "hors_saison": "cache",
    "saisons_recolte": [
     "ete"
    ],
+   "hors_saison": "cache",
    "epuisement": {
     "apres_usages": 2,
     "repousse_s": 360,
@@ -15730,10 +15922,10 @@
     "pois_chiche_sauvage": 1
    },
    "evenement": "legumineuses_cueillies",
-   "hors_saison": "cache",
    "saisons_recolte": [
     "ete"
    ],
+   "hors_saison": "cache",
    "epuisement": {
     "apres_usages": 2,
     "repousse_s": 360,
@@ -15778,10 +15970,10 @@
     "pois_sauvage": 1
    },
    "evenement": "legumineuses_cueillies",
-   "hors_saison": "cache",
    "saisons_recolte": [
     "ete"
    ],
+   "hors_saison": "cache",
    "epuisement": {
     "apres_usages": 2,
     "repousse_s": 360,
@@ -15825,10 +16017,10 @@
     "vesce": 1
    },
    "evenement": "legumineuses_cueillies",
-   "hors_saison": "cache",
    "saisons_recolte": [
     "ete"
    ],
+   "hors_saison": "cache",
    "epuisement": {
     "apres_usages": 2,
     "repousse_s": 360,
