@@ -1,6 +1,7 @@
 {
   "note": "Règles de la tribu. Durées en secondes de jeu à vitesse ×1.",
-  "duree_annee_s": 96,
+  "duree_annee_s": 360,
+  "note_annee": "Un an de vie par journée de jeu (360 s, comme tribu.duree_jour_s) : choix d'Axel du 20/12. Le calendrier (4 saisons de 12 jours, environ 4 h 48) serait trop lent pour voir grandir un enfant (adulte à 12 ans : 58 h) ; à 96 s, le fondateur prenait 40 ans par heure. Ici : environ 10 ans par heure, un enfant devient adulte en 1 h 12.",
   "age_depart": [
     18,
     26
@@ -12,7 +13,7 @@
     "besoins_min": 55,
     "duree_s": 300,
     "age_max_parent": 40,
-    "_doc": "Une naissance toutes les 300 s (environ 3 ans de jeu, l'écart réel entre deux naissances chez les chasseurs-cueilleurs). À 150 s, le joueur automatique (tests/joueur_auto.gd, 18/12) voyait 4 à 8 naissances avant même le feu de la tribu."
+    "_doc": "Une naissance toutes les 300 s (un peu moins d'un an de vie à un an par journée ; chez les chasseurs-cueilleurs l'écart réel est plutôt de 3 ans, raccourci pour le jeu). À 150 s, le joueur automatique (tests/joueur_auto.gd, 18/12) voyait 4 à 8 naissances avant même le feu de la tribu."
   },
   "rencontre": {
     "besoins_min": 45,
