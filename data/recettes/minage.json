@@ -113,6 +113,31 @@
         ]
       },
       "evenement": "pot_cuit"
+    },
+    {
+      "id": "creuser_batee",
+      "nom": "Creuser une batée",
+      "cout": {
+        "bois": 2,
+        "eclat": 2
+      },
+      "produit": {
+        "batee": 1
+      },
+      "duree": 4.0,
+      "requiert": {
+        "technologie": "fonte_cuivre",
+        "etats": [
+          "maitrisee"
+        ]
+      },
+      "evenement": "batee_creusee",
+      "decouverte": {
+        "ressources": [
+          "bois"
+        ],
+        "message": "Une écuelle de bois large et plate, pour laver le gravier des torrents : une batée. L'idée est notée dans Fabriquer."
+      }
     }
   ]
 }

@@ -38,7 +38,7 @@ Néolithique éclairerait l'écriture et ouvrirait l'onglet Antiquité avant le 
 
 ## Commerce de l'étain
 
-L'étain réel est rare et lointain ; le jeu garde le filon de granite (loin du départ) et ajoute le commerce :
+L'étain réel est rare et lointain ; le jeu le fait chercher dans les graviers des torrents de montagne, loin du départ (prospection à la batée, voir `docs/arbre-prehistoire.md`), et ajoute le commerce :
 
 - **Caravanes de marchands** (3 dessins) placées par la graine, rares (`generation.json` « caravanes » : un
   morceau élu par territoire de 9 x 9, chance 0,7, à plus de 4 morceaux du départ). Elles n'existent qu'une

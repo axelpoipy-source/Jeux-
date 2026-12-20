@@ -307,6 +307,35 @@
         }
       }
     },
+    "graviers_etain": {
+      "feuille": "sprites/carte/graviers_etain_1.png",
+      "variantes": [
+        "sprites/carte/graviers_etain_1.png",
+        "sprites/carte/graviers_etain_2.png",
+        "sprites/carte/graviers_etain_3.png"
+      ],
+      "cadre": [
+        48,
+        28
+      ],
+      "animations": {
+        "sterile": {
+          "ligne": 0,
+          "frames": 4,
+          "fps": 1
+        },
+        "cassiterite_pauvre": {
+          "ligne": 1,
+          "frames": 4,
+          "fps": 1
+        },
+        "cassiterite_riche": {
+          "ligne": 2,
+          "frames": 4,
+          "fps": 1
+        }
+      }
+    },
     "bloc_granite": {
       "feuille": "sprites/carte/bloc_granite_1.png",
       "variantes": [
@@ -1313,18 +1342,23 @@
       },
       {
         "id": "filon_etain",
-        "note": "L'étain du bronze : un seul granite à cassitérite par très grand territoire, encore plus loin du départ que le cuivre (l'étain est bien plus rare). Il paraît stérile tant que la fonte du cuivre n'est pas maîtrisée (data/objets/minage.json).",
-        "territoire_morceaux": 18,
+        "note": "L'étain du bronze (demande d'Axel du 20/12) : on le trouve en prospectant les torrents de montagne. Dans chaque très grand territoire, la graine choisit un morceau traversé par une rivière en haute colline, au pied des massifs (altitude au moins altitude_min ; les rivières naissent sous bruits.riviere.altitude_max) ; des bancs de graviers à cassitérite y sont posés sur la berge, le long du courant (« sur_riviere » : nombre de bancs, écart entre eux). Ils paraissent ordinaires tant que la fonte du cuivre n'est pas maîtrisée (data/objets/minage.json, graviers_etain).",
+        "territoire_morceaux": 14,
         "chance": 1.0,
-        "distance_depart_min_morceaux": 8,
+        "distance_depart_min_morceaux": 6,
         "objets": [
-          "flanc_etain"
+          "graviers_etain"
         ],
         "biomes": [
           "collines",
           "montagne"
         ],
-        "degagement_px": 40
+        "sur_riviere": {
+          "altitude_min": 0.27,
+          "nombre": [3, 5],
+          "ecart_px": 56
+        },
+        "degagement_px": 20
       },
       {
         "id": "filon_fer",

@@ -193,7 +193,7 @@ Contradiction signalée : la vue d'ensemble faisait dépendre l'arc de la sagaie
 |---|---|---|
 | Poterie maîtrisée | la malachite apparaît dans le filon de cuivre (`flanc_cuivre`, loin du départ) | `apparait_si` poterie |
 | Fonte du cuivre (7 000 ans) | four de fondeur bâti ; malachite + bois → cuivre | `data/objets/camp.json` |
-| Étain | un granite à cassitérite (`flanc_etain`), encore plus loin (8 morceaux au moins), paraît stérile tant que la fonte du cuivre n'est pas maîtrisée | `data/carte/generation.json` « filon_etain » |
+| Étain | prospection des torrents de montagne (demande d'Axel du 20/12) : des bancs de graviers à cassitérite (`graviers_etain`) sur la berge d'une rivière en haute colline, au pied des massifs, loin du départ (6 morceaux au moins, un torrent par territoire de 14 x 14 morceaux). Ils paraissent ordinaires tant que la fonte du cuivre n'est pas maîtrisée ; la maîtrise dit où chercher (message et astuce « L'étain des torrents ») et fait venir l'idée de la batée (bois et éclats), qu'il faut tenir en main pour laver le gravier. Un banc lavé se reforme après les crues (trois jours). | `data/carte/generation.json` « filon_etain », `data/objets/minage.json`, recette `creuser_batee` |
 | Bronze (5 300 ans, entrée de l'Antiquité) | éclairé par la cassitérite extraite ; s'apprend une fois la moitié du Néolithique maîtrisée (époque « Âge du bronze ») ; objectifs : allier cuivre et étain au four, couler une hache dans un moule d'argile | `bronze_allie`, `hache_bronze_coulee` |
 | Passage d'âge | bandeau de célébration ; toute l'interface passe au métal et au tissu | `branches.json` « entree_id », « celebration », « interface.textures » |
 

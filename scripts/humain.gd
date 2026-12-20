@@ -235,7 +235,7 @@ class Lance extends Node2D:
 static func anim_geste(def: Dictionary) -> String:
 	if def.has("minage"):
 		# le geste suit l'outil vraiment tenu (galet percuteur, pic de pierre, pic en bois de cerf)
-		var a: String = Minage.outil().get("anim", "")
+		var a: String = Minage.outil(true, def).get("anim", "")
 		if a != "":
 			return a
 	var g: Dictionary = Donnees.personnage.get("gestes", {})

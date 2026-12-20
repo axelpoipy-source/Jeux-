@@ -144,15 +144,16 @@ func verifier(meneur := true) -> Dictionary:
 		return {"ok": not chantier.is_empty(), "raison": ""}
 	if _camp().has("transformations"):
 		return _verifier_poste()
-	if def.has("minage"):
-		var vm := Minage.verifier(self, meneur)
-		if not vm["ok"]:
-			return vm
+	# le savoir d'abord : des graviers de torrent ne se lavent qu'une fois qu'on sait ce qu'on y cherche
 	var req: Dictionary = def.get("requiert", {})
 	if req.has("debloque") and not Technologies.est_debloque(req["debloque"]):
 		return {"ok": false, "raison": req.get("message", "Impossible pour l'instant.")}
 	if req.has("technologie") and not (Technologies.etat(req["technologie"]) in req["etats"]):
 		return {"ok": false, "raison": req.get("message", "Impossible pour l'instant.")}
+	if def.has("minage"):
+		var vm := Minage.verifier(self, meneur)
+		if not vm["ok"]:
+			return vm
 	# l'outil exigé doit être EN MAIN (règle d'Axel du 20/12), pas seulement à la ceinture
 	if req.has("outil") and not Etat.outil_pret(str(def.get("action", "")), str(req["outil"]), meneur):
 		var ou := Etat.ou_est_outil(str(def.get("action", "")), str(req["outil"]))
@@ -274,7 +275,7 @@ func duree_usage() -> float:
 	if epuise and restes > 0:
 		return float(def.get("epuisement", {}).get("restes", {}).get("duree_usage", 1.0))
 	var f: float = Etat.effet_outils(str(def.get("action", "")))["duree"]
-	return float(def.get("duree_usage", 1.0)) * (Minage.facteur_duree() if def.has("minage") else 1.0) * f
+	return float(def.get("duree_usage", 1.0)) * (Minage.facteur_duree(def) if def.has("minage") else 1.0) * f
 
 
 func _recolte() -> Dictionary:
@@ -424,6 +425,9 @@ func _process(delta: float) -> void:
 			if sprite:
 				sprite.play(sprite.sprite_frames.get_animation_names()[0])
 				maj_saison()
+				if def.has("minage"):
+					# les crues ont rapporté du gravier : la veine reprend son aspect
+					Minage.apparence(self)
 			var tr: String = def.get("epuisement", {}).get("trace", "")
 			if tr != "" and carte.traces:
 				carte.traces.retirer_a(tr, position.x, position.y)
@@ -861,9 +865,12 @@ func _nager(delta: float) -> void:
 func outil_manquant() -> String:
 	if epuise or not est_interactif():
 		return ""
+	var req_t: Dictionary = def.get("requiert", {})
+	if req_t.has("technologie") and not (Technologies.etat(req_t["technologie"]) in req_t["etats"]):
+		return ""
 	if def.has("minage"):
-		var outils: Array = Donnees.minage.get("outils", [])
-		if Minage.outil().is_empty() and not outils.is_empty():
+		var outils: Array = Minage.outils_de(def)
+		if Minage.outil(true, def).is_empty() and not outils.is_empty():
 			return str(outils[-1]["ressource"])
 		return ""
 	var req: Dictionary = def.get("requiert", {})
