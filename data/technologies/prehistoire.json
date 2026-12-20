@@ -226,9 +226,7 @@
       ],
       "eclairee_par": "chaleur_ressentie",
       "message_eclairement": "Le soleil brûle les épaules. Se couvrir, mais sans étouffer ?",
-      "prerequis": [
-        "travail_peaux"
-      ],
+      "prerequis": ["aiguille_os"],
       "apprentissage": {
         "cout": {
           "cuir": 1

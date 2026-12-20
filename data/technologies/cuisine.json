@@ -16,9 +16,7 @@
         "cereales_cueillies"
       ],
       "message_eclairement": "Ces petits grains sont durs sous la dent. Et si on les écrasait entre deux pierres ?",
-      "prerequis": [
-        "maitrise_feu"
-      ],
+      "prerequis": ["broyage_ocre"],
       "apprentissage": {
         "cout": {
           "cereales": 2,

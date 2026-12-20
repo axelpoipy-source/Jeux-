@@ -5,6 +5,8 @@
       "id": "2026-12-20q",
       "date": "20 décembre, après-midi",
       "notes": [
+        {"icone": "ui/icone_arbre.png", "texte": "L'arbre des savoirs se suit pas à pas : il suffit de maîtriser le savoir d'avant pour apprendre le suivant."},
+        {"icone": "ui/icone_arbre.png", "texte": "Plus besoin de maîtriser la moitié d'une époque pour passer à la suivante."},
         {"icone": "ui/reglages/son_coupe.png", "texte": "Une tuile « Couper le son » dans les Réglages fait taire tout le jeu d'un geste."},
         {"icone": "ui/reglages/son.png", "texte": "Dans le navigateur, le jeu se tait quand tu changes d'onglet et reprend quand tu reviens."}
       ]

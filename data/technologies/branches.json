@@ -307,11 +307,11 @@
     }
   ],
   "epoques": {
-    "note": "Règle « on ne brûle pas les étapes » (exigence d'Axel, docs/gdd.md « Chronologie réelle ») : chaque savoir appartient à l'époque de sa date (il_y_a_ans, de la plus ancienne à la plus récente) ; il ne peut passer en apprentissage que si l'époque précédente est maîtrisée à la part « part_requise » (savoirs maîtrisés / savoirs de l'époque). Les prérequis restent la logique fine à l'intérieur d'une époque.",
-    "part_requise": 0.5,
+    "note": "Époques de l'arbre, d'après la date des savoirs (il_y_a_ans). Depuis le 20/12 (demande d'Axel : « il faut suivre l'arbre et débloquer celle d'avant pour la suivante »), part_requise vaut 0 : aucun quota de savoirs d'une époque n'est exigé, seul le savoir parent (un seul prérequis par savoir) compte. L'ordre chronologique est tenu par l'arbre lui-même : chaque parent est plus ancien et choisi dans l'époque précédente ou la même quand c'est possible (docs/gdd.md « Chronologie réelle »). Remettre une part > 0 rétablit le quota.",
+    "part_requise": 0,
     "liste": [
       {"id": "paleolithique_inferieur", "nom": "Paléolithique inférieur", "depuis_ans": 3000000},
-      {"id": "paleolithique_moyen", "nom": "Paléolithique moyen", "depuis_ans": 300000, "part_requise": 0.4, "note_part": "4 savoirs sur 9 (et non 5) : 5 des 9 dépendent du monde ou du hasard (mer pour la parure, grotte pour la peinture, un deuil pour les rites, ocre minée pour le broyage, lapins pour l'arc). Le joueur automatique (tests/joueur_auto.gd, 18/12) restait 20 à 30 min bloqué sur ce seuil sans rien pouvoir apprendre."},
+      {"id": "paleolithique_moyen", "nom": "Paléolithique moyen", "depuis_ans": 300000},
       {"id": "paleolithique_superieur", "nom": "Paléolithique supérieur", "depuis_ans": 50000},
       {"id": "neolithique", "nom": "Néolithique", "depuis_ans": 12000},
       {"id": "age_du_bronze", "nom": "Âge du bronze", "depuis_ans": 5500},
