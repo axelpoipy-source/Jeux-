@@ -2,6 +2,16 @@
   "note": "Notes de mises à jour montrées dans le petit onglet discret (rouleau de peau). La plus récente EN PREMIER. Une entrée par publication : id unique (date + lettre), date lisible, notes courtes pour un joueur (une phrase, sans jargon), chacune avec une icône (chemin sous assets/, 20x20 px fins conseillé). Marche à suivre : CLAUDE.md, section « Notes de mises à jour ».",
   "mises_a_jour": [
     {
+      "id": "2026-12-20a",
+      "date": "20 décembre, nuit",
+      "notes": [
+        {"icone": "ui/ressources/cereales.png", "texte": "Céréales sauvages, joncs, herbes hautes et palmiers nains réapparaissent sur la carte."},
+        {"icone": "ui/ressources/poisson_cru.png", "texte": "L'idée de pêcher vient aussi au bord d'une rivière, d'un lac ou de la mer."},
+        {"icone": "ui/ressources/pierre.png", "texte": "Tes villageois ne font plus de tas géants : ils s'arrêtent quand la réserve du camp est pleine."},
+        {"icone": "ui/ressources/silex.png", "texte": "Un percuteur ne coûte plus qu'un galet, et on trouve du silex autour du départ."}
+      ]
+    },
+    {
       "id": "2026-12-19d",
       "date": "19 décembre, soir",
       "notes": [
