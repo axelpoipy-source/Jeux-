@@ -175,7 +175,12 @@ func _verifier(id: String) -> void:
 		e["etat"] = MAITRISEE
 		progression_changee.emit()
 		technologie_maitrisee.emit(id)
-		Etat.dire("Savoir maîtrisé : " + Donnees.technologies_par_id[id]["nom"])
+		var t: Dictionary = Donnees.technologies_par_id[id]
+		Etat.dire("Savoir maîtrisé : " + t["nom"])
+		# ce que ce savoir laisse entrevoir (« message_maitrise ») : où chercher la suite
+		if t.has("message_maitrise"):
+			Etat.dire(str(t["message_maitrise"]))
+		Etat.essayer("signal:maitrise_" + id)
 
 
 func vers_dict() -> Dictionary:

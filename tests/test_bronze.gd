@@ -46,44 +46,82 @@ func _process(_delta: float) -> bool:
 	var depart: Vector2 = h.position
 	var gen = load("res://scripts/generateur_carte.gd").new(7)
 
-	# --- l'étain : un granite à cassitérite, plus loin du départ que le cuivre
+	# --- l'étain : des graviers de torrent au pied des montagnes, loin du départ (demande d'Axel
+	# du 20/12 : on prospecte les rivières de montagne)
 	var g_etain: Dictionary = {}
 	for g in donnees.carte["rencontres"]["groupes"]:
 		if g["id"] == "filon_etain":
 			g_etain = g
-	verifier(not g_etain.is_empty(), "la carte prévoit un filon d'étain")
+	verifier(not g_etain.is_empty() and g_etain.has("sur_riviere"), "la carte prévoit de l'étain dans les torrents")
 	var elus := []
 	for my in range(-40, 41):
 		for mx in range(-40, 41):
 			if gen.morceau_elu(g_etain, mx, my):
 				elus.append(Vector2i(mx, my))
+	print("%d morceaux à torrent stannifère sur 81 x 81" % elus.size())
+	verifier(elus.size() >= 4, "plusieurs torrents à étain dans le monde (%d)" % elus.size())
 	elus.sort_custom(func(a, b): return Vector2(a).length() < Vector2(b).length())
-	var etain_pos := Vector2(INF, INF)
+	var bancs := []
 	for m in elus:
 		for o in gen.morceau(m.x, m.y)["objets"]:
-			if o["id"] == "flanc_etain":
-				etain_pos = o["pos"]
-				break
-		if etain_pos.x != INF:
+			if o["id"] == "graviers_etain":
+				bancs.append(o["pos"])
+		if not bancs.is_empty():
 			break
-	print("filon d'étain à %.0f px du départ" % etain_pos.distance_to(depart))
-	verifier(etain_pos.x != INF and etain_pos.distance_to(depart) > 8 * 384 * 0.9, "un filon d'étain, loin du départ")
+	var etain_pos: Vector2 = bancs[0] if not bancs.is_empty() else Vector2(INF, INF)
+	print("graviers à étain à %.0f px du départ (%d bancs)" % [etain_pos.distance_to(depart), bancs.size()])
+	verifier(bancs.size() >= 3, "plusieurs bancs de graviers le long du torrent")
+	verifier(etain_pos.x != INF and etain_pos.distance_to(depart) > 6 * 384 * 0.9, "l'étain est loin du départ")
 	if etain_pos.x == INF:
 		quit(1)
 		return true
+	var au_bord := true
+	for b in bancs:
+		var i := roundi(b.x / 16.0 - 0.5)
+		var j := roundi(b.y / 16.0 - 0.5)
+		var pres := false
+		for dj in range(-1, 2):
+			for di in range(-1, 2):
+				if gen.sommet_brut(i + di, j + dj)[2] == "riviere":
+					pres = true
+		au_bord = au_bord and pres and gen.sommet_brut(i, j)[2] == "" and gen.altitude(i, j) >= 0.27
+	verifier(au_bord, "les bancs sont sur la berge d'un torrent, en haute colline")
 	k.suivre(etain_pos, true)
-	var fe: Node = k.objet_id_proche("flanc_etain", etain_pos, 4.0)
-	verifier(fe != null and fe.gisement.get("minerai", "") == "cassiterite", "le granite porte de la cassitérite")
+	var fe: Node = k.objet_id_proche("graviers_etain", etain_pos, 4.0)
+	verifier(fe != null and fe.gisement.get("minerai", "") == "cassiterite", "le gravier cache de la cassitérite")
+	tech.etats["poterie"]["etat"] = "maitrisee"
+	verifier(_M.minerai(fe) == "" and not fe.verifier()["ok"], "tant que le cuivre n'est pas fondu, ce n'est que du gravier")
+	verifier(fe.outil_manquant() == "", "et rien n'invite à le laver")
 	etat.ajouter({"pic_pierre": 1})
 	etat.equiper("pic_pierre")
-	tech.etats["poterie"]["etat"] = "maitrisee"
-	verifier(_M.minerai(fe) == "", "tant que le cuivre n'est pas fondu, le granite paraît stérile")
-	tech.etats["fonte_cuivre"]["etat"] = "maitrisee"
-	verifier(_M.minerai(fe) == "cassiterite", "le cuivre fondu, on reconnaît l'étain")
+	tech.etats["fonte_cuivre"]["etat"] = "en_apprentissage"
+	tech.etats["fonte_cuivre"]["temps_restant"] = 0.0
+	tech.etats["fonte_cuivre"]["progression"] = {"four_fondeur_construit": 1}
+	etat.oublier_astuces()
+	tech._verifier("fonte_cuivre")
+	verifier(etat.astuces_vues.has("etain_rivieres"), "le cuivre fondu, une astuce dit d'aller laver les graviers des torrents")
+	verifier(_M.minerai(fe) == "cassiterite", "le cuivre fondu, on reconnaît l'étain dans le gravier")
+	var refus: Dictionary = fe.verifier()
+	verifier(not refus["ok"] and "batée" in refus["raison"], "un pic ne sert à rien : il faut une batée (%s)" % refus["raison"])
+	verifier(fe.outil_manquant() == "batee", "l'icône de la batée s'affiche sur le gravier")
+	etat.ajouter({"bois": 2, "eclat": 2})
+	etat.verifier_intuitions()
+	verifier(etat.recette_connue("creuser_batee"), "l'idée de la batée vient d'elle-même")
+	var rb: Dictionary = _partie.combiner({"bois": 2, "eclat": 2}, true)
+	verifier(rb.get("resultat", "") == "reussi" and etat.quantite("batee") == 1, "on creuse une batée")
+	etat.equiper("batee")
+	verifier(fe.verifier()["ok"], "batée en main, on peut laver le gravier")
+	verifier(load("res://scripts/heros_carte.gd").anim_geste(fe.def) == "laver", "on lave accroupi au bord de l'eau")
 	for i in 3:
 		fe.agir(etat.membres[0]["id"])
-	verifier(etat.quantite("cassiterite") > 0, "on extrait de la cassitérite (%d)" % etat.quantite("cassiterite"))
+	verifier(etat.quantite("cassiterite") > 0, "on lave de la cassitérite (%d)" % etat.quantite("cassiterite"))
 	verifier(tech.etat("bronze") == "eclairee", "la cassitérite éclaire le bronze")
+	for i in 5:
+		if not fe.epuise:
+			fe.agir(etat.membres[0]["id"])
+	verifier(fe.epuise and fe.repousse_restante > 0.0, "le banc lavé se reformera après les crues")
+	fe._process(fe.repousse_restante + 1.0)
+	verifier(not fe.epuise and fe.sprite.animation.begins_with("cassiterite"), "les crues ont rapporté du gravier stannifère")
 
 	# --- on ne brûle pas les étapes : il faut la moitié du Néolithique
 	etat.ajouter({"cuivre": 4, "cassiterite": 2, "bois": 20, "argile": 5, "malachite": 2, "cordelette": 2})

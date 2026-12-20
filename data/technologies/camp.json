@@ -517,6 +517,7 @@
         "extrait_malachite"
       ],
       "message_eclairement": "Cette pierre verte, chauffée bien plus fort qu'un feu de camp, laisserait couler un métal rouge...",
+      "message_maitrise": "Le cuivre seul reste mou. On raconte que des grains noirs, lourds comme du métal, dorment dans les graviers des torrents, au pied des montagnes.",
       "prerequis": [
         "poterie"
       ],

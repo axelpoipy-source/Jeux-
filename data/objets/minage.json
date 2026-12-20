@@ -802,7 +802,84 @@
         "apres_usages": 8,
         "trace": "front_taille"
       },
-      "commentaire": "Filon d'étain du passage à l'âge du bronze : un granite à cassitérite loin du départ, d'apparence stérile tant que la fonte du cuivre n'est pas maîtrisée (on ne cherche l'étain qu'une fois le cuivre connu)."
+      "commentaire": "Ancien filon d'étain dans un granite (plus posé sur la carte depuis le 20/12 : l'étain se trouve en lavant les graviers des torrents, voir graviers_etain). Gardé pour les parties sauvegardées."
+    },
+    {
+      "id": "graviers_etain",
+      "nom": "graviers du torrent",
+      "plan": "jeu",
+      "sprite": {
+        "feuille": "sprites/carte/graviers_etain_1.png",
+        "cadre": [
+          48,
+          28
+        ],
+        "animations": {
+          "sterile": {
+            "ligne": 0,
+            "frames": 4,
+            "fps": 1
+          },
+          "cassiterite_pauvre": {
+            "ligne": 1,
+            "frames": 4,
+            "fps": 1
+          },
+          "cassiterite_riche": {
+            "ligne": 2,
+            "frames": 4,
+            "fps": 1
+          }
+        }
+      },
+      "action": "miner",
+      "libelle_action": "Laver les graviers",
+      "duree_usage": 5.0,
+      "portee_action_px": 30,
+      "evenement": "graviers_laves",
+      "requiert": {
+        "technologie": "fonte_cuivre",
+        "etats": [
+          "maitrisee"
+        ],
+        "message": "Du gravier de torrent, des galets roulés par l'eau. Rien qu'on sache y chercher."
+      },
+      "minage": {
+        "pierre_par_coup": 0,
+        "minerai_par_coup": 2,
+        "outils": [
+          {
+            "ressource": "batee",
+            "rendement_pierre": 0.0,
+            "rendement_minerai": 1.0,
+            "teneur_min": 0.0,
+            "duree": 1.0,
+            "anim": "laver"
+          }
+        ],
+        "message_sans_outil": "Il faudrait une batée, une écuelle de bois large et plate, pour laver ce gravier dans le courant.",
+        "gisements": [
+          {
+            "minerai": "cassiterite",
+            "chance": 1.0,
+            "teneur": [
+              0.3,
+              0.8
+            ],
+            "apparait_si": {
+              "technologie": "fonte_cuivre",
+              "etats": [
+                "maitrisee"
+              ]
+            }
+          }
+        ]
+      },
+      "epuisement": {
+        "apres_usages": 6,
+        "repousse_s": 2160
+      },
+      "commentaire": "Étain alluvial (20/12, demande d'Axel) : comme en Cornouailles et en Bretagne à l'âge du bronze, la cassitérite arrachée aux granites par l'érosion s'accumule dans les graviers des torrents, au pied des massifs, et se récupère en lavant ces graviers à la batée (la cassitérite, très lourde, reste au fond). Les filons en roche ne seront exploités que bien plus tard. Le banc paraît ordinaire tant que la fonte du cuivre n'est pas maîtrisée ; lavé, il se reforme après les crues (repousse : trois jours)."
     }
   ]
 }

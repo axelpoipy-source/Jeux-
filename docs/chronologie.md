@@ -57,7 +57,7 @@ Décision : l'âge du bronze ouvre l'Antiquité plutôt que de former un âge à
 | Filon de cuivre (matériau) | Cuivre natif martelé vers 9 ka ; fonte vers 5000 AEC (Belovode) | La malachite, minerai vert, réduite dans un four donne le cuivre. |
 | Bronze (entrée de l'âge suivant) | Bronze à l'arsenic vers 4000 AEC, bronze à l'étain vers 3000 AEC | Un alliage cuivre-étain est plus dur que chacun de ses métaux. |
 
-Depuis le 18/12, le pont exige aussi l'étain : la cassitérite se mine dans un granite loin du départ (voir `docs/arbre-prehistoire.md`, « Pont vers l'Antiquité »). L'étain reste, dans la réalité, une ressource de commerce lointain ; le commerce viendra plus tard dans l'Antiquité.
+Depuis le 18/12, le pont exige aussi l'étain. Depuis le 20/12 (demande d'Axel), on le trouve comme les premiers bronziers d'Europe (Cornouailles, Bretagne, Monts Métallifères) : la cassitérite arrachée aux granites par l'érosion, très lourde, s'accumule dans les graviers des torrents au pied des massifs, et se récupère en lavant ces graviers à la batée. Les filons en roche ne sont exploités que bien plus tard (voir `docs/arbre-prehistoire.md`, « Pont vers l'Antiquité »). L'étain reste, dans la réalité, une ressource de commerce lointain ; le commerce viendra plus tard dans l'Antiquité.
 
 ## Antiquité
 

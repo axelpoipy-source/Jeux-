@@ -101,39 +101,46 @@ static func minerai(o: Node) -> String:
 	return o.gisement.get("minerai", "")
 
 
+## Outils qui servent sur cet objet : ceux de son bloc « minage.outils » (la batée pour laver les
+## graviers d'un torrent), sinon les outils de mineur de data/minage.json.
+static func outils_de(def: Dictionary = {}) -> Array:
+	return def.get("minage", {}).get("outils", Donnees.minage.get("outils", []))
+
+
 ## L'outil de minage tenu EN MAIN (règle d'Axel du 20/12), ou {} : un pic pendu à la ceinture
 ## ou resté au fond du sac ne sert pas.
 ## meneur faux : un villageois qui travaille seul prend aussi un pic à la ceinture.
-static func outil(meneur := true) -> Dictionary:
-	for ou in Donnees.minage.get("outils", []):
+static func outil(meneur := true, def: Dictionary = {}) -> Dictionary:
+	for ou in outils_de(def):
 		if Etat.outil_pret("", str(ou["ressource"]), meneur):
 			return ou
 	return {}
 
 
-static func verifier(_o: Node, meneur := true) -> Dictionary:
-	if outil(meneur).is_empty():
+static func verifier(o: Node, meneur := true) -> Dictionary:
+	if outil(meneur, o.def).is_empty():
 		var ou_est := ""
-		for ou in Donnees.minage.get("outils", []):
-			var o := Etat.ou_est_outil("", str(ou["ressource"]))
-			if o == "ceinture" or (o == "sac" and ou_est == ""):
-				ou_est = o
+		for ou in outils_de(o.def):
+			var ici := Etat.ou_est_outil("", str(ou["ressource"]))
+			if ici == "ceinture" or (ici == "sac" and ou_est == ""):
+				ou_est = ici
 		if ou_est != "":
 			return Etat.outil_pas_en_main(ou_est)
-		return {"ok": false, "raison": Donnees.minage.get("message_sans_outil", "Il faut un outil.")}
+		return {"ok": false, "raison": o.def["minage"].get("message_sans_outil",
+			Donnees.minage.get("message_sans_outil", "Il faut un outil."))}
 	return {"ok": true, "raison": ""}
 
 
 ## L'outil qui porte le coup : celui en main ; pour un villageois qui mine seul, un pic à la
 ## ceinture.
-static func _outil_du_coup() -> Dictionary:
-	var ou := outil()
-	return ou if not ou.is_empty() else outil(false)
+static func _outil_du_coup(def: Dictionary = {}) -> Dictionary:
+	var ou := outil(true, def)
+	return ou if not ou.is_empty() else outil(false, def)
 
 
 ## Durée d'un coup : un outil médiocre frappe plus longtemps pour le même effet.
-static func facteur_duree() -> float:
-	var ou := _outil_du_coup()
+static func facteur_duree(def: Dictionary = {}) -> float:
+	var ou := _outil_du_coup(def)
 	return float(ou.get("duree", 1.0)) if not ou.is_empty() else 1.0
 
 
@@ -141,7 +148,7 @@ static func facteur_duree() -> float:
 ## dans la roche (« reste ») pour qu'aucun calcul ne dépende du hasard.
 static func coup(o: Node) -> Dictionary:
 	var m: Dictionary = o.def["minage"]
-	var ou := _outil_du_coup()
+	var ou := _outil_du_coup(o.def)
 	var gain := {}
 	_cumuler(o, gain, "pierre", float(m.get("pierre_par_coup", 1)) * float(ou.get("rendement_pierre", 0.5)))
 	var mid := minerai(o)

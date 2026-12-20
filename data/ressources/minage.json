@@ -114,6 +114,17 @@
         "props/atelier/cassiterite_2.png"
       ],
       "au_sol_petit": "props/atelier/petit/cassiterite.png"
+    },
+    "batee": {
+      "nom": "batée",
+      "description": "Une large écuelle de bois creusée au silex : on y fait tourner le gravier dans l'eau du torrent, et les grains lourds restent au fond.",
+      "icone": "ui/ressources/batee.png",
+      "outil": {
+        "gestes": [
+          "laver"
+        ],
+        "rang": 1
+      }
     }
   }
 }

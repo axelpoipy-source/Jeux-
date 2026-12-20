@@ -376,6 +376,16 @@
       ]
     },
     {
+      "id": "etain_rivieres",
+      "rubrique": "mines",
+      "titre": "L'étain des torrents",
+      "texte": "L'étain ne se trouve presque jamais en roche. Va loin, là où les rivières descendent des montagnes : des bancs de graviers bordent le courant. Lave-les à la batée, les grains noirs et lourds restent au fond.",
+      "declencheurs": [
+        "signal:maitrise_fonte_cuivre",
+        "signal:batee_creusee"
+      ]
+    },
+    {
       "id": "craintifs",
       "rubrique": "animaux",
       "titre": "Bêtes craintives",

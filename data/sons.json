@@ -419,6 +419,10 @@
       "son": "cueillir",
       "intervalle_s": 2.6
     },
+    "laver": {
+      "son": "boire",
+      "intervalle_s": 1.8
+    },
     "cueillir_haut": {
       "son": "cueillir",
       "intervalle_s": 2.6
@@ -626,7 +630,8 @@
     "aube_jusqua": 0.12
   },
   "mixage": {
-    "note": "Pour que les bruits se fondent dans l'ambiance : un peu d'écho de plein air et des aigus adoucis sur le bus Bruits ; la musique baisse quand un cri ou un gros bruit passe.",
+    "gain_general_db": 8,
+    "note": "Pour que les bruits se fondent dans l'ambiance : un peu d'écho de plein air et des aigus adoucis sur le bus Bruits ; la musique baisse quand un cri ou un gros bruit passe. « gain_general_db » : gain du bus Master, pour que l'ensemble s'entende à volume d'ordinateur normal (les enregistrements sont très doux : environ -35 dB en moyenne sans ce gain).",
     "bruits": {
       "reverb_piece": 0.35,
       "reverb_humide": 0.1,

@@ -74,6 +74,14 @@
       ],
       "vitesse": 1.1
     },
+    "laver": {
+      "geste": "laver",
+      "corps": [
+        "cueillir",
+        "cueillir_haut"
+      ],
+      "vitesse": 0.8
+    },
     "cueillir": {
       "geste": "cueillir",
       "corps": [
@@ -102,7 +110,8 @@
       "panier",
       "lampe_graisse",
       "arc",
-      "hamecon"
+      "hamecon",
+      "batee"
     ],
     "recul_px": 2,
     "sans_main": [
@@ -193,6 +202,10 @@
     "pic_andouiller": {
       "feuille": "sprites/outils_main/pic_andouiller.png",
       "case": 40
+    },
+    "batee": {
+      "feuille": "sprites/outils_main/batee.png",
+      "case": 20
     },
     "harpon": {
       "feuille": "sprites/outils_main/harpon.png",

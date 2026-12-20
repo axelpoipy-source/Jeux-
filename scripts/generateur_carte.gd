@@ -508,6 +508,8 @@ func morceau_elu(g: Dictionary, cx: int, cy: int) -> bool:
 	var n_t := maxi(1, int(g.get("territoire_morceaux", 8)))
 	var tx := floori(float(cx) / n_t)
 	var ty := floori(float(cy) / n_t)
+	if g.has("sur_riviere"):
+		return _morceau_de_riviere(g, tx, ty) == Vector2i(cx, cy)
 	var choisi := posmod(hash([graine, g["id"], tx, ty]), n_t * n_t)
 	if choisi != posmod(cx, n_t) + n_t * posmod(cy, n_t):
 		return false
@@ -519,11 +521,148 @@ func morceau_elu(g: Dictionary, cx: int, cy: int) -> bool:
 	return rng.randf() < float(g.get("chance", 1.0))
 
 
+var _rivieres_elues: Dictionary = {}   # [groupe, territoire] -> morceau élu (ou NUL)
+const NUL := Vector2i(1 << 30, 1 << 30)
+
+
+## Altitude d'un sommet, comme sommet_brut la calcule (bruit étiré, mélangé).
+func altitude(i: int, j: int) -> float:
+	var x := i * case_u
+	var y := j * case_u
+	var m := _b("melange", x, y) * float(conf["bruits"]["melange"].get("amplitude", 0.1))
+	return _b("altitude", x, y) * float(conf["altitudes"].get("etirement", 1.3)) + m * 0.5
+
+
+## Une case de berge d'une petite rivière (pas d'un lac, d'un fleuve ni de la mer), en terre d'un
+## biome permis et assez haut, au pied des montagnes : là où le torrent dépose ses graviers.
+func _berge_de_torrent(i: int, j: int, g: Dictionary) -> bool:
+	var sr: Dictionary = g["sur_riviere"]
+	var s := sommet_brut(i, j)
+	if s[2] != "" or not (s[1] in g.get("biomes", [])):
+		return false
+	if altitude(i, j) < float(sr.get("altitude_min", 0.0)):
+		return false
+	for d in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+		if sommet_brut(i + d.x, j + d.y)[2] == "riviere":
+			return true
+	return false
+
+
+## Morceau élu pour une rencontre « sur_riviere » dans le territoire (tx, ty) : le premier, dans un
+## ordre tiré de la graine, assez loin du départ et traversé par un torrent de montagne. NUL si le
+## territoire n'en a aucun. Le résultat est gardé : on ne sonde qu'une fois par territoire.
+func _morceau_de_riviere(g: Dictionary, tx: int, ty: int) -> Vector2i:
+	var cle := [g["id"], tx, ty]
+	if _rivieres_elues.has(cle):
+		return _rivieres_elues[cle]
+	var n_t := maxi(1, int(g.get("territoire_morceaux", 8)))
+	var dmin := int(g.get("distance_depart_min_morceaux", 0))
+	var ordre: Array = []
+	for q in n_t * n_t:
+		ordre.append(q)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash([graine, g["id"], "rivieres", tx, ty])
+	for q in range(ordre.size() - 1, 0, -1):
+		var r := rng.randi_range(0, q)
+		var t = ordre[q]
+		ordre[q] = ordre[r]
+		ordre[r] = t
+	var elu := NUL
+	var alt_min := float(g["sur_riviere"].get("altitude_min", 0.0))
+	var alt_riv := float(conf["bruits"]["riviere"]["altitude_max"])
+	var n := n_morceau
+	for q in ordre:
+		var cx: int = tx * n_t + q % n_t
+		var cy: int = ty * n_t + q / n_t
+		if absi(cx) < dmin and absi(cy) < dmin:
+			continue
+		# sondage grossier (une case sur deux) : une rivière dans la bonne tranche d'altitude
+		var trouve := false
+		for dj in range(3, n - 10, 2):
+			for di in range(3, n - 3, 2):
+				var i := cx * n + di
+				var j := cy * n + dj
+				var a := altitude(i, j)
+				if a < alt_min or a > alt_riv:
+					continue
+				if sommet_brut(i, j)[2] == "riviere":
+					trouve = true
+					break
+			if trouve:
+				break
+		if not trouve:
+			continue
+		# puis assez de berge de torrent pour y poser plusieurs bancs
+		var nb: Array = g["sur_riviere"].get("nombre", [3, 4])
+		if _bancs(g, cx, cy).size() >= int(nb[0]):
+			elu = Vector2i(cx, cy)
+			break
+	_rivieres_elues[cle] = elu
+	return elu
+
+
+## Positions des bancs de graviers d'un torrent (rencontre « sur_riviere ») dans le morceau
+## (cx, cy) : des cases de berge, à la suite le long du courant, espacées d'au moins ecart_px.
+func _bancs(g: Dictionary, cx: int, cy: int) -> Array:
+	var sr: Dictionary = g["sur_riviere"]
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash([graine, g["id"], cx, cy])
+	var n := n_morceau
+	var berges: Array = []
+	for dj in range(2, n - 8):
+		for di in range(2, n - 2):
+			if _berge_de_torrent(cx * n + di, cy * n + dj, g):
+				berges.append(Vector2i(di, dj))
+	if berges.is_empty():
+		return []
+	# en partant d'une berge tirée de la graine, les plus proches d'abord : les bancs se suivent
+	var nb: Array = sr.get("nombre", [3, 4])
+	var voulu := rng.randi_range(int(nb[0]), int(nb[1]))
+	var ecart := float(sr.get("ecart_px", 48))
+	var depart_b: Vector2i = berges[rng.randi_range(0, berges.size() - 1)]
+	berges.sort_custom(func(a, b): return Vector2(a - depart_b).length_squared() < Vector2(b - depart_b).length_squared())
+	var poses: Array = []
+	for b in berges:
+		if poses.size() >= voulu:
+			break
+		var p := Vector2((cx * n + b.x) * case_u + case_u * 0.5, (cy * n + b.y) * case_u + case_u * 0.5)
+		var libre := true
+		for q in poses:
+			if q.distance_to(p) < ecart:
+				libre = false
+				break
+		if libre:
+			poses.append(p)
+	return poses
+
+
+## Pose les bancs de graviers du morceau élu ; les objets du peuplement trop proches leur laissent
+## la place.
+func _placer_sur_riviere(g: Dictionary, cx: int, cy: int, res: Array) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash([graine, g["id"], "objets", cx, cy])
+	var objets: Array = g["objets"]
+	var deg := float(g.get("degagement_px", 20))
+	var k := 0
+	for p in _bancs(g, cx, cy):
+		for q in range(res.size() - 1, -1, -1):
+			if res[q].has("troupeau") or str(res[q]["id"]).begins_with("_"):
+				continue
+			if res[q]["pos"].distance_to(p) < deg:
+				res.remove_at(q)
+		res.append({"id": objets[rng.randi_range(0, objets.size() - 1)], "pos": p,
+			"cle": "r%d:%d:%s:%d" % [cx, cy, g["id"], k]})
+		k += 1
+
+
 ## Une rencontre rare (groupe de nomades, campement abandonné) posée sur une case de terre d'un
 ## biome permis du morceau élu ; les objets du peuplement trop proches lui laissent la place.
 func _placer_rencontre(g: Dictionary, cx: int, cy: int, i0: int, j0: int, cote: int, eau: PackedByteArray,
 		biomes: Array, res: Array) -> void:
 	if not morceau_elu(g, cx, cy):
+		return
+	if g.has("sur_riviere"):
+		_placer_sur_riviere(g, cx, cy, res)
 		return
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash([graine, g["id"], cx, cy])

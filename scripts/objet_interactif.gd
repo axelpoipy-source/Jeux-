@@ -238,7 +238,7 @@ func duree_usage() -> float:
 	if epuise and restes > 0:
 		return float(_restes().get("duree_usage", 1.0))
 	var f: float = Etat.effet_outils(str(def.get("action", "")))["duree"]
-	return float(def.get("duree_usage", 1.0)) * (Minage.facteur_duree() if def.has("minage") else 1.0) * f
+	return float(def.get("duree_usage", 1.0)) * (Minage.facteur_duree(def) if def.has("minage") else 1.0) * f
 
 
 func rect_clic() -> Rect2:

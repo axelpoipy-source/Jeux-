@@ -2,6 +2,23 @@
   "note": "Notes de mises à jour montrées dans le petit onglet discret (rouleau de peau). La plus récente EN PREMIER. Une entrée par publication : id unique (date + lettre), date lisible, notes courtes pour un joueur (une phrase, sans jargon), chacune avec une icône (chemin sous assets/, 20x20 px fins conseillé). Marche à suivre : CLAUDE.md, section « Notes de mises à jour ».",
   "mises_a_jour": [
     {
+      "id": "2026-12-20n",
+      "date": "20 décembre, après-midi",
+      "notes": [
+        {"icone": "ui/reglages/bruits.png", "texte": "Les sons et la musique sont plus forts : ils s'entendent à volume d'ordinateur normal."},
+        {"icone": "ui/tribu.png", "texte": "Tes personnages vieillissent d'un an par journée : un enfant devient adulte en un peu plus d'une heure de jeu."}
+      ]
+    },
+    {
+      "id": "2026-12-20m",
+      "date": "20 décembre, midi",
+      "notes": [
+        {"icone": "ui/ressources/cassiterite.png", "texte": "L'étain se cherche comme autrefois : dans les graviers des torrents, au pied des montagnes, loin du camp."},
+        {"icone": "ui/ressources/batee.png", "texte": "Creuse une batée dans le bois et lave le gravier au bord de l'eau : les grains noirs d'étain restent au fond."},
+        {"icone": "ui/icone_camp.png", "texte": "Quand tu sais fondre le cuivre, une astuce te dit où partir chercher l'étain."}
+      ]
+    },
+    {
       "id": "2026-12-20h",
       "date": "20 décembre, midi",
       "notes": [

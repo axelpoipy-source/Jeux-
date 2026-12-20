@@ -86,6 +86,7 @@ func _ready() -> void:
 ## Bruits fondus dans l'ambiance (data/sons.json « mixage ») : un peu d'écho de plein air et des
 ## aigus adoucis, appliqués au bus entier pour que tous les bruits partagent le même espace.
 func _habiller_bus() -> void:
+	AudioServer.set_bus_volume_db(0, float(donnees.get("mixage", {}).get("gain_general_db", 0.0)))
 	var b := AudioServer.get_bus_index("Bruits")
 	var m: Dictionary = donnees.get("mixage", {}).get("bruits", {})
 	if b < 0 or m.is_empty() or AudioServer.get_bus_effect_count(b) > 0:
