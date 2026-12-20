@@ -419,17 +419,35 @@
     "amadou": {
       "nom": "amadou",
       "icone": "ui/ressources/amadou.png",
-      "description": "Chair feutrée de l'amadouvier, le champignon des bouleaux morts : battue et séchée, elle prend la moindre étincelle."
+      "description": "Chair feutrée de l'amadouvier, le champignon des bouleaux morts : battue et séchée, elle prend la moindre étincelle.",
+      "au_sol": [
+        "props/atelier/icone/amadou_0.png",
+        "props/atelier/icone/amadou_1.png",
+        "props/atelier/icone/amadou_2.png"
+      ],
+      "au_sol_petit": "props/atelier/icone/petit/amadou.png"
     },
     "allume_feu": {
       "nom": "allume-feu",
       "icone": "ui/ressources/allume_feu.png",
-      "description": "Nid de feuilles sèches autour d'un cœur d'amadou : on y fait tomber l'étincelle, on souffle, la flamme naît."
+      "description": "Nid de feuilles sèches autour d'un cœur d'amadou : on y fait tomber l'étincelle, on souffle, la flamme naît.",
+      "au_sol": [
+        "props/atelier/icone/allume_feu_0.png",
+        "props/atelier/icone/allume_feu_1.png",
+        "props/atelier/icone/allume_feu_2.png"
+      ],
+      "au_sol_petit": "props/atelier/icone/petit/allume_feu.png"
     },
     "kit_allumage": {
       "nom": "kit d'allumage",
       "icone": "ui/ressources/kit_allumage.png",
-      "description": "Pochette avec deux silex et de l'amadou : on frappe pour faire jaillir l'étincelle. Il ne s'use pas."
+      "description": "Pochette avec deux silex et de l'amadou : on frappe pour faire jaillir l'étincelle. Il ne s'use pas.",
+      "au_sol": [
+        "props/atelier/icone/kit_allumage_0.png",
+        "props/atelier/icone/kit_allumage_1.png",
+        "props/atelier/icone/kit_allumage_2.png"
+      ],
+      "au_sol_petit": "props/atelier/icone/petit/kit_allumage.png"
     }
   }
 }

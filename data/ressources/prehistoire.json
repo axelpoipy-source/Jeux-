@@ -106,7 +106,13 @@
         "froid": 1
       },
       "description": "Une peau à poils jetée sur les épaules et nouée au cou : coupe le vent, mais l'air froid passe dessous.",
-      "icone": "ui/ressources/cape_fourrure.png"
+      "icone": "ui/ressources/cape_fourrure.png",
+      "au_sol": [
+        "props/atelier/icone/cape_fourrure_0.png",
+        "props/atelier/icone/cape_fourrure_1.png",
+        "props/atelier/icone/cape_fourrure_2.png"
+      ],
+      "au_sol_petit": "props/atelier/icone/petit/cape_fourrure.png"
     },
     "vetement_chaud": {
       "nom": "vêtement chaud",
@@ -114,7 +120,13 @@
         "froid": 2
       },
       "description": "Peaux cousues avec le poil à l'intérieur.",
-      "icone": "ui/ressources/vetement_chaud.png"
+      "icone": "ui/ressources/vetement_chaud.png",
+      "au_sol": [
+        "props/atelier/icone/vetement_chaud_0.png",
+        "props/atelier/icone/vetement_chaud_1.png",
+        "props/atelier/icone/vetement_chaud_2.png"
+      ],
+      "au_sol_petit": "props/atelier/icone/petit/vetement_chaud.png"
     },
     "vetement_leger": {
       "nom": "vêtement léger",
@@ -122,7 +134,13 @@
         "chaleur": 2
       },
       "description": "Cuir fin, ample et couvrant, avec un couvre-chef : protège du soleil sans étouffer.",
-      "icone": "ui/ressources/vetement_leger.png"
+      "icone": "ui/ressources/vetement_leger.png",
+      "au_sol": [
+        "props/atelier/icone/vetement_leger_0.png",
+        "props/atelier/icone/vetement_leger_1.png",
+        "props/atelier/icone/vetement_leger_2.png"
+      ],
+      "au_sol_petit": "props/atelier/icone/petit/vetement_leger.png"
     },
     "fruits": {
       "nom": "fruits",
@@ -195,7 +213,13 @@
           "pecher"
         ],
         "rang": 1
-      }
+      },
+      "au_sol": [
+        "props/atelier/icone/harpon_0.png",
+        "props/atelier/icone/harpon_1.png",
+        "props/atelier/icone/harpon_2.png"
+      ],
+      "au_sol_petit": "props/atelier/icone/petit/harpon.png"
     },
     "ocre": {
       "nom": "ocre",
