@@ -2,6 +2,14 @@
   "note": "Notes de mises à jour montrées dans le petit onglet discret (rouleau de peau). La plus récente EN PREMIER. Une entrée par publication : id unique (date + lettre), date lisible, notes courtes pour un joueur (une phrase, sans jargon), chacune avec une icône (chemin sous assets/, 20x20 px fins conseillé). Marche à suivre : CLAUDE.md, section « Notes de mises à jour ».",
   "mises_a_jour": [
     {
+      "id": "2026-12-20q",
+      "date": "20 décembre, après-midi",
+      "notes": [
+        {"icone": "ui/reglages/son_coupe.png", "texte": "Une tuile « Couper le son » dans les Réglages fait taire tout le jeu d'un geste."},
+        {"icone": "ui/reglages/son.png", "texte": "Dans le navigateur, le jeu se tait quand tu changes d'onglet et reprend quand tu reviens."}
+      ]
+    },
+    {
       "id": "2026-12-20p",
       "date": "20 décembre, après-midi",
       "notes": [
