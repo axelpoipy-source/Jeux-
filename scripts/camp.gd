@@ -412,6 +412,17 @@ func convient(o: Node, tache: Dictionary) -> bool:
 		return d.get("camp") is Dictionary and d["camp"].get("tache", "") == c["poste"]
 	if c.has("actions") and not (d.get("action", "") in c["actions"]):
 		return false
+	if bool(c.get("aliments", false)):
+		# seulement ce qui se mange (baies, fruits, grains…), pas les herbes ni les fibres
+		var donne: Dictionary = d.get("ressource", {})
+		if o.epuise:
+			donne = d.get("epuisement", {}).get("restes", {}).get("ressource", {})
+		var mange := false
+		for id in donne:
+			if Donnees.ressources.get(id, {}).has("aliment"):
+				mange = true
+		if not mange:
+			return false
 	if c.has("ressources"):
 		var res: Dictionary = d.get("ressource", {})
 		if o.epuise:
@@ -442,13 +453,30 @@ func cible_pour(h: Node2D, id_tache: String) -> Node:
 		var res = reservations.get(o)
 		if res != null and int(res) != h.membre_id:
 			continue
-		if h.evite(o) or not convient(o, t) or not o.verifier()["ok"]:
+		if h.evite(o) or not convient(o, t) or not o.verifier()["ok"] or reserve_pleine(t, o):
 			continue
 		var d: float = o.position.distance_to(h.position)
 		if d < note:
 			note = d
 			meilleur = o
 	return meilleur
+
+
+## Les réserves du camp suffisent pour ce que rapporterait o (data/camp.json, « assez » : quand
+## le camp a déjà cette quantité de chacune des ressources de l'objet, le villageois le laisse et
+## cherche autre chose, ou attend au camp, au lieu d'entasser).
+func reserve_pleine(t: Dictionary, o: Node) -> bool:
+	if not t.has("assez"):
+		return false
+	var donne: Dictionary = o.def.get("ressource", {})
+	if o.epuise:
+		donne = o.def.get("epuisement", {}).get("restes", {}).get("ressource", {})
+	if donne.is_empty():
+		return false
+	for id in donne:
+		if Etat.disponible(str(id)) < int(t["assez"]):
+			return false
+	return true
 
 
 func reserver(o: Node, id: int) -> void:

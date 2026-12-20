@@ -406,7 +406,11 @@ func _decider(h: Node) -> void:
 		if float(b.get("eau", 100)) < 60.0 and not is_nan(ec.x) and ec.distance_to(h.position) > 900.0 and _boire(h):
 			_activite = "boire"
 			return
-		if float(b.get("eau", 100)) < 40.0 and _boire(h):
+		# un joueur voit aussi la soif de ceux qui le suivent : il les mène à l'eau
+		var soif := float(b.get("eau", 100))
+		for mm in E.membres:
+			soif = minf(soif, float(mm["besoins"].get("eau", 100)))
+		if soif < 40.0 and _boire(h):
 			_activite = "boire"
 			return
 		if float(b.get("nourriture", 100)) < 55.0:
@@ -436,6 +440,8 @@ func _decider(h: Node) -> void:
 			if E.recette_connue(r["id"]) and _faire_recette(r, 0):
 				_activite = "feu_tribu"
 				return
+	if _habiller_tribu():
+		return
 	if _savoirs_en_cours():
 		return
 	if _savoirs_eclaires():
@@ -634,14 +640,19 @@ func _curiosite(h: Node) -> bool:
 		if res.is_empty() and not o.def.has("minage"):
 			return str(o.def.get("action", "")) in ["fouiller", "explorer"] and not _vus.has(o)
 		for id in res:
-			var aliment: bool = D.ressources.get(id, {}).has("aliment")
-			if E.quantite(id) < (2 if aliment and E.reserve_nourriture() > 400 else 4):
+			# un aliment : on le goûte une fois par curiosité, ensuite il se cueille quand on a faim
+			if D.ressources.get(id, {}).has("aliment"):
+				if not M["recolte"].has(id):
+					return true
+			elif E.quantite(id) < 4:
 				return true
 		return false)
 	if o == null:
 		return false
 	_vus[o] = true
 	_activite = "curiosite"
+	if trace:
+		print("   curiosité → %s %s (%.0f px)" % [o.def.get("id", ""), o.def.get("ressource", {}), o.position.distance_to(h.position)])
 	return _aller_agir(o, 1)
 
 
@@ -1167,6 +1178,30 @@ func _confier_taches() -> void:
 
 ## Bâtir au camp ce qui sert : logements s'il en manque, sinon ce qui remplit un objectif ou ce
 ## qui n'est pas encore bâti.
+## Un camp exposé au froid ou à la chaleur use la tribu chaque jour : comme un joueur qui lit
+## l'avertissement, on fabrique un vêtement adapté pour chaque membre avec les recettes connues.
+func _habiller_tribu() -> bool:
+	if not E.gestion_tribu:
+		return false
+	for type in D.climat:
+		if not (D.climat[type] is Dictionary) or E.exposition_camp(type) <= 0:
+			continue
+		var n := 0
+		for id in E.inventaire:
+			if int(D.ressources.get(id, {}).get("vetement", {}).get(type, 0)) > 0:
+				n += E.quantite(id)
+		if n >= E.membres.size():
+			continue
+		for id in recettes_par_produit:
+			if int(D.ressources.get(id, {}).get("vetement", {}).get(type, 0)) <= 0:
+				continue
+			for r in recettes_par_produit[id]:
+				if E.recette_connue(r["id"]) and E.savoir_atteint(r) and _faire_recette(r, 1):
+					_activite = "habiller"
+					return true
+	return false
+
+
 func _camp() -> bool:
 	if p.camp == null or p.feu_tribu() == null:
 		if E.membres.size() >= 2:
