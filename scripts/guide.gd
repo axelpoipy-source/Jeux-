@@ -491,6 +491,8 @@ func _objet_proche(filtre: Callable) -> Node:
 	var h: Vector2 = partie.humain.position
 	var meilleur: Node = null
 	var note := INF
+	if not partie.monde.has_method("_tous"):    # ancien moteur latéral (tests) : pas de carte
+		return null
 	for o in partie.monde._tous():
 		if not is_instance_valid(o) or not ("def" in o) or not o.visible or not o.has_method("est_interactif"):
 			continue
