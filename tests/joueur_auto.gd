@@ -442,6 +442,9 @@ func _decider(h: Node) -> void:
 				return
 	if _habiller_tribu():
 		return
+	# des membres dorment dehors : le jeu le signale chaque aube, un joueur bâtit d'abord
+	if E.gestion_tribu and E.sans_logement() > 0 and _camp():
+		return
 	if _savoirs_en_cours():
 		return
 	if _savoirs_eclaires():
@@ -604,6 +607,8 @@ func _nourriture(h: Node) -> bool:
 	var o := _source_aliment(h)
 	if o:
 		_activite = "vivres"
+		if trace:
+			print("   vivres → %s %s (%.0f px) visible=%s" % [o.def.get("id", ""), o.def.get("ressource", {}), o.position.distance_to(h.position), o.visible])
 		return _aller_agir(o, 1)
 	M["manques"]["vivres"] = float(M["manques"].get("vivres", 0.0)) + PAS_DECISION
 	return false
@@ -632,7 +637,11 @@ func _source_aliment(h: Node) -> Node:
 ## viennent les premières idées (le silex ramassé éclaire la taille).
 func _curiosite(h: Node) -> bool:
 	var o := _objet_proche(func(o):
-		if o.position.distance_to(h.position) > 260.0 or not _faisable(o) or o.def.has("recrue"):
+		if o.position.distance_to(h.position) > 260.0 or o.def.has("recrue"):
+			return false
+		# par simple curiosité, on ne s'acharne pas sur ce qui demande un outil qu'on n'a pas
+		# (poisson sans harpon) : ce sont les objectifs qui iront chercher l'outil
+		if not o.verifier()["ok"] and not (E.quantite(_outil_requis(o)) > 0 or E.possede_outil_pour(str(o.def.get("action", "")))):
 			return false
 		if not (str(o.def.get("action", "")) in ["ramasser", "cueillir", "abattre", "chasser", "pecher", "miner", "fouiller", "explorer"]):
 			return false
@@ -931,8 +940,11 @@ func _aller_agir(o: Node, prof: int) -> bool:
 		return false
 	# le même objet visé encore et encore sans que rien ne change : on l'oublie un moment
 	# (seulement une fois arrivé : marcher vers un objet lointain n'est pas s'acharner)
-	if o.position.distance_to(p.humain.position) < maxf(48.0, o.portee() + 24.0):
+	# (ou, plus loin, quand on ne s'en rapproche plus : bloqué derrière un obstacle)
+	var dist: float = o.position.distance_to(p.humain.position)
+	if dist < maxf(48.0, o.portee() + 24.0) or dist >= float(_dist_prec.get(o, INF)) - 1.0:
 		_repet[o] = int(_repet.get(o, 0)) + 1
+	_dist_prec[o] = dist
 	if int(_repet.get(o, 0)) > 6:
 		noire[o] = t + 120.0
 		_repet.erase(o)
@@ -943,6 +955,7 @@ func _aller_agir(o: Node, prof: int) -> bool:
 
 
 var _repet := {}
+var _dist_prec := {}
 
 
 # ------------------------------------------------------------------ fabriquer
@@ -1509,10 +1522,15 @@ func _alertes() -> Array:
 		if bil.size() >= 3 and float(dis) / bil.size() > SEUILS["disette_max"]:
 			A.append("graine %d : disette %d jours sur %d" % [g, dis, bil.size()])
 		# la tribu s'use sans manquer de rien : froid ou chaleur du camp, toits
+		# seulement si ça dure jusqu'à la fin (les 3 derniers jours) : les premiers jours, avant les
+		# abris et les vêtements, ne comptent pas
 		var usure := {}
-		for b in bil:
+		for b in bil.slice(maxi(0, bil.size() - 3)):
 			for type in b.get("climat", {}):
 				usure[type] = maxi(int(usure.get(type, 0)), int(b["climat"][type]))
+			for type in usure.keys():
+				if not b.get("climat", {}).has(type):
+					usure.erase(type)
 		for type in usure:
 			A.append("graine %d : camp exposé %s (niveau %d) : la tribu s'use chaque jour sans vêtements adaptés pour tous" % [g, {"froid": "au froid", "chaleur": "à la chaleur"}.get(type, "au " + str(type)), usure[type]])
 	# blocages faute de moyen (pas les prérequis normaux)
