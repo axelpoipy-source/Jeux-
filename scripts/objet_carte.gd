@@ -438,9 +438,12 @@ func _process(delta: float) -> void:
 		var h: Node2D = carte.heros
 		if h == null or (sprite.modulate.a >= 1.0 and absf(h.position.x - position.x) > _largeur):
 			return      # personne derrière : rien à faire (la plupart des arbres, la plupart du temps)
+		# réglages : data/carte/generation.json « translucide » (test en conditions réelles, 20/12 :
+		# à 0,5 deux ou trois couronnes l'une sur l'autre cachaient encore tout le personnage)
+		var tr: Dictionary = Donnees.carte.get("translucide", {})
 		var cache := h != null and h.position.y < position.y - 2 and rect_clic().has_point(h.position - Vector2(0, 10)) \
-			and _largeur > 40.0
-		var a := 0.5 if cache else 1.0
+			and _largeur > float(tr.get("largeur_min", 40.0))
+		var a := float(tr.get("alpha", 0.5)) if cache else 1.0
 		sprite.modulate.a = move_toward(sprite.modulate.a, a, delta * 3.0)
 
 

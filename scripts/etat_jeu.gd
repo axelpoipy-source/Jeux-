@@ -264,7 +264,8 @@ func _acceleration_climat(m: Dictionary, besoin: String) -> float:
 		var cle := "%d:%s" % [int(m["id"]), type]
 		if e > 0 and not _ressenti.get(cle, false):
 			_ressenti[cle] = true
-			dire(c["message"] % m["nom"])
+			if _rappel_permis(cle, c):
+				dire(c["message"] % m["nom"])
 			signaler(c["evenement"])
 		elif e == 0:
 			_ressenti.erase(cle)
@@ -301,6 +302,19 @@ func climat_compose(biome: String, abri: Dictionary = {}) -> Dictionary:
 	return c
 
 
+## Un même ressenti (chaleur, froid) ne se redit pas avant « rappel_s » secondes de jeu
+## (data/besoins.json, climat) : passer d'une ombre à l'autre ne doit pas répéter le message
+## (test en conditions réelles, 20/12 : « souffre de la chaleur » quatre fois en trente secondes).
+var _dernier_rappel: Dictionary = {}
+
+func _rappel_permis(cle: String, c: Dictionary) -> bool:
+	var dernier = _dernier_rappel.get(cle)
+	if dernier != null and temps_jeu - float(dernier) < float(c.get("rappel_s", 0.0)):
+		return false
+	_dernier_rappel[cle] = temps_jeu
+	return true
+
+
 ## Grand froid (ou grande chaleur) : au-delà de « degats.des_niveau » niveaux d'exposition, le
 ## besoin visé (la santé) s'use à chaque seconde (data/besoins.json, climat). Vrai si le membre en
 ## est mort.
@@ -317,7 +331,7 @@ func _degats_climat(m: Dictionary, delta: float) -> bool:
 			continue
 		if not _ressenti.get(cle, false):
 			_ressenti[cle] = true
-			if d.has("message"):
+			if d.has("message") and _rappel_permis(cle, d):
 				dire(str(d["message"]) % m["nom"])
 			signaler(str(d.get("evenement", "grand_froid")))
 		var cible := str(d.get("besoin", "sante"))

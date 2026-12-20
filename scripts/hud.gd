@@ -1888,15 +1888,24 @@ func _remplir_fiche(boite: Control, id) -> void:
 	r.scroll_active = true
 	r.add_theme_font_size_override("normal_font_size", 10)
 	r.add_theme_font_size_override("bold_font_size", 10)
+	r.add_theme_font_size_override("italics_font_size", 10)
 	boite.add_child(r)
+	# italique : la police du jeu penchée (elle n'a pas de version italique)
+	var penchee := FontVariation.new()
+	penchee.base_font = r.get_theme_font("normal_font")
+	penchee.variation_transform = Transform2D(Vector2(1, 0), Vector2(0.2, 1), Vector2.ZERO)
+	r.add_theme_font_override("italics_font", penchee)
 	_bouton(boite, "Fermer", fermer_panneau)
 
 
 func _md_vers_bbcode(md: String) -> String:
 	var res := []
 	var gras := RegEx.create_from_string("\\*\\*(.+?)\\*\\*")
+	# italique (*Homo erectus*, noms latins, titres d'œuvres) : sans lui les étoiles s'affichaient
+	var italique := RegEx.create_from_string("\\*([^*\\s][^*]*?)\\*")
 	for ligne in md.split("\n"):
 		ligne = gras.sub(ligne, "[b]$1[/b]", true)
+		ligne = italique.sub(ligne, "[i]$1[/i]", true)
 		if ligne.begins_with("# "):
 			res.append("[font_size=16]%s[/font_size]" % ligne.substr(2))
 		elif ligne.begins_with("## "):

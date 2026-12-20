@@ -342,15 +342,19 @@ func _process(delta: float) -> void:
 
 # ------------------------------------------------------------------ toucher et actions
 func objet_a_portee(h: Node2D) -> Node:
-	return monde.objet_proche(h.position, h.portee)
+	return monde.objet_proche(h.position, h.portee, _besoins_de(h))
 
 
 func agir_le_plus_proche() -> void:
 	if humain == null or humain.occupe():
 		return
-	var o = monde.objet_proche(humain.position, humain.portee)
+	var o = monde.objet_proche(humain.position, humain.portee, _besoins_de(humain))
 	if o:
 		agir_sur(o)
+
+
+func _besoins_de(h: Node2D) -> Dictionary:
+	return Etat.membre(h.membre_id).get("besoins", {}) if h else {}
 
 
 func agir_sur(o: Node, h: Node2D = null) -> void:
@@ -488,6 +492,8 @@ func verifier_recette(r: Dictionary) -> Dictionary:
 		return {"ok": false, "raison": "Il faut être près d'un " + Donnees.objets[r["remplace"]].get("nom", r["remplace"])}
 	if r.has("pres_de") and monde.objet_id_proche(r["pres_de"], p, float(r.get("portee_px", 40))) == null:
 		return {"ok": false, "raison": "Il faut être près d'un " + Donnees.objets[r["pres_de"]].get("nom", r["pres_de"])}
+	if r.has("place_objet") and not r.has("remplace") and _point_de_pose(r) == Vector2.INF:
+		return {"ok": false, "raison": "Il faut un coin de terre sèche pour le poser."}
 	if r.get("unique", false) and r.has("place_objet"):
 		for o in monde.places:
 			if is_instance_valid(o) and o.def["id"] == r["place_objet"]:
@@ -502,6 +508,19 @@ func verifier_recette(r: Dictionary) -> Dictionary:
 	return {"ok": true, "raison": ""}
 
 
+## Où poser l'objet d'une recette (lit de feuilles, foyer…) : à côté du personnage, du côté où il
+## regarde, sinon de l'autre côté, devant ou derrière, sur la terre sèche ; Vector2.INF si tout est
+## dans l'eau (test en conditions réelles, 20/12 : le lit de feuilles s'étendait au milieu du gué).
+func _point_de_pose(r: Dictionary) -> Vector2:
+	var ecart := float(r.get("ecart_px", 14))
+	var face := -1.0 if humain.sprite.flip_h else 1.0
+	for d in [Vector2(face * ecart, 2), Vector2(-face * ecart, 2), Vector2(0, ecart), Vector2(0, -ecart)]:
+		var q: Vector2 = humain.position + d
+		if monde.eau_a(q) == 0:
+			return q
+	return Vector2.INF
+
+
 func _terminer_recette(r: Dictionary) -> void:
 	if str(r.get("pres_d_eau", "")) == "pont":
 		var t: Array = monde.traversee_a_ponter(humain.position)
@@ -511,8 +530,9 @@ func _terminer_recette(r: Dictionary) -> void:
 		Etat.ajouter(r["produit"])
 		Etat.dire("+ " + Donnees.texte_cout(r["produit"]))
 	if r.has("place_objet"):
-		var ecart := float(r.get("ecart_px", 14))
-		var p: Vector2 = humain.position + Vector2(-ecart if humain.sprite.flip_h else ecart, 2)
+		var p: Vector2 = _point_de_pose(r)
+		if p == Vector2.INF:
+			p = humain.position
 		if r.has("remplace"):
 			var ancien: Node = monde.objet_place_proche(r["remplace"], humain.position, float(r.get("portee_px", 60)))
 			if ancien:
