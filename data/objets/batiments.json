@@ -55,7 +55,11 @@
         ]
       },
       "camp": {
-        "places": 2
+        "places": 2,
+        "protection": {
+          "chaleur": 1
+        },
+        "note_protection": "Le toit de feuillage fait de l'ombre : il retire un niveau de chaleur au camp en été (équilibrage du 20/12 : l'été donnait chaud à tous les camps, même tempérés)."
       }
     },
     {
@@ -188,7 +192,8 @@
       "camp": {
         "places": 6,
         "protection": {
-          "froid": 1
+          "froid": 1,
+          "chaleur": 1
         }
       }
     },

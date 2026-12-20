@@ -680,7 +680,8 @@
         "gisements": [
           {
             "minerai": "silex",
-            "facteur": 0.5
+            "facteur": 1.0,
+            "note": "Équilibrage (20/12) : à 0,5 la teneur restait sous ce que le percuteur sait séparer (0,5) ; le joueur automatique cassait 290 rochers pour 5 minerais. Le silex en rognons est très commun dans la craie."
           },
           {
             "minerai": "ocre",
