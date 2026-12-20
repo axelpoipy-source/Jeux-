@@ -111,6 +111,27 @@ def ic_bruits(t):
             t.px(15 + r * math.cos(a) - 2, 12 + r * math.sin(a), "ciel_4")
 
 
+def _oreille(t):
+    t.ellipse(8, 12, 5.5, 8, "peau_4")
+    t.ellipse(9, 11, 3, 5, "peau_3")
+    t.ellipse(9.5, 12, 1.2, 2, "peau_1")
+
+
+def ic_son(t):
+    """Son : l'oreille et trois ondes du monde qui lui parviennent."""
+    _oreille(t)
+    for r in (4, 6.5, 9):
+        for k in range(-4, 5):
+            a = k * 0.22
+            t.px(13 + r * math.cos(a), 12 + r * math.sin(a), "ciel_4")
+
+
+def ic_son_coupe(t):
+    """Son coupé : la même oreille, sans ondes, barrée d'un trait d'ocre."""
+    _oreille(t)
+    t.membre((3, 21), (21, 3), 1.4, 1.2, "ocre_rouge_3")
+
+
 def tout():
     icone("ui/icone_reglages.png", ic_reglages)
     icone("ui/reglages/sauver.png", ic_sauver)
@@ -121,6 +142,8 @@ def tout():
     icone("ui/reglages/quitter.png", ic_quitter)
     icone("ui/reglages/musique.png", ic_musique)
     icone("ui/reglages/bruits.png", ic_bruits)
+    icone("ui/reglages/son.png", ic_son)
+    icone("ui/reglages/son_coupe.png", ic_son_coupe)
     print("Icônes des réglages générées.")
 
 

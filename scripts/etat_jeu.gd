@@ -754,6 +754,8 @@ func decouvrir_recette(id: String) -> void:
 const FICHIER_REGLAGES := "user://reglages.json"
 var volumes: Dictionary = {}
 var options: Dictionary = {}        # interrupteurs du joueur (« guide »…), gardés avec les volumes
+var son_coupe := false        # bouton « Couper le son » du panneau Réglages (gardé d'une partie à l'autre)
+var onglet_cache := false     # navigateur : l'onglet du jeu est caché (Sons s'en charge)
 var _reglages_lus := false
 
 
@@ -766,6 +768,7 @@ func _lire_reglages() -> void:
 		if d is Dictionary:
 			volumes = d.get("volumes", {})
 			options = d.get("options", {})
+			son_coupe = bool(d.get("son_coupe", false))
 
 
 func volume(id: String) -> float:
@@ -788,7 +791,7 @@ func regler_volume(id: String, valeur: float) -> void:
 func _sauver_reglages() -> void:
 	var f := FileAccess.open(FICHIER_REGLAGES, FileAccess.WRITE)
 	if f:
-		f.store_string(JSON.stringify({"volumes": volumes, "options": options}))
+		f.store_string(JSON.stringify({"volumes": volumes, "options": options, "son_coupe": son_coupe}))
 
 
 ## Interrupteur du joueur (data/reglages.json « options » : id, défaut), gardé d'une partie à l'autre.
@@ -808,8 +811,18 @@ func regler_option(id: String, valeur: bool) -> void:
 	_sauver_reglages()
 
 
+## Coupe (ou rend) tout le son du jeu, d'un coup, sans toucher aux curseurs.
+func couper_son(coupe: bool) -> void:
+	_lire_reglages()
+	son_coupe = coupe
+	_sauver_reglages()
+	appliquer_volumes()
+
+
 ## Règle chaque bus audio déclaré qui existe ; à rappeler quand de nouveaux bus sont créés.
 func appliquer_volumes() -> void:
+	_lire_reglages()
+	AudioServer.set_bus_mute(0, son_coupe or onglet_cache)
 	for v in Donnees.reglages.get("volumes", []):
 		var bus := AudioServer.get_bus_index(str(v.get("bus", "")))
 		if bus >= 0:

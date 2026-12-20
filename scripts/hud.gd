@@ -2035,6 +2035,10 @@ func _remplir_menu(boite: Control) -> void:
 	_tuile(grille, "ui/reglages/charger.png", "Charger", func(): fermer_panneau(); partie.charger())
 	_tuile(grille, "ui/reglages/nouvelle.png", "Nouvelle", func(): fermer_panneau(); partie.nouvelle_tentative(false))
 	_tuile(grille, "ui/reglages/commandes.png", "Commandes", func(): _ouvrir("commandes"))
+	if Etat.son_coupe:
+		_tuile(grille, "ui/reglages/son_coupe.png", "Son coupé", func(): Etat.couper_son(false); _remplir(null))
+	else:
+		_tuile(grille, "ui/reglages/son.png", "Couper le son", func(): Etat.couper_son(true); _remplir(null))
 	var maj := _tuile(grille, "ui/icone_mises_a_jour.png", "Nouveautés", func(): _ouvrir("maj"))
 	if maj_non_lue():
 		var point := ColorRect.new()
