@@ -74,10 +74,7 @@
       ],
       "eclairee_si_prerequis": true,
       "message_eclairement": "Tant de sacs de grain, tant de mains qui en réclament... Et si l'on marquait l'argile pour s'en souvenir ?",
-      "prerequis": [
-        "bronze",
-        "grenier"
-      ],
+      "prerequis": ["bronze"],
       "apprentissage": {
         "cout": {
           "argile": 4,
@@ -173,10 +170,7 @@
       ],
       "eclairee_si_prerequis": true,
       "message_eclairement": "L'eau de la rivière est si proche du champ. Un fossé la mènerait jusqu'aux épis.",
-      "prerequis": [
-        "agriculture",
-        "bronze"
-      ],
+      "prerequis": ["bronze"],
       "apprentissage": {
         "cout": {
           "bois": 4,
@@ -224,10 +218,7 @@
       ],
       "eclairee_si_prerequis": true,
       "message_eclairement": "Ces marchands venus de loin portent des pierres noires d'étain. Que voudraient-ils en échange ?",
-      "prerequis": [
-        "roue",
-        "ecriture"
-      ],
+      "prerequis": ["roue"],
       "apprentissage": {
         "cout": {
           "tablette_argile": 1,
@@ -275,11 +266,7 @@
       ],
       "eclairee_si_prerequis": true,
       "message_eclairement": "Le vent gonfle les peaux étendues au bord de l'eau... Une grande toile dressée sur la pirogue la pousserait sans ramer.",
-      "prerequis": [
-        "pirogue",
-        "tissage",
-        "bronze"
-      ],
+      "prerequis": ["bronze"],
       "apprentissage": {
         "cout": {
           "cordelette": 3,
@@ -321,10 +308,7 @@
       ],
       "eclairee_si_prerequis": true,
       "message_eclairement": "Ces paillettes jaunes dans le quartz ne rouillent pas, et l'or se plie sous le marteau sans casser.",
-      "prerequis": [
-        "bronze",
-        "parure"
-      ],
+      "prerequis": ["bronze"],
       "apprentissage": {
         "cout": {
           "pepite_or": 1
@@ -405,10 +389,7 @@
       ],
       "eclairee_si_prerequis": true,
       "message_eclairement": "Au fond du four de fondeur, le sable a coulé en gouttes luisantes, comme de la glace qui ne fond pas.",
-      "prerequis": [
-        "bronze",
-        "poterie"
-      ],
+      "prerequis": ["bronze"],
       "apprentissage": {
         "cout": {
           "sable": 4,
@@ -511,10 +492,7 @@
       ],
       "eclairee_si_prerequis": true,
       "message_eclairement": "Toujours peser, toujours marchander... Et si un morceau d'or portait une marque qui garantit son poids ?",
-      "prerequis": [
-        "orfevrerie",
-        "commerce_etain"
-      ],
+      "prerequis": ["commerce_etain"],
       "apprentissage": {
         "cout": {
           "pepite_or": 2,
@@ -562,10 +540,7 @@
       ],
       "eclairee_si_prerequis": true,
       "message_eclairement": "Les marchands notent leurs comptes avec une vingtaine de signes seulement, un par son de la voix. N'importe qui pourrait apprendre à lire.",
-      "prerequis": [
-        "ecriture",
-        "commerce_etain"
-      ],
+      "prerequis": ["ecriture"],
       "apprentissage": {
         "cout": {
           "tablette_argile": 2,
@@ -614,10 +589,7 @@
       ],
       "eclairee_si_prerequis": true,
       "message_eclairement": "Après la crue, il faut retracer les champs : une corde à douze nœuds tendue en triangle donne toujours un angle droit.",
-      "prerequis": [
-        "alphabet",
-        "irrigation"
-      ],
+      "prerequis": ["alphabet"],
       "apprentissage": {
         "cout": {
           "cordelette": 3,
@@ -661,10 +633,7 @@
       ],
       "eclairee_si_prerequis": true,
       "message_eclairement": "La pierre calcaire cuite au four se change en chaux ; mêlée au sable et mouillée, elle durcit comme de la roche.",
-      "prerequis": [
-        "geometrie",
-        "poterie"
-      ],
+      "prerequis": ["geometrie"],
       "apprentissage": {
         "cout": {
           "pierre": 4,
@@ -759,10 +728,7 @@
       ],
       "eclairee_si_prerequis": true,
       "message_eclairement": "Avec une pente d'un pas sur deux cents, l'eau d'une source lointaine pourrait couler toute seule jusqu'au camp.",
-      "prerequis": [
-        "beton",
-        "irrigation"
-      ],
+      "prerequis": ["beton"],
       "apprentissage": {
         "cout": {
           "mortier": 2,
@@ -804,10 +770,7 @@
       ],
       "eclairee_si_prerequis": true,
       "message_eclairement": "Pourquoi le monde est-il ainsi ? Au lieu des mythes, certains cherchent des raisons, et en débattent sur la place publique.",
-      "prerequis": [
-        "alphabet",
-        "geometrie"
-      ],
+      "prerequis": ["alphabet"],
       "apprentissage": {
         "cout": {
           "ostracon": 3,
@@ -851,10 +814,7 @@
       ],
       "eclairee_si_prerequis": true,
       "message_eclairement": "Le mal n'est pas la colère des esprits : on peut observer le malade, noter ce qui le soulage, et recommencer.",
-      "prerequis": [
-        "alphabet",
-        "agriculture"
-      ],
+      "prerequis": ["alphabet"],
       "apprentissage": {
         "cout": {
           "herbes": 4,
@@ -896,10 +856,7 @@
       ],
       "eclairee_si_prerequis": true,
       "message_eclairement": "Les roues des charrettes s'enlisent dans la boue : un lit de pierres, du gravier, des dalles bien jointes, et la route tiendrait des siècles.",
-      "prerequis": [
-        "geometrie",
-        "roue"
-      ],
+      "prerequis": ["geometrie"],
       "apprentissage": {
         "cout": {
           "pierre": 10,
@@ -940,10 +897,7 @@
       ],
       "eclairee_si_prerequis": true,
       "message_eclairement": "L'eau de l'aqueduc ne s'arrête jamais : chauffée par un foyer sous le sol, elle pourrait laver et soigner toute la tribu.",
-      "prerequis": [
-        "aqueduc",
-        "beton"
-      ],
+      "prerequis": ["aqueduc"],
       "apprentissage": {
         "cout": {
           "mortier": 4,
@@ -985,11 +939,7 @@
       ],
       "eclairee_si_prerequis": true,
       "message_eclairement": "Le courant fait tourner une roue sans jamais se lasser : et si elle faisait tourner la meule à la place des bras ?",
-      "prerequis": [
-        "roue",
-        "geometrie",
-        "mouture"
-      ],
+      "prerequis": ["geometrie"],
       "apprentissage": {
         "cout": {
           "pierre": 6,

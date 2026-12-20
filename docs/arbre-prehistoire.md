@@ -5,7 +5,8 @@ Les 16 technologies de la préhistoire et le pont vers l'Antiquité (voir CLAUDE
 ## Règles communes
 
 - **Cachée** : invisible, même son nom. **Éclairée** : un déclencheur concret du monde la révèle (silhouette et nom dans l'arbre). **En apprentissage** : le joueur paie le coût et un membre de la tribu s'y consacre ; les objectifs concrets s'affichent. **Maîtrisée** : tous les objectifs remplis ; la fiche de savoir s'ouvre et les effets s'appliquent.
-- Une technologie ne peut passer en apprentissage que si ses prérequis sont maîtrisés. Elle peut être éclairée avant.
+- Une technologie ne peut passer en apprentissage que si son prérequis est maîtrisé. Elle peut être éclairée avant.
+- Depuis le 20/12 (demande d'Axel) : un seul prérequis par technologie, son parent dans l'arbre, et plus de quota d'époque. Les données (`data/technologies/*.json`) font foi pour les parents ; les tableaux ci-dessous gardent le plan d'origine (voir `docs/gdd.md`, « Chronologie réelle »).
 - `temps_chercheur` est en secondes de jeu à vitesse normale, pour un chercheur. En tranche 0 (un seul humain), l'étude avance en arrière-plan pendant que le joueur remplit les objectifs.
 - Chaque maîtrise laisse une trace persistante dans le camp (monde réactif, CLAUDE.md §6).
 
@@ -194,7 +195,7 @@ Contradiction signalée : la vue d'ensemble faisait dépendre l'arc de la sagaie
 | Poterie maîtrisée | la malachite apparaît dans le filon de cuivre (`flanc_cuivre`, loin du départ) | `apparait_si` poterie |
 | Fonte du cuivre (7 000 ans) | four de fondeur bâti ; malachite + bois → cuivre | `data/objets/camp.json` |
 | Étain | prospection des torrents de montagne (demande d'Axel du 20/12) : des bancs de graviers à cassitérite (`graviers_etain`) sur la berge d'une rivière en haute colline, au pied des massifs, loin du départ (6 morceaux au moins, un torrent par territoire de 14 x 14 morceaux). Ils paraissent ordinaires tant que la fonte du cuivre n'est pas maîtrisée ; la maîtrise dit où chercher (message et astuce « L'étain des torrents ») et fait venir l'idée de la batée (bois et éclats), qu'il faut tenir en main pour laver le gravier. Un banc lavé se reforme après les crues (trois jours). | `data/carte/generation.json` « filon_etain », `data/objets/minage.json`, recette `creuser_batee` |
-| Bronze (5 300 ans, entrée de l'Antiquité) | éclairé par la cassitérite extraite ; s'apprend une fois la moitié du Néolithique maîtrisée (époque « Âge du bronze ») ; objectifs : allier cuivre et étain au four, couler une hache dans un moule d'argile | `bronze_allie`, `hache_bronze_coulee` |
+| Bronze (5 300 ans, entrée de l'Antiquité) | éclairé par la cassitérite extraite ; s'apprend une fois la fonte du cuivre maîtrisée (son seul parent) ; objectifs : allier cuivre et étain au four, couler une hache dans un moule d'argile | `bronze_allie`, `hache_bronze_coulee` |
 | Passage d'âge | bandeau de célébration ; toute l'interface passe au métal et au tissu | `branches.json` « entree_id », « celebration », « interface.textures » |
 
 Contradiction signalée : ce document fait éclairer le bronze par le retour de la malachite. Le jeu a ajouté entre-temps la fonte du cuivre (éclairée par la malachite) ; le bronze à l'étain demande en plus de l'étain, que la chronologie réelle impose. Le bronze s'éclaire donc à la première cassitérite extraite. L'ancienne approximation « le bronze n'exige que le cuivre » (`docs/dette.md`) est levée.

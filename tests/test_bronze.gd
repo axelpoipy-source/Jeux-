@@ -123,11 +123,13 @@ func _process(_delta: float) -> bool:
 	fe._process(fe.repousse_restante + 1.0)
 	verifier(not fe.epuise and fe.sprite.animation.begins_with("cassiterite"), "les crues ont rapporté du gravier stannifère")
 
-	# --- on ne brûle pas les étapes : il faut la moitié du Néolithique
+	# --- on ne brûle pas les étapes : le bronze attend son parent, la fonte du cuivre
 	etat.ajouter({"cuivre": 4, "cassiterite": 2, "bois": 20, "argile": 5, "malachite": 2, "cordelette": 2})
 	verifier(tech.epoque("bronze") == tech.epoque("fonte_cuivre") + 1, "le bronze ouvre l'âge du bronze, après le Néolithique")
+	tech.etats["fonte_cuivre"]["etat"] = "eclairee"
 	var r: Dictionary = tech.peut_apprendre("bronze")
-	verifier(not r["ok"] and r["raison"].begins_with("Trop tôt"), "bronze sans le Néolithique : trop tôt (%s)" % r["raison"])
+	verifier(not r["ok"] and r["raison"].begins_with("Il faut d'abord"), "bronze sans la fonte du cuivre : il faut d'abord la maîtriser (%s)" % r["raison"])
+	tech.etats["fonte_cuivre"]["etat"] = "maitrisee"
 	for t in donnees.technologies:
 		if tech.epoque(t["id"]) < tech.epoque("bronze"):
 			tech.etats[t["id"]]["etat"] = "maitrisee"

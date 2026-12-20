@@ -15,10 +15,7 @@
         "arbre_abattu"
       ],
       "message_eclairement": "Une pierre tranchante au bout d'un long bâton... comment la faire tenir ?",
-      "prerequis": [
-        "taille_silex",
-        "maitrise_feu"
-      ],
+      "prerequis": ["taille_silex"],
       "apprentissage": {
         "cout": {
           "eclat": 2,
@@ -142,10 +139,7 @@
         "lapin_chasse"
       ],
       "message_eclairement": "Le lapin file trop vite pour la main. Et si l'on tirait de loin ?",
-      "prerequis": [
-        "emmanchement",
-        "cordes_fibres"
-      ],
+      "prerequis": ["emmanchement"],
       "apprentissage": {
         "cout": {
           "bois": 3,
@@ -232,9 +226,7 @@
         "repas_cuisine"
       ],
       "message_eclairement": "La viande suspendue au-dessus du feu durcit... et ne pourrit plus.",
-      "prerequis": [
-        "maitrise_feu"
-      ],
+      "prerequis": ["peche"],
       "apprentissage": {
         "cout": {
           "bois": 5,
@@ -364,10 +356,7 @@
         "cereales_cueillies"
       ],
       "message_eclairement": "Les épis se cassent dans la main et les grains tombent. Il faudrait les couper net.",
-      "prerequis": [
-        "vannerie",
-        "emmanchement"
-      ],
+      "prerequis": ["vannerie"],
       "apprentissage": {
         "cout": {
           "cereales": 4
@@ -412,9 +401,7 @@
         "sable_ramasse"
       ],
       "message_eclairement": "Frottée longtemps sur le sable mouillé, la pierre devient lisse et dure.",
-      "prerequis": [
-        "emmanchement"
-      ],
+      "prerequis": ["moisson_sauvage"],
       "apprentissage": {
         "cout": {
           "pierre": 2,

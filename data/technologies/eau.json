@@ -58,10 +58,7 @@
         "bord_mer"
       ],
       "message_eclairement": "Les vagues disloquent le radeau. Il faudrait une coque d'une seule pièce, creusée dans un tronc...",
-      "prerequis": [
-        "radeau",
-        "maitrise_feu"
-      ],
+      "prerequis": ["radeau"],
       "apprentissage": {
         "cout": {
           "bois": 4,
@@ -101,9 +98,7 @@
         "bord_riviere"
       ],
       "message_eclairement": "Le courant est trop fort et trop profond. Et si l'on couchait des troncs d'une rive à l'autre ?",
-      "prerequis": [
-        "taille_silex"
-      ],
+      "prerequis": ["pierre_polie"],
       "apprentissage": {
         "cout": {
           "bois": 4
