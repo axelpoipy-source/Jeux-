@@ -862,6 +862,12 @@ func _process(_delta: float) -> void:
 
 # ------------------------------------------------------------------ entrées
 func _input(event: InputEvent) -> void:
+	# doigt ou bouton relâché au-dessus d'un élément de l'interface (carte du guide, barre…) : la
+	# marche vers le doigt s'arrête quand même (sinon le personnage suivait le pointeur sans fin)
+	if _maintien and event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT \
+			and not event.pressed and partie and partie.humain:
+		_maintien = false
+		partie.relacher()
 	# un doigt sur l'écran d'un PC tactile : le bouton d'action prend sa taille de pouce
 	if event is InputEventScreenTouch and not _bouton_agir_tactile and _bouton_agir:
 		_taille_bouton_agir(true)
@@ -2047,11 +2053,12 @@ func _remplir_menu(boite: Control) -> void:
 		point.position = Vector2(32, 3)
 		point.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		maj.add_child(point)
-	# le guide du début de partie : l'éteindre, ou le rallumer (il reprend où en est la partie)
+	# le guide du début de partie : l'éteindre, ou le rallumer (il reprend où il en était)
 	var guide_on := Etat.option("guide")
 	var tg := _tuile(grille, "ui/guide/main.png", "Guide" if guide_on else "Sans guide", func():
 		Etat.regler_option("guide", not guide_on)
-		if not guide_on and guide:
+		# rallumé : il reprend là où il en était ; s'il avait tout dit, il repart du début
+		if not guide_on and guide and Etat.guide.get("fini", false):
 			guide.reprendre()
 		_remplir(null))
 	tg.modulate = Color.WHITE if guide_on else Color(1, 1, 1, 0.45)

@@ -1,6 +1,6 @@
 extends SceneTree
 ## Captures du guide du début de partie (la Main des Anciens) : carte d'objectif qui parle, flèche
-## au-dessus d'un silex, flèche sous le bouton de l'arbre, flèche au bord de l'écran, rappel de soif.
+## au-dessus d'un silex, flèche sous le bouton de l'arbre, flèche au bord de l'écran, rappel de soif, guide arrêté (petite main pour le reprendre).
 ## Usage (avec un affichage, ex. xvfb-run) :
 ##   godot --path . -s tests/capture_guide.gd -- dossier_sortie [largeur] [hauteur]
 
@@ -65,5 +65,8 @@ func _process(_delta: float) -> bool:
 		m["besoins"]["eau"] = 20.0
 	if _n == 230:
 		_sauver("guide_5_soif")
+		hud.guide.arreter()
+	if _n == 250:
+		_sauver("guide_6_arrete")
 		return true
 	return false

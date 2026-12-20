@@ -8,7 +8,7 @@ extends Control
 ## paroles, condition) et des rappels de survie (soif, faim…) montrés une fois par partie. À l'écran :
 ##  - une carte de cuir en haut au centre : la main du guide, l'icône de l'objectif, ses mots et
 ##    son avancement (n/q) ; à chaque nouvelle étape le guide parle quelques secondes dessous ;
-##    toucher la carte fait reparler le guide ;
+##    la carte laisse passer le doigt (on marche à travers) ; un savoir qui mûrit montre son attente ;
 ##  - une flèche d'ocre au-dessus de la chose à faire (objet de la carte le plus proche, ou bouton
 ##    de l'interface), au bord de l'écran quand elle est hors de vue.
 ## La flèche se déduit des données (Pistes) : ressource manquante -> objet qui la donne ou recette ;
@@ -32,12 +32,13 @@ var _progres: Label
 var _parole: Label
 var _fleche: TextureRect
 var _coche: TextureRect
+var _arreter: TextureButton         # croix rouge au coin de la carte : arrête le guide
+var _relancer: TextureButton        # petite main en haut au centre, guide arrêté : le reprend
 
 var _montre := ""                  # id de l'étape ou du rappel affiché
 var _rappel: Dictionary = {}       # rappel en cours ({} si aucun)
 var _depuis_annonce := 0.0         # secondes depuis que l'étape (ou le rappel) affichée a commencé
 var _parle := 0.0                  # secondes de parole restantes
-var _lu := false                   # le joueur a touché la carte pendant une étape « lu »
 var _parcouru := 0.0
 var _derniere_pos := Vector2.INF
 var _attente := 0.0
@@ -64,9 +65,10 @@ func _ready() -> void:
 	add_child(_fleche)
 
 	_carte = PanelContainer.new()
-	_carte.mouse_filter = Control.MOUSE_FILTER_STOP
+	# la carte laisse passer le doigt et la souris : toucher le haut de l'écran fait marcher vers le
+	# haut, et un doigt relâché dessus arrête bien la marche (Axel, 20/12 : « le tuto me bloque »)
+	_carte.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_carte.visible = false
-	_carte.gui_input.connect(_toucher_carte)
 	add_child(_carte)
 	var boite := VBoxContainer.new()
 	boite.add_theme_constant_override("separation", 1)
@@ -98,6 +100,29 @@ func _ready() -> void:
 	_parole.add_theme_constant_override("line_spacing", -1)
 	_parole.visible = false
 	boite.add_child(_parole)
+	# demande d'Axel (20/12) : une option bien visible pour arrêter le guide ou le reprendre
+	_arreter = TextureButton.new()
+	_arreter.texture_normal = Donnees.texture("ui/fermer_croix.png")
+	_arreter.texture_pressed = Donnees.texture("ui/fermer_croix_presse.png")
+	_arreter.ignore_texture_size = true
+	_arreter.stretch_mode = TextureButton.STRETCH_KEEP_ASPECT_CENTERED
+	_arreter.size = Vector2(16, 16)
+	_arreter.focus_mode = Control.FOCUS_NONE
+	_arreter.tooltip_text = "Arrêter le guide (la petite main le reprend)"
+	_arreter.visible = false
+	_arreter.pressed.connect(arreter)
+	add_child(_arreter)
+	_relancer = TextureButton.new()
+	_relancer.texture_normal = Donnees.texture(str(conf.get("icone", "ui/guide/main.png")))
+	_relancer.ignore_texture_size = true
+	_relancer.stretch_mode = TextureButton.STRETCH_KEEP_ASPECT_CENTERED
+	_relancer.size = Vector2(16, 16)
+	_relancer.focus_mode = Control.FOCUS_NONE
+	_relancer.tooltip_text = "Reprendre le guide"
+	_relancer.modulate.a = 0.7
+	_relancer.visible = false
+	_relancer.pressed.connect(relancer)
+	add_child(_relancer)
 	_carte.resized.connect(func():
 		if hud and hud.has_method("_cuire_panneau"):
 			hud._cuire_panneau(_carte))
@@ -169,6 +194,22 @@ func demarrer() -> void:
 	_avancer(false)
 
 
+## Croix de la carte : le guide se tait ; une petite main en haut au centre permet de le reprendre.
+func arreter() -> void:
+	Sons.interface("fermer")
+	Etat.regler_option("guide", false)
+
+
+## Petite main : le guide reprend là où il en était (et reparle de l'étape en cours).
+func relancer() -> void:
+	Sons.interface("ouvrir")
+	Etat.regler_option("guide", true)
+	if Etat.guide.get("fini", false):
+		reprendre()
+	_montre = ""
+	_avancer(false)
+
+
 ## Guide rallumé dans les Réglages : il repart du début et saute aussitôt ce qui est déjà fait.
 func reprendre() -> void:
 	Etat.guide["etape"] = 0
@@ -206,7 +247,7 @@ func remplie(c: Dictionary) -> bool:
 			return v < float(c["sous"])
 		return v > float(c.get("dessus", 0.0))
 	if c.has("lu"):
-		return _lu or _depuis_annonce >= float(c["lu"])
+		return _depuis_annonce >= float(c["lu"])
 	return false
 
 
@@ -236,6 +277,17 @@ func avancement(c: Dictionary) -> Array:
 	return []
 
 
+## Objectifs du savoir faits, mais il lui faut encore du temps pour être maîtrisé (temps_chercheur) :
+## secondes qui restent, 0 sinon. La carte le dit, pour que le joueur ne se croie pas bloqué.
+func murit(c: Dictionary) -> float:
+	if not c.has("savoir") or str(c.get("etat", "")) != "maitrisee":
+		return 0.0
+	var id := str(c["savoir"])
+	if Technologies.etat(id) != "en_apprentissage" or not Technologies.objectifs_remplis(id):
+		return 0.0
+	return float(Technologies.etats.get(id, {}).get("temps_restant", 0.0))
+
+
 # ------------------------------------------------------------------ déroulé
 func _process(delta: float) -> void:
 	_t += delta
@@ -245,7 +297,14 @@ func _process(delta: float) -> void:
 	if not jeu or not actif():
 		_carte.visible = false
 		_fleche.visible = false
+		_arreter.visible = false
+		# guide arrêté en cours de route : la petite main pour le reprendre
+		_relancer.visible = jeu and not etapes().is_empty() and not Etat.option("guide") \
+			and not Etat.guide.get("fini", false) and not (hud != null and hud._panneau != null)
+		if _relancer.visible:
+			_relancer.position = Vector2(round((_ecran().x - _relancer.size.x) / 2.0), 3.0)
 		return
+	_relancer.visible = false
 	var pause := get_tree().paused
 	if not pause:
 		var h: Vector2 = partie.humain.position
@@ -293,7 +352,6 @@ func _avancer(en_jeu: bool) -> void:
 	if id != _montre:
 		_montre = id
 		_depuis_annonce = 0.0
-		_lu = false
 		_parle = float(_conf().get("parole_s", 12)) if id != "" else 0.0
 		_cible = cible_actuelle()
 		_remplir()
@@ -345,18 +403,6 @@ func _feliciter() -> void:
 	Sons.interface("reussi")
 	if hud and hud.has_method("rebondir"):
 		hud.rebondir(_carte)
-
-
-func _toucher_carte(ev: InputEvent) -> void:
-	var appui: bool = (ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT) \
-		or (ev is InputEventScreenTouch and ev.pressed)
-	if not appui:
-		return
-	accept_event()
-	if courant().get("condition", {}).has("lu") and _parle > 0.0:
-		_lu = true
-		return
-	_parle = 0.0 if _parle > 0.0 else float(_conf().get("parole_s", 12))
 
 
 # ------------------------------------------------------------------ flèche : où aller
@@ -529,6 +575,7 @@ func _afficher(pause: bool) -> void:
 	var e := courant()
 	var panneau: bool = hud != null and hud._panneau != null
 	_carte.visible = not e.is_empty() and not panneau
+	_arreter.visible = _carte.visible
 	if _carte.visible:
 		_habiller()
 	if not _carte.visible:
@@ -536,13 +583,22 @@ func _afficher(pause: bool) -> void:
 		return
 	var av := avancement(e.get("condition", {}))
 	_progres.text = "" if av.is_empty() else "%d/%d" % av
-	_progres.visible = not av.is_empty()
+	var attente := murit(e.get("condition", {}))
+	var mots := str(e.get("objectif", ""))
+	if attente > 0.0:
+		mots = str(_conf().get("attente", "Le savoir mûrit…"))
+		_progres.text = "%d s" % ceili(attente)
+	if _objectif.text != mots:
+		_objectif.text = mots
+		_carte.reset_size()
+	_progres.visible = _progres.text != ""
 	var parle := _parle > 0.0
 	if _parole.visible != parle:
 		_parole.visible = parle
 		_carte.reset_size()
 	var ecran := _ecran()
 	_carte.position = Vector2(round((ecran.x - _carte.size.x) / 2.0), 3.0)
+	_arreter.position = _carte.position + Vector2(_carte.size.x - _arreter.size.x + 3.0, -2.0)
 	# la main du guide respire doucement pendant qu'il parle
 	_main.modulate.a = 0.75 + 0.25 * sin(_t * 4.0) if parle else 1.0
 	_placer_fleche(pause)

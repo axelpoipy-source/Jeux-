@@ -162,6 +162,10 @@ func _deroule() -> void:
 	for i in 3:
 		E.signaler("eclat_taille")
 	verifier(g.avancement(g.courant()["condition"]) == [3, 3], "avancement des objectifs du savoir : 3/3")
+	verifier(g.murit(g.courant()["condition"]) > 0.0, "objectifs faits, savoir qui mûrit : la carte montre l'attente")
+	g._afficher(false)
+	verifier(g._progres.text.ends_with(" s"), "  attente en secondes (« %s »)" % g._progres.text)
+	verifier(g._carte.mouse_filter == Control.MOUSE_FILTER_IGNORE, "la carte du guide laisse passer le doigt (on marche à travers)")
 	T.etats["taille_silex"]["temps_restant"] = 0.0
 	T._verifier("taille_silex")
 	_etape("biface", "objet")
@@ -217,6 +221,18 @@ func _deroule() -> void:
 	# joueur en avance : une partie neuve où le savoir est déjà commencé saute les premières étapes
 	g.demarrer()
 	verifier(_id() != "bienvenue" and _id() != "silex" and _id() != "idee", "un joueur en avance saute ce qu'il a déjà fait (en cours : %s)" % _id())
+
+	# croix de la carte : le guide s'arrête, la petite main le reprend à la même étape
+	p.hud.fermer_panneau()
+	g._process(0.1)
+	verifier(g._arreter.visible, "la carte porte une croix pour arrêter le guide")
+	var avant_arret: String = _id()
+	g.arreter()
+	g._process(0.1)
+	verifier(not g._carte.visible and g._relancer.visible, "guide arrêté : la carte disparaît, la petite main reste pour le reprendre")
+	g.relancer()
+	g._process(0.1)
+	verifier(g._carte.visible and not g._relancer.visible and _id() == avant_arret, "repris : même étape (%s)" % _id())
 
 	# éteint dans les Réglages : rien à l'écran
 	E.regler_option("guide", false)

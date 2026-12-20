@@ -1,12 +1,13 @@
 {
   "note": "Guide du début de partie, « la Main des Anciens » (demande d'Axel, 20/12 : un tuto qui explique petit à petit le fonctionnement du jeu et le but, et guide le joueur dans les premières technologies avec des objectifs et un guide). Il GUIDE, il n'oblige pas : rien n'est imposé, il s'éteint dans les Réglages (tuile « Guide »). Une carte en haut au centre montre l'objectif (icône, mots, n/q) ; à chaque nouvelle étape le guide parle (« explication », puis « pc » ou « tactile » selon l'appareil) ; une flèche d'ocre montre où aller (objet de la carte ou bouton). Les étapes s'enchaînent dans l'ordre ; une étape déjà faite est passée d'elle-même. Script : scripts/guide.gd. Avancement gardé dans la sauvegarde (Etat.guide).",
-  "note_conditions": "« condition » : {\"deplacement\": unités parcourues} | {\"possede\": {ressource: n}} | {\"evenement\": id} (déjà survenu dans la partie) | {\"savoir\": id, \"etat\": eclairee|en_apprentissage|maitrisee} (au moins cet état) | {\"membres\": n} | {\"besoin\": id, \"sous\"|\"dessus\": valeur} | {\"lu\": secondes} (le temps de lire, ou un toucher sur la carte). « cible » (facultative) : sans elle, la flèche se déduit de la condition (ressource manquante -> objet le plus proche qui la donne, ou recette ; savoir -> son coût puis l'arbre, puis ses objectifs). {\"ui\": bouton} | {\"eau\": true} | {\"aliment\": true} | {\"recette\": id}.",
+  "note_conditions": "« condition » : {\"deplacement\": unités parcourues} | {\"possede\": {ressource: n}} | {\"evenement\": id} (déjà survenu dans la partie) | {\"savoir\": id, \"etat\": eclairee|en_apprentissage|maitrisee} (au moins cet état) | {\"membres\": n} | {\"besoin\": id, \"sous\"|\"dessus\": valeur} | {\"lu\": secondes} (le temps de lire, ). « cible » (facultative) : sans elle, la flèche se déduit de la condition (ressource manquante -> objet le plus proche qui la donne, ou recette ; savoir -> son coût puis l'arbre, puis ses objectifs). {\"ui\": bouton} | {\"eau\": true} | {\"aliment\": true} | {\"recette\": id}.",
   "guide": {
     "nom": "La Main des Anciens",
     "icone": "ui/guide/main.png",
     "fleche": "ui/guide/fleche.png",
     "coche": "ui/guide/coche.png",
     "parole_s": 12,
+    "attente": "Le savoir mûrit, patience…",
     "largeur": 160,
     "etapes": [
       {
