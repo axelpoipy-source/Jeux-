@@ -21,7 +21,7 @@ Temps réel avec pause (barre d'espace) et trois vitesses (×1, ×2, ×4). La bo
 - Écrans plus larges que 16:9 : on montre plus de monde, sans déformer ni changer l'échelle entière.
 
 ### Temps
-- Une journée dure 4 minutes à ×1 ; une saison dure 6 journées ; une année, 4 saisons.
+- Une journée dure 6 minutes à ×1 ; une saison dure 12 journées ; une année, 4 saisons (jours et saisons ralentis à la demande d'Axel, 17/12 ; réglages : `data/population.json` tribu.duree_jour_s, `data/saisons.json` duree_jours).
 - Nuit : visibilité réduite, froid, danger accru hors de portée du feu.
 
 ## Ressources
@@ -33,7 +33,7 @@ Ressources de la préhistoire : silex, bois, branches, résine, nourriture (baie
 - **Départ** : un seul humain.
 - **Rencontres** : en exploration, un humain isolé ou un petit groupe peut être rencontré (placé par le seed). Il rejoint la tribu si les besoins du camp sont satisfaits ; sinon il repart.
 - **Naissances** : à partir de 2 adultes, si eau, nourriture et santé sont au vert pendant une saison.
-- **Âges de la vie** : enfant (ne travaille pas), adulte, ancien (travaille moins, accélère l'apprentissage). Espérance de vie de l'époque : environ 35 ans, avec forte variabilité ; un an de jeu fait vieillir d'un an.
+- **Âges de la vie** : enfant (ne travaille pas), adulte, ancien (travaille moins, accélère l'apprentissage). Espérance de vie de l'époque : environ 35 ans, avec forte variabilité ; une journée de jeu fait vieillir d'un an (choix d'Axel du 20/12 : environ 10 ans par heure de jeu, un enfant devient adulte en un peu plus d'une heure ; l'âge ne suit donc pas le calendrier des saisons, trop lent pour voir grandir une génération).
 - **Besoins**, débloqués par paliers :
   1. Eau potable et nourriture (dès le départ) ; alimentation variée (bonus de santé si au moins 2 sources différentes par jour).
   2. Santé (blessures de chasse, maladie, froid).
