@@ -1664,11 +1664,9 @@ var _icones_objets: Dictionary = {}
 ## Une recette vient d'être trouvée : elle est notée dans le livre, qui clignote à l'atelier.
 func _sur_recette(id: String) -> void:
 	_recettes_neuves[id] = true
-	# le livre s'ouvrira sur la double page de la nouvelle recette
-	var connues: Array = partie.recettes_visibles() if partie else []
-	for i in connues.size():
-		if connues[i]["id"] == id:
-			_double_livre = i / 2
+	# la dernière recette trouvée est en tête du livre (partie.recettes_visibles) : il s'ouvrira
+	# sur la première double page
+	_double_livre = 0
 
 
 ## Icône de ce qu'une recette donne : la ressource produite, ou l'objet qu'elle pose.
