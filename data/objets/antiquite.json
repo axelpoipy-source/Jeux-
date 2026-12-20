@@ -1620,7 +1620,19 @@
         "rayon_px": 56,
         "energie": 0.75,
         "scintillement": 0.18
-      }
+      },
+      "flammes": [
+        {
+          "type": "bouche",
+          "x": -5,
+          "y": -10
+        },
+        {
+          "type": "cheminee",
+          "x": 0,
+          "y": -35
+        }
+      ]
     },
     {
       "id": "scories_fondeur",
@@ -1935,7 +1947,14 @@
             "note": "Le calcaire cuit perd son gaz carbonique et devient chaux vive."
           }
         ]
-      }
+      },
+      "flammes": [
+        {
+          "type": "bouche",
+          "x": -2,
+          "y": -1
+        }
+      ]
     },
     {
       "id": "agora",
@@ -2032,7 +2051,14 @@
         "sante": 30,
         "eau": 20
       },
-      "evenement": "bain_pris"
+      "evenement": "bain_pris",
+      "flammes": [
+        {
+          "type": "bouche",
+          "x": -30,
+          "y": -12
+        }
+      ]
     },
     {
       "id": "moulin_eau",
@@ -2185,7 +2211,14 @@
             "note": "Soufflets hydrauliques : le fer coule liquide, deux fois plus de métal que le bas fourneau."
           }
         ]
-      }
+      },
+      "flammes": [
+        {
+          "type": "cheminee",
+          "x": -5,
+          "y": -46
+        }
+      ]
     }
   ]
 }

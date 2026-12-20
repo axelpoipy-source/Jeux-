@@ -1401,5 +1401,10 @@
       "rayon_px": 70
     }
   },
-  "note_variantes": "Terrains « variantes »: \"wang\" : sol PixelLab (outils/pixellab/sols_pixellab.py), 16 tuiles de Wang mêlées selon la graine (part_wang = part des sommets « variés ») pour qu'aucune tuile ne se répète en motif (demande d'Axel du 18/12). Sinon, texture périodique (outils/carte_tuiles.py)."
+  "note_variantes": "Terrains « variantes »: \"wang\" : sol PixelLab (outils/pixellab/sols_pixellab.py), 16 tuiles de Wang mêlées selon la graine (part_wang = part des sommets « variés ») pour qu'aucune tuile ne se répète en motif (demande d'Axel du 18/12). Sinon, texture périodique (outils/carte_tuiles.py).",
+  "translucide": {
+    "note": "Un grand élément (arbre, gros buisson) devant le personnage devient translucide : alpha (0 invisible, 1 opaque), largeur_min en unités du monde (les petits ne s'effacent pas). À 0,5, deux couronnes l'une sur l'autre cachaient encore le personnage en forêt (test du 20/12).",
+    "alpha": 0.25,
+    "largeur_min": 28
+  }
 }

@@ -88,5 +88,26 @@ static func cadences(decl: Dictionary) -> Dictionary:
 	return out
 
 
+## D'où vient chaque animation : {nom: [feuille, ligne]} (vues comprises, sous « nom_vue »), pour
+## retrouver ce qui a été calculé sur la feuille (suivi de la main, data/outils_en_main.json).
+static func sources(decl: Dictionary) -> Dictionary:
+	var out := {}
+	var anims: Dictionary = decl.get("animations", {})
+	for n in anims:
+		out[n] = [str(decl["feuille"]), int(anims[n]["ligne"])]
+	var dirs: Dictionary = decl.get("directions", {})
+	for v in dirs:
+		var d: Dictionary = dirs[v]
+		var f: String = str(d.get("feuille", decl["feuille"]))
+		var av: Dictionary = d.get("animations", {})
+		for n in av:
+			out["%s_%s" % [n, v]] = [f, int(av[n]["ligne"])]
+		var eq: Dictionary = d.get("equivalents", {})
+		for g in eq:
+			if not av.has(g) and av.has(eq[g]):
+				out["%s_%s" % [g, v]] = [f, int(av[eq[g]]["ligne"])]
+	return out
+
+
 static func taille(decl: Dictionary) -> Vector2:
 	return Vector2(decl["cadre"][0], decl["cadre"][1])

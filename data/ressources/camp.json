@@ -6,12 +6,24 @@
       "aliment": {
         "nourriture": 24
       },
-      "description": "Poisson fendu et fumé au-dessus d'un feu couvant : il se garde des semaines."
+      "description": "Poisson fendu et fumé au-dessus d'un feu couvant : il se garde des semaines.",
+      "au_sol": [
+        "props/atelier/icone/poisson_fume_0.png",
+        "props/atelier/icone/poisson_fume_1.png",
+        "props/atelier/icone/poisson_fume_2.png"
+      ],
+      "au_sol_petit": "props/atelier/icone/petit/poisson_fume.png"
     },
     "cuivre": {
       "nom": "cuivre",
       "icone": "ui/ressources/cuivre.png",
-      "description": "Galette de cuivre tirée de la malachite fondue : le premier métal."
+      "description": "Galette de cuivre tirée de la malachite fondue : le premier métal.",
+      "au_sol": [
+        "props/atelier/icone/cuivre_0.png",
+        "props/atelier/icone/cuivre_1.png",
+        "props/atelier/icone/cuivre_2.png"
+      ],
+      "au_sol_petit": "props/atelier/icone/petit/cuivre.png"
     }
   }
 }

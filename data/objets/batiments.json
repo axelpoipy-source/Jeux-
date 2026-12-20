@@ -257,16 +257,16 @@
       "plan": "jeu",
       "categorie": "feu_camp",
       "sprite": {
-        "feuille": "sprites/foyer_hutte.png",
+        "feuille": "sprites/feu/foyer_hutte.png",
         "cadre": [
           16,
           16
         ],
         "animations": {
-          "boucle": {
+          "statique": {
             "ligne": 0,
-            "frames": 3,
-            "fps": 6
+            "frames": 1,
+            "fps": 1
           }
         }
       },
@@ -282,7 +282,15 @@
         "rayon_px": 60,
         "energie": 0.8,
         "scintillement": 0.1
-      }
+      },
+      "sprite_devant": "sprites/feu/foyer_hutte_devant.png",
+      "flammes": [
+        {
+          "type": "veilleuse",
+          "x": 0,
+          "y": -3
+        }
+      ]
     },
     {
       "id": "etabli_taille",

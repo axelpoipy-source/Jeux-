@@ -1,5 +1,11 @@
 {
   "traces": {
+    "souche_calcinee": {
+      "sprite": "props/carte/souche_calcinee.png",
+      "sprite_carte": "props/carte/souche_calcinee.png",
+      "duree_s": 1500,
+      "fondu_s": 8
+    },
     "souche": {
       "sprite": "props/souche.png",
       "duree_s": 0,

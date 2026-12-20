@@ -33,6 +33,7 @@ var jour := 0
 var biome_ici := ""                # biome sous la caméra, tenu à jour par la météo : le temps qu'il fait en dépend
 var dernier_bilan: Dictionary = {}
 var climat_membres: Dictionary = {}   # id de membre -> {chaleur: n, froid: n}, tenu à jour par la partie
+var rechauffe_membres: Dictionary = {}   # id de membre -> {besoin, par_s, message} : un feu proche le réchauffe
 var climat_camp: Dictionary = {}
 ## Ce que les bâtiments du camp apportent (tenu à jour par scripts/camp.gd) : places, protection,
 ## conserve, bonus_etat_jour, eau_potable. Vide tant qu'aucun camp n'est posé.
@@ -62,6 +63,7 @@ func nouvelle_partie(g: int) -> void:
 	jour = 0
 	dernier_bilan = {}
 	climat_membres.clear()
+	rechauffe_membres.clear()
 	climat_camp = {}
 	camp_effets = {}
 	_ressenti.clear()
@@ -161,6 +163,7 @@ func _process(delta: float) -> void:
 	for m in membres.duplicate():
 		if _usure(m, delta) or _degats_climat(m, delta):
 			continue
+		_rechauffer(m, delta)
 		for b in Donnees.besoins:
 			var id: String = b["id"]
 			var vitesse: float = float(b["baisse_par_s"]) * _acceleration_climat(m, id)
@@ -264,7 +267,8 @@ func _acceleration_climat(m: Dictionary, besoin: String) -> float:
 		var cle := "%d:%s" % [int(m["id"]), type]
 		if e > 0 and not _ressenti.get(cle, false):
 			_ressenti[cle] = true
-			dire(c["message"] % m["nom"])
+			if _rappel_permis(cle, c):
+				dire(c["message"] % m["nom"])
 			signaler(c["evenement"])
 		elif e == 0:
 			_ressenti.erase(cle)
@@ -301,6 +305,42 @@ func climat_compose(biome: String, abri: Dictionary = {}) -> Dictionary:
 	return c
 
 
+## Près d'un feu, qui aurait froid sans lui se réchauffe : le feu retire le froid (abri) et rend peu
+## à peu le besoin qu'il nomme (la santé que le froid a mordue). Données : bloc « abri.rechauffe » des
+## feux (data/objets), carte.rechauffe_a.
+func _rechauffer(m: Dictionary, delta: float) -> void:
+	var r: Dictionary = rechauffe_membres.get(int(m["id"]), {})
+	var cle := "%d:rechauffe" % int(m["id"])
+	if r.is_empty():
+		_ressenti.erase(cle)
+		return
+	if not _ressenti.get(cle, false):
+		_ressenti[cle] = true
+		# un seul message pour toute la tribu autour du même feu
+		if not _ressenti.get("rechauffe_dit", false) and str(r.get("message", "")) != "":
+			dire(str(r["message"]))
+		_ressenti["rechauffe_dit"] = true
+		signaler("rechauffe")
+	var cible := str(r.get("besoin", "sante"))
+	var bc: Dictionary = Donnees.besoin(cible)
+	if bc.is_empty():
+		return
+	m["besoins"][cible] = clampf(float(m["besoins"].get(cible, 0.0)) + float(r.get("par_s", 0.0)) * delta, 0.0, float(bc["max"]))
+
+
+## Un même ressenti (chaleur, froid) ne se redit pas avant « rappel_s » secondes de jeu
+## (data/besoins.json, climat) : passer d'une ombre à l'autre ne doit pas répéter le message
+## (test en conditions réelles, 20/12 : « souffre de la chaleur » quatre fois en trente secondes).
+var _dernier_rappel: Dictionary = {}
+
+func _rappel_permis(cle: String, c: Dictionary) -> bool:
+	var dernier = _dernier_rappel.get(cle)
+	if dernier != null and temps_jeu - float(dernier) < float(c.get("rappel_s", 0.0)):
+		return false
+	_dernier_rappel[cle] = temps_jeu
+	return true
+
+
 ## Grand froid (ou grande chaleur) : au-delà de « degats.des_niveau » niveaux d'exposition, le
 ## besoin visé (la santé) s'use à chaque seconde (data/besoins.json, climat). Vrai si le membre en
 ## est mort.
@@ -317,7 +357,7 @@ func _degats_climat(m: Dictionary, delta: float) -> bool:
 			continue
 		if not _ressenti.get(cle, false):
 			_ressenti[cle] = true
-			if d.has("message"):
+			if d.has("message") and _rappel_permis(cle, d):
 				dire(str(d["message"]) % m["nom"])
 			signaler(str(d.get("evenement", "grand_froid")))
 		var cible := str(d.get("besoin", "sante"))
@@ -907,14 +947,72 @@ func outil_equipe_pour(action: String) -> String:
 	return ""
 
 
-## Ce que les outils équipés apportent à un geste, d'après leur bloc « outil.effets.<action> » :
+## L'outil tenu en main (premier emplacement), "" à mains nues. Demande d'Axel (20/12) : l'outil
+## qu'exige une action doit être EN MAIN, pas seulement à la ceinture.
+func en_main() -> String:
+	var ordre := emplacements()
+	if ordre.is_empty():
+		return ""
+	var id: String = equipement.get(ordre[0], "")
+	return id if id != "" and quantite(id) > 0 else ""
+
+
+func est_en_main(id: String) -> bool:
+	return id != "" and en_main() == id
+
+
+## L'outil en main s'il sert à ce geste, sinon "".
+func en_main_pour(action: String) -> String:
+	var id := en_main()
+	return id if id != "" and action in _gestes(id) else ""
+
+
+## Refus d'une action faute d'outil en main : où est l'outil (« ceinture » ou « sac ») dit quoi
+## faire (data/inventaire.json « message_outil_ceinture » / « message_outil_au_sac »).
+func outil_pas_en_main(ou: String) -> Dictionary:
+	essayer("echec:outil_au_sac")
+	var cle := "message_outil_ceinture" if ou == "ceinture" else "message_outil_au_sac"
+	return {"ok": false, "raison": Donnees.inventaire.get(cle, "Il faut prendre l'outil en main.")}
+
+
+## L'outil qu'il faut pour ce geste (ou cet outil précis) est-il prêt ? Le meneur doit le tenir en
+## main ; un villageois qui travaille seul peut le prendre à la ceinture.
+func outil_pret(action: String, id := "", meneur := true) -> bool:
+	if meneur:
+		return (id != "" and est_en_main(id)) or en_main_pour(action) != ""
+	return (id != "" and est_equipe(id)) or outil_equipe_pour(action) != ""
+
+
+## Un outil qui sert sans être tenu (panier porté au dos : bloc « outil.porte » = "ceinture").
+func _sert_porte(id: String) -> bool:
+	return str(Donnees.ressources.get(id, {}).get("outil", {}).get("porte", "")) == "ceinture"
+
+
+## Où est l'outil qu'il faudrait pour ce geste (ou cet outil précis) : "main", "ceinture" (équipé
+## mais pas en main), "sac", ou "" si on n'en a pas.
+func ou_est_outil(action: String, id := "") -> String:
+	if (id != "" and est_en_main(id)) or en_main_pour(action) != "":
+		return "main"
+	if (id != "" and est_equipe(id)) or outil_equipe_pour(action) != "":
+		return "ceinture"
+	if (id != "" and quantite(id) > 0) or possede_outil_pour(action):
+		return "sac"
+	return ""
+
+
+## Ce que les outils apportent à un geste, d'après leur bloc « outil.effets.<action> » :
 ## durée (facteur, le meilleur outil l'emporte), rendement (facteur sur la récolte, idem) et bonus
-## (ressources en plus, cumulées). Seuls les outils équipés comptent, jamais ceux du sac.
+## (ressources en plus, cumulées). Compte l'outil EN MAIN, plus ceux qui servent portés
+## (« outil.porte » = "ceinture", le panier) ; jamais ceux du sac ni un outil de travail pendu à
+## la ceinture (règle d'Axel du 20/12 : on se sert de ce qu'on a en main).
 func effet_outils(action: String) -> Dictionary:
 	var r := {"duree": 1.0, "rendement": 1.0, "bonus": {}}
+	var main := en_main()
 	for e in emplacements():
 		var id: String = equipement.get(e, "")
 		if id == "" or quantite(id) <= 0:
+			continue
+		if id != main and not _sert_porte(id):
 			continue
 		var ef: Dictionary = Donnees.ressources.get(id, {}).get("outil", {}).get("effets", {}).get(action, {})
 		if ef.is_empty():

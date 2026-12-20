@@ -72,6 +72,8 @@ func configurer(d: Dictionary, c: String, pos: Vector2, k: Node) -> void:
 		vie = float(def["duree_vie_s"]) * Technologies.modificateur(def.get("modificateur_duree", ""))
 	if def.has("lumiere"):
 		_creer_lumiere(def["lumiere"])
+	if (def.has("flammes") or def.has("sprite_devant")) and sprite:
+		_poser_flammes()
 	if def.has("aquatique") and sprite:
 		# poisson vu à travers l'eau : plus pâle, teinté de l'eau, sans ombre au sol
 		var teinte := Donnees.couleur("eau_2").lerp(Color.WHITE, 0.4)
@@ -102,7 +104,8 @@ func _maj_visible_si() -> void:
 ## Seuls les objets qui changent d'eux-mêmes (bêtes, feu qui s'éteint, plante qui repousse, grand
 ## élément qui peut cacher le personnage) sont traités à chaque image.
 func _revoir_traitement() -> void:
-	set_process(def.has("comportement") or def.has("aquatique") or vie > 0.0 or repousse_restante > 0.0 or (sprite != null and _largeur > 40.0))
+	set_process(def.has("comportement") or def.has("aquatique") or vie > 0.0 or repousse_restante > 0.0 or (sprite != null and _largeur > 40.0) \
+		or _brule > 0.0 or (_lumiere != null and _lueur > 0.0))
 
 
 func est_interactif() -> bool:
@@ -130,7 +133,11 @@ func rect_clic() -> Rect2:
 	return Rect2(position.x - t.x / 2 - 3, position.y - t.y - 3, t.x + 6, t.y + 6)
 
 
-func verifier() -> Dictionary:
+## meneur : le personnage que dirige le joueur, qui doit tenir l'outil EN MAIN (règle d'Axel du
+## 20/12) ; un villageois qui travaille seul se sert des outils équipés, main ou ceinture.
+func verifier(meneur := true) -> Dictionary:
+	if _brule > 0.0:
+		return {"ok": false, "raison": "L'arbre brûle : on ne peut pas s'en approcher."}
 	if epuise:
 		return {"ok": restes > 0, "raison": ""}
 	if def.get("action", "") == "batir":
@@ -138,7 +145,7 @@ func verifier() -> Dictionary:
 	if _camp().has("transformations"):
 		return _verifier_poste()
 	if def.has("minage"):
-		var vm := Minage.verifier(self)
+		var vm := Minage.verifier(self, meneur)
 		if not vm["ok"]:
 			return vm
 	var req: Dictionary = def.get("requiert", {})
@@ -146,17 +153,18 @@ func verifier() -> Dictionary:
 		return {"ok": false, "raison": req.get("message", "Impossible pour l'instant.")}
 	if req.has("technologie") and not (Technologies.etat(req["technologie"]) in req["etats"]):
 		return {"ok": false, "raison": req.get("message", "Impossible pour l'instant.")}
-	if req.has("outil") and not Etat.est_equipe(req["outil"]) and Etat.outil_equipe_pour(str(def.get("action", ""))) == "":
-		if Etat.possede({req["outil"]: 1}):
-			Etat.essayer("echec:outil_au_sac")
-			return {"ok": false, "raison": Donnees.inventaire.get("message_outil_au_sac", "L'outil est au sac.")}
+	# l'outil exigé doit être EN MAIN (règle d'Axel du 20/12), pas seulement à la ceinture
+	if req.has("outil") and not Etat.outil_pret(str(def.get("action", "")), str(req["outil"]), meneur):
+		var ou := Etat.ou_est_outil(str(def.get("action", "")), str(req["outil"]))
+		if ou != "":
+			return Etat.outil_pas_en_main(ou)
 		return {"ok": false, "raison": req.get("message_outil", "Il manque un outil.")}
 	var geste: String = def.get("action", "")
 	var go: Dictionary = Donnees.inventaire.get("gestes_outilles", {}).get(geste, {})
-	if not go.is_empty() and not def.has("minage") and Etat.outil_equipe_pour(geste) == "":
-		if Etat.possede_outil_pour(geste):
-			Etat.essayer("echec:outil_au_sac")
-			return {"ok": false, "raison": Donnees.inventaire.get("message_outil_au_sac", "L'outil est au sac.")}
+	if not go.is_empty() and not def.has("minage") and not Etat.outil_pret(geste, "", meneur):
+		var ou_g := Etat.ou_est_outil(geste)
+		if ou_g != "":
+			return Etat.outil_pas_en_main(ou_g)
 		return {"ok": false, "raison": go.get("message", "Il manque un outil.")}
 	var cout: Dictionary = def.get("cout", {})
 	if not Etat.possede(cout):
@@ -401,6 +409,12 @@ func _epuiser() -> void:
 
 
 func _process(delta: float) -> void:
+	if _lumiere != null and _lueur > 0.0:
+		# la lumière d'un feu vacille (data « lumiere.scintillement »)
+		_t_lueur += delta
+		_lumiere.energy = _energie * (1.0 + _lueur * (0.6 * sin(_t_lueur * 11.0 + index) + 0.4 * sin(_t_lueur * 6.7 + index * 0.5)))
+	if _brule > 0.0:
+		_bruler(delta)
 	if epuise and repousse_restante > 0.0:
 		repousse_restante -= delta
 		if repousse_restante <= 0.0:
@@ -421,6 +435,7 @@ func _process(delta: float) -> void:
 		if m.has("usure_feu"):
 			usure = lerpf(1.0, float(m["usure_feu"]), float(m["force"]))
 		vie -= delta * usure
+		_maj_flammes()
 		if vie <= 0.0:
 			var f: Dictionary = def.get("fin_de_vie", {})
 			if f.has("trace") and carte.traces:
@@ -438,9 +453,12 @@ func _process(delta: float) -> void:
 		var h: Node2D = carte.heros
 		if h == null or (sprite.modulate.a >= 1.0 and absf(h.position.x - position.x) > _largeur):
 			return      # personne derrière : rien à faire (la plupart des arbres, la plupart du temps)
+		# réglages : data/carte/generation.json « translucide » (test en conditions réelles, 20/12 :
+		# à 0,5 deux ou trois couronnes l'une sur l'autre cachaient encore tout le personnage)
+		var tr: Dictionary = Donnees.carte.get("translucide", {})
 		var cache := h != null and h.position.y < position.y - 2 and rect_clic().has_point(h.position - Vector2(0, 10)) \
-			and _largeur > 40.0
-		var a := 0.5 if cache else 1.0
+			and _largeur > float(tr.get("largeur_min", 40.0))
+		var a := float(tr.get("alpha", 0.5)) if cache else 1.0
 		sprite.modulate.a = move_toward(sprite.modulate.a, a, delta * 3.0)
 
 
@@ -841,7 +859,7 @@ func _nager(delta: float) -> void:
 
 
 # ------------------------------------------------------------------ outil requis
-## L'outil qu'il faudrait tenir pour agir sur cet objet quand rien d'utile n'est équipé, ou "" :
+## L'outil qu'il faudrait tenir pour agir sur cet objet quand rien d'utile n'est en main, ou "" :
 ## son icône s'affiche au-dessus de l'objet visé (le plus simple des outils qui conviennent).
 func outil_manquant() -> String:
 	if epuise or not est_interactif():
@@ -852,10 +870,10 @@ func outil_manquant() -> String:
 			return str(outils[-1]["ressource"])
 		return ""
 	var req: Dictionary = def.get("requiert", {})
-	if req.has("outil") and not Etat.est_equipe(req["outil"]) and Etat.outil_equipe_pour(str(def.get("action", ""))) == "":
+	if req.has("outil") and not Etat.est_en_main(req["outil"]) and Etat.en_main_pour(str(def.get("action", ""))) == "":
 		return str(req["outil"])
 	var go: Dictionary = Donnees.inventaire.get("gestes_outilles", {}).get(str(def.get("action", "")), {})
-	if not go.is_empty() and Etat.outil_equipe_pour(str(def.get("action", ""))) == "":
+	if not go.is_empty() and Etat.en_main_pour(str(def.get("action", ""))) == "":
 		return str(go.get("outil_montre", ""))
 	return ""
 
@@ -929,7 +947,227 @@ func _creer_lumiere(l: Dictionary) -> void:
 	_lumiere.color = Donnees.couleur(l["couleur"])
 	_lumiere.energy = float(l["energie"])
 	_lumiere.position = Vector2(0, -8)
+	_energie = _lumiere.energy
+	_lueur = float(l.get("scintillement", 0.0))
 	add_child(_lumiere)
+
+
+# ------------------------------------------------------------------ flammes (data/flammes.json)
+var _flammes: Array = []        # [{vive: sprite, faible: sprite ou null, sous: part de vie}]
+var _devant: AnimatedSprite2D = null
+var _vie_max := -1.0
+var _energie := 1.0
+var _lueur := 0.0
+var _t_lueur := 0.0
+var _brule := 0.0               # arbre frappé par la foudre : temps de feu restant
+var _incendie: Dictionary = {}
+
+
+static func sprite_flamme(type: String) -> AnimatedSprite2D:
+	var t: Dictionary = Donnees.flammes.get("types", {}).get(type, {})
+	if t.is_empty():
+		push_warning("Flamme inconnue : " + type)
+		return null
+	return FabriqueSprites.creer({"feuille": t["feuille"], "cadre": t["cadre"],
+		"animations": {"flammes": {"ligne": 0, "frames": int(t.get("frames", 1)), "fps": float(t.get("fps", 8))}}})
+
+
+func _ajouter_flamme(type: String, p: Vector2, faible: Dictionary = {}) -> void:
+	var s := sprite_flamme(type)
+	if s == null:
+		return
+	s.position = p
+	s.frame = _rng.randi_range(0, s.sprite_frames.get_frame_count("flammes") - 1)
+	add_child(s)
+	var f: AnimatedSprite2D = null
+	if not faible.is_empty():
+		f = sprite_flamme(str(faible.get("type", "")))
+		if f:
+			f.position = p
+			f.visible = false
+			f.frame = s.frame
+			add_child(f)
+	_flammes.append({"vive": s, "faible": f, "sous": float(faible.get("sous", 0.0))})
+	if _devant:
+		move_child(_devant, -1)     # les pierres du premier rang restent devant les flammes
+
+
+## Flammes déclarées par l'objet (« flammes » : type et pied de chaque flamme) et couche de devant
+## (« sprite_devant ») : le x suit le retournement de l'image.
+func _poser_flammes() -> void:
+	if def.has("sprite_devant"):
+		_devant = FabriqueSprites.creer({"feuille": def["sprite_devant"], "cadre": def["sprite"]["cadre"],
+			"animations": {"statique": {"ligne": 0, "frames": 1, "fps": 1}}})
+		_devant.flip_h = sprite.flip_h
+		add_child(_devant)
+	var sens := -1.0 if sprite.flip_h else 1.0
+	for fl in def.get("flammes", []):
+		_ajouter_flamme(str(fl["type"]), Vector2(float(fl.get("x", 0)) * sens, float(fl.get("y", 0))), fl.get("faible", {}))
+	_vie_max = vie
+
+
+## Un feu qui s'épuise baisse : sous la part de vie « sous », la flamme faible prend la place de la vive.
+func _maj_flammes() -> void:
+	if _vie_max <= 0.0:
+		return
+	var part := vie / _vie_max
+	for f in _flammes:
+		if f["faible"] != null:
+			var bas: bool = part < float(f["sous"])
+			f["vive"].visible = not bas
+			f["faible"].visible = bas
+
+
+## Abri qu'offre l'objet en ce moment (feu, grotte, hutte… ; un arbre en feu chauffe fort).
+func abri() -> Dictionary:
+	if _brule > 0.0:
+		return _incendie.get("abri", {})
+	if epuise:
+		return {}
+	return def.get("abri", {})
+
+
+func en_feu() -> bool:
+	return _brule > 0.0
+
+
+## La foudre embrase l'arbre (data/flammes.json « incendie_arbre ») : le feu est tiré de l'image de
+## l'arbre lui-même (scripts/incendie.gd : braise dans le bois et le feuillage, flammes qui montent
+## de son contour) et le gagne en plusieurs étapes ; lumière qui vacille, forte chaleur ; au bout,
+## souche calcinée et braises où prendre le feu.
+func embraser(conf: Dictionary) -> void:
+	if _brule > 0.0 or epuise or sprite == null:
+		return
+	_incendie = conf
+	_brule = float(conf.get("duree_s", 40.0))
+	self.selectionne = false
+	var u := _rect_dessine()
+	if conf.has("lumiere") and _lumiere == null:
+		_creer_lumiere(conf["lumiere"])
+		_lumiere.position = Vector2(0, round(u.get_center().y))
+	var img := _image_arbre()
+	if img:
+		var c := FabriqueSprites.taille(def["sprite"])
+		var marge := int(conf.get("marge", 24))
+		_feu_arbre = AnimatedSprite2D.new()
+		_feu_arbre.sprite_frames = SpriteFrames.new()
+		_feu_arbre.sprite_frames.remove_animation("default")
+		_feu_arbre.centered = false
+		_feu_arbre.offset = Vector2(-c.x / 2.0, -c.y - float(marge) / Donnees.ECHELLE_ART).round()
+		_feu_arbre.flip_h = sprite.flip_h
+		add_child(_feu_arbre)
+		var couleurs := {}
+		for nom in Incendie.TONS + ["nuit_1", "brun_1", "brun_2"]:
+			couleurs[nom] = Donnees.couleur(nom)
+		_constructeur = Incendie.new(self, float(conf.get("budget_ms", 3.0)))
+		_constructeur.construire(img, hash([Etat.graine, "incendie", cle, def.get("id", ""), position]), conf, couleurs, _etape_prete)
+	_revoir_traitement()
+
+
+var _feu_arbre: AnimatedSprite2D = null
+var _constructeur: Incendie = null
+
+
+## Image de l'arbre telle qu'elle est dessinée (résolution d'art, sans retournement).
+func _image_arbre() -> Image:
+	var t: Texture2D = sprite.sprite_frames.get_frame_texture(sprite.animation, sprite.frame)
+	if not (t is AtlasTexture) or t.atlas == null:
+		return null
+	var tout: Image = t.atlas.get_image()
+	if tout == null:
+		return null
+	var e := float(tout.get_width()) / float(t.atlas.get_width())
+	var r: Rect2 = t.region
+	var img := tout.get_region(Rect2i(roundi(r.position.x * e), roundi(r.position.y * e), roundi(r.size.x * e), roundi(r.size.y * e)))
+	img.convert(Image.FORMAT_RGBA8)
+	return img
+
+
+## Une étape du feu est prête : ses images deviennent une animation, jouée quand l'incendie y arrive.
+func _etape_prete(rang: int, images: Array) -> void:
+	if _feu_arbre == null or not is_instance_valid(_feu_arbre):
+		return
+	var nom := "etape_%d" % rang
+	var sf := _feu_arbre.sprite_frames
+	sf.add_animation(nom)
+	sf.set_animation_speed(nom, float(_incendie.get("fps", 10)))
+	for im: Image in images:
+		var tex := ImageTexture.create_from_image(im)
+		tex.set_size_override(Vector2i(im.get_width() / Donnees.ECHELLE_ART, im.get_height() / Donnees.ECHELLE_ART))
+		sf.add_frame(nom, tex)
+	_maj_etape()
+
+
+## Le feu gagne l'arbre : l'étape jouée suit la part de l'incendie écoulée (« debut_etapes »).
+func _maj_etape() -> void:
+	if _feu_arbre == null:
+		return
+	var part := 1.0 - _brule / float(_incendie.get("duree_s", 40.0))
+	var debuts: Array = _incendie.get("debut_etapes", [0.0])
+	var voulue := ""
+	for k in debuts.size():
+		if part >= float(debuts[k]) and _feu_arbre.sprite_frames.has_animation("etape_%d" % k):
+			voulue = "etape_%d" % k
+	if voulue != "" and _feu_arbre.animation != voulue:
+		var f := _feu_arbre.frame
+		_feu_arbre.play(voulue)
+		_feu_arbre.frame = f
+
+
+## Partie dessinée de l'image (sans le vide du cadre), en unités du monde depuis le pied.
+func _rect_dessine() -> Rect2:
+	var c := FabriqueSprites.taille(def["sprite"])
+	var r := Rect2(-c.x / 2.0, -c.y, c.x, c.y)
+	var t: Texture2D = sprite.sprite_frames.get_frame_texture(sprite.animation, sprite.frame)
+	var img := t.get_image() if t else null
+	if img:
+		var u := img.get_used_rect()
+		var e := float(t.get_height()) / float(img.get_height())
+		r = Rect2(-c.x / 2.0 + u.position.x * e, -c.y + u.position.y * e, u.size.x * e, u.size.y * e)
+	return r
+
+
+func _bruler(delta: float) -> void:
+	var m := Etat.meteo(carte.biome_a(position))
+	var usure := lerpf(1.0, float(m.get("usure_feu", 1.0)), float(m.get("force", 0.0)))
+	_brule -= delta * usure
+	if _brule > 0.0:
+		# le feuillage noircit à mesure que l'arbre se consume
+		var part := 1.0 - _brule / float(_incendie.get("duree_s", 40.0))
+		var sombre := Donnees.couleur("brun_2").lerp(Color.WHITE, 0.25)
+		sprite.modulate = Color.WHITE.lerp(sombre, part * float(_incendie.get("noircir", 0.0)))
+		_maj_etape()
+		return
+	_brule = 0.0
+	for f in _flammes:
+		for cle_f in ["vive", "faible"]:
+			if f[cle_f] != null:
+				f[cle_f].queue_free()
+	_flammes.clear()
+	if _constructeur:
+		_constructeur.abandon = true
+		_constructeur = null
+	if _feu_arbre:
+		_feu_arbre.queue_free()
+		_feu_arbre = null
+	if _lumiere and not def.has("lumiere"):
+		_lumiere.queue_free()
+		_lumiere = null
+	# l'arbre s'est consumé : souche calcinée, braises à son pied (où l'on peut prendre le feu)
+	epuise = true
+	visible = false
+	var ep: Dictionary = def.get("epuisement", {})
+	if ep.has("repousse_s"):
+		repousse_restante = float(ep["repousse_s"])
+	if _incendie.has("trace") and carte.traces:
+		carte.traces.ajouter(str(_incendie["trace"]), position.x, 0.0, position.y)
+	var braises := str(_incendie.get("braises", ""))
+	if braises != "" and carte.objet_place_proche(braises, position, 40.0) == null:
+		carte.placer_objet(braises, position + Vector2(0, 2))
+	if _incendie.has("message_fin"):
+		Etat.dire(str(_incendie["message_fin"]))
+	carte.noter_etat(self)
+	_revoir_traitement()
 
 
 func vers_dict() -> Dictionary:

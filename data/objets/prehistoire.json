@@ -1191,16 +1191,16 @@
       "nom": "foyer de feu",
       "plan": "jeu",
       "sprite": {
-        "feuille": "sprites/feu_camp.png",
+        "feuille": "sprites/feu/foyer_voyage.png",
         "cadre": [
           32,
           32
         ],
         "animations": {
-          "boucle": {
+          "statique": {
             "ligne": 0,
-            "frames": 3,
-            "fps": 6
+            "frames": 1,
+            "fps": 1
           }
         }
       },
@@ -1215,9 +1215,13 @@
       "prolongation_s": 60,
       "modificateur_duree": "feu_camp.duree_vie",
       "abri": {
-        "rayon_px": 48,
-        "froid_retire": 1,
-        "message": "Le feu réchauffe."
+        "rayon_px": 64,
+        "froid_retire": 3,
+        "rechauffe": {
+          "besoin": "sante",
+          "par_s": 0.5
+        },
+        "message": "Le feu réchauffe : on reprend des forces."
       },
       "fin_de_vie": {
         "trace": "cendres"
@@ -1227,7 +1231,19 @@
         "rayon_px": 110,
         "energie": 1.1,
         "scintillement": 0.12
-      }
+      },
+      "sprite_devant": "sprites/feu/foyer_voyage_devant.png",
+      "flammes": [
+        {
+          "type": "foyer",
+          "x": 0,
+          "y": -5,
+          "faible": {
+            "type": "foyer_faible",
+            "sous": 0.3
+          }
+        }
+      ]
     },
     {
       "id": "feu_tribu",
@@ -1235,16 +1251,16 @@
       "plan": "jeu",
       "categorie": "feu_camp",
       "sprite": {
-        "feuille": "sprites/feu_tribu.png",
+        "feuille": "sprites/feu/foyer_tribu.png",
         "cadre": [
           48,
           32
         ],
         "animations": {
-          "boucle": {
+          "statique": {
             "ligne": 0,
-            "frames": 3,
-            "fps": 6
+            "frames": 1,
+            "fps": 1
           }
         }
       },
@@ -1257,9 +1273,13 @@
       "evenement": "feu_tribu_attise",
       "camp": true,
       "abri": {
-        "rayon_px": 72,
-        "froid_retire": 1,
-        "message": "Le feu de la tribu réchauffe."
+        "rayon_px": 96,
+        "froid_retire": 4,
+        "rechauffe": {
+          "besoin": "sante",
+          "par_s": 0.8
+        },
+        "message": "Le grand feu de la tribu réchauffe : on reprend des forces."
       },
       "lumiere": {
         "couleur": "feu_2",
@@ -1267,7 +1287,15 @@
         "energie": 1.3,
         "scintillement": 0.12
       },
-      "note": "Grand foyer cerclé de pierres : il ne s'éteint pas et fixe le camp de la tribu. Tant qu'il n'est pas allumé, les membres recrutés suivent celui que le joueur dirige ; ensuite ils vivent autour de ce feu et les besoins se comptent par jour (data/population.json « tribu »)."
+      "note": "Grand foyer cerclé de pierres : il ne s'éteint pas et fixe le camp de la tribu. Tant qu'il n'est pas allumé, les membres recrutés suivent celui que le joueur dirige ; ensuite ils vivent autour de ce feu et les besoins se comptent par jour (data/population.json « tribu »).",
+      "sprite_devant": "sprites/feu/foyer_tribu_devant.png",
+      "flammes": [
+        {
+          "type": "brasier",
+          "x": 0,
+          "y": -6
+        }
+      ]
     },
     {
       "id": "etranger",

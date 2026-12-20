@@ -1,7 +1,7 @@
 extends Node
 ## Sons et musique (autoload « Sons »). Tout est décrit dans data/sons.json : sons ponctuels,
 ## gestes, pas, événements, boucles d'ambiance, cris d'animaux et musique ; les fichiers sont
-## fabriqués par outils/sons.py (synthèse maison, sans enregistrement extérieur).
+## enregistrements CC0 choisis par Axel (assets/audio/SOURCES.md), adoucis par outils/sons_cc0/traiter.py.
 ## Deux bus, « Musique » et « Bruits », réglés par les curseurs du panneau Réglages
 ## (data/reglages.json, Etat.volume()). La variation (choix du fichier, hauteur, moments des cris
 ## et de la musique) passe par un RNG à graine fixe : rien n'est tiré par randf() nu.
@@ -27,15 +27,20 @@ var _sondage := 0.0                   # prochaine mesure de l'eau et des feux au
 var _mesures: Dictionary = {}         # id d'ambiance -> niveau voulu (0..1)
 var _baisse := 0.0                    # temps restant où la musique se fait discrète (gros bruit)
 var _baisse_db := 0.0                 # baisse actuelle de la musique, lissée
+var _web := OS.has_feature("web")
 
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_rng.seed = hash("sons")
 	donnees = _lire("res://data/sons.json")
+	# Les bus sont déclarés dans default_bus_layout.tres (chargé au démarrage). Filet de secours :
+	# on agrandit la liste par bus_count, pas par add_bus() : sur navigateur (Godot 4.4, lecture
+	# par « samples »), add_bus() replace le bus au mauvais rang et les envois forment une boucle
+	# sans sortie, donc aucun son n'est entendu.
 	for nom in ["Musique", "Bruits"]:
 		if AudioServer.get_bus_index(nom) < 0:
-			AudioServer.add_bus()
+			AudioServer.bus_count += 1
 			var i := AudioServer.bus_count - 1
 			AudioServer.set_bus_name(i, nom)
 			AudioServer.set_bus_send(i, "Master")
@@ -258,7 +263,9 @@ func _process(delta: float) -> void:
 		if a["niveau"] > 0.005:
 			j.volume_db = float(a["def"].get("volume_db", 0.0)) + linear_to_db(a["niveau"])
 			if not j.playing and j.stream:
-				j.play(_rng.randf() * j.stream.get_length())
+				# sur navigateur, une boucle reprend au point de départ donné à play() : partir
+				# d'ailleurs que du début la réduirait à sa dernière seconde, rejouée sans fin
+				j.play(0.0 if _web else _rng.randf() * j.stream.get_length())
 		elif j.playing:
 			j.stop()
 	if en_jeu and not get_tree().paused:

@@ -1,623 +1,1001 @@
 {
- "_doc": "Généré par outils/donnees_cueillette.py : ne pas éditer à la main.",
- "ressources": {
-  "mure": {
-   "nom": "mûres",
-   "famille": "baies",
-   "aliment": {
-    "nourriture": 12
-   },
-   "description": "Mûres de la ronce, juteuses à la fin de l'été.",
-   "icone": "ui/ressources/mure.png"
-  },
-  "framboise": {
-   "nom": "framboises",
-   "famille": "baies",
-   "aliment": {
-    "nourriture": 11,
-    "eau": 2
-   },
-   "description": "Framboises des lisières, fragiles : à manger vite.",
-   "icone": "ui/ressources/framboise.png"
-  },
-  "myrtille": {
-   "nom": "myrtilles",
-   "famille": "baies",
-   "aliment": {
-    "nourriture": 11,
-    "sante": 1
-   },
-   "description": "Myrtilles des sous-bois et des landes.",
-   "icone": "ui/ressources/myrtille.png"
-  },
-  "baie_sureau": {
-   "nom": "baies de sureau",
-   "famille": "baies",
-   "aliment": {
-    "nourriture": 7
-   },
-   "description": "À ne manger que bien noires, et sans excès : vertes, elles rendent malade.",
-   "icone": "ui/ressources/baie_sureau.png"
-  },
-  "groseille": {
-   "nom": "groseilles",
-   "famille": "baies",
-   "aliment": {
-    "nourriture": 9,
-    "sante": 2
-   },
-   "description": "Groseilles acides, riches en vitamine C.",
-   "icone": "ui/ressources/groseille.png"
-  },
-  "cynorrhodon": {
-   "nom": "cynorrhodons",
-   "famille": "baies",
-   "aliment": {
-    "nourriture": 8,
-    "sante": 4
-   },
-   "description": "Fruits de l'églantier : restent sur la branche en hiver, très riches en vitamine C.",
-   "icone": "ui/ressources/cynorrhodon.png",
-   "perissable": false
-  },
-  "baie_genievre": {
-   "nom": "baies de genièvre",
-   "famille": "baies",
-   "aliment": {
-    "nourriture": 4,
-    "sante": 2
-   },
-   "description": "Petites baies amères et parfumées, cueillies même en hiver.",
-   "icone": "ui/ressources/baie_genievre.png",
-   "perissable": false
-  },
-  "arbouse": {
-   "nom": "arbouses",
-   "famille": "baies",
-   "aliment": {
-    "nourriture": 13
-   },
-   "description": "Arbouses rouges et farineuses, mûres en plein automne.",
-   "icone": "ui/ressources/arbouse.png"
-  },
-  "cassis": {
-   "nom": "cassis",
-   "famille": "baies",
-   "aliment": {
-    "nourriture": 9,
-    "sante": 3
-   },
-   "description": "Baies noires du cassissier, au goût fort, très vitaminées.",
-   "icone": "ui/ressources/cassis.png"
-  },
-  "airelle": {
-   "nom": "airelles",
-   "famille": "baies",
-   "aliment": {
-    "nourriture": 9,
-    "sante": 2
-   },
-   "description": "Airelles rouges des landes froides : se gardent longtemps.",
-   "icone": "ui/ressources/airelle.png",
-   "perissable": false
-  },
-  "camarine": {
-   "nom": "camarines",
-   "famille": "baies",
-   "aliment": {
-    "nourriture": 7,
-    "eau": 4
-   },
-   "description": "Baies noires de la toundra, pleines de jus : désaltèrent.",
-   "icone": "ui/ressources/camarine.png"
-  },
-  "canneberge": {
-   "nom": "canneberges",
-   "famille": "baies",
-   "aliment": {
-    "nourriture": 8,
-    "sante": 3
-   },
-   "description": "Baies rouges des tourbières : acides, elles se gardent tout l'hiver.",
-   "icone": "ui/ressources/canneberge.png",
-   "perissable": false
-  },
-  "plaquebiere": {
-   "nom": "plaquebières",
-   "famille": "baies",
-   "aliment": {
-    "nourriture": 12,
-    "sante": 3
-   },
-   "description": "Baies dorées des marais du nord, recherchées pour leur goût.",
-   "icone": "ui/ressources/plaquebiere.png"
-  },
-  "argouse": {
-   "nom": "argouses",
-   "famille": "baies",
-   "aliment": {
-    "nourriture": 8,
-    "sante": 5
-   },
-   "description": "Baies orange de l'argousier : les plus riches en vitamine C.",
-   "icone": "ui/ressources/argouse.png",
-   "perissable": false
-  },
-  "fraise_des_bois": {
-   "nom": "fraises des bois",
-   "famille": "baies",
-   "aliment": {
-    "nourriture": 7,
-    "sante": 1
-   },
-   "description": "Minuscules fraises des clairières, les premières baies de l'année.",
-   "icone": "ui/ressources/fraise_des_bois.png"
-  },
-  "prunelle": {
-   "nom": "prunelles",
-   "famille": "baies",
-   "aliment": {
-    "nourriture": 7
-   },
-   "description": "Âpres : meilleures après les premières gelées.",
-   "icone": "ui/ressources/prunelle.png",
-   "perissable": false
-  },
-  "cenelle": {
-   "nom": "cenelles",
-   "famille": "baies",
-   "aliment": {
-    "nourriture": 7
-   },
-   "description": "Fruits farineux de l'aubépine, une ressource de fin d'automne.",
-   "icone": "ui/ressources/cenelle.png"
-  },
-  "cornouille": {
-   "nom": "cornouilles",
-   "famille": "baies",
-   "aliment": {
-    "nourriture": 11,
-    "sante": 2
-   },
-   "description": "Petites olives rouges du cornouiller, acidulées.",
-   "icone": "ui/ressources/cornouille.png"
-  },
-  "raisin_sauvage": {
-   "nom": "raisin sauvage",
-   "famille": "baies",
-   "aliment": {
-    "nourriture": 12,
-    "eau": 3
-   },
-   "description": "Grappes de la vigne sauvage qui grimpe aux arbres des rives.",
-   "icone": "ui/ressources/raisin_sauvage.png"
-  },
-  "baie_grewia": {
-   "nom": "baies de grewia",
-   "famille": "baies",
-   "aliment": {
-    "nourriture": 10
-   },
-   "description": "Baies sucrées des buissons de savane.",
-   "icone": "ui/ressources/baie_grewia.png"
-  },
-  "baie_salvadora": {
-   "nom": "baies d'arbre-brosse",
-   "famille": "baies",
-   "aliment": {
-    "nourriture": 7,
-    "eau": 3
-   },
-   "description": "Baies piquantes de l'arbre-brosse, dont on mâche aussi les rameaux.",
-   "icone": "ui/ressources/baie_salvadora.png"
-  },
-  "pomme": {
-   "nom": "pommes sauvages",
-   "famille": "fruits",
-   "aliment": {
-    "nourriture": 13,
-    "eau": 3
-   },
-   "description": "Petites pommes acides, qui se gardent un peu.",
-   "icone": "ui/ressources/pomme.png"
-  },
-  "poire": {
-   "nom": "poires sauvages",
-   "famille": "fruits",
-   "aliment": {
-    "nourriture": 13,
-    "eau": 3
-   },
-   "description": "Poires dures et âpres, plus douces une fois blettes.",
-   "icone": "ui/ressources/poire.png"
-  },
-  "merise": {
-   "nom": "merises",
-   "famille": "fruits",
-   "aliment": {
-    "nourriture": 10,
-    "eau": 2
-   },
-   "description": "Cerises sauvages du merisier, au tout début de l'été.",
-   "icone": "ui/ressources/merise.png"
-  },
-  "prune": {
-   "nom": "prunes sauvages",
-   "famille": "fruits",
-   "aliment": {
-    "nourriture": 12,
-    "eau": 2
-   },
-   "description": "Prunes sauvages sucrées de fin d'été.",
-   "icone": "ui/ressources/prune.png"
-  },
-  "figue": {
-   "nom": "figues",
-   "famille": "fruits",
-   "aliment": {
-    "nourriture": 16
-   },
-   "description": "Figues très sucrées : séchées, elles se gardent.",
-   "icone": "ui/ressources/figue.png"
-  },
-  "olive": {
-   "nom": "olives sauvages",
-   "famille": "fruits",
-   "aliment": {
-    "nourriture": 5
-   },
-   "description": "Amères crues : nourrissent peu tant qu'on ne sait pas les préparer.",
-   "icone": "ui/ressources/olive.png",
-   "perissable": false
-  },
-  "fruit_marula": {
-   "nom": "fruits du marula",
-   "famille": "fruits",
-   "aliment": {
-    "nourriture": 12,
-    "eau": 5
-   },
-   "description": "Fruits jaunes du marula, juteux et parfumés : un festin pour bêtes et humains.",
-   "icone": "ui/ressources/fruit_marula.png"
-  },
-  "jujube": {
-   "nom": "jujubes",
-   "famille": "fruits",
-   "aliment": {
-    "nourriture": 12
-   },
-   "description": "Petits fruits du jujubier, qui sèchent sur l'arbre.",
-   "icone": "ui/ressources/jujube.png",
-   "perissable": false
-  },
-  "datte": {
-   "nom": "dattes",
-   "famille": "fruits",
-   "aliment": {
-    "nourriture": 20
-   },
-   "description": "Dattes du palmier : très nourrissantes et presque impérissables.",
-   "icone": "ui/ressources/datte.png",
-   "perissable": false
-  },
-  "sorbe": {
-   "nom": "sorbes",
-   "famille": "fruits",
-   "aliment": {
-    "nourriture": 7,
-    "sante": 3
-   },
-   "description": "Baies rouges du sorbier, amères crues, riches en vitamines.",
-   "icone": "ui/ressources/sorbe.png",
-   "perissable": false
-  },
-  "noix_commune": {
-   "nom": "noix",
-   "famille": "noix",
-   "aliment": {
-    "nourriture": 22
-   },
-   "description": "Noix du noyer : grasses, nourrissantes, elles se gardent tout l'hiver.",
-   "icone": "ui/ressources/noix_commune.png",
-   "perissable": false
-  },
-  "chataigne": {
-   "nom": "châtaignes",
-   "famille": "noix",
-   "aliment": {
-    "nourriture": 24
-   },
-   "description": "Châtaignes riches en amidon, ramassées à l'automne.",
-   "icone": "ui/ressources/chataigne.png",
-   "perissable": false
-  },
-  "noisette": {
-   "nom": "noisettes",
-   "famille": "noix",
-   "aliment": {
-    "nourriture": 20
-   },
-   "description": "Noisettes, la grande réserve d'hiver des chasseurs-cueilleurs.",
-   "icone": "ui/ressources/noisette.png",
-   "perissable": false
-  },
-  "pistache": {
-   "nom": "pistaches sauvages",
-   "famille": "noix",
-   "aliment": {
-    "nourriture": 20
-   },
-   "description": "Petites pistaches de l'Atlas, grasses : on en mange depuis des centaines de milliers d'années.",
-   "icone": "ui/ressources/pistache.png",
-   "perissable": false
-  },
-  "engrain_sauvage": {
-   "nom": "engrain sauvage",
-   "famille": "cereales",
-   "aliment": {
-    "nourriture": 7
-   },
-   "description": "Petits épis cassants : les grains tombent au moindre choc.",
-   "icone": "ui/ressources/engrain_sauvage.png"
-  },
-  "orge_sauvage": {
-   "nom": "orge sauvage",
-   "famille": "cereales",
-   "aliment": {
-    "nourriture": 7
-   },
-   "description": "Orge à deux rangs des steppes, aux longues barbes.",
-   "icone": "ui/ressources/orge_sauvage.png"
-  },
-  "avoine_sauvage": {
-   "nom": "avoine sauvage",
-   "famille": "cereales",
-   "aliment": {
-    "nourriture": 6
-   },
-   "description": "Grains d'avoine sauvage, petits mais nombreux.",
-   "icone": "ui/ressources/avoine_sauvage.png"
-  },
-  "seigle_sauvage": {
-   "nom": "seigle sauvage",
-   "famille": "cereales",
-   "aliment": {
-    "nourriture": 6
-   },
-   "description": "Seigle des pentes, qui pousse là où le blé ne vient pas.",
-   "icone": "ui/ressources/seigle_sauvage.png"
-  },
-  "sorgho_sauvage": {
-   "nom": "sorgho sauvage",
-   "famille": "cereales",
-   "aliment": {
-    "nourriture": 8
-   },
-   "description": "Grandes panicules de sorgho de la savane.",
-   "icone": "ui/ressources/sorgho_sauvage.png"
-  },
-  "riz_sauvage": {
-   "nom": "riz sauvage",
-   "famille": "cereales",
-   "aliment": {
-    "nourriture": 8
-   },
-   "description": "Riz des marais, récolté en secouant les tiges.",
-   "icone": "ui/ressources/riz_sauvage.png"
-  },
-  "ble_amidonnier": {
-   "nom": "blé amidonnier",
-   "famille": "cereales",
-   "aliment": {
-    "nourriture": 12
-   },
-   "description": "Blé cultivé : ses épis ne se cassent plus, ses grains sont plus gros. Il ne pousse qu'aux champs.",
-   "icone": "ui/ressources/ble_amidonnier.png",
-   "perissable": false
-  },
-  "orge": {
-   "nom": "orge cultivée",
-   "famille": "cereales",
-   "aliment": {
-    "nourriture": 11
-   },
-   "description": "Orge semée au champ, plus robuste que le blé.",
-   "icone": "ui/ressources/orge.png",
-   "perissable": false
-  },
-  "lentille_sauvage": {
-   "nom": "lentilles sauvages",
-   "famille": "legumineuses",
-   "aliment": {
-    "nourriture": 9
-   },
-   "description": "Minuscules lentilles des pentes pierreuses.",
-   "icone": "ui/ressources/lentille_sauvage.png",
-   "perissable": false
-  },
-  "pois_sauvage": {
-   "nom": "pois sauvages",
-   "famille": "legumineuses",
-   "aliment": {
-    "nourriture": 9
-   },
-   "description": "Pois des prairies, aux gousses qui éclatent au soleil.",
-   "icone": "ui/ressources/pois_sauvage.png",
-   "perissable": false
-  },
-  "pois_chiche_sauvage": {
-   "nom": "pois chiches sauvages",
-   "famille": "legumineuses",
-   "aliment": {
-    "nourriture": 9
-   },
-   "description": "Pois chiches des collines, rares et précieux.",
-   "icone": "ui/ressources/pois_chiche_sauvage.png",
-   "perissable": false
-  },
-  "vesce": {
-   "nom": "vesce",
-   "famille": "legumineuses",
-   "aliment": {
-    "nourriture": 5
-   },
-   "description": "Graines amères : mieux vaut ne pas en abuser.",
-   "icone": "ui/ressources/vesce.png",
-   "perissable": false
-  },
-  "lentille": {
-   "nom": "lentilles",
-   "famille": "legumineuses",
-   "aliment": {
-    "nourriture": 15
-   },
-   "description": "Lentilles cultivées, riches en protéines : elles complètent le grain.",
-   "icone": "ui/ressources/lentille.png",
-   "perissable": false
-  },
-  "pois": {
-   "nom": "pois",
-   "famille": "legumineuses",
-   "aliment": {
-    "nourriture": 14
-   },
-   "description": "Pois cultivés, dont les gousses ne s'ouvrent plus seules.",
-   "icone": "ui/ressources/pois.png",
-   "perissable": false
-  },
-  "carotte_sauvage": {
-   "nom": "carottes sauvages",
-   "famille": "legumes",
-   "aliment": {
-    "nourriture": 6,
-    "sante": 1
-   },
-   "description": "Racines blanches et fines de la carotte sauvage.",
-   "icone": "ui/ressources/carotte_sauvage.png"
-  },
-  "ail_des_ours": {
-   "nom": "ail des ours",
-   "famille": "legumes",
-   "aliment": {
-    "nourriture": 4,
-    "sante": 3
-   },
-   "description": "Feuilles du printemps des sous-bois, au fort goût d'ail.",
-   "icone": "ui/ressources/ail_des_ours.png"
-  },
-  "oignon_sauvage": {
-   "nom": "oignons sauvages",
-   "famille": "legumes",
-   "aliment": {
-    "nourriture": 5,
-    "sante": 2
-   },
-   "description": "Petits bulbes piquants des pentes sèches.",
-   "icone": "ui/ressources/oignon_sauvage.png"
-  },
-  "asperge_sauvage": {
-   "nom": "asperges sauvages",
-   "famille": "legumes",
-   "aliment": {
-    "nourriture": 4,
-    "sante": 2
-   },
-   "description": "Jeunes pousses amères du printemps.",
-   "icone": "ui/ressources/asperge_sauvage.png"
-  },
-  "ortie": {
-   "nom": "orties",
-   "famille": "legumes",
-   "aliment": {
-    "nourriture": 5,
-    "sante": 2
-   },
-   "description": "Jeunes feuilles nourrissantes ; les tiges donnent aussi des fibres.",
-   "icone": "ui/ressources/ortie.png"
-  },
-  "chou_sauvage": {
-   "nom": "chou sauvage",
-   "famille": "legumes",
-   "aliment": {
-    "nourriture": 6,
-    "sante": 2
-   },
-   "description": "Chou des falaises du bord de mer, ancêtre de tous les choux.",
-   "icone": "ui/ressources/chou_sauvage.png"
-  },
-  "bette_maritime": {
-   "nom": "bette maritime",
-   "famille": "legumes",
-   "aliment": {
-    "nourriture": 6,
-    "sante": 1
-   },
-   "description": "Feuilles charnues et salées des plages.",
-   "icone": "ui/ressources/bette_maritime.png"
-  },
-  "racine_massette": {
-   "nom": "rhizomes de massette",
-   "famille": "legumes",
-   "aliment": {
-    "nourriture": 10
-   },
-   "description": "Rhizomes pleins d'amidon, à déterrer dans la vase toute l'année.",
-   "icone": "ui/ressources/racine_massette.png"
-  },
-  "macre": {
-   "nom": "châtaignes d'eau",
-   "famille": "legumes",
-   "aliment": {
-    "nourriture": 14
-   },
-   "description": "Fruits cornus de la macre, qui flotte sur les eaux calmes.",
-   "icone": "ui/ressources/macre.png",
-   "perissable": false
-  },
-  "igname_sauvage": {
-   "nom": "ignames sauvages",
-   "famille": "legumes",
-   "aliment": {
-    "nourriture": 16
-   },
-   "description": "Gros tubercules à déterrer en saison sèche.",
-   "icone": "ui/ressources/igname_sauvage.png"
-  },
-  "melon_tsamma": {
-   "nom": "melons tsamma",
-   "famille": "legumes",
-   "aliment": {
-    "nourriture": 5,
-    "eau": 15
-   },
-   "description": "Melons sauvages du désert : presque que de l'eau, une réserve qui sauve la vie.",
-   "icone": "ui/ressources/melon_tsamma.png"
-  },
-  "oxyrie": {
-   "nom": "oxyrie",
-   "famille": "legumes",
-   "aliment": {
-    "nourriture": 3,
-    "sante": 3
-   },
-   "description": "Oseille des montagnes et de la toundra, acide et vitaminée.",
-   "icone": "ui/ressources/oxyrie.png"
-  },
-  "legumineuses": {
-   "nom": "légumineuses",
-   "aliment": {
-    "nourriture": 8
-   },
-   "description": "Lentilles, pois, pois chiches, vesce.",
-   "icone": "ui/ressources/legumineuses.png"
-  },
-  "legumes": {
-   "nom": "légumes sauvages",
-   "aliment": {
-    "nourriture": 8
-   },
-   "description": "Racines, bulbes, feuilles et tubercules.",
-   "icone": "ui/ressources/legumes.png"
+  "_doc": "Généré par outils/donnees_cueillette.py : ne pas éditer à la main.",
+  "ressources": {
+    "mure": {
+      "nom": "mûres",
+      "famille": "baies",
+      "aliment": {
+        "nourriture": 12
+      },
+      "description": "Mûres de la ronce, juteuses à la fin de l'été.",
+      "icone": "ui/ressources/mure.png",
+      "au_sol": [
+        "props/atelier/icone/mure_0.png",
+        "props/atelier/icone/mure_1.png",
+        "props/atelier/icone/mure_2.png"
+      ],
+      "au_sol_petit": "props/atelier/icone/petit/mure.png"
+    },
+    "framboise": {
+      "nom": "framboises",
+      "famille": "baies",
+      "aliment": {
+        "nourriture": 11,
+        "eau": 2
+      },
+      "description": "Framboises des lisières, fragiles : à manger vite.",
+      "icone": "ui/ressources/framboise.png",
+      "au_sol": [
+        "props/atelier/icone/framboise_0.png",
+        "props/atelier/icone/framboise_1.png",
+        "props/atelier/icone/framboise_2.png"
+      ],
+      "au_sol_petit": "props/atelier/icone/petit/framboise.png"
+    },
+    "myrtille": {
+      "nom": "myrtilles",
+      "famille": "baies",
+      "aliment": {
+        "nourriture": 11,
+        "sante": 1
+      },
+      "description": "Myrtilles des sous-bois et des landes.",
+      "icone": "ui/ressources/myrtille.png",
+      "au_sol": [
+        "props/atelier/icone/myrtille_0.png",
+        "props/atelier/icone/myrtille_1.png",
+        "props/atelier/icone/myrtille_2.png"
+      ],
+      "au_sol_petit": "props/atelier/icone/petit/myrtille.png"
+    },
+    "baie_sureau": {
+      "nom": "baies de sureau",
+      "famille": "baies",
+      "aliment": {
+        "nourriture": 7
+      },
+      "description": "À ne manger que bien noires, et sans excès : vertes, elles rendent malade.",
+      "icone": "ui/ressources/baie_sureau.png",
+      "au_sol": [
+        "props/atelier/icone/baie_sureau_0.png",
+        "props/atelier/icone/baie_sureau_1.png",
+        "props/atelier/icone/baie_sureau_2.png"
+      ],
+      "au_sol_petit": "props/atelier/icone/petit/baie_sureau.png"
+    },
+    "groseille": {
+      "nom": "groseilles",
+      "famille": "baies",
+      "aliment": {
+        "nourriture": 9,
+        "sante": 2
+      },
+      "description": "Groseilles acides, riches en vitamine C.",
+      "icone": "ui/ressources/groseille.png",
+      "au_sol": [
+        "props/atelier/icone/groseille_0.png",
+        "props/atelier/icone/groseille_1.png",
+        "props/atelier/icone/groseille_2.png"
+      ],
+      "au_sol_petit": "props/atelier/icone/petit/groseille.png"
+    },
+    "cynorrhodon": {
+      "nom": "cynorrhodons",
+      "famille": "baies",
+      "aliment": {
+        "nourriture": 8,
+        "sante": 4
+      },
+      "description": "Fruits de l'églantier : restent sur la branche en hiver, très riches en vitamine C.",
+      "icone": "ui/ressources/cynorrhodon.png",
+      "perissable": false,
+      "au_sol": [
+        "props/atelier/icone/cynorrhodon_0.png",
+        "props/atelier/icone/cynorrhodon_1.png",
+        "props/atelier/icone/cynorrhodon_2.png"
+      ],
+      "au_sol_petit": "props/atelier/icone/petit/cynorrhodon.png"
+    },
+    "baie_genievre": {
+      "nom": "baies de genièvre",
+      "famille": "baies",
+      "aliment": {
+        "nourriture": 4,
+        "sante": 2
+      },
+      "description": "Petites baies amères et parfumées, cueillies même en hiver.",
+      "icone": "ui/ressources/baie_genievre.png",
+      "perissable": false,
+      "au_sol": [
+        "props/atelier/icone/baie_genievre_0.png",
+        "props/atelier/icone/baie_genievre_1.png",
+        "props/atelier/icone/baie_genievre_2.png"
+      ],
+      "au_sol_petit": "props/atelier/icone/petit/baie_genievre.png"
+    },
+    "arbouse": {
+      "nom": "arbouses",
+      "famille": "baies",
+      "aliment": {
+        "nourriture": 13
+      },
+      "description": "Arbouses rouges et farineuses, mûres en plein automne.",
+      "icone": "ui/ressources/arbouse.png",
+      "au_sol": [
+        "props/atelier/icone/arbouse_0.png",
+        "props/atelier/icone/arbouse_1.png",
+        "props/atelier/icone/arbouse_2.png"
+      ],
+      "au_sol_petit": "props/atelier/icone/petit/arbouse.png"
+    },
+    "cassis": {
+      "nom": "cassis",
+      "famille": "baies",
+      "aliment": {
+        "nourriture": 9,
+        "sante": 3
+      },
+      "description": "Baies noires du cassissier, au goût fort, très vitaminées.",
+      "icone": "ui/ressources/cassis.png",
+      "au_sol": [
+        "props/atelier/icone/cassis_0.png",
+        "props/atelier/icone/cassis_1.png",
+        "props/atelier/icone/cassis_2.png"
+      ],
+      "au_sol_petit": "props/atelier/icone/petit/cassis.png"
+    },
+    "airelle": {
+      "nom": "airelles",
+      "famille": "baies",
+      "aliment": {
+        "nourriture": 9,
+        "sante": 2
+      },
+      "description": "Airelles rouges des landes froides : se gardent longtemps.",
+      "icone": "ui/ressources/airelle.png",
+      "perissable": false,
+      "au_sol": [
+        "props/atelier/icone/airelle_0.png",
+        "props/atelier/icone/airelle_1.png",
+        "props/atelier/icone/airelle_2.png"
+      ],
+      "au_sol_petit": "props/atelier/icone/petit/airelle.png"
+    },
+    "camarine": {
+      "nom": "camarines",
+      "famille": "baies",
+      "aliment": {
+        "nourriture": 7,
+        "eau": 4
+      },
+      "description": "Baies noires de la toundra, pleines de jus : désaltèrent.",
+      "icone": "ui/ressources/camarine.png",
+      "au_sol": [
+        "props/atelier/icone/camarine_0.png",
+        "props/atelier/icone/camarine_1.png",
+        "props/atelier/icone/camarine_2.png"
+      ],
+      "au_sol_petit": "props/atelier/icone/petit/camarine.png"
+    },
+    "canneberge": {
+      "nom": "canneberges",
+      "famille": "baies",
+      "aliment": {
+        "nourriture": 8,
+        "sante": 3
+      },
+      "description": "Baies rouges des tourbières : acides, elles se gardent tout l'hiver.",
+      "icone": "ui/ressources/canneberge.png",
+      "perissable": false,
+      "au_sol": [
+        "props/atelier/icone/canneberge_0.png",
+        "props/atelier/icone/canneberge_1.png",
+        "props/atelier/icone/canneberge_2.png"
+      ],
+      "au_sol_petit": "props/atelier/icone/petit/canneberge.png"
+    },
+    "plaquebiere": {
+      "nom": "plaquebières",
+      "famille": "baies",
+      "aliment": {
+        "nourriture": 12,
+        "sante": 3
+      },
+      "description": "Baies dorées des marais du nord, recherchées pour leur goût.",
+      "icone": "ui/ressources/plaquebiere.png",
+      "au_sol": [
+        "props/atelier/icone/plaquebiere_0.png",
+        "props/atelier/icone/plaquebiere_1.png",
+        "props/atelier/icone/plaquebiere_2.png"
+      ],
+      "au_sol_petit": "props/atelier/icone/petit/plaquebiere.png"
+    },
+    "argouse": {
+      "nom": "argouses",
+      "famille": "baies",
+      "aliment": {
+        "nourriture": 8,
+        "sante": 5
+      },
+      "description": "Baies orange de l'argousier : les plus riches en vitamine C.",
+      "icone": "ui/ressources/argouse.png",
+      "perissable": false,
+      "au_sol": [
+        "props/atelier/icone/argouse_0.png",
+        "props/atelier/icone/argouse_1.png",
+        "props/atelier/icone/argouse_2.png"
+      ],
+      "au_sol_petit": "props/atelier/icone/petit/argouse.png"
+    },
+    "fraise_des_bois": {
+      "nom": "fraises des bois",
+      "famille": "baies",
+      "aliment": {
+        "nourriture": 7,
+        "sante": 1
+      },
+      "description": "Minuscules fraises des clairières, les premières baies de l'année.",
+      "icone": "ui/ressources/fraise_des_bois.png",
+      "au_sol": [
+        "props/atelier/icone/fraise_des_bois_0.png",
+        "props/atelier/icone/fraise_des_bois_1.png",
+        "props/atelier/icone/fraise_des_bois_2.png"
+      ],
+      "au_sol_petit": "props/atelier/icone/petit/fraise_des_bois.png"
+    },
+    "prunelle": {
+      "nom": "prunelles",
+      "famille": "baies",
+      "aliment": {
+        "nourriture": 7
+      },
+      "description": "Âpres : meilleures après les premières gelées.",
+      "icone": "ui/ressources/prunelle.png",
+      "perissable": false,
+      "au_sol": [
+        "props/atelier/icone/prunelle_0.png",
+        "props/atelier/icone/prunelle_1.png",
+        "props/atelier/icone/prunelle_2.png"
+      ],
+      "au_sol_petit": "props/atelier/icone/petit/prunelle.png"
+    },
+    "cenelle": {
+      "nom": "cenelles",
+      "famille": "baies",
+      "aliment": {
+        "nourriture": 7
+      },
+      "description": "Fruits farineux de l'aubépine, une ressource de fin d'automne.",
+      "icone": "ui/ressources/cenelle.png",
+      "au_sol": [
+        "props/atelier/icone/cenelle_0.png",
+        "props/atelier/icone/cenelle_1.png",
+        "props/atelier/icone/cenelle_2.png"
+      ],
+      "au_sol_petit": "props/atelier/icone/petit/cenelle.png"
+    },
+    "cornouille": {
+      "nom": "cornouilles",
+      "famille": "baies",
+      "aliment": {
+        "nourriture": 11,
+        "sante": 2
+      },
+      "description": "Petites olives rouges du cornouiller, acidulées.",
+      "icone": "ui/ressources/cornouille.png",
+      "au_sol": [
+        "props/atelier/icone/cornouille_0.png",
+        "props/atelier/icone/cornouille_1.png",
+        "props/atelier/icone/cornouille_2.png"
+      ],
+      "au_sol_petit": "props/atelier/icone/petit/cornouille.png"
+    },
+    "raisin_sauvage": {
+      "nom": "raisin sauvage",
+      "famille": "baies",
+      "aliment": {
+        "nourriture": 12,
+        "eau": 3
+      },
+      "description": "Grappes de la vigne sauvage qui grimpe aux arbres des rives.",
+      "icone": "ui/ressources/raisin_sauvage.png",
+      "au_sol": [
+        "props/atelier/icone/raisin_sauvage_0.png",
+        "props/atelier/icone/raisin_sauvage_1.png",
+        "props/atelier/icone/raisin_sauvage_2.png"
+      ],
+      "au_sol_petit": "props/atelier/icone/petit/raisin_sauvage.png"
+    },
+    "baie_grewia": {
+      "nom": "baies de grewia",
+      "famille": "baies",
+      "aliment": {
+        "nourriture": 10
+      },
+      "description": "Baies sucrées des buissons de savane.",
+      "icone": "ui/ressources/baie_grewia.png",
+      "au_sol": [
+        "props/atelier/icone/baie_grewia_0.png",
+        "props/atelier/icone/baie_grewia_1.png",
+        "props/atelier/icone/baie_grewia_2.png"
+      ],
+      "au_sol_petit": "props/atelier/icone/petit/baie_grewia.png"
+    },
+    "baie_salvadora": {
+      "nom": "baies d'arbre-brosse",
+      "famille": "baies",
+      "aliment": {
+        "nourriture": 7,
+        "eau": 3
+      },
+      "description": "Baies piquantes de l'arbre-brosse, dont on mâche aussi les rameaux.",
+      "icone": "ui/ressources/baie_salvadora.png",
+      "au_sol": [
+        "props/atelier/icone/baie_salvadora_0.png",
+        "props/atelier/icone/baie_salvadora_1.png",
+        "props/atelier/icone/baie_salvadora_2.png"
+      ],
+      "au_sol_petit": "props/atelier/icone/petit/baie_salvadora.png"
+    },
+    "pomme": {
+      "nom": "pommes sauvages",
+      "famille": "fruits",
+      "aliment": {
+        "nourriture": 13,
+        "eau": 3
+      },
+      "description": "Petites pommes acides, qui se gardent un peu.",
+      "icone": "ui/ressources/pomme.png",
+      "au_sol": [
+        "props/atelier/icone/pomme_0.png",
+        "props/atelier/icone/pomme_1.png",
+        "props/atelier/icone/pomme_2.png"
+      ],
+      "au_sol_petit": "props/atelier/icone/petit/pomme.png"
+    },
+    "poire": {
+      "nom": "poires sauvages",
+      "famille": "fruits",
+      "aliment": {
+        "nourriture": 13,
+        "eau": 3
+      },
+      "description": "Poires dures et âpres, plus douces une fois blettes.",
+      "icone": "ui/ressources/poire.png",
+      "au_sol": [
+        "props/atelier/icone/poire_0.png",
+        "props/atelier/icone/poire_1.png",
+        "props/atelier/icone/poire_2.png"
+      ],
+      "au_sol_petit": "props/atelier/icone/petit/poire.png"
+    },
+    "merise": {
+      "nom": "merises",
+      "famille": "fruits",
+      "aliment": {
+        "nourriture": 10,
+        "eau": 2
+      },
+      "description": "Cerises sauvages du merisier, au tout début de l'été.",
+      "icone": "ui/ressources/merise.png",
+      "au_sol": [
+        "props/atelier/icone/merise_0.png",
+        "props/atelier/icone/merise_1.png",
+        "props/atelier/icone/merise_2.png"
+      ],
+      "au_sol_petit": "props/atelier/icone/petit/merise.png"
+    },
+    "prune": {
+      "nom": "prunes sauvages",
+      "famille": "fruits",
+      "aliment": {
+        "nourriture": 12,
+        "eau": 2
+      },
+      "description": "Prunes sauvages sucrées de fin d'été.",
+      "icone": "ui/ressources/prune.png",
+      "au_sol": [
+        "props/atelier/icone/prune_0.png",
+        "props/atelier/icone/prune_1.png",
+        "props/atelier/icone/prune_2.png"
+      ],
+      "au_sol_petit": "props/atelier/icone/petit/prune.png"
+    },
+    "figue": {
+      "nom": "figues",
+      "famille": "fruits",
+      "aliment": {
+        "nourriture": 16
+      },
+      "description": "Figues très sucrées : séchées, elles se gardent.",
+      "icone": "ui/ressources/figue.png",
+      "au_sol": [
+        "props/atelier/icone/figue_0.png",
+        "props/atelier/icone/figue_1.png",
+        "props/atelier/icone/figue_2.png"
+      ],
+      "au_sol_petit": "props/atelier/icone/petit/figue.png"
+    },
+    "olive": {
+      "nom": "olives sauvages",
+      "famille": "fruits",
+      "aliment": {
+        "nourriture": 5
+      },
+      "description": "Amères crues : nourrissent peu tant qu'on ne sait pas les préparer.",
+      "icone": "ui/ressources/olive.png",
+      "perissable": false,
+      "au_sol": [
+        "props/atelier/icone/olive_0.png",
+        "props/atelier/icone/olive_1.png",
+        "props/atelier/icone/olive_2.png"
+      ],
+      "au_sol_petit": "props/atelier/icone/petit/olive.png"
+    },
+    "fruit_marula": {
+      "nom": "fruits du marula",
+      "famille": "fruits",
+      "aliment": {
+        "nourriture": 12,
+        "eau": 5
+      },
+      "description": "Fruits jaunes du marula, juteux et parfumés : un festin pour bêtes et humains.",
+      "icone": "ui/ressources/fruit_marula.png",
+      "au_sol": [
+        "props/atelier/icone/fruit_marula_0.png",
+        "props/atelier/icone/fruit_marula_1.png",
+        "props/atelier/icone/fruit_marula_2.png"
+      ],
+      "au_sol_petit": "props/atelier/icone/petit/fruit_marula.png"
+    },
+    "jujube": {
+      "nom": "jujubes",
+      "famille": "fruits",
+      "aliment": {
+        "nourriture": 12
+      },
+      "description": "Petits fruits du jujubier, qui sèchent sur l'arbre.",
+      "icone": "ui/ressources/jujube.png",
+      "perissable": false,
+      "au_sol": [
+        "props/atelier/icone/jujube_0.png",
+        "props/atelier/icone/jujube_1.png",
+        "props/atelier/icone/jujube_2.png"
+      ],
+      "au_sol_petit": "props/atelier/icone/petit/jujube.png"
+    },
+    "datte": {
+      "nom": "dattes",
+      "famille": "fruits",
+      "aliment": {
+        "nourriture": 20
+      },
+      "description": "Dattes du palmier : très nourrissantes et presque impérissables.",
+      "icone": "ui/ressources/datte.png",
+      "perissable": false,
+      "au_sol": [
+        "props/atelier/icone/datte_0.png",
+        "props/atelier/icone/datte_1.png",
+        "props/atelier/icone/datte_2.png"
+      ],
+      "au_sol_petit": "props/atelier/icone/petit/datte.png"
+    },
+    "sorbe": {
+      "nom": "sorbes",
+      "famille": "fruits",
+      "aliment": {
+        "nourriture": 7,
+        "sante": 3
+      },
+      "description": "Baies rouges du sorbier, amères crues, riches en vitamines.",
+      "icone": "ui/ressources/sorbe.png",
+      "perissable": false,
+      "au_sol": [
+        "props/atelier/icone/sorbe_0.png",
+        "props/atelier/icone/sorbe_1.png",
+        "props/atelier/icone/sorbe_2.png"
+      ],
+      "au_sol_petit": "props/atelier/icone/petit/sorbe.png"
+    },
+    "noix_commune": {
+      "nom": "noix",
+      "famille": "noix",
+      "aliment": {
+        "nourriture": 22
+      },
+      "description": "Noix du noyer : grasses, nourrissantes, elles se gardent tout l'hiver.",
+      "icone": "ui/ressources/noix_commune.png",
+      "perissable": false,
+      "au_sol": [
+        "props/atelier/icone/noix_commune_0.png",
+        "props/atelier/icone/noix_commune_1.png",
+        "props/atelier/icone/noix_commune_2.png"
+      ],
+      "au_sol_petit": "props/atelier/icone/petit/noix_commune.png"
+    },
+    "chataigne": {
+      "nom": "châtaignes",
+      "famille": "noix",
+      "aliment": {
+        "nourriture": 24
+      },
+      "description": "Châtaignes riches en amidon, ramassées à l'automne.",
+      "icone": "ui/ressources/chataigne.png",
+      "perissable": false,
+      "au_sol": [
+        "props/atelier/icone/chataigne_0.png",
+        "props/atelier/icone/chataigne_1.png",
+        "props/atelier/icone/chataigne_2.png"
+      ],
+      "au_sol_petit": "props/atelier/icone/petit/chataigne.png"
+    },
+    "noisette": {
+      "nom": "noisettes",
+      "famille": "noix",
+      "aliment": {
+        "nourriture": 20
+      },
+      "description": "Noisettes, la grande réserve d'hiver des chasseurs-cueilleurs.",
+      "icone": "ui/ressources/noisette.png",
+      "perissable": false,
+      "au_sol": [
+        "props/atelier/icone/noisette_0.png",
+        "props/atelier/icone/noisette_1.png",
+        "props/atelier/icone/noisette_2.png"
+      ],
+      "au_sol_petit": "props/atelier/icone/petit/noisette.png"
+    },
+    "pistache": {
+      "nom": "pistaches sauvages",
+      "famille": "noix",
+      "aliment": {
+        "nourriture": 20
+      },
+      "description": "Petites pistaches de l'Atlas, grasses : on en mange depuis des centaines de milliers d'années.",
+      "icone": "ui/ressources/pistache.png",
+      "perissable": false,
+      "au_sol": [
+        "props/atelier/icone/pistache_0.png",
+        "props/atelier/icone/pistache_1.png",
+        "props/atelier/icone/pistache_2.png"
+      ],
+      "au_sol_petit": "props/atelier/icone/petit/pistache.png"
+    },
+    "engrain_sauvage": {
+      "nom": "engrain sauvage",
+      "famille": "cereales",
+      "aliment": {
+        "nourriture": 7
+      },
+      "description": "Petits épis cassants : les grains tombent au moindre choc.",
+      "icone": "ui/ressources/engrain_sauvage.png",
+      "au_sol": [
+        "props/atelier/icone/engrain_sauvage_0.png",
+        "props/atelier/icone/engrain_sauvage_1.png",
+        "props/atelier/icone/engrain_sauvage_2.png"
+      ],
+      "au_sol_petit": "props/atelier/icone/petit/engrain_sauvage.png"
+    },
+    "orge_sauvage": {
+      "nom": "orge sauvage",
+      "famille": "cereales",
+      "aliment": {
+        "nourriture": 7
+      },
+      "description": "Orge à deux rangs des steppes, aux longues barbes.",
+      "icone": "ui/ressources/orge_sauvage.png",
+      "au_sol": [
+        "props/atelier/icone/orge_sauvage_0.png",
+        "props/atelier/icone/orge_sauvage_1.png",
+        "props/atelier/icone/orge_sauvage_2.png"
+      ],
+      "au_sol_petit": "props/atelier/icone/petit/orge_sauvage.png"
+    },
+    "avoine_sauvage": {
+      "nom": "avoine sauvage",
+      "famille": "cereales",
+      "aliment": {
+        "nourriture": 6
+      },
+      "description": "Grains d'avoine sauvage, petits mais nombreux.",
+      "icone": "ui/ressources/avoine_sauvage.png",
+      "au_sol": [
+        "props/atelier/icone/avoine_sauvage_0.png",
+        "props/atelier/icone/avoine_sauvage_1.png",
+        "props/atelier/icone/avoine_sauvage_2.png"
+      ],
+      "au_sol_petit": "props/atelier/icone/petit/avoine_sauvage.png"
+    },
+    "seigle_sauvage": {
+      "nom": "seigle sauvage",
+      "famille": "cereales",
+      "aliment": {
+        "nourriture": 6
+      },
+      "description": "Seigle des pentes, qui pousse là où le blé ne vient pas.",
+      "icone": "ui/ressources/seigle_sauvage.png",
+      "au_sol": [
+        "props/atelier/icone/seigle_sauvage_0.png",
+        "props/atelier/icone/seigle_sauvage_1.png",
+        "props/atelier/icone/seigle_sauvage_2.png"
+      ],
+      "au_sol_petit": "props/atelier/icone/petit/seigle_sauvage.png"
+    },
+    "sorgho_sauvage": {
+      "nom": "sorgho sauvage",
+      "famille": "cereales",
+      "aliment": {
+        "nourriture": 8
+      },
+      "description": "Grandes panicules de sorgho de la savane.",
+      "icone": "ui/ressources/sorgho_sauvage.png",
+      "au_sol": [
+        "props/atelier/icone/sorgho_sauvage_0.png",
+        "props/atelier/icone/sorgho_sauvage_1.png",
+        "props/atelier/icone/sorgho_sauvage_2.png"
+      ],
+      "au_sol_petit": "props/atelier/icone/petit/sorgho_sauvage.png"
+    },
+    "riz_sauvage": {
+      "nom": "riz sauvage",
+      "famille": "cereales",
+      "aliment": {
+        "nourriture": 8
+      },
+      "description": "Riz des marais, récolté en secouant les tiges.",
+      "icone": "ui/ressources/riz_sauvage.png",
+      "au_sol": [
+        "props/atelier/icone/riz_sauvage_0.png",
+        "props/atelier/icone/riz_sauvage_1.png",
+        "props/atelier/icone/riz_sauvage_2.png"
+      ],
+      "au_sol_petit": "props/atelier/icone/petit/riz_sauvage.png"
+    },
+    "ble_amidonnier": {
+      "nom": "blé amidonnier",
+      "famille": "cereales",
+      "aliment": {
+        "nourriture": 12
+      },
+      "description": "Blé cultivé : ses épis ne se cassent plus, ses grains sont plus gros. Il ne pousse qu'aux champs.",
+      "icone": "ui/ressources/ble_amidonnier.png",
+      "perissable": false,
+      "au_sol": [
+        "props/atelier/icone/ble_amidonnier_0.png",
+        "props/atelier/icone/ble_amidonnier_1.png",
+        "props/atelier/icone/ble_amidonnier_2.png"
+      ],
+      "au_sol_petit": "props/atelier/icone/petit/ble_amidonnier.png"
+    },
+    "orge": {
+      "nom": "orge cultivée",
+      "famille": "cereales",
+      "aliment": {
+        "nourriture": 11
+      },
+      "description": "Orge semée au champ, plus robuste que le blé.",
+      "icone": "ui/ressources/orge.png",
+      "perissable": false,
+      "au_sol": [
+        "props/atelier/icone/orge_0.png",
+        "props/atelier/icone/orge_1.png",
+        "props/atelier/icone/orge_2.png"
+      ],
+      "au_sol_petit": "props/atelier/icone/petit/orge.png"
+    },
+    "lentille_sauvage": {
+      "nom": "lentilles sauvages",
+      "famille": "legumineuses",
+      "aliment": {
+        "nourriture": 9
+      },
+      "description": "Minuscules lentilles des pentes pierreuses.",
+      "icone": "ui/ressources/lentille_sauvage.png",
+      "perissable": false,
+      "au_sol": [
+        "props/atelier/icone/lentille_sauvage_0.png",
+        "props/atelier/icone/lentille_sauvage_1.png",
+        "props/atelier/icone/lentille_sauvage_2.png"
+      ],
+      "au_sol_petit": "props/atelier/icone/petit/lentille_sauvage.png"
+    },
+    "pois_sauvage": {
+      "nom": "pois sauvages",
+      "famille": "legumineuses",
+      "aliment": {
+        "nourriture": 9
+      },
+      "description": "Pois des prairies, aux gousses qui éclatent au soleil.",
+      "icone": "ui/ressources/pois_sauvage.png",
+      "perissable": false,
+      "au_sol": [
+        "props/atelier/icone/pois_sauvage_0.png",
+        "props/atelier/icone/pois_sauvage_1.png",
+        "props/atelier/icone/pois_sauvage_2.png"
+      ],
+      "au_sol_petit": "props/atelier/icone/petit/pois_sauvage.png"
+    },
+    "pois_chiche_sauvage": {
+      "nom": "pois chiches sauvages",
+      "famille": "legumineuses",
+      "aliment": {
+        "nourriture": 9
+      },
+      "description": "Pois chiches des collines, rares et précieux.",
+      "icone": "ui/ressources/pois_chiche_sauvage.png",
+      "perissable": false,
+      "au_sol": [
+        "props/atelier/icone/pois_chiche_sauvage_0.png",
+        "props/atelier/icone/pois_chiche_sauvage_1.png",
+        "props/atelier/icone/pois_chiche_sauvage_2.png"
+      ],
+      "au_sol_petit": "props/atelier/icone/petit/pois_chiche_sauvage.png"
+    },
+    "vesce": {
+      "nom": "vesce",
+      "famille": "legumineuses",
+      "aliment": {
+        "nourriture": 5
+      },
+      "description": "Graines amères : mieux vaut ne pas en abuser.",
+      "icone": "ui/ressources/vesce.png",
+      "perissable": false,
+      "au_sol": [
+        "props/atelier/icone/vesce_0.png",
+        "props/atelier/icone/vesce_1.png",
+        "props/atelier/icone/vesce_2.png"
+      ],
+      "au_sol_petit": "props/atelier/icone/petit/vesce.png"
+    },
+    "lentille": {
+      "nom": "lentilles",
+      "famille": "legumineuses",
+      "aliment": {
+        "nourriture": 15
+      },
+      "description": "Lentilles cultivées, riches en protéines : elles complètent le grain.",
+      "icone": "ui/ressources/lentille.png",
+      "perissable": false,
+      "au_sol": [
+        "props/atelier/icone/lentille_0.png",
+        "props/atelier/icone/lentille_1.png",
+        "props/atelier/icone/lentille_2.png"
+      ],
+      "au_sol_petit": "props/atelier/icone/petit/lentille.png"
+    },
+    "pois": {
+      "nom": "pois",
+      "famille": "legumineuses",
+      "aliment": {
+        "nourriture": 14
+      },
+      "description": "Pois cultivés, dont les gousses ne s'ouvrent plus seules.",
+      "icone": "ui/ressources/pois.png",
+      "perissable": false,
+      "au_sol": [
+        "props/atelier/icone/pois_0.png",
+        "props/atelier/icone/pois_1.png",
+        "props/atelier/icone/pois_2.png"
+      ],
+      "au_sol_petit": "props/atelier/icone/petit/pois.png"
+    },
+    "carotte_sauvage": {
+      "nom": "carottes sauvages",
+      "famille": "legumes",
+      "aliment": {
+        "nourriture": 6,
+        "sante": 1
+      },
+      "description": "Racines blanches et fines de la carotte sauvage.",
+      "icone": "ui/ressources/carotte_sauvage.png",
+      "au_sol": [
+        "props/atelier/icone/carotte_sauvage_0.png",
+        "props/atelier/icone/carotte_sauvage_1.png",
+        "props/atelier/icone/carotte_sauvage_2.png"
+      ],
+      "au_sol_petit": "props/atelier/icone/petit/carotte_sauvage.png"
+    },
+    "ail_des_ours": {
+      "nom": "ail des ours",
+      "famille": "legumes",
+      "aliment": {
+        "nourriture": 4,
+        "sante": 3
+      },
+      "description": "Feuilles du printemps des sous-bois, au fort goût d'ail.",
+      "icone": "ui/ressources/ail_des_ours.png",
+      "au_sol": [
+        "props/atelier/icone/ail_des_ours_0.png",
+        "props/atelier/icone/ail_des_ours_1.png",
+        "props/atelier/icone/ail_des_ours_2.png"
+      ],
+      "au_sol_petit": "props/atelier/icone/petit/ail_des_ours.png"
+    },
+    "oignon_sauvage": {
+      "nom": "oignons sauvages",
+      "famille": "legumes",
+      "aliment": {
+        "nourriture": 5,
+        "sante": 2
+      },
+      "description": "Petits bulbes piquants des pentes sèches.",
+      "icone": "ui/ressources/oignon_sauvage.png",
+      "au_sol": [
+        "props/atelier/icone/oignon_sauvage_0.png",
+        "props/atelier/icone/oignon_sauvage_1.png",
+        "props/atelier/icone/oignon_sauvage_2.png"
+      ],
+      "au_sol_petit": "props/atelier/icone/petit/oignon_sauvage.png"
+    },
+    "asperge_sauvage": {
+      "nom": "asperges sauvages",
+      "famille": "legumes",
+      "aliment": {
+        "nourriture": 4,
+        "sante": 2
+      },
+      "description": "Jeunes pousses amères du printemps.",
+      "icone": "ui/ressources/asperge_sauvage.png",
+      "au_sol": [
+        "props/atelier/icone/asperge_sauvage_0.png",
+        "props/atelier/icone/asperge_sauvage_1.png",
+        "props/atelier/icone/asperge_sauvage_2.png"
+      ],
+      "au_sol_petit": "props/atelier/icone/petit/asperge_sauvage.png"
+    },
+    "ortie": {
+      "nom": "orties",
+      "famille": "legumes",
+      "aliment": {
+        "nourriture": 5,
+        "sante": 2
+      },
+      "description": "Jeunes feuilles nourrissantes ; les tiges donnent aussi des fibres.",
+      "icone": "ui/ressources/ortie.png",
+      "au_sol": [
+        "props/atelier/icone/ortie_0.png",
+        "props/atelier/icone/ortie_1.png",
+        "props/atelier/icone/ortie_2.png"
+      ],
+      "au_sol_petit": "props/atelier/icone/petit/ortie.png"
+    },
+    "chou_sauvage": {
+      "nom": "chou sauvage",
+      "famille": "legumes",
+      "aliment": {
+        "nourriture": 6,
+        "sante": 2
+      },
+      "description": "Chou des falaises du bord de mer, ancêtre de tous les choux.",
+      "icone": "ui/ressources/chou_sauvage.png",
+      "au_sol": [
+        "props/atelier/icone/chou_sauvage_0.png",
+        "props/atelier/icone/chou_sauvage_1.png",
+        "props/atelier/icone/chou_sauvage_2.png"
+      ],
+      "au_sol_petit": "props/atelier/icone/petit/chou_sauvage.png"
+    },
+    "bette_maritime": {
+      "nom": "bette maritime",
+      "famille": "legumes",
+      "aliment": {
+        "nourriture": 6,
+        "sante": 1
+      },
+      "description": "Feuilles charnues et salées des plages.",
+      "icone": "ui/ressources/bette_maritime.png",
+      "au_sol": [
+        "props/atelier/icone/bette_maritime_0.png",
+        "props/atelier/icone/bette_maritime_1.png",
+        "props/atelier/icone/bette_maritime_2.png"
+      ],
+      "au_sol_petit": "props/atelier/icone/petit/bette_maritime.png"
+    },
+    "racine_massette": {
+      "nom": "rhizomes de massette",
+      "famille": "legumes",
+      "aliment": {
+        "nourriture": 10
+      },
+      "description": "Rhizomes pleins d'amidon, à déterrer dans la vase toute l'année.",
+      "icone": "ui/ressources/racine_massette.png",
+      "au_sol": [
+        "props/atelier/icone/racine_massette_0.png",
+        "props/atelier/icone/racine_massette_1.png",
+        "props/atelier/icone/racine_massette_2.png"
+      ],
+      "au_sol_petit": "props/atelier/icone/petit/racine_massette.png"
+    },
+    "macre": {
+      "nom": "châtaignes d'eau",
+      "famille": "legumes",
+      "aliment": {
+        "nourriture": 14
+      },
+      "description": "Fruits cornus de la macre, qui flotte sur les eaux calmes.",
+      "icone": "ui/ressources/macre.png",
+      "perissable": false,
+      "au_sol": [
+        "props/atelier/icone/macre_0.png",
+        "props/atelier/icone/macre_1.png",
+        "props/atelier/icone/macre_2.png"
+      ],
+      "au_sol_petit": "props/atelier/icone/petit/macre.png"
+    },
+    "igname_sauvage": {
+      "nom": "ignames sauvages",
+      "famille": "legumes",
+      "aliment": {
+        "nourriture": 16
+      },
+      "description": "Gros tubercules à déterrer en saison sèche.",
+      "icone": "ui/ressources/igname_sauvage.png",
+      "au_sol": [
+        "props/atelier/icone/igname_sauvage_0.png",
+        "props/atelier/icone/igname_sauvage_1.png",
+        "props/atelier/icone/igname_sauvage_2.png"
+      ],
+      "au_sol_petit": "props/atelier/icone/petit/igname_sauvage.png"
+    },
+    "melon_tsamma": {
+      "nom": "melons tsamma",
+      "famille": "legumes",
+      "aliment": {
+        "nourriture": 5,
+        "eau": 15
+      },
+      "description": "Melons sauvages du désert : presque que de l'eau, une réserve qui sauve la vie.",
+      "icone": "ui/ressources/melon_tsamma.png",
+      "au_sol": [
+        "props/atelier/icone/melon_tsamma_0.png",
+        "props/atelier/icone/melon_tsamma_1.png",
+        "props/atelier/icone/melon_tsamma_2.png"
+      ],
+      "au_sol_petit": "props/atelier/icone/petit/melon_tsamma.png"
+    },
+    "oxyrie": {
+      "nom": "oxyrie",
+      "famille": "legumes",
+      "aliment": {
+        "nourriture": 3,
+        "sante": 3
+      },
+      "description": "Oseille des montagnes et de la toundra, acide et vitaminée.",
+      "icone": "ui/ressources/oxyrie.png",
+      "au_sol": [
+        "props/atelier/icone/oxyrie_0.png",
+        "props/atelier/icone/oxyrie_1.png",
+        "props/atelier/icone/oxyrie_2.png"
+      ],
+      "au_sol_petit": "props/atelier/icone/petit/oxyrie.png"
+    },
+    "legumineuses": {
+      "nom": "légumineuses",
+      "aliment": {
+        "nourriture": 8
+      },
+      "description": "Lentilles, pois, pois chiches, vesce.",
+      "icone": "ui/ressources/legumineuses.png",
+      "au_sol": [
+        "props/atelier/icone/legumineuses_0.png",
+        "props/atelier/icone/legumineuses_1.png",
+        "props/atelier/icone/legumineuses_2.png"
+      ],
+      "au_sol_petit": "props/atelier/icone/petit/legumineuses.png"
+    },
+    "legumes": {
+      "nom": "légumes sauvages",
+      "aliment": {
+        "nourriture": 8
+      },
+      "description": "Racines, bulbes, feuilles et tubercules.",
+      "icone": "ui/ressources/legumes.png",
+      "au_sol": [
+        "props/atelier/icone/legumes_0.png",
+        "props/atelier/icone/legumes_1.png",
+        "props/atelier/icone/legumes_2.png"
+      ],
+      "au_sol_petit": "props/atelier/icone/petit/legumes.png"
+    }
   }
- }
 }
