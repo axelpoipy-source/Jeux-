@@ -54,6 +54,7 @@ var carte: Dictionary = {}          # data/carte/generation.json : carte vue de 
 var effets: Dictionary = {}        # data/effets.json : effets visuels des actions (particules)
 var flammes: Dictionary = {}       # data/flammes.json : flammes animées de ce qui brûle, arbre en feu
 var alimentation: Dictionary = {}   # data/alimentation.json : familles d'aliments, repas variés
+var pistes: Dictionary = {}         # data/pistes.json : quoi chercher et où (lieux, verbes, compléments)
 var erreurs: Array = []
 
 
@@ -146,6 +147,7 @@ func charger() -> void:
 	alimentation = _lire(RACINE + "alimentation.json")
 	effets = _lire(RACINE + "effets.json")
 	flammes = _lire(RACINE + "flammes.json")
+	pistes = _lire(RACINE + "pistes.json")
 	var c := _lire(RACINE + "controles.json")
 	camera = c.get("camera", {})
 	toucher = c.get("toucher", {})
