@@ -228,6 +228,11 @@
     "ui/ressources/soc.png",
     "ui/ressources/tablette_argile.png",
     "ui/ressources/tisane.png",
-    "ui/ressources/voile.png"
+    "ui/ressources/voile.png",
+    "sprites/outils_main/hache_bronze.png",
+    "sprites/outils_main/pic_bronze.png",
+    "sprites/outils_main/faucille_bronze.png",
+    "sprites/outils_main/hache_fer.png",
+    "sprites/outils_main/pic_fer.png"
   ]
 }

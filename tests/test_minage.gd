@@ -105,6 +105,7 @@ func _jouer() -> void:
 		E.inventaire.clear()
 		E.ajouter({"pic_andouiller": 1})
 		E.ajouter({"percuteur": 1})
+		E.equiper("pic_andouiller")     # seul l'outil EN MAIN frappe (règle d'Axel du 20/12)
 		b2.gisement = {"minerai": "ocre", "teneur": 0.6}
 		b2.def = autre.def.duplicate(true)
 		b2.minage_reste = {}
@@ -127,6 +128,7 @@ func _jouer() -> void:
 	var flanc: Node = _premier("flanc_mine")
 	if flanc:
 		E.ajouter({"pic_pierre": 1})
+		E.equiper("pic_pierre")
 		flanc.agir(id_h)
 		flanc.agir(id_h)
 		var d: Dictionary = flanc.vers_dict()
@@ -171,6 +173,7 @@ func _jouer() -> void:
 		verifier(abs(int(cuivre.position.x) / 480 - depart) >= 8, "le filon de cuivre est loin du départ")
 		E.inventaire.clear()
 		E.ajouter({"pic_andouiller": 1})
+		E.equiper("pic_andouiller")
 		verifier(cuivre.sprite.animation == "sterile", "avant la poterie, le filon paraît stérile")
 		cuivre.agir(id_h)
 		verifier(E.quantite("malachite") == 0, "avant la poterie, on n'en tire pas de malachite")

@@ -193,11 +193,13 @@ func libelle() -> String:
 	return def.get("libelle_action", def.get("nom", ""))
 
 
-func verifier() -> Dictionary:
+## meneur : le personnage que dirige le joueur, qui doit tenir l'outil EN MAIN (règle d'Axel du
+## 20/12) ; un villageois qui travaille seul se sert des outils équipés, main ou ceinture.
+func verifier(meneur := true) -> Dictionary:
 	if epuise:
 		return {"ok": restes > 0, "raison": ""}
 	if def.has("minage"):
-		var vm := Minage.verifier(self)
+		var vm := Minage.verifier(self, meneur)
 		if not vm["ok"]:
 			return vm
 	var req: Dictionary = def.get("requiert", {})
@@ -206,18 +208,19 @@ func verifier() -> Dictionary:
 	if req.has("technologie") and not (Technologies.etat(req["technologie"]) in req["etats"]):
 		return {"ok": false, "raison": req.get("message", "Impossible pour l'instant.")}
 	# l'outil demandé, ou tout autre outil équipé qui sert au même geste (filet ou hameçon pour pêcher)
-	if req.has("outil") and not Etat.est_equipe(req["outil"]) and Etat.outil_equipe_pour(str(def.get("action", ""))) == "":
-		if Etat.possede({req["outil"]: 1}):
-			Etat.essayer("echec:outil_au_sac")
-			return {"ok": false, "raison": Donnees.inventaire.get("message_outil_au_sac", "L'outil est au sac.")}
+	# l'outil exigé doit être EN MAIN (règle d'Axel du 20/12), pas seulement à la ceinture
+	if req.has("outil") and not Etat.outil_pret(str(def.get("action", "")), str(req["outil"]), meneur):
+		var ou := Etat.ou_est_outil(str(def.get("action", "")), str(req["outil"]))
+		if ou != "":
+			return Etat.outil_pas_en_main(ou)
 		return {"ok": false, "raison": req.get("message_outil", "Il manque un outil.")}
 	# chaque geste outillé exige un outil équipé qui sert à ce geste (data/inventaire.json)
 	var geste: String = def.get("action", "")
 	var go: Dictionary = Donnees.inventaire.get("gestes_outilles", {}).get(geste, {})
-	if not go.is_empty() and not def.has("minage") and Etat.outil_equipe_pour(geste) == "":
-		if Etat.possede_outil_pour(geste):
-			Etat.essayer("echec:outil_au_sac")
-			return {"ok": false, "raison": Donnees.inventaire.get("message_outil_au_sac", "L'outil est au sac.")}
+	if not go.is_empty() and not def.has("minage") and not Etat.outil_pret(geste, "", meneur):
+		var ou_g := Etat.ou_est_outil(geste)
+		if ou_g != "":
+			return Etat.outil_pas_en_main(ou_g)
 		return {"ok": false, "raison": go.get("message", "Il manque un outil.")}
 	var cout: Dictionary = def.get("cout", {})
 	if not Etat.possede(cout):

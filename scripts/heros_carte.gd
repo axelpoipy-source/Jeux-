@@ -40,6 +40,11 @@ var _effet_attente := 0.0
 var _vers_pas := 0.0                 # distance parcourue depuis la dernière empreinte
 var _pied := 1.0                     # pied gauche, pied droit
 var inaccessibles: Dictionary = {}   # objet -> temps de jeu jusqu'auquel on ne le vise plus (coincé)
+var _sources: Dictionary = {}        # animation -> [feuille, ligne] (pour retrouver le suivi de la main)
+var _outil_main: Sprite2D = null     # l'outil tenu, dessiné dans la main pendant le geste
+var _outil_anim := ""                # animation de corps jouée avec l'outil en main
+var _outil_suivi: Array = []         # [x, y, angle] de la main, image par image
+var _outil_id := ""
 
 
 func configurer(k: Node, p: Node, id: int, pos: Vector2) -> void:
@@ -76,6 +81,8 @@ func mettre_a_jour_apparence() -> void:
 	else:
 		decl["feuille"] = v
 	_cadences = FabriqueSprites.cadences(decl)
+	_sources = FabriqueSprites.sources(decl)
+	_outil_anim = ""
 	var ancien := sprite
 	sprite = FabriqueSprites.creer(decl)
 	if ancien:
@@ -142,6 +149,12 @@ func geste(duree: float, fin: Callable, vers = null, anim := "action") -> void:
 	if anim == "dormir" and not sprite.sprite_frames.has_animation("dormir"):
 		_coucher(vers)
 		return
+	sprite.speed_scale = 1.0
+	var tenu := _geste_outille(anim, vers)
+	if tenu != "":
+		sprite.play(tenu)
+		_maj_outil_main()
+		return
 	if not sprite.sprite_frames.has_animation(anim):
 		anim = Donnees.personnage.get("gestes", {}).get("_repli", {}).get(anim, "action")
 	if not sprite.sprite_frames.has_animation(anim):
@@ -157,6 +170,88 @@ func geste(duree: float, fin: Callable, vers = null, anim := "action") -> void:
 			sprite.flip_h = d.x < 0.0
 	sprite.speed_scale = 1.0
 	sprite.play(FabriqueSprites.nom(sprite, anim, vue))
+
+
+# ------------------------------------------------------------------ outil en main
+## Demande d'Axel (20/12) : le personnage dirigé se sert VISIBLEMENT de l'outil qu'il tient. Si
+## l'outil en main sert à ce geste (data/outils_en_main.json « animations »), on joue une
+## animation de corps sans outil dessiné, réduite aux images où le bras travaille, et l'outil
+## est dessiné dans la main image par image (« mains », « outils »). Renvoie le nom de cette
+## animation, ou "" (geste ordinaire : villageois, mains nues, feuille sans suivi).
+func _geste_outille(anim: String, vers) -> String:
+	_outil_anim = ""
+	if not selectionne:
+		return ""
+	var oem: Dictionary = Donnees.outils_en_main
+	var cfg = oem.get("animations", {}).get(anim)
+	if not (cfg is Dictionary):
+		return ""
+	var id := Etat.en_main_pour(str(cfg.get("geste", "")))
+	var od: Dictionary = oem.get("outils", {}).get(id, {})
+	if id == "" or od.is_empty():
+		return ""
+	for corps in cfg.get("corps", []):
+		if not sprite.sprite_frames.has_animation(corps):
+			continue
+		var v := ""
+		var flip := sprite.flip_h
+		if vers is Vector2:
+			var d: Vector2 = vers - position
+			v = FabriqueSprites.vue(d, "")
+			if v != "" and FabriqueSprites.nom(sprite, corps, v) == corps:
+				v = ""
+			if v == "" and absf(d.x) > 1.0:
+				flip = d.x < 0.0
+		var nom := FabriqueSprites.nom(sprite, corps, v)
+		var src: Array = _sources.get(nom, [])
+		if src.is_empty():
+			continue
+		var m: Dictionary = oem.get("mains", {}).get(src[0], {}).get(str(src[1]), {})
+		if m.is_empty():
+			continue
+		var nom_outil := "outil_" + nom
+		var sf := sprite.sprite_frames
+		if not sf.has_animation(nom_outil):
+			sf.add_animation(nom_outil)
+			sf.set_animation_speed(nom_outil, sf.get_animation_speed(nom) * float(cfg.get("vitesse", 1.0)))
+			sf.set_animation_loop(nom_outil, true)
+			for i in m.get("images", []):
+				sf.add_frame(nom_outil, sf.get_frame_texture(nom, int(i)))
+		vue = v
+		sprite.flip_h = flip
+		_outil_anim = nom_outil
+		_outil_suivi = m.get("suivi", [])
+		if _outil_id != id or _outil_main == null:
+			_outil_id = id
+			if _outil_main == null:
+				_outil_main = Sprite2D.new()
+				_outil_main.z_index = 1
+				add_child(_outil_main)
+			var at := AtlasTexture.new()
+			at.atlas = Donnees.texture(str(od["feuille"]))
+			_outil_main.texture = at
+		return nom_outil
+	return ""
+
+
+## Place l'outil dans la main d'après l'image en cours ; le cache hors des gestes outillés.
+func _maj_outil_main() -> void:
+	if _outil_main == null:
+		return
+	var actif := _outil_anim != "" and sprite != null and sprite.animation == _outil_anim and occupe() \
+			and sprite.frame < _outil_suivi.size() and Etat.en_main() == _outil_id
+	_outil_main.visible = actif
+	if not actif:
+		return
+	var od: Dictionary = Donnees.outils_en_main.get("outils", {}).get(_outil_id, {})
+	var n := int(Donnees.outils_en_main.get("reglages", {}).get("angles", 16))
+	var c := float(od.get("case", 32)) / 2.0          # taille d'une case en unités du monde
+	var p: Array = _outil_suivi[sprite.frame]
+	var k := posmod(int(round(float(p[2]) / (360.0 / n))), n)
+	var at := _outil_main.texture as AtlasTexture
+	at.region = Rect2(k * c, 0, c, c)
+	_outil_main.flip_h = sprite.flip_h
+	_outil_main.position = sprite.position + Vector2(-float(p[0]) if sprite.flip_h else float(p[0]), float(p[1]))
 
 
 ## La recette en cours a son propre effet (allumer un feu : étincelles du kit d'allumage).
@@ -227,10 +322,12 @@ func _process(delta: float) -> void:
 	if occupe():
 		_geste_restant -= delta
 		_effet_du_geste(delta)
+		_maj_outil_main()
 		if _geste_restant <= 0.0:
 			_geste_restant = 0.0
 			_lever()
 			sprite.play(_nom_repos())
+			_maj_outil_main()
 			var f := _geste_fin
 			_geste_fin = Callable()
 			if f.is_valid():
@@ -334,7 +431,7 @@ func _agir(o: Node) -> void:
 		partie.agir_sur(o)
 		return
 	# un villageois n'insiste pas en silence : s'il ne peut pas, il cherchera autre chose
-	if not is_instance_valid(o) or not o.est_interactif() or not o.verifier()["ok"] \
+	if not is_instance_valid(o) or not o.est_interactif() or not o.verifier(false)["ok"] \
 			or not (peut_travailler() or o.def.has("effet_besoins")):
 		_liberer()
 		return
