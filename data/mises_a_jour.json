@@ -2,6 +2,13 @@
   "note": "Notes de mises à jour montrées dans le petit onglet discret (rouleau de peau). La plus récente EN PREMIER. Une entrée par publication : id unique (date + lettre), date lisible, notes courtes pour un joueur (une phrase, sans jargon), chacune avec une icône (chemin sous assets/, 20x20 px fins conseillé). Marche à suivre : CLAUDE.md, section « Notes de mises à jour ».",
   "mises_a_jour": [
     {
+      "id": "2026-12-20r",
+      "date": "20 décembre, après-midi",
+      "notes": [
+        {"icone": "ui/guide/main.png", "texte": "Le guide ne te bloque plus : tu marches à travers sa carte, la croix l'arrête et la petite main le reprend."}
+      ]
+    },
+    {
       "id": "2026-12-20q",
       "date": "20 décembre, après-midi",
       "notes": [
