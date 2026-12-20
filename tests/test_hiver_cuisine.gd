@@ -60,14 +60,15 @@ func _process(_delta: float) -> bool:
 	verifier(t_neige > 0 and E.saison()["id"] == "hiver", "il neige en hiver")
 	verifier(int(E.climat_compose("plaine").get("froid", 0)) == 2, "sous la neige, le froid double (2)")
 	var feu: Dictionary = D.objets["feu_camp"]["abri"]
-	verifier(int(E.climat_compose("plaine", feu).get("froid", 0)) == 1, "près d'un feu, un niveau de moins")
-	verifier(int(E.climat_compose("collines", feu).get("froid", 0)) == 2, "aux collines, sous la neige, même le feu ne suffit pas")
+	# demande d'Axel (20/12) : près du feu, on doit pouvoir se réchauffer
+	verifier(not E.climat_compose("plaine", feu).has("froid"), "près d'un feu, plus de froid en plaine sous la neige")
+	verifier(not E.climat_compose("collines", feu).has("froid"), "aux collines, sous la neige, le feu suffit aussi")
 
 	# ---- le feu posé sur la carte réchauffe, la neige ralentit
 	var p: Vector2 = h.position
 	var sans_feu: int = int(k.climat_a(p).get("froid", 0))
 	var f: Node = k.placer_objet("feu_camp", p + Vector2(10, 0))
-	verifier(int(k.climat_a(p).get("froid", 0)) == sans_feu - 1 or sans_feu == 0, "sur la carte, le feu de camp réchauffe (%d -> %d)" % [sans_feu, int(k.climat_a(p).get("froid", 0))])
+	verifier(int(k.climat_a(p).get("froid", 0)) == maxi(0, sans_feu - 3), "sur la carte, le feu de camp réchauffe (%d -> %d)" % [sans_feu, int(k.climat_a(p).get("froid", 0))])
 	var vie0: float = f.vie
 	f._process(1.0)
 	verifier(vie0 - f.vie > 1.0, "la neige use le feu plus vite (%.2f s perdues en 1 s)" % (vie0 - f.vie))

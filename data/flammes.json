@@ -1,0 +1,24 @@
+{
+  "note": "Flammes animées (demande d'Axel du 20/12). « types » : feuilles de flammes en boucle (outils/assets_feu.py ; une feuille faite avec PixelLab peut prendre la place d'une autre sans code). Un objet qui brûle déclare « flammes » : liste de {type, x, y} (pied de la flamme, en unités du monde depuis le pied de l'objet ; x est retourné avec l'image), et « faible » : {type, sous} pour un feu qui s'épuise (part de vie restante sous laquelle les flammes baissent). « sprite_devant » : image posée par-dessus les flammes (pierres et bûches du premier rang). « incendie_arbre » : ce que fait la foudre à un arbre (data/meteo.json, foudre.incendie) : flammes en plusieurs points du feuillage, lumière, chaleur, puis souche calcinée et braises où prendre le feu ; « noircir » : l'arbre s'assombrit à mesure qu'il brûle.",
+  "types": {
+    "foyer": {"feuille": "sprites/feu/flammes_foyer.png", "cadre": [16, 24], "frames": 8, "fps": 10},
+    "foyer_faible": {"feuille": "sprites/feu/flammes_foyer_faible.png", "cadre": [16, 14], "frames": 8, "fps": 8},
+    "brasier": {"feuille": "sprites/feu/flammes_brasier.png", "cadre": [32, 40], "frames": 8, "fps": 10},
+    "cuisson": {"feuille": "sprites/feu/flammes_cuisson.png", "cadre": [20, 14], "frames": 8, "fps": 9},
+    "bouche": {"feuille": "sprites/feu/flammes_bouche.png", "cadre": [8, 8], "frames": 8, "fps": 9},
+    "cheminee": {"feuille": "sprites/feu/flammes_cheminee.png", "cadre": [10, 18], "frames": 8, "fps": 11},
+    "incendie": {"feuille": "sprites/feu/flammes_incendie.png", "cadre": [18, 28], "frames": 8, "fps": 11},
+    "veilleuse": {"feuille": "sprites/feu/flammes_veilleuse.png", "cadre": [8, 12], "frames": 8, "fps": 9}
+  },
+  "incendie_arbre": {
+    "type": "incendie",
+    "points": 7,
+    "noircir": 0.75,
+    "duree_s": 90,
+    "trace": "souche_calcinee",
+    "braises": "feu_camp",
+    "message_fin": "L'arbre s'est consumé : il reste des braises à son pied.",
+    "lumiere": {"couleur": "feu_2", "rayon_px": 140, "energie": 1.0, "scintillement": 0.2},
+    "abri": {"rayon_px": 80, "froid_retire": 4, "message": "L'arbre en feu dégage une forte chaleur."}
+  }
+}

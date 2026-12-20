@@ -51,7 +51,7 @@ func _frapper(f: Dictionary, g: int) -> void:
 	var centre: Vector2 = monde.heros.position
 	var arbres := []
 	for o in monde._tous():
-		if is_instance_valid(o) and o.has_method("maj_saison") and not o.epuise and o.def.get("categorie", "") == "arbre" \
+		if is_instance_valid(o) and o.has_method("maj_saison") and not o.epuise and not o.en_feu() and o.def.get("categorie", "") == "arbre" \
 				and o.position.distance_to(centre) <= float(f.get("portee_px", 200)):
 			arbres.append(o)
 	if arbres.is_empty():
@@ -62,10 +62,16 @@ func _frapper(f: Dictionary, g: int) -> void:
 	_eclair_y = cible.position.y
 	var id: String = f.get("objet", "feu_camp")
 	var pos: Vector2 = cible.position + Vector2(0, 6)
-	if monde.objet_place_proche(id, pos, 60.0) == null:
+	if monde.objet_place_proche(id, pos, 60.0) != null:
+		return
+	# l'arbre s'embrase (data/flammes.json « incendie_arbre ») ; ses braises restent ensuite à son pied
+	var inc: Dictionary = Donnees.flammes.get(str(f.get("incendie", "")), {})
+	if not inc.is_empty() and cible.has_method("embraser"):
+		cible.embraser(inc)
+	else:
 		monde.placer_objet(id, pos)
-		Etat.dire(f.get("message", ""))
-		Etat.signaler(f.get("evenement", "foudre_tombee"))
+	Etat.dire(f.get("message", ""))
+	Etat.signaler(f.get("evenement", "foudre_tombee"))
 
 
 ## Sous une pluie forte, des flaques se forment autour du personnage puis sèchent (traces

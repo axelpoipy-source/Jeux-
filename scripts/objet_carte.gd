@@ -72,6 +72,8 @@ func configurer(d: Dictionary, c: String, pos: Vector2, k: Node) -> void:
 		vie = float(def["duree_vie_s"]) * Technologies.modificateur(def.get("modificateur_duree", ""))
 	if def.has("lumiere"):
 		_creer_lumiere(def["lumiere"])
+	if (def.has("flammes") or def.has("sprite_devant")) and sprite:
+		_poser_flammes()
 	if def.has("aquatique") and sprite:
 		# poisson vu à travers l'eau : plus pâle, teinté de l'eau, sans ombre au sol
 		var teinte := Donnees.couleur("eau_2").lerp(Color.WHITE, 0.4)
@@ -102,7 +104,8 @@ func _maj_visible_si() -> void:
 ## Seuls les objets qui changent d'eux-mêmes (bêtes, feu qui s'éteint, plante qui repousse, grand
 ## élément qui peut cacher le personnage) sont traités à chaque image.
 func _revoir_traitement() -> void:
-	set_process(def.has("comportement") or def.has("aquatique") or vie > 0.0 or repousse_restante > 0.0 or (sprite != null and _largeur > 40.0))
+	set_process(def.has("comportement") or def.has("aquatique") or vie > 0.0 or repousse_restante > 0.0 or (sprite != null and _largeur > 40.0) \
+		or _brule > 0.0 or (_lumiere != null and _lueur > 0.0))
 
 
 func est_interactif() -> bool:
@@ -131,6 +134,8 @@ func rect_clic() -> Rect2:
 
 
 func verifier() -> Dictionary:
+	if _brule > 0.0:
+		return {"ok": false, "raison": "L'arbre brûle : on ne peut pas s'en approcher."}
 	if epuise:
 		return {"ok": restes > 0, "raison": ""}
 	if def.get("action", "") == "batir":
@@ -401,6 +406,12 @@ func _epuiser() -> void:
 
 
 func _process(delta: float) -> void:
+	if _lumiere != null and _lueur > 0.0:
+		# la lumière d'un feu vacille (data « lumiere.scintillement »)
+		_t_lueur += delta
+		_lumiere.energy = _energie * (1.0 + _lueur * (0.6 * sin(_t_lueur * 11.0 + index) + 0.4 * sin(_t_lueur * 6.7 + index * 0.5)))
+	if _brule > 0.0:
+		_bruler(delta)
 	if epuise and repousse_restante > 0.0:
 		repousse_restante -= delta
 		if repousse_restante <= 0.0:
@@ -421,6 +432,7 @@ func _process(delta: float) -> void:
 		if m.has("usure_feu"):
 			usure = lerpf(1.0, float(m["usure_feu"]), float(m["force"]))
 		vie -= delta * usure
+		_maj_flammes()
 		if vie <= 0.0:
 			var f: Dictionary = def.get("fin_de_vie", {})
 			if f.has("trace") and carte.traces:
@@ -929,7 +941,160 @@ func _creer_lumiere(l: Dictionary) -> void:
 	_lumiere.color = Donnees.couleur(l["couleur"])
 	_lumiere.energy = float(l["energie"])
 	_lumiere.position = Vector2(0, -8)
+	_energie = _lumiere.energy
+	_lueur = float(l.get("scintillement", 0.0))
 	add_child(_lumiere)
+
+
+# ------------------------------------------------------------------ flammes (data/flammes.json)
+var _flammes: Array = []        # [{vive: sprite, faible: sprite ou null, sous: part de vie}]
+var _devant: AnimatedSprite2D = null
+var _vie_max := -1.0
+var _energie := 1.0
+var _lueur := 0.0
+var _t_lueur := 0.0
+var _brule := 0.0               # arbre frappé par la foudre : temps de feu restant
+var _incendie: Dictionary = {}
+
+
+static func sprite_flamme(type: String) -> AnimatedSprite2D:
+	var t: Dictionary = Donnees.flammes.get("types", {}).get(type, {})
+	if t.is_empty():
+		push_warning("Flamme inconnue : " + type)
+		return null
+	return FabriqueSprites.creer({"feuille": t["feuille"], "cadre": t["cadre"],
+		"animations": {"flammes": {"ligne": 0, "frames": int(t.get("frames", 1)), "fps": float(t.get("fps", 8))}}})
+
+
+func _ajouter_flamme(type: String, p: Vector2, faible: Dictionary = {}) -> void:
+	var s := sprite_flamme(type)
+	if s == null:
+		return
+	s.position = p
+	s.frame = _rng.randi_range(0, s.sprite_frames.get_frame_count("flammes") - 1)
+	add_child(s)
+	var f: AnimatedSprite2D = null
+	if not faible.is_empty():
+		f = sprite_flamme(str(faible.get("type", "")))
+		if f:
+			f.position = p
+			f.visible = false
+			f.frame = s.frame
+			add_child(f)
+	_flammes.append({"vive": s, "faible": f, "sous": float(faible.get("sous", 0.0))})
+	if _devant:
+		move_child(_devant, -1)     # les pierres du premier rang restent devant les flammes
+
+
+## Flammes déclarées par l'objet (« flammes » : type et pied de chaque flamme) et couche de devant
+## (« sprite_devant ») : le x suit le retournement de l'image.
+func _poser_flammes() -> void:
+	if def.has("sprite_devant"):
+		_devant = FabriqueSprites.creer({"feuille": def["sprite_devant"], "cadre": def["sprite"]["cadre"],
+			"animations": {"statique": {"ligne": 0, "frames": 1, "fps": 1}}})
+		_devant.flip_h = sprite.flip_h
+		add_child(_devant)
+	var sens := -1.0 if sprite.flip_h else 1.0
+	for fl in def.get("flammes", []):
+		_ajouter_flamme(str(fl["type"]), Vector2(float(fl.get("x", 0)) * sens, float(fl.get("y", 0))), fl.get("faible", {}))
+	_vie_max = vie
+
+
+## Un feu qui s'épuise baisse : sous la part de vie « sous », la flamme faible prend la place de la vive.
+func _maj_flammes() -> void:
+	if _vie_max <= 0.0:
+		return
+	var part := vie / _vie_max
+	for f in _flammes:
+		if f["faible"] != null:
+			var bas: bool = part < float(f["sous"])
+			f["vive"].visible = not bas
+			f["faible"].visible = bas
+
+
+## Abri qu'offre l'objet en ce moment (feu, grotte, hutte… ; un arbre en feu chauffe fort).
+func abri() -> Dictionary:
+	if _brule > 0.0:
+		return _incendie.get("abri", {})
+	if epuise:
+		return {}
+	return def.get("abri", {})
+
+
+func en_feu() -> bool:
+	return _brule > 0.0
+
+
+## La foudre embrase l'arbre (data/flammes.json « incendie_arbre ») : des flammes en plusieurs points
+## du feuillage et au pied, une lumière qui vacille, une forte chaleur ; au bout, souche calcinée et
+## braises où prendre le feu.
+func embraser(conf: Dictionary) -> void:
+	if _brule > 0.0 or epuise or sprite == null:
+		return
+	_incendie = conf
+	_brule = float(conf.get("duree_s", 40.0))
+	self.selectionne = false
+	var u := _rect_dessine()
+	var pts: Array = [Vector2(0, -1)]
+	for k in int(conf.get("points", 4)):
+		pts.append(Vector2(lerpf(u.position.x + u.size.x * 0.18, u.end.x - u.size.x * 0.18, _rng.randf()),
+			lerpf(u.position.y + u.size.y * 0.25, u.position.y + u.size.y * 0.75, _rng.randf())).round())
+	pts.sort_custom(func(a, b): return a.y < b.y)
+	for p in pts:
+		_ajouter_flamme(str(conf.get("type", "incendie")), p)
+	if conf.has("lumiere") and _lumiere == null:
+		_creer_lumiere(conf["lumiere"])
+		_lumiere.position = Vector2(0, round(u.get_center().y))
+	_revoir_traitement()
+
+
+## Partie dessinée de l'image (sans le vide du cadre), en unités du monde depuis le pied.
+func _rect_dessine() -> Rect2:
+	var c := FabriqueSprites.taille(def["sprite"])
+	var r := Rect2(-c.x / 2.0, -c.y, c.x, c.y)
+	var t: Texture2D = sprite.sprite_frames.get_frame_texture(sprite.animation, sprite.frame)
+	var img := t.get_image() if t else null
+	if img:
+		var u := img.get_used_rect()
+		var e := float(t.get_height()) / float(img.get_height())
+		r = Rect2(-c.x / 2.0 + u.position.x * e, -c.y + u.position.y * e, u.size.x * e, u.size.y * e)
+	return r
+
+
+func _bruler(delta: float) -> void:
+	var m := Etat.meteo(carte.biome_a(position))
+	var usure := lerpf(1.0, float(m.get("usure_feu", 1.0)), float(m.get("force", 0.0)))
+	_brule -= delta * usure
+	if _brule > 0.0:
+		# le feuillage noircit à mesure que l'arbre se consume
+		var part := 1.0 - _brule / float(_incendie.get("duree_s", 40.0))
+		var sombre := Donnees.couleur("brun_2").lerp(Color.WHITE, 0.25)
+		sprite.modulate = Color.WHITE.lerp(sombre, part * float(_incendie.get("noircir", 0.0)))
+		return
+	_brule = 0.0
+	for f in _flammes:
+		for cle_f in ["vive", "faible"]:
+			if f[cle_f] != null:
+				f[cle_f].queue_free()
+	_flammes.clear()
+	if _lumiere and not def.has("lumiere"):
+		_lumiere.queue_free()
+		_lumiere = null
+	# l'arbre s'est consumé : souche calcinée, braises à son pied (où l'on peut prendre le feu)
+	epuise = true
+	visible = false
+	var ep: Dictionary = def.get("epuisement", {})
+	if ep.has("repousse_s"):
+		repousse_restante = float(ep["repousse_s"])
+	if _incendie.has("trace") and carte.traces:
+		carte.traces.ajouter(str(_incendie["trace"]), position.x, 0.0, position.y)
+	var braises := str(_incendie.get("braises", ""))
+	if braises != "" and carte.objet_place_proche(braises, position, 40.0) == null:
+		carte.placer_objet(braises, position + Vector2(0, 2))
+	if _incendie.has("message_fin"):
+		Etat.dire(str(_incendie["message_fin"]))
+	carte.noter_etat(self)
+	_revoir_traitement()
 
 
 func vers_dict() -> Dictionary:
