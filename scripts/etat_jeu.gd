@@ -933,14 +933,72 @@ func outil_equipe_pour(action: String) -> String:
 	return ""
 
 
-## Ce que les outils équipés apportent à un geste, d'après leur bloc « outil.effets.<action> » :
+## L'outil tenu en main (premier emplacement), "" à mains nues. Demande d'Axel (20/12) : l'outil
+## qu'exige une action doit être EN MAIN, pas seulement à la ceinture.
+func en_main() -> String:
+	var ordre := emplacements()
+	if ordre.is_empty():
+		return ""
+	var id: String = equipement.get(ordre[0], "")
+	return id if id != "" and quantite(id) > 0 else ""
+
+
+func est_en_main(id: String) -> bool:
+	return id != "" and en_main() == id
+
+
+## L'outil en main s'il sert à ce geste, sinon "".
+func en_main_pour(action: String) -> String:
+	var id := en_main()
+	return id if id != "" and action in _gestes(id) else ""
+
+
+## Refus d'une action faute d'outil en main : où est l'outil (« ceinture » ou « sac ») dit quoi
+## faire (data/inventaire.json « message_outil_ceinture » / « message_outil_au_sac »).
+func outil_pas_en_main(ou: String) -> Dictionary:
+	essayer("echec:outil_au_sac")
+	var cle := "message_outil_ceinture" if ou == "ceinture" else "message_outil_au_sac"
+	return {"ok": false, "raison": Donnees.inventaire.get(cle, "Il faut prendre l'outil en main.")}
+
+
+## L'outil qu'il faut pour ce geste (ou cet outil précis) est-il prêt ? Le meneur doit le tenir en
+## main ; un villageois qui travaille seul peut le prendre à la ceinture.
+func outil_pret(action: String, id := "", meneur := true) -> bool:
+	if meneur:
+		return (id != "" and est_en_main(id)) or en_main_pour(action) != ""
+	return (id != "" and est_equipe(id)) or outil_equipe_pour(action) != ""
+
+
+## Un outil qui sert sans être tenu (panier porté au dos : bloc « outil.porte » = "ceinture").
+func _sert_porte(id: String) -> bool:
+	return str(Donnees.ressources.get(id, {}).get("outil", {}).get("porte", "")) == "ceinture"
+
+
+## Où est l'outil qu'il faudrait pour ce geste (ou cet outil précis) : "main", "ceinture" (équipé
+## mais pas en main), "sac", ou "" si on n'en a pas.
+func ou_est_outil(action: String, id := "") -> String:
+	if (id != "" and est_en_main(id)) or en_main_pour(action) != "":
+		return "main"
+	if (id != "" and est_equipe(id)) or outil_equipe_pour(action) != "":
+		return "ceinture"
+	if (id != "" and quantite(id) > 0) or possede_outil_pour(action):
+		return "sac"
+	return ""
+
+
+## Ce que les outils apportent à un geste, d'après leur bloc « outil.effets.<action> » :
 ## durée (facteur, le meilleur outil l'emporte), rendement (facteur sur la récolte, idem) et bonus
-## (ressources en plus, cumulées). Seuls les outils équipés comptent, jamais ceux du sac.
+## (ressources en plus, cumulées). Compte l'outil EN MAIN, plus ceux qui servent portés
+## (« outil.porte » = "ceinture", le panier) ; jamais ceux du sac ni un outil de travail pendu à
+## la ceinture (règle d'Axel du 20/12 : on se sert de ce qu'on a en main).
 func effet_outils(action: String) -> Dictionary:
 	var r := {"duree": 1.0, "rendement": 1.0, "bonus": {}}
+	var main := en_main()
 	for e in emplacements():
 		var id: String = equipement.get(e, "")
 		if id == "" or quantite(id) <= 0:
+			continue
+		if id != main and not _sert_porte(id):
 			continue
 		var ef: Dictionary = Donnees.ressources.get(id, {}).get("outil", {}).get("effets", {}).get(action, {})
 		if ef.is_empty():

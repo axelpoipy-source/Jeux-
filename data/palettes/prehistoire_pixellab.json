@@ -819,6 +819,27 @@
   "ui/ressources/viande_crue.png",
   "ui/ressources/viande_cuite.png",
   "ui/ressources/viande_sechee.png",
-  "ui/ressources/voile.png"
+  "ui/ressources/voile.png",
+  "sprites/outils_main/hache_bronze.png",
+  "sprites/outils_main/pic_bronze.png",
+  "sprites/outils_main/faucille_bronze.png",
+  "sprites/outils_main/hache_fer.png",
+  "sprites/outils_main/pic_fer.png",
+  "sprites/outils_main/biface.png",
+  "sprites/outils_main/racloir.png",
+  "sprites/outils_main/epieu.png",
+  "sprites/outils_main/lance.png",
+  "sprites/outils_main/lampe_graisse.png",
+  "sprites/outils_main/panier.png",
+  "sprites/outils_main/arc.png",
+  "sprites/outils_main/propulseur.png",
+  "sprites/outils_main/filet.png",
+  "sprites/outils_main/hamecon.png",
+  "sprites/outils_main/faucille.png",
+  "sprites/outils_main/hache_polie.png",
+  "sprites/outils_main/percuteur.png",
+  "sprites/outils_main/pic_pierre.png",
+  "sprites/outils_main/pic_andouiller.png",
+  "sprites/outils_main/harpon.png"
  ]
 }

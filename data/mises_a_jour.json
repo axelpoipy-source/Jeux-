@@ -2,6 +2,31 @@
   "note": "Notes de mises à jour montrées dans le petit onglet discret (rouleau de peau). La plus récente EN PREMIER. Une entrée par publication : id unique (date + lettre), date lisible, notes courtes pour un joueur (une phrase, sans jargon), chacune avec une icône (chemin sous assets/, 20x20 px fins conseillé). Marche à suivre : CLAUDE.md, section « Notes de mises à jour ».",
   "mises_a_jour": [
     {
+      "id": "2026-12-20e",
+      "date": "20 décembre, matin",
+      "notes": [
+        {"icone": "ui/ressenti_rechauffe.png", "texte": "Au coin du feu, tu te réchauffes vraiment, même en hiver sous la neige, et ta santé revient peu à peu."},
+        {"icone": "ui/icone_camp.png", "texte": "Les feux ont de vraies flammes qui dansent : foyer de voyage, grand brasier de la tribu, fours et cheminées."},
+        {"icone": "ui/ressources/bois.png", "texte": "La foudre peut embraser un arbre : il brûle, puis laisse une souche calcinée et des braises."}
+      ]
+    },
+    {
+      "id": "2026-12-20d",
+      "date": "20 décembre, matin",
+      "notes": [
+        {"icone": "ui/ressources/hache_polie.png", "texte": "Ton personnage tient vraiment son outil : biface, hache, pic ou harpon dans la main à chaque geste."},
+        {"icone": "ui/icone_sac.png", "texte": "Pour couper, chasser, pêcher ou miner, l'outil doit être en main : touche-le à ta ceinture pour le prendre."}
+      ]
+    },
+    {
+      "id": "2026-12-20c",
+      "date": "20 décembre, matin",
+      "notes": [
+        {"icone": "ui/reglages/bruits.png", "texte": "Tu entends enfin les sons et la musique dans la version navigateur, sur téléphone comme sur PC."},
+        {"icone": "ui/reglages/musique.png", "texte": "Les ambiances de la nature tournent en entier au lieu de rejouer la même seconde."}
+      ]
+    },
+    {
       "id": "2026-12-20b",
       "date": "20 décembre, nuit",
       "notes": [

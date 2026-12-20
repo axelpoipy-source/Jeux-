@@ -47,6 +47,7 @@ var meteo: Dictionary = {}          # data/meteo.json
 var saisons: Dictionary = {}        # data/saisons.json       # cycle du jour, lucioles (data/ambiance/)         # effets de la chaleur et du froid sur les besoins
 var minage: Dictionary = {}         # data/minage.json : outils, minerais, procédés du minage
 var inventaire: Dictionary = {}     # data/inventaire.json : sac à dos, emplacements d'outils, ouverture
+var outils_en_main: Dictionary = {} # data/outils_en_main.json : outil dessiné dans la main pendant les gestes
 var camp: Dictionary = {}           # data/camp.json : campement (tâches, logement, réserves)
 var reglages: Dictionary = {}       # data/reglages.json : panneau Réglages et options (curseurs de volume)
 var carte: Dictionary = {}          # data/carte/generation.json : carte vue de dessus (terrains, biomes, peuplement)
@@ -138,6 +139,7 @@ func charger() -> void:
 	mises_a_jour = _lire(RACINE + "mises_a_jour.json").get("mises_a_jour", [])
 	minage = _lire(RACINE + "minage.json")
 	inventaire = _lire(RACINE + "inventaire.json")
+	outils_en_main = _lire(RACINE + "outils_en_main.json")
 	carte = _lire(RACINE + "carte/generation.json")
 	camp = _lire(RACINE + "camp.json")
 	reglages = _lire(RACINE + "reglages.json")

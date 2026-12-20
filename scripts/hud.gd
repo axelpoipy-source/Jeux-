@@ -1529,7 +1529,8 @@ func _remplir_sac(boite: Control) -> void:
 	var corps := HBoxContainer.new()
 	corps.add_theme_constant_override("separation", 6)
 	boite.add_child(corps)
-	# équipement : la main, puis la ceinture ; toucher une case remet l'outil au sac
+	# équipement : la main, puis la ceinture. Toucher l'outil de la ceinture le prend en main (il
+	# faut l'outil EN MAIN pour agir, règle d'Axel du 20/12) ; toucher la main le remet au sac.
 	var equip := VBoxContainer.new()
 	equip.add_theme_constant_override("separation", 4)
 	corps.add_child(equip)
@@ -1541,7 +1542,13 @@ func _remplir_sac(boite: Control) -> void:
 		elif e.has("icone_vide"):
 			tex = Donnees.texture(e["icone_vide"])
 		var empl: String = e["id"]
-		var c := _case_sac(tex, 0, id != "", 28, func(): _sac_nom = ""; Etat.desequiper(empl))
+		var en_main := empl == str(Etat.emplacements()[0]) if not Etat.emplacements().is_empty() else true
+		var c := _case_sac(tex, 0, id != "", 28, func():
+			_sac_nom = ""
+			if en_main:
+				Etat.desequiper(empl)
+			else:
+				Etat.equiper(id))
 		c.tooltip_text = "%s : %s" % [e.get("nom", empl), Donnees.nom_ressource(id)] if id != "" else str(e.get("nom", empl))
 		if id == "":
 			c.disabled = true
