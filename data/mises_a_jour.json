@@ -2,6 +2,14 @@
   "note": "Notes de mises à jour montrées dans le petit onglet discret (rouleau de peau). La plus récente EN PREMIER. Une entrée par publication : id unique (date + lettre), date lisible, notes courtes pour un joueur (une phrase, sans jargon), chacune avec une icône (chemin sous assets/, 20x20 px fins conseillé). Marche à suivre : CLAUDE.md, section « Notes de mises à jour ».",
   "mises_a_jour": [
     {
+      "id": "2026-12-20h",
+      "date": "20 décembre, midi",
+      "notes": [
+        {"icone": "ui/icone_aide.png", "texte": "Chaque savoir dit quoi chercher et où : nouvelle rubrique « À chercher » dans la bulle d'aide."},
+        {"icone": "ui/ressources/feuilles.png", "texte": "Les buissons feuillus donnent des feuilles à la main, et le livre s'ouvre sur ta dernière recette."}
+      ]
+    },
+    {
       "id": "2026-12-20g",
       "date": "20 décembre, midi",
       "notes": [
