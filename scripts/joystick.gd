@@ -18,8 +18,7 @@ func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	# toujours sur un appareil tactile ; sur PC elle apparaît dès qu'un doigt touche l'écran
-	_montre = DisplayServer.is_touchscreen_available() or OS.has_feature("mobile") \
-		or OS.has_feature("web_android") or OS.has_feature("web_ios") or bool(_conf.get("toujours", false))
+	_montre = Donnees.appareil_tactile() or bool(_conf.get("toujours", false))
 	get_viewport().size_changed.connect(_placer)
 	_placer()
 
