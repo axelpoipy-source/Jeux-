@@ -91,8 +91,8 @@ func _ready() -> void:
 
 
 func _sur_visibilite(_args) -> void:
-	var cache := bool(JavaScriptBridge.eval("document.hidden", true))
-	AudioServer.set_bus_mute(0, cache)
+	Etat.onglet_cache = bool(JavaScriptBridge.eval("document.hidden", true))
+	Etat.appliquer_volumes()
 
 
 ## Bruits fondus dans l'ambiance (data/sons.json « mixage ») : un peu d'écho de plein air et des
