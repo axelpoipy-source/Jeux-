@@ -111,7 +111,7 @@ func _process(_delta: float) -> bool:
 	verifier(rb.get("resultat", "") == "reussi" and etat.quantite("batee") == 1, "on creuse une batée")
 	etat.equiper("batee")
 	verifier(fe.verifier()["ok"], "batée en main, on peut laver le gravier")
-	verifier(load("res://scripts/heros_carte.gd").anim_geste(fe.def) == "cueillir", "on lave accroupi au bord de l'eau")
+	verifier(load("res://scripts/heros_carte.gd").anim_geste(fe.def) == "laver", "on lave accroupi au bord de l'eau")
 	for i in 3:
 		fe.agir(etat.membres[0]["id"])
 	verifier(etat.quantite("cassiterite") > 0, "on lave de la cassitérite (%d)" % etat.quantite("cassiterite"))

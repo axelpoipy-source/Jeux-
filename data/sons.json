@@ -419,6 +419,10 @@
       "son": "cueillir",
       "intervalle_s": 2.6
     },
+    "laver": {
+      "son": "boire",
+      "intervalle_s": 1.8
+    },
     "cueillir_haut": {
       "son": "cueillir",
       "intervalle_s": 2.6

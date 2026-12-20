@@ -2,14 +2,15 @@
   "note": "Notes de mises à jour montrées dans le petit onglet discret (rouleau de peau). La plus récente EN PREMIER. Une entrée par publication : id unique (date + lettre), date lisible, notes courtes pour un joueur (une phrase, sans jargon), chacune avec une icône (chemin sous assets/, 20x20 px fins conseillé). Marche à suivre : CLAUDE.md, section « Notes de mises à jour ».",
   "mises_a_jour": [
     {
-<<<<<<< HEAD
       "id": "2026-12-20m",
       "date": "20 décembre, midi",
       "notes": [
         {"icone": "ui/ressources/cassiterite.png", "texte": "L'étain se cherche comme autrefois : dans les graviers des torrents, au pied des montagnes, loin du camp."},
         {"icone": "ui/ressources/batee.png", "texte": "Creuse une batée dans le bois et lave le gravier au bord de l'eau : les grains noirs d'étain restent au fond."},
         {"icone": "ui/icone_camp.png", "texte": "Quand tu sais fondre le cuivre, une astuce te dit où partir chercher l'étain."}
-=======
+      ]
+    },
+    {
       "id": "2026-12-20h",
       "date": "20 décembre, midi",
       "notes": [
@@ -34,7 +35,6 @@
       "notes": [
         {"icone": "ui/fermer_croix.png", "texte": "Chaque fenêtre a sa petite croix rouge dans le coin pour la fermer d'un geste."},
         {"icone": "ui/ressources/bois.png", "texte": "Un arbre frappé par la foudre brûle pour de vrai : les flammes suivent ses branches et son feuillage noircit."}
->>>>>>> origin/claude/project-thread-epslf0
       ]
     },
     {

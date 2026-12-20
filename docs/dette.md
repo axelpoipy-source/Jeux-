@@ -198,7 +198,7 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 
 ## Prospection de l'étain dans les torrents (20/12)
 
-- Le geste de lavage à la batée reprend l'animation « cueillir » (accroupi) : pas d'animation propre de batée qu'on fait tourner dans l'eau (crédit PixelLab épuisé). La batée n'est pas dessinée dans la main (`sans_main`, comme la pagaie).
+- Le geste de lavage à la batée (« laver ») joue le corps de « cueillir » (accroupi) avec la batée dessinée dans la main (système de l'outil en main), le bruit de l'eau et des gouttes : pas d'animation propre de batée qu'on fait tourner dans l'eau (crédit PixelLab épuisé).
 - Les bancs de graviers sont posés au centre d'une case de berge : ils ne suivent pas exactement la courbe du courant.
 - `flanc_etain` (granite à cassitérite) n'est plus posé sur la carte mais reste déclaré pour les anciennes parties sauvegardées ; à retirer quand on cassera la compatibilité des sauvegardes.
 

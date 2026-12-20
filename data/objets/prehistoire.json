@@ -4257,7 +4257,8 @@
       "hutte_mammouth": "dormir",
       "_repli": {
         "batir": "action",
-        "lancer": "chasser"
+        "lancer": "chasser",
+        "laver": "cueillir"
       }
     },
     "course": {

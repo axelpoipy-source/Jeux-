@@ -854,7 +854,7 @@
             "rendement_minerai": 1.0,
             "teneur_min": 0.0,
             "duree": 1.0,
-            "anim": "cueillir"
+            "anim": "laver"
           }
         ],
         "message_sans_outil": "Il faudrait une batée, une écuelle de bois large et plate, pour laver ce gravier dans le courant.",
