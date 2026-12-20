@@ -803,4 +803,4 @@ func _construire_et_lancer(g: int) -> void:
 	_cadrer()
 	hud.initialiser()
 	Etat.dire("Graine %d. Un humain seul, à l'aube." % g)
-	hud.montrer_tutoriel_si_premiere_fois()
+	hud.demarrer_guide()

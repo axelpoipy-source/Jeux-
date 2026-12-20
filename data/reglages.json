@@ -1,7 +1,28 @@
 {
   "note": "Panneau « Réglages et options » (icône roue de pierre, en haut à droite). « volumes » : un curseur par ligne, icône sous assets/, bus audio de Godot qu'il règle (s'il n'existe pas encore, la valeur est gardée et appliquée dès qu'il existe : Etat.appliquer_volumes()). Le fil des sons ajoute ici ses curseurs. Valeurs du joueur : user://reglages.json.",
   "volumes": [
-    {"id": "musique", "nom": "Musique", "icone": "ui/reglages/musique.png", "bus": "Musique", "defaut": 0.8},
-    {"id": "bruits", "nom": "Bruits du monde", "icone": "ui/reglages/bruits.png", "bus": "Bruits", "defaut": 0.8}
-  ]
+    {
+      "id": "musique",
+      "nom": "Musique",
+      "icone": "ui/reglages/musique.png",
+      "bus": "Musique",
+      "defaut": 0.8
+    },
+    {
+      "id": "bruits",
+      "nom": "Bruits du monde",
+      "icone": "ui/reglages/bruits.png",
+      "bus": "Bruits",
+      "defaut": 0.8
+    }
+  ],
+  "options": [
+    {
+      "id": "guide",
+      "nom": "Guide",
+      "icone": "ui/guide/main.png",
+      "defaut": true
+    }
+  ],
+  "note_options": "« options » : interrupteurs du joueur (tuile du panneau Réglages), valeur gardée par Etat.option() / Etat.regler_option() dans user://reglages.json. « guide » : la Main des Anciens qui guide le début de partie (data/tutoriel.json)."
 }

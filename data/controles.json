@@ -138,5 +138,15 @@
       "icone": 32,
       "marge": 10
     }
+  },
+  "ramassage_continu": {
+    "note": "Façon Don't Starve (demande d'Axel, 20/12) : tant que la touche d'action (Espace) ou le bouton main reste enfoncé, le personnage enchaîne seul les gestes sur ce qui est autour de lui, puis s'arrête au relâché. rayon : distance (unités du monde) où il va chercher l'objet suivant, autour de lui seulement ; actions : les gestes qu'il enchaîne (ajouter « abattre » ou « miner » pour qu'il coupe ou casse aussi, outil en main ; laissés de côté pour ne pas raser un bosquet par mégarde) ; delai_s : temps d'appui avant que l'enchaînement commence (un appui bref agit une fois, comme avant).",
+    "rayon": 56,
+    "actions": [
+      "ramasser",
+      "cueillir",
+      "fouiller"
+    ],
+    "delai_s": 0.3
   }
 }
