@@ -453,7 +453,7 @@ func cible_pour(h: Node2D, id_tache: String) -> Node:
 		var res = reservations.get(o)
 		if res != null and int(res) != h.membre_id:
 			continue
-		if h.evite(o) or not convient(o, t) or not o.verifier()["ok"] or reserve_pleine(t, o):
+		if h.evite(o) or not convient(o, t) or not o.verifier(false)["ok"] or reserve_pleine(t, o):
 			continue
 		var d: float = o.position.distance_to(h.position)
 		if d < note:

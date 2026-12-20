@@ -253,7 +253,8 @@
           "cueillir": {
             "rendement": 2
           }
-        }
+        },
+        "porte": "ceinture"
       },
       "au_sol": [
         "props/atelier/panier_0.png",
