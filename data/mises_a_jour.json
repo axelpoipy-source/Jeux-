@@ -2,6 +2,39 @@
   "note": "Notes de mises à jour montrées dans le petit onglet discret (rouleau de peau). La plus récente EN PREMIER. Une entrée par publication : id unique (date + lettre), date lisible, notes courtes pour un joueur (une phrase, sans jargon), chacune avec une icône (chemin sous assets/, 20x20 px fins conseillé). Marche à suivre : CLAUDE.md, section « Notes de mises à jour ».",
   "mises_a_jour": [
     {
+      "id": "2026-12-20r",
+      "date": "20 décembre, après-midi",
+      "notes": [
+        {"icone": "ui/guide/main.png", "texte": "Le guide ne te bloque plus : tu marches à travers sa carte, la croix l'arrête et la petite main le reprend."}
+      ]
+    },
+    {
+      "id": "2026-12-20q",
+      "date": "20 décembre, après-midi",
+      "notes": [
+        {"icone": "ui/icone_arbre.png", "texte": "L'arbre des savoirs se suit pas à pas : il suffit de maîtriser le savoir d'avant pour apprendre le suivant."},
+        {"icone": "ui/icone_arbre.png", "texte": "Plus besoin de maîtriser la moitié d'une époque pour passer à la suivante."},
+        {"icone": "ui/reglages/son_coupe.png", "texte": "Une tuile « Couper le son » dans les Réglages fait taire tout le jeu d'un geste."},
+        {"icone": "ui/reglages/son.png", "texte": "Dans le navigateur, le jeu se tait quand tu changes d'onglet et reprend quand tu reviens."}
+      ]
+    },
+    {
+      "id": "2026-12-20p",
+      "date": "20 décembre, après-midi",
+      "notes": [
+        {"icone": "ui/guide/main.png", "texte": "La Main des Anciens te guide pas à pas dans tes premiers savoirs, du premier silex au feu de la tribu."},
+        {"icone": "ui/guide/fleche.png", "texte": "Une flèche d'ocre montre la chose à faire ; touche la carte du guide pour qu'il reparle."},
+        {"icone": "ui/icone_reglages.png", "texte": "Le guide s'éteint ou se rallume dans les Réglages."}
+      ]
+    },
+    {
+      "id": "2026-12-20o",
+      "date": "20 décembre, après-midi",
+      "notes": [
+        {"icone": "ui/icone_agir.png", "texte": "Garde Espace ou le bouton main enfoncé : ton personnage ramasse tout ce qui est autour, l'un après l'autre."}
+      ]
+    },
+    {
       "id": "2026-12-20n",
       "date": "20 décembre, après-midi",
       "notes": [

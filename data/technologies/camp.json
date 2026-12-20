@@ -16,10 +16,7 @@
         "manque_logement"
       ],
       "message_eclairement": "Tout le monde ne tient pas sous le même toit... Des herbes liées en bottes sur des perches couvriraient vite une hutte de plus.",
-      "prerequis": [
-        "abri_branches",
-        "cordes_fibres"
-      ],
+      "prerequis": ["cordes_fibres"],
       "apprentissage": {
         "cout": {
           "herbes": 4
@@ -100,9 +97,7 @@
         "nourriture_perdue"
       ],
       "message_eclairement": "La viande a tourné pendant la nuit. Dans un trou frais, couvert de pierres et de branches, elle tiendrait plus longtemps...",
-      "prerequis": [
-        "abri_branches"
-      ],
+      "prerequis": ["hutte_herbes"],
       "apprentissage": {
         "cout": {
           "bois": 2
@@ -182,10 +177,7 @@
         "poisson_peche"
       ],
       "message_eclairement": "Les poissons remontent toujours par le même passage. Un panier ouvert d'un côté, posé là, les attraperait à notre place...",
-      "prerequis": [
-        "vannerie",
-        "peche"
-      ],
+      "prerequis": ["vannerie"],
       "apprentissage": {
         "cout": {
           "fibres": 3
@@ -392,10 +384,7 @@
         "cordelette_tressee"
       ],
       "message_eclairement": "Des fils croisés à angle droit, serrés les uns contre les autres, feraient une étoffe souple et légère...",
-      "prerequis": [
-        "cordes_fibres",
-        "agriculture"
-      ],
+      "prerequis": ["agriculture"],
       "apprentissage": {
         "cout": {
           "fibres": 4
@@ -475,10 +464,7 @@
         "tribu_nombreuse"
       ],
       "message_eclairement": "La tribu est nombreuse maintenant. Ensemble, nous pourrions dresser une pierre si grande qu'on la verrait de loin, pour toujours...",
-      "prerequis": [
-        "maison_torchis",
-        "pierre_polie"
-      ],
+      "prerequis": ["maison_torchis"],
       "apprentissage": {
         "cout": {
           "pierre": 6

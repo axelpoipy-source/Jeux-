@@ -114,7 +114,7 @@ func _construire_et_lancer(g: int) -> void:
 	_cadrer()
 	hud.initialiser()
 	Etat.dire("Graine %d. Un humain seul, à l'aube." % g)
-	hud.montrer_tutoriel_si_premiere_fois()
+	hud.demarrer_guide()
 
 
 ## Un premier inconnu à quelques centaines de pas du départ, pour que la tribu puisse se former
@@ -360,6 +360,23 @@ func agir_le_plus_proche() -> void:
 	var o = monde.objet_proche(humain.position, humain.portee, _besoins_de(humain))
 	if o:
 		agir_sur(o)
+
+
+## Touche d'action (ou bouton main) maintenue : dès que le meneur a fini son geste, il va au prochain
+## objet à ramasser autour de lui (data/controles.json, « ramassage_continu »), jusqu'au relâché.
+func ramasser_autour() -> void:
+	if humain == null or monde == null or humain.occupe() or humain.cible_objet != null:
+		return
+	# le joueur dirige lui-même (ZQSD, manette à l'écran) : il garde la main
+	if InputMap.has_action("haut") and Input.get_vector("gauche", "droite", "haut", "bas") != Vector2.ZERO:
+		return
+	if joystick and joystick.direction != Vector2.ZERO:
+		return
+	var conf: Dictionary = Donnees.ramassage_continu
+	var o: Node = monde.objet_a_ramasser(humain.position, float(conf.get("rayon", 56)),
+			conf.get("actions", ["ramasser", "cueillir"]), humain.evite)
+	if o:
+		humain.aller_agir(o)
 
 
 func _besoins_de(h: Node2D) -> Dictionary:

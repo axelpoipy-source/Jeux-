@@ -1,10 +1,150 @@
 {
-  "note": "Tutoriel du premier lancement : quelques pages qui expliquent le fonctionnement de départ et le but, sans rien révéler de ce qu'on découvre en essayant (carnet d'astuces). Montré une seule fois, à la toute première partie (user://tutoriel_vu).",
-  "pages": [
-    {"titre": "L'Aube des Âges", "texte": "Tu guides l'humanité depuis l'aube des temps. Un humain seul, au cœur d'un monde sauvage : à toi de le faire survivre, puis de faire grandir sa tribu à travers les âges."},
-    {"titre": "Se déplacer et agir", "texte": "Marche avec la manette en bas à gauche sur téléphone, ou avec Z, Q, S, D sur PC. Approche-toi d'une plante, d'une pierre ou d'un animal : le bouton main (ou Espace) agit sur ce qui est le plus proche."},
-    {"titre": "Survivre", "texte": "En haut à gauche : l'eau, la nourriture et la santé. Bois aux rivières, mange ce que tu récoltes. Le froid, la chaleur, la nuit et les bêtes sauvages sont dangereux."},
-    {"titre": "Découvrir", "texte": "Personne ne te dira tout. Observe, ramasse, essaie : chaque expérience peut faire naître une idée dans l'arbre des savoirs. La bulle en bas à gauche garde les astuces apprises en essayant."},
-    {"titre": "Le but", "texte": "Rassemble une tribu, apprends à maîtriser le feu, la pierre, puis les métaux, et traverse les âges dans l'ordre de l'histoire réelle, jusqu'au jour où tes descendants partiront coloniser d'autres planètes. Si la tribu s'éteint, tout recommence, mais une part du savoir se transmet."}
-  ]
+  "note": "Guide du début de partie, « la Main des Anciens » (demande d'Axel, 20/12 : un tuto qui explique petit à petit le fonctionnement du jeu et le but, et guide le joueur dans les premières technologies avec des objectifs et un guide). Il GUIDE, il n'oblige pas : rien n'est imposé, il s'éteint dans les Réglages (tuile « Guide »). Une carte en haut au centre montre l'objectif (icône, mots, n/q) ; à chaque nouvelle étape le guide parle (« explication », puis « pc » ou « tactile » selon l'appareil) ; une flèche d'ocre montre où aller (objet de la carte ou bouton). Les étapes s'enchaînent dans l'ordre ; une étape déjà faite est passée d'elle-même. Script : scripts/guide.gd. Avancement gardé dans la sauvegarde (Etat.guide).",
+  "note_conditions": "« condition » : {\"deplacement\": unités parcourues} | {\"possede\": {ressource: n}} | {\"evenement\": id} (déjà survenu dans la partie) | {\"savoir\": id, \"etat\": eclairee|en_apprentissage|maitrisee} (au moins cet état) | {\"membres\": n} | {\"besoin\": id, \"sous\"|\"dessus\": valeur} | {\"lu\": secondes} (le temps de lire, ). « cible » (facultative) : sans elle, la flèche se déduit de la condition (ressource manquante -> objet le plus proche qui la donne, ou recette ; savoir -> son coût puis l'arbre, puis ses objectifs). {\"ui\": bouton} | {\"eau\": true} | {\"aliment\": true} | {\"recette\": id}.",
+  "guide": {
+    "nom": "La Main des Anciens",
+    "icone": "ui/guide/main.png",
+    "fleche": "ui/guide/fleche.png",
+    "coche": "ui/guide/coche.png",
+    "parole_s": 12,
+    "attente": "Le savoir mûrit, patience…",
+    "largeur": 160,
+    "etapes": [
+      {
+        "id": "bienvenue",
+        "icone": "ui/mises_a_jour/manette.png",
+        "objectif": "Fais quelques pas",
+        "explication": "Je suis la Main des Anciens. Tu es seul, à l'aube de l'humanité : ton but est de faire grandir ta tribu d'âge en âge, jusqu'aux étoiles.",
+        "pc": "Marche avec Z, Q, S, D ou touche le sol.",
+        "tactile": "Marche avec la manette en bas à gauche, ou touche le sol.",
+        "condition": {"deplacement": 90}
+      },
+      {
+        "id": "silex",
+        "icone": "ui/ressources/silex.png",
+        "objectif": "Ramasse 3 silex",
+        "explication": "Le silex est la pierre qui coupe. La flèche te montre le plus proche.",
+        "pc": "Approche-toi et appuie sur Espace. Garde-la enfoncée pour tout ramasser autour de toi.",
+        "tactile": "Touche-le, ou approche-toi et appuie sur la main. Garde-la appuyée pour tout ramasser autour de toi.",
+        "condition": {"possede": {"silex": 3}}
+      },
+      {
+        "id": "idee",
+        "icone": "ui/icone_arbre.png",
+        "objectif": "Apprends la taille du silex",
+        "explication": "Ce silex t'a donné une idée ! Les savoirs sont cachés : chaque découverte en éclaire un dans l'arbre des savoirs. Ouvre-le, touche l'idée et commence à l'apprendre.",
+        "condition": {"savoir": "taille_silex", "etat": "en_apprentissage"}
+      },
+      {
+        "id": "eclats",
+        "icone": "ui/ressources/eclat.png",
+        "objectif": "Taille 3 éclats",
+        "explication": "Apprendre, c'est pratiquer. Ouvre l'atelier : la recette s'est inscrite dans le livre. Chaque éclat coûte un silex.",
+        "condition": {"savoir": "taille_silex", "etat": "maitrisee"}
+      },
+      {
+        "id": "biface",
+        "icone": "ui/ressources/biface.png",
+        "objectif": "Taille un biface",
+        "explication": "Savoir maîtrisé ! Sa fiche raconte la vraie science derrière. Avec 2 silex et un galet, taille un biface : il abat les arbres et chasse.",
+        "condition": {"evenement": "biface_taille"}
+      },
+      {
+        "id": "kit",
+        "icone": "ui/ressources/kit_allumage.png",
+        "objectif": "Monte un kit d'allumage",
+        "explication": "Le feu va tout changer. Deux silex frappés au-dessus de l'amadou, ce champignon sec des vieilles souches, font jaillir l'étincelle.",
+        "condition": {"evenement": "kit_allumage_monte"}
+      },
+      {
+        "id": "allume_feu",
+        "icone": "ui/ressources/allume_feu.png",
+        "objectif": "Prépare un allume-feu",
+        "explication": "Des feuilles sèches autour de l'amadou attrapent la braise. Ramasse-les au sol ou arrache-les aux buissons.",
+        "condition": {"evenement": "allume_feu_prepare"}
+      },
+      {
+        "id": "feu",
+        "icone": "ui/icone_camp.png",
+        "objectif": "Allume un feu",
+        "explication": "Trois bois, l'allume-feu et ton kit : à l'atelier ! Le feu réchauffe, éloigne les bêtes et cuit la viande.",
+        "condition": {"evenement": "feu_allume"}
+      },
+      {
+        "id": "maitrise_feu",
+        "icone": "ui/branche_feu.png",
+        "objectif": "Apprends la maîtrise du feu",
+        "explication": "Un feu né une fois ne suffit pas : apprends à le faire naître quand tu veux. L'arbre des savoirs demande 10 bois.",
+        "condition": {"savoir": "maitrise_feu", "etat": "en_apprentissage"}
+      },
+      {
+        "id": "rencontre",
+        "icone": "ui/mises_a_jour/nomades.png",
+        "objectif": "Trouve un autre humain",
+        "explication": "Seul, on ne va pas loin. Un inconnu erre non loin d'ici : va à sa rencontre, il te suivra.",
+        "condition": {"membres": 2}
+      },
+      {
+        "id": "feu_tribu",
+        "icone": "ui/icone_camp.png",
+        "objectif": "Allume le feu de la tribu",
+        "explication": "Vous voilà deux ! Un grand feu cerclé de 4 pierres fixe la tribu : ce sera votre campement, et chacun y aura sa tâche.",
+        "condition": {"evenement": "feu_tribu_allume"}
+      },
+      {
+        "id": "repas",
+        "icone": "ui/ressources/viande_cuite.png",
+        "objectif": "Cuis un repas",
+        "explication": "Chasse un petit gibier, biface en main, puis pose la viande sur la peau de l'atelier, près du feu. Tu maîtriseras le feu.",
+        "condition": {"savoir": "maitrise_feu", "etat": "maitrisee"}
+      },
+      {
+        "id": "suite",
+        "icone": "ui/icone_aide.png",
+        "objectif": "La suite t'appartient",
+        "explication": "Je me tais. La bulle en bas à gauche te dira quoi chercher, et où. La poterie, le cuivre, le bronze… À toi de traverser les âges !",
+        "condition": {"lu": 14}
+      }
+    ],
+    "rappels": [
+      {
+        "id": "soif",
+        "icone": "ui/besoin_eau.png",
+        "objectif": "Bois",
+        "explication": "Tu as soif ! Va au bord d'une rivière ou d'un lac et agis sur l'eau. La mer est salée.",
+        "quand": {"besoin": "eau", "sous": 40},
+        "fin": {"besoin": "eau", "dessus": 80},
+        "cible": {"eau": true},
+        "duree_max_s": 60
+      },
+      {
+        "id": "faim",
+        "icone": "ui/besoin_nourriture.png",
+        "objectif": "Mange",
+        "explication": "Tu as faim ! Cueille des baies ou des fruits, puis touche l'icône Manger en haut à droite.",
+        "quand": {"besoin": "nourriture", "sous": 40},
+        "fin": {"besoin": "nourriture", "dessus": 70},
+        "cible": {"aliment": true},
+        "duree_max_s": 60
+      },
+      {
+        "id": "sommeil",
+        "icone": "ui/besoin_sommeil.png",
+        "objectif": "Dors",
+        "explication": "Tu tombes de sommeil. 4 feuilles à l'atelier font un lit : couche-toi dessus.",
+        "quand": {"besoin": "sommeil", "sous": 30},
+        "fin": {"besoin": "sommeil", "dessus": 70},
+        "cible": {"recette": "etendre_lit_feuilles"},
+        "duree_max_s": 60
+      },
+      {
+        "id": "nuit",
+        "icone": "ui/icone_camp.png",
+        "objectif": "Reste près du feu",
+        "explication": "La nuit tombe. Il fait froid et les bêtes rôdent : un feu te protège.",
+        "quand": {"evenement": "nuit_tombee"},
+        "fin": {"lu": 16}
+      }
+    ]
+  }
 }

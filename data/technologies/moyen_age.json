@@ -17,11 +17,7 @@
       ],
       "eclairee_si_prerequis": true,
       "message_eclairement": "L'araire gratte à peine les terres lourdes du nord : un coutre et un soc de fer, un versoir qui retourne la motte, et tout change.",
-      "prerequis": [
-        "fer",
-        "agriculture",
-        "roue"
-      ],
+      "prerequis": ["fer"],
       "apprentissage": {
         "cout": {
           "fer": 2,
@@ -110,10 +106,7 @@
       ],
       "eclairee_si_prerequis": true,
       "message_eclairement": "Le joug étrangle le cheval qui tire. Un collier rembourré, posé sur les épaules, et il traîne quatre fois plus lourd.",
-      "prerequis": [
-        "roue",
-        "travail_peaux"
-      ],
+      "prerequis": ["charrue_lourde"],
       "apprentissage": {
         "cout": {
           "cuir": 3,
@@ -156,10 +149,7 @@
       ],
       "eclairee_si_prerequis": true,
       "message_eclairement": "Là où aucune rivière ne coule, le vent souffle encore : des ailes de toile pourraient tourner la meule.",
-      "prerequis": [
-        "moulin_eau",
-        "charrue_lourde"
-      ],
+      "prerequis": ["moulin_eau"],
       "apprentissage": {
         "cout": {
           "bois": 8,
@@ -201,10 +191,7 @@
       ],
       "eclairee_si_prerequis": true,
       "message_eclairement": "Des chiffons de lin pilés dans l'eau par les maillets du moulin, une pâte étalée sur un tamis : une feuille mince, bien moins chère que le parchemin.",
-      "prerequis": [
-        "moulin_eau",
-        "ecriture"
-      ],
+      "prerequis": ["moulin_eau"],
       "apprentissage": {
         "cout": {
           "fibres": 4,
@@ -248,10 +235,7 @@
       ],
       "eclairee_si_prerequis": true,
       "message_eclairement": "Une aiguille de fer frottée à la pierre d'aimant, posée sur un brin de paille dans l'eau, se tourne toujours vers le nord.",
-      "prerequis": [
-        "voile",
-        "fer"
-      ],
+      "prerequis": ["astronomie"],
       "apprentissage": {
         "cout": {
           "fer": 1,
@@ -293,10 +277,7 @@
       ],
       "eclairee_si_prerequis": true,
       "message_eclairement": "Le vieux moine ne lit plus ses manuscrits : deux verres bombés, bien polis, et les lettres redeviennent nettes.",
-      "prerequis": [
-        "verre",
-        "papier"
-      ],
+      "prerequis": ["papier"],
       "apprentissage": {
         "cout": {
           "perles_verre": 2,
@@ -341,11 +322,7 @@
       ],
       "eclairee_si_prerequis": true,
       "message_eclairement": "Un poids qui descend, une roue dentée retenue dent par dent : l'heure pourrait se compter sans soleil ni sablier.",
-      "prerequis": [
-        "moulin_eau",
-        "fer",
-        "astronomie"
-      ],
+      "prerequis": ["moulin_eau"],
       "apprentissage": {
         "cout": {
           "fer": 3,
@@ -386,10 +363,7 @@
       ],
       "eclairee_si_prerequis": true,
       "message_eclairement": "Avec les soufflets mus par la roue du moulin, le feu monte si haut que le fer coule liquide comme le bronze.",
-      "prerequis": [
-        "fer",
-        "moulin_eau"
-      ],
+      "prerequis": ["moulin_eau"],
       "apprentissage": {
         "cout": {
           "hematite": 4,
@@ -430,11 +404,7 @@
       ],
       "eclairee_si_prerequis": true,
       "message_eclairement": "Des lettres de métal fondues une à une, rangées en lignes, encrées et pressées sur le papier : cent livres au lieu d'un seul.",
-      "prerequis": [
-        "papier",
-        "lunettes",
-        "alphabet"
-      ],
+      "prerequis": ["papier"],
       "apprentissage": {
         "cout": {
           "papier": 4,

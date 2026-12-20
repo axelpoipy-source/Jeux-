@@ -101,10 +101,7 @@
         "abri_branches_construit"
       ],
       "message_eclairement": "Les feuilles laissent passer la pluie. Des peaux tendues sur une armature solide tiendraient mieux...",
-      "prerequis": [
-        "abri_branches",
-        "travail_peaux"
-      ],
+      "prerequis": ["hutte_herbes"],
       "apprentissage": {
         "cout": {
           "cuir": 1

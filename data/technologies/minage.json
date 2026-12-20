@@ -59,9 +59,7 @@
       ],
       "eclairee_par": "roche_minee",
       "message_eclairement": "La roche se fend le long de ses fissures. Avec une pointe dure, on ferait sauter des blocs entiers ?",
-      "prerequis": [
-        "taille_silex"
-      ],
+      "prerequis": ["broyage_ocre"],
       "apprentissage": {
         "cout": {
           "pierre": 4
@@ -150,10 +148,7 @@
       ],
       "eclairee_par": "argile_ramassee",
       "message_eclairement": "L'argile mouillée garde la forme des doigts. Et si le feu la durcissait ?",
-      "prerequis": [
-        "maitrise_feu",
-        "vannerie"
-      ],
+      "prerequis": ["vannerie"],
       "apprentissage": {
         "cout": {
           "argile": 3,

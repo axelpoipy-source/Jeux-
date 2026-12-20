@@ -3,13 +3,13 @@ extends SceneTree
 ## Usage (avec un affichage, ex. xvfb-run) :
 ##   godot --path . -s tests/capture_fenetres.gd -- dossier_sortie [largeur] [hauteur] [fenêtres…]
 ## Sans liste, capture : sac camp livre fabriquer arbre savoir fiche menu aide commandes maj
-## tutoriel defaite. Écrit dossier_sortie/<fenêtre>.png. Avec « bronze » dans la liste : la partie
+## defaite. Écrit dossier_sortie/<fenêtre>.png. Avec « bronze » dans la liste : la partie
 ## est d'abord menée à l'âge du bronze (habillage métal et tissu) ; avec « classique », jusqu'à
 ## l'alphabet (Antiquité classique : marbre et terre cuite) ; avec « medieval », jusqu'à
 ## l'imprimerie (âges intermédiaires : chêne, ferrures et enluminure).
 
 const TOUTES := ["sac", "camp", "livre", "fabriquer", "arbre", "savoir", "fiche", "menu", "aide",
-	"commandes", "maj", "tutoriel", "defaite"]
+	"commandes", "maj", "defaite"]
 
 var _partie: Node
 var _n := 0
@@ -52,8 +52,6 @@ func _ouvrir(nom: String) -> void:
 			hud.ouvrir_fiche("taille_silex")
 		"defaite":
 			hud._ouvrir("defaite", "soif")
-		"tutoriel":
-			hud._ouvrir("tutoriel", 0)
 		_:
 			hud.basculer(nom)
 
