@@ -22,6 +22,8 @@ var _bouton_vitesse: Button
 var _panneau: PanelContainer = null
 var _panneau_nom := ""
 var _panneau_arg = null
+## Croix rouge de fermeture, posée en haut à droite de la fenêtre ouverte (demande d'Axel, 20/12).
+var _croix: TextureButton = null
 const ScArbre := preload("res://scripts/arbre_savoirs.gd")
 var _cible: Node = null
 var _selection: Node = null
@@ -784,6 +786,7 @@ var _proche: Node = null
 
 
 func _process(_delta: float) -> void:
+	_placer_croix()
 	# les jauges bougent lentement : les redessiner 10 fois par seconde suffit
 	if Engine.get_process_frames() % 6 == 0:
 		_besoins.queue_redraw()
@@ -981,6 +984,7 @@ func fermer_panneau() -> void:
 		_panneau.queue_free()
 	_panneau = null
 	_panneau_nom = ""
+	_retirer_croix()
 	get_tree().paused = false
 
 
@@ -1006,8 +1010,68 @@ func _ouvrir(nom: String, arg = null) -> void:
 		p.resized.connect(func(): _cuire_panneau(p))
 	get_tree().paused = true
 	_remplir(arg)
+	_poser_croix()
 	if nom == "sac":
 		_animer_ouverture_sac()
+
+
+## Fenêtres sans croix : la défaite se quitte seulement en choisissant comment repartir.
+const SANS_CROIX := ["defaite"]
+
+
+## Pose la croix rouge en haut à droite de la fenêtre qui vient de s'ouvrir : toujours la même,
+## toujours au même coin, assez grande pour le doigt (26 unités de zone de toucher pour 18 de dessin).
+func _poser_croix() -> void:
+	_retirer_croix()
+	if _panneau_nom in SANS_CROIX:
+		return
+	var c := TextureButton.new()
+	c.name = "CroixFermer"
+	c.texture_normal = Donnees.texture("ui/fermer_croix.png")
+	c.texture_pressed = Donnees.texture("ui/fermer_croix_presse.png")
+	c.texture_hover = c.texture_normal
+	c.ignore_texture_size = true
+	c.stretch_mode = TextureButton.STRETCH_KEEP_CENTERED
+	c.custom_minimum_size = Vector2(26, 26)
+	c.size = c.custom_minimum_size
+	c.focus_mode = Control.FOCUS_NONE
+	c.tooltip_text = "Fermer"
+	c.pressed.connect(_clic_croix)
+	_racine.add_child(c)    # au-dessus de la fenêtre (ajoutée juste avant)
+	_croix = c
+	_placer_croix()
+
+
+func _clic_croix() -> void:
+	if _panneau_nom == "tutoriel":
+		_fin_tutoriel()
+	else:
+		fermer_panneau()
+
+
+func _retirer_croix() -> void:
+	if is_instance_valid(_croix):
+		_croix.queue_free()
+	_croix = null
+
+
+## La croix suit le coin haut droit de la fenêtre (qui se met en place, s'agrandit ou s'anime),
+## posée sur l'ornement du coin, et ne sort jamais de l'écran.
+func _placer_croix() -> void:
+	if not is_instance_valid(_croix):
+		return
+	if not is_instance_valid(_panneau):
+		_retirer_croix()
+		return
+	var ecran := _taille_ecran()
+	var coin := Vector2(_panneau.position.x + _panneau.size.x * _panneau.scale.x, _panneau.position.y)
+	var retrait := Vector2(-16, 16) if _plein_ecran() else Vector2(-8, 8)
+	var centre := coin + retrait
+	var demi := _croix.size / 2
+	centre.x = clampf(centre.x, demi.x + 2, ecran.x - demi.x - 2)
+	centre.y = clampf(centre.y, demi.y + 2, ecran.y - demi.y - 2)
+	_croix.position = (centre - demi).round()
+	_croix.modulate.a = _panneau.modulate.a
 
 
 func _rafraichir_panneau() -> void:
@@ -1191,15 +1255,6 @@ func _remplir_arbre(boite: Control) -> void:
 	icone.tooltip_text = "Savoirs"
 	haut.add_child(icone)
 	_onglets_ages(haut)
-	var fermer := Button.new()
-	fermer.icon = Donnees.texture("ui/icone_fermer.png")
-	fermer.tooltip_text = "Fermer"
-	fermer.custom_minimum_size = Vector2(26, 18)
-	fermer.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	fermer.focus_mode = Control.FOCUS_NONE
-	fermer.position = Vector2(taille.x - 40, 7)
-	fermer.pressed.connect(fermer_panneau)
-	page.add_child(fermer)
 
 	# sur la peau : l'arbre, ou un mot quand il n'y a encore rien à peindre
 	var zone := Rect2(peau_r.position + Vector2(m, m) * 0.9, peau_r.size - Vector2(m, m) * 1.8)
@@ -1288,7 +1343,6 @@ func _remplir_arbre_sobre(boite: Control) -> void:
 		boite.add_child(defile)
 		arbre.bulle_touchee.connect(func(id): _ouvrir("savoir", id))
 		_ligne(boite, "Touche une bulle pour tout savoir et lancer la recherche.", "ciel_2", 300)
-	_bouton(boite, "Fermer", fermer_panneau)
 
 
 ## Détail d'un savoir, ouvert en touchant sa bulle : état, coût, objectifs, recherche, fiche.
@@ -1516,14 +1570,6 @@ func _remplir_sac(boite: Control) -> void:
 	nom.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	nom.add_theme_color_override("font_color", Donnees.couleur("sable_3"))
 	tete.add_child(nom)
-	var fermer := Button.new()
-	fermer.icon = Donnees.texture("ui/icone_fermer.png")
-	fermer.flat = true
-	fermer.focus_mode = Control.FOCUS_NONE
-	fermer.custom_minimum_size = Vector2(14, 14)
-	fermer.tooltip_text = "Refermer le sac"
-	fermer.pressed.connect(fermer_panneau)
-	tete.add_child(fermer)
 	boite.add_child(_motif("ui/sac_frise.png", Vector2(0, 6)))
 
 	var corps := HBoxContainer.new()
@@ -1875,7 +1921,6 @@ func _remplir_echange(boite: Control, poste) -> void:
 				Sons.interface("ouvrir")
 			_remplir.call_deferred(poste))
 		liste.add_child(b)
-	_bouton(boite, "Fermer", fermer_panneau)
 
 
 func ouvrir_fiche(id: String) -> void:
@@ -1898,7 +1943,6 @@ func _remplir_fiche(boite: Control, id) -> void:
 	r.add_theme_font_size_override("normal_font_size", 10)
 	r.add_theme_font_size_override("bold_font_size", 10)
 	boite.add_child(r)
-	_bouton(boite, "Fermer", fermer_panneau)
 
 
 func _md_vers_bbcode(md: String) -> String:
@@ -1930,13 +1974,6 @@ func _remplir_menu(boite: Control) -> void:
 	titre.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	titre.add_theme_color_override("font_color", Donnees.couleur("sable_3"))
 	tete.add_child(titre)
-	var fermer := Button.new()
-	fermer.icon = Donnees.texture("ui/icone_fermer.png")
-	fermer.flat = true
-	fermer.focus_mode = Control.FOCUS_NONE
-	fermer.custom_minimum_size = Vector2(14, 14)
-	fermer.pressed.connect(fermer_panneau)
-	tete.add_child(fermer)
 	boite.add_child(_motif("ui/sac_frise.png", Vector2(0, 6)))
 
 	var grille := GridContainer.new()
@@ -2117,7 +2154,6 @@ func _remplir_aide(boite: Control) -> void:
 		_ligne(liste, ("Encore %d astuce%s à découvrir en essayant." % [cachees, "s" if cachees > 1 else ""]), "ciel_2", 310)
 	_non_lus = _nouvelles.size()
 	_maj_bulle()
-	_bouton(boite, "Fermer", fermer_panneau)
 
 
 ## ------------------------------------------------------------------ mises à jour
@@ -2156,13 +2192,6 @@ func _remplir_mises_a_jour(boite: Control) -> void:
 	titre.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	titre.add_theme_color_override("font_color", Donnees.couleur("sable_3"))
 	tete.add_child(titre)
-	var fermer := Button.new()
-	fermer.icon = Donnees.texture("ui/icone_fermer.png")
-	fermer.flat = true
-	fermer.focus_mode = Control.FOCUS_NONE
-	fermer.custom_minimum_size = Vector2(14, 14)
-	fermer.pressed.connect(fermer_panneau)
-	tete.add_child(fermer)
 	boite.add_child(_motif("ui/sac_frise.png", Vector2(0, 6)))
 	var liste := VBoxContainer.new()
 	liste.add_theme_constant_override("separation", 3)

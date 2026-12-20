@@ -98,10 +98,10 @@ func construire(h: Node, p: Node, s: Array, taille: Vector2) -> void:
 	_construire_apercu(Rect2(_peau.position + Vector2(0, 6), _peau.size - Vector2(24, 0)))
 	_lacher_betes(decor, Rect2(Vector2(108, 0), taille - Vector2(108, 0)))
 
-	# actions sous la peau : combiner, tout reprendre, livre de recettes, fermer
+	# actions sous la peau : combiner, tout reprendre, livre de recettes (la croix rouge, en haut à droite, ferme)
 	var actions := HBoxContainer.new()
 	actions.add_theme_constant_override("separation", 4)
-	actions.position = Vector2(floor(centre.x - 65), taille.y - 32)
+	actions.position = Vector2(floor(centre.x - 48), taille.y - 32)
 	add_child(actions)
 	_bouton_icone(actions, "ui/icone_fabriquer.png", "Combiner", combiner).name = "Combiner"
 	_bouton_icone(actions, "ui/icone_rendre.png", "Tout reprendre", vider)
@@ -111,13 +111,6 @@ func construire(h: Node, p: Node, s: Array, taille: Vector2) -> void:
 		var tw := livre.create_tween().set_loops(3)
 		tw.tween_property(livre, "modulate", Donnees.couleur("ciel_3"), 0.25)
 		tw.tween_property(livre, "modulate", Color.WHITE, 0.25)
-	var fermer := Button.new()
-	fermer.text = "×"
-	fermer.tooltip_text = "Fermer"
-	fermer.custom_minimum_size = Vector2(30, 22)
-	fermer.focus_mode = Control.FOCUS_NONE
-	fermer.pressed.connect(func(): hud.fermer_panneau())
-	actions.add_child(fermer)
 
 	# cadre de branches ligaturées autour de l'écran
 	# (cuit à la taille de l'écran : la répétition par la carte graphique zébrait l'écran des téléphones)
