@@ -60,6 +60,8 @@ func _process(_delta: float) -> bool:
 		t.technologie_maitrisee.emit("fonte_cuivre")
 		e.ajouter({"batee": 1, "cassiterite": 3})
 		e.equiper("batee")
+	if _n == 50:
+		_partie.hud.fermer_panneau()
 	if _n == 60:
 		_photo("prospection_cuivre_fondu.png")
 		var fe: Node = _partie.monde.objet_id_proche("graviers_etain", _banc, 4.0)

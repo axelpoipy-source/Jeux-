@@ -40,9 +40,9 @@ def dans_banc(x, y, w, h, forme):
     """Distance normalisée (< 1 : dans le banc) d'un point à la langue de graviers, bord ondulé."""
     cx, cy = w / 2.0, h * 0.52
     a = math.atan2(y - cy, x - cx)
-    r = 1.0 + 0.10 * math.sin(a * 3 + forme[0]) + 0.06 * math.sin(a * 5 + forme[1])
-    dx = (x - cx) / (w * 0.47 * r)
-    dy = (y - cy) / (h * 0.40 * r)
+    r = 1.0 + 0.16 * math.sin(a * 2 + forme[0]) + 0.08 * math.sin(a * 5 + forme[1])
+    dx = (x - cx) / (w * 0.48 * r)
+    dy = (y - cy) / (h * 0.36 * r)
     return math.sqrt(dx * dx + dy * dy)
 
 
@@ -55,17 +55,17 @@ def dessiner_cellule(img, ox, oy, rng_base, forme, galets, veine, etape):
         for x in range(w):
             d = dans_banc(x, y, w, h, forme)
             if d >= 1.0:
-                # ombre douce sous le bord avant
-                if d < 1.12 and y > h * 0.55 and (x + y) % 2 == 0:
-                    img.putpixel((ox + x, oy + y), P["terre_1"])
+                continue
+            # bord effiloché : le sable se perd dans l'herbe ou la boue par grains épars
+            if d > 0.8 and rng.random() < (d - 0.8) / 0.2:
                 continue
             haut = y < h * 0.52 - (h * 0.18) * math.cos((x / w - 0.5) * math.pi)
-            if d > 0.95:
-                c = "terre_2" if haut else ("sable_1" if y > h * 0.5 else "terre_3")
-            elif haut:
-                c = "terre_3" if rng.random() < 0.7 else "sable_1"
+            r = rng.random()
+            if haut:
+                c = "terre_3" if r < 0.6 else ("sable_1" if r < 0.9 else "terre_2")
+            elif d > 0.8:
+                c = "sable_1" if r < 0.6 else "terre_3"
             else:
-                r = rng.random()
                 c = "sable_2" if r < 0.55 else ("sable_1" if r < 0.8 else "sable_3")
             img.putpixel((ox + x, oy + y), P[c])
     # cuvettes lavées (une de plus à chaque étape) : sable gorgé d'eau, bord relevé
@@ -104,8 +104,8 @@ def dessiner_cellule(img, ox, oy, rng_base, forme, galets, veine, etape):
                 if dd < 1.0:
                     c = clair if dx + dy < -0.55 else (moyen if dx + dy < 0.45 else ombre)
                     img.putpixel((ox + x, oy + y), P[c])
-                elif dd < 1.45 and dy > 0.3:
-                    img.putpixel((ox + x, oy + y), P["terre_1"])
+                elif dd < 1.4 and dy > 0.45:
+                    img.putpixel((ox + x, oy + y), P["terre_2"])
     # grains de cassitérite : noirs, lourds, au fond des creux et entre les galets ; un reflet gras
     n = GRAINS[veine]
     rg = random.Random(rng_base + 991)
