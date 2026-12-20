@@ -36,6 +36,7 @@ var camera: Dictionary = {}            # suivi de la caméra (data/controles.jso
 var toucher: Dictionary = {}   # réglages du pointeur (double appui pour courir)
 var joystick: Dictionary = {}  # manette virtuelle des écrans tactiles (carte vue de dessus)
 var bouton_agir: Dictionary = {}  # taille du bouton d'action, agrandi sur écran tactile
+var ramassage_continu: Dictionary = {}  # action maintenue : enchaîner les gestes autour de soi
 var noms_commandes: Dictionary = {}
 const FICHIER_CONTROLES := "user://controles.json"
 var climat: Dictionary = {}
@@ -153,6 +154,7 @@ func charger() -> void:
 	toucher = c.get("toucher", {})
 	joystick = c.get("joystick", {})
 	bouton_agir = c.get("bouton_agir", {})
+	ramassage_continu = c.get("ramassage_continu", {})
 	controles_defaut = c.get("actions", {})
 	noms_commandes = c.get("noms", {})
 	controles = controles_defaut.duplicate(true)

@@ -821,6 +821,25 @@ func objet_proche(p: Vector2, portee: float, besoins: Dictionary = {}) -> Node:
 	return meilleur
 
 
+## Ramassage continu (touche d'action maintenue, façon Don't Starve) : l'objet le plus proche de p,
+## dans le rayon r, dont le geste figure dans actions et réussirait tout de suite (outil en main…).
+## exclus(o) -> bool écarte ceux qu'on n'a pas pu atteindre. Rien d'autre : ni l'eau, ni les bêtes.
+func objet_a_ramasser(p: Vector2, r: float, actions: Array, exclus: Callable) -> Node:
+	var meilleur: Node = null
+	var meilleure := INF
+	for o in _tous():
+		if not (o is ObjetCarte) or not is_instance_valid(o) or not o.visible or not o.est_interactif():
+			continue
+		if not (str(o.def.get("action", "")) in actions):
+			continue
+		var d: float = p.distance_to(o.position) - o.rayon_solide
+		if d > r or d >= meilleure or exclus.call(o) or not o.verifier()["ok"]:
+			continue
+		meilleure = d
+		meilleur = o
+	return meilleur
+
+
 ## Priorité d'action d'un objet : « priorite_action » de sa déclaration, sauf s'il comble un besoin
 ## (effet_besoins) tombé sous le seuil « prioritaire_sous » de data/besoins.json : il passe alors
 ## devant tout le reste (test en conditions réelles, 20/12 : debout dans la rivière, la soif au plus
