@@ -1,0 +1,611 @@
+class_name Guide
+extends Control
+## « La Main des Anciens » : le guide du début de partie (demande d'Axel, 20/12 : « un tuto qui nous
+## guide en expliquant le fonctionnement du jeu et le but petit à petit, qui guide le joueur dans
+## les premières technologies avec des objectifs et un guide »).
+##
+## Tout le contenu est dans data/tutoriel.json (« guide ») : des étapes dans l'ordre (objectif,
+## paroles, condition) et des rappels de survie (soif, faim…) montrés une fois par partie. À l'écran :
+##  - une carte de cuir en haut au centre : la main du guide, l'icône de l'objectif, ses mots et
+##    son avancement (n/q) ; à chaque nouvelle étape le guide parle quelques secondes dessous ;
+##    toucher la carte fait reparler le guide ;
+##  - une flèche d'ocre au-dessus de la chose à faire (objet de la carte le plus proche, ou bouton
+##    de l'interface), au bord de l'écran quand elle est hors de vue.
+## La flèche se déduit des données (Pistes) : ressource manquante -> objet qui la donne ou recette ;
+## savoir -> son coût, puis l'arbre, puis ses objectifs. Le guide n'oblige à rien et s'éteint dans
+## les Réglages (Etat.option("guide")). Son avancement est gardé dans la sauvegarde (Etat.guide).
+
+signal etape_franchie(id: String)
+
+const ETATS := ["cachee", "eclairee", "en_apprentissage", "maitrisee"]
+const PROFONDEUR_MAX := 3          # ressource -> recette -> ressource… : jamais plus loin
+const PORTEE_RECHERCHE := 900.0    # unités du monde : au-delà, on ne montre pas d'objet
+
+var hud: Node = null
+var partie: Node = null
+
+var _carte: PanelContainer
+var _main: TextureRect
+var _icone: TextureRect
+var _objectif: Label
+var _progres: Label
+var _parole: Label
+var _fleche: TextureRect
+var _coche: TextureRect
+
+var _montre := ""                  # id de l'étape ou du rappel affiché
+var _rappel: Dictionary = {}       # rappel en cours ({} si aucun)
+var _depuis_annonce := 0.0         # secondes depuis que l'étape (ou le rappel) affichée a commencé
+var _parle := 0.0                  # secondes de parole restantes
+var _lu := false                   # le joueur a touché la carte pendant une étape « lu »
+var _parcouru := 0.0
+var _derniere_pos := Vector2.INF
+var _attente := 0.0
+var _attente_cible := 0.0
+var _cible: Dictionary = {}        # {"objet": Node} | {"pos": Vector2} | {"ui": nom}
+var _t := 0.0
+
+
+func _ready() -> void:
+	set_anchors_preset(Control.PRESET_FULL_RECT)
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var conf := _conf()
+
+	_fleche = TextureRect.new()
+	_fleche.texture = Donnees.texture(str(conf.get("fleche", "ui/guide/fleche.png")))
+	_fleche.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_fleche.visible = false
+	if _fleche.texture:
+		# deux fois la taille de son dessin (échelle entière, pixels nets) : bien visible au doigt
+		_fleche.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		_fleche.stretch_mode = TextureRect.STRETCH_SCALE
+		_fleche.size = _fleche.texture.get_size() * 2.0
+		_fleche.pivot_offset = _fleche.size / 2.0
+	add_child(_fleche)
+
+	_carte = PanelContainer.new()
+	_carte.mouse_filter = Control.MOUSE_FILTER_STOP
+	_carte.visible = false
+	_carte.gui_input.connect(_toucher_carte)
+	add_child(_carte)
+	var boite := VBoxContainer.new()
+	boite.add_theme_constant_override("separation", 1)
+	boite.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_carte.add_child(boite)
+	var rang := HBoxContainer.new()
+	rang.add_theme_constant_override("separation", 4)
+	rang.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	boite.add_child(rang)
+	_main = _image(str(conf.get("icone", "ui/guide/main.png")))
+	rang.add_child(_main)
+	_icone = _image("")
+	rang.add_child(_icone)
+	_objectif = Label.new()
+	_objectif.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_objectif.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	rang.add_child(_objectif)
+	_progres = Label.new()
+	_progres.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_progres.add_theme_font_size_override("font_size", 8)
+	rang.add_child(_progres)
+	_coche = _image(str(conf.get("coche", "ui/guide/coche.png")))
+	_coche.visible = false
+	rang.add_child(_coche)
+	_parole = Label.new()
+	_parole.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_parole.custom_minimum_size = Vector2(float(conf.get("largeur", 190)), 0)
+	_parole.add_theme_font_size_override("font_size", 7)
+	_parole.add_theme_constant_override("line_spacing", -1)
+	_parole.visible = false
+	boite.add_child(_parole)
+	_carte.resized.connect(func():
+		if hud and hud.has_method("_cuire_panneau"):
+			hud._cuire_panneau(_carte))
+
+
+## Cadre de la carte : celui des fenêtres de l'âge (orné, change à chaque âge), aux marges
+## resserrées pour ne pas cacher le jeu ; recuit quand l'interface change d'habillage.
+var _habille_pour := "?"
+
+
+func _habiller() -> void:
+	var age := str(hud._age_habille) if hud and "_age_habille" in hud else ""
+	if age == _habille_pour:
+		return
+	_habille_pour = age
+	_carte.remove_theme_stylebox_override("panel")
+	_carte.remove_meta("style_source")
+	var sb = _carte.get_theme_stylebox("panel")
+	if sb == null:
+		return
+	sb = sb.duplicate()
+	for cote in [SIDE_LEFT, SIDE_RIGHT]:
+		sb.set_content_margin(cote, minf(sb.get_content_margin(cote), 13.0))
+	for cote in [SIDE_TOP, SIDE_BOTTOM]:
+		sb.set_content_margin(cote, minf(sb.get_content_margin(cote), 9.0))
+	_carte.add_theme_stylebox_override("panel", sb)
+	if hud and hud.has_method("_cuire_panneau"):
+		hud._cuire_panneau(_carte)
+
+
+func _image(chemin: String) -> TextureRect:
+	var r := TextureRect.new()
+	r.texture = Donnees.texture(chemin) if chemin != "" else null
+	r.custom_minimum_size = Vector2(14, 14)
+	r.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	r.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	r.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return r
+
+
+static func _conf() -> Dictionary:
+	return Donnees.tutoriel.get("guide", {})
+
+
+static func etapes() -> Array:
+	return _conf().get("etapes", [])
+
+
+static func rappels() -> Array:
+	return _conf().get("rappels", [])
+
+
+func actif() -> bool:
+	return Etat.option("guide") and not etapes().is_empty()
+
+
+## Étape en cours (index dans etapes()), etapes().size() quand le guide a tout dit.
+func etape() -> int:
+	return int(Etat.guide.get("etape", 0))
+
+
+## Nouvelle partie : le guide reprend à zéro et parle tout de suite.
+func demarrer() -> void:
+	Etat.guide = {"etape": 0, "rappels": []}
+	_parcouru = 0.0
+	_derniere_pos = Vector2.INF
+	_rappel = {}
+	_montre = ""
+	_avancer(false)
+
+
+## Guide rallumé dans les Réglages : il repart du début et saute aussitôt ce qui est déjà fait.
+func reprendre() -> void:
+	Etat.guide["etape"] = 0
+	Etat.guide.erase("fini")
+	_montre = ""
+	_avancer(false)
+
+
+# ------------------------------------------------------------------ conditions
+func _besoin(id: String) -> float:
+	if partie == null or partie.humain == null:
+		return 100.0
+	var m: Dictionary = Etat.membre(partie.humain.membre_id)
+	return float(m.get("besoins", {}).get(id, 100.0))
+
+
+## Une condition de data/tutoriel.json est-elle remplie ?
+func remplie(c: Dictionary) -> bool:
+	if c.has("deplacement"):
+		return _parcouru >= float(c["deplacement"])
+	if c.has("possede"):
+		for r in c["possede"]:
+			if Etat.disponible(str(r)) < int(c["possede"][r]):
+				return false
+		return true
+	if c.has("evenement"):
+		return Etat.evenements_vus.has(str(c["evenement"]))
+	if c.has("savoir"):
+		return ETATS.find(Technologies.etat(str(c["savoir"]))) >= ETATS.find(str(c.get("etat", "maitrisee")))
+	if c.has("membres"):
+		return Etat.membres.size() >= int(c["membres"])
+	if c.has("besoin"):
+		var v := _besoin(str(c["besoin"]))
+		if c.has("sous"):
+			return v < float(c["sous"])
+		return v > float(c.get("dessus", 0.0))
+	if c.has("lu"):
+		return _lu or _depuis_annonce >= float(c["lu"])
+	return false
+
+
+## Une condition qui, une fois remplie, le reste (savoir, évènement, tribu) : une étape plus loin
+## déjà remplie fait sauter le guide jusque-là (le joueur a pris de l'avance).
+static func _durable(c: Dictionary) -> bool:
+	return c.has("evenement") or c.has("savoir") or c.has("membres")
+
+
+## Avancement affiché d'une condition : [fait, total], ou [] s'il n'y a rien à compter.
+func avancement(c: Dictionary) -> Array:
+	if c.has("possede") and c["possede"].size() == 1:
+		var r: String = c["possede"].keys()[0]
+		var q := int(c["possede"][r])
+		if q > 1:
+			return [mini(Etat.disponible(r), q), q]
+	if c.has("savoir") and str(c.get("etat", "")) == "maitrisee" and Technologies.etat(str(c["savoir"])) == "en_apprentissage":
+		var t: Dictionary = Donnees.technologies_par_id.get(str(c["savoir"]), {})
+		var e: Dictionary = Technologies.etats.get(str(c["savoir"]), {})
+		var fait := 0
+		var total := 0
+		for o in t.get("apprentissage", {}).get("objectifs", []):
+			total += int(o["quantite"])
+			fait += mini(int(e.get("progression", {}).get(o["id"], 0)), int(o["quantite"]))
+		if total > 1:
+			return [fait, total]
+	return []
+
+
+# ------------------------------------------------------------------ déroulé
+func _process(delta: float) -> void:
+	_t += delta
+	if hud and "partie" in hud:
+		partie = hud.partie
+	var jeu := partie != null and partie.humain != null and is_instance_valid(partie.humain) and Etat.en_cours and Etat.vivant
+	if not jeu or not actif():
+		_carte.visible = false
+		_fleche.visible = false
+		return
+	var pause := get_tree().paused
+	if not pause:
+		var h: Vector2 = partie.humain.position
+		if _derniere_pos != Vector2.INF:
+			_parcouru += minf(h.distance_to(_derniere_pos), 20.0)
+		_derniere_pos = h
+		_depuis_annonce += delta
+		_parle = maxf(0.0, _parle - delta)
+		_attente -= delta
+		if _attente <= 0.0:
+			_attente = 0.25
+			_avancer(true)
+		_attente_cible -= delta
+		if _attente_cible <= 0.0:
+			_attente_cible = 0.5
+			_cible = cible_actuelle()
+	_afficher(pause)
+
+
+## Passe les étapes remplies, ouvre ou ferme un rappel. « en_jeu » : coche et son quand une étape
+## est franchie sous les yeux du joueur (pas au chargement).
+func _avancer(en_jeu: bool) -> void:
+	var liste := etapes()
+	var k := etape()
+	var avant := k
+	if Etat.guide.get("fini", false):
+		k = liste.size()
+	# une étape plus loin déjà faite (savoir, évènement) : on y saute
+	for j in range(liste.size() - 1, k, -1):
+		var cj: Dictionary = liste[j].get("condition", {})
+		if _durable(cj) and remplie(cj):
+			k = j
+			break
+	while k < liste.size() and remplie(liste[k].get("condition", {})):
+		etape_franchie.emit(str(liste[k].get("id", "")))
+		k += 1
+	if k != avant or not Etat.guide.has("etape"):
+		Etat.guide["etape"] = k
+		if k >= liste.size():
+			Etat.guide["fini"] = true
+		if en_jeu and k > avant:
+			_feliciter()
+	_suivre_rappels()
+	var id := str(_rappel.get("id", "")) if not _rappel.is_empty() else (str(liste[k].get("id", "")) if k < liste.size() else "")
+	if id != _montre:
+		_montre = id
+		_depuis_annonce = 0.0
+		_lu = false
+		_parle = float(_conf().get("parole_s", 12)) if id != "" else 0.0
+		_cible = cible_actuelle()
+		_remplir()
+
+
+func _suivre_rappels() -> void:
+	if not _rappel.is_empty():
+		if remplie(_rappel.get("fin", {})) or _depuis_annonce >= float(_rappel.get("duree_max_s", 60)):
+			_rappel = {}
+		return
+	var vus: Array = Etat.guide.get("rappels", [])
+	for r in rappels():
+		if str(r["id"]) in vus:
+			continue
+		if remplie(r.get("quand", {})):
+			vus.append(str(r["id"]))
+			Etat.guide["rappels"] = vus
+			_rappel = r
+			return
+
+
+## Ce que la carte montre : le rappel en cours, sinon l'étape.
+func courant() -> Dictionary:
+	if not _rappel.is_empty():
+		return _rappel
+	var k := etape()
+	return etapes()[k] if k < etapes().size() else {}
+
+
+func _remplir() -> void:
+	var e := courant()
+	if e.is_empty():
+		return
+	_icone.texture = Donnees.texture(str(e.get("icone", "")))
+	_objectif.text = str(e.get("objectif", ""))
+	_parole.text = paroles(e)
+	_coche.visible = false
+	_carte.reset_size()
+
+
+## Ce que dit le guide pour une étape : l'explication, puis la façon de faire sur cet appareil.
+static func paroles(e: Dictionary) -> String:
+	var txt := str(e.get("explication", ""))
+	var geste := str(e.get("tactile" if Donnees.appareil_tactile() else "pc", ""))
+	return (txt + " " + geste).strip_edges()
+
+
+func _feliciter() -> void:
+	Sons.interface("reussi")
+	if hud and hud.has_method("rebondir"):
+		hud.rebondir(_carte)
+
+
+func _toucher_carte(ev: InputEvent) -> void:
+	var appui: bool = (ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT) \
+		or (ev is InputEventScreenTouch and ev.pressed)
+	if not appui:
+		return
+	accept_event()
+	if courant().get("condition", {}).has("lu") and _parle > 0.0:
+		_lu = true
+		return
+	_parle = 0.0 if _parle > 0.0 else float(_conf().get("parole_s", 12))
+
+
+# ------------------------------------------------------------------ flèche : où aller
+## Où la flèche doit pointer pour l'étape (ou le rappel) en cours.
+func cible_actuelle() -> Dictionary:
+	var e := courant()
+	if e.is_empty() or partie == null or partie.monde == null or partie.humain == null:
+		return {}
+	var c: Dictionary = e.get("cible", {})
+	if c.has("ui"):
+		return {"ui": str(c["ui"])}
+	if c.has("eau"):
+		var p = _eau_pres(partie.humain.position)
+		return {} if p == null else {"pos": p}
+	if c.has("aliment"):
+		if hud and hud.has_method("_de_quoi_manger") and hud._de_quoi_manger():
+			return {"ui": "manger"}
+		var o := _objet_proche(func(o): return _donne_aliment(o))
+		return {} if o == null else {"objet": o}
+	if c.has("recette"):
+		var r := _recette(str(c["recette"]))
+		return {} if r.is_empty() else _cible_recette(r, 0)
+	return _cible_condition(e.get("condition", {}))
+
+
+func _cible_condition(c: Dictionary) -> Dictionary:
+	if c.has("possede"):
+		for r in c["possede"]:
+			if Etat.disponible(str(r)) < int(c["possede"][r]):
+				return _cible_ressource(str(r), 0)
+		return {}
+	if c.has("evenement"):
+		return _cible_evenement(str(c["evenement"]))
+	if c.has("savoir"):
+		return _cible_savoir(str(c["savoir"]))
+	if c.has("membres"):
+		var o := _objet_proche(func(o): return o.def.get("recrue", false))
+		return {} if o == null else {"objet": o}
+	return {}
+
+
+func _cible_savoir(id: String) -> Dictionary:
+	var t: Dictionary = Donnees.technologies_par_id.get(id, {})
+	match Technologies.etat(id):
+		"eclairee":
+			var cout: Dictionary = t.get("apprentissage", {}).get("cout", {})
+			for r in cout:
+				if Etat.disponible(str(r)) < int(cout[r]):
+					return _cible_ressource(str(r), 0)
+			return {"ui": "arbre"}
+		"en_apprentissage":
+			for entree in Pistes.pour_savoir(id):
+				if entree.has("objectif"):
+					var c := _cible_evenement(str(entree["objectif"].get("evenement", "")))
+					if not c.is_empty():
+						return c
+	return {}
+
+
+## Ce qui fait survenir un évènement : une recette déjà permise d'abord (l'éclat se taille à la main
+## avant d'avoir une aire de taille au camp), sinon la source des pistes (objet, atelier du camp).
+func _cible_evenement(ev: String) -> Dictionary:
+	for r in Donnees.recettes:
+		if str(r.get("evenement", "")) == ev and Etat.savoir_atteint(r):
+			return _cible_recette(r, 0)
+	return _cible_source(Pistes.source_evenement(ev), 0)
+
+
+func _cible_source(s: Dictionary, prof: int) -> Dictionary:
+	if s.has("recette"):
+		return _cible_recette(s["recette"], prof)
+	if s.has("objet"):
+		var oid := str(s["objet"])
+		var o := _objet_proche(func(o): return str(o.def.get("id", "")) == oid)
+		return {} if o == null else {"objet": o}
+	return {}
+
+
+## Recette : d'abord l'outil qu'elle demande, puis l'ingrédient qui manque ; tout est là -> l'atelier.
+func _cible_recette(r: Dictionary, prof: int) -> Dictionary:
+	var req: Dictionary = r.get("requiert", {})
+	if req.has("outil") and Etat.disponible(str(req["outil"])) < 1:
+		return _cible_ressource(str(req["outil"]), prof + 1)
+	var cout: Dictionary = r.get("cout", {})
+	for res in cout:
+		if Etat.disponible(str(res)) < int(cout[res]):
+			return _cible_ressource(str(res), prof + 1)
+	return {"ui": "fabriquer"}
+
+
+## Ressource : l'objet le plus proche de la carte qui la donne, sinon la recette qui la fait.
+func _cible_ressource(res: String, prof: int) -> Dictionary:
+	var o := _objet_proche(func(o): return _donne(o, res))
+	if o != null:
+		return {"objet": o}
+	if prof >= PROFONDEUR_MAX:
+		return {}
+	for s in Pistes.sources(res):
+		if s.has("recette"):
+			return _cible_recette(s["recette"], prof)
+	return {}
+
+
+static func _recette(id: String) -> Dictionary:
+	for r in Donnees.recettes:
+		if str(r.get("id", "")) == id:
+			return r
+	return {}
+
+
+func _donne(o: Node, res: String) -> bool:
+	var d: Dictionary = o.def
+	if o.epuise:
+		return d.get("epuisement", {}).get("restes", {}).get("ressource", {}).has(res)
+	if d.get("ressource", {}).has(res):
+		return true
+	return res == "pierre" and int(d.get("minage", {}).get("pierre_par_coup", 0)) > 0
+
+
+func _donne_aliment(o: Node) -> bool:
+	if str(o.def.get("action", "")) in ["chasser", "pecher"]:
+		return false
+	for r in o.def.get("ressource", {}):
+		if Donnees.ressources.get(r, {}).get("aliment") != null:
+			return true
+	return false
+
+
+## L'objet de la carte le plus proche du personnage qui satisfait « filtre », en préférant ceux sur
+## lesquels on peut agir tout de suite (un arbre sans biface en main passe après les branches).
+func _objet_proche(filtre: Callable) -> Node:
+	var h: Vector2 = partie.humain.position
+	var meilleur: Node = null
+	var note := INF
+	for o in partie.monde._tous():
+		if not is_instance_valid(o) or not ("def" in o) or not o.visible or not o.has_method("est_interactif"):
+			continue
+		var d: float = o.position.distance_to(h)
+		if d > PORTEE_RECHERCHE or not o.est_interactif() or not filtre.call(o):
+			continue
+		var n := d + (0.0 if o.verifier().get("ok", true) else 600.0)
+		if n < note:
+			note = n
+			meilleur = o
+	return meilleur
+
+
+## Un point d'eau douce (lac, rivière, fleuve) autour de p (cercles de plus en plus larges, quelques dizaines d'essais).
+func _eau_pres(p: Vector2):
+	var k: Node = partie.monde
+	if not k.has_method("eau_a"):
+		return null
+	var r := 24.0
+	while r <= 640.0:
+		var n := maxi(8, int(r / 12.0))
+		for i in n:
+			var a := TAU * float(i) / float(n)
+			var q := p + Vector2(cos(a), sin(a)) * r
+			var e: int = k.eau_a(q)
+			if e != 0 and e != 2:      # lac, rivière, fleuve : la mer est salée
+				return q
+		r += 24.0
+	return null
+
+
+# ------------------------------------------------------------------ affichage
+func _afficher(pause: bool) -> void:
+	var e := courant()
+	var panneau: bool = hud != null and hud._panneau != null
+	_carte.visible = not e.is_empty() and not panneau
+	if _carte.visible:
+		_habiller()
+	if not _carte.visible:
+		_fleche.visible = false
+		return
+	var av := avancement(e.get("condition", {}))
+	_progres.text = "" if av.is_empty() else "%d/%d" % av
+	_progres.visible = not av.is_empty()
+	var parle := _parle > 0.0
+	if _parole.visible != parle:
+		_parole.visible = parle
+		_carte.reset_size()
+	var ecran := _ecran()
+	_carte.position = Vector2(round((ecran.x - _carte.size.x) / 2.0), 3.0)
+	# la main du guide respire doucement pendant qu'il parle
+	_main.modulate.a = 0.75 + 0.25 * sin(_t * 4.0) if parle else 1.0
+	_placer_fleche(pause)
+
+
+func _placer_fleche(pause: bool) -> void:
+	_fleche.visible = false
+	if pause or _cible.is_empty() or _fleche.texture == null:
+		return
+	var balance := sin(_t * 5.0) * 2.0
+	var taille := _fleche.size
+	if _cible.has("ui"):
+		var b: Control = hud.bouton_guide(str(_cible["ui"])) if hud and hud.has_method("bouton_guide") else null
+		if b == null or not b.is_visible_in_tree():
+			return
+		var r := b.get_global_rect()
+		var o := get_global_rect().position
+		# sous le bouton, pointée vers lui
+		_fleche.rotation = PI
+		_fleche.position = Vector2(r.get_center().x - o.x - taille.x / 2.0, r.end.y - o.y + 2.0 + balance)
+		_fleche.visible = true
+		return
+	var monde_pos: Vector2
+	if _cible.has("objet"):
+		var ob: Node = _cible["objet"]
+		if not is_instance_valid(ob) or not ob.visible:
+			_cible = {}
+			return
+		var haut: float = ob.rect_clic().position.y if ob.has_method("rect_clic") else ob.position.y - 16.0
+		monde_pos = Vector2(ob.position.x, haut - 2.0)
+	else:
+		monde_pos = _cible["pos"]
+	var ecran_px: Vector2 = partie.get_viewport().get_canvas_transform() * monde_pos
+	var p := ecran_px / float(Donnees.ECHELLE_ART)
+	var ecran := _ecran()
+	var marge := 12.0
+	var dedans := Rect2(Vector2(marge, marge + 24.0), ecran - Vector2(marge * 2.0, marge * 2.0 + 24.0))
+	if dedans.has_point(p):
+		_fleche.rotation = 0.0
+		_fleche.position = p - Vector2(taille.x / 2.0, taille.y) + Vector2(0, balance)
+	else:
+		# hors de vue : au bord de l'écran, pointée vers la chose
+		var centre := ecran / 2.0
+		var dir := (p - centre).normalized()
+		var bord := _au_bord(centre, dir, dedans)
+		_fleche.rotation = dir.angle() - PI / 2.0
+		_fleche.position = bord - taille / 2.0 + dir * balance
+	_fleche.visible = true
+
+
+## Taille de l'écran en unités d'interface (celle de la racine du HUD).
+func _ecran() -> Vector2:
+	if hud and hud.has_method("_taille_ecran"):
+		return hud._taille_ecran()
+	return get_viewport_rect().size / float(Donnees.ECHELLE_ART)
+
+
+static func _au_bord(c: Vector2, dir: Vector2, r: Rect2) -> Vector2:
+	var t := INF
+	if dir.x > 0.001:
+		t = minf(t, (r.end.x - c.x) / dir.x)
+	elif dir.x < -0.001:
+		t = minf(t, (r.position.x - c.x) / dir.x)
+	if dir.y > 0.001:
+		t = minf(t, (r.end.y - c.y) / dir.y)
+	elif dir.y < -0.001:
+		t = minf(t, (r.position.y - c.y) / dir.y)
+	return c + dir * (t if t < INF else 0.0)

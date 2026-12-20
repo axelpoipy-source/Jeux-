@@ -114,7 +114,7 @@ func _construire_et_lancer(g: int) -> void:
 	_cadrer()
 	hud.initialiser()
 	Etat.dire("Graine %d. Un humain seul, à l'aube." % g)
-	hud.montrer_tutoriel_si_premiere_fois()
+	hud.demarrer_guide()
 
 
 ## Un premier inconnu à quelques centaines de pas du départ, pour que la tribu puisse se former

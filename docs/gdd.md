@@ -254,9 +254,16 @@ Le stock ne s'affiche plus en permanence à l'écran : il est rangé dans un sac
 
 Chaque geste outillé exige SON outil, équipé (retours d'Axel du 17/12 : un arbre abattu « avec un harpon », une pêche impossible harpon en main) : abattre → biface puis hache polie, chasser → biface, épieu, lance, arc, propulseur…, pêcher → harpon, filet, hameçon, miner → outils de `data/minage.json`. Liste dans `data/inventaire.json` (`gestes_outilles`) ; les outils et leurs effets sont dans `data/ressources/artisanat.json`. Les galets se ramassent à la main et donnent de la pierre (il en faut pour le biface). Au bord de l'eau, le bouton d'action vise d'abord ce qu'on peut faire (pêcher le poisson à portée) avant de boire (`priorite_action`). La chasse se joue en lancer : le héros prend son élan, la lance part de sa main et vole jusqu'à la bête (animation `lancer`, `outils/anim_lancer.py`).
 
-## Tutoriel (17/12, demande d'Axel)
+## Guide du début de partie (20/12, demande d'Axel ; remplace les pages du 17/12)
 
-Il se lance une seule fois, à la toute première partie : cinq pages qui expliquent le fonctionnement de départ (se déplacer, agir, survivre, découvrir en essayant) et le but (traverser les âges dans l'ordre de l'histoire réelle jusqu'à coloniser d'autres planètes). Il ne révèle rien de ce que le carnet d'astuces fait découvrir en essayant. Texte : `data/tutoriel.json`.
+« La Main des Anciens » (une main négative soufflée à l'ocre, comme sur les parois des grottes ornées) accompagne chaque nouvelle partie. Elle explique le jeu et le but petit à petit, au moment où le joueur en a besoin, et le mène pas à pas dans les premières technologies : faire quelques pas, ramasser du silex, apprendre la taille du silex dans l'arbre des savoirs, tailler des éclats, un biface, monter un kit d'allumage et un allume-feu, allumer un feu, apprendre la maîtrise du feu, rencontrer un autre humain, allumer le feu de la tribu, cuire un repas ; puis elle se tait et laisse la bulle « À chercher » prendre le relais.
+
+- Une carte de cuir orné (l'habillage de l'âge), en haut au centre : la main du guide, l'icône de l'objectif, quelques mots et l'avancement (n/q). À chaque nouvelle étape, le guide parle quelques secondes sous l'objectif (le texte s'adapte au PC ou au téléphone) ; toucher la carte le fait reparler.
+- Une flèche d'ocre flotte au-dessus de la chose à faire : l'objet de la carte le plus proche qui donne la ressource manquante, le bouton de l'arbre ou de l'atelier, l'eau. Hors de vue, elle se tient au bord de l'écran et pointe vers elle. Elle se déduit des données (pistes, recettes, coûts et objectifs des savoirs).
+- Des rappels de survie s'ouvrent une fois par partie quand un besoin tombe (soif, faim, sommeil) et à la première nuit, puis se referment quand le besoin est comblé.
+- Le guide n'oblige à rien (aucun objectif imposé hormis passer d'âge en âge) : une étape déjà faite est sautée, et la tuile « Guide » des Réglages l'éteint ou le rallume. Son avancement est gardé dans la sauvegarde.
+
+Contenu : `data/tutoriel.json` (« guide » : étapes, rappels, conditions) ; code : `scripts/guide.gd` ; dessins : `outils/assets_guide.py` ; test : `tests/test_guide.gd`.
 
 ## Bâtiments où l'on entre (17/12, demande d'Axel)
 

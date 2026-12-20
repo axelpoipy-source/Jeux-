@@ -49,6 +49,8 @@ var _intuition_attente := 0.0
 # dans le stock ; seuls les outils équipés servent aux gestes (minage, pêche...).
 var equipement: Dictionary = {}
 signal equipement_change
+# guide du début de partie (scripts/guide.gd) : {"etape": n, "rappels": [id vus], "fini": bool}
+var guide: Dictionary = {}
 
 
 func nouvelle_partie(g: int) -> void:
@@ -70,6 +72,7 @@ func nouvelle_partie(g: int) -> void:
 	recettes_connues.clear()
 	evenements_vus.clear()
 	equipement.clear()
+	guide = {}
 	vivant = true
 	en_cours = true
 	ajouter_membre(-1)
@@ -750,6 +753,7 @@ func decouvrir_recette(id: String) -> void:
 ## Volumes (0 à 1) des curseurs de data/reglages.json, gardés d'une partie à l'autre.
 const FICHIER_REGLAGES := "user://reglages.json"
 var volumes: Dictionary = {}
+var options: Dictionary = {}        # interrupteurs du joueur (« guide »…), gardés avec les volumes
 var _reglages_lus := false
 
 
@@ -761,6 +765,7 @@ func _lire_reglages() -> void:
 		var d = JSON.parse_string(FileAccess.get_file_as_string(FICHIER_REGLAGES))
 		if d is Dictionary:
 			volumes = d.get("volumes", {})
+			options = d.get("options", {})
 
 
 func volume(id: String) -> float:
@@ -776,10 +781,31 @@ func volume(id: String) -> float:
 func regler_volume(id: String, valeur: float) -> void:
 	_lire_reglages()
 	volumes[id] = clampf(valeur, 0.0, 1.0)
+	_sauver_reglages()
+	appliquer_volumes()
+
+
+func _sauver_reglages() -> void:
 	var f := FileAccess.open(FICHIER_REGLAGES, FileAccess.WRITE)
 	if f:
-		f.store_string(JSON.stringify({"volumes": volumes}))
-	appliquer_volumes()
+		f.store_string(JSON.stringify({"volumes": volumes, "options": options}))
+
+
+## Interrupteur du joueur (data/reglages.json « options » : id, défaut), gardé d'une partie à l'autre.
+func option(id: String) -> bool:
+	_lire_reglages()
+	if options.has(id):
+		return bool(options[id])
+	for o in Donnees.reglages.get("options", []):
+		if o["id"] == id:
+			return bool(o.get("defaut", true))
+	return true
+
+
+func regler_option(id: String, valeur: bool) -> void:
+	_lire_reglages()
+	options[id] = valeur
+	_sauver_reglages()
 
 
 ## Règle chaque bus audio déclaré qui existe ; à rappeler quand de nouveaux bus sont créés.
@@ -1158,7 +1184,8 @@ func vers_dict() -> Dictionary:
 	return {"graine": graine, "temps_jeu": temps_jeu, "inventaire": inventaire.duplicate(),
 		"membres": membres.duplicate(true), "prochain_id": prochain_id, "attente_naissance": _attente_naissance,
 		"gestion_tribu": gestion_tribu, "etat_tribu": etat_tribu, "jour": jour,
-		"recettes_connues": recettes_connues.keys(), "evenements_vus": evenements_vus.keys(), "equipement": equipement.duplicate()}
+		"recettes_connues": recettes_connues.keys(), "evenements_vus": evenements_vus.keys(), "equipement": equipement.duplicate(),
+		"guide": guide.duplicate(true)}
 
 
 func depuis_dict(d: Dictionary) -> void:
@@ -1182,6 +1209,7 @@ func depuis_dict(d: Dictionary) -> void:
 	evenements_vus.clear()
 	for id in d.get("evenements_vus", []):
 		evenements_vus[str(id)] = true
+	guide = d.get("guide", {}).duplicate(true)
 	equipement.clear()
 	for e in d.get("equipement", {}):
 		if quantite(str(d["equipement"][e])) > 0:

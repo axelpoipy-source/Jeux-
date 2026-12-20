@@ -43,6 +43,8 @@ var _anneau_de: Node2D = null
 var _placement: HBoxContainer     # valider / annuler la pose d'un bâtiment
 var _onglet_maj: Button           # icône « Réglages et options » (le rouleau des mises à jour est dedans)
 var _onglet_maj_point: ColorRect  # pastille tant que la dernière mise à jour n'a pas été lue
+var _boutons_par_nom: Dictionary = {}   # icône -> bouton de la barre du haut (flèche du guide)
+var guide: Guide                  # la Main des Anciens : objectifs du début de partie (scripts/guide.gd)
 const FICHIER_MAJ_VUE := "user://mise_a_jour_lue"
 
 
@@ -182,6 +184,11 @@ func _ready() -> void:
 	Technologies.technologie_eclairee.connect(_sur_piste)
 	Technologies.technologie_commencee.connect(_sur_piste)
 	Technologies.technologie_maitrisee.connect(_sur_piste)
+
+	# le guide du début de partie : carte d'objectif en haut au centre et flèche d'ocre
+	guide = Guide.new()
+	guide.hud = self
+	_racine.add_child(guide)
 
 
 ## Taille du bouton d'action (data/controles.json, « bouton_agir ») ; « tactile » : la version
@@ -495,7 +502,19 @@ func _ajouter_bouton(icone: String, action_clavier: String, action: Callable) ->
 	b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	b.pressed.connect(action)
 	_boutons.add_child(b)
+	_boutons_par_nom[icone] = b
 	return b
+
+
+## Bouton de l'interface que le guide montre de sa flèche (data/tutoriel.json « cible.ui ») :
+## arbre, fabriquer, manger, sac, camp, reglages, agir, aide.
+func bouton_guide(nom: String) -> Control:
+	match nom:
+		"agir":
+			return _bouton_agir
+		"aide":
+			return _bulle
+	return _boutons_par_nom.get(nom)
 
 
 func _clignoter_bouton(i: int) -> void:
@@ -1047,10 +1066,7 @@ func _poser_croix() -> void:
 
 
 func _clic_croix() -> void:
-	if _panneau_nom == "tutoriel":
-		_fin_tutoriel()
-	else:
-		fermer_panneau()
+	fermer_panneau()
 
 
 func _retirer_croix() -> void:
@@ -1112,8 +1128,6 @@ func _remplir(arg) -> void:
 			_remplir_mises_a_jour(boite)
 		"defaite":
 			_remplir_defaite(boite, arg)
-		"tutoriel":
-			_remplir_tutoriel(boite, int(arg if arg != null else 0))
 		"sac":
 			_remplir_sac(boite)
 		"camp":
@@ -2011,6 +2025,14 @@ func _remplir_menu(boite: Control) -> void:
 		point.position = Vector2(32, 3)
 		point.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		maj.add_child(point)
+	# le guide du début de partie : l'éteindre, ou le rallumer (il reprend où en est la partie)
+	var guide_on := Etat.option("guide")
+	var tg := _tuile(grille, "ui/guide/main.png", "Guide" if guide_on else "Sans guide", func():
+		Etat.regler_option("guide", not guide_on)
+		if not guide_on and guide:
+			guide.reprendre()
+		_remplir(null))
+	tg.modulate = Color.WHITE if guide_on else Color(1, 1, 1, 0.45)
 	if not OS.has_feature("web"):
 		_tuile(grille, "ui/reglages/plein_ecran.png", "Plein écran", func(): _basculer_plein_ecran())
 		_tuile(grille, "ui/reglages/quitter.png", "Quitter", func(): partie.sauvegarder(); get_tree().quit())
@@ -2076,43 +2098,13 @@ func _tuile(parent: Control, icone: String, mot: String, action: Callable) -> Bu
 	return b
 
 
-## Tutoriel du premier lancement : fonctionnement de départ et but, page par page.
-const FICHIER_TUTORIEL := "user://tutoriel_vu"
-
-
-func montrer_tutoriel_si_premiere_fois() -> void:
-	# pas de tutoriel dans les tests sans écran (il mettrait le jeu en pause)
-	if DisplayServer.get_name() == "headless" or FileAccess.file_exists(FICHIER_TUTORIEL) \
-			or Donnees.tutoriel.get("pages", []).is_empty():
-		return
-	_marquer_tutoriel_vu()
-	_ouvrir("tutoriel", 0)
-
-
-func _marquer_tutoriel_vu() -> void:
-	var f := FileAccess.open(FICHIER_TUTORIEL, FileAccess.WRITE)
-	if f:
-		f.store_string("1")
-
-
-func _fin_tutoriel() -> void:
-	fermer_panneau()
-
-
-func _remplir_tutoriel(boite: Control, n: int) -> void:
-	var pages: Array = Donnees.tutoriel.get("pages", [])
-	n = clampi(n, 0, pages.size() - 1)
-	_titre(boite, pages[n]["titre"])
-	_ligne(boite, pages[n]["texte"], "ciel_4", 300)
-	_ligne(boite, "%d / %d" % [n + 1, pages.size()], "ciel_2", 300).horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	var rang := HBoxContainer.new()
-	rang.add_theme_constant_override("separation", 4)
-	boite.add_child(rang)
-	if n < pages.size() - 1:
-		_bouton(rang, "Passer", _fin_tutoriel).size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		_bouton(rang, "Suivant", func(): _ouvrir("tutoriel", n + 1)).size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	else:
-		_bouton(rang, "Commencer", _fin_tutoriel).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+## Nouvelle partie : le guide (la Main des Anciens) reprend au premier pas, s'il n'est pas éteint
+## dans les Réglages. Il remplace les pages du premier lancement (17/12) : il explique petit à petit,
+## au moment où le joueur en a besoin (demande d'Axel, 20/12).
+func demarrer_guide() -> void:
+	if guide:
+		guide.partie = partie
+		guide.demarrer()
 
 
 ## Carnet d'astuces : une rubrique par onglet ; une astuce n'apparaît qu'une fois découverte
