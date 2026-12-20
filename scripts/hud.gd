@@ -37,6 +37,7 @@ var _geste := 1.0          # pincement du pavé tactile cumulé depuis le dernie
 var _bouton_manger: Button        # visible seulement quand le sac contient de quoi manger
 var _bouton_agir: Button
 var _bouton_agir_tactile := false
+var _agir_tenu_s := 0.0   # depuis combien de temps la touche d'action (ou le bouton main) est tenue
 var _bouton_camp: Button          # campement : visible dès que le feu de la tribu brûle (vue de dessus)
 var _anneau: Control = null       # cercle des tâches autour du villageois touché
 var _anneau_de: Node2D = null
@@ -133,6 +134,8 @@ func _ready() -> void:
 	_bouton_agir.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
 	_taille_bouton_agir(Donnees.appareil_tactile())
 	_infobulles["agir"] = _bouton_agir
+	# agit dès l'appui (et non au relâché) : garder le doigt dessus enchaîne les gestes (_agir_maintenu)
+	_bouton_agir.action_mode = BaseButton.ACTION_MODE_BUTTON_PRESS
 	_bouton_agir.pressed.connect(_agir)
 	_racine.add_child(_bouton_agir)
 
@@ -703,6 +706,19 @@ func _rafraichir_aide() -> void:
 		_remplir(null)
 
 
+## Ramassage continu, façon Don't Starve : Espace (ou le bouton main) gardé enfoncé, le meneur
+## enchaîne seul les gestes sur ce qui l'entoure, jusqu'au relâché (data/controles.json).
+func _agir_maintenu(delta: float) -> void:
+	var tenu: bool = _bouton_agir.is_pressed() \
+			or (InputMap.has_action("agir") and Input.is_action_pressed("agir"))
+	if not tenu or _panneau != null or _capture != "" or not Etat.vivant:
+		_agir_tenu_s = 0.0
+		return
+	_agir_tenu_s += delta
+	if _agir_tenu_s >= float(Donnees.ramassage_continu.get("delai_s", 0.3)):
+		partie.ramasser_autour()
+
+
 func _agir() -> void:
 	if partie == null or partie.humain == null:
 		return
@@ -818,7 +834,9 @@ func _process(_delta: float) -> void:
 		_selection = montre
 		if _selection:
 			_selection.selectionne = true
-	_bouton_agir.visible = _selection != null and _panneau == null
+	# le bouton reste sous le doigt qui le tient, même entre deux objets
+	_bouton_agir.visible = (_selection != null or _bouton_agir.is_pressed()) and _panneau == null
+	_agir_maintenu(_delta)
 	# Pas de texte sur l'écran de jeu : l'objet visé brille et le bouton d'action apparaît.
 	# Ce qu'il faut savoir s'apprend en essayant (carnet d'astuces).
 
