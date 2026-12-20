@@ -2,6 +2,15 @@
   "note": "Notes de mises à jour montrées dans le petit onglet discret (rouleau de peau). La plus récente EN PREMIER. Une entrée par publication : id unique (date + lettre), date lisible, notes courtes pour un joueur (une phrase, sans jargon), chacune avec une icône (chemin sous assets/, 20x20 px fins conseillé). Marche à suivre : CLAUDE.md, section « Notes de mises à jour ».",
   "mises_a_jour": [
     {
+      "id": "2026-12-20p",
+      "date": "20 décembre, après-midi",
+      "notes": [
+        {"icone": "ui/guide/main.png", "texte": "La Main des Anciens te guide pas à pas dans tes premiers savoirs, du premier silex au feu de la tribu."},
+        {"icone": "ui/guide/fleche.png", "texte": "Une flèche d'ocre montre la chose à faire ; touche la carte du guide pour qu'il reparle."},
+        {"icone": "ui/icone_reglages.png", "texte": "Le guide s'éteint ou se rallume dans les Réglages."}
+      ]
+    },
+    {
       "id": "2026-12-20o",
       "date": "20 décembre, après-midi",
       "notes": [
