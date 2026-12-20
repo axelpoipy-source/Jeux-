@@ -53,7 +53,11 @@
     "gris_4": "928a80",
     "gris_5": "b8afa2",
     "brun_1": "1f1917",
-    "brun_2": "362a22"
+    "brun_2": "362a22",
+    "ocre_rouge_1": "5e1820",
+    "ocre_rouge_2": "9a2430",
+    "ocre_rouge_3": "c8343c",
+    "ocre_rouge_4": "e2766a"
   },
   "reservees_feu": [
     "feu_1",
@@ -90,7 +94,6 @@
     "sprites/feu/flammes_cuisson.png",
     "sprites/feu/flammes_foyer.png",
     "sprites/feu/flammes_foyer_faible.png",
-    "sprites/feu/flammes_incendie.png",
     "sprites/feu/flammes_veilleuse.png",
     "sprites/feu/foyer_hutte.png",
     "sprites/feu/foyer_hutte_devant.png",

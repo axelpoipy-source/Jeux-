@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Feux et flammes (demande d'Axel du 20/12) : flammes animées en boucle, dessinées en résolution
 d'art (2x), pour tout ce qui brûle : foyer de voyage, grand feu de la tribu, foyer de cuisine du camp,
-bouches et cheminées des fours, arbre frappé par la foudre, petit feu de la hutte.
+bouches et cheminées des fours, petit feu de la hutte. (L'arbre frappé par la foudre brûle selon
+sa propre forme : scripts/incendie.gd.)
 
 Chaque type de flamme est une feuille de N images (une ligne) ; le jeu les pose par-dessus l'objet
 (bloc « flammes » des données, data/flammes.json). Les foyers ont une base dessinée à part (cendres,
@@ -392,9 +393,6 @@ def tous():
     # cheminée d'un four de fondeur ou d'un fourneau : flamme droite et vive qui jaillit du haut
     feuille(flammes(20, 36, [(10, 30, 5.0, 0.0, 1.4), (7, 16, 2.5, 2.2, 1.0), (13, 18, 2.5, 4.0, 1.1)],
                     graine=6, etincelles=3, braises=0, rongee=0.5, base=34), "sprites/feu/flammes_cheminee.png")
-    # arbre en feu : grandes flammes déchirées, posées en plusieurs points du feuillage
-    feuille(flammes(36, 56, [(18, 46, 11, 0.0, 3.2), (10, 32, 7, 1.9, 2.4), (26, 34, 7, 3.8, 2.6)],
-                    graine=7, etincelles=4, braises=0, rongee=0.75, base=50, pied_rond=True), "sprites/feu/flammes_incendie.png")
     # petit feu de la hutte
     feuille(flammes(16, 24, [(8, 16, 4, 0.0, 1.0), (5, 9, 2, 2.2, 0.7), (11, 10, 2, 4.0, 0.8)],
                     graine=8, etincelles=1, braises=2, rongee=0.45), "sprites/feu/flammes_veilleuse.png")

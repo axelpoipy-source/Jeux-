@@ -4,13 +4,25 @@
       "nom": "radeau",
       "sprite": "sprites/radeau.png",
       "description": "Troncs liés par des lanières de cuir : il porte sur les lacs calmes, pas sur la mer.",
-      "icone": "ui/ressources/radeau.png"
+      "icone": "ui/ressources/radeau.png",
+      "au_sol": [
+        "props/atelier/icone/radeau_0.png",
+        "props/atelier/icone/radeau_1.png",
+        "props/atelier/icone/radeau_2.png"
+      ],
+      "au_sol_petit": "props/atelier/icone/petit/radeau.png"
     },
     "pirogue": {
       "nom": "pirogue",
       "sprite": "sprites/pirogue.png",
       "description": "Un tronc creusé au feu et à l'herminette : assez stable pour longer les côtes et passer la mer.",
-      "icone": "ui/ressources/pirogue.png"
+      "icone": "ui/ressources/pirogue.png",
+      "au_sol": [
+        "props/atelier/icone/pirogue_0.png",
+        "props/atelier/icone/pirogue_1.png",
+        "props/atelier/icone/pirogue_2.png"
+      ],
+      "au_sol_petit": "props/atelier/icone/petit/pirogue.png"
     },
     "pagaie": {
       "nom": "pagaie",
@@ -21,7 +33,13 @@
           "ramer"
         ],
         "rang": 1
-      }
+      },
+      "au_sol": [
+        "props/atelier/icone/pagaie_0.png",
+        "props/atelier/icone/pagaie_1.png",
+        "props/atelier/icone/pagaie_2.png"
+      ],
+      "au_sol_petit": "props/atelier/icone/petit/pagaie.png"
     }
   }
 }

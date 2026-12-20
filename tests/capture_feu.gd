@@ -11,7 +11,8 @@ var _n := 0
 var _args: PackedStringArray
 var _moments := [["jour", 0.42], ["soir", 0.78]]
 var _i := 0
-var _debut := 12
+var _debut := 160         # le feu de l'arbre se calcule d'abord par petits bouts
+var _arbre: Node = null
 
 
 func _initialize() -> void:
@@ -50,6 +51,7 @@ func _process(_delta: float) -> bool:
 			arbre.visible = true
 			arbre.position = p + Vector2(110, -20)
 			arbre.embraser(root.get_node("Donnees").flammes["incendie_arbre"])
+			_arbre = arbre
 		h.position = p + Vector2(-8, 10)
 	if _n == 11:
 		var E: Node = root.get_node("Etat")
@@ -65,6 +67,8 @@ func _process(_delta: float) -> bool:
 				quit(0)
 				return true
 			_debut = _n + 4
+			if _arbre:       # le soir, le feu a gagné tout l'arbre
+				_arbre._brule = float(_arbre._incendie["duree_s"]) * 0.4
 			var E: Node = root.get_node("Etat")
 			E.temps_jeu = float(E._tribu()["duree_jour_s"]) * (2.0 + float(_moments[_i][1]))
 	return false

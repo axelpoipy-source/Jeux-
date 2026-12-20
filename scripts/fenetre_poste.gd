@@ -41,7 +41,6 @@ func construire(h: Node, p: Node) -> void:
 	var t := _transformation()
 	if t.is_empty():
 		hud._ligne(self, "…", "ciel_3", 200)
-		hud._bouton(self, "Fermer", hud.fermer_panneau)
 		return
 
 	# la machine : entrées | bâtiment + flèche | sorties
@@ -98,8 +97,6 @@ func construire(h: Node, p: Node) -> void:
 	add_child(bas)
 	_b_un = _bouton_icone(bas, "ui/icone_agir.png", "×1", func(): lancer(1))
 	_b_tout = _bouton_icone(bas, "ui/icone_agir.png", "Tout", func(): lancer(_possibles()))
-	var f := _bouton_icone(bas, "ui/icone_fermer.png", "", hud.fermer_panneau)
-	f.tooltip_text = "Fermer"
 	_maj()
 
 

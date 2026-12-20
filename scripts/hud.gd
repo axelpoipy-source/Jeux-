@@ -22,6 +22,8 @@ var _bouton_vitesse: Button
 var _panneau: PanelContainer = null
 var _panneau_nom := ""
 var _panneau_arg = null
+## Croix rouge de fermeture, posée en haut à droite de la fenêtre ouverte (demande d'Axel, 20/12).
+var _croix: TextureButton = null
 const ScArbre := preload("res://scripts/arbre_savoirs.gd")
 var _cible: Node = null
 var _selection: Node = null
@@ -176,6 +178,10 @@ func _ready() -> void:
 	Technologies.progression_changee.connect(_maj_age)
 	Technologies.technologie_maitrisee.connect(_sur_maitrise)
 	Technologies.technologie_eclairee.connect(func(_id): _clignoter_bouton(0))
+	# chaque savoir entrevu, commencé ou maîtrisé dit quoi chercher et où (bulle d'aide)
+	Technologies.technologie_eclairee.connect(_sur_piste)
+	Technologies.technologie_commencee.connect(_sur_piste)
+	Technologies.technologie_maitrisee.connect(_sur_piste)
 
 
 ## Taille du bouton d'action (data/controles.json, « bouton_agir ») ; « tactile » : la version
@@ -784,6 +790,7 @@ var _proche: Node = null
 
 
 func _process(_delta: float) -> void:
+	_placer_croix()
 	# les jauges bougent lentement : les redessiner 10 fois par seconde suffit
 	if Engine.get_process_frames() % 6 == 0:
 		_besoins.queue_redraw()
@@ -981,6 +988,7 @@ func fermer_panneau() -> void:
 		_panneau.queue_free()
 	_panneau = null
 	_panneau_nom = ""
+	_retirer_croix()
 	get_tree().paused = false
 
 
@@ -1006,8 +1014,68 @@ func _ouvrir(nom: String, arg = null) -> void:
 		p.resized.connect(func(): _cuire_panneau(p))
 	get_tree().paused = true
 	_remplir(arg)
+	_poser_croix()
 	if nom == "sac":
 		_animer_ouverture_sac()
+
+
+## Fenêtres sans croix : la défaite se quitte seulement en choisissant comment repartir.
+const SANS_CROIX := ["defaite"]
+
+
+## Pose la croix rouge en haut à droite de la fenêtre qui vient de s'ouvrir : toujours la même,
+## toujours au même coin, assez grande pour le doigt (26 unités de zone de toucher pour 18 de dessin).
+func _poser_croix() -> void:
+	_retirer_croix()
+	if _panneau_nom in SANS_CROIX:
+		return
+	var c := TextureButton.new()
+	c.name = "CroixFermer"
+	c.texture_normal = Donnees.texture("ui/fermer_croix.png")
+	c.texture_pressed = Donnees.texture("ui/fermer_croix_presse.png")
+	c.texture_hover = c.texture_normal
+	c.ignore_texture_size = true
+	c.stretch_mode = TextureButton.STRETCH_KEEP_CENTERED
+	c.custom_minimum_size = Vector2(26, 26)
+	c.size = c.custom_minimum_size
+	c.focus_mode = Control.FOCUS_NONE
+	c.tooltip_text = "Fermer"
+	c.pressed.connect(_clic_croix)
+	_racine.add_child(c)    # au-dessus de la fenêtre (ajoutée juste avant)
+	_croix = c
+	_placer_croix()
+
+
+func _clic_croix() -> void:
+	if _panneau_nom == "tutoriel":
+		_fin_tutoriel()
+	else:
+		fermer_panneau()
+
+
+func _retirer_croix() -> void:
+	if is_instance_valid(_croix):
+		_croix.queue_free()
+	_croix = null
+
+
+## La croix suit le coin haut droit de la fenêtre (qui se met en place, s'agrandit ou s'anime),
+## posée sur l'ornement du coin, et ne sort jamais de l'écran.
+func _placer_croix() -> void:
+	if not is_instance_valid(_croix):
+		return
+	if not is_instance_valid(_panneau):
+		_retirer_croix()
+		return
+	var ecran := _taille_ecran()
+	var coin := Vector2(_panneau.position.x + _panneau.size.x * _panneau.scale.x, _panneau.position.y)
+	var retrait := Vector2(-16, 16) if _plein_ecran() else Vector2(-8, 8)
+	var centre := coin + retrait
+	var demi := _croix.size / 2
+	centre.x = clampf(centre.x, demi.x + 2, ecran.x - demi.x - 2)
+	centre.y = clampf(centre.y, demi.y + 2, ecran.y - demi.y - 2)
+	_croix.position = (centre - demi).round()
+	_croix.modulate.a = _panneau.modulate.a
 
 
 func _rafraichir_panneau() -> void:
@@ -1191,15 +1259,6 @@ func _remplir_arbre(boite: Control) -> void:
 	icone.tooltip_text = "Savoirs"
 	haut.add_child(icone)
 	_onglets_ages(haut)
-	var fermer := Button.new()
-	fermer.icon = Donnees.texture("ui/icone_fermer.png")
-	fermer.tooltip_text = "Fermer"
-	fermer.custom_minimum_size = Vector2(26, 18)
-	fermer.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	fermer.focus_mode = Control.FOCUS_NONE
-	fermer.position = Vector2(taille.x - 40, 7)
-	fermer.pressed.connect(fermer_panneau)
-	page.add_child(fermer)
 
 	# sur la peau : l'arbre, ou un mot quand il n'y a encore rien à peindre
 	var zone := Rect2(peau_r.position + Vector2(m, m) * 0.9, peau_r.size - Vector2(m, m) * 1.8)
@@ -1288,7 +1347,6 @@ func _remplir_arbre_sobre(boite: Control) -> void:
 		boite.add_child(defile)
 		arbre.bulle_touchee.connect(func(id): _ouvrir("savoir", id))
 		_ligne(boite, "Touche une bulle pour tout savoir et lancer la recherche.", "ciel_2", 300)
-	_bouton(boite, "Fermer", fermer_panneau)
 
 
 ## Détail d'un savoir, ouvert en touchant sa bulle : état, coût, objectifs, recherche, fiche.
@@ -1305,6 +1363,8 @@ func _remplir_savoir(boite: Control, id: String) -> void:
 	if etat == "eclairee":
 		var cout := _rangee_ressources(boite, app.get("cout", {}))
 		_duree(cout, int(app.get("temps_chercheur", 0)))
+		# où trouver ce qu'il faut (demande d'Axel : le joueur ne connaît pas l'histoire)
+		_entrees_pistes(boite, Pistes.pour_savoir(id))
 		_ligne(boite, "Pour le maîtriser :", "ciel_4")
 		for o in app.get("objectifs", []):
 			_ligne(boite, "   · %s" % o["libelle"], "ciel_2")
@@ -1315,10 +1375,12 @@ func _remplir_savoir(boite: Control, id: String) -> void:
 		_bouton(boite, "Rechercher" if v["ok"] else (v["raison"] if v["raison"] != "" else "Pas encore"),
 			func(): Technologies.commencer(id); _ouvrir("savoir", id), v["ok"])
 	elif etat == "en_apprentissage":
+		# objectifs remplis cochés ; les autres avec leur piste (où aller, quoi faire)
 		for o in app.get("objectifs", []):
 			var n := int(e["progression"].get(o["id"], 0))
-			var fait := n >= int(o["quantite"])
-			_ligne(boite, "%s %s (%d/%d)" % ["✓" if fait else "·", o["libelle"], n, int(o["quantite"])], "vegetation_4" if fait else "ciel_4")
+			if n >= int(o["quantite"]):
+				_ligne(boite, "✓ %s (%d/%d)" % [o["libelle"], n, int(o["quantite"])], "vegetation_4")
+		_entrees_pistes(boite, Pistes.pour_savoir(id))
 		if e["temps_restant"] > 0.0:
 			_ligne(boite, "Étude : encore %d s" % ceil(e["temps_restant"]), "ciel_2")
 	elif etat == "maitrisee":
@@ -1516,14 +1578,6 @@ func _remplir_sac(boite: Control) -> void:
 	nom.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	nom.add_theme_color_override("font_color", Donnees.couleur("sable_3"))
 	tete.add_child(nom)
-	var fermer := Button.new()
-	fermer.icon = Donnees.texture("ui/icone_fermer.png")
-	fermer.flat = true
-	fermer.focus_mode = Control.FOCUS_NONE
-	fermer.custom_minimum_size = Vector2(14, 14)
-	fermer.tooltip_text = "Refermer le sac"
-	fermer.pressed.connect(fermer_panneau)
-	tete.add_child(fermer)
 	boite.add_child(_motif("ui/sac_frise.png", Vector2(0, 6)))
 
 	var corps := HBoxContainer.new()
@@ -1618,11 +1672,9 @@ var _icones_objets: Dictionary = {}
 ## Une recette vient d'être trouvée : elle est notée dans le livre, qui clignote à l'atelier.
 func _sur_recette(id: String) -> void:
 	_recettes_neuves[id] = true
-	# le livre s'ouvrira sur la double page de la nouvelle recette
-	var connues: Array = partie.recettes_visibles() if partie else []
-	for i in connues.size():
-		if connues[i]["id"] == id:
-			_double_livre = i / 2
+	# la dernière recette trouvée est en tête du livre (partie.recettes_visibles) : il s'ouvrira
+	# sur la première double page
+	_double_livre = 0
 
 
 ## Icône de ce qu'une recette donne : la ressource produite, ou l'objet qu'elle pose.
@@ -1665,8 +1717,9 @@ func ajouter_icone_lieu(parent: Control, r: Dictionary) -> void:
 
 ## Première image d'un objet du monde, réduite à une icône (taille en unités d'interface).
 func _icone_objet(id: String, taille := 12) -> Texture2D:
-	if _icones_objets.has(id):
-		return _icones_objets[id]
+	var cle := id if taille == 12 else "%s@%d" % [id, taille]
+	if _icones_objets.has(cle):
+		return _icones_objets[cle]
 	var sp: Dictionary = Donnees.objets.get(id, {}).get("sprite", {})
 	if not sp.has("feuille"):
 		return null
@@ -1683,7 +1736,7 @@ func _icone_objet(id: String, taille := 12) -> Texture2D:
 		img.resize(max(1, img.get_width() / f), max(1, img.get_height() / f), Image.INTERPOLATE_NEAREST)
 	var t := ImageTexture.create_from_image(img)
 	t.set_size_override(Vector2i(max(1, img.get_width() / e), max(1, img.get_height() / e)))
-	_icones_objets[id] = t
+	_icones_objets[cle] = t
 	return t
 
 
@@ -1875,7 +1928,6 @@ func _remplir_echange(boite: Control, poste) -> void:
 				Sons.interface("ouvrir")
 			_remplir.call_deferred(poste))
 		liste.add_child(b)
-	_bouton(boite, "Fermer", fermer_panneau)
 
 
 func ouvrir_fiche(id: String) -> void:
@@ -1897,15 +1949,23 @@ func _remplir_fiche(boite: Control, id) -> void:
 	r.scroll_active = true
 	r.add_theme_font_size_override("normal_font_size", 10)
 	r.add_theme_font_size_override("bold_font_size", 10)
+	r.add_theme_font_size_override("italics_font_size", 10)
 	boite.add_child(r)
-	_bouton(boite, "Fermer", fermer_panneau)
+	# italique : la police du jeu penchée (elle n'a pas de version italique)
+	var penchee := FontVariation.new()
+	penchee.base_font = r.get_theme_font("normal_font")
+	penchee.variation_transform = Transform2D(Vector2(1, 0), Vector2(0.2, 1), Vector2.ZERO)
+	r.add_theme_font_override("italics_font", penchee)
 
 
 func _md_vers_bbcode(md: String) -> String:
 	var res := []
 	var gras := RegEx.create_from_string("\\*\\*(.+?)\\*\\*")
+	# italique (*Homo erectus*, noms latins, titres d'œuvres) : sans lui les étoiles s'affichaient
+	var italique := RegEx.create_from_string("\\*([^*\\s][^*]*?)\\*")
 	for ligne in md.split("\n"):
 		ligne = gras.sub(ligne, "[b]$1[/b]", true)
+		ligne = italique.sub(ligne, "[i]$1[/i]", true)
 		if ligne.begins_with("# "):
 			res.append("[font_size=16]%s[/font_size]" % ligne.substr(2))
 		elif ligne.begins_with("## "):
@@ -1930,13 +1990,6 @@ func _remplir_menu(boite: Control) -> void:
 	titre.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	titre.add_theme_color_override("font_color", Donnees.couleur("sable_3"))
 	tete.add_child(titre)
-	var fermer := Button.new()
-	fermer.icon = Donnees.texture("ui/icone_fermer.png")
-	fermer.flat = true
-	fermer.focus_mode = Control.FOCUS_NONE
-	fermer.custom_minimum_size = Vector2(14, 14)
-	fermer.pressed.connect(fermer_panneau)
-	tete.add_child(fermer)
 	boite.add_child(_motif("ui/sac_frise.png", Vector2(0, 6)))
 
 	var grille := GridContainer.new()
@@ -2074,6 +2127,8 @@ func _remplir_aide(boite: Control) -> void:
 		for a in toutes:
 			if _nouvelles.has(a["id"]):
 				_rubrique = a["rubrique"]
+		if _pistes_neuves() > 0:
+			_rubrique = "pistes"
 	var onglets := HFlowContainer.new()     # les onglets passent à la ligne sur un écran étroit
 	onglets.add_theme_constant_override("h_separation", 2)
 	onglets.add_theme_constant_override("v_separation", 2)
@@ -2085,6 +2140,8 @@ func _remplir_aide(boite: Control) -> void:
 		for a in toutes:
 			if a["rubrique"] == r["id"] and _nouvelles.has(a["id"]):
 				n_nouv += 1
+		if r.get("pistes", false):
+			n_nouv += _pistes_neuves()
 		b.text = r["nom"] + (" •" if n_nouv > 0 else "")
 		b.toggle_mode = true
 		b.button_pressed = r["id"] == _rubrique
@@ -2103,6 +2160,9 @@ func _remplir_aide(boite: Control) -> void:
 	defile.add_child(liste)
 	boite.add_child(defile)
 	var cachees := 0
+	for r in rubriques:
+		if r["id"] == _rubrique and r.get("pistes", false):
+			_remplir_pistes(liste)
 	for a in toutes:
 		if a["rubrique"] != _rubrique:
 			continue
@@ -2117,7 +2177,246 @@ func _remplir_aide(boite: Control) -> void:
 		_ligne(liste, ("Encore %d astuce%s à découvrir en essayant." % [cachees, "s" if cachees > 1 else ""]), "ciel_2", 310)
 	_non_lus = _nouvelles.size()
 	_maj_bulle()
-	_bouton(boite, "Fermer", fermer_panneau)
+
+
+## ------------------------------------------------------------------ pistes
+## Quoi chercher et où (demande d'Axel, 20/12 : « tout est trop compliqué à trouver ») : chaque
+## savoir entrevu, commencé ou maîtrisé range une piste dans la bulle d'aide (rubrique « À chercher »)
+## et montre au-dessus du personnage ce qu'il faut aller chercher.
+var _ordre_pistes: Array = []      # savoirs dont la piste a changé, le plus récent d'abord
+
+
+func _sur_piste(id: String) -> void:
+	_ordre_pistes.erase(id)
+	_ordre_pistes.push_front(id)
+	_nouvelles["piste:" + id] = true
+	_non_lus = _nouvelles.size()
+	_rubrique = "pistes"
+	if _panneau_nom == "aide":
+		_rafraichir_aide()
+	else:
+		_maj_bulle()
+		var tw := _bulle.create_tween()
+		tw.tween_property(_bulle, "position:y", _bulle.position.y - 3, 0.12)
+		tw.tween_property(_bulle, "position:y", _bulle.position.y, 0.12)
+	# l'objet de la première chose à chercher s'élève au-dessus du personnage
+	var p := Pistes.pour_savoir(id)
+	if partie and partie.humain and not p.is_empty():
+		var chemin := _icone_piste(p[0])
+		if chemin != "":
+			icone_au_dessus(partie.humain, chemin)
+
+
+## Nombre de pistes pas encore lues.
+func _pistes_neuves() -> int:
+	var n := 0
+	for k in _nouvelles:
+		if str(k).begins_with("piste:"):
+			n += 1
+	return n
+
+
+## Icône (chemin) de ce qu'une entrée de piste fait chercher : la ressource, sinon le produit.
+func _icone_piste(e: Dictionary) -> String:
+	if e.has("ressource"):
+		return Donnees.icone_ressource(e["ressource"])
+	if e.has("recette"):
+		var pr: Dictionary = e["recette"].get("produit", {})
+		return Donnees.icone_ressource(pr.keys()[0]) if not pr.is_empty() else ""
+	return ""
+
+
+## Savoirs à montrer dans « À chercher » : ceux qui viennent de bouger, puis tous les entrevus et
+## en apprentissage (les maîtrisés seulement s'ils viennent de l'être, pour leurs recettes).
+func _savoirs_a_chercher() -> Array:
+	var res := []
+	for id in _ordre_pistes:
+		if Technologies.etats.has(id) and Technologies.etat(id) != Technologies.CACHEE:
+			res.append(id)
+	for t in Donnees.technologies:
+		var id: String = t["id"]
+		var e := Technologies.etat(id)
+		if not (id in res) and (e == Technologies.ECLAIREE or e == Technologies.EN_APPRENTISSAGE):
+			res.append(id)
+	return res
+
+
+## Rubrique « À chercher » de la bulle d'aide.
+func _remplir_pistes(liste: Control) -> void:
+	var montres := 0
+	for id in _savoirs_a_chercher():
+		var entrees := Pistes.pour_savoir(id)
+		if entrees.is_empty() or montres >= 6:
+			continue
+		montres += 1
+		var t: Dictionary = Donnees.technologies_par_id[id]
+		var neuf := _nouvelles.has("piste:" + id)
+		var etats := {"eclairee": "à rassembler", "en_apprentissage": "à faire", "maitrisee": "maîtrisé, tu peux faire"}
+		var tete := _ligne(liste, "%s · %s%s" % [t["nom"], etats.get(Technologies.etat(id), ""), "  (nouveau)" if neuf else ""],
+			"vegetation_4" if neuf else "sable_3", 310)
+		tete.add_theme_font_size_override("font_size", 10)
+		# un savoir entrevu ouvre sa fiche au toucher (bouton Rechercher)
+		tete.mouse_filter = Control.MOUSE_FILTER_STOP
+		tete.gui_input.connect(func(ev):
+			if ev is InputEventMouseButton and ev.pressed:
+				_ouvrir("savoir", id))
+		_entrees_pistes(liste, entrees)
+		if Technologies.etat(id) == Technologies.ECLAIREE and Etat.possede(t.get("apprentissage", {}).get("cout", {})):
+			_ligne(liste, "✓ Tout est là : touche le nom pour lancer la recherche.", "vegetation_4", 310)
+		_nouvelles.erase("piste:" + id)
+	if montres == 0:
+		_ligne(liste, "Rien à chercher pour l'instant : explore, ramasse, essaie. Les idées viennent en faisant.", "ciel_2", 310)
+
+
+## Lignes de pistes : une par ressource, objectif ou recette.
+func _entrees_pistes(parent: Control, entrees: Array) -> void:
+	for e in entrees:
+		if e.has("ressource"):
+			_rangee_piste(parent, e["ressource"], int(e["quantite"]))
+		elif e.has("objectif"):
+			_rangee_objectif(parent, e["objectif"], e.get("source", {}), int(e.get("fait", 0)))
+		elif e.has("recette"):
+			_rangee_recette(parent, e["recette"])
+
+
+## Une ressource à trouver : son icône, ce qu'on en a sur ce qu'il faut, puis ce qui la donne
+## (image de l'objet de la carte et lieux, ou l'atelier).
+func _rangee_piste(parent: Control, res: String, quantite: int, profondeur := 0) -> void:
+	var r := HFlowContainer.new()
+	r.add_theme_constant_override("h_separation", 3)
+	r.custom_minimum_size = Vector2(310, 0)
+	parent.add_child(r)
+	if profondeur > 0:
+		var retrait := Control.new()
+		retrait.custom_minimum_size = Vector2(10 * profondeur, 0)
+		r.add_child(retrait)
+	var a := Etat.disponible(res)
+	var ic := _icone_mini(Donnees.icone_ressource(res), Donnees.nom_ressource(res))
+	if ic:
+		r.add_child(ic)
+	var n := Label.new()
+	n.text = "%d/%d" % [mini(a, quantite), quantite] if quantite > 0 else Donnees.nom_ressource(res)
+	n.add_theme_font_size_override("font_size", 9)
+	n.add_theme_color_override("font_color", _encre("vegetation_4" if a >= quantite and quantite > 0 else "ciel_4"))
+	n.tooltip_text = Donnees.nom_ressource(res)
+	r.add_child(n)
+	if a >= quantite and quantite > 0:
+		return
+	var ss := Pistes.sources(res)
+	if ss.is_empty():
+		# une famille (« baies ») : les sources de ses membres
+		for id in Donnees.ressources:
+			if Donnees.famille(id) == res:
+				ss = ss + Pistes.sources(id)
+	var montrees := 0
+	for s in ss:
+		if montrees >= int(Donnees.pistes.get("max_sources", 2)):
+			break
+		montrees += 1
+		_source_piste(r, s)
+	# rien dans la nature (cuir, cuivre…) : on remonte d'un cran, vers ce qui manque pour le faire
+	if profondeur == 0 and not ss.is_empty() and (ss[0].has("recette") or ss[0].get("action", "") == "transformer"):
+		var cout: Dictionary = ss[0]["recette"].get("cout", {}) if ss[0].has("recette") else ss[0].get("entree", {})
+		for id in cout:
+			if id != res and Etat.disponible(id) < int(cout[id]):
+				_rangee_piste(parent, id, int(cout[id]), profondeur + 1)
+
+
+## Une source : image de l'objet (ou de l'atelier) et une phrase courte, d'un seul tenant (la
+## ligne passe à la suivante entre deux sources, jamais au milieu d'une).
+func _source_piste(parent: Control, s: Dictionary) -> void:
+	var r := HBoxContainer.new()
+	r.add_theme_constant_override("separation", 3)
+	parent.add_child(r)
+	var fleche := Label.new()
+	fleche.text = "‹"
+	fleche.add_theme_color_override("font_color", _encre("ciel_2"))
+	r.add_child(fleche)
+	var t: Texture2D = Donnees.texture("ui/icone_fabriquer.png") if s.has("recette") else _icone_objet(str(s["objet"]), 14)
+	if t:
+		var tr := TextureRect.new()
+		tr.texture = t
+		tr.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
+		tr.custom_minimum_size = Vector2(14, 14)
+		tr.tooltip_text = str(s.get("nom", ""))
+		r.add_child(tr)
+	if s.has("recette"):
+		_mini_cout(r, s["recette"].get("cout", {}))
+		return
+	var l := Label.new()
+	l.text = Pistes.phrase(s)
+	l.add_theme_font_size_override("font_size", 9)
+	l.add_theme_color_override("font_color", _encre("ciel_3"))
+	r.add_child(l)
+	if s.has("entree"):
+		_mini_cout(r, s["entree"])
+
+
+## Ingrédients en petites icônes (sans nombre), pour une recette ou un atelier du camp.
+func _mini_cout(r: Control, cout: Dictionary) -> void:
+	for id in cout:
+		var ic := _icone_mini(Donnees.icone_ressource(id), Donnees.nom_ressource(id))
+		if ic:
+			r.add_child(ic)
+
+
+func _icone_mini(chemin: String, infobulle: String) -> TextureRect:
+	if chemin == "":
+		return null
+	var ic := TextureRect.new()
+	ic.texture = Donnees.texture(chemin)
+	ic.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
+	ic.custom_minimum_size = Vector2(10, 12)
+	ic.tooltip_text = infobulle
+	ic.mouse_filter = Control.MOUSE_FILTER_PASS
+	return ic
+
+
+## Un objectif d'apprentissage : ce qu'il faut faire (avancement) et où / avec quoi.
+func _rangee_objectif(parent: Control, o: Dictionary, s: Dictionary, fait := 0) -> void:
+	var r := HFlowContainer.new()
+	r.add_theme_constant_override("h_separation", 3)
+	r.custom_minimum_size = Vector2(310, 0)
+	parent.add_child(r)
+	var l := Label.new()
+	l.text = "· %s (%d/%d)" % [o.get("libelle", ""), fait, int(o.get("quantite", 1))]
+	l.add_theme_font_size_override("font_size", 9)
+	l.add_theme_color_override("font_color", _encre("ciel_4"))
+	r.add_child(l)
+	if s.is_empty():
+		return
+	_source_piste(r, s)
+	# une recette : les ingrédients qui manquent, chacun avec sa piste
+	if s.has("recette"):
+		for id in s["recette"].get("cout", {}):
+			var q := int(s["recette"]["cout"][id])
+			if Etat.disponible(id) < q:
+				_rangee_piste(parent, id, q)
+
+
+## Une recette qu'un savoir maîtrisé ouvre : son produit, puis la piste des ingrédients qui manquent.
+func _rangee_recette(parent: Control, rec: Dictionary) -> void:
+	var r := HFlowContainer.new()
+	r.add_theme_constant_override("h_separation", 3)
+	r.custom_minimum_size = Vector2(310, 0)
+	parent.add_child(r)
+	var t := _icone_produit(rec)
+	if t:
+		var tr := TextureRect.new()
+		tr.texture = t
+		tr.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
+		tr.custom_minimum_size = Vector2(12, 12)
+		r.add_child(tr)
+	var l := Label.new()
+	l.text = str(rec.get("nom", ""))
+	l.add_theme_font_size_override("font_size", 9)
+	l.add_theme_color_override("font_color", _encre("ciel_4"))
+	r.add_child(l)
+	_mini_cout(r, rec.get("cout", {}))
+	for id in rec.get("cout", {}):
+		var q := int(rec["cout"][id])
+		if Etat.disponible(id) < q:
+			_rangee_piste(parent, id, q)
 
 
 ## ------------------------------------------------------------------ mises à jour
@@ -2156,13 +2455,6 @@ func _remplir_mises_a_jour(boite: Control) -> void:
 	titre.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	titre.add_theme_color_override("font_color", Donnees.couleur("sable_3"))
 	tete.add_child(titre)
-	var fermer := Button.new()
-	fermer.icon = Donnees.texture("ui/icone_fermer.png")
-	fermer.flat = true
-	fermer.focus_mode = Control.FOCUS_NONE
-	fermer.custom_minimum_size = Vector2(14, 14)
-	fermer.pressed.connect(fermer_panneau)
-	tete.add_child(fermer)
 	boite.add_child(_motif("ui/sac_frise.png", Vector2(0, 6)))
 	var liste := VBoxContainer.new()
 	liste.add_theme_constant_override("separation", 3)

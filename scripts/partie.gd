@@ -418,10 +418,20 @@ func relacher() -> void:
 
 
 ## Recettes trouvées (carnet de l'atelier), dans l'ordre des données.
+## Recettes du livre, la dernière trouvée en premier : elle s'ouvre sur la première page
+## (test en conditions réelles, 20/12 : rangées dans l'ordre des données, la recette qu'on venait
+## de trouver se perdait au milieu du livre). L'ordre des découvertes est celui de
+## Etat.recettes_connues, gardé par la sauvegarde.
 func recettes_visibles() -> Array:
-	var res := []
+	var par_id := {}
 	for r in Donnees.recettes:
-		if Etat.recette_connue(r["id"]) and Etat.savoir_atteint(r):
+		par_id[r["id"]] = r
+	var res := []
+	var ids: Array = Etat.recettes_connues.keys()
+	ids.reverse()
+	for id in ids:
+		var r: Dictionary = par_id.get(id, {})
+		if not r.is_empty() and Etat.savoir_atteint(r):
 			res.append(r)
 	return res
 
@@ -435,38 +445,158 @@ func recettes_visibles() -> Array:
 ##   "vide", "manque", "occupe" : rien à combiner, stock insuffisant, personnage occupé.
 ## sur_place : fabrication faite à l'atelier, sur la peau, sans quitter la fenêtre (le jeu est
 ## en pause pendant ce temps : pas de geste du personnage, le résultat est immédiat).
-func combiner(sol: Dictionary, sur_place := false) -> Dictionary:
-	var pose := {}
-	for id in sol:
-		if int(sol[id]) > 0:
-			pose[id] = int(sol[id])
+## choix : un des choix de choix_possibles() (la recette et le nombre de fois) ; vide, la peau
+## doit être exactement une recette, ou un multiple exact (4 silex = 4 fois « tailler un éclat »).
+func combiner(sol: Dictionary, sur_place := false, choix := {}) -> Dictionary:
+	var pose := _pose(sol)
 	if pose.is_empty():
 		return {"resultat": "vide"}
 	if humain == null or humain.occupe() or not humain.peut_travailler():
 		return {"resultat": "occupe"}
 	if not Etat.possede(pose):
 		return {"resultat": "manque"}
+	var r: Dictionary = choix.get("recette", {})
+	var fois := int(choix.get("fois", 1))
 	var proche := false
+	if r.is_empty():
+		for rr in Donnees.recettes:
+			var acc := _accord(rr, pose)
+			if acc == 1:
+				proche = true
+			var k := _multiple(rr, pose)
+			if k > 0:
+				r = rr
+				fois = k
+				break
+	elif _couvre(r, pose) < fois or fois < 1:
+		return {"resultat": "manque"}
+	if r.is_empty():
+		Etat.essayer("echec:combiner")
+		return {"resultat": "proche" if proche else "rate"}
+	Etat.decouvrir_recette(r["id"])
+	var v := verifier_recette(r)
+	if not v["ok"]:
+		Etat.essayer("echec:fabriquer_lieu")
+		return {"resultat": "lieu", "recette": r, "raison": v["raison"]}
+	if sur_place:
+		Etat.retirer(_cout_fois(r, fois))
+		_terminer_recette_fois(r, fois)
+	else:
+		fabriquer(r)
+		fois = 1
+	Etat.essayer("fait:combiner")
+	return {"resultat": "reussi", "recette": r, "fois": fois}
+
+
+func _pose(sol: Dictionary) -> Dictionary:
+	var pose := {}
+	for id in sol:
+		if int(sol[id]) > 0:
+			pose[id] = int(sol[id])
+	return pose
+
+
+## Coût d'une recette faite fois fois de suite.
+func _cout_fois(r: Dictionary, fois: int) -> Dictionary:
+	var c := {}
+	var cout: Dictionary = r.get("cout", {})
+	for id in cout:
+		c[id] = int(cout[id]) * fois
+	return c
+
+
+## Une recette qui pose un objet dans le monde (feu, abri, pont…) ne se fait qu'une fois à la
+## fois ; un objet qu'on range dans le sac se fait en lot.
+func en_lot(r: Dictionary) -> bool:
+	return r.has("produit") and not (r.has("place_objet") or r.has("pres_d_eau") or r.has("remplace"))
+
+
+## Fabrication d'un lot : le produit est multiplié, l'événement compte chaque pièce
+## (les apprentissages « produire un lot » avancent d'autant).
+func _terminer_recette_fois(r: Dictionary, fois: int) -> void:
+	if fois <= 1:
+		_terminer_recette(r)
+		return
+	var lot := r.duplicate()
+	lot["produit"] = {}
+	for id in r["produit"]:
+		lot["produit"][id] = int(r["produit"][id]) * fois
+	lot.erase("evenement")
+	_terminer_recette(lot)
+	if r.has("evenement"):
+		for i in fois:
+			Etat.signaler(r["evenement"])
+
+
+## Ce que la peau peut fabriquer, à proposer au joueur dans les cases à droite de la peau :
+## [{recette, fois, exacte}]. « exacte » : les pièces posées sont exactement fois fois le coût
+## (toute recette permise par le savoir, découverte ou non : on la découvre en la faisant).
+## Les autres choix ne prennent qu'une partie des pièces : seulement les recettes déjà dans le
+## livre (le reste se découvre en essayant). Les exactes d'abord.
+func choix_possibles(sol: Dictionary) -> Array:
+	var pose := _pose(sol)
+	var exactes: Array = []
+	var autres: Array = []
+	if pose.is_empty():
+		return exactes
 	for r in Donnees.recettes:
-		var acc := _accord(r, pose)
-		if acc == 1:
-			proche = true
-		if acc < 2:
+		var k := _multiple(r, pose)
+		if k > 0:
+			exactes.append({"recette": r, "fois": k, "exacte": true})
 			continue
-		Etat.decouvrir_recette(r["id"])
-		var v := verifier_recette(r)
-		if not v["ok"]:
-			Etat.essayer("echec:fabriquer_lieu")
-			return {"resultat": "lieu", "recette": r, "raison": v["raison"]}
-		if sur_place:
-			Etat.retirer(r.get("cout", {}))
-			_terminer_recette(r)
-		else:
-			fabriquer(r)
-		Etat.essayer("fait:combiner")
-		return {"resultat": "reussi", "recette": r}
-	Etat.essayer("echec:combiner")
-	return {"resultat": "proche" if proche else "rate"}
+		if not Etat.recette_connue(r["id"]):
+			continue
+		var c := _couvre(r, pose)
+		if c > 0:
+			autres.append({"recette": r, "fois": c if en_lot(r) else 1, "exacte": false})
+	return exactes + autres
+
+
+## Combien de fois la recette se fait avec ces pièces (0 si une ressource manque). Une famille
+## du coût (« cereales ») se paie avec n'importe lequel de ses membres posés.
+func _couvre(r: Dictionary, pose: Dictionary) -> int:
+	if not Etat.savoir_atteint(r) or r.get("camp_seulement", false):
+		return 0
+	var cout: Dictionary = r.get("cout", {})
+	if cout.is_empty():
+		return 0
+	var groupe := _grouper(cout, pose)
+	var n := 1 << 30
+	for id in cout:
+		n = mini(n, int(groupe.get(id, 0)) / maxi(1, int(cout[id])))
+	return n
+
+
+## Si les pièces posées font exactement k fois la recette (et rien d'autre), k ; sinon 0.
+## Une recette qui pose un objet dans le monde ne compte qu'une fois (k = 1).
+func _multiple(r: Dictionary, pose: Dictionary) -> int:
+	if _accord(r, pose) == 2:
+		return 1
+	if not en_lot(r) or not Etat.savoir_atteint(r) or r.get("camp_seulement", false):
+		return 0
+	var cout: Dictionary = r.get("cout", {})
+	var groupe := _grouper(cout, pose)
+	if cout.is_empty() or groupe.keys().size() != cout.keys().size():
+		return 0
+	var k := -1
+	for id in cout:
+		var q := int(groupe.get(id, 0))
+		var c := maxi(1, int(cout[id]))
+		if q == 0 or q % c != 0 or (k >= 0 and q / c != k):
+			return 0
+		k = q / c
+	return k
+
+
+## Les pièces posées regroupées comme le coût les nomme (famille ou ressource).
+func _grouper(cout: Dictionary, pose: Dictionary) -> Dictionary:
+	var groupe := {}
+	for id in pose:
+		var cle: String = id
+		if not cout.has(id) and cout.has(Donnees.famille(id)):
+			cle = Donnees.famille(id)
+		groupe[cle] = int(groupe.get(cle, 0)) + int(pose[id])
+	return groupe
 
 
 ## Ce que donnent ces ressources posées sur la peau : 2 = exactement le coût d'une recette,

@@ -71,6 +71,10 @@ func _jouer() -> void:
 	verifier(E.quantite("bois") == 2 and E.quantite("allume_feu") == 0 and E.quantite("kit_allumage") == 1, "la réussite consomme bois et allume-feu, pas le kit")
 	verifier("allumer_feu" in ids(p.recettes_visibles()) and "allumer_feu" in notees, "le feu est noté dans le livre")
 	verifier(E.astuces_vues.has("recettes"), "l'astuce « Recettes » est rangée dans le carnet")
+	E.decouvrir_recette("tailler_eclat")
+	var ordre: Array = ids(p.recettes_visibles())
+	verifier(ordre[0] == "tailler_eclat" and ordre.find("allumer_feu") > 0, "la dernière recette trouvée ouvre le livre (%s)" % str(ordre))
+	verifier(p.hud._double_livre == 0, "… le livre s'ouvrira sur la première double page")
 	p.humain.placer(p.humain.position.x + 900.0)
 	r = p.combiner({"viande_crue": 1})
 	verifier(r["resultat"] == "lieu", "viande loin du feu : bonne idée, mauvais endroit")
@@ -126,18 +130,53 @@ func _jouer() -> void:
 		if c["cache"]:
 			break
 	verifier(c["cache"] and c["cible"].distance_to(at._piles.position + at._piles.get_child(at._piles.get_child_count() - 1).position + at.PIECE / 2) < 1.0, "une petite bête peut aller se cacher sous une pièce posée")
-	verifier(at._apercu.visible and at._apercu_texte.visible and at._apercu_icone.texture == null, "pile la bonne combinaison, pas encore trouvée : un « ? »")
+	var case0: Node = at._choix.get_child(0) if at._choix.get_child_count() > 0 else null
+	verifier(at._choix.get_child_count() == 1 and case0.has_node("Inconnu") and not case0.has_node("Icone"), "pile la bonne combinaison, pas encore trouvée : un « ? »")
 	E.decouvrir_recette("tailler_eclat")
 	at.maj()
-	verifier(at._apercu.visible and not at._apercu_texte.visible and at._apercu_icone.texture != null, "déjà dans le livre : l'icône de l'objet")
+	case0 = at._choix.get_child(0) if at._choix.get_child_count() > 0 else null
+	verifier(case0 != null and not case0.has_node("Inconnu") and case0.has_node("Icone"), "déjà dans le livre : l'icône de l'objet")
 	at.poser("bois")
-	verifier(not at._apercu.visible, "une pièce de trop : plus d'aperçu")
+	verifier(at.choix.size() >= 1 and not at.choix[0]["exacte"] and at.choix[0]["recette"]["id"] == "tailler_eclat",
+		"une pièce de trop : la recette du livre reste proposée, en case pâle (elle ne prend qu'une partie)")
 	at.reprendre("bois")
 	at.combiner()
 	await create_timer(0.8, true).timeout
 	verifier(p.hud._panneau != null and p.hud._panneau.find_child("Atelier", true, false) == at, "fabriquer à l'atelier ne ferme pas la fenêtre")
 	verifier(not p.humain.occupe() and E.quantite("eclat") == eclats_avant + 1, "le produit est fait tout de suite, sans geste dans le monde")
 	verifier(int(at.compte().get("eclat", 0)) == 1 and int(at.compte().get("silex", 0)) == 0, "l'éclat apparaît sur la peau à la place du silex")
+	at.vider()
+	# plusieurs d'un coup (Axel, 20/12) : 4 silex bruts posés -> une case « ×4 » qui en taille 4
+	E.ajouter({"silex": 4, "bois": 1})
+	eclats_avant = E.quantite("eclat")
+	at.poser("silex", 4)
+	verifier(at.choix.size() >= 1 and at.choix[0]["exacte"] and int(at.choix[0]["fois"]) == 4, "4 silex sur la peau : on propose d'en tailler 4")
+	var fois: Node = at._choix.get_child(0).get_node_or_null("Fois")
+	verifier(fois != null and fois.text == "×4", "la case affiche ×4")
+	at.combiner(0)
+	await create_timer(0.8, true).timeout
+	verifier(E.quantite("eclat") == eclats_avant + 4, "4 éclats d'un coup")
+	if not is_instance_valid(at):
+		# quatre éclats peuvent achever l'apprentissage : la fiche de savoir s'ouvre à la place
+		print("  (la fiche de savoir s'est ouverte : on rouvre l'atelier)")
+		p.hud.fermer_panneau()
+		p.hud.basculer("fabriquer")
+		await process_frame
+		await process_frame
+		at = p.hud._panneau.find_child("Atelier", true, false)
+	else:
+		verifier(int(at.compte().get("eclat", 0)) == 4, "les 4 éclats apparaissent sur la peau")
+	at.vider()
+	# un choix qui ne prend qu'une partie des pièces : le reste reste sur la peau
+	E.ajouter({"silex": 2})
+	eclats_avant = E.quantite("eclat")
+	at.poser("silex", 2)
+	at.poser("bois", 1)
+	verifier(at.choix.size() >= 1 and int(at.choix[0]["fois"]) == 2 and not at.choix[0]["exacte"], "2 silex et 1 bois : 2 éclats proposés")
+	at.combiner(0)
+	await create_timer(0.8, true).timeout
+	verifier(E.quantite("eclat") == eclats_avant + 2 and int(at.compte().get("bois", 0)) == 1 and int(at.compte().get("silex", 0)) == 0,
+		"les 2 silex deviennent 2 éclats, le bois reste sur la peau")
 	at.vider()
 	p.hud.ouvrir_livre()
 	await process_frame

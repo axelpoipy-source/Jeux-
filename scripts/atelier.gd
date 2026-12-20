@@ -6,7 +6,9 @@ extends Control
 ## dessins et scène par outils/atelier_art.py).
 ## On pose des ressources sur la peau, où l'on veut : glisser depuis le stock et lâcher à
 ## l'endroit choisi (souris ou doigt), ou toucher une ressource pour en poser une. Chaque pièce
-## se redéplace en la glissant ; la glisser vers le stock, ou la toucher, la reprend. Puis on combine. La bonne combinaison fabrique et inscrit la recette dans le livre ; une
+## se redéplace en la glissant ; la glisser vers le stock, ou la toucher, la reprend. À droite de
+## la peau, des cases proposent ce que les pièces peuvent fabriquer (4 silex : « ×4 » éclats d'un
+## coup ; plusieurs recettes possibles : une case par recette) ; ou bien on combine. La bonne combinaison fabrique et inscrit la recette dans le livre ; une
 ## mauvaise ne fait rien : les ressources restent au joueur. Toucher un tas sur la peau le reprend.
 ## Rien n'est retiré du stock avant la réussite : la peau n'est qu'une réservation.
 
@@ -22,10 +24,10 @@ var _piles: Control
 var _retour: TextureRect
 var _retour_texte: Label
 var _anime := false          # fabrication en cours d'animation sur la peau
-var _apercu: Button           # coin de la peau : ce que la combinaison posée fabriquerait
-var _apercu_icone: TextureRect
-var _apercu_texte: Label
-var _apercu_id := ""          # recette montrée (pour ne relancer l'animation qu'au changement)
+var _choix: VBoxContainer     # à droite de la peau : ce que les pièces posées peuvent fabriquer
+var _choix_cle := ""          # choix montrés (pour ne relancer l'animation qu'au changement)
+var choix: Array = []         # [{recette, fois, exacte}] de Partie.choix_possibles(), dans l'ordre des cases
+const CHOIX_MAX := 4
 var _peau: TextureRect        # la peau de bête
 var _betes_calque: Control    # petites bêtes : sous les pièces (elles s'y cachent), sur la peau et la litière
 var _betes: Array = []        # {noeud, images (8 directions x 2), pos, cap, vitesse, etat, cible, minuteur, pas}
@@ -98,10 +100,10 @@ func construire(h: Node, p: Node, s: Array, taille: Vector2) -> void:
 	_construire_apercu(Rect2(_peau.position + Vector2(0, 6), _peau.size - Vector2(24, 0)))
 	_lacher_betes(decor, Rect2(Vector2(108, 0), taille - Vector2(108, 0)))
 
-	# actions sous la peau : combiner, tout reprendre, livre de recettes, fermer
+	# actions sous la peau : combiner, tout reprendre, livre de recettes (la croix rouge, en haut à droite, ferme)
 	var actions := HBoxContainer.new()
 	actions.add_theme_constant_override("separation", 4)
-	actions.position = Vector2(floor(centre.x - 65), taille.y - 32)
+	actions.position = Vector2(floor(centre.x - 48), taille.y - 32)
 	add_child(actions)
 	_bouton_icone(actions, "ui/icone_fabriquer.png", "Combiner", combiner).name = "Combiner"
 	_bouton_icone(actions, "ui/icone_rendre.png", "Tout reprendre", vider)
@@ -111,13 +113,6 @@ func construire(h: Node, p: Node, s: Array, taille: Vector2) -> void:
 		var tw := livre.create_tween().set_loops(3)
 		tw.tween_property(livre, "modulate", Donnees.couleur("ciel_3"), 0.25)
 		tw.tween_property(livre, "modulate", Color.WHITE, 0.25)
-	var fermer := Button.new()
-	fermer.text = "×"
-	fermer.tooltip_text = "Fermer"
-	fermer.custom_minimum_size = Vector2(30, 22)
-	fermer.focus_mode = Control.FOCUS_NONE
-	fermer.pressed.connect(func(): hud.fermer_panneau())
-	actions.add_child(fermer)
 
 	# cadre de branches ligaturées autour de l'écran
 	# (cuit à la taille de l'écran : la répétition par la carte graphique zébrait l'écran des téléphones)
@@ -126,61 +121,104 @@ func construire(h: Node, p: Node, s: Array, taille: Vector2) -> void:
 	maj()
 
 
-## Aperçu, dans le coin haut droit de la peau : dès que les pièces posées sont exactement celles
-## d'une recette permise par le savoir atteint, un « ? » (pas encore découverte) ou l'icône de
-## l'objet (déjà dans le livre). Le toucher combine.
+## Choix, en colonne de petites cases dans le coin haut droit de la peau : tout ce que les pièces
+## posées peuvent fabriquer. Pile une recette, ou plusieurs fois une recette (4 silex : « ×4 »
+## éclats), même pas encore découverte : un « ? » tant qu'elle n'est pas dans le livre, l'icône
+## de l'objet ensuite. Puis les recettes du livre qui ne prennent qu'une partie des pièces (case
+## plus pâle). Toucher une case fabrique ce choix-là.
 func _construire_apercu(peau_r: Rect2) -> void:
-	_apercu = Button.new()
-	_apercu.name = "Apercu"
-	_apercu.focus_mode = Control.FOCUS_NONE
-	_apercu.size = Vector2(30, 30)
-	_apercu.position = Vector2(peau_r.end.x - 30 - 10, peau_r.position.y + 10)
-	_apercu.pivot_offset = _apercu.size / 2
-	var case: StyleBox = hud._style_case(true)
+	_choix = VBoxContainer.new()
+	_choix.name = "Choix"
+	_choix.add_theme_constant_override("separation", 4)
+	_choix.position = Vector2(peau_r.end.x - 30 - 10, peau_r.position.y + 10)
+	_choix.size = Vector2(30, 30)
+	add_child(_choix)
+
+
+func _case_choix(i: int, c: Dictionary) -> Button:
+	var r: Dictionary = c["recette"]
+	var b := Button.new()
+	b.name = "Choix%d" % i
+	b.focus_mode = Control.FOCUS_NONE
+	b.custom_minimum_size = Vector2(30, 30)
+	b.pivot_offset = Vector2(15, 15)
+	var case: StyleBox = hud._style_case(c["exacte"])
 	for st in ["normal", "hover", "pressed", "focus"]:
-		_apercu.add_theme_stylebox_override(st, case)
-	_apercu.pressed.connect(combiner)
-	_apercu.visible = false
-	add_child(_apercu)
-	_apercu_icone = TextureRect.new()
-	_apercu_icone.size = _apercu.size
-	_apercu_icone.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
-	_apercu_icone.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_apercu_icone.pivot_offset = _apercu.size / 2
-	_apercu_icone.scale = Vector2(2, 2)     # icône d'inventaire doublée (échelle entière) : lisible au pouce
-	_apercu.add_child(_apercu_icone)
-	_apercu_texte = Label.new()
-	_apercu_texte.text = "?"
-	_apercu_texte.size = _apercu.size
-	_apercu_texte.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_apercu_texte.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	_apercu_texte.add_theme_font_size_override("font_size", 20)
-	_apercu_texte.add_theme_color_override("font_color", Donnees.couleur("ciel_3"))
-	_apercu_texte.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_apercu.add_child(_apercu_texte)
-
-
-## Recette que fabriquerait la peau telle qu'elle est (ou {}) ; met l'aperçu à jour.
-func _maj_apercu() -> void:
-	if _apercu == null:
-		return
-	var r: Dictionary = {} if _anime else partie.recette_exacte(compte())
-	_apercu.visible = not r.is_empty()
-	if r.is_empty():
-		_apercu_id = ""
-		return
+		b.add_theme_stylebox_override(st, case)
+	b.pressed.connect(func(): combiner(i))
 	var connue: bool = Etat.recette_connue(r["id"])
+	b.tooltip_text = str(r.get("nom", "")) if connue else ""
 	var tex: Texture2D = hud.icone_produit(r) if connue else null
-	_apercu_icone.texture = tex
-	_apercu_texte.visible = tex == null
-	_apercu.tooltip_text = str(r.get("nom", "")) if connue else ""
-	var cle := str(r["id"]) + (":c" if connue else ":?")
-	if cle != _apercu_id:
-		_apercu_id = cle
-		_apercu.scale = Vector2(0.4, 0.4)
-		var tw := _apercu.create_tween()
-		tw.tween_property(_apercu, "scale", Vector2(1.25, 1.25), 0.14).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-		tw.tween_property(_apercu, "scale", Vector2.ONE, 0.12)
+	if tex:
+		var ic := TextureRect.new()
+		ic.name = "Icone"
+		ic.texture = tex
+		ic.size = Vector2(30, 30)
+		ic.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
+		ic.pivot_offset = Vector2(15, 15)
+		ic.scale = Vector2(2, 2)     # icône d'inventaire doublée (échelle entière) : lisible au pouce
+		ic.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		b.add_child(ic)
+	else:
+		var q := Label.new()
+		q.name = "Inconnu"
+		q.text = "?"
+		q.size = Vector2(30, 30)
+		q.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		q.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		q.add_theme_font_size_override("font_size", 20)
+		q.add_theme_color_override("font_color", Donnees.couleur("ciel_3"))
+		q.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		b.add_child(q)
+	# combien de fois : « ×4 » dans le coin, en encre claire cernée de sombre (lisible sur l'icône)
+	var n := int(c["fois"]) * int(_premier_produit(r))
+	if n > 1:
+		var x := Label.new()
+		x.name = "Fois"
+		x.text = "×%d" % n
+		x.add_theme_font_size_override("font_size", 8)
+		x.add_theme_color_override("font_color", Donnees.couleur("ciel_4"))
+		x.add_theme_color_override("font_outline_color", Donnees.couleur("nuit_1"))
+		x.add_theme_constant_override("outline_size", 3)
+		x.size = Vector2(30, 12)
+		x.position = Vector2(-1, 19)
+		x.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		x.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		b.add_child(x)
+	if not c["exacte"]:
+		b.modulate = Color(1, 1, 1, 0.85)
+	return b
+
+
+## Nombre d'objets que donne une fois la recette (2 pour une recette qui en fait deux).
+func _premier_produit(r: Dictionary) -> int:
+	for id in r.get("produit", {}):
+		return maxi(1, int(r["produit"][id]))
+	return 1
+
+
+## Ce que la peau, telle qu'elle est, peut fabriquer ; met la colonne de choix à jour.
+func _maj_apercu() -> void:
+	if _choix == null:
+		return
+	choix = [] if _anime else partie.choix_possibles(compte()).slice(0, CHOIX_MAX)
+	var cle := ""
+	for c in choix:
+		cle += "%s:%d:%s:%s;" % [c["recette"]["id"], c["fois"], c["exacte"], Etat.recette_connue(c["recette"]["id"])]
+	if cle == _choix_cle:
+		return
+	_choix_cle = cle
+	for e in _choix.get_children():
+		_choix.remove_child(e)
+		e.queue_free()
+	for i in choix.size():
+		var b := _case_choix(i, choix[i])
+		_choix.add_child(b)
+		b.scale = Vector2(0.4, 0.4)
+		var tw := b.create_tween()
+		tw.tween_interval(0.04 * i)
+		tw.tween_property(b, "scale", Vector2(1.25, 1.25), 0.14).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		tw.tween_property(b, "scale", Vector2.ONE, 0.12)
 
 
 func _bouton_icone(parent: Control, chemin: String, nom: String, action: Callable) -> Button:
@@ -271,19 +309,23 @@ func preparer(r: Dictionary) -> void:
 	maj()
 
 
-func combiner() -> void:
+## Sans choix (bouton « Combiner ») : la peau doit être une recette, ou plusieurs fois une recette.
+## Avec le numéro d'une case de choix : ce choix-là, même s'il ne prend qu'une partie des pièces.
+func combiner(i := -1) -> void:
 	if _anime:
 		return
-	var avant := pieces.duplicate(true)
-	var res: Dictionary = partie.combiner(compte(), true)
+	var c: Dictionary = choix[i] if i >= 0 and i < choix.size() else {}
+	var res: Dictionary = partie.combiner(compte(), true, c)
 	Sons.interface("reussi" if res["resultat"] in ["reussi", "lieu"] else "rate")
 	match res["resultat"]:
 		"reussi":
-			_fabriquer_sur_la_peau(res["recette"], avant)
+			_fabriquer_sur_la_peau(res["recette"], int(res.get("fois", 1)))
 		"lieu":
 			# bonne combinaison, notée dans le livre, mais pas au bon endroit : l'icône du lieu clignote
 			_montrer(hud.icone_lieu_texture(res["recette"]), "")
 			_clignoter(_retour)
+			_choix_cle = ""
+			_maj_apercu()
 		"proche":
 			_montrer(null, "?")
 			_secouer()
@@ -295,6 +337,24 @@ func combiner() -> void:
 		_:
 			_montrer(null, "×")
 			_secouer()
+
+
+## Les pièces de la peau que prend la recette faite fois fois (indices), les dernières posées
+## d'abord ; une famille du coût (« cereales ») prend n'importe lequel de ses membres.
+func pieces_prises(r: Dictionary, fois: int) -> Array:
+	var prises: Array = []
+	var cout: Dictionary = r.get("cout", {})
+	for cle in cout:
+		var n := int(cout[cle]) * fois
+		for k in range(pieces.size() - 1, -1, -1):
+			if n <= 0:
+				break
+			var id: String = pieces[k]["id"]
+			if k in prises or not (id == cle or (not cout.has(id) and Donnees.famille(id) == cle)):
+				continue
+			prises.append(k)
+			n -= 1
+	return prises
 
 
 func _montrer(tex: Texture2D, texte: String) -> void:
@@ -318,32 +378,42 @@ func _clignoter(c: CanvasItem) -> void:
 ## La fabrication se fait sous les yeux, sur la peau : les ingrédients se rassemblent, se fondent
 ## en un nuage de poussière, et le produit apparaît à leur place (posé sur la peau s'il s'agit
 ## d'une ressource, sinon son icône y brille un instant). La fenêtre reste ouverte.
-func _fabriquer_sur_la_peau(r: Dictionary, avant: Array) -> void:
+func _fabriquer_sur_la_peau(r: Dictionary, fois := 1) -> void:
 	_anime = true
-	_apercu.visible = false
+	_maj_apercu()
+	var prises := pieces_prises(r, fois)
 	var centre := Vector2(0.5, 0.5)
-	if not avant.is_empty():
+	if not prises.is_empty():
 		centre = Vector2.ZERO
-		for pc in avant:
-			centre += pc["pos"]
-		centre /= avant.size()
+		for k in prises:
+			centre += pieces[k]["pos"]
+		centre /= prises.size()
+	var boutons := _piles.get_children()
+	var gardees: Array = []           # les pièces que la recette ne prend pas restent sur la peau
+	for k in pieces.size():
+		if not k in prises:
+			gardees.append(pieces[k])
 	pieces.clear()                    # les ingrédients sont consommés ; leurs images finissent de glisser
+	pieces.append_array(gardees)
 	var cible := (centre * _piles.size - PIECE / 2).floor()
 	var tw := create_tween().set_parallel(true)
-	for b in _piles.get_children():
-		tw.tween_property(b, "position", cible, 0.28).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-		tw.tween_property(b, "modulate:a", 0.0, 0.12).set_delay(0.22)
-	tw.chain().tween_callback(func(): _apparaitre(r, centre))
+	tw.tween_interval(0.01)
+	for k in prises:
+		if k < boutons.size():
+			var b: Control = boutons[k]
+			tw.tween_property(b, "position", cible, 0.28).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+			tw.tween_property(b, "modulate:a", 0.0, 0.12).set_delay(0.22)
+	tw.chain().tween_callback(func(): _apparaitre(r, centre, fois))
 
 
-func _apparaitre(r: Dictionary, centre: Vector2) -> void:
-	pieces.clear()
+func _apparaitre(r: Dictionary, centre: Vector2, fois := 1) -> void:
 	var neufs := 0
+	var avant := pieces.size()
 	var produit: Dictionary = r.get("produit", {})
 	for id in produit:
 		if not Donnees.ressources.has(id):
 			continue
-		for k in int(produit[id]):
+		for k in int(produit[id]) * fois:
 			var a := neufs * 2.39996
 			var d := 0.14 * sqrt(float(neufs))
 			pieces.append({"id": id, "pos": (centre + Vector2(cos(a) * d * 0.75, sin(a) * d)).clamp(Vector2(0.05, 0.08), Vector2(0.95, 0.92)),
@@ -353,10 +423,13 @@ func _apparaitre(r: Dictionary, centre: Vector2) -> void:
 	_poussiere(centre * _piles.size + _piles.position)
 	if neufs > 0:
 		_retour.texture = null
-		for b in _piles.get_children():
+		var boutons := _piles.get_children().filter(func(n): return not n.is_queued_for_deletion())
+		for k in range(avant, boutons.size()):
+			var b: Control = boutons[k]
 			b.pivot_offset = PIECE / 2
 			b.scale = Vector2(0.2, 0.2)
 			var tw := create_tween()
+			tw.tween_interval(0.05 * (k - avant))
 			tw.tween_property(b, "scale", Vector2(1.4, 1.4), 0.16).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 			tw.tween_property(b, "scale", Vector2.ONE, 0.14)
 	else:
