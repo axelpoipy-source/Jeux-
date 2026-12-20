@@ -28,6 +28,7 @@ var _mesures: Dictionary = {}         # id d'ambiance -> niveau voulu (0..1)
 var _baisse := 0.0                    # temps restant où la musique se fait discrète (gros bruit)
 var _baisse_db := 0.0                 # baisse actuelle de la musique, lissée
 var _web := OS.has_feature("web")
+var _cb_visibilite = null              # rappel JavaScript : onglet caché -> silence
 
 
 func _ready() -> void:
@@ -74,6 +75,12 @@ func _ready() -> void:
 		_ambiances[a["id"]] = {"joueur": j, "def": a, "niveau": 0.0}
 	_prochaine_musique = float(donnees.get("musique", {}).get("premiere_apres_s", 25))
 	_prochain_cri = _tirer(donnees.get("cris", {}).get("intervalle_s", [15, 40]))
+	# Sur navigateur, un onglet caché fige la boucle du jeu mais pas les sons déjà lancés (les
+	# boucles d'ambiance tourneraient sans fin) : on coupe tout tant que l'onglet est caché.
+	if _web and Engine.has_singleton("JavaScriptBridge"):
+		_cb_visibilite = JavaScriptBridge.create_callback(_sur_visibilite)
+		JavaScriptBridge.get_interface("document").addEventListener("visibilitychange", _cb_visibilite)
+		JavaScriptBridge.get_interface("window").addEventListener("pagehide", _cb_visibilite)
 	# un toc de peau sur chaque bouton de l'interface, où qu'il soit créé
 	get_tree().node_added.connect(_sur_noeud)
 	Etat.evenement.connect(_sur_evenement)
@@ -81,6 +88,11 @@ func _ready() -> void:
 	Etat.membre_arrive.connect(func(_id): if Etat.temps_jeu > 2.0: jingle("membre_arrive"))
 	Etat.membre_mort.connect(func(_id, _c): jingle("membre_mort"))
 	Technologies.technologie_maitrisee.connect(func(_id): if Etat.temps_jeu > 2.0: jingle("savoir_maitrise"))
+
+
+func _sur_visibilite(_args) -> void:
+	var cache := bool(JavaScriptBridge.eval("document.hidden", true))
+	AudioServer.set_bus_mute(0, cache)
 
 
 ## Bruits fondus dans l'ambiance (data/sons.json « mixage ») : un peu d'écho de plein air et des
