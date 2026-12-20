@@ -4,7 +4,13 @@
     "meule": {
       "nom": "meule",
       "icone": "ui/ressources/meule.png",
-      "description": "Pierre plate et molette ronde : on écrase le grain à genoux, d'avant en arrière. Elle ne s'use pas."
+      "description": "Pierre plate et molette ronde : on écrase le grain à genoux, d'avant en arrière. Elle ne s'use pas.",
+      "au_sol": [
+        "props/atelier/icone/meule_0.png",
+        "props/atelier/icone/meule_1.png",
+        "props/atelier/icone/meule_2.png"
+      ],
+      "au_sol_petit": "props/atelier/icone/petit/meule.png"
     },
     "farine": {
       "nom": "farine",
@@ -12,7 +18,13 @@
       "aliment": {
         "nourriture": 8
       },
-      "description": "Grain écrasé à la meule : crue, elle nourrit peu ; cuite, elle devient galette ou bouillie."
+      "description": "Grain écrasé à la meule : crue, elle nourrit peu ; cuite, elle devient galette ou bouillie.",
+      "au_sol": [
+        "props/atelier/icone/farine_0.png",
+        "props/atelier/icone/farine_1.png",
+        "props/atelier/icone/farine_2.png"
+      ],
+      "au_sol_petit": "props/atelier/icone/petit/farine.png"
     },
     "galette": {
       "nom": "galette",
@@ -20,7 +32,13 @@
       "aliment": {
         "nourriture": 26
       },
-      "description": "Pâte de farine et d'eau aplatie sur une pierre brûlante : le premier pain, sans levain."
+      "description": "Pâte de farine et d'eau aplatie sur une pierre brûlante : le premier pain, sans levain.",
+      "au_sol": [
+        "props/atelier/icone/galette_0.png",
+        "props/atelier/icone/galette_1.png",
+        "props/atelier/icone/galette_2.png"
+      ],
+      "au_sol_petit": "props/atelier/icone/petit/galette.png"
     },
     "bouillie": {
       "nom": "bouillie",
@@ -29,7 +47,13 @@
         "nourriture": 22,
         "eau": 6
       },
-      "description": "Grain et farine cuits longtemps dans l'eau du pot : épais, chaud, facile à digérer."
+      "description": "Grain et farine cuits longtemps dans l'eau du pot : épais, chaud, facile à digérer.",
+      "au_sol": [
+        "props/atelier/icone/bouillie_0.png",
+        "props/atelier/icone/bouillie_1.png",
+        "props/atelier/icone/bouillie_2.png"
+      ],
+      "au_sol_petit": "props/atelier/icone/petit/bouillie.png"
     },
     "soupe": {
       "nom": "soupe",
@@ -39,7 +63,13 @@
         "eau": 14,
         "sante": 4
       },
-      "description": "Légumes mijotés dans le pot : l'eau de cuisson garde ce que la plante avait de bon."
+      "description": "Légumes mijotés dans le pot : l'eau de cuisson garde ce que la plante avait de bon.",
+      "au_sol": [
+        "props/atelier/icone/soupe_0.png",
+        "props/atelier/icone/soupe_1.png",
+        "props/atelier/icone/soupe_2.png"
+      ],
+      "au_sol_petit": "props/atelier/icone/petit/soupe.png"
     }
   }
 }

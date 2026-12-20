@@ -57,7 +57,13 @@
           "miner"
         ],
         "rang": 2
-      }
+      },
+      "au_sol": [
+        "props/atelier/icone/pic_pierre_0.png",
+        "props/atelier/icone/pic_pierre_1.png",
+        "props/atelier/icone/pic_pierre_2.png"
+      ],
+      "au_sol_petit": "props/atelier/icone/petit/pic_pierre.png"
     },
     "pic_andouiller": {
       "nom": "pic en bois de cerf",
@@ -68,12 +74,24 @@
           "miner"
         ],
         "rang": 3
-      }
+      },
+      "au_sol": [
+        "props/atelier/icone/pic_andouiller_0.png",
+        "props/atelier/icone/pic_andouiller_1.png",
+        "props/atelier/icone/pic_andouiller_2.png"
+      ],
+      "au_sol_petit": "props/atelier/icone/petit/pic_andouiller.png"
     },
     "pot": {
       "nom": "pot",
       "description": "Pot d'argile cuite : il garde l'eau et les graines.",
-      "icone": "ui/ressources/pot.png"
+      "icone": "ui/ressources/pot.png",
+      "au_sol": [
+        "props/atelier/icone/pot_0.png",
+        "props/atelier/icone/pot_1.png",
+        "props/atelier/icone/pot_2.png"
+      ],
+      "au_sol_petit": "props/atelier/icone/petit/pot.png"
     },
     "malachite": {
       "nom": "malachite",
