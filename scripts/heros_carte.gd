@@ -414,10 +414,12 @@ func _vers_la_cible(delta: float) -> void:
 					_agir(o)
 				elif o == null:
 					_arrive()
-				elif not selectionne:
-					# hors d'atteinte (derrière l'eau, des troncs) : on l'oublie un moment
+				else:
+					# hors d'atteinte (derrière l'eau, des troncs) : on l'oublie un moment (le meneur aussi,
+					# pour que le ramassage continu passe à l'objet suivant au lieu de buter dessus)
 					inaccessibles[o] = Etat.temps_jeu + 40.0
-					_liberer()
+					if not selectionne:
+						_liberer()
 		else:
 			_bloque = 0.0
 		return
