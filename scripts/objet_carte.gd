@@ -1028,9 +1028,10 @@ func en_feu() -> bool:
 	return _brule > 0.0
 
 
-## La foudre embrase l'arbre (data/flammes.json « incendie_arbre ») : des flammes en plusieurs points
-## du feuillage et au pied, une lumière qui vacille, une forte chaleur ; au bout, souche calcinée et
-## braises où prendre le feu.
+## La foudre embrase l'arbre (data/flammes.json « incendie_arbre ») : le feu est tiré de l'image de
+## l'arbre lui-même (scripts/incendie.gd : braise dans le bois et le feuillage, flammes qui montent
+## de son contour) et le gagne en plusieurs étapes ; lumière qui vacille, forte chaleur ; au bout,
+## souche calcinée et braises où prendre le feu.
 func embraser(conf: Dictionary) -> void:
 	if _brule > 0.0 or epuise or sprite == null:
 		return
@@ -1038,17 +1039,76 @@ func embraser(conf: Dictionary) -> void:
 	_brule = float(conf.get("duree_s", 40.0))
 	self.selectionne = false
 	var u := _rect_dessine()
-	var pts: Array = [Vector2(0, -1)]
-	for k in int(conf.get("points", 4)):
-		pts.append(Vector2(lerpf(u.position.x + u.size.x * 0.18, u.end.x - u.size.x * 0.18, _rng.randf()),
-			lerpf(u.position.y + u.size.y * 0.25, u.position.y + u.size.y * 0.75, _rng.randf())).round())
-	pts.sort_custom(func(a, b): return a.y < b.y)
-	for p in pts:
-		_ajouter_flamme(str(conf.get("type", "incendie")), p)
 	if conf.has("lumiere") and _lumiere == null:
 		_creer_lumiere(conf["lumiere"])
 		_lumiere.position = Vector2(0, round(u.get_center().y))
+	var img := _image_arbre()
+	if img:
+		var c := FabriqueSprites.taille(def["sprite"])
+		var marge := int(conf.get("marge", 24))
+		_feu_arbre = AnimatedSprite2D.new()
+		_feu_arbre.sprite_frames = SpriteFrames.new()
+		_feu_arbre.sprite_frames.remove_animation("default")
+		_feu_arbre.centered = false
+		_feu_arbre.offset = Vector2(-c.x / 2.0, -c.y - float(marge) / Donnees.ECHELLE_ART).round()
+		_feu_arbre.flip_h = sprite.flip_h
+		add_child(_feu_arbre)
+		var couleurs := {}
+		for nom in Incendie.TONS + ["nuit_1", "brun_1", "brun_2"]:
+			couleurs[nom] = Donnees.couleur(nom)
+		_constructeur = Incendie.new(self, float(conf.get("budget_ms", 3.0)))
+		_constructeur.construire(img, hash([Etat.graine, "incendie", cle, def.get("id", ""), position]), conf, couleurs, _etape_prete)
 	_revoir_traitement()
+
+
+var _feu_arbre: AnimatedSprite2D = null
+var _constructeur: Incendie = null
+
+
+## Image de l'arbre telle qu'elle est dessinée (résolution d'art, sans retournement).
+func _image_arbre() -> Image:
+	var t: Texture2D = sprite.sprite_frames.get_frame_texture(sprite.animation, sprite.frame)
+	if not (t is AtlasTexture) or t.atlas == null:
+		return null
+	var tout: Image = t.atlas.get_image()
+	if tout == null:
+		return null
+	var e := float(tout.get_width()) / float(t.atlas.get_width())
+	var r: Rect2 = t.region
+	var img := tout.get_region(Rect2i(roundi(r.position.x * e), roundi(r.position.y * e), roundi(r.size.x * e), roundi(r.size.y * e)))
+	img.convert(Image.FORMAT_RGBA8)
+	return img
+
+
+## Une étape du feu est prête : ses images deviennent une animation, jouée quand l'incendie y arrive.
+func _etape_prete(rang: int, images: Array) -> void:
+	if _feu_arbre == null or not is_instance_valid(_feu_arbre):
+		return
+	var nom := "etape_%d" % rang
+	var sf := _feu_arbre.sprite_frames
+	sf.add_animation(nom)
+	sf.set_animation_speed(nom, float(_incendie.get("fps", 10)))
+	for im: Image in images:
+		var tex := ImageTexture.create_from_image(im)
+		tex.set_size_override(Vector2i(im.get_width() / Donnees.ECHELLE_ART, im.get_height() / Donnees.ECHELLE_ART))
+		sf.add_frame(nom, tex)
+	_maj_etape()
+
+
+## Le feu gagne l'arbre : l'étape jouée suit la part de l'incendie écoulée (« debut_etapes »).
+func _maj_etape() -> void:
+	if _feu_arbre == null:
+		return
+	var part := 1.0 - _brule / float(_incendie.get("duree_s", 40.0))
+	var debuts: Array = _incendie.get("debut_etapes", [0.0])
+	var voulue := ""
+	for k in debuts.size():
+		if part >= float(debuts[k]) and _feu_arbre.sprite_frames.has_animation("etape_%d" % k):
+			voulue = "etape_%d" % k
+	if voulue != "" and _feu_arbre.animation != voulue:
+		var f := _feu_arbre.frame
+		_feu_arbre.play(voulue)
+		_feu_arbre.frame = f
 
 
 ## Partie dessinée de l'image (sans le vide du cadre), en unités du monde depuis le pied.
@@ -1073,6 +1133,7 @@ func _bruler(delta: float) -> void:
 		var part := 1.0 - _brule / float(_incendie.get("duree_s", 40.0))
 		var sombre := Donnees.couleur("brun_2").lerp(Color.WHITE, 0.25)
 		sprite.modulate = Color.WHITE.lerp(sombre, part * float(_incendie.get("noircir", 0.0)))
+		_maj_etape()
 		return
 	_brule = 0.0
 	for f in _flammes:
@@ -1080,6 +1141,12 @@ func _bruler(delta: float) -> void:
 			if f[cle_f] != null:
 				f[cle_f].queue_free()
 	_flammes.clear()
+	if _constructeur:
+		_constructeur.abandon = true
+		_constructeur = null
+	if _feu_arbre:
+		_feu_arbre.queue_free()
+		_feu_arbre = null
 	if _lumiere and not def.has("lumiere"):
 		_lumiere.queue_free()
 		_lumiere = null

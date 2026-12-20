@@ -45,7 +45,7 @@ func _hiver(E: Node, D: Node) -> void:
 
 func _process(_delta: float) -> bool:
 	_n += 1
-	if _n > 4000:
+	if _n > 4000 or (_n > 1990 and _n < 2000):
 		print("ÉCHOUÉ (délai)")
 		quit(1)
 		return true
@@ -113,13 +113,47 @@ func _process(_delta: float) -> bool:
 		verifier(_arbre != null, "un arbre près du départ")
 		if _arbre:
 			_arbre.embraser(D.flammes["incendie_arbre"])
-			verifier(_arbre.en_feu() and _flammes_visibles(_arbre) >= 3, "l'arbre frappé brûle en plusieurs points (%d)" % _flammes_visibles(_arbre))
+			verifier(_arbre.en_feu(), "l'arbre frappé brûle")
 			verifier(not _arbre.verifier()["ok"], "on ne coupe pas un arbre en feu")
 			verifier(int(_arbre.abri().get("froid_retire", 0)) >= 3, "l'arbre en feu chauffe")
-			_arbre._brule = 0.05
-		_t0 = E.temps_jeu
+		_t0 = Time.get_ticks_msec()
 		return false
-	if _n == 30 and _arbre:
+	# le feu de l'arbre se calcule par petits bouts : on attend ses étapes, puis on le fait finir
+	if _arbre and _n > 10 and _n < 2000 and _arbre._brule > 0.0:
+		var sf: SpriteFrames = _arbre._feu_arbre.sprite_frames
+		var n_etapes: int = D.flammes["incendie_arbre"]["etapes"].size()
+		if not sf.has_animation("etape_%d" % (n_etapes - 1)):
+			return false
+		print("étapes du feu prêtes en %d images de jeu (%d ms)" % [_n - 10, Time.get_ticks_msec() - _t0])
+		verifier(sf.get_frame_count("etape_0") == int(D.flammes["incendie_arbre"]["images"]), "chaque étape est une boucle de %d images" % sf.get_frame_count("etape_0"))
+		# le feu épouse l'arbre : ses pixels de braise tombent sur l'arbre ou juste au-dessus
+		var img: Image = sf.get_frame_texture("etape_2", 0).get_image()
+		var arbre_img: Image = _arbre._image_arbre()
+		var marge := int(D.flammes["incendie_arbre"]["marge"])
+		var feu := 0
+		var dans := 0
+		var zone := [0, 0]
+		for y in arbre_img.get_height():
+			for x in arbre_img.get_width():
+				if img.get_pixel(x, y + marge).a8 > 0:
+					feu += 1
+					if arbre_img.get_pixel(x, y).a8 > 0:
+						dans += 1
+				if arbre_img.get_pixel(x, y).a8 > 0:
+					zone[0] += 1
+		verifier(feu > 200 and dans > feu * 0.6, "le feu suit la forme de l'arbre (%d pixels, %d sur l'arbre)" % [feu, dans])
+		verifier(dans < zone[0] * 0.9, "l'arbre ne brûle pas d'un bloc : des parts restent intactes (%d / %d)" % [dans, zone[0]])
+		var a0: Image = sf.get_frame_texture("etape_0", 0).get_image()
+		var n0 := 0
+		for y in a0.get_height():
+			for x in a0.get_width():
+				if a0.get_pixel(x, y).a8 > 0:
+					n0 += 1
+		verifier(n0 < feu, "le feu gagne l'arbre peu à peu (%d puis %d pixels)" % [n0, feu])
+		_arbre._brule = 0.05
+		_n = 2000
+		return false
+	if _n == 2020 and _arbre:
 		verifier(not _arbre.en_feu() and _arbre.epuise and not _arbre.visible, "l'arbre s'est consumé")
 		var traces_ok := false
 		for t in k.traces.actives:

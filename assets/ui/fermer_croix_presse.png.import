@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://c6tsruk48os5o"
-path="res://.godot/imported/flammes_incendie.png-3d13137c87c2a3e980a943b59f421282.ctex"
+uid="uid://dhhtlye0q01r2"
+path="res://.godot/imported/fermer_croix_presse.png-1ad0a5ffb51832cae3437cf2801deba8.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/feu/flammes_incendie.png"
-dest_files=["res://.godot/imported/flammes_incendie.png-3d13137c87c2a3e980a943b59f421282.ctex"]
+source_file="res://assets/ui/fermer_croix_presse.png"
+dest_files=["res://.godot/imported/fermer_croix_presse.png-1ad0a5ffb51832cae3437cf2801deba8.ctex"]
 
 [params]
 
