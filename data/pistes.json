@@ -1,0 +1,93 @@
+{
+  "note": "Pistes (demande d'Axel, 20/12 : « tout est trop compliqué à trouver », le joueur ne connaît pas l'histoire). Pour chaque savoir entrevu ou en apprentissage, la bulle « Aide et astuces » (rubrique « À chercher ») et la fenêtre du savoir montrent quoi chercher et où : l'icône de la ressource, l'image de ce qui la donne sur la carte (buisson, rocher, bête…) et le lieu. Tout est déduit des données (objets posés sur la carte, peuplement, recettes) ; les blocs ci-dessous ne font que nommer les lieux et compléter ce que les données ne disent pas.",
+  "max_sources": 2,
+  "max_lieux": 3,
+  "lieux": {
+    "foret": "forêt",
+    "plaine": "plaine",
+    "collines": "collines",
+    "transition": "lisières",
+    "riviere": "rivières",
+    "lac": "lacs",
+    "desert": "désert",
+    "savane": "savane",
+    "marais": "marais",
+    "toundra": "toundra",
+    "cote": "bord de mer",
+    "ocean": "mer",
+    "montagne": "montagne",
+    "camp": "au camp"
+  },
+  "verbes": {
+    "ramasser": "ramasser",
+    "cueillir": "cueillir",
+    "abattre": "abattre",
+    "chasser": "chasser",
+    "pecher": "pêcher",
+    "miner": "casser",
+    "explorer": "explorer",
+    "transformer": "",
+    "prospecter": "prospecter"
+  },
+  "objets": {
+    "note": "Lieux d'un objet que la carte pose hors des règles de peuplement (flancs de montagne, bords de l'eau…).",
+    "flanc_gris": [
+      "montagne",
+      "collines"
+    ],
+    "flanc_sombre": [
+      "montagne",
+      "collines"
+    ],
+    "flanc_gres": [
+      "montagne",
+      "collines"
+    ],
+    "flanc_cuivre": [
+      "montagne"
+    ],
+    "flanc_etain": [
+      "montagne"
+    ],
+    "flanc_fer": [
+      "montagne"
+    ],
+    "flanc_or": [
+      "montagne"
+    ],
+    "flanc_argent": [
+      "montagne"
+    ],
+    "graviers_etain": [
+      "riviere",
+      "montagne"
+    ]
+  },
+  "ressources": {
+    "note": "« lieux » remplace les lieux déduits ; « sans_source » : ressource qu'on ne trouve pas dans la nature (on la fabrique).",
+    "eau": {
+      "lieux": [
+        "riviere",
+        "lac"
+      ]
+    },
+    "poisson_cru": {
+      "lieux": [
+        "riviere",
+        "lac",
+        "cote"
+      ]
+    }
+  },
+  "a_la_main": [
+    "ramasser",
+    "cueillir",
+    "pecher",
+    "chasser"
+  ],
+  "evenements": {
+    "note": "Objectif dont l'évènement vient de plusieurs objets : l'objet à montrer.",
+    "minerai_extrait": "flanc_gris",
+    "sommeil_pris": "lit_feuilles"
+  }
+}
