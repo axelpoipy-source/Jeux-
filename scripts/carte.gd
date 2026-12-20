@@ -797,7 +797,7 @@ func _tous() -> Array:
 
 ## L'objet sur lequel agir près de p : le plus proche à portée, en préférant celui où l'action est
 ## possible puis la priorité d'action (boire passe après le reste). Le bord de l'eau compte.
-func objet_proche(p: Vector2, portee: float) -> Node:
+func objet_proche(p: Vector2, portee: float, besoins: Dictionary = {}) -> Node:
 	var meilleur: Node = null
 	var note := -INF
 	for o in _tous():
@@ -807,7 +807,7 @@ func objet_proche(p: Vector2, portee: float) -> Node:
 		var lim: float = maxf(portee, o.portee()) + o.rayon_solide + 6.0
 		if d > lim:
 			continue
-		var n_: float = -d + (1000.0 if o.verifier()["ok"] else 0.0) + 100.0 * float(o.def.get("priorite_action", 0))
+		var n_: float = -d + (1000.0 if o.verifier()["ok"] else 0.0) + 100.0 * priorite_action(o, besoins)
 		if n_ > note:
 			note = n_
 			meilleur = o
@@ -815,10 +815,23 @@ func objet_proche(p: Vector2, portee: float) -> Node:
 	if not eau.is_empty():
 		var o: Node2D = _eau_salee if eau["type"] == 2 else _eau_douce
 		o.position = eau["pos"]
-		var n_: float = -p.distance_to(eau["pos"]) + (1000.0 if o.verifier()["ok"] else 0.0) + 100.0 * float(o.def.get("priorite_action", 0))
+		var n_: float = -p.distance_to(eau["pos"]) + (1000.0 if o.verifier()["ok"] else 0.0) + 100.0 * priorite_action(o, besoins)
 		if n_ > note:
 			meilleur = o
 	return meilleur
+
+
+## Priorité d'action d'un objet : « priorite_action » de sa déclaration, sauf s'il comble un besoin
+## (effet_besoins) tombé sous le seuil « prioritaire_sous » de data/besoins.json : il passe alors
+## devant tout le reste (test en conditions réelles, 20/12 : debout dans la rivière, la soif au plus
+## bas, le bouton d'action cueillait encore les merises de la berge au lieu de boire).
+func priorite_action(o: Node, besoins: Dictionary) -> float:
+	var base := float(o.def.get("priorite_action", 0))
+	for b in o.def.get("effet_besoins", {}):
+		var seuil := float(Donnees.besoin(str(b)).get("prioritaire_sous", -1.0))
+		if besoins.has(b) and float(besoins[b]) < seuil:
+			return maxf(base, 5.0)
+	return base
 
 
 ## Point d'eau le plus proche de p dans un rayon r : {"pos", "type"} ou {} s'il n'y en a pas.

@@ -9,7 +9,9 @@
       "depart": 100,
       "baisse_par_s": 0.18,
       "delai_mortel_s": 90,
-      "seuil_alerte": 30
+      "seuil_alerte": 30,
+      "prioritaire_sous": 60,
+      "_doc": "prioritaire_sous : sous ce niveau, ce qui comble le besoin (effet_besoins : boire, dormir) passe devant tout le reste au bouton d'action (carte.priorite_action)."
     },
     {
       "id": "nourriture",
@@ -44,6 +46,7 @@
       "baisse_par_s": 0.2,
       "delai_mortel_s": 100000,
       "seuil_alerte": 30,
+      "prioritaire_sous": 35,
       "evenement_alerte": "fatigue_ressentie",
       "message_alerte": "%s tombe de sommeil : un lit de feuilles ferait l'affaire.",
       "a_zero": {
@@ -54,12 +57,13 @@
     }
   ],
   "climat": {
-    "_doc": "Exposition = niveau du biome (chaleur ou froid) moins la protection du vêtement porté. Chaque niveau non couvert accélère la baisse d'un besoin. degats : au-delà d'un niveau d'exposition (des_niveau), le besoin visé (la santé) baisse de par_s_par_niveau par seconde et par niveau atteint : un grand froid sans protection finit par tuer.",
+    "_doc": "Exposition = niveau du biome (chaleur ou froid) moins la protection du vêtement porté. Chaque niveau non couvert accélère la baisse d'un besoin. degats : au-delà d'un niveau d'exposition (des_niveau), le besoin visé (la santé) baisse de par_s_par_niveau par seconde et par niveau atteint : un grand froid sans protection finit par tuer. rappel_s : délai avant de redire le même message (passer d'une ombre à l'autre ne le répète pas ; les dégâts, eux, se disent à chaque fois).",
     "chaleur": {
       "besoin": "eau",
       "acceleration_par_niveau": 0.6,
       "evenement": "chaleur_ressentie",
       "message": "%s souffre de la chaleur : l'eau s'épuise vite.",
+      "rappel_s": 180,
       "penalite_tribu_par_niveau": 0.15
     },
     "froid": {
@@ -67,6 +71,7 @@
       "acceleration_par_niveau": 0.7,
       "evenement": "froid_ressenti",
       "message": "%s grelotte : le froid creuse la faim.",
+      "rappel_s": 180,
       "penalite_tribu_par_niveau": 0.15,
       "degats": {
         "besoin": "sante",
