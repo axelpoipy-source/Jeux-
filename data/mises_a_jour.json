@@ -2,6 +2,14 @@
   "note": "Notes de mises à jour montrées dans le petit onglet discret (rouleau de peau). La plus récente EN PREMIER. Une entrée par publication : id unique (date + lettre), date lisible, notes courtes pour un joueur (une phrase, sans jargon), chacune avec une icône (chemin sous assets/, 20x20 px fins conseillé). Marche à suivre : CLAUDE.md, section « Notes de mises à jour ».",
   "mises_a_jour": [
     {
+      "id": "2026-12-20d",
+      "date": "20 décembre, matin",
+      "notes": [
+        {"icone": "ui/ressources/hache_polie.png", "texte": "Ton personnage tient vraiment son outil : biface, hache, pic ou harpon dans la main à chaque geste."},
+        {"icone": "ui/icone_sac.png", "texte": "Pour couper, chasser, pêcher ou miner, l'outil doit être en main : touche-le à ta ceinture pour le prendre."}
+      ]
+    },
+    {
       "id": "2026-12-20c",
       "date": "20 décembre, matin",
       "notes": [
