@@ -255,17 +255,6 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 - Les tas de feuilles (`generation.json` « feuilles_au_pied ») sont les mêmes en toute saison : il n'y en a pas davantage en automne, et l'hiver ne les recouvre pas de neige.
 - Un arbre abattu laisse son tas de feuilles, qui continue de se regarnir après cueillette.
 
-## Fuite des bêtes au bord de l'eau (21/12)
-
-- Les bêtes terrestres ne nagent pas : acculées, elles longent la rive ou filent à côté du poursuivant. Un cerf réel traverserait une rivière à la nage (il faudrait une animation de nage).
-- La bête ne regarde que `fuite.vue_px` devant elle (`generation.json`), ce n'est pas un vrai calcul de chemin : dans une crique très profonde, elle peut faire quelques allers-retours avant de trouver la sortie.
-## Chasse selon la taille (21/12)
-
-- Les blessures d'une bête sont oubliées si l'on s'en éloigne assez pour que son morceau de carte se décharge, ou à la sauvegarde.
-- Le butin d'un mammouth (30 viandes) reste loin de sa vraie proportion avec un lapin : à l'échelle, ce serait des milliers. Tout arrive d'un coup dans le sac, sans carcasse à dépecer.
-- La charge d'une grosse bête n'a pas d'animation : le chasseur est blessé, la bête s'enfuit.
-- La vue de côté (plus jouée) garde l'ancienne règle : une arme quelconque suffit.
-
 ## Poids du sac et réserves (21/12)
 
 - Toutes les zones de stockage partagent une seule réserve : on ne choisit pas ce qui va dans le grenier ou la fosse, et ce que l'un conserve l'est partout au camp.
@@ -275,6 +264,18 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 - Les vivres d'un ballot posé à terre ne se gâtent pas et aucune bête ne vient les prendre.
 - Peau à provisions, remise et ballot sont dessinés par procédé (`outils/assets_reserve.py`), pas par PixelLab ; la fosse et le grenier ne montrent pas leur remplissage.
 - Les poids sont des estimations de poids réels, sans source citée objet par objet ; le radeau et la pirogue sont très allégés (une vraie pirogue pèse plus de 100 kg).
+
+## Fuite des bêtes au bord de l'eau (21/12)
+
+- Les bêtes terrestres ne nagent pas : acculées, elles longent la rive ou filent à côté du poursuivant. Un cerf réel traverserait une rivière à la nage (il faudrait une animation de nage).
+- La bête ne regarde que `fuite.vue_px` devant elle (`generation.json`), ce n'est pas un vrai calcul de chemin : dans une crique très profonde, elle peut faire quelques allers-retours avant de trouver la sortie.
+
+## Chasse selon la taille (21/12)
+
+- Les blessures d'une bête sont oubliées si l'on s'en éloigne assez pour que son morceau de carte se décharge, ou à la sauvegarde.
+- Le butin d'un mammouth (30 viandes) reste loin de sa vraie proportion avec un lapin : à l'échelle, ce serait des milliers. Tout arrive d'un coup dans le sac (le surplus trop lourd dans un ballot à côté), sans carcasse à dépecer.
+- La charge d'une grosse bête n'a pas d'animation : le chasseur est blessé, la bête s'enfuit.
+- La vue de côté (plus jouée) garde l'ancienne règle : une arme quelconque suffit.
 
 ## Création du personnage (21/12)
 - Les teintes du joueur (`data/apparence.json`) sont posées par un shader qui remplace les couleurs du dessin ; les cheveux sont repérés par `outils/pixellab/cles_apparence.py` (à relancer après toute régénération des feuilles `heros_pl*`, `tribu_pl_homme*`, `tribu_pl_femme*`). Sur quelques images accroupies de côté, un peu de cuir près des cheveux prend leur teinte.
