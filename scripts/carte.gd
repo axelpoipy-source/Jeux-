@@ -37,6 +37,7 @@ var _chauds := {}                        # biome -> chaud ?
 const PAS_MASQUE := 2                    # un pixel du masque chaud pour 2 x 2 cases
 var case_u := 16.0
 var n := 24
+var atlas: Atlas = null                  # carte du monde qui se dévoile (scripts/atlas.gd)
 
 
 func construire(graine: int) -> void:
@@ -61,6 +62,7 @@ func construire(graine: int) -> void:
 			_nappes.append({"calque": _calque_sol(_jeu_de_tuiles(nd["tuiles"])), "terrain": k,
 				"bruit": b, "seuil": float(nd.get("seuil", 0.3))})
 	_construire_details()
+	atlas = Atlas.new(self)
 	# traces au ras du sol (souches, cendres, éboulis, pas, flaques) : sous les objets
 	traces = preload("res://scenes/traces.tscn").instantiate()
 	traces.monde = self
@@ -459,6 +461,8 @@ var _pas_reflets := 0.0
 func _process(delta: float) -> void:
 	if heros:
 		suivre(heros.position)
+		atlas.decouvrir(heros.position)
+	atlas.travailler(1500)
 	if not _a_effacer.is_empty():
 		_effacer_en_attente(int(float(Donnees.carte.get("chargement_ms_par_image", 3.0)) * 500.0))
 	if not _en_attente.is_empty():
@@ -1156,7 +1160,8 @@ func vers_dict() -> Dictionary:
 	var pts := []
 	for pt in ponts:
 		pts.append([pt[0].x, pt[0].y, pt[1].x, pt[1].y])
-	return {"etats": etats, "retires": retires.keys(), "places": p, "ponts": pts, "traces": traces.vers_liste()}
+	return {"etats": etats, "retires": retires.keys(), "places": p, "ponts": pts, "traces": traces.vers_liste(),
+		"atlas": atlas.vers_dict()}
 
 
 func depuis_dict(d: Dictionary) -> void:
@@ -1169,6 +1174,7 @@ func depuis_dict(d: Dictionary) -> void:
 	for pt in d.get("ponts", []):
 		poser_pont(Vector2(pt[0], pt[1]), Vector2(pt[2], pt[3]))
 	traces.depuis_liste(d.get("traces", []))
+	atlas.depuis_dict(d.get("atlas", {}))
 
 
 ## Tout ce qui marche (membres de la tribu, nomades, bêtes au sol) s'enfonce jusqu'aux genoux

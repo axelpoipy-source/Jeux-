@@ -38,6 +38,7 @@ var _bouton_manger: Button        # visible seulement quand le sac contient de q
 var _bouton_agir: Button
 var _bouton_agir_tactile := false
 var _agir_tenu_s := 0.0   # depuis combien de temps la touche d'action (ou le bouton main) est tenue
+var _bouton_carte: Button         # carte du monde qui se dévoile (vue de dessus, scripts/atlas.gd)
 var _bouton_camp: Button          # campement : visible dès que le feu de la tribu brûle (vue de dessus)
 var _anneau: Control = null       # cercle des tâches autour du villageois touché
 var _anneau_de: Node2D = null
@@ -83,6 +84,20 @@ func _ready() -> void:
 	_tribu.size = Vector2(300, 12)
 	_tribu.add_theme_color_override("font_color", Donnees.couleur("ciel_3"))
 	_racine.add_child(_tribu)
+
+	# la carte du monde (demande d'Axel 21/12 : « faut absolument une carte »), seulement en vue de
+	# dessus : en haut à gauche, sous les jauges (la barre du haut à droite garde peu de boutons)
+	_bouton_carte = Button.new()
+	_bouton_carte.icon = Donnees.texture("ui/icone_carte.png")
+	_bouton_carte.custom_minimum_size = Vector2(22, 22)
+	_bouton_carte.focus_mode = Control.FOCUS_NONE
+	_bouton_carte.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_bouton_carte.position = Vector2(6, bas_besoins + 14)
+	_bouton_carte.visible = false
+	_bouton_carte.pressed.connect(func(): basculer("carte"))
+	_infobulles["carte"] = _bouton_carte
+	_boutons_par_nom["carte"] = _bouton_carte
+	_racine.add_child(_bouton_carte)
 
 	_boutons = HBoxContainer.new()
 	_boutons.set_anchors_preset(Control.PRESET_TOP_RIGHT)
@@ -836,6 +851,7 @@ func _process(_delta: float) -> void:
 	var avec_camp: bool = "camp" in partie and partie.camp != null
 	if Engine.get_process_frames() % 15 == 0:
 		_bouton_camp.visible = avec_camp and partie.feu_tribu() != null
+		_bouton_carte.visible = _atlas() != null
 		_bouton_manger.visible = _de_quoi_manger()
 	_placement.visible = avec_camp and not partie.placement.is_empty() and _panneau == null
 	_suivre_anneau()
@@ -922,6 +938,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		basculer("aide")
 	elif event.is_action("inventaire"):
 		basculer("sac")
+	elif event.is_action("carte"):
+		if _atlas() != null:
+			basculer("carte")
 	elif event.is_action("camp"):
 		if _bouton_camp.visible:
 			basculer("camp")
@@ -1001,7 +1020,7 @@ func _entree_zoom(event: InputEvent) -> bool:
 
 # ------------------------------------------------------------------ panneaux
 func basculer(nom: String) -> void:
-	if not (nom in ["arbre", "fabriquer", "livre", "menu", "aide", "commandes", "sac", "camp", "maj"]):
+	if not (nom in ["arbre", "fabriquer", "livre", "menu", "aide", "commandes", "sac", "camp", "maj", "carte"]):
 		return
 	if _panneau_nom == nom:
 		fermer_panneau()
@@ -1156,6 +1175,8 @@ func _remplir(arg) -> void:
 			_remplir_sac(boite)
 		"camp":
 			_remplir_camp(boite)
+		"carte":
+			_remplir_carte(boite)
 		"echange":
 			_remplir_echange(boite, arg)
 		"poste":
@@ -1776,6 +1797,43 @@ func _icone_objet(id: String, taille := 12) -> Texture2D:
 	t.set_size_override(Vector2i(max(1, img.get_width() / e), max(1, img.get_height() / e)))
 	_icones_objets[cle] = t
 	return t
+
+
+# ------------------------------------------------------------------ carte du monde
+## La carte du monde de la partie (vue de dessus), ou null.
+func _atlas() -> Atlas:
+	if partie == null or partie.monde == null:
+		return null
+	return partie.monde.get("atlas")
+
+
+## Fenêtre de la carte : la peau dessinée de tout ce que la tribu a vu (scripts/vue_atlas.gd), et en
+## dessous trois galets : dézoomer, revenir sur le personnage, zoomer. Pas d'autre texte que le titre.
+func _remplir_carte(boite: Control) -> void:
+	var a := _atlas()
+	if a == null:
+		return
+	_titre(boite, "Carte")
+	var ecran := _taille_ecran()
+	var vue: Control = preload("res://scripts/vue_atlas.gd").new()
+	vue.custom_minimum_size = Vector2(clampf(ecran.x - 80, 220, 440), clampf(ecran.y - 130, 110, 230)).floor()
+	vue.preparer(a, self, partie)
+	boite.add_child(vue)
+	var rangee := HBoxContainer.new()
+	rangee.alignment = BoxContainer.ALIGNMENT_CENTER
+	rangee.add_theme_constant_override("separation", 8)
+	boite.add_child(rangee)
+	for e in [["zoom_moins", "Dézoomer", func(): vue.zoomer(-1)],
+			["recentrer", "Revenir sur moi", func(): vue.recentrer()],
+			["zoom_plus", "Zoomer", func(): vue.zoomer(1)]]:
+		var b := Button.new()
+		b.icon = Donnees.texture("ui/icone_%s.png" % e[0])
+		b.custom_minimum_size = Vector2(22, 22)
+		b.focus_mode = Control.FOCUS_NONE
+		b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		b.tooltip_text = e[1]
+		b.pressed.connect(e[2])
+		rangee.add_child(b)
 
 
 # ------------------------------------------------------------------ campement

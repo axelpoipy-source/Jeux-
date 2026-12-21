@@ -2,6 +2,15 @@
   "note": "Notes de mises à jour montrées dans le petit onglet discret (rouleau de peau). La plus récente EN PREMIER. Une entrée par publication : id unique (date + lettre), date lisible, notes courtes pour un joueur (une phrase, sans jargon), chacune avec une icône (chemin sous assets/, 20x20 px fins conseillé). Marche à suivre : CLAUDE.md, section « Notes de mises à jour ».",
   "mises_a_jour": [
     {
+      "id": "2026-12-21c",
+      "date": "21 décembre, soir",
+      "notes": [
+        {"icone": "ui/icone_carte.png", "texte": "Une carte du monde, en haut à droite (touche K) : elle se dessine au fil de tes pas."},
+        {"icone": "ui/carte_heros.png", "texte": "Ton camp, ta tribu, les grottes et filons que tu as vus y restent marqués."},
+        {"icone": "ui/icone_recentrer.png", "texte": "Glisse pour la parcourir, zoome avec les galets, et reviens sur toi d'un geste."}
+      ]
+    },
+    {
       "id": "2026-12-21b",
       "date": "21 décembre, midi",
       "notes": [

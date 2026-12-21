@@ -69,6 +69,9 @@
     ],
     "camp": [
       "B"
+    ],
+    "carte": [
+      "K"
     ]
   },
   "noms": {
@@ -91,7 +94,8 @@
     "inventaire": "Sac à dos",
     "zoom_plus": "Zoomer",
     "zoom_moins": "Dézoomer",
-    "camp": "Campement"
+    "camp": "Campement",
+    "carte": "Carte du monde"
   },
   "camera": {
     "note": "Suivi de la caméra par un ressort amorti : elle accélère et freine en douceur vers le personnage (lissage_s : temps de rattrapage en secondes, plus grand = plus souple), regarde un peu devant lui quand il marche (avance_px, en unités du monde, atteint en lissage_avance_s) et glisse vers un autre membre quand on change de sélection.",

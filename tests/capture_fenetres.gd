@@ -3,13 +3,13 @@ extends SceneTree
 ## Usage (avec un affichage, ex. xvfb-run) :
 ##   godot --path . -s tests/capture_fenetres.gd -- dossier_sortie [largeur] [hauteur] [fenêtres…]
 ## Sans liste, capture : sac camp livre fabriquer arbre savoir fiche menu aide commandes maj
-## defaite. Écrit dossier_sortie/<fenêtre>.png. Avec « bronze » dans la liste : la partie
+## carte defaite. Écrit dossier_sortie/<fenêtre>.png. Avec « bronze » dans la liste : la partie
 ## est d'abord menée à l'âge du bronze (habillage métal et tissu) ; avec « classique », jusqu'à
 ## l'alphabet (Antiquité classique : marbre et terre cuite) ; avec « medieval », jusqu'à
 ## l'imprimerie (âges intermédiaires : chêne, ferrures et enluminure).
 
 const TOUTES := ["sac", "camp", "livre", "fabriquer", "arbre", "savoir", "fiche", "menu", "aide",
-	"commandes", "maj", "defaite"]
+	"commandes", "maj", "carte", "defaite"]
 
 var _partie: Node
 var _n := 0
@@ -52,6 +52,15 @@ func _ouvrir(nom: String) -> void:
 			hud.ouvrir_fiche("taille_silex")
 		"defaite":
 			hud._ouvrir("defaite", "soif")
+		"carte":
+			# une promenade (en boucle autour du départ) pour que la carte ait de quoi montrer
+			var a = _partie.monde.atlas
+			var h: Vector2 = _partie.humain.position
+			for k in 160:
+				var ang := k / 160.0 * TAU * 1.5
+				var r := 40.0 + k * 3.2
+				a.decouvrir(h + Vector2(cos(ang) * r * 2.2, sin(ang) * r) , true)
+			hud.basculer("carte")
 		_:
 			hud.basculer(nom)
 
