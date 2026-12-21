@@ -651,7 +651,7 @@ func vitesse_a(p: Vector2) -> float:
 		var nav: Dictionary = Donnees.carte.get("navigation", {})
 		for cle in ["voile", "boussole"]:
 			var aide: Dictionary = nav.get(cle, {})
-			if not aide.is_empty() and Etat.quantite(str(aide.get("ressource", ""))) > 0:
+			if not aide.is_empty() and Etat.quantite_sac(str(aide.get("ressource", ""))) > 0:
 				f *= float(aide.get("facteur", 1.0))
 		if f != 1.0:
 			var t0: int = sommet(roundi(p.x / case_u), roundi(p.y / case_u))[0]
@@ -835,10 +835,10 @@ func signaler_bord(p: Vector2) -> void:
 func embarcation_a(p: Vector2, avec_pagaie := true) -> String:
 	var nav: Dictionary = Donnees.carte.get("navigation", {})
 	var pagaie: String = nav.get("pagaie", "")
-	if avec_pagaie and pagaie != "" and Etat.quantite(pagaie) <= 0:
+	if avec_pagaie and pagaie != "" and Etat.quantite_sac(pagaie) <= 0:
 		return ""
 	for id in nav.get(str(eau_a(p)), []):
-		if Etat.quantite(id) > 0:
+		if Etat.quantite_sac(id) > 0:
 			return id
 	return ""
 
@@ -1006,14 +1006,22 @@ func objet_proche(p: Vector2, portee: float, besoins: Dictionary = {}) -> Node:
 ## Ramassage continu (touche d'action maintenue, façon Don't Starve) : l'objet le plus proche de p,
 ## dans le rayon r, dont le geste figure dans actions et réussirait tout de suite (outil en main…).
 ## exclus(o) -> bool écarte ceux qu'on n'a pas pu atteindre. Rien d'autre : ni l'eau, ni les bêtes.
+var ramassage_trop_lourd := false     # la dernière recherche a laissé quelque chose, faute de place au sac
+
+
 func objet_a_ramasser(p: Vector2, r: float, actions: Array, exclus: Callable) -> Node:
 	var meilleur: Node = null
 	var meilleure := INF
+	ramassage_trop_lourd = false
 	for o in autour(p, r):
 		var d: float = p.distance_to(o.position) - o.rayon_solide
 		if d > r or d >= meilleure or not o.visible or not o.est_interactif():
 			continue
-		if not (str(o.def.get("action", "")) in actions) or exclus.call(o) or not o.verifier()["ok"]:
+		if not (str(o.def.get("action", "")) in actions) or exclus.call(o):
+			continue
+		var v: Dictionary = o.verifier()
+		if not v["ok"]:
+			ramassage_trop_lourd = ramassage_trop_lourd or v.get("trop_lourd", false)
 			continue
 		meilleure = d
 		meilleur = o
