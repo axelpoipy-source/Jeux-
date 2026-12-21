@@ -576,6 +576,8 @@ func ramasser_autour() -> void:
 			conf.get("actions", ["ramasser", "cueillir"]), humain.evite)
 	if o:
 		humain.aller_agir(o)
+	elif monde.ramassage_trop_lourd:
+		Etat.sac_plein.emit()
 
 
 func _besoins_de(h: Node2D) -> Dictionary:
@@ -610,6 +612,11 @@ func agir_sur(o: Node, h: Node2D = null) -> void:
 	if h == humain and hud and hud.fenetres_postes and o.has_method("est_poste") and o.est_poste():
 		hud.ouvrir_poste(o)
 		return
+	# zone de stockage : le sac d'un côté, la réserve du camp de l'autre
+	if h == humain and hud and hud.fenetres_postes and o.has_method("est_depot") and o.est_depot():
+		camp.maj_reserve()
+		hud.ouvrir_reserve(o)
+		return
 	var v: Dictionary = o.verifier()
 	if not v["ok"]:
 		if v.get("manque_chasseurs", false):
@@ -617,6 +624,8 @@ func agir_sur(o: Node, h: Node2D = null) -> void:
 			Etat.essayer("echec:chasse_seul")
 			return
 		Etat.dire(v["raison"])
+		if v.get("trop_lourd", false):
+			Etat.sac_plein.emit()
 		Etat.essayer("echec:" + str(o.def.get("action", "")))
 		return
 	var id: int = h.membre_id
@@ -651,6 +660,8 @@ func toucher_monde(point: Vector2) -> bool:
 			var vp: Dictionary = proche.verifier() if proche.has_method("verifier") else {}
 			if not vp.get("ok", true) and not vp.get("manque_chasseurs", false):
 				Etat.dire(str(proche.verifier().get("raison", "")))
+				if proche.verifier().get("trop_lourd", false):
+					Etat.sac_plein.emit()
 			else:
 				humain.aller_agir(proche, false)
 		return false

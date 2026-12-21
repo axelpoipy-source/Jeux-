@@ -110,6 +110,51 @@
       "evenement": "sechoir_construit"
     },
     {
+      "id": "batir_peau_provisions",
+      "nom": "Étaler une peau à provisions",
+      "cout": {
+        "peau": 2,
+        "bois": 2
+      },
+      "place_objet": "peau_provisions",
+      "camp": true,
+      "camp_seulement": true,
+      "chantier": {
+        "gestes": 2
+      },
+      "requiert": {
+        "technologie": "travail_peaux",
+        "etats": [
+          "en_apprentissage",
+          "maitrisee"
+        ]
+      },
+      "evenement": "peau_provisions_construite"
+    },
+    {
+      "id": "batir_remise",
+      "nom": "Bâtir une remise à claies",
+      "cout": {
+        "bois": 10,
+        "cordelette": 2,
+        "herbes": 4
+      },
+      "place_objet": "remise",
+      "camp": true,
+      "camp_seulement": true,
+      "chantier": {
+        "gestes": 6
+      },
+      "requiert": {
+        "technologie": "hutte_herbes",
+        "etats": [
+          "en_apprentissage",
+          "maitrisee"
+        ]
+      },
+      "evenement": "remise_construite"
+    },
+    {
       "id": "batir_fosse_reserve",
       "nom": "Creuser une fosse de réserve",
       "cout": {

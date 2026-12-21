@@ -16,7 +16,7 @@ static func _arme(id: String) -> Dictionary:
 
 
 static func arme_suffit(id: String, def: Dictionary) -> bool:
-	return id != "" and Etat.quantite(id) > 0 \
+	return id != "" and Etat.quantite_sac(id) > 0 \
 		and int(_arme(id).get("puissance", 0)) >= int(taille(def).get("puissance", 0))
 
 

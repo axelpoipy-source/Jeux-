@@ -31,6 +31,7 @@ var index := 0                # pour la géologie (scripts/minage.gd)
 var gisement: Dictionary = {}
 var minage_reste: Dictionary = {}
 var chantier: Dictionary = {}   # plan fantôme du camp : {"recette", "depose": {ressource: n}, "pris", "ancien"}
+var contenu: Dictionary = {}    # ballot posé à terre : {ressource: nombre}
 var _plan: Sprite2D = null      # dessin du plan fantôme (camp.texture_plan)
 
 
@@ -144,10 +145,36 @@ func rect_clic() -> Rect2:
 ## meneur : le personnage que dirige le joueur, qui doit tenir l'outil EN MAIN (règle d'Axel du
 ## 20/12) ; un villageois qui travaille seul se sert des outils équipés, main ou ceinture.
 func verifier(meneur := true) -> Dictionary:
+	# un villageois compte sur la réserve du camp, le meneur sur son sac (Etat.portee_stock)
+	var avant := Etat.portee_stock
+	Etat.portee_stock = "" if meneur else "tribu"
+	var v := _verifier(meneur)
+	# une bête abattue ne se refuse pas : ce qui pèse trop reste à terre en ballot (_poser_surplus)
+	if v["ok"] and not def.has("chasse") and not Etat.peut_porter(_gain_attendu()):
+		v = {"ok": false, "trop_lourd": true, "raison": str(Etat.portage().get("message_plein" if meneur else "message_reserve_pleine", ""))}
+	Etat.portee_stock = avant
+	return v
+
+
+## Ce que rapporterait un geste, pour savoir si on peut le porter.
+func _gain_attendu() -> Dictionary:
+	if epuise:
+		return def.get("epuisement", {}).get("restes", {}).get("ressource", {})
+	if def.has("minage"):
+		return {"pierre": 1}
+	return _recolte() if def.has("ressource") else {}
+
+
+func _verifier(meneur: bool) -> Dictionary:
 	if _brule > 0.0:
 		return {"ok": false, "raison": "L'arbre brûle : on ne peut pas s'en approcher."}
 	if epuise:
 		return {"ok": restes > 0, "raison": ""}
+	if def.get("action", "") == "reprendre":
+		for id in contenu:
+			if Etat.au_camp or Etat.place_au_sac(id) > 0:
+				return {"ok": true, "raison": ""}
+		return {"ok": false, "trop_lourd": true, "raison": str(Etat.portage().get("message_plein", ""))}
 	if def.get("action", "") == "batir":
 		if chantier.is_empty() or carte == null or carte.camp == null:
 			return {"ok": false, "raison": ""}
@@ -309,6 +336,51 @@ func agir(acteur_id: int) -> void:
 		or carte.heros.membre_id == acteur_id
 	if not est_interactif() or not verifier(meneur)["ok"]:
 		return
+	var avant := Etat.portee_stock
+	Etat.portee_stock = "" if meneur else "tribu"
+	_agir(acteur_id, meneur)
+	Etat.portee_stock = avant
+
+
+## Zone de stockage du camp (bloc « camp.stockage ») : elle s'ouvre au toucher (Hud.ouvrir_reserve).
+func est_depot() -> bool:
+	return _camp().has("stockage")
+
+
+## Le ballot rend ce que le sac peut reprendre ; vide, il disparaît.
+func _reprendre_ballot() -> void:
+	var pris := {}
+	for id in contenu.keys():
+		var n := int(contenu[id])
+		var k := n if Etat.au_camp else mini(n, Etat.place_au_sac(id))
+		if k > 0:
+			Etat.ajouter({id: k})
+			pris[id] = k
+			contenu[id] = n - k
+			if n == k:
+				contenu.erase(id)
+	Etat.dire("+ " + Donnees.texte_cout(pris))
+	if contenu.is_empty():
+		carte.retirer_objet(self)
+
+
+## Gros gibier : ce que le sac ne peut pas porter est posé en ballot aux pieds du chasseur, les
+## os et les peaux avant la viande.
+func _poser_surplus(gain: Dictionary) -> void:
+	if carte == null or carte.camp == null:
+		return
+	var ids := gain.keys()
+	ids.reverse()
+	for id in ids:
+		if not Etat.trop_charge():
+			return
+		var exces := Etat.poids_sac() - Etat.capacite_sac()
+		var n := mini(int(gain[id]), int(ceil(exces / maxf(0.01, Etat.poids(id)) - 0.001)))
+		if n > 0 and not carte.camp.poser_a_terre(id, n):
+			return
+
+
+func _agir(acteur_id: int, meneur: bool) -> void:
 	if epuise:
 		var rs: Dictionary = def.get("epuisement", {}).get("restes", {})
 		Etat.ajouter(rs.get("ressource", {}))
@@ -319,6 +391,9 @@ func agir(acteur_id: int) -> void:
 		return
 	if def.get("action", "") == "batir":
 		carte.camp.avancer(self)
+		return
+	if def.get("action", "") == "reprendre":
+		_reprendre_ballot()
 		return
 	if def.get("action", "") == "examiner":
 		Etat.dire(str(def.get("description", "")))
@@ -342,6 +417,8 @@ func agir(acteur_id: int) -> void:
 	Etat.retirer(def.get("cout", {}))
 	var recolte := _recolte()
 	Etat.ajouter(recolte)
+	if def.has("chasse") and meneur:
+		_poser_surplus(recolte)
 	Etat.essayer("fait:" + str(def.get("action", "")))
 	Etat.appliquer_besoins(def.get("effet_besoins", {}), acteur_id)
 	if def.has("prolongation_s"):
@@ -1389,6 +1466,8 @@ func vers_dict() -> Dictionary:
 	var d := {"usages": usages, "epuise": epuise, "repousse": repousse_restante, "restes": restes, "vie": vie}
 	if not chantier.is_empty():
 		d["chantier"] = chantier.duplicate()
+	if not contenu.is_empty():
+		d["contenu"] = contenu.duplicate()
 	return d
 
 
@@ -1398,6 +1477,8 @@ func depuis_dict(d: Dictionary) -> void:
 	restes = int(d.get("restes", 0))
 	vie = float(d.get("vie", vie))
 	chantier = d.get("chantier", {}).duplicate(true)
+	for id in d.get("contenu", {}):
+		contenu[str(id)] = int(d["contenu"][id])
 	if not chantier.is_empty():
 		maj_plan.call_deferred()
 	_revoir_traitement()

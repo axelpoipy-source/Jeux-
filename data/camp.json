@@ -9,6 +9,16 @@
     "hauteur_batiment": 46,
     "vol_s": 0.35
   },
+  "reserve": {
+    "note": "Zones de stockage (demande d'Axel du 21/12) : tout bâtiment au bloc « camp.stockage » (poids tenu) garde la réserve commune de la tribu. premier_depot : posé tout seul près du feu de la tribu. acces_px : distance (au feu ou à une zone) à laquelle le meneur se sert de la réserve pour fabriquer, bâtir, manger. plein_des : part de remplissage à partir de laquelle le dessin est plein. ballot : objet posé quand on s'allège loin du camp.",
+    "premier_depot": "peau_provisions",
+    "acces_px": 200,
+    "plein_des": 0.5,
+    "ballot": "ballot",
+    "ballot_proche_px": 30,
+    "message_premier": "La tribu étale une peau près du feu : on y vide son sac.",
+    "message_eau": "Pas dans l'eau."
+  },
   "placement": {
     "distance_feu_px": [
       36,

@@ -116,12 +116,25 @@ func _process(_d: float) -> bool:
 	if _n == 1010:
 		_photo("3_a_trois")
 		var avant: int = E.quantite("viande_crue")
+		var os_avant := _os_en_tout()
 		var c := _coups(_m)
 		_v(c == 4, "le mammouth tombe au 5e coup (%d de plus)" % c)
 		_v(E.quantite("viande_crue") - avant >= 30, "un mammouth rapporte au moins 30 viandes")
+		# 35 kg de butin : le surplus reste en ballot à côté, rien n'est perdu
+		var os := _os_en_tout() - os_avant
+		_v(not E.trop_charge() and os == 14, "le butin trop lourd reste à terre en ballot, rien n'est perdu (%d os)" % os)
 		print("RÉUSSI" if _ok else "ÉCHOUÉ")
 		quit(0 if _ok else 1)
 	return false
+
+
+## Os du sac et des ballots à terre.
+func _os_en_tout() -> int:
+	var n: int = E.quantite_sac("os")
+	for q in _p.monde.places:
+		if is_instance_valid(q) and q.def["id"] == "ballot":
+			n += int(q.contenu.get("os", 0))
+	return n
 
 
 ## Plus la bête est lourde, plus il faut d'arme, de coups et de monde, et plus elle rapporte.

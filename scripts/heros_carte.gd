@@ -598,6 +598,9 @@ func evite(o: Node) -> bool:
 ## vitesse de marche (manette à demi poussée).
 func _marcher(dir: Vector2, delta: float, max_d := INF, allure := 1.0) -> void:
 	var f := float(Donnees.personnage.get("course", {}).get("facteur_vitesse", 1.6)) if court else allure
+	# un sac plus lourd que ce qu'on peut porter : on marche au ralenti
+	if selectionne and Etat.trop_charge():
+		f *= float(Etat.portage().get("vitesse_trop_charge", 1.0))
 	var pas := minf(vitesse * f * carte.vitesse_a(position) * delta, max_d)
 	var voulu := position + dir * pas
 	var r := 4.0

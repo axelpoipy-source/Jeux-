@@ -100,7 +100,7 @@ func _process(delta: float) -> void:
 		_coque.queue_redraw()
 	# une voile au sac se hisse sur l'embarcation (navigation.voile)
 	var vo: Dictionary = Donnees.carte.get("navigation", {}).get("voile", {})
-	var hissee: bool = bateau != "" and not vo.is_empty() and Etat.quantite(str(vo.get("ressource", ""))) > 0
+	var hissee: bool = bateau != "" and not vo.is_empty() and Etat.quantite_sac(str(vo.get("ressource", ""))) > 0
 	if _coque.voile != hissee:
 		_coque.voile = hissee
 		_coque.queue_redraw()
