@@ -6,7 +6,7 @@
       "date": "21 décembre, nuit",
       "notes": [
         {"icone": "ui/ressources/lance.png", "texte": "Plus la bête est grosse, plus il faut d'arme et de monde : le mammouth demande une lance et trois chasseurs."},
-        {"icone": "ui/ressources/viande.png", "texte": "Les animaux que tu poursuis ne restent plus bloqués au bord de l'eau : ils longent la rive."}
+        {"icone": "ui/ressources/peau.png", "texte": "Les animaux que tu poursuis ne restent plus bloqués au bord de l'eau : ils longent la rive."}
       ]
     },
     {
