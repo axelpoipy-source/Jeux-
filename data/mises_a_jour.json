@@ -2,6 +2,15 @@
   "note": "Notes de mises à jour montrées dans le petit onglet discret (rouleau de peau). La plus récente EN PREMIER. Une entrée par publication : id unique (date + lettre), date lisible, notes courtes pour un joueur (une phrase, sans jargon), chacune avec une icône (chemin sous assets/, 20x20 px fins conseillé). Marche à suivre : CLAUDE.md, section « Notes de mises à jour ».",
   "mises_a_jour": [
     {
+      "id": "2026-12-21n",
+      "date": "21 décembre, soir",
+      "notes": [
+        {"icone": "ui/point_savoir.png", "texte": "Les savoirs se méritent : chaque savoir appris rend le suivant un peu plus cher en points."},
+        {"icone": "ui/icone_arbre.png", "texte": "Fabriquer un objet pour la première fois ne compte plus deux fois : un seul point par découverte."},
+        {"icone": "ui/guide/main.png", "texte": "Suis la Main des Anciens jusqu'à la poterie : c'est là que l'arbre te mène le plus loin."}
+      ]
+    },
+    {
       "id": "2026-12-21m",
       "date": "21 décembre, nuit",
       "notes": [
