@@ -1193,12 +1193,32 @@ func bonus_variete(n: int) -> float:
 
 
 # ------------------------------------------------------------------ sauvegarde
+## Les naissances sont gardées en secondes de jeu : si la durée d'une année a changé depuis la
+## sauvegarde, on recale chaque naissance pour garder l'âge en années (sinon le héros d'une partie
+## commencée à 96 s par an se réveille enfant à 360 s par an et ne peut plus rien faire).
+func _reprendre_ages(d: Dictionary) -> void:
+	var p := _pop()
+	var annee := float(p["duree_annee_s"])
+	var ancienne := float(d.get("duree_annee_s", 0.0))
+	if ancienne <= 0.0:
+		# sauvegarde d'avant ce réglage : le fondateur, arrivé adulte, ne peut pas paraître plus jeune
+		# que l'âge de départ ; s'il le paraît, c'est une partie comptée à l'ancienne durée
+		ancienne = annee
+		if not membres.is_empty() and age(membres[0]) < float(p["age_depart"][0]):
+			ancienne = float(p.get("duree_annee_s_ancienne", annee))
+	if is_equal_approx(ancienne, annee):
+		return
+	for m in membres:
+		var ans := (temps_jeu - float(m["naissance"])) / ancienne
+		m["naissance"] = temps_jeu - ans * annee
+
+
 func vers_dict() -> Dictionary:
 	return {"graine": graine, "temps_jeu": temps_jeu, "inventaire": inventaire.duplicate(),
 		"membres": membres.duplicate(true), "prochain_id": prochain_id, "attente_naissance": _attente_naissance,
 		"gestion_tribu": gestion_tribu, "etat_tribu": etat_tribu, "jour": jour,
 		"recettes_connues": recettes_connues.keys(), "evenements_vus": evenements_vus.keys(), "equipement": equipement.duplicate(),
-		"guide": guide.duplicate(true)}
+		"guide": guide.duplicate(true), "duree_annee_s": float(_pop()["duree_annee_s"])}
 
 
 func depuis_dict(d: Dictionary) -> void:
@@ -1211,6 +1231,7 @@ func depuis_dict(d: Dictionary) -> void:
 	for m in membres:
 		m["id"] = int(m["id"])
 		m["variante"] = int(m["variante"])
+	_reprendre_ages(d)
 	prochain_id = int(d["prochain_id"])
 	_attente_naissance = float(d.get("attente_naissance", 0.0))
 	gestion_tribu = bool(d.get("gestion_tribu", false))
