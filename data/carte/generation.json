@@ -1327,10 +1327,11 @@
       },
       {
         "id": "filon_cuivre",
-        "note": "Le pont vers le bronze : un seul filon riche de malachite par grand territoire, loin du départ (comme dans la vue de côté). Il paraît stérile tant que la poterie n'est pas maîtrisée (data/objets/minage.json).",
-        "territoire_morceaux": 16,
+        "note": "Le pont vers le bronze : un filon riche de malachite par territoire de 10 x 10 morceaux, dans un morceau de collines ou de montagne (chercher_biome, 21/12 : tiré au hasard, il tombait souvent hors des collines et la pierre verte restait introuvable), à 4 morceaux au moins du départ. Il paraît stérile tant que la poterie n'est pas maîtrisée (data/objets/minage.json).",
+        "territoire_morceaux": 10,
         "chance": 1.0,
-        "distance_depart_min_morceaux": 6,
+        "distance_depart_min_morceaux": 4,
+        "chercher_biome": true,
         "objets": [
           "flanc_cuivre"
         ],
@@ -1366,6 +1367,7 @@
         "territoire_morceaux": 10,
         "chance": 1.0,
         "distance_depart_min_morceaux": 4,
+        "chercher_biome": true,
         "objets": ["flanc_fer"],
         "biomes": ["collines", "montagne", "savane", "desert"],
         "degagement_px": 40
@@ -1376,6 +1378,7 @@
         "territoire_morceaux": 12,
         "chance": 0.8,
         "distance_depart_min_morceaux": 5,
+        "chercher_biome": true,
         "objets": ["flanc_argent"],
         "biomes": ["collines", "montagne", "foret"],
         "degagement_px": 40
@@ -1383,9 +1386,10 @@
       {
         "id": "filon_or",
         "note": "Or natif dans le quartz : rare, en montagne et collines, loin du départ. Il paraît stérile tant que le bronze n'est pas maîtrisé.",
-        "territoire_morceaux": 14,
+        "territoire_morceaux": 12,
         "chance": 0.8,
-        "distance_depart_min_morceaux": 6,
+        "distance_depart_min_morceaux": 5,
+        "chercher_biome": true,
         "objets": ["flanc_or"],
         "biomes": ["collines", "montagne"],
         "degagement_px": 40

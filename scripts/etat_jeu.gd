@@ -691,7 +691,7 @@ func signaler(id: String) -> void:
 	evenement.emit(id)
 	essayer("signal:" + id)
 	# points de savoir : la première fois que survient ce qui fait découvrir (Technologies)
-	Technologies.gagner(Technologies.points_evenement(id, neuf), "evenement")
+	Technologies.noter_evenement(id, neuf)
 
 
 # ------------------------------------------------------------------ recettes trouvées

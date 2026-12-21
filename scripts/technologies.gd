@@ -22,6 +22,7 @@ const MAITRISEE := "maitrisee"
 var etats: Dictionary = {}   # id -> {etat, progression: {}, temps_restant}
 var points := 0              # points de savoir à dépenser
 var points_gagnes_total := 0
+var pratique := 0            # gestes comptés vers le prochain point de pratique (points_savoir.pratique)
 
 
 func _ready() -> void:
@@ -37,6 +38,7 @@ func reinitialiser() -> void:
 	etats.clear()
 	points = int(conf().get("depart", 0))
 	points_gagnes_total = 0
+	pratique = 0
 	for t in Donnees.technologies:
 		etats[t["id"]] = {"etat": CACHEE, "progression": {}, "temps_restant": 0.0}
 	_ouvrir_suivants(false)
@@ -96,6 +98,23 @@ func gagner(n: int, raison := "") -> void:
 	progression_changee.emit()
 
 
+## Un évènement du monde vient de survenir (Etat.signaler) : points de la découverte, et un point de
+## pratique tous les « pratique » gestes utiles (on apprend aussi en refaisant : la tribu ne reste
+## jamais bloquée faute de nouveauté). Les évènements subis ne comptent pas.
+func noter_evenement(ev: String, premiere_fois: bool) -> void:
+	gagner(points_evenement(ev, premiere_fois), "evenement")
+	var tous := int(conf().get("pratique", 0))
+	if tous <= 0 or not Etat.en_cours:
+		return
+	for motif in conf().get("ignores", []):
+		if ev.match(str(motif)):
+			return
+	pratique += 1
+	if pratique >= tous:
+		pratique = 0
+		gagner(1, "pratique")
+
+
 ## Points d'un évènement du monde : seulement la première fois (Etat.signaler le dit), sauf ceux
 ## de « repetables » (un nouveau venu dans la tribu compte à chaque fois). Les évènements subis
 ## (« ignores » : nuit, blessure, deuil…) ne rapportent rien : c'est la curiosité qui paie.
@@ -138,7 +157,7 @@ func peut_apprendre(id: String) -> Dictionary:
 	if not ep["ok"]:
 		return ep
 	if not decouverte_faite(id):
-		return {"ok": false, "raison": str(t.get("a_trouver", "Trouve d'abord ce qu'il faut"))}
+		return {"ok": false, "raison": "Pas encore trouvé"}
 	var n := prix(id)
 	if points < n:
 		return {"ok": false, "raison": "Encore %d point%s de savoir" % [n - points, "s" if n - points > 1 else ""]}
@@ -255,7 +274,7 @@ func idee(id: String) -> bool:
 
 func vers_dict() -> Dictionary:
 	var d := etats.duplicate(true)
-	d["_points"] = {"points": points, "total": points_gagnes_total}
+	d["_points"] = {"points": points, "total": points_gagnes_total, "pratique": pratique}
 	return d
 
 
@@ -270,6 +289,7 @@ func depuis_dict(d: Dictionary) -> void:
 	if d.has("_points"):
 		points = int(d["_points"].get("points", 0))
 		points_gagnes_total = int(d["_points"].get("total", points))
+		pratique = int(d["_points"].get("pratique", 0))
 	else:
 		# sauvegarde d'avant les points (21/12) : on offre de quoi racheter les savoirs entrevus
 		points = 0

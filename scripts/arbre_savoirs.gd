@@ -61,7 +61,8 @@ func construire(age_onglet: String = "prehistoire") -> void:
 		c.queue_free()
 	for id in _pos:
 		var br: Dictionary = Donnees.branches.get(Donnees.technologies_par_id[id].get("branche", ""), {})
-		if Technologies.etat(id) == "cachee" or not br.has("picto"):
+		# un savoir à découvrir garde son « ? » (demande d'Axel : un point d'interrogation sur la suite)
+		if Technologies.etat(id) != "maitrisee" or not br.has("picto"):
 			continue
 		var tr := TextureRect.new()
 		tr.texture = Donnees.texture(br["picto"])
@@ -157,6 +158,10 @@ func _dessiner_orne() -> void:
 		var creux := Donnees.couleur(br.get("couleur", "pierre_1")) if etat == "maitrisee" else _c("creux", "roux_2")
 		draw_circle(p, 8.5, creux)
 		draw_texture(med, (p - med.get_size() / 2).round())
+		if etat == "eclairee":
+			var q := "?"
+			var wq := police.get_string_size(q, HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x
+			draw_string(police, Vector2(round(p.x - wq / 2), p.y + 5), q, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, _c("titre", "sable_3"))
 		if etat == "en_apprentissage":
 			draw_arc(p, R + 4, -PI / 2, -PI / 2 + TAU * Technologies.avancement(id), 32, _c("progression", "vegetation_2"), 2.0)
 		var nom: String = t["nom"]
@@ -188,9 +193,9 @@ func _dessiner_prix(gauche: Vector2, id: String, police: Font) -> void:
 	var montres := mini(n, 3)
 	for i in montres:
 		var a_assez := i < Technologies.points
-		draw_texture_rect(ic, Rect2(Vector2(x + i * 8, y - 5), Vector2(10, 10)), false, Color(1, 1, 1, 1.0 if a_assez else 0.35))
+		draw_texture_rect(ic, Rect2(Vector2(x + i * 11, y - 5), Vector2(10, 10)), false, Color(1, 1, 1, 1.0 if a_assez else 0.35))
 	if n > montres:
-		draw_string(police, Vector2(x + montres * 8 + 3, y + 3), "×%d" % n, HORIZONTAL_ALIGNMENT_LEFT, -1, 8,
+		draw_string(police, Vector2(x + montres * 11 + 2, y + 3), "×%d" % n, HORIZONTAL_ALIGNMENT_LEFT, -1, 8,
 			_c("encre" if Technologies.points >= n else "manque", "brun_2" if Technologies.points >= n else "fruit_1"))
 
 
