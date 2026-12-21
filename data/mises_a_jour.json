@@ -2,6 +2,15 @@
   "note": "Notes de mises à jour montrées dans le petit onglet discret (rouleau de peau). La plus récente EN PREMIER. Une entrée par publication : id unique (date + lettre), date lisible, notes courtes pour un joueur (une phrase, sans jargon), chacune avec une icône (chemin sous assets/, 20x20 px fins conseillé). Marche à suivre : CLAUDE.md, section « Notes de mises à jour ».",
   "mises_a_jour": [
     {
+      "id": "2026-12-21f",
+      "date": "21 décembre, soir",
+      "notes": [
+        {"icone": "ui/reglages/bruits.png", "texte": "Le bruit de tes pas suit maintenant ta foulée : un pas quand le pied se pose, plus calme."},
+        {"icone": "ui/reglages/bruits.png", "texte": "Quand tu cours, tes pas s'accélèrent avec tes jambes, et ralentissent quand tu marches."},
+        {"icone": "ui/reglages/son.png", "texte": "Le vent souffle un peu moins fort à tes oreilles."}
+      ]
+    },
+    {
       "id": "2026-12-21e",
       "date": "21 décembre, soir",
       "notes": [

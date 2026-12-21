@@ -23,6 +23,7 @@ var _prochain_cri := 0.0
 var _prochain_tonnerre := 0.0
 var _gestes: Dictionary = {}          # id d'instance -> {"noeud", "son", "intervalle", "attente"}
 var _pas: Dictionary = {}             # id d'instance -> distance parcourue depuis le dernier pas
+var _images: Dictionary = {}          # id d'instance -> [animation, dernière image vue] (pas calés)
 var _sondage := 0.0                   # prochaine mesure de l'eau et des feux autour du joueur
 var _mesures: Dictionary = {}         # id d'ambiance -> niveau voulu (0..1)
 var _baisse := 0.0                    # temps restant où la musique se fait discrète (gros bruit)
@@ -217,21 +218,43 @@ func geste(n: Node2D, anim: String) -> void:
 
 
 ## Un personnage a avancé de distance px : un pas (ou un coup de pagaie) de temps en temps,
-## selon le sol sous lui.
-func pas(n: Node2D, distance: float, mode := "marche") -> void:
+## selon le sol sous lui. Quand l'animation de marche déclare ses appuis (data/sons.json,
+## pas.appuis, image où le pied se pose) et qu'on donne l'image affichée, le son tombe sur le
+## pied posé ; sinon, un pas tous les distance_px.
+func pas(n: Node2D, distance: float, mode := "marche", image := -1) -> void:
 	var p: Dictionary = donnees.get("pas", {})
 	if p.is_empty() or distance <= 0.0:
 		return
 	var k := n.get_instance_id()
-	var fait: float = _pas.get(k, 0.0) + distance
-	var cle: String = {"course": "course_distance_px", "ramer": "ramer_distance_px"}.get(mode, "distance_px")
-	var seuil := float(p.get(cle, 13))
-	if fait < seuil:
-		_pas[k] = fait
-		return
-	_pas[k] = fmod(fait, seuil)
+	var base := mode.get_slice("_", 0)
+	var appuis: Dictionary = p.get("appuis", {})
+	var poses: Variant = appuis.get(mode, appuis.get(base, null))
+	if mode != "ramer" and image >= 0 and poses is Array:
+		var avant: Array = _images.get(k, ["", -1])
+		_images[k] = [mode, image]
+		if avant[0] != mode or int(avant[1]) == image or not _image_franchie(poses, int(avant[1]), image):
+			return
+	else:
+		var fait: float = _pas.get(k, 0.0) + distance
+		var cle: String = {"course": "course_distance_px", "ramer": "ramer_distance_px"}.get(base, "distance_px")
+		var seuil := float(p.get(cle, 13))
+		if fait < seuil:
+			_pas[k] = fait
+			return
+		_pas[k] = fmod(fait, seuil)
 	var id := str(p.get("ramer", "")) if mode == "ramer" else _son_du_sol(n.global_position)
-	jouer(id, n.global_position, 0.0 if mode != "course" else 2.0)
+	jouer(id, n.global_position, 2.0 if base == "course" else 0.0)
+
+
+## Vrai si l'animation est passée sur une image d'appui entre avant (exclue) et maintenant
+## (comprise), en comptant le retour au début de la boucle.
+static func _image_franchie(poses: Array, avant: int, maintenant: int) -> bool:
+	for a in poses:
+		var i := int(a)
+		if (maintenant > avant and i > avant and i <= maintenant) \
+				or (maintenant < avant and (i > avant or i <= maintenant)):
+			return true
+	return false
 
 
 func _son_du_sol(pos: Vector2) -> String:
