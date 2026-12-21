@@ -80,10 +80,12 @@ static func verifier(o: Node, meneur := true) -> Dictionary:
 static func appeler(o: Node) -> String:
 	var n := chasseurs_requis(o.def)
 	var ap: Dictionary = Donnees.chasse.get("appel", {})
-	var venus := _adultes(o, float(ap.get("rayon_px", 1400)))
+	# un joueur invité (« distant ») vient de lui-même : il ne compte que s'il est déjà sur place
+	var pres := chasseurs(o)
+	var venus := _adultes(o, float(ap.get("rayon_px", 1400))).filter(func(h): return not h.distant or h in pres)
 	if venus.size() < n:
 		return str(Donnees.chasse.get("message_seul", "Il faut être %d.")) % n
-	for h in venus:
+	for h in venus.filter(func(h): return not h.distant):
 		h.accourir(float(ap.get("duree_s", 90)))
 	return str(Donnees.chasse.get("message_appel", "Il faut être %d.")) % n
 
@@ -93,7 +95,7 @@ static func accompagner(o: Node, meneur: Node, duree: float) -> void:
 	if chasseurs_requis(o.def) < 2:
 		return
 	for h in chasseurs(o):
-		if h != meneur and not h.occupe():
+		if h != meneur and not h.distant and not h.occupe():
 			h.geste(duree, Callable(), o.position, h.anim_geste(o.def))
 
 

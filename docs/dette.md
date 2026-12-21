@@ -129,7 +129,6 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 - Palette de l'Antiquité : famille bronze, patine, lin, guède et garance ajoutée à celle de la préhistoire ; seuls les assets qu'elle liste peuvent l'employer. Le décor de la carte reste dans la palette préhistorique.
 - L'habillage par âge remplace les images de l'interface une à une (« interface.textures ») : les icônes de boutons (sac, arbre, livre…) restent celles de la préhistoire.
 
-
 ## Effets visuels des actions (18/12)
 - Un seul système (`scripts/effets.gd`, `data/effets.json`) : petites particules d'un pixel d'art, volontairement discrètes (demande d'Axel : « c'est du détail »).
 - Les coups sont rythmés par une cadence fixe (`cadence_s`), pas par l'image d'impact de l'animation : un éclat peut tomber un rien avant ou après le geste.
@@ -237,6 +236,7 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 - L'outil tenu en main par un autre joueur ou un villageois n'est pas dessiné chez l'invité.
 - Un nouvel invité ajoute un membre à la tribu de l'hôte, qui y reste après son départ.
 - Dans un navigateur, un onglet caché ralentit ou s'arrête : la partie s'arrête pour tous si l'hôte change d'application.
+
 ## Intérieur des grottes (21/12)
 
 - Les galeries vivent dans la même grille que le monde, très loin au sud (`rang_morceau` 1300, une grotte tous les 8 morceaux, dans l'ordre des visites). Marcher jusque-là par la surface demanderait plus de deux heures en ligne droite ; rien ne l'empêche, on tomberait sur de la roche.
