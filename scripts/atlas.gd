@@ -76,6 +76,9 @@ func decouvrir(p: Vector2, force := false) -> void:
 	if c == _dernier and not force:
 		return
 	_dernier = c
+	if carte.sous_terre(p):
+		_decouvrir_galerie(c)
+		return
 	var r := float(conf.get("rayon_vue_cases", 15))
 	var fr := float(conf.get("frange_cases", 2.5))
 	var rr := int(ceil(r))
@@ -104,6 +107,43 @@ func decouvrir(p: Vector2, force := false) -> void:
 			if b[k] == 0:
 				b[k] = 1
 				neufs[m] = b
+	_garder(neufs, c)
+
+
+## Sous terre, on ne voit pas à travers la roche : la vue suit les galeries de case en case, et
+## s'arrête à leurs parois (data/carte/grottes.json « carte »).
+func _decouvrir_galerie(c: Vector2i) -> void:
+	var r := int(Donnees.grottes.get("carte", {}).get("rayon_vue_cases", 9))
+	var neufs := {}
+	var file: Array = [c]
+	var faits := {c: true}
+	while not file.is_empty():
+		var q: Vector2i = file.pop_front()
+		var m := morceau_de_case(q.x, q.y)
+		var b: PackedByteArray
+		if neufs.has(m):
+			b = neufs[m]
+		elif vus.has(m):
+			b = vus[m]
+		else:
+			b = PackedByteArray()
+			b.resize(n * n)
+		var k := (q.y - m.y * n) * n + (q.x - m.x * n)
+		if b[k] == 0:
+			b[k] = 1
+			neufs[m] = b
+		if carte.gen.creux(q.x, q.y) == GenerateurGrotte.ROCHE and q != c:
+			continue
+		for v: Vector2i in VOISINS:
+			var s := q + v
+			if not faits.has(s) and (s - c).length_squared() <= r * r:
+				faits[s] = true
+				file.append(s)
+	_garder(neufs, c)
+
+
+## Retient les cases nouvellement vues (morceau -> tableau) et prépare leur dessin.
+func _garder(neufs: Dictionary, c: Vector2i) -> void:
 	for m in neufs:
 		vus[m] = neufs[m]
 		_retenir_sol(m)
@@ -230,6 +270,11 @@ func _dessiner(m: Vector2i) -> void:
 	_images[m] = img
 
 
+## Le monde (-1) ou la grotte (son rang) où se trouve le morceau m : chacun a sa propre carte.
+func region(m: Vector2i) -> int:
+	return carte.gen.rang_grotte((Vector2(m) + Vector2(0.5, 0.5)) * n * case_u)
+
+
 ## La carte assemblée autour de la case centre (au plus vue_max_morceaux morceaux de chaque côté) :
 ## [Image, case du coin haut gauche]. Rien de vu : [null, centre].
 func assembler(centre: Vector2i) -> Array:
@@ -239,10 +284,11 @@ func assembler(centre: Vector2i) -> Array:
 		return [null, centre]
 	var cm := morceau_de_case(centre.x, centre.y)
 	var lim := int(conf.get("vue_max_morceaux", 24))
+	var lieu := region(cm)
 	var mn := Vector2i(1 << 30, 1 << 30)
 	var mx := -mn
 	for m in vus:
-		if absi(m.x - cm.x) > lim or absi(m.y - cm.y) > lim:
+		if absi(m.x - cm.x) > lim or absi(m.y - cm.y) > lim or region(m) != lieu:
 			continue
 		mn = Vector2i(mini(mn.x, m.x), mini(mn.y, m.y))
 		mx = Vector2i(maxi(mx.x, m.x), maxi(mx.y, m.y))
@@ -250,7 +296,7 @@ func assembler(centre: Vector2i) -> Array:
 		return [null, centre]
 	var img := Image.create((mx.x - mn.x + 1) * n, (mx.y - mn.y + 1) * n, false, Image.FORMAT_RGBA8)
 	for m in vus:
-		if m.x < mn.x or m.x > mx.x or m.y < mn.y or m.y > mx.y or not _images.has(m):
+		if m.x < mn.x or m.x > mx.x or m.y < mn.y or m.y > mx.y or not _images.has(m) or region(m) != lieu:
 			continue
 		img.blit_rect(_images[m], Rect2i(0, 0, n, n), (m - mn) * n)
 	return [img, mn * n]

@@ -6,6 +6,7 @@ extends "res://scripts/partie.gd"
 const ScriptCarte := preload("res://scripts/carte.gd")
 const ScriptHeros := preload("res://scripts/heros_carte.gd")
 const FICHIER_CARTE := "user://sauvegarde_carte.json"
+const ScriptCreation := preload("res://scripts/creation_personnage.gd")
 const ScriptCamp := preload("res://scripts/camp.gd")
 
 var _ambiance: CanvasModulate
@@ -14,12 +15,16 @@ var _cam := Vector2(NAN, NAN)
 var _cam_vit := Vector2.ZERO
 var ensemble: Node = null             # jouer à plusieurs (scripts/ensemble.gd)
 var camp: Node = null                 # le campement (scripts/camp.gd)
+var accueil := false                  # nouvelle partie : on compose d'abord son personnage
+var creation: CanvasLayer = null      # l'écran de création ouvert (scripts/creation_personnage.gd)
 var placement: Dictionary = {}        # bâtiment en cours de placement : {"recette", "pos", "fantome", "ok"}
 
 
 func _ready() -> void:
 	# la carte a sa propre sauvegarde : elle ne se mêle pas à celle de la vue de côté
 	Etat.FICHIER_SAUVEGARDE = FICHIER_CARTE
+	# le jeu lancé pour de vrai ; les tests, qui posent la scène eux-mêmes, commencent aussitôt
+	accueil = get_tree().current_scene == self
 	Sons.partie = self
 	_ambiance = CanvasModulate.new()
 	add_child(_ambiance)
@@ -102,12 +107,76 @@ func point_de_depart() -> Vector2:
 	return Vector2.ZERO
 
 
-func _construire_et_lancer(g: int) -> void:
-	Etat.nouvelle_partie(g)
+func _premiere_partie() -> void:
+	if accueil:
+		ouvrir_creation(Etat.graine_neuve())
+	else:
+		super._premiere_partie()
+
+
+func nouvelle_tentative(meme_graine: bool, retour := Callable()) -> void:
+	if accueil:
+		ouvrir_creation(Etat.graine if meme_graine else Etat.graine_neuve(), true, retour)
+	else:
+		await super.nouvelle_tentative(meme_graine)
+
+
+## Nouvelle partie du joueur : il compose son personnage, un petit chargement le montre qui marche
+## pendant que le monde se construit, puis la partie commence. annulable : la partie d'avant reste
+## intacte derrière et la croix y ramène ; retour : ce qui se rouvre alors.
+func ouvrir_creation(g: int, annulable := false, retour := Callable()) -> void:
+	if creation:
+		return
+	creation = ScriptCreation.new()
+	creation.hud = hud
+	creation.annulable = annulable
+	creation.annule.connect(func():
+		_fermer_creation()
+		if retour.is_valid():
+			retour.call())
+	creation.choisi.connect(func(personne): _commencer(g, personne))
+	_montrer_jeu(false)
+	add_child(creation)
+
+
+## Le jeu se fige et son interface se tait tant que l'écran de création est devant.
+func _montrer_jeu(oui: bool) -> void:
+	get_tree().paused = not oui
+	hud.visible = oui
+	hud.process_mode = Node.PROCESS_MODE_ALWAYS if oui else Node.PROCESS_MODE_DISABLED
+
+
+func _fermer_creation() -> void:
+	creation.queue_free()
+	creation = null
+	_montrer_jeu(true)
+
+
+func _commencer(g: int, personne: Dictionary) -> void:
+	Engine.time_scale = 1.0
+	vitesse_index = 0
+	await creation.avancer(0.05, "monde")
+	await _construire_et_lancer(g, personne, creation)
+	await creation.finir()
+	_montrer_jeu(true)
+	creation.effacer()
+	creation = null
+	sauvegarder()      # un rechargement de la page ne fait pas recomposer son personnage
+
+
+## ecran : l'écran de chargement à tenir au courant (rien : tout est construit d'un coup).
+func _construire_et_lancer(g: int, personne: Dictionary = {}, ecran: Node = null) -> void:
+	Etat.nouvelle_partie(g, personne)
 	Technologies.reinitialiser()
 	await _construire(g)
+	if ecran:
+		await ecran.avancer(0.2, "eau")
 	var depart := point_de_depart()
 	monde.gen.depart = depart
+	if ecran:
+		# les morceaux de carte un par un, une image entre chacun : le chargement avance pour de vrai
+		await monde.precharger(depart, func(part): await ecran.avancer(0.25 + 0.6 * part, "vie" if part > 0.3 else ""))
+		await ecran.avancer(0.9, "depart")
 	monde.suivre(depart, true)
 	# pas de départ dans un arbre ou un rocher
 	var p := depart
@@ -161,7 +230,11 @@ func _poser_pres_du_depart(depart: Vector2, id: String, d: Array, sel: String, e
 	for essai in 60:
 		var a := rng.randf() * TAU
 		var q := (depart + Vector2(cos(a), sin(a)) * rng.randf_range(float(d[0]), float(d[1]))).round()
-		monde.suivre(q, true)
+		# les morceaux autour du départ sont déjà là ; suivre chaque essai les rechargeait sans cesse, et
+		# les objets oubliés ne sont libérés qu'à la fin de l'image : des centaines de milliers de
+		# nœuds selon la graine, jusqu'à faire planter le jeu au lancement
+		if not monde.morceaux.has(monde.morceau_de(q)):
+			monde.suivre(q, true)
 		if monde.eau_a(q) != 0 or not monde.libre(q, 10.0) or not _rejoignable(depart, q) or _encombre(q, ecart):
 			continue
 		pose = monde.placer_objet(id, q)
@@ -209,6 +282,9 @@ func selectionner(h: Node2D) -> void:
 	h.annuler()
 	h.queue_redraw()
 	monde.heros = h
+	# celui que l'on dirige maintenant est ailleurs (dans une grotte, resté dehors) : on y va d'un coup
+	if not is_nan(_cam.x) and _cam.distance_to(h.position) > 20000.0:
+		_recadrer()
 	if camp:
 		camp.reserver(null, h.membre_id)
 
@@ -299,6 +375,116 @@ func feu_tribu() -> Node:
 	return null
 
 
+# ------------------------------------------------------------------ grottes
+var _voile: ColorRect = null          # noir qui passe à l'écran quand on entre ou qu'on sort
+var _passe := false                   # passage en cours
+
+
+## Entrer dans une grotte ou en sortir (bloc « passage » de l'objet : "interieur" ou "dehors").
+func passer(o: Node) -> void:
+	if str(o.def["passage"]) == "dehors":
+		sortir_de_grotte()
+	else:
+		entrer_dans_grotte(o)
+
+
+## Par l'entrée o, vers ses galeries (tirées de la graine et de la clé de l'entrée : toujours les
+## mêmes). Sans feu de tribu, ceux qui suivent le meneur de près entrent avec lui.
+func entrer_dans_grotte(o: Node) -> void:
+	if _passe or humain == null:
+		return
+	var cle: String = o.cle if o.cle != "" else "p%d:%d" % [int(o.position.x), int(o.position.y)]
+	var rang: int = monde.gen.ouvrir_grotte(cle, o.position, monde.biome_a(o.position))
+	var g: GenerateurGrotte = monde.gen.galerie(rang)
+	await _traverser(g.arrivee, "grotte_entree", "entree")
+	var ob: Dictionary = Donnees.grottes.get("obscurite", {})
+	var clair := false
+	for s in ob.get("sources", []):
+		clair = clair or Etat.est_equipe(str(s["ressource"]))
+	if not clair:
+		Etat.dire(str(ob.get("message_sans_lumiere", "")))
+
+
+## Retour au grand jour, devant l'entrée de la grotte.
+func sortir_de_grotte() -> void:
+	if _passe or humain == null:
+		return
+	var rang: int = monde.gen.rang_grotte(humain.position)
+	if rang < 0:
+		return
+	var e: Dictionary = monde.gen.grottes[rang]
+	await _traverser(Vector2(float(e["x"]), float(e["y"]) + 24.0), "grotte_sortie", "sortie")
+
+
+func _traverser(but: Vector2, evenement: String, message: String) -> void:
+	_passe = true
+	var fondu := float(Donnees.grottes.get("fondu_s", 0.35))
+	if _voile == null:
+		var couche := CanvasLayer.new()
+		couche.layer = 4              # sur le monde, sous l'interface
+		add_child(couche)
+		_voile = ColorRect.new()
+		_voile.color = Donnees.couleur("nuit_1")
+		_voile.color.a = 0.0
+		_voile.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_voile.set_anchors_preset(Control.PRESET_FULL_RECT)
+		couche.add_child(_voile)
+	var qui: Array = [humain]
+	if feu_tribu() == null:
+		for h in humains.values():
+			if h != humain and is_instance_valid(h) and h.position.distance_to(humain.position) <= float(Donnees.grottes.get("suite_px", 260)):
+				qui.append(h)
+	var tw := create_tween()
+	tw.tween_property(_voile, "color:a", 1.0, fondu)
+	await tw.finished
+	monde.suivre(but, true)
+	var rang := 0
+	for h in qui:
+		if not is_instance_valid(h):
+			continue
+		h.annuler()
+		h.position = _place_libre_pres_de(but, rang)
+		rang += 1
+	_recadrer()
+	Etat.biome_ici = monde.biome_a(but)
+	Etat.dire(str(Donnees.grottes.get("messages", {}).get(message, "")))
+	Etat.signaler(evenement)
+	var tw2 := create_tween()
+	tw2.tween_property(_voile, "color:a", 0.0, fondu)
+	_passe = false
+
+
+## Une place libre au plus près de p ; rang : combien de compagnons s'y tiennent déjà.
+func _place_libre_pres_de(p: Vector2, rang := 0) -> Vector2:
+	var vues := 0
+	for k in 80:
+		var q := (p + Vector2(cos(k * 2.4), sin(k * 2.4) * 0.6) * 3.4 * sqrt(float(k))).round()
+		if monde.libre(q, 5.0) and monde.eau_a(q) == 0:
+			if vues >= rang * 6:
+				return q
+			vues += 1
+	return p
+
+
+## Le personnage dirigé a changé d'endroit d'un coup : la caméra et la carte y vont tout de suite.
+func _recadrer() -> void:
+	monde.suivre(humain.position, true)
+	_cadrer()
+
+
+## En marchant jusqu'à la lumière de l'ouverture, on sort sans rien toucher.
+func _sortie_a_pied() -> void:
+	if _passe or humain == null or monde == null or humain.occupe():
+		return
+	var rang: int = monde.gen.rang_grotte(humain.position)
+	if rang < 0:
+		return
+	var g: GenerateurGrotte = monde.gen.galerie(rang)
+	if humain.position.y > g.sortie.y - float(Donnees.grottes.get("entree", {}).get("seuil_px", 12)) \
+			and humain.position.distance_to(g.sortie) < 60.0:
+		sortir_de_grotte()
+
+
 # ------------------------------------------------------------------ caméra
 ## La caméra suit le personnage dans les deux directions par un ressort amorti, au pixel d'écran.
 func _cadrer(delta: float = -1.0) -> void:
@@ -332,6 +518,7 @@ func _cadrer(delta: float = -1.0) -> void:
 
 
 func _process(delta: float) -> void:
+	_sortie_a_pied()
 	if humain and camera:
 		_cadrer(delta)
 	_depuis_sauvegarde += delta
@@ -610,6 +797,12 @@ func _terminer_recette(r: Dictionary) -> void:
 		monde.placer_objet(r["place_objet"], p)
 	if r.has("trace") and monde.traces:
 		var lieu: Node = monde.objet_id_proche(r.get("pres_de", ""), humain.position, 40.0) if r.has("pres_de") else null
+		if lieu != null and lieu.def.get("support", "") == r["trace"]:
+			# la paroi lisse d'une galerie reçoit la peinture : elle la garde pour toujours
+			lieu._epuiser()
+			if r.has("evenement"):
+				Etat.signaler(r["evenement"])
+			return
 		var pt: Vector2 = lieu.position if lieu else humain.position + Vector2(0, 3)
 		monde.traces.ajouter(r["trace"], pt.x, 0.0, pt.y)
 	if r.has("evenement"):

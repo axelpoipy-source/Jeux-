@@ -1257,7 +1257,7 @@ func basculer(nom: String) -> void:
 ## Touche « retour » d'Android (project.godot : quit_on_go_back=false) : elle ferme la fenêtre ouverte,
 ## sinon ouvre les Réglages (tuile Quitter) au lieu de couper la partie d'un coup, comme Échap sur PC.
 func _notification(what: int) -> void:
-	if what != NOTIFICATION_WM_GO_BACK_REQUEST or partie == null:
+	if what != NOTIFICATION_WM_GO_BACK_REQUEST or partie == null or not visible:
 		return
 	if _anneau != null:
 		fermer_taches()
@@ -2082,7 +2082,8 @@ func _remplir_carte(boite: Control) -> void:
 	var a := _atlas()
 	if a == null:
 		return
-	_titre(boite, "Carte")
+	var dessous: bool = partie.humain != null and partie.monde.sous_terre(partie.humain.position)
+	_titre(boite, str(Donnees.grottes.get("carte", {}).get("titre", "Carte")) if dessous else "Carte")
 	var ecran := _taille_ecran()
 	var vue: Control = preload("res://scripts/vue_atlas.gd").new()
 	vue.custom_minimum_size = Vector2(clampf(ecran.x - 80, 220, 440), clampf(ecran.y - 130, 110, 230)).floor()
@@ -3293,5 +3294,7 @@ func _remplir_defaite(boite: Control, cause) -> void:
 			maitrisees += 1
 	_ligne(boite, "Le dernier membre de la tribu est mort de manque de %s." % cause, "ciel_3", 220)
 	_ligne(boite, "Survie : %d min %02d s · Savoirs maîtrisés : %d" % [int(Etat.temps_jeu) / 60, int(Etat.temps_jeu) % 60, maitrisees], "ciel_4", 220)
-	_bouton(boite, "Nouvelle tentative", func(): fermer_panneau(); partie.nouvelle_tentative(false))
-	_bouton(boite, "Rejouer le même monde", func(): fermer_panneau(); partie.nouvelle_tentative(true))
+	# renoncer à l'écran de création ramène ici
+	var retour := func(): afficher_defaite(str(cause))
+	_bouton(boite, "Nouvelle tentative", func(): fermer_panneau(); partie.nouvelle_tentative(false, retour))
+	_bouton(boite, "Rejouer le même monde", func(): fermer_panneau(); partie.nouvelle_tentative(true, retour))

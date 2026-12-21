@@ -1,0 +1,85 @@
+{
+  "note": "Personnalisation du personnage au début d'une partie (demande d'Axel, 21/12). « silhouettes » : variante de data/population.json, et les choix qui rendent son dessin d'origine. « rangees » : une ligne de pastilles par trait. « teintes » : du plus sombre au plus clair, noms des palettes (data/palettes) ; « pastille » : les trois teintes du galet à toucher (ombre, corps, éclat) ; « origine » : garde les couleurs du dessin. « sources » : couleurs du dessin que chaque trait remplace, du plus sombre au plus clair (les cheveux ont leurs propres teintes, posées par outils/pixellab/cles_apparence.py : palette « apparence »). Ajouter une teinte = ajouter une ligne ici, sans code.",
+  "titre": "Qui es-tu ?",
+  "commencer": "Commencer",
+  "nom_max": 12,
+  "silhouettes": [
+    {"id": "chasseur", "nom": "Chasseur", "variante": 0, "defaut": {"peau": "halee", "cheveux": "chatain", "vetement": "cuir"}, "cheveux_origine": "chatain"},
+    {"id": "femme", "nom": "Femme", "variante": 2, "defaut": {"peau": "halee", "cheveux": "brun", "vetement": "cuir"}, "cheveux_origine": "brun"},
+    {"id": "homme", "nom": "Homme", "variante": 1, "defaut": {"peau": "halee", "cheveux": "noir", "vetement": "cuir"}, "cheveux_origine": "noir"}
+  ],
+  "rangees": [
+    {
+      "trait": "peau",
+      "nom": "Peau",
+      "icone": "ui/creation/peau.png",
+      "pastille": [3, 4, 5],
+      "choix": [
+        {"id": "claire", "nom": "Claire", "teintes": ["783434", "93483c", "a87656", "c99a77", "ccb28e", "e8d8c0"]},
+        {"id": "halee", "nom": "Hâlée", "origine": true, "teintes": ["682a2c", "783434", "853f39", "93483c", "de9467", "eaa977"]},
+        {"id": "doree", "nom": "Dorée", "teintes": ["5e3a2c", "7a4b2f", "85563f", "9c6740", "bd8c5e", "e2c993"]},
+        {"id": "brune", "nom": "Brune", "teintes": ["3d2620", "562f21", "633b22", "7a4b2f", "a87656", "bd8c5e"]},
+        {"id": "foncee", "nom": "Foncée", "teintes": ["291c25", "3d1b1f", "3d2620", "562f21", "85563f", "9c6740"]},
+        {"id": "ebene", "nom": "Ébène", "teintes": ["1e1514", "261918", "33231b", "3d2620", "5e3a2c", "7a4b2f"]}
+      ]
+    },
+    {
+      "trait": "cheveux",
+      "nom": "Cheveux",
+      "icone": "ui/creation/cheveux.png",
+      "pastille": [2, 4, 5],
+      "choix": [
+        {"id": "noir", "nom": "Noirs", "teintes": ["060406", "1b1a24", "2e2c2d", "393738", "4a4644", "56534f"]},
+        {"id": "brun", "nom": "Bruns", "teintes": ["100503", "210c10", "3d1b1f", "4c2b27", "5e3a2c", "7a4b2f"]},
+        {"id": "chatain", "nom": "Châtains", "teintes": ["1e1514", "31212b", "4c2b27", "633b22", "80542d", "9c6740"]},
+        {"id": "roux", "nom": "Roux", "teintes": ["210c10", "3d1b1f", "682a2c", "853f39", "93483c", "a87656"]},
+        {"id": "blond", "nom": "Blonds", "teintes": ["32261e", "5a442a", "8d6b44", "9c7a4e", "c8a468", "e2c993"]},
+        {"id": "gris", "nom": "Gris", "teintes": ["1b1a24", "393738", "56534f", "6c6660", "928a80", "b8afa2"]},
+        {"id": "blanc", "nom": "Blancs", "teintes": ["2e2c2d", "6c6660", "928a80", "b8afa2", "dbdcd2", "fdfffe"]}
+      ]
+    },
+    {
+      "trait": "vetement",
+      "nom": "Vêtement",
+      "icone": "ui/ressources/peau.png",
+      "pastille": [2, 3, 5],
+      "choix": [
+        {"id": "cuir", "nom": "Cuir brut", "origine": true, "teintes": ["31212b", "4c2b27", "633b22", "80542d", "9c6740", "bd8c5e", "c8a468"]},
+        {"id": "fume", "nom": "Cuir fumé", "teintes": ["1b1a24", "261918", "32261e", "3c3227", "4c3e2a", "5a442a", "6e5636"]},
+        {"id": "ocre_rouge", "nom": "Frotté d'ocre rouge", "teintes": ["210c10", "3d1b1f", "5e1820", "682a2c", "783434", "853f39", "93483c"]},
+        {"id": "ocre_jaune", "nom": "Frotté d'ocre jaune", "teintes": ["32261e", "513b25", "6e5636", "8d6b44", "9c7a4e", "c8a468", "e2c993"]},
+        {"id": "gris", "nom": "Fourrure grise", "teintes": ["1b1a24", "393738", "4a4644", "56534f", "6c6660", "928a80", "b8afa2"]},
+        {"id": "blanchi", "nom": "Peau blanchie", "teintes": ["3c3227", "624746", "7e6860", "8f7a6c", "b59c80", "d4c19d", "e2dabf"]}
+      ]
+    }
+  ],
+  "sources": {
+    "peau": [["682a2c"], ["783434"], ["853f39"], ["93483c"], ["de9467"], ["eaa977"]],
+    "cheveux": [
+      ["060406", "100503"],
+      ["1a202f", "1b1a24", "1e1514", "210c10", "251c19", "261918", "291c25"],
+      ["2e2b3a", "2c2c3f", "2e2c2d", "31212b", "393738", "3c282f", "3d1b1f"],
+      ["413f40", "452e30", "4c2b27", "503432", "562f21", "682a2c"],
+      ["4a4644", "4b4847", "53504e", "5e3a2c", "633b22", "6b4326", "853f39"],
+      ["56534f", "6b6866", "7a4b2f", "80542d", "93483c", "9c6740"]
+    ],
+    "vetement": [
+      ["261918", "31212b", "3c282f"],
+      ["3d1b1f", "452e30", "4a3628", "4c2b27", "503432", "562f21", "553423"],
+      ["5a442a", "5e3a2c", "633b22", "6b4326"],
+      ["7a4b2f", "80542d", "6e5636"],
+      ["8d6b44", "9c6740"],
+      ["a87656", "bd8c5e", "bda06a"],
+      ["c8a468"]
+    ]
+  },
+  "chargement": {
+    "duree_min_s": 2.5,
+    "etapes": {
+      "monde": "La terre se dessine…",
+      "eau": "Les rivières cherchent la mer…",
+      "vie": "Les forêts poussent, les bêtes s'éveillent…",
+      "depart": "Le jour se lève sur toi."
+    }
+  }
+}

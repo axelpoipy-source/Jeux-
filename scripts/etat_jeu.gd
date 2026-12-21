@@ -58,7 +58,8 @@ var joueurs: Dictionary = {}          # identité d'un joueur invité -> id du m
 var proteges: Dictionary = {}         # membres dirigés par un invité : ils ne peuvent pas encore boire ni manger, leurs besoins attendent
 
 
-func nouvelle_partie(g: int) -> void:
+## personne : le personnage composé par le joueur (scripts/apparence.gd), vide pour celui d'origine.
+func nouvelle_partie(g: int, personne: Dictionary = {}) -> void:
 	graine = g
 	temps_jeu = 0.0
 	inventaire.clear()
@@ -86,6 +87,8 @@ func nouvelle_partie(g: int) -> void:
 	# le fondateur est le héros : la seule feuille qui a tous les gestes (data/population.json)
 	if _pop().has("variante_fondateur"):
 		membres[0]["variante"] = int(_pop()["variante_fondateur"])
+	if not personne.is_empty():
+		Apparence.donner(membres[0], personne)
 	inventaire_change.emit()
 	besoins_change.emit()
 
@@ -295,8 +298,10 @@ func _acceleration_climat(m: Dictionary, besoin: String) -> float:
 ## météo), moins ce que retire l'abri le plus proche (feu, grotte, hutte, source chaude).
 ## Chaleur et froid s'annulent. Partagé par la vue de côté et la carte.
 func climat_compose(biome: String, abri: Dictionary = {}) -> Dictionary:
-	var c: Dictionary = Donnees.biomes.get("biomes", {}).get(biome, {}).get("climat", {}).duplicate()
-	var s: Dictionary = saison().get("climat", {})
+	var bd: Dictionary = Donnees.biomes.get("biomes", {}).get(biome, {})
+	var c: Dictionary = bd.get("climat", {}).duplicate()
+	# sous terre (« climat_constant »), ni saison ni pluie : la même fraîcheur toute l'année
+	var s: Dictionary = saison().get("climat", {}) if not bd.get("climat_constant", false) else {}
 	for type in s:
 		c[type] = int(c.get(type, 0)) + int(s[type])
 	var m := meteo(biome)
@@ -773,6 +778,7 @@ func decouvrir_recette(id: String) -> void:
 const FICHIER_REGLAGES := "user://reglages.json"
 var volumes: Dictionary = {}
 var options: Dictionary = {}        # interrupteurs du joueur (« guide »…), gardés avec les volumes
+var personnage: Dictionary = {}     # dernier personnage composé, reproposé à la partie suivante
 var son_coupe := false        # bouton « Couper le son » du panneau Réglages (gardé d'une partie à l'autre)
 var onglet_cache := false     # navigateur : l'onglet du jeu est caché (Sons s'en charge)
 var _reglages_lus := false
@@ -787,6 +793,7 @@ func _lire_reglages() -> void:
 		if d is Dictionary:
 			volumes = d.get("volumes", {})
 			options = d.get("options", {})
+			personnage = d.get("personnage", {})
 			son_coupe = bool(d.get("son_coupe", false))
 
 
@@ -810,7 +817,7 @@ func regler_volume(id: String, valeur: float) -> void:
 func _sauver_reglages() -> void:
 	var f := FileAccess.open(FICHIER_REGLAGES, FileAccess.WRITE)
 	if f:
-		f.store_string(JSON.stringify({"volumes": volumes, "options": options, "son_coupe": son_coupe}))
+		f.store_string(JSON.stringify({"volumes": volumes, "options": options, "personnage": personnage, "son_coupe": son_coupe}))
 
 
 ## Interrupteur du joueur (data/reglages.json « options » : id, défaut), gardé d'une partie à l'autre.
@@ -827,6 +834,18 @@ func option(id: String) -> bool:
 func regler_option(id: String, valeur: bool) -> void:
 	_lire_reglages()
 	options[id] = valeur
+	_sauver_reglages()
+
+
+## Le dernier personnage composé par le joueur (vide : jamais fait).
+func dernier_personnage() -> Dictionary:
+	_lire_reglages()
+	return personnage
+
+
+func garder_personnage(p: Dictionary) -> void:
+	_lire_reglages()
+	personnage = p.duplicate()
 	_sauver_reglages()
 
 
