@@ -73,7 +73,7 @@ func _jouer() -> void:
 	bloc.agir(id_h)
 	verifier(E.quantite("pierre") >= 1, "un coup de percuteur détache de la pierre (%d)" % E.quantite("pierre"))
 	verifier(E.quantite("ocre") == 0 and E.quantite("gravats_ocre") == 0, "veine pauvre perdue avec le percuteur")
-	verifier(T.etat("broyage_ocre") == "eclairee", "la veine perdue éclaire le broyage de l'ocre")
+	verifier(T.idee("broyage_ocre"), "la veine perdue éclaire le broyage de l'ocre")
 	verifier(bloc.sprite.animation == "ocre_pauvre" and bloc.sprite.frame == 1, "la roche montre sa veine et s'entame (%s, %d)" % [bloc.sprite.animation, bloc.sprite.frame])
 
 	# procédé connu : la même veine donne des gravats à laver

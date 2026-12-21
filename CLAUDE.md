@@ -8,7 +8,7 @@ Contexte et conventions pour Claude Code. À lire en entier avant toute modifica
 - Moteur : Godot 4. Cibles : PC (Steam, itch.io), Android (Play Store), export navigateur pour les démos. Objectif : un jeu commercialisable.
 - Contrôles : tout se joue au pointeur (toucher ou souris : toucher un objet y envoie le personnage et déclenche l'action), le clavier est un raccourci sur PC. L'interface reste lisible sur un téléphone en paysage.
 - Temps réel avec pause. Survie exigeante : la colonie peut être anéantie, défaite façon roguelite (repartir de zéro).
-- Différenciateur : l'arbre de technologie est masqué. Quatre états par technologie : cachée, éclairée, en apprentissage, maîtrisée. La maîtrise passe par des objectifs concrets d'apprentissage (produire un lot, réussir un essai, construire un prototype) et ouvre une fiche de savoir expliquant la science réelle derrière la découverte.
+- Différenciateur : l'arbre de technologie est masqué. On gagne des points de savoir en découvrant (première fois qu'un évènement survient, recette trouvée, nouveau venu) et on les dépense sur le « ? » qui suit un savoir maîtrisé (décision d'Axel du 21/12 : plus de coût en ressources, d'objectifs bloquants ni de temps d'apprentissage). Trois états : cachée, éclairée (« ? »), maîtrisée. Un passage d'âge attend en plus son matériau trouvé. La maîtrise ouvre une fiche de savoir expliquant la science réelle derrière la découverte.
 - Population : départ à un seul humain, tribu formée par rencontres en exploration puis naissances. Besoins : eau potable, alimentation variée, santé, puis confort, bonheur, sécurité, intelligence générale.
 - Nomadisme en trois niveaux (itinérant, semi-nomade, sédentaire), débloqué par technologies ; la poterie est le pivot de la sédentarisation.
 - Passage d'âge en pont de trois étapes : technologie clé de l'âge courant (ex. poterie) → matériau trouvé en exploration (ex. filon de cuivre) → technologie d'entrée de l'âge suivant maîtrisée (ex. bronze).
@@ -53,7 +53,7 @@ tests/           # scripts de validation du seed et des données
 - L'arbre technologique, les objets interactifs, les segments de fonds, les points d'ancrage, les événements et les fiches de savoir sont décrits dans `data/` en JSON. Ajouter du contenu ne doit jamais demander de modifier du code.
 - Un objet interactif déclare : identifiant, sprite, plan, action (ramasser, cueillir, abattre, chasser, explorer), ressource produite, temps d'usage, épuisement et repousse éventuelle, animations.
 - Un segment de fonds déclare : biome, couche de parallaxe, largeur (480 px, 15 tuiles de 32 px), variantes de bords gauche et droit compatibles, biomes voisins autorisés, points d'ancrage (positions où poser des éléments préfabriqués).
-- Une technologie déclare : identifiant, branche, âge, prérequis, déclencheur d'éclairement, coût et durée d'apprentissage, objectifs concrets, effets, fiche de savoir.
+- Une technologie déclare : identifiant, branche, âge, un seul prérequis, déclencheur d'idée (`eclairee_par`), prix en points éventuel (sinon selon l'époque, `branches.json` « points_savoir »), matériau à trouver pour un passage d'âge (`decouverte_requise`), premiers essais (`apprentissage.objectifs`), effets, fiche de savoir.
 
 ## 5. Règles de monde et de génération
 

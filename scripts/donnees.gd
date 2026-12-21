@@ -19,6 +19,7 @@ var technologies: Array = []          # ordre de déclaration
 var technologies_par_id: Dictionary = {}
 var branches: Dictionary = {}
 var ages: Array = []                   # âges du jeu, dans l'ordre (onglets de l'arbre)          # branches de l'arbre des savoirs (data/technologies/branches.json)
+var points_savoir: Dictionary = {}     # règles des points de savoir (branches.json « points_savoir »)
 var epoques: Dictionary = {}           # époques de l'arbre (branches.json « epoques ») : on ne brûle pas les étapes
 var segments: Array = []
 var segments_par_id: Dictionary = {}
@@ -106,8 +107,10 @@ func charger() -> void:
 	branches.clear()
 	ages.clear()
 	epoques.clear()
+	points_savoir.clear()
 	for d in _lire_dossier("technologies"):
 		branches.merge(d.get("branches", {}))
+		points_savoir.merge(d.get("points_savoir", {}))
 		epoques.merge(d.get("epoques", {}))
 		ages.append_array(d.get("ages", []))
 		for t in d.get("technologies", []):

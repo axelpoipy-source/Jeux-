@@ -35,7 +35,7 @@ func _initialize() -> void:
 	E.climat_membres[id] = {"chaleur": 2}
 	var chaud := baisse("eau", 5.0)
 	verifier(chaud > normale * 1.5, "au désert, l'eau baisse plus vite (%.1f contre %.1f)" % [chaud, normale])
-	verifier(T.etat("vetements_legers") == "eclairee", "la chaleur éclaire la recherche des vêtements légers")
+	verifier(T.idee("vetements_legers"), "la chaleur éclaire la recherche des vêtements légers")
 	verifier(E.vetement_porte(E.membres[0]) == "", "sans vêtement, on porte le pagne")
 	E.ajouter({"vetement_leger": 1})
 	verifier(E.vetement_porte(E.membres[0]) == "vetement_leger", "le vêtement léger se voit sur le membre")
@@ -46,7 +46,7 @@ func _initialize() -> void:
 	E.climat_membres[id] = {}
 	var n1 := baisse("nourriture", 5.0)
 	verifier(n0 > n1, "en altitude, le froid creuse la faim")
-	verifier(T.etat("cape_fourrure") == "eclairee", "le froid éclaire la cape de fourrure")
+	verifier(T.idee("cape_fourrure"), "le froid éclaire la cape de fourrure")
 	# la cape (froid 1) ne suffit pas au grand froid ; la fourrure cousue (froid 2), si
 	E.ajouter({"cape_fourrure": 1})
 	E.climat_membres[id] = {"froid": 2}

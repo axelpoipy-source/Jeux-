@@ -490,6 +490,9 @@
     },
     {
       "id": "fonte_cuivre",
+      "decouverte_requise": true,
+      "a_trouver": "Trouve d'abord : pierre verte (malachite) dans un flanc de montagne",
+      "a_trouver_ressource": "malachite",
       "nom": "Fonte du cuivre",
       "age": "prehistoire",
       "branche": "feu",

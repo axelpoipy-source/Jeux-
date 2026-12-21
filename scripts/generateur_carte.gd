@@ -510,6 +510,8 @@ func morceau_elu(g: Dictionary, cx: int, cy: int) -> bool:
 	var ty := floori(float(cy) / n_t)
 	if g.has("sur_riviere"):
 		return _morceau_de_riviere(g, tx, ty) == Vector2i(cx, cy)
+	if g.get("chercher_biome", false):
+		return _morceau_de_biome(g, tx, ty) == Vector2i(cx, cy)
 	var choisi := posmod(hash([graine, g["id"], tx, ty]), n_t * n_t)
 	if choisi != posmod(cx, n_t) + n_t * posmod(cy, n_t):
 		return false
@@ -522,6 +524,56 @@ func morceau_elu(g: Dictionary, cx: int, cy: int) -> bool:
 
 
 var _rivieres_elues: Dictionary = {}   # [groupe, territoire] -> morceau élu (ou NUL)
+var _biomes_elus: Dictionary = {}      # [groupe, territoire] -> morceau élu (ou NUL)
+
+
+## Morceau élu pour une rencontre « chercher_biome » (filons des passages d'âge, 21/12 : un filon
+## tiré au hasard tombait souvent hors des collines et n'était pas posé, la pierre verte restait
+## introuvable) : le premier morceau, dans un ordre tiré de la graine, assez loin du départ et dont
+## une bonne part de la terre est d'un biome permis. NUL si le territoire n'en a pas (ou si « chance »
+## l'écarte). Gardé : on ne sonde qu'une fois par territoire.
+func _morceau_de_biome(g: Dictionary, tx: int, ty: int) -> Vector2i:
+	var cle := [g["id"], tx, ty]
+	if _biomes_elus.has(cle):
+		return _biomes_elus[cle]
+	var elu := NUL
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash([graine, g["id"], "chance", tx, ty])
+	if rng.randf() < float(g.get("chance", 1.0)):
+		var n_t := maxi(1, int(g.get("territoire_morceaux", 8)))
+		var dmin := int(g.get("distance_depart_min_morceaux", 0))
+		var ordre: Array = []
+		for q in n_t * n_t:
+			ordre.append(q)
+		rng.seed = hash([graine, g["id"], "biomes", tx, ty])
+		for q in range(ordre.size() - 1, 0, -1):
+			var r := rng.randi_range(0, q)
+			var t = ordre[q]
+			ordre[q] = ordre[r]
+			ordre[r] = t
+		var permis: Array = g.get("biomes", [])
+		var n := n_morceau
+		for q in ordre:
+			var cx: int = tx * n_t + q % n_t
+			var cy: int = ty * n_t + q / n_t
+			if absi(cx) < dmin and absi(cy) < dmin:
+				continue
+			# sondage grossier : au moins un tiers de la terre du morceau dans un biome permis
+			var bons := 0
+			var total := 0
+			for dj in range(3, n - 10, 4):
+				for di in range(3, n - 3, 4):
+					var sb := sommet_brut(cx * n + di, cy * n + dj)
+					if sb[2] != "":
+						continue
+					total += 1
+					if sb[1] in permis:
+						bons += 1
+			if total > 0 and bons * 3 >= total:
+				elu = Vector2i(cx, cy)
+				break
+	_biomes_elus[cle] = elu
+	return elu
 const NUL := Vector2i(1 << 30, 1 << 30)
 
 
