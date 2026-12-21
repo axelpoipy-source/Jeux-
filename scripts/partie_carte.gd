@@ -12,6 +12,7 @@ var _ambiance: CanvasModulate
 var joystick: Control = null          # manette virtuelle des écrans tactiles
 var _cam := Vector2(NAN, NAN)
 var _cam_vit := Vector2.ZERO
+var ensemble: Node = null             # jouer à plusieurs (scripts/ensemble.gd)
 var camp: Node = null                 # le campement (scripts/camp.gd)
 var placement: Dictionary = {}        # bâtiment en cours de placement : {"recette", "pos", "fantome", "ok"}
 
@@ -25,6 +26,9 @@ func _ready() -> void:
 	camp = ScriptCamp.new()
 	camp.partie = self
 	add_child(camp)
+	ensemble = preload("res://scripts/ensemble.gd").new()
+	ensemble.partie = self
+	add_child(ensemble)
 	super._ready()
 	var couche := CanvasLayer.new()
 	couche.layer = 5
@@ -35,6 +39,8 @@ func _ready() -> void:
 
 
 func _construire(graine: int) -> void:
+	if ensemble.etat in ["ouverture", "hote"]:
+		ensemble.arreter()        # l'hôte change de monde : ses invités rentrent chez eux
 	if monde:
 		monde.queue_free()
 		await monde.tree_exited
@@ -192,7 +198,7 @@ func _creer_humain(id: int, pos) -> Node2D:
 
 
 func selectionner(h: Node2D) -> void:
-	if h == null:
+	if h == null or h.distant:
 		return
 	if humain and is_instance_valid(humain) and humain != h:
 		humain.selectionne = false
@@ -232,8 +238,10 @@ func _sur_deces(id: int, _cause: String) -> void:
 	if h == humain:
 		humain = null
 		monde.heros = null
-		if not humains.is_empty():
-			selectionner(humains.values()[0])
+		for autre in humains.values():
+			if not autre.distant:
+				selectionner(autre)
+				break
 	signaler_tribu()
 
 
@@ -359,7 +367,7 @@ func objet_a_portee(h: Node2D) -> Node:
 
 
 func agir_le_plus_proche() -> void:
-	if humain == null or humain.occupe():
+	if humain == null or humain.occupe() or refuse_a_l_invite():
 		return
 	var o = monde.objet_proche(humain.position, humain.portee, _besoins_de(humain))
 	if o:
@@ -369,7 +377,7 @@ func agir_le_plus_proche() -> void:
 ## Touche d'action (ou bouton main) maintenue : dès que le meneur a fini son geste, il va au prochain
 ## objet à ramasser autour de lui (data/controles.json, « ramassage_continu »), jusqu'au relâché.
 func ramasser_autour() -> void:
-	if humain == null or monde == null or humain.occupe() or humain.cible_objet != null:
+	if Etat.invite or humain == null or monde == null or humain.occupe() or humain.cible_objet != null:
 		return
 	# le joueur dirige lui-même (ZQSD, manette à l'écran) : il garde la main
 	if InputMap.has_action("haut") and Input.get_vector("gauche", "droite", "haut", "bas") != Vector2.ZERO:
@@ -387,7 +395,23 @@ func _besoins_de(h: Node2D) -> Dictionary:
 	return Etat.membre(h.membre_id).get("besoins", {}) if h else {}
 
 
+func positions() -> Dictionary:
+	var pos := {}
+	for id in humains:
+		pos[str(id)] = [humains[id].position.x, humains[id].position.y]
+	return pos
+
+
+## Chez l'hôte, un invité marche et explore seulement (étape 1 du jeu à plusieurs) : dit pourquoi.
+func refuse_a_l_invite() -> bool:
+	if Etat.invite:
+		Etat.dire(ensemble.message("invite_ne_peut"))
+	return Etat.invite
+
+
 func agir_sur(o: Node, h: Node2D = null) -> void:
+	if refuse_a_l_invite():
+		return
 	if h == null:
 		h = humain
 	if h == null or not is_instance_valid(o) or not o.est_interactif():
@@ -409,13 +433,17 @@ func agir_sur(o: Node, h: Node2D = null) -> void:
 
 
 func toucher_monde(point: Vector2) -> bool:
+	if Etat.invite:
+		if monde.objet_sous(point) != null:
+			refuse_a_l_invite()
+		return false
 	if not placement.is_empty():
 		deplacer_placement(point)
 		return false
 	# toucher un autre membre de la tribu : le cercle de ses tâches
 	for id in humains:
 		var v: Node2D = humains[id]
-		if v != humain and is_instance_valid(v) and v.rect_clic().has_point(point):
+		if v != humain and is_instance_valid(v) and not v.distant and v.rect_clic().has_point(point):
 			hud.ouvrir_taches(v)
 			return false
 	if humain == null or humain.occupe():
@@ -591,13 +619,10 @@ func _terminer_recette(r: Dictionary) -> void:
 # ------------------------------------------------------------------ sauvegarde
 func sauvegarder() -> void:
 	_depuis_sauvegarde = 0.0
-	if not Etat.vivant or monde == null or humain == null:
+	if Etat.invite or not Etat.vivant or monde == null or humain == null:
 		return
-	var pos := {}
-	for id in humains:
-		pos[str(id)] = [humains[id].position.x, humains[id].position.y]
 	var c := {"etat": Etat.vers_dict(), "technologies": Technologies.vers_dict(),
-		"monde": monde.vers_dict(), "positions": pos, "selection": humain.membre_id}
+		"monde": monde.vers_dict(), "positions": positions(), "selection": humain.membre_id}
 	if Etat.ecrire_sauvegarde(c):
 		Etat.dire("Partie sauvegardée.")
 

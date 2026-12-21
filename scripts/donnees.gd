@@ -59,6 +59,7 @@ var atlas: Dictionary = {}          # data/carte/atlas.json : carte du monde qui
 var effets: Dictionary = {}        # data/effets.json : effets visuels des actions (particules)
 var flammes: Dictionary = {}       # data/flammes.json : flammes animées de ce qui brûle, arbre en feu
 var alimentation: Dictionary = {}   # data/alimentation.json : familles d'aliments, repas variés
+var ensemble: Dictionary = {}       # data/ensemble.json : jouer à plusieurs (liaison, couleurs, messages)
 var pistes: Dictionary = {}         # data/pistes.json : quoi chercher et où (lieux, verbes, compléments)
 var erreurs: Array = []
 
@@ -157,6 +158,7 @@ func charger() -> void:
 	effets = _lire(RACINE + "effets.json")
 	flammes = _lire(RACINE + "flammes.json")
 	pistes = _lire(RACINE + "pistes.json")
+	ensemble = _lire(RACINE + "ensemble.json")
 	var c := _lire(RACINE + "controles.json")
 	camera = c.get("camera", {})
 	toucher = c.get("toucher", {})

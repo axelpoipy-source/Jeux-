@@ -998,6 +998,62 @@ func noter_etat(o: Node) -> void:
 		etats[o.cle] = o.vers_dict()
 
 
+# ------------------------------------------------------------------ jouer à plusieurs
+## Ce que la tribu a changé au monde (constructions, objets disparus ou épuisés), pour les invités.
+## « signature » ne bouge que si quelque chose a vraiment changé (pas les délais de repousse).
+func changements() -> Dictionary:
+	var p := []
+	var s := []
+	for o in places:
+		if is_instance_valid(o):
+			p.append({"id": o.def["id"], "x": o.position.x, "y": o.position.y, "etat": o.vers_dict()})
+			s.append([o.def["id"], o.position, o.epuise, o.chantier])
+	var ep := {}
+	for c in etats:
+		if etats[c].get("epuise", false):
+			ep[c] = etats[c]
+	var pts := []
+	for pt in ponts:
+		pts.append([pt[0], pt[1]])
+	return {"places": p, "retires": retires.keys(), "epuises": ep, "ponts": pts,
+		"signature": [s, retires.size(), ep.keys(), pts]}
+
+
+func appliquer_changements(d: Dictionary) -> void:
+	var restants := places.duplicate()
+	for e in d.get("places", []):
+		var ici := Vector2(e["x"], e["y"])
+		var trouve: Node = null
+		for o in restants:
+			if is_instance_valid(o) and o.def["id"] == e["id"] and o.position.distance_to(ici) < 1.0:
+				trouve = o
+				break
+		if trouve == null:
+			trouve = placer_objet(e["id"], ici)
+			trouve.depuis_dict(e["etat"])
+		else:
+			restants.erase(trouve)
+			if trouve.epuise != bool(e["etat"].get("epuise", false)) or trouve.chantier != e["etat"].get("chantier", {}):
+				trouve.depuis_dict(e["etat"])
+	for o in restants:
+		if is_instance_valid(o):
+			retirer_objet(o)
+	for c in d.get("retires", []):
+		retires[c] = true
+	var ep: Dictionary = d.get("epuises", {})
+	etats.merge(ep, true)
+	for m in morceaux.values():
+		for o in m["noeuds"].duplicate():
+			if not (o is ObjetCarte) or not is_instance_valid(o) or o.cle == "":
+				continue
+			if retires.has(o.cle):
+				retirer_objet(o)
+			elif ep.has(o.cle) and not o.epuise:
+				o.depuis_dict(ep[o.cle])
+	for i in range(ponts.size(), d.get("ponts", []).size()):
+		poser_pont(d["ponts"][i][0], d["ponts"][i][1])
+
+
 # ------------------------------------------------------------------ assises des bâtiments
 ## Demande d'Axel (18/12) : les bâtiments s'intègrent à ce qui les entoure. Sous chaque bâtiment
 ## (data/carte/generation.json « assises »), une plaque de sol tassé dans les teintes du terrain de

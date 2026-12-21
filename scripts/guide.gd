@@ -293,7 +293,7 @@ func _process(delta: float) -> void:
 	_t += delta
 	if hud and "partie" in hud:
 		partie = hud.partie
-	var jeu := partie != null and partie.humain != null and is_instance_valid(partie.humain) and Etat.en_cours and Etat.vivant
+	var jeu := not Etat.invite and partie != null and partie.humain != null and is_instance_valid(partie.humain) and Etat.en_cours and Etat.vivant
 	if not jeu or not actif():
 		_carte.visible = false
 		_fleche.visible = false

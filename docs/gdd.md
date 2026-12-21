@@ -359,3 +359,12 @@ La carte est générée par morceaux de 24 × 24 cases autour du personnage, dan
 - Glisser du doigt ou de la souris la parcourt ; molette, galets − / + ou touches + / − zooment ; le galet du milieu revient sur le personnage ; les flèches et ZQSD la font défiler.
 - Tout est dans `data/carte/atlas.json` (rayon de vue, frange, couleurs et motifs par terrain, lieux, places, zooms) ; la carte vue est gardée dans la sauvegarde (bits par morceau).
 - Les autres systèmes posent leurs repères sans toucher à la carte : `atlas.marquer(cle, icone, position)` / `atlas.oublier(cle)` (villages, routes et marchands du monde vivant à venir).
+
+## Jouer à plusieurs (21/12, demande d'Axel ; étape 1 en place)
+
+- 2 à 4 joueurs dans le même monde et la même tribu, par un lien web, sur PC et téléphone. L'hôte ouvre « Jouer ensemble » dans les Réglages, touche « Inviter » et envoie le lien ; ouvrir le lien fait entrer dans sa partie.
+- L'hôte fait vivre la partie et la sauvegarde. L'invité arrive comme nouveau membre de la tribu ; s'il revient, il retrouve son personnage. Quand il part, son personnage redevient un villageois.
+- La sauvegarde de l'invité n'est jamais touchée : il retrouve son monde en quittant.
+- À plusieurs, une fenêtre ouverte n'arrête plus le temps. La pause et la vitesse sont celles de l'hôte, pour tous.
+- Étape 1 : se voir, marcher et explorer. L'invité n'agit pas encore, et ses besoins attendent. Étapes suivantes : agir ensemble, vivre ensemble (fabriquer, bâtir, savoirs), rendre solide (mort, retour, joueurs éloignés), puis versions installées sans Internet.
+- Réglages et messages : `data/ensemble.json`. Code : `scripts/ensemble.gd` (partie), `scripts/liaison.gd` (transport).

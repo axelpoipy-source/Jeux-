@@ -51,6 +51,10 @@ var equipement: Dictionary = {}
 signal equipement_change
 # guide du début de partie (scripts/guide.gd) : {"etape": n, "rappels": [id vus], "fini": bool}
 var guide: Dictionary = {}
+# jouer à plusieurs (scripts/ensemble.gd)
+var invite := false                   # le monde affiché est celui de l'hôte : rien ne se décide ni ne se sauve ici
+var joueurs: Dictionary = {}          # identité d'un joueur invité -> id du membre qu'il dirige
+var proteges: Dictionary = {}         # membres dirigés par un invité : ils ne peuvent pas encore boire ni manger, leurs besoins attendent
 
 
 func nouvelle_partie(g: int) -> void:
@@ -73,6 +77,8 @@ func nouvelle_partie(g: int) -> void:
 	evenements_vus.clear()
 	equipement.clear()
 	guide = {}
+	joueurs.clear()
+	proteges.clear()
 	vivant = true
 	en_cours = true
 	ajouter_membre(-1)
@@ -150,6 +156,8 @@ func _process(delta: float) -> void:
 	if not en_cours or not vivant:
 		return
 	temps_jeu += delta
+	if invite:
+		return
 	_intuition_attente -= delta
 	if _intuition_attente <= 0.0:
 		_intuition_attente = 1.0
@@ -164,6 +172,8 @@ func _process(delta: float) -> void:
 		besoins_change.emit()
 		return
 	for m in membres.duplicate():
+		if proteges.has(m["id"]):
+			continue
 		if _usure(m, delta) or _degats_climat(m, delta):
 			continue
 		_rechauffer(m, delta)
@@ -598,8 +608,11 @@ func _bilan_journalier() -> void:
 	dernier_bilan = {"jour": jour, "besoin": besoin, "mange": mange, "eau": eau_ok, "etat": etat_tribu,
 		"sans_toit": sans_toit, "sortes": sortes.size(), "bonus_varie": bonus_varie}
 	if etat_tribu <= 0.0 and not membres.is_empty():
-		var faible: Dictionary = membres[0]
-		for m in membres:
+		var exposes := membres.filter(func(x): return not proteges.has(x["id"]))
+		if exposes.is_empty():
+			exposes = membres
+		var faible: Dictionary = exposes[0]
+		for m in exposes:
 			if abs(age(m) - 30.0) > abs(age(faible) - 30.0):
 				faible = m
 		dire(t["message_deces"] % faible["nom"])
@@ -661,7 +674,7 @@ func _naissances(delta: float) -> void:
 ## est gérée en commun, la blessure entame l'état de la tribu.
 func blesser(membre_id: int, degats: float, cause: String) -> void:
 	var m := membre(membre_id)
-	if m.is_empty():
+	if m.is_empty() or invite or proteges.has(membre_id):
 		return
 	signaler("blessure")
 	if gestion_tribu:
@@ -684,6 +697,8 @@ func _mourir(m: Dictionary, cause: String, texte := "") -> void:
 
 
 func signaler(id: String) -> void:
+	if invite:
+		return
 	if id == str(_tribu().get("evenement_camp", "")):
 		fixer_tribu()
 	evenements_vus[id] = true
@@ -1218,7 +1233,7 @@ func vers_dict() -> Dictionary:
 		"membres": membres.duplicate(true), "prochain_id": prochain_id, "attente_naissance": _attente_naissance,
 		"gestion_tribu": gestion_tribu, "etat_tribu": etat_tribu, "jour": jour,
 		"recettes_connues": recettes_connues.keys(), "evenements_vus": evenements_vus.keys(), "equipement": equipement.duplicate(),
-		"guide": guide.duplicate(true), "duree_annee_s": float(_pop()["duree_annee_s"])}
+		"guide": guide.duplicate(true), "joueurs": joueurs.duplicate(), "duree_annee_s": float(_pop()["duree_annee_s"])}
 
 
 func depuis_dict(d: Dictionary) -> void:
@@ -1244,6 +1259,9 @@ func depuis_dict(d: Dictionary) -> void:
 	for id in d.get("evenements_vus", []):
 		evenements_vus[str(id)] = true
 	guide = d.get("guide", {}).duplicate(true)
+	joueurs.clear()
+	for j in d.get("joueurs", {}):
+		joueurs[str(j)] = int(d["joueurs"][j])
 	equipement.clear()
 	for e in d.get("equipement", {}):
 		if quantite(str(d["equipement"][e])) > 0:
@@ -1260,6 +1278,8 @@ func depuis_dict(d: Dictionary) -> void:
 
 
 func ecrire_sauvegarde(contenu: Dictionary) -> bool:
+	if invite:
+		return false
 	contenu["version"] = VERSION_SAUVEGARDE
 	var f := FileAccess.open(FICHIER_SAUVEGARDE, FileAccess.WRITE)
 	if f == null:
@@ -1279,5 +1299,7 @@ func lire_sauvegarde() -> Dictionary:
 
 
 func effacer_sauvegarde() -> void:
+	if invite:
+		return
 	if FileAccess.file_exists(FICHIER_SAUVEGARDE):
 		DirAccess.remove_absolute(FICHIER_SAUVEGARDE)

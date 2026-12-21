@@ -159,7 +159,7 @@ func _sur_evenement(ev: String) -> void:
 
 
 func _process(delta: float) -> void:
-	if not Etat.en_cours or not Etat.vivant:
+	if not Etat.en_cours or not Etat.vivant or Etat.invite:
 		return
 	for id in etats:
 		var e: Dictionary = etats[id]

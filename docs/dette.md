@@ -226,3 +226,12 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 - Une route est une courbe douce tirée de la graine entre deux établissements ; elle ne cherche pas de chemin : une route qui croiserait un lac, la mer ou un grand fleuve n'est pas tracée (les petites rivières se passent à gué). Elle peut passer sous un arbre.
 - Les convois de marchands ne sont pas sauvegardés : leur place sur la route se recalcule depuis l'heure du jeu quand ils réapparaissent hors de vue.
 - La carte qui se dévoile (autre fil) ne montre pas encore les établissements ni les routes.
+
+## Jouer à plusieurs (21/12, étape 1)
+
+- La mise en relation passe par le service public PeerJS (gratuit, partagé, sans garantie) et par des serveurs STUN publics. Pour un jeu vendu, il faudra un service à nous. Sans relais (TURN), deux joueurs sur des réseaux fermés peuvent ne pas réussir à se relier.
+- L'invité ne fait que marcher et explorer. Ses besoins sont figés et il ne peut pas être blessé.
+- Les bêtes, les habitants des villages voisins et la météo locale sont simulés à part chez chacun : deux joueurs peuvent voir un lapin à deux endroits différents. Les constructions, les objets disparus ou épuisés et la tribu viennent de l'hôte, avec deux secondes de retard au plus.
+- L'outil tenu en main par un autre joueur ou un villageois n'est pas dessiné chez l'invité.
+- Un nouvel invité ajoute un membre à la tribu de l'hôte, qui y reste après son départ.
+- Dans un navigateur, un onglet caché ralentit ou s'arrête : la partie s'arrête pour tous si l'hôte change d'application.
