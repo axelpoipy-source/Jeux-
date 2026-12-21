@@ -4,6 +4,7 @@
       "id": "eau",
       "nom": "Eau",
       "icone": "ui/besoin_eau.png",
+      "reservoir": "ui/reservoir/eau",
       "couleur": "eau_2",
       "max": 100,
       "depart": 100,
@@ -17,6 +18,7 @@
       "id": "nourriture",
       "nom": "Nourriture",
       "icone": "ui/besoin_nourriture.png",
+      "reservoir": "ui/reservoir/nourriture",
       "couleur": "vegetation_4",
       "max": 100,
       "depart": 80,
@@ -28,6 +30,7 @@
       "id": "sante",
       "nom": "Santé",
       "icone": "ui/besoin_sante.png",
+      "reservoir": "ui/reservoir/sante",
       "couleur": "fruit_2",
       "max": 100,
       "depart": 100,
@@ -40,6 +43,7 @@
       "id": "sommeil",
       "nom": "Sommeil",
       "icone": "ui/besoin_sommeil.png",
+      "reservoir": "ui/reservoir/sommeil",
       "couleur": "lointain_2",
       "max": 100,
       "depart": 100,
@@ -56,6 +60,13 @@
       "_doc": "Baisse d'environ une journée (360 s) jusqu'au seuil d'alerte. Sous le seuil : evenement_alerte (une fois, éclaire le savoir du lit de feuilles). À zéro : pas de mort directe, mais a_zero retire de la santé chaque seconde ; si la santé tombe à zéro, le membre meurt de cause_a_zero. Dormir (lit de feuilles, litière, couches) remonte le sommeil."
     }
   ],
+  "affichage_tribu": {
+    "_doc": "Une fois la tribu installée au feu, en haut à gauche : réservoirs (ui/reservoir/<nom>_vide.png et _plein.png, outils/assets_hud_discret.py) de l'état de la tribu, des vivres (pleins à jours_pleins jours de nourriture) et de l'eau (pleine si proche).",
+    "etat": "ui/reservoir/tribu",
+    "vivres": "ui/reservoir/vivres",
+    "eau": "ui/reservoir/eau",
+    "jours_pleins": 3
+  },
   "climat": {
     "_doc": "Exposition = niveau du biome (chaleur ou froid) moins la protection du vêtement porté. Chaque niveau non couvert accélère la baisse d'un besoin. degats : au-delà d'un niveau d'exposition (des_niveau), le besoin visé (la santé) baisse de par_s_par_niveau par seconde et par niveau atteint : un grand froid sans protection finit par tuer. rappel_s : délai avant de redire le même message (passer d'une ombre à l'autre ne le répète pas ; les dégâts, eux, se disent à chaque fois).",
     "chaleur": {

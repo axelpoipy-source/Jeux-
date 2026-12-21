@@ -3735,5 +3735,34 @@
     "vitesse_facteur": 1.2,
     "boire_portee_px": 240
   },
-  "variante_fondateur": 0
+  "variante_fondateur": 0,
+  "appellations": [
+    {
+      "_doc": "Titre de la fenêtre « Tribu » (demande d'Axel, 21/12 : un onglet qui évolue). La première ligne dont les conditions sont remplies : savoir maîtrisé, membres_min."
+    },
+    {
+      "savoir": "ecriture",
+      "nom": "Cité"
+    },
+    {
+      "savoir": "maison_torchis",
+      "membres_min": 3,
+      "nom": "Village"
+    },
+    {
+      "membres_min": 6,
+      "nom": "Tribu"
+    },
+    {
+      "membres_min": 3,
+      "nom": "Clan"
+    },
+    {
+      "membres_min": 2,
+      "nom": "Famille"
+    },
+    {
+      "nom": "Seul au monde"
+    }
+  ]
 }
