@@ -86,13 +86,20 @@ func _process(_d: float) -> bool:
 	elif n == 60:
 		var pc: Array = p.hud.pieces_atelier
 		verifier(pc.size() == 1 and pc[0]["pos"].distance_to(Vector2(100, 60) / at._zone.size) < 0.01, "le bois est posé là où on l'a lâché")
-		glisser(at._piles.get_child(0).get_global_rect().get_center(), at._zone.get_global_rect().position + Vector2(250, 150))
+		glisser(at._piles.get_child(0).get_global_rect().get_center(), at._zone.get_global_rect().position + Vector2(200, 100))
 	elif n == 90:
 		var pc: Array = p.hud.pieces_atelier
-		verifier(pc.size() == 1 and pc[0]["pos"].distance_to(Vector2(250, 150) / at._zone.size) < 0.01, "glisser la pièce la déplace")
+		verifier(pc.size() == 1 and pc[0]["pos"].distance_to(Vector2(200, 100) / at._zone.size) < 0.01, "glisser la pièce la déplace")
 		glisser(at._piles.get_child(0).get_global_rect().get_center(), at._stock.get_global_rect().position + Vector2(30, 30))
 	elif n == 120:
 		verifier(p.hud.pieces_atelier.is_empty(), "glisser la pièce sur le stock la reprend")
+		Input.action_press("pile")
+		var case: Control = at._stock.get_child(0).get_child(0)
+		glisser(case.get_global_rect().get_center(), at._zone.get_global_rect().position + at._zone.size * 0.4)
+	elif n == 150:
+		Input.action_release("pile")
+		var pc: Array = p.hud.pieces_atelier
+		verifier(pc.size() == 3 and pc[0]["pos"].distance_to(Vector2(0.4, 0.4)) < 0.01, "glisser avec Ctrl pose toute la pile là où on la lâche")
 		print("RÉUSSI" if echecs == 0 else "ÉCHOUÉ (%d)" % echecs)
 		quit(echecs)
 	return false

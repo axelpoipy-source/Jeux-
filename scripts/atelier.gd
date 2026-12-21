@@ -10,6 +10,8 @@ extends Control
 ## la peau, des cases proposent ce que les pièces peuvent fabriquer (4 silex : « ×4 » éclats d'un
 ## coup ; plusieurs recettes possibles : une case par recette) ; ou bien on combine. La bonne combinaison fabrique et inscrit la recette dans le livre ; une
 ## mauvaise ne fait rien : les ressources restent au joueur. Toucher un tas sur la peau le reprend.
+## Toute la pile d'un coup : Ctrl (action « pile » de data/controles.json) en touchant ou en lâchant une
+## ressource, ou un appui long au doigt ; pareil sur une pièce posée pour reprendre toutes ses semblables.
 ## Rien n'est retiré du stock avant la réussite : la peau n'est qu'une réservation.
 
 # l'atelier s'adapte à l'écran : la terre se répète, la peau (9 tranches) s'étire entre ses piquets
@@ -28,6 +30,7 @@ var _choix: VBoxContainer     # à droite de la peau : ce que les pièces posée
 var _choix_cle := ""          # choix montrés (pour ne relancer l'animation qu'au changement)
 var choix: Array = []         # [{recette, fois, exacte}] de Partie.choix_possibles(), dans l'ordre des cases
 const CHOIX_MAX := 4
+const TAS_RAYON := 44.0       # rayon d'un gros tas sur la peau (unités d'interface)
 var _peau: TextureRect        # la peau de bête
 var _betes_calque: Control    # petites bêtes : sous les pièces (elles s'y cachent), sur la peau et la litière
 var _betes: Array = []        # {noeud, images (8 directions x 2), pos, cap, vitesse, etat, cible, minuteur, pas}
@@ -252,13 +255,66 @@ func reste(id: String) -> int:
 
 ## Pose n pièces ; sans position, elles se rangent d'elles-mêmes en spirale autour du centre.
 func poser(id: String, n := 1, pos = null) -> void:
-	n = mini(n, reste(id))
-	for i in n:
-		var p: Vector2 = pos if pos != null else _place_libre()
-		var aspects: Array = Donnees.ressources.get(id, {}).get("au_sol", [])
-		var deja := Etat.quantite(id) - reste(id)
-		pieces.append({"id": id, "pos": p.clamp(Vector2.ZERO, Vector2.ONE), "aspect": (deja + absi(hash(id))) % maxi(1, aspects.size())})
+	for i in mini(n, reste(id)):
+		_ajouter_piece(id, pos if pos != null else _place_libre())
 	maj()
+
+
+func _ajouter_piece(id: String, p: Vector2) -> void:
+	var aspects: Array = Donnees.ressources.get(id, {}).get("au_sol", [])
+	var deja := Etat.quantite(id) - reste(id)
+	pieces.append({"id": id, "pos": p.clamp(Vector2.ZERO, Vector2.ONE), "aspect": (deja + absi(hash(id))) % maxi(1, aspects.size())})
+
+
+## Pose d'un coup tout ce qui reste d'une ressource, en un tas ; sans position, le tas va à
+## l'endroit le plus dégagé de la peau.
+func poser_pile(id: String, pos = null) -> void:
+	var n := reste(id)
+	var centre: Vector2 = pos if pos != null else _place_du_tas()
+	for i in n:
+		_ajouter_piece(id, _dans_le_tas(centre, i, n))
+	maj()
+
+
+## Place de la pièce i d'un tas de n : spirale dorée, plus serrée quand le tas est gros, pour
+## qu'il reste un tas au lieu de s'écraser contre les bords de la peau.
+func _dans_le_tas(centre: Vector2, i: int, n: int) -> Vector2:
+	var rayon := minf(TAS_RAYON, 20.0 * sqrt(float(n - 1)))
+	var d := Vector2.from_angle(i * 2.39996) * rayon * sqrt(i / float(maxi(1, n - 1)))
+	return (centre + d / _piles.size).clamp(Vector2(0.05, 0.08), Vector2(0.95, 0.92))
+
+
+## Le centre de la peau si elle est vide, sinon l'endroit le plus loin des pièces déjà posées.
+func _place_du_tas() -> Vector2:
+	var mieux := Vector2(0.5, 0.5)
+	if pieces.is_empty():
+		return mieux
+	var loin := -1.0
+	for y in [0.5, 0.25, 0.75]:
+		for x in [0.5, 0.2, 0.8]:
+			var p := Vector2(x, y)
+			var d := INF
+			for pc in pieces:
+				d = minf(d, ((pc["pos"] - p) * _piles.size).length())
+			if d > loin:
+				loin = d
+				mieux = p
+	return mieux
+
+
+## Le joueur demande-t-il toute la pile ? (touche tenue pendant le toucher ou le lâcher)
+func _pile_demandee() -> bool:
+	return Input.is_action_pressed("pile")
+
+
+## Appui long (au doigt, il n'y a pas de Ctrl) : agit si l'on tient sans bouger ; bouger glisse la pièce.
+func _appui_long(b: Button, action: Callable) -> void:
+	b.button_down.connect(func():
+		var tw := b.create_tween()
+		tw.tween_interval(float(Donnees.toucher.get("appui_long_s", 0.45)))
+		tw.tween_callback(func():
+			if b.button_pressed and not get_viewport().gui_is_dragging():
+				action.call()))
 
 
 ## Spirale dorée autour du centre de la peau : chaque nouvelle pièce prend la place suivante.
@@ -410,13 +466,15 @@ func _apparaitre(r: Dictionary, centre: Vector2, fois := 1) -> void:
 	var neufs := 0
 	var avant := pieces.size()
 	var produit: Dictionary = r.get("produit", {})
+	var total := 0
+	for id in produit:
+		if Donnees.ressources.has(id):
+			total += int(produit[id]) * fois
 	for id in produit:
 		if not Donnees.ressources.has(id):
 			continue
 		for k in int(produit[id]) * fois:
-			var a := neufs * 2.39996
-			var d := 0.14 * sqrt(float(neufs))
-			pieces.append({"id": id, "pos": (centre + Vector2(cos(a) * d * 0.75, sin(a) * d)).clamp(Vector2(0.05, 0.08), Vector2(0.95, 0.92)),
+			pieces.append({"id": id, "pos": _dans_le_tas(centre, neufs, total),
 				"aspect": (k + absi(hash(id))) % maxi(1, Donnees.ressources[id].get("au_sol", []).size())})
 			neufs += 1
 	maj()
@@ -429,7 +487,7 @@ func _apparaitre(r: Dictionary, centre: Vector2, fois := 1) -> void:
 			b.pivot_offset = PIECE / 2
 			b.scale = Vector2(0.2, 0.2)
 			var tw := create_tween()
-			tw.tween_interval(0.05 * (k - avant))
+			tw.tween_interval(minf(0.05, 0.6 / neufs) * (k - avant))   # un gros lot n'attend pas
 			tw.tween_property(b, "scale", Vector2(1.4, 1.4), 0.16).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 			tw.tween_property(b, "scale", Vector2.ONE, 0.14)
 	else:
@@ -478,7 +536,7 @@ func maj() -> void:
 	for c in _piles.get_children():
 		c.queue_free()
 	# même grille que le sac à dos ; on y voit ce qui reste hors de la peau
-	var grille: GridContainer = hud.grille_inventaire(_stock, func(id): poser(id), reste, 4)
+	var grille: GridContainer = hud.grille_inventaire(_stock, _toucher_stock, reste, 4)
 	grille.set_drag_forwarding(Callable(), _peut_reprendre, _deposer_au_stock)
 	for b in grille.get_children():
 		if not b.has_meta("ressource"):
@@ -487,9 +545,24 @@ func maj() -> void:
 			continue
 		var id: String = b.get_meta("ressource")
 		b.set_drag_forwarding(func(_p): return _glisser(b, id, "ressource") if reste(id) > 0 else null, _peut_reprendre, _deposer_au_stock)
+		_appui_long(b, poser_pile.bind(id))
 	for i in pieces.size():
 		_piles.add_child(_piece(i))
 	_maj_apercu()
+
+
+func _toucher_stock(id: String) -> void:
+	if _pile_demandee():
+		poser_pile(id)
+	else:
+		poser(id)
+
+
+func _toucher_piece(i: int) -> void:
+	if _pile_demandee() and i < pieces.size():
+		reprendre(pieces[i]["id"], pieces.size())
+	else:
+		reprendre_piece(i)
 
 
 ## Une pièce sur la peau, là où le joueur l'a lâchée : la toucher la reprend, la glisser la
@@ -512,7 +585,8 @@ func _piece(i: int) -> Button:
 		r.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		r.position = ((PIECE - tex.get_size()) / 2).floor()
 		b.add_child(r)
-	b.pressed.connect(func(): reprendre_piece(i))
+	b.pressed.connect(_toucher_piece.bind(i))
+	_appui_long(b, func(): reprendre(id, pieces.size()))
 	# lâcher une ressource ou une pièce sur une autre pièce la pose à cet endroit de la peau
 	b.set_drag_forwarding(func(_p): return _glisser(b, id, "piece", i, int(pc["aspect"])),
 		func(p, d): return _peut_poser(p + b.position, d),
@@ -555,6 +629,8 @@ func _deposer_au_sol(p: Vector2, d) -> void:
 	var rel := p / _piles.size
 	if d.has("piece"):
 		deplacer(int(d["piece"]), rel)
+	elif _pile_demandee():
+		poser_pile(d["ressource"], rel)
 	else:
 		poser(d["ressource"], 1, rel)
 

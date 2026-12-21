@@ -2,6 +2,14 @@
   "note": "Notes de mises à jour montrées dans le petit onglet discret (rouleau de peau). La plus récente EN PREMIER. Une entrée par publication : id unique (date + lettre), date lisible, notes courtes pour un joueur (une phrase, sans jargon), chacune avec une icône (chemin sous assets/, 20x20 px fins conseillé). Marche à suivre : CLAUDE.md, section « Notes de mises à jour ».",
   "mises_a_jour": [
     {
+      "id": "2026-12-21j",
+      "date": "21 décembre, nuit",
+      "notes": [
+        {"icone": "ui/icone_fabriquer.png", "texte": "À l'atelier, Ctrl + clic pose toute la pile sur la peau d'un coup ; au doigt, garde l'appui sur la ressource."},
+        {"icone": "ui/icone_rendre.png", "texte": "Le même geste sur une pièce posée reprend d'un coup toutes les pièces semblables."}
+      ]
+    },
+    {
       "id": "2026-12-21i",
       "date": "21 décembre, soir",
       "notes": [
