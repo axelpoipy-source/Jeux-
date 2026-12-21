@@ -99,7 +99,7 @@ func _process(_d: float) -> bool:
 	elif n == 150:
 		Input.action_release("pile")
 		var pc: Array = p.hud.pieces_atelier
-		verifier(pc.size() == 3 and pc[0]["pos"].distance_to(Vector2(0.4, 0.4)) < 0.01, "glisser avec Ctrl pose toute la pile là où on la lâche")
+		verifier(pc.size() == 1 and pc[0].get("n") == 3 and pc[0]["pos"].distance_to(Vector2(0.4, 0.4)) < 0.01, "glisser avec Ctrl pose toute la pile là où on la lâche")
 		print("RÉUSSI" if echecs == 0 else "ÉCHOUÉ (%d)" % echecs)
 		quit(echecs)
 	return false
