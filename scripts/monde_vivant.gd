@@ -15,7 +15,8 @@ const Habitant := preload("res://scripts/habitant_carte.gd")
 const ScriptCarte := preload("res://scripts/carte.gd")
 
 var carte: Node = null
-var eveil := -1.0                # temps de jeu du premier feu de la tribu (-1 : monde encore désert)
+var eveil := 0.0                 # temps de jeu du premier feu de la tribu
+var eveille := false             # faux : le monde est encore désert (seuls les rares nomades)
 var maitrises: Dictionary = {}   # savoir -> temps de jeu de sa maîtrise
 var _vus: Dictionary = {}        # établissement -> stade déjà annoncé au joueur
 var _sites: Dictionary = {}      # territoire (Vector2i) -> établissement possible ({} : aucun)
@@ -59,6 +60,7 @@ func jour_s() -> float:
 ## Le monde s'éveille au premier feu de la tribu : avant, l'humanité n'est faite que de rares nomades.
 func _eveiller(t: float) -> void:
 	eveil = t
+	eveille = true
 	_nb_dates = -1
 	for tch in Donnees.technologies:
 		var id: String = tch["id"]
@@ -73,7 +75,7 @@ func _process(delta: float) -> void:
 	if _t < 1.0:
 		return
 	_t = 0.0
-	if eveil < 0.0:
+	if not eveille:
 		var f := _feu()
 		if f == null:
 			return
@@ -118,7 +120,7 @@ func _savoirs_a(t: float) -> int:
 
 ## Part des territoires habités à l'instant t (data « apparition »).
 func part(t: float) -> float:
-	if eveil < 0.0 or t < eveil:
+	if not eveille or t < eveil:
 		return 0.0
 	var a: Dictionary = conf().get("apparition", {})
 	var p := float(a.get("depart", 0.1)) + float(a.get("par_savoir", 0.01)) * _savoirs_a(t) \
@@ -128,7 +130,7 @@ func part(t: float) -> float:
 
 ## Premier instant où la part atteint u (un territoire de rang u s'habite alors), ou INF.
 func instant_apparition(u: float, maintenant: float) -> float:
-	if eveil < 0.0 or part(maintenant) < u:
+	if not eveille or part(maintenant) < u:
 		return INF
 	var a: Dictionary = conf().get("apparition", {})
 	var bornes: Array = [eveil]
@@ -343,7 +345,7 @@ func _hors_de_vue(centre: Vector2, hp: Vector2) -> bool:
 
 func maj() -> void:
 	var h: Node2D = carte.heros
-	if h == null or eveil < 0.0:
+	if h == null or not eveille:
 		return
 	var hp := h.position
 	var t := Etat.temps_jeu
@@ -734,17 +736,18 @@ func _creer_convoi(cle: String, chemin: PackedVector2Array, longueur: float, s: 
 
 # ------------------------------------------------------------------ sauvegarde
 func vers_dict() -> Dictionary:
-	return {"eveil": eveil, "maitrises": maitrises.duplicate(), "vus": _vus.duplicate()}
+	return {"eveil": eveil if eveille else -1.0, "maitrises": maitrises.duplicate(), "vus": _vus.duplicate()}
 
 
 func depuis_dict(d: Dictionary) -> void:
 	eveil = float(d.get("eveil", -1.0))
+	eveille = eveil >= 0.0
 	maitrises = d.get("maitrises", {}).duplicate()
 	_nb_dates = -1
 	for k in maitrises:
 		maitrises[k] = float(maitrises[k])
 	_vus = d.get("vus", {}).duplicate()
-	if eveil >= 0.0:
+	if eveille:
 		# savoirs maîtrisés sans date (vieille sauvegarde) : comptés depuis l'éveil
 		for tch in Donnees.technologies:
 			if Technologies.etat(tch["id"]) == Technologies.MAITRISEE and not maitrises.has(tch["id"]):

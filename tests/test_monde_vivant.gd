@@ -116,14 +116,14 @@ func _process(_delta: float) -> bool:
 			_etape = 1
 			_attente = _n + 1500
 		1:
-			if mv.eveil < 0.0 and _n < _attente:
+			if not mv.eveille and _n < _attente:
 				return false
 			mv._sites.clear()
 			var tm0 := Time.get_ticks_usec()
 			for tt in mv._territoires_autour(_partie.humain.position, 4600.0):
 				mv.site(tt)
 			print("  calcul des places de %d territoires : %d ms" % [mv._territoires_autour(_partie.humain.position, 4600.0).size(), (Time.get_ticks_usec() - tm0) / 1000])
-			verifier(mv.eveil >= 0.0, "le premier feu éveille le monde")
+			verifier(mv.eveille, "le premier feu éveille le monde")
 			var t0: float = mv.eveil
 			var debut := _actifs(mv, t0 + 1.0).size()
 			var total := 0
