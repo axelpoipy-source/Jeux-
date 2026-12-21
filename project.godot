@@ -63,3 +63,6 @@ theme/custom_font="res://assets/ui/police/nunito_gras.woff2"
 theme/default_font_antialiasing=1
 theme/default_font_hinting=1
 theme/default_font_subpixel_positioning=0
+; Pas de bulle d'aide native : le HUD montre lui-même un petit nom discret au survol et au
+; toucher (hud._suivre_etiquette, demande d'Axel du 21/12).
+timers/tooltip_delay_sec=3600.0

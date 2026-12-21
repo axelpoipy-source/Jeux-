@@ -617,7 +617,7 @@ func _marcher(dir: Vector2, delta: float, max_d := INF, allure := 1.0) -> void:
 		anim = FabriqueSprites.nom(sprite, anim, vue)
 	if sprite.animation != anim:
 		sprite.play(anim)
-	Sons.pas(self, p.distance_to(position), anim)
+	Sons.pas(self, p.distance_to(position), anim, sprite.frame)
 	if anim == "course" and carte.effets:
 		carte.effets.pas(self, "course")
 	if anim == "ramer":

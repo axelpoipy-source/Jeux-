@@ -2,13 +2,52 @@
   "note": "Notes de mises à jour montrées dans le petit onglet discret (rouleau de peau). La plus récente EN PREMIER. Une entrée par publication : id unique (date + lettre), date lisible, notes courtes pour un joueur (une phrase, sans jargon), chacune avec une icône (chemin sous assets/, 20x20 px fins conseillé). Marche à suivre : CLAUDE.md, section « Notes de mises à jour ».",
   "mises_a_jour": [
     {
-      "id": "2026-12-21c",
+      "id": "2026-12-21g",
       "date": "21 décembre, soir",
       "notes": [
         {"icone": "ui/mises_a_jour/nomades.png", "texte": "Après ton premier feu, d'autres tribus s'installent peu à peu dans le monde : rares au début, puis de plus en plus."},
         {"icone": "ui/mises_a_jour/village.png", "texte": "Tes voisins grandissent avec toi : leurs tentes deviennent des maisons, leurs campements des villages, puis des villes."},
         {"icone": "ui/ressources/hache_bronze.png", "texte": "Leurs ouvriers prennent les outils de ton temps : quand tu maîtrises le bronze, ils abattent à la hache de bronze."},
         {"icone": "ui/mises_a_jour/route.png", "texte": "Avec la roue, des routes se tracent entre les villages ; avec le commerce, des marchands y passent : aborde-les !"}
+      ]
+    },
+    {
+      "id": "2026-12-21f",
+      "date": "21 décembre, soir",
+      "notes": [
+        {"icone": "ui/barre/tiroir.png", "texte": "Les petites icônes du haut se touchent plus facilement : la zone sous le doigt est plus large."},
+        {"icone": "ui/reglages/bruits.png", "texte": "Le bruit de tes pas suit maintenant ta foulée : un pas quand le pied se pose, plus calme."},
+        {"icone": "ui/reglages/bruits.png", "texte": "Quand tu cours, tes pas s'accélèrent avec tes jambes, et ralentissent quand tu marches."},
+        {"icone": "ui/reglages/son.png", "texte": "Le vent souffle un peu moins fort à tes oreilles."}
+      ]
+    },
+    {
+      "id": "2026-12-21e",
+      "date": "21 décembre, soir",
+      "notes": [
+        {"icone": "ui/barre/tiroir.png", "texte": "Les icônes du haut sont plus petites ; tribu, camp et réglages se rangent dans un tiroir de perles."},
+        {"icone": "ui/reservoir/eau_plein.png", "texte": "Soif, faim, santé et sommeil se lisent dans une gourde, un bol, un cœur et une lune qui se vident."},
+        {"icone": "ui/barre/tribu.png", "texte": "Noms et âges quittent l'écran : ouvre la fenêtre Tribu, dont le nom grandit avec ton peuple."},
+        {"icone": "ui/barre/aide.png", "texte": "Passe la souris ou touche une chose : son nom s'affiche en petit, juste à côté."}
+      ]
+    },
+    {
+      "id": "2026-12-21d",
+      "date": "21 décembre, soir",
+      "notes": [
+        {"icone": "ui/icone_camp.png", "texte": "Les bâtiments ont leur onglet à part : choisis-en un et pose son plan fantôme où tu veux."},
+        {"icone": "ui/ressources/bois.png", "texte": "Apporte les ressources au plan : le bâtiment se monte morceau par morceau sous tes yeux."},
+        {"icone": "ui/plan_question.png", "texte": "Approche-toi d'un plan : touche le point d'interrogation pour voir ce qu'il lui manque."},
+        {"icone": "ui/plan_demonter.png", "texte": "Tu changes d'avis ? Démonte le plan, tout ce que tu y avais mis te revient."}
+      ]
+    },
+    {
+      "id": "2026-12-21c",
+      "date": "21 décembre, soir",
+      "notes": [
+        {"icone": "ui/icone_carte.png", "texte": "Une carte du monde (touche K) : elle se dessine au fil de tes pas."},
+        {"icone": "ui/carte_heros.png", "texte": "Ton camp, ta tribu, les grottes et filons que tu as vus y restent marqués."},
+        {"icone": "ui/icone_recentrer.png", "texte": "Glisse pour la parcourir, zoome avec les galets, et reviens sur toi d'un geste."}
       ]
     },
     {

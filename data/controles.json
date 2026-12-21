@@ -69,6 +69,12 @@
     ],
     "camp": [
       "B"
+    ],
+    "carte": [
+      "K"
+    ],
+    "tribu": [
+      "G"
     ]
   },
   "noms": {
@@ -82,7 +88,7 @@
     "arbre": "Savoirs",
     "pause_jeu": "Pause",
     "vitesse": "Vitesse",
-    "menu": "Menu",
+    "menu": "Réglages",
     "sauver_vite": "Sauvegarde rapide",
     "charger_vite": "Chargement rapide",
     "suivant": "Membre suivant",
@@ -91,7 +97,10 @@
     "inventaire": "Sac à dos",
     "zoom_plus": "Zoomer",
     "zoom_moins": "Dézoomer",
-    "camp": "Campement"
+    "camp": "Bâtiments",
+    "carte": "Carte du monde",
+    "tribu": "Tribu",
+    "tiroir": "Tribu, bâtiments, réglages"
   },
   "camera": {
     "note": "Suivi de la caméra par un ressort amorti : elle accélère et freine en douceur vers le personnage (lissage_s : temps de rattrapage en secondes, plus grand = plus souple), regarde un peu devant lui quand il marche (avance_px, en unités du monde, atteint en lissage_avance_s) et glisse vers un autre membre quand on change de sélection.",
@@ -148,5 +157,10 @@
       "fouiller"
     ],
     "delai_s": 0.3
+  },
+  "barre": {
+    "note": "Icônes du haut à droite (demande d'Axel, 21/12 : plus petites et discrètes). Le dessin fait toujours 10 unités sur un disque de 14 ; pc et tactile : côté de la zone de toucher en unités d'interface (l'écran fait 270 de haut), plus grande sur téléphone pour le doigt. Zone agrandie le 21/12 au soir (Axel avait du mal à cliquer) : 18 et 22.",
+    "pc": 18,
+    "tactile": 22
   }
 }
