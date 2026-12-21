@@ -4,6 +4,7 @@ extends Node
 
 signal evenement(id: String)
 signal inventaire_change
+signal ressources_gagnees(gain: Dictionary)   # ce qui vient d'entrer dans le sac (déroulé du HUD)
 signal besoins_change
 signal message(texte: String)
 signal membre_arrive(id: int)
@@ -942,6 +943,7 @@ func ajouter(gain: Dictionary) -> void:
 		if int(gain[id]) > 0:
 			_equiper_si_utile(id)
 	inventaire_change.emit()
+	ressources_gagnees.emit(gain)
 
 
 # ------------------------------------------------------------------ équipement

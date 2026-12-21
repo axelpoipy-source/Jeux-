@@ -10,6 +10,7 @@ var _besoins: Control
 var _bouton_sac: Button          # sac à dos : ouvre l'inventaire, montre l'outil en main
 var _sac_outil: TextureRect
 var _total_sac := 0
+var _butin: DerouleButin        # ce qu'on vient de ramasser, sous le sac, qui s'efface tout seul
 var _sac_nom := ""               # nom de la dernière chose touchée dans le sac
 var _tiroir: VBoxContainer       # icônes repliées sous les perles d'os : tribu, camp, réglages
 var _bouton_tiroir: Button
@@ -100,6 +101,8 @@ func _ready() -> void:
 	_boutons.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	_boutons.add_theme_constant_override("separation", 1)
 	_racine.add_child(_boutons)
+	_butin = DerouleButin.new()
+	_racine.add_child(_butin)
 	_ajouter_bouton("arbre", "arbre", func(): basculer("arbre"))
 	_ajouter_bouton("fabriquer", "fabriquer", func(): basculer("fabriquer"))
 	_bouton_manger = _ajouter_bouton("manger", "manger", func(): pass)
@@ -287,6 +290,7 @@ func _taille_ecran() -> Vector2:
 
 func initialiser() -> void:
 	fermer_panneau()
+	_butin.vider()
 	_maj_stock()
 	_maj_vitesse()
 	_maj_infobulles()
@@ -1017,6 +1021,9 @@ func _process(_delta: float) -> void:
 	if _tiroir.visible:
 		_placer_tiroir()
 	_suivre_etiquette()
+	# à gauche de la colonne du tiroir, pour ne jamais recouvrir ses icônes
+	var tiroir := _bouton_tiroir.get_global_rect()
+	_butin.suivre(_delta, Vector2(tiroir.position.x - 2, tiroir.end.y + 3), _panneau != null)
 	# les jauges bougent lentement : les redessiner 10 fois par seconde suffit
 	if Engine.get_process_frames() % 6 == 0:
 		_besoins.queue_redraw()
