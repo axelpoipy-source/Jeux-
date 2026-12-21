@@ -25,7 +25,7 @@ cadre = lire(os.path.join(src, "musique_chamane__518943.ogg"))
 # jour 1 : les tambours seuls, une minute
 x = fondus(passe_bas(tambours[: 70 * SR].copy(), 7000), 4.0, 8.0)
 ecrire(os.path.join(dest, "jour_1.ogg"), niveau(x, -27, 0.6), True)
-# jour 2 : la flûte posée sur le tambour sur cadre, plus bas derrière
+# jour 2 : la flûte posée sur le tambour sur cadre, plus bas derrière (retiré du jeu par Axel le 21/12)
 fond = boucler(cadre, len(flute) / SR) * 10 ** (-9 / 20)
 n = min(len(fond), len(flute))
 x = fondus(passe_bas(flute[:n] + fond[:n] / (np.sqrt(np.mean(fond ** 2)) + 1e-9) * np.sqrt(np.mean(flute ** 2)) * 10 ** (-9 / 20), 7000), 4.0, 8.0)
