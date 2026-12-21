@@ -1,5 +1,7 @@
 # La cape de fourrure
 
+> Il y a 120 000 à 90 000 ans, on raclait déjà les peaux pour s'en couvrir. L'air immobile pris entre les poils garde la chaleur du corps ; mais sans couture, le froid passe encore par en dessous.
+
 Avant de savoir coudre, on savait déjà se couvrir : une peau de bête gardée avec ses poils, raclée, assouplie, puis jetée sur les épaules et nouée au cou.
 
 ## Une preuve vieille de 120 000 ans

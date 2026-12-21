@@ -1,5 +1,7 @@
 # Irrigation
 
+> Vers 3000 avant notre ère, les Sumériens creusent des canaux pour amener l'eau des fleuves aux champs. Un champ bien arrosé donne plusieurs fois plus de grain, et nourrit des villes entières.
+
 Dans le sud de la Mésopotamie, il ne pleut presque jamais. Pourtant, vers 3000 avant notre ère, les villes de Sumer nourrissent des dizaines de milliers d'habitants. Leur secret : des canaux qui détournent l'eau du Tigre et de l'Euphrate vers les champs, réglés par des digues et des vannes.
 
 **Pourquoi l'eau multiplie la récolte.** Une plante fabrique sa matière à partir de l'air, de la lumière et de l'eau, qu'elle puise par ses racines et évapore par ses feuilles. Sans eau, ses pores se ferment et elle cesse de grandir. Arrosé au bon moment, un champ de blé ou d'orge peut donner plusieurs fois plus de grain.

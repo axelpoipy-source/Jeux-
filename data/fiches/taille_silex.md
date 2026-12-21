@@ -1,5 +1,7 @@
 # La taille du silex
 
+> Il y a environ 2,6 millions d'années, des humains frappent des galets pour en détacher des éclats coupants. C'est la plus ancienne technique connue : couper, gratter et tailler deviennent possibles.
+
 Il y a environ 2,6 millions d'années, en Afrique de l'Est, des humains frappent des galets pour en détacher des éclats coupants. C'est la plus ancienne technique connue.
 
 ## Pourquoi le silex ?
