@@ -401,7 +401,7 @@ func agir_sur(o: Node, h: Node2D = null) -> void:
 		Etat.essayer("echec:" + str(o.def.get("action", "")))
 		return
 	var id: int = h.membre_id
-	h.geste(o.duree_usage(), func(): o.agir(id), o.position, h.anim_geste(o.def))
+	h.geste(o.duree_usage(), func(): if is_instance_valid(o): o.agir(id), o.position, h.anim_geste(o.def))
 
 
 func toucher_monde(point: Vector2) -> bool:
