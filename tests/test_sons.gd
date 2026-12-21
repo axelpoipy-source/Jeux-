@@ -92,6 +92,18 @@ func _process(_delta: float) -> bool:
 		for k in 6:
 			S.pas(h, 5.0)
 		verifier(_voix_actives(S) > avant, "marcher fait des pas")
+		# pas calés sur l'animation : un son par foulée, quand le pied d'appui se pose
+		var app: Array = S.donnees["pas"]["appuis"]["marche"]
+		var sonnes := 0
+		S._images.erase(h.get_instance_id())
+		for tour in 2:
+			for im in 8:
+				var v0: int = _voix_actives(S)
+				S.pas(h, 3.0, "marche", im)
+				if _voix_actives(S) > v0:
+					sonnes += 1
+		verifier(sonnes >= 1 and sonnes <= 2 * app.size(), "un pas par appui de l'animation (%d sur deux foulées)" % sonnes)
+		verifier(S._image_franchie([0], 7, 1) and not S._image_franchie([0], 1, 5), "l'appui est vu même si une image est sautée")
 		verifier(S._son_du_sol(h.global_position).begins_with("pas_"), "le pas dépend du sol (%s)" % S._son_du_sol(h.global_position))
 		h.geste(2.0, Callable(), null, "abattre")
 		verifier(S._gestes.has(h.get_instance_id()), "abattre répète ses coups pendant le geste")
