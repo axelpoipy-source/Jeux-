@@ -2,6 +2,50 @@
   "note": "Notes de mises à jour montrées dans le petit onglet discret (rouleau de peau). La plus récente EN PREMIER. Une entrée par publication : id unique (date + lettre), date lisible, notes courtes pour un joueur (une phrase, sans jargon), chacune avec une icône (chemin sous assets/, 20x20 px fins conseillé). Marche à suivre : CLAUDE.md, section « Notes de mises à jour ».",
   "mises_a_jour": [
     {
+      "id": "2026-12-21m",
+      "date": "21 décembre, nuit",
+      "notes": [
+        {"icone": "ui/ressources/feuilles.png", "texte": "Des tas de feuilles t'attendent au pied des arbres, chacun aux couleurs de son arbre : ramasse-les !"},
+        {"icone": "ui/ressources/bois.png", "texte": "Le sol des bois est maintenant parsemé de feuilles mortes."},
+        {"icone": "ui/icone_camp.png", "texte": "Près de ton point de départ, plusieurs tas de feuilles t'aident à bien commencer."}
+      ]
+    },
+    {
+      "id": "2026-12-21l",
+      "date": "21 décembre, nuit",
+      "notes": [
+        {"icone": "ui/barre/livre.png", "texte": "Le livre de recettes a son icône en haut (ou la touche L) : plus besoin d'ouvrir l'atelier."},
+        {"icone": "ui/reservoir/nourriture_plein.png", "texte": "La faim se lit dans une jatte vue en coupe : on voit les baies baisser jusqu'au fond."}
+      ]
+    },
+    {
+      "id": "2026-12-21k",
+      "date": "21 décembre, nuit",
+      "notes": [
+        {"icone": "ui/point_savoir.png", "texte": "Chaque découverte te rapporte des points de savoir : dépense-les dans l'arbre, le savoir est appris tout de suite."},
+        {"icone": "ui/icone_arbre.png", "texte": "Plus de ressources à donner ni d'attente pour apprendre : un « ? » apparaît après chaque savoir appris."},
+        {"icone": "ui/guide/main.png", "texte": "La Main des Anciens te guide maintenant jusqu'au bronze : cordes, poterie, cuivre, étain des torrents."},
+        {"icone": "ui/ressources/malachite.png", "texte": "Pour le cuivre et le bronze, il faut d'abord trouver la pierre : l'arbre montre laquelle."}
+      ]
+    },
+    {
+      "id": "2026-12-21j",
+      "date": "21 décembre, nuit",
+      "notes": [
+        {"icone": "ui/icone_fabriquer.png", "texte": "À l'atelier, Ctrl + clic pose toute la pile sur la peau d'un coup ; au doigt, garde l'appui sur la ressource."},
+        {"icone": "ui/icone_rendre.png", "texte": "Le même geste sur une pièce posée reprend d'un coup toutes les pièces semblables."}
+      ]
+    },
+    {
+      "id": "2026-12-21i",
+      "date": "21 décembre, soir",
+      "notes": [
+        {"icone": "ui/barre/sac.png", "texte": "Ce que tu ramasses défile sous ton sac, avec sa quantité, puis s'efface tout seul."},
+        {"icone": "ui/ressources/bois.png", "texte": "Ramasse plusieurs fois la même chose : son nombre grimpe sur la même ligne."},
+        {"icone": "ui/icone_camp.png", "texte": "Les récoltes de tes villageois et ce que tu fabriques s'y affichent aussi."}
+      ]
+    },
+    {
       "id": "2026-12-21h",
       "date": "21 décembre, soir",
       "notes": [

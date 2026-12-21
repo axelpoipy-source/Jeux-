@@ -212,7 +212,7 @@
           "fabriquer_papier"
         ],
         "modificateurs": {
-          "temps_apprentissage": 0.9
+          "prix_savoir": 0.9
         }
       },
       "fiche_savoir": "fiches/papier.md",
@@ -298,7 +298,7 @@
           "tailler_lunettes"
         ],
         "modificateurs": {
-          "temps_apprentissage": 0.9
+          "prix_savoir": 0.9
         }
       },
       "fiche_savoir": "fiches/lunettes.md",
@@ -425,7 +425,7 @@
           "imprimer_livre"
         ],
         "modificateurs": {
-          "temps_apprentissage": 0.75
+          "prix_savoir": 0.75
         }
       },
       "fiche_savoir": "fiches/imprimerie.md",

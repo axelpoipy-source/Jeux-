@@ -41,11 +41,11 @@ func _initialize() -> void:
 	verifier(ResourceLoader.exists("res://assets/" + str(b.get("icone", ""))), "icône de la jauge de sommeil")
 
 	# une journée sans dormir : sous le seuil d'alerte, le savoir du lit s'éclaire
-	verifier(T.etat("lit_feuilles") == "cachee", "lit de feuilles caché au départ")
+	verifier(T.etat("lit_feuilles") == "eclairee" and not T.idee("lit_feuilles"), "lit de feuilles : un « ? » au départ, sans idée encore")
 	var jour := float(D.population["tribu"]["duree_jour_s"])
 	avancer(m, jour)
 	verifier(m["besoins"]["sommeil"] <= float(b["seuil_alerte"]), "après une journée éveillé, on tombe de sommeil (%.0f)" % m["besoins"]["sommeil"])
-	verifier(T.etat("lit_feuilles") == "eclairee", "la fatigue éclaire le lit de feuilles")
+	verifier(T.idee("lit_feuilles"), "la fatigue éclaire le lit de feuilles")
 
 	# le lit de feuilles se fait dès le départ (Axel, 18/12) ; le savoir se maîtrise en y dormant
 	var r: Dictionary = {}
@@ -54,9 +54,10 @@ func _initialize() -> void:
 			r = rc
 	verifier(not r.is_empty() and r["cout"].has("feuilles") and r["place_objet"] == "lit_feuilles", "recette : des feuilles donnent un lit posé au sol")
 	verifier(E.savoir_atteint(r), "le lit de feuilles se fait dès le départ, sans rien apprendre")
+	T.points = maxi(T.points, T.prix("lit_feuilles"))
 	verifier(T.peut_apprendre("lit_feuilles")["ok"], "le lit s'apprend dès le départ (Paléolithique inférieur, sans prérequis)")
 	T.commencer("lit_feuilles")
-	verifier(E.savoir_atteint(r), "en apprentissage : la recette reste ouverte")
+	verifier(E.savoir_atteint(r), "appris : la recette reste ouverte")
 
 	# dormir dans le lit remplit la jauge
 	var lit: Dictionary = D.objets["lit_feuilles"]

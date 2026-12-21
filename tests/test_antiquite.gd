@@ -23,14 +23,8 @@ func verifier(cond: bool, texte: String) -> void:
 
 
 func _maitriser(tech, id: String) -> void:
-	tech.etats[id]["etat"] = "en_apprentissage"
-	tech.etats[id]["temps_restant"] = 0.0
-	for o in tech.etats[id]["progression"]:
-		tech.etats[id]["progression"][o] = 99
-	var t: Dictionary = root.get_node("Donnees").technologies_par_id[id]
-	for o in t["apprentissage"].get("objectifs", []):
-		tech.etats[id]["progression"][o["id"]] = int(o["quantite"])
-	tech._verifier(id)
+	tech.etats[id]["etat"] = "eclairee"
+	tech.maitriser(id)
 
 
 func _poste(id: String, pos: Vector2) -> Node:
@@ -53,6 +47,7 @@ func _process(_delta: float) -> bool:
 	if _n != 8:
 		return false
 	_partie.hud.fermer_panneau()
+	tech.points = 999   # points de savoir à volonté : on vérifie ici les savoirs, pas leur prix
 	var k: Node = _partie.monde
 	var h: Node2D = _partie.humain
 	var depart: Vector2 = h.position
@@ -117,18 +112,19 @@ func _process(_delta: float) -> bool:
 
 	# --- écriture : une récolte l'éclaire désormais ; elle accélère les apprentissages suivants
 	etat.signaler("cereales_cultivees")
-	verifier(tech.etat("ecriture") == "eclairee", "le bronze maîtrisé, une récolte éclaire l'écriture")
+	verifier(tech.idee("ecriture"), "le bronze maîtrisé, une récolte éclaire l'écriture")
 	verifier(tech.commencer("ecriture"), "l'écriture s'apprend")
 	var res: Dictionary = _partie.combiner({"argile": 1, "herbes": 1}, true)
 	verifier(res.get("resultat", "") == "reussi" and etat.quantite("tablette_argile") == 1, "graver une tablette d'argile")
 	_maitriser(tech, "ecriture")
-	verifier(is_equal_approx(tech.modificateur("temps_apprentissage"), 0.75), "l'écriture : apprentissages un quart plus rapides")
+	verifier(is_equal_approx(tech.modificateur("prix_savoir"), 0.75), "l'écriture : savoirs suivants un quart moins chers")
 
 	# --- roue : tronc abattu -> roue, charrette, tour de potier
 	etat.signaler("arbre_abattu")
-	verifier(tech.etat("roue") == "eclairee", "un arbre abattu éclaire la roue")
+	verifier(tech.idee("roue"), "un arbre abattu éclaire la roue")
+	var base_roue: int = int(donnees.points_savoir["prix_par_epoque"][mini(tech.epoque("roue"), donnees.points_savoir["prix_par_epoque"].size() - 1)])
+	verifier(tech.prix("roue") < base_roue, "la roue coûte moins de points grâce à l'écriture (%d au lieu de %d)" % [tech.prix("roue"), base_roue])
 	verifier(tech.commencer("roue"), "la roue s'apprend")
-	verifier(is_equal_approx(tech.etats["roue"]["temps_restant"], 150.0 * 0.75), "la roue s'apprend plus vite grâce à l'écriture")
 	res = _partie.combiner({"bois": 3, "cordelette": 1}, true)
 	verifier(etat.quantite("roue") == 1, "tailler une roue pleine")
 	_maitriser(tech, "roue")
@@ -139,7 +135,7 @@ func _process(_delta: float) -> bool:
 
 	# --- irrigation : le champ irrigué double la récolte
 	etat.signaler("cereales_cultivees")
-	verifier(tech.etat("irrigation") == "eclairee", "une récolte éclaire l'irrigation")
+	verifier(tech.idee("irrigation"), "une récolte éclaire l'irrigation")
 	var champ: Node = _poste("champ", depart + Vector2(0, 70))
 	var ble: int = etat.quantite("ble_amidonnier")
 	_maitriser(tech, "irrigation")
@@ -149,7 +145,7 @@ func _process(_delta: float) -> bool:
 
 	# --- commerce : les caravanes échangent l'étain, le comptoir au camp
 	etat.signaler("marchands_rencontres")
-	verifier(tech.etat("commerce_etain") == "eclairee", "la rencontre des marchands éclaire le commerce")
+	verifier(tech.idee("commerce_etain"), "la rencontre des marchands éclaire le commerce")
 	verifier(tech.commencer("commerce_etain"), "le commerce de l'étain s'apprend (roue et écriture maîtrisées)")
 	car.agir(mid)
 	verifier(_partie.hud._panneau_nom == "echange", "aborder les marchands ouvre la fenêtre d'échange")
@@ -224,7 +220,7 @@ func _process(_delta: float) -> bool:
 	verifier(nb_fer >= 3, "le minerai de fer est commun")
 	var r: Dictionary = tech.peut_apprendre("fer")
 	etat.signaler("extrait_hematite")
-	verifier(tech.etat("fer") == "eclairee", "l'hématite extraite éclaire le fer")
+	verifier(tech.idee("fer"), "l'hématite extraite éclaire le fer")
 	etat.ajouter({"hematite": 8})
 	verifier(tech.commencer("fer"), "le fer s'apprend : la moitié de l'âge du bronze est maîtrisée")
 	var bf: Node = _poste("bas_fourneau", depart + Vector2(80, -30))
@@ -244,7 +240,7 @@ func _process(_delta: float) -> bool:
 
 	# --- voile, verre, orfèvrerie, monnaie (Âge du bronze, dans l'ordre réel)
 	etat.signaler("bord_mer")
-	verifier(tech.etat("voile") == "eclairee", "la mer éclaire la voile (pirogue, tissage et bronze maîtrisés)")
+	verifier(tech.idee("voile"), "la mer éclaire la voile (pirogue, tissage et bronze maîtrisés)")
 	verifier(tech.commencer("voile"), "la voile s'apprend")
 	etat.ajouter({"fibres": 6, "cordelette": 2, "bois": 2})
 	_partie.combiner({"fibres": 6, "cordelette": 2, "bois": 2}, true)
@@ -264,7 +260,7 @@ func _process(_delta: float) -> bool:
 		var avec: float = k.vitesse_a(pe)
 		verifier(avec > 1.2, "la voile pousse l'embarcation (vitesse %.2f)" % avec)
 	etat.signaler("sable_ramasse")
-	verifier(tech.etat("verre") == "eclairee", "le sable éclaire le verre")
+	verifier(tech.idee("verre"), "le sable éclaire le verre")
 	etat.ajouter(donnees.technologies_par_id["verre"]["apprentissage"].get("cout", {}))
 	verifier(tech.commencer("verre"), "le verre s'apprend")
 	var four2: Node = _poste("four_fondeur", depart + Vector2(100, 60))
@@ -275,7 +271,7 @@ func _process(_delta: float) -> bool:
 	verifier(etat.quantite("perles_verre") == 2 and _vus.has("perles_fondues"), "le four fond le sable en perles de verre")
 	# --- argent : galène, coupellation au four
 	etat.signaler("extrait_galene")
-	verifier(tech.etat("argent") == "eclairee", "la galène éclaire l'argent")
+	verifier(tech.idee("argent"), "la galène éclaire l'argent")
 	etat.ajouter(donnees.technologies_par_id["argent"]["apprentissage"].get("cout", {}))
 	verifier(tech.commencer("argent"), "l'argent s'apprend")
 	for rid in ["cuivre", "cassiterite", "malachite", "sable"]:
@@ -285,7 +281,7 @@ func _process(_delta: float) -> bool:
 	verifier(etat.quantite("argent") == 1 and _vus.has("argent_coupelle"), "le four coupelle la galène en argent")
 	verifier(car.offres().any(func(t): return t["entree"].has("argent")), "les marchands prennent l'argent")
 	etat.signaler("extrait_or")
-	verifier(tech.etat("orfevrerie") == "eclairee", "une pépite d'or éclaire l'orfèvrerie")
+	verifier(tech.idee("orfevrerie"), "une pépite d'or éclaire l'orfèvrerie")
 	etat.ajouter(donnees.technologies_par_id["orfevrerie"]["apprentissage"].get("cout", {}))
 	verifier(tech.commencer("orfevrerie"), "l'orfèvrerie s'apprend")
 	etat.ajouter({"pepite_or": 3})
@@ -293,7 +289,7 @@ func _process(_delta: float) -> bool:
 	verifier(etat.quantite("bijou_or") == 1, "marteler un torque d'or")
 	_maitriser(tech, "orfevrerie")
 	etat.signaler("echange_conclu")
-	verifier(tech.etat("monnaie") == "eclairee", "les échanges éclairent la monnaie (orfèvrerie et commerce maîtrisés)")
+	verifier(tech.idee("monnaie"), "les échanges éclairent la monnaie (orfèvrerie et commerce maîtrisés)")
 	etat.ajouter(donnees.technologies_par_id["monnaie"]["apprentissage"].get("cout", {}))
 	verifier(tech.commencer("monnaie"), "la monnaie s'apprend")
 	etat.ajouter({"bronze": 1})
@@ -304,7 +300,7 @@ func _process(_delta: float) -> bool:
 
 	# --- Antiquité classique : alphabet, géométrie, béton, astronomie, aqueduc
 	etat.signaler("echange_conclu")
-	verifier(tech.etat("alphabet") == "eclairee", "les marchands éclairent l'alphabet")
+	verifier(tech.idee("alphabet"), "les marchands éclairent l'alphabet")
 	etat.ajouter(donnees.technologies_par_id["alphabet"]["apprentissage"].get("cout", {}))
 	verifier(tech.commencer("alphabet"), "l'alphabet s'apprend (la moitié de l'âge du fer est maîtrisée)")
 	etat.ajouter({"pot": 1})
@@ -312,18 +308,17 @@ func _process(_delta: float) -> bool:
 	verifier(etat.quantite("ostracon") >= 3 and _vus.has("ostracon_ecrit"), "on écrit sur des tessons de poterie")
 	_maitriser(tech, "alphabet")
 	etat.signaler("canal_creuse")
-	verifier(tech.etat("geometrie") == "eclairee", "le canal éclaire la géométrie")
+	verifier(tech.idee("geometrie"), "le canal éclaire la géométrie")
 	etat.ajouter(donnees.technologies_par_id["geometrie"]["apprentissage"].get("cout", {}))
+	var g_avant: int = _partie.camp.gestes_chantier(_partie.camp.recette("batir_aqueduc"))
 	verifier(tech.commencer("geometrie"), "la géométrie s'apprend")
 	etat.ajouter({"tablette_argile": 1, "cordelette": 1})
 	_partie.combiner({"tablette_argile": 1, "cordelette": 1}, true)
 	verifier(etat.quantite("plan_geometre") == 1, "tracer un plan de géomètre")
-	var g_avant: int = _partie.camp.gestes_chantier(_partie.camp.recette("batir_aqueduc"))
-	_maitriser(tech, "geometrie")
 	var g_apres: int = _partie.camp.gestes_chantier(_partie.camp.recette("batir_aqueduc"))
 	verifier(g_apres < g_avant, "la géométrie fait bâtir plus vite (%d gestes au lieu de %d)" % [g_apres, g_avant])
 	etat.signaler("plan_trace")
-	verifier(tech.etat("beton") == "eclairee" and tech.etat("astronomie") == "eclairee", "le plan éclaire le béton et l'astronomie")
+	verifier(tech.idee("beton") and tech.idee("astronomie"), "le plan éclaire le béton et l'astronomie")
 	etat.ajouter(donnees.technologies_par_id["beton"]["apprentissage"].get("cout", {}))
 	verifier(tech.commencer("beton"), "le béton s'apprend")
 	var fc: Node = _poste("four_a_chaux", depart + Vector2(-100, 60))
@@ -339,7 +334,7 @@ func _process(_delta: float) -> bool:
 	verifier(tech.commencer("astronomie"), "l'astronomie s'apprend")
 	_maitriser(tech, "astronomie")
 	etat.signaler("mortier_gache")
-	verifier(tech.etat("aqueduc") == "eclairee", "le mortier éclaire l'aqueduc")
+	verifier(tech.idee("aqueduc"), "le mortier éclaire l'aqueduc")
 	etat.ajouter(donnees.technologies_par_id["aqueduc"]["apprentissage"].get("cout", {}))
 	verifier(tech.commencer("aqueduc"), "l'aqueduc s'apprend")
 	_maitriser(tech, "aqueduc")
@@ -350,7 +345,7 @@ func _process(_delta: float) -> bool:
 	verifier(donnees.habillage_textures.get("ui/sac_panneau.png", "") == "ui/classique/sac_classique.png", "le sac prend l'habit de l'Antiquité classique")
 	# --- philosophie, médecine, voies pavées, thermes
 	etat.signaler("ostracon_ecrit")
-	verifier(tech.etat("philosophie") == "eclairee" and tech.etat("medecine") == "eclairee", "les tessons écrits éclairent la philosophie et la médecine")
+	verifier(tech.idee("philosophie") and tech.idee("medecine"), "les tessons écrits éclairent la philosophie et la médecine")
 	for tid in ["philosophie", "medecine"]:
 		etat.ajouter(donnees.technologies_par_id[tid]["apprentissage"].get("cout", {}))
 		verifier(tech.commencer(tid), "%s s'apprend" % tid)
@@ -361,7 +356,7 @@ func _process(_delta: float) -> bool:
 	_maitriser(tech, "medecine")
 	_poste("agora", depart + Vector2(60, 90))
 	etat.signaler("plan_trace")
-	verifier(tech.etat("voie_pavee") == "eclairee", "un plan éclaire les voies pavées (roue et géométrie maîtrisées)")
+	verifier(tech.idee("voie_pavee"), "un plan éclaire les voies pavées (roue et géométrie maîtrisées)")
 	etat.ajouter(donnees.technologies_par_id["voie_pavee"]["apprentissage"].get("cout", {}))
 	verifier(tech.commencer("voie_pavee"), "les voies pavées s'apprennent")
 	_maitriser(tech, "voie_pavee")
@@ -372,7 +367,7 @@ func _process(_delta: float) -> bool:
 	_partie.camp._maj_effets()
 	verifier(k.vitesse_a(pres) > v_avant * 1.2, "on marche plus vite sur les voies du camp (%.2f -> %.2f)" % [v_avant, k.vitesse_a(pres)])
 	etat.signaler("aqueduc_construit")
-	verifier(tech.etat("thermes") == "eclairee", "l'aqueduc éclaire les thermes")
+	verifier(tech.idee("thermes"), "l'aqueduc éclaire les thermes")
 	etat.ajouter(donnees.technologies_par_id["thermes"]["apprentissage"].get("cout", {}))
 	verifier(tech.commencer("thermes"), "les thermes s'apprennent")
 	_maitriser(tech, "thermes")
@@ -386,7 +381,7 @@ func _process(_delta: float) -> bool:
 	verifier(tech.etat("moulin_eau") == "cachee" or tech.etat("moulin_eau") == "eclairee", "le moulin à eau attend")
 	tech.etats["mouture"]["etat"] = "maitrisee"
 	etat.signaler("canal_creuse")
-	verifier(tech.etat("moulin_eau") == "eclairee", "le canal éclaire le moulin à eau")
+	verifier(tech.idee("moulin_eau"), "le canal éclaire le moulin à eau")
 	etat.ajouter(donnees.technologies_par_id["moulin_eau"]["apprentissage"].get("cout", {}))
 	verifier(tech.commencer("moulin_eau"), "le moulin à eau s'apprend")
 	verifier(_partie.camp.recette("batir_moulin_eau").get("pres_d_eau", false), "le moulin à eau se bâtit au bord de l'eau")
@@ -397,7 +392,7 @@ func _process(_delta: float) -> bool:
 	verifier(etat.quantite("farine") == far0 + 4, "le moulin moud quatre mesures de grain d'un coup")
 	_maitriser(tech, "moulin_eau")
 	etat.signaler("cereales_cultivees")
-	verifier(tech.etat("charrue_lourde") == "eclairee", "la récolte éclaire la charrue lourde")
+	verifier(tech.idee("charrue_lourde"), "la récolte éclaire la charrue lourde")
 	etat.ajouter(donnees.technologies_par_id["charrue_lourde"]["apprentissage"].get("cout", {}))
 	verifier(tech.commencer("charrue_lourde"), "la charrue lourde s'apprend (la moitié de l'Antiquité classique est maîtrisée)")
 	verifier(donnees.technologies_par_id["charrue_lourde"]["age"] == "ages_intermediaires", "la charrue lourde ouvre l'onglet des âges intermédiaires")
@@ -434,7 +429,7 @@ func _process(_delta: float) -> bool:
 	# --- fin du Moyen Âge : papier, boussole, lunettes, horloge, haut fourneau, imprimerie
 	_maitriser(tech, "moulin_vent")
 	etat.signaler("farine_moulue_moulin")
-	verifier(tech.etat("papier") == "eclairee", "le moulin éclaire le papier")
+	verifier(tech.idee("papier"), "le moulin éclaire le papier")
 	etat.ajouter(donnees.technologies_par_id["papier"]["apprentissage"].get("cout", {}))
 	verifier(tech.commencer("papier"), "le papier s'apprend")
 	etat.ajouter({"fibres": 3, "bois": 1})
@@ -444,7 +439,7 @@ func _process(_delta: float) -> bool:
 	_maitriser(tech, "voile")
 	_maitriser(tech, "verre")
 	etat.signaler("bord_mer")
-	verifier(tech.etat("boussole") == "eclairee", "la mer éclaire la boussole")
+	verifier(tech.idee("boussole"), "la mer éclaire la boussole")
 	etat.ajouter(donnees.technologies_par_id["boussole"]["apprentissage"].get("cout", {}))
 	verifier(tech.commencer("boussole"), "la boussole s'apprend")
 	etat.ajouter({"fer": 1, "bois": 1})
@@ -454,7 +449,7 @@ func _process(_delta: float) -> bool:
 	if trouve:
 		verifier(k.vitesse_a(pe) > 1.2 * 1.2, "la boussole garde le cap (vitesse %.2f)" % k.vitesse_a(pe))
 	etat.signaler("papier_fabrique")
-	verifier(tech.etat("lunettes") == "eclairee", "le papier éclaire les lunettes")
+	verifier(tech.idee("lunettes"), "le papier éclaire les lunettes")
 	etat.ajouter(donnees.technologies_par_id["lunettes"]["apprentissage"].get("cout", {}))
 	verifier(tech.commencer("lunettes"), "les lunettes s'apprennent")
 	etat.ajouter({"perles_verre": 2, "bois": 1})
@@ -468,7 +463,7 @@ func _process(_delta: float) -> bool:
 	_maitriser(tech, "horloge")
 	_poste("horloge", feu_t.position + Vector2(-90, -50))
 	etat.signaler("fer_reduit")
-	verifier(tech.etat("haut_fourneau") == "eclairee", "le fer éclaire le haut fourneau")
+	verifier(tech.idee("haut_fourneau"), "le fer éclaire le haut fourneau")
 	etat.ajouter(donnees.technologies_par_id["haut_fourneau"]["apprentissage"].get("cout", {}))
 	verifier(tech.commencer("haut_fourneau"), "le haut fourneau s'apprend")
 	var hf: Node = _poste("haut_fourneau", depart + Vector2(200, -60))
@@ -479,7 +474,7 @@ func _process(_delta: float) -> bool:
 	_maitriser(tech, "haut_fourneau")
 	verifier(not tech.age_atteint("ages_intermediaires"), "les âges intermédiaires attendent l'imprimerie")
 	etat.signaler("papier_fabrique")
-	verifier(tech.etat("imprimerie") == "eclairee", "le papier éclaire l'imprimerie (lunettes maîtrisées)")
+	verifier(tech.idee("imprimerie"), "le papier éclaire l'imprimerie (lunettes maîtrisées)")
 	etat.ajouter(donnees.technologies_par_id["imprimerie"]["apprentissage"].get("cout", {}))
 	verifier(tech.commencer("imprimerie"), "l'imprimerie s'apprend")
 	etat.ajouter({"papier": 4, "galene": 1, "cuir": 1})

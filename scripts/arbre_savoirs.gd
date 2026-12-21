@@ -61,7 +61,8 @@ func construire(age_onglet: String = "prehistoire") -> void:
 		c.queue_free()
 	for id in _pos:
 		var br: Dictionary = Donnees.branches.get(Donnees.technologies_par_id[id].get("branche", ""), {})
-		if Technologies.etat(id) == "cachee" or not br.has("picto"):
+		# un savoir à découvrir garde son « ? » (demande d'Axel : un point d'interrogation sur la suite)
+		if Technologies.etat(id) != "maitrisee" or not br.has("picto"):
 			continue
 		var tr := TextureRect.new()
 		tr.texture = Donnees.texture(br["picto"])
@@ -157,6 +158,10 @@ func _dessiner_orne() -> void:
 		var creux := Donnees.couleur(br.get("couleur", "pierre_1")) if etat == "maitrisee" else _c("creux", "roux_2")
 		draw_circle(p, 8.5, creux)
 		draw_texture(med, (p - med.get_size() / 2).round())
+		if etat == "eclairee":
+			var q := "?"
+			var wq := police.get_string_size(q, HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x
+			draw_string(police, Vector2(round(p.x - wq / 2), p.y + 5), q, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, _c("titre", "sable_3"))
 		if etat == "en_apprentissage":
 			draw_arc(p, R + 4, -PI / 2, -PI / 2 + TAU * Technologies.avancement(id), 32, _c("progression", "vegetation_2"), 2.0)
 		var nom: String = t["nom"]
@@ -164,29 +169,34 @@ func _dessiner_orne() -> void:
 		draw_string(police, Vector2(round(p.x - w / 2), p.y + R + 10), nom, HORIZONTAL_ALIGNMENT_LEFT, -1, 9,
 			_c("encre_pale" if etat == "eclairee" else "encre", "brun_2"))
 		if etat == "eclairee":
-			_dessiner_cout(p + Vector2(R + 5, 0), t["apprentissage"].get("cout", {}), police)
+			_dessiner_prix(p + Vector2(R + 5, 0), id, police)
 
 
-## Ce qu'il faut apporter pour lancer la recherche : une icône et un nombre par ressource, à droite
-## du médaillon (un savoir éclairé n'a pas encore de branche fille, la place est libre). Ce qui
-## manque encore au joueur est pâli, son nombre écrit à l'ocre rouge.
-func _dessiner_cout(gauche: Vector2, cout: Dictionary, police: Font) -> void:
-	if cout.is_empty():
-		return
-	var parts := []
-	for id in cout:
-		var n := str(int(cout[id]))
-		parts.append([id, n, 10.0 + 1.0 + police.get_string_size(n, HORIZONTAL_ALIGNMENT_LEFT, -1, 8).x])
+## Prix du savoir en points de savoir, à droite du médaillon (un savoir à découvrir n'a pas encore
+## de branche fille, la place est libre) : une étincelle par point, pâlie tant qu'on ne l'a pas ;
+## un passage d'âge dont le matériau n'est pas trouvé montre l'icône de ce qu'il faut chercher.
+func _dessiner_prix(gauche: Vector2, id: String, police: Font) -> void:
+	var n := Technologies.prix(id)
+	var ic := Donnees.texture(str(Technologies.conf().get("icone", "ui/point_savoir.png")))
 	var x: float = round(gauche.x)
-	var centre := Vector2(x, round(gauche.y))
-	for pa in parts:
-		var a_assez: bool = Etat.possede({pa[0]: cout[pa[0]]})
-		var chemin: String = Donnees.icone_ressource(pa[0])
+	var y: float = round(gauche.y)
+	if not Technologies.decouverte_faite(id):
+		var r := str(Donnees.technologies_par_id[id].get("a_trouver_ressource", ""))
+		var chemin := Donnees.icone_ressource(r) if r != "" else ""
 		if chemin != "":
-			draw_texture(Donnees.texture(chemin), Vector2(x, centre.y - 5), Color(1, 1, 1, 1.0 if a_assez else 0.6))
-		draw_string(police, Vector2(x + 11, centre.y + 3), pa[1], HORIZONTAL_ALIGNMENT_LEFT, -1, 8,
-			_c("encre" if a_assez else "manque", "brun_2" if a_assez else "fruit_1"))
-		x += pa[2] + 3.0
+			draw_texture(Donnees.texture(chemin), Vector2(x, y - 10), Color(1, 1, 1, 0.8))
+		draw_string(police, Vector2(x + (11 if chemin != "" else 0), y - 2), "?", HORIZONTAL_ALIGNMENT_LEFT, -1, 9, _c("manque", "fruit_1"))
+		y += 6
+	if ic == null:
+		draw_string(police, Vector2(x, y + 3), str(n), HORIZONTAL_ALIGNMENT_LEFT, -1, 8, _c("encre", "brun_2"))
+		return
+	var montres := mini(n, 3)
+	for i in montres:
+		var a_assez := i < Technologies.points
+		draw_texture_rect(ic, Rect2(Vector2(x + i * 11, y - 5), Vector2(10, 10)), false, Color(1, 1, 1, 1.0 if a_assez else 0.35))
+	if n > montres:
+		draw_string(police, Vector2(x + montres * 11 + 2, y + 3), "×%d" % n, HORIZONTAL_ALIGNMENT_LEFT, -1, 8,
+			_c("encre" if Technologies.points >= n else "manque", "brun_2" if Technologies.points >= n else "fruit_1"))
 
 
 func _dessiner_sobre() -> void:

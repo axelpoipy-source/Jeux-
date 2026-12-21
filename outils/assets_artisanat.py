@@ -35,17 +35,6 @@ def sable_sol():
     return A.finir(t, ombre=False)
 
 
-def feuilles_mortes():
-    t, rng = _toile(24, 8), np.random.RandomState(19)
-    tas = A.ellipse(t, 12, 8, 11, 4.5)
-    A.modele(t, tas, ["terre_1", "terre_2", "roux_3", "roux_4"], 6, .3)
-    for i in range(16):                                   # feuilles posées dessus
-        cx, cy = rng.uniform(3, 21), rng.uniform(4.5, 7.5)
-        f = A.ellipse(t, cx, cy, 1.6, .9) & tas
-        t.peindre(f, ["roux_2", "roux_4", "sable_2", "vegetation_2"][i % 4])
-    return A.finir(t, ombre=False)
-
-
 def litiere_herbes():
     t, rng = _toile(28, 8), np.random.RandomState(11)
     m = A.vide(t)
@@ -102,9 +91,9 @@ def statuette():
 
 
 def main():
-    for nom, f in (("feuilles_mortes", feuilles_mortes), ("sable_sol", sable_sol), ("litiere_herbes", litiere_herbes), ("lit_feuilles", lit_feuilles), ("flute_os", flute_os), ("statuette", statuette)):
+    for nom, f in (("sable_sol", sable_sol), ("litiere_herbes", litiere_herbes), ("lit_feuilles", lit_feuilles), ("flute_os", flute_os), ("statuette", statuette)):
         f().image().save(os.path.join(RACINE, "assets/sprites/%s.png" % nom))
-    print("6 sprites")
+    print("5 sprites")
 
 
 if __name__ == "__main__":

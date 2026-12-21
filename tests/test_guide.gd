@@ -52,6 +52,11 @@ func _evenements_connus() -> Dictionary:
 		for k in ["evenement", "evenement_accueil"]:
 			if d.has(k):
 				ev[str(d[k])] = true
+		var cp = d.get("camp", {})
+		if cp is Dictionary:
+			for tr in cp.get("transformations", []):
+				if tr.has("evenement"):
+					ev[str(tr["evenement"])] = true
 	for t in D.technologies:
 		var e = t.get("eclairee_par", "")
 		for x in (e if e is Array else [e]):
@@ -151,23 +156,17 @@ func _deroule() -> void:
 	var c: Dictionary = g.cible_actuelle()
 	verifier(c.has("objet") and c["objet"].def.get("ressource", {}).has("silex"), "  la flèche montre un objet qui donne du silex")
 	E.ajouter({"silex": 3})
+	T.points = 0
 	E.signaler("silex_ramasse")
+	verifier(T.points >= 1, "le premier silex rapporte un point de savoir")
 	_etape("idee", "bouton arbre")
 	verifier(g.avancement({"possede": {"silex": 3}}) == [3, 3], "avancement d'une collecte : 3/3")
-	T.commencer("taille_silex")
+	verifier(T.commencer("taille_silex"), "le point dépensé : la taille du silex est maîtrisée")
 	_etape("eclats", "bouton fabriquer")
-	verifier(g.avancement(g.courant()["condition"]) == [0, 3], "avancement des objectifs du savoir : 0/3")
+	verifier(g._carte.mouse_filter == Control.MOUSE_FILTER_IGNORE, "la carte du guide laisse passer le doigt (on marche à travers)")
 	E.retirer({"silex": E.quantite("silex")})
 	_etape("eclats", "objet")
-	for i in 3:
-		E.signaler("eclat_taille")
-	verifier(g.avancement(g.courant()["condition"]) == [3, 3], "avancement des objectifs du savoir : 3/3")
-	verifier(g.murit(g.courant()["condition"]) > 0.0, "objectifs faits, savoir qui mûrit : la carte montre l'attente")
-	g._afficher(false)
-	verifier(g._progres.text.ends_with(" s"), "  attente en secondes (« %s »)" % g._progres.text)
-	verifier(g._carte.mouse_filter == Control.MOUSE_FILTER_IGNORE, "la carte du guide laisse passer le doigt (on marche à travers)")
-	T.etats["taille_silex"]["temps_restant"] = 0.0
-	T._verifier("taille_silex")
+	E.signaler("eclat_taille")
 	_etape("biface", "objet")
 	E.ajouter({"silex": 2, "pierre": 1})
 	_etape("biface", "bouton fabriquer")
@@ -181,10 +180,8 @@ func _deroule() -> void:
 	E.ajouter({"bois": 3, "allume_feu": 1})
 	_etape("feu", "bouton fabriquer")
 	E.signaler("feu_allume")
-	_etape("maitrise_feu", "objet")
-	E.ajouter({"bois": 10})
 	_etape("maitrise_feu", "bouton arbre")
-	T.commencer("maitrise_feu")
+	verifier(T.commencer("maitrise_feu"), "la maîtrise du feu s'apprend avec les points du premier feu")
 	_etape("rencontre", "objet etranger")
 	E.ajouter_membre(20.0)
 	_etape("feu_tribu", "")
@@ -212,7 +209,38 @@ func _deroule() -> void:
 	verifier(_id() == "repas", "le rappel de soif ne revient pas une deuxième fois")
 	m["besoins"]["eau"] = 100.0
 
-	T.etats["maitrise_feu"]["etat"] = "maitrisee"
+	# après le feu : la suite jusqu'au bronze (cordes, vannerie, argile, poterie, cuivre, étain)
+	E.signaler("repas_cuisine")
+	T.points = 0
+	_etape("cordes", "rien")    # pas encore de point : on découvre d'abord
+	T.points = 20
+	_etape("cordes", "bouton arbre")
+	T.commencer("cordes_fibres")
+	_etape("vannerie", "bouton arbre")
+	T.commencer("vannerie")
+	_etape("argile", "")
+	E.signaler("argile_ramassee")
+	_etape("poterie", "bouton arbre")
+	T.commencer("poterie")
+	_etape("pot", "")
+	E.signaler("pot_cuit")
+	_etape("malachite", "")
+	E.ajouter({"malachite": 1})
+	E.signaler("extrait_malachite")
+	_etape("fonte_cuivre", "bouton arbre")
+	T.commencer("fonte_cuivre")
+	_etape("four", "")
+	E.signaler("cuivre_fondu")
+	_etape("etain", "")
+	E.signaler("extrait_cassiterite")
+	T.points = 1
+	_etape("bronze", "rien")
+	verifier(g.avancement(g.courant()["condition"]) == [1, T.prix("bronze")], "avancement : les points réunis sur le prix du bronze (%s)" % [g.avancement(g.courant()["condition"])])
+	T.points = 20
+	_etape("bronze", "bouton arbre")
+	T.commencer("bronze")
+	_etape("alliage", "")
+	E.signaler("bronze_allie")
 	_etape("suite", "rien")
 	g._depuis_annonce = 100.0
 	_avancer()

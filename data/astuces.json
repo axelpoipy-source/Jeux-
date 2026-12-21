@@ -196,6 +196,15 @@
       ]
     },
     {
+      "id": "pile_atelier",
+      "rubrique": "outils",
+      "titre": "Poser toute la pile",
+      "texte": "À l'atelier, touche une ressource pour en poser une seule. Avec Ctrl + clic, ou un appui long au doigt, toute la pile va sur la peau d'un coup ; le même geste sur une pièce posée les reprend toutes.",
+      "declencheurs": [
+        "signal:eclat_taille"
+      ]
+    },
+    {
       "id": "sac_outils",
       "rubrique": "outils",
       "titre": "Le sac et les mains",

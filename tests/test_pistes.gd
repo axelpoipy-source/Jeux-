@@ -78,11 +78,15 @@ func _donnees() -> void:
 	T.reinitialiser()
 	T.etats["poterie"]["etat"] = "eclairee"
 	var e: Array = Pistes.pour_savoir("poterie")
-	verifier(e.size() == 2 and e[0].has("ressource"), "savoir entrevu : ses ressources à rassembler")
-	T.etats["poterie"]["etat"] = "en_apprentissage"
-	T.etats["poterie"]["progression"] = {}
-	e = Pistes.pour_savoir("poterie")
-	verifier(not e.is_empty() and e[0].has("objectif") and not e[0]["source"].is_empty(), "en apprentissage : ses objectifs, avec où les faire")
+	verifier(e.is_empty(), "savoir entrevu sans condition : rien à chercher, il s'achète avec des points")
+	T.etats["bronze"]["etat"] = "eclairee"
+	e = Pistes.pour_savoir("bronze")
+	verifier(not e.is_empty() and e[0].has("objectif") and not e[0]["source"].is_empty() and e[0].get("ressource_a_trouver", "") == "cassiterite",
+		"passage d'âge : le matériau à trouver, avec où le chercher (%s)" % [e])
+	for t in D.technologies:
+		if t.get("decouverte_requise", false):
+			T.etats[t["id"]]["etat"] = "eclairee"
+			verifier(not Pistes.pour_savoir(t["id"]).is_empty(), "%s : on dit où trouver son matériau" % t["id"])
 	T.etats["poterie"]["etat"] = "maitrisee"
 	e = Pistes.pour_savoir("poterie")
 	verifier(not e.is_empty() and e[0].has("recette"), "maîtrisé : les recettes qu'il ouvre")

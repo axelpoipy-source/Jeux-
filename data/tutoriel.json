@@ -17,93 +17,225 @@
         "explication": "Je suis la Main des Anciens. Tu es seul, à l'aube de l'humanité : ton but est de faire grandir ta tribu d'âge en âge, jusqu'aux étoiles.",
         "pc": "Marche avec Z, Q, S, D ou touche le sol.",
         "tactile": "Marche avec la manette en bas à gauche, ou touche le sol.",
-        "condition": {"deplacement": 90}
+        "condition": {
+          "deplacement": 90
+        }
       },
       {
         "id": "silex",
         "icone": "ui/ressources/silex.png",
-        "objectif": "Ramasse 3 silex",
+        "objectif": "Ramasse un silex",
         "explication": "Le silex est la pierre qui coupe. La flèche te montre le plus proche.",
+        "condition": {
+          "evenement": "silex_ramasse"
+        },
         "pc": "Approche-toi et appuie sur Espace. Garde-la enfoncée pour tout ramasser autour de toi.",
-        "tactile": "Touche-le, ou approche-toi et appuie sur la main. Garde-la appuyée pour tout ramasser autour de toi.",
-        "condition": {"possede": {"silex": 3}}
+        "tactile": "Touche-le, ou approche-toi et appuie sur la main. Garde-la appuyée pour tout ramasser autour de toi."
       },
       {
         "id": "idee",
-        "icone": "ui/icone_arbre.png",
+        "icone": "ui/point_savoir.png",
         "objectif": "Apprends la taille du silex",
-        "explication": "Ce silex t'a donné une idée ! Les savoirs sont cachés : chaque découverte en éclaire un dans l'arbre des savoirs. Ouvre-le, touche l'idée et commence à l'apprendre.",
-        "condition": {"savoir": "taille_silex", "etat": "en_apprentissage"}
+        "explication": "Chaque découverte t'apporte un point de savoir. Ouvre l'arbre des savoirs, touche le « ? » et dépense ton point : tu sauras tailler la pierre.",
+        "condition": {
+          "savoir": "taille_silex",
+          "etat": "maitrisee"
+        }
       },
       {
         "id": "eclats",
         "icone": "ui/ressources/eclat.png",
-        "objectif": "Taille 3 éclats",
-        "explication": "Apprendre, c'est pratiquer. Ouvre l'atelier : la recette s'est inscrite dans le livre. Chaque éclat coûte un silex.",
-        "condition": {"savoir": "taille_silex", "etat": "maitrisee"}
+        "objectif": "Taille un éclat",
+        "explication": "Ouvre l'atelier et pose un silex sur la peau : il devient un éclat tranchant. Chaque première fois te rapporte un point.",
+        "condition": {
+          "evenement": "eclat_taille"
+        }
       },
       {
         "id": "biface",
         "icone": "ui/ressources/biface.png",
         "objectif": "Taille un biface",
-        "explication": "Savoir maîtrisé ! Sa fiche raconte la vraie science derrière. Avec 2 silex et un galet, taille un biface : il abat les arbres et chasse.",
-        "condition": {"evenement": "biface_taille"}
+        "explication": "Avec 2 silex et un galet, taille un biface : il abat les arbres et chasse.",
+        "condition": {
+          "evenement": "biface_taille"
+        }
       },
       {
         "id": "kit",
         "icone": "ui/ressources/kit_allumage.png",
         "objectif": "Monte un kit d'allumage",
         "explication": "Le feu va tout changer. Deux silex frappés au-dessus de l'amadou, ce champignon sec des vieilles souches, font jaillir l'étincelle.",
-        "condition": {"evenement": "kit_allumage_monte"}
+        "condition": {
+          "evenement": "kit_allumage_monte"
+        }
       },
       {
         "id": "allume_feu",
         "icone": "ui/ressources/allume_feu.png",
         "objectif": "Prépare un allume-feu",
         "explication": "Des feuilles sèches autour de l'amadou attrapent la braise. Ramasse-les au sol ou arrache-les aux buissons.",
-        "condition": {"evenement": "allume_feu_prepare"}
+        "condition": {
+          "evenement": "allume_feu_prepare"
+        }
       },
       {
         "id": "feu",
         "icone": "ui/icone_camp.png",
         "objectif": "Allume un feu",
         "explication": "Trois bois, l'allume-feu et ton kit : à l'atelier ! Le feu réchauffe, éloigne les bêtes et cuit la viande.",
-        "condition": {"evenement": "feu_allume"}
+        "condition": {
+          "evenement": "feu_allume"
+        }
       },
       {
         "id": "maitrise_feu",
         "icone": "ui/branche_feu.png",
         "objectif": "Apprends la maîtrise du feu",
-        "explication": "Un feu né une fois ne suffit pas : apprends à le faire naître quand tu veux. L'arbre des savoirs demande 10 bois.",
-        "condition": {"savoir": "maitrise_feu", "etat": "en_apprentissage"}
+        "explication": "Ce premier feu t'a valu des points. Dans l'arbre, un nouveau « ? » t'attend après la taille du silex : la maîtrise du feu.",
+        "condition": {
+          "savoir": "maitrise_feu",
+          "etat": "maitrisee"
+        }
       },
       {
         "id": "rencontre",
         "icone": "ui/mises_a_jour/nomades.png",
         "objectif": "Trouve un autre humain",
         "explication": "Seul, on ne va pas loin. Un inconnu erre non loin d'ici : va à sa rencontre, il te suivra.",
-        "condition": {"membres": 2}
+        "condition": {
+          "membres": 2
+        }
       },
       {
         "id": "feu_tribu",
         "icone": "ui/icone_camp.png",
         "objectif": "Allume le feu de la tribu",
         "explication": "Vous voilà deux ! Un grand feu cerclé de 4 pierres fixe la tribu : ce sera votre campement, et chacun y aura sa tâche.",
-        "condition": {"evenement": "feu_tribu_allume"}
+        "condition": {
+          "evenement": "feu_tribu_allume"
+        }
       },
       {
         "id": "repas",
         "icone": "ui/ressources/viande_cuite.png",
         "objectif": "Cuis un repas",
-        "explication": "Chasse un petit gibier, biface en main, puis pose la viande sur la peau de l'atelier, près du feu. Tu maîtriseras le feu.",
-        "condition": {"savoir": "maitrise_feu", "etat": "maitrisee"}
+        "explication": "Chasse un petit gibier, biface en main, puis pose la viande sur la peau de l'atelier, près du feu.",
+        "condition": {
+          "evenement": "repas_cuisine"
+        }
+      },
+      {
+        "id": "cordes",
+        "icone": "ui/ressources/cordelette.png",
+        "objectif": "Apprends les cordes de fibres",
+        "explication": "Arrache des herbes et des fibres : chaque trouvaille t'apporte des points. Dans l'arbre, la branche des cordes s'ouvre après la taille du silex.",
+        "condition": {
+          "savoir": "cordes_fibres",
+          "etat": "maitrisee"
+        }
+      },
+      {
+        "id": "vannerie",
+        "icone": "ui/ressources/panier.png",
+        "objectif": "Apprends la vannerie",
+        "explication": "Tords une cordelette à l'atelier, puis suis la branche : après les cordes vient la vannerie, l'art de tresser.",
+        "condition": {
+          "savoir": "vannerie",
+          "etat": "maitrisee"
+        }
+      },
+      {
+        "id": "argile",
+        "icone": "ui/ressources/argile.png",
+        "objectif": "Trouve de l'argile",
+        "explication": "Une terre grasse et grise dort au bord des rivières, des lacs et des marais. Ramasses-en.",
+        "condition": {
+          "evenement": "argile_ramassee"
+        }
+      },
+      {
+        "id": "poterie",
+        "icone": "ui/ressources/pot.png",
+        "objectif": "Apprends la poterie",
+        "explication": "L'argile garde la forme des doigts. Dans l'arbre, la poterie suit la vannerie : avec elle, la tribu peut se poser.",
+        "condition": {
+          "savoir": "poterie",
+          "etat": "maitrisee"
+        }
+      },
+      {
+        "id": "pot",
+        "icone": "ui/ressources/pot.png",
+        "objectif": "Cuis un pot",
+        "explication": "Modèle l'argile à l'atelier, près d'un feu : le pot cuit garde l'eau et les grains.",
+        "condition": {
+          "evenement": "pot_cuit"
+        }
+      },
+      {
+        "id": "malachite",
+        "icone": "ui/ressources/malachite.png",
+        "objectif": "Trouve la pierre verte",
+        "explication": "Dans les flancs de montagne, certaines roches sont tachées de vert : frappe-les avec un percuteur ou un pic. C'est la malachite.",
+        "condition": {
+          "evenement": "extrait_malachite"
+        }
+      },
+      {
+        "id": "fonte_cuivre",
+        "icone": "ui/ressources/cuivre.png",
+        "objectif": "Apprends la fonte du cuivre",
+        "explication": "La pierre verte, chauffée bien plus fort qu'un feu de camp, laisse couler un métal rouge. Dans l'arbre, elle suit la poterie.",
+        "condition": {
+          "savoir": "fonte_cuivre",
+          "etat": "maitrisee"
+        }
+      },
+      {
+        "id": "four",
+        "icone": "ui/ressources/cuivre.png",
+        "objectif": "Bâtis un four de fondeur",
+        "explication": "Au camp, bâtis un four de fondeur et fonds-y la malachite : le cuivre coule.",
+        "condition": {
+          "evenement": "cuivre_fondu"
+        }
+      },
+      {
+        "id": "etain",
+        "icone": "ui/ressources/cassiterite.png",
+        "objectif": "Trouve l'étain des torrents",
+        "explication": "Le cuivre seul reste mou. Des grains noirs et lourds dorment dans les graviers des torrents, en haute montagne : lave-les à la batée.",
+        "condition": {
+          "evenement": "extrait_cassiterite"
+        }
+      },
+      {
+        "id": "bronze",
+        "icone": "ui/ressources/bronze.png",
+        "objectif": "Apprends le bronze",
+        "explication": "Cuivre et étain fondus ensemble font un métal dur. Dans l'arbre, le bronze suit la fonte du cuivre.",
+        "condition": {
+          "savoir": "bronze",
+          "etat": "maitrisee"
+        }
+      },
+      {
+        "id": "alliage",
+        "icone": "ui/ressources/hache_bronze.png",
+        "objectif": "Fonds ton premier bronze",
+        "explication": "Au four de fondeur, fonds ensemble le cuivre et l'étain : ta tribu entre dans l'âge du bronze !",
+        "condition": {
+          "evenement": "bronze_allie"
+        }
       },
       {
         "id": "suite",
         "icone": "ui/icone_aide.png",
         "objectif": "La suite t'appartient",
-        "explication": "Je me tais. La bulle en bas à gauche te dira quoi chercher, et où. La poterie, le cuivre, le bronze… À toi de traverser les âges !",
-        "condition": {"lu": 14}
+        "explication": "Je me tais. La bulle en bas à gauche te dira quoi chercher, et où. L'écriture, la roue, le fer… À toi de traverser les âges !",
+        "condition": {
+          "lu": 14
+        }
       }
     ],
     "rappels": [
@@ -112,9 +244,17 @@
         "icone": "ui/besoin_eau.png",
         "objectif": "Bois",
         "explication": "Tu as soif ! Va au bord d'une rivière ou d'un lac et agis sur l'eau. La mer est salée.",
-        "quand": {"besoin": "eau", "sous": 40},
-        "fin": {"besoin": "eau", "dessus": 80},
-        "cible": {"eau": true},
+        "quand": {
+          "besoin": "eau",
+          "sous": 40
+        },
+        "fin": {
+          "besoin": "eau",
+          "dessus": 80
+        },
+        "cible": {
+          "eau": true
+        },
         "duree_max_s": 60
       },
       {
@@ -122,9 +262,17 @@
         "icone": "ui/besoin_nourriture.png",
         "objectif": "Mange",
         "explication": "Tu as faim ! Cueille des baies ou des fruits, puis touche l'icône Manger en haut à droite.",
-        "quand": {"besoin": "nourriture", "sous": 40},
-        "fin": {"besoin": "nourriture", "dessus": 70},
-        "cible": {"aliment": true},
+        "quand": {
+          "besoin": "nourriture",
+          "sous": 40
+        },
+        "fin": {
+          "besoin": "nourriture",
+          "dessus": 70
+        },
+        "cible": {
+          "aliment": true
+        },
         "duree_max_s": 60
       },
       {
@@ -132,9 +280,17 @@
         "icone": "ui/besoin_sommeil.png",
         "objectif": "Dors",
         "explication": "Tu tombes de sommeil. 4 feuilles à l'atelier font un lit : couche-toi dessus.",
-        "quand": {"besoin": "sommeil", "sous": 30},
-        "fin": {"besoin": "sommeil", "dessus": 70},
-        "cible": {"recette": "etendre_lit_feuilles"},
+        "quand": {
+          "besoin": "sommeil",
+          "sous": 30
+        },
+        "fin": {
+          "besoin": "sommeil",
+          "dessus": 70
+        },
+        "cible": {
+          "recette": "etendre_lit_feuilles"
+        },
         "duree_max_s": 60
       },
       {
@@ -142,8 +298,12 @@
         "icone": "ui/icone_camp.png",
         "objectif": "Reste près du feu",
         "explication": "La nuit tombe. Il fait froid et les bêtes rôdent : un feu te protège.",
-        "quand": {"evenement": "nuit_tombee"},
-        "fin": {"lu": 16}
+        "quand": {
+          "evenement": "nuit_tombee"
+        },
+        "fin": {
+          "lu": 16
+        }
       }
     ]
   }

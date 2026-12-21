@@ -4,6 +4,7 @@ extends Node
 
 signal evenement(id: String)
 signal inventaire_change
+signal ressources_gagnees(gain: Dictionary)   # ce qui vient d'entrer dans le sac (déroulé du HUD)
 signal besoins_change
 signal message(texte: String)
 signal membre_arrive(id: int)
@@ -688,9 +689,12 @@ func _mourir(m: Dictionary, cause: String, texte := "") -> void:
 func signaler(id: String) -> void:
 	if id == str(_tribu().get("evenement_camp", "")):
 		fixer_tribu()
+	var neuf := not evenements_vus.has(id)
 	evenements_vus[id] = true
 	evenement.emit(id)
 	essayer("signal:" + id)
+	# points de savoir : la première fois que survient ce qui fait découvrir (Technologies)
+	Technologies.noter_evenement(id, neuf)
 
 
 # ------------------------------------------------------------------ recettes trouvées
@@ -944,6 +948,7 @@ func ajouter(gain: Dictionary) -> void:
 		if int(gain[id]) > 0:
 			_equiper_si_utile(id)
 	inventaire_change.emit()
+	ressources_gagnees.emit(gain)
 
 
 # ------------------------------------------------------------------ équipement
