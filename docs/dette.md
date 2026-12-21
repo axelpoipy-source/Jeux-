@@ -212,6 +212,14 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 | 2026-12-20 | Arbre (un seul parent par savoir) | Quelques parents sautent une époque faute de savoir plus proche qui ait du sens : alphabet et monnaie descendent de l'écriture et du commerce de l'étain sans passer par le fer ; la charrue lourde descend du fer sans passer par l'Antiquité classique. L'éclairement par les événements retient le joueur en pratique. | Revoir si le joueur automatique montre des sauts gênants. |
 | 2026-12-21 | Âges des sauvegardes | Une sauvegarde d'avant le 20/12 n'enregistre pas la durée d'une année : on la reconnaît à son fondateur qui paraîtrait plus jeune que l'âge de départ, et on la recale sur 96 s par an. Si le fondateur est mort et que le premier membre est un enfant né en jeu, une partie récente pourrait être recalée à tort (enfants vieillis). | Rien tant que la durée d'une année ne change plus ; les nouvelles sauvegardes enregistrent leur durée. |
 
+## Monde vivant (21/12)
+
+- Les voisins (tribus, hameaux, villages, villes) réutilisent les bâtiments du camp du joueur (tente, maison de torchis, agora, thermes, aqueduc…) : il n'y a pas encore de maisons propres aux âges suivants (maison romaine à tuiles, maison médiévale à colombages). Une ville antique ou médiévale est donc faite de maisons de torchis autour de ses monuments. À dessiner (PixelLab quand le crédit revient) puis à brancher par un palier « remplace » dans data/monde_vivant.json, sans code.
+- Les voisins ne font que vivre sous les yeux du joueur : on les salue, on échange au comptoir et avec les marchands, mais ils ne recrutent pas, ne se battent pas, ne cèdent pas de savoir. Leurs ouvriers font le geste d'abattre sans faire tomber l'arbre.
+- Une route est une courbe douce tirée de la graine entre deux établissements ; elle ne cherche pas de chemin : une route qui croiserait un lac, la mer ou un grand fleuve n'est pas tracée (les petites rivières se passent à gué). Elle peut passer sous un arbre.
+- Les convois de marchands ne sont pas sauvegardés : leur place sur la route se recalcule depuis l'heure du jeu quand ils réapparaissent hors de vue.
+- La carte du monde montre les établissements découverts (repère « village ») mais pas encore les routes.
+
 ## Carte du monde (21/12)
 
 - La carte assemblée à l'ouverture se limite à `vue_max_morceaux` morceaux autour du personnage (24, soit ~1 150 cases de côté) : un explorateur qui irait plus loin ne verrait pas ses terres lointaines sans y retourner. À lever si besoin par un assemblage à la demande pendant le défilement.

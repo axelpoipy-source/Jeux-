@@ -157,6 +157,34 @@ def ic_retour(t):
     t.poly([(4, 8), (8, 4), (8, 12)], "terre_1")
 
 
+def ic_village(t):
+    """Monde vivant : une hutte de chaume et une maison de torchis côte à côte, fumée du foyer."""
+    t.poly([(1, 12), (6, 5), (11, 12)], "sable_3")                  # hutte : toit conique
+    t.poly([(6, 5), (11, 12), (8, 12)], "terre_4")
+    t.rect(5, 10, 7, 12, "nuit_2")                                 # porte
+    t.rect(9, 11, 18, 17, "sable_2")                               # maison : murs
+    t.poly([(8, 11), (13, 6), (19, 11)], "terre_3")                # toit de chaume
+    t.ligne((9, 10), (18, 10), "terre_2")
+    t.rect(12, 13, 13, 17, "nuit_2")                               # porte
+    t.rect(15, 13, 16, 14, "nuit_2")                               # fenêtre
+    t.rect(1, 12, 8, 17, "peau_3")                                 # pied de la hutte
+    t.px(4, 3, "gris_4")                                           # fumée
+    t.px(5, 2, "gris_5")
+    t.px(4, 1, "gris_5")
+
+
+def ic_route(t):
+    """Routes et marchands : une route de dalles qui serpente, un ballot de marchandises."""
+    for (x, y) in ((2, 17), (5, 15), (8, 13), (10, 10), (12, 7), (15, 5), (18, 3)):
+        t.rect(x - 1, y - 1, x + 1, y, "gris_4")
+        t.px(x - 1, y + 1, "gris_2")
+        t.px(x + 1, y - 1, "gris_5")
+    t.ellipse(5, 6, 3, 2.5, "peau_2")                              # ballot
+    t.ligne((3, 6), (7, 6), "terre_2")
+    t.ellipse(15, 14, 2.5, 2.5, "sable_2")                         # jarre
+    t.rect(14, 11, 16, 12, "terre_3")
+
+
 def tout():
     icone("ui/icone_mises_a_jour.png", ic_rouleau)
     icone("ui/mises_a_jour/carte.png", ic_carte)
@@ -170,6 +198,8 @@ def tout():
     icone("ui/mises_a_jour/envol.png", ic_envol)
     icone("ui/mises_a_jour/telephone.png", ic_telephone)
     icone("ui/mises_a_jour/retour.png", ic_retour)
+    icone("ui/mises_a_jour/village.png", ic_village)
+    icone("ui/mises_a_jour/route.png", ic_route)
     print("Icônes des mises à jour générées.")
 
 
