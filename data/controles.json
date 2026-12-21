@@ -75,6 +75,10 @@
     ],
     "tribu": [
       "G"
+    ],
+    "pile": [
+      "Ctrl",
+      "Meta"
     ]
   },
   "noms": {
@@ -100,6 +104,7 @@
     "camp": "Bâtiments",
     "carte": "Carte du monde",
     "tribu": "Tribu",
+    "pile": "Toute la pile (à l'atelier)",
     "tiroir": "Tribu, bâtiments, réglages"
   },
   "camera": {
@@ -121,8 +126,9 @@
   "toucher": {
     "double_appui_s": 0.35,
     "double_appui_px": 24,
+    "appui_long_s": 0.45,
     "deplacement_au_clic": false,
-    "note": "Demande d'Axel (18/12 soir) : on ne se déplace plus en cliquant ou en touchant le sol : ZQSD / flèches sur PC, manette à l'écran sur téléphone. Toucher un membre de la tribu ouvre toujours ses tâches, et la pose d'un bâtiment se fait toujours au doigt. deplacement_au_clic: true remet l'ancien comportement (aller vers le point ou l'objet touché). portee_clic : toucher un objet à moins de portee_clic x la portée du personnage agit dessus (il fait les quelques pas qui manquent).",
+    "note": "appui_long_s : durée d'un appui long à l'atelier (pose ou reprend toute la pile, comme Ctrl + clic). Demande d'Axel (18/12 soir) : on ne se déplace plus en cliquant ou en touchant le sol : ZQSD / flèches sur PC, manette à l'écran sur téléphone. Toucher un membre de la tribu ouvre toujours ses tâches, et la pose d'un bâtiment se fait toujours au doigt. deplacement_au_clic: true remet l'ancien comportement (aller vers le point ou l'objet touché). portee_clic : toucher un objet à moins de portee_clic x la portée du personnage agit dessus (il fait les quelques pas qui manquent).",
     "portee_clic": 3.0
   },
   "joystick": {
