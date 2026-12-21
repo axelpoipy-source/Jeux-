@@ -54,7 +54,7 @@ Ressources de la préhistoire : silex, bois, branches, résine, nourriture (baie
 - **Passage d'âge** : un savoir `decouverte_requise` (fonte du cuivre, bronze, fer, argent, orfèvrerie, commerce de l'étain) attend en plus que son matériau soit trouvé (`eclairee_par` : malachite extraite, cassitérite lavée…) ; son « ? » montre l'icône de ce qu'il faut chercher et la fiche dit où (`a_trouver`, `a_trouver_ressource`).
 - **Idée** : l'évènement d'éclairement (`eclairee_par`) garde son rôle de message : quand il survient, l'idée vient (« ces tiges plient sans casser… ») et la bulle d'aide range la piste.
 - Les objectifs d'apprentissage (`apprentissage.objectifs`) ne bloquent plus rien : ils restent dans les données comme « premiers essais » que le guide et le joueur automatique proposent après l'achat (`docs/dette.md`).
-- **Maîtrise** : la fiche de savoir s'ouvre (la science réelle derrière la découverte) et reste consultable dans le livre des savoirs.
+- **Maîtrise** : la fiche de savoir s'ouvre (la science réelle derrière la découverte) et reste consultable dans le livre des savoirs. Elle montre d'abord un résumé de deux ou trois phrases ; « Afficher plus » déroule l'histoire complète. Dans `data/fiches/*.md`, le résumé est la ligne « > » sous le titre (240 signes au plus, vérifié par `test_donnees`).
 - Tout est décrit en JSON dans `data/technologies/` ; aucune technologie dans le code.
 
 ## Nomadisme

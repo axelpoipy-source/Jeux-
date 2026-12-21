@@ -2545,7 +2545,12 @@ func _remplir_echange(boite: Control, poste) -> void:
 		liste.add_child(b)
 
 
+## Fiche dépliée (tous les détails) ou réduite à son résumé ; toute fiche s'ouvre réduite.
+var _fiche_depliee := false
+
+
 func ouvrir_fiche(id: String) -> void:
+	_fiche_depliee = false
 	_ouvrir("fiche", id)
 
 
@@ -2557,11 +2562,21 @@ func _remplir_fiche(boite: Control, id) -> void:
 		var fin := texte.find("\n")
 		_titre(boite, texte.substr(2, fin - 2 if fin > 0 else -1).strip_edges())
 		texte = texte.substr(fin + 1) if fin > 0 else ""
+	# d'abord le résumé seul ; « Afficher plus » le remplace par l'histoire complète (qui le redit en détail)
+	var parties := Donnees.decouper_fiche(texte)
+	var pliable: bool = parties["resume"] != "" and parties["details"] != ""
+	if pliable:
+		texte = parties["details"] if _fiche_depliee else parties["resume"]
 	var r := RichTextLabel.new()
 	r.bbcode_enabled = true
 	r.text = _md_vers_bbcode(texte)
-	r.custom_minimum_size = Vector2(340, 150)    # titre orné au-dessus : la fenêtre tient sur un écran de téléphone
-	r.scroll_active = true
+	if pliable and not _fiche_depliee:
+		r.custom_minimum_size = Vector2(340, 0)
+		r.fit_content = true
+		r.scroll_active = false
+	else:
+		r.custom_minimum_size = Vector2(340, 150)    # titre orné au-dessus : la fenêtre tient sur un écran de téléphone
+		r.scroll_active = true
 	r.add_theme_font_size_override("normal_font_size", 10)
 	r.add_theme_font_size_override("bold_font_size", 10)
 	r.add_theme_font_size_override("italics_font_size", 10)
@@ -2571,6 +2586,11 @@ func _remplir_fiche(boite: Control, id) -> void:
 	penchee.base_font = r.get_theme_font("normal_font")
 	penchee.variation_transform = Transform2D(Vector2(1, 0), Vector2(0.2, 1), Vector2.ZERO)
 	r.add_theme_font_override("italics_font", penchee)
+	if pliable:
+		var b := _bouton(boite, "Afficher moins" if _fiche_depliee else "Afficher plus", func():
+			_fiche_depliee = not _fiche_depliee
+			_remplir(id))
+		b.name = "BoutonDetails"
 
 
 func _md_vers_bbcode(md: String) -> String:

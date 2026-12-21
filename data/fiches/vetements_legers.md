@@ -1,5 +1,7 @@
 # Les vêtements légers
 
+> En plein soleil, un vêtement ample protège mieux que la peau nue : il fait de l'ombre et laisse la sueur s'évaporer. On transpire moins, on boit moins, et on peut traverser les pays arides.
+
 Dans les pays chauds, on pourrait croire qu'il vaut mieux se découvrir. Les peuples du désert font l'inverse : ils se couvrent, mais avec des habits amples.
 
 ## Le soleil chauffe plus que l'air

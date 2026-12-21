@@ -63,6 +63,14 @@ func _initialize() -> void:
 		_ressources(d, t.get("apprentissage", {}).get("cout", {}), "technologie " + t["id"])
 		if not FileAccess.file_exists("res://data/" + t.get("fiche_savoir", "")):
 			erreurs.append("technologie %s : fiche %s introuvable" % [t["id"], t.get("fiche_savoir")])
+		else:
+			# titre, puis résumé court (« > ») montré d'abord, puis détails sous « Afficher plus »
+			var fiche: String = d.lire_fiche(t["fiche_savoir"])
+			var parties: Dictionary = d.decouper_fiche(fiche.substr(fiche.find("\n") + 1))
+			if not fiche.begins_with("# ") or parties["resume"] == "" or parties["details"] == "":
+				erreurs.append("technologie %s : la fiche doit avoir un titre, un résumé (« > ») et des détails" % t["id"])
+			elif parties["resume"].length() > 240:
+				erreurs.append("technologie %s : résumé de fiche trop long (%d signes, 240 au plus)" % [t["id"], parties["resume"].length()])
 		var tr = t.get("effets", {}).get("trace")
 		if tr and not d.traces.has(tr):
 			erreurs.append("technologie %s : trace inconnue %s" % [t["id"], tr])

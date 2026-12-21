@@ -1,5 +1,7 @@
 # Bronze
 
+> Vers 3300 avant notre ère, des fondeurs mêlent un peu d'étain au cuivre : une part pour neuf. Le bronze obtenu est bien plus dur, garde son tranchant et se coule facilement dans un moule.
+
 Vers 3300 avant notre ère, au Proche-Orient puis dans les Balkans et en Europe centrale, les fondeurs ajoutent de l'étain au cuivre. Le métal obtenu, le bronze, donne son nom à un âge entier. Ötzi, l'homme des glaces mort vers 3200 avant notre ère, portait encore une hache de cuivre presque pur ; quelques siècles plus tard, les haches de bronze se répandent dans toute l'Europe.
 
 **Pourquoi un mélange est-il plus dur que ses deux métaux ?** Dans le cuivre pur, les atomes sont rangés en couches régulières qui glissent facilement les unes sur les autres : le métal se plie et s'émousse. Les atomes d'étain, plus gros, se glissent dans ce rangement et le déforment. Les couches accrochent, ne glissent plus : avec environ une part d'étain pour neuf de cuivre, le bronze est deux à trois fois plus dur que le cuivre et garde son tranchant.

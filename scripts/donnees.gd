@@ -287,6 +287,17 @@ func lire_fiche(chemin: String) -> String:
 	return f.get_as_text()
 
 
+## Sépare une fiche (sans son titre) en résumé (les lignes « > » du début) et détails (la suite).
+func decouper_fiche(texte: String) -> Dictionary:
+	var resume := PackedStringArray()
+	var lignes := texte.strip_edges().split("\n")
+	var i := 0
+	while i < lignes.size() and lignes[i].begins_with(">"):
+		resume.append(lignes[i].substr(1).strip_edges())
+		i += 1
+	return {"resume": " ".join(resume), "details": "\n".join(lignes.slice(i)).strip_edges()}
+
+
 ## Habillage de l'âge atteint : image d'interface de l'âge précédent -> image de cet âge
 ## (data/technologies/branches.json, « ages[].interface.textures »). Toute l'interface passe par
 ## texture(), si bien que panneaux, boutons, sac, atelier et livre changent ensemble d'âge en âge.

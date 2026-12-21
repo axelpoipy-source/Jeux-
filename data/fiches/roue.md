@@ -1,5 +1,7 @@
 # Roue
 
+> La plus ancienne roue de bois conservée date d'environ 3150 avant notre ère. Rouler au lieu de frotter demande bien moins d'effort : un bœuf tire plusieurs centaines de kilos.
+
 La plus ancienne roue de bois conservée a été trouvée dans un marais près de Ljubljana, en Slovénie : un disque de deux planches de frêne, avec son essieu de chêne, daté d'environ 3150 avant notre ère. À la même époque, des chariots à roues pleines apparaissent en Mésopotamie, dans les steppes de la mer Noire et en Europe centrale.
 
 **Pourquoi si tard ?** La roue paraît simple, mais il faut que le trou du moyeu et l'essieu s'ajustent presque parfaitement, sinon tout grippe ou se brise. Il fallait des outils de métal pour fendre, dresser et percer les planches avec cette précision.

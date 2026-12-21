@@ -1,5 +1,7 @@
 # La maîtrise du feu
 
+> Des humains entretiennent le feu depuis environ un million d'années. Il lui faut du bois, de l'air et de la chaleur ; en échange, il cuit la nourriture, réchauffe, éclaire et éloigne les bêtes.
+
 Les plus anciennes traces de feu entretenu par des humains, dans la grotte de Wonderwerk en Afrique du Sud, ont environ un million d'années. L'usage régulier du feu se généralise vers 400 000 ans.
 
 ## Le triangle du feu

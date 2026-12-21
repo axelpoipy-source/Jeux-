@@ -1,5 +1,7 @@
 # Commerce de l'étain
 
+> L'étain du bronze est si rare qu'il faut aller le chercher très loin. Des caravanes d'ânes traversent des pays entiers, et les marchands s'entendent sur des poids et des contrats écrits pour échanger en confiance.
+
 Le bronze demande environ une part d'étain pour neuf de cuivre. Or l'étain est rare : quelques gisements seulement en Cornouailles, en Bretagne, dans les Monts Métallifères, en Anatolie, en Asie centrale. Dès le IIIe millénaire avant notre ère, de longues routes marchandes le transportent à travers des continents entiers.
 
 **Des marchands et leurs ânes.** À Kültepe (Kanesh), en Anatolie, des marchands assyriens ont laissé vers 1900 avant notre ère des milliers de tablettes : contrats, lettres, comptes. Leurs caravanes d'ânes portaient l'étain et les étoffes d'Assur jusqu'en Anatolie et en revenaient chargées d'argent.

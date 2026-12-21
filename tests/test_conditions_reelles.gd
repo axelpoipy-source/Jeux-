@@ -3,7 +3,8 @@ extends SceneTree
 ##  - au bord de l'eau, la soif basse, le bouton d'action boit au lieu de cueillir la berge ;
 ##  - le message « souffre de la chaleur » ne se répète pas d'une ombre à l'autre ;
 ##  - un lit de feuilles ne s'étend pas dans le gué ;
-##  - les fiches de savoir n'affichent plus d'étoiles autour de l'italique (*Homo erectus*).
+##  - les fiches de savoir n'affichent plus d'étoiles autour de l'italique (*Homo erectus*) ;
+##  - une fiche de savoir s'ouvre sur son résumé, « Afficher plus » montre les détails (21/12).
 ## Usage : godot --headless --path . -s tests/test_conditions_reelles.gd
 
 var _partie: Node
@@ -96,10 +97,35 @@ func _process(_delta: float) -> bool:
 		verifier(bb.find("*") < 0, "plus d'étoiles dans la fiche : " + bb)
 		verifier(bb.find("[i]Homo erectus[/i]") >= 0 and bb.find("[b]le feu[/b]") >= 0, "italique et gras rendus")
 
+		# 5. une fiche s'ouvre sur son résumé ; le bouton déroule puis replie les détails
+		var hud = _partie.hud
+		hud.ouvrir_fiche("maitrise_feu")
+		verifier(_bouton_fiche().text == "Afficher plus" and not _texte_fiche().contains("triangle"), "fiche ouverte : le résumé seul")
+		_bouton_fiche().pressed.emit()
+		verifier(_bouton_fiche().text == "Afficher moins" and _texte_fiche().contains("triangle"), "Afficher plus : tous les détails")
+		_bouton_fiche().pressed.emit()
+		verifier(_bouton_fiche().text == "Afficher plus" and not _texte_fiche().contains("triangle"), "Afficher moins : le résumé seul")
+		_bouton_fiche().pressed.emit()
+		hud.ouvrir_fiche("taille_silex")
+		verifier(_bouton_fiche().text == "Afficher plus", "la fiche suivante s'ouvre de nouveau réduite")
+		hud.fermer_panneau()
+
 		print("RÉUSSI" if _ok else "ÉCHOUÉ")
 		quit(0 if _ok else 1)
 		return true
 	return false
+
+
+## Bouton et texte de la fiche affichée (le contenu précédent attend encore d'être libéré).
+func _bouton_fiche() -> Button:
+	for b in _partie.hud._panneau.find_children("*", "Button", true, false):
+		if not b.is_queued_for_deletion() and not b.get_parent().is_queued_for_deletion() and b.text.begins_with("Afficher"):
+			return b
+	return null
+
+
+func _texte_fiche() -> String:
+	return _bouton_fiche().get_parent().find_children("*", "RichTextLabel", true, false)[0].text
 
 
 class Faux extends Node:
