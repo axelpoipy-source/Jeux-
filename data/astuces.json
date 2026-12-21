@@ -436,16 +436,17 @@
       "id": "chasser_echec",
       "rubrique": "animaux",
       "titre": "Chasser",
-      "texte": "À mains nues, le gibier est trop vif. Il faut une arme en main (un biface d'abord, puis l'épieu durci au feu et la lance), et de la patience.",
+      "texte": "Plus la bête est grosse, plus il faut d'arme et de monde. Lapin : biface. Biche, sanglier : épieu. Cerf, cheval : lance ou arc. Aurochs : à deux. Mammouth : lance et trois chasseurs.",
       "declencheurs": [
-        "echec:chasser"
+        "echec:chasser",
+        "echec:chasse_seul"
       ]
     },
     {
       "id": "gros_gibier",
       "rubrique": "animaux",
       "titre": "Gros gibier",
-      "texte": "Un grand animal nourrit toute la tribu, mais la chasse est dangereuse. Les rennes vivent dans la toundra, les buffles dans la savane.",
+      "texte": "Un grand animal nourrit toute la tribu, mais il faut plusieurs coups et il peut charger. Blessé, il ralentit : suis-le. Les rennes vivent dans la toundra, les buffles dans la savane.",
       "declencheurs": [
         "signal:gros_gibier_chasse"
       ]
@@ -540,7 +541,7 @@
       "id": "grotte",
       "rubrique": "savoirs",
       "titre": "Grottes",
-      "texte": "Une grotte abrite du froid et de la pluie. Ses parois attendent peut-être des peintures.",
+      "texte": "Il fait noir dans les galeries : une torche en main éclaire loin. Suis la lumière du jour pour ressortir.",
       "declencheurs": [
         "signal:grotte_exploree"
       ]

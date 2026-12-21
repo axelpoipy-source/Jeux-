@@ -738,6 +738,9 @@
   },
   "nappes_note": "Demande d'Axel (18/12) : aucune tuile de sol qui se répète des centaines de fois. Une nappe est une grande tache d'un autre sol dans un terrain (« sur ») : herbe grasse, prairie fleurie, terre nue, litière, mousse, aiguilles, herbe sèche, terre craquelée, galets, vase, lichen, éboulis, neige tassée, herbiers… Elle couvre les sommets du terrain où son bruit lent (frequence, en 1/unité) passe le seuil, avec les mêmes bords organiques que les terrains. Planches : outils/carte_tuiles.py (16 colonnes de masques x k*k lignes de variantes, k quelconque).",
   "nappes": [
+    {"id": "argile_grotte", "sur": "sol_grotte", "tuiles": "tiles/carte/grotte/nappes/argile.png", "frequence": 0.0042, "seuil": 0.34},
+    {"id": "calcite_grotte", "sur": "sol_grotte", "tuiles": "tiles/carte/grotte/nappes/calcite.png", "frequence": 0.0048, "seuil": 0.44},
+    {"id": "gravats_grotte", "sur": "sol_grotte", "tuiles": "tiles/carte/grotte/nappes/gravats.png", "frequence": 0.0062, "seuil": 0.4},
     {
       "id": "herbe_grasse_herbe",
       "sur": "herbe",
@@ -1016,6 +1019,17 @@
       "vitesse": 0.6,
       "variantes": "wang",
       "part_wang": 0.5
+    },
+    {
+      "id": "sol_grotte",
+      "tuiles": "tiles/carte/grotte/sol.png",
+      "vitesse": 0.95
+    },
+    {
+      "id": "roche_grotte",
+      "note": "Roche pleine autour des galeries (data/carte/grottes.json) ; parois : ce qui pend sous son bord bas, 0, 1 et 2 cases plus bas.",
+      "tuiles": "tiles/carte/grotte/roche.png",
+      "parois": ["tiles/carte/grotte/paroi_0.png", "tiles/carte/grotte/paroi_1.png", "tiles/carte/grotte/paroi_2.png"]
     }
   ],
   "bruits": {
@@ -1236,6 +1250,7 @@
       "craie_mine": 0.35,
       "flanc_mine": 0.4,
       "termitiere": 0.3,
+      "concretion": 0.2,
       "habitat": 0.3,
       "grotte": 0.4,
       "flanc_cuivre": 0.4,
@@ -1434,6 +1449,13 @@
     ]
   },
   "note_cadence_animations": "Chaque animation (bête qui broute, plante qui bouge) part d'une image au hasard et joue à une vitesse tirée dans cet intervalle, pour qu'une harde ne bouge pas d'un même geste.",
+  "fuite": {
+    "note": "Fuite des bêtes (Axel, 21/12 : elles restaient bloquées contre l'eau). La bête regarde vue_px devant elle ; si l'eau barre la route, elle prend le meilleur passage le long de la rive et garde cette direction cap_s secondes. constance_px : préférence pour la direction déjà prise (ou celle de la harde). ecart_menace_px : acculée, elle peut filer à côté de qui la poursuit, à cette distance au moins.",
+    "vue_px": 72,
+    "cap_s": 0.4,
+    "constance_px": 30,
+    "ecart_menace_px": 24
+  },
   "predateurs": {
     "note": "Prédateurs réactivés en douceur (Axel, 18/12). RARES : la graine élit un seul morceau par territoire de territoire_morceaux x territoire_morceaux morceaux, qui reçoit au plus un prédateur avec la probabilité « chance » (espèces par biome : règles de data/peuplement/), jamais à moins de distance_depart_min_px du départ. Le JOUR, un prédateur garde ses distances (il s'écarte à moins de distance_jour_px). La NUIT, il chasse qui passe à sa portée (detection_px x detection_nuit de l'objet), grogne avertissement_s secondes avant de charger, mord une fois (degats x facteur_degats) puis s'éloigne recul_apres_morsure_s secondes. Il ne s'approche jamais d'un repoussoir (feu, foyer de la tribu, palissade : rayon_px autour de l'objet posé) ; la torche équipée protège le meneur et ceux qui marchent à moins de torche.rayon_px de lui. Crier (action « effrayer ») le fait fuir recul_s secondes.",
     "actif": true,

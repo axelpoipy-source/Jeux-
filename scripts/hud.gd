@@ -122,6 +122,7 @@ func _ready() -> void:
 	_bouton_manger.pressed.connect(func(): _manger(_bouton_manger))
 	_bouton_manger.visible = false     # n'apparaît que s'il y a de quoi manger dans le sac
 	_bouton_sac = _ajouter_bouton("sac", "inventaire", func(): basculer("sac"))
+	Etat.sac_plein.connect(_sur_sac_plein)
 	# l'outil en main, en petit dans le coin du sac
 	_sac_outil = TextureRect.new()
 	_sac_outil.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
@@ -621,6 +622,12 @@ func _dessiner_bouton_barre(b: Button) -> void:
 	var ic: Texture2D = b.get_meta("icone", null)
 	if ic:
 		b.draw_texture(ic, ((b.size - ic.get_size()) / 2 + Vector2(0, 1 if enfonce else 0)).round(), m)
+	# le sac montre d'un trait ce qu'il pèse : il se remplit, et rougit quand il est plein
+	if b == _bouton_sac:
+		var part := Etat.poids_sac() / maxf(1.0, Etat.capacite_sac())
+		var q := Vector2(roundf(b.size.x / 2) - 6, roundf(b.size.y / 2) + 6)
+		b.draw_rect(Rect2(q, Vector2(12, 3)), Donnees.couleur("nuit_1"))
+		b.draw_rect(Rect2(q + Vector2(1, 1), Vector2(10.0 * clampf(part, 0.0, 1.0), 1)), Donnees.couleur(JaugePoids.couleur(part)))
 
 
 ## Côté de la zone de toucher d'une icône de la barre (data/controles.json « barre ») : le dessin
@@ -848,6 +855,8 @@ func _dessiner_tribu() -> void:
 
 ## Le sac suit le stock : il montre l'outil en main et sautille quand il se remplit.
 func _maj_stock() -> void:
+	if Etat.acteur != 0:
+		return                   # c'est le sac d'un autre joueur
 	var main := ""
 	var ordre := Etat.emplacements()
 	if not ordre.is_empty():
@@ -863,6 +872,7 @@ func _maj_stock() -> void:
 		tw.tween_property(_bouton_sac, "scale", Vector2(1.18, 1.18), 0.08)
 		tw.tween_property(_bouton_sac, "scale", Vector2.ONE, 0.14).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	_total_sac = total
+	_bouton_sac.queue_redraw()
 	if _panneau_nom == "sac":
 		_rafraichir_panneau()
 
@@ -967,9 +977,11 @@ func _agir() -> void:
 		secouer(_bouton_agir)
 		Etat.dire("Rien à portée : approche-toi d'une plante, d'une pierre ou d'un animal.")
 		return
-	if _selection.has_method("verifier") and not _selection.verifier().get("ok", true):
+	var v: Dictionary = _selection.verifier() if _selection.has_method("verifier") else {}
+	# trop peu de chasseurs : on y va quand même, le meneur appellera les siens sur place
+	if not v.get("ok", true) and not v.get("manque_chasseurs", false):
 		secouer(_bouton_agir)      # la raison part dans la bulle d'aide, qui s'anime
-		Etat.dire(str(_selection.verifier().get("raison", "")))
+		Etat.dire(str(v.get("raison", "")))
 		return
 	rebondir(_bouton_agir)
 	partie.humain.aller_agir(_selection)
@@ -980,7 +992,7 @@ func _agir() -> void:
 func _manger(b: Control) -> void:
 	if partie == null or partie.humain == null:
 		return
-	var repas_avant: Dictionary = Etat.inventaire.duplicate()
+	var repas_avant: Dictionary = Etat.stock().duplicate()
 	partie.manger()
 	var mange := ""
 	for r in repas_avant:
@@ -995,7 +1007,7 @@ func _manger(b: Control) -> void:
 
 ## Le sac contient-il un aliment ? (le bouton Manger ne se montre que dans ce cas)
 func _de_quoi_manger() -> bool:
-	for id in Etat.inventaire:
+	for id in Etat.stock():
 		if Etat.quantite(id) > 0 and Donnees.ressources.get(id, {}).get("aliment") != null:
 			return true
 	return false
@@ -1168,6 +1180,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			basculer("camp")
 	elif _panneau != null:
 		return
+	elif Etat.invite and ["suivant", "vitesse", "pause_jeu", "sauver_vite", "charger_vite"].any(func(a): return event.is_action(a)):
+		Etat.dire(_ensemble().message("a_l_hote"))
 	elif event.is_action("agir"):
 		partie.agir_le_plus_proche()
 	elif event.is_action("zoom_plus"):
@@ -1184,6 +1198,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		_maj_vitesse()
 	elif event.is_action("pause_jeu"):
 		get_tree().paused = not get_tree().paused
+		if _ensemble() != null:
+			_ensemble().en_pause = get_tree().paused
 		Etat.dire("Pause" if get_tree().paused else "Reprise")
 	elif event.is_action("sauver_vite"):
 		partie.sauvegarder()
@@ -1242,7 +1258,7 @@ func _entree_zoom(event: InputEvent) -> bool:
 
 # ------------------------------------------------------------------ panneaux
 func basculer(nom: String) -> void:
-	if not (nom in ["arbre", "fabriquer", "livre", "menu", "aide", "commandes", "sac", "camp", "maj", "carte", "tribu"]):
+	if not (nom in ["arbre", "fabriquer", "livre", "menu", "aide", "commandes", "sac", "camp", "maj", "carte", "tribu", "ensemble"]):
 		return
 	if _panneau_nom == nom:
 		fermer_panneau()
@@ -1253,7 +1269,7 @@ func basculer(nom: String) -> void:
 ## Touche « retour » d'Android (project.godot : quit_on_go_back=false) : elle ferme la fenêtre ouverte,
 ## sinon ouvre les Réglages (tuile Quitter) au lieu de couper la partie d'un coup, comme Échap sur PC.
 func _notification(what: int) -> void:
-	if what != NOTIFICATION_WM_GO_BACK_REQUEST or partie == null:
+	if what != NOTIFICATION_WM_GO_BACK_REQUEST or partie == null or not visible:
 		return
 	if _anneau != null:
 		fermer_taches()
@@ -1273,7 +1289,22 @@ func fermer_panneau() -> void:
 	_panneau = null
 	_panneau_nom = ""
 	_retirer_croix()
-	get_tree().paused = false
+	_pauser(false)
+
+
+func _ensemble() -> Node:
+	return partie.ensemble if partie != null and "ensemble" in partie else null
+
+
+## Une fenêtre arrête le temps, sauf à plusieurs : seule compte alors la pause de l'hôte.
+func _pauser(ouverte: bool) -> void:
+	var e := _ensemble()
+	get_tree().paused = e.en_pause if e != null and e.actif() else ouverte
+
+
+## La fenêtre « Jouer ensemble », ouverte d'elle-même quand on arrive par un lien.
+func montrer_ensemble() -> void:
+	_ouvrir("ensemble")
 
 
 func _ouvrir(nom: String, arg = null) -> void:
@@ -1297,7 +1328,7 @@ func _ouvrir(nom: String, arg = null) -> void:
 	if not (nom in ["fabriquer", "livre"]) and not (nom == "arbre" and not _habillage().is_empty()):
 		var p := _panneau
 		p.resized.connect(func(): _cuire_panneau(p))
-	get_tree().paused = true
+	_pauser(true)
 	_remplir(arg)
 	_poser_croix()
 	if nom == "sac":
@@ -1402,10 +1433,14 @@ func _remplir(arg) -> void:
 			_remplir_carte(boite)
 		"tribu":
 			_remplir_tribu(boite)
+		"ensemble":
+			_remplir_ensemble(boite)
 		"echange":
 			_remplir_echange(boite, arg)
 		"poste":
 			_remplir_poste(boite, arg)
+		"reserve":
+			_remplir_reserve(boite, arg)
 	_panneau.reset_size()
 	await get_tree().process_frame
 	if not is_instance_valid(_panneau) or not is_instance_valid(boite):
@@ -1839,7 +1874,9 @@ func _groupe_sac(id: String) -> int:
 ## possédée, complétée de cases vides. au_toucher(id) est appelé au toucher d'une case ;
 ## quantite(id) donne le nombre affiché (le stock par défaut). Chaque case porte l'id en meta
 ## « ressource ».
-func grille_inventaire(parent: Control, au_toucher: Callable, quantite: Callable = Callable(), colonnes := -1) -> GridContainer:
+## Sans « contenu », la grille montre le sac ; avec une quantite (l'atelier), tout ce dont on dispose
+## ici, réserve du camp comprise.
+func grille_inventaire(parent: Control, au_toucher: Callable, quantite: Callable = Callable(), colonnes := -1, contenu = null) -> GridContainer:
 	var reglage: Dictionary = Donnees.inventaire
 	if colonnes <= 0:
 		colonnes = int(reglage.get("colonnes", 6))
@@ -1849,16 +1886,17 @@ func grille_inventaire(parent: Control, au_toucher: Callable, quantite: Callable
 	grille.add_theme_constant_override("v_separation", 2)
 	parent.add_child(grille)
 	var ids: Array = []
-	for id in Etat.inventaire:
-		var n: int = quantite.call(id) if quantite.is_valid() else Etat.quantite(id)
+	var source: Dictionary = contenu if contenu is Dictionary else (Etat.stock() if quantite.is_valid() else Etat.inventaire)
+	for id in source:
+		var n: int = quantite.call(id) if quantite.is_valid() else Etat.quantite_sac(id)
 		if n > 0:
 			ids.append(id)
 	ids.sort_custom(_ordre_sac)
 	for id in ids:
-		var n: int = quantite.call(id) if quantite.is_valid() else Etat.quantite(id)
+		var n: int = quantite.call(id) if quantite.is_valid() else Etat.quantite_sac(id)
 		var chemin := Donnees.icone_ressource(id)
-		var c := _case_sac(Donnees.texture(chemin) if chemin != "" else null, n, Etat.est_equipe(id), 20, au_toucher.bind(id))
-		c.tooltip_text = Donnees.nom_ressource(id)
+		var c := _case_sac(Donnees.texture(chemin) if chemin != "" else null, n, Etat.est_equipe(id) and not is_same(source, Etat.reserve), 20, au_toucher.bind(id))
+		c.tooltip_text = "%s · %s" % [Donnees.nom_ressource(id), JaugePoids.en_clair(Etat.poids(id))]
 		c.set_meta("ressource", id)
 		grille.add_child(c)
 	var total := maxi(int(reglage.get("cases_min", 18)), ids.size())
@@ -1913,6 +1951,99 @@ func _remplir_sac(boite: Control) -> void:
 		equip.add_child(c)
 	corps.add_child(_motif("ui/sac_cordon.png", Vector2(4, 0)))
 	grille_inventaire(corps, _toucher_sac)
+	_pied_du_sac(boite)
+
+
+## Bas du sac : la jauge de poids, puis de quoi s'alléger. Au camp : tout ranger, ouvrir la réserve ;
+## ailleurs : poser à terre la chose touchée (une à une, toute la pile avec Ctrl ou un appui long).
+func _pied_du_sac(boite: Control) -> void:
+	var pied := HBoxContainer.new()
+	pied.name = "PiedDuSac"
+	pied.add_theme_constant_override("separation", 5)
+	boite.add_child(pied)
+	var j := JaugePoids.creer("ui/poids.png", Etat.poids_sac(), Etat.capacite_sac(), "Poids porté", Donnees.couleur("sable_3"), 64.0)
+	j.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	pied.add_child(j)
+	if partie == null or not ("camp" in partie) or partie.camp == null:
+		return
+	if Etat.au_camp:
+		_bouton_pied(pied, "Vider", "ui/reserve_vider.png", "Vider son sac dans la réserve (sauf outils et vêtements)", func(_n):
+			return not Etat.tout_deposer().is_empty())
+		_bouton_pied(pied, "Reserve", "ui/reserve_ouvrir.png", "Ouvrir la réserve du camp", func(_n):
+			var zones: Array = partie.camp.depots()
+			if not zones.is_empty():
+				ouvrir_reserve.call_deferred(zones[0])
+			return true)
+		return
+	var id := _sac_choix if Etat.quantite_sac(_sac_choix) > 0 else ""
+	var b := _bouton_pied(pied, "Poser", "ui/poser_a_terre.png",
+		"Poser à terre : " + Donnees.nom_ressource(id) if id != "" else "Touche une chose du sac pour la poser à terre", func(n):
+			return partie.camp.poser_a_terre(id, n))
+	b.disabled = id == ""
+	b.modulate.a = 1.0 if id != "" else 0.5
+
+
+## Bouton d'icône du bas du sac ; action(n) reçoit 1, ou un très grand nombre pour toute la pile, et
+## renvoie faux si rien ne s'est passé (le bouton tremble).
+func _bouton_pied(parent: Control, nom: String, icone: String, infobulle: String, action: Callable) -> Button:
+	var b := Button.new()
+	b.name = nom
+	b.icon = Donnees.texture(icone)
+	b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	b.focus_mode = Control.FOCUS_NONE
+	b.custom_minimum_size = Vector2(26, 22)
+	b.tooltip_text = infobulle
+	var agir := func(n: int):
+		if not action.call(n) and is_instance_valid(b):
+			secouer(b)
+	b.pressed.connect(func(): agir.call(1 << 30 if pile_demandee() else 1))
+	appui_long(b, func(): agir.call(1 << 30))
+	parent.add_child(b)
+	return b
+
+
+## Ctrl tenu (action « pile », modifiable dans Commandes) : toute la pile d'un coup.
+func pile_demandee() -> bool:
+	return InputMap.has_action("pile") and Input.is_action_pressed("pile")
+
+
+## Appui long, au doigt comme à la souris (relâcher avant l'annule).
+func appui_long(b: Button, action: Callable) -> void:
+	b.button_down.connect(func():
+		var tw := b.create_tween()
+		tw.tween_interval(float(Donnees.toucher.get("appui_long_s", 0.45)))
+		tw.tween_callback(action)
+		b.button_up.connect(tw.kill, CONNECT_ONE_SHOT))
+
+
+var _sac_choix := ""
+
+
+func ouvrir_reserve(zone: Node) -> void:
+	_ouvrir("reserve", zone)
+
+
+func _remplir_reserve(boite: Control, zone) -> void:
+	if not is_instance_valid(zone):
+		fermer_panneau()
+		return
+	var f := preload("res://scripts/fenetre_reserve.gd").new()
+	f.name = "Reserve"
+	boite.add_child(f)
+	f.construire(self, zone)
+
+
+## Trop lourd : le sac tremble dans la barre et ploie au-dessus du meneur (sans texte à lire).
+var _refus_ms := -10000
+
+
+func _sur_sac_plein() -> void:
+	if Time.get_ticks_msec() - _refus_ms < 1500:
+		return
+	_refus_ms = Time.get_ticks_msec()
+	secouer(_bouton_sac)
+	if partie and partie.humain and is_instance_valid(partie.humain):
+		icone_au_dessus(partie.humain, "ui/sac_plein.png")
 
 
 ## Motif d'ornement répété (frise, cordon) sur toute la longueur disponible.
@@ -1930,6 +2061,7 @@ func _motif(chemin: String, taille_min: Vector2) -> TextureRect:
 ## Toucher dans le sac : un outil se prend en main, autre chose montre seulement son nom.
 func _toucher_sac(id: String) -> void:
 	_sac_nom = Donnees.nom_ressource(id)
+	_sac_choix = id
 	if Etat.est_outil(id):
 		Etat.equiper(id)
 	else:
@@ -1975,6 +2107,8 @@ var _icones_objets: Dictionary = {}
 
 ## Une recette vient d'être trouvée : elle est notée dans le livre, qui clignote à l'atelier.
 func _sur_recette(id: String) -> void:
+	if Etat.acteur != 0:
+		return
 	_recettes_neuves[id] = true
 	# la dernière recette trouvée est en tête du livre (partie.recettes_visibles) : il s'ouvrira
 	# sur la première double page
@@ -2058,7 +2192,8 @@ func _remplir_carte(boite: Control) -> void:
 	var a := _atlas()
 	if a == null:
 		return
-	_titre(boite, "Carte")
+	var dessous: bool = partie.humain != null and partie.monde.sous_terre(partie.humain.position)
+	_titre(boite, str(Donnees.grottes.get("carte", {}).get("titre", "Carte")) if dessous else "Carte")
 	var ecran := _taille_ecran()
 	var vue: Control = preload("res://scripts/vue_atlas.gd").new()
 	vue.custom_minimum_size = Vector2(clampf(ecran.x - 80, 220, 440), clampf(ecran.y - 130, 110, 230)).floor()
@@ -2117,6 +2252,9 @@ func _tete_logement(boite: Control) -> void:
 	l.text = "%d / %d" % [places, Etat.membres.size()]
 	l.add_theme_color_override("font_color", Donnees.couleur("ciel_4" if places >= Etat.membres.size() else "fruit_2"))
 	tete.add_child(l)
+	if Etat.capacite_reserve > 0.0:
+		tete.add_child(JaugePoids.creer("ui/reserve_ouvrir.png", Etat.poids_de(Etat.reserve), Etat.capacite_reserve,
+			"La réserve du camp", _encre("ciel_4"), 52.0))
 
 
 ## Une carte du menu Bâtiments : le dessin du bâtiment et son coût en icônes (vert si le sac a
@@ -2304,7 +2442,7 @@ func _remplir_tribu(boite: Control) -> void:
 		rangee.custom_minimum_size = Vector2(190, 18)
 		rangee.tooltip_text = "Tu le diriges" if id == dirige else "Diriger"
 		var h: Node2D = partie.humains.get(id) if partie and "humains" in partie else null
-		rangee.disabled = id == dirige or h == null or not is_instance_valid(h)
+		rangee.disabled = id == dirige or h == null or not is_instance_valid(h) or h.get("distant") == true
 		if not rangee.disabled:
 			rangee.pressed.connect(func():
 				fermer_panneau()
@@ -2446,6 +2584,8 @@ func ouvrir_taches(h: Node2D) -> void:
 	var n := choix.size() + 1
 	var rayon := 24.0 + maxf(0.0, n - 6) * 2.5
 	for k in n:
+		if k == 0 and Etat.invite:
+			continue             # un invité garde son personnage
 		var b := Button.new()
 		b.focus_mode = Control.FOCUS_NONE
 		b.custom_minimum_size = Vector2(18, 18)
@@ -2644,10 +2784,14 @@ func _remplir_menu(boite: Control) -> void:
 	grille.add_theme_constant_override("v_separation", 4)
 	boite.add_child(grille)
 	var v: int = partie.vitesse_actuelle() if partie else 1
-	_tuile(grille, "ui/icone_vitesse.png", "Vitesse ×%d" % v, func(): partie.changer_vitesse(); _maj_vitesse(); _remplir(null))
-	_tuile(grille, "ui/reglages/sauver.png", "Sauver", func(): partie.sauvegarder(); fermer_panneau())
-	_tuile(grille, "ui/reglages/charger.png", "Charger", func(): fermer_panneau(); partie.charger())
-	_tuile(grille, "ui/reglages/nouvelle.png", "Nouvelle", func(): fermer_panneau(); partie.nouvelle_tentative(false))
+	# chez l'hôte, le temps et la sauvegarde sont les siens
+	if not Etat.invite:
+		_tuile(grille, "ui/icone_vitesse.png", "Vitesse ×%d" % v, func(): partie.changer_vitesse(); _maj_vitesse(); _remplir(null))
+		_tuile(grille, "ui/reglages/sauver.png", "Sauver", func(): partie.sauvegarder(); fermer_panneau())
+		_tuile(grille, "ui/reglages/charger.png", "Charger", func(): fermer_panneau(); partie.charger())
+		_tuile(grille, "ui/reglages/nouvelle.png", "Nouvelle", func(): fermer_panneau(); partie.nouvelle_tentative(false))
+	if _ensemble() != null and _ensemble().possible():
+		_tuile(grille, "ui/reglages/ensemble.png", "Jouer ensemble", func(): _ouvrir("ensemble"))
 	_tuile(grille, "ui/reglages/commandes.png", "Commandes", func(): _ouvrir("commandes"))
 	if Etat.son_coupe:
 		_tuile(grille, "ui/reglages/son_coupe.png", "Son coupé", func(): Etat.couper_son(false); _remplir(null))
@@ -2717,6 +2861,92 @@ func _remplir_menu(boite: Control) -> void:
 	var g := _ligne(boite, "Graine du monde : %d" % Etat.graine, "ciel_2", 180)
 	g.add_theme_font_size_override("font_size", 8)
 	g.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+
+
+## Jouer à plusieurs (data/ensemble.json, scripts/ensemble.gd) : inviter par un lien, voir qui est là.
+func _remplir_ensemble(boite: Control) -> void:
+	var e := _ensemble()
+	if not e.change.is_connected(_sur_ensemble):
+		e.change.connect(_sur_ensemble)
+	_titre(boite, "Jouer ensemble")
+	var grille := HBoxContainer.new()
+	grille.alignment = BoxContainer.ALIGNMENT_CENTER
+	grille.add_theme_constant_override("separation", 6)
+	match e.etat:
+		"seul", "echec":
+			if e.etat == "echec":
+				_centrer(_ligne(boite, e.message(e.raison), "ocre_rouge_3", 240))
+			_centrer(_ligne(boite, "Invite tes amis dans ta tribu : ils ouvrent ton lien et te rejoignent.", "ciel_4", 240))
+			_tuile(grille, "ui/reglages/inviter.png", "Inviter", func(): e.inviter())
+			_tuile(grille, "ui/reglages/chercher.png", "Chercher autour", func(): e.chercher())
+		"recherche", "voisins":
+			if not e.voisins().is_empty():
+				_centrer(_ligne(boite, "Touche une tribu pour demander à la rejoindre.", "ciel_4", 240))
+			else:
+				_centrer(_ligne(boite, "On cherche sur ton wifi…" if e.etat == "recherche" else e.message("personne"), "ciel_4", 240))
+			for v in e.voisins():
+				var src: String = v["src"]
+				_tuile(grille, "ui/reglages/ensemble.png", str(v["nom"]), func(): e.demander(src))
+			if e.etat == "voisins":
+				_tuile(grille, "ui/reglages/chercher.png", "Chercher", func(): e.chercher())
+			_tuile(grille, "ui/reglages/quitter.png", "Annuler", func(): e.annuler_recherche())
+		"demande":
+			_centrer(_ligne(boite, "L'hôte doit t'accepter…", "ciel_4", 240))
+			_tuile(grille, "ui/reglages/quitter.png", "Annuler", func(): e.annuler_recherche())
+		"ouverture":
+			_centrer(_ligne(boite, "Le lien se prépare…", "ciel_4", 240))
+		"connexion":
+			_centrer(_ligne(boite, "On rejoint la tribu de l'hôte…", "ciel_4", 240))
+			_tuile(grille, "ui/reglages/quitter.png", "Annuler", func(): e.arreter())
+		"hote":
+			for d in e.demandes:
+				var dem: Dictionary = d
+				_centrer(_ligne(boite, e.message("demande") % str(d["nom"]), "vegetation_4", 240))
+				var choix := HBoxContainer.new()
+				choix.alignment = BoxContainer.ALIGNMENT_CENTER
+				choix.add_theme_constant_override("separation", 6)
+				boite.add_child(choix)
+				_bouton(choix, "Accepter", func(): e.repondre(dem, true))
+				_bouton(choix, "Refuser", func(): e.repondre(dem, false))
+			_centrer(_ligne(boite, "Envoie ce lien. Garde le jeu affiché : s'il est caché, la partie s'arrête pour tous.", "ciel_4", 240))
+			var l := _centrer(_ligne(boite, e.lien(), "vegetation_4", 240))
+			l.autowrap_mode = TextServer.AUTOWRAP_ARBITRARY
+			_tuile(grille, "ui/reglages/copier.png", "Copier", func(): e.copier())
+			if e.peut_partager():
+				_tuile(grille, "ui/reglages/inviter.png", "Envoyer", func(): e.partager())
+			_tuile(grille, "ui/reglages/quitter.png", "Fermer", func(): e.arreter())
+		"invite":
+			_tuile(grille, "ui/reglages/quitter.png", "Quitter", func(): fermer_panneau(); e.arreter())
+	_rang_joueurs(boite, e)
+	boite.add_child(grille)
+
+
+func _centrer(l: Label) -> Label:
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	return l
+
+
+## Les joueurs présents : la plume de leur couleur et le nom de leur personnage.
+func _rang_joueurs(boite: Control, e: Node) -> void:
+	if e.joueurs.is_empty():
+		return
+	var rang := HBoxContainer.new()
+	rang.alignment = BoxContainer.ALIGNMENT_CENTER
+	rang.add_theme_constant_override("separation", 5)
+	boite.add_child(rang)
+	var couleurs: Array = Donnees.ensemble.get("couleurs", ["sable_3"])
+	for j in e.joueurs:
+		var pic := TextureRect.new()
+		pic.texture = Donnees.texture("ui/reglages/plume.png")
+		pic.modulate = Donnees.couleur(str(couleurs[int(j["rang"]) % couleurs.size()]))
+		pic.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
+		rang.add_child(pic)
+		_ligne(rang, str(Etat.membre(int(j["id"])).get("nom", "")), "ciel_4", 0).autowrap_mode = TextServer.AUTOWRAP_OFF
+
+
+func _sur_ensemble() -> void:
+	if _panneau != null and _panneau_nom == "ensemble":
+		_remplir(null)
 
 
 ## Tuile du panneau des réglages : grosse icône dans une case cousue, un mot dessous.
@@ -3177,5 +3407,7 @@ func _remplir_defaite(boite: Control, cause) -> void:
 			maitrisees += 1
 	_ligne(boite, "Le dernier membre de la tribu est mort de manque de %s." % cause, "ciel_3", 220)
 	_ligne(boite, "Survie : %d min %02d s · Savoirs maîtrisés : %d" % [int(Etat.temps_jeu) / 60, int(Etat.temps_jeu) % 60, maitrisees], "ciel_4", 220)
-	_bouton(boite, "Nouvelle tentative", func(): fermer_panneau(); partie.nouvelle_tentative(false))
-	_bouton(boite, "Rejouer le même monde", func(): fermer_panneau(); partie.nouvelle_tentative(true))
+	# renoncer à l'écran de création ramène ici
+	var retour := func(): afficher_defaite(str(cause))
+	_bouton(boite, "Nouvelle tentative", func(): fermer_panneau(); partie.nouvelle_tentative(false, retour))
+	_bouton(boite, "Rejouer le même monde", func(): fermer_panneau(); partie.nouvelle_tentative(true, retour))

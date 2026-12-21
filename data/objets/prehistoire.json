@@ -161,7 +161,12 @@
       "epuisement": {
         "apres_usages": 1
       },
-      "portee_action_px": 56
+      "portee_action_px": 56,
+      "chasse": {
+        "taille": "petit",
+        "poids_kg": 2,
+        "robustesse": 1
+      }
     },
     {
       "id": "bouquetin",
@@ -260,11 +265,11 @@
       "libelle_action": "Chasser le bouquetin",
       "duree_usage": 3.5,
       "requiert": {
-        "debloque": "chasse_distance",
-        "message": "Trop grand et trop rapide : il faudrait l'atteindre de loin."
+        "debloque": "chasser",
+        "message": "Trop vif pour des mains nues."
       },
       "ressource": {
-        "viande_crue": 2,
+        "viande_crue": 3,
         "peau": 1,
         "os": 1,
         "graisse": 1
@@ -273,7 +278,12 @@
       "epuisement": {
         "apres_usages": 1
       },
-      "portee_action_px": 96
+      "portee_action_px": 96,
+      "chasse": {
+        "taille": "moyen",
+        "poids_kg": 80,
+        "robustesse": 3
+      }
     },
     {
       "id": "aurochs",
@@ -376,16 +386,21 @@
         "message": "Trop grand et trop rapide : il faudrait l'atteindre de loin."
       },
       "ressource": {
-        "viande_crue": 6,
+        "viande_crue": 11,
         "peau": 2,
-        "os": 3,
-        "graisse": 2
+        "os": 5,
+        "graisse": 3
       },
       "evenement": "gros_gibier_chasse",
       "epuisement": {
         "apres_usages": 1
       },
-      "portee_action_px": 96
+      "portee_action_px": 96,
+      "chasse": {
+        "taille": "tres_grand",
+        "poids_kg": 900,
+        "robustesse": 22
+      }
     },
     {
       "id": "cheval",
@@ -488,16 +503,21 @@
         "message": "Trop grand et trop rapide : il faudrait l'atteindre de loin."
       },
       "ressource": {
-        "viande_crue": 4,
+        "viande_crue": 6,
         "peau": 1,
-        "os": 2,
+        "os": 3,
         "graisse": 1
       },
       "evenement": "gros_gibier_chasse",
       "epuisement": {
         "apres_usages": 1
       },
-      "portee_action_px": 96
+      "portee_action_px": 96,
+      "chasse": {
+        "taille": "grand",
+        "poids_kg": 350,
+        "robustesse": 8
+      }
     },
     {
       "id": "biche",
@@ -596,11 +616,11 @@
       "libelle_action": "Chasser la biche",
       "duree_usage": 3.5,
       "requiert": {
-        "debloque": "chasse_distance",
-        "message": "Trop grand et trop rapide : il faudrait l'atteindre de loin."
+        "debloque": "chasser",
+        "message": "Trop vif pour des mains nues."
       },
       "ressource": {
-        "viande_crue": 2,
+        "viande_crue": 3,
         "peau": 1,
         "os": 1,
         "graisse": 1
@@ -609,7 +629,12 @@
       "epuisement": {
         "apres_usages": 1
       },
-      "portee_action_px": 96
+      "portee_action_px": 96,
+      "chasse": {
+        "taille": "moyen",
+        "poids_kg": 110,
+        "robustesse": 4
+      }
     },
     {
       "id": "cerf",
@@ -712,7 +737,7 @@
         "message": "Trop grand et trop rapide : il faudrait l'atteindre de loin."
       },
       "ressource": {
-        "viande_crue": 3,
+        "viande_crue": 4,
         "peau": 1,
         "os": 2,
         "graisse": 1
@@ -721,7 +746,12 @@
       "epuisement": {
         "apres_usages": 1
       },
-      "portee_action_px": 96
+      "portee_action_px": 96,
+      "chasse": {
+        "taille": "grand",
+        "poids_kg": 200,
+        "robustesse": 6
+      }
     },
     {
       "id": "gazelle",
@@ -820,8 +850,8 @@
       "libelle_action": "Chasser la gazelle",
       "duree_usage": 3.0,
       "requiert": {
-        "debloque": "chasse_distance",
-        "message": "Trop grand et trop rapide : il faudrait l'atteindre de loin."
+        "debloque": "chasser",
+        "message": "Trop vif pour des mains nues."
       },
       "ressource": {
         "viande_crue": 2,
@@ -833,7 +863,12 @@
       "epuisement": {
         "apres_usages": 1
       },
-      "portee_action_px": 96
+      "portee_action_px": 96,
+      "chasse": {
+        "taille": "moyen",
+        "poids_kg": 25,
+        "robustesse": 2
+      }
     },
     {
       "id": "sanglier",
@@ -939,13 +974,18 @@
         "viande_crue": 3,
         "peau": 1,
         "os": 1,
-        "graisse": 1
+        "graisse": 2
       },
       "evenement": "gibier_chasse",
       "epuisement": {
         "apres_usages": 1
       },
-      "portee_action_px": 56
+      "portee_action_px": 56,
+      "chasse": {
+        "taille": "moyen",
+        "poids_kg": 100,
+        "robustesse": 4
+      }
     },
     {
       "id": "marmotte",
@@ -1051,7 +1091,12 @@
       "epuisement": {
         "apres_usages": 1
       },
-      "portee_action_px": 56
+      "portee_action_px": 56,
+      "chasse": {
+        "taille": "petit",
+        "poids_kg": 5,
+        "robustesse": 1
+      }
     },
     {
       "id": "lievre_desert",
@@ -1156,7 +1201,12 @@
       "epuisement": {
         "apres_usages": 1
       },
-      "portee_action_px": 56
+      "portee_action_px": 56,
+      "chasse": {
+        "taille": "petit",
+        "poids_kg": 3,
+        "robustesse": 1
+      }
     },
     {
       "id": "point_eau",
@@ -3223,7 +3273,8 @@
         }
       },
       "action": "explorer",
-      "libelle_action": "Explorer la grotte",
+      "libelle_action": "Entrer dans la grotte",
+      "passage": "interieur",
       "duree_usage": 3.0,
       "evenement": "grotte_exploree",
       "portee_action_px": 36,
@@ -3373,16 +3424,21 @@
         "message": "Trop grand et trop rapide : il faudrait l'atteindre de loin."
       },
       "ressource": {
-        "viande_crue": 3,
+        "viande_crue": 4,
         "peau": 1,
-        "os": 1,
+        "os": 2,
         "graisse": 1
       },
       "evenement": "gros_gibier_chasse",
       "epuisement": {
         "apres_usages": 1
       },
-      "portee_action_px": 96
+      "portee_action_px": 96,
+      "chasse": {
+        "taille": "grand",
+        "poids_kg": 150,
+        "robustesse": 5
+      }
     },
     {
       "id": "mammouth",
@@ -3443,16 +3499,21 @@
         "message": "Trop grand et trop rapide : il faudrait l'atteindre de loin."
       },
       "ressource": {
-        "viande_crue": 8,
-        "peau": 2,
-        "os": 3,
-        "graisse": 3
+        "viande_crue": 30,
+        "peau": 5,
+        "os": 14,
+        "graisse": 8
       },
       "evenement": "gros_gibier_chasse",
       "epuisement": {
         "apres_usages": 1
       },
-      "portee_action_px": 96
+      "portee_action_px": 96,
+      "chasse": {
+        "taille": "colosse",
+        "poids_kg": 5000,
+        "robustesse": 45
+      }
     },
     {
       "id": "buffle",
@@ -3555,16 +3616,21 @@
         "message": "Trop grand et trop rapide : il faudrait l'atteindre de loin."
       },
       "ressource": {
-        "viande_crue": 5,
-        "peau": 1,
-        "os": 2,
-        "graisse": 2
+        "viande_crue": 9,
+        "peau": 2,
+        "os": 4,
+        "graisse": 3
       },
       "evenement": "gros_gibier_chasse",
       "epuisement": {
         "apres_usages": 1
       },
-      "portee_action_px": 96
+      "portee_action_px": 96,
+      "chasse": {
+        "taille": "tres_grand",
+        "poids_kg": 650,
+        "robustesse": 18
+      }
     },
     {
       "id": "goeland",

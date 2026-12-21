@@ -104,7 +104,7 @@ func maitrises_de_l_age(age: String) -> int:
 
 ## Ajoute des points (découverte) ; « raison » sert à l'affichage (recette, evenement, membre).
 func gagner(n: int, raison := "") -> void:
-	if n <= 0 or not Etat.en_cours:
+	if n <= 0 or not Etat.en_cours or Etat.invite:
 		return
 	points += n
 	points_gagnes_total += n
@@ -214,6 +214,9 @@ func epoque_ouverte(id: String) -> Dictionary:
 func commencer(id: String) -> bool:
 	if not peut_apprendre(id)["ok"]:
 		return false
+	if Etat.invite:
+		Etat.pour_hote.emit("apprendre", [id], false)
+		return true
 	points -= prix(id)
 	maitriser(id)
 	return true

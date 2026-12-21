@@ -160,7 +160,7 @@ func _remettre_mesures() -> void:
 		"releves": [], "bilans": [], "blocages": {}, "evenements": {}, "fin": {},
 		"points": {}, "points_t": [], "feu_tribu_t": -1.0, "tribu_t": -1.0, "batiments": {}, "attaques": 0, "blessures": 0,
 	}
-	_inv_avant = E.inventaire.duplicate()
+	_inv_avant = E.tout_le_stock().duplicate()
 
 
 var _inv_avant := {}
@@ -232,7 +232,7 @@ func _sur_evenement(ev: String) -> void:
 func _mesurer(delta: float) -> void:
 	M["activites"][_activite] = float(M["activites"].get(_activite, 0.0)) + delta
 	# récolte et consommation : différence d'inventaire d'une image à l'autre
-	var inv: Dictionary = E.inventaire
+	var inv: Dictionary = E.tout_le_stock()
 	for id in inv:
 		var dq := int(inv[id]) - int(_inv_avant.get(id, 0))
 		if dq > 0:
@@ -270,7 +270,7 @@ func _mesurer(delta: float) -> void:
 		M["releves"].append({"t": _t(), "membres": E.membres.size(), "etat_tribu": snappedf(E.etat_tribu, 0.1),
 			"reserve": E.reserve_nourriture(), "besoin_jour": E.besoin_nourriture_jour() if E.gestion_tribu else 0,
 			"maitrises": _compte("maitrisee"), "age": T.age_courant(), "saison": str(E.saison().get("id", "")),
-			"stock": E.inventaire.duplicate()})
+			"stock": E.tout_le_stock().duplicate()})
 
 
 func _compte(etat: String) -> int:
@@ -403,11 +403,36 @@ func _suivante() -> bool:
 
 
 # ------------------------------------------------------------------ décisions
+## Comme un joueur : au camp, on vide un sac qui s'alourdit ; au loin, quand il déborde, on pose à
+## terre ce qu'on a en trop de plus lourd.
+func _gerer_le_sac() -> void:
+	if E.poids_libre() > 0.3 * E.capacite_sac():
+		return
+	if E.au_camp:
+		E.tout_deposer()
+		return
+	if E.poids_libre() > 0.1 * E.capacite_sac():
+		return
+	var lourd := ""
+	for id in E.inventaire:
+		if not E.se_garde(id) and not D.ressources.get(id, {}).has("aliment") and E.quantite_sac(id) > 6 \
+				and (lourd == "" or E.poids(id) * E.quantite_sac(id) > E.poids(lourd) * E.quantite_sac(lourd)):
+			lourd = id
+	if lourd != "":
+		M["sac_deleste"] = int(M.get("sac_deleste", 0)) + 1
+		p.camp.poser_a_terre(lourd, E.quantite_sac(lourd) / 3)
+
+
 func _decider(h: Node) -> void:
 	var m: Dictionary = E.membre(h.membre_id)
 	if m.is_empty():
 		return
+	# entré dans une grotte pour voir : le joueur auto ne s'oriente pas dans les galeries, il ressort
+	if p.monde.sous_terre(h.position):
+		p.sortir_de_grotte()
+		return
 	_noter_eau(h)
+	_gerer_le_sac()
 	# 1. survie (avant le feu de la tribu, chacun pour soi)
 	if not E.gestion_tribu:
 		var b: Dictionary = m["besoins"]
@@ -655,7 +680,7 @@ func _curiosite(h: Node) -> bool:
 			return false
 		# par simple curiosité, on ne s'acharne pas sur ce qui demande un outil qu'on n'a pas
 		# (poisson sans harpon) : ce sont les objectifs qui iront chercher l'outil
-		if not o.verifier()["ok"] and not (E.quantite(_outil_requis(o)) > 0 or E.possede_outil_pour(str(o.def.get("action", "")))):
+		if not o.verifier()["ok"] and not (E.quantite(_outil_requis(o)) > 0 or (E.possede_outil_pour(str(o.def.get("action", ""))) and not o.def.has("chasse"))):
 			return false
 		if not (str(o.def.get("action", "")) in ["ramasser", "cueillir", "abattre", "chasser", "pecher", "miner", "fouiller", "explorer"]):
 			return false
@@ -947,8 +972,18 @@ func _outil_requis(o: Node) -> String:
 	var req: Dictionary = o.def.get("requiert", {})
 	if req.has("outil"):
 		return str(req["outil"])
+	if o.def.has("chasse"):
+		return str(D.chasse["tailles"][o.def["chasse"]["taille"]]["arme_montree"])
 	var go: Dictionary = D.inventaire.get("gestes_outilles", {}).get(str(o.def.get("action", "")), {})
 	return str(go.get("outil_montre", ""))
+
+
+## Pour une bête, l'arme doit être à la mesure de sa taille (data/chasse.json).
+func _arme_suffit(id: String, o: Node) -> bool:
+	if not o.def.has("chasse"):
+		return true
+	return int(D.ressources[id]["outil"].get("chasse", {}).get("puissance", 0)) \
+		>= int(D.chasse["tailles"][o.def["chasse"]["taille"]]["puissance"])
 
 
 func _objet_proche(filtre: Callable) -> Node:
@@ -986,7 +1021,7 @@ func _aller_agir(o: Node, prof: int) -> bool:
 		if outil != "":
 			if E.quantite(outil) > 0 or E.possede_outil_pour(str(o.def.get("action", ""))):
 				for id in E.inventaire:
-					if E.est_outil(id) and (id == outil or str(o.def.get("action", "")) in E._gestes(id)):
+					if E.est_outil(id) and (id == outil or str(o.def.get("action", "")) in E._gestes(id)) and _arme_suffit(id, o):
 						E.equiper(id)
 						break
 				if o.verifier()["ok"]:
@@ -1182,7 +1217,7 @@ func _combo_suivant() -> Dictionary:
 func _reel(id: String) -> String:
 	if E.quantite(id) > 0:
 		return id
-	for r in E.inventaire:
+	for r in E.stock():
 		if D.famille(r) == id and E.quantite(r) > 0:
 			return r
 	return ""
@@ -1190,7 +1225,7 @@ func _reel(id: String) -> String:
 
 func _au_hasard() -> String:
 	var ids: Array = []
-	for id in E.inventaire:
+	for id in E.stock():
 		if E.quantite(id) > 0:
 			ids.append(id)
 	if ids.is_empty():
@@ -1384,7 +1419,7 @@ func _fin_de_partie() -> void:
 	M["membres_fin"] = E.membres.size()
 	M["age_fin"] = T.age_courant()
 	M["maitrises_fin"] = _compte("maitrisee")
-	M["stock_fin"] = E.inventaire.duplicate()
+	M["stock_fin"] = E.tout_le_stock().duplicate()
 	M["etats_savoirs"] = {}
 	for tt in D.technologies:
 		M["etats_savoirs"][tt["id"]] = T.etat(tt["id"])

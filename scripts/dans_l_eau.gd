@@ -65,13 +65,19 @@ func _genoux() -> float:
 
 func _process(delta: float) -> void:
 	_temps += delta
+	# une bête hors de l'écran : personne ne voit ses pattes
+	if not ("membre_id" in corps) and is_instance_valid(corps.get("carte")) and not corps.carte.en_vue(corps.position):
+		return
 	var sp: AnimatedSprite2D = corps.get("sprite")
 	if sp != _sprite:
 		# nouvelle tenue, nouvelle image : on reprend le shader
 		_sprite = sp
 		if _sprite:
-			_mat = ShaderMaterial.new()
-			_mat.shader = _shader
+			_mat = _sprite.material as ShaderMaterial
+			# un personnage aux teintes choisies a déjà un matériau, qui sait aussi couper à la ligne d'eau
+			if _mat == null or _mat.shader != Apparence.SHADER:
+				_mat = ShaderMaterial.new()
+				_mat.shader = _shader
 			_mat.set_shader_parameter("eau", Donnees.couleur("eau_1"))
 			_sprite.material = _mat
 	if _sprite == null or not is_instance_valid(corps.get("carte")):
@@ -86,7 +92,7 @@ func _process(delta: float) -> void:
 	var dans: bool = corps.visible and k.eau_a(corps.position) == 3
 	bateau = ""
 	if "membre_id" in corps and k.eau_bloque(corps.position) and not k.sur_pont(corps.position):
-		bateau = k.embarcation_a(corps.position)
+		bateau = corps.bateau_du_reseau() if corps.get("distant") == true and Etat.diriges.has(corps.membre_id) else k.embarcation_a(corps.position)
 	if _coque.type != bateau:
 		_coque.type = bateau
 		z_index = -2 if bateau != "" else 1      # les rides passent sous l'embarcation
@@ -94,7 +100,7 @@ func _process(delta: float) -> void:
 		_coque.queue_redraw()
 	# une voile au sac se hisse sur l'embarcation (navigation.voile)
 	var vo: Dictionary = Donnees.carte.get("navigation", {}).get("voile", {})
-	var hissee: bool = bateau != "" and not vo.is_empty() and Etat.quantite(str(vo.get("ressource", ""))) > 0
+	var hissee: bool = bateau != "" and not vo.is_empty() and Etat.quantite_sac(str(vo.get("ressource", ""))) > 0
 	if _coque.voile != hissee:
 		_coque.voile = hissee
 		_coque.queue_redraw()

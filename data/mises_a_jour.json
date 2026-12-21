@@ -2,12 +2,75 @@
   "note": "Notes de mises à jour montrées dans le petit onglet discret (rouleau de peau). La plus récente EN PREMIER. Une entrée par publication : id unique (date + lettre), date lisible, notes courtes pour un joueur (une phrase, sans jargon), chacune avec une icône (chemin sous assets/, 20x20 px fins conseillé). Marche à suivre : CLAUDE.md, section « Notes de mises à jour ».",
   "mises_a_jour": [
     {
-      "id": "2026-12-21n",
+      "id": "2026-12-21u",
       "date": "21 décembre, soir",
       "notes": [
         {"icone": "ui/point_savoir.png", "texte": "Les savoirs se méritent : chaque savoir appris rend le suivant un peu plus cher en points."},
-        {"icone": "ui/icone_arbre.png", "texte": "Fabriquer un objet pour la première fois ne compte plus deux fois : un seul point par découverte."},
+        {"icone": "ui/icone_arbre.png", "texte": "Les points viennent des vraies découvertes : cueillir ou ramasser ne suffit plus, sauf ton premier silex."},
         {"icone": "ui/guide/main.png", "texte": "Suis la Main des Anciens jusqu'à la poterie : c'est là que l'arbre te mène le plus loin."}
+      ]
+    },
+    {
+      "id": "2026-12-21t",
+      "date": "21 décembre, nuit",
+      "notes": [
+        {"icone": "ui/reglages/ensemble.png", "texte": "Jouer ensemble : ton ami ramasse, chasse, fabrique et bâtit, comme toi."},
+        {"icone": "ui/barre/sac.png", "texte": "Chacun a son sac, ses outils et ses besoins ; la réserve du camp est à tous."},
+        {"icone": "ui/creation/peau.png", "texte": "Ton ami arrive avec le personnage qu'il a composé."}
+      ]
+    },
+    {
+      "id": "2026-12-21s",
+      "date": "21 décembre, nuit",
+      "notes": [
+        {"icone": "ui/poids.png", "texte": "Chaque objet a son vrai poids : ton sac porte 30 kg, et 45 avec un panier."},
+        {"icone": "ui/reserve_ouvrir.png", "texte": "Près du feu de la tribu, une peau à provisions garde vos réserves : touche-la pour ranger."},
+        {"icone": "ui/reserve_vider.png", "texte": "Un bouton vide ton sac d'un coup au camp, en gardant tes outils et tes vêtements."},
+        {"icone": "ui/poser_a_terre.png", "texte": "Trop chargé en route ? Pose un ballot à terre et reviens le chercher."},
+        {"icone": "ui/ressources/peau.png", "texte": "Une grosse bête ne tient pas dans ton sac : le reste t'attend à terre, en ballot."}
+      ]
+    },
+    {
+      "id": "2026-12-21r",
+      "date": "21 décembre, nuit",
+      "notes": [
+        {"icone": "ui/ressources/lance.png", "texte": "Plus la bête est grosse, plus il faut d'arme et de monde : le mammouth demande une lance et trois chasseurs."},
+        {"icone": "ui/ressources/peau.png", "texte": "Les animaux que tu poursuis ne restent plus bloqués au bord de l'eau : ils longent la rive."}
+      ]
+    },
+    {
+      "id": "2026-12-21q",
+      "date": "21 décembre, nuit",
+      "notes": [
+        {"icone": "ui/reglages/chercher.png", "texte": "Trouve les parties ouvertes sur ton wifi : Réglages, Jouer ensemble, Chercher autour."}
+      ]
+    },
+    {
+      "id": "2026-12-21p",
+      "date": "21 décembre, nuit",
+      "notes": [
+        {"icone": "ui/ressources/pierre.png", "texte": "Entre dans les grottes : galeries, salles cachées, lac souterrain."},
+        {"icone": "ui/ressources/torche.png", "texte": "Une torche en main éclaire les galeries, et la nuit dehors."},
+        {"icone": "ui/barre/carte.png", "texte": "Chaque grotte a sa propre carte, qui se dévoile en marchant."}
+      ]
+    },
+    {
+      "id": "2026-12-21o",
+      "date": "21 décembre, nuit",
+      "notes": [
+        {"icone": "ui/reglages/ensemble.png", "texte": "Joue avec tes amis : Réglages, Jouer ensemble, puis envoie ton lien. Ils arrivent dans ta tribu."},
+        {"icone": "ui/icone_camp.png", "texte": "Le jeu ne saccade plus quand ta tribu grandit et que la partie dure."},
+        {"icone": "ui/reglages/nouvelle.png", "texte": "Une nouvelle partie se lance bien plus vite."}
+      ]
+    },
+    {
+      "id": "2026-12-21n",
+      "date": "21 décembre, nuit",
+      "notes": [
+        {"icone": "ui/creation/peau.png", "texte": "Nouvelle partie : compose ton personnage ! Silhouette, peau, cheveux, vêtement et nom, à toi de choisir."},
+        {"icone": "ui/creation/osselets.png", "texte": "Pas d'idée ? Jette les osselets : ils tirent un personnage ou un nom au hasard."},
+        {"icone": "ui/reglages/nouvelle.png", "texte": "Pendant que le monde se dessine, ton personnage traverse la plaine à l'aube."},
+        {"icone": "ui/ressources/cape_fourrure.png", "texte": "Avec la cape de fourrure, le chasseur ne disparaît plus quand il marche de côté."}
       ]
     },
     {

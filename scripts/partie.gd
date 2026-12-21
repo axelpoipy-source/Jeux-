@@ -64,13 +64,18 @@ func _ready() -> void:
 	Technologies.technologie_maitrisee.connect(_sur_maitrise)
 	var sauvegarde := Etat.lire_sauvegarde()
 	if sauvegarde.is_empty():
-		nouvelle_partie(Etat.graine_neuve())
+		_premiere_partie()
 	else:
 		charger(sauvegarde)
 
 
-func nouvelle_partie(graine: int) -> void:
-	await _construire_et_lancer(graine)
+func _premiere_partie() -> void:
+	nouvelle_partie(Etat.graine_neuve())
+
+
+## Lance tout de suite une partie, sans écran de création (personne : voir scripts/apparence.gd).
+func nouvelle_partie(graine: int, personne: Dictionary = {}) -> void:
+	await _construire_et_lancer(graine, personne)
 
 
 func _construire(graine: int) -> void:
@@ -484,7 +489,15 @@ func combiner(sol: Dictionary, sur_place := false, choix := {}) -> Dictionary:
 	if not v["ok"]:
 		Etat.essayer("echec:fabriquer_lieu")
 		return {"resultat": "lieu", "recette": r, "raison": v["raison"]}
-	if sur_place:
+	if sur_place and Etat.invite:
+		# l'hôte refait cette combinaison ; ce qui va au sac s'y voit tout de suite, ce qui se pose dans
+		# le monde vient de lui
+		var au_sac := r.has("produit") and not (r.has("place_objet") or r.has("pres_d_eau") or r.has("trace") or r.has("remplace"))
+		Etat.pour_hote.emit("combiner", [pose, r["id"], fois], au_sac)
+		Etat.retirer(_cout_fois(r, fois))
+		if au_sac:
+			_terminer_recette_fois(r, fois)
+	elif sur_place:
 		Etat.retirer(_cout_fois(r, fois))
 		_terminer_recette_fois(r, fois)
 	else:
@@ -790,7 +803,8 @@ func _sur_mort(cause: String) -> void:
 	hud.afficher_defaite(nom)
 
 
-func nouvelle_tentative(meme_graine: bool) -> void:
+## _retour : ce qu'il faut rouvrir si le joueur renonce (écran de création, vue de dessus).
+func nouvelle_tentative(meme_graine: bool, _retour := Callable()) -> void:
 	get_tree().paused = false
 	Engine.time_scale = 1.0
 	vitesse_index = 0
@@ -798,8 +812,8 @@ func nouvelle_tentative(meme_graine: bool) -> void:
 	await _construire_et_lancer(g)
 
 
-func _construire_et_lancer(g: int) -> void:
-	Etat.nouvelle_partie(g)
+func _construire_et_lancer(g: int, personne: Dictionary = {}) -> void:
+	Etat.nouvelle_partie(g, personne)
 	Technologies.reinitialiser()
 	await _construire(g)
 	for m in Etat.membres:

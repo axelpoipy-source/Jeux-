@@ -15,11 +15,13 @@ var _calques: Array = []                # un TileMapLayer par terrain
 var _sol: Array = []                    # tous les calques du sol : terrains, nappes, détails
 var _nappes: Array = []                 # [{calque, terrain (index), bruit, seuil}]
 var _details: TileMapLayer               # petits détails posés sur les cases pleines
+var _parois: Array = []                 # [{calque, plus_bas (cases sous le bord), terrain}] : parois des grottes
 var _choix_details := {}
 var _periodes: Array = []               # période de la texture de chaque terrain                # index de terrain -> {densite, choix: [[source, colonne]]}
 var morceaux: Dictionary = {}           # Vector2i -> {"donnees", "noeuds": [], "solides": []}
 var etats: Dictionary = {}              # clé d'objet -> état sauvegardé (épuisé, usages…)
 var retires: Dictionary = {}            # clé d'objet -> true (objet disparu pour de bon)
+var embrases: Dictionary = {}           # arbres en feu (ils réchauffent), voir _abris
 var places: Array = []                  # objets posés par le joueur (feu, abri…)
 var camp: Node = null                   # système du campement (scripts/camp.gd), tenu par la partie
 var vivant: Node = null                 # le monde vivant : tribus voisines, villages, routes (scripts/monde_vivant.gd)
@@ -48,6 +50,11 @@ func construire(graine: int) -> void:
 	var conf_nappes: Array = Donnees.carte.get("nappes", [])
 	for k in gen.terrains.size():
 		var t: Dictionary = gen.terrains[k]
+		# parois verticales (roche des grottes) : les morceaux qui pendent sous le bord du terrain, le
+		# plus bas d'abord, sous le dessus de la roche
+		var pr: Array = t.get("parois", [])
+		for q in range(pr.size() - 1, -1, -1):
+			_parois.append({"calque": _calque_sol(_jeu_de_tuiles(pr[q])), "plus_bas": q, "terrain": k})
 		_calques.append(_calque_sol(_jeu_de_tuiles(t["tuiles"])))
 		# les nappes de ce terrain (taches d'un autre sol) passent juste au-dessus de lui, sous
 		# les terrains plus hauts
@@ -188,9 +195,10 @@ func suivre(p: Vector2, immediat := false) -> void:
 	_maj_masque_chaud(c)
 	var r := int(Donnees.carte.get("rayon_morceaux", 2))
 	var voulus := {}
-	for dy in range(-r, r + 1):
-		for dx in range(-r, r + 1):
-			voulus[c + Vector2i(dx, dy)] = true
+	for centre in [c] + autres_joueurs().map(func(h): return morceau_de(h.position)):
+		for dy in range(-r, r + 1):
+			for dx in range(-r, r + 1):
+				voulus[centre + Vector2i(dx, dy)] = true
 	# les morceaux lointains s'oublient un par image (tous d'un coup si immediat)
 	for m in morceaux.keys():
 		if not voulus.has(m):
@@ -216,6 +224,19 @@ func suivre(p: Vector2, immediat := false) -> void:
 			_charger(_a_charger.pop_front(), true)
 
 
+## Charge un à un les morceaux autour de p ; avancer(part de 0 à 1) est attendu après chacun.
+func precharger(p: Vector2, avancer: Callable) -> void:
+	var c := morceau_de(p)
+	_maj_masque_chaud(c)
+	var r := int(Donnees.carte.get("rayon_morceaux", 2))
+	var total := (2 * r + 1) * (2 * r + 1)
+	for k in total:
+		var m := c + Vector2i(k % (2 * r + 1) - r, k / (2 * r + 1) - r)
+		if not morceaux.has(m):
+			_charger(m)
+		await avancer.call(float(k + 1) / total)
+
+
 ## Charge le morceau m : tout de suite, ou (etale) son sol par rangées et ses objets par petits
 ## lots, image après image (_poser_en_attente), pour que la course ne saccade pas.
 func _charger(m: Vector2i, etale := false) -> void:
@@ -223,7 +244,7 @@ func _charger(m: Vector2i, etale := false) -> void:
 	if _periodes.is_empty():
 		for cq in _calques:
 			_periodes.append(_periode(cq))
-	var e := {"donnees": d, "noeuds": [], "solides": [], "troupeaux": {}, "sommets": {}}
+	var e := {"donnees": d, "noeuds": [], "solides": [], "abris": [], "mobiles": [], "troupeaux": {}, "sommets": {}}
 	morceaux[m] = e
 	# revenu avant la fin de son effacement : son sol ne doit plus être effacé (ses anciens objets,
 	# cachés, finissent d'être détruits)
@@ -251,6 +272,7 @@ func _poser_rang(m: Vector2i, e: Dictionary, cj: int) -> void:
 	var cote: int = d["cote"]
 	var ter: PackedByteArray = d["terrains"]
 	var sommets: Dictionary = e["sommets"]
+	var sous_terre := gen.sous_terre(Vector2(0, (m.y * n + cj) * case_u))
 	for ci in n:
 		var gi := m.x * n + ci
 		var gj := m.y * n + cj
@@ -271,6 +293,8 @@ func _poser_rang(m: Vector2i, e: Dictionary, cj: int) -> void:
 			var p: int = _periodes[t]
 			_calques[t].set_cell(Vector2i(gi, gj), 0, Vector2i(masque, gen.variante_sol(t, gi, gj, posmod(gi, p) + p * posmod(gj, p))))
 			_poser_nappes(t, gi, gj, c, sommets)
+		if sous_terre:
+			_poser_parois(gi, gj)
 		# un petit détail sur une part des cases pleines, tiré de la position et de la graine
 		var haut: int = c.max()
 		if bas == haut and _choix_details.has(haut):
@@ -279,6 +303,45 @@ func _poser_rang(m: Vector2i, e: Dictionary, cj: int) -> void:
 			if float(h % 10000) / 10000.0 < dd["densite"]:
 				var ch: Array = dd["choix"][(h / 10000) % dd["choix"].size()]
 				_details.set_cell(Vector2i(gi, gj), ch[0], ch[1])
+
+
+## Parois de la case (gi, gj), sous terre : ce qui pend du bord bas de la roche des cases au-dessus.
+func _poser_parois(gi: int, gj: int) -> void:
+	for p in _parois:
+		var j: int = gj - int(p["plus_bas"])
+		var masque := 0
+		for b in 4:
+			if gen.creux(gi + (b & 1), j + (b >> 1)) == GenerateurGrotte.ROCHE:
+				masque |= 1 << b
+		if masque == 0 or masque == 15:
+			continue
+		var cq: TileMapLayer = p["calque"]
+		if not p.has("periode"):
+			p["periode"] = (cq.tile_set.get_source(0) as TileSetAtlasSource).get_atlas_grid_size().y
+		cq.set_cell(Vector2i(gi, gj), 0, Vector2i(masque, posmod(gi, int(p["periode"]))))
+
+
+## Roche des grottes sous p, ou paroi qui se dresse juste au nord (elle cache le sol à son pied) :
+## même raccord entre les coins que les tuiles.
+func roche_bloque(p: Vector2) -> bool:
+	if not gen.sous_terre(p):
+		return false
+	var haut := float(Donnees.grottes.get("paroi_hauteur_px", 26))
+	for dy in [0.0, haut / 3.0, haut * 2.0 / 3.0, haut]:
+		var fx := p.x / case_u
+		var fy: float = (p.y - dy) / case_u
+		var i := floori(fx)
+		var j := floori(fy)
+		var u := fx - i
+		var v := fy - j
+		u = u * u * (3 - 2 * u)
+		v = v * v * (3 - 2 * v)
+		var r := GenerateurGrotte.ROCHE
+		var w := (float(gen.creux(i, j) == r) * (1 - u) + float(gen.creux(i + 1, j) == r) * u) * (1 - v) \
+			+ (float(gen.creux(i, j + 1) == r) * (1 - u) + float(gen.creux(i + 1, j + 1) == r) * u) * v
+		if w > 0.5:
+			return true
+	return false
 
 
 ## Objets des morceaux chargés « par lots » : quelques millisecondes par image au plus.
@@ -323,6 +386,10 @@ func _poser(e: Dictionary, o: Dictionary) -> void:
 	noeuds.append(obj)
 	if obj.rayon_solide > 0.0:
 		solides.append(obj)
+	if obj.def.has("comportement") or obj.def.has("aquatique"):
+		e["mobiles"].append(obj)
+	if obj.def.has("abri"):
+		e["abris"].append(obj)
 
 
 func _decharger(m: Vector2i) -> void:
@@ -335,7 +402,7 @@ func _decharger(m: Vector2i) -> void:
 	for o in e["noeuds"]:
 		if is_instance_valid(o):
 			if o is ObjetCarte and o.cle != "":
-				etats[o.cle] = o.vers_dict()
+				noter_etat(o)
 			o.visible = false
 			o.process_mode = Node.PROCESS_MODE_DISABLED
 			lot.append(o)
@@ -439,7 +506,8 @@ func _maj_masque_chaud(c: Vector2i) -> void:
 func _masque_morceau(d: Dictionary) -> Image:
 	if _chauds.is_empty():
 		for b in Donnees.biomes.get("biomes", {}):
-			_chauds[b] = int(Donnees.biomes["biomes"][b].get("climat", {}).get("chaleur", 0)) > 0
+			_chauds[b] = int(Donnees.biomes["biomes"][b].get("climat", {}).get("chaleur", 0)) > 0 \
+				or Donnees.biomes["biomes"][b].get("sans_neige", false)
 	var bout := n / PAS_MASQUE
 	var cote: int = d["cote"]
 	var biomes: Array = d["biomes"]
@@ -463,9 +531,11 @@ var _pas_reflets := 0.0
 
 
 func _process(delta: float) -> void:
+	_vue = (get_canvas_transform().affine_inverse() * get_viewport_rect()).grow(96.0)
 	if heros:
 		suivre(heros.position)
 		atlas.decouvrir(heros.position)
+		_maj_lieu()
 	atlas.travailler(1500)
 	if not _a_effacer.is_empty():
 		_effacer_en_attente(int(float(Donnees.carte.get("chargement_ms_par_image", 3.0)) * 500.0))
@@ -486,7 +556,33 @@ func _process(delta: float) -> void:
 				o.maj_saison()
 
 
+# ------------------------------------------------------------------ sous terre
+var _lumiere_portee: Node2D = null     # torche du personnage dirigé (scripts/lumiere_portee.gd)
+
+
+func sous_terre(p: Vector2) -> bool:
+	return gen.sous_terre(p)
+
+
+## Sous terre, il fait noir à toute heure (data/carte/grottes.json « obscurite ») ; la torche en main
+## éclaire, dans les galeries comme la nuit dehors.
+func _maj_lieu() -> void:
+	var o: Dictionary = Donnees.grottes.get("obscurite", {})
+	if o.is_empty():
+		return
+	var dessous := sous_terre(heros.position)
+	if cycle != null:
+		cycle.obscurite = Color.html("#" + str(o.get("teinte", "3a3846"))) if dessous else null
+	if _lumiere_portee == null:
+		_lumiere_portee = preload("res://scripts/lumiere_portee.gd").new()
+		_lumiere_portee.carte = self
+		add_child(_lumiere_portee)
+
+
 # ------------------------------------------------------------------ terrain
+var _sommets_loin: Dictionary = {}      # sommets calculés hors des morceaux chargés
+
+
 ## [rang du terrain, eau (0 terre, 1 lac, 2 mer, 3 rivière, 4 fleuve), biome] du sommet (i, j).
 func sommet(i: int, j: int) -> Array:
 	var m := Vector2i(floori(float(i) / n), floori(float(j) / n))
@@ -494,8 +590,18 @@ func sommet(i: int, j: int) -> Array:
 		var d: Dictionary = morceaux[m]["donnees"]
 		var k: int = (j - d["j0"]) * int(d["cote"]) + (i - d["i0"])
 		return [d["terrains"][k], d["eau"][k], d["biomes"][k]]
+	# hors des morceaux chargés (villageois restés au camp pendant que le meneur explore) : le calcul
+	# est lourd, on le garde
+	var c := Vector2i(i, j)
+	var garde = _sommets_loin.get(c)
+	if garde != null:
+		return garde
+	if _sommets_loin.size() > 20000:
+		_sommets_loin.clear()
 	var s := gen.sommet_brut(i, j)
-	return [s[0], GenerateurCarte.CODES_EAU[s[2]], s[1]]
+	var res := [s[0], GenerateurCarte.CODES_EAU[s[2]], s[1]]
+	_sommets_loin[c] = res
+	return res
 
 
 ## Eau sous le point p : 0 terre, 1 lac, 2 mer, 3 rivière, 4 fleuve. Même raccord que les tuiles (lissé
@@ -546,7 +652,7 @@ func vitesse_a(p: Vector2) -> float:
 		var nav: Dictionary = Donnees.carte.get("navigation", {})
 		for cle in ["voile", "boussole"]:
 			var aide: Dictionary = nav.get(cle, {})
-			if not aide.is_empty() and Etat.quantite(str(aide.get("ressource", ""))) > 0:
+			if not aide.is_empty() and Etat.quantite_sac(str(aide.get("ressource", ""))) > 0:
 				f *= float(aide.get("facteur", 1.0))
 		if f != 1.0:
 			var t0: int = sommet(roundi(p.x / case_u), roundi(p.y / case_u))[0]
@@ -572,7 +678,8 @@ func trace_de_pas(p: Vector2) -> String:
 	var id: String = tp.get("terrains", {}).get(terrain, "")
 	if _chauds.is_empty():
 		for b in Donnees.biomes["biomes"]:
-			_chauds[b] = int(Donnees.biomes["biomes"][b].get("climat", {}).get("chaleur", 0)) > 0
+			_chauds[b] = int(Donnees.biomes["biomes"][b].get("climat", {}).get("chaleur", 0)) > 0 \
+				or Donnees.biomes["biomes"][b].get("sans_neige", false)
 	var chaud: bool = _chauds.get(s[2], false)
 	if not chaud and str(Etat.saison().get("id", "")) in tp.get("saisons_neige", []) \
 			and Etat.avancement_saison() >= float(tp.get("neige_tenue", 0.5)) and not terrain in tp.get("sans_neige", []):
@@ -610,7 +717,7 @@ func abri_ici(p: Vector2) -> Dictionary:
 	var out := {}
 	var retire := 0
 	var chaud := -1
-	for o in _tous():
+	for o in _abris():
 		if not is_instance_valid(o) or not o.has_method("abri"):
 			continue
 		var ab: Dictionary = o.abri()
@@ -627,6 +734,25 @@ func abri_ici(p: Vector2) -> Dictionary:
 	if retire > 0:
 		out["froid_retire"] = retire
 	return out
+
+
+## Objets qui peuvent abriter ou réchauffer : ceux dont la déclaration a un « abri », et les arbres
+## en feu. Tenus à part au chargement des morceaux : parcourir toute la carte pour chaque membre,
+## deux fois par seconde, faisait saccader le jeu dès que la tribu grandissait (Axel, 21/12).
+func _abris() -> Array:
+	var res := []
+	for e in morceaux.values():
+		res.append_array(e["abris"])
+	for liste in [places, vivant.noeuds if vivant != null else []]:
+		for o in liste:
+			if is_instance_valid(o) and "def" in o and o.def.has("abri"):
+				res.append(o)
+	for o in embrases.keys():
+		if not is_instance_valid(o) or not o.en_feu():
+			embrases.erase(o)
+		elif not o.def.has("abri"):
+			res.append(o)
+	return res
 
 
 ## Climat ressenti en p : biome, saison, temps qu'il fait, abri proche (Etat.climat_compose).
@@ -648,6 +774,8 @@ func rechauffe_a(p: Vector2) -> Dictionary:
 
 ## Vrai si un corps de rayon r peut se tenir en p : pas d'eau, pas d'élément solide.
 func libre(p: Vector2, r: float, ignore: Node = null) -> bool:
+	if roche_bloque(p):
+		return false
 	if eau_bloque(p) and not sur_pont(p) and not (ignore != null and "membre_id" in ignore and embarcation_a(p) != ""):
 		return false
 	var m := morceau_de(p)
@@ -708,10 +836,10 @@ func signaler_bord(p: Vector2) -> void:
 func embarcation_a(p: Vector2, avec_pagaie := true) -> String:
 	var nav: Dictionary = Donnees.carte.get("navigation", {})
 	var pagaie: String = nav.get("pagaie", "")
-	if avec_pagaie and pagaie != "" and Etat.quantite(pagaie) <= 0:
+	if avec_pagaie and pagaie != "" and Etat.quantite_sac(pagaie) <= 0:
 		return ""
 	for id in nav.get(str(eau_a(p)), []):
-		if Etat.quantite(id) > 0:
+		if Etat.quantite_sac(id) > 0:
 			return id
 	return ""
 
@@ -812,13 +940,51 @@ func _tous() -> Array:
 	return res
 
 
+## La plus grande portée d'action déclarée par un objet (data/objets « portee_action_px »).
+var _portee_max_u := -1.0
+func _portee_max() -> float:
+	if _portee_max_u < 0.0:
+		_portee_max_u = 0.0
+		for id in Donnees.objets:
+			_portee_max_u = maxf(_portee_max_u, float(Donnees.objets[id].get("portee_action_px", 0)))
+	return _portee_max_u
+
+
+## Objets à moins de r de p (r compte aussi leur emprise) : les morceaux trop loin ne sont même pas
+## parcourus. Les bêtes et les poissons, qui quittent leur morceau, sont toujours regardés.
+func autour(p: Vector2, r: float) -> Array:
+	var res := []
+	var cote := case_u * n
+	var zone := Rect2(p, Vector2.ZERO).grow(r + 48.0)
+	var candidats := []
+	for m in morceaux:
+		if zone.intersects(Rect2(Vector2(m) * cote, Vector2(cote, cote))):
+			candidats.append_array(morceaux[m]["noeuds"])
+		else:
+			candidats.append_array(morceaux[m]["mobiles"])
+	candidats.append_array(places)
+	if vivant != null:
+		candidats.append_array(vivant.noeuds)
+	for o in candidats:
+		if is_instance_valid(o) and o is ObjetCarte and p.distance_to(o.position) <= r + o.rayon_solide:
+			res.append(o)
+	return res
+
+
+## Ce que montre l'écran, avec une marge : hors de là, les bêtes sont suivies de plus loin en plus
+## loin dans le temps (objet_carte._process) au lieu de chaque image.
+var _vue := Rect2()
+func en_vue(p: Vector2) -> bool:
+	return not _vue.has_area() or _vue.has_point(p)
+
+
 ## L'objet sur lequel agir près de p : le plus proche à portée, en préférant celui où l'action est
 ## possible puis la priorité d'action (boire passe après le reste). Le bord de l'eau compte.
 func objet_proche(p: Vector2, portee: float, besoins: Dictionary = {}) -> Node:
 	var meilleur: Node = null
 	var note := -INF
-	for o in _tous():
-		if not (o is ObjetCarte) or not is_instance_valid(o) or not o.visible or not o.est_interactif():
+	for o in autour(p, maxf(portee, _portee_max()) + 6.0):
+		if not o.visible or not o.est_interactif():
 			continue
 		var d: float = p.distance_to(o.position)
 		var lim: float = maxf(portee, o.portee()) + o.rayon_solide + 6.0
@@ -841,16 +1007,22 @@ func objet_proche(p: Vector2, portee: float, besoins: Dictionary = {}) -> Node:
 ## Ramassage continu (touche d'action maintenue, façon Don't Starve) : l'objet le plus proche de p,
 ## dans le rayon r, dont le geste figure dans actions et réussirait tout de suite (outil en main…).
 ## exclus(o) -> bool écarte ceux qu'on n'a pas pu atteindre. Rien d'autre : ni l'eau, ni les bêtes.
+var ramassage_trop_lourd := false     # la dernière recherche a laissé quelque chose, faute de place au sac
+
+
 func objet_a_ramasser(p: Vector2, r: float, actions: Array, exclus: Callable) -> Node:
 	var meilleur: Node = null
 	var meilleure := INF
-	for o in _tous():
-		if not (o is ObjetCarte) or not is_instance_valid(o) or not o.visible or not o.est_interactif():
-			continue
-		if not (str(o.def.get("action", "")) in actions):
-			continue
+	ramassage_trop_lourd = false
+	for o in autour(p, r):
 		var d: float = p.distance_to(o.position) - o.rayon_solide
-		if d > r or d >= meilleure or exclus.call(o) or not o.verifier()["ok"]:
+		if d > r or d >= meilleure or not o.visible or not o.est_interactif():
+			continue
+		if not (str(o.def.get("action", "")) in actions) or exclus.call(o):
+			continue
+		var v: Dictionary = o.verifier()
+		if not v["ok"]:
+			ramassage_trop_lourd = ramassage_trop_lourd or v.get("trop_lourd", false)
 			continue
 		meilleure = d
 		meilleur = o
@@ -872,6 +1044,19 @@ func priorite_action(o: Node, besoins: Dictionary) -> float:
 
 ## Point d'eau le plus proche de p dans un rayon r : {"pos", "type"} ou {} s'il n'y en a pas.
 func eau_proche(p: Vector2, r: float) -> Dictionary:
+	if r > 64.0:
+		return _eau_au_loin(p, r)
+	# aucun sommet mouillé alentour : pas d'eau, inutile de sonder point par point
+	var mouille := false
+	for j in range(floori((p.y - r) / case_u), floori((p.y + r) / case_u) + 2):
+		for i in range(floori((p.x - r) / case_u), floori((p.x + r) / case_u) + 2):
+			if sommet(i, j)[1] != 0:
+				mouille = true
+				break
+		if mouille:
+			break
+	if not mouille:
+		return {}
 	var res := {}
 	var meilleure := r
 	var pas := 4.0
@@ -889,11 +1074,43 @@ func eau_proche(p: Vector2, r: float) -> Dictionary:
 	return res
 
 
+## Eau la plus proche dans un grand rayon (villageois qui a soif) : on regarde les sommets du terrain,
+## anneau par anneau depuis p, puis on marche vers le plus proche jusqu'au premier point d'eau.
+## Fouiller tout le disque tous les 4 px coûtait 40 000 points : une saccade à chaque soif.
+func _eau_au_loin(p: Vector2, r: float) -> Dictionary:
+	var c := Vector2i(roundi(p.x / case_u), roundi(p.y / case_u))
+	var cible := Vector2.INF
+	var meilleure := r
+	var k := 0
+	while float(k) * case_u - case_u <= meilleure:
+		for dy in range(-k, k + 1):
+			# le bord du carré seulement : l'intérieur est déjà vu
+			var pas_x := 1 if absi(dy) == k else maxi(1, 2 * k)
+			for dx in range(-k, k + 1, pas_x):
+				var q := Vector2(c.x + dx, c.y + dy) * case_u
+				var d := p.distance_to(q)
+				if d < meilleure and sommet(c.x + dx, c.y + dy)[1] != 0:
+					meilleure = d
+					cible = q
+		k += 1
+	if cible == Vector2.INF:
+		return {}
+	var n_pas := maxi(1, ceili(meilleure / 4.0))
+	for i in n_pas + 1:
+		var q := p.lerp(cible, float(i) / n_pas)
+		var e := eau_a(q)
+		if e != 0:
+			return {"pos": q, "type": e}
+	return {}
+
+
 ## L'objet touché au point p (le plus en avant), ou l'eau si l'on touche l'eau.
 func objet_sous(p: Vector2) -> Node:
 	var meilleur: Node = null
-	for o in _tous():
-		if not (o is ObjetCarte) or not is_instance_valid(o) or not o.visible or not o.est_interactif():
+	# le nom au survol de la souris (PC) passe ici dix fois par seconde : seulement ce qui est assez
+	# près pour que son dessin couvre p (la plus grande image, une grotte, fait 480 px de large)
+	for o in autour(p, 280.0):
+		if not o.visible or not o.est_interactif():
 			continue
 		if o.rect_clic().has_point(p) and (meilleur == null or o.position.y > meilleur.position.y):
 			meilleur = o
@@ -915,11 +1132,13 @@ func objet_sous(p: Vector2) -> Node:
 
 
 func objet_id_proche(id: String, p: Vector2, r: float) -> Node:
-	for o in _tous():
-		if o is ObjetCarte and is_instance_valid(o) and o.visible and o.def.get("id", "") == id \
-				and o.position.distance_to(p) <= r:
-			return o
-	return null
+	var meilleur: Node = null
+	for o in autour(p, r):
+		if o is ObjetCarte and is_instance_valid(o) and o.visible and o.position.distance_to(p) <= r \
+				and (o.def.get("id", "") == id or (id in o.def.get("tient_lieu_de", []) and not o.epuise)):
+			r = o.position.distance_to(p)
+			meilleur = o
+	return meilleur
 
 
 func objet_place_proche(id: String, p: Vector2, r: float) -> Node:
@@ -951,6 +1170,33 @@ func humain_proche(p: Vector2, r: float, exposes := false) -> Node2D:
 	return meilleur
 
 
+## Chez l'hôte : les personnages des joueurs invités (le monde vit aussi autour d'eux).
+var _autres: Array = []
+var _autres_image := -1
+
+func autres_joueurs() -> Array:
+	if _autres_image != Engine.get_process_frames():
+		_autres_image = Engine.get_process_frames()
+		_autres = _chercher_autres_joueurs()
+	return _autres.filter(func(h): return is_instance_valid(h))
+
+
+func _chercher_autres_joueurs() -> Array:
+	if Etat.sacs.is_empty() or heros == null or not is_instance_valid(heros) or heros.partie == null or Etat.invite:
+		return []
+	return Etat.diriges.keys().map(func(id): return heros.partie.humains.get(id)).filter(
+		func(h): return h != null and is_instance_valid(h) and h.distant)
+
+
+## Le joueur le plus proche de p (celui d'ici, ou un invité).
+func joueur_proche(p: Vector2) -> Node2D:
+	var res := heros
+	for h in autres_joueurs():
+		if res == null or p.distance_squared_to(h.position) < p.distance_squared_to(res.position):
+			res = h
+	return res
+
+
 ## Centre du repoussoir (feu, palissade, torche du meneur) qui couvre p, ou (INF, INF).
 func repoussoir_proche(p: Vector2) -> Vector2:
 	var reg: Dictionary = Donnees.carte.get("predateurs", {})
@@ -966,6 +1212,11 @@ func repoussoir_proche(p: Vector2) -> Vector2:
 	if not t.is_empty() and heros != null and is_instance_valid(heros) and Etat.est_equipe(str(t.get("ressource", "torche"))) \
 			and heros.position.distance_to(p) <= float(t.get("rayon_px", 70)):
 		return heros.position
+	if not t.is_empty():
+		for h in autres_joueurs():
+			var s: Dictionary = Etat.sacs.get(h.membre_id, {})
+			if str(t.get("ressource", "torche")) in s.get("equipement", {}).values() and h.position.distance_to(p) <= float(t.get("rayon_px", 70)):
+				return h.position
 	return Vector2(INF, INF)
 
 
@@ -989,13 +1240,189 @@ func retirer_objet(o: Node) -> void:
 	for e in morceaux.values():
 		e["noeuds"].erase(o)
 		e["solides"].erase(o)
+		e["abris"].erase(o)
+		e["mobiles"].erase(o)
 	o.queue_free()
 
 
 ## Un objet de la carte a changé (épuisé, repoussé) : son état survivra au déchargement.
 func noter_etat(o: Node) -> void:
-	if o.cle != "" and not o.cle.begins_with("_"):
+	if o.cle == "" or o.cle.begins_with("_"):
+		return
+	# un objet intact renaît pareil de la graine : ne garder que ce qui a changé, sinon la sauvegarde
+	# grossit à chaque pas et chaque sauvegarde automatique fige le jeu un peu plus longtemps
+	if o.a_change():
 		etats[o.cle] = o.vers_dict()
+	else:
+		etats.erase(o.cle)
+
+
+# ------------------------------------------------------------------ jouer à plusieurs
+var _dit: Dictionary = {}               # hôte : ce que les invités savent déjà du monde
+
+
+## Ce qui a changé dans le monde depuis le dernier appel (constructions, objets disparus, épuisés ou
+## repoussés, ponts, grottes ouvertes, villages voisins), pour les invités ; {} si rien n'a bougé.
+## Un invité qui arrive reçoit d'abord le monde entier : lui redire un changement ne gêne pas.
+func changements() -> Dictionary:
+	var res := {}
+	var p := []
+	var s := []
+	for o in places:
+		if is_instance_valid(o) and not o.is_queued_for_deletion():
+			p.append({"id": o.def["id"], "x": o.position.x, "y": o.position.y, "etat": o.vers_dict()})
+			# un feu qu'on nourrit : l'heure où il s'éteindra recule
+			s.append([o.def["id"], o.position, o.epuise, o.chantier, o.contenu, int((o.vie + Etat.temps_jeu) / 10.0) if o.vie > 0.0 else 0])
+	if hash(s) != _dit.get("places", 0):
+		_dit["places"] = hash(s)
+		res["places"] = p
+	var ep_dits: Dictionary = _dit.get_or_add("epuises", {})
+	var ep := {}
+	for c in etats:
+		if etats[c].get("epuise", false) and ep_dits.get(c, -1) != int(etats[c].get("restes", 0)):
+			ep[c] = etats[c]
+			ep_dits[c] = int(etats[c].get("restes", 0))
+	if not ep.is_empty():
+		res["epuises"] = ep
+	var rep := []
+	for c in ep_dits.keys():
+		if not etats.get(c, {}).get("epuise", false):
+			rep.append(c)
+			ep_dits.erase(c)
+	if not rep.is_empty():
+		res["repousses"] = rep
+	if retires.size() != _dit.get("retires", 0):
+		res["retires"] = retires.keys().slice(_dit.get("retires", 0))
+		_dit["retires"] = retires.size()
+	if ponts.size() != _dit.get("ponts", 0):
+		_dit["ponts"] = ponts.size()
+		res["ponts"] = ponts.map(func(pt): return [pt[0], pt[1]])
+	if gen.grottes.size() != _dit.get("grottes", 0):
+		_dit["grottes"] = gen.grottes.size()
+		res["grottes"] = gen.grottes
+	if vivant != null:
+		var v: Dictionary = vivant.vers_dict()
+		var hv := hash([v["eveil"], v["maitrises"]])
+		if hv != _dit.get("vivant", 0):
+			_dit["vivant"] = hv
+			res["vivant"] = v
+	return res
+
+
+func appliquer_changements(d: Dictionary) -> void:
+	if d.has("grottes"):
+		gen.grottes = d["grottes"].duplicate(true)
+	if d.has("places"):
+		_appliquer_places(d["places"])
+	for c in d.get("retires", []):
+		retires[c] = true
+	var ep: Dictionary = d.get("epuises", {})
+	var rep: Array = d.get("repousses", [])
+	etats.merge(ep, true)
+	for c in rep:
+		etats.erase(c)
+	if d.has("retires") or not ep.is_empty() or not rep.is_empty():
+		for m in morceaux.values():
+			for o in m["noeuds"].duplicate():
+				if not (o is ObjetCarte) or not is_instance_valid(o) or o.cle == "":
+					continue
+				if retires.has(o.cle):
+					retirer_objet(o)
+				elif ep.has(o.cle):
+					if not o.epuise:
+						o._epuiser()          # il tombe, laisse sa souche : comme chez l'hôte
+					o.depuis_dict(ep[o.cle])
+				elif o.epuise and o.cle in rep:
+					o.repousse_restante = 0.01
+	for i in range(ponts.size(), d.get("ponts", []).size()):
+		poser_pont(d["ponts"][i][0], d["ponts"][i][1])
+	if d.has("vivant") and vivant != null:
+		vivant.depuis_dict(d["vivant"])
+
+
+func _appliquer_places(liste: Array) -> void:
+	var restants := places.duplicate()
+	for e in liste:
+		var ici := Vector2(e["x"], e["y"])
+		var trouve: Node = null
+		for o in restants:
+			if is_instance_valid(o) and o.def["id"] == e["id"] and o.position.distance_to(ici) < 1.0:
+				trouve = o
+				break
+		if trouve == null:
+			trouve = placer_objet(e["id"], ici)
+			trouve.depuis_dict(e["etat"])
+			continue
+		restants.erase(trouve)
+		var et: Dictionary = e["etat"]
+		if trouve.epuise != bool(et.get("epuise", false)) or trouve.chantier != et.get("chantier", {}) \
+				or trouve.contenu != et.get("contenu", {}) or absf(trouve.vie - float(et.get("vie", -1.0))) > 10.0:
+			trouve.depuis_dict(et)
+	for o in restants:
+		if is_instance_valid(o):
+			retirer_objet(o)
+
+
+## Comment désigner un objet à un autre appareil : sa clé dans la carte, sinon ce qu'il est et où.
+func reference(o: Node) -> Dictionary:
+	return {"cle": o.cle, "id": o.def.get("id", ""), "pos": o.position}
+
+
+## L'objet désigné par un invité. Son morceau de carte est chargé s'il ne l'est pas encore ici ; un
+## convoi ou un village voisin, que chaque appareil fait vivre de son côté, est refait le temps du
+## geste (« passager » : à détruire ensuite). null : il n'existe plus.
+func trouver(r: Dictionary) -> Node:
+	var cle := str(r.get("cle", ""))
+	var id := str(r.get("id", ""))
+	var p: Vector2 = r["pos"] if r.get("pos") is Vector2 and r["pos"].is_finite() else Vector2.INF
+	if p == Vector2.INF or not Donnees.objets.has(id):
+		return null
+	if cle.begins_with("_"):
+		var eau: Node2D = _eau_salee if id == "eau_mer" else _eau_douce
+		eau.position = p
+		return eau
+	if cle != "":
+		if retires.has(cle):
+			return null
+		for essai in 2:
+			for e in morceaux.values():
+				for o in e["noeuds"]:
+					if o is ObjetCarte and is_instance_valid(o) and o.cle == cle:
+						return o
+			# pas encore posé : tout de suite
+			var m := morceau_de(p)
+			if not morceaux.has(m):
+				_charger(m)
+			while not _en_attente.is_empty():
+				_poser_en_attente()
+		return null
+	var meilleur: Node = null
+	var d := 40.0
+	for o in places + (vivant.noeuds if vivant != null else []):
+		if is_instance_valid(o) and o is ObjetCarte and not o.is_queued_for_deletion() and o.def.get("id", "") == id and o.position.distance_to(p) < d:
+			d = o.position.distance_to(p)
+			meilleur = o
+	if meilleur == null and not def_carte(id).get("camp", {}).is_empty() and def_carte(id).get("camp", {}).get("choix", false):
+		meilleur = _creer(id, "", p)
+		meilleur.set_meta("passager", true)
+	return meilleur
+
+
+## Les bêtes à moins de r de p, telles que l'hôte les fait vivre : clé -> pour_reseau().
+func betes_autour(p: Vector2, r: float) -> Dictionary:
+	var res := {}
+	for e in morceaux.values():
+		for o in e["mobiles"]:
+			if is_instance_valid(o) and o.cle != "" and not o.epuise and o.sprite and o.def.has("comportement") and o.position.distance_to(p) < r:
+				res[o.cle] = o.pour_reseau()
+	return res
+
+
+func placer_betes(d: Dictionary) -> void:
+	for e in morceaux.values():
+		for o in e["mobiles"]:
+			if is_instance_valid(o) and d.has(o.cle):
+				o.recevoir_position(d[o.cle])
 
 
 # ------------------------------------------------------------------ assises des bâtiments
@@ -1164,8 +1591,8 @@ class Sentiers extends Node2D:
 func vers_dict() -> Dictionary:
 	for e in morceaux.values():
 		for o in e["noeuds"]:
-			if o is ObjetCarte and is_instance_valid(o) and o.cle != "" and (o.epuise or o.usages > 0):
-				etats[o.cle] = o.vers_dict()
+			if is_instance_valid(o) and o is ObjetCarte:
+				noter_etat(o)
 	var p := []
 	for o in places:
 		if is_instance_valid(o):
@@ -1174,12 +1601,18 @@ func vers_dict() -> Dictionary:
 	for pt in ponts:
 		pts.append([pt[0].x, pt[0].y, pt[1].x, pt[1].y])
 	return {"etats": etats, "retires": retires.keys(), "places": p, "ponts": pts, "traces": traces.vers_liste(),
-		"atlas": atlas.vers_dict(),
+		"atlas": atlas.vers_dict(), "grottes": gen.grottes,
 		"vivant": vivant.vers_dict() if vivant != null else {}}
 
 
 func depuis_dict(d: Dictionary) -> void:
+	# les grottes d'abord : ce qu'on y a posé a besoin de leurs galeries
+	gen.grottes = d.get("grottes", []).duplicate(true)
 	etats = d.get("etats", {})
+	# parties d'avant le 21/12 : l'état de tous les objets croisés, même intacts, y était gardé
+	for c in etats.keys():
+		if not ObjetCarte.etat_change(etats[c]):
+			etats.erase(c)
 	for c in d.get("retires", []):
 		retires[c] = true
 	for e in d.get("places", []):

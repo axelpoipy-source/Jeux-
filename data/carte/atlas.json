@@ -22,7 +22,9 @@
     "foret": "vegetation_3",
     "toundra": "gris_5",
     "roche": "pierre_1",
-    "neige": "ciel_4"
+    "neige": "ciel_4",
+    "sol_grotte": "sable_2",
+    "roche_grotte": "gris_3"
   },
   "motifs": {
     "foret": {"couleur": "vegetation_2", "part": 0.22},
@@ -43,7 +45,10 @@
     "flanc_argent": "",
     "flanc_or": "",
     "flanc_fer": "",
-    "graviers_etain": ""
+    "graviers_etain": "",
+    "sortie_grotte": "",
+    "puits_de_jour": "",
+    "paroi_ornee": ""
   },
   "places": {
     "feu_tribu": "ui/icone_camp.png",
