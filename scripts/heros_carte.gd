@@ -541,6 +541,11 @@ func _suivre_meneur(delta: float) -> void:
 	var m: Node2D = partie.humain
 	if m == null or m == self:
 		return
+	# resté dehors (ou dans la grotte) : il attend là
+	if carte.gen.rang_grotte(m.position) != carte.gen.rang_grotte(position):
+		if sprite.animation != _nom_repos():
+			sprite.play(_nom_repos())
+		return
 	var su: Dictionary = Donnees.population.get("suite", {})
 	var rang := 1
 	for h in partie.humains.values():
@@ -585,7 +590,7 @@ func _marcher(dir: Vector2, delta: float, max_d := INF, allure := 1.0) -> void:
 	var p := position
 	if carte.libre(voulu, r, self):
 		p = voulu
-	elif not carte.libre(position, r, self) and not carte.eau_bloque(voulu):
+	elif not carte.libre(position, r, self) and not carte.eau_bloque(voulu) and not carte.roche_bloque(voulu):
 		# déjà pris dans l'emprise d'un rocher ou d'un flanc (morceau chargé sous ses pieds) :
 		# on le laisse en sortir, sinon il resterait figé pour toujours
 		p = voulu

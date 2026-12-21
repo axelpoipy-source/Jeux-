@@ -255,6 +255,8 @@ func place_valide(r: Dictionary, p: Vector2) -> Dictionary:
 	var z := _zone(r)
 	if z.is_empty():
 		return {"ok": false, "raison": ""}
+	if partie.monde.sous_terre(p):
+		return {"ok": false, "raison": str(Donnees.grottes.get("camp_interdit", ""))}
 	var pl: Dictionary = conf().get("placement", {})
 	var dmin: float = z[1]
 	var dmax: float = z[2]

@@ -284,8 +284,10 @@ func _acceleration_climat(m: Dictionary, besoin: String) -> float:
 ## météo), moins ce que retire l'abri le plus proche (feu, grotte, hutte, source chaude).
 ## Chaleur et froid s'annulent. Partagé par la vue de côté et la carte.
 func climat_compose(biome: String, abri: Dictionary = {}) -> Dictionary:
-	var c: Dictionary = Donnees.biomes.get("biomes", {}).get(biome, {}).get("climat", {}).duplicate()
-	var s: Dictionary = saison().get("climat", {})
+	var bd: Dictionary = Donnees.biomes.get("biomes", {}).get(biome, {})
+	var c: Dictionary = bd.get("climat", {}).duplicate()
+	# sous terre (« climat_constant »), ni saison ni pluie : la même fraîcheur toute l'année
+	var s: Dictionary = saison().get("climat", {}) if not bd.get("climat_constant", false) else {}
 	for type in s:
 		c[type] = int(c.get(type, 0)) + int(s[type])
 	var m := meteo(biome)

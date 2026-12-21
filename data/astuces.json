@@ -531,7 +531,7 @@
       "id": "grotte",
       "rubrique": "savoirs",
       "titre": "Grottes",
-      "texte": "Une grotte abrite du froid et de la pluie. Ses parois attendent peut-être des peintures.",
+      "texte": "Il fait noir dans les galeries : une torche en main éclaire loin. Suis la lumière du jour pour ressortir.",
       "declencheurs": [
         "signal:grotte_exploree"
       ]

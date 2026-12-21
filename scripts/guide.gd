@@ -631,6 +631,9 @@ func _placer_fleche(pause: bool) -> void:
 		monde_pos = Vector2(ob.position.x, haut - 2.0)
 	else:
 		monde_pos = _cible["pos"]
+	# au fond d'une grotte, ce qu'on cherche dehors est d'abord derrière la sortie
+	if partie.monde.sous_terre(partie.humain.position) and not partie.monde.sous_terre(monde_pos):
+		monde_pos = partie.monde.gen.galerie(partie.monde.gen.rang_grotte(partie.humain.position)).sortie
 	var ecran_px: Vector2 = partie.get_viewport().get_canvas_transform() * monde_pos
 	var p := ecran_px / float(Donnees.ECHELLE_ART)
 	var ecran := _ecran()

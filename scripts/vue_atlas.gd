@@ -10,6 +10,7 @@ var partie: Node
 var _tex: ImageTexture = null
 var _coin := Vector2i.ZERO          # case du monde au coin haut gauche de l'image
 var _centre := Vector2.ZERO         # case (fractionnaire) au centre de la vue
+var _region := -1                   # le monde (-1) ou la grotte (son rang) que montre la carte
 var _zoom_i := 1
 var _glisse := false
 var _textures := {}
@@ -31,6 +32,8 @@ func preparer(a: Atlas, h: Node, p: Node) -> void:
 	_encre = Donnees.couleur(str(conf.get("encre", "terre_1")))
 	_zoom_i = clampi(int(conf.get("zoom_defaut", 1)), 0, _zooms().size() - 1)
 	var ici := _ici()
+	var ci := atlas.case_de(ici)
+	_region = atlas.region(atlas.morceau_de_case(ci.x, ci.y))
 	var r := atlas.assembler(atlas.case_de(ici))
 	if r[0] != null:
 		_tex = ImageTexture.create_from_image(r[0])
@@ -140,7 +143,7 @@ func _draw() -> void:
 
 ## Pose un repère : sa base sur le point (centré s'il est rond), s'il est dans la vue.
 func _repere(tex: Texture2D, c: Vector2, centre := false) -> void:
-	if tex == null:
+	if tex == null or atlas.region(atlas.morceau_de_case(floori(c.x), floori(c.y))) != _region:
 		return
 	var p := _a_l_ecran(c)
 	var t := tex.get_size()
