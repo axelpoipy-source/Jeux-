@@ -221,7 +221,7 @@ func _places_autour(c: Vector2, rng: RandomNumberGenerator) -> Array:
 	var r := float(pl.get("premier_rayon_u", 58))
 	var res: Array = []
 	var anneau := 0
-	while res.size() < voulu and anneau < 9:
+	while res.size() < voulu and anneau < int(pl.get("anneaux", 11)):
 		var nb := maxi(4, floori(TAU * r / ecart))
 		var a0 := rng.randf() * TAU
 		for k in nb:
@@ -411,7 +411,10 @@ func disposer(s: Dictionary, e: Dictionary) -> Array:
 		poses.append([e["centre"], s["centre"]])
 		rects.append(_rect(e["centre"], s["centre"]))
 	var prises := {}
-	for id in e["batiments"]:
+	# les monuments (agora, thermes…) prennent d'abord les places du cœur ; le reste suit son ordre
+	var ordre: Array = e["batiments"].filter(func(x): return x in conf().get("monuments", []))
+	ordre.append_array(e["batiments"].filter(func(x): return not (x in conf().get("monuments", []))))
+	for id in ordre:
 		if not Donnees.objets.has(id):
 			continue
 		for i in s["places"].size():
@@ -617,7 +620,7 @@ func _points_route(cle: String, a: Dictionary, b: Dictionary) -> Array:
 		var p := p0.lerp(ctrl, tt).lerp(ctrl.lerp(p1, tt), tt)
 		p += normale * sin(tt * 17.0 + float(absi(h) % 7)) * 2.0
 		chemin.append(p)
-		if i % 3 == 0 and carte.eau_bloque(p):
+		if carte.eau_bloque(p):
 			_routes_bloquees[cle] = true
 			return []
 		if carte.eau_a(p) == 0:

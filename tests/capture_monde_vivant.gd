@@ -63,6 +63,7 @@ func _aller(mv, p: Vector2) -> void:
 	_partie.humain.position = p
 	k.suivre(p, true)
 	_partie._cadrer()
+	_partie.hud.fermer_panneau()
 
 
 func _process(_delta: float) -> bool:
@@ -122,6 +123,7 @@ func _process(_delta: float) -> bool:
 			_etape += 10
 			_attente = _n + 50
 		11, 12, 13:
+			_partie.hud.fermer_panneau()
 			var m: Array = MOMENTS[_etape - 11]
 			_capture("monde_vivant_%d_%s.png" % [_etape - 10, m[0]])
 			_etape = _etape - 9
@@ -132,14 +134,15 @@ func _process(_delta: float) -> bool:
 			_decaler(mv, _t_fin + mv.jour_s() * 6.0)
 			var hp: Vector2 = _site["centre"]
 			for r in mv.routes(hp, etat.temps_jeu):
-				if r["marchands"] > 0:
+				if r["marchands"] > 0 and r["a"]["cle"] != "camp" and r["b"]["cle"] != "camp":
 					var ch: PackedVector2Array = r["points"][0]
 					var p := ch[ch.size() / 3]
 					_aller(mv, p + Vector2(0, 600))
 					mv._convois.clear()
 					mv.maj()
-					if not mv._convois.is_empty():
-						var grp: Array = mv._convois.values()[0]
+					var cles: Array = mv._convois.keys().filter(func(c): return str(c).begins_with(r["cle"] + "#"))
+					if not cles.is_empty():
+						var grp: Array = mv._convois[cles[0]]
 						_aller(mv, grp[0].position + Vector2(20, 10))
 						break
 			_etape = 5
