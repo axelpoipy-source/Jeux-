@@ -2,6 +2,14 @@
   "note": "Notes de mises à jour montrées dans le petit onglet discret (rouleau de peau). La plus récente EN PREMIER. Une entrée par publication : id unique (date + lettre), date lisible, notes courtes pour un joueur (une phrase, sans jargon), chacune avec une icône (chemin sous assets/, 20x20 px fins conseillé). Marche à suivre : CLAUDE.md, section « Notes de mises à jour ».",
   "mises_a_jour": [
     {
+      "id": "2026-12-21r",
+      "date": "21 décembre, nuit",
+      "notes": [
+        {"icone": "ui/ressources/lance.png", "texte": "Plus la bête est grosse, plus il faut d'arme et de monde : le mammouth demande une lance et trois chasseurs."},
+        {"icone": "ui/ressources/viande.png", "texte": "Les animaux que tu poursuis ne restent plus bloqués au bord de l'eau : ils longent la rive."}
+      ]
+    },
+    {
       "id": "2026-12-21q",
       "date": "21 décembre, nuit",
       "notes": [
