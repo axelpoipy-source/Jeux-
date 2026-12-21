@@ -391,6 +391,7 @@ func _peupler(cx: int, cy: int, i0: int, j0: int, cote: int, ter: PackedByteArra
 						res.append({"id": id, "pos": pos, "cle": "%d:%d:%d" % [cx, cy, res.size()]})
 						break
 	_betes_posees.clear()
+	_feuilles_au_pied(cx, cy, i0, j0, cote, eau, res)
 	for g in conf.get("rencontres", {}).get("groupes", []):
 		_placer_rencontre(g, cx, cy, i0, j0, cote, eau, biomes, res)
 	_peupler_eaux(cx, cy, i0, j0, cote, eau, biomes, rng, res)
@@ -403,6 +404,46 @@ func _peupler(cx: int, cy: int, i0: int, j0: int, cote: int, ter: PackedByteArra
 				res.append({"id": "_reflet", "pos": Vector2((i0 + 1 + di) * case_u + rng.randf_range(0, case_u),
 					(j0 + 1 + dj) * case_u + rng.randf_range(0, case_u)), "cle": ""})
 	return res
+
+
+## Tas de feuilles au pied des arbres feuillus (generation.json « feuilles_au_pied ») : chacun de
+## l'essence de son arbre. Hasard et clés à part, pour ne rien déplacer d'autre dans le monde.
+func _feuilles_au_pied(cx: int, cy: int, i0: int, j0: int, cote: int, eau: PackedByteArray, res: Array) -> void:
+	var f: Dictionary = conf.get("feuilles_au_pied", {})
+	var par_espece: Dictionary = f.get("par_espece", {})
+	if par_espece.is_empty():
+		return
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash([graine, "feuilles_au_pied", cx, cy])
+	var lat: Array = f.get("cote_px", [10, 28])
+	var dev: Array = f.get("devant_px", [2, 16])
+	var ecart := float(f.get("ecart_px", 16))
+	var tas: Array = []
+	for r in res:
+		var id: String = par_espece.get(Donnees.objets.get(r["id"], {}).get("espece", ""), "")
+		if id == "" or rng.randf() > float(f.get("chance", 0.4)):
+			continue
+		for _essai in 4:
+			var signe := -1.0 if rng.randf() < 0.5 else 1.0
+			var pos: Vector2 = r["pos"] + Vector2(signe * rng.randf_range(float(lat[0]), float(lat[1])),
+				rng.randf_range(float(dev[0]), float(dev[1])))
+			var di := int(floor(pos.x / case_u)) - i0
+			var dj := int(floor(pos.y / case_u)) - j0
+			# dans le morceau, les quatre sommets de la case au sec
+			if di < 1 or dj < 1 or di > n_morceau or dj > n_morceau:
+				continue
+			var k := dj * cote + di
+			if eau[k] != 0 or eau[k + 1] != 0 or eau[k + cote] != 0 or eau[k + cote + 1] != 0:
+				continue
+			var libre := true
+			for q in res + tas:
+				if q["pos"].distance_to(pos) < ecart and q != r:
+					libre = false
+					break
+			if libre:
+				tas.append({"id": id, "pos": pos, "cle": "%d:%d:f%d" % [cx, cy, tas.size()]})
+				break
+	res.append_array(tas)
 
 
 # ------------------------------------------------------------------ faune
@@ -510,6 +551,8 @@ func morceau_elu(g: Dictionary, cx: int, cy: int) -> bool:
 	var ty := floori(float(cy) / n_t)
 	if g.has("sur_riviere"):
 		return _morceau_de_riviere(g, tx, ty) == Vector2i(cx, cy)
+	if g.get("chercher_biome", false):
+		return _morceau_de_biome(g, tx, ty) == Vector2i(cx, cy)
 	var choisi := posmod(hash([graine, g["id"], tx, ty]), n_t * n_t)
 	if choisi != posmod(cx, n_t) + n_t * posmod(cy, n_t):
 		return false
@@ -522,6 +565,56 @@ func morceau_elu(g: Dictionary, cx: int, cy: int) -> bool:
 
 
 var _rivieres_elues: Dictionary = {}   # [groupe, territoire] -> morceau élu (ou NUL)
+var _biomes_elus: Dictionary = {}      # [groupe, territoire] -> morceau élu (ou NUL)
+
+
+## Morceau élu pour une rencontre « chercher_biome » (filons des passages d'âge, 21/12 : un filon
+## tiré au hasard tombait souvent hors des collines et n'était pas posé, la pierre verte restait
+## introuvable) : le premier morceau, dans un ordre tiré de la graine, assez loin du départ et dont
+## une bonne part de la terre est d'un biome permis. NUL si le territoire n'en a pas (ou si « chance »
+## l'écarte). Gardé : on ne sonde qu'une fois par territoire.
+func _morceau_de_biome(g: Dictionary, tx: int, ty: int) -> Vector2i:
+	var cle := [g["id"], tx, ty]
+	if _biomes_elus.has(cle):
+		return _biomes_elus[cle]
+	var elu := NUL
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash([graine, g["id"], "chance", tx, ty])
+	if rng.randf() < float(g.get("chance", 1.0)):
+		var n_t := maxi(1, int(g.get("territoire_morceaux", 8)))
+		var dmin := int(g.get("distance_depart_min_morceaux", 0))
+		var ordre: Array = []
+		for q in n_t * n_t:
+			ordre.append(q)
+		rng.seed = hash([graine, g["id"], "biomes", tx, ty])
+		for q in range(ordre.size() - 1, 0, -1):
+			var r := rng.randi_range(0, q)
+			var t = ordre[q]
+			ordre[q] = ordre[r]
+			ordre[r] = t
+		var permis: Array = g.get("biomes", [])
+		var n := n_morceau
+		for q in ordre:
+			var cx: int = tx * n_t + q % n_t
+			var cy: int = ty * n_t + q / n_t
+			if absi(cx) < dmin and absi(cy) < dmin:
+				continue
+			# sondage grossier : au moins un tiers de la terre du morceau dans un biome permis
+			var bons := 0
+			var total := 0
+			for dj in range(3, n - 10, 4):
+				for di in range(3, n - 3, 4):
+					var sb := sommet_brut(cx * n + di, cy * n + dj)
+					if sb[2] != "":
+						continue
+					total += 1
+					if sb[1] in permis:
+						bons += 1
+			if total > 0 and bons * 3 >= total:
+				elu = Vector2i(cx, cy)
+				break
+	_biomes_elus[cle] = elu
+	return elu
 const NUL := Vector2i(1 << 30, 1 << 30)
 
 

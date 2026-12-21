@@ -47,9 +47,13 @@ Ressources de la préhistoire : silex, bois, branches, résine, nourriture (baie
 
 ## Arbre de technologie masqué
 
-- Quatre états par technologie : cachée, éclairée, en apprentissage, maîtrisée (détail dans `docs/arbre-prehistoire.md`).
-- **Éclairement** : un déclencheur concret du monde (ramasser, rater, observer, subir).
-- **Apprentissage** : payer le coût, affecter un chercheur (tout membre adulte ; il ne fait rien d'autre pendant le temps de recherche), puis remplir les objectifs concrets en jouant : produire un lot, réussir un essai, construire un prototype.
+- **Points de savoir** (décision d'Axel du 21/12 : « retire le temps d'apprentissage », plus de coût en ressources comme les 3 silex, « un système avec des points de savoir »). On les gagne en découvrant : la première fois qu'un évènement du monde survient (premier silex ramassé, premier arbre abattu, première argile, premier filon…), une recette trouvée, un nouveau venu dans la tribu. Refaire la même chose ne rapporte rien, et ce qu'on subit (nuit, blessure, deuil, froid) non plus : c'est la curiosité qui paie. Règles et barème : `data/technologies/branches.json`, « points_savoir ».
+- **On suit le cours de l'arbre** (précision d'Axel, 21/12 : « je veux pas que le point soit utilisable n'importe où ») : un savoir n'est visible et achetable que quand son parent est maîtrisé ; il apparaît alors comme un « ? » dans l'arbre (état « éclairé »), avec son prix en points. Impossible d'acheter un savoir plus loin, ni d'un âge pas encore atteint.
+- Trois états par technologie : cachée, éclairée (« ? », à découvrir), maîtrisée. L'ancien état « en apprentissage » n'existe plus : une sauvegarde qui en contient le rend en points de savoir.
+- **Prix** : le champ « points » du savoir, sinon `prix_par_epoque` selon son époque (1 au Paléolithique inférieur… 3 à l'âge du bronze, 5 à la Renaissance). L'écriture rend les savoirs suivants un quart moins chers (`modificateurs.prix_savoir`).
+- **Passage d'âge** : un savoir `decouverte_requise` (fonte du cuivre, bronze, fer, argent, orfèvrerie, commerce de l'étain) attend en plus que son matériau soit trouvé (`eclairee_par` : malachite extraite, cassitérite lavée…) ; son « ? » montre l'icône de ce qu'il faut chercher et la fiche dit où (`a_trouver`, `a_trouver_ressource`).
+- **Idée** : l'évènement d'éclairement (`eclairee_par`) garde son rôle de message : quand il survient, l'idée vient (« ces tiges plient sans casser… ») et la bulle d'aide range la piste.
+- Les objectifs d'apprentissage (`apprentissage.objectifs`) ne bloquent plus rien : ils restent dans les données comme « premiers essais » que le guide et le joueur automatique proposent après l'achat (`docs/dette.md`).
 - **Maîtrise** : la fiche de savoir s'ouvre (la science réelle derrière la découverte) et reste consultable dans le livre des savoirs. Elle montre d'abord un résumé de deux ou trois phrases ; « Afficher plus » déroule l'histoire complète. Dans `data/fiches/*.md`, le résumé est la ligne « > » sous le titre (240 signes au plus, vérifié par `test_donnees`).
 - Tout est décrit en JSON dans `data/technologies/` ; aucune technologie dans le code.
 
@@ -89,8 +93,7 @@ Chaque événement et chaque technologie maîtrisée laisse une trace (prop ou t
 ## Méta-progression : fragments de savoir
 
 - Chaque technologie maîtrisée pendant une tentative laisse un fragment de savoir.
-- Dans la tentative suivante, une technologie dont on a le fragment reprend un cran plus loin : elle démarre éclairée au lieu de cachée ; avec deux fragments, son premier objectif est déjà rempli.
-- Plafond provisoire : un fragment ne fait jamais sauter le dernier objectif. Le rythme définitif est décidé en phase 3 sur mesures (plan §9).
+- Dans la tentative suivante, une technologie dont on a le fragment reprend un cran plus loin. Depuis les points de savoir (21/12), la piste retenue : chaque fragment donne des points de savoir de départ (`points_savoir.depart`). Pas encore codé.
 
 ## Sauvegarde
 
@@ -149,8 +152,8 @@ Pas de texte sur l'écran de jeu. La bulle en bas à gauche ouvre un carnet d'as
 
 ## Arbre des savoirs en bulles (17/12, demande d'Axel)
 
-- L'écran des savoirs montre un arbre en branches : une bulle par savoir, reliée à son premier prérequis, avec le pictogramme de sa branche (data/technologies/branches.json). Bulle qui pulse : savoir entrevu, à rechercher ; anneau vert : apprentissage en cours ; bulle pleine : maîtrisé ; « ? » : savoir encore caché dont la branche mère est maîtrisée.
-- Toucher une bulle ouvre sa fiche : ce qui l'a fait naître, coût, objectifs, bouton « Rechercher », puis la fiche de savoir une fois maîtrisé.
+- L'écran des savoirs montre un arbre en branches : une bulle par savoir, reliée à son premier prérequis, avec le pictogramme de sa branche (data/technologies/branches.json). Bulle qui pulse : savoir à découvrir (« ? » dont le parent est maîtrisé), avec à sa droite son prix en étincelles de savoir ; bulle pleine : maîtrisé. Le nombre de points à dépenser s'affiche en haut de l'arbre et dans le coin du bouton de l'arbre.
+- Toucher une bulle ouvre son détail : l'idée, son prix en points, ce qu'il faut trouver d'abord pour un passage d'âge, le bouton « Apprendre » (grisé, il dit ce qui manque), puis la fiche de savoir une fois maîtrisé.
 
 ## Arrière-plan lointain selon le biome (17/12, revu à la demande d'Axel)
 

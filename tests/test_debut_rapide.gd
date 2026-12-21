@@ -148,10 +148,13 @@ func _jouer() -> void:
 	var h: Node = p.humain
 	var ts := _etat("taille_silex")
 	if ts <= 1:
-		if not _besoin("silex", 3) and ts == 1:
+		# le premier silex ramassé rapporte le point de savoir qui achète la taille
+		if not _besoin("silex", 3) and ts == 1 and not T.peut_apprendre("taille_silex")["ok"]:
+			_chercher("silex")
+		elif ts == 1:
 			T.commencer("taille_silex")
 		return
-	if ts == 2:
+	if not E.evenements_vus.has("eclat_taille"):
 		if not _fabriquer("tailler_eclat"):
 			_chercher("silex")
 		return
@@ -160,7 +163,7 @@ func _jouer() -> void:
 			_fabriquer("tailler_biface")
 		return
 	var mf := _etat("maitrise_feu")
-	if mf == 0:
+	if not E.evenements_vus.has("feu_allume"):
 		if not E.possede({"kit_allumage": 1}):
 			if not _besoin("amadou", 1) and not _besoin("silex", 2):
 				_fabriquer("monter_kit_allumage")
@@ -172,9 +175,11 @@ func _jouer() -> void:
 		if not _besoin("bois", 3):
 			_fabriquer("allumer_feu")
 		return
-	if mf == 1:
-		if not _besoin("bois", 10):
+	if mf <= 1:
+		if T.peut_apprendre("maitrise_feu")["ok"]:
 			T.commencer("maitrise_feu")
+		else:
+			_chercher("bois")   # un point de plus viendra d'une découverte en chemin
 		return
 	if E.membres.size() < 2:
 		var et: Node = null
