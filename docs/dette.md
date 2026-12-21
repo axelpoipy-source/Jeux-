@@ -129,7 +129,6 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 - Palette de l'Antiquité : famille bronze, patine, lin, guède et garance ajoutée à celle de la préhistoire ; seuls les assets qu'elle liste peuvent l'employer. Le décor de la carte reste dans la palette préhistorique.
 - L'habillage par âge remplace les images de l'interface une à une (« interface.textures ») : les icônes de boutons (sac, arbre, livre…) restent celles de la préhistoire.
 
-
 ## Effets visuels des actions (18/12)
 - Un seul système (`scripts/effets.gd`, `data/effets.json`) : petites particules d'un pixel d'art, volontairement discrètes (demande d'Axel : « c'est du détail »).
 - Les coups sont rythmés par une cadence fixe (`cadence_s`), pas par l'image d'impact de l'animation : un éclat peut tomber un rien avant ou après le geste.
@@ -241,6 +240,7 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 - Un joueur dont le personnage meurt reprend un villageois adulte libre, sinon un nouveau venu arrive : la défaite de la tribu ne peut pas survenir tant qu'un joueur est là.
 - Un nouvel invité ajoute un membre à la tribu de l'hôte, qui y reste après son départ.
 - Dans un navigateur, un onglet caché ralentit ou s'arrête : la partie s'arrête pour tous si l'hôte change d'application.
+
 ## Intérieur des grottes (21/12)
 
 - Les galeries vivent dans la même grille que le monde, très loin au sud (`rang_morceau` 1300, une grotte tous les 8 morceaux, dans l'ordre des visites). Marcher jusque-là par la surface demanderait plus de deux heures en ligne droite ; rien ne l'empêche, on tomberait sur de la roche.
@@ -254,6 +254,17 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 
 - Les tas de feuilles (`generation.json` « feuilles_au_pied ») sont les mêmes en toute saison : il n'y en a pas davantage en automne, et l'hiver ne les recouvre pas de neige.
 - Un arbre abattu laisse son tas de feuilles, qui continue de se regarnir après cueillette.
+
+## Fuite des bêtes au bord de l'eau (21/12)
+
+- Les bêtes terrestres ne nagent pas : acculées, elles longent la rive ou filent à côté du poursuivant. Un cerf réel traverserait une rivière à la nage (il faudrait une animation de nage).
+- La bête ne regarde que `fuite.vue_px` devant elle (`generation.json`), ce n'est pas un vrai calcul de chemin : dans une crique très profonde, elle peut faire quelques allers-retours avant de trouver la sortie.
+## Chasse selon la taille (21/12)
+
+- Les blessures d'une bête sont oubliées si l'on s'en éloigne assez pour que son morceau de carte se décharge, ou à la sauvegarde.
+- Le butin d'un mammouth (30 viandes) reste loin de sa vraie proportion avec un lapin : à l'échelle, ce serait des milliers. Tout arrive d'un coup dans le sac, sans carcasse à dépecer.
+- La charge d'une grosse bête n'a pas d'animation : le chasseur est blessé, la bête s'enfuit.
+- La vue de côté (plus jouée) garde l'ancienne règle : une arme quelconque suffit.
 
 ## Création du personnage (21/12)
 - Les teintes du joueur (`data/apparence.json`) sont posées par un shader qui remplace les couleurs du dessin ; les cheveux sont repérés par `outils/pixellab/cles_apparence.py` (à relancer après toute régénération des feuilles `heros_pl*`, `tribu_pl_homme*`, `tribu_pl_femme*`). Sur quelques images accroupies de côté, un peu de cuir près des cheveux prend leur teinte.

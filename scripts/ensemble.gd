@@ -24,6 +24,7 @@ var _liaison: Node = null
 var _voisins: Node = null
 var _pairs: Dictionary = {}             # numéro de liaison -> {membre, rang}
 var _a_rejoindre := ""
+var _personne: Dictionary = {}          # invité : le personnage qu'il a composé, il l'emmène chez l'hôte
 var _moi := 0                           # invité : le membre qu'il dirige
 var _charge := false                    # invité : le monde de l'hôte est prêt
 var _t_pos := 0.0
@@ -220,6 +221,7 @@ func rejoindre(c: String) -> void:
 	_fermer_voisinage()
 	code = c
 	partie.sauvegarder()
+	_personne = Apparence.de_membre(Etat.membre(partie.humain.membre_id)) if partie.humain else {}
 	_nouvelle_liaison()
 	_passer("connexion")
 	_liaison.rejoindre(c)
@@ -280,7 +282,7 @@ func _sur_prete(c: String) -> void:
 
 func _sur_relie(id: int) -> void:
 	if etat == "connexion" and id == 1:
-		_liaison.envoyer(1, {"t": "bonjour", "version": version(), "joueur": _identite()})
+		_liaison.envoyer(1, {"t": "bonjour", "version": version(), "joueur": _identite(), "personne": _personne})
 
 
 func _sur_parti(id: int) -> void:
@@ -381,7 +383,8 @@ func _accueillir(id: int, m: Dictionary) -> void:
 	if refus != "":
 		_liaison.envoyer(id, {"t": "refus", "raison": refus})
 		return
-	var membre := _membre_de(str(m.get("joueur", "")).left(32))
+	var personne = m.get("personne")
+	var membre := _membre_de(str(m.get("joueur", "")).left(32), personne if personne is Dictionary else {})
 	var rang := 1
 	while _pairs.values().any(func(p): return p["rang"] == rang):
 		rang += 1
@@ -399,7 +402,7 @@ func _accueillir(id: int, m: Dictionary) -> void:
 
 
 ## Le membre d'un joueur : le sien s'il revient, sinon un nouveau venu près de l'hôte.
-func _membre_de(joueur: String) -> int:
+func _membre_de(joueur: String, personne: Dictionary) -> int:
 	var connu := int(Etat.joueurs.get(joueur, 0))
 	var m := Etat.membre(connu)
 	if not m.is_empty() and partie.humains.has(connu) and not Etat.diriges.has(connu) \
@@ -408,6 +411,9 @@ func _membre_de(joueur: String) -> int:
 	var id: int = Etat.ajouter_membre(-1.0)
 	if not partie.humains.has(id):
 		partie._creer_humain(id, partie.humain.position + Vector2(10, 4))
+	if not personne.is_empty():
+		Apparence.donner(Etat.membre(id), personne)
+		partie.humains[id].mettre_a_jour_apparence()
 	if joueur != "" and connu == 0 or m.is_empty():
 		Etat.joueurs[joueur] = id
 	return id
@@ -558,7 +564,7 @@ const FORMES := {
 	"combiner": [TYPE_DICTIONARY, TYPE_STRING, TYPE_INT], "apprendre": [TYPE_STRING], "manger": [],
 	"equiper": [TYPE_STRING], "desequiper": [TYPE_STRING], "deposer": [TYPE_STRING, TYPE_INT, TYPE_BOOL],
 	"reprendre": [TYPE_STRING, TYPE_INT], "poser_a_terre": [TYPE_STRING, TYPE_INT], "evenement": [TYPE_STRING],
-	"poser_chantier": [TYPE_STRING, TYPE_VECTOR2], "demonter": [TYPE_DICTIONARY], "tache": [TYPE_INT, TYPE_STRING],
+	"appeler": [TYPE_DICTIONARY], "poser_chantier": [TYPE_STRING, TYPE_VECTOR2], "demonter": [TYPE_DICTIONARY], "tache": [TYPE_INT, TYPE_STRING],
 }
 
 
@@ -575,6 +581,8 @@ func _executer(id: int, h: Node2D, nom: String, a: Array) -> void:
 			if o.def.has("comportement") and o._peur != "calme":
 				o._peur = "calme"         # il l'a frappée là où il la voyait : elle n'a pas eu le temps de fuir
 			var ok: bool = o.est_interactif() and o.verifier()["ok"]
+			if ok and o.def.has("chasse"):
+				Chasse.accompagner(o, h, o.duree_usage())
 			o.agir(h.membre_id)
 			if ok and passage != "":
 				if passage == "interieur":
@@ -582,6 +590,10 @@ func _executer(id: int, h: Node2D, nom: String, a: Array) -> void:
 				_emettre_etat()
 				_liaison.envoyer(id, {"t": "voir", "quoi": "passer", "v": a[0]})
 			_oublier_passager(o)
+		"appeler":
+			var o: Node = partie.monde.trouver(a[0])
+			if o != null and o.def.has("chasse"):
+				Etat.dire(Chasse.appeler(o))
 		"transformer", "echanger":
 			var o: Node = partie.monde.trouver(a[0])
 			if o == null:
@@ -639,6 +651,11 @@ func agir(o: Node) -> void:
 	demander_hote("agir", [partie.monde.reference(o)], false)
 	partie.humain.inaccessibles[o] = Etat.temps_jeu + 3.0
 	_en_cours.append([_envoyees, o])
+
+
+## Une grosse bête, trop peu de chasseurs : les villageois de l'hôte accourent autour de cet invité.
+func appeler(o: Node) -> void:
+	demander_hote("appeler", [partie.monde.reference(o)], false)
 
 
 func _sac_recu(m: Dictionary) -> void:

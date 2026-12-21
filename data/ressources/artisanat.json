@@ -118,6 +118,10 @@
               "viande_crue": 1
             }
           }
+        },
+        "chasse": {
+          "puissance": 1,
+          "degats": 1
         }
       },
       "au_sol": [
@@ -142,6 +146,10 @@
               "peau": 1
             }
           }
+        },
+        "chasse": {
+          "puissance": 1,
+          "degats": 1
         }
       },
       "au_sol": [
@@ -166,6 +174,10 @@
               "viande_crue": 1
             }
           }
+        },
+        "chasse": {
+          "puissance": 2,
+          "degats": 2
         }
       },
       "au_sol": [
@@ -190,6 +202,10 @@
               "viande_crue": 2
             }
           }
+        },
+        "chasse": {
+          "puissance": 4,
+          "degats": 3
         }
       },
       "au_sol": [
@@ -276,6 +292,10 @@
             "duree": 0.4,
             "rendement": 1.5
           }
+        },
+        "chasse": {
+          "puissance": 3,
+          "degats": 3
         }
       },
       "au_sol": [
@@ -298,6 +318,10 @@
             "duree": 0.35,
             "rendement": 2
           }
+        },
+        "chasse": {
+          "puissance": 4,
+          "degats": 5
         }
       },
       "au_sol": [

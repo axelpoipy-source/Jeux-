@@ -78,6 +78,14 @@ static func donner(m: Dictionary, p: Dictionary) -> void:
 	m["apparence"] = a
 
 
+## La personne (silhouette, traits, nom) que montre le membre m : l'inverse de donner().
+static func de_membre(m: Dictionary) -> Dictionary:
+	var p: Dictionary = m.get("apparence", {}).duplicate()
+	p["silhouette"] = str(silhouette_de_variante(int(m.get("variante", 0))).get("id", ""))
+	p["nom"] = str(m.get("nom", ""))
+	return completer(p)
+
+
 ## Couleurs à remplacer pour ces traits : [de, vers], vides si le dessin garde ses teintes.
 static func couleurs(variante: int, traits: Dictionary) -> Array:
 	var de := PackedVector3Array()

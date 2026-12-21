@@ -634,6 +634,13 @@ func agir_sur(o: Node, h: Node2D = null) -> void:
 		return
 	var v: Dictionary = o.verifier()
 	if not v["ok"]:
+		if v.get("manque_chasseurs", false):
+			if Etat.invite:
+				ensemble.appeler(o)
+			else:
+				Etat.dire(Chasse.appeler(o))
+			Etat.essayer("echec:chasse_seul")
+			return
 		Etat.dire(v["raison"])
 		if v.get("trop_lourd", false):
 			Etat.sac_plein.emit()
@@ -647,6 +654,8 @@ func agir_sur(o: Node, h: Node2D = null) -> void:
 			return
 		h.geste(o.duree_usage(), func(): if is_instance_valid(o): ensemble.agir(o), o.position, h.anim_geste(o.def))
 		return
+	if o.def.has("chasse"):
+		Chasse.accompagner(o, h, o.duree_usage())
 	h.geste(o.duree_usage(), func(): if is_instance_valid(o): o.agir(id), o.position, h.anim_geste(o.def))
 
 
@@ -669,7 +678,8 @@ func toucher_monde(point: Vector2) -> bool:
 		if proche and is_instance_valid(proche) and humain.position.distance_to(proche.position) \
 				<= humain.portee * float(Donnees.toucher.get("portee_clic", 3.0)):
 			hud.marquer_cible(proche)
-			if proche.has_method("verifier") and not proche.verifier().get("ok", true):
+			var vp: Dictionary = proche.verifier() if proche.has_method("verifier") else {}
+			if not vp.get("ok", true) and not vp.get("manque_chasseurs", false):
 				Etat.dire(str(proche.verifier().get("raison", "")))
 				if proche.verifier().get("trop_lourd", false):
 					Etat.sac_plein.emit()

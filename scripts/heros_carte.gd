@@ -30,6 +30,8 @@ var _reflexion := 0.0
 var _charge := 0                     # gestes faits depuis le dernier retour au camp
 var _boire_ici := false              # la marche en cours mène au bord de l'eau, pour boire
 var _icone_tache: Texture2D = null
+var _appele_par: Node2D = null       # le joueur qui l'a appelé pour cette chasse
+var _renfort := 0.0              # temps restant à suivre le meneur pour une grosse chasse
 var _tache_dessinee := ""
 var _suit := false                   # marche derrière le meneur (tribu sans feu)
 var _couche := false                 # allongé pour dormir (voir _coucher)
@@ -355,6 +357,11 @@ func _process(delta: float) -> void:
 	if selectionne:
 		if _commandes(delta):
 			return
+	elif _renfort > 0.0 and partie and partie.humain:
+		# appelé pour une grosse chasse : il suit le meneur, même loin du camp
+		_renfort -= delta
+		_suivre_meneur(delta)
+		return
 	elif partie and partie.feu_tribu() == null and not _boire_ici and (is_nan(cible.x) or _suit) \
 			and (tache() == "libre" or not peut_travailler()):
 		# sans feu de tribu, on marche en file derrière le meneur ; les besoins passent avant
@@ -557,7 +564,7 @@ func _suivre() -> void:
 
 
 func _suivre_meneur(delta: float) -> void:
-	var m: Node2D = partie.humain
+	var m: Node2D = _appele_par if _renfort > 0.0 and is_instance_valid(_appele_par) else partie.humain
 	if m == null or m == self:
 		return
 	# resté dehors (ou dans la grotte) : il attend là
@@ -731,6 +738,19 @@ func _maj_icone_tache() -> void:
 	var d: Dictionary = partie.camp.tache_def(t) if partie and partie.camp and t != "" and t != "libre" else {}
 	_icone_tache = Donnees.texture(d["icone"]) if d.has("icone") else null
 	queue_redraw()
+
+
+## Appelé par le meneur autour d'une grosse bête (scripts/chasse.gd) : il lâche ce qu'il fait et
+## l'accompagne pendant duree secondes.
+func accourir(duree: float) -> void:
+	if selectionne:
+		return
+	_renfort = duree
+	_appele_par = partie.humain
+	_boire_ici = false
+	_suit = false
+	_liberer()
+	annuler()
 
 
 ## Le joueur confie une tâche à ce villageois (data/camp.json « taches »).
