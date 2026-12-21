@@ -233,3 +233,8 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 
 - Les tas de feuilles (`generation.json` « feuilles_au_pied ») sont les mêmes en toute saison : il n'y en a pas davantage en automne, et l'hiver ne les recouvre pas de neige.
 - Un arbre abattu laisse son tas de feuilles, qui continue de se regarnir après cueillette.
+
+## Fuite des bêtes au bord de l'eau (21/12)
+
+- Les bêtes terrestres ne nagent pas : acculées, elles longent la rive ou filent à côté du poursuivant. Un cerf réel traverserait une rivière à la nage (il faudrait une animation de nage).
+- La bête ne regarde que `fuite.vue_px` devant elle (`generation.json`), ce n'est pas un vrai calcul de chemin : dans une crique très profonde, elle peut faire quelques allers-retours avant de trouver la sortie.

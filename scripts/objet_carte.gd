@@ -527,8 +527,12 @@ func _bouger(delta: float) -> void:
 			selectionne = false
 			return
 		_peur = "fuite"
-		_contourner(dir, v_fuite * delta)
-		_animer("fuite", dir)
+		var pris := _fuir(menace, v_fuite * delta)
+		if pris == Vector2.ZERO:
+			# acculée : elle fait face au lieu de courir sur place
+			_animer("idle", menace - position)
+			return
+		_animer("fuite", pris)
 		if carte.effets:
 			carte.effets.pas(self, "fuite")
 		if troupeau.is_empty() and cr.has("terrier") and h and position.distance_to(h.position) > float(cr.get("fuite_px", 40)) * 1.3 \
@@ -649,13 +653,14 @@ func _voler(cr: Dictionary, delta: float) -> void:
 ## Après une fuite, la harde se reforme là où ses membres se sont arrêtés (si c'est encore leur
 ## biome, sinon elle y revient) ; la bête seule reprend son errance.
 func _apres_fuite() -> void:
+	_cap = Vector2.ZERO
 	if troupeau.is_empty():
-		if carte.biome_a(position) == biome or biome == "":
-			_origine = position
+		_origine = _chez_soi(position, _origine)
 		_cible = _origine
 		return
 	var t := troupeau
 	t["fuite"] = -1.0
+	t["cap"] = Vector2.ZERO
 	var somme := Vector2.ZERO
 	var n := 0
 	for m in t["membres"]:
@@ -663,12 +668,36 @@ func _apres_fuite() -> void:
 			somme += m.position
 			n += 1
 	var centre := somme / maxf(1.0, float(n))
-	if biome == "" or carte.biome_a(centre) == biome:
-		t["centre"] = centre
+	# une harde passée des deux côtés d'un étang n'a pas son centre dans l'eau
+	if carte.eau_bloque(centre):
+		centre = position
+	t["centre"] = _chez_soi(centre, t["centre"])
 	t["cible"] = t["centre"]
 	for m in t["membres"]:
 		if is_instance_valid(m):
 			m._decalage = (m.position - centre).limit_length(float(def["comportement"]["troupeau"].get("ecart_px", 18)) * 2.5)
+
+
+## Où s'installer après une fuite finie en p : sur place si c'est encore son biome ; sinon chez elle
+## (ancien), ou au plus près de p dans son biome quand l'eau coupe le chemin du retour.
+func _chez_soi(p: Vector2, ancien: Vector2) -> Vector2:
+	if biome == "" or carte.biome_a(p) == biome:
+		return p
+	var vers := ancien - p
+	if _route_libre(p, vers.normalized(), vers.length()) >= vers.length():
+		return ancien
+	var mieux := ancien
+	var dmin := INF
+	for k in 16:
+		var dir := Vector2.RIGHT.rotated(TAU * k / 16.0)
+		var l := _route_libre(p, dir, 240.0)
+		var d := 16.0
+		while d <= l and d < dmin:
+			if carte.biome_a(p + dir * d) == biome:
+				dmin = d
+				mieux = p + dir * d
+			d += 16.0
+	return mieux
 
 
 ## Un point de terre libre de son biome autour de p, à moins de r, qu'on rejoint en ligne droite
@@ -688,6 +717,84 @@ func _point_du_biome(p: Vector2, r: float) -> Vector2:
 	return p
 
 
+var _cap := Vector2.ZERO         # direction de fuite choisie, gardée un moment
+var _cap_fin := 0.0              # temps restant avant de la revoir
+
+
+## Fuit la menace sans buter contre l'eau (data/carte/generation.json « fuite ») : la bête regarde
+## devant elle ; si l'eau barre la route, elle choisit le meilleur passage le long de la rive et s'y
+## tient. Une harde prend la même direction. Renvoie la direction prise (nulle : acculée).
+func _fuir(menace: Vector2, longueur: float) -> Vector2:
+	var conf: Dictionary = Donnees.carte.get("fuite", {})
+	_cap_fin -= get_process_delta_time()
+	if _cap == Vector2.ZERO or _cap_fin <= 0.0:
+		_cap = _choisir_cap(menace, conf)
+		_cap_fin = float(conf.get("cap_s", 0.4))
+	var pris := _contourner(_cap, longueur) if _cap != Vector2.ZERO else Vector2.ZERO
+	if pris == Vector2.ZERO:
+		# un arbre, un rocher : elle cherche tout de suite une issue qui les évite aussi
+		_cap = _choisir_cap(menace, conf, true)
+		_cap_fin = float(conf.get("cap_s", 0.4))
+		if _cap != Vector2.ZERO:
+			pris = _contourner(_cap, longueur)
+	return pris
+
+
+## Meilleure direction pour s'éloigner de la menace : tout droit si l'eau est loin, sinon la mieux
+## dégagée. barree : le chemin direct est bouché par un élément solide, il faut l'éviter aussi.
+func _choisir_cap(menace: Vector2, conf: Dictionary, barree := false) -> Vector2:
+	var vue := float(conf.get("vue_px", 72))
+	var droit := (position - menace).normalized()
+	if droit == Vector2.ZERO:
+		droit = Vector2.RIGHT
+	var avant: Vector2 = troupeau.get("cap", Vector2.ZERO) if not troupeau.is_empty() else _cap
+	var choix := droit
+	if barree or _route_libre(position, droit, vue) < vue:
+		var ecart := minf(float(conf.get("ecart_menace_px", 24)), position.distance_to(menace) * 0.7)
+		var mieux := -INF
+		choix = Vector2.ZERO
+		for k in 16:
+			var dir := droit.rotated(TAU * k / 16.0)
+			var l := _route_libre(position, dir, vue)
+			if l > 0.0 and barree:
+				l = _route_degagee(dir, minf(l, vue * 0.5))
+			if l <= 0.0:
+				continue
+			var bout := position + dir * l
+			# elle peut filer à côté de la menace, jamais dessus
+			if Geometry2D.get_closest_point_to_segment(menace, position, bout).distance_to(menace) < ecart:
+				continue
+			var note := bout.distance_to(menace) + l + dir.dot(avant) * float(conf.get("constance_px", 30))
+			if note > mieux:
+				mieux = note
+				choix = dir
+	if not troupeau.is_empty():
+		troupeau["cap"] = choix
+	return choix
+
+
+## Distance qu'on peut parcourir depuis p vers dir avant de rencontrer l'eau (au plus portee).
+func _route_libre(p: Vector2, dir: Vector2, portee: float) -> float:
+	var d := 0.0
+	while d < portee:
+		var suivant := minf(d + 8.0, portee)
+		var q := p + dir * suivant
+		if carte.eau_bloque(q) and not carte.sur_pont(q):
+			return d
+		d = suivant
+	return portee
+
+
+## Comme _route_libre depuis la bête, arbres et rochers compris (plus coûteux : si besoin seulement).
+func _route_degagee(dir: Vector2, portee: float) -> float:
+	var d := 0.0
+	while d < portee:
+		if not carte.libre(position + dir * (d + 4.0), 3.0, self):
+			return d
+		d += 4.0
+	return portee
+
+
 ## Avance vers dir, ou de biais si un obstacle barre la route. Renvoie la direction prise.
 func _contourner(dir: Vector2, longueur: float, large := false) -> Vector2:
 	for a in ([0.0, 0.6, -0.6, 1.2, -1.2, 1.8, -1.8] if large else [0.0, 0.6, -0.6, 1.2, -1.2]):
@@ -703,8 +810,9 @@ func _pas(dir: Vector2, longueur: float) -> bool:
 	var p := position + dir * longueur
 	if biome != "" and _peur != "fuite" and carte.biome_a(p) != biome and carte.biome_a(position) == biome:
 		return false
-	if carte.libre(p, 3.0, self) or (_proie != null and not carte.libre(position, 3.0, self)):
-		# (un prédateur coincé contre un obstacle s'en dégage)
+	if carte.libre(p, 3.0, self) or ((_proie != null or _peur == "fuite") and not carte.libre(position, 3.0, self) \
+			and (not carte.eau_bloque(p) or carte.eau_bloque(position))):
+		# (une bête coincée contre un obstacle s'en dégage, sans entrer dans l'eau)
 		position = p
 		return true
 	return false
@@ -771,11 +879,8 @@ func _chasser(pr: Dictionary, delta: float) -> bool:
 	if _recul > 0.0:
 		_recul -= delta
 		_lacher_proie()
-		var dir := (position - _menace).normalized()
-		if dir == Vector2.ZERO:
-			dir = Vector2.RIGHT
-		var dd := _contourner(dir, v * 0.8 * delta)
-		_animer("fuite", dd if dd != Vector2.ZERO else dir)
+		var dd := _fuir(_menace, v * 0.8 * delta)
+		_animer("fuite" if dd != Vector2.ZERO else "idle", dd if dd != Vector2.ZERO else _menace - position)
 		if _recul <= 0.0:
 			_origine = position
 			_cible = position
@@ -787,9 +892,8 @@ func _chasser(pr: Dictionary, delta: float) -> bool:
 		var h: Node2D = carte.humain_proche(position, float(reg.get("distance_jour_px", 70)))
 		if h == null:
 			return false
-		var dir := (position - h.position).normalized()
-		var dd := _contourner(dir if dir != Vector2.ZERO else Vector2.RIGHT, float(def["comportement"].get("vitesse_px_s", 12)) * 1.5 * delta)
-		_animer("marche", dd)
+		var dd := _fuir(h.position, float(def["comportement"].get("vitesse_px_s", 12)) * 1.5 * delta)
+		_animer("marche" if dd != Vector2.ZERO else "idle", dd if dd != Vector2.ZERO else h.position - position)
 		return true
 	var portee_vue := float(pr.get("detection_px", 70)) * float(pr.get("detection_nuit", 1.0))
 	if _proie == null or not is_instance_valid(_proie) or carte.est_protege(_proie.position) \
