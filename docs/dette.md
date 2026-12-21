@@ -226,3 +226,8 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 - Une route est une courbe douce tirée de la graine entre deux établissements ; elle ne cherche pas de chemin : une route qui croiserait un lac, la mer ou un grand fleuve n'est pas tracée (les petites rivières se passent à gué). Elle peut passer sous un arbre.
 - Les convois de marchands ne sont pas sauvegardés : leur place sur la route se recalcule depuis l'heure du jeu quand ils réapparaissent hors de vue.
 - La carte qui se dévoile (autre fil) ne montre pas encore les établissements ni les routes.
+
+## Feuilles au sol (21/12)
+
+- Les tas de feuilles (`generation.json` « feuilles_au_pied ») sont les mêmes en toute saison : il n'y en a pas davantage en automne, et l'hiver ne les recouvre pas de neige.
+- Un arbre abattu laisse son tas de feuilles, qui continue de se regarnir après cueillette.

@@ -5,10 +5,22 @@
       "nom": "tas de feuilles",
       "plan": "jeu",
       "sprite": {
-        "feuille": "sprites/feuilles_mortes.png",
+        "feuille": "sprites/feuilles/chene_1.png",
+        "variantes": [
+          "sprites/feuilles/chene_1.png",
+          "sprites/feuilles/chene_2.png",
+          "sprites/feuilles/chene_3.png",
+          "sprites/feuilles/chene_4.png",
+          "sprites/feuilles/chene_5.png",
+          "sprites/feuilles/hetre_1.png",
+          "sprites/feuilles/hetre_2.png",
+          "sprites/feuilles/hetre_3.png",
+          "sprites/feuilles/hetre_4.png",
+          "sprites/feuilles/hetre_5.png"
+        ],
         "cadre": [
-          24,
-          8
+          40,
+          18
         ],
         "animations": {
           "statique": {
@@ -29,6 +41,256 @@
         "apres_usages": 2,
         "repousse_s": 300
       }
+    },
+    {
+      "id": "feuilles_chene",
+      "nom": "tas de feuilles",
+      "plan": "jeu",
+      "sprite": {
+        "feuille": "sprites/feuilles/chene_1.png",
+        "variantes": [
+          "sprites/feuilles/chene_1.png",
+          "sprites/feuilles/chene_2.png",
+          "sprites/feuilles/chene_3.png",
+          "sprites/feuilles/chene_4.png",
+          "sprites/feuilles/chene_5.png"
+        ],
+        "cadre": [
+          40,
+          18
+        ],
+        "animations": {
+          "statique": {
+            "ligne": 0,
+            "frames": 1,
+            "fps": 1
+          }
+        }
+      },
+      "action": "ramasser",
+      "libelle_action": "Ramasser des feuilles",
+      "duree_usage": 1.0,
+      "ressource": {
+        "feuilles": 2
+      },
+      "evenement": "feuilles_ramassees",
+      "epuisement": {
+        "apres_usages": 2,
+        "repousse_s": 300
+      },
+      "biomes": [
+        "foret",
+        "collines",
+        "plaine"
+      ]
+    },
+    {
+      "id": "feuilles_hetre",
+      "nom": "tas de feuilles",
+      "plan": "jeu",
+      "sprite": {
+        "feuille": "sprites/feuilles/hetre_1.png",
+        "variantes": [
+          "sprites/feuilles/hetre_1.png",
+          "sprites/feuilles/hetre_2.png",
+          "sprites/feuilles/hetre_3.png",
+          "sprites/feuilles/hetre_4.png",
+          "sprites/feuilles/hetre_5.png"
+        ],
+        "cadre": [
+          40,
+          18
+        ],
+        "animations": {
+          "statique": {
+            "ligne": 0,
+            "frames": 1,
+            "fps": 1
+          }
+        }
+      },
+      "action": "ramasser",
+      "libelle_action": "Ramasser des feuilles",
+      "duree_usage": 1.0,
+      "ressource": {
+        "feuilles": 2
+      },
+      "evenement": "feuilles_ramassees",
+      "epuisement": {
+        "apres_usages": 2,
+        "repousse_s": 300
+      },
+      "biomes": [
+        "foret",
+        "collines"
+      ]
+    },
+    {
+      "id": "feuilles_bouleau",
+      "nom": "tas de feuilles",
+      "plan": "jeu",
+      "sprite": {
+        "feuille": "sprites/feuilles/bouleau_1.png",
+        "variantes": [
+          "sprites/feuilles/bouleau_1.png",
+          "sprites/feuilles/bouleau_2.png",
+          "sprites/feuilles/bouleau_3.png",
+          "sprites/feuilles/bouleau_4.png",
+          "sprites/feuilles/bouleau_5.png"
+        ],
+        "cadre": [
+          40,
+          18
+        ],
+        "animations": {
+          "statique": {
+            "ligne": 0,
+            "frames": 1,
+            "fps": 1
+          }
+        }
+      },
+      "action": "ramasser",
+      "libelle_action": "Ramasser des feuilles",
+      "duree_usage": 1.0,
+      "ressource": {
+        "feuilles": 2
+      },
+      "evenement": "feuilles_ramassees",
+      "epuisement": {
+        "apres_usages": 2,
+        "repousse_s": 300
+      },
+      "biomes": [
+        "plaine",
+        "collines",
+        "riviere"
+      ]
+    },
+    {
+      "id": "feuilles_saule",
+      "nom": "tas de feuilles",
+      "plan": "jeu",
+      "sprite": {
+        "feuille": "sprites/feuilles/saule_1.png",
+        "variantes": [
+          "sprites/feuilles/saule_1.png",
+          "sprites/feuilles/saule_2.png",
+          "sprites/feuilles/saule_3.png",
+          "sprites/feuilles/saule_4.png",
+          "sprites/feuilles/saule_5.png"
+        ],
+        "cadre": [
+          40,
+          18
+        ],
+        "animations": {
+          "statique": {
+            "ligne": 0,
+            "frames": 1,
+            "fps": 1
+          }
+        }
+      },
+      "action": "ramasser",
+      "libelle_action": "Ramasser des feuilles",
+      "duree_usage": 1.0,
+      "ressource": {
+        "feuilles": 2
+      },
+      "evenement": "feuilles_ramassees",
+      "epuisement": {
+        "apres_usages": 2,
+        "repousse_s": 300
+      },
+      "biomes": [
+        "riviere",
+        "plaine",
+        "marais"
+      ]
+    },
+    {
+      "id": "feuilles_merisier",
+      "nom": "tas de feuilles",
+      "plan": "jeu",
+      "sprite": {
+        "feuille": "sprites/feuilles/merisier_1.png",
+        "variantes": [
+          "sprites/feuilles/merisier_1.png",
+          "sprites/feuilles/merisier_2.png",
+          "sprites/feuilles/merisier_3.png",
+          "sprites/feuilles/merisier_4.png",
+          "sprites/feuilles/merisier_5.png"
+        ],
+        "cadre": [
+          40,
+          18
+        ],
+        "animations": {
+          "statique": {
+            "ligne": 0,
+            "frames": 1,
+            "fps": 1
+          }
+        }
+      },
+      "action": "ramasser",
+      "libelle_action": "Ramasser des feuilles",
+      "duree_usage": 1.0,
+      "ressource": {
+        "feuilles": 2
+      },
+      "evenement": "feuilles_ramassees",
+      "epuisement": {
+        "apres_usages": 2,
+        "repousse_s": 300
+      },
+      "biomes": [
+        "foret",
+        "collines",
+        "plaine"
+      ]
+    },
+    {
+      "id": "feuilles_savane",
+      "nom": "tas de feuilles",
+      "plan": "jeu",
+      "sprite": {
+        "feuille": "sprites/feuilles/savane_1.png",
+        "variantes": [
+          "sprites/feuilles/savane_1.png",
+          "sprites/feuilles/savane_2.png",
+          "sprites/feuilles/savane_3.png",
+          "sprites/feuilles/savane_4.png",
+          "sprites/feuilles/savane_5.png"
+        ],
+        "cadre": [
+          40,
+          18
+        ],
+        "animations": {
+          "statique": {
+            "ligne": 0,
+            "frames": 1,
+            "fps": 1
+          }
+        }
+      },
+      "action": "ramasser",
+      "libelle_action": "Ramasser des feuilles",
+      "duree_usage": 1.0,
+      "ressource": {
+        "feuilles": 2
+      },
+      "evenement": "feuilles_ramassees",
+      "epuisement": {
+        "apres_usages": 2,
+        "repousse_s": 300
+      },
+      "biomes": [
+        "savane",
+        "desert"
+      ]
     },
     {
       "id": "herbes_hautes_fauche",

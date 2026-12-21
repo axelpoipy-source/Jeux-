@@ -391,6 +391,7 @@ func _peupler(cx: int, cy: int, i0: int, j0: int, cote: int, ter: PackedByteArra
 						res.append({"id": id, "pos": pos, "cle": "%d:%d:%d" % [cx, cy, res.size()]})
 						break
 	_betes_posees.clear()
+	_feuilles_au_pied(cx, cy, i0, j0, cote, eau, res)
 	for g in conf.get("rencontres", {}).get("groupes", []):
 		_placer_rencontre(g, cx, cy, i0, j0, cote, eau, biomes, res)
 	_peupler_eaux(cx, cy, i0, j0, cote, eau, biomes, rng, res)
@@ -403,6 +404,46 @@ func _peupler(cx: int, cy: int, i0: int, j0: int, cote: int, ter: PackedByteArra
 				res.append({"id": "_reflet", "pos": Vector2((i0 + 1 + di) * case_u + rng.randf_range(0, case_u),
 					(j0 + 1 + dj) * case_u + rng.randf_range(0, case_u)), "cle": ""})
 	return res
+
+
+## Tas de feuilles au pied des arbres feuillus (generation.json « feuilles_au_pied ») : chacun de
+## l'essence de son arbre. Hasard et clés à part, pour ne rien déplacer d'autre dans le monde.
+func _feuilles_au_pied(cx: int, cy: int, i0: int, j0: int, cote: int, eau: PackedByteArray, res: Array) -> void:
+	var f: Dictionary = conf.get("feuilles_au_pied", {})
+	var par_espece: Dictionary = f.get("par_espece", {})
+	if par_espece.is_empty():
+		return
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash([graine, "feuilles_au_pied", cx, cy])
+	var lat: Array = f.get("cote_px", [10, 28])
+	var dev: Array = f.get("devant_px", [2, 16])
+	var ecart := float(f.get("ecart_px", 16))
+	var tas: Array = []
+	for r in res:
+		var id: String = par_espece.get(Donnees.objets.get(r["id"], {}).get("espece", ""), "")
+		if id == "" or rng.randf() > float(f.get("chance", 0.4)):
+			continue
+		for _essai in 4:
+			var signe := -1.0 if rng.randf() < 0.5 else 1.0
+			var pos: Vector2 = r["pos"] + Vector2(signe * rng.randf_range(float(lat[0]), float(lat[1])),
+				rng.randf_range(float(dev[0]), float(dev[1])))
+			var di := int(floor(pos.x / case_u)) - i0
+			var dj := int(floor(pos.y / case_u)) - j0
+			# dans le morceau, les quatre sommets de la case au sec
+			if di < 1 or dj < 1 or di > n_morceau or dj > n_morceau:
+				continue
+			var k := dj * cote + di
+			if eau[k] != 0 or eau[k + 1] != 0 or eau[k + cote] != 0 or eau[k + cote + 1] != 0:
+				continue
+			var libre := true
+			for q in res + tas:
+				if q["pos"].distance_to(pos) < ecart and q != r:
+					libre = false
+					break
+			if libre:
+				tas.append({"id": id, "pos": pos, "cle": "%d:%d:f%d" % [cx, cy, tas.size()]})
+				break
+	res.append_array(tas)
 
 
 # ------------------------------------------------------------------ faune
