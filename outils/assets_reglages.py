@@ -132,6 +132,43 @@ def ic_son_coupe(t):
     t.membre((3, 21), (21, 3), 1.4, 1.2, "ocre_rouge_3")
 
 
+def _bonhomme(t, x, y, peau, habit):
+    t.ellipse(x, y, 2.6, 2.6, peau)
+    t.poly([(x - 3.5, y + 11), (x + 3.5, y + 11), (x + 2.4, y + 3.5), (x - 2.4, y + 3.5)], habit)
+
+
+def ic_ensemble(t):
+    """Jouer ensemble : deux silhouettes côte à côte, main dans la main."""
+    _bonhomme(t, 7, 6, "peau_3", "terre_3")
+    _bonhomme(t, 17, 6, "peau_3", "vegetation_3")
+    t.membre((9, 11), (15, 11), 1.1, 1.1, "peau_2")
+    t.ellipse(12, 20, 9, 1.6, "terre_2")
+
+
+def ic_inviter(t):
+    """Inviter : une corne d'appel et son souffle."""
+    t.poly([(3, 17), (6, 20), (14, 14), (17, 5), (12, 9)], "sable_3")
+    t.poly([(4, 17.5), (6, 19), (12, 14), (11, 11)], "sable_2")
+    t.membre((7, 14), (10, 17), 0.8, 0.8, "terre_3")
+    t.membre((19, 9), (21, 11), 0.8, 0.8, "ciel_3")
+    t.membre((18, 3), (21, 2), 0.8, 0.8, "ciel_3")
+    t.membre((20, 6), (23, 6), 0.8, 0.8, "ciel_3")
+
+
+def ic_copier(t):
+    """Copier : deux tablettes d'os superposées, gravées des mêmes traits."""
+    t.rect(4, 3, 14, 16, "sable_2")
+    t.rect(9, 7, 19, 20, "sable_3")
+    for y in (10, 13, 16):
+        t.rect(11, y, 17, y, "terre_3")
+
+
+def ic_plume(t):
+    """La plume d'un joueur, claire : le jeu la teinte à sa couleur."""
+    t.poly([(8, 1), (11, 5), (10, 10), (8, 12), (6, 10), (5, 5)], "gris_5")
+    t.ligne((8, 4), (8, 14), "gris_3")
+
+
 def tout():
     icone("ui/icone_reglages.png", ic_reglages)
     icone("ui/reglages/sauver.png", ic_sauver)
@@ -144,6 +181,10 @@ def tout():
     icone("ui/reglages/bruits.png", ic_bruits)
     icone("ui/reglages/son.png", ic_son)
     icone("ui/reglages/son_coupe.png", ic_son_coupe)
+    icone("ui/reglages/ensemble.png", ic_ensemble)
+    icone("ui/reglages/inviter.png", ic_inviter)
+    icone("ui/reglages/copier.png", ic_copier)
+    icone("ui/reglages/plume.png", ic_plume, 16)
     print("Icônes des réglages générées.")
 
 

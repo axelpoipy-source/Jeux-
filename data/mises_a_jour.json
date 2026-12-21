@@ -5,6 +5,7 @@
       "id": "2026-12-21o",
       "date": "21 décembre, nuit",
       "notes": [
+        {"icone": "ui/reglages/ensemble.png", "texte": "Joue avec tes amis : Réglages, Jouer ensemble, puis envoie ton lien. Ils arrivent dans ta tribu."},
         {"icone": "ui/icone_camp.png", "texte": "Le jeu ne saccade plus quand ta tribu grandit et que la partie dure."},
         {"icone": "ui/reglages/nouvelle.png", "texte": "Une nouvelle partie se lance bien plus vite."}
       ]
