@@ -2764,12 +2764,36 @@ func _remplir_ensemble(boite: Control) -> void:
 				_centrer(_ligne(boite, e.message(e.raison), "ocre_rouge_3", 240))
 			_centrer(_ligne(boite, "Invite tes amis dans ta tribu : ils ouvrent ton lien et te rejoignent.", "ciel_4", 240))
 			_tuile(grille, "ui/reglages/inviter.png", "Inviter", func(): e.inviter())
+			_tuile(grille, "ui/reglages/chercher.png", "Chercher autour", func(): e.chercher())
+		"recherche", "voisins":
+			if not e.voisins().is_empty():
+				_centrer(_ligne(boite, "Touche une tribu pour demander à la rejoindre.", "ciel_4", 240))
+			else:
+				_centrer(_ligne(boite, "On cherche sur ton wifi…" if e.etat == "recherche" else e.message("personne"), "ciel_4", 240))
+			for v in e.voisins():
+				var src: String = v["src"]
+				_tuile(grille, "ui/reglages/ensemble.png", str(v["nom"]), func(): e.demander(src))
+			if e.etat == "voisins":
+				_tuile(grille, "ui/reglages/chercher.png", "Chercher", func(): e.chercher())
+			_tuile(grille, "ui/reglages/quitter.png", "Annuler", func(): e.annuler_recherche())
+		"demande":
+			_centrer(_ligne(boite, "L'hôte doit t'accepter…", "ciel_4", 240))
+			_tuile(grille, "ui/reglages/quitter.png", "Annuler", func(): e.annuler_recherche())
 		"ouverture":
 			_centrer(_ligne(boite, "Le lien se prépare…", "ciel_4", 240))
 		"connexion":
 			_centrer(_ligne(boite, "On rejoint la tribu de l'hôte…", "ciel_4", 240))
 			_tuile(grille, "ui/reglages/quitter.png", "Annuler", func(): e.arreter())
 		"hote":
+			for d in e.demandes:
+				var dem: Dictionary = d
+				_centrer(_ligne(boite, e.message("demande") % str(d["nom"]), "vegetation_4", 240))
+				var choix := HBoxContainer.new()
+				choix.alignment = BoxContainer.ALIGNMENT_CENTER
+				choix.add_theme_constant_override("separation", 6)
+				boite.add_child(choix)
+				_bouton(choix, "Accepter", func(): e.repondre(dem, true))
+				_bouton(choix, "Refuser", func(): e.repondre(dem, false))
 			_centrer(_ligne(boite, "Envoie ce lien. Garde le jeu affiché : s'il est caché, la partie s'arrête pour tous.", "ciel_4", 240))
 			var l := _centrer(_ligne(boite, e.lien(), "vegetation_4", 240))
 			l.autowrap_mode = TextServer.AUTOWRAP_ARBITRARY

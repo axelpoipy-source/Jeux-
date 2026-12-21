@@ -12,6 +12,7 @@ signal parti(id: int)
 signal recu(id: int, message: Dictionary)
 signal echec(raison: String)            # clé de data/ensemble.json « messages »
 
+const Relais := preload("res://scripts/relais.gd")
 const ALPHABET := "ABCDEFGHJKMNPQRSTUVWXYZ23456789"      # sans I, L, O, 0, 1 : on peut le dicter
 const MORCEAU := 12000                  # octets : un grand message voyage en morceaux
 const TAILLE_MAX := 8 << 20
@@ -21,11 +22,10 @@ var directe := false
 var hote := false
 var code := ""
 var pair: MultiplayerPeer = null
-var _ws: WebSocketPeer = null           # le service de mise en relation
-var _ws_ouvert := false
+var _relais: RefCounted = null          # la ligne vers le service de mise en relation
+var _joint := false                     # le service a déjà répondu
 var _jeton := ""
 var _moi := ""
-var _battement := 0.0
 var _reprise := 0.0
 var _vers: Dictionary = {}              # numéro -> nom de l'appareil sur le service
 var _connexions: Dictionary = {}        # numéro -> [WebRTCPeerConnection, temps d'attente]
@@ -89,9 +89,9 @@ func fermer() -> void:
 	if pair != null:
 		pair.close()
 	pair = null
-	if _ws != null:
-		_ws.close()
-	_ws = null
+	if _relais != null:
+		_relais.raccrocher()
+	_relais = null
 	_connexions.clear()
 	_relies.clear()
 	set_process(false)
@@ -185,7 +185,7 @@ func _process(delta: float) -> void:
 		_attente += d
 		if _attente > _delai():
 			_attente = -1.0
-			echec.emit("liaison" if directe or _ws_ouvert or not _connexions.is_empty() else "service")
+			echec.emit("liaison" if directe or _joint or not _connexions.is_empty() else "service")
 			return
 	_suivre_service(d)
 	if pair == null:
@@ -212,59 +212,49 @@ func _process(delta: float) -> void:
 func _appeler_service() -> void:
 	if _jeton == "":
 		_jeton = tirer(10)
-	_ws_ouvert = false
-	_ws = WebSocketPeer.new()
-	var c := _conf()
-	_ws.connect_to_url("%s?key=%s&id=%s&token=%s&version=%s" % [c.get("adresse", ""), c.get("cle", ""), _moi, _jeton, c.get("version", "")])
+	if _relais == null:
+		_relais = Relais.new()
+		_relais.ouvert.connect(_sur_ouvert)
+		_relais.message.connect(_sur_service)
+		_relais.coupe.connect(_sur_coupe)
+	_relais.appeler(_moi, _jeton)
 
 
 func _dire(type: String, dst: String, contenu: Dictionary) -> void:
-	if _ws != null and _ws_ouvert:
-		_ws.send_text(JSON.stringify({"type": type, "dst": dst, "payload": contenu}))
+	if _relais != null:
+		_relais.dire(type, dst, contenu)
 
 
 func _suivre_service(d: float) -> void:
-	if _ws == null:
-		if _reprise > 0.0:
-			_reprise -= d
-			if _reprise <= 0.0:
-				_appeler_service()
-		return
-	_ws.poll()
-	while _ws != null and _ws.get_available_packet_count() > 0:
-		var m = JSON.parse_string(_ws.get_packet().get_string_from_utf8())
-		if m is Dictionary:
-			_sur_service(m)
-	if _ws == null:
-		return
-	if _ws.get_ready_state() == WebSocketPeer.STATE_CLOSED:
-		_ws = null
-		var etait := _ws_ouvert
-		_ws_ouvert = false
-		if hote or _connexions.is_empty():
-			# l'hôte reste joignable : le service est rappelé sous le même nom
-			_reprise = float(_conf().get("reprise_s", 4.0))
-			if hote and not etait and _relies.is_empty():
-				_attente = maxf(_attente, 0.0)
-		return
-	if _ws_ouvert:
-		_battement += d
-		if _battement >= float(_conf().get("battement_s", 5.0)):
-			_battement = 0.0
-			_ws.send_text(JSON.stringify({"type": "HEARTBEAT"}))
+	if _reprise > 0.0:
+		_reprise -= d
+		if _reprise <= 0.0:
+			_appeler_service()
+	if _relais != null:
+		_relais.suivre(d)
+
+
+func _sur_ouvert() -> void:
+	_joint = true
+	if hote:
+		_attente = -1.0
+		prete.emit(code)
+	else:
+		_dire("OFFER", str(_conf().get("prefixe", "")) + code, {"t": "bonjour"})
+
+
+func _sur_coupe(_nom_pris: bool) -> void:
+	if hote or _connexions.is_empty():
+		# l'hôte reste joignable : le service est rappelé sous le même nom
+		_reprise = float(_conf().get("reprise_s", 4.0))
+		if hote and not _joint:
+			_attente = maxf(_attente, 0.0)
 
 
 func _sur_service(m: Dictionary) -> void:
 	var c = m.get("payload")
 	var src := str(m.get("src", ""))
 	match str(m.get("type", "")):
-		"OPEN":
-			_ws_ouvert = true
-			if hote:
-				_attente = -1.0
-				prete.emit(code)
-			else:
-				_dire("OFFER", str(_conf().get("prefixe", "")) + code, {"t": "bonjour"})
 		"EXPIRE":
 			# le service n'a pas trouvé l'hôte
 			if not hote and _connexions.is_empty():

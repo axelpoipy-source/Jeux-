@@ -232,6 +232,7 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 ## Jouer à plusieurs (21/12, étape 1)
 
 - La mise en relation passe par le service public PeerJS (gratuit, partagé, sans garantie) et par des serveurs STUN publics. Pour un jeu vendu, il faudra un service à nous. Sans relais (TURN), deux joueurs sur des réseaux fermés peuvent ne pas réussir à se relier.
+- « Chercher autour » reconnaît le même wifi à l'adresse publique (IPv4) commune. Avec le partage de connexion d'un téléphone ou un réseau sans IPv4, la partie peut ne pas apparaître ; chez certains opérateurs, des inconnus partagent la même adresse (d'où l'accord de l'hôte). Trois parties visibles au plus par wifi.
 - L'invité ne fait que marcher et explorer. Ses besoins sont figés et il ne peut pas être blessé.
 - Les bêtes, les habitants des villages voisins et la météo locale sont simulés à part chez chacun : deux joueurs peuvent voir un lapin à deux endroits différents. Les constructions, les objets disparus ou épuisés et la tribu viennent de l'hôte, avec deux secondes de retard au plus.
 - L'outil tenu en main par un autre joueur ou un villageois n'est pas dessiné chez l'invité.

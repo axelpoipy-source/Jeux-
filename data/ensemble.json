@@ -1,5 +1,5 @@
 {
-  "note": "Jouer à plusieurs (scripts/ensemble.gd, scripts/liaison.gd) : même monde, même tribu, l'hôte fait vivre la partie. « mise_en_relation » : service qui présente les joueurs l'un à l'autre (protocole PeerJS, gratuit et sans compte) ; la partie elle-même passe directement d'un appareil à l'autre. « annonceurs » : serveurs STUN publics, qui disent à chaque appareil par quelle adresse on peut le joindre. « couleurs » : couleur de palette de chaque joueur, l'hôte d'abord.",
+  "note": "Jouer à plusieurs (scripts/ensemble.gd, scripts/liaison.gd) : même monde, même tribu, l'hôte fait vivre la partie. « mise_en_relation » : service qui présente les joueurs l'un à l'autre (protocole PeerJS, gratuit et sans compte) ; la partie elle-même passe directement d'un appareil à l'autre. « annonceurs » : serveurs STUN publics, qui disent à chaque appareil par quelle adresse on peut le joindre. « voisinage » : recherche des parties du même wifi (scripts/voisinage.gd). « couleurs » : couleur de palette de chaque joueur, l'hôte d'abord.",
   "joueurs_max": 4,
   "mise_en_relation": {
     "adresse": "wss://0.peerjs.com/peerjs",
@@ -10,6 +10,7 @@
     "reprise_s": 4.0
   },
   "annonceurs": ["stun:stun.l.google.com:19302", "stun:stun.cloudflare.com:3478"],
+  "voisinage": {"parties_max": 3, "delai_adresse_s": 8.0, "delai_recherche_s": 5.0},
   "delai_liaison_s": 30.0,
   "positions_par_s": 12.0,
   "etat_toutes_les_s": 2.0,
@@ -28,6 +29,10 @@
     "version": "Vous n'avez pas la même version du jeu. Rechargez la page tous les deux.",
     "service": "Impossible de joindre le service qui relie les joueurs. Vérifie ta connexion à internet.",
     "liaison": "Les deux appareils n'arrivent pas à se relier. Essayez sur le même wifi.",
+    "voisinage": "Impossible de chercher autour de toi. Demande un lien à l'hôte.",
+    "personne": "Personne autour de toi pour l'instant. L'hôte doit avoir touché « Inviter » ; sinon, demande-lui un lien.",
+    "refuse": "L'hôte n'a pas accepté cette fois.",
+    "demande": "%s, d'une tribu voisine, veut te rejoindre.",
     "copie": "Lien copié : envoie-le à tes amis."
   }
 }

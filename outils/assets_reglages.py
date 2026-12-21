@@ -155,6 +155,15 @@ def ic_inviter(t):
     t.membre((20, 6), (23, 6), 0.8, 0.8, "ciel_3")
 
 
+def ic_chercher(t):
+    """Chercher autour : un oeil ouvert et des ondes de part et d'autre."""
+    t.poly([(4, 12), (12, 6), (20, 12), (12, 18)], "sable_3")
+    t.ellipse(12, 12, 3.8, 3.8, "ciel_2")
+    t.ellipse(12, 12, 1.8, 1.8, "terre_1")
+    t.membre((2, 5), (5, 3), 0.8, 0.8, "ciel_3")
+    t.membre((19, 3), (22, 5), 0.8, 0.8, "ciel_3")
+
+
 def ic_copier(t):
     """Copier : deux tablettes d'os superposées, gravées des mêmes traits."""
     t.rect(4, 3, 14, 16, "sable_2")
@@ -183,6 +192,7 @@ def tout():
     icone("ui/reglages/son_coupe.png", ic_son_coupe)
     icone("ui/reglages/ensemble.png", ic_ensemble)
     icone("ui/reglages/inviter.png", ic_inviter)
+    icone("ui/reglages/chercher.png", ic_chercher)
     icone("ui/reglages/copier.png", ic_copier)
     icone("ui/reglages/plume.png", ic_plume, 16)
     print("Icônes des réglages générées.")

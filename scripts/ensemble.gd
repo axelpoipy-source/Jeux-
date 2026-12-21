@@ -7,17 +7,20 @@ extends Node
 signal change                           # la fenêtre « Jouer ensemble » doit se redessiner
 
 const Liaison := preload("res://scripts/liaison.gd")
+const Voisinage := preload("res://scripts/voisinage.gd")
 const FICHIER_JOUEUR := "user://joueur.json"
 
 var partie: Node = null
 var directe := false                    # tests : liaison par adresse plutôt que par le web
 var identite := ""                      # nom secret de cet appareil : on retrouve son personnage en revenant
-var etat := "seul"                      # seul, ouverture, hote, connexion, invite, echec
+var etat := "seul"                      # seul, recherche, voisins, demande, ouverture, hote, connexion, invite, echec
 var raison := ""                        # pourquoi la liaison a échoué (clé des messages)
 var code := ""
 var en_pause := false                   # la pause voulue par l'hôte, la même pour tous
 var joueurs: Array = []                 # [{id: membre, rang}] : qui dirige qui, l'hôte d'abord
+var demandes: Array = []                # hôte : [{src, nom}] ceux d'à côté qui attendent une réponse
 var _liaison: Node = null
+var _voisins: Node = null
 var _pairs: Dictionary = {}             # numéro de liaison -> {membre, rang}
 var _a_rejoindre := ""
 var _moi := 0                           # invité : le membre qu'il dirige
@@ -116,9 +119,88 @@ func _passer(e: String) -> void:
 	change.emit()
 
 
-func inviter() -> void:
-	if etat != "seul" and etat != "echec":
+func _libre() -> bool:
+	return etat in ["seul", "echec", "recherche", "voisins", "demande"]
+
+
+# ------------------------------------------------------------------ le même wifi
+func voisins() -> Array:
+	return _voisins.parties if _voisins != null else []
+
+
+func _nouveau_voisinage() -> void:
+	_fermer_voisinage()
+	_voisins = Voisinage.new()
+	add_child(_voisins)
+
+
+func _fermer_voisinage() -> void:
+	demandes = []
+	if _voisins != null:
+		_voisins.fermer()
+		_voisins.queue_free()
+	_voisins = null
+
+
+func chercher() -> void:
+	if not _libre():
 		return
+	_nouveau_voisinage()
+	_voisins.trouve.connect(func(): change.emit())
+	_voisins.fini.connect(func(r: String):
+		if etat == "recherche":
+			raison = r
+			_passer("voisins" if r == "" else "echec"))
+	_voisins.reponse.connect(func(c: String):
+		if etat != "demande":
+			return
+		if c == "":
+			raison = "refuse"
+			_fermer_voisinage()
+			_passer("echec")
+		else:
+			rejoindre(c))
+	_passer("recherche")
+	_voisins.chercher()
+
+
+func demander(src: String) -> void:
+	_voisins.demander(src, str(Etat.membre(partie.humain.membre_id).get("nom", "")))
+	_passer("demande")
+
+
+## L'hôte accepte ou refuse quelqu'un du même wifi : accepté, il reçoit le code de la partie.
+func repondre(d: Dictionary, oui: bool) -> void:
+	demandes.erase(d)
+	if _voisins != null:
+		_voisins.repondre(d["src"], code if oui else "")
+	change.emit()
+
+
+func _se_montrer() -> void:
+	_nouveau_voisinage()
+	_voisins.presenter = func(): return {"nom": str(Etat.membre(partie.humain.membre_id).get("nom", "")) if partie.humain else "", "joueurs": _pairs.size() + 1}
+	_voisins.demande.connect(func(src: String, nom: String):
+		if demandes.size() >= 3 or demandes.any(func(d): return d["src"] == src):
+			return
+		demandes.append({"src": src, "nom": nom})
+		Etat.dire(message("demande") % nom)
+		change.emit()
+		if partie.hud._panneau == null:
+			partie.hud.montrer_ensemble())
+	_voisins.annoncer()
+
+
+func annuler_recherche() -> void:
+	if etat in ["recherche", "voisins", "demande"]:
+		_fermer_voisinage()
+		_passer("seul")
+
+
+func inviter() -> void:
+	if not _libre():
+		return
+	_fermer_voisinage()
 	en_pause = false
 	_nouvelle_liaison()
 	_passer("ouverture")
@@ -126,8 +208,9 @@ func inviter() -> void:
 
 
 func rejoindre(c: String) -> void:
-	if etat != "seul" and etat != "echec":
+	if not _libre():
 		return
+	_fermer_voisinage()
 	code = c
 	partie.sauvegarder()
 	_nouvelle_liaison()
@@ -139,6 +222,7 @@ func rejoindre(c: String) -> void:
 func arreter() -> void:
 	if etat in ["seul"]:
 		return
+	_fermer_voisinage()
 	var etait_invite := Etat.invite
 	if etat == "hote":
 		for id in _pairs.keys():
@@ -171,6 +255,7 @@ func _sur_echec(cle: String) -> void:
 	if etat == "invite":
 		return
 	_fermer_liaison()
+	_fermer_voisinage()
 	_oublier_lien()
 	_passer("echec")
 
@@ -179,6 +264,8 @@ func _sur_prete(c: String) -> void:
 	code = c
 	if etat == "ouverture":
 		_passer("hote")
+		if not directe:
+			_se_montrer()
 
 
 func _sur_relie(id: int) -> void:

@@ -1,5 +1,5 @@
 extends SceneTree
-## Captures du jeu à plusieurs : la fenêtre « Jouer ensemble » (seul, hôte, échec), le panneau
+## Captures du jeu à plusieurs : la fenêtre « Jouer ensemble » (seul, hôte, demande, voisins, échec), le panneau
 ## Réglages et deux joueurs avec leur plume. Usage (avec un affichage, ex. xvfb-run) :
 ##   godot --path . -s tests/capture_ensemble.gd -- dossier [largeur] [hauteur]
 
@@ -43,10 +43,20 @@ func _initialize() -> void:
 	e.add_child(e._liaison)
 	e._passer("hote")
 	await _prendre("hote")
+	e.demandes = [{"src": "x", "nom": "Oren"}]
+	e.change.emit()
+	await _prendre("demande")
+	e.demandes = []
 	_partie.hud.fermer_panneau()
 	await _prendre("deux_joueurs")
 	e._pairs.clear()
 	e.joueurs = []
+	e._nouveau_voisinage()
+	e._voisins.parties = [{"src": "a", "nom": "Yna", "joueurs": 1}, {"src": "b", "nom": "Oren", "joueurs": 2}]
+	e._passer("voisins")
+	_partie.hud.montrer_ensemble()
+	await _prendre("voisins")
+	e._fermer_voisinage()
 	e.raison = "introuvable"
 	e._passer("echec")
 	_partie.hud.montrer_ensemble()
