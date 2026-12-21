@@ -1,0 +1,33 @@
+{
+  "note": "Jouer à plusieurs (scripts/ensemble.gd, scripts/liaison.gd) : même monde, même tribu, l'hôte fait vivre la partie. « mise_en_relation » : service qui présente les joueurs l'un à l'autre (protocole PeerJS, gratuit et sans compte) ; la partie elle-même passe directement d'un appareil à l'autre. « annonceurs » : serveurs STUN publics, qui disent à chaque appareil par quelle adresse on peut le joindre. « couleurs » : couleur de palette de chaque joueur, l'hôte d'abord.",
+  "joueurs_max": 4,
+  "mise_en_relation": {
+    "adresse": "wss://0.peerjs.com/peerjs",
+    "cle": "peerjs",
+    "version": "1.5.4",
+    "prefixe": "aube-des-ages-",
+    "battement_s": 5.0,
+    "reprise_s": 4.0
+  },
+  "annonceurs": ["stun:stun.l.google.com:19302", "stun:stun.cloudflare.com:3478"],
+  "delai_liaison_s": 30.0,
+  "positions_par_s": 12.0,
+  "etat_toutes_les_s": 2.0,
+  "saut_u": 120.0,
+  "souplesse": 12.0,
+  "couleurs": ["sable_3", "vegetation_4", "ciel_3", "ocre_rouge_3"],
+  "fenetres_invite": ["menu", "aide", "commandes", "maj", "carte", "tribu", "ensemble"],
+  "messages": {
+    "invite_ne_peut": "Tu accompagnes la tribu de l'hôte : tu peux marcher et explorer. Agir viendra bientôt.",
+    "arrivee": "%s rejoint la tribu.",
+    "depart": "%s ne joue plus avec toi, mais reste dans la tribu.",
+    "rejoint": "Te voilà dans la tribu de l'hôte.",
+    "hote_parti": "L'hôte a fermé la partie. Tu retrouves ton monde.",
+    "introuvable": "Cette partie n'est plus ouverte. Demande un nouveau lien à l'hôte.",
+    "complet": "Cette partie est complète.",
+    "version": "Vous n'avez pas la même version du jeu. Rechargez la page tous les deux.",
+    "service": "Impossible de joindre le service qui relie les joueurs. Vérifie ta connexion à internet.",
+    "liaison": "Les deux appareils n'arrivent pas à se relier. Essayez sur le même wifi.",
+    "copie": "Lien copié : envoie-le à tes amis."
+  }
+}

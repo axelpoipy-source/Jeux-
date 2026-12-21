@@ -32,6 +32,7 @@ var traces: Dictionary = {}
 var besoins: Array = []
 var affichage_tribu: Dictionary = {}   # réservoirs de la tribu installée (data/besoins.json)
 var population: Dictionary = {}
+var apparence: Dictionary = {}         # personnalisation du personnage (data/apparence.json)
 var controles: Dictionary = {}
 var controles_defaut: Dictionary = {}
 var camera: Dictionary = {}            # suivi de la caméra (data/controles.json)
@@ -57,10 +58,12 @@ var camp: Dictionary = {}           # data/camp.json : campement (tâches, logem
 var reglages: Dictionary = {}       # data/reglages.json : panneau Réglages et options (curseurs de volume)
 var monde_vivant: Dictionary = {}   # data/monde_vivant.json : tribus, villages et routes qui grandissent avec le joueur
 var carte: Dictionary = {}          # data/carte/generation.json : carte vue de dessus (terrains, biomes, peuplement)
+var grottes: Dictionary = {}        # data/carte/grottes.json : intérieur des grottes (galeries, trouvailles, obscurité)
 var atlas: Dictionary = {}          # data/carte/atlas.json : carte du monde qui se dévoile (couleurs, lieux, zoom)
 var effets: Dictionary = {}        # data/effets.json : effets visuels des actions (particules)
 var flammes: Dictionary = {}       # data/flammes.json : flammes animées de ce qui brûle, arbre en feu
 var alimentation: Dictionary = {}   # data/alimentation.json : familles d'aliments, repas variés
+var ensemble: Dictionary = {}       # data/ensemble.json : jouer à plusieurs (liaison, couleurs, messages)
 var pistes: Dictionary = {}         # data/pistes.json : quoi chercher et où (lieux, verbes, compléments)
 var erreurs: Array = []
 
@@ -143,6 +146,7 @@ func charger() -> void:
 	climat = b.get("climat", {})
 	affichage_tribu = b.get("affichage_tribu", {})
 	population = _lire(RACINE + "population.json")
+	apparence = _lire(RACINE + "apparence.json")
 	ambiance = _lire(RACINE + "ambiance/prehistoire.json")
 	saisons = _lire(RACINE + "saisons.json")
 	meteo = _lire(RACINE + "meteo.json")
@@ -155,6 +159,7 @@ func charger() -> void:
 	outils_en_main = _lire(RACINE + "outils_en_main.json")
 	carte = _lire(RACINE + "carte/generation.json")
 	atlas = _lire(RACINE + "carte/atlas.json")
+	grottes = _lire(RACINE + "carte/grottes.json")
 	monde_vivant = _lire(RACINE + "monde_vivant.json")
 	camp = _lire(RACINE + "camp.json")
 	reglages = _lire(RACINE + "reglages.json")
@@ -162,6 +167,7 @@ func charger() -> void:
 	effets = _lire(RACINE + "effets.json")
 	flammes = _lire(RACINE + "flammes.json")
 	pistes = _lire(RACINE + "pistes.json")
+	ensemble = _lire(RACINE + "ensemble.json")
 	var c := _lire(RACINE + "controles.json")
 	camera = c.get("camera", {})
 	toucher = c.get("toucher", {})

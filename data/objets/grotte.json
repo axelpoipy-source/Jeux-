@@ -1,0 +1,312 @@
+{
+  "note": "Ce qu'on trouve à l'intérieur des grottes (data/carte/grottes.json dit où). « z » : rang d'affichage (-4 : à plat sur le sol) ; « passage » : interieur (entrer) ou dehors (sortir) ; « lumiere.selon_jour » : lumière du dehors, elle suit l'heure ; « support » : la paroi reçoit la trace de ce nom (recette « peindre_paroi ») et la garde ; « tient_lieu_de » : vaut un autre objet pour « pres_de » des recettes. Dessins : outils/assets_grotte.py.",
+  "objets": [
+    {
+      "id": "sortie_grotte",
+      "nom": "sortie de la grotte",
+      "plan": "jeu",
+      "z": -4,
+      "sans_ombre": true,
+      "sprite": {
+        "feuille": "sprites/grotte/sortie.png",
+        "cadre": [
+          72,
+          44
+        ],
+        "animations": {
+          "idle": {
+            "ligne": 0,
+            "frames": 1,
+            "fps": 1
+          }
+        }
+      },
+      "action": "sortir",
+      "libelle_action": "Sortir de la grotte",
+      "duree_usage": 0.3,
+      "portee_action_px": 40,
+      "passage": "dehors",
+      "lumiere": {
+        "rayon_px": 120,
+        "couleur": "ciel_4",
+        "energie": 1.0,
+        "selon_jour": true
+      }
+    },
+    {
+      "id": "puits_de_jour",
+      "nom": "puits de jour",
+      "plan": "decor",
+      "z": -4,
+      "sans_ombre": true,
+      "sprite": {
+        "feuille": "sprites/grotte/puits_de_jour_1.png",
+        "variantes": [
+          "sprites/grotte/puits_de_jour_1.png",
+          "sprites/grotte/puits_de_jour_2.png",
+          "sprites/grotte/puits_de_jour_3.png"
+        ],
+        "cadre": [
+          56,
+          40
+        ],
+        "animations": {
+          "idle": {
+            "ligne": 0,
+            "frames": 1,
+            "fps": 1
+          }
+        }
+      },
+      "lumiere": {
+        "rayon_px": 110,
+        "couleur": "ciel_4",
+        "energie": 0.9,
+        "selon_jour": true
+      }
+    },
+    {
+      "id": "stalagmite_petite",
+      "nom": "petite stalagmite",
+      "plan": "decor",
+      "sprite": {
+        "feuille": "sprites/grotte/stalagmite_petite_1.png",
+        "variantes": [
+          "sprites/grotte/stalagmite_petite_1.png",
+          "sprites/grotte/stalagmite_petite_2.png",
+          "sprites/grotte/stalagmite_petite_3.png",
+          "sprites/grotte/stalagmite_petite_4.png",
+          "sprites/grotte/stalagmite_petite_5.png",
+          "sprites/grotte/stalagmite_petite_6.png"
+        ],
+        "cadre": [
+          20,
+          20
+        ],
+        "animations": {
+          "idle": {
+            "ligne": 0,
+            "frames": 1,
+            "fps": 1
+          }
+        }
+      }
+    },
+    {
+      "id": "stalagmite_grande",
+      "nom": "stalagmite",
+      "categorie": "concretion",
+      "plan": "decor",
+      "sprite": {
+        "feuille": "sprites/grotte/stalagmite_grande_1.png",
+        "variantes": [
+          "sprites/grotte/stalagmite_grande_1.png",
+          "sprites/grotte/stalagmite_grande_2.png",
+          "sprites/grotte/stalagmite_grande_3.png",
+          "sprites/grotte/stalagmite_grande_4.png",
+          "sprites/grotte/stalagmite_grande_5.png",
+          "sprites/grotte/stalagmite_grande_6.png"
+        ],
+        "cadre": [
+          28,
+          48
+        ],
+        "animations": {
+          "idle": {
+            "ligne": 0,
+            "frames": 1,
+            "fps": 1
+          }
+        }
+      }
+    },
+    {
+      "id": "colonne_calcite",
+      "nom": "colonne de calcite",
+      "categorie": "concretion",
+      "plan": "decor",
+      "sprite": {
+        "feuille": "sprites/grotte/colonne_1.png",
+        "variantes": [
+          "sprites/grotte/colonne_1.png",
+          "sprites/grotte/colonne_2.png",
+          "sprites/grotte/colonne_3.png",
+          "sprites/grotte/colonne_4.png"
+        ],
+        "cadre": [
+          28,
+          64
+        ],
+        "animations": {
+          "idle": {
+            "ligne": 0,
+            "frames": 1,
+            "fps": 1
+          }
+        }
+      }
+    },
+    {
+      "id": "chauves_souris",
+      "nom": "chauves-souris",
+      "plan": "decor",
+      "sans_ombre": true,
+      "sprite": {
+        "feuille": "sprites/grotte/chauves_souris_1.png",
+        "variantes": [
+          "sprites/grotte/chauves_souris_1.png",
+          "sprites/grotte/chauves_souris_2.png",
+          "sprites/grotte/chauves_souris_3.png"
+        ],
+        "cadre": [
+          16,
+          32
+        ],
+        "animations": {
+          "idle": {
+            "ligne": 0,
+            "frames": 6,
+            "fps": 3
+          },
+          "vol": {
+            "ligne": 1,
+            "frames": 6,
+            "fps": 14
+          }
+        }
+      },
+      "comportement": {
+        "type": "errer",
+        "vitesse_px_s": 0,
+        "rayon_px": 0,
+        "voler": true,
+        "pause_s": [
+          60,
+          90
+        ],
+        "craintif": {
+          "envol": true,
+          "alerte_px": 60,
+          "fuite_px": 46,
+          "vitesse_fuite_px_s": 80,
+          "cache_s": 40,
+          "plafond_px": 24
+        }
+      }
+    },
+    {
+      "id": "ossements_ours",
+      "nom": "ossements d'ours",
+      "plan": "jeu",
+      "sprite": {
+        "feuille": "sprites/grotte/ossements_1.png",
+        "variantes": [
+          "sprites/grotte/ossements_1.png",
+          "sprites/grotte/ossements_2.png",
+          "sprites/grotte/ossements_3.png",
+          "sprites/grotte/ossements_4.png"
+        ],
+        "cadre": [
+          28,
+          16
+        ],
+        "animations": {
+          "idle": {
+            "ligne": 0,
+            "frames": 1,
+            "fps": 1
+          }
+        }
+      },
+      "action": "ramasser",
+      "libelle_action": "Ramasser les os",
+      "duree_usage": 1.2,
+      "ressource": {
+        "os": 2
+      },
+      "evenement": "os_ramasses",
+      "epuisement": {
+        "apres_usages": 1
+      }
+    },
+    {
+      "id": "paroi_ornee",
+      "nom": "paroi ornée",
+      "plan": "jeu",
+      "sans_ombre": true,
+      "sprite": {
+        "feuille": "sprites/grotte/paroi_ornee_1.png",
+        "variantes": [
+          "sprites/grotte/paroi_ornee_1.png",
+          "sprites/grotte/paroi_ornee_2.png",
+          "sprites/grotte/paroi_ornee_3.png",
+          "sprites/grotte/paroi_ornee_4.png",
+          "sprites/grotte/paroi_ornee_5.png",
+          "sprites/grotte/paroi_ornee_6.png",
+          "sprites/grotte/paroi_ornee_7.png",
+          "sprites/grotte/paroi_ornee_8.png"
+        ],
+        "cadre": [
+          48,
+          24
+        ],
+        "animations": {
+          "idle": {
+            "ligne": 0,
+            "frames": 1,
+            "fps": 1
+          }
+        }
+      },
+      "action": "contempler",
+      "libelle_action": "Contempler les peintures",
+      "duree_usage": 2.0,
+      "portee_action_px": 34,
+      "evenement": "fresque_admiree",
+      "message_action": "Des bêtes et des mains, peintes à l'ocre et au charbon. Quelqu'un est venu ici, il y a longtemps."
+    },
+    {
+      "id": "paroi_lisse",
+      "nom": "paroi lisse",
+      "plan": "jeu",
+      "sans_ombre": true,
+      "tient_lieu_de": [
+        "grotte"
+      ],
+      "support": "peinture_rupestre",
+      "sprite": {
+        "feuille": "sprites/grotte/paroi_lisse_1.png",
+        "variantes": [
+          "sprites/grotte/paroi_lisse_1.png",
+          "sprites/grotte/paroi_lisse_2.png",
+          "sprites/grotte/paroi_lisse_3.png",
+          "sprites/grotte/paroi_lisse_4.png"
+        ],
+        "cadre": [
+          40,
+          24
+        ],
+        "animations": {
+          "lisse": {
+            "ligne": 0,
+            "frames": 1,
+            "fps": 1
+          },
+          "peinte": {
+            "ligne": 1,
+            "frames": 1,
+            "fps": 1
+          }
+        }
+      },
+      "action": "examiner",
+      "libelle_action": "Examiner la paroi",
+      "duree_usage": 0.6,
+      "portee_action_px": 34,
+      "description": "Une paroi lisse et claire. L'ocre y tiendrait bien.",
+      "epuisement": {
+        "animation_epuise": "peinte"
+      }
+    }
+  ]
+}
