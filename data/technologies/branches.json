@@ -315,7 +315,7 @@
     "evenements": {
       "extrait_*": 2,
       "grotte_exploree": 2,
-        "fresque_admiree": 2,
+      "fresque_admiree": 2,
       "marchands_rencontres": 2,
       "feu_allume": 2,
       "*_construit": 1
@@ -326,8 +326,8 @@
     },
     "ignores": [
       "grotte_entree",
-        "grotte_sortie",
-        "deces",
+      "grotte_sortie",
+      "deces",
       "blessure",
       "nuit_tombee",
       "aube_levee",
