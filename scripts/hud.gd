@@ -122,6 +122,7 @@ func _ready() -> void:
 	_bouton_manger.pressed.connect(func(): _manger(_bouton_manger))
 	_bouton_manger.visible = false     # n'apparaît que s'il y a de quoi manger dans le sac
 	_bouton_sac = _ajouter_bouton("sac", "inventaire", func(): basculer("sac"))
+	Etat.sac_plein.connect(_sur_sac_plein)
 	# l'outil en main, en petit dans le coin du sac
 	_sac_outil = TextureRect.new()
 	_sac_outil.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
@@ -621,6 +622,12 @@ func _dessiner_bouton_barre(b: Button) -> void:
 	var ic: Texture2D = b.get_meta("icone", null)
 	if ic:
 		b.draw_texture(ic, ((b.size - ic.get_size()) / 2 + Vector2(0, 1 if enfonce else 0)).round(), m)
+	# le sac montre d'un trait ce qu'il pèse : il se remplit, et rougit quand il est plein
+	if b == _bouton_sac:
+		var part := Etat.poids_sac() / maxf(1.0, Etat.capacite_sac())
+		var q := Vector2(roundf(b.size.x / 2) - 6, roundf(b.size.y / 2) + 6)
+		b.draw_rect(Rect2(q, Vector2(12, 3)), Donnees.couleur("nuit_1"))
+		b.draw_rect(Rect2(q + Vector2(1, 1), Vector2(10.0 * clampf(part, 0.0, 1.0), 1)), Donnees.couleur(JaugePoids.couleur(part)))
 
 
 ## Côté de la zone de toucher d'une icône de la barre (data/controles.json « barre ») : le dessin
@@ -863,6 +870,7 @@ func _maj_stock() -> void:
 		tw.tween_property(_bouton_sac, "scale", Vector2(1.18, 1.18), 0.08)
 		tw.tween_property(_bouton_sac, "scale", Vector2.ONE, 0.14).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	_total_sac = total
+	_bouton_sac.queue_redraw()
 	if _panneau_nom == "sac":
 		_rafraichir_panneau()
 
@@ -980,7 +988,7 @@ func _agir() -> void:
 func _manger(b: Control) -> void:
 	if partie == null or partie.humain == null:
 		return
-	var repas_avant: Dictionary = Etat.inventaire.duplicate()
+	var repas_avant: Dictionary = Etat.stock().duplicate()
 	partie.manger()
 	var mange := ""
 	for r in repas_avant:
@@ -995,7 +1003,7 @@ func _manger(b: Control) -> void:
 
 ## Le sac contient-il un aliment ? (le bouton Manger ne se montre que dans ce cas)
 func _de_quoi_manger() -> bool:
-	for id in Etat.inventaire:
+	for id in Etat.stock():
 		if Etat.quantite(id) > 0 and Donnees.ressources.get(id, {}).get("aliment") != null:
 			return true
 	return false
@@ -1406,6 +1414,8 @@ func _remplir(arg) -> void:
 			_remplir_echange(boite, arg)
 		"poste":
 			_remplir_poste(boite, arg)
+		"reserve":
+			_remplir_reserve(boite, arg)
 	_panneau.reset_size()
 	await get_tree().process_frame
 	if not is_instance_valid(_panneau) or not is_instance_valid(boite):
@@ -1839,7 +1849,9 @@ func _groupe_sac(id: String) -> int:
 ## possédée, complétée de cases vides. au_toucher(id) est appelé au toucher d'une case ;
 ## quantite(id) donne le nombre affiché (le stock par défaut). Chaque case porte l'id en meta
 ## « ressource ».
-func grille_inventaire(parent: Control, au_toucher: Callable, quantite: Callable = Callable(), colonnes := -1) -> GridContainer:
+## Sans « contenu », la grille montre le sac ; avec une quantite (l'atelier), tout ce dont on dispose
+## ici, réserve du camp comprise.
+func grille_inventaire(parent: Control, au_toucher: Callable, quantite: Callable = Callable(), colonnes := -1, contenu = null) -> GridContainer:
 	var reglage: Dictionary = Donnees.inventaire
 	if colonnes <= 0:
 		colonnes = int(reglage.get("colonnes", 6))
@@ -1849,16 +1861,17 @@ func grille_inventaire(parent: Control, au_toucher: Callable, quantite: Callable
 	grille.add_theme_constant_override("v_separation", 2)
 	parent.add_child(grille)
 	var ids: Array = []
-	for id in Etat.inventaire:
-		var n: int = quantite.call(id) if quantite.is_valid() else Etat.quantite(id)
+	var source: Dictionary = contenu if contenu is Dictionary else (Etat.stock() if quantite.is_valid() else Etat.inventaire)
+	for id in source:
+		var n: int = quantite.call(id) if quantite.is_valid() else Etat.quantite_sac(id)
 		if n > 0:
 			ids.append(id)
 	ids.sort_custom(_ordre_sac)
 	for id in ids:
-		var n: int = quantite.call(id) if quantite.is_valid() else Etat.quantite(id)
+		var n: int = quantite.call(id) if quantite.is_valid() else Etat.quantite_sac(id)
 		var chemin := Donnees.icone_ressource(id)
-		var c := _case_sac(Donnees.texture(chemin) if chemin != "" else null, n, Etat.est_equipe(id), 20, au_toucher.bind(id))
-		c.tooltip_text = Donnees.nom_ressource(id)
+		var c := _case_sac(Donnees.texture(chemin) if chemin != "" else null, n, Etat.est_equipe(id) and not is_same(source, Etat.reserve), 20, au_toucher.bind(id))
+		c.tooltip_text = "%s · %s kg" % [Donnees.nom_ressource(id), str(snappedf(Etat.poids(id), 0.1)).replace(".", ",").trim_suffix(",0")]
 		c.set_meta("ressource", id)
 		grille.add_child(c)
 	var total := maxi(int(reglage.get("cases_min", 18)), ids.size())
@@ -1913,6 +1926,99 @@ func _remplir_sac(boite: Control) -> void:
 		equip.add_child(c)
 	corps.add_child(_motif("ui/sac_cordon.png", Vector2(4, 0)))
 	grille_inventaire(corps, _toucher_sac)
+	_pied_du_sac(boite)
+
+
+## Bas du sac : la jauge de poids, puis de quoi s'alléger. Au camp : tout ranger, ouvrir la réserve ;
+## ailleurs : poser à terre la chose touchée (une à une, toute la pile avec Ctrl ou un appui long).
+func _pied_du_sac(boite: Control) -> void:
+	var pied := HBoxContainer.new()
+	pied.name = "PiedDuSac"
+	pied.add_theme_constant_override("separation", 5)
+	boite.add_child(pied)
+	var j := JaugePoids.creer("ui/poids.png", Etat.poids_sac(), Etat.capacite_sac(), "Poids porté", Donnees.couleur("sable_3"), 64.0)
+	j.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	pied.add_child(j)
+	if partie == null or not ("camp" in partie) or partie.camp == null:
+		return
+	if Etat.au_camp:
+		_bouton_pied(pied, "Vider", "ui/reserve_vider.png", "Vider son sac dans la réserve (sauf outils et vêtements)", func(_n):
+			return not Etat.tout_deposer().is_empty())
+		_bouton_pied(pied, "Reserve", "ui/reserve_ouvrir.png", "Ouvrir la réserve du camp", func(_n):
+			var zones: Array = partie.camp.depots()
+			if not zones.is_empty():
+				ouvrir_reserve.call_deferred(zones[0])
+			return true)
+		return
+	var id := _sac_choix if Etat.quantite_sac(_sac_choix) > 0 else ""
+	var b := _bouton_pied(pied, "Poser", "ui/poser_a_terre.png",
+		"Poser à terre : " + Donnees.nom_ressource(id) if id != "" else "Touche une chose du sac pour la poser à terre", func(n):
+			return partie.camp.poser_a_terre(id, n))
+	b.disabled = id == ""
+	b.modulate.a = 1.0 if id != "" else 0.5
+
+
+## Bouton d'icône du bas du sac ; action(n) reçoit 1, ou un très grand nombre pour toute la pile, et
+## renvoie faux si rien ne s'est passé (le bouton tremble).
+func _bouton_pied(parent: Control, nom: String, icone: String, infobulle: String, action: Callable) -> Button:
+	var b := Button.new()
+	b.name = nom
+	b.icon = Donnees.texture(icone)
+	b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	b.focus_mode = Control.FOCUS_NONE
+	b.custom_minimum_size = Vector2(26, 22)
+	b.tooltip_text = infobulle
+	var agir := func(n: int):
+		if not action.call(n) and is_instance_valid(b):
+			secouer(b)
+	b.pressed.connect(func(): agir.call(1 << 30 if pile_demandee() else 1))
+	appui_long(b, func(): agir.call(1 << 30))
+	parent.add_child(b)
+	return b
+
+
+## Ctrl tenu (action « pile », modifiable dans Commandes) : toute la pile d'un coup.
+func pile_demandee() -> bool:
+	return InputMap.has_action("pile") and Input.is_action_pressed("pile")
+
+
+## Appui long, au doigt comme à la souris (relâcher avant l'annule).
+func appui_long(b: Button, action: Callable) -> void:
+	b.button_down.connect(func():
+		var tw := b.create_tween()
+		tw.tween_interval(float(Donnees.toucher.get("appui_long_s", 0.45)))
+		tw.tween_callback(action)
+		b.button_up.connect(tw.kill, CONNECT_ONE_SHOT))
+
+
+var _sac_choix := ""
+
+
+func ouvrir_reserve(zone: Node) -> void:
+	_ouvrir("reserve", zone)
+
+
+func _remplir_reserve(boite: Control, zone) -> void:
+	if not is_instance_valid(zone):
+		fermer_panneau()
+		return
+	var f := preload("res://scripts/fenetre_reserve.gd").new()
+	f.name = "Reserve"
+	boite.add_child(f)
+	f.construire(self, zone)
+
+
+## Trop lourd : le sac tremble dans la barre et ploie au-dessus du meneur (sans texte à lire).
+var _refus_ms := -10000
+
+
+func _sur_sac_plein() -> void:
+	if Time.get_ticks_msec() - _refus_ms < 1500:
+		return
+	_refus_ms = Time.get_ticks_msec()
+	secouer(_bouton_sac)
+	if partie and partie.humain and is_instance_valid(partie.humain):
+		icone_au_dessus(partie.humain, "ui/sac_plein.png")
 
 
 ## Motif d'ornement répété (frise, cordon) sur toute la longueur disponible.
@@ -1930,6 +2036,7 @@ func _motif(chemin: String, taille_min: Vector2) -> TextureRect:
 ## Toucher dans le sac : un outil se prend en main, autre chose montre seulement son nom.
 func _toucher_sac(id: String) -> void:
 	_sac_nom = Donnees.nom_ressource(id)
+	_sac_choix = id
 	if Etat.est_outil(id):
 		Etat.equiper(id)
 	else:
@@ -2117,6 +2224,9 @@ func _tete_logement(boite: Control) -> void:
 	l.text = "%d / %d" % [places, Etat.membres.size()]
 	l.add_theme_color_override("font_color", Donnees.couleur("ciel_4" if places >= Etat.membres.size() else "fruit_2"))
 	tete.add_child(l)
+	if Etat.capacite_reserve > 0.0:
+		tete.add_child(JaugePoids.creer("ui/reserve_ouvrir.png", Etat.poids_de(Etat.reserve), Etat.capacite_reserve,
+			"La réserve du camp", _encre("ciel_4"), 52.0))
 
 
 ## Une carte du menu Bâtiments : le dessin du bâtiment et son coût en icônes (vert si le sac a

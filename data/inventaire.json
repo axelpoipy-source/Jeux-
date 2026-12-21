@@ -14,6 +14,32 @@
   ],
   "colonnes": 6,
   "cases_min": 18,
+  "portage": {
+    "note": "Limite de poids du sac (demande d'Axel, 21/12). base : ce que porte le meneur ; contenants : ce qu'ajoute le meilleur contenant du sac ; par_adulte_nomade : ce qu'ajoute chaque autre adulte tant que la tribu n'a pas de camp ; un savoir peut multiplier le tout (effets.modificateurs.capacite_sac). Au-delà (fabrication loin du camp), on marche à vitesse_trop_charge. garde_au_sac : ce qu'on garde sur soi en vidant son sac, en plus des outils et des vêtements. poids : par ressource ou par famille (baies, fruits…), sinon poids_defaut.",
+    "base": 30,
+    "contenants": {"panier": 15},
+    "par_adulte_nomade": 10,
+    "vitesse_trop_charge": 0.65,
+    "message_plein": "C'est trop lourd : vide ton sac au camp, ou pose quelque chose à terre.",
+    "message_reserve_pleine": "Les réserves du camp sont pleines.",
+    "garde_au_sac": ["kit_allumage", "allume_feu", "radeau", "pirogue", "voile", "aiguille_aimantee"],
+    "poids_defaut": 0.5,
+    "poids": {
+      "bois": 1, "silex": 0.5, "eclat": 0.1, "pierre": 1, "argile": 1, "sable": 1, "os": 0.5, "peau": 1,
+      "cuir": 0.8, "ocre": 0.4, "gravats_ocre": 0.8, "coquillages": 0.1, "feuilles": 0.1, "herbes": 0.1, "fibres": 0.1, "ecorce_bouleau": 0.1,
+      "graisse": 0.2, "colle": 0.1, "cordelette": 0.2, "amadou": 0.1, "allume_feu": 0.2, "kit_allumage": 0.5, "baies": 0.1, "fruits": 0.2,
+      "noix": 0.2, "cereales": 0.1, "legumineuses": 0.1, "legumes": 0.2, "champignons": 0.1, "farine": 0.2, "galette": 0.2, "bouillie": 0.5,
+      "soupe": 0.5, "viande_crue": 0.5, "viande_cuite": 0.4, "viande_sechee": 0.2, "poisson_cru": 0.4, "poisson_grille": 0.4, "poisson_fume": 0.2, "cape_fourrure": 2,
+      "vetement_chaud": 2, "vetement_leger": 1, "collier": 0.1, "biface": 0.5, "racloir": 0.3, "epieu": 1, "lance": 1, "torche": 0.5,
+      "lampe_graisse": 0.5, "panier": 0.5, "arc": 0.8, "propulseur": 0.4, "filet": 1, "hamecon": 0.1, "faucille": 0.5, "hache_polie": 1.2,
+      "harpon": 0.8, "percuteur": 0.8, "andouiller": 0.8, "pic_pierre": 1.5, "pic_andouiller": 1, "batee": 0.8, "pagaie": 1.5, "radeau": 12,
+      "pirogue": 15, "voile": 3, "pot": 1.5, "meule": 5, "malachite": 0.8, "cassiterite": 0.8, "cuivre": 1, "bronze": 1,
+      "hache_bronze": 1.5, "pic_bronze": 2, "faucille_bronze": 0.8, "roue": 6, "tablette_argile": 0.5, "hematite": 1, "fer": 1, "hache_fer": 1.5,
+      "pic_fer": 2, "perles_verre": 0.1, "pepite_or": 0.1, "bijou_or": 0.1, "pieces": 0.1, "galene": 1, "argent": 0.5, "ostracon": 0.2,
+      "plan_geometre": 0.2, "chaux": 0.8, "mortier": 1, "tisane": 0.3, "soc": 4, "collier_epaule": 3, "papier": 0.1, "aiguille_aimantee": 0.1,
+      "lunettes": 0.1, "livre": 0.8
+    }
+  },
   "ouverture": {
     "note": "Le sac s'ouvre en jaillissant de son icône : échelle de départ, durée, puis les cases apparaissent une à une.",
     "duree_s": 0.24,
@@ -29,6 +55,7 @@
     "glisse": 14
   },
   "message_outil_au_sac": "L'outil qu'il faut est au fond du sac : ouvre le sac et prends-le en main.",
+  "message_outil_reserve": "L'outil qu'il faut est dans la réserve du camp : ouvre-la et reprends-le.",
   "message_outil_ceinture": "L'outil qu'il faut pend à ta ceinture : ouvre le sac et touche-le pour le prendre en main.",
   "gestes_outilles": {
     "note": "Gestes qui exigent un outil EN MAIN dont le bloc « outil » liste ce geste (biface ou hache pour abattre ; biface, épieu, lance, arc… pour chasser ; harpon, filet, hameçon pour pêcher). Un outil d'un autre geste ne sert à rien : on n'abat pas un arbre au harpon. Le minage a ses propres outils (data/minage.json).",
