@@ -2,6 +2,16 @@
   "note": "Notes de mises à jour montrées dans le petit onglet discret (rouleau de peau). La plus récente EN PREMIER. Une entrée par publication : id unique (date + lettre), date lisible, notes courtes pour un joueur (une phrase, sans jargon), chacune avec une icône (chemin sous assets/, 20x20 px fins conseillé). Marche à suivre : CLAUDE.md, section « Notes de mises à jour ».",
   "mises_a_jour": [
     {
+      "id": "2026-12-21k",
+      "date": "21 décembre, nuit",
+      "notes": [
+        {"icone": "ui/point_savoir.png", "texte": "Chaque découverte te rapporte des points de savoir : dépense-les dans l'arbre, le savoir est appris tout de suite."},
+        {"icone": "ui/icone_arbre.png", "texte": "Plus de ressources à donner ni d'attente pour apprendre : un « ? » apparaît après chaque savoir appris."},
+        {"icone": "ui/guide/main.png", "texte": "La Main des Anciens te guide maintenant jusqu'au bronze : cordes, poterie, cuivre, étain des torrents."},
+        {"icone": "ui/ressources/malachite.png", "texte": "Pour le cuivre et le bronze, il faut d'abord trouver la pierre : l'arbre montre laquelle."}
+      ]
+    },
+    {
       "id": "2026-12-21j",
       "date": "21 décembre, nuit",
       "notes": [

@@ -3,6 +3,9 @@
   "technologies": [
     {
       "id": "bronze",
+      "decouverte_requise": true,
+      "a_trouver": "Trouve d'abord : grains noirs d'étain dans les graviers des torrents de montagne",
+      "a_trouver_ressource": "cassiterite",
       "nom": "Bronze",
       "age": "antiquite",
       "branche": "feu",
@@ -95,7 +98,7 @@
           "graver_tablette"
         ],
         "modificateurs": {
-          "temps_apprentissage": 0.75
+          "prix_savoir": 0.75
         },
         "note": "Ce qui est écrit ne s'oublie plus : tous les savoirs suivants s'apprennent un quart plus vite."
       },
@@ -204,6 +207,8 @@
     },
     {
       "id": "commerce_etain",
+      "decouverte_requise": true,
+      "a_trouver": "Trouve d'abord : caravane de marchands",
       "nom": "Commerce de l'étain",
       "age": "antiquite",
       "branche": "voyage",
@@ -294,6 +299,9 @@
     },
     {
       "id": "orfevrerie",
+      "decouverte_requise": true,
+      "a_trouver": "Trouve d'abord : pépite d'or dans un flanc de montagne",
+      "a_trouver_ressource": "pepite_or",
       "nom": "Orfèvrerie",
       "age": "antiquite",
       "branche": "art",
@@ -334,6 +342,9 @@
     },
     {
       "id": "argent",
+      "decouverte_requise": true,
+      "a_trouver": "Trouve d'abord : galène, pierre grise et brillante, dans un flanc de montagne",
+      "a_trouver_ressource": "galene",
       "nom": "Argent (coupellation)",
       "age": "antiquite",
       "branche": "feu",
@@ -416,6 +427,9 @@
     },
     {
       "id": "fer",
+      "decouverte_requise": true,
+      "a_trouver": "Trouve d'abord : pierre rouge de fer (hématite) dans un flanc de montagne",
+      "a_trouver_ressource": "hematite",
       "nom": "Fer",
       "age": "antiquite",
       "branche": "feu",
@@ -561,7 +575,7 @@
           "ecrire_ostracon"
         ],
         "modificateurs": {
-          "temps_apprentissage": 0.85
+          "prix_savoir": 0.85
         }
       },
       "fiche_savoir": "fiches/alphabet.md",
@@ -705,7 +719,7 @@
           "batir_cadran_solaire"
         ],
         "modificateurs": {
-          "temps_apprentissage": 0.9
+          "prix_savoir": 0.9
         }
       },
       "fiche_savoir": "fiches/astronomie.md",
@@ -791,7 +805,7 @@
           "batir_agora"
         ],
         "modificateurs": {
-          "temps_apprentissage": 0.9
+          "prix_savoir": 0.9
         }
       },
       "fiche_savoir": "fiches/philosophie.md",

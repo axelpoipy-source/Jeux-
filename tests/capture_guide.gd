@@ -1,6 +1,6 @@
 extends SceneTree
 ## Captures du guide du début de partie (la Main des Anciens) : carte d'objectif qui parle, flèche
-## au-dessus d'un silex, flèche sous le bouton de l'arbre, flèche au bord de l'écran, rappel de soif, guide arrêté (petite main pour le reprendre).
+## au-dessus d'un silex, flèche sous le bouton de l'arbre, flèche au bord de l'écran, rappel de soif, guide arrêté (petite main pour le reprendre), puis la pierre verte du cuivre.
 ## Usage (avec un affichage, ex. xvfb-run) :
 ##   godot --path . -s tests/capture_guide.gd -- dossier_sortie [largeur] [hauteur]
 
@@ -37,7 +37,7 @@ func _process(_delta: float) -> bool:
 	if _n > 5:
 		for m in e.membres:
 			for b in root.get_node("Donnees").besoins:
-				if m["besoins"][b["id"]] < 50.0 and _n < 185:
+				if m["besoins"][b["id"]] < 50.0 and (_n < 185 or _n > 240):
 					m["besoins"][b["id"]] = 100.0
 	if _n == 60:
 		_sauver("guide_1_bienvenue")
@@ -49,13 +49,8 @@ func _process(_delta: float) -> bool:
 	if _n == 140:
 		_sauver("guide_3_arbre")
 		t.commencer("taille_silex")
-		for i in 3:
-			e.signaler("eclat_taille")
-		t.etats["taille_silex"]["temps_restant"] = 0.0
-		t._verifier("taille_silex")
-		for ev in ["biface_taille", "kit_allumage_monte", "allume_feu_prepare", "feu_allume"]:
+		for ev in ["eclat_taille", "biface_taille", "kit_allumage_monte", "allume_feu_prepare", "feu_allume"]:
 			e.signaler(ev)
-		e.ajouter({"bois": 10})
 		t.commencer("maitrise_feu")
 	if _n == 180:
 		hud.guide._parle = 0.0
@@ -68,5 +63,21 @@ func _process(_delta: float) -> bool:
 		hud.guide.arreter()
 	if _n == 250:
 		_sauver("guide_6_arrete")
+		hud.guide.relancer()
+		# la suite jusqu'au bronze : la pierre verte à trouver
+		e.ajouter_membre(20.0)
+		for ev in ["feu_tribu_allume", "repas_cuisine"]:
+			e.signaler(ev)
+		t.points = 30
+		for id in ["cordes_fibres", "vannerie"]:
+			t.commencer(id)
+		e.signaler("argile_ramassee")
+		t.commencer("poterie")
+		e.signaler("pot_cuit")
+		hud.guide._parle = 6.0
+	if _n == 270:
+		hud.guide._parle = 6.0
+	if _n == 300:
+		_sauver("guide_7_pierre_verte")
 		return true
 	return false

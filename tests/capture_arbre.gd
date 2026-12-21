@@ -2,8 +2,8 @@ extends SceneTree
 ## Capture de l'arbre des savoirs (vue de dessus), pour la validation visuelle.
 ## Usage (avec un affichage, ex. xvfb-run) :
 ##   godot --path . -s tests/capture_arbre.gd -- sortie.png [largeur] [hauteur]
-## Met une petite partie de l'arbre dans les quatre états (maîtrisé, en apprentissage, éclairé,
-## deviné) puis ouvre le panneau.
+## Maîtrise une petite partie de l'arbre (les « ? » suivants s'ouvrent), donne quelques points de
+## savoir et un passage d'âge à trouver (fonte du cuivre), puis ouvre le panneau.
 
 var _partie: Node
 var _n := 0
@@ -26,12 +26,11 @@ func _process(_delta: float) -> bool:
 		_partie.nouvelle_partie(7)
 	if _n == 6:
 		var t = root.get_node("Technologies")
-		for id in ["taille_silex", "maitrise_feu", "travail_peaux", "cordes_fibres", "emmanchement", "abri_branches"]:
-			t.etats[id]["etat"] = "maitrisee"
-		for id in ["vannerie", "peche", "aiguille_os"]:
+		for id in ["taille_silex", "maitrise_feu", "travail_peaux", "cordes_fibres", "emmanchement", "abri_branches", "vannerie", "poterie", "broyage_ocre", "moisson_sauvage", "agriculture"]:
 			t.etats[id]["etat"] = "eclairee"
-		t.etats["arc"]["etat"] = "en_apprentissage"
-		t.etats["arc"]["temps_restant"] = float(root.get_node("Donnees").technologies_par_id["arc"]["apprentissage"].get("temps_chercheur", 10)) * 0.4
+			t.maitriser(id)
+		t.points = 0
+		t.gagner(2)
 		_partie.hud.fermer_panneau()
 		_partie.hud.basculer("arbre")
 	if _n == 50:

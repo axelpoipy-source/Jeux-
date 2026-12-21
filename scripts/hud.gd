@@ -55,6 +55,8 @@ var _bulle_plan: PanelContainer    # ce qu'il manque au plan, en symboles (et d�
 var _plan_vise: Node = null        # plan fantôme sous le « ? »
 var _bulle_cle := ""
 var _onglet_maj: Button           # icône « Réglages et options » (le rouleau des mises à jour est dedans)
+var _bouton_arbre: Button
+var _points_compte: Label         # points de savoir à dépenser, dans le coin du bouton de l'arbre
 var _onglet_maj_point: ColorRect  # pastille tant que la dernière mise à jour n'a pas été lue
 var _boutons_par_nom: Dictionary = {}   # icône -> bouton de la barre du haut (flèche du guide)
 var guide: Guide                  # la Main des Anciens : objectifs du début de partie (scripts/guide.gd)
@@ -103,7 +105,16 @@ func _ready() -> void:
 	_racine.add_child(_boutons)
 	_butin = DerouleButin.new()
 	_racine.add_child(_butin)
-	_ajouter_bouton("arbre", "arbre", func(): basculer("arbre"))
+	_bouton_arbre = _ajouter_bouton("arbre", "arbre", func(): basculer("arbre"))
+	# points de savoir à dépenser : petite étincelle et leur nombre dans le coin de l'arbre
+	_points_compte = Label.new()
+	_points_compte.position = Vector2(13, 9)
+	_points_compte.add_theme_font_size_override("font_size", 10)
+	_points_compte.add_theme_color_override("font_color", Donnees.couleur("sable_3"))
+	_points_compte.add_theme_color_override("font_outline_color", Donnees.couleur("nuit_1"))
+	_points_compte.add_theme_constant_override("outline_size", 3)
+	_points_compte.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_bouton_arbre.add_child(_points_compte)
 	_ajouter_bouton("fabriquer", "fabriquer", func(): basculer("fabriquer"))
 	_bouton_manger = _ajouter_bouton("manger", "manger", func(): pass)
 	_bouton_manger.pressed.connect(func(): _manger(_bouton_manger))
@@ -245,6 +256,9 @@ func _ready() -> void:
 	Technologies.progression_changee.connect(_maj_age)
 	Technologies.technologie_maitrisee.connect(_sur_maitrise)
 	Technologies.technologie_eclairee.connect(func(_id): _clignoter_bouton(0))
+	Technologies.points_gagnes.connect(_sur_points)
+	Technologies.progression_changee.connect(_maj_points)
+	_maj_points()
 	# chaque savoir entrevu, commencé ou maîtrisé dit quoi chercher et où (bulle d'aide)
 	Technologies.technologie_eclairee.connect(_sur_piste)
 	Technologies.technologie_commencee.connect(_sur_piste)
@@ -396,6 +410,20 @@ func _maj_age() -> void:
 		var nom := _panneau_nom
 		var arg = _panneau_arg
 		_ouvrir(nom, arg)
+
+
+## Points de savoir gagnés : l'étincelle s'élève au-dessus du personnage, l'arbre clignote.
+func _sur_points(_n: int, _raison: String) -> void:
+	_maj_points()
+	if partie and partie.humain and is_instance_valid(partie.humain):
+		icone_au_dessus(partie.humain, str(Technologies.conf().get("icone", "ui/point_savoir.png")))
+	_clignoter_bouton(0)
+
+
+func _maj_points() -> void:
+	if _points_compte == null:
+		return
+	_points_compte.text = str(Technologies.points) if Technologies.points > 0 else ""
 
 
 ## Un savoir d'entrée d'âge vient d'être maîtrisé : bandeau de célébration (ages[].celebration).
@@ -1511,6 +1539,21 @@ func _remplir_arbre(boite: Control) -> void:
 	icone.tooltip_text = "Savoirs"
 	haut.add_child(icone)
 	_onglets_ages(haut)
+	# les points de savoir à dépenser, en étincelle et en nombre
+	var pts := HBoxContainer.new()
+	pts.add_theme_constant_override("separation", 1)
+	pts.tooltip_text = "Points de savoir : on les gagne en découvrant, on les dépense sur un « ? »."
+	var ic_pts := TextureRect.new()
+	ic_pts.texture = Donnees.texture(str(Technologies.conf().get("icone", "ui/point_savoir.png")))
+	ic_pts.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
+	ic_pts.mouse_filter = Control.MOUSE_FILTER_PASS
+	pts.add_child(ic_pts)
+	var n_pts := Label.new()
+	n_pts.text = str(Technologies.points)
+	n_pts.add_theme_font_size_override("font_size", 12)
+	n_pts.add_theme_color_override("font_color", Donnees.couleur(h.get("titre", "sable_3")))
+	pts.add_child(n_pts)
+	haut.add_child(pts)
 
 	# sur la peau : l'arbre, ou un mot quand il n'y a encore rien à peindre
 	var zone := Rect2(peau_r.position + Vector2(m, m) * 0.9, peau_r.size - Vector2(m, m) * 1.8)
@@ -1541,7 +1584,7 @@ func _remplir_arbre(boite: Control) -> void:
 	var arbre := ScArbre.new()
 	arbre.habillage = h
 	arbre.construire(_onglet_age)
-	arbre.tooltip_text = "Touche un savoir pour le découvrir et lancer la recherche."
+	arbre.tooltip_text = "Touche un savoir : un « ? » s'apprend avec tes points de savoir."
 	centre.add_child(arbre)
 	arbre.bulle_touchee.connect(func(id): _ouvrir("savoir", id))
 	# à l'ouverture, la peau défile jusqu'au savoir qui compte maintenant (une fois la mise en page faite)
@@ -1598,46 +1641,51 @@ func _remplir_arbre_sobre(boite: Control) -> void:
 		defile.add_child(arbre)
 		boite.add_child(defile)
 		arbre.bulle_touchee.connect(func(id): _ouvrir("savoir", id))
-		_ligne(boite, "Touche une bulle pour tout savoir et lancer la recherche.", "ciel_2", 300)
+		_ligne(boite, "Touche une bulle « ? » : dépense tes points de savoir pour l'apprendre.", "ciel_2", 300)
 
 
-## Détail d'un savoir, ouvert en touchant sa bulle : état, coût, objectifs, recherche, fiche.
+## Détail d'un savoir, ouvert en touchant sa bulle : son prix en points de savoir (décision d'Axel,
+## 21/12 : plus de ressources, d'objectifs ni d'attente), ce qu'il faut trouver d'abord pour un
+## passage d'âge, et la fiche une fois maîtrisé.
 func _remplir_savoir(boite: Control, id: String) -> void:
 	var t: Dictionary = Donnees.technologies_par_id[id]
-	var e: Dictionary = Technologies.etats[id]
-	var etat: String = e["etat"]
-	var noms := {"eclairee": "Entrevu", "en_apprentissage": "En apprentissage", "maitrisee": "Maîtrisé"}
+	var etat: String = Technologies.etat(id)
+	var noms := {"eclairee": "À découvrir", "en_apprentissage": "À découvrir", "maitrisee": "Maîtrisé"}
 	_titre(boite, t["nom"])
 	_ligne(boite, "%s · %s" % [Donnees.branches.get(t.get("branche", ""), {}).get("nom", ""), noms.get(etat, etat)], "ciel_2")
 	if t.has("message_eclairement"):
 		_ligne(boite, t["message_eclairement"], "ciel_3")
-	var app: Dictionary = t["apprentissage"]
 	if etat == "eclairee":
-		var cout := _rangee_ressources(boite, app.get("cout", {}))
-		_duree(cout, int(app.get("temps_chercheur", 0)))
-		# où trouver ce qu'il faut (demande d'Axel : le joueur ne connaît pas l'histoire)
+		_rangee_points(boite, Technologies.prix(id))
+		# un passage d'âge : où trouver le matériau (demande d'Axel : le joueur ne connaît pas l'histoire)
 		_entrees_pistes(boite, Pistes.pour_savoir(id))
-		_ligne(boite, "Pour le maîtriser :", "ciel_4")
-		for o in app.get("objectifs", []):
-			_ligne(boite, "   · %s" % o["libelle"], "ciel_2")
 		var v := Technologies.peut_apprendre(id)
-		if not v["ok"]:
-			_ligne(boite, v["raison"], "pierre_2")
 		# bouton grisé : il dit lui-même ce qui manque, pour qu'on ne croie pas à un bouton cassé
-		_bouton(boite, "Rechercher" if v["ok"] else (v["raison"] if v["raison"] != "" else "Pas encore"),
-			func(): Technologies.commencer(id); _ouvrir("savoir", id), v["ok"])
-	elif etat == "en_apprentissage":
-		# objectifs remplis cochés ; les autres avec leur piste (où aller, quoi faire)
-		for o in app.get("objectifs", []):
-			var n := int(e["progression"].get(o["id"], 0))
-			if n >= int(o["quantite"]):
-				_ligne(boite, "✓ %s (%d/%d)" % [o["libelle"], n, int(o["quantite"])], "vegetation_4")
-		_entrees_pistes(boite, Pistes.pour_savoir(id))
-		if e["temps_restant"] > 0.0:
-			_ligne(boite, "Étude : encore %d s" % ceil(e["temps_restant"]), "ciel_2")
+		_bouton(boite, "Apprendre" if v["ok"] else (v["raison"] if v["raison"] != "" else "Pas encore"),
+			func(): Technologies.commencer(id), v["ok"])   # la fiche s'ouvre d'elle-même (Partie._sur_maitrise)
 	elif etat == "maitrisee":
 		_bouton(boite, "Lire la fiche de savoir", func(): ouvrir_fiche(id))
 	_bouton(boite, "Retour à l'arbre", func(): _ouvrir("arbre"))
+
+
+## Prix d'un savoir : une étincelle par point, claires pour ceux qu'on a, pâles pour ceux qui manquent.
+func _rangee_points(parent: Control, n: int) -> HBoxContainer:
+	var rangee := HBoxContainer.new()
+	rangee.add_theme_constant_override("separation", 1)
+	rangee.alignment = BoxContainer.ALIGNMENT_CENTER
+	rangee.mouse_filter = Control.MOUSE_FILTER_PASS
+	rangee.tooltip_text = "Points de savoir : %d / %d" % [mini(Technologies.points, n), n]
+	for i in n:
+		var ic := TextureRect.new()
+		ic.texture = Donnees.texture(str(Technologies.conf().get("icone", "ui/point_savoir.png")))
+		ic.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
+		ic.custom_minimum_size = Vector2(11, 11)
+		ic.mouse_filter = Control.MOUSE_FILTER_PASS
+		if i >= Technologies.points:
+			ic.modulate = Color(1, 1, 1, 0.3)
+		rangee.add_child(ic)
+	parent.add_child(rangee)
+	return rangee
 
 
 ## Fabriquer : l'atelier (sol + stock, on combine) et le livre des recettes trouvées.
@@ -2795,6 +2843,8 @@ func _pistes_neuves() -> int:
 
 ## Icône (chemin) de ce qu'une entrée de piste fait chercher : la ressource, sinon le produit.
 func _icone_piste(e: Dictionary) -> String:
+	if str(e.get("ressource_a_trouver", "")) != "":
+		return Donnees.icone_ressource(e["ressource_a_trouver"])
 	if e.has("ressource"):
 		return Donnees.icone_ressource(e["ressource"])
 	if e.has("recette"):
@@ -2828,7 +2878,7 @@ func _remplir_pistes(liste: Control) -> void:
 		montres += 1
 		var t: Dictionary = Donnees.technologies_par_id[id]
 		var neuf := _nouvelles.has("piste:" + id)
-		var etats := {"eclairee": "à rassembler", "en_apprentissage": "à faire", "maitrisee": "maîtrisé, tu peux faire"}
+		var etats := {"eclairee": "à trouver", "en_apprentissage": "à trouver", "maitrisee": "maîtrisé, tu peux faire"}
 		var tete := _ligne(liste, "%s · %s%s" % [t["nom"], etats.get(Technologies.etat(id), ""), "  (nouveau)" if neuf else ""],
 			"vegetation_4" if neuf else "sable_3", 310)
 		tete.add_theme_font_size_override("font_size", 10)
@@ -2838,8 +2888,8 @@ func _remplir_pistes(liste: Control) -> void:
 			if ev is InputEventMouseButton and ev.pressed:
 				_ouvrir("savoir", id))
 		_entrees_pistes(liste, entrees)
-		if Technologies.etat(id) == Technologies.ECLAIREE and Etat.possede(t.get("apprentissage", {}).get("cout", {})):
-			_ligne(liste, "✓ Tout est là : touche le nom pour lancer la recherche.", "vegetation_4", 310)
+		if Technologies.etat(id) == Technologies.ECLAIREE and Technologies.peut_apprendre(id)["ok"]:
+			_ligne(liste, "✓ Trouvé : touche le nom pour l'apprendre.", "vegetation_4", 310)
 		_nouvelles.erase("piste:" + id)
 	if montres == 0:
 		_ligne(liste, "Rien à chercher pour l'instant : explore, ramasse, essaie. Les idées viennent en faisant.", "ciel_2", 310)

@@ -94,11 +94,8 @@ func _process(_delta: float) -> bool:
 	verifier(fe.outil_manquant() == "", "et rien n'invite à le laver")
 	etat.ajouter({"pic_pierre": 1})
 	etat.equiper("pic_pierre")
-	tech.etats["fonte_cuivre"]["etat"] = "en_apprentissage"
-	tech.etats["fonte_cuivre"]["temps_restant"] = 0.0
-	tech.etats["fonte_cuivre"]["progression"] = {"four_fondeur_construit": 1}
 	etat.oublier_astuces()
-	tech._verifier("fonte_cuivre")
+	tech.maitriser("fonte_cuivre")
 	verifier(etat.astuces_vues.has("etain_rivieres"), "le cuivre fondu, une astuce dit d'aller laver les graviers des torrents")
 	verifier(_M.minerai(fe) == "cassiterite", "le cuivre fondu, on reconnaît l'étain dans le gravier")
 	var refus: Dictionary = fe.verifier()
@@ -115,7 +112,7 @@ func _process(_delta: float) -> bool:
 	for i in 3:
 		fe.agir(etat.membres[0]["id"])
 	verifier(etat.quantite("cassiterite") > 0, "on lave de la cassitérite (%d)" % etat.quantite("cassiterite"))
-	verifier(tech.etat("bronze") == "eclairee", "la cassitérite éclaire le bronze")
+	verifier(tech.idee("bronze"), "la cassitérite éclaire le bronze")
 	for i in 5:
 		if not fe.epuise:
 			fe.agir(etat.membres[0]["id"])
@@ -133,7 +130,10 @@ func _process(_delta: float) -> bool:
 	for t in donnees.technologies:
 		if tech.epoque(t["id"]) < tech.epoque("bronze"):
 			tech.etats[t["id"]]["etat"] = "maitrisee"
-	verifier(tech.commencer("bronze"), "le bronze passe en apprentissage")
+	tech.points = 0
+	verifier(not tech.peut_apprendre("bronze")["ok"], "sans points de savoir, le bronze attend (%s)" % tech.peut_apprendre("bronze")["raison"])
+	tech.points = tech.prix("bronze")
+	verifier(tech.commencer("bronze") and tech.points == 0, "le bronze s'apprend avec %d points de savoir" % tech.prix("bronze"))
 
 	# --- le four de fondeur : l'alliage passe avant la fonte, et seulement quand on sait
 	var four_def: Dictionary = donnees.objets["four_fondeur"]
@@ -148,12 +148,8 @@ func _process(_delta: float) -> bool:
 	# --- on coule une hache dans un moule d'argile
 	var res: Dictionary = _partie.combiner({"bronze": 1, "argile": 1, "bois": 1}, true)
 	verifier(res.get("resultat", "") == "reussi" and etat.quantite("hache_bronze") == 1, "couler une hache de bronze")
-	verifier(_partie.combiner({"bronze": 2, "argile": 2, "bois": 1}, true).get("resultat", "") != "reussi",
-		"le pic de bronze attend la maîtrise")
 
 	# --- maîtrise : passage d'âge, célébration, habillage
-	tech.etats["bronze"]["temps_restant"] = 0.0
-	tech._verifier("bronze")
 	verifier(tech.etat("bronze") == "maitrisee", "le bronze est maîtrisé")
 	verifier(tech.age_atteint("antiquite") and tech.age_courant() == "antiquite", "l'Antiquité est atteinte")
 	verifier(_vus.has("age_atteint_antiquite"), "le passage d'âge est signalé")
