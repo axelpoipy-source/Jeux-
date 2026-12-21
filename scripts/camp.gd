@@ -112,7 +112,7 @@ func depots() -> Array:
 ## provisions à côté (data/camp.json « reserve ») ; un sac trop lourd s'y vide aussitôt.
 func maj_reserve() -> void:
 	var c: Dictionary = conf().get("reserve", {})
-	if c.is_empty() or partie == null or partie.monde == null or Etat.get("invite") == true:
+	if c.is_empty() or partie == null or partie.monde == null or Etat.invite:
 		return
 	var f := feu()
 	var zones := depots()
@@ -152,7 +152,7 @@ func poser_a_terre(id: String, n: int) -> bool:
 	var c: Dictionary = conf().get("reserve", {})
 	var carte: Node = partie.monde
 	var h: Node2D = partie.humain
-	if h == null:
+	if h == null or partie.refuse_a_l_invite():
 		return false
 	var ballot: Node = null
 	for o in carte.places:
@@ -345,6 +345,8 @@ func place_valide(r: Dictionary, p: Vector2) -> Dictionary:
 	var z := _zone(r)
 	if z.is_empty():
 		return {"ok": false, "raison": ""}
+	if partie.monde.sous_terre(p):
+		return {"ok": false, "raison": str(Donnees.grottes.get("camp_interdit", ""))}
 	var pl: Dictionary = conf().get("placement", {})
 	var dmin: float = z[1]
 	var dmax: float = z[2]
@@ -757,20 +759,19 @@ func cible_pour(h: Node2D, id_tache: String) -> Node:
 	var note := INF
 	var avant := Etat.portee_stock
 	Etat.portee_stock = "tribu"
-	for o in partie.monde._tous():
-		if not (o is ObjetCarte) or not is_instance_valid(o) or not o.visible or not o.est_interactif():
-			continue
-		if o.position.distance_to(centre) > r:
+	for o in partie.monde.autour(centre, r):
+		# rien de plus loin que le meilleur déjà trouvé : presque tout est écarté avant les
+		# vérifications, bien plus lourdes
+		var d: float = o.position.distance_to(h.position)
+		if d >= note or o.position.distance_to(centre) > r or not o.visible or not o.est_interactif():
 			continue
 		var res = reservations.get(o)
 		if res != null and int(res) != h.membre_id:
 			continue
 		if h.evite(o) or not convient(o, t) or not o.verifier(false)["ok"] or reserve_pleine(t, o):
 			continue
-		var d: float = o.position.distance_to(h.position)
-		if d < note:
-			note = d
-			meilleur = o
+		note = d
+		meilleur = o
 	Etat.portee_stock = avant
 	return meilleur
 

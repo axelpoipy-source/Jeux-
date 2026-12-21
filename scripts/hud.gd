@@ -1176,6 +1176,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			basculer("camp")
 	elif _panneau != null:
 		return
+	elif Etat.invite and not (event.is_action("zoom_plus") or event.is_action("zoom_moins")):
+		partie.refuse_a_l_invite()
 	elif event.is_action("agir"):
 		partie.agir_le_plus_proche()
 	elif event.is_action("zoom_plus"):
@@ -1192,6 +1194,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		_maj_vitesse()
 	elif event.is_action("pause_jeu"):
 		get_tree().paused = not get_tree().paused
+		if _ensemble() != null:
+			_ensemble().en_pause = get_tree().paused
 		Etat.dire("Pause" if get_tree().paused else "Reprise")
 	elif event.is_action("sauver_vite"):
 		partie.sauvegarder()
@@ -1250,7 +1254,7 @@ func _entree_zoom(event: InputEvent) -> bool:
 
 # ------------------------------------------------------------------ panneaux
 func basculer(nom: String) -> void:
-	if not (nom in ["arbre", "fabriquer", "livre", "menu", "aide", "commandes", "sac", "camp", "maj", "carte", "tribu"]):
+	if not (nom in ["arbre", "fabriquer", "livre", "menu", "aide", "commandes", "sac", "camp", "maj", "carte", "tribu", "ensemble"]):
 		return
 	if _panneau_nom == nom:
 		fermer_panneau()
@@ -1261,7 +1265,7 @@ func basculer(nom: String) -> void:
 ## Touche « retour » d'Android (project.godot : quit_on_go_back=false) : elle ferme la fenêtre ouverte,
 ## sinon ouvre les Réglages (tuile Quitter) au lieu de couper la partie d'un coup, comme Échap sur PC.
 func _notification(what: int) -> void:
-	if what != NOTIFICATION_WM_GO_BACK_REQUEST or partie == null:
+	if what != NOTIFICATION_WM_GO_BACK_REQUEST or partie == null or not visible:
 		return
 	if _anneau != null:
 		fermer_taches()
@@ -1281,10 +1285,28 @@ func fermer_panneau() -> void:
 	_panneau = null
 	_panneau_nom = ""
 	_retirer_croix()
-	get_tree().paused = false
+	_pauser(false)
+
+
+func _ensemble() -> Node:
+	return partie.ensemble if partie != null and "ensemble" in partie else null
+
+
+## Une fenêtre arrête le temps, sauf à plusieurs : seule compte alors la pause de l'hôte.
+func _pauser(ouverte: bool) -> void:
+	var e := _ensemble()
+	get_tree().paused = e.en_pause if e != null and e.actif() else ouverte
+
+
+## La fenêtre « Jouer ensemble », ouverte d'elle-même quand on arrive par un lien.
+func montrer_ensemble() -> void:
+	_ouvrir("ensemble")
 
 
 func _ouvrir(nom: String, arg = null) -> void:
+	if Etat.invite and not (nom in Donnees.ensemble.get("fenetres_invite", [])):
+		partie.refuse_a_l_invite()
+		return
 	_habiller_theme(_theme)
 	_fermer_tiroir_si("")
 	if _panneau:
@@ -1305,7 +1327,7 @@ func _ouvrir(nom: String, arg = null) -> void:
 	if not (nom in ["fabriquer", "livre"]) and not (nom == "arbre" and not _habillage().is_empty()):
 		var p := _panneau
 		p.resized.connect(func(): _cuire_panneau(p))
-	get_tree().paused = true
+	_pauser(true)
 	_remplir(arg)
 	_poser_croix()
 	if nom == "sac":
@@ -1410,6 +1432,8 @@ func _remplir(arg) -> void:
 			_remplir_carte(boite)
 		"tribu":
 			_remplir_tribu(boite)
+		"ensemble":
+			_remplir_ensemble(boite)
 		"echange":
 			_remplir_echange(boite, arg)
 		"poste":
@@ -2165,7 +2189,8 @@ func _remplir_carte(boite: Control) -> void:
 	var a := _atlas()
 	if a == null:
 		return
-	_titre(boite, "Carte")
+	var dessous: bool = partie.humain != null and partie.monde.sous_terre(partie.humain.position)
+	_titre(boite, str(Donnees.grottes.get("carte", {}).get("titre", "Carte")) if dessous else "Carte")
 	var ecran := _taille_ecran()
 	var vue: Control = preload("res://scripts/vue_atlas.gd").new()
 	vue.custom_minimum_size = Vector2(clampf(ecran.x - 80, 220, 440), clampf(ecran.y - 130, 110, 230)).floor()
@@ -2543,6 +2568,8 @@ func _nom_dans_le_monde(o: Node) -> String:
 
 func ouvrir_taches(h: Node2D) -> void:
 	fermer_taches()
+	if Etat.invite:
+		return
 	if partie.camp == null:
 		return
 	_anneau_de = h
@@ -2754,10 +2781,14 @@ func _remplir_menu(boite: Control) -> void:
 	grille.add_theme_constant_override("v_separation", 4)
 	boite.add_child(grille)
 	var v: int = partie.vitesse_actuelle() if partie else 1
-	_tuile(grille, "ui/icone_vitesse.png", "Vitesse ×%d" % v, func(): partie.changer_vitesse(); _maj_vitesse(); _remplir(null))
-	_tuile(grille, "ui/reglages/sauver.png", "Sauver", func(): partie.sauvegarder(); fermer_panneau())
-	_tuile(grille, "ui/reglages/charger.png", "Charger", func(): fermer_panneau(); partie.charger())
-	_tuile(grille, "ui/reglages/nouvelle.png", "Nouvelle", func(): fermer_panneau(); partie.nouvelle_tentative(false))
+	# chez l'hôte, le temps et la sauvegarde sont les siens
+	if not Etat.invite:
+		_tuile(grille, "ui/icone_vitesse.png", "Vitesse ×%d" % v, func(): partie.changer_vitesse(); _maj_vitesse(); _remplir(null))
+		_tuile(grille, "ui/reglages/sauver.png", "Sauver", func(): partie.sauvegarder(); fermer_panneau())
+		_tuile(grille, "ui/reglages/charger.png", "Charger", func(): fermer_panneau(); partie.charger())
+		_tuile(grille, "ui/reglages/nouvelle.png", "Nouvelle", func(): fermer_panneau(); partie.nouvelle_tentative(false))
+	if _ensemble() != null and _ensemble().possible():
+		_tuile(grille, "ui/reglages/ensemble.png", "Jouer ensemble", func(): _ouvrir("ensemble"))
 	_tuile(grille, "ui/reglages/commandes.png", "Commandes", func(): _ouvrir("commandes"))
 	if Etat.son_coupe:
 		_tuile(grille, "ui/reglages/son_coupe.png", "Son coupé", func(): Etat.couper_son(false); _remplir(null))
@@ -2827,6 +2858,92 @@ func _remplir_menu(boite: Control) -> void:
 	var g := _ligne(boite, "Graine du monde : %d" % Etat.graine, "ciel_2", 180)
 	g.add_theme_font_size_override("font_size", 8)
 	g.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+
+
+## Jouer à plusieurs (data/ensemble.json, scripts/ensemble.gd) : inviter par un lien, voir qui est là.
+func _remplir_ensemble(boite: Control) -> void:
+	var e := _ensemble()
+	if not e.change.is_connected(_sur_ensemble):
+		e.change.connect(_sur_ensemble)
+	_titre(boite, "Jouer ensemble")
+	var grille := HBoxContainer.new()
+	grille.alignment = BoxContainer.ALIGNMENT_CENTER
+	grille.add_theme_constant_override("separation", 6)
+	match e.etat:
+		"seul", "echec":
+			if e.etat == "echec":
+				_centrer(_ligne(boite, e.message(e.raison), "ocre_rouge_3", 240))
+			_centrer(_ligne(boite, "Invite tes amis dans ta tribu : ils ouvrent ton lien et te rejoignent.", "ciel_4", 240))
+			_tuile(grille, "ui/reglages/inviter.png", "Inviter", func(): e.inviter())
+			_tuile(grille, "ui/reglages/chercher.png", "Chercher autour", func(): e.chercher())
+		"recherche", "voisins":
+			if not e.voisins().is_empty():
+				_centrer(_ligne(boite, "Touche une tribu pour demander à la rejoindre.", "ciel_4", 240))
+			else:
+				_centrer(_ligne(boite, "On cherche sur ton wifi…" if e.etat == "recherche" else e.message("personne"), "ciel_4", 240))
+			for v in e.voisins():
+				var src: String = v["src"]
+				_tuile(grille, "ui/reglages/ensemble.png", str(v["nom"]), func(): e.demander(src))
+			if e.etat == "voisins":
+				_tuile(grille, "ui/reglages/chercher.png", "Chercher", func(): e.chercher())
+			_tuile(grille, "ui/reglages/quitter.png", "Annuler", func(): e.annuler_recherche())
+		"demande":
+			_centrer(_ligne(boite, "L'hôte doit t'accepter…", "ciel_4", 240))
+			_tuile(grille, "ui/reglages/quitter.png", "Annuler", func(): e.annuler_recherche())
+		"ouverture":
+			_centrer(_ligne(boite, "Le lien se prépare…", "ciel_4", 240))
+		"connexion":
+			_centrer(_ligne(boite, "On rejoint la tribu de l'hôte…", "ciel_4", 240))
+			_tuile(grille, "ui/reglages/quitter.png", "Annuler", func(): e.arreter())
+		"hote":
+			for d in e.demandes:
+				var dem: Dictionary = d
+				_centrer(_ligne(boite, e.message("demande") % str(d["nom"]), "vegetation_4", 240))
+				var choix := HBoxContainer.new()
+				choix.alignment = BoxContainer.ALIGNMENT_CENTER
+				choix.add_theme_constant_override("separation", 6)
+				boite.add_child(choix)
+				_bouton(choix, "Accepter", func(): e.repondre(dem, true))
+				_bouton(choix, "Refuser", func(): e.repondre(dem, false))
+			_centrer(_ligne(boite, "Envoie ce lien. Garde le jeu affiché : s'il est caché, la partie s'arrête pour tous.", "ciel_4", 240))
+			var l := _centrer(_ligne(boite, e.lien(), "vegetation_4", 240))
+			l.autowrap_mode = TextServer.AUTOWRAP_ARBITRARY
+			_tuile(grille, "ui/reglages/copier.png", "Copier", func(): e.copier())
+			if e.peut_partager():
+				_tuile(grille, "ui/reglages/inviter.png", "Envoyer", func(): e.partager())
+			_tuile(grille, "ui/reglages/quitter.png", "Fermer", func(): e.arreter())
+		"invite":
+			_tuile(grille, "ui/reglages/quitter.png", "Quitter", func(): fermer_panneau(); e.arreter())
+	_rang_joueurs(boite, e)
+	boite.add_child(grille)
+
+
+func _centrer(l: Label) -> Label:
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	return l
+
+
+## Les joueurs présents : la plume de leur couleur et le nom de leur personnage.
+func _rang_joueurs(boite: Control, e: Node) -> void:
+	if e.joueurs.is_empty():
+		return
+	var rang := HBoxContainer.new()
+	rang.alignment = BoxContainer.ALIGNMENT_CENTER
+	rang.add_theme_constant_override("separation", 5)
+	boite.add_child(rang)
+	var couleurs: Array = Donnees.ensemble.get("couleurs", ["sable_3"])
+	for j in e.joueurs:
+		var pic := TextureRect.new()
+		pic.texture = Donnees.texture("ui/reglages/plume.png")
+		pic.modulate = Donnees.couleur(str(couleurs[int(j["rang"]) % couleurs.size()]))
+		pic.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
+		rang.add_child(pic)
+		_ligne(rang, str(Etat.membre(int(j["id"])).get("nom", "")), "ciel_4", 0).autowrap_mode = TextServer.AUTOWRAP_OFF
+
+
+func _sur_ensemble() -> void:
+	if _panneau != null and _panneau_nom == "ensemble":
+		_remplir(null)
 
 
 ## Tuile du panneau des réglages : grosse icône dans une case cousue, un mot dessous.
@@ -3287,5 +3404,7 @@ func _remplir_defaite(boite: Control, cause) -> void:
 			maitrisees += 1
 	_ligne(boite, "Le dernier membre de la tribu est mort de manque de %s." % cause, "ciel_3", 220)
 	_ligne(boite, "Survie : %d min %02d s · Savoirs maîtrisés : %d" % [int(Etat.temps_jeu) / 60, int(Etat.temps_jeu) % 60, maitrisees], "ciel_4", 220)
-	_bouton(boite, "Nouvelle tentative", func(): fermer_panneau(); partie.nouvelle_tentative(false))
-	_bouton(boite, "Rejouer le même monde", func(): fermer_panneau(); partie.nouvelle_tentative(true))
+	# renoncer à l'écran de création ramène ici
+	var retour := func(): afficher_defaite(str(cause))
+	_bouton(boite, "Nouvelle tentative", func(): fermer_panneau(); partie.nouvelle_tentative(false, retour))
+	_bouton(boite, "Rejouer le même monde", func(): fermer_panneau(); partie.nouvelle_tentative(true, retour))

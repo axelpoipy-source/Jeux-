@@ -8,6 +8,20 @@
     "poids_haute": 0.15
   },
   "biomes": {
+    "grotte": {
+      "note": "Intérieur des grottes (data/carte/grottes.json) : la même fraîcheur toute l'année, ni saison, ni pluie, ni neige (sans_neige).",
+      "amplitude_px": 0,
+      "climat": {},
+      "climat_constant": true,
+      "sans_neige": true,
+      "meteo_remplace": {
+        "nuageux": "clair",
+        "pluie": "clair",
+        "orage": "clair",
+        "brouillard": "clair",
+        "neige": "clair"
+      }
+    },
     "plaine": {
       "amplitude_px": 5,
       "climat": {}

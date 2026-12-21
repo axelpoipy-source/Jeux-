@@ -417,6 +417,10 @@ func _decider(h: Node) -> void:
 	var m: Dictionary = E.membre(h.membre_id)
 	if m.is_empty():
 		return
+	# entré dans une grotte pour voir : le joueur auto ne s'oriente pas dans les galeries, il ressort
+	if p.monde.sous_terre(h.position):
+		p.sortir_de_grotte()
+		return
 	_noter_eau(h)
 	_gerer_le_sac()
 	# 1. survie (avant le feu de la tribu, chacun pour soi)
