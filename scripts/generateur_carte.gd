@@ -21,6 +21,8 @@ func _init(g: int) -> void:
 	conf = Donnees.carte
 	case_u = float(conf.get("taille_case", 16))
 	n_morceau = int(conf.get("morceau_cases", 24))
+	if not Donnees.grottes.is_empty():
+		_j_sous_terre = (int(Donnees.grottes.get("rang_morceau", 1300)) - 4) * n_morceau
 	terrains = conf.get("terrains", [])
 	for k in terrains.size():
 		index_terrain[terrains[k]["id"]] = k
@@ -35,6 +37,100 @@ func _init(g: int) -> void:
 		n.fractal_type = FastNoiseLite.FRACTAL_FBM
 		n.fractal_octaves = int(b[nom].get("octaves", 2))
 		_bruits[nom] = n
+
+
+# ------------------------------------------------------------------ intérieur des grottes
+## Grottes ouvertes par la tribu, dans l'ordre de la première visite (gardé dans la sauvegarde) :
+## [{"cle", "x", "y", "biome"}]. Leur rang donne leur place sous terre (data/carte/grottes.json).
+var grottes: Array = []
+var _galeries: Dictionary = {}       # rang -> GenerateurGrotte
+var _j_sous_terre := 1 << 30         # première rangée de cases du sous-sol
+
+
+## Rang de la grotte ouverte par cette entrée (elle s'ajoute à la liste à la première visite).
+func ouvrir_grotte(cle: String, p: Vector2, biome: String) -> int:
+	for k in grottes.size():
+		if grottes[k]["cle"] == cle:
+			return k
+	grottes.append({"cle": cle, "x": p.x, "y": p.y, "biome": biome})
+	return grottes.size() - 1
+
+
+func galerie(rang: int) -> GenerateurGrotte:
+	if rang < 0 or rang >= grottes.size():
+		return null
+	if not _galeries.has(rang):
+		var g: Dictionary = grottes[rang]
+		var cg: Dictionary = Donnees.grottes
+		_galeries[rang] = GenerateurGrotte.new(graine, str(g["cle"]),
+			Vector2i(rang * int(cg.get("pas_morceaux", 8)), int(cg.get("rang_morceau", 1300))), str(g["biome"]), case_u, n_morceau)
+	return _galeries[rang]
+
+
+func sous_terre(p: Vector2) -> bool:
+	return p.y >= _j_sous_terre * case_u
+
+
+## Rang de la grotte dont le réseau est autour de la case de colonne i (sous terre), sinon -1.
+func rang_grotte(p: Vector2) -> int:
+	return _rang_colonne(roundi(p.x / case_u)) if sous_terre(p) else -1
+
+
+func _rang_colonne(i: int) -> int:
+	var pas := int(Donnees.grottes.get("pas_morceaux", 8))
+	var t: Array = Donnees.grottes.get("taille_morceaux", [4, 3])
+	var marge := (pas - int(t[0])) * n_morceau / 2       # la roche entre deux grottes va à la plus proche
+	return clampi(floori(float(i + marge) / (pas * n_morceau)), 0, maxi(0, grottes.size() - 1)) if not grottes.is_empty() else -1
+
+
+## Ce qu'est le sommet (i, j) du sous-sol : GenerateurGrotte.SOL, ROCHE ou EAU.
+func creux(i: int, j: int) -> int:
+	var g := galerie(_rang_colonne(i))
+	return g.a(i - g.origine.x, j - g.origine.y) if g != null else GenerateurGrotte.ROCHE
+
+
+func _sommet_sous_terre(i: int, j: int) -> Array:
+	var cg: Dictionary = Donnees.grottes
+	var b: String = cg.get("biome", "grotte")
+	match creux(i, j):
+		GenerateurGrotte.SOL:
+			return [index_terrain[cg.get("terrain_sol", "sol_grotte")], b, ""]
+		GenerateurGrotte.EAU:
+			return [index_terrain[cg.get("terrain_eau", "eau")], b, "douce"]
+	return [index_terrain[cg.get("terrain_roche", "roche_grotte")], b, ""]
+
+
+func _morceau_sous_terre(cx: int, cy: int) -> Dictionary:
+	var n := n_morceau
+	var i0 := cx * n - 1
+	var j0 := cy * n - 1
+	var cote := n + 3
+	var ter := PackedByteArray()
+	ter.resize(cote * cote)
+	var eau := PackedByteArray()
+	eau.resize(cote * cote)
+	var rive := PackedByteArray()
+	rive.resize(cote * cote)
+	var biomes: Array = []
+	biomes.resize(cote * cote)
+	var res: Array = []
+	var pe := int(Donnees.grottes.get("reflets_par_cases", 8))
+	for dj in cote:
+		for di in cote:
+			var s := _sommet_sous_terre(i0 + di, j0 + dj)
+			var k := dj * cote + di
+			ter[k] = s[0]
+			biomes[k] = s[1]
+			eau[k] = CODES_EAU[s[2]]
+			if eau[k] != 0 and di >= 1 and dj >= 1 and di <= n and dj <= n and posmod(hash([graine, "reflet", i0 + di, j0 + dj]), pe) == 0:
+				res.append({"id": "_reflet", "pos": Vector2(i0 + di, j0 + dj) * case_u, "cle": ""})
+	var g := galerie(_rang_colonne(cx * n + n / 2))
+	if g != null:
+		for o in g.objets:
+			if floori(o["pos"].x / (case_u * n)) == cx and floori(o["pos"].y / (case_u * n)) == cy:
+				res.append(o)
+	return {"cx": cx, "cy": cy, "i0": i0, "j0": j0, "cote": cote, "terrains": ter, "eau": eau,
+		"rive": rive, "biomes": biomes, "objets": res}
 
 
 func _b(nom: String, x: float, y: float) -> float:
@@ -65,6 +161,8 @@ func variante_sol(t: int, i: int, j: int, periodique: int) -> int:
 ## eau : "" (terre), "douce" (lac), "riviere" (petite rivière que l'on passe à gué), "fleuve"
 ## (grand fleuve, infranchissable à pied) ou "mer".
 func sommet_brut(i: int, j: int) -> Array:
+	if j >= _j_sous_terre:
+		return _sommet_sous_terre(i, j)
 	var x := i * case_u
 	var y := j * case_u
 	var bconf: Dictionary = conf["bruits"]
@@ -126,6 +224,8 @@ func biome_def(id: String) -> Dictionary:
 ## berges, et la liste des objets à poser. Le résultat ne dépend que de la graine et de (cx, cy).
 func morceau(cx: int, cy: int) -> Dictionary:
 	var n := n_morceau
+	if cy * n >= _j_sous_terre:
+		return _morceau_sous_terre(cx, cy)
 	var i0 := cx * n - 1
 	var j0 := cy * n - 1
 	var cote := n + 3          # sommets de i0 à i0 + n + 2

@@ -3223,7 +3223,8 @@
         }
       },
       "action": "explorer",
-      "libelle_action": "Explorer la grotte",
+      "libelle_action": "Entrer dans la grotte",
+      "passage": "interieur",
       "duree_usage": 3.0,
       "evenement": "grotte_exploree",
       "portee_action_px": 36,

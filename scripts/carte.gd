@@ -15,6 +15,7 @@ var _calques: Array = []                # un TileMapLayer par terrain
 var _sol: Array = []                    # tous les calques du sol : terrains, nappes, détails
 var _nappes: Array = []                 # [{calque, terrain (index), bruit, seuil}]
 var _details: TileMapLayer               # petits détails posés sur les cases pleines
+var _parois: Array = []                 # [{calque, plus_bas (cases sous le bord), terrain}] : parois des grottes
 var _choix_details := {}
 var _periodes: Array = []               # période de la texture de chaque terrain                # index de terrain -> {densite, choix: [[source, colonne]]}
 var morceaux: Dictionary = {}           # Vector2i -> {"donnees", "noeuds": [], "solides": []}
@@ -49,6 +50,11 @@ func construire(graine: int) -> void:
 	var conf_nappes: Array = Donnees.carte.get("nappes", [])
 	for k in gen.terrains.size():
 		var t: Dictionary = gen.terrains[k]
+		# parois verticales (roche des grottes) : les morceaux qui pendent sous le bord du terrain, le
+		# plus bas d'abord, sous le dessus de la roche
+		var pr: Array = t.get("parois", [])
+		for q in range(pr.size() - 1, -1, -1):
+			_parois.append({"calque": _calque_sol(_jeu_de_tuiles(pr[q])), "plus_bas": q, "terrain": k})
 		_calques.append(_calque_sol(_jeu_de_tuiles(t["tuiles"])))
 		# les nappes de ce terrain (taches d'un autre sol) passent juste au-dessus de lui, sous
 		# les terrains plus hauts
@@ -265,6 +271,7 @@ func _poser_rang(m: Vector2i, e: Dictionary, cj: int) -> void:
 	var cote: int = d["cote"]
 	var ter: PackedByteArray = d["terrains"]
 	var sommets: Dictionary = e["sommets"]
+	var sous_terre := gen.sous_terre(Vector2(0, (m.y * n + cj) * case_u))
 	for ci in n:
 		var gi := m.x * n + ci
 		var gj := m.y * n + cj
@@ -285,6 +292,8 @@ func _poser_rang(m: Vector2i, e: Dictionary, cj: int) -> void:
 			var p: int = _periodes[t]
 			_calques[t].set_cell(Vector2i(gi, gj), 0, Vector2i(masque, gen.variante_sol(t, gi, gj, posmod(gi, p) + p * posmod(gj, p))))
 			_poser_nappes(t, gi, gj, c, sommets)
+		if sous_terre:
+			_poser_parois(gi, gj)
 		# un petit détail sur une part des cases pleines, tiré de la position et de la graine
 		var haut: int = c.max()
 		if bas == haut and _choix_details.has(haut):
@@ -293,6 +302,45 @@ func _poser_rang(m: Vector2i, e: Dictionary, cj: int) -> void:
 			if float(h % 10000) / 10000.0 < dd["densite"]:
 				var ch: Array = dd["choix"][(h / 10000) % dd["choix"].size()]
 				_details.set_cell(Vector2i(gi, gj), ch[0], ch[1])
+
+
+## Parois de la case (gi, gj), sous terre : ce qui pend du bord bas de la roche des cases au-dessus.
+func _poser_parois(gi: int, gj: int) -> void:
+	for p in _parois:
+		var j: int = gj - int(p["plus_bas"])
+		var masque := 0
+		for b in 4:
+			if gen.creux(gi + (b & 1), j + (b >> 1)) == GenerateurGrotte.ROCHE:
+				masque |= 1 << b
+		if masque == 0 or masque == 15:
+			continue
+		var cq: TileMapLayer = p["calque"]
+		if not p.has("periode"):
+			p["periode"] = (cq.tile_set.get_source(0) as TileSetAtlasSource).get_atlas_grid_size().y
+		cq.set_cell(Vector2i(gi, gj), 0, Vector2i(masque, posmod(gi, int(p["periode"]))))
+
+
+## Roche des grottes sous p, ou paroi qui se dresse juste au nord (elle cache le sol à son pied) :
+## même raccord entre les coins que les tuiles.
+func roche_bloque(p: Vector2) -> bool:
+	if not gen.sous_terre(p):
+		return false
+	var haut := float(Donnees.grottes.get("paroi_hauteur_px", 26))
+	for dy in [0.0, haut / 3.0, haut * 2.0 / 3.0, haut]:
+		var fx := p.x / case_u
+		var fy: float = (p.y - dy) / case_u
+		var i := floori(fx)
+		var j := floori(fy)
+		var u := fx - i
+		var v := fy - j
+		u = u * u * (3 - 2 * u)
+		v = v * v * (3 - 2 * v)
+		var r := GenerateurGrotte.ROCHE
+		var w := (float(gen.creux(i, j) == r) * (1 - u) + float(gen.creux(i + 1, j) == r) * u) * (1 - v) \
+			+ (float(gen.creux(i, j + 1) == r) * (1 - u) + float(gen.creux(i + 1, j + 1) == r) * u) * v
+		if w > 0.5:
+			return true
+	return false
 
 
 ## Objets des morceaux chargés « par lots » : quelques millisecondes par image au plus.
@@ -457,7 +505,8 @@ func _maj_masque_chaud(c: Vector2i) -> void:
 func _masque_morceau(d: Dictionary) -> Image:
 	if _chauds.is_empty():
 		for b in Donnees.biomes.get("biomes", {}):
-			_chauds[b] = int(Donnees.biomes["biomes"][b].get("climat", {}).get("chaleur", 0)) > 0
+			_chauds[b] = int(Donnees.biomes["biomes"][b].get("climat", {}).get("chaleur", 0)) > 0 \
+				or Donnees.biomes["biomes"][b].get("sans_neige", false)
 	var bout := n / PAS_MASQUE
 	var cote: int = d["cote"]
 	var biomes: Array = d["biomes"]
@@ -485,6 +534,7 @@ func _process(delta: float) -> void:
 	if heros:
 		suivre(heros.position)
 		atlas.decouvrir(heros.position)
+		_maj_lieu()
 	atlas.travailler(1500)
 	if not _a_effacer.is_empty():
 		_effacer_en_attente(int(float(Donnees.carte.get("chargement_ms_par_image", 3.0)) * 500.0))
@@ -503,6 +553,29 @@ func _process(delta: float) -> void:
 		for o in _tous():
 			if is_instance_valid(o) and o.has_method("maj_saison"):
 				o.maj_saison()
+
+
+# ------------------------------------------------------------------ sous terre
+var _lumiere_portee: Node2D = null     # torche du personnage dirigé (scripts/lumiere_portee.gd)
+
+
+func sous_terre(p: Vector2) -> bool:
+	return gen.sous_terre(p)
+
+
+## Sous terre, il fait noir à toute heure (data/carte/grottes.json « obscurite ») ; la torche en main
+## éclaire, dans les galeries comme la nuit dehors.
+func _maj_lieu() -> void:
+	var o: Dictionary = Donnees.grottes.get("obscurite", {})
+	if o.is_empty():
+		return
+	var dessous := sous_terre(heros.position)
+	if cycle != null:
+		cycle.obscurite = Color.html("#" + str(o.get("teinte", "3a3846"))) if dessous else null
+	if _lumiere_portee == null:
+		_lumiere_portee = preload("res://scripts/lumiere_portee.gd").new()
+		_lumiere_portee.carte = self
+		add_child(_lumiere_portee)
 
 
 # ------------------------------------------------------------------ terrain
@@ -604,7 +677,8 @@ func trace_de_pas(p: Vector2) -> String:
 	var id: String = tp.get("terrains", {}).get(terrain, "")
 	if _chauds.is_empty():
 		for b in Donnees.biomes["biomes"]:
-			_chauds[b] = int(Donnees.biomes["biomes"][b].get("climat", {}).get("chaleur", 0)) > 0
+			_chauds[b] = int(Donnees.biomes["biomes"][b].get("climat", {}).get("chaleur", 0)) > 0 \
+				or Donnees.biomes["biomes"][b].get("sans_neige", false)
 	var chaud: bool = _chauds.get(s[2], false)
 	if not chaud and str(Etat.saison().get("id", "")) in tp.get("saisons_neige", []) \
 			and Etat.avancement_saison() >= float(tp.get("neige_tenue", 0.5)) and not terrain in tp.get("sans_neige", []):
@@ -699,6 +773,8 @@ func rechauffe_a(p: Vector2) -> Dictionary:
 
 ## Vrai si un corps de rayon r peut se tenir en p : pas d'eau, pas d'élément solide.
 func libre(p: Vector2, r: float, ignore: Node = null) -> bool:
+	if roche_bloque(p):
+		return false
 	if eau_bloque(p) and not sur_pont(p) and not (ignore != null and "membre_id" in ignore and embarcation_a(p) != ""):
 		return false
 	var m := morceau_de(p)
@@ -1049,7 +1125,8 @@ func objet_sous(p: Vector2) -> Node:
 func objet_id_proche(id: String, p: Vector2, r: float) -> Node:
 	var meilleur: Node = null
 	for o in autour(p, r):
-		if o.visible and o.def.get("id", "") == id and o.position.distance_to(p) <= r:
+		if o is ObjetCarte and is_instance_valid(o) and o.visible and o.position.distance_to(p) <= r \
+				and (o.def.get("id", "") == id or (id in o.def.get("tient_lieu_de", []) and not o.epuise)):
 			r = o.position.distance_to(p)
 			meilleur = o
 	return meilleur
@@ -1371,11 +1448,13 @@ func vers_dict() -> Dictionary:
 	for pt in ponts:
 		pts.append([pt[0].x, pt[0].y, pt[1].x, pt[1].y])
 	return {"etats": etats, "retires": retires.keys(), "places": p, "ponts": pts, "traces": traces.vers_liste(),
-		"atlas": atlas.vers_dict(),
+		"atlas": atlas.vers_dict(), "grottes": gen.grottes,
 		"vivant": vivant.vers_dict() if vivant != null else {}}
 
 
 func depuis_dict(d: Dictionary) -> void:
+	# les grottes d'abord : ce qu'on y a posé a besoin de leurs galeries
+	gen.grottes = d.get("grottes", []).duplicate(true)
 	etats = d.get("etats", {})
 	# parties d'avant le 21/12 : l'état de tous les objets croisés, même intacts, y était gardé
 	for c in etats.keys():

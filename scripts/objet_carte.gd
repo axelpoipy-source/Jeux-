@@ -83,6 +83,8 @@ func configurer(d: Dictionary, c: String, pos: Vector2, k: Node) -> void:
 	maj_saison()
 	if def.get("plan", "") == "sol":
 		z_index = -4        # posé à plat (voie pavée) : on marche dessus, sous les personnages
+	if def.has("z"):
+		z_index = int(def["z"])
 	if def.has("visible_si"):
 		Technologies.progression_changee.connect(_maj_visible_si)
 		_maj_visible_si()
@@ -106,7 +108,7 @@ func _maj_visible_si() -> void:
 ## élément qui peut cacher le personnage) sont traités à chaque image.
 func _revoir_traitement() -> void:
 	set_process(def.has("comportement") or def.has("aquatique") or vie > 0.0 or repousse_restante > 0.0 or (sprite != null and _largeur > 40.0) \
-		or _brule > 0.0 or (_lumiere != null and _lueur > 0.0))
+		or _brule > 0.0 or (_lumiere != null and (_lueur > 0.0 or def["lumiere"].get("selon_jour", false))))
 
 
 func est_interactif() -> bool:
@@ -346,6 +348,11 @@ func agir(acteur_id: int) -> void:
 		return
 	if def.has("evenement"):
 		Etat.signaler(def["evenement"])
+	if def.has("message_action"):
+		Etat.dire(str(def["message_action"]))
+	# une entrée de grotte, une sortie : on passe de l'autre côté (partie_carte.passer)
+	if def.has("passage") and carte.heros != null and acteur_id == carte.heros.membre_id and carte.heros.partie.has_method("passer"):
+		carte.heros.partie.passer(self)
 	var ep: Dictionary = def.get("epuisement", {})
 	if not ep.is_empty():
 		usages += 1
@@ -436,6 +443,9 @@ func _process(delta: float) -> void:
 		# la lumière d'un feu vacille (data « lumiere.scintillement »)
 		_t_lueur += delta
 		_lumiere.energy = _energie * (1.0 + _lueur * (0.6 * sin(_t_lueur * 11.0 + index) + 0.4 * sin(_t_lueur * 6.7 + index * 0.5)))
+	elif _lumiere != null and def.get("lumiere", {}).get("selon_jour", false) and carte.cycle != null:
+		# lumière du dehors (sortie d'une grotte, puits de jour) : elle suit l'heure
+		_lumiere.energy = _energie * clampf(1.0 - 0.9 * float(carte.cycle.ciel_a(Etat.heure())["etoiles"]), 0.0, 1.0)
 	if _brule > 0.0:
 		_bruler(delta)
 	if epuise and repousse_restante > 0.0:
@@ -694,7 +704,7 @@ func _point_du_biome(p: Vector2, r: float) -> Vector2:
 		var n := int(p.distance_to(q) / 8.0) + 1
 		for i in range(1, n + 1):
 			var e := p.lerp(q, float(i) / n)
-			if (biome != "" and carte.biome_a(e) != biome) or carte.eau_bloque(e):
+			if (biome != "" and carte.biome_a(e) != biome) or carte.eau_bloque(e) or carte.roche_bloque(e):
 				ok = false
 				break
 		if ok and carte.libre(q, 3.0, self):
@@ -918,7 +928,7 @@ func _set_selectionne(v: bool) -> void:
 
 ## Ombre au sol, ellipse pixelisée sous le pied ; anneau sous l'objet visé.
 func _draw() -> void:
-	if sprite == null or def.has("aquatique"):
+	if sprite == null or def.has("aquatique") or (def.get("sans_ombre", false) and not selectionne and _hauteur_vol <= 0.0):
 		return
 	var l := clampf(_largeur * 0.32, 4.0, 30.0)
 	if _hauteur_vol > 0.0:

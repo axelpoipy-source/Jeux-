@@ -2082,7 +2082,8 @@ func _remplir_carte(boite: Control) -> void:
 	var a := _atlas()
 	if a == null:
 		return
-	_titre(boite, "Carte")
+	var dessous: bool = partie.humain != null and partie.monde.sous_terre(partie.humain.position)
+	_titre(boite, str(Donnees.grottes.get("carte", {}).get("titre", "Carte")) if dessous else "Carte")
 	var ecran := _taille_ecran()
 	var vue: Control = preload("res://scripts/vue_atlas.gd").new()
 	vue.custom_minimum_size = Vector2(clampf(ecran.x - 80, 220, 440), clampf(ecran.y - 130, 110, 230)).floor()
