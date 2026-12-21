@@ -975,9 +975,11 @@ func _agir() -> void:
 		secouer(_bouton_agir)
 		Etat.dire("Rien à portée : approche-toi d'une plante, d'une pierre ou d'un animal.")
 		return
-	if _selection.has_method("verifier") and not _selection.verifier().get("ok", true):
+	var v: Dictionary = _selection.verifier() if _selection.has_method("verifier") else {}
+	# trop peu de chasseurs : on y va quand même, le meneur appellera les siens sur place
+	if not v.get("ok", true) and not v.get("manque_chasseurs", false):
 		secouer(_bouton_agir)      # la raison part dans la bulle d'aide, qui s'anime
-		Etat.dire(str(_selection.verifier().get("raison", "")))
+		Etat.dire(str(v.get("raison", "")))
 		return
 	rebondir(_bouton_agir)
 	partie.humain.aller_agir(_selection)

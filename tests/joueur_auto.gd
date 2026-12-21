@@ -670,7 +670,7 @@ func _curiosite(h: Node) -> bool:
 			return false
 		# par simple curiosité, on ne s'acharne pas sur ce qui demande un outil qu'on n'a pas
 		# (poisson sans harpon) : ce sont les objectifs qui iront chercher l'outil
-		if not o.verifier()["ok"] and not (E.quantite(_outil_requis(o)) > 0 or E.possede_outil_pour(str(o.def.get("action", "")))):
+		if not o.verifier()["ok"] and not (E.quantite(_outil_requis(o)) > 0 or (E.possede_outil_pour(str(o.def.get("action", ""))) and not o.def.has("chasse"))):
 			return false
 		if not (str(o.def.get("action", "")) in ["ramasser", "cueillir", "abattre", "chasser", "pecher", "miner", "fouiller", "explorer"]):
 			return false
@@ -939,8 +939,18 @@ func _outil_requis(o: Node) -> String:
 	var req: Dictionary = o.def.get("requiert", {})
 	if req.has("outil"):
 		return str(req["outil"])
+	if o.def.has("chasse"):
+		return str(D.chasse["tailles"][o.def["chasse"]["taille"]]["arme_montree"])
 	var go: Dictionary = D.inventaire.get("gestes_outilles", {}).get(str(o.def.get("action", "")), {})
 	return str(go.get("outil_montre", ""))
+
+
+## Pour une bête, l'arme doit être à la mesure de sa taille (data/chasse.json).
+func _arme_suffit(id: String, o: Node) -> bool:
+	if not o.def.has("chasse"):
+		return true
+	return int(D.ressources[id]["outil"].get("chasse", {}).get("puissance", 0)) \
+		>= int(D.chasse["tailles"][o.def["chasse"]["taille"]]["puissance"])
 
 
 func _objet_proche(filtre: Callable) -> Node:
@@ -978,7 +988,7 @@ func _aller_agir(o: Node, prof: int) -> bool:
 		if outil != "":
 			if E.quantite(outil) > 0 or E.possede_outil_pour(str(o.def.get("action", ""))):
 				for id in E.inventaire:
-					if E.est_outil(id) and (id == outil or str(o.def.get("action", "")) in E._gestes(id)):
+					if E.est_outil(id) and (id == outil or str(o.def.get("action", "")) in E._gestes(id)) and _arme_suffit(id, o):
 						E.equiper(id)
 						break
 				if o.verifier()["ok"]:

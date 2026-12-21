@@ -10,6 +10,8 @@ var carte: Node = null
 var sprite: AnimatedSprite2D = null
 var _vue := ""                # vue d'un humain de la carte : « face », « dos » ou profil
 var usages := 0
+var blessures := 0            # coups encaissés par une bête (data/chasse.json)
+var _fuite_blessee := -1.0    # une bête touchée détale jusqu'à cet instant
 var epuise := false
 var repousse_restante := 0.0
 var restes := 0
@@ -147,7 +149,8 @@ func verifier(meneur := true) -> Dictionary:
 	var avant := Etat.portee_stock
 	Etat.portee_stock = "" if meneur else "tribu"
 	var v := _verifier(meneur)
-	if v["ok"] and not Etat.peut_porter(_gain_attendu()):
+	# une bête abattue ne se refuse pas : ce qui pèse trop reste à terre en ballot (_poser_surplus)
+	if v["ok"] and not def.has("chasse") and not Etat.peut_porter(_gain_attendu()):
 		v = {"ok": false, "trop_lourd": true, "raison": str(Etat.portage().get("message_plein" if meneur else "message_reserve_pleine", ""))}
 	Etat.portee_stock = avant
 	return v
@@ -196,6 +199,8 @@ func _verifier(meneur: bool) -> Dictionary:
 		if ou != "":
 			return Etat.outil_pas_en_main(ou)
 		return {"ok": false, "raison": req.get("message_outil", "Il manque un outil.")}
+	if def.has("chasse"):
+		return Chasse.verifier(self, meneur)
 	var geste: String = def.get("action", "")
 	var go: Dictionary = Donnees.inventaire.get("gestes_outilles", {}).get(geste, {})
 	if not go.is_empty() and not def.has("minage") and not Etat.outil_pret(geste, "", meneur):
@@ -326,12 +331,14 @@ func _recolte() -> Dictionary:
 
 
 func agir(acteur_id: int) -> void:
-	var meneur: bool = carte == null or carte.heros == null or not ("membre_id" in carte.heros) or carte.heros.membre_id == acteur_id
+	# un villageois se sert de l'outil à la ceinture, le meneur de celui qu'il tient
+	var meneur: bool = carte == null or carte.heros == null or not ("membre_id" in carte.heros) \
+		or carte.heros.membre_id == acteur_id
 	if not est_interactif() or not verifier(meneur)["ok"]:
 		return
 	var avant := Etat.portee_stock
 	Etat.portee_stock = "" if meneur else "tribu"
-	_agir(acteur_id)
+	_agir(acteur_id, meneur)
 	Etat.portee_stock = avant
 
 
@@ -357,7 +364,23 @@ func _reprendre_ballot() -> void:
 		carte.retirer_objet(self)
 
 
-func _agir(acteur_id: int) -> void:
+## Gros gibier : ce que le sac ne peut pas porter est posé en ballot aux pieds du chasseur, les
+## os et les peaux avant la viande.
+func _poser_surplus(gain: Dictionary) -> void:
+	if carte == null or carte.camp == null:
+		return
+	var ids := gain.keys()
+	ids.reverse()
+	for id in ids:
+		if not Etat.trop_charge():
+			return
+		var exces := Etat.poids_sac() - Etat.capacite_sac()
+		var n := mini(int(gain[id]), int(ceil(exces / maxf(0.01, Etat.poids(id)) - 0.001)))
+		if n > 0 and not carte.camp.poser_a_terre(id, n):
+			return
+
+
+func _agir(acteur_id: int, meneur: bool) -> void:
 	if epuise:
 		var rs: Dictionary = def.get("epuisement", {}).get("restes", {})
 		Etat.ajouter(rs.get("ressource", {}))
@@ -389,9 +412,13 @@ func _agir(acteur_id: int) -> void:
 	if _camp().has("transformations"):
 		_travailler(acteur_id)
 		return
+	if def.has("chasse") and not _frapper(acteur_id, meneur):
+		return      # blessée, pas encore abattue
 	Etat.retirer(def.get("cout", {}))
 	var recolte := _recolte()
 	Etat.ajouter(recolte)
+	if def.has("chasse") and meneur:
+		_poser_surplus(recolte)
 	Etat.essayer("fait:" + str(def.get("action", "")))
 	Etat.appliquer_besoins(def.get("effet_besoins", {}), acteur_id)
 	if def.has("prolongation_s"):
@@ -419,6 +446,31 @@ func _agir(acteur_id: int) -> void:
 			_epuiser()
 	if def.has("minage") and not epuise:
 		Minage.apparence(self)
+
+
+## Un coup porté à une bête (data/chasse.json) : elle encaisse selon sa robustesse, détale avec sa
+## harde, de plus en plus lente, et les plus grosses chargent parfois. Vrai quand elle tombe.
+func _frapper(acteur_id: int, meneur: bool) -> bool:
+	blessures += Chasse.degats(self, meneur)
+	queue_redraw()
+	if blessures >= Chasse.robustesse(def):
+		return true
+	Etat.essayer("fait:blesser_gibier")
+	if meneur:
+		Etat.dire(str(Donnees.chasse.get("message_touche", "")))
+	var h: Node2D = carte.humain_proche(position, 1e9)
+	_menace = h.position if h else position + Vector2.LEFT
+	_fuite_blessee = Etat.temps_jeu + float(Donnees.chasse.get("fuite_blessee_s", 2.0))
+	if not troupeau.is_empty():
+		troupeau["fuite"] = maxf(float(troupeau["fuite"]), _fuite_blessee)
+		troupeau["menace"] = _menace
+	var rp: Dictionary = Chasse.taille(def).get("riposte", {})
+	if not rp.is_empty() and _rng.randf() < float(rp.get("chance", 0.0)):
+		var m := Etat.membre(acteur_id)
+		if not m.is_empty():
+			Etat.dire(str(rp.get("message", "%s est blessé.")) % m["nom"])
+			Etat.blesser(acteur_id, float(rp.get("degats", 10)), str(rp.get("cause", "une bête blessée")))
+	return false
 
 
 ## Même règle que la rencontre de la vue de côté (data/population.json « rencontre ») : l'inconnu
@@ -539,6 +591,8 @@ func _process(delta: float) -> void:
 			return
 	if def.has("comportement") and not epuise and sprite:
 		_bouger(delta)
+		if selectionne and def.has("chasse"):
+			queue_redraw()      # les chasseurs arrivent, l'arme change : les symboles suivent
 		if carte.effets and not def["comportement"].has("voler"):
 			carte.effets.souffler(self, delta, _largeur, _hauteur_image(), sprite.flip_h)
 	elif def.has("aquatique") and not epuise and sprite:
@@ -587,6 +641,9 @@ func _bouger(delta: float) -> void:
 		_voler(cr, delta)
 		return
 	var v_fuite := float(cr.get("vitesse_fuite_px_s", 60))
+	if blessures > 0:
+		# une bête blessée faiblit : on peut la suivre et la rattraper
+		v_fuite *= lerpf(1.0, float(Donnees.chasse.get("ralenti_blesse", 0.6)), minf(1.0, float(blessures) / Chasse.robustesse(def)))
 	# alerte
 	var menace := Vector2(INF, INF)
 	if not cr.is_empty() and h != null:
@@ -598,6 +655,8 @@ func _bouger(delta: float) -> void:
 				troupeau["menace"] = h.position
 	if not troupeau.is_empty() and float(troupeau["fuite"]) > Etat.temps_jeu:
 		menace = troupeau["menace"]
+	if _fuite_blessee > Etat.temps_jeu:
+		menace = _menace
 	if menace.x != INF:
 		var dir := (position - menace).normalized()
 		if dir == Vector2.ZERO:
@@ -610,8 +669,12 @@ func _bouger(delta: float) -> void:
 			selectionne = false
 			return
 		_peur = "fuite"
-		_contourner(dir, v_fuite * delta)
-		_animer("fuite", dir)
+		var pris := _fuir(menace, v_fuite * delta)
+		if pris == Vector2.ZERO:
+			# acculée : elle fait face au lieu de courir sur place
+			_animer("idle", menace - position)
+			return
+		_animer("fuite", pris)
 		if carte.effets:
 			carte.effets.pas(self, "fuite")
 		if troupeau.is_empty() and cr.has("terrier") and h and position.distance_to(h.position) > float(cr.get("fuite_px", 40)) * 1.3 \
@@ -732,13 +795,14 @@ func _voler(cr: Dictionary, delta: float) -> void:
 ## Après une fuite, la harde se reforme là où ses membres se sont arrêtés (si c'est encore leur
 ## biome, sinon elle y revient) ; la bête seule reprend son errance.
 func _apres_fuite() -> void:
+	_cap = Vector2.ZERO
 	if troupeau.is_empty():
-		if carte.biome_a(position) == biome or biome == "":
-			_origine = position
+		_origine = _chez_soi(position, _origine)
 		_cible = _origine
 		return
 	var t := troupeau
 	t["fuite"] = -1.0
+	t["cap"] = Vector2.ZERO
 	var somme := Vector2.ZERO
 	var n := 0
 	for m in t["membres"]:
@@ -746,12 +810,36 @@ func _apres_fuite() -> void:
 			somme += m.position
 			n += 1
 	var centre := somme / maxf(1.0, float(n))
-	if biome == "" or carte.biome_a(centre) == biome:
-		t["centre"] = centre
+	# une harde passée des deux côtés d'un étang n'a pas son centre dans l'eau
+	if carte.eau_bloque(centre):
+		centre = position
+	t["centre"] = _chez_soi(centre, t["centre"])
 	t["cible"] = t["centre"]
 	for m in t["membres"]:
 		if is_instance_valid(m):
 			m._decalage = (m.position - centre).limit_length(float(def["comportement"]["troupeau"].get("ecart_px", 18)) * 2.5)
+
+
+## Où s'installer après une fuite finie en p : sur place si c'est encore son biome ; sinon chez elle
+## (ancien), ou au plus près de p dans son biome quand l'eau coupe le chemin du retour.
+func _chez_soi(p: Vector2, ancien: Vector2) -> Vector2:
+	if biome == "" or carte.biome_a(p) == biome:
+		return p
+	var vers := ancien - p
+	if _route_libre(p, vers.normalized(), vers.length()) >= vers.length():
+		return ancien
+	var mieux := ancien
+	var dmin := INF
+	for k in 16:
+		var dir := Vector2.RIGHT.rotated(TAU * k / 16.0)
+		var l := _route_libre(p, dir, 240.0)
+		var d := 16.0
+		while d <= l and d < dmin:
+			if carte.biome_a(p + dir * d) == biome:
+				dmin = d
+				mieux = p + dir * d
+			d += 16.0
+	return mieux
 
 
 ## Un point de terre libre de son biome autour de p, à moins de r, qu'on rejoint en ligne droite
@@ -771,6 +859,84 @@ func _point_du_biome(p: Vector2, r: float) -> Vector2:
 	return p
 
 
+var _cap := Vector2.ZERO         # direction de fuite choisie, gardée un moment
+var _cap_fin := 0.0              # temps restant avant de la revoir
+
+
+## Fuit la menace sans buter contre l'eau (data/carte/generation.json « fuite ») : la bête regarde
+## devant elle ; si l'eau barre la route, elle choisit le meilleur passage le long de la rive et s'y
+## tient. Une harde prend la même direction. Renvoie la direction prise (nulle : acculée).
+func _fuir(menace: Vector2, longueur: float) -> Vector2:
+	var conf: Dictionary = Donnees.carte.get("fuite", {})
+	_cap_fin -= get_process_delta_time()
+	if _cap == Vector2.ZERO or _cap_fin <= 0.0:
+		_cap = _choisir_cap(menace, conf)
+		_cap_fin = float(conf.get("cap_s", 0.4))
+	var pris := _contourner(_cap, longueur) if _cap != Vector2.ZERO else Vector2.ZERO
+	if pris == Vector2.ZERO:
+		# un arbre, un rocher : elle cherche tout de suite une issue qui les évite aussi
+		_cap = _choisir_cap(menace, conf, true)
+		_cap_fin = float(conf.get("cap_s", 0.4))
+		if _cap != Vector2.ZERO:
+			pris = _contourner(_cap, longueur)
+	return pris
+
+
+## Meilleure direction pour s'éloigner de la menace : tout droit si l'eau est loin, sinon la mieux
+## dégagée. barree : le chemin direct est bouché par un élément solide, il faut l'éviter aussi.
+func _choisir_cap(menace: Vector2, conf: Dictionary, barree := false) -> Vector2:
+	var vue := float(conf.get("vue_px", 72))
+	var droit := (position - menace).normalized()
+	if droit == Vector2.ZERO:
+		droit = Vector2.RIGHT
+	var avant: Vector2 = troupeau.get("cap", Vector2.ZERO) if not troupeau.is_empty() else _cap
+	var choix := droit
+	if barree or _route_libre(position, droit, vue) < vue:
+		var ecart := minf(float(conf.get("ecart_menace_px", 24)), position.distance_to(menace) * 0.7)
+		var mieux := -INF
+		choix = Vector2.ZERO
+		for k in 16:
+			var dir := droit.rotated(TAU * k / 16.0)
+			var l := _route_libre(position, dir, vue)
+			if l > 0.0 and barree:
+				l = _route_degagee(dir, minf(l, vue * 0.5))
+			if l <= 0.0:
+				continue
+			var bout := position + dir * l
+			# elle peut filer à côté de la menace, jamais dessus
+			if Geometry2D.get_closest_point_to_segment(menace, position, bout).distance_to(menace) < ecart:
+				continue
+			var note := bout.distance_to(menace) + l + dir.dot(avant) * float(conf.get("constance_px", 30))
+			if note > mieux:
+				mieux = note
+				choix = dir
+	if not troupeau.is_empty():
+		troupeau["cap"] = choix
+	return choix
+
+
+## Distance qu'on peut parcourir depuis p vers dir avant de rencontrer l'eau ou une paroi de grotte (au plus portee).
+func _route_libre(p: Vector2, dir: Vector2, portee: float) -> float:
+	var d := 0.0
+	while d < portee:
+		var suivant := minf(d + 8.0, portee)
+		var q := p + dir * suivant
+		if (carte.eau_bloque(q) and not carte.sur_pont(q)) or carte.roche_bloque(q):
+			return d
+		d = suivant
+	return portee
+
+
+## Comme _route_libre depuis la bête, arbres et rochers compris (plus coûteux : si besoin seulement).
+func _route_degagee(dir: Vector2, portee: float) -> float:
+	var d := 0.0
+	while d < portee:
+		if not carte.libre(position + dir * (d + 4.0), 3.0, self):
+			return d
+		d += 4.0
+	return portee
+
+
 ## Avance vers dir, ou de biais si un obstacle barre la route. Renvoie la direction prise.
 func _contourner(dir: Vector2, longueur: float, large := false) -> Vector2:
 	for a in ([0.0, 0.6, -0.6, 1.2, -1.2, 1.8, -1.8] if large else [0.0, 0.6, -0.6, 1.2, -1.2]):
@@ -786,8 +952,9 @@ func _pas(dir: Vector2, longueur: float) -> bool:
 	var p := position + dir * longueur
 	if biome != "" and _peur != "fuite" and carte.biome_a(p) != biome and carte.biome_a(position) == biome:
 		return false
-	if carte.libre(p, 3.0, self) or (_proie != null and not carte.libre(position, 3.0, self)):
-		# (un prédateur coincé contre un obstacle s'en dégage)
+	if carte.libre(p, 3.0, self) or ((_proie != null or _peur == "fuite") and not carte.libre(position, 3.0, self) \
+			and not carte.roche_bloque(p) and (not carte.eau_bloque(p) or carte.eau_bloque(position))):
+		# (une bête coincée contre un obstacle s'en dégage, sans entrer dans l'eau ni la paroi)
 		position = p
 		return true
 	return false
@@ -854,11 +1021,8 @@ func _chasser(pr: Dictionary, delta: float) -> bool:
 	if _recul > 0.0:
 		_recul -= delta
 		_lacher_proie()
-		var dir := (position - _menace).normalized()
-		if dir == Vector2.ZERO:
-			dir = Vector2.RIGHT
-		var dd := _contourner(dir, v * 0.8 * delta)
-		_animer("fuite", dd if dd != Vector2.ZERO else dir)
+		var dd := _fuir(_menace, v * 0.8 * delta)
+		_animer("fuite" if dd != Vector2.ZERO else "idle", dd if dd != Vector2.ZERO else _menace - position)
 		if _recul <= 0.0:
 			_origine = position
 			_cible = position
@@ -870,9 +1034,8 @@ func _chasser(pr: Dictionary, delta: float) -> bool:
 		var h: Node2D = carte.humain_proche(position, float(reg.get("distance_jour_px", 70)))
 		if h == null:
 			return false
-		var dir := (position - h.position).normalized()
-		var dd := _contourner(dir if dir != Vector2.ZERO else Vector2.RIGHT, float(def["comportement"].get("vitesse_px_s", 12)) * 1.5 * delta)
-		_animer("marche", dd)
+		var dd := _fuir(h.position, float(def["comportement"].get("vitesse_px_s", 12)) * 1.5 * delta)
+		_animer("marche" if dd != Vector2.ZERO else "idle", dd if dd != Vector2.ZERO else h.position - position)
 		return true
 	var portee_vue := float(pr.get("detection_px", 70)) * float(pr.get("detection_nuit", 1.0))
 	if _proie == null or not is_instance_valid(_proie) or carte.est_protege(_proie.position) \
@@ -970,6 +1133,8 @@ func outil_manquant() -> String:
 	var req: Dictionary = def.get("requiert", {})
 	if req.has("outil") and not Etat.est_en_main(req["outil"]) and Etat.en_main_pour(str(def.get("action", ""))) == "":
 		return str(req["outil"])
+	if def.has("chasse"):
+		return "" if Chasse.arme(def) != "" else str(Chasse.taille(def).get("arme_montree", ""))
 	var go: Dictionary = Donnees.inventaire.get("gestes_outilles", {}).get(str(def.get("action", "")), {})
 	if not go.is_empty() and Etat.en_main_pour(str(def.get("action", ""))) == "":
 		return str(go.get("outil_montre", ""))
@@ -1013,6 +1178,8 @@ func _draw() -> void:
 		var ang := TAU * k / 16.0
 		pts.append(Vector2(round(cos(ang) * l), round(sin(ang) * hh - 1)))
 	draw_colored_polygon(pts, ombre)
+	if def.has("chasse") and (selectionne or blessures > 0):
+		_dessiner_chasse()
 	if selectionne:
 		_dessiner_outil_manquant()
 	if selectionne:
@@ -1324,6 +1491,54 @@ func depuis_dict(d: Dictionary) -> void:
 			visible = false
 
 
+## Haut de la partie dessinée de l'image (le cadre a souvent du vide en haut), retenu par dessin :
+## relire l'image à chaque trait coûterait cher.
+static var _hauts: Dictionary = {}
+
+
+func _haut_dessin() -> float:
+	var t: Texture2D = sprite.sprite_frames.get_frame_texture(sprite.animation, 0)
+	var cle_h := str(def.get("id", "")) + "/" + str(sprite.animation)
+	if _hauts.has(cle_h):
+		return _hauts[cle_h]
+	var h: float = -FabriqueSprites.taille(def["sprite"]).y
+	if t is AtlasTexture and t.atlas:
+		# les feuilles sont dessinées plus fin que leur taille dans le monde (Donnees.ECHELLE_ART)
+		var img: Image = t.atlas.get_image()
+		var k := float(img.get_width()) / float(t.atlas.get_width()) if img else 1.0
+		if img:
+			var u := img.get_region(Rect2i(Rect2(t.region.position * k, t.region.size * k))).get_used_rect()
+			h += u.position.y / k
+	elif t:
+		var img := t.get_image()
+		if img:
+			h += img.get_used_rect().position.y * float(t.get_height()) / float(img.get_height())
+	_hauts[cle_h] = h
+	return h
+
+
+## Au-dessus d'une bête, sans texte : la vigueur qui lui reste une fois touchée, et, pour une bête
+## qui se chasse en groupe, une silhouette par chasseur qu'il faut (pâle tant qu'il n'est pas là).
+func _dessiner_chasse() -> void:
+	if epuise:
+		return
+	var y := _haut_dessin() - 6.0
+	if blessures > 0:
+		var l := 20.0
+		var part := clampf(1.0 - float(blessures) / Chasse.robustesse(def), 0.0, 1.0)
+		draw_rect(Rect2(-l / 2 - 1, y - 1, l + 2, 4), Donnees.couleur("nuit_1"))
+		draw_rect(Rect2(-l / 2, y, l, 2), Donnees.couleur("terre_1"))
+		draw_rect(Rect2(-l / 2, y, maxf(1.0, round(l * part)), 2), Donnees.couleur("sable_3"))
+	var n := Chasse.chasseurs_requis(def)
+	if not selectionne or n < 2 or outil_manquant() != "":
+		return
+	var tex: Texture2D = Donnees.texture("ui/chasseur.png")
+	var la := Chasse.chasseurs(self).size()
+	for i in n:
+		draw_texture_rect(tex, Rect2(-n * 5.0 + i * 10.0, y - 14.0, 10, 12), false,
+			Color.WHITE if i < la else Color(1, 1, 1, 0.35))
+
+
 ## Icône de l'outil requis, sur une pastille de peau, au-dessus de l'objet visé.
 func _dessiner_outil_manquant() -> void:
 	var id := outil_manquant()
@@ -1335,15 +1550,7 @@ func _dessiner_outil_manquant() -> void:
 	var tex: Texture2D = Donnees.texture(chemin)
 	if tex == null:
 		return
-	# au-dessus de la partie dessinée de l'image (le cadre a souvent du vide en haut)
-	var haut := -FabriqueSprites.taille(def["sprite"]).y - 14.0
-	var t: Texture2D = sprite.sprite_frames.get_frame_texture(sprite.animation, sprite.frame)
-	if t:
-		var img := t.get_image()
-		if img:
-			var u := img.get_used_rect()
-			var e := float(t.get_height()) / float(img.get_height())
-			haut = -FabriqueSprites.taille(def["sprite"]).y + u.position.y * e - 16.0
+	var haut := _haut_dessin() - 16.0
 	var fond := Donnees.couleur("terre_1")
 	fond.a = 0.85
 	draw_circle(Vector2(0, haut + 6), 8.0, fond)
