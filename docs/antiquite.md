@@ -10,7 +10,7 @@ Suite du « Pont vers l'Antiquité » (`docs/arbre-prehistoire.md`). Ordre réel
 | id | Nom | Il y a | Époque | Prérequis | Éclairé par (une fois les prérequis maîtrisés) | Objectifs | Effet |
 |---|---|---|---|---|---|---|---|
 | `bronze` | Bronze | 5 300 | Âge du bronze | fonte du cuivre | cassitérite extraite | allier au four ; couler une hache | passage d'âge ; **trace** : scories et moules brisés au pied du four |
-| `ecriture` | Écriture (Uruk) | 5 200 | Âge du bronze | bronze, grenier | récolte, grenier bâti | graver 3 tablettes | savoirs suivants appris 25 % plus vite (`modificateurs.temps_apprentissage`) |
+| `ecriture` | Écriture (Uruk) | 5 200 | Âge du bronze | bronze, grenier | récolte, grenier bâti | graver 3 tablettes | savoirs suivants 25 % moins chers en points de savoir (`modificateurs.prix_savoir`) |
 | `roue` | Roue (Ljubljana) | 5 150 | Âge du bronze | bronze | arbre abattu, hache de bronze coulée | tailler 2 roues ; bâtir une charrette | charrette (+2 bois par jour) ; tour de potier (2 pots par fournée) |
 | `irrigation` | Irrigation (Sumer) | 5 000 | Âge du bronze | agriculture, bronze | récolte, champ semé | creuser un canal ; récolter 3 fois | champs à récolte doublée |
 | `commerce_etain` | Commerce de l'étain | 4 500 | Âge du bronze | roue, écriture | marchands rencontrés | 3 échanges ; bâtir un comptoir | échanges avec les caravanes ; comptoir au camp |

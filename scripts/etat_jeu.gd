@@ -686,9 +686,12 @@ func _mourir(m: Dictionary, cause: String, texte := "") -> void:
 func signaler(id: String) -> void:
 	if id == str(_tribu().get("evenement_camp", "")):
 		fixer_tribu()
+	var neuf := not evenements_vus.has(id)
 	evenements_vus[id] = true
 	evenement.emit(id)
 	essayer("signal:" + id)
+	# points de savoir : la première fois que survient ce qui fait découvrir (Technologies)
+	Technologies.gagner(Technologies.points_evenement(id, neuf), "evenement")
 
 
 # ------------------------------------------------------------------ recettes trouvées
