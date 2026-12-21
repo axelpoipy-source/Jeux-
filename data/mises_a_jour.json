@@ -2,6 +2,26 @@
   "note": "Notes de mises à jour montrées dans le petit onglet discret (rouleau de peau). La plus récente EN PREMIER. Une entrée par publication : id unique (date + lettre), date lisible, notes courtes pour un joueur (une phrase, sans jargon), chacune avec une icône (chemin sous assets/, 20x20 px fins conseillé). Marche à suivre : CLAUDE.md, section « Notes de mises à jour ».",
   "mises_a_jour": [
     {
+      "id": "2026-12-21t",
+      "date": "21 décembre, nuit",
+      "notes": [
+        {"icone": "ui/reglages/ensemble.png", "texte": "Jouer ensemble : ton ami ramasse, chasse, fabrique et bâtit, comme toi."},
+        {"icone": "ui/barre/sac.png", "texte": "Chacun a son sac, ses outils et ses besoins ; la réserve du camp est à tous."},
+        {"icone": "ui/creation/peau.png", "texte": "Ton ami arrive avec le personnage qu'il a composé."}
+      ]
+    },
+    {
+      "id": "2026-12-21s",
+      "date": "21 décembre, nuit",
+      "notes": [
+        {"icone": "ui/poids.png", "texte": "Chaque objet a son vrai poids : ton sac porte 30 kg, et 45 avec un panier."},
+        {"icone": "ui/reserve_ouvrir.png", "texte": "Près du feu de la tribu, une peau à provisions garde vos réserves : touche-la pour ranger."},
+        {"icone": "ui/reserve_vider.png", "texte": "Un bouton vide ton sac d'un coup au camp, en gardant tes outils et tes vêtements."},
+        {"icone": "ui/poser_a_terre.png", "texte": "Trop chargé en route ? Pose un ballot à terre et reviens le chercher."},
+        {"icone": "ui/ressources/peau.png", "texte": "Une grosse bête ne tient pas dans ton sac : le reste t'attend à terre, en ballot."}
+      ]
+    },
+    {
       "id": "2026-12-21r",
       "date": "21 décembre, nuit",
       "notes": [

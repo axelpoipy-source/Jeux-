@@ -200,6 +200,9 @@ func epoque_ouverte(id: String) -> Dictionary:
 func commencer(id: String) -> bool:
 	if not peut_apprendre(id)["ok"]:
 		return false
+	if Etat.invite:
+		Etat.pour_hote.emit("apprendre", [id], false)
+		return true
 	points -= prix(id)
 	maitriser(id)
 	return true

@@ -56,6 +56,7 @@ func _process(delta: float) -> void:
 		return
 	_revoir = 1.0
 	_maj_effets()
+	maj_reserve()
 	var n := int(conf().get("tribu_nombreuse", 6))
 	if not _nombreuse_signalee and Etat.membres.size() >= n:
 		_nombreuse_signalee = true
@@ -94,6 +95,121 @@ func _maj_effets() -> void:
 	Etat.eau_accessible = _eau_proche
 
 
+# ------------------------------------------------------------------ réserves
+## Les zones de stockage posées sur la carte : bâtiments au bloc « camp.stockage » (poids tenu).
+func depots() -> Array:
+	var res := []
+	if partie == null or partie.monde == null:
+		return res
+	for o in partie.monde.places:
+		if is_instance_valid(o) and not o.is_queued_for_deletion() and o.has_method("est_depot") and o.est_depot():
+			res.append(o)
+	return res
+
+
+## Tient à jour ce que tient la réserve, si le meneur est à portée, et le dessin des zones de
+## stockage (vide, entamée, pleine). Dès que la tribu a son feu, elle étale une première peau à
+## provisions à côté (data/camp.json « reserve ») ; un sac trop lourd s'y vide aussitôt.
+func maj_reserve() -> void:
+	var c: Dictionary = conf().get("reserve", {})
+	if c.is_empty() or partie == null or partie.monde == null \
+			or partie.humain == null and Etat.invite:
+		return
+	var f := feu()
+	var zones := depots()
+	if zones.is_empty() and f != null and Etat.gestion_tribu and not Etat.invite:
+		var id: String = c["premier_depot"]
+		var p := proposer_place({"place_objet": id})
+		if is_nan(p.x):
+			p = f.position + Vector2(44, 10)
+		_faucher(rect_de(id, p).grow(2.0))
+		zones = [partie.monde.placer_objet(id, p.round())]
+		Etat.dire(str(c.get("message_premier", "")))
+	var total := 0.0
+	for o in zones:
+		total += float(o.def["camp"]["stockage"])
+	Etat.capacite_reserve = total
+	var ici: bool = partie.humain != null and pres_de_la_reserve(partie.humain.position)
+	if ici != Etat.au_camp:
+		Etat.au_camp = ici
+		Etat.inventaire_change.emit()
+	if ici and Etat.trop_charge():
+		Etat.tout_deposer(true)
+	var plein := Etat.poids_de(Etat.reserve) / maxf(1.0, total)
+	var anim := "vide" if Etat.reserve.is_empty() else ("moyen" if plein < float(c.get("plein_des", 0.5)) else "plein")
+	for o in zones:
+		if o.sprite and o.sprite.sprite_frames.has_animation(anim) and o.sprite.animation != anim:
+			o.sprite.play(anim)
+
+
+## Celui qui se tient en p est-il à portée de la réserve ?
+func pres_de_la_reserve(p: Vector2) -> bool:
+	if Etat.capacite_reserve <= 0.0:
+		return false
+	var r := float(conf().get("reserve", {}).get("acces_px", 200))
+	var f := feu()
+	if f != null and p.distance_to(f.position) <= r:
+		return true
+	return depots().any(func(o): return p.distance_to(o.position) <= r)
+
+
+## Pose à terre n unités de id : dans le ballot tout proche, sinon dans un nouveau. Vrai si c'est fait.
+func poser_a_terre(id: String, n: int) -> bool:
+	if Etat.invite:
+		Etat.pour_hote.emit("poser_a_terre", [id, n], false)
+		return Etat.quantite_sac(id) > 0
+	var c: Dictionary = conf().get("reserve", {})
+	var carte: Node = partie.monde
+	var h: Node2D = partie.humain
+	if h == null:
+		return false
+	var ballot := _ballot_pres_de(h.position)
+	var p := Vector2(NAN, NAN)
+	if ballot == null:
+		for d in [Vector2(12, 3), Vector2(-12, 3), Vector2(0, 10), Vector2(0, -8)]:
+			if carte.eau_a(h.position + d) == 0:
+				p = h.position + d
+				break
+		if is_nan(p.x):
+			Etat.dire(str(c.get("message_eau", "")))
+			return false
+	var k := Etat.lacher(id, n)
+	if k <= 0:
+		return false
+	if ballot == null:
+		ballot = carte.placer_objet(str(c.get("ballot", "ballot")), p.round())
+	ballot.contenu[id] = int(ballot.contenu.get(id, 0)) + k
+	return true
+
+
+func _ballot_pres_de(p: Vector2) -> Node:
+	var c: Dictionary = conf().get("reserve", {})
+	for o in partie.monde.places:
+		if is_instance_valid(o) and o.def["id"] == str(c.get("ballot", "ballot")) and not o.is_queued_for_deletion() \
+				and o.position.distance_to(p) <= float(c.get("ballot_proche_px", 30)):
+			return o
+	return null
+
+
+## Grosse prise : le sac prend ce qu'il peut, le reste attend en ballot là où la bête est tombée.
+## Renvoie ce qui a été emporté.
+func emporter_ou_laisser(butin: Dictionary, p: Vector2) -> Dictionary:
+	var c: Dictionary = conf().get("reserve", {})
+	var pris := {}
+	var ballot := _ballot_pres_de(p)
+	for id in butin:
+		var k := mini(int(butin[id]), Etat.place_au_sac(id))
+		if k > 0:
+			Etat.ajouter({id: k})
+			pris[id] = k
+		if k < int(butin[id]):
+			if ballot == null:
+				ballot = partie.monde.placer_objet(str(c.get("ballot", "ballot")), p.round())
+			ballot.contenu[id] = int(ballot.contenu.get(id, 0)) + int(butin[id]) - k
+	Etat.dire(str(c.get("message_butin", "")))
+	return pris
+
+
 ## Eau douce à moins de r du feu : recherche en anneaux grossiers (une fois par position du feu).
 func _chercher_eau(p: Vector2, r: float) -> bool:
 	var carte: Node = partie.monde
@@ -113,6 +229,15 @@ func _chercher_eau(p: Vector2, r: float) -> bool:
 ## Chaque aube : les bâtiments qui consomment et produisent (nasse, enclos, tas de bois) font leur
 ## cycle, avant que la tribu ne mange.
 func _sur_aube() -> void:
+	var avant := Etat.portee_stock
+	Etat.portee_stock = "tribu"
+	_produire()
+	Etat.portee_stock = avant
+	_visites()
+	_maj_effets()
+
+
+func _produire() -> void:
 	var gain := {}
 	for o in batiments():
 		var cy: Dictionary = o.def["camp"].get("cycle_jour", {})
@@ -129,8 +254,6 @@ func _sur_aube() -> void:
 	if not gain.is_empty():
 		Etat.ajouter(gain)
 		Etat.dire("Le camp a produit : " + Donnees.texte_cout(gain))
-	_visites()
-	_maj_effets()
 
 
 ## Visiteurs du camp (data/camp.json « visites ») : une caravane de marchands passe de temps en
@@ -334,6 +457,9 @@ func proposer_place(r: Dictionary, pres_de := Vector2(NAN, NAN)) -> Vector2:
 ## Pose le plan fantôme du bâtiment (rien n'est payé) ; chaque geste « bâtir » y dépose ensuite
 ## des ressources, et le bâtiment se monte morceau par morceau (demande d'Axel du 21/12).
 func poser_chantier(r: Dictionary, p: Vector2) -> Node:
+	if Etat.invite:
+		Etat.pour_hote.emit("poser_chantier", [r["id"], p], false)
+		return null
 	var v := verifier(r)
 	if not v["ok"]:
 		Etat.dire(v["raison"])
@@ -450,6 +576,9 @@ func avancer(o: Node) -> bool:
 ## bâtiment d'avant.
 func demonter(o: Node) -> void:
 	if not is_instance_valid(o) or o.chantier.is_empty():
+		return
+	if Etat.invite:
+		Etat.pour_hote.emit("demonter", [partie.monde.reference(o)], false)
 		return
 	depose(o)
 	var rendu: Dictionary = o.chantier.get("pris", {})
@@ -667,6 +796,8 @@ func cible_pour(h: Node2D, id_tache: String) -> Node:
 	var r := float(conf().get("travail", {}).get("rayon_px", 360))
 	var meilleur: Node = null
 	var note := INF
+	var avant := Etat.portee_stock
+	Etat.portee_stock = "tribu"
 	for o in partie.monde.autour(centre, r):
 		# rien de plus loin que le meilleur déjà trouvé : presque tout est écarté avant les
 		# vérifications, bien plus lourdes
@@ -680,6 +811,7 @@ func cible_pour(h: Node2D, id_tache: String) -> Node:
 			continue
 		note = d
 		meilleur = o
+	Etat.portee_stock = avant
 	return meilleur
 
 

@@ -311,6 +311,11 @@ func _sur_deces(id: int, _cause: String) -> void:
 	h.queue_free()
 	if monde and monde.traces:
 		monde.traces.ajouter("corps", h.position.x, 0.0, h.position.y)
+	# un joueur invité tombe : ce qu'il portait reste par terre
+	var s: Dictionary = Etat.sacs.get(id, {}).get("inventaire", {})
+	Etat.sacs.erase(id)
+	if monde and not s.is_empty():
+		monde.placer_objet(str(Donnees.camp.get("reserve", {}).get("ballot", "ballot")), h.position.round()).contenu = s
 	if h == humain:
 		humain = null
 		monde.heros = null
@@ -328,6 +333,11 @@ func _sur_maitrise(id: String) -> void:
 		var p: Vector2 = feu_tribu().position + Vector2(22, 10) if feu_tribu() else humain.position + Vector2(12, 6)
 		monde.traces.ajouter(trace, p.x, 0.0, p.y)
 	_poser_trace_savoir(Donnees.technologies_par_id[id])
+	if Etat.acteur != 0:
+		# la fiche s'ouvre chez celui qui a payé le savoir ; ici, on l'apprend seulement
+		Etat.pour_un_joueur.emit(Etat.acteur, "fiche", id)
+		Etat.message.emit(ensemble.message("savoir") % [Etat.membre(Etat.acteur).get("nom", ""), Donnees.technologies_par_id[id]["nom"]])
+		return
 	hud.ouvrir_fiche(id)
 
 
@@ -393,8 +403,7 @@ func passer(o: Node) -> void:
 func entrer_dans_grotte(o: Node) -> void:
 	if _passe or humain == null:
 		return
-	var cle: String = o.cle if o.cle != "" else "p%d:%d" % [int(o.position.x), int(o.position.y)]
-	var rang: int = monde.gen.ouvrir_grotte(cle, o.position, monde.biome_a(o.position))
+	var rang: int = monde.gen.ouvrir_grotte(cle_grotte(o), o.position, monde.biome_a(o.position))
 	var g: GenerateurGrotte = monde.gen.galerie(rang)
 	await _traverser(g.arrivee, "grotte_entree", "entree")
 	var ob: Dictionary = Donnees.grottes.get("obscurite", {})
@@ -403,6 +412,10 @@ func entrer_dans_grotte(o: Node) -> void:
 		clair = clair or Etat.est_equipe(str(s["ressource"]))
 	if not clair:
 		Etat.dire(str(ob.get("message_sans_lumiere", "")))
+
+
+func cle_grotte(o: Node) -> String:
+	return o.cle if o.cle != "" else "p%d:%d" % [int(o.position.x), int(o.position.y)]
 
 
 ## Retour au grand jour, devant l'entrée de la grotte.
@@ -432,7 +445,7 @@ func _traverser(but: Vector2, evenement: String, message: String) -> void:
 	var qui: Array = [humain]
 	if feu_tribu() == null:
 		for h in humains.values():
-			if h != humain and is_instance_valid(h) and h.position.distance_to(humain.position) <= float(Donnees.grottes.get("suite_px", 260)):
+			if h != humain and is_instance_valid(h) and not h.distant and h.position.distance_to(humain.position) <= float(Donnees.grottes.get("suite_px", 260)):
 				qui.append(h)
 	var tw := create_tween()
 	tw.tween_property(_voile, "color:a", 1.0, fondu)
@@ -554,7 +567,7 @@ func objet_a_portee(h: Node2D) -> Node:
 
 
 func agir_le_plus_proche() -> void:
-	if humain == null or humain.occupe() or refuse_a_l_invite():
+	if humain == null or humain.occupe():
 		return
 	var o = monde.objet_proche(humain.position, humain.portee, _besoins_de(humain))
 	if o:
@@ -564,7 +577,7 @@ func agir_le_plus_proche() -> void:
 ## Touche d'action (ou bouton main) maintenue : dès que le meneur a fini son geste, il va au prochain
 ## objet à ramasser autour de lui (data/controles.json, « ramassage_continu »), jusqu'au relâché.
 func ramasser_autour() -> void:
-	if Etat.invite or humain == null or monde == null or humain.occupe() or humain.cible_objet != null:
+	if humain == null or monde == null or humain.occupe() or humain.cible_objet != null:
 		return
 	# le joueur dirige lui-même (ZQSD, manette à l'écran) : il garde la main
 	if InputMap.has_action("haut") and Input.get_vector("gauche", "droite", "haut", "bas") != Vector2.ZERO:
@@ -576,6 +589,8 @@ func ramasser_autour() -> void:
 			conf.get("actions", ["ramasser", "cueillir"]), humain.evite)
 	if o:
 		humain.aller_agir(o)
+	elif monde.ramassage_trop_lourd:
+		Etat.sac_plein.emit()
 
 
 func _besoins_de(h: Node2D) -> Dictionary:
@@ -589,16 +604,18 @@ func positions() -> Dictionary:
 	return pos
 
 
-## Chez l'hôte, un invité marche et explore seulement (étape 1 du jeu à plusieurs) : dit pourquoi.
-func refuse_a_l_invite() -> bool:
-	if Etat.invite:
-		Etat.dire(ensemble.message("invite_ne_peut"))
-	return Etat.invite
+## Hôte : fait une action d'un joueur invité à sa place (son personnage, son sac, ses outils).
+func au_nom_de(h: Node2D, faire: Callable):
+	var avant := [humain, monde.heros]
+	humain = h
+	monde.heros = h
+	var r = Etat.au_nom_de(h.membre_id, camp.pres_de_la_reserve(h.position), faire)
+	humain = avant[0]
+	monde.heros = avant[1]
+	return r
 
 
 func agir_sur(o: Node, h: Node2D = null) -> void:
-	if refuse_a_l_invite():
-		return
 	if h == null:
 		h = humain
 	if h == null or not is_instance_valid(o) or not o.est_interactif():
@@ -610,33 +627,46 @@ func agir_sur(o: Node, h: Node2D = null) -> void:
 	if h == humain and hud and hud.fenetres_postes and o.has_method("est_poste") and o.est_poste():
 		hud.ouvrir_poste(o)
 		return
+	# zone de stockage : le sac d'un côté, la réserve du camp de l'autre
+	if h == humain and hud and hud.fenetres_postes and o.has_method("est_depot") and o.est_depot():
+		camp.maj_reserve()
+		hud.ouvrir_reserve(o)
+		return
 	var v: Dictionary = o.verifier()
 	if not v["ok"]:
 		if v.get("manque_chasseurs", false):
-			Etat.dire(Chasse.appeler(o))
+			if Etat.invite:
+				ensemble.appeler(o)
+			else:
+				Etat.dire(Chasse.appeler(o))
 			Etat.essayer("echec:chasse_seul")
 			return
 		Etat.dire(v["raison"])
+		if v.get("trop_lourd", false):
+			Etat.sac_plein.emit()
 		Etat.essayer("echec:" + str(o.def.get("action", "")))
 		return
 	var id: int = h.membre_id
+	if Etat.invite:
+		# marchands : la fenêtre s'ouvre ici ; tout autre geste se fait dans le monde de l'hôte
+		if o.def.get("camp") is Dictionary and o.def["camp"].get("choix", false) and not o.offres().is_empty():
+			h.geste(o.duree_usage(), func(): if is_instance_valid(o): hud.ouvrir_echange(o), o.position, h.anim_geste(o.def))
+			return
+		h.geste(o.duree_usage(), func(): if is_instance_valid(o): ensemble.agir(o), o.position, h.anim_geste(o.def))
+		return
 	if o.def.has("chasse"):
 		Chasse.accompagner(o, h, o.duree_usage())
 	h.geste(o.duree_usage(), func(): if is_instance_valid(o): o.agir(id), o.position, h.anim_geste(o.def))
 
 
 func toucher_monde(point: Vector2) -> bool:
-	if Etat.invite:
-		if monde.objet_sous(point) != null:
-			refuse_a_l_invite()
-		return false
 	if not placement.is_empty():
 		deplacer_placement(point)
 		return false
 	# toucher un autre membre de la tribu : le cercle de ses tâches
 	for id in humains:
 		var v: Node2D = humains[id]
-		if v != humain and is_instance_valid(v) and not v.distant and v.rect_clic().has_point(point):
+		if v != humain and is_instance_valid(v) and not Etat.diriges.has(int(id)) and v.rect_clic().has_point(point):
 			hud.ouvrir_taches(v)
 			return false
 	if humain == null or humain.occupe():
@@ -651,6 +681,8 @@ func toucher_monde(point: Vector2) -> bool:
 			var vp: Dictionary = proche.verifier() if proche.has_method("verifier") else {}
 			if not vp.get("ok", true) and not vp.get("manque_chasseurs", false):
 				Etat.dire(str(proche.verifier().get("raison", "")))
+				if proche.verifier().get("trop_lourd", false):
+					Etat.sac_plein.emit()
 			else:
 				humain.aller_agir(proche, false)
 		return false

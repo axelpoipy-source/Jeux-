@@ -221,6 +221,82 @@
       "duree_usage": 3.0
     },
     {
+      "id": "peau_provisions",
+      "nom": "peau à provisions",
+      "plan": "jeu",
+      "categorie": "camp_plat",
+      "sprite": {
+        "feuille": "sprites/camp/peau_provisions.png",
+        "cadre": [
+          44,
+          26
+        ],
+        "animations": {
+          "vide": {
+            "ligne": 0,
+            "frames": 1,
+            "fps": 1
+          },
+          "moyen": {
+            "ligne": 1,
+            "frames": 1,
+            "fps": 1
+          },
+          "plein": {
+            "ligne": 2,
+            "frames": 1,
+            "fps": 1
+          }
+        }
+      },
+      "portee_action_px": 6,
+      "camp": {
+        "stockage": 150
+      },
+      "action": "examiner",
+      "libelle_action": "Ouvrir la réserve",
+      "duree_usage": 0.4,
+      "description": "Une grande peau étalée près du feu : la tribu y range ce qu'elle rapporte."
+    },
+    {
+      "id": "remise",
+      "nom": "remise à claies",
+      "plan": "jeu",
+      "categorie": "camp",
+      "sprite": {
+        "feuille": "sprites/camp/remise.png",
+        "cadre": [
+          48,
+          46
+        ],
+        "animations": {
+          "vide": {
+            "ligne": 0,
+            "frames": 1,
+            "fps": 1
+          },
+          "moyen": {
+            "ligne": 1,
+            "frames": 1,
+            "fps": 1
+          },
+          "plein": {
+            "ligne": 2,
+            "frames": 1,
+            "fps": 1
+          }
+        }
+      },
+      "portee_action_px": 6,
+      "camp": {
+        "stockage": 350
+      },
+      "action": "examiner",
+      "libelle_action": "Ouvrir la réserve",
+      "duree_usage": 0.4,
+      "description": "Un toit et des claies de bois : les réserves au sec, à l'abri de la pluie."
+    },
+    {
       "id": "fosse_reserve",
       "nom": "fosse de réserve",
       "plan": "jeu",
@@ -249,10 +325,11 @@
           "noix",
           "champignons",
           "legumes"
-        ]
+        ],
+        "stockage": 150
       },
       "action": "examiner",
-      "libelle_action": "Regarder",
+      "libelle_action": "Ouvrir la réserve",
       "duree_usage": 0.6,
       "description": "Dans la fosse fraîche, la viande, le poisson et les fruits ne se gâtent plus."
     },
@@ -575,10 +652,11 @@
           "noix",
           "fruits",
           "baies"
-        ]
+        ],
+        "stockage": 300
       },
       "action": "examiner",
-      "libelle_action": "Regarder",
+      "libelle_action": "Ouvrir la réserve",
       "duree_usage": 0.6,
       "description": "Au grenier, à l'abri des souris, les grains, les noix et les fruits se gardent."
     },
@@ -944,6 +1022,31 @@
       "duree_usage": 2.0,
       "portee_action_px": 6,
       "note": "Bâtiment en cours : chaque geste « bâtir » avance le chantier (recette du camp, bloc « chantier.gestes »). Fini, il laisse la place au bâtiment."
+    },
+    {
+      "id": "ballot",
+      "nom": "ballot posé à terre",
+      "plan": "jeu",
+      "categorie": "ballot",
+      "sprite": {
+        "feuille": "sprites/camp/ballot.png",
+        "cadre": [
+          18,
+          16
+        ],
+        "animations": {
+          "statique": {
+            "ligne": 0,
+            "frames": 1,
+            "fps": 1
+          }
+        }
+      },
+      "portee_action_px": 6,
+      "action": "reprendre",
+      "libelle_action": "Reprendre le ballot",
+      "duree_usage": 0.6,
+      "description": "Ce qu'on a posé pour s'alléger, noué dans une peau."
     }
   ]
 }

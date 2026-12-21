@@ -45,7 +45,7 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 | 2026-12-17 | Dessins PixelLab | Héros, aurochs, cerf, biche, loup et 4 arbres phares générés par PixelLab (IA) puis ramenés à la palette (`outils/integrer_pixellab.py`, bruts et demandes dans `outils/pixellab/`). Le héros n'est qu'une des trois variantes adultes tirées au sort. | Décider si le joueur incarne toujours le chasseur ; vérifier les conditions de licence commerciale de l'abonnement PixelLab avant la sortie. |
 | 2026-12-17 | Arbres PixelLab | Arbres phares statiques (pas d'image de balancement au vent). | Ajouter une seconde image de balancement si le reste de la forêt bouge. |
 | 2026-12-17 | Végétation détaillée | Toute la végétation de la bibliothèque est dessinée en pixels fins (`outils/vegetation_fine.py`), mais par procédé : pas de retouche à la main. La brise ne déplace que le haut des feuillages d'un pixel. Rochers, bois morts, coquillages et termitières restent affinés automatiquement. Les arbres à l'échelle réelle (115-150 u) ont une zone d'action aussi large que leur houppier. Quelques variantes trop proches sont écartées par le contrôle anti-doublon (sapin_3, palmier_2, eglantier_2). | Retouche manuelle ou PixelLab des arbres phares ; zone d'action réduite au tronc ; rochers en pixels fins. |
-| 2026-12-17 | Sac à dos et outils | L'équipement est celui du personnage dirigé et vaut pour toute la tribu (pas d'équipement par membre). L'outil en main ne se voit pas encore dans la main du personnage, et ne s'use pas. Deux emplacements seulement (main, ceinture) ; pas de limite de poids ou de place dans le sac (le GDD prévoit 5 unités portées par membre, 10 avec un panier). Les vêtements restent portés d'office, sans emplacement dans le sac. | Équipement par membre ; outil visible au geste ; usure ; capacité du sac et panier ; emplacement de vêtement. |
+| 2026-12-17 | Sac à dos et outils | L'équipement est celui du personnage dirigé et vaut pour toute la tribu (pas d'équipement par membre). L'outil en main ne se voit pas encore dans la main du personnage, et ne s'use pas. Deux emplacements seulement (main, ceinture) ; la limite de poids (21/12) est celle du meneur, pas de chaque membre. Les vêtements restent portés d'office, sans emplacement dans le sac. | Équipement par membre ; outil visible au geste ; usure ; emplacement de vêtement. |
 
 ## Êtres vivants détaillés (fil « Redessiner personnages et animaux », 17/12)
 - Les animaux, la tribu (hors héros) sont dessinés par outils/faune.py et outils/etres.py (moteur outils/art_detail.py). Le héros, l'aurochs, le cerf, la biche et le loup viennent de PixelLab : le style du moteur est aligné (contour nuit_1, modelé en 5 tons) mais reste plus simple.
@@ -83,7 +83,7 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 
 ## Campement et tâches des villageois (18/12, carte vue de dessus)
 - Les villageois ne cherchent pas de chemin : coincés contre un tronc ou l'eau, ils oublient leur cible 40 s et en prennent une autre. Une tâche sans cible atteignable (pas de branches, pas d'outil pour abattre) les laisse flâner autour du feu.
-- La récolte d'un villageois entre directement dans le stock commun ; le retour au feu toutes les 4 récoltes est une mise en scène (pas de charge portée ni de limite de sac).
+- La récolte d'un villageois entre directement dans la réserve du camp ; le retour au feu toutes les 4 récoltes est une mise en scène (pas de charge portée).
 - Les outils sont ceux du stock pour toute la tribu (pas d'outil par villageois) : un seul biface suffit pour que tous abattent.
 - Les gestes des villageois reprennent l'animation de leur feuille de profil (pas de geste dédié au bâtir, au tannage, au tissage).
 - Vivres périssables : un quart se perd chaque nuit, seulement une fois le feu de la tribu allumé. La viande cuite et le poisson grillé ne se gâtent pas encore.
@@ -228,13 +228,16 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 - Les convois de marchands ne sont pas sauvegardés : leur place sur la route se recalcule depuis l'heure du jeu quand ils réapparaissent hors de vue.
 - La carte qui se dévoile (autre fil) ne montre pas encore les établissements ni les routes.
 
-## Jouer à plusieurs (21/12, étape 1)
+## Jouer à plusieurs (21/12)
 
 - La mise en relation passe par le service public PeerJS (gratuit, partagé, sans garantie) et par des serveurs STUN publics. Pour un jeu vendu, il faudra un service à nous. Sans relais (TURN), deux joueurs sur des réseaux fermés peuvent ne pas réussir à se relier.
 - « Chercher autour » reconnaît le même wifi à l'adresse publique (IPv4) commune. Avec le partage de connexion d'un téléphone ou un réseau sans IPv4, la partie peut ne pas apparaître ; chez certains opérateurs, des inconnus partagent la même adresse (d'où l'accord de l'hôte). Trois parties visibles au plus par wifi.
-- L'invité ne fait que marcher et explorer. Ses besoins sont figés et il ne peut pas être blessé.
-- Les bêtes, les habitants des villages voisins et la météo locale sont simulés à part chez chacun : deux joueurs peuvent voir un lapin à deux endroits différents. Les constructions, les objets disparus ou épuisés et la tribu viennent de l'hôte, avec deux secondes de retard au plus.
-- L'outil tenu en main par un autre joueur ou un villageois n'est pas dessiné chez l'invité.
+- L'invité agit par l'hôte : un geste sur le monde (ramasser, chasser, bâtir) attend sa réponse, soit un léger retard selon le réseau. Les gestes de sac sont joués tout de suite chez l'invité, puis l'état de l'hôte fait foi : un dépôt fait dans la seconde où une réserve vient d'être posée peut être refusé.
+- Les bêtes à moins de 360 unités d'un invité sont celles de l'hôte ; au-delà, chacun simule les siennes. Les habitants et convois des villages voisins et la météo locale restent simulés à part chez chacun.
+- Tant qu'il n'y a pas de feu de tribu, les villageois suivent le personnage de l'hôte, même ceux qu'un invité a recrutés.
+- La torche d'un joueur ne creuse pas la nuit sur l'écran des autres.
+- Le guide de début de partie n'est pas montré aux invités.
+- Un joueur dont le personnage meurt reprend un villageois adulte libre, sinon un nouveau venu arrive : la défaite de la tribu ne peut pas survenir tant qu'un joueur est là.
 - Un nouvel invité ajoute un membre à la tribu de l'hôte, qui y reste après son départ.
 - Dans un navigateur, un onglet caché ralentit ou s'arrête : la partie s'arrête pour tous si l'hôte change d'application.
 
@@ -252,14 +255,25 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 - Les tas de feuilles (`generation.json` « feuilles_au_pied ») sont les mêmes en toute saison : il n'y en a pas davantage en automne, et l'hiver ne les recouvre pas de neige.
 - Un arbre abattu laisse son tas de feuilles, qui continue de se regarnir après cueillette.
 
+## Poids du sac et réserves (21/12)
+
+- Toutes les zones de stockage partagent une seule réserve : on ne choisit pas ce qui va dans le grenier ou la fosse, et ce que l'un conserve l'est partout au camp.
+- Si la réserve est vide de vivres, la tribu mange dans le sac du meneur même quand il est loin (sinon une longue exploration affamerait tout le monde d'un coup).
+- Le sac suit le personnage dirigé : changer de meneur le lui passe, où qu'il soit.
+- Une production du camp ou un vieux sac peut dépasser la capacité de la réserve : rien n'est jeté.
+- Les vivres d'un ballot posé à terre ne se gâtent pas et aucune bête ne vient les prendre.
+- Peau à provisions, remise et ballot sont dessinés par procédé (`outils/assets_reserve.py`), pas par PixelLab ; la fosse et le grenier ne montrent pas leur remplissage.
+- Les poids sont des estimations de poids réels, sans source citée objet par objet ; le radeau et la pirogue sont très allégés (une vraie pirogue pèse plus de 100 kg).
+
 ## Fuite des bêtes au bord de l'eau (21/12)
 
 - Les bêtes terrestres ne nagent pas : acculées, elles longent la rive ou filent à côté du poursuivant. Un cerf réel traverserait une rivière à la nage (il faudrait une animation de nage).
 - La bête ne regarde que `fuite.vue_px` devant elle (`generation.json`), ce n'est pas un vrai calcul de chemin : dans une crique très profonde, elle peut faire quelques allers-retours avant de trouver la sortie.
+
 ## Chasse selon la taille (21/12)
 
 - Les blessures d'une bête sont oubliées si l'on s'en éloigne assez pour que son morceau de carte se décharge, ou à la sauvegarde.
-- Le butin d'un mammouth (30 viandes) reste loin de sa vraie proportion avec un lapin : à l'échelle, ce serait des milliers. Tout arrive d'un coup dans le sac, sans carcasse à dépecer.
+- Le butin d'un mammouth (30 viandes) reste loin de sa vraie proportion avec un lapin : à l'échelle, ce serait des milliers. Tout arrive d'un coup dans le sac (le surplus trop lourd dans un ballot à côté), sans carcasse à dépecer.
 - La charge d'une grosse bête n'a pas d'animation : le chasseur est blessé, la bête s'enfuit.
 - La vue de côté (plus jouée) garde l'ancienne règle : une arme quelconque suffit.
 

@@ -1,8 +1,9 @@
 extends SceneTree
-## Jouer à plusieurs, étape 1 : un hôte et un invité (deux programmes sur cette machine, reliés par
+## Jouer à plusieurs : un hôte et un invité (deux programmes sur cette machine, reliés par
 ## adresse). L'invité reçoit le monde de l'hôte, chacun voit l'autre marcher, une fenêtre n'arrête
 ## plus le temps, la pause de l'hôte vaut pour tous, ce que l'hôte construit apparaît chez l'invité,
-## rien ne touche à la sauvegarde de l'invité, et son personnage reste dans la tribu quand il part.
+## l'invité fait tout comme d'habitude avec son sac à lui (ramasser, fabriquer, boire, manger, chasser,
+## apprendre, bâtir, ranger), meurt et revient, rien ne touche à la sauvegarde de l'invité, et son personnage reste dans la tribu quand il part.
 ## Usage : godot --headless --path . -s tests/test_ensemble.gd   (lance lui-même l'invité)
 
 var hote := true
@@ -72,37 +73,198 @@ func _hote() -> void:
 	var id := int(e.joueurs[1]["id"])
 	var h: Node2D = partie.humains[id]
 	verifier(h.distant and h.couleur_joueur != "" and E.membres.size() == 2, "il dirige un nouveau membre, avec sa plume")
+	verifier(E.membre(id)["nom"] == "Nara" and E.membre(id)["apparence"]["cheveux"] == "roux", "il arrive avec le personnage qu'il a composé")
 	partie.hud.montrer_ensemble()
 	verifier(not paused, "à plusieurs, une fenêtre n'arrête plus le temps")
 	partie.hud.fermer_panneau()
 	var avant: Vector2 = h.position
 	verifier(await jusqua(func(): return h.position.distance_to(avant) > 15.0, 20.0), "l'hôte voit l'invité marcher")
-	E.membre(id)["besoins"]["eau"] = 50.0
-	E.membre(id)["besoins"]["sante"] = 60.0
-	E.blesser(id, 100.0, "un loup")
-	await create_timer(1.0).timeout
-	verifier(E.membre(id)["besoins"]["eau"] == 50.0 and E.membre(id)["besoins"]["sante"] == 60.0,
-		"l'invité ne peut pas mourir de ce qu'il ne peut pas encore soigner")
+	await _hote_regarde(id, h)
+	id = int(e.joueurs[1]["id"])
+	h = partie.humains[id]
 	# l'hôte marche, bâtit, puis met en pause
 	partie.monde.placer_objet("feu_tribu", partie.humain.position + Vector2(30, 0))
 	partie.humain.position += Vector2(24, 0)
-	await create_timer(4.0).timeout
+	await create_timer(6.0).timeout
 	e.en_pause = true
 	await create_timer(2.0).timeout
 	verifier(paused, "la pause de l'hôte tient")
 	e.en_pause = false
 	verifier(await jusqua(func(): return e.joueurs.size() == 1, 25.0), "l'invité parti est retiré des joueurs")
 	verifier(not h.distant and partie.humains.has(id) and h.couleur_joueur == "", "son personnage redevient un villageois")
-	verifier(e._membre_de("invite-test") == id, "s'il revient, il retrouve son personnage")
+	verifier(e._membre_de("invite-test", {}) == id, "s'il revient, il retrouve son personnage")
 	verifier(await jusqua(func(): return not OS.is_process_running(pid), 20.0), "l'invité a fini")
 	verifier(OS.get_process_exit_code(pid) == 0, "tout est bon du côté de l'invité")
 	e.arreter()
 	verifier(e.etat == "seul" and not E.invite, "l'hôte continue seul")
 
 
+## Prépare de quoi faire, puis regarde ce que l'invité fait vraiment dans le monde de l'hôte.
+func _hote_regarde(id: int, h: Node2D) -> void:
+	var T: Node = root.get_node("Technologies")
+	var m: Dictionary = E.membre(id)
+	E.inventaire["os"] = 1
+	E.sacs[id]["inventaire"].merge({"silex": 3, "baies": 2, "lance": 1, "bois": 9, "feuilles": 4})
+	m["besoins"]["eau"] = 40.0
+	m["besoins"]["nourriture"] = 40.0
+	T.maitriser("taille_silex")
+	T.maitriser("abri_branches")
+	partie.hud.fermer_panneau()
+	T.points = 30
+	var silex: Node = partie.monde.placer_objet("silex_sol", h.position + Vector2(14, 0))
+	verifier(await jusqua(func(): return not is_instance_valid(silex) or silex.epuise, 25.0), "l'invité a ramassé un silex du monde")
+	verifier(E.sacs[id]["inventaire"].get("silex", 0) == 4 and E.quantite("silex") == 0, "il est dans son sac, pas dans le mien")
+	verifier(await jusqua(func(): return E.sacs[id]["inventaire"].get("eclat", 0) == 2, 15.0), "il a taillé deux éclats avec ses silex")
+	verifier(await jusqua(func(): return float(m["besoins"]["eau"]) > 45.0, 15.0), "il a bu")
+	verifier(await jusqua(func(): return float(m["besoins"]["nourriture"]) > 40.0 and E.sacs[id]["inventaire"].get("baies", 0) == 1, 15.0), "il a mangé une de ses baies")
+	verifier(await jusqua(func(): return E.sacs[id]["equipement"].values().has("lance") and E.sacs[id]["inventaire"].get("viande_crue", 0) > 0, 25.0), "il a chassé, lance en main")
+	partie.monde.placer_objet("grotte", partie.humain.position + Vector2(-70, 0))
+	verifier(await jusqua(func(): return partie.monde.gen.grottes.size() == 1 and partie.monde.sous_terre(h.position), 40.0), "il est entré dans une grotte")
+	verifier(not partie.monde.sous_terre(partie.humain.position), "sans m'y emmener")
+	verifier(await jusqua(func(): return T.etats.values().filter(func(x): return x["etat"] == "maitrisee").size() > 2, 15.0), "il a découvert un savoir pour la tribu")
+	verifier(partie.hud._panneau == null, "la fiche ne s'ouvre pas chez moi")
+	verifier(E.inventaire == {"os": 1}, "mon sac n'a pas bougé : %s" % E.inventaire)
+	verifier(await jusqua(func(): return not partie.camp.chantiers().is_empty() or partie.monde.places.any(func(o): return is_instance_valid(o) and o.def["id"] == "abri_branches"), 15.0), "il a posé le plan d'un abri")
+	verifier(await jusqua(func(): return partie.monde.places.any(func(o): return is_instance_valid(o) and o.def["id"] == "abri_branches"), 30.0), "il l'a bâti")
+	partie.monde.placer_objet("peau_provisions", h.position + Vector2(20, 20))
+	verifier(await jusqua(func(): return int(E.reserve.get("silex", 0)) > 0, 15.0), "il a rangé du silex dans la réserve commune")
+	await create_timer(1.0).timeout
+	# il meurt : il revient avec un autre personnage, et ce qu'il portait reste par terre
+	m["besoins"]["sante"] = 5.0
+	E.blesser(id, 100.0, "un loup")
+	verifier(E.membre(id).is_empty(), "l'invité peut mourir")
+	verifier(await jusqua(func(): return partie.ensemble.joueurs.size() == 2 and int(partie.ensemble.joueurs[1]["id"]) != id, 5.0), "il reçoit un autre personnage")
+	verifier(partie.monde.places.any(func(o): return is_instance_valid(o) and not o.contenu.is_empty()), "son sac est resté par terre")
+	# une bête qui se chasse à deux : le villageois libre accourt autour de l'invité, pas de l'hôte
+	id = int(partie.ensemble.joueurs[1]["id"])
+	h = partie.humains[id]
+	var v: Node2D = partie.humains[E.ajouter_membre(-1.0)]
+	var bete: Node = partie.monde.placer_objet("buffle", h.position + Vector2(40, 0))
+	partie.au_nom_de(h, func(): partie.ensemble._executer(partie.ensemble._pairs.keys()[0], h, "appeler", [partie.monde.reference(bete)]))
+	verifier(v._renfort > 0.0 and v._appele_par == h, "un villageois accourt à l'appel de l'invité")
+	partie.monde.retirer_objet(bete)
+
+
+## L'invité agit sur un objet comme le ferait le joueur : il s'en approche et le touche.
+func _agir_sur(o: Node) -> void:
+	partie.humain.annuler()
+	partie.humain.position = o.position + Vector2(6, 4)
+	partie.agir_sur(o)
+
+
+func _invite_agit() -> void:
+	var T: Node = root.get_node("Technologies")
+	var moi: int = partie.humain.membre_id
+	verifier(await jusqua(func(): return E.quantite_sac("silex") == 3 and T.points == 30), "mon sac est à moi")
+	verifier(E.quantite("os") == 0, "je ne vois pas ce que porte l'hôte")
+	var trouve := [null]
+	verifier(await jusqua(func():
+		for o in partie.monde.places:
+			if is_instance_valid(o) and o.def["id"] == "silex_sol":
+				trouve[0] = o
+		return trouve[0] != null), "je vois le silex posé")
+	_agir_sur(trouve[0])
+	verifier(await jusqua(func(): return E.quantite_sac("silex") == 4), "je le ramasse")
+	await create_timer(0.5).timeout
+	partie.hud._ouvrir("fabriquer")
+	verifier(partie.hud._panneau != null, "j'ouvre l'atelier")
+	partie.hud.fermer_panneau()
+	verifier(partie.combiner({"silex": 2}, true)["resultat"] == "reussi" and E.quantite_sac("eclat") == 2, "je taille deux éclats")
+	await create_timer(0.8).timeout
+	verifier(E.quantite_sac("eclat") == 2 and E.quantite_sac("silex") == 2, "l'hôte est d'accord sur mon sac")
+	var eau: Dictionary = partie.monde.eau_proche(partie.humain.position, 1500.0)
+	verifier(not eau.is_empty(), "il y a de l'eau")
+	if not eau.is_empty():
+		var avant: Vector2 = partie.humain.position
+		partie.humain.position = eau["pos"]
+		await process_frame
+		var pe: Node = partie.monde._eau_douce       # un arbre de la berge peut cacher l'eau au toucher
+		pe.position = eau["pos"]
+		partie.agir_sur(pe)
+		verifier(await jusqua(func(): return E.membre(moi)["besoins"]["eau"] > 45.0, 8.0), "je bois")
+		partie.humain.position = avant
+	partie.manger()
+	verifier(await jusqua(func(): return E.membre(moi)["besoins"]["nourriture"] > 40.0 and E.quantite_sac("baies") == 1, 5.0), "je mange")
+	E.equiper("lance")
+	var bete := [null]
+	verifier(await jusqua(func():
+		for o in partie.monde._tous():
+			if o.get("def") != null and o.def.get("action", "") == "chasser" and o.est_interactif() and o.verifier()["ok"] and o._gain_attendu().has("viande_crue"):
+				bete[0] = o
+				return true
+		return false, 5.0), "il y a du gibier")
+	if bete[0] != null:
+		# blessée, elle s'enfuit : je la rattrape et je frappe encore
+		verifier(await jusqua(func():
+			if is_instance_valid(bete[0]) and bete[0].est_interactif() and not partie.humain.occupe() and not partie.humain.evite(bete[0]):
+				_agir_sur(bete[0])
+			return E.quantite_sac("viande_crue") > 0, 20.0), "je chasse")
+	verifier(await jusqua(func(): return partie.monde._tous().any(func(o): return o.get("_reseau_s") != null and o._reseau_s > 0.0), 5.0), "les bêtes d'ici sont celles de l'hôte")
+	# loin de l'hôte : le monde y vit aussi
+	var ici: Vector2 = partie.humain.position
+	partie.humain.position = ici + Vector2(2600, 0)
+	partie._recadrer()
+	await create_timer(1.0).timeout
+	var loin := [null]
+	for o in partie.monde._tous():
+		if o.get("def") != null and o.cle != "" and o.def.get("action", "") in ["ramasser", "cueillir"] and int(o.def.get("epuisement", {}).get("apres_usages", 0)) == 1 and o.est_interactif() and o.verifier()["ok"]:
+			loin[0] = o
+			break
+	verifier(loin[0] != null, "il y a quelque chose à ramasser au loin")
+	if loin[0] != null:
+		var total: int = E.poids_sac() * 100
+		_agir_sur(loin[0])
+		verifier(await jusqua(func(): return int(E.poids_sac() * 100) > total, 8.0), "je ramasse loin de l'hôte")
+		verifier(await jusqua(func(): return not is_instance_valid(loin[0]) or loin[0].epuise or loin[0].usages > 0 or not loin[0].visible, 5.0), "et cela disparaît pour tous (%s)" % (loin[0].def["id"] if is_instance_valid(loin[0]) else ""))
+	partie.humain.position = ici
+	partie._recadrer()
+	# une grotte : j'y entre seul, l'hôte reste dehors
+	var entree := [null]
+	verifier(await jusqua(func():
+		for o in partie.monde.places:
+			if is_instance_valid(o) and o.def.get("passage", "") == "interieur":
+				entree[0] = o
+		return entree[0] != null, 5.0), "je vois l'entrée d'une grotte")
+	if entree[0] != null:
+		var ou: Vector2 = entree[0].position
+		_agir_sur(entree[0])
+		verifier(await jusqua(func(): return partie.monde.sous_terre(partie.humain.position), 8.0), "j'entre dans la grotte")
+		await create_timer(1.5).timeout
+		await partie.sortir_de_grotte()
+		verifier(partie.humain.position.distance_to(ou) < 80.0, "j'en ressors au même endroit")
+	partie.humain.position = ici
+	partie._recadrer()
+	await create_timer(1.0).timeout
+	var libre := ""
+	for t in root.get_node("Donnees").technologies:
+		if T.peut_apprendre(t["id"])["ok"]:
+			libre = t["id"]
+			break
+	T.commencer(libre)
+	verifier(await jusqua(func(): return T.etat(libre) == "maitrisee" and partie.hud._panneau_nom == "fiche", 5.0), "je découvre un savoir et sa fiche s'ouvre chez moi (%s)" % libre)
+	partie.hud.fermer_panneau()
+	var r: Dictionary = partie.camp.recette("construire_abri_branches")
+	partie.commencer_placement(r)
+	verifier(partie.placement.get("ok", false), "je place un abri : %s" % partie.placement.get("raison", ""))
+	partie.valider_placement()
+	verifier(await jusqua(func(): return not partie.camp.chantiers().is_empty(), 5.0), "son plan apparaît")
+	await jusqua(func():
+		for o in partie.camp.chantiers():
+			if not partie.humain.occupe() and not partie.humain.evite(o):
+				_agir_sur(o)
+		return partie.camp.chantiers().is_empty(), 25.0)
+	verifier(partie.monde.places.any(func(o): return o.def["id"] == "abri_branches"), "je le bâtis de mes mains")
+	verifier(await jusqua(func(): return E.au_camp, 8.0), "la réserve du camp est à portée")
+	await create_timer(1.5).timeout
+	verifier(E.deposer("silex", 1) == 1, "j'y range un silex")
+	verifier(await jusqua(func(): return partie.humain != null and partie.humain.membre_id != moi, 15.0), "mort, je reviens avec un autre personnage")
+	verifier(E.inventaire.is_empty() and partie.humain.selectionne and not partie.humain.distant, "je le dirige, les mains vides")
+
+
 func _invite() -> void:
 	var e: Node = partie.ensemble
 	e.identite = "invite-test"
+	load("res://scripts/apparence.gd").donner(E.membre(partie.humain.membre_id), {"silhouette": "femme", "nom": "Nara", "cheveux": "roux"})
 	partie.sauvegarder()
 	var fichier := FileAccess.get_file_as_string(E.FICHIER_SAUVEGARDE)
 	e.rejoindre("127.0.0.1")
@@ -120,10 +282,9 @@ func _invite() -> void:
 		if await jusqua(func(): return partie.humain.position.distance_to(depart) > 25.0, 1.5):
 			break
 	verifier(partie.humain.position.distance_to(depart) > 25.0, "je marche")
-	verifier(await jusqua(func(): return chef.position.distance_to(chef_avant) > 10.0), "je vois l'hôte marcher")
+	await _invite_agit()
 	verifier(await jusqua(func(): return partie.feu_tribu() != null), "je vois le feu que l'hôte a posé")
-	partie.hud._ouvrir("fabriquer")
-	verifier(partie.hud._panneau == null, "je ne peux pas encore fabriquer")
+	verifier(await jusqua(func(): return chef.position.distance_to(chef_avant) > 10.0), "je vois l'hôte marcher")
 	verifier(await jusqua(func(): return paused), "la pause de l'hôte arrête aussi mon monde")
 	verifier(await jusqua(func(): return not paused), "et le temps reprend avec lui")
 	partie.sauvegarder()

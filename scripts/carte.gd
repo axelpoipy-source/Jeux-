@@ -195,9 +195,10 @@ func suivre(p: Vector2, immediat := false) -> void:
 	_maj_masque_chaud(c)
 	var r := int(Donnees.carte.get("rayon_morceaux", 2))
 	var voulus := {}
-	for dy in range(-r, r + 1):
-		for dx in range(-r, r + 1):
-			voulus[c + Vector2i(dx, dy)] = true
+	for centre in [c] + autres_joueurs().map(func(h): return morceau_de(h.position)):
+		for dy in range(-r, r + 1):
+			for dx in range(-r, r + 1):
+				voulus[centre + Vector2i(dx, dy)] = true
 	# les morceaux lointains s'oublient un par image (tous d'un coup si immediat)
 	for m in morceaux.keys():
 		if not voulus.has(m):
@@ -651,7 +652,7 @@ func vitesse_a(p: Vector2) -> float:
 		var nav: Dictionary = Donnees.carte.get("navigation", {})
 		for cle in ["voile", "boussole"]:
 			var aide: Dictionary = nav.get(cle, {})
-			if not aide.is_empty() and Etat.quantite(str(aide.get("ressource", ""))) > 0:
+			if not aide.is_empty() and Etat.quantite_sac(str(aide.get("ressource", ""))) > 0:
 				f *= float(aide.get("facteur", 1.0))
 		if f != 1.0:
 			var t0: int = sommet(roundi(p.x / case_u), roundi(p.y / case_u))[0]
@@ -835,10 +836,10 @@ func signaler_bord(p: Vector2) -> void:
 func embarcation_a(p: Vector2, avec_pagaie := true) -> String:
 	var nav: Dictionary = Donnees.carte.get("navigation", {})
 	var pagaie: String = nav.get("pagaie", "")
-	if avec_pagaie and pagaie != "" and Etat.quantite(pagaie) <= 0:
+	if avec_pagaie and pagaie != "" and Etat.quantite_sac(pagaie) <= 0:
 		return ""
 	for id in nav.get(str(eau_a(p)), []):
-		if Etat.quantite(id) > 0:
+		if Etat.quantite_sac(id) > 0:
 			return id
 	return ""
 
@@ -1006,14 +1007,22 @@ func objet_proche(p: Vector2, portee: float, besoins: Dictionary = {}) -> Node:
 ## Ramassage continu (touche d'action maintenue, façon Don't Starve) : l'objet le plus proche de p,
 ## dans le rayon r, dont le geste figure dans actions et réussirait tout de suite (outil en main…).
 ## exclus(o) -> bool écarte ceux qu'on n'a pas pu atteindre. Rien d'autre : ni l'eau, ni les bêtes.
+var ramassage_trop_lourd := false     # la dernière recherche a laissé quelque chose, faute de place au sac
+
+
 func objet_a_ramasser(p: Vector2, r: float, actions: Array, exclus: Callable) -> Node:
 	var meilleur: Node = null
 	var meilleure := INF
+	ramassage_trop_lourd = false
 	for o in autour(p, r):
 		var d: float = p.distance_to(o.position) - o.rayon_solide
 		if d > r or d >= meilleure or not o.visible or not o.est_interactif():
 			continue
-		if not (str(o.def.get("action", "")) in actions) or exclus.call(o) or not o.verifier()["ok"]:
+		if not (str(o.def.get("action", "")) in actions) or exclus.call(o):
+			continue
+		var v: Dictionary = o.verifier()
+		if not v["ok"]:
+			ramassage_trop_lourd = ramassage_trop_lourd or v.get("trop_lourd", false)
 			continue
 		meilleure = d
 		meilleur = o
@@ -1161,6 +1170,33 @@ func humain_proche(p: Vector2, r: float, exposes := false) -> Node2D:
 	return meilleur
 
 
+## Chez l'hôte : les personnages des joueurs invités (le monde vit aussi autour d'eux).
+var _autres: Array = []
+var _autres_image := -1
+
+func autres_joueurs() -> Array:
+	if _autres_image != Engine.get_process_frames():
+		_autres_image = Engine.get_process_frames()
+		_autres = _chercher_autres_joueurs()
+	return _autres.filter(func(h): return is_instance_valid(h))
+
+
+func _chercher_autres_joueurs() -> Array:
+	if Etat.sacs.is_empty() or heros == null or not is_instance_valid(heros) or heros.partie == null or Etat.invite:
+		return []
+	return Etat.diriges.keys().map(func(id): return heros.partie.humains.get(id)).filter(
+		func(h): return h != null and is_instance_valid(h) and h.distant)
+
+
+## Le joueur le plus proche de p (celui d'ici, ou un invité).
+func joueur_proche(p: Vector2) -> Node2D:
+	var res := heros
+	for h in autres_joueurs():
+		if res == null or p.distance_squared_to(h.position) < p.distance_squared_to(res.position):
+			res = h
+	return res
+
+
 ## Centre du repoussoir (feu, palissade, torche du meneur) qui couvre p, ou (INF, INF).
 func repoussoir_proche(p: Vector2) -> Vector2:
 	var reg: Dictionary = Donnees.carte.get("predateurs", {})
@@ -1176,6 +1212,11 @@ func repoussoir_proche(p: Vector2) -> Vector2:
 	if not t.is_empty() and heros != null and is_instance_valid(heros) and Etat.est_equipe(str(t.get("ressource", "torche"))) \
 			and heros.position.distance_to(p) <= float(t.get("rayon_px", 70)):
 		return heros.position
+	if not t.is_empty():
+		for h in autres_joueurs():
+			var s: Dictionary = Etat.sacs.get(h.membre_id, {})
+			if str(t.get("ressource", "torche")) in s.get("equipement", {}).values() and h.position.distance_to(p) <= float(t.get("rayon_px", 70)):
+				return h.position
 	return Vector2(INF, INF)
 
 
@@ -1217,29 +1258,91 @@ func noter_etat(o: Node) -> void:
 
 
 # ------------------------------------------------------------------ jouer à plusieurs
-## Ce que la tribu a changé au monde (constructions, objets disparus ou épuisés), pour les invités.
-## « signature » ne bouge que si quelque chose a vraiment changé (pas les délais de repousse).
+var _dit: Dictionary = {}               # hôte : ce que les invités savent déjà du monde
+
+
+## Ce qui a changé dans le monde depuis le dernier appel (constructions, objets disparus, épuisés ou
+## repoussés, ponts, grottes ouvertes, villages voisins), pour les invités ; {} si rien n'a bougé.
+## Un invité qui arrive reçoit d'abord le monde entier : lui redire un changement ne gêne pas.
 func changements() -> Dictionary:
+	var res := {}
 	var p := []
 	var s := []
 	for o in places:
-		if is_instance_valid(o):
+		if is_instance_valid(o) and not o.is_queued_for_deletion():
 			p.append({"id": o.def["id"], "x": o.position.x, "y": o.position.y, "etat": o.vers_dict()})
-			s.append([o.def["id"], o.position, o.epuise, o.chantier])
+			# un feu qu'on nourrit : l'heure où il s'éteindra recule
+			s.append([o.def["id"], o.position, o.epuise, o.chantier, o.contenu, int((o.vie + Etat.temps_jeu) / 10.0) if o.vie > 0.0 else 0])
+	if hash(s) != _dit.get("places", 0):
+		_dit["places"] = hash(s)
+		res["places"] = p
+	var ep_dits: Dictionary = _dit.get_or_add("epuises", {})
 	var ep := {}
 	for c in etats:
-		if etats[c].get("epuise", false):
+		if etats[c].get("epuise", false) and ep_dits.get(c, -1) != int(etats[c].get("restes", 0)):
 			ep[c] = etats[c]
-	var pts := []
-	for pt in ponts:
-		pts.append([pt[0], pt[1]])
-	return {"places": p, "retires": retires.keys(), "epuises": ep, "ponts": pts,
-		"signature": [s, retires.size(), ep.keys(), pts]}
+			ep_dits[c] = int(etats[c].get("restes", 0))
+	if not ep.is_empty():
+		res["epuises"] = ep
+	var rep := []
+	for c in ep_dits.keys():
+		if not etats.get(c, {}).get("epuise", false):
+			rep.append(c)
+			ep_dits.erase(c)
+	if not rep.is_empty():
+		res["repousses"] = rep
+	if retires.size() != _dit.get("retires", 0):
+		res["retires"] = retires.keys().slice(_dit.get("retires", 0))
+		_dit["retires"] = retires.size()
+	if ponts.size() != _dit.get("ponts", 0):
+		_dit["ponts"] = ponts.size()
+		res["ponts"] = ponts.map(func(pt): return [pt[0], pt[1]])
+	if gen.grottes.size() != _dit.get("grottes", 0):
+		_dit["grottes"] = gen.grottes.size()
+		res["grottes"] = gen.grottes
+	if vivant != null:
+		var v: Dictionary = vivant.vers_dict()
+		var hv := hash([v["eveil"], v["maitrises"]])
+		if hv != _dit.get("vivant", 0):
+			_dit["vivant"] = hv
+			res["vivant"] = v
+	return res
 
 
 func appliquer_changements(d: Dictionary) -> void:
+	if d.has("grottes"):
+		gen.grottes = d["grottes"].duplicate(true)
+	if d.has("places"):
+		_appliquer_places(d["places"])
+	for c in d.get("retires", []):
+		retires[c] = true
+	var ep: Dictionary = d.get("epuises", {})
+	var rep: Array = d.get("repousses", [])
+	etats.merge(ep, true)
+	for c in rep:
+		etats.erase(c)
+	if d.has("retires") or not ep.is_empty() or not rep.is_empty():
+		for m in morceaux.values():
+			for o in m["noeuds"].duplicate():
+				if not (o is ObjetCarte) or not is_instance_valid(o) or o.cle == "":
+					continue
+				if retires.has(o.cle):
+					retirer_objet(o)
+				elif ep.has(o.cle):
+					if not o.epuise:
+						o._epuiser()          # il tombe, laisse sa souche : comme chez l'hôte
+					o.depuis_dict(ep[o.cle])
+				elif o.epuise and o.cle in rep:
+					o.repousse_restante = 0.01
+	for i in range(ponts.size(), d.get("ponts", []).size()):
+		poser_pont(d["ponts"][i][0], d["ponts"][i][1])
+	if d.has("vivant") and vivant != null:
+		vivant.depuis_dict(d["vivant"])
+
+
+func _appliquer_places(liste: Array) -> void:
 	var restants := places.duplicate()
-	for e in d.get("places", []):
+	for e in liste:
 		var ici := Vector2(e["x"], e["y"])
 		var trouve: Node = null
 		for o in restants:
@@ -1249,27 +1352,77 @@ func appliquer_changements(d: Dictionary) -> void:
 		if trouve == null:
 			trouve = placer_objet(e["id"], ici)
 			trouve.depuis_dict(e["etat"])
-		else:
-			restants.erase(trouve)
-			if trouve.epuise != bool(e["etat"].get("epuise", false)) or trouve.chantier != e["etat"].get("chantier", {}):
-				trouve.depuis_dict(e["etat"])
+			continue
+		restants.erase(trouve)
+		var et: Dictionary = e["etat"]
+		if trouve.epuise != bool(et.get("epuise", false)) or trouve.chantier != et.get("chantier", {}) \
+				or trouve.contenu != et.get("contenu", {}) or absf(trouve.vie - float(et.get("vie", -1.0))) > 10.0:
+			trouve.depuis_dict(et)
 	for o in restants:
 		if is_instance_valid(o):
 			retirer_objet(o)
-	for c in d.get("retires", []):
-		retires[c] = true
-	var ep: Dictionary = d.get("epuises", {})
-	etats.merge(ep, true)
-	for m in morceaux.values():
-		for o in m["noeuds"].duplicate():
-			if not (o is ObjetCarte) or not is_instance_valid(o) or o.cle == "":
-				continue
-			if retires.has(o.cle):
-				retirer_objet(o)
-			elif ep.has(o.cle) and not o.epuise:
-				o.depuis_dict(ep[o.cle])
-	for i in range(ponts.size(), d.get("ponts", []).size()):
-		poser_pont(d["ponts"][i][0], d["ponts"][i][1])
+
+
+## Comment désigner un objet à un autre appareil : sa clé dans la carte, sinon ce qu'il est et où.
+func reference(o: Node) -> Dictionary:
+	return {"cle": o.cle, "id": o.def.get("id", ""), "pos": o.position}
+
+
+## L'objet désigné par un invité. Son morceau de carte est chargé s'il ne l'est pas encore ici ; un
+## convoi ou un village voisin, que chaque appareil fait vivre de son côté, est refait le temps du
+## geste (« passager » : à détruire ensuite). null : il n'existe plus.
+func trouver(r: Dictionary) -> Node:
+	var cle := str(r.get("cle", ""))
+	var id := str(r.get("id", ""))
+	var p: Vector2 = r["pos"] if r.get("pos") is Vector2 and r["pos"].is_finite() else Vector2.INF
+	if p == Vector2.INF or not Donnees.objets.has(id):
+		return null
+	if cle.begins_with("_"):
+		var eau: Node2D = _eau_salee if id == "eau_mer" else _eau_douce
+		eau.position = p
+		return eau
+	if cle != "":
+		if retires.has(cle):
+			return null
+		for essai in 2:
+			for e in morceaux.values():
+				for o in e["noeuds"]:
+					if o is ObjetCarte and is_instance_valid(o) and o.cle == cle:
+						return o
+			# pas encore posé : tout de suite
+			var m := morceau_de(p)
+			if not morceaux.has(m):
+				_charger(m)
+			while not _en_attente.is_empty():
+				_poser_en_attente()
+		return null
+	var meilleur: Node = null
+	var d := 40.0
+	for o in places + (vivant.noeuds if vivant != null else []):
+		if is_instance_valid(o) and o is ObjetCarte and not o.is_queued_for_deletion() and o.def.get("id", "") == id and o.position.distance_to(p) < d:
+			d = o.position.distance_to(p)
+			meilleur = o
+	if meilleur == null and not def_carte(id).get("camp", {}).is_empty() and def_carte(id).get("camp", {}).get("choix", false):
+		meilleur = _creer(id, "", p)
+		meilleur.set_meta("passager", true)
+	return meilleur
+
+
+## Les bêtes à moins de r de p, telles que l'hôte les fait vivre : clé -> pour_reseau().
+func betes_autour(p: Vector2, r: float) -> Dictionary:
+	var res := {}
+	for e in morceaux.values():
+		for o in e["mobiles"]:
+			if is_instance_valid(o) and o.cle != "" and not o.epuise and o.sprite and o.def.has("comportement") and o.position.distance_to(p) < r:
+				res[o.cle] = o.pour_reseau()
+	return res
+
+
+func placer_betes(d: Dictionary) -> void:
+	for e in morceaux.values():
+		for o in e["mobiles"]:
+			if is_instance_valid(o) and d.has(o.cle):
+				o.recevoir_position(d[o.cle])
 
 
 # ------------------------------------------------------------------ assises des bâtiments
