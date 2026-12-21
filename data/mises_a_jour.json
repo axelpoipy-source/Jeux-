@@ -2,6 +2,16 @@
   "note": "Notes de mises à jour montrées dans le petit onglet discret (rouleau de peau). La plus récente EN PREMIER. Une entrée par publication : id unique (date + lettre), date lisible, notes courtes pour un joueur (une phrase, sans jargon), chacune avec une icône (chemin sous assets/, 20x20 px fins conseillé). Marche à suivre : CLAUDE.md, section « Notes de mises à jour ».",
   "mises_a_jour": [
     {
+      "id": "2026-12-21e",
+      "date": "21 décembre, soir",
+      "notes": [
+        {"icone": "ui/barre/tiroir.png", "texte": "Les icônes du haut sont plus petites ; tribu, camp et réglages se rangent dans un tiroir de perles."},
+        {"icone": "ui/reservoir/eau_plein.png", "texte": "Soif, faim, santé et sommeil se lisent dans une gourde, un bol, un cœur et une lune qui se vident."},
+        {"icone": "ui/barre/tribu.png", "texte": "Noms et âges quittent l'écran : ouvre la fenêtre Tribu, dont le nom grandit avec ton peuple."},
+        {"icone": "ui/barre/aide.png", "texte": "Passe la souris ou touche une chose : son nom s'affiche en petit, juste à côté."}
+      ]
+    },
+    {
       "id": "2026-12-21d",
       "date": "21 décembre, soir",
       "notes": [
