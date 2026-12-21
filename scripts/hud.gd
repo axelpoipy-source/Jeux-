@@ -2302,6 +2302,10 @@ func _suivre_etiquette() -> void:
 	var c: Control = sur
 	while c != null and c.tooltip_text == "":
 		c = c.get_parent() as Control
+	# une fenêtre ouverte : seuls ses propres éléments (et sa croix) se nomment
+	if c != null and _panneau != null and is_instance_valid(_panneau) and not _panneau.is_ancestor_of(c) and c != _croix:
+		c = null
+		sur = _panneau
 	if c != null and c.is_visible_in_tree():
 		texte = c.tooltip_text
 		_etiquette_de = c
@@ -2323,6 +2327,17 @@ func _suivre_etiquette() -> void:
 	var p := _racine.get_local_mouse_position()
 	var ecran := _taille_ecran()
 	var pos := p + Vector2(6, 9)
+	# une icône de la barre ou du tiroir : le nom se pose à sa gauche, jamais par-dessus les
+	# icônes voisines (sinon il cachait celles du tiroir, qu'on ne voyait plus pour cliquer)
+	if _etiquette_de is Control and (_etiquette_de.get_parent() == _boutons or _etiquette_de.get_parent() == _tiroir):
+		var r: Rect2 = (_etiquette_de as Control).get_global_rect()
+		if _etiquette_de.get_parent() == _tiroir:
+			pos = Vector2(r.position.x - _etiquette.size.x - 2, r.get_center().y - _etiquette.size.y / 2)
+		else:
+			pos = Vector2(r.get_center().x - _etiquette.size.x / 2, r.end.y + 1)
+			if _tiroir.visible:
+				pos.x = minf(pos.x, _tiroir.get_global_rect().position.x - _etiquette.size.x - 2)
+		pos.x = clampf(pos.x, 2, ecran.x - _etiquette.size.x - 2)
 	if pos.x + _etiquette.size.x > ecran.x - 2:
 		pos.x = p.x - _etiquette.size.x - 4
 	if pos.y + _etiquette.size.y > ecran.y - 2:

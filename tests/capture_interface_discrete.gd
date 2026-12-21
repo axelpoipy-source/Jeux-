@@ -61,8 +61,21 @@ func _process(_delta: float) -> bool:
 		ev.position = p
 		ev.global_position = p
 		root.push_input(ev)
-	if _n == 90:
+	if _n == 85:
 		_cap("survol")
+		# tiroir ouvert, la souris sur une de ses icônes : le nom se pose à gauche
+		hud._basculer_tiroir()
+	if _n == 88:
+		var b2: Control = hud._boutons_par_nom["tribu"]
+		var p2: Vector2 = root.get_final_transform() * (hud.transform * b2.get_global_rect().get_center())
+		Input.warp_mouse(p2)
+		var ev2 := InputEventMouseMotion.new()
+		ev2.position = p2
+		ev2.global_position = p2
+		root.push_input(ev2)
+	if _n == 90:
+		_cap("survol_tiroir")
+		hud._basculer_tiroir()
 		# une fois la tribu installée au feu : foyer, panier de vivres, gourde
 		etat.gestion_tribu = true
 		etat.etat_tribu = 60.0
