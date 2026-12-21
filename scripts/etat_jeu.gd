@@ -1017,6 +1017,8 @@ func _oter(lieu: Dictionary, id: String, n: int) -> int:
 func ajouter(gain: Dictionary) -> void:
 	for id in gain:
 		var n := int(gain[id])
+		if n < 0:
+			retirer({id: mini(-n, quantite(id))})
 		if n <= 0:
 			continue
 		if portee_stock == "tribu" and capacite_reserve > 0.0:

@@ -33,6 +33,13 @@ static func nombre(p: float) -> String:
 	return str(int(round(p))) if p >= 10.0 or is_equal_approx(p, round(p)) else ("%.1f" % p).replace(".", ",")
 
 
+## Poids d'une chose, à lire : « 300 g », « 1,5 kg ».
+static func en_clair(kg: float) -> String:
+	if kg < 0.995:
+		return "%d g" % int(round(kg * 1000.0))
+	return "%s kg" % nombre(kg)
+
+
 static func couleur(part: float) -> String:
 	return "fruit_2" if part >= 0.98 else ("sable_2" if part >= 0.75 else "vegetation_4")
 
