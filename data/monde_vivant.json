@@ -1,0 +1,571 @@
+{
+  "note": "Monde vivant (demande d'Axel du 21/12) : une fois le premier feu de la tribu allumé, d'autres tribus s'installent peu à peu dans le monde, rares au début puis de plus en plus nombreuses ; chacune grandit au rythme des savoirs du joueur, jamais d'un coup : chaque palier arrive chez chaque voisin après un délai qui lui est propre (tiré de la graine). Tout est reproductible à partir de la graine, des dates où le joueur a maîtrisé ses savoirs et de l'heure du jeu : rien d'autre n'est sauvegardé.",
+  "eveil_objet": "feu_tribu",
+  "territoire_morceaux": 5,
+  "note_territoire": "Le monde est découpé en territoires de n x n morceaux (un morceau = 24 cases de 16 unités) ; chaque territoire peut accueillir un seul établissement, à une place tirée de la graine.",
+  "biomes": [
+    "plaine",
+    "foret",
+    "savane",
+    "collines",
+    "cote",
+    "desert",
+    "toundra"
+  ],
+  "distance_min_u": {
+    "camp": 1150,
+    "depart": 900
+  },
+  "apparition": {
+    "note": "Part des territoires habités : depart + par_savoir x savoirs maîtrisés + par_jour x jours écoulés depuis l'éveil, plafonnée à max. Chaque territoire tire son rang (0..1) : il s'habite quand la part le dépasse. Les premiers venus sont aussi ceux qui grandissent le plus tôt.",
+    "depart": 0.09,
+    "par_savoir": 0.009,
+    "par_jour": 0.012,
+    "max": 0.9
+  },
+  "places": {
+    "note": "Places candidates autour du feu central : anneaux successifs (rayon_u), espacées d'au moins ecart_u, jamais dans l'eau ni hors des biomes permis. Chaque bâtiment prend la première place libre où son dessin ne touche aucun autre.",
+    "premier_rayon_u": 62,
+    "pas_rayon_u": 34,
+    "ecart_u": 40,
+    "nombre": 70,
+    "essais_centre": 14,
+    "degagement_u": {
+      "note": "Autour du dessin de chaque bâtiment, la végétation ne pousse pas : sur les côtés, au-dessus, et surtout devant (un arbre planté devant cacherait la maison).",
+      "cotes": 10,
+      "haut": 6,
+      "devant": 44
+    }
+  },
+  "delai_jours": {
+    "note": "Délai, en jours de jeu (6 minutes), entre la maîtrise d'un savoir par le joueur et le palier correspondant chez un voisin : propre à chaque voisin et à chaque palier. etalement_jours : un voisin qui naît tard rattrape son retard palier après palier, à ce rythme.",
+    "min": 0.4,
+    "max": 3.5,
+    "etalement_jours": 0.35
+  },
+  "habitants": {
+    "rayon_u": 130,
+    "enfants_un_sur": 4,
+    "climats": {
+      "froid": [
+        "toundra"
+      ],
+      "chaud": [
+        "desert",
+        "savane"
+      ]
+    },
+    "modeles": {
+      "froid": [
+        "voisin_homme_fourrure",
+        "voisin_femme_fourrure",
+        "voisin_enfant_fourrure"
+      ],
+      "chaud": [
+        "voisin_homme_leger",
+        "voisin_femme_leger",
+        "voisin_enfant_leger"
+      ],
+      "tempere": [
+        "voisin_homme",
+        "voisin_femme",
+        "voisin_enfant"
+      ]
+    },
+    "ouvriers": {
+      "note": "Un habitant sur un_sur (adultes) va abattre les arbres proches avec l'outil du dernier palier atteint (« outil », dessiné dans la main : data/outils_en_main.json).",
+      "un_sur": 2,
+      "portee_u": 90,
+      "travail_s": [
+        5.0,
+        10.0
+      ],
+      "geste": "abattre"
+    }
+  },
+  "stades": [
+    {
+      "id": "campement",
+      "min_batiments": 0,
+      "message": "Au loin, la fumée d'un autre feu : une tribu a dressé son campement."
+    },
+    {
+      "id": "hameau",
+      "min_batiments": 7,
+      "message": "Des voisins se sont fixés ici : un hameau, avec ses champs."
+    },
+    {
+      "id": "village",
+      "min_batiments": 11,
+      "message": "Un vrai village, plus grand chaque saison."
+    },
+    {
+      "id": "ville",
+      "min_batiments": 17,
+      "message": "Une ville ! Des rues, une place, des gens partout."
+    }
+  ],
+  "routes": {
+    "note": "Routes entre établissements qui ont atteint un palier « routes » (et le camp du joueur, s'il connaît le savoir du palier) : chacun se relie à ses voisins les plus proches à moins de portee_u. Une route se trace des deux bouts vers le milieu en croissance_jours. Marques : sentiers foulés (piste) ou dalles (pavee).",
+    "voisins": 2,
+    "portee_u": 3400,
+    "croissance_jours": 2.0,
+    "pas_u": 7,
+    "courbure": 0.25,
+    "vers_camp": true,
+    "pistes": {
+      "dossier": "props/carte/assises",
+      "prefixe": "sentier",
+      "variantes": 4
+    },
+    "pavees": {
+      "dossier": "props/carte/routes",
+      "prefixe": "pave",
+      "variantes": 4
+    },
+    "marchands": {
+      "note": "Convois qui vont et viennent sur chaque route où les deux bouts ont un palier « marchands » : un marchand et ses chevaux de bât. Le marchand s'arrête quand on approche : on peut échanger avec lui.",
+      "marchand": "voisin_marchand",
+      "chevaux": [
+        "voisin_cheval"
+      ],
+      "nombre_chevaux": [
+        1,
+        2
+      ],
+      "ecart_u": 15
+    }
+  },
+  "rayon_actif_u": 1150,
+  "rayon_oubli_u": 1500,
+  "paliers": [
+    {
+      "id": "campement",
+      "note": "La tribu telle qu'elle naît : un feu et deux abris de branches.",
+      "batiments": [
+        {
+          "id": "voisin_feu",
+          "nombre": 1,
+          "centre": true
+        },
+        {
+          "id": "voisin_abri",
+          "nombre": 2
+        }
+      ],
+      "habitants": 2,
+      "outil": "biface"
+    },
+    {
+      "id": "peaux",
+      "technologie": "travail_peaux",
+      "note": "Les abris deviennent des tentes de peaux.",
+      "batiments": [
+        {
+          "id": "voisin_tente",
+          "nombre": 2,
+          "remplace": "voisin_abri"
+        },
+        {
+          "id": "voisin_tanner",
+          "nombre": 1
+        }
+      ],
+      "habitants": 1
+    },
+    {
+      "id": "sechage",
+      "technologie": "fumage_sechage",
+      "note": "On fait sécher la viande.",
+      "batiments": [
+        {
+          "id": "voisin_sechoir",
+          "nombre": 1
+        }
+      ]
+    },
+    {
+      "id": "huttes",
+      "technologie": "hutte_herbes",
+      "note": "Une hutte d'herbes s'ajoute aux tentes.",
+      "batiments": [
+        {
+          "id": "voisin_hutte",
+          "nombre": 1
+        }
+      ],
+      "habitants": 1
+    },
+    {
+      "id": "poterie",
+      "technologie": "poterie",
+      "note": "Les voisins cuisent leurs pots.",
+      "batiments": [
+        {
+          "id": "voisin_four_potier",
+          "nombre": 1
+        }
+      ],
+      "habitants": 1
+    },
+    {
+      "id": "tente_en_plus",
+      "technologie": "abri_construit",
+      "note": "Une tente de plus : la tribu s'agrandit.",
+      "batiments": [
+        {
+          "id": "voisin_tente",
+          "nombre": 1
+        }
+      ],
+      "habitants": 1,
+      "importance_min": 0.25
+    },
+    {
+      "id": "fumoir",
+      "technologie": "cuisine_pot",
+      "note": "Un fumoir pour l'hiver.",
+      "batiments": [
+        {
+          "id": "voisin_fumoir",
+          "nombre": 1
+        }
+      ],
+      "importance_min": 0.3
+    },
+    {
+      "id": "champs",
+      "technologie": "agriculture",
+      "note": "Les voisins sèment leurs premiers champs.",
+      "batiments": [
+        {
+          "id": "voisin_champ",
+          "nombre": 2
+        }
+      ],
+      "habitants": 1
+    },
+    {
+      "id": "grenier",
+      "technologie": "grenier",
+      "note": "Un grenier pour la récolte.",
+      "batiments": [
+        {
+          "id": "voisin_grenier",
+          "nombre": 1
+        }
+      ]
+    },
+    {
+      "id": "enclos",
+      "technologie": "elevage",
+      "note": "Des bêtes parquées.",
+      "batiments": [
+        {
+          "id": "voisin_enclos",
+          "nombre": 1
+        }
+      ],
+      "importance_min": 0.2
+    },
+    {
+      "id": "puits",
+      "technologie": "puits",
+      "note": "Un puits au milieu du hameau.",
+      "batiments": [
+        {
+          "id": "voisin_puits",
+          "nombre": 1
+        }
+      ],
+      "importance_min": 0.15
+    },
+    {
+      "id": "hache_polie",
+      "technologie": "pierre_polie",
+      "note": "Les ouvriers voisins abattent à la hache polie.",
+      "outil": "hache_polie"
+    },
+    {
+      "id": "tissage",
+      "technologie": "tissage",
+      "note": "On tisse le lin.",
+      "batiments": [
+        {
+          "id": "voisin_metier",
+          "nombre": 1
+        }
+      ],
+      "importance_min": 0.3
+    },
+    {
+      "id": "maisons",
+      "technologie": "maison_torchis",
+      "note": "Les tentes deviennent des maisons de torchis, et le hameau s'agrandit.",
+      "batiments": [
+        {
+          "id": "voisin_maison",
+          "nombre": 2,
+          "remplace": "voisin_tente"
+        },
+        {
+          "id": "voisin_maison",
+          "nombre": 1
+        },
+        {
+          "id": "voisin_champ",
+          "nombre": 1,
+          "importance_min": 0.4
+        }
+      ],
+      "habitants": 2
+    },
+    {
+      "id": "palissade",
+      "technologie": "palissade",
+      "note": "Le village se protège d'une palissade.",
+      "batiments": [
+        {
+          "id": "voisin_palissade",
+          "nombre": 1
+        }
+      ],
+      "importance_min": 0.35
+    },
+    {
+      "id": "fondeur",
+      "technologie": "fonte_cuivre",
+      "note": "Un four de fondeur : le cuivre arrive chez les voisins.",
+      "batiments": [
+        {
+          "id": "voisin_four_fondeur",
+          "nombre": 1
+        }
+      ],
+      "importance_min": 0.3
+    },
+    {
+      "id": "menhir",
+      "technologie": "megalithes",
+      "note": "Une pierre dressée pour les ancêtres.",
+      "batiments": [
+        {
+          "id": "voisin_menhir",
+          "nombre": 1
+        }
+      ],
+      "importance_min": 0.55
+    },
+    {
+      "id": "bronze",
+      "technologie": "bronze",
+      "note": "Les ouvriers voisins portent des haches de bronze ; le village grandit.",
+      "outil": "hache_bronze",
+      "batiments": [
+        {
+          "id": "voisin_maison",
+          "nombre": 2
+        },
+        {
+          "id": "voisin_tas_bois",
+          "nombre": 1
+        }
+      ],
+      "habitants": 2
+    },
+    {
+      "id": "routes",
+      "technologie": "roue",
+      "note": "Une piste de terre relie le village à ses voisins ; une charrette attend.",
+      "routes": "piste",
+      "batiments": [
+        {
+          "id": "voisin_charrette",
+          "nombre": 1,
+          "importance_min": 0.3
+        }
+      ]
+    },
+    {
+      "id": "commerce",
+      "technologie": "commerce_etain",
+      "note": "Des marchands vont de village en village ; un comptoir ouvre dans les plus grands.",
+      "marchands": 1,
+      "batiments": [
+        {
+          "id": "voisin_comptoir",
+          "nombre": 1,
+          "importance_min": 0.45
+        }
+      ]
+    },
+    {
+      "id": "fer",
+      "technologie": "fer",
+      "note": "Le fer arrive : bas fourneau et haches de fer.",
+      "outil": "hache_fer",
+      "batiments": [
+        {
+          "id": "voisin_bas_fourneau",
+          "nombre": 1,
+          "importance_min": 0.3
+        },
+        {
+          "id": "voisin_maison",
+          "nombre": 2,
+          "importance_min": 0.3
+        }
+      ],
+      "habitants": 2
+    },
+    {
+      "id": "monnaie",
+      "technologie": "monnaie",
+      "note": "On paie en pièces : deux convois par route.",
+      "marchands": 2
+    },
+    {
+      "id": "agora",
+      "technologie": "philosophie",
+      "note": "Une place pour discuter et voter : le bourg devient une ville.",
+      "batiments": [
+        {
+          "id": "voisin_agora",
+          "nombre": 1
+        },
+        {
+          "id": "voisin_maison",
+          "nombre": 3
+        }
+      ],
+      "habitants": 2,
+      "importance_min": 0.5
+    },
+    {
+      "id": "voies_pavees",
+      "technologie": "voie_pavee",
+      "note": "Les routes sont pavées.",
+      "routes": "pavee"
+    },
+    {
+      "id": "chaux",
+      "technologie": "beton",
+      "note": "Un four à chaux pour le mortier.",
+      "batiments": [
+        {
+          "id": "voisin_four_chaux",
+          "nombre": 1
+        }
+      ],
+      "importance_min": 0.55
+    },
+    {
+      "id": "cadran",
+      "technologie": "astronomie",
+      "note": "Un cadran solaire sur la place.",
+      "batiments": [
+        {
+          "id": "voisin_cadran",
+          "nombre": 1
+        }
+      ],
+      "importance_min": 0.5
+    },
+    {
+      "id": "aqueduc",
+      "technologie": "aqueduc",
+      "note": "Un aqueduc amène l'eau des collines.",
+      "batiments": [
+        {
+          "id": "voisin_aqueduc",
+          "nombre": 1
+        }
+      ],
+      "importance_min": 0.72
+    },
+    {
+      "id": "thermes",
+      "technologie": "thermes",
+      "note": "Des bains publics.",
+      "batiments": [
+        {
+          "id": "voisin_thermes",
+          "nombre": 1
+        },
+        {
+          "id": "voisin_maison",
+          "nombre": 2
+        }
+      ],
+      "habitants": 2,
+      "importance_min": 0.65
+    },
+    {
+      "id": "moulin_eau",
+      "technologie": "moulin_eau",
+      "note": "Un moulin à eau.",
+      "batiments": [
+        {
+          "id": "voisin_moulin_eau",
+          "nombre": 1
+        }
+      ],
+      "importance_min": 0.4
+    },
+    {
+      "id": "charrue",
+      "technologie": "charrue_lourde",
+      "note": "De nouveaux champs, labourés à la charrue lourde.",
+      "batiments": [
+        {
+          "id": "voisin_champ",
+          "nombre": 2
+        },
+        {
+          "id": "voisin_maison",
+          "nombre": 2
+        }
+      ],
+      "habitants": 1,
+      "importance_min": 0.2
+    },
+    {
+      "id": "moulin_vent",
+      "technologie": "moulin_vent",
+      "note": "Un moulin à vent.",
+      "batiments": [
+        {
+          "id": "voisin_moulin_vent",
+          "nombre": 1
+        }
+      ],
+      "importance_min": 0.35
+    },
+    {
+      "id": "horloge",
+      "technologie": "horloge",
+      "note": "Une tour d'horloge au cœur de la ville.",
+      "batiments": [
+        {
+          "id": "voisin_horloge",
+          "nombre": 1
+        }
+      ],
+      "importance_min": 0.7
+    },
+    {
+      "id": "haut_fourneau",
+      "technologie": "haut_fourneau",
+      "note": "Un haut fourneau.",
+      "batiments": [
+        {
+          "id": "voisin_haut_fourneau",
+          "nombre": 1
+        }
+      ],
+      "importance_min": 0.75
+    }
+  ],
+  "calculs_par_seconde": 2,
+  "note_calculs": "Places d'établissements calculées par seconde de jeu au plus (le reste attend la seconde suivante) : le calcul est étalé pour que le jeu ne saccade pas, les plus proches d'abord."
+}

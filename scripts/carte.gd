@@ -22,6 +22,7 @@ var etats: Dictionary = {}              # clé d'objet -> état sauvegardé (ép
 var retires: Dictionary = {}            # clé d'objet -> true (objet disparu pour de bon)
 var places: Array = []                  # objets posés par le joueur (feu, abri…)
 var camp: Node = null                   # système du campement (scripts/camp.gd), tenu par la partie
+var vivant: Node = null                 # le monde vivant : tribus voisines, villages, routes (scripts/monde_vivant.gd)
 var position_arrivee := Vector2(INF, INF)   # où apparaît la prochaine recrue (nomade rencontré)
 var _a_charger: Array = []
 var _a_effacer: Array = []              # [morceau, lot d'objets ou rangée de sol] à effacer
@@ -303,6 +304,9 @@ func _poser(e: Dictionary, o: Dictionary) -> void:
 		noeuds.append(rf)
 		return
 	if retires.has(o["cle"]):
+		return
+	# la place d'un bâtiment des voisins : la végétation n'y pousse pas (les bêtes passent)
+	if vivant != null and vivant.reserve(o["pos"]) and not def_carte(o["id"]).has("comportement"):
 		return
 	var obj := _creer(o["id"], o["cle"], o["pos"])
 	obj.biome = o.get("biome", "")
@@ -661,6 +665,13 @@ func libre(p: Vector2, r: float, ignore: Node = null) -> bool:
 			d.y *= 2.0
 			if d.length() < r + o.rayon_solide:
 				return false
+	if vivant != null:
+		for o in vivant.noeuds:
+			if is_instance_valid(o) and o != ignore and o.rayon_solide > 0.0:
+				var d: Vector2 = p - o.position
+				d.y *= 2.0
+				if d.length() < r + o.rayon_solide:
+					return false
 	return true
 
 
@@ -792,6 +803,8 @@ func _tous() -> Array:
 	for e in morceaux.values():
 		res.append_array(e["noeuds"])
 	res.append_array(places)
+	if vivant != null:
+		res.append_array(vivant.noeuds)
 	return res
 
 
@@ -1156,7 +1169,8 @@ func vers_dict() -> Dictionary:
 	var pts := []
 	for pt in ponts:
 		pts.append([pt[0].x, pt[0].y, pt[1].x, pt[1].y])
-	return {"etats": etats, "retires": retires.keys(), "places": p, "ponts": pts, "traces": traces.vers_liste()}
+	return {"etats": etats, "retires": retires.keys(), "places": p, "ponts": pts, "traces": traces.vers_liste(),
+		"vivant": vivant.vers_dict() if vivant != null else {}}
 
 
 func depuis_dict(d: Dictionary) -> void:
@@ -1169,6 +1183,8 @@ func depuis_dict(d: Dictionary) -> void:
 	for pt in d.get("ponts", []):
 		poser_pont(Vector2(pt[0], pt[1]), Vector2(pt[2], pt[3]))
 	traces.depuis_liste(d.get("traces", []))
+	if vivant != null:
+		vivant.depuis_dict(d.get("vivant", {}))
 
 
 ## Tout ce qui marche (membres de la tribu, nomades, bêtes au sol) s'enfonce jusqu'aux genoux

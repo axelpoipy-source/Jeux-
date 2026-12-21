@@ -51,6 +51,7 @@ var inventaire: Dictionary = {}     # data/inventaire.json : sac à dos, emplace
 var outils_en_main: Dictionary = {} # data/outils_en_main.json : outil dessiné dans la main pendant les gestes
 var camp: Dictionary = {}           # data/camp.json : campement (tâches, logement, réserves)
 var reglages: Dictionary = {}       # data/reglages.json : panneau Réglages et options (curseurs de volume)
+var monde_vivant: Dictionary = {}   # data/monde_vivant.json : tribus, villages et routes qui grandissent avec le joueur
 var carte: Dictionary = {}          # data/carte/generation.json : carte vue de dessus (terrains, biomes, peuplement)
 var effets: Dictionary = {}        # data/effets.json : effets visuels des actions (particules)
 var flammes: Dictionary = {}       # data/flammes.json : flammes animées de ce qui brûle, arbre en feu
@@ -86,6 +87,7 @@ func charger() -> void:
 			objets[o["id"]] = o
 		if d.has("personnage"):
 			personnage = d["personnage"]
+	_resoudre_heritages()
 
 	recettes.clear()
 	for d in _lire_dossier("recettes"):
@@ -143,6 +145,7 @@ func charger() -> void:
 	inventaire = _lire(RACINE + "inventaire.json")
 	outils_en_main = _lire(RACINE + "outils_en_main.json")
 	carte = _lire(RACINE + "carte/generation.json")
+	monde_vivant = _lire(RACINE + "monde_vivant.json")
 	camp = _lire(RACINE + "camp.json")
 	reglages = _lire(RACINE + "reglages.json")
 	alimentation = _lire(RACINE + "alimentation.json")
@@ -173,6 +176,42 @@ func besoin(id: String) -> Dictionary:
 ## Bibliothèque : une règle de peuplement peut demander une catégorie (« categorie »: "rocher")
 ## au lieu d'un objet. Elle est remplacée ici par toutes les variantes de cette catégorie qui
 ## conviennent à au moins un biome de la règle, le poids étant partagé entre elles.
+## Objets déclarés « comme » un autre (data/objets/monde_vivant.json : la hutte d'une tribu voisine
+## est une hutte du camp sans ses tâches) : la déclaration de base est copiée, puis complétée par la
+## déclaration propre ; « sans » retire des clés, « prendre » copie une clé d'un autre objet (les
+## échanges des marchands), « feuilles » remplace un morceau du chemin des feuilles du sprite (autre
+## vêtement), « sans_animations » retire des animations que la nouvelle feuille n'a pas. Un objet ne peut hériter que d'un objet qui n'hérite pas lui-même.
+func _resoudre_heritages() -> void:
+	for id in objets.keys():
+		var o: Dictionary = objets[id]
+		if not o.has("comme"):
+			continue
+		if not objets.has(o["comme"]) or objets[o["comme"]].has("comme"):
+			erreurs.append("objet %s : « comme » %s introuvable" % [id, o["comme"]])
+			continue
+		var d: Dictionary = objets[o["comme"]].duplicate(true)
+		for k in o:
+			if not (k in ["comme", "sans", "prendre", "feuilles", "sans_animations"]):
+				d[k] = o[k].duplicate(true) if (o[k] is Dictionary or o[k] is Array) else o[k]
+		for k in o.get("sans", []):
+			d.erase(k)
+		for k in o.get("prendre", {}):
+			var src: String = o["prendre"][k]
+			if objets.has(src) and objets[src].has(k):
+				d[k] = objets[src][k].duplicate(true)
+		if o.has("feuilles") and d.has("sprite"):
+			var texte := JSON.stringify(d["sprite"])
+			for r in o["feuilles"]:
+				texte = texte.replace(str(r[0]), str(r[1]))
+			d["sprite"] = JSON.parse_string(texte)
+		for a in o.get("sans_animations", []):
+			if d.has("sprite"):
+				d["sprite"].get("animations", {}).erase(a)
+		d["id"] = id
+		d["herite_de"] = o["comme"]
+		objets[id] = d
+
+
 func _resoudre_categories() -> void:
 	for r in peuplement + cadrage:
 		var liste := []
