@@ -245,6 +245,7 @@ func _process(_delta: float) -> bool:
 			var duree_maj := (Time.get_ticks_usec() - tm1) / 1000.0
 			print("  une mise à jour du monde vivant : %.1f ms" % duree_maj)
 			verifier(mv._construits[_site["cle"]]["sig"] == sig, "l'établissement ne change pas sous les yeux du joueur")
+			verifier(mv.carte.atlas != null and mv.carte.atlas.marques.has("voisins:" + str(_site["cle"])), "le village découvert est marqué sur la carte du monde")
 			# routes et marchands
 			var tm2 := Time.get_ticks_usec()
 			mv.maj()
