@@ -738,6 +738,9 @@
   },
   "nappes_note": "Demande d'Axel (18/12) : aucune tuile de sol qui se répète des centaines de fois. Une nappe est une grande tache d'un autre sol dans un terrain (« sur ») : herbe grasse, prairie fleurie, terre nue, litière, mousse, aiguilles, herbe sèche, terre craquelée, galets, vase, lichen, éboulis, neige tassée, herbiers… Elle couvre les sommets du terrain où son bruit lent (frequence, en 1/unité) passe le seuil, avec les mêmes bords organiques que les terrains. Planches : outils/carte_tuiles.py (16 colonnes de masques x k*k lignes de variantes, k quelconque).",
   "nappes": [
+    {"id": "argile_grotte", "sur": "sol_grotte", "tuiles": "tiles/carte/grotte/nappes/argile.png", "frequence": 0.0042, "seuil": 0.34},
+    {"id": "calcite_grotte", "sur": "sol_grotte", "tuiles": "tiles/carte/grotte/nappes/calcite.png", "frequence": 0.0048, "seuil": 0.44},
+    {"id": "gravats_grotte", "sur": "sol_grotte", "tuiles": "tiles/carte/grotte/nappes/gravats.png", "frequence": 0.0062, "seuil": 0.4},
     {
       "id": "herbe_grasse_herbe",
       "sur": "herbe",
@@ -889,9 +892,9 @@
     },
     "foret": {
       "planches": [
-        "tiles/carte/details/pl_foret.png"
+        "tiles/carte/details/pl_foret.png", "tiles/carte/details/feuilles.png"
       ],
-      "densite": 0.22
+      "densite": 0.34
     },
     "steppe": {
       "planches": [
@@ -1016,6 +1019,17 @@
       "vitesse": 0.6,
       "variantes": "wang",
       "part_wang": 0.5
+    },
+    {
+      "id": "sol_grotte",
+      "tuiles": "tiles/carte/grotte/sol.png",
+      "vitesse": 0.95
+    },
+    {
+      "id": "roche_grotte",
+      "note": "Roche pleine autour des galeries (data/carte/grottes.json) ; parois : ce qui pend sous son bord bas, 0, 1 et 2 cases plus bas.",
+      "tuiles": "tiles/carte/grotte/roche.png",
+      "parois": ["tiles/carte/grotte/paroi_0.png", "tiles/carte/grotte/paroi_1.png", "tiles/carte/grotte/paroi_2.png"]
     }
   ],
   "bruits": {
@@ -1080,7 +1094,7 @@
       {"objet": "galets_3", "nombre": 1, "distance_px": [60, 180]},
       {"objet": "branches_sol", "nombre": 3, "distance_px": [40, 150]},
       {"objet": "souche_amadouvier", "nombre": 1, "distance_px": [60, 170], "ecart_px": 16},
-      {"objet": "feuilles_mortes", "nombre": 2, "distance_px": [40, 150]}
+      {"objet": "feuilles_mortes", "nombre": 4, "distance_px": [40, 150]}
     ]
   },
   "biomes": [
@@ -1236,6 +1250,7 @@
       "craie_mine": 0.35,
       "flanc_mine": 0.4,
       "termitiere": 0.3,
+      "concretion": 0.2,
       "habitat": 0.3,
       "grotte": 0.4,
       "flanc_cuivre": 0.4,
@@ -1246,6 +1261,22 @@
     "ecart_grands": {
       "largeur_min": 60,
       "facteur": 0.55
+    }
+  },
+  "feuilles_au_pied": {
+    "note": "Demande d'Axel (21/12) : « rajoute des feuilles par terre ». Une part (chance) des arbres feuillus ont à leur pied, devant ou sur le côté du tronc (cote_px, devant_px : écarts au tronc), un tas de feuilles de leur propre essence à ramasser ; les résineux et les palmiers n'en font pas. par_espece : espèce de l'arbre -> objet posé. ecart_px : distance libre autour du tas. Tirage à part : le reste du monde de la graine ne change pas.",
+    "chance": 0.65,
+    "cote_px": [10, 28],
+    "devant_px": [2, 16],
+    "ecart_px": 16,
+    "par_espece": {
+      "chene": "feuilles_chene", "chataignier": "feuilles_chene", "noyer": "feuilles_chene", "figuier": "feuilles_chene",
+      "hetre": "feuilles_hetre", "frene": "feuilles_hetre", "aulne_glutineux": "feuilles_hetre", "noisetier": "feuilles_hetre",
+      "bouleau": "feuilles_bouleau", "peuplier": "feuilles_bouleau", "pommier": "feuilles_bouleau",
+      "saule": "feuilles_saule", "saule_tetard": "feuilles_saule",
+      "merisier": "feuilles_merisier", "poirier": "feuilles_merisier", "prunier": "feuilles_merisier", "sorbier": "feuilles_merisier",
+      "acacia": "feuilles_savane", "acacia_epineux": "feuilles_savane", "baobab": "feuilles_savane", "kigelia": "feuilles_savane",
+      "marula": "feuilles_savane", "jujubier": "feuilles_savane", "pistachier": "feuilles_savane"
     }
   },
   "reflets": {
@@ -1327,10 +1358,11 @@
       },
       {
         "id": "filon_cuivre",
-        "note": "Le pont vers le bronze : un seul filon riche de malachite par grand territoire, loin du départ (comme dans la vue de côté). Il paraît stérile tant que la poterie n'est pas maîtrisée (data/objets/minage.json).",
-        "territoire_morceaux": 16,
+        "note": "Le pont vers le bronze : un filon riche de malachite par territoire de 10 x 10 morceaux, dans un morceau de collines ou de montagne (chercher_biome, 21/12 : tiré au hasard, il tombait souvent hors des collines et la pierre verte restait introuvable), à 4 morceaux au moins du départ. Il paraît stérile tant que la poterie n'est pas maîtrisée (data/objets/minage.json).",
+        "territoire_morceaux": 10,
         "chance": 1.0,
-        "distance_depart_min_morceaux": 6,
+        "distance_depart_min_morceaux": 4,
+        "chercher_biome": true,
         "objets": [
           "flanc_cuivre"
         ],
@@ -1366,6 +1398,7 @@
         "territoire_morceaux": 10,
         "chance": 1.0,
         "distance_depart_min_morceaux": 4,
+        "chercher_biome": true,
         "objets": ["flanc_fer"],
         "biomes": ["collines", "montagne", "savane", "desert"],
         "degagement_px": 40
@@ -1376,6 +1409,7 @@
         "territoire_morceaux": 12,
         "chance": 0.8,
         "distance_depart_min_morceaux": 5,
+        "chercher_biome": true,
         "objets": ["flanc_argent"],
         "biomes": ["collines", "montagne", "foret"],
         "degagement_px": 40
@@ -1383,9 +1417,10 @@
       {
         "id": "filon_or",
         "note": "Or natif dans le quartz : rare, en montagne et collines, loin du départ. Il paraît stérile tant que le bronze n'est pas maîtrisé.",
-        "territoire_morceaux": 14,
+        "territoire_morceaux": 12,
         "chance": 0.8,
-        "distance_depart_min_morceaux": 6,
+        "distance_depart_min_morceaux": 5,
+        "chercher_biome": true,
         "objets": ["flanc_or"],
         "biomes": ["collines", "montagne"],
         "degagement_px": 40
@@ -1414,6 +1449,13 @@
     ]
   },
   "note_cadence_animations": "Chaque animation (bête qui broute, plante qui bouge) part d'une image au hasard et joue à une vitesse tirée dans cet intervalle, pour qu'une harde ne bouge pas d'un même geste.",
+  "fuite": {
+    "note": "Fuite des bêtes (Axel, 21/12 : elles restaient bloquées contre l'eau). La bête regarde vue_px devant elle ; si l'eau barre la route, elle prend le meilleur passage le long de la rive et garde cette direction cap_s secondes. constance_px : préférence pour la direction déjà prise (ou celle de la harde). ecart_menace_px : acculée, elle peut filer à côté de qui la poursuit, à cette distance au moins.",
+    "vue_px": 72,
+    "cap_s": 0.4,
+    "constance_px": 30,
+    "ecart_menace_px": 24
+  },
   "predateurs": {
     "note": "Prédateurs réactivés en douceur (Axel, 18/12). RARES : la graine élit un seul morceau par territoire de territoire_morceaux x territoire_morceaux morceaux, qui reçoit au plus un prédateur avec la probabilité « chance » (espèces par biome : règles de data/peuplement/), jamais à moins de distance_depart_min_px du départ. Le JOUR, un prédateur garde ses distances (il s'écarte à moins de distance_jour_px). La NUIT, il chasse qui passe à sa portée (detection_px x detection_nuit de l'objet), grogne avertissement_s secondes avant de charger, mord une fois (degats x facteur_degats) puis s'éloigne recul_apres_morsure_s secondes. Il ne s'approche jamais d'un repoussoir (feu, foyer de la tribu, palissade : rayon_px autour de l'objet posé) ; la torche équipée protège le meneur et ceux qui marchent à moins de torche.rayon_px de lui. Crier (action « effrayer ») le fait fuir recul_s secondes.",
     "actif": true,

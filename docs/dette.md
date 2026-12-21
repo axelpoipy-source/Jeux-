@@ -27,7 +27,7 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 | 2026-12-17 | Oiseaux | Les oiseaux sont du décor : pas de chasse à la fronde ; pas de vols migrateurs ; le héron n'est pas lié à la position exacte de l'eau. Le poisson n'a pas d'ombre sous l'eau. | Fronde et chasse aux oiseaux ; vols en V aux changements de saison. |
 | 2026-12-17 | Interface | Les messages importants (technologie éclairée, foudre) ne sont plus qu'un compteur sur la bulle : un joueur novice peut les manquer. | Fait en partie (20/12) : le guide de début de partie (la Main des Anciens) dit quoi faire et pointe les boutons ; reste à mettre en valeur la bulle au-delà du guide. |
 | 2026-12-17 | Prédateurs | On ne peut pas encore tuer un prédateur (il faudra la sagaie) ; pas d'animation d'attaque ni de flash quand l'homme est mordu ; les membres autonomes ne fuient pas d'eux-mêmes. | Sagaie, animation de morsure, réflexe de fuite vers le feu. |
-| 2026-12-17 | Grottes | On n'entre pas dans la grotte (pas d'intérieur) ; la peinture n'a pas encore d'effet de jeu au-delà de la fiche (moral, transmission du savoir). | Intérieur de grotte en vue de côté ; effet sur le moral de la tribu quand le besoin « bonheur » existera. |
+| 2026-12-17 | Grottes | La peinture n'a pas encore d'effet de jeu au-delà de la fiche (moral, transmission du savoir). | Effet sur le moral de la tribu quand le besoin « bonheur » existera. |
 | 2026-12-17 | Biomes | Le monde ne fait encore que 21 segments : avec neuf biomes, tous ne paraissent pas dans chaque partie. La toundra jouxte la prairie (pas encore de gradient de climat). Les transitions ont une petite marche dans les lointains. Mammouth et buffle aux sprites simples. | Monde sans fin en zones climatiques ; retouche des transitions et des grands animaux. |
 | 2026-12-17 | Vent | Le vent plie le sprite entier en cisaillement (pied fixe) : les feuilles ne frémissent pas une à une. Le sens du vent ne change qu'à chaque période de météo. | Feuillages animés à la nouvelle résolution ; girouette, fumée du feu couchée par le vent. |
 | 2026-12-17 | Poissons | Dessins provisoires (seront redessinés en 960×540) ; pas de saut hors de l'eau ; on pêche depuis la rive sans viser un poisson précis. | Sauts, bancs de sardines, pêche à la ligne. |
@@ -72,7 +72,7 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 - Sol (18/12) : la texture de chaque terrain se répète tous les 8 x 8 cases (128 unités), cassée par les nappes (bruit lent) et les détails (hachage) ; les nappes n'ont pas de tranche ni d'arête en 3/4, et les détails ne se posent que sur les cases entièrement couvertes par un terrain. Les nappes et détails ne changent pas avec les saisons (hors teinte du sol).
 - Météo de la carte : pluie, neige, brouillard et orage visibles (`scripts/meteo_carte.gd`), flaques sous la pluie forte (data/carte/generation.json « flaques ») qui sèchent en quelques minutes, pas dans la neige tombée, le sable et la boue (« traces_pas »). Le vent ne courbe pas les plantes : le décor est figé à la demande d'Axel (performances). Les flaques ne servent pas à boire et ne se forment pas dans le désert.
 - Eau (18/12) : pont de rondins jeté au plus court sur un grand fleuve (dessiné en code, sans sprite), radeau sur les lacs, pirogue sur les lacs et la mer, dès qu'on en a une au sac avec une pagaie (pas de mise à l'eau ni d'usure). Le héros et les membres de la tribu rament à genoux (ligne « ramer » des feuilles : outils/anim_pagaie.py pour le héros, outils/anim_pagaie_tribu.py pour la tribu PixelLab, corps repris de « boire ») ; chaque membre a sa propre embarcation sous lui. Les nomades errants n'ont pas l'occasion de ramer. La pagaie n'est exigée que sur la carte, pas dans l'ancienne vue de côté. Rameur vu de profil, même en allant vers le haut ou le bas. Les bêtes ne prennent pas les ponts. Le départ peut tomber sur une terre bordée de fleuves (on ne vérifie pas qu'elle est assez grande).
-- Poissons : silhouettes de profil vues à travers l'eau (pas de feuille vue de dessus) ; ils nagent sans fuir vraiment. Grottes : une butte rocheuse percée d'une bouche, trois dispositions, sans intérieur.
+- Poissons : silhouettes de profil vues à travers l'eau (pas de feuille vue de dessus) ; ils nagent sans fuir vraiment. Grottes : une butte rocheuse percée d'une bouche, trois dispositions (l'intérieur : voir « Intérieur des grottes »).
 - Minage sur la carte (18/12) : les rochers du décor se cassent avec le modèle de data/carte/generation.json « rochers_minables » ; leur image ne montre pas les veines (pas de lignes de minerai). Le geste au percuteur reprend la ligne « tailler » (accroupi), les pics sont la pioche PixelLab recolorée (outils/anim_minage.py) : la forme de la tête reste celle d'une pioche.
 - Carcasses : trois espèces seulement, dessinées en code, sans charognards ni décomposition.
 - Patauger : seules les petites rivières à gué enfoncent jusqu'aux genoux ; pas d'éclaboussures à la course.
@@ -128,7 +128,6 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 - Un seul savoir d'Antiquité pour l'instant (le bronze) : roue, écriture, irrigation, fer restent à faire. L'onglet Antiquité de l'arbre est donc presque vide.
 - Palette de l'Antiquité : famille bronze, patine, lin, guède et garance ajoutée à celle de la préhistoire ; seuls les assets qu'elle liste peuvent l'employer. Le décor de la carte reste dans la palette préhistorique.
 - L'habillage par âge remplace les images de l'interface une à une (« interface.textures ») : les icônes de boutons (sac, arbre, livre…) restent celles de la préhistoire.
-
 
 ## Effets visuels des actions (18/12)
 - Un seul système (`scripts/effets.gd`, `data/effets.json`) : petites particules d'un pixel d'art, volontairement discrètes (demande d'Axel : « c'est du détail »).
@@ -208,9 +207,11 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 - La fenêtre de défaite n'a pas de croix (on n'en sort qu'en choisissant comment repartir).
 | 2026-12-20 | Atelier (aspects sur la peau) | 83 ressources sans dessin dédié (fruits, baies, grains, légumineuses, légumes, plats, vêtements, pot, pirogue, cuivre…) prennent sur la peau une version agrandie et retravaillée de leur icône (outils/atelier_icones.py : lissage, volume, grain, trame, contour, ombre). Plus détaillé que l'icône brute de 20 px d'avant, mais moins fin que les dessins faits main d'outils/atelier_art.py. | Dessins dédiés pour les plus fréquents (baies et fruits par espèce, grains en épis, pot, vêtements). |
 | 2026-12-20 | Atelier (fabriquer en lot) | Les cases de choix à droite de la peau en montrent 4 au plus. Un lot se fait d'un coup (la fenêtre de l'atelier met le jeu en pause) ; une recette qui pose un objet dans le monde (feu, abri, pont) reste à l'unité. | Faire défiler les choix s'il y en a plus de 4. |
-| 2026-12-20 | Guide | Le guide s'arrête après la maîtrise du feu ; la suite repose sur la bulle « À chercher ». Ses textes sont en français seulement. La flèche vise l'objet le plus proche à vol d'oiseau, sans chercher de chemin (un objet de l'autre côté d'une rivière peut être montré). | Étendre les étapes dans data/tutoriel.json (poterie, cuivre) si les joueurs se perdent ; chemin à pied si la flèche trompe. |
+| 2026-12-20 | Guide | (21/12 : le guide va maintenant jusqu'au premier bronze.) Ses textes sont en français seulement. La flèche vise l'objet le plus proche à vol d'oiseau, sans chercher de chemin (un objet de l'autre côté d'une rivière peut être montré). | Étendre les étapes dans data/tutoriel.json (poterie, cuivre) si les joueurs se perdent ; chemin à pied si la flèche trompe. |
 | 2026-12-20 | Arbre (un seul parent par savoir) | Quelques parents sautent une époque faute de savoir plus proche qui ait du sens : alphabet et monnaie descendent de l'écriture et du commerce de l'étain sans passer par le fer ; la charrue lourde descend du fer sans passer par l'Antiquité classique. L'éclairement par les événements retient le joueur en pratique. | Revoir si le joueur automatique montre des sauts gênants. |
 | 2026-12-21 | Âges des sauvegardes | Une sauvegarde d'avant le 20/12 n'enregistre pas la durée d'une année : on la reconnaît à son fondateur qui paraîtrait plus jeune que l'âge de départ, et on la recale sur 96 s par an. Si le fondateur est mort et que le premier membre est un enfant né en jeu, une partie récente pourrait être recalée à tort (enfants vieillis). | Rien tant que la durée d'une année ne change plus ; les nouvelles sauvegardes enregistrent leur durée. |
+| 2026-12-21 | Points de savoir | Le bloc `apprentissage` des savoirs garde `cout` et `temps_chercheur`, qui ne servent plus, et `objectifs`, qui ne bloque plus rien (premiers essais pour le guide et le joueur automatique). L'état « en_apprentissage » reste reconnu dans les recettes (`requiert.etats`) et les vieilles sauvegardes. Le barème des points (1 par première fois, 2 pour un filon, une grotte, un premier feu, un nouveau venu) est un premier réglage. | Élaguer `cout`/`temps_chercheur` des données ; renommer `objectifs` en `premiers_essais` ; régler le barème avec le joueur automatique. L’étain des torrents n’est pas trouvé en 2 h par le joueur automatique : guider vers les torrents de montagne si les joueurs s’y perdent aussi. |
+| 2026-12-21 | test_seeds | Le test des graines porte sur l'ancien monde latéral, plus joué : 60 graines par défaut au lieu de 300, déterminisme vérifié sur les 20 premières (9 min 20 → environ 2 min). | Le retirer avec l'ancien moteur. |
 
 ## Carte du monde (21/12)
 
@@ -226,3 +227,44 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 - Une route est une courbe douce tirée de la graine entre deux établissements ; elle ne cherche pas de chemin : une route qui croiserait un lac, la mer ou un grand fleuve n'est pas tracée (les petites rivières se passent à gué). Elle peut passer sous un arbre.
 - Les convois de marchands ne sont pas sauvegardés : leur place sur la route se recalcule depuis l'heure du jeu quand ils réapparaissent hors de vue.
 - La carte qui se dévoile (autre fil) ne montre pas encore les établissements ni les routes.
+
+## Jouer à plusieurs (21/12, étape 1)
+
+- La mise en relation passe par le service public PeerJS (gratuit, partagé, sans garantie) et par des serveurs STUN publics. Pour un jeu vendu, il faudra un service à nous. Sans relais (TURN), deux joueurs sur des réseaux fermés peuvent ne pas réussir à se relier.
+- « Chercher autour » reconnaît le même wifi à l'adresse publique (IPv4) commune. Avec le partage de connexion d'un téléphone ou un réseau sans IPv4, la partie peut ne pas apparaître ; chez certains opérateurs, des inconnus partagent la même adresse (d'où l'accord de l'hôte). Trois parties visibles au plus par wifi.
+- L'invité ne fait que marcher et explorer. Ses besoins sont figés et il ne peut pas être blessé.
+- Les bêtes, les habitants des villages voisins et la météo locale sont simulés à part chez chacun : deux joueurs peuvent voir un lapin à deux endroits différents. Les constructions, les objets disparus ou épuisés et la tribu viennent de l'hôte, avec deux secondes de retard au plus.
+- L'outil tenu en main par un autre joueur ou un villageois n'est pas dessiné chez l'invité.
+- Un nouvel invité ajoute un membre à la tribu de l'hôte, qui y reste après son départ.
+- Dans un navigateur, un onglet caché ralentit ou s'arrête : la partie s'arrête pour tous si l'hôte change d'application.
+
+## Intérieur des grottes (21/12)
+
+- Les galeries vivent dans la même grille que le monde, très loin au sud (`rang_morceau` 1300, une grotte tous les 8 morceaux, dans l'ordre des visites). Marcher jusque-là par la surface demanderait plus de deux heures en ligne droite ; rien ne l'empêche, on tomberait sur de la roche.
+- La lumière (torche, sortie, puits de jour) traverse la roche : pas d'ombres portées, pour rester fluide sur téléphone. L'ours d'une tanière suit les mêmes règles de jour et de nuit que dehors.
+- La torche ne s'use pas. Aucun son propre aux grottes (gouttes, écho) : tout nouveau son attend l'accord d'Axel ; le vent, les oiseaux et les grillons s'y taisent.
+- Avec un feu de tribu, le personnage dirigé entre seul ; sans camp, ceux qui le suivent de près entrent avec lui.
+- Le joueur automatique entre, déclenche la découverte et ressort aussitôt : l'équilibrage ne mesure pas ce qu'on ramasse dans les galeries (silex, ocre, os, parfois du cuivre).
+- Dessins faits par script (`outils/assets_grotte.py`), le crédit PixelLab étant épuisé : à redessiner avec lui quand il reviendra, mêmes fichiers, mêmes cadres.
+
+## Feuilles au sol (21/12)
+
+- Les tas de feuilles (`generation.json` « feuilles_au_pied ») sont les mêmes en toute saison : il n'y en a pas davantage en automne, et l'hiver ne les recouvre pas de neige.
+- Un arbre abattu laisse son tas de feuilles, qui continue de se regarnir après cueillette.
+
+## Fuite des bêtes au bord de l'eau (21/12)
+
+- Les bêtes terrestres ne nagent pas : acculées, elles longent la rive ou filent à côté du poursuivant. Un cerf réel traverserait une rivière à la nage (il faudrait une animation de nage).
+- La bête ne regarde que `fuite.vue_px` devant elle (`generation.json`), ce n'est pas un vrai calcul de chemin : dans une crique très profonde, elle peut faire quelques allers-retours avant de trouver la sortie.
+## Chasse selon la taille (21/12)
+
+- Les blessures d'une bête sont oubliées si l'on s'en éloigne assez pour que son morceau de carte se décharge, ou à la sauvegarde.
+- Le butin d'un mammouth (30 viandes) reste loin de sa vraie proportion avec un lapin : à l'échelle, ce serait des milliers. Tout arrive d'un coup dans le sac, sans carcasse à dépecer.
+- La charge d'une grosse bête n'a pas d'animation : le chasseur est blessé, la bête s'enfuit.
+- La vue de côté (plus jouée) garde l'ancienne règle : une arme quelconque suffit.
+
+## Création du personnage (21/12)
+- Les teintes du joueur (`data/apparence.json`) sont posées par un shader qui remplace les couleurs du dessin ; les cheveux sont repérés par `outils/pixellab/cles_apparence.py` (à relancer après toute régénération des feuilles `heros_pl*`, `tribu_pl_homme*`, `tribu_pl_femme*`). Sur quelques images accroupies de côté, un peu de cuir près des cheveux prend leur teinte.
+- Seuls le meneur du départ et sa sauvegarde ont une apparence choisie : les recrues gardent leurs dessins, et les enfants n'héritent pas encore des teintes de leurs parents.
+- Le héros en cape de fourrure n'a pas de marche de profil (ligne vide dans la feuille PixelLab) : elle reprend les images de la course (`data/population.json`, à refaire après `integrer_tenues.py`).
+- À la toute première partie, l'écran de création n'a pas de croix rouge : il n'y a encore rien derrière. Ouvert depuis une partie ou une défaite, il en a une.

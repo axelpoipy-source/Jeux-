@@ -87,7 +87,7 @@ func _jouer() -> void:
 		h.placer(float(lac["rive_g"]) - 40.0)
 		await marcher(float(lac["rive_d"]) + 40.0, 12.0)
 		verifier(h.position.x <= float(lac["rive_g"]), "sans embarcation, on s'arrête au bord du lac (x=%d, rive %d)" % [h.position.x, lac["rive_g"]])
-		verifier(T.etat("radeau") != "cachee", "buter sur le lac éclaire le radeau")
+		verifier(T.idee("radeau"), "buter sur le lac éclaire le radeau")
 		E.ajouter({"radeau": 1})
 		var milieu := (float(lac["rive_g"]) + float(lac["rive_d"])) / 2.0
 		await marcher(milieu, 20.0)
@@ -105,7 +105,7 @@ func _jouer() -> void:
 		h.placer(float(riv["rive_g"]) - 30.0)
 		await marcher(float(riv["rive_d"]) + 30.0, 12.0)
 		verifier(h.position.x <= float(riv["rive_g"]), "sans pont, la rivière profonde arrête la marche")
-		verifier(T.etat("pont_rondins") != "cachee", "buter sur la rivière éclaire le pont de rondins")
+		verifier(T.idee("pont_rondins"), "buter sur la rivière éclaire le pont de rondins")
 		T.etats["pont_rondins"]["etat"] = "en_apprentissage"
 		T.etats["pont_rondins"]["progression"] = {"construire_pont": 0}
 		E.ajouter({"bois": 8})
@@ -118,7 +118,7 @@ func _jouer() -> void:
 			await process_frame
 		p.hud.fermer_panneau()   # la fiche de savoir du pont s'est ouverte (et a mis le jeu en pause)
 		verifier(m.ponts.has(riv["id"]), "le pont est posé")
-		verifier(int(T.etats["pont_rondins"]["progression"].get("construire_pont", 0)) >= 1 or T.etat("pont_rondins") == "maitrisee", "l'objectif du pont avance")
+		verifier(E.evenements_vus.has("pont_construit"), "le pont posé est signalé")
 		var mil := (float(riv["rive_g"]) + float(riv["rive_d"])) / 2.0
 		await marcher(mil, 10.0)
 		verifier(h.position.y < float(riv["surface"]), "sur le pont, on marche au-dessus de l'eau")
@@ -143,7 +143,7 @@ func _jouer() -> void:
 	E.ajouter({"radeau": 1})
 	await marcher(float(mer["rive_g"]) + 200.0, 10.0)
 	verifier(h.position.x <= float(mer["rive_g"]), "le radeau ne tient pas la mer")
-	verifier(T.etat("pirogue") != "cachee", "buter sur la mer éclaire la pirogue")
+	verifier(T.idee("pirogue"), "buter sur la mer éclaire la pirogue")
 	E.ajouter({"pirogue": 1})
 	await marcher(float(mer["x1"]) + 400.0, 120.0)
 	verifier(m.embarcation_a(float(mer["x1"]) - 100.0) == "pirogue", "en mer, on navigue en pirogue")

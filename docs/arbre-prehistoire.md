@@ -4,6 +4,7 @@ Les 16 technologies de la préhistoire et le pont vers l'Antiquité (voir CLAUDE
 
 ## Règles communes
 
+- **Depuis le 21/12 (décision d'Axel) : points de savoir.** Les règles ci-dessous (coût, temps du chercheur, objectifs qui bloquent) sont remplacées : un savoir dont le parent est maîtrisé apparaît comme un « ? » et s'achète avec des points de savoir gagnés en découvrant ; il est maîtrisé tout de suite. Coûts, durées et objectifs des tableaux restent comme plan d'origine (les objectifs deviennent des premiers essais proposés). Voir `docs/gdd.md`, « Arbre de technologie masqué ».
 - **Cachée** : invisible, même son nom. **Éclairée** : un déclencheur concret du monde la révèle (silhouette et nom dans l'arbre). **En apprentissage** : le joueur paie le coût et un membre de la tribu s'y consacre ; les objectifs concrets s'affichent. **Maîtrisée** : tous les objectifs remplis ; la fiche de savoir s'ouvre et les effets s'appliquent.
 - Une technologie ne peut passer en apprentissage que si son prérequis est maîtrisé. Elle peut être éclairée avant.
 - Depuis le 20/12 (demande d'Axel) : un seul prérequis par technologie, son parent dans l'arbre, et plus de quota d'époque. Les données (`data/technologies/*.json`) font foi pour les parents ; les tableaux ci-dessous gardent le plan d'origine (voir `docs/gdd.md`, « Chronologie réelle »).

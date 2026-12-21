@@ -21,6 +21,8 @@ func _init(g: int) -> void:
 	conf = Donnees.carte
 	case_u = float(conf.get("taille_case", 16))
 	n_morceau = int(conf.get("morceau_cases", 24))
+	if not Donnees.grottes.is_empty():
+		_j_sous_terre = (int(Donnees.grottes.get("rang_morceau", 1300)) - 4) * n_morceau
 	terrains = conf.get("terrains", [])
 	for k in terrains.size():
 		index_terrain[terrains[k]["id"]] = k
@@ -35,6 +37,100 @@ func _init(g: int) -> void:
 		n.fractal_type = FastNoiseLite.FRACTAL_FBM
 		n.fractal_octaves = int(b[nom].get("octaves", 2))
 		_bruits[nom] = n
+
+
+# ------------------------------------------------------------------ intérieur des grottes
+## Grottes ouvertes par la tribu, dans l'ordre de la première visite (gardé dans la sauvegarde) :
+## [{"cle", "x", "y", "biome"}]. Leur rang donne leur place sous terre (data/carte/grottes.json).
+var grottes: Array = []
+var _galeries: Dictionary = {}       # rang -> GenerateurGrotte
+var _j_sous_terre := 1 << 30         # première rangée de cases du sous-sol
+
+
+## Rang de la grotte ouverte par cette entrée (elle s'ajoute à la liste à la première visite).
+func ouvrir_grotte(cle: String, p: Vector2, biome: String) -> int:
+	for k in grottes.size():
+		if grottes[k]["cle"] == cle:
+			return k
+	grottes.append({"cle": cle, "x": p.x, "y": p.y, "biome": biome})
+	return grottes.size() - 1
+
+
+func galerie(rang: int) -> GenerateurGrotte:
+	if rang < 0 or rang >= grottes.size():
+		return null
+	if not _galeries.has(rang):
+		var g: Dictionary = grottes[rang]
+		var cg: Dictionary = Donnees.grottes
+		_galeries[rang] = GenerateurGrotte.new(graine, str(g["cle"]),
+			Vector2i(rang * int(cg.get("pas_morceaux", 8)), int(cg.get("rang_morceau", 1300))), str(g["biome"]), case_u, n_morceau)
+	return _galeries[rang]
+
+
+func sous_terre(p: Vector2) -> bool:
+	return p.y >= _j_sous_terre * case_u
+
+
+## Rang de la grotte dont le réseau est autour de la case de colonne i (sous terre), sinon -1.
+func rang_grotte(p: Vector2) -> int:
+	return _rang_colonne(roundi(p.x / case_u)) if sous_terre(p) else -1
+
+
+func _rang_colonne(i: int) -> int:
+	var pas := int(Donnees.grottes.get("pas_morceaux", 8))
+	var t: Array = Donnees.grottes.get("taille_morceaux", [4, 3])
+	var marge := (pas - int(t[0])) * n_morceau / 2       # la roche entre deux grottes va à la plus proche
+	return clampi(floori(float(i + marge) / (pas * n_morceau)), 0, maxi(0, grottes.size() - 1)) if not grottes.is_empty() else -1
+
+
+## Ce qu'est le sommet (i, j) du sous-sol : GenerateurGrotte.SOL, ROCHE ou EAU.
+func creux(i: int, j: int) -> int:
+	var g := galerie(_rang_colonne(i))
+	return g.a(i - g.origine.x, j - g.origine.y) if g != null else GenerateurGrotte.ROCHE
+
+
+func _sommet_sous_terre(i: int, j: int) -> Array:
+	var cg: Dictionary = Donnees.grottes
+	var b: String = cg.get("biome", "grotte")
+	match creux(i, j):
+		GenerateurGrotte.SOL:
+			return [index_terrain[cg.get("terrain_sol", "sol_grotte")], b, ""]
+		GenerateurGrotte.EAU:
+			return [index_terrain[cg.get("terrain_eau", "eau")], b, "douce"]
+	return [index_terrain[cg.get("terrain_roche", "roche_grotte")], b, ""]
+
+
+func _morceau_sous_terre(cx: int, cy: int) -> Dictionary:
+	var n := n_morceau
+	var i0 := cx * n - 1
+	var j0 := cy * n - 1
+	var cote := n + 3
+	var ter := PackedByteArray()
+	ter.resize(cote * cote)
+	var eau := PackedByteArray()
+	eau.resize(cote * cote)
+	var rive := PackedByteArray()
+	rive.resize(cote * cote)
+	var biomes: Array = []
+	biomes.resize(cote * cote)
+	var res: Array = []
+	var pe := int(Donnees.grottes.get("reflets_par_cases", 8))
+	for dj in cote:
+		for di in cote:
+			var s := _sommet_sous_terre(i0 + di, j0 + dj)
+			var k := dj * cote + di
+			ter[k] = s[0]
+			biomes[k] = s[1]
+			eau[k] = CODES_EAU[s[2]]
+			if eau[k] != 0 and di >= 1 and dj >= 1 and di <= n and dj <= n and posmod(hash([graine, "reflet", i0 + di, j0 + dj]), pe) == 0:
+				res.append({"id": "_reflet", "pos": Vector2(i0 + di, j0 + dj) * case_u, "cle": ""})
+	var g := galerie(_rang_colonne(cx * n + n / 2))
+	if g != null:
+		for o in g.objets:
+			if floori(o["pos"].x / (case_u * n)) == cx and floori(o["pos"].y / (case_u * n)) == cy:
+				res.append(o)
+	return {"cx": cx, "cy": cy, "i0": i0, "j0": j0, "cote": cote, "terrains": ter, "eau": eau,
+		"rive": rive, "biomes": biomes, "objets": res}
 
 
 func _b(nom: String, x: float, y: float) -> float:
@@ -65,6 +161,8 @@ func variante_sol(t: int, i: int, j: int, periodique: int) -> int:
 ## eau : "" (terre), "douce" (lac), "riviere" (petite rivière que l'on passe à gué), "fleuve"
 ## (grand fleuve, infranchissable à pied) ou "mer".
 func sommet_brut(i: int, j: int) -> Array:
+	if j >= _j_sous_terre:
+		return _sommet_sous_terre(i, j)
 	var x := i * case_u
 	var y := j * case_u
 	var bconf: Dictionary = conf["bruits"]
@@ -126,6 +224,8 @@ func biome_def(id: String) -> Dictionary:
 ## berges, et la liste des objets à poser. Le résultat ne dépend que de la graine et de (cx, cy).
 func morceau(cx: int, cy: int) -> Dictionary:
 	var n := n_morceau
+	if cy * n >= _j_sous_terre:
+		return _morceau_sous_terre(cx, cy)
 	var i0 := cx * n - 1
 	var j0 := cy * n - 1
 	var cote := n + 3          # sommets de i0 à i0 + n + 2
@@ -391,6 +491,7 @@ func _peupler(cx: int, cy: int, i0: int, j0: int, cote: int, ter: PackedByteArra
 						res.append({"id": id, "pos": pos, "cle": "%d:%d:%d" % [cx, cy, res.size()]})
 						break
 	_betes_posees.clear()
+	_feuilles_au_pied(cx, cy, i0, j0, cote, eau, res)
 	for g in conf.get("rencontres", {}).get("groupes", []):
 		_placer_rencontre(g, cx, cy, i0, j0, cote, eau, biomes, res)
 	_peupler_eaux(cx, cy, i0, j0, cote, eau, biomes, rng, res)
@@ -403,6 +504,46 @@ func _peupler(cx: int, cy: int, i0: int, j0: int, cote: int, ter: PackedByteArra
 				res.append({"id": "_reflet", "pos": Vector2((i0 + 1 + di) * case_u + rng.randf_range(0, case_u),
 					(j0 + 1 + dj) * case_u + rng.randf_range(0, case_u)), "cle": ""})
 	return res
+
+
+## Tas de feuilles au pied des arbres feuillus (generation.json « feuilles_au_pied ») : chacun de
+## l'essence de son arbre. Hasard et clés à part, pour ne rien déplacer d'autre dans le monde.
+func _feuilles_au_pied(cx: int, cy: int, i0: int, j0: int, cote: int, eau: PackedByteArray, res: Array) -> void:
+	var f: Dictionary = conf.get("feuilles_au_pied", {})
+	var par_espece: Dictionary = f.get("par_espece", {})
+	if par_espece.is_empty():
+		return
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash([graine, "feuilles_au_pied", cx, cy])
+	var lat: Array = f.get("cote_px", [10, 28])
+	var dev: Array = f.get("devant_px", [2, 16])
+	var ecart := float(f.get("ecart_px", 16))
+	var tas: Array = []
+	for r in res:
+		var id: String = par_espece.get(Donnees.objets.get(r["id"], {}).get("espece", ""), "")
+		if id == "" or rng.randf() > float(f.get("chance", 0.4)):
+			continue
+		for _essai in 4:
+			var signe := -1.0 if rng.randf() < 0.5 else 1.0
+			var pos: Vector2 = r["pos"] + Vector2(signe * rng.randf_range(float(lat[0]), float(lat[1])),
+				rng.randf_range(float(dev[0]), float(dev[1])))
+			var di := int(floor(pos.x / case_u)) - i0
+			var dj := int(floor(pos.y / case_u)) - j0
+			# dans le morceau, les quatre sommets de la case au sec
+			if di < 1 or dj < 1 or di > n_morceau or dj > n_morceau:
+				continue
+			var k := dj * cote + di
+			if eau[k] != 0 or eau[k + 1] != 0 or eau[k + cote] != 0 or eau[k + cote + 1] != 0:
+				continue
+			var libre := true
+			for q in res + tas:
+				if q["pos"].distance_to(pos) < ecart and q != r:
+					libre = false
+					break
+			if libre:
+				tas.append({"id": id, "pos": pos, "cle": "%d:%d:f%d" % [cx, cy, tas.size()]})
+				break
+	res.append_array(tas)
 
 
 # ------------------------------------------------------------------ faune
@@ -510,6 +651,8 @@ func morceau_elu(g: Dictionary, cx: int, cy: int) -> bool:
 	var ty := floori(float(cy) / n_t)
 	if g.has("sur_riviere"):
 		return _morceau_de_riviere(g, tx, ty) == Vector2i(cx, cy)
+	if g.get("chercher_biome", false):
+		return _morceau_de_biome(g, tx, ty) == Vector2i(cx, cy)
 	var choisi := posmod(hash([graine, g["id"], tx, ty]), n_t * n_t)
 	if choisi != posmod(cx, n_t) + n_t * posmod(cy, n_t):
 		return false
@@ -522,6 +665,56 @@ func morceau_elu(g: Dictionary, cx: int, cy: int) -> bool:
 
 
 var _rivieres_elues: Dictionary = {}   # [groupe, territoire] -> morceau élu (ou NUL)
+var _biomes_elus: Dictionary = {}      # [groupe, territoire] -> morceau élu (ou NUL)
+
+
+## Morceau élu pour une rencontre « chercher_biome » (filons des passages d'âge, 21/12 : un filon
+## tiré au hasard tombait souvent hors des collines et n'était pas posé, la pierre verte restait
+## introuvable) : le premier morceau, dans un ordre tiré de la graine, assez loin du départ et dont
+## une bonne part de la terre est d'un biome permis. NUL si le territoire n'en a pas (ou si « chance »
+## l'écarte). Gardé : on ne sonde qu'une fois par territoire.
+func _morceau_de_biome(g: Dictionary, tx: int, ty: int) -> Vector2i:
+	var cle := [g["id"], tx, ty]
+	if _biomes_elus.has(cle):
+		return _biomes_elus[cle]
+	var elu := NUL
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash([graine, g["id"], "chance", tx, ty])
+	if rng.randf() < float(g.get("chance", 1.0)):
+		var n_t := maxi(1, int(g.get("territoire_morceaux", 8)))
+		var dmin := int(g.get("distance_depart_min_morceaux", 0))
+		var ordre: Array = []
+		for q in n_t * n_t:
+			ordre.append(q)
+		rng.seed = hash([graine, g["id"], "biomes", tx, ty])
+		for q in range(ordre.size() - 1, 0, -1):
+			var r := rng.randi_range(0, q)
+			var t = ordre[q]
+			ordre[q] = ordre[r]
+			ordre[r] = t
+		var permis: Array = g.get("biomes", [])
+		var n := n_morceau
+		for q in ordre:
+			var cx: int = tx * n_t + q % n_t
+			var cy: int = ty * n_t + q / n_t
+			if absi(cx) < dmin and absi(cy) < dmin:
+				continue
+			# sondage grossier : au moins un tiers de la terre du morceau dans un biome permis
+			var bons := 0
+			var total := 0
+			for dj in range(3, n - 10, 4):
+				for di in range(3, n - 3, 4):
+					var sb := sommet_brut(cx * n + di, cy * n + dj)
+					if sb[2] != "":
+						continue
+					total += 1
+					if sb[1] in permis:
+						bons += 1
+			if total > 0 and bons * 3 >= total:
+				elu = Vector2i(cx, cy)
+				break
+	_biomes_elus[cle] = elu
+	return elu
 const NUL := Vector2i(1 << 30, 1 << 30)
 
 

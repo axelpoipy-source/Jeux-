@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cwmc4njnkuex6"
-path="res://.godot/imported/feuilles_mortes.png-5ceb1035c1adc37a84707468ba3e1799.ctex"
+uid="uid://co73g5b1m7mla"
+path="res://.godot/imported/stalagmite_grande_3.png-f8243dca212a6c28ab8a7ce306b82ceb.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/feuilles_mortes.png"
-dest_files=["res://.godot/imported/feuilles_mortes.png-5ceb1035c1adc37a84707468ba3e1799.ctex"]
+source_file="res://assets/sprites/grotte/stalagmite_grande_3.png"
+dest_files=["res://.godot/imported/stalagmite_grande_3.png-f8243dca212a6c28ab8a7ce306b82ceb.ctex"]
 
 [params]
 

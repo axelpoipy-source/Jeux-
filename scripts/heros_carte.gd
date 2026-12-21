@@ -30,6 +30,7 @@ var _reflexion := 0.0
 var _charge := 0                     # gestes faits depuis le dernier retour au camp
 var _boire_ici := false              # la marche en cours mène au bord de l'eau, pour boire
 var _icone_tache: Texture2D = null
+var _renfort := 0.0              # temps restant à suivre le meneur pour une grosse chasse
 var _tache_dessinee := ""
 var _suit := false                   # marche derrière le meneur (tribu sans feu)
 var _couche := false                 # allongé pour dormir (voir _coucher)
@@ -45,6 +46,9 @@ var _outil_main: Sprite2D = null     # l'outil tenu, dessiné dans la main penda
 var _outil_anim := ""                # animation de corps jouée avec l'outil en main
 var _outil_suivi: Array = []         # [x, y, angle] de la main, image par image
 var _outil_id := ""
+var distant := false                 # dirigé depuis un autre appareil (scripts/ensemble.gd)
+var couleur_joueur := ""             # couleur de palette de la plume du joueur qui le dirige
+var _reseau: Dictionary = {}         # dernière position reçue
 
 
 func configurer(k: Node, p: Node, id: int, pos: Vector2) -> void:
@@ -85,6 +89,8 @@ func mettre_a_jour_apparence() -> void:
 	_outil_anim = ""
 	var ancien := sprite
 	sprite = FabriqueSprites.creer(decl)
+	if not enfant:
+		sprite.material = Apparence.materiau(int(m["variante"]), m.get("apparence", {}))
 	if ancien:
 		sprite.flip_h = ancien.flip_h
 		ancien.queue_free()
@@ -319,6 +325,9 @@ func _process(delta: float) -> void:
 		_maj_icone_tache()
 	if carte and carte.effets and not _couche:
 		carte.effets.souffler(self, delta, _taille().x, _taille().y, sprite.flip_h)
+	if distant:
+		_suivre_reseau(delta)
+		return
 	if occupe():
 		_geste_restant -= delta
 		_effet_du_geste(delta)
@@ -336,6 +345,11 @@ func _process(delta: float) -> void:
 	if selectionne:
 		if _commandes(delta):
 			return
+	elif _renfort > 0.0 and partie and partie.humain:
+		# appelé pour une grosse chasse : il suit le meneur, même loin du camp
+		_renfort -= delta
+		_suivre_meneur(delta)
+		return
 	elif partie and partie.feu_tribu() == null and not _boire_ici and (is_nan(cible.x) or _suit) \
 			and (tache() == "libre" or not peut_travailler()):
 		# sans feu de tribu, on marche en file derrière le meneur ; les besoins passent avant
@@ -541,6 +555,11 @@ func _suivre_meneur(delta: float) -> void:
 	var m: Node2D = partie.humain
 	if m == null or m == self:
 		return
+	# resté dehors (ou dans la grotte) : il attend là
+	if carte.gen.rang_grotte(m.position) != carte.gen.rang_grotte(position):
+		if sprite.animation != _nom_repos():
+			sprite.play(_nom_repos())
+		return
 	var su: Dictionary = Donnees.population.get("suite", {})
 	var rang := 1
 	for h in partie.humains.values():
@@ -585,7 +604,7 @@ func _marcher(dir: Vector2, delta: float, max_d := INF, allure := 1.0) -> void:
 	var p := position
 	if carte.libre(voulu, r, self):
 		p = voulu
-	elif not carte.libre(position, r, self) and not carte.eau_bloque(voulu):
+	elif not carte.libre(position, r, self) and not carte.eau_bloque(voulu) and not carte.roche_bloque(voulu):
 		# déjà pris dans l'emprise d'un rocher ou d'un flanc (morceau chargé sous ses pieds) :
 		# on le laisse en sortir, sinon il resterait figé pour toujours
 		p = voulu
@@ -684,6 +703,14 @@ func _draw() -> void:
 		for k in 12:
 			if k % 2 == 0:
 				draw_line(pts[k] * 1.4, pts[(k + 1) % 12] * 1.4, c, 0.5)
+	if couleur_joueur != "":
+		# la plume du joueur, plantée au-dessus de la tête
+		var haut := Vector2(0, -34)
+		var plume := PackedVector2Array([haut, haut + Vector2(-2.5, -4), haut + Vector2(0, -9), haut + Vector2(2.5, -4)])
+		draw_colored_polygon(plume, Donnees.couleur(couleur_joueur))
+		plume.append(haut)
+		draw_polyline(plume, Donnees.couleur("terre_1"), 0.5)
+		draw_line(haut + Vector2(0, 2), haut + Vector2(0, -7), Donnees.couleur("terre_1"), 0.5)
 	elif not selectionne and _icone_tache:
 		draw_texture(_icone_tache, Vector2(-5, -42))
 
@@ -698,6 +725,18 @@ func _maj_icone_tache() -> void:
 	queue_redraw()
 
 
+## Appelé par le meneur autour d'une grosse bête (scripts/chasse.gd) : il lâche ce qu'il fait et
+## l'accompagne pendant duree secondes.
+func accourir(duree: float) -> void:
+	if selectionne:
+		return
+	_renfort = duree
+	_boire_ici = false
+	_suit = false
+	_liberer()
+	annuler()
+
+
 ## Le joueur confie une tâche à ce villageois (data/camp.json « taches »).
 func confier(id_tache: String) -> void:
 	var m := Etat.membre(membre_id)
@@ -710,3 +749,60 @@ func confier(id_tache: String) -> void:
 	_reflexion = 0.0
 	_maj_icone_tache()
 	Etat.essayer("fait:tache")
+
+
+# ------------------------------------------------------------------ jouer à plusieurs
+## Ce qu'un autre appareil doit savoir pour me dessiner : position, animation, côté, vue, cadence.
+func pour_reseau() -> Array:
+	return [position, String(sprite.animation), sprite.flip_h, vue, snappedf(sprite.speed_scale, 0.01)]
+
+
+## Le personnage suit désormais un joueur sur un autre appareil : il ne décide plus rien ici.
+func confier_a_un_joueur() -> void:
+	annuler()
+	_liberer()
+	_geste_restant = 0.0
+	_geste_fin = Callable()
+	_lever()
+	_maj_outil_main()
+	distant = true
+	_reseau = {}
+
+
+## Il redevient un villageois.
+func rendre() -> void:
+	distant = false
+	_reseau = {}
+	marquer_joueur("")
+	sprite.speed_scale = 1.0
+	sprite.play(_nom_repos())
+
+
+func marquer_joueur(couleur: String) -> void:
+	if couleur != couleur_joueur:
+		couleur_joueur = couleur
+		queue_redraw()
+
+
+## Position reçue d'un autre appareil : sa forme est vérifiée avant de servir.
+func suivre_joueur(p) -> void:
+	if not (p is Array) or p.size() != 5 or not (p[0] is Vector2 and p[1] is String and p[2] is bool
+			and p[3] is String and p[4] is float) or not p[0].is_finite():
+		return
+	_reseau = {"pos": p[0], "anim": p[1], "flip": p[2], "vue": p[3], "allure": clampf(p[4], 0.0, 4.0)}
+
+
+## Glisse vers la dernière position reçue, avec l'animation que l'autre joueur voit chez lui.
+func _suivre_reseau(delta: float) -> void:
+	if _reseau.is_empty():
+		return
+	var but: Vector2 = _reseau["pos"]
+	if position.distance_to(but) > float(Donnees.ensemble.get("saut_u", 120.0)):
+		position = but
+	else:
+		position = position.lerp(but, 1.0 - exp(-float(Donnees.ensemble.get("souplesse", 12.0)) * delta))
+	vue = _reseau["vue"]
+	sprite.flip_h = _reseau["flip"]
+	if sprite.animation != _reseau["anim"] and sprite.sprite_frames.has_animation(_reseau["anim"]):
+		sprite.play(_reseau["anim"])
+	sprite.speed_scale = _reseau["allure"]

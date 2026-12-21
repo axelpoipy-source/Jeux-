@@ -1,5 +1,7 @@
 # Le travail des peaux
 
+> Une peau fraîche pourrit en quelques jours. Grattée au silex puis fumée, elle devient du cuir souple qui dure : de quoi faire des vêtements, des sacs et des couvertures de hutte.
+
 Une peau fraîche pourrit en quelques jours : des bactéries digèrent ses protéines. Les humains de la préhistoire ont appris à la rendre imputrescible et souple, et ainsi à porter, dormir et s'abriter dans des cuirs.
 
 ## Gratter, puis transformer

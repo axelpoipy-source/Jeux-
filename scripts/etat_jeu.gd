@@ -4,6 +4,7 @@ extends Node
 
 signal evenement(id: String)
 signal inventaire_change
+signal ressources_gagnees(gain: Dictionary)   # ce qui vient d'entrer dans le sac (déroulé du HUD)
 signal besoins_change
 signal message(texte: String)
 signal membre_arrive(id: int)
@@ -51,9 +52,14 @@ var equipement: Dictionary = {}
 signal equipement_change
 # guide du début de partie (scripts/guide.gd) : {"etape": n, "rappels": [id vus], "fini": bool}
 var guide: Dictionary = {}
+# jouer à plusieurs (scripts/ensemble.gd)
+var invite := false                   # le monde affiché est celui de l'hôte : rien ne se décide ni ne se sauve ici
+var joueurs: Dictionary = {}          # identité d'un joueur invité -> id du membre qu'il dirige
+var proteges: Dictionary = {}         # membres dirigés par un invité : ils ne peuvent pas encore boire ni manger, leurs besoins attendent
 
 
-func nouvelle_partie(g: int) -> void:
+## personne : le personnage composé par le joueur (scripts/apparence.gd), vide pour celui d'origine.
+func nouvelle_partie(g: int, personne: Dictionary = {}) -> void:
 	graine = g
 	temps_jeu = 0.0
 	inventaire.clear()
@@ -73,12 +79,16 @@ func nouvelle_partie(g: int) -> void:
 	evenements_vus.clear()
 	equipement.clear()
 	guide = {}
+	joueurs.clear()
+	proteges.clear()
 	vivant = true
 	en_cours = true
 	ajouter_membre(-1)
 	# le fondateur est le héros : la seule feuille qui a tous les gestes (data/population.json)
 	if _pop().has("variante_fondateur"):
 		membres[0]["variante"] = int(_pop()["variante_fondateur"])
+	if not personne.is_empty():
+		Apparence.donner(membres[0], personne)
 	inventaire_change.emit()
 	besoins_change.emit()
 
@@ -150,6 +160,8 @@ func _process(delta: float) -> void:
 	if not en_cours or not vivant:
 		return
 	temps_jeu += delta
+	if invite:
+		return
 	_intuition_attente -= delta
 	if _intuition_attente <= 0.0:
 		_intuition_attente = 1.0
@@ -164,6 +176,8 @@ func _process(delta: float) -> void:
 		besoins_change.emit()
 		return
 	for m in membres.duplicate():
+		if proteges.has(m["id"]):
+			continue
 		if _usure(m, delta) or _degats_climat(m, delta):
 			continue
 		_rechauffer(m, delta)
@@ -284,8 +298,10 @@ func _acceleration_climat(m: Dictionary, besoin: String) -> float:
 ## météo), moins ce que retire l'abri le plus proche (feu, grotte, hutte, source chaude).
 ## Chaleur et froid s'annulent. Partagé par la vue de côté et la carte.
 func climat_compose(biome: String, abri: Dictionary = {}) -> Dictionary:
-	var c: Dictionary = Donnees.biomes.get("biomes", {}).get(biome, {}).get("climat", {}).duplicate()
-	var s: Dictionary = saison().get("climat", {})
+	var bd: Dictionary = Donnees.biomes.get("biomes", {}).get(biome, {})
+	var c: Dictionary = bd.get("climat", {}).duplicate()
+	# sous terre (« climat_constant »), ni saison ni pluie : la même fraîcheur toute l'année
+	var s: Dictionary = saison().get("climat", {}) if not bd.get("climat_constant", false) else {}
 	for type in s:
 		c[type] = int(c.get(type, 0)) + int(s[type])
 	var m := meteo(biome)
@@ -598,8 +614,11 @@ func _bilan_journalier() -> void:
 	dernier_bilan = {"jour": jour, "besoin": besoin, "mange": mange, "eau": eau_ok, "etat": etat_tribu,
 		"sans_toit": sans_toit, "sortes": sortes.size(), "bonus_varie": bonus_varie}
 	if etat_tribu <= 0.0 and not membres.is_empty():
-		var faible: Dictionary = membres[0]
-		for m in membres:
+		var exposes := membres.filter(func(x): return not proteges.has(x["id"]))
+		if exposes.is_empty():
+			exposes = membres
+		var faible: Dictionary = exposes[0]
+		for m in exposes:
 			if abs(age(m) - 30.0) > abs(age(faible) - 30.0):
 				faible = m
 		dire(t["message_deces"] % faible["nom"])
@@ -661,7 +680,7 @@ func _naissances(delta: float) -> void:
 ## est gérée en commun, la blessure entame l'état de la tribu.
 func blesser(membre_id: int, degats: float, cause: String) -> void:
 	var m := membre(membre_id)
-	if m.is_empty():
+	if m.is_empty() or invite or proteges.has(membre_id):
 		return
 	signaler("blessure")
 	if gestion_tribu:
@@ -684,11 +703,16 @@ func _mourir(m: Dictionary, cause: String, texte := "") -> void:
 
 
 func signaler(id: String) -> void:
+	if invite:
+		return
 	if id == str(_tribu().get("evenement_camp", "")):
 		fixer_tribu()
+	var neuf := not evenements_vus.has(id)
 	evenements_vus[id] = true
 	evenement.emit(id)
 	essayer("signal:" + id)
+	# points de savoir : la première fois que survient ce qui fait découvrir (Technologies)
+	Technologies.noter_evenement(id, neuf)
 
 
 # ------------------------------------------------------------------ recettes trouvées
@@ -754,6 +778,7 @@ func decouvrir_recette(id: String) -> void:
 const FICHIER_REGLAGES := "user://reglages.json"
 var volumes: Dictionary = {}
 var options: Dictionary = {}        # interrupteurs du joueur (« guide »…), gardés avec les volumes
+var personnage: Dictionary = {}     # dernier personnage composé, reproposé à la partie suivante
 var son_coupe := false        # bouton « Couper le son » du panneau Réglages (gardé d'une partie à l'autre)
 var onglet_cache := false     # navigateur : l'onglet du jeu est caché (Sons s'en charge)
 var _reglages_lus := false
@@ -768,6 +793,7 @@ func _lire_reglages() -> void:
 		if d is Dictionary:
 			volumes = d.get("volumes", {})
 			options = d.get("options", {})
+			personnage = d.get("personnage", {})
 			son_coupe = bool(d.get("son_coupe", false))
 
 
@@ -791,7 +817,7 @@ func regler_volume(id: String, valeur: float) -> void:
 func _sauver_reglages() -> void:
 	var f := FileAccess.open(FICHIER_REGLAGES, FileAccess.WRITE)
 	if f:
-		f.store_string(JSON.stringify({"volumes": volumes, "options": options, "son_coupe": son_coupe}))
+		f.store_string(JSON.stringify({"volumes": volumes, "options": options, "personnage": personnage, "son_coupe": son_coupe}))
 
 
 ## Interrupteur du joueur (data/reglages.json « options » : id, défaut), gardé d'une partie à l'autre.
@@ -808,6 +834,18 @@ func option(id: String) -> bool:
 func regler_option(id: String, valeur: bool) -> void:
 	_lire_reglages()
 	options[id] = valeur
+	_sauver_reglages()
+
+
+## Le dernier personnage composé par le joueur (vide : jamais fait).
+func dernier_personnage() -> Dictionary:
+	_lire_reglages()
+	return personnage
+
+
+func garder_personnage(p: Dictionary) -> void:
+	_lire_reglages()
+	personnage = p.duplicate()
 	_sauver_reglages()
 
 
@@ -942,6 +980,7 @@ func ajouter(gain: Dictionary) -> void:
 		if int(gain[id]) > 0:
 			_equiper_si_utile(id)
 	inventaire_change.emit()
+	ressources_gagnees.emit(gain)
 
 
 # ------------------------------------------------------------------ équipement
@@ -1218,7 +1257,7 @@ func vers_dict() -> Dictionary:
 		"membres": membres.duplicate(true), "prochain_id": prochain_id, "attente_naissance": _attente_naissance,
 		"gestion_tribu": gestion_tribu, "etat_tribu": etat_tribu, "jour": jour,
 		"recettes_connues": recettes_connues.keys(), "evenements_vus": evenements_vus.keys(), "equipement": equipement.duplicate(),
-		"guide": guide.duplicate(true), "duree_annee_s": float(_pop()["duree_annee_s"])}
+		"guide": guide.duplicate(true), "joueurs": joueurs.duplicate(), "duree_annee_s": float(_pop()["duree_annee_s"])}
 
 
 func depuis_dict(d: Dictionary) -> void:
@@ -1244,6 +1283,9 @@ func depuis_dict(d: Dictionary) -> void:
 	for id in d.get("evenements_vus", []):
 		evenements_vus[str(id)] = true
 	guide = d.get("guide", {}).duplicate(true)
+	joueurs.clear()
+	for j in d.get("joueurs", {}):
+		joueurs[str(j)] = int(d["joueurs"][j])
 	equipement.clear()
 	for e in d.get("equipement", {}):
 		if quantite(str(d["equipement"][e])) > 0:
@@ -1260,6 +1302,8 @@ func depuis_dict(d: Dictionary) -> void:
 
 
 func ecrire_sauvegarde(contenu: Dictionary) -> bool:
+	if invite:
+		return false
 	contenu["version"] = VERSION_SAUVEGARDE
 	var f := FileAccess.open(FICHIER_SAUVEGARDE, FileAccess.WRITE)
 	if f == null:
@@ -1279,5 +1323,7 @@ func lire_sauvegarde() -> Dictionary:
 
 
 func effacer_sauvegarde() -> void:
+	if invite:
+		return
 	if FileAccess.file_exists(FICHIER_SAUVEGARDE):
 		DirAccess.remove_absolute(FICHIER_SAUVEGARDE)

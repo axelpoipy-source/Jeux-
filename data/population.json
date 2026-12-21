@@ -298,10 +298,10 @@
               "fps": 6
             },
             "marche": {
-              "ligne": 1,
+              "ligne": 2,
               "frames": 8,
               "fps": 12,
-              "pas_px": 23
+              "pas_px": 30
             },
             "course": {
               "ligne": 2,

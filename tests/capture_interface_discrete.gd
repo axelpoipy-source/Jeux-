@@ -81,5 +81,8 @@ func _process(_delta: float) -> bool:
 		etat.etat_tribu = 60.0
 	if _n == 100:
 		_cap("tribu_installee")
+		hud.basculer("livre")
+	if _n == 120:
+		_cap("livre")
 		return true
 	return false

@@ -19,6 +19,7 @@ var technologies: Array = []          # ordre de déclaration
 var technologies_par_id: Dictionary = {}
 var branches: Dictionary = {}
 var ages: Array = []                   # âges du jeu, dans l'ordre (onglets de l'arbre)          # branches de l'arbre des savoirs (data/technologies/branches.json)
+var points_savoir: Dictionary = {}     # règles des points de savoir (branches.json « points_savoir »)
 var epoques: Dictionary = {}           # époques de l'arbre (branches.json « epoques ») : on ne brûle pas les étapes
 var segments: Array = []
 var segments_par_id: Dictionary = {}
@@ -31,6 +32,7 @@ var traces: Dictionary = {}
 var besoins: Array = []
 var affichage_tribu: Dictionary = {}   # réservoirs de la tribu installée (data/besoins.json)
 var population: Dictionary = {}
+var apparence: Dictionary = {}         # personnalisation du personnage (data/apparence.json)
 var controles: Dictionary = {}
 var controles_defaut: Dictionary = {}
 var camera: Dictionary = {}            # suivi de la caméra (data/controles.json)
@@ -48,6 +50,7 @@ var astuces: Dictionary = {}        # data/astuces.json : rubriques et astuces �
 var mises_a_jour: Array = []        # data/mises_a_jour.json : notes de l'onglet « Mises à jour », la plus récente d'abord
 var meteo: Dictionary = {}          # data/meteo.json
 var saisons: Dictionary = {}        # data/saisons.json       # cycle du jour, lucioles (data/ambiance/)         # effets de la chaleur et du froid sur les besoins
+var chasse: Dictionary = {}         # data/chasse.json : tailles de gibier, armes et chasseurs qu'il faut
 var minage: Dictionary = {}         # data/minage.json : outils, minerais, procédés du minage
 var inventaire: Dictionary = {}     # data/inventaire.json : sac à dos, emplacements d'outils, ouverture
 var outils_en_main: Dictionary = {} # data/outils_en_main.json : outil dessiné dans la main pendant les gestes
@@ -55,10 +58,12 @@ var camp: Dictionary = {}           # data/camp.json : campement (tâches, logem
 var reglages: Dictionary = {}       # data/reglages.json : panneau Réglages et options (curseurs de volume)
 var monde_vivant: Dictionary = {}   # data/monde_vivant.json : tribus, villages et routes qui grandissent avec le joueur
 var carte: Dictionary = {}          # data/carte/generation.json : carte vue de dessus (terrains, biomes, peuplement)
+var grottes: Dictionary = {}        # data/carte/grottes.json : intérieur des grottes (galeries, trouvailles, obscurité)
 var atlas: Dictionary = {}          # data/carte/atlas.json : carte du monde qui se dévoile (couleurs, lieux, zoom)
 var effets: Dictionary = {}        # data/effets.json : effets visuels des actions (particules)
 var flammes: Dictionary = {}       # data/flammes.json : flammes animées de ce qui brûle, arbre en feu
 var alimentation: Dictionary = {}   # data/alimentation.json : familles d'aliments, repas variés
+var ensemble: Dictionary = {}       # data/ensemble.json : jouer à plusieurs (liaison, couleurs, messages)
 var pistes: Dictionary = {}         # data/pistes.json : quoi chercher et où (lieux, verbes, compléments)
 var erreurs: Array = []
 
@@ -105,8 +110,10 @@ func charger() -> void:
 	branches.clear()
 	ages.clear()
 	epoques.clear()
+	points_savoir.clear()
 	for d in _lire_dossier("technologies"):
 		branches.merge(d.get("branches", {}))
+		points_savoir.merge(d.get("points_savoir", {}))
 		epoques.merge(d.get("epoques", {}))
 		ages.append_array(d.get("ages", []))
 		for t in d.get("technologies", []):
@@ -139,6 +146,7 @@ func charger() -> void:
 	climat = b.get("climat", {})
 	affichage_tribu = b.get("affichage_tribu", {})
 	population = _lire(RACINE + "population.json")
+	apparence = _lire(RACINE + "apparence.json")
 	ambiance = _lire(RACINE + "ambiance/prehistoire.json")
 	saisons = _lire(RACINE + "saisons.json")
 	meteo = _lire(RACINE + "meteo.json")
@@ -146,10 +154,12 @@ func charger() -> void:
 	tutoriel = _lire(RACINE + "tutoriel.json")
 	mises_a_jour = _lire(RACINE + "mises_a_jour.json").get("mises_a_jour", [])
 	minage = _lire(RACINE + "minage.json")
+	chasse = _lire(RACINE + "chasse.json")
 	inventaire = _lire(RACINE + "inventaire.json")
 	outils_en_main = _lire(RACINE + "outils_en_main.json")
 	carte = _lire(RACINE + "carte/generation.json")
 	atlas = _lire(RACINE + "carte/atlas.json")
+	grottes = _lire(RACINE + "carte/grottes.json")
 	monde_vivant = _lire(RACINE + "monde_vivant.json")
 	camp = _lire(RACINE + "camp.json")
 	reglages = _lire(RACINE + "reglages.json")
@@ -157,6 +167,7 @@ func charger() -> void:
 	effets = _lire(RACINE + "effets.json")
 	flammes = _lire(RACINE + "flammes.json")
 	pistes = _lire(RACINE + "pistes.json")
+	ensemble = _lire(RACINE + "ensemble.json")
 	var c := _lire(RACINE + "controles.json")
 	camera = c.get("camera", {})
 	toucher = c.get("toucher", {})
@@ -282,6 +293,17 @@ func lire_fiche(chemin: String) -> String:
 	if f == null:
 		return "Fiche introuvable : " + chemin
 	return f.get_as_text()
+
+
+## Sépare une fiche (sans son titre) en résumé (les lignes « > » du début) et détails (la suite).
+func decouper_fiche(texte: String) -> Dictionary:
+	var resume := PackedStringArray()
+	var lignes := texte.strip_edges().split("\n")
+	var i := 0
+	while i < lignes.size() and lignes[i].begins_with(">"):
+		resume.append(lignes[i].substr(1).strip_edges())
+		i += 1
+	return {"resume": " ".join(resume), "details": "\n".join(lignes.slice(i)).strip_edges()}
 
 
 ## Habillage de l'âge atteint : image d'interface de l'âge précédent -> image de cet âge

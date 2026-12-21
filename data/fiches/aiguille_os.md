@@ -1,5 +1,7 @@
 # L'aiguille en os
 
+> Il y a 40 000 à 50 000 ans apparaît l'aiguille en os percée d'un trou. On peut coudre des vêtements ajustés, qui gardent l'air tiède contre la peau : de quoi affronter le grand froid.
+
 Draper une peau autour des épaules protège peu : l'air froid passe dessous. Coudre des pièces de cuir ajustées au corps change tout.
 
 ## Un trou au bon endroit

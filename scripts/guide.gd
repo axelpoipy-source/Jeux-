@@ -264,6 +264,11 @@ func avancement(c: Dictionary) -> Array:
 		var q := int(c["possede"][r])
 		if q > 1:
 			return [mini(Etat.disponible(r), q), q]
+	# un savoir à acheter : les points de savoir réunis sur son prix
+	if c.has("savoir") and Technologies.etat(str(c["savoir"])) == "eclairee" and Technologies.decouverte_faite(str(c["savoir"])):
+		var prix := Technologies.prix(str(c["savoir"]))
+		if prix > 1:
+			return [mini(Technologies.points, prix), prix]
 	if c.has("savoir") and str(c.get("etat", "")) == "maitrisee" and Technologies.etat(str(c["savoir"])) == "en_apprentissage":
 		var t: Dictionary = Donnees.technologies_par_id.get(str(c["savoir"]), {})
 		var e: Dictionary = Technologies.etats.get(str(c["savoir"]), {})
@@ -293,7 +298,7 @@ func _process(delta: float) -> void:
 	_t += delta
 	if hud and "partie" in hud:
 		partie = hud.partie
-	var jeu := partie != null and partie.humain != null and is_instance_valid(partie.humain) and Etat.en_cours and Etat.vivant
+	var jeu := not Etat.invite and partie != null and partie.humain != null and is_instance_valid(partie.humain) and Etat.en_cours and Etat.vivant
 	if not jeu or not actif():
 		_carte.visible = false
 		_fleche.visible = false
@@ -446,20 +451,19 @@ func _cible_condition(c: Dictionary) -> Dictionary:
 
 func _cible_savoir(id: String) -> Dictionary:
 	var t: Dictionary = Donnees.technologies_par_id.get(id, {})
-	match Technologies.etat(id):
-		"eclairee":
-			var cout: Dictionary = t.get("apprentissage", {}).get("cout", {})
-			for r in cout:
-				if Etat.disponible(str(r)) < int(cout[r]):
-					return _cible_ressource(str(r), 0)
-			return {"ui": "arbre"}
-		"en_apprentissage":
-			for entree in Pistes.pour_savoir(id):
-				if entree.has("objectif"):
-					var c := _cible_evenement(str(entree["objectif"].get("evenement", "")))
-					if not c.is_empty():
-						return c
-	return {}
+	if Technologies.etat(id) != "eclairee":
+		return {}
+	# un passage d'âge : d'abord le matériau à trouver (pierre verte, étain des torrents…)
+	if not Technologies.decouverte_faite(id):
+		var r := str(t.get("a_trouver_ressource", ""))
+		if r != "":
+			return _cible_ressource(r, 0)
+		for entree in Pistes.pour_savoir(id):
+			if entree.has("objectif"):
+				return _cible_evenement(str(entree["objectif"].get("evenement", "")))
+		return {}
+	# assez de points de savoir : l'arbre
+	return {"ui": "arbre"} if Technologies.points >= Technologies.prix(id) else {}
 
 
 ## Ce qui fait survenir un évènement : une recette déjà permise d'abord (l'éclat se taille à la main
@@ -543,7 +547,7 @@ func _objet_proche(filtre: Callable) -> Node:
 		if not is_instance_valid(o) or not ("def" in o) or not o.visible or not o.has_method("est_interactif"):
 			continue
 		var d: float = o.position.distance_to(h)
-		if d > PORTEE_RECHERCHE or not o.est_interactif() or not filtre.call(o):
+		if d > PORTEE_RECHERCHE or d >= note or not o.est_interactif() or not filtre.call(o):
 			continue
 		var n := d + (0.0 if o.verifier().get("ok", true) else 600.0)
 		if n < note:
@@ -631,6 +635,9 @@ func _placer_fleche(pause: bool) -> void:
 		monde_pos = Vector2(ob.position.x, haut - 2.0)
 	else:
 		monde_pos = _cible["pos"]
+	# au fond d'une grotte, ce qu'on cherche dehors est d'abord derrière la sortie
+	if partie.monde.sous_terre(partie.humain.position) and not partie.monde.sous_terre(monde_pos):
+		monde_pos = partie.monde.gen.galerie(partie.monde.gen.rang_grotte(partie.humain.position)).sortie
 	var ecran_px: Vector2 = partie.get_viewport().get_canvas_transform() * monde_pos
 	var p := ecran_px / float(Donnees.ECHELLE_ART)
 	var ecran := _ecran()

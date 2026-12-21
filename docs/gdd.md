@@ -47,10 +47,14 @@ Ressources de la préhistoire : silex, bois, branches, résine, nourriture (baie
 
 ## Arbre de technologie masqué
 
-- Quatre états par technologie : cachée, éclairée, en apprentissage, maîtrisée (détail dans `docs/arbre-prehistoire.md`).
-- **Éclairement** : un déclencheur concret du monde (ramasser, rater, observer, subir).
-- **Apprentissage** : payer le coût, affecter un chercheur (tout membre adulte ; il ne fait rien d'autre pendant le temps de recherche), puis remplir les objectifs concrets en jouant : produire un lot, réussir un essai, construire un prototype.
-- **Maîtrise** : la fiche de savoir s'ouvre (la science réelle derrière la découverte) et reste consultable dans le livre des savoirs.
+- **Points de savoir** (décision d'Axel du 21/12 : « retire le temps d'apprentissage », plus de coût en ressources comme les 3 silex, « un système avec des points de savoir »). On les gagne en découvrant : la première fois qu'un évènement du monde survient (premier silex ramassé, premier arbre abattu, première argile, premier filon…), une recette trouvée, un nouveau venu dans la tribu. Refaire la même chose ne rapporte rien, et ce qu'on subit (nuit, blessure, deuil, froid) non plus : c'est la curiosité qui paie. Règles et barème : `data/technologies/branches.json`, « points_savoir ».
+- **On suit le cours de l'arbre** (précision d'Axel, 21/12 : « je veux pas que le point soit utilisable n'importe où ») : un savoir n'est visible et achetable que quand son parent est maîtrisé ; il apparaît alors comme un « ? » dans l'arbre (état « éclairé »), avec son prix en points. Impossible d'acheter un savoir plus loin, ni d'un âge pas encore atteint.
+- Trois états par technologie : cachée, éclairée (« ? », à découvrir), maîtrisée. L'ancien état « en apprentissage » n'existe plus : une sauvegarde qui en contient le rend en points de savoir.
+- **Prix** : le champ « points » du savoir, sinon `prix_par_epoque` selon son époque (1 au Paléolithique inférieur… 3 à l'âge du bronze, 5 à la Renaissance). L'écriture rend les savoirs suivants un quart moins chers (`modificateurs.prix_savoir`).
+- **Passage d'âge** : un savoir `decouverte_requise` (fonte du cuivre, bronze, fer, argent, orfèvrerie, commerce de l'étain) attend en plus que son matériau soit trouvé (`eclairee_par` : malachite extraite, cassitérite lavée…) ; son « ? » montre l'icône de ce qu'il faut chercher et la fiche dit où (`a_trouver`, `a_trouver_ressource`).
+- **Idée** : l'évènement d'éclairement (`eclairee_par`) garde son rôle de message : quand il survient, l'idée vient (« ces tiges plient sans casser… ») et la bulle d'aide range la piste.
+- Les objectifs d'apprentissage (`apprentissage.objectifs`) ne bloquent plus rien : ils restent dans les données comme « premiers essais » que le guide et le joueur automatique proposent après l'achat (`docs/dette.md`).
+- **Maîtrise** : la fiche de savoir s'ouvre (la science réelle derrière la découverte) et reste consultable dans le livre des savoirs. Elle montre d'abord un résumé de deux ou trois phrases ; « Afficher plus » déroule l'histoire complète. Dans `data/fiches/*.md`, le résumé est la ligne « > » sous le titre (240 signes au plus, vérifié par `test_donnees`).
 - Tout est décrit en JSON dans `data/technologies/` ; aucune technologie dans le code.
 
 ## Nomadisme
@@ -89,8 +93,7 @@ Chaque événement et chaque technologie maîtrisée laisse une trace (prop ou t
 ## Méta-progression : fragments de savoir
 
 - Chaque technologie maîtrisée pendant une tentative laisse un fragment de savoir.
-- Dans la tentative suivante, une technologie dont on a le fragment reprend un cran plus loin : elle démarre éclairée au lieu de cachée ; avec deux fragments, son premier objectif est déjà rempli.
-- Plafond provisoire : un fragment ne fait jamais sauter le dernier objectif. Le rythme définitif est décidé en phase 3 sur mesures (plan §9).
+- Dans la tentative suivante, une technologie dont on a le fragment reprend un cran plus loin. Depuis les points de savoir (21/12), la piste retenue : chaque fragment donne des points de savoir de départ (`points_savoir.depart`). Pas encore codé.
 
 ## Sauvegarde
 
@@ -149,8 +152,8 @@ Pas de texte sur l'écran de jeu. La bulle en bas à gauche ouvre un carnet d'as
 
 ## Arbre des savoirs en bulles (17/12, demande d'Axel)
 
-- L'écran des savoirs montre un arbre en branches : une bulle par savoir, reliée à son premier prérequis, avec le pictogramme de sa branche (data/technologies/branches.json). Bulle qui pulse : savoir entrevu, à rechercher ; anneau vert : apprentissage en cours ; bulle pleine : maîtrisé ; « ? » : savoir encore caché dont la branche mère est maîtrisée.
-- Toucher une bulle ouvre sa fiche : ce qui l'a fait naître, coût, objectifs, bouton « Rechercher », puis la fiche de savoir une fois maîtrisé.
+- L'écran des savoirs montre un arbre en branches : une bulle par savoir, reliée à son premier prérequis, avec le pictogramme de sa branche (data/technologies/branches.json). Bulle qui pulse : savoir à découvrir (« ? » dont le parent est maîtrisé), avec à sa droite son prix en étincelles de savoir ; bulle pleine : maîtrisé. Le nombre de points à dépenser s'affiche en haut de l'arbre et dans le coin du bouton de l'arbre.
+- Toucher une bulle ouvre son détail : l'idée, son prix en points, ce qu'il faut trouver d'abord pour un passage d'âge, le bouton « Apprendre » (grisé, il dit ce qui manque), puis la fiche de savoir une fois maîtrisé.
 
 ## Arrière-plan lointain selon le biome (17/12, revu à la demande d'Axel)
 
@@ -284,6 +287,18 @@ La caméra ne colle plus au personnage : elle le rejoint en douceur (amorti expo
 
 Zoom (17/12, demande d'Axel) : molette de la souris, pincement à deux doigts, pincement du pavé tactile ou touches + et -. Niveaux `camera.zoom.niveaux` (2 = vue normale, 1 = deux fois plus de monde, 3 et 4 = gros plans). Seuls les niveaux qui gardent des pixels d'art entiers à l'écran sont proposés (sur une zone de jeu ×1, le 3 est sauté) ; un pincement zoome librement puis se cale sur le niveau le plus proche au relâché. En zoomant, le buste du personnage garde sa place à l'écran ; au zoom normal le cadrage est celui d'avant. Le ciel et les nuages gardent leur taille à l'écran, les montagnes lointaines rapetissent avec le reste.
 
+## Intérieur des grottes (21/12, demande d'Axel)
+
+« Pouvoir rentrer dans les grottes avec une nouvelle carte et des galeries. » L'action sur une entrée de grotte fait passer dessous, par un court fondu au noir. Chaque entrée mène à son propre réseau : une salle d'entrée, six à neuf salles reliées par des galeries sinueuses, une ou deux boucles et des culs-de-sac. Il est tiré de la graine du monde et de l'entrée : on retrouve toujours la même grotte, et ce qu'on y a pris, peint ou miné reste fait.
+
+- **Le noir.** Il fait noir à toute heure. Les mains vides, on ne voit qu'à quelques pas ; la torche ou la lampe à graisse équipée éclaire loin (et aussi la nuit, dehors). La lumière du jour entre par la sortie et par les puits de jour, et baisse avec le soir.
+- **Les salles.** Sanctuaire aux parois peintes par d'autres avant nous, tanière d'ours, lac souterrain où l'on boit, forêt de stalagmites et de colonnes, puits de jour, parfois un filon de cuivre. Silex, ocre et os dans les culs-de-sac ; chauves-souris qui s'envolent quand on approche.
+- **Peindre.** Une paroi lisse reçoit la peinture pariétale de la tribu et la garde.
+- **La carte.** Sous terre, le bouton de la carte montre la carte de la grotte, qui se dévoile galerie par galerie.
+- **Abri.** Même fraîcheur toute l'année, ni pluie ni neige ; on n'y bâtit pas. On ressort en marchant jusqu'à la lumière.
+
+Réglages : `data/carte/grottes.json` ; objets : `data/objets/grotte.json` ; vérification : `tests/test_interieur_grottes.gd`.
+
 ## Grottes dans les flancs de montagne (17/12, demande d'Axel)
 
 L'entrée de grotte n'est plus un bloc posé sur le chemin : c'est un flanc de montagne dessiné en arrière-plan (« derriere » : derrière le décor, les plantes et les personnages), avec la bouche creusée au pied. On l'explore en passant devant. Les éléments immobiles trop proches de l'entrée sont écartés à la génération (« degagement_px »). Le pied s'enfonce sous le sol grâce à l'ancrage générique (« ancrage_sol »).
@@ -341,6 +356,18 @@ La carte est générée par morceaux de 24 × 24 cases autour du personnage, dan
 
 **Faune** (demande d'Axel du 18/12). Les espèces qui vivent en troupeau (aurochs, cheval, cerf, biche, renne, mammouth, buffle, gazelle, bouquetin, sanglier : `comportement.troupeau` dans `data/objets/`) apparaissent en harde, se déplacent ensemble autour d'un centre qui dérive, attendent les traînards et fuient ensemble dès que l'une voit le personnage de trop près ; les autres (lapin, lièvre, marmotte) vivent seules, loin des autres bêtes de leur espèce. Chaque bête reste dans le biome où elle est née (en fuyant elle peut en sortir, puis elle y revient). Une bête n'apparaît que si son biome est assez grand autour d'elle (`data/carte/generation.json`, « faune ») : pas de harde dans un bosquet ni de bête sur un îlot de biome.
 
+**Chasse proportionnelle à la taille** (demande d'Axel du 21/12 : « tuer un mammouth avec un caillou n'est pas possible »). L'arme, le nombre de coups, le nombre de chasseurs, le danger et le butin suivent le poids de la bête (`data/chasse.json`, bloc `chasse` des bêtes, bloc `outil.chasse` des armes) :
+
+| Taille | Bêtes | Arme minimale | Chasseurs | Viande |
+|---|---|---|---|---|
+| petit | lapin, lièvre, marmotte | biface | 1 | 1 |
+| moyen | gazelle, bouquetin, sanglier, biche | épieu | 1 | 2 à 3 |
+| grand | renne, cerf, cheval | lance, arc ou propulseur | 1 | 4 à 6 |
+| très grand | buffle, aurochs | lance, arc ou propulseur | 2 | 9 à 11 |
+| colosse | mammouth | lance ou propulseur | 3 | 30 |
+
+Une bête touchée détale avec sa harde, de plus en plus lente ; les plus grosses chargent parfois et blessent le chasseur. S'il manque du monde, le meneur appelle : les adultes de la tribu accourent et le suivent un moment, et chaque chasseur présent ajoute ses blessures aux siennes. Tout se lit en symboles au-dessus de la bête : l'arme à prendre, une silhouette par chasseur qu'il faut, la vigueur qui lui reste. Un villageois chargé de la chasse laisse les très grands et les colosses au meneur.
+
 **Rencontres rares** (demande d'Axel du 18/12 : « il y avait très peu de monde à cette époque, il était difficile de croiser des semblables »). De petits groupes de nomades (2 à 4, adultes et parfois un enfant, vêtus de peaux) errent lentement sur la carte, sans s'attacher à un biome ; quand le personnage approche, ils s'arrêtent et le regardent. Aborder un adulte suit la règle de rencontre de `data/population.json` (tribu en assez bon état, ou une parure offerte) : il rejoint la tribu et marche derrière celui qu'on dirige jusqu'au feu de la tribu. Des campements abandonnés (foyer froid, abri de perches effondré, os de repas, ballot oublié) se fouillent une fois pour quelques restes (silex, os, peau, cordelette) puis restent sur la carte. Rareté réglée dans `data/carte/generation.json`, « rencontres » : un seul morceau par territoire (11 × 11 morceaux pour les nomades, 8 × 8 pour les campements) peut en recevoir un, avec une probabilité, et jamais près du départ. Sur 1,5 km de côté autour du départ on compte une vingtaine de groupes de nomades et une trentaine de campements.
 
 **Lieux et eau sur la carte** (18/12, pour que tous les savoirs restent atteignables). Poissons dans les rivières, lacs, marais et la mer (espèces par milieu, comme la vue de côté), à pêcher au harpon depuis la berge ou le gué. Grottes vues de dessus (butte rocheuse percée d'une bouche) dans les collines et la montagne : on les explore, on y peint la paroi. Buter sur un lac, la mer ou un grand fleuve éclaire radeau, pirogue ou pont ; le pont de rondins se jette au plus court d'une rive à l'autre d'un grand fleuve, le radeau navigue sur les lacs, la pirogue aussi en mer. Un seul filon riche de malachite par grand territoire, loin du départ, qui paraît stérile avant la poterie. Dans une petite rivière à gué, personnages et bêtes ont de l'eau jusqu'aux genoux (demande d'Axel).
@@ -359,3 +386,13 @@ La carte est générée par morceaux de 24 × 24 cases autour du personnage, dan
 - Glisser du doigt ou de la souris la parcourt ; molette, galets − / + ou touches + / − zooment ; le galet du milieu revient sur le personnage ; les flèches et ZQSD la font défiler.
 - Tout est dans `data/carte/atlas.json` (rayon de vue, frange, couleurs et motifs par terrain, lieux, places, zooms) ; la carte vue est gardée dans la sauvegarde (bits par morceau).
 - Les autres systèmes posent leurs repères sans toucher à la carte : `atlas.marquer(cle, icone, position)` / `atlas.oublier(cle)` (villages, routes et marchands du monde vivant à venir).
+
+## Jouer à plusieurs (21/12, demande d'Axel ; étape 1 en place)
+
+- 2 à 4 joueurs dans le même monde et la même tribu, par un lien web, sur PC et téléphone. L'hôte ouvre « Jouer ensemble » dans les Réglages, touche « Inviter » et envoie le lien ; ouvrir le lien fait entrer dans sa partie.
+- « Chercher autour » montre les parties ouvertes sur le même wifi, sans lien : l'hôte accepte ou refuse chaque demande.
+- L'hôte fait vivre la partie et la sauvegarde. L'invité arrive comme nouveau membre de la tribu ; s'il revient, il retrouve son personnage. Quand il part, son personnage redevient un villageois.
+- La sauvegarde de l'invité n'est jamais touchée : il retrouve son monde en quittant.
+- À plusieurs, une fenêtre ouverte n'arrête plus le temps. La pause et la vitesse sont celles de l'hôte, pour tous.
+- Étape 1 : se voir, marcher et explorer. L'invité n'agit pas encore, et ses besoins attendent. Étapes suivantes : agir ensemble, vivre ensemble (fabriquer, bâtir, savoirs), rendre solide (mort, retour, joueurs éloignés), puis versions installées sans Internet.
+- Réglages et messages : `data/ensemble.json`. Code : `scripts/ensemble.gd` (partie), `scripts/liaison.gd` (transport), `scripts/relais.gd` (service de mise en relation), `scripts/voisinage.gd` (même wifi).
