@@ -64,13 +64,18 @@ func _ready() -> void:
 	Technologies.technologie_maitrisee.connect(_sur_maitrise)
 	var sauvegarde := Etat.lire_sauvegarde()
 	if sauvegarde.is_empty():
-		nouvelle_partie(Etat.graine_neuve())
+		_premiere_partie()
 	else:
 		charger(sauvegarde)
 
 
-func nouvelle_partie(graine: int) -> void:
-	await _construire_et_lancer(graine)
+func _premiere_partie() -> void:
+	nouvelle_partie(Etat.graine_neuve())
+
+
+## Lance tout de suite une partie, sans écran de création (personne : voir scripts/apparence.gd).
+func nouvelle_partie(graine: int, personne: Dictionary = {}) -> void:
+	await _construire_et_lancer(graine, personne)
 
 
 func _construire(graine: int) -> void:
@@ -790,7 +795,8 @@ func _sur_mort(cause: String) -> void:
 	hud.afficher_defaite(nom)
 
 
-func nouvelle_tentative(meme_graine: bool) -> void:
+## _retour : ce qu'il faut rouvrir si le joueur renonce (écran de création, vue de dessus).
+func nouvelle_tentative(meme_graine: bool, _retour := Callable()) -> void:
 	get_tree().paused = false
 	Engine.time_scale = 1.0
 	vitesse_index = 0
@@ -798,8 +804,8 @@ func nouvelle_tentative(meme_graine: bool) -> void:
 	await _construire_et_lancer(g)
 
 
-func _construire_et_lancer(g: int) -> void:
-	Etat.nouvelle_partie(g)
+func _construire_et_lancer(g: int, personne: Dictionary = {}) -> void:
+	Etat.nouvelle_partie(g, personne)
 	Technologies.reinitialiser()
 	await _construire(g)
 	for m in Etat.membres:

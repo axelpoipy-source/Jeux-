@@ -567,7 +567,7 @@
       "importance_min": 0.75
     }
   ],
-  "calculs_par_seconde": 2,
+  "calculs_par_seconde": 1,
   "note_calculs": "Places d'établissements calculées par seconde de jeu au plus (le reste attend la seconde suivante) : le calcul est étalé pour que le jeu ne saccade pas, les plus proches d'abord.",
   "monuments": [
     "voisin_agora",

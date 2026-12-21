@@ -83,6 +83,8 @@ func configurer(d: Dictionary, c: String, pos: Vector2, k: Node) -> void:
 	maj_saison()
 	if def.get("plan", "") == "sol":
 		z_index = -4        # posé à plat (voie pavée) : on marche dessus, sous les personnages
+	if def.has("z"):
+		z_index = int(def["z"])
 	if def.has("visible_si"):
 		Technologies.progression_changee.connect(_maj_visible_si)
 		_maj_visible_si()
@@ -106,7 +108,7 @@ func _maj_visible_si() -> void:
 ## élément qui peut cacher le personnage) sont traités à chaque image.
 func _revoir_traitement() -> void:
 	set_process(def.has("comportement") or def.has("aquatique") or vie > 0.0 or repousse_restante > 0.0 or (sprite != null and _largeur > 40.0) \
-		or _brule > 0.0 or (_lumiere != null and _lueur > 0.0))
+		or _brule > 0.0 or (_lumiere != null and (_lueur > 0.0 or def["lumiere"].get("selon_jour", false))))
 
 
 func est_interactif() -> bool:
@@ -346,6 +348,11 @@ func agir(acteur_id: int) -> void:
 		return
 	if def.has("evenement"):
 		Etat.signaler(def["evenement"])
+	if def.has("message_action"):
+		Etat.dire(str(def["message_action"]))
+	# une entrée de grotte, une sortie : on passe de l'autre côté (partie_carte.passer)
+	if def.has("passage") and carte.heros != null and acteur_id == carte.heros.membre_id and carte.heros.partie.has_method("passer"):
+		carte.heros.partie.passer(self)
 	var ep: Dictionary = def.get("epuisement", {})
 	if not ep.is_empty():
 		usages += 1
@@ -417,11 +424,28 @@ func _epuiser() -> void:
 	carte.noter_etat(self)
 
 
+## Hors de l'écran, une bête ou un poisson n'est suivi qu'une image sur PAS_LOIN (le temps écoulé est
+## rattrapé d'un coup), chacun à son tour pour étaler le travail.
+const PAS_LOIN := 6
+var _temps_loin := 0.0
+
+
 func _process(delta: float) -> void:
+	if (def.has("comportement") or def.has("aquatique")) and not carte.en_vue(position):
+		_temps_loin += delta
+		if (Engine.get_process_frames() + index) % PAS_LOIN != 0:
+			return
+		delta = 0.0
+	if _temps_loin > 0.0:
+		delta += _temps_loin
+		_temps_loin = 0.0
 	if _lumiere != null and _lueur > 0.0:
 		# la lumière d'un feu vacille (data « lumiere.scintillement »)
 		_t_lueur += delta
 		_lumiere.energy = _energie * (1.0 + _lueur * (0.6 * sin(_t_lueur * 11.0 + index) + 0.4 * sin(_t_lueur * 6.7 + index * 0.5)))
+	elif _lumiere != null and def.get("lumiere", {}).get("selon_jour", false) and carte.cycle != null:
+		# lumière du dehors (sortie d'une grotte, puits de jour) : elle suit l'heure
+		_lumiere.energy = _energie * clampf(1.0 - 0.9 * float(carte.cycle.ciel_a(Etat.heure())["etoiles"]), 0.0, 1.0)
 	if _brule > 0.0:
 		_bruler(delta)
 	if epuise and repousse_restante > 0.0:
@@ -709,7 +733,7 @@ func _point_du_biome(p: Vector2, r: float) -> Vector2:
 		var n := int(p.distance_to(q) / 8.0) + 1
 		for i in range(1, n + 1):
 			var e := p.lerp(q, float(i) / n)
-			if (biome != "" and carte.biome_a(e) != biome) or carte.eau_bloque(e):
+			if (biome != "" and carte.biome_a(e) != biome) or carte.eau_bloque(e) or carte.roche_bloque(e):
 				ok = false
 				break
 		if ok and carte.libre(q, 3.0, self):
@@ -773,13 +797,13 @@ func _choisir_cap(menace: Vector2, conf: Dictionary, barree := false) -> Vector2
 	return choix
 
 
-## Distance qu'on peut parcourir depuis p vers dir avant de rencontrer l'eau (au plus portee).
+## Distance qu'on peut parcourir depuis p vers dir avant de rencontrer l'eau ou une paroi de grotte (au plus portee).
 func _route_libre(p: Vector2, dir: Vector2, portee: float) -> float:
 	var d := 0.0
 	while d < portee:
 		var suivant := minf(d + 8.0, portee)
 		var q := p + dir * suivant
-		if carte.eau_bloque(q) and not carte.sur_pont(q):
+		if (carte.eau_bloque(q) and not carte.sur_pont(q)) or carte.roche_bloque(q):
 			return d
 		d = suivant
 	return portee
@@ -811,8 +835,8 @@ func _pas(dir: Vector2, longueur: float) -> bool:
 	if biome != "" and _peur != "fuite" and carte.biome_a(p) != biome and carte.biome_a(position) == biome:
 		return false
 	if carte.libre(p, 3.0, self) or ((_proie != null or _peur == "fuite") and not carte.libre(position, 3.0, self) \
-			and (not carte.eau_bloque(p) or carte.eau_bloque(position))):
-		# (une bête coincée contre un obstacle s'en dégage, sans entrer dans l'eau)
+			and not carte.roche_bloque(p) and (not carte.eau_bloque(p) or carte.eau_bloque(position))):
+		# (une bête coincée contre un obstacle s'en dégage, sans entrer dans l'eau ni la paroi)
 		position = p
 		return true
 	return false
@@ -1008,7 +1032,7 @@ func _set_selectionne(v: bool) -> void:
 
 ## Ombre au sol, ellipse pixelisée sous le pied ; anneau sous l'objet visé.
 func _draw() -> void:
-	if sprite == null or def.has("aquatique"):
+	if sprite == null or def.has("aquatique") or (def.get("sans_ombre", false) and not selectionne and _hauteur_vol <= 0.0):
 		return
 	var l := clampf(_largeur * 0.32, 4.0, 30.0)
 	if _hauteur_vol > 0.0:
@@ -1152,6 +1176,7 @@ func embraser(conf: Dictionary) -> void:
 		return
 	_incendie = conf
 	_brule = float(conf.get("duree_s", 40.0))
+	carte.embrases[self] = true
 	self.selectionne = false
 	var u := _rect_dessine()
 	if conf.has("lumiere") and _lumiere == null:
@@ -1302,6 +1327,17 @@ func maj_plan() -> void:
 	_plan.offset = Vector2(-int(tp.x) / 2, -tp.y)
 	_largeur = tp.x
 	queue_redraw()
+
+
+## L'objet a-t-il changé depuis sa naissance ? Sinon son état n'a pas à être gardé (carte.noter_etat).
+func a_change() -> bool:
+	return epuise or usages > 0 or repousse_restante > 0.0 or vie > 0.0 or restes > 0 or not chantier.is_empty()
+
+
+## La même question, pour un état déjà écrit dans une sauvegarde.
+static func etat_change(d: Dictionary) -> bool:
+	return d.get("epuise", false) or int(d.get("usages", 0)) > 0 or float(d.get("repousse", 0.0)) > 0.0 \
+		or float(d.get("vie", -1.0)) > 0.0 or int(d.get("restes", 0)) > 0 or not d.get("chantier", {}).is_empty()
 
 
 func vers_dict() -> Dictionary:

@@ -16,6 +16,7 @@ var materiau_saison: ShaderMaterial
 var _saison_id := ""
 var cle_couleurs := "couleurs"   # « couleurs_carte » sur la carte vue de dessus (data/saisons.json)
 var teinte_meteo := Color.WHITE   # réglée par la météo (ciel couvert)
+var obscurite = null              # sous terre : teinte (Color) qui remplace celle du ciel, sinon null
 var eclair := 0.0                 # éclair d'orage, 0..1
 var vent := 0.0                   # réglé par la météo : < 0 vers la gauche, > 0 vers la droite
 var _materiaux_vent: Dictionary = {}   # souplesse -> ShaderMaterial (mêmes couleurs de saison)
@@ -169,7 +170,7 @@ func _appliquer() -> void:
 	var c := ciel_a(Etat.heure())
 	if _modulation:
 		var teinte: Color = c["teinte"] * teinte_meteo
-		_modulation.color = teinte.lerp(Color(1.5, 1.5, 1.6), eclair)
+		_modulation.color = teinte.lerp(Color(1.5, 1.5, 1.6), eclair) if obscurite == null else obscurite
 	if _etoiles:
 		# les nuages cachent les étoiles
 		_etoiles.modulate.a = c["etoiles"] * teinte_meteo.v
@@ -177,7 +178,7 @@ func _appliquer() -> void:
 	if nuit != _etait_nuit:
 		_etait_nuit = nuit
 		var msg: Dictionary = _ambiance.get("messages", {})
-		if Etat.en_cours and Etat.temps_jeu > 1.0:
+		if Etat.en_cours and Etat.temps_jeu > 1.0 and obscurite == null:
 			Etat.dire(msg.get("crepuscule" if nuit else "aube", ""))
 		Etat.signaler("nuit_tombee" if nuit else "aube_levee")
 

@@ -45,6 +45,9 @@ var _outil_main: Sprite2D = null     # l'outil tenu, dessiné dans la main penda
 var _outil_anim := ""                # animation de corps jouée avec l'outil en main
 var _outil_suivi: Array = []         # [x, y, angle] de la main, image par image
 var _outil_id := ""
+var distant := false                 # dirigé depuis un autre appareil (scripts/ensemble.gd)
+var couleur_joueur := ""             # couleur de palette de la plume du joueur qui le dirige
+var _reseau: Dictionary = {}         # dernière position reçue
 
 
 func configurer(k: Node, p: Node, id: int, pos: Vector2) -> void:
@@ -85,6 +88,8 @@ func mettre_a_jour_apparence() -> void:
 	_outil_anim = ""
 	var ancien := sprite
 	sprite = FabriqueSprites.creer(decl)
+	if not enfant:
+		sprite.material = Apparence.materiau(int(m["variante"]), m.get("apparence", {}))
 	if ancien:
 		sprite.flip_h = ancien.flip_h
 		ancien.queue_free()
@@ -319,6 +324,9 @@ func _process(delta: float) -> void:
 		_maj_icone_tache()
 	if carte and carte.effets and not _couche:
 		carte.effets.souffler(self, delta, _taille().x, _taille().y, sprite.flip_h)
+	if distant:
+		_suivre_reseau(delta)
+		return
 	if occupe():
 		_geste_restant -= delta
 		_effet_du_geste(delta)
@@ -541,6 +549,11 @@ func _suivre_meneur(delta: float) -> void:
 	var m: Node2D = partie.humain
 	if m == null or m == self:
 		return
+	# resté dehors (ou dans la grotte) : il attend là
+	if carte.gen.rang_grotte(m.position) != carte.gen.rang_grotte(position):
+		if sprite.animation != _nom_repos():
+			sprite.play(_nom_repos())
+		return
 	var su: Dictionary = Donnees.population.get("suite", {})
 	var rang := 1
 	for h in partie.humains.values():
@@ -585,7 +598,7 @@ func _marcher(dir: Vector2, delta: float, max_d := INF, allure := 1.0) -> void:
 	var p := position
 	if carte.libre(voulu, r, self):
 		p = voulu
-	elif not carte.libre(position, r, self) and not carte.eau_bloque(voulu):
+	elif not carte.libre(position, r, self) and not carte.eau_bloque(voulu) and not carte.roche_bloque(voulu):
 		# déjà pris dans l'emprise d'un rocher ou d'un flanc (morceau chargé sous ses pieds) :
 		# on le laisse en sortir, sinon il resterait figé pour toujours
 		p = voulu
@@ -684,6 +697,14 @@ func _draw() -> void:
 		for k in 12:
 			if k % 2 == 0:
 				draw_line(pts[k] * 1.4, pts[(k + 1) % 12] * 1.4, c, 0.5)
+	if couleur_joueur != "":
+		# la plume du joueur, plantée au-dessus de la tête
+		var haut := Vector2(0, -34)
+		var plume := PackedVector2Array([haut, haut + Vector2(-2.5, -4), haut + Vector2(0, -9), haut + Vector2(2.5, -4)])
+		draw_colored_polygon(plume, Donnees.couleur(couleur_joueur))
+		plume.append(haut)
+		draw_polyline(plume, Donnees.couleur("terre_1"), 0.5)
+		draw_line(haut + Vector2(0, 2), haut + Vector2(0, -7), Donnees.couleur("terre_1"), 0.5)
 	elif not selectionne and _icone_tache:
 		draw_texture(_icone_tache, Vector2(-5, -42))
 
@@ -710,3 +731,60 @@ func confier(id_tache: String) -> void:
 	_reflexion = 0.0
 	_maj_icone_tache()
 	Etat.essayer("fait:tache")
+
+
+# ------------------------------------------------------------------ jouer à plusieurs
+## Ce qu'un autre appareil doit savoir pour me dessiner : position, animation, côté, vue, cadence.
+func pour_reseau() -> Array:
+	return [position, String(sprite.animation), sprite.flip_h, vue, snappedf(sprite.speed_scale, 0.01)]
+
+
+## Le personnage suit désormais un joueur sur un autre appareil : il ne décide plus rien ici.
+func confier_a_un_joueur() -> void:
+	annuler()
+	_liberer()
+	_geste_restant = 0.0
+	_geste_fin = Callable()
+	_lever()
+	_maj_outil_main()
+	distant = true
+	_reseau = {}
+
+
+## Il redevient un villageois.
+func rendre() -> void:
+	distant = false
+	_reseau = {}
+	marquer_joueur("")
+	sprite.speed_scale = 1.0
+	sprite.play(_nom_repos())
+
+
+func marquer_joueur(couleur: String) -> void:
+	if couleur != couleur_joueur:
+		couleur_joueur = couleur
+		queue_redraw()
+
+
+## Position reçue d'un autre appareil : sa forme est vérifiée avant de servir.
+func suivre_joueur(p) -> void:
+	if not (p is Array) or p.size() != 5 or not (p[0] is Vector2 and p[1] is String and p[2] is bool
+			and p[3] is String and p[4] is float) or not p[0].is_finite():
+		return
+	_reseau = {"pos": p[0], "anim": p[1], "flip": p[2], "vue": p[3], "allure": clampf(p[4], 0.0, 4.0)}
+
+
+## Glisse vers la dernière position reçue, avec l'animation que l'autre joueur voit chez lui.
+func _suivre_reseau(delta: float) -> void:
+	if _reseau.is_empty():
+		return
+	var but: Vector2 = _reseau["pos"]
+	if position.distance_to(but) > float(Donnees.ensemble.get("saut_u", 120.0)):
+		position = but
+	else:
+		position = position.lerp(but, 1.0 - exp(-float(Donnees.ensemble.get("souplesse", 12.0)) * delta))
+	vue = _reseau["vue"]
+	sprite.flip_h = _reseau["flip"]
+	if sprite.animation != _reseau["anim"] and sprite.sprite_frames.has_animation(_reseau["anim"]):
+		sprite.play(_reseau["anim"])
+	sprite.speed_scale = _reseau["allure"]

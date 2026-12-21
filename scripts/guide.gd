@@ -298,7 +298,7 @@ func _process(delta: float) -> void:
 	_t += delta
 	if hud and "partie" in hud:
 		partie = hud.partie
-	var jeu := partie != null and partie.humain != null and is_instance_valid(partie.humain) and Etat.en_cours and Etat.vivant
+	var jeu := not Etat.invite and partie != null and partie.humain != null and is_instance_valid(partie.humain) and Etat.en_cours and Etat.vivant
 	if not jeu or not actif():
 		_carte.visible = false
 		_fleche.visible = false
@@ -547,7 +547,7 @@ func _objet_proche(filtre: Callable) -> Node:
 		if not is_instance_valid(o) or not ("def" in o) or not o.visible or not o.has_method("est_interactif"):
 			continue
 		var d: float = o.position.distance_to(h)
-		if d > PORTEE_RECHERCHE or not o.est_interactif() or not filtre.call(o):
+		if d > PORTEE_RECHERCHE or d >= note or not o.est_interactif() or not filtre.call(o):
 			continue
 		var n := d + (0.0 if o.verifier().get("ok", true) else 600.0)
 		if n < note:
@@ -635,6 +635,9 @@ func _placer_fleche(pause: bool) -> void:
 		monde_pos = Vector2(ob.position.x, haut - 2.0)
 	else:
 		monde_pos = _cible["pos"]
+	# au fond d'une grotte, ce qu'on cherche dehors est d'abord derrière la sortie
+	if partie.monde.sous_terre(partie.humain.position) and not partie.monde.sous_terre(monde_pos):
+		monde_pos = partie.monde.gen.galerie(partie.monde.gen.rang_grotte(partie.humain.position)).sortie
 	var ecran_px: Vector2 = partie.get_viewport().get_canvas_transform() * monde_pos
 	var p := ecran_px / float(Donnees.ECHELLE_ART)
 	var ecran := _ecran()

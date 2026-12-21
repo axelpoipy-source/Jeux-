@@ -90,7 +90,7 @@ func prix(id: String) -> int:
 
 ## Ajoute des points (découverte) ; « raison » sert à l'affichage (recette, evenement, membre).
 func gagner(n: int, raison := "") -> void:
-	if n <= 0 or not Etat.en_cours:
+	if n <= 0 or not Etat.en_cours or Etat.invite:
 		return
 	points += n
 	points_gagnes_total += n

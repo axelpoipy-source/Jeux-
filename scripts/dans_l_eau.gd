@@ -65,13 +65,19 @@ func _genoux() -> float:
 
 func _process(delta: float) -> void:
 	_temps += delta
+	# une bête hors de l'écran : personne ne voit ses pattes
+	if not ("membre_id" in corps) and is_instance_valid(corps.get("carte")) and not corps.carte.en_vue(corps.position):
+		return
 	var sp: AnimatedSprite2D = corps.get("sprite")
 	if sp != _sprite:
 		# nouvelle tenue, nouvelle image : on reprend le shader
 		_sprite = sp
 		if _sprite:
-			_mat = ShaderMaterial.new()
-			_mat.shader = _shader
+			_mat = _sprite.material as ShaderMaterial
+			# un personnage aux teintes choisies a déjà un matériau, qui sait aussi couper à la ligne d'eau
+			if _mat == null or _mat.shader != Apparence.SHADER:
+				_mat = ShaderMaterial.new()
+				_mat.shader = _shader
 			_mat.set_shader_parameter("eau", Donnees.couleur("eau_1"))
 			_sprite.material = _mat
 	if _sprite == null or not is_instance_valid(corps.get("carte")):

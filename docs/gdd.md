@@ -287,6 +287,18 @@ La caméra ne colle plus au personnage : elle le rejoint en douceur (amorti expo
 
 Zoom (17/12, demande d'Axel) : molette de la souris, pincement à deux doigts, pincement du pavé tactile ou touches + et -. Niveaux `camera.zoom.niveaux` (2 = vue normale, 1 = deux fois plus de monde, 3 et 4 = gros plans). Seuls les niveaux qui gardent des pixels d'art entiers à l'écran sont proposés (sur une zone de jeu ×1, le 3 est sauté) ; un pincement zoome librement puis se cale sur le niveau le plus proche au relâché. En zoomant, le buste du personnage garde sa place à l'écran ; au zoom normal le cadrage est celui d'avant. Le ciel et les nuages gardent leur taille à l'écran, les montagnes lointaines rapetissent avec le reste.
 
+## Intérieur des grottes (21/12, demande d'Axel)
+
+« Pouvoir rentrer dans les grottes avec une nouvelle carte et des galeries. » L'action sur une entrée de grotte fait passer dessous, par un court fondu au noir. Chaque entrée mène à son propre réseau : une salle d'entrée, six à neuf salles reliées par des galeries sinueuses, une ou deux boucles et des culs-de-sac. Il est tiré de la graine du monde et de l'entrée : on retrouve toujours la même grotte, et ce qu'on y a pris, peint ou miné reste fait.
+
+- **Le noir.** Il fait noir à toute heure. Les mains vides, on ne voit qu'à quelques pas ; la torche ou la lampe à graisse équipée éclaire loin (et aussi la nuit, dehors). La lumière du jour entre par la sortie et par les puits de jour, et baisse avec le soir.
+- **Les salles.** Sanctuaire aux parois peintes par d'autres avant nous, tanière d'ours, lac souterrain où l'on boit, forêt de stalagmites et de colonnes, puits de jour, parfois un filon de cuivre. Silex, ocre et os dans les culs-de-sac ; chauves-souris qui s'envolent quand on approche.
+- **Peindre.** Une paroi lisse reçoit la peinture pariétale de la tribu et la garde.
+- **La carte.** Sous terre, le bouton de la carte montre la carte de la grotte, qui se dévoile galerie par galerie.
+- **Abri.** Même fraîcheur toute l'année, ni pluie ni neige ; on n'y bâtit pas. On ressort en marchant jusqu'à la lumière.
+
+Réglages : `data/carte/grottes.json` ; objets : `data/objets/grotte.json` ; vérification : `tests/test_interieur_grottes.gd`.
+
 ## Grottes dans les flancs de montagne (17/12, demande d'Axel)
 
 L'entrée de grotte n'est plus un bloc posé sur le chemin : c'est un flanc de montagne dessiné en arrière-plan (« derriere » : derrière le décor, les plantes et les personnages), avec la bouche creusée au pied. On l'explore en passant devant. Les éléments immobiles trop proches de l'entrée sont écartés à la génération (« degagement_px »). Le pied s'enfonce sous le sol grâce à l'ancrage générique (« ancrage_sol »).
@@ -362,3 +374,13 @@ La carte est générée par morceaux de 24 × 24 cases autour du personnage, dan
 - Glisser du doigt ou de la souris la parcourt ; molette, galets − / + ou touches + / − zooment ; le galet du milieu revient sur le personnage ; les flèches et ZQSD la font défiler.
 - Tout est dans `data/carte/atlas.json` (rayon de vue, frange, couleurs et motifs par terrain, lieux, places, zooms) ; la carte vue est gardée dans la sauvegarde (bits par morceau).
 - Les autres systèmes posent leurs repères sans toucher à la carte : `atlas.marquer(cle, icone, position)` / `atlas.oublier(cle)` (villages, routes et marchands du monde vivant à venir).
+
+## Jouer à plusieurs (21/12, demande d'Axel ; étape 1 en place)
+
+- 2 à 4 joueurs dans le même monde et la même tribu, par un lien web, sur PC et téléphone. L'hôte ouvre « Jouer ensemble » dans les Réglages, touche « Inviter » et envoie le lien ; ouvrir le lien fait entrer dans sa partie.
+- « Chercher autour » montre les parties ouvertes sur le même wifi, sans lien : l'hôte accepte ou refuse chaque demande.
+- L'hôte fait vivre la partie et la sauvegarde. L'invité arrive comme nouveau membre de la tribu ; s'il revient, il retrouve son personnage. Quand il part, son personnage redevient un villageois.
+- La sauvegarde de l'invité n'est jamais touchée : il retrouve son monde en quittant.
+- À plusieurs, une fenêtre ouverte n'arrête plus le temps. La pause et la vitesse sont celles de l'hôte, pour tous.
+- Étape 1 : se voir, marcher et explorer. L'invité n'agit pas encore, et ses besoins attendent. Étapes suivantes : agir ensemble, vivre ensemble (fabriquer, bâtir, savoirs), rendre solide (mort, retour, joueurs éloignés), puis versions installées sans Internet.
+- Réglages et messages : `data/ensemble.json`. Code : `scripts/ensemble.gd` (partie), `scripts/liaison.gd` (transport), `scripts/relais.gd` (service de mise en relation), `scripts/voisinage.gd` (même wifi).
