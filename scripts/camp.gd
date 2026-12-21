@@ -112,11 +112,12 @@ func depots() -> Array:
 ## provisions à côté (data/camp.json « reserve ») ; un sac trop lourd s'y vide aussitôt.
 func maj_reserve() -> void:
 	var c: Dictionary = conf().get("reserve", {})
-	if c.is_empty() or partie == null or partie.monde == null or Etat.get("invite") == true:
+	if c.is_empty() or partie == null or partie.monde == null \
+			or partie.humain == null and Etat.invite:
 		return
 	var f := feu()
 	var zones := depots()
-	if zones.is_empty() and f != null and Etat.gestion_tribu:
+	if zones.is_empty() and f != null and Etat.gestion_tribu and not Etat.invite:
 		var id: String = c["premier_depot"]
 		var p := proposer_place({"place_objet": id})
 		if is_nan(p.x):
@@ -128,13 +129,7 @@ func maj_reserve() -> void:
 	for o in zones:
 		total += float(o.def["camp"]["stockage"])
 	Etat.capacite_reserve = total
-	var ici := false
-	if total > 0.0 and partie.humain != null:
-		var h: Vector2 = partie.humain.position
-		var r := float(c.get("acces_px", 200))
-		ici = f != null and h.distance_to(f.position) <= r
-		for o in zones:
-			ici = ici or h.distance_to(o.position) <= r
+	var ici: bool = partie.humain != null and pres_de_la_reserve(partie.humain.position)
 	if ici != Etat.au_camp:
 		Etat.au_camp = ici
 		Etat.inventaire_change.emit()
@@ -147,8 +142,22 @@ func maj_reserve() -> void:
 			o.sprite.play(anim)
 
 
+## Celui qui se tient en p est-il à portée de la réserve ?
+func pres_de_la_reserve(p: Vector2) -> bool:
+	if Etat.capacite_reserve <= 0.0:
+		return false
+	var r := float(conf().get("reserve", {}).get("acces_px", 200))
+	var f := feu()
+	if f != null and p.distance_to(f.position) <= r:
+		return true
+	return depots().any(func(o): return p.distance_to(o.position) <= r)
+
+
 ## Pose à terre n unités de id : dans le ballot tout proche, sinon dans un nouveau. Vrai si c'est fait.
 func poser_a_terre(id: String, n: int) -> bool:
+	if Etat.invite:
+		Etat.pour_hote.emit("poser_a_terre", [id, n], false)
+		return Etat.quantite_sac(id) > 0
 	var c: Dictionary = conf().get("reserve", {})
 	var carte: Node = partie.monde
 	var h: Node2D = partie.humain
@@ -424,6 +433,9 @@ func proposer_place(r: Dictionary, pres_de := Vector2(NAN, NAN)) -> Vector2:
 ## Pose le plan fantôme du bâtiment (rien n'est payé) ; chaque geste « bâtir » y dépose ensuite
 ## des ressources, et le bâtiment se monte morceau par morceau (demande d'Axel du 21/12).
 func poser_chantier(r: Dictionary, p: Vector2) -> Node:
+	if Etat.invite:
+		Etat.pour_hote.emit("poser_chantier", [r["id"], p], false)
+		return null
 	var v := verifier(r)
 	if not v["ok"]:
 		Etat.dire(v["raison"])
@@ -540,6 +552,9 @@ func avancer(o: Node) -> bool:
 ## bâtiment d'avant.
 func demonter(o: Node) -> void:
 	if not is_instance_valid(o) or o.chantier.is_empty():
+		return
+	if Etat.invite:
+		Etat.pour_hote.emit("demonter", [partie.monde.reference(o)], false)
 		return
 	depose(o)
 	var rendu: Dictionary = o.chantier.get("pris", {})

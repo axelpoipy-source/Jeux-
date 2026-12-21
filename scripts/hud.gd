@@ -855,6 +855,8 @@ func _dessiner_tribu() -> void:
 
 ## Le sac suit le stock : il montre l'outil en main et sautille quand il se remplit.
 func _maj_stock() -> void:
+	if Etat.acteur != 0:
+		return                   # c'est le sac d'un autre joueur
 	var main := ""
 	var ordre := Etat.emplacements()
 	if not ordre.is_empty():
@@ -1176,8 +1178,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			basculer("camp")
 	elif _panneau != null:
 		return
-	elif Etat.invite and not (event.is_action("zoom_plus") or event.is_action("zoom_moins")):
-		partie.refuse_a_l_invite()
+	elif Etat.invite and ["suivant", "vitesse", "pause_jeu", "sauver_vite", "charger_vite"].any(func(a): return event.is_action(a)):
+		Etat.dire(_ensemble().message("a_l_hote"))
 	elif event.is_action("agir"):
 		partie.agir_le_plus_proche()
 	elif event.is_action("zoom_plus"):
@@ -1304,9 +1306,6 @@ func montrer_ensemble() -> void:
 
 
 func _ouvrir(nom: String, arg = null) -> void:
-	if Etat.invite and not (nom in Donnees.ensemble.get("fenetres_invite", [])):
-		partie.refuse_a_l_invite()
-		return
 	_habiller_theme(_theme)
 	_fermer_tiroir_si("")
 	if _panneau:
@@ -2106,6 +2105,8 @@ var _icones_objets: Dictionary = {}
 
 ## Une recette vient d'être trouvée : elle est notée dans le livre, qui clignote à l'atelier.
 func _sur_recette(id: String) -> void:
+	if Etat.acteur != 0:
+		return
 	_recettes_neuves[id] = true
 	# la dernière recette trouvée est en tête du livre (partie.recettes_visibles) : il s'ouvrira
 	# sur la première double page
@@ -2439,7 +2440,7 @@ func _remplir_tribu(boite: Control) -> void:
 		rangee.custom_minimum_size = Vector2(190, 18)
 		rangee.tooltip_text = "Tu le diriges" if id == dirige else "Diriger"
 		var h: Node2D = partie.humains.get(id) if partie and "humains" in partie else null
-		rangee.disabled = id == dirige or h == null or not is_instance_valid(h)
+		rangee.disabled = id == dirige or h == null or not is_instance_valid(h) or h.get("distant") == true
 		if not rangee.disabled:
 			rangee.pressed.connect(func():
 				fermer_panneau()
@@ -2568,8 +2569,6 @@ func _nom_dans_le_monde(o: Node) -> String:
 
 func ouvrir_taches(h: Node2D) -> void:
 	fermer_taches()
-	if Etat.invite:
-		return
 	if partie.camp == null:
 		return
 	_anneau_de = h
@@ -2583,6 +2582,8 @@ func ouvrir_taches(h: Node2D) -> void:
 	var n := choix.size() + 1
 	var rayon := 24.0 + maxf(0.0, n - 6) * 2.5
 	for k in n:
+		if k == 0 and Etat.invite:
+			continue             # un invité garde son personnage
 		var b := Button.new()
 		b.focus_mode = Control.FOCUS_NONE
 		b.custom_minimum_size = Vector2(18, 18)

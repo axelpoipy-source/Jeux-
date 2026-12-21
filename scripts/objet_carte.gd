@@ -260,7 +260,7 @@ func _travailler(acteur_id := -1) -> void:
 		return
 	# marchands (« choix ») : le joueur choisit son échange dans une fenêtre (Hud.ouvrir_echange)
 	if def["camp"].get("choix", false) and carte and carte.heros and "partie" in carte.heros \
-			and carte.heros.partie and carte.heros.partie.hud and acteur_id == carte.heros.membre_id:
+			and carte.heros.partie and carte.heros.partie.hud and carte.heros.get("distant") != true and acteur_id == carte.heros.membre_id:
 		carte.heros.partie.hud.ouvrir_echange(self)
 		return
 	for t in connues:
@@ -282,6 +282,7 @@ func transformer(t: Dictionary) -> bool:
 		return false
 	Etat.retirer(t.get("entree", {}))
 	Etat.ajouter(t.get("sortie", {}))
+	_prevenir_hote("transformer", t)
 	Etat.dire("+ " + Donnees.texte_cout(t.get("sortie", {})))
 	Etat.essayer("fait:travailler")
 	if t.has("evenement"):
@@ -300,11 +301,18 @@ func echanger(t: Dictionary) -> bool:
 		return false
 	Etat.retirer(t.get("entree", {}))
 	Etat.ajouter(t.get("sortie", {}))
+	_prevenir_hote("echanger", t)
 	Etat.dire("+ " + Donnees.texte_cout(t.get("sortie", {})))
 	Etat.essayer("fait:echanger")
 	if t.has("evenement"):
 		Etat.signaler(t["evenement"])
 	return true
+
+
+## Chez un invité, l'hôte refait ce geste avec son sac (scripts/ensemble.gd).
+func _prevenir_hote(geste: String, t: Dictionary) -> void:
+	if Etat.invite:
+		Etat.pour_hote.emit(geste, [carte.reference(self), def["camp"]["transformations"].find(t)], true)
 
 
 func duree_usage() -> float:
@@ -410,7 +418,7 @@ func _agir(acteur_id: int) -> void:
 	if def.has("message_action"):
 		Etat.dire(str(def["message_action"]))
 	# une entrée de grotte, une sortie : on passe de l'autre côté (partie_carte.passer)
-	if def.has("passage") and carte.heros != null and acteur_id == carte.heros.membre_id and carte.heros.partie.has_method("passer"):
+	if def.has("passage") and carte.heros != null and carte.heros.get("distant") != true and acteur_id == carte.heros.membre_id and carte.heros.partie.has_method("passer"):
 		carte.heros.partie.passer(self)
 	var ep: Dictionary = def.get("epuisement", {})
 	if not ep.is_empty():
@@ -572,11 +580,14 @@ var _retard := 0.0               # distance de la bête à sa place dans la hard
 ## Une bête erre dans son biome ; une harde se déplace ensemble autour d'un centre qui dérive, et
 ## fuit ensemble dès qu'un de ses membres voit le personnage de trop près (data : comportement).
 func _bouger(delta: float) -> void:
+	if _reseau_s > 0.0:
+		_suivre_reseau(delta)
+		return
 	var c: Dictionary = def["comportement"]
 	if c.has("predateur") and _chasser(c["predateur"], delta):
 		return
 	var cr: Dictionary = c.get("craintif", {})
-	var h: Node2D = carte.heros
+	var h: Node2D = carte.joueur_proche(position)
 	if _peur == "cache":
 		_cache -= delta
 		if _cache <= 0.0:
@@ -830,6 +841,41 @@ func _animer(anim: String, d: Vector2) -> void:
 	if absf(d.x) > 0.1:
 		# les feuilles des bêtes regardent vers la droite
 		sprite.flip_h = d.x < 0.0
+
+
+# ------------------------------------------------------------------ à plusieurs
+var _reseau: Array = []          # chez un invité : [position, animation, côté, visible, hauteur] vus par l'hôte
+var _reseau_s := 0.0             # tant qu'il en arrive, la bête suit celle de l'hôte
+
+
+func pour_reseau() -> Array:
+	return [position, String(sprite.animation), sprite.flip_h, visible, _hauteur_vol]
+
+
+func recevoir_position(p) -> void:
+	if p is Array and p.size() == 5 and p[0] is Vector2 and p[0].is_finite() and p[1] is String and p[2] is bool \
+			and p[3] is bool and p[4] is float and sprite != null and not epuise:
+		_reseau = p
+		_reseau_s = 1.0
+
+
+func _suivre_reseau(delta: float) -> void:
+	_reseau_s -= delta
+	if _reseau_s <= 0.0:
+		_origine = position
+		_cible = position
+	var but: Vector2 = _reseau[0]
+	var loin := position.distance_to(but) > float(Donnees.ensemble.get("saut_u", 120.0))
+	position = but if loin or not visible else position.lerp(but, 1.0 - exp(-float(Donnees.ensemble.get("souplesse", 12.0)) * 0.6 * delta))
+	visible = _reseau[3]
+	_peur = "calme" if visible and _reseau[4] <= 0.0 else ("envol" if visible else "cache")
+	sprite.flip_h = _reseau[2]
+	if sprite.animation != _reseau[1] and sprite.sprite_frames.has_animation(_reseau[1]):
+		sprite.play(_reseau[1])
+	if _hauteur_vol != _reseau[4]:
+		_hauteur_vol = _reseau[4]
+		sprite.offset.y = _offset_sol - round(_hauteur_vol)
+		queue_redraw()
 
 
 # ------------------------------------------------------------------ prédateurs
@@ -1310,6 +1356,7 @@ func depuis_dict(d: Dictionary) -> void:
 	restes = int(d.get("restes", 0))
 	vie = float(d.get("vie", vie))
 	chantier = d.get("chantier", {}).duplicate(true)
+	contenu.clear()
 	for id in d.get("contenu", {}):
 		contenu[str(id)] = int(d["contenu"][id])
 	if not chantier.is_empty():

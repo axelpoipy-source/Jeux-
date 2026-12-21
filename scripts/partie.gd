@@ -489,7 +489,15 @@ func combiner(sol: Dictionary, sur_place := false, choix := {}) -> Dictionary:
 	if not v["ok"]:
 		Etat.essayer("echec:fabriquer_lieu")
 		return {"resultat": "lieu", "recette": r, "raison": v["raison"]}
-	if sur_place:
+	if sur_place and Etat.invite:
+		# l'hôte refait cette combinaison ; ce qui va au sac s'y voit tout de suite, ce qui se pose dans
+		# le monde vient de lui
+		var au_sac := r.has("produit") and not (r.has("place_objet") or r.has("pres_d_eau") or r.has("trace") or r.has("remplace"))
+		Etat.pour_hote.emit("combiner", [pose, r["id"], fois], au_sac)
+		Etat.retirer(_cout_fois(r, fois))
+		if au_sac:
+			_terminer_recette_fois(r, fois)
+	elif sur_place:
 		Etat.retirer(_cout_fois(r, fois))
 		_terminer_recette_fois(r, fois)
 	else:

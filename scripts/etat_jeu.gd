@@ -57,7 +57,11 @@ var guide: Dictionary = {}
 # jouer à plusieurs (scripts/ensemble.gd)
 var invite := false                   # le monde affiché est celui de l'hôte : rien ne se décide ni ne se sauve ici
 var joueurs: Dictionary = {}          # identité d'un joueur invité -> id du membre qu'il dirige
-var proteges: Dictionary = {}         # membres dirigés par un invité : ils ne peuvent pas encore boire ni manger, leurs besoins attendent
+var diriges: Dictionary = {}          # membres dirigés par un joueur, sur un autre appareil ou ici
+var sacs: Dictionary = {}             # membre dirigé par un invité -> {"inventaire", "equipement"} : chacun a le sien
+var acteur := 0                       # hôte : le membre de l'invité dont on fait l'action en ce moment (0 : l'hôte)
+signal pour_un_joueur(id: int, quoi: String, valeur)          # hôte : ce que l'action d'un invité doit lui montrer
+signal pour_hote(nom: String, args: Array, muet: bool)        # invité : une action à faire dans le monde de l'hôte
 
 
 ## personne : le personnage composé par le joueur (scripts/apparence.gd), vide pour celui d'origine.
@@ -86,7 +90,8 @@ func nouvelle_partie(g: int, personne: Dictionary = {}) -> void:
 	equipement.clear()
 	guide = {}
 	joueurs.clear()
-	proteges.clear()
+	diriges.clear()
+	sacs.clear()
 	vivant = true
 	en_cours = true
 	ajouter_membre(-1)
@@ -182,8 +187,6 @@ func _process(delta: float) -> void:
 		besoins_change.emit()
 		return
 	for m in membres.duplicate():
-		if proteges.has(m["id"]):
-			continue
 		if _usure(m, delta) or _degats_climat(m, delta):
 			continue
 		_rechauffer(m, delta)
@@ -243,9 +246,16 @@ func _usure(m: Dictionary, delta: float) -> bool:
 ## membres dans l'ordre de la tribu ; qui en a plusieurs enfile celui qui le protège le mieux du
 ## climat du moment (la fourrure dans la neige, la tunique légère au désert).
 func vetement_porte(m: Dictionary) -> String:
-	var rang := membres.find(m)
+	if invite:
+		return str(m.get("tenue", ""))       # l'hôte dit ce que chacun porte
+	var rang := 0
+	var tout: Dictionary
+	if sacs.has(int(m["id"])):
+		tout = sacs[int(m["id"])]["inventaire"]      # un joueur invité s'habille de son propre sac
+	else:
+		tout = tout_le_stock()
+		rang = membres.filter(func(x): return not sacs.has(int(x["id"]))).find(m)
 	var portes: Array = []
-	var tout := tout_le_stock()
 	for id in tout:
 		var v: Dictionary = Donnees.ressources.get(id, {}).get("vetement", {})
 		if not v.is_empty() and rang >= 0 and rang < int(tout[id]):
@@ -625,11 +635,8 @@ func _bilan_journalier() -> void:
 	dernier_bilan = {"jour": jour, "besoin": besoin, "mange": mange, "eau": eau_ok, "etat": etat_tribu,
 		"sans_toit": sans_toit, "sortes": sortes.size(), "bonus_varie": bonus_varie}
 	if etat_tribu <= 0.0 and not membres.is_empty():
-		var exposes := membres.filter(func(x): return not proteges.has(x["id"]))
-		if exposes.is_empty():
-			exposes = membres
-		var faible: Dictionary = exposes[0]
-		for m in exposes:
+		var faible: Dictionary = membres[0]
+		for m in membres:
 			if abs(age(m) - 30.0) > abs(age(faible) - 30.0):
 				faible = m
 		dire(t["message_deces"] % faible["nom"])
@@ -651,9 +658,9 @@ func _gacher_vivres() -> void:
 	var conserve: Array = camp_effets.get("conserve", [])
 	var gatables: Array = pr.get("ressources", [])
 	var perdu := {}
-	for lieu in [reserve, inventaire]:
+	for lieu in [reserve, inventaire] + sacs.values().map(func(s): return s["inventaire"]):
 		# les bâtiments ne protègent que ce qui est au camp : loin de lui, les vivres du sac se gâtent
-		var protege: Array = conserve if is_same(lieu, reserve) or au_camp else []
+		var protege: Array = conserve if is_same(lieu, reserve) or (au_camp and is_same(lieu, inventaire)) else []
 		for id in lieu.keys():
 			# la liste nomme des ressources ou des familles (« baies » : mûres, framboises…)
 			if not (id in gatables or Donnees.famille(id) in gatables):
@@ -695,7 +702,7 @@ func _naissances(delta: float) -> void:
 ## est gérée en commun, la blessure entame l'état de la tribu.
 func blesser(membre_id: int, degats: float, cause: String) -> void:
 	var m := membre(membre_id)
-	if m.is_empty() or invite or proteges.has(membre_id):
+	if m.is_empty() or invite:
 		return
 	signaler("blessure")
 	if gestion_tribu:
@@ -719,6 +726,10 @@ func _mourir(m: Dictionary, cause: String, texte := "") -> void:
 
 func signaler(id: String) -> void:
 	if invite:
+		# une première fois compte pour toute la tribu : l'hôte la note
+		if not evenements_vus.has(id):
+			evenements_vus[id] = true
+			pour_hote.emit("evenement", [id], true)
 		return
 	if id == str(_tribu().get("evenement_camp", "")):
 		fixer_tribu()
@@ -890,6 +901,9 @@ var _astuces_lues := false
 
 
 func essayer(cle: String) -> void:
+	if acteur != 0:
+		pour_un_joueur.emit(acteur, "essai", cle)
+		return
 	_lire_astuces()
 	for a in Donnees.astuces.get("astuces", []):
 		if astuces_vues.has(a["id"]) or not (cle in a.get("declencheurs", [])):
@@ -924,7 +938,77 @@ func oublier_astuces() -> void:
 
 
 func dire(texte: String) -> void:
+	if acteur != 0:
+		pour_un_joueur.emit(acteur, "dire", texte)
+		return
 	message.emit(texte)
+
+
+# ------------------------------------------------------------------ à plusieurs
+## Hôte : fait une action d'un joueur invité avec son sac et ses outils à lui (« inventaire » et
+## « equipement » deviennent les siens le temps de l'appel) ; faire ne doit rien attendre (await).
+func au_nom_de(id: int, pres_du_camp: bool, faire: Callable):
+	if not sacs.has(id):
+		sacs[id] = {"inventaire": {}, "equipement": {}}
+	var avant := [inventaire, equipement, acteur, au_camp, portee_stock]
+	inventaire = sacs[id]["inventaire"]
+	equipement = sacs[id]["equipement"]
+	acteur = id
+	au_camp = pres_du_camp
+	portee_stock = ""
+	var r = faire.call()
+	inventaire = avant[0]
+	equipement = avant[1]
+	acteur = avant[2]
+	au_camp = avant[3]
+	portee_stock = avant[4]
+	return r
+
+
+## Hôte : la partie telle que la voit l'invité qui dirige ce membre.
+func vers_dict_pour(id: int) -> Dictionary:
+	var d := vers_dict()
+	d.erase("sacs")
+	d.erase("joueurs")
+	d.merge(sac_de(id), true)
+	for m in d["membres"]:
+		m["tenue"] = vetement_porte(membre(int(m["id"])))
+	return d
+
+
+func sac_de(id: int) -> Dictionary:
+	var s: Dictionary = sacs.get(id, {"inventaire": {}, "equipement": {}})
+	return {"inventaire": s["inventaire"].duplicate(), "equipement": s["equipement"].duplicate(), "reserve": reserve.duplicate()}
+
+
+## Invité : l'état envoyé par l'hôte. garder_sac : des actions d'ici ne lui sont pas encore parvenues,
+## le sac d'ici est plus frais que le sien. L'interface n'est prévenue que de ce qui a changé.
+func recevoir(d: Dictionary, garder_sac: bool) -> void:
+	if garder_sac:
+		d.merge({"inventaire": inventaire.duplicate(), "equipement": equipement.duplicate(), "reserve": reserve.duplicate()}, true)
+	var avant := [inventaire.duplicate(), equipement.duplicate(), reserve.duplicate()]
+	set_block_signals(true)
+	depuis_dict(d)
+	set_block_signals(false)
+	if avant != [inventaire, equipement, reserve]:
+		inventaire_change.emit()
+		equipement_change.emit()
+	besoins_change.emit()
+
+
+func recevoir_sac(d: Dictionary) -> void:
+	for cle in ["inventaire", "equipement", "reserve"]:
+		if d.get(cle) is Dictionary:
+			var ici: Dictionary = get(cle)
+			ici.clear()
+			ici.merge(d[cle])
+	inventaire_change.emit()
+	equipement_change.emit()
+
+
+func _prevenir_hote(nom: String, args: Array) -> void:
+	if invite:
+		pour_hote.emit(nom, args, true)
 
 
 # ------------------------------------------------------------------ stock
@@ -1063,6 +1147,9 @@ func ajouter(gain: Dictionary) -> void:
 		if n > au_sac:
 			reserve[id] = int(reserve.get(id, 0)) + n - au_sac
 	inventaire_change.emit()
+	if acteur != 0:
+		pour_un_joueur.emit(acteur, "gain", gain.duplicate())
+		return
 	ressources_gagnees.emit(gain)
 
 
@@ -1099,11 +1186,11 @@ func capacite_sac() -> float:
 			contenant = maxf(contenant, float(p["contenants"][id]))
 	c += contenant
 	if not gestion_tribu:
-		var adultes := 0
+		var adultes := 0 if not diriges.is_empty() else -1      # sans compter les joueurs : ils portent leur sac
 		for m in membres:
-			if est_adulte(m):
+			if est_adulte(m) and not diriges.has(int(m["id"])):
 				adultes += 1
-		c += float(p.get("par_adulte_nomade", 0)) * maxi(0, adultes - 1)
+		c += float(p.get("par_adulte_nomade", 0)) * maxi(0, adultes)
 	return c * Technologies.modificateur("capacite_sac")
 
 
@@ -1149,6 +1236,7 @@ func deposer(id: String, n: int, sans_limite := false) -> int:
 		return 0
 	_oter(inventaire, id, k)
 	reserve[id] = int(reserve.get(id, 0)) + k
+	_prevenir_hote("deposer", [id, k, sans_limite])
 	inventaire_change.emit()
 	return k
 
@@ -1159,6 +1247,7 @@ func reprendre(id: String, n: int) -> int:
 	if k > 0:
 		inventaire[id] = quantite_sac(id) + k
 		_equiper_si_utile(id)
+		_prevenir_hote("reprendre", [id, k])
 		inventaire_change.emit()
 	return k
 
@@ -1336,6 +1425,7 @@ func equiper(id: String) -> void:
 	equipement.clear()
 	for i in mini(ordre.size(), portes.size()):
 		equipement[ordre[i]] = portes[i]
+	_prevenir_hote("equiper", [id])
 	essayer("fait:equiper")
 	equipement_change.emit()
 
@@ -1343,6 +1433,7 @@ func equiper(id: String) -> void:
 ## Remettre au sac l'outil d'un emplacement.
 func desequiper(emplacement: String) -> void:
 	if equipement.erase(emplacement):
+		_prevenir_hote("desequiper", [emplacement])
 		equipement_change.emit()
 
 
@@ -1400,6 +1491,7 @@ func appliquer_besoins(effet: Dictionary, membre_id: int) -> void:
 ## l'autre quand il le peut : un repas différent du précédent donne en plus le bonus de
 ## data/alimentation.json (« variete.bonus_sante »). Renvoie le nom mangé ou "".
 func manger(membre_id: int) -> String:
+	_prevenir_hote("manger", [])
 	var m := membre(membre_id)
 	var avant: String = str(m.get("dernier_repas", "")) if not m.is_empty() else ""
 	var meilleur := ""
@@ -1468,7 +1560,7 @@ func vers_dict() -> Dictionary:
 		"membres": membres.duplicate(true), "prochain_id": prochain_id, "attente_naissance": _attente_naissance,
 		"gestion_tribu": gestion_tribu, "etat_tribu": etat_tribu, "jour": jour,
 		"recettes_connues": recettes_connues.keys(), "evenements_vus": evenements_vus.keys(), "equipement": equipement.duplicate(),
-		"guide": guide.duplicate(true), "joueurs": joueurs.duplicate(), "duree_annee_s": float(_pop()["duree_annee_s"])}
+		"guide": guide.duplicate(true), "joueurs": joueurs.duplicate(), "sacs": sacs.duplicate(true), "duree_annee_s": float(_pop()["duree_annee_s"])}
 
 
 func depuis_dict(d: Dictionary) -> void:
@@ -1481,8 +1573,9 @@ func depuis_dict(d: Dictionary) -> void:
 	reserve.clear()
 	for id in d.get("reserve", {}):
 		reserve[str(id)] = int(d["reserve"][id])
-	au_camp = false
-	capacite_reserve = 0.0
+	if not invite:                 # chez un invité, camp.maj_reserve les tient à jour
+		au_camp = false
+		capacite_reserve = 0.0
 	portee_stock = ""
 	membres = d["membres"].duplicate(true)
 	for m in membres:
@@ -1504,6 +1597,12 @@ func depuis_dict(d: Dictionary) -> void:
 	joueurs.clear()
 	for j in d.get("joueurs", {}):
 		joueurs[str(j)] = int(d["joueurs"][j])
+	sacs.clear()
+	for id in d.get("sacs", {}):
+		var s := {"inventaire": {}, "equipement": d["sacs"][id].get("equipement", {}).duplicate()}
+		for x in d["sacs"][id].get("inventaire", {}):
+			s["inventaire"][str(x)] = int(d["sacs"][id]["inventaire"][x])
+		sacs[int(id)] = s
 	equipement.clear()
 	for e in d.get("equipement", {}):
 		if quantite_sac(str(d["equipement"][e])) > 0:

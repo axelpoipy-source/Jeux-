@@ -1,8 +1,9 @@
 extends Node
-## Jouer à plusieurs, étape 1 (demande d'Axel du 21/12) : 2 à 4 joueurs dans le même monde et la même
-## tribu. L'hôte fait vivre la partie et la sauvegarde ; chaque invité reçoit son monde, y dirige un
-## membre de la tribu, et tous se voient marcher. Réglages et messages : data/ensemble.json ; le
-## transport est dans scripts/liaison.gd. Pour l'instant un invité marche et explore, sans agir.
+## Jouer à plusieurs (demandes d'Axel du 21/12) : 2 à 4 joueurs indépendants dans le même monde et la
+## même tribu. Chacun a son personnage, son sac, ses outils et ses besoins ; le camp, ses réserves et
+## les savoirs sont communs. L'hôte fait vivre la partie et la sauvegarde : ce que fait un invité part
+## chez lui (Etat.pour_hote), il le refait avec le sac de cet invité (partie_carte.au_nom_de) et lui
+## répond. Réglages et messages : data/ensemble.json ; transport : scripts/liaison.gd.
 
 signal change                           # la fenêtre « Jouer ensemble » doit se redessiner
 
@@ -27,13 +28,19 @@ var _moi := 0                           # invité : le membre qu'il dirige
 var _charge := false                    # invité : le monde de l'hôte est prêt
 var _t_pos := 0.0
 var _t_etat := 0.0
-var _signature := 0
+var _t_betes := 0.0
 var _signature_savoirs := 0
+var _envoyees := 0                      # invité : actions envoyées à l'hôte
+var _faites := 0                        # invité : la dernière dont il a répondu
+var _en_cours: Array = []               # invité : [numéro, objet] visé par une action pas encore confirmée
 
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	Etat.mort.connect(func(_c): if etat == "hote": arreter())
+	Etat.membre_mort.connect(func(id, _c): if etat == "hote": _remplacer.call_deferred(int(id)))
+	Etat.pour_hote.connect(demander_hote)
+	Etat.pour_un_joueur.connect(_montrer_a)
 	_a_rejoindre = code_du_lien()
 
 
@@ -236,8 +243,11 @@ func arreter() -> void:
 	en_pause = false
 	_charge = false
 	_moi = 0
+	_envoyees = 0
+	_faites = 0
+	_en_cours = []
 	Etat.invite = false
-	Etat.proteges.clear()
+	Etat.diriges.clear()
 	_passer("seul")
 	if etait_invite:
 		_oublier_lien()
@@ -289,7 +299,6 @@ func _sur_parti(id: int) -> void:
 func _rendre(id: int) -> void:
 	var membre := int(_pairs[id]["membre"])
 	_pairs.erase(id)
-	Etat.proteges.erase(membre)
 	var h = partie.humains.get(membre)
 	if h != null and is_instance_valid(h):
 		h.rendre()
@@ -326,6 +335,9 @@ func _sur_message(id: int, m: Dictionary) -> void:
 					var h = partie.humains.get(int(_pairs[id]["membre"]))
 					if h != null and is_instance_valid(h):
 						h.suivre_joueur(m.get("p"))
+			"fait":
+				if _pairs.has(id):
+					_faire(id, m)
 		return
 	if id != 1:
 		return
@@ -346,6 +358,15 @@ func _sur_message(id: int, m: Dictionary) -> void:
 		"etat":
 			if _charge:
 				_actualiser(m)
+		"betes":
+			if _charge and m.get("b") is Dictionary:
+				partie.monde.placer_betes(m["b"])
+		"sac":
+			if _charge:
+				_sac_recu(m)
+		"voir":
+			if _charge:
+				_voir(str(m.get("quoi", "")), m.get("v"))
 
 
 # ------------------------------------------------------------------ côté hôte
@@ -365,12 +386,11 @@ func _accueillir(id: int, m: Dictionary) -> void:
 	while _pairs.values().any(func(p): return p["rang"] == rang):
 		rang += 1
 	_pairs[id] = {"membre": membre, "rang": rang}
-	Etat.proteges[membre] = true
-	var h: Node2D = partie.humains[membre]
-	h.confier_a_un_joueur()
+	_equiper_invite(membre)
 	_lister()
 	partie.monde.vers_dict()      # les objets proches notent leur état avant l'envoi
-	var c := {"etat": Etat.vers_dict(), "technologies": Technologies.vers_dict(), "monde": partie.monde.vers_dict(),
+	partie.monde.changements()    # rien à redire de ce que contient cet envoi
+	var c := {"etat": Etat.vers_dict_pour(membre), "technologies": Technologies.vers_dict(), "monde": partie.monde.vers_dict(),
 		"positions": partie.positions(), "selection": membre}
 	# un aller-retour par le format des sauvegardes : l'invité lit exactement ce que lirait un chargement
 	_liaison.envoyer(id, {"t": "monde", "c": JSON.stringify(c), "membre": membre, "joueurs": joueurs})
@@ -382,7 +402,7 @@ func _accueillir(id: int, m: Dictionary) -> void:
 func _membre_de(joueur: String) -> int:
 	var connu := int(Etat.joueurs.get(joueur, 0))
 	var m := Etat.membre(connu)
-	if not m.is_empty() and partie.humains.has(connu) and not Etat.proteges.has(connu) \
+	if not m.is_empty() and partie.humains.has(connu) and not Etat.diriges.has(connu) \
 			and partie.humain.membre_id != connu:
 		return connu
 	var id: int = Etat.ajouter_membre(-1.0)
@@ -402,10 +422,58 @@ func _lister() -> void:
 	_marquer()
 
 
+## Hôte : un joueur a perdu son personnage. Il reprend un villageois libre, sinon un nouveau venu.
+func _remplacer(mort: int) -> void:
+	if etat != "hote" or not Etat.vivant or partie.monde == null:
+		return
+	if partie.humain == null:
+		# l'hôte lui-même, sans villageois à diriger : un nouveau venu arrive près d'un invité
+		var pres := Vector2.ZERO
+		for j in _pairs.values():
+			if partie.humains.has(int(j["membre"])):
+				pres = partie.humains[int(j["membre"])].position
+		var id: int = Etat.ajouter_membre(-1.0)
+		var h: Node2D = partie._creer_humain(id, partie._place_libre_pres_de(pres + Vector2(10, 4)))
+		partie.selectionner(h)
+		partie._recadrer()
+		Etat.dire(message("nouveau_corps") % Etat.membre(id)["nom"])
+	_lister()
+	for lien in _pairs:
+		if int(_pairs[lien]["membre"]) != mort:
+			continue
+		var pris := 0
+		for x in Etat.membres:
+			if not Etat.diriges.has(int(x["id"])) and Etat.est_adulte(x) and partie.humains.has(int(x["id"])):
+				pris = int(x["id"])
+				break
+		if pris == 0:
+			pris = Etat.ajouter_membre(-1.0)
+			if not partie.humains.has(pris):
+				partie._creer_humain(pris, partie.humain.position + Vector2(10, 4))
+		_pairs[lien]["membre"] = pris
+		for cle in Etat.joueurs:
+			if int(Etat.joueurs[cle]) == mort:
+				Etat.joueurs[cle] = pris
+		_equiper_invite(pris)
+		_lister()
+		_emettre_etat()
+		_montrer_a(pris, "dire", message("nouveau_corps") % Etat.membre(pris)["nom"])
+
+
+func _equiper_invite(membre: int) -> void:
+	if not Etat.sacs.has(membre):
+		Etat.sacs[membre] = {"inventaire": {}, "equipement": {}}
+	partie.humains[membre].confier_a_un_joueur()
+
+
 ## La plume de couleur au-dessus de chaque joueur.
 func _marquer() -> void:
 	var c: Array = conf().get("couleurs", ["sable_3"])
 	var rangs := {}
+	Etat.diriges.clear()
+	if joueurs.size() > 1:
+		for j in joueurs:
+			Etat.diriges[int(j["id"])] = true
 	if joueurs.size() > 1:
 		for j in joueurs:
 			rangs[int(j["id"])] = int(j["rang"])
@@ -432,20 +500,180 @@ func _emettre_etat() -> void:
 	# l'hôte a pu prendre un autre personnage
 	if joueurs.is_empty() or partie.humain != null and int(joueurs[0]["id"]) != partie.humain.membre_id:
 		_lister()
-	var m := {"t": "etat", "etat": Etat.vers_dict(), "joueurs": joueurs}
+	var m := {"t": "etat", "joueurs": joueurs}
 	var savoirs := Technologies.vers_dict()
 	if savoirs.hash() != _signature_savoirs:
 		_signature_savoirs = savoirs.hash()
 		m["technologies"] = savoirs
 	var monde: Dictionary = partie.monde.changements()
-	var s := hash([monde["signature"]])
-	if s != _signature:
-		_signature = s
+	if not monde.is_empty():
 		m["monde"] = monde
-	_envoyer_a_tous(m, true)
+	for id in _pairs:
+		m["vous"] = int(_pairs[id]["membre"])
+		m["n"] = int(_pairs[id].get("n", 0))
+		m["etat"] = Etat.vers_dict_pour(m["vous"])
+		_liaison.envoyer(id, m)
+
+
+## Les bêtes autour de chaque invité : il voit les mêmes que l'hôte, au même endroit.
+func _emettre_betes() -> void:
+	for id in _pairs:
+		var h = partie.humains.get(int(_pairs[id]["membre"]))
+		if h != null and is_instance_valid(h):
+			_liaison.envoyer(id, {"t": "betes", "b": partie.monde.betes_autour(h.position, float(conf().get("betes_rayon_u", 360.0)))}, false)
+
+
+## Ce que l'action d'un invité doit lui montrer, à lui seul (message, butin, astuce, fiche).
+func _montrer_a(membre: int, quoi: String, valeur) -> void:
+	if _muet and quoi != "fiche":
+		return                    # il l'a déjà vu : il a fait le même geste sur son sac
+	for id in _pairs:
+		if int(_pairs[id]["membre"]) == membre:
+			_liaison.envoyer(id, {"t": "voir", "quoi": quoi, "v": valeur})
+
+
+var _muet := false
+
+
+## Une action d'un invité, refaite ici avec son personnage et son sac. Rien n'est supposé de ce qu'il
+## envoie : un nom inconnu ou un argument de travers est ignoré.
+func _faire(id: int, m: Dictionary) -> void:
+	var a = m.get("a")
+	var h = partie.humains.get(int(_pairs[id]["membre"]))
+	_pairs[id]["n"] = int(m.get("n", 0))
+	if a is Array and h != null and is_instance_valid(h) and Etat.vivant:
+		_muet = m.get("muet") == true
+		partie.au_nom_de(h, func(): _executer(id, h, str(m.get("nom", "")), a))
+		_muet = false
+	var s := Etat.sac_de(int(_pairs[id]["membre"]))
+	s.merge({"t": "sac", "n": _pairs[id]["n"]})
+	_liaison.envoyer(id, s)
+	if m.get("muet") != true:
+		_t_etat = INF             # le monde a pu changer : tout le monde le voit à l'image suivante
+
+
+## Les arguments attendus de chaque action.
+const FORMES := {
+	"agir": [TYPE_DICTIONARY], "transformer": [TYPE_DICTIONARY, TYPE_INT], "echanger": [TYPE_DICTIONARY, TYPE_INT],
+	"combiner": [TYPE_DICTIONARY, TYPE_STRING, TYPE_INT], "apprendre": [TYPE_STRING], "manger": [],
+	"equiper": [TYPE_STRING], "desequiper": [TYPE_STRING], "deposer": [TYPE_STRING, TYPE_INT, TYPE_BOOL],
+	"reprendre": [TYPE_STRING, TYPE_INT], "poser_a_terre": [TYPE_STRING, TYPE_INT], "evenement": [TYPE_STRING],
+	"poser_chantier": [TYPE_STRING, TYPE_VECTOR2], "demonter": [TYPE_DICTIONARY], "tache": [TYPE_INT, TYPE_STRING],
+}
+
+
+func _executer(id: int, h: Node2D, nom: String, a: Array) -> void:
+	if not FORMES.has(nom) or a.map(func(x): return typeof(x)) != FORMES[nom]:
+		return
+	var camp: Node = partie.camp
+	match nom:
+		"agir":
+			var o: Node = partie.monde.trouver(a[0])
+			if o == null:
+				return
+			var passage := str(o.def.get("passage", ""))
+			if o.def.has("comportement") and o._peur != "calme":
+				o._peur = "calme"         # il l'a frappée là où il la voyait : elle n'a pas eu le temps de fuir
+			var ok: bool = o.est_interactif() and o.verifier()["ok"]
+			o.agir(h.membre_id)
+			if ok and passage != "":
+				if passage == "interieur":
+					partie.monde.gen.ouvrir_grotte(partie.cle_grotte(o), o.position, partie.monde.biome_a(o.position))
+				_emettre_etat()
+				_liaison.envoyer(id, {"t": "voir", "quoi": "passer", "v": a[0]})
+			_oublier_passager(o)
+		"transformer", "echanger":
+			var o: Node = partie.monde.trouver(a[0])
+			if o == null:
+				return
+			var tr: Array = o.def.get("camp", {}).get("transformations", [])
+			if a[1] >= 0 and a[1] < tr.size():
+				o.call(nom, tr[a[1]])
+			_oublier_passager(o)
+		"combiner":
+			var r: Dictionary = camp.recette(a[1])
+			if not r.is_empty():
+				partie.combiner(a[0], true, {"recette": r, "fois": a[2]})
+		"apprendre":
+			if Donnees.technologies_par_id.has(a[0]):
+				Technologies.commencer(a[0])
+		"manger":
+			Etat.manger(h.membre_id)
+		"evenement":
+			Etat.signaler(a[0])
+		"equiper", "desequiper", "deposer", "reprendre":
+			Etat.callv(nom, a)
+		"poser_a_terre":
+			camp.poser_a_terre(a[0], a[1])
+		"poser_chantier":
+			var r: Dictionary = camp.recette(a[0])
+			if not r.is_empty() and Etat.savoir_atteint(r) and a[1].is_finite() \
+					and (r.has("remplace") or camp.place_valide(r, a[1])["ok"]):
+				camp.poser_chantier(r, a[1])
+		"demonter":
+			var o: Node = partie.monde.trouver(a[0])
+			if o != null:
+				camp.demonter(o)
+		"tache":
+			var v = partie.humains.get(a[0])
+			if v != null and not Etat.diriges.has(a[0]) and (a[1] == "libre" or not camp.tache_def(a[1]).is_empty()):
+				v.confier(a[1])
+
+
+func _oublier_passager(o: Node) -> void:
+	if is_instance_valid(o) and o.has_meta("passager"):
+		o.queue_free()
 
 
 # ------------------------------------------------------------------ côté invité
+## Une action à faire dans le monde de l'hôte. muet : son effet est déjà visible ici, dans le sac.
+func demander_hote(nom: String, a: Array, muet: bool) -> void:
+	if etat != "invite" or not _charge:
+		return
+	_envoyees += 1
+	_liaison.envoyer(1, {"t": "fait", "n": _envoyees, "nom": nom, "a": a, "muet": muet})
+
+
+## Fin d'un geste sur un objet. Tant que l'hôte n'a pas répondu, le ramassage continu passe au suivant.
+func agir(o: Node) -> void:
+	demander_hote("agir", [partie.monde.reference(o)], false)
+	partie.humain.inaccessibles[o] = Etat.temps_jeu + 3.0
+	_en_cours.append([_envoyees, o])
+
+
+func _sac_recu(m: Dictionary) -> void:
+	_repondu(int(m.get("n", 0)))
+	if _faites >= _envoyees:
+		Etat.recevoir_sac(m)
+
+
+func _repondu(n: int) -> void:
+	_faites = maxi(_faites, n)
+	for e in _en_cours.duplicate():
+		if e[0] <= _faites:
+			_en_cours.erase(e)
+			partie.humain.inaccessibles.erase(e[1])
+
+
+func _voir(quoi: String, v) -> void:
+	match quoi:
+		"dire":
+			Etat.dire(str(v))
+		"essai":
+			Etat.essayer(str(v))
+		"gain":
+			if v is Dictionary:
+				Etat.ressources_gagnees.emit(v)
+		"fiche":
+			if Donnees.technologies_par_id.has(str(v)):
+				partie.hud.ouvrir_fiche(str(v))
+		"passer":
+			if v is Dictionary:
+				var o: Node = partie.monde.trouver(v)
+				if o != null:
+					partie.passer(o)
+
+
 func _entrer(m: Dictionary) -> void:
 	var c = JSON.parse_string(str(m.get("c", "")))
 	if not (c is Dictionary) or not c.has_all(["etat", "technologies", "monde", "positions"]):
@@ -489,7 +717,8 @@ func _placer(m: Dictionary) -> void:
 func _actualiser(m: Dictionary) -> void:
 	if not (m.get("etat") is Dictionary):
 		return
-	Etat.depuis_dict(m["etat"])
+	_repondu(int(m.get("n", 0)))
+	Etat.recevoir(m["etat"], _faites < _envoyees)
 	if m.get("technologies") is Dictionary:
 		Technologies.depuis_dict(m["technologies"])
 	if m.get("monde") is Dictionary:
@@ -497,16 +726,26 @@ func _actualiser(m: Dictionary) -> void:
 	# naissances, rencontres et morts vues par l'hôte
 	for id in partie.humains.keys():
 		if Etat.membre(int(id)).is_empty():
+			if partie.humains[id] == partie.humain:
+				partie.humain = null
+				partie.monde.heros = null
 			partie.humains[id].queue_free()
 			partie.humains.erase(id)
-			if int(id) == _moi:
-				_sur_parti(1)
-				return
 	for x in Etat.membres:
 		if not partie.humains.has(x["id"]):
-			var pres: Vector2 = partie.humains[int(joueurs[0]["id"])].position if not joueurs.is_empty() \
-					and partie.humains.has(int(joueurs[0]["id"])) else partie.humain.position
+			var pres := Vector2.ZERO
+			for autre in partie.humains.values():
+				pres = autre.position
+			if not joueurs.is_empty() and partie.humains.has(int(joueurs[0]["id"])):
+				pres = partie.humains[int(joueurs[0]["id"])].position
 			partie._creer_humain(x["id"], pres).confier_a_un_joueur()
+	var moi := int(m.get("vous", _moi))
+	if moi != _moi and partie.humains.has(moi):
+		# mon personnage est mort : l'hôte m'en a donné un autre
+		_moi = moi
+		partie.humains[moi].rendre()
+		partie.selectionner(partie.humains[moi])
+		partie._recadrer()
 	if m.get("joueurs") is Array and m["joueurs"] != joueurs:
 		joueurs = m["joueurs"]
 		change.emit()
@@ -541,3 +780,7 @@ func _process(delta: float) -> void:
 		if _t_etat >= float(conf().get("etat_toutes_les_s", 2.0)):
 			_t_etat = 0.0
 			_emettre_etat()
+		_t_betes += d
+		if _t_betes >= 1.0 / float(conf().get("betes_par_s", 6.0)):
+			_t_betes = 0.0
+			_emettre_betes()

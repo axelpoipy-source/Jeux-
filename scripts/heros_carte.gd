@@ -208,43 +208,54 @@ func _geste_outille(anim: String, vers) -> String:
 			if v == "" and absf(d.x) > 1.0:
 				flip = d.x < 0.0
 		var nom := FabriqueSprites.nom(sprite, corps, v)
-		var src: Array = _sources.get(nom, [])
-		if src.is_empty():
+		if not _animation_outillee(nom, id, float(cfg.get("vitesse", 1.0))):
 			continue
-		var m: Dictionary = oem.get("mains", {}).get(src[0], {}).get(str(src[1]), {})
-		if m.is_empty():
-			continue
-		var nom_outil := "outil_" + nom
-		var sf := sprite.sprite_frames
-		if not sf.has_animation(nom_outil):
-			sf.add_animation(nom_outil)
-			sf.set_animation_speed(nom_outil, sf.get_animation_speed(nom) * float(cfg.get("vitesse", 1.0)))
-			sf.set_animation_loop(nom_outil, true)
-			for i in m.get("images", []):
-				sf.add_frame(nom_outil, sf.get_frame_texture(nom, int(i)))
 		vue = v
 		sprite.flip_h = flip
-		_outil_anim = nom_outil
-		_outil_suivi = m.get("suivi", [])
-		if _outil_id != id or _outil_main == null:
-			_outil_id = id
-			if _outil_main == null:
-				_outil_main = Sprite2D.new()
-				_outil_main.z_index = 1
-				add_child(_outil_main)
-			var at := AtlasTexture.new()
-			at.atlas = Donnees.texture(str(od["feuille"]))
-			_outil_main.texture = at
-		return nom_outil
+		return _outil_anim
 	return ""
+
+
+## Prépare l'animation de corps « outil_<nom> » et l'outil id à dessiner dans la main ; faux si la
+## feuille n'a pas de suivi de la main pour cette animation. Sert aussi au personnage d'un autre
+## joueur (_suivre_reseau).
+func _animation_outillee(nom: String, id: String, allure := 1.0) -> bool:
+	var oem: Dictionary = Donnees.outils_en_main
+	var od: Dictionary = oem.get("outils", {}).get(id, {})
+	var src: Array = _sources.get(nom, [])
+	if od.is_empty() or src.is_empty():
+		return false
+	var m: Dictionary = oem.get("mains", {}).get(src[0], {}).get(str(src[1]), {})
+	if m.is_empty():
+		return false
+	var nom_outil := "outil_" + nom
+	var sf := sprite.sprite_frames
+	if not sf.has_animation(nom_outil):
+		sf.add_animation(nom_outil)
+		sf.set_animation_speed(nom_outil, sf.get_animation_speed(nom) * allure)
+		sf.set_animation_loop(nom_outil, true)
+		for i in m.get("images", []):
+			sf.add_frame(nom_outil, sf.get_frame_texture(nom, int(i)))
+	_outil_anim = nom_outil
+	_outil_suivi = m.get("suivi", [])
+	if _outil_id != id or _outil_main == null:
+		_outil_id = id
+		if _outil_main == null:
+			_outil_main = Sprite2D.new()
+			_outil_main.z_index = 1
+			add_child(_outil_main)
+		var at := AtlasTexture.new()
+		at.atlas = Donnees.texture(str(od["feuille"]))
+		_outil_main.texture = at
+	return true
 
 
 ## Place l'outil dans la main d'après l'image en cours ; le cache hors des gestes outillés.
 func _maj_outil_main() -> void:
 	if _outil_main == null:
 		return
-	var actif := _outil_anim != "" and sprite != null and sprite.animation == _outil_anim and occupe() \
-			and sprite.frame < _outil_suivi.size() and Etat.en_main() == _outil_id
+	var actif := _outil_anim != "" and sprite != null and sprite.animation == _outil_anim and sprite.frame < _outil_suivi.size() \
+			and (distant or occupe() and Etat.en_main() == _outil_id)
 	_outil_main.visible = actif
 	if not actif:
 		return
@@ -728,6 +739,9 @@ func confier(id_tache: String) -> void:
 	if m.is_empty():
 		return
 	m["tache"] = id_tache
+	if Etat.invite:
+		Etat.pour_hote.emit("tache", [membre_id, id_tache], false)
+		return
 	_charge = 0
 	_liberer()
 	annuler()
@@ -739,7 +753,9 @@ func confier(id_tache: String) -> void:
 # ------------------------------------------------------------------ jouer à plusieurs
 ## Ce qu'un autre appareil doit savoir pour me dessiner : position, animation, côté, vue, cadence.
 func pour_reseau() -> Array:
-	return [position, String(sprite.animation), sprite.flip_h, vue, snappedf(sprite.speed_scale, 0.01)]
+	var d := get_node_or_null("DansLEau")
+	return [position, String(sprite.animation), sprite.flip_h, vue, snappedf(sprite.speed_scale, 0.01),
+		_outil_id if _outil_main != null and _outil_main.visible else "", _couche, str(d.bateau) if d != null else ""]
 
 
 ## Le personnage suit désormais un joueur sur un autre appareil : il ne décide plus rien ici.
@@ -758,6 +774,8 @@ func confier_a_un_joueur() -> void:
 func rendre() -> void:
 	distant = false
 	_reseau = {}
+	_lever()
+	_maj_outil_main()
 	marquer_joueur("")
 	sprite.speed_scale = 1.0
 	sprite.play(_nom_repos())
@@ -771,10 +789,16 @@ func marquer_joueur(couleur: String) -> void:
 
 ## Position reçue d'un autre appareil : sa forme est vérifiée avant de servir.
 func suivre_joueur(p) -> void:
-	if not (p is Array) or p.size() != 5 or not (p[0] is Vector2 and p[1] is String and p[2] is bool
-			and p[3] is String and p[4] is float) or not p[0].is_finite():
+	if not (p is Array) or p.size() != 8 or not (p[0] is Vector2 and p[1] is String and p[2] is bool
+			and p[3] is String and p[4] is float and p[5] is String and p[6] is bool and p[7] is String) or not p[0].is_finite():
 		return
-	_reseau = {"pos": p[0], "anim": p[1], "flip": p[2], "vue": p[3], "allure": clampf(p[4], 0.0, 4.0)}
+	_reseau = {"pos": p[0], "anim": p[1], "flip": p[2], "vue": p[3], "allure": clampf(p[4], 0.0, 4.0),
+		"outil": p[5], "couche": p[6], "bateau": p[7]}
+
+
+## L'embarcation que montre l'autre appareil (scripts/dans_l_eau.gd).
+func bateau_du_reseau() -> String:
+	return str(_reseau.get("bateau", ""))
 
 
 ## Glisse vers la dernière position reçue, avec l'animation que l'autre joueur voit chez lui.
@@ -786,8 +810,20 @@ func _suivre_reseau(delta: float) -> void:
 		position = but
 	else:
 		position = position.lerp(but, 1.0 - exp(-float(Donnees.ensemble.get("souplesse", 12.0)) * delta))
+	if _reseau["couche"] != _couche:
+		if _couche:
+			_lever()
+		else:
+			_coucher(null)
+	if _couche:
+		return
 	vue = _reseau["vue"]
 	sprite.flip_h = _reseau["flip"]
-	if sprite.animation != _reseau["anim"] and sprite.sprite_frames.has_animation(_reseau["anim"]):
-		sprite.play(_reseau["anim"])
+	var anim: String = _reseau["anim"]
+	if sprite.animation != anim:
+		if anim.begins_with("outil_") and _reseau["outil"] != "":
+			_animation_outillee(anim.trim_prefix("outil_"), _reseau["outil"])
+		if sprite.sprite_frames.has_animation(anim):
+			sprite.play(anim)
+	_maj_outil_main()
 	sprite.speed_scale = _reseau["allure"]

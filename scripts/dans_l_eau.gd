@@ -92,7 +92,7 @@ func _process(delta: float) -> void:
 	var dans: bool = corps.visible and k.eau_a(corps.position) == 3
 	bateau = ""
 	if "membre_id" in corps and k.eau_bloque(corps.position) and not k.sur_pont(corps.position):
-		bateau = k.embarcation_a(corps.position)
+		bateau = corps.bateau_du_reseau() if corps.get("distant") == true and Etat.diriges.has(corps.membre_id) else k.embarcation_a(corps.position)
 	if _coque.type != bateau:
 		_coque.type = bateau
 		z_index = -2 if bateau != "" else 1      # les rides passent sous l'embarcation
