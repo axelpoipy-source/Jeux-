@@ -353,3 +353,12 @@ La carte est générée par morceaux de 24 × 24 cases autour du personnage, dan
 **Lumière.** Le cycle du jour teinte toute la carte (`data/ambiance`), le feu porte sa lumière.
 
 **Sauvegarde.** Fichier séparé (`user://sauvegarde_carte.json`) : graine, état du camp, objets modifiés, objets posés, positions.
+
+## Carte du monde qui se dévoile (21/12, demande d'Axel)
+
+« Faut absolument une carte, qui se développe petit à petit. » Une peau où la tribu trace ce qu'elle a vu : au début, seul le pourtour du départ ; chaque pas du personnage choisi dévoile les cases à une quinzaine de cases autour de lui, avec un bord irrégulier tracé à l'encre (l'inconnu reste la peau nue). Chaque case prend la couleur de son terrain ; arbres, rochers et roseaux sont pointillés à l'encre, les berges soulignées de bleu. Les lieux remarquables vus de près (grottes, filons, campements abandonnés, graviers à étain) restent marqués de leur dessin en petit ; le feu de la tribu porte l'icône du camp, les huttes la leur ; les membres de la tribu sont des galets d'ocre, le personnage choisi une goutte d'ocre rouge.
+
+- Ouverture : le bouton de la carte en haut à gauche, sous les jauges (la barre du haut à droite garde peu de boutons), ou la touche K. Fenêtre ornée de cuir, croix rouge, aucun texte hormis le titre.
+- Glisser du doigt ou de la souris la parcourt ; molette, galets − / + ou touches + / − zooment ; le galet du milieu revient sur le personnage ; les flèches et ZQSD la font défiler.
+- Tout est dans `data/carte/atlas.json` (rayon de vue, frange, couleurs et motifs par terrain, lieux, places, zooms) ; la carte vue est gardée dans la sauvegarde (bits par morceau).
+- Les autres systèmes posent leurs repères sans toucher à la carte : `atlas.marquer(cle, icone, position)` / `atlas.oublier(cle)` (villages, routes et marchands du monde vivant à venir).

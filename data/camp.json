@@ -17,6 +17,16 @@
     "ecart_px": 6,
     "pres_d_eau_px": 40
   },
+  "plan": {
+    "note": "Plans fantômes (demande d'Axel du 21/12) : un bâtiment se pose gratuitement en plan fantôme, puis chaque geste « bâtir » y dépose des ressources ; les parties du dessin qui ressemblent à chaque ressource (couleurs de son icône) apparaissent au fur et à mesure, du pied vers le haut. Démonter rend tout ce qui a été déposé. Sans feu de la tribu, un bâtiment qui n'est pas réservé au camp se pose autour du meneur (distance_meneur_px). question_px : distance du meneur à laquelle le point d'interrogation paraît au-dessus du plan.",
+    "distance_meneur_px": 170,
+    "fantome_opacite": 0.32,
+    "contour_opacite": 0.9,
+    "fantome_couleur": "ciel_4",
+    "question_px": 72,
+    "icone_question": "ui/plan_question.png",
+    "icone_demonter": "ui/plan_demonter.png"
+  },
   "logement": {
     "penalite_sans_toit": 0.35,
     "evenement": "manque_logement",

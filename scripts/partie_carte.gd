@@ -51,6 +51,10 @@ func _construire(graine: int) -> void:
 	cycle.cle_couleurs = "couleurs_carte"
 	cycle.configurer(monde, amb, _ambiance, null)
 	monde.brancher_cycle(cycle)
+	# le monde vivant : tribus voisines qui naissent et grandissent avec la nôtre (data/monde_vivant.json)
+	monde.vivant = preload("res://scripts/monde_vivant.gd").new()
+	monde.add_child(monde.vivant)
+	monde.vivant.configurer(monde)
 	var meteo: Node2D = preload("res://scripts/meteo_carte.gd").new()
 	monde.add_child(meteo)
 	meteo.configurer(monde, cycle)
@@ -401,7 +405,7 @@ func agir_sur(o: Node, h: Node2D = null) -> void:
 		Etat.essayer("echec:" + str(o.def.get("action", "")))
 		return
 	var id: int = h.membre_id
-	h.geste(o.duree_usage(), func(): o.agir(id), o.position, h.anim_geste(o.def))
+	h.geste(o.duree_usage(), func(): if is_instance_valid(o): o.agir(id), o.position, h.anim_geste(o.def))
 
 
 func toucher_monde(point: Vector2) -> bool:
@@ -462,8 +466,13 @@ func commencer_placement(r: Dictionary) -> void:
 	annuler_placement()
 	var p: Vector2 = camp.proposer_place(r, humain.position if humain else Vector2(NAN, NAN))
 	if is_nan(p.x):
-		p = feu_tribu().position + Vector2(60, 0)
-	var f := FabriqueSprites.creer(Donnees.objets[r["place_objet"]]["sprite"])
+		var f0: Node = feu_tribu()
+		p = (f0.position if f0 else humain.position) + Vector2(60, 0)
+	# le plan fantôme du bâtiment, à déplacer du doigt avant de le poser
+	var f := Sprite2D.new()
+	f.texture = camp.texture_plan(r, {})
+	f.centered = false
+	f.offset = Vector2(-int(f.texture.get_size().x) / 2, -f.texture.get_size().y)
 	f.z_index = 50
 	monde.objets.add_child(f)
 	placement = {"recette": r, "pos": p, "fantome": f, "ok": false}
@@ -483,7 +492,7 @@ func _maj_placement() -> void:
 	var v: Dictionary = camp.place_valide(placement["recette"], placement["pos"])
 	placement["ok"] = v["ok"]
 	placement["raison"] = v["raison"]
-	f.modulate = Color(1, 1, 1, 0.7) if v["ok"] else Color(1.0, 0.45, 0.4, 0.55)
+	f.modulate = Color(1, 1, 1, 1) if v["ok"] else Color(1.0, 0.45, 0.4, 0.8)
 
 
 func valider_placement() -> void:
@@ -496,7 +505,7 @@ func valider_placement() -> void:
 	var p: Vector2 = placement["pos"]
 	annuler_placement()
 	var o: Node = camp.poser_chantier(r, p)
-	if o and humain and not humain.occupe():
+	if o and humain and not humain.occupe() and camp.deposable(o):
 		hud.marquer_cible(o)
 		humain.aller_agir(o)
 
@@ -508,6 +517,12 @@ func annuler_placement() -> void:
 
 
 # ------------------------------------------------------------------ recettes
+## Vue de dessus : tous les bâtiments ont leur onglet à part (plans fantômes, demande d'Axel du
+## 21/12) ; la peau de l'atelier ne les fait plus.
+func hors_atelier(r: Dictionary) -> bool:
+	return r.get("camp_seulement", false) or r.get("camp", false)
+
+
 func verifier_recette(r: Dictionary) -> Dictionary:
 	var p: Vector2 = humain.position
 	if str(r.get("pres_d_eau", "")) == "pont" and monde.traversee_a_ponter(p).is_empty():

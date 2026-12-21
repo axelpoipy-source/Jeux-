@@ -28,7 +28,8 @@ var _largeur := 16.0
 var index := 0                # pour la géologie (scripts/minage.gd)
 var gisement: Dictionary = {}
 var minage_reste: Dictionary = {}
-var chantier: Dictionary = {}   # chantier du camp : {"recette": id, "fait": gestes déjà faits}
+var chantier: Dictionary = {}   # plan fantôme du camp : {"recette", "depose": {ressource: n}, "pris", "ancien"}
+var _plan: Sprite2D = null      # dessin du plan fantôme (camp.texture_plan)
 
 
 func configurer(d: Dictionary, c: String, pos: Vector2, k: Node) -> void:
@@ -127,6 +128,9 @@ func portee() -> float:
 
 ## Rectangle touchable (coordonnées du monde).
 func rect_clic() -> Rect2:
+	if _plan != null:
+		var tp := _plan.texture.get_size()
+		return Rect2(position.x - tp.x / 2 - 3, position.y - tp.y - 3, tp.x + 6, tp.y + 6)
 	if sprite == null:
 		return Rect2(position - Vector2(8, 8), Vector2(16, 16))
 	var t := FabriqueSprites.taille(def["sprite"])
@@ -141,7 +145,11 @@ func verifier(meneur := true) -> Dictionary:
 	if epuise:
 		return {"ok": restes > 0, "raison": ""}
 	if def.get("action", "") == "batir":
-		return {"ok": not chantier.is_empty(), "raison": ""}
+		if chantier.is_empty() or carte == null or carte.camp == null:
+			return {"ok": false, "raison": ""}
+		if not carte.camp.deposable(self):
+			return {"ok": false, "raison": "Il manque : " + Donnees.texte_cout(carte.camp.manque(self))}
+		return {"ok": true, "raison": ""}
 	if _camp().has("transformations"):
 		return _verifier_poste()
 	# le savoir d'abord : des graviers de torrent ne se lavent qu'une fois qu'on sait ce qu'on y cherche
@@ -922,13 +930,6 @@ func _draw() -> void:
 		var ang := TAU * k / 16.0
 		pts.append(Vector2(round(cos(ang) * l), round(sin(ang) * hh - 1)))
 	draw_colored_polygon(pts, ombre)
-	if not chantier.is_empty() and carte and carte.camp:
-		# avancement du chantier : une barre de cuir sous le bâtiment, et l'icône de ce qu'il deviendra
-		var r: Dictionary = carte.camp.recette(chantier.get("recette", ""))
-		var total: int = carte.camp.gestes_chantier(r)
-		var f := float(chantier.get("fait", 0)) / total
-		draw_rect(Rect2(-12, 4, 24, 3), Donnees.couleur("terre_1"))
-		draw_rect(Rect2(-11, 5, round(22 * f), 1), Donnees.couleur("sable_3"))
 	if selectionne:
 		_dessiner_outil_manquant()
 	if selectionne:
@@ -1177,6 +1178,28 @@ func _bruler(delta: float) -> void:
 	_revoir_traitement()
 
 
+## Plan fantôme du camp : le bâtiment à venir, pâle, et ce qui est déjà déposé en couleurs
+## pleines (camp.texture_plan). Le dessin du chantier lui-même est caché.
+func maj_plan() -> void:
+	if chantier.is_empty() or carte == null or carte.camp == null:
+		return
+	var r: Dictionary = carte.camp.recette(str(chantier.get("recette", "")))
+	var t: Texture2D = carte.camp.texture_plan(r, carte.camp.depose(self))
+	if t == null:
+		return
+	if _plan == null:
+		_plan = Sprite2D.new()
+		_plan.centered = false
+		add_child(_plan)
+		if sprite:
+			sprite.visible = false
+	_plan.texture = t
+	var tp := t.get_size()
+	_plan.offset = Vector2(-int(tp.x) / 2, -tp.y)
+	_largeur = tp.x
+	queue_redraw()
+
+
 func vers_dict() -> Dictionary:
 	var d := {"usages": usages, "epuise": epuise, "repousse": repousse_restante, "restes": restes, "vie": vie}
 	if not chantier.is_empty():
@@ -1189,7 +1212,9 @@ func depuis_dict(d: Dictionary) -> void:
 	repousse_restante = float(d.get("repousse", 0.0))
 	restes = int(d.get("restes", 0))
 	vie = float(d.get("vie", vie))
-	chantier = d.get("chantier", {}).duplicate()
+	chantier = d.get("chantier", {}).duplicate(true)
+	if not chantier.is_empty():
+		maj_plan.call_deferred()
 	_revoir_traitement()
 	if d.get("epuise", false):
 		epuise = true

@@ -1,0 +1,57 @@
+{
+  "note": "Carte du monde qui se dévoile (demande d'Axel du 21/12 : « faut absolument une carte, qui se développe petit à petit »). Le personnage choisi découvre les cases à moins de rayon_vue_cases autour de lui ; le bord de ce qu'il a vu est irrégulier (frange_cases) et tracé à l'encre. Une case de la carte = une case du monde (16 unités). La carte dessine chaque case de la couleur de son terrain (couleurs, noms de la palette de l'âge), quelques arbres et rochers à l'encre (motifs), et les berges à l'encre. Les lieux remarquables vus de près restent marqués (lieux : id d'objet -> icône, vide = le dessin de l'objet en petit). Les objets posés par la tribu (places) sont marqués à leur place : le feu de la tribu par l'icône du camp. zooms : pixels d'interface par case (0,5 = un pixel d'écran fin par case), zoom_defaut : rang dans zooms. vue_max_morceaux : rayon (en morceaux) de la carte assemblée autour du personnage à l'ouverture.",
+  "rayon_vue_cases": 15,
+  "frange_cases": 2.5,
+  "zooms": [0.5, 1, 2, 3],
+  "zoom_defaut": 2,
+  "vue_max_morceaux": 24,
+  "fond": "peau_5",
+  "grain_sombre": "peau_4",
+  "grain_clair": "sable_3",
+  "grain_part": 0.04,
+  "encre": "terre_1",
+  "encre_berge": "eau_1",
+  "couleurs": {
+    "eau_profonde": "eau_1",
+    "eau": "eau_2",
+    "sable": "sable_3",
+    "rive": "sable_2",
+    "marais": "lointain_4",
+    "steppe": "vegetation_5",
+    "herbe": "vegetation_4",
+    "foret": "vegetation_3",
+    "toundra": "gris_5",
+    "roche": "pierre_1",
+    "neige": "ciel_4"
+  },
+  "motifs": {
+    "foret": {"couleur": "vegetation_2", "part": 0.22},
+    "roche": {"couleur": "roche_ombre", "part": 0.18},
+    "marais": {"couleur": "lointain_3", "part": 0.15},
+    "herbe": {"couleur": "vegetation_3", "part": 0.04},
+    "steppe": {"couleur": "sable_2", "part": 0.05},
+    "neige": {"couleur": "neige_ombre", "part": 0.12}
+  },
+  "taille_icones": 10,
+  "lieux": {
+    "grotte": "",
+    "campement_abandonne_1": "",
+    "campement_abandonne_2": "",
+    "campement_abandonne_3": "",
+    "flanc_cuivre": "",
+    "flanc_etain": "",
+    "flanc_argent": "",
+    "flanc_or": "",
+    "flanc_fer": "",
+    "graviers_etain": ""
+  },
+  "places": {
+    "feu_tribu": "ui/icone_camp.png",
+    "abri_branches": "",
+    "hutte_herbes": "",
+    "hutte_mammouth": "",
+    "maison_torchis": ""
+  },
+  "repere_heros": "ui/carte_heros.png",
+  "repere_tribu": "ui/carte_tribu.png"
+}

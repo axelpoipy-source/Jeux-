@@ -431,9 +431,15 @@ func recettes_visibles() -> Array:
 	ids.reverse()
 	for id in ids:
 		var r: Dictionary = par_id.get(id, {})
-		if not r.is_empty() and Etat.savoir_atteint(r):
+		if not r.is_empty() and Etat.savoir_atteint(r) and not hors_atelier(r):
 			res.append(r)
 	return res
+
+
+## Recette qui ne se fait pas sur la peau de l'atelier : celles réservées au camp (la carte vue de
+## dessus y ajoute tous les bâtiments, qui ont leur onglet à part).
+func hors_atelier(r: Dictionary) -> bool:
+	return r.get("camp_seulement", false)
 
 
 ## Atelier : le joueur a posé ces ressources au sol et combine. Rien n'est retiré du stock en
@@ -555,7 +561,7 @@ func choix_possibles(sol: Dictionary) -> Array:
 ## Combien de fois la recette se fait avec ces pièces (0 si une ressource manque). Une famille
 ## du coût (« cereales ») se paie avec n'importe lequel de ses membres posés.
 func _couvre(r: Dictionary, pose: Dictionary) -> int:
-	if not Etat.savoir_atteint(r) or r.get("camp_seulement", false):
+	if not Etat.savoir_atteint(r) or hors_atelier(r):
 		return 0
 	var cout: Dictionary = r.get("cout", {})
 	if cout.is_empty():
@@ -572,7 +578,7 @@ func _couvre(r: Dictionary, pose: Dictionary) -> int:
 func _multiple(r: Dictionary, pose: Dictionary) -> int:
 	if _accord(r, pose) == 2:
 		return 1
-	if not en_lot(r) or not Etat.savoir_atteint(r) or r.get("camp_seulement", false):
+	if not en_lot(r) or not Etat.savoir_atteint(r) or hors_atelier(r):
 		return 0
 	var cout: Dictionary = r.get("cout", {})
 	var groupe := _grouper(cout, pose)
@@ -603,7 +609,7 @@ func _grouper(cout: Dictionary, pose: Dictionary) -> Dictionary:
 ## 1 = les bonnes ressources en d'autres quantités, 0 = rien. Une recette d'un savoir pas encore
 ## atteint (ou réservée au camp) ne répond jamais : on ne brûle pas les étapes.
 func _accord(r: Dictionary, pose: Dictionary) -> int:
-	if not Etat.savoir_atteint(r) or r.get("camp_seulement", false):
+	if not Etat.savoir_atteint(r) or hors_atelier(r):
 		return 0
 	var cout: Dictionary = r.get("cout", {})
 	# un coût qui nomme une famille (« cereales », « legumes ») accepte chacun de ses membres :

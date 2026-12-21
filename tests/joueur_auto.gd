@@ -678,7 +678,7 @@ var _faites := {}                   # recettes déjà faites au moins une fois
 func _nouvelle_recette() -> bool:
 	for r in D.recettes:
 		var id: String = r["id"]
-		if _faites.has(id) or not E.recette_connue(id) or not E.savoir_atteint(r) or r.get("camp_seulement", false):
+		if _faites.has(id) or not E.recette_connue(id) or not E.savoir_atteint(r) or p.hors_atelier(r):
 			continue
 		if E.membres.size() < int(r.get("membres_min", 0)):
 			continue
@@ -793,7 +793,7 @@ func _provoquer(ev: String, savoir: String) -> bool:
 	for r in recettes_par_evenement.get(ev, []):
 		if r.get("camp", false) and _batir(r):
 			return true
-		if r.get("camp_seulement", false):
+		if p.hors_atelier(r):
 			continue
 		if not E.savoir_atteint(r):
 			continue
@@ -848,7 +848,7 @@ func _obtenir(res: String, q: int, prof: int) -> bool:
 		M["activites"]["recolte:" + res] = float(M["activites"].get("recolte:" + res, 0.0))
 		return _aller_agir(o, prof)
 	for r in recettes_par_produit.get(res, []):
-		if r.get("camp_seulement", false) or not E.savoir_atteint(r) or not E.recette_connue(r["id"]):
+		if p.hors_atelier(r) or not E.savoir_atteint(r) or not E.recette_connue(r["id"]):
 			continue
 		if _faire_recette(r, prof + 1):
 			return true
@@ -860,7 +860,7 @@ func _obtenir(res: String, q: int, prof: int) -> bool:
 		return _aller_agir(o, prof)
 	# une recette inconnue le donnerait : on essaie sur la peau
 	for r in recettes_par_produit.get(res, []):
-		if not r.get("camp_seulement", false) and E.savoir_atteint(r) and not E.recette_connue(r["id"]):
+		if not p.hors_atelier(r) and E.savoir_atteint(r) and not E.recette_connue(r["id"]):
 			_indice = r
 			if _essayer(true):
 				return true
@@ -1014,7 +1014,7 @@ func _faire_recette(r: Dictionary, prof: int) -> bool:
 				h.aller_vers(loin.position + Vector2(12, 6))
 				return true
 			for r2 in D.recettes:
-				if str(r2.get("place_objet", "")) == id and E.savoir_atteint(r2) and not r2.get("camp_seulement", false):
+				if str(r2.get("place_objet", "")) == id and E.savoir_atteint(r2) and not p.hors_atelier(r2):
 					if E.recette_connue(r2["id"]):
 						return _faire_recette(r2, prof + 1)
 					_indice = r2
@@ -1254,6 +1254,8 @@ func _camp() -> bool:
 		return false
 	if not p.camp.chantiers().is_empty():
 		var c: Node = p.camp.chantiers()[0]
+		if not p.camp.deposable(c):
+			return _apporter(c)
 		if p.humains.size() <= 2:
 			return _aller_agir(c, 0)
 		return false
@@ -1268,12 +1270,13 @@ func _camp() -> bool:
 		if deja.has(pl) and not (logement and places > 0):
 			continue
 		var v: Dictionary = p.camp.verifier(r)
-		if v["ok"]:
+		# le plan fantôme se pose gratuitement ; le joueur automatique rassemble d'abord le coût
+		if v["ok"] and E.possede(r.get("cout", {})):
 			var pos: Vector2 = p.camp.proposer_place(r)
 			if not is_nan(pos.x) and p.camp.poser_chantier(r, pos):
 				_activite = "batir"
 				return true
-		elif str(v["raison"]).begins_with("Il manque"):
+		elif v["ok"]:
 			var cout: Dictionary = r.get("cout", {})
 			for res in cout:
 				if E.disponible(res) < int(cout[res]):
@@ -1284,15 +1287,25 @@ func _camp() -> bool:
 	return false
 
 
+## Aller chercher ce qui manque à un plan fantôme.
+func _apporter(o: Node) -> bool:
+	var m: Dictionary = p.camp.manque(o)
+	for res in m:
+		_activite = "camp:" + str(o.chantier.get("recette", ""))
+		if _obtenir(res, int(m[res]), 1):
+			return true
+	return false
+
+
 ## Batir un bâtiment du camp dont l'événement remplit un objectif.
 func _batir(r: Dictionary) -> bool:
-	if p.camp == null or p.feu_tribu() == null or not E.savoir_atteint(r):
+	if p.camp == null or (p.feu_tribu() == null and (r.get("camp_seulement", false) or r.has("remplace"))) or not E.savoir_atteint(r):
 		return false
 	for o in p.camp.chantiers():
 		if o.chantier.get("recette", "") == r["id"]:
-			return _aller_agir(o, 0)
+			return _aller_agir(o, 0) if p.camp.deposable(o) else _apporter(o)
 	var v: Dictionary = p.camp.verifier(r)
-	if v["ok"]:
+	if v["ok"] and E.possede(r.get("cout", {})):
 		var pos: Vector2 = p.camp.proposer_place(r)
 		if not is_nan(pos.x):
 			return p.camp.poser_chantier(r, pos) != null
