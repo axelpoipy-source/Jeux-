@@ -5,6 +5,7 @@
       "id": "2026-12-21f",
       "date": "21 décembre, soir",
       "notes": [
+        {"icone": "ui/barre/tiroir.png", "texte": "Les petites icônes du haut se touchent plus facilement : la zone sous le doigt est plus large."},
         {"icone": "ui/reglages/bruits.png", "texte": "Le bruit de tes pas suit maintenant ta foulée : un pas quand le pied se pose, plus calme."},
         {"icone": "ui/reglages/bruits.png", "texte": "Quand tu cours, tes pas s'accélèrent avec tes jambes, et ralentissent quand tu marches."},
         {"icone": "ui/reglages/son.png", "texte": "Le vent souffle un peu moins fort à tes oreilles."}
