@@ -169,7 +169,21 @@ def ic_carte(t):
     t.ligne((15, 13), (13, 15), "ocre_rouge_3")
 
 
+def ic_livre(t):
+    """Livre de recettes : des feuillets d'écorce cousus dans une couverture de peau, fermoir d'os."""
+    t.poly([(3, 4), (16, 2), (17, 16), (4, 18)], "sable_3")          # tranche des pages
+    t.poly([(2, 3), (14, 1), (15, 15), (3, 17)], "peau_2")           # couverture
+    t.poly([(4, 4), (13, 3), (13.5, 14), (5, 15)], "peau_3")
+    t.ligne((3, 3), (4, 17), "terre_2")                              # couture du dos
+    for y in (5, 9, 13):
+        t.px(3.5, y, "sable_3")
+    t.ellipse(9, 9, 2.0, 3.6, "vegetation_4")                        # feuille gravée
+    t.ligne((9, 6), (9, 12.5), "vegetation_2")
+    t.rect(14, 8, 17, 10, "sable_2")                                  # fermoir
+
+
 ICONES_BARRE = {
+    "livre": ic_livre,
     "carte": ic_carte,
     "aide": ic_aide,
     "arbre": ic_arbre, "fabriquer": ic_fabriquer, "sac": ic_sac, "tribu": ic_tribu,
@@ -192,19 +206,20 @@ def _gourde(t, plein):
 
 
 def _bol(t, plein):
-    """Nourriture : un bol de bois ; plein, il déborde de baies et de grains."""
+    """Nourriture : une jatte de terre cuite vue en coupe, profonde ; pleine, remplie de baies et
+    de grains jusqu'au bord, vide, un creux sombre. Le niveau se lit comme celui de la gourde."""
+    t.poly([(1, 5), (23, 5), (20, 20), (4, 20)], "terre_3")          # paroi
+    t.rect(7, 21, 17, 22, "terre_2")                                  # pied
+    t.poly([(3.5, 7), (20.5, 7), (18.5, 18), (5.5, 18)], "nuit_2")   # creux
     if plein:
-        t.ellipse(12, 12, 8.5, 7, "vegetation_3")
-        for (x, y, c) in ((8, 10, "fruit_2"), (12, 7, "fruit_2"), (15, 10, "fruit_1"), (10, 13, "fruit_1"),
-                          (14, 13, "fruit_2"), (11, 10, "sable_3"), (16, 8, "sable_2"), (7, 13, "sable_2")):
+        t.poly([(3.5, 7), (20.5, 7), (18.5, 18), (5.5, 18)], "vegetation_2")
+        for (x, y, c) in ((6, 8, "fruit_2"), (10, 9, "fruit_1"), (14, 8, "fruit_2"), (18, 9, "sable_3"),
+                          (8, 12, "sable_3"), (12, 12, "fruit_2"), (16, 12, "fruit_1"), (7, 16, "fruit_1"),
+                          (11, 15, "sable_2"), (15, 16, "fruit_2"), (18.5, 13, "fruit_2")):
             t.ellipse(x, y, 1.6, 1.6, c)
-            t.px(x - 0.5, y - 0.6, "ciel_4")
-    t.poly([(2, 14), (22, 14), (19, 20), (5, 20)], "terre_3")
-    t.ellipse(12, 14, 10, 2, "terre_2" if not plein else "terre_3")
-    if not plein:
-        t.ellipse(12, 14, 8, 1.2, "nuit_2")
-    t.rect(4, 17, 20, 17, "terre_2")
-    t.rect(8, 21, 16, 21, "terre_2")
+            t.px(x - 0.6, y - 0.6, "ciel_4")
+    t.rect(0, 4, 24, 5, "terre_4")                                    # lèvre
+    t.ligne((2, 4), (22, 4), "sable_2")
 
 
 def _coeur(t, plein):
@@ -248,16 +263,22 @@ def _foyer(t, plein):
 
 
 def _panier(t, plein):
-    """Vivres de la tribu : un panier de vannerie ; plein, chargé de baies et de viande."""
+    """Vivres de la tribu : un grand panier de vannerie vu en coupe ; plein jusqu'au bord de baies,
+    de grains et de viande, vide, un creux sombre (même lecture que la jatte et la gourde)."""
+    t.poly([(1, 4), (23, 4), (20, 21), (4, 21)], "terre_3")          # vannerie
+    for k in range(6):
+        t.ligne((3 + k * 3.6, 5), (5 + k * 2.8, 20), "terre_2")
+    t.poly([(4, 6.5), (20, 6.5), (18, 18.5), (6, 18.5)], "nuit_2")   # creux
     if plein:
-        t.ellipse(12, 10, 9, 6.5, "fruit_1")
-        for (x, y) in ((8, 8), (12, 6), (15, 9), (10, 11), (14, 12), (17, 6)):
-            t.ellipse(x, y, 1.6, 1.6, "fruit_2")
-        t.ellipse(6, 7, 2.6, 2, "sable_2")
-    t.poly([(2, 12), (22, 12), (19, 21), (5, 21)], "terre_3")
-    t.ellipse(12, 12, 10, 1.6, "terre_4" if plein else "nuit_2")
-    for k in range(5):
-        t.ligne((5 + k * 3.5, 13), (6.5 + k * 2.8, 20), "terre_2")
+        t.poly([(4, 6.5), (20, 6.5), (18, 18.5), (6, 18.5)], "fruit_1")
+        for (x, y, c) in ((7, 8, "fruit_2"), (11, 8, "sable_3"), (15, 8, "fruit_2"), (18, 9, "sable_2"),
+                          (9, 12, "fruit_2"), (13, 12, "sable_2"), (16.5, 13, "fruit_2"), (8, 16, "sable_3"),
+                          (12, 16, "fruit_2"), (15.5, 16.5, "sable_3")):
+            t.ellipse(x, y, 1.6, 1.6, c)
+            t.px(x - 0.6, y - 0.6, "ciel_4")
+    t.rect(0, 3, 24, 4, "terre_4")                                    # bord tressé
+    for x in range(1, 24, 3):
+        t.px(x, 3, "sable_2")
 
 
 RESERVOIRS = {

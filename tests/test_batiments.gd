@@ -117,7 +117,7 @@ func _jouer() -> void:
 	var couche: Node = abri.batiment.postes[0]
 	verifier(not abri.batiment.ouvert and abri.est_interactif(), "de dehors, on voit la façade et on peut entrer")
 	verifier(not couche.est_interactif() and not couche.visible, "de dehors, la couche est cachée et hors d'usage")
-	verifier(int(T.etats["abri_branches"]["progression"].get("construire_abri", 0)) >= 1 or T.etat("abri_branches") == "maitrisee", "l'objectif de l'abri avance")
+	verifier(E.evenements_vus.has("abri_branches_construit"), "l'abri dressé est signalé (première fois : un point de savoir)")
 
 	await entrer(abri)
 	verifier(abri.batiment.ouvert, "toucher l'abri y fait entrer (x %.0f, abri %.0f)" % [h.position.x, abri.position.x])

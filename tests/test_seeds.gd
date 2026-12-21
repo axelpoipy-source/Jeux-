@@ -3,11 +3,14 @@ extends SceneTree
 ## Usage : godot --headless --path . -s tests/test_seeds.gd -- [premiere_graine] [nombre]
 ## Vérifie : lieux clés présents et à bonne distance, gué accessible, pentes praticables,
 ## ressources garanties près du départ, déterminisme (même graine = même monde).
+## Ce générateur est celui de l'ancien monde latéral, qui n'est plus joué (CLAUDE.md §5) : depuis le
+## 21/12, 60 graines par défaut (au lieu de 300, 9 min 20 de suite) et le déterminisme sur les 20
+## premières ; le monde joué, la carte vue de dessus, a ses propres tests (test_carte…).
 
 func _initialize() -> void:
 	var args := OS.get_cmdline_user_args()
 	var premiere := int(args[0]) if args.size() > 0 else 1
-	var nombre := int(args[1]) if args.size() > 1 else 300
+	var nombre := int(args[1]) if args.size() > 1 else 60
 	var d = load("res://scripts/donnees.gd").new()
 	d.charger()
 	var echecs := 0
@@ -20,6 +23,8 @@ func _initialize() -> void:
 			continue
 		if m["tentative"] > 0:
 			retentes += 1
+		if g >= premiere + 20:
+			continue
 		var m2 := GenerateurMonde.generer(g, d)
 		if GenerateurMonde.empreinte(m) != GenerateurMonde.empreinte(m2):
 			echecs += 1

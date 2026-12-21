@@ -75,9 +75,11 @@ func _jouer() -> void:
 	for i in 11:
 		await agir_sur_type("silex_sol")
 	verifier(E.quantite("silex") >= 11, "11 silex ramassés (%d)" % E.quantite("silex"))
-	verifier(T.etat("taille_silex") == "eclairee", "taille du silex éclairée par le premier silex")
+	verifier(T.idee("taille_silex"), "taille du silex éclairée par le premier silex")
 	verifier(not T.est_debloque("abattre"), "abattre impossible avant la taille du silex")
-	verifier(T.commencer("taille_silex"), "apprentissage de la taille du silex commencé")
+	verifier(T.commencer("taille_silex"), "le premier point de savoir dépensé : taille du silex apprise")
+	await attendre(1)
+	p.hud.fermer_panneau()   # sa fiche de savoir s'est ouverte
 	for i in 3:
 		await recette("tailler_eclat")
 	verifier(E.quantite("eclat") == 3, "3 éclats taillés")
@@ -112,8 +114,10 @@ func _jouer() -> void:
 	await recette("allumer_feu")
 	verifier(p.monde.places.size() == 1, "un feu de camp posé")
 	verifier(E.quantite("kit_allumage") == 1, "le kit ne s'use pas")
-	verifier(T.etat("maitrise_feu") == "eclairee", "maîtrise du feu éclairée par le premier feu")
-	verifier(T.commencer("maitrise_feu"), "apprentissage de la maîtrise du feu commencé")
+	verifier(T.idee("maitrise_feu"), "maîtrise du feu éclairée par le premier feu")
+	verifier(T.commencer("maitrise_feu"), "les points du premier feu dépensés : maîtrise du feu apprise")
+	await attendre(1)
+	p.hud.fermer_panneau()
 	await recette("allumer_feu")
 	await agir_sur_type("lapin")
 	verifier(E.quantite("viande_crue") >= 1, "lapin chassé")

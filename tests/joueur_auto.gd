@@ -445,17 +445,21 @@ func _decider(h: Node) -> void:
 	# des membres dorment dehors : le jeu le signale chaque aube, un joueur bâtit d'abord
 	if E.gestion_tribu and E.sans_logement() > 0 and _camp():
 		return
-	if _savoirs_en_cours():
-		return
 	if _savoirs_eclaires():
 		return
 	if _camp():
+		return
+	var vivres_ok: bool = not E.gestion_tribu or E.reserve_nourriture() >= E.besoin_nourriture_jour() * 2
+	# le chemin vers l'âge suivant d'abord (le guide y mène) : le matériau d'un passage d'âge
+	if vivres_ok and _trouver_materiaux():
 		return
 	if _recruter(h, 1500.0):
 		return
 	if _nouvelle_recette():
 		return
 	if _curiosite(h):
+		return
+	if vivres_ok and _savoirs_en_cours():
 		return
 	if _essai_libre():
 		return
@@ -695,31 +699,36 @@ func _nouvelle_recette() -> bool:
 
 
 # ------------------------------------------------------------------ savoirs
+## Points de savoir (21/12) : un savoir s'achète et se maîtrise d'un coup. Comme un joueur que
+## l'arbre et le guide mettent sur la voie, il essaie ensuite ce que le savoir lui ouvre (les
+## « objectifs » gardés dans les données : premier pot cuit, premier four…) ; chaque première fois
+## rapporte des points.
 func _savoirs_en_cours() -> bool:
 	for tt in _savoirs_tries():
 		var id: String = tt["id"]
-		if T.etat(id) != "en_apprentissage":
+		if T.etat(id) != "maitrisee":
 			continue
-		var e: Dictionary = T.etats[id]
-		for o in tt["apprentissage"].get("objectifs", []):
-			if int(e["progression"].get(o["id"], 0)) >= int(o["quantite"]):
+		for o in tt.get("apprentissage", {}).get("objectifs", []):
+			if E.evenements_vus.has(str(o["evenement"])):
 				continue
-			var cle := "%s:%s:%d" % [id, o["id"], int(e["progression"].get(o["id"], 0))]
+			var cle := "%s:%s" % [id, o["id"]]
 			if float(_pause_obj.get(cle, 0.0)) > t:
 				continue
-			_activite = "objectif:" + id
+			_activite = "essai:" + id
 			if trace and n % 50 == 0:
-				print("   objectif ", id, " ", o["evenement"])
+				print("   essai ", id, " ", o["evenement"])
 			if _provoquer(str(o["evenement"]), id):
 				# un joueur ne s'acharne pas : au bout de 4 minutes sans progrès, il passe à autre
 				# chose et y revient plus tard
 				_temps_obj[cle] = float(_temps_obj.get(cle, 0.0)) + PAS_DECISION
 				if float(_temps_obj[cle]) > 240.0:
+					# un premier essai n'est qu'une curiosité : au bout de 4 minutes, on laisse tomber
 					_temps_obj[cle] = 0.0
-					_pause_obj[cle] = t + 300.0
-					_bloque(id, "objectif « %s » : 4 min sans progrès" % o.get("libelle", o["id"]))
+					_pause_obj[cle] = t + 1e9
+					_bloque(id, "essai « %s » : 4 min sans progrès" % o.get("libelle", o["id"]))
 				return true
-			_bloque(id, "objectif « %s » (%s) : pas de moyen" % [o.get("libelle", o["id"]), o["evenement"]])
+			_pause_obj[cle] = t + 120.0
+			_bloque(id, "essai « %s » (%s) : pas de moyen" % [o.get("libelle", o["id"]), o["evenement"]])
 	return false
 
 
@@ -735,19 +744,39 @@ func _savoirs_eclaires() -> bool:
 		var v: Dictionary = T.peut_apprendre(id)
 		if v["ok"]:
 			T.commencer(id)
+			_noter_savoir(id, "en_apprentissage")
 			_activite = "apprendre"
 			return true
-		if not str(v["raison"]).begins_with("Il manque"):
-			_bloque(id, str(v["raison"]))
+	return false
+
+
+## Un passage d'âge dont le matériau n'est pas trouvé : le chercher (la fiche dit quoi et où). Passe
+## après le camp et les vivres, comme un joueur qui part en expédition une fois installé.
+func _trouver_materiaux() -> bool:
+	for tt in _savoirs_tries():
+		var id: String = tt["id"]
+		if T.etat(id) != "eclairee" or T.decouverte_faite(id):
 			continue
-		var cout: Dictionary = tt["apprentissage"].get("cout", {})
-		for res in cout:
-			if E.disponible(res) < int(cout[res]):
-				_activite = "cout:" + id
-				if _obtenir(res, int(cout[res]), 0):
-					return true
-				_bloque(id, "coût : %s introuvable" % res)
-				break
+		var cle := "trouver:" + id
+		if float(_pause_obj.get(cle, 0.0)) > t:
+			continue
+		_activite = "trouver:" + id
+		# une expédition dure au plus 6 minutes, puis on rentre s'occuper du camp un moment
+		_temps_obj[cle] = float(_temps_obj.get(cle, 0.0)) + PAS_DECISION
+		if float(_temps_obj[cle]) > 360.0:
+			_temps_obj[cle] = 0.0
+			_pause_obj[cle] = t + 240.0
+			_bloque(id, "à trouver : %s (6 min d'expédition)" % tt.get("a_trouver", ""))
+			continue
+		var r := str(tt.get("a_trouver_ressource", ""))
+		if r != "" and _obtenir(r, 1, 0):
+			return true
+		var d = tt.get("eclairee_par", [])
+		for ev in (d if d is Array else [d]):
+			if _provoquer(str(ev), id):
+				return true
+		_pause_obj[cle] = t + 120.0
+		_bloque(id, "à trouver : %s" % tt.get("a_trouver", r))
 	return false
 
 
