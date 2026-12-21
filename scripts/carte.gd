@@ -217,6 +217,19 @@ func suivre(p: Vector2, immediat := false) -> void:
 			_charger(_a_charger.pop_front(), true)
 
 
+## Charge un à un les morceaux autour de p ; avancer(part de 0 à 1) est attendu après chacun.
+func precharger(p: Vector2, avancer: Callable) -> void:
+	var c := morceau_de(p)
+	_maj_masque_chaud(c)
+	var r := int(Donnees.carte.get("rayon_morceaux", 2))
+	var total := (2 * r + 1) * (2 * r + 1)
+	for k in total:
+		var m := c + Vector2i(k % (2 * r + 1) - r, k / (2 * r + 1) - r)
+		if not morceaux.has(m):
+			_charger(m)
+		await avancer.call(float(k + 1) / total)
+
+
 ## Charge le morceau m : tout de suite, ou (etale) son sol par rangées et ses objets par petits
 ## lots, image après image (_poser_en_attente), pour que la course ne saccade pas.
 func _charger(m: Vector2i, etale := false) -> void:

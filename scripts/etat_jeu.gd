@@ -54,7 +54,8 @@ signal equipement_change
 var guide: Dictionary = {}
 
 
-func nouvelle_partie(g: int) -> void:
+## personne : le personnage composé par le joueur (scripts/apparence.gd), vide pour celui d'origine.
+func nouvelle_partie(g: int, personne: Dictionary = {}) -> void:
 	graine = g
 	temps_jeu = 0.0
 	inventaire.clear()
@@ -80,6 +81,8 @@ func nouvelle_partie(g: int) -> void:
 	# le fondateur est le héros : la seule feuille qui a tous les gestes (data/population.json)
 	if _pop().has("variante_fondateur"):
 		membres[0]["variante"] = int(_pop()["variante_fondateur"])
+	if not personne.is_empty():
+		Apparence.donner(membres[0], personne)
 	inventaire_change.emit()
 	besoins_change.emit()
 
@@ -758,6 +761,7 @@ func decouvrir_recette(id: String) -> void:
 const FICHIER_REGLAGES := "user://reglages.json"
 var volumes: Dictionary = {}
 var options: Dictionary = {}        # interrupteurs du joueur (« guide »…), gardés avec les volumes
+var personnage: Dictionary = {}     # dernier personnage composé, reproposé à la partie suivante
 var son_coupe := false        # bouton « Couper le son » du panneau Réglages (gardé d'une partie à l'autre)
 var onglet_cache := false     # navigateur : l'onglet du jeu est caché (Sons s'en charge)
 var _reglages_lus := false
@@ -772,6 +776,7 @@ func _lire_reglages() -> void:
 		if d is Dictionary:
 			volumes = d.get("volumes", {})
 			options = d.get("options", {})
+			personnage = d.get("personnage", {})
 			son_coupe = bool(d.get("son_coupe", false))
 
 
@@ -795,7 +800,7 @@ func regler_volume(id: String, valeur: float) -> void:
 func _sauver_reglages() -> void:
 	var f := FileAccess.open(FICHIER_REGLAGES, FileAccess.WRITE)
 	if f:
-		f.store_string(JSON.stringify({"volumes": volumes, "options": options, "son_coupe": son_coupe}))
+		f.store_string(JSON.stringify({"volumes": volumes, "options": options, "personnage": personnage, "son_coupe": son_coupe}))
 
 
 ## Interrupteur du joueur (data/reglages.json « options » : id, défaut), gardé d'une partie à l'autre.
@@ -812,6 +817,18 @@ func option(id: String) -> bool:
 func regler_option(id: String, valeur: bool) -> void:
 	_lire_reglages()
 	options[id] = valeur
+	_sauver_reglages()
+
+
+## Le dernier personnage composé par le joueur (vide : jamais fait).
+func dernier_personnage() -> Dictionary:
+	_lire_reglages()
+	return personnage
+
+
+func garder_personnage(p: Dictionary) -> void:
+	_lire_reglages()
+	personnage = p.duplicate()
 	_sauver_reglages()
 
 

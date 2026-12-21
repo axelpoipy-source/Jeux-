@@ -233,3 +233,9 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 
 - Les tas de feuilles (`generation.json` « feuilles_au_pied ») sont les mêmes en toute saison : il n'y en a pas davantage en automne, et l'hiver ne les recouvre pas de neige.
 - Un arbre abattu laisse son tas de feuilles, qui continue de se regarnir après cueillette.
+
+## Création du personnage (21/12)
+- Les teintes du joueur (`data/apparence.json`) sont posées par un shader qui remplace les couleurs du dessin ; les cheveux sont repérés par `outils/pixellab/cles_apparence.py` (à relancer après toute régénération des feuilles `heros_pl*`, `tribu_pl_homme*`, `tribu_pl_femme*`). Sur quelques images accroupies de côté, un peu de cuir près des cheveux prend leur teinte.
+- Seuls le meneur du départ et sa sauvegarde ont une apparence choisie : les recrues gardent leurs dessins, et les enfants n'héritent pas encore des teintes de leurs parents.
+- Le héros en cape de fourrure n'a pas de marche de profil (ligne vide dans la feuille PixelLab) : elle reprend les images de la course (`data/population.json`, à refaire après `integrer_tenues.py`).
+- À la toute première partie, l'écran de création n'a pas de croix rouge : il n'y a encore rien derrière. Ouvert depuis une partie ou une défaite, il en a une.
