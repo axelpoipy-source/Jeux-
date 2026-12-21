@@ -161,7 +161,7 @@ func poser_a_terre(id: String, n: int) -> bool:
 	var c: Dictionary = conf().get("reserve", {})
 	var carte: Node = partie.monde
 	var h: Node2D = partie.humain
-	if h == null:
+	if h == null or partie.refuse_a_l_invite():
 		return false
 	var ballot: Node = null
 	for o in carte.places:

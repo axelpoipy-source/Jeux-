@@ -26,7 +26,7 @@ Temps réel avec pause (barre d'espace) et trois vitesses (×1, ×2, ×4). La bo
 
 ## Ressources
 
-Ressources de la préhistoire : silex, bois, branches, résine, nourriture (baies, viande crue, viande cuite, viande conservée, graines), eau, peau, cuir, os, tendon, ocre, roseau, pierre, argile, malachite. Le camp a un stock commun ; chaque membre porte au plus 5 unités (10 avec un panier).
+Ressources de la préhistoire : silex, bois, branches, résine, nourriture (baies, viande crue, viande cuite, viande conservée, graines), eau, peau, cuir, os, tendon, ocre, roseau, pierre, argile, malachite. Le camp a un stock commun ; le sac est limité en poids (voir « Poids du sac et réserves du camp »).
 
 ## Population et besoins
 
@@ -256,6 +256,19 @@ Ajouter une roche, un minerai, un outil ou un procédé ne demande que du JSON (
 Le stock ne s'affiche plus en permanence à l'écran : il est rangé dans un sac à dos (icône en haut à droite, touche E, modifiable dans Menu > Commandes), qui sautille quand il se remplit et montre en petit l'outil en main. Ouvert, le sac jaillit de son icône : panneau de peau ornementé (cordelette tressée, disques d'os gravés à l'ocre, frise de dents et de perles), une case cousue par ressource, sans texte (le nom de la chose touchée s'affiche en tête). À gauche, deux emplacements d'outils : la main et la ceinture. Toucher un outil du sac le prend en main, l'ancien glisse à la ceinture et celui de la ceinture retourne au sac ; toucher un emplacement remet l'outil au sac. Seuls les outils équipés servent (minage, pêche) : un outil au fond du sac ne sert à rien, une astuce l'explique. Un outil qu'on vient d'obtenir s'équipe seul s'il reste une case libre ou s'il vaut mieux qu'un outil équipé du même geste. Données : `data/inventaire.json` (emplacements, grille, animation d'ouverture), bloc `outil` des ressources (`gestes`, `rang`).
 
 Chaque geste outillé exige SON outil, équipé (retours d'Axel du 17/12 : un arbre abattu « avec un harpon », une pêche impossible harpon en main) : abattre → biface puis hache polie, chasser → biface, épieu, lance, arc, propulseur…, pêcher → harpon, filet, hameçon, miner → outils de `data/minage.json`. Liste dans `data/inventaire.json` (`gestes_outilles`) ; les outils et leurs effets sont dans `data/ressources/artisanat.json`. Les galets se ramassent à la main et donnent de la pierre (il en faut pour le biface). Au bord de l'eau, le bouton d'action vise d'abord ce qu'on peut faire (pêcher le poisson à portée) avant de boire (`priorite_action`). La chasse se joue en lancer : le héros prend son élan, la lance part de sa main et vole jusqu'à la bête (animation `lancer`, `outils/anim_lancer.py`).
+
+## Poids du sac et réserves du camp (21/12, demande d'Axel)
+
+« Rajoute des zones de stockage au campement pour vider son sac et mets une limite de poids au sac. » « Chaque objet a son poids propre. Les feuilles, ça pèse rien. Un caillou, ça pèse un peu plus. »
+
+- **Poids.** Chaque ressource a son poids réel, à peu près (une feuille 10 g, un silex 300 g, un caillou 800 g, une bûche 1 kg, une peau brute 2,5 kg, une meule 12 kg) ; baies, noix et grains se comptent par poignée. Seule entorse : radeau et pirogue (12 et 15 kg), allégés pour pouvoir se porter. Le nom d'une chose dans le sac donne son poids. Le meneur porte 30 kg, 45 avec un panier, et 10 de plus par adulte qui le suit tant que la tribu n'a pas de feu. Un savoir peut agrandir le tout (`capacite_sac`).
+- **Sac plein.** La récolte qui ne tient pas est refusée : le sac tremble et ploie au-dessus de la tête. Un trait sous l'icône du sac montre ce qu'il pèse. Une fabrication faite au loin ne se perd jamais : elle surcharge le sac, et l'on marche au ralenti.
+- **S'alléger au loin.** Dans le sac, toucher une chose puis le bouton « poser à terre » : elle reste dans un ballot noué, que l'on peut reprendre.
+- **Réserves.** Dès que la tribu allume son feu, une peau à provisions s'étale à côté (150 kg). On peut en ajouter (2 peaux, 2 bois), puis bâtir une remise à claies (350) ; la fosse (150) et le grenier (300) stockent aussi. Toutes les zones partagent une seule réserve ; leur dessin se remplit avec elle.
+- **Fenêtre de la réserve.** Le sac à gauche, la réserve à droite, une jauge chacun ; toucher déplace une chose, Ctrl ou l'appui long toute la pile ; le bouton du milieu vide le sac sauf les outils et les vêtements.
+- **Au camp**, fabriquer, bâtir et manger se servent du sac puis de la réserve ; au loin, du sac seul. Les villageois ne touchent qu'à la réserve et y rangent leur récolte ; quand elle est pleine, ils ne rapportent plus que des vivres. Chaque soir la tribu mange d'abord dans la réserve.
+- **Anciennes parties.** Un sac trop lourd se vide tout seul dans la première peau à provisions.
+- Données : `data/inventaire.json` « portage » (limites, poids), `data/camp.json` « reserve », bloc `camp.stockage` d'un bâtiment (`data/objets/camp.json`).
 
 ## Guide du début de partie (20/12, demande d'Axel ; remplace les pages du 17/12)
 

@@ -1896,7 +1896,7 @@ func grille_inventaire(parent: Control, au_toucher: Callable, quantite: Callable
 		var n: int = quantite.call(id) if quantite.is_valid() else Etat.quantite_sac(id)
 		var chemin := Donnees.icone_ressource(id)
 		var c := _case_sac(Donnees.texture(chemin) if chemin != "" else null, n, Etat.est_equipe(id) and not is_same(source, Etat.reserve), 20, au_toucher.bind(id))
-		c.tooltip_text = "%s · %s kg" % [Donnees.nom_ressource(id), str(snappedf(Etat.poids(id), 0.1)).replace(".", ",").trim_suffix(",0")]
+		c.tooltip_text = "%s · %s" % [Donnees.nom_ressource(id), JaugePoids.en_clair(Etat.poids(id))]
 		c.set_meta("ressource", id)
 		grille.add_child(c)
 	var total := maxi(int(reglage.get("cases_min", 18)), ids.size())

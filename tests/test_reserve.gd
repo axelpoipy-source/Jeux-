@@ -51,8 +51,10 @@ func _poids(E: Node, D: Node) -> void:
 	var t: Dictionary = D.inventaire["portage"]["poids"]
 	var sans := []
 	for id in D.ressources:
-		if not (t.has(id) or t.has(D.famille(id))):
+		if not t.has(id):
 			sans.append(id)
+	verifier(is_equal_approx(E.poids("feuilles"), 0.01) and is_equal_approx(E.poids("silex"), 0.3) and is_equal_approx(E.poids("pierre"), 0.8) \
+			and is_equal_approx(E.poids("bois"), 1.0), "feuille 10 g, silex 300 g, caillou 800 g, bûche 1 kg (Axel)")
 	verifier(sans.is_empty(), "chaque ressource a son poids %s" % str(sans))
 	var inconnus := []
 	for id in t:
