@@ -42,6 +42,10 @@ var _bouton_camp: Button          # campement : visible dès que le feu de la tr
 var _anneau: Control = null       # cercle des tâches autour du villageois touché
 var _anneau_de: Node2D = null
 var _placement: HBoxContainer     # valider / annuler la pose d'un bâtiment
+var _question: TextureButton       # « ? » au-dessus du plan fantôme le plus proche du meneur
+var _bulle_plan: PanelContainer    # ce qu'il manque au plan, en symboles (et démonter)
+var _plan_vise: Node = null        # plan fantôme sous le « ? »
+var _bulle_cle := ""
 var _onglet_maj: Button           # icône « Réglages et options » (le rouleau des mises à jour est dedans)
 var _onglet_maj_point: ColorRect  # pastille tant que la dernière mise à jour n'a pas été lue
 var _boutons_par_nom: Dictionary = {}   # icône -> bouton de la barre du haut (flèche du guide)
@@ -126,6 +130,14 @@ func _ready() -> void:
 		b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		b.pressed.connect(func(): partie.valider_placement() if nom == "confirmer" else partie.annuler_placement())
 		_placement.add_child(b)
+
+	# plans fantômes : un « ? » au-dessus du plan quand on s'en approche (demande d'Axel du 21/12)
+	_question = TextureButton.new()
+	_question.texture_normal = Donnees.texture(str(Donnees.camp.get("plan", {}).get("icone_question", "ui/plan_question.png")))
+	_question.focus_mode = Control.FOCUS_NONE
+	_question.visible = false
+	_question.pressed.connect(_basculer_bulle_plan)
+	_racine.add_child(_question)
 
 	# grand bouton d'action, sous le pouce droit (encore plus grand sur écran tactile)
 	_bouton_agir = Button.new()
@@ -835,10 +847,13 @@ func _process(_delta: float) -> void:
 		return
 	var avec_camp: bool = "camp" in partie and partie.camp != null
 	if Engine.get_process_frames() % 15 == 0:
-		_bouton_camp.visible = avec_camp and partie.feu_tribu() != null
+		# l'onglet Bâtiments : dès qu'un bâtiment est connu (un abri se pose même sans feu)
+		_bouton_camp.visible = avec_camp and (partie.feu_tribu() != null or not partie.camp.recettes().is_empty())
 		_bouton_manger.visible = _de_quoi_manger()
 	_placement.visible = avec_camp and not partie.placement.is_empty() and _panneau == null
 	_suivre_anneau()
+	if avec_camp:
+		_suivre_plan()
 	var h: Node = partie.humain
 	# chercher l'objet à portée parcourt les objets voisins : 7 à 8 fois par seconde suffit
 	if Engine.get_process_frames() % 8 == 0 or (_proche != null and not is_instance_valid(_proche)):
@@ -1783,6 +1798,23 @@ func _icone_objet(id: String, taille := 12) -> Texture2D:
 ## bâtir, avec son dessin et son coût en icônes. Toucher une carte : on choisit où le poser.
 func _remplir_camp(boite: Control) -> void:
 	var camp: Node = partie.camp
+	_titre(boite, "Bâtiments")
+	if partie.feu_tribu() != null:
+		_tete_logement(boite)
+	var grille := GridContainer.new()
+	grille.columns = 5
+	grille.add_theme_constant_override("h_separation", 4)
+	grille.add_theme_constant_override("v_separation", 4)
+	boite.add_child(grille)
+	var liste: Array = camp.recettes()
+	if liste.is_empty():
+		_ligne(boite, "Aucun bâtiment connu pour l'instant : de nouveaux savoirs en ouvriront.", "ciel_3", 220)
+	for r in liste:
+		grille.add_child(_carte_batiment(r))
+
+
+## Places pour dormir au camp / membres de la tribu.
+func _tete_logement(boite: Control) -> void:
 	var tete := HBoxContainer.new()
 	tete.add_theme_constant_override("separation", 4)
 	boite.add_child(tete)
@@ -1797,15 +1829,14 @@ func _remplir_camp(boite: Control) -> void:
 	l.text = "%d / %d" % [places, Etat.membres.size()]
 	l.add_theme_color_override("font_color", Donnees.couleur("ciel_4" if places >= Etat.membres.size() else "fruit_2"))
 	tete.add_child(l)
-	var grille := GridContainer.new()
-	grille.columns = 5
-	grille.add_theme_constant_override("h_separation", 4)
-	grille.add_theme_constant_override("v_separation", 4)
-	boite.add_child(grille)
-	var liste: Array = camp.recettes()
-	if liste.is_empty():
-		_ligne(boite, "Aucun bâtiment connu pour l'instant : de nouveaux savoirs en ouvriront.", "ciel_3", 220)
-	for r in liste:
+
+
+## Une carte du menu Bâtiments : le dessin du bâtiment et son coût en icônes (vert si le sac a
+## déjà tout, sinon pâle : le plan se pose quand même, on y apportera les ressources ensuite).
+## Toucher la carte : on choisit où poser le plan fantôme.
+func _carte_batiment(r: Dictionary) -> Button:
+	var camp: Node = partie.camp
+	if true:
 		var v: Dictionary = camp.verifier(r)
 		var carte := Button.new()
 		carte.focus_mode = Control.FOCUS_NONE
@@ -1826,7 +1857,7 @@ func _remplir_camp(boite: Control) -> void:
 		img.custom_minimum_size = Vector2(56, 30)
 		img.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		col.add_child(img)
-		var cout := _rangee_ressources(col, r.get("cout", {}), "ciel_4" if v["ok"] else "fruit_2")
+		var cout := _rangee_ressources(col, r.get("cout", {}), "ciel_4" if Etat.possede(r.get("cout", {})) else "sable_2")
 		cout.alignment = BoxContainer.ALIGNMENT_CENTER
 		cout.add_theme_constant_override("separation", 2)
 		cout.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -1839,7 +1870,108 @@ func _remplir_camp(boite: Control) -> void:
 			carte.add_child(fl)
 		if not v["ok"]:
 			img.modulate = Color(1, 1, 1, 0.45)
-		grille.add_child(carte)
+		return carte
+	return null
+
+
+# ------------------------------------------------------------------ plans fantômes
+## Le « ? » flotte au-dessus du plan fantôme le plus proche du meneur ; toucher le « ? » ouvre la
+## bulle de ce qu'il manque, en symboles (icône et nombre), avec de quoi démonter le plan.
+func _suivre_plan() -> void:
+	var pc: Dictionary = Donnees.camp.get("plan", {})
+	if Engine.get_process_frames() % 8 == 0 or (_plan_vise != null and not is_instance_valid(_plan_vise)):
+		var vise: Node = null
+		var d := float(pc.get("question_px", 72))
+		if _panneau == null and partie.placement.is_empty():
+			for o in partie.camp.chantiers():
+				var dd: float = o.position.distance_to(partie.humain.position)
+				if dd <= d:
+					d = dd
+					vise = o
+		if vise != _plan_vise:
+			_plan_vise = vise
+			_fermer_bulle_plan()
+	_question.visible = _plan_vise != null
+	if _plan_vise == null:
+		return
+	var haut: float = _plan_vise.rect_clic().size.y - 2.0
+	var ecran: Vector2 = _plan_vise.get_global_transform_with_canvas() * Vector2(0, -haut)
+	var p := (ecran / scale - Vector2(_question.size.x / 2, _question.size.y + 2 + sin(Time.get_ticks_msec() / 300.0))).round()
+	_question.position = p
+	if is_instance_valid(_bulle_plan):
+		if Engine.get_process_frames() % 10 == 0:
+			_remplir_bulle_plan()
+		var b := _bulle_plan.size
+		var ec := _taille_ecran()
+		_bulle_plan.position = Vector2(clampf(p.x + _question.size.x / 2 - b.x / 2, 2, ec.x - b.x - 2),
+			clampf(p.y - b.y - 2, 2, ec.y - b.y - 2)).round()
+
+
+func _basculer_bulle_plan() -> void:
+	if is_instance_valid(_bulle_plan):
+		_fermer_bulle_plan()
+		return
+	if not is_instance_valid(_plan_vise):
+		return
+	Sons.interface("ouvrir")
+	_bulle_plan = PanelContainer.new()
+	var st: StyleBox = _theme.get_stylebox("panel", "TooltipPanel") if _theme.has_stylebox("panel", "TooltipPanel") else null
+	if st:
+		_bulle_plan.add_theme_stylebox_override("panel", st)
+	_bulle_plan.theme = _theme
+	_racine.add_child(_bulle_plan)
+	_bulle_cle = ""
+	_remplir_bulle_plan()
+
+
+## Contenu de la bulle : le bâtiment à venir, ce qu'il manque (vert si le sac l'a, sinon pâle),
+## démonter (ce qui est déposé revient), et la croix rouge pour refermer.
+func _remplir_bulle_plan() -> void:
+	if not is_instance_valid(_bulle_plan) or not is_instance_valid(_plan_vise):
+		return
+	var camp: Node = partie.camp
+	var m: Dictionary = camp.manque(_plan_vise)
+	var cle := str(m) + str(Etat.inventaire.hash())
+	if cle == _bulle_cle:
+		return
+	_bulle_cle = cle
+	for c in _bulle_plan.get_children():
+		c.queue_free()
+	var rangee := HBoxContainer.new()
+	rangee.add_theme_constant_override("separation", 4)
+	_bulle_plan.add_child(rangee)
+	var r: Dictionary = camp.recette(str(_plan_vise.chantier.get("recette", "")))
+	var img := TextureRect.new()
+	img.texture = _icone_objet(str(r.get("place_objet", "")), 16)
+	img.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
+	img.tooltip_text = str(r.get("nom", ""))
+	rangee.add_child(img)
+	for id in m:
+		var a := {id: m[id]}
+		_rangee_ressources(rangee, a, "ciel_4" if Etat.disponible(str(id)) >= int(m[id]) else "fruit_2")
+	var dem := TextureButton.new()
+	dem.texture_normal = Donnees.texture(str(Donnees.camp.get("plan", {}).get("icone_demonter", "ui/plan_demonter.png")))
+	dem.focus_mode = Control.FOCUS_NONE
+	dem.tooltip_text = "Démonter (tout ce qui est déposé revient)"
+	dem.pressed.connect(func():
+		var o := _plan_vise
+		_fermer_bulle_plan()
+		partie.camp.demonter(o))
+	rangee.add_child(dem)
+	var croix := TextureButton.new()
+	croix.texture_normal = Donnees.texture("ui/fermer_croix.png")
+	croix.texture_pressed = Donnees.texture("ui/fermer_croix_presse.png")
+	croix.focus_mode = Control.FOCUS_NONE
+	croix.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	croix.pressed.connect(_fermer_bulle_plan)
+	rangee.add_child(croix)
+	_bulle_plan.reset_size()
+
+
+func _fermer_bulle_plan() -> void:
+	if is_instance_valid(_bulle_plan):
+		_bulle_plan.queue_free()
+	_bulle_plan = null
 
 
 ## Cercle de tâches autour d'un villageois : une icône par tâche possible, plus « diriger ».
