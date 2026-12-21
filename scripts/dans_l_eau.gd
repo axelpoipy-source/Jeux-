@@ -65,6 +65,9 @@ func _genoux() -> float:
 
 func _process(delta: float) -> void:
 	_temps += delta
+	# une bête hors de l'écran : personne ne voit ses pattes
+	if not ("membre_id" in corps) and is_instance_valid(corps.get("carte")) and not corps.carte.en_vue(corps.position):
+		return
 	var sp: AnimatedSprite2D = corps.get("sprite")
 	if sp != _sprite:
 		# nouvelle tenue, nouvelle image : on reprend le shader

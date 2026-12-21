@@ -417,7 +417,21 @@ func _epuiser() -> void:
 	carte.noter_etat(self)
 
 
+## Hors de l'écran, une bête ou un poisson n'est suivi qu'une image sur PAS_LOIN (le temps écoulé est
+## rattrapé d'un coup), chacun à son tour pour étaler le travail.
+const PAS_LOIN := 6
+var _temps_loin := 0.0
+
+
 func _process(delta: float) -> void:
+	if (def.has("comportement") or def.has("aquatique")) and not carte.en_vue(position):
+		_temps_loin += delta
+		if (Engine.get_process_frames() + index) % PAS_LOIN != 0:
+			return
+		delta = 0.0
+	if _temps_loin > 0.0:
+		delta += _temps_loin
+		_temps_loin = 0.0
 	if _lumiere != null and _lueur > 0.0:
 		# la lumière d'un feu vacille (data « lumiere.scintillement »)
 		_t_lueur += delta
@@ -1048,6 +1062,7 @@ func embraser(conf: Dictionary) -> void:
 		return
 	_incendie = conf
 	_brule = float(conf.get("duree_s", 40.0))
+	carte.embrases[self] = true
 	self.selectionne = false
 	var u := _rect_dessine()
 	if conf.has("lumiere") and _lumiere == null:
@@ -1198,6 +1213,17 @@ func maj_plan() -> void:
 	_plan.offset = Vector2(-int(tp.x) / 2, -tp.y)
 	_largeur = tp.x
 	queue_redraw()
+
+
+## L'objet a-t-il changé depuis sa naissance ? Sinon son état n'a pas à être gardé (carte.noter_etat).
+func a_change() -> bool:
+	return epuise or usages > 0 or repousse_restante > 0.0 or vie > 0.0 or restes > 0 or not chantier.is_empty()
+
+
+## La même question, pour un état déjà écrit dans une sauvegarde.
+static func etat_change(d: Dictionary) -> bool:
+	return d.get("epuise", false) or int(d.get("usages", 0)) > 0 or float(d.get("repousse", 0.0)) > 0.0 \
+		or float(d.get("vie", -1.0)) > 0.0 or int(d.get("restes", 0)) > 0 or not d.get("chantier", {}).is_empty()
 
 
 func vers_dict() -> Dictionary:

@@ -155,7 +155,11 @@ func _poser_pres_du_depart(depart: Vector2, id: String, d: Array, sel: String, e
 	for essai in 60:
 		var a := rng.randf() * TAU
 		var q := (depart + Vector2(cos(a), sin(a)) * rng.randf_range(float(d[0]), float(d[1]))).round()
-		monde.suivre(q, true)
+		# les morceaux autour du départ sont déjà là ; suivre chaque essai les rechargeait sans cesse, et
+		# les objets oubliés ne sont libérés qu'à la fin de l'image : des centaines de milliers de
+		# nœuds selon la graine, jusqu'à faire planter le jeu au lancement
+		if not monde.morceaux.has(monde.morceau_de(q)):
+			monde.suivre(q, true)
 		if monde.eau_a(q) != 0 or not monde.libre(q, 10.0) or not _rejoignable(depart, q) or _encombre(q, ecart):
 			continue
 		pose = monde.placer_objet(id, q)

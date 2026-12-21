@@ -20,6 +20,7 @@ var _periodes: Array = []               # période de la texture de chaque terra
 var morceaux: Dictionary = {}           # Vector2i -> {"donnees", "noeuds": [], "solides": []}
 var etats: Dictionary = {}              # clé d'objet -> état sauvegardé (épuisé, usages…)
 var retires: Dictionary = {}            # clé d'objet -> true (objet disparu pour de bon)
+var embrases: Dictionary = {}           # arbres en feu (ils réchauffent), voir _abris
 var places: Array = []                  # objets posés par le joueur (feu, abri…)
 var camp: Node = null                   # système du campement (scripts/camp.gd), tenu par la partie
 var vivant: Node = null                 # le monde vivant : tribus voisines, villages, routes (scripts/monde_vivant.gd)
@@ -223,7 +224,7 @@ func _charger(m: Vector2i, etale := false) -> void:
 	if _periodes.is_empty():
 		for cq in _calques:
 			_periodes.append(_periode(cq))
-	var e := {"donnees": d, "noeuds": [], "solides": [], "troupeaux": {}, "sommets": {}}
+	var e := {"donnees": d, "noeuds": [], "solides": [], "abris": [], "mobiles": [], "troupeaux": {}, "sommets": {}}
 	morceaux[m] = e
 	# revenu avant la fin de son effacement : son sol ne doit plus être effacé (ses anciens objets,
 	# cachés, finissent d'être détruits)
@@ -323,6 +324,10 @@ func _poser(e: Dictionary, o: Dictionary) -> void:
 	noeuds.append(obj)
 	if obj.rayon_solide > 0.0:
 		solides.append(obj)
+	if obj.def.has("comportement") or obj.def.has("aquatique"):
+		e["mobiles"].append(obj)
+	if obj.def.has("abri"):
+		e["abris"].append(obj)
 
 
 func _decharger(m: Vector2i) -> void:
@@ -335,7 +340,7 @@ func _decharger(m: Vector2i) -> void:
 	for o in e["noeuds"]:
 		if is_instance_valid(o):
 			if o is ObjetCarte and o.cle != "":
-				etats[o.cle] = o.vers_dict()
+				noter_etat(o)
 			o.visible = false
 			o.process_mode = Node.PROCESS_MODE_DISABLED
 			lot.append(o)
@@ -463,6 +468,7 @@ var _pas_reflets := 0.0
 
 
 func _process(delta: float) -> void:
+	_vue = (get_canvas_transform().affine_inverse() * get_viewport_rect()).grow(96.0)
 	if heros:
 		suivre(heros.position)
 		atlas.decouvrir(heros.position)
@@ -487,6 +493,9 @@ func _process(delta: float) -> void:
 
 
 # ------------------------------------------------------------------ terrain
+var _sommets_loin: Dictionary = {}      # sommets calculés hors des morceaux chargés
+
+
 ## [rang du terrain, eau (0 terre, 1 lac, 2 mer, 3 rivière, 4 fleuve), biome] du sommet (i, j).
 func sommet(i: int, j: int) -> Array:
 	var m := Vector2i(floori(float(i) / n), floori(float(j) / n))
@@ -494,8 +503,18 @@ func sommet(i: int, j: int) -> Array:
 		var d: Dictionary = morceaux[m]["donnees"]
 		var k: int = (j - d["j0"]) * int(d["cote"]) + (i - d["i0"])
 		return [d["terrains"][k], d["eau"][k], d["biomes"][k]]
+	# hors des morceaux chargés (villageois restés au camp pendant que le meneur explore) : le calcul
+	# est lourd, on le garde
+	var c := Vector2i(i, j)
+	var garde = _sommets_loin.get(c)
+	if garde != null:
+		return garde
+	if _sommets_loin.size() > 20000:
+		_sommets_loin.clear()
 	var s := gen.sommet_brut(i, j)
-	return [s[0], GenerateurCarte.CODES_EAU[s[2]], s[1]]
+	var res := [s[0], GenerateurCarte.CODES_EAU[s[2]], s[1]]
+	_sommets_loin[c] = res
+	return res
 
 
 ## Eau sous le point p : 0 terre, 1 lac, 2 mer, 3 rivière, 4 fleuve. Même raccord que les tuiles (lissé
@@ -610,7 +629,7 @@ func abri_ici(p: Vector2) -> Dictionary:
 	var out := {}
 	var retire := 0
 	var chaud := -1
-	for o in _tous():
+	for o in _abris():
 		if not is_instance_valid(o) or not o.has_method("abri"):
 			continue
 		var ab: Dictionary = o.abri()
@@ -627,6 +646,25 @@ func abri_ici(p: Vector2) -> Dictionary:
 	if retire > 0:
 		out["froid_retire"] = retire
 	return out
+
+
+## Objets qui peuvent abriter ou réchauffer : ceux dont la déclaration a un « abri », et les arbres
+## en feu. Tenus à part au chargement des morceaux : parcourir toute la carte pour chaque membre,
+## deux fois par seconde, faisait saccader le jeu dès que la tribu grandissait (Axel, 21/12).
+func _abris() -> Array:
+	var res := []
+	for e in morceaux.values():
+		res.append_array(e["abris"])
+	for liste in [places, vivant.noeuds if vivant != null else []]:
+		for o in liste:
+			if is_instance_valid(o) and "def" in o and o.def.has("abri"):
+				res.append(o)
+	for o in embrases.keys():
+		if not is_instance_valid(o) or not o.en_feu():
+			embrases.erase(o)
+		elif not o.def.has("abri"):
+			res.append(o)
+	return res
 
 
 ## Climat ressenti en p : biome, saison, temps qu'il fait, abri proche (Etat.climat_compose).
@@ -812,13 +850,51 @@ func _tous() -> Array:
 	return res
 
 
+## La plus grande portée d'action déclarée par un objet (data/objets « portee_action_px »).
+var _portee_max_u := -1.0
+func _portee_max() -> float:
+	if _portee_max_u < 0.0:
+		_portee_max_u = 0.0
+		for id in Donnees.objets:
+			_portee_max_u = maxf(_portee_max_u, float(Donnees.objets[id].get("portee_action_px", 0)))
+	return _portee_max_u
+
+
+## Objets à moins de r de p (r compte aussi leur emprise) : les morceaux trop loin ne sont même pas
+## parcourus. Les bêtes et les poissons, qui quittent leur morceau, sont toujours regardés.
+func autour(p: Vector2, r: float) -> Array:
+	var res := []
+	var cote := case_u * n
+	var zone := Rect2(p, Vector2.ZERO).grow(r + 48.0)
+	var candidats := []
+	for m in morceaux:
+		if zone.intersects(Rect2(Vector2(m) * cote, Vector2(cote, cote))):
+			candidats.append_array(morceaux[m]["noeuds"])
+		else:
+			candidats.append_array(morceaux[m]["mobiles"])
+	candidats.append_array(places)
+	if vivant != null:
+		candidats.append_array(vivant.noeuds)
+	for o in candidats:
+		if is_instance_valid(o) and o is ObjetCarte and p.distance_to(o.position) <= r + o.rayon_solide:
+			res.append(o)
+	return res
+
+
+## Ce que montre l'écran, avec une marge : hors de là, les bêtes sont suivies de plus loin en plus
+## loin dans le temps (objet_carte._process) au lieu de chaque image.
+var _vue := Rect2()
+func en_vue(p: Vector2) -> bool:
+	return not _vue.has_area() or _vue.has_point(p)
+
+
 ## L'objet sur lequel agir près de p : le plus proche à portée, en préférant celui où l'action est
 ## possible puis la priorité d'action (boire passe après le reste). Le bord de l'eau compte.
 func objet_proche(p: Vector2, portee: float, besoins: Dictionary = {}) -> Node:
 	var meilleur: Node = null
 	var note := -INF
-	for o in _tous():
-		if not (o is ObjetCarte) or not is_instance_valid(o) or not o.visible or not o.est_interactif():
+	for o in autour(p, maxf(portee, _portee_max()) + 6.0):
+		if not o.visible or not o.est_interactif():
 			continue
 		var d: float = p.distance_to(o.position)
 		var lim: float = maxf(portee, o.portee()) + o.rayon_solide + 6.0
@@ -844,13 +920,11 @@ func objet_proche(p: Vector2, portee: float, besoins: Dictionary = {}) -> Node:
 func objet_a_ramasser(p: Vector2, r: float, actions: Array, exclus: Callable) -> Node:
 	var meilleur: Node = null
 	var meilleure := INF
-	for o in _tous():
-		if not (o is ObjetCarte) or not is_instance_valid(o) or not o.visible or not o.est_interactif():
-			continue
-		if not (str(o.def.get("action", "")) in actions):
-			continue
+	for o in autour(p, r):
 		var d: float = p.distance_to(o.position) - o.rayon_solide
-		if d > r or d >= meilleure or exclus.call(o) or not o.verifier()["ok"]:
+		if d > r or d >= meilleure or not o.visible or not o.est_interactif():
+			continue
+		if not (str(o.def.get("action", "")) in actions) or exclus.call(o) or not o.verifier()["ok"]:
 			continue
 		meilleure = d
 		meilleur = o
@@ -872,6 +946,19 @@ func priorite_action(o: Node, besoins: Dictionary) -> float:
 
 ## Point d'eau le plus proche de p dans un rayon r : {"pos", "type"} ou {} s'il n'y en a pas.
 func eau_proche(p: Vector2, r: float) -> Dictionary:
+	if r > 64.0:
+		return _eau_au_loin(p, r)
+	# aucun sommet mouillé alentour : pas d'eau, inutile de sonder point par point
+	var mouille := false
+	for j in range(floori((p.y - r) / case_u), floori((p.y + r) / case_u) + 2):
+		for i in range(floori((p.x - r) / case_u), floori((p.x + r) / case_u) + 2):
+			if sommet(i, j)[1] != 0:
+				mouille = true
+				break
+		if mouille:
+			break
+	if not mouille:
+		return {}
 	var res := {}
 	var meilleure := r
 	var pas := 4.0
@@ -889,11 +976,43 @@ func eau_proche(p: Vector2, r: float) -> Dictionary:
 	return res
 
 
+## Eau la plus proche dans un grand rayon (villageois qui a soif) : on regarde les sommets du terrain,
+## anneau par anneau depuis p, puis on marche vers le plus proche jusqu'au premier point d'eau.
+## Fouiller tout le disque tous les 4 px coûtait 40 000 points : une saccade à chaque soif.
+func _eau_au_loin(p: Vector2, r: float) -> Dictionary:
+	var c := Vector2i(roundi(p.x / case_u), roundi(p.y / case_u))
+	var cible := Vector2.INF
+	var meilleure := r
+	var k := 0
+	while float(k) * case_u - case_u <= meilleure:
+		for dy in range(-k, k + 1):
+			# le bord du carré seulement : l'intérieur est déjà vu
+			var pas_x := 1 if absi(dy) == k else maxi(1, 2 * k)
+			for dx in range(-k, k + 1, pas_x):
+				var q := Vector2(c.x + dx, c.y + dy) * case_u
+				var d := p.distance_to(q)
+				if d < meilleure and sommet(c.x + dx, c.y + dy)[1] != 0:
+					meilleure = d
+					cible = q
+		k += 1
+	if cible == Vector2.INF:
+		return {}
+	var n_pas := maxi(1, ceili(meilleure / 4.0))
+	for i in n_pas + 1:
+		var q := p.lerp(cible, float(i) / n_pas)
+		var e := eau_a(q)
+		if e != 0:
+			return {"pos": q, "type": e}
+	return {}
+
+
 ## L'objet touché au point p (le plus en avant), ou l'eau si l'on touche l'eau.
 func objet_sous(p: Vector2) -> Node:
 	var meilleur: Node = null
-	for o in _tous():
-		if not (o is ObjetCarte) or not is_instance_valid(o) or not o.visible or not o.est_interactif():
+	# le nom au survol de la souris (PC) passe ici dix fois par seconde : seulement ce qui est assez
+	# près pour que son dessin couvre p (la plus grande image, une grotte, fait 480 px de large)
+	for o in autour(p, 280.0):
+		if not o.visible or not o.est_interactif():
 			continue
 		if o.rect_clic().has_point(p) and (meilleur == null or o.position.y > meilleur.position.y):
 			meilleur = o
@@ -915,11 +1034,12 @@ func objet_sous(p: Vector2) -> Node:
 
 
 func objet_id_proche(id: String, p: Vector2, r: float) -> Node:
-	for o in _tous():
-		if o is ObjetCarte and is_instance_valid(o) and o.visible and o.def.get("id", "") == id \
-				and o.position.distance_to(p) <= r:
-			return o
-	return null
+	var meilleur: Node = null
+	for o in autour(p, r):
+		if o.visible and o.def.get("id", "") == id and o.position.distance_to(p) <= r:
+			r = o.position.distance_to(p)
+			meilleur = o
+	return meilleur
 
 
 func objet_place_proche(id: String, p: Vector2, r: float) -> Node:
@@ -989,13 +1109,21 @@ func retirer_objet(o: Node) -> void:
 	for e in morceaux.values():
 		e["noeuds"].erase(o)
 		e["solides"].erase(o)
+		e["abris"].erase(o)
+		e["mobiles"].erase(o)
 	o.queue_free()
 
 
 ## Un objet de la carte a changé (épuisé, repoussé) : son état survivra au déchargement.
 func noter_etat(o: Node) -> void:
-	if o.cle != "" and not o.cle.begins_with("_"):
+	if o.cle == "" or o.cle.begins_with("_"):
+		return
+	# un objet intact renaît pareil de la graine : ne garder que ce qui a changé, sinon la sauvegarde
+	# grossit à chaque pas et chaque sauvegarde automatique fige le jeu un peu plus longtemps
+	if o.a_change():
 		etats[o.cle] = o.vers_dict()
+	else:
+		etats.erase(o.cle)
 
 
 # ------------------------------------------------------------------ assises des bâtiments
@@ -1164,8 +1292,8 @@ class Sentiers extends Node2D:
 func vers_dict() -> Dictionary:
 	for e in morceaux.values():
 		for o in e["noeuds"]:
-			if o is ObjetCarte and is_instance_valid(o) and o.cle != "" and (o.epuise or o.usages > 0):
-				etats[o.cle] = o.vers_dict()
+			if is_instance_valid(o) and o is ObjetCarte:
+				noter_etat(o)
 	var p := []
 	for o in places:
 		if is_instance_valid(o):
@@ -1180,6 +1308,10 @@ func vers_dict() -> Dictionary:
 
 func depuis_dict(d: Dictionary) -> void:
 	etats = d.get("etats", {})
+	# parties d'avant le 21/12 : l'état de tous les objets croisés, même intacts, y était gardé
+	for c in etats.keys():
+		if not ObjetCarte.etat_change(etats[c]):
+			etats.erase(c)
 	for c in d.get("retires", []):
 		retires[c] = true
 	for e in d.get("places", []):

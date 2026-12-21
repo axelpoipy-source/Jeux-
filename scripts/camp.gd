@@ -665,20 +665,19 @@ func cible_pour(h: Node2D, id_tache: String) -> Node:
 	var r := float(conf().get("travail", {}).get("rayon_px", 360))
 	var meilleur: Node = null
 	var note := INF
-	for o in partie.monde._tous():
-		if not (o is ObjetCarte) or not is_instance_valid(o) or not o.visible or not o.est_interactif():
-			continue
-		if o.position.distance_to(centre) > r:
+	for o in partie.monde.autour(centre, r):
+		# rien de plus loin que le meilleur déjà trouvé : presque tout est écarté avant les
+		# vérifications, bien plus lourdes
+		var d: float = o.position.distance_to(h.position)
+		if d >= note or o.position.distance_to(centre) > r or not o.visible or not o.est_interactif():
 			continue
 		var res = reservations.get(o)
 		if res != null and int(res) != h.membre_id:
 			continue
 		if h.evite(o) or not convient(o, t) or not o.verifier(false)["ok"] or reserve_pleine(t, o):
 			continue
-		var d: float = o.position.distance_to(h.position)
-		if d < note:
-			note = d
-			meilleur = o
+		note = d
+		meilleur = o
 	return meilleur
 
 

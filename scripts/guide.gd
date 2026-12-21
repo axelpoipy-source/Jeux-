@@ -543,7 +543,7 @@ func _objet_proche(filtre: Callable) -> Node:
 		if not is_instance_valid(o) or not ("def" in o) or not o.visible or not o.has_method("est_interactif"):
 			continue
 		var d: float = o.position.distance_to(h)
-		if d > PORTEE_RECHERCHE or not o.est_interactif() or not filtre.call(o):
+		if d > PORTEE_RECHERCHE or d >= note or not o.est_interactif() or not filtre.call(o):
 			continue
 		var n := d + (0.0 if o.verifier().get("ok", true) else 600.0)
 		if n < note:
