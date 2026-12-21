@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cwmc4njnkuex6"
-path="res://.godot/imported/feuilles_mortes.png-5ceb1035c1adc37a84707468ba3e1799.ctex"
+uid="uid://ov3ain0gthb4"
+path="res://.godot/imported/chene_4.png-3555376e9ed1d52630b255e18758292f.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/feuilles_mortes.png"
-dest_files=["res://.godot/imported/feuilles_mortes.png-5ceb1035c1adc37a84707468ba3e1799.ctex"]
+source_file="res://assets/sprites/feuilles/chene_4.png"
+dest_files=["res://.godot/imported/chene_4.png-3555376e9ed1d52630b255e18758292f.ctex"]
 
 [params]
 
