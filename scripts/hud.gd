@@ -11,14 +11,20 @@ var _bouton_sac: Button          # sac à dos : ouvre l'inventaire, montre l'out
 var _sac_outil: TextureRect
 var _total_sac := 0
 var _sac_nom := ""               # nom de la dernière chose touchée dans le sac
-var _tribu: Label
+var _tiroir: VBoxContainer       # icônes repliées sous les perles d'os : tribu, camp, réglages
+var _bouton_tiroir: Button
+var _tiroir_point: ColorRect
+var _vitesse: Label
+var _etiquette: PanelContainer   # petit nom discret de ce qui est sous la souris ou le doigt
+var _etiquette_de = null         # ce qu'elle nomme (contrôle ou objet du monde)
+var _etiquette_jusqu := 0.0      # au toucher : l'heure où elle s'efface
+var _survol_monde: Node = null
 var _bulle: Button              # bulle « Aide et astuces » : les messages y sont rangés
 var _bulle_compte: Label
 var _non_lus := 0               # astuces découvertes et pas encore lues
 var _nouvelles: Dictionary = {}  # id d'astuce -> vrai tant qu'elle n'a pas été lue
 var _rubrique := ""
 var _boutons: HBoxContainer
-var _bouton_vitesse: Button
 var _panneau: PanelContainer = null
 var _panneau_nom := ""
 var _panneau_arg = null
@@ -76,40 +82,68 @@ func _ready() -> void:
 	_racine.add_child(_besoins)
 
 	# le stock n'encombre plus l'écran : il est rangé dans le sac à dos (bouton en haut à droite)
-	var bas_besoins := 8.0 + LIGNE_BESOIN * Donnees.besoins.size()
 
-	_tribu = Label.new()
-	_tribu.position = Vector2(6, bas_besoins)
-	_tribu.size = Vector2(300, 12)
-	_tribu.add_theme_color_override("font_color", Donnees.couleur("ciel_3"))
-	_racine.add_child(_tribu)
+	# Plus de nom ni d'âge écrits sur l'écran de jeu (demande d'Axel, 21/12) : ils sont rangés dans
+	# la fenêtre « Tribu » (icône du tiroir), et le nom d'un personnage apparaît au survol.
 
+	# Barre du haut, rangée (demande d'Axel, 21/12) : petites icônes sur un disque de cuir, sans
+	# tuile ; savoirs, fabrication et sac restent sous la main, le reste est replié dans un tiroir
+	# de perles d'os qui s'ouvre vers le bas (tribu, camp, réglages).
 	_boutons = HBoxContainer.new()
 	_boutons.set_anchors_preset(Control.PRESET_TOP_RIGHT)
-	_boutons.position = Vector2(-6, 4)
+	_boutons.position = Vector2(-4, 3)
 	_boutons.grow_horizontal = Control.GROW_DIRECTION_BEGIN
-	_boutons.add_theme_constant_override("separation", 3)
+	_boutons.add_theme_constant_override("separation", 1)
 	_racine.add_child(_boutons)
 	_ajouter_bouton("arbre", "arbre", func(): basculer("arbre"))
 	_ajouter_bouton("fabriquer", "fabriquer", func(): basculer("fabriquer"))
 	_bouton_manger = _ajouter_bouton("manger", "manger", func(): pass)
 	_bouton_manger.pressed.connect(func(): _manger(_bouton_manger))
 	_bouton_manger.visible = false     # n'apparaît que s'il y a de quoi manger dans le sac
-	# la vitesse, la sauvegarde, les commandes, les mises à jour et le volume sont rangés derrière
-	# l'icône « Réglages et options » (demande d'Axel : peu de boutons en haut à droite)
 	_bouton_sac = _ajouter_bouton("sac", "inventaire", func(): basculer("sac"))
-	_bouton_sac.custom_minimum_size = Vector2(26, 22)
 	# l'outil en main, en petit dans le coin du sac
 	_sac_outil = TextureRect.new()
 	_sac_outil.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
-	_sac_outil.size = Vector2(10, 10)
-	_sac_outil.position = Vector2(16, 12)
+	_sac_outil.size = Vector2(8, 8)
 	_sac_outil.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_bouton_sac.add_child(_sac_outil)
-	_bouton_camp = _ajouter_bouton("camp", "camp", func(): basculer("camp"))
+	_bouton_tiroir = _ajouter_bouton("tiroir", "tiroir", func(): _basculer_tiroir())
+	_tiroir = VBoxContainer.new()
+	_tiroir.add_theme_constant_override("separation", 1)
+	_tiroir.visible = false
+	_racine.add_child(_tiroir)
+	_ajouter_bouton("tribu", "tribu", func(): basculer("tribu"), _tiroir)
+	_bouton_camp = _ajouter_bouton("camp", "camp", func(): basculer("camp"), _tiroir)
 	_bouton_camp.visible = false
-	_onglet_maj = _ajouter_bouton("reglages", "menu", func(): basculer("menu"))
-	_bouton_vitesse = _onglet_maj      # la vitesse choisie (×2, ×3…) s'affiche à côté de la roue
+	# la vitesse, la sauvegarde, les commandes, les mises à jour et le volume sont rangés derrière
+	# l'icône « Réglages et options » (demande d'Axel : peu de boutons en haut à droite)
+	_onglet_maj = _ajouter_bouton("reglages", "menu", func(): basculer("menu"), _tiroir)
+	# la vitesse choisie (×2, ×3…) s'affiche en petit sous le tiroir, toujours visible
+	_vitesse = Label.new()
+	_vitesse.add_theme_font_size_override("font_size", 8)
+	_vitesse.add_theme_color_override("font_color", Donnees.couleur("ciel_4"))
+	_vitesse.add_theme_color_override("font_outline_color", Donnees.couleur("nuit_1"))
+	_vitesse.add_theme_constant_override("outline_size", 3)
+	_vitesse.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_bouton_tiroir.add_child(_vitesse)
+	_taille_barre(Donnees.appareil_tactile())
+
+	# petit nom discret au survol (souris) ou au premier toucher : boutons, ressources, objets
+	_etiquette = PanelContainer.new()
+	_etiquette.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_etiquette.visible = false
+	_etiquette.z_index = 50
+	var cartouche := StyleBoxTexture.new()
+	cartouche.texture = Donnees.texture("ui/barre/etiquette.png")
+	for cote in [SIDE_LEFT, SIDE_TOP, SIDE_RIGHT, SIDE_BOTTOM]:
+		cartouche.set_texture_margin(cote, 4)
+		cartouche.set_content_margin(cote, 3 if cote in [SIDE_LEFT, SIDE_RIGHT] else 0.5)
+	_etiquette.add_theme_stylebox_override("panel", cartouche)
+	var mot := Label.new()
+	mot.add_theme_font_size_override("font_size", 7)
+	mot.add_theme_color_override("font_color", Donnees.couleur("ciel_4"))
+	mot.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_etiquette.add_child(mot)
 
 	# pose d'un bâtiment : deux gros boutons en bas, au centre
 	_placement = HBoxContainer.new()
@@ -143,34 +177,43 @@ func _ready() -> void:
 
 	# Les messages ne s'affichent pas sur l'écran de jeu (immersion) : ils vont dans la bulle
 	# « Aide et astuces », en bas à gauche, qui s'anime et compte les nouveaux.
+	# même petit disque de cuir que la barre du haut (demande d'Axel, 21/12 : icônes discrètes)
 	_bulle = Button.new()
-	_bulle.icon = Donnees.texture("ui/icone_aide.png")
-	_bulle.custom_minimum_size = Vector2(22, 22)
+	_bulle.flat = true
+	for etat in ["normal", "hover", "pressed", "disabled", "focus", "hover_pressed"]:
+		_bulle.add_theme_stylebox_override(etat, StyleBoxEmpty.new())
+	_bulle.set_meta("icone", Donnees.texture("ui/barre/aide.png"))
+	_bulle.draw.connect(_dessiner_bouton_barre.bind(_bulle))
+	_bulle.mouse_entered.connect(_bulle.queue_redraw)
+	_bulle.mouse_exited.connect(_bulle.queue_redraw)
+	_bulle.custom_minimum_size = Vector2(18, 18)
 	_bulle.focus_mode = Control.FOCUS_NONE
-	_bulle.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_infobulles["aide"] = _bulle
 	_bulle.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
-	_bulle.position = Vector2(6, -28)
-	_bulle.modulate.a = 0.7
 	_bulle.pressed.connect(func(): basculer("aide"))
 	_racine.add_child(_bulle)
 	_bulle_compte = Label.new()
-	_bulle_compte.position = Vector2(17, -4)
-	_bulle_compte.add_theme_font_size_override("font_size", 10)
+	_bulle_compte.position = Vector2(14, -5)
+	_bulle_compte.add_theme_font_size_override("font_size", 8)
 	_bulle_compte.add_theme_color_override("font_color", Donnees.couleur("ciel_4"))
 	_bulle_compte.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_bulle.add_child(_bulle_compte)
+	_taille_barre(_barre_tactile)     # la bulle prend la même taille que les icônes du haut
 
 	# pastille sur l'icône des réglages tant qu'une nouvelle mise à jour n'a pas été lue
 	_onglet_maj_point = ColorRect.new()
 	_onglet_maj_point.color = Donnees.couleur("vegetation_4")
-	_onglet_maj_point.size = Vector2(3, 3)
-	_onglet_maj_point.position = Vector2(17, 2)
+	_onglet_maj_point.size = Vector2(2, 2)
+	_onglet_maj_point.position = Vector2(_cote_barre() - 4, 1)
 	_onglet_maj_point.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_onglet_maj.add_child(_onglet_maj_point)
-	var lueur := _onglet_maj_point.create_tween().set_loops()
-	lueur.tween_property(_onglet_maj_point, "modulate:a", 0.3, 0.8)
-	lueur.tween_property(_onglet_maj_point, "modulate:a", 1.0, 0.8)
+	# la même pastille sur le tiroir fermé : on sait qu'il y a du nouveau dedans
+	_tiroir_point = _onglet_maj_point.duplicate()
+	_bouton_tiroir.add_child(_tiroir_point)
+	for point in [_onglet_maj_point, _tiroir_point]:
+		var lueur: Tween = (point as ColorRect).create_tween().set_loops()
+		lueur.tween_property(point, "modulate:a", 0.3, 0.8)
+		lueur.tween_property(point, "modulate:a", 1.0, 0.8)
 	_maj_onglet_maj()
 
 
@@ -192,6 +235,7 @@ func _ready() -> void:
 	guide = Guide.new()
 	guide.hud = self
 	_racine.add_child(guide)
+	_racine.add_child(_etiquette)     # par-dessus tout
 
 
 ## Taille du bouton d'action (data/controles.json, « bouton_agir ») ; « tactile » : la version
@@ -492,21 +536,97 @@ func _maj_infobulles() -> void:
 	for action in _infobulles:
 		var b: Control = _infobulles[action]
 		if is_instance_valid(b):
-			b.tooltip_text = "%s (%s)" % [Donnees.noms_commandes.get(action, action), Donnees.touche_de(action)]
+			var touche := Donnees.touche_de(action)
+			var nom: String = Donnees.noms_commandes.get(action, action)
+			b.tooltip_text = nom if touche == "—" or _barre_tactile else "%s (%s)" % [nom, touche]
 
 
-func _ajouter_bouton(icone: String, action_clavier: String, action: Callable) -> Button:
+func _ajouter_bouton(icone: String, action_clavier: String, action: Callable, parent: Control = null) -> Button:
 	var b := Button.new()
-	b.icon = Donnees.texture("ui/icone_%s.png" % icone)
-	b.custom_minimum_size = Vector2(22, 22)
+	b.flat = true
+	for etat in ["normal", "hover", "pressed", "disabled", "focus", "hover_pressed"]:
+		b.add_theme_stylebox_override(etat, StyleBoxEmpty.new())
+	b.set_meta("icone", Donnees.texture("ui/barre/%s.png" % icone))
+	b.draw.connect(_dessiner_bouton_barre.bind(b))
+	b.mouse_entered.connect(b.queue_redraw)
+	b.mouse_exited.connect(b.queue_redraw)
 	_infobulles[action_clavier] = b
 	b.focus_mode = Control.FOCUS_NONE
-	b.expand_icon = false
-	b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	b.pressed.connect(action)
-	_boutons.add_child(b)
+	if parent != _tiroir:
+		b.pressed.connect(_fermer_tiroir_si.bind(icone))
+	(parent if parent else _boutons).add_child(b)
 	_boutons_par_nom[icone] = b
 	return b
+
+
+## Une icône de la barre : petit disque de cuir (plus clair sous le doigt ou la souris), l'icône au
+## centre. Dessinée à la main pour garder la même taille de dessin quelle que soit la zone de toucher.
+func _dessiner_bouton_barre(b: Button) -> void:
+	var enfonce := b.is_pressed() or b.get_draw_mode() == BaseButton.DRAW_PRESSED
+	var fond := Donnees.texture("ui/barre/pastille_presse.png" if enfonce or b.is_hovered() else "ui/barre/pastille.png")
+	var m := Color(1, 1, 1, 0.92 if not b.is_hovered() else 1.0)
+	if fond:
+		b.draw_texture(fond, ((b.size - fond.get_size()) / 2).round(), m)
+	var ic: Texture2D = b.get_meta("icone", null)
+	if ic:
+		b.draw_texture(ic, ((b.size - ic.get_size()) / 2 + Vector2(0, 1 if enfonce else 0)).round(), m)
+
+
+## Côté de la zone de toucher d'une icône de la barre (data/controles.json « barre ») : le dessin
+## reste petit, la zone grandit sur écran tactile pour le doigt.
+func _cote_barre() -> float:
+	var conf: Dictionary = Donnees.barre
+	return float(conf.get("tactile" if _barre_tactile else "pc", 20 if _barre_tactile else 16))
+
+
+var _barre_tactile := false
+
+
+func _taille_barre(tactile: bool) -> void:
+	_barre_tactile = tactile
+	var c := _cote_barre()
+	for b in _boutons.get_children() + _tiroir.get_children() + [_bulle]:
+		if b:
+			b.custom_minimum_size = Vector2(c, c)
+	if _bulle:
+		_bulle.offset_left = 4
+		_bulle.offset_top = -c - 4
+		_bulle.offset_right = 4 + c
+		_bulle.offset_bottom = -4
+	_sac_outil.position = Vector2(c - 9, c - 9)
+	_vitesse.position = Vector2(0, c - 6)
+	if _onglet_maj_point:
+		_onglet_maj_point.position = Vector2(c - 4, 1)
+		_tiroir_point.position = _onglet_maj_point.position
+	_placer_tiroir()
+
+
+func _placer_tiroir() -> void:
+	if not is_instance_valid(_bouton_tiroir):
+		return
+	_tiroir.reset_size()
+	var b := _bouton_tiroir.get_global_rect()
+	_tiroir.position = Vector2(b.position.x, b.end.y + 1)
+
+
+func _basculer_tiroir() -> void:
+	_tiroir.visible = not _tiroir.visible
+	Sons.interface("ouvrir" if _tiroir.visible else "fermer")
+	_maj_onglet_maj()
+	_placer_tiroir()
+	if _tiroir.visible:
+		_tiroir.modulate.a = 0.0
+		_tiroir.position.y -= 4
+		var tw := create_tween().set_parallel()
+		tw.tween_property(_tiroir, "modulate:a", 1.0, 0.12)
+		tw.tween_property(_tiroir, "position:y", _tiroir.position.y + 4, 0.12)
+
+
+func _fermer_tiroir_si(icone: String) -> void:
+	if icone != "tiroir" and _tiroir and _tiroir.visible:
+		_tiroir.visible = false
+		_maj_onglet_maj()
 
 
 ## Bouton de l'interface que le guide montre de sa flèche (data/tutoriel.json « cible.ui ») :
@@ -517,7 +637,10 @@ func bouton_guide(nom: String) -> Control:
 			return _bouton_agir
 		"aide":
 			return _bulle
-	return _boutons_par_nom.get(nom)
+	var b: Control = _boutons_par_nom.get(nom)
+	if b and b.get_parent() == _tiroir and not _tiroir.visible:
+		return _bouton_tiroir     # la flèche montre d'abord le tiroir qui le cache
+	return b
 
 
 func _clignoter_bouton(i: int) -> void:
@@ -559,24 +682,24 @@ func _icone(chemin: String, pos: Vector2, alerte := false) -> void:
 	_besoins.draw_texture(t, pos, m)
 
 
+## Besoins en petits réservoirs côte à côte (demande d'Axel, 21/12 : « des réservoirs qui se
+## vident », plus de barres d'arcade) : gourde, bol, cœur, lune (data/besoins.json « reservoir »).
+## Puis le ressenti du climat, la saison et le temps, sur la même ligne.
 func _dessiner_besoins() -> void:
-	var y := 0.0
 	if partie == null or partie.humain == null:
 		return
 	if Etat.gestion_tribu:
 		_dessiner_tribu()
 		return
-	# une ligne par besoin : pictogramme puis jauge, sans texte
 	var m := Etat.membre(partie.humain.membre_id)
 	var besoins: Dictionary = m.get("besoins", {})
+	var x := 0.0
 	for b in Donnees.besoins:
 		var id: String = b["id"]
 		var v: float = besoins.get(id, 0.0) / float(b["max"])
 		var alerte: bool = besoins.get(id, 0.0) <= float(b.get("seuil_alerte", 0))
-		_icone(b.get("icone", ""), Vector2(0, y), alerte)
-		_jauge(Vector2(13, y + 3), v, b.get("couleur", "vegetation_4"), alerte)
-		y += LIGNE_BESOIN
-	# ressenti du climat : un soleil ou un flocon à côté des jauges
+		x += _reservoir(str(b.get("reservoir", "")), Vector2(x, 0), v, alerte, b.get("icone", ""))
+	# ressenti du climat : un soleil ou un flocon à côté des réservoirs
 	if not m.is_empty():
 		var ressenti := ""
 		if Etat.exposition(m, "chaleur") > 0:
@@ -586,36 +709,91 @@ func _dessiner_besoins() -> void:
 		elif Etat.rechauffe_membres.has(int(m["id"])):
 			ressenti = "ui/ressenti_rechauffe.png"     # au chaud près d'un feu, par temps froid
 		if ressenti != "":
-			_icone(ressenti, Vector2(JAUGE.x + 16, 0), not ressenti.ends_with("rechauffe.png"))
-	_dessiner_ciel(Vector2(JAUGE.x + 16, LIGNE_BESOIN))
+			_icone(ressenti, Vector2(x + 2, 1), not ressenti.ends_with("rechauffe.png"))
+			x += 12
+	_dessiner_ciel(Vector2(x + 2, 1))
 
 
-## Saison et temps qu'il fait, en pictogrammes l'un sous l'autre (data/saisons.json et
+const PAS_RESERVOIR := 13.0     # un réservoir (12 unités) et un peu d'air
+
+
+## Un réservoir : le récipient vide, puis le plein coupé à la hauteur du niveau (le contenu baisse
+## par le haut). En alerte, il palpite. Sans dessin de réservoir, l'ancienne icône et sa jauge.
+## Renvoie la place prise en largeur.
+func _reservoir(base: String, pos: Vector2, v: float, alerte: bool, icone_secours := "", ci: CanvasItem = null) -> float:
+	if ci == null:
+		ci = _besoins
+	var vide := Donnees.texture(base + "_vide.png") if base != "" else null
+	var plein := Donnees.texture(base + "_plein.png") if base != "" else null
+	if vide == null or plein == null:
+		_icone(icone_secours, pos, alerte)
+		_jauge(pos + Vector2(13, 3), v, "vegetation_4", alerte)
+		return 13.0 + JAUGE.x + 3.0
+	var m := Color.WHITE
+	if alerte:
+		m.a = 0.55 + 0.45 * absf(sin(Time.get_ticks_msec() / 220.0))
+	ci.draw_texture(vide, pos, m)
+	var zone := _zone_contenu(base, plein)          # lignes (en unités) où vide et plein diffèrent
+	var haut := zone.x + (zone.y - zone.x) * (1.0 - clampf(v, 0.0, 1.0))
+	haut = round(haut * 2.0) / 2.0                  # au pixel fin près
+	var t := plein.get_size()
+	if haut < t.y:
+		ci.draw_texture_rect_region(plein, Rect2(pos + Vector2(0, haut), Vector2(t.x, t.y - haut)),
+			Rect2(0, haut, t.x, t.y - haut), m)
+	return PAS_RESERVOIR
+
+
+var _zones_contenu: Dictionary = {}
+
+
+## Hauteur où commence et finit le contenu d'un réservoir (là où les dessins vide et plein
+## diffèrent), lue une fois dans les images : rien à déclarer à la main pour un nouveau récipient.
+func _zone_contenu(base: String, plein: Texture2D) -> Vector2:
+	if _zones_contenu.has(base):
+		return _zones_contenu[base]
+	var z := Vector2(0, plein.get_size().y)
+	var iv := Donnees.texture(base + "_vide.png").get_image()
+	var ip := plein.get_image()
+	if iv and ip and iv.get_size() == ip.get_size():
+		var y0 := -1
+		var y1 := -1
+		for y in ip.get_height():
+			for x in ip.get_width():
+				if iv.get_pixel(x, y) != ip.get_pixel(x, y):
+					if y0 < 0:
+						y0 = y
+					y1 = y
+					break
+		if y0 >= 0:
+			var k := plein.get_size().y / float(ip.get_height())
+			z = Vector2(y0 * k, (y1 + 1) * k)
+	_zones_contenu[base] = z
+	return z
+
+
+## Saison et temps qu'il fait, en pictogrammes côte à côte (data/saisons.json et
 ## data/meteo.json, champ « icone » ; rien par temps clair).
 func _dessiner_ciel(pos: Vector2) -> void:
 	var s: String = Etat.saison().get("icone", "")
 	if s != "":
 		_icone(s, pos)
+		pos.x += 11
 	var m := Etat.meteo()
 	if m.get("icone", "") != "" and float(m.get("force", 0.0)) >= 0.5:
-		_icone(m["icone"], pos + Vector2(0, LIGNE_BESOIN))
+		_icone(m["icone"], pos)
 
 
+## Une fois la tribu installée au feu : le foyer (état de la tribu), le panier (réserves de
+## vivres, plein à « jours_pleins » jours) et la gourde (eau proche ou loin), sans texte.
 func _dessiner_tribu() -> void:
-	# une fois la tribu constituée : état collectif et réserves comptées en jours
-	var police := ThemeDB.fallback_font
-	var clair := Donnees.couleur("ciel_4")
+	var conf: Dictionary = Donnees.affichage_tribu
 	var e := Etat.etat_tribu / 100.0
-	_icone("ui/tribu.png", Vector2(0, 0), e <= 0.2)
-	_jauge(Vector2(13, 3), e, "vegetation_4" if e > 0.5 else ("sable_2" if e > 0.2 else "fruit_2"), e <= 0.2)
-	_dessiner_ciel(Vector2(JAUGE.x + 16, 0))
+	var x := _reservoir(str(conf.get("etat", "")), Vector2.ZERO, e, e <= 0.2, "ui/tribu.png")
 	var besoin: float = maxf(1.0, float(Etat.besoin_nourriture_jour()))
 	var jours: float = float(Etat.reserve_nourriture()) / besoin
-	_icone("ui/vivres.png", Vector2(0, LIGNE_BESOIN), jours < 1.0)
-	_besoins.draw_string(police, Vector2(13, LIGNE_BESOIN + 8), "%.1f j" % jours, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, clair if jours >= 1.0 else Donnees.couleur("ciel_3"))
-	_icone("ui/besoin_eau.png", Vector2(40, LIGNE_BESOIN), not Etat.eau_accessible)
-	_besoins.draw_string(police, Vector2(53, LIGNE_BESOIN + 8), "proche" if Etat.eau_accessible else "loin", HORIZONTAL_ALIGNMENT_LEFT, -1, 10, clair if Etat.eau_accessible else Donnees.couleur("ciel_3"))
-	_besoins.draw_string(police, Vector2(0, 2 * LIGNE_BESOIN + 8), "Jour %d" % (Etat.jour + 1), HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Donnees.couleur("ciel_3"))
+	x += _reservoir(str(conf.get("vivres", "")), Vector2(x, 0), jours / float(conf.get("jours_pleins", 3)), jours < 1.0, "ui/vivres.png")
+	x += _reservoir(str(conf.get("eau", "")), Vector2(x, 0), 1.0 if Etat.eau_accessible else 0.1, not Etat.eau_accessible, "ui/besoin_eau.png")
+	_dessiner_ciel(Vector2(x + 2, 1))
 
 
 ## Le sac suit le stock : il montre l'outil en main et sautille quand il se remplit.
@@ -683,24 +861,18 @@ func _duree(parent: Control, secondes: int, couleur := "ciel_4") -> void:
 	parent.add_child(l)
 
 
+## Le nom et l'âge ne s'écrivent plus sur l'écran de jeu : la fenêtre « Tribu », si elle est
+## ouverte, suit les changements (naissance, rencontre, personnage dirigé).
 func maj_tribu() -> void:
-	if partie == null or partie.humain == null:
-		_tribu.text = ""
-		return
-	var m := Etat.membre(partie.humain.membre_id)
-	var age := int(Etat.age(m))
-	var suffixe := " · Tab ou toucher : changer" if Etat.membres.size() > 1 else ""
-	# le chaud et le froid se voient par un pictogramme à côté des jauges
-	var tribu := " · tribu de %d" % Etat.membres.size() if Etat.membres.size() > 1 else ""
-	_tribu.text = "%s, %d ans%s%s" % [m.get("nom", "?"), age, tribu, suffixe]
+	if _panneau_nom == "tribu":
+		_remplir(null)
 
 
 func _maj_vitesse() -> void:
-	if _bouton_vitesse and partie:
-		_bouton_vitesse.text = "" if partie.vitesse_actuelle() == 1 else "×%d" % partie.vitesse_actuelle()
+	if _vitesse and partie:
+		_vitesse.text = "" if partie.vitesse_actuelle() == 1 else "×%d" % partie.vitesse_actuelle()
 
 
-## Une astuce vient d'être découverte : la bulle sautille et compte les astuces non lues.
 func _sur_astuce(id: String) -> void:
 	_nouvelles[id] = true
 	_non_lus = _nouvelles.size()
@@ -826,11 +998,12 @@ var _proche: Node = null
 
 func _process(_delta: float) -> void:
 	_placer_croix()
+	if _tiroir.visible:
+		_placer_tiroir()
+	_suivre_etiquette()
 	# les jauges bougent lentement : les redessiner 10 fois par seconde suffit
 	if Engine.get_process_frames() % 6 == 0:
 		_besoins.queue_redraw()
-	if Engine.get_process_frames() % 30 == 0:
-		maj_tribu()
 	if partie == null or partie.humain == null or partie.monde == null:
 		return
 	var avec_camp: bool = "camp" in partie and partie.camp != null
@@ -868,9 +1041,13 @@ func _input(event: InputEvent) -> void:
 			and not event.pressed and partie and partie.humain:
 		_maintien = false
 		partie.relacher()
+	if event is InputEventScreenTouch and event.pressed:
+		_etiquette_au_toucher()
 	# un doigt sur l'écran d'un PC tactile : le bouton d'action prend sa taille de pouce
 	if event is InputEventScreenTouch and not _bouton_agir_tactile and _bouton_agir:
 		_taille_bouton_agir(true)
+		_taille_barre(true)
+		_maj_infobulles()
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -922,6 +1099,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		basculer("aide")
 	elif event.is_action("inventaire"):
 		basculer("sac")
+	elif event.is_action("tribu"):
+		basculer("tribu")
 	elif event.is_action("camp"):
 		if _bouton_camp.visible:
 			basculer("camp")
@@ -1001,7 +1180,7 @@ func _entree_zoom(event: InputEvent) -> bool:
 
 # ------------------------------------------------------------------ panneaux
 func basculer(nom: String) -> void:
-	if not (nom in ["arbre", "fabriquer", "livre", "menu", "aide", "commandes", "sac", "camp", "maj"]):
+	if not (nom in ["arbre", "fabriquer", "livre", "menu", "aide", "commandes", "sac", "camp", "maj", "tribu"]):
 		return
 	if _panneau_nom == nom:
 		fermer_panneau()
@@ -1037,6 +1216,7 @@ func fermer_panneau() -> void:
 
 func _ouvrir(nom: String, arg = null) -> void:
 	_habiller_theme(_theme)
+	_fermer_tiroir_si("")
 	if _panneau:
 		_panneau.queue_free()
 	if _panneau_nom == "":
@@ -1156,6 +1336,8 @@ func _remplir(arg) -> void:
 			_remplir_sac(boite)
 		"camp":
 			_remplir_camp(boite)
+		"tribu":
+			_remplir_tribu(boite)
 		"echange":
 			_remplir_echange(boite, arg)
 		"poste":
@@ -1843,6 +2025,159 @@ func _remplir_camp(boite: Control) -> void:
 
 
 ## Cercle de tâches autour d'un villageois : une icône par tâche possible, plus « diriger ».
+# ------------------------------------------------------------------ fenêtre « Tribu »
+## Le nom de ce qu'on est devenu (data/population.json « appellations ») : la première ligne dont
+## les conditions sont remplies (savoir maîtrisé, nombre de membres).
+func appellation_tribu() -> String:
+	for a in Donnees.population.get("appellations", []):
+		if not a.has("nom"):
+			continue
+		if a.has("savoir") and Technologies.etat(str(a["savoir"])) != Technologies.MAITRISEE:
+			continue
+		if Etat.membres.size() < int(a.get("membres_min", 0)):
+			continue
+		return str(a.get("nom", "Tribu"))
+	return "Tribu"
+
+
+## Qui on est (demande d'Axel, 21/12) : noms et âges rangés ici au lieu d'être écrits sur
+## l'écran de jeu. Une ligne par membre : nom, âge, ses réservoirs ; la toucher le fait diriger.
+func _remplir_tribu(boite: Control) -> void:
+	_titre(boite, appellation_tribu())
+	var tete := HBoxContainer.new()
+	tete.alignment = BoxContainer.ALIGNMENT_CENTER
+	tete.add_theme_constant_override("separation", 3)
+	boite.add_child(tete)
+	var saison: String = Etat.saison().get("icone", "")
+	if saison != "":
+		tete.add_child(_icone_mini(saison, str(Etat.saison().get("nom", ""))))
+	var jour := Label.new()
+	jour.text = "Jour %d" % (Etat.jour + 1)
+	jour.add_theme_color_override("font_color", _encre("ciel_3"))
+	tete.add_child(jour)
+	var liste := VBoxContainer.new()
+	liste.add_theme_constant_override("separation", 2)
+	boite.add_child(liste)
+	var dirige: int = partie.humain.membre_id if partie and partie.humain else -1
+	for m in Etat.membres:
+		var id := int(m["id"])
+		var rangee := Button.new()
+		rangee.focus_mode = Control.FOCUS_NONE
+		rangee.custom_minimum_size = Vector2(190, 18)
+		rangee.tooltip_text = "Tu le diriges" if id == dirige else "Diriger"
+		var h: Node2D = partie.humains.get(id) if partie and "humains" in partie else null
+		rangee.disabled = id == dirige or h == null or not is_instance_valid(h)
+		if not rangee.disabled:
+			rangee.pressed.connect(func():
+				fermer_panneau()
+				partie.selectionner(h))
+		liste.add_child(rangee)
+		var r := HBoxContainer.new()
+		r.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		r.set_anchors_preset(Control.PRESET_FULL_RECT)
+		r.offset_left = 5
+		r.offset_right = -4
+		r.add_theme_constant_override("separation", 4)
+		rangee.add_child(r)
+		var nom := Label.new()
+		nom.text = str(m.get("nom", "?"))
+		nom.custom_minimum_size.x = 62
+		nom.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		nom.add_theme_color_override("font_color", _encre("sable_3" if id == dirige else "ciel_4"))
+		nom.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		r.add_child(nom)
+		var age := Label.new()
+		age.text = "%d ans" % int(Etat.age(m))
+		age.custom_minimum_size.x = 38
+		age.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		age.add_theme_color_override("font_color", _encre("ciel_3"))
+		age.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		r.add_child(age)
+		# ses besoins en petits réservoirs, comme en haut de l'écran
+		var res := Control.new()
+		res.custom_minimum_size = Vector2(PAS_RESERVOIR * Donnees.besoins.size(), 14)
+		res.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var besoins: Dictionary = m.get("besoins", {})
+		res.draw.connect(func():
+			var x := 0.0
+			for b in Donnees.besoins:
+				var v: float = besoins.get(b["id"], 0.0) / float(b["max"])
+				x += _reservoir(str(b.get("reservoir", "")), Vector2(x, 1), v,
+					besoins.get(b["id"], 0.0) <= float(b.get("seuil_alerte", 0)), b.get("icone", ""), res))
+		r.add_child(res)
+
+
+# ------------------------------------------------------------------ petit nom au survol
+## Ce qui est sous la souris (ou sous le doigt qui vient de toucher) se nomme en petit, près du
+## pointeur (demande d'Axel, 21/12) : un bouton, une ressource du sac, un objet ou un membre de la
+## tribu sur la carte. Les textes viennent des « tooltip_text » des contrôles et des données.
+func _suivre_etiquette() -> void:
+	var texte := ""
+	var vp := get_viewport()
+	var tactile := _barre_tactile
+	# au doigt, le nom reste un instant après le toucher puis s'efface
+	if tactile and Time.get_ticks_msec() / 1000.0 > _etiquette_jusqu:
+		_etiquette.visible = false
+		return
+	var sur := vp.gui_get_hovered_control()
+	var c: Control = sur
+	while c != null and c.tooltip_text == "":
+		c = c.get_parent() as Control
+	if c != null and c.is_visible_in_tree():
+		texte = c.tooltip_text
+		_etiquette_de = c
+	elif sur == null and _panneau == null and partie and partie.monde:
+		# la souris sur la carte : l'objet sous le pointeur, quelques fois par seconde
+		if Engine.get_process_frames() % 6 == 0:
+			_survol_monde = _objet_survole(partie.monde.get_global_mouse_position())
+		if is_instance_valid(_survol_monde):
+			texte = _nom_dans_le_monde(_survol_monde)
+			_etiquette_de = _survol_monde
+	var mot: Label = _etiquette.get_child(0)
+	if texte == "":
+		_etiquette.visible = false
+		return
+	if mot.text != texte:
+		mot.text = texte
+		_etiquette.reset_size()
+	_etiquette.visible = true
+	var p := _racine.get_local_mouse_position()
+	var ecran := _taille_ecran()
+	var pos := p + Vector2(6, 9)
+	if pos.x + _etiquette.size.x > ecran.x - 2:
+		pos.x = p.x - _etiquette.size.x - 4
+	if pos.y + _etiquette.size.y > ecran.y - 2:
+		pos.y = p.y - _etiquette.size.y - 4
+	_etiquette.position = pos.round()
+
+
+## Au toucher (téléphone) : le nom se montre 1,5 seconde.
+func _etiquette_au_toucher() -> void:
+	_etiquette_jusqu = Time.get_ticks_msec() / 1000.0 + 1.5
+
+
+func _objet_survole(p: Vector2) -> Node:
+	if partie == null:
+		return null
+	if "humains" in partie:
+		for id in partie.humains:
+			var v: Node2D = partie.humains[id]
+			if is_instance_valid(v) and v.has_method("rect_clic") and v.rect_clic().has_point(p):
+				return v
+	if partie.monde.has_method("objet_sous"):
+		return partie.monde.objet_sous(p)
+	return null
+
+
+func _nom_dans_le_monde(o: Node) -> String:
+	if "membre_id" in o:
+		var m := Etat.membre(o.membre_id)
+		return "%s, %d ans" % [m.get("nom", ""), int(Etat.age(m))] if not m.is_empty() else ""
+	if "def" in o and o.def is Dictionary:
+		return str(o.def.get("nom", ""))
+	return ""
+
+
 func ouvrir_taches(h: Node2D) -> void:
 	fermer_taches()
 	if partie.camp == null:
@@ -2459,6 +2794,8 @@ func _maj_onglet_maj() -> void:
 	if _onglet_maj == null:
 		return
 	_onglet_maj_point.visible = maj_non_lue()
+	if _tiroir_point:
+		_tiroir_point.visible = maj_non_lue() and not _tiroir.visible
 
 
 ## Notes des mises à jour, la plus récente en haut : une icône et une phrase courte par note.

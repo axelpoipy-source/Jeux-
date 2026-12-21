@@ -8,7 +8,7 @@ extends SceneTree
 ## l'alphabet (Antiquité classique : marbre et terre cuite) ; avec « medieval », jusqu'à
 ## l'imprimerie (âges intermédiaires : chêne, ferrures et enluminure).
 
-const TOUTES := ["sac", "camp", "livre", "fabriquer", "arbre", "savoir", "fiche", "menu", "aide",
+const TOUTES := ["sac", "camp", "tribu", "livre", "fabriquer", "arbre", "savoir", "fiche", "menu", "aide",
 	"commandes", "maj", "defaite"]
 
 var _partie: Node
