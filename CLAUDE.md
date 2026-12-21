@@ -101,3 +101,7 @@ Le joueur voit un résumé de chaque mise à jour sous « Nouveautés », dans l
 ## 10. Réglages et options
 
 En haut à droite, peu de boutons (demande d'Axel) : tout réglage va dans le panneau « Réglages » (roue de pierre, `hud._remplir_menu`), en tuiles d'icônes (`outils/assets_reglages.py`), jamais en nouveau bouton de la barre. Les curseurs de volume sont déclarés dans `data/reglages.json` (id, icône, bus audio, valeur par défaut) ; la valeur du joueur est gardée par `Etat.volume()` / `Etat.regler_volume()` (`user://reglages.json`) et `Etat.appliquer_volumes()` règle les bus qui existent (à rappeler après avoir créé les bus).
+
+## 11. Début d'une nouvelle partie
+
+`partie_carte.ouvrir_creation` montre l'écran « Qui es-tu ? » (`scripts/creation_personnage.gd`) puis le chargement, et lance la partie avec le personnage composé. Silhouettes, teintes, mots du chargement : `data/apparence.json`, sans code. Les tests qui posent `carte.tscn` eux-mêmes n'ont pas cet écran ; `nouvelle_partie(graine)` lance toujours tout de suite. Vérifier : `tests/test_creation.gd`, `tests/capture_creation.gd`.

@@ -6,6 +6,7 @@ extends "res://scripts/partie.gd"
 const ScriptCarte := preload("res://scripts/carte.gd")
 const ScriptHeros := preload("res://scripts/heros_carte.gd")
 const FICHIER_CARTE := "user://sauvegarde_carte.json"
+const ScriptCreation := preload("res://scripts/creation_personnage.gd")
 const ScriptCamp := preload("res://scripts/camp.gd")
 
 var _ambiance: CanvasModulate
@@ -13,12 +14,16 @@ var joystick: Control = null          # manette virtuelle des écrans tactiles
 var _cam := Vector2(NAN, NAN)
 var _cam_vit := Vector2.ZERO
 var camp: Node = null                 # le campement (scripts/camp.gd)
+var accueil := false                  # nouvelle partie : on compose d'abord son personnage
+var creation: CanvasLayer = null      # l'écran de création ouvert (scripts/creation_personnage.gd)
 var placement: Dictionary = {}        # bâtiment en cours de placement : {"recette", "pos", "fantome", "ok"}
 
 
 func _ready() -> void:
 	# la carte a sa propre sauvegarde : elle ne se mêle pas à celle de la vue de côté
 	Etat.FICHIER_SAUVEGARDE = FICHIER_CARTE
+	# le jeu lancé pour de vrai ; les tests, qui posent la scène eux-mêmes, commencent aussitôt
+	accueil = get_tree().current_scene == self
 	Sons.partie = self
 	_ambiance = CanvasModulate.new()
 	add_child(_ambiance)
@@ -96,12 +101,76 @@ func point_de_depart() -> Vector2:
 	return Vector2.ZERO
 
 
-func _construire_et_lancer(g: int) -> void:
-	Etat.nouvelle_partie(g)
+func _premiere_partie() -> void:
+	if accueil:
+		ouvrir_creation(Etat.graine_neuve())
+	else:
+		super._premiere_partie()
+
+
+func nouvelle_tentative(meme_graine: bool, retour := Callable()) -> void:
+	if accueil:
+		ouvrir_creation(Etat.graine if meme_graine else Etat.graine_neuve(), true, retour)
+	else:
+		await super.nouvelle_tentative(meme_graine)
+
+
+## Nouvelle partie du joueur : il compose son personnage, un petit chargement le montre qui marche
+## pendant que le monde se construit, puis la partie commence. annulable : la partie d'avant reste
+## intacte derrière et la croix y ramène ; retour : ce qui se rouvre alors.
+func ouvrir_creation(g: int, annulable := false, retour := Callable()) -> void:
+	if creation:
+		return
+	creation = ScriptCreation.new()
+	creation.hud = hud
+	creation.annulable = annulable
+	creation.annule.connect(func():
+		_fermer_creation()
+		if retour.is_valid():
+			retour.call())
+	creation.choisi.connect(func(personne): _commencer(g, personne))
+	_montrer_jeu(false)
+	add_child(creation)
+
+
+## Le jeu se fige et son interface se tait tant que l'écran de création est devant.
+func _montrer_jeu(oui: bool) -> void:
+	get_tree().paused = not oui
+	hud.visible = oui
+	hud.process_mode = Node.PROCESS_MODE_ALWAYS if oui else Node.PROCESS_MODE_DISABLED
+
+
+func _fermer_creation() -> void:
+	creation.queue_free()
+	creation = null
+	_montrer_jeu(true)
+
+
+func _commencer(g: int, personne: Dictionary) -> void:
+	Engine.time_scale = 1.0
+	vitesse_index = 0
+	await creation.avancer(0.05, "monde")
+	await _construire_et_lancer(g, personne, creation)
+	await creation.finir()
+	_montrer_jeu(true)
+	creation.effacer()
+	creation = null
+	sauvegarder()      # un rechargement de la page ne fait pas recomposer son personnage
+
+
+## ecran : l'écran de chargement à tenir au courant (rien : tout est construit d'un coup).
+func _construire_et_lancer(g: int, personne: Dictionary = {}, ecran: Node = null) -> void:
+	Etat.nouvelle_partie(g, personne)
 	Technologies.reinitialiser()
 	await _construire(g)
+	if ecran:
+		await ecran.avancer(0.2, "eau")
 	var depart := point_de_depart()
 	monde.gen.depart = depart
+	if ecran:
+		# les morceaux de carte un par un, une image entre chacun : le chargement avance pour de vrai
+		await monde.precharger(depart, func(part): await ecran.avancer(0.25 + 0.6 * part, "vie" if part > 0.3 else ""))
+		await ecran.avancer(0.9, "depart")
 	monde.suivre(depart, true)
 	# pas de départ dans un arbre ou un rocher
 	var p := depart

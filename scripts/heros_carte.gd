@@ -85,6 +85,8 @@ func mettre_a_jour_apparence() -> void:
 	_outil_anim = ""
 	var ancien := sprite
 	sprite = FabriqueSprites.creer(decl)
+	if not enfant:
+		sprite.material = Apparence.materiau(int(m["variante"]), m.get("apparence", {}))
 	if ancien:
 		sprite.flip_h = ancien.flip_h
 		ancien.queue_free()

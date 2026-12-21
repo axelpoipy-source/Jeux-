@@ -226,3 +226,9 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 - Une route est une courbe douce tirée de la graine entre deux établissements ; elle ne cherche pas de chemin : une route qui croiserait un lac, la mer ou un grand fleuve n'est pas tracée (les petites rivières se passent à gué). Elle peut passer sous un arbre.
 - Les convois de marchands ne sont pas sauvegardés : leur place sur la route se recalcule depuis l'heure du jeu quand ils réapparaissent hors de vue.
 - La carte qui se dévoile (autre fil) ne montre pas encore les établissements ni les routes.
+
+## Création du personnage (21/12)
+- Les teintes du joueur (`data/apparence.json`) sont posées par un shader qui remplace les couleurs du dessin ; les cheveux sont repérés par `outils/pixellab/cles_apparence.py` (à relancer après toute régénération des feuilles `heros_pl*`, `tribu_pl_homme*`, `tribu_pl_femme*`). Sur quelques images accroupies de côté, un peu de cuir près des cheveux prend leur teinte.
+- Seuls le meneur du départ et sa sauvegarde ont une apparence choisie : les recrues gardent leurs dessins, et les enfants n'héritent pas encore des teintes de leurs parents.
+- Le héros en cape de fourrure n'a pas de marche de profil (ligne vide dans la feuille PixelLab) : elle reprend les images de la course (`data/population.json`, à refaire après `integrer_tenues.py`).
+- À la toute première partie, l'écran de création n'a pas de croix rouge : il n'y a encore rien derrière. Ouvert depuis une partie ou une défaite, il en a une.

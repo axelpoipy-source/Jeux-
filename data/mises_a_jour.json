@@ -2,6 +2,16 @@
   "note": "Notes de mises à jour montrées dans le petit onglet discret (rouleau de peau). La plus récente EN PREMIER. Une entrée par publication : id unique (date + lettre), date lisible, notes courtes pour un joueur (une phrase, sans jargon), chacune avec une icône (chemin sous assets/, 20x20 px fins conseillé). Marche à suivre : CLAUDE.md, section « Notes de mises à jour ».",
   "mises_a_jour": [
     {
+      "id": "2026-12-21k",
+      "date": "21 décembre, nuit",
+      "notes": [
+        {"icone": "ui/creation/peau.png", "texte": "Nouvelle partie : compose ton personnage ! Silhouette, peau, cheveux, vêtement et nom, à toi de choisir."},
+        {"icone": "ui/creation/osselets.png", "texte": "Pas d'idée ? Jette les osselets : ils tirent un personnage ou un nom au hasard."},
+        {"icone": "ui/reglages/nouvelle.png", "texte": "Pendant que le monde se dessine, ton personnage traverse la plaine à l'aube."},
+        {"icone": "ui/ressources/cape_fourrure.png", "texte": "Avec la cape de fourrure, le chasseur ne disparaît plus quand il marche de côté."}
+      ]
+    },
+    {
       "id": "2026-12-21h",
       "date": "21 décembre, soir",
       "notes": [
