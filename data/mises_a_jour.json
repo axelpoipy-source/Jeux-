@@ -2,6 +2,16 @@
   "note": "Notes de mises à jour montrées dans le petit onglet discret (rouleau de peau). La plus récente EN PREMIER. Une entrée par publication : id unique (date + lettre), date lisible, notes courtes pour un joueur (une phrase, sans jargon), chacune avec une icône (chemin sous assets/, 20x20 px fins conseillé). Marche à suivre : CLAUDE.md, section « Notes de mises à jour ».",
   "mises_a_jour": [
     {
+      "id": "2026-12-21g",
+      "date": "21 décembre, soir",
+      "notes": [
+        {"icone": "ui/mises_a_jour/nomades.png", "texte": "Après ton premier feu, d'autres tribus s'installent peu à peu dans le monde : rares au début, puis de plus en plus."},
+        {"icone": "ui/mises_a_jour/village.png", "texte": "Tes voisins grandissent avec toi : leurs tentes deviennent des maisons, leurs campements des villages, puis des villes."},
+        {"icone": "ui/ressources/hache_bronze.png", "texte": "Leurs ouvriers prennent les outils de ton temps : quand tu maîtrises le bronze, ils abattent à la hache de bronze."},
+        {"icone": "ui/mises_a_jour/route.png", "texte": "Avec la roue, des routes se tracent entre les villages ; avec le commerce, des marchands y passent : aborde-les !"}
+      ]
+    },
+    {
       "id": "2026-12-21f",
       "date": "21 décembre, soir",
       "notes": [

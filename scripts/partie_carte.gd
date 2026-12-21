@@ -51,6 +51,10 @@ func _construire(graine: int) -> void:
 	cycle.cle_couleurs = "couleurs_carte"
 	cycle.configurer(monde, amb, _ambiance, null)
 	monde.brancher_cycle(cycle)
+	# le monde vivant : tribus voisines qui naissent et grandissent avec la nôtre (data/monde_vivant.json)
+	monde.vivant = preload("res://scripts/monde_vivant.gd").new()
+	monde.add_child(monde.vivant)
+	monde.vivant.configurer(monde)
 	var meteo: Node2D = preload("res://scripts/meteo_carte.gd").new()
 	monde.add_child(meteo)
 	meteo.configurer(monde, cycle)

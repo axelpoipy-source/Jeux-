@@ -1,0 +1,932 @@
+{
+  "note": "Monde vivant (demande d'Axel du 21/12) : les tribus voisines, leurs villages et leurs villes, les marchands des routes. Chaque objet reprend un objet existant (« comme ») sans ses tâches de camp ni son recrutement : les voisins ne sont pas la tribu du joueur. Règles d'apparition et de croissance : data/monde_vivant.json.",
+  "objets": [
+    {
+      "id": "voisin_feu",
+      "comme": "feu_tribu",
+      "nom": "feu des voisins",
+      "sans": [
+        "camp",
+        "tache",
+        "effet_besoins",
+        "evenement",
+        "cout",
+        "requiert",
+        "batiment",
+        "duree_vie_s",
+        "fin_de_vie"
+      ],
+      "action": "examiner",
+      "libelle_action": "Regarder le feu des voisins",
+      "duree_usage": 1.0,
+      "description": "Le grand feu d'une autre tribu. Ici aussi, on veille la nuit autour des braises."
+    },
+    {
+      "id": "voisin_abri",
+      "comme": "abri_branches",
+      "nom": "abri des voisins",
+      "sans": [
+        "camp",
+        "tache",
+        "effet_besoins",
+        "evenement",
+        "cout",
+        "requiert",
+        "batiment",
+        "duree_vie_s",
+        "fin_de_vie"
+      ],
+      "action": "examiner",
+      "libelle_action": "Regarder",
+      "duree_usage": 1.0,
+      "description": "Un abri de branches tressées : une autre tribu a fait halte ici."
+    },
+    {
+      "id": "voisin_tente",
+      "comme": "tente_peaux",
+      "nom": "tente des voisins",
+      "sans": [
+        "camp",
+        "tache",
+        "effet_besoins",
+        "evenement",
+        "cout",
+        "requiert",
+        "batiment",
+        "duree_vie_s",
+        "fin_de_vie"
+      ],
+      "action": "examiner",
+      "libelle_action": "Regarder",
+      "duree_usage": 1.0,
+      "description": "Une tente de peaux cousues, tendue sur des perches. On y dort à plusieurs, serrés contre le froid."
+    },
+    {
+      "id": "voisin_hutte",
+      "comme": "hutte_herbes",
+      "nom": "hutte des voisins",
+      "sans": [
+        "camp",
+        "tache",
+        "effet_besoins",
+        "evenement",
+        "cout",
+        "requiert",
+        "batiment",
+        "duree_vie_s",
+        "fin_de_vie"
+      ],
+      "action": "examiner",
+      "libelle_action": "Regarder",
+      "duree_usage": 1.0,
+      "description": "Une hutte couverte d'herbes sèches, la porte tournée vers le feu."
+    },
+    {
+      "id": "voisin_maison",
+      "comme": "maison_torchis",
+      "nom": "maison des voisins",
+      "sans": [
+        "camp",
+        "tache",
+        "effet_besoins",
+        "evenement",
+        "cout",
+        "requiert",
+        "batiment",
+        "duree_vie_s",
+        "fin_de_vie"
+      ],
+      "action": "examiner",
+      "libelle_action": "Regarder",
+      "duree_usage": 1.0,
+      "description": "Une maison de torchis au toit de chaume : ces gens-là ne repartiront plus."
+    },
+    {
+      "id": "voisin_tanner",
+      "comme": "cadre_tanner",
+      "nom": "cadre à peaux des voisins",
+      "sans": [
+        "camp",
+        "tache",
+        "effet_besoins",
+        "evenement",
+        "cout",
+        "requiert",
+        "batiment",
+        "duree_vie_s",
+        "fin_de_vie"
+      ],
+      "action": "examiner",
+      "libelle_action": "Regarder",
+      "duree_usage": 1.0,
+      "description": "Une peau tendue qui sèche au vent, raclée de frais."
+    },
+    {
+      "id": "voisin_sechoir",
+      "comme": "sechoir",
+      "nom": "séchoir des voisins",
+      "sans": [
+        "camp",
+        "tache",
+        "effet_besoins",
+        "evenement",
+        "cout",
+        "requiert",
+        "batiment",
+        "duree_vie_s",
+        "fin_de_vie"
+      ],
+      "action": "examiner",
+      "libelle_action": "Regarder",
+      "duree_usage": 1.0,
+      "description": "Des lanières de viande sèchent au soleil."
+    },
+    {
+      "id": "voisin_fumoir",
+      "comme": "fumoir",
+      "nom": "fumoir des voisins",
+      "sans": [
+        "camp",
+        "tache",
+        "effet_besoins",
+        "evenement",
+        "cout",
+        "requiert",
+        "batiment",
+        "duree_vie_s",
+        "fin_de_vie"
+      ],
+      "action": "examiner",
+      "libelle_action": "Regarder",
+      "duree_usage": 1.0,
+      "description": "Une fumée bleue s'échappe des peaux : ils fument leurs prises pour l'hiver."
+    },
+    {
+      "id": "voisin_four_potier",
+      "comme": "four_potier",
+      "nom": "four de potier des voisins",
+      "sans": [
+        "camp",
+        "tache",
+        "effet_besoins",
+        "evenement",
+        "cout",
+        "requiert",
+        "batiment",
+        "duree_vie_s",
+        "fin_de_vie"
+      ],
+      "action": "examiner",
+      "libelle_action": "Regarder",
+      "duree_usage": 1.0,
+      "description": "Leurs pots cuisent ici, dans la terre chaude."
+    },
+    {
+      "id": "voisin_champ",
+      "comme": "champ",
+      "nom": "champ des voisins",
+      "sans": [
+        "camp",
+        "tache",
+        "effet_besoins",
+        "evenement",
+        "cout",
+        "requiert",
+        "batiment",
+        "duree_vie_s",
+        "fin_de_vie"
+      ],
+      "action": "examiner",
+      "libelle_action": "Regarder",
+      "duree_usage": 1.0,
+      "description": "Un champ de céréales semé par les voisins. Ils ont appris, eux aussi, à faire pousser leur nourriture."
+    },
+    {
+      "id": "voisin_grenier",
+      "comme": "grenier",
+      "nom": "grenier des voisins",
+      "sans": [
+        "camp",
+        "tache",
+        "effet_besoins",
+        "evenement",
+        "cout",
+        "requiert",
+        "batiment",
+        "duree_vie_s",
+        "fin_de_vie"
+      ],
+      "action": "examiner",
+      "libelle_action": "Regarder",
+      "duree_usage": 1.0,
+      "description": "Un grenier sur pilotis, hors de portée des rongeurs."
+    },
+    {
+      "id": "voisin_enclos",
+      "comme": "enclos",
+      "nom": "enclos des voisins",
+      "sans": [
+        "camp",
+        "tache",
+        "effet_besoins",
+        "evenement",
+        "cout",
+        "requiert",
+        "batiment",
+        "duree_vie_s",
+        "fin_de_vie"
+      ],
+      "action": "examiner",
+      "libelle_action": "Regarder",
+      "duree_usage": 1.0,
+      "description": "Leurs bêtes y passent la nuit à l'abri."
+    },
+    {
+      "id": "voisin_puits",
+      "comme": "puits",
+      "nom": "puits des voisins",
+      "sans": [
+        "camp",
+        "tache",
+        "effet_besoins",
+        "evenement",
+        "cout",
+        "requiert",
+        "batiment",
+        "duree_vie_s",
+        "fin_de_vie"
+      ],
+      "action": "examiner",
+      "libelle_action": "Regarder",
+      "duree_usage": 1.0,
+      "description": "Un puits creusé jusqu'à l'eau claire."
+    },
+    {
+      "id": "voisin_palissade",
+      "comme": "palissade",
+      "nom": "palissade des voisins",
+      "sans": [
+        "camp",
+        "tache",
+        "effet_besoins",
+        "evenement",
+        "cout",
+        "requiert",
+        "batiment",
+        "duree_vie_s",
+        "fin_de_vie"
+      ],
+      "action": "examiner",
+      "libelle_action": "Regarder",
+      "duree_usage": 1.0,
+      "description": "Des pieux plantés serrés : le village se protège."
+    },
+    {
+      "id": "voisin_menhir",
+      "comme": "menhir",
+      "nom": "pierre dressée des voisins",
+      "sans": [
+        "camp",
+        "tache",
+        "effet_besoins",
+        "evenement",
+        "cout",
+        "requiert",
+        "batiment",
+        "duree_vie_s",
+        "fin_de_vie"
+      ],
+      "action": "examiner",
+      "libelle_action": "Regarder",
+      "duree_usage": 1.0,
+      "description": "Une grande pierre dressée, que les voisins honorent."
+    },
+    {
+      "id": "voisin_four_fondeur",
+      "comme": "four_fondeur",
+      "nom": "four de fondeur des voisins",
+      "sans": [
+        "camp",
+        "tache",
+        "effet_besoins",
+        "evenement",
+        "cout",
+        "requiert",
+        "batiment",
+        "duree_vie_s",
+        "fin_de_vie"
+      ],
+      "action": "examiner",
+      "libelle_action": "Regarder",
+      "duree_usage": 1.0,
+      "description": "Ça sent le charbon et le métal chaud : on fond le minerai ici."
+    },
+    {
+      "id": "voisin_metier",
+      "comme": "metier_tisser",
+      "nom": "métier à tisser des voisins",
+      "sans": [
+        "camp",
+        "tache",
+        "effet_besoins",
+        "evenement",
+        "cout",
+        "requiert",
+        "batiment",
+        "duree_vie_s",
+        "fin_de_vie"
+      ],
+      "action": "examiner",
+      "libelle_action": "Regarder",
+      "duree_usage": 1.0,
+      "description": "Des fils tendus par des poids d'argile : on tisse le lin chez les voisins."
+    },
+    {
+      "id": "voisin_tas_bois",
+      "comme": "tas_bois",
+      "nom": "bois des voisins",
+      "sans": [
+        "camp",
+        "tache",
+        "effet_besoins",
+        "evenement",
+        "cout",
+        "requiert",
+        "batiment",
+        "duree_vie_s",
+        "fin_de_vie"
+      ],
+      "action": "examiner",
+      "libelle_action": "Regarder",
+      "duree_usage": 1.0,
+      "description": "Une réserve de bûches fendues, bien rangée."
+    },
+    {
+      "id": "voisin_bas_fourneau",
+      "comme": "bas_fourneau",
+      "nom": "bas fourneau des voisins",
+      "sans": [
+        "camp",
+        "tache",
+        "effet_besoins",
+        "evenement",
+        "cout",
+        "requiert",
+        "batiment",
+        "duree_vie_s",
+        "fin_de_vie"
+      ],
+      "action": "examiner",
+      "libelle_action": "Regarder",
+      "duree_usage": 1.0,
+      "description": "Un fourneau de terre où l'on réduit le minerai de fer."
+    },
+    {
+      "id": "voisin_comptoir",
+      "comme": "comptoir",
+      "nom": "comptoir du village",
+      "sans": [
+        "tache",
+        "effet_besoins",
+        "evenement",
+        "cout",
+        "requiert",
+        "batiment",
+        "duree_vie_s",
+        "fin_de_vie"
+      ],
+      "libelle_action": "Échanger au comptoir du village"
+    },
+    {
+      "id": "voisin_charrette",
+      "comme": "charrette",
+      "nom": "charrette des voisins",
+      "sans": [
+        "camp",
+        "tache",
+        "effet_besoins",
+        "evenement",
+        "cout",
+        "requiert",
+        "batiment",
+        "duree_vie_s",
+        "fin_de_vie"
+      ],
+      "action": "examiner",
+      "libelle_action": "Regarder",
+      "duree_usage": 1.0,
+      "description": "Une charrette à roues pleines, prête pour la route."
+    },
+    {
+      "id": "voisin_agora",
+      "comme": "agora",
+      "nom": "place du village",
+      "sans": [
+        "camp",
+        "tache",
+        "effet_besoins",
+        "evenement",
+        "cout",
+        "requiert",
+        "batiment",
+        "duree_vie_s",
+        "fin_de_vie"
+      ],
+      "action": "examiner",
+      "libelle_action": "Regarder",
+      "duree_usage": 1.0,
+      "description": "Une place dallée où l'on discute, où l'on vote, où l'on vend."
+    },
+    {
+      "id": "voisin_cadran",
+      "comme": "cadran_solaire",
+      "nom": "cadran solaire de la ville",
+      "sans": [
+        "camp",
+        "tache",
+        "effet_besoins",
+        "evenement",
+        "cout",
+        "requiert",
+        "batiment",
+        "duree_vie_s",
+        "fin_de_vie"
+      ],
+      "action": "examiner",
+      "libelle_action": "Regarder",
+      "duree_usage": 1.0,
+      "description": "L'ombre du style marque l'heure sur la pierre."
+    },
+    {
+      "id": "voisin_four_chaux",
+      "comme": "four_a_chaux",
+      "nom": "four à chaux de la ville",
+      "sans": [
+        "camp",
+        "tache",
+        "effet_besoins",
+        "evenement",
+        "cout",
+        "requiert",
+        "batiment",
+        "duree_vie_s",
+        "fin_de_vie"
+      ],
+      "action": "examiner",
+      "libelle_action": "Regarder",
+      "duree_usage": 1.0,
+      "description": "On y cuit le calcaire pour le mortier des maisons."
+    },
+    {
+      "id": "voisin_aqueduc",
+      "comme": "aqueduc",
+      "nom": "aqueduc de la ville",
+      "sans": [
+        "camp",
+        "tache",
+        "effet_besoins",
+        "evenement",
+        "cout",
+        "requiert",
+        "batiment",
+        "duree_vie_s",
+        "fin_de_vie"
+      ],
+      "action": "examiner",
+      "libelle_action": "Regarder",
+      "duree_usage": 1.0,
+      "description": "Des arches de pierre portent l'eau des collines jusqu'à la ville."
+    },
+    {
+      "id": "voisin_thermes",
+      "comme": "thermes",
+      "nom": "thermes de la ville",
+      "sans": [
+        "camp",
+        "tache",
+        "effet_besoins",
+        "evenement",
+        "cout",
+        "requiert",
+        "batiment",
+        "duree_vie_s",
+        "fin_de_vie"
+      ],
+      "action": "examiner",
+      "libelle_action": "Regarder",
+      "duree_usage": 1.0,
+      "description": "De la vapeur, des voix, de l'eau chaude : les bains publics de la ville."
+    },
+    {
+      "id": "voisin_moulin_eau",
+      "comme": "moulin_eau",
+      "nom": "moulin de la ville",
+      "sans": [
+        "camp",
+        "tache",
+        "effet_besoins",
+        "evenement",
+        "cout",
+        "requiert",
+        "batiment",
+        "duree_vie_s",
+        "fin_de_vie"
+      ],
+      "action": "examiner",
+      "libelle_action": "Regarder",
+      "duree_usage": 1.0,
+      "description": "La roue tourne, la meule broie le grain pour toute la ville."
+    },
+    {
+      "id": "voisin_moulin_vent",
+      "comme": "moulin_vent",
+      "nom": "moulin à vent de la ville",
+      "sans": [
+        "camp",
+        "tache",
+        "effet_besoins",
+        "evenement",
+        "cout",
+        "requiert",
+        "batiment",
+        "duree_vie_s",
+        "fin_de_vie"
+      ],
+      "action": "examiner",
+      "libelle_action": "Regarder",
+      "duree_usage": 1.0,
+      "description": "Ses ailes tournent avec le vent."
+    },
+    {
+      "id": "voisin_horloge",
+      "comme": "horloge",
+      "nom": "horloge de la ville",
+      "sans": [
+        "camp",
+        "tache",
+        "effet_besoins",
+        "evenement",
+        "cout",
+        "requiert",
+        "batiment",
+        "duree_vie_s",
+        "fin_de_vie"
+      ],
+      "action": "examiner",
+      "libelle_action": "Regarder",
+      "duree_usage": 1.0,
+      "description": "Une tour à cloche qui sonne les heures."
+    },
+    {
+      "id": "voisin_haut_fourneau",
+      "comme": "haut_fourneau",
+      "nom": "haut fourneau de la ville",
+      "sans": [
+        "camp",
+        "tache",
+        "effet_besoins",
+        "evenement",
+        "cout",
+        "requiert",
+        "batiment",
+        "duree_vie_s",
+        "fin_de_vie"
+      ],
+      "action": "examiner",
+      "libelle_action": "Regarder",
+      "duree_usage": 1.0,
+      "description": "La fonte coule jour et nuit."
+    },
+    {
+      "id": "voisin_homme",
+      "comme": "nomade_homme",
+      "nom": "voisin",
+      "sans": [
+        "recrue",
+        "variante_recrue",
+        "evenement",
+        "epuisement",
+        "visible_si"
+      ],
+      "action": "examiner",
+      "libelle_action": "Saluer",
+      "duree_usage": 1.0,
+      "description": "Un homme d'une autre tribu lève la main pour te saluer.",
+      "comportement": {
+        "vitesse_px_s": 9,
+        "rayon_px": 110,
+        "pause_s": [
+          3.0,
+          8.0
+        ],
+        "curieux": {
+          "arret_px": 48
+        },
+        "habitant": true
+      }
+    },
+    {
+      "id": "voisin_femme",
+      "comme": "nomade_femme",
+      "nom": "voisine",
+      "sans": [
+        "recrue",
+        "variante_recrue",
+        "evenement",
+        "epuisement",
+        "visible_si"
+      ],
+      "action": "examiner",
+      "libelle_action": "Saluer",
+      "duree_usage": 1.0,
+      "description": "Une femme d'une autre tribu te salue d'un signe de tête, sans lâcher son ouvrage.",
+      "comportement": {
+        "vitesse_px_s": 9,
+        "rayon_px": 110,
+        "pause_s": [
+          3.0,
+          8.0
+        ],
+        "curieux": {
+          "arret_px": 48
+        },
+        "habitant": true
+      }
+    },
+    {
+      "id": "voisin_enfant",
+      "comme": "nomade_enfant",
+      "nom": "enfant des voisins",
+      "sans": [
+        "recrue",
+        "variante_recrue",
+        "evenement",
+        "epuisement",
+        "visible_si"
+      ],
+      "action": "examiner",
+      "libelle_action": "Saluer",
+      "duree_usage": 1.0,
+      "description": "Un enfant des voisins te regarde avec de grands yeux.",
+      "comportement": {
+        "vitesse_px_s": 9,
+        "rayon_px": 110,
+        "pause_s": [
+          3.0,
+          8.0
+        ],
+        "curieux": {
+          "arret_px": 48
+        },
+        "habitant": true
+      },
+      "plan": "jeu"
+    },
+    {
+      "id": "voisin_homme_leger",
+      "comme": "nomade_homme",
+      "nom": "voisin",
+      "sans": [
+        "recrue",
+        "variante_recrue",
+        "evenement",
+        "epuisement",
+        "visible_si"
+      ],
+      "action": "examiner",
+      "libelle_action": "Saluer",
+      "duree_usage": 1.0,
+      "description": "Un homme d'une autre tribu lève la main pour te saluer.",
+      "comportement": {
+        "vitesse_px_s": 9,
+        "rayon_px": 110,
+        "pause_s": [
+          3.0,
+          8.0
+        ],
+        "curieux": {
+          "arret_px": 48
+        },
+        "habitant": true
+      },
+      "feuilles": [
+        [
+          "_vetement_chaud",
+          "_vetement_leger"
+        ]
+      ]
+    },
+    {
+      "id": "voisin_femme_leger",
+      "comme": "nomade_femme",
+      "nom": "voisine",
+      "sans": [
+        "recrue",
+        "variante_recrue",
+        "evenement",
+        "epuisement",
+        "visible_si"
+      ],
+      "action": "examiner",
+      "libelle_action": "Saluer",
+      "duree_usage": 1.0,
+      "description": "Une femme d'une autre tribu te salue d'un signe de tête, sans lâcher son ouvrage.",
+      "comportement": {
+        "vitesse_px_s": 9,
+        "rayon_px": 110,
+        "pause_s": [
+          3.0,
+          8.0
+        ],
+        "curieux": {
+          "arret_px": 48
+        },
+        "habitant": true
+      },
+      "feuilles": [
+        [
+          "_vetement_chaud",
+          "_vetement_leger"
+        ]
+      ]
+    },
+    {
+      "id": "voisin_enfant_leger",
+      "comme": "nomade_enfant",
+      "nom": "enfant des voisins",
+      "sans": [
+        "recrue",
+        "variante_recrue",
+        "evenement",
+        "epuisement",
+        "visible_si"
+      ],
+      "action": "examiner",
+      "libelle_action": "Saluer",
+      "duree_usage": 1.0,
+      "description": "Un enfant des voisins te regarde avec de grands yeux.",
+      "comportement": {
+        "vitesse_px_s": 9,
+        "rayon_px": 110,
+        "pause_s": [
+          3.0,
+          8.0
+        ],
+        "curieux": {
+          "arret_px": 48
+        },
+        "habitant": true
+      },
+      "feuilles": [
+        [
+          "_vetement_chaud",
+          "_vetement_leger"
+        ]
+      ],
+      "plan": "jeu"
+    },
+    {
+      "id": "voisin_homme_fourrure",
+      "comme": "nomade_homme",
+      "nom": "voisin",
+      "sans": [
+        "recrue",
+        "variante_recrue",
+        "evenement",
+        "epuisement",
+        "visible_si"
+      ],
+      "action": "examiner",
+      "libelle_action": "Saluer",
+      "duree_usage": 1.0,
+      "description": "Un homme d'une autre tribu lève la main pour te saluer.",
+      "comportement": {
+        "vitesse_px_s": 9,
+        "rayon_px": 110,
+        "pause_s": [
+          3.0,
+          8.0
+        ],
+        "curieux": {
+          "arret_px": 48
+        },
+        "habitant": true
+      },
+      "feuilles": [
+        [
+          "_vetement_chaud",
+          "_cape_fourrure"
+        ]
+      ],
+      "sans_animations": [
+        "ramer",
+        "ramer_repos"
+      ]
+    },
+    {
+      "id": "voisin_femme_fourrure",
+      "comme": "nomade_femme",
+      "nom": "voisine",
+      "sans": [
+        "recrue",
+        "variante_recrue",
+        "evenement",
+        "epuisement",
+        "visible_si"
+      ],
+      "action": "examiner",
+      "libelle_action": "Saluer",
+      "duree_usage": 1.0,
+      "description": "Une femme d'une autre tribu te salue d'un signe de tête, sans lâcher son ouvrage.",
+      "comportement": {
+        "vitesse_px_s": 9,
+        "rayon_px": 110,
+        "pause_s": [
+          3.0,
+          8.0
+        ],
+        "curieux": {
+          "arret_px": 48
+        },
+        "habitant": true
+      },
+      "feuilles": [
+        [
+          "_vetement_chaud",
+          "_cape_fourrure"
+        ]
+      ],
+      "sans_animations": [
+        "ramer",
+        "ramer_repos"
+      ]
+    },
+    {
+      "id": "voisin_enfant_fourrure",
+      "comme": "nomade_enfant",
+      "nom": "enfant des voisins",
+      "sans": [
+        "recrue",
+        "variante_recrue",
+        "evenement",
+        "epuisement",
+        "visible_si"
+      ],
+      "action": "examiner",
+      "libelle_action": "Saluer",
+      "duree_usage": 1.0,
+      "description": "Un enfant des voisins te regarde avec de grands yeux.",
+      "comportement": {
+        "vitesse_px_s": 9,
+        "rayon_px": 110,
+        "pause_s": [
+          3.0,
+          8.0
+        ],
+        "curieux": {
+          "arret_px": 48
+        },
+        "habitant": true
+      },
+      "feuilles": [
+        [
+          "_vetement_chaud",
+          "_cape_fourrure"
+        ]
+      ],
+      "plan": "jeu",
+      "sans_animations": [
+        "ramer",
+        "ramer_repos"
+      ]
+    },
+    {
+      "id": "voisin_marchand",
+      "comme": "marchand_convoi",
+      "nom": "marchand en route",
+      "sans": [
+        "visible_si"
+      ],
+      "comportement": {
+        "vitesse_px_s": 11,
+        "curieux": {
+          "arret_px": 56
+        },
+        "route": true
+      },
+      "description": "Un marchand qui va d'un village à l'autre par la route."
+    },
+    {
+      "id": "voisin_cheval",
+      "comme": "cheval_bate",
+      "nom": "cheval de bât",
+      "sans": [
+        "visible_si"
+      ],
+      "comportement": {
+        "vitesse_px_s": 11,
+        "route": true
+      }
+    }
+  ]
+}
