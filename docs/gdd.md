@@ -50,7 +50,7 @@ Ressources de la préhistoire : silex, bois, branches, résine, nourriture (baie
 - Quatre états par technologie : cachée, éclairée, en apprentissage, maîtrisée (détail dans `docs/arbre-prehistoire.md`).
 - **Éclairement** : un déclencheur concret du monde (ramasser, rater, observer, subir).
 - **Apprentissage** : payer le coût, affecter un chercheur (tout membre adulte ; il ne fait rien d'autre pendant le temps de recherche), puis remplir les objectifs concrets en jouant : produire un lot, réussir un essai, construire un prototype.
-- **Maîtrise** : la fiche de savoir s'ouvre (la science réelle derrière la découverte) et reste consultable dans le livre des savoirs.
+- **Maîtrise** : la fiche de savoir s'ouvre (la science réelle derrière la découverte) et reste consultable dans le livre des savoirs. Elle montre d'abord un résumé de deux ou trois phrases ; « Afficher plus » déroule l'histoire complète. Dans `data/fiches/*.md`, le résumé est la ligne « > » sous le titre (240 signes au plus, vérifié par `test_donnees`).
 - Tout est décrit en JSON dans `data/technologies/` ; aucune technologie dans le code.
 
 ## Nomadisme
