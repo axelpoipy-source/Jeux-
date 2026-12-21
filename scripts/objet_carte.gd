@@ -10,6 +10,8 @@ var carte: Node = null
 var sprite: AnimatedSprite2D = null
 var _vue := ""                # vue d'un humain de la carte : « face », « dos » ou profil
 var usages := 0
+var blessures := 0            # coups encaissés par une bête (data/chasse.json)
+var _fuite_blessee := -1.0    # une bête touchée détale jusqu'à cet instant
 var epuise := false
 var repousse_restante := 0.0
 var restes := 0
@@ -168,6 +170,8 @@ func verifier(meneur := true) -> Dictionary:
 		if ou != "":
 			return Etat.outil_pas_en_main(ou)
 		return {"ok": false, "raison": req.get("message_outil", "Il manque un outil.")}
+	if def.has("chasse"):
+		return Chasse.verifier(self, meneur)
 	var geste: String = def.get("action", "")
 	var go: Dictionary = Donnees.inventaire.get("gestes_outilles", {}).get(geste, {})
 	if not go.is_empty() and not def.has("minage") and not Etat.outil_pret(geste, "", meneur):
@@ -298,7 +302,10 @@ func _recolte() -> Dictionary:
 
 
 func agir(acteur_id: int) -> void:
-	if not est_interactif() or not verifier()["ok"]:
+	# un villageois se sert de l'outil à la ceinture, le meneur de celui qu'il tient
+	var meneur: bool = carte == null or carte.heros == null or not ("membre_id" in carte.heros) \
+		or carte.heros.membre_id == acteur_id
+	if not est_interactif() or not verifier(meneur)["ok"]:
 		return
 	if epuise:
 		var rs: Dictionary = def.get("epuisement", {}).get("restes", {})
@@ -328,6 +335,8 @@ func agir(acteur_id: int) -> void:
 	if _camp().has("transformations"):
 		_travailler(acteur_id)
 		return
+	if def.has("chasse") and not _frapper(acteur_id, meneur):
+		return      # blessée, pas encore abattue
 	Etat.retirer(def.get("cout", {}))
 	var recolte := _recolte()
 	Etat.ajouter(recolte)
@@ -353,6 +362,31 @@ func agir(acteur_id: int) -> void:
 			_epuiser()
 	if def.has("minage") and not epuise:
 		Minage.apparence(self)
+
+
+## Un coup porté à une bête (data/chasse.json) : elle encaisse selon sa robustesse, détale avec sa
+## harde, de plus en plus lente, et les plus grosses chargent parfois. Vrai quand elle tombe.
+func _frapper(acteur_id: int, meneur: bool) -> bool:
+	blessures += Chasse.degats(self, meneur)
+	queue_redraw()
+	if blessures >= Chasse.robustesse(def):
+		return true
+	Etat.essayer("fait:blesser_gibier")
+	if meneur:
+		Etat.dire(str(Donnees.chasse.get("message_touche", "")))
+	var h: Node2D = carte.humain_proche(position, 1e9)
+	_menace = h.position if h else position + Vector2.LEFT
+	_fuite_blessee = Etat.temps_jeu + float(Donnees.chasse.get("fuite_blessee_s", 2.0))
+	if not troupeau.is_empty():
+		troupeau["fuite"] = maxf(float(troupeau["fuite"]), _fuite_blessee)
+		troupeau["menace"] = _menace
+	var rp: Dictionary = Chasse.taille(def).get("riposte", {})
+	if not rp.is_empty() and _rng.randf() < float(rp.get("chance", 0.0)):
+		var m := Etat.membre(acteur_id)
+		if not m.is_empty():
+			Etat.dire(str(rp.get("message", "%s est blessé.")) % m["nom"])
+			Etat.blesser(acteur_id, float(rp.get("degats", 10)), str(rp.get("cause", "une bête blessée")))
+	return false
 
 
 ## Même règle que la rencontre de la vue de côté (data/population.json « rencontre ») : l'inconnu
@@ -456,6 +490,8 @@ func _process(delta: float) -> void:
 			return
 	if def.has("comportement") and not epuise and sprite:
 		_bouger(delta)
+		if selectionne and def.has("chasse"):
+			queue_redraw()      # les chasseurs arrivent, l'arme change : les symboles suivent
 		if carte.effets and not def["comportement"].has("voler"):
 			carte.effets.souffler(self, delta, _largeur, _hauteur_image(), sprite.flip_h)
 	elif def.has("aquatique") and not epuise and sprite:
@@ -504,6 +540,9 @@ func _bouger(delta: float) -> void:
 		_voler(cr, delta)
 		return
 	var v_fuite := float(cr.get("vitesse_fuite_px_s", 60))
+	if blessures > 0:
+		# une bête blessée faiblit : on peut la suivre et la rattraper
+		v_fuite *= lerpf(1.0, float(Donnees.chasse.get("ralenti_blesse", 0.6)), minf(1.0, float(blessures) / Chasse.robustesse(def)))
 	# alerte
 	var menace := Vector2(INF, INF)
 	if not cr.is_empty() and h != null:
@@ -515,6 +554,8 @@ func _bouger(delta: float) -> void:
 				troupeau["menace"] = h.position
 	if not troupeau.is_empty() and float(troupeau["fuite"]) > Etat.temps_jeu:
 		menace = troupeau["menace"]
+	if _fuite_blessee > Etat.temps_jeu:
+		menace = _menace
 	if menace.x != INF:
 		var dir := (position - menace).normalized()
 		if dir == Vector2.ZERO:
@@ -887,6 +928,8 @@ func outil_manquant() -> String:
 	var req: Dictionary = def.get("requiert", {})
 	if req.has("outil") and not Etat.est_en_main(req["outil"]) and Etat.en_main_pour(str(def.get("action", ""))) == "":
 		return str(req["outil"])
+	if def.has("chasse"):
+		return "" if Chasse.arme(def) != "" else str(Chasse.taille(def).get("arme_montree", ""))
 	var go: Dictionary = Donnees.inventaire.get("gestes_outilles", {}).get(str(def.get("action", "")), {})
 	if not go.is_empty() and Etat.en_main_pour(str(def.get("action", ""))) == "":
 		return str(go.get("outil_montre", ""))
@@ -930,6 +973,8 @@ func _draw() -> void:
 		var ang := TAU * k / 16.0
 		pts.append(Vector2(round(cos(ang) * l), round(sin(ang) * hh - 1)))
 	draw_colored_polygon(pts, ombre)
+	if def.has("chasse") and (selectionne or blessures > 0):
+		_dessiner_chasse()
 	if selectionne:
 		_dessiner_outil_manquant()
 	if selectionne:
@@ -1225,6 +1270,54 @@ func depuis_dict(d: Dictionary) -> void:
 			visible = false
 
 
+## Haut de la partie dessinée de l'image (le cadre a souvent du vide en haut), retenu par dessin :
+## relire l'image à chaque trait coûterait cher.
+static var _hauts: Dictionary = {}
+
+
+func _haut_dessin() -> float:
+	var t: Texture2D = sprite.sprite_frames.get_frame_texture(sprite.animation, 0)
+	var cle_h := str(def.get("id", "")) + "/" + str(sprite.animation)
+	if _hauts.has(cle_h):
+		return _hauts[cle_h]
+	var h: float = -FabriqueSprites.taille(def["sprite"]).y
+	if t is AtlasTexture and t.atlas:
+		# les feuilles sont dessinées plus fin que leur taille dans le monde (Donnees.ECHELLE_ART)
+		var img: Image = t.atlas.get_image()
+		var k := float(img.get_width()) / float(t.atlas.get_width()) if img else 1.0
+		if img:
+			var u := img.get_region(Rect2i(Rect2(t.region.position * k, t.region.size * k))).get_used_rect()
+			h += u.position.y / k
+	elif t:
+		var img := t.get_image()
+		if img:
+			h += img.get_used_rect().position.y * float(t.get_height()) / float(img.get_height())
+	_hauts[cle_h] = h
+	return h
+
+
+## Au-dessus d'une bête, sans texte : la vigueur qui lui reste une fois touchée, et, pour une bête
+## qui se chasse en groupe, une silhouette par chasseur qu'il faut (pâle tant qu'il n'est pas là).
+func _dessiner_chasse() -> void:
+	if epuise:
+		return
+	var y := _haut_dessin() - 6.0
+	if blessures > 0:
+		var l := 20.0
+		var part := clampf(1.0 - float(blessures) / Chasse.robustesse(def), 0.0, 1.0)
+		draw_rect(Rect2(-l / 2 - 1, y - 1, l + 2, 4), Donnees.couleur("nuit_1"))
+		draw_rect(Rect2(-l / 2, y, l, 2), Donnees.couleur("terre_1"))
+		draw_rect(Rect2(-l / 2, y, maxf(1.0, round(l * part)), 2), Donnees.couleur("sable_3"))
+	var n := Chasse.chasseurs_requis(def)
+	if not selectionne or n < 2 or outil_manquant() != "":
+		return
+	var tex: Texture2D = Donnees.texture("ui/chasseur.png")
+	var la := Chasse.chasseurs(self).size()
+	for i in n:
+		draw_texture_rect(tex, Rect2(-n * 5.0 + i * 10.0, y - 14.0, 10, 12), false,
+			Color.WHITE if i < la else Color(1, 1, 1, 0.35))
+
+
 ## Icône de l'outil requis, sur une pastille de peau, au-dessus de l'objet visé.
 func _dessiner_outil_manquant() -> void:
 	var id := outil_manquant()
@@ -1236,15 +1329,7 @@ func _dessiner_outil_manquant() -> void:
 	var tex: Texture2D = Donnees.texture(chemin)
 	if tex == null:
 		return
-	# au-dessus de la partie dessinée de l'image (le cadre a souvent du vide en haut)
-	var haut := -FabriqueSprites.taille(def["sprite"]).y - 14.0
-	var t: Texture2D = sprite.sprite_frames.get_frame_texture(sprite.animation, sprite.frame)
-	if t:
-		var img := t.get_image()
-		if img:
-			var u := img.get_used_rect()
-			var e := float(t.get_height()) / float(img.get_height())
-			haut = -FabriqueSprites.taille(def["sprite"]).y + u.position.y * e - 16.0
+	var haut := _haut_dessin() - 16.0
 	var fond := Donnees.couleur("terre_1")
 	fond.a = 0.85
 	draw_circle(Vector2(0, haut + 6), 8.0, fond)

@@ -1,0 +1,49 @@
+{
+  "note": "Chasse proportionnelle à la taille de la bête (demande d'Axel, 21/12 : « tuer un mammouth avec un caillou n'est pas possible »). Chaque bête (data/objets, bloc « chasse ») dit sa « taille » (ci-dessous), son « poids_kg » et sa « robustesse » (blessures à infliger). Chaque arme (data/ressources, bloc « outil.chasse ») dit sa « puissance » (la plus grande taille qu'elle peut entamer) et ses « degats » par coup. Un coup inflige degats × nombre de chasseurs présents (jusqu'à chasseurs_max).",
+  "tailles": {
+    "petit": {
+      "puissance": 1,
+      "chasseurs": 1,
+      "arme_montree": "biface",
+      "message_arme": "Il faut une arme en main pour chasser : biface, épieu, lance…"
+    },
+    "moyen": {
+      "puissance": 2,
+      "chasseurs": 1,
+      "arme_montree": "epieu",
+      "message_arme": "Une pierre à la main ne suffit pas pour cette bête : il faut au moins un épieu durci au feu."
+    },
+    "grand": {
+      "puissance": 3,
+      "chasseurs": 1,
+      "arme_montree": "lance",
+      "message_arme": "Cuir épais, gros os : un biface ou un épieu n'y fait rien. Il faut une lance à pointe de silex, un arc ou un propulseur."
+    },
+    "tres_grand": {
+      "puissance": 3,
+      "chasseurs": 2,
+      "arme_montree": "lance",
+      "message_arme": "Cuir épais, gros os : un biface ou un épieu n'y fait rien. Il faut une lance à pointe de silex, un arc ou un propulseur.",
+      "riposte": {"chance": 0.15, "degats": 10, "message": "La bête charge ! %s est blessé.", "cause": "une bête blessée"}
+    },
+    "colosse": {
+      "puissance": 4,
+      "chasseurs": 3,
+      "arme_montree": "lance",
+      "message_arme": "Un géant de plusieurs tonnes : seule une lance ou un propulseur perce sa peau, et il faut être plusieurs.",
+      "riposte": {"chance": 0.2, "degats": 16, "message": "Le géant charge ! %s est blessé.", "cause": "un géant blessé"}
+    }
+  },
+  "chasseurs_max": 5,
+  "rayon_chasseurs_px": 150,
+  "appel": {
+    "note": "Quand il manque des chasseurs près d'une grosse bête, les adultes de la tribu à moins de rayon_px accourent et suivent le meneur pendant duree_s.",
+    "rayon_px": 1400,
+    "duree_s": 90
+  },
+  "message_appel": "Trop gros pour toi seul : les tiens accourent, il faut être %d.",
+  "message_seul": "Trop gros pour si peu de monde : il faut être %d chasseurs, et la tribu n'en a pas assez.",
+  "message_touche": "Touché ! La bête est blessée : suis-la et frappe encore.",
+  "fuite_blessee_s": 2.0,
+  "ralenti_blesse": 0.6
+}
