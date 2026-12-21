@@ -77,12 +77,7 @@
       "epuisement": {
         "apres_usages": 2,
         "repousse_s": 300
-      },
-      "biomes": [
-        "foret",
-        "collines",
-        "plaine"
-      ]
+      }
     },
     {
       "id": "feuilles_hetre",
@@ -119,11 +114,7 @@
       "epuisement": {
         "apres_usages": 2,
         "repousse_s": 300
-      },
-      "biomes": [
-        "foret",
-        "collines"
-      ]
+      }
     },
     {
       "id": "feuilles_bouleau",
@@ -160,12 +151,7 @@
       "epuisement": {
         "apres_usages": 2,
         "repousse_s": 300
-      },
-      "biomes": [
-        "plaine",
-        "collines",
-        "riviere"
-      ]
+      }
     },
     {
       "id": "feuilles_saule",
@@ -202,12 +188,7 @@
       "epuisement": {
         "apres_usages": 2,
         "repousse_s": 300
-      },
-      "biomes": [
-        "riviere",
-        "plaine",
-        "marais"
-      ]
+      }
     },
     {
       "id": "feuilles_merisier",
@@ -244,12 +225,7 @@
       "epuisement": {
         "apres_usages": 2,
         "repousse_s": 300
-      },
-      "biomes": [
-        "foret",
-        "collines",
-        "plaine"
-      ]
+      }
     },
     {
       "id": "feuilles_savane",
@@ -286,11 +262,7 @@
       "epuisement": {
         "apres_usages": 2,
         "repousse_s": 300
-      },
-      "biomes": [
-        "savane",
-        "desert"
-      ]
+      }
     },
     {
       "id": "herbes_hautes_fauche",
