@@ -116,6 +116,8 @@ func _ready() -> void:
 	_points_compte.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_bouton_arbre.add_child(_points_compte)
 	_ajouter_bouton("fabriquer", "fabriquer", func(): basculer("fabriquer"))
+	# le livre de recettes s'ouvre aussi directement, sans passer par l'atelier (demande d'Axel, 21/12)
+	_ajouter_bouton("livre", "livre", func(): basculer("livre"))
 	_bouton_manger = _ajouter_bouton("manger", "manger", func(): pass)
 	_bouton_manger.pressed.connect(func(): _manger(_bouton_manger))
 	_bouton_manger.visible = false     # n'apparaît que s'il y a de quoi manger dans le sac
@@ -1159,6 +1161,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			basculer("carte")
 	elif event.is_action("tribu"):
 		basculer("tribu")
+	elif event.is_action("livre"):
+		basculer("livre")
 	elif event.is_action("camp"):
 		if _bouton_camp.visible:
 			basculer("camp")

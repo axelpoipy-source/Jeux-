@@ -2,6 +2,14 @@
   "note": "Notes de mises à jour montrées dans le petit onglet discret (rouleau de peau). La plus récente EN PREMIER. Une entrée par publication : id unique (date + lettre), date lisible, notes courtes pour un joueur (une phrase, sans jargon), chacune avec une icône (chemin sous assets/, 20x20 px fins conseillé). Marche à suivre : CLAUDE.md, section « Notes de mises à jour ».",
   "mises_a_jour": [
     {
+      "id": "2026-12-21l",
+      "date": "21 décembre, nuit",
+      "notes": [
+        {"icone": "ui/barre/livre.png", "texte": "Le livre de recettes a son icône en haut (ou la touche L) : plus besoin d'ouvrir l'atelier."},
+        {"icone": "ui/reservoir/nourriture_plein.png", "texte": "La faim se lit dans une jatte vue en coupe : on voit les baies baisser jusqu'au fond."}
+      ]
+    },
+    {
       "id": "2026-12-21k",
       "date": "21 décembre, nuit",
       "notes": [
