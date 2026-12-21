@@ -772,7 +772,8 @@ func _actualiser(m: Dictionary) -> void:
 func _process(delta: float) -> void:
 	if partie == null or partie.monde == null or partie.humain == null:
 		return
-	if _a_rejoindre != "":
+	# par un lien, l'arrivant compose d'abord son personnage : on attend que son écran se soit effacé
+	if _a_rejoindre != "" and partie.get("creation") == null:
 		var c := _a_rejoindre
 		_a_rejoindre = ""
 		rejoindre(c)
