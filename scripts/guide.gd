@@ -264,6 +264,11 @@ func avancement(c: Dictionary) -> Array:
 		var q := int(c["possede"][r])
 		if q > 1:
 			return [mini(Etat.disponible(r), q), q]
+	# un savoir à acheter : les points de savoir réunis sur son prix
+	if c.has("savoir") and Technologies.etat(str(c["savoir"])) == "eclairee" and Technologies.decouverte_faite(str(c["savoir"])):
+		var prix := Technologies.prix(str(c["savoir"]))
+		if prix > 1:
+			return [mini(Technologies.points, prix), prix]
 	if c.has("savoir") and str(c.get("etat", "")) == "maitrisee" and Technologies.etat(str(c["savoir"])) == "en_apprentissage":
 		var t: Dictionary = Donnees.technologies_par_id.get(str(c["savoir"]), {})
 		var e: Dictionary = Technologies.etats.get(str(c["savoir"]), {})
@@ -446,20 +451,19 @@ func _cible_condition(c: Dictionary) -> Dictionary:
 
 func _cible_savoir(id: String) -> Dictionary:
 	var t: Dictionary = Donnees.technologies_par_id.get(id, {})
-	match Technologies.etat(id):
-		"eclairee":
-			var cout: Dictionary = t.get("apprentissage", {}).get("cout", {})
-			for r in cout:
-				if Etat.disponible(str(r)) < int(cout[r]):
-					return _cible_ressource(str(r), 0)
-			return {"ui": "arbre"}
-		"en_apprentissage":
-			for entree in Pistes.pour_savoir(id):
-				if entree.has("objectif"):
-					var c := _cible_evenement(str(entree["objectif"].get("evenement", "")))
-					if not c.is_empty():
-						return c
-	return {}
+	if Technologies.etat(id) != "eclairee":
+		return {}
+	# un passage d'âge : d'abord le matériau à trouver (pierre verte, étain des torrents…)
+	if not Technologies.decouverte_faite(id):
+		var r := str(t.get("a_trouver_ressource", ""))
+		if r != "":
+			return _cible_ressource(r, 0)
+		for entree in Pistes.pour_savoir(id):
+			if entree.has("objectif"):
+				return _cible_evenement(str(entree["objectif"].get("evenement", "")))
+		return {}
+	# assez de points de savoir : l'arbre
+	return {"ui": "arbre"} if Technologies.points >= Technologies.prix(id) else {}
 
 
 ## Ce qui fait survenir un évènement : une recette déjà permise d'abord (l'éclat se taille à la main

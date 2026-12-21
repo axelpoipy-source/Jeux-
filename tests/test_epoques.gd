@@ -56,13 +56,43 @@ func _initialize() -> void:
 	var r: Dictionary = T.peut_apprendre("pont_rondins")
 	verifier(not r["ok"] and r["raison"].begins_with("Il faut d'abord"), "pont juste après le silex : il faut d'abord son parent (%s)" % r["raison"])
 	maitriser("pierre_polie")
-	E.ajouter({"bois": 10})
+	T.points = T.prix("pont_rondins")
 	r = T.peut_apprendre("pont_rondins")
 	verifier(r["ok"], "pierre polie maîtrisée : le pont s'apprend, sans autre quota (%s)" % r["raison"])
 
 	# plus de quota d'époque : les cordes s'apprennent dès le silex, leur parent
 	eclairer("cordes_fibres")
 	verifier(T.peut_apprendre("cordes_fibres")["ok"], "cordes avec le seul silex : leur parent suffit")
+
+	# points de savoir (21/12) : prix croissant avec l'époque, maîtrise immédiate, enfants ouverts
+	verifier(T.prix("taille_silex") <= T.prix("poterie") and T.prix("poterie") <= T.prix("bronze"), "les savoirs coûtent plus cher au fil des époques (%d, %d, %d)" % [T.prix("taille_silex"), T.prix("poterie"), T.prix("bronze")])
+	T.reinitialiser()
+	verifier(T.etat("taille_silex") == "eclairee" and T.etat("cordes_fibres") == "cachee", "au départ, seul le « ? » des racines se montre")
+	T.points = 0
+	verifier(not T.peut_apprendre("taille_silex")["ok"], "sans point, rien ne s'apprend")
+	E.signaler("silex_ramasse")
+	verifier(T.points == 1, "le premier silex ramassé rapporte un point de savoir (%d)" % T.points)
+	E.signaler("silex_ramasse")
+	verifier(T.points == 1, "le deuxième ne rapporte rien : c'est la découverte qui paie")
+	E.signaler("nuit_tombee")
+	verifier(T.points == 1, "la nuit qui tombe ne rapporte rien")
+	verifier(T.commencer("taille_silex") and T.etat("taille_silex") == "maitrisee" and T.points == 0, "le point dépensé, la taille du silex est maîtrisée tout de suite")
+	verifier(T.etat("cordes_fibres") == "eclairee" and T.etat("vannerie") == "cachee", "ses enfants deviennent des « ? », pas leurs petits-enfants")
+	T.points = 99
+	verifier(not T.peut_apprendre("vannerie")["ok"], "même riche en points, on suit le cours de l'arbre")
+	verifier(not T.peut_apprendre("bronze")["ok"], "pas de bronze à la préhistoire, quels que soient les points")
+	var avant: int = T.points
+	E.decouvrir_recette("cordelette_test_inexistante")
+	verifier(T.points == avant + int(D.points_savoir.get("par_recette", 1)), "une recette trouvée rapporte un point")
+	var sauve: Dictionary = T.vers_dict()
+	T.reinitialiser()
+	T.depuis_dict(sauve)
+	verifier(T.points == avant + 1 and T.etat("taille_silex") == "maitrisee", "les points et l'arbre se gardent dans la sauvegarde")
+	# ancienne sauvegarde : un savoir en cours d'apprentissage est rendu en points
+	sauve.erase("_points")
+	sauve["cordes_fibres"]["etat"] = "en_apprentissage"
+	T.depuis_dict(sauve)
+	verifier(T.etat("cordes_fibres") == "eclairee" and T.points == T.prix("cordes_fibres"), "ancienne sauvegarde : l'apprentissage en cours est rendu en points")
 
 	print("RÉUSSI" if echecs == 0 else "ÉCHOUÉ (%d)" % echecs)
 	quit(1 if echecs else 0)

@@ -49,28 +49,35 @@ static func phrase(source: Dictionary) -> String:
 	return " · ".join(morceaux.filter(func(m): return m != ""))
 
 
-## Ce qu'un savoir demande de chercher, dans l'ordre où le joueur en a besoin :
-## entrevu -> les ressources de son coût ; en apprentissage -> ses objectifs (objet à trouver ou
-## recette à faire, avec ses ingrédients) ; maîtrisé -> les recettes qu'il ouvre.
-## Entrée : {"ressource": id, "quantite": n} ou {"objectif": dict, "source": dict} ou {"recette": dict}.
+## Ce qu'un savoir demande de chercher, dans l'ordre où le joueur en a besoin (points de savoir,
+## 21/12) : entrevu dont le matériau n'est pas trouvé (« decouverte_requise ») -> où le trouver ;
+## maîtrisé -> les recettes qu'il ouvre. Un savoir entrevu sans condition s'achète avec des points.
+## Entrée : {"objectif": dict, "source": dict} ou {"recette": dict}.
 static func pour_savoir(id: String) -> Array:
 	var t: Dictionary = Donnees.technologies_par_id.get(id, {})
 	if t.is_empty():
 		return []
 	var etat := Technologies.etat(id)
 	var res := []
-	var app: Dictionary = t.get("apprentissage", {})
-	if etat == Technologies.ECLAIREE:
-		var cout: Dictionary = app.get("cout", {})
-		for r in cout:
-			res.append({"ressource": r, "quantite": int(cout[r])})
-	elif etat == Technologies.EN_APPRENTISSAGE:
-		var e: Dictionary = Technologies.etats.get(id, {})
-		for o in app.get("objectifs", []):
-			if int(e.get("progression", {}).get(o["id"], 0)) >= int(o["quantite"]):
-				continue
-			res.append({"objectif": o, "source": source_evenement(str(o["evenement"])),
-				"fait": int(e.get("progression", {}).get(o["id"], 0))})
+	if etat == Technologies.ECLAIREE and not Technologies.decouverte_faite(id):
+		var d = t.get("eclairee_par", [])
+		var evs: Array = d if d is Array else [d]
+		var choisi := str(evs[0]) if not evs.is_empty() else ""
+		for ev in evs:
+			if not source_evenement(str(ev)).is_empty():
+				choisi = str(ev)
+				break
+		if choisi != "":
+			# l'évènement vient du code (minerai extrait) : la source est celle du matériau
+			var src := source_evenement(choisi)
+			if src.is_empty():
+				for s in sources(str(t.get("a_trouver_ressource", ""))):
+					if not s.has("recette"):
+						src = s
+						break
+			res.append({"objectif": {"id": choisi, "libelle": str(t.get("a_trouver", "")),
+				"evenement": choisi, "quantite": 1}, "source": src, "fait": 0,
+				"ressource_a_trouver": str(t.get("a_trouver_ressource", ""))})
 	elif etat == Technologies.MAITRISEE:
 		for r in recettes_ouvertes(id):
 			res.append({"recette": r})

@@ -48,20 +48,23 @@ func _jouer() -> void:
 	var dedans: Dictionary = p.monde.climat_a(x)
 	verifier(int(dedans.get("froid", 0)) < int(dehors.get("froid", 0)), "la grotte abrite du froid (%s dehors, %s dedans)" % [dehors, dedans])
 	E.temps_jeu = 10.0
-	T.etats["maitrise_feu"]["etat"] = "maitrisee"
 	T.etats["taille_silex"]["etat"] = "maitrisee"
-	T.etats["lit_feuilles"]["etat"] = "maitrisee"   # 3 savoirs sur 5 ouvrent le Paléolithique moyen
+	T.etats["lit_feuilles"]["etat"] = "maitrisee"
+	T.maitriser("maitrise_feu")   # la peinture pariétale suit la maîtrise du feu dans l'arbre
+	p.hud.fermer_panneau()        # sa fiche de savoir s'est ouverte (le jeu était en pause)
 	p.humain.placer(x + 10)
 	p.agir_sur(grotte)
 	for i in 100:
 		await create_timer(0.05).timeout
 		if not p.humain.occupe():
 			break
-	verifier(T.etat("peinture_rupestre") == "eclairee", "explorer la grotte éclaire la peinture pariétale")
+	verifier(T.idee("peinture_rupestre"), "explorer la grotte éclaire la peinture pariétale")
 	E.inventaire.erase("ocre")
 	E.inventaire.erase("bois")
 	E.ajouter({"ocre": 3, "bois": 1})   # comme un ramassage : la recette se découvre
-	verifier(T.commencer("peinture_rupestre"), "apprentissage commencé")
+	T.points = T.prix("peinture_rupestre")
+	verifier(T.commencer("peinture_rupestre"), "peinture pariétale apprise avec des points de savoir")
+	p.hud.fermer_panneau()
 	var r: Dictionary = {}
 	for rr in D.recettes:
 		if rr["id"] == "peindre_paroi":
