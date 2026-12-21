@@ -73,6 +73,7 @@ func _hote() -> void:
 	var id := int(e.joueurs[1]["id"])
 	var h: Node2D = partie.humains[id]
 	verifier(h.distant and h.couleur_joueur != "" and E.membres.size() == 2, "il dirige un nouveau membre, avec sa plume")
+	verifier(E.membre(id)["nom"] == "Nara" and E.membre(id)["apparence"]["cheveux"] == "roux", "il arrive avec le personnage qu'il a composé")
 	partie.hud.montrer_ensemble()
 	verifier(not paused, "à plusieurs, une fenêtre n'arrête plus le temps")
 	partie.hud.fermer_panneau()
@@ -91,7 +92,7 @@ func _hote() -> void:
 	e.en_pause = false
 	verifier(await jusqua(func(): return e.joueurs.size() == 1, 25.0), "l'invité parti est retiré des joueurs")
 	verifier(not h.distant and partie.humains.has(id) and h.couleur_joueur == "", "son personnage redevient un villageois")
-	verifier(e._membre_de("invite-test") == id, "s'il revient, il retrouve son personnage")
+	verifier(e._membre_de("invite-test", {}) == id, "s'il revient, il retrouve son personnage")
 	verifier(await jusqua(func(): return not OS.is_process_running(pid), 20.0), "l'invité a fini")
 	verifier(OS.get_process_exit_code(pid) == 0, "tout est bon du côté de l'invité")
 	e.arreter()
@@ -134,6 +135,14 @@ func _hote_regarde(id: int, h: Node2D) -> void:
 	verifier(E.membre(id).is_empty(), "l'invité peut mourir")
 	verifier(await jusqua(func(): return partie.ensemble.joueurs.size() == 2 and int(partie.ensemble.joueurs[1]["id"]) != id, 5.0), "il reçoit un autre personnage")
 	verifier(partie.monde.places.any(func(o): return is_instance_valid(o) and not o.contenu.is_empty()), "son sac est resté par terre")
+	# une bête qui se chasse à deux : le villageois libre accourt autour de l'invité, pas de l'hôte
+	id = int(partie.ensemble.joueurs[1]["id"])
+	h = partie.humains[id]
+	var v: Node2D = partie.humains[E.ajouter_membre(-1.0)]
+	var bete: Node = partie.monde.placer_objet("buffle", h.position + Vector2(40, 0))
+	partie.au_nom_de(h, func(): partie.ensemble._executer(partie.ensemble._pairs.keys()[0], h, "appeler", [partie.monde.reference(bete)]))
+	verifier(v._renfort > 0.0 and v._appele_par == h, "un villageois accourt à l'appel de l'invité")
+	partie.monde.retirer_objet(bete)
 
 
 ## L'invité agit sur un objet comme le ferait le joueur : il s'en approche et le touche.
@@ -185,8 +194,11 @@ func _invite_agit() -> void:
 				return true
 		return false, 5.0), "il y a du gibier")
 	if bete[0] != null:
-		_agir_sur(bete[0])
-		verifier(await jusqua(func(): return E.quantite_sac("viande_crue") > 0, 10.0), "je chasse")
+		# blessée, elle s'enfuit : je la rattrape et je frappe encore
+		verifier(await jusqua(func():
+			if is_instance_valid(bete[0]) and bete[0].est_interactif() and not partie.humain.occupe() and not partie.humain.evite(bete[0]):
+				_agir_sur(bete[0])
+			return E.quantite_sac("viande_crue") > 0, 20.0), "je chasse")
 	verifier(await jusqua(func(): return partie.monde._tous().any(func(o): return o.get("_reseau_s") != null and o._reseau_s > 0.0), 5.0), "les bêtes d'ici sont celles de l'hôte")
 	# loin de l'hôte : le monde y vit aussi
 	var ici: Vector2 = partie.humain.position
@@ -195,7 +207,7 @@ func _invite_agit() -> void:
 	await create_timer(1.0).timeout
 	var loin := [null]
 	for o in partie.monde._tous():
-		if o.get("def") != null and o.cle != "" and o.def.get("action", "") in ["ramasser", "cueillir"] and o.est_interactif() and o.verifier()["ok"]:
+		if o.get("def") != null and o.cle != "" and o.def.get("action", "") in ["ramasser", "cueillir"] and int(o.def.get("epuisement", {}).get("apres_usages", 0)) == 1 and o.est_interactif() and o.verifier()["ok"]:
 			loin[0] = o
 			break
 	verifier(loin[0] != null, "il y a quelque chose à ramasser au loin")
@@ -203,7 +215,7 @@ func _invite_agit() -> void:
 		var total: int = E.poids_sac() * 100
 		_agir_sur(loin[0])
 		verifier(await jusqua(func(): return int(E.poids_sac() * 100) > total, 8.0), "je ramasse loin de l'hôte")
-		verifier(await jusqua(func(): return not is_instance_valid(loin[0]) or loin[0].epuise or loin[0].usages > 0 or not loin[0].visible, 5.0), "et cela disparaît pour tous")
+		verifier(await jusqua(func(): return not is_instance_valid(loin[0]) or loin[0].epuise or loin[0].usages > 0 or not loin[0].visible, 5.0), "et cela disparaît pour tous (%s)" % (loin[0].def["id"] if is_instance_valid(loin[0]) else ""))
 	partie.humain.position = ici
 	partie._recadrer()
 	# une grotte : j'y entre seul, l'hôte reste dehors
@@ -252,6 +264,7 @@ func _invite_agit() -> void:
 func _invite() -> void:
 	var e: Node = partie.ensemble
 	e.identite = "invite-test"
+	load("res://scripts/apparence.gd").donner(E.membre(partie.humain.membre_id), {"silhouette": "femme", "nom": "Nara", "cheveux": "roux"})
 	partie.sauvegarder()
 	var fichier := FileAccess.get_file_as_string(E.FICHIER_SAUVEGARDE)
 	e.rejoindre("127.0.0.1")

@@ -149,7 +149,8 @@ func verifier(meneur := true) -> Dictionary:
 	var avant := Etat.portee_stock
 	Etat.portee_stock = "" if meneur else "tribu"
 	var v := _verifier(meneur)
-	if v["ok"] and not Etat.peut_porter(_gain_attendu()):
+	# le gibier abattu par le joueur ne se refuse pas : ce qui pèse trop reste sur place en ballot
+	if v["ok"] and not (meneur and def.has("chasse")) and not Etat.peut_porter(_gain_attendu()):
 		v = {"ok": false, "trop_lourd": true, "raison": str(Etat.portage().get("message_plein" if meneur else "message_reserve_pleine", ""))}
 	Etat.portee_stock = avant
 	return v
@@ -345,7 +346,7 @@ func agir(acteur_id: int) -> void:
 		return
 	var avant := Etat.portee_stock
 	Etat.portee_stock = "" if meneur else "tribu"
-	_agir(acteur_id)
+	_agir(acteur_id, meneur)
 	Etat.portee_stock = avant
 
 
@@ -371,7 +372,7 @@ func _reprendre_ballot() -> void:
 		carte.retirer_objet(self)
 
 
-func _agir(acteur_id: int) -> void:
+func _agir(acteur_id: int, meneur: bool) -> void:
 	if epuise:
 		var rs: Dictionary = def.get("epuisement", {}).get("restes", {})
 		Etat.ajouter(rs.get("ressource", {}))
@@ -407,7 +408,10 @@ func _agir(acteur_id: int) -> void:
 		return      # blessée, pas encore abattue
 	Etat.retirer(def.get("cout", {}))
 	var recolte := _recolte()
-	Etat.ajouter(recolte)
+	if meneur and def.has("chasse") and not Etat.peut_porter(recolte):
+		recolte = carte.camp.emporter_ou_laisser(recolte, position)
+	else:
+		Etat.ajouter(recolte)
 	Etat.essayer("fait:" + str(def.get("action", "")))
 	Etat.appliquer_besoins(def.get("effet_besoins", {}), acteur_id)
 	if def.has("prolongation_s"):

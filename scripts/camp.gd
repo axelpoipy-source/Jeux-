@@ -161,13 +161,9 @@ func poser_a_terre(id: String, n: int) -> bool:
 	var c: Dictionary = conf().get("reserve", {})
 	var carte: Node = partie.monde
 	var h: Node2D = partie.humain
-	if h == null or partie.refuse_a_l_invite():
+	if h == null:
 		return false
-	var ballot: Node = null
-	for o in carte.places:
-		if is_instance_valid(o) and o.def["id"] == str(c.get("ballot", "ballot")) and not o.is_queued_for_deletion() \
-				and o.position.distance_to(h.position) <= float(c.get("ballot_proche_px", 30)):
-			ballot = o
+	var ballot := _ballot_pres_de(h.position)
 	var p := Vector2(NAN, NAN)
 	if ballot == null:
 		for d in [Vector2(12, 3), Vector2(-12, 3), Vector2(0, 10), Vector2(0, -8)]:
@@ -184,6 +180,34 @@ func poser_a_terre(id: String, n: int) -> bool:
 		ballot = carte.placer_objet(str(c.get("ballot", "ballot")), p.round())
 	ballot.contenu[id] = int(ballot.contenu.get(id, 0)) + k
 	return true
+
+
+func _ballot_pres_de(p: Vector2) -> Node:
+	var c: Dictionary = conf().get("reserve", {})
+	for o in partie.monde.places:
+		if is_instance_valid(o) and o.def["id"] == str(c.get("ballot", "ballot")) and not o.is_queued_for_deletion() \
+				and o.position.distance_to(p) <= float(c.get("ballot_proche_px", 30)):
+			return o
+	return null
+
+
+## Grosse prise : le sac prend ce qu'il peut, le reste attend en ballot là où la bête est tombée.
+## Renvoie ce qui a été emporté.
+func emporter_ou_laisser(butin: Dictionary, p: Vector2) -> Dictionary:
+	var c: Dictionary = conf().get("reserve", {})
+	var pris := {}
+	var ballot := _ballot_pres_de(p)
+	for id in butin:
+		var k := mini(int(butin[id]), Etat.place_au_sac(id))
+		if k > 0:
+			Etat.ajouter({id: k})
+			pris[id] = k
+		if k < int(butin[id]):
+			if ballot == null:
+				ballot = partie.monde.placer_objet(str(c.get("ballot", "ballot")), p.round())
+			ballot.contenu[id] = int(ballot.contenu.get(id, 0)) + int(butin[id]) - k
+	Etat.dire(str(c.get("message_butin", "")))
+	return pris
 
 
 ## Eau douce à moins de r du feu : recherche en anneaux grossiers (une fois par position du feu).

@@ -63,9 +63,9 @@ func _poids(E: Node, D: Node) -> void:
 	verifier(inconnus.is_empty(), "aucun poids pour une ressource inconnue %s" % str(inconnus))
 	var lourds := []
 	for o in D.objets.values():
-		if o.get("ressource") is Dictionary and E.poids_de(o["ressource"]) > float(D.inventaire["portage"]["base"]):
+		if o.get("ressource") is Dictionary and not o.has("chasse") and E.poids_de(o["ressource"]) > float(D.inventaire["portage"]["base"]):
 			lourds.append(o["id"])
-	verifier(lourds.is_empty(), "un sac vide porte toute récolte %s" % str(lourds))
+	verifier(lourds.is_empty(), "un sac vide porte toute récolte, hors gibier (ballot) %s" % str(lourds))
 	for r in D.recettes:
 		if not r.get("camp", false) and E.poids_de(r.get("cout", {})) > float(D.inventaire["portage"]["base"]):
 			lourds.append(r["id"])
