@@ -375,6 +375,9 @@ func maj() -> void:
 				_vus[s["cle"]] = st.get("id", "")
 				if st.has("message"):
 					Etat.dire(str(st["message"]))
+				# la carte du monde qui se dévoile (autre système, s'il est là) garde le lieu
+				if "atlas" in carte and carte.atlas != null and carte.atlas.has_method("marquer"):
+					carte.atlas.marquer("voisins:" + str(s["cle"]), str(conf().get("icone_carte", "ui/mises_a_jour/village.png")), s["centre"])
 	_maj_routes(hp, t)
 	_budget = 1 << 30
 
