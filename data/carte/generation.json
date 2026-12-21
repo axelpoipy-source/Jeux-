@@ -889,9 +889,9 @@
     },
     "foret": {
       "planches": [
-        "tiles/carte/details/pl_foret.png"
+        "tiles/carte/details/pl_foret.png", "tiles/carte/details/feuilles.png"
       ],
-      "densite": 0.22
+      "densite": 0.34
     },
     "steppe": {
       "planches": [
@@ -1080,7 +1080,7 @@
       {"objet": "galets_3", "nombre": 1, "distance_px": [60, 180]},
       {"objet": "branches_sol", "nombre": 3, "distance_px": [40, 150]},
       {"objet": "souche_amadouvier", "nombre": 1, "distance_px": [60, 170], "ecart_px": 16},
-      {"objet": "feuilles_mortes", "nombre": 2, "distance_px": [40, 150]}
+      {"objet": "feuilles_mortes", "nombre": 4, "distance_px": [40, 150]}
     ]
   },
   "biomes": [
@@ -1246,6 +1246,22 @@
     "ecart_grands": {
       "largeur_min": 60,
       "facteur": 0.55
+    }
+  },
+  "feuilles_au_pied": {
+    "note": "Demande d'Axel (21/12) : « rajoute des feuilles par terre ». Une part (chance) des arbres feuillus ont à leur pied, devant ou sur le côté du tronc (cote_px, devant_px : écarts au tronc), un tas de feuilles de leur propre essence à ramasser ; les résineux et les palmiers n'en font pas. par_espece : espèce de l'arbre -> objet posé. ecart_px : distance libre autour du tas. Tirage à part : le reste du monde de la graine ne change pas.",
+    "chance": 0.65,
+    "cote_px": [10, 28],
+    "devant_px": [2, 16],
+    "ecart_px": 16,
+    "par_espece": {
+      "chene": "feuilles_chene", "chataignier": "feuilles_chene", "noyer": "feuilles_chene", "figuier": "feuilles_chene",
+      "hetre": "feuilles_hetre", "frene": "feuilles_hetre", "aulne_glutineux": "feuilles_hetre", "noisetier": "feuilles_hetre",
+      "bouleau": "feuilles_bouleau", "peuplier": "feuilles_bouleau", "pommier": "feuilles_bouleau",
+      "saule": "feuilles_saule", "saule_tetard": "feuilles_saule",
+      "merisier": "feuilles_merisier", "poirier": "feuilles_merisier", "prunier": "feuilles_merisier", "sorbier": "feuilles_merisier",
+      "acacia": "feuilles_savane", "acacia_epineux": "feuilles_savane", "baobab": "feuilles_savane", "kigelia": "feuilles_savane",
+      "marula": "feuilles_savane", "jujubier": "feuilles_savane", "pistachier": "feuilles_savane"
     }
   },
   "reflets": {
