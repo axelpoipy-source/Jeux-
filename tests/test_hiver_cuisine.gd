@@ -64,6 +64,21 @@ func _process(_delta: float) -> bool:
 	verifier(not E.climat_compose("plaine", feu).has("froid"), "près d'un feu, plus de froid en plaine sous la neige")
 	verifier(not E.climat_compose("collines", feu).has("froid"), "aux collines, sous la neige, le feu suffit aussi")
 
+	# ---- les icônes du haut disent leur effet réel (demande d'Axel, 22/12)
+	var ciel: GDScript = load("res://scripts/effets_ciel.gd")
+	E.biome_ici = "plaine"
+	var dit: String = ciel.saison()
+	verifier(dit.begins_with("Hiver\n") and "cueillir" in dit and "faim" in dit and "marches" in dit, "l'hiver dit ce qu'il fait (%s)" % dit.replace("\n", " / "))
+	dit = ciel.temps(E.meteo("plaine"))
+	verifier(dit.begins_with("Neige\n") and "feux" in dit and not "foudre" in dit, "la neige aussi (%s)" % dit.replace("\n", " / "))
+	verifier(ciel.temps(D.meteo["temps"]["nuageux"]).ends_with(D.effets_du_ciel["rien"]), "les nuages : simple information")
+	verifier(ciel.part_a_cueillir("ete") > ciel.part_a_cueillir("hiver"), "plus à cueillir l'été que l'hiver")
+	var transi: Dictionary = E.membre(h.membre_id)
+	E.climat_membres[int(transi["id"])] = {"froid": 3}
+	verifier("santé" in ciel.ressenti(transi, "froid"), "grand froid : la santé qui baisse est dite")
+	E.climat_membres[int(transi["id"])] = {"froid": 1}
+	verifier(not "santé" in ciel.ressenti(transi, "froid"), "froid léger : seulement la faim")
+
 	# ---- le feu posé sur la carte réchauffe, la neige ralentit
 	var p: Vector2 = h.position
 	var sans_feu: int = int(k.climat_a(p).get("froid", 0))

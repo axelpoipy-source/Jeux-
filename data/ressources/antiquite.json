@@ -7,10 +7,10 @@
       "description": "Lingot de cuivre et d'étain fondus ensemble : un métal dur, qui garde son tranchant et se coule dans un moule.",
       "au_sol": [
         "props/atelier/bronze_0.png",
-        "props/atelier/bronze_1.png",
-        "props/atelier/bronze_pl.png"
+        "props/atelier/bronze_1.png"
       ],
-      "au_sol_petit": "props/atelier/petit/bronze.png"
+      "dessin": "ui/objets/bronze.png",
+      "dessin_sac": "ui/objets/sac/bronze.png"
     },
     "hache_bronze": {
       "nom": "hache de bronze",
@@ -32,7 +32,8 @@
         "props/atelier/hache_bronze_0.png",
         "props/atelier/hache_bronze_1.png"
       ],
-      "au_sol_petit": "props/atelier/petit/hache_bronze.png"
+      "dessin": "ui/objets/hache_bronze.png",
+      "dessin_sac": "ui/objets/sac/hache_bronze.png"
     },
     "pic_bronze": {
       "nom": "pic de bronze",
@@ -48,7 +49,8 @@
         "props/atelier/pic_bronze_0.png",
         "props/atelier/pic_bronze_1.png"
       ],
-      "au_sol_petit": "props/atelier/petit/pic_bronze.png"
+      "dessin": "ui/objets/pic_bronze.png",
+      "dessin_sac": "ui/objets/sac/pic_bronze.png"
     },
     "faucille_bronze": {
       "nom": "faucille de bronze",
@@ -70,7 +72,8 @@
         "props/atelier/faucille_bronze_0.png",
         "props/atelier/faucille_bronze_1.png"
       ],
-      "au_sol_petit": "props/atelier/petit/faucille_bronze.png"
+      "dessin": "ui/objets/faucille_bronze.png",
+      "dessin_sac": "ui/objets/sac/faucille_bronze.png"
     },
     "roue": {
       "nom": "roue",
@@ -80,7 +83,8 @@
         "props/atelier/roue_0.png",
         "props/atelier/roue_1.png"
       ],
-      "au_sol_petit": "props/atelier/petit/roue.png"
+      "dessin": "ui/objets/roue.png",
+      "dessin_sac": "ui/objets/sac/roue.png"
     },
     "tablette_argile": {
       "nom": "tablette d'argile",
@@ -90,7 +94,8 @@
         "props/atelier/tablette_argile_0.png",
         "props/atelier/tablette_argile_1.png"
       ],
-      "au_sol_petit": "props/atelier/petit/tablette_argile.png"
+      "dessin": "ui/objets/tablette_argile.png",
+      "dessin_sac": "ui/objets/sac/tablette_argile.png"
     },
     "hematite": {
       "nom": "hématite",
@@ -100,7 +105,8 @@
         "props/atelier/hematite_0.png",
         "props/atelier/hematite_1.png"
       ],
-      "au_sol_petit": "props/atelier/petit/hematite.png"
+      "dessin": "ui/objets/hematite.png",
+      "dessin_sac": "ui/objets/sac/hematite.png"
     },
     "fer": {
       "nom": "fer",
@@ -110,7 +116,8 @@
         "props/atelier/fer_0.png",
         "props/atelier/fer_1.png"
       ],
-      "au_sol_petit": "props/atelier/petit/fer.png"
+      "dessin": "ui/objets/fer.png",
+      "dessin_sac": "ui/objets/sac/fer.png"
     },
     "hache_fer": {
       "nom": "hache de fer",
@@ -132,7 +139,8 @@
         "props/atelier/hache_fer_0.png",
         "props/atelier/hache_fer_1.png"
       ],
-      "au_sol_petit": "props/atelier/petit/hache_fer.png"
+      "dessin": "ui/objets/hache_fer.png",
+      "dessin_sac": "ui/objets/sac/hache_fer.png"
     },
     "pic_fer": {
       "nom": "pic de fer",
@@ -148,7 +156,8 @@
         "props/atelier/pic_fer_0.png",
         "props/atelier/pic_fer_1.png"
       ],
-      "au_sol_petit": "props/atelier/petit/pic_fer.png"
+      "dessin": "ui/objets/pic_fer.png",
+      "dessin_sac": "ui/objets/sac/pic_fer.png"
     },
     "voile": {
       "nom": "voile",
@@ -158,7 +167,8 @@
         "props/atelier/voile_0.png",
         "props/atelier/voile_1.png"
       ],
-      "au_sol_petit": "props/atelier/petit/voile.png"
+      "dessin": "ui/objets/voile.png",
+      "dessin_sac": "ui/objets/sac/voile.png"
     },
     "perles_verre": {
       "nom": "perles de verre",
@@ -168,7 +178,8 @@
         "props/atelier/perles_verre_0.png",
         "props/atelier/perles_verre_1.png"
       ],
-      "au_sol_petit": "props/atelier/petit/perles_verre.png"
+      "dessin": "ui/objets/perles_verre.png",
+      "dessin_sac": "ui/objets/sac/perles_verre.png"
     },
     "pepite_or": {
       "nom": "pépite d'or",
@@ -178,7 +189,8 @@
         "props/atelier/pepite_or_0.png",
         "props/atelier/pepite_or_1.png"
       ],
-      "au_sol_petit": "props/atelier/petit/pepite_or.png"
+      "dessin": "ui/objets/pepite_or.png",
+      "dessin_sac": "ui/objets/sac/pepite_or.png"
     },
     "bijou_or": {
       "nom": "torque d'or",
@@ -188,7 +200,8 @@
         "props/atelier/bijou_or_0.png",
         "props/atelier/bijou_or_1.png"
       ],
-      "au_sol_petit": "props/atelier/petit/bijou_or.png"
+      "dessin": "ui/objets/bijou_or.png",
+      "dessin_sac": "ui/objets/sac/bijou_or.png"
     },
     "pieces": {
       "nom": "pièces",
@@ -198,7 +211,8 @@
         "props/atelier/pieces_0.png",
         "props/atelier/pieces_1.png"
       ],
-      "au_sol_petit": "props/atelier/petit/pieces.png"
+      "dessin": "ui/objets/pieces.png",
+      "dessin_sac": "ui/objets/sac/pieces.png"
     },
     "galene": {
       "nom": "galène",
@@ -208,7 +222,8 @@
         "props/atelier/galene_0.png",
         "props/atelier/galene_1.png"
       ],
-      "au_sol_petit": "props/atelier/petit/galene.png"
+      "dessin": "ui/objets/galene.png",
+      "dessin_sac": "ui/objets/sac/galene.png"
     },
     "argent": {
       "nom": "argent",
@@ -218,7 +233,8 @@
         "props/atelier/argent_0.png",
         "props/atelier/argent_1.png"
       ],
-      "au_sol_petit": "props/atelier/petit/argent.png"
+      "dessin": "ui/objets/argent.png",
+      "dessin_sac": "ui/objets/sac/argent.png"
     },
     "ostracon": {
       "nom": "ostracon",
@@ -228,7 +244,8 @@
         "props/atelier/ostracon_0.png",
         "props/atelier/ostracon_1.png"
       ],
-      "au_sol_petit": "props/atelier/petit/ostracon.png"
+      "dessin": "ui/objets/ostracon.png",
+      "dessin_sac": "ui/objets/sac/ostracon.png"
     },
     "plan_geometre": {
       "nom": "plan de géomètre",
@@ -238,7 +255,8 @@
         "props/atelier/plan_geometre_0.png",
         "props/atelier/plan_geometre_1.png"
       ],
-      "au_sol_petit": "props/atelier/petit/plan_geometre.png"
+      "dessin": "ui/objets/plan_geometre.png",
+      "dessin_sac": "ui/objets/sac/plan_geometre.png"
     },
     "chaux": {
       "nom": "chaux",
@@ -248,7 +266,8 @@
         "props/atelier/chaux_0.png",
         "props/atelier/chaux_1.png"
       ],
-      "au_sol_petit": "props/atelier/petit/chaux.png"
+      "dessin": "ui/objets/chaux.png",
+      "dessin_sac": "ui/objets/sac/chaux.png"
     },
     "mortier": {
       "nom": "mortier",
@@ -258,7 +277,8 @@
         "props/atelier/mortier_0.png",
         "props/atelier/mortier_1.png"
       ],
-      "au_sol_petit": "props/atelier/petit/mortier.png"
+      "dessin": "ui/objets/mortier.png",
+      "dessin_sac": "ui/objets/sac/mortier.png"
     },
     "tisane": {
       "nom": "tisane de plantes",
@@ -272,7 +292,8 @@
         "props/atelier/tisane_0.png",
         "props/atelier/tisane_1.png"
       ],
-      "au_sol_petit": "props/atelier/petit/tisane.png"
+      "dessin": "ui/objets/tisane.png",
+      "dessin_sac": "ui/objets/sac/tisane.png"
     },
     "soc": {
       "nom": "soc de charrue",
@@ -282,7 +303,8 @@
         "props/atelier/soc_0.png",
         "props/atelier/soc_1.png"
       ],
-      "au_sol_petit": "props/atelier/petit/soc.png"
+      "dessin": "ui/objets/soc.png",
+      "dessin_sac": "ui/objets/sac/soc.png"
     },
     "collier_epaule": {
       "nom": "collier d'épaule",
@@ -292,7 +314,8 @@
         "props/atelier/collier_epaule_0.png",
         "props/atelier/collier_epaule_1.png"
       ],
-      "au_sol_petit": "props/atelier/petit/collier_epaule.png"
+      "dessin": "ui/objets/collier_epaule.png",
+      "dessin_sac": "ui/objets/sac/collier_epaule.png"
     },
     "papier": {
       "nom": "papier",
@@ -302,7 +325,8 @@
         "props/atelier/papier_0.png",
         "props/atelier/papier_1.png"
       ],
-      "au_sol_petit": "props/atelier/petit/papier.png"
+      "dessin": "ui/objets/papier.png",
+      "dessin_sac": "ui/objets/sac/papier.png"
     },
     "aiguille_aimantee": {
       "nom": "boussole",
@@ -312,7 +336,8 @@
         "props/atelier/aiguille_aimantee_0.png",
         "props/atelier/aiguille_aimantee_1.png"
       ],
-      "au_sol_petit": "props/atelier/petit/aiguille_aimantee.png"
+      "dessin": "ui/objets/aiguille_aimantee.png",
+      "dessin_sac": "ui/objets/sac/aiguille_aimantee.png"
     },
     "lunettes": {
       "nom": "lunettes",
@@ -322,7 +347,8 @@
         "props/atelier/lunettes_0.png",
         "props/atelier/lunettes_1.png"
       ],
-      "au_sol_petit": "props/atelier/petit/lunettes.png"
+      "dessin": "ui/objets/lunettes.png",
+      "dessin_sac": "ui/objets/sac/lunettes.png"
     },
     "livre": {
       "nom": "livre imprimé",
@@ -332,7 +358,8 @@
         "props/atelier/livre_0.png",
         "props/atelier/livre_1.png"
       ],
-      "au_sol_petit": "props/atelier/petit/livre.png"
+      "dessin": "ui/objets/livre.png",
+      "dessin_sac": "ui/objets/sac/livre.png"
     }
   }
 }
