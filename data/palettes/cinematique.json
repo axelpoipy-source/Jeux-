@@ -1,0 +1,16 @@
+{
+  "note": "Teintes propres aux visions de la cinématique d'ouverture (outils/assets_cinematique.py), en plus de la palette de la préhistoire : pierre dorée et brique des cités, suies de l'industrie, lumières électriques de la ville, verre et brumes du futur. Réservées aux images listées dans « assets ». Aucune n'est un orange de feu.",
+  "couleurs": {
+    "blanc_chaud": "fbf3dc",
+    "or_1": "6b5238", "or_2": "a07f52", "or_3": "cfab74", "or_4": "ecd5a0",
+    "brique_1": "3f2228", "brique_2": "6d3434", "brique_3": "94503f",
+    "suie_1": "241f27", "suie_2": "372d35", "suie_3": "574750",
+    "ampoule_1": "d9b36a", "ampoule_2": "f6e3a4",
+    "neon_1": "2b3358", "neon_2": "4a5a8c", "neon_3": "9fd0e0",
+    "futur_1": "26335a", "futur_2": "5b6fa8", "futur_3": "86b9cf", "futur_4": "cdeef0"
+  },
+  "assets": [
+    "cinematique/aube.png", "cinematique/cite.png", "cinematique/usines.png", "cinematique/train.png", "cinematique/ville.png",
+    "cinematique/envol.png", "cinematique/fusee.png", "cinematique/colonie.png"
+  ]
+}

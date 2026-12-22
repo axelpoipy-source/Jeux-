@@ -1,5 +1,5 @@
 extends SceneTree
-## Captures de l'écran de création et du chargement d'une nouvelle partie, pour la validation visuelle.
+## Captures de l'écran de création et de la cinématique d'une nouvelle partie, pour la validation visuelle.
 ## Usage (avec un affichage, ex. xvfb-run) :
 ##   godot --path . -s tests/capture_creation.gd -- dossier_sortie [largeur] [hauteur]
 
@@ -47,10 +47,10 @@ func _jouer() -> void:
 	await _attendre(3)
 	await _photo("4_profil")
 	c.commencer()
-	for t in [0.08, 0.3, 0.5, 0.58, 0.72, 0.95]:
-		while c._recit.part < t:
-			await process_frame
-		await _photo("5_recit_%02d" % roundi(t * 100))
+	while not c._recit._passer.visible:
+		await process_frame
+	await _photo("5_cinematique")
+	c._recit.passer()
 	while _p.creation != null:
 		await process_frame
 	await _attendre(60)

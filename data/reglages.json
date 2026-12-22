@@ -2,6 +2,13 @@
   "note": "Panneau « Réglages et options » (icône roue de pierre, en haut à droite). « volumes » : un curseur par ligne, icône sous assets/, bus audio de Godot qu'il règle (s'il n'existe pas encore, la valeur est gardée et appliquée dès qu'il existe : Etat.appliquer_volumes()). Le fil des sons ajoute ici ses curseurs. Valeurs du joueur : user://reglages.json.",
   "volumes": [
     {
+      "id": "voix",
+      "nom": "Voix du conteur",
+      "icone": "ui/reglages/voix.png",
+      "bus": "Voix",
+      "defaut": 0.9
+    },
+    {
       "id": "musique",
       "nom": "Musique",
       "icone": "ui/reglages/musique.png",

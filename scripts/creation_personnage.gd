@@ -1,13 +1,12 @@
 extends CanvasLayer
 ## Début d'une nouvelle partie (demande d'Axel, 21/12) : le joueur compose son personnage (silhouette,
-## peau, cheveux, vêtement, nom), puis le chargement raconte le but du jeu en images pendant que le
-## monde se construit (recit_depart.gd). Tout le contenu est dans data/apparence.json ; le monde n'est construit
-## qu'une fois le personnage choisi (partie_carte.gd, _construire_et_lancer).
+## peau, cheveux, vêtement, nom), puis la cinématique d'ouverture se joue pendant que le monde se construit
+## (cinematique.gd). Tout le contenu est dans data/apparence.json ; le monde n'est construit qu'une fois le personnage choisi (partie_carte.gd, _construire_et_lancer).
 
 signal choisi(personne: Dictionary)
 signal annule
 
-const ScriptRecit := preload("res://scripts/recit_depart.gd")
+const ScriptCinematique := preload("res://scripts/cinematique.gd")
 const VUES := [["face", false], ["", false], ["dos", false], ["", true]]
 const GRAND := 3.0              # agrandissement du personnage à composer
 
@@ -54,7 +53,7 @@ func _ready() -> void:
 	add_child(_racine)
 	_decor = Control.new()
 	_decor.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_decor.draw.connect(func(): ScriptRecit.dessiner_plaine(_decor))
+	_decor.draw.connect(func(): _dessiner_plaine())
 	_racine.add_child(_decor)
 	_scene = Node2D.new()
 	_scene.draw.connect(_dessiner_ombre)
@@ -89,6 +88,15 @@ func _placer() -> void:
 		_tourner.position = (_scene.position + Vector2(-_tourner.size.x / 2, 8)).round()
 		if _croix:
 			_croix.position = (_panneau.position + Vector2(_panneau.size.x - 21, -5)).max(Vector2(2, 2))
+
+
+## La plaine à l'aube, derrière le personnage.
+func _dessiner_plaine() -> void:
+	_decor.draw_rect(Rect2(Vector2.ZERO, _decor.size), Donnees.couleur("ciel_1"))
+	for suite in [["backgrounds/ciel_aube.png"], ["backgrounds/loin_pl_plaine_a.png", "backgrounds/loin_pl_plaine_b.png"]]:
+		var t := Donnees.texture(suite[0]).get_size()
+		for k in ceili(_decor.size.x / t.x):
+			_decor.draw_texture(Donnees.texture(suite[k % suite.size()]), Vector2(k * t.x, _decor.size.y - t.y))
 
 
 ## Hauteur où l'on marche : l'herbe du premier plan.
@@ -368,7 +376,7 @@ func _montrer_chargement() -> void:
 			n.queue_free()
 	_panneau = null
 	_croix = null
-	_recit = ScriptRecit.new()
+	_recit = ScriptCinematique.new()
 	_recit.hud = hud
 	_recit.personne = personne
 	_racine.add_child(_recit)
