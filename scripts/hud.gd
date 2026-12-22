@@ -3568,17 +3568,18 @@ func _basculer_plein_ecran() -> void:
 	DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED if plein else DisplayServer.WINDOW_MODE_FULLSCREEN)
 
 
-func afficher_defaite(cause: String) -> void:
-	_ouvrir("defaite", cause)
+## fin : « est mort de soif », « a été tué par un ours »… (Etat._mourir)
+func afficher_defaite(fin: String) -> void:
+	_ouvrir("defaite", fin)
 
 
-func _remplir_defaite(boite: Control, cause) -> void:
+func _remplir_defaite(boite: Control, fin) -> void:
 	_titre(boite, "La lignée s'éteint")
 	var maitrisees := 0
 	for t in Donnees.technologies:
 		if Technologies.etat(t["id"]) == "maitrisee":
 			maitrisees += 1
-	_ligne(boite, "Le dernier membre de la tribu est mort de manque de %s." % cause, "ciel_3", 220)
+	_ligne(boite, "Le dernier membre de la tribu %s." % fin, "ciel_3", 220)
 	_ligne(boite, "Survie : %d min %02d s · Savoirs maîtrisés : %d" % [int(Etat.temps_jeu) / 60, int(Etat.temps_jeu) % 60, maitrisees], "ciel_4", 220)
 	_bouton(boite, "Nouvelle tentative", func(): fermer_panneau(); partie.nouvelle_tentative(false))
 	_bouton(boite, "Rejouer le même monde", func(): fermer_panneau(); partie.nouvelle_tentative(true))

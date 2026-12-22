@@ -155,7 +155,7 @@ func _t() -> float:
 func _remettre_mesures() -> void:
 	M = {
 		"graine": E.graine, "savoirs": {}, "recettes": {}, "essais": 0, "essais_presque": 0,
-		"morts": [], "arrivees": [], "naissances": 0, "activites": {}, "manques": {},
+		"morts": [], "arrivees": [], "naissances": 0, "activites": {}, "manques": {}, "suivi_repere": {},
 		"recolte": {}, "consomme": {}, "stock_max": {}, "besoins_min": {}, "alertes": {},
 		"releves": [], "bilans": [], "blocages": {}, "evenements": {}, "fin": {},
 		"points": {}, "points_t": [], "feu_tribu_t": -1.0, "tribu_t": -1.0, "batiments": {}, "attaques": 0, "blessures": 0,
@@ -386,6 +386,10 @@ func _suivante() -> bool:
 	cible = null
 	noire.clear()
 	_explores.clear()
+	_route = []
+	_route_vers = Vector2.INF
+	_barrees.clear()
+	_expedition_jusqua = -1.0
 	_vus.clear()
 	_faites.clear()
 	_proche.clear()
@@ -475,6 +479,8 @@ func _decider(h: Node) -> void:
 			if E.recette_connue(r["id"]) and _faire_recette(r, 0):
 				_activite = "feu_tribu"
 				return
+	if t < _expedition_jusqua and (not E.gestion_tribu or E.reserve_nourriture() >= E.besoin_nourriture_jour()) and _trouver_materiaux():
+		return
 	if _habiller_tribu():
 		return
 	# des membres dorment dehors : le jeu le signale chaque aube, un joueur bâtit d'abord
@@ -901,6 +907,10 @@ func _obtenir(res: String, q: int, prof: int) -> bool:
 	_visite[res] = true
 	var h: Node = p.humain
 	var o := _source(res)
+	# un filon marqué, même aperçu au loin : par le chemin, pas tout droit dans les rochers
+	if prof == 0 and (o == null or o.position.distance_to(h.position) > 120.0) and _suivre_repere(res):
+		_expedition_jusqua = t + 120.0
+		return true
 	var pres: bool = o != null and o.position.distance_to(h.position) < 300.0
 	if pres:
 		M["activites"]["recolte:" + res] = float(M["activites"].get("recolte:" + res, 0.0))
@@ -928,6 +938,107 @@ func _obtenir(res: String, q: int, prof: int) -> bool:
 	if prof == 0:
 		return _explorer(h)
 	return false
+
+
+## Le filon marqué sur la carte du monde (scripts/reperes.gd) : la flèche du guide y mène, un joueur la
+## suit en contournant l'eau à vue. Le chemin est cherché sur le terrain du générateur, puis suivi par
+## étapes ; il est refait si les vivres ou le camp en ont écarté le joueur.
+func _suivre_repere(res: String) -> bool:
+	var h: Node = p.humain
+	var but = p.monde.reperes.position_de(res, h.position) if p.monde.get("reperes") != null else null
+	if but == null:
+		return false
+	# d'abord l'outil qu'il faudra sur place (la batée pour l'étain), comme un joueur qui a lu la piste
+	var outil := _outil_du_filon(res)
+	if outil != "" and _obtenir(outil, 1, 1):
+		return true
+	M["suivi_repere"][res] = float(M["suivi_repere"].get(res, 0.0)) + PAS_DECISION
+	if h.position.distance_to(but) < 60.0:
+		return false                 # sur place et rien à prendre : on fouille autour
+	if _explore_reste > 0.0 and not is_nan(h.cible.x):
+		_explore_reste -= PAS_DECISION
+		return true
+	# arrêté par un rocher ou un fourré : les cases juste devant sont barrées, on cherche un autre chemin
+	if not _route.is_empty() and _route_vers == but and h.position.distance_to(_route_pos) < 6.0:
+		var devant: Vector2 = h.position + (_route[0] - h.position).limit_length(PAS_ROUTE)
+		_barrees[Vector2i((devant / PAS_ROUTE).round())] = true
+		_barrees[Vector2i((_route[0] / PAS_ROUTE).round())] = true
+		_route = []
+	_route_pos = h.position
+	if _route_vers != but or _route.is_empty() or h.position.distance_to(_route[0]) > 260.0:
+		_route = _chemin(h.position, but)
+		_route_vers = but
+		if _route.is_empty():
+			return false
+	while _route.size() > 1 and h.position.distance_to(_route[0]) < 40.0:
+		_route.pop_front()
+	h.aller_vers(_route[0])
+	_explore_reste = 3.0
+	return true
+
+
+## Premier outil qui sert au filon marqué, s'il n'y en a encore aucun dans le sac ; "" sinon.
+func _outil_du_filon(res: String) -> String:
+	for g in p.monde.reperes.groupes():
+		if str(g["repere"]["ressource"]) != res:
+			continue
+		var outils: Array = Mn.outils_de(D.objets.get(str(g["objets"][0]), {}))
+		for ou in outils:
+			if E.quantite(str(ou["ressource"])) > 0:
+				return ""
+		return str(outils[0]["ressource"]) if not outils.is_empty() else ""
+	return ""
+
+
+const PAS_ROUTE := 32.0
+var _expedition_jusqua := -1.0      # en route vers un filon : on ne fait pas demi-tour pour bâtir
+var _route: Array = []             # étapes vers le repère suivi
+var _route_vers := Vector2.INF
+var _route_pos := Vector2.INF
+var _barrees := {}                 # cases où le personnage s'est cogné
+
+
+## Chemin à pied sec de a à b (A* sur une grille de 32 u), une étape sur trois ; [] s'il n'y en a pas.
+func _chemin(a: Vector2, b: Vector2) -> Array:
+	var gen: Object = p.monde.gen
+	var dep := Vector2i((a / PAS_ROUTE).round())
+	var but := Vector2i((b / PAS_ROUTE).round())
+	var cout := {dep: 0}
+	var de := {}
+	var paquets := {0: [dep]}         # file de priorité par paquets : estimation entière -> cases
+	var cle := 0
+	var reste := 80000
+	while not paquets.is_empty() and reste > 0:
+		while not paquets.has(cle):
+			cle += 1
+		var c: Vector2i = paquets[cle].pop_back()
+		if paquets[cle].is_empty():
+			paquets.erase(cle)
+		reste -= 1
+		if absi(c.x - but.x) + absi(c.y - but.y) <= 1:
+			var res: Array = [b]
+			var k := 0
+			while de.has(c):
+				if k % 3 == 2:
+					res.push_front(Vector2(c) * PAS_ROUTE)
+				c = de[c]
+				k += 1
+			return res
+		for v in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
+			var q: Vector2i = c + v
+			if cout.has(q) or _barrees.has(q):
+				continue
+			var s: Vector2 = Vector2(q) * PAS_ROUTE / float(gen.case_u)
+			if gen.sommet_brut(roundi(s.x), roundi(s.y))[2] in ["mer", "douce", "fleuve"]:
+				continue
+			cout[q] = int(cout[c]) + 1
+			de[q] = c
+			var note: int = int(cout[q]) + absi(q.x - but.x) + absi(q.y - but.y) - absi(dep.x - but.x) - absi(dep.y - but.y)
+			if not paquets.has(note):
+				paquets[note] = []
+			paquets[note].append(q)
+			cle = mini(cle, note)
+	return []
 
 
 func _donne(o: Node, res: String) -> bool:
