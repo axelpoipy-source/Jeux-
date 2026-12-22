@@ -915,6 +915,8 @@ func verifier_recette(r: Dictionary) -> Dictionary:
 	if r.has("remplace") and monde.objet_place_proche(r["remplace"], p, float(r.get("portee_px", 60))) == null:
 		return {"ok": false, "raison": "Il faut être près d'un " + Donnees.objets[r["remplace"]].get("nom", r["remplace"])}
 	if r.has("pres_de") and monde.objet_id_proche(r["pres_de"], p, float(r.get("portee_px", 40))) == null:
+		if monde.objet_id_proche(r["pres_de"], p, float(r.get("portee_px", 40)), true) != null:
+			return {"ok": false, "raison": "Il faut d'abord rallumer le feu."}
 		return {"ok": false, "raison": "Il faut être près d'un " + Donnees.objets[r["pres_de"]].get("nom", r["pres_de"])}
 	if r.has("place_objet") and not r.has("remplace") and _point_de_pose(r) == Vector2.INF:
 		return {"ok": false, "raison": "Il faut un coin de terre sèche pour le poser."}
