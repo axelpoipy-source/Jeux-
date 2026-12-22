@@ -76,6 +76,36 @@
     },
     "jours_pleins": 3
   },
+  "effets_du_ciel": {
+    "note": "Ce que disent la saison, le temps et le flocon (ou le soleil) du haut de l'écran quand on les survole ou les touche (demande d'Axel, 22/12). Les phrases sont ici, mais leur choix se déduit des vrais réglages (scripts/effets_ciel.gd) : part des plantes « saisons_recolte », climat, vitesse, usure_feu, foudre, dégâts du froid. cueillette : de la plus petite part à la plus grande, la première dont « jusqua » n'est pas dépassé. ajoute : le climat change sans que tu le sentes ici ; subit : il pèse sur toi ; tribu : la même chose une fois la tribu installée ; ressenti : sous l'icône du froid ou de la chaleur.",
+    "cueillette": [
+      {"jusqua": 0.2, "texte": "Presque rien à cueillir"},
+      {"jusqua": 0.4, "texte": "Peu de choses à cueillir"},
+      {"jusqua": 1.0, "texte": "Beaucoup à cueillir"}
+    ],
+    "climat": {
+      "froid": {
+        "ajoute": "Il fait plus frais",
+        "subit": "Le froid donne faim plus vite",
+        "tribu": "Le froid affaiblit la tribu",
+        "ressenti": "Tu as froid",
+        "degats": "Tu gèles : ta santé baisse",
+        "remede": "Un feu ou un vêtement chaud protège"
+      },
+      "chaleur": {
+        "ajoute": "Il fait plus chaud",
+        "subit": "La chaleur donne soif plus vite",
+        "tribu": "La chaleur affaiblit la tribu",
+        "ressenti": "Tu as chaud",
+        "remede": "Bois souvent, habille-toi léger"
+      }
+    },
+    "rechauffe": ["Bien au chaud", "Le feu te protège du froid et te soigne"],
+    "vitesse": "Tu marches moins vite",
+    "usure_feu": "Les feux brûlent leur bois plus vite",
+    "foudre": "La foudre peut embraser un arbre",
+    "rien": "Ne change rien pour toi"
+  },
   "climat": {
     "_doc": "Exposition = niveau du biome (chaleur ou froid) moins la protection du vêtement porté. Chaque niveau non couvert accélère la baisse d'un besoin. degats : au-delà d'un niveau d'exposition (des_niveau), le besoin visé (la santé) baisse de par_s_par_niveau par seconde et par niveau atteint : un grand froid sans protection finit par tuer. rappel_s : délai avant de redire le même message (passer d'une ombre à l'autre ne le répète pas ; les dégâts, eux, se disent à chaque fois).",
     "chaleur": {

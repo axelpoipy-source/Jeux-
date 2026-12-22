@@ -46,6 +46,7 @@ var ramassage_continu: Dictionary = {}  # action maintenue : enchaîner les gest
 var noms_commandes: Dictionary = {}
 const FICHIER_CONTROLES := "user://controles.json"
 var climat: Dictionary = {}
+var effets_du_ciel: Dictionary = {}    # ce que disent saison, temps et ressenti au survol (data/besoins.json)
 var ambiance: Dictionary = {}
 var tutoriel: Dictionary = {}       # data/tutoriel.json : guide du début de partie (scripts/guide.gd)
 var astuces: Dictionary = {}        # data/astuces.json : rubriques et astuces à découvrir
@@ -146,6 +147,7 @@ func charger() -> void:
 	var b := _lire(RACINE + "besoins.json")
 	besoins = b.get("besoins", [])
 	climat = b.get("climat", {})
+	effets_du_ciel = b.get("effets_du_ciel", {})
 	affichage_tribu = b.get("affichage_tribu", {})
 	population = _lire(RACINE + "population.json")
 	apparence = _lire(RACINE + "apparence.json")

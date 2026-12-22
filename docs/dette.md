@@ -299,3 +299,6 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 - Pierre verte (`outils/pixellab/roches_pl.py malachite`) : les croûtes vertes sont peintes par script sur les roches PixelLab, pas redessinées une à une.
 - Pièces de l'atelier (`outils/pixellab/atelier_detoure.py`) : détourées par script de leur bout de cuir. Le biface reprend le dessin du racloir, le racloir et le percuteur viennent de l'éclat et de la pierre tournés et reteintés : trois vrais dessins restent à faire.
 - Le poids porté passe toujours de 40 à 30 quand la tribu se fixe (les compagnons ne suivent plus) : le surplus va à la réserve, un message le dit, rien ne le montre d'avance.
+
+## Petites phrases au lieu de signes (22/12)
+- « Rapproche-toi » et « Ton sac est plein » s'écrivent sur la carte (`hud.phrase_au_point`, `hud.phrase_au_dessus`). Les autres refus (outil manquant, « Rien à portée »…) passent encore par `Etat.dire`, qu'aucun écran n'affiche plus : le joueur ne voit que le bouton qui tremble.

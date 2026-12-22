@@ -167,8 +167,17 @@ func _ready() -> void:
 	var mot := Label.new()
 	mot.add_theme_font_size_override("font_size", 7)
 	mot.add_theme_color_override("font_color", Donnees.couleur("ciel_4"))
+	mot.add_theme_constant_override("line_spacing", -2)      # plusieurs lignes serrées (saison, temps)
 	mot.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_etiquette.add_child(mot)
+
+	# petite phrase posée sur la carte : « Rapproche-toi », « Ton sac est plein »…
+	_phrase = Label.new()
+	_phrase.add_theme_color_override("font_color", Donnees.couleur("ciel_4"))
+	_phrase.add_theme_color_override("font_outline_color", Donnees.couleur("nuit_1"))
+	_phrase.add_theme_constant_override("outline_size", 3)
+	_phrase.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_phrase.visible = false
 
 	# pose d'un bâtiment : deux gros boutons en bas, au centre
 	_placement = HBoxContainer.new()
@@ -271,6 +280,7 @@ func _ready() -> void:
 	guide = Guide.new()
 	guide.hud = self
 	_racine.add_child(guide)
+	_racine.add_child(_phrase)
 	_racine.add_child(_etiquette)     # par-dessus tout
 
 
@@ -778,14 +788,19 @@ func _dessiner_besoins() -> void:
 	# ressenti du climat : un soleil ou un flocon à côté des réservoirs
 	if not m.is_empty():
 		var ressenti := ""
+		var effet := ""
 		if Etat.exposition(m, "chaleur") > 0:
 			ressenti = "ui/ressenti_chaleur.png"
+			effet = EffetsCiel.ressenti(m, "chaleur")
 		elif Etat.exposition(m, "froid") > 0:
 			ressenti = "ui/ressenti_froid.png"
+			effet = EffetsCiel.ressenti(m, "froid")
 		elif Etat.rechauffe_membres.has(int(m["id"])):
 			ressenti = "ui/ressenti_rechauffe.png"     # au chaud près d'un feu, par temps froid
+			effet = EffetsCiel.rechauffe()
 		if ressenti != "":
 			_icone(ressenti, Vector2(x + 2, 1), not ressenti.ends_with("rechauffe.png"))
+			_zones_jauges.append([Rect2(x + 1, 0, 12, 16), effet])
 			x += 12
 	_dessiner_ciel(Vector2(x + 2, 1))
 
@@ -868,17 +883,18 @@ func _zone_contenu(base: String, plein: Texture2D) -> Vector2:
 
 
 ## Saison et temps qu'il fait, en pictogrammes côte à côte (data/saisons.json et
-## data/meteo.json, champ « icone » ; rien par temps clair).
+## data/meteo.json, champ « icone » ; rien par temps clair). Survolés ou touchés, ils disent leur
+## effet réel (scripts/effets_ciel.gd).
 func _dessiner_ciel(pos: Vector2) -> void:
 	var s: String = Etat.saison().get("icone", "")
 	if s != "":
 		_icone(s, pos)
-		_zones_jauges.append([Rect2(pos.x, 0, 11, 16), str(Etat.saison().get("nom", ""))])
+		_zones_jauges.append([Rect2(pos.x, 0, 11, 16), EffetsCiel.saison()])
 		pos.x += 11
 	var m := Etat.meteo()
 	if m.get("icone", "") != "" and float(m.get("force", 0.0)) >= 0.5:
 		_icone(m["icone"], pos)
-		_zones_jauges.append([Rect2(pos.x, 0, 11, 16), str(m.get("nom", ""))])
+		_zones_jauges.append([Rect2(pos.x, 0, 11, 16), EffetsCiel.temps(m)])
 
 
 ## Une fois la tribu installée au feu : le foyer (état de la tribu), le panier (réserves de
@@ -1029,7 +1045,7 @@ func _agir() -> void:
 	if not v.get("ok", true) and not v.get("manque_chasseurs", false):
 		secouer(_bouton_agir)      # la raison part dans la bulle d'aide, qui s'anime
 		if v.get("trop_lourd", false):
-			_sur_sac_plein()       # le sac tremble et un sac barré s'élève au-dessus du personnage
+			_sur_sac_plein()       # le sac tremble et une petite phrase le dit
 		Etat.dire(str(v.get("raison", "")))
 		return
 	rebondir(_bouton_agir)
@@ -1097,17 +1113,68 @@ func montrer_la_carte(chemin: String) -> void:
 		icone_au_dessus(partie.humain, chemin)
 
 
-## La même, à un endroit de la carte (point touché hors d'atteinte, objet qu'on vient de poser) : une
-## seule à la fois, la nouvelle remplace l'ancienne.
+## La même, à un endroit de la carte (objet qu'on vient de poser) : une seule à la fois, la nouvelle
+## remplace l'ancienne.
 var _icone_du_point: Sprite2D = null
 
 
-func icone_au_point(p: Vector2, t: Texture2D, grossir := 1) -> void:
+func icone_au_point(p: Vector2, t: Texture2D) -> void:
 	if is_instance_valid(_icone_du_point):
 		_icone_du_point.queue_free()
 	_icone_du_point = _elever_icone(partie.monde, p - Vector2(0, 10), t)
-	if _icone_du_point:
-		_icone_du_point.scale = Vector2.ONE * grossir      # échelle entière : pixels nets
+
+
+## Quelques mots doux posés sur la carte, sans cadre, qui s'effacent vite (demande d'Axel, 22/12 : une
+## petite phrase plutôt qu'un signe obscur) : objet touché hors d'atteinte, sac plein… Une seule
+## phrase à la fois : la redire la prolonge, sans la faire clignoter.
+var _phrase: Label
+var _phrase_ou := Vector2.ZERO       # point de la carte où elle reste accrochée…
+var _phrase_sur: Node2D = null       # … ou personnage qu'elle suit
+var _phrase_fondu: Tween
+
+
+func phrase_au_point(texte: String, point: Vector2) -> void:
+	_phrase_sur = null
+	_phrase_ou = point - Vector2(0, 10)
+	_dire_phrase(texte)
+
+
+func phrase_au_dessus(texte: String, n: Node2D) -> void:
+	if is_instance_valid(n):
+		_phrase_sur = n
+		_dire_phrase(texte)
+
+
+func _dire_phrase(texte: String) -> void:
+	if texte == "" or _panneau != null:
+		return
+	var c: Dictionary = Donnees.toucher.get("phrase", {})
+	_phrase.text = texte
+	_phrase.add_theme_font_size_override("font_size", int(c.get("taille_tactile" if _barre_tactile else "taille_pc", 8)))
+	_phrase.reset_size()
+	if not _phrase.visible:
+		_phrase.modulate.a = 0.0
+		_phrase.visible = true
+	_placer_phrase()
+	if _phrase_fondu:
+		_phrase_fondu.kill()
+	_phrase_fondu = _phrase.create_tween()
+	_phrase_fondu.tween_property(_phrase, "modulate:a", 0.9, 0.12)
+	_phrase_fondu.tween_interval(float(c.get("duree_s", 0.7)) + float(c.get("duree_par_lettre_s", 0.04)) * texte.length())
+	_phrase_fondu.tween_property(_phrase, "modulate:a", 0.0, float(c.get("fondu_s", 0.35)))
+	_phrase_fondu.tween_callback(_phrase.hide)
+
+
+func _placer_phrase() -> void:
+	if _panneau != null:      # une fenêtre s'ouvre : la phrase n'a plus lieu d'être
+		_phrase.hide()
+		return
+	if is_instance_valid(_phrase_sur):
+		_phrase_ou = _phrase_sur.position - Vector2(0, 34)
+	var p: Vector2 = partie.monde.get_canvas_transform() * _phrase_ou / float(Donnees.ECHELLE_ART)
+	var t := _phrase.size
+	var pos := p - Vector2(t.x / 2, t.y)
+	_phrase.position = pos.clamp(Vector2(2, 2), _taille_ecran() - t - Vector2(2, 2)).round()
 
 
 func _elever_icone(parent: Node2D, p: Vector2, t: Texture2D) -> Sprite2D:
@@ -1137,6 +1204,8 @@ func _process(_delta: float) -> void:
 	if _tiroir.visible:
 		_placer_tiroir()
 	_suivre_etiquette()
+	if _phrase.visible:
+		_placer_phrase()
 	# à gauche de la colonne du tiroir, pour ne jamais recouvrir ses icônes
 	var tiroir := _bouton_tiroir.get_global_rect()
 	_butin.suivre(_delta, Vector2(tiroir.position.x - 2, tiroir.end.y + 3), _panneau != null)
@@ -1214,6 +1283,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		if event.pressed and _anneau != null:
 			fermer_taches()
 			get_viewport().set_input_as_handled()
+			return
+		if event.pressed and _panneau == null and nom_de_jauge(event.position / float(Donnees.ECHELLE_ART)) != "":
+			get_viewport().set_input_as_handled()      # on lit une icône du haut, on ne vise pas la carte derrière
 			return
 		if event.pressed and _panneau == null and Etat.vivant:
 			_maintien = partie.toucher_monde(_point_du_monde(event.position))
@@ -2117,7 +2189,7 @@ func _remplir_reserve(boite: Control, zone) -> void:
 	f.construire(self, zone)
 
 
-## Trop lourd : le sac tremble dans la barre et ploie au-dessus du meneur (sans texte à lire).
+## Trop lourd : le sac tremble dans la barre et une petite phrase dit quoi faire au-dessus du meneur.
 var _refus_ms := -10000
 
 
@@ -2170,7 +2242,10 @@ func _sur_sac_plein() -> void:
 	_refus_ms = Time.get_ticks_msec()
 	secouer(_bouton_sac)
 	if partie and partie.humain and is_instance_valid(partie.humain):
-		icone_au_dessus(partie.humain, "ui/sac_plein.png")
+		var quoi := "phrase_plein"
+		if Etat.capacite_reserve > 0.0:
+			quoi = "phrase_tout_plein" if Etat.au_camp else "phrase_plein_camp"
+		phrase_au_dessus(str(Etat.portage().get(quoi, "")), partie.humain)
 
 
 ## Motif d'ornement répété (frise, cordon) sur toute la longueur disponible.
@@ -2553,7 +2628,7 @@ func _remplir_tribu(boite: Control) -> void:
 	boite.add_child(tete)
 	var saison: String = Etat.saison().get("icone", "")
 	if saison != "":
-		tete.add_child(_icone_mini(saison, str(Etat.saison().get("nom", ""))))
+		tete.add_child(_icone_mini(saison, EffetsCiel.saison()))
 	var jour := Label.new()
 	jour.text = "Jour %d" % (Etat.jour + 1)
 	jour.add_theme_color_override("font_color", _encre("ciel_3"))
@@ -2687,6 +2762,8 @@ func _suivre_etiquette() -> void:
 	if mot.text != texte:
 		mot.text = texte
 		_etiquette.reset_size()
+		if tactile and "\n" in texte:      # plusieurs lignes : le temps de les lire
+			_etiquette_jusqu = Time.get_ticks_msec() / 1000.0 + 1.5 + 0.03 * texte.length()
 	_etiquette.visible = true
 	var p := _racine.get_local_mouse_position()
 	var ecran := _taille_ecran()

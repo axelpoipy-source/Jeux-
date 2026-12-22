@@ -9,7 +9,7 @@ extends SceneTree
 ##  - un arbre translucide laisse toucher l'eau et les objets qu'on voit à travers ;
 ##  - le lit de feuilles se pose à découvert, et le premier apprend son savoir sans point ;
 ##  - la réserve d'eau vide passe devant tout autre rappel du guide ;
-##  - toucher un objet hors d'atteinte montre le symbole « trop loin ».
+##  - toucher un objet hors d'atteinte montre la phrase « Rapproche-toi », une seule à la fois.
 ## Usage : godot --headless --path . -s tests/test_critique.gd
 
 var echecs := 0
@@ -214,20 +214,25 @@ func _un_silex() -> String:
 func _trop_loin() -> void:
 	var h: Node2D = p.humain
 	var o: Node = p.monde.placer_objet(_un_silex(), h.position + Vector2(140, 0))
-	p.hud._icone_du_point = null
+	p.hud._phrase.hide()
 	for i in 64:
 		if _seul(o, o.position, 4.0):
 			break
 		o.position = h.position + Vector2.from_angle(i * 0.7) * 140.0
 	p.toucher_monde(o.position - Vector2(0, 2))
-	verifier(is_instance_valid(p.hud._icone_du_point) and h.cible_objet == null, "objet hors d'atteinte : le symbole « trop loin », sans marcher")
+	var mots: Label = p.hud._phrase
+	verifier(mots.visible and mots.text == "Rapproche-toi" and h.cible_objet == null, "objet hors d'atteinte : « Rapproche-toi », sans marcher")
+	for i in 5:
+		p.toucher_monde(o.position - Vector2(0, 2))
+	var phrases: Array = p.hud._racine.find_children("*", "Label", true, false).filter(func(l): return l.is_visible_in_tree() and l.text == mots.text)
+	verifier(phrases.size() == 1, "toucher plusieurs fois : une seule phrase (%d)" % phrases.size())
 	o.position = h.position + Vector2(40, 0)
 	var autres: Array = p.monde.autour(o.position, 280.0).filter(func(x): return x != o and x.visible)
 	for x in autres:
 		x.visible = false
-	p.hud._icone_du_point = null
+	p.hud._phrase.hide()
 	p.toucher_monde(o.position - Vector2(0, 2))
-	verifier(p.hud._icone_du_point == null and h.cible_objet != null, "objet tout proche : on y va, sans symbole (%s)" % (o.position - h.position))
+	verifier(not mots.visible and h.cible_objet != null, "objet tout proche : on y va, sans phrase (%s)" % (o.position - h.position))
 	for x in autres:
 		x.visible = true
 	h.annuler()

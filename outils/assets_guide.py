@@ -6,7 +6,8 @@ qui guide le joueur pas à pas dans les premières technologies, avec des object
   comme celles des grottes ornées (le motif de l'arbre des savoirs, en petit et en couleur) ;
 - ui/guide/fleche.png : la flèche d'ocre qui flotte au-dessus de la chose à faire ;
 - ui/guide/coche.png : la coche d'ocre d'un objectif atteint ;
-- ui/trop_loin.png : des pas et une flèche, quand on touche un objet hors d'atteinte.
+- ui/trop_loin.png : des pas et une flèche, ancien signe « trop loin », remplacé par une phrase (22/12) ; ne sert plus qu'à
+  l'ancienne note de mise à jour qui l'annonçait.
 
 Pixels fins, palette de la préhistoire, contour sombre ; pas d'orange vif (réservé au feu).
 Usage : python3 outils/assets_guide.py   (depuis la racine du projet)
