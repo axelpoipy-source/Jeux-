@@ -371,7 +371,8 @@ func _rect_objet(o: Node) -> Rect2:
 		g.size.y += float(conf().get("placement", {}).get("seuil_passage_px", 30))
 		return Rect2(o.position + g.position, g.size)
 	if o.rayon_solide <= 0.0 or se_batit(o):
-		return rect_de(o.def["id"], o.position)
+		var rd := _dessine(o)
+		return Rect2(o.position + rd.position, rd.size)
 	# la nature : seulement ce qui est dessiné (le cadre de la grotte est bien plus grand qu'elle), et
 	# d'un arbre ou d'un grand rocher seulement le pied : on peut bâtir sous le bord du feuillage
 	var r := _dessine(o)
@@ -389,7 +390,12 @@ var _dessines: Dictionary = {}
 
 
 func _dessine(o: Node) -> Rect2:
-	var cle := "%s:%s:%d:%s" % [o.def["id"], o.sprite.animation, o.sprite.frame, o.sprite.flip_h]
+	if o.sprite == null:
+		return rect_de(o.def["id"], Vector2.ZERO)
+	# un feu ou un moulin change de dessin sans cesse : sa place, elle, ne bouge pas
+	var cle := "%s:%s" % [o.def["id"], o.sprite.flip_h]
+	if not se_batit(o):
+		cle += ":%s:%d" % [o.sprite.animation, o.sprite.frame]
 	if not _dessines.has(cle):
 		var r: Rect2 = o._rect_dessine()
 		_dessines[cle] = Rect2(-r.end.x, r.position.y, r.size.x, r.size.y) if o.sprite.flip_h else r
@@ -408,15 +414,32 @@ func se_batit(o: Node) -> bool:
 	return not o.chantier.is_empty() or o.def.has("camp") or _batis.has(o.def["id"])
 
 
-## Une petite chose à ramasser posée près du départ (silex, bois mort, feuilles) : elle ne retient pas
-## un bâtiment, on la pousse à côté. Un ballot, lui, tient sa place : il garde les affaires du joueur.
+## Ce qui ne retient pas un bâtiment et se pousse à côté : une petite chose à ramasser posée près du
+## départ (silex, bois mort, feuilles), ou des débris à ras du sol (scories du fondeur). Un ballot, lui,
+## tient sa place : il garde les affaires du joueur.
 func _se_pousse(o: Node) -> bool:
-	return o.rayon_solide <= 0.0 and o.def.has("ressource") and o.def.get("action", "") in ["ramasser", "cueillir"] \
-			and not o.def.has("comportement") and not se_batit(o)
+	if o.rayon_solide > 0.0 or o.def.has("comportement") or o.def.has("passage") or o.def.get("recrue", false) or se_batit(o):
+		return false
+	if o.def.has("ressource") and o.def.get("action", "") in ["ramasser", "cueillir"]:
+		return true
+	return o.contenu.is_empty() and o.def.get("categorie", "") != "ballot" and rect_de(o.def["id"], Vector2.ZERO).size.y <= float(conf().get("placement", {}).get("ras_du_sol_px", 20))
+
+
+## Une chose étalée par terre (peau à provisions, lit de feuilles, dalles) : ses coins peuvent passer
+## sous le bord d'un bâtiment (critique du 22/12 : « La place est prise » sur de l'herbe libre).
+func _a_plat(o: Node) -> bool:
+	var plats: Array = conf().get("placement", {}).get("a_plat", [])
+	return o.chantier.is_empty() and (o.def["id"] in plats or o.def.get("categorie", "") in plats)
+
+
+func _retrait(r: Rect2) -> Rect2:
+	var part := float(conf().get("placement", {}).get("retrait_a_plat", 0.15))
+	return r.grow_individual(-r.size.x * part, -r.size.y * part, -r.size.x * part, -r.size.y * part)
 
 
 ## L'emplacement p convient-il au bâtiment de la recette r ? Jamais de chevauchement avec un autre
 ## bâtiment, un arbre ou un rocher (demande d'Axel) ; les herbes et fleurs, elles, seront fauchées.
+## « gene » : la chose ou la personne qui occupe la place, à montrer au joueur.
 func place_valide(r: Dictionary, p: Vector2) -> Dictionary:
 	var z := zone_de_pose(r)
 	if z.is_empty():
@@ -430,7 +453,7 @@ func place_valide(r: Dictionary, p: Vector2) -> Dictionary:
 	if d > dmax:
 		return {"ok": false, "raison": "Trop loin du feu de la tribu." if feu() else "Trop loin."}
 	if d < dmin:
-		return {"ok": false, "raison": "Trop près du feu."}
+		return {"ok": false, "raison": "Trop près du feu.", "gene": feu()}
 	var id: String = r["place_objet"]
 	var rect := rect_de(id, p)
 	var carte: Node = partie.monde
@@ -451,22 +474,22 @@ func place_valide(r: Dictionary, p: Vector2) -> Dictionary:
 			continue
 		if o.def.get("recrue", false):
 			if rect.grow(-2).has_point(o.position):
-				return {"ok": false, "raison": "Quelqu'un se tient là."}
+				return {"ok": false, "raison": "Quelqu'un se tient là.", "gene": o}
 		elif o.rayon_solide > 0.0 and not se_batit(o) and not o.def.has("passage"):
 			if sol.intersects(_rect_objet(o)):
-				return {"ok": false, "raison": "Un arbre ou un rocher gêne."}
-		elif marge.intersects(_rect_objet(o).grow(ecart * 0.5)):
-			return {"ok": false, "raison": "Il faut laisser l'entrée libre." if o.def.has("passage") else "La place est prise."}
+				return {"ok": false, "raison": "Un arbre ou un rocher gêne.", "gene": o}
+		elif (rect.intersects(_retrait(_rect_objet(o))) if _a_plat(o) else marge.intersects(_rect_objet(o).grow(ecart * 0.5))):
+			return {"ok": false, "raison": "Il faut laisser l'entrée libre." if o.def.has("passage") else "La place est prise.", "gene": o}
 	for o in carte._tous():
 		if not (o is ObjetCarte) or not is_instance_valid(o) or not o.visible or o.rayon_solide <= 0.0 or o in carte.places:
 			continue
 		if absf(o.position.x - p.x) > 120.0 or absf(o.position.y - p.y) > 120.0:
 			continue
 		if (rect if o.def.has("passage") else sol).intersects(_rect_objet(o)):
-			return {"ok": false, "raison": "Il faut laisser l'entrée libre." if o.def.has("passage") else "Un arbre ou un rocher gêne."}
+			return {"ok": false, "raison": "Il faut laisser l'entrée libre." if o.def.has("passage") else "Un arbre ou un rocher gêne.", "gene": o}
 	for h in partie.humains.values():
 		if is_instance_valid(h) and rect.grow(-2).has_point(h.position):
-			return {"ok": false, "raison": "Quelqu'un se tient là."}
+			return {"ok": false, "raison": "Quelqu'un se tient là.", "gene": h}
 	if r.get("pres_d_eau", false) and carte.eau_proche(p, float(pl.get("pres_d_eau_px", 40))).is_empty():
 		return {"ok": false, "raison": "Il faut la poser au bord de l'eau."}
 	return {"ok": true, "raison": ""}

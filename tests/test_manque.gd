@@ -77,7 +77,24 @@ func _deces() -> void:
 	c["besoins"]["nourriture"] = 0.0
 	c["besoins"]["sante"] = 0.0
 	E._usure(c, 0.1)
-	verifier(p.hud._panneau == null and p.hud._phrase.visible and str(c["nom"]) in p.hud._phrase.text, "un compagnon meurt : « %s »" % p.hud._phrase.text)
+	verifier(p.hud._panneau == null and p.hud._phrase.visible and "%s est mort" % c["nom"] in p.hud._phrase.text, "un compagnon meurt : « %s »" % p.hud._phrase.text)
+	# en vitesse rapide, on a le même temps pour lire ; une fenêtre ouverte ne la fait pas perdre
+	Engine.time_scale = 4.0
+	E.alerter(0, "Essai d'une seconde alerte.")
+	await create_timer(1.6, true, false, true).timeout
+	verifier(p.hud._phrase.visible and str(c["nom"]) in p.hud._phrase.text, "en ×4, la mort se lit encore après une seconde et demie")
+	p.hud.basculer("tribu")
+	await process_frame
+	await process_frame
+	verifier(not p.hud._phrase.visible, "une fenêtre s'ouvre : la phrase s'efface")
+	p.hud.fermer_panneau()
+	await process_frame
+	await process_frame
+	verifier(p.hud._phrase.visible and str(c["nom"]) in p.hud._phrase.text, "la fenêtre fermée, la mort se redit")
+	await create_timer(4.5, true, false, true).timeout
+	verifier(p.hud._phrase.visible and "Essai" in p.hud._phrase.text, "puis l'alerte suivante : « %s »" % p.hud._phrase.text)
+	p.hud._alertes.clear()
+	Engine.time_scale = 1.0
 	# celui qu'on joue
 	var m: Dictionary = E.membre(p.humain.membre_id)
 	m["besoins"]["eau"] = 0.0
