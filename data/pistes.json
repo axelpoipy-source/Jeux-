@@ -80,6 +80,20 @@
       ]
     }
   },
+  "livre": {
+    "note": "Livre des ressources (demande d'Axel, 22/12 ; scripts/repertoire.gd, scripts/livre_ressources.gd) : façons montrées par ressource, noms cités et lieux par façon, mots des façons.",
+    "facons_max": 3,
+    "noms_max": 2,
+    "lieux_max": 3,
+    "atelier": "À l'atelier",
+    "pres_de": "près : %s",
+    "pres_d_eau": "au bord de l'eau",
+    "chaque_jour": "chaque jour",
+    "outil": "outil : %s",
+    "savoir": "Savoir : %s",
+    "savoir_cache": "Un savoir encore caché",
+    "inconnu": "Personne ne sait encore."
+  },
   "a_la_main": [
     "ramasser",
     "cueillir",

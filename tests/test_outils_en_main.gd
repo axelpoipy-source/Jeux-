@@ -3,8 +3,8 @@ extends SceneTree
 ## l'outil équipé dans sa main, et que l'outil nécessaire à l'action soit obligatoirement dans la
 ## main pour pouvoir l'effectuer ».
 ##  - données : chaque outil a sa bande tournée, chaque feuille d'adulte son suivi de la main ;
-##  - l'outil qu'exige une action doit être en main : à la ceinture, refus avec le bon message ;
-##    un villageois qui travaille seul peut, lui, le prendre à la ceinture ;
+##  - l'outil qu'exige une action doit être en main : dans la barre, refus avec le bon message ;
+##    un villageois qui travaille seul peut, lui, le prendre dans la barre ;
 ##  - seul l'outil en main (et le panier porté) apporte ses effets ;
 ##  - pendant le geste, le personnage dirigé joue le corps sans outil dessiné et l'outil tenu est
 ##    dessiné dans sa main ; il disparaît à la fin du geste.
@@ -62,12 +62,12 @@ func _process(_delta: float) -> bool:
 	var arbre: Node = k.placer_objet("chene_pl_adulte", h.position + Vector2(30, 0))
 	E.ajouter({"biface": 1, "harpon": 1})
 	E.equiper("harpon")
-	verifier(E.en_main() == "harpon" and E.emplacement_de("biface") == "ceinture", "harpon en main, biface à la ceinture")
+	verifier(E.en_main() == "harpon" and E.emplacement_de("biface") != "", "harpon en main, biface dans la barre")
 	var v: Dictionary = arbre.verifier()
-	verifier(not v["ok"] and v["raison"] == D.inventaire["message_outil_ceinture"],
-		"biface à la ceinture : l'arbre ne tombe pas, il faut le prendre en main (%s)" % v["raison"])
-	verifier(arbre.verifier(false)["ok"], "un villageois qui travaille seul prend le biface à la ceinture")
-	E.desequiper("ceinture")
+	verifier(not v["ok"] and v["raison"] == D.inventaire["message_outil_barre"],
+		"biface dans la barre : l'arbre ne tombe pas, il faut le prendre en main (%s)" % v["raison"])
+	verifier(arbre.verifier(false)["ok"], "un villageois qui travaille seul prend le biface dans la barre")
+	E.desequiper(E.emplacement_de("biface"))
 	v = arbre.verifier()
 	verifier(not v["ok"] and v["raison"] == D.inventaire["message_outil_au_sac"], "biface au sac : message du sac")
 	E.equiper("biface")
@@ -76,14 +76,14 @@ func _process(_delta: float) -> bool:
 	E.equiper("harpon")
 	verifier(arbre.outil_manquant() != "", "harpon en main : l'icône de l'outil manquant revient")
 
-	# minage : le pic à la ceinture ne sert pas
+	# minage : le pic dans la barre ne sert pas
 	var bloc: Node = k.placer_objet("bloc_granite", h.position + Vector2(-30, 0))
 	E.ajouter({"pic_pierre": 1})
 	E.equiper("pic_pierre")
 	E.equiper("harpon")
-	verifier(E.emplacement_de("pic_pierre") == "ceinture", "pic à la ceinture")
+	verifier(E.emplacement_de("pic_pierre") != "", "pic dans la barre")
 	v = bloc.verifier()
-	verifier(not v["ok"] and v["raison"] == D.inventaire["message_outil_ceinture"], "pic à la ceinture : on ne mine pas")
+	verifier(not v["ok"] and v["raison"] == D.inventaire["message_outil_barre"], "pic dans la barre : on ne mine pas")
 	E.equiper("pic_pierre")
 	verifier(bloc.verifier()["ok"], "pic en main : on mine")
 
@@ -91,11 +91,11 @@ func _process(_delta: float) -> bool:
 	E.ajouter({"hache_polie": 1, "panier": 1})
 	E.equiper("hache_polie")
 	E.equiper("biface")
-	verifier(E.en_main() == "biface" and E.emplacement_de("hache_polie") == "ceinture", "biface en main, hache à la ceinture")
-	verifier(is_equal_approx(E.effet_outils("abattre")["duree"], 0.6), "la hache pendue à la ceinture n'abat pas pour le biface")
+	verifier(E.en_main() == "biface" and E.emplacement_de("hache_polie") != "", "biface en main, hache dans la barre")
+	verifier(is_equal_approx(E.effet_outils("abattre")["duree"], 0.6), "la hache restée dans la barre n'abat pas pour le biface")
 	E.equiper("panier")
 	E.equiper("biface")
-	verifier(E.effet_outils("cueillir")["rendement"] >= 2.0, "le panier porté à la ceinture sert à la cueillette")
+	verifier(E.effet_outils("cueillir")["rendement"] >= 2.0, "le panier porté au dos sert à la cueillette")
 
 	# --- l'outil dessiné dans la main
 	E.equiper("hache_polie")
@@ -117,7 +117,14 @@ func _process(_delta: float) -> bool:
 	verifier(sp.flip_h and h._outil_main.flip_h and h._outil_main.position.x < 0.0, "tourné à gauche, l'outil passe à gauche")
 	h._geste_restant = 0.01
 	h._process(0.02)
-	verifier(not h._outil_main.visible, "le geste fini, l'outil ne flotte plus")
+	verifier(h._outil_main.visible and not sp.animation.begins_with("outil_"), "le geste fini, l'outil reste tenu, au repos")
+	E.choisir_case("case8")
+	h._maj_outil_main()
+	verifier(not h._outil_main.visible, "case vide choisie : mains nues")
+	E.ajouter({"mure": 1})
+	E.equiper("mure")
+	h._maj_outil_main()
+	verifier(h._outil_main.visible and h._outil_id == "mure", "une mûre en main se voit")
 	h.geste(1.0, func(): pass, h.position + Vector2(20, 0), "boire")
 	verifier(not sp.animation.begins_with("outil_") and not h._outil_main.visible, "boire : pas d'outil en main dessiné")
 	h._geste_restant = 0.0

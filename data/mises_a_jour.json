@@ -2,6 +2,36 @@
   "note": "Notes de mises à jour montrées dans le petit onglet discret (rouleau de peau). La plus récente EN PREMIER. Une entrée par publication : id unique (date + lettre), date lisible, notes courtes pour un joueur (une phrase, sans jargon), chacune avec une icône (chemin sous assets/, 20x20 px fins conseillé). Marche à suivre : CLAUDE.md, section « Notes de mises à jour ».",
   "mises_a_jour": [
     {
+      "id": "2026-12-22x",
+      "date": "22 décembre, nuit",
+      "notes": [
+        {"icone": "ui/icone_vitesse.png", "texte": "La cinématique est bien plus fluide : la caméra glisse sans à-coups, même sur téléphone."},
+        {"icone": "ui/icone_camp.png", "texte": "Cinématique : le conteur se fait calme devant les machines, puis s'enflamme devant une forêt de cheminées géantes."},
+        {"icone": "ui/icone_confirmer.png", "texte": "La fusée décolle sur trois jets de feu qui sortent bien de ses propulseurs."},
+        {"icone": "ui/carte_tribu.png", "texte": "Le silence entre la bataille et les machines est un peu plus court."}
+      ]
+    },
+    {
+      "id": "2026-12-22w",
+      "date": "22 décembre, nuit",
+      "notes": [
+        {"icone": "ui/ressources/resine.png", "texte": "Ton livre a une page pour chaque ressource découverte : où la trouver, avec quel outil, en combien de temps."},
+        {"icone": "ui/point_savoir.png", "texte": "Pas assez de points de savoir ? Touche le « ? » de l'arbre : il te dit comment en gagner."},
+        {"icone": "ui/icone_camp.png", "texte": "Chaque bâtiment montre en images à quoi il sert, dans ton livre et avant de le bâtir."},
+        {"icone": "ui/icone_fabriquer.png", "texte": "Il te manque un ingrédient ? Touche-le : le livre s'ouvre à sa page."}
+      ]
+    },
+    {
+      "id": "2026-12-22v",
+      "date": "22 décembre, nuit",
+      "notes": [
+        {"icone": "ui/ressources/hache_polie.png", "texte": "Une barre d'inventaire en bas : la case choisie, à la molette ou au doigt, est ce que tu as en main."},
+        {"icone": "ui/ressources/mure.png", "texte": "Pour manger, prends des baies en main, puis touche encore la case ou fais un clic droit."},
+        {"icone": "ui/icone_camp.png", "texte": "Les bâtiments ont leur bouton en haut à droite, à côté de l'arbre des savoirs."},
+        {"icone": "ui/mises_a_jour/carte.png", "texte": "Pour zoomer à la souris : Ctrl + molette."}
+      ]
+    },
+    {
       "id": "2026-12-22u",
       "date": "22 décembre, nuit",
       "notes": [

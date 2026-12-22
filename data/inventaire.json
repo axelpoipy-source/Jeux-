@@ -1,17 +1,15 @@
 {
-  "note": "Sac à dos et équipement. Le sac s'ouvre par l'icône en haut à droite (ou la touche de l'action « inventaire »). Toucher un outil du sac le met en main ; l'outil qui était en main passe à la ceinture, celui de la ceinture retourne au sac. Toucher l'outil de la ceinture le prend en main (celui de la main passe à la ceinture) ; toucher l'outil en main le remet au sac. Règle d'Axel (20/12) : une action qui exige un outil exige qu'il soit EN MAIN ; seul l'outil en main sert, plus ceux qui servent portés (bloc « outil.porte » = \"ceinture\", comme le panier) (bloc « outil » des ressources : gestes, rang). Un outil nouvellement obtenu s'équipe seul s'il y a une case libre ou s'il est meilleur (rang) qu'un outil équipé du même geste.",
-  "emplacements": [
-    {
-      "id": "main",
-      "nom": "En main",
-      "icone_vide": "ui/emplacement_main.png"
-    },
-    {
-      "id": "ceinture",
-      "nom": "À la ceinture",
-      "icone_vide": "ui/emplacement_ceinture.png"
-    }
-  ],
+  "note": "Sac à dos et barre d'inventaire (demande d'Axel, 22/12). La barre du bas remplace les cases « en main » et « à la ceinture » : la case choisie (molette, touches 1 à 8, ou toucher) est ce qu'on a EN MAIN. Règle d'Axel (20/12) : une action qui exige un outil exige qu'il soit EN MAIN ; seul sert en plus ce qui se porte (bloc « outil.porte » = \"dos\", le panier), dès qu'il est au sac. Toucher un outil ou un vivre du sac le prend en main ; on peut aussi glisser n'importe quoi du sac vers une case.",
+  "barre": {
+    "note": "cases : nombre de cases. taille : côté d'une case en unités d'interface (l'écran fait 270 de haut), plus grande au doigt ; nombre : taille des chiffres ; marge : écart au bas de l'écran. vivres_max : combien de sortes de vivres se rangent seules dans la barre (par la droite ; les outils par la gauche), pour garder de la place.",
+    "cases": 8,
+    "vivres_max": 3,
+    "pc": {"taille": 22, "nombre": 8},
+    "tactile": {"taille": 27, "nombre": 10},
+    "marge": 4,
+    "message_pas_faim": "Je n'ai pas faim",
+    "message_rien_a_faire": "Rien à travailler ici"
+  },
   "colonnes": 6,
   "cases_min": 18,
   "portage": {
@@ -70,7 +68,7 @@
   },
   "message_outil_au_sac": "Ton outil est dans le sac : prends-le en main",
   "message_outil_reserve": "Ton outil est dans la réserve du camp",
-  "message_outil_ceinture": "Ton outil est à ta ceinture : prends-le en main",
+  "message_outil_barre": "Ton outil est dans ta barre : choisis sa case",
   "gestes_outilles": {
     "note": "Gestes qui exigent un outil EN MAIN dont le bloc « outil » liste ce geste (biface ou hache pour abattre ; biface, épieu, lance, arc… pour chasser ; harpon, filet, hameçon pour pêcher). Un outil d'un autre geste ne sert à rien : on n'abat pas un arbre au harpon. Le minage a ses propres outils (data/minage.json).",
     "abattre": {

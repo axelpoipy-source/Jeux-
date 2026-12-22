@@ -45,10 +45,11 @@ func _jouer() -> void:
 	var haut0: float = p.monde._vue().position.y
 	verifier(absf(haut0) < 0.6, "au zoom normal la vue part du haut du ciel (y = %.1f)" % haut0)
 
-	# molette : un cran vers le haut = plus près
+	# Ctrl + molette : un cran vers le haut = plus près (la molette seule choisit la case de la barre)
 	var m := InputEventMouseButton.new()
 	m.button_index = MOUSE_BUTTON_WHEEL_UP
 	m.pressed = true
+	m.ctrl_pressed = true
 	p.hud._unhandled_input(m)
 	await _attendre(60)
 	verifier(p.camera.zoom.x > D.ECHELLE_ART, "molette vers le haut : zoom (%.2f)" % p.camera.zoom.x)

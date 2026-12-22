@@ -152,8 +152,7 @@ func _gestes_outilles() -> void:
 	verifier(not arbre.verifier()["ok"], "harpon en main : on n'abat pas un arbre")
 	verifier(not bete.verifier()["ok"], "harpon en main : on ne chasse pas")
 	E.ajouter({"biface": 1})
-	E.desequiper("main")
-	E.desequiper("ceinture")
+	E.equipement.clear()
 	verifier(not arbre.verifier()["ok"] and arbre.verifier()["raison"] == root.get_node("Donnees").inventaire["message_outil_au_sac"], "biface au sac : il faut le prendre en main")
 	E.equiper("biface")
 	verifier(arbre.verifier()["ok"], "biface en main : l'arbre peut tomber")
@@ -174,5 +173,4 @@ func _gestes_outilles() -> void:
 			if c.has_method("preparer") and not "def" in c:
 				lances = maxi(lances, 1)
 	verifier(lances > 0, "au lancer, la lance vole vers la bête")
-	E.desequiper("main")
-	E.desequiper("ceinture")
+	E.equipement.clear()

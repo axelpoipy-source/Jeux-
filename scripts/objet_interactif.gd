@@ -194,7 +194,7 @@ func libelle() -> String:
 
 
 ## meneur : le personnage que dirige le joueur, qui doit tenir l'outil EN MAIN (règle d'Axel du
-## 20/12) ; un villageois qui travaille seul se sert des outils équipés, main ou ceinture.
+## 20/12) ; un villageois qui travaille seul se sert des outils de la barre.
 func verifier(meneur := true) -> Dictionary:
 	if epuise:
 		return {"ok": restes > 0, "raison": ""}
@@ -208,7 +208,7 @@ func verifier(meneur := true) -> Dictionary:
 	if req.has("technologie") and not (Technologies.etat(req["technologie"]) in req["etats"]):
 		return {"ok": false, "raison": req.get("message", "Impossible pour l'instant.")}
 	# l'outil demandé, ou tout autre outil équipé qui sert au même geste (filet ou hameçon pour pêcher)
-	# l'outil exigé doit être EN MAIN (règle d'Axel du 20/12), pas seulement à la ceinture
+	# l'outil exigé doit être EN MAIN (règle d'Axel du 20/12), pas seulement dans la barre
 	if req.has("outil") and not Etat.outil_pret(str(def.get("action", "")), str(req["outil"]), meneur):
 		var ou := Etat.ou_est_outil(str(def.get("action", "")), str(req["outil"]))
 		if ou != "":

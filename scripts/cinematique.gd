@@ -14,6 +14,8 @@ const BOUFFEES := preload("res://assets/cinematique/bouffees.png")
 const DESSINEES := ["lueur", "fumee", "grains", "herbes", "rayons", "eclats", "drapeau", "foule", "boulets"]
 const LUMIERE := 1 << 8         # calque de lumière réservé à la cinématique
 
+const PLAN := preload("res://scripts/plan_cinematique.gdshader")
+
 signal fini                     # le joueur a touché « Démarrer »
 
 var hud: CanvasLayer            # pour son thème
@@ -33,6 +35,10 @@ var musiques: Array = []        # {"fichier", "debut", "fin", "monte", "descend"
 var _reg: Dictionary
 var _genre := "homme"
 var _tableau: Control
+var _plans: Array = []          # deux ateliers où se peignent les scènes, une paire et une impaire : {"atelier", "vue"}
+var _finesse := 2               # pixels d'atelier par pixel d'art : 2 sur un grand écran, 1 sur un petit
+var _chauffe := 0               # scènes déjà peintes une fois sous le noir du début
+var _entendu := -1              # dernière scène dont les sons sont prêts
 var _voile: ColorRect           # noir ou éclair, entre deux scènes
 var _sous_titre: Label
 var _titre: TextureRect         # le logo, au pixel fin
@@ -43,6 +49,7 @@ var _demarrer: Button           # à la dernière scène, quand le monde est pr�
 var _saut := 0.0                # noir qui se lève après « Passer »
 var _voix: AudioStreamPlayer
 var _ligne := -1                # la phrase en cours
+var _flux: Dictionary = {}      # voix et musiques gardées prêtes
 var _boucles: Dictionary = {}   # ambiance -> lecteur
 var _sons: Array = []           # {"a", "son", "db"} dans l'ordre
 var _prochain_son := 0
@@ -65,8 +72,9 @@ func _ready() -> void:
 	_tableau.clip_contents = true
 	_tableau.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_tableau)
-	for s in scenes:
-		_creer_scene(s)
+	_creer_plans()
+	for k in scenes.size():
+		_creer_scene(scenes[k], _plans[k % 2]["atelier"])
 	_cadre = TextureRect.new()
 	_cadre.texture = _bords()
 	_cadre.stretch_mode = TextureRect.STRETCH_SCALE
@@ -187,10 +195,39 @@ func _fin_scene(id: String) -> float:
 	return duree
 
 
-func _creer_scene(s: Dictionary) -> void:
+## La scène se peint immobile, au pixel près, dans un atelier à part ; la caméra ne déplace que l'image finie, sans
+## jamais arrondir (plan_cinematique.gdshader). Ainsi tout avance d'un bloc, comme dans une vidéo.
+func _creer_plans() -> void:
+	_finesse = 2 if get_window().size.x > 1300 else 1
+	for k in 2:
+		var a := SubViewport.new()
+		a.size = Vector2i(int(_reg["largeur_decor"]), int(HAUTEUR)) * 2 * _finesse
+		a.disable_3d = true
+		a.canvas_item_default_texture_filter = Viewport.DEFAULT_CANVAS_ITEM_TEXTURE_FILTER_NEAREST
+		a.snap_2d_transforms_to_pixel = true
+		a.render_target_update_mode = SubViewport.UPDATE_DISABLED
+		add_child(a)
+		var v := TextureRect.new()
+		v.texture = a.get_texture()
+		v.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		v.stretch_mode = TextureRect.STRETCH_SCALE
+		v.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+		v.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		v.visible = false
+		var m := ShaderMaterial.new()
+		m.shader = PLAN
+		m.set_shader_parameter("decor", Vector2(float(_reg["largeur_decor"]), HAUTEUR))
+		v.material = m
+		_tableau.add_child(v)
+		_plans.append({"atelier": a, "vue": v})
+
+
+func _creer_scene(s: Dictionary, atelier: SubViewport) -> void:
 	var n := Node2D.new()
 	n.visible = false
-	_tableau.add_child(n)
+	n.scale = Vector2.ONE * 2.0 * _finesse
+	n.position = Vector2(atelier.size.x / 2.0, 0)
+	atelier.add_child(n)
 	s["noeud"] = n
 	for c in s["decl"]["couches"]:
 		c["_debut"] = s["debut"]
@@ -545,6 +582,8 @@ func placer(e: Vector2) -> void:
 	var l := minf(e.x, LARGEUR_MAX)
 	_tableau.size = Vector2(l, HAUTEUR)
 	_tableau.position = Vector2((e.x - l) / 2, BANDE_HAUT + reste / 2).round()
+	for p in _plans:
+		p["vue"].size = _tableau.size
 	_voile.size = _tableau.size
 	_cadre.size = _tableau.size
 	var bas := _tableau.position.y + HAUTEUR
@@ -604,12 +643,68 @@ func _process(delta: float) -> void:
 	if part >= 1.0:
 		return
 	# une image longue (le monde se construit) ne fait pas sauter le récit ; après la fin, la dernière scène vit toujours
+	if _chauffe < scenes.size():
+		_chauffer()
+		return
+	_preparer_sons()
 	temps += minf(delta, 0.1)
 	_saut = maxf(0.0, _saut - minf(delta, 0.1) / 0.7)
 	part = minf(temps / duree, 0.99)
+	Souffle.budget_ms = float(_reg["construction_ms"][0 if temps < scenes[-1]["debut"] else 1])
 	_dire()
 	_bruiter()
 	_montrer()
+
+
+## Sous le noir du début, chaque scène est peinte une fois : ses images et ses effets arrivent sur la carte graphique
+## maintenant, et non au moment où elle apparaît.
+func _chauffer() -> void:
+	var s: Dictionary = scenes[_chauffe]
+	var garde := temps
+	temps = (s["debut"] + s["fin"]) / 2.0
+	_montrer()
+	_voile.color = Color.BLACK
+	_titre.visible = false
+	_credit.visible = false
+	_sous_titre.visible = false
+	temps = garde
+	_chauffe += 1
+
+
+## Décoder un son bloque l'image, surtout une musique : on le fait à la coupure d'un plan (noir ou éclair), où une
+## courte attente ne se voit pas, pour ce qui s'entend jusqu'à la coupure suivante. La plus lourde musique attend un noir.
+func _preparer_sons() -> void:
+	var i := scenes.find(_scene_a(temps))
+	if i <= _entendu:
+		return
+	var fin := i + 1
+	while fin < scenes.size() and scenes[fin]["decl"].get("entree", "noir") == "fondu":
+		fin += 1
+	_entendu = fin - 1
+	var de: float = scenes[i]["debut"]
+	var a: float = scenes[fin]["debut"] if fin < scenes.size() else duree
+	for l in lignes:
+		if l["debut"] >= de and l["debut"] < a:
+			_preparer_flux("res://assets/audio/voix/%s.ogg" % l["son"])
+	var noir := i + 1        # les musiques, elles, se décodent toutes au dernier noir qui les précède
+	while noir < scenes.size() and scenes[noir]["decl"].get("entree", "noir") != "noir":
+		noir += 1
+	for m in musiques:
+		if scenes[i]["decl"].get("entree", "noir") == "noir" and m["debut"] >= de and (noir == scenes.size() or m["debut"] < scenes[noir]["debut"]):
+			_preparer_flux("res://assets/audio/cinematique/%s.ogg" % m["fichier"])
+	for b in _sons:
+		if b["a"] >= de and b["a"] < a:
+			Sons.preparer(b["son"])
+	for k in range(i, fin):
+		for id in scenes[k]["decl"].get("boucles", {}):
+			Sons.preparer_flux(Sons.flux_ambiance(id))
+
+
+func _preparer_flux(chemin: String) -> void:
+	if ResourceLoader.exists(chemin):
+		if not _flux.has(chemin):
+			_flux[chemin] = load(chemin)
+		Sons.preparer_flux(_flux[chemin])
 
 
 func _dire() -> void:
@@ -702,21 +797,27 @@ func _montrer() -> void:
 	var entree: String = s["decl"].get("entree", "noir")
 	for k in scenes.size():
 		var vue: bool = k == i or (k == i - 1 and entree == "fondu" and t < FONDU)
-		scenes[k]["noeud"].visible = vue
 		if vue and k < i and _saut > 0.0:
-			scenes[k]["noeud"].visible = false
-		elif vue:
-			scenes[k]["noeud"].modulate = Color.WHITE
-			_poser_scene(scenes[k])
+			vue = false
+		scenes[k]["noeud"].visible = vue
+		if vue:
+			_poser_scene(scenes[k], _plans[k % 2]["vue"])
+	for k in 2:
+		var vue: bool = k == i % 2 or (i > 0 and scenes[i - 1]["noeud"].visible)
+		_plans[k]["vue"].visible = vue
+		_plans[k]["vue"].modulate = Color.WHITE
+		_plans[k]["atelier"].render_target_update_mode = SubViewport.UPDATE_ALWAYS if vue else SubViewport.UPDATE_DISABLED
+	var image: TextureRect = _plans[i % 2]["vue"]
+	_tableau.move_child(image, 1)       # par-dessus la scène qui s'efface
 	_voile.color = Color(0, 0, 0, 0)
 	match entree:
 		"fondu":
-			s["noeud"].modulate.a = clampf(t / FONDU, 0.0, 1.0)
+			image.modulate.a = clampf(t / FONDU, 0.0, 1.0)
 		"eclair":
 			_voile.color = Donnees.couleur("blanc_chaud")
 			var k := clampf(1.0 - t / ECLAIR, 0.0, 1.0)
 			_voile.color.a = pow(k, 4.0)
-			s["noeud"].modulate = Color(1 + 2.6 * k, 1 + 2.4 * k, 1 + 2.0 * k)      # l'image est surexposée, jamais grisée
+			image.modulate = Color(1 + 2.6 * k, 1 + 2.4 * k, 1 + 2.0 * k)      # l'image est surexposée, jamais grisée
 		_:
 			_voile.color.a = clampf(1.0 - t / float(s["decl"].get("duree_entree", 1.0)), 0.0, 1.0)
 	# avant une scène qui s'ouvre sur le noir, la précédente s'y éteint
@@ -781,7 +882,7 @@ func _pages(texte: String) -> Array:
 
 
 ## La caméra : « zoom » [au début, à la fin] autour du « point » visé, puis les « secousses ».
-func _cadrer(s: Dictionary, t: float, longueur: float) -> void:
+func _cadrer(s: Dictionary, vue: TextureRect, t: float, longueur: float) -> void:
 	var cam: Dictionary = s["decl"].get("camera", {})
 	var f := smoothstep(0.0, 1.0, t / (longueur + FONDU)) if cam.get("douce", true) else clampf(t / (longueur + FONDU), 0.0, 1.0)
 	var z := 1.0
@@ -799,12 +900,13 @@ func _cadrer(s: Dictionary, t: float, longueur: float) -> void:
 			var force := float(q["force"]) * (1.0 - age / float(q["duree"]))
 			tremble += Vector2(sin(temps * 71.0), cos(temps * 53.0)) * force
 	z = maxf(z, _tableau.size.x / float(_reg["largeur_decor"]))      # écran large : le décor couvre toujours l'image
-	s["noeud"].scale = Vector2(z, z)
 	# le point visé reste à sa place dans le tableau : rien ne découvre le vide au bord
 	var lieu := Vector2(_tableau.size.x / 2 + vise.x * (1.0 - z), vise.y * (1.0 - z)) + tremble
 	var demi := float(_reg["largeur_decor"]) * z / 2.0
 	lieu = Vector2(clampf(lieu.x, _tableau.size.x - demi, demi), clampf(lieu.y, HAUTEUR * (1.0 - z), 0.0))
-	s["noeud"].position = (lieu * 2.0).round() / 2.0
+	vue.material.set_shader_parameter("lieu", lieu)
+	vue.material.set_shader_parameter("zoom", z)
+	vue.material.set_shader_parameter("tableau", _tableau.size)
 
 
 ## Un personnage qui enchaîne plusieurs gestes : « etapes », [instant, x, y, animation, taille éventuelle] chacune. Il va
@@ -839,10 +941,10 @@ func _jouer_une_fois(n: AnimatedSprite2D, instants: Array, t: float) -> void:
 			n.frame = k
 
 
-func _poser_scene(s: Dictionary) -> void:
+func _poser_scene(s: Dictionary, vue: TextureRect) -> void:
 	var t: float = temps - s["debut"]
 	var longueur: float = s["fin"] - s["debut"]
-	_cadrer(s, t, longueur)
+	_cadrer(s, vue, t, longueur)
 	for couche in s["couches"]:
 		var c: Dictionary = couche["decl"]
 		var n: Node2D = couche["noeud"]
@@ -858,7 +960,7 @@ func _poser_scene(s: Dictionary) -> void:
 			p = p.lerp(Vector2(float(c["vers"][0]), float(c["vers"][1])), f)
 		if c.has("etapes"):
 			p = _suivre_etapes(n, c["etapes"], t)
-		n.position = (p * 2.0).round() / 2.0
+		n.position = (p * 2.0 * _finesse).round() / (2.0 * _finesse)
 		if c.has("echelle"):
 			var e = c["echelle"]
 			var k: float = lerpf(float(e[0]), float(e[1]), f) if e is Array else float(e)
@@ -897,4 +999,6 @@ func _poser_scene(s: Dictionary) -> void:
 			o.set_frame_and_progress(n.frame, n.frame_progress)
 		for cle in DESSINEES:
 			if c.has(cle):
-				n.queue_redraw()
+				if absf(temps - float(couche.get("peint", -1.0))) > 0.03:       # une fumée n'a pas besoin de 60 dessins par seconde
+					n.queue_redraw()
+					couche["peint"] = temps

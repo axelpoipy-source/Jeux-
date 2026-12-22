@@ -50,6 +50,8 @@ func construire(graine: int) -> void:
 	n = gen.n_morceau
 	var conf_nappes: Array = Donnees.carte.get("nappes", [])
 	for k in gen.terrains.size():
+		if Souffle.trop():
+			await Souffle.pause()
 		var t: Dictionary = gen.terrains[k]
 		# parois verticales (roche des grottes) : les morceaux qui pendent sous le bord du terrain, le
 		# plus bas d'abord, sous le dessus de la roche
@@ -62,6 +64,8 @@ func construire(graine: int) -> void:
 		for nd in conf_nappes:
 			if nd.get("sur", "") != t["id"]:
 				continue
+			if Souffle.trop():
+				await Souffle.pause()
 			var b := FastNoiseLite.new()
 			b.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH
 			b.seed = hash([graine, "nappe", nd["id"]]) & 0x7fffffff
@@ -76,7 +80,11 @@ func construire(graine: int) -> void:
 			if nd["tuiles"] in nw.get("tuiles", []):
 				nappe["wang"] = float(nw.get("part", 0.5))           # planche PixelLab : rangée = code de Wang
 			_nappes.append(nappe)
-	_construire_details()
+	if Souffle.trop():
+		await Souffle.pause()
+	await _construire_details()
+	if Souffle.trop():
+		await Souffle.pause()
 	atlas = Atlas.new(self)
 	# traces au ras du sol (souches, cendres, éboulis, pas, flaques) : sous les objets
 	traces = preload("res://scenes/traces.tscn").instantiate()
@@ -147,6 +155,8 @@ func _construire_details() -> void:
 		var d: Dictionary = conf[id]
 		var choix: Array = []
 		for chemin in d.get("planches", []):
+			if Souffle.trop():
+				await Souffle.pause()
 			var src := _source(chemin, t)
 			ts.add_source(src, id_src)
 			for x in src.get_atlas_grid_size().x:
@@ -258,14 +268,14 @@ func precharger(p: Vector2, avancer: Callable) -> void:
 	for k in total:
 		var m := c + Vector2i(k % (2 * r + 1) - r, k / (2 * r + 1) - r)
 		if not morceaux.has(m):
-			_charger(m)
+			await _charger_etale(m)
 		await avancer.call(float(k + 1) / total)
 
 
 ## Charge le morceau m : tout de suite, ou (etale) son sol par rangées et ses objets par petits
 ## lots, image après image (_poser_en_attente), pour que la course ne saccade pas.
-func _charger(m: Vector2i, etale := false) -> void:
-	var d := gen.morceau(m.x, m.y)
+func _charger(m: Vector2i, etale := false, pret := {}) -> void:
+	var d: Dictionary = gen.morceau(m.x, m.y) if pret.is_empty() else pret
 	if _periodes.is_empty():
 		for cq in _calques:
 			_periodes.append(_periode(cq))
@@ -289,6 +299,16 @@ func _charger(m: Vector2i, etale := false) -> void:
 		_poser_rang(m, e, cj)
 	for o in d["objets"]:
 		_poser(e, o)
+
+
+## Charge le morceau m en partageant tout son travail entre les images (scripts/souffle.gd) : pendant la cinématique.
+func _charger_etale(m: Vector2i) -> void:
+	var d: Dictionary = await gen.morceau_etale(m.x, m.y)
+	_charger(m, true, d)
+	while not _en_attente.is_empty():
+		_poser_suivant()
+		if Souffle.trop():
+			await Souffle.pause()
 
 
 ## Une rangée de cases du sol du morceau m (cj : rangée dans le morceau).
@@ -374,12 +394,16 @@ func _poser_en_attente() -> void:
 	var t0 := Time.get_ticks_usec()
 	var budget := int(float(Donnees.carte.get("chargement_ms_par_image", 3.0)) * 1000.0)
 	while not _en_attente.is_empty() and Time.get_ticks_usec() - t0 < budget:
-		var a: Array = _en_attente.pop_front()
-		if morceaux.has(a[0]):
-			if a[1] is int:
-				_poser_rang(a[0], morceaux[a[0]], a[1])
-			else:
-				_poser(morceaux[a[0]], a[1])
+		_poser_suivant()
+
+
+func _poser_suivant() -> void:
+	var a: Array = _en_attente.pop_front()
+	if morceaux.has(a[0]):
+		if a[1] is int:
+			_poser_rang(a[0], morceaux[a[0]], a[1])
+		else:
+			_poser(morceaux[a[0]], a[1])
 
 
 func _poser(e: Dictionary, o: Dictionary) -> void:
@@ -1311,13 +1335,13 @@ func repoussoir_proche(p: Vector2) -> Vector2:
 		if rep.has(cle_r) and o.position.distance_to(p) <= float(rep[cle_r]):
 			return o.position
 	var t: Dictionary = reg.get("torche", {})
-	if not t.is_empty() and heros != null and is_instance_valid(heros) and Etat.est_equipe(str(t.get("ressource", "torche"))) \
+	if not t.is_empty() and heros != null and is_instance_valid(heros) and Etat.est_en_main(str(t.get("ressource", "torche"))) \
 			and heros.position.distance_to(p) <= float(t.get("rayon_px", 70)):
 		return heros.position
 	if not t.is_empty():
 		for h in autres_joueurs():
 			var s: Dictionary = Etat.sacs.get(h.membre_id, {})
-			if str(t.get("ressource", "torche")) in s.get("equipement", {}).values() and h.position.distance_to(p) <= float(t.get("rayon_px", 70)):
+			if str(t.get("ressource", "torche")) == s.get("equipement", {}).get(s.get("case_main", "case1"), "") and h.position.distance_to(p) <= float(t.get("rayon_px", 70)):
 				return h.position
 	return Vector2(INF, INF)
 

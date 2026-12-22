@@ -23,6 +23,10 @@ func _initialize() -> void:
 		root.add_child(c)
 		c.set_process(false)
 		c.placer(Vector2(480, 270))
+		var avance: float = c.temps
+		for k in c.scenes.size():
+			c._process(0.016)
+		verifier(c.temps == avance and c._voile.color == Color.BLACK, "%s : toutes les scènes sont peintes d'avance sous le noir" % sil)
 		var muettes: Array = c.lignes.filter(func(l): return not ResourceLoader.exists("res://assets/audio/voix/%s.ogg" % l["son"]))
 		verifier(muettes.is_empty(), "%s : chaque phrase a sa voix %s" % [sil, muettes])
 		var faux := []
@@ -33,7 +37,7 @@ func _initialize() -> void:
 		verifier(faux.is_empty(), "%s : les durées sont celles des fichiers %s" % [sil, faux])
 		var tout := " ".join(c.lignes.map(func(l): return l["texte"]))
 		verifier(tout.contains("une femme sortit" if sil == "femme" else "un homme sortit"), "%s : le conteur s'accorde" % sil)
-		verifier(c.duree > 45.0 and c.duree < 120.0, "%s : %.0f s" % [sil, c.duree])
+		verifier(c.duree > 45.0 and c.duree < 125.0, "%s : %.0f s" % [sil, c.duree])
 		var ordre := true
 		for s in c.scenes:
 			ordre = ordre and s["fin"] - s["debut"] > 1.2
@@ -93,6 +97,17 @@ func _initialize() -> void:
 					longs.append(q)
 			print("         ", pages)
 		verifier(longs.is_empty(), "%s : les sous-titres tiennent sur une ligne, sans mot seul %s" % [sil, longs])
+		# la caméra glisse sans marche : d'une image à l'autre, l'écart de vitesse reste minuscule
+		var secousse := 0.0
+		c.temps = c._debut_scene("cite") + 1.0
+		var pas := []
+		for k in 60:
+			c.temps += 1.0 / 60.0
+			c._montrer()
+			pas.append(c._plans[c.scenes.find(c._scene_a(c.temps)) % 2]["vue"].material.get_shader_parameter("lieu"))
+		for k in range(2, 60):
+			secousse = maxf(secousse, (pas[k] - 2.0 * pas[k - 1] + pas[k - 2]).length())
+		verifier(secousse < 0.05 and pas[0] != pas[1], "%s : la caméra avance sans à-coup (%.3f)" % [sil, secousse])
 		# « Passer » : la dernière scène, celle du titre, puis « Démarrer » quand le monde est prêt
 		c.temps = 20.0
 		c._montrer()

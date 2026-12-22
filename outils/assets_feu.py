@@ -403,6 +403,31 @@ def icone_rechauffe():
     sauver(t.img, "ui/ressenti_rechauffe.png")
 
 
+def jet(W=16, H=64, n=8, large=6.4):
+    """Jet d'une tuyère de fusée : aussi large que la tuyère à sa sortie (pied du dessin), jamais plus, puis effilé ;
+    cœur blanc, anneaux de pression qui filent, longueur qui frémit. Posé tête en bas (« tourne » : 180)."""
+    images = []
+    for k in range(n):
+        im = Image.new("RGBA", (W, H))
+        ph = 2 * math.pi * k / n
+        long = H - 6 + 4 * math.sin(ph) + 2 * math.sin(3 * ph + 1)
+        for y in range(H):
+            v = y / long
+            if v >= 1:
+                break
+            demi = large * (1 - v ** 1.7) * (1 - 0.10 * v * (1 + math.sin(y * 0.55 - 2 * ph)))
+            anneau = 0.5 + 0.5 * math.cos(y * 0.52 - ph)
+            for x in range(W):
+                d = abs(x + 0.5 - W / 2 - v * v * 1.2 * math.sin(y * 0.3 - ph))
+                if d > demi:
+                    continue
+                c = (1 - d / (demi + 0.01)) * (1.25 - v) + 0.22 * anneau * (1 - v)
+                ton = "feu_4" if c > 0.78 else "feu_2" if c > 0.46 else "feu_1" if c > 0.2 else "feu_3"
+                im.putpixel((x, H - 1 - y), P[ton])
+        images.append(im)
+    return images
+
+
 def tous():
     icone_rechauffe()
     foyer_voyage()
@@ -431,6 +456,8 @@ def tous():
     # petit feu de la hutte
     feuille(flammes(16, 24, [(8, 16, 4, 0.0, 1.0), (5, 9, 2, 2.2, 0.7), (11, 10, 2, 4.0, 0.8)],
                     graine=8, etincelles=1, braises=2, rongee=0.45), "sprites/feu/flammes_veilleuse.png")
+    # jet d'une tuyère de la fusée (cinématique)
+    feuille(jet(), "sprites/feu/flammes_jet.png")
     # ces images ont seules le droit aux tons du feu (data/palettes/feu.json « assets »)
     chemin = os.path.join(RACINE, "data/palettes/feu.json")
     pal = json.load(open(chemin))

@@ -123,6 +123,10 @@ static func _indexer() -> void:
 		var donne := {}
 		for r in d.get("ressource", {}):
 			donne[r] = true
+		# donnée au bout des « etapes » de l'objet (un geste à part, « entaille », a sa propre source)
+		if not d.has("entaille"):
+			for r in d.get("ressource_etapes", {}):
+				donne[r] = true
 		var mi: Dictionary = d.get("minage", {})
 		if int(mi.get("pierre_par_coup", 0)) > 0:
 			donne["pierre"] = true
@@ -165,7 +169,8 @@ static func _indexer() -> void:
 		if not (cp is Dictionary):
 			continue
 		for tr in cp.get("transformations", []):
-			var src := {"objet": id, "nom": str(d.get("nom", id)), "action": "transformer", "lieux": ["camp"], "entree": tr.get("entree", {})}
+			var src := {"objet": id, "nom": str(d.get("nom", id)), "action": "transformer", "lieux": ["camp"], "entree": tr.get("entree", {}),
+				"savoir": str(tr.get("requiert", {}).get("technologie", ""))}
 			for r in tr.get("sortie", {}):
 				var par_nom: Dictionary = au_camp.get(r, {})
 				au_camp[r] = par_nom
@@ -174,6 +179,13 @@ static func _indexer() -> void:
 			var ev := str(tr.get("evenement", ""))
 			if ev != "" and not _par_evenement.has(ev):
 				_par_evenement[ev] = src
+		# ce que le bâtiment donne de lui-même chaque jour (nasse, enclos, charrette)
+		var cycle: Dictionary = cp.get("cycle_jour", {})
+		for r in cycle.get("produit", {}):
+			var par_nom: Dictionary = au_camp.get(r, {})
+			au_camp[r] = par_nom
+			par_nom[str(d.get("nom", id))] = {"objet": id, "nom": str(d.get("nom", id)), "action": "transformer",
+				"lieux": ["camp"], "entree": cycle.get("consomme", {}), "chaque_jour": true}
 	var main: Array = Donnees.pistes.get("a_la_main", [])
 	for r in vus:
 		var liste: Array = vus[r].values()

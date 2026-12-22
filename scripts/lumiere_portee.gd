@@ -1,12 +1,13 @@
 extends Node2D
 ## Lumière que porte le personnage dirigé (data/carte/grottes.json « obscurite ») : sa torche ou sa
-## lampe à graisse, dès qu'elle est équipée ; les mains vides, la faible clarté à laquelle l'œil
+## lampe à graisse, tant qu'elle est en main ; les mains vides, la faible clarté à laquelle l'œil
 ## s'habitue au fond d'une grotte. La nuit, dehors, la torche éclaire aussi.
 
 var carte: Node2D = null
 var _lampe: PointLight2D
 var _source := {}               # source affichée (bloc de données), {} : aucune
 var _t := 0.0
+var _halos: Dictionary = {}      # rayon -> texture
 
 
 func _ready() -> void:
@@ -16,12 +17,12 @@ func _ready() -> void:
 	add_child(_lampe)
 
 
-## Ce qui éclaire en ce moment : la première source équipée, sinon les yeux : la faible
+## Ce qui éclaire en ce moment : la source en main, sinon les yeux : la faible
 ## clarté d'une grotte, ou la lune dehors, pour ne pas perdre le personnage la nuit.
 func source() -> Dictionary:
 	var o: Dictionary = Donnees.grottes.get("obscurite", {})
 	for s in o.get("sources", []):
-		if Etat.est_equipe(str(s["ressource"])):
+		if Etat.est_en_main(str(s["ressource"])):
 			return s
 	return o.get("mains_vides" if carte.sous_terre(carte.heros.position) else "clair_de_lune", {})
 
@@ -47,7 +48,11 @@ func _process(delta: float) -> void:
 		return
 	if s != _source:
 		_source = s
-		_lampe.texture = _halo(int(s["rayon_px"]))
+		var rayon := int(s["rayon_px"])
+		# gardés : on change souvent ce qu'on a en main (molette de la barre d'inventaire)
+		if not _halos.has(rayon):
+			_halos[rayon] = _halo(rayon)
+		_lampe.texture = _halos[rayon]
 		_lampe.color = Donnees.couleur(str(s["couleur"]))
 	_t += delta
 	var v := float(s.get("scintillement", 0.0))

@@ -331,6 +331,17 @@
   },
   "points_savoir": {
     "note": "Points de savoir (décision d'Axel, 21/12) : on les gagne en découvrant et on les dépense dans l'arbre, sur un « ? » qui suit un savoir déjà maîtrisé ; le savoir est maîtrisé tout de suite. Un évènement du monde rapporte « par_evenement » point la première fois qu'il survient (« evenements » : valeur propre, motifs à joker *), rien s'il est subi (« ignores »). Le premier motif qui correspond gagne : la simple cueillette et le ramassage ne rapportent rien (sauf le premier silex, exemple d'Axel, et la première argile) : au tout début ils donnaient une dizaine de points en deux minutes. « repetables » rapporte à chaque fois (nouveau venu dans la tribu). Une recette trouvée : « par_recette » (0 depuis le 21/12 au soir : fabriquer pour la première fois signale déjà son évènement, compter les deux doublait les points). Tous les « pratique » gestes utiles (évènements non subis, même déjà vus), un point de pratique : on apprend aussi en refaisant. Prix d'un savoir : son champ « points », sinon « prix_par_epoque » selon son époque (epoques.liste), plus 1 tous les « croissance_par_savoirs » savoirs déjà maîtrisés du même âge (Axel, 21/12 au soir : 15 savoirs en 2 minutes, c'était trop facile).",
+    "gagner": {
+      "note": "Fenêtre « Points de savoir » (demande d'Axel, 22/12 : le jeu ne disait pas comment en gagner). Le nombre de points de chaque ligne est calculé d'après les règles ci-dessous, avec « evenement » comme exemple ; « pratique » montre l'avancement vers le prochain point.",
+      "titre": "Gagner des points de savoir",
+      "lignes": [
+        {"icone": "ui/icone_agir.png", "texte": "Fabriquer, bâtir, chasser pour la première fois", "evenement": "biface_taille"},
+        {"icone": "ui/icone_carte.png", "texte": "Explorer une grotte, trouver un filon", "evenement": "grotte_exploree"},
+        {"icone": "ui/mises_a_jour/nomades.png", "texte": "Accueillir quelqu'un dans la tribu", "evenement": "membre_recrute"},
+        {"icone": "ui/icone_logement.png", "texte": "Voir naître un enfant", "evenement": "naissance"},
+        {"icone": "ui/icone_fabriquer.png", "texte": "S'exercer : récolter, chasser, fabriquer", "pratique": true}
+      ]
+    },
     "icone": "ui/point_savoir.png",
     "depart": 0,
     "par_evenement": 1,
