@@ -22,6 +22,7 @@
     "sprites/feu/foyer_tribu_devant.png",
     "sprites/feu/foyer_voyage.png",
     "sprites/feu/foyer_voyage_devant.png",
-    "ui/ressenti_rechauffe.png"
+    "ui/ressenti_rechauffe.png",
+    "ui/grand/ressenti_rechauffe.png"
   ]
 }
