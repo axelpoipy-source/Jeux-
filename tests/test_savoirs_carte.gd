@@ -111,6 +111,9 @@ func _process(_delta: float) -> bool:
 				rec = r
 		verifier(rec.get("produit", {}).has("pagaie") and rec.get("requiert", {}).get("technologie", "") == "radeau", "la pagaie se taille avec le savoir du radeau")
 		etat.ajouter({"pagaie": 1})
+		# un peu au large : un arbre de la rive peut déborder sur le premier point d'eau
+		var au_large := func(q): return range(8).all(func(a): return k.eau_a(q + Vector2.RIGHT.rotated(TAU * a / 8.0) * 24.0) == 1)
+		lac = _chercher(lac, au_large)
 		verifier(k.libre(lac, 4.0, h), "avec un radeau et une pagaie, on navigue sur le lac")
 		h.position = lac
 		var d: Node = h.get_node_or_null("DansLEau")
