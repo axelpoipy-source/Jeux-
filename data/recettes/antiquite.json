@@ -195,6 +195,7 @@
       "cout": {
         "bois": 8,
         "argile": 6,
+        "fibres": 2,
         "pot": 2,
         "tablette_argile": 1
       },
@@ -218,8 +219,9 @@
       "id": "batir_bas_fourneau",
       "nom": "Bâtir un bas fourneau",
       "cout": {
+        "pierre": 6,
         "argile": 12,
-        "pierre": 8
+        "cuir": 2
       },
       "place_objet": "bas_fourneau",
       "camp": true,

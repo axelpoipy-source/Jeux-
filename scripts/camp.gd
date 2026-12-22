@@ -510,10 +510,20 @@ func manque(o: Node) -> Dictionary:
 	var r := recette(o.chantier.get("recette", ""))
 	var d := depose(o)
 	var m := {}
+	# dans l'ordre du montage : d'abord ce que la prochaine pièce demande
+	var reste := d.duplicate()
+	for q in pieces(r):
+		var id := str(q["ressource"])
+		if int(reste.get(id, 0)) > 0:
+			reste[id] = int(reste[id]) - 1
+		else:
+			m[id] = 0
 	for id in r.get("cout", {}):
 		var n := int(r["cout"][id]) - int(d.get(id, 0))
 		if n > 0:
 			m[id] = n
+		else:
+			m.erase(id)
 	return m
 
 
@@ -529,7 +539,7 @@ func deposable(o: Node) -> bool:
 
 
 ## Un geste « bâtir » : dépose une poignée de ressources (le coût réparti sur les gestes du
-## chantier, dans l'ordre de la recette : les bâtons, puis les feuilles…) ; renvoie vrai si le
+## chantier, dans l'ordre du montage : les perches, puis les feuilles…) ; renvoie vrai si le
 ## bâtiment est fini.
 func avancer(o: Node) -> bool:
 	var r := recette(o.chantier.get("recette", ""))
@@ -542,20 +552,18 @@ func avancer(o: Node) -> bool:
 	var poignee := maxi(1, int(ceil(float(total) / gestes_chantier(r))))
 	var poignee_pleine := poignee
 	var d := depose(o)
-	var m := manque(o)
-	for id in m:
-		if poignee <= 0:
+	# pièce après pièce, dans l'ordre du montage ; ce qui manque au stock est sauté
+	while poignee > 0:
+		var suivante := _suivante(r, d)
+		if suivante == "":
 			break
-		var k := mini(mini(int(m[id]), Etat.disponible(str(id))), poignee)
-		if k <= 0:
-			continue
-		var pris: Dictionary = Etat.detail_cout({id: k})
-		if not Etat.retirer({id: k}):
-			continue
+		var pris: Dictionary = Etat.detail_cout({suivante: 1})
+		if not Etat.retirer({suivante: 1}):
+			break
 		for x in pris:
 			o.chantier["pris"][x] = int(o.chantier["pris"].get(x, 0)) + int(pris[x])
-		d[id] = int(d.get(id, 0)) + k
-		poignee -= k
+		d[suivante] = int(d.get(suivante, 0)) + 1
+		poignee -= 1
 	o.maj_plan()
 	partie.monde.noter_etat(o)
 	if not manque(o).is_empty():
@@ -570,6 +578,18 @@ func avancer(o: Node) -> bool:
 		Etat.signaler(r["evenement"])
 	_maj_effets()
 	return true
+
+
+## Ressource que demande la prochaine pièce à poser parmi celles que le stock possède, ou "".
+func _suivante(r: Dictionary, d: Dictionary) -> String:
+	var reste := d.duplicate()
+	for q in pieces(r):
+		var id := str(q["ressource"])
+		if int(reste.get(id, 0)) > 0:
+			reste[id] = int(reste[id]) - 1
+		elif Etat.disponible(id) > 0:
+			return id
+	return ""
 
 
 ## Démonter un plan : tout ce qui y a été déposé revient au stock ; une amélioration rend le
@@ -596,39 +616,79 @@ func demonter(o: Node) -> void:
 
 
 # ------------------------------------------------------------------ plans fantômes
-var _plans: Dictionary = {}     # place_objet -> analyse du dessin (pixels de chaque ressource)
+var _plans: Dictionary = {}     # place_objet -> silhouette pâle et planche des pièces
 
 
-## Image du bâtiment de la recette r en plan fantôme, avec ce qui est déjà déposé dessiné en
-## couleurs pleines : chaque ressource du coût prend les pixels du dessin qui ressemblent le plus
-## à son icône, révélés du pied vers le haut à mesure qu'on la dépose. Marche pour tous les
-## bâtiments, sans dessin d'étape à faire (data/camp.json « plan »).
+## Pièces du bâtiment de la recette r, dans l'ordre de construction, une par unité de ressource
+## (data/chantiers.json, fabriqué par outils/assets_chantiers.py).
+func pieces(r: Dictionary) -> Array:
+	return Donnees.chantiers.get(str(r.get("place_objet", "")), {}).get("pieces", [])
+
+
+## Ressources du dépôt « deja » dans l'ordre où elles se voient : {"posees": [indices de pièces],
+## "attente": [ressources]}. Une pièce ne tient que si toutes celles d'avant sont en place (pas de
+## feuilles sur un toit sans perches) : ce qui arrive trop tôt attend en tas au pied du chantier.
+func montage(r: Dictionary, deja: Dictionary) -> Dictionary:
+	var reste := deja.duplicate()
+	var posees := []
+	var attente := []
+	var tient := true
+	var liste := pieces(r)
+	for i in liste.size():
+		var id := str(liste[i]["ressource"])
+		if int(reste.get(id, 0)) <= 0:
+			tient = false
+			continue
+		reste[id] = int(reste[id]) - 1
+		if tient:
+			posees.append(i)
+		else:
+			attente.append(id)
+	return {"posees": posees, "attente": attente}
+
+
+## Image du bâtiment de la recette r en plan fantôme, avec ce qui est déjà déposé : chaque
+## ressource y ajoute sa propre pièce, à sa place (une bûche, une perche ; des feuilles, un pan de
+## toit). Tout déposé, c'est le dessin du bâtiment fini, au pixel près.
 func texture_plan(r: Dictionary, deja: Dictionary) -> Texture2D:
 	var a := _analyser(r)
 	if a.is_empty():
 		return null
 	var img: Image = a["fantome"].duplicate()
-	var src: Image = a["image"]
-	var cout: Dictionary = r.get("cout", {})
-	for id in a["groupes"]:
-		var px: PackedInt32Array = a["groupes"][id]
-		var f := clampf(float(deja.get(id, 0)) / maxf(1.0, float(cout.get(id, 1))), 0.0, 1.0)
-		var n := int(round(px.size() * f))
-		var w := src.get_width()
-		for i in n:
-			var x := px[i] % w
-			var y := px[i] / w
-			img.set_pixel(x, y, src.get_pixel(x, y))
+	var m := montage(r, deja)
+	var liste := pieces(r)
+	# la charpente d'abord, puis ce qui la recouvre
+	for couche in ["cache", "vu"]:
+		for i in m["posees"]:
+			var q: Array = liste[i].get(couche, [])
+			if not q.is_empty():
+				img.blit_rect_mask(a["planche"], a["planche"], Rect2i(q[0], q[1], q[2], q[3]), Vector2i(q[4], q[5]))
+	_dessiner_attente(img, m["attente"])
 	var t := ImageTexture.create_from_image(img)
 	t.set_size_override(Vector2i(img.get_width() / Donnees.ECHELLE_ART, img.get_height() / Donnees.ECHELLE_ART))
 	return t
 
 
+## Petit tas, au pied du plan, des ressources déposées qui ne peuvent pas encore être montées.
+func _dessiner_attente(img: Image, attente: Array) -> void:
+	var n := mini(attente.size(), int(conf().get("plan", {}).get("attente_max", 6)))
+	for i in n:
+		var chemin := Donnees.icone_ressource(str(attente[i]))
+		if chemin == "":
+			continue
+		var ic := Donnees.image_art(chemin)
+		var pas := maxi(1, mini(ic.get_width() / 2, (img.get_width() - ic.get_width()) / maxi(1, n - 1)))
+		var x := (img.get_width() - ic.get_width() - pas * (n - 1)) / 2 + pas * i
+		var y := img.get_height() - ic.get_height() - (i % 2) * 3
+		img.blend_rect(ic, Rect2i(Vector2i.ZERO, ic.get_size()), Vector2i(x, y))
+
+
+## Silhouette pâle du bâtiment et planche de ses pièces, lues une fois par bâtiment.
 func _analyser(r: Dictionary) -> Dictionary:
-	var cle := "%s|%s" % [r.get("place_objet", ""), r.get("id", "")]
+	var cle := str(r.get("place_objet", ""))
 	if _plans.has(cle):
 		return _plans[cle]
-	var sp: Dictionary = Donnees.objets.get(r.get("place_objet", ""), {}).get("sprite", {})
+	var sp: Dictionary = Donnees.objets.get(cle, {}).get("sprite", {})
 	if not sp.has("feuille"):
 		return {}
 	var e := Donnees.ECHELLE_ART
@@ -638,28 +698,9 @@ func _analyser(r: Dictionary) -> Dictionary:
 	var anims: Dictionary = sp.get("animations", {})
 	if not anims.is_empty():
 		ligne = int(anims.values()[0].get("ligne", 0))
-	var src := Donnees.image_art(sp["feuille"]).get_region(Rect2i(0, ligne * h, w, h))
+	var ch: Dictionary = Donnees.chantiers.get(cle, {})
+	var src := Donnees.image_art(ch.get("dessin", sp["feuille"])).get_region(Rect2i(0, ligne * h, w, h))
 	var pc: Dictionary = conf().get("plan", {})
-	# couleurs de chaque ressource : les pixels opaques de son icône
-	var teintes := {}
-	for id in r.get("cout", {}):
-		var cols := []
-		var chemin := Donnees.icone_ressource(str(id))
-		if chemin != "":
-			var ic := Donnees.image_art(chemin)
-			var vus := {}
-			for y in ic.get_height():
-				for x in ic.get_width():
-					var c := ic.get_pixel(x, y)
-					if c.a > 0.5 and not vus.has(c.to_rgba32()):
-						vus[c.to_rgba32()] = true
-						cols.append(c)
-		teintes[id] = cols
-	# chaque couleur du dessin va à la ressource la plus proche (calculé une fois par couleur)
-	var choix := {}
-	var groupes := {}
-	for id in teintes:
-		groupes[id] = []
 	var base := Donnees.couleur(str(pc.get("fantome_couleur", "ciel_4")))
 	var fantome := Image.create(w, h, false, Image.FORMAT_RGBA8)
 	var a_f := float(pc.get("fantome_opacite", 0.22))
@@ -675,46 +716,7 @@ func _analyser(r: Dictionary) -> Dictionary:
 			var g := base
 			g.a = a_c if bord else a_f * (0.6 + 0.4 * c.get_luminance())
 			fantome.set_pixel(x, y, g)
-			if teintes.is_empty():
-				continue
-			var k := c.to_rgba32()
-			if not choix.has(k):
-				var meilleur := ""
-				var dist := INF
-				for id in teintes:
-					for t in teintes[id]:
-						var dd: float = (c.r - t.r) * (c.r - t.r) * 0.3 + (c.g - t.g) * (c.g - t.g) * 0.59 + (c.b - t.b) * (c.b - t.b) * 0.11
-						if dd < dist:
-							dist = dd
-							meilleur = id
-				if meilleur == "":
-					meilleur = teintes.keys()[0]
-				choix[k] = meilleur
-			# ordre d'apparition : du pied vers le haut, bord irrégulier comme un vrai montage
-			var bruit := absi(hash([x, y])) % 7
-			groupes[choix[k]].append([(h - y) * 8 + bruit, y * w + x])
-	# une ressource sans pixel à elle en prend aux plus gros groupes (sinon on ne la verrait jamais)
-	for id in groupes:
-		if groupes[id].is_empty():
-			var plus_gros := ""
-			for j in groupes:
-				if plus_gros == "" or groupes[j].size() > groupes[plus_gros].size():
-					plus_gros = j
-			if plus_gros != "" and groupes[plus_gros].size() > 8:
-				var g2: Array = groupes[plus_gros]
-				g2.sort()
-				var part: int = g2.size() / (r.get("cout", {}).size() + 1)
-				groupes[id] = g2.slice(g2.size() - part)
-				groupes[plus_gros] = g2.slice(0, g2.size() - part)
-	var res := {}
-	for id in groupes:
-		var g3: Array = groupes[id]
-		g3.sort()
-		var px := PackedInt32Array()
-		for q in g3:
-			px.append(int(q[1]))
-		res[id] = px
-	var a := {"image": src, "fantome": fantome, "groupes": res}
+	var a := {"image": src, "fantome": fantome, "planche": Donnees.image_art(ch["planche"]) if ch.has("planche") else null}
 	_plans[cle] = a
 	return a
 

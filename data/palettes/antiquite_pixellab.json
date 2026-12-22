@@ -98,6 +98,10 @@
     "sprites/antiquite/comptoir.png",
     "sprites/antiquite/scories_fondeur_1.png",
     "sprites/antiquite/scories_fondeur_2.png",
-    "sprites/camp/four_fondeur.png"
+    "sprites/camp/four_fondeur.png",
+    "sprites/chantiers/charrette.png",
+    "sprites/chantiers/canal.png",
+    "sprites/chantiers/comptoir.png",
+    "sprites/chantiers/bas_fourneau.png"
   ]
 }

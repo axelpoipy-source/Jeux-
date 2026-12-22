@@ -1,0 +1,866 @@
+#!/usr/bin/env python3
+"""Pièces des chantiers (demande d'Axel du 22/12) : chaque ressource déposée sur un plan ajoute SA
+pièce au bâtiment. Une bûche déposée = une perche dressée ; des feuilles = un pan de toit couvert.
+
+Pour chaque bâtiment, PLANS dit : les zones du dessin final (formes grossières, le contour exact
+est retrouvé en suivant les traits du dessin) et l'ordre de construction, une pièce par unité du
+coût. Une pièce a une partie visible (morceau exact du dessin final) et parfois une partie cachée
+à la fin (charpente, noyau de moellons), dessinée ici et recouverte par les pièces suivantes.
+Toutes les pièces posées redonnent le dessin final au pixel près.
+
+Sortie : assets/sprites/chantiers/<bâtiment>.png (planche des pièces) et data/chantiers.json.
+Usage : python3 outils/assets_chantiers.py [planche_de_controle.png]
+À relancer si le dessin d'un bâtiment ou son coût change (tests/test_chantiers.gd le vérifie).
+"""
+import glob
+import heapq
+import json
+import os
+import sys
+
+import numpy as np
+from PIL import Image, ImageDraw
+
+RACINE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
+ECHELLE = 2
+
+
+# ------------------------------------------------------------------ formes (en pixels d'art)
+def L(*p, w=3):
+    """Trait brisé x1,y1,x2,y2… d'épaisseur w."""
+    return ("L", p, w)
+
+
+def P(*p):
+    """Polygone x1,y1,x2,y2…"""
+    return ("P", p, 0)
+
+
+def E(x, y, rx, ry=None):
+    """Ellipse de centre x,y."""
+    return ("E", (x, y, rx, ry or rx), 0)
+
+
+def R(x1, y1, x2, y2):
+    return ("P", (x1, y1, x2, y1, x2, y2, x1, y2), 0)
+
+
+def F(forme, couleur):
+    """La forme, limitée aux pixels d'une couleur (COULEURS)."""
+    return ("F", forme, couleur)
+
+
+COULEURS = {
+    "vert": lambda r, g, b: (g > r + 4) & (g > b + 10),
+    "clair": lambda r, g, b: (r + g + b > 480),
+    "ivoire": lambda r, g, b: (r > 150) & (g > 125) & (b > 90),
+    "ocre": lambda r, g, b: (r - b > 62) & (r > 100),
+    "sombre": lambda r, g, b: (r + g + b < 190),
+    "jaune": lambda r, g, b: (r > 170) & (g > 140) & (r - b > 70),
+    "bleu": lambda r, g, b: (b > r + 12),
+    "gris": lambda r, g, b: (abs(r - b) < 26) & (r + g + b > 150),
+}
+TOUT = ("T", None, 0)
+
+
+def masque(f, art):
+    h, w = art.shape[:2]
+    if f[0] == "T":
+        return art[..., 3] > 25
+    if f[0] == "F":
+        r, g, b = (art[..., i].astype(int) for i in range(3))
+        return masque(f[1], art) & COULEURS[f[2]](r, g, b)
+    im = Image.new("1", (w, h))
+    d = ImageDraw.Draw(im)
+    if f[0] == "L":
+        d.line(f[1], fill=1, width=f[2], joint="curve")
+    elif f[0] == "P":
+        d.polygon(f[1], fill=1)
+    else:
+        x, y, rx, ry = f[1]
+        d.ellipse((x - rx, y - ry, x + rx, y + ry), fill=1)
+    return np.array(im)
+
+
+# ------------------------------------------------------------------ pièces de charpente et noyaux
+def perche(*p, w=4):
+    return ("perche", p, w)
+
+
+def noyau(matiere, forme, n, **k):
+    """n morceaux d'une matière cachée à la fin (moellons, argile, sable, terre…)."""
+    return ("noyau", matiere, forme, n, k)
+
+
+def bouche(zone):
+    """Le dessin final sans ce que la zone y ajoute (roche sans peinture, terre sans pousses)."""
+    return ("bouche", zone)
+
+
+# Coût des bâtiments : data/recettes/*.json. Une étape : (ressource, zones, nombre, options).
+#   zones : nom d'une zone, à partager en « nombre » morceaux (assises du bas vers le haut), ou
+#   liste de noms (un par pièce ; un tuple réunit plusieurs zones) ; None : pièces cachées seules.
+#   options : caches = une liste de dessins cachés par pièce ; rangs, pente, sens du partage.
+def et(res, zones, n=0, **k):
+    return (res, zones, n, k)
+
+
+PLANS = {}
+
+PLANS["abri_branches"] = {
+    "zones": [
+        ("cote", P(56, 15, 120, 0, 120, 108, 60, 108, 52, 60, 44, 28)),
+        ("devant", P(0, 20, 44, 24, 60, 70, 60, 108, 0, 108)),
+        ("av_d", L(40, 22, 57, 60, 77, 98)), ("av_g", L(12, 76, 38, 35, 51, 21)), ("av_g", L(2, 74, 11, 69)),
+        ("croix", L(75, 5, 82, 13)), ("croix", L(88, 7, 80, 13)), ("croix", L(65, 13, 68, 19)),
+        ("croix", L(72, 13, 66, 22)), ("croix", L(61, 18, 55, 26)), ("croix", L(53, 21, 55, 26)),
+        ("pied", L(86, 82, 90, 92)), ("pied", L(68, 82, 74, 94)),
+        ("porte", L(31, 53, 31, 84)), ("porte", L(53, 60, 53, 92)), ("porte", L(31, 53, 54, 59)),
+        ("branche", L(79, 105, 88, 97, 100, 90, 115, 83)), ("branche", L(82, 94, 90, 97)), ("branche", L(99, 92, 96, 104)),
+        ("branche", L(107, 88, 108, 93))],
+    "ordre": [
+        et("bois", ["av_d", "av_g", "croix", "pied", "porte", "branche"],
+           caches=[[], [], [perche(44, 28, 84, 11)], [perche(78, 9, 113, 74), perche(86, 10, 62, 60), perche(70, 18, 91, 92)], [],
+                   [perche(54, 48, 106, 42), perche(60, 72, 113, 62), perche(24, 50, 50, 46, w=3)]]),
+        et("feuilles", ["devant"]), et("feuilles", "cote", 3)]}
+
+PLANS["tente_peaux"] = {
+    "zones": [("peau", TOUT), ("h1", L(41, 8, 49, 24, w=2)), ("h2", L(47, 9, 50, 24, w=2)), ("h3", L(52, 4, 52, 24)),
+              ("h4", L(61, 5, 54, 24, w=2)), ("h5", L(63, 13, 56, 24, w=2))],
+    "ordre": [
+        et("bois", ["h1", "h5", "h2", "h4", "h3", None],
+           caches=[[perche(41, 8, 52, 27, 87, 105)], [perche(63, 12, 52, 27, 13, 103)], [perche(47, 8, 52, 27, 62, 111)],
+                   [perche(61, 5, 52, 27, 33, 110)], [perche(52, 4, 52, 27, 98, 88)], [perche(52, 25, 6, 88), perche(24, 66, 80, 66, w=3)]]),
+        et("cuir", "peau", 4, rangs=1)]}
+
+PLANS["maison_torchis"] = {
+    "zones": [
+        ("mur", TOUT), ("toit", P(71, 0, 90, 12, 144, 58, 134, 82, 100, 90, 71, 94, 40, 90, 8, 80, 0, 60, 55, 12)),
+        ("r1", P(0, 80, 15, 80, 15, 115, 0, 115)), ("r2", E(39, 129, 13, 8)), ("r3", P(130, 82, 144, 82, 144, 112, 132, 112)),
+        ("pg", L(18, 84, 18, 110)), ("pg", L(33, 92, 33, 118)), ("pp", L(58, 98, 58, 131)), ("pp", L(82, 98, 84, 130, w=7)),
+        ("pd", L(110, 92, 110, 114)), ("pd", L(126, 82, 126, 108)), ("lin", L(55, 95, 90, 95, w=5)),
+        ("rond", L(13, 116, 20, 122, w=9)), ("rond", L(97, 131, 134, 114, w=9))],
+    "ordre": [
+        et("bois", ["pg", "pp", "pd", "lin", "rond", None, None, None],
+           caches=[[], [], [], [perche(18, 84, 127, 84)], [perche(20, 100, 56, 100, w=3), perche(90, 100, 126, 100, w=3),
+                   perche(20, 111, 56, 111, w=3), perche(90, 111, 126, 111, w=3)],
+                   [perche(71, 10, 10, 66), perche(71, 10, 134, 66)], [perche(71, 10, 36, 82), perche(71, 10, 108, 82)],
+                   [perche(71, 10, 71, 88), perche(28, 52, 116, 52, w=3), perche(46, 34, 98, 34, w=3)]]),
+        et("argile", "mur", 6, rangs=2), et("herbes", "toit", 4, rangs=4), et("pierre", ["r1", "r3", "r2"])]}
+
+PLANS["tas_bois"] = {"zones": [("b", TOUT)], "ordre": [et("bois", "b", 4, rangs=4, pente=0.48)]}
+
+PLANS["foyer_pierres"] = {
+    "zones": [("cendre", E(37, 25, 24, 12))] + [("s%d" % i, E(x, y, 5, 4)) for i, (x, y) in enumerate(
+        [(7, 25), (14, 15), (25, 9), (41, 7), (56, 10), (66, 17), (70, 28), (62, 36), (46, 41), (30, 40), (14, 37)])],
+    "ordre": [et("pierre", [("s9", "s10"), ("s8", "s7"), ("s0", "s1"), ("s6", "s5"), ("s2", "s3"), ("s4", "cendre")])]}
+
+PLANS["cadre_tanner"] = {
+    "zones": [("liens", TOUT), ("peau", P(20, 24, 32, 18, 46, 18, 56, 24, 52, 40, 58, 56, 40, 58, 24, 62, 26, 40)),
+              ("g", L(10, 8, 19, 78)), ("g", L(12, 38, 3, 64)), ("d", L(57, 2, 65, 70)), ("haut", L(5, 18, 63, 7)),
+              ("bas", L(12, 73, 69, 61))],
+    "ordre": [et("bois", ["g", "d", "bas", "haut"]), et("peau", ["liens", "peau"])]}
+
+PLANS["aire_taille"] = {
+    "zones": [("outils", TOUT), ("bas", P(20, 36, 40, 40, 60, 34, 60, 42, 40, 49, 20, 44)),
+              ("table", P(12, 24, 32, 15, 62, 18, 62, 28, 40, 38, 14, 32)), ("cote", E(6, 32, 6, 6)), ("cote", E(8, 42, 8, 5)),
+              ("cote", E(15, 53, 6, 6)), ("cote", E(69, 36, 6, 6)), ("outils", P(38, 2, 52, 2, 66, 10, 66, 16, 48, 19, 38, 18))],
+    "ordre": [et("pierre", ["bas", "table", "cote", "outils"])]}
+
+PLANS["sechoir"] = {
+    "zones": [("v1", R(16, 18, 41, 52)), ("v2", R(42, 12, 60, 50)), ("a", L(7, 18, 20, 78)), ("b", L(16, 18, 2, 68)),
+              ("c", L(61, 4, 74, 62)), ("d", L(70, 3, 57, 52)), ("barre", L(2, 28, 74, 7))],
+    "ordre": [et("bois", ["a", "b", "c", "d", "barre"]), et("cordelette", ["v1", "v2"])]}
+
+PLANS["peau_provisions"] = {
+    "zones": [("peau", TOUT), ("g", L(4, 7, 8, 14)), ("g", L(3, 24, 8, 26)), ("g", L(2, 66, 5, 72)),
+              ("d", L(76, 7, 72, 14)), ("d", L(77, 24, 72, 26)), ("d", L(77, 66, 75, 72))],
+    "ordre": [et("bois", ["g", "d"], caches=[[perche(4, 8, 16, 18, w=3), perche(3, 70, 14, 62, w=3)],
+                                              [perche(76, 8, 64, 18, w=3), perche(76, 70, 66, 62, w=3)]]),
+              et("peau", "peau", 2, rangs=1)]}
+
+PLANS["remise"] = {
+    "zones": [("arr", R(12, 27, 22, 67)), ("arr", R(58, 27, 68, 67)), ("et1", P(10, 33, 70, 33, 70, 46, 10, 46)),
+              ("et2", P(10, 52, 70, 52, 70, 65, 10, 65)), ("cl1", R(17, 36, 62, 42)), ("cl2", R(17, 54, 62, 60)),
+              ("pg", L(8, 28, 8, 78, w=6)), ("pd", L(71, 28, 71, 78, w=6)), ("toit", P(0, 0, 80, 0, 80, 29, 0, 29))],
+    "ordre": [et("bois", ["pg", "pd", "arr"]), et("bois", "et2", 2, rangs=1), et("bois", "et1", 2, rangs=1),
+              et("bois", None, 3, caches=[[perche(6, 26, 74, 26)], [perche(8, 26, 14, 4), perche(71, 26, 66, 4), perche(40, 26, 40, 4)],
+                                           [perche(12, 5, 68, 5), perche(24, 26, 27, 4), perche(56, 26, 53, 4)]]),
+              et("cordelette", ["cl2", "cl1"]), et("herbes", "toit", 4, rangs=2)]}
+
+PLANS["fosse_reserve"] = {
+    "zones": [("trou", TOUT)] + [("a", E(x, y, 4, 4)) for x, y in [(7, 32), (22, 47), (32, 50), (44, 51)]] +
+             [("b", E(x, y, 4, 4)) for x, y in [(55, 50), (65, 44), (72, 36), (75, 28)]] +
+             [("c", E(x, y, 4, 3)) for x, y in [(71, 22), (60, 11), (50, 9), (6, 24)]] +
+             [("peau", P(12, 14, 40, 6, 58, 12, 60, 18, 14, 38, 10, 28)), ("os", L(12, 41, 70, 16, w=5)), ("os", E(4, 25, 2))],
+    "ordre": [et("pierre", [("a", "trou"), "b", "c"]), et("os", ["os"]), et("peau", ["peau"])]}
+
+PLANS["hutte_herbes"] = {
+    "zones": [("paille", TOUT), ("porte", R(54, 80, 80, 110)), ("mg", L(51, 80, 52, 107)), ("md", L(82, 80, 82, 107)),
+              ("crocs", L(2, 71, 6, 78, 16, 60)), ("crocs", L(136, 70, 132, 74, 124, 58)), ("piq", L(35, 104, 36, 111, w=5)),
+              ("piq", L(94, 100, 97, 114, w=5)), ("piq", L(17, 92, 18, 99, w=5)), ("piq", L(125, 92, 124, 98, w=5)),
+              ("lien", L(44, 38, 57, 43, 80, 43, 98, 37)), ("lien", L(32, 54, 52, 62, 86, 62, 108, 54)),
+              ("lien", R(60, 2, 79, 20))],
+    "ordre": [
+        et("bois", [("mg", "md"), "piq", "crocs", None],
+           caches=[[perche(50, 80, 84, 80)], [perche(36, 108, 42, 50, 69, 14, 97, 50, 96, 110)],
+                   [perche(16, 98, 20, 50, 69, 12, 120, 50, 124, 96)],
+                   [perche(18, 58, 50, 63, 90, 63, 122, 58, w=3), perche(34, 34, 57, 39, 84, 39, 106, 34, w=3), perche(69, 12, 69, 78)]]),
+        et("herbes", "paille", 7, rangs=3, derriere=(["lien"], P(10, 60, 40, 14, 100, 14, 126, 60))), et("herbes", ["porte"]), et("cordelette", ["lien"])]}
+
+PLANS["hutte_mammouth"] = {
+    "zones": [
+        ("cuir", TOUT), ("bg", L(33, 92, 38, 63)),
+        ("def_g", L(41, 38, 28, 46, 16, 62, 15, 80, w=6)), ("def_g", P(8, 80, 24, 78, 26, 98, 8, 98)),
+        ("def_d", L(53, 41, 64, 58, 69, 80, 66, 100, w=6)), ("def_d", P(54, 98, 72, 98, 72, 112, 54, 112)),
+        ("femur", L(6, 54, 6, 86, w=6)), ("socle", L(77, 106, 86, 99, 114, 92, w=7)), ("arc_g", L(12, 58, 18, 40, 30, 23, w=5)),
+        ("arc_g", L(30, 23, 44, 15, 58, 12, w=5)), ("arc_d", L(76, 16, 92, 28, 104, 44, 115, 68, w=5)), ("arc_d", L(118, 72, 118, 90, w=6)),
+        ("arc_e", L(104, 22, 120, 38, 131, 62, w=5)), ("os_d", L(125, 94, 129, 76, 136, 64, w=6)),
+        ("crane", P(34, 50, 48, 54, 60, 58, 66, 66, 60, 66, 44, 60, 32, 58)),
+        ("plat", F(P(60, 18, 82, 20, 80, 32, 60, 28), "ivoire")), ("plat", F(P(66, 38, 84, 48, 84, 68, 66, 52), "ivoire")),
+        ("plat", L(92, 72, 94, 92, w=5))],
+    "ordre": [
+        et("os", ["femur", "socle", "def_g", "def_d", "arc_g", "arc_d", "arc_e", "os_d"]),
+        et("bois", ["bg", None, None, None],
+           caches=[[perche(38, 60, 62, 60)], [perche(70, 8, 22, 88)], [perche(70, 8, 110, 90)], [perche(26, 40, 112, 40), perche(70, 8, 84, 96)]]),
+        et("os", ["crane", "plat"]), et("cuir", "cuir", 6, rangs=3)]}
+
+PLANS["paroi_peinte"] = {
+    "zones": [("roche", TOUT), ("noir", F(P(24, 20, 66, 12, 72, 52, 24, 58), "sombre")), ("rouge_g", F(P(18, 24, 48, 20, 48, 62, 18, 62), "ocre")),
+              ("rouge_d", F(P(48, 14, 70, 10, 74, 54, 48, 58), "ocre"))],
+    "ordre": [et("pierre", "roche", 4, rangs=3, dessous=["noir", "rouge_g", "rouge_d"]), et("graisse", ["noir"]), et("ocre", ["rouge_g", "rouge_d"])],
+    "exact": ["noir", "rouge_g", "rouge_d"]}
+
+PLANS["tumulus"] = {
+    "zones": [("terre", TOUT), ("pierres", P(0, 28, 16, 32, 28, 42, 50, 42, 68, 32, 80, 32, 80, 68, 0, 68)),
+              ("stele", P(30, 2, 44, 2, 45, 24, 30, 24)),
+              ("bois_g", P(5, 12, 28, 12, 30, 32, 8, 32)), ("bois_g", F(R(24, 28, 34, 42), "ivoire")),
+              ("bois_d", L(38, 32, 56, 21, w=4)), ("bois_d", P(58, 18, 70, 18, 66, 30, 58, 30)), ("bois_d", F(R(48, 32, 60, 40), "ivoire")),
+              ("bois_d", L(56, 65, 76, 54, w=5))],
+    "ordre": [et("pierre", "pierres", 7, rangs=2, derriere=(["bois_d"], R(4, 40, 64, 62))), et("ocre", ["terre"], derriere=(["bois_g", "bois_d"], P(16, 34, 30, 26, 60, 26, 66, 40, 20, 42))), et("pierre", ["stele"]), et("os", ["bois_g", "bois_d"])]}
+
+PLANS["nasse"] = {
+    "zones": [("tresse", TOUT)],
+    "ordre": [et("bois", None, 6, caches=[
+        [perche(3, 52, 30, 48, 62, 38, 72, 20, w=3)], [perche(3, 52, 22, 24, 44, 8, 64, 5, w=3)], [perche(3, 52, 36, 34, 74, 14, w=3)],
+        [perche(3, 52, 30, 26, 70, 8, w=3)], [perche(58, 4, 66, 20, 62, 40, w=3)], [perche(28, 20, 36, 34, 36, 48, w=3)]]),
+              et("fibres", "tresse", 4, rangs=1)]}
+
+PLANS["fumoir"] = {
+    "zones": [("toit", TOUT), ("poissons", R(41, 34, 65, 66)), ("c1", L(22, 4, 32, 12)), ("c1", L(31, 4, 24, 11)),
+              ("p_av", L(34, 60, 36, 78, w=5)), ("p_ar", L(12, 22, 3, 58)), ("p_ar", L(16, 56, 16, 70)),
+              ("cd", L(66, 14, 46, 36)), ("cg", L(55, 16, 74, 38)), ("pd", L(66, 34, 73, 62, w=6))],
+    "ordre": [et("bois", ["p_ar", "p_av", "cd", "cg", "pd", "c1", None, None],
+                 caches=[[perche(24, 8, 3, 60)], [perche(26, 8, 37, 78)], [], [], [], [perche(26, 8, 62, 20)],
+                         [perche(14, 30, 42, 36, w=3), perche(8, 48, 36, 58, w=3)], [perche(38, 12, 18, 66, w=3), perche(48, 16, 32, 70, w=3)]]),
+              et("ecorce_bouleau", "toit", 3, rangs=2), et("ecorce_bouleau", ["poissons"])]}
+
+PLANS["champ"] = {
+    "zones": [("bord_b", TOUT), ("bord_g", P(0, 20, 34, 20, 22, 42, 26, 62, 30, 82, 0, 84)), ("bord_h", P(34, 40, 34, 0, 144, 0, 144, 60, 122, 66, 122, 42)),
+              ("terre", P(72, 17, 104, 26, 122, 40, 126, 52, 112, 64, 80, 82, 66, 82, 46, 68, 30, 64, 20, 50, 34, 38, 50, 26)),
+              ("br_h", L(16, 42, 36, 24, 50, 11)), ("br_h", L(24, 23, 40, 23)), ("br_h", L(90, 14, 104, 26, 124, 38, w=4)), ("br_h", L(96, 10, 106, 24, 126, 21)),
+              ("br_b", L(82, 94, 100, 80, 122, 70, 138, 68, w=5)), ("br_b", L(100, 78, 124, 76))],
+    "ordre": [et("pierre", ["bord_g", "bord_h", "bord_b"], caches=[[bouche("terre")], [], []]), et("bois", ["br_h", "br_b"]),
+              et("cereales", "terre", 4, rangs=2)], "pousses": "jaune"}
+
+PLANS["champ_legumes"] = {
+    "zones": [("bord", TOUT)] + [("v%d" % (i + 1), R(x1, 40, x2, 97)) for i, (x1, x2) in enumerate([(16, 44), (44, 60), (60, 101)])] +
+             [("v4", P(58, 2, 101, 2, 101, 30, 97, 47, 60, 47))] +
+             [("t1", L(x, y1, x, y2)) for x, y1, y2 in [(23, 9, 46), (36, 12, 46), (50, 5, 46)]] +
+             [("t2", L(x, y1, x + 1, y2)) for x, y1, y2 in [(41, 44, 68), (57, 40, 68), (70, 44, 68), (85, 43, 68)]],
+    "ordre": [et("pierre", "bord", 3, rangs=2, caches=[[("masque", "terre", R(16, 40, 101, 97))], [], []]),
+              et("bois", ["t1", "t2"]), et("legumineuses", ["v1", "v2", "v3", "v4"])]}
+
+PLANS["grenier"] = {
+    "zones": [("mur", TOUT), ("toit", P(18, 0, 24, 4, 52, 16, 34, 46, 0, 30)), ("sg", R(5, 53, 14, 68)), ("sm", R(29, 62, 39, 80)), ("sd", R(58, 52, 61, 62)),
+              ("plg", P(0, 44, 10, 48, 34, 58, 34, 66, 24, 62, 0, 53)), ("pld", P(34, 58, 58, 48, 68, 46, 68, 54, 46, 62, 34, 66)),
+              ("pig", L(51, 18, 66, 32)), ("pig", L(53, 15, 49, 22)), ("ech", P(46, 56, 58, 52, 66, 76, 52, 80))],
+    "ordre": [et("bois", [("sg", "sm"), "sd", "plg", "pld", None, "pig", None],
+                 caches=[[], [perche(61, 34, 61, 60)], [], [], [perche(10, 30, 10, 52), perche(35, 44, 35, 62)],
+                         [perche(20, 4, 52, 17), perche(51, 18, 36, 46)], [perche(20, 4, 4, 30), perche(36, 11, 20, 38), perche(10, 18, 42, 32, w=3)]]),
+              et("argile", "mur", 3, rangs=1), et("herbes", "toit", 3, rangs=3, pente=-0.42), et("bois", ["ech"])]}
+
+_pieux = [(4, 36, 60), (12, 23, 50), (28, 12, 48), (42, 12, 48), (57, 3, 42), (72, 6, 42), (87, 7, 42), (102, 15, 46), (115, 20, 50),
+          (124, 33, 60), (119, 60, 100), (108, 64, 108), (97, 70, 112), (88, 69, 114), (43, 72, 114), (30, 66, 110), (18, 60, 104), (9, 56, 96)]
+PLANS["enclos"] = {
+    "zones": [("cl_ar", P(0, 0, 132, 0, 132, 56, 100, 50, 66, 44, 30, 50, 0, 56)), ("cl_g", P(0, 50, 16, 56, 46, 80, 46, 120, 0, 120)),
+              ("cl_d", P(132, 50, 116, 56, 86, 80, 86, 120, 132, 120)), ("por_g", R(47, 76, 66, 120)), ("por_d", R(66, 76, 85, 120)),
+              ("lien_h", L(46, 86, 84, 86, w=4)), ("lien_b", L(46, 112, 84, 112, w=4))] +
+             [("p%d" % (i // 3), L(x, y1, x, y2)) for i, (x, y1, y2) in enumerate(_pieux)],
+    "ordre": [et("bois", ["p%d" % i for i in range(6)], caches=[[perche(x, y1, x, y2) for x, y1, y2 in _pieux[i * 3:i * 3 + 3]] for i in range(6)]),
+              et("bois", "cl_ar", 2, rangs=1), et("bois", ["cl_g", "cl_d", "por_g", "por_d"]), et("cordelette", ["lien_b", "lien_h"])]}
+
+PLANS["four_potier"] = {
+    "zones": [("dome", TOUT), ("p1", P(0, 34, 14, 34, 18, 48, 12, 56, 0, 54)), ("p2", P(18, 46, 32, 46, 34, 62, 26, 64, 20, 56)),
+              ("p2", P(5, 54, 22, 54, 22, 68, 5, 68))],
+    "ordre": [et("pierre", None, 4, caches=[noyau("pierre", P(22, 40, 72, 36, 72, 48, 46, 56, 22, 54), 4, rangs=1)]),
+              et("argile", "dome", 6, rangs=3), et("argile", ["p1", "p2"])]}
+
+PLANS["puits"] = {
+    "zones": [("barre", TOUT), ("mur", P(10, 32, 54, 32, 55, 72, 11, 72)), ("pg", L(6, 16, 9, 30, 9, 68, w=5)), ("pd", L(56, 6, 56, 54, w=5)), ("pd", R(47, 0, 55, 5)),
+              ("barre", L(2, 26, 62, 4)), ("barre", R(28, 10, 40, 32)), ("barre", L(33, 14, 33, 50)), ("seau", P(53, 53, 72, 53, 70, 76, 54, 76))],
+    "ordre": [et("pierre", "mur", 8, rangs=3, derriere=(["barre"], R(12, 34, 54, 70))), et("bois", ["pg", "pd", "barre", "seau"])]}
+
+PLANS["metier_tisser"] = {
+    "zones": [("fils", P(15, 18, 46, 10, 52, 46, 20, 56)), ("toile", P(22, 52, 48, 42, 52, 60, 24, 68)),
+              ("pd1", R(20, 72, 36, 84)), ("pd2", R(37, 66, 56, 80)),
+              ("g1", L(9, 18, 20, 81)), ("g2", L(10, 40, 3, 74)), ("g2", L(6, 17, 9, 26)), ("d1", L(50, 10, 61, 68)), ("d2", L(47, 4, 52, 12)),
+              ("d2", L(58, 6, 52, 14)), ("d2", L(50, 24, 50, 40, w=2)), ("haut", L(3, 28, 48, 13)), ("bas", L(13, 76, 63, 58))],
+    "ordre": [et("bois", ["g1", "g2", "d1", "d2", "bas", "haut"], caches=[[], [], [], [perche(51, 14, 49, 58, w=3)], [], []]),
+              et("cordelette", ["fils"]), et("pierre", ["pd1", "pd2"]), et("cordelette", ["toile"])]}
+
+_pals = [(12, 25), (25, 36), (36, 47), (47, 56), (56, 67), (67, 80), (80, 90), (90, 100), (100, 109), (109, 122)]
+PLANS["palissade"] = {
+    "zones": [("p%d" % i, R(a, 0, b, 124)) for i, (a, b) in enumerate(_pals)] +
+             [("e0", L(4, 106, 11, 92, w=5)), ("e1", L(25, 81, 41, 122, w=6)), ("e2", L(69, 76, 80, 110, w=6)), ("e3", L(109, 58, 125, 97, w=5)),
+              ("l0", L(12, 56, 26, 56, w=6)), ("l0", L(26, 53, 56, 49, w=4)), ("l0", R(38, 56, 57, 85)), ("l1", L(56, 49, 80, 42, 100, 37, 121, 32, w=4)),
+              ("l2", L(12, 98, 25, 97, w=6)), ("l2", L(34, 92, 64, 88, w=4)), ("l3", L(66, 80, 80, 84, 92, 77, 121, 70, w=4))],
+    "ordre": [et("bois", None, 2, caches=[[perche(12, 111, 64, 102, w=5)], [perche(64, 102, 121, 89, w=5)]]),
+              et("bois", ["p%d" % i for i in range(10)], derriere=(["e0", "e1", "e2", "e3", "l0", "l1", "l2", "l3"], P(12, 10, 122, 10, 122, 90, 90, 94, 60, 105, 12, 114))), et("bois", ["e0", "e1", "e2", "e3", "l2", "l3", "l0", "l1"])]}
+
+PLANS["menhir"] = {
+    "zones": [("bloc", TOUT), ("r1", P(0, 100, 26, 98, 34, 112, 38, 124, 0, 124)), ("r2", P(4, 80, 18, 82, 20, 98, 0, 104)),
+              ("r3", P(74, 92, 92, 92, 92, 118, 78, 112)), ("r4", P(44, 116, 66, 104, 80, 108, 80, 128, 44, 128))],
+    "ordre": [et("pierre", ["r1", "r3", "r2", "r4"]), et("pierre", "bloc", 16, rangs=8)]}
+
+PLANS["four_fondeur"] = {
+    "zones": [("corps", TOUT), ("socle", P(0, 48, 14, 54, 34, 58, 34, 68, 0, 68)), ("arche", P(34, 62, 34, 46, 44, 40, 56, 46, 56, 66, 50, 56, 42, 54)),
+              ("tuyere", P(38, 56, 48, 54, 56, 62, 56, 68, 44, 68)), ("col", E(29, 10, 16, 8))],
+    "ordre": [et("pierre", "socle", 4, rangs=2), et("pierre", "arche", 2, rangs=1, derriere=(["tuyere"], P(34, 54, 50, 50, 50, 62, 34, 66))), et("argile", "corps", 10, rangs=4), et("pot", ["tuyere", "col"])]}
+
+PLANS["charrette"] = {
+    "zones": [("av", P(24, 22, 56, 36, 56, 58, 24, 52)), ("dr", P(54, 36, 90, 16, 92, 30, 64, 44, 56, 58)), ("int_g", P(26, 22, 60, 4, 62, 24, 44, 34)),
+              ("int_d", P(60, 3, 92, 16, 58, 36, 60, 20)), ("roue", E(77, 48, 14, 18)), ("roue2", P(26, 16, 42, 14, 36, 22, 26, 24)),
+              ("branc", L(2, 78, 44, 53, w=4)), ("lien1", L(41, 54, 46, 58, w=4)), ("lien2", L(53, 36, 54, 56, w=4))],
+    "ordre": [et("bois", [None, "branc"], caches=[[perche(37, 34, 77, 48, w=5), perche(28, 48, 60, 56), perche(56, 56, 88, 36), perche(28, 48, 60, 30), perche(60, 30, 88, 36)], []]),
+              et("roue", ["roue2", "roue"], caches=[[("disque", 37, 34, 9, 15)], []]),
+              et("bois", ["int_g", "int_d", "av", "dr"]), et("cordelette", ["lien1", "lien2"])]}
+
+PLANS["canal"] = {
+    "zones": [("terre", TOUT), ("eau", P(14, 58, 38, 70, 70, 40, 92, 24, 72, 20, 40, 40)), ("van", P(60, 0, 78, 0, 78, 22, 62, 12)),
+              ("van2", P(78, 0, 96, 6, 96, 28, 78, 22))],
+    "ordre": [et("pierre", "terre", 4, rangs=1, caches=[noyau("terre", P(14, 58, 38, 70, 70, 40, 92, 24, 72, 20, 40, 40), 4, rangs=1)]),
+              et("bois", ["van", ("van2", "eau")])]}
+
+PLANS["comptoir"] = {
+    "zones": [("compt", TOUT), ("caisse", P(4, 72, 28, 70, 30, 92, 4, 92)), ("potg", P(0, 48, 14, 48, 14, 74, 0, 74)), ("potd", P(66, 44, 84, 42, 84, 56, 68, 56)),
+              ("etal", P(20, 42, 42, 42, 42, 62, 20, 58)), ("etal", P(56, 90, 98, 70, 100, 82, 66, 96, 56, 96)),
+              ("ban_g", P(14, 20, 38, 12, 60, 40, 48, 46)), ("ban_d", P(38, 12, 64, 4, 92, 22, 86, 30, 60, 40)),
+              ("p1", L(14, 17, 17, 56)), ("p2", L(47, 40, 47, 72)), ("p3", L(65, 0, 65, 4)), ("p3", L(65, 42, 65, 50)), ("p4", L(91, 19, 90, 24)), ("p4", L(88, 30, 87, 52))],
+    "ordre": [et("bois", ["p1", "p2", "p3", "p4"], caches=[[], [], [perche(65, 2, 65, 50)], [perche(90, 20, 87, 54)]]),
+              et("bois", None, 3, caches=[[perche(15, 62, 47, 80), perche(47, 80, 88, 60)], [perche(15, 20, 48, 42), perche(48, 42, 91, 23)],
+                                           [perche(15, 20, 65, 5), perche(65, 5, 91, 23)]]), et("bois", ["caisse"]),
+              et("argile", "compt", 6, rangs=2), et("fibres", ["ban_g", "ban_d"]), et("pot", ["potg", "potd"]), et("tablette_argile", ["etal"])]}
+
+PLANS["bas_fourneau"] = {
+    "zones": [("corps", TOUT), ("sou_g", P(0, 50, 14, 50, 27, 68, 27, 72, 0, 66)), ("sou_d", P(56, 54, 76, 44, 76, 64, 50, 66)),
+              ("tas_n", P(34, 64, 56, 64, 56, 80, 34, 80)), ("tas_r", P(57, 64, 74, 64, 74, 80, 57, 80))],
+    "ordre": [et("pierre", None, 4, caches=[noyau("pierre", P(21, 46, 53, 46, 55, 59, 19, 59), 4, rangs=2)]),
+              et("argile", "corps", 12, rangs=5), et("cuir", ["sou_g", "sou_d"]), et("pierre", ["tas_n", "tas_r"])]}
+
+PLANS["four_a_chaux"] = {
+    "zones": [("cail", TOUT), ("tour", P(18, 2, 64, 2, 69, 60, 66, 70, 48, 74, 40, 74, 14, 69, 14, 54)), ("gueule", P(28, 56, 40, 54, 42, 68, 40, 84, 6, 84, 6, 74, 26, 72)), ("cuve", E(41, 16, 17, 6))],
+    "ordre": [et("argile", None, 2, caches=[noyau("argile", P(19, 50, 64, 50, 65, 67, 48, 71, 19, 67), 2, rangs=1)]), et("pierre", "tour", 7, rangs=4),
+              et("argile", ["cuve"]), et("pierre", ["cail"]), et("argile", ["gueule"])]}
+
+PLANS["cadran_solaire"] = {
+    "zones": [("base", R(0, 60, 68, 84)), ("fut", R(0, 38, 68, 62)), ("tete", R(0, 0, 68, 40)), ("disque", E(34, 19, 17, 9)),
+              ("style", P(24, 0, 31, 0, 42, 22, 38, 25, 32, 22, 28, 14))],
+    "ordre": [et("pierre", "base", 2, rangs=1), et("pierre", "fut", 2, rangs=2), et("pierre", "tete", 2, rangs=1), et("ostracon", ["disque"], derriere=(["style"], E(34, 19, 16, 8))), et("bois", ["style"])]}
+
+_pil = [P(5, 74, 30, 78, 30, 144, 5, 144), P(38, 70, 60, 62, 62, 128, 34, 128), P(66, 56, 90, 50, 92, 114, 64, 114), P(94, 40, 122, 28, 124, 98, 92, 98)]
+PLANS["aqueduc"] = {
+    "zones": [("haut", TOUT)] + [("pil%d" % i, f) for i, f in enumerate(_pil)] +
+             [("eau", P(4, 60, 108, 6, 118, 10, 16, 70))],
+    "ordre": [et("plan_geometre", None, 1, caches=[[perche(7, 134, 20, 140, 31, 134, w=2), perche(37, 119, 50, 125, 60, 119, w=2),
+                                                      perche(67, 104, 78, 110, 90, 104, w=2), perche(95, 90, 108, 95, 120, 90, w=2)]])] +
+             [et("pierre", "pil%d" % i, 3, rangs=3) for i in range(4)] +
+             [et("bois", None, 6, caches=[[perche(6, 74, 44, 57)], [perche(44, 57, 82, 40)], [perche(82, 40, 122, 22)],
+                                           [perche(4, 60, 40, 43), perche(24, 50, 24, 66)], [perche(40, 43, 76, 26), perche(60, 34, 60, 50)],
+                                           [perche(76, 26, 114, 9), perche(96, 17, 96, 34)]]),
+              et("pierre", "haut", 8, rangs=1), et("mortier", "eau", 6, rangs=1)]}
+
+PLANS["agora"] = {
+    "zones": [("sol", TOUT), ("murs", P(0, 38, 26, 50, 98, 14, 100, 50, 32, 86, 2, 76)), ("marches", P(30, 86, 100, 48, 106, 56, 40, 92)),
+              ("toit", P(0, 40, 84, 0, 98, 20, 28, 54, 18, 44))],
+    "ordre": [et("mortier", None, 4, caches=[noyau("mortier", P(0, 78, 44, 56, 104, 48, 152, 76, 76, 118), 4, rangs=1)]),
+              et("pierre", "sol", 5, rangs=2), et("pierre", "marches", 2, rangs=1), et("pierre", "murs", 5, rangs=1),
+              et("bois", None, 4, caches=[[perche(4, 42, 78, 6), perche(28, 52, 96, 19)], [perche(4, 42, 18, 34, 28, 52), perche(28, 30, 48, 44)],
+                                           [perche(48, 20, 68, 34), perche(66, 11, 86, 25)], [perche(16, 46, 90, 10)]]),
+              et("pierre", "toit", 4, rangs=2, pente=0.5)]}
+
+PLANS["voie_pavee"] = {
+    "zones": [("pave", TOUT), ("bg", P(0, 48, 90, 0, 100, 14, 14, 62, 0, 58)), ("bd", P(56, 88, 156, 36, 156, 52, 72, 96))],
+    "ordre": [et("bois", None, 2, caches=[[perche(6, 54, 90, 12, w=4)], [perche(66, 88, 150, 46, w=4)]]),
+              et("sable", None, 6, caches=[noyau("sable", P(8, 58, 92, 12, 148, 46, 68, 90), 6, rangs=2)]),
+              et("pierre", "bg", 2, rangs=1), et("pierre", "bd", 2, rangs=1), et("pierre", "pave", 10, rangs=4)]}
+
+PLANS["thermes"] = {
+    "zones": [("socle", TOUT), ("mur_g", P(2, 42, 28, 58, 60, 40, 66, 62, 30, 88, 2, 74)), ("mur_d", P(140, 42, 116, 58, 84, 40, 84, 62, 108, 84, 142, 74)),
+              ("mur_c", R(62, 38, 86, 64)),
+              ("toit_g", P(0, 42, 54, 14, 66, 34, 64, 40, 28, 58)), ("toit_d", P(142, 42, 92, 14, 82, 34, 84, 40, 116, 58)),
+              ("tamb", P(53, 20, 94, 20, 94, 32, 84, 40, 64, 40, 53, 32)), ("dome", E(73, 11, 20, 12)), ("bassin", P(54, 80, 76, 68, 96, 79, 74, 92))],
+    "ordre": [et("pierre", "socle", 9, rangs=2),
+              et("mortier", None, 8, caches=[noyau("mortier", P(2, 44, 28, 58, 60, 42, 66, 62, 30, 88, 2, 74), 4, rangs=2) +
+                                              noyau("mortier", P(140, 44, 116, 58, 84, 42, 84, 62, 108, 84, 142, 74), 4, rangs=2)]),
+              et("pierre", "mur_g", 3, rangs=1), et("pierre", "mur_d", 3, rangs=1), et("pierre", ["mur_c"]), et("pierre", "tamb", 3, rangs=1),
+              et("bois", None, 10, caches=[[perche(4, 42, 56, 16)], [perche(28, 56, 64, 38)], [perche(4, 42, 28, 56), perche(20, 34, 44, 48), perche(38, 25, 58, 40)],
+                                            [perche(140, 42, 92, 16)], [perche(116, 56, 84, 38)], [perche(140, 42, 116, 56), perche(124, 34, 102, 48), perche(108, 25, 90, 40)],
+                                            [perche(55, 20, 62, 5, 73, 1)], [perche(91, 20, 84, 5, 73, 1)], [perche(73, 1, 73, 22)], [perche(55, 14, 92, 14)]]),
+              et("pot", ["toit_g", "toit_d"]), et("pot", "dome", 2, rangs=1), et("pierre", ["bassin"])]}
+
+PLANS["moulin_eau"] = {
+    "zones": [("mur", R(6, 38, 72, 92)), ("toit", P(0, 41, 40, 10, 72, 34, 72, 40)), ("porte", R(18, 64, 34, 92)),
+              ("canal", R(71, 22, 112, 32)), ("roue", R(66, 33, 112, 80)), ("chute", F(R(71, 30, 79, 78), "bleu")), ("chute", R(68, 78, 112, 96)),
+              ("jante", F(R(66, 33, 112, 80), "clair"))],
+    "ordre": [et("mortier", None, 1, caches=[noyau("mortier", R(7, 82, 70, 90), 1)]), et("pierre", "mur", 12, rangs=4),
+              et("mortier", None, 1, caches=[noyau("mortier", R(8, 39, 72, 42), 1)]),
+              et("bois", ["porte", None, None], caches=[[], [perche(2, 40, 40, 13), perche(40, 13, 72, 35)], [perche(22, 38, 22, 28), perche(40, 38, 40, 14), perche(58, 38, 58, 27), perche(6, 39, 72, 39)]]),
+              et("bois", "toit", 3, rangs=1), et("bois", "roue", 3, rangs=1), et("bois", [("canal", "chute", "jante")])]}
+
+PLANS["moulin_vent"] = {
+    "zones": [("corps", R(34, 30, 80, 96)), ("comble", P(34, 52, 56, 28, 82, 52)), ("t1", L(32, 124, 52, 100, w=5)), ("t2", L(56, 98, 56, 126, w=5)), ("t3", L(82, 124, 60, 97, w=5)),
+              ("v1", R(54, 3, 70, 41)), ("v1", R(68, 51, 106, 66)), ("v2", R(43, 63, 58, 102)), ("v2", R(6, 39, 46, 54)),
+              ("b1", R(53, 0, 56, 41)), ("b2", R(103, 49, 112, 56)), ("b3", R(56, 64, 59, 102)), ("b4", R(0, 47, 9, 56))],
+    "ordre": [et("bois", ["t1", "t3", "t2", None, None], caches=[[], [], [], [perche(37, 92, 76, 92, w=5), perche(38, 52, 38, 92), perche(75, 52, 75, 92)],
+                                                                    [perche(38, 54, 56, 32), perche(56, 32, 76, 54), perche(38, 54, 75, 54)]]),
+              et("pierre", None, 6, caches=[noyau("pierre", E(56, 82, 17, 6), 3, rangs=1) + noyau("pierre", E(56, 73, 15, 5), 3, rangs=1)]),
+              et("bois", "corps", 6, rangs=1, derriere=(["v2", "b1", "b3"], R(37, 52, 76, 91))), et("bois", ["comble"]),
+              et("bois", ["b1", "b2", "b3", "b4"], caches=[[perche(56, 1, 56, 50)], [perche(56, 53, 108, 53)], [perche(56, 53, 56, 100)], [perche(4, 52, 56, 52)]]),
+              et("voile", ["v1", "v2"])]}
+
+PLANS["horloge"] = {
+    "zones": [("mur", R(0, 30, 44, 88)), ("toit", P(0, 40, 12, 28, 30, 24, 36, 24, 44, 40, 24, 50, 12, 34)), ("fleche", P(8, 14, 21, 0, 34, 14, 22, 20)),
+              ("beff", R(10, 15, 33, 32)), ("cloche", E(21, 22, 5, 5)), ("cadran", P(6, 42, 19, 46, 19, 60, 6, 56)), ("aig", E(12, 51, 4, 5)),
+              ("porte", P(9, 67, 15, 69, 15, 80, 9, 77)), ("grille", L(32, 50, 32, 56, w=3)), ("grille", L(32, 66, 32, 72, w=3))],
+    "ordre": [et("pierre", "mur", 6, rangs=3, moitie=0), et("bois", ["porte", None], caches=[[], [perche(3, 60, 22, 68), perche(22, 68, 41, 60)]]),
+              et("pierre", "mur", 6, rangs=3, moitie=1),
+              et("bois", None, 4, caches=[[perche(3, 40, 13, 30, 23, 48)], [perche(23, 48, 42, 40)], [perche(13, 30, 34, 26, 42, 40)], [perche(18, 38, 36, 34)]]),
+              et("pierre", "toit", 4, rangs=2), et("bois", "beff", 2, rangs=1), et("pierre", "fleche", 2, rangs=1),
+              et("bronze", ["cloche"]), et("fer", ["grille", "cadran", "aig"])]}
+
+PLANS["haut_fourneau"] = {
+    "zones": [("tour", TOUT), ("souf", P(0, 28, 24, 36, 24, 44, 20, 62, 0, 62)), ("arche", P(18, 56, 26, 50, 40, 52, 40, 72, 18, 70)),
+              ("roue", P(50, 60, 54, 52, 64, 48, 74, 58, 60, 70, 50, 70)), ("auge", P(44, 70, 76, 58, 80, 62, 80, 74, 54, 84, 44, 78)),
+              ("souf_h", L(8, 32, 24, 40)), ("souf_h", L(9, 32, 9, 48))],
+    "ordre": [et("argile", None, 4, caches=[noyau("argile", P(27, 42, 51, 42, 51, 68, 27, 68), 4, rangs=2)]), et("pierre", "arche", 3, rangs=2),
+              et("pierre", "tour", 8, rangs=6, moitie=0), et("argile", None, 4, caches=[noyau("argile", P(30, 4, 50, 4, 54, 36, 28, 36), 4, rangs=4)]),
+              et("pierre", "tour", 9, rangs=6, moitie=1),
+              et("bois", "auge", 2, rangs=1), et("bois", "roue", 2, rangs=1), et("bois", ["souf", "souf_h"])]}
+
+
+# ------------------------------------------------------------------ découpe le long des traits
+def etendre(depart, dans, art):
+    """Étend les germes (>= 0) à tout le masque « dans », en suivant les couleurs : deux pixels
+    voisins très différents, ou un trait sombre, coûtent cher à franchir."""
+    h, w = dans.shape
+    lab = np.where(dans, depart, -1)
+    dist = np.full((h, w), np.inf)
+    c = art[..., :3].astype(float)
+    lum = c @ (0.3, 0.59, 0.11)
+    tas = []
+    for y, x in zip(*np.nonzero(lab >= 0)):
+        dist[y, x] = 0
+        tas.append((0.0, int(y), int(x)))
+    heapq.heapify(tas)
+    while tas:
+        d, y, x = heapq.heappop(tas)
+        if d > dist[y, x]:
+            continue
+        for dy, dx in ((0, 1), (1, 0), (0, -1), (-1, 0), (1, 1), (1, -1), (-1, 1), (-1, -1)):
+            a, b = y + dy, x + dx
+            if 0 <= a < h and 0 <= b < w and dans[a, b]:
+                p = 1 + np.abs(c[a, b] - c[y, x]).sum() / 30 + (4 if lum[a, b] < 45 else 0)
+                if d + p < dist[a, b]:
+                    dist[a, b] = d + p
+                    lab[a, b] = lab[y, x]
+                    heapq.heappush(tas, (d + p, a, b))
+    # pixels isolés (hors de portée des germes) : au plus proche à vol d'oiseau
+    reste = np.argwhere(dans & (lab < 0))
+    if len(reste):
+        germes = np.argwhere(lab >= 0)
+        for y, x in reste:
+            i = np.argmin(((germes - (y, x)) ** 2).sum(1))
+            lab[y, x] = lab[tuple(germes[i])]
+    return lab
+
+
+def eroder(m):
+    r = m.copy()
+    r[1:] &= m[:-1]
+    r[:-1] &= m[1:]
+    r[:, 1:] &= m[:, :-1]
+    r[:, :-1] &= m[:, 1:]
+    return r
+
+
+def zones(plan, art):
+    dans = art[..., 3] > 0
+    noms = []
+    lab = np.full(dans.shape, -1)
+    exact = plan.get("exact", [])
+    for nom, f in plan["zones"]:
+        if nom not in noms:
+            noms.append(nom)
+        lab[masque(f, art) & dans] = noms.index(nom)
+    germes = np.full(dans.shape, -1)
+    for i, nom in enumerate(noms):
+        m = lab == i
+        if nom in exact:
+            germes[m] = i
+            continue
+        e = eroder(m)
+        germes[e if e.sum() > 0.3 * m.sum() else m] = i
+    lab = etendre(germes, dans, art)
+    return {nom: lab == i for i, nom in enumerate(noms)}
+
+
+def partager(m, n, art, rangs=0, pente=0.0, moitie=None):
+    """n morceaux de surface proche, en assises du bas vers le haut, coupés le long des traits."""
+    if moitie is not None:      # la moitié basse (0) ou haute (1) du mur, au même niveau partout
+        ys = np.nonzero(m)[0]
+        mi = np.median(ys)
+        yy = np.arange(m.shape[0])[:, None]
+        m = m & ((yy >= mi) if moitie == 0 else (yy < mi))
+    if n == 1:
+        return [m]
+    ys, xs = np.nonzero(m)
+    v = ys + pente * xs
+    if not rangs:
+        rangs = max(1, min(n, round((n * (np.ptp(v) + 1) / (np.ptp(xs) + 1)) ** 0.5)))
+    base, plus = divmod(n, rangs)
+    par_rang = [base + (1 if i < plus else 0) for i in range(rangs)]
+    germes = np.full(m.shape, -1)
+    ordre = np.argsort(-v, kind="stable")
+    debut = k = 0
+    for q in par_rang:
+        fin = debut + round(len(ordre) * q / n)
+        if k + q == n:
+            fin = len(ordre)
+        lot = ordre[debut:fin]
+        lot = lot[np.argsort(xs[lot], kind="stable")]
+        for part in np.array_split(lot, q):
+            c = np.zeros(m.shape, bool)
+            c[ys[part], xs[part]] = True
+            e = eroder(eroder(c))
+            if e.sum() < 0.15 * c.sum():
+                e = eroder(c) if eroder(c).any() else c
+            germes[e] = k
+            k += 1
+        debut = fin
+    lab = etendre(germes, m, art)
+    return [lab == i for i in range(n)]
+
+
+# ------------------------------------------------------------------ dessin des parties cachées
+TONS = {   # du plus sombre au plus clair ; ramenés ensuite aux couleurs des dessins existants
+    "bois": [(26, 16, 18), (74, 48, 36), (104, 70, 48), (132, 94, 64), (160, 122, 84)],
+    "pierre": [(26, 24, 30), (72, 70, 72), (104, 100, 98), (134, 126, 120), (164, 156, 148)],
+    "argile": [(48, 30, 26), (112, 74, 48), (138, 94, 60), (156, 110, 72), (178, 130, 88)],
+    "mortier": [(74, 66, 66), (140, 128, 118), (160, 148, 134), (176, 164, 148), (192, 180, 162)],
+    "sable": [(112, 84, 56), (168, 134, 88), (184, 150, 100), (196, 164, 112), (208, 178, 126)],
+    "terre": [(38, 26, 24), (66, 46, 36), (80, 56, 42), (92, 66, 48), (108, 78, 54)],
+}
+
+
+def _dessiner_perche(p, w, dans, rng):
+    h, l = dans.shape
+    img = np.zeros((h, l, 4), np.uint8)
+    y, x = np.mgrid[0:h, 0:l]
+    t = TONS["bois"]
+    for i in range(0, len(p) - 2, 2):
+        x1, y1, x2, y2 = p[i:i + 4]
+        dx, dy = x2 - x1, y2 - y1
+        lg = max(1.0, (dx * dx + dy * dy) ** 0.5)
+        s = ((x - x1) * dx + (y - y1) * dy) / lg
+        e = ((x - x1) * dy - (y - y1) * dx) / lg      # écart signé
+        if dy < 0 or (dy == 0 and dx > 0):
+            e = -e
+        r = w / 2
+        dedans = (np.abs(e) <= r) & (s >= -0.5) & (s <= lg + 0.5)
+        ton = np.where(np.abs(e) > r - 0.9, 0, np.where(e > 0.2, 3, 1 if w <= 3 else 2))
+        if w >= 4:
+            ton = np.where((np.abs(e) <= r - 0.9) & (e < -0.6), 1, ton)
+        fil = np.sin(s * 0.9 + rng.random() * 6) + 0.4 * rng.random(ton.shape)
+        ton = np.where((ton > 0) & (fil > 1.05), np.minimum(4, ton + 1), ton)
+        img[dedans] = np.concatenate([np.array(t, np.uint8)[ton], np.full(ton.shape + (1,), 255, np.uint8)], 2)[dedans]
+    img[~dans] = 0
+    return img
+
+
+def _dessiner_matiere(m, matiere, rng):
+    h, l = m.shape
+    img = np.zeros((h, l, 4), np.uint8)
+    t = np.array(TONS[matiere], np.uint8)
+    ton = rng.choice([2, 2, 2, 3, 3, 1], size=(h, l))
+    if matiere == "pierre":        # moellons : petites pierres cernées
+        ys, xs = np.nonzero(m)
+        k = max(1, round(len(ys) / 34))
+        g = rng.choice(len(ys), k, replace=False)
+        d = (ys[:, None] - ys[g][None]) ** 2 * 1.6 + (xs[:, None] - xs[g][None]) ** 2
+        idx = np.full((h, l), -1)
+        idx[ys, xs] = d.argmin(1)
+        joint = np.zeros((h, l), bool)
+        joint[:-1] |= idx[:-1] != idx[1:]
+        joint[:, :-1] |= idx[:, :-1] != idx[:, 1:]
+        clair = np.zeros((h, l), bool)
+        clair[1:] = joint[:-1]
+        ton = np.where(joint, 0, np.where(clair, 4, ton))
+    bord = m & ~eroder(m)
+    ton = np.where(bord, 0 if matiere in ("pierre", "argile") else 1, ton)
+    img[m] = np.concatenate([t[ton], np.full((h, l, 1), 255, np.uint8)], 2)[m]
+    return img
+
+
+def _dessiner_disque(x, y, rx, ry, dans):
+    h, l = dans.shape
+    img = np.zeros((h, l, 4), np.uint8)
+    b, a = np.mgrid[0:h, 0:l]
+    d = ((a - x) / rx) ** 2 + ((b - y) / ry) ** 2
+    ton = np.where(d > 0.82, 0, np.where((a - x) % 5 < 1, 1, np.where((a - x) % 5 < 3, 3, 2)))
+    ton = np.where(d < 0.05, 0, ton)
+    m = (d <= 1) & dans
+    img[m] = np.concatenate([np.array(TONS["bois"], np.uint8)[ton], np.full((h, l, 1), 255, np.uint8)], 2)[m]
+    return img
+
+
+def _boucher(m, art, zone, rng, pousses=None):
+    """Le dessin sous m : chaque pixel prend la couleur d'un voisin qui n'est pas dans m."""
+    if pousses:
+        r, g, b = (art[..., i].astype(int) for i in range(3))
+        dedans, m = m, m & COULEURS[pousses](r, g, b)
+    else:
+        dedans = m
+    img = np.zeros_like(art)
+    libres = np.argwhere(((dedans & ~m) if pousses else (zone & ~m)))
+    for y, x in np.argwhere(m):
+        d = ((libres - (y, x)) ** 2).sum(1)
+        proches = np.argpartition(d, min(6, len(d) - 1))[:6]
+        img[y, x] = art[tuple(libres[rng.choice(proches)])]
+    if pousses:
+        img[dedans & ~m] = art[dedans & ~m]
+    return img
+
+
+# ------------------------------------------------------------------ fabrication
+def composer(nom, plan, cout, art, palette):
+    """Liste des pièces [(ressource, image cachée ou None, image visible ou None)], dans l'ordre."""
+    rng = np.random.default_rng(sum(map(ord, nom)))
+    z = zones(plan, art)
+    dans = art[..., 3] > 0
+    fond = np.zeros(dans.shape, bool)
+    pieces = []
+    for res, quoi, n, k in plan["ordre"]:
+        k = dict(k)
+        caches = k.pop("caches", [])
+        dessous = k.pop("dessous", [])
+        derriere = k.pop("derriere", None)
+        if quoi is None:
+            visibles = [None] * n
+        elif isinstance(quoi, str):
+            m = z[quoi].copy()
+            for q in dessous:      # la roche se partage peintures comprises
+                m |= z[q]
+            visibles = partager(m, n, art, **k)
+        else:
+            visibles = []
+            for q in quoi:
+                m = None
+                for a in (q if isinstance(q, tuple) else (q,)) if q else ():
+                    m = z[a] if m is None else m | z[a]
+                visibles.append(m)
+        # un noyau partagé donne un morceau par pièce
+        if caches and isinstance(caches[0], tuple):
+            lots = []
+            for c in range(0, len(caches[0]), 5):
+                _, mat, f, nb, opt = caches[0][c:c + 5]
+                lots += [[("masque", mat, p)] for p in partager(masque(f, art) & dans, nb, art, **opt)]
+            caches = lots
+        # ce que des pièces à venir couvriront (corde, perche) se prolonge derrière, sans trou
+        suites = None
+        if derriere:
+            couvert = np.any([z[a] for a in derriere[0]], 0) & masque(derriere[1], art)
+            g = np.full(dans.shape, -1)
+            for i, v in enumerate(visibles):
+                g[v] = i
+            suites = np.where(couvert, etendre(g, (g >= 0) | couvert, art), -1)
+        # un bois visible par morceaux (sous une corde, un feuillage) est dessiné d'un seul tenant
+        if res == "bois" and isinstance(quoi, list):
+            caches = [list(c) for c in caches] or [[] for _ in quoi]
+            for i, q in enumerate(quoi):
+                noms = q if isinstance(q, tuple) else (q,)
+                caches[i] += [perche(*f[1], w=max(3, f[2])) for a, f in plan["zones"] if a in noms and f[0] == "L" and f[2] >= 3]
+        assert not caches or len(caches) == len(visibles), (nom, res, len(caches), len(visibles))
+        for i, vis in enumerate(visibles):
+            cache = np.zeros_like(art)
+            for c in caches[i] if caches else []:
+                if c[0] == "perche":
+                    im = _dessiner_perche(c[1], c[2], dans, rng)
+                elif c[0] == "masque":
+                    im = _dessiner_matiere(c[2] if isinstance(c[2], np.ndarray) else masque(c[2], art) & dans, c[1], rng)
+                elif c[0] == "disque":
+                    im = _dessiner_disque(*c[1:], dans)
+                else:
+                    im = _boucher(z[c[1]], art, z.get("terre", dans), rng, plan.get("pousses"))
+                    im[im[..., 3] == 0] = 0
+                op = im[..., 3] > 0
+                if c[0] != "bouche":
+                    im[op, :3] = palette[((im[op, None, :3].astype(int) - palette[None].astype(int)) ** 2 @ (3, 6, 1)).argmin(1)]
+                cache[op] = im[op]
+            if suites is not None:
+                # pas les pixels qui touchent la corde ou la perche à venir : son ombre y reste
+                net = vis & eroder(eroder(~np.any([z[a] for a in derriere[0]], 0)))
+                pts = np.argwhere(net if net.any() else vis)
+                for y, x in np.argwhere(suites == i):
+                    d = (np.abs(pts - (y, x)) * ((1, 60) if res in ("bois", "herbes") else (3, 1))).sum(1)
+                    cache[y, x] = art[tuple(pts[d.argmin()])]
+            for q in dessous:
+                m = vis & z[q]
+                im = _boucher(z[q], art, vis & ~np.any([z[a] for a in dessous], 0), rng) if m.any() else cache
+                cache[m] = im[m]
+            if dessous:
+                vis = vis & ~np.any([z[a] for a in dessous], 0)
+            v = None
+            if vis is not None:
+                assert not (fond & vis).any(), (nom, res, i)
+                fond |= vis
+                v = np.where(vis[..., None], art, 0).astype(np.uint8)
+            pieces.append((res, cache if cache[..., 3].any() else None, v))
+    assert (fond == dans).all(), "%s : %d pixels sans pièce" % (nom, (dans & ~fond).sum())
+    compte = {}
+    for i, (res, c, v) in enumerate(pieces):
+        compte[res] = compte.get(res, 0) + 1
+        vus = sum(int((a[..., 3] > 0).sum()) for a in (c, v) if a is not None)
+        assert vus >= 6, "%s : pièce %d (%s) presque invisible" % (nom, i, res)
+    assert compte == cout, "%s : pièces %s, coût %s" % (nom, compte, cout)
+    return pieces
+
+
+def ecrire(nom, feuille, pieces):
+    """Planche compacte des pièces ; renvoie sa déclaration."""
+    morceaux = []
+    for i, (res, c, v) in enumerate(pieces):
+        for couche, im in (("cache", c), ("vu", v)):
+            if im is None:
+                continue
+            ys, xs = np.nonzero(im[..., 3])
+            if len(ys):
+                x, y = int(xs.min()), int(ys.min())
+                morceaux.append([i, couche, x, y, im[y:ys.max() + 1, x:xs.max() + 1]])
+    larg = 256
+    x = y = haut = 0
+    decl = [{"ressource": res} for res, _, _ in pieces]
+    poses = []
+    for q in sorted(morceaux, key=lambda q: -q[4].shape[0]):
+        h, w = q[4].shape[:2]
+        if x + w > larg:
+            x, y, haut = 0, y + haut, 0
+        poses.append((x, y, q[4]))
+        decl[q[0]][q[1]] = [x, y, w, h, q[2], q[3]]
+        x, haut = x + w, max(haut, h)
+    pl = np.zeros((-(-(y + haut) // 4) * 4, larg, 4), np.uint8)
+    for x, y, im in poses:
+        pl[y:y + im.shape[0], x:x + im.shape[1]] = im
+    chemin = "sprites/chantiers/%s.png" % nom
+    Image.fromarray(pl).save(os.path.join(RACINE, "assets", chemin))
+    return {"dessin": feuille, "planche": chemin, "pieces": decl}
+
+
+def donnees():
+    couts, objets = {}, {}
+
+    def voir(x):
+        if isinstance(x, dict):
+            if "id" in x and "sprite" in x:
+                objets.setdefault(x["id"], x)
+            for v in x.values():
+                voir(v)
+        elif isinstance(x, list):
+            for v in x:
+                voir(v)
+    for f in sorted(glob.glob(RACINE + "/data/recettes/*.json")):
+        for r in json.load(open(f, encoding="utf-8")).get("recettes", []):
+            if "chantier" in r:
+                couts[r["place_objet"]] = {k: int(v) for k, v in r["cout"].items()}
+    for f in glob.glob(RACINE + "/data/objets/*.json"):
+        voir(json.load(open(f, encoding="utf-8")))
+    return couts, objets
+
+
+def main():
+    couts, objets = donnees()
+    os.makedirs(RACINE + "/assets/sprites/chantiers", exist_ok=True)
+    arts = {}
+    for nom in couts:
+        s = objets[nom]["sprite"]
+        l = list(s["animations"].values())[0]["ligne"]
+        w, h = (int(v) * ECHELLE for v in s["cadre"])
+        im = Image.open(os.path.join(RACINE, "assets", s["feuille"])).convert("RGBA").crop((0, l * h, w, (l + 1) * h))
+        arts[nom] = (s["feuille"], np.array(im))
+    # les parties cachées ne prennent que des couleurs déjà présentes dans les dessins de la préhistoire
+    ref = [arts[i][1] for i in ("abri_branches", "tente_peaux", "menhir", "four_potier", "puits", "hutte_herbes", "champ")]
+    palette = np.unique(np.concatenate([a[a[..., 3] == 255][:, :3] for a in ref]), axis=0)
+    sortie = {}
+    rangees = []
+    for nom, cout in couts.items():
+        assert nom in PLANS, "bâtiment sans plan de montage : " + nom
+        pieces = composer(nom, PLANS[nom], cout, arts[nom][1], palette)
+        sortie[nom] = ecrire(nom, arts[nom][0], pieces)
+        rangees.append((nom, arts[nom][1], pieces))
+    with open(RACINE + "/data/chantiers.json", "w", encoding="utf-8") as f:
+        f.write('{\n"_doc": "Généré par outils/assets_chantiers.py : ne pas éditer à la main. Les pièces de chaque bâtiment, une par '
+                'unité de ressource, dans l\'ordre de construction. vu : morceau du dessin final ; cache : partie recouverte par la '
+                'suite ; [x, y, largeur, hauteur] dans la planche, puis place dans le dessin (pixels d\'art).",\n"batiments": {\n')
+        f.write(",\n".join('"%s": {"dessin": "%s", "planche": "%s", "pieces": [\n%s]}' % (
+            nom, d["dessin"], d["planche"], ",\n".join(json.dumps(p, ensure_ascii=False) for p in d["pieces"])) for nom, d in sortie.items()))
+        f.write("\n}}\n")
+    lister_palettes({nom: arts[nom][0] for nom in couts})
+    if len(sys.argv) > 1:
+        controle(rangees, sys.argv[1])
+
+
+def lister_palettes(dessins):
+    """Une planche de pièces a droit aux palettes du dessin dont elle vient, et à celle de la
+    préhistoire PixelLab pour ses parties cachées (tests/test_assets.gd)."""
+    for f in glob.glob(RACINE + "/data/palettes/*.json"):
+        brut = open(f, encoding="utf-8").read()
+        d = json.loads(brut)
+        if "assets" not in d:
+            continue
+        liste = [a for a in d["assets"] if not a.startswith("sprites/chantiers/")]
+        liste += ["sprites/chantiers/%s.png" % nom for nom, dessin in dessins.items()
+                  if dessin in liste or os.path.basename(f) == "prehistoire_pixellab.json"]
+        if liste != d["assets"]:
+            d["assets"] = liste
+            retrait = 1 if brut.startswith('{\n "') else 2
+            open(f, "w", encoding="utf-8").write(json.dumps(d, ensure_ascii=False, indent=retrait) + ("\n" if brut.endswith("\n") else ""))
+
+
+def controle(rangees, chemin):
+    """Planches de contrôle : huit étapes par bâtiment, du plan pâle au bâtiment fini."""
+    par = 7
+    for b in range(0, len(rangees), par):
+        lot = rangees[b:b + par]
+        img = Image.new("RGBA", (8 * 160, sum(a.shape[0] + 14 for _, a, _ in lot)), (90, 120, 70, 255))
+        d = ImageDraw.Draw(img)
+        y = 0
+        for nom, art, pieces in lot:
+            d.text((2, y), "%s %d" % (nom, len(pieces)), fill="yellow")
+            for c in range(8):
+                n = round((c + 1) * len(pieces) / 8)
+                pale = art.copy()
+                pale[..., :3] = (150, 190, 220)
+                pale[..., 3] = np.where(art[..., 3] > 0, 60, 0)
+                im = Image.fromarray(pale)
+                for couche in (1, 2):
+                    for p in pieces[:n]:
+                        if p[couche] is not None:
+                            im.alpha_composite(Image.fromarray(p[couche]))
+                img.alpha_composite(im, (c * 160 + 4, y + 12))
+            y += art.shape[0] + 14
+        img = img.resize((img.width * 2, img.height * 2), 0)
+        img.convert("RGB").save(chemin.replace(".png", "_%d.png" % (b // par)))
+
+
+if __name__ == "__main__":
+    main()
