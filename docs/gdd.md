@@ -151,6 +151,7 @@ Pas de texte sur l'écran de jeu. La bulle en bas à gauche ouvre un carnet d'as
 
 - Besoin « Santé » (barre rouge) : il remonte doucement et tombe sous les morsures ; à zéro, le membre meurt. En tribu, une morsure entame l'état de la tribu.
 - Loup (plaines, collines, forêts), ours des cavernes (forêts), lion des cavernes (plaines), hyène (désert). Ils repèrent l'homme de plus loin la nuit, le traquent et le mordent. Le feu les tient à distance ; toucher le prédateur fait crier et agiter les bras : il recule. Aucun ne rôde à moins de 720 px du camp de départ.
+- **Tanières d'ours** (demande d'Axel, 22/12) : creux sous de vieux arbres (forêt) ou sous de gros rochers (montagne, selon la roche du pays), rares, avec terre battue, empreintes et os devant. L'ours y dort en journée et tout l'hiver, sort le soir. Une phrase prévient à l'approche ; dans les abords, il sort, grogne deux secondes et demie, puis charge qui reste, sans poursuivre qui recule. Torche en main, il ne bouge pas ; crier le fait fuir, le temps de ramasser les os. La tanière vue reste marquée sur la carte. Réglages : `data/carte/generation.json` « tanieres », `comportement.taniere` de l'ours.
 
 ## Arbre des savoirs en bulles (17/12, demande d'Axel)
 
