@@ -1,6 +1,6 @@
 extends Control
-## Atelier de fabrication, en plein écran : une peau de bête tendue entre ses piquets sur une
-## litière de feuilles et de cailloux, où de petites bêtes se promènent (et se cachent sous les
+## Atelier de fabrication, en plein écran : une peau de bête déroulée dans l'herbe
+## d'un pré, où de petites bêtes se promènent (et se cachent sous les
 ## pièces posées) ; le stock rangé à gauche. Décor de l'âge : data/ambiance/<âge>.json, « atelier ». Les ressources posées sur la peau sont
 ## dessinées en grand, chaque pièce avec son propre aspect (data/ressources : « au_sol »,
 ## dessins et scène par outils/atelier_art.py).
@@ -32,7 +32,7 @@ var choix: Array = []         # [{recette, fois, exacte}] de Partie.choix_possib
 const CHOIX_MAX := 4
 const PILE_MIN := 5            # à partir de ce nombre, un lot fabriqué se pose en une seule pile
 var _peau: TextureRect        # la peau de bête
-var _betes_calque: Control    # petites bêtes : sous les pièces (elles s'y cachent), sur la peau et la litière
+var _betes_calque: Control    # petites bêtes : sous les pièces (elles s'y cachent), sur la peau et l'herbe
 var _betes: Array = []        # {noeud, images (8 directions x 2), pos, cap, vitesse, etat, cible, minuteur, pas}
 var _rng := RandomNumberGenerator.new()
 
@@ -48,13 +48,13 @@ func construire(h: Node, p: Node, s: Array, taille: Vector2) -> void:
 	size = taille
 	var decor: Dictionary = Donnees.ambiance.get("atelier", {})
 	var terre := TextureRect.new()
-	terre.texture = Donnees.texture(decor.get("sol", "ui/atelier_terre.png"))
+	terre.texture = Donnees.texture(decor.get("sol", "ui/atelier_prairie.png"))
 	terre.stretch_mode = TextureRect.STRETCH_TILE
 	terre.size = taille
 	terre.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(terre)
 
-	# stock à gauche, sur la litière (même grille que le sac à dos)
+	# stock à gauche, sur l'herbe (même grille que le sac à dos)
 	_stock = Control.new()
 	_stock.position = Vector2(14, 22)
 	_stock.size = Vector2(92, taille.y - 60)
@@ -108,9 +108,9 @@ func construire(h: Node, p: Node, s: Array, taille: Vector2) -> void:
 	actions.add_theme_constant_override("separation", 4)
 	actions.position = Vector2(floor(centre.x - 48), taille.y - 32)
 	add_child(actions)
-	_bouton_icone(actions, "ui/icone_fabriquer.png", "Combiner", combiner).name = "Combiner"
-	_bouton_icone(actions, "ui/icone_rendre.png", "Tout reprendre", vider)
-	var livre := _bouton_icone(actions, "ui/icone_livre.png", "Livre de recettes", func(): hud.ouvrir_livre())
+	_bouton_icone(actions, "ui/atelier/bouton_fabriquer.png", "Combiner", combiner).name = "Combiner"
+	_bouton_icone(actions, "ui/atelier/bouton_rendre.png", "Tout reprendre", vider)
+	var livre := _bouton_icone(actions, "ui/atelier/bouton_livre.png", "Livre de recettes", func(): hud.ouvrir_livre())
 	livre.name = "Livre"
 	if not hud.recettes_neuves().is_empty():
 		var tw := livre.create_tween().set_loops(3)
@@ -700,7 +700,7 @@ func _notification(what: int) -> void:
 
 
 # ------------------------------------------------------------------ petites bêtes
-## Fourmis, scarabée, cloportes (data/ambiance, « atelier.bestioles ») : elles errent sur la litière,
+## Fourmis, scarabée, cloportes (data/ambiance, « atelier.bestioles ») : elles errent dans l'herbe,
 ## traversent parfois la peau et vont se cacher un moment sous une pièce posée. Décor pur, mais
 ## leurs tirages ont une graine (celle de la partie), jamais d'aléatoire nu.
 var _terrain_betes: Rect2
@@ -745,7 +745,7 @@ func _images_bete(chemin: String, case_px: int) -> Array:
 	return res
 
 
-## Un point de la litière, hors de la peau.
+## Un point de l'herbe, hors de la peau.
 func _point_litiere() -> Vector2:
 	for essai in 12:
 		var p := Vector2(_rng.randf_range(_terrain_betes.position.x, _terrain_betes.end.x), _rng.randf_range(_terrain_betes.position.y, _terrain_betes.end.y))
