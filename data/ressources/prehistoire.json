@@ -9,7 +9,8 @@
         "props/atelier/silex_2.png",
         "props/atelier/silex_3.png"
       ],
-      "au_sol_petit": "props/atelier/petit/silex.png"
+      "dessin": "ui/objets/silex.png",
+      "dessin_sac": "ui/objets/sac/silex.png"
     },
     "eclat": {
       "nom": "éclat tranchant",
@@ -20,7 +21,8 @@
         "props/atelier/eclat_2.png",
         "props/atelier/eclat_3.png"
       ],
-      "au_sol_petit": "props/atelier/petit/eclat.png"
+      "dessin": "ui/objets/eclat.png",
+      "dessin_sac": "ui/objets/sac/eclat.png"
     },
     "bois": {
       "nom": "bois",
@@ -31,7 +33,8 @@
         "props/atelier/bois_2.png",
         "props/atelier/bois_3.png"
       ],
-      "au_sol_petit": "props/atelier/petit/bois.png"
+      "dessin": "ui/objets/bois.png",
+      "dessin_sac": "ui/objets/sac/bois.png"
     },
     "baies": {
       "nom": "baies",
@@ -44,7 +47,8 @@
         "props/atelier/baies_1.png",
         "props/atelier/baies_2.png"
       ],
-      "au_sol_petit": "props/atelier/petit/baies.png"
+      "dessin": "ui/objets/baies.png",
+      "dessin_sac": "ui/objets/sac/baies.png"
     },
     "viande_crue": {
       "nom": "viande crue",
@@ -54,10 +58,10 @@
       "icone": "ui/ressources/viande_crue.png",
       "au_sol": [
         "props/atelier/viande_crue_0.png",
-        "props/atelier/viande_crue_1.png",
-        "props/atelier/viande_crue_2.png"
+        "props/atelier/viande_crue_1.png"
       ],
-      "au_sol_petit": "props/atelier/petit/viande_crue.png"
+      "dessin": "ui/objets/viande_crue.png",
+      "dessin_sac": "ui/objets/sac/viande_crue.png"
     },
     "viande_cuite": {
       "nom": "viande cuite",
@@ -69,7 +73,8 @@
         "props/atelier/viande_cuite_0.png",
         "props/atelier/viande_cuite_1.png"
       ],
-      "au_sol_petit": "props/atelier/petit/viande_cuite.png"
+      "dessin": "ui/objets/viande_cuite.png",
+      "dessin_sac": "ui/objets/sac/viande_cuite.png"
     },
     "peau": {
       "nom": "peau",
@@ -79,7 +84,8 @@
         "props/atelier/peau_1.png",
         "props/atelier/peau_2.png"
       ],
-      "au_sol_petit": "props/atelier/petit/peau.png"
+      "dessin": "ui/objets/peau.png",
+      "dessin_sac": "ui/objets/sac/peau.png"
     },
     "os": {
       "nom": "os",
@@ -89,7 +95,8 @@
         "props/atelier/os_1.png",
         "props/atelier/os_2.png"
       ],
-      "au_sol_petit": "props/atelier/petit/os.png"
+      "dessin": "ui/objets/os.png",
+      "dessin_sac": "ui/objets/sac/os.png"
     },
     "cuir": {
       "nom": "cuir",
@@ -98,7 +105,8 @@
         "props/atelier/cuir_0.png",
         "props/atelier/cuir_1.png"
       ],
-      "au_sol_petit": "props/atelier/petit/cuir.png"
+      "dessin": "ui/objets/cuir.png",
+      "dessin_sac": "ui/objets/sac/cuir.png"
     },
     "cape_fourrure": {
       "nom": "cape de fourrure",
@@ -108,11 +116,11 @@
       "description": "Une peau à poils jetée sur les épaules et nouée au cou : coupe le vent, mais l'air froid passe dessous.",
       "icone": "ui/ressources/cape_fourrure.png",
       "au_sol": [
-        "props/atelier/icone/cape_fourrure_0.png",
-        "props/atelier/icone/cape_fourrure_1.png",
-        "props/atelier/icone/cape_fourrure_2.png"
+        "props/atelier/cape_fourrure_0.png",
+        "props/atelier/cape_fourrure_1.png"
       ],
-      "au_sol_petit": "props/atelier/icone/petit/cape_fourrure.png"
+      "dessin": "ui/objets/cape_fourrure.png",
+      "dessin_sac": "ui/objets/sac/cape_fourrure.png"
     },
     "vetement_chaud": {
       "nom": "vêtement chaud",
@@ -122,11 +130,11 @@
       "description": "Peaux cousues avec le poil à l'intérieur.",
       "icone": "ui/ressources/vetement_chaud.png",
       "au_sol": [
-        "props/atelier/icone/vetement_chaud_0.png",
-        "props/atelier/icone/vetement_chaud_1.png",
-        "props/atelier/icone/vetement_chaud_2.png"
+        "props/atelier/vetement_chaud_0.png",
+        "props/atelier/vetement_chaud_1.png"
       ],
-      "au_sol_petit": "props/atelier/icone/petit/vetement_chaud.png"
+      "dessin": "ui/objets/vetement_chaud.png",
+      "dessin_sac": "ui/objets/sac/vetement_chaud.png"
     },
     "vetement_leger": {
       "nom": "vêtement léger",
@@ -136,11 +144,11 @@
       "description": "Cuir fin, ample et couvrant, avec un couvre-chef : protège du soleil sans étouffer.",
       "icone": "ui/ressources/vetement_leger.png",
       "au_sol": [
-        "props/atelier/icone/vetement_leger_0.png",
-        "props/atelier/icone/vetement_leger_1.png",
-        "props/atelier/icone/vetement_leger_2.png"
+        "props/atelier/vetement_leger_0.png",
+        "props/atelier/vetement_leger_1.png"
       ],
-      "au_sol_petit": "props/atelier/icone/petit/vetement_leger.png"
+      "dessin": "ui/objets/vetement_leger.png",
+      "dessin_sac": "ui/objets/sac/vetement_leger.png"
     },
     "fruits": {
       "nom": "fruits",
@@ -153,7 +161,8 @@
         "props/atelier/fruits_1.png",
         "props/atelier/fruits_2.png"
       ],
-      "au_sol_petit": "props/atelier/petit/fruits.png"
+      "dessin": "ui/objets/fruits.png",
+      "dessin_sac": "ui/objets/sac/fruits.png"
     },
     "noix": {
       "nom": "fruits à coque",
@@ -166,7 +175,8 @@
         "props/atelier/noix_1.png",
         "props/atelier/noix_2.png"
       ],
-      "au_sol_petit": "props/atelier/petit/noix.png"
+      "dessin": "ui/objets/noix.png",
+      "dessin_sac": "ui/objets/sac/noix.png"
     },
     "champignons": {
       "nom": "champignons",
@@ -178,7 +188,8 @@
         "props/atelier/champignons_0.png",
         "props/atelier/champignons_1.png"
       ],
-      "au_sol_petit": "props/atelier/petit/champignons.png"
+      "dessin": "ui/objets/champignons.png",
+      "dessin_sac": "ui/objets/sac/champignons.png"
     },
     "poisson_cru": {
       "nom": "poisson cru",
@@ -190,7 +201,8 @@
         "props/atelier/poisson_cru_0.png",
         "props/atelier/poisson_cru_1.png"
       ],
-      "au_sol_petit": "props/atelier/petit/poisson_cru.png"
+      "dessin": "ui/objets/poisson_cru.png",
+      "dessin_sac": "ui/objets/sac/poisson_cru.png"
     },
     "poisson_grille": {
       "nom": "poisson grillé",
@@ -202,7 +214,8 @@
         "props/atelier/poisson_grille_0.png",
         "props/atelier/poisson_grille_1.png"
       ],
-      "au_sol_petit": "props/atelier/petit/poisson_grille.png"
+      "dessin": "ui/objets/poisson_grille.png",
+      "dessin_sac": "ui/objets/sac/poisson_grille.png"
     },
     "harpon": {
       "nom": "harpon",
@@ -215,11 +228,11 @@
         "rang": 1
       },
       "au_sol": [
-        "props/atelier/icone/harpon_0.png",
-        "props/atelier/icone/harpon_1.png",
-        "props/atelier/icone/harpon_2.png"
+        "props/atelier/harpon_0.png",
+        "props/atelier/harpon_1.png"
       ],
-      "au_sol_petit": "props/atelier/icone/petit/harpon.png"
+      "dessin": "ui/objets/harpon.png",
+      "dessin_sac": "ui/objets/sac/harpon.png"
     },
     "ocre": {
       "nom": "ocre",
@@ -227,10 +240,10 @@
       "icone": "ui/ressources/ocre.png",
       "au_sol": [
         "props/atelier/ocre_0.png",
-        "props/atelier/ocre_1.png",
-        "props/atelier/ocre_2.png"
+        "props/atelier/ocre_1.png"
       ],
-      "au_sol_petit": "props/atelier/petit/ocre.png"
+      "dessin": "ui/objets/ocre.png",
+      "dessin_sac": "ui/objets/sac/ocre.png"
     },
     "coquillages": {
       "nom": "coquillages",
@@ -244,7 +257,8 @@
         "props/atelier/coquillages_1.png",
         "props/atelier/coquillages_2.png"
       ],
-      "au_sol_petit": "props/atelier/petit/coquillages.png"
+      "dessin": "ui/objets/coquillages.png",
+      "dessin_sac": "ui/objets/sac/coquillages.png"
     }
   }
 }
