@@ -2,13 +2,24 @@
   "note": "Notes de mises à jour montrées dans le petit onglet discret (rouleau de peau). La plus récente EN PREMIER. Une entrée par publication : id unique (date + lettre), date lisible, notes courtes pour un joueur (une phrase, sans jargon), chacune avec une icône (chemin sous assets/, 20x20 px fins conseillé). Marche à suivre : CLAUDE.md, section « Notes de mises à jour ».",
   "mises_a_jour": [
     {
-      "id": "2026-12-22g",
+      "id": "2026-12-22h",
       "date": "22 décembre, nuit",
       "notes": [
         {"icone": "ui/point_savoir.png", "texte": "La cinématique d'ouverture est entièrement repeinte : grotte, cités, usines, fusée, chaque décor est neuf."},
         {"icone": "ui/icone_camp.png", "texte": "Tu y vois ta tribu bâtir ses huttes une à une, puis le village et la cité naître autour du même feu."},
         {"icone": "ui/icone_vitesse.png", "texte": "Un bouton « Passer » t'emmène droit à la dernière scène de la cinématique, celle du titre."},
         {"icone": "ui/reglages/voix.png", "texte": "La bataille devient immense : une armée en marche sous l'orage, le tonnerre des canons, puis le silence."}
+      ]
+    },
+    {
+      "id": "2026-12-22g",
+      "date": "22 décembre, nuit",
+      "notes": [
+        {"icone": "ui/ressources/pierre.png", "texte": "Les roches à miner sont redessinées, et la taille y creuse une entaille à chaque coup."},
+        {"icone": "ui/branche_feu.png", "texte": "Foyers, ressources au sol, souches et cendres ont de nouveaux dessins, tous différents."},
+        {"icone": "ui/icone_camp.png", "texte": "La réserve du camp se remplit à vue d'œil, et les huttes ont un vrai intérieur."},
+        {"icone": "ui/saison_printemps.png", "texte": "Les oiseaux picorent et s'envolent ailes déployées ; les grottes ont leurs parois peintes."},
+        {"icone": "ui/icone_sac.png", "texte": "Nouvelles icônes partout : saisons, temps, savoirs, sac et pièces posées dans l'atelier."}
       ]
     },
     {

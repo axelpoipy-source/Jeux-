@@ -1,0 +1,49 @@
+{
+ "lots": [
+  {
+   "taille": 128,
+   "cles": [
+    "abri_branches#1",
+    "tente_peaux#1",
+    "campement_abandonne_1#1",
+    "campement_abandonne_2#1"
+   ],
+   "objet": "b200f255-d8d6-4372-8685-ff0dacb446ea",
+   "crees": [
+    "25817aff-d379-4e11-8e05-66e45e73df65",
+    "f66fdc7a-40a4-40cb-b807-ca0ee9070cbf",
+    "26652b94-9b82-4696-89d2-2a85a0315df5",
+    "f9738a7c-d5af-4653-b73a-52ba70a35e45"
+   ],
+   "fini": true
+  },
+  {
+   "taille": 128,
+   "cles": [
+    "campement_abandonne_3#1"
+   ],
+   "objet": "d8094f89-2146-49aa-be8c-401dc90a2667",
+   "crees": [
+    "f41f0010-9d11-47a3-b718-e5b79885138a",
+    "b26fc98d-25c0-48fe-8613-f826c5e695ce",
+    "990d260b-e716-4a4f-98b8-87f853040fb8",
+    "9f120341-6279-4c72-81d6-4abb2d5aa3e8"
+   ],
+   "fini": true
+  },
+  {
+   "taille": 168,
+   "cles": [
+    "maison_torchis#1"
+   ],
+   "objet": "8fae75ca-d501-4585-9bd9-4ff2f73d5295",
+   "crees": [
+    "6057020b-fd85-4aa1-8703-42a7821fbf67",
+    "04ab5a0b-7528-4c84-a5db-6164c5610290",
+    "e674face-681c-4ccc-8a66-94a588305431",
+    "4a4239ac-4c05-4f06-a1d9-81849e692ad2"
+   ],
+   "fini": true
+  }
+ ]
+}

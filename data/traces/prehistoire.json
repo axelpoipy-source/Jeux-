@@ -1,20 +1,25 @@
 {
   "traces": {
     "souche_calcinee": {
-      "sprite": "props/carte/souche_calcinee.png",
-      "sprite_carte": "props/carte/souche_calcinee.png",
+      "sprite": "props/carte/souche_calcinee_pl_1.png",
       "duree_s": 1500,
-      "fondu_s": 8
+      "fondu_s": 8,
+      "variantes_carte": [
+        "props/carte/souche_calcinee_pl_1.png",
+        "props/carte/souche_calcinee_pl_2.png",
+        "props/carte/souche_calcinee_pl_3.png"
+      ]
     },
     "souche": {
       "sprite": "props/souche.png",
       "duree_s": 0,
       "fondu_s": 1.5,
       "variantes_carte": [
-        "props/carte/souche_1.png",
-        "props/carte/souche_2.png",
-        "props/carte/souche_3.png",
-        "props/carte/souche_4.png"
+        "props/carte/souche_pl_1.png",
+        "props/carte/souche_pl_2.png",
+        "props/carte/souche_pl_3.png",
+        "props/carte/souche_pl_4.png",
+        "props/carte/souche_pl_5.png"
       ]
     },
     "cendres": {
@@ -22,9 +27,10 @@
       "duree_s": 900,
       "fondu_s": 6,
       "variantes_carte": [
-        "props/carte/cendres_1.png",
-        "props/carte/cendres_2.png",
-        "props/carte/cendres_3.png"
+        "props/carte/cendres_pl_1.png",
+        "props/carte/cendres_pl_2.png",
+        "props/carte/cendres_pl_3.png",
+        "props/carte/cendres_pl_4.png"
       ]
     },
     "buisson_cueilli": {
@@ -36,13 +42,22 @@
       "sprite": "props/eclats_debitage.png",
       "duree_s": 0,
       "fondu_s": 2,
-      "sprite_carte": "props/carte/eclats_debitage.png"
+      "variantes_carte": [
+        "props/carte/eclats_debitage_pl_1.png",
+        "props/carte/eclats_debitage_pl_2.png",
+        "props/carte/eclats_debitage_pl_3.png",
+        "props/carte/eclats_debitage_pl_4.png"
+      ]
     },
     "foyer_pierres": {
       "sprite": "props/foyer_pierres.png",
       "duree_s": 0,
       "fondu_s": 2,
-      "sprite_carte": "props/carte/foyer_pierres.png"
+      "variantes_carte": [
+        "props/carte/foyer_pierres_pl_1.png",
+        "props/carte/foyer_pierres_pl_2.png",
+        "props/carte/foyer_pierres_pl_3.png"
+      ]
     },
     "corps": {
       "sprite": "props/corps.png",
@@ -82,11 +97,12 @@
       "max": 160
     },
     "flaque": {
-      "sprite": "props/carte/flaque_1.png",
+      "sprite": "props/carte/flaque_pl_1.png",
       "variantes_carte": [
-        "props/carte/flaque_1.png",
-        "props/carte/flaque_2.png",
-        "props/carte/flaque_3.png"
+        "props/carte/flaque_pl_1.png",
+        "props/carte/flaque_pl_2.png",
+        "props/carte/flaque_pl_3.png",
+        "props/carte/flaque_pl_4.png"
       ],
       "duree_s": 240,
       "fondu_s": 40,

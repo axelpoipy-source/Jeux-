@@ -8,10 +8,10 @@
       "z": -4,
       "sans_ombre": true,
       "sprite": {
-        "feuille": "sprites/grotte/sortie.png",
+        "feuille": "sprites/grotte/sortie_grotte_pl_1.png",
         "cadre": [
-          72,
-          44
+          56,
+          56
         ],
         "animations": {
           "idle": {
@@ -40,15 +40,14 @@
       "z": -4,
       "sans_ombre": true,
       "sprite": {
-        "feuille": "sprites/grotte/puits_de_jour_1.png",
+        "feuille": "sprites/grotte/puits_de_jour_pl_1.png",
         "variantes": [
-          "sprites/grotte/puits_de_jour_1.png",
-          "sprites/grotte/puits_de_jour_2.png",
-          "sprites/grotte/puits_de_jour_3.png"
+          "sprites/grotte/puits_de_jour_pl_1.png",
+          "sprites/grotte/puits_de_jour_pl_2.png"
         ],
         "cadre": [
-          56,
-          40
+          62,
+          44
         ],
         "animations": {
           "idle": {
@@ -70,14 +69,14 @@
       "nom": "petite stalagmite",
       "plan": "decor",
       "sprite": {
-        "feuille": "sprites/grotte/stalagmite_petite_1.png",
+        "feuille": "sprites/grotte/stalagmite_petite_pl_1.png",
         "variantes": [
-          "sprites/grotte/stalagmite_petite_1.png",
-          "sprites/grotte/stalagmite_petite_2.png",
-          "sprites/grotte/stalagmite_petite_3.png",
-          "sprites/grotte/stalagmite_petite_4.png",
-          "sprites/grotte/stalagmite_petite_5.png",
-          "sprites/grotte/stalagmite_petite_6.png"
+          "sprites/grotte/stalagmite_petite_pl_1.png",
+          "sprites/grotte/stalagmite_petite_pl_2.png",
+          "sprites/grotte/stalagmite_petite_pl_3.png",
+          "sprites/grotte/stalagmite_petite_pl_4.png",
+          "sprites/grotte/stalagmite_petite_pl_5.png",
+          "sprites/grotte/stalagmite_petite_pl_6.png"
         ],
         "cadre": [
           20,
@@ -98,18 +97,18 @@
       "categorie": "concretion",
       "plan": "decor",
       "sprite": {
-        "feuille": "sprites/grotte/stalagmite_grande_1.png",
+        "feuille": "sprites/grotte/stalagmite_grande_pl_1.png",
         "variantes": [
-          "sprites/grotte/stalagmite_grande_1.png",
-          "sprites/grotte/stalagmite_grande_2.png",
-          "sprites/grotte/stalagmite_grande_3.png",
-          "sprites/grotte/stalagmite_grande_4.png",
-          "sprites/grotte/stalagmite_grande_5.png",
-          "sprites/grotte/stalagmite_grande_6.png"
+          "sprites/grotte/stalagmite_grande_pl_1.png",
+          "sprites/grotte/stalagmite_grande_pl_2.png",
+          "sprites/grotte/stalagmite_grande_pl_3.png",
+          "sprites/grotte/stalagmite_grande_pl_4.png",
+          "sprites/grotte/stalagmite_grande_pl_5.png",
+          "sprites/grotte/stalagmite_grande_pl_6.png"
         ],
         "cadre": [
-          28,
-          48
+          30,
+          42
         ],
         "animations": {
           "idle": {
@@ -126,16 +125,16 @@
       "categorie": "concretion",
       "plan": "decor",
       "sprite": {
-        "feuille": "sprites/grotte/colonne_1.png",
+        "feuille": "sprites/grotte/colonne_calcite_pl_1.png",
         "variantes": [
-          "sprites/grotte/colonne_1.png",
-          "sprites/grotte/colonne_2.png",
-          "sprites/grotte/colonne_3.png",
-          "sprites/grotte/colonne_4.png"
+          "sprites/grotte/colonne_calcite_pl_1.png",
+          "sprites/grotte/colonne_calcite_pl_2.png",
+          "sprites/grotte/colonne_calcite_pl_3.png",
+          "sprites/grotte/colonne_calcite_pl_4.png"
         ],
         "cadre": [
-          28,
-          64
+          44,
+          62
         ],
         "animations": {
           "idle": {
@@ -199,16 +198,16 @@
       "nom": "ossements d'ours",
       "plan": "jeu",
       "sprite": {
-        "feuille": "sprites/grotte/ossements_1.png",
+        "feuille": "sprites/grotte/ossements_ours_pl_1.png",
         "variantes": [
-          "sprites/grotte/ossements_1.png",
-          "sprites/grotte/ossements_2.png",
-          "sprites/grotte/ossements_3.png",
-          "sprites/grotte/ossements_4.png"
+          "sprites/grotte/ossements_ours_pl_1.png",
+          "sprites/grotte/ossements_ours_pl_2.png",
+          "sprites/grotte/ossements_ours_pl_3.png",
+          "sprites/grotte/ossements_ours_pl_4.png"
         ],
         "cadre": [
-          28,
-          16
+          20,
+          20
         ],
         "animations": {
           "idle": {
@@ -235,20 +234,20 @@
       "plan": "jeu",
       "sans_ombre": true,
       "sprite": {
-        "feuille": "sprites/grotte/paroi_ornee_1.png",
+        "feuille": "sprites/grotte/paroi_ornee_pl_1.png",
         "variantes": [
-          "sprites/grotte/paroi_ornee_1.png",
-          "sprites/grotte/paroi_ornee_2.png",
-          "sprites/grotte/paroi_ornee_3.png",
-          "sprites/grotte/paroi_ornee_4.png",
-          "sprites/grotte/paroi_ornee_5.png",
-          "sprites/grotte/paroi_ornee_6.png",
-          "sprites/grotte/paroi_ornee_7.png",
-          "sprites/grotte/paroi_ornee_8.png"
+          "sprites/grotte/paroi_ornee_pl_1.png",
+          "sprites/grotte/paroi_ornee_pl_2.png",
+          "sprites/grotte/paroi_ornee_pl_3.png",
+          "sprites/grotte/paroi_ornee_pl_4.png",
+          "sprites/grotte/paroi_ornee_pl_5.png",
+          "sprites/grotte/paroi_ornee_pl_6.png",
+          "sprites/grotte/paroi_ornee_pl_7.png",
+          "sprites/grotte/paroi_ornee_pl_8.png"
         ],
         "cadre": [
-          48,
-          24
+          40,
+          34
         ],
         "animations": {
           "idle": {
@@ -275,16 +274,15 @@
       ],
       "support": "peinture_rupestre",
       "sprite": {
-        "feuille": "sprites/grotte/paroi_lisse_1.png",
+        "feuille": "sprites/grotte/paroi_lisse_pl_1.png",
         "variantes": [
-          "sprites/grotte/paroi_lisse_1.png",
-          "sprites/grotte/paroi_lisse_2.png",
-          "sprites/grotte/paroi_lisse_3.png",
-          "sprites/grotte/paroi_lisse_4.png"
+          "sprites/grotte/paroi_lisse_pl_1.png",
+          "sprites/grotte/paroi_lisse_pl_2.png",
+          "sprites/grotte/paroi_lisse_pl_4.png"
         ],
         "cadre": [
-          40,
-          24
+          38,
+          38
         ],
         "animations": {
           "lisse": {

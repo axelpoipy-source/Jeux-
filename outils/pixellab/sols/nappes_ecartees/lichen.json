@@ -1,0 +1,31 @@
+{
+ "tileset_id": "dda8ce17-45d0-4c08-a249-b40d79e8e48c",
+ "mode": "standard",
+ "prompts": [
+  "grey-green and pale yellow lichen crusts on stony ground",
+  "lichen patches with small grey stones"
+ ],
+ "metadata": {
+  "edge_types": [
+   "lower",
+   "upper"
+  ],
+  "terrain_prompts": {
+   "lower": "intricate grey-green and pale yellow lichen crusts spreading across fractured stony ground with dense micro-texture and strong colour variation",
+   "upper": "scattered lichen patches interwoven with small embedded grey stones featuring rich surface weathering and tonal variation"
+  },
+  "terrain_ids": {
+   "lower": "42718aa9-5108-4fbb-b001-dabcea316728",
+   "upper": "41a3cef6-d63b-4899-9941-8a5159142da6"
+  },
+  "transition_size": 0.0,
+  "view": "high top-down",
+  "generation_parameters": {
+   "tile_strength": 1.0,
+   "tileset_adherence": 100.0,
+   "text_guidance_scale": 8.0,
+   "tileset_adherence_freedom": 500
+  },
+  "created_at": "2026-12-22T17:04:19.440898+00:00"
+ }
+}

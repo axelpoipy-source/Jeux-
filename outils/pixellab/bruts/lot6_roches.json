@@ -1,0 +1,145 @@
+{
+ "lots": [
+  {
+   "taille": 64,
+   "cles": [
+    "bloc_granite#1",
+    "bloc_granite#2",
+    "bloc_granite#3",
+    "bloc_gres#1",
+    "bloc_gres#2",
+    "bloc_gres#3",
+    "bloc_basalte#1",
+    "bloc_basalte#2",
+    "bloc_basalte#3",
+    "bloc_calcaire#1",
+    "bloc_calcaire#2",
+    "bloc_calcaire#3",
+    "craie_ronde#1",
+    "craie_ronde#2",
+    "craie_ronde#3",
+    "craie_petite#1"
+   ],
+   "objet": "76cb8acf-c838-4d94-85aa-710ef739b1ca",
+   "crees": [
+    "fbe17210-5001-4ae4-812e-4a6fd23e9e9d",
+    "af630aae-1023-47a1-97a2-8d4a8737d021",
+    "cc9b54e4-167d-4c63-a2b6-bb7890c2db83",
+    "e3153b8b-0d7a-4a41-ae8e-ca42e0ab0119",
+    "c48e9524-61d6-449c-bc6d-3b8fa92f79fb",
+    "33e55c30-9354-4974-8b0e-195912f0b759",
+    "f30d92c8-40ba-436b-98c3-1d6d4ed2f4c2",
+    "3710a36d-e7d2-47a4-a9b3-1313e5fb2313",
+    "fd02533d-f835-4185-9da8-08f2a77498e8",
+    "24713e09-3ac1-446b-9294-1293d41d2b10",
+    "3e6d9d11-3596-480c-a8fe-f2336e27b4c5",
+    "96fb0964-a407-4433-9b17-e09015e63565",
+    "25006585-d7f5-4adb-bda1-3db182d1f899",
+    "b5fda3e6-6bd5-497c-9a75-7a37ffa55a7b",
+    "0a792136-febd-4a35-847f-882251647783",
+    "d71584d9-a29b-4f36-b1fb-95431a3dce26"
+   ],
+   "fini": true
+  },
+  {
+   "taille": 64,
+   "cles": [
+    "craie_petite#2",
+    "craie_petite#3",
+    "craie_eboulee#1",
+    "craie_eboulee#2",
+    "craie_eboulee#3",
+    "graviers_etain#1",
+    "graviers_etain#2",
+    "graviers_etain#3"
+   ],
+   "objet": "0bde104e-065e-45c3-8b3e-ad5b2ca11738",
+   "crees": [
+    "8202f8f5-2b9f-4860-9bed-d21786828f7f",
+    "f898935a-fd06-406d-ad9e-b0de9460882f",
+    "a187a923-059a-40dd-b067-a3478ccefa16",
+    "d73605be-f57c-43f8-8f43-9b8e4f1ae3e1",
+    "3a5a1539-8b71-410f-a794-906bc7e207d6",
+    "f713d26c-3d63-4c25-8dfc-ac321987fa9e",
+    "b0f622dd-ebbb-4b38-9a61-0144e46ee309",
+    "3acd0eab-b43c-48b4-a19a-54b8b4b5fb52",
+    "1475a1e1-c57b-474a-b5a7-575e04c98439",
+    "c6ea277c-6443-466b-bbd6-add105ae4de2",
+    "54ec2daa-bf82-4eff-9be6-a1f20e26cd69",
+    "cf3deadf-0be7-4dcc-b95c-42fcbbd6dcc2",
+    "43996a46-530c-4b94-ab28-80095414beae",
+    "6d52020e-c5a3-41fc-aa33-58b07b061503",
+    "58b70e1c-d786-4f99-a1a9-e36f7c503813",
+    "b622a389-9fef-4757-badf-c36f96ae32ed"
+   ],
+   "fini": true
+  },
+  {
+   "taille": 128,
+   "cles": [
+    "flanc_gris#1",
+    "flanc_gris#2",
+    "flanc_gris#3",
+    "flanc_gris#4"
+   ],
+   "objet": "c8eac7a1-e3cf-41ed-8578-30f0f5e8a820",
+   "crees": [
+    "ab7c0af7-7127-4620-82d0-e54af51368e5",
+    "a5c8b747-86fc-496d-989a-06f7c4c9b37d",
+    "00700f70-a160-4471-93ee-68e324816cfe",
+    "b328d35c-5472-48a0-88f2-d512b67b3389"
+   ],
+   "fini": true
+  },
+  {
+   "taille": 128,
+   "cles": [
+    "flanc_sombre#1",
+    "flanc_sombre#2",
+    "flanc_sombre#3",
+    "flanc_sombre#4"
+   ],
+   "objet": "1abd3d33-40bb-445d-b77d-a8529c1dcc1d",
+   "crees": [
+    "5e968fc6-8b4f-4216-a2c8-3e22ac9594ee",
+    "ab26f2af-ad56-49a3-bc92-ed8733f9dd3b",
+    "8a402e1b-784e-4918-8141-325ef5dc0175",
+    "95baf03c-bb54-4e2e-93ec-bfeaabfae4ad"
+   ],
+   "fini": true
+  },
+  {
+   "taille": 128,
+   "cles": [
+    "flanc_gres#1",
+    "flanc_gres#2",
+    "flanc_gres#3",
+    "flanc_gres#4"
+   ],
+   "objet": "72ef48ed-177c-4567-abe5-ab30cdc71f61",
+   "crees": [
+    "616ba4c7-7a85-4c59-b7f5-fa5fa9d61e54",
+    "8b079b81-8605-44d2-80f0-25e349be50a2",
+    "5ed4df8a-cb5d-4036-9845-7d02a433b562",
+    "d80d31ab-d04a-45df-bde3-26ab2ae00fdf"
+   ],
+   "fini": true
+  },
+  {
+   "taille": 128,
+   "cles": [
+    "flanc_granite#1",
+    "flanc_granite#2",
+    "flanc_granite#3"
+   ],
+   "objet": "a4f6e0e0-d993-4f66-9b5d-c95a0612a56f",
+   "crees": [
+    "42714fd1-1f81-4d16-b728-e5346c38e419",
+    "2929e046-ff8b-435a-94de-ac551a22b5d5",
+    "00608d87-3604-483c-952b-6ee96cde7a71",
+    "6deb1c8a-fb14-4ca7-b2a0-61285aea8325"
+   ],
+   "fini": true
+  }
+ ]
+}

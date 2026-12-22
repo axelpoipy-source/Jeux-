@@ -9,7 +9,7 @@ const LARGEUR_MAX := 600.0      # au-delà (écrans très larges), noir sur les 
 const BANDE_HAUT := 14.0
 const BANDE_BAS := 28.0
 const FONDU := 0.9              # secondes, d'une scène à l'autre
-const ECLAIR := 0.7
+const ECLAIR := 0.45
 const BOUFFEES := preload("res://assets/cinematique/bouffees.png")
 const DESSINEES := ["lueur", "fumee", "grains", "herbes", "rayons", "eclats", "drapeau", "foule", "boulets"]
 const LUMIERE := 1 << 8         # calque de lumière réservé à la cinématique
@@ -84,9 +84,12 @@ func _ready() -> void:
 	_credit.add_theme_color_override("font_outline_color", Donnees.couleur("nuit_1"))
 	_credit.add_theme_constant_override("outline_size", 4)
 	_credit.text = str(_reg["credit"][_genre])
-	_sous_titre = _texte(11, "ciel_4")
+	_sous_titre = _texte(15, "ciel_4")       # lisible sur un téléphone ; une deuxième ligne déborde sur l'image, cernée de noir
+	_sous_titre.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
+	_sous_titre.add_theme_color_override("font_outline_color", Donnees.couleur("nuit_1"))
+	_sous_titre.add_theme_constant_override("outline_size", 5)
 	_sous_titre.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_sous_titre.add_theme_constant_override("line_spacing", -3)      # deux lignes tiennent dans la bande
+	_sous_titre.add_theme_constant_override("line_spacing", -4)
 	_passer = Button.new()
 	_passer.name = "Passer"
 	_passer.icon = Donnees.texture("ui/icone_vitesse.png")
@@ -538,8 +541,8 @@ func placer(e: Vector2) -> void:
 	_credit.position = Vector2(_tableau.position.x, bas - 17)
 	_passer.position = Vector2(_tableau.position.x + l - _passer.size.x - 6, bas + 2).round()
 	var marge := _passer.size.x + 12.0
-	_sous_titre.size = Vector2(l - 2 * marge, BANDE_BAS)
-	_sous_titre.position = Vector2(_tableau.position.x + marge, bas)
+	_sous_titre.size = Vector2(l - 2 * marge, 48)
+	_sous_titre.position = Vector2(_tableau.position.x + marge, bas + BANDE_BAS - 50)
 	_montrer()
 
 
@@ -681,15 +684,17 @@ func _montrer() -> void:
 		if vue and k < i and _saut > 0.0:
 			scenes[k]["noeud"].visible = false
 		elif vue:
-			scenes[k]["noeud"].modulate.a = 1.0
+			scenes[k]["noeud"].modulate = Color.WHITE
 			_poser_scene(scenes[k])
 	_voile.color = Color(0, 0, 0, 0)
 	match entree:
 		"fondu":
 			s["noeud"].modulate.a = clampf(t / FONDU, 0.0, 1.0)
 		"eclair":
-			_voile.color = Donnees.couleur("ciel_4")
-			_voile.color.a = pow(clampf(1.0 - t / ECLAIR, 0.0, 1.0), 1.5)
+			_voile.color = Donnees.couleur("blanc_chaud")
+			var k := clampf(1.0 - t / ECLAIR, 0.0, 1.0)
+			_voile.color.a = pow(k, 4.0)
+			s["noeud"].modulate = Color(1 + 2.6 * k, 1 + 2.4 * k, 1 + 2.0 * k)      # l'image est surexposée, jamais grisée
 		_:
 			_voile.color.a = clampf(1.0 - t / float(s["decl"].get("duree_entree", 1.0)), 0.0, 1.0)
 	# avant une scène qui s'ouvre sur le noir, la précédente s'y éteint

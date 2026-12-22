@@ -642,10 +642,10 @@
       "nom": "bois de cerf tombé",
       "plan": "jeu",
       "sprite": {
-        "feuille": "sprites/andouiller_sol.png",
+        "feuille": "sprites/pl/andouiller_sol_pl_1.png",
         "cadre": [
           16,
-          8
+          16
         ],
         "animations": {
           "statique": {
@@ -653,7 +653,12 @@
             "frames": 1,
             "fps": 1
           }
-        }
+        },
+        "variantes": [
+          "sprites/pl/andouiller_sol_pl_1.png",
+          "sprites/pl/andouiller_sol_pl_2.png",
+          "sprites/pl/andouiller_sol_pl_3.png"
+        ]
       },
       "action": "ramasser",
       "libelle_action": "Ramasser le bois de cerf",

@@ -157,6 +157,21 @@ func variante_sol(t: int, i: int, j: int, periodique: int) -> int:
 	return code
 
 
+## Code de Wang (0-15) d'une case pour une planche PixelLab qui n'est pas celle d'un terrain (nappes) :
+## chaque sommet tiré de la graine et de la clé, « varié » avec la probabilité part ; les cases
+## voisines partagent leurs sommets, donc leurs tuiles se raccordent.
+func code_wang(cle, i: int, j: int, part: float = 0.5) -> int:
+	var seuil := int(part * 1000.0)
+	var code := 0
+	var k := 0
+	for dj in 2:
+		for di in 2:
+			if posmod(hash([graine, "wang", cle, i + di, j + dj]), 1000) < seuil:
+				code |= 1 << k
+			k += 1
+	return code
+
+
 ## Biome et terrain « bruts » d'un sommet (sans les berges). Renvoie [rang du terrain, biome, eau].
 ## eau : "" (terre), "douce" (lac), "riviere" (petite rivière que l'on passe à gué), "fleuve"
 ## (grand fleuve, infranchissable à pied) ou "mer".

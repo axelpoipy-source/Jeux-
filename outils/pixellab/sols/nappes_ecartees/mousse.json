@@ -1,0 +1,31 @@
+{
+ "tileset_id": "0f57289f-d9e8-4ebb-b173-47d2a3084c0e",
+ "mode": "standard",
+ "prompts": [
+  "soft dense green moss carpet",
+  "green moss with small star moss tufts and a few dead needles"
+ ],
+ "metadata": {
+  "edge_types": [
+   "lower",
+   "upper"
+  ],
+  "terrain_prompts": {
+   "lower": "dense green moss carpet with intricate micro-texture and strong tonal and colour variation shown in flat solid greens with no gradients or shadows",
+   "upper": "green moss tufts and fallen needles with dense interwoven texture and high colour contrast shown in flat solid greens and browns with no gradients or shadows"
+  },
+  "terrain_ids": {
+   "lower": "116c68db-2156-4403-b0f8-7d194e88e122",
+   "upper": "4fe77b45-eb9f-48cc-b499-1c2083242976"
+  },
+  "transition_size": 0.0,
+  "view": "high top-down",
+  "generation_parameters": {
+   "tile_strength": 1.0,
+   "tileset_adherence": 100.0,
+   "text_guidance_scale": 8.0,
+   "tileset_adherence_freedom": 500
+  },
+  "created_at": "2026-12-22T17:03:15.093211+00:00"
+ }
+}

@@ -362,6 +362,16 @@
    "fuite": [
     "c930ab50-3820-4847-b78c-8f03a9211f8a"
    ]
+  },
+  "vues": {
+   "marche": [
+    "65b28d05-4169-4b35-9e36-cb0b5dd46e1f",
+    "0ba64139-9131-46df-a9ce-1c7b65d556a7"
+   ],
+   "fuite": [
+    "9635919a-86b7-4fa7-8426-315257eace64",
+    "602ca1c9-3373-4274-b449-5bd0593a1222"
+   ]
   }
  },
  "lion_cavernes": {
@@ -377,6 +387,16 @@
    "fuite": [
     "5f1d682d-07ce-42ca-9a69-42a7c17dc11e"
    ]
+  },
+  "vues": {
+   "marche": [
+    "eb16f2d3-ec68-4972-84f9-d2d8963012d1",
+    "2e9f467f-3e96-4a02-bb2a-fbafbc6dec17"
+   ],
+   "fuite": [
+    "f69df160-af75-468d-a9db-a2e4db18c405",
+    "cae9bba4-9541-4f2c-9c2e-da8395948666"
+   ]
   }
  },
  "mammouth": {
@@ -391,6 +411,16 @@
    ],
    "fuite": [
     "9bb15a55-544e-4889-9299-2e1cc0a2a58a"
+   ]
+  },
+  "vues": {
+   "marche": [
+    "2338df4d-af6a-46d6-87de-e996798c9437",
+    "c54bca17-3039-463a-a2f7-74a9869cee3e"
+   ],
+   "fuite": [
+    "781b4108-d9d8-40cf-9276-a5e9fc483c06",
+    "c5d77984-86b9-441c-95ba-2ed0dcb80c30"
    ]
   }
  }
