@@ -52,8 +52,8 @@ func _process(_delta: float) -> bool:
 		_partie.hud.fermer_panneau()
 	if _n == 60:
 		_photo("bronze_bandeau.png")
-		_partie.hud._onglet_age = "antiquite"
 		_partie.hud.basculer("arbre")
+		_partie.hud._arbre.aller_a_l_age("antiquite")
 	if _n == 100:
 		_photo("bronze_arbre.png")
 		_partie.hud.fermer_panneau()

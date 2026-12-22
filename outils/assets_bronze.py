@@ -204,24 +204,19 @@ AU_SOL = {"cassiterite": (sol_cassiterite, 3), "bronze": (sol_bronze, 2), "hache
 
 
 def au_sol():
-    chemins, petits = {}, {}
+    chemins = {}
     for res, (f, n) in AU_SOL.items():
         chemins[res] = []
         for v in range(n):
             rel = "props/atelier/%s_%d.png" % (res, v)
             ecrire(f(1000 + v * 37 + len(res)).image(), rel)
             chemins[res].append(rel)
-        k, AA.K = AA.K, 2
-        petits[res] = "props/atelier/petit/%s.png" % res
-        ecrire(f(1000 + len(res)).image(), petits[res])
-        AA.K = k
     for fic in ("data/ressources/minage.json", "data/ressources/antiquite.json"):
         chemin = os.path.join(RACINE, fic)
         d = json.load(open(chemin))
         for rid, r in d["ressources"].items():
             if rid in chemins:
                 r["au_sol"] = chemins[rid]
-                r["au_sol_petit"] = petits[rid]
         open(chemin, "w").write(json.dumps(d, ensure_ascii=False, indent=2) + "\n")
 
 

@@ -151,15 +151,13 @@ func _case_choix(i: int, c: Dictionary) -> Button:
 	b.pressed.connect(func(): combiner(i))
 	var connue: bool = Etat.recette_connue(r["id"])
 	b.tooltip_text = str(r.get("nom", "")) if connue else ""
-	var tex: Texture2D = hud.icone_produit(r) if connue else null
+	var tex: Texture2D = hud.dessin_produit(r) if connue else null
 	if tex:
 		var ic := TextureRect.new()
 		ic.name = "Icone"
 		ic.texture = tex
 		ic.size = Vector2(30, 30)
 		ic.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
-		ic.pivot_offset = Vector2(15, 15)
-		ic.scale = Vector2(2, 2)     # icône d'inventaire doublée (échelle entière) : lisible au pouce
 		ic.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		b.add_child(ic)
 	else:
@@ -506,7 +504,7 @@ func _apparaitre(r: Dictionary, centre: Vector2, fois := 1) -> void:
 			tw.tween_property(b, "scale", Vector2.ONE, 0.14)
 	else:
 		# un feu, une hutte, un pont… : cela se construit dans le monde ; son icône brille sur la peau
-		_montrer(hud.icone_produit(r), "")
+		_montrer(hud.dessin_produit(r), "")
 		var tw := create_tween()
 		tw.tween_property(_retour, "scale", Vector2(1.6, 1.6), 0.18)
 		tw.tween_property(_retour, "scale", Vector2.ONE, 0.18)
@@ -625,8 +623,7 @@ func _aspect(id: String, k: int) -> Texture2D:
 	var aspects: Array = Donnees.ressources.get(id, {}).get("au_sol", [])
 	if not aspects.is_empty():
 		return Donnees.texture(aspects[k % aspects.size()])
-	var ic := Donnees.icone_ressource(id)
-	return Donnees.texture(ic) if ic != "" else null
+	return Donnees.dessin_ressource(id)
 
 
 ## Ce qui suit le doigt pendant un glisser : la pièce telle qu'elle sera posée, centrée sous le doigt.

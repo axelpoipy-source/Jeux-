@@ -10,7 +10,8 @@
         "props/atelier/pierre_2.png",
         "props/atelier/pierre_3.png"
       ],
-      "au_sol_petit": "props/atelier/petit/pierre.png"
+      "dessin": "ui/objets/pierre.png",
+      "dessin_sac": "ui/objets/sac/pierre.png"
     },
     "gravats_ocre": {
       "nom": "gravats d'ocre",
@@ -20,7 +21,8 @@
         "props/atelier/gravats_ocre_0.png",
         "props/atelier/gravats_ocre_1.png"
       ],
-      "au_sol_petit": "props/atelier/petit/gravats_ocre.png"
+      "dessin": "ui/objets/gravats_ocre.png",
+      "dessin_sac": "ui/objets/sac/gravats_ocre.png"
     },
     "andouiller": {
       "nom": "bois de cerf",
@@ -30,7 +32,8 @@
         "props/atelier/andouiller_0.png",
         "props/atelier/andouiller_1.png"
       ],
-      "au_sol_petit": "props/atelier/petit/andouiller.png"
+      "dessin": "ui/objets/andouiller.png",
+      "dessin_sac": "ui/objets/sac/andouiller.png"
     },
     "percuteur": {
       "nom": "percuteur",
@@ -46,7 +49,8 @@
         ],
         "rang": 1
       },
-      "au_sol_petit": "props/atelier/petit/percuteur.png"
+      "dessin": "ui/objets/percuteur.png",
+      "dessin_sac": "ui/objets/sac/percuteur.png"
     },
     "pic_pierre": {
       "nom": "pic de pierre",
@@ -59,11 +63,11 @@
         "rang": 2
       },
       "au_sol": [
-        "props/atelier/icone/pic_pierre_0.png",
-        "props/atelier/icone/pic_pierre_1.png",
-        "props/atelier/icone/pic_pierre_2.png"
+        "props/atelier/pic_pierre_0.png",
+        "props/atelier/pic_pierre_1.png"
       ],
-      "au_sol_petit": "props/atelier/icone/petit/pic_pierre.png"
+      "dessin": "ui/objets/pic_pierre.png",
+      "dessin_sac": "ui/objets/sac/pic_pierre.png"
     },
     "pic_andouiller": {
       "nom": "pic en bois de cerf",
@@ -76,22 +80,22 @@
         "rang": 3
       },
       "au_sol": [
-        "props/atelier/icone/pic_andouiller_0.png",
-        "props/atelier/icone/pic_andouiller_1.png",
-        "props/atelier/icone/pic_andouiller_2.png"
+        "props/atelier/pic_andouiller_0.png",
+        "props/atelier/pic_andouiller_1.png"
       ],
-      "au_sol_petit": "props/atelier/icone/petit/pic_andouiller.png"
+      "dessin": "ui/objets/pic_andouiller.png",
+      "dessin_sac": "ui/objets/sac/pic_andouiller.png"
     },
     "pot": {
       "nom": "pot",
       "description": "Pot d'argile cuite : il garde l'eau et les graines.",
       "icone": "ui/ressources/pot.png",
       "au_sol": [
-        "props/atelier/icone/pot_0.png",
-        "props/atelier/icone/pot_1.png",
-        "props/atelier/icone/pot_2.png"
+        "props/atelier/pot_0.png",
+        "props/atelier/pot_1.png"
       ],
-      "au_sol_petit": "props/atelier/icone/petit/pot.png"
+      "dessin": "ui/objets/pot.png",
+      "dessin_sac": "ui/objets/sac/pot.png"
     },
     "malachite": {
       "nom": "malachite",
@@ -102,7 +106,8 @@
         "props/atelier/malachite_1.png",
         "props/atelier/malachite_2.png"
       ],
-      "au_sol_petit": "props/atelier/petit/malachite.png"
+      "dessin": "ui/objets/malachite.png",
+      "dessin_sac": "ui/objets/sac/malachite.png"
     },
     "cassiterite": {
       "nom": "cassitérite",
@@ -113,7 +118,8 @@
         "props/atelier/cassiterite_1.png",
         "props/atelier/cassiterite_2.png"
       ],
-      "au_sol_petit": "props/atelier/petit/cassiterite.png"
+      "dessin": "ui/objets/cassiterite.png",
+      "dessin_sac": "ui/objets/sac/cassiterite.png"
     },
     "batee": {
       "nom": "batée",
@@ -124,7 +130,13 @@
           "laver"
         ],
         "rang": 1
-      }
+      },
+      "au_sol": [
+        "props/atelier/batee_0.png",
+        "props/atelier/batee_1.png"
+      ],
+      "dessin": "ui/objets/batee.png",
+      "dessin_sac": "ui/objets/sac/batee.png"
     }
   }
 }
