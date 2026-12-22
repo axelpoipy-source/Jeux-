@@ -106,11 +106,14 @@ static func facons(res: String) -> Array:
 			continue
 		var d := Pistes._def(id)
 		var outil := outil_pour(d)
-		var manque := savoir_manquant(d)
-		var cle := "%s|%s|%s|%s" % [s["action"], outil, manque, d.get("etapes", [])]
+		# un geste à part sur l'objet (entailler un pin sans l'abattre) a ses propres conditions
+		var manque := savoir_manquant(d.get("entaille", {}) if s["action"] == "entailler" else d)
+		# les étapes ne valent que pour la ressource qu'elles donnent, pas pour le bois du même arbre
+		var etapes: Array = d.get("etapes", []) if d.get("ressource_etapes", {}).has(res) else []
+		var cle := "%s|%s|%s|%s" % [s["action"], outil, manque, etapes]
 		if not nature.has(cle):
 			nature[cle] = {"genre": "nature", "action": s["action"], "outil": outil, "noms": [], "objets": [], "lieux": [], "savoir": manque,
-				"etapes": d.get("etapes", [])}
+				"etapes": etapes}
 		var f: Dictionary = nature[cle]
 		if not (s["nom"] in f["noms"]):
 			f["noms"].append(s["nom"])

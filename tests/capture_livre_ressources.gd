@@ -3,7 +3,7 @@ extends SceneTree
 ## Usage (avec un affichage, ex. xvfb-run) :
 ##   godot --path . -s tests/capture_livre_ressources.gd -- dossier_sortie [largeur] [hauteur]
 
-const VUES := ["r:colle", "r:ecorce_bouleau", "r:bois", "r:peau", "r:cuir", "r:pot", "r:lance", "r:baies", "r:cassiterite",
+const VUES := ["r:colle", "r:resine", "r:ecorce_bouleau", "r:bois", "r:peau", "r:cuir", "r:pot", "r:lance", "r:baies", "r:cassiterite",
 	"b:construire_abri_branches", "b:batir_foyer_pierres", "b:batir_peau_provisions", "b:batir_fosse_reserve", "b:batir_enclos",
 	"livre", "camp", "arbre", "points", "savoir"]
 

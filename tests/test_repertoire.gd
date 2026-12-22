@@ -61,8 +61,11 @@ func _jouer() -> void:
 	# une récolte en plusieurs temps dit ses étapes
 	var def: Dictionary = D.objets["bouleau_1"]
 	def["etapes"] = [{"texte": "Entaille le tronc"}, {"texte": "Attends", "attente_s": 120}]
+	def["ressource_etapes"] = {"ecorce_bouleau": 1}
+	verifier(R.facons("bois").all(func(x): return x.get("etapes", []).is_empty()), "le bois du même arbre n'a pas ces étapes")
 	verifier(R.facons("ecorce_bouleau").any(func(x): return x.get("etapes", []).size() == 2), "« etapes » d'un objet : la page les montre")
 	def.erase("etapes")
+	def.erase("ressource_etapes")
 
 	# les pages, par le livre
 	hud.fermer_panneau()

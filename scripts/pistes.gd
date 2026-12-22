@@ -123,8 +123,10 @@ static func _indexer() -> void:
 		var donne := {}
 		for r in d.get("ressource", {}):
 			donne[r] = true
-		for r in d.get("ressource_etapes", {}):     # donnée seulement au bout des « etapes » de l'objet
-			donne[r] = true
+		# donnée au bout des « etapes » de l'objet (un geste à part, « entaille », a sa propre source)
+		if not d.has("entaille"):
+			for r in d.get("ressource_etapes", {}):
+				donne[r] = true
 		var mi: Dictionary = d.get("minage", {})
 		if int(mi.get("pierre_par_coup", 0)) > 0:
 			donne["pierre"] = true
