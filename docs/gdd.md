@@ -87,7 +87,8 @@ Chaque événement et chaque technologie maîtrisée laisse une trace (prop ou t
 
 ## Survie et défaite roguelite
 
-- Un membre meurt de soif (2 jours sans eau), de faim (4 jours sans nourriture), de blessure, de maladie ou de vieillesse.
+- **Plus d'eau ou plus de nourriture : la vie baisse** (demande d'Axel, 22/12). À zéro, la soif retire 1 de santé par seconde (100 s pour réagir), la faim 0,5 (200 s) ; les deux s'ajoutent. Tant que le manque dure, la santé ne remonte pas (ni repos, ni feu) ; boire ou manger arrête la chute aussitôt. Le cœur tressaute, l'icône de ce qui manque palpite au-dessus de la tête et un message le dit. Au feu de la tribu, des réserves vides ou une eau trop loin font baisser l'état de la tribu à vue d'œil (40 ou 60 par journée), sans attendre l'aube. Réglages : `data/besoins.json` (`a_zero`), `data/population.json` (`perte_manque_jour`).
+- Un membre meurt de soif, de faim, de blessure, de maladie ou de vieillesse.
 - **Défaite** : le dernier membre meurt. La tentative s'arrête, le bilan s'affiche (durée, technologies maîtrisées, cause de la fin), puis une nouvelle tentative commence sur un nouveau seed (ou le même, au choix).
 
 ## Méta-progression : fragments de savoir
@@ -132,7 +133,7 @@ Prises par Claude le 2026-12-17 sur délégation d'Axel (« tu fais tout ») :
 
 - Le temps change toutes les `periode_jours` journées (data/meteo.json) : clair, nuageux, pluie, orage, brouillard, neige. Le tirage dérive de la graine et du numéro de période, pondéré par la saison (neige seulement l'hiver, pas de pluie l'hiver, orages surtout l'été) : rien à sauvegarder.
 - Le temps dépend du biome (demande d'Axel, 17/12) : chaque biome peut remplacer le temps tiré (`meteo_remplace` dans data/biomes). Au désert, ni pluie ni neige (nuageux ou clair à la place) ; en toundra et en montagne, la pluie et l'orage tombent en neige ; en savane, la neige devient pluie. Le ciel et le message suivent le biome où se trouve le joueur ; le froid ressenti et l'usure du feu suivent le biome de chaque endroit ; les gouttes et flocons ne tombent qu'au-dessus des biomes qui ont ce temps.
-- Pluie et neige : traits et flocons d'un pixel, jamais dans les zones chaudes ; froid +1 hors de ces zones ; un feu se consume deux à trois fois plus vite sous la pluie.
+- Pluie et neige : traits et flocons d'un pixel, jamais dans les zones chaudes ; froid +1 hors de ces zones ; un feu se consume deux à trois fois plus vite sous la pluie. Un foyer de pierre ne disparaît jamais (règle d'Axel, 22/12) : à bout de bois il s'éteint, ses pierres et ses cendres restent, et 2 bois le rallument à tout moment, sans kit (`fin_de_vie.eteint`). Éteint, il ne chauffe, n'éclaire, ne cuit ni n'éloigne plus rien. Le grand feu de la tribu et le foyer de cuisine, eux, ne s'éteignent pas.
 - Orage : ciel sombre, éclairs ; la foudre peut frapper un arbre proche et y allumer un feu, que l'on peut entretenir (rarement, et jamais les trois premiers jours). C'est un second déclencheur de la maîtrise du feu (`foudre_tombee`).
 - Brouillard : les collines lointaines et le plan principal s'effacent sur le ciel, le premier plan reste net (pas de voile tramé).
 
@@ -152,7 +153,7 @@ Pas de texte sur l'écran de jeu. La bulle en bas à gauche ouvre un carnet d'as
 
 ## Arbre des savoirs en bulles (17/12, demande d'Axel)
 
-- L'écran des savoirs montre un arbre en branches : une bulle par savoir, reliée à son premier prérequis, avec le pictogramme de sa branche (data/technologies/branches.json). Bulle qui pulse : savoir à découvrir (« ? » dont le parent est maîtrisé), avec à sa droite son prix en étincelles de savoir ; bulle pleine : maîtrisé. Le nombre de points à dépenser s'affiche en haut de l'arbre et dans le coin du bouton de l'arbre.
+- L'écran des savoirs montre un arbre en branches : une bulle par savoir, reliée à son premier prérequis, avec le pictogramme de sa branche (data/technologies/branches.json). Bulle qui pulse : savoir à découvrir (« ? » dont le parent est maîtrisé), avec sous son nom son prix en étincelles de savoir ; bulle pleine : maîtrisé. Le nombre de points à dépenser s'affiche en haut de l'arbre et dans le coin du bouton de l'arbre.
 - Toucher une bulle ouvre son détail : l'idée, son prix en points, ce qu'il faut trouver d'abord pour un passage d'âge, le bouton « Apprendre » (grisé, il dit ce qui manque), puis la fiche de savoir une fois maîtrisé.
 
 ## Arrière-plan lointain selon le biome (17/12, revu à la demande d'Axel)
@@ -166,7 +167,9 @@ Le lointain n'apparaît plus en fondu : il est posé dans le paysage, à l'endro
 
 ## Onglets par âge (17/12, demande d'Axel)
 
-- L'arbre des savoirs a un onglet par âge (Préhistoire, Antiquité, Âges intermédiaires, Révolution industrielle, Ère moderne, Futurisme ; data/technologies/branches.json, clé `ages`). Un âge pas encore atteint reste grisé et indique sa technologie d'entrée.
+- L'arbre est tout en longueur (demande d'Axel, 22/12 : « une progression ») : il descend d'un âge au suivant, d'un seul tenant. Au milieu, le tronc, c'est-à-dire la suite de savoirs qui mène au dernier passage d'âge ; les autres pendent de chaque côté sous celui dont ils découlent. À l'ouverture, la vue est là où en est le joueur. Clic ou doigt gardé appuyé : déplacer ; molette, boutons, + / - ou deux doigts : zoomer (crans : branches.json, « vue »). Un glissement n'ouvre jamais de fiche.
+- Survoler un savoir maîtrisé montre ce qu’il débloque (objets, bâtiments, gestes, effets), déduit des données (`scripts/debloque.gd`) ; au toucher, la même liste est dans la fenêtre du savoir et sur sa fiche (demande d’Axel, 22/12).
+- L'arbre des savoirs a un onglet par âge, qui y mène la vue (Préhistoire, Antiquité, Âges intermédiaires, Révolution industrielle, Ère moderne, Futurisme ; data/technologies/branches.json, clé `ages`). Un âge pas encore atteint reste grisé et indique sa technologie d'entrée.
 
 ## Savane, marais, toundra (en place le 17/12)
 
@@ -335,9 +338,10 @@ Axel a validé 20 nouvelles recettes, chacune avec une utilité, même décorati
 - **Outils équipés** : le bloc `outil.effets.<geste>` d'une ressource donne un facteur de durée (le meilleur outil équipé l'emporte), un facteur de rendement sur la récolte (arrondi au-dessus) et des bonus (ressources en plus, cumulés). Seuls les outils en main ou à la ceinture comptent (`Etat.effet_outils`). Un objet qui demande un outil (« requiert.outil ») accepte aussi tout outil équipé qui sert au même geste : le filet ou l'hameçon remplacent le harpon.
 - **Objets posés au camp** : litière d'herbes, flûte en os, statuette. On s'y repose, on y joue, on s'y recueille, et cela soigne.
 - **Parure** : un collier offert à un inconnu le décide à rejoindre la tribu même quand le camp va mal (`population.json` « rencontre.cadeau »).
-- **Nouvelles ressources** : feuilles (arbres feuillus abattus, tas de feuilles mortes), herbes (prairies, savane), fibres (joncs des berges, palmiers nains), écorce de bouleau (bouleaux abattus), graisse (gros gibier, sanglier, marmotte), sable (berges, désert), céréales sauvages. Leurs sources sont dans `data/objets/artisanat.json` et `data/peuplement/artisanat.json`.
+- **Nouvelles ressources** : feuilles (arbres feuillus abattus, tas de feuilles mortes), herbes (prairies, savane), fibres (joncs des berges, palmiers nains), écorce de bouleau (bouleaux abattus), résine (conifères entaillés, voir « Résine des pins »), graisse (gros gibier, sanglier, marmotte), sable (berges, désert), céréales sauvages. Leurs sources sont dans `data/objets/artisanat.json` et `data/peuplement/artisanat.json`.
 - **Restes** : un objet épuisé qui reste en place peut donner encore quelque chose (bloc `epuisement.restes`). Le buisson dont on a cueilli les baies donne des branches (demande d'Axel).
 - **Abri** : il se dresse avec 6 bois et 4 feuilles (demande d'Axel).
+- **Résine des pins** (demande d'Axel, 22/12) : sans bouleau autour, la colle était trop dure à obtenir. Dès que l'emmanchement est entrevu, le premier geste du meneur sur un pin, un sapin, un mélèze, un cèdre ou un épicéa, outil tranchant en main, l'entaille et donne 2 résines ; l'arbre reste debout. Le geste suivant l'abat. La sève revient en 5 minutes de jeu (`entaille.recharge_s`). La marque reste sur le tronc : bois clair quand elle est fraîche, perlée de résine quand on peut reprendre. Un symbole contre le tronc montre ce que donnera le prochain geste. 2 résines cuites près du feu font une colle, comme 2 écorces de bouleau. Bloc « entaille » des arbres (`outils/bibliotheque.py`), test `tests/test_resine.gd`.
 - La lance (savoir Emmanchement, 300 000 ans) débloque la chasse du gros gibier (`chasse_distance`).
 
 Dessins : icônes dans `outils/icones_ressources.py`, aspects sur la peau dans `outils/atelier_art.py`, objets du monde dans `outils/assets_artisanat.py`. Test : `tests/test_artisanat.gd`.

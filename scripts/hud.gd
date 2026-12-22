@@ -130,6 +130,7 @@ func _ready() -> void:
 	_bouton_manger.visible = false     # n'apparaît que s'il y a de quoi manger dans le sac
 	_bouton_sac = _ajouter_bouton("sac", "inventaire", func(): basculer("sac"))
 	Etat.sac_plein.connect(_sur_sac_plein)
+	Etat.refus.connect(_sur_refus)
 	# l'outil en main, en petit dans le coin du sac
 	_sac_outil = TextureRect.new()
 	_sac_outil.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
@@ -174,8 +175,20 @@ func _ready() -> void:
 	var mot := Label.new()
 	mot.add_theme_font_size_override("font_size", 7)
 	mot.add_theme_color_override("font_color", Donnees.couleur("ciel_4"))
+	mot.add_theme_constant_override("line_spacing", -2)      # plusieurs lignes serrées (saison, temps)
 	mot.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_etiquette.add_child(mot)
+
+	# petite phrase posée sur la carte : « Rapproche-toi », « Ton sac est plein »…
+	_phrase = Label.new()
+	_phrase.add_theme_color_override("font_color", Donnees.couleur("ciel_4"))
+	_phrase.add_theme_color_override("font_outline_color", Donnees.couleur("nuit_1"))
+	_phrase.add_theme_constant_override("outline_size", 3)
+	_phrase.add_theme_constant_override("line_spacing", -2)
+	_phrase.z_index = 60      # par-dessus les fenêtres
+	_phrase.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_phrase.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_phrase.visible = false
 
 	# pose d'un bâtiment : valider et annuler, posés près du plan au doigt (voir _suivre_placement)
 	_placement = HBoxContainer.new()
@@ -285,6 +298,7 @@ func _ready() -> void:
 	guide = Guide.new()
 	guide.hud = self
 	_racine.add_child(guide)
+	_racine.add_child(_phrase)
 	_racine.add_child(_etiquette)     # par-dessus tout
 
 
@@ -782,24 +796,30 @@ func _dessiner_besoins() -> void:
 		return
 	var m := Etat.membre(partie.humain.membre_id)
 	var besoins: Dictionary = m.get("besoins", {})
+	var ronges := Etat.besoins_ronges(m)
 	var x := 0.0
 	for b in Donnees.besoins:
 		var id: String = b["id"]
 		var v: float = besoins.get(id, 0.0) / float(b["max"])
 		var alerte: bool = besoins.get(id, 0.0) <= float(b.get("seuil_alerte", 0))
 		x += _nommer_jauge(x, str(b.get("nom", "")), v,
-			_reservoir(str(b.get("reservoir", "")), Vector2(x, 0), v, alerte, b.get("icone", "")))
+			_reservoir(str(b.get("reservoir", "")), Vector2(x, _battement(ronges.has(id))), v, alerte, b.get("icone", "")))
 	# ressenti du climat : un soleil ou un flocon à côté des réservoirs
 	if not m.is_empty():
 		var ressenti := ""
+		var effet := ""
 		if Etat.exposition(m, "chaleur") > 0:
 			ressenti = "ui/ressenti_chaleur.png"
+			effet = EffetsCiel.ressenti(m, "chaleur")
 		elif Etat.exposition(m, "froid") > 0:
 			ressenti = "ui/ressenti_froid.png"
+			effet = EffetsCiel.ressenti(m, "froid")
 		elif Etat.rechauffe_membres.has(int(m["id"])):
 			ressenti = "ui/ressenti_rechauffe.png"     # au chaud près d'un feu, par temps froid
+			effet = EffetsCiel.rechauffe()
 		if ressenti != "":
 			_icone(ressenti, Vector2(x + 2, 1), not ressenti.ends_with("rechauffe.png"))
+			_zones_jauges.append([Rect2(x + 1, 0, 12, 16), effet])
 			x += 12
 	_dessiner_ciel(Vector2(x + 2, 1))
 
@@ -822,6 +842,11 @@ func nom_de_jauge(p: Vector2) -> String:
 		if (z[0] as Rect2).has_point(p - _besoins.position):
 			return z[1]
 	return ""
+
+
+## La vie qui baisse faute d'eau ou de nourriture bat comme un cœur affolé : le réservoir tressaute.
+func _battement(actif: bool) -> float:
+	return -1.0 if actif and Time.get_ticks_msec() % 600 < 200 else 0.0
 
 
 const PAS_RESERVOIR := 13.0     # un réservoir (12 unités) et un peu d'air
@@ -882,17 +907,18 @@ func _zone_contenu(base: String, plein: Texture2D) -> Vector2:
 
 
 ## Saison et temps qu'il fait, en pictogrammes côte à côte (data/saisons.json et
-## data/meteo.json, champ « icone » ; rien par temps clair).
+## data/meteo.json, champ « icone » ; rien par temps clair). Survolés ou touchés, ils disent leur
+## effet réel (scripts/effets_ciel.gd).
 func _dessiner_ciel(pos: Vector2) -> void:
 	var s: String = Etat.saison().get("icone", "")
 	if s != "":
 		_icone(s, pos)
-		_zones_jauges.append([Rect2(pos.x, 0, 11, 16), str(Etat.saison().get("nom", ""))])
+		_zones_jauges.append([Rect2(pos.x, 0, 11, 16), EffetsCiel.saison()])
 		pos.x += 11
 	var m := Etat.meteo()
 	if m.get("icone", "") != "" and float(m.get("force", 0.0)) >= 0.5:
 		_icone(m["icone"], pos)
-		_zones_jauges.append([Rect2(pos.x, 0, 11, 16), str(m.get("nom", ""))])
+		_zones_jauges.append([Rect2(pos.x, 0, 11, 16), EffetsCiel.temps(m)])
 
 
 ## Une fois la tribu installée au feu : le foyer (état de la tribu), le panier (réserves de
@@ -902,15 +928,15 @@ func _dessiner_tribu() -> void:
 	var e := Etat.etat_tribu / 100.0
 	var noms: Dictionary = conf.get("noms", {})
 	var x := _nommer_jauge(0.0, str(noms.get("etat", "")), e,
-		_reservoir(str(conf.get("etat", "")), Vector2.ZERO, e, e <= 0.2, "ui/tribu.png"))
+		_reservoir(str(conf.get("etat", "")), Vector2(0, _battement(not Etat.manques_tribu().is_empty())), e, e <= 0.2, "ui/tribu.png"))
 	var besoin: float = maxf(1.0, float(Etat.besoin_nourriture_jour()))
 	var jours: float = float(Etat.reserve_nourriture()) / besoin
 	var debut := x
 	x += _reservoir(str(conf.get("vivres", "")), Vector2(x, 0), jours / float(conf.get("jours_pleins", 3)), jours < 1.0, "ui/vivres.png")
 	_zones_jauges.append([Rect2(debut, 0, x - debut, 16), str(noms.get("vivres", "%s")) % JaugePoids.nombre(floorf(jours * 10.0) / 10.0)])
 	debut = x
-	x += _reservoir(str(conf.get("eau", "")), Vector2(x, 0), 1.0 if Etat.eau_accessible else 0.1, not Etat.eau_accessible, "ui/besoin_eau.png")
-	_zones_jauges.append([Rect2(debut, 0, x - debut, 16), str(noms.get("eau_proche" if Etat.eau_accessible else "eau_loin", ""))])
+	x += _reservoir(str(conf.get("eau", "")), Vector2(x, 0), 1.0 if Etat.eau_au_camp() else 0.1, not Etat.eau_au_camp(), "ui/besoin_eau.png")
+	_zones_jauges.append([Rect2(debut, 0, x - debut, 16), str(noms.get("eau_proche" if Etat.eau_au_camp() else "eau_loin", ""))])
 	_dessiner_ciel(Vector2(x + 2, 1))
 
 
@@ -1036,22 +1062,27 @@ func _agir() -> void:
 		return
 	if _selection == null or not is_instance_valid(_selection):
 		secouer(_bouton_agir)
-		Etat.dire("Rien à portée : approche-toi d'une plante, d'une pierre ou d'un animal.")
+		var muet: Node = partie.monde.objet_muet_proche(partie.humain.position, 28.0) if partie.monde.has_method("objet_muet_proche") else null
+		if muet:
+			Etat.refuser(muet.pourquoi_rien())
+		else:
+			Etat.refuser_pour("rien")
 		return
 	var v: Dictionary = _selection.verifier() if _selection.has_method("verifier") else {}
 	# trop peu de chasseurs : on y va quand même, le meneur appellera les siens sur place
 	if not v.get("ok", true) and not v.get("manque_chasseurs", false):
-		secouer(_bouton_agir)      # la raison part dans la bulle d'aide, qui s'anime
+		secouer(_bouton_agir)
 		if v.get("trop_lourd", false):
-			_sur_sac_plein()       # le sac tremble et un sac barré s'élève au-dessus du personnage
-		Etat.dire(str(v.get("raison", "")))
+			_sur_sac_plein()       # le sac tremble et une petite phrase le dit
+		else:
+			Etat.refuser(str(v.get("raison", "")))
 		return
 	rebondir(_bouton_agir)
 	partie.humain.aller_agir(_selection)
 
 
 ## Bouton Manger : la nourriture mangée s'élève au-dessus du personnage ; rien à manger, le bouton
-## tremble (et la bulle d'aide le dit).
+## tremble et une petite phrase le dit.
 func _manger(b: Control) -> void:
 	if partie == null or partie.humain == null:
 		return
@@ -1111,17 +1142,122 @@ func montrer_la_carte(chemin: String) -> void:
 		icone_au_dessus(partie.humain, chemin)
 
 
-## La même, à un endroit de la carte (point touché hors d'atteinte, objet qu'on vient de poser) : une
-## seule à la fois, la nouvelle remplace l'ancienne.
+## La même, à un endroit de la carte (objet qu'on vient de poser) : une seule à la fois, la nouvelle
+## remplace l'ancienne.
 var _icone_du_point: Sprite2D = null
 
 
-func icone_au_point(p: Vector2, t: Texture2D, grossir := 1) -> void:
+func icone_au_point(p: Vector2, t: Texture2D) -> void:
 	if is_instance_valid(_icone_du_point):
 		_icone_du_point.queue_free()
 	_icone_du_point = _elever_icone(partie.monde, p - Vector2(0, 10), t)
-	if _icone_du_point:
-		_icone_du_point.scale = Vector2.ONE * grossir      # échelle entière : pixels nets
+
+
+## Quelques mots doux posés sur la carte, sans cadre, qui s'effacent vite (demande d'Axel, 22/12 : une
+## petite phrase plutôt qu'un signe obscur) : objet touché hors d'atteinte, sac plein… Une seule
+## phrase à la fois : la redire la prolonge, sans la faire clignoter.
+var _phrase: Label
+var _phrase_ou := Vector2.ZERO       # point de la carte où elle reste accrochée…
+var _phrase_sur: Node2D = null       # … ou personnage qu'elle suit
+var _phrase_fondu: Tween
+var _phrase_panneau: Control = null  # fenêtre où elle est dite ; null sur la carte
+
+
+func phrase_au_point(texte: String, point: Vector2) -> void:
+	if _panneau != null:
+		return
+	_phrase_sur = null
+	_phrase_ou = point - Vector2(0, 10)
+	_dire_phrase(texte)
+
+
+## Le meneur n'a pas pu rejoindre ce qu'on lui montrait. Pas pendant le ramassage continu, qui passe
+## de lui-même à l'objet suivant.
+func dire_bloque(o: Node2D) -> void:
+	if _agir_tenu_s <= 0.0:
+		phrase_au_point(str(Donnees.toucher.get("texte_bloque", "")), o.position)
+
+
+func phrase_au_dessus(texte: String, n: Node2D) -> void:
+	if is_instance_valid(n) and _panneau == null:
+		_phrase_sur = n
+		_dire_phrase(texte)
+
+
+## Une action refusée (Etat.refuser) : au-dessus du personnage ; dans une fenêtre, dans un petit
+## cartouche près du doigt ou de la souris.
+func _sur_refus(texte: String) -> void:
+	if _panneau == null:
+		phrase_au_dessus(texte, partie.humain if partie else null)
+		return
+	_phrase_sur = null
+	_phrase_ou = _racine.get_local_mouse_position() - Vector2(0, 8)
+	_dire_phrase(texte)
+
+
+## Un bouton grisé qu'on touche quand même dit pourquoi ; pourquoi() rend la phrase (« » : rien).
+func expliquer(b: BaseButton, pourquoi: Callable) -> void:
+	b.gui_input.connect(func(e: InputEvent):
+		if b.disabled and e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT:
+			Etat.refuser(str(pourquoi.call())))
+
+
+static func mot_refus(cle: String) -> String:
+	return str(Donnees.toucher.get("refus", {}).get(cle, ""))
+
+
+func _dire_phrase(texte: String) -> void:
+	if texte == "":
+		return
+	_phrase_panneau = _panneau
+	if _panneau != null:
+		_phrase.add_theme_stylebox_override("normal", _etiquette.get_theme_stylebox("panel"))
+	else:
+		_phrase.remove_theme_stylebox_override("normal")
+	var c: Dictionary = Donnees.toucher.get("phrase", {})
+	_phrase.text = _en_deux_lignes(texte, int(c.get("lettres_par_ligne", 34)))
+	_phrase.add_theme_font_size_override("font_size", int(c.get("taille_tactile" if _barre_tactile else "taille_pc", 8)))
+	_phrase.reset_size()
+	if not _phrase.visible:
+		_phrase.modulate.a = 0.0
+		_phrase.visible = true
+	_placer_phrase()
+	if _phrase_fondu:
+		_phrase_fondu.kill()
+	_phrase_fondu = _phrase.create_tween()
+	_phrase_fondu.tween_property(_phrase, "modulate:a", 0.9, 0.12)
+	_phrase_fondu.tween_interval(float(c.get("duree_s", 0.7)) + float(c.get("duree_par_lettre_s", 0.04)) * texte.length())
+	_phrase_fondu.tween_property(_phrase, "modulate:a", 0.0, float(c.get("fondu_s", 0.35)))
+	_phrase_fondu.tween_callback(_phrase.hide)
+
+
+## Une phrase trop longue se coupe en deux, après ses deux-points, sinon à l'espace le plus proche du
+## milieu.
+static func _en_deux_lignes(texte: String, large: int) -> String:
+	if texte.length() <= large:
+		return texte
+	var coupe := texte.find(" : ")
+	if coupe > 0 and coupe + 2 <= large and texte.length() - coupe - 3 <= large:
+		return texte.substr(0, coupe + 2) + "\n" + texte.substr(coupe + 3)
+	coupe = -1
+	for i in texte.length():
+		if texte[i] == " " and (coupe < 0 or absi(i - texte.length() / 2) < absi(coupe - texte.length() / 2)):
+			coupe = i
+	return texte if coupe < 0 else texte.substr(0, coupe) + "\n" + texte.substr(coupe + 1)
+
+
+func _placer_phrase() -> void:
+	if _panneau != _phrase_panneau:      # une fenêtre s'ouvre ou se ferme : la phrase n'a plus lieu d'être
+		_phrase.hide()
+		return
+	if is_instance_valid(_phrase_sur):
+		_phrase_ou = _phrase_sur.position - Vector2(0, 34)
+	var p := _phrase_ou
+	if _panneau == null:
+		p = partie.monde.get_canvas_transform() * _phrase_ou / float(Donnees.ECHELLE_ART)
+	var t := _phrase.size
+	var pos := p - Vector2(t.x / 2, t.y)
+	_phrase.position = pos.clamp(Vector2(2, 2), _taille_ecran() - t - Vector2(2, 2)).round()
 
 
 func _elever_icone(parent: Node2D, p: Vector2, t: Texture2D) -> Sprite2D:
@@ -1151,6 +1287,8 @@ func _process(_delta: float) -> void:
 	if _tiroir.visible:
 		_placer_tiroir()
 	_suivre_etiquette()
+	if _phrase.visible:
+		_placer_phrase()
 	# à gauche de la colonne du tiroir, pour ne jamais recouvrir ses icônes
 	var tiroir := _bouton_tiroir.get_global_rect()
 	_butin.suivre(_delta, Vector2(tiroir.position.x - 2, tiroir.end.y + 3), _panneau != null)
@@ -1237,6 +1375,9 @@ func _unhandled_input(event: InputEvent) -> void:
 			fermer_taches()
 			get_viewport().set_input_as_handled()
 			return
+		if event.pressed and _panneau == null and nom_de_jauge(event.position / float(Donnees.ECHELLE_ART)) != "":
+			get_viewport().set_input_as_handled()      # on lit une icône du haut, on ne vise pas la carte derrière
+			return
 		if event.pressed and _panneau == null and Etat.vivant:
 			_maintien = partie.toucher_monde(_point_du_monde(event.position))
 			get_viewport().set_input_as_handled()
@@ -1277,7 +1418,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif _panneau != null:
 		return
 	elif Etat.invite and ["suivant", "vitesse", "pause_jeu", "sauver_vite", "charger_vite"].any(func(a): return event.is_action(a)):
-		Etat.dire(_ensemble().message("a_l_hote"))
+		Etat.refuser(_ensemble().message("a_l_hote"))
 	elif event.is_action("agir"):
 		partie.agir_le_plus_proche()
 	elif event.is_action("zoom_plus"):
@@ -1472,6 +1613,7 @@ func fermer_panneau() -> void:
 		_panneau.queue_free()
 	_panneau = null
 	_panneau_nom = ""
+	_survoler_savoir("")
 	_retirer_croix()
 	_pauser(false)
 
@@ -1498,6 +1640,13 @@ func _ouvrir(nom: String, arg = null) -> void:
 		_panneau.queue_free()
 	if _panneau_nom == "":
 		Sons.interface("ouvrir")
+	# l'arbre se rouvre où on l'a laissé quand on revient d'un savoir ; sinon, là où en est le joueur
+	if _panneau_nom == "arbre" and is_instance_valid(_arbre):
+		_vue_arbre = _arbre.vue()
+	elif not (_panneau_nom in ["savoir", "fiche"]):
+		_vue_arbre = {}
+	_survoler_savoir("")
+	_arbre = null
 	_panneau_nom = nom
 	_panneau_arg = arg
 	_panneau = PanelContainer.new()
@@ -1583,11 +1732,14 @@ func _rafraichir_panneau() -> void:
 
 
 func _remplir(arg) -> void:
+	_survoler_savoir("")
 	for c in _panneau.get_children():
 		c.queue_free()
 	var boite := VBoxContainer.new()
 	boite.add_theme_constant_override("separation", 3)
 	_panneau.add_child(boite)
+	if _panneau_nom == "arbre" and is_instance_valid(_arbre):
+		_vue_arbre = _arbre.vue()      # la fenêtre se redessine : la vue ne bouge pas
 	match _panneau_nom:
 		"arbre":
 			_remplir_arbre(boite)
@@ -1693,7 +1845,10 @@ func _bouton(boite: Control, texte: String, action: Callable, actif := true) -> 
 	return b
 
 
-var _onglet_age := "prehistoire"
+var _arbre: Control = null         # la vue de l'arbre des savoirs, quand sa fenêtre est ouverte
+var _survol: PanelContainer = null  # petite fenêtre « débloque » sous la souris, dans l'arbre
+var _onglets: Dictionary = {}        # âge -> son onglet au-dessus de l'arbre
+var _vue_arbre: Dictionary = {}     # où le joueur l'a laissée, le temps de lire un savoir
 
 
 ## Les panneaux qui occupent tout l'écran (collés au coin, jamais enveloppés d'un défilement).
@@ -1778,92 +1933,189 @@ func _remplir_arbre(boite: Control) -> void:
 	pts.add_child(n_pts)
 	haut.add_child(pts)
 
-	# sur la peau : l'arbre, ou un mot quand il n'y a encore rien à peindre
+	# sur la peau : l'arbre, tout en longueur
 	var zone := Rect2(peau_r.position + Vector2(m, m) * 0.9, peau_r.size - Vector2(m, m) * 1.8)
-	if not Technologies.age_ouvert(_onglet_age) or Technologies.visibles().is_empty():
-		var l := Label.new()
-		l.text = "?" if not Technologies.age_ouvert(_onglet_age) else "…"
-		l.add_theme_font_size_override("font_size", 32)
-		l.add_theme_color_override("font_color", Donnees.couleur(h.get("esquisse", "gris_3")))
-		l.add_theme_constant_override("shadow_offset_x", 0)
-		l.add_theme_constant_override("shadow_offset_y", 0)
-		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		l.position = zone.position
-		l.size = zone.size
-		for a in Donnees.ages:
-			if a["id"] == _onglet_age and a.has("entree") and not Technologies.age_ouvert(_onglet_age):
-				l.tooltip_text = "%s : s'ouvrira avec %s" % [a["nom"], a["entree"]]
-				l.mouse_filter = Control.MOUSE_FILTER_PASS
-		page.add_child(l)
+	_poser_arbre(page, h, zone.size).position = zone.position
+	# zoom et recentrage : en haut à droite, avant la croix, ou sur la peau quand l'écran est étroit
+	var boutons := HBoxContainer.new()
+	boutons.add_theme_constant_override("separation", 3)
+	_boutons_vue(boutons, _arbre, "Revenir où j'en suis", Vector2(18, 18))
+	page.add_child(boutons)
+	var place := boutons.get_combined_minimum_size()
+	boutons.position = Vector2(taille.x - 36 - place.x, 8)
+	if boutons.position.x < haut.position.x + haut.get_combined_minimum_size().x + 6:
+		boutons.position = zone.end - place
+
+
+## L'arbre des savoirs dans la taille donnée, là où en est le joueur, ou là où il l'a laissé s'il
+## revient d'un savoir.
+func _poser_arbre(parent: Control, h: Dictionary, taille: Vector2) -> Control:
+	_arbre = ScArbre.new()
+	_arbre.habillage = h
+	_arbre.custom_minimum_size = taille
+	_arbre.size = taille
+	_arbre.construire()
+	parent.add_child(_arbre)
+	_arbre.bulle_touchee.connect(func(id): _ouvrir("savoir", id))
+	_arbre.age_montre.connect(_montrer_onglet)
+	_arbre.survol.connect(_survoler_savoir)
+	_arbre.replacer(_vue_arbre)
+	return _arbre
+
+
+## Petite fenêtre au survol d'un savoir maîtrisé : ce qu'il débloque. Elle s'en va avec la souris.
+func _survoler_savoir(id: String) -> void:
+	if is_instance_valid(_survol):
+		_survol.queue_free()
+	_survol = null
+	if id == "" or not is_instance_valid(_arbre):
 		return
-	var defile := ScrollContainer.new()
-	defile.position = zone.position
-	defile.size = zone.size
-	page.add_child(defile)
-	var centre := CenterContainer.new()
-	centre.custom_minimum_size = zone.size
-	defile.add_child(centre)
-	var arbre := ScArbre.new()
-	arbre.habillage = h
-	arbre.construire(_onglet_age)
-	centre.add_child(arbre)
-	arbre.bulle_touchee.connect(func(id): _ouvrir("savoir", id))
-	# à l'ouverture, la peau défile jusqu'au savoir qui compte maintenant (une fois la mise en page faite)
-	var cible := arbre.point_d_interet()
-	get_tree().create_timer(0.05, true).timeout.connect(func():
-		if is_instance_valid(defile) and is_instance_valid(arbre):
-			var p := arbre.position + cible
-			defile.scroll_vertical = int(p.y - zone.size.y / 2)
-			defile.scroll_horizontal = int(p.x - zone.size.x / 2))
+	var h := _habillage()
+	_survol = PanelContainer.new()
+	_survol.name = "SurvolSavoir"
+	if h.has("fenetre_bulle"):
+		_survol.add_theme_stylebox_override("panel", _cuir(h["fenetre_bulle"], 7))
+	var boite := VBoxContainer.new()
+	boite.add_theme_constant_override("separation", 1)
+	_survol.add_child(boite)
+	var l := Label.new()
+	l.text = Donnees.technologies_par_id[id]["nom"]
+	l.add_theme_font_size_override("font_size", 11)
+	l.add_theme_color_override("font_color", Donnees.couleur(h.get("titre", "ciel_4")))
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	boite.add_child(l)
+	if h.has("fenetre_frise"):
+		boite.add_child(_motif(h["fenetre_frise"], Vector2(0, 6)))
+	_remplir_debloque(boite, id)
+	_laisser_passer(_survol)
+	_racine.add_child(_survol)
+	# à côté de la bulle, du côté où il y a la place, sans la cacher ni sortir de l'écran
+	var taille := _survol.get_combined_minimum_size()
+	_survol.size = taille
+	var ecran := _taille_ecran()
+	var p: Vector2 = _arbre.global_position + _arbre.a_l_ecran(_arbre._pos[id])
+	var ecart: float = _arbre.LARGEUR_NOM / 2 * _arbre._zoom + 4
+	if maxf(p.x, ecran.x - p.x) < ecart + taille.x + 4:
+		ecart = _arbre.R * _arbre._zoom + 3      # large fenêtre : au ras de la bulle, par-dessus son nom
+	var x := p.x + ecart
+	if x + taille.x > ecran.x - 4:
+		x = p.x - ecart - taille.x
+	_survol.position = Vector2(clampf(x, 4, maxf(4, ecran.x - taille.x - 4)),
+		clampf(p.y - taille.y / 2, 4, maxf(4, ecran.y - taille.y - 4))).round()
 
 
-## Onglets des âges, dans le conteneur donné ; toucher un onglet redessine l'arbre de cet âge.
+## La souris traverse : la petite fenêtre ne vole pas le survol à l'arbre.
+func _laisser_passer(c: Control) -> void:
+	c.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	for e in c.get_children():
+		if e is Control:
+			_laisser_passer(e)
+
+
+## Ce qu'un savoir débloque, en icônes et en deux mots ; « avec_suite » : puis les savoirs qui suivent
+## (dans l'arbre, ils se voient déjà juste dessous).
+func _remplir_debloque(boite: Control, id: String, avec_suite := false) -> void:
+	var liste := Debloque.pour(id)
+	var mots: Dictionary = Donnees.mots_debloque
+	if not liste.is_empty():
+		var t := Label.new()
+		t.text = str(mots.get("titre", "Débloque"))
+		t.add_theme_font_size_override("font_size", 9)
+		t.add_theme_color_override("font_color", _encre("sable_2"))
+		t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		boite.add_child(t)
+		var grille := GridContainer.new()
+		grille.columns = 1 if liste.size() <= 3 else 2
+		grille.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		var corps := 9 if liste.size() <= 8 else 8       # longue liste : elle reste une petite fenêtre
+		grille.add_theme_constant_override("h_separation", corps * 2 - 9)
+		grille.add_theme_constant_override("v_separation", 1)
+		boite.add_child(grille)
+		for e in liste:
+			var rangee := HBoxContainer.new()
+			rangee.add_theme_constant_override("separation", 4)
+			grille.add_child(rangee)
+			var ic := TextureRect.new()
+			if e.has("recette"):
+				ic.texture = _icone_objet(e["recette"]["place_objet"], 13) if e["recette"].has("place_objet") else _icone_produit(e["recette"])
+			elif e.has("objet"):
+				ic.texture = _icone_objet(e["objet"], 13)
+			elif e["icone"] != "":
+				ic.texture = Donnees.texture(e["icone"])
+			ic.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
+			ic.custom_minimum_size = Vector2(16, 13)
+			rangee.add_child(ic)
+			var l := Label.new()
+			l.text = e["texte"]
+			l.add_theme_font_size_override("font_size", corps)
+			l.add_theme_color_override("font_color", _encre("ciel_4"))
+			rangee.add_child(l)
+	var suite := Debloque.suite(id) if avec_suite else []
+	if not suite.is_empty():
+		var s := Label.new()
+		s.text = str(mots.get("suite", "%s")) % ", ".join(suite)
+		s.add_theme_font_size_override("font_size", 9)
+		s.add_theme_color_override("font_color", _encre("ciel_3"))
+		s.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		s.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		s.custom_minimum_size = Vector2(150, 0)
+		boite.add_child(s)
+
+
+## Dézoomer, recentrer, zoomer : les mêmes boutons pour la carte et pour l'arbre.
+func _boutons_vue(rangee: Control, vue: Control, recentrer: String, taille: Vector2) -> void:
+	for e in [["zoom_moins", "Dézoomer", func(): vue.zoomer(-1)],
+			["recentrer", recentrer, func(): vue.recentrer()],
+			["zoom_plus", "Zoomer", func(): vue.zoomer(1)]]:
+		var b := Button.new()
+		b.icon = Donnees.texture("ui/icone_%s.png" % e[0])
+		b.custom_minimum_size = taille
+		b.focus_mode = Control.FOCUS_NONE
+		b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		b.tooltip_text = e[1]
+		b.pressed.connect(e[2])
+		rangee.add_child(b)
+
+
+## Onglets des âges, dans le conteneur donné ; toucher un onglet mène à cet âge dans l'arbre.
 func _onglets_ages(parent: Control) -> void:
+	_onglets.clear()
 	for a in Donnees.ages:
 		var b := Button.new()
 		var ouvert := Technologies.age_ouvert(a["id"])
 		b.text = a.get("court", a["nom"])
 		b.toggle_mode = true
-		b.button_pressed = a["id"] == _onglet_age
 		b.custom_minimum_size = Vector2(0, 16)
 		b.add_theme_font_size_override("font_size", 9)
 		b.focus_mode = Control.FOCUS_NONE
 		b.tooltip_text = a["nom"]
 		if not ouvert:
 			b.modulate = Donnees.couleur("pierre_1")
+			if a.has("entree"):
+				b.tooltip_text = "%s : s'ouvrira avec %s" % [a["nom"], a["entree"]]
 		var id: String = a["id"]
-		b.pressed.connect(func(): _onglet_age = id; _remplir(null))
+		b.pressed.connect(func():
+			_arbre.aller_a_l_age(id)
+			_montrer_onglet(_arbre._age_vu))
+		_onglets[id] = b
 		parent.add_child(b)
+
+
+## L'onglet enfoncé est celui de l'âge que montre la vue.
+func _montrer_onglet(age: String) -> void:
+	for id in _onglets:
+		_onglets[id].set_pressed_no_signal(id == age)
 
 
 ## Arbre sans habillage d'âge : panneau de cuir et bulles sobres.
 func _remplir_arbre_sobre(boite: Control) -> void:
 	_titre(boite, "Savoirs")
-	# un onglet par âge ; les âges pas encore atteints restent fermés
 	var onglets := HBoxContainer.new()
 	onglets.add_theme_constant_override("separation", 2)
 	boite.add_child(onglets)
 	_onglets_ages(onglets)
-	var age: Dictionary = {}
-	for a in Donnees.ages:
-		if a["id"] == _onglet_age:
-			age = a
-	if not Technologies.age_ouvert(_onglet_age):
-		_ligne(boite, "%s : cet âge reste à découvrir." % age.get("nom", ""), "ciel_3")
-		if age.has("entree"):
-			_ligne(boite, "Il s'ouvrira avec : %s." % age["entree"], "ciel_2")
-	elif Technologies.visibles().is_empty():
-		_ligne(boite, "Rien encore. Observe, ramasse, essaie : le monde fera naître les idées.", "ciel_3")
-	else:
-		var defile := ScrollContainer.new()
-		var arbre := ScArbre.new()
-		arbre.construire(_onglet_age)
-		defile.custom_minimum_size = Vector2(min(400, arbre.custom_minimum_size.x), min(170, arbre.custom_minimum_size.y))
-		defile.add_child(arbre)
-		boite.add_child(defile)
-		arbre.bulle_touchee.connect(func(id): _ouvrir("savoir", id))
-		_ligne(boite, "Touche une bulle « ? » : dépense tes points de savoir pour l'apprendre.", "ciel_2", 300)
+	_poser_arbre(boite, {}, Vector2(400, 170))
+	_ligne(boite, "Touche une bulle « ? » : dépense tes points de savoir pour l'apprendre.", "ciel_2", 300)
 
 
 ## Détail d'un savoir, ouvert en touchant sa bulle : son prix en points de savoir (décision d'Axel,
@@ -1883,9 +2135,11 @@ func _remplir_savoir(boite: Control, id: String) -> void:
 		_entrees_pistes(boite, Pistes.pour_savoir(id))
 		var v := Technologies.peut_apprendre(id)
 		# bouton grisé : il dit lui-même ce qui manque, pour qu'on ne croie pas à un bouton cassé
-		_bouton(boite, "Apprendre" if v["ok"] else (v["raison"] if v["raison"] != "" else "Pas encore"),
+		var b := _bouton(boite, "Apprendre" if v["ok"] else (v["raison"] if v["raison"] != "" else "Pas encore"),
 			func(): Technologies.commencer(id), v["ok"])   # la fiche s'ouvre d'elle-même (Partie._sur_maitrise)
+		expliquer(b, func(): return v["raison"])
 	elif etat == "maitrisee":
+		_remplir_debloque(boite, id)
 		_bouton(boite, "Lire la fiche de savoir", func(): ouvrir_fiche(id))
 	_bouton(boite, "Retour à l'arbre", func(): _ouvrir("arbre"))
 
@@ -1970,6 +2224,13 @@ func rangee_ressources(parent: Control, quantites: Dictionary, couleur := "ciel_
 
 func icone_produit(r: Dictionary) -> Texture2D:
 	return _icone_produit(r)
+
+
+## Ce que donne une recette, à la taille d'une case : le dessin de la peau, ou l'objet du monde posé.
+func dessin_produit(r: Dictionary) -> Texture2D:
+	var produit: Dictionary = r.get("produit", {})
+	var tex: Texture2D = Donnees.dessin_ressource(produit.keys()[0]) if not produit.is_empty() else null
+	return tex if tex or not r.has("place_objet") else _icone_objet(r["place_objet"], 18)
 
 
 ## Dessin d'un objet du monde, tenant dans « taille » unités d'interface.
@@ -2082,8 +2343,7 @@ func grille_inventaire(parent: Control, au_toucher: Callable, quantite: Callable
 	ids.sort_custom(_ordre_sac)
 	for id in ids:
 		var n: int = quantite.call(id) if quantite.is_valid() else Etat.quantite_sac(id)
-		var chemin := Donnees.icone_ressource(id)
-		var c := _case_sac(Donnees.texture(chemin) if chemin != "" else null, n, Etat.est_equipe(id) and not is_same(source, Etat.reserve), 20, au_toucher.bind(id))
+		var c := _case_sac(Donnees.dessin_ressource(id), n, Etat.est_equipe(id) and not is_same(source, Etat.reserve), 20, au_toucher.bind(id))
 		c.tooltip_text = "%s · %s" % [Donnees.nom_ressource(id), JaugePoids.en_clair(Etat.poids(id))]
 		c.set_meta("ressource", id)
 		grille.add_child(c)
@@ -2121,8 +2381,8 @@ func _remplir_sac(boite: Control) -> void:
 	for e in Donnees.inventaire.get("emplacements", []):
 		var id: String = Etat.equipement.get(e["id"], "")
 		var tex: Texture2D = null
-		if id != "" and Donnees.icone_ressource(id) != "":
-			tex = Donnees.texture(Donnees.icone_ressource(id))
+		if id != "":
+			tex = Donnees.dessin_ressource(id)
 		elif e.has("icone_vide"):
 			tex = Donnees.texture(e["icone_vide"])
 		var empl: String = e["id"]
@@ -2156,7 +2416,7 @@ func _pied_du_sac(boite: Control) -> void:
 		return
 	if Etat.au_camp:
 		_bouton_pied(pied, "Vider", "ui/reserve_vider.png", "Vider son sac dans la réserve (sauf outils et vêtements)", func(_n):
-			return not Etat.tout_deposer().is_empty())
+			return vider_le_sac())
 		_bouton_pied(pied, "Reserve", "ui/reserve_ouvrir.png", "Ouvrir la réserve du camp", func(_n):
 			var zones: Array = partie.camp.depots()
 			if not zones.is_empty():
@@ -2169,6 +2429,16 @@ func _pied_du_sac(boite: Control) -> void:
 			return partie.camp.poser_a_terre(id, n))
 	b.disabled = id == ""
 	b.modulate.a = 1.0 if id != "" else 0.5
+	expliquer(b, func(): return mot_refus("poser"))
+
+
+## Tout le sac dans la réserve ; si rien ne bouge, dit pourquoi et renvoie faux.
+func vider_le_sac() -> bool:
+	if not Etat.tout_deposer().is_empty():
+		return true
+	var reste: bool = Etat.inventaire.keys().any(func(id): return Etat.quantite_sac(id) > 0 and not Etat.se_garde(id))
+	Etat.refuser_pour("reserve_pleine" if reste else "rien_a_ranger")
+	return false
 
 
 ## Bouton d'icône du bas du sac ; action(n) reçoit 1, ou un très grand nombre pour toute la pile, et
@@ -2221,7 +2491,7 @@ func _remplir_reserve(boite: Control, zone) -> void:
 	f.construire(self, zone)
 
 
-## Trop lourd : le sac tremble dans la barre et ploie au-dessus du meneur (sans texte à lire).
+## Trop lourd : le sac tremble dans la barre et une petite phrase dit quoi faire au-dessus du meneur.
 var _refus_ms := -10000
 
 
@@ -2274,7 +2544,10 @@ func _sur_sac_plein() -> void:
 	_refus_ms = Time.get_ticks_msec()
 	secouer(_bouton_sac)
 	if partie and partie.humain and is_instance_valid(partie.humain):
-		icone_au_dessus(partie.humain, "ui/sac_plein.png")
+		var quoi := "phrase_plein"
+		if Etat.capacite_reserve > 0.0:
+			quoi = "phrase_tout_plein" if Etat.au_camp else "phrase_plein_camp"
+		phrase_au_dessus(str(Etat.portage().get(quoi, "")), partie.humain)
 
 
 ## Motif d'ornement répété (frise, cordon) sur toute la longueur disponible.
@@ -2434,17 +2707,7 @@ func _remplir_carte(boite: Control) -> void:
 	rangee.alignment = BoxContainer.ALIGNMENT_CENTER
 	rangee.add_theme_constant_override("separation", 8)
 	boite.add_child(rangee)
-	for e in [["zoom_moins", "Dézoomer", func(): vue.zoomer(-1)],
-			["recentrer", "Revenir sur moi", func(): vue.recentrer()],
-			["zoom_plus", "Zoomer", func(): vue.zoomer(1)]]:
-		var b := Button.new()
-		b.icon = Donnees.texture("ui/icone_%s.png" % e[0])
-		b.custom_minimum_size = Vector2(22, 22)
-		b.focus_mode = Control.FOCUS_NONE
-		b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		b.tooltip_text = e[1]
-		b.pressed.connect(e[2])
-		rangee.add_child(b)
+	_boutons_vue(rangee, vue, "Revenir sur moi", Vector2(22, 22))
 
 
 # ------------------------------------------------------------------ campement
@@ -2688,7 +2951,7 @@ func _remplir_tribu(boite: Control) -> void:
 	boite.add_child(tete)
 	var saison: String = Etat.saison().get("icone", "")
 	if saison != "":
-		tete.add_child(_icone_mini(saison, str(Etat.saison().get("nom", ""))))
+		tete.add_child(_icone_mini(saison, EffetsCiel.saison()))
 	var jour := Label.new()
 	jour.text = "Jour %d" % (Etat.jour + 1)
 	jour.add_theme_color_override("font_color", _encre("ciel_3"))
@@ -2707,6 +2970,8 @@ func _remplir_tribu(boite: Control) -> void:
 		rangee.tooltip_text = "Tu le diriges" if id == dirige else "Diriger"
 		var h: Node2D = partie.humains.get(id) if partie and "humains" in partie else null
 		rangee.disabled = id == dirige or h == null or not is_instance_valid(h) or h.get("distant") == true
+		var pourquoi := "deja_dirige" if id == dirige else ("ami_dirige" if is_instance_valid(h) else "absent")
+		expliquer(rangee, func(): return mot_refus(pourquoi))
 		if not rangee.disabled:
 			rangee.pressed.connect(func():
 				fermer_panneau()
@@ -2763,8 +3028,8 @@ func _ligne_commune(boite: Control) -> void:
 		["etat", Etat.etat_tribu / 100.0, Etat.etat_tribu <= 20.0, "%d %%" % roundi(Etat.etat_tribu), str(noms.get("etat", ""))],
 		["vivres", jours / float(conf.get("jours_pleins", 3)), jours < 1.0, "%s j" % JaugePoids.nombre(floorf(jours * 10.0) / 10.0),
 			str(noms.get("vivres", "%s")) % JaugePoids.nombre(floorf(jours * 10.0) / 10.0)],
-		["eau", 1.0 if Etat.eau_accessible else 0.1, not Etat.eau_accessible, "",
-			str(noms.get("eau_proche" if Etat.eau_accessible else "eau_loin", ""))]]:
+		["eau", 1.0 if Etat.eau_au_camp() else 0.1, not Etat.eau_au_camp(), "",
+			str(noms.get("eau_proche" if Etat.eau_au_camp() else "eau_loin", ""))]]:
 		var paire := HBoxContainer.new()
 		paire.add_theme_constant_override("separation", 1)
 		paire.tooltip_text = l[4]
@@ -2822,6 +3087,8 @@ func _suivre_etiquette() -> void:
 	if mot.text != texte:
 		mot.text = texte
 		_etiquette.reset_size()
+		if tactile and "\n" in texte:      # plusieurs lignes : le temps de les lire
+			_etiquette_jusqu = Time.get_ticks_msec() / 1000.0 + 1.5 + 0.03 * texte.length()
 	_etiquette.visible = true
 	var p := _racine.get_local_mouse_position()
 	var ecran := _taille_ecran()
@@ -2868,7 +3135,7 @@ func _nom_dans_le_monde(o: Node) -> String:
 		return "%s, %s" % [m.get("nom", ""), Etat.age_en_clair(m)] if not m.is_empty() else ""
 	if "def" in o and o.def is Dictionary:
 		var veine := Minage.nom_visible(o) if o.def.has("minage") else ""
-		return veine if veine != "" else str(o.def.get("nom", ""))
+		return veine if veine != "" else (o.nom_affiche() if o.has_method("nom_affiche") else str(o.def.get("nom", "")))
 	return ""
 
 
@@ -2883,6 +3150,8 @@ func ouvrir_taches(h: Node2D) -> void:
 	var choix: Array = []
 	if h.peut_travailler():
 		choix = partie.camp.taches_possibles()
+	else:
+		phrase_au_dessus(mot_refus("enfant_tache"), h)
 	var actuelle: String = h.tache()
 	var n := choix.size() + 1
 	var rayon := 24.0 + maxf(0.0, n - 6) * 2.5
@@ -2975,6 +3244,7 @@ func _remplir_echange(boite: Control, poste) -> void:
 		b.custom_minimum_size = Vector2(200, 22)
 		b.disabled = not ok
 		b.tooltip_text = "Il manque : " + Etat.manquants(t.get("entree", {})) if not ok else "Échanger"
+		expliquer(b, func(): return "Il manque : " + Etat.manquants(t.get("entree", {})))
 		var rang := HBoxContainer.new()
 		rang.alignment = BoxContainer.ALIGNMENT_CENTER
 		rang.add_theme_constant_override("separation", 6)
@@ -3016,6 +3286,9 @@ func _remplir_fiche(boite: Control, id) -> void:
 		var fin := texte.find("\n")
 		_titre(boite, texte.substr(2, fin - 2 if fin > 0 else -1).strip_edges())
 		texte = texte.substr(fin + 1) if fin > 0 else ""
+	# ce que le savoir vient de débloquer, avant son histoire (qui prend toute la place une fois dépliée)
+	if not _fiche_depliee:
+		_remplir_debloque(boite, id, true)
 	# d'abord le résumé seul ; « Afficher plus » le remplace par l'histoire complète (qui le redit en détail)
 	var parties := Donnees.decouper_fiche(texte)
 	var pliable: bool = parties["resume"] != "" and parties["details"] != ""

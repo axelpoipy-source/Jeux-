@@ -21,7 +21,7 @@
   "rencontre": {
     "besoins_min": 45,
     "message_accueil": "%s rejoint la tribu.",
-    "message_refus": "%s vous observe, puis repart : votre camp a l'air trop mal en point.",
+    "message_refus": "%s hésite : ta tribu va trop mal",
     "evenement_accueil": "membre_recrute",
     "cadeau": "collier"
   },
@@ -3723,6 +3723,11 @@
     "etat_depart": 70,
     "gain_jour_comble": 12,
     "perte_manque_total": 40,
+    "perte_manque_jour": {
+      "eau": 60,
+      "nourriture": 40
+    },
+    "note_perte": "perte_manque_jour : dès que les réserves sont vides (ou l'eau trop loin du camp), l'état de la tribu baisse à vue d'œil, de tant par journée (le manque le plus grave compte). Le bilan de l'aube ne retire que ce qui n'a pas déjà été perdu ainsi.",
     "message_activation": "Le feu de la tribu brûle : les %d membres se fixent autour, et leurs besoins se comptent désormais par jour sur les réserves du camp.",
     "message_deces": "La tribu dépérit : %s n'a pas survécu à la nuit.",
     "camp_objet": "feu_tribu",

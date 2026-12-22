@@ -664,6 +664,36 @@ def colle(g):
     return finir(t)
 
 
+RESINE = ["roux_2", "roux_3", "roux_4", "sable_1", "sable_2", "sable_3"]
+
+
+def resine(g):
+    """Coulure de résine de pin figée sur un éclat d'écorce : ambre translucide (bord sombre, lumière
+    qui traverse en bas à droite, reflets nets en haut à gauche) et gouttes qui pendent."""
+    t, rng = Toile(), np.random.RandomState(g)
+    s = 1 if g % 2 else -1
+    y, x = coords(t)
+    ecorce = galet(t, rng, 20, 17, 15, 8, .3, 9)
+    modele(t, ecorce, BOIS, g, .12)
+    for k in range(-12, 13, 4):                              # fentes de l'écorce
+        t.peindre(trait(t, [(20 + k, 9 + rng.randint(3)), (20 + k + s, 16), (20 + k, 25)], .6) & ecorce, "brun_2")
+    m = vide(t)
+    for (dx, cy, rx, ry) in ((0, 17, 7.5, 5), (-5, 19, 5, 4.2), (5, 20, 5.2, 4)):
+        m |= ellipse(t, 20 + dx * s, cy, rx, ry)
+    for (dx, bas, l) in ((-7, 27, 2.6), (-2, 31, 3.2), (3, 26, 2.4), (7.5, 29, 2.8)):      # gouttes
+        m |= trait(t, [(20 + dx * s, 20), (20 + dx * s, bas)], l * .8)
+        m |= ellipse(t, 20 + dx * s, bas, l * .62, l * .75)
+    d = erosions(m, 5 * t.k) / float(t.k)
+    clair = d * .75 + (x - 20) * .07 + (y - 19) * .1 + (_bruit_doux(t.h, t.w, g, 3 * t.k) - .5) * 1.6
+    clair += np.tile(BAYER, (t.h // 4 + 1, t.w // 4 + 1))[:t.h, :t.w] * .5
+    niv = np.clip(np.round(clair + 1), 0, 5).astype(int)
+    for i, nom in enumerate(RESINE):
+        t.peindre(m & (niv == i), nom)
+    for (dx, cy, rx, ry) in ((-3.5, 14.6, 2.6, .8), (-7.6, 17.6, .9, 1.3), (2, 14, .8, .5), (-2.6, 28.6, .45, 1.2), (6.8, 26, .4, 1)):
+        t.peindre(ellipse(t, 20 + dx * s, cy, rx, ry) & m, "ciel_4")
+    return finir(t)
+
+
 def cordelette(g):
     t, rng = Toile(), np.random.RandomState(g)
     m = vide(t)
@@ -876,7 +906,7 @@ DESSINS = {
     "fruits": (fruits, 3), "noix": (noix, 3), "champignons": (champignons, 2), "coquillages": (coquillages, 3),
     "poisson_cru": (poisson, 2), "poisson_grille": (lambda g: poisson(g, True), 2),
     "feuilles": (feuilles, 3), "herbes": (herbes, 3), "fibres": (fibres, 3), "ecorce_bouleau": (ecorce_bouleau, 3), "graisse": (graisse, 2),
-    "sable": (sable, 3), "cereales": (cereales, 3), "colle": (colle, 2), "cordelette": (cordelette, 2),
+    "sable": (sable, 3), "cereales": (cereales, 3), "resine": (resine, 2), "colle": (colle, 2), "cordelette": (cordelette, 2),
     "biface": (biface, 3), "racloir": (racloir, 2), "epieu": (epieu, 2), "lance": (lance, 2), "torche": (torche, 2),
     "lampe_graisse": (lampe_graisse, 2), "panier": (panier, 2), "arc": (arc, 2), "propulseur": (propulseur, 2),
     "filet": (filet, 2), "hamecon": (hamecon, 2), "faucille": (faucille, 2), "hache_polie": (hache_polie, 2),
@@ -963,27 +993,19 @@ def cadre():
 def main():
     cadre().image().save(os.path.join(RACINE, "assets/ui/atelier_cadre.png"))
     # la litière et la peau de bête sont dessinées par outils/atelier_decor.py
-    global K
-    chemins, petits = {}, {}
-    os.makedirs(os.path.join(RACINE, "assets/props/atelier/petit"), exist_ok=True)
+    chemins = {}
     for res, (f, n) in DESSINS.items():
         chemins[res] = []
         for v in range(n):
             rel = "props/atelier/%s_%d.png" % (res, v)
             f(1000 + v * 37 + len(res)).image().save(os.path.join(RACINE, "assets", rel))
             chemins[res].append(rel)
-        # version réduite (échelle 2) du premier aspect, pour le livre de recettes
-        k, K = K, 2
-        petits[res] = "props/atelier/petit/%s.png" % res
-        f(1000 + len(res)).image().save(os.path.join(RACINE, "assets", petits[res]))
-        K = k
     for fic in glob.glob(os.path.join(RACINE, "data/ressources/*.json")):
         d = json.load(open(fic))
         change = False
         for rid, r in d["ressources"].items():
-            if rid in chemins and (r.get("au_sol") != chemins[rid] or r.get("au_sol_petit") != petits[rid]):
+            if rid in chemins and r.get("au_sol") != chemins[rid]:
                 r["au_sol"] = chemins[rid]
-                r["au_sol_petit"] = petits[rid]
                 change = True
         if change:
             open(fic, "w").write(json.dumps(d, ensure_ascii=False, indent=2) + "\n")

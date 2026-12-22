@@ -9,7 +9,8 @@
         "props/atelier/feuilles_1.png",
         "props/atelier/feuilles_2.png"
       ],
-      "au_sol_petit": "props/atelier/petit/feuilles.png"
+      "dessin": "ui/objets/feuilles.png",
+      "dessin_sac": "ui/objets/sac/feuilles.png"
     },
     "herbes": {
       "nom": "herbes",
@@ -17,10 +18,10 @@
       "description": "Brassées d'herbes hautes et sèches : litière, bourre, allume-feu.",
       "au_sol": [
         "props/atelier/herbes_0.png",
-        "props/atelier/herbes_1.png",
-        "props/atelier/herbes_2.png"
+        "props/atelier/herbes_1.png"
       ],
-      "au_sol_petit": "props/atelier/petit/herbes.png"
+      "dessin": "ui/objets/herbes.png",
+      "dessin_sac": "ui/objets/sac/herbes.png"
     },
     "fibres": {
       "nom": "fibres",
@@ -31,7 +32,8 @@
         "props/atelier/fibres_1.png",
         "props/atelier/fibres_2.png"
       ],
-      "au_sol_petit": "props/atelier/petit/fibres.png"
+      "dessin": "ui/objets/fibres.png",
+      "dessin_sac": "ui/objets/sac/fibres.png"
     },
     "ecorce_bouleau": {
       "nom": "écorce de bouleau",
@@ -42,7 +44,8 @@
         "props/atelier/ecorce_bouleau_1.png",
         "props/atelier/ecorce_bouleau_2.png"
       ],
-      "au_sol_petit": "props/atelier/petit/ecorce_bouleau.png"
+      "dessin": "ui/objets/ecorce_bouleau.png",
+      "dessin_sac": "ui/objets/sac/ecorce_bouleau.png"
     },
     "graisse": {
       "nom": "graisse",
@@ -52,7 +55,8 @@
         "props/atelier/graisse_0.png",
         "props/atelier/graisse_1.png"
       ],
-      "au_sol_petit": "props/atelier/petit/graisse.png"
+      "dessin": "ui/objets/graisse.png",
+      "dessin_sac": "ui/objets/sac/graisse.png"
     },
     "sable": {
       "nom": "sable",
@@ -63,7 +67,8 @@
         "props/atelier/sable_1.png",
         "props/atelier/sable_2.png"
       ],
-      "au_sol_petit": "props/atelier/petit/sable.png"
+      "dessin": "ui/objets/sable.png",
+      "dessin_sac": "ui/objets/sac/sable.png"
     },
     "cereales": {
       "nom": "céréales sauvages",
@@ -77,17 +82,30 @@
         "props/atelier/cereales_1.png",
         "props/atelier/cereales_2.png"
       ],
-      "au_sol_petit": "props/atelier/petit/cereales.png"
+      "dessin": "ui/objets/cereales.png",
+      "dessin_sac": "ui/objets/sac/cereales.png"
+    },
+    "resine": {
+      "nom": "résine",
+      "icone": "ui/ressources/resine.png",
+      "description": "Sève épaisse des pins, sapins, mélèzes et cèdres : entaille le tronc, outil tranchant en main. Cuite près du feu, elle donne de la colle.",
+      "au_sol": [
+        "props/atelier/resine_0.png",
+        "props/atelier/resine_1.png"
+      ],
+      "dessin": "ui/objets/resine.png",
+      "dessin_sac": "ui/objets/sac/resine.png"
     },
     "colle": {
       "nom": "colle de résine",
       "icone": "ui/ressources/colle.png",
-      "description": "Goudron de bouleau : il fixe une pointe de pierre sur un manche.",
+      "description": "Résine de pin ou goudron de bouleau, cuits près du feu : la colle fixe une pointe de pierre sur un manche.",
       "au_sol": [
         "props/atelier/colle_0.png",
         "props/atelier/colle_1.png"
       ],
-      "au_sol_petit": "props/atelier/petit/colle.png"
+      "dessin": "ui/objets/colle.png",
+      "dessin_sac": "ui/objets/sac/colle.png"
     },
     "cordelette": {
       "nom": "cordelette",
@@ -97,7 +115,8 @@
         "props/atelier/cordelette_0.png",
         "props/atelier/cordelette_1.png"
       ],
-      "au_sol_petit": "props/atelier/petit/cordelette.png"
+      "dessin": "ui/objets/cordelette.png",
+      "dessin_sac": "ui/objets/sac/cordelette.png"
     },
     "biface": {
       "nom": "biface",
@@ -129,7 +148,8 @@
         "props/atelier/biface_1.png",
         "props/atelier/biface_2.png"
       ],
-      "au_sol_petit": "props/atelier/petit/biface.png"
+      "dessin": "ui/objets/biface.png",
+      "dessin_sac": "ui/objets/sac/biface.png"
     },
     "racloir": {
       "nom": "racloir",
@@ -156,7 +176,8 @@
         "props/atelier/racloir_0.png",
         "props/atelier/racloir_1.png"
       ],
-      "au_sol_petit": "props/atelier/petit/racloir.png"
+      "dessin": "ui/objets/racloir.png",
+      "dessin_sac": "ui/objets/sac/racloir.png"
     },
     "epieu": {
       "nom": "épieu",
@@ -184,7 +205,8 @@
         "props/atelier/epieu_0.png",
         "props/atelier/epieu_1.png"
       ],
-      "au_sol_petit": "props/atelier/petit/epieu.png"
+      "dessin": "ui/objets/epieu.png",
+      "dessin_sac": "ui/objets/sac/epieu.png"
     },
     "lance": {
       "nom": "lance à pointe de silex",
@@ -213,7 +235,8 @@
         "props/atelier/lance_0.png",
         "props/atelier/lance_1.png"
       ],
-      "au_sol_petit": "props/atelier/petit/lance.png"
+      "dessin": "ui/objets/lance.png",
+      "dessin_sac": "ui/objets/sac/lance.png"
     },
     "torche": {
       "nom": "torche",
@@ -234,7 +257,8 @@
         "props/atelier/torche_0.png",
         "props/atelier/torche_1.png"
       ],
-      "au_sol_petit": "props/atelier/petit/torche.png"
+      "dessin": "ui/objets/torche.png",
+      "dessin_sac": "ui/objets/sac/torche.png"
     },
     "lampe_graisse": {
       "nom": "lampe à graisse",
@@ -255,7 +279,8 @@
         "props/atelier/lampe_graisse_0.png",
         "props/atelier/lampe_graisse_1.png"
       ],
-      "au_sol_petit": "props/atelier/petit/lampe_graisse.png"
+      "dessin": "ui/objets/lampe_graisse.png",
+      "dessin_sac": "ui/objets/sac/lampe_graisse.png"
     },
     "panier": {
       "nom": "panier tressé",
@@ -277,7 +302,8 @@
         "props/atelier/panier_0.png",
         "props/atelier/panier_1.png"
       ],
-      "au_sol_petit": "props/atelier/petit/panier.png"
+      "dessin": "ui/objets/panier.png",
+      "dessin_sac": "ui/objets/sac/panier.png"
     },
     "arc": {
       "nom": "arc et flèches",
@@ -304,7 +330,8 @@
         "props/atelier/arc_0.png",
         "props/atelier/arc_1.png"
       ],
-      "au_sol_petit": "props/atelier/petit/arc.png"
+      "dessin": "ui/objets/arc.png",
+      "dessin_sac": "ui/objets/sac/arc.png"
     },
     "propulseur": {
       "nom": "propulseur et sagaies",
@@ -331,7 +358,8 @@
         "props/atelier/propulseur_0.png",
         "props/atelier/propulseur_1.png"
       ],
-      "au_sol_petit": "props/atelier/petit/propulseur.png"
+      "dessin": "ui/objets/propulseur.png",
+      "dessin_sac": "ui/objets/sac/propulseur.png"
     },
     "filet": {
       "nom": "filet de pêche",
@@ -352,7 +380,8 @@
         "props/atelier/filet_0.png",
         "props/atelier/filet_1.png"
       ],
-      "au_sol_petit": "props/atelier/petit/filet.png"
+      "dessin": "ui/objets/filet.png",
+      "dessin_sac": "ui/objets/sac/filet.png"
     },
     "hamecon": {
       "nom": "hameçon en os",
@@ -374,7 +403,8 @@
         "props/atelier/hamecon_0.png",
         "props/atelier/hamecon_1.png"
       ],
-      "au_sol_petit": "props/atelier/petit/hamecon.png"
+      "dessin": "ui/objets/hamecon.png",
+      "dessin_sac": "ui/objets/sac/hamecon.png"
     },
     "faucille": {
       "nom": "faucille en silex",
@@ -396,7 +426,8 @@
         "props/atelier/faucille_0.png",
         "props/atelier/faucille_1.png"
       ],
-      "au_sol_petit": "props/atelier/petit/faucille.png"
+      "dessin": "ui/objets/faucille.png",
+      "dessin_sac": "ui/objets/sac/faucille.png"
     },
     "hache_polie": {
       "nom": "hache polie",
@@ -418,7 +449,8 @@
         "props/atelier/hache_polie_0.png",
         "props/atelier/hache_polie_1.png"
       ],
-      "au_sol_petit": "props/atelier/petit/hache_polie.png"
+      "dessin": "ui/objets/hache_polie.png",
+      "dessin_sac": "ui/objets/sac/hache_polie.png"
     },
     "viande_sechee": {
       "nom": "viande séchée",
@@ -431,7 +463,8 @@
         "props/atelier/viande_sechee_0.png",
         "props/atelier/viande_sechee_1.png"
       ],
-      "au_sol_petit": "props/atelier/petit/viande_sechee.png"
+      "dessin": "ui/objets/viande_sechee.png",
+      "dessin_sac": "ui/objets/sac/viande_sechee.png"
     },
     "collier": {
       "nom": "collier de coquillages",
@@ -441,40 +474,41 @@
         "props/atelier/collier_0.png",
         "props/atelier/collier_1.png"
       ],
-      "au_sol_petit": "props/atelier/petit/collier.png"
+      "dessin": "ui/objets/collier.png",
+      "dessin_sac": "ui/objets/sac/collier.png"
     },
     "amadou": {
       "nom": "amadou",
       "icone": "ui/ressources/amadou.png",
       "description": "Chair feutrée de l'amadouvier, le champignon des bouleaux morts : battue et séchée, elle prend la moindre étincelle.",
       "au_sol": [
-        "props/atelier/icone/amadou_0.png",
-        "props/atelier/icone/amadou_1.png",
-        "props/atelier/icone/amadou_2.png"
+        "props/atelier/amadou_0.png",
+        "props/atelier/amadou_1.png"
       ],
-      "au_sol_petit": "props/atelier/icone/petit/amadou.png"
+      "dessin": "ui/objets/amadou.png",
+      "dessin_sac": "ui/objets/sac/amadou.png"
     },
     "allume_feu": {
       "nom": "allume-feu",
       "icone": "ui/ressources/allume_feu.png",
       "description": "Nid de feuilles sèches autour d'un cœur d'amadou : on y fait tomber l'étincelle, on souffle, la flamme naît.",
       "au_sol": [
-        "props/atelier/icone/allume_feu_0.png",
-        "props/atelier/icone/allume_feu_1.png",
-        "props/atelier/icone/allume_feu_2.png"
+        "props/atelier/allume_feu_0.png",
+        "props/atelier/allume_feu_1.png"
       ],
-      "au_sol_petit": "props/atelier/icone/petit/allume_feu.png"
+      "dessin": "ui/objets/allume_feu.png",
+      "dessin_sac": "ui/objets/sac/allume_feu.png"
     },
     "kit_allumage": {
       "nom": "kit d'allumage",
       "icone": "ui/ressources/kit_allumage.png",
       "description": "Pochette avec deux silex et de l'amadou : on frappe pour faire jaillir l'étincelle. Il ne s'use pas.",
       "au_sol": [
-        "props/atelier/icone/kit_allumage_0.png",
-        "props/atelier/icone/kit_allumage_1.png",
-        "props/atelier/icone/kit_allumage_2.png"
+        "props/atelier/kit_allumage_0.png",
+        "props/atelier/kit_allumage_1.png"
       ],
-      "au_sol_petit": "props/atelier/icone/petit/kit_allumage.png"
+      "dessin": "ui/objets/kit_allumage.png",
+      "dessin_sac": "ui/objets/sac/kit_allumage.png"
     }
   }
 }

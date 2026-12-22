@@ -280,6 +280,40 @@ def foyer_voyage():
     sauver(devant.img, "sprites/feu/foyer_voyage_devant.png")
 
 
+def foyer_eteint():
+    """Foyer de voyage éteint : le dessin PixelLab du foyer (feu_camp_pl_1), bûches tombées en charbon
+    sur un lit de cendres froides. Les pierres ne bougent pas : c'est le même foyer, sans feu."""
+    img = Image.open(os.path.join(RACINE, "assets/sprites/feu/feu_camp_pl_1.png")).convert("RGBA")
+    src = img.load()
+    charbon = [(27, 26, 36, 255), (38, 45, 50, 255), (65, 63, 64, 255), (83, 80, 78, 255)]
+    cendre = [(107, 104, 102, 255), (122, 118, 112, 255), (146, 138, 128, 255), (157, 150, 141, 255)]
+    # le tipi effondré découvre les pierres du fond : deux de leurs voisines, retournées
+    pierre_g = img.crop((20, 35, 27, 43))
+    pierre_d = pierre_g.transpose(Image.FLIP_LEFT_RIGHT)
+    for y in range(28, 43):
+        for x in range(26, 39):
+            src[x, y] = charbon[1] if y > 39 else (0, 0, 0, 0)
+    img.paste(pierre_d, (26, 34), pierre_d)
+    img.paste(pierre_g, (32, 34), pierre_g)
+    img.paste((0, 0, 0, 0), (24, 30, 41, 37))
+    src = img.load()
+    cx, cy = 32, 49
+    for y in range(41, img.height):
+        for x in range(img.width):
+            p = src[x, y]
+            dans = ((x - cx) / 11.5) ** 2 + ((y - cy) / 7.0) ** 2
+            if dans >= 1.0 or (p[3] and p[0] > 140):
+                continue
+            tas = ((x - cx - 1) / 7.5) ** 2 + ((y - cy) / 3.6) ** 2      # cendres au milieu
+            if p[3] and p[0] - p[2] > 12:
+                src[x, y] = charbon[min(2, (p[0] + p[1]) // 70)]         # bûche : du charbon
+            elif tas < 1.0:
+                src[x, y] = cendre[(1 if y < cy else 0) + (1 if tas < 0.4 else 0) + (x * 7 + y * 5) % 11 // 10]
+            elif not p[3]:
+                src[x, y] = charbon[2]
+    sauver(img, "sprites/feu/feu_camp_pl_eteint.png")
+
+
 def foyer_tribu():
     """Feu de la tribu (cadre 48 x 32 unités) : large cercle de grosses pierres sur deux rangs, lit de
     braises, bûches dressées en tipi. Bien plus grand que le feu de voyage : il fixe le camp."""
@@ -397,6 +431,7 @@ def jet(W=16, H=64, n=8, large=6.4):
 def tous():
     icone_rechauffe()
     foyer_voyage()
+    foyer_eteint()
     foyer_tribu()
     foyer_hutte()
     souche_calcinee()

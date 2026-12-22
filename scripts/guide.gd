@@ -257,7 +257,7 @@ func remplie(c: Dictionary) -> bool:
 	if c.has("vivres_des"):
 		return not Etat.gestion_tribu or Etat.jours_de_vivres() >= float(c["vivres_des"])
 	if c.has("eau_au_camp"):
-		return (not Etat.gestion_tribu or Etat.eau_accessible or bool(Etat.camp_effets.get("eau_potable", false))) == bool(c["eau_au_camp"])
+		return (not Etat.gestion_tribu or Etat.eau_au_camp()) == bool(c["eau_au_camp"])
 	if c.has("etat_tribu_sous"):
 		return Etat.gestion_tribu and Etat.etat_tribu < float(c["etat_tribu_sous"])
 	if c.has("jamais"):
@@ -276,7 +276,7 @@ func _feu_a_moins_de(r: float) -> bool:
 	if partie == null or partie.humain == null or partie.monde == null or not ("places" in partie.monde):
 		return false
 	for o in partie.monde.places:
-		if is_instance_valid(o) and o.def.has("flammes") and o.position.distance_to(partie.humain.position) <= r:
+		if is_instance_valid(o) and o.def.has("flammes") and not o.eteint and o.position.distance_to(partie.humain.position) <= r:
 			return true
 	return false
 

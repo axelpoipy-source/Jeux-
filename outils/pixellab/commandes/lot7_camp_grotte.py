@@ -19,6 +19,9 @@ POISSONS = {
     "poisson_maquereau": "atlantic mackerel, blue-green back with dark wavy stripes",
     "poisson_dorade": "gilt-head sea bream, deep silvery oval body, dark spot behind the head",
 }
+# PixelLab les a dessinés la tête à gauche : retournés, car toutes les feuilles de bêtes regardent vers
+# la droite (sinon ils nagent à reculons ; Axel, 22/12).
+TETE_A_GAUCHE = ["poisson_carpe", "poisson_tanche", "poisson_maquereau", "poisson_dorade"]
 OBJETS = {}
 for oid, t in POISSONS.items():
     OBJETS[oid] = {"taille": 40, "manuel": True, "dossier": "sprites/poissons", "textes": [
@@ -121,6 +124,8 @@ def apres():
                 continue
             im = pp.quantifier(Image.open(f))
             im = im.crop(im.getbbox())
+            if o["id"] in TETE_A_GAUCHE:
+                im = im.transpose(Image.FLIP_LEFT_RIGHT)
             if im.width > 44:
                 im = im.resize((44, max(1, round(im.height * 44 / im.width))), Image.NEAREST)
             cad = Image.new("RGBA", (48, 24))

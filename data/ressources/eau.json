@@ -6,11 +6,11 @@
       "description": "Troncs liés par des lanières de cuir : il porte sur les lacs calmes, pas sur la mer.",
       "icone": "ui/ressources/radeau.png",
       "au_sol": [
-        "props/atelier/icone/radeau_0.png",
-        "props/atelier/icone/radeau_1.png",
-        "props/atelier/icone/radeau_2.png"
+        "props/atelier/radeau_0.png",
+        "props/atelier/radeau_1.png"
       ],
-      "au_sol_petit": "props/atelier/icone/petit/radeau.png"
+      "dessin": "ui/objets/radeau.png",
+      "dessin_sac": "ui/objets/sac/radeau.png"
     },
     "pirogue": {
       "nom": "pirogue",
@@ -18,11 +18,11 @@
       "description": "Un tronc creusé au feu et à l'herminette : assez stable pour longer les côtes et passer la mer.",
       "icone": "ui/ressources/pirogue.png",
       "au_sol": [
-        "props/atelier/icone/pirogue_0.png",
-        "props/atelier/icone/pirogue_1.png",
-        "props/atelier/icone/pirogue_2.png"
+        "props/atelier/pirogue_0.png",
+        "props/atelier/pirogue_1.png"
       ],
-      "au_sol_petit": "props/atelier/icone/petit/pirogue.png"
+      "dessin": "ui/objets/pirogue.png",
+      "dessin_sac": "ui/objets/sac/pirogue.png"
     },
     "pagaie": {
       "nom": "pagaie",
@@ -35,11 +35,11 @@
         "rang": 1
       },
       "au_sol": [
-        "props/atelier/icone/pagaie_0.png",
-        "props/atelier/icone/pagaie_1.png",
-        "props/atelier/icone/pagaie_2.png"
+        "props/atelier/pagaie_0.png",
+        "props/atelier/pagaie_1.png"
       ],
-      "au_sol_petit": "props/atelier/icone/petit/pagaie.png"
+      "dessin": "ui/objets/pagaie.png",
+      "dessin_sac": "ui/objets/sac/pagaie.png"
     }
   }
 }

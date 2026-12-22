@@ -10,10 +10,14 @@
       "max": 100,
       "depart": 100,
       "baisse_par_s": 0.18,
-      "delai_mortel_s": 90,
+      "a_zero": {
+        "sante": -1.0
+      },
+      "message_a_zero": "%s meurt de soif : vite, de l'eau !",
+      "rappel_s": 60,
       "seuil_alerte": 30,
       "prioritaire_sous": 60,
-      "_doc": "prioritaire_sous : sous ce niveau, ce qui comble le besoin (effet_besoins : boire, dormir) passe devant tout le reste au bouton d'action (carte.priorite_action)."
+      "_doc": "a_zero : gourde vide, la santé perd 1 par seconde (100 s pour réagir en pleine forme, deux fois moins que la faim) ; tant que ça dure, ni le repos ni le feu ne la rendent (Etat.manques). message_a_zero : dit une fois en arrivant à zéro, pas avant rappel_s. prioritaire_sous : sous ce niveau, ce qui comble le besoin (effet_besoins : boire, dormir) passe devant tout le reste au bouton d'action (carte.priorite_action)."
     },
     {
       "id": "nourriture",
@@ -25,7 +29,11 @@
       "max": 100,
       "depart": 80,
       "baisse_par_s": 0.08,
-      "delai_mortel_s": 180,
+      "a_zero": {
+        "sante": -0.5
+      },
+      "message_a_zero": "%s meurt de faim : vite, à manger !",
+      "rappel_s": 60,
       "seuil_alerte": 30
     },
     {
@@ -37,7 +45,6 @@
       "max": 100,
       "depart": 100,
       "baisse_par_s": -0.25,
-      "delai_mortel_s": 100000,
       "seuil_alerte": 35,
       "_doc": "Baisse négative : la santé remonte doucement. Elle tombe sous les morsures des prédateurs (Etat.blesser) ; à zéro, la mort est immédiate."
     },
@@ -50,13 +57,12 @@
       "max": 100,
       "depart": 100,
       "baisse_par_s": 0.2,
-      "delai_mortel_s": 100000,
       "seuil_alerte": 30,
       "prioritaire_sous": 35,
       "evenement_alerte": "fatigue_ressentie",
       "message_alerte": "%s tombe de sommeil : un lit de feuilles ferait l'affaire.",
       "a_zero": {
-        "sante": -0.5
+        "sante": -0.25
       },
       "cause_a_zero": "l'épuisement",
       "mort_a_zero": "est mort d'épuisement",
@@ -75,6 +81,36 @@
       "eau_loin": "Eau trop loin du camp"
     },
     "jours_pleins": 3
+  },
+  "effets_du_ciel": {
+    "note": "Ce que disent la saison, le temps et le flocon (ou le soleil) du haut de l'écran quand on les survole ou les touche (demande d'Axel, 22/12). Les phrases sont ici, mais leur choix se déduit des vrais réglages (scripts/effets_ciel.gd) : part des plantes « saisons_recolte », climat, vitesse, usure_feu, foudre, dégâts du froid. cueillette : de la plus petite part à la plus grande, la première dont « jusqua » n'est pas dépassé. ajoute : le climat change sans que tu le sentes ici ; subit : il pèse sur toi ; tribu : la même chose une fois la tribu installée ; ressenti : sous l'icône du froid ou de la chaleur.",
+    "cueillette": [
+      {"jusqua": 0.2, "texte": "Presque rien à cueillir"},
+      {"jusqua": 0.4, "texte": "Peu de choses à cueillir"},
+      {"jusqua": 1.0, "texte": "Beaucoup à cueillir"}
+    ],
+    "climat": {
+      "froid": {
+        "ajoute": "Il fait plus frais",
+        "subit": "Le froid donne faim plus vite",
+        "tribu": "Le froid affaiblit la tribu",
+        "ressenti": "Tu as froid",
+        "degats": "Tu gèles : ta santé baisse",
+        "remede": "Un feu ou un vêtement chaud protège"
+      },
+      "chaleur": {
+        "ajoute": "Il fait plus chaud",
+        "subit": "La chaleur donne soif plus vite",
+        "tribu": "La chaleur affaiblit la tribu",
+        "ressenti": "Tu as chaud",
+        "remede": "Bois souvent, habille-toi léger"
+      }
+    },
+    "rechauffe": ["Bien au chaud", "Le feu te protège du froid et te soigne"],
+    "vitesse": "Tu marches moins vite",
+    "usure_feu": "Les feux brûlent leur bois plus vite",
+    "foudre": "La foudre peut embraser un arbre",
+    "rien": "Ne change rien pour toi"
   },
   "climat": {
     "_doc": "Exposition = niveau du biome (chaleur ou froid) moins la protection du vêtement porté. Chaque niveau non couvert accélère la baisse d'un besoin. degats : au-delà d'un niveau d'exposition (des_niveau), le besoin visé (la santé) baisse de par_s_par_niveau par seconde et par niveau atteint : un grand froid sans protection finit par tuer. rappel_s : délai avant de redire le même message (passer d'une ombre à l'autre ne le répète pas ; les dégâts, eux, se disent à chaque fois).",

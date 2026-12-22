@@ -2,13 +2,69 @@
   "note": "Notes de mises à jour montrées dans le petit onglet discret (rouleau de peau). La plus récente EN PREMIER. Une entrée par publication : id unique (date + lettre), date lisible, notes courtes pour un joueur (une phrase, sans jargon), chacune avec une icône (chemin sous assets/, 20x20 px fins conseillé). Marche à suivre : CLAUDE.md, section « Notes de mises à jour ».",
   "mises_a_jour": [
     {
-      "id": "2026-12-22p",
+      "id": "2026-12-22v",
       "date": "22 décembre, nuit",
       "notes": [
         {"icone": "ui/icone_vitesse.png", "texte": "La cinématique est bien plus fluide : la caméra glisse sans à-coups, même sur téléphone."},
         {"icone": "ui/icone_camp.png", "texte": "Cinématique : une forêt de cheminées géantes crache sa fumée noire, juste avant les villes."},
         {"icone": "ui/icone_confirmer.png", "texte": "La fusée décolle sur trois jets de feu qui sortent bien de ses propulseurs."},
         {"icone": "ui/carte_tribu.png", "texte": "Le silence entre la bataille et les machines est un peu plus court."}
+      ]
+    },
+    {
+      "id": "2026-12-22u",
+      "date": "22 décembre, nuit",
+      "notes": [
+        {"icone": "ui/ressources/bois.png", "texte": "Chaque bûche posée se voit sur ta cabane, chaque brassée de feuilles couvre son toit."},
+        {"icone": "ui/ressources/resine.png", "texte": "Entaille un pin, biface en main : sa résine, cuite près du feu, donne de la colle."},
+        {"icone": "ui/besoin_eau.png", "texte": "Plus d'eau ou plus de nourriture ? Ta vie baisse, et l'icône de ce qui manque bat au-dessus de ta tête."},
+        {"icone": "ui/mises_a_jour/envol.png", "texte": "Les oiseaux marchent et volent toujours tête la première, plus jamais à reculons."},
+        {"icone": "ui/ressources/poisson_cru.png", "texte": "Les poissons nagent droit devant eux ; un poisson échoué retourne aussitôt à l'eau."}
+      ]
+    },
+    {
+      "id": "2026-12-22t",
+      "date": "22 décembre, soir",
+      "notes": [
+        {"icone": "ui/ressources/biface.png", "texte": "Un arbre refuse de tomber ? Une petite phrase te dit pourquoi : outil à prendre en main, savoir à apprendre…"},
+        {"icone": "ui/guide/main.png", "texte": "Fabriquer, manger, ranger, cueillir hors saison… chaque action impossible s'explique en quelques mots."}
+      ]
+    },
+    {
+      "id": "2026-12-22s",
+      "date": "22 décembre, soir",
+      "notes": [
+        {"icone": "ui/guide/main.png", "texte": "Tu touches un objet trop loin ? Une petite phrase discrète te dit de te rapprocher."},
+        {"icone": "ui/saison_hiver.png", "texte": "Saison, pluie, neige, froid : touche ou survole leur icône en haut, elle te dit ce que ça change."},
+        {"icone": "ui/barre/sac.png", "texte": "Sac trop lourd pour couper un arbre ? « Ton sac est plein » s'écrit au-dessus de ta tête."}
+      ]
+    },
+    {
+      "id": "2026-12-22r",
+      "date": "22 décembre, nuit",
+      "notes": [
+        {"icone": "ui/branche_feu.png", "texte": "Un foyer de pierre ne disparaît plus jamais : il s'éteint, et deux bois le rallument."}
+      ]
+    },
+    {
+      "id": "2026-12-22q",
+      "date": "22 décembre, nuit",
+      "notes": [
+        {"icone": "ui/icone_livre.png", "texte": "Le livre de recettes montre les mêmes dessins que la peau de l'atelier."},
+        {"icone": "ui/icone_sac.png", "texte": "Dans ton sac aussi, chaque objet a ce même dessin, en plus grand."},
+        {"icone": "ui/ressources/mure.png", "texte": "89 objets redessinés, plus aucun flou : baies, fruits, légumes, plats, outils."},
+        {"icone": "ui/ressources/percuteur.png", "texte": "Le percuteur est un galet clair : tu ne le confonds plus avec une pierre."},
+        {"icone": "ui/ressources/kit_allumage.png", "texte": "Le kit d'allumage et l'amadou se reconnaissent au premier coup d'œil."}
+      ]
+    },
+    {
+      "id": "2026-12-22p",
+      "date": "22 décembre, tard",
+      "notes": [
+        {"icone": "ui/icone_arbre.png", "texte": "L'arbre des savoirs est tout en longueur : il descend d'un âge au suivant, le chemin principal au milieu."},
+        {"icone": "ui/icone_recentrer.png", "texte": "Garde le clic (ou le doigt) appuyé pour déplacer l'arbre."},
+        {"icone": "ui/icone_zoom_plus.png", "texte": "Zoome dans l'arbre à la molette, ou en écartant deux doigts sur téléphone."},
+        {"icone": "ui/icone_livre.png", "texte": "Passe la souris sur un savoir appris (ou touche-le) : tu vois tout ce qu'il débloque."}
       ]
     },
     {

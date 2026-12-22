@@ -567,7 +567,7 @@ func entrer_dans_grotte(o: Node) -> void:
 	for s in ob.get("sources", []):
 		clair = clair or Etat.est_equipe(str(s["ressource"]))
 	if not clair:
-		Etat.dire(str(ob.get("message_sans_lumiere", "")))
+		Etat.refuser(str(ob.get("message_sans_lumiere", "")))
 
 
 func cle_grotte(o: Node) -> String:
@@ -777,7 +777,8 @@ func agir_sur(o: Node, h: Node2D = null) -> void:
 	if h == null or not is_instance_valid(o) or not o.est_interactif():
 		return
 	if not h.peut_travailler() and not o.def.has("effet_besoins"):   # boire, dormir : permis aux enfants
-		Etat.dire("Un enfant ne peut pas encore faire cela.")
+		if h == humain:
+			Etat.refuser_pour("enfant")
 		return
 	# bâtiment de production : sa fenêtre montre le travail (cases d'entrée, flèche, cases de sortie)
 	if h == humain and hud and hud.fenetres_postes and o.has_method("est_poste") and o.est_poste():
@@ -794,12 +795,13 @@ func agir_sur(o: Node, h: Node2D = null) -> void:
 			if Etat.invite:
 				ensemble.appeler(o)
 			else:
-				Etat.dire(Chasse.appeler(o))
+				Etat.refuser(Chasse.appeler(o))
 			Etat.essayer("echec:chasse_seul")
 			return
-		Etat.dire(v["raison"])
 		if v.get("trop_lourd", false):
-			Etat.sac_plein.emit()
+			Etat.sac_plein.emit()      # sa propre phrase
+		elif h == humain:              # un villageois au travail ne parle pas à la place du joueur
+			Etat.refuser(v["raison"])
 		Etat.essayer("echec:" + str(o.def.get("action", "")))
 		return
 	var id: int = h.membre_id
@@ -835,21 +837,27 @@ func toucher_monde(point: Vector2) -> bool:
 	if not bool(Donnees.toucher.get("deplacement_au_clic", false)):
 		var proche = monde.objet_sous(point)
 		if proche and is_instance_valid(proche) and not a_portee_de_clic(proche):
-			# hors d'atteinte : un symbole le dit, à l'endroit touché
-			hud.icone_au_point(point, Donnees.texture(str(Donnees.toucher.get("icone_trop_loin", ""))), 2)
+			# hors d'atteinte : une petite phrase le dit, à l'endroit touché
+			hud.phrase_au_point(str(Donnees.toucher.get("texte_trop_loin", "")), point)
 			if hud.guide:
 				hud.guide.rappeler_la_marche()
 		elif proche and is_instance_valid(proche):
 			hud.marquer_cible(proche)
 			var vp: Dictionary = proche.verifier() if proche.has_method("verifier") else {}
 			if not vp.get("ok", true) and not vp.get("manque_chasseurs", false):
-				Etat.dire(str(proche.verifier().get("raison", "")))
-				if proche.verifier().get("trop_lourd", false):
+				if vp.get("trop_lourd", false):
 					Etat.sac_plein.emit()
+				else:
+					Etat.refuser(str(vp.get("raison", "")))
 			else:
 				humain.aller_agir(proche, false)
-		elif hud.guide:
-			hud.guide.rappeler_la_marche()
+		else:
+			# une plante déjà cueillie ou hors saison ne répond plus au doigt : on dit pourquoi
+			var muet: Node = monde.objet_muet_sous(point)
+			if muet:
+				hud.phrase_au_point(muet.pourquoi_rien(), point)
+			elif hud.guide:
+				hud.guide.rappeler_la_marche()
 		return false
 	var courir := _double_appui(point)
 	var o = monde.objet_sous(point)
@@ -973,6 +981,8 @@ func verifier_recette(r: Dictionary) -> Dictionary:
 	if r.has("remplace") and monde.objet_place_proche(r["remplace"], p, float(r.get("portee_px", 60))) == null:
 		return {"ok": false, "raison": "Il faut être près d'un " + Donnees.objets[r["remplace"]].get("nom", r["remplace"])}
 	if r.has("pres_de") and monde.objet_id_proche(r["pres_de"], p, float(r.get("portee_px", 40))) == null:
+		if monde.objet_id_proche(r["pres_de"], p, float(r.get("portee_px", 40)), true) != null:
+			return {"ok": false, "raison": "Il faut d'abord rallumer le feu."}
 		return {"ok": false, "raison": "Il faut être près d'un " + Donnees.objets[r["pres_de"]].get("nom", r["pres_de"])}
 	if r.has("place_objet") and not r.has("remplace") and _point_de_pose(r) == Vector2.INF:
 		return {"ok": false, "raison": "Il faut un coin de terre sèche pour le poser."}
@@ -1081,7 +1091,7 @@ func charger(c: Dictionary = {}) -> void:
 	if c.is_empty():
 		c = Etat.lire_sauvegarde()
 	if c.is_empty():
-		Etat.dire("Aucune sauvegarde.")
+		Etat.refuser_pour("sauvegarde")
 		return
 	get_tree().paused = false
 	Etat.depuis_dict(c["etat"])

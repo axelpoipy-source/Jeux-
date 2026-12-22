@@ -49,5 +49,8 @@
 {"date":"2026-12-22","lot":"lot13 icones interface","generations":"~10 (40 gardées)","solde":129}
 {"date":"2026-12-22","lot":"lot14 tas de feuilles","generations":"~15 (crédit partagé avec le fil cinématique)","solde":89}
 {"date": "2026-12-22 18:35", "quoi": "cinématique, retouche : cite_1 (solde partagé avec un autre fil)", "cout": 25.0, "solde": 64.0}
+{"date": "2026-12-22 20:02", "quoi": "lot15 objets : planches de neuf", "cout": 5.0, "solde": 5.0}
+{"date": "2026-12-22 20:03", "quoi": "lot15 objets : planches de neuf", "cout": 4.0, "solde": 1.0}
+{"date": "2026-12-22 20:03", "quoi": "lot15 objets : planches de neuf", "cout": 1.0, "solde": 0.0}
 {"date": "2026-12-22 19:55", "quoi": "cinématique, esquisse : cheminees (solde partagé avec un autre fil)", "cout": 50.0, "solde": 14.0}
 {"date": "2026-12-22 19:56", "quoi": "cinématique, cheminées Pixen : 11 12 13", "cout": 3.0, "solde": 11.0}

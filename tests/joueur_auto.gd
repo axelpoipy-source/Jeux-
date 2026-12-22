@@ -1055,6 +1055,8 @@ func _donne(o: Node, res: String) -> bool:
 	for id in d:
 		if id == res or D.famille(id) == res:
 			return true
+	if o.has_method("entaillable") and o.entaillable() and o.def["entaille"]["ressource"].has(res):
+		return true
 	if o.def.has("minage") and not o.epuise:
 		return res == "pierre" or Mn.minerai(o) == res
 	return false
@@ -1124,7 +1126,7 @@ func _place_proche(ids: Array, pos: Vector2, r: float) -> Node:
 	var best: Node = null
 	var bd := r
 	for o in p.monde.places:
-		if is_instance_valid(o) and o.def.get("id", "") in ids:
+		if is_instance_valid(o) and o.def.get("id", "") in ids and not o.eteint:
 			var d: float = o.position.distance_to(pos)
 			if d < bd:
 				bd = d

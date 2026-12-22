@@ -30,7 +30,7 @@ func construire(h: Node, z: Node) -> void:
 	b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	b.tooltip_text = "Vider son sac (sauf outils et vêtements)"
 	b.pressed.connect(func():
-		if Etat.tout_deposer().is_empty():
+		if not hud.vider_le_sac():
 			hud.secouer(b)
 		else:
 			Sons.interface("ouvrir")
@@ -58,15 +58,16 @@ func _toucher(action: Callable, id: String) -> void:
 
 
 func _ranger(id: String, n: int, _c) -> void:
-	_apres(Etat.deposer(id, n))
+	_apres(Etat.deposer(id, n), "reserve_pleine")
 
 
 func _prendre(id: String, n: int, _c) -> void:
-	_apres(Etat.reprendre(id, n))
+	_apres(Etat.reprendre(id, n), "sac_plein")
 
 
-func _apres(k: int) -> void:
+func _apres(k: int, refus: String) -> void:
 	if k <= 0:
+		Etat.refuser_pour(refus)
 		hud.secouer(self)
 		return
 	_refaire()
