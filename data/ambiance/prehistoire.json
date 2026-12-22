@@ -64,8 +64,8 @@
     "aube": "L'aube revient."
   },
   "atelier": {
-    "note": "Décor de l'atelier pour cet âge (outils/atelier_decor.py). sol : motif répété sur tout l'écran ; peau : image posée au centre de la place libre ; zone : rectangle de la peau (pixels fins de l'image) où l'on pose les pièces. bestioles : planches de 8 directions x 2 images (case en pixels fins), vitesse en unités d'interface par seconde ; elles errent sur la litière, traversent parfois la peau et se cachent un moment sous une pièce posée.",
-    "sol": "ui/atelier_terre.png",
+    "note": "Décor de l'atelier pour cet âge (sol et peau : outils/atelier_prairie.py ; bestioles : outils/atelier_decor.py). sol : motif répété sur tout l'écran ; peau : image posée au centre de la place libre ; zone : rectangle de la peau (pixels fins de l'image) où l'on pose les pièces. bestioles : planches de 8 directions x 2 images (case en pixels fins), vitesse en unités d'interface par seconde ; elles errent dans l'herbe, traversent parfois la peau et se cachent un moment sous une pièce posée.",
+    "sol": "ui/atelier_prairie.png",
     "peau": "ui/atelier_peau_bete.png",
     "zone": [
       120,

@@ -123,6 +123,7 @@
         "progression": "patine_2",
         "textures": {
           "ui/atelier_terre.png": "ui/antiquite/laine.png",
+          "ui/atelier_prairie.png": "ui/antiquite/laine.png",
           "ui/atelier_peau_bete.png": "ui/antiquite/atelier_lin.png",
           "ui/atelier_cadre.png": "ui/antiquite/cadre_bronze.png",
           "ui/sac_panneau.png": "ui/antiquite/sac_laine.png",
@@ -158,6 +159,7 @@
             "progression": "roux_4",
             "textures": {
               "ui/atelier_terre.png": "ui/fer/laine_garance.png",
+              "ui/atelier_prairie.png": "ui/fer/laine_garance.png",
               "ui/atelier_peau_bete.png": "ui/fer/atelier_lin_fer.png",
               "ui/atelier_cadre.png": "ui/fer/cadre_fer.png",
               "ui/sac_panneau.png": "ui/fer/sac_fer.png",
@@ -208,6 +210,7 @@
             "progression": "terre_3",
             "textures": {
               "ui/atelier_terre.png": "ui/classique/terre_cuite.png",
+              "ui/atelier_prairie.png": "ui/classique/terre_cuite.png",
               "ui/atelier_peau_bete.png": "ui/classique/atelier_lin_classique.png",
               "ui/atelier_cadre.png": "ui/classique/cadre_classique.png",
               "ui/sac_panneau.png": "ui/classique/sac_classique.png",
@@ -280,6 +283,7 @@
         "progression": "garance_2",
         "textures": {
           "ui/atelier_terre.png": "ui/medieval/chene.png",
+          "ui/atelier_prairie.png": "ui/medieval/chene.png",
           "ui/atelier_peau_bete.png": "ui/medieval/atelier_parchemin.png",
           "ui/atelier_cadre.png": "ui/medieval/cadre_ferrure.png",
           "ui/sac_panneau.png": "ui/medieval/sac_chene.png",
