@@ -1,6 +1,6 @@
 {
   "note": "Guide du début de partie, « la Main des Anciens » (demande d'Axel, 20/12 : un tuto qui explique petit à petit le fonctionnement du jeu et le but, et guide le joueur dans les premières technologies avec des objectifs et un guide). Il GUIDE, il n'oblige pas : rien n'est imposé, il s'éteint dans les Réglages (tuile « Guide »). Une carte en haut au centre montre l'objectif (icône, mots, n/q) ; à chaque nouvelle étape le guide parle (« explication », puis « pc » ou « tactile » selon l'appareil) ; une flèche d'ocre montre où aller (objet de la carte ou bouton). Les étapes s'enchaînent dans l'ordre ; une étape déjà faite est passée d'elle-même. Script : scripts/guide.gd. Avancement gardé dans la sauvegarde (Etat.guide).",
-  "note_conditions": "« condition » : {\"deplacement\": unités parcourues} | {\"possede\": {ressource: n}} | {\"evenement\": id} (déjà survenu dans la partie) | {\"savoir\": id, \"etat\": eclairee|en_apprentissage|maitrisee} (au moins cet état) | {\"membres\": n} | {\"besoin\": id, \"sous\"|\"dessus\": valeur} | {\"lu\": secondes} (le temps de lire, ). « cible » (facultative) : sans elle, la flèche se déduit de la condition (ressource manquante -> objet le plus proche qui la donne, ou recette ; savoir -> son coût puis l'arbre, puis ses objectifs). {\"ui\": bouton} | {\"eau\": true} | {\"aliment\": true} | {\"recette\": id}.",
+  "note_conditions": "« condition » : {\"deplacement\": unités parcourues} | {\"possede\": {ressource: n}} | {\"evenement\": id} (déjà survenu dans la partie) | {\"savoir\": id, \"etat\": eclairee|en_apprentissage|maitrisee} (au moins cet état) | {\"membres\": n} | {\"besoin\": id, \"sous\"|\"dessus\": valeur} | {\"lu\": secondes} (le temps de lire) | {\"nuit\": true|false} | {\"feu_proche\": distance} (un feu allumé à moins de tant d'unités) | {\"sans_feu\": distance} (aucun) | {\"toutes\": [conditions]}. « cible » (facultative) : sans elle, la flèche se déduit de la condition (ressource manquante -> objet le plus proche qui la donne, ou recette ; savoir -> son coût puis l'arbre, puis ses objectifs). {\"ui\": bouton} | {\"eau\": true} | {\"aliment\": true} | {\"recette\": id}.",
   "guide": {
     "nom": "La Main des Anciens",
     "icone": "ui/guide/main.png",
@@ -15,8 +15,8 @@
         "icone": "ui/mises_a_jour/manette.png",
         "objectif": "Fais quelques pas",
         "explication": "Je suis la Main des Anciens. Tu es seul, à l'aube de l'humanité : ton but est de faire grandir ta tribu d'âge en âge, jusqu'aux étoiles.",
-        "pc": "Marche avec Z, Q, S, D ou touche le sol.",
-        "tactile": "Marche avec la manette en bas à gauche, ou touche le sol.",
+        "pc": "Marche avec Z, Q, S, D ou les flèches du clavier.",
+        "tactile": "Marche avec la manette en bas à gauche.",
         "condition": {
           "deplacement": 90
         }
@@ -242,7 +242,7 @@
       {
         "id": "soif",
         "icone": "ui/besoin_eau.png",
-        "objectif": "Bois",
+        "objectif": "Bois de l'eau",
         "explication": "Tu as soif ! Va au bord d'une rivière ou d'un lac et agis sur l'eau. La mer est salée.",
         "quand": {
           "besoin": "eau",
@@ -299,11 +299,39 @@
         "objectif": "Reste près du feu",
         "explication": "La nuit tombe. Il fait froid et les bêtes rôdent : un feu te protège.",
         "quand": {
-          "evenement": "nuit_tombee"
+          "toutes": [
+            {
+              "nuit": true
+            },
+            {
+              "feu_proche": 900
+            }
+          ]
         },
         "fin": {
-          "lu": 16
-        }
+          "nuit": false
+        },
+        "duree_max_s": 16
+      },
+      {
+        "id": "nuit_sans_feu",
+        "icone": "ui/besoin_sommeil.png",
+        "objectif": "Tiens jusqu'à l'aube",
+        "explication": "La nuit tombe et tu n'as pas encore de feu. Il fait froid : garde tes distances avec les bêtes et continue d'apprendre, le feu viendra vite.",
+        "quand": {
+          "toutes": [
+            {
+              "nuit": true
+            },
+            {
+              "sans_feu": 900
+            }
+          ]
+        },
+        "fin": {
+          "nuit": false
+        },
+        "duree_max_s": 16
       }
     ]
   }

@@ -63,9 +63,10 @@
   "reflets_par_cases": 6,
   "paroi_hauteur_px": 26,
   "obscurite": {
-    "note": "Teinte ambiante sous terre (à la place du ciel) et lumière portée par le personnage dirigé : « mains_vides » est la faible clarté à laquelle l'œil s'habitue. La première source équipée de la liste sert. Dehors, elle éclaire aussi la nuit (nuit : part de l'énergie).",
+    "note": "Teinte ambiante sous terre (à la place du ciel) et lumière portée par le personnage dirigé : « mains_vides » est la faible clarté à laquelle l'œil s'habitue. La première source équipée de la liste sert. Dehors, elle éclaire aussi la nuit ; sans torche, « clair_de_lune » pose une lueur froide autour du personnage (nuit : part de l'énergie).",
     "teinte": "3a3846",
     "mains_vides": {"rayon_px": 62, "energie": 0.5, "couleur": "ciel_2", "scintillement": 0.0},
+    "clair_de_lune": {"rayon_px": 92, "energie": 1.0, "couleur": "ciel_3", "scintillement": 0.0},
     "sources": [
       {"ressource": "torche", "rayon_px": 150, "energie": 1.0, "couleur": "sable_3", "scintillement": 0.12},
       {"ressource": "lampe_graisse", "rayon_px": 115, "energie": 0.8, "couleur": "sable_3", "scintillement": 0.06}

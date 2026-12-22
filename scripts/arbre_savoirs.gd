@@ -10,11 +10,13 @@ signal bulle_touchee(id: String)
 
 const PAS_X := 86.0
 const PAS_Y := 38.0
+const ECART_NOMS := 14.0        # espace libre entre les noms de deux colonnes voisines
 const R := 11.0
 const MARGE := Vector2(34, 6)
 
 var _pos: Dictionary = {}       # id -> Vector2 (centre de la bulle)
 var _montrees: Array = []        # ids affichés (connus ou devinés)
+var _coude: Dictionary = {}      # id -> x du coude de la branche qui mène à cette bulle
 var _t := 0.0
 
 
@@ -30,6 +32,7 @@ func construire(age_onglet: String = "prehistoire") -> void:
 	age = age_onglet
 	_pos.clear()
 	_montrees.clear()
+	_coude.clear()
 	var enfants := {}
 	var racines := []
 	var techs := []
@@ -54,8 +57,10 @@ func construire(age_onglet: String = "prehistoire") -> void:
 			if not pr.is_empty() and Technologies.etat(pr[0]) == "maitrisee":
 				_montrees.append(id)   # deviné : bulle « ? »
 	var rang := [0.0]
+	var prof := {}
 	for r in racines:
-		_placer(r, 0, enfants, rang)
+		_placer(r, 0, enfants, rang, prof)
+	var demi_droite := _placer_colonnes(prof)
 	# pictogrammes des branches : des nœuds à part (dessinés au-dessus des bulles)
 	for c in get_children():
 		c.queue_free()
@@ -72,7 +77,7 @@ func construire(age_onglet: String = "prehistoire") -> void:
 	var taille := Vector2.ZERO
 	for id in _pos:
 		taille = taille.max(_pos[id])
-	custom_minimum_size = taille + MARGE + Vector2(R + 64, R + 14)   # à droite : place du coût
+	custom_minimum_size = taille + Vector2(maxf(MARGE.x + R + 64, demi_droite + 8), MARGE.y + R + 14)   # à droite : place du coût
 	queue_redraw()
 
 
@@ -88,11 +93,11 @@ func point_d_interet() -> Vector2:
 
 ## Disposition en arbre : les feuilles prennent des rangs successifs, chaque parent se place au
 ## milieu de ses enfants. Renvoie le rang vertical du nœud.
-func _placer(id: String, prof: int, enfants: Dictionary, rang: Array) -> float:
+func _placer(id: String, prof: int, enfants: Dictionary, rang: Array, profs: Dictionary) -> float:
 	var ys := []
 	for e in enfants.get(id, []):
 		if e in _montrees:
-			ys.append(_placer(e, prof + 1, enfants, rang))
+			ys.append(_placer(e, prof + 1, enfants, rang, profs))
 	var y: float
 	if ys.is_empty():
 		y = rang[0]
@@ -100,8 +105,32 @@ func _placer(id: String, prof: int, enfants: Dictionary, rang: Array) -> float:
 	else:
 		y = (ys[0] + ys[-1]) / 2.0
 	if id in _montrees:
-		_pos[id] = MARGE + Vector2(R + prof * PAS_X, R + y * PAS_Y)
+		_pos[id] = Vector2(0, MARGE.y + R + y * PAS_Y)
+		profs[id] = prof
 	return y
+
+
+## Écarte les colonnes selon les noms écrits sous les bulles : deux noms voisins ne se touchent
+## jamais, et la branche passe entre eux. Renvoie la demi-largeur des noms de la dernière colonne.
+func _placer_colonnes(prof: Dictionary) -> float:
+	var police := ThemeDB.fallback_font
+	var demi: Array = []          # colonne -> demi-largeur du plus long nom
+	for id in prof:
+		while demi.size() <= prof[id]:
+			demi.append(R)
+		if Technologies.etat(id) != "cachee":
+			var w := police.get_string_size(str(Donnees.technologies_par_id[id]["nom"]), HORIZONTAL_ALIGNMENT_LEFT, -1, 9).x
+			demi[prof[id]] = maxf(demi[prof[id]], ceilf(w / 2.0))
+	var xs: Array = []
+	for k in demi.size():
+		xs.append(maxf(MARGE.x + R, demi[k] + 4.0) if k == 0 else xs[k - 1] + maxf(PAS_X, demi[k - 1] + demi[k] + ECART_NOMS))
+	for id in prof:
+		var k: int = prof[id]
+		_pos[id].x = xs[k]
+		if k > 0:
+			# au milieu de l'espace libre entre les noms des deux colonnes
+			_coude[id] = roundf((xs[k - 1] + demi[k - 1] + xs[k] - demi[k]) / 2.0)
+	return demi[-1] if not demi.is_empty() else R
 
 
 func _process(delta: float) -> void:
@@ -127,7 +156,7 @@ func _dessiner_orne() -> void:
 			continue
 		var a: Vector2 = _pos[pr[0]]
 		var b: Vector2 = _pos[id]
-		var mx: float = round((a.x + b.x) / 2.0)
+		var mx: float = _coude.get(id, round((a.x + b.x) / 2.0))
 		var pts := [Vector2(a.x + R, a.y), Vector2(mx, a.y), Vector2(mx, b.y), Vector2(b.x - R, b.y)]
 		if Technologies.etat(id) == "maitrisee":
 			for k in 3:
@@ -209,7 +238,7 @@ func _dessiner_sobre() -> void:
 		var a: Vector2 = _pos[pr[0]]
 		var b: Vector2 = _pos[id]
 		var c := Donnees.couleur("terre_3" if Technologies.etat(id) == "maitrisee" else "pierre_1")
-		var mx: float = round((a.x + b.x) / 2.0)
+		var mx: float = _coude.get(id, round((a.x + b.x) / 2.0))
 		draw_line(Vector2(a.x + R, a.y), Vector2(mx, a.y), c, 2.0)
 		draw_line(Vector2(mx, a.y), Vector2(mx, b.y), c, 2.0)
 		draw_line(Vector2(mx, b.y), Vector2(b.x - R, b.y), c, 2.0)

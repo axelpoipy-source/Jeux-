@@ -109,5 +109,37 @@ static func sources(decl: Dictionary) -> Dictionary:
 	return out
 
 
+static var _pleins: Dictionary = {}      # feuille (texture) -> BitMap de ses pixels peints
+
+
+## Le point p (coordonnées du monde) tombe-t-il sur un pixel peint de l'image montrée, à « marge »
+## unités près ? Le cadre d'un arbre est bien plus large que son dessin : l'herbe d'à côté n'en est pas.
+static func peint(sp: AnimatedSprite2D, p: Vector2, marge := 0.0) -> bool:
+	var at := sp.sprite_frames.get_frame_texture(sp.animation, sp.frame) as AtlasTexture
+	if at == null or at.atlas == null:
+		return true
+	if not _pleins.has(at.atlas):
+		var img := at.atlas.get_image()
+		if img == null:
+			return true
+		if img.is_compressed():
+			img.decompress()
+		var bm := BitMap.new()
+		bm.create_from_image_alpha(img, 0.3)
+		_pleins[at.atlas] = bm
+	var plein: BitMap = _pleins[at.atlas]
+	var q := sp.to_local(p) - sp.offset
+	if sp.flip_h:
+		q.x = at.region.size.x - q.x
+	var ech := float(plein.get_size().x) / at.atlas.get_width()
+	for d in ([Vector2.ZERO] if marge <= 0.0 else [Vector2.ZERO, Vector2(marge, 0), Vector2(-marge, 0), Vector2(0, marge), Vector2(0, -marge)]):
+		var r: Vector2 = q + d
+		if r.x < 0 or r.y < 0 or r.x >= at.region.size.x or r.y >= at.region.size.y:
+			continue
+		if plein.get_bitv(Vector2i((at.region.position + r) * ech)):
+			return true
+	return false
+
+
 static func taille(decl: Dictionary) -> Vector2:
 	return Vector2(decl["cadre"][0], decl["cadre"][1])

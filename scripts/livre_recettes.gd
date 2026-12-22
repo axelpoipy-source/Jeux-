@@ -85,12 +85,18 @@ func _remplir() -> void:
 		var r: Dictionary = recettes[k]
 		var tex: Texture2D = _aspect(r.get("produit", {}).keys()[0] if r.has("produit") else "")
 		if tex == null:
-			tex = hud.icone_produit(r)
+			# un objet qui se pose (lit, feu…) : son vrai dessin, pas l'icône réduite qu'on regrossirait
+			tex = hud.dessin_objet(str(r["place_objet"]), 40) if r.has("place_objet") else hud.icone_produit(r)
 		var grand := TextureRect.new()
 		grand.texture = tex
 		grand.custom_minimum_size = Vector2(40, 40)
 		grand.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		grand.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		# à sa taille, pixels nets ; seule une petite icône est doublée
+		var petite: bool = tex != null and maxf(tex.get_width(), tex.get_height()) <= 14.0
+		if petite:
+			grand.custom_minimum_size = tex.get_size() * 2.0
+			grand.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		grand.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED if petite else TextureRect.STRETCH_KEEP_CENTERED
 		grand.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		grand.mouse_filter = Control.MOUSE_FILTER_PASS
 		p.add_child(grand)

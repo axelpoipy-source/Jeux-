@@ -16,6 +16,8 @@ import math
 import os
 import sys
 
+from PIL import Image
+
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from generer_assets import P, sauver  # noqa: E402
 from art_fin import Toile, VIDE  # noqa: E402
@@ -29,6 +31,40 @@ def _sauver(t, chemin, contour=True):
 
 
 # ------------------------------------------------------------------ barre du haut
+def agrandir(img):
+    """Double une icône en arrondissant ses diagonales (Scale2x) : traits aussi fins que le reste,
+    pas de gros pixels carrés."""
+    w, h = img.size
+    a = img.convert("RGBA").load()
+    out = Image.new("RGBA", (w * 2, h * 2))
+    o = out.load()
+
+    def px(x, y):
+        return a[x, y] if 0 <= x < w and 0 <= y < h else (0, 0, 0, 0)
+    for y in range(h):
+        for x in range(w):
+            c, n, s, g, d = px(x, y), px(x, y - 1), px(x, y + 1), px(x - 1, y), px(x + 1, y)
+            if n != s and g != d:
+                e = (g if g == n else c, d if n == d else c, g if g == s else c, d if s == d else c)
+            else:
+                e = (c, c, c, c)
+            o[2 * x, 2 * y], o[2 * x + 1, 2 * y], o[2 * x, 2 * y + 1], o[2 * x + 1, 2 * y + 1] = e
+    return out
+
+
+def pastille_grande(presse=False):
+    """Le même disque pour le doigt : 52 pixels fins (26 unités)."""
+    t = Toile(P, 52, 52)
+    c = 25.5
+    t.ellipse(c, c, 25, 25, "terre_1")
+    t.ellipse(c, c, 22.5, 22.5, "terre_2" if presse else "nuit_2")
+    t.ellipse(c - 1.5, c - 1.5, 19.5, 19.5, "terre_2" if presse else "terre_1")
+    for k in range(28):
+        a = k / 28 * 2 * math.pi
+        t.ellipse(c + 23.6 * math.cos(a), c + 23.6 * math.sin(a), 1.1, 1.1, "sable_2" if k % 2 == 0 else "terre_3")
+    _sauver(t, "ui/barre/grand/pastille%s.png" % ("_presse" if presse else ""))
+
+
 def pastille(presse=False):
     """Disque de cuir sombre cerclé d'une cordelette perlée : 28 pixels fins (14 unités)."""
     t = Toile(P, 28, 28)
@@ -290,11 +326,16 @@ RESERVOIRS = {
 def main():
     pastille()
     pastille(True)
+    pastille_grande()
+    pastille_grande(True)
     etiquette()
     for nom, f in ICONES_BARRE.items():
         t = Toile(P, 20, 20)
         f(t)
         _sauver(t, "ui/barre/%s.png" % nom)
+        grande = agrandir(t.img)
+        grande.info["fine"] = True
+        sauver(grande, "ui/barre/grand/%s.png" % nom)
     for nom, f in RESERVOIRS.items():
         for plein in (False, True):
             t = Toile(P, 24, 24)

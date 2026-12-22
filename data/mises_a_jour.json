@@ -2,6 +2,17 @@
   "note": "Notes de mises à jour montrées dans le petit onglet discret (rouleau de peau). La plus récente EN PREMIER. Une entrée par publication : id unique (date + lettre), date lisible, notes courtes pour un joueur (une phrase, sans jargon), chacune avec une icône (chemin sous assets/, 20x20 px fins conseillé). Marche à suivre : CLAUDE.md, section « Notes de mises à jour ».",
   "mises_a_jour": [
     {
+      "id": "2026-12-22d",
+      "date": "22 décembre, après-midi",
+      "notes": [
+        {"icone": "ui/icone_agir.png", "texte": "Sur téléphone, les icônes du haut sont bien plus grandes et plus faciles à toucher."},
+        {"icone": "ui/creation/peau.png", "texte": "Tu ne perds plus ton personnage : un liseré clair le suit sous les arbres, et la lune l'éclaire la nuit."},
+        {"icone": "ui/ressenti_froid.png", "texte": "La forêt laisse place aux terres froides petit à petit, par taches d'herbe sèche."},
+        {"icone": "ui/reglages/sauver.png", "texte": "Quand tu sauves, un petit mot te confirme que ta partie est bien gardée."},
+        {"icone": "ui/guide/main.png", "texte": "Le guide t'explique mieux comment marcher, boire, et passer ta première nuit sans feu."}
+      ]
+    },
+    {
       "id": "2026-12-22c",
       "date": "22 décembre",
       "notes": [
