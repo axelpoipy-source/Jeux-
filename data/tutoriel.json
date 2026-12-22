@@ -55,7 +55,7 @@
         "id": "biface",
         "icone": "ui/ressources/biface.png",
         "objectif": "Taille un biface",
-        "explication": "Avec 2 silex et un galet, taille un biface : il abat les arbres et chasse.",
+        "explication": "Avec 2 silex et un galet, taille un biface : il abat les arbres et chasse. S'il te manque une chose, touche-la dans le livre : il dit où la trouver.",
         "condition": {
           "evenement": "biface_taille"
         }

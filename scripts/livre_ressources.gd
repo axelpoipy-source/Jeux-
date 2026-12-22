@@ -1,0 +1,349 @@
+extends "res://scripts/livre_recettes.gd"
+## Livre des ressources et des bâtiments (demande d'Axel, 22/12 : « un petit livre avec toutes les
+## ressources débloquées, et l'explication de comment l'avoir »). À gauche, tout ce qui est débloqué,
+## en icônes ; à droite, la page de la chose touchée : comment l'obtenir (image de ce qui la donne,
+## outil, lieux, recette) ou à quoi sert le bâtiment. Toucher un ingrédient ou un outil mène à sa
+## page. Contenu déduit des données : scripts/repertoire.gd.
+
+const COLONNES := 6
+const RANGS := 6
+const CASE := 19.0
+const LARGEUR := 118.0
+
+var genre := "ressources"      # ou « batiments »
+var ids: Array = []            # ressources (id) ou bâtiments (id de recette)
+var choix := ""
+var neuves: Dictionary = {}    # pages pas encore vues : pastille sur leur case
+
+
+func ouvrir(h: Node, le_genre: String, liste: Array, choisi: String, a_signaler: Array) -> void:
+	genre = le_genre
+	ids = liste
+	for id in a_signaler:
+		neuves[id] = true
+	regle = false                  # pages denses : le texte se lit mieux sans lignes
+	choix = choisi if choisi in ids else (str(ids[0]) if not ids.is_empty() else "")
+	construire(h, [], maxi(0, ids.find(choix)) / (COLONNES * RANGS))
+	if nb_doubles() == 1:
+		for c in get_children():
+			if c is Button:
+				c.visible = false
+
+
+func nb_doubles() -> int:
+	return maxi(1, ceili(ids.size() / float(COLONNES * RANGS)))
+
+
+func _remplir_page(p: VBoxContainer, i: int) -> void:
+	p.alignment = BoxContainer.ALIGNMENT_BEGIN
+	if i == 0:
+		_index(p)
+	elif choix == "":
+		_texte(p, "?", 16, "sable_1", true)
+	elif genre == "ressources":
+		_page_ressource(p)
+	else:
+		_page_batiment(p)
+
+
+# ------------------------------------------------------------------ page de gauche : tout, en icônes
+func _index(p: VBoxContainer) -> void:
+	var grille := GridContainer.new()
+	grille.name = "Index"
+	grille.columns = COLONNES
+	grille.add_theme_constant_override("h_separation", 1)
+	grille.add_theme_constant_override("v_separation", 1)
+	grille.mouse_filter = Control.MOUSE_FILTER_PASS
+	p.add_child(grille)
+	var debut := double * COLONNES * RANGS
+	for id in ids.slice(debut, debut + COLONNES * RANGS):
+		var c: Button = hud._case_sac(_icone(id), 0, id == choix, CASE, _choisir.bind(id))
+		c.tooltip_text = _nom(id)
+		c.set_meta("page", id)
+		c.mouse_filter = Control.MOUSE_FILTER_PASS
+		grille.add_child(c)
+		if id == choix:
+			var cadre := Panel.new()
+			var st := StyleBoxFlat.new()
+			st.draw_center = false
+			st.set_border_width_all(1)
+			st.border_color = Donnees.couleur("sable_3")
+			cadre.add_theme_stylebox_override("panel", st)
+			cadre.position = Vector2(1, 1)
+			cadre.size = Vector2(CASE - 2, CASE - 2)
+			cadre.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			c.add_child(cadre)
+		if neuves.has(id):
+			var point := ColorRect.new()
+			point.color = Donnees.couleur("vegetation_4")
+			point.size = Vector2(3, 3)
+			point.position = Vector2(CASE - 5, 2)
+			point.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			c.add_child(point)
+
+
+func _choisir(id: String) -> void:
+	neuves.erase(id)
+	if id != choix:
+		Sons.interface("page")
+	choix = id
+	_remplir.call_deferred()
+
+
+func _icone(id: String) -> Texture2D:
+	if genre == "batiments":
+		return hud.dessin_objet(str(_recette(id).get("place_objet", "")), 15)
+	return Donnees.dessin_ressource(id)
+
+
+func _nom(id: String) -> String:
+	if genre == "batiments":
+		return str(Donnees.objets.get(str(_recette(id).get("place_objet", "")), {}).get("nom", id))
+	return Donnees.nom_ressource(id)
+
+
+func _recette(id: String) -> Dictionary:
+	for r in Donnees.recettes:
+		if r["id"] == id:
+			return r
+	return {}
+
+
+# ------------------------------------------------------------------ page de droite : une ressource
+func _page_ressource(p: VBoxContainer) -> void:
+	_entete(p, Donnees.dessin_ressource(choix, "dessin"), 30)
+	var facons := Repertoire.facons(choix)
+	if facons.is_empty():
+		_texte(p, str(_mots("inconnu")), 7, "roux_2", true)
+	for f in facons:
+		var bloc := _colonne(p, LARGEUR)
+		bloc.add_theme_constant_override("separation", 2)
+		bloc.set_meta("facon", true)
+		_filet(bloc)
+		if f["savoir"] != "":
+			_facon_savoir(bloc, f["savoir"])
+		elif f["genre"] == "nature":
+			_facon_nature(bloc, f)
+		elif f["genre"] == "atelier":
+			_facon_atelier(bloc, f["recette"])
+		else:
+			_facon_camp(bloc, f)
+	_tenir_dans_la_page(p)
+
+
+## Les façons sont rangées de la plus simple à la plus détournée : celles qui déborderaient du bas
+## de la page ne sont pas montrées (la première l'est toujours).
+func _tenir_dans_la_page(p: VBoxContainer) -> void:
+	await get_tree().process_frame
+	await get_tree().process_frame
+	if not is_instance_valid(p):
+		return
+	var blocs := p.get_children().filter(func(c): return c.has_meta("facon") and not c.is_queued_for_deletion())
+	for k in range(blocs.size() - 1, 0, -1):
+		if blocs[k].position.y + blocs[k].size.y > PAGE.y - 8:
+			blocs[k].visible = false
+
+
+## Dans la nature : l'image de ce qui la donne, l'outil qu'il faut en main, le geste et les lieux.
+func _facon_nature(p: VBoxContainer, f: Dictionary) -> void:
+	var r := _rangee(p)
+	_image(r, hud.dessin_objet(f["objets"][0], 26), Vector2(28, 26))
+	# les étapes d'une récolte en plusieurs temps disent déjà l'outil
+	var outil: String = f["outil"] if f["etapes"].is_empty() else ""
+	var col := _colonne(r, 65.0 if outil != "" else 86.0)
+	var noms: Array = f["noms"].slice(0, int(_mots("noms_max")))
+	var verbe := str(Donnees.pistes.get("verbes", {}).get(f["action"], f["action"]))
+	_texte(col, ("%s : %s%s" % [_majuscule(verbe), ", ".join(noms), "…" if f["noms"].size() > noms.size() else ""]).strip_edges(), 7)
+	if not f["lieux"].is_empty():
+		_texte(col, ", ".join(f["lieux"].slice(0, int(_mots("lieux_max")))), 7, "roux_3")
+	if outil != "":
+		_texte(col, str(_mots("outil")) % Donnees.nom_ressource(outil), 7, "roux_4")
+		_ressource(r, outil, 0)
+	if not f["etapes"].is_empty():
+		var suite := _colonne(p, LARGEUR)
+		suite.add_theme_constant_override("separation", 0)
+		_etapes(suite, f["etapes"])
+
+
+## Une récolte en plusieurs temps (entailler, attendre, revenir) : une ligne numérotée par geste,
+## l'attente en minutes de jeu.
+func _etapes(p: VBoxContainer, etapes: Array) -> void:
+	var n := 0
+	for e in etapes:
+		n += 1
+		var r := _rangee(p)
+		_image(r, Donnees.texture(str(e.get("icone", "ui/temps.png"))), Vector2(12, 12))
+		var mot := "%d. %s" % [n, e.get("texte", "")]
+		if float(e.get("attente_s", 0)) > 0.0:
+			mot += " (%s)" % _duree(float(e["attente_s"]))
+		if e.has("quantite"):
+			mot += " (×%d)" % int(e["quantite"])
+		_texte(_colonne(r, 102), mot, 7)
+
+
+func _duree(s: float) -> String:
+	return "%d s" % int(s) if s < 60.0 else "%d min" % roundi(s / 60.0)
+
+
+## À l'atelier : ce qu'on pose sur la peau, et le lieu ou l'outil demandés.
+func _facon_atelier(p: VBoxContainer, rec: Dictionary) -> void:
+	var r := _rangee(p)
+	_image(r, Donnees.texture("ui/icone_fabriquer.png"), Vector2(16, 20))
+	_quantites(r, rec.get("cout", {}))
+	var outil := str(rec.get("requiert", {}).get("outil", ""))
+	if outil != "":
+		_ressource(r, outil, 0)
+	var lieu := str(rec.get("remplace", rec.get("pres_de", "")))
+	var mot := str(_mots("atelier"))
+	if rec.has("pres_d_eau"):
+		mot += ", " + str(_mots("pres_d_eau"))
+	elif lieu != "":
+		mot += ", " + str(_mots("pres_de")) % str(Donnees.objets.get(lieu, {}).get("nom", lieu))
+		_image(r, hud.dessin_objet(lieu, 16), Vector2(18, 18))
+	_texte(p, mot, 7, "roux_3", true)
+
+
+## Au camp : le bâtiment, et ce qu'il lui faut.
+func _facon_camp(p: VBoxContainer, f: Dictionary) -> void:
+	var r := _rangee(p)
+	var im := _image(r, hud.dessin_objet(f["objet"], 24), Vector2(28, 26))
+	var bat := Repertoire.recette_de(f["objet"])
+	if not bat.is_empty():
+		hud.au_toucher(im, hud.ouvrir_batiment.bind(str(bat["id"])))
+	_quantites(r, f["entree"])
+	_texte(p, _majuscule(str(f["nom"])) + (", " + str(_mots("chaque_jour")) if f["chaque_jour"] else ""), 7, "roux_3", true)
+
+
+## Une façon qu'on ne sait pas encore faire : le savoir qui l'ouvrira, s'il est déjà entrevu.
+func _facon_savoir(p: VBoxContainer, tech: String) -> void:
+	var r := _rangee(p)
+	_image(r, Donnees.texture("ui/icone_arbre.png"), Vector2(16, 16))
+	var entrevu := Technologies.etat(tech) != Technologies.CACHEE
+	var col := _colonne(r, 94)
+	_texte(col, str(_mots("savoir")) % Donnees.technologies_par_id[tech]["nom"] if entrevu else str(_mots("savoir_cache")), 7)
+	if entrevu:
+		hud.au_toucher(r, func(): hud._ouvrir("savoir", tech))
+
+
+# ------------------------------------------------------------------ page de droite : un bâtiment
+func _page_batiment(p: VBoxContainer) -> void:
+	var rec := _recette(choix)
+	var objet := str(rec.get("place_objet", ""))
+	_entete(p, hud.dessin_objet(objet, 40), 36)
+	# le coût, sur plusieurs rangées au-delà de quatre matériaux
+	var cout: Dictionary = rec.get("cout", {})
+	var rang: HBoxContainer = null
+	for k in cout.size():
+		if k % 4 == 0:
+			rang = _rangee(p)
+		var id: String = cout.keys()[k]
+		_ressource(rang, id, int(cout[id]), cout.size() >= 3)
+	_filet(p)
+	for u in Repertoire.usages(objet):
+		var bloc := _colonne(p, LARGEUR)
+		bloc.set_meta("facon", true)
+		var r := _rangee(bloc)
+		r.alignment = BoxContainer.ALIGNMENT_BEGIN
+		if u["icone"] != "":
+			_image(r, Donnees.texture(u["icone"]), Vector2(14, 14))
+		if u["texte"] != "":
+			_texte(_colonne(r, 100.0 if u["icone"] != "" else 116.0), u["texte"], 7)
+			if not u.get("sortie", {}).is_empty():
+				r = _rangee(bloc)
+		if not u.get("sortie", {}).is_empty():
+			_quantites(r, u.get("entree", {}))
+			_texte(r, "›", 10)
+			_quantites(r, u["sortie"])
+	_tenir_dans_la_page(p)
+
+
+# ------------------------------------------------------------------ morceaux de page
+func _mots(cle: String):
+	return Donnees.pistes.get("livre", {}).get(cle, "")
+
+
+func _majuscule(t: String) -> String:
+	return t.substr(0, 1).to_upper() + t.substr(1)
+
+
+func _entete(p: VBoxContainer, tex: Texture2D, haut: float) -> void:
+	_image(p, tex, Vector2(LARGEUR, haut))
+	_texte(p, _majuscule(_nom(choix)), 9, "roux_2", true)
+
+
+func _filet(p: VBoxContainer) -> void:
+	var f := ColorRect.new()
+	f.color = Donnees.couleur("sable_1")
+	f.custom_minimum_size = Vector2(LARGEUR - 20, 1)
+	f.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	f.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	p.add_child(f)
+
+
+func _rangee(p: Control) -> HBoxContainer:
+	var r := HBoxContainer.new()
+	r.alignment = BoxContainer.ALIGNMENT_CENTER
+	r.add_theme_constant_override("separation", 3)
+	r.mouse_filter = Control.MOUSE_FILTER_PASS
+	p.add_child(r)
+	return r
+
+
+func _colonne(r: Control, large: float) -> VBoxContainer:
+	var c := VBoxContainer.new()
+	c.alignment = BoxContainer.ALIGNMENT_CENTER
+	c.add_theme_constant_override("separation", -1)
+	c.custom_minimum_size = Vector2(large, 0)
+	c.mouse_filter = Control.MOUSE_FILTER_PASS
+	r.add_child(c)
+	return c
+
+
+func _image(parent: Control, tex: Texture2D, taille: Vector2) -> TextureRect:
+	var t := TextureRect.new()
+	t.texture = tex
+	t.custom_minimum_size = taille
+	t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	# à sa taille, pixels nets ; un dessin plus grand que sa place est réduit
+	var tient := tex == null or (tex.get_width() <= taille.x and tex.get_height() <= taille.y)
+	t.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED if tient else TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	t.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	t.mouse_filter = Control.MOUSE_FILTER_PASS
+	parent.add_child(t)
+	return t
+
+
+func _texte(parent: Control, mot: String, taille: int, couleur := "roux_2", centre := false) -> Label:
+	var l := Label.new()
+	l.text = mot
+	l.add_theme_font_size_override("font_size", taille)
+	l.add_theme_color_override("font_color", Donnees.couleur(couleur))
+	l.add_theme_color_override("font_shadow_color", Color.TRANSPARENT)
+	l.add_theme_constant_override("line_spacing", -1)
+	l.mouse_filter = Control.MOUSE_FILTER_PASS
+	if parent is VBoxContainer:
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		l.custom_minimum_size = Vector2(LARGEUR if parent.custom_minimum_size.x == 0 else parent.custom_minimum_size.x, 0)
+	if centre:
+		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	parent.add_child(l)
+	return l
+
+
+func _quantites(r: Control, q: Dictionary) -> void:
+	for id in q:
+		_ressource(r, id, int(q[id]), q.size() >= 3)     # trois et plus : en petit, pour tenir
+
+
+## Une ressource citée : son icône et son nombre ; la toucher ouvre sa page.
+func _ressource(r: Control, id: String, n: int, petit := false) -> void:
+	var paire := HBoxContainer.new()
+	paire.add_theme_constant_override("separation", 0)
+	paire.tooltip_text = Donnees.nom_ressource(id)
+	paire.mouse_filter = Control.MOUSE_FILTER_PASS
+	paire.set_meta("ressource", id)
+	r.add_child(paire)
+	_image(paire, Donnees.dessin_ressource(id, "icone" if petit else "dessin_sac"), Vector2(12, 18) if petit else Vector2(18, 18))
+	if n > 0:
+		_texte(paire, "×%d" % n, 8)
+	hud.au_toucher(paire, hud.ouvrir_ressource.bind(id))

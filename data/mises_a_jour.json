@@ -2,6 +2,16 @@
   "note": "Notes de mises à jour montrées dans le petit onglet discret (rouleau de peau). La plus récente EN PREMIER. Une entrée par publication : id unique (date + lettre), date lisible, notes courtes pour un joueur (une phrase, sans jargon), chacune avec une icône (chemin sous assets/, 20x20 px fins conseillé). Marche à suivre : CLAUDE.md, section « Notes de mises à jour ».",
   "mises_a_jour": [
     {
+      "id": "2026-12-22w",
+      "date": "22 décembre, nuit",
+      "notes": [
+        {"icone": "ui/ressources/resine.png", "texte": "Ton livre a une page pour chaque ressource découverte : où la trouver, avec quel outil, en combien de temps."},
+        {"icone": "ui/point_savoir.png", "texte": "Pas assez de points de savoir ? Touche le « ? » de l'arbre : il te dit comment en gagner."},
+        {"icone": "ui/icone_camp.png", "texte": "Chaque bâtiment montre en images à quoi il sert, dans ton livre et avant de le bâtir."},
+        {"icone": "ui/icone_fabriquer.png", "texte": "Il te manque un ingrédient ? Touche-le : le livre s'ouvre à sa page."}
+      ]
+    },
+    {
       "id": "2026-12-22v",
       "date": "22 décembre, nuit",
       "notes": [

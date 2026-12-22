@@ -1,0 +1,151 @@
+extends SceneTree
+## Livre des ressources (demande d'Axel, 22/12 : « un petit livre avec toutes les ressources
+## débloquées, et l'explication de comment l'avoir »), usages des bâtiments, points de savoir :
+##  - chaque ressource du jeu dit comment on l'obtient, chaque bâtiment à quoi il sert ;
+##  - une page s'ajoute quand on a la ressource en main ou qu'un savoir l'ouvre, et se sauvegarde ;
+##  - toucher un ingrédient mène à sa page ; aucune page ne déborde du livre.
+## Usage : godot --headless --path . -s tests/test_repertoire.gd (avec xvfb-run et sans --headless,
+## mesure en plus que chaque page tient dans le livre)
+
+var echecs := 0
+var D: Node
+var E: Node
+var T: Node
+var R
+
+
+func verifier(cond: bool, msg: String) -> void:
+	print(("ok   " if cond else "ÉCHEC ") + msg)
+	if not cond:
+		echecs += 1
+
+
+func _initialize() -> void:
+	D = root.get_node("Donnees")
+	E = root.get_node("Etat")
+	T = root.get_node("Technologies")
+	E.FICHIER_SAUVEGARDE = "user://sauvegarde_test_repertoire.json"
+	E.effacer_sauvegarde()
+	_jouer()
+
+
+func _attendre(k: int) -> void:
+	for i in k:
+		await process_frame
+
+
+func _jouer() -> void:
+	await process_frame
+	R = load("res://scripts/repertoire.gd")
+	var p: Node = load("res://scenes/carte.tscn").instantiate()
+	root.add_child(p)
+	await _attendre(3)
+	p.nouvelle_partie(7)
+	await _attendre(3)
+	var hud = p.hud
+
+	R.actualiser()
+	verifier(not ("colle" in R.ressources()), "au départ, la colle de résine n'est pas au livre")
+	E.ajouter({"silex": 1})
+	verifier("silex" in R.neuves(), "un silex ramassé : sa page s'ajoute, à lire")
+	verifier(hud._livre_point.visible, "pastille sur l'icône du livre")
+	for id in ["taille_silex", "maitrise_feu", "emmanchement", "abri_branches"]:
+		T.maitriser(id)
+	verifier("colle" in R.ressources() and "ecorce_bouleau" in R.ressources(), "emmanchement maîtrisé : la colle et l'écorce de bouleau ont leur page")
+	var f: Dictionary = R.facons("colle")[0]
+	verifier(f["genre"] == "atelier" and f["recette"]["pres_de"] == "feu_camp" and f["savoir"] == "", "colle : à l'atelier, près d'un feu")
+	f = R.facons("ecorce_bouleau")[0]
+	verifier(f["genre"] == "nature" and f["action"] == "abattre" and f["outil"] == "biface" and "bouleau" in f["noms"], "écorce : abattre un bouleau, au biface (%s)" % [f])
+	verifier(R.facons("pot")[0]["savoir"] != "", "pot : un savoir manque encore")
+
+	# une récolte en plusieurs temps dit ses étapes
+	var def: Dictionary = D.objets["bouleau_1"]
+	def["etapes"] = [{"texte": "Entaille le tronc"}, {"texte": "Attends", "attente_s": 120}]
+	def["ressource_etapes"] = {"ecorce_bouleau": 1}
+	verifier(R.facons("bois").all(func(x): return x.get("etapes", []).is_empty()), "le bois du même arbre n'a pas ces étapes")
+	verifier(R.facons("ecorce_bouleau").any(func(x): return x.get("etapes", []).size() == 2), "« etapes » d'un objet : la page les montre")
+	def.erase("etapes")
+	def.erase("ressource_etapes")
+
+	# les pages, par le livre
+	hud.fermer_panneau()
+	hud.ouvrir_ressource("colle")
+	await _attendre(6)
+	var l: Control = hud._panneau.find_child("Livre", true, false)
+	verifier(l != null and l.choix == "colle", "la page de la colle s'ouvre")
+	verifier(R.neuves().is_empty() and not hud._livre_point.visible, "livre ouvert : plus rien à signaler")
+	var cible: Control = null
+	for c in l._pages[1].find_children("*", "HBoxContainer", true, false):
+		if c.has_meta("ressource") and c.get_meta("ressource") == "ecorce_bouleau":
+			cible = c
+	verifier(cible != null, "la page cite l'écorce de bouleau")
+	if cible:
+		for presse in [true, false]:
+			var ev := InputEventMouseButton.new()
+			ev.button_index = MOUSE_BUTTON_LEFT
+			ev.pressed = presse
+			ev.position = cible.get_global_rect().get_center()
+			ev.global_position = ev.position
+			cible.gui_input.emit(ev)
+		await _attendre(6)
+		l = hud._panneau.find_child("Livre", true, false)
+		verifier(l.choix == "ecorce_bouleau", "toucher l'écorce ouvre sa page")
+
+	# sauvegarde
+	var d: Dictionary = JSON.parse_string(JSON.stringify(E.vers_dict()))
+	E.ressources_connues.clear()
+	E.depuis_dict(d)
+	verifier(E.ressources_connues.get("colle", false), "les pages et leur lecture survivent à la sauvegarde")
+	d.erase("ressources_connues")
+	E.depuis_dict(d)
+	R.actualiser()
+	verifier("silex" in R.ressources() and "colle" in R.ressources(), "une ancienne sauvegarde retrouve ses pages")
+
+	# tout le contenu du jeu, tous savoirs maîtrisés
+	for t in D.technologies:
+		T.etats[t["id"]]["etat"] = "maitrisee"
+	var sans := []
+	for id in D.ressources:
+		var ff: Array = R.facons(id)
+		if ff.is_empty():
+			sans.append(id)
+		R._noter(id)
+	print("sans explication : ", sans)
+	# ces baies sont déclarées mais aucun buisson ne les porte sur la carte
+	verifier(sans.filter(func(x): return x != "baie_grewia").is_empty(), "chaque ressource dit comment l'obtenir")
+	var muets: Array = R.batiments().filter(func(r): return R.usages(r["place_objet"]).is_empty())
+	verifier(muets.is_empty() and R.batiments().size() > 30, "chaque bâtiment dit à quoi il sert (%s)" % [muets.map(func(r): return r["id"])])
+	var debordent := []
+	for genre in ["ressources", "batiments"]:
+		hud._partie_livre = genre
+		hud._ouvrir("livre")
+		await _attendre(6)
+		l = hud._panneau.find_child("Livre", true, false)
+		for id in l.ids:
+			l.choix = id
+			l._remplir()
+			await _attendre(5)
+			var page: Control = l._pages[1]
+			var haut := 0.0
+			var large := 0.0
+			for c in page.find_children("*", "Control", true, false):
+				if c.is_visible_in_tree():
+					var bout: Vector2 = c.get_global_rect().end - page.global_position
+					haut = maxf(haut, bout.y)
+					large = maxf(large, bout.x)
+			if haut > l.PAGE.y - 8 or large > l.PAGE.x - 11:
+				debordent.append("%s %dx%d" % [id, large, haut])
+	# sans affichage, la police de remplacement est deux fois plus haute : mesure sans valeur
+	if DisplayServer.get_name() == "headless":
+		print("débordement non mesuré (relancer avec xvfb-run, sans --headless)")
+	else:
+		verifier(debordent.is_empty(), "aucune page ne déborde du livre (%s)" % [debordent])
+
+	for li in T.conf()["gagner"]["lignes"]:
+		verifier(li.get("pratique", false) or T.points_evenement(li["evenement"], true) > 0, "points : « %s » en rapporte bien" % li["texte"])
+	hud._ouvrir("points")
+	await _attendre(4)
+	verifier(hud._panneau != null, "la fenêtre des points s'ouvre")
+	E.effacer_sauvegarde()
+	print("RÉUSSI" if echecs == 0 else "ÉCHOUÉ (%d)" % echecs)
+	quit(echecs)

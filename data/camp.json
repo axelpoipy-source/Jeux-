@@ -20,6 +20,20 @@
     "message_butin": "Trop lourd pour ton sac : le reste t'attend dans un ballot, là où la bête est tombée.",
     "message_eau": "Pas dans l'eau."
   },
+  "usages": {
+    "note": "À quoi sert un bâtiment (demande d'Axel, 22/12) : icône et mots de chaque effet du bloc « camp » d'un objet, pour sa page du livre et le coin de sa carte. scripts/repertoire.gd usages().",
+    "places": {"icone": "ui/icone_logement.png", "texte": "%d places pour dormir"},
+    "stockage": {"icone": "ui/reserve_ouvrir.png", "texte": "Réserve : %d de poids"},
+    "conserve": {"icone": "ui/besoin_nourriture.png", "texte": "Les vivres s'y gardent"},
+    "chaque_jour": {"icone": "ui/temps.png", "texte": "Chaque jour"},
+    "froid": {"icone": "ui/ressenti_froid.png", "texte": "Moins froid au camp"},
+    "chaleur": {"icone": "ui/ressenti_chaleur.png", "texte": "Moins chaud au camp"},
+    "rechauffe": {"icone": "ui/besoin_sante.png", "texte": "Réchauffe et soigne"},
+    "eau_potable": {"icone": "ui/besoin_eau.png", "texte": "De l'eau au camp"},
+    "vitesse": {"icone": "ui/branche_voyage.png", "texte": "On marche plus vite"},
+    "bonus_etat_jour": {"icone": "ui/besoin_sante.png", "texte": "La tribu va mieux"},
+    "sommeil": {"icone": "ui/besoin_sommeil.png", "texte": "On s'y repose"}
+  },
   "placement": {
     "note": "Placer un bâtiment (demande d'Axel du 22/12) : le plan suit la souris et un clic le pose ; au doigt, on le glisse puis on valide. Un cercle en pointillé montre jusqu'où il peut aller, et des points y mènent s'il est dehors (pointille_px : pas des points). bouton_souris, bouton_doigt : côté des boutons valider et annuler, en unités d'interface.",
     "cercle_couleur": "ciel_4",
