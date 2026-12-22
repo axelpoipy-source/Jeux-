@@ -2898,7 +2898,7 @@
       "nom": "truite",
       "plan": "jeu",
       "sprite": {
-        "feuille": "sprites/poissons/truite.png",
+        "feuille": "sprites/poissons/poisson_pl_1.png",
         "cadre": [
           24,
           12
@@ -2909,7 +2909,10 @@
             "frames": 4,
             "fps": 6
           }
-        }
+        },
+        "variantes": [
+          "sprites/poissons/poisson_pl_1.png"
+        ]
       },
       "action": "pecher",
       "libelle_action": "Pêcher la truite",
@@ -3757,7 +3760,7 @@
       "nom": "saumon",
       "plan": "jeu",
       "sprite": {
-        "feuille": "sprites/poissons/saumon.png",
+        "feuille": "sprites/poissons/poisson_saumon_pl_1.png",
         "cadre": [
           24,
           12
@@ -3768,7 +3771,10 @@
             "frames": 4,
             "fps": 6
           }
-        }
+        },
+        "variantes": [
+          "sprites/poissons/poisson_saumon_pl_1.png"
+        ]
       },
       "action": "pecher",
       "libelle_action": "Pêcher le saumon",
@@ -3805,7 +3811,7 @@
       "nom": "brochet",
       "plan": "jeu",
       "sprite": {
-        "feuille": "sprites/poissons/brochet.png",
+        "feuille": "sprites/poissons/poisson_brochet_pl_1.png",
         "cadre": [
           24,
           12
@@ -3816,7 +3822,10 @@
             "frames": 4,
             "fps": 6
           }
-        }
+        },
+        "variantes": [
+          "sprites/poissons/poisson_brochet_pl_1.png"
+        ]
       },
       "action": "pecher",
       "libelle_action": "Pêcher le brochet",
@@ -3853,7 +3862,7 @@
       "nom": "carpe",
       "plan": "jeu",
       "sprite": {
-        "feuille": "sprites/poissons/carpe.png",
+        "feuille": "sprites/poissons/poisson_carpe_pl_1.png",
         "cadre": [
           24,
           12
@@ -3864,7 +3873,10 @@
             "frames": 4,
             "fps": 6
           }
-        }
+        },
+        "variantes": [
+          "sprites/poissons/poisson_carpe_pl_1.png"
+        ]
       },
       "action": "pecher",
       "libelle_action": "Pêcher la carpe",
@@ -3901,7 +3913,7 @@
       "nom": "tanche",
       "plan": "jeu",
       "sprite": {
-        "feuille": "sprites/poissons/tanche.png",
+        "feuille": "sprites/poissons/poisson_tanche_pl_1.png",
         "cadre": [
           24,
           12
@@ -3912,7 +3924,10 @@
             "frames": 4,
             "fps": 6
           }
-        }
+        },
+        "variantes": [
+          "sprites/poissons/poisson_tanche_pl_1.png"
+        ]
       },
       "action": "pecher",
       "libelle_action": "Pêcher la tanche",
@@ -3949,7 +3964,7 @@
       "nom": "bar",
       "plan": "jeu",
       "sprite": {
-        "feuille": "sprites/poissons/bar.png",
+        "feuille": "sprites/poissons/poisson_bar_pl_1.png",
         "cadre": [
           24,
           12
@@ -3960,7 +3975,10 @@
             "frames": 4,
             "fps": 6
           }
-        }
+        },
+        "variantes": [
+          "sprites/poissons/poisson_bar_pl_1.png"
+        ]
       },
       "action": "pecher",
       "libelle_action": "Pêcher le bar",
@@ -3997,7 +4015,7 @@
       "nom": "maquereau",
       "plan": "jeu",
       "sprite": {
-        "feuille": "sprites/poissons/maquereau.png",
+        "feuille": "sprites/poissons/poisson_maquereau_pl_1.png",
         "cadre": [
           24,
           12
@@ -4008,7 +4026,10 @@
             "frames": 4,
             "fps": 6
           }
-        }
+        },
+        "variantes": [
+          "sprites/poissons/poisson_maquereau_pl_1.png"
+        ]
       },
       "action": "pecher",
       "libelle_action": "Pêcher le maquereau",
@@ -4045,7 +4066,7 @@
       "nom": "dorade",
       "plan": "jeu",
       "sprite": {
-        "feuille": "sprites/poissons/dorade.png",
+        "feuille": "sprites/poissons/poisson_dorade_pl_1.png",
         "cadre": [
           24,
           12
@@ -4056,7 +4077,10 @@
             "frames": 4,
             "fps": 6
           }
-        }
+        },
+        "variantes": [
+          "sprites/poissons/poisson_dorade_pl_1.png"
+        ]
       },
       "action": "pecher",
       "libelle_action": "Pêcher la dorade",

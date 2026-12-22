@@ -202,10 +202,10 @@
       "nom": "couche de feuilles",
       "plan": "jeu",
       "sprite": {
-        "feuille": "sprites/couche_feuilles.png",
+        "feuille": "sprites/couche_feuilles_pl_1.png",
         "cadre": [
-          24,
-          8
+          20,
+          22
         ],
         "animations": {
           "statique": {
@@ -213,7 +213,11 @@
             "frames": 1,
             "fps": 1
           }
-        }
+        },
+        "variantes": [
+          "sprites/couche_feuilles_pl_1.png",
+          "sprites/couche_feuilles_pl_2.png"
+        ]
       },
       "action": "se_reposer",
       "libelle_action": "Se reposer",
@@ -229,10 +233,10 @@
       "nom": "couche de fourrures",
       "plan": "jeu",
       "sprite": {
-        "feuille": "sprites/couche_peaux.png",
+        "feuille": "sprites/couche_peaux_pl_1.png",
         "cadre": [
-          24,
-          8
+          20,
+          20
         ],
         "animations": {
           "statique": {
@@ -240,7 +244,11 @@
             "frames": 1,
             "fps": 1
           }
-        }
+        },
+        "variantes": [
+          "sprites/couche_peaux_pl_1.png",
+          "sprites/couche_peaux_pl_2.png"
+        ]
       },
       "action": "se_reposer",
       "libelle_action": "Dormir sur les fourrures",
@@ -297,10 +305,10 @@
       "nom": "établi de taille",
       "plan": "jeu",
       "sprite": {
-        "feuille": "sprites/etabli_taille.png",
+        "feuille": "sprites/etabli_taille_pl_1.png",
         "cadre": [
-          24,
-          16
+          20,
+          20
         ],
         "animations": {
           "statique": {
@@ -308,7 +316,11 @@
             "frames": 1,
             "fps": 1
           }
-        }
+        },
+        "variantes": [
+          "sprites/etabli_taille_pl_1.png",
+          "sprites/etabli_taille_pl_2.png"
+        ]
       },
       "action": "tailler",
       "libelle_action": "Tailler des éclats (1 silex)",

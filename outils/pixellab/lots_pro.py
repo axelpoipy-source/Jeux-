@@ -127,6 +127,8 @@ def integrer(nom):
     touches, faits = set(), []
     for oid, spec in c.OBJETS.items():
         bruts = sorted(glob.glob(os.path.join(dossier, oid + "_*.png")))
+        if spec.get("manuel"):
+            continue                      # feuille à plusieurs lignes ou animée : faite par apres()
         if not bruts or oid not in objets:
             print(oid, "rien à intégrer" if bruts else "pas d'image", flush=True)
             continue
