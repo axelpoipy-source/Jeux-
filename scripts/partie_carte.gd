@@ -233,6 +233,7 @@ func _poser_grotte_du_depart(depart: Vector2) -> Vector2:
 	var sortie := Vector2(0, float(g["sortie_px"]))
 	var mieux := Vector2(NAN, NAN)
 	var moins := 1 << 30
+	var r_eau := float(Donnees.carte["depart"].get("eau_a_moins_de_cases", 10)) * monde.case_u
 	for k in 160:
 		# en spirale autour du départ : la première place nette, sinon la moins encombrée
 		var r := float(g["distance_max_px"]) * sqrt(k / 160.0)
@@ -241,11 +242,12 @@ func _poser_grotte_du_depart(depart: Vector2) -> Vector2:
 				or not _rejoignable(depart, q + sortie):
 			continue
 		var gene := _sous_la_grotte(q, g).size()
-		if gene < moins:
+		# la soif vient vite : l'eau reste aussi proche de la grotte que du point de départ
+		if gene < moins and not monde.eau_proche(q + sortie, r_eau).is_empty():
 			moins = gene
 			mieux = q
-		if gene == 0:
-			break
+			if gene == 0:
+				break
 	if is_nan(mieux.x):
 		return depart
 	for o in _sous_la_grotte(mieux, g):
