@@ -23,32 +23,31 @@ func _init(h: Node) -> void:
 	add_theme_constant_override("separation", 1)
 
 
-## Construit les cases ; tactile : la version agrandie pour le doigt.
+## Taille des cases ; tactile : la version agrandie pour le doigt.
 func construire(tactile: bool) -> void:
-	for c in _cases:
-		remove_child(c)
-		c.queue_free()
-	_cases.clear()
+	if _cases.is_empty():
+		for e in Etat.emplacements():
+			_ajouter_case(e)
 	_conf = Donnees.inventaire.get("barre", {})
 	var taille: Dictionary = _conf.get("tactile" if tactile else "pc", {})
-	var cote := float(taille.get("taille", 22))
+	_cote = float(taille.get("taille", 22))
 	_agrandi = int(taille.get("icone", 1))
-	for e in Etat.emplacements():
-		var b := Button.new()
-		b.custom_minimum_size = Vector2(cote, cote + LEVEE)
-		b.focus_mode = Control.FOCUS_NONE
-		for etat in ["normal", "hover", "pressed", "disabled", "focus", "hover_pressed"]:
-			b.add_theme_stylebox_override(etat, StyleBoxEmpty.new())
-		b.set_meta("case", e)
-		b.pressed.connect(_toucher.bind(e))
-		b.draw.connect(_dessiner.bind(b))
-		b.mouse_entered.connect(b.queue_redraw)
-		b.mouse_exited.connect(b.queue_redraw)
-		b.set_drag_forwarding(_prendre.bind(b), _peut_recevoir, _recevoir.bind(e))
-		add_child(b)
-		_cases.append(b)
-	_cote = cote
 	maj()
+
+
+func _ajouter_case(e: String) -> void:
+	var b := Button.new()
+	b.focus_mode = Control.FOCUS_NONE
+	for etat in ["normal", "hover", "pressed", "disabled", "focus", "hover_pressed"]:
+		b.add_theme_stylebox_override(etat, StyleBoxEmpty.new())
+	b.set_meta("case", e)
+	b.pressed.connect(_toucher.bind(e))
+	b.draw.connect(_dessiner.bind(b))
+	b.mouse_entered.connect(b.queue_redraw)
+	b.mouse_exited.connect(b.queue_redraw)
+	b.set_drag_forwarding(_prendre.bind(b), _peut_recevoir, _recevoir.bind(e))
+	add_child(b)
+	_cases.append(b)
 
 
 ## Au milieu du bas de l'écran, entre la bulle d'aide et le bouton d'action (gauche et droite, en
