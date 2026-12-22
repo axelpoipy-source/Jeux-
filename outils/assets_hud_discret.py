@@ -19,7 +19,7 @@ import sys
 from PIL import Image
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from generer_assets import P, sauver  # noqa: E402
+from generer_assets import ASSETS, P, sauver  # noqa: E402
 from art_fin import Toile, VIDE  # noqa: E402
 
 
@@ -341,6 +341,15 @@ def main():
             t = Toile(P, 24, 24)
             f(t, plein)
             _sauver(t, "ui/reservoir/%s_%s.png" % (nom, "plein" if plein else "vide"))
+            grande = agrandir(t.img)      # au doigt, deux fois plus grand
+            grande.info["fine"] = True
+            sauver(grande, "ui/reservoir/grand/%s_%s.png" % (nom, "plein" if plein else "vide"))
+    # le ressenti et le temps qu'il fait, dessinés ailleurs, à la même taille que les réservoirs
+    for nom in ("ressenti_chaleur", "ressenti_froid", "ressenti_rechauffe", "temps_nuageux", "temps_pluie",
+                "temps_orage", "temps_brouillard", "temps_neige"):
+        grande = agrandir(Image.open(os.path.join(ASSETS, "ui", nom + ".png")))
+        grande.info["fine"] = True
+        sauver(grande, "ui/grand/%s.png" % nom)
 
 
 if __name__ == "__main__":
