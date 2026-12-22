@@ -1142,14 +1142,14 @@ func _unhandled_input(event: InputEvent) -> void:
 			get_viewport().set_input_as_handled()
 			return
 		if event.pressed and _panneau == null and Etat.vivant:
-			_maintien = partie.toucher_monde(partie.monde.get_global_mouse_position())
+			_maintien = partie.toucher_monde(_point_du_monde(event.position))
 			get_viewport().set_input_as_handled()
 		elif not event.pressed and _maintien:
 			_maintien = false
 			partie.relacher()
 		return
 	if event is InputEventMouseMotion and _maintien:
-		partie.glisser(partie.monde.get_global_mouse_position())
+		partie.glisser(_point_du_monde(event.position))
 		return
 	if not (event is InputEventKey) or not event.pressed or event.echo:
 		return
@@ -1205,6 +1205,12 @@ func _unhandled_input(event: InputEvent) -> void:
 		partie.sauvegarder()
 	elif event.is_action("charger_vite"):
 		partie.charger()
+
+
+## Point du monde sous un évènement : sa propre position, pas celle du pointeur (un deuxième doigt
+## touche ailleurs que le premier, resté sur la manette).
+func _point_du_monde(p: Vector2) -> Vector2:
+	return partie.monde.get_canvas_transform().affine_inverse() * p
 
 
 ## Zoom de la caméra : molette (un cran = un niveau), pincement à deux doigts (zoom libre, calé sur
