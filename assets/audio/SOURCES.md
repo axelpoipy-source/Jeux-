@@ -73,6 +73,6 @@ Freesound, licence **Creative Commons 0** aussi, extraits et mis au niveau ; val
 
 ## Voix du conteur (cinématique d'ouverture)
 
-`voix/*.ogg` : voix de synthèse « Bass » (ElevenLabs, voix wQjKP9DkO6pDLKdaqFn6, modèle eleven_v4), choisie par Axel le 22/12. **Prises faites avec la formule gratuite : aucun usage commercial permis**, et mention « elevenlabs.io » obligatoire dans le titre (faite sous le logo de la cinématique, `data/cinematique.json` « credit », et dans le titre de la page web, `export_presets.cfg`). Règles : https://elevenlabs.io/docs/help-center/legal/can-i-publish-the-content-i-generate-on-the-platform. À réenregistrer avant toute vente (`docs/dette.md`).
+`voix/*.ogg` : voix de synthèse « Bass » (ElevenLabs, voix wQjKP9DkO6pDLKdaqFn6, modèle eleven_v4), choisie par Axel le 22/12. **Prises faites avec la formule gratuite : aucun usage commercial permis**, et mention « elevenlabs.io » obligatoire dans le titre (faite sous le logo de la cinématique, `data/cinematique.json` « credit », et dans le titre de la page web, `export_presets.cfg`). Règles : https://elevenlabs.io/docs/help-center/legal/can-i-publish-the-content-i-generate-on-the-platform. À réenregistrer avant toute vente (`docs/dette.md`). Exception provisoire : `voix/*_femme.ogg`, voix de synthèse Supertonic 3 (n° 9, `outils/voix_cinematique.py`), usage commercial permis.
 
 Voix de rechange gratuite, vente permise : Supertonic 3 (Supertone Inc.), voix n° 9, par `outils/voix_cinematique.py`. Licence BigScience OpenRAIL-M : dire que la voix est générée par ordinateur.

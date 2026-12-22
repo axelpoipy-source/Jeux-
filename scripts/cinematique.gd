@@ -82,7 +82,7 @@ func _ready() -> void:
 	_credit = _texte(9, "blanc_chaud")
 	_credit.add_theme_color_override("font_outline_color", Donnees.couleur("nuit_1"))
 	_credit.add_theme_constant_override("outline_size", 4)
-	_credit.text = str(_reg["credit"])
+	_credit.text = str(_reg["credit"][_genre])
 	_sous_titre = _texte(11, "ciel_4")
 	_sous_titre.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_sous_titre.add_theme_constant_override("line_spacing", -3)      # deux lignes tiennent dans la bande
@@ -130,7 +130,9 @@ func _ecrire_deroule() -> void:
 	var fins := {}
 	for l in _reg["lignes"]:
 		var accorde: bool = l["texte"] is Dictionary
-		var son: String = l["id"] + ("_" + _genre if accorde else "")
+		var son: String = l["id"] + "_" + _genre       # une phrase commune peut avoir sa prise à part
+		if not durees.has(son):
+			son = l["id"]
 		var d := float(durees[son])
 		debuts[l["id"]] = t
 		fins[l["id"]] = t + d

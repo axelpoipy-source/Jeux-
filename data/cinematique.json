@@ -3,7 +3,7 @@
   "attente": 1.6,
   "fin": 5.0,
   "titre": "L'Aube des Âges",
-  "credit": "Voix de synthèse : Bass, elevenlabs.io",
+  "credit": {"homme": "Voix de synthèse : Bass, elevenlabs.io", "femme": "Voix de synthèse : Supertonic 3"},
   "passer": "Passer",
   "lignes": [
     {"id": "nuit", "texte": "Avant les villes... avant les rois... il y avait la nuit.", "vitesse": 0.82, "silence": 0.5},

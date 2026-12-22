@@ -60,7 +60,7 @@ func _initialize() -> void:
 		verifier(trop == 0 and vues.size() == c.scenes.size(), "%s : les %d scènes passent" % [sil, vues.size()])
 		verifier(c._titre.visible and c._titre.modulate.a == 1.0 and c._credit.visible, "%s : le titre et la mention de la voix à la fin" % sil)
 		verifier(c._tableau.get_rect().encloses(c._titre.get_rect()), "%s : le logo tient dans l'image" % sil)
-		verifier(c._credit.text.contains("elevenlabs.io") and c._credit.text.contains("synthèse"), "%s : la mention demandée par la licence de la voix" % sil)
+		verifier(c._credit.text.contains("elevenlabs.io" if sil == "homme" else "Supertonic") and c._credit.text.contains("synthèse"), "%s : la mention demandée par la licence de la voix" % sil)
 		var sans_musique: Array = c.musiques.filter(func(m): return not ResourceLoader.exists("res://assets/audio/cinematique/%s.ogg" % m["fichier"]))
 		verifier(sans_musique.is_empty(), "%s : les musiques existent %s" % [sil, sans_musique])
 		# le monde traîne : la dernière image attend ; prêt : la partie peut commencer
