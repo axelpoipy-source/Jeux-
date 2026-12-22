@@ -67,7 +67,7 @@ func _jouer() -> void:
 	E.equiper("lance")
 	verifier(int(lapin._recolte()["viande_crue"]) == v0 + 2, "lance équipée : +2 viandes")
 	E.equiper("racloir")
-	verifier(int(lapin._recolte().get("peau", 0)) == int(lapin.def["ressource"]["peau"]) + 1, "racloir à la ceinture : +1 peau")
+	verifier(int(lapin._recolte().get("peau", 0)) == int(lapin.def["ressource"]["peau"]) + 1, "racloir en main : +1 peau")
 	# --- pêcher au filet sans harpon
 	T.etats["peche"]["etat"] = "maitrisee"
 	var poisson: Node = m.placer_objet("poisson", x + 50.0)

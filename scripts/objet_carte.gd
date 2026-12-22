@@ -217,7 +217,7 @@ func toucher_en(p: Vector2) -> int:
 
 
 ## meneur : le personnage que dirige le joueur, qui doit tenir l'outil EN MAIN (règle d'Axel du
-## 20/12) ; un villageois qui travaille seul se sert des outils équipés, main ou ceinture.
+## 20/12) ; un villageois qui travaille seul se sert des outils de la barre.
 func verifier(meneur := true) -> Dictionary:
 	# un villageois compte sur la réserve du camp, le meneur sur son sac (Etat.portee_stock)
 	var avant := Etat.portee_stock
@@ -269,7 +269,7 @@ func _verifier(meneur: bool) -> Dictionary:
 		var vm := Minage.verifier(self, meneur)
 		if not vm["ok"]:
 			return vm
-	# l'outil exigé doit être EN MAIN (règle d'Axel du 20/12), pas seulement à la ceinture
+	# l'outil exigé doit être EN MAIN (règle d'Axel du 20/12), pas seulement dans la barre
 	if req.has("outil") and not Etat.outil_pret(str(def.get("action", "")), str(req["outil"]), meneur):
 		var ou := Etat.ou_est_outil(str(def.get("action", "")), str(req["outil"]))
 		if ou != "":
@@ -419,7 +419,7 @@ func _recolte() -> Dictionary:
 
 
 func agir(acteur_id: int) -> void:
-	# un villageois se sert de l'outil à la ceinture, le meneur de celui qu'il tient
+	# un villageois se sert d'un outil de la barre, le meneur de celui qu'il tient
 	var meneur: bool = carte == null or carte.heros == null or not ("membre_id" in carte.heros) \
 		or carte.heros.membre_id == acteur_id
 	if not est_interactif() or not verifier(meneur)["ok"]:

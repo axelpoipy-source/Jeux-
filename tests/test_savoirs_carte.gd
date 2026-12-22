@@ -233,8 +233,7 @@ func _process(_delta: float) -> bool:
 			break
 	verifier(roc != null and roc.def.get("action", "") == "miner", "les rochers du décor se cassent")
 	if roc:
-		for e in etat.emplacements():
-			etat.equipement[e] = ""
+		etat.equipement.clear()
 		verifier(roc.outil_manquant() == "percuteur", "sans outil, le rocher montre le percuteur")
 		etat.ajouter({"percuteur": 1})
 		etat.equiper("percuteur")

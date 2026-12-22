@@ -21,7 +21,7 @@ static func arme_suffit(id: String, def: Dictionary) -> bool:
 
 
 ## L'arme prête qui peut entamer cette bête : celle que le meneur tient en main ; pour un
-## villageois, la plus forte des armes équipées. "" si aucune.
+## villageois, la plus forte des armes de la barre. "" si aucune.
 static func arme(def: Dictionary, meneur := true) -> String:
 	if meneur:
 		return Etat.en_main() if arme_suffit(Etat.en_main(), def) else ""
@@ -66,7 +66,7 @@ static func verifier(o: Node, meneur := true) -> Dictionary:
 	if arme(o.def, meneur) == "":
 		for id in Etat.equipement.values():
 			if arme_suffit(str(id), o.def):
-				return Etat.outil_pas_en_main("ceinture")
+				return Etat.outil_pas_en_main("barre")
 		for id in Etat.inventaire:
 			if arme_suffit(str(id), o.def):
 				return Etat.outil_pas_en_main("sac")

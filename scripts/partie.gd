@@ -736,10 +736,10 @@ func _terminer_recette(r: Dictionary) -> void:
 		Etat.signaler(r["evenement"])
 
 
-func manger() -> void:
+func manger(choisi := "") -> void:
 	if humain == null:
 		return
-	var nom := Etat.manger(humain.membre_id)
+	var nom := Etat.manger(humain.membre_id, choisi)
 	if nom == "":
 		Etat.refuser_pour("manger")
 	else:

@@ -50,9 +50,12 @@ func _construire(graine: int) -> void:
 		monde.queue_free()
 		await monde.tree_exited
 	monde = ScriptCarte.new()
+	monde.visible = not Souffle.actif        # rien ne se dessine derrière la cinématique
 	add_child(monde)
 	move_child(monde, 0)
-	monde.construire(graine)
+	await monde.construire(graine)
+	if Souffle.trop():
+		await Souffle.pause()
 	monde.camp = camp
 	# jour et nuit, saisons (le sol blanchit l'hiver, sauf aux zones chaudes) et météo
 	var amb: Dictionary = Donnees.ambiance.duplicate()
@@ -62,6 +65,8 @@ func _construire(graine: int) -> void:
 	cycle.cle_couleurs = "couleurs_carte"
 	cycle.configurer(monde, amb, _ambiance, null)
 	monde.brancher_cycle(cycle)
+	if Souffle.trop():
+		await Souffle.pause()
 	# le monde vivant : tribus voisines qui naissent et grandissent avec la nôtre (data/monde_vivant.json)
 	monde.vivant = preload("res://scripts/monde_vivant.gd").new()
 	monde.add_child(monde.vivant)
@@ -70,9 +75,13 @@ func _construire(graine: int) -> void:
 	monde.reperes = Reperes.new()
 	monde.add_child(monde.reperes)
 	monde.reperes.configurer(monde, self)
+	if Souffle.trop():
+		await Souffle.pause()
 	var meteo: Node2D = preload("res://scripts/meteo_carte.gd").new()
 	monde.add_child(meteo)
 	meteo.configurer(monde, cycle)
+	if Souffle.trop():
+		await Souffle.pause()
 	annuler_placement()
 	camp.reservations.clear()
 	humains.clear()
@@ -90,6 +99,10 @@ var _grotte_depart: Node = null       # la grotte d'où l'on sort au début de c
 ## Point de départ : la terre ferme d'un biome accueillant, près de l'eau douce, cherchée en
 ## anneaux autour de l'origine (reproductible : ne dépend que de la graine).
 func point_de_depart() -> Vector2:
+	return Souffle.d_une_traite(_chercher_depart)
+
+
+func _chercher_depart() -> Vector2:
 	var d: Dictionary = Donnees.carte.get("depart", {})
 	var biomes: Array = d.get("biomes", ["plaine"])
 	var r_eau := int(d.get("eau_a_moins_de_cases", 10))
@@ -98,6 +111,8 @@ func point_de_depart() -> Vector2:
 	for rayon in range(0, int(d.get("recherche_cases", 600)), 6):
 		var points := maxi(1, rayon)       # un essai toutes les ~6 cases sur l'anneau
 		for k in points:
+			if Souffle.trop():
+				await Souffle.pause()
 			var a := TAU * k / float(points)
 			var i := roundi(cos(a) * rayon)
 			var j := roundi(sin(a) * rayon)
@@ -170,6 +185,7 @@ func _renoncer(avant: Dictionary) -> void:
 
 func _commencer(p: Vector2, personne: Dictionary) -> void:
 	Apparence.donner(Etat.membres[0], personne)
+	monde.visible = true
 	_lancer(p)
 	_montrer_jeu(true)
 	creation.effacer()
@@ -191,10 +207,12 @@ func _construire_et_lancer(g: int, personne: Dictionary = {}) -> void:
 func _construire_monde(g: int, personne: Dictionary = {}, ecran: Node = null) -> Vector2:
 	Etat.nouvelle_partie(g, personne)
 	Technologies.reinitialiser()
+	if ecran:
+		Souffle.commencer(float(Donnees.cinematique["construction_ms"][0]))      # la cinématique ne saccade pas
 	await _construire(g)
 	if ecran:
 		await ecran.avancer(0.2)
-	var depart := point_de_depart()
+	var depart: Vector2 = await _chercher_depart()
 	monde.gen.depart = depart
 	if ecran:
 		# les morceaux de carte un par un, une image entre chacun : le chargement avance pour de vrai
@@ -202,13 +220,16 @@ func _construire_monde(g: int, personne: Dictionary = {}, ecran: Node = null) ->
 		await ecran.avancer(0.9)
 	monde.suivre(depart, true)
 	# pas de départ dans un arbre ou un rocher
-	var p := _poser_grotte_du_depart(depart)
+	var p: Vector2 = await _poser_grotte_du_depart(depart)
 	for k in 40:
 		if monde.libre(p, 16.0):
 			break
 		p = depart + Vector2(cos(k * 2.4), sin(k * 2.4)) * (4.0 + k * 1.5)
+	if Souffle.trop():
+		await Souffle.pause()
 	_poser_premiere_rencontre(p)
-	_poser_autour_du_depart(p)
+	await _poser_autour_du_depart(p)
+	Souffle.finir()
 	return p
 
 
@@ -223,6 +244,8 @@ func _lancer(p: Vector2) -> void:
 	Etat.dire("Graine %d. Un humain seul, à l'aube." % Etat.graine)
 
 
+const ESSAIS_GROTTE := 160 ## places essayées en spirale jusqu'à « distance_max_px »
+const ESSAIS_GROTTE_LOIN := 400 ## et au-delà, si aucune ne convient
 const LOIN_DE_L_EAU := 1000 ## une place de grotte sans eau proche passe après toutes les autres
 
 ## La grotte d'où sort le personnage au début d'une partie (data/carte/generation.json, « depart » « grotte ») ;
@@ -236,17 +259,23 @@ func _poser_grotte_du_depart(depart: Vector2) -> Vector2:
 	var mieux := Vector2(NAN, NAN)
 	var moins := 1 << 30
 	var r_eau: float = float(Donnees.carte["depart"].get("eau_a_moins_de_cases", 10)) * monde.case_u
-	for k in 400:
+	# ce qui peut gêner la grotte, trié une fois : la carte entière n'est pas relue à chaque essai
+	var loin := float(g["distance_max_px"]) * sqrt(ESSAIS_GROTTE_LOIN / float(ESSAIS_GROTTE))
+	var zone := _emprise_grotte(depart, g).grow(loin)
+	var proches: Array = monde._tous().filter(func(o): return is_instance_valid(o) and _gene_grotte(o, zone))
+	for k in ESSAIS_GROTTE_LOIN:
 		# rien autour d'un départ serré entre les eaux : on cherche un peu plus loin
-		if k >= 160 and not is_nan(mieux.x):
+		if k >= ESSAIS_GROTTE and not is_nan(mieux.x):
 			break
+		if Souffle.trop():
+			await Souffle.pause()
 		# en spirale autour du départ : la première place nette, sinon la moins encombrée
-		var r := float(g["distance_max_px"]) * sqrt(k / 160.0)
+		var r := float(g["distance_max_px"]) * sqrt(k / float(ESSAIS_GROTTE))
 		var q := (depart + Vector2(cos(k * 2.4), sin(k * 2.4)) * r).round()
 		if not _sol_ferme(_emprise_grotte(q, g).grow(8.0)) or not monde.libre(q + sortie, 16.0) \
 				or not _rejoignable(depart, q + sortie):
 			continue
-		var gene := _sous_la_grotte(q, g).size()
+		var gene := _sous_la_grotte(q, g, proches).size()
 		# la soif vient vite : l'eau reste aussi proche de la grotte que du point de départ, si
 		# c'est possible
 		if monde.eau_proche(q + sortie, r_eau).is_empty():
@@ -258,7 +287,7 @@ func _poser_grotte_du_depart(depart: Vector2) -> Vector2:
 			break
 	if is_nan(mieux.x):
 		return depart
-	for o in _sous_la_grotte(mieux, g):
+	for o in _sous_la_grotte(mieux, g, proches):
 		monde.retirer_objet(o)
 	_grotte_depart = monde.placer_objet(str(g["objet"]), mieux)
 	return mieux + sortie
@@ -279,12 +308,22 @@ func _sol_ferme(z: Rect2) -> bool:
 
 
 ## Ce qui pousse sous la grotte ou sur le pas de sa porte, et ce qui la cacherait.
-func _sous_la_grotte(q: Vector2, g: Dictionary) -> Array:
+func _sous_la_grotte(q: Vector2, g: Dictionary, parmi: Array) -> Array:
 	var z := _emprise_grotte(q, g)
-	return monde._tous().filter(func(o):
+	return parmi.filter(func(o):
 		if not is_instance_valid(o) or o.is_queued_for_deletion():
 			return false
 		return z.has_point(o.position) or _devant(o, z))
+
+
+## Peut se trouver sous une grotte posée dans la zone z, ou devant elle.
+func _gene_grotte(o: Node, z: Rect2) -> bool:
+	if z.has_point(o.position):
+		return true
+	if not "def" in o or not o.def.has("sprite"):
+		return false
+	var t := Vector2(float(o.def["sprite"]["cadre"][0]), float(o.def["sprite"]["cadre"][1]))
+	return Rect2(o.position - Vector2(t.x / 2.0, t.y), t).intersects(z)
 
 
 ## Un arbre planté plus bas, dont le feuillage cacherait l'entrée.
@@ -341,6 +380,8 @@ func _poser_autour_du_depart(depart: Vector2) -> void:
 		if not Donnees.objets.has(str(e.get("objet", ""))):
 			continue
 		for i in int(e.get("nombre", 1)):
+			if Souffle.trop():
+				await Souffle.pause()
 			_poser_pres_du_depart(depart, str(e["objet"]), e.get("distance_px", [40, 160]),
 				"autour:%d:%d" % [k, i], float(e.get("ecart_px", 12)))
 
@@ -536,7 +577,7 @@ func entrer_dans_grotte(o: Node) -> void:
 	var ob: Dictionary = Donnees.grottes.get("obscurite", {})
 	var clair := false
 	for s in ob.get("sources", []):
-		clair = clair or Etat.est_equipe(str(s["ressource"]))
+		clair = clair or Etat.est_en_main(str(s["ressource"]))
 	if not clair:
 		Etat.refuser(str(ob.get("message_sans_lumiere", "")))
 

@@ -411,7 +411,7 @@ func _outil_neuf() -> void:
 	e.equiper("percuteur")
 	p._terminer_recette({"id": "essai", "produit": {"biface": 1}})
 	verifier(e.en_main() == "biface", "le biface taillé est en main (%s)" % e.en_main())
-	verifier(e.emplacement_de("percuteur") == "ceinture", "le percuteur glisse à la ceinture")
+	verifier(e.est_equipe("percuteur"), "le percuteur reste dans la barre")
 	e.ajouter({"hache_polie": 1})
 	e.equiper("hache_polie")
 	p._terminer_recette({"id": "essai", "produit": {"biface": 1}})

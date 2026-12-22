@@ -343,6 +343,11 @@ func biome_def(id: String) -> Dictionary:
 ## Génère un morceau de carte (cx, cy) : terrains des sommets (avec une marge d'un sommet), biomes,
 ## berges, et la liste des objets à poser. Le résultat ne dépend que de la graine et de (cx, cy).
 func morceau(cx: int, cy: int) -> Dictionary:
+	return Souffle.d_une_traite(morceau_etale.bind(cx, cy))
+
+
+## Le même, dont le calcul peut se partager entre plusieurs images (scripts/souffle.gd).
+func morceau_etale(cx: int, cy: int) -> Dictionary:
 	var n := n_morceau
 	if cy * n >= _j_sous_terre:
 		return _morceau_sous_terre(cx, cy)
@@ -356,6 +361,8 @@ func morceau(cx: int, cy: int) -> Dictionary:
 	var biomes: Array = []
 	biomes.resize(cote * cote)
 	for dj in cote:
+		if Souffle.trop():
+			await Souffle.pause()
 		for di in cote:
 			var s := sommet_brut(i0 + di, j0 + dj)
 			var k := dj * cote + di
@@ -387,7 +394,7 @@ func morceau(cx: int, cy: int) -> Dictionary:
 				if mer and biomes[k] != "montagne":
 					biomes[k] = conf["cote"]["id"]
 	return {"cx": cx, "cy": cy, "i0": i0, "j0": j0, "cote": cote, "terrains": ter, "eau": eau,
-		"rive": rive, "biomes": biomes, "objets": _peupler(cx, cy, i0, j0, cote, ter, eau, rive, biomes)}
+		"rive": rive, "biomes": biomes, "objets": await _peupler(cx, cy, i0, j0, cote, ter, eau, rive, biomes)}
 
 
 # ------------------------------------------------------------------ peuplement
@@ -548,6 +555,8 @@ func _peupler(cx: int, cy: int, i0: int, j0: int, cote: int, ter: PackedByteArra
 	var predateur_permis := not conf_pr.is_empty() and morceau_elu(conf_pr, cx, cy)
 	for zj in range(0, n, z):
 		for zi in range(0, n, z):
+			if Souffle.trop():
+				await Souffle.pause()
 			# biome de la zone : celui de son sommet central
 			var kc := (1 + zj + z / 2) * cote + (1 + zi + z / 2)
 			var biome_zone: String = biomes[kc]
@@ -624,10 +633,20 @@ func _peupler(cx: int, cy: int, i0: int, j0: int, cote: int, ter: PackedByteArra
 						res.append({"id": id, "pos": pos, "cle": "%d:%d:%d" % [cx, cy, res.size()]})
 						break
 	_betes_posees.clear()
-	_ordonner_plans(cx, cy, i0, j0, cote, eau, biomes, res)
+	await _ordonner_plans(cx, cy, i0, j0, cote, eau, biomes, res)
 	_feuilles_au_pied(cx, cy, i0, j0, cote, eau, res)
 	for g in conf.get("rencontres", {}).get("groupes", []):
+		if Souffle.trop():
+			await Souffle.pause()
+		if Souffle.actif:       # la recherche du territoire, longue la première fois, se partage aussi
+			var t := Vector2i(floori(float(cx) / maxi(1, int(g.get("territoire_morceaux", 8)))), floori(float(cy) / maxi(1, int(g.get("territoire_morceaux", 8)))))
+			if g.has("sur_riviere"):
+				await _chercher_morceau_de_riviere(g, t.x, t.y)
+			elif g.get("chercher_biome", false):
+				await _chercher_morceau_de_biome(g, t.x, t.y)
 		_placer_rencontre(g, cx, cy, i0, j0, cote, eau, biomes, res)
+	if Souffle.trop():
+		await Souffle.pause()
 	_peupler_eaux(cx, cy, i0, j0, cote, eau, biomes, rng, res)
 	# éclats de lumière sur l'eau
 	var pe := int(conf.get("reflets", {}).get("par_cases", 10))
@@ -721,6 +740,8 @@ func _ordonner_plans(cx: int, cy: int, i0: int, j0: int, cote: int, eau: PackedB
 	# boîtes calculées une fois : les essais ne font que les décaler
 	var bases: Array[Rect2] = []            # au sol : troncs, puis pierres déjà rangées
 	for o in par_plan[TRONC]:
+		if Souffle.trop():
+			await Souffle.pause()
 		var b0 := base_au_sol(o["id"], Vector2.ZERO)
 		o["pos"] = _glisser(o, portee * 0.5, zone, i0, j0, cote, eau, biomes, func(p: Vector2) -> bool:
 			var b := Rect2(b0.position + p, b0.size)
@@ -737,6 +758,8 @@ func _ordonner_plans(cx: int, cy: int, i0: int, j0: int, cote: int, eau: PackedB
 	var retires_ici: Array = []
 	var rangees: Array[Rect2] = []          # boîtes des pierres rangées
 	for o in par_plan[PIERRE]:
+		if Souffle.trop():
+			await Souffle.pause()
 		var v0 := boite(o["id"], Vector2.ZERO)
 		var b0 := base_au_sol(o["id"], Vector2.ZERO)
 		var aire := v0.get_area()
@@ -765,6 +788,8 @@ func _ordonner_plans(cx: int, cy: int, i0: int, j0: int, cote: int, eau: PackedB
 		else:
 			retires_ici.append(o)
 	for o in par_plan[AU_SOL]:
+		if Souffle.trop():
+			await Souffle.pause()
 		var v0 := boite(o["id"], Vector2.ZERO)
 		var champ := Rect2(v0.position + o["pos"], v0.size).grow(portee * 0.6)
 		# sous la ramure, oui ; ni dans le tronc, ni derrière un buisson ou une pierre
@@ -979,6 +1004,11 @@ var _biomes_elus: Dictionary = {}      # [groupe, territoire] -> morceau élu (o
 ## une bonne part de la terre est d'un biome permis. NUL si le territoire n'en a pas (ou si « chance »
 ## l'écarte). Gardé : on ne sonde qu'une fois par territoire.
 func _morceau_de_biome(g: Dictionary, tx: int, ty: int) -> Vector2i:
+	return Souffle.d_une_traite(_chercher_morceau_de_biome.bind(g, tx, ty))
+
+
+## La même recherche, partagée entre les images (scripts/souffle.gd) ; le résultat est gardé.
+func _chercher_morceau_de_biome(g: Dictionary, tx: int, ty: int) -> Vector2i:
 	var cle := [g["id"], tx, ty]
 	if _biomes_elus.has(cle):
 		return _biomes_elus[cle]
@@ -1007,6 +1037,8 @@ func _morceau_de_biome(g: Dictionary, tx: int, ty: int) -> Vector2i:
 			# sondage grossier : au moins un tiers de la terre du morceau dans un biome permis
 			var bons := 0
 			var total := 0
+			if Souffle.trop():
+				await Souffle.pause()
 			for dj in range(3, n - 10, 4):
 				for di in range(3, n - 3, 4):
 					var sb := sommet_brut(cx * n + di, cy * n + dj)
@@ -1100,6 +1132,11 @@ func _berge_de_torrent(i: int, j: int, g: Dictionary) -> bool:
 ## ordre tiré de la graine, assez loin du départ et traversé par un torrent de montagne. NUL si le
 ## territoire n'en a aucun. Le résultat est gardé : on ne sonde qu'une fois par territoire.
 func _morceau_de_riviere(g: Dictionary, tx: int, ty: int) -> Vector2i:
+	return Souffle.d_une_traite(_chercher_morceau_de_riviere.bind(g, tx, ty))
+
+
+## La même recherche, partagée entre les images (scripts/souffle.gd) ; le résultat est gardé.
+func _chercher_morceau_de_riviere(g: Dictionary, tx: int, ty: int) -> Vector2i:
 	var cle := [g["id"], tx, ty]
 	if _rivieres_elues.has(cle):
 		return _rivieres_elues[cle]
@@ -1126,6 +1163,8 @@ func _morceau_de_riviere(g: Dictionary, tx: int, ty: int) -> Vector2i:
 			continue
 		# sondage grossier (une case sur deux) : une rivière dans la bonne tranche d'altitude
 		var trouve := false
+		if Souffle.trop():
+			await Souffle.pause()
 		for dj in range(3, n - 10, 2):
 			for di in range(3, n - 3, 2):
 				var i := cx * n + di
