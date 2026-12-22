@@ -1,17 +1,15 @@
 #!/usr/bin/env python3
-"""Décor de l'atelier : une vraie peau de bête tendue (pattes, cou, queue, piquets et lanières),
-posée sur un sol de litière de feuilles et de petits cailloux, et les petites bêtes qui s'y
-promènent (fourmi, scarabée, cloporte), dessinées vues de dessus dans 8 directions, 2 images de
-marche chacune.
+"""Décor de l'atelier : la litière de feuilles répétable (elle sert de fond à l'arbre des savoirs) et les
+petites bêtes qui se promènent sur le sol et la peau (fourmi, scarabée, cloporte), dessinées vues de dessus
+dans 8 directions, 2 images de marche chacune. Le sol d'herbe et la peau : outils/atelier_prairie.py.
+Le nombre de bêtes et leurs réglages se changent dans data/ambiance/prehistoire.json, « atelier ».
 
 Tout est peint dans la palette de l'âge (data/palettes/prehistoire.json), en pixels fins (2 par
 unité d'interface). Les tirages sont fixés par une graine : l'image produite est toujours la même.
 
 Usage : python3 outils/atelier_decor.py   (depuis la racine du projet)
-Écrit assets/ui/atelier_terre.png (litière répétable), assets/ui/atelier_peau_bete.png,
-assets/ui/atelier/bestiole_*.png, et le bloc « atelier » de data/ambiance/prehistoire.json.
+Écrit assets/ui/atelier_terre.png et assets/ui/atelier/bestiole_*.png.
 """
-import json
 import math
 import os
 import sys
@@ -26,9 +24,6 @@ RACINE = A.RACINE
 rgb = A.rgb
 
 SOL = 256                     # motif de litière répétable (pixels fins)
-PEAU_W, PEAU_H = 720, 432     # peau de bête en pixels fins (360 x 216 unités d'interface : la place libre en 960x540)
-# rectangle (pixels fins) du dos de la peau où l'on pose les pièces : le cœur, loin des pattes
-ZONE = (120, 84, 480, 264)      # x, y, largeur, hauteur : centres possibles des pièces
 COTE_BETE = 24                # case d'une image de bestiole (pixels fins)
 
 
@@ -117,115 +112,6 @@ def sol():
     return t
 
 
-# ------------------------------------------------------------------ peau de bête tendue
-def peau_bete():
-    """Peau d'animal tendue côté chair, vue de dessus : un dos ovale, quatre pattes étirées vers les
-    coins, le cou à gauche, la queue à droite ; un liseré de fourrure dépasse tout autour ; chaque
-    extrémité est percée et lacée à un piquet planté dans la litière."""
-    W, H = PEAU_W, PEAU_H
-    S = W / 1640.0                         # géométrie décrite pour 1640 de large, ramenée à W
-    t = A.Toile(W, H, 1)
-    y, x = np.mgrid[0:H, 0:W].astype(float)
-    cx, cy = W / 2, H / 2 + 2
-    ang = np.arctan2(y - cy, x - cx)
-    # dos : super-ellipse au bord ondulé (bruit angulaire doux)
-    a, b = 600.0 * S, 345.0 * S
-    ond = np.zeros_like(ang)
-    rng = np.random.RandomState(11)
-    for k in (3, 5, 7, 11, 17):
-        ond += rng.uniform(.006, .016) * np.sin(k * ang + rng.uniform(0, 6.28))
-    r = (np.abs((x - cx) / a) ** 2.6 + np.abs((y - cy) / b) ** 2.6) ** (1 / 2.6)
-    m = r < 1 + ond
-    # pattes, cou et queue : des lobes effilés qui partent du dos vers les piquets
-    bouts = []
-
-    def lobe(p0, p1, l0, l1, courbe):
-        nonlocal m
-        p0 = (cx + p0[0] * S, cy + p0[1] * S)
-        p1 = (cx + p1[0] * S, cy + p1[1] * S)
-        l0, l1, courbe = l0 * S, l1 * S, courbe * S
-        pts_g, pts_d = [], []
-        dx, dy = p1[0] - p0[0], p1[1] - p0[1]
-        L = math.hypot(dx, dy)
-        nx, ny = -dy / L, dx / L
-        for i in range(17):
-            u = i / 16
-            w = l0 + (l1 - l0) * u ** .8
-            bx = p0[0] + dx * u + nx * courbe * math.sin(u * math.pi)
-            by = p0[1] + dy * u + ny * courbe * math.sin(u * math.pi)
-            pts_g.append((bx + nx * w, by + ny * w))
-            pts_d.append((bx - nx * w, by - ny * w))
-        im = Image.new("L", (W, H), 0)
-        ImageDraw.Draw(im).polygon(pts_g + pts_d[::-1], fill=255)
-        ImageDraw.Draw(im).ellipse([p1[0] - l1 * 1.3, p1[1] - l1 * 1.3, p1[0] + l1 * 1.3, p1[1] + l1 * 1.3], fill=255)
-        m |= np.array(im) > 0
-        bouts.append(p1)
-    for sx in (-1, 1):
-        for sy in (-1, 1):
-            lobe((sx * 400, sy * 210), (sx * 700, sy * 410), 110, 34, sx * sy * 30)
-    lobe((-500, -10), (-765, -16), 150, 52, 10)       # cou
-    lobe((540, 6), (775, 34), 40, 12, -22)            # queue
-    # ombre portée sur la litière
-    t.a[(A.decale(m, 3, 4) | A.decale(m, 2, 2)) & ~m] = rgb("brun_1")
-    # face chair : ton de fond, ligne du dos, tension vers les piquets, taches, raclures
-    d = A.erosions(m, 20).astype(float)
-    taches = A._bruit_doux(H, W, 21, 40) * .7 + A._bruit_doux(H, W, 22, 11) * .3
-    niv = 2.2 + (taches - .5) * 1.3
-    niv -= np.exp(-((y - cy) / 12.0) ** 2) * np.clip(1 - np.abs(x - cx) / (560 * S), 0, 1) * .8
-    niv -= np.clip((7 - d) / 7, 0, 1) * 1.3                          # bord qui s'enroule, plus sombre
-    for (bx, by) in bouts:                                           # plis de tension en éventail
-        vx, vy = bx - cx, by - cy
-        L = math.hypot(vx, vy)
-        u = ((x - cx) * vx + (y - cy) * vy) / L
-        v = (-(x - cx) * vy + (y - cy) * vx) / L
-        pres = np.clip(u / L, 0, 1) ** 2
-        niv += pres * 1.1 * np.cos(v / 5.0) * np.exp(-np.abs(v) / 32.0)
-    hs = A.hache(H, W, 23)
-    niv += np.where(hs < .03, -1, 0) + np.where(hs > .985, 1, 0)
-    niv += np.tile(A.BAYER, (H // 4 + 1, W // 4 + 1))[:H, :W] * .6
-    niv = np.clip(np.round(niv), 0, 4).astype(int)
-    for i, nom in enumerate(["peau_1", "peau_2", "peau_3", "peau_4", "peau_5"]):
-        t.peindre(m & (niv == i), nom)
-    # raclures du grattoir : petits traits clairs parallèles
-    for _ in range(60):
-        px, py = rng.uniform(cx - a * .8, cx + a * .8), rng.uniform(cy - b * .75, cy + b * .75)
-        if not m[int(py), int(px)]:
-            continue
-        aa = rng.uniform(-.4, .4)
-        for k in range(rng.randint(2, 4)):
-            q = A.trait(t, [(px + k * 2 * math.sin(aa), py - k * 2 * math.cos(aa)),
-                            (px + k * 2 * math.sin(aa) + 7 * math.cos(aa), py - k * 2 * math.cos(aa) + 7 * math.sin(aa))], 1) & m
-            t.peindre(q & (A.hache(H, W, k + int(px)) < .75), "peau_5")
-    # liseré de fourrure : poils qui dépassent du bord
-    autour = m.copy()
-    for k in range(1, 4):
-        autour |= A.decale(m, k, 0) | A.decale(m, -k, 0) | A.decale(m, 0, k) | A.decale(m, 0, -k)
-    poil = (autour & ~m & (A._bruit_doux(H, W, 31, 2) > .4)) | (m & (d <= 2))
-    hp = A.hache(H, W, 32)
-    t.peindre(poil & (hp < .35), "roux_2")
-    t.peindre(poil & (hp >= .35), "roux_3")
-    t.peindre(poil & (hp > .7), "roux_4")
-    t.peindre(poil & (hp > .93), "roux_5")
-    t.peindre(poil & (hp < .08), "roux_1")
-    # trous de laçage, lanières et piquets
-    for (bx, by) in bouts:
-        vx, vy = bx - cx, by - cy
-        L = math.hypot(vx, vy)
-        ux, uy = vx / L, vy / L
-        tx, ty = bx + ux * 20, by + uy * 14
-        tx, ty = min(max(tx, 7), W - 7), min(max(ty, 12), H - 6)
-        t.peindre(A.ellipse(t, bx, by, 2.5, 2), "nuit_1")
-        lan = A.trait(t, [(bx, by), ((bx + tx) / 2, (by + ty) / 2 + 1), (tx, ty - 3)], 2)
-        t.a[A.decale(lan, 1, 2) & ~lan & ~t.plein] = rgb("brun_1")
-        A.modele(t, lan, ["roux_2", "sable_1", "sable_2", "sable_3"], int(bx), .05, taches=.2)
-        piq = A.trait(t, [(tx, ty - 8), (tx + 1, ty + 3)], 5)
-        t.a[(A.decale(piq, 2, 3) | A.decale(piq, 1, 1)) & ~piq & ~t.plein] = rgb("brun_1")
-        A.modele(t, piq, A.BOIS, int(tx), .1)
-        A.modele(t, A.ellipse(t, tx, ty - 8, 2.5, 1.7), A.AUBIER, int(ty), .05)
-    t.plein |= m | autour
-    return t
-
-
 # ------------------------------------------------------------------ petites bêtes
 def _forme(d, cote, angle, formes):
     """Dessine des formes décrites dans le repère de la bête (avant = -y) tournées de angle."""
@@ -300,39 +186,15 @@ def planche_bete(espece):
     return pl
 
 
-BESTIOLES = [
-    {"id": "fourmi", "nombre": 5, "vitesse": [16, 26]},
-    {"id": "scarabee", "nombre": 1, "vitesse": [7, 11]},
-    {"id": "cloporte", "nombre": 2, "vitesse": [6, 10]},
-]
-
-
 def main():
     sol().image().save(os.path.join(RACINE, "assets/ui/atelier_terre.png"))
-    peau_bete().image().save(os.path.join(RACINE, "assets/ui/atelier_peau_bete.png"))
     os.makedirs(os.path.join(RACINE, "assets/ui/atelier"), exist_ok=True)
-    bestioles = []
-    for b in BESTIOLES:
-        chemin = "ui/atelier/bestiole_%s.png" % b["id"]
-        planche_bete(b["id"]).save(os.path.join(RACINE, "assets", chemin))
-        bestioles.append(dict(b, planche=chemin))
+    for b in ("fourmi", "scarabee", "cloporte"):
+        planche_bete(b).save(os.path.join(RACINE, "assets/ui/atelier/bestiole_%s.png" % b))
     # icône (20x20 pixels fins) pour la note de mise à jour : une fourmi de biais
     icone = Image.new("RGBA", (20, 20), (0, 0, 0, 0))
     icone.alpha_composite(bete("fourmi", 0, math.pi / 4).crop((2, 2, 22, 22)))
     icone.save(os.path.join(RACINE, "assets/ui/atelier/icone_fourmi.png"))
-    fic = os.path.join(RACINE, "data/ambiance/prehistoire.json")
-    d = json.load(open(fic))
-    d["atelier"] = {
-        "note": "Décor de l'atelier pour cet âge (outils/atelier_decor.py). sol : motif répété sur tout l'écran ; peau : image posée au centre de la place libre ; zone : rectangle de la peau (pixels fins de l'image) où l'on pose les pièces. bestioles : planches de 8 directions x 2 images (case en pixels fins), vitesse en unités d'interface par seconde ; elles errent sur la litière, traversent parfois la peau et se cachent un moment sous une pièce posée.",
-        "sol": "ui/atelier_terre.png",
-        "peau": "ui/atelier_peau_bete.png",
-        "zone": list(ZONE),
-        "case_bestiole": COTE_BETE,
-        "cachette_s": [2.5, 7.0],
-        "traversee": 0.35,
-        "bestioles": bestioles,
-    }
-    open(fic, "w").write(json.dumps(d, ensure_ascii=False, indent=2) + "\n")
     print("décor de l'atelier écrit")
 
 

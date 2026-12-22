@@ -1,5 +1,5 @@
 {
-  "note": "Ce qu'on trouve à l'intérieur des grottes (data/carte/grottes.json dit où). « z » : rang d'affichage (-4 : à plat sur le sol) ; « passage » : interieur (entrer) ou dehors (sortir) ; « lumiere.selon_jour » : lumière du dehors, elle suit l'heure ; « support » : la paroi reçoit la trace de ce nom (recette « peindre_paroi ») et la garde ; « tient_lieu_de » : vaut un autre objet pour « pres_de » des recettes. Dessins : outils/assets_grotte.py.",
+  "note": "Ce qu'on trouve à l'intérieur des grottes (data/carte/grottes.json dit où). « z » : rang d'affichage (-4 : à plat sur le sol) ; « passage » : interieur (entrer) ou dehors (sortir) ; « lumiere.selon_jour » : lumière du dehors, elle suit l'heure ; « support » : la paroi reçoit la trace de ce nom (recette « peindre_paroi ») et la garde ; « tient_lieu_de » : vaut un autre objet pour « pres_de » des recettes. « clarte » : pas de dessin, seulement de la lumière qui entre par la roche ouverte et s'étale sur le sol (scripts/clarte.gd ; tailles en unités du monde, seuil : distance de l'objet au bord de la salle, demi_largeur : à la brèche puis au fond) ; « lumiere.couleur_nuit » et « lumiere.nuit » : sa teinte et sa force la nuit. Dessins : outils/assets_grotte.py.",
   "objets": [
     {
       "id": "sortie_grotte",
@@ -8,10 +8,10 @@
       "z": -4,
       "sans_ombre": true,
       "sprite": {
-        "feuille": "sprites/grotte/sortie_grotte_pl_1.png",
+        "feuille": "sprites/grotte/sortie.png",
         "cadre": [
-          56,
-          56
+          16,
+          16
         ],
         "animations": {
           "idle": {
@@ -24,13 +24,32 @@
       "action": "sortir",
       "libelle_action": "Sortir de la grotte",
       "duree_usage": 0.3,
-      "portee_action_px": 40,
+      "portee_action_px": 44,
       "passage": "dehors",
       "lumiere": {
         "rayon_px": 190,
         "couleur": "ciel_4",
-        "energie": 1.15,
-        "selon_jour": true
+        "energie": 1.0,
+        "selon_jour": true,
+        "couleur_nuit": "ciel_2",
+        "nuit": 0.6
+      },
+      "clarte": {
+        "largeur": 120,
+        "hauteur": 92,
+        "dessous": 14,
+        "seuil": 10,
+        "demi_largeur": [
+          20,
+          54
+        ],
+        "halo": [
+          40,
+          46
+        ],
+        "force": 0.42,
+        "eclat": 1.15,
+        "paliers": 14
       }
     },
     {

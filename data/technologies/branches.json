@@ -123,13 +123,15 @@
         "progression": "patine_2",
         "textures": {
           "ui/atelier_terre.png": "ui/antiquite/laine.png",
+          "ui/atelier_prairie.png": "ui/antiquite/laine.png",
           "ui/atelier_peau_bete.png": "ui/antiquite/atelier_lin.png",
           "ui/atelier_cadre.png": "ui/antiquite/cadre_bronze.png",
           "ui/sac_panneau.png": "ui/antiquite/sac_laine.png",
           "ui/sac_case.png": "ui/antiquite/case_bronze.png",
           "ui/sac_case_choisie.png": "ui/antiquite/case_bronze_choisie.png",
           "ui/sac_frise.png": "ui/antiquite/frise_spirale.png",
-          "ui/sac_cordon.png": "ui/antiquite/cordon_laine.png"
+          "ui/sac_cordon.png": "ui/antiquite/cordon_laine.png",
+          "ui/cadran_saisons.png": "ui/antiquite/cadran_saisons.png"
         }
       },
       "etapes": [
@@ -157,13 +159,15 @@
             "progression": "roux_4",
             "textures": {
               "ui/atelier_terre.png": "ui/fer/laine_garance.png",
+              "ui/atelier_prairie.png": "ui/fer/laine_garance.png",
               "ui/atelier_peau_bete.png": "ui/fer/atelier_lin_fer.png",
               "ui/atelier_cadre.png": "ui/fer/cadre_fer.png",
               "ui/sac_panneau.png": "ui/fer/sac_fer.png",
               "ui/sac_case.png": "ui/fer/case_fer.png",
               "ui/sac_case_choisie.png": "ui/fer/case_fer_choisie.png",
               "ui/sac_frise.png": "ui/fer/frise_fer.png",
-              "ui/sac_cordon.png": "ui/fer/cordon_fer.png"
+              "ui/sac_cordon.png": "ui/fer/cordon_fer.png",
+              "ui/cadran_saisons.png": "ui/fer/cadran_saisons.png"
             }
           }
         },
@@ -206,13 +210,15 @@
             "progression": "terre_3",
             "textures": {
               "ui/atelier_terre.png": "ui/classique/terre_cuite.png",
+              "ui/atelier_prairie.png": "ui/classique/terre_cuite.png",
               "ui/atelier_peau_bete.png": "ui/classique/atelier_lin_classique.png",
               "ui/atelier_cadre.png": "ui/classique/cadre_classique.png",
               "ui/sac_panneau.png": "ui/classique/sac_classique.png",
               "ui/sac_case.png": "ui/classique/case_classique.png",
               "ui/sac_case_choisie.png": "ui/classique/case_classique_choisie.png",
               "ui/sac_frise.png": "ui/classique/frise_classique.png",
-              "ui/sac_cordon.png": "ui/classique/cordon_classique.png"
+              "ui/sac_cordon.png": "ui/classique/cordon_classique.png",
+              "ui/cadran_saisons.png": "ui/classique/cadran_saisons.png"
             }
           }
         }
@@ -277,13 +283,15 @@
         "progression": "garance_2",
         "textures": {
           "ui/atelier_terre.png": "ui/medieval/chene.png",
+          "ui/atelier_prairie.png": "ui/medieval/chene.png",
           "ui/atelier_peau_bete.png": "ui/medieval/atelier_parchemin.png",
           "ui/atelier_cadre.png": "ui/medieval/cadre_ferrure.png",
           "ui/sac_panneau.png": "ui/medieval/sac_chene.png",
           "ui/sac_case.png": "ui/medieval/case_ferrure.png",
           "ui/sac_case_choisie.png": "ui/medieval/case_ferrure_choisie.png",
           "ui/sac_frise.png": "ui/medieval/frise_medieval.png",
-          "ui/sac_cordon.png": "ui/medieval/cordon_chene.png"
+          "ui/sac_cordon.png": "ui/medieval/cordon_chene.png",
+          "ui/cadran_saisons.png": "ui/medieval/cadran_saisons.png"
         }
       }
     },
