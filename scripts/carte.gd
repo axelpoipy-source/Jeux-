@@ -1013,6 +1013,9 @@ func objet_proche(p: Vector2, portee: float, besoins: Dictionary = {}) -> Node:
 			continue
 		var d: float = p.distance_to(o.position)
 		var lim: float = maxf(portee, o.portee()) + o.rayon_solide + 6.0
+		# l'entrée d'une grotte ne répond au bouton que devant sa bouche (au toucher, de partout)
+		if o.def.has("portee_bouton_px"):
+			lim = o.rayon_solide + float(o.def["portee_bouton_px"])
 		if d > lim:
 			continue
 		var n_: float = -d + (1000.0 if o.verifier()["ok"] else 0.0) + 100.0 * priorite_action(o, besoins)

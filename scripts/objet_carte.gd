@@ -1171,7 +1171,8 @@ func _lacher_proie() -> void:
 
 # ------------------------------------------------------------------ poissons
 ## Un poisson nage d'un point à l'autre de son eau (même nature d'eau : rivière, lac, mer), sans
-## jamais en sortir, et file plus vite quand quelqu'un s'approche de la berge.
+## jamais en sortir (le corps entier reste dans l'eau, pas seulement son centre), et file plus vite
+## quand quelqu'un s'approche de la berge.
 func _nager(delta: float) -> void:
 	var aq: Dictionary = def["aquatique"]
 	var v := float(aq.get("vitesse_px_s", 10))
@@ -1187,9 +1188,12 @@ func _nager(delta: float) -> void:
 		var eau: int = carte.eau_a(_origine)
 		for _k in 6:
 			var q := _origine + Vector2(_rng.randf_range(-48, 48), _rng.randf_range(-32, 32))
+			# un regard tous les 2 px : une pointe de terre étroite ne passe pas entre deux
+			var n := maxi(1, ceili(position.distance_to(q) / 2.0))
 			var ok := true
-			for i in range(1, 5):
-				if carte.eau_a(position.lerp(q, i / 4.0)) != eau:
+			for i in range(1, n + 1):
+				var r := position.lerp(q, float(i) / n)
+				if carte.eau_a(r) != eau or not dans_l_eau_entier(r):
 					ok = false
 					break
 			if ok:
@@ -1200,6 +1204,15 @@ func _nager(delta: float) -> void:
 	position += pas
 	if absf(pas.x) > 0.01:
 		sprite.flip_h = pas.x < 0.0
+
+
+## Vrai si le dessin entier de ce poisson, posé en p, tient dans l'eau : museau, queue, dos et ventre.
+func dans_l_eau_entier(p: Vector2) -> bool:
+	var t := FabriqueSprites.taille(def["sprite"])
+	for c in [Vector2(-0.5, -0.5), Vector2(0.5, -0.5), Vector2(0, -1), Vector2.ZERO]:
+		if carte.eau_a(p + c * t) == 0:
+			return false
+	return true
 
 
 # ------------------------------------------------------------------ outil requis
