@@ -5,7 +5,11 @@ extends SceneTree
 ##  - « Reste près du feu » seulement s'il y a un feu, un autre conseil sinon ;
 ##  - deux noms voisins de l'arbre des savoirs ne se touchent jamais, à aucun âge ;
 ##  - la carte du guide ne recouvre aucun bouton, même sur un écran étroit au doigt ;
-##  - la sauvegarde demandée par le joueur se confirme à l'écran.
+##  - la sauvegarde demandée par le joueur se confirme à l'écran ;
+##  - un arbre translucide laisse toucher l'eau et les objets qu'on voit à travers ;
+##  - le lit de feuilles se pose à découvert, et le premier apprend son savoir sans point ;
+##  - la réserve d'eau vide passe devant tout autre rappel du guide ;
+##  - toucher un objet hors d'atteinte montre le symbole « trop loin ».
 ## Usage : godot --headless --path . -s tests/test_critique.gd
 
 var echecs := 0
@@ -41,6 +45,10 @@ func _process(_d: float) -> bool:
 	_arbre()
 	_ecran()
 	_sauvegarde()
+	_voile()
+	_trop_loin()
+	_lit()
+	_soif()
 	print("RÉUSSI" if echecs == 0 else "ÉCHOUÉ : %d" % echecs)
 	quit(1 if echecs else 0)
 	return true
@@ -139,3 +147,137 @@ func _sauvegarde() -> void:
 	verifier(p.hud._confirmation == null, "sauvegarde automatique : rien à l'écran")
 	p.sauvegarder(true)
 	verifier(p.hud._confirmation != null and p.hud._confirmation.is_visible_in_tree(), "sauvegarde demandée : confirmée à l'écran")
+
+
+## Un arbre de la carte et un point peint de son dessin, assez haut au-dessus de son pied.
+func _arbre_et_point() -> Array:
+	for o in p.monde.autour(p.humain.position, 500.0):
+		if o.sprite == null or not o.visible or not o.est_interactif() or not o._peut_cacher() or o._largeur < 60.0:
+			continue
+		var r: Rect2 = o.rect_clic()
+		for i in 20:
+			var q: Vector2 = r.position + r.size * Vector2(0.5, 0.15 + i * 0.03)
+			if p.monde.objet_sous(q) == o and p.monde.eau_a(q) == 0 and _seul(o, q):
+				return [o, q]
+	return []
+
+
+## Rien d'autre que « sauf » à toucher autour de q.
+func _seul(sauf: Node, q: Vector2, marge := 16.0) -> bool:
+	return not p.monde.autour(q, 280.0).any(func(o): return o != sauf and o.visible and o.est_interactif() and o.rect_clic().grow(marge).has_point(q))
+
+
+func _voile() -> void:
+	var a := _arbre_et_point()
+	verifier(not a.is_empty(), "un arbre à examiner")
+	if a.is_empty():
+		return
+	var arbre: Node = a[0]
+	var q: Vector2 = a[1]
+	var silex: Node = p.monde.placer_objet(_un_silex(), q + Vector2(0, 4))
+	arbre.sprite.modulate.a = 0.25
+	verifier(p.monde.objet_sous(q) == silex, "à travers l'arbre translucide, on touche le silex")
+	verifier(p.monde.objet_sous(q + Vector2(0, 7)) == silex, "même en le frôlant")
+	p.monde.retirer_objet(silex)
+	silex.visible = false
+	verifier(p.monde.objet_sous(q) == arbre, "sans rien derrière, l'arbre translucide se touche encore")
+	# le même arbre déplacé devant l'eau
+	var e: Dictionary = p.monde.eau_proche(p.humain.position, 2000.0)
+	verifier(not e.is_empty(), "de l'eau dans les parages")
+	if not e.is_empty():
+		var avant: Vector2 = arbre.position
+		p.monde.suivre(e["pos"], true)
+		arbre = p.monde.placer_objet(str(arbre.def["id"]), e["pos"] + (avant - q))
+		verifier(p.monde.objet_sous(e["pos"]) == arbre, "arbre opaque devant l'eau : c'est lui qu'on touche")
+		arbre.sprite.modulate.a = 0.25
+		var o: Node = p.monde.objet_sous(e["pos"])
+		verifier(o != null and str(o.def.get("action", "")) == "boire" or o == p.monde._eau_salee, "arbre translucide devant l'eau : on touche l'eau")
+		p.monde.retirer_objet(arbre)
+		arbre.visible = false
+		p.monde.suivre(p.humain.position, true)
+
+
+func _un_silex() -> String:
+	var d := root.get_node("Donnees")
+	for id in d.objets:
+		if d.objets[id].get("action", "") == "ramasser" and d.objets[id].get("ressource", {}).has("silex"):
+			return id
+	return ""
+
+
+func _trop_loin() -> void:
+	var h: Node2D = p.humain
+	var o: Node = p.monde.placer_objet(_un_silex(), h.position + Vector2(140, 0))
+	p.hud._icone_du_point = null
+	for i in 64:
+		if _seul(o, o.position, 4.0):
+			break
+		o.position = h.position + Vector2.from_angle(i * 0.7) * 140.0
+	p.toucher_monde(o.position - Vector2(0, 2))
+	verifier(is_instance_valid(p.hud._icone_du_point) and h.cible_objet == null, "objet hors d'atteinte : le symbole « trop loin », sans marcher")
+	o.position = h.position + Vector2(40, 0)
+	var autres: Array = p.monde.autour(o.position, 280.0).filter(func(x): return x != o and x.visible)
+	for x in autres:
+		x.visible = false
+	p.hud._icone_du_point = null
+	p.toucher_monde(o.position - Vector2(0, 2))
+	verifier(p.hud._icone_du_point == null and h.cible_objet != null, "objet tout proche : on y va, sans symbole (%s)" % (o.position - h.position))
+	for x in autres:
+		x.visible = true
+	h.annuler()
+	p.monde.retirer_objet(o)
+	o.visible = false
+
+
+func _lit() -> void:
+	var t := root.get_node("Technologies")
+	var recette: Dictionary = {}
+	for r in root.get_node("Donnees").recettes:
+		if r["id"] == "etendre_lit_feuilles":
+			recette = r
+	var h: Node2D = p.humain
+	var depart: Vector2 = h.position
+	var caches := 0
+	var essais := 0
+	var taille: Vector2 = load("res://scripts/fabrique_sprites.gd").taille(root.get_node("Donnees").objets["lit_feuilles"]["sprite"])
+	for o in p.monde.autour(depart, 450.0):
+		if o.sprite == null or not o.visible or o._largeur < 60.0 or p.monde.eau_a(o.position) != 0:
+			continue
+		h.position = o.position - Vector2(10, 12)      # juste derrière l'arbre
+		var q: Vector2 = p._point_de_pose(recette)
+		if q == Vector2.INF:
+			continue
+		essais += 1
+		if p.monde.gene_a_la_pose(q, taille, p.monde.autour(q, 280.0)) > 5.0:      # plus du tiers
+			caches += 1
+	h.position = depart
+	verifier(essais >= 10 and caches * 10 <= essais, "lit posé derrière %d arbres : %d fois caché" % [essais, caches])
+	t.etats["lit_feuilles"]["etat"] = "eclairee"
+	var points: int = t.points
+	p._terminer_recette(recette)
+	verifier(t.etat("lit_feuilles") == "maitrisee" and t.points >= points, "le premier lit étendu apprend son savoir, sans dépenser de point")
+
+
+func _soif() -> void:
+	var e := root.get_node("Etat")
+	var g = p.hud.guide
+	var b: Dictionary = e.membre(p.humain.membre_id)["besoins"]
+	e.temps_jeu = 0.4 * float(e._tribu()["duree_jour_s"])
+	for id in b:
+		b[id] = 100.0
+	g._rappel = {}
+	e.guide["rappels"] = ["soif"]                  # déjà montré plus tôt dans la partie
+	b["sommeil"] = 20.0
+	g._avancer(true)
+	verifier(str(g.courant().get("id", "")) == "sommeil", "fatigué, l'eau pleine : « Dors »")
+	verifier(g.cible_actuelle().get("objet") != null and g.cible_actuelle()["objet"].def["id"] == "lit_feuilles", "la flèche mène au lit déjà posé")
+	b["eau"] = 0.0
+	g._avancer(true)
+	verifier(str(g.courant().get("id", "")) == "soif", "réserve d'eau vide : « Bois » passe devant « Dors »")
+	g._depuis_annonce = 500.0
+	g._avancer(true)
+	verifier(str(g.courant().get("id", "")) == "soif", "et y reste tant qu'on n'a pas bu")
+	b["eau"] = 95.0
+	g._avancer(true)
+	g._avancer(true)
+	verifier(str(g.courant().get("id", "")) == "sommeil", "après avoir bu, « Dors » revient")

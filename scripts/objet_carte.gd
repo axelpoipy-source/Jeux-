@@ -161,8 +161,13 @@ func rect_clic() -> Rect2:
 const PETIT := 28.0              # en dessous, tout le cadre se touche (confort du doigt)
 
 
-## Ce que vaut un toucher au point p : 0 rien, 1 tout près du dessin, 2 en plein dessus. Un grand
-## élément rendu translucide pour laisser voir derrière lui cède la place à ce qu'il cachait.
+## Élément rendu translucide (ou en train de le devenir) parce qu'il cache le personnage.
+func translucide() -> bool:
+	return sprite != null and sprite.modulate.a < 0.95 and _peut_cacher() and not def.has("aquatique")
+
+
+## Ce que vaut un toucher au point p : 0 rien, 1 tout près du dessin, 2 en plein dessus. Un élément
+## translucide se touche encore, mais après tout ce qu'on voit à travers lui (Carte.objet_sous).
 func toucher_en(p: Vector2) -> int:
 	if not rect_clic().has_point(p):
 		return 0
@@ -170,7 +175,7 @@ func toucher_en(p: Vector2) -> int:
 		return 2
 	var t := FabriqueSprites.taille(def["sprite"])
 	if FabriqueSprites.peint(sprite, p):
-		return 2 if sprite.modulate.a > 0.6 or def.has("aquatique") else 1
+		return 2
 	if maxf(t.x, t.y) <= PETIT:
 		return 1
 	return 1 if FabriqueSprites.peint(sprite, p, 3.0) else 0

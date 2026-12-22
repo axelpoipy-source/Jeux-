@@ -15,6 +15,7 @@
       "eclairee_par": [
         "fatigue_ressentie"
       ],
+      "appris_par": "lit_feuilles_etendu",
       "message_eclairement": "Les paupières tombent. Un tas de feuilles bien épais, à l'écart de l'humidité, ferait une couche douce...",
       "prerequis": [],
       "apprentissage": {

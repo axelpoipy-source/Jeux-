@@ -2,6 +2,16 @@
   "note": "Notes de mises à jour montrées dans le petit onglet discret (rouleau de peau). La plus récente EN PREMIER. Une entrée par publication : id unique (date + lettre), date lisible, notes courtes pour un joueur (une phrase, sans jargon), chacune avec une icône (chemin sous assets/, 20x20 px fins conseillé). Marche à suivre : CLAUDE.md, section « Notes de mises à jour ».",
   "mises_a_jour": [
     {
+      "id": "2026-12-22f",
+      "date": "22 décembre, nuit",
+      "notes": [
+        {"icone": "ui/trop_loin.png", "texte": "Tu touches un objet trop loin ? Des pas et une flèche te disent de t'approcher."},
+        {"icone": "ui/ressources/silex.png", "texte": "À travers un arbre transparent, tu touches bien l'eau ou le silex que tu vises."},
+        {"icone": "ui/ressources/feuilles.png", "texte": "Ton lit de feuilles se pose à découvert, et en faire un suffit pour apprendre ce savoir."},
+        {"icone": "ui/besoin_eau.png", "texte": "Quand ta réserve d'eau est presque vide, le guide te dit de boire avant tout le reste."}
+      ]
+    },
+    {
       "id": "2026-12-22e",
       "date": "22 décembre, soir",
       "notes": [

@@ -387,20 +387,31 @@ func _avancer(en_jeu: bool) -> void:
 		_remplir()
 
 
+## Les rappels sont rangés du plus vital au moins vital : un plus vital interrompt celui en cours
+## (critique du 22/12 : la réserve d'eau vide, le guide disait encore « Dors »).
 func _suivre_rappels() -> void:
 	if not _rappel.is_empty():
-		if remplie(_rappel.get("fin", {})) or _depuis_annonce >= float(_rappel.get("duree_max_s", 60)):
+		if remplie(_rappel.get("fin", {})) or (_depuis_annonce >= float(_rappel.get("duree_max_s", 60)) and not _urgent(_rappel)):
 			_rappel = {}
-		return
+			return
 	var vus: Array = Etat.guide.get("rappels", [])
 	for r in rappels():
-		if str(r["id"]) in vus:
+		if not _rappel.is_empty() and str(r["id"]) == str(_rappel["id"]):
+			return      # rien de plus vital que le rappel en cours
+		if not _urgent(r) and (str(r["id"]) in vus or not remplie(r.get("quand", {}))):
 			continue
-		if remplie(r.get("quand", {})):
+		if not _rappel.is_empty():
+			vus.erase(str(_rappel["id"]))      # interrompu : il pourra revenir
+		if not str(r["id"]) in vus:
 			vus.append(str(r["id"]))
-			Etat.guide["rappels"] = vus
-			_rappel = r
-			return
+		Etat.guide["rappels"] = vus
+		_rappel = r
+		return
+
+
+## Un besoin presque vide (« urgent ») rouvre son rappel, même déjà montré, et l'y maintient.
+func _urgent(r: Dictionary) -> bool:
+	return r.has("urgent") and remplie(r["urgent"])
 
 
 ## Ce que la carte montre : le rappel en cours, sinon l'étape.
@@ -454,7 +465,12 @@ func cible_actuelle() -> Dictionary:
 		return {} if o == null else {"objet": o}
 	if c.has("recette"):
 		var r := _recette(str(c["recette"]))
-		return {} if r.is_empty() else _cible_recette(r, 0)
+		if r.is_empty():
+			return {}
+		# déjà fait et posé tout près (le lit) : la flèche y mène, au lieu d'en refaire un
+		var pose := str(r.get("place_objet", ""))
+		var deja := _objet_proche(func(o): return str(o.def.get("id", "")) == pose) if pose != "" else null
+		return {"objet": deja} if deja != null else _cible_recette(r, 0)
 	return _cible_condition(e.get("condition", {}))
 
 

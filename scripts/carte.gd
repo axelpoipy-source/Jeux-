@@ -1061,6 +1061,26 @@ func priorite_action(o: Node, besoins: Dictionary) -> float:
 	return base
 
 
+## Ce qui gênerait un objet de cette taille posé en q : nombre de points de son dessin cachés par un
+## élément placé devant lui, plus ceux où il en recouvrirait un autre. 0 : place dégagée.
+## voisins : autour(q, 280), à passer quand on essaie plusieurs places de suite.
+func gene_a_la_pose(q: Vector2, taille: Vector2, voisins: Array) -> float:
+	var gene := 0.0
+	for o in voisins:
+		if not o.visible or o.sprite == null or not o.sprite.visible or o.def.has("comportement"):
+			continue
+		if o.def.get("plan", "") != "sol" and absf(o.position.x - q.x) < taille.x / 2.0 + o.rayon_solide \
+				and absf(o.position.y - q.y) < maxf(6.0, o.rayon_solide):
+			gene += 8.0
+		if o.position.y <= q.y or o.def.get("plan", "") == "sol" or not o.rect_clic().intersects(Rect2(q - Vector2(taille.x / 2.0, taille.y), taille)):
+			continue
+		for i in 5:
+			for j in 3:
+				if FabriqueSprites.peint(o.sprite, q + Vector2((i - 2) * taille.x / 5.0, -(j + 0.5) * taille.y / 3.0)):
+					gene += 1.0
+	return gene
+
+
 ## Point d'eau le plus proche de p dans un rayon r : {"pos", "type"} ou {} s'il n'y en a pas.
 func eau_proche(p: Vector2, r: float) -> Dictionary:
 	if r > 64.0:
@@ -1123,8 +1143,14 @@ func _eau_au_loin(p: Vector2, r: float) -> Dictionary:
 	return {}
 
 
-## L'objet touché au point p (le plus en avant), ou l'eau si l'on touche l'eau.
+const MARGE_A_TRAVERS := 5.0     # unités : ce qu'on vise à travers un feuillage se touche un peu plus large
+
+## L'objet touché au point p (le plus en avant), ou l'eau si l'on touche l'eau. Un arbre translucide
+## laisse passer le toucher : il n'est pris que s'il n'y a ni objet ni eau à cet endroit (critique
+## du 22/12 : en visant l'eau ou un silex, on touchait un chêne presque invisible).
 func objet_sous(p: Vector2) -> Node:
+	var voile: Node = null           # élément translucide sous le doigt
+	var derriere: Node = null        # objet frôlé, qui ne compte que derrière un voile
 	var meilleur: Node = null
 	var note := 0
 	# le nom au survol de la souris (PC) passe ici dix fois par seconde : seulement ce qui est assez
@@ -1134,11 +1160,20 @@ func objet_sous(p: Vector2) -> Node:
 			continue
 		# au dessin près : le cadre d'un arbre déborde largement sur l'herbe et sur ce qui l'entoure
 		var v: int = o.toucher_en(p)
+		if o.translucide():
+			if v > 0 and (voile == null or o.position.y > voile.position.y):
+				voile = o
+			continue
+		if v == 0 and o.rect_clic().grow(MARGE_A_TRAVERS).has_point(p) and not o._peut_cacher() \
+				and (derriere == null or o.position.distance_to(p) < derriere.position.distance_to(p)):
+			derriere = o
 		if v > note or (v > 0 and v == note and o.position.y > meilleur.position.y):
 			meilleur = o
 			note = v
 	if meilleur:
 		return meilleur
+	if voile and derriere:
+		return derriere
 	var e := eau_a(p)
 	if e != 0 and heros:
 		# on boit au bord : le point d'eau est la première eau entre le personnage et le doigt
@@ -1151,7 +1186,7 @@ func objet_sous(p: Vector2) -> Node:
 		var o: Node2D = _eau_salee if eau_a(q) == 2 else _eau_douce
 		o.position = q
 		return o
-	return null
+	return voile
 
 
 func objet_id_proche(id: String, p: Vector2, r: float) -> Node:
