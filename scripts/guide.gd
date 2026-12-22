@@ -276,7 +276,7 @@ func _feu_a_moins_de(r: float) -> bool:
 	if partie == null or partie.humain == null or partie.monde == null or not ("places" in partie.monde):
 		return false
 	for o in partie.monde.places:
-		if is_instance_valid(o) and o.def.has("flammes") and o.position.distance_to(partie.humain.position) <= r:
+		if is_instance_valid(o) and o.def.has("flammes") and not o.eteint and o.position.distance_to(partie.humain.position) <= r:
 			return true
 	return false
 

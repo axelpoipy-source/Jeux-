@@ -22,6 +22,7 @@ Usage : python3 outils/outils_en_main.py   (puis tests/test_outils_en_main.gd)
 import json, math, os
 import numpy as np
 from PIL import Image
+from dessins_objets import reduire
 
 RACINE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA = os.path.join(RACINE, "data", "outils_en_main.json")
@@ -318,6 +319,8 @@ def main():
         if rid in reg.get("sans_main", []):
             continue
         icone = Image.open(os.path.join(ASSETS, r["icone"])).convert("RGBA")
+        if rid in reg.get("tient_dans_px", {}):
+            icone = reduire(icone, int(reg["tient_dans_px"][rid]))
         prise, ang = axe_icone(np.array(icone), rid in reg.get("prise_centre", []), rid in reg.get("tete_inversee", []))
         a = np.array(icone)[..., 3] > 0
         ys, xs = np.nonzero(a)

@@ -10,11 +10,11 @@
       "description": "Mûres de la ronce, juteuses à la fin de l'été.",
       "icone": "ui/ressources/mure.png",
       "au_sol": [
-        "props/atelier/icone/mure_0.png",
-        "props/atelier/icone/mure_1.png",
-        "props/atelier/icone/mure_2.png"
+        "props/atelier/mure_0.png",
+        "props/atelier/mure_1.png"
       ],
-      "au_sol_petit": "props/atelier/icone/petit/mure.png"
+      "dessin": "ui/objets/mure.png",
+      "dessin_sac": "ui/objets/sac/mure.png"
     },
     "framboise": {
       "nom": "framboises",
@@ -26,11 +26,11 @@
       "description": "Framboises des lisières, fragiles : à manger vite.",
       "icone": "ui/ressources/framboise.png",
       "au_sol": [
-        "props/atelier/icone/framboise_0.png",
-        "props/atelier/icone/framboise_1.png",
-        "props/atelier/icone/framboise_2.png"
+        "props/atelier/framboise_0.png",
+        "props/atelier/framboise_1.png"
       ],
-      "au_sol_petit": "props/atelier/icone/petit/framboise.png"
+      "dessin": "ui/objets/framboise.png",
+      "dessin_sac": "ui/objets/sac/framboise.png"
     },
     "myrtille": {
       "nom": "myrtilles",
@@ -42,11 +42,11 @@
       "description": "Myrtilles des sous-bois et des landes.",
       "icone": "ui/ressources/myrtille.png",
       "au_sol": [
-        "props/atelier/icone/myrtille_0.png",
-        "props/atelier/icone/myrtille_1.png",
-        "props/atelier/icone/myrtille_2.png"
+        "props/atelier/myrtille_0.png",
+        "props/atelier/myrtille_1.png"
       ],
-      "au_sol_petit": "props/atelier/icone/petit/myrtille.png"
+      "dessin": "ui/objets/myrtille.png",
+      "dessin_sac": "ui/objets/sac/myrtille.png"
     },
     "baie_sureau": {
       "nom": "baies de sureau",
@@ -57,11 +57,11 @@
       "description": "À ne manger que bien noires, et sans excès : vertes, elles rendent malade.",
       "icone": "ui/ressources/baie_sureau.png",
       "au_sol": [
-        "props/atelier/icone/baie_sureau_0.png",
-        "props/atelier/icone/baie_sureau_1.png",
-        "props/atelier/icone/baie_sureau_2.png"
+        "props/atelier/baie_sureau_0.png",
+        "props/atelier/baie_sureau_1.png"
       ],
-      "au_sol_petit": "props/atelier/icone/petit/baie_sureau.png"
+      "dessin": "ui/objets/baie_sureau.png",
+      "dessin_sac": "ui/objets/sac/baie_sureau.png"
     },
     "groseille": {
       "nom": "groseilles",
@@ -73,11 +73,11 @@
       "description": "Groseilles acides, riches en vitamine C.",
       "icone": "ui/ressources/groseille.png",
       "au_sol": [
-        "props/atelier/icone/groseille_0.png",
-        "props/atelier/icone/groseille_1.png",
-        "props/atelier/icone/groseille_2.png"
+        "props/atelier/groseille_0.png",
+        "props/atelier/groseille_1.png"
       ],
-      "au_sol_petit": "props/atelier/icone/petit/groseille.png"
+      "dessin": "ui/objets/groseille.png",
+      "dessin_sac": "ui/objets/sac/groseille.png"
     },
     "cynorrhodon": {
       "nom": "cynorrhodons",
@@ -90,11 +90,11 @@
       "icone": "ui/ressources/cynorrhodon.png",
       "perissable": false,
       "au_sol": [
-        "props/atelier/icone/cynorrhodon_0.png",
-        "props/atelier/icone/cynorrhodon_1.png",
-        "props/atelier/icone/cynorrhodon_2.png"
+        "props/atelier/cynorrhodon_0.png",
+        "props/atelier/cynorrhodon_1.png"
       ],
-      "au_sol_petit": "props/atelier/icone/petit/cynorrhodon.png"
+      "dessin": "ui/objets/cynorrhodon.png",
+      "dessin_sac": "ui/objets/sac/cynorrhodon.png"
     },
     "baie_genievre": {
       "nom": "baies de genièvre",
@@ -107,11 +107,11 @@
       "icone": "ui/ressources/baie_genievre.png",
       "perissable": false,
       "au_sol": [
-        "props/atelier/icone/baie_genievre_0.png",
-        "props/atelier/icone/baie_genievre_1.png",
-        "props/atelier/icone/baie_genievre_2.png"
+        "props/atelier/baie_genievre_0.png",
+        "props/atelier/baie_genievre_1.png"
       ],
-      "au_sol_petit": "props/atelier/icone/petit/baie_genievre.png"
+      "dessin": "ui/objets/baie_genievre.png",
+      "dessin_sac": "ui/objets/sac/baie_genievre.png"
     },
     "arbouse": {
       "nom": "arbouses",
@@ -122,11 +122,11 @@
       "description": "Arbouses rouges et farineuses, mûres en plein automne.",
       "icone": "ui/ressources/arbouse.png",
       "au_sol": [
-        "props/atelier/icone/arbouse_0.png",
-        "props/atelier/icone/arbouse_1.png",
-        "props/atelier/icone/arbouse_2.png"
+        "props/atelier/arbouse_0.png",
+        "props/atelier/arbouse_1.png"
       ],
-      "au_sol_petit": "props/atelier/icone/petit/arbouse.png"
+      "dessin": "ui/objets/arbouse.png",
+      "dessin_sac": "ui/objets/sac/arbouse.png"
     },
     "cassis": {
       "nom": "cassis",
@@ -138,11 +138,11 @@
       "description": "Baies noires du cassissier, au goût fort, très vitaminées.",
       "icone": "ui/ressources/cassis.png",
       "au_sol": [
-        "props/atelier/icone/cassis_0.png",
-        "props/atelier/icone/cassis_1.png",
-        "props/atelier/icone/cassis_2.png"
+        "props/atelier/cassis_0.png",
+        "props/atelier/cassis_1.png"
       ],
-      "au_sol_petit": "props/atelier/icone/petit/cassis.png"
+      "dessin": "ui/objets/cassis.png",
+      "dessin_sac": "ui/objets/sac/cassis.png"
     },
     "airelle": {
       "nom": "airelles",
@@ -155,11 +155,11 @@
       "icone": "ui/ressources/airelle.png",
       "perissable": false,
       "au_sol": [
-        "props/atelier/icone/airelle_0.png",
-        "props/atelier/icone/airelle_1.png",
-        "props/atelier/icone/airelle_2.png"
+        "props/atelier/airelle_0.png",
+        "props/atelier/airelle_1.png"
       ],
-      "au_sol_petit": "props/atelier/icone/petit/airelle.png"
+      "dessin": "ui/objets/airelle.png",
+      "dessin_sac": "ui/objets/sac/airelle.png"
     },
     "camarine": {
       "nom": "camarines",
@@ -171,11 +171,11 @@
       "description": "Baies noires de la toundra, pleines de jus : désaltèrent.",
       "icone": "ui/ressources/camarine.png",
       "au_sol": [
-        "props/atelier/icone/camarine_0.png",
-        "props/atelier/icone/camarine_1.png",
-        "props/atelier/icone/camarine_2.png"
+        "props/atelier/camarine_0.png",
+        "props/atelier/camarine_1.png"
       ],
-      "au_sol_petit": "props/atelier/icone/petit/camarine.png"
+      "dessin": "ui/objets/camarine.png",
+      "dessin_sac": "ui/objets/sac/camarine.png"
     },
     "canneberge": {
       "nom": "canneberges",
@@ -188,11 +188,11 @@
       "icone": "ui/ressources/canneberge.png",
       "perissable": false,
       "au_sol": [
-        "props/atelier/icone/canneberge_0.png",
-        "props/atelier/icone/canneberge_1.png",
-        "props/atelier/icone/canneberge_2.png"
+        "props/atelier/canneberge_0.png",
+        "props/atelier/canneberge_1.png"
       ],
-      "au_sol_petit": "props/atelier/icone/petit/canneberge.png"
+      "dessin": "ui/objets/canneberge.png",
+      "dessin_sac": "ui/objets/sac/canneberge.png"
     },
     "plaquebiere": {
       "nom": "plaquebières",
@@ -204,11 +204,11 @@
       "description": "Baies dorées des marais du nord, recherchées pour leur goût.",
       "icone": "ui/ressources/plaquebiere.png",
       "au_sol": [
-        "props/atelier/icone/plaquebiere_0.png",
-        "props/atelier/icone/plaquebiere_1.png",
-        "props/atelier/icone/plaquebiere_2.png"
+        "props/atelier/plaquebiere_0.png",
+        "props/atelier/plaquebiere_1.png"
       ],
-      "au_sol_petit": "props/atelier/icone/petit/plaquebiere.png"
+      "dessin": "ui/objets/plaquebiere.png",
+      "dessin_sac": "ui/objets/sac/plaquebiere.png"
     },
     "argouse": {
       "nom": "argouses",
@@ -221,11 +221,11 @@
       "icone": "ui/ressources/argouse.png",
       "perissable": false,
       "au_sol": [
-        "props/atelier/icone/argouse_0.png",
-        "props/atelier/icone/argouse_1.png",
-        "props/atelier/icone/argouse_2.png"
+        "props/atelier/argouse_0.png",
+        "props/atelier/argouse_1.png"
       ],
-      "au_sol_petit": "props/atelier/icone/petit/argouse.png"
+      "dessin": "ui/objets/argouse.png",
+      "dessin_sac": "ui/objets/sac/argouse.png"
     },
     "fraise_des_bois": {
       "nom": "fraises des bois",
@@ -237,11 +237,11 @@
       "description": "Minuscules fraises des clairières, les premières baies de l'année.",
       "icone": "ui/ressources/fraise_des_bois.png",
       "au_sol": [
-        "props/atelier/icone/fraise_des_bois_0.png",
-        "props/atelier/icone/fraise_des_bois_1.png",
-        "props/atelier/icone/fraise_des_bois_2.png"
+        "props/atelier/fraise_des_bois_0.png",
+        "props/atelier/fraise_des_bois_1.png"
       ],
-      "au_sol_petit": "props/atelier/icone/petit/fraise_des_bois.png"
+      "dessin": "ui/objets/fraise_des_bois.png",
+      "dessin_sac": "ui/objets/sac/fraise_des_bois.png"
     },
     "prunelle": {
       "nom": "prunelles",
@@ -253,11 +253,11 @@
       "icone": "ui/ressources/prunelle.png",
       "perissable": false,
       "au_sol": [
-        "props/atelier/icone/prunelle_0.png",
-        "props/atelier/icone/prunelle_1.png",
-        "props/atelier/icone/prunelle_2.png"
+        "props/atelier/prunelle_0.png",
+        "props/atelier/prunelle_1.png"
       ],
-      "au_sol_petit": "props/atelier/icone/petit/prunelle.png"
+      "dessin": "ui/objets/prunelle.png",
+      "dessin_sac": "ui/objets/sac/prunelle.png"
     },
     "cenelle": {
       "nom": "cenelles",
@@ -268,11 +268,11 @@
       "description": "Fruits farineux de l'aubépine, une ressource de fin d'automne.",
       "icone": "ui/ressources/cenelle.png",
       "au_sol": [
-        "props/atelier/icone/cenelle_0.png",
-        "props/atelier/icone/cenelle_1.png",
-        "props/atelier/icone/cenelle_2.png"
+        "props/atelier/cenelle_0.png",
+        "props/atelier/cenelle_1.png"
       ],
-      "au_sol_petit": "props/atelier/icone/petit/cenelle.png"
+      "dessin": "ui/objets/cenelle.png",
+      "dessin_sac": "ui/objets/sac/cenelle.png"
     },
     "cornouille": {
       "nom": "cornouilles",
@@ -284,11 +284,11 @@
       "description": "Petites olives rouges du cornouiller, acidulées.",
       "icone": "ui/ressources/cornouille.png",
       "au_sol": [
-        "props/atelier/icone/cornouille_0.png",
-        "props/atelier/icone/cornouille_1.png",
-        "props/atelier/icone/cornouille_2.png"
+        "props/atelier/cornouille_0.png",
+        "props/atelier/cornouille_1.png"
       ],
-      "au_sol_petit": "props/atelier/icone/petit/cornouille.png"
+      "dessin": "ui/objets/cornouille.png",
+      "dessin_sac": "ui/objets/sac/cornouille.png"
     },
     "raisin_sauvage": {
       "nom": "raisin sauvage",
@@ -300,11 +300,11 @@
       "description": "Grappes de la vigne sauvage qui grimpe aux arbres des rives.",
       "icone": "ui/ressources/raisin_sauvage.png",
       "au_sol": [
-        "props/atelier/icone/raisin_sauvage_0.png",
-        "props/atelier/icone/raisin_sauvage_1.png",
-        "props/atelier/icone/raisin_sauvage_2.png"
+        "props/atelier/raisin_sauvage_0.png",
+        "props/atelier/raisin_sauvage_1.png"
       ],
-      "au_sol_petit": "props/atelier/icone/petit/raisin_sauvage.png"
+      "dessin": "ui/objets/raisin_sauvage.png",
+      "dessin_sac": "ui/objets/sac/raisin_sauvage.png"
     },
     "baie_grewia": {
       "nom": "baies de grewia",
@@ -315,11 +315,11 @@
       "description": "Baies sucrées des buissons de savane.",
       "icone": "ui/ressources/baie_grewia.png",
       "au_sol": [
-        "props/atelier/icone/baie_grewia_0.png",
-        "props/atelier/icone/baie_grewia_1.png",
-        "props/atelier/icone/baie_grewia_2.png"
+        "props/atelier/baie_grewia_0.png",
+        "props/atelier/baie_grewia_1.png"
       ],
-      "au_sol_petit": "props/atelier/icone/petit/baie_grewia.png"
+      "dessin": "ui/objets/baie_grewia.png",
+      "dessin_sac": "ui/objets/sac/baie_grewia.png"
     },
     "baie_salvadora": {
       "nom": "baies d'arbre-brosse",
@@ -331,11 +331,11 @@
       "description": "Baies piquantes de l'arbre-brosse, dont on mâche aussi les rameaux.",
       "icone": "ui/ressources/baie_salvadora.png",
       "au_sol": [
-        "props/atelier/icone/baie_salvadora_0.png",
-        "props/atelier/icone/baie_salvadora_1.png",
-        "props/atelier/icone/baie_salvadora_2.png"
+        "props/atelier/baie_salvadora_0.png",
+        "props/atelier/baie_salvadora_1.png"
       ],
-      "au_sol_petit": "props/atelier/icone/petit/baie_salvadora.png"
+      "dessin": "ui/objets/baie_salvadora.png",
+      "dessin_sac": "ui/objets/sac/baie_salvadora.png"
     },
     "pomme": {
       "nom": "pommes sauvages",
@@ -347,11 +347,11 @@
       "description": "Petites pommes acides, qui se gardent un peu.",
       "icone": "ui/ressources/pomme.png",
       "au_sol": [
-        "props/atelier/icone/pomme_0.png",
-        "props/atelier/icone/pomme_1.png",
-        "props/atelier/icone/pomme_2.png"
+        "props/atelier/pomme_0.png",
+        "props/atelier/pomme_1.png"
       ],
-      "au_sol_petit": "props/atelier/icone/petit/pomme.png"
+      "dessin": "ui/objets/pomme.png",
+      "dessin_sac": "ui/objets/sac/pomme.png"
     },
     "poire": {
       "nom": "poires sauvages",
@@ -363,11 +363,11 @@
       "description": "Poires dures et âpres, plus douces une fois blettes.",
       "icone": "ui/ressources/poire.png",
       "au_sol": [
-        "props/atelier/icone/poire_0.png",
-        "props/atelier/icone/poire_1.png",
-        "props/atelier/icone/poire_2.png"
+        "props/atelier/poire_0.png",
+        "props/atelier/poire_1.png"
       ],
-      "au_sol_petit": "props/atelier/icone/petit/poire.png"
+      "dessin": "ui/objets/poire.png",
+      "dessin_sac": "ui/objets/sac/poire.png"
     },
     "merise": {
       "nom": "merises",
@@ -379,11 +379,11 @@
       "description": "Cerises sauvages du merisier, au tout début de l'été.",
       "icone": "ui/ressources/merise.png",
       "au_sol": [
-        "props/atelier/icone/merise_0.png",
-        "props/atelier/icone/merise_1.png",
-        "props/atelier/icone/merise_2.png"
+        "props/atelier/merise_0.png",
+        "props/atelier/merise_1.png"
       ],
-      "au_sol_petit": "props/atelier/icone/petit/merise.png"
+      "dessin": "ui/objets/merise.png",
+      "dessin_sac": "ui/objets/sac/merise.png"
     },
     "prune": {
       "nom": "prunes sauvages",
@@ -395,11 +395,11 @@
       "description": "Prunes sauvages sucrées de fin d'été.",
       "icone": "ui/ressources/prune.png",
       "au_sol": [
-        "props/atelier/icone/prune_0.png",
-        "props/atelier/icone/prune_1.png",
-        "props/atelier/icone/prune_2.png"
+        "props/atelier/prune_0.png",
+        "props/atelier/prune_1.png"
       ],
-      "au_sol_petit": "props/atelier/icone/petit/prune.png"
+      "dessin": "ui/objets/prune.png",
+      "dessin_sac": "ui/objets/sac/prune.png"
     },
     "figue": {
       "nom": "figues",
@@ -410,11 +410,11 @@
       "description": "Figues très sucrées : séchées, elles se gardent.",
       "icone": "ui/ressources/figue.png",
       "au_sol": [
-        "props/atelier/icone/figue_0.png",
-        "props/atelier/icone/figue_1.png",
-        "props/atelier/icone/figue_2.png"
+        "props/atelier/figue_0.png",
+        "props/atelier/figue_1.png"
       ],
-      "au_sol_petit": "props/atelier/icone/petit/figue.png"
+      "dessin": "ui/objets/figue.png",
+      "dessin_sac": "ui/objets/sac/figue.png"
     },
     "olive": {
       "nom": "olives sauvages",
@@ -426,11 +426,11 @@
       "icone": "ui/ressources/olive.png",
       "perissable": false,
       "au_sol": [
-        "props/atelier/icone/olive_0.png",
-        "props/atelier/icone/olive_1.png",
-        "props/atelier/icone/olive_2.png"
+        "props/atelier/olive_0.png",
+        "props/atelier/olive_1.png"
       ],
-      "au_sol_petit": "props/atelier/icone/petit/olive.png"
+      "dessin": "ui/objets/olive.png",
+      "dessin_sac": "ui/objets/sac/olive.png"
     },
     "fruit_marula": {
       "nom": "fruits du marula",
@@ -442,11 +442,11 @@
       "description": "Fruits jaunes du marula, juteux et parfumés : un festin pour bêtes et humains.",
       "icone": "ui/ressources/fruit_marula.png",
       "au_sol": [
-        "props/atelier/icone/fruit_marula_0.png",
-        "props/atelier/icone/fruit_marula_1.png",
-        "props/atelier/icone/fruit_marula_2.png"
+        "props/atelier/fruit_marula_0.png",
+        "props/atelier/fruit_marula_1.png"
       ],
-      "au_sol_petit": "props/atelier/icone/petit/fruit_marula.png"
+      "dessin": "ui/objets/fruit_marula.png",
+      "dessin_sac": "ui/objets/sac/fruit_marula.png"
     },
     "jujube": {
       "nom": "jujubes",
@@ -458,11 +458,11 @@
       "icone": "ui/ressources/jujube.png",
       "perissable": false,
       "au_sol": [
-        "props/atelier/icone/jujube_0.png",
-        "props/atelier/icone/jujube_1.png",
-        "props/atelier/icone/jujube_2.png"
+        "props/atelier/jujube_0.png",
+        "props/atelier/jujube_1.png"
       ],
-      "au_sol_petit": "props/atelier/icone/petit/jujube.png"
+      "dessin": "ui/objets/jujube.png",
+      "dessin_sac": "ui/objets/sac/jujube.png"
     },
     "datte": {
       "nom": "dattes",
@@ -474,11 +474,11 @@
       "icone": "ui/ressources/datte.png",
       "perissable": false,
       "au_sol": [
-        "props/atelier/icone/datte_0.png",
-        "props/atelier/icone/datte_1.png",
-        "props/atelier/icone/datte_2.png"
+        "props/atelier/datte_0.png",
+        "props/atelier/datte_1.png"
       ],
-      "au_sol_petit": "props/atelier/icone/petit/datte.png"
+      "dessin": "ui/objets/datte.png",
+      "dessin_sac": "ui/objets/sac/datte.png"
     },
     "sorbe": {
       "nom": "sorbes",
@@ -491,11 +491,11 @@
       "icone": "ui/ressources/sorbe.png",
       "perissable": false,
       "au_sol": [
-        "props/atelier/icone/sorbe_0.png",
-        "props/atelier/icone/sorbe_1.png",
-        "props/atelier/icone/sorbe_2.png"
+        "props/atelier/sorbe_0.png",
+        "props/atelier/sorbe_1.png"
       ],
-      "au_sol_petit": "props/atelier/icone/petit/sorbe.png"
+      "dessin": "ui/objets/sorbe.png",
+      "dessin_sac": "ui/objets/sac/sorbe.png"
     },
     "noix_commune": {
       "nom": "noix",
@@ -507,11 +507,11 @@
       "icone": "ui/ressources/noix_commune.png",
       "perissable": false,
       "au_sol": [
-        "props/atelier/icone/noix_commune_0.png",
-        "props/atelier/icone/noix_commune_1.png",
-        "props/atelier/icone/noix_commune_2.png"
+        "props/atelier/noix_commune_0.png",
+        "props/atelier/noix_commune_1.png"
       ],
-      "au_sol_petit": "props/atelier/icone/petit/noix_commune.png"
+      "dessin": "ui/objets/noix_commune.png",
+      "dessin_sac": "ui/objets/sac/noix_commune.png"
     },
     "chataigne": {
       "nom": "châtaignes",
@@ -523,11 +523,11 @@
       "icone": "ui/ressources/chataigne.png",
       "perissable": false,
       "au_sol": [
-        "props/atelier/icone/chataigne_0.png",
-        "props/atelier/icone/chataigne_1.png",
-        "props/atelier/icone/chataigne_2.png"
+        "props/atelier/chataigne_0.png",
+        "props/atelier/chataigne_1.png"
       ],
-      "au_sol_petit": "props/atelier/icone/petit/chataigne.png"
+      "dessin": "ui/objets/chataigne.png",
+      "dessin_sac": "ui/objets/sac/chataigne.png"
     },
     "noisette": {
       "nom": "noisettes",
@@ -539,11 +539,11 @@
       "icone": "ui/ressources/noisette.png",
       "perissable": false,
       "au_sol": [
-        "props/atelier/icone/noisette_0.png",
-        "props/atelier/icone/noisette_1.png",
-        "props/atelier/icone/noisette_2.png"
+        "props/atelier/noisette_0.png",
+        "props/atelier/noisette_1.png"
       ],
-      "au_sol_petit": "props/atelier/icone/petit/noisette.png"
+      "dessin": "ui/objets/noisette.png",
+      "dessin_sac": "ui/objets/sac/noisette.png"
     },
     "pistache": {
       "nom": "pistaches sauvages",
@@ -555,11 +555,11 @@
       "icone": "ui/ressources/pistache.png",
       "perissable": false,
       "au_sol": [
-        "props/atelier/icone/pistache_0.png",
-        "props/atelier/icone/pistache_1.png",
-        "props/atelier/icone/pistache_2.png"
+        "props/atelier/pistache_0.png",
+        "props/atelier/pistache_1.png"
       ],
-      "au_sol_petit": "props/atelier/icone/petit/pistache.png"
+      "dessin": "ui/objets/pistache.png",
+      "dessin_sac": "ui/objets/sac/pistache.png"
     },
     "engrain_sauvage": {
       "nom": "engrain sauvage",
@@ -570,11 +570,11 @@
       "description": "Petits épis cassants : les grains tombent au moindre choc.",
       "icone": "ui/ressources/engrain_sauvage.png",
       "au_sol": [
-        "props/atelier/icone/engrain_sauvage_0.png",
-        "props/atelier/icone/engrain_sauvage_1.png",
-        "props/atelier/icone/engrain_sauvage_2.png"
+        "props/atelier/engrain_sauvage_0.png",
+        "props/atelier/engrain_sauvage_1.png"
       ],
-      "au_sol_petit": "props/atelier/icone/petit/engrain_sauvage.png"
+      "dessin": "ui/objets/engrain_sauvage.png",
+      "dessin_sac": "ui/objets/sac/engrain_sauvage.png"
     },
     "orge_sauvage": {
       "nom": "orge sauvage",
@@ -585,11 +585,11 @@
       "description": "Orge à deux rangs des steppes, aux longues barbes.",
       "icone": "ui/ressources/orge_sauvage.png",
       "au_sol": [
-        "props/atelier/icone/orge_sauvage_0.png",
-        "props/atelier/icone/orge_sauvage_1.png",
-        "props/atelier/icone/orge_sauvage_2.png"
+        "props/atelier/orge_sauvage_0.png",
+        "props/atelier/orge_sauvage_1.png"
       ],
-      "au_sol_petit": "props/atelier/icone/petit/orge_sauvage.png"
+      "dessin": "ui/objets/orge_sauvage.png",
+      "dessin_sac": "ui/objets/sac/orge_sauvage.png"
     },
     "avoine_sauvage": {
       "nom": "avoine sauvage",
@@ -600,11 +600,11 @@
       "description": "Grains d'avoine sauvage, petits mais nombreux.",
       "icone": "ui/ressources/avoine_sauvage.png",
       "au_sol": [
-        "props/atelier/icone/avoine_sauvage_0.png",
-        "props/atelier/icone/avoine_sauvage_1.png",
-        "props/atelier/icone/avoine_sauvage_2.png"
+        "props/atelier/avoine_sauvage_0.png",
+        "props/atelier/avoine_sauvage_1.png"
       ],
-      "au_sol_petit": "props/atelier/icone/petit/avoine_sauvage.png"
+      "dessin": "ui/objets/avoine_sauvage.png",
+      "dessin_sac": "ui/objets/sac/avoine_sauvage.png"
     },
     "seigle_sauvage": {
       "nom": "seigle sauvage",
@@ -615,11 +615,11 @@
       "description": "Seigle des pentes, qui pousse là où le blé ne vient pas.",
       "icone": "ui/ressources/seigle_sauvage.png",
       "au_sol": [
-        "props/atelier/icone/seigle_sauvage_0.png",
-        "props/atelier/icone/seigle_sauvage_1.png",
-        "props/atelier/icone/seigle_sauvage_2.png"
+        "props/atelier/seigle_sauvage_0.png",
+        "props/atelier/seigle_sauvage_1.png"
       ],
-      "au_sol_petit": "props/atelier/icone/petit/seigle_sauvage.png"
+      "dessin": "ui/objets/seigle_sauvage.png",
+      "dessin_sac": "ui/objets/sac/seigle_sauvage.png"
     },
     "sorgho_sauvage": {
       "nom": "sorgho sauvage",
@@ -630,11 +630,11 @@
       "description": "Grandes panicules de sorgho de la savane.",
       "icone": "ui/ressources/sorgho_sauvage.png",
       "au_sol": [
-        "props/atelier/icone/sorgho_sauvage_0.png",
-        "props/atelier/icone/sorgho_sauvage_1.png",
-        "props/atelier/icone/sorgho_sauvage_2.png"
+        "props/atelier/sorgho_sauvage_0.png",
+        "props/atelier/sorgho_sauvage_1.png"
       ],
-      "au_sol_petit": "props/atelier/icone/petit/sorgho_sauvage.png"
+      "dessin": "ui/objets/sorgho_sauvage.png",
+      "dessin_sac": "ui/objets/sac/sorgho_sauvage.png"
     },
     "riz_sauvage": {
       "nom": "riz sauvage",
@@ -645,11 +645,11 @@
       "description": "Riz des marais, récolté en secouant les tiges.",
       "icone": "ui/ressources/riz_sauvage.png",
       "au_sol": [
-        "props/atelier/icone/riz_sauvage_0.png",
-        "props/atelier/icone/riz_sauvage_1.png",
-        "props/atelier/icone/riz_sauvage_2.png"
+        "props/atelier/riz_sauvage_0.png",
+        "props/atelier/riz_sauvage_1.png"
       ],
-      "au_sol_petit": "props/atelier/icone/petit/riz_sauvage.png"
+      "dessin": "ui/objets/riz_sauvage.png",
+      "dessin_sac": "ui/objets/sac/riz_sauvage.png"
     },
     "ble_amidonnier": {
       "nom": "blé amidonnier",
@@ -661,11 +661,11 @@
       "icone": "ui/ressources/ble_amidonnier.png",
       "perissable": false,
       "au_sol": [
-        "props/atelier/icone/ble_amidonnier_0.png",
-        "props/atelier/icone/ble_amidonnier_1.png",
-        "props/atelier/icone/ble_amidonnier_2.png"
+        "props/atelier/ble_amidonnier_0.png",
+        "props/atelier/ble_amidonnier_1.png"
       ],
-      "au_sol_petit": "props/atelier/icone/petit/ble_amidonnier.png"
+      "dessin": "ui/objets/ble_amidonnier.png",
+      "dessin_sac": "ui/objets/sac/ble_amidonnier.png"
     },
     "orge": {
       "nom": "orge cultivée",
@@ -677,11 +677,11 @@
       "icone": "ui/ressources/orge.png",
       "perissable": false,
       "au_sol": [
-        "props/atelier/icone/orge_0.png",
-        "props/atelier/icone/orge_1.png",
-        "props/atelier/icone/orge_2.png"
+        "props/atelier/orge_0.png",
+        "props/atelier/orge_1.png"
       ],
-      "au_sol_petit": "props/atelier/icone/petit/orge.png"
+      "dessin": "ui/objets/orge.png",
+      "dessin_sac": "ui/objets/sac/orge.png"
     },
     "lentille_sauvage": {
       "nom": "lentilles sauvages",
@@ -693,11 +693,11 @@
       "icone": "ui/ressources/lentille_sauvage.png",
       "perissable": false,
       "au_sol": [
-        "props/atelier/icone/lentille_sauvage_0.png",
-        "props/atelier/icone/lentille_sauvage_1.png",
-        "props/atelier/icone/lentille_sauvage_2.png"
+        "props/atelier/lentille_sauvage_0.png",
+        "props/atelier/lentille_sauvage_1.png"
       ],
-      "au_sol_petit": "props/atelier/icone/petit/lentille_sauvage.png"
+      "dessin": "ui/objets/lentille_sauvage.png",
+      "dessin_sac": "ui/objets/sac/lentille_sauvage.png"
     },
     "pois_sauvage": {
       "nom": "pois sauvages",
@@ -709,11 +709,11 @@
       "icone": "ui/ressources/pois_sauvage.png",
       "perissable": false,
       "au_sol": [
-        "props/atelier/icone/pois_sauvage_0.png",
-        "props/atelier/icone/pois_sauvage_1.png",
-        "props/atelier/icone/pois_sauvage_2.png"
+        "props/atelier/pois_sauvage_0.png",
+        "props/atelier/pois_sauvage_1.png"
       ],
-      "au_sol_petit": "props/atelier/icone/petit/pois_sauvage.png"
+      "dessin": "ui/objets/pois_sauvage.png",
+      "dessin_sac": "ui/objets/sac/pois_sauvage.png"
     },
     "pois_chiche_sauvage": {
       "nom": "pois chiches sauvages",
@@ -725,11 +725,11 @@
       "icone": "ui/ressources/pois_chiche_sauvage.png",
       "perissable": false,
       "au_sol": [
-        "props/atelier/icone/pois_chiche_sauvage_0.png",
-        "props/atelier/icone/pois_chiche_sauvage_1.png",
-        "props/atelier/icone/pois_chiche_sauvage_2.png"
+        "props/atelier/pois_chiche_sauvage_0.png",
+        "props/atelier/pois_chiche_sauvage_1.png"
       ],
-      "au_sol_petit": "props/atelier/icone/petit/pois_chiche_sauvage.png"
+      "dessin": "ui/objets/pois_chiche_sauvage.png",
+      "dessin_sac": "ui/objets/sac/pois_chiche_sauvage.png"
     },
     "vesce": {
       "nom": "vesce",
@@ -741,11 +741,11 @@
       "icone": "ui/ressources/vesce.png",
       "perissable": false,
       "au_sol": [
-        "props/atelier/icone/vesce_0.png",
-        "props/atelier/icone/vesce_1.png",
-        "props/atelier/icone/vesce_2.png"
+        "props/atelier/vesce_0.png",
+        "props/atelier/vesce_1.png"
       ],
-      "au_sol_petit": "props/atelier/icone/petit/vesce.png"
+      "dessin": "ui/objets/vesce.png",
+      "dessin_sac": "ui/objets/sac/vesce.png"
     },
     "lentille": {
       "nom": "lentilles",
@@ -757,11 +757,11 @@
       "icone": "ui/ressources/lentille.png",
       "perissable": false,
       "au_sol": [
-        "props/atelier/icone/lentille_0.png",
-        "props/atelier/icone/lentille_1.png",
-        "props/atelier/icone/lentille_2.png"
+        "props/atelier/lentille_0.png",
+        "props/atelier/lentille_1.png"
       ],
-      "au_sol_petit": "props/atelier/icone/petit/lentille.png"
+      "dessin": "ui/objets/lentille.png",
+      "dessin_sac": "ui/objets/sac/lentille.png"
     },
     "pois": {
       "nom": "pois",
@@ -773,11 +773,11 @@
       "icone": "ui/ressources/pois.png",
       "perissable": false,
       "au_sol": [
-        "props/atelier/icone/pois_0.png",
-        "props/atelier/icone/pois_1.png",
-        "props/atelier/icone/pois_2.png"
+        "props/atelier/pois_0.png",
+        "props/atelier/pois_1.png"
       ],
-      "au_sol_petit": "props/atelier/icone/petit/pois.png"
+      "dessin": "ui/objets/pois.png",
+      "dessin_sac": "ui/objets/sac/pois.png"
     },
     "carotte_sauvage": {
       "nom": "carottes sauvages",
@@ -789,11 +789,11 @@
       "description": "Racines blanches et fines de la carotte sauvage.",
       "icone": "ui/ressources/carotte_sauvage.png",
       "au_sol": [
-        "props/atelier/icone/carotte_sauvage_0.png",
-        "props/atelier/icone/carotte_sauvage_1.png",
-        "props/atelier/icone/carotte_sauvage_2.png"
+        "props/atelier/carotte_sauvage_0.png",
+        "props/atelier/carotte_sauvage_1.png"
       ],
-      "au_sol_petit": "props/atelier/icone/petit/carotte_sauvage.png"
+      "dessin": "ui/objets/carotte_sauvage.png",
+      "dessin_sac": "ui/objets/sac/carotte_sauvage.png"
     },
     "ail_des_ours": {
       "nom": "ail des ours",
@@ -805,11 +805,11 @@
       "description": "Feuilles du printemps des sous-bois, au fort goût d'ail.",
       "icone": "ui/ressources/ail_des_ours.png",
       "au_sol": [
-        "props/atelier/icone/ail_des_ours_0.png",
-        "props/atelier/icone/ail_des_ours_1.png",
-        "props/atelier/icone/ail_des_ours_2.png"
+        "props/atelier/ail_des_ours_0.png",
+        "props/atelier/ail_des_ours_1.png"
       ],
-      "au_sol_petit": "props/atelier/icone/petit/ail_des_ours.png"
+      "dessin": "ui/objets/ail_des_ours.png",
+      "dessin_sac": "ui/objets/sac/ail_des_ours.png"
     },
     "oignon_sauvage": {
       "nom": "oignons sauvages",
@@ -821,11 +821,11 @@
       "description": "Petits bulbes piquants des pentes sèches.",
       "icone": "ui/ressources/oignon_sauvage.png",
       "au_sol": [
-        "props/atelier/icone/oignon_sauvage_0.png",
-        "props/atelier/icone/oignon_sauvage_1.png",
-        "props/atelier/icone/oignon_sauvage_2.png"
+        "props/atelier/oignon_sauvage_0.png",
+        "props/atelier/oignon_sauvage_1.png"
       ],
-      "au_sol_petit": "props/atelier/icone/petit/oignon_sauvage.png"
+      "dessin": "ui/objets/oignon_sauvage.png",
+      "dessin_sac": "ui/objets/sac/oignon_sauvage.png"
     },
     "asperge_sauvage": {
       "nom": "asperges sauvages",
@@ -837,11 +837,11 @@
       "description": "Jeunes pousses amères du printemps.",
       "icone": "ui/ressources/asperge_sauvage.png",
       "au_sol": [
-        "props/atelier/icone/asperge_sauvage_0.png",
-        "props/atelier/icone/asperge_sauvage_1.png",
-        "props/atelier/icone/asperge_sauvage_2.png"
+        "props/atelier/asperge_sauvage_0.png",
+        "props/atelier/asperge_sauvage_1.png"
       ],
-      "au_sol_petit": "props/atelier/icone/petit/asperge_sauvage.png"
+      "dessin": "ui/objets/asperge_sauvage.png",
+      "dessin_sac": "ui/objets/sac/asperge_sauvage.png"
     },
     "ortie": {
       "nom": "orties",
@@ -853,11 +853,11 @@
       "description": "Jeunes feuilles nourrissantes ; les tiges donnent aussi des fibres.",
       "icone": "ui/ressources/ortie.png",
       "au_sol": [
-        "props/atelier/icone/ortie_0.png",
-        "props/atelier/icone/ortie_1.png",
-        "props/atelier/icone/ortie_2.png"
+        "props/atelier/ortie_0.png",
+        "props/atelier/ortie_1.png"
       ],
-      "au_sol_petit": "props/atelier/icone/petit/ortie.png"
+      "dessin": "ui/objets/ortie.png",
+      "dessin_sac": "ui/objets/sac/ortie.png"
     },
     "chou_sauvage": {
       "nom": "chou sauvage",
@@ -869,11 +869,11 @@
       "description": "Chou des falaises du bord de mer, ancêtre de tous les choux.",
       "icone": "ui/ressources/chou_sauvage.png",
       "au_sol": [
-        "props/atelier/icone/chou_sauvage_0.png",
-        "props/atelier/icone/chou_sauvage_1.png",
-        "props/atelier/icone/chou_sauvage_2.png"
+        "props/atelier/chou_sauvage_0.png",
+        "props/atelier/chou_sauvage_1.png"
       ],
-      "au_sol_petit": "props/atelier/icone/petit/chou_sauvage.png"
+      "dessin": "ui/objets/chou_sauvage.png",
+      "dessin_sac": "ui/objets/sac/chou_sauvage.png"
     },
     "bette_maritime": {
       "nom": "bette maritime",
@@ -885,11 +885,11 @@
       "description": "Feuilles charnues et salées des plages.",
       "icone": "ui/ressources/bette_maritime.png",
       "au_sol": [
-        "props/atelier/icone/bette_maritime_0.png",
-        "props/atelier/icone/bette_maritime_1.png",
-        "props/atelier/icone/bette_maritime_2.png"
+        "props/atelier/bette_maritime_0.png",
+        "props/atelier/bette_maritime_1.png"
       ],
-      "au_sol_petit": "props/atelier/icone/petit/bette_maritime.png"
+      "dessin": "ui/objets/bette_maritime.png",
+      "dessin_sac": "ui/objets/sac/bette_maritime.png"
     },
     "racine_massette": {
       "nom": "rhizomes de massette",
@@ -900,11 +900,11 @@
       "description": "Rhizomes pleins d'amidon, à déterrer dans la vase toute l'année.",
       "icone": "ui/ressources/racine_massette.png",
       "au_sol": [
-        "props/atelier/icone/racine_massette_0.png",
-        "props/atelier/icone/racine_massette_1.png",
-        "props/atelier/icone/racine_massette_2.png"
+        "props/atelier/racine_massette_0.png",
+        "props/atelier/racine_massette_1.png"
       ],
-      "au_sol_petit": "props/atelier/icone/petit/racine_massette.png"
+      "dessin": "ui/objets/racine_massette.png",
+      "dessin_sac": "ui/objets/sac/racine_massette.png"
     },
     "macre": {
       "nom": "châtaignes d'eau",
@@ -916,11 +916,11 @@
       "icone": "ui/ressources/macre.png",
       "perissable": false,
       "au_sol": [
-        "props/atelier/icone/macre_0.png",
-        "props/atelier/icone/macre_1.png",
-        "props/atelier/icone/macre_2.png"
+        "props/atelier/macre_0.png",
+        "props/atelier/macre_1.png"
       ],
-      "au_sol_petit": "props/atelier/icone/petit/macre.png"
+      "dessin": "ui/objets/macre.png",
+      "dessin_sac": "ui/objets/sac/macre.png"
     },
     "igname_sauvage": {
       "nom": "ignames sauvages",
@@ -931,11 +931,11 @@
       "description": "Gros tubercules à déterrer en saison sèche.",
       "icone": "ui/ressources/igname_sauvage.png",
       "au_sol": [
-        "props/atelier/icone/igname_sauvage_0.png",
-        "props/atelier/icone/igname_sauvage_1.png",
-        "props/atelier/icone/igname_sauvage_2.png"
+        "props/atelier/igname_sauvage_0.png",
+        "props/atelier/igname_sauvage_1.png"
       ],
-      "au_sol_petit": "props/atelier/icone/petit/igname_sauvage.png"
+      "dessin": "ui/objets/igname_sauvage.png",
+      "dessin_sac": "ui/objets/sac/igname_sauvage.png"
     },
     "melon_tsamma": {
       "nom": "melons tsamma",
@@ -947,11 +947,11 @@
       "description": "Melons sauvages du désert : presque que de l'eau, une réserve qui sauve la vie.",
       "icone": "ui/ressources/melon_tsamma.png",
       "au_sol": [
-        "props/atelier/icone/melon_tsamma_0.png",
-        "props/atelier/icone/melon_tsamma_1.png",
-        "props/atelier/icone/melon_tsamma_2.png"
+        "props/atelier/melon_tsamma_0.png",
+        "props/atelier/melon_tsamma_1.png"
       ],
-      "au_sol_petit": "props/atelier/icone/petit/melon_tsamma.png"
+      "dessin": "ui/objets/melon_tsamma.png",
+      "dessin_sac": "ui/objets/sac/melon_tsamma.png"
     },
     "oxyrie": {
       "nom": "oxyrie",
@@ -963,11 +963,11 @@
       "description": "Oseille des montagnes et de la toundra, acide et vitaminée.",
       "icone": "ui/ressources/oxyrie.png",
       "au_sol": [
-        "props/atelier/icone/oxyrie_0.png",
-        "props/atelier/icone/oxyrie_1.png",
-        "props/atelier/icone/oxyrie_2.png"
+        "props/atelier/oxyrie_0.png",
+        "props/atelier/oxyrie_1.png"
       ],
-      "au_sol_petit": "props/atelier/icone/petit/oxyrie.png"
+      "dessin": "ui/objets/oxyrie.png",
+      "dessin_sac": "ui/objets/sac/oxyrie.png"
     },
     "legumineuses": {
       "nom": "légumineuses",
@@ -977,11 +977,11 @@
       "description": "Lentilles, pois, pois chiches, vesce.",
       "icone": "ui/ressources/legumineuses.png",
       "au_sol": [
-        "props/atelier/icone/legumineuses_0.png",
-        "props/atelier/icone/legumineuses_1.png",
-        "props/atelier/icone/legumineuses_2.png"
+        "props/atelier/legumineuses_0.png",
+        "props/atelier/legumineuses_1.png"
       ],
-      "au_sol_petit": "props/atelier/icone/petit/legumineuses.png"
+      "dessin": "ui/objets/legumineuses.png",
+      "dessin_sac": "ui/objets/sac/legumineuses.png"
     },
     "legumes": {
       "nom": "légumes sauvages",
@@ -991,11 +991,11 @@
       "description": "Racines, bulbes, feuilles et tubercules.",
       "icone": "ui/ressources/legumes.png",
       "au_sol": [
-        "props/atelier/icone/legumes_0.png",
-        "props/atelier/icone/legumes_1.png",
-        "props/atelier/icone/legumes_2.png"
+        "props/atelier/legumes_0.png",
+        "props/atelier/legumes_1.png"
       ],
-      "au_sol_petit": "props/atelier/icone/petit/legumes.png"
+      "dessin": "ui/objets/legumes.png",
+      "dessin_sac": "ui/objets/sac/legumes.png"
     }
   }
 }

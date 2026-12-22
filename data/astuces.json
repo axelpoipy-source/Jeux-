@@ -264,7 +264,7 @@
       "id": "feu",
       "rubrique": "feu",
       "titre": "Le feu",
-      "texte": "Un feu réchauffe, éclaire la nuit, cuit les aliments et tient les bêtes à distance. Il s'éteint s'il n'est pas nourri.",
+      "texte": "Un feu réchauffe, éclaire la nuit, cuit les aliments et tient les bêtes à distance. S'il n'est pas nourri, il s'éteint, mais ses pierres restent : deux bois suffisent à le rallumer.",
       "declencheurs": [
         "signal:feu_allume"
       ]
@@ -286,6 +286,7 @@
       "texte": "Ajoute du bois avant que le feu ne faiblisse. La pluie l'use plus vite.",
       "declencheurs": [
         "signal:feu_alimente",
+        "signal:feu_rallume",
         "echec:alimenter"
       ]
     },

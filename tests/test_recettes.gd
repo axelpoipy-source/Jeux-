@@ -41,12 +41,41 @@ func attendre_geste() -> void:
 		await process_frame
 
 
+## Un objet = un seul dessin : celui du livre et du sac est tiré de la pièce de la peau. Une pièce redessinée
+## sans relancer outils/dessins_objets.py se voit ici (« dessin » n'est plus dans la pièce), et deux objets
+## différents ne partagent jamais le même dessin.
+func _dessins_accordes() -> void:
+	var vus := {}
+	for id in D.ressources:
+		var r: Dictionary = D.ressources[id]
+		if r.get("au_sol", []).is_empty():
+			continue
+		var peau: Image = D.image_art(r["au_sol"][0])
+		var livre: Image = D.image_art(r["dessin"])
+		livre = livre.get_region(livre.get_used_rect())
+		var coin := peau.get_used_rect().position
+		var ecarts := 0
+		for y in livre.get_height():
+			for x in livre.get_width():
+				var c := livre.get_pixel(x, y)
+				if c.a > 0.5 and not c.is_equal_approx(peau.get_pixelv(coin + Vector2i(x, y))):
+					ecarts += 1
+		if ecarts > 0 or not r.has("dessin_sac"):
+			verifier(false, "%s : le livre montre le dessin de la peau (relancer outils/dessins_objets.py)" % id)
+		var cle := Marshalls.raw_to_base64(livre.get_data()).md5_text()
+		if vus.has(cle):
+			verifier(false, "%s et %s ont le même dessin" % [id, vus[cle]])
+		vus[cle] = id
+	verifier(vus.size() > 100, "peau, livre et sac montrent le même dessin (%d objets)" % vus.size())
+
+
 func _jouer() -> void:
 	for i in 30:
 		await process_frame
 	for id in D.ressources:
 		for chemin in D.ressources[id].get("au_sol", []):
 			verifier(ResourceLoader.exists("res://assets/" + chemin), "%s : aspect au sol présent (%s)" % [id, chemin])
+	_dessins_accordes()
 	E.inventaire.clear()
 	E.recettes_connues.clear()
 	verifier(p.recettes_visibles().is_empty(), "au départ, le livre de recettes est vide")

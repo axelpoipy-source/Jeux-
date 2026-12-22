@@ -100,7 +100,7 @@
     }
   },
   "reglages": {
-    "note": "repos_animations : hors des gestes, ce qu'on a en main se voit pendant ces animations (barre d'inventaire, 22/12) ; angle_repos : inclinaison de l'outil tenu au repos (degrés, -90 = droit vers le haut). angles : nombre d'orientations dessinées par outil. prise_centre : outils tenus par leur milieu (galet, biface, filet…) ; les autres sont tenus par le bout du manche (le bout le plus fin). recul_px : la prise est un peu en retrait du bout du poing, vers l'épaule (pixels d'art). tete_inversee : outils dont le bout le plus fin est la tête (pointe barbelée du harpon), pas le manche.",
+    "note": "repos_animations : hors des gestes, ce qu'on a en main se voit pendant ces animations (barre d'inventaire, 22/12) ; angle_repos : inclinaison de l'outil tenu au repos (degrés, -90 = droit vers le haut). angles : nombre d'orientations dessinées par outil. prise_centre : outils tenus par leur milieu (galet, biface, filet…) ; les autres sont tenus par le bout du manche (le bout le plus fin). recul_px : la prise est un peu en retrait du bout du poing, vers l'épaule (pixels d'art). tete_inversee : outils dont le bout le plus fin est la tête (une pointe effilée), pas le manche. tient_dans_px : côté maximal des objets tenus au creux de la main (pixels d'art).",
     "repos_animations": [
       "idle",
       "marche",
@@ -124,46 +124,53 @@
       "torche",
       "pagaie"
     ],
-    "tete_inversee": [
-      "harpon"
-    ]
+    "tete_inversee": [],
+    "tient_dans_px": {
+      "percuteur": 13,
+      "biface": 14,
+      "racloir": 14,
+      "lampe_graisse": 14,
+      "panier": 16,
+      "batee": 16,
+      "hamecon": 14
+    }
   },
   "outils": {
     "hache_bronze": {
       "feuille": "sprites/outils_main/hache_bronze.png",
-      "case": 36
+      "case": 44
     },
     "pic_bronze": {
       "feuille": "sprites/outils_main/pic_bronze.png",
-      "case": 36
+      "case": 48
     },
     "faucille_bronze": {
       "feuille": "sprites/outils_main/faucille_bronze.png",
-      "case": 36
+      "case": 48
     },
     "hache_fer": {
       "feuille": "sprites/outils_main/hache_fer.png",
-      "case": 44
+      "case": 48
     },
     "pic_fer": {
       "feuille": "sprites/outils_main/pic_fer.png",
-      "case": 40
+      "case": 44
     },
     "biface": {
       "feuille": "sprites/outils_main/biface.png",
-      "case": 20
+      "case": 24
     },
     "racloir": {
       "feuille": "sprites/outils_main/racloir.png",
-      "case": 24
+      "case": 20
     },
     "epieu": {
       "feuille": "sprites/outils_main/epieu.png",
-      "case": 44
+      "case": 56
     },
     "lance": {
       "feuille": "sprites/outils_main/lance.png",
-      "case": 44
+      "case": 56
     },
     "lampe_graisse": {
       "feuille": "sprites/outils_main/lampe_graisse.png",
@@ -175,31 +182,31 @@
     },
     "arc": {
       "feuille": "sprites/outils_main/arc.png",
-      "case": 24
+      "case": 28
     },
     "propulseur": {
       "feuille": "sprites/outils_main/propulseur.png",
-      "case": 44
+      "case": 52
     },
     "filet": {
       "feuille": "sprites/outils_main/filet.png",
-      "case": 24
+      "case": 28
     },
     "hamecon": {
       "feuille": "sprites/outils_main/hamecon.png",
-      "case": 24
+      "case": 20
     },
     "faucille": {
       "feuille": "sprites/outils_main/faucille.png",
-      "case": 36
+      "case": 44
     },
     "hache_polie": {
       "feuille": "sprites/outils_main/hache_polie.png",
-      "case": 36
+      "case": 52
     },
     "percuteur": {
       "feuille": "sprites/outils_main/percuteur.png",
-      "case": 20
+      "case": 16
     },
     "pic_pierre": {
       "feuille": "sprites/outils_main/pic_pierre.png",
@@ -207,7 +214,7 @@
     },
     "pic_andouiller": {
       "feuille": "sprites/outils_main/pic_andouiller.png",
-      "case": 40
+      "case": 52
     },
     "batee": {
       "feuille": "sprites/outils_main/batee.png",
@@ -215,7 +222,7 @@
     },
     "harpon": {
       "feuille": "sprites/outils_main/harpon.png",
-      "case": 40
+      "case": 56
     }
   },
   "mains": {

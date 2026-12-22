@@ -135,8 +135,15 @@
     "deplacement_au_clic": false,
     "note": "appui_long_s : durée d'un appui long à l'atelier (pose ou reprend toute la pile, comme Ctrl + clic). Demande d'Axel (18/12 soir) : on ne se déplace plus en cliquant ou en touchant le sol : ZQSD / flèches sur PC, manette à l'écran sur téléphone. Toucher un membre de la tribu ouvre toujours ses tâches, et la pose d'un bâtiment se fait toujours au doigt. deplacement_au_clic: true remet l'ancien comportement (aller vers le point ou l'objet touché). portee_clic : toucher un objet à moins de portee_clic x la portée du personnage agit dessus (il fait les quelques pas qui manquent).",
     "portee_clic": 3.0,
-    "note_trop_loin": "icone_trop_loin : symbole montré à l'endroit touché quand l'objet est hors d'atteinte (des pas à faire).",
-    "icone_trop_loin": "ui/trop_loin.png"
+    "texte_trop_loin": "Rapproche-toi",
+    "note_phrase": "texte_trop_loin : dit au-dessus de l'endroit touché quand l'objet est hors d'atteinte. phrase : les petites phrases sans cadre posées sur la carte (demande d'Axel, 22/12 : des mots plutôt que des signes obscurs), une seule à la fois. duree_s + duree_par_lettre_s x longueur : temps à l'écran avant de s'effacer en fondu_s ; taille_pc / taille_tactile : taille des lettres.",
+    "phrase": {
+      "duree_s": 0.7,
+      "duree_par_lettre_s": 0.04,
+      "fondu_s": 0.35,
+      "taille_pc": 7,
+      "taille_tactile": 9
+    }
   },
   "joystick": {
     "note": "Manette virtuelle des écrans tactiles (carte vue de dessus), en bas à gauche. Tailles en part de la hauteur de l'écran : rayon du socle, centre [x, y] ; zone : rayon (en socles) où un doigt posé prend la manette ; zone_morte : poussée minimale ; course_au_dela : au-delà de cette poussée, le personnage court ; toujours : l'afficher aussi sans écran tactile.",

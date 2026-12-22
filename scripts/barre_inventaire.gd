@@ -12,7 +12,7 @@ const LEVEE := 3.0      # la case choisie dépasse vers le haut
 
 var hud: Node
 var _conf: Dictionary = {}
-var _agrandi := 1       # agrandissement entier des icônes
+var _corps := 8         # taille des nombres
 var _cote := 22.0       # côté voulu d'une case
 var _cases: Array = []
 
@@ -31,7 +31,7 @@ func construire(tactile: bool) -> void:
 	_conf = Donnees.inventaire.get("barre", {})
 	var taille: Dictionary = _conf.get("tactile" if tactile else "pc", {})
 	_cote = float(taille.get("taille", 22))
-	_agrandi = int(taille.get("icone", 1))
+	_corps = int(taille.get("nombre", 8))
 	maj()
 
 
@@ -112,17 +112,17 @@ func _dessiner(b: Button) -> void:
 		st.modulate_color = Color(1.2, 1.15, 1.05)
 	b.draw_style_box(st, r)
 	var id := _contenu(b)
-	var chemin := Donnees.icone_ressource(id) if id != "" else ""
-	if chemin == "":
+	if id == "":
 		return
-	var t := Donnees.texture(chemin)
+	var t := Donnees.dessin_ressource(id)
 	if t:
-		var taille := t.get_size() * _agrandi
+		# agrandi d'un nombre entier, tant qu'il tient dans la case : pixels nets
+		var taille := t.get_size() * maxf(1.0, floorf((cote - 2.0) / maxf(t.get_width(), t.get_height())))
 		b.draw_texture_rect(t, Rect2((r.position + (r.size - taille) / 2).round(), taille), false)
 	var n := Etat.quantite_sac(id)
 	if n > 1:
 		var police := b.get_theme_font("font")
-		var corps := 8 if _agrandi == 1 else 10
+		var corps := _corps
 		var large := police.get_string_size(str(n), HORIZONTAL_ALIGNMENT_LEFT, -1, corps).x
 		var p := (r.end - Vector2(large + 2, 3)).round()
 		b.draw_string_outline(police, p, str(n), HORIZONTAL_ALIGNMENT_LEFT, -1, corps, 3, Donnees.couleur("nuit_1"))
@@ -133,8 +133,7 @@ func _dessiner(b: Button) -> void:
 ## Ce qu'on fait glisser, de la barre ou du sac : {"ressource": id, "case": case d'origine ou ""}.
 static func paquet(de: Control, id: String, e := "") -> Dictionary:
 	var apercu := TextureRect.new()
-	apercu.texture = Donnees.texture(Donnees.icone_ressource(id))
-	apercu.scale = Vector2.ONE * 2
+	apercu.texture = Donnees.dessin_ressource(id)
 	de.set_drag_preview(apercu)
 	return {"ressource": id, "case": e}
 

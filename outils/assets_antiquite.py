@@ -55,7 +55,6 @@ OBJETS = {
 AU_SOL = {"roue": ["petits_0", "petits_1"], "tablette_argile": ["petits_2", "petits_3"],
           "hematite": ["petits_4", "petits_5"], "fer": ["petits_6", "petits_7"],
           "hache_fer": ["petits_8", "petits_9"], "pic_fer": ["petits_10", "petits_11"]}
-AU_SOL_EN_PLUS = {"bronze": "petits_15"}       # lingots : une variante de plus pour le bronze
 ECRITS_PL = []
 
 
@@ -1354,13 +1353,8 @@ def suite():
             rel = "props/atelier/%s_%d.png" % (res, v)
             AB.ecrire(f(2000 + v * 37 + len(res)).image(), rel)
             rels.append(rel)
-        k, AA.K = AA.K, 2
-        petit = "props/atelier/petit/%s.png" % res
-        AB.ecrire(f(2000 + len(res)).image(), petit)
-        AA.K = k
         if res in d["ressources"]:
             d["ressources"][res]["au_sol"] = rels
-            d["ressources"][res]["au_sol_petit"] = petit
     open(chemin, "w").write(json.dumps(d, ensure_ascii=False, indent=2) + "\n")
 
 
@@ -1399,9 +1393,9 @@ def main():
             ecrire_pl(out, rel)
             tailles[rel] = (w, h)
     maj_cadres(tailles)
-    # objets sur la peau de l'atelier : 80 px doublés (160), et la petite version (80)
-    chemins, petits = {}, {}
-    for res, noms in list(AU_SOL.items()) + [(k, [v]) for k, v in AU_SOL_EN_PLUS.items()]:
+    # objets sur la peau de l'atelier : 80 px doublés (160)
+    chemins = {}
+    for res, noms in AU_SOL.items():
         for i, nom in enumerate(noms):
             # ramené à la taille des autres objets de la peau (environ 120 px sur 160)
             img = quantifier(reduire(brut(nom), 0.78), pal)
@@ -1409,23 +1403,14 @@ def main():
             grand = Image.new("RGBA", (160, 160))
             g2 = img.resize((img.width * 2, img.height * 2), Image.NEAREST)
             grand.paste(g2, ((160 - g2.width) // 2, (160 - g2.height) // 2))
-            suffixe = i if res in AU_SOL else "pl"
-            rel = "props/atelier/%s_%s.png" % (res, suffixe)
+            rel = "props/atelier/%s_%d.png" % (res, i)
             ecrire_pl(grand, rel)
             chemins.setdefault(res, []).append(rel)
-            if i == 0 and res in AU_SOL:
-                petit = Image.new("RGBA", (80, 80))
-                petit.paste(img, ((80 - img.width) // 2, (80 - img.height) // 2))
-                petits[res] = "props/atelier/petit/%s.png" % res
-                ecrire_pl(petit, petits[res])
     chemin = os.path.join(RACINE, "data/ressources/antiquite.json")
     d = json.load(open(chemin))
     for rid, r in d["ressources"].items():
         if rid in AU_SOL:
             r["au_sol"] = chemins[rid]
-            r["au_sol_petit"] = petits[rid]
-        elif rid in AU_SOL_EN_PLUS:
-            r["au_sol"] = [p for p in r["au_sol"] if not p.endswith("_pl.png")] + chemins[rid]
     open(chemin, "w").write(json.dumps(d, ensure_ascii=False, indent=2) + "\n")
     # dessins en pixels : falaise d'hématite, icônes (palette de l'Antiquité)
     flanc_hematite()
