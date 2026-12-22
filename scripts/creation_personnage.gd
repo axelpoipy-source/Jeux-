@@ -392,10 +392,14 @@ func _notification(what: int) -> void:
 
 
 # ------------------------------------------------------------------ chargement
-## Le monde en est à part (0 à 1). À attendre : laisse une image se dessiner.
+## Le monde en est à part (0 à 1). À attendre : une image se dessine dès que le travail a pris sa part (souffle.gd).
 func avancer(part: float) -> void:
 	_recit.voulu = maxf(_recit.voulu, part)
-	await get_tree().process_frame
+	if Souffle.actif:
+		if Souffle.trop():
+			await Souffle.pause()
+	else:
+		await get_tree().process_frame
 
 
 ## Le monde est prêt : la cinématique peut proposer « Démarrer ».
