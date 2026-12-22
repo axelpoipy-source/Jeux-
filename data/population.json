@@ -3729,7 +3729,7 @@
     },
     "note_perte": "perte_manque_jour : dès que les réserves sont vides (ou l'eau trop loin du camp), l'état de la tribu baisse à vue d'œil, de tant par journée (le manque le plus grave compte). Le bilan de l'aube ne retire que ce qui n'a pas déjà été perdu ainsi.",
     "alertes": {
-      "_doc": "Phrases au-dessus du personnage, de la plus grave à la moins grave ; une seule à la fois, redite au plus tôt après rappel_s secondes selon sa gravité. mort_proche : état à zéro, quelqu'un mourra à l'aube. vide : plus rien. bientot : les vivres ne tiennent pas jusqu'à demain.",
+      "_doc": "Phrases au-dessus du personnage, de la plus grave à la moins grave ; une seule à la fois, redite au plus tôt après rappel_s secondes selon sa gravité. mort_proche : état à zéro, quelqu'un mourra à l'aube. vide : plus rien. bientot : les vivres ne tiennent pas jusqu'à demain. « _seul » : la même phrase quand il ne reste qu'un membre (sinon la phrase commune).",
       "rappel_s": {
         "mort_proche": 45,
         "vide": 60,
@@ -3739,9 +3739,16 @@
         "eau": "Sans eau au camp, l'un de vous mourra à l'aube !",
         "nourriture": "Sans vivres, l'un de vous mourra à l'aube !"
       },
+      "mort_proche_seul": {
+        "eau": "Sans eau au camp, tu mourras à l'aube !",
+        "nourriture": "Sans vivres, tu mourras à l'aube !"
+      },
       "vide": {
         "eau": "Le camp n'a pas d'eau : creuse un trou d'eau près du feu.",
         "nourriture": "Plus rien à manger : la tribu s'affaiblit."
+      },
+      "vide_seul": {
+        "nourriture": "Plus rien à manger : tu t'affaiblis."
       },
       "bientot": {
         "nourriture": "Il n'y a pas assez à manger pour demain."

@@ -334,7 +334,9 @@ func _alerter_tribu(delta: float) -> void:
 	var grave: int = ["", "bientot", "vide", "mort_proche"].find(niveau)
 	if grave > 0 and (grave > _alerte_grave or _alerte_attente <= 0.0):
 		_alerte_attente = float(conf.get("rappel_s", {}).get(niveau, 60))
-		alerter(0, str(conf.get(niveau, {}).get(quoi, "")))
+		# plus qu'un survivant : on lui parle à lui, pas de « l'un de vous » (critique du 23/12)
+		var seul: Dictionary = conf.get(niveau + "_seul", {}) if membres.size() == 1 else {}
+		alerter(0, str(seul.get(quoi, conf.get(niveau, {}).get(quoi, ""))))
 		_alerte_grave = grave
 	elif _alerte_attente <= 0.0:
 		_alerte_grave = grave
