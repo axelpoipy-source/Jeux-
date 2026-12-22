@@ -616,6 +616,35 @@ func cadre_cuit(chemin: String, marge: int, taille: Vector2, centre := true) -> 
 	return r
 
 
+## Grande image sans répétition (paroi de grotte), coupée au centre à la taille donnée, au bord
+## déchiqueté : « masque » (9 tranches) découpe la roche, « bord » pose l'ombre par-dessus.
+func _paroi_cuite(paroi: Dictionary, taille: Vector2) -> TextureRect:
+	var marge := int(paroi["marge"])
+	var bord := cadre_cuit(paroi["bord"], marge, taille)
+	var cle := "paroi|%s|%s" % [paroi["image"], bord.texture.get_size()]
+	if not _cadres_cuits.has(cle):
+		var ombre: Image = bord.texture.get_image()
+		var masque: Image = cuire_9_tranches(Donnees.texture(paroi["masque"]), marge, taille).get_image()
+		var roche: Image = Donnees.image_art(paroi["image"]).duplicate()
+		roche.convert(Image.FORMAT_RGBA8)
+		var t := ombre.get_size()
+		var r := roche.get_size()
+		var fond := Image.create(t.x, t.y, false, Image.FORMAT_RGBA8)
+		# centrée ; un écran plus grand que l'image la voit seulement reprendre sur ses côtés
+		var d := (t - r) / 2
+		for x in range(d.x - r.x * ceili(maxf(d.x, 0) / r.x), t.x, r.x):
+			for y in range(d.y - r.y * ceili(maxf(d.y, 0) / r.y), t.y, r.y):
+				fond.blit_rect(roche, Rect2i(Vector2i.ZERO, r), Vector2i(x, y))
+		var img := Image.create(t.x, t.y, false, Image.FORMAT_RGBA8)
+		img.blit_rect_mask(fond, masque, Rect2i(Vector2i.ZERO, t), Vector2i.ZERO)
+		img.blend_rect(ombre, Rect2i(Vector2i.ZERO, t), Vector2i.ZERO)
+		var cuite := ImageTexture.create_from_image(img)
+		cuite.set_size_override(t / Donnees.ECHELLE_ART)
+		_cadres_cuits[cle] = cuite
+	bord.texture = _cadres_cuits[cle]
+	return bord
+
+
 ## Remplace le style d'un panneau par son cadre cuit à sa taille (rappelé quand il change de taille).
 func _cuire_panneau(p: PanelContainer) -> void:
 	if not is_instance_valid(p) or p.size.x < 1 or p.size.y < 1:
@@ -2025,7 +2054,11 @@ func _remplir_arbre(boite: Control) -> void:
 	page.add_child(fond)
 	var peau_r := Rect2(Vector2(14, 30), taille - Vector2(28, 42))
 	var m: int = int(h.get("arbre_peau_marge", 20))
-	var peau := cadre_cuit(h["arbre_peau"], m * Donnees.ECHELLE_ART, peau_r.size)
+	var peau: TextureRect
+	if h.has("arbre_paroi"):
+		peau = _paroi_cuite(h["arbre_paroi"], peau_r.size)
+	else:
+		peau = cadre_cuit(h["arbre_peau"], m * Donnees.ECHELLE_ART, peau_r.size)
 	peau.position = peau_r.position
 	page.add_child(peau)
 	# motifs peints sur la peau, discrets, derrière l'arbre (main négative, animal…)
@@ -2033,7 +2066,7 @@ func _remplir_arbre(boite: Control) -> void:
 		var img := TextureRect.new()
 		img.texture = Donnees.texture(mo["image"])
 		var coin: Vector2 = Vector2(mo.get("coin", [0, 1])[0], mo.get("coin", [0, 1])[1])
-		var marge := Vector2(m, m) * 1.3
+		var marge := Vector2.ONE * float(h.get("arbre_motifs_marge", m * 1.3))
 		img.position = (peau_r.position + marge + (peau_r.size - marge * 2 - img.texture.get_size()) * coin).round()
 		img.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		page.add_child(img)
@@ -2678,6 +2711,8 @@ func _remplir_sac(boite: Control) -> void:
 		c.set_drag_forwarding(func(_p): return BarreInventaire.paquet(c, id) if id != "" else null,
 			func(_p, d): return d is Dictionary and d.get("case", "") != "",
 			func(_p, d): Etat.desequiper(d["case"]))
+		if id != "":
+			appui_long(c, _vers_la_barre.bind(id))
 	_pied_du_sac(boite)
 
 
@@ -2744,12 +2779,19 @@ func pile_demandee() -> bool:
 	return InputMap.has_action("pile") and Input.is_action_pressed("pile")
 
 
-## Appui long, au doigt comme à la souris (relâcher avant l'annule).
+## Appui long, au doigt comme à la souris (relâcher ou glisser avant l'annule). Le relâcher qui suit ne
+## compte pas en plus comme un toucher.
 func appui_long(b: Button, action: Callable) -> void:
 	b.button_down.connect(func():
 		var tw := b.create_tween()
 		tw.tween_interval(float(Donnees.toucher.get("appui_long_s", 0.45)))
-		tw.tween_callback(action)
+		tw.tween_callback(func():
+			if b.get_viewport().gui_is_dragging():
+				return
+			if not b.disabled:
+				b.disabled = true      # oublie l'appui en cours
+				b.disabled = false
+			action.call())
 		b.button_up.connect(tw.kill, CONNECT_ONE_SHOT))
 
 
@@ -2842,13 +2884,31 @@ func _motif(chemin: String, taille_min: Vector2) -> TextureRect:
 
 
 ## Toucher dans le sac : un outil ou un vivre se prend en main, autre chose montre seulement son nom.
+## Avec Ctrl (action « pile »), la chose part dans la barre du bas.
 func _toucher_sac(id: String) -> void:
 	_sac_nom = Donnees.nom_ressource(id)
 	_sac_choix = id
+	if pile_demandee():
+		_vers_la_barre(id)
+		return
 	if (Etat.est_outil(id) or Etat.est_aliment(id)) and not Etat.est_en_main(id):
 		Etat.equiper(id)
 	else:
 		_rafraichir_panneau()
+
+
+func sac_ouvert() -> bool:
+	return _panneau != null and _panneau_nom == "sac"
+
+
+## Du sac à la barre du bas (demande d'Axel, 22/12 : Ctrl + clic, ou appui long) : la case où la chose
+## arrive, ou est déjà, clignote ; barre pleine, une petite phrase le dit.
+func _vers_la_barre(id: String) -> void:
+	var e := Etat.envoyer_dans_la_barre(id)
+	if e == "":
+		Etat.refuser_pour("barre_pleine")
+	else:
+		barre.signaler(e)
 
 
 ## Le sac jaillit de son icône : il grandit depuis elle avec un léger rebond, puis ses cases
