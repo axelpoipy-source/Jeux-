@@ -2,6 +2,21 @@
   "note": "Notes de mises à jour montrées dans le petit onglet discret (rouleau de peau). La plus récente EN PREMIER. Une entrée par publication : id unique (date + lettre), date lisible, notes courtes pour un joueur (une phrase, sans jargon), chacune avec une icône (chemin sous assets/, 20x20 px fins conseillé). Marche à suivre : CLAUDE.md, section « Notes de mises à jour ».",
   "mises_a_jour": [
     {
+      "id": "2026-12-22o",
+      "date": "22 décembre, soir",
+      "notes": [
+        {"icone": "ui/icone_camp.png", "texte": "Choisis un bâtiment : il suit ta souris, un clic le pose. Au doigt, glisse-le puis valide."},
+        {"icone": "ui/icone_camp.png", "texte": "La fenêtre Bâtiments te dit pourquoi un bâtiment ne peut pas encore être posé."}
+      ]
+    },
+    {
+      "id": "2026-12-22n",
+      "date": "22 décembre, soir",
+      "notes": [
+        {"icone": "ui/ressources/viande_crue.png", "texte": "Lapins, loups, sangliers, chevaux, ours… ont eux aussi retrouvé leur vraie taille à côté de toi."}
+      ]
+    },
+    {
       "id": "2026-12-22m",
       "date": "22 décembre, soir",
       "notes": [

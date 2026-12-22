@@ -108,6 +108,14 @@ def quantifier(im):
     return Image.fromarray(a.astype(np.uint8), "RGBA")
 
 
+def reduire(im, k):
+    """Réduction par moyenne de surface, couleurs pondérées par l'opacité (pas de liseré sombre ni clair)."""
+    if k >= 1.0:
+        return im
+    t = (max(1, round(im.width * k)), max(1, round(im.height * k)))
+    return im.convert("RGBa").resize(t, Image.BOX).convert("RGBA")
+
+
 def declarer(chemins):
     """Ajoute des assets (chemins sous assets/) à la liste de ceux qui peuvent employer la famille."""
     d = json.load(open(FICHIER))
