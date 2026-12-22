@@ -1124,7 +1124,7 @@ func _place_proche(ids: Array, pos: Vector2, r: float) -> Node:
 	var best: Node = null
 	var bd := r
 	for o in p.monde.places:
-		if is_instance_valid(o) and o.def.get("id", "") in ids:
+		if is_instance_valid(o) and o.def.get("id", "") in ids and not o.eteint:
 			var d: float = o.position.distance_to(pos)
 			if d < bd:
 				bd = d

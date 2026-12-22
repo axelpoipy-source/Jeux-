@@ -2976,7 +2976,7 @@ func _nom_dans_le_monde(o: Node) -> String:
 		return "%s, %s" % [m.get("nom", ""), Etat.age_en_clair(m)] if not m.is_empty() else ""
 	if "def" in o and o.def is Dictionary:
 		var veine := Minage.nom_visible(o) if o.def.has("minage") else ""
-		return veine if veine != "" else str(o.def.get("nom", ""))
+		return veine if veine != "" else (o.nom_affiche() if o.has_method("nom_affiche") else str(o.def.get("nom", "")))
 	return ""
 
 

@@ -66,7 +66,7 @@ func _process(_delta: float) -> bool:
 		if roc:
 			roc._epuiser()
 			verifier(_trace(k, "eboulis", roc.position), "le rocher cassé laisse des éboulis")
-		# --- feu qui s'éteint : cendres
+		# --- feu qui s'éteint : son cercle de pierres reste (règle d'Axel du 22/12)
 		_feu = k.placer_objet("feu_camp", h.position + Vector2(30, 0))
 		_feu.vie = 0.05
 		_feu._revoir_traitement()
@@ -162,8 +162,7 @@ func _process(_delta: float) -> bool:
 		verifier(f.sprite.frame == 2, "le flanc à moitié taillé montre l'entaille (image %d)" % f.sprite.frame)
 		return false
 	if _n == 40:
-		verifier(_trace(k, "cendres", _feu.position) if is_instance_valid(_feu) else _premier(k, func(o): return o.def.get("id", "") == "feu_camp") == null and k.traces.nombre("cendres") > 0,
-			"le feu éteint laisse des cendres")
+		verifier(is_instance_valid(_feu) and _feu.eteint, "le feu éteint laisse ses pierres, prêtes à resservir")
 		var eff := 0
 		for t in k.traces.actives:
 			if t["id"] == "souche" and Vector2(t["x"], t["y"]).distance_to(_arbre.position) < 2.0:
