@@ -16,6 +16,7 @@ sys.path.insert(0, os.path.dirname(ICI))
 import carte_tuiles as ct  # noqa: E402
 import integrer_pixellab as ip  # noqa: E402
 import palette_pl as pp  # noqa: E402
+import matiere as ma  # noqa: E402
 
 T = ct.T
 
@@ -93,6 +94,38 @@ def accorder(img: np.ndarray, cible: np.ndarray) -> np.ndarray:
     return np.array(pp.quantifier(Image.fromarray(out, "RGBA")))
 
 
+# Sols posés aussi en franges dans un sol voisin (generation.json « nappes », « comme ») : la même
+# matière, sans tranche ni écume, aux bords effrangés comme ceux d'une nappe.
+# Terrains dont les deux matières font un damier, ou dont un détail revient à chaque case : recousus
+# sans grille (matiere.py) dans les tuiles pures données (codes de Wang 0 et 15) ; pas de « variantes »
+# dans generation.json. La matière laissée de côté devient une nappe (AUTRE_MATIERE), que le jeu sème.
+SANS_GRILLE = {"marais": (0,), "foret": (15,), "steppe": (15,), "herbe": (0, 15), "rive": (15,),
+               "neige": (0,), "roche": (0,), "sable": (0, 15), "toundra": (0, 15)}
+AUTRE_MATIERE = {"marais": ("tourbe", 15), "foret": ("clairiere", 0), "steppe": ("terre_claire", 0), "roche": ("dalles", 15)}
+CASES = 8         # période des terrains recousus, en cases
+CASES_NAPPE = 6
+FRANGES = ("sable", "steppe", "herbe", "toundra")
+
+
+def _enregistrer(planche, *chemin):
+    dest = os.path.join(ct.SORTIE, *chemin)
+    Image.fromarray(planche, "RGBA").save(dest)
+    pp.declarer([os.path.relpath(dest, os.path.join(pp.RACINE, "assets"))])
+
+
+def _recoudre(terrain, wang):
+    def pures(codes):
+        return [wang[:, c * T:(c + 1) * T] for c in codes]
+    tex = ma.recoudre(pures(SANS_GRILLE[terrain]), CASES, np.random.default_rng(ct._graine(terrain, "couture")))
+    _enregistrer(ma.planche(terrain, tex), terrain + ".png")
+    if terrain in FRANGES:
+        _enregistrer(ma.planche("frange_" + terrain, tex), "nappes", "frange_" + terrain + ".png")
+    if terrain in AUTRE_MATIERE:
+        nom, code = AUTRE_MATIERE[terrain]
+        tex = ma.recoudre(pures([code]), CASES_NAPPE, np.random.default_rng(ct._graine(nom, "couture")))
+        _enregistrer(ma.planche(nom, tex), "nappes", nom + ".png")
+
+
 def generer():
     ct.periode(ct.PERIODE)
     faits = []
@@ -103,6 +136,10 @@ def generer():
         brut = np.array(Image.open(src).convert("RGBA"))
         cible = ct.TERRAINS[terrain][0](np.random.default_rng(ct._graine(terrain, "texture")))
         wang = accorder(sans_bord(brut), cible)
+        if terrain in SANS_GRILLE:
+            _recoudre(terrain, wang)
+            faits.append(terrain)
+            continue
         planche = np.zeros((T * 16, T * 16, 4), np.uint8)
         for code in range(16):
             tex = wang[:, code * T:(code + 1) * T]
@@ -111,6 +148,12 @@ def generer():
         Image.fromarray(planche, "RGBA").save(os.path.join(ct.SORTIE, terrain + ".png"))
         pp.declarer([os.path.relpath(os.path.join(ct.SORTIE, terrain + ".png"), os.path.join(pp.RACINE, "assets"))])
         faits.append(terrain)
+        if terrain in FRANGES:
+            for code in range(16):
+                for m in range(16):
+                    planche[code * T:(code + 1) * T, m * T:(m + 1) * T] = ct.tuile(
+                        "frange_" + terrain, m, code, tex=wang[:, code * T:(code + 1) * T])
+            _enregistrer(planche, "nappes", "frange_" + terrain + ".png")
     print("sols PixelLab :", ", ".join(faits))
 
 

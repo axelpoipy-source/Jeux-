@@ -62,6 +62,7 @@
       },
       {
         "id": "kit",
+        "indispensable": true,
         "icone": "ui/ressources/kit_allumage.png",
         "objectif": "Monte un kit d'allumage",
         "explication": "Le feu va tout changer. Deux silex frappés au-dessus de l'amadou, ce champignon sec des vieilles souches, font jaillir l'étincelle.",
@@ -71,6 +72,7 @@
       },
       {
         "id": "allume_feu",
+        "indispensable": true,
         "icone": "ui/ressources/allume_feu.png",
         "objectif": "Prépare un allume-feu",
         "explication": "Des feuilles sèches autour de l'amadou attrapent la braise. Ramasse-les au sol ou arrache-les aux buissons.",
@@ -80,6 +82,7 @@
       },
       {
         "id": "feu",
+        "indispensable": true,
         "icone": "ui/icone_camp.png",
         "objectif": "Allume un feu",
         "explication": "Trois bois, l'allume-feu et ton kit : à l'atelier ! Le feu réchauffe, éloigne les bêtes et cuit la viande.",
@@ -89,6 +92,7 @@
       },
       {
         "id": "maitrise_feu",
+        "indispensable": true,
         "icone": "ui/branche_feu.png",
         "objectif": "Apprends la maîtrise du feu",
         "explication": "Ce premier feu t'a valu des points. Dans l'arbre, un nouveau « ? » t'attend après la taille du silex : la maîtrise du feu.",
@@ -108,6 +112,7 @@
       },
       {
         "id": "feu_tribu",
+        "indispensable": true,
         "icone": "ui/icone_camp.png",
         "objectif": "Allume le feu de la tribu",
         "explication": "Vous voilà deux ! Un grand feu cerclé de 4 pierres fixe la tribu : ce sera votre campement, et chacun y aura sa tâche.",
@@ -126,6 +131,7 @@
       },
       {
         "id": "cordes",
+        "indispensable": true,
         "icone": "ui/ressources/cordelette.png",
         "objectif": "Apprends les cordes de fibres",
         "explication": "Arrache des herbes et des fibres : chaque trouvaille t'apporte des points. Dans l'arbre, la branche des cordes s'ouvre après la taille du silex.",
@@ -136,6 +142,7 @@
       },
       {
         "id": "vannerie",
+        "indispensable": true,
         "icone": "ui/ressources/panier.png",
         "objectif": "Apprends la vannerie",
         "explication": "Tords une cordelette à l'atelier, puis suis la branche : après les cordes vient la vannerie, l'art de tresser.",
@@ -155,6 +162,7 @@
       },
       {
         "id": "poterie",
+        "indispensable": true,
         "icone": "ui/ressources/pot.png",
         "objectif": "Apprends la poterie",
         "explication": "L'argile garde la forme des doigts. Dans l'arbre, la poterie suit la vannerie : avec elle, la tribu peut se poser.",
@@ -183,6 +191,7 @@
       },
       {
         "id": "fonte_cuivre",
+        "indispensable": true,
         "icone": "ui/ressources/cuivre.png",
         "objectif": "Apprends la fonte du cuivre",
         "explication": "La pierre verte, chauffée bien plus fort qu'un feu de camp, laisse couler un métal rouge. Dans l'arbre, elle suit la poterie.",
@@ -193,6 +202,7 @@
       },
       {
         "id": "four",
+        "indispensable": true,
         "icone": "ui/ressources/cuivre.png",
         "objectif": "Bâtis un four de fondeur",
         "explication": "Au camp, bâtis un four de fondeur et fonds-y la malachite : le cuivre coule.",
@@ -211,6 +221,7 @@
       },
       {
         "id": "bronze",
+        "indispensable": true,
         "icone": "ui/ressources/bronze.png",
         "objectif": "Apprends le bronze",
         "explication": "Cuivre et étain fondus ensemble font un métal dur. Dans l'arbre, le bronze suit la fonte du cuivre.",

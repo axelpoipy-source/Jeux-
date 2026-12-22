@@ -244,6 +244,10 @@ func _lancer(p: Vector2) -> void:
 	Etat.dire("Graine %d. Un humain seul, à l'aube." % Etat.graine)
 
 
+const ESSAIS_GROTTE := 160 ## places essayées en spirale jusqu'à « distance_max_px »
+const ESSAIS_GROTTE_LOIN := 400 ## et au-delà, si aucune ne convient
+const LOIN_DE_L_EAU := 1000 ## une place de grotte sans eau proche passe après toutes les autres
+
 ## La grotte d'où sort le personnage au début d'une partie (data/carte/generation.json, « depart » « grotte ») ;
 ## renvoie la place devant son entrée, ou le départ lui-même si la graine n'en trouve pas.
 func _poser_grotte_du_depart(depart: Vector2) -> Vector2:
@@ -254,20 +258,28 @@ func _poser_grotte_du_depart(depart: Vector2) -> Vector2:
 	var sortie := Vector2(0, float(g["sortie_px"]))
 	var mieux := Vector2(NAN, NAN)
 	var moins := 1 << 30
+	var r_eau: float = float(Donnees.carte["depart"].get("eau_a_moins_de_cases", 10)) * monde.case_u
 	# ce qui peut gêner la grotte, trié une fois : la carte entière n'est pas relue à chaque essai
-	var loin := float(g["distance_max_px"])
+	var loin := float(g["distance_max_px"]) * sqrt(ESSAIS_GROTTE_LOIN / float(ESSAIS_GROTTE))
 	var zone := _emprise_grotte(depart, g).grow(loin)
 	var proches: Array = monde._tous().filter(func(o): return is_instance_valid(o) and _gene_grotte(o, zone))
-	for k in 160:
+	for k in ESSAIS_GROTTE_LOIN:
+		# rien autour d'un départ serré entre les eaux : on cherche un peu plus loin
+		if k >= ESSAIS_GROTTE and not is_nan(mieux.x):
+			break
 		if Souffle.trop():
 			await Souffle.pause()
 		# en spirale autour du départ : la première place nette, sinon la moins encombrée
-		var r := float(g["distance_max_px"]) * sqrt(k / 160.0)
+		var r := float(g["distance_max_px"]) * sqrt(k / float(ESSAIS_GROTTE))
 		var q := (depart + Vector2(cos(k * 2.4), sin(k * 2.4)) * r).round()
 		if not _sol_ferme(_emprise_grotte(q, g).grow(8.0)) or not monde.libre(q + sortie, 16.0) \
 				or not _rejoignable(depart, q + sortie):
 			continue
 		var gene := _sous_la_grotte(q, g, proches).size()
+		# la soif vient vite : l'eau reste aussi proche de la grotte que du point de départ, si
+		# c'est possible
+		if monde.eau_proche(q + sortie, r_eau).is_empty():
+			gene += LOIN_DE_L_EAU
 		if gene < moins:
 			moins = gene
 			mieux = q
@@ -479,6 +491,11 @@ func _sur_deces(id: int, _cause: String) -> void:
 			if not autre.distant:
 				selectionner(autre)
 				break
+		if humain:
+			_recadrer()
+		hud.annoncer_deces(true)
+	else:
+		hud.annoncer_deces(false)
 	signaler_tribu()
 
 

@@ -173,10 +173,10 @@ func _case_choix(i: int, c: Dictionary) -> Button:
 		b.add_child(q)
 	# combien de fois : « ×4 » dans le coin, en encre claire cernée de sombre (lisible sur l'icône)
 	var n := int(c["fois"]) * int(_premier_produit(r))
-	if n > 1:
+	if n > 1 or c.has("manque"):
 		var x := Label.new()
 		x.name = "Fois"
-		x.text = "×%d" % n
+		x.text = "%d/%d" % [c["manque"]["pose"], c["manque"]["faut"]] if c.has("manque") else "×%d" % n
 		x.add_theme_font_size_override("font_size", 8)
 		x.add_theme_color_override("font_color", Donnees.couleur("ciel_4"))
 		x.add_theme_color_override("font_outline_color", Donnees.couleur("nuit_1"))
@@ -187,7 +187,7 @@ func _case_choix(i: int, c: Dictionary) -> Button:
 		x.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		b.add_child(x)
 	if not c["exacte"]:
-		b.modulate = Color(1, 1, 1, 0.85)
+		b.modulate = Color(1, 1, 1, 0.55 if c.has("manque") else 0.85)
 	return b
 
 
@@ -203,9 +203,13 @@ func _maj_apercu() -> void:
 	if _choix == null:
 		return
 	choix = [] if _anime else partie.choix_possibles(compte()).slice(0, CHOIX_MAX)
+	if choix.is_empty() and not _anime:
+		# rien encore, mais une recette du livre n'attend plus qu'un peu de la même chose : on la montre
+		for m in partie.presque_possibles(compte()).slice(0, CHOIX_MAX):
+			choix.append({"recette": m["recette"], "fois": 0, "exacte": false, "manque": m})
 	var cle := ""
 	for c in choix:
-		cle += "%s:%d:%s:%s;" % [c["recette"]["id"], c["fois"], c["exacte"], Etat.recette_connue(c["recette"]["id"])]
+		cle += "%s:%d:%s:%s:%s;" % [c["recette"]["id"], c["fois"], c["exacte"], Etat.recette_connue(c["recette"]["id"]), c.get("manque", {}).get("pose", "")]
 	if cle == _choix_cle:
 		return
 	_choix_cle = cle
@@ -378,6 +382,11 @@ func combiner(i := -1) -> void:
 	if _anime:
 		return
 	var c: Dictionary = choix[i] if i >= 0 and i < choix.size() else {}
+	if c.has("manque"):
+		Sons.interface("rate")
+		_dire_manque(c["manque"])
+		_secouer()
+		return
 	var res: Dictionary = partie.combiner(compte(), true, c)
 	Sons.interface("reussi" if res["resultat"] in ["reussi", "lieu"] else "rate")
 	match res["resultat"]:
@@ -391,7 +400,11 @@ func combiner(i := -1) -> void:
 			_choix_cle = ""
 			_maj_apercu()
 		"proche":
-			Etat.refuser_pour("combine_proche")
+			var presque: Array = partie.presque_possibles(compte())
+			if presque.is_empty():
+				Etat.refuser_pour("combine_proche")
+			else:
+				_dire_manque(presque[0])
 			_montrer(null, "?")
 			_secouer()
 		"manque":
@@ -403,9 +416,15 @@ func combiner(i := -1) -> void:
 			Etat.refuser_pour("combine_vide" if res["resultat"] == "vide" else ("enfant" if enfant else "combine_occupe"))
 			_secouer()
 		_:
-			Etat.refuser_pour("combine_rate")
+			Etat.refuser_pour("combine_rate" if partie.recette_a_apprendre(compte()).is_empty() else "combine_savoir")
 			_montrer(null, "×")
 			_secouer()
+
+
+## « Résine : il en faut 2, tu en as posé 1 ».
+func _dire_manque(m: Dictionary) -> void:
+	var nom := Donnees.nom_ressource(str(m["manque"]))
+	Etat.refuser(hud.mot_refus("combine_manque_de") % [nom.left(1).to_upper() + nom.substr(1), m["faut"], m["pose"]])
 
 
 ## Ce que prend la recette faite fois fois : {indice de pièce: nombre d'objets}, les dernières posées

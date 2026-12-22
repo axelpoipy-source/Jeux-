@@ -294,6 +294,15 @@ static func _durable(c: Dictionary) -> bool:
 	return c.has("evenement") or c.has("savoir") or c.has("membres")
 
 
+## De l'étape k à l'étape j, en saute-t-on une « indispensable » pas encore faite ? L'allume-feu préparé
+## avant le kit menait à « Allume un feu » avec un kit que le joueur n'avait pas (critique du 22/12).
+func _saute_l_indispensable(liste: Array, k: int, j: int) -> bool:
+	for i in range(k, j):
+		if liste[i].get("indispensable", false) and not remplie(liste[i].get("condition", {})):
+			return true
+	return false
+
+
 ## Avancement affiché d'une condition : [fait, total], ou [] s'il n'y a rien à compter.
 func avancement(c: Dictionary) -> Array:
 	if c.has("possede") and c["possede"].size() == 1:
@@ -377,7 +386,7 @@ func _avancer(en_jeu: bool) -> void:
 	# une étape plus loin déjà faite (savoir, évènement) : on y saute
 	for j in range(liste.size() - 1, k, -1):
 		var cj: Dictionary = liste[j].get("condition", {})
-		if _durable(cj) and remplie(cj):
+		if _durable(cj) and remplie(cj) and not _saute_l_indispensable(liste, k, j):
 			k = j
 			break
 	while k < liste.size() and remplie(liste[k].get("condition", {})):

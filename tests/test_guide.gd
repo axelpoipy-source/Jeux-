@@ -173,6 +173,10 @@ func _deroule() -> void:
 	_etape("biface", "bouton fabriquer")
 	E.signaler("biface_taille")
 	_etape("kit", "objet")      # l'amadou de la souche
+	# l'allume-feu préparé avant le kit : le guide demande toujours le kit (critique du 22/12)
+	E.signaler("allume_feu_prepare")
+	_etape("kit", "objet")
+	E.evenements_vus.erase("allume_feu_prepare")
 	E.signaler("kit_allumage_monte")
 	E.ajouter({"kit_allumage": 1})
 	_etape("allume_feu", "objet")
