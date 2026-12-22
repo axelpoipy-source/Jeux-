@@ -151,6 +151,17 @@ func ciel_a(h: float) -> Dictionary:
 	return {"teinte": Color.html("#" + _cycle[-1]["teinte"]), "etoiles": float(_cycle[-1]["etoiles"])}
 
 
+## Force de la lumière d'un feu à cette heure : entière le soir, la nuit, sous l'orage et sous terre,
+## douce en plein jour où elle délavait l'herbe (data/flammes.json « plein_jour »).
+func force_des_feux() -> float:
+	var c: Dictionary = Donnees.flammes.get("plein_jour", {})
+	if obscurite != null or c.is_empty():
+		return 1.0
+	var ciel: Color = ciel_a(Etat.heure())["teinte"] * teinte_meteo
+	var clarte := (ciel.r + ciel.g + ciel.b) / 3.0
+	return lerpf(1.0, float(c["part"]), smoothstep(float(c["clarte"][0]), float(c["clarte"][1]), clarte))
+
+
 var _lucioles_dessinees := false
 
 

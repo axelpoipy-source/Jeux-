@@ -53,6 +53,7 @@ func _process(_d: float) -> bool:
 	_soif()
 	_outil_neuf()
 	_grotte_au_bouton()
+	_bulle_et_guide()
 	_fin()
 	print("RÉUSSI" if echecs == 0 else "ÉCHOUÉ : %d" % echecs)
 	quit(1 if echecs else 0)
@@ -207,6 +208,26 @@ func _voile() -> void:
 		p.monde.retirer_objet(arbre)
 		arbre.visible = false
 		p.monde.suivre(p.humain.position, true)
+
+
+## La bulle d'une jauge ou de la saison, même longue, ne couvre jamais la carte du guide (23/12).
+func _bulle_et_guide() -> void:
+	var h: Node = p.hud
+	h.fermer_panneau()
+	var carte: Control = h.guide._carte
+	carte.visible = true
+	carte.size = Vector2(170, 70)
+	carte.position = Vector2(155, 3)
+	verifier(carte.is_visible_in_tree(), "la carte du guide est là")
+	var r: Rect2 = carte.get_global_rect()
+	for taille in [Vector2(105, 40), Vector2(200, 40)]:
+		h._etiquette.size = taille
+		var t: Vector2 = h._etiquette.size
+		for x in [10.0, 78.0, 140.0, r.get_center().x, r.end.x - 4.0]:
+			var pos: Vector2 = h._hors_du_guide(Vector2(x + 6, 21), Vector2(x, 12))
+			var bulle := Rect2(pos, t)
+			verifier(not bulle.intersects(r) and bulle.position.x >= 0.0, "bulle %s, souris à %d : le guide reste lisible (%s)" % [t, x, pos])
+	verifier(h._hors_du_guide(Vector2(20, 120), Vector2(14, 111)) == Vector2(20, 120), "loin du guide, la bulle suit la souris")
 
 
 func _un_silex() -> String:

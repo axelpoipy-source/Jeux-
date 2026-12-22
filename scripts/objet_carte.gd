@@ -701,7 +701,8 @@ func _process(delta: float) -> void:
 	if _lumiere != null and _lueur > 0.0:
 		# la lumière d'un feu vacille (data « lumiere.scintillement »)
 		_t_lueur += delta
-		_lumiere.energy = _energie * (1.0 + _lueur * (0.6 * sin(_t_lueur * 11.0 + index) + 0.4 * sin(_t_lueur * 6.7 + index * 0.5)))
+		var force: float = carte.cycle.force_des_feux() if carte.cycle != null else 1.0
+		_lumiere.energy = _energie * force * (1.0 + _lueur * (0.6 * sin(_t_lueur * 11.0 + index) + 0.4 * sin(_t_lueur * 6.7 + index * 0.5)))
 	elif _lumiere != null and def.get("lumiere", {}).get("selon_jour", false) and carte.cycle != null:
 		# lumière du dehors (sortie d'une grotte, puits de jour) : elle suit l'heure
 		var l: Dictionary = def["lumiere"]

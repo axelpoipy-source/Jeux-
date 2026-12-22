@@ -47,6 +47,7 @@ func _avertissements() -> void:
 		E._process(1.0)
 	var fatal: float = alertes[-1][0]
 	verifier("à l'aube" in alertes[-1][1], "à zéro : la mort à l'aube est annoncée")
+	verifier(E.membres.size() == 1 and "tu mourras" in alertes[-1][1], "seul survivant : on lui parle à lui (%s)" % alertes[-1][1])
 	while E.vivant:
 		E._process(1.0)
 	verifier(E.temps_jeu - alertes[1][0] > 300.0 and E.temps_jeu > fatal, "du premier « plus rien » à la mort : %.0f s pour réagir" % (E.temps_jeu - alertes[1][0]))

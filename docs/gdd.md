@@ -402,7 +402,7 @@ Une bête touchée détale avec sa harde, de plus en plus lente ; les plus gross
 
 **Boire.** Aucun point d'eau dessiné : on boit au bord de n'importe quelle eau douce (rivière, lac), en touchant l'eau ou avec le bouton d'action ; la mer est salée.
 
-**Lumière.** Le cycle du jour teinte toute la carte (`data/ambiance`), le feu porte sa lumière.
+**Lumière.** Le cycle du jour teinte toute la carte (`data/ambiance`), le feu porte sa lumière : entière du soir au matin, sous l'orage et sous terre, adoucie en plein jour pour ne pas délaver l'herbe (`data/flammes.json` « plein_jour »).
 
 **Sauvegarde.** Fichier séparé (`user://sauvegarde_carte.json`) : graine, état du camp, objets modifiés, objets posés, positions.
 

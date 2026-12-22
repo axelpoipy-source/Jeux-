@@ -3521,7 +3521,25 @@ func _suivre_etiquette() -> void:
 		pos.x = p.x - _etiquette.size.x - 4
 	if pos.y + _etiquette.size.y > ecran.y - 2:
 		pos.y = p.y - _etiquette.size.y - 4
-	_etiquette.position = pos.round()
+	_etiquette.position = _hors_du_guide(pos, p).round()
+
+
+## La bulle ne couvre jamais ce que dit le guide (critique du 23/12 : celle de la saison le cachait) :
+## elle se range du côté du pointeur s'il y a la place, sinon sous la carte.
+func _hors_du_guide(pos: Vector2, p: Vector2) -> Vector2:
+	var t := _etiquette.size
+	if guide == null or not guide._carte.is_visible_in_tree():
+		return pos
+	var r: Rect2 = guide._carte.get_global_rect()
+	if not r.intersects(Rect2(pos, t)):
+		return pos
+	var a_gauche := r.position.x - t.x - 2.0
+	var a_droite := r.end.x + 2.0
+	if p.x <= r.get_center().x and a_gauche >= 2.0:
+		return Vector2(a_gauche, pos.y)
+	if p.x > r.get_center().x and a_droite + t.x <= _taille_ecran().x - 2.0:
+		return Vector2(a_droite, pos.y)
+	return Vector2(pos.x, r.end.y + 2.0)
 
 
 ## Au toucher (téléphone) : le nom se montre 1,5 seconde.

@@ -97,6 +97,21 @@ func _process(_delta: float) -> bool:
 		var ft: Node = k.placer_objet("feu_tribu", p + Vector2(-60, 40))
 		verifier(ft._flammes.size() == 1 and ft._flammes[0]["vive"].sprite_frames.get_frame_texture("flammes", 0).get_width() > 24, "le feu de la tribu a son grand brasier")
 		verifier(float(D.objets["feu_tribu"]["abri"]["rayon_px"]) > float(D.objets["feu_camp"]["abri"]["rayon_px"]), "il chauffe plus loin que le feu de voyage")
+		# ---- sa lumière : douce en plein jour (l'herbe virait au jaune fluo), entière le soir et la nuit
+		var t_avant: float = E.temps_jeu
+		var jour := float(E._tribu()["duree_jour_s"])
+		var ciel_avant: Color = k.cycle.teinte_meteo
+		k.cycle.teinte_meteo = Color.WHITE
+		var forces := {}
+		for heure in [0.3, 0.66, 0.74, 0.85]:
+			E.temps_jeu = jour * heure
+			forces[heure] = k.cycle.force_des_feux()
+		verifier(forces[0.3] < 0.4 and forces[0.66] == 1.0 and forces[0.74] == 1.0 and forces[0.85] == 1.0, "lumière du feu douce à midi, entière du soir à la nuit %s" % str(forces))
+		E.temps_jeu = jour * 0.3
+		k.cycle.teinte_meteo = Color(0.6, 0.6, 0.65)
+		verifier(k.cycle.force_des_feux() == 1.0, "sous un ciel d'orage, le feu éclaire en plein")
+		k.cycle.teinte_meteo = ciel_avant
+		E.temps_jeu = t_avant
 		k.retirer_objet(ft)
 		# ---- fours et foyers du camp
 		for id in ["foyer_pierres", "four_potier", "four_fondeur"]:
