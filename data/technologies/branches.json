@@ -1,5 +1,5 @@
 {
-  "note": "Branches de l'arbre des savoirs : nom, pictogramme dans les bulles, couleur de la bulle maîtrisée. Les bulles se placent d'après les prérequis (premier prérequis = branche mère). Les âges (onglets de l'arbre) suivent docs/chronologie.md ; un âge s'ouvre quand une de ses technologies sort de l'ombre.",
+  "note": "Branches de l'arbre des savoirs : nom, pictogramme dans les bulles, couleur de la bulle maîtrisée. Les bulles se placent d'après les prérequis (premier prérequis = branche mère) ; le tronc, au milieu, mène au dernier « entree_id » des âges. Les âges (onglets de l'arbre) suivent docs/chronologie.md ; un âge s'ouvre quand une de ses technologies sort de l'ombre.",
   "branches": {
     "outils": {
       "nom": "Outils",
@@ -306,6 +306,29 @@
       "entree": "Fusée orbitale réutilisable"
     }
   ],
+  "vue": {
+    "note": "Crans de zoom de l'arbre des savoirs (molette, boutons, pincement) et cran à l'ouverture. Des pas de 0,5 gardent les pixels nets : les images sont dessinées 2 fois plus fines que l'interface.",
+    "zooms": [0.5, 1, 1.5, 2],
+    "zoom_defaut": 1
+  },
+  "debloque": {
+    "note": "Mots de la petite fenêtre « ce que ce savoir débloque » (scripts/debloque.gd). Recettes, bâtiments et productions sont déduits des données ; ici, le nom des gestes partagés par beaucoup d'objets (« clé:action » ou « action ») et des effets permanents (effets.modificateurs).",
+    "titre": "Débloque",
+    "suite": "Ensuite : %s",
+    "davantage": "%s en plus",
+    "gestes": {
+      "abattre": "Abattre les arbres",
+      "abattre:ramasser": "Détacher les moules",
+      "chasser": "Chasser le petit gibier",
+      "chasse_distance:chasser": "Chasser le gros gibier",
+      "pecher": "Pêcher"
+    },
+    "modificateurs": {
+      "prix_savoir": {"icone": "ui/point_savoir.png", "texte": "Savoirs moins chers"},
+      "gestes_chantier": {"icone": "ui/icone_camp.png", "texte": "Chantiers plus rapides"},
+      "feu_camp.duree_vie": {"icone": "ui/branche_feu.png", "texte": "Feux plus durables"}
+    }
+  },
   "points_savoir": {
     "note": "Points de savoir (décision d'Axel, 21/12) : on les gagne en découvrant et on les dépense dans l'arbre, sur un « ? » qui suit un savoir déjà maîtrisé ; le savoir est maîtrisé tout de suite. Un évènement du monde rapporte « par_evenement » point la première fois qu'il survient (« evenements » : valeur propre, motifs à joker *), rien s'il est subi (« ignores »). Le premier motif qui correspond gagne : la simple cueillette et le ramassage ne rapportent rien (sauf le premier silex, exemple d'Axel, et la première argile) : au tout début ils donnaient une dizaine de points en deux minutes. « repetables » rapporte à chaque fois (nouveau venu dans la tribu). Une recette trouvée : « par_recette » (0 depuis le 21/12 au soir : fabriquer pour la première fois signale déjà son évènement, compter les deux doublait les points). Tous les « pratique » gestes utiles (évènements non subis, même déjà vus), un point de pratique : on apprend aussi en refaisant. Prix d'un savoir : son champ « points », sinon « prix_par_epoque » selon son époque (epoques.liste), plus 1 tous les « croissance_par_savoirs » savoirs déjà maîtrisés du même âge (Axel, 21/12 au soir : 15 savoirs en 2 minutes, c'était trop facile).",
     "icone": "ui/point_savoir.png",

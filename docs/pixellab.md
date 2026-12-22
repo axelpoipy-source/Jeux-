@@ -87,3 +87,9 @@ Bataille de 1806 (retour d'Axel : « une image posée sur le fond ») : la foule
 « decoupe » (canon qui recule, homme qui marche), « foule » (rangs repris homme par homme, jetés de côté par les
 « chocs »), « drapeau », « boulets ». Points et zones sont en pixels du décor. Explosions, souffle des canons et fumée
 de la fusée : `outils/assets_cinematique.py` (`explosions`, `panache`), joués par « une_fois ».
+
+Objets (peau de l'atelier, livre, sac) : un objet = un seul dessin. La pièce de la peau (`au_sol`, premier aspect) est
+la source ; `outils/dessins_objets.py` en tire le dessin du livre, celui du sac et l'icône de 20 px, puis
+`outils/outils_en_main.py` l'outil tenu en main. Ne plus redessiner une icône à part (`icones_pro.py integrer` les
+écraserait). Lot 15 : `create-image-pixen` tient très bien une planche de neuf objets nommés (3 x 3, 208 px) pour
+**une seule génération**, contre une vingtaine pour un lot pro : à préférer pour les petits objets.

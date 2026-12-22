@@ -108,8 +108,8 @@ func _process(_delta: float) -> bool:
 		_partie.hud.fermer_panneau()
 	if _n == 400:
 		_photo("antiquite_camp.png")
-		_partie.hud._onglet_age = "antiquite"
 		_partie.hud.basculer("arbre")
+		_partie.hud._arbre.aller_a_l_age("antiquite")
 	if _n == 440:
 		_photo("antiquite_arbre.png")
 		_partie.hud.fermer_panneau()
@@ -135,8 +135,8 @@ func _process(_delta: float) -> bool:
 	if _n == 740:
 		_photo("fer_echange.png")
 		_partie.hud.fermer_panneau()
-		_partie.hud._onglet_age = "antiquite"
 		_partie.hud.basculer("arbre")
+		_partie.hud._arbre.aller_a_l_age("antiquite")
 	if _n == 780:
 		_photo("fer_arbre.png")
 		_partie.hud.fermer_panneau()

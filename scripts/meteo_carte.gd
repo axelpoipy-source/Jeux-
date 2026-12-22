@@ -64,7 +64,8 @@ func _frapper(f: Dictionary, g: int) -> void:
 	_eclair_y = cible.position.y
 	var id: String = f.get("objet", "feu_camp")
 	var pos: Vector2 = cible.position + Vector2(0, 6)
-	if monde.objet_place_proche(id, pos, 60.0) != null:
+	var deja: Node = monde.objet_place_proche(id, pos, 60.0)
+	if deja != null and not deja.eteint:
 		return
 	# l'arbre s'embrase (data/flammes.json « incendie_arbre ») ; ses braises restent ensuite à son pied
 	var inc: Dictionary = Donnees.flammes.get(str(f.get("incendie", "")), {})
