@@ -150,6 +150,7 @@ func _process(_delta: float) -> bool:
 		_partie.hud.fermer_panneau()
 		_reseaux()
 		etat.ajouter_membre(-1)
+		h.position = k.gen.depart        # loin de la grotte du début de partie
 		_entree = h.position + Vector2(0, -30)
 		_grotte = k.placer_objet("grotte", _entree)
 		verifier(_grotte.def.get("libelle_action", "") == "Entrer dans la grotte", "l'action dit d'entrer")
