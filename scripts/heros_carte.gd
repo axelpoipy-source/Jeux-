@@ -146,10 +146,14 @@ static func anim_geste(def: Dictionary) -> String:
 	return "action"
 
 
-## Geste de duree secondes ; fin est appelé à la fin. vers : point regardé.
+## Geste de duree secondes (0 : aucun, l'effet est immédiat) ; fin est appelé à la fin. vers : point regardé.
 func geste(duree: float, fin: Callable, vers = null, anim := "action") -> void:
 	annuler()
 	_lever()
+	if duree <= 0.0:          # rien à faire que d'être là (entrer dans une grotte)
+		if fin.is_valid():
+			fin.call()
+		return
 	_geste_restant = maxf(0.05, duree)
 	_geste_fin = fin
 	Sons.geste(self, anim)
@@ -479,13 +483,18 @@ func _process(delta: float) -> void:
 
 
 ## Clavier et manette du membre dirigé. Renvoie vrai si l'image est prise.
+var pousse := Vector2.ZERO           # où le joueur pousse son personnage (clavier, manette) ; nul sinon
+
+
 func _commandes(delta: float) -> bool:
+	pousse = Vector2.ZERO
 	# clavier : huit directions
 	var dir := Vector2.ZERO
 	if InputMap.has_action("haut"):
 		dir = Input.get_vector("gauche", "droite", "haut", "bas")
 	if dir != Vector2.ZERO:
 		annuler()
+		pousse = dir.normalized()
 		court = InputMap.has_action("courir") and Input.is_action_pressed("courir")
 		_marcher(dir.normalized(), delta)
 		return true
@@ -493,6 +502,7 @@ func _commandes(delta: float) -> bool:
 	var j: Control = partie.joystick if partie and "joystick" in partie else null
 	if j and j.direction != Vector2.ZERO:
 		annuler()
+		pousse = j.direction.normalized()
 		var f: float = j.direction.length()
 		court = f >= float(Donnees.joystick.get("course_au_dela", 0.92))
 		_marcher(j.direction.normalized(), delta, INF, 1.0 if court else clampf(f / 0.9, 0.35, 1.0))

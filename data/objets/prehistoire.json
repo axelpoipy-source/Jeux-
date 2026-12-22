@@ -3402,7 +3402,7 @@
       "passage": "interieur",
       "portee_bouton_px": 8,
       "priorite_action": -11,
-      "duree_usage": 3.0,
+      "duree_usage": 0,
       "evenement": "grotte_exploree",
       "portee_action_px": 36,
       "abri": {

@@ -14,6 +14,7 @@ var _n := 0
 var _ok := true
 var _entree := Vector2.ZERO
 var _grotte: Node
+var _cle := ""
 var _sauve := {}
 var _vus := {}
 var _paroi := Vector2.ZERO
@@ -153,6 +154,7 @@ func _process(_delta: float) -> bool:
 		h.position = k.gen.depart        # loin de la grotte du début de partie
 		_entree = h.position + Vector2(0, -30)
 		_grotte = k.placer_objet("grotte", _entree)
+		_cle = _partie.cle_grotte(_grotte)
 		verifier(_grotte.def.get("libelle_action", "") == "Entrer dans la grotte", "l'action dit d'entrer")
 	if _n == 12:
 		for m in _partie.humains.values():
@@ -178,7 +180,7 @@ func _process(_delta: float) -> bool:
 		etat.inventaire["torche"] = 1
 		etat.equiper("torche")
 		verifier(float(lp.source()["rayon_px"]) > nu * 1.5, "la torche éclaire bien plus loin (%d -> %d)" % [nu, lp.source()["rayon_px"]])
-		var g: RefCounted = k.gen.galerie(0)
+		var g: RefCounted = k.gen.galerie(k.gen.rang_grotte(h.position))
 		verifier(not k.libre((Vector2(g.origine) + Vector2(1, 1)) * k.case_u, 4.0, h), "la roche arrête la marche")
 		verifier(str(etat.meteo("grotte").get("id", "")) == "clair", "ni pluie ni neige sous la roche")
 		verifier(not _partie.camp.place_valide(_recette("feu_tribu"), h.position)["ok"], "on ne bâtit pas dans une grotte")
@@ -208,13 +210,13 @@ func _process(_delta: float) -> bool:
 		_partie.charger()
 	if _n == 420:
 		verifier(_partie.humain.position.distance_to(_paroi) < 40.0, "la partie reprend au même endroit, sous terre")
-		verifier(k.gen.grottes.size() == 1 and k.libre(_partie.humain.position, 3.0, _partie.humain), "les galeries sont là au chargement")
+		verifier(k.gen.rang_ouverte(_cle) >= 0 and k.libre(_partie.humain.position, 3.0, _partie.humain), "les galeries sont là au chargement")
 		var peinte := false
 		for o in k._tous():
 			peinte = peinte or ("epuise" in o and o.def["id"] == "paroi_lisse" and o.epuise and o.sprite.animation == "peinte")
 		verifier(peinte, "la peinture aussi")
 		# marcher jusqu'à la lumière fait sortir
-		var g2: RefCounted = k.gen.galerie(0)
+		var g2: RefCounted = k.gen.galerie(k.gen.rang_grotte(_partie.humain.position))
 		# la sortie n'est que de la lumière : pas de dessin, mais on la touche et elle se voit
 		var so: Node = k.objet_id_proche("sortie_grotte", g2.sortie, 60.0)
 		verifier(so != null and not so.sprite.visible and so._clarte != null and so._clarte.texture != null, "la sortie n'est que de la lumière")
