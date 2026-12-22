@@ -783,9 +783,6 @@ func a_portee_de_clic(o: Node2D) -> bool:
 
 
 func toucher_monde(point: Vector2) -> bool:
-	if not placement.is_empty():
-		deplacer_placement(point)
-		return false
 	# toucher un autre membre de la tribu : le cercle de ses tâches
 	for id in humains:
 		var v: Node2D = humains[id]
@@ -799,8 +796,8 @@ func toucher_monde(point: Vector2) -> bool:
 	if not bool(Donnees.toucher.get("deplacement_au_clic", false)):
 		var proche = monde.objet_sous(point)
 		if proche and is_instance_valid(proche) and not a_portee_de_clic(proche):
-			# hors d'atteinte : un symbole le dit, à l'endroit touché
-			hud.icone_au_point(point, Donnees.texture(str(Donnees.toucher.get("icone_trop_loin", ""))), 2)
+			# hors d'atteinte : une petite phrase le dit, à l'endroit touché
+			hud.phrase_au_point(str(Donnees.toucher.get("texte_trop_loin", "")), point)
 			if hud.guide:
 				hud.guide.rappeler_la_marche()
 		elif proche and is_instance_valid(proche):
@@ -837,7 +834,8 @@ func relacher() -> void:
 
 # ------------------------------------------------------------------ campement
 ## Choisir un bâtiment dans le menu du camp : une amélioration (« remplace ») devient tout de suite un
-## chantier ; un bâtiment neuf passe par le placement (fantôme à déplacer du doigt, puis valider).
+## chantier ; un bâtiment neuf passe par le placement (demande d'Axel du 22/12) : à la souris, le plan
+## fantôme suit le pointeur et un clic le pose ; au doigt, on le glisse, puis on valide.
 func commencer_placement(r: Dictionary) -> void:
 	var v: Dictionary = camp.verifier(r)
 	if not v["ok"]:
@@ -851,22 +849,39 @@ func commencer_placement(r: Dictionary) -> void:
 	if is_nan(p.x):
 		var f0: Node = feu_tribu()
 		p = (f0.position if f0 else humain.position) + Vector2(60, 0)
+	# le camp est hors de l'écran : le plan paraît quand même sous les yeux, près du meneur
+	if humain and not hud.montre_point(p):
+		p = humain.position + Vector2(0, 40)
 	# le plan fantôme du bâtiment, à déplacer du doigt avant de le poser
 	var f := Sprite2D.new()
-	f.texture = camp.texture_plan(r, {})
+	# le bâtiment fini, translucide (le plan pâle se perdait dans l'herbe une fois au bout de la souris)
+	f.texture = camp.texture_plan(r, r.get("cout", {}))
 	f.centered = false
 	f.offset = Vector2(-int(f.texture.get_size().x) / 2, -f.texture.get_size().y)
 	f.z_index = 50
 	monde.objets.add_child(f)
-	placement = {"recette": r, "pos": p, "fantome": f, "ok": false}
+	var zone := ZonePose.new()
+	zone.z_index = 49
+	monde.objets.add_child(zone)
+	placement = {"recette": r, "pos": p, "fantome": f, "zone": zone, "ok": false}
 	_maj_placement()
+	hud.debut_placement()
 
 
 func deplacer_placement(p: Vector2) -> void:
 	if placement.is_empty():
 		return
-	placement["pos"] = p.round()
+	p = p.round()
+	# le plan ne bouge pas : revérifier la place de temps en temps suffit (quelqu'un passe, un arbre tombe)
+	if p == placement["pos"] and Engine.get_process_frames() % 15 != 0:
+		return
+	placement["pos"] = p
 	_maj_placement()
+
+
+## Dessin du plan en cours de placement, dans le monde.
+func rect_placement() -> Rect2:
+	return camp.rect_de(placement["recette"]["place_objet"], placement["pos"])
 
 
 func _maj_placement() -> void:
@@ -875,14 +890,17 @@ func _maj_placement() -> void:
 	var v: Dictionary = camp.place_valide(placement["recette"], placement["pos"])
 	placement["ok"] = v["ok"]
 	placement["raison"] = v["raison"]
-	f.modulate = Color(1, 1, 1, 1) if v["ok"] else Color(1.0, 0.45, 0.4, 0.8)
+	placement["zone"].montrer(camp.zone_de_pose(placement["recette"]), placement["pos"])
+	f.modulate = Color(1, 1, 1, 0.65) if v["ok"] else Color(1.0, 0.4, 0.35, 0.75)
 
 
 func valider_placement() -> void:
 	if placement.is_empty():
 		return
+	_maj_placement()
 	if not placement["ok"]:
 		Etat.dire(placement.get("raison", ""))
+		hud.icone_au_point(rect_placement().get_center(), Donnees.texture("ui/icone_annuler.png"))
 		return
 	var r: Dictionary = placement["recette"]
 	var p: Vector2 = placement["pos"]
@@ -894,8 +912,9 @@ func valider_placement() -> void:
 
 
 func annuler_placement() -> void:
-	if not placement.is_empty() and is_instance_valid(placement["fantome"]):
-		placement["fantome"].queue_free()
+	for cle in ["fantome", "zone"]:
+		if is_instance_valid(placement.get(cle)):
+			placement[cle].queue_free()
 	placement = {}
 
 
@@ -915,6 +934,8 @@ func verifier_recette(r: Dictionary) -> Dictionary:
 	if r.has("remplace") and monde.objet_place_proche(r["remplace"], p, float(r.get("portee_px", 60))) == null:
 		return {"ok": false, "raison": "Il faut être près d'un " + Donnees.objets[r["remplace"]].get("nom", r["remplace"])}
 	if r.has("pres_de") and monde.objet_id_proche(r["pres_de"], p, float(r.get("portee_px", 40))) == null:
+		if monde.objet_id_proche(r["pres_de"], p, float(r.get("portee_px", 40)), true) != null:
+			return {"ok": false, "raison": "Il faut d'abord rallumer le feu."}
 		return {"ok": false, "raison": "Il faut être près d'un " + Donnees.objets[r["pres_de"]].get("nom", r["pres_de"])}
 	if r.has("place_objet") and not r.has("remplace") and _point_de_pose(r) == Vector2.INF:
 		return {"ok": false, "raison": "Il faut un coin de terre sèche pour le poser."}

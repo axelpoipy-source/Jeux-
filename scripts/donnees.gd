@@ -19,6 +19,8 @@ var technologies: Array = []          # ordre de déclaration
 var technologies_par_id: Dictionary = {}
 var branches: Dictionary = {}
 var ages: Array = []                   # âges du jeu, dans l'ordre (onglets de l'arbre)          # branches de l'arbre des savoirs (data/technologies/branches.json)
+var vue_arbre: Dictionary = {}         # crans de zoom de l'arbre des savoirs (branches.json « vue »)
+var mots_debloque: Dictionary = {}     # mots de « ce que ce savoir débloque » (branches.json « debloque »)
 var points_savoir: Dictionary = {}     # règles des points de savoir (branches.json « points_savoir »)
 var epoques: Dictionary = {}           # époques de l'arbre (branches.json « epoques ») : on ne brûle pas les étapes
 var segments: Array = []
@@ -46,6 +48,7 @@ var ramassage_continu: Dictionary = {}  # action maintenue : enchaîner les gest
 var noms_commandes: Dictionary = {}
 const FICHIER_CONTROLES := "user://controles.json"
 var climat: Dictionary = {}
+var effets_du_ciel: Dictionary = {}    # ce que disent saison, temps et ressenti au survol (data/besoins.json)
 var ambiance: Dictionary = {}
 var tutoriel: Dictionary = {}       # data/tutoriel.json : guide du début de partie (scripts/guide.gd)
 var astuces: Dictionary = {}        # data/astuces.json : rubriques et astuces à découvrir
@@ -115,6 +118,10 @@ func charger() -> void:
 	points_savoir.clear()
 	for d in _lire_dossier("technologies"):
 		branches.merge(d.get("branches", {}))
+		if d.has("vue"):
+			vue_arbre = d["vue"]
+		if d.has("debloque"):
+			mots_debloque = d["debloque"]
 		points_savoir.merge(d.get("points_savoir", {}))
 		epoques.merge(d.get("epoques", {}))
 		ages.append_array(d.get("ages", []))
@@ -146,6 +153,7 @@ func charger() -> void:
 	var b := _lire(RACINE + "besoins.json")
 	besoins = b.get("besoins", [])
 	climat = b.get("climat", {})
+	effets_du_ciel = b.get("effets_du_ciel", {})
 	affichage_tribu = b.get("affichage_tribu", {})
 	population = _lire(RACINE + "population.json")
 	apparence = _lire(RACINE + "apparence.json")

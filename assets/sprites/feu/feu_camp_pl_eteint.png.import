@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dtgobqd4urwup"
-path="res://.godot/imported/sac_plein.png-35fee0f4ae59d6dc39e96b911d12821d.ctex"
+uid="uid://b80g2kh62fp6q"
+path="res://.godot/imported/feu_camp_pl_eteint.png-c9b3fa11655a5085a228f595892572ad.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/ui/sac_plein.png"
-dest_files=["res://.godot/imported/sac_plein.png-35fee0f4ae59d6dc39e96b911d12821d.ctex"]
+source_file="res://assets/sprites/feu/feu_camp_pl_eteint.png"
+dest_files=["res://.godot/imported/feu_camp_pl_eteint.png-c9b3fa11655a5085a228f595892572ad.ctex"]
 
 [params]
 
