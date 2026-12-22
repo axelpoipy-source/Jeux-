@@ -5,6 +5,8 @@
       "id": "2026-12-22z",
       "date": "22 décembre, nuit",
       "notes": [
+        {"icone": "ui/besoin_sante.png", "texte": "Si ton personnage meurt, le jeu te dit de quoi, et qui tu joues maintenant."},
+        {"icone": "ui/besoin_nourriture.png", "texte": "Au feu de la tribu, le cœur reste visible, et on te prévient avant que les vivres manquent."},
         {"icone": "ui/icone_camp.png", "texte": "Bâtir près du feu est bien plus facile : les silex et les feuilles au sol se poussent, seul le pied des arbres gêne."},
         {"icone": "ui/icone_confirmer.png", "texte": "Quand tu poses un bâtiment, plus rien ne cache la raison d'un refus."},
         {"icone": "ui/ressources/resine.png", "texte": "À l'atelier, une recette presque prête se montre en pâle et te dit combien il en faut."},
