@@ -155,7 +155,7 @@ func _fermer_creation() -> void:
 func _commencer(g: int, personne: Dictionary) -> void:
 	Engine.time_scale = 1.0
 	vitesse_index = 0
-	await creation.avancer(0.05, "monde")
+	await creation.avancer(0.05)
 	await _construire_et_lancer(g, personne, creation)
 	await creation.finir()
 	_montrer_jeu(true)
@@ -170,13 +170,13 @@ func _construire_et_lancer(g: int, personne: Dictionary = {}, ecran: Node = null
 	Technologies.reinitialiser()
 	await _construire(g)
 	if ecran:
-		await ecran.avancer(0.2, "eau")
+		await ecran.avancer(0.2)
 	var depart := point_de_depart()
 	monde.gen.depart = depart
 	if ecran:
 		# les morceaux de carte un par un, une image entre chacun : le chargement avance pour de vrai
-		await monde.precharger(depart, func(part): await ecran.avancer(0.25 + 0.6 * part, "vie" if part > 0.3 else ""))
-		await ecran.avancer(0.9, "depart")
+		await monde.precharger(depart, func(part): await ecran.avancer(0.25 + 0.6 * part))
+		await ecran.avancer(0.9)
 	monde.suivre(depart, true)
 	# pas de départ dans un arbre ou un rocher
 	var p := depart

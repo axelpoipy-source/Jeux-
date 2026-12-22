@@ -47,9 +47,10 @@ func _jouer() -> void:
 	await _attendre(3)
 	await _photo("4_profil")
 	c.commencer()
-	while c._part < 0.5:
-		await process_frame
-	await _photo("5_chargement")
+	for t in [0.08, 0.3, 0.5, 0.58, 0.72, 0.95]:
+		while c._recit.part < t:
+			await process_frame
+		await _photo("5_recit_%02d" % roundi(t * 100))
 	while _p.creation != null:
 		await process_frame
 	await _attendre(60)

@@ -1,15 +1,15 @@
 extends CanvasLayer
 ## Début d'une nouvelle partie (demande d'Axel, 21/12) : le joueur compose son personnage (silhouette,
-## peau, cheveux, vêtement, nom), puis un petit chargement le montre qui traverse la plaine pendant que
-## le monde se dessine. Tout le contenu est dans data/apparence.json ; le monde n'est construit
+## peau, cheveux, vêtement, nom), puis le chargement raconte le but du jeu en images pendant que le
+## monde se construit (recit_depart.gd). Tout le contenu est dans data/apparence.json ; le monde n'est construit
 ## qu'une fois le personnage choisi (partie_carte.gd, _construire_et_lancer).
 
 signal choisi(personne: Dictionary)
 signal annule
 
+const ScriptRecit := preload("res://scripts/recit_depart.gd")
 const VUES := [["face", false], ["", false], ["dos", false], ["", true]]
 const GRAND := 3.0              # agrandissement du personnage à composer
-const PETIT := 2.0              # et de celui qui marche pendant le chargement
 
 var hud: CanvasLayer            # pour son thème et ses cadres ornés
 var annulable := false          # une partie attend derrière : la croix y ramène
@@ -31,10 +31,7 @@ var _touches: Dictionary = {}    # traits réglés par le joueur : ils survivent
 var _reg: Dictionary = {}
 # chargement
 var _charge := false
-var _voulu := 0.0
-var _part := 0.0
-var _phrase: Label
-var _corde: Control
+var _recit: Control
 
 
 func _ready() -> void:
@@ -57,7 +54,7 @@ func _ready() -> void:
 	add_child(_racine)
 	_decor = Control.new()
 	_decor.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_decor.draw.connect(_dessiner_decor)
+	_decor.draw.connect(func(): ScriptRecit.dessiner_plaine(_decor))
 	_racine.add_child(_decor)
 	_scene = Node2D.new()
 	_scene.draw.connect(_dessiner_ombre)
@@ -81,40 +78,22 @@ func _ecran() -> Vector2:
 func _placer() -> void:
 	var e := _ecran()
 	_racine.size = e
-	_decor.size = e
-	_decor.queue_redraw()
+	if _recit:
+		_recit.placer(e)
 	if _panneau:
+		_decor.size = e
+		_decor.queue_redraw()
 		_panneau.reset_size()
 		_panneau.position = Vector2(e.x - _panneau.size.x - 8, (e.y - _panneau.size.y) / 2).round()
 		_scene.position = Vector2(_panneau.position.x / 2, _sol()).round()
 		_tourner.position = (_scene.position + Vector2(-_tourner.size.x / 2, 8)).round()
 		if _croix:
 			_croix.position = (_panneau.position + Vector2(_panneau.size.x - 21, -5)).max(Vector2(2, 2))
-	if _corde:
-		_corde.position = Vector2(e.x * 0.15, e.y - 22).round()
-		_corde.size = Vector2(e.x * 0.7, 12).round()
-		_phrase.position = Vector2(0, e.y - 44)
-		_phrase.size = Vector2(e.x, 16)
 
 
 ## Hauteur où l'on marche : l'herbe du premier plan.
 func _sol() -> float:
 	return _ecran().y - 50.0
-
-
-## La plaine à l'aube : ciel, puis le fond PixelLab, prolongé par son miroir sur les écrans larges.
-func _dessiner_decor() -> void:
-	var e := _decor.size
-	_decor.draw_rect(Rect2(Vector2.ZERO, e), Donnees.couleur("ciel_1"))
-	for chemin in [["backgrounds/ciel_aube.png", "backgrounds/ciel_aube.png"],
-			["backgrounds/loin_pl_plaine_a.png", "backgrounds/loin_pl_plaine_b.png"]]:
-		var x := 0.0
-		var k := 0
-		while x < e.x:
-			var t := Donnees.texture(chemin[k % 2])
-			_decor.draw_texture(t, Vector2(x, e.y - t.get_size().y))
-			x += t.get_size().x
-			k += 1
 
 
 func _dessiner_ombre() -> void:
@@ -384,40 +363,28 @@ func _notification(what: int) -> void:
 # ------------------------------------------------------------------ chargement
 func _montrer_chargement() -> void:
 	_charge = true
-	for n in [_panneau, _tourner, _croix]:
+	for n in [_panneau, _tourner, _croix, _decor, _scene]:
 		if n:
 			n.queue_free()
 	_panneau = null
 	_croix = null
-	_phrase = Label.new()
-	_phrase.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_phrase.add_theme_font_size_override("font_size", 12)
-	_phrase.add_theme_color_override("font_outline_color", Donnees.couleur("nuit_1"))
-	_phrase.add_theme_constant_override("outline_size", 4)
-	_racine.add_child(_phrase)
-	_corde = Control.new()
-	_corde.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_corde.draw.connect(_dessiner_corde)
-	_racine.add_child(_corde)
-	_poser_sprite(PETIT)
-	_sprite.play("marche")
+	_recit = ScriptRecit.new()
+	_recit.hud = hud
+	_recit.personne = personne
+	_racine.add_child(_recit)
 	_placer()
-	_avancer_marcheur()
 
 
 ## Le chargement en est à part (0 à 1). À attendre : laisse une image se dessiner.
-func avancer(part: float, etape := "") -> void:
-	_voulu = maxf(_voulu, part)
-	var mots: Dictionary = _reg["chargement"]["etapes"]
-	if mots.has(etape):
-		_phrase.text = mots[etape]
+func avancer(part: float) -> void:
+	_recit.voulu = maxf(_recit.voulu, part)
 	await get_tree().process_frame
 
 
-## Attend que le personnage soit arrivé au bout, puis l'écran s'efface sur la partie.
+## Le monde est prêt : attend la fin du récit (ou que le joueur le passe).
 func finir() -> void:
-	_voulu = 1.0
-	while _part < 1.0:
+	_recit.monde_pret()
+	while _recit.part < 1.0:
 		await get_tree().process_frame
 
 
@@ -426,35 +393,3 @@ func effacer() -> void:
 	var tw := create_tween()
 	tw.tween_property(_racine, "modulate:a", 0.0, 0.5)
 	tw.tween_callback(queue_free)
-
-
-func _process(delta: float) -> void:
-	if not _charge or _part >= 1.0:
-		return
-	# une image longue (le monde se construit) ne fait pas bondir le personnage
-	var pas := minf(delta, 0.1) / float(_reg["chargement"]["duree_min_s"])
-	_part = move_toward(_part, _voulu, pas)
-	_avancer_marcheur()
-
-
-func _avancer_marcheur() -> void:
-	_scene.position = Vector2(_corde.position.x + _corde.size.x * _part, _sol()).round()
-	_corde.queue_redraw()
-
-
-## La piste : une cordelette tendue entre deux chevilles d'os, et les pas déjà faits.
-func _dessiner_corde() -> void:
-	var l := _corde.size.x
-	var y := 6.0
-	var ombre := Donnees.couleur("nuit_1")
-	_corde.draw_rect(Rect2(-1, y - 2, l + 2, 4), ombre)
-	var x := 0.0
-	while x < l:
-		var fait := x <= l * _part
-		_corde.draw_rect(Rect2(x, y - 1, minf(3, l - x), 2), Donnees.couleur("sable_3" if fait else "terre_1"))
-		_corde.draw_rect(Rect2(x + 2, y - 1, 1, 2), Donnees.couleur("sable_1" if fait else "nuit_2"))
-		x += 3.0
-	for bout in [0.0, l]:
-		_corde.draw_rect(Rect2(bout - 3, y - 5, 6, 10), ombre)
-		_corde.draw_rect(Rect2(bout - 2, y - 4, 4, 8), Donnees.couleur("sable_3"))
-		_corde.draw_rect(Rect2(bout + 1, y - 4, 1, 8), Donnees.couleur("sable_1"))

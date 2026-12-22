@@ -104,4 +104,4 @@ En haut à droite, peu de boutons (demande d'Axel) : tout réglage va dans le pa
 
 ## 11. Début d'une nouvelle partie
 
-`partie_carte.ouvrir_creation` montre l'écran « Qui es-tu ? » (`scripts/creation_personnage.gd`) puis le chargement, et lance la partie avec le personnage composé. Silhouettes, teintes, mots du chargement : `data/apparence.json`, sans code. Les tests qui posent `carte.tscn` eux-mêmes n'ont pas cet écran ; `nouvelle_partie(graine)` lance toujours tout de suite. Vérifier : `tests/test_creation.gd`, `tests/capture_creation.gd`.
+`partie_carte.ouvrir_creation` montre l'écran « Qui es-tu ? » (`scripts/creation_personnage.gd`) puis le chargement, et lance la partie avec le personnage composé. Le chargement (environ 15 s, demande d'Axel du 22/12) raconte le but du jeu en images, `scripts/recit_depart.gd`. Silhouettes, teintes, actes du récit : `data/apparence.json`, sans code. Les tests qui posent `carte.tscn` eux-mêmes n'ont pas cet écran ; `nouvelle_partie(graine)` lance toujours tout de suite. Vérifier : `tests/test_creation.gd`, `tests/capture_creation.gd`.
