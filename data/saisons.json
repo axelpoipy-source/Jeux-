@@ -1,5 +1,5 @@
 {
-  "note": "Les quatre saisons. Une saison dure duree_jours journées. couleurs : échanges de palette appliqués aux fonds, au sol et aux plantes (« chaud » : version des zones chaudes, sans neige). climat : niveaux de froid ou de chaleur ajoutés partout. recolte : les plantes dont le champ saisons_recolte ne contient pas la saison n'ont pas de fruits. saison_depart : rang de la saison au début d'une partie (1 = été, pour trouver des fruits). vitesse : la marche est ralentie (neige au sol l'hiver). couleurs_carte : échanges propres à la carte vue de dessus (on y voit le sol d'en haut : la neige le couvre davantage) ; à défaut, couleurs. icone : pictogramme de la saison, à côté des jauges.",
+  "note": "Les quatre saisons. Une saison dure duree_jours journées. couleurs : échanges de palette appliqués aux fonds, au sol et aux plantes (« chaud » : version des zones chaudes, sans neige). climat : niveaux de froid ou de chaleur ajoutés partout. recolte : les plantes dont le champ saisons_recolte ne contient pas la saison n'ont pas de fruits. saison_depart : rang de la saison au début d'une partie (1 = été, pour trouver des fruits). vitesse : la marche est ralentie (neige au sol l'hiver). couleurs_carte : échanges propres à la carte vue de dessus (on y voit le sol d'en haut : la neige le couvre davantage) ; à défaut, couleurs. icone : pictogramme de la saison. cadran : la montre des saisons à côté des jauges (scripts/cadran_saisons.gd, dessins outils/assets_cadran.py, un par âge) ; longueur de l'aiguille et rayon de l'astre du jour en unités, teintes du bord vers le clair.",
   "duree_jours": 12,
   "transition_jours": 2,
   "saisons": [
@@ -77,5 +77,13 @@
       "vitesse": 0.9
     }
   ],
-  "saison_depart": 1
+  "saison_depart": 1,
+  "cadran": {
+    "image": "ui/cadran_saisons.png",
+    "longueur": 7.5,
+    "aiguille": ["brun_1", "ocre_rouge_3", "ocre_rouge_4"],
+    "rayon_astre": 10.0,
+    "soleil": ["roux_1", "sable_2", "ciel_4"],
+    "lune": ["nuit_1", "neige_ombre", "ciel_4"]
+  }
 }

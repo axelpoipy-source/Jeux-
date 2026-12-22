@@ -22,6 +22,7 @@ Temps réel avec pause (barre d'espace) et trois vitesses (×1, ×2, ×4). La bo
 
 ### Temps
 - Une journée dure 6 minutes à ×1 ; une saison dure 12 journées ; une année, 4 saisons (jours et saisons ralentis à la demande d'Axel, 17/12 ; réglages : `data/population.json` tribu.duree_jour_s, `data/saisons.json` duree_jours).
+- Le temps se lit sur le cadran des saisons, en haut à gauche (demande d'Axel, 22/12) : quatre quartiers, une aiguille qui fait un tour par an sans à-coup, un petit soleil (une lune la nuit) qui fait le tour du cercle en une journée. Touché, il dit l'effet de la saison et dans combien de jours vient la suivante. Sa matière suit l'âge (os, bronze, fer, marbre, chêne).
 - Nuit : visibilité réduite, froid, danger accru hors de portée du feu.
 
 ## Ressources
@@ -316,7 +317,7 @@ Zoom (17/12, demande d'Axel) : Ctrl + molette (la molette seule choisit la case 
 
 « Pouvoir rentrer dans les grottes avec une nouvelle carte et des galeries. » L'action sur une entrée de grotte fait passer dessous, par un court fondu au noir. Chaque entrée mène à son propre réseau : une salle d'entrée, six à neuf salles reliées par des galeries sinueuses, une ou deux boucles et des culs-de-sac. Il est tiré de la graine du monde et de l'entrée : on retrouve toujours la même grotte, et ce qu'on y a pris, peint ou miné reste fait.
 
-- **Le noir.** Il fait noir à toute heure. Les mains vides, on ne voit qu'à quelques pas ; la torche ou la lampe à graisse équipée éclaire loin (et aussi la nuit, dehors). La lumière du jour entre par la sortie et par les puits de jour, et baisse avec le soir.
+- **Le noir.** Il fait noir à toute heure. Les mains vides, on ne voit qu'à quelques pas ; la torche ou la lampe à graisse équipée éclaire loin (et aussi la nuit, dehors). La lumière du jour entre par la sortie et par les puits de jour, et baisse avec le soir. La sortie n'est pas un décor : une brèche ouverte dans la roche, pleine de clarté, qui s'étale sur le sol (Axel, 22/12) ; crème le jour, bleutée la nuit.
 - **Les salles.** Sanctuaire aux parois peintes par d'autres avant nous, tanière d'ours, lac souterrain où l'on boit, forêt de stalagmites et de colonnes, puits de jour, parfois un filon de cuivre. Silex, ocre et os dans les culs-de-sac ; chauves-souris qui s'envolent quand on approche.
 - **Peindre.** Une paroi lisse reçoit la peinture pariétale de la tribu et la garde.
 - **La carte.** Sous terre, le bouton de la carte montre la carte de la grotte, qui se dévoile galerie par galerie.

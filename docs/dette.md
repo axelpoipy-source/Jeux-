@@ -55,7 +55,6 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 
 ## Atelier de fabrication (17/12)
 - Les produits sans dessin « au_sol » (outils, vêtements, pot, radeau, pirogue) s'affichent sur la peau et dans le livre avec leur petite icône et un « ×n » : à dessiner en grand comme les matières premières.
-- La peau tendue de l'atelier est la même à tous les âges : prévoir natte, puis toile tissée, selon l'âge.
 - Le glisser-déposer de l'atelier se vérifie avec un affichage (tests/test_glisser.gd sous xvfb-run), pas dans lancer_tests.sh (sans écran, le lâcher ne connaît pas la position du pointeur).
 
 | 2026-12-17 | Fond PixelLab | Deux plans lointains PixelLab : montagnes et forêt de conifères (forêt, montagne), plaine vallonnée avec rivière (plaine, rivière), agrandi x3 car l'outil plafonne à 400 px : pixels plus gros que ceux des personnages. Ciel retiré par couleur ; la neige encadrée de roche est gardée, mais un liseré de neige en bord de versant peut manquer. Raccord sans couture par une copie retournée : la paire A|B est assemblée en un seul motif répété (monde.gd). Le lointain est tiré par continent (plus par biome) pour que plaine et rivières gardent le même horizon. Le marais n'a pas le fond de plaine (pas encore de fond PixelLab dédié). | Générer des plans séparés (montagnes, collines, forêt) par biome quand les générations le permettent ; retoucher les sommets. |
@@ -323,3 +322,7 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 - Une rive à moins de 1 440 unités du feu suffit toujours à la tribu : le trou d'eau n'est vital que pour un camp plus loin, ailleurs il évite surtout l'aller-retour à la rivière.
 - Boire est un geste montré : la soif de la tribu reste comptée en commun, une gorgée manquée ne coûte rien.
 - Dessin fait par code (`outils/assets_trou_eau.py`), PixelLab étant à zéro.
+- Les villageois marchent toujours en ligne droite, sans chercher de chemin : coincés 2 s contre un rocher, ils renoncent et font autre chose (`camp.json`, « pietine_s » ; avant, ils y piétinaient sans fin). Sur 12 graines, un villageois sur une seule n'a pas atteint le trou d'eau en quatre minutes de jeu ; la tribu a quand même son eau.
+
+- Atelier (22/12) : le sol d'herbe et la peau sont peints par code (`outils/atelier_prairie.py`, avec les plantes et cailloux déjà dessinés par PixelLab), PixelLab étant à zéro. Axel les veut par PixelLab : dès que le crédit revient, lancer `python3 outils/pixellab/commandes/lot16_atelier.py demander` (4 générations) puis `… integrer <essai de peau> <essai de sol>` après avoir choisi. Les trois boutons (fabriquer, reprendre, livre) sont aussi dessinés par code (`outils/assets_boutons_atelier.py`), autour du silex et du percuteur de PixelLab.
+

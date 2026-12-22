@@ -4,7 +4,7 @@ extends SceneTree
 ##  - camp loin de l'eau : la tribu s'affaiblit et le guide mène au trou d'eau, de l'arbre au plan ;
 ##  - trou d'eau ou puits bâti : l'eau ne manque plus, l'état de la tribu ne baisse plus ;
 ##  - chaque villageois, quelle que soit sa tâche, va y boire, un à la fois ; sinon à la rive proche.
-## Usage : godot --headless --path . -s tests/test_point_eau.gd
+## Usage : godot --headless --fixed-fps 60 --path . -s tests/test_point_eau.gd [-- graine]
 
 var echecs := 0
 var E: Node
@@ -38,7 +38,8 @@ func _jouer() -> void:
 	p = load("res://scenes/carte.tscn").instantiate()
 	root.add_child(p)
 	await _attendre(3)
-	p.nouvelle_partie(7)
+	var args := OS.get_cmdline_user_args()
+	p.nouvelle_partie(int(args[0]) if args.size() > 0 else 7)
 	await _attendre(3)
 	p.hud.fermer_panneau()
 	var camp: Node = p.camp

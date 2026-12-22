@@ -193,6 +193,9 @@
     "suite_ecart_px": 18,
     "boire_sous": 45,
     "chercher_eau_px": 400,
+    "pietine_s": 2.0,
+    "pietine_px": 8,
+    "note_pietine": "Un villageois qui marche pietine_s secondes sans s'éloigner de pietine_px est coincé contre un obstacle : il renonce et cherche autre chose.",
     "boire_au_camp": {
       "note": "Autour du feu de la tribu, chacun va boire de temps en temps (demande d'Axel, 22/12) : au point d'eau du camp (bloc « camp.eau_potable » : trou d'eau, puits, aqueduc), un à la fois, sinon à la rive si elle est à moins de chercher_eau_px. premiere_s : délai avant la première gorgée ; toutes_les_s : entre deux ; attente_s : quand la place est prise.",
       "premiere_s": [6, 40],

@@ -31,6 +31,9 @@ var _reflexion := 0.0
 var _charge := 0                     # gestes faits depuis le dernier retour au camp
 var _boire_ici := false              # la marche en cours mène au bord de l'eau, pour boire
 var _soif := -1.0                    # au camp : temps avant d'aller boire (data/camp.json « boire_au_camp »)
+var _va_boire := false               # la marche en cours mène au point d'eau du camp
+var _ancre := Vector2.INF            # d'où il n'a presque pas bougé…
+var _sur_place := 0.0                # …et depuis combien de temps, en marchant
 var _icone_tache: Texture2D = null
 var _appele_par: Node2D = null       # le joueur qui l'a appelé pour cette chasse
 var _renfort := 0.0              # temps restant à suivre le meneur pour une grosse chasse
@@ -133,6 +136,7 @@ func aller_agir(o: Node, en_courant := false) -> void:
 	if occupe():
 		return
 	_boire_ici = false
+	_va_boire = false
 	cible_objet = o
 	cible = o.position
 	court = en_courant
@@ -529,9 +533,10 @@ func _vers_la_cible(delta: float) -> void:
 		var avant := position
 		_marcher(vers.normalized(), delta, vers.length())
 		# coincé contre un obstacle : on agit si l'objet est assez près, sinon on renonce
-		if position.distance_to(avant) < 0.05:
+		var pietine := not selectionne and _pietine(delta)
+		if position.distance_to(avant) < 0.05 or pietine:
 			_bloque += delta
-			if _bloque > 0.3:
+			if _bloque > 0.3 or pietine:
 				_bloque = 0.0
 				var o := cible_objet
 				annuler()
@@ -544,6 +549,9 @@ func _vers_la_cible(delta: float) -> void:
 					# hors d'atteinte (derrière l'eau, des troncs) : on l'oublie un moment (le meneur aussi,
 					# pour que le ramassage continu passe à l'objet suivant au lieu de buter dessus)
 					inaccessibles[o] = Etat.temps_jeu + 40.0
+					if _va_boire:
+						inaccessibles[o] = Etat.temps_jeu + 8.0      # il n'a pas bu : il retentera d'ailleurs
+						_soif = 8.0
 					if selectionne and partie and partie.humain == self and partie.hud:
 						partie.hud.dire_bloque(o)
 					if not selectionne:
@@ -553,6 +561,21 @@ func _vers_la_cible(delta: float) -> void:
 		return
 	if sprite.animation != _nom_repos():
 		sprite.play(_nom_repos())
+
+
+## Un villageois va et vient contre un rocher sans avancer : ses petits pas de côté le trompaient, il y
+## restait pour toujours (data/camp.json « travail », pietine_s et pietine_px).
+func _pietine(delta: float) -> bool:
+	var tr: Dictionary = Donnees.camp.get("travail", {})
+	if position.distance_to(_ancre) > float(tr.get("pietine_px", 8)):
+		_ancre = position
+		_sur_place = 0.0
+		return false
+	_sur_place += delta
+	if _sur_place < float(tr.get("pietine_s", 2.0)):
+		return false
+	_ancre = Vector2.INF
+	return true
 
 
 # ------------------------------------------------------------------ vie autonome
@@ -579,6 +602,9 @@ func _arrive() -> void:
 		return
 	if _boire_ici:
 		_boire_ici = false
+		if Etat.gestion_tribu and carte.eau_proche(position, portee).is_empty():
+			_soif = 10.0          # arrêté en chemin, loin de la rive : il retentera
+			return
 		var e: Dictionary = Donnees.objets.get("point_eau", {})
 		var id := membre_id
 		geste(float(e.get("duree_usage", 1.5)), func(): Etat.appliquer_besoins(e.get("effet_besoins", {}), id),
@@ -669,15 +695,16 @@ func _aller_boire(tr: Dictionary) -> bool:
 		return false
 	var delai: Array = c["toutes_les_s"]
 	_soif = _rng.randf_range(float(delai[0]), float(delai[1]))
-	var points: Array = partie.camp.points_d_eau().filter(func(o): return not evite(o))
+	var points: Array = partie.camp.points_d_eau()
 	if not points.is_empty():
-		var libres: Array = points.filter(func(o): return int(partie.camp.reservations.get(o, membre_id)) == membre_id)
+		var libres: Array = points.filter(func(o): return not evite(o) and int(partie.camp.reservations.get(o, membre_id)) == membre_id)
 		if libres.is_empty():
-			_soif = float(c.get("attente_s", 5))      # quelqu'un y boit : on attend son tour
+			_soif = float(c.get("attente_s", 5))      # quelqu'un y boit, ou le chemin est barré : plus tard
 			return false
 		libres.sort_custom(func(a, b): return position.distance_squared_to(a.position) < position.distance_squared_to(b.position))
 		partie.camp.reserver(libres[0], membre_id)
 		aller_agir(libres[0])
+		_va_boire = true
 		return true
 	var eau: Dictionary = carte.eau_proche(position, float(tr.get("chercher_eau_px", 400)))
 	if eau.is_empty() or int(eau["type"]) == 2:
