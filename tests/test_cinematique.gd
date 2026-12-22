@@ -42,6 +42,25 @@ func _initialize() -> void:
 		for s in c.scenes:
 			inconnus += s["decl"].get("boucles", {}).keys().filter(func(b): return S.flux_ambiance(b) == null)
 		verifier(inconnus.is_empty(), "%s : les sons existent %s" % [sil, inconnus])
+		# les chemins suivis pas à pas : instants dans l'ordre, animations connues, et l'homme reprend sa place d'une scène à l'autre
+		var pas_faux := []
+		var places := {}
+		for sc in c.scenes:
+			var id: String = sc["decl"]["id"]
+			for o in sc["decl"]["couches"]:
+				var et: Array = o.get("etapes", [])
+				for k in range(1, et.size()):
+					if float(et[k][0]) <= float(et[k - 1][0]) or et[k].size() != et[0].size():
+						pas_faux.append([id, et[k]])
+				if str(o.get("humain", "")) == "heros" and id in ["monde", "vision", "retour"]:
+					places[id] = Vector2(et[-1][1], et[-1][2]) if not et.is_empty() else Vector2(o["x"], o["y"])
+			for o in sc["couches"]:
+				if o["decl"].has("etapes") and o["noeud"] is AnimatedSprite2D:
+					for e in o["decl"]["etapes"]:
+						if not o["noeud"].sprite_frames.has_animation(e[3]):
+							pas_faux.append([id, e])
+		verifier(pas_faux.is_empty(), "%s : les chemins des personnages se tiennent %s" % [sil, pas_faux])
+		verifier(places.size() == 3 and places["monde"] == places["vision"] and places["monde"] == places["retour"], "%s : l'homme garde sa place dans la prairie %s" % [sil, places])
 		# d'un bout à l'autre : une seule scène à l'écran, deux pendant un fondu
 		var vues := {}
 		var trop := 0

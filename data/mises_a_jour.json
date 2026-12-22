@@ -2,6 +2,15 @@
   "note": "Notes de mises à jour montrées dans le petit onglet discret (rouleau de peau). La plus récente EN PREMIER. Une entrée par publication : id unique (date + lettre), date lisible, notes courtes pour un joueur (une phrase, sans jargon), chacune avec une icône (chemin sous assets/, 20x20 px fins conseillé). Marche à suivre : CLAUDE.md, section « Notes de mises à jour ».",
   "mises_a_jour": [
     {
+      "id": "2026-12-22k",
+      "date": "22 décembre, tard",
+      "notes": [
+        {"icone": "ui/icone_camp.png", "texte": "Cinématique : l'homme sort vraiment de sa grotte et marche dans l'herbe, plus dans le vide."},
+        {"icone": "ui/carte_tribu.png", "texte": "Ta tribu, les villageois et les habitants de la cité suivent maintenant les sentiers et les places."},
+        {"icone": "ui/icone_confirmer.png", "texte": "Sur la planète lointaine, le dôme coupé en deux est réparé."}
+      ]
+    },
+    {
       "id": "2026-12-22j",
       "date": "22 décembre, nuit",
       "notes": [

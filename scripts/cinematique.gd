@@ -807,8 +807,8 @@ func _cadrer(s: Dictionary, t: float, longueur: float) -> void:
 	s["noeud"].position = (lieu * 2.0).round() / 2.0
 
 
-## Un personnage qui enchaîne plusieurs gestes : « etapes », [instant, x, y, animation] chacune. Il va d'une place à la
-## suivante, et joue l'animation de la dernière étape commencée.
+## Un personnage qui enchaîne plusieurs gestes : « etapes », [instant, x, y, animation, taille éventuelle] chacune. Il va
+## d'une place à la suivante (un chemin suivi pas à pas), et joue l'animation de la dernière étape commencée.
 func _suivre_etapes(n: AnimatedSprite2D, etapes: Array, t: float) -> Vector2:
 	var k := 0
 	while k + 1 < etapes.size() and t >= float(etapes[k + 1][0]):
@@ -817,9 +817,15 @@ func _suivre_etapes(n: AnimatedSprite2D, etapes: Array, t: float) -> Vector2:
 	if n.animation != e[3]:
 		n.play(e[3])
 	var p := Vector2(float(e[1]), float(e[2]))
+	var taille := float(e[4]) if e.size() > 4 else 1.0
 	if k + 1 < etapes.size():
 		var s: Array = etapes[k + 1]
-		p = p.lerp(Vector2(float(s[1]), float(s[2])), clampf((t - float(e[0])) / (float(s[0]) - float(e[0])), 0.0, 1.0))
+		var f := clampf((t - float(e[0])) / (float(s[0]) - float(e[0])), 0.0, 1.0)
+		p = p.lerp(Vector2(float(s[1]), float(s[2])), f)
+		if e.size() > 4 and s.size() > 4:
+			taille = lerpf(taille, float(s[4]), f)
+	if e.size() > 4:
+		n.scale = Vector2(taille, taille)
 	return p
 
 
