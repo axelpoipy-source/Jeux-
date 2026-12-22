@@ -3740,7 +3740,7 @@
         "nourriture": "Sans vivres, l'un de vous mourra à l'aube !"
       },
       "vide": {
-        "eau": "Le camp n'a pas d'eau : la tribu s'affaiblit.",
+        "eau": "Le camp n'a pas d'eau : creuse un trou d'eau près du feu.",
         "nourriture": "Plus rien à manger : la tribu s'affaiblit."
       },
       "bientot": {

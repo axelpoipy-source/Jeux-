@@ -29,7 +29,7 @@
     "froid": {"icone": "ui/ressenti_froid.png", "texte": "Moins froid au camp"},
     "chaleur": {"icone": "ui/ressenti_chaleur.png", "texte": "Moins chaud au camp"},
     "rechauffe": {"icone": "ui/besoin_sante.png", "texte": "Réchauffe et soigne"},
-    "eau_potable": {"icone": "ui/besoin_eau.png", "texte": "De l'eau au camp"},
+    "eau_potable": {"icone": "ui/besoin_eau.png", "texte": "La tribu y boit"},
     "vitesse": {"icone": "ui/branche_voyage.png", "texte": "On marche plus vite"},
     "bonus_etat_jour": {"icone": "ui/besoin_sante.png", "texte": "La tribu va mieux"},
     "sommeil": {"icone": "ui/besoin_sommeil.png", "texte": "On s'y repose"}
@@ -198,7 +198,16 @@
     "rayon_errance_px": 56,
     "suite_ecart_px": 18,
     "boire_sous": 45,
-    "chercher_eau_px": 400
+    "chercher_eau_px": 400,
+    "pietine_s": 2.0,
+    "pietine_px": 8,
+    "note_pietine": "Un villageois qui marche pietine_s secondes sans s'éloigner de pietine_px est coincé contre un obstacle : il renonce et cherche autre chose.",
+    "boire_au_camp": {
+      "note": "Autour du feu de la tribu, chacun va boire de temps en temps (demande d'Axel, 22/12) : au point d'eau du camp (bloc « camp.eau_potable » : trou d'eau, puits, aqueduc), un à la fois, sinon à la rive si elle est à moins de chercher_eau_px. premiere_s : délai avant la première gorgée ; toutes_les_s : entre deux ; attente_s : quand la place est prise.",
+      "premiere_s": [6, 40],
+      "toutes_les_s": [80, 150],
+      "attente_s": 5
+    }
   },
   "rencontres": {
     "objet": "etranger",

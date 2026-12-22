@@ -296,6 +296,12 @@ PLANS["four_potier"] = {
     "ordre": [et("pierre", None, 4, caches=[noyau("pierre", P(22, 40, 72, 36, 72, 48, 46, 56, 22, 54), 4, rangs=1)]),
               et("argile", "dome", 6, rangs=3), et("argile", ["p1", "p2"])]}
 
+PLANS["trou_eau"] = {
+    "zones": [("pierres", TOUT), ("terre", P(56, 14, 71, 14, 71, 40, 59, 40, 60, 26, 56, 20)), ("baton", L(66, 0, 61, 24, w=6)),
+              ("fosse", E(31, 30, 21, 8))],
+    "ordre": [et("bois", [("baton", "terre")], caches=[[("masque", "terre", E(31, 30, 25, 12))]]),
+              et("pierre", "pierres", 5, rangs=1), et("pierre", ["fosse"])]}
+
 PLANS["puits"] = {
     "zones": [("barre", TOUT), ("mur", P(10, 32, 54, 32, 55, 72, 11, 72)), ("pg", L(6, 16, 9, 30, 9, 68, w=5)), ("pd", L(56, 6, 56, 54, w=5)), ("pd", R(47, 0, 55, 5)),
               ("barre", L(2, 26, 62, 4)), ("barre", R(28, 10, 40, 32)), ("barre", L(33, 14, 33, 50)), ("seau", P(53, 53, 72, 53, 70, 76, 54, 76))],

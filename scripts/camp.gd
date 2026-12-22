@@ -40,6 +40,11 @@ func batiments() -> Array:
 	return res
 
 
+## Où l'on boit au camp : trou d'eau, puits, aqueduc (bloc « camp.eau_potable »).
+func points_d_eau() -> Array:
+	return batiments().filter(func(o): return o.def["camp"].get("eau_potable", false) and o.est_interactif())
+
+
 func chantiers() -> Array:
 	var res := []
 	if partie == null or partie.monde == null:
