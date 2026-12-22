@@ -31,6 +31,8 @@ var _vers: Dictionary = {}              # numéro -> nom de l'appareil sur le se
 var _connexions: Dictionary = {}        # numéro -> [WebRTCPeerConnection, temps d'attente]
 var _relies: Dictionary = {}
 var _recomposer: Dictionary = {}        # numéro -> [morceaux reçus]
+var _repris := false                    # hôte : partie rouverte sous un code déjà donné
+var _refus := 0                         # combien de fois ce code était encore pris
 var _attente := -1.0                    # invité : temps passé à chercher l'hôte
 
 
@@ -51,8 +53,11 @@ static func tirer(n: int) -> String:
 	return s
 
 
-func ouvrir() -> void:
+## code_voulu : rouvrir une partie sous le même code (le lien déjà envoyé marche encore).
+func ouvrir(code_voulu := "") -> void:
 	hote = true
+	_repris = code_voulu != ""
+	_refus = 0
 	if directe:
 		var p := WebSocketMultiplayerPeer.new()
 		if p.create_server(PORT) != OK:
@@ -62,7 +67,7 @@ func ouvrir() -> void:
 		code = "127.0.0.1"
 		prete.emit(code)
 		return
-	code = tirer(8)
+	code = code_voulu if _repris else tirer(8)
 	_moi = str(_conf().get("prefixe", "")) + code
 	var r := WebRTCMultiplayerPeer.new()
 	r.create_server()
@@ -243,7 +248,14 @@ func _sur_ouvert() -> void:
 		_dire("OFFER", str(_conf().get("prefixe", "")) + code, {"t": "bonjour"})
 
 
-func _sur_coupe(_nom_pris: bool) -> void:
+func _sur_coupe(nom_pris: bool) -> void:
+	if nom_pris and _repris and not _joint:
+		# juste après un rechargement, le service garde le nom quelques secondes ; au-delà, la partie
+		# est encore ouverte dans un autre onglet
+		_refus += 1
+		if _refus >= int(_conf().get("essais_reprise", 3)):
+			echec.emit("deja_ouverte")
+			return
 	if hote or _connexions.is_empty():
 		# l'hôte reste joignable : le service est rappelé sous le même nom
 		_reprise = float(_conf().get("reprise_s", 4.0))

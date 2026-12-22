@@ -10,6 +10,7 @@ signal change                           # la fenêtre « Jouer ensemble » doit 
 const Liaison := preload("res://scripts/liaison.gd")
 const Voisinage := preload("res://scripts/voisinage.gd")
 const FICHIER_JOUEUR := "user://joueur.json"
+const FICHIER_HOTE := "user://partie_ouverte.json"      # le code de la partie que cet appareil a ouverte
 
 var partie: Node = null
 var directe := false                    # tests : liaison par adresse plutôt que par le web
@@ -17,6 +18,7 @@ var identite := ""                      # nom secret de cet appareil : on retrou
 var etat := "seul"                      # seul, recherche, voisins, demande, ouverture, hote, connexion, invite, echec
 var raison := ""                        # pourquoi la liaison a échoué (clé des messages)
 var code := ""
+var rouverte := false                   # hôte : partie rouverte par son propre lien
 var en_pause := false                   # la pause voulue par l'hôte, la même pour tous
 var joueurs: Array = []                 # [{id: membre, rang}] : qui dirige qui, l'hôte d'abord
 var demandes: Array = []                # hôte : [{src, nom}] ceux d'à côté qui attendent une réponse
@@ -27,6 +29,7 @@ var _a_rejoindre := ""
 var _personne: Dictionary = {}          # invité : le personnage qu'il a composé, il l'emmène chez l'hôte
 var _moi := 0                           # invité : le membre qu'il dirige
 var _charge := false                    # invité : le monde de l'hôte est prêt
+var _t_accueil := 0.0                    # invité relié : temps passé à attendre la réponse de l'hôte
 var _t_pos := 0.0
 var _t_etat := 0.0
 var _t_betes := 0.0
@@ -205,14 +208,39 @@ func annuler_recherche() -> void:
 		_passer("seul")
 
 
-func inviter() -> void:
+## c : le code d'une partie que cet appareil avait déjà ouverte, pour que le lien envoyé marche encore.
+func inviter(c := "") -> void:
 	if not _libre():
 		return
 	_fermer_voisinage()
 	en_pause = false
 	_nouvelle_liaison()
+	rouverte = c != ""
 	_passer("ouverture")
-	_liaison.ouvrir()
+	_liaison.ouvrir(c)
+
+
+## Le code de la partie ouverte par cet appareil, "" s'il l'a refermée : l'hôte qui ouvre ou recharge
+## son propre lien retrouve sa partie, il n'attend pas un hôte qui serait lui-même.
+func ma_partie() -> String:
+	var f := FileAccess.open(FICHIER_HOTE, FileAccess.READ)
+	var d = JSON.parse_string(f.get_as_text()) if f else null
+	return str(d.get("code", "")) if d is Dictionary else ""
+
+
+func _noter_partie(c: String) -> void:
+	var f := FileAccess.open(FICHIER_HOTE, FileAccess.WRITE)
+	if f:
+		f.store_string(JSON.stringify({"code": c}))
+
+
+## Un lien a été ouvert : chez l'hôte qui l'a envoyé, sa partie se rouvre ; chez un ami, il entre.
+func suivre_lien(c: String) -> void:
+	if c == ma_partie():
+		_oublier_lien()
+		inviter(c)
+	else:
+		rejoindre(c)
 
 
 func rejoindre(c: String) -> void:
@@ -222,6 +250,7 @@ func rejoindre(c: String) -> void:
 	code = c
 	partie.sauvegarder()
 	_personne = Apparence.de_membre(Etat.membre(partie.humain.membre_id)) if partie.humain else {}
+	_t_accueil = 0.0
 	_nouvelle_liaison()
 	_passer("connexion")
 	_liaison.rejoindre(c)
@@ -234,6 +263,7 @@ func arreter() -> void:
 	_fermer_voisinage()
 	var etait_invite := Etat.invite
 	if etat == "hote":
+		_noter_partie("")
 		for id in _pairs.keys():
 			_liaison.envoyer(id, {"t": "adieu"})
 			_rendre(id)
@@ -250,9 +280,9 @@ func arreter() -> void:
 	_en_cours = []
 	Etat.invite = false
 	Etat.diriges.clear()
+	_oublier_lien()
 	_passer("seul")
 	if etait_invite:
-		_oublier_lien()
 		get_tree().paused = false
 		Engine.time_scale = 1.0
 		partie.vitesse_index = 0
@@ -275,6 +305,7 @@ func _sur_echec(cle: String) -> void:
 func _sur_prete(c: String) -> void:
 	code = c
 	if etat == "ouverture":
+		_noter_partie(c)
 		_passer("hote")
 		if not directe:
 			_se_montrer()
@@ -776,11 +807,17 @@ func _actualiser(m: Dictionary) -> void:
 func _process(delta: float) -> void:
 	if partie == null or partie.monde == null or partie.humain == null:
 		return
+	if etat == "connexion" and _liaison != null and _liaison.relies().has(1):
+		# relié, mais l'hôte ne répond pas : son jeu est caché, donc arrêté
+		_t_accueil += delta / maxf(0.01, Engine.time_scale)
+		if _t_accueil > float(conf().get("delai_accueil_s", 20.0)):
+			_sur_echec("hote_cache")
+			return
 	# par un lien, l'arrivant compose d'abord son personnage : on attend que son écran se soit effacé
-	if _a_rejoindre != "" and partie.get("creation") == null:
+	if _a_rejoindre != "" and partie.get("creation") == null and partie.hud.visible:
 		var c := _a_rejoindre
 		_a_rejoindre = ""
-		rejoindre(c)
+		suivre_lien(c)
 		partie.hud.montrer_ensemble()
 		return
 	if not actif():

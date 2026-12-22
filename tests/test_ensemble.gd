@@ -97,6 +97,21 @@ func _hote() -> void:
 	verifier(OS.get_process_exit_code(pid) == 0, "tout est bon du côté de l'invité")
 	e.arreter()
 	verifier(e.etat == "seul" and not E.invite, "l'hôte continue seul")
+	verifier(e.ma_partie() == "", "la partie fermée est oubliée")
+	# l'hôte qui ouvre ou recharge son propre lien (Axel, 22/12) : il retrouve sa partie, jamais invité chez lui
+	e._noter_partie("127.0.0.1")
+	e.suivre_lien("127.0.0.1")
+	verifier(e.rouverte and e.etat in ["ouverture", "hote"], "mon propre lien rouvre ma partie")
+	verifier(await jusqua(func(): return e.etat == "hote" and not E.invite, 5.0), "et j'en suis l'hôte")
+	e._fermer_liaison()
+	e._passer("seul")
+	e.suivre_lien("127.0.0.9")
+	verifier(e.etat == "connexion", "le lien d'un autre me fait entrer chez lui")
+	partie.hud.montrer_ensemble()
+	e.arreter()
+	verifier(e.etat == "seul" and not E.invite, "et l'attente s'annule")
+	partie.hud.fermer_panneau()
+	e._noter_partie("")
 
 
 ## Prépare de quoi faire, puis regarde ce que l'invité fait vraiment dans le monde de l'hôte.

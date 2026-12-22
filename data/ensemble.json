@@ -7,11 +7,13 @@
     "version": "1.5.4",
     "prefixe": "aube-des-ages-",
     "battement_s": 5.0,
-    "reprise_s": 4.0
+    "reprise_s": 4.0,
+    "essais_reprise": 3
   },
   "annonceurs": ["stun:stun.l.google.com:19302", "stun:stun.cloudflare.com:3478"],
   "voisinage": {"parties_max": 3, "delai_adresse_s": 8.0, "delai_recherche_s": 5.0},
   "delai_liaison_s": 30.0,
+  "delai_accueil_s": 20.0,
   "positions_par_s": 12.0,
   "etat_toutes_les_s": 2.0,
   "betes_par_s": 6.0,
@@ -36,6 +38,12 @@
     "personne": "Personne autour de toi pour l'instant. L'hôte doit avoir touché « Inviter » ; sinon, demande-lui un lien.",
     "refuse": "L'hôte n'a pas accepté cette fois.",
     "demande": "%s, d'une tribu voisine, veut te rejoindre.",
+    "reouverture": "C'est ta partie : elle se rouvre, ton lien marche encore…",
+    "ouverture": "Le lien se prépare…",
+    "connexion": "On rejoint la tribu de l'hôte… Il doit garder son jeu affiché à l'écran.",
+    "c_est_moi": "C'est toi l'hôte ? Ce lien est pour tes amis : reviens chez toi, puis touche « Inviter ».",
+    "deja_ouverte": "Tu es l'hôte de cette partie, et elle est déjà ouverte dans un autre onglet. Retournes-y, ou invite à nouveau d'ici.",
+    "hote_cache": "L'hôte ne répond pas : il doit garder son jeu affiché à l'écran. Rouvre son lien quand il est prêt.",
     "copie": "Lien copié : envoie-le à tes amis."
   }
 }

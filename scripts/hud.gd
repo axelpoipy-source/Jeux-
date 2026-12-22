@@ -3831,10 +3831,12 @@ func _remplir_ensemble(boite: Control) -> void:
 			_centrer(_ligne(boite, "L'hôte doit t'accepter…", "ciel_4", 240))
 			_tuile(grille, "ui/reglages/quitter.png", "Annuler", func(): e.annuler_recherche())
 		"ouverture":
-			_centrer(_ligne(boite, "Le lien se prépare…", "ciel_4", 240))
-		"connexion":
-			_centrer(_ligne(boite, "On rejoint la tribu de l'hôte…", "ciel_4", 240))
+			_centrer(_ligne(boite, e.message("reouverture" if e.rouverte else "ouverture"), "ciel_4", 240))
 			_tuile(grille, "ui/reglages/quitter.png", "Annuler", func(): e.arreter())
+		"connexion":
+			_centrer(_ligne(boite, e.message("connexion"), "ciel_4", 240))
+			_centrer(_ligne(boite, e.message("c_est_moi"), "sable_3", 240))
+			_tuile(grille, "ui/reglages/quitter.png", "Revenir chez moi", func(): e.arreter())
 		"hote":
 			for d in e.demandes:
 				var dem: Dictionary = d
