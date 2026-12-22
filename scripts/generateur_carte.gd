@@ -12,6 +12,8 @@ var n_morceau := 24
 var terrains: Array = []           # définitions, dans l'ordre d'empilement
 var index_terrain: Dictionary = {} # id -> rang
 var _bruits: Dictionary = {}
+var _climats: Array = []           # biomes choisis par le climat, dans l'ordre d'essai
+var _ceinture: Dictionary = {}     # generation.json « ceinture_froide »
 var depart := Vector2.ZERO         # point de départ de la partie (aucun prédateur tout près)
 const CODES_EAU := {"": 0, "douce": 1, "mer": 2, "riviere": 3, "fleuve": 4}
 
@@ -24,6 +26,11 @@ func _init(g: int) -> void:
 	if not Donnees.grottes.is_empty():
 		_j_sous_terre = (int(Donnees.grottes.get("rang_morceau", 1300)) - 4) * n_morceau
 	terrains = conf.get("terrains", [])
+	# un monde commencé avant une règle de climat garde le sien (generation.json « depuis_version »)
+	_climats = conf["biomes"].filter(func(b): return int(b.get("depuis_version", 1)) <= Etat.version_monde)
+	_ceinture = conf.get("ceinture_froide", {})
+	if int(_ceinture.get("depuis_version", 1)) > Etat.version_monde:
+		_ceinture = {}
 	for k in terrains.size():
 		index_terrain[terrains[k]["id"]] = k
 	var b: Dictionary = conf.get("bruits", {})
@@ -228,15 +235,100 @@ func temperature(i: int, j: int) -> float:
 
 
 func _temperature(x: float, y: float, a: float, m: float) -> float:
+	var t := _temperature_brute(x, y, a, m)
+	# au pied des montagnes, il ne fait jamais chaud : le désert laisse la place à la savane, puis à la
+	# prairie ou à la forêt, avant les premiers sapins
+	if not _ceinture.is_empty() and t > float(_ceinture["paliers"][0][1]) + m:
+		t = minf(t, _plafond(_loin_du_froid(x / case_u, y / case_u)) + m)
+	return t
+
+
+func _temperature_brute(x: float, y: float, a: float, m: float) -> float:
 	return _b("temperature", x, y) * 1.8 + m - maxf(0.0, a) * 0.6   # il fait plus froid en altitude
 
 
+## Le sommet (i, j) est-il dans un pays chaud, sans compter la fraîcheur des montagnes ? Sa montagne
+## porte alors des pins et des cèdres plutôt que des sapins (generation.json « montagne_chaude »).
+func pays_chaud(i: int, j: int) -> bool:
+	return not _ceinture.is_empty() and _temperature_brute(i * case_u, j * case_u, altitude(i, j), 0.0) \
+		> float(conf.get("montagne_chaude", {}).get("temperature_min", 9.0))
+
+
+## Température la plus haute permise à d cases d'une montagne (generation.json « ceinture_froide »,
+## « paliers » : [distance en cases, température]).
+func _plafond(d: float) -> float:
+	var p: Array = _ceinture["paliers"]
+	for k in range(1, p.size()):
+		if d < float(p[k][0]):
+			return remap(d, float(p[k - 1][0]), float(p[k][0]), float(p[k - 1][1]), float(p[k][1]))
+	return INF
+
+
+var _hauts: Dictionary = {}          # nœud de la grille lâche -> en montagne ?
+var _anneaux: Array[Vector2i] = []
+var _loins: Dictionary = {}          # nœud de la grille lâche -> distance à la montagne (en cases)
+
+
+## Distance (en cases) à la montagne la plus proche, lue sur une grille lâche de pas_cases et
+## interpolée ; plafonnée au dernier palier.
+func _loin_du_froid(i: float, j: float) -> float:
+	var pas := float(_ceinture["pas_cases"])
+	var u := i / pas
+	var v := j / pas
+	var a := floori(u)
+	var b := floori(v)
+	return lerpf(lerpf(_loin_noeud(a, b), _loin_noeud(a + 1, b), u - a),
+		lerpf(_loin_noeud(a, b + 1), _loin_noeud(a + 1, b + 1), u - a), v - b)
+
+
+func _loin_noeud(a: int, b: int) -> float:
+	var cle := Vector2i(a, b)
+	if _loins.has(cle):
+		return _loins[cle]
+	var pas := float(_ceinture["pas_cases"])
+	var portee := float(_ceinture["paliers"][-1][0])
+	if _anneaux.is_empty():
+		# les nœuds à portée, du plus proche au plus lointain : le premier en montagne donne la distance
+		var r := ceili(portee / pas)
+		for dy in range(-r, r + 1):
+			for dx in range(-r, r + 1):
+				if dx * dx + dy * dy < r * r:
+					_anneaux.append(Vector2i(dx, dy))
+		_anneaux.sort_custom(func(p, q): return p.length_squared() < q.length_squared())
+	var d := portee
+	for o in _anneaux:
+		var c := cle + o
+		if _hauts[c] if _hauts.has(c) else _haut(c):
+			d = o.length() * pas
+			break
+	_loins[cle] = d
+	return d
+
+
+func _haut(c: Vector2i) -> bool:
+	if not _hauts.has(c):
+		var pas := int(_ceinture["pas_cases"])
+		# un peu sous le seuil : un petit sommet peut tomber entre deux nœuds
+		_hauts[c] = altitude(c.x * pas, c.y * pas) > float(conf["altitudes"]["montagne"]) - float(_ceinture.get("marge", 0.0))
+	return _hauts[c]
+
+
+## Humidité d'un sommet, celle qui choisit le biome (même calcul que sommet_brut).
+func humidite(i: int, j: int) -> float:
+	var x := i * case_u
+	var y := j * case_u
+	return _b("humidite", x, y) * 1.8 + _b("melange", x, y) * float(conf["bruits"]["melange"].get("amplitude", 0.1))
+
+
 func biome_climat(t: float, h: float) -> Dictionary:
-	for b in conf["biomes"]:
+	if not _ceinture.is_empty():       # un cœur de désert très chaud reste un désert
+		t = clampf(t, -1.0, 1.0)
+		h = clampf(h, -1.0, 1.0)
+	for b in _climats:
 		if t >= float(b["temperature"][0]) and t <= float(b["temperature"][1]) \
 				and h >= float(b["humidite"][0]) and h <= float(b["humidite"][1]):
 			return b
-	return conf["biomes"][-1]
+	return _climats[-1]
 
 
 func biome_def(id: String) -> Dictionary:
@@ -357,9 +449,9 @@ var _permis_cache := {}
 ## grès, basalte) tiré de la graine parmi ceux de son biome ; une roche d'une famille n'est posée
 ## que sur son socle (pas de granite au milieu de la craie), et le silex au sol ne se trouve que là
 ## où le socle en contient (craie, calcaire) ou parmi les galets des plages.
-func objets_permis(r: Dictionary, biome: String, socle := "") -> Array:
+func objets_permis(r: Dictionary, biome: String, socle := "", chaud := false) -> Array:
 	var berge: bool = r.get("type", "sol") == "berge"
-	var cle := "%d|%s|%s" % [int(r.get("_rang", -1)), biome, socle]
+	var cle := "%d|%s|%s|%s" % [int(r.get("_rang", -1)), biome, socle, chaud]
 	if _permis_cache.has(cle):
 		return _permis_cache[cle]
 	var vb: Dictionary = conf.get("vegetation_biomes", {})
@@ -368,6 +460,8 @@ func objets_permis(r: Dictionary, biome: String, socle := "") -> Array:
 		permis.append("riviere")
 	var en_plus: Array = conf.get("vegetation_en_plus", {}).get(biome, [])
 	var exclus: Array = conf.get("vegetation_exclus", {}).get(biome, [])
+	if chaud:
+		exclus = exclus + conf["montagne_chaude"]["exclus"]
 	var geo: Dictionary = conf.get("geologie_carte", {})
 	var familles: Dictionary = geo.get("roches", {})
 	var silex: Dictionary = geo.get("silex", {})
@@ -466,6 +560,7 @@ func _peupler(cx: int, cy: int, i0: int, j0: int, cote: int, ter: PackedByteArra
 			# biome de la zone : celui de son sommet central
 			var kc := (1 + zj + z / 2) * cote + (1 + zi + z / 2)
 			var biome_zone: String = biomes[kc]
+			var chaud_zone := biome_zone in ["montagne", "collines"] and pays_chaud(i0 + 1 + zi + z / 2, j0 + 1 + zj + z / 2)
 			var socle_zone := socle_a(i0 + 1 + zi + z / 2, j0 + 1 + zj + z / 2, biome_zone)
 			for r in regles():
 				if not (biome_zone in r.get("biomes", [])):
@@ -475,7 +570,7 @@ func _peupler(cx: int, cy: int, i0: int, j0: int, cote: int, ter: PackedByteArra
 					continue
 				if rng.randf() > float(r.get("chance", 1.0)) * mult:
 					continue
-				var permis := objets_permis(r, biome_zone, socle_zone)
+				var permis := objets_permis(r, biome_zone, socle_zone, chaud_zone)
 				if permis.is_empty():
 					continue
 				if r.get("predateurs", false) and not predateur_permis:
@@ -495,10 +590,12 @@ func _peupler(cx: int, cy: int, i0: int, j0: int, cote: int, ter: PackedByteArra
 						var pos := Vector2((i0 + 1 + di) * case_u + rng.randf_range(2.0, case_u - 2.0),
 							(j0 + 1 + dj) * case_u + rng.randf_range(2.0, case_u - 2.0))
 						var libre := true
-						for q in poses:
-							if q.distance_to(pos) < ecart:
-								libre = false
-								break
+						# (mondes récents : l'écart se juge plus bas, l'herbe n'empêche pas un arbre)
+						if _ceinture.is_empty():
+							for q in poses:
+								if q.distance_to(pos) < ecart:
+									libre = false
+									break
 						if not libre:
 							continue
 						if r.get("predateurs", false) and pos.distance_to(depart) < float(conf_pr.get("distance_depart_min_px", 0)):
@@ -514,6 +611,14 @@ func _peupler(cx: int, cy: int, i0: int, j0: int, cote: int, ter: PackedByteArra
 								poses.append(b["pos"])
 							res.append_array(betes)
 							break
+						if not _ceinture.is_empty():
+							var rang := _plan_de(id)
+							for q in res:
+								if q["pos"].distance_to(pos) < ecart and _plan_de(q["id"]) == rang:
+									libre = false
+									break
+							if not libre:
+								continue
 						var larg := float(Donnees.objets[id].get("sprite", {}).get("cadre", [0, 0])[0])
 						if larg >= larg_min:
 							var r_g := larg * f_grand
@@ -528,6 +633,7 @@ func _peupler(cx: int, cy: int, i0: int, j0: int, cote: int, ter: PackedByteArra
 						res.append({"id": id, "pos": pos, "cle": "%d:%d:%d" % [cx, cy, res.size()]})
 						break
 	_betes_posees.clear()
+	await _ordonner_plans(cx, cy, i0, j0, cote, eau, biomes, res)
 	_feuilles_au_pied(cx, cy, i0, j0, cote, eau, res)
 	for g in conf.get("rencontres", {}).get("groupes", []):
 		if Souffle.trop():
@@ -551,6 +657,179 @@ func _peupler(cx: int, cy: int, i0: int, j0: int, cote: int, ter: PackedByteArra
 				res.append({"id": "_reflet", "pos": Vector2((i0 + 1 + di) * case_u + rng.randf_range(0, case_u),
 					(j0 + 1 + dj) * case_u + rng.randf_range(0, case_u)), "cle": ""})
 	return res
+
+
+# ------------------------------------------------------------------ premier et second plan
+enum {HERBE, PLANTE, TRONC, PIERRE, AU_SOL, BETE}
+var _plans_ids: Dictionary = {}
+
+
+## Place d'un objet dans l'ordre des plans (generation.json « plans »).
+func _plan_de(id: String) -> int:
+	if _plans_ids.has(id):
+		return _plans_ids[id]
+	var c: Dictionary = conf.get("plans", {})
+	var def: Dictionary = Donnees.objets.get(id, {})
+	var cat := str(def.get("categorie", ""))
+	var p := HERBE
+	if def.has("comportement") or def.has("aquatique") or def.is_empty():
+		p = BETE
+	elif def.get("action", "") == "miner" or cat in c.get("pierres", []):
+		p = PIERRE
+	elif id in c.get("au_sol", []):
+		p = AU_SOL
+	elif cat in c.get("troncs", []):
+		p = TRONC
+	elif cat in c.get("plantes", []):
+		p = PLANTE
+	_plans_ids[id] = p
+	return p
+
+
+## Boîte visible de l'objet posé en p (data/carte/emprises.json, sinon le cadre de son sprite).
+func boite(id: String, p: Vector2) -> Rect2:
+	var e: Array = Donnees.emprises.get(id, [])
+	if e.is_empty():
+		var c: Array = Donnees.objets.get(id, {}).get("sprite", {}).get("cadre", [8, 8])
+		return Rect2(p.x - float(c[0]) / 2.0, p.y - float(c[1]), float(c[0]), float(c[1]))
+	return Rect2(p.x + float(e[0]), p.y + float(e[1]), float(e[2]) - float(e[0]), float(e[3]) - float(e[1]))
+
+
+## Ce qui touche le sol : le pied d'un tronc ou d'un buisson, le bas d'une pierre.
+func base_au_sol(id: String, p: Vector2) -> Rect2:
+	var c: Dictionary = conf["plans"]
+	var b := boite(id, p)
+	if _plan_de(id) == PIERRE:
+		var h := b.size.y * float(c["profondeur"])
+		return Rect2(b.position.x, b.end.y - h, b.size.x, h)
+	var e: Array = Donnees.emprises.get(id, [])
+	var l := (float(e[5]) - float(e[4]) if not e.is_empty() else b.size.x * 0.4) * float(c["base_arbre"])
+	return Rect2(p.x - l / 2.0, p.y - l * 0.35, l, l * 0.35)
+
+
+## Une pierre posée en p passe-t-elle par-dessus la plante q (dont le pied est plus haut sur la carte) ?
+func pierre_sur_plante(id: String, p: Vector2, q: Dictionary) -> bool:
+	if q["pos"].y > p.y:
+		return false
+	var a := boite(id, p)
+	var b := boite(q["id"], q["pos"])
+	return a.intersection(b).get_area() > float(conf["plans"]["couvre_max"]) * minf(a.get_area(), b.get_area())
+
+
+## Deux gros éléments (troncs, pierres) sont-ils encastrés l'un dans l'autre ?
+func encastres(a: Dictionary, b: Dictionary) -> bool:
+	return base_au_sol(a["id"], a["pos"]).intersects(base_au_sol(b["id"], b["pos"]))
+
+
+## Range le décor du morceau par plans : troncs et gros rochers côte à côte et non l'un dans l'autre,
+## pierres derrière les arbres et les buissons, petits objets à ramasser devant. On déplace au plus
+## court, sans changer de biome ni toucher l'eau ; rien n'est retiré, sauf une pierre sans aucune place.
+func _ordonner_plans(cx: int, cy: int, i0: int, j0: int, cote: int, eau: PackedByteArray, biomes: Array, res: Array) -> void:
+	var c: Dictionary = conf.get("plans", {})
+	if c.is_empty() or conf.get("_sans_rangement", false):
+		return
+	var cote_u := n_morceau * case_u
+	var zone := Rect2(cx * cote_u, cy * cote_u, cote_u, cote_u)
+	var par_plan := {HERBE: [], PLANTE: [], TRONC: [], PIERRE: [], AU_SOL: [], BETE: []}
+	for o in res:
+		par_plan[_plan_de(o["id"])].append(o)
+	var portee := float(c["portee_px"])
+	var couvre := float(c["couvre_max"])
+	var cache := float(c["cache_max"])
+	var bord := float(c["bord_px"])
+	# boîtes calculées une fois : les essais ne font que les décaler
+	var bases: Array[Rect2] = []            # au sol : troncs, puis pierres déjà rangées
+	for o in par_plan[TRONC]:
+		if Souffle.trop():
+			await Souffle.pause()
+		var b0 := base_au_sol(o["id"], Vector2.ZERO)
+		o["pos"] = _glisser(o, portee * 0.5, zone, i0, j0, cote, eau, biomes, func(p: Vector2) -> bool:
+			var b := Rect2(b0.position + p, b0.size)
+			if b.position.x < zone.position.x or b.end.x > zone.end.x or b.position.y < zone.position.y:
+				return false
+			for q in bases:
+				if b.intersects(q):
+					return false
+			return true)[0]
+		bases.append(Rect2(b0.position + o["pos"], b0.size))
+	var plantes: Array = []                 # [boîte, pied, est un buisson, base]
+	for o in par_plan[TRONC] + par_plan[PLANTE]:
+		plantes.append([boite(o["id"], o["pos"]), o["pos"].y, _plan_de(o["id"]) == PLANTE, base_au_sol(o["id"], o["pos"])])
+	var retires_ici: Array = []
+	var rangees: Array[Rect2] = []          # boîtes des pierres rangées
+	for o in par_plan[PIERRE]:
+		if Souffle.trop():
+			await Souffle.pause()
+		var v0 := boite(o["id"], Vector2.ZERO)
+		var b0 := base_au_sol(o["id"], Vector2.ZERO)
+		var aire := v0.get_area()
+		var champ := Rect2(v0.position + o["pos"], v0.size).grow(portee)
+		var proches := plantes.filter(func(q): return champ.intersects(q[0]))
+		var voisins := bases.filter(func(q): return champ.intersects(q))
+		var g := _glisser(o, portee, zone, i0, j0, cote, eau, biomes, func(p: Vector2) -> bool:
+			var v := Rect2(v0.position + p, v0.size)
+			if v.position.x < zone.position.x + bord or v.end.x > zone.end.x - bord or v.position.y < zone.position.y:
+				return false
+			var b := Rect2(b0.position + p, b0.size)
+			for q in voisins:
+				if b.intersects(q):
+					return false
+			for q in proches:
+				if q[1] > p.y and not q[2]:
+					continue
+				var commun: float = v.intersection(q[0]).get_area()
+				if commun > 0.0 and commun > (couvre * minf(aire, q[0].get_area()) if q[1] <= p.y else cache * aire):
+					return false
+			return true)
+		if g[1]:
+			o["pos"] = g[0]
+			bases.append(Rect2(b0.position + g[0], b0.size))
+			rangees.append(Rect2(v0.position + g[0], v0.size))
+		else:
+			retires_ici.append(o)
+	for o in par_plan[AU_SOL]:
+		if Souffle.trop():
+			await Souffle.pause()
+		var v0 := boite(o["id"], Vector2.ZERO)
+		var champ := Rect2(v0.position + o["pos"], v0.size).grow(portee * 0.6)
+		# sous la ramure, oui ; ni dans le tronc, ni derrière un buisson ou une pierre
+		var genes: Array = rangees.filter(func(q): return champ.intersects(q))
+		for q in plantes:
+			if champ.intersects(q[0]):
+				genes.append(q[0] if q[2] else q[3])
+		o["pos"] = _glisser(o, portee * 0.6, zone, i0, j0, cote, eau, biomes, func(p: Vector2) -> bool:
+			var v := Rect2(v0.position + p, v0.size)
+			for q in genes:
+				if v.intersection(q).get_area() > 0.25 * v.get_area():
+					return false
+			return true)[0]
+	for o in retires_ici:
+		res.erase(o)
+
+
+## La place libre la plus proche de l'objet o (à portee au plus), jugée par convient : [position,
+## trouvée]. Mêmes biome et terre ferme qu'au départ ; sa place d'origine si rien ne convient.
+func _glisser(o: Dictionary, portee: float, zone: Rect2, i0: int, j0: int, cote: int, eau: PackedByteArray,
+		biomes: Array, convient: Callable) -> Array:
+	var p0: Vector2 = o["pos"]
+	if convient.call(p0):
+		return [p0, true]
+	var k0 := (floori(p0.y / case_u) - j0) * cote + floori(p0.x / case_u) - i0
+	var tour := float(posmod(hash([graine, o["cle"]]), 628)) / 100.0
+	var r := 8.0
+	while r <= portee:
+		var nb := 8 if r < 24.0 else 12
+		for a in nb:
+			var p := (p0 + Vector2.from_angle(tour + TAU * a / nb) * r).round()
+			if not zone.has_point(p):
+				continue
+			var k := (floori(p.y / case_u) - j0) * cote + floori(p.x / case_u) - i0
+			if biomes[k] != biomes[k0] or eau[k] + eau[k + 1] + eau[k + cote] + eau[k + cote + 1] != 0:
+				continue
+			if convient.call(p):
+				return [p, true]
+		r += 8.0 if r < 32.0 else 12.0
+	return [p0, false]
 
 
 ## Tas de feuilles au pied des arbres feuillus (generation.json « feuilles_au_pied ») : chacun de

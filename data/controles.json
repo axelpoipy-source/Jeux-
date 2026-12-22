@@ -151,6 +151,8 @@
       "combine_occupe": "Attends la fin de ton geste",
       "combine_manque": "Il n'y en a pas assez pour cette recette",
       "combine_proche": "Presque : il manque ou il y a trop de quelque chose",
+      "combine_manque_de": "%s : il en faut %d, tu en as posé %d",
+      "combine_savoir": "Tu ne sais pas encore quoi en faire",
       "combine_rate": "Ces choses ne donnent rien ensemble",
       "sac_plein": "Ton sac est plein",
       "reserve_pleine": "La réserve est pleine",
@@ -167,6 +169,7 @@
     "phrase": {
       "duree_s": 0.7,
       "duree_par_lettre_s": 0.04,
+      "facteur_alerte": 2.0,
       "fondu_s": 0.35,
       "lettres_par_ligne": 34,
       "taille_pc": 7,

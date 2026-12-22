@@ -3728,6 +3728,25 @@
       "nourriture": 40
     },
     "note_perte": "perte_manque_jour : dès que les réserves sont vides (ou l'eau trop loin du camp), l'état de la tribu baisse à vue d'œil, de tant par journée (le manque le plus grave compte). Le bilan de l'aube ne retire que ce qui n'a pas déjà été perdu ainsi.",
+    "alertes": {
+      "_doc": "Phrases au-dessus du personnage, de la plus grave à la moins grave ; une seule à la fois, redite au plus tôt après rappel_s secondes selon sa gravité. mort_proche : état à zéro, quelqu'un mourra à l'aube. vide : plus rien. bientot : les vivres ne tiennent pas jusqu'à demain.",
+      "rappel_s": {
+        "mort_proche": 45,
+        "vide": 60,
+        "bientot": 180
+      },
+      "mort_proche": {
+        "eau": "Sans eau au camp, l'un de vous mourra à l'aube !",
+        "nourriture": "Sans vivres, l'un de vous mourra à l'aube !"
+      },
+      "vide": {
+        "eau": "Le camp n'a pas d'eau : la tribu s'affaiblit.",
+        "nourriture": "Plus rien à manger : la tribu s'affaiblit."
+      },
+      "bientot": {
+        "nourriture": "Il n'y a pas assez à manger pour demain."
+      }
+    },
     "message_activation": "Le feu de la tribu brûle : les %d membres se fixent autour, et leurs besoins se comptent désormais par jour sur les réserves du camp.",
     "message_deces": "La tribu dépérit : %s n'a pas survécu à la nuit.",
     "camp_objet": "feu_tribu",

@@ -25,6 +25,77 @@ func avancer(m: Dictionary, secondes: float, vides: Array) -> float:
 	return t
 
 
+## La tribu est prévenue de plus en plus gravement, à temps, sans être harcelée.
+func _avertissements() -> void:
+	var alertes: Array = []
+	var noter := func(_id, t): alertes.append([E.temps_jeu, t])
+	E.nouvelle_partie(7)
+	E.alerte.connect(noter)
+	E.fixer_tribu()
+	E.eau_accessible = true
+	E.ajouter({"baies": 1})
+	for k in 5:
+		E._process(1.0)
+	verifier(alertes.size() == 1 and "demain" in alertes[0][1], "vivres trop courts : dit tout de suite, une fois %s" % [alertes])
+	E.inventaire.clear()
+	for k in 5:
+		E._process(1.0)
+	verifier(alertes.size() == 2 and "Plus rien" in alertes[1][1], "plus rien à manger : dit aussitôt")
+	while E.vivant and E.etat_tribu > 0.0:
+		E._process(1.0)
+	for k in 2:
+		E._process(1.0)
+	var fatal: float = alertes[-1][0]
+	verifier("à l'aube" in alertes[-1][1], "à zéro : la mort à l'aube est annoncée")
+	while E.vivant:
+		E._process(1.0)
+	verifier(E.temps_jeu - alertes[1][0] > 300.0 and E.temps_jeu > fatal, "du premier « plus rien » à la mort : %.0f s pour réagir" % (E.temps_jeu - alertes[1][0]))
+	verifier(alertes.size() < 20, "pas de harcèlement (%d phrases)" % alertes.size())
+	E.alerte.disconnect(noter)
+
+
+## Dans la vraie partie : celui qu'on joue meurt, une fenêtre dit qui, de quoi, et qui on joue ; un
+## autre meurt, une phrase le dit ; le dernier, c'est la défaite.
+func _deces() -> void:
+	E.FICHIER_SAUVEGARDE = "user://sauvegarde_test_manque.json"
+	E.effacer_sauvegarde()
+	var p: Node = load("res://scenes/carte.tscn").instantiate()
+	root.add_child(p)
+	for k in 4:
+		await process_frame
+	await p.nouvelle_partie(7)
+	for k in 4:
+		await process_frame
+	p.hud.fermer_panneau()
+	E.ajouter_membre(25.0)
+	E.ajouter_membre(25.0)
+	await process_frame
+	var textes := func() -> String:
+		return " | ".join(p.hud._panneau.find_children("*", "Label", true, false).map(func(l): return l.text)) if p.hud._panneau else ""
+	# un compagnon
+	var c: Dictionary = E.membres[2]
+	c["besoins"]["nourriture"] = 0.0
+	c["besoins"]["sante"] = 0.0
+	E._usure(c, 0.1)
+	verifier(p.hud._panneau == null and p.hud._phrase.visible and str(c["nom"]) in p.hud._phrase.text, "un compagnon meurt : « %s »" % p.hud._phrase.text)
+	# celui qu'on joue
+	var m: Dictionary = E.membre(p.humain.membre_id)
+	m["besoins"]["eau"] = 0.0
+	m["besoins"]["sante"] = 0.0
+	E._usure(m, 0.1)
+	var t: String = textes.call()
+	var suivant: Dictionary = E.membre(p.humain.membre_id)
+	verifier(p.hud._panneau_nom == "deuil" and "%s est mort de soif" % m["nom"] in t and "Tu joues maintenant %s" % suivant["nom"] in t, "celui qu'on joue meurt : %s" % t)
+	verifier(paused, "le jeu attend qu'on ait lu")
+	p.hud.fermer_panneau()
+	suivant["besoins"]["eau"] = 0.0
+	suivant["besoins"]["sante"] = 0.0
+	E._usure(suivant, 0.1)
+	verifier(p.hud._panneau_nom == "defaite", "le dernier meurt : la défaite")
+	p.hud.fermer_panneau()
+	E.effacer_sauvegarde()
+
+
 func _initialize() -> void:
 	E = root.get_node("Etat")
 	await process_frame
@@ -82,5 +153,7 @@ func _initialize() -> void:
 	E.eau_accessible = false
 	E.camp_effets = {"eau_potable": true}
 	verifier(not "eau" in E.manques_tribu(), "un puits au camp suffit")
+	await _avertissements()
+	await _deces()
 	print("%s : %d échec(s)" % ["RÉUSSI" if echecs == 0 else "ÉCHOUÉ", echecs])
 	quit(1 if echecs else 0)

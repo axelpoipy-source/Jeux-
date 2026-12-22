@@ -37,6 +37,7 @@ var _saison := ""
 var cycle: Node = null                  # cycle du jour et des saisons (teinte de saison)
 var _centre_masque := Vector2i(1 << 30, 0)
 var _masque_sale := false               # un morceau est arrivé : réassembler le masque chaud
+const FONDU_MASQUE := 4                  # le masque est lissé par blocs de 4 x 4 de ses pixels
 var _chauds := {}                        # biome -> chaud ?
 const PAS_MASQUE := 2                    # un pixel du masque chaud pour 2 x 2 cases
 var case_u := 16.0
@@ -73,7 +74,8 @@ func construire(graine: int) -> void:
 			b.fractal_type = FastNoiseLite.FRACTAL_FBM
 			b.fractal_octaves = 2
 			var nappe := {"calque": _calque_sol(_jeu_de_tuiles(nd["tuiles"])), "terrain": k,
-				"bruit": b, "seuil": float(nd.get("seuil", 0.3)), "climat": nd.get("climat", {})}
+				"bruit": b, "seuil": float(nd.get("seuil", 0.3)), "climat": nd.get("climat", {}),
+				"au_sec": nd.get("loin_de_l_eau", false)}
 			if nd.has("comme"):
 				nappe["comme"] = gen.index_terrain[nd["comme"]]     # tuiles d'un terrain : mêmes raccords
 			var nw: Dictionary = Donnees.carte.get("nappes_wang", {})
@@ -169,15 +171,15 @@ func _construire_details() -> void:
 
 
 ## Nappes du terrain t sur la case (gi, gj) : les coins couverts par t (ou par un terrain plus
-## haut, qui la recouvre) où le bruit lent de la nappe passe son seuil.
-func _poser_nappes(t: int, gi: int, gj: int, c: Array, sommets: Dictionary) -> void:
+## haut, qui la recouvre) où le bruit lent de la nappe passe son seuil. rives : coins qui touchent l'eau.
+func _poser_nappes(t: int, gi: int, gj: int, c: Array, sommets: Dictionary, rives: int) -> void:
 	for k in _nappes.size():
 		var nd: Dictionary = _nappes[k]
 		if nd["terrain"] != t:
 			continue
 		var masque := 0
 		for b in 4:
-			if c[b] < t:
+			if c[b] < t or (nd["au_sec"] and rives & (1 << b)):
 				continue
 			var sv := Vector3i(gi + (b & 1), gj + (b >> 1), k)
 			if not sommets.has(sv):
@@ -203,10 +205,11 @@ func _seuil_nappe(nd: Dictionary, i: int, j: int, sommets: Dictionary) -> float:
 	var cl: Dictionary = nd["climat"]
 	if cl.is_empty():
 		return nd["seuil"]
-	var st := Vector3i(i, j, -1)
+	var humide := cl.has("humidite")
+	var st := Vector3i(i, j, -2 if humide else -1)
 	if not sommets.has(st):
-		sommets[st] = gen.temperature(i, j)
-	var tt: Array = cl["temperature"]
+		sommets[st] = gen.humidite(i, j) if humide else gen.temperature(i, j)
+	var tt: Array = cl["humidite"] if humide else cl["temperature"]
 	return remap(clampf(sommets[st], tt[0], tt[1]), tt[0], tt[1], cl["seuil"][0], cl["seuil"][1])
 
 
@@ -316,6 +319,7 @@ func _poser_rang(m: Vector2i, e: Dictionary, cj: int) -> void:
 	var d: Dictionary = e["donnees"]
 	var cote: int = d["cote"]
 	var ter: PackedByteArray = d["terrains"]
+	var rive: PackedByteArray = d["rive"]
 	var sommets: Dictionary = e["sommets"]
 	var sous_terre := gen.sous_terre(Vector2(0, (m.y * n + cj) * case_u))
 	for ci in n:
@@ -324,6 +328,10 @@ func _poser_rang(m: Vector2i, e: Dictionary, cj: int) -> void:
 		var k := (1 + cj) * cote + (1 + ci)
 		var c := [ter[k], ter[k + 1], ter[k + cote], ter[k + cote + 1]]
 		var bas: int = c.min()
+		var rives := 0
+		for b in 4:
+			if rive[k + (b & 1) + (b >> 1) * cote] != 0:
+				rives |= 1 << b
 		var faits := {}
 		for t in c:
 			if faits.has(t):
@@ -337,7 +345,7 @@ func _poser_rang(m: Vector2i, e: Dictionary, cj: int) -> void:
 						masque |= 1 << b
 			var p: int = _periodes[t]
 			_calques[t].set_cell(Vector2i(gi, gj), 0, Vector2i(masque, gen.variante_sol(t, gi, gj, posmod(gi, p) + p * posmod(gj, p))))
-			_poser_nappes(t, gi, gj, c, sommets)
+			_poser_nappes(t, gi, gj, c, sommets, rives)
 		if sous_terre:
 			_poser_parois(gi, gj)
 		# un petit détail sur une part des cases pleines, tiré de la position et de la graine
@@ -545,6 +553,10 @@ func _maj_masque_chaud(c: Vector2i) -> void:
 				e["chaud"] = _masque_morceau(e["donnees"])
 			if e.has("chaud"):
 				img.blit_rect(e["chaud"], Rect2i(0, 0, bout, bout), Vector2i(dx + r, dy + r) * bout)
+	# lisière fondue : la neige se perd en plaques vers la terre chaude (saison.gdshader), jamais
+	# sur une ligne nette
+	img.resize(cote / FONDU_MASQUE, cote / FONDU_MASQUE, Image.INTERPOLATE_BILINEAR)
+	img.resize(cote, cote, Image.INTERPOLATE_BILINEAR)
 	cycle.maj_masque(ImageTexture.create_from_image(img),
 		Rect2((Vector2(i0, j0) - Vector2(PAS_MASQUE, PAS_MASQUE) * 0.5) * case_u, Vector2(cote, cote) * PAS_MASQUE * case_u))
 
@@ -568,7 +580,9 @@ func _masque_morceau(d: Dictionary) -> Image:
 			for a in autour:
 				var di := clampi(1 + x * PAS_MASQUE + a.x, 0, cote - 1)
 				var dj := clampi(1 + y * PAS_MASQUE + a.y, 0, cote - 1)
-				if _chauds.get(biomes[dj * cote + di], false):
+				var b: String = biomes[dj * cote + di]
+				# eau et rivages n'ont pas de climat à eux : celui du pays (une côte de désert reste sans neige)
+				if _chauds.get(b, false) or (b in ["cote", "mer", "lac", "riviere", "fleuve"] and gen.temperature(int(d["i0"]) + di, int(d["j0"]) + dj) > 0.18):
 					nb += 1
 			if nb >= 3:
 				img.set_pixel(x, y, Color.WHITE)
