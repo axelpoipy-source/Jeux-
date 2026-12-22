@@ -2711,6 +2711,8 @@ func _remplir_sac(boite: Control) -> void:
 		c.set_drag_forwarding(func(_p): return BarreInventaire.paquet(c, id) if id != "" else null,
 			func(_p, d): return d is Dictionary and d.get("case", "") != "",
 			func(_p, d): Etat.desequiper(d["case"]))
+		if id != "":
+			appui_long(c, _vers_la_barre.bind(id))
 	_pied_du_sac(boite)
 
 
@@ -2777,12 +2779,19 @@ func pile_demandee() -> bool:
 	return InputMap.has_action("pile") and Input.is_action_pressed("pile")
 
 
-## Appui long, au doigt comme à la souris (relâcher avant l'annule).
+## Appui long, au doigt comme à la souris (relâcher ou glisser avant l'annule). Le relâcher qui suit ne
+## compte pas en plus comme un toucher.
 func appui_long(b: Button, action: Callable) -> void:
 	b.button_down.connect(func():
 		var tw := b.create_tween()
 		tw.tween_interval(float(Donnees.toucher.get("appui_long_s", 0.45)))
-		tw.tween_callback(action)
+		tw.tween_callback(func():
+			if b.get_viewport().gui_is_dragging():
+				return
+			if not b.disabled:
+				b.disabled = true      # oublie l'appui en cours
+				b.disabled = false
+			action.call())
 		b.button_up.connect(tw.kill, CONNECT_ONE_SHOT))
 
 
@@ -2875,13 +2884,31 @@ func _motif(chemin: String, taille_min: Vector2) -> TextureRect:
 
 
 ## Toucher dans le sac : un outil ou un vivre se prend en main, autre chose montre seulement son nom.
+## Avec Ctrl (action « pile »), la chose part dans la barre du bas.
 func _toucher_sac(id: String) -> void:
 	_sac_nom = Donnees.nom_ressource(id)
 	_sac_choix = id
+	if pile_demandee():
+		_vers_la_barre(id)
+		return
 	if (Etat.est_outil(id) or Etat.est_aliment(id)) and not Etat.est_en_main(id):
 		Etat.equiper(id)
 	else:
 		_rafraichir_panneau()
+
+
+func sac_ouvert() -> bool:
+	return _panneau != null and _panneau_nom == "sac"
+
+
+## Du sac à la barre du bas (demande d'Axel, 22/12 : Ctrl + clic, ou appui long) : la case où la chose
+## arrive, ou est déjà, clignote ; barre pleine, une petite phrase le dit.
+func _vers_la_barre(id: String) -> void:
+	var e := Etat.envoyer_dans_la_barre(id)
+	if e == "":
+		Etat.refuser_pour("barre_pleine")
+	else:
+		barre.signaler(e)
 
 
 ## Le sac jaillit de son icône : il grandit depuis elle avec un léger rebond, puis ses cases
