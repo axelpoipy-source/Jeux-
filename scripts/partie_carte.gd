@@ -223,6 +223,8 @@ func _lancer(p: Vector2) -> void:
 	Etat.dire("Graine %d. Un humain seul, à l'aube." % Etat.graine)
 
 
+const LOIN_DE_L_EAU := 1000 ## une place de grotte sans eau proche passe après toutes les autres
+
 ## La grotte d'où sort le personnage au début d'une partie (data/carte/generation.json, « depart » « grotte ») ;
 ## renvoie la place devant son entrée, ou le départ lui-même si la graine n'en trouve pas.
 func _poser_grotte_du_depart(depart: Vector2) -> Vector2:
@@ -233,8 +235,11 @@ func _poser_grotte_du_depart(depart: Vector2) -> Vector2:
 	var sortie := Vector2(0, float(g["sortie_px"]))
 	var mieux := Vector2(NAN, NAN)
 	var moins := 1 << 30
-	var r_eau := float(Donnees.carte["depart"].get("eau_a_moins_de_cases", 10)) * monde.case_u
-	for k in 160:
+	var r_eau: float = float(Donnees.carte["depart"].get("eau_a_moins_de_cases", 10)) * monde.case_u
+	for k in 400:
+		# rien autour d'un départ serré entre les eaux : on cherche un peu plus loin
+		if k >= 160 and not is_nan(mieux.x):
+			break
 		# en spirale autour du départ : la première place nette, sinon la moins encombrée
 		var r := float(g["distance_max_px"]) * sqrt(k / 160.0)
 		var q := (depart + Vector2(cos(k * 2.4), sin(k * 2.4)) * r).round()
@@ -242,12 +247,15 @@ func _poser_grotte_du_depart(depart: Vector2) -> Vector2:
 				or not _rejoignable(depart, q + sortie):
 			continue
 		var gene := _sous_la_grotte(q, g).size()
-		# la soif vient vite : l'eau reste aussi proche de la grotte que du point de départ
-		if gene < moins and not monde.eau_proche(q + sortie, r_eau).is_empty():
+		# la soif vient vite : l'eau reste aussi proche de la grotte que du point de départ, si
+		# c'est possible
+		if monde.eau_proche(q + sortie, r_eau).is_empty():
+			gene += LOIN_DE_L_EAU
+		if gene < moins:
 			moins = gene
 			mieux = q
-			if gene == 0:
-				break
+		if gene == 0:
+			break
 	if is_nan(mieux.x):
 		return depart
 	for o in _sous_la_grotte(mieux, g):
