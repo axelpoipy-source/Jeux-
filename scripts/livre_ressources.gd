@@ -148,16 +148,21 @@ func _tenir_dans_la_page(p: VBoxContainer) -> void:
 func _facon_nature(p: VBoxContainer, f: Dictionary) -> void:
 	var r := _rangee(p)
 	_image(r, hud.dessin_objet(f["objets"][0], 26), Vector2(28, 26))
-	var col := _colonne(r, 65.0 if f["outil"] != "" else 86.0)
+	# les étapes d'une récolte en plusieurs temps disent déjà l'outil
+	var outil: String = f["outil"] if f["etapes"].is_empty() else ""
+	var col := _colonne(r, 65.0 if outil != "" else 86.0)
 	var noms: Array = f["noms"].slice(0, int(_mots("noms_max")))
 	var verbe := str(Donnees.pistes.get("verbes", {}).get(f["action"], f["action"]))
 	_texte(col, ("%s : %s%s" % [_majuscule(verbe), ", ".join(noms), "…" if f["noms"].size() > noms.size() else ""]).strip_edges(), 7)
 	if not f["lieux"].is_empty():
 		_texte(col, ", ".join(f["lieux"].slice(0, int(_mots("lieux_max")))), 7, "roux_3")
-	if f["outil"] != "":
-		_texte(col, str(_mots("outil")) % Donnees.nom_ressource(f["outil"]), 7, "roux_4")
-		_ressource(r, f["outil"], 0)
-	_etapes(p, f["etapes"])
+	if outil != "":
+		_texte(col, str(_mots("outil")) % Donnees.nom_ressource(outil), 7, "roux_4")
+		_ressource(r, outil, 0)
+	if not f["etapes"].is_empty():
+		var suite := _colonne(p, LARGEUR)
+		suite.add_theme_constant_override("separation", 0)
+		_etapes(suite, f["etapes"])
 
 
 ## Une récolte en plusieurs temps (entailler, attendre, revenir) : une ligne numérotée par geste,
