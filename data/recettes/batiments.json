@@ -57,8 +57,10 @@
       "id": "construire_maison_torchis",
       "nom": "Bâtir une maison en torchis",
       "cout": {
-        "bois": 12,
-        "argile": 8
+        "pierre": 3,
+        "bois": 8,
+        "argile": 6,
+        "herbes": 4
       },
       "remplace": "tente_peaux",
       "place_objet": "maison_torchis",

@@ -49,7 +49,7 @@
       "nom": "Dresser un cadre à tanner",
       "cout": {
         "bois": 4,
-        "os": 2
+        "peau": 2
       },
       "place_objet": "cadre_tanner",
       "camp": true,
@@ -158,8 +158,9 @@
       "id": "batir_fosse_reserve",
       "nom": "Creuser une fosse de réserve",
       "cout": {
-        "bois": 3,
-        "pierre": 2
+        "pierre": 3,
+        "os": 1,
+        "peau": 1
       },
       "place_objet": "fosse_reserve",
       "camp": true,
@@ -250,7 +251,8 @@
       "nom": "Élever un tumulus",
       "cout": {
         "pierre": 8,
-        "ocre": 1
+        "ocre": 1,
+        "os": 2
       },
       "place_objet": "tumulus",
       "camp": true,
@@ -294,9 +296,8 @@
       "id": "batir_fumoir",
       "nom": "Bâtir un fumoir",
       "cout": {
-        "bois": 6,
-        "pierre": 4,
-        "ecorce_bouleau": 2
+        "bois": 8,
+        "ecorce_bouleau": 4
       },
       "place_objet": "fumoir",
       "camp": true,
@@ -317,8 +318,9 @@
       "id": "batir_champ",
       "nom": "Semer un champ",
       "cout": {
-        "cereales": 4,
-        "bois": 2
+        "pierre": 3,
+        "bois": 2,
+        "cereales": 4
       },
       "place_objet": "champ",
       "camp": true,
@@ -339,8 +341,9 @@
       "id": "batir_grenier",
       "nom": "Bâtir un grenier",
       "cout": {
-        "bois": 10,
-        "argile": 4
+        "bois": 8,
+        "argile": 3,
+        "herbes": 3
       },
       "place_objet": "grenier",
       "camp": true,

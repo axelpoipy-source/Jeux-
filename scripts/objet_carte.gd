@@ -33,6 +33,8 @@ var gisement: Dictionary = {}
 var minage_reste: Dictionary = {}
 var chantier: Dictionary = {}   # plan fantôme du camp : {"recette", "depose": {ressource: n}, "pris", "ancien"}
 var contenu: Dictionary = {}    # ballot posé à terre : {ressource: nombre}
+var _depose_vu: Dictionary = {}  # dépôt déjà dessiné sur le plan
+var _montage: Tween = null      # pièces d'une poignée en train de se poser
 var _plan: Sprite2D = null      # dessin du plan fantôme (camp.texture_plan)
 
 
@@ -51,12 +53,17 @@ func configurer(d: Dictionary, c: String, pos: Vector2, k: Node) -> void:
 			decl = decl.duplicate()
 			var vs: Array = decl["variantes"]
 			decl["feuille"] = vs[_rng.randi_range(0, vs.size() - 1)]
+		# un bâtiment monté pièce par pièce reste, une fois fini, celui qu'on a vu se monter
+		var monte := c == "" and Donnees.chantiers.has(str(def.get("id", "")))
+		if monte:
+			decl = decl.duplicate()
+			decl["feuille"] = Donnees.chantiers[def["id"]]["dessin"]
 		sprite = FabriqueSprites.creer(decl)
 		_offset_sol = sprite.offset.y
 		_largeur = float(def["sprite"]["cadre"][0])
 		add_child(sprite)
 		# les variantes d'une même espèce se tournent au hasard, pour la diversité
-		if def.has("comportement") or _rng.randf() < 0.5:
+		if not monte and (def.has("comportement") or _rng.randf() < 0.5):
 			sprite.flip_h = _rng.randf() < 0.5
 		_desynchroniser()
 		# décor figé (demande d'Axel du 18/12 : arbres, buissons et plantes ne bougent plus ; le jeu
@@ -1670,25 +1677,50 @@ func _bruler(delta: float) -> void:
 	_revoir_traitement()
 
 
+func _montrer_plan(t: Texture2D) -> void:
+	if t == null:
+		return
+	_plan.texture = t
+	var tp := t.get_size()
+	_plan.offset = Vector2(-int(tp.x) / 2, -tp.y)
+	_largeur = tp.x
+
+
 ## Plan fantôme du camp : le bâtiment à venir, pâle, et ce qui est déjà déposé en couleurs
 ## pleines (camp.texture_plan). Le dessin du chantier lui-même est caché.
 func maj_plan() -> void:
 	if chantier.is_empty() or carte == null or carte.camp == null:
 		return
 	var r: Dictionary = carte.camp.recette(str(chantier.get("recette", "")))
-	var t: Texture2D = carte.camp.texture_plan(r, carte.camp.depose(self))
-	if t == null:
-		return
-	if _plan == null:
+	var d: Dictionary = carte.camp.depose(self)
+	var neuf := _plan == null
+	if neuf:
 		_plan = Sprite2D.new()
 		_plan.centered = false
 		add_child(_plan)
 		if sprite:
 			sprite.visible = false
-	_plan.texture = t
-	var tp := t.get_size()
-	_plan.offset = Vector2(-int(tp.x) / 2, -tp.y)
-	_largeur = tp.x
+	if _montage and _montage.is_valid():
+		_montage.kill()
+	# les pièces d'une même poignée arrivent l'une après l'autre
+	var etapes := [d]
+	if not neuf:
+		etapes = []
+		var vu: Dictionary = _depose_vu.duplicate()
+		for q in carte.camp.pieces(r):
+			var id := str(q["ressource"])
+			if int(vu.get(id, 0)) < int(d.get(id, 0)):
+				vu[id] = int(vu.get(id, 0)) + 1
+				etapes.append(vu.duplicate())
+		if etapes.is_empty():
+			etapes = [d]
+	_depose_vu = d.duplicate()
+	_montrer_plan(carte.camp.texture_plan(r, etapes[0]))
+	if etapes.size() > 1:
+		_montage = create_tween()
+		for i in range(1, etapes.size()):
+			_montage.tween_interval(float(Donnees.camp.get("plan", {}).get("pose_s", 0.16)))
+			_montage.tween_callback(func(): _montrer_plan(carte.camp.texture_plan(r, etapes[i])))
 	queue_redraw()
 
 

@@ -160,7 +160,7 @@ func _jouer() -> void:
 	# --- maison en torchis : il faut de l'argile
 	hutte = m.objet_place_proche("tente_peaux", x_abri, 5.0)
 	apprendre("maison_torchis")
-	E.ajouter({"bois": 12})
+	E.ajouter({"bois": 12, "herbes": 4, "pierre": 3})
 	h.placer(x_abri - 50.0)
 	await attendre(3)
 	verifier(not p.verifier_recette(recette("construire_maison_torchis"))["ok"], "sans argile, pas de maison")
