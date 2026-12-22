@@ -33,7 +33,7 @@ func _initialize() -> void:
 	_partie.hud.montrer_ensemble()
 	await _prendre("inviter")
 	e.code = "https://axelpoipy-source.github.io/Jeux-/?rejoindre=K7RMP2XW"
-	var id: int = e._membre_de("capture")
+	var id: int = e._membre_de("capture", {})
 	e._pairs[9] = {"membre": id, "rang": 1}
 	var h: Node2D = _partie.humains[id]
 	h.confier_a_un_joueur()
@@ -57,6 +57,11 @@ func _initialize() -> void:
 	_partie.hud.montrer_ensemble()
 	await _prendre("voisins")
 	e._fermer_voisinage()
+	e._passer("connexion")
+	await _prendre("connexion")
+	e.rouverte = true
+	e._passer("ouverture")
+	await _prendre("reouverture")
 	e.raison = "introuvable"
 	e._passer("echec")
 	_partie.hud.montrer_ensemble()

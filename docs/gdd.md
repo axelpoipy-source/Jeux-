@@ -417,6 +417,7 @@ Une bête touchée détale avec sa harde, de plus en plus lente ; les plus gross
 ## Jouer à plusieurs (21/12, demande d'Axel)
 
 - 2 à 4 joueurs dans le même monde et la même tribu, par un lien web, sur PC et téléphone. L'hôte ouvre « Jouer ensemble » dans les Réglages, touche « Inviter » et envoie le lien ; ouvrir le lien fait entrer dans sa partie.
+- L'hôte qui ouvre ou recharge son propre lien retrouve sa partie, rouverte sous le même lien ; il n'est jamais invité chez lui. Déjà ouverte dans un autre onglet, le jeu le dit. Chaque attente a sa sortie.
 - « Chercher autour » montre les parties ouvertes sur le même wifi, sans lien : l'hôte accepte ou refuse chaque demande.
 - L'hôte fait vivre la partie et la sauvegarde. L'invité arrive comme nouveau membre de la tribu ; s'il revient, il retrouve son personnage. Quand il part, son personnage redevient un villageois.
 - La sauvegarde de l'invité n'est jamais touchée : il retrouve son monde en quittant.
