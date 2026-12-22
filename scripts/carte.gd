@@ -67,8 +67,11 @@ func construire(graine: int) -> void:
 			b.frequency = float(nd.get("frequence", 0.01))
 			b.fractal_type = FastNoiseLite.FRACTAL_FBM
 			b.fractal_octaves = 2
-			_nappes.append({"calque": _calque_sol(_jeu_de_tuiles(nd["tuiles"])), "terrain": k,
-				"bruit": b, "seuil": float(nd.get("seuil", 0.3))})
+			var nappe := {"calque": _calque_sol(_jeu_de_tuiles(nd["tuiles"])), "terrain": k,
+				"bruit": b, "seuil": float(nd.get("seuil", 0.3)), "climat": nd.get("climat", {})}
+			if nd.has("comme"):
+				nappe["comme"] = gen.index_terrain[nd["comme"]]     # tuiles d'un terrain : mêmes raccords
+			_nappes.append(nappe)
 	_construire_details()
 	atlas = Atlas.new(self)
 	# traces au ras du sol (souches, cendres, éboulis, pas, flaques) : sous les objets
@@ -164,15 +167,31 @@ func _poser_nappes(t: int, gi: int, gj: int, c: Array, sommets: Dictionary) -> v
 				continue
 			var sv := Vector3i(gi + (b & 1), gj + (b >> 1), k)
 			if not sommets.has(sv):
-				sommets[sv] = nd["bruit"].get_noise_2d(sv.x * case_u, sv.y * case_u)
-			if sommets[sv] > nd["seuil"]:
+				# marge au-dessus du seuil ; près d'une frontière de climat, le seuil glisse avec la
+				# température : les taches se serrent vers la frontière et se perdent en s'éloignant
+				sommets[sv] = nd["bruit"].get_noise_2d(sv.x * case_u, sv.y * case_u) - _seuil_nappe(nd, sv.x, sv.y, sommets)
+			if sommets[sv] > 0.0:
 				masque |= 1 << b
 		if masque != 0:
 			var cq: TileMapLayer = nd["calque"]
 			if not nd.has("periode"):
 				nd["periode"] = _periode(cq)
 			var p: int = nd["periode"]
-			cq.set_cell(Vector2i(gi, gj), 0, Vector2i(masque, posmod(gi, p) + p * posmod(gj, p)))
+			var rangee := posmod(gi, p) + p * posmod(gj, p)
+			if nd.has("comme"):
+				rangee = gen.variante_sol(nd["comme"], gi, gj, rangee)
+			cq.set_cell(Vector2i(gi, gj), 0, Vector2i(masque, rangee))
+
+
+func _seuil_nappe(nd: Dictionary, i: int, j: int, sommets: Dictionary) -> float:
+	var cl: Dictionary = nd["climat"]
+	if cl.is_empty():
+		return nd["seuil"]
+	var st := Vector3i(i, j, -1)
+	if not sommets.has(st):
+		sommets[st] = gen.temperature(i, j)
+	var tt: Array = cl["temperature"]
+	return remap(clampf(sommets[st], tt[0], tt[1]), tt[0], tt[1], cl["seuil"][0], cl["seuil"][1])
 
 
 func _objet_virtuel(id: String) -> Node2D:
@@ -1107,13 +1126,17 @@ func _eau_au_loin(p: Vector2, r: float) -> Dictionary:
 ## L'objet touché au point p (le plus en avant), ou l'eau si l'on touche l'eau.
 func objet_sous(p: Vector2) -> Node:
 	var meilleur: Node = null
+	var note := 0
 	# le nom au survol de la souris (PC) passe ici dix fois par seconde : seulement ce qui est assez
 	# près pour que son dessin couvre p (la plus grande image, une grotte, fait 480 px de large)
 	for o in autour(p, 280.0):
 		if not o.visible or not o.est_interactif():
 			continue
-		if o.rect_clic().has_point(p) and (meilleur == null or o.position.y > meilleur.position.y):
+		# au dessin près : le cadre d'un arbre déborde largement sur l'herbe et sur ce qui l'entoure
+		var v: int = o.toucher_en(p)
+		if v > note or (v > 0 and v == note and o.position.y > meilleur.position.y):
 			meilleur = o
+			note = v
 	if meilleur:
 		return meilleur
 	var e := eau_a(p)

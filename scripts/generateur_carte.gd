@@ -195,12 +195,25 @@ func sommet_brut(i: int, j: int) -> Array:
 		return [index_terrain[mo["neige"]], "montagne", ""]
 	if a > float(alt["montagne"]):
 		return [index_terrain[mo["terrain"]], "montagne", ""]
-	var t := _b("temperature", x, y) * 1.8 + m - maxf(0.0, a) * 0.6   # il fait plus froid en altitude
+	var t := _temperature(x, y, a, m)
 	var h := _b("humidite", x, y) * 1.8 + m
 	var biome: Dictionary = biome_climat(t, h)
 	if a > float(alt["collines"]) and biome["id"] in ["plaine", "foret"]:
 		return [index_terrain[biome["terrain"]], conf["collines"]["id"], ""]
 	return [index_terrain[biome["terrain"]], biome["id"], ""]
+
+
+## Température d'un sommet, celle qui choisit le biome (même calcul que sommet_brut).
+func temperature(i: int, j: int) -> float:
+	var x := i * case_u
+	var y := j * case_u
+	var m := _b("melange", x, y) * float(conf["bruits"]["melange"].get("amplitude", 0.1))
+	var a := _b("altitude", x, y) * float(conf["altitudes"].get("etirement", 1.3)) + m * 0.5
+	return _temperature(x, y, a, m)
+
+
+func _temperature(x: float, y: float, a: float, m: float) -> float:
+	return _b("temperature", x, y) * 1.8 + m - maxf(0.0, a) * 0.6   # il fait plus froid en altitude
 
 
 func biome_climat(t: float, h: float) -> Dictionary:

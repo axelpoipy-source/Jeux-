@@ -169,8 +169,8 @@
     "delai_s": 0.3
   },
   "barre": {
-    "note": "Icônes du haut à droite (demande d'Axel, 21/12 : plus petites et discrètes). Le dessin fait toujours 10 unités sur un disque de 14 ; pc et tactile : côté de la zone de toucher en unités d'interface (l'écran fait 270 de haut), plus grande sur téléphone pour le doigt. Zone agrandie le 21/12 au soir (Axel avait du mal à cliquer) : 18 et 22.",
+    "note": "Icônes du haut à droite (demande d'Axel, 21/12 : plus petites et discrètes). Sur PC le dessin fait 10 unités sur un disque de 14 ; sur écran tactile, 20 unités sur un disque de 26 (22/12 : trop petit au doigt, dossier ui/barre/grand). pc et tactile : côté de la zone de toucher en unités d'interface (l'écran fait 270 de haut), plus grande sur téléphone pour le doigt. Zone agrandie le 21/12 au soir (Axel avait du mal à cliquer) : 18 et 22, puis 28 au doigt le 22/12.",
     "pc": 18,
-    "tactile": 22
+    "tactile": 28
   }
 }

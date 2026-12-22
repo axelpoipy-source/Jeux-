@@ -19,7 +19,7 @@ var p: Node
 var g
 var G: GDScript
 var n := 0
-const CONDITIONS := ["deplacement", "possede", "evenement", "savoir", "membres", "besoin", "lu"]
+const CONDITIONS := ["deplacement", "possede", "evenement", "savoir", "membres", "besoin", "lu", "nuit", "toutes"]
 
 
 func verifier(cond: bool, msg: String) -> void:

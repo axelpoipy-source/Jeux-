@@ -736,7 +736,7 @@
     "note": "Demande d'Axel (18/12, le jeu rame sur téléphone) : les arbres, buissons et plantes de ces catégories ne s'animent plus sur la carte (première image de leur animation). Le feu, l'eau, les bêtes et les humains restent animés.",
     "categories": ["arbre", "fruitier", "baies", "buisson", "herbe", "fleur", "plante_desert", "plante_eau", "champignon", "grain", "legume"]
   },
-  "nappes_note": "Demande d'Axel (18/12) : aucune tuile de sol qui se répète des centaines de fois. Une nappe est une grande tache d'un autre sol dans un terrain (« sur ») : herbe grasse, prairie fleurie, terre nue, litière, mousse, aiguilles, herbe sèche, terre craquelée, galets, vase, lichen, éboulis, neige tassée, herbiers… Elle couvre les sommets du terrain où son bruit lent (frequence, en 1/unité) passe le seuil, avec les mêmes bords organiques que les terrains. Planches : outils/carte_tuiles.py (16 colonnes de masques x k*k lignes de variantes, k quelconque).",
+  "nappes_note": "Frontière du froid (22/12) : une nappe « climat » a un seuil qui glisse entre deux températures (temperature [a, b], seuil [a, b]) ; les « franges » sèment ainsi l'herbe sèche puis la toundra dans la verdure, et l'inverse, pour que la forêt ne touche plus le sol gelé d'un coup. « comme » : nappe faite des tuiles d'un terrain. Demande d'Axel (18/12) : aucune tuile de sol qui se répète des centaines de fois. Une nappe est une grande tache d'un autre sol dans un terrain (« sur ») : herbe grasse, prairie fleurie, terre nue, litière, mousse, aiguilles, herbe sèche, terre craquelée, galets, vase, lichen, éboulis, neige tassée, herbiers… Elle couvre les sommets du terrain où son bruit lent (frequence, en 1/unité) passe le seuil, avec les mêmes bords organiques que les terrains. Planches : outils/carte_tuiles.py (16 colonnes de masques x k*k lignes de variantes, k quelconque).",
   "nappes": [
     {"id": "argile_grotte", "sur": "sol_grotte", "tuiles": "tiles/carte/grotte/nappes/argile.png", "frequence": 0.0042, "seuil": 0.34},
     {"id": "calcite_grotte", "sur": "sol_grotte", "tuiles": "tiles/carte/grotte/nappes/calcite.png", "frequence": 0.0048, "seuil": 0.44},
@@ -851,7 +851,7 @@
       "sur": "toundra",
       "tuiles": "tiles/carte/nappes/neige_tassee.png",
       "frequence": 0.0054,
-      "seuil": 0.4
+      "climat": {"temperature": [-0.7, -0.55], "seuil": [0.4, 1.0]}
     },
     {
       "id": "eboulis_roche",
@@ -880,7 +880,15 @@
       "tuiles": "tiles/carte/nappes/herbier.png",
       "frequence": 0.0054,
       "seuil": 0.35
-    }
+    },
+    {"id": "frange_seche_herbe", "sur": "herbe", "tuiles": "tiles/carte/nappes/herbe_seche.png", "frequence": 0.011, "climat": {"temperature": [-0.45, -0.2], "seuil": [-0.35, 0.75]}},
+    {"id": "frange_froide_herbe", "sur": "herbe", "comme": "toundra", "tuiles": "tiles/carte/toundra.png", "frequence": 0.016, "climat": {"temperature": [-0.45, -0.31], "seuil": [-0.12, 0.75]}},
+    {"id": "frange_seche_foret", "sur": "foret", "tuiles": "tiles/carte/nappes/herbe_seche.png", "frequence": 0.011, "climat": {"temperature": [-0.45, -0.2], "seuil": [-0.35, 0.75]}},
+    {"id": "frange_froide_foret", "sur": "foret", "comme": "toundra", "tuiles": "tiles/carte/toundra.png", "frequence": 0.016, "climat": {"temperature": [-0.45, -0.31], "seuil": [-0.12, 0.75]}},
+    {"id": "frange_seche_marais", "sur": "marais", "tuiles": "tiles/carte/nappes/herbe_seche.png", "frequence": 0.011, "climat": {"temperature": [-0.45, -0.2], "seuil": [-0.35, 0.75]}},
+    {"id": "frange_froide_marais", "sur": "marais", "comme": "toundra", "tuiles": "tiles/carte/toundra.png", "frequence": 0.016, "climat": {"temperature": [-0.45, -0.31], "seuil": [-0.12, 0.75]}},
+    {"id": "frange_seche_toundra", "sur": "toundra", "tuiles": "tiles/carte/nappes/herbe_seche.png", "frequence": 0.011, "climat": {"temperature": [-0.68, -0.45], "seuil": [0.75, -0.25]}},
+    {"id": "frange_verte_toundra", "sur": "toundra", "comme": "herbe", "tuiles": "tiles/carte/herbe.png", "frequence": 0.016, "climat": {"temperature": [-0.6, -0.45], "seuil": [0.75, 0.05]}}
   ],
   "details_note": "Petits détails posés sur une part (densite) des cases entièrement couvertes par un terrain : touffes, fleurs, cailloux, feuilles, coquillages, flaques, congères… choisis par un hachage de la position et de la graine. Chaque planche est une ligne (ou une grille) de cases de 32 px fins : on peut en ajouter autant qu'on veut, dessinées à la main ou ailleurs (Retro Diffusion…), sans toucher au code. Une case pleine et opaque remplace simplement le sol à cet endroit. Planches par défaut : outils/carte_details.py ; planches dessinées par PixelLab (pl_<terrain>.png) : outils/pixellab/details_pixellab.py.",
   "details": {
@@ -1478,6 +1486,12 @@
     }
   },
   "note_variantes": "Terrains « variantes »: \"wang\" : sol PixelLab (outils/pixellab/sols_pixellab.py), 16 tuiles de Wang mêlées selon la graine (part_wang = part des sommets « variés ») pour qu'aucune tuile ne se répète en motif (demande d'Axel du 18/12). Sinon, texture périodique (outils/carte_tuiles.py).",
+  "lisere": {
+    "note": "Liseré clair autour du personnage dirigé, par-dessus le décor : cache (derrière un feuillage) et nuit (dehors, la nuit) sont ses opacités ; 0 l'éteint.",
+    "couleur": "sable_3",
+    "cache": 0.8,
+    "nuit": 0.45
+  },
   "translucide": {
     "note": "Un grand élément (arbre, gros buisson) devant le personnage devient translucide : alpha (0 invisible, 1 opaque), largeur_min en unités du monde (les petits ne s'effacent pas). À 0,5, deux couronnes l'une sur l'autre cachaient encore le personnage en forêt (test du 20/12).",
     "alpha": 0.25,

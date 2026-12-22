@@ -16,13 +16,14 @@ func _ready() -> void:
 	add_child(_lampe)
 
 
-## Ce qui éclaire en ce moment : la première source équipée, sinon les yeux (sous terre seulement).
+## Ce qui éclaire en ce moment : la première source équipée, sinon les yeux : la faible
+## clarté d'une grotte, ou la lune dehors, pour ne pas perdre le personnage la nuit.
 func source() -> Dictionary:
 	var o: Dictionary = Donnees.grottes.get("obscurite", {})
 	for s in o.get("sources", []):
 		if Etat.est_equipe(str(s["ressource"])):
 			return s
-	return o.get("mains_vides", {}) if carte.sous_terre(carte.heros.position) else {}
+	return o.get("mains_vides" if carte.sous_terre(carte.heros.position) else "clair_de_lune", {})
 
 
 ## Part de l'énergie selon le lieu : pleine sous terre, celle de la nuit dehors.

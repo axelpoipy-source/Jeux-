@@ -110,8 +110,24 @@ func _maj_visible_si() -> void:
 ## Seuls les objets qui changent d'eux-mêmes (bêtes, feu qui s'éteint, plante qui repousse, grand
 ## élément qui peut cacher le personnage) sont traités à chaque image.
 func _revoir_traitement() -> void:
-	set_process(def.has("comportement") or def.has("aquatique") or vie > 0.0 or repousse_restante > 0.0 or (sprite != null and _largeur > 40.0) \
+	set_process(def.has("comportement") or def.has("aquatique") or vie > 0.0 or repousse_restante > 0.0 or _surveille \
 		or _brule > 0.0 or (_lumiere != null and (_lueur > 0.0 or def["lumiere"].get("selon_jour", false))))
+
+
+var _surveille := false          # le personnage est tout près : peut-être caché derrière
+
+
+## Appelé par le personnage dirigé pour les éléments qui l'entourent : seuls ceux-là regardent s'ils
+## le cachent, tous les autres arbres dorment.
+func surveiller_personnage() -> void:
+	if not _surveille and sprite != null and _peut_cacher():
+		_surveille = true
+		_revoir_traitement()
+
+
+## Assez grand pour cacher le personnage (data/carte/generation.json « translucide »).
+func _peut_cacher() -> bool:
+	return _largeur > float(Donnees.carte.get("translucide", {}).get("largeur_min", 40.0)) and def.get("plan", "") != "sol"
 
 
 func est_interactif() -> bool:
@@ -140,6 +156,24 @@ func rect_clic() -> Rect2:
 		return Rect2(position - Vector2(8, 8), Vector2(16, 16))
 	var t := FabriqueSprites.taille(def["sprite"])
 	return Rect2(position.x - t.x / 2 - 3, position.y - t.y - 3, t.x + 6, t.y + 6)
+
+
+const PETIT := 28.0              # en dessous, tout le cadre se touche (confort du doigt)
+
+
+## Ce que vaut un toucher au point p : 0 rien, 1 tout près du dessin, 2 en plein dessus. Un grand
+## élément rendu translucide pour laisser voir derrière lui cède la place à ce qu'il cachait.
+func toucher_en(p: Vector2) -> int:
+	if not rect_clic().has_point(p):
+		return 0
+	if _plan != null or sprite == null or not sprite.visible:
+		return 2
+	var t := FabriqueSprites.taille(def["sprite"])
+	if FabriqueSprites.peint(sprite, p):
+		return 2 if sprite.modulate.a > 0.6 or def.has("aquatique") else 1
+	if maxf(t.x, t.y) <= PETIT:
+		return 1
+	return 1 if FabriqueSprites.peint(sprite, p, 3.0) else 0
 
 
 ## meneur : le personnage que dirige le joueur, qui doit tenir l'outil EN MAIN (règle d'Axel du
@@ -593,14 +627,22 @@ func _process(delta: float) -> void:
 	if sprite:
 		# un grand élément qui cache le personnage devient translucide
 		var h: Node2D = carte.heros
-		if h == null or (sprite.modulate.a >= 1.0 and absf(h.position.x - position.x) > _largeur):
+		if h == null or (sprite.modulate.a >= 1.0 and (absf(h.position.x - position.x) > _largeur or absf(h.position.y - position.y) > 200.0)):
+			if _surveille:
+				_surveille = false
+				_revoir_traitement()
 			return      # personne derrière : rien à faire (la plupart des arbres, la plupart du temps)
 		# réglages : data/carte/generation.json « translucide » (test en conditions réelles, 20/12 :
 		# à 0,5 deux ou trois couronnes l'une sur l'autre cachaient encore tout le personnage)
 		var tr: Dictionary = Donnees.carte.get("translucide", {})
-		var cache := h != null and h.position.y < position.y - 2 and rect_clic().has_point(h.position - Vector2(0, 10)) \
-			and _largeur > float(tr.get("largeur_min", 40.0))
+		var cache := false
+		if h.position.y < position.y - 2 and _peut_cacher():
+			# tête, corps ou pieds derrière lui : il suffit qu'un seul soit caché
+			var r := rect_clic()
+			cache = [22.0, 12.0, 3.0].any(func(y): return r.has_point(h.position - Vector2(0, y)))
 		var a := float(tr.get("alpha", 0.5)) if cache else 1.0
+		if cache and "cache_a" in h:
+			h.cache_a = Engine.get_process_frames()      # le personnage se cerne d'un liseré clair
 		sprite.modulate.a = move_toward(sprite.modulate.a, a, delta * 3.0)
 
 

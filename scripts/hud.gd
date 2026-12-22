@@ -215,7 +215,7 @@ func _ready() -> void:
 	_bulle.flat = true
 	for etat in ["normal", "hover", "pressed", "disabled", "focus", "hover_pressed"]:
 		_bulle.add_theme_stylebox_override(etat, StyleBoxEmpty.new())
-	_bulle.set_meta("icone", Donnees.texture("ui/barre/aide.png"))
+	_bulle.set_meta("icone", "aide")
 	_bulle.draw.connect(_dessiner_bouton_barre.bind(_bulle))
 	_bulle.mouse_entered.connect(_bulle.queue_redraw)
 	_bulle.mouse_exited.connect(_bulle.queue_redraw)
@@ -597,7 +597,7 @@ func _ajouter_bouton(icone: String, action_clavier: String, action: Callable, pa
 	b.flat = true
 	for etat in ["normal", "hover", "pressed", "disabled", "focus", "hover_pressed"]:
 		b.add_theme_stylebox_override(etat, StyleBoxEmpty.new())
-	b.set_meta("icone", Donnees.texture("ui/barre/%s.png" % icone))
+	b.set_meta("icone", icone)
 	b.draw.connect(_dessiner_bouton_barre.bind(b))
 	b.mouse_entered.connect(b.queue_redraw)
 	b.mouse_exited.connect(b.queue_redraw)
@@ -615,23 +615,30 @@ func _ajouter_bouton(icone: String, action_clavier: String, action: Callable, pa
 ## centre. Dessinée à la main pour garder la même taille de dessin quelle que soit la zone de toucher.
 func _dessiner_bouton_barre(b: Button) -> void:
 	var enfonce := b.is_pressed() or b.get_draw_mode() == BaseButton.DRAW_PRESSED
-	var fond := Donnees.texture("ui/barre/pastille_presse.png" if enfonce or b.is_hovered() else "ui/barre/pastille.png")
+	var fond := _dessin_barre("pastille_presse" if enfonce or b.is_hovered() else "pastille")
 	var m := Color(1, 1, 1, 0.92 if not b.is_hovered() else 1.0)
 	if fond:
 		b.draw_texture(fond, ((b.size - fond.get_size()) / 2).round(), m)
-	var ic: Texture2D = b.get_meta("icone", null)
+	var ic := _dessin_barre(str(b.get_meta("icone", "")))
 	if ic:
 		b.draw_texture(ic, ((b.size - ic.get_size()) / 2 + Vector2(0, 1 if enfonce else 0)).round(), m)
 	# le sac montre d'un trait ce qu'il pèse : il se remplit, et rougit quand il est plein
 	if b == _bouton_sac:
 		var part := Etat.poids_sac() / maxf(1.0, Etat.capacite_sac())
-		var q := Vector2(roundf(b.size.x / 2) - 6, roundf(b.size.y / 2) + 6)
-		b.draw_rect(Rect2(q, Vector2(12, 3)), Donnees.couleur("nuit_1"))
-		b.draw_rect(Rect2(q + Vector2(1, 1), Vector2(10.0 * clampf(part, 0.0, 1.0), 1)), Donnees.couleur(JaugePoids.couleur(part)))
+		var l := 20.0 if _barre_tactile else 12.0
+		var q := Vector2(roundf(b.size.x / 2) - l / 2, roundf(b.size.y / 2) + (10 if _barre_tactile else 6))
+		b.draw_rect(Rect2(q, Vector2(l, 3)), Donnees.couleur("nuit_1"))
+		b.draw_rect(Rect2(q + Vector2(1, 1), Vector2((l - 2) * clampf(part, 0.0, 1.0), 1)), Donnees.couleur(JaugePoids.couleur(part)))
 
 
-## Côté de la zone de toucher d'une icône de la barre (data/controles.json « barre ») : le dessin
-## reste petit, la zone grandit sur écran tactile pour le doigt.
+## Dessin d'une icône de la barre : petit sur PC, presque deux fois plus grand sur écran tactile
+## (outils/assets_hud_discret.py, dossier « grand ») pour se lire et se viser au doigt.
+func _dessin_barre(nom: String) -> Texture2D:
+	return Donnees.texture("ui/barre/%s%s.png" % ["grand/" if _barre_tactile else "", nom])
+
+
+## Côté de la zone de toucher d'une icône de la barre (data/controles.json « barre »), plus grande
+## sur écran tactile pour le doigt.
 func _cote_barre() -> float:
 	var conf: Dictionary = Donnees.barre
 	return float(conf.get("tactile" if _barre_tactile else "pc", 20 if _barre_tactile else 16))
@@ -646,6 +653,8 @@ func _taille_barre(tactile: bool) -> void:
 	for b in _boutons.get_children() + _tiroir.get_children() + [_bulle]:
 		if b:
 			b.custom_minimum_size = Vector2(c, c)
+			b.queue_redraw()
+	_points_compte.position = Vector2(c - 5, c - 9)
 	if _bulle:
 		_bulle.offset_left = 4
 		_bulle.offset_top = -c - 4
@@ -657,6 +666,14 @@ func _taille_barre(tactile: bool) -> void:
 		_onglet_maj_point.position = Vector2(c - 4, 1)
 		_tiroir_point.position = _onglet_maj_point.position
 	_placer_tiroir()
+
+
+## Place libre en haut de l'écran, entre les besoins et les icônes, en unités d'interface ; son bas
+## est la ligne sous laquelle plus rien n'est recouvert.
+func place_en_haut() -> Rect2:
+	var gauche := _besoins.position.x + PAS_RESERVOIR * Donnees.besoins.size() + 40.0   # réservoirs, ressenti, saison, temps
+	var droite := _boutons.position.x - 6.0
+	return Rect2(gauche, 0, maxf(0.0, droite - gauche), _boutons.position.y + _cote_barre() + 3.0)
 
 
 func _placer_tiroir() -> void:
@@ -1202,7 +1219,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			_ensemble().en_pause = get_tree().paused
 		Etat.dire("Pause" if get_tree().paused else "Reprise")
 	elif event.is_action("sauver_vite"):
-		partie.sauvegarder()
+		partie.sauvegarder(true)
 	elif event.is_action("charger_vite"):
 		partie.charger()
 
@@ -1587,7 +1604,7 @@ func _remplir_arbre(boite: Control) -> void:
 	# les points de savoir à dépenser, en étincelle et en nombre
 	var pts := HBoxContainer.new()
 	pts.add_theme_constant_override("separation", 1)
-	pts.tooltip_text = "Points de savoir : on les gagne en découvrant, on les dépense sur un « ? »."
+	pts.tooltip_text = "Points de savoir : on les gagne en découvrant, on les dépense en touchant un « ? »."
 	var ic_pts := TextureRect.new()
 	ic_pts.texture = Donnees.texture(str(Technologies.conf().get("icone", "ui/point_savoir.png")))
 	ic_pts.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
@@ -1629,7 +1646,6 @@ func _remplir_arbre(boite: Control) -> void:
 	var arbre := ScArbre.new()
 	arbre.habillage = h
 	arbre.construire(_onglet_age)
-	arbre.tooltip_text = "Touche un savoir : un « ? » s'apprend avec tes points de savoir."
 	centre.add_child(arbre)
 	arbre.bulle_touchee.connect(func(id): _ouvrir("savoir", id))
 	# à l'ouverture, la peau défile jusqu'au savoir qui compte maintenant (une fois la mise en page faite)
@@ -1793,6 +1809,11 @@ func rangee_ressources(parent: Control, quantites: Dictionary, couleur := "ciel_
 
 func icone_produit(r: Dictionary) -> Texture2D:
 	return _icone_produit(r)
+
+
+## Dessin d'un objet du monde, tenant dans « taille » unités d'interface.
+func dessin_objet(id: String, taille: int) -> Texture2D:
+	return _icone_objet(id, taille)
 
 
 var _recettes_neuves: Dictionary = {}
@@ -2041,6 +2062,49 @@ func _remplir_reserve(boite: Control, zone) -> void:
 
 ## Trop lourd : le sac tremble dans la barre et ploie au-dessus du meneur (sans texte à lire).
 var _refus_ms := -10000
+
+
+## La partie vient d'être sauvée à la demande du joueur : un petit cartouche le confirme sous les
+## icônes du haut, puis s'efface (l'icône et une coche ; un mot, car l'enjeu est grand).
+var _confirmation: PanelContainer
+
+
+func confirmer_sauvegarde(reussie: bool) -> void:
+	if _confirmation and is_instance_valid(_confirmation):
+		_confirmation.queue_free()
+	var p := PanelContainer.new()
+	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	p.add_theme_stylebox_override("panel", _etiquette.get_theme_stylebox("panel").duplicate())
+	for cote in [SIDE_LEFT, SIDE_TOP, SIDE_RIGHT, SIDE_BOTTOM]:
+		p.get_theme_stylebox("panel").set_content_margin(cote, 6 if cote in [SIDE_LEFT, SIDE_RIGHT] else 4)
+	var rang := HBoxContainer.new()
+	rang.add_theme_constant_override("separation", 5)
+	p.add_child(rang)
+	for chemin in ["ui/reglages/sauver.png", "ui/icone_confirmer.png" if reussie else "ui/fermer_croix.png"]:
+		var ic := TextureRect.new()
+		ic.texture = Donnees.texture(chemin)
+		ic.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
+		rang.add_child(ic)
+	var mot := Label.new()
+	mot.text = "Partie sauvée" if reussie else "Sauvegarde impossible"
+	mot.add_theme_font_size_override("font_size", 9)
+	mot.add_theme_color_override("font_color", Donnees.couleur("ciel_4"))
+	rang.add_child(mot)
+	_confirmation = p
+	_racine.add_child(p)
+	p.reset_size()
+	var tiroir := _bouton_tiroir.get_global_rect()
+	var fin := Vector2(_taille_ecran().x - p.size.x - 6, tiroir.end.y + 6).round()
+	p.position = fin - Vector2(0, 6)
+	p.modulate.a = 0.0
+	if reussie:
+		Sons.interface("reussi")
+	var tw := p.create_tween()
+	tw.tween_property(p, "modulate:a", 1.0, 0.15)
+	tw.parallel().tween_property(p, "position", fin, 0.15)
+	tw.tween_interval(2.2)
+	tw.tween_property(p, "modulate:a", 0.0, 0.5)
+	tw.tween_callback(p.queue_free)
 
 
 func _sur_sac_plein() -> void:
@@ -2793,7 +2857,7 @@ func _remplir_menu(boite: Control) -> void:
 	# chez l'hôte, le temps et la sauvegarde sont les siens
 	if not Etat.invite:
 		_tuile(grille, "ui/icone_vitesse.png", "Vitesse ×%d" % v, func(): partie.changer_vitesse(); _maj_vitesse(); _remplir(null))
-		_tuile(grille, "ui/reglages/sauver.png", "Sauver", func(): partie.sauvegarder(); fermer_panneau())
+		_tuile(grille, "ui/reglages/sauver.png", "Sauver", func(): fermer_panneau(); partie.sauvegarder(true))
 		_tuile(grille, "ui/reglages/charger.png", "Charger", func(): fermer_panneau(); partie.charger())
 		_tuile(grille, "ui/reglages/nouvelle.png", "Nouvelle", func(): fermer_panneau(); partie.nouvelle_tentative(false))
 	if _ensemble() != null and _ensemble().possible():
