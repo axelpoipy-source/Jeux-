@@ -29,7 +29,7 @@ ICONES = {
     "reglages/bruits": "rustling leaves and a bird", "reglages/plume": "a bird feather",
 }
 OBJETS = {k.replace("/", "__"): {"taille": 24, "manuel": True, "texte": v, "n": 1} for k, v in ICONES.items()}
-ECARTEES = {"temps", "chasseur", "tribu", "icone_savoirs", "icone_fabriquer"}   # moins lisibles que les anciennes
+ECARTEES = {"temps", "chasseur", "tribu", "icone_savoirs", "icone_fabriquer", "icone_livre"}   # moins lisibles que les anciennes ; livre et fabriquer : outils/assets_boutons_atelier.py
 GARDER = [k for k in ICONES if k not in ECARTEES]
 
 
