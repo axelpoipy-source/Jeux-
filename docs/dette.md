@@ -312,4 +312,4 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 - La vraie colle mêle souvent la résine à du charbon ou à de la cire : la recette ne demande que la résine. La résine coule aussi vite en hiver qu'en été.
 - Un villageois au bois n'entaille pas et peut abattre un pin déjà entaillé.
 - Résine, icône et marques sont dessinées par code (`outils/assets_resine.py`), PixelLab étant à zéro le 22/12 : à refaire quand le crédit revient.
-- Fluidité de la cinématique (22/12) : sur un téléphone très lent, les premières secondes (le monde se construit) restent autour de 30 images par seconde, et la musique finale se décode sous un noir d'une demi-seconde à une seconde. Mesuré dans Chromium au processeur bridé, pas sur un vrai téléphone. La scène des cheminées n'a pas encore sa phrase.
+- Fluidité de la cinématique (22/12) : sur un téléphone très lent, les premières secondes (le monde se construit) restent autour de 30 images par seconde, et la musique finale se décode sous un noir d'une demi-seconde à une seconde. Mesuré dans Chromium au processeur bridé, pas sur un vrai téléphone.

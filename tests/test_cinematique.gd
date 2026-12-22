@@ -37,7 +37,7 @@ func _initialize() -> void:
 		verifier(faux.is_empty(), "%s : les durées sont celles des fichiers %s" % [sil, faux])
 		var tout := " ".join(c.lignes.map(func(l): return l["texte"]))
 		verifier(tout.contains("une femme sortit" if sil == "femme" else "un homme sortit"), "%s : le conteur s'accorde" % sil)
-		verifier(c.duree > 45.0 and c.duree < 120.0, "%s : %.0f s" % [sil, c.duree])
+		verifier(c.duree > 45.0 and c.duree < 125.0, "%s : %.0f s" % [sil, c.duree])
 		var ordre := true
 		for s in c.scenes:
 			ordre = ordre and s["fin"] - s["debut"] > 1.2

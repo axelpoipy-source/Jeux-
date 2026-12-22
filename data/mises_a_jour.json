@@ -6,7 +6,7 @@
       "date": "22 décembre, nuit",
       "notes": [
         {"icone": "ui/icone_vitesse.png", "texte": "La cinématique est bien plus fluide : la caméra glisse sans à-coups, même sur téléphone."},
-        {"icone": "ui/icone_camp.png", "texte": "Cinématique : une forêt de cheminées géantes crache sa fumée noire, juste avant les villes."},
+        {"icone": "ui/icone_camp.png", "texte": "Cinématique : le conteur se fait calme devant les machines, puis s'enflamme devant une forêt de cheminées géantes."},
         {"icone": "ui/icone_confirmer.png", "texte": "La fusée décolle sur trois jets de feu qui sortent bien de ses propulseurs."},
         {"icone": "ui/carte_tribu.png", "texte": "Le silence entre la bataille et les machines est un peu plus court."}
       ]
