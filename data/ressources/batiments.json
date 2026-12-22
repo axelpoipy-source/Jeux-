@@ -6,10 +6,10 @@
       "icone": "ui/ressources/argile.png",
       "au_sol": [
         "props/atelier/argile_0.png",
-        "props/atelier/argile_1.png",
-        "props/atelier/argile_2.png"
+        "props/atelier/argile_1.png"
       ],
-      "au_sol_petit": "props/atelier/petit/argile.png"
+      "dessin": "ui/objets/argile.png",
+      "dessin_sac": "ui/objets/sac/argile.png"
     }
   }
 }

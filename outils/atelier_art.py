@@ -993,27 +993,19 @@ def cadre():
 def main():
     cadre().image().save(os.path.join(RACINE, "assets/ui/atelier_cadre.png"))
     # la litière et la peau de bête sont dessinées par outils/atelier_decor.py
-    global K
-    chemins, petits = {}, {}
-    os.makedirs(os.path.join(RACINE, "assets/props/atelier/petit"), exist_ok=True)
+    chemins = {}
     for res, (f, n) in DESSINS.items():
         chemins[res] = []
         for v in range(n):
             rel = "props/atelier/%s_%d.png" % (res, v)
             f(1000 + v * 37 + len(res)).image().save(os.path.join(RACINE, "assets", rel))
             chemins[res].append(rel)
-        # version réduite (échelle 2) du premier aspect, pour le livre de recettes
-        k, K = K, 2
-        petits[res] = "props/atelier/petit/%s.png" % res
-        f(1000 + len(res)).image().save(os.path.join(RACINE, "assets", petits[res]))
-        K = k
     for fic in glob.glob(os.path.join(RACINE, "data/ressources/*.json")):
         d = json.load(open(fic))
         change = False
         for rid, r in d["ressources"].items():
-            if rid in chemins and (r.get("au_sol") != chemins[rid] or r.get("au_sol_petit") != petits[rid]):
+            if rid in chemins and r.get("au_sol") != chemins[rid]:
                 r["au_sol"] = chemins[rid]
-                r["au_sol_petit"] = petits[rid]
                 change = True
         if change:
             open(fic, "w").write(json.dumps(d, ensure_ascii=False, indent=2) + "\n")

@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Résine des pins (demande d'Axel, 22/12) : la ressource et la marque laissée sur le tronc.
 
-- ressource : icône (outils/icones_ressources.py « resine ») et dessins sur la peau de l'atelier
-  (outils/atelier_art.py « resine »), écrits seuls : relancer ces deux scripts en entier effacerait
-  les icônes et les pièces PixelLab ;
+- ressource : la pièce posée sur la peau de l'atelier (outils/atelier_art.py « resine »), écrite seule,
+  car relancer ce script en entier effacerait les pièces PixelLab ; le livre, le sac et l'icône en sont
+  tirés par outils/dessins_objets.py, à relancer ensuite ;
 - marque : chevrons entaillés dans l'écorce, deux rangées (fraîche : bois clair à vif ; prête : la
   résine a perlé et coule), en grand et en fin pour les troncs maigres.
 
@@ -16,7 +16,6 @@ import os
 from PIL import Image
 
 import atelier_art
-import icones_ressources
 
 RACINE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ASSETS = os.path.join(RACINE, "assets")
@@ -112,13 +111,8 @@ def marque(rangees):
 def main():
     marque(GRANDE).save(os.path.join(ASSETS, "props/entaille_resine.png"))
     marque(FINE).save(os.path.join(ASSETS, "props/entaille_resine_fine.png"))
-    icones_ressources.sauver(icones_ressources.icone(icones_ressources.resine), "ui/ressources/resine.png")
-    dos = os.path.join(ASSETS, "props/atelier")
     for v in range(2):
-        atelier_art.K = 4
-        atelier_art.resine(v + 1).image().save(os.path.join(dos, "resine_%d.png" % v))
-    atelier_art.K = 2
-    atelier_art.resine(1).image().save(os.path.join(dos, "petit", "resine.png"))
+        atelier_art.resine(v + 1).image().save(os.path.join(ASSETS, "props/atelier/resine_%d.png" % v))
 
 
 if __name__ == "__main__":

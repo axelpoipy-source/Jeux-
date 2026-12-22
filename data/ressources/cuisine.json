@@ -6,11 +6,11 @@
       "icone": "ui/ressources/meule.png",
       "description": "Pierre plate et molette ronde : on écrase le grain à genoux, d'avant en arrière. Elle ne s'use pas.",
       "au_sol": [
-        "props/atelier/icone/meule_0.png",
-        "props/atelier/icone/meule_1.png",
-        "props/atelier/icone/meule_2.png"
+        "props/atelier/meule_0.png",
+        "props/atelier/meule_1.png"
       ],
-      "au_sol_petit": "props/atelier/icone/petit/meule.png"
+      "dessin": "ui/objets/meule.png",
+      "dessin_sac": "ui/objets/sac/meule.png"
     },
     "farine": {
       "nom": "farine",
@@ -20,11 +20,11 @@
       },
       "description": "Grain écrasé à la meule : crue, elle nourrit peu ; cuite, elle devient galette ou bouillie.",
       "au_sol": [
-        "props/atelier/icone/farine_0.png",
-        "props/atelier/icone/farine_1.png",
-        "props/atelier/icone/farine_2.png"
+        "props/atelier/farine_0.png",
+        "props/atelier/farine_1.png"
       ],
-      "au_sol_petit": "props/atelier/icone/petit/farine.png"
+      "dessin": "ui/objets/farine.png",
+      "dessin_sac": "ui/objets/sac/farine.png"
     },
     "galette": {
       "nom": "galette",
@@ -34,11 +34,11 @@
       },
       "description": "Pâte de farine et d'eau aplatie sur une pierre brûlante : le premier pain, sans levain.",
       "au_sol": [
-        "props/atelier/icone/galette_0.png",
-        "props/atelier/icone/galette_1.png",
-        "props/atelier/icone/galette_2.png"
+        "props/atelier/galette_0.png",
+        "props/atelier/galette_1.png"
       ],
-      "au_sol_petit": "props/atelier/icone/petit/galette.png"
+      "dessin": "ui/objets/galette.png",
+      "dessin_sac": "ui/objets/sac/galette.png"
     },
     "bouillie": {
       "nom": "bouillie",
@@ -49,11 +49,11 @@
       },
       "description": "Grain et farine cuits longtemps dans l'eau du pot : épais, chaud, facile à digérer.",
       "au_sol": [
-        "props/atelier/icone/bouillie_0.png",
-        "props/atelier/icone/bouillie_1.png",
-        "props/atelier/icone/bouillie_2.png"
+        "props/atelier/bouillie_0.png",
+        "props/atelier/bouillie_1.png"
       ],
-      "au_sol_petit": "props/atelier/icone/petit/bouillie.png"
+      "dessin": "ui/objets/bouillie.png",
+      "dessin_sac": "ui/objets/sac/bouillie.png"
     },
     "soupe": {
       "nom": "soupe",
@@ -65,11 +65,11 @@
       },
       "description": "Légumes mijotés dans le pot : l'eau de cuisson garde ce que la plante avait de bon.",
       "au_sol": [
-        "props/atelier/icone/soupe_0.png",
-        "props/atelier/icone/soupe_1.png",
-        "props/atelier/icone/soupe_2.png"
+        "props/atelier/soupe_0.png",
+        "props/atelier/soupe_1.png"
       ],
-      "au_sol_petit": "props/atelier/icone/petit/soupe.png"
+      "dessin": "ui/objets/soupe.png",
+      "dessin_sac": "ui/objets/sac/soupe.png"
     }
   }
 }

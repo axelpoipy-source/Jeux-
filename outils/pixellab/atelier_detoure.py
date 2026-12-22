@@ -1,7 +1,8 @@
 """Pièces de l'atelier détourées : PixelLab avait posé chaque ressource du lot 11 sur son propre bout de
 cuir à contour noir, façon autocollant, alors que l'atelier est déjà une peau. Ce script retire ce cuir
 des images brutes (bruts/lot11_atelier/), sans nouvelle génération, et réécrit assets/props/atelier/.
-Il corrige aussi des dessins faux : le biface et le percuteur, dessinés comme des outils à manche.
+Il corrige aussi des dessins faux : le biface, dessiné comme un outil à manche.
+À faire suivre de python3 outils/dessins_objets.py (livre, sac et icônes tirés des pièces).
 
 Usage : python3 atelier_detoure.py            (toutes les pièces)
         python3 atelier_detoure.py planche    (contrôle : /tmp/atelier_detoure.png, rien n'est écrit)
@@ -17,6 +18,7 @@ BRUTS = os.path.join(ICI, "bruts", "lot11_atelier")
 DOS = os.path.join(pp.RACINE, "assets", "props", "atelier")
 OMBRE = (133, 86, 63, 255)
 VOISINS = np.ones((3, 3))
+REDESSINES = {"percuteur", "argile", "viande_crue", "herbes", "ocre"}   # refaits ou reteintés (outils/dessins_objets.py)
 
 # cuir réduit à son seul contour : on garde ce qui est à l'intérieur
 CONTOUR = set("eclat gravats_ocre hache_bronze hache_fer hache_polie hematite lunettes noix ocre pieces "
@@ -170,8 +172,6 @@ def piece(cle):
         return _detourer("racloir")
     if cle == "racloir":                # un éclat large, couché, au tranchant retouché
         return _teinter(_detourer("eclat").transpose(Image.ROTATE_90), 0.6, 1.15)
-    if cle == "percuteur":              # un galet rond, sans manche
-        return _teinter(_detourer("pierre").transpose(Image.ROTATE_270), 0.2, 1.2)
     return _detourer(cle)
 
 
@@ -179,7 +179,7 @@ def aspects():
     r = {}
     for f in sorted(glob.glob(os.path.join(DOS, "*_[0-9].png"))):
         m = re.match(r"(.*)_(\d)\.png$", os.path.basename(f))
-        if os.path.exists(os.path.join(BRUTS, m.group(1) + "_1.png")):
+        if m.group(1) not in REDESSINES and os.path.exists(os.path.join(BRUTS, m.group(1) + "_1.png")):
             r.setdefault(m.group(1), []).append(int(m.group(2)))
     return r
 
