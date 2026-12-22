@@ -285,6 +285,14 @@ func icone_ressource(id: String) -> String:
 	return ressources.get(id, {}).get("icone", "")
 
 
+## Dessin d'une ressource, le même que sur la peau de l'atelier (outils/dessins_objets.py), à la taille
+## voulue : « dessin » (sa taille sur la peau), « dessin_sac » (une case du sac), « icone » (dans une
+## ligne). Une ressource qui n'a pas de pièce sur la peau montre son icône.
+func dessin_ressource(id: String, taille := "dessin_sac") -> Texture2D:
+	var chemin: String = ressources.get(id, {}).get(taille, icone_ressource(id))
+	return texture(chemin) if chemin != "" else null
+
+
 func texte_cout(cout: Dictionary) -> String:
 	var parties := []
 	for id in cout:

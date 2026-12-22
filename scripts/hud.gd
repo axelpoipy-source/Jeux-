@@ -1868,6 +1868,13 @@ func icone_produit(r: Dictionary) -> Texture2D:
 	return _icone_produit(r)
 
 
+## Ce que donne une recette, à la taille d'une case : le dessin de la peau, ou l'objet du monde posé.
+func dessin_produit(r: Dictionary) -> Texture2D:
+	var produit: Dictionary = r.get("produit", {})
+	var tex: Texture2D = Donnees.dessin_ressource(produit.keys()[0]) if not produit.is_empty() else null
+	return tex if tex or not r.has("place_objet") else _icone_objet(r["place_objet"], 18)
+
+
 ## Dessin d'un objet du monde, tenant dans « taille » unités d'interface.
 func dessin_objet(id: String, taille: int) -> Texture2D:
 	return _icone_objet(id, taille)
@@ -1978,8 +1985,7 @@ func grille_inventaire(parent: Control, au_toucher: Callable, quantite: Callable
 	ids.sort_custom(_ordre_sac)
 	for id in ids:
 		var n: int = quantite.call(id) if quantite.is_valid() else Etat.quantite_sac(id)
-		var chemin := Donnees.icone_ressource(id)
-		var c := _case_sac(Donnees.texture(chemin) if chemin != "" else null, n, Etat.est_equipe(id) and not is_same(source, Etat.reserve), 20, au_toucher.bind(id))
+		var c := _case_sac(Donnees.dessin_ressource(id), n, Etat.est_equipe(id) and not is_same(source, Etat.reserve), 20, au_toucher.bind(id))
 		c.tooltip_text = "%s · %s" % [Donnees.nom_ressource(id), JaugePoids.en_clair(Etat.poids(id))]
 		c.set_meta("ressource", id)
 		grille.add_child(c)
@@ -2017,8 +2023,8 @@ func _remplir_sac(boite: Control) -> void:
 	for e in Donnees.inventaire.get("emplacements", []):
 		var id: String = Etat.equipement.get(e["id"], "")
 		var tex: Texture2D = null
-		if id != "" and Donnees.icone_ressource(id) != "":
-			tex = Donnees.texture(Donnees.icone_ressource(id))
+		if id != "":
+			tex = Donnees.dessin_ressource(id)
 		elif e.has("icone_vide"):
 			tex = Donnees.texture(e["icone_vide"])
 		var empl: String = e["id"]
