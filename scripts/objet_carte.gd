@@ -713,6 +713,9 @@ func _bouger(delta: float) -> void:
 			# un oiseau ne court pas : il s'envole, s'éloigne en montant puis disparaît un moment
 			_peur = "envol"
 			_dir_envol = dir.rotated(_rng.randf_range(-0.4, 0.4))
+			if absf(_dir_envol.y) > absf(_dir_envol.x) * PENTE_PROFIL:
+				# vu de profil, il part en biais, du côté où il penche déjà
+				_dir_envol = Vector2(1.0 if _dir_envol.x >= 0.0 else -1.0, signf(_dir_envol.y) * PENTE_PROFIL).normalized()
 			_envol = 0.0
 			selectionne = false
 			return
@@ -754,7 +757,10 @@ func _bouger(delta: float) -> void:
 	if vers.length() < 2.0:
 		var ps: Array = c.get("pause_s", [1.5, 4.0])
 		_pause = _rng.randf_range(float(ps[0]), float(ps[1]))
-		_cible = _point_du_biome(_origine, float(c.get("rayon_px", 60)))
+		_cible = _route_de_profil(_point_du_biome(_origine, float(c.get("rayon_px", 60))))
+		return
+	if _profil_seul() and absf(vers.y) > absf(vers.x) * 1.2:
+		_cible = position      # un détour l'a mise à la verticale de son but : elle en choisit un autre
 		return
 	var dd := _contourner(vers.normalized(), minf(v * delta, vers.length()))
 	if dd != Vector2.ZERO:
@@ -989,6 +995,8 @@ func _route_degagee(dir: Vector2, portee: float) -> float:
 func _contourner(dir: Vector2, longueur: float, large := false) -> Vector2:
 	for a in ([0.0, 0.6, -0.6, 1.2, -1.2, 1.8, -1.8] if large else [0.0, 0.6, -0.6, 1.2, -1.2]):
 		var d := dir.rotated(a)
+		if a != 0.0 and _profil_seul() and (d.x * dir.x <= 0.0 or absf(d.y) > absf(d.x) * 1.2):
+			continue      # vue seulement de profil : pas de détour à la verticale ni en arrière
 		if _pas(d, longueur):
 			return d
 	return Vector2.ZERO
@@ -1042,9 +1050,28 @@ func _animer(anim: String, d: Vector2) -> void:
 		# changer d'allure garde la cadence propre de la bête (choisie une fois, _desynchroniser) :
 		# repartir d'une image au hasard à chaque changement faisait sauter l'animation
 		sprite.play(anim)
-	if absf(d.x) > 0.1:
-		# les feuilles des bêtes regardent vers la droite
+	# les feuilles des bêtes regardent vers la droite : elles avancent toujours tête la première. De face
+	# ou de dos, un petit écart de côté ne retourne pas l'image.
+	if absf(d.x) > (0.1 if anim.ends_with("_face") or anim.ends_with("_dos") else 0.001):
 		sprite.flip_h = d.x < 0.0
+
+
+## Vrai pour une bête dessinée seulement de profil (oiseaux) : montant ou descendant tout droit, elle
+## glisserait de côté ou à reculons (Axel, 22/12 : « un corbeau qui marche à reculons »).
+func _profil_seul() -> bool:
+	return not def["sprite"].has("directions")
+
+
+## Le point q ramené sur une route que la bête peut suivre tête la première, vue de profil : jamais
+## plus raide que PENTE_PROFIL.
+const PENTE_PROFIL := 0.8
+
+
+func _route_de_profil(q: Vector2) -> Vector2:
+	if not _profil_seul():
+		return q
+	var haut := absf(q.x - position.x) * PENTE_PROFIL
+	return Vector2(q.x, position.y + clampf(q.y - position.y, -haut, haut))
 
 
 # ------------------------------------------------------------------ à plusieurs
@@ -1174,6 +1201,9 @@ func _lacher_proie() -> void:
 ## jamais en sortir (le corps entier reste dans l'eau, pas seulement son centre), et file plus vite
 ## quand quelqu'un s'approche de la berge.
 func _nager(delta: float) -> void:
+	if not dans_l_eau_entier(position):
+		_remettre_a_l_eau()
+		return
 	var aq: Dictionary = def["aquatique"]
 	var v := float(aq.get("vitesse_px_s", 10))
 	var h: Node2D = carte.heros
@@ -1188,6 +1218,7 @@ func _nager(delta: float) -> void:
 		var eau: int = carte.eau_a(_origine)
 		for _k in 6:
 			var q := _origine + Vector2(_rng.randf_range(-48, 48), _rng.randf_range(-32, 32))
+			q = _route_de_profil(q)      # il file toujours tête la première, jamais de côté
 			# un regard tous les 2 px : une pointe de terre étroite ne passe pas entre deux
 			var n := maxi(1, ceili(position.distance_to(q) / 2.0))
 			var ok := true
@@ -1201,9 +1232,28 @@ func _nager(delta: float) -> void:
 				break
 		return
 	var pas := vers.normalized() * minf(v * delta, vers.length())
+	if not dans_l_eau_entier(position + pas):
+		_cible = position      # la rive, à un pixel près : il change de route
+		return
 	position += pas
-	if absf(pas.x) > 0.01:
+	if absf(pas.x) > 0.001:
 		sprite.flip_h = pas.x < 0.0
+
+
+## Un poisson trouvé hors de l'eau, d'où qu'il vienne, retourne dans l'eau la plus proche ; s'il n'y en
+## a pas autour, il disparaît.
+func _remettre_a_l_eau() -> void:
+	for rayon in range(4, 100, 4):
+		for k in 16:
+			var q := _origine + Vector2.RIGHT.rotated(TAU * k / 16.0) * rayon
+			if dans_l_eau_entier(q):
+				position = q
+				_origine = q
+				_cible = q
+				return
+	visible = false
+	selectionne = false
+	set_process(false)
 
 
 ## Vrai si le dessin entier de ce poisson, posé en p, tient dans l'eau : museau, queue, dos et ventre.
