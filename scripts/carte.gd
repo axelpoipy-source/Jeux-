@@ -227,6 +227,37 @@ func morceau_de(p: Vector2) -> Vector2i:
 	return Vector2i(floori(p.x / (case_u * n)), floori(p.y / (case_u * n)))
 
 
+## Un endroit loin d'ici où le personnage ira peut-être d'un coup (l'intérieur de la grotte dont il
+## s'approche) : ce qu'on y verra en arrivant se charge à l'avance, après ce qui l'entoure.
+var bientot := Vector2(NAN, NAN)
+
+
+func _voisins_de(p: Vector2) -> Array:
+	var c := morceau_de(p)
+	var res := []
+	for dy in range(-1, 2):
+		for dx in range(-1, 2):
+			res.append(c + Vector2i(dx, dy))
+	return res
+
+
+## Le personnage arrive d'un coup en p : ce qui se voit est fini tout de suite (rien à faire si c'était
+## chargé d'avance), le reste se charge et l'ancien lieu s'oublie image après image.
+func arriver(p: Vector2) -> void:
+	bientot = Vector2(NAN, NAN)
+	var ici := _voisins_de(p)
+	var suite := _en_attente
+	_en_attente = suite.filter(func(a): return a[0] in ici)
+	suite = suite.filter(func(a): return not (a[0] in ici))
+	while not _en_attente.is_empty():
+		_poser_suivant()
+	_en_attente = suite
+	for m in ici:
+		if not morceaux.has(m):
+			_charger(m)
+	suivre(p)
+
+
 ## Charge les morceaux autour de p (le plus proche d'abord ; tout d'un coup si immediat) et oublie
 ## les lointains.
 func suivre(p: Vector2, immediat := false) -> void:
@@ -238,6 +269,9 @@ func suivre(p: Vector2, immediat := false) -> void:
 		for dy in range(-r, r + 1):
 			for dx in range(-r, r + 1):
 				voulus[centre + Vector2i(dx, dy)] = true
+	if not immediat and not is_nan(bientot.x):
+		for m in _voisins_de(bientot):
+			voulus[m] = true
 	# les morceaux lointains s'oublient un par image (tous d'un coup si immediat)
 	for m in morceaux.keys():
 		if not voulus.has(m):

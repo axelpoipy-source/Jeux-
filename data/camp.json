@@ -29,7 +29,7 @@
     "froid": {"icone": "ui/ressenti_froid.png", "texte": "Moins froid au camp"},
     "chaleur": {"icone": "ui/ressenti_chaleur.png", "texte": "Moins chaud au camp"},
     "rechauffe": {"icone": "ui/besoin_sante.png", "texte": "Réchauffe et soigne"},
-    "eau_potable": {"icone": "ui/besoin_eau.png", "texte": "De l'eau au camp"},
+    "eau_potable": {"icone": "ui/besoin_eau.png", "texte": "La tribu y boit"},
     "vitesse": {"icone": "ui/branche_voyage.png", "texte": "On marche plus vite"},
     "bonus_etat_jour": {"icone": "ui/besoin_sante.png", "texte": "La tribu va mieux"},
     "sommeil": {"icone": "ui/besoin_sommeil.png", "texte": "On s'y repose"}
@@ -45,12 +45,18 @@
       36,
       170
     ],
-    "ecart_px": 6,
+    "ecart_px": 4,
     "pied_note": "Part du dessin (largeur, hauteur) qui empêche de bâtir : le pied d'un arbre, la masse d'un grand rocher. Le reste (feuillage) peut passer devant ou derrière un bâtiment. assise : part basse du bâtiment qui doit être libre d'arbres et de rochers. Deux bâtiments, eux, ne se touchent jamais. seuil_passage_px : place gardée libre devant l'entrée d'une grotte.",
     "pied_arbre": [0.36, 0.3],
     "pied_rocher": [0.6, 0.55],
     "assise": 0.6,
     "seuil_passage_px": 30,
+    "sol_note": "a_plat : choses étalées par terre (identifiants ou catégories) dont les bords, sur retrait_a_plat de leur taille, ne gênent pas. ras_du_sol_px : hauteur des débris qui se poussent. gene_couleur, gene_opacite : teinte de ce qui empêche de poser.",
+    "a_plat": ["camp_plat", "lit_feuilles", "litiere_herbes", "voie_pavee"],
+    "retrait_a_plat": 0.15,
+    "ras_du_sol_px": 20,
+    "gene_couleur": "ocre_rouge_4",
+    "gene_opacite": 0.75,
     "pres_d_eau_px": 40
   },
   "plan": {
@@ -192,7 +198,16 @@
     "rayon_errance_px": 56,
     "suite_ecart_px": 18,
     "boire_sous": 45,
-    "chercher_eau_px": 400
+    "chercher_eau_px": 400,
+    "pietine_s": 2.0,
+    "pietine_px": 8,
+    "note_pietine": "Un villageois qui marche pietine_s secondes sans s'éloigner de pietine_px est coincé contre un obstacle : il renonce et cherche autre chose.",
+    "boire_au_camp": {
+      "note": "Autour du feu de la tribu, chacun va boire de temps en temps (demande d'Axel, 22/12) : au point d'eau du camp (bloc « camp.eau_potable » : trou d'eau, puits, aqueduc), un à la fois, sinon à la rive si elle est à moins de chercher_eau_px. premiere_s : délai avant la première gorgée ; toutes_les_s : entre deux ; attente_s : quand la place est prise.",
+      "premiere_s": [6, 40],
+      "toutes_les_s": [80, 150],
+      "attente_s": 5
+    }
   },
   "rencontres": {
     "objet": "etranger",

@@ -55,7 +55,7 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 
 ## Atelier de fabrication (17/12)
 - Les produits sans dessin « au_sol » (outils, vêtements, pot, radeau, pirogue) s'affichent sur la peau et dans le livre avec leur petite icône et un « ×n » : à dessiner en grand comme les matières premières.
-- Le glisser-déposer de l'atelier se vérifie avec un affichage (tests/test_glisser.gd sous xvfb-run), pas dans lancer_tests.sh (sans écran, le lâcher ne connaît pas la position du pointeur).
+- Sur un écran presque carré (5:4, 4:3), la fenêtre de l'atelier déborde à droite : le bout de la peau et le bouton du livre sont coupés. Tout reste jouable en 16:9 et plus large ; à rétrécir ou décaler si l'on vise les tablettes.
 
 | 2026-12-17 | Fond PixelLab | Deux plans lointains PixelLab : montagnes et forêt de conifères (forêt, montagne), plaine vallonnée avec rivière (plaine, rivière), agrandi x3 car l'outil plafonne à 400 px : pixels plus gros que ceux des personnages. Ciel retiré par couleur ; la neige encadrée de roche est gardée, mais un liseré de neige en bord de versant peut manquer. Raccord sans couture par une copie retournée : la paire A|B est assemblée en un seul motif répété (monde.gd). Le lointain est tiré par continent (plus par biome) pour que plaine et rivières gardent le même horizon. Le marais n'a pas le fond de plaine (pas encore de fond PixelLab dédié). | Générer des plans séparés (montagnes, collines, forêt) par biome quand les générations le permettent ; retoucher les sommets. |
 | 2026-12-17 | Course et gestes | Course au clavier (Maj + direction) et au toucher (double appui) ; pas d'appui prolongé loin du personnage. Gestes PixelLab propres au chasseur ; les autres membres de la tribu gardent leur geste unique. Lance : le geste est un lancer, la lance disparaît. | Appui prolongé pour courir si le double appui gêne ; gestes pour les autres variantes. |
@@ -315,7 +315,17 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 - Résine, icône et marques sont dessinées par code (`outils/assets_resine.py`), PixelLab étant à zéro le 22/12 : à refaire quand le crédit revient.
 - Fluidité de la cinématique (22/12) : sur un téléphone très lent, les premières secondes (le monde se construit) restent autour de 30 images par seconde, et la musique finale se décode sous un noir d'une demi-seconde à une seconde. Mesuré dans Chromium au processeur bridé, pas sur un vrai téléphone.
 - Place des bâtiments (22/12) : autour du feu, 9 à 25 % des places conviennent à une hutte au départ (presque aucune avant), mesuré sur 6 graines ; en forêt dense il faut encore abattre un arbre ou deux. Un bâtiment posé derrière un arbre peut être en partie caché par son feuillage. Réglages : `data/camp.json` « placement ».
+
+## L'eau au camp (22/12)
+- Le trou d'eau se creuse partout où un bâtiment tient, même au désert ou sur la roche : ni la profondeur de la nappe ni la saison sèche ne comptent.
+- Sa date (13 500 ans, puits de Clovis) est celle de la plus vieille trace retenue ; le geste est sans doute bien plus ancien, d'où un seul prérequis, le feu, et un prix d'un point.
+- Une rive à moins de 1 440 unités du feu suffit toujours à la tribu : le trou d'eau n'est vital que pour un camp plus loin, ailleurs il évite surtout l'aller-retour à la rivière.
+- Boire est un geste montré : la soif de la tribu reste comptée en commun, une gorgée manquée ne coûte rien.
+- Dessin fait par code (`outils/assets_trou_eau.py`), PixelLab étant à zéro.
+- Les villageois marchent toujours en ligne droite, sans chercher de chemin : coincés 2 s contre un rocher, ils renoncent et font autre chose (`camp.json`, « pietine_s » ; avant, ils y piétinaient sans fin). Sur 12 graines, un villageois sur une seule n'a pas atteint le trou d'eau en quatre minutes de jeu ; la tribu a quand même son eau.
+
 - Atelier (22/12) : le sol d'herbe et la peau sont peints par code (`outils/atelier_prairie.py`, avec les plantes et cailloux déjà dessinés par PixelLab), PixelLab étant à zéro. Axel les veut par PixelLab : dès que le crédit revient, lancer `python3 outils/pixellab/commandes/lot16_atelier.py demander` (4 générations) puis `… integrer <essai de peau> <essai de sol>` après avoir choisi. Les trois boutons (fabriquer, reprendre, livre) sont aussi dessinés par code (`outils/assets_boutons_atelier.py`), autour du silex et du percuteur de PixelLab.
+<<<<<<< HEAD
 
 ## Tanières d'ours (22/12)
 - Dessins assemblés par `outils/assets_taniere.py` à partir des rochers et arbres de PixelLab (à zéro le 22/12) ; talus, creux et terre battue peints par code : à refaire avec PixelLab quand le crédit revient.
@@ -323,3 +333,7 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 - Il ne défend sa tanière que contre les joueurs : un villageois qui passe devant n'est pas chargé (la nuit, l'ours sorti chasse tout le monde, comme avant).
 - Les villes et camps déjà bâtis dans une ancienne partie l'emportent : la tanière n'y apparaît pas. Ailleurs, elle peut remplacer quelques plantes de la graine.
 - Un vrai ours des cavernes hivernait surtout dans des grottes ; les creux sous racines et rochers sont plutôt ceux de l'ours brun.
+=======
+- Personnages incrustés dans la cinématique (22/12) : la lumière est calculée d'après la silhouette (`incruste.gdshader`), pas d'après un vrai volume ; les dessins restent ceux du jeu. La profondeur du sol est une règle unique (une unité en hauteur vaut 4,5 en travers), pas la perspective exacte de chaque décor. Soldats et foule des batailles, peints dans le décor, gardent leur pas sur place.
+
+>>>>>>> 29c369df23a07b81d6ea0c40613523b921b76ba0

@@ -30,6 +30,10 @@ var _rng := RandomNumberGenerator.new()
 var _reflexion := 0.0
 var _charge := 0                     # gestes faits depuis le dernier retour au camp
 var _boire_ici := false              # la marche en cours mène au bord de l'eau, pour boire
+var _soif := -1.0                    # au camp : temps avant d'aller boire (data/camp.json « boire_au_camp »)
+var _va_boire := false               # la marche en cours mène au point d'eau du camp
+var _ancre := Vector2.INF            # d'où il n'a presque pas bougé…
+var _sur_place := 0.0                # …et depuis combien de temps, en marchant
 var _icone_tache: Texture2D = null
 var _appele_par: Node2D = null       # le joueur qui l'a appelé pour cette chasse
 var _renfort := 0.0              # temps restant à suivre le meneur pour une grosse chasse
@@ -65,6 +69,8 @@ func configurer(k: Node, p: Node, id: int, pos: Vector2) -> void:
 	position = pos
 	_rng.seed = hash([Etat.graine, "villageois", id])
 	_reflexion = _rng.randf_range(0.2, 1.0)
+	var soif: Array = Donnees.camp.get("travail", {}).get("boire_au_camp", {}).get("premiere_s", [0, 0])
+	_soif = _rng.randf_range(float(soif[0]), float(soif[1]))
 	mettre_a_jour_apparence()
 
 
@@ -120,6 +126,7 @@ func annuler() -> void:
 func aller_vers(p: Vector2, en_courant := false) -> void:
 	if occupe():
 		return
+	_boire_ici = false
 	cible_objet = null
 	cible = p
 	court = en_courant
@@ -128,6 +135,8 @@ func aller_vers(p: Vector2, en_courant := false) -> void:
 func aller_agir(o: Node, en_courant := false) -> void:
 	if occupe():
 		return
+	_boire_ici = false
+	_va_boire = false
 	cible_objet = o
 	cible = o.position
 	court = en_courant
@@ -146,10 +155,14 @@ static func anim_geste(def: Dictionary) -> String:
 	return "action"
 
 
-## Geste de duree secondes ; fin est appelé à la fin. vers : point regardé.
+## Geste de duree secondes (0 : aucun, l'effet est immédiat) ; fin est appelé à la fin. vers : point regardé.
 func geste(duree: float, fin: Callable, vers = null, anim := "action") -> void:
 	annuler()
 	_lever()
+	if duree <= 0.0:          # rien à faire que d'être là (entrer dans une grotte)
+		if fin.is_valid():
+			fin.call()
+		return
 	_geste_restant = maxf(0.05, duree)
 	_geste_fin = fin
 	Sons.geste(self, anim)
@@ -432,6 +445,7 @@ func _process(delta: float) -> void:
 	if distant:
 		_suivre_reseau(delta)
 		return
+	_soif -= delta
 	if not occupe():
 		_maj_outil_main()
 	if occupe():
@@ -479,13 +493,18 @@ func _process(delta: float) -> void:
 
 
 ## Clavier et manette du membre dirigé. Renvoie vrai si l'image est prise.
+var pousse := Vector2.ZERO           # où le joueur pousse son personnage (clavier, manette) ; nul sinon
+
+
 func _commandes(delta: float) -> bool:
+	pousse = Vector2.ZERO
 	# clavier : huit directions
 	var dir := Vector2.ZERO
 	if InputMap.has_action("haut"):
 		dir = Input.get_vector("gauche", "droite", "haut", "bas")
 	if dir != Vector2.ZERO:
 		annuler()
+		pousse = dir.normalized()
 		court = InputMap.has_action("courir") and Input.is_action_pressed("courir")
 		_marcher(dir.normalized(), delta)
 		return true
@@ -493,6 +512,7 @@ func _commandes(delta: float) -> bool:
 	var j: Control = partie.joystick if partie and "joystick" in partie else null
 	if j and j.direction != Vector2.ZERO:
 		annuler()
+		pousse = j.direction.normalized()
 		var f: float = j.direction.length()
 		court = f >= float(Donnees.joystick.get("course_au_dela", 0.92))
 		_marcher(j.direction.normalized(), delta, INF, 1.0 if court else clampf(f / 0.9, 0.35, 1.0))
@@ -523,9 +543,10 @@ func _vers_la_cible(delta: float) -> void:
 		var avant := position
 		_marcher(vers.normalized(), delta, vers.length())
 		# coincé contre un obstacle : on agit si l'objet est assez près, sinon on renonce
-		if position.distance_to(avant) < 0.05:
+		var pietine := not selectionne and _pietine(delta)
+		if position.distance_to(avant) < 0.05 or pietine:
 			_bloque += delta
-			if _bloque > 0.3:
+			if _bloque > 0.3 or pietine:
 				_bloque = 0.0
 				var o := cible_objet
 				annuler()
@@ -538,6 +559,9 @@ func _vers_la_cible(delta: float) -> void:
 					# hors d'atteinte (derrière l'eau, des troncs) : on l'oublie un moment (le meneur aussi,
 					# pour que le ramassage continu passe à l'objet suivant au lieu de buter dessus)
 					inaccessibles[o] = Etat.temps_jeu + 40.0
+					if _va_boire:
+						inaccessibles[o] = Etat.temps_jeu + 8.0      # il n'a pas bu : il retentera d'ailleurs
+						_soif = 8.0
 					if selectionne and partie and partie.humain == self and partie.hud:
 						partie.hud.dire_bloque(o)
 					if not selectionne:
@@ -547,6 +571,21 @@ func _vers_la_cible(delta: float) -> void:
 		return
 	if sprite.animation != _nom_repos():
 		sprite.play(_nom_repos())
+
+
+## Un villageois va et vient contre un rocher sans avancer : ses petits pas de côté le trompaient, il y
+## restait pour toujours (data/camp.json « travail », pietine_s et pietine_px).
+func _pietine(delta: float) -> bool:
+	var tr: Dictionary = Donnees.camp.get("travail", {})
+	if position.distance_to(_ancre) > float(tr.get("pietine_px", 8)):
+		_ancre = position
+		_sur_place = 0.0
+		return false
+	_sur_place += delta
+	if _sur_place < float(tr.get("pietine_s", 2.0)):
+		return false
+	_ancre = Vector2.INF
+	return true
 
 
 # ------------------------------------------------------------------ vie autonome
@@ -573,6 +612,9 @@ func _arrive() -> void:
 		return
 	if _boire_ici:
 		_boire_ici = false
+		if Etat.gestion_tribu and carte.eau_proche(position, portee).is_empty():
+			_soif = 10.0          # arrêté en chemin, loin de la rive : il retentera
+			return
 		var e: Dictionary = Donnees.objets.get("point_eau", {})
 		var id := membre_id
 		geste(float(e.get("duree_usage", 1.5)), func(): Etat.appliquer_besoins(e.get("effet_besoins", {}), id),
@@ -631,6 +673,8 @@ func _decider() -> void:
 				var mid := membre_id
 				geste(float(sol.get("duree_s", 6.0)), func(): Etat.appliquer_besoins(sol.get("effet_besoins", {}), mid), null, "dormir")
 				return
+	elif _aller_boire(tr):
+		return
 	var f: Node = partie.feu_tribu()
 	var t := tache()
 	if t != "libre" and peut_travailler() and partie.camp:
@@ -651,6 +695,33 @@ func _decider() -> void:
 			aller_vers(f.position + Vector2(cos(a), sin(a) * 0.6) * _rng.randf_range(30.0, r))
 		return
 	_suivre()
+
+
+## Tribu fixée à son feu : la soif se compte en commun, mais chacun va boire de temps en temps au point
+## d'eau du camp (un à la fois), sinon à la rive proche. Vrai s'il s'est mis en route.
+func _aller_boire(tr: Dictionary) -> bool:
+	var c: Dictionary = tr.get("boire_au_camp", {})
+	if c.is_empty() or _soif > 0.0 or partie.camp == null:
+		return false
+	var delai: Array = c["toutes_les_s"]
+	_soif = _rng.randf_range(float(delai[0]), float(delai[1]))
+	var points: Array = partie.camp.points_d_eau()
+	if not points.is_empty():
+		var libres: Array = points.filter(func(o): return not evite(o) and int(partie.camp.reservations.get(o, membre_id)) == membre_id)
+		if libres.is_empty():
+			_soif = float(c.get("attente_s", 5))      # quelqu'un y boit, ou le chemin est barré : plus tard
+			return false
+		libres.sort_custom(func(a, b): return position.distance_squared_to(a.position) < position.distance_squared_to(b.position))
+		partie.camp.reserver(libres[0], membre_id)
+		aller_agir(libres[0])
+		_va_boire = true
+		return true
+	var eau: Dictionary = carte.eau_proche(position, float(tr.get("chercher_eau_px", 400)))
+	if eau.is_empty() or int(eau["type"]) == 2:
+		return false
+	aller_vers(position.move_toward(eau["pos"], maxf(0.0, position.distance_to(eau["pos"]) - 3.0)))
+	_boire_ici = true
+	return true
 
 
 ## Sans feu de tribu : un membre recruté marche en file derrière celui que le joueur dirige

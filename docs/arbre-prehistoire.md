@@ -215,6 +215,7 @@ Chaque bâtiment du campement passe par l'arbre, à sa date réelle (`data/techn
 | `hutte_herbes` | Hutte d'herbes (Ohalo II) | 23 000 | abri_branches, cordes_fibres | manque de logement | hutte d'herbes (3 places) |
 | `fosse_stockage` | Fosse de réserve (Mezhyrich) | 15 000 | abri_branches | vivres gâtés | fosse de réserve |
 | `hutte_mammouth` | Hutte en os de mammouth | 15 000 | abri_construit | gros gibier chassé | hutte en os (6 places, chaude) |
+| `trou_eau` | Trou d'eau (Clovis) | 13 500 | maitrise_feu | feu de la tribu, eau lointaine | trou d'eau bordé de pierres (la tribu y boit) |
 | `agriculture` | Agriculture (Croissant fertile) | 11 500 | moisson_sauvage | céréales cueillies | champ |
 | `grenier` | Grenier (Dhra') | 11 300 | moisson_sauvage | vivres gâtés, céréales | grenier |
 | `puits` | Puits (Mylouthkia) | 10 500 | agriculture | eau lointaine, maison bâtie | puits |

@@ -25,9 +25,11 @@ var objets: Array = []               # [{"id", "pos", "cle", "biome"}]
 var _passage: Array = []             # axe des galeries (Vector2, en cases) : jamais bouché
 var _rng := RandomNumberGenerator.new()
 var _bruit := FastNoiseLite.new()
+var _etapes: Array[Callable] = []    # ce qui reste à creuser, dans l'ordre (avancer)
 
 
-func _init(graine: int, c: String, morceau: Vector2i, biome_dehors: String, cu: float, nm: int) -> void:
+## peu_a_peu : rien n'est encore creusé, chaque appel d'avancer() fait une étape.
+func _init(graine: int, c: String, morceau: Vector2i, biome_dehors: String, cu: float, nm: int, peu_a_peu := false) -> void:
 	conf = Donnees.grottes
 	cle = c
 	case_u = cu
@@ -42,9 +44,21 @@ func _init(graine: int, c: String, morceau: Vector2i, biome_dehors: String, cu: 
 	_bruit.frequency = 0.16
 	cases.resize(l * h)
 	cases.fill(ROCHE)
-	_placer_salles()
-	_relier()
-	_nettoyer()
+	_etapes = [_placer_salles, _relier, _nettoyer, _nettoyer, _fermer_le_seuil,
+		_attribuer_roles.bind(biome_dehors), _peupler.bind(biome_dehors)]
+	if not peu_a_peu:
+		while avancer():
+			pass
+
+
+## Creuse l'étape suivante ; vrai tant qu'il en reste.
+func avancer() -> bool:
+	if not _etapes.is_empty():
+		_etapes.pop_front().call()
+	return not _etapes.is_empty()
+
+
+func _fermer_le_seuil() -> void:
 	# derrière le seuil, la roche se referme, sauf la brèche par où entre le jour
 	var br: Dictionary = conf.get("entree", {}).get("breche", {})
 	var bas := floori(sortie.y / case_u) - origine.y + 1
@@ -54,8 +68,6 @@ func _init(graine: int, c: String, morceau: Vector2i, biome_dehors: String, cu: 
 			var breche := y < bas + int(br.get("profondeur_cases", 0)) and y < h - 1 \
 				and absf(x - milieu) < float(br.get("demi_largeur_cases", 0))
 			cases[y * l + x] = SOL if breche else ROCHE
-	_attribuer_roles(biome_dehors)
-	_peupler(biome_dehors)
 
 
 func _entre(cle_conf: String, defaut: Array) -> float:
@@ -198,18 +210,17 @@ func _galerie(p: Vector2, q: Vector2) -> void:
 	_passage.append(q)
 
 
-## Ôte les pointes de roche isolées et rebouche les trous d'une case.
+## Ôte les pointes de roche isolées et rebouche les trous d'une case (un passage ; il en faut deux).
 func _nettoyer() -> void:
-	for _tour in 2:
-		var avant := cases.duplicate()
-		for y in range(1, h - 1):
-			for x in range(1, l - 1):
-				var k := y * l + x
-				var vois := int(avant[k - 1] == ROCHE) + int(avant[k + 1] == ROCHE) + int(avant[k - l] == ROCHE) + int(avant[k + l] == ROCHE)
-				if avant[k] == ROCHE and vois <= 1:
-					cases[k] = SOL
-				elif avant[k] == SOL and vois >= 4:
-					cases[k] = ROCHE
+	var avant := cases.duplicate()
+	for y in range(1, h - 1):
+		for x in range(1, l - 1):
+			var k := y * l + x
+			var vois := int(avant[k - 1] == ROCHE) + int(avant[k + 1] == ROCHE) + int(avant[k - l] == ROCHE) + int(avant[k + l] == ROCHE)
+			if avant[k] == ROCHE and vois <= 1:
+				cases[k] = SOL
+			elif avant[k] == SOL and vois >= 4:
+				cases[k] = ROCHE
 
 
 # ------------------------------------------------------------------ salles et trouvailles

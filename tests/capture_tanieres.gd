@@ -60,6 +60,9 @@ func _process(_delta: float) -> bool:
 	if _i >= _vues.size():
 		quit()
 		return true
+	for m in root.get_node("Etat").membres:      # les sauts dans le temps ne l'affament pas
+		for b in m["besoins"]:
+			m["besoins"][b] = 100.0
 	var h: Node2D = _partie.humain
 	var v: Array = _vues[_i]
 	_partie.hud.fermer_panneau()

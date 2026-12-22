@@ -2,8 +2,7 @@ extends SceneTree
 ## Glisser-déposer de l'atelier, avec de vrais gestes de souris (le doigt est émulé en souris) :
 ## glisser un bois du stock et le lâcher sur la peau le pose à cet endroit précis ; glisser la
 ## pièce ailleurs sur la peau la déplace ; la glisser sur le stock la reprend.
-## Demande un affichage (le lâcher suit la vraie position du pointeur), donc hors de lancer_tests.sh :
-##   xvfb-run -a -s "-screen 0 1920x1080x24" godot --path . --resolution 1920x1080 -s tests/test_glisser.gd
+## Usage : godot --headless --path . -s tests/test_glisser.gd (marche aussi avec un affichage)
 
 var p: Node
 var n := 0
@@ -13,6 +12,7 @@ var _der := Vector2.ZERO
 
 
 func _initialize() -> void:
+	root.get_node("Etat").FICHIER_SAUVEGARDE = "user://sauvegarde_essai_glisser.json"
 	root.get_node("Etat").effacer_sauvegarde()
 	p = load("res://scenes/partie.tscn").instantiate()
 	root.add_child(p)
@@ -24,32 +24,32 @@ func verifier(cond: bool, texte: String) -> void:
 		echecs += 1
 
 
-## pos : coordonnées de la zone de jeu ; la fenêtre, elle, est à l'échelle de l'écran.
-func _echelle() -> Vector2:
-	return Vector2(root.size) / root.get_visible_rect().size
+## pos : coordonnées de la zone de jeu ; l'évènement est donné en pixels de la fenêtre (bandes noires
+## et échelle comprises), comme le ferait la vraie souris.
+func _souris(e: InputEventMouse, pos: Vector2) -> void:
+	e.position = root.get_final_transform() * pos
+	e.global_position = e.position
+	if DisplayServer.get_name() != "headless":
+		Input.warp_mouse(e.position)      # avec un affichage, le lâcher suit la vraie position du pointeur
+	Input.parse_input_event(e)
+	Input.flush_buffered_events()
 
 
 func clic(pos: Vector2, appuye: bool) -> void:
 	_der = pos
-	Input.warp_mouse(pos * _echelle())
 	var e := InputEventMouseButton.new()
 	e.button_index = MOUSE_BUTTON_LEFT
 	e.pressed = appuye
 	e.button_mask = MOUSE_BUTTON_MASK_LEFT if appuye else 0
-	e.position = pos
-	e.global_position = pos
-	root.push_input(e, true)
+	_souris(e, pos)
 
 
 func bouge(pos: Vector2) -> void:
 	var e := InputEventMouseMotion.new()
 	e.relative = pos - _der
 	_der = pos
-	Input.warp_mouse(pos * _echelle())
-	e.position = pos
-	e.global_position = pos
 	e.button_mask = MOUSE_BUTTON_MASK_LEFT
-	root.push_input(e, true)
+	_souris(e, pos)
 
 
 ## Glisser d'un point de l'interface à un autre (unités d'interface), une étape par image.
@@ -86,10 +86,10 @@ func _process(_d: float) -> bool:
 	elif n == 60:
 		var pc: Array = p.hud.pieces_atelier
 		verifier(pc.size() == 1 and pc[0]["pos"].distance_to(Vector2(100, 60) / at._zone.size) < 0.01, "le bois est posé là où on l'a lâché")
-		glisser(at._piles.get_child(0).get_global_rect().get_center(), at._zone.get_global_rect().position + Vector2(200, 100))
+		glisser(at._piles.get_child(0).get_global_rect().get_center(), at._zone.get_global_rect().position + Vector2(150, 100))
 	elif n == 90:
 		var pc: Array = p.hud.pieces_atelier
-		verifier(pc.size() == 1 and pc[0]["pos"].distance_to(Vector2(200, 100) / at._zone.size) < 0.01, "glisser la pièce la déplace")
+		verifier(pc.size() == 1 and pc[0]["pos"].distance_to(Vector2(150, 100) / at._zone.size) < 0.01, "glisser la pièce la déplace")
 		glisser(at._piles.get_child(0).get_global_rect().get_center(), at._stock.get_global_rect().position + Vector2(30, 30))
 	elif n == 120:
 		verifier(p.hud.pieces_atelier.is_empty(), "glisser la pièce sur le stock la reprend")

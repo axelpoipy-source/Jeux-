@@ -554,6 +554,8 @@ func _cible_source(s: Dictionary, prof: int) -> Dictionary:
 ## Recette : d'abord l'outil qu'elle demande, puis l'ingrédient qui manque ; tout est là -> l'atelier.
 func _cible_recette(r: Dictionary, prof: int) -> Dictionary:
 	var req: Dictionary = r.get("requiert", {})
+	if r.get("camp", false):
+		return _cible_batiment(r, prof)
 	if req.has("outil") and Etat.disponible(str(req["outil"])) < 1:
 		return _cible_ressource(str(req["outil"]), prof + 1)
 	var cout: Dictionary = r.get("cout", {})
@@ -561,6 +563,19 @@ func _cible_recette(r: Dictionary, prof: int) -> Dictionary:
 		if Etat.disponible(str(res)) < int(cout[res]):
 			return _cible_ressource(str(res), prof + 1)
 	return {"ui": "fabriquer"}
+
+
+## Bâtiment : son savoir d'abord, puis la fenêtre Bâtiments pour poser son plan, puis ce qui manque au
+## plan posé, puis le plan lui-même.
+func _cible_batiment(r: Dictionary, prof: int) -> Dictionary:
+	if not Etat.savoir_atteint(r):
+		return _cible_savoir(str(r["requiert"]["technologie"]))
+	var plan := _objet_proche(func(o): return str(o.chantier.get("recette", "")) == str(r["id"]))
+	if plan == null:
+		return {"ui": "camp"}
+	if not partie.camp.deposable(plan):
+		return _cible_ressource(str(partie.camp.manque(plan).keys()[0]), prof + 1)
+	return {"objet": plan}
 
 
 ## Ressource : l'objet le plus proche de la carte qui la donne, sinon la recette qui la fait.

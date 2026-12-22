@@ -405,6 +405,28 @@
       "evenement": "four_potier_construit"
     },
     {
+      "id": "creuser_trou_eau",
+      "nom": "Creuser un trou d'eau",
+      "cout": {
+        "bois": 1,
+        "pierre": 6
+      },
+      "place_objet": "trou_eau",
+      "camp": true,
+      "camp_seulement": true,
+      "chantier": {
+        "gestes": 5
+      },
+      "requiert": {
+        "technologie": "trou_eau",
+        "etats": [
+          "en_apprentissage",
+          "maitrisee"
+        ]
+      },
+      "evenement": "trou_eau_construit"
+    },
+    {
       "id": "batir_puits",
       "nom": "Creuser un puits",
       "cout": {
