@@ -5,6 +5,7 @@
       "id": "2026-12-22zd",
       "date": "22 décembre, nuit",
       "notes": [
+        {"icone": "ui/icone_sac.png", "texte": "Sac ouvert, Ctrl + clic envoie un objet dans la barre du bas, et l'en retire. Au doigt : garde l'appui."},
         {"icone": "ui/icone_arbre.png", "texte": "L'arbre des savoirs est peint sur la paroi d'une grotte : aurochs, mammouth, cerf et mains soufflées."},
         {"icone": "ui/icone_arbre.png", "texte": "Les noms et les branches de l'arbre se détachent mieux, en clair sur la roche sombre."}
       ]
