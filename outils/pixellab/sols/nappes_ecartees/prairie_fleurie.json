@@ -1,0 +1,31 @@
+{
+ "tileset_id": "c73502a8-0dfc-4316-80a2-e734204e3d55",
+ "mode": "standard",
+ "prompts": [
+  "green meadow grass dotted with small white and yellow wildflowers",
+  "meadow grass with small blue and pink wildflowers"
+ ],
+ "metadata": {
+  "edge_types": [
+   "lower",
+   "upper"
+  ],
+  "terrain_prompts": {
+   "lower": "dense meadow grass with blade-by-blade texture and scattered small white and yellow wildflowers drawn in flat solid greens and pure white and yellow, no gradients or shadows",
+   "upper": "lush meadow turf with individual blade patterns and dotted small blue and pink wildflowers rendered in flat solid tones without any gradients or shadows"
+  },
+  "terrain_ids": {
+   "lower": "4a9c7765-8b41-4887-8958-93ad10c7bab2",
+   "upper": "4aba614c-c8c7-4b1f-95bd-9786f590a2f8"
+  },
+  "transition_size": 0.0,
+  "view": "high top-down",
+  "generation_parameters": {
+   "tile_strength": 1.0,
+   "tileset_adherence": 100.0,
+   "text_guidance_scale": 8.0,
+   "tileset_adherence_freedom": 500
+  },
+  "created_at": "2026-12-22T17:03:11.898979+00:00"
+ }
+}

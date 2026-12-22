@@ -71,6 +71,9 @@ func construire(graine: int) -> void:
 				"bruit": b, "seuil": float(nd.get("seuil", 0.3)), "climat": nd.get("climat", {})}
 			if nd.has("comme"):
 				nappe["comme"] = gen.index_terrain[nd["comme"]]     # tuiles d'un terrain : mêmes raccords
+			var nw: Dictionary = Donnees.carte.get("nappes_wang", {})
+			if nd["tuiles"] in nw.get("tuiles", []):
+				nappe["wang"] = float(nw.get("part", 0.5))           # planche PixelLab : rangée = code de Wang
 			_nappes.append(nappe)
 	_construire_details()
 	atlas = Atlas.new(self)
@@ -180,6 +183,8 @@ func _poser_nappes(t: int, gi: int, gj: int, c: Array, sommets: Dictionary) -> v
 			var rangee := posmod(gi, p) + p * posmod(gj, p)
 			if nd.has("comme"):
 				rangee = gen.variante_sol(nd["comme"], gi, gj, rangee)
+			elif nd.has("wang"):
+				rangee = gen.code_wang(k, gi, gj, nd["wang"])
 			cq.set_cell(Vector2i(gi, gj), 0, Vector2i(masque, rangee))
 
 

@@ -1,0 +1,31 @@
+{
+ "tileset_id": "616ee080-aa2c-47d7-af69-164fc477fc83",
+ "mode": "standard",
+ "prompts": [
+  "wet darker sand, smooth",
+  "wet sand with small ripples and tiny shells"
+ ],
+ "metadata": {
+  "edge_types": [
+   "lower",
+   "upper"
+  ],
+  "terrain_prompts": {
+   "lower": "finely packed wet sand with an ultra-smooth damp surface reflecting light in flat solid muted tones",
+   "upper": "wet sand featuring sharp micro-ripples and embedded tiny empty shell fragments drawn in flat solid tones"
+  },
+  "terrain_ids": {
+   "lower": "22839b6a-51ca-4040-bdc2-9abc6dc0716b",
+   "upper": "08412386-29df-4806-8c0b-6c24199125ad"
+  },
+  "transition_size": 0.0,
+  "view": "high top-down",
+  "generation_parameters": {
+   "tile_strength": 1.0,
+   "tileset_adherence": 100.0,
+   "text_guidance_scale": 8.0,
+   "tileset_adherence_freedom": 500
+  },
+  "created_at": "2026-12-22T17:03:17.672259+00:00"
+ }
+}

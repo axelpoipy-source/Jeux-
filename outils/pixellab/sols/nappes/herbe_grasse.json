@@ -1,0 +1,31 @@
+{
+ "tileset_id": "0c40a560-f1f8-4f0b-b699-13b31b2076e1",
+ "mode": "standard",
+ "prompts": [
+  "lush thick dark green grass",
+  "lush thick grass with clover leaves, a bit lighter green"
+ ],
+ "metadata": {
+  "edge_types": [
+   "lower",
+   "upper"
+  ],
+  "terrain_prompts": {
+   "lower": "dense blade-by-blade dark green turf pattern with intricate micro-texture and rich tonal variation in flat solid colours, no gradients or shadows",
+   "upper": "lush clover-studded grass carpet in a lighter vibrant green featuring dense individual leaf shapes and flat solid fills, no gradients or shadows"
+  },
+  "terrain_ids": {
+   "lower": "c4975667-a5cc-4925-a1b4-36b4d2cff5ac",
+   "upper": "3d848a57-9ce1-48f7-aa1b-792639e2e23b"
+  },
+  "transition_size": 0.0,
+  "view": "high top-down",
+  "generation_parameters": {
+   "tile_strength": 1.0,
+   "tileset_adherence": 100.0,
+   "text_guidance_scale": 8.0,
+   "tileset_adherence_freedom": 500
+  },
+  "created_at": "2026-12-22T17:03:11.381283+00:00"
+ }
+}
