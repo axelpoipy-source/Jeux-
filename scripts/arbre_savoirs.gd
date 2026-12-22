@@ -478,6 +478,9 @@ func _draw() -> void:
 func _ecrire(texte: String, p: Vector2, corps: int, couleur: Color) -> void:
 	var c := maxi(1, roundi(corps * _zoom))
 	var q := a_l_ecran(p) - Vector2(largeur(texte, c) / 2, 0)
+	# sur un fond sombre ou travaillé, chaque lettre est cernée d'une teinte du fond
+	if habillage.has("encre_ombre"):
+		draw_string_outline(ThemeDB.fallback_font, q.round(), texte, HORIZONTAL_ALIGNMENT_LEFT, -1, c, maxi(2, roundi(3 * _zoom)), _c("encre_ombre", "brun_1"))
 	draw_string(ThemeDB.fallback_font, q.round(), texte, HORIZONTAL_ALIGNMENT_LEFT, -1, c, couleur)
 
 

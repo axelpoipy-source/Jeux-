@@ -3,7 +3,7 @@ extends HBoxContainer
 ## Barre d'inventaire du bas de l'écran (demande d'Axel, 22/12) : la case choisie est ce que le
 ## personnage a en main. Molette, touches 1 à 8 ou toucher pour choisir ; toucher encore la case
 ## choisie utilise ce qu'elle contient (manger une baie…). On glisse une chose d'une case à l'autre,
-## et du sac vers la barre. Le contenu est dans Etat (« equipement », « case_main ») ; tailles :
+## et du sac vers la barre ; sac ouvert, Ctrl + clic ou un appui long renvoie la chose au sac. Le contenu est dans Etat (« equipement », « case_main ») ; tailles :
 ## data/inventaire.json « barre ».
 
 signal utiliser
@@ -42,6 +42,7 @@ func _ajouter_case(e: String) -> void:
 		b.add_theme_stylebox_override(etat, StyleBoxEmpty.new())
 	b.set_meta("case", e)
 	b.pressed.connect(_toucher.bind(e))
+	hud.appui_long(b, _appuyer_longtemps.bind(e))
 	b.draw.connect(_dessiner.bind(b))
 	b.mouse_entered.connect(b.queue_redraw)
 	b.mouse_exited.connect(b.queue_redraw)
@@ -97,10 +98,19 @@ func _contenu(b: Control) -> String:
 
 
 func _toucher(e: String) -> void:
-	if e != Etat.case_main:
+	if hud.sac_ouvert() and hud.pile_demandee():
+		Etat.desequiper(e)
+	elif e != Etat.case_main:
 		Etat.choisir_case(e)
 	else:
 		utiliser.emit()
+
+
+func _appuyer_longtemps(e: String) -> void:
+	if hud.sac_ouvert():
+		Etat.desequiper(e)
+	else:
+		_toucher(e)      # sac fermé, un appui qui traîne reste un toucher
 
 
 func _dessiner(b: Button) -> void:
