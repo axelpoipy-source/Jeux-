@@ -8,22 +8,22 @@
       },
       "description": "Poisson fendu et fumé au-dessus d'un feu couvant : il se garde des semaines.",
       "au_sol": [
-        "props/atelier/icone/poisson_fume_0.png",
-        "props/atelier/icone/poisson_fume_1.png",
-        "props/atelier/icone/poisson_fume_2.png"
+        "props/atelier/poisson_fume_0.png",
+        "props/atelier/poisson_fume_1.png"
       ],
-      "au_sol_petit": "props/atelier/icone/petit/poisson_fume.png"
+      "dessin": "ui/objets/poisson_fume.png",
+      "dessin_sac": "ui/objets/sac/poisson_fume.png"
     },
     "cuivre": {
       "nom": "cuivre",
       "icone": "ui/ressources/cuivre.png",
       "description": "Galette de cuivre tirée de la malachite fondue : le premier métal.",
       "au_sol": [
-        "props/atelier/icone/cuivre_0.png",
-        "props/atelier/icone/cuivre_1.png",
-        "props/atelier/icone/cuivre_2.png"
+        "props/atelier/cuivre_0.png",
+        "props/atelier/cuivre_1.png"
       ],
-      "au_sol_petit": "props/atelier/icone/petit/cuivre.png"
+      "dessin": "ui/objets/cuivre.png",
+      "dessin_sac": "ui/objets/sac/cuivre.png"
     }
   }
 }

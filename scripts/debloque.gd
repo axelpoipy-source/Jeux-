@@ -1,0 +1,75 @@
+class_name Debloque
+extends RefCounted
+## Ce qu'un savoir débloque (demande d'Axel, 22/12), déduit des données : les recettes et bâtiments qui
+## l'exigent, les gestes devenus possibles, ce que les postes savent produire en plus, ses effets
+## permanents. Le HUD le montre au survol de l'arbre, dans la fenêtre du savoir et sur sa fiche.
+## Mots des gestes et des effets permanents : data/technologies/branches.json, « debloque ».
+
+
+## Liste de {"texte", et "icone" (chemin d'image), "objet" (dessin d'un objet du monde) ou "recette"}.
+static func pour(id: String) -> Array:
+	var res := []
+	var vus := {}
+	var conf: Dictionary = Donnees.mots_debloque
+	for r in Donnees.recettes:
+		if str(r.get("requiert", {}).get("technologie", "")) != id:
+			continue
+		var nom := ""
+		if not r.get("produit", {}).is_empty():
+			nom = Donnees.nom_ressource(r["produit"].keys()[0])
+		elif r.has("place_objet"):
+			nom = str(Donnees.objets.get(r["place_objet"], {}).get("nom", r["nom"]))
+		else:
+			nom = str(r["nom"])
+		_noter(res, vus, nom, {"recette": r})
+	var cles: Array = Donnees.technologies_par_id[id].get("effets", {}).get("debloque", [])
+	var gestes: Dictionary = conf.get("gestes", {})
+	for oid in Donnees.objets:
+		var o: Dictionary = Donnees.objets[oid]
+		var req: Dictionary = o.get("requiert", {}) if o.get("requiert") is Dictionary else {}
+		var cle := str(req.get("debloque", ""))
+		if str(req.get("technologie", "")) == id or (cle != "" and cle in cles):
+			# un même geste sur soixante arbres ne fait qu'une ligne
+			var geste: String = cle + ":" + str(o.get("action", ""))
+			var texte := str(gestes.get(geste, gestes.get(o.get("action", ""), str(o.get("libelle_action", "")).get_slice(" (", 0))))
+			_noter(res, vus, texte, {"objet": oid})
+		var poste: Dictionary = o["camp"] if o.get("camp") is Dictionary else {}
+		for t in poste.get("transformations", []):
+			if str(t.get("requiert", {}).get("technologie", "")) == id and not t.get("sortie", {}).is_empty():
+				# un poste qui savait déjà produire la même chose en donne davantage
+				var r: String = t["sortie"].keys()[0]
+				var deja := false
+				for autre in poste["transformations"]:
+					deja = deja or (autre != t and autre.get("sortie", {}).has(r))
+				var nom := Donnees.nom_ressource(r)
+				_noter(res, vus, str(conf.get("davantage", "%s")) % nom if deja else nom, {"icone": Donnees.icone_ressource(r)})
+	var mods: Dictionary = Donnees.technologies_par_id[id].get("effets", {}).get("modificateurs", {})
+	for m in mods:
+		var c: Dictionary = conf.get("modificateurs", {}).get(m, {})
+		if not c.is_empty():
+			_noter(res, vus, str(c["texte"]), {"icone": c["icone"]})
+	return res
+
+
+## Les savoirs qui suivent : leur nom, et un seul « ? » pour ceux qui sont encore cachés.
+static func suite(id: String) -> Array:
+	var res := []
+	var caches := false
+	for t in Donnees.technologies:
+		if id in t.get("prerequis", []):
+			if Technologies.etat(t["id"]) == "cachee":
+				caches = true
+			else:
+				res.append(str(t["nom"]).get_slice(" (", 0))
+	if caches:
+		res.append("?")
+	return res
+
+
+static func _noter(res: Array, vus: Dictionary, texte: String, e: Dictionary) -> void:
+	texte = texte.strip_edges()
+	if texte == "" or vus.has(texte.to_lower()):
+		return
+	vus[texte.to_lower()] = true
+	e["texte"] = texte.left(1).to_upper() + texte.substr(1)
+	res.append(e)

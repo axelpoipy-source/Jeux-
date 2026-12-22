@@ -132,7 +132,7 @@ Prises par Claude le 2026-12-17 sur délégation d'Axel (« tu fais tout ») :
 
 - Le temps change toutes les `periode_jours` journées (data/meteo.json) : clair, nuageux, pluie, orage, brouillard, neige. Le tirage dérive de la graine et du numéro de période, pondéré par la saison (neige seulement l'hiver, pas de pluie l'hiver, orages surtout l'été) : rien à sauvegarder.
 - Le temps dépend du biome (demande d'Axel, 17/12) : chaque biome peut remplacer le temps tiré (`meteo_remplace` dans data/biomes). Au désert, ni pluie ni neige (nuageux ou clair à la place) ; en toundra et en montagne, la pluie et l'orage tombent en neige ; en savane, la neige devient pluie. Le ciel et le message suivent le biome où se trouve le joueur ; le froid ressenti et l'usure du feu suivent le biome de chaque endroit ; les gouttes et flocons ne tombent qu'au-dessus des biomes qui ont ce temps.
-- Pluie et neige : traits et flocons d'un pixel, jamais dans les zones chaudes ; froid +1 hors de ces zones ; un feu se consume deux à trois fois plus vite sous la pluie.
+- Pluie et neige : traits et flocons d'un pixel, jamais dans les zones chaudes ; froid +1 hors de ces zones ; un feu se consume deux à trois fois plus vite sous la pluie. Un foyer de pierre ne disparaît jamais (règle d'Axel, 22/12) : à bout de bois il s'éteint, ses pierres et ses cendres restent, et 2 bois le rallument à tout moment, sans kit (`fin_de_vie.eteint`). Éteint, il ne chauffe, n'éclaire, ne cuit ni n'éloigne plus rien. Le grand feu de la tribu et le foyer de cuisine, eux, ne s'éteignent pas.
 - Orage : ciel sombre, éclairs ; la foudre peut frapper un arbre proche et y allumer un feu, que l'on peut entretenir (rarement, et jamais les trois premiers jours). C'est un second déclencheur de la maîtrise du feu (`foudre_tombee`).
 - Brouillard : les collines lointaines et le plan principal s'effacent sur le ciel, le premier plan reste net (pas de voile tramé).
 
@@ -152,7 +152,7 @@ Pas de texte sur l'écran de jeu. La bulle en bas à gauche ouvre un carnet d'as
 
 ## Arbre des savoirs en bulles (17/12, demande d'Axel)
 
-- L'écran des savoirs montre un arbre en branches : une bulle par savoir, reliée à son premier prérequis, avec le pictogramme de sa branche (data/technologies/branches.json). Bulle qui pulse : savoir à découvrir (« ? » dont le parent est maîtrisé), avec à sa droite son prix en étincelles de savoir ; bulle pleine : maîtrisé. Le nombre de points à dépenser s'affiche en haut de l'arbre et dans le coin du bouton de l'arbre.
+- L'écran des savoirs montre un arbre en branches : une bulle par savoir, reliée à son premier prérequis, avec le pictogramme de sa branche (data/technologies/branches.json). Bulle qui pulse : savoir à découvrir (« ? » dont le parent est maîtrisé), avec sous son nom son prix en étincelles de savoir ; bulle pleine : maîtrisé. Le nombre de points à dépenser s'affiche en haut de l'arbre et dans le coin du bouton de l'arbre.
 - Toucher une bulle ouvre son détail : l'idée, son prix en points, ce qu'il faut trouver d'abord pour un passage d'âge, le bouton « Apprendre » (grisé, il dit ce qui manque), puis la fiche de savoir une fois maîtrisé.
 
 ## Arrière-plan lointain selon le biome (17/12, revu à la demande d'Axel)
@@ -166,7 +166,9 @@ Le lointain n'apparaît plus en fondu : il est posé dans le paysage, à l'endro
 
 ## Onglets par âge (17/12, demande d'Axel)
 
-- L'arbre des savoirs a un onglet par âge (Préhistoire, Antiquité, Âges intermédiaires, Révolution industrielle, Ère moderne, Futurisme ; data/technologies/branches.json, clé `ages`). Un âge pas encore atteint reste grisé et indique sa technologie d'entrée.
+- L'arbre est tout en longueur (demande d'Axel, 22/12 : « une progression ») : il descend d'un âge au suivant, d'un seul tenant. Au milieu, le tronc, c'est-à-dire la suite de savoirs qui mène au dernier passage d'âge ; les autres pendent de chaque côté sous celui dont ils découlent. À l'ouverture, la vue est là où en est le joueur. Clic ou doigt gardé appuyé : déplacer ; molette, boutons, + / - ou deux doigts : zoomer (crans : branches.json, « vue »). Un glissement n'ouvre jamais de fiche.
+- Survoler un savoir maîtrisé montre ce qu’il débloque (objets, bâtiments, gestes, effets), déduit des données (`scripts/debloque.gd`) ; au toucher, la même liste est dans la fenêtre du savoir et sur sa fiche (demande d’Axel, 22/12).
+- L'arbre des savoirs a un onglet par âge, qui y mène la vue (Préhistoire, Antiquité, Âges intermédiaires, Révolution industrielle, Ère moderne, Futurisme ; data/technologies/branches.json, clé `ages`). Un âge pas encore atteint reste grisé et indique sa technologie d'entrée.
 
 ## Savane, marais, toundra (en place le 17/12)
 

@@ -19,6 +19,7 @@ extends SceneTree
 ##
 ## Usage : godot --headless --fixed-fps 10 --path . -s tests/joueur_auto.gd -- \
 ##             graines=1,2,3 minutes=90 sortie=/chemin/dossier
+##             jusqua=bronze : la partie s'arrête dès que ce savoir est maîtrisé
 ## Les rapports (un JSON par graine, plus rapport.md) vont dans « sortie »
 ## (par défaut user://equilibrage). tests/equilibrage.sh lance tout et résume.
 
@@ -34,6 +35,7 @@ var T: Node
 var D: Node
 var graines: Array = [1, 2, 3]
 var minutes := 60.0
+var jusqua := ""                    # jusqua=bronze : la partie s'arrête quand ce savoir est maîtrisé
 var sortie := "user://equilibrage"
 var vitesse := 2.0
 var gi := 0
@@ -87,6 +89,8 @@ func _initialize() -> void:
 				graines = []
 				for g in kv[1].split(","):
 					graines.append(int(g))
+			"jusqua":
+				jusqua = kv[1]
 			"minutes":
 				minutes = float(kv[1])
 			"sortie":
@@ -320,7 +324,10 @@ func _process(delta: float) -> bool:
 	if trace and int(t / 10.0) != int((t - delta) / 10.0) and p.humain:
 		var mb: Dictionary = E.membre(p.humain.membre_id)
 		print("%5.0f s %-18s %s %d ms membres=%d objets=%d besoins=%s" % [t, _activite, p.humain.position.round(), Time.get_ticks_msec(), E.membres.size(), p.monde._tous().size(), _arrondi(mb.get("besoins", {}))])
-	if not E.vivant or E.membres.is_empty() or t >= minutes * 60.0:
+	var atteint: bool = jusqua != "" and T.etat(jusqua) == "maitrisee"
+	if atteint:
+		M["fin"] = {"t": _t(), "raison": "%s maîtrisé" % jusqua}
+	if atteint or not E.vivant or E.membres.is_empty() or t >= minutes * 60.0:
 		if M["fin"].is_empty():
 			M["fin"] = {"t": _t(), "raison": "durée écoulée" if E.vivant else "tribu éteinte"}
 		_fin_de_partie()
@@ -1117,7 +1124,7 @@ func _place_proche(ids: Array, pos: Vector2, r: float) -> Node:
 	var best: Node = null
 	var bd := r
 	for o in p.monde.places:
-		if is_instance_valid(o) and o.def.get("id", "") in ids:
+		if is_instance_valid(o) and o.def.get("id", "") in ids and not o.eteint:
 			var d: float = o.position.distance_to(pos)
 			if d < bd:
 				bd = d

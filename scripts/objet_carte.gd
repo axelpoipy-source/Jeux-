@@ -16,6 +16,7 @@ var epuise := false
 var repousse_restante := 0.0
 var restes := 0
 var vie := -1.0
+var eteint := false           # foyer sans feu : il reste en place et se rallume (« fin_de_vie.eteint »)
 var selectionne := false : set = _set_selectionne
 var rayon_solide := 0.0       # rayon de l'emprise au sol qui bloque le passage (0 : aucune)
 var invisible := false        # eau où l'on boit : pas de dessin
@@ -259,7 +260,7 @@ func _verifier(meneur: bool) -> Dictionary:
 		if ou_g != "":
 			return Etat.outil_pas_en_main(ou_g)
 		return {"ok": false, "raison": go.get("message", "Il manque un outil.")}
-	var cout: Dictionary = def.get("cout", {})
+	var cout := cout_action()
 	if not Etat.possede(cout):
 		return {"ok": false, "raison": "Il manque : " + Etat.manquants(cout)}
 	return {"ok": true, "raison": ""}
@@ -374,6 +375,8 @@ func _prevenir_hote(geste: String, t: Dictionary) -> void:
 func duree_usage() -> float:
 	if epuise and restes > 0:
 		return float(def.get("epuisement", {}).get("restes", {}).get("duree_usage", 1.0))
+	if eteint:
+		return float(_si_eteint().get("duree_usage", def.get("duree_usage", 1.0)))
 	var f: float = Etat.effet_outils(str(def.get("action", "")))["duree"]
 	return float(def.get("duree_usage", 1.0)) * (Minage.facteur_duree(def) if def.has("minage") else 1.0) * f
 
@@ -457,7 +460,13 @@ func _agir(acteur_id: int, meneur: bool) -> void:
 		return
 	if def.has("chasse") and not _frapper(acteur_id, meneur):
 		return      # blessée, pas encore abattue
-	Etat.retirer(def.get("cout", {}))
+	Etat.retirer(cout_action())
+	if eteint:
+		rallumer()
+		Etat.essayer("fait:rallumer")
+		if _si_eteint().has("evenement"):
+			Etat.signaler(_si_eteint()["evenement"])
+		return
 	var recolte := _recolte()
 	if meneur and def.has("chasse") and not Etat.peut_porter(recolte):
 		recolte = carte.camp.emporter_ou_laisser(recolte, position)
@@ -627,7 +636,9 @@ func _process(delta: float) -> void:
 			usure = lerpf(1.0, float(m["usure_feu"]), float(m["force"]))
 		vie -= delta * usure
 		_maj_flammes()
-		if vie <= 0.0:
+		if vie <= 0.0 and not _si_eteint().is_empty():
+			_eteindre()
+		elif vie <= 0.0:
 			var f: Dictionary = def.get("fin_de_vie", {})
 			if f.has("trace") and carte.traces:
 				carte.traces.ajouter(f["trace"], position.x, 0.0, position.y)
@@ -1386,9 +1397,67 @@ func _maj_flammes() -> void:
 func abri() -> Dictionary:
 	if _brule > 0.0:
 		return _incendie.get("abri", {})
-	if epuise:
+	if epuise or eteint:
 		return {}
 	return def.get("abri", {})
+
+
+## Ce que devient un feu mort (« fin_de_vie.eteint » : nom, feuille, coût, durée et évènement pour le
+## rallumer), ou {} s'il s'efface. Règle d'Axel du 22/12 : un foyer de pierre ne disparaît jamais.
+func _si_eteint() -> Dictionary:
+	return def.get("fin_de_vie", {}).get("eteint", {})
+
+
+func cout_action() -> Dictionary:
+	return _si_eteint().get("cout", {}) if eteint else def.get("cout", {})
+
+
+func nom_affiche() -> String:
+	return str(_si_eteint().get("nom", def.get("nom", ""))) if eteint else str(def.get("nom", ""))
+
+
+func _eteindre() -> void:
+	vie = 0.0
+	eteint = true
+	_maj_eteint()
+
+
+## Le feu repart dans ses pierres, pour une vie entière.
+func rallumer() -> void:
+	vie = float(def.get("duree_vie_s", 0.0)) * Technologies.modificateur(def.get("modificateur_duree", ""))
+	_vie_max = vie
+	eteint = false
+	_maj_eteint()
+
+
+## Accorde l'image, les flammes et la lumière à l'état du foyer.
+var _images_vives: SpriteFrames = null
+
+func _maj_eteint() -> void:
+	if sprite and _si_eteint().has("feuille"):
+		if _images_vives == null:
+			_images_vives = sprite.sprite_frames
+		if eteint:
+			var s: Dictionary = def["sprite"].duplicate()
+			s["feuille"] = _si_eteint()["feuille"]
+			var froid := FabriqueSprites.creer(s)
+			sprite.sprite_frames = froid.sprite_frames
+			froid.free()
+		else:
+			sprite.sprite_frames = _images_vives
+		sprite.play(sprite.sprite_frames.get_animation_names()[0])
+	if _devant:
+		_devant.visible = not eteint
+	for f in _flammes:
+		f["vive"].visible = not eteint
+		if f["faible"] != null:
+			f["faible"].visible = false
+	if not eteint:
+		_maj_flammes()
+	if _lumiere:
+		_lumiere.visible = not eteint
+	_revoir_traitement()
+	queue_redraw()
 
 
 func en_feu() -> bool:
@@ -1527,8 +1596,12 @@ func _bruler(delta: float) -> void:
 	if _incendie.has("trace") and carte.traces:
 		carte.traces.ajouter(str(_incendie["trace"]), position.x, 0.0, position.y)
 	var braises := str(_incendie.get("braises", ""))
-	if braises != "" and carte.objet_place_proche(braises, position, 40.0) == null:
-		carte.placer_objet(braises, position + Vector2(0, 2))
+	if braises != "":
+		var la: Node = carte.objet_place_proche(braises, position, 40.0)
+		if la == null:
+			carte.placer_objet(braises, position + Vector2(0, 2))
+		elif la.eteint:
+			la.rallumer()
 	if _incendie.has("message_fin"):
 		Etat.dire(str(_incendie["message_fin"]))
 	carte.noter_etat(self)
@@ -1595,6 +1668,8 @@ static func etat_change(d: Dictionary) -> bool:
 
 func vers_dict() -> Dictionary:
 	var d := {"usages": usages, "epuise": epuise, "repousse": repousse_restante, "restes": restes, "vie": vie}
+	if eteint:
+		d["eteint"] = true
 	if not chantier.is_empty():
 		d["chantier"] = chantier.duplicate()
 	if not contenu.is_empty():
@@ -1607,6 +1682,9 @@ func depuis_dict(d: Dictionary) -> void:
 	repousse_restante = float(d.get("repousse", 0.0))
 	restes = int(d.get("restes", 0))
 	vie = float(d.get("vie", vie))
+	if bool(d.get("eteint", false)) != eteint:
+		eteint = not eteint
+		_maj_eteint()
 	chantier = d.get("chantier", {}).duplicate(true)
 	contenu.clear()
 	for id in d.get("contenu", {}):

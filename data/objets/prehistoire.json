@@ -1286,7 +1286,16 @@
         "message": "Le feu réchauffe : on reprend des forces."
       },
       "fin_de_vie": {
-        "trace": "cendres"
+        "trace": "cendres",
+        "eteint": {
+          "nom": "foyer éteint",
+          "feuille": "sprites/feu/feu_camp_pl_eteint.png",
+          "cout": {
+            "bois": 2
+          },
+          "duree_usage": 2.0,
+          "evenement": "feu_rallume"
+        }
       },
       "lumiere": {
         "couleur": "feu_2",

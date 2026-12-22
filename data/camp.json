@@ -21,6 +21,12 @@
     "message_eau": "Pas dans l'eau."
   },
   "placement": {
+    "note": "Placer un bâtiment (demande d'Axel du 22/12) : le plan suit la souris et un clic le pose ; au doigt, on le glisse puis on valide. Un cercle en pointillé montre jusqu'où il peut aller, et des points y mènent s'il est dehors (pointille_px : pas des points). bouton_souris, bouton_doigt : côté des boutons valider et annuler, en unités d'interface.",
+    "cercle_couleur": "ciel_4",
+    "cercle_opacite": 0.55,
+    "pointille_px": 7,
+    "bouton_souris": 24,
+    "bouton_doigt": 34,
     "distance_feu_px": [
       36,
       170

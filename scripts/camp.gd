@@ -334,7 +334,7 @@ func verifier(r: Dictionary) -> Dictionary:
 
 ## Autour de quoi se pose le bâtiment : le feu de la tribu, sinon (abri d'un nomade, bâtiment qui
 ## n'est pas réservé au camp) le meneur. [centre, distance min, distance max], ou [] si rien.
-func _zone(r: Dictionary) -> Array:
+func zone_de_pose(r: Dictionary) -> Array:
 	var pl: Dictionary = conf().get("placement", {})
 	var f := feu()
 	if f != null:
@@ -375,7 +375,7 @@ func _rect_objet(o: Node) -> Rect2:
 ## L'emplacement p convient-il au bâtiment de la recette r ? Jamais de chevauchement avec un autre
 ## bâtiment, un arbre ou un rocher (demande d'Axel) ; les herbes et fleurs, elles, seront fauchées.
 func place_valide(r: Dictionary, p: Vector2) -> Dictionary:
-	var z := _zone(r)
+	var z := zone_de_pose(r)
 	if z.is_empty():
 		return {"ok": false, "raison": ""}
 	if partie.monde.sous_terre(p):
@@ -429,7 +429,7 @@ func _faucher(rect: Rect2) -> void:
 
 ## Première place libre autour du feu pour ce bâtiment (anneaux, du plus près au plus loin), ou NAN.
 func proposer_place(r: Dictionary, pres_de := Vector2(NAN, NAN)) -> Vector2:
-	var z := _zone(r)
+	var z := zone_de_pose(r)
 	if z.is_empty():
 		return Vector2(NAN, NAN)
 	var centre: Vector2 = z[0]
