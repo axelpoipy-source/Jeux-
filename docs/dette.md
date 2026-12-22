@@ -316,3 +316,10 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 - Résine, icône et marques sont dessinées par code (`outils/assets_resine.py`), PixelLab étant à zéro le 22/12 : à refaire quand le crédit revient.
 - Fluidité de la cinématique (22/12) : sur un téléphone très lent, les premières secondes (le monde se construit) restent autour de 30 images par seconde, et la musique finale se décode sous un noir d'une demi-seconde à une seconde. Mesuré dans Chromium au processeur bridé, pas sur un vrai téléphone.
 - Place des bâtiments (22/12) : autour du feu, 9 à 25 % des places conviennent à une hutte au départ (presque aucune avant), mesuré sur 6 graines ; en forêt dense il faut encore abattre un arbre ou deux. Un bâtiment posé derrière un arbre peut être en partie caché par son feuillage. Réglages : `data/camp.json` « placement ».
+
+## L'eau au camp (22/12)
+- Le trou d'eau se creuse partout où un bâtiment tient, même au désert ou sur la roche : ni la profondeur de la nappe ni la saison sèche ne comptent.
+- Sa date (13 500 ans, puits de Clovis) est celle de la plus vieille trace retenue ; le geste est sans doute bien plus ancien, d'où un seul prérequis, le feu, et un prix d'un point.
+- Une rive à moins de 1 440 unités du feu suffit toujours à la tribu : le trou d'eau n'est vital que pour un camp plus loin, ailleurs il évite surtout l'aller-retour à la rivière.
+- Boire est un geste montré : la soif de la tribu reste comptée en commun, une gorgée manquée ne coûte rien.
+- Dessin fait par code (`outils/assets_trou_eau.py`), PixelLab étant à zéro.

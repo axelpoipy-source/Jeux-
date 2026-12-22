@@ -30,6 +30,7 @@ var _rng := RandomNumberGenerator.new()
 var _reflexion := 0.0
 var _charge := 0                     # gestes faits depuis le dernier retour au camp
 var _boire_ici := false              # la marche en cours mène au bord de l'eau, pour boire
+var _soif := -1.0                    # au camp : temps avant d'aller boire (data/camp.json « boire_au_camp »)
 var _icone_tache: Texture2D = null
 var _appele_par: Node2D = null       # le joueur qui l'a appelé pour cette chasse
 var _renfort := 0.0              # temps restant à suivre le meneur pour une grosse chasse
@@ -65,6 +66,8 @@ func configurer(k: Node, p: Node, id: int, pos: Vector2) -> void:
 	position = pos
 	_rng.seed = hash([Etat.graine, "villageois", id])
 	_reflexion = _rng.randf_range(0.2, 1.0)
+	var soif: Array = Donnees.camp.get("travail", {}).get("boire_au_camp", {}).get("premiere_s", [0, 0])
+	_soif = _rng.randf_range(float(soif[0]), float(soif[1]))
 	mettre_a_jour_apparence()
 
 
@@ -120,6 +123,7 @@ func annuler() -> void:
 func aller_vers(p: Vector2, en_courant := false) -> void:
 	if occupe():
 		return
+	_boire_ici = false
 	cible_objet = null
 	cible = p
 	court = en_courant
@@ -128,6 +132,7 @@ func aller_vers(p: Vector2, en_courant := false) -> void:
 func aller_agir(o: Node, en_courant := false) -> void:
 	if occupe():
 		return
+	_boire_ici = false
 	cible_objet = o
 	cible = o.position
 	court = en_courant
@@ -432,6 +437,7 @@ func _process(delta: float) -> void:
 	if distant:
 		_suivre_reseau(delta)
 		return
+	_soif -= delta
 	if not occupe():
 		_maj_outil_main()
 	if occupe():
@@ -631,6 +637,8 @@ func _decider() -> void:
 				var mid := membre_id
 				geste(float(sol.get("duree_s", 6.0)), func(): Etat.appliquer_besoins(sol.get("effet_besoins", {}), mid), null, "dormir")
 				return
+	elif _aller_boire(tr):
+		return
 	var f: Node = partie.feu_tribu()
 	var t := tache()
 	if t != "libre" and peut_travailler() and partie.camp:
@@ -651,6 +659,32 @@ func _decider() -> void:
 			aller_vers(f.position + Vector2(cos(a), sin(a) * 0.6) * _rng.randf_range(30.0, r))
 		return
 	_suivre()
+
+
+## Tribu fixée à son feu : la soif se compte en commun, mais chacun va boire de temps en temps au point
+## d'eau du camp (un à la fois), sinon à la rive proche. Vrai s'il s'est mis en route.
+func _aller_boire(tr: Dictionary) -> bool:
+	var c: Dictionary = tr.get("boire_au_camp", {})
+	if c.is_empty() or _soif > 0.0 or partie.camp == null:
+		return false
+	var delai: Array = c["toutes_les_s"]
+	_soif = _rng.randf_range(float(delai[0]), float(delai[1]))
+	var points: Array = partie.camp.points_d_eau().filter(func(o): return not evite(o))
+	if not points.is_empty():
+		var libres: Array = points.filter(func(o): return int(partie.camp.reservations.get(o, membre_id)) == membre_id)
+		if libres.is_empty():
+			_soif = float(c.get("attente_s", 5))      # quelqu'un y boit : on attend son tour
+			return false
+		libres.sort_custom(func(a, b): return position.distance_squared_to(a.position) < position.distance_squared_to(b.position))
+		partie.camp.reserver(libres[0], membre_id)
+		aller_agir(libres[0])
+		return true
+	var eau: Dictionary = carte.eau_proche(position, float(tr.get("chercher_eau_px", 400)))
+	if eau.is_empty() or int(eau["type"]) == 2:
+		return false
+	aller_vers(position.move_toward(eau["pos"], maxf(0.0, position.distance_to(eau["pos"]) - 3.0)))
+	_boire_ici = true
+	return true
 
 
 ## Sans feu de tribu : un membre recruté marche en file derrière celui que le joueur dirige

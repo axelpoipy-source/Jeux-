@@ -251,7 +251,7 @@
     ],
     "rappels": [
       {"id": "tribu_faim", "icone": "ui/besoin_nourriture.png", "objectif": "Nourris la tribu", "explication": "Les vivres ne tiendront pas jusqu'à demain. Cueille, pêche ou chasse, et rapporte tout au camp. À bout de forces, un des tiens mourrait à chaque aube.", "quand": {"vivres_sous": 1}, "urgent": {"toutes": [{"vivres_sous": 1}, {"etat_tribu_sous": 40}]}, "fin": {"vivres_des": 1.5}, "cible": {"aliment": true}, "duree_max_s": 60},
-      {"id": "tribu_soif", "icone": "ui/besoin_eau.png", "objectif": "Donne de l'eau au camp", "explication": "Le camp est trop loin de l'eau. Apprends à creuser un puits, puis bâtis-le près du feu.", "quand": {"eau_au_camp": false}, "urgent": {"toutes": [{"eau_au_camp": false}, {"etat_tribu_sous": 40}]}, "fin": {"eau_au_camp": true}, "duree_max_s": 60},
+      {"id": "tribu_soif", "icone": "ui/besoin_eau.png", "objectif": "Donne de l'eau au camp", "explication": "Le camp est trop loin de l'eau. Dans l'arbre, le trou d'eau suit le feu : apprends-le, puis creuse-le près du feu. Toute la tribu y boira.", "cible": {"recette": "creuser_trou_eau"}, "quand": {"eau_au_camp": false}, "urgent": {"toutes": [{"eau_au_camp": false}, {"etat_tribu_sous": 40}]}, "fin": {"eau_au_camp": true}, "duree_max_s": 60},
       {
         "id": "soif",
         "icone": "ui/besoin_eau.png",

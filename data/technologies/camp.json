@@ -286,6 +286,49 @@
       "il_y_a_ans": 11300
     },
     {
+      "id": "trou_eau",
+      "nom": "Trou d'eau",
+      "age": "prehistoire",
+      "branche": "habitat",
+      "etats": [
+        "cachee",
+        "eclairee",
+        "en_apprentissage",
+        "maitrisee"
+      ],
+      "eclairee_par": [
+        "feu_tribu_allume",
+        "eau_lointaine"
+      ],
+      "message_eclairement": "Le sable est humide sous la main. En creusant, l'eau monte toute seule au fond du trou...",
+      "prerequis": [
+        "maitrise_feu"
+      ],
+      "points": 1,
+      "apprentissage": {
+        "cout": {
+          "pierre": 2
+        },
+        "temps_chercheur": 60,
+        "objectifs": [
+          {
+            "id": "trou_eau_construit",
+            "libelle": "Creuser un trou d'eau",
+            "evenement": "trou_eau_construit",
+            "quantite": 1
+          }
+        ]
+      },
+      "effets": {
+        "debloque": [
+          "trou_eau"
+        ],
+        "modificateurs": {}
+      },
+      "fiche_savoir": "fiches/trou_eau.md",
+      "il_y_a_ans": 13500
+    },
+    {
       "id": "puits",
       "nom": "Puits",
       "age": "prehistoire",
