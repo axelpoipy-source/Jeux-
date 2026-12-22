@@ -1199,6 +1199,26 @@ func objet_sous(p: Vector2) -> Node:
 	return voile
 
 
+## Sous p, l'objet qui ne donne rien pour l'instant et peut dire pourquoi (pourquoi_rien), ou null.
+func objet_muet_sous(p: Vector2) -> Node:
+	var meilleur: Node = null
+	for o in autour(p, 280.0):
+		if o is ObjetCarte and o.toucher_en(p) == 2 and o.pourquoi_rien() != "" \
+				and (meilleur == null or o.position.y > meilleur.position.y):
+			meilleur = o
+	return meilleur
+
+
+## Le plus proche de p à moins de r, pour le bouton d'action quand rien d'autre n'est à portée.
+func objet_muet_proche(p: Vector2, r: float) -> Node:
+	var meilleur: Node = null
+	for o in autour(p, r):
+		if o is ObjetCarte and o.pourquoi_rien() != "" \
+				and (meilleur == null or o.position.distance_to(p) < meilleur.position.distance_to(p)):
+			meilleur = o
+	return meilleur
+
+
 ## eteints : chercher parmi les foyers sans feu, qui sinon ne servent à rien (ni cuire, ni tanner).
 func objet_id_proche(id: String, p: Vector2, r: float, eteints := false) -> Node:
 	# par identifiant d'abord, sinon par équivalence déclarée ou par catégorie : le grand feu de la tribu

@@ -147,6 +147,25 @@ func est_interactif() -> bool:
 	return p == "" or (p == "nuit") == Etat.est_nuit()
 
 
+## Pourquoi cet objet, qui sert d'habitude, ne donne rien en ce moment (« » si c'est un simple décor
+## ou s'il peut servir) : déjà cueilli, vidé, hors saison.
+func pourquoi_rien() -> String:
+	if not visible or est_interactif() or def.get("plan", "") != "jeu" or not def.has("action"):
+		return ""
+	var mots: Dictionary = Donnees.toucher.get("refus", {})
+	if def.has("saisons_recolte") and not (Etat.saison().get("id", "") in def["saisons_recolte"]):
+		var liste: Array = Donnees.saisons.get("saisons", [])
+		var i := liste.find(Etat.saison())
+		for k in range(1, liste.size()):
+			var s: Dictionary = liste[(i + k) % liste.size()]
+			if s["id"] in def["saisons_recolte"]:
+				return str(mots.get("saison", "%s")) % str(s.get("quand", ""))
+		return ""
+	if epuise:
+		return str(mots.get("cueilli" if repousse_restante > 0.0 else "vide", ""))
+	return ""
+
+
 func portee() -> float:
 	var p := float(def.get("portee_action_px", 0))
 	# une arme de jet atteint la bête de plus loin (data/ressources « outil.chasse.portee_px »)
@@ -530,7 +549,7 @@ func _recruter() -> bool:
 		Etat.essayer("fait:cadeau")
 		accepte = true
 	if not accepte:
-		Etat.dire(r["message_refus"] % def.get("nom", "L'inconnu").capitalize())
+		Etat.refuser(r["message_refus"] % def.get("nom", "L'inconnu").capitalize())
 		return false
 	carte.position_arrivee = position
 	var id := Etat.ajouter_membre(-1, int(def.get("variante_recrue", -1)))

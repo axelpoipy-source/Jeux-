@@ -979,6 +979,11 @@ func refuser(texte: String) -> void:
 	refus.emit(texte)
 
 
+## Le même refus, par sa clé (data/controles.json « toucher.refus »).
+func refuser_pour(cle: String) -> void:
+	refuser(str(Donnees.toucher.get("refus", {}).get(cle, "")))
+
+
 # ------------------------------------------------------------------ à plusieurs
 ## Hôte : fait une action d'un joueur invité avec son sac et ses outils à lui (« inventaire » et
 ## « equipement » deviennent les siens le temps de l'appel) ; faire ne doit rien attendre (await).
