@@ -24,7 +24,7 @@
       "duree_usage": 1.0,
       "requiert": {
         "debloque": "eau_de_mer_potable",
-        "message": "L'eau de mer est salée : elle donne encore plus soif. Cherche une rivière, un lac ou une mare."
+        "message": "L'eau de mer est salée : cherche une rivière ou un lac"
       },
       "priorite_action": -1
     },

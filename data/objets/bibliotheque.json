@@ -849,7 +849,63 @@
    "epuisement": {
     "apres_usages": 1,
     "trace": "souche"
-   }
+   },
+   "entaille": {
+    "libelle_action": "Entailler l'écorce",
+    "duree_usage": 2.0,
+    "ressource": {
+     "resine": 2
+    },
+    "recharge_s": 300,
+    "evenement": "resine_recoltee",
+    "requiert": {
+     "technologie": "emmanchement",
+     "etats": [
+      "eclairee",
+      "en_apprentissage",
+      "maitrisee"
+     ]
+    },
+    "marque": {
+     "feuille": "props/entaille_resine.png",
+     "cadre": [
+      6,
+      10
+     ],
+     "x": 1,
+     "y": 12,
+     "animations": {
+      "fraiche": {
+       "ligne": 0,
+       "frames": 1,
+       "fps": 1
+      },
+      "prete": {
+       "ligne": 1,
+       "frames": 1,
+       "fps": 1
+      }
+     }
+    }
+   },
+   "ressource_etapes": {
+    "resine": 2
+   },
+   "etapes": [
+    {
+     "icone": "ui/ressources/biface.png",
+     "texte": "Biface en main, entaille le tronc"
+    },
+    {
+     "icone": "ui/ressources/resine.png",
+     "texte": "Prends la résine, l'arbre reste debout"
+    },
+    {
+     "icone": "ui/temps.png",
+     "texte": "Attends que la résine perle encore",
+     "attente_s": 300
+    }
+   ]
   },
   {
    "id": "pin_2",
@@ -890,7 +946,63 @@
    "epuisement": {
     "apres_usages": 1,
     "trace": "souche"
-   }
+   },
+   "entaille": {
+    "libelle_action": "Entailler l'écorce",
+    "duree_usage": 2.0,
+    "ressource": {
+     "resine": 2
+    },
+    "recharge_s": 300,
+    "evenement": "resine_recoltee",
+    "requiert": {
+     "technologie": "emmanchement",
+     "etats": [
+      "eclairee",
+      "en_apprentissage",
+      "maitrisee"
+     ]
+    },
+    "marque": {
+     "feuille": "props/entaille_resine.png",
+     "cadre": [
+      6,
+      10
+     ],
+     "x": 1.5,
+     "y": 12,
+     "animations": {
+      "fraiche": {
+       "ligne": 0,
+       "frames": 1,
+       "fps": 1
+      },
+      "prete": {
+       "ligne": 1,
+       "frames": 1,
+       "fps": 1
+      }
+     }
+    }
+   },
+   "ressource_etapes": {
+    "resine": 2
+   },
+   "etapes": [
+    {
+     "icone": "ui/ressources/biface.png",
+     "texte": "Biface en main, entaille le tronc"
+    },
+    {
+     "icone": "ui/ressources/resine.png",
+     "texte": "Prends la résine, l'arbre reste debout"
+    },
+    {
+     "icone": "ui/temps.png",
+     "texte": "Attends que la résine perle encore",
+     "attente_s": 300
+    }
+   ]
   },
   {
    "id": "pin_3",
@@ -931,7 +1043,63 @@
    "epuisement": {
     "apres_usages": 1,
     "trace": "souche"
-   }
+   },
+   "entaille": {
+    "libelle_action": "Entailler l'écorce",
+    "duree_usage": 2.0,
+    "ressource": {
+     "resine": 2
+    },
+    "recharge_s": 300,
+    "evenement": "resine_recoltee",
+    "requiert": {
+     "technologie": "emmanchement",
+     "etats": [
+      "eclairee",
+      "en_apprentissage",
+      "maitrisee"
+     ]
+    },
+    "marque": {
+     "feuille": "props/entaille_resine.png",
+     "cadre": [
+      6,
+      10
+     ],
+     "x": 0,
+     "y": 12,
+     "animations": {
+      "fraiche": {
+       "ligne": 0,
+       "frames": 1,
+       "fps": 1
+      },
+      "prete": {
+       "ligne": 1,
+       "frames": 1,
+       "fps": 1
+      }
+     }
+    }
+   },
+   "ressource_etapes": {
+    "resine": 2
+   },
+   "etapes": [
+    {
+     "icone": "ui/ressources/biface.png",
+     "texte": "Biface en main, entaille le tronc"
+    },
+    {
+     "icone": "ui/ressources/resine.png",
+     "texte": "Prends la résine, l'arbre reste debout"
+    },
+    {
+     "icone": "ui/temps.png",
+     "texte": "Attends que la résine perle encore",
+     "attente_s": 300
+    }
+   ]
   },
   {
    "id": "sapin_1",
@@ -971,7 +1139,63 @@
    "epuisement": {
     "apres_usages": 1,
     "trace": "souche"
-   }
+   },
+   "entaille": {
+    "libelle_action": "Entailler l'écorce",
+    "duree_usage": 2.0,
+    "ressource": {
+     "resine": 2
+    },
+    "recharge_s": 300,
+    "evenement": "resine_recoltee",
+    "requiert": {
+     "technologie": "emmanchement",
+     "etats": [
+      "eclairee",
+      "en_apprentissage",
+      "maitrisee"
+     ]
+    },
+    "marque": {
+     "feuille": "props/entaille_resine.png",
+     "cadre": [
+      6,
+      10
+     ],
+     "x": 0,
+     "y": 8,
+     "animations": {
+      "fraiche": {
+       "ligne": 0,
+       "frames": 1,
+       "fps": 1
+      },
+      "prete": {
+       "ligne": 1,
+       "frames": 1,
+       "fps": 1
+      }
+     }
+    }
+   },
+   "ressource_etapes": {
+    "resine": 2
+   },
+   "etapes": [
+    {
+     "icone": "ui/ressources/biface.png",
+     "texte": "Biface en main, entaille le tronc"
+    },
+    {
+     "icone": "ui/ressources/resine.png",
+     "texte": "Prends la résine, l'arbre reste debout"
+    },
+    {
+     "icone": "ui/temps.png",
+     "texte": "Attends que la résine perle encore",
+     "attente_s": 300
+    }
+   ]
   },
   {
    "id": "sapin_2",
@@ -1011,7 +1235,63 @@
    "epuisement": {
     "apres_usages": 1,
     "trace": "souche"
-   }
+   },
+   "entaille": {
+    "libelle_action": "Entailler l'écorce",
+    "duree_usage": 2.0,
+    "ressource": {
+     "resine": 2
+    },
+    "recharge_s": 300,
+    "evenement": "resine_recoltee",
+    "requiert": {
+     "technologie": "emmanchement",
+     "etats": [
+      "eclairee",
+      "en_apprentissage",
+      "maitrisee"
+     ]
+    },
+    "marque": {
+     "feuille": "props/entaille_resine.png",
+     "cadre": [
+      6,
+      10
+     ],
+     "x": 0,
+     "y": 9,
+     "animations": {
+      "fraiche": {
+       "ligne": 0,
+       "frames": 1,
+       "fps": 1
+      },
+      "prete": {
+       "ligne": 1,
+       "frames": 1,
+       "fps": 1
+      }
+     }
+    }
+   },
+   "ressource_etapes": {
+    "resine": 2
+   },
+   "etapes": [
+    {
+     "icone": "ui/ressources/biface.png",
+     "texte": "Biface en main, entaille le tronc"
+    },
+    {
+     "icone": "ui/ressources/resine.png",
+     "texte": "Prends la résine, l'arbre reste debout"
+    },
+    {
+     "icone": "ui/temps.png",
+     "texte": "Attends que la résine perle encore",
+     "attente_s": 300
+    }
+   ]
   },
   {
    "id": "sapin_3",
@@ -1051,7 +1331,63 @@
    "epuisement": {
     "apres_usages": 1,
     "trace": "souche"
-   }
+   },
+   "entaille": {
+    "libelle_action": "Entailler l'écorce",
+    "duree_usage": 2.0,
+    "ressource": {
+     "resine": 2
+    },
+    "recharge_s": 300,
+    "evenement": "resine_recoltee",
+    "requiert": {
+     "technologie": "emmanchement",
+     "etats": [
+      "eclairee",
+      "en_apprentissage",
+      "maitrisee"
+     ]
+    },
+    "marque": {
+     "feuille": "props/entaille_resine.png",
+     "cadre": [
+      6,
+      10
+     ],
+     "x": 0.5,
+     "y": 6,
+     "animations": {
+      "fraiche": {
+       "ligne": 0,
+       "frames": 1,
+       "fps": 1
+      },
+      "prete": {
+       "ligne": 1,
+       "frames": 1,
+       "fps": 1
+      }
+     }
+    }
+   },
+   "ressource_etapes": {
+    "resine": 2
+   },
+   "etapes": [
+    {
+     "icone": "ui/ressources/biface.png",
+     "texte": "Biface en main, entaille le tronc"
+    },
+    {
+     "icone": "ui/ressources/resine.png",
+     "texte": "Prends la résine, l'arbre reste debout"
+    },
+    {
+     "icone": "ui/temps.png",
+     "texte": "Attends que la résine perle encore",
+     "attente_s": 300
+    }
+   ]
   },
   {
    "id": "acacia_1",
@@ -1575,7 +1911,63 @@
    "epuisement": {
     "apres_usages": 1,
     "trace": "souche"
-   }
+   },
+   "entaille": {
+    "libelle_action": "Entailler l'écorce",
+    "duree_usage": 2.0,
+    "ressource": {
+     "resine": 2
+    },
+    "recharge_s": 300,
+    "evenement": "resine_recoltee",
+    "requiert": {
+     "technologie": "emmanchement",
+     "etats": [
+      "eclairee",
+      "en_apprentissage",
+      "maitrisee"
+     ]
+    },
+    "marque": {
+     "feuille": "props/entaille_resine.png",
+     "cadre": [
+      6,
+      10
+     ],
+     "x": 0,
+     "y": 11,
+     "animations": {
+      "fraiche": {
+       "ligne": 0,
+       "frames": 1,
+       "fps": 1
+      },
+      "prete": {
+       "ligne": 1,
+       "frames": 1,
+       "fps": 1
+      }
+     }
+    }
+   },
+   "ressource_etapes": {
+    "resine": 2
+   },
+   "etapes": [
+    {
+     "icone": "ui/ressources/biface.png",
+     "texte": "Biface en main, entaille le tronc"
+    },
+    {
+     "icone": "ui/ressources/resine.png",
+     "texte": "Prends la résine, l'arbre reste debout"
+    },
+    {
+     "icone": "ui/temps.png",
+     "texte": "Attends que la résine perle encore",
+     "attente_s": 300
+    }
+   ]
   },
   {
    "id": "cedre_2",
@@ -1615,7 +2007,63 @@
    "epuisement": {
     "apres_usages": 1,
     "trace": "souche"
-   }
+   },
+   "entaille": {
+    "libelle_action": "Entailler l'écorce",
+    "duree_usage": 2.0,
+    "ressource": {
+     "resine": 2
+    },
+    "recharge_s": 300,
+    "evenement": "resine_recoltee",
+    "requiert": {
+     "technologie": "emmanchement",
+     "etats": [
+      "eclairee",
+      "en_apprentissage",
+      "maitrisee"
+     ]
+    },
+    "marque": {
+     "feuille": "props/entaille_resine.png",
+     "cadre": [
+      6,
+      10
+     ],
+     "x": -1,
+     "y": 11,
+     "animations": {
+      "fraiche": {
+       "ligne": 0,
+       "frames": 1,
+       "fps": 1
+      },
+      "prete": {
+       "ligne": 1,
+       "frames": 1,
+       "fps": 1
+      }
+     }
+    }
+   },
+   "ressource_etapes": {
+    "resine": 2
+   },
+   "etapes": [
+    {
+     "icone": "ui/ressources/biface.png",
+     "texte": "Biface en main, entaille le tronc"
+    },
+    {
+     "icone": "ui/ressources/resine.png",
+     "texte": "Prends la résine, l'arbre reste debout"
+    },
+    {
+     "icone": "ui/temps.png",
+     "texte": "Attends que la résine perle encore",
+     "attente_s": 300
+    }
+   ]
   },
   {
    "id": "meleze_1",
@@ -1654,7 +2102,63 @@
    "epuisement": {
     "apres_usages": 1,
     "trace": "souche"
-   }
+   },
+   "entaille": {
+    "libelle_action": "Entailler l'écorce",
+    "duree_usage": 2.0,
+    "ressource": {
+     "resine": 2
+    },
+    "recharge_s": 300,
+    "evenement": "resine_recoltee",
+    "requiert": {
+     "technologie": "emmanchement",
+     "etats": [
+      "eclairee",
+      "en_apprentissage",
+      "maitrisee"
+     ]
+    },
+    "marque": {
+     "feuille": "props/entaille_resine_fine.png",
+     "cadre": [
+      4,
+      6
+     ],
+     "x": -1,
+     "y": 9,
+     "animations": {
+      "fraiche": {
+       "ligne": 0,
+       "frames": 1,
+       "fps": 1
+      },
+      "prete": {
+       "ligne": 1,
+       "frames": 1,
+       "fps": 1
+      }
+     }
+    }
+   },
+   "ressource_etapes": {
+    "resine": 2
+   },
+   "etapes": [
+    {
+     "icone": "ui/ressources/biface.png",
+     "texte": "Biface en main, entaille le tronc"
+    },
+    {
+     "icone": "ui/ressources/resine.png",
+     "texte": "Prends la résine, l'arbre reste debout"
+    },
+    {
+     "icone": "ui/temps.png",
+     "texte": "Attends que la résine perle encore",
+     "attente_s": 300
+    }
+   ]
   },
   {
    "id": "meleze_2",
@@ -1693,7 +2197,63 @@
    "epuisement": {
     "apres_usages": 1,
     "trace": "souche"
-   }
+   },
+   "entaille": {
+    "libelle_action": "Entailler l'écorce",
+    "duree_usage": 2.0,
+    "ressource": {
+     "resine": 2
+    },
+    "recharge_s": 300,
+    "evenement": "resine_recoltee",
+    "requiert": {
+     "technologie": "emmanchement",
+     "etats": [
+      "eclairee",
+      "en_apprentissage",
+      "maitrisee"
+     ]
+    },
+    "marque": {
+     "feuille": "props/entaille_resine.png",
+     "cadre": [
+      6,
+      10
+     ],
+     "x": 0.5,
+     "y": 11,
+     "animations": {
+      "fraiche": {
+       "ligne": 0,
+       "frames": 1,
+       "fps": 1
+      },
+      "prete": {
+       "ligne": 1,
+       "frames": 1,
+       "fps": 1
+      }
+     }
+    }
+   },
+   "ressource_etapes": {
+    "resine": 2
+   },
+   "etapes": [
+    {
+     "icone": "ui/ressources/biface.png",
+     "texte": "Biface en main, entaille le tronc"
+    },
+    {
+     "icone": "ui/ressources/resine.png",
+     "texte": "Prends la résine, l'arbre reste debout"
+    },
+    {
+     "icone": "ui/temps.png",
+     "texte": "Attends que la résine perle encore",
+     "attente_s": 300
+    }
+   ]
   },
   {
    "id": "if_1",
@@ -2216,7 +2776,63 @@
    "epuisement": {
     "apres_usages": 1,
     "trace": "souche"
-   }
+   },
+   "entaille": {
+    "libelle_action": "Entailler l'écorce",
+    "duree_usage": 2.0,
+    "ressource": {
+     "resine": 2
+    },
+    "recharge_s": 300,
+    "evenement": "resine_recoltee",
+    "requiert": {
+     "technologie": "emmanchement",
+     "etats": [
+      "eclairee",
+      "en_apprentissage",
+      "maitrisee"
+     ]
+    },
+    "marque": {
+     "feuille": "props/entaille_resine_fine.png",
+     "cadre": [
+      4,
+      6
+     ],
+     "x": -6,
+     "y": 8,
+     "animations": {
+      "fraiche": {
+       "ligne": 0,
+       "frames": 1,
+       "fps": 1
+      },
+      "prete": {
+       "ligne": 1,
+       "frames": 1,
+       "fps": 1
+      }
+     }
+    }
+   },
+   "ressource_etapes": {
+    "resine": 2
+   },
+   "etapes": [
+    {
+     "icone": "ui/ressources/biface.png",
+     "texte": "Biface en main, entaille le tronc"
+    },
+    {
+     "icone": "ui/ressources/resine.png",
+     "texte": "Prends la résine, l'arbre reste debout"
+    },
+    {
+     "icone": "ui/temps.png",
+     "texte": "Attends que la résine perle encore",
+     "attente_s": 300
+    }
+   ]
   },
   {
    "id": "epicea_nain_2",
@@ -2255,7 +2871,63 @@
    "epuisement": {
     "apres_usages": 1,
     "trace": "souche"
-   }
+   },
+   "entaille": {
+    "libelle_action": "Entailler l'écorce",
+    "duree_usage": 2.0,
+    "ressource": {
+     "resine": 2
+    },
+    "recharge_s": 300,
+    "evenement": "resine_recoltee",
+    "requiert": {
+     "technologie": "emmanchement",
+     "etats": [
+      "eclairee",
+      "en_apprentissage",
+      "maitrisee"
+     ]
+    },
+    "marque": {
+     "feuille": "props/entaille_resine_fine.png",
+     "cadre": [
+      4,
+      6
+     ],
+     "x": -11,
+     "y": 7,
+     "animations": {
+      "fraiche": {
+       "ligne": 0,
+       "frames": 1,
+       "fps": 1
+      },
+      "prete": {
+       "ligne": 1,
+       "frames": 1,
+       "fps": 1
+      }
+     }
+    }
+   },
+   "ressource_etapes": {
+    "resine": 2
+   },
+   "etapes": [
+    {
+     "icone": "ui/ressources/biface.png",
+     "texte": "Biface en main, entaille le tronc"
+    },
+    {
+     "icone": "ui/ressources/resine.png",
+     "texte": "Prends la résine, l'arbre reste debout"
+    },
+    {
+     "icone": "ui/temps.png",
+     "texte": "Attends que la résine perle encore",
+     "attente_s": 300
+    }
+   ]
   },
   {
    "id": "meleze_dahurie_1",
@@ -2294,7 +2966,63 @@
    "epuisement": {
     "apres_usages": 1,
     "trace": "souche"
-   }
+   },
+   "entaille": {
+    "libelle_action": "Entailler l'écorce",
+    "duree_usage": 2.0,
+    "ressource": {
+     "resine": 2
+    },
+    "recharge_s": 300,
+    "evenement": "resine_recoltee",
+    "requiert": {
+     "technologie": "emmanchement",
+     "etats": [
+      "eclairee",
+      "en_apprentissage",
+      "maitrisee"
+     ]
+    },
+    "marque": {
+     "feuille": "props/entaille_resine_fine.png",
+     "cadre": [
+      4,
+      6
+     ],
+     "x": 0.5,
+     "y": 11,
+     "animations": {
+      "fraiche": {
+       "ligne": 0,
+       "frames": 1,
+       "fps": 1
+      },
+      "prete": {
+       "ligne": 1,
+       "frames": 1,
+       "fps": 1
+      }
+     }
+    }
+   },
+   "ressource_etapes": {
+    "resine": 2
+   },
+   "etapes": [
+    {
+     "icone": "ui/ressources/biface.png",
+     "texte": "Biface en main, entaille le tronc"
+    },
+    {
+     "icone": "ui/ressources/resine.png",
+     "texte": "Prends la résine, l'arbre reste debout"
+    },
+    {
+     "icone": "ui/temps.png",
+     "texte": "Attends que la résine perle encore",
+     "attente_s": 300
+    }
+   ]
   },
   {
    "id": "meleze_dahurie_2",
@@ -2333,7 +3061,63 @@
    "epuisement": {
     "apres_usages": 1,
     "trace": "souche"
-   }
+   },
+   "entaille": {
+    "libelle_action": "Entailler l'écorce",
+    "duree_usage": 2.0,
+    "ressource": {
+     "resine": 2
+    },
+    "recharge_s": 300,
+    "evenement": "resine_recoltee",
+    "requiert": {
+     "technologie": "emmanchement",
+     "etats": [
+      "eclairee",
+      "en_apprentissage",
+      "maitrisee"
+     ]
+    },
+    "marque": {
+     "feuille": "props/entaille_resine.png",
+     "cadre": [
+      6,
+      10
+     ],
+     "x": 1,
+     "y": 11,
+     "animations": {
+      "fraiche": {
+       "ligne": 0,
+       "frames": 1,
+       "fps": 1
+      },
+      "prete": {
+       "ligne": 1,
+       "frames": 1,
+       "fps": 1
+      }
+     }
+    }
+   },
+   "ressource_etapes": {
+    "resine": 2
+   },
+   "etapes": [
+    {
+     "icone": "ui/ressources/biface.png",
+     "texte": "Biface en main, entaille le tronc"
+    },
+    {
+     "icone": "ui/ressources/resine.png",
+     "texte": "Prends la résine, l'arbre reste debout"
+    },
+    {
+     "icone": "ui/temps.png",
+     "texte": "Attends que la résine perle encore",
+     "attente_s": 300
+    }
+   ]
   },
   {
    "id": "bouleau_nain_1",

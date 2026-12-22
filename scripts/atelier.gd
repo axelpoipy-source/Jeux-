@@ -385,19 +385,25 @@ func combiner(i := -1) -> void:
 			_fabriquer_sur_la_peau(res["recette"], int(res.get("fois", 1)))
 		"lieu":
 			# bonne combinaison, notée dans le livre, mais pas au bon endroit : l'icône du lieu clignote
+			Etat.refuser(str(res.get("raison", "")))
 			_montrer(hud.icone_lieu_texture(res["recette"]), "")
 			_clignoter(_retour)
 			_choix_cle = ""
 			_maj_apercu()
 		"proche":
+			Etat.refuser_pour("combine_proche")
 			_montrer(null, "?")
 			_secouer()
 		"manque":
+			Etat.refuser_pour("combine_manque")
 			maj()
 			_secouer()
 		"occupe", "vide":
+			var enfant: bool = partie.humain != null and not partie.humain.peut_travailler()
+			Etat.refuser_pour("combine_vide" if res["resultat"] == "vide" else ("enfant" if enfant else "combine_occupe"))
 			_secouer()
 		_:
+			Etat.refuser_pour("combine_rate")
 			_montrer(null, "×")
 			_secouer()
 
