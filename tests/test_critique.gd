@@ -111,23 +111,27 @@ func _arbre() -> void:
 	var avant: Dictionary = t.etats.duplicate(true)
 	for tech in d.technologies:
 		t.etats[tech["id"]] = {"etat": "maitrisee"}
-	var police := ThemeDB.fallback_font
-	for a in d.ages:
-		var arbre = load("res://scripts/arbre_savoirs.gd").new()
-		arbre.construire(a["id"])
-		var rects := []
-		var touchent := 0
-		for id in arbre._pos:
-			var w := police.get_string_size(d.technologies_par_id[id]["nom"], HORIZONTAL_ALIGNMENT_LEFT, -1, 9).x
-			var r := Rect2(arbre._pos[id].x - w / 2, arbre._pos[id].y + arbre.R + 2, w, 9)
-			if r.position.x < 0 or r.end.x > arbre.custom_minimum_size.x:
+	var arbre = load("res://scripts/arbre_savoirs.gd").new()
+	arbre.construire()
+	var rects := []
+	var touchent := 0
+	for id in arbre._pos:
+		var l := 0.0
+		for ligne in arbre._noms[id]:
+			l = maxf(l, arbre.largeur(ligne))
+		var p0: Vector2 = arbre._pos[id]
+		# la bulle et son nom
+		var r := Rect2(p0.x - maxf(l / 2, arbre.R), p0.y - arbre.R, maxf(l, 2 * arbre.R), arbre.R + arbre._dessous(id))
+		if not arbre.limites.encloses(r):
+			touchent += 1
+		for autre in rects:
+			if r.intersects(autre):
 				touchent += 1
-			for autre in rects:
-				if r.grow_individual(3, 0, 3, 0).intersects(autre):
-					touchent += 1
-			rects.append(r)
-		verifier(touchent == 0, "arbre %s : %d noms, aucun ne se touche ni ne déborde (%d)" % [a["id"], rects.size(), touchent])
-		arbre.free()
+		rects.append(r)
+	verifier(rects.size() == d.technologies.size() and touchent == 0,
+		"arbre : %d savoirs, aucun ne se touche ni ne déborde (%d)" % [rects.size(), touchent])
+	verifier(arbre.limites.size.y > 2.0 * arbre.limites.size.x, "l'arbre est tout en longueur : %s" % arbre.limites.size)
+	arbre.free()
 	t.etats = avant
 
 

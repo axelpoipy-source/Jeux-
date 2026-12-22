@@ -1,280 +1,594 @@
 extends Control
-## Arbre des savoirs dessiné en branches : une bulle par technologie, reliée à son premier
-## prérequis (sa branche mère). Bulle « ? » pour un savoir encore caché dont la branche mère
-## est connue. Toucher une bulle émet bulle_touchee(id).
-## Branches (pictogramme, couleur) : data/technologies/branches.json.
-## Habillage (médaillon, encres, traits) : « ages[].interface » du même fichier, passé par le HUD.
-## Sans habillage, l'arbre garde son dessin sobre d'origine (bulles sur fond sombre).
+## Arbre des savoirs, tout en longueur : une progression qui descend d'un âge au suivant (demande
+## d'Axel, 22/12). Au milieu, le tronc : la suite de savoirs qui mène au dernier passage d'âge connu.
+## De chaque côté, les autres savoirs pendent sous celui dont ils découlent.
+## La vue se déplace en gardant le clic (ou un doigt) appuyé, zoome à la molette, aux boutons, aux
+## touches + / - ou en pinçant à deux doigts. Un appui bref sur une bulle émet bulle_touchee(id).
+## Branches (pictogramme, couleur) et crans de zoom : data/technologies/branches.json.
+## Habillage (médaillon, encres, traits) : « ages[].interface » du même fichier, passé par le HUD ;
+## sans habillage, des bulles sobres.
+## Positions en unités d'interface au zoom 1 ; la vue les met à l'échelle au moment de dessiner.
 
 signal bulle_touchee(id: String)
+signal age_montre(id: String)      # l'âge au centre de la vue a changé (onglets du HUD)
 
-const PAS_X := 86.0
-const PAS_Y := 38.0
-const ECART_NOMS := 14.0        # espace libre entre les noms de deux colonnes voisines
 const R := 11.0
-const MARGE := Vector2(34, 6)
+const COLONNE := 88.0           # écart entre deux colonnes
+const LARGEUR_NOM := 80.0       # un nom plus long passe à la ligne
+const LIGNE := 10.0             # hauteur d'une ligne de nom
+const ECART := 12.0             # espace libre sous un savoir avant le suivant
+const BANDEAU := 26.0           # hauteur du titre d'un âge
+const TAILLE_NOM := 9
+const SEUIL_GLISSE := 5.0       # au-delà, l'appui déplace la vue au lieu de toucher une bulle
+
+var habillage: Dictionary = {}    # ages[].interface : médaillon, encres, traits
+var limites := Rect2()           # tout l'arbre, noms compris
 
 var _pos: Dictionary = {}       # id -> Vector2 (centre de la bulle)
-var _montrees: Array = []        # ids affichés (connus ou devinés)
-var _coude: Dictionary = {}      # id -> x du coude de la branche qui mène à cette bulle
+var _parent: Dictionary = {}     # id -> savoir montré dont il découle ("" si aucun)
+var _noms: Dictionary = {}       # id -> lignes du nom écrit sous la bulle
+var _enfants: Dictionary = {}    # id -> savoirs montrés qui en découlent, dans son âge
+var _tronc: Dictionary = {}      # id -> true pour les savoirs du tronc
+var _bas: Dictionary = {}        # colonne (0 = tronc, négatif à gauche) -> premier y libre
+var _ages: Array = []            # {"id", "nom", "y", "ouvert"} : un titre par âge montré
 var _t := 0.0
 
+var _centre := Vector2.ZERO      # point de l'arbre au centre de la vue
+var _zoom := 1.0
+var _place := false              # la vue a été placée (sinon : là où en est le joueur)
+var _age_vu := ""
+var _appui := false
+var _glisse := false
+var _depart := Vector2.ZERO
+var _doigts: Dictionary = {}     # doigts posés : index -> position dans la vue
+var _pincement := false
+var _pince_ecart := 1.0
+var _pince_zoom := 1.0
+var _pince_point := Vector2.ZERO # point de l'arbre tenu entre les deux doigts
 
-var age := "prehistoire"
-var habillage: Dictionary = {}    # ages[].interface : médaillon, encres, traits
+
+func _init() -> void:
+	clip_contents = true
+	mouse_filter = Control.MOUSE_FILTER_STOP
+	focus_mode = Control.FOCUS_NONE
+	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+
+
+func _ready() -> void:
+	resized.connect(func(): _viser(_centre))
 
 
 func _c(cle: String, defaut: String) -> Color:
 	return Donnees.couleur(habillage.get(cle, defaut))
 
 
-func construire(age_onglet: String = "prehistoire") -> void:
-	age = age_onglet
-	_pos.clear()
-	_montrees.clear()
-	_coude.clear()
-	var enfants := {}
-	var racines := []
-	var techs := []
+# ------------------------------------------------------------------ disposition
+func construire() -> void:
+	for d in [_pos, _parent, _noms, _enfants, _tronc, _bas]:
+		d.clear()
+	_ages.clear()
+	_trouver_tronc()
+	var par_age := {}
 	for t in Donnees.technologies:
-		if t.get("age", "prehistoire") == age:
-			techs.append(t)
-	for t in techs:
-		var pr: Array = t.get("prerequis", [])
-		# racine de l'onglet : pas de prérequis, ou un prérequis d'un âge précédent
-		if pr.is_empty() or Donnees.technologies_par_id[pr[0]].get("age", "") != age:
-			racines.append(t["id"])
-		else:
-			if not enfants.has(pr[0]):
-				enfants[pr[0]] = []
-			enfants[pr[0]].append(t["id"])
-	for t in techs:
 		var id: String = t["id"]
-		if Technologies.etat(id) != "cachee":
-			_montrees.append(id)
-		else:
-			var pr: Array = t.get("prerequis", [])
-			if not pr.is_empty() and Technologies.etat(pr[0]) == "maitrisee":
-				_montrees.append(id)   # deviné : bulle « ? »
-	var rang := [0.0]
-	var prof := {}
-	for r in racines:
-		_placer(r, 0, enfants, rang, prof)
-	var demi_droite := _placer_colonnes(prof)
-	# pictogrammes des branches : des nœuds à part (dessinés au-dessus des bulles)
-	for c in get_children():
-		c.queue_free()
-	for id in _pos:
-		var br: Dictionary = Donnees.branches.get(Donnees.technologies_par_id[id].get("branche", ""), {})
-		# un savoir à découvrir garde son « ? » (demande d'Axel : un point d'interrogation sur la suite)
-		if Technologies.etat(id) != "maitrisee" or not br.has("picto"):
+		var pr: Array = t.get("prerequis", [])
+		var mere: String = pr[0] if not pr.is_empty() else ""
+		# connu, ou deviné (« ? ») quand le savoir dont il découle est maîtrisé
+		if Technologies.etat(id) == "cachee" and (mere == "" or Technologies.etat(mere) != "maitrisee"):
 			continue
-		var tr := TextureRect.new()
-		tr.texture = Donnees.texture(br["picto"])
-		tr.position = (_pos[id] - tr.texture.get_size() / 2).round()
-		tr.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		add_child(tr)
-	var taille := Vector2.ZERO
+		var a: String = t.get("age", "prehistoire")
+		if not Technologies.age_ouvert(a):
+			continue
+		_noms[id] = _couper(str(t["nom"])) if Technologies.etat(id) != "cachee" else []
+		_parent[id] = mere
+		if mere != "" and Donnees.technologies_par_id[mere].get("age", "prehistoire") == a:
+			_ajouter(_enfants, mere, id)
+		else:
+			_ajouter(par_age, a, id)
+	var y := 0.0
+	for a in Donnees.ages:
+		var ouvert: bool = Technologies.age_ouvert(a["id"])
+		_ages.append({"id": a["id"], "nom": a["nom"], "y": y + BANDEAU / 2, "ouvert": ouvert})
+		y += BANDEAU + 4.0
+		if not ouvert:
+			y += 2 * R + ECART    # l'âge suivant, encore fermé : son titre et un « ? »
+			break
+		y = _poser_age(par_age.get(a["id"], []), y)
+	limites = Rect2(Vector2.ZERO, Vector2.ZERO)
 	for id in _pos:
-		taille = taille.max(_pos[id])
-	custom_minimum_size = taille + Vector2(maxf(MARGE.x + R + 64, demi_droite + 8), MARGE.y + R + 14)   # à droite : place du coût
+		limites = limites.merge(Rect2(_pos[id].x - COLONNE / 2, _pos[id].y - R, COLONNE, R + _dessous(id)))
+	limites = limites.merge(Rect2(-COLONNE, 0, 2 * COLONNE, y))
 	queue_redraw()
 
 
-## Point à montrer en premier : le savoir en cours d'apprentissage, sinon le premier à rechercher,
-## sinon la racine de l'onglet.
+func _ajouter(d: Dictionary, cle: String, v: String) -> void:
+	if not d.has(cle):
+		d[cle] = []
+	d[cle].append(v)
+
+
+## Le tronc : le savoir d'entrée du dernier âge qui en déclare un, et tous ceux dont il découle.
+func _trouver_tronc() -> void:
+	var id := ""
+	for a in Donnees.ages:
+		if Donnees.technologies_par_id.has(a.get("entree_id", "")):
+			id = a["entree_id"]
+	while id != "" and not _tronc.has(id):
+		_tronc[id] = true
+		var pr: Array = Donnees.technologies_par_id[id].get("prerequis", [])
+		id = pr[0] if not pr.is_empty() else ""
+
+
+## Pose les savoirs d'un âge sous y ; renvoie le premier y libre dessous.
+func _poser_age(racines: Array, y: float) -> float:
+	_bas.clear()
+	var tronc := ""
+	var y_branche := y
+	for id in racines:
+		if _tronc.has(id):
+			tronc = id
+	for id in racines:
+		if id != tronc:
+			var c := _poser_cote(id, y + R)
+			# une branche qui part du tronc de l'âge d'avant : le tronc continue plus bas
+			if _tronc.has(_parent[id]):
+				y_branche = maxf(y_branche, c + ECART)
+	var suivant := y_branche + R
+	while tronc != "":
+		_pos[tronc] = Vector2(0, maxf(suivant, _libre(0) + R))
+		_bas[0] = _pos[tronc].y + _dessous(tronc) + ECART
+		suivant = _bas[0] + R
+		var apres := ""
+		for e in _enfants.get(tronc, []):
+			if _tronc.has(e):
+				apres = e
+			else:
+				suivant = maxf(suivant, _poser_cote(e, _bas[0] + R) + ECART + R)
+		_bas[0] = maxf(_bas[0], suivant - R)
+		tronc = apres
+	var bas := y
+	for k in _bas:
+		bas = maxf(bas, _bas[k])
+	return bas + 6.0
+
+
+## Pose une branche du côté du tronc où il reste le plus de place ; renvoie le y de sa bulle.
+func _poser_cote(id: String, y: float) -> float:
+	return _poser(id, 1 if _libre(1) < _libre(-1) else -1, y)
+
+
+## Pose un savoir et ce qui en découle : la plus longue suite continue dessous, dans la même colonne,
+## les autres partent dans la colonne d'à côté, vers l'extérieur. Renvoie le y de la bulle.
+func _poser(id: String, colonne: int, y: float) -> float:
+	var ici := maxf(y, _libre(colonne) + R)
+	_pos[id] = Vector2(colonne * COLONNE, ici)
+	var bas: float = ici + _dessous(id) + ECART
+	_bas[colonne] = bas
+	var principal := ""
+	for e in _enfants.get(id, []):
+		if principal == "" or _compter(e) > _compter(principal):
+			principal = e
+	var suivant := bas + R
+	for e in _enfants.get(id, []):
+		if e != principal:
+			suivant = maxf(suivant, _poser(e, colonne + signi(colonne), bas + R) + ECART + R)
+	_bas[colonne] = suivant - R if suivant > bas + R else bas
+	if principal != "":
+		_poser(principal, colonne, suivant)
+	return ici
+
+
+func _libre(colonne: int) -> float:
+	return _bas.get(colonne, -INF)
+
+
+func _compter(id: String) -> int:
+	var n := 1
+	for e in _enfants.get(id, []):
+		n += _compter(e)
+	return n
+
+
+## Hauteur occupée sous le centre de la bulle : le nom, puis le prix d'un savoir à découvrir.
+func _dessous(id: String) -> float:
+	return R + 2.0 + _noms[id].size() * LIGNE + (12.0 if Technologies.etat(id) == "eclairee" else 0.0)
+
+
+## Coupe un nom en lignes qui tiennent dans la colonne (la parenthèse passe toujours à la ligne).
+func _couper(nom: String) -> Array:
+	var lignes := []
+	for partie in nom.replace(" (", "\n(").split("\n"):
+		var ligne := ""
+		for mot in partie.split(" "):
+			var essai := mot if ligne == "" else ligne + " " + mot
+			if ligne != "" and largeur(essai) > LARGEUR_NOM:
+				lignes.append(ligne)
+				ligne = mot
+			else:
+				ligne = essai
+		lignes.append(ligne)
+	return lignes
+
+
+func largeur(texte: String, corps := TAILLE_NOM) -> float:
+	return ThemeDB.fallback_font.get_string_size(texte, HORIZONTAL_ALIGNMENT_LEFT, -1, corps).x
+
+
+# ------------------------------------------------------------------ vue
+func _conf() -> Dictionary:
+	return Donnees.vue_arbre
+
+
+func _zooms() -> Array:
+	return _conf().get("zooms", [0.5, 1, 1.5, 2])
+
+
+## Là où en est le joueur : le prochain savoir du tronc, sinon le premier à découvrir, sinon le
+## dernier maîtrisé.
 func point_d_interet() -> Vector2:
-	for etat in ["en_apprentissage", "eclairee"]:
+	for etat in ["eclairee", "en_apprentissage"]:
 		for id in _pos:
-			if Technologies.etat(id) == etat:
+			if _tronc.has(id) and Technologies.etat(id) == etat:
 				return _pos[id]
-	return _pos.values()[0] if not _pos.is_empty() else Vector2.ZERO
+	for id in _pos:
+		if Technologies.etat(id) in ["eclairee", "en_apprentissage"]:
+			return _pos[id]
+	var p := Vector2.ZERO
+	for id in _pos:
+		if _pos[id].y > p.y:
+			p = _pos[id]
+	return p
 
 
-## Disposition en arbre : les feuilles prennent des rangs successifs, chaque parent se place au
-## milieu de ses enfants. Renvoie le rang vertical du nœud.
-func _placer(id: String, prof: int, enfants: Dictionary, rang: Array, profs: Dictionary) -> float:
-	var ys := []
-	for e in enfants.get(id, []):
-		if e in _montrees:
-			ys.append(_placer(e, prof + 1, enfants, rang, profs))
-	var y: float
-	if ys.is_empty():
-		y = rang[0]
-		rang[0] += 1.0
+func recentrer() -> void:
+	# le tronc reste au milieu : on ne suit le savoir de côté que s'il sortirait de la vue
+	var p := point_d_interet()
+	var bord := maxf(0.0, size.x / 2 / _zoom - COLONNE / 2)
+	_viser(Vector2(signf(p.x) * maxf(0.0, absf(p.x) - bord), p.y))
+
+
+## Montre le début d'un âge ; un âge encore fermé mène au bas de l'arbre.
+func aller_a_l_age(id: String) -> void:
+	var y: float = limites.end.y
+	for a in _ages:
+		if a["id"] == id:
+			y = a["y"] - BANDEAU / 2 + size.y / 2 / _zoom
+	_viser(Vector2(0, y))
+
+
+## Position et zoom, à rendre à replacer() quand la fenêtre se rouvre.
+func vue() -> Dictionary:
+	return {"centre": _centre, "zoom": _zoom}
+
+
+func replacer(v: Dictionary) -> void:
+	_zoom = float(v.get("zoom", _conf().get("zoom_defaut", 1)))
+	if v.has("centre"):
+		_viser(v["centre"])
 	else:
-		y = (ys[0] + ys[-1]) / 2.0
-	if id in _montrees:
-		_pos[id] = Vector2(0, MARGE.y + R + y * PAS_Y)
-		profs[id] = prof
-	return y
+		recentrer()
 
 
-## Écarte les colonnes selon les noms écrits sous les bulles : deux noms voisins ne se touchent
-## jamais, et la branche passe entre eux. Renvoie la demi-largeur des noms de la dernière colonne.
-func _placer_colonnes(prof: Dictionary) -> float:
-	var police := ThemeDB.fallback_font
-	var demi: Array = []          # colonne -> demi-largeur du plus long nom
-	for id in prof:
-		while demi.size() <= prof[id]:
-			demi.append(R)
-		if Technologies.etat(id) != "cachee":
-			var w := police.get_string_size(str(Donnees.technologies_par_id[id]["nom"]), HORIZONTAL_ALIGNMENT_LEFT, -1, 9).x
-			demi[prof[id]] = maxf(demi[prof[id]], ceilf(w / 2.0))
-	var xs: Array = []
-	for k in demi.size():
-		xs.append(maxf(MARGE.x + R, demi[k] + 4.0) if k == 0 else xs[k - 1] + maxf(PAS_X, demi[k - 1] + demi[k] + ECART_NOMS))
-	for id in prof:
-		var k: int = prof[id]
-		_pos[id].x = xs[k]
-		if k > 0:
-			# au milieu de l'espace libre entre les noms des deux colonnes
-			_coude[id] = roundf((xs[k - 1] + demi[k - 1] + xs[k] - demi[k]) / 2.0)
-	return demi[-1] if not demi.is_empty() else R
+func zoomer(sens: int) -> void:
+	_zoomer_vers(sens, size / 2)
 
 
+## Cran de zoom suivant (+1) ou précédent (-1) ; le point de la vue donné ne bouge pas.
+func _zoomer_vers(sens: int, p: Vector2) -> void:
+	var crans := _zooms()
+	var i := _cran() + sens
+	if i >= 0 and i < crans.size():
+		_regler_zoom(float(crans[i]), p, a_l_arbre(p))
+
+
+## Cran le plus proche du zoom actuel.
+func _cran() -> int:
+	var i := 0
+	for k in _zooms().size():
+		if absf(float(_zooms()[k]) - _zoom) < absf(float(_zooms()[i]) - _zoom):
+			i = k
+	return i
+
+
+## Change le zoom en gardant le point « tenu » de l'arbre sous le point p de la vue.
+func _regler_zoom(z: float, p: Vector2, tenu: Vector2) -> void:
+	_zoom = clampf(z, float(_zooms()[0]), float(_zooms()[-1]))
+	_viser(tenu - (p - size / 2) / _zoom)
+
+
+## Le centre de la vue reste toujours sur l'arbre : on ne peut pas le perdre.
+func _viser(c: Vector2) -> void:
+	_centre = c.clamp(limites.position, limites.end)
+	_place = true
+	queue_redraw()
+	var vu := ""
+	for a in _ages:
+		if vu == "" or a["y"] - BANDEAU / 2 <= _centre.y:
+			vu = a["id"]
+	if vu != _age_vu:
+		_age_vu = vu
+		age_montre.emit(vu)
+
+
+func a_l_arbre(p: Vector2) -> Vector2:
+	return _centre + (p - size / 2) / _zoom
+
+
+## Coin de la vue où tombe l'origine de l'arbre, calé sur les pixels d'écran.
+func _origine() -> Vector2:
+	var e := float(Donnees.ECHELLE_ART)
+	return ((size / 2 - _centre * _zoom) * e).round() / e
+
+
+func a_l_ecran(p: Vector2) -> Vector2:
+	return _origine() + p * _zoom
+
+
+# ------------------------------------------------------------------ commandes
+func _gui_input(event: InputEvent) -> void:
+	if event is InputEventMouseButton:
+		if event.button_index == MOUSE_BUTTON_LEFT:
+			if event.pressed:
+				_appui = not _pincement
+				_glisse = false
+				_depart = event.position
+			else:
+				if _appui and not _glisse:
+					_toucher(event.position)
+				_appui = false
+				_glisse = false
+			accept_event()
+		elif event.pressed and event.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
+			_zoomer_vers(1 if event.button_index == MOUSE_BUTTON_WHEEL_UP else -1, event.position)
+			accept_event()
+	elif event is InputEventMouseMotion and _appui:
+		if not _glisse and event.position.distance_to(_depart) > SEUIL_GLISSE:
+			_glisse = true
+			_viser(_centre - (event.position - _depart) / _zoom)
+		elif _glisse:
+			_viser(_centre - event.relative / _zoom)
+		accept_event()
+	elif event is InputEventMagnifyGesture:
+		_regler_zoom(_zoom * event.factor, event.position, a_l_arbre(event.position))
+		accept_event()
+	elif event is InputEventPanGesture:
+		_viser(_centre + event.delta * 8.0 / _zoom)
+		accept_event()
+
+
+func _toucher(p: Vector2) -> void:
+	var q := a_l_arbre(p)
+	# vue de loin, la zone de toucher ne rétrécit pas sous la taille d'un doigt
+	var rayon := maxf(R + 6, 12.0 / _zoom)
+	var choix := ""
+	for id in _pos:
+		if Technologies.etat(id) == "cachee":
+			continue
+		var d := q.distance_to(_pos[id])
+		if d <= rayon and (choix == "" or d < q.distance_to(_pos[choix])):
+			choix = id
+	if choix != "":
+		bulle_touchee.emit(choix)
+
+
+## Pincer à deux doigts. Suivi ici et non dans _gui_input : Godot ne traduit en souris que le premier
+## doigt, et le second peut se poser ou se lever hors de la vue.
+func _input(event: InputEvent) -> void:
+	if not is_visible_in_tree():
+		return
+	if event is InputEventScreenTouch:
+		var p: Vector2 = make_input_local(event).position
+		if event.pressed:
+			if event.index == 0:      # premier doigt : aucun autre n'est posé (oubli d'un relâché)
+				_doigts.clear()
+				_pincement = false
+			if Rect2(Vector2.ZERO, size).has_point(p):
+				_doigts[event.index] = p
+			if _doigts.size() == 2:
+				_pincement = true
+				_appui = false        # le premier doigt ne glisse plus et ne touchera aucune bulle
+				_glisse = false
+				var d: Array = _doigts.values()
+				_pince_ecart = maxf(1.0, d[0].distance_to(d[1]))
+				_pince_zoom = _zoom
+				_pince_point = a_l_arbre((d[0] + d[1]) / 2)
+		else:
+			if _pincement and _doigts.size() == 2 and _doigts.has(event.index):
+				# au relâché, le zoom se cale sur le cran le plus proche : pixels nets
+				var d: Array = _doigts.values()
+				_regler_zoom(float(_zooms()[_cran()]), (d[0] + d[1]) / 2, _pince_point)
+			_doigts.erase(event.index)
+			if _doigts.is_empty():
+				_pincement = false
+	elif event is InputEventScreenDrag and _doigts.has(event.index):
+		_doigts[event.index] = make_input_local(event).position
+		if _pincement and _doigts.size() == 2:
+			var d: Array = _doigts.values()
+			_regler_zoom(_pince_zoom * d[0].distance_to(d[1]) / _pince_ecart, (d[0] + d[1]) / 2, _pince_point)
+
+
+## Clavier : les directions déplacent la vue, + / - zooment (comme la carte du monde).
+func _unhandled_input(event: InputEvent) -> void:
+	if not is_visible_in_tree() or not (event is InputEventKey) or not event.pressed:
+		return
+	for a in [["gauche", Vector2.LEFT], ["droite", Vector2.RIGHT], ["haut", Vector2.UP], ["bas", Vector2.DOWN]]:
+		if event.is_action(a[0]):
+			_viser(_centre + a[1] * 40.0 / _zoom)
+			get_viewport().set_input_as_handled()
+			return
+	for a in [["zoom_plus", 1], ["zoom_moins", -1]]:
+		if event.is_action(a[0]):
+			zoomer(a[1])
+			get_viewport().set_input_as_handled()
+			return
+
+
+# ------------------------------------------------------------------ dessin
 func _process(delta: float) -> void:
 	_t += delta
 	queue_redraw()
 
 
 func _draw() -> void:
+	if not _place:
+		return
+	# les traits et les médaillons à l'échelle de la vue…
+	var visible_ici := Rect2(a_l_arbre(Vector2.ZERO), size / _zoom).grow(COLONNE)
+	draw_set_transform(_origine(), 0.0, Vector2(_zoom, _zoom))
+	for id in _pos:
+		_dessiner_lien(id)
+	for id in _pos:
+		if visible_ici.has_point(_pos[id]):
+			_dessiner_bulle(id)
+	for a in _ages:
+		_dessiner_filets(a)
+	# … puis les textes, écrits à leur taille finale pour rester nets
+	draw_set_transform(Vector2.ZERO)
+	for id in _pos:
+		if visible_ici.has_point(_pos[id]):
+			_dessiner_textes(id)
+	for a in _ages:
+		_ecrire(a["nom"], Vector2(0, a["y"] + 4), 11, _c("encre" if a["ouvert"] else "esquisse", "ciel_4"))
+		if not a["ouvert"]:
+			_ecrire("?", Vector2(0, a["y"] + BANDEAU / 2 + R + 9), 16, _c("esquisse", "ciel_2"))
+
+
+## Texte centré sur un point de l'arbre (ligne de base).
+func _ecrire(texte: String, p: Vector2, corps: int, couleur: Color) -> void:
+	var c := maxi(1, roundi(corps * _zoom))
+	var q := a_l_ecran(p) - Vector2(largeur(texte, c) / 2, 0)
+	draw_string(ThemeDB.fallback_font, q.round(), texte, HORIZONTAL_ALIGNMENT_LEFT, -1, c, couleur)
+
+
+## La branche qui mène à un savoir : elle descend sous le nom de celui dont il découle, puis part de
+## côté jusqu'à la bulle. Maîtrisée : ocre ligaturée ; sinon : esquisse au charbon.
+func _dessiner_lien(id: String) -> void:
+	var mere: String = _parent[id]
+	# un savoir qui découle d'une branche de côté d'un âge passé : rien à relier de si loin
+	if not _pos.has(mere) or not (id in _enfants.get(mere, []) or _tronc.has(mere)):
+		return
+	var a: Vector2 = _pos[mere] + Vector2(0, _dessous(mere) + 2)
+	var b: Vector2 = _pos[id]
+	var pts := []
+	if is_equal_approx(a.x, b.x):
+		pts = [[a, b - Vector2(0, R)]]
+	else:
+		var coude := Vector2(a.x, b.y)
+		pts = [[a, coude], [coude, b - Vector2(R * signf(b.x - a.x), 0)]]
+	# le titre d'un âge interrompt la branche qui le traverse
+	for t in _ages:
+		var haut: float = t["y"] - 9
+		var bas: float = t["y"] + 9
+		var s: Array = pts[0]
+		if s[0].y < haut and s[1].y > bas:
+			pts.append([Vector2(s[0].x, bas), s[1]])
+			pts[0] = [s[0], Vector2(s[0].x, haut)]
+			break
+	if Technologies.etat(id) != "maitrisee":
+		for s in pts:
+			draw_dashed_line(s[0], s[1], _c("esquisse", "pierre_1"), 1.0, 3.0)
+		return
+	for s in pts:
+		draw_line(s[0], s[1], _c("trait_ombre", "terre_2"), 4.0)
+	for s in pts:
+		draw_line(s[0], s[1], _c("trait", "terre_3"), 2.0)
+	if pts.size() > 1 and not is_equal_approx(a.x, b.x):
+		# ligature au coude : trois tours de lanière
+		for k in 3:
+			draw_line(Vector2(a.x - 2, b.y - 2 + k * 1.5), Vector2(a.x + 2, b.y - 3 + k * 1.5), _c("ligature", "sable_1"), 1.0)
+
+
+func _dessiner_bulle(id: String) -> void:
+	var t: Dictionary = Donnees.technologies_par_id[id]
+	var etat: String = Technologies.etat(id)
+	var p: Vector2 = _pos[id]
+	var br: Dictionary = Donnees.branches.get(t.get("branche", ""), {})
+	if etat == "cachee":
+		# savoir deviné : cercle esquissé au charbon
+		draw_arc(p, R - 2, 0, TAU, 20, _c("esquisse", "pierre_1"), 1.0)
+		return
+	if etat == "eclairee":
+		# un savoir à découvrir : le médaillon luit doucement
+		var l := _c("lueur", "ciel_4")
+		l.a = 0.35 + 0.3 * sin(_t * 4.0)
+		draw_circle(p, R + 3, l)
+	draw_circle(p, 8.5, Donnees.couleur(br.get("couleur", "pierre_1")) if etat == "maitrisee" else _c("creux", "nuit_1"))
 	if habillage.has("arbre_medaillon"):
-		_dessiner_orne()
+		_dessiner_image(Donnees.texture(habillage["arbre_medaillon"]), p)
+	else:
+		draw_arc(p, R - 1, 0, TAU, 32, Donnees.couleur("ciel_4"), 1.0)
+	if etat == "en_apprentissage":
+		draw_arc(p, R + 4, -PI / 2, -PI / 2 + TAU * Technologies.avancement(id), 32, _c("progression", "vegetation_2"), 2.0)
+	# un savoir à découvrir garde son « ? » (demande d'Axel : un point d'interrogation sur la suite)
+	if etat == "maitrisee" and br.has("picto"):
+		_dessiner_image(Donnees.texture(br["picto"]), p)
+	elif etat == "eclairee":
+		_dessiner_prix(id)
+
+
+func _dessiner_image(tex: Texture2D, p: Vector2) -> void:
+	draw_texture(tex, (p - tex.get_size() / 2).round())
+
+
+func _dessiner_textes(id: String) -> void:
+	var etat: String = Technologies.etat(id)
+	var p: Vector2 = _pos[id]
+	if etat == "cachee":
+		_ecrire("?", p + Vector2(0, 4), 11, _c("esquisse", "pierre_2"))
 		return
-	_dessiner_sobre()
+	if etat == "eclairee":
+		_ecrire("?", p + Vector2(0, 5), 13, _c("titre", "sable_3"))
+	var y := p.y + R + LIGNE
+	for l in _noms[id]:
+		_ecrire(l, Vector2(p.x, y), TAILLE_NOM, _c("encre_pale" if etat == "eclairee" else "encre", "ciel_4"))
+		y += LIGNE
+	if etat == "eclairee":
+		var x := p.x - _largeur_prix(id) / 2
+		if not Technologies.decouverte_faite(id):
+			x += _largeur_a_trouver(id)
+			_ecrire("?", Vector2(x - 5, y), 9, _c("manque", "fruit_1"))
+		var n := Technologies.prix(id)
+		if n > 3:
+			var assez: bool = Technologies.points >= n
+			_ecrire("×%d" % n, Vector2(x + 41, y), 8, _c("encre" if assez else "manque", "ciel_4" if assez else "fruit_1"))
 
 
-## Arbre peint sur la peau : branches d'ocre ligaturées pour ce qui est maîtrisé, esquisses au
-## charbon pour le reste ; chaque savoir porté par un médaillon d'os.
-func _dessiner_orne() -> void:
-	var police := ThemeDB.fallback_font
-	var med := Donnees.texture(habillage["arbre_medaillon"])
-	for id in _pos:
-		var pr: Array = Donnees.technologies_par_id[id].get("prerequis", [])
-		if pr.is_empty() or not _pos.has(pr[0]):
-			continue
-		var a: Vector2 = _pos[pr[0]]
-		var b: Vector2 = _pos[id]
-		var mx: float = _coude.get(id, round((a.x + b.x) / 2.0))
-		var pts := [Vector2(a.x + R, a.y), Vector2(mx, a.y), Vector2(mx, b.y), Vector2(b.x - R, b.y)]
-		if Technologies.etat(id) == "maitrisee":
-			for k in 3:
-				draw_line(pts[k], pts[k + 1], _c("trait_ombre", "terre_2"), 4.0)
-			for k in 3:
-				draw_line(pts[k], pts[k + 1], _c("trait", "roux_4"), 2.0)
-			# ligature au coude : trois tours de lanière
-			for k in 3:
-				draw_line(Vector2(mx - 2, b.y - 2 + k * 1.5), Vector2(mx + 2, b.y - 3 + k * 1.5), _c("ligature", "sable_1"), 1.0)
-		else:
-			for k in 3:
-				draw_dashed_line(pts[k], pts[k + 1], _c("esquisse", "gris_3"), 1.0, 3.0)
-	for id in _pos:
-		var t: Dictionary = Donnees.technologies_par_id[id]
-		var etat: String = Technologies.etat(id)
-		var p: Vector2 = _pos[id]
-		var br: Dictionary = Donnees.branches.get(t.get("branche", ""), {})
-		if etat == "cachee":
-			# savoir deviné : cercle esquissé au charbon et un point d'interrogation
-			draw_arc(p, R - 2, 0, TAU, 20, _c("esquisse", "gris_3"), 1.0)
-			draw_string(police, p + Vector2(-3, 4), "?", HORIZONTAL_ALIGNMENT_LEFT, -1, 11, _c("esquisse", "gris_3"))
-			continue
-		if etat == "eclairee":
-			# un savoir à rechercher : le médaillon luit doucement
-			var l := _c("lueur", "ciel_4")
-			l.a = 0.35 + 0.3 * sin(_t * 4.0)
-			draw_circle(p, R + 3, l)
-		var creux := Donnees.couleur(br.get("couleur", "pierre_1")) if etat == "maitrisee" else _c("creux", "roux_2")
-		draw_circle(p, 8.5, creux)
-		draw_texture(med, (p - med.get_size() / 2).round())
-		if etat == "eclairee":
-			var q := "?"
-			var wq := police.get_string_size(q, HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x
-			draw_string(police, Vector2(round(p.x - wq / 2), p.y + 5), q, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, _c("titre", "sable_3"))
-		if etat == "en_apprentissage":
-			draw_arc(p, R + 4, -PI / 2, -PI / 2 + TAU * Technologies.avancement(id), 32, _c("progression", "vegetation_2"), 2.0)
-		var nom: String = t["nom"]
-		var w := police.get_string_size(nom, HORIZONTAL_ALIGNMENT_LEFT, -1, 9).x
-		draw_string(police, Vector2(round(p.x - w / 2), p.y + R + 10), nom, HORIZONTAL_ALIGNMENT_LEFT, -1, 9,
-			_c("encre_pale" if etat == "eclairee" else "encre", "brun_2"))
-		if etat == "eclairee":
-			_dessiner_prix(p + Vector2(R + 5, 0), id, police)
-
-
-## Prix du savoir en points de savoir, à droite du médaillon (un savoir à découvrir n'a pas encore
-## de branche fille, la place est libre) : une étincelle par point, pâlie tant qu'on ne l'a pas ;
-## un passage d'âge dont le matériau n'est pas trouvé montre l'icône de ce qu'il faut chercher.
-func _dessiner_prix(gauche: Vector2, id: String, police: Font) -> void:
-	var n := Technologies.prix(id)
+## Prix du savoir en points de savoir, sous son nom : une étincelle par point, pâlie tant qu'on ne
+## l'a pas ; un passage d'âge dont le matériau n'est pas trouvé montre l'icône de ce qu'il faut
+## chercher (les chiffres et le « ? » sont écrits par _dessiner_textes).
+func _dessiner_prix(id: String) -> void:
 	var ic := Donnees.texture(str(Technologies.conf().get("icone", "ui/point_savoir.png")))
-	var x: float = round(gauche.x)
-	var y: float = round(gauche.y)
+	var x: float = _pos[id].x - _largeur_prix(id) / 2
+	var y: float = _pos[id].y + R + 2 + _noms[id].size() * LIGNE + 1
 	if not Technologies.decouverte_faite(id):
-		var r := str(Donnees.technologies_par_id[id].get("a_trouver_ressource", ""))
-		var chemin := Donnees.icone_ressource(r) if r != "" else ""
+		var chemin := _icone_a_trouver(id)
 		if chemin != "":
-			draw_texture(Donnees.texture(chemin), Vector2(x, y - 10), Color(1, 1, 1, 0.8))
-		draw_string(police, Vector2(x + (11 if chemin != "" else 0), y - 2), "?", HORIZONTAL_ALIGNMENT_LEFT, -1, 9, _c("manque", "fruit_1"))
-		y += 6
-	if ic == null:
-		draw_string(police, Vector2(x, y + 3), str(n), HORIZONTAL_ALIGNMENT_LEFT, -1, 8, _c("encre", "brun_2"))
-		return
-	var montres := mini(n, 3)
-	for i in montres:
-		var a_assez := i < Technologies.points
-		draw_texture_rect(ic, Rect2(Vector2(x + i * 11, y - 5), Vector2(10, 10)), false, Color(1, 1, 1, 1.0 if a_assez else 0.35))
-	if n > montres:
-		draw_string(police, Vector2(x + montres * 11 + 2, y + 3), "×%d" % n, HORIZONTAL_ALIGNMENT_LEFT, -1, 8,
-			_c("encre" if Technologies.points >= n else "manque", "brun_2" if Technologies.points >= n else "fruit_1"))
+			draw_texture(Donnees.texture(chemin), Vector2(x, y), Color(1, 1, 1, 0.8))
+		x += _largeur_a_trouver(id)
+	for i in mini(Technologies.prix(id), 3):
+		draw_texture_rect(ic, Rect2(Vector2(x + i * 11, y), Vector2(10, 10)), false, Color(1, 1, 1, 1.0 if i < Technologies.points else 0.35))
 
 
-func _dessiner_sobre() -> void:
-	var police := ThemeDB.fallback_font
-	# branches
-	for id in _pos:
-		var pr: Array = Donnees.technologies_par_id[id].get("prerequis", [])
-		if pr.is_empty() or not _pos.has(pr[0]):
-			continue
-		var a: Vector2 = _pos[pr[0]]
-		var b: Vector2 = _pos[id]
-		var c := Donnees.couleur("terre_3" if Technologies.etat(id) == "maitrisee" else "pierre_1")
-		var mx: float = _coude.get(id, round((a.x + b.x) / 2.0))
-		draw_line(Vector2(a.x + R, a.y), Vector2(mx, a.y), c, 2.0)
-		draw_line(Vector2(mx, a.y), Vector2(mx, b.y), c, 2.0)
-		draw_line(Vector2(mx, b.y), Vector2(b.x - R, b.y), c, 2.0)
-	# bulles
-	for id in _pos:
-		var t: Dictionary = Donnees.technologies_par_id[id]
-		var etat: String = Technologies.etat(id)
-		var p: Vector2 = _pos[id]
-		var br: Dictionary = Donnees.branches.get(t.get("branche", ""), {})
-		if etat == "cachee":
-			draw_circle(p, R - 2, Donnees.couleur("nuit_2"))
-			draw_arc(p, R - 2, 0, TAU, 24, Donnees.couleur("pierre_1"), 1.0)
-			draw_string(police, p + Vector2(-3, 4), "?", HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Donnees.couleur("pierre_2"))
-			continue
-		var fond := Donnees.couleur(br.get("couleur", "pierre_1")) if etat == "maitrisee" else Donnees.couleur("nuit_1")
-		draw_circle(p, R, fond)
-		var bord := Donnees.couleur("ciel_4")
-		if etat == "eclairee":
-			# bulle qui pulse : un savoir à rechercher
-			bord = Donnees.couleur("ciel_3").lerp(Donnees.couleur("ciel_4"), 0.5 + 0.5 * sin(_t * 4.0))
-		draw_arc(p, R, 0, TAU, 32, bord, 1.0)
-		if etat == "en_apprentissage":
-			draw_arc(p, R + 2, -PI / 2, -PI / 2 + TAU * Technologies.avancement(id), 32, Donnees.couleur("vegetation_4"), 2.0)
-		var nom: String = t["nom"]
-		var w := police.get_string_size(nom, HORIZONTAL_ALIGNMENT_LEFT, -1, 9).x
-		draw_string(police, Vector2(round(p.x - w / 2), p.y + R + 10), nom, HORIZONTAL_ALIGNMENT_LEFT, -1, 9,
-			Donnees.couleur("ciel_4" if etat != "eclairee" else "ciel_3"))
+func _icone_a_trouver(id: String) -> String:
+	var r := str(Donnees.technologies_par_id[id].get("a_trouver_ressource", ""))
+	return Donnees.icone_ressource(r) if r != "" else ""
 
 
-func _gui_input(event: InputEvent) -> void:
-	var appui: bool = (event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT) \
-		or (event is InputEventScreenTouch and event.pressed)
-	if not appui:
-		return
-	for id in _pos:
-		if event.position.distance_to(_pos[id]) <= R + 6 and Technologies.etat(id) != "cachee":
-			accept_event()
-			bulle_touchee.emit(id)
-			return
+func _largeur_a_trouver(id: String) -> float:
+	return 22.0 if _icone_a_trouver(id) != "" else 10.0
+
+
+func _largeur_prix(id: String) -> float:
+	var n := Technologies.prix(id)
+	return mini(n, 3) * 11.0 + (18.0 if n > 3 else 0.0) \
+		+ (0.0 if Technologies.decouverte_faite(id) else _largeur_a_trouver(id))
+
+
+## Titre d'un âge : un filet de chaque côté du nom, terminé par un petit losange.
+func _dessiner_filets(a: Dictionary) -> void:
+	var c := _c("trait" if a["ouvert"] else "esquisse", "terre_3")
+	var demi := largeur(a["nom"], 11) / 2 + 8
+	for s in [-1.0, 1.0]:
+		draw_line(Vector2(s * demi, a["y"]), Vector2(s * (demi + 60), a["y"]), c, 1.0)
+		var p := Vector2(s * demi, a["y"])
+		draw_colored_polygon(PackedVector2Array([p + Vector2(-3, 0), p + Vector2(0, -3), p + Vector2(3, 0), p + Vector2(0, 3)]), c)

@@ -299,3 +299,4 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 - Pierre verte (`outils/pixellab/roches_pl.py malachite`) : les croûtes vertes sont peintes par script sur les roches PixelLab, pas redessinées une à une.
 - Pièces de l'atelier (`outils/pixellab/atelier_detoure.py`) : détourées par script de leur bout de cuir. Le biface reprend le dessin du racloir, le racloir et le percuteur viennent de l'éclat et de la pierre tournés et reteintés : trois vrais dessins restent à faire.
 - Le poids porté passe toujours de 40 à 30 quand la tribu se fixe (les compagnons ne suivent plus) : le surplus va à la réserve, un message le dit, rien ne le montre d'avance.
+- Arbre des savoirs en longueur (22/12) : un savoir d'un nouvel âge qui découle d'une branche de côté de l'âge d'avant (charrue lourde après le fer, boussole après l'astronomie) n'y est pas relié par un trait, seulement posé en tête de son âge.

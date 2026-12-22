@@ -1394,6 +1394,12 @@ func _ouvrir(nom: String, arg = null) -> void:
 		_panneau.queue_free()
 	if _panneau_nom == "":
 		Sons.interface("ouvrir")
+	# l'arbre se rouvre où on l'a laissé quand on revient d'un savoir ; sinon, là où en est le joueur
+	if _panneau_nom == "arbre" and is_instance_valid(_arbre):
+		_vue_arbre = _arbre.vue()
+	elif not (_panneau_nom in ["savoir", "fiche"]):
+		_vue_arbre = {}
+	_arbre = null
 	_panneau_nom = nom
 	_panneau_arg = arg
 	_panneau = PanelContainer.new()
@@ -1484,6 +1490,8 @@ func _remplir(arg) -> void:
 	var boite := VBoxContainer.new()
 	boite.add_theme_constant_override("separation", 3)
 	_panneau.add_child(boite)
+	if _panneau_nom == "arbre" and is_instance_valid(_arbre):
+		_vue_arbre = _arbre.vue()      # la fenêtre se redessine : la vue ne bouge pas
 	match _panneau_nom:
 		"arbre":
 			_remplir_arbre(boite)
@@ -1589,7 +1597,9 @@ func _bouton(boite: Control, texte: String, action: Callable, actif := true) -> 
 	return b
 
 
-var _onglet_age := "prehistoire"
+var _arbre: Control = null         # la vue de l'arbre des savoirs, quand sa fenêtre est ouverte
+var _onglets: Dictionary = {}        # âge -> son onglet au-dessus de l'arbre
+var _vue_arbre: Dictionary = {}     # où le joueur l'a laissée, le temps de lire un savoir
 
 
 ## Les panneaux qui occupent tout l'écran (collés au coin, jamais enveloppés d'un défilement).
@@ -1674,92 +1684,89 @@ func _remplir_arbre(boite: Control) -> void:
 	pts.add_child(n_pts)
 	haut.add_child(pts)
 
-	# sur la peau : l'arbre, ou un mot quand il n'y a encore rien à peindre
+	# sur la peau : l'arbre, tout en longueur
 	var zone := Rect2(peau_r.position + Vector2(m, m) * 0.9, peau_r.size - Vector2(m, m) * 1.8)
-	if not Technologies.age_ouvert(_onglet_age) or Technologies.visibles().is_empty():
-		var l := Label.new()
-		l.text = "?" if not Technologies.age_ouvert(_onglet_age) else "…"
-		l.add_theme_font_size_override("font_size", 32)
-		l.add_theme_color_override("font_color", Donnees.couleur(h.get("esquisse", "gris_3")))
-		l.add_theme_constant_override("shadow_offset_x", 0)
-		l.add_theme_constant_override("shadow_offset_y", 0)
-		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		l.position = zone.position
-		l.size = zone.size
-		for a in Donnees.ages:
-			if a["id"] == _onglet_age and a.has("entree") and not Technologies.age_ouvert(_onglet_age):
-				l.tooltip_text = "%s : s'ouvrira avec %s" % [a["nom"], a["entree"]]
-				l.mouse_filter = Control.MOUSE_FILTER_PASS
-		page.add_child(l)
-		return
-	var defile := ScrollContainer.new()
-	defile.position = zone.position
-	defile.size = zone.size
-	page.add_child(defile)
-	var centre := CenterContainer.new()
-	centre.custom_minimum_size = zone.size
-	defile.add_child(centre)
-	var arbre := ScArbre.new()
-	arbre.habillage = h
-	arbre.construire(_onglet_age)
-	centre.add_child(arbre)
-	arbre.bulle_touchee.connect(func(id): _ouvrir("savoir", id))
-	# à l'ouverture, la peau défile jusqu'au savoir qui compte maintenant (une fois la mise en page faite)
-	var cible := arbre.point_d_interet()
-	get_tree().create_timer(0.05, true).timeout.connect(func():
-		if is_instance_valid(defile) and is_instance_valid(arbre):
-			var p := arbre.position + cible
-			defile.scroll_vertical = int(p.y - zone.size.y / 2)
-			defile.scroll_horizontal = int(p.x - zone.size.x / 2))
+	_poser_arbre(page, h, zone.size).position = zone.position
+	# zoom et recentrage : en haut à droite, avant la croix, ou sur la peau quand l'écran est étroit
+	var boutons := HBoxContainer.new()
+	boutons.add_theme_constant_override("separation", 3)
+	_boutons_vue(boutons, _arbre, "Revenir où j'en suis", Vector2(18, 18))
+	page.add_child(boutons)
+	var place := boutons.get_combined_minimum_size()
+	boutons.position = Vector2(taille.x - 36 - place.x, 8)
+	if boutons.position.x < haut.position.x + haut.get_combined_minimum_size().x + 6:
+		boutons.position = zone.end - place
 
 
-## Onglets des âges, dans le conteneur donné ; toucher un onglet redessine l'arbre de cet âge.
+## L'arbre des savoirs dans la taille donnée, là où en est le joueur, ou là où il l'a laissé s'il
+## revient d'un savoir.
+func _poser_arbre(parent: Control, h: Dictionary, taille: Vector2) -> Control:
+	_arbre = ScArbre.new()
+	_arbre.habillage = h
+	_arbre.custom_minimum_size = taille
+	_arbre.size = taille
+	_arbre.construire()
+	parent.add_child(_arbre)
+	_arbre.bulle_touchee.connect(func(id): _ouvrir("savoir", id))
+	_arbre.age_montre.connect(_montrer_onglet)
+	_arbre.replacer(_vue_arbre)
+	return _arbre
+
+
+## Dézoomer, recentrer, zoomer : les mêmes boutons pour la carte et pour l'arbre.
+func _boutons_vue(rangee: Control, vue: Control, recentrer: String, taille: Vector2) -> void:
+	for e in [["zoom_moins", "Dézoomer", func(): vue.zoomer(-1)],
+			["recentrer", recentrer, func(): vue.recentrer()],
+			["zoom_plus", "Zoomer", func(): vue.zoomer(1)]]:
+		var b := Button.new()
+		b.icon = Donnees.texture("ui/icone_%s.png" % e[0])
+		b.custom_minimum_size = taille
+		b.focus_mode = Control.FOCUS_NONE
+		b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		b.tooltip_text = e[1]
+		b.pressed.connect(e[2])
+		rangee.add_child(b)
+
+
+## Onglets des âges, dans le conteneur donné ; toucher un onglet mène à cet âge dans l'arbre.
 func _onglets_ages(parent: Control) -> void:
+	_onglets.clear()
 	for a in Donnees.ages:
 		var b := Button.new()
 		var ouvert := Technologies.age_ouvert(a["id"])
 		b.text = a.get("court", a["nom"])
 		b.toggle_mode = true
-		b.button_pressed = a["id"] == _onglet_age
 		b.custom_minimum_size = Vector2(0, 16)
 		b.add_theme_font_size_override("font_size", 9)
 		b.focus_mode = Control.FOCUS_NONE
 		b.tooltip_text = a["nom"]
 		if not ouvert:
 			b.modulate = Donnees.couleur("pierre_1")
+			if a.has("entree"):
+				b.tooltip_text = "%s : s'ouvrira avec %s" % [a["nom"], a["entree"]]
 		var id: String = a["id"]
-		b.pressed.connect(func(): _onglet_age = id; _remplir(null))
+		b.pressed.connect(func():
+			_arbre.aller_a_l_age(id)
+			_montrer_onglet(_arbre._age_vu))
+		_onglets[id] = b
 		parent.add_child(b)
+
+
+## L'onglet enfoncé est celui de l'âge que montre la vue.
+func _montrer_onglet(age: String) -> void:
+	for id in _onglets:
+		_onglets[id].set_pressed_no_signal(id == age)
 
 
 ## Arbre sans habillage d'âge : panneau de cuir et bulles sobres.
 func _remplir_arbre_sobre(boite: Control) -> void:
 	_titre(boite, "Savoirs")
-	# un onglet par âge ; les âges pas encore atteints restent fermés
 	var onglets := HBoxContainer.new()
 	onglets.add_theme_constant_override("separation", 2)
 	boite.add_child(onglets)
 	_onglets_ages(onglets)
-	var age: Dictionary = {}
-	for a in Donnees.ages:
-		if a["id"] == _onglet_age:
-			age = a
-	if not Technologies.age_ouvert(_onglet_age):
-		_ligne(boite, "%s : cet âge reste à découvrir." % age.get("nom", ""), "ciel_3")
-		if age.has("entree"):
-			_ligne(boite, "Il s'ouvrira avec : %s." % age["entree"], "ciel_2")
-	elif Technologies.visibles().is_empty():
-		_ligne(boite, "Rien encore. Observe, ramasse, essaie : le monde fera naître les idées.", "ciel_3")
-	else:
-		var defile := ScrollContainer.new()
-		var arbre := ScArbre.new()
-		arbre.construire(_onglet_age)
-		defile.custom_minimum_size = Vector2(min(400, arbre.custom_minimum_size.x), min(170, arbre.custom_minimum_size.y))
-		defile.add_child(arbre)
-		boite.add_child(defile)
-		arbre.bulle_touchee.connect(func(id): _ouvrir("savoir", id))
-		_ligne(boite, "Touche une bulle « ? » : dépense tes points de savoir pour l'apprendre.", "ciel_2", 300)
+	_poser_arbre(boite, {}, Vector2(400, 170))
+	_ligne(boite, "Touche une bulle « ? » : dépense tes points de savoir pour l'apprendre.", "ciel_2", 300)
 
 
 ## Détail d'un savoir, ouvert en touchant sa bulle : son prix en points de savoir (décision d'Axel,
@@ -2330,17 +2337,7 @@ func _remplir_carte(boite: Control) -> void:
 	rangee.alignment = BoxContainer.ALIGNMENT_CENTER
 	rangee.add_theme_constant_override("separation", 8)
 	boite.add_child(rangee)
-	for e in [["zoom_moins", "Dézoomer", func(): vue.zoomer(-1)],
-			["recentrer", "Revenir sur moi", func(): vue.recentrer()],
-			["zoom_plus", "Zoomer", func(): vue.zoomer(1)]]:
-		var b := Button.new()
-		b.icon = Donnees.texture("ui/icone_%s.png" % e[0])
-		b.custom_minimum_size = Vector2(22, 22)
-		b.focus_mode = Control.FOCUS_NONE
-		b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		b.tooltip_text = e[1]
-		b.pressed.connect(e[2])
-		rangee.add_child(b)
+	_boutons_vue(rangee, vue, "Revenir sur moi", Vector2(22, 22))
 
 
 # ------------------------------------------------------------------ campement

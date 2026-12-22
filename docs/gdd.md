@@ -152,7 +152,7 @@ Pas de texte sur l'écran de jeu. La bulle en bas à gauche ouvre un carnet d'as
 
 ## Arbre des savoirs en bulles (17/12, demande d'Axel)
 
-- L'écran des savoirs montre un arbre en branches : une bulle par savoir, reliée à son premier prérequis, avec le pictogramme de sa branche (data/technologies/branches.json). Bulle qui pulse : savoir à découvrir (« ? » dont le parent est maîtrisé), avec à sa droite son prix en étincelles de savoir ; bulle pleine : maîtrisé. Le nombre de points à dépenser s'affiche en haut de l'arbre et dans le coin du bouton de l'arbre.
+- L'écran des savoirs montre un arbre en branches : une bulle par savoir, reliée à son premier prérequis, avec le pictogramme de sa branche (data/technologies/branches.json). Bulle qui pulse : savoir à découvrir (« ? » dont le parent est maîtrisé), avec sous son nom son prix en étincelles de savoir ; bulle pleine : maîtrisé. Le nombre de points à dépenser s'affiche en haut de l'arbre et dans le coin du bouton de l'arbre.
 - Toucher une bulle ouvre son détail : l'idée, son prix en points, ce qu'il faut trouver d'abord pour un passage d'âge, le bouton « Apprendre » (grisé, il dit ce qui manque), puis la fiche de savoir une fois maîtrisé.
 
 ## Arrière-plan lointain selon le biome (17/12, revu à la demande d'Axel)
@@ -166,7 +166,8 @@ Le lointain n'apparaît plus en fondu : il est posé dans le paysage, à l'endro
 
 ## Onglets par âge (17/12, demande d'Axel)
 
-- L'arbre des savoirs a un onglet par âge (Préhistoire, Antiquité, Âges intermédiaires, Révolution industrielle, Ère moderne, Futurisme ; data/technologies/branches.json, clé `ages`). Un âge pas encore atteint reste grisé et indique sa technologie d'entrée.
+- L'arbre est tout en longueur (demande d'Axel, 22/12 : « une progression ») : il descend d'un âge au suivant, d'un seul tenant. Au milieu, le tronc, c'est-à-dire la suite de savoirs qui mène au dernier passage d'âge ; les autres pendent de chaque côté sous celui dont ils découlent. À l'ouverture, la vue est là où en est le joueur. Clic ou doigt gardé appuyé : déplacer ; molette, boutons, + / - ou deux doigts : zoomer (crans : branches.json, « vue »). Un glissement n'ouvre jamais de fiche.
+- L'arbre des savoirs a un onglet par âge, qui y mène la vue (Préhistoire, Antiquité, Âges intermédiaires, Révolution industrielle, Ère moderne, Futurisme ; data/technologies/branches.json, clé `ages`). Un âge pas encore atteint reste grisé et indique sa technologie d'entrée.
 
 ## Savane, marais, toundra (en place le 17/12)
 
