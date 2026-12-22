@@ -311,132 +311,6 @@ def nuages(t, graine, noms, y0, y1, seuil=0.6):
     t.rampe(0.5 + relief(b, 0, -1, 7.0), noms, m)
 
 
-def temple(t, x, sol, l, h, clair, moyen, ombre, noir):
-    """Un temple à colonnes, éclairé par la gauche."""
-    t.rect(x - 6, sol - 4, l + 12, 4, moyen)
-    t.rect(x - 3, sol - 7, l + 6, 3, clair)
-    ht = h * 0.24
-    t.rect(x, sol - h + h * 0.24, l, h * 0.76 - 7, noir)
-    n = max(4, int(l // 11))
-    for i in range(n):
-        cx = x + i * (l - 5) / (n - 1)
-        t.rect(cx, sol - h + ht, 5, h - 7 - ht, moyen)
-        t.rect(cx, sol - h + ht, 2, h - 7 - ht, clair)
-        t.rect(cx + 4, sol - h + ht, 1, h - 7 - ht, ombre)
-        t.rect(cx - 1, sol - h + ht, 7, 2, clair)
-    t.rect(x - 3, sol - h + ht * 0.55, l + 6, ht * 0.5, moyen)
-    t.rect(x - 3, sol - h + ht * 0.55, l + 6, 1, clair)
-    dy = (sol - h + ht * 0.55) - Y
-    fr = (dy > 0) & (np.abs(X - (x + l / 2)) < (l / 2 + 4) * (1 - dy / (ht * 1.1)))
-    t.aplat(fr, ombre)
-    bord = fr & (np.abs(X - (x + l / 2)) > (l / 2 + 4) * (1 - dy / (ht * 1.1)) - 3)
-    t.aplat(bord, clair)
-
-
-def maisons(t, graine, x0, x1, sol, teintes, h0=8, h1=22, fenetre="nuit_2"):
-    rng = np.random.default_rng(graine)
-    x = x0
-    while x < x1:
-        l, h = int(rng.integers(10, 24)), int(rng.integers(h0, h1))
-        y = sol[int(min(L - 1, max(0, x)))] if not np.isscalar(sol) else sol
-        t.rect(x, y - h, l, h + 6, teintes[1])
-        t.rect(x, y - h, 3, h + 6, teintes[0])
-        t.rect(x + l - 3, y - h, 3, h + 6, teintes[2])
-        t.rect(x - 1, y - h - 2, l + 2, 3, teintes[3])
-        for k in range(int(l // 7)):
-            t.rect(x + 4 + k * 6, y - h + 5, 2, 3, fenetre)
-        x += l + int(rng.integers(0, 4))
-
-
-def cite():
-    """Des murs de pierre : une cité antique au couchant, son temple, son aqueduc."""
-    t = Toile()
-    ciel(t, ["ciel_1", "ciel_2", "lointain_2", "ciel_3", "ciel_4", "or_4", "or_4"], 170, (470, 112, 17, "blanc_chaud"))
-    nuages(t, 51, ["ciel_3", "ciel_4", "blanc_chaud"], 20, 92, 0.6)
-    for g, base, a, c in ((52, 128, 14, "lointain_2"), (53, 142, 10, "lointain_1")):
-        t.aplat(Y > crete(g, base, a, 90), c)
-    # l'aqueduc au loin
-    t.rect(330, 128, 310, 5, "or_2")
-    t.rect(330, 128, 310, 1, "or_4")
-    for i in range(16):
-        x = 336 + i * 20
-        t.rect(x, 133, 6, 42, "or_1")
-        t.rect(x, 133, 2, 42, "or_3")
-        arc = (np.hypot(X - (x + 13), Y - 141) > 7) & (np.abs(X - (x + 13)) < 8) & (Y >= 133) & (Y < 141)
-        t.aplat(arc, "or_2")
-    # la colline du temple
-    col = 176 - 62 * np.exp(-((X[0] - 190) / 120) ** 2) + (bruit(54, 20, 3, 2, L)[0] - 0.5) * 6
-    t.rampe(0.6 - (Y - col) / 90 + relief(bruit(55, 14), force=3.0), ["vegetation_1", "vegetation_2", "terre_2", "terre_3", "terre_4"], Y > col)
-    maisons(t, 56, 40, 130, col + 8, ["or_4", "or_3", "or_1", "brique_2"])
-    maisons(t, 57, 250, 380, col + 8, ["or_4", "or_3", "or_1", "brique_2"])
-    temple(t, 142, 118, 98, 62, "blanc_chaud", "or_4", "or_2", "or_1")
-    # la ville basse et son rempart
-    maisons(t, 58, 0, 640, 196, ["or_4", "or_3", "or_1", "brique_3"], 10, 30)
-    t.rect(0, 192, 640, 40, "or_2")
-    t.rect(0, 192, 640, 2, "or_4")
-    for x in range(0, L, 9):
-        t.rect(x, 187, 5, 6, "or_2")
-        t.rect(x, 187, 5, 1, "or_4")
-    rng = np.random.default_rng(59)
-    for y in range(197, H, 6):
-        for x in range(-(y % 12), L, 14):
-            t.rect(x, y, 13, 1, "or_1")
-            t.rect(x, y - 5, 1, 5, "or_1")
-            if rng.random() < 0.2:
-                t.rect(x + 1, y - 4, 11, 1, "or_3")
-    for x in (70, 300, 540):
-        t.rect(x, 164, 44, 70, "or_2")
-        t.rect(x, 164, 5, 70, "or_4")
-        t.rect(x + 36, 164, 8, 70, "or_1")
-        for k in range(5):
-            t.rect(x - 2 + k * 10, 157, 7, 8, "or_2")
-            t.rect(x - 2 + k * 10, 157, 7, 1, "or_4")
-        t.rect(x + 20, 178, 4, 11, "nuit_2")
-    t.sauver("cite")
-
-
-def usines():
-    """Du métal arraché au feu : cheminées, hauts fourneaux et verrières dans la nuit rougie."""
-    t = Toile()
-    ciel(t, ["nuit_1", "suie_1", "suie_2", "brique_1", "brique_2", "brique_3"], 178, graine=60)
-    b = bruit(61, 44, 5, etire=2.6)
-    t.rampe(0.35 + relief(b, 0, 1, 8.0) + Y / 500, ["nuit_1", "suie_1", "suie_2", "suie_3", "brique_2"], (b > 0.52) & (Y < 140))
-    rng = np.random.default_rng(62)
-    # au fond
-    t.aplat(Y > 166, "suie_1")
-    for _ in range(16):
-        x, h = rng.uniform(0, L), rng.uniform(40, 95)
-        t.rect(x, 172 - h, 7, h, "suie_2")
-        t.rect(x - 1, 172 - h, 9, 3, "suie_3")
-    # halles à toits en dents de scie
-    x = -10
-    while x < L:
-        l, h = int(rng.integers(70, 120)), int(rng.integers(30, 48))
-        t.rect(x, 200 - h, l, h, "suie_1")
-        for k in range(int(l // 18)):
-            dent = (X >= x + k * 18) & (X < x + k * 18 + 18) & (Y < 200 - h) & (Y > 200 - h - 12 * (1 - (X - x - k * 18) / 18))
-            t.aplat(dent, "suie_1")
-            t.rect(x + k * 18, 189 - h, 1, 12, "ampoule_1")
-            for j in range(2):
-                t.rect(x + 3 + k * 18, 208 - h + j * 10, 5, 6, "ampoule_1" if rng.random() < 0.6 else "suie_2")
-                t.rect(x + 9 + k * 18, 208 - h + j * 10, 5, 6, "ampoule_2" if rng.random() < 0.4 else "suie_2")
-        x += l + int(rng.integers(2, 12))
-    # trois grandes cheminées de brique
-    for x, h, w in ((120, 158, 20), (470, 172, 22), (560, 134, 17)):
-        y0 = 200 - h
-        larg = w / 2 + (Y - y0) / h * 5
-        m = (Y > y0) & (Y < 204) & (np.abs(X - x) < larg)
-        t.aplat(m, "brique_1")
-        t.aplat(m & (X - x > larg * 0.35), "brique_3")
-        t.aplat(m & (X - x < -larg * 0.4), "suie_1")
-        t.aplat(m & (Y.astype(int) % 5 == 0), "suie_1")
-        t.rect(x - w / 2 - 2, y0, w + 5, 5, "brique_2")
-    t.rect(0, 200, L, 30, "nuit_1")
-    t.rect(0, 207, L, 1, "suie_3")
-    for x in range(0, L, 10):
-        t.rect(x, 209, 6, 2, "suie_2")
-    t.sauver("usines")
-
 
 def train():
     """Une locomotive et ses wagons, en ombre, fenêtres allumées (vers la gauche)."""
@@ -458,57 +332,6 @@ def train():
         t.aplat(rond & (np.hypot(X - x, Y - 26) < 1.6), r)
     t.sauver("train", (0, 0, 232, 32))
 
-
-def ville():
-    """Le présent : des tours plus hautes que les arbres, la nuit, au bord d'un fleuve."""
-    t = Toile()
-    ciel(t, ["nuit_1", "nuit_2", "neon_1", "neon_1", "neon_2", "ciel_3"], 186, graine=70)
-    t.points(71, 130, ["ciel_4", "ciel_2", "neige_ombre"], 80)
-    rng = np.random.default_rng(72)
-
-    def rangee(n, h0, h1, corps, clair, allume, part, l0=16, l1=34):
-        x = -8
-        while x < L:
-            l = int(rng.integers(l0, l1))
-            centre = np.exp(-((x + l / 2 - 330) / 210) ** 2)
-            h = int(rng.uniform(h0, h1) * (0.45 + 0.75 * centre))
-            y = 186 - h
-            t.rect(x, y, l, h, corps)
-            t.rect(x, y, 1, h, clair)
-            forme = int(rng.integers(0, 4))
-            if forme == 1:
-                t.rect(x + l * 0.2, y - 6, l * 0.6, 6, corps); t.rect(x + l * 0.4, y - 12, l * 0.2, 6, corps)
-            elif forme == 2:
-                t.rect(x + l // 2, y - 16, 1, 16, clair)
-            elif forme == 3:
-                t.aplat((X >= x) & (X < x + l) & (Y < y) & (Y > y - 10 * (X - x) / l), corps)
-            pas = int(rng.integers(3, 5))
-            for wy in range(y + 4, 184, pas):
-                etage = rng.random() < 0.08
-                for wx in range(int(x) + 3, int(x) + l - 2, 3):
-                    if etage or rng.random() < part:
-                        t.rect(wx, wy, 2 if pas == 3 else 1, 1 if pas == 3 else 2, allume[int(rng.integers(0, len(allume)))])
-            x += l + int(rng.integers(-3, 5))
-
-    rangee(0, 90, 130, "neon_1", "neon_2", ["neon_2", "ciel_2"], 0.25)
-    rangee(1, 95, 165, "nuit_2", "neon_2", ["ampoule_1", "ampoule_2", "neon_3"], 0.30)
-    rangee(2, 40, 90, "nuit_1", "nuit_2", ["ampoule_2", "ampoule_2", "neon_3", "blanc_chaud"], 0.36, 24, 46)
-    # le fleuve : la ville renversée, brisée par les rides
-    for y in range(187, H):
-        src = 186 - int((y - 186) * 2.6) - 1
-        dec = int(3 * np.sin(y * 1.7) + 2 * np.sin(y * 0.6))
-        ligne = np.roll(t.p[max(0, src)], dec, 0)
-        if y % 3 == 0:
-            t.p[y] = rvb("neon_1")
-            garde = rng.random(L) < 0.25
-            t.p[y][garde] = ligne[garde]
-        else:
-            t.p[y] = ligne
-            t.p[y][rng.random(L) < 0.35] = rvb("nuit_2")
-    t.rect(0, 185, L, 3, "nuit_1")
-    for x in range(6, L, 22):
-        t.rect(x, 184, 1, 1, "blanc_chaud"); t.rect(x, 188, 1, 5, "ampoule_1")
-    t.sauver("ville")
 
 
 def pas_de_tir():
@@ -609,7 +432,7 @@ def colonie():
 if __name__ == "__main__":
     import sys
     os.makedirs(SORTIE, exist_ok=True)
-    tout = [aube, nuit, grotte, bouche, falaise, mains, cite, usines, train, ville, pas_de_tir, fusee, colonie]
+    tout = [aube, nuit, grotte, bouche, falaise, mains, train, pas_de_tir, fusee, colonie]
     for f in tout:
         if len(sys.argv) < 2 or f.__name__ in sys.argv[1:]:
             f()
