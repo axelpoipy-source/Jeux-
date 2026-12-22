@@ -1,0 +1,75 @@
+{
+ "lots": [
+  {
+   "taille": 84,
+   "cles": [
+    "cadran_solaire#1",
+    "cadran_solaire#2",
+    "four_a_chaux#1",
+    "four_a_chaux#2",
+    "horloge#1",
+    "horloge#2",
+    "haut_fourneau#1",
+    "haut_fourneau#2",
+    "radeau#1",
+    "radeau#2",
+    "pirogue#1",
+    "pirogue#2"
+   ],
+   "objet": "3f1d22b8-c867-4c77-af30-366de5d3db21",
+   "crees": [
+    "98a4c857-b398-40d9-9a8a-da07b5304c92",
+    "29cfc2d1-1e10-4251-aa56-3075dfa63aef",
+    "03b6b717-9d9a-47f6-bea5-28d3d0966a25",
+    "092fe1ed-7d34-4d67-9829-9ad578b635ce",
+    "64195680-2b58-43d5-82e9-33a9979f44ef",
+    "bef1cdf4-389e-4919-9690-3080bd969f8e",
+    "fe354163-32f8-41f1-bd8d-82930d0a0198",
+    "64c8b342-28c1-494a-9cd9-1e676d48c115",
+    "64cb1ed7-a5f2-4e67-8bcb-abdb562c0274",
+    "488d4eee-a4f5-465d-a856-5ef6d308a10e",
+    "a46a0a1e-9e4f-40bd-8968-a2a1596da3a0",
+    "9ef324c8-aff0-4587-99b4-9efd45107b30",
+    "b37253e3-6c55-43e5-9783-3ba3f1dad42c",
+    "73d0ed2a-5ba0-441d-bad3-355fb6a7b6e9",
+    "f6aacfd6-9214-4385-8f82-d455a9cb1872",
+    "fc36c7f6-a95c-4d2c-bf5a-2f75eef94cc3"
+   ],
+   "fini": true
+  },
+  {
+   "taille": 168,
+   "cles": [
+    "aqueduc#1",
+    "agora#1",
+    "thermes#1",
+    "voie_pavee#1"
+   ],
+   "objet": "9f9430a3-12ae-47a1-87e4-c9f3048abc33",
+   "crees": [
+    "01745266-4016-4f42-a4b1-4318f29b7fb0",
+    "9bfe2fc5-d9ed-491b-9b66-f7b498176fe0",
+    "9d78dc2f-0887-478d-876e-98dfee09d588",
+    "9d4a5742-7543-4fd6-863b-4bb48bb2ccdd"
+   ],
+   "fini": true
+  },
+  {
+   "taille": 168,
+   "cles": [
+    "grotte#1",
+    "grotte#2",
+    "grotte#3",
+    "grotte#4"
+   ],
+   "objet": "777e16bd-9318-41ca-a4dc-79cae21b6d9d",
+   "crees": [
+    "d33acf61-27da-493b-9461-44d3830f30ef",
+    "be1cf2d9-65a7-4219-879c-6fd7898b8931",
+    "6ec68552-49a8-488d-ae70-5efb0efdc03d",
+    "07fc0fd3-19b9-4dd1-8c35-4acca488a60c"
+   ],
+   "fini": true
+  }
+ ]
+}

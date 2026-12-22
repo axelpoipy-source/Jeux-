@@ -1847,10 +1847,10 @@
       "plan": "jeu",
       "categorie": "camp",
       "sprite": {
-        "feuille": "sprites/antiquite/cadran_solaire.png",
+        "feuille": "sprites/antiquite/cadran_solaire_pl_1.png",
         "cadre": [
-          22,
-          26
+          34,
+          42
         ],
         "animations": {
           "statique": {
@@ -1858,7 +1858,11 @@
             "frames": 1,
             "fps": 1
           }
-        }
+        },
+        "variantes": [
+          "sprites/antiquite/cadran_solaire_pl_1.png",
+          "sprites/antiquite/cadran_solaire_pl_2.png"
+        ]
       },
       "portee_action_px": 6,
       "camp": {
@@ -1876,10 +1880,10 @@
       "plan": "jeu",
       "categorie": "camp",
       "sprite": {
-        "feuille": "sprites/antiquite/aqueduc.png",
+        "feuille": "sprites/antiquite/aqueduc_pl_1.png",
         "cadre": [
-          96,
-          52
+          64,
+          72
         ],
         "animations": {
           "statique": {
@@ -1909,10 +1913,10 @@
       "plan": "jeu",
       "categorie": "camp",
       "sprite": {
-        "feuille": "sprites/antiquite/four_a_chaux.png",
+        "feuille": "sprites/antiquite/four_a_chaux_pl_1.png",
         "cadre": [
-          36,
-          32
+          40,
+          42
         ],
         "animations": {
           "statique": {
@@ -1920,7 +1924,11 @@
             "frames": 1,
             "fps": 1
           }
-        }
+        },
+        "variantes": [
+          "sprites/antiquite/four_a_chaux_pl_1.png",
+          "sprites/antiquite/four_a_chaux_pl_2.png"
+        ]
       },
       "portee_action_px": 6,
       "action": "travailler",
@@ -1962,10 +1970,10 @@
       "plan": "jeu",
       "categorie": "camp",
       "sprite": {
-        "feuille": "sprites/antiquite/agora.png",
+        "feuille": "sprites/antiquite/agora_pl_1.png",
         "cadre": [
-          72,
-          44
+          76,
+          60
         ],
         "animations": {
           "statique": {
@@ -1991,10 +1999,10 @@
       "plan": "sol",
       "categorie": "camp",
       "sprite": {
-        "feuille": "sprites/antiquite/voie_pavee.png",
+        "feuille": "sprites/antiquite/voie_pavee_pl_1.png",
         "cadre": [
-          80,
-          30
+          78,
+          48
         ],
         "animations": {
           "statique": {
@@ -2020,9 +2028,9 @@
       "plan": "jeu",
       "categorie": "camp",
       "sprite": {
-        "feuille": "sprites/antiquite/thermes.png",
+        "feuille": "sprites/antiquite/thermes_pl_1.png",
         "cadre": [
-          80,
+          72,
           56
         ],
         "animations": {
@@ -2144,10 +2152,10 @@
       "plan": "jeu",
       "categorie": "camp",
       "sprite": {
-        "feuille": "sprites/antiquite/horloge.png",
+        "feuille": "sprites/antiquite/horloge_pl_1.png",
         "cadre": [
-          32,
-          72
+          22,
+          44
         ],
         "animations": {
           "statique": {
@@ -2155,7 +2163,11 @@
             "frames": 1,
             "fps": 1
           }
-        }
+        },
+        "variantes": [
+          "sprites/antiquite/horloge_pl_1.png",
+          "sprites/antiquite/horloge_pl_2.png"
+        ]
       },
       "portee_action_px": 8,
       "camp": {
@@ -2173,10 +2185,10 @@
       "plan": "jeu",
       "categorie": "camp",
       "sprite": {
-        "feuille": "sprites/antiquite/haut_fourneau.png",
+        "feuille": "sprites/antiquite/haut_fourneau_pl_1.png",
         "cadre": [
-          48,
-          60
+          40,
+          42
         ],
         "animations": {
           "statique": {
@@ -2184,7 +2196,11 @@
             "frames": 1,
             "fps": 1
           }
-        }
+        },
+        "variantes": [
+          "sprites/antiquite/haut_fourneau_pl_1.png",
+          "sprites/antiquite/haut_fourneau_pl_2.png"
+        ]
       },
       "lumiere": {
         "couleur": "feu_2",

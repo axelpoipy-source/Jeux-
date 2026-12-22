@@ -60,16 +60,9 @@
   "apparence_carte": {
     "note": "Objets dont la vue de côté ne convient pas sur la carte : même définition de jeu (data/objets), image vue de dessus à la place. Flancs de montagne (18/12) : escarpements en 3/4 dessinés par outils/assets_flancs_carte.py, plusieurs dessins par roche choisis par la graine ; le filon de cuivre a l'air d'un flanc de basalte ordinaire.",
     "grotte": {
-      "feuille": "sprites/carte/grotte_1.png",
-      "variantes": [
-        "sprites/carte/grotte_1.png",
-        "sprites/carte/grotte_2.png",
-        "sprites/carte/grotte_3.png"
-      ],
-      "cadre": [
-        80,
-        56
-      ],
+      "feuille": "sprites/carte/grotte_pl_1.png",
+      "variantes": ["sprites/carte/grotte_pl_1.png", "sprites/carte/grotte_pl_2.png", "sprites/carte/grotte_pl_3.png", "sprites/carte/grotte_pl_4.png"],
+      "cadre": [74, 60],
       "animations": {
         "idle": {
           "ligne": 0,
