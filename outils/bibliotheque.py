@@ -597,6 +597,49 @@ for _esp in ("buisson_vert", "houx", "saule_arctique", "genet"):
     RAMASSABLES[_esp] = _BRASSEE
 
 
+# Arbres à résine (demande d'Axel, 22/12 : « la résine des pins ») : on entaille le tronc sans abattre
+# l'arbre. L'if et le cyprès chauve n'y sont pas, leur bois n'a pas de canaux à résine.
+_ENTAILLE = {
+    "libelle_action": "Entailler l'écorce", "duree_usage": 2.0, "ressource": {"resine": 2},
+    "recharge_s": 300, "evenement": "resine_recoltee",
+    "requiert": {"technologie": "emmanchement", "etats": ["eclairee", "en_apprentissage", "maitrisee"]},
+}
+# Place de la marque sur le dessin de chaque arbre : (x depuis le milieu, bas de la marque au-dessus
+# du sol, en unités du monde ; tronc fin). Dessins : outils/assets_resine.py. Le grand pin de
+# data/objets/arbres_phares.json porte le même bloc, écrit à la main.
+_MARQUES = {
+    "pin_1": (1, 12, False), "pin_2": (1.5, 12, False), "pin_3": (0, 12, False),
+    "sapin_1": (0, 8, False), "sapin_2": (0, 9, False), "sapin_3": (0.5, 6, False),
+    "cedre_1": (0, 11, False), "cedre_2": (-1, 11, False),
+    "meleze_1": (-1, 9, True), "meleze_2": (0.5, 11, False),
+    "epicea_nain_1": (-6, 8, True), "epicea_nain_2": (-11, 7, True),
+    "meleze_dahurie_1": (0.5, 11, True), "meleze_dahurie_2": (1, 11, False),
+}
+
+
+def entaille(id_):
+    x, y, fin = _MARQUES[id_]
+    e = copy.deepcopy(_ENTAILLE)
+    e["marque"] = {
+        "feuille": "props/entaille_resine_fine.png" if fin else "props/entaille_resine.png",
+        "cadre": [4, 6] if fin else [6, 10], "x": x, "y": y,
+        "animations": {"fraiche": {"ligne": 0, "frames": 1, "fps": 1}, "prete": {"ligne": 1, "frames": 1, "fps": 1}},
+    }
+    return e
+
+
+# Le principe en images, pour le livre des ressources (« etapes » ; « ressource_etapes » : ce que donne
+# ce chemin, en plus du bloc « ressource » de l'arbre abattu).
+ETAPES_RESINE = {
+    "ressource_etapes": dict(_ENTAILLE["ressource"]),
+    "etapes": [
+        {"icone": "ui/ressources/biface.png", "texte": "Biface en main, entaille le tronc"},
+        {"icone": "ui/ressources/resine.png", "texte": "Prends la résine, l'arbre reste debout"},
+        {"icone": "ui/temps.png", "texte": "Attends que la résine perle encore", "attente_s": _ENTAILLE["recharge_s"]},
+    ],
+}
+
+
 def _anim(anime, recolte=False):
     a = {"boucle": {"ligne": 0, "frames": 2, "fps": 2}} if anime else {"statique": {"ligne": 0, "frames": 1, "fps": 1}}
     if recolte:
@@ -692,6 +735,9 @@ def generer():
                 "ressource": dict({"bois": bois}, **({"feuilles": 2} if type_ == "feuillu" else {}), **({"ecorce_bouleau": 1} if esp.startswith("bouleau") else {})), "evenement": "arbre_abattu",
                 "epuisement": {"apres_usages": 1, "trace": "souche"},
             })
+            if id_ in _MARQUES:
+                objets[-1]["entaille"] = entaille(id_)
+                objets[-1].update(copy.deepcopy(ETAPES_RESINE))
 
     for (esp, nom, biomes, res, type_, (W, H), reg, fr, n) in FRUITIERS:
         for v in range(n):

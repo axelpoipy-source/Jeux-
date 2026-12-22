@@ -160,6 +160,62 @@
       "ressource": {
         "bois": 7
       },
+      "ressource_etapes": {
+        "resine": 2
+      },
+      "etapes": [
+        {
+          "icone": "ui/ressources/biface.png",
+          "texte": "Biface en main, entaille le tronc"
+        },
+        {
+          "icone": "ui/ressources/resine.png",
+          "texte": "Prends la résine, l'arbre reste debout"
+        },
+        {
+          "icone": "ui/temps.png",
+          "texte": "Attends que la résine perle encore",
+          "attente_s": 300
+        }
+      ],
+      "entaille": {
+        "libelle_action": "Entailler l'écorce",
+        "duree_usage": 2.0,
+        "ressource": {
+          "resine": 2
+        },
+        "recharge_s": 300,
+        "evenement": "resine_recoltee",
+        "requiert": {
+          "technologie": "emmanchement",
+          "etats": [
+            "eclairee",
+            "en_apprentissage",
+            "maitrisee"
+          ]
+        },
+        "marque": {
+          "feuille": "props/entaille_resine.png",
+          "cadre": [
+            6,
+            10
+          ],
+          "x": -1.5,
+          "y": 12,
+          "animations": {
+            "fraiche": {
+              "ligne": 0,
+              "frames": 1,
+              "fps": 1
+            },
+            "prete": {
+              "ligne": 1,
+              "frames": 1,
+              "fps": 1
+            }
+          }
+        }
+      },
       "evenement": "arbre_abattu",
       "epuisement": {
         "apres_usages": 1,

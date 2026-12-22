@@ -1386,6 +1386,15 @@ func changements() -> Dictionary:
 			ep_dits[c] = int(etats[c].get("restes", 0))
 	if not ep.is_empty():
 		res["epuises"] = ep
+	# arbres entaillés : la marque et la sève qui revient se voient chez tout le monde
+	var en_dits: Dictionary = _dit.get_or_add("entailles", {})
+	var en := {}
+	for c in etats:
+		if etats[c].has("entaille_a") and not etats[c].get("epuise", false) and en_dits.get(c, -1.0) != etats[c]["entaille_a"]:
+			en[c] = etats[c]
+			en_dits[c] = etats[c]["entaille_a"]
+	if not en.is_empty():
+		res["entailles"] = en
 	var rep := []
 	for c in ep_dits.keys():
 		if not etats.get(c, {}).get("epuise", false):
@@ -1420,10 +1429,12 @@ func appliquer_changements(d: Dictionary) -> void:
 		retires[c] = true
 	var ep: Dictionary = d.get("epuises", {})
 	var rep: Array = d.get("repousses", [])
+	var en: Dictionary = d.get("entailles", {})
 	etats.merge(ep, true)
+	etats.merge(en, true)
 	for c in rep:
 		etats.erase(c)
-	if d.has("retires") or not ep.is_empty() or not rep.is_empty():
+	if d.has("retires") or not ep.is_empty() or not rep.is_empty() or not en.is_empty():
 		for m in morceaux.values():
 			for o in m["noeuds"].duplicate():
 				if not (o is ObjetCarte) or not is_instance_valid(o) or o.cle == "":
@@ -1434,6 +1445,8 @@ func appliquer_changements(d: Dictionary) -> void:
 					if not o.epuise:
 						o._epuiser()          # il tombe, laisse sa souche : comme chez l'hôte
 					o.depuis_dict(ep[o.cle])
+				elif en.has(o.cle):
+					o.depuis_dict(en[o.cle])
 				elif o.epuise and o.cle in rep:
 					o.repousse_restante = 0.01
 	for i in range(ponts.size(), d.get("ponts", []).size()):

@@ -518,7 +518,7 @@ func _agir(o: Node) -> void:
 		_liberer()
 		return
 	var id := membre_id
-	geste(o.duree_usage(), func():
+	geste(o.duree_usage(false), func():
 		if is_instance_valid(o):
 			o.agir(id)
 		_charge += 1

@@ -305,3 +305,10 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 ## Petites phrases au lieu de signes (22/12)
 - Les refus (`Etat.refuser`), « Rapproche-toi » et « Ton sac est plein » s'écrivent sur la carte. Les autres messages d'`Etat.dire` (la météo change, une bête charge, un compagnon a faim…) ne s'affichent toujours nulle part.
 - Un savoir encore caché n'est pas nommé par le refus : seul l'indice de l'objet est dit (« Il faudrait un outil tranchant. »), pour ne pas dévoiler l'arbre.
+- « Rapproche-toi » et « Ton sac est plein » s'écrivent sur la carte (`hud.phrase_au_point`, `hud.phrase_au_dessus`). Les autres refus (outil manquant, « Rien à portée »…) passent encore par `Etat.dire`, qu'aucun écran n'affiche plus : le joueur ne voit que le bouton qui tremble.
+
+## Résine des pins (22/12)
+- La colle de résine de pin est attestée vers 50 000 ans (Fossellone, Sant'Agostino), bien après le goudron de bouleau (200 000 ans) ; le jeu ouvre les deux avec l'emmanchement (300 000 ans), pour ne pas bloquer un départ sans bouleau. La fiche de savoir donne les vraies dates.
+- La vraie colle mêle souvent la résine à du charbon ou à de la cire : la recette ne demande que la résine. La résine coule aussi vite en hiver qu'en été.
+- Un villageois au bois n'entaille pas et peut abattre un pin déjà entaillé.
+- Résine, icône et marques sont dessinées par code (`outils/assets_resine.py`), PixelLab étant à zéro le 22/12 : à refaire quand le crédit revient.

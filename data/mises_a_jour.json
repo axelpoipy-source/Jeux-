@@ -5,6 +5,8 @@
       "id": "2026-12-22u",
       "date": "22 décembre, nuit",
       "notes": [
+        {"icone": "ui/ressources/bois.png", "texte": "Chaque bûche posée se voit sur ta cabane, chaque brassée de feuilles couvre son toit."},
+        {"icone": "ui/ressources/resine.png", "texte": "Entaille un pin, biface en main : sa résine, cuite près du feu, donne de la colle."},
         {"icone": "ui/besoin_eau.png", "texte": "Plus d'eau ou plus de nourriture ? Ta vie baisse, et l'icône de ce qui manque bat au-dessus de ta tête."},
         {"icone": "ui/mises_a_jour/envol.png", "texte": "Les oiseaux marchent et volent toujours tête la première, plus jamais à reculons."},
         {"icone": "ui/ressources/poisson_cru.png", "texte": "Les poissons nagent droit devant eux ; un poisson échoué retourne aussitôt à l'eau."}

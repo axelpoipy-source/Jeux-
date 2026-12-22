@@ -121,6 +121,16 @@
       ]
     },
     {
+      "id": "resine",
+      "rubrique": "recolte",
+      "titre": "Résine",
+      "texte": "Pins, sapins, mélèzes et cèdres saignent quand on les entaille : biface en main, le premier geste donne de la résine, le suivant abat l'arbre. Laisse-le debout, la résine perle de nouveau sur l'entaille.",
+      "declencheurs": [
+        "signal:arbre_abattu",
+        "signal:resine_recoltee"
+      ]
+    },
+    {
       "id": "ramassage_continu",
       "rubrique": "recolte",
       "titre": "Ramasser sans relâche",
