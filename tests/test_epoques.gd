@@ -78,16 +78,23 @@ func _initialize() -> void:
 	verifier(T.points == 1, "la nuit qui tombe ne rapporte rien")
 	verifier(T.commencer("taille_silex") and T.etat("taille_silex") == "maitrisee" and T.points == 0, "le point dépensé, la taille du silex est maîtrisée tout de suite")
 	verifier(T.etat("cordes_fibres") == "eclairee" and T.etat("vannerie") == "cachee", "ses enfants deviennent des « ? », pas leurs petits-enfants")
+	# Axel, 21/12 au soir (« les savoirs sont trop faciles ») : chaque savoir maîtrisé de l'âge renchérit les suivants
+	var p1: int = T.prix("cordes_fibres")
+	T.etats["abri_branches"]["etat"] = "maitrisee"
+	T.etats["lit_feuilles"]["etat"] = "maitrisee"
+	verifier(T.prix("cordes_fibres") > p1, "plus on sait de choses de son âge, plus le savoir suivant coûte (%d puis %d)" % [p1, T.prix("cordes_fibres")])
+	T.etats["abri_branches"]["etat"] = "eclairee"
+	T.etats["lit_feuilles"]["etat"] = "eclairee"
 	T.points = 99
 	verifier(not T.peut_apprendre("vannerie")["ok"], "même riche en points, on suit le cours de l'arbre")
 	verifier(not T.peut_apprendre("bronze")["ok"], "pas de bronze à la préhistoire, quels que soient les points")
 	var avant: int = T.points
 	E.decouvrir_recette("cordelette_test_inexistante")
-	verifier(T.points == avant + int(D.points_savoir.get("par_recette", 1)), "une recette trouvée rapporte un point")
+	verifier(T.points == avant + int(D.points_savoir.get("par_recette", 1)), "une recette trouvée rapporte « par_recette » points (0 : son geste compte déjà)")
 	var sauve: Dictionary = T.vers_dict()
 	T.reinitialiser()
 	T.depuis_dict(sauve)
-	verifier(T.points == avant + 1 and T.etat("taille_silex") == "maitrisee", "les points et l'arbre se gardent dans la sauvegarde")
+	verifier(T.points == avant + int(D.points_savoir.get("par_recette", 1)) and T.etat("taille_silex") == "maitrisee", "les points et l'arbre se gardent dans la sauvegarde")
 	# ancienne sauvegarde : un savoir en cours d'apprentissage est rendu en points
 	sauve.erase("_points")
 	sauve["cordes_fibres"]["etat"] = "en_apprentissage"

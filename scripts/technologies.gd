@@ -84,8 +84,22 @@ func prix(id: String) -> int:
 		var liste: Array = conf().get("prix_par_epoque", [1])
 		if not liste.is_empty():
 			base = int(liste[mini(epoque(id), liste.size() - 1)])
+	# chaque savoir de plus du même âge demande plus de recul (21/12, Axel : « les savoirs sont trop
+	# faciles à avoir ») : +1 point tous les « croissance_par_savoirs » savoirs déjà maîtrisés de cet âge
+	var tous := int(conf().get("croissance_par_savoirs", 0))
+	if tous > 0:
+		base += maitrises_de_l_age(str(t.get("age", ""))) / tous
 	# l'écriture garde la mémoire des essais : les savoirs suivants coûtent moins (modificateurs.prix_savoir)
 	return maxi(1, roundi(base * modificateur("prix_savoir")))
+
+
+## Nombre de savoirs maîtrisés de cet âge.
+func maitrises_de_l_age(age: String) -> int:
+	var n := 0
+	for tt in Donnees.technologies:
+		if str(tt.get("age", "")) == age and etat(tt["id"]) == MAITRISEE:
+			n += 1
+	return n
 
 
 ## Ajoute des points (découverte) ; « raison » sert à l'affichage (recette, evenement, membre).
@@ -102,7 +116,7 @@ func gagner(n: int, raison := "") -> void:
 ## pratique tous les « pratique » gestes utiles (on apprend aussi en refaisant : la tribu ne reste
 ## jamais bloquée faute de nouveauté). Les évènements subis ne comptent pas.
 func noter_evenement(ev: String, premiere_fois: bool) -> void:
-	gagner(points_evenement(ev, premiere_fois), "evenement")
+	gagner(points_evenement(ev, premiere_fois), "evenement:" + ev)
 	var tous := int(conf().get("pratique", 0))
 	if tous <= 0 or not Etat.en_cours:
 		return

@@ -18,6 +18,7 @@ var camera: Camera2D
 var hud: CanvasLayer
 var vitesse_index := 0
 var _depuis_sauvegarde := 0.0
+var _taille_vue := Vector2i.ZERO    # taille d'écran à laquelle la zone de jeu est ajustée
 
 
 ## Zone de jeu ajustée à l'écran. L'interface est pensée pour au moins 960x540 pixels de jeu
@@ -30,6 +31,7 @@ var _depuis_sauvegarde := 0.0
 func adapter_ecran() -> void:
 	var racine := get_tree().root
 	var taille: Vector2i = racine.size
+	_taille_vue = taille
 	if taille.x <= 0 or taille.y <= 0:
 		return
 	var f: int = maxi(1, mini(taille.x / 960, taille.y / 540))
@@ -48,12 +50,20 @@ func adapter_ecran() -> void:
 		racine.content_scale_size = Vector2i(ceili(taille.x * k), ceili(taille.y * k))
 
 
+func _surveiller_ecran() -> void:
+	if get_tree().root.size != _taille_vue:
+		adapter_ecran()
+
+
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_PAUSABLE
 	# la caméra est cadrée APRÈS le déplacement des personnages de cette image (sinon elle suit
 	# la position de l'image précédente, et le personnage tremble d'un pixel à l'écran)
 	process_priority = 100
-	get_tree().root.size_changed.connect(adapter_ecran)
+	# taille surveillée à chaque image, même en pause : le signal size_changed ne part pas quand
+	# l'écran s'agrandit sans que la zone de jeu change (téléphone qui passe en plein écran), et
+	# l'image restait petite, entourée de noir
+	get_tree().process_frame.connect(_surveiller_ecran)
 	adapter_ecran()
 	hud = ScHud.instantiate()
 	add_child(hud)

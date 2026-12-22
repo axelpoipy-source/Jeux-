@@ -110,6 +110,7 @@ func _initialize() -> void:
 	T.technologie_eclairee.connect(func(id): _noter_savoir(id, "eclairee"))
 	T.technologie_commencee.connect(func(id): _noter_savoir(id, "commencee"))
 	T.technologie_maitrisee.connect(func(id): _noter_savoir(id, "maitrisee"))
+	T.points_gagnes.connect(_sur_points)
 	E.recette_decouverte.connect(_sur_recette)
 	E.membre_mort.connect(_sur_mort_membre)
 	E.membre_arrive.connect(_sur_arrivee)
@@ -157,12 +158,21 @@ func _remettre_mesures() -> void:
 		"morts": [], "arrivees": [], "naissances": 0, "activites": {}, "manques": {},
 		"recolte": {}, "consomme": {}, "stock_max": {}, "besoins_min": {}, "alertes": {},
 		"releves": [], "bilans": [], "blocages": {}, "evenements": {}, "fin": {},
-		"feu_tribu_t": -1.0, "tribu_t": -1.0, "batiments": {}, "attaques": 0, "blessures": 0,
+		"points": {}, "points_t": [], "feu_tribu_t": -1.0, "tribu_t": -1.0, "batiments": {}, "attaques": 0, "blessures": 0,
 	}
 	_inv_avant = E.tout_le_stock().duplicate()
 
 
 var _inv_avant := {}
+
+
+## D'où viennent les points de savoir (par raison) et quand (pour régler le rythme de l'arbre).
+func _sur_points(n: int, raison: String) -> void:
+	if M.is_empty():
+		return
+	var r := raison.split(":")[0] if raison != "" else "?"
+	M["points"][r] = int(M["points"].get(r, 0)) + n
+	M["points_t"].append([_t(), n, raison])
 
 
 func _noter_savoir(id: String, etat: String) -> void:
@@ -762,6 +772,29 @@ var _pause_obj := {}
 
 
 func _savoirs_eclaires() -> bool:
+	# comme un joueur qui suit la Main des Anciens : le prochain savoir du guide d'abord, et on garde
+	# ses points pour lui s'il n'est pas encore à portée (sinon l'arbre se remplit de côtés et le
+	# chemin vers le bronze ne se mesure pas)
+	for etape in D.tutoriel.get("guide", {}).get("etapes", []):
+		var c: Dictionary = etape.get("condition", {})
+		var sid := str(c.get("savoir", ""))
+		if sid == "":
+			# une étape à faire dans le monde : le guide attend qu'elle soit faite avant la suivante
+			if c.has("evenement") and not E.evenements_vus.has(str(c["evenement"])):
+				break
+			if c.has("membres") and E.membres.size() < int(c["membres"]):
+				break
+			continue
+		if T.etat(sid) == "maitrisee":
+			continue
+		if T.etat(sid) == "eclairee" and T.decouverte_faite(sid):
+			if T.peut_apprendre(sid)["ok"]:
+				T.commencer(sid)
+				_noter_savoir(sid, "en_apprentissage")
+				_activite = "apprendre"
+				return true
+			return false
+		break
 	for tt in _savoirs_tries():
 		var id: String = tt["id"]
 		if T.etat(id) != "eclairee":
