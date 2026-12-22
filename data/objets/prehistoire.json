@@ -2148,10 +2148,10 @@
       "plan": "jeu",
       "categorie": "campement_abandonne",
       "sprite": {
-        "feuille": "sprites/campement_abandonne_1.png",
+        "feuille": "sprites/campement_abandonne_1_pl.png",
         "cadre": [
-          64,
-          40
+          56,
+          48
         ],
         "animations": {
           "statique": {
@@ -2187,10 +2187,10 @@
       "plan": "jeu",
       "categorie": "campement_abandonne",
       "sprite": {
-        "feuille": "sprites/campement_abandonne_2.png",
+        "feuille": "sprites/campement_abandonne_2_pl.png",
         "cadre": [
-          64,
-          40
+          58,
+          60
         ],
         "animations": {
           "statique": {
@@ -2226,10 +2226,10 @@
       "plan": "jeu",
       "categorie": "campement_abandonne",
       "sprite": {
-        "feuille": "sprites/campement_abandonne_3.png",
+        "feuille": "sprites/campement_abandonne_3_pl.png",
         "cadre": [
-          64,
-          40
+          60,
+          60
         ],
         "animations": {
           "statique": {

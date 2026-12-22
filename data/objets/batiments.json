@@ -6,10 +6,10 @@
       "plan": "jeu",
       "categorie": "habitat",
       "sprite": {
-        "feuille": "sprites/abri_branches.png",
+        "feuille": "sprites/abri_branches_pl.png",
         "cadre": [
-          56,
-          40
+          60,
+          54
         ],
         "animations": {
           "statique": {
@@ -32,10 +32,10 @@
       "batiment": {
         "largeur_px": 48,
         "interieur": {
-          "feuille": "sprites/abri_branches_interieur.png",
+          "feuille": "sprites/abri_branches_interieur_pl.png",
           "cadre": [
-            56,
-            40
+            60,
+            54
           ],
           "animations": {
             "statique": {
@@ -68,10 +68,10 @@
       "plan": "jeu",
       "categorie": "habitat",
       "sprite": {
-        "feuille": "sprites/tente_peaux.png",
+        "feuille": "sprites/tente_peaux_pl.png",
         "cadre": [
-          64,
-          48
+          52,
+          60
         ],
         "animations": {
           "statique": {
@@ -94,10 +94,10 @@
       "batiment": {
         "largeur_px": 56,
         "interieur": {
-          "feuille": "sprites/tente_peaux_interieur.png",
+          "feuille": "sprites/tente_peaux_interieur_pl.png",
           "cadre": [
-            64,
-            48
+            52,
+            60
           ],
           "animations": {
             "statique": {
@@ -133,10 +133,10 @@
       "plan": "jeu",
       "categorie": "habitat",
       "sprite": {
-        "feuille": "sprites/maison_torchis.png",
+        "feuille": "sprites/maison_torchis_pl.png",
         "cadre": [
-          96,
-          64
+          72,
+          70
         ],
         "animations": {
           "statique": {
@@ -159,10 +159,10 @@
       "batiment": {
         "largeur_px": 88,
         "interieur": {
-          "feuille": "sprites/maison_torchis_interieur.png",
+          "feuille": "sprites/maison_torchis_interieur_pl.png",
           "cadre": [
-            96,
-            64
+            72,
+            70
           ],
           "animations": {
             "statique": {
