@@ -1,0 +1,74 @@
+{
+  "group_id": "b3e89c71-1622-4d93-8701-e6122de3bc18",
+  "states": [
+    {
+      "character": {
+        "id": "48b37bc7-6826-4b01-9b7b-528e6d3eccad",
+        "name": "Idle",
+        "prompt": "ancient antiquity merchant man, blue tunic with golden trim, draped cloak, sandals, realistic proportions, highly detailed, natural muted colors, no orange",
+        "size": {
+          "width": 64,
+          "height": 64
+        },
+        "template_id": "mannequin",
+        "directions": 8,
+        "view": "low top-down",
+        "created_at": "2026-12-22T16:28:51.769608+00:00"
+      },
+      "folder": "Idle",
+      "frames": {
+        "rotations": {
+          "south": "Idle/rotations/south.png",
+          "south-east": "Idle/rotations/south-east.png",
+          "east": "Idle/rotations/east.png",
+          "north-east": "Idle/rotations/north-east.png",
+          "north": "Idle/rotations/north.png",
+          "north-west": "Idle/rotations/north-west.png",
+          "west": "Idle/rotations/west.png",
+          "south-west": "Idle/rotations/south-west.png"
+        },
+        "animations": {
+          "marche": {
+            "east": [
+              "Idle/animations/marche/east/frame_000.png",
+              "Idle/animations/marche/east/frame_001.png",
+              "Idle/animations/marche/east/frame_002.png",
+              "Idle/animations/marche/east/frame_003.png",
+              "Idle/animations/marche/east/frame_004.png",
+              "Idle/animations/marche/east/frame_005.png",
+              "Idle/animations/marche/east/frame_006.png",
+              "Idle/animations/marche/east/frame_007.png"
+            ]
+          },
+          "action": {
+            "east": [
+              "Idle/animations/action/east/frame_000.png",
+              "Idle/animations/action/east/frame_001.png",
+              "Idle/animations/action/east/frame_002.png",
+              "Idle/animations/action/east/frame_003.png",
+              "Idle/animations/action/east/frame_004.png",
+              "Idle/animations/action/east/frame_005.png",
+              "Idle/animations/action/east/frame_006.png",
+              "Idle/animations/action/east/frame_007.png",
+              "Idle/animations/action/east/frame_008.png"
+            ]
+          },
+          "idle": {
+            "east": [
+              "Idle/animations/idle/east/frame_000.png",
+              "Idle/animations/idle/east/frame_001.png",
+              "Idle/animations/idle/east/frame_002.png",
+              "Idle/animations/idle/east/frame_003.png",
+              "Idle/animations/idle/east/frame_004.png",
+              "Idle/animations/idle/east/frame_005.png",
+              "Idle/animations/idle/east/frame_006.png",
+              "Idle/animations/idle/east/frame_007.png"
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "export_version": "3.1",
+  "export_date": "2026-12-22T16:33:20.327755"
+}

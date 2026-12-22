@@ -21,6 +21,21 @@
 {"date": "2026-12-18 18:37", "quoi": "vêtements : héros 2 tenues + capes héros et tribu (create-character-state) + gestes (héros 3 x 27 vues, cape tribu 3 x 15) ; ~145 estimés, solde partagé avec d autres fils au même moment", "cout": 145.0, "solde": 169.0}
 {"date": "2026-12-18 21:10", "quoi": "camp (22 éléments pro, 3 lots) + icônes de ressources (145, 3 lots de 64 à 20 px)", "cout": 75.0, "solde": 94.0}
 {"date": "2026-12-18 21:05", "quoi": "faune : marche et fuite de face et de dos pour 14 bêtes (ours, lion, mammouth refusés faute de crédit)", "cout": 90.0, "solde": 4.0}
+{"date": "2026-12-22 16:10", "quoi": "cinématique, ensemble : bouche monde mains toundra cite champs usines ville envol colonie camp_soir village cite_jour (solde partagé avec un autre fil)", "cout": 362.0, "solde": 1891.0}
+{"date": "2026-12-22 16:11", "quoi": "cinématique, ensemble : cite_jour (solde partagé avec un autre fil)", "cout": 168.0, "solde": 1708.0}
+{"date": "2026-12-22 16:17", "quoi": "cinématique, moitie : bouche monde mains toundra cite champs usines ville colonie camp_soir village (solde partagé avec un autre fil)", "cout": 600.0, "solde": 1276.0}
+{"date": "2026-12-22 16:20", "quoi": "cinématique, moitie : vision clairiere_aube camp_nuit cite_jour (solde partagé avec un autre fil)", "cout": 216.0, "solde": 1060.0}
+{"date": "2026-12-22 16:23", "quoi": "cinématique, moitie : monde camp_nuit clairiere_aube envol (solde partagé avec un autre fil)", "cout": 141.0, "solde": 919.0}
+{"date": "2026-12-22 16:25", "quoi": "cinématique, moitie : vision (solde partagé avec un autre fil)", "cout": 34.0, "solde": 885.0}
+{"date": "2026-12-22 16:28", "quoi": "cinématique, moitie : vision (solde partagé avec un autre fil)", "cout": 25.0, "solde": 809.0}
+{"date": "2026-12-22 16:30", "quoi": "figurants de la cinématique : creer (solde partagé)", "cout": 22.0, "solde": 780.0}
+{"date": "2026-12-22 16:30", "quoi": "figurants de la cinématique : recuperer (solde partagé)", "cout": 0.0, "solde": 780.0}
+{"date": "2026-12-22 16:32", "quoi": "figurants de la cinématique : animer (solde partagé)", "cout": 31.0, "solde": 749.0}
+{"date": "2026-12-22 16:33", "quoi": "figurants de la cinématique : recuperer (solde partagé)", "cout": 28.0, "solde": 721.0}
+{"date": "2026-12-22 16:58", "quoi": "cinématique, ensemble : armee batterie apres (solde partagé avec un autre fil)", "cout": 50.0, "solde": 467.0}
+{"date": "2026-12-22 16:59", "quoi": "cinématique, ensemble : armee (solde partagé avec un autre fil)", "cout": 85.0, "solde": 367.0}
+{"date": "2026-12-22 17:02", "quoi": "cinématique, moitie : armee batterie apres (solde partagé avec un autre fil)", "cout": 150.0, "solde": 217.0}
+{"date": "2026-12-22 17:03", "quoi": "cinématique, moitie : batterie apres (solde partagé avec un autre fil)", "cout": 57.0, "solde": 160.0}
 {"date": "2026-12-22 17:20", "quoi": "lot 5 : foyers, ressources au sol, carcasses, potager, tas de feuilles (2 passes) + 2 essais de flammes en effet (vfx lite 1, pro 6 ; écartés)", "cout": 57.0, "solde": 2542.0}
 {"date":"2026-12-22","lot":"lot6_roches","generations":"~190 (41 bases + essai d etat 12)","solde":2353}
 {"date":"2026-12-22","lot":"lot7_camp_grotte","generations":"~60 (5 lots pro) + 7 (edit-image-pixen)","solde_partage":1608}
