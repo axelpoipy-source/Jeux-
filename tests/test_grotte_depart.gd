@@ -3,7 +3,8 @@ extends SceneTree
 ## avec les premières ressources à portée de main, quelle que soit la graine.
 ## Usage : godot --headless --path . -s tests/test_grotte_depart.gd
 
-const GRAINES := [1, 7, 42, 1234, 777777, 20261222, 5550123, 86420, 31415926, 99, 2718, 404]
+const GRAINES := [1, 7, 42, 1234, 777777, 20261222, 5550123, 86420, 31415926, 99, 2718, 404,
+	1465208249, 1295362199, 923096409, 2100436293]      # premier départ possible sur un bout de terre trop petit
 var echecs := 0
 
 
