@@ -648,7 +648,9 @@ func _placer_betes(id: String, p: Vector2, rng: RandomNumberGenerator, deja: Arr
 
 # ------------------------------------------------------------------ poissons
 ## Poissons dans l'eau du morceau, espèces selon le milieu (rivière, lac, marais, mer : listes de
-## data/monde/generation.json « poissons », partagées avec la vue de côté).
+## data/monde/generation.json « poissons », partagées avec la vue de côté). L'eau se lit aux sommets de
+## la grille : le poisson naît sur un sommet d'eau entouré d'eau, jamais au milieu d'une case de rive
+## (Axel, 22/12 : « il y a un poisson sur ma terre ferme »).
 func _peupler_eaux(cx: int, cy: int, i0: int, j0: int, cote: int, eau: PackedByteArray, biomes: Array,
 		rng: RandomNumberGenerator, res: Array) -> void:
 	var conf_p: Dictionary = conf.get("poissons", {})
@@ -661,14 +663,16 @@ func _peupler_eaux(cx: int, cy: int, i0: int, j0: int, cote: int, eau: PackedByt
 			var k := (1 + dj) * cote + (1 + di)
 			if eau[k] == 0 or rng.randi() % par != 0:
 				continue
+			if eau[k - 1] == 0 or eau[k + 1] == 0 or eau[k - cote] == 0 or eau[k + cote] == 0:
+				continue
 			var milieu: String = milieux.get(str(eau[k]), "")
 			if eau[k] == 1 and biomes[k] == conf_p.get("marais_si_biome", "marais"):
 				milieu = "marais"
 			var liste: Array = especes.get(milieu, {}).get("especes", [])
 			if liste.is_empty():
 				continue
-			res.append({"id": _tirer(rng, liste), "pos": Vector2((i0 + 1 + di) * case_u + case_u * 0.5,
-				(j0 + 1 + dj) * case_u + case_u * 0.5), "cle": "%d:%d:p%d" % [cx, cy, k]})
+			res.append({"id": _tirer(rng, liste), "pos": Vector2(i0 + 1 + di, j0 + 1 + dj) * case_u,
+				"cle": "%d:%d:p%d" % [cx, cy, k]})
 
 
 # ------------------------------------------------------------------ rencontres rares

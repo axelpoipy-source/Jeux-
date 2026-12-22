@@ -2504,8 +2504,8 @@
       "sprite": {
         "feuille": "sprites/corbeau_pl.png",
         "cadre": [
-          28,
-          26
+          14,
+          14
         ],
         "animations": {
           "idle": {
@@ -2551,8 +2551,8 @@
       "sprite": {
         "feuille": "sprites/perdrix_pl.png",
         "cadre": [
-          20,
-          20
+          10,
+          10
         ],
         "animations": {
           "idle": {
@@ -2598,8 +2598,8 @@
       "sprite": {
         "feuille": "sprites/pigeon_ramier_pl.png",
         "cadre": [
-          24,
-          20
+          12,
+          10
         ],
         "animations": {
           "idle": {
@@ -2645,8 +2645,8 @@
       "sprite": {
         "feuille": "sprites/outarde_pl.png",
         "cadre": [
-          36,
-          32
+          20,
+          18
         ],
         "animations": {
           "idle": {
@@ -2692,8 +2692,8 @@
       "sprite": {
         "feuille": "sprites/ganga_pl.png",
         "cadre": [
-          20,
-          20
+          10,
+          10
         ],
         "animations": {
           "idle": {
@@ -2739,8 +2739,8 @@
       "sprite": {
         "feuille": "sprites/heron_pl.png",
         "cadre": [
-          38,
-          34
+          22,
+          20
         ],
         "animations": {
           "idle": {
@@ -2786,8 +2786,8 @@
       "sprite": {
         "feuille": "sprites/choucas_pl.png",
         "cadre": [
-          20,
-          20
+          12,
+          12
         ],
         "animations": {
           "idle": {
@@ -3805,8 +3805,8 @@
       "sprite": {
         "feuille": "sprites/goeland_pl.png",
         "cadre": [
-          28,
-          24
+          14,
+          12
         ],
         "animations": {
           "idle": {
