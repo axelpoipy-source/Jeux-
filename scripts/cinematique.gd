@@ -14,6 +14,8 @@ const BOUFFEES := preload("res://assets/cinematique/bouffees.png")
 const DESSINEES := ["lueur", "fumee", "grains", "herbes", "rayons", "eclats", "drapeau", "foule", "boulets"]
 const LUMIERE := 1 << 8         # calque de lumière réservé à la cinématique
 
+signal fini                     # le joueur a touché « Démarrer »
+
 var hud: CanvasLayer            # pour son thème
 var personne: Dictionary = {}
 var voulu := 0.0                # part du monde construite (1 : prêt)
@@ -34,8 +36,10 @@ var _tableau: Control
 var _voile: ColorRect           # noir ou éclair, entre deux scènes
 var _sous_titre: Label
 var _titre: TextureRect         # le logo, au pixel fin
+var _decoupes: Dictionary = {}  # phrase -> ses morceaux d'une ligne
 var _credit: Label
 var _passer: Button
+var _demarrer: Button           # à la dernière scène, quand le monde est prêt : lance la partie
 var _saut := 0.0                # noir qui se lève après « Passer »
 var _voix: AudioStreamPlayer
 var _ligne := -1                # la phrase en cours
@@ -80,16 +84,13 @@ func _ready() -> void:
 	_titre.size = _titre.texture.get_size()
 	_titre.tooltip_text = str(_reg["titre"])
 	add_child(_titre)
-	_credit = _texte(9, "blanc_chaud")
+	_credit = _texte(12, "blanc_chaud")
 	_credit.add_theme_color_override("font_outline_color", Donnees.couleur("nuit_1"))
 	_credit.add_theme_constant_override("outline_size", 4)
 	_credit.text = str(_reg["credit"][_genre])
-	_sous_titre = _texte(15, "ciel_4")       # lisible sur un téléphone ; une deuxième ligne déborde sur l'image, cernée de noir
-	_sous_titre.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
+	_sous_titre = _texte(15, "ciel_4")       # lisible sur un téléphone ; toujours sur une ligne, sous l'image (_pages)
 	_sous_titre.add_theme_color_override("font_outline_color", Donnees.couleur("nuit_1"))
 	_sous_titre.add_theme_constant_override("outline_size", 5)
-	_sous_titre.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_sous_titre.add_theme_constant_override("line_spacing", -4)
 	_passer = Button.new()
 	_passer.name = "Passer"
 	_passer.icon = Donnees.texture("ui/icone_vitesse.png")
@@ -101,6 +102,17 @@ func _ready() -> void:
 	_passer.pressed.connect(passer)
 	add_child(_passer)
 	_passer.reset_size()
+	_demarrer = Button.new()
+	_demarrer.name = "Demarrer"
+	_demarrer.text = str(_reg["demarrer"])
+	_demarrer.icon = Donnees.texture("ui/icone_confirmer.png")
+	_demarrer.add_theme_font_size_override("font_size", 13)
+	_demarrer.focus_mode = Control.FOCUS_NONE
+	_demarrer.custom_minimum_size = Vector2(96, 26)
+	_demarrer.visible = false
+	_demarrer.pressed.connect(demarrer)
+	add_child(_demarrer)
+	_demarrer.reset_size()
 	_voix = AudioStreamPlayer.new()
 	_voix.bus = "Voix"
 	_voix.volume_db = float(_reg["volume_db"])
@@ -537,12 +549,14 @@ func placer(e: Vector2) -> void:
 	_cadre.size = _tableau.size
 	var bas := _tableau.position.y + HAUTEUR
 	_titre.position = Vector2((e.x - _titre.size.x) / 2, _tableau.position.y + 2).round()
-	_credit.size = Vector2(l, 14)
-	_credit.position = Vector2(_tableau.position.x, bas - 17)
+	_credit.size = Vector2(l, 18)
+	_credit.position = Vector2(_tableau.position.x, bas - 21)
 	_passer.position = Vector2(_tableau.position.x + l - _passer.size.x - 6, bas + 2).round()
-	var marge := _passer.size.x + 12.0
-	_sous_titre.size = Vector2(l - 2 * marge, 48)
-	_sous_titre.position = Vector2(_tableau.position.x + marge, bas + BANDE_BAS - 50)
+	_demarrer.position = Vector2(_tableau.position.x + l - _demarrer.size.x - 6, bas + 1).round()
+	var marge := maxf(_passer.size.x, _demarrer.size.x) + 12.0
+	_sous_titre.size = Vector2(l - 2 * marge, BANDE_BAS)
+	_sous_titre.position = Vector2(_tableau.position.x + marge, bas - 2)
+	_decoupes.clear()
 	_montrer()
 
 
@@ -551,43 +565,51 @@ func monde_pret() -> void:
 	voulu = 1.0
 
 
-## Le bouton « Passer » mène à la dernière scène, celle du titre, où le monde finit de se construire ; là, il lance la
-## partie si le monde est prêt.
+## Le bouton « Passer » mène à la dernière scène, celle du titre, où le monde finit de se construire.
 func passer() -> void:
 	var fin: float = scenes[-1]["debut"]
-	if temps < fin:
-		_voix.stop()
-		temps = fin
-		_ligne = _ligne_a(fin)
-		while _prochain_son < _sons.size() and _sons[_prochain_son]["a"] < fin:
-			_prochain_son += 1
-		_saut = 1.0
-		_montrer()
-	elif voulu >= 1.0:
-		part = 1.0
-		_taire()
+	if temps >= fin:
+		return
+	_voix.stop()
+	temps = fin
+	_ligne = _ligne_a(fin)
+	while _prochain_son < _sons.size() and _sons[_prochain_son]["a"] < fin:
+		_prochain_son += 1
+	_saut = 1.0
+	_montrer()
+
+
+## Le bouton « Démarrer » (demande d'Axel du 22/12) : la dernière scène attend le joueur, c'est lui qui lance la partie.
+func demarrer() -> void:
+	if part >= 1.0 or voulu < 1.0 or temps < scenes[-1]["debut"]:
+		return
+	part = 1.0
+	_demarrer.visible = false
+	set_process_unhandled_key_input(false)
+	Sons.interface("ouvrir")
+	_taire()
+	fini.emit()
 
 
 func _unhandled_key_input(event: InputEvent) -> void:
 	if event.is_pressed() and not event.is_echo() and (event.is_action("ui_accept") or event.is_action("ui_cancel")):
 		get_viewport().set_input_as_handled()
-		passer()
+		if temps < scenes[-1]["debut"]:
+			passer()
+		else:
+			demarrer()
 
 
 func _process(delta: float) -> void:
 	if part >= 1.0:
 		return
-	# une image longue (le monde se construit) ne fait pas sauter le récit
-	temps = minf(temps + minf(delta, 0.1), duree)
+	# une image longue (le monde se construit) ne fait pas sauter le récit ; après la fin, la dernière scène vit toujours
+	temps += minf(delta, 0.1)
 	_saut = maxf(0.0, _saut - minf(delta, 0.1) / 0.7)
-	part = temps / duree
-	if voulu < 1.0:
-		part = minf(part, 0.99)      # le monde n'est pas prêt : la dernière image attend
+	part = minf(temps / duree, 0.99)
 	_dire()
 	_bruiter()
 	_montrer()
-	if part >= 1.0:
-		_taire()
 
 
 func _dire() -> void:
@@ -704,7 +726,8 @@ func _montrer() -> void:
 			_voile.color = Color(0, 0, 0, clampf(1.0 - reste / 0.6, 0.0, 1.0))
 	if _saut > 0.0:       # on vient de passer : la dernière scène sort du noir
 		_voile.color = Color(0, 0, 0, _saut)
-	_passer.visible = i + 1 < scenes.size() or voulu >= 1.0
+	_passer.visible = i + 1 < scenes.size()
+	_demarrer.visible = not _passer.visible and voulu >= 1.0
 	var titre: Dictionary = s["decl"].get("titre", {})
 	_titre.visible = not titre.is_empty()
 	_credit.visible = _titre.visible
@@ -714,7 +737,47 @@ func _montrer() -> void:
 	var l := _ligne_a(temps)
 	_sous_titre.visible = l >= 0 and temps < lignes[l]["fin"] + 0.35
 	if _sous_titre.visible:
-		_sous_titre.text = lignes[l]["texte"].replace("...", "…")
+		_sous_titre.text = _morceau(l)
+
+
+## Ce qui se lit de la phrase l à l'instant temps : une phrase longue passe en plusieurs fois, au rythme de la voix.
+func _morceau(l: int) -> String:
+	if not _decoupes.has(l):
+		_decoupes[l] = _pages(lignes[l]["texte"].replace("...", "…"))
+	var pages: Array = _decoupes[l]
+	var total := 0.0
+	for p in pages:
+		total += p.length()
+	var lu: float = (temps - lignes[l]["debut"]) / maxf(0.1, lignes[l]["fin"] - lignes[l]["debut"]) * total
+	for p in pages:
+		lu -= p.length()
+		if lu < 0.0:
+			return p
+	return pages[-1]
+
+
+## Coupe un texte trop long pour une ligne, vers le milieu et de préférence après une ponctuation.
+func _pages(texte: String) -> Array:
+	var police := _sous_titre.get_theme_font("font")
+	var taille := _sous_titre.get_theme_font_size("font_size")
+	var large := func(t: String) -> float: return police.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, taille).x
+	var tout: float = large.call(texte)
+	if tout <= _sous_titre.size.x - 8.0 or not texte.contains(" "):
+		return [texte]
+	var coupe := -1
+	var mieux := INF
+	for i in texte.length():
+		if texte[i] != " " or (i + 1 < texte.length() and texte[i + 1] in "!?:;"):
+			continue
+		var ecart: float = absf(2.0 * large.call(texte.left(i)) - tout)
+		if not texte[i - 1] in ",.…!?":
+			ecart += tout * 0.4
+		if ecart < mieux:
+			mieux = ecart
+			coupe = i
+	if coupe < 0:
+		return [texte]
+	return _pages(texte.left(coupe)) + _pages(texte.substr(coupe + 1))
 
 
 ## La caméra : « zoom » [au début, à la fin] autour du « point » visé, puis les « secousses ».

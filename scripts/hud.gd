@@ -3580,7 +3580,5 @@ func _remplir_defaite(boite: Control, cause) -> void:
 			maitrisees += 1
 	_ligne(boite, "Le dernier membre de la tribu est mort de manque de %s." % cause, "ciel_3", 220)
 	_ligne(boite, "Survie : %d min %02d s · Savoirs maîtrisés : %d" % [int(Etat.temps_jeu) / 60, int(Etat.temps_jeu) % 60, maitrisees], "ciel_4", 220)
-	# renoncer à l'écran de création ramène ici
-	var retour := func(): afficher_defaite(str(cause))
-	_bouton(boite, "Nouvelle tentative", func(): fermer_panneau(); partie.nouvelle_tentative(false, retour))
-	_bouton(boite, "Rejouer le même monde", func(): fermer_panneau(); partie.nouvelle_tentative(true, retour))
+	_bouton(boite, "Nouvelle tentative", func(): fermer_panneau(); partie.nouvelle_tentative(false))
+	_bouton(boite, "Rejouer le même monde", func(): fermer_panneau(); partie.nouvelle_tentative(true))

@@ -84,6 +84,9 @@ func _construire(graine: int) -> void:
 	_cam = Vector2(NAN, NAN)
 
 
+var _grotte_depart: Node = null       # la grotte d'où l'on sort au début de cette partie
+
+
 ## Point de départ : la terre ferme d'un biome accueillant, près de l'eau douce, cherchée en
 ## anneaux autour de l'origine (reproductible : ne dépend que de la graine).
 func point_de_depart() -> Vector2:
@@ -118,58 +121,74 @@ func _premiere_partie() -> void:
 		super._premiere_partie()
 
 
-func nouvelle_tentative(meme_graine: bool, retour := Callable()) -> void:
+func nouvelle_tentative(meme_graine: bool) -> void:
 	if accueil:
-		ouvrir_creation(Etat.graine if meme_graine else Etat.graine_neuve(), true, retour)
+		ouvrir_creation(Etat.graine if meme_graine else Etat.graine_neuve())
 	else:
 		await super.nouvelle_tentative(meme_graine)
 
 
-## Nouvelle partie du joueur : il compose son personnage, un petit chargement le montre qui marche
-## pendant que le monde se construit, puis la partie commence. annulable : la partie d'avant reste
-## intacte derrière et la croix y ramène ; retour : ce qui se rouvre alors.
-func ouvrir_creation(g: int, annulable := false, retour := Callable()) -> void:
+## Nouvelle partie du joueur (ordre voulu par Axel, 22/12) : la cinématique tout de suite, pendant que
+## le monde se construit, puis « Démarrer », le personnage à composer, et il sort de sa grotte.
+## Une colonie encore en vie est gardée : la croix de l'écran de création y ramène.
+func ouvrir_creation(g: int) -> void:
 	if creation:
 		return
+	var avant := {}
+	if not Etat.invite and Etat.vivant and monde != null and humain != null:
+		sauvegarder()
+		avant = JSON.parse_string(JSON.stringify(_instantane()))
+	Engine.time_scale = 1.0
+	vitesse_index = 0
 	creation = ScriptCreation.new()
 	creation.hud = hud
-	creation.annulable = annulable
-	creation.annule.connect(func():
-		_fermer_creation()
-		if retour.is_valid():
-			retour.call())
-	creation.choisi.connect(func(personne): _commencer(g, personne))
+	creation.annulable = not avant.is_empty()
+	creation.annule.connect(func(): _renoncer(avant), CONNECT_ONE_SHOT)
 	_montrer_jeu(false)
 	add_child(creation)
+	var ecran := creation
+	await ecran.avancer(0.05)
+	var p: Vector2 = await _construire_monde(g, {}, ecran)
+	ecran.choisi.connect(func(personne): _commencer(p, personne), CONNECT_ONE_SHOT)
+	ecran.monde_pret()
 
 
-## Le jeu se fige et son interface se tait tant que l'écran de création est devant.
+## Le jeu se fige et son interface se tait tant que la cinématique ou l'écran de création est devant.
 func _montrer_jeu(oui: bool) -> void:
 	get_tree().paused = not oui
 	hud.visible = oui
 	hud.process_mode = Node.PROCESS_MODE_ALWAYS if oui else Node.PROCESS_MODE_DISABLED
 
 
-func _fermer_creation() -> void:
-	creation.queue_free()
-	creation = null
-	_montrer_jeu(true)
-
-
-func _commencer(g: int, personne: Dictionary) -> void:
-	Engine.time_scale = 1.0
-	vitesse_index = 0
-	await creation.avancer(0.05)
-	await _construire_et_lancer(g, personne, creation)
-	await creation.finir()
+## La croix : la partie d'avant est rebâtie derrière l'écran, puis reprend où elle en était.
+func _renoncer(avant: Dictionary) -> void:
+	await charger(avant)
 	_montrer_jeu(true)
 	creation.effacer()
 	creation = null
+
+
+func _commencer(p: Vector2, personne: Dictionary) -> void:
+	Apparence.donner(Etat.membres[0], personne)
+	_lancer(p)
+	_montrer_jeu(true)
+	creation.effacer()
+	creation = null
+	hud.visible = false      # rien devant la grotte pendant qu'il en sort ; le guide parle ensuite
+	await _sortir_au_jour()
+	hud.visible = true
+	hud.demarrer_guide()
 	sauvegarder()      # un rechargement de la page ne fait pas recomposer son personnage
 
 
+func _construire_et_lancer(g: int, personne: Dictionary = {}) -> void:
+	_lancer(await _construire_monde(g, personne))
+	hud.demarrer_guide()
+
+
+## Le monde neuf, encore sans personne dessus ; renvoie la place où le fondateur commencera.
 ## ecran : l'écran de chargement à tenir au courant (rien : tout est construit d'un coup).
-func _construire_et_lancer(g: int, personne: Dictionary = {}, ecran: Node = null) -> void:
+func _construire_monde(g: int, personne: Dictionary = {}, ecran: Node = null) -> Vector2:
 	Etat.nouvelle_partie(g, personne)
 	Technologies.reinitialiser()
 	await _construire(g)
@@ -183,21 +202,113 @@ func _construire_et_lancer(g: int, personne: Dictionary = {}, ecran: Node = null
 		await ecran.avancer(0.9)
 	monde.suivre(depart, true)
 	# pas de départ dans un arbre ou un rocher
-	var p := depart
+	var p := _poser_grotte_du_depart(depart)
 	for k in 40:
 		if monde.libre(p, 16.0):
 			break
 		p = depart + Vector2(cos(k * 2.4), sin(k * 2.4)) * (4.0 + k * 1.5)
+	_poser_premiere_rencontre(p)
+	_poser_autour_du_depart(p)
+	return p
+
+
+## Le fondateur entre en scène en p.
+func _lancer(p: Vector2) -> void:
 	for m in Etat.membres:
 		_creer_humain(m["id"], p)
 	selectionner(humains.values()[0])
-	_poser_premiere_rencontre(p)
-	_poser_autour_du_depart(p)
 	signaler_tribu()
 	_cadrer()
 	hud.initialiser()
-	Etat.dire("Graine %d. Un humain seul, à l'aube." % g)
-	hud.demarrer_guide()
+	Etat.dire("Graine %d. Un humain seul, à l'aube." % Etat.graine)
+
+
+## La grotte d'où sort le personnage au début d'une partie (data/carte/generation.json, « depart » « grotte ») ;
+## renvoie la place devant son entrée, ou le départ lui-même si la graine n'en trouve pas.
+func _poser_grotte_du_depart(depart: Vector2) -> Vector2:
+	_grotte_depart = null
+	var g: Dictionary = Donnees.carte.get("depart", {}).get("grotte", {})
+	if g.is_empty() or not Donnees.objets.has(str(g.get("objet", ""))):
+		return depart
+	var sortie := Vector2(0, float(g["sortie_px"]))
+	var mieux := Vector2(NAN, NAN)
+	var moins := 1 << 30
+	for k in 160:
+		# en spirale autour du départ : la première place nette, sinon la moins encombrée
+		var r := float(g["distance_max_px"]) * sqrt(k / 160.0)
+		var q := (depart + Vector2(cos(k * 2.4), sin(k * 2.4)) * r).round()
+		if not _sol_ferme(_emprise_grotte(q, g).grow(8.0)) or not monde.libre(q + sortie, 16.0) \
+				or not _rejoignable(depart, q + sortie):
+			continue
+		var gene := _sous_la_grotte(q, g).size()
+		if gene < moins:
+			moins = gene
+			mieux = q
+		if gene == 0:
+			break
+	if is_nan(mieux.x):
+		return depart
+	for o in _sous_la_grotte(mieux, g):
+		monde.retirer_objet(o)
+	_grotte_depart = monde.placer_objet(str(g["objet"]), mieux)
+	return mieux + sortie
+
+
+## Ce que couvrent la grotte posée en q et le pas de sa porte.
+func _emprise_grotte(q: Vector2, g: Dictionary) -> Rect2:
+	var t := Vector2(float(g["emprise_px"][0]), float(g["emprise_px"][1]))
+	return Rect2(q - Vector2(t.x / 2.0, t.y), t + Vector2(0, float(g["sortie_px"]) + 12.0))
+
+
+func _sol_ferme(z: Rect2) -> bool:
+	for j in 5:
+		for i in 5:
+			if monde.eau_a(z.position + z.size * Vector2(i, j) / 4.0) != 0:
+				return false
+	return true
+
+
+## Ce qui pousse sous la grotte ou sur le pas de sa porte, et ce qui la cacherait.
+func _sous_la_grotte(q: Vector2, g: Dictionary) -> Array:
+	var z := _emprise_grotte(q, g)
+	return monde._tous().filter(func(o):
+		if not is_instance_valid(o) or o.is_queued_for_deletion():
+			return false
+		return z.has_point(o.position) or _devant(o, z))
+
+
+## Un arbre planté plus bas, dont le feuillage cacherait l'entrée.
+func _devant(o: Node, z: Rect2) -> bool:
+	if not "def" in o or o.def.has("comportement") or not o.def.has("sprite") or o.position.y < z.end.y:
+		return false
+	var t := Vector2(float(o.def["sprite"]["cadre"][0]), float(o.def["sprite"]["cadre"][1]))
+	return t.y > 40.0 and Rect2(o.position - Vector2(t.x / 2.0, t.y), t).intersects(z)
+
+
+## Le personnage sort de l'ombre de la grotte, au moment où la cinématique s'efface.
+func _sortir_au_jour() -> void:
+	if not is_instance_valid(_grotte_depart) or humain == null:
+		return
+	var h := humain
+	var dehors: Vector2 = h.position
+	var duree := float(Donnees.carte["depart"]["grotte"]["sortie_s"])
+	h.set_physics_process(false)
+	h.set_process(false)
+	h.position = Vector2(_grotte_depart.position.x, _grotte_depart.position.y + 1.0)
+	h.vue = "face"
+	h.sprite.play(FabriqueSprites.nom(h.sprite, "marche", "face"))
+	h.sprite.speed_scale = 0.6
+	h.modulate = Color(0.05, 0.05, 0.08, 0.0)
+	_recadrer()
+	var tw := create_tween().set_parallel()
+	tw.tween_property(h, "position", dehors, duree).set_delay(0.6)
+	var jour := create_tween()       # une ombre dans l'ouverture, puis ses couleurs au soleil
+	jour.tween_property(h, "modulate:a", 1.0, 0.4).set_delay(0.3)
+	jour.tween_property(h, "modulate", Color.WHITE, duree * 0.7)
+	await tw.finished
+	if is_instance_valid(h):
+		h.set_process(true)
+		h.set_physics_process(true)
 
 
 ## Un premier inconnu à quelques centaines de pas du départ, pour que la tribu puisse se former
@@ -239,6 +350,8 @@ func _poser_pres_du_depart(depart: Vector2, id: String, d: Array, sel: String, e
 		# nœuds selon la graine, jusqu'à faire planter le jeu au lancement
 		if not monde.morceaux.has(monde.morceau_de(q)):
 			monde.suivre(q, true)
+		if is_instance_valid(_grotte_depart) and _emprise_grotte(_grotte_depart.position, Donnees.carte["depart"]["grotte"]).has_point(q):
+			continue        # caché derrière la grotte, ou sur le pas de sa porte
 		if monde.eau_a(q) != 0 or not monde.libre(q, 10.0) or not _rejoignable(depart, q) or _encombre(q, ecart):
 			continue
 		pose = monde.placer_objet(id, q)
@@ -892,13 +1005,17 @@ func sauvegarder(montrer := false) -> void:
 	_depuis_sauvegarde = 0.0
 	if Etat.invite or not Etat.vivant or monde == null or humain == null:
 		return
-	var c := {"etat": Etat.vers_dict(), "technologies": Technologies.vers_dict(),
-		"monde": monde.vers_dict(), "positions": positions(), "selection": humain.membre_id}
-	var ecrite: bool = Etat.ecrire_sauvegarde(c)
+	var ecrite: bool = Etat.ecrire_sauvegarde(_instantane())
 	if ecrite:
 		Etat.dire("Partie sauvegardée.")
 	if montrer and hud:
 		hud.confirmer_sauvegarde(ecrite)
+
+
+## La partie telle qu'elle est, prête à être écrite ou reprise par charger().
+func _instantane() -> Dictionary:
+	return {"etat": Etat.vers_dict(), "technologies": Technologies.vers_dict(),
+		"monde": monde.vers_dict(), "positions": positions(), "selection": humain.membre_id}
 
 
 func charger(c: Dictionary = {}) -> void:

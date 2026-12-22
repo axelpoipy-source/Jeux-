@@ -17,8 +17,9 @@ func _initialize() -> void:
 	c.placer(root.get_visible_rect().size / 2.0)
 	c.monde_pret()
 	if args[0] == "film":
-		c._passer.visible = false
-		while c.part < 1.0:
+		c._passer.modulate.a = 0.0
+		c._demarrer.modulate.a = 0.0
+		while c.temps < c.duree:
 			await process_frame
 		quit()
 		return

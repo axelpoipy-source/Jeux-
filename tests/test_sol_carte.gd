@@ -72,8 +72,10 @@ func _process(_delta: float) -> bool:
 			for s in compte:
 				maxi = maxi(maxi, compte[s])
 			par_terrain[t] = [cases, maxi]
-			# 64 variantes périodiques : 2 % ; 16 tuiles de Wang (sols PixelLab) : 5 %
-			var plafond := 0.05 if k.gen.terrains[t].get("variantes", "") == "wang" else 0.02
+			# 64 variantes périodiques (variante = position) : une case vaut 1/64 = 1,56 % en moyenne, la
+			# forme de la zone chargée (lac coupé par le bord) la fait varier : plafond à 1,5 fois la
+			# moyenne, 2,34 %. 16 tuiles de Wang (sols PixelLab) : 5 %
+			var plafond := 0.05 if k.gen.terrains[t].get("variantes", "") == "wang" else 1.5 / 64.0
 			verifier(float(maxi) / cases < plafond, "terrain %s : la case la plus fréquente revient %d fois sur %d" % [k.gen.terrains[t]["id"], maxi, cases])
 	verifier(not par_terrain.is_empty(), "au moins un grand terrain mesuré")
 	# décor figé (demande d'Axel du 18/12) : arbres et plantes ne s'animent plus, le feu et les bêtes si

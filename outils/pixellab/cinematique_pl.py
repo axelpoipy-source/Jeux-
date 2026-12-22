@@ -7,7 +7,7 @@ Une image de PixelLab ne dépasse pas 262 000 pixels ; un décor au pixel fin en
   coudre   : les deux moitiés assemblées le long de la couture la moins visible, 1104x456.
 Une variante (la même vue de nuit, au soir…) repart des moitiés déjà faites : 50 générations.
 
-Usage : python3 outils/pixellab/cinematique_pl.py ensemble|moitie|coudre <décor…>
+Usage : python3 outils/pixellab/cinematique_pl.py ensemble|moitie|coudre <décor…>, ou retouche <moitié…>
 Les dessins bruts vont dans outils/pixellab/bruts/cinematique/ ; assets : outils/pixellab/integrer_cinematique.py.
 """
 import base64, io, os, sys, threading
@@ -52,6 +52,16 @@ VARIANTES = {
     "vision": ("monde", "Same place in the middle of the night: deep blue moonless light, black silhouettes with cold blue rims, sky filled with stars and the milky way."),
     "clairiere_aube": ("camp_soir", "Same clearing but completely wild and empty: remove every hut, tent, rack and wood pile, only grass, trodden earth, trees and ferns. Early dawn, soft pink and gold sky."),
     "camp_nuit": ("camp_soir", "Same camp in the middle of the night: deep blue night light, sky filled with stars and the milky way, warm orange-brown glow on the huts facing the centre."),
+}
+
+# moitié à reprendre d'après references/<moitié>_retouche.png, où l'on a effacé à la main ce qui n'allait pas
+RETOUCHES = {
+    # un aqueduc romain bordait la cité de Mésopotamie (relevé par le critique du 22/12)
+    "cite_1": "Right part of an ancient Mesopotamian city at golden hour, around 2000 BC. Keep the sky, the houses on the "
+              "left, the distant ziggurat, the river and the boats. Finish the flat empty areas: behind the wall a wide hazy "
+              "plain with date palm groves, irrigation canals shining in the sun, barley fields and small mud-brick villages, "
+              "low distant hills under the glowing sky. The crenellated mud-brick city wall continues to the right along "
+              "the river with plain square towers and only ONE blue-glazed gate, at the left. No aqueduct, no bridge, no big arches, no columns.",
 }
 
 
@@ -123,6 +133,13 @@ def moitie(nom):
                  None if nom in PEUPLES else f"{nom}_{1 - i}")      # sinon la foule de l'autre moitié est recopiée
 
 
+def retouche(nom):
+    """Refait une moitié ; l'ancienne est à effacer d'abord (elle n'est jamais remplacée en silence)."""
+    demander(nom, STYLE + RETOUCHES[nom] + " Fill the whole canvas edge to edge, no border.", (T, H),
+             Image.open(os.path.join(ANCIENS, nom + "_retouche.png")).convert("RGB"),
+             "The picture to finish: keep framing, sky, light and everything already painted; paint the flat areas")
+
+
 def coudre(nom):
     """Chemin de moindre écart de haut en bas dans la bande commune (48 px)."""
     import numpy as np
@@ -154,7 +171,7 @@ def coudre(nom):
 
 if __name__ == "__main__":
     os.makedirs(BRUTS, exist_ok=True)
-    f = {"ensemble": ensemble, "moitie": moitie, "coudre": coudre}[sys.argv[1]]
+    f = {"ensemble": ensemble, "moitie": moitie, "coudre": coudre, "retouche": retouche}[sys.argv[1]]
     avant = pl.solde()
     fils = [threading.Thread(target=f, args=(n,)) for n in sys.argv[2:]]
     [t.start() for t in fils]

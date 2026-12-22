@@ -705,10 +705,10 @@ func _placer_fleche(pause: bool) -> void:
 		return
 	var monde_pos: Vector2
 	if _cible.has("objet"):
-		var ob: Node = _cible["objet"]
-		if not is_instance_valid(ob) or not ob.visible:
+		if not is_instance_valid(_cible["objet"]) or not _cible["objet"].visible:
 			_cible = {}
 			return
+		var ob: Node = _cible["objet"]
 		var haut: float = ob.rect_clic().position.y if ob.has_method("rect_clic") else ob.position.y - 16.0
 		monde_pos = Vector2(ob.position.x, haut - 2.0)
 	else:
