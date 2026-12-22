@@ -132,6 +132,20 @@ def ic_son_coupe(t):
     t.membre((3, 21), (21, 3), 1.4, 1.2, "ocre_rouge_3")
 
 
+def ic_voix(t):
+    """Voix du conteur : un visage de profil, bouche ouverte, et la parole qui s'en va."""
+    t.ellipse(8, 9, 6, 7, "peau_3")
+    t.poly([(12, 7), (16, 11), (12, 12)], "peau_3")
+    t.poly([(4, 13), (12, 13), (12, 17), (10, 22), (3, 22)], "peau_3")
+    t.poly([(2, 9), (4, 2), (11, 1), (13, 5), (7, 6), (6, 14), (3, 15)], "roux_2")
+    t.rect(10, 13, 14, 15, "peau_1")
+    t.px(11, 8, "nuit_1")
+    for r in (4, 7):
+        for k in range(-3, 4):
+            a = k * 0.25
+            t.px(14 + r * math.cos(a), 14 + r * math.sin(a), "ciel_4")
+
+
 def _bonhomme(t, x, y, peau, habit):
     t.ellipse(x, y, 2.6, 2.6, peau)
     t.poly([(x - 3.5, y + 11), (x + 3.5, y + 11), (x + 2.4, y + 3.5), (x - 2.4, y + 3.5)], habit)
@@ -188,6 +202,7 @@ def tout():
     icone("ui/reglages/quitter.png", ic_quitter)
     icone("ui/reglages/musique.png", ic_musique)
     icone("ui/reglages/bruits.png", ic_bruits)
+    icone("ui/reglages/voix.png", ic_voix)
     icone("ui/reglages/son.png", ic_son)
     icone("ui/reglages/son_coupe.png", ic_son_coupe)
     icone("ui/reglages/ensemble.png", ic_ensemble)

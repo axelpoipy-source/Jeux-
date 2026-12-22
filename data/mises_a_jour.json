@@ -2,6 +2,16 @@
   "note": "Notes de mises à jour montrées dans le petit onglet discret (rouleau de peau). La plus récente EN PREMIER. Une entrée par publication : id unique (date + lettre), date lisible, notes courtes pour un joueur (une phrase, sans jargon), chacune avec une icône (chemin sous assets/, 20x20 px fins conseillé). Marche à suivre : CLAUDE.md, section « Notes de mises à jour ».",
   "mises_a_jour": [
     {
+      "id": "2026-12-22c",
+      "date": "22 décembre",
+      "notes": [
+        {"icone": "ui/reglages/voix.png", "texte": "Une cinématique ouvre chaque nouvelle partie : un conteur raconte la sortie de la grotte."},
+        {"icone": "ui/point_savoir.png", "texte": "Des visions du passé, du présent et du futur t'attendent, et ton personnage y joue le premier rôle."},
+        {"icone": "ui/icone_vitesse.png", "texte": "Pressé de jouer ? La flèche en bas à droite passe la cinématique dès que le monde est prêt."},
+        {"icone": "ui/reglages/voix.png", "texte": "La voix du conteur a son propre volume dans les Réglages."}
+      ]
+    },
+    {
       "id": "2026-12-22b",
       "date": "22 décembre, matin",
       "notes": [

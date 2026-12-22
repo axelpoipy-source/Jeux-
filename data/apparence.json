@@ -1,12 +1,12 @@
 {
-  "note": "Personnalisation du personnage au début d'une partie (demande d'Axel, 21/12). « silhouettes » : variante de data/population.json, et les choix qui rendent son dessin d'origine. « rangees » : une ligne de pastilles par trait. « teintes » : du plus sombre au plus clair, noms des palettes (data/palettes) ; « pastille » : les trois teintes du galet à toucher (ombre, corps, éclat) ; « origine » : garde les couleurs du dessin. « sources » : couleurs du dessin que chaque trait remplace, du plus sombre au plus clair (les cheveux ont leurs propres teintes, posées par outils/pixellab/cles_apparence.py : palette « apparence »). Ajouter une teinte = ajouter une ligne ici, sans code.",
+  "note": "Personnalisation du personnage au début d'une partie (demande d'Axel, 21/12). « silhouettes » : variante de data/population.json, « genre » (homme ou femme : le conteur de la cinématique s'accorde), et les choix qui rendent son dessin d'origine. « rangees » : une ligne de pastilles par trait. « teintes » : du plus sombre au plus clair, noms des palettes (data/palettes) ; « pastille » : les trois teintes du galet à toucher (ombre, corps, éclat) ; « origine » : garde les couleurs du dessin. « sources » : couleurs du dessin que chaque trait remplace, du plus sombre au plus clair (les cheveux ont leurs propres teintes, posées par outils/pixellab/cles_apparence.py : palette « apparence »). Ajouter une teinte = ajouter une ligne ici, sans code.",
   "titre": "Qui es-tu ?",
   "commencer": "Commencer",
   "nom_max": 12,
   "silhouettes": [
-    {"id": "chasseur", "nom": "Chasseur", "variante": 0, "defaut": {"peau": "halee", "cheveux": "chatain", "vetement": "cuir"}, "cheveux_origine": "chatain"},
-    {"id": "femme", "nom": "Femme", "variante": 2, "defaut": {"peau": "halee", "cheveux": "brun", "vetement": "cuir"}, "cheveux_origine": "brun"},
-    {"id": "homme", "nom": "Homme", "variante": 1, "defaut": {"peau": "halee", "cheveux": "noir", "vetement": "cuir"}, "cheveux_origine": "noir"}
+    {"id": "chasseur", "genre": "homme", "nom": "Chasseur", "variante": 0, "defaut": {"peau": "halee", "cheveux": "chatain", "vetement": "cuir"}, "cheveux_origine": "chatain"},
+    {"id": "femme", "genre": "femme", "nom": "Femme", "variante": 2, "defaut": {"peau": "halee", "cheveux": "brun", "vetement": "cuir"}, "cheveux_origine": "brun"},
+    {"id": "homme", "genre": "homme", "nom": "Homme", "variante": 1, "defaut": {"peau": "halee", "cheveux": "noir", "vetement": "cuir"}, "cheveux_origine": "noir"}
   ],
   "rangees": [
     {
@@ -72,35 +72,5 @@
       ["a87656", "bd8c5e", "bda06a"],
       ["c8a468"]
     ]
-  },
-  "chargement": {
-    "note": "Le but du jeu raconté pendant que le monde se construit (demande d'Axel, 22/12 : environ 15 s, le plus possible en images). Tous les instants vont de 0 (début) à 1 (fin). « actes » : un médaillon (« buste » : heros, enfant ou n° de variante ; sinon « icone ») et une phrase courte, à partir de « a ». Le personnage marche jusqu'à « marche_jusqu_a » (le paysage défile à « vitesse_px » par seconde), puis le camp se monte autour de lui. « gens » : place à côté du centre du camp, instant où ils y arrivent (« arrive »), côté d'où ils viennent (1 droite, -1 gauche), « vitesse_px », « apparait » pour ceux qui sortent d'une hutte, « geste » joué entre deux instants. « camp » : images qui se montent de bas en haut entre « de » et « a ». « nuit » : la nuit tombe entre deux instants.",
-    "duree_min_s": 15,
-    "passer": "Passer",
-    "actes": [
-      {"a": 0.0, "buste": "heros", "texte": "Au début, il n'y a que toi."},
-      {"a": 0.18, "buste": 2, "texte": "Rencontre d'autres humains : ils rejoignent ta tribu."},
-      {"a": 0.42, "icone": "ui/icone_camp.png", "texte": "Bâtis un camp : du feu, un toit, de quoi manger."},
-      {"a": 0.62, "buste": "enfant", "texte": "Des enfants naissent : ta tribu grandit."},
-      {"a": 0.81, "icone": "ui/point_savoir.png", "texte": "Mène-la d'âge en âge, jusqu'aux étoiles."}
-    ],
-    "vitesse_px": 48,
-    "marche_jusqu_a": 0.44,
-    "place": -42,
-    "gens": [
-      {"variante": 2, "traits": {"cheveux": "roux", "vetement": "ocre_jaune"}, "place": -80, "y": -3, "arrive": 0.41, "vient": 1, "vitesse_px": 110, "geste": {"anim": "cueillir", "de": 0.46, "a": 0.6}},
-      {"variante": 1, "traits": {"cheveux": "chatain", "vetement": "gris"}, "place": -112, "y": 4, "arrive": 0.42, "vient": -1, "vitesse_px": 60, "geste": {"anim": "frapper", "de": 0.47, "a": 0.6, "gauche": true}},
-      {"variante": 1, "traits": {"cheveux": "gris", "vetement": "fume"}, "place": 82, "y": -2, "arrive": 0.74, "vient": 1, "vitesse_px": 60},
-      {"variante": 2, "traits": {"cheveux": "noir", "peau": "foncee", "vetement": "blanchi"}, "place": 50, "y": 4, "arrive": 0.7, "vient": 1, "vitesse_px": 60},
-      {"enfant": true, "place": -64, "y": 14, "arrive": 0.75, "vient": -1, "vitesse_px": 50, "apparait": 0.63},
-      {"enfant": true, "place": 62, "y": 16, "arrive": 0.79, "vient": 1, "vitesse_px": 50, "apparait": 0.66}
-    ],
-    "camp": [
-      {"image": "sprites/camp/hutte_mammouth_pl.png", "x": -135, "y": -14, "de": 0.46, "a": 0.54},
-      {"image": "sprites/camp/hutte_herbes_pl.png", "x": 135, "y": -14, "de": 0.5, "a": 0.58},
-      {"image": "sprites/camp/sechoir_pl.png", "x": 38, "y": -18, "de": 0.55, "a": 0.61}
-    ],
-    "feu": {"x": 0, "y": 6, "allume": 0.48, "fond": "sprites/feu/foyer_tribu.png", "devant": "sprites/feu/foyer_tribu_devant.png", "flammes": "brasier", "flammes_y": -8},
-    "nuit": {"de": 0.76, "a": 0.92, "teinte": "5a6390", "gens": "b4acc0"}
   }
 }

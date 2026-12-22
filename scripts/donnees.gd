@@ -32,6 +32,8 @@ var traces: Dictionary = {}
 var besoins: Array = []
 var affichage_tribu: Dictionary = {}   # réservoirs de la tribu installée (data/besoins.json)
 var population: Dictionary = {}
+var cinematique: Dictionary = {}       # cinématique d'ouverture (data/cinematique.json)
+var cinematique_voix: Dictionary = {}  # durée de chaque phrase du conteur
 var apparence: Dictionary = {}         # personnalisation du personnage (data/apparence.json)
 var controles: Dictionary = {}
 var controles_defaut: Dictionary = {}
@@ -147,6 +149,8 @@ func charger() -> void:
 	affichage_tribu = b.get("affichage_tribu", {})
 	population = _lire(RACINE + "population.json")
 	apparence = _lire(RACINE + "apparence.json")
+	cinematique = _lire(RACINE + "cinematique.json")
+	cinematique_voix = _lire(RACINE + "cinematique_voix.json")
 	ambiance = _lire(RACINE + "ambiance/prehistoire.json")
 	saisons = _lire(RACINE + "saisons.json")
 	meteo = _lire(RACINE + "meteo.json")

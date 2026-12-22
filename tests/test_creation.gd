@@ -68,23 +68,13 @@ func _initialize() -> void:
 	c._nom.text_changed.emit("Lune")
 	c.commencer()
 	var r = c._recit
-	verifier(r != null and r._acte == 0 and not r._passer.visible, "le chargement raconte le but, sans pouvoir le passer avant que le monde soit prêt")
+	verifier(r != null and r.temps == 0.0 and not r._passer.visible, "la cinématique commence, sans pouvoir la passer avant que le monde soit prêt")
 	r.passer()
-	verifier(r.part < 1.0, "tant que le monde se construit, le récit continue")
+	verifier(r.part < 1.0, "tant que le monde se construit, la cinématique continue")
 	var t0 := Time.get_ticks_msec()
 	while not r._passer.visible and Time.get_ticks_msec() - t0 < 60000:
 		await process_frame
-	verifier(r._passer.visible, "le monde prêt, une flèche permet de passer le récit")
-	# le récit d'un bout à l'autre : chaque acte vient à son tour, et finit sur la tribu entière au camp
-	var actes := []
-	for k in 100:
-		r.part = k / 100.0
-		r._montrer()
-		if not actes.has(r._acte):
-			actes.append(r._acte)
-	verifier(actes == range(D.apparence["chargement"]["actes"].size()), "les actes se suivent %s" % [actes])
-	verifier(r._feu.visible and r._camp.all(func(b): return b["sprite"].region_rect.size.y == b["sprite"].texture.get_height()), "le camp est monté à la fin")
-	verifier(r._gens.all(func(g): return g["sprite"].modulate.a == 1.0 and absf(g["sprite"].position.x - r.size.x / 2) < 150), "la tribu entière est autour du feu")
+	verifier(r._passer.visible, "le monde prêt, une flèche permet de passer la cinématique")
 	r._passer.pressed.emit()
 	t0 = Time.get_ticks_msec()
 	while p.creation != null and Time.get_ticks_msec() - t0 < 60000:
@@ -114,8 +104,6 @@ func _initialize() -> void:
 
 func _verifier_donnees(D: Node) -> void:
 	var a: Dictionary = D.apparence
-	var ch: Dictionary = a["chargement"]
-	verifier(float(ch["duree_min_s"]) >= 12.0 and float(ch["duree_min_s"]) <= 18.0, "le chargement dure environ 15 s")
 	var teintes := {}
 	for f in ["prehistoire", "prehistoire_pixellab"]:
 		for c in JSON.parse_string(FileAccess.get_file_as_string("res://data/palettes/%s.json" % f))["couleurs"].values():

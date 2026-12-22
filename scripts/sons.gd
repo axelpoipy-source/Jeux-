@@ -132,6 +132,11 @@ func _charger(fichier: String) -> AudioStream:
 	return _flux[fichier]
 
 
+## La boucle d'ambiance id, pour qui la joue à part (la cinématique d'ouverture).
+func flux_ambiance(id: String) -> AudioStream:
+	return _ambiances[id]["joueur"].stream if _ambiances.has(id) else null
+
+
 func _tirer(plage) -> float:
 	if plage is Array and plage.size() >= 2:
 		return _rng.randf_range(float(plage[0]), float(plage[1]))
@@ -284,6 +289,9 @@ func _suivre_gestes(delta: float) -> void:
 # ------------------------------------------------------------------ ambiance
 func _process(delta: float) -> void:
 	var en_jeu := partie != null and is_instance_valid(partie) and Etat.en_cours and _heros() != null
+	# écran de création et cinématique : la partie d'avant se tait derrière
+	if en_jeu and partie.get("creation") != null:
+		en_jeu = false
 	if en_jeu and not get_tree().paused:
 		_suivre_gestes(delta)
 	_sondage -= delta

@@ -48,3 +48,7 @@ Tous les enregistrements viennent de Freesound sous licence **Creative Commons 0
 | ui/valider | Wood Block.wav | jimbo555 | https://freesound.org/people/jimbo555/sounds/630492/ |
 | ui/rien | thumpshort_Bb_1.R.aif | batchku | https://freesound.org/people/batchku/sounds/10930/ |
 | musique/decouverte (mélodie jouée avec cette note) | G4 soft - kalimba | hollandm | https://freesound.org/people/hollandm/sounds/691805/ |
+
+## Voix du conteur (cinématique d'ouverture)
+
+`voix/*.ogg` : voix de synthèse Supertonic 3 (Supertone Inc.), voix n° 9, produites par `outils/voix_cinematique.py`. Licence du modèle : BigScience OpenRAIL-M (aucun droit réclamé sur le son produit, usage commercial permis ; obligation de dire que la voix est générée par ordinateur, fait à la fin de la cinématique, `data/cinematique.json` « credit »).
