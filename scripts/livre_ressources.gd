@@ -93,8 +93,7 @@ func _choisir(id: String) -> void:
 func _icone(id: String) -> Texture2D:
 	if genre == "batiments":
 		return hud.dessin_objet(str(_recette(id).get("place_objet", "")), 15)
-	var chemin := Donnees.icone_ressource(id)
-	return Donnees.texture(chemin) if chemin != "" else null
+	return Donnees.dessin_ressource(id)
 
 
 func _nom(id: String) -> String:
@@ -112,8 +111,7 @@ func _recette(id: String) -> Dictionary:
 
 # ------------------------------------------------------------------ page de droite : une ressource
 func _page_ressource(p: VBoxContainer) -> void:
-	var grand := _aspect(choix)
-	_entete(p, grand if grand else _icone(choix), 26)
+	_entete(p, Donnees.dessin_ressource(choix, "dessin"), 30)
 	var facons := Repertoire.facons(choix)
 	if facons.is_empty():
 		_texte(p, str(_mots("inconnu")), 7, "roux_2", true)
@@ -150,7 +148,7 @@ func _tenir_dans_la_page(p: VBoxContainer) -> void:
 func _facon_nature(p: VBoxContainer, f: Dictionary) -> void:
 	var r := _rangee(p)
 	_image(r, hud.dessin_objet(f["objets"][0], 26), Vector2(28, 26))
-	var col := _colonne(r, 70.0 if f["outil"] != "" else 86.0)
+	var col := _colonne(r, 65.0 if f["outil"] != "" else 86.0)
 	var noms: Array = f["noms"].slice(0, int(_mots("noms_max")))
 	var verbe := str(Donnees.pistes.get("verbes", {}).get(f["action"], f["action"]))
 	_texte(col, ("%s : %s%s" % [_majuscule(verbe), ", ".join(noms), "…" if f["noms"].size() > noms.size() else ""]).strip_edges(), 7)
@@ -228,23 +226,22 @@ func _page_batiment(p: VBoxContainer) -> void:
 	var cout := _rangee(p)
 	_quantites(cout, rec.get("cout", {}))
 	_filet(p)
-	var montres := 0
 	for u in Repertoire.usages(objet):
-		if montres >= 4:
-			break
-		montres += 1
-		var r := _rangee(p)
+		var bloc := _colonne(p, LARGEUR)
+		bloc.set_meta("facon", true)
+		var r := _rangee(bloc)
 		r.alignment = BoxContainer.ALIGNMENT_BEGIN
 		if u["icone"] != "":
 			_image(r, Donnees.texture(u["icone"]), Vector2(14, 14))
 		if u["texte"] != "":
 			_texte(_colonne(r, 100.0 if u["icone"] != "" else 116.0), u["texte"], 7)
 			if not u.get("sortie", {}).is_empty():
-				r = _rangee(p)
+				r = _rangee(bloc)
 		if not u.get("sortie", {}).is_empty():
 			_quantites(r, u.get("entree", {}))
 			_texte(r, "›", 10)
 			_quantites(r, u["sortie"])
+	_tenir_dans_la_page(p)
 
 
 # ------------------------------------------------------------------ morceaux de page
@@ -322,19 +319,18 @@ func _texte(parent: Control, mot: String, taille: int, couleur := "roux_2", cent
 
 func _quantites(r: Control, q: Dictionary) -> void:
 	for id in q:
-		_ressource(r, id, int(q[id]))
+		_ressource(r, id, int(q[id]), q.size() >= 3)     # trois et plus : en petit, pour tenir
 
 
 ## Une ressource citée : son icône et son nombre ; la toucher ouvre sa page.
-func _ressource(r: Control, id: String, n: int) -> void:
+func _ressource(r: Control, id: String, n: int, petit := false) -> void:
 	var paire := HBoxContainer.new()
 	paire.add_theme_constant_override("separation", 0)
 	paire.tooltip_text = Donnees.nom_ressource(id)
 	paire.mouse_filter = Control.MOUSE_FILTER_PASS
 	paire.set_meta("ressource", id)
 	r.add_child(paire)
-	var chemin := Donnees.icone_ressource(id)
-	_image(paire, Donnees.texture(chemin) if chemin != "" else null, Vector2(16, 18))
+	_image(paire, Donnees.dessin_ressource(id, "icone" if petit else "dessin_sac"), Vector2(12, 18) if petit else Vector2(18, 18))
 	if n > 0:
 		_texte(paire, "×%d" % n, 8)
 	hud.au_toucher(paire, hud.ouvrir_ressource.bind(id))

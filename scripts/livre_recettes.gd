@@ -87,7 +87,9 @@ func _remplir_page(p: VBoxContainer, i: int) -> void:
 		p.add_child(vide)
 		return
 	var r: Dictionary = recettes[k]
-	var tex: Texture2D = _aspect(r.get("produit", {}).keys()[0] if r.has("produit") else "")
+	# ce qu'on obtient, dessiné comme sur la peau de l'atelier
+	var produit: Dictionary = r.get("produit", {})
+	var tex: Texture2D = Donnees.dessin_ressource(produit.keys()[0], "dessin") if not produit.is_empty() else null
 	if tex == null:
 		# un objet qui se pose (lit, feu…) : son vrai dessin, pas l'icône réduite qu'on regrossirait
 		tex = hud.dessin_objet(str(r["place_objet"]), 40) if r.has("place_objet") else hud.icone_produit(r)
@@ -126,17 +128,12 @@ func _remplir_page(p: VBoxContainer, i: int) -> void:
 		paire.tooltip_text = Donnees.nom_ressource(id)
 		paire.mouse_filter = Control.MOUSE_FILTER_PASS
 		hud.au_toucher(paire, hud.ouvrir_ressource.bind(id))    # comment obtenir cet ingrédient
-		var t := _aspect(id)
-		if t == null and Donnees.icone_ressource(id) != "":
-			t = Donnees.texture(Donnees.icone_ressource(id))
+		var t := Donnees.dessin_ressource(id)
 		if t:
 			var ic := TextureRect.new()
 			ic.texture = t
 			ic.mouse_filter = Control.MOUSE_FILTER_PASS
-			# les dessins de la peau sont grands : dans la liste des ingrédients, à demi-taille
-			ic.custom_minimum_size = Vector2(20, 20)
-			ic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-			ic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+			ic.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
 			paire.add_child(ic)
 		var nb := Label.new()
 		nb.text = "×%d" % int(r["cout"][id])
@@ -162,12 +159,6 @@ func _remplir_page(p: VBoxContainer, i: int) -> void:
 		var tw := grand.create_tween().set_loops(3)
 		tw.tween_property(grand, "modulate", Donnees.couleur("ciel_3"), 0.25)
 		tw.tween_property(grand, "modulate", Color.WHITE, 0.25)
-
-
-## Dessin d'une ressource telle qu'on la pose sur la peau, en version réduite pour le livre, ou null.
-func _aspect(id: String) -> Texture2D:
-	var petit: String = Donnees.ressources.get(id, {}).get("au_sol_petit", "")
-	return Donnees.texture(petit) if petit != "" else null
 
 
 ## Tourne d'une double page (sens +1 ou -1) : la feuille pivote autour de la reliure, en deux
