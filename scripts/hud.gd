@@ -7,8 +7,9 @@ var partie: Node = null
 
 var _racine: Control
 var _besoins: Control
-var _bouton_sac: Button          # sac à dos : ouvre l'inventaire, montre l'outil en main
-var _sac_outil: TextureRect
+var _bouton_sac: Button          # sac à dos : ouvre l'inventaire
+var barre: BarreInventaire       # barre du bas : la case choisie est ce qu'on a en main
+var _molette_ms := 0
 var _total_sac := 0
 var _butin: DerouleButin        # ce qu'on vient de ramasser, sous le sac, qui s'efface tout seul
 var _sac_nom := ""               # nom de la dernière chose touchée dans le sac
@@ -41,12 +42,11 @@ var _pincement := false
 var _pince_ecart := 0.0
 var _pince_zoom := 0.0
 var _geste := 1.0          # pincement du pavé tactile cumulé depuis le dernier cran de zoom
-var _bouton_manger: Button        # visible seulement quand le sac contient de quoi manger
 var _bouton_agir: Button
 var _bouton_agir_tactile := false
 var _agir_tenu_s := 0.0   # depuis combien de temps la touche d'action (ou le bouton main) est tenue
 var _bouton_carte: Button         # carte du monde qui se dévoile (vue de dessus, scripts/atlas.gd)
-var _bouton_camp: Button          # campement : visible dès que le feu de la tribu brûle (vue de dessus)
+var _bouton_camp: Button          # bâtiments (vue de dessus), à côté de l'arbre des savoirs
 var _anneau: Control = null       # cercle des tâches autour du villageois touché
 var _anneau_de: Node2D = null
 var _placement: HBoxContainer     # valider / annuler la pose d'un bâtiment
@@ -95,8 +95,8 @@ func _ready() -> void:
 	# la fenêtre « Tribu » (icône du tiroir), et le nom d'un personnage apparaît au survol.
 
 	# Barre du haut, rangée (demande d'Axel, 21/12) : petites icônes sur un disque de cuir, sans
-	# tuile ; savoirs, fabrication et sac restent sous la main, le reste est replié dans un tiroir
-	# de perles d'os qui s'ouvre vers le bas (tribu, camp, réglages).
+	# tuile ; savoirs, bâtiments (demande du 22/12), fabrication et sac restent sous la main, le reste
+	# est replié dans un tiroir de perles d'os qui s'ouvre vers le bas (tribu, réglages).
 	_boutons = HBoxContainer.new()
 	_boutons.set_anchors_preset(Control.PRESET_TOP_RIGHT)
 	_boutons.position = Vector2(-4, 3)
@@ -115,20 +115,13 @@ func _ready() -> void:
 	_points_compte.add_theme_constant_override("outline_size", 3)
 	_points_compte.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_bouton_arbre.add_child(_points_compte)
+	_bouton_camp = _ajouter_bouton("camp", "camp", func(): basculer("camp"))
+	_bouton_camp.visible = false
 	_ajouter_bouton("fabriquer", "fabriquer", func(): basculer("fabriquer"))
 	# le livre de recettes s'ouvre aussi directement, sans passer par l'atelier (demande d'Axel, 21/12)
 	_ajouter_bouton("livre", "livre", func(): basculer("livre"))
-	_bouton_manger = _ajouter_bouton("manger", "manger", func(): pass)
-	_bouton_manger.pressed.connect(func(): _manger(_bouton_manger))
-	_bouton_manger.visible = false     # n'apparaît que s'il y a de quoi manger dans le sac
 	_bouton_sac = _ajouter_bouton("sac", "inventaire", func(): basculer("sac"))
 	Etat.sac_plein.connect(_sur_sac_plein)
-	# l'outil en main, en petit dans le coin du sac
-	_sac_outil = TextureRect.new()
-	_sac_outil.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
-	_sac_outil.size = Vector2(8, 8)
-	_sac_outil.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_bouton_sac.add_child(_sac_outil)
 	# la carte du monde qui se dévoile (vue de dessus seulement, scripts/atlas.gd ; touche K)
 	_bouton_carte = _ajouter_bouton("carte", "carte", func(): basculer("carte"))
 	_bouton_carte.visible = false
@@ -138,8 +131,6 @@ func _ready() -> void:
 	_tiroir.visible = false
 	_racine.add_child(_tiroir)
 	_ajouter_bouton("tribu", "tribu", func(): basculer("tribu"), _tiroir)
-	_bouton_camp = _ajouter_bouton("camp", "camp", func(): basculer("camp"), _tiroir)
-	_bouton_camp.visible = false
 	# la vitesse, la sauvegarde, les commandes, les mises à jour et le volume sont rangés derrière
 	# l'icône « Réglages et options » (demande d'Axel : peu de boutons en haut à droite)
 	_onglet_maj = _ajouter_bouton("reglages", "menu", func(): basculer("menu"), _tiroir)
@@ -151,6 +142,9 @@ func _ready() -> void:
 	_vitesse.add_theme_constant_override("outline_size", 3)
 	_vitesse.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_bouton_tiroir.add_child(_vitesse)
+	barre = BarreInventaire.new(self)
+	barre.utiliser.connect(utiliser_main)
+	_racine.add_child(barre)
 	_taille_barre(Donnees.appareil_tactile())
 
 	# petit nom discret au survol (souris) ou au premier toucher : boutons, ressources, objets
@@ -254,6 +248,8 @@ func _ready() -> void:
 	Etat.recette_decouverte.connect(_sur_recette)
 	Etat.inventaire_change.connect(_maj_stock)
 	Etat.equipement_change.connect(_maj_stock)
+	Etat.inventaire_change.connect(barre.maj)
+	Etat.equipement_change.connect(barre.maj)
 	Etat.besoins_change.connect(_besoins.queue_redraw)
 	Technologies.progression_changee.connect(_rafraichir_panneau)
 	Technologies.progression_changee.connect(_maj_age)
@@ -290,14 +286,36 @@ func _taille_bouton_agir(tactile: bool) -> void:
 	_bouton_agir.offset_top = -cote - marge
 	_bouton_agir.offset_right = -marge
 	_bouton_agir.offset_bottom = -marge
+	_placer_barre()
+
+
+## Le bouton d'action montre la main, ou le vivre qu'il ferait manger ; agrandi d'un nombre entier.
+func _icone_bouton_agir(id: String) -> void:
+	var t := Donnees.texture(Donnees.icone_ressource(id) if id != "" else "ui/icone_agir.png")
+	if t == null or _bouton_agir.icon == t:
+		return
+	var conf: Dictionary = Donnees.bouton_agir
+	if _bouton_agir_tactile:
+		conf = conf.get("tactile", conf)
+	_bouton_agir.icon = t
+	_bouton_agir.add_theme_constant_override("icon_max_width", int(t.get_width() * conf.get("icone", 16) / 16.0))
 
 
 func _ajuster_racine() -> void:
 	_racine.position = Vector2.ZERO
 	_racine.size = _taille_ecran()
+	_placer_barre()
 	# une fenêtre ouverte se remet en page à la nouvelle taille de l'écran
 	if _panneau and is_instance_valid(_panneau):
 		_remplir(_panneau_arg)
+
+
+## La barre d'inventaire tient entre la bulle d'aide et le bouton d'action.
+func _placer_barre() -> void:
+	if barre == null or _bulle == null or _bouton_agir == null:
+		return
+	var ecran := _taille_ecran()
+	barre.placer(ecran, _bulle.offset_right + 3, ecran.x + _bouton_agir.offset_left - 3)
 
 
 ## Taille de l'écran en unités d'interface.
@@ -649,6 +667,7 @@ var _barre_tactile := false
 
 func _taille_barre(tactile: bool) -> void:
 	_barre_tactile = tactile
+	barre.construire(tactile)
 	var c := _cote_barre()
 	for b in _boutons.get_children() + _tiroir.get_children() + [_bulle]:
 		if b:
@@ -660,7 +679,7 @@ func _taille_barre(tactile: bool) -> void:
 		_bulle.offset_top = -c - 4
 		_bulle.offset_right = 4 + c
 		_bulle.offset_bottom = -4
-	_sac_outil.position = Vector2(c - 9, c - 9)
+	_placer_barre()
 	_vitesse.position = Vector2(0, c - 6)
 	if _onglet_maj_point:
 		_onglet_maj_point.position = Vector2(c - 4, 1)
@@ -704,13 +723,18 @@ func _fermer_tiroir_si(icone: String) -> void:
 
 
 ## Bouton de l'interface que le guide montre de sa flèche (data/tutoriel.json « cible.ui ») :
-## arbre, fabriquer, manger, sac, camp, reglages, agir, aide.
+## arbre, fabriquer, sac, camp, reglages, agir, aide, ou manger : la case d'un vivre dans la barre.
 func bouton_guide(nom: String) -> Control:
 	match nom:
 		"agir":
 			return _bouton_agir
 		"aide":
 			return _bulle
+		"manger":
+			for e in Etat.emplacements():
+				if Etat.est_aliment(str(Etat.equipement.get(e, ""))):
+					return barre.case_de(e)
+			return _bouton_sac
 	var b: Control = _boutons_par_nom.get(nom)
 	if b and b.get_parent() == _tiroir and not _tiroir.visible:
 		return _bouton_tiroir     # la flèche montre d'abord le tiroir qui le cache
@@ -900,16 +924,10 @@ func _dessiner_tribu() -> void:
 	_dessiner_ciel(Vector2(x + 2, 1))
 
 
-## Le sac suit le stock : il montre l'outil en main et sautille quand il se remplit.
+## Le sac suit le stock : il sautille quand il se remplit.
 func _maj_stock() -> void:
 	if Etat.acteur != 0:
 		return                   # c'est le sac d'un autre joueur
-	var main := ""
-	var ordre := Etat.emplacements()
-	if not ordre.is_empty():
-		main = Etat.equipement.get(ordre[0], "")
-	var chemin := Donnees.icone_ressource(main) if main != "" else ""
-	_sac_outil.texture = Donnees.texture(chemin) if chemin != "" else null
 	var total := 0
 	for id in Etat.inventaire:
 		total += maxi(0, int(Etat.inventaire[id]))
@@ -1020,6 +1038,9 @@ func _agir_maintenu(delta: float) -> void:
 func _agir() -> void:
 	if partie == null or partie.humain == null:
 		return
+	if _vivre_a_manger():
+		utiliser_main()
+		return
 	if _selection == null or not is_instance_valid(_selection):
 		secouer(_bouton_agir)
 		Etat.dire("Rien à portée : approche-toi d'une plante, d'une pierre ou d'un animal.")
@@ -1030,31 +1051,77 @@ func _agir() -> void:
 		secouer(_bouton_agir)      # la raison part dans la bulle d'aide, qui s'anime
 		if v.get("trop_lourd", false):
 			_sur_sac_plein()       # le sac tremble et un sac barré s'élève au-dessus du personnage
+		_montrer_outil(v)
 		Etat.dire(str(v.get("raison", "")))
 		return
 	rebondir(_bouton_agir)
 	partie.humain.aller_agir(_selection)
 
 
-## Bouton Manger : la nourriture mangée s'élève au-dessus du personnage ; rien à manger, le bouton
-## tremble (et la bulle d'aide le dit).
-func _manger(b: Control) -> void:
-	if partie == null or partie.humain == null:
+## Se servir de ce qu'on a en main (toucher encore la case choisie, clic droit, touche F) : un vivre
+## se mange, un outil travaille ce qui est à portée, un matériau se pose sur la peau de l'atelier.
+func utiliser_main() -> void:
+	if partie == null or partie.humain == null or not Etat.vivant:
 		return
-	var repas_avant: Dictionary = Etat.stock().duplicate()
-	partie.manger()
-	var mange := ""
-	for r in repas_avant:
-		if Etat.quantite(r) < int(repas_avant[r]):
-			mange = r
-	if mange == "":
-		secouer(b)
-		return
-	rebondir(b)
-	icone_au_dessus(partie.humain, "ui/ressources/%s.png" % mange)
+	var id := Etat.en_main()
+	var c := barre.case_de(Etat.case_main)
+	if Etat.est_aliment(id):
+		_manger(id, c)
+	elif id == "" or _panneau != null:
+		secouer(c)
+	elif Etat.est_outil(id):
+		if _selection != null and is_instance_valid(_selection):
+			_agir()
+		else:
+			secouer(c)
+			Etat.dire(str(Donnees.inventaire["barre"].get("message_rien_a_faire", "")))
+	else:
+		_ouvrir("fabriquer")
+		var a := _panneau.find_child("Atelier", true, false)
+		if a:
+			a.poser(id)
 
 
-## Le sac contient-il un aliment ? (le bouton Manger ne se montre que dans ce cas)
+## Le vivre mangé s'élève au-dessus du personnage ; rassasié, la case tremble et rien n'est perdu.
+func _manger(id: String, c: Control) -> void:
+	if not Etat.repas_utile(partie.humain.membre_id, id):
+		secouer(c)
+		Etat.dire(str(Donnees.inventaire["barre"].get("message_pas_faim", "")))
+		return
+	partie.manger(id)
+	rebondir(c)
+	icone_au_dessus(partie.humain, Donnees.icone_ressource(id))
+
+
+## Un vivre en main et rien à faire autour : le bouton d'action (et Espace) le mange.
+func _vivre_a_manger() -> bool:
+	return _selection == null and Etat.est_aliment(Etat.en_main()) and partie != null and partie.humain != null \
+			and not partie.humain.occupe() and partie.humain.cible_objet == null
+
+
+## L'outil qui manque en main est ailleurs : sa case de la barre clignote, ou le sac tremble.
+func _montrer_outil(v: Dictionary) -> void:
+	if v.get("outil", "") == "sac":
+		secouer(_bouton_sac)
+	elif v.get("outil", "") == "barre":
+		for e in Etat.emplacements():
+			if _sert_a(str(Etat.equipement.get(e, "")), _selection):
+				barre.signaler(e)
+				return
+
+
+func _sert_a(id: String, o: Node) -> bool:
+	if not Etat.est_outil(id):
+		return false
+	var def: Dictionary = o.def
+	if def.has("minage"):
+		return Minage.outils_de(def).any(func(ou): return str(ou["ressource"]) == id)
+	if def.has("chasse"):
+		return Chasse.arme_suffit(id, def)
+	return id == str(def.get("requiert", {}).get("outil", "")) or str(def.get("action", "")) in Etat._gestes(id)
+
+
+## Y a-t-il de quoi manger (sac, ou réserve au camp) ?
 func _de_quoi_manger() -> bool:
 	for id in Etat.stock():
 		if Etat.quantite(id) > 0 and Donnees.ressources.get(id, {}).get("aliment") != null:
@@ -1147,11 +1214,11 @@ func _process(_delta: float) -> void:
 		return
 	var avec_camp: bool = "camp" in partie and partie.camp != null
 	if Engine.get_process_frames() % 15 == 0:
-		# l'onglet Bâtiments : dès qu'un bâtiment est connu (un abri se pose même sans feu)
-		_bouton_camp.visible = avec_camp and (partie.feu_tribu() != null or not partie.camp.recettes().is_empty())
+		_bouton_camp.visible = avec_camp
 		_bouton_carte.visible = _atlas() != null
-		_bouton_manger.visible = _de_quoi_manger()
 	_placement.visible = avec_camp and not partie.placement.is_empty() and _panneau == null
+	# la barre laisse la place aux fenêtres et à la pose d'un bâtiment, sauf au sac, qu'elle prolonge
+	barre.visible = not _placement.visible and (_panneau == null or _panneau_nom == "sac")
 	_suivre_anneau()
 	if avec_camp:
 		_suivre_plan()
@@ -1170,7 +1237,9 @@ func _process(_delta: float) -> void:
 		if _selection:
 			_selection.selectionne = true
 	# le bouton reste sous le doigt qui le tient, même entre deux objets
-	_bouton_agir.visible = (_selection != null or _bouton_agir.is_pressed()) and _panneau == null
+	var a_manger := _vivre_a_manger()
+	_bouton_agir.visible = (_selection != null or a_manger or _bouton_agir.is_pressed()) and _panneau == null
+	_icone_bouton_agir(Etat.en_main() if a_manger else "")
 	_agir_maintenu(_delta)
 	# Pas de texte sur l'écran de jeu : l'objet visé brille et le bouton d'action apparaît.
 	# Ce qu'il faut savoir s'apprend en essayant (carnet d'astuces).
@@ -1206,6 +1275,12 @@ func _unhandled_input(event: InputEvent) -> void:
 		_remplir(null)
 		return
 	if _entree_zoom(event):
+		get_viewport().set_input_as_handled()
+		return
+	# clic droit : se servir de ce qu'on a en main
+	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_RIGHT and event.pressed \
+			and _panneau == null and _anneau == null:
+		utiliser_main()
 		get_viewport().set_input_as_handled()
 		return
 	# Toucher le sol et garder le doigt posé : l'humain marche vers le doigt, et s'arrête au relâché.
@@ -1256,7 +1331,14 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	elif Etat.invite and ["suivant", "vitesse", "pause_jeu", "sauver_vite", "charger_vite"].any(func(a): return event.is_action(a)):
 		Etat.dire(_ensemble().message("a_l_hote"))
+	elif event.is_action("agir") and _vivre_a_manger():
+		utiliser_main()
+	elif event.physical_keycode >= KEY_1 and event.physical_keycode < KEY_1 + Etat.emplacements().size():
+		# rangée des chiffres, par la place de la touche (sur un clavier français, elle écrit & é " …)
+		Etat.choisir_case(Etat.emplacements()[event.physical_keycode - KEY_1])
 	elif event.is_action("agir"):
+		if _selection != null and is_instance_valid(_selection) and _selection.has_method("verifier"):
+			_montrer_outil(_selection.verifier())
 		partie.agir_le_plus_proche()
 	elif event.is_action("zoom_plus"):
 		partie.zoomer(1)
@@ -1265,8 +1347,8 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action("suivant"):
 		partie.selectionner_suivant()
 		maj_tribu()
-	elif event.is_action("manger"):
-		partie.manger()
+	elif event.is_action("utiliser"):
+		utiliser_main()
 	elif event.is_action("vitesse"):
 		partie.changer_vitesse()
 		_maj_vitesse()
@@ -1287,7 +1369,8 @@ func _point_du_monde(p: Vector2) -> Vector2:
 	return partie.monde.get_canvas_transform().affine_inverse() * p
 
 
-## Zoom de la caméra : molette (un cran = un niveau), pincement à deux doigts (zoom libre, calé sur
+## La molette seule choisit la case de la barre d'inventaire.
+## Zoom de la caméra : Ctrl + molette (un cran = un niveau), pincement à deux doigts (zoom libre, calé sur
 ## le niveau le plus proche au relâché), pincement du pavé tactile. Renvoie vrai si l'évènement est pris.
 func _entree_zoom(event: InputEvent) -> bool:
 	if event is InputEventScreenTouch:
@@ -1322,7 +1405,12 @@ func _entree_zoom(event: InputEvent) -> bool:
 		return false
 	if event is InputEventMouseButton and event.pressed \
 			and event.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
-		partie.zoomer(1 if event.button_index == MOUSE_BUTTON_WHEEL_UP else -1)
+		var haut: bool = event.button_index == MOUSE_BUTTON_WHEEL_UP
+		if event.is_command_or_control_pressed():
+			partie.zoomer(1 if haut else -1)
+		elif Time.get_ticks_msec() - _molette_ms >= int(Donnees.molette.get("delai_ms", 45)):
+			_molette_ms = Time.get_ticks_msec()
+			Etat.case_suivante(-1 if haut else 1)
 		return true
 	if event is InputEventMagnifyGesture:
 		_geste *= event.factor
@@ -1527,6 +1615,9 @@ func _remplir(arg) -> void:
 		return
 	_panneau.reset_size()
 	var vp := _taille_ecran()
+	if _panneau_nom == "sac":
+		vp.y -= barre.hauteur()      # le sac s'ouvre au-dessus de la barre d'inventaire
+	var place := vp
 	# une fenêtre plus grande que l'écran défile au lieu de déborder (petit écran, fenêtre réduite)
 	var marge := Vector2(8, 8)   # (l'atelier, lui, occupe exactement tout l'écran)
 	# trop large : la fenêtre entière est réduite pour tenir en largeur (rien de coupé à droite),
@@ -1553,7 +1644,7 @@ func _remplir(arg) -> void:
 	if _plein_ecran():
 		_panneau.position = Vector2.ZERO     # plein écran, collé au coin : rien ne dépasse ni ne manque
 	else:
-		_panneau.position = ((_taille_ecran() - _panneau.size * _panneau.scale) / 2).round()
+		_panneau.position = ((place - _panneau.size * _panneau.scale) / 2).round()
 
 
 ## Titre de fenêtre : centré, couleur d'os, souligné de la frise de l'âge.
@@ -1889,7 +1980,7 @@ func _style_sac() -> StyleBoxTexture:
 	return s
 
 
-## Case cousue d'inventaire ; « choisie » = liseré clair (outil équipé).
+## Case cousue d'inventaire ; « choisie » = liseré clair (ce qu'on a en main).
 func _style_case(choisie: bool) -> StyleBoxTexture:
 	var s := StyleBoxTexture.new()
 	s.texture = Donnees.texture("ui/sac_case_choisie.png" if choisie else "ui/sac_case.png")
@@ -1979,7 +2070,7 @@ func grille_inventaire(parent: Control, au_toucher: Callable, quantite: Callable
 	for id in ids:
 		var n: int = quantite.call(id) if quantite.is_valid() else Etat.quantite_sac(id)
 		var chemin := Donnees.icone_ressource(id)
-		var c := _case_sac(Donnees.texture(chemin) if chemin != "" else null, n, Etat.est_equipe(id) and not is_same(source, Etat.reserve), 20, au_toucher.bind(id))
+		var c := _case_sac(Donnees.texture(chemin) if chemin != "" else null, n, Etat.est_en_main(id) and not is_same(source, Etat.reserve), 20, au_toucher.bind(id))
 		c.tooltip_text = "%s · %s" % [Donnees.nom_ressource(id), JaugePoids.en_clair(Etat.poids(id))]
 		c.set_meta("ressource", id)
 		grille.add_child(c)
@@ -2009,32 +2100,13 @@ func _remplir_sac(boite: Control) -> void:
 	var corps := HBoxContainer.new()
 	corps.add_theme_constant_override("separation", 6)
 	boite.add_child(corps)
-	# équipement : la main, puis la ceinture. Toucher l'outil de la ceinture le prend en main (il
-	# faut l'outil EN MAIN pour agir, règle d'Axel du 20/12) ; toucher la main le remet au sac.
-	var equip := VBoxContainer.new()
-	equip.add_theme_constant_override("separation", 4)
-	corps.add_child(equip)
-	for e in Donnees.inventaire.get("emplacements", []):
-		var id: String = Etat.equipement.get(e["id"], "")
-		var tex: Texture2D = null
-		if id != "" and Donnees.icone_ressource(id) != "":
-			tex = Donnees.texture(Donnees.icone_ressource(id))
-		elif e.has("icone_vide"):
-			tex = Donnees.texture(e["icone_vide"])
-		var empl: String = e["id"]
-		var en_main := empl == str(Etat.emplacements()[0]) if not Etat.emplacements().is_empty() else true
-		var c := _case_sac(tex, 0, id != "", 28, func():
-			_sac_nom = ""
-			if en_main:
-				Etat.desequiper(empl)
-			else:
-				Etat.equiper(id))
-		c.tooltip_text = "%s : %s" % [e.get("nom", empl), Donnees.nom_ressource(id)] if id != "" else str(e.get("nom", empl))
-		if id == "":
-			c.disabled = true
-		equip.add_child(c)
-	corps.add_child(_motif("ui/sac_cordon.png", Vector2(4, 0)))
-	grille_inventaire(corps, _toucher_sac)
+	var grille := grille_inventaire(corps, _toucher_sac)
+	# du sac à la barre du bas, et de la barre au fond du sac, en glissant
+	for c in grille.get_children():
+		var id := str(c.get_meta("ressource", ""))
+		c.set_drag_forwarding(func(_p): return BarreInventaire.paquet(c, id) if id != "" else null,
+			func(_p, d): return d is Dictionary and d.get("case", "") != "",
+			func(_p, d): Etat.desequiper(d["case"]))
 	_pied_du_sac(boite)
 
 
@@ -2185,11 +2257,11 @@ func _motif(chemin: String, taille_min: Vector2) -> TextureRect:
 	return m
 
 
-## Toucher dans le sac : un outil se prend en main, autre chose montre seulement son nom.
+## Toucher dans le sac : un outil ou un vivre se prend en main, autre chose montre seulement son nom.
 func _toucher_sac(id: String) -> void:
 	_sac_nom = Donnees.nom_ressource(id)
 	_sac_choix = id
-	if Etat.est_outil(id):
+	if (Etat.est_outil(id) or Etat.est_aliment(id)) and not Etat.est_en_main(id):
 		Etat.equiper(id)
 	else:
 		_rafraichir_panneau()
@@ -2664,7 +2736,7 @@ func _suivre_etiquette() -> void:
 	while c != null and c.tooltip_text == "":
 		c = c.get_parent() as Control
 	# une fenêtre ouverte : seuls ses propres éléments (et sa croix) se nomment
-	if c != null and _panneau != null and is_instance_valid(_panneau) and not _panneau.is_ancestor_of(c) and c != _croix:
+	if c != null and _panneau != null and is_instance_valid(_panneau) and not _panneau.is_ancestor_of(c) and c != _croix and c.get_parent() != barre:
 		c = null
 		sur = _panneau
 	if c != null and c.is_visible_in_tree():

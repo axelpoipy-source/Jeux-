@@ -42,6 +42,7 @@ var toucher: Dictionary = {}   # réglages du pointeur (double appui pour courir
 var joystick: Dictionary = {}  # manette virtuelle des écrans tactiles (carte vue de dessus)
 var barre: Dictionary = {}        # icônes du haut à droite : zone de toucher (pc, tactile)
 var bouton_agir: Dictionary = {}  # taille du bouton d'action, agrandi sur écran tactile
+var molette: Dictionary = {}       # molette : choix de la case de la barre d'inventaire
 var ramassage_continu: Dictionary = {}  # action maintenue : enchaîner les gestes autour de soi
 var noms_commandes: Dictionary = {}
 const FICHIER_CONTROLES := "user://controles.json"
@@ -179,6 +180,7 @@ func charger() -> void:
 	bouton_agir = c.get("bouton_agir", {})
 	barre = c.get("barre", {})
 	ramassage_continu = c.get("ramassage_continu", {})
+	molette = c.get("molette", {})
 	controles_defaut = c.get("actions", {})
 	noms_commandes = c.get("noms", {})
 	controles = controles_defaut.duplicate(true)

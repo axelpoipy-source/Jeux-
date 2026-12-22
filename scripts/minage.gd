@@ -114,9 +114,9 @@ static func outils_de(def: Dictionary = {}) -> Array:
 	return def.get("minage", {}).get("outils", Donnees.minage.get("outils", []))
 
 
-## L'outil de minage tenu EN MAIN (règle d'Axel du 20/12), ou {} : un pic pendu à la ceinture
+## L'outil de minage tenu EN MAIN (règle d'Axel du 20/12), ou {} : un pic de la barre
 ## ou resté au fond du sac ne sert pas.
-## meneur faux : un villageois qui travaille seul prend aussi un pic à la ceinture.
+## meneur faux : un villageois qui travaille seul prend aussi un pic de la barre.
 static func outil(meneur := true, def: Dictionary = {}) -> Dictionary:
 	for ou in outils_de(def):
 		if Etat.outil_pret("", str(ou["ressource"]), meneur):
@@ -129,7 +129,7 @@ static func verifier(o: Node, meneur := true) -> Dictionary:
 		var ou_est := ""
 		for ou in outils_de(o.def):
 			var ici := Etat.ou_est_outil("", str(ou["ressource"]))
-			if ici == "ceinture" or (ici == "sac" and ou_est == ""):
+			if ici == "barre" or (ici == "sac" and ou_est == ""):
 				ou_est = ici
 		if ou_est != "":
 			return Etat.outil_pas_en_main(ou_est)
@@ -138,8 +138,8 @@ static func verifier(o: Node, meneur := true) -> Dictionary:
 	return {"ok": true, "raison": ""}
 
 
-## L'outil qui porte le coup : celui en main ; pour un villageois qui mine seul, un pic à la
-## ceinture.
+## L'outil qui porte le coup : celui en main ; pour un villageois qui mine seul, un pic de
+## la barre.
 static func _outil_du_coup(def: Dictionary = {}) -> Dictionary:
 	var ou := outil(true, def)
 	return ou if not ou.is_empty() else outil(false, def)

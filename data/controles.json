@@ -25,7 +25,8 @@
     "fabriquer": [
       "C"
     ],
-    "manger": [
+    "utiliser": [
+      "F",
       "M"
     ],
     "arbre": [
@@ -91,7 +92,7 @@
     "bas": "Aller en bas",
     "agir": "Agir / ramasser",
     "fabriquer": "Fabriquer",
-    "manger": "Manger",
+    "utiliser": "Utiliser ce qu'on a en main (ou clic droit)",
     "arbre": "Savoirs",
     "pause_jeu": "Pause",
     "vitesse": "Vitesse",
@@ -108,7 +109,7 @@
     "carte": "Carte du monde",
     "tribu": "Tribu",
     "pile": "Toute la pile (à l'atelier)",
-    "tiroir": "Tribu, bâtiments, réglages",
+    "tiroir": "Tribu, réglages",
     "livre": "Livre de recettes"
   },
   "camera": {
@@ -117,7 +118,7 @@
     "avance_px": 28,
     "lissage_avance_s": 0.8,
     "zoom": {
-      "note": "Zoom de la caméra : molette de la souris, pincement à deux doigts, pavé tactile ou touches + / -. niveaux = zoom de la caméra (2 = vue normale, 1 = deux fois plus de monde à l'écran, 4 = gros plan) ; au relâché d'un pincement la caméra se cale sur le niveau le plus proche. lissage_s : durée du glissement d'un niveau à l'autre.",
+      "note": "Zoom de la caméra : Ctrl + molette (la molette seule choisit la case de la barre d'inventaire, demande d'Axel du 22/12), pincement à deux doigts, pavé tactile ou touches + / -. niveaux = zoom de la caméra (2 = vue normale, 1 = deux fois plus de monde à l'écran, 4 = gros plan) ; au relâché d'un pincement la caméra se cale sur le niveau le plus proche. lissage_s : durée du glissement d'un niveau à l'autre.",
       "niveaux": [
         1,
         2,
@@ -169,6 +170,10 @@
       "fouiller"
     ],
     "delai_s": 0.3
+  },
+  "molette": {
+    "note": "La molette seule passe d'une case à l'autre de la barre d'inventaire. delai_ms : temps minimal entre deux cases, pour qu'un pavé tactile ne les fasse pas défiler d'un trait.",
+    "delai_ms": 45
   },
   "barre": {
     "note": "Icônes du haut à droite (demande d'Axel, 21/12 : plus petites et discrètes). Sur PC le dessin fait 10 unités sur un disque de 14 ; sur écran tactile, 20 unités sur un disque de 26 (22/12 : trop petit au doigt, dossier ui/barre/grand). pc et tactile : côté de la zone de toucher en unités d'interface (l'écran fait 270 de haut), plus grande sur téléphone pour le doigt. Zone agrandie le 21/12 au soir (Axel avait du mal à cliquer) : 18 et 22, puis 28 au doigt le 22/12.",

@@ -177,6 +177,7 @@ func geste(duree: float, fin: Callable, vers = null, anim := "action") -> void:
 			sprite.flip_h = d.x < 0.0
 	sprite.speed_scale = 1.0
 	sprite.play(FabriqueSprites.nom(sprite, anim, vue))
+	_maj_outil_main()
 
 
 # ------------------------------------------------------------------ outil en main
@@ -240,34 +241,73 @@ func _animation_outillee(nom: String, id: String, allure := 1.0) -> bool:
 			sf.add_frame(nom_outil, sf.get_frame_texture(nom, int(i)))
 	_outil_anim = nom_outil
 	_outil_suivi = m.get("suivi", [])
-	if _outil_id != id or _outil_main == null:
-		_outil_id = id
-		if _outil_main == null:
-			_outil_main = Sprite2D.new()
-			_outil_main.z_index = 1
-			add_child(_outil_main)
-		var at := AtlasTexture.new()
-		at.atlas = Donnees.texture(str(od["feuille"]))
-		_outil_main.texture = at
+	_dessiner_tenu(id)
 	return true
 
 
-## Place l'outil dans la main d'après l'image en cours ; le cache hors des gestes outillés.
+## Prépare l'image de ce qu'on tient : un outil tourné (data/outils_en_main.json « outils »), sinon
+## l'icône de la ressource (baies, torche, bois…).
+func _dessiner_tenu(id: String) -> void:
+	if _outil_id == id and _outil_main != null:
+		return
+	_outil_id = id
+	if _outil_main == null:
+		_outil_main = Sprite2D.new()
+		_outil_main.z_index = 1
+		add_child(_outil_main)
+	var od: Dictionary = Donnees.outils_en_main.get("outils", {}).get(id, {})
+	if od.is_empty():
+		var chemin := Donnees.icone_ressource(id)
+		_outil_main.texture = Donnees.texture(chemin) if chemin != "" else null
+		return
+	var at := AtlasTexture.new()
+	at.atlas = Donnees.texture(str(od["feuille"]))
+	_outil_main.texture = at
+
+
+## Hors des gestes : ce qu'on a en main (case choisie de la barre) se voit au repos, à la marche et
+## à la course. Renvoie faux s'il n'y a rien à montrer (mains nues, couché, en bateau…).
+func _montrer_tenu() -> bool:
+	if sprite == null or _couche or (occupe() and not distant):
+		return false
+	var id: String = str(_reseau.get("outil", "")) if distant else (Etat.en_main() if selectionne else "")
+	if id == "" or not Donnees.ressources.has(id):
+		return false
+	var src: Array = _sources.get(String(sprite.animation), [])
+	if src.is_empty():
+		return false
+	var suivi: Array = Donnees.outils_en_main.get("repos", {}).get(src[0], {}).get(str(src[1]), [])
+	var eau := get_node_or_null("DansLEau")
+	if sprite.frame >= suivi.size() or (eau != null and str(eau.bateau) != ""):
+		return false
+	_dessiner_tenu(id)
+	var angle := float(Donnees.outils_en_main.get("reglages", {}).get("angle_repos", -60))
+	_poser_dans_la_main([suivi[sprite.frame][0], suivi[sprite.frame][1], angle])
+	return true
+
+
+## Place l'outil dans la main d'après l'image en cours : pendant un geste outillé, ou au repos.
 func _maj_outil_main() -> void:
+	if _montrer_tenu():
+		_outil_main.visible = true
+		return
 	if _outil_main == null:
 		return
 	var actif := _outil_anim != "" and sprite != null and sprite.animation == _outil_anim and sprite.frame < _outil_suivi.size() \
 			and (distant or occupe() and Etat.en_main() == _outil_id)
 	_outil_main.visible = actif
-	if not actif:
-		return
+	if actif:
+		_poser_dans_la_main(_outil_suivi[sprite.frame])
+
+
+## p : [x, y, angle] de la main, en unités du monde depuis l'origine du sprite.
+func _poser_dans_la_main(p: Array) -> void:
 	var od: Dictionary = Donnees.outils_en_main.get("outils", {}).get(_outil_id, {})
 	var n := int(Donnees.outils_en_main.get("reglages", {}).get("angles", 16))
 	var c := float(od.get("case", 32)) / 2.0          # taille d'une case en unités du monde
-	var p: Array = _outil_suivi[sprite.frame]
 	var k := posmod(int(round(float(p[2]) / (360.0 / n))), n)
-	var at := _outil_main.texture as AtlasTexture
-	at.region = Rect2(k * c, 0, c, c)
+	if _outil_main.texture is AtlasTexture:
+		(_outil_main.texture as AtlasTexture).region = Rect2(k * c, 0, c, c)
 	_outil_main.flip_h = sprite.flip_h
 	_outil_main.position = sprite.position + Vector2(-float(p[0]) if sprite.flip_h else float(p[0]), float(p[1]))
 
@@ -388,6 +428,8 @@ func _process(delta: float) -> void:
 	if distant:
 		_suivre_reseau(delta)
 		return
+	if not occupe():
+		_maj_outil_main()
 	if occupe():
 		_geste_restant -= delta
 		_effet_du_geste(delta)

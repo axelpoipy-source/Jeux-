@@ -48,9 +48,10 @@ var recettes_connues: Dictionary = {}
 # événements déjà survenus dans cette tentative (pour les recettes pressenties, « decouverte »)
 var evenements_vus: Dictionary = {}
 var _intuition_attente := 0.0
-# outils équipés : emplacement (data/inventaire.json) -> id de ressource. Ils restent comptés
-# dans le stock ; seuls les outils équipés servent aux gestes (minage, pêche...).
+# barre d'inventaire du bas : case (« case1 »…) -> id de ressource. Ce qu'elle montre reste compté
+# dans le sac ; la case choisie est ce qu'on a en main.
 var equipement: Dictionary = {}
+var case_main := "case1"
 signal equipement_change
 # guide du début de partie (scripts/guide.gd) : {"etape": n, "rappels": [id vus], "fini": bool}
 var guide: Dictionary = {}
@@ -58,7 +59,7 @@ var guide: Dictionary = {}
 var invite := false                   # le monde affiché est celui de l'hôte : rien ne se décide ni ne se sauve ici
 var joueurs: Dictionary = {}          # identité d'un joueur invité -> id du membre qu'il dirige
 var diriges: Dictionary = {}          # membres dirigés par un joueur, sur un autre appareil ou ici
-var sacs: Dictionary = {}             # membre dirigé par un invité -> {"inventaire", "equipement"} : chacun a le sien
+var sacs: Dictionary = {}             # membre dirigé par un invité -> {"inventaire", "equipement", "case_main"} : chacun a le sien
 var acteur := 0                       # hôte : le membre de l'invité dont on fait l'action en ce moment (0 : l'hôte)
 signal pour_un_joueur(id: int, quoi: String, valeur)          # hôte : ce que l'action d'un invité doit lui montrer
 signal pour_hote(nom: String, args: Array, muet: bool)        # invité : une action à faire dans le monde de l'hôte
@@ -88,6 +89,7 @@ func nouvelle_partie(g: int, personne: Dictionary = {}) -> void:
 	recettes_connues.clear()
 	evenements_vus.clear()
 	equipement.clear()
+	case_main = "case1"
 	guide = {}
 	joueurs.clear()
 	diriges.clear()
@@ -972,18 +974,21 @@ func dire(texte: String) -> void:
 func au_nom_de(id: int, pres_du_camp: bool, faire: Callable):
 	if not sacs.has(id):
 		sacs[id] = {"inventaire": {}, "equipement": {}}
-	var avant := [inventaire, equipement, acteur, au_camp, portee_stock]
+	var avant := [inventaire, equipement, acteur, au_camp, portee_stock, case_main]
 	inventaire = sacs[id]["inventaire"]
 	equipement = sacs[id]["equipement"]
+	case_main = sacs[id].get("case_main", "case1")
 	acteur = id
 	au_camp = pres_du_camp
 	portee_stock = ""
 	var r = faire.call()
+	sacs[id]["case_main"] = case_main
 	inventaire = avant[0]
 	equipement = avant[1]
 	acteur = avant[2]
 	au_camp = avant[3]
 	portee_stock = avant[4]
+	case_main = avant[5]
 	return r
 
 
@@ -1000,19 +1005,19 @@ func vers_dict_pour(id: int) -> Dictionary:
 
 func sac_de(id: int) -> Dictionary:
 	var s: Dictionary = sacs.get(id, {"inventaire": {}, "equipement": {}})
-	return {"inventaire": s["inventaire"].duplicate(), "equipement": s["equipement"].duplicate(), "reserve": reserve.duplicate()}
+	return {"inventaire": s["inventaire"].duplicate(), "equipement": s["equipement"].duplicate(), "case_main": s.get("case_main", "case1"), "reserve": reserve.duplicate()}
 
 
 ## Invité : l'état envoyé par l'hôte. garder_sac : des actions d'ici ne lui sont pas encore parvenues,
 ## le sac d'ici est plus frais que le sien. L'interface n'est prévenue que de ce qui a changé.
 func recevoir(d: Dictionary, garder_sac: bool) -> void:
 	if garder_sac:
-		d.merge({"inventaire": inventaire.duplicate(), "equipement": equipement.duplicate(), "reserve": reserve.duplicate()}, true)
-	var avant := [inventaire.duplicate(), equipement.duplicate(), reserve.duplicate()]
+		d.merge({"inventaire": inventaire.duplicate(), "equipement": equipement.duplicate(), "case_main": case_main, "reserve": reserve.duplicate()}, true)
+	var avant := [inventaire.duplicate(), equipement.duplicate(), reserve.duplicate(), case_main]
 	set_block_signals(true)
 	depuis_dict(d)
 	set_block_signals(false)
-	if avant != [inventaire, equipement, reserve]:
+	if avant != [inventaire, equipement, reserve, case_main]:
 		inventaire_change.emit()
 		equipement_change.emit()
 	besoins_change.emit()
@@ -1024,6 +1029,7 @@ func recevoir_sac(d: Dictionary) -> void:
 			var ici: Dictionary = get(cle)
 			ici.clear()
 			ici.merge(d[cle])
+	case_main = str(d.get("case_main", case_main))
 	inventaire_change.emit()
 	equipement_change.emit()
 
@@ -1300,17 +1306,21 @@ func lacher(id: String, n: int) -> int:
 	return k
 
 
-# ------------------------------------------------------------------ équipement
-## Ids des emplacements d'outils, dans l'ordre (le premier est la main).
+# ------------------------------------------------------------------ barre d'inventaire
+## Ids des cases de la barre du bas (data/inventaire.json « barre »), de gauche à droite.
 func emplacements() -> Array:
 	var ids: Array = []
-	for e in Donnees.inventaire.get("emplacements", []):
-		ids.append(e["id"])
+	for i in int(Donnees.inventaire.get("barre", {}).get("cases", 8)):
+		ids.append("case%d" % (i + 1))
 	return ids
 
 
 func est_outil(id: String) -> bool:
 	return Donnees.ressources.get(id, {}).has("outil")
+
+
+func est_aliment(id: String) -> bool:
+	return Donnees.ressources.get(id, {}).get("aliment") != null
 
 
 func _rang(id: String) -> int:
@@ -1321,12 +1331,12 @@ func _gestes(id: String) -> Array:
 	return Donnees.ressources.get(id, {}).get("outil", {}).get("gestes", [])
 
 
+## Cette ressource est-elle dans la barre (en main ou à portée de main) ?
 func est_equipe(id: String) -> bool:
 	return id in equipement.values() and quantite_sac(id) > 0
 
 
-## Un outil équipé sert-il à ce geste (« gestes » de son bloc outil) ?
-## Un outil pour ce geste est-il dans le stock (équipé ou au sac) ?
+## Un outil pour ce geste est-il dans le stock (dans la barre ou au fond du sac) ?
 func possede_outil_pour(geste: String) -> bool:
 	for id in inventaire:
 		if geste in _gestes(id) and quantite_sac(id) > 0:
@@ -1334,7 +1344,10 @@ func possede_outil_pour(geste: String) -> bool:
 	return false
 
 
+## Un outil de la barre qui sert à ce geste, celui en main d'abord.
 func outil_equipe_pour(action: String) -> String:
+	if en_main_pour(action) != "":
+		return en_main()
 	for e in emplacements():
 		var id: String = equipement.get(e, "")
 		if id != "" and quantite_sac(id) > 0 and action in _gestes(id):
@@ -1342,13 +1355,10 @@ func outil_equipe_pour(action: String) -> String:
 	return ""
 
 
-## L'outil tenu en main (premier emplacement), "" à mains nues. Demande d'Axel (20/12) : l'outil
-## qu'exige une action doit être EN MAIN, pas seulement à la ceinture.
+## Ce qu'on tient : la ressource de la case choisie, "" à mains nues. Demande d'Axel (20/12) :
+## l'outil qu'exige une action doit être EN MAIN, pas seulement dans la barre.
 func en_main() -> String:
-	var ordre := emplacements()
-	if ordre.is_empty():
-		return ""
-	var id: String = equipement.get(ordre[0], "")
+	var id: String = equipement.get(case_main, "")
 	return id if id != "" and quantite_sac(id) > 0 else ""
 
 
@@ -1362,34 +1372,35 @@ func en_main_pour(action: String) -> String:
 	return id if id != "" and action in _gestes(id) else ""
 
 
-## Refus d'une action faute d'outil en main : où est l'outil (« ceinture » ou « sac ») dit quoi
-## faire (data/inventaire.json « message_outil_ceinture » / « message_outil_au_sac »).
+## Refus d'une action faute d'outil en main : où est l'outil (« barre », « sac », « reserve ») dit
+## quoi faire (data/inventaire.json « message_outil_* »).
 func outil_pas_en_main(ou: String) -> Dictionary:
 	essayer("echec:outil_au_sac")
-	var cle: String = {"ceinture": "message_outil_ceinture", "reserve": "message_outil_reserve"}.get(ou, "message_outil_au_sac")
-	return {"ok": false, "raison": Donnees.inventaire.get(cle, "Il faut prendre l'outil en main.")}
+	var cle: String = {"barre": "message_outil_barre", "reserve": "message_outil_reserve"}.get(ou, "message_outil_au_sac")
+	return {"ok": false, "outil": ou, "raison": Donnees.inventaire.get(cle, "Il faut prendre l'outil en main.")}
 
 
 ## L'outil qu'il faut pour ce geste (ou cet outil précis) est-il prêt ? Le meneur doit le tenir en
-## main ; un villageois qui travaille seul peut le prendre à la ceinture.
+## main ; un villageois qui travaille seul peut le prendre dans la barre.
 func outil_pret(action: String, id := "", meneur := true) -> bool:
 	if meneur:
 		return (id != "" and est_en_main(id)) or en_main_pour(action) != ""
 	return (id != "" and est_equipe(id)) or outil_equipe_pour(action) != ""
 
 
-## Un outil qui sert sans être tenu (panier porté au dos : bloc « outil.porte » = "ceinture").
+## Un outil qui sert sans être tenu : le panier porté au dos (bloc « outil.porte » = "dos"), dès
+## qu'il est au sac.
 func _sert_porte(id: String) -> bool:
-	return str(Donnees.ressources.get(id, {}).get("outil", {}).get("porte", "")) == "ceinture"
+	return str(Donnees.ressources.get(id, {}).get("outil", {}).get("porte", "")) == "dos"
 
 
-## Où est l'outil qu'il faudrait pour ce geste (ou cet outil précis) : "main", "ceinture" (équipé
-## mais pas en main), "sac", ou "" si on n'en a pas.
+## Où est l'outil qu'il faudrait pour ce geste (ou cet outil précis) : "main", "barre" (sous la
+## main mais pas choisi), "sac", "reserve", ou "" si on n'en a pas.
 func ou_est_outil(action: String, id := "") -> String:
 	if (id != "" and est_en_main(id)) or en_main_pour(action) != "":
 		return "main"
 	if (id != "" and est_equipe(id)) or outil_equipe_pour(action) != "":
-		return "ceinture"
+		return "barre"
 	if (id != "" and quantite_sac(id) > 0) or possede_outil_pour(action):
 		return "sac"
 	if au_camp:
@@ -1401,17 +1412,13 @@ func ou_est_outil(action: String, id := "") -> String:
 
 ## Ce que les outils apportent à un geste, d'après leur bloc « outil.effets.<action> » :
 ## durée (facteur, le meilleur outil l'emporte), rendement (facteur sur la récolte, idem) et bonus
-## (ressources en plus, cumulées). Compte l'outil EN MAIN, plus ceux qui servent portés
-## (« outil.porte » = "ceinture", le panier) ; jamais ceux du sac ni un outil de travail pendu à
-## la ceinture (règle d'Axel du 20/12 : on se sert de ce qu'on a en main).
+## (ressources en plus, cumulées). Compte l'outil EN MAIN, plus ceux qui servent portés au dos (le
+## panier) ; jamais un outil de travail resté dans la barre ou au sac (règle d'Axel du 20/12).
 func effet_outils(action: String) -> Dictionary:
 	var r := {"duree": 1.0, "rendement": 1.0, "bonus": {}}
 	var main := en_main()
-	for e in emplacements():
-		var id: String = equipement.get(e, "")
-		if id == "" or quantite_sac(id) <= 0:
-			continue
-		if id != main and not _sert_porte(id):
+	for id in inventaire:
+		if quantite_sac(id) <= 0 or (id != main and not _sert_porte(id)):
 			continue
 		var ef: Dictionary = Donnees.ressources.get(id, {}).get("outil", {}).get("effets", {}).get(action, {})
 		if ef.is_empty():
@@ -1423,7 +1430,7 @@ func effet_outils(action: String) -> Dictionary:
 	return r
 
 
-## Emplacement où est un outil, "" s'il est au sac.
+## Case de la barre où est une ressource, "" si elle est au fond du sac.
 func emplacement_de(id: String) -> String:
 	for e in equipement:
 		if equipement[e] == id:
@@ -1431,27 +1438,72 @@ func emplacement_de(id: String) -> String:
 	return ""
 
 
-## Prendre un outil en main : l'outil en main glisse à la ceinture (emplacement suivant), et
-## ainsi de suite ; le dernier retourne au sac. Un outil déjà équipé remonte en main.
+## Choisir une case de la barre : ce qu'elle contient passe en main (rien, si elle est vide).
+func choisir_case(e: String) -> void:
+	if e == case_main or not (e in emplacements()):
+		return
+	case_main = e
+	_prevenir_hote("choisir_case", [e])
+	equipement_change.emit()
+
+
+## Case suivante (sens 1) ou précédente (-1), en boucle : la molette de la souris.
+func case_suivante(sens: int) -> void:
+	var cases := emplacements()
+	choisir_case(cases[posmod(cases.find(case_main) + sens, cases.size())])
+
+
+## Prendre en main une ressource du sac (outil, vivre, matériau). Déjà dans la barre, on choisit sa
+## case ; sinon elle va dans une case libre (celle en main d'abord), ou à la place de ce qu'on tient,
+## qui retourne au fond du sac.
 func equiper(id: String) -> void:
 	if quantite_sac(id) <= 0 and au_camp:
 		reprendre(id, 1)
-	if not est_outil(id) or quantite_sac(id) <= 0:
+	if quantite_sac(id) <= 0:
 		return
-	var ordre := emplacements()
-	if ordre.is_empty():
-		return
-	var portes: Array = [id]
-	for e in ordre:
-		var o: String = equipement.get(e, "")
-		if o != "" and o != id:
-			portes.append(o)
-	equipement.clear()
-	for i in mini(ordre.size(), portes.size()):
-		equipement[ordre[i]] = portes[i]
+	var e := emplacement_de(id)
+	if e == "":
+		e = _case_libre()
+		if e == "":
+			e = case_main
+		equipement[e] = id
+	case_main = e
 	_prevenir_hote("equiper", [id])
-	essayer("fait:equiper")
+	if est_outil(id):
+		essayer("fait:equiper")
 	equipement_change.emit()
+
+
+## Mettre une ressource dans une case précise ; si elle était déjà dans la barre, les deux cases
+## échangent leur contenu.
+func ranger_en_case(id: String, e: String) -> void:
+	if quantite_sac(id) <= 0 or not (e in emplacements()):
+		return
+	var avant := emplacement_de(id)
+	if avant == e:
+		return
+	if avant != "":
+		if equipement.has(e):
+			equipement[avant] = equipement[e]
+		else:
+			equipement.erase(avant)
+	equipement[e] = id
+	_prevenir_hote("ranger_en_case", [id, e])
+	equipement_change.emit()
+
+
+## Première case libre : celle en main si elle est vide, sinon de gauche à droite (les vivres se
+## rangent depuis la droite, pour laisser la gauche aux outils).
+func _case_libre(depuis_la_droite := false) -> String:
+	var cases := emplacements()
+	if depuis_la_droite:
+		cases.reverse()
+	elif not equipement.has(case_main):
+		return case_main
+	for e in cases:
+		if not equipement.has(e):
+			return e
+	return ""
 
 
 ## Un outil qu'on vient de fabriquer se prend en main : on l'a déjà entre les doigts, et c'est pour
@@ -1468,43 +1520,60 @@ func prendre_en_main_neuf(produit: Dictionary) -> void:
 			equiper(id)
 
 
-## Remettre au sac l'outil d'un emplacement.
+## Vider une case de la barre : ce qu'elle contenait reste au fond du sac.
 func desequiper(emplacement: String) -> void:
 	if equipement.erase(emplacement):
 		_prevenir_hote("desequiper", [emplacement])
 		equipement_change.emit()
 
 
+## Une ressource épuisée quitte la barre ; après la dernière baie, un autre vivre du sac la remplace.
 func _retirer_de_l_equipement(id: String) -> void:
 	var e := emplacement_de(id)
+	if e == "":
+		return
+	equipement.erase(e)
+	if est_aliment(id):
+		for autre in inventaire:
+			if est_aliment(autre) and quantite_sac(autre) > 0 and emplacement_de(autre) == "":
+				equipement[e] = autre
+				break
+	equipement_change.emit()
+
+
+## Ce qu'on vient d'obtenir se range seul dans la barre s'il se tient et s'utilise : un outil dans
+## une case libre (à défaut, à la place d'un moins bon du même geste, ou d'un vivre qu'on ne tient
+## pas) ; un vivre dans une case libre, sans dépasser « barre.vivres_max » ; jamais un matériau.
+func _equiper_si_utile(id: String) -> void:
+	if emplacement_de(id) != "" or _sert_porte(id):
+		return
+	var e := ""
+	if est_outil(id):
+		e = _case_libre()
+		if e == "":
+			e = _case_a_ceder(id)
+	elif est_aliment(id):
+		var vivres := equipement.values().filter(est_aliment).size()
+		if vivres < int(Donnees.inventaire.get("barre", {}).get("vivres_max", 3)):
+			e = _case_libre(true)
 	if e != "":
-		equipement.erase(e)
+		equipement[e] = id
 		equipement_change.emit()
 
 
-## Un outil qu'on vient d'obtenir s'équipe seul s'il reste une case libre, ou s'il vaut mieux
-## qu'un outil équipé servant au même geste (il prend sa place).
-func _equiper_si_utile(id: String) -> void:
-	if not est_outil(id) or emplacement_de(id) != "":
-		return
-	for e in emplacements():
-		if equipement.get(e, "") == "":
-			equipement[e] = id
-			equipement_change.emit()
-			return
+## Barre pleine : la case qu'un nouvel outil peut prendre, "" s'il reste au fond du sac.
+func _case_a_ceder(id: String) -> String:
 	for e in emplacements():
 		var o: String = equipement[e]
-		var commun := false
-		for g in _gestes(id):
-			if g in _gestes(o):
-				commun = true
-		if commun and _rang(id) > _rang(o):
-			equipement[e] = id
-			equipement_change.emit()
-			return
+		if _rang(id) > _rang(o) and _gestes(id).any(func(g): return g in _gestes(o)):
+			return e
+	for e in emplacements():
+		if e != case_main and not est_outil(equipement[e]):
+			return e
+	return ""
 
 
-## Le meilleur outil équipé pour un geste (id de ressource), "" s'il n'y en a pas.
+## Le meilleur outil de la barre pour un geste (id de ressource), "" s'il n'y en a pas.
 func outil_pour(geste: String) -> String:
 	var meilleur := ""
 	for e in equipement:
@@ -1525,11 +1594,21 @@ func appliquer_besoins(effet: Dictionary, membre_id: int) -> void:
 	besoins_change.emit()
 
 
+## Ce vivre apporterait-il quelque chose à ce membre (un besoin qu'il comble n'est pas plein) ?
+func repas_utile(membre_id: int, id: String) -> bool:
+	var m := membre(membre_id)
+	var al: Dictionary = Donnees.ressources.get(id, {}).get("aliment", {})
+	for b in Donnees.besoins:
+		if float(al.get(b["id"], 0)) > 0.0 and float(m.get("besoins", {}).get(b["id"], b["depart"])) < float(b["max"]) * 0.98:
+			return true
+	return false
+
+
 ## Le membre mange l'aliment le plus nourrissant du stock, en changeant de sorte d'un repas à
-## l'autre quand il le peut : un repas différent du précédent donne en plus le bonus de
+## l'autre quand il le peut (ou celui qu'on lui donne, « choisi ») : un repas différent du précédent donne en plus le bonus de
 ## data/alimentation.json (« variete.bonus_sante »). Renvoie le nom mangé ou "".
-func manger(membre_id: int) -> String:
-	_prevenir_hote("manger", [])
+func manger(membre_id: int, choisi := "") -> String:
+	_prevenir_hote("manger", [choisi])
 	var m := membre(membre_id)
 	var avant: String = str(m.get("dernier_repas", "")) if not m.is_empty() else ""
 	var meilleur := ""
@@ -1553,6 +1632,8 @@ func manger(membre_id: int) -> String:
 	# une autre sorte, si elle nourrit au moins la part voulue du meilleur aliment
 	if autre != "" and avant != "" and valeur_autre >= valeur * float(va.get("part_min", 0.5)):
 		meilleur = autre
+	if est_aliment(choisi) and quantite(choisi) > 0:
+		meilleur = choisi
 	retirer({meilleur: 1})
 	appliquer_besoins(Donnees.ressources[meilleur]["aliment"], membre_id)
 	if not m.is_empty():
@@ -1598,7 +1679,15 @@ func vers_dict() -> Dictionary:
 		"membres": membres.duplicate(true), "prochain_id": prochain_id, "attente_naissance": _attente_naissance,
 		"gestion_tribu": gestion_tribu, "etat_tribu": etat_tribu, "jour": jour,
 		"recettes_connues": recettes_connues.keys(), "evenements_vus": evenements_vus.keys(), "equipement": equipement.duplicate(),
-		"guide": guide.duplicate(true), "joueurs": joueurs.duplicate(), "sacs": sacs.duplicate(true), "duree_annee_s": float(_pop()["duree_annee_s"])}
+		"case_main": case_main, "guide": guide.duplicate(true), "joueurs": joueurs.duplicate(), "sacs": sacs.duplicate(true), "duree_annee_s": float(_pop()["duree_annee_s"])}
+
+
+## La barre d'une sauvegarde ; avant elle (22/12), un outil était en main et un autre à la ceinture.
+func _reprendre_barre(d: Dictionary) -> Dictionary:
+	var r := {}
+	for e in d:
+		r[{"main": "case1", "ceinture": "case2"}.get(str(e), str(e))] = str(d[e])
+	return r
 
 
 func depuis_dict(d: Dictionary) -> void:
@@ -1637,16 +1726,19 @@ func depuis_dict(d: Dictionary) -> void:
 		joueurs[str(j)] = int(d["joueurs"][j])
 	sacs.clear()
 	for id in d.get("sacs", {}):
-		var s := {"inventaire": {}, "equipement": d["sacs"][id].get("equipement", {}).duplicate()}
+		var s := {"inventaire": {}, "equipement": _reprendre_barre(d["sacs"][id].get("equipement", {})),
+			"case_main": str(d["sacs"][id].get("case_main", "case1"))}
 		for x in d["sacs"][id].get("inventaire", {}):
 			s["inventaire"][str(x)] = int(d["sacs"][id]["inventaire"][x])
 		sacs[int(id)] = s
 	equipement.clear()
-	for e in d.get("equipement", {}):
-		if quantite_sac(str(d["equipement"][e])) > 0:
-			equipement[str(e)] = str(d["equipement"][e])
-	# une ancienne sauvegarde n'a pas d'équipement : les outils du stock se rangent seuls
-	if not d.has("equipement"):
+	var barre := _reprendre_barre(d.get("equipement", {}))
+	for e in barre:
+		if quantite_sac(barre[e]) > 0:
+			equipement[e] = barre[e]
+	case_main = str(d.get("case_main", "case1"))
+	# une sauvegarde d'avant la barre : outils et vivres du sac s'y rangent seuls
+	if not d.has("case_main"):
 		for id in inventaire:
 			_equiper_si_utile(id)
 	equipement_change.emit()

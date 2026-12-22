@@ -526,7 +526,7 @@ func entrer_dans_grotte(o: Node) -> void:
 	var ob: Dictionary = Donnees.grottes.get("obscurite", {})
 	var clair := false
 	for s in ob.get("sources", []):
-		clair = clair or Etat.est_equipe(str(s["ressource"]))
+		clair = clair or Etat.est_en_main(str(s["ressource"]))
 	if not clair:
 		Etat.dire(str(ob.get("message_sans_lumiere", "")))
 

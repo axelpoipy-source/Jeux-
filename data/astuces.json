@@ -58,7 +58,7 @@
       "id": "manger",
       "rubrique": "survie",
       "titre": "Manger",
-      "texte": "Le bouton Manger consomme ce que tu portes. Baies, fruits, viande et poisson se complètent : une alimentation variée tient mieux au corps.",
+      "texte": "Choisis un vivre dans la barre du bas, puis touche-le encore une fois (ou clic droit) pour le manger. Baies, fruits, viande et poisson se complètent : une alimentation variée tient mieux au corps.",
       "declencheurs": [
         "signal:repas_mange"
       ]
@@ -208,7 +208,7 @@
       "id": "sac_outils",
       "rubrique": "outils",
       "titre": "Le sac et les mains",
-      "texte": "Tout ce que tu ramasses va dans le sac à dos (icône en haut). Un outil ne sert que s'il est en main : touche-le dans le sac (ou à ta ceinture) pour le prendre en main ; l'ancien passe à la ceinture.",
+      "texte": "Tout ce que tu ramasses va dans le sac à dos (icône en haut). Un outil ne sert que s'il est en main : choisis sa case dans la barre du bas, à la molette ou en la touchant. Du sac, touche-le ou glisse-le dans la barre.",
       "declencheurs": [
         "fait:equiper",
         "echec:outil_au_sac"

@@ -1289,13 +1289,13 @@ func repoussoir_proche(p: Vector2) -> Vector2:
 		if rep.has(cle_r) and o.position.distance_to(p) <= float(rep[cle_r]):
 			return o.position
 	var t: Dictionary = reg.get("torche", {})
-	if not t.is_empty() and heros != null and is_instance_valid(heros) and Etat.est_equipe(str(t.get("ressource", "torche"))) \
+	if not t.is_empty() and heros != null and is_instance_valid(heros) and Etat.est_en_main(str(t.get("ressource", "torche"))) \
 			and heros.position.distance_to(p) <= float(t.get("rayon_px", 70)):
 		return heros.position
 	if not t.is_empty():
 		for h in autres_joueurs():
 			var s: Dictionary = Etat.sacs.get(h.membre_id, {})
-			if str(t.get("ressource", "torche")) in s.get("equipement", {}).values() and h.position.distance_to(p) <= float(t.get("rayon_px", 70)):
+			if str(t.get("ressource", "torche")) == s.get("equipement", {}).get(s.get("case_main", "case1"), "") and h.position.distance_to(p) <= float(t.get("rayon_px", 70)):
 				return h.position
 	return Vector2(INF, INF)
 

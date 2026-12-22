@@ -267,7 +267,9 @@
         "id": "faim",
         "icone": "ui/besoin_nourriture.png",
         "objectif": "Mange",
-        "explication": "Tu as faim ! Cueille des baies ou des fruits, puis touche l'icône Manger en haut à droite.",
+        "explication": "Tu as faim ! Cueille des baies ou des fruits, puis choisis-les dans la barre du bas.",
+        "pc": "Clic droit pour manger ce que tu as en main.",
+        "tactile": "Touche encore la case pour manger.",
         "quand": {
           "besoin": "nourriture",
           "sous": 40

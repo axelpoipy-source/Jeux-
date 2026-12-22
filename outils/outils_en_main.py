@@ -12,6 +12,7 @@ Ce script remplit data/outils_en_main.json :
   l'est, sens des aiguilles d'une montre (y vers le bas).
   La main : parmi les pixels du haut du corps qui ont bougé depuis la première image, ceux les plus
   loin du buste ; l'angle va de l'épaule à la main.
+- « repos » : la main hors des gestes (« reglages.repos_animations »), pour montrer ce qu'on tient.
 - « outils » : pour chaque ressource outil (bloc « outil »), une bande d'images (une par angle) dans
   assets/sprites/outils_main/<id>.png, la prise au centre de chaque case ; l'icône de la ressource
   y est tournée sans mélange de couleurs (agrandie x8, tournée au plus proche, réduite au centre).
@@ -178,6 +179,28 @@ def suivre(feuille, ligne, frames, cadre, vue, recul):
     return {"images": list(range(debut, fin + 1)), "suivi": [res[i] for i in range(debut, fin + 1)]}
 
 
+def suivre_repos(feuille, ligne, frames, cadre):
+    """La main au repos, à la marche et à la course (« repos ») : le bord avant de la silhouette (à
+    droite du cadre), entre la taille et les hanches, un peu en retrait. [x, y] par image, en unités
+    du monde depuis l'origine du sprite ; None pour une rangée vide."""
+    im = np.array(Image.open(os.path.join(ASSETS, feuille)).convert("RGBA"))
+    cw, ch = cadre[0] * ART, cadre[1] * ART
+    pts = []
+    for i in range(frames):
+        m = im[ligne * ch:(ligne + 1) * ch, i * cw:(i + 1) * cw, 3] > 0
+        if m.sum() < 50:
+            return None
+        ys, _ = np.nonzero(m)
+        haut, h = ys.min(), ys.max() - ys.min()
+        bande = m.copy()
+        bande[:int(haut + 0.42 * h)] = False
+        bande[int(haut + 0.62 * h):] = False
+        yy, xx = np.nonzero(bande)
+        k = np.argsort(-xx)[:10]
+        pts.append([round((xx[k].mean() - 1.5 - cw / 2) / ART, 1), round((yy[k].mean() + 0.5 - ch) / ART, 1)])
+    return pts
+
+
 # ------------------------------------------------------------------ outils tournés
 def axe_icone(a, centre, inverse=False):
     """Prise (x, y) et angle (degrés, vers la tête de l'outil) d'une icône RGBA."""
@@ -279,6 +302,14 @@ def main():
             if suivi is not None:
                 mains.setdefault(feuille, {})[str(a["ligne"])] = suivi
     d["mains"] = mains
+    repos = {}
+    for feuille, anims, vue, cadre in declarations():
+        for c in reg["repos_animations"]:
+            if c in anims:
+                pts = suivre_repos(feuille, int(anims[c]["ligne"]), int(anims[c]["frames"]), cadre)
+                if pts is not None:
+                    repos.setdefault(feuille, {})[str(anims[c]["ligne"])] = pts
+    d["repos"] = repos
 
     os.makedirs(os.path.join(ASSETS, SORTIE), exist_ok=True)
     outils = {}
