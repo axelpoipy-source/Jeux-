@@ -267,12 +267,20 @@ func objectifs_remplis(_id: String) -> bool:
 	return true
 
 
+## Un savoir qui s'apprend en le faisant (« appris_par » : l'évènement du geste) est maîtrisé aussitôt,
+## sans point : le lit de feuilles, faisable dès le départ (Axel, 18/12), restait sinon à acheter
+## une fois étendu (critique du 22/12).
 func _sur_evenement(ev: String) -> void:
 	# l'idée d'un savoir (« eclairee_par ») : notée quand survient ce qui l'évoque, même s'il est
 	# encore dans l'ombre ; son message n'est dit que s'il est déjà un « ? » de l'arbre
 	for t in Donnees.technologies:
 		var id: String = t["id"]
-		if not etats.has(id) or etat(id) == MAITRISEE or etats[id].get("idee", false):
+		if not etats.has(id) or etat(id) == MAITRISEE:
+			continue
+		if ev == str(t.get("appris_par", "")) and etat(id) == ECLAIREE and not Etat.invite:
+			maitriser(id)
+			continue
+		if etats[id].get("idee", false):
 			continue
 		var d = t.get("eclairee_par", [])
 		if ev in (d if d is Array else [d]):
@@ -322,6 +330,11 @@ func depuis_dict(d: Dictionary) -> void:
 			for p in t.get("prerequis", []):
 				if etat(p) != MAITRISEE:
 					etats[t["id"]]["etat"] = CACHEE
+	_ouvrir_suivants(false)
+	# geste déjà fait dans une sauvegarde d'avant « appris_par » : son savoir est acquis
+	for t in Donnees.technologies:
+		if etat(t["id"]) == ECLAIREE and Etat.evenements_vus.has(str(t.get("appris_par", ""))):
+			etats[t["id"]]["etat"] = MAITRISEE
 	_ouvrir_suivants(false)
 	progression_changee.emit()
 

@@ -110,6 +110,7 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 - Le riz sauvage asiatique et le sorgho africain se côtoient avec les plantes d'Europe : le monde est un assemblage de biomes, pas une carte réelle.
 - Le cactus raquette et le cactus cierge (plantes d'Amérique) restent en décor du désert, sans fruits à cueillir.
 ## Sommeil et lit de feuilles (18/12)
+- Le lit se pose à la place la plus dégagée à trois écarts au plus du personnage : au cœur d'un bois très serré, un feuillage peut encore en couvrir une partie (environ 1 essai sur 15) ; la flèche du guide y mène quand on tombe de sommeil.
 - Dormir dure quelques secondes (6 s au lit de feuilles) et remplit la jauge, de jour comme de nuit : la nuit ne passe pas plus vite pendant le sommeil.
 - Pas de dessin « allongé » dans les feuilles des personnages : le dormeur est l'image de repos tournée d'un quart de tour, posée sur le lit.
 - Un villageois fatigué sans lit à portée s'allonge où il est (récupère 60 %) ; le joueur, lui, a besoin d'un lit. Deux villageois peuvent dormir sur le même lit.

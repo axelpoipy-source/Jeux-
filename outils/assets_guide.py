@@ -5,7 +5,8 @@ qui guide le joueur pas à pas dans les premières technologies, avec des object
 - ui/guide/main.png : le visage du guide, une main négative soufflée à l'ocre rouge sur une paroi,
   comme celles des grottes ornées (le motif de l'arbre des savoirs, en petit et en couleur) ;
 - ui/guide/fleche.png : la flèche d'ocre qui flotte au-dessus de la chose à faire ;
-- ui/guide/coche.png : la coche d'ocre d'un objectif atteint.
+- ui/guide/coche.png : la coche d'ocre d'un objectif atteint ;
+- ui/trop_loin.png : des pas et une flèche, quand on touche un objet hors d'atteinte.
 
 Pixels fins, palette de la préhistoire, contour sombre ; pas d'orange vif (réservé au feu).
 Usage : python3 outils/assets_guide.py   (depuis la racine du projet)
@@ -106,10 +107,25 @@ def ic_coche(t):
     t.membre((7.5, 14), (15.5, 3.5), 0.6, 0.5, "ocre_rouge_4")
 
 
+def ic_trop_loin(t):
+    """Trop loin : des pas à faire. Deux empreintes montent en biais, une flèche d'ocre les prolonge."""
+    def pied(x, y, s):
+        t.ellipse(x, y, 2.1, 3.0, "sable_3")
+        t.ellipse(x - s * 0.4, y + 4.4, 1.6, 1.5, "sable_3")
+        for k, (dx, dy) in enumerate(((-2.0, -3.4), (0.0, -4.4), (2.0, -3.4))):
+            t.rect(x + dx - 0.4, y + dy - 0.4, x + dx + 0.4, y + dy + 0.4, "sable_3")
+    pied(5, 20, 1)
+    pied(12, 13, -1)
+    t.membre((17, 13), (22, 8), 1.5, 1.5, "ocre_rouge_3")
+    t.poly([(17.5, 4), (26, 3), (25, 11.5)], "ocre_rouge_3")
+    t.ligne((18.5, 4.5), (25, 3.8), "ocre_rouge_4")
+
+
 def tout():
     for chemin, dessin, w, h, contour in (("ui/guide/main.png", ic_main, 24, 24, True),
                                           ("ui/guide/fleche.png", ic_fleche, 16, 20, True),
-                                          ("ui/guide/coche.png", ic_coche, 20, 20, True)):
+                                          ("ui/guide/coche.png", ic_coche, 20, 20, True),
+                                          ("ui/trop_loin.png", ic_trop_loin, 28, 28, True)):
         t = Toile(P, w, h)
         dessin(t)
         fin(t, chemin, contour)

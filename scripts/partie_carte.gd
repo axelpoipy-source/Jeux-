@@ -659,6 +659,12 @@ func agir_sur(o: Node, h: Node2D = null) -> void:
 	h.geste(o.duree_usage(), func(): if is_instance_valid(o): o.agir(id), o.position, h.anim_geste(o.def))
 
 
+## Assez près pour qu'un toucher fasse agir : le personnage fait les quelques pas qui manquent.
+func a_portee_de_clic(o: Node2D) -> bool:
+	var r: float = maxf(humain.portee * float(Donnees.toucher.get("portee_clic", 3.0)), o.portee())
+	return humain.position.distance_to(o.position) <= r + o.rayon_solide
+
+
 func toucher_monde(point: Vector2) -> bool:
 	if not placement.is_empty():
 		deplacer_placement(point)
@@ -675,8 +681,12 @@ func toucher_monde(point: Vector2) -> bool:
 	# toucher un objet tout proche agit dessus, sans traverser la carte pour l'atteindre
 	if not bool(Donnees.toucher.get("deplacement_au_clic", false)):
 		var proche = monde.objet_sous(point)
-		if proche and is_instance_valid(proche) and humain.position.distance_to(proche.position) \
-				<= humain.portee * float(Donnees.toucher.get("portee_clic", 3.0)):
+		if proche and is_instance_valid(proche) and not a_portee_de_clic(proche):
+			# hors d'atteinte : un symbole le dit, à l'endroit touché
+			hud.icone_au_point(point, Donnees.texture(str(Donnees.toucher.get("icone_trop_loin", ""))), 2)
+			if hud.guide:
+				hud.guide.rappeler_la_marche()
+		elif proche and is_instance_valid(proche):
 			hud.marquer_cible(proche)
 			var vp: Dictionary = proche.verifier() if proche.has_method("verifier") else {}
 			if not vp.get("ok", true) and not vp.get("manque_chasseurs", false):
@@ -808,14 +818,35 @@ func verifier_recette(r: Dictionary) -> Dictionary:
 ## Où poser l'objet d'une recette (lit de feuilles, foyer…) : à côté du personnage, du côté où il
 ## regarde, sinon de l'autre côté, devant ou derrière, sur la terre sèche ; Vector2.INF si tout est
 ## dans l'eau (test en conditions réelles, 20/12 : le lit de feuilles s'étendait au milieu du gué).
+## Si un arbre ou un rocher le cachait là, on cherche un peu plus loin la place la plus dégagée
+## (critique du 22/12 : le lit disparaissait sous un feuillage).
 func _point_de_pose(r: Dictionary) -> Vector2:
 	var ecart := float(r.get("ecart_px", 14))
 	var face := -1.0 if humain.sprite.flip_h else 1.0
+	var places: Array[Vector2] = []
 	for d in [Vector2(face * ecart, 2), Vector2(-face * ecart, 2), Vector2(0, ecart), Vector2(0, -ecart)]:
 		var q: Vector2 = humain.position + d
 		if monde.eau_a(q) == 0:
-			return q
-	return Vector2.INF
+			places.append(q)
+	if places.is_empty():
+		return Vector2.INF
+	for k in [1.5, 2.0, 2.5, 3.0]:
+		for i in 16:
+			var q: Vector2 = humain.position + Vector2.from_angle(TAU * i / 16.0) * ecart * k
+			if monde.eau_a(q) == 0 and monde.sous_terre(q) == monde.sous_terre(humain.position):
+				places.append(q)
+	var taille := FabriqueSprites.taille(Donnees.objets[r["place_objet"]]["sprite"])
+	var voisins: Array = monde.autour(humain.position, 280.0)
+	var mieux: Vector2 = places[0]
+	var moins := INF
+	for q in places:
+		var gene: float = monde.gene_a_la_pose(q, taille, voisins)
+		if gene < moins:
+			moins = gene
+			mieux = q
+		if gene <= 0.0:
+			break
+	return mieux
 
 
 func _terminer_recette(r: Dictionary) -> void:
@@ -835,7 +866,9 @@ func _terminer_recette(r: Dictionary) -> void:
 			if ancien:
 				p = ancien.position
 				monde.retirer_objet(ancien)
-		monde.placer_objet(r["place_objet"], p)
+		var pose: Node2D = monde.placer_objet(r["place_objet"], p)
+		if hud and not Etat.invite:
+			hud.icone_au_point(p - Vector2(0, FabriqueSprites.taille(pose.def["sprite"]).y), hud.icone_produit(r))
 	if r.has("trace") and monde.traces:
 		var lieu: Node = monde.objet_id_proche(r.get("pres_de", ""), humain.position, 40.0) if r.has("pres_de") else null
 		if lieu != null and lieu.def.get("support", "") == r["trace"]:
