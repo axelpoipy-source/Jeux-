@@ -2,6 +2,15 @@
   "note": "Notes de mises à jour montrées dans le petit onglet discret (rouleau de peau). La plus récente EN PREMIER. Une entrée par publication : id unique (date + lettre), date lisible, notes courtes pour un joueur (une phrase, sans jargon), chacune avec une icône (chemin sous assets/, 20x20 px fins conseillé). Marche à suivre : CLAUDE.md, section « Notes de mises à jour ».",
   "mises_a_jour": [
     {
+      "id": "2026-12-22s",
+      "date": "22 décembre, soir",
+      "notes": [
+        {"icone": "ui/guide/main.png", "texte": "Tu touches un objet trop loin ? Une petite phrase discrète te dit de te rapprocher."},
+        {"icone": "ui/saison_hiver.png", "texte": "Saison, pluie, neige, froid : touche ou survole leur icône en haut, elle te dit ce que ça change."},
+        {"icone": "ui/barre/sac.png", "texte": "Sac trop lourd pour couper un arbre ? « Ton sac est plein » s'écrit au-dessus de ta tête."}
+      ]
+    },
+    {
       "id": "2026-12-22r",
       "date": "22 décembre, nuit",
       "notes": [

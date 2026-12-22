@@ -796,8 +796,8 @@ func toucher_monde(point: Vector2) -> bool:
 	if not bool(Donnees.toucher.get("deplacement_au_clic", false)):
 		var proche = monde.objet_sous(point)
 		if proche and is_instance_valid(proche) and not a_portee_de_clic(proche):
-			# hors d'atteinte : un symbole le dit, à l'endroit touché
-			hud.icone_au_point(point, Donnees.texture(str(Donnees.toucher.get("icone_trop_loin", ""))), 2)
+			# hors d'atteinte : une petite phrase le dit, à l'endroit touché
+			hud.phrase_au_point(str(Donnees.toucher.get("texte_trop_loin", "")), point)
 			if hud.guide:
 				hud.guide.rappeler_la_marche()
 		elif proche and is_instance_valid(proche):

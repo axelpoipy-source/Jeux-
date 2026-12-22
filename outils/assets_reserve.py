@@ -3,7 +3,7 @@
 
 - sprites/camp/peau_provisions.png et remise.png : trois lignes, vide / entamée / pleine ;
 - sprites/camp/ballot.png : ce qu'on pose à terre pour s'alléger, noué dans une peau ;
-- ui/poids.png (le fléau d'une balance), ui/sac_plein.png (sac trop lourd, au-dessus de la tête),
+- ui/poids.png (le fléau d'une balance),
   ui/reserve_vider.png, ui/reserve_ouvrir.png, ui/poser_a_terre.png : boutons du sac et de la réserve.
 
 Pixels fins, palette de la préhistoire ; pas d'orange vif (réservé au feu).
@@ -217,12 +217,6 @@ def ic_poids(t):
     t.px(18, 11, "fruit_1")
 
 
-def ic_sac_plein(t):
-    ballot_noue(t, 12, 22, 9)
-    # il ploie : deux traits de poids et une flèche rouge vers le bas
-    fleche(t, 12, 9, 20, "fruit_2", "fruit_1")
-
-
 def ic_vider(t):
     """Du sac vers la peau étalée."""
     t.ellipse(12, 20, 10, 3, "terre_3")
@@ -247,8 +241,7 @@ def ic_poser(t):
 
 
 def icones():
-    for chemin, dessin, c in (("ui/poids.png", ic_poids, 20), ("ui/sac_plein.png", ic_sac_plein, 24),
-                              ("ui/reserve_vider.png", ic_vider, 24), ("ui/reserve_ouvrir.png", ic_ouvrir, 24),
+    for chemin, dessin, c in (("ui/poids.png", ic_poids, 20),  ("ui/reserve_vider.png", ic_vider, 24), ("ui/reserve_ouvrir.png", ic_ouvrir, 24),
                               ("ui/poser_a_terre.png", ic_poser, 24)):
         t = Toile(P, c, c)
         dessin(t)
