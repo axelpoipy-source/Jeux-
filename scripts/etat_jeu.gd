@@ -45,6 +45,7 @@ var _ressenti: Dictionary = {}        # "id:type" -> vrai tant que l'exposition 
 var _rng := RandomNumberGenerator.new()
 # recettes de fabrication trouvées dans cette tentative (en combinant des ressources au sol)
 var recettes_connues: Dictionary = {}
+var ressources_connues: Dictionary = {}   # pages du livre des ressources : id -> déjà vue (scripts/repertoire.gd)
 # événements déjà survenus dans cette tentative (pour les recettes pressenties, « decouverte »)
 var evenements_vus: Dictionary = {}
 var _intuition_attente := 0.0
@@ -86,6 +87,7 @@ func nouvelle_partie(g: int, personne: Dictionary = {}) -> void:
 	camp_effets = {}
 	_ressenti.clear()
 	recettes_connues.clear()
+	ressources_connues.clear()
 	evenements_vus.clear()
 	equipement.clear()
 	guide = {}
@@ -1161,6 +1163,8 @@ func ajouter(gain: Dictionary) -> void:
 			retirer({id: mini(-n, quantite(id))})
 		if n <= 0:
 			continue
+		if not ressources_connues.has(id):
+			ressources_connues[id] = false      # une page de plus au livre des ressources
 		if portee_stock == "tribu" and capacite_reserve > 0.0:
 			reserve[id] = int(reserve.get(id, 0)) + n
 			continue
@@ -1597,7 +1601,7 @@ func vers_dict() -> Dictionary:
 		"reserve": reserve.duplicate(),
 		"membres": membres.duplicate(true), "prochain_id": prochain_id, "attente_naissance": _attente_naissance,
 		"gestion_tribu": gestion_tribu, "etat_tribu": etat_tribu, "jour": jour,
-		"recettes_connues": recettes_connues.keys(), "evenements_vus": evenements_vus.keys(), "equipement": equipement.duplicate(),
+		"recettes_connues": recettes_connues.keys(), "ressources_connues": ressources_connues.duplicate(), "evenements_vus": evenements_vus.keys(), "equipement": equipement.duplicate(),
 		"guide": guide.duplicate(true), "joueurs": joueurs.duplicate(), "sacs": sacs.duplicate(true), "duree_annee_s": float(_pop()["duree_annee_s"])}
 
 
@@ -1628,6 +1632,11 @@ func depuis_dict(d: Dictionary) -> void:
 	recettes_connues.clear()
 	for id in d.get("recettes_connues", []):
 		recettes_connues[str(id)] = true
+	# à plusieurs, les pages déjà vues ici le restent quand l'hôte envoie l'état de la partie
+	var lues: Dictionary = ressources_connues.duplicate() if invite else {}
+	ressources_connues.clear()
+	for id in d.get("ressources_connues", {}):
+		ressources_connues[str(id)] = bool(lues.get(str(id), false) if invite else d["ressources_connues"][id])
 	evenements_vus.clear()
 	for id in d.get("evenements_vus", []):
 		evenements_vus[str(id)] = true

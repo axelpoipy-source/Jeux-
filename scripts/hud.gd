@@ -57,6 +57,7 @@ var _bulle_cle := ""
 var _onglet_maj: Button           # icône « Réglages et options » (le rouleau des mises à jour est dedans)
 var _bouton_arbre: Button
 var _points_compte: Label         # points de savoir à dépenser, dans le coin du bouton de l'arbre
+var _livre_point: ColorRect       # pastille tant qu'une ressource débloquée n'a pas été vue au livre
 var _onglet_maj_point: ColorRect  # pastille tant que la dernière mise à jour n'a pas été lue
 var _boutons_par_nom: Dictionary = {}   # icône -> bouton de la barre du haut (flèche du guide)
 var guide: Guide                  # la Main des Anciens : objectifs du début de partie (scripts/guide.gd)
@@ -117,7 +118,10 @@ func _ready() -> void:
 	_bouton_arbre.add_child(_points_compte)
 	_ajouter_bouton("fabriquer", "fabriquer", func(): basculer("fabriquer"))
 	# le livre de recettes s'ouvre aussi directement, sans passer par l'atelier (demande d'Axel, 21/12)
-	_ajouter_bouton("livre", "livre", func(): basculer("livre"))
+	var b_livre := _ajouter_bouton("livre", "livre", func(): basculer("livre"))
+	_livre_point = _pastille(Vector2.ZERO)
+	_livre_point.visible = false
+	b_livre.add_child(_livre_point)
 	_bouton_manger = _ajouter_bouton("manger", "manger", func(): pass)
 	_bouton_manger.pressed.connect(func(): _manger(_bouton_manger))
 	_bouton_manger.visible = false     # n'apparaît que s'il y a de quoi manger dans le sac
@@ -252,6 +256,10 @@ func _ready() -> void:
 
 	Etat.astuce_debloquee.connect(_sur_astuce)
 	Etat.recette_decouverte.connect(_sur_recette)
+	# le livre des ressources gagne ses pages au fil des savoirs, des recettes et des trouvailles
+	Technologies.progression_changee.connect(_sur_deblocage)
+	Etat.recette_decouverte.connect(func(_id): _sur_deblocage())
+	Etat.inventaire_change.connect(_maj_livre_neuf)
 	Etat.inventaire_change.connect(_maj_stock)
 	Etat.equipement_change.connect(_maj_stock)
 	Etat.besoins_change.connect(_besoins.queue_redraw)
@@ -661,6 +669,7 @@ func _taille_barre(tactile: bool) -> void:
 		_bulle.offset_right = 4 + c
 		_bulle.offset_bottom = -4
 	_sac_outil.position = Vector2(c - 9, c - 9)
+	_livre_point.position = Vector2(c - 4, 1)
 	_vitesse.position = Vector2(0, c - 6)
 	if _onglet_maj_point:
 		_onglet_maj_point.position = Vector2(c - 4, 1)
@@ -926,7 +935,8 @@ func _maj_stock() -> void:
 
 ## Rangée visuelle de ressources : icône + nombre pour chacune (le nom en infobulle).
 ## Sert au stock, aux coûts de recherche et aux recettes : le moins de texte possible à lire.
-func _rangee_ressources(parent: Control, quantites: Dictionary, couleur := "ciel_4") -> HBoxContainer:
+## « explique » : toucher une ressource ouvre sa page du livre (comment l'obtenir).
+func _rangee_ressources(parent: Control, quantites: Dictionary, couleur := "ciel_4", explique := false) -> HBoxContainer:
 	var rangee := HBoxContainer.new()
 	rangee.add_theme_constant_override("separation", 5)
 	rangee.mouse_filter = Control.MOUSE_FILTER_PASS
@@ -935,6 +945,8 @@ func _rangee_ressources(parent: Control, quantites: Dictionary, couleur := "ciel
 		paire.add_theme_constant_override("separation", 1)
 		paire.tooltip_text = Donnees.nom_ressource(id)
 		paire.mouse_filter = Control.MOUSE_FILTER_PASS
+		if explique:
+			au_toucher(paire, ouvrir_ressource.bind(id))
 		var chemin := Donnees.icone_ressource(id)
 		if chemin != "":
 			var ic := TextureRect.new()
@@ -1343,6 +1355,13 @@ func basculer(nom: String) -> void:
 	if _panneau_nom == nom:
 		fermer_panneau()
 	else:
+		if nom == "livre":
+			# ouvert sur ce qui est nouveau : une recette trouvée, sinon une ressource débloquée
+			if not _recettes_neuves.is_empty():
+				_partie_livre = "recettes"
+			elif not Repertoire.neuves().is_empty():
+				_partie_livre = "ressources"
+				_page_livre["ressources"] = str(Repertoire.neuves()[-1])
 		_ouvrir(nom)
 
 
@@ -1491,6 +1510,8 @@ func _remplir(arg) -> void:
 			_remplir_fabriquer(boite)
 		"livre":
 			_remplir_livre(boite)
+		"points":
+			_remplir_points(boite)
 		"fiche":
 			_remplir_fiche(boite, arg)
 		"savoir":
@@ -1673,6 +1694,16 @@ func _remplir_arbre(boite: Control) -> void:
 	n_pts.add_theme_color_override("font_color", Donnees.couleur(h.get("titre", "sable_3")))
 	pts.add_child(n_pts)
 	haut.add_child(pts)
+	# toucher les points dit comment en gagner ; le « ? » invite à le faire
+	var aide_pts := TextureRect.new()
+	aide_pts.texture = Donnees.texture("ui/plan_question.png")
+	aide_pts.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	aide_pts.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
+	aide_pts.custom_minimum_size = Vector2(16, 14)
+	aide_pts.mouse_filter = Control.MOUSE_FILTER_PASS
+	pts.add_child(aide_pts)
+	pts.name = "Points"
+	au_toucher(pts, func(): _ouvrir("points"))
 
 	# sur la peau : l'arbre, ou un mot quand il n'y a encore rien à peindre
 	var zone := Rect2(peau_r.position + Vector2(m, m) * 0.9, peau_r.size - Vector2(m, m) * 1.8)
@@ -1774,13 +1805,15 @@ func _remplir_savoir(boite: Control, id: String) -> void:
 	if t.has("message_eclairement"):
 		_ligne(boite, t["message_eclairement"], "ciel_3")
 	if etat == "eclairee":
-		_rangee_points(boite, Technologies.prix(id))
+		au_toucher(_rangee_points(boite, Technologies.prix(id)), func(): _ouvrir("points"))
 		# un passage d'âge : où trouver le matériau (demande d'Axel : le joueur ne connaît pas l'histoire)
 		_entrees_pistes(boite, Pistes.pour_savoir(id))
 		var v := Technologies.peut_apprendre(id)
 		# bouton grisé : il dit lui-même ce qui manque, pour qu'on ne croie pas à un bouton cassé
 		_bouton(boite, "Apprendre" if v["ok"] else (v["raison"] if v["raison"] != "" else "Pas encore"),
 			func(): Technologies.commencer(id), v["ok"])   # la fiche s'ouvre d'elle-même (Partie._sur_maitrise)
+		if Technologies.points < Technologies.prix(id):
+			_bouton(boite, "Comment gagner des points ?", func(): _ouvrir("points"))
 	elif etat == "maitrisee":
 		_bouton(boite, "Lire la fiche de savoir", func(): ouvrir_fiche(id))
 	_bouton(boite, "Retour à l'arbre", func(): _ouvrir("arbre"))
@@ -1809,6 +1842,7 @@ func _rangee_points(parent: Control, n: int) -> HBoxContainer:
 ## Fabriquer : l'atelier (sol + stock, on combine) et le livre des recettes trouvées.
 const ScAtelier := preload("res://scripts/atelier.gd")
 const ScLivre := preload("res://scripts/livre_recettes.gd")
+const ScLivreRessources := preload("res://scripts/livre_ressources.gd")
 var pieces_atelier: Array = []   # pièces posées sur la peau de l'atelier (réservées, pas retirées)
 var _a_preparer: Dictionary = {}  # recette du livre dont il faut poser les ingrédients
 var _double_livre := 0
@@ -1824,33 +1858,184 @@ func _remplir_fabriquer(boite: Control) -> void:
 		_a_preparer = {}
 
 
+## Le livre a trois parties, chacune son signet sous la couverture : les recettes trouvées, les
+## ressources débloquées (comment obtenir chacune) et les bâtiments (à quoi sert chacun).
+var _partie_livre := "recettes"
+var _page_livre := {"ressources": "", "batiments": ""}   # dernière page ouverte de chaque partie
+
+
 func _remplir_livre(boite: Control) -> void:
-	var l := ScLivre.new()
+	Repertoire.actualiser()
+	var l: Control
+	if _partie_livre == "recettes":
+		l = ScLivre.new()
+		boite.add_child(l)
+		l.construire(self, partie.recettes_visibles(), _double_livre)
+		_recettes_neuves.clear()
+	else:
+		l = ScLivreRessources.new()
+		boite.add_child(l)
+		var ids := []
+		var neuves := []
+		if _partie_livre == "ressources":
+			ids = Repertoire.ressources()
+			ids.sort_custom(_ordre_sac)
+			neuves = Repertoire.neuves()
+			Repertoire.marquer_lues()
+		else:
+			ids = Repertoire.batiments().map(func(r): return r["id"])
+		l.ouvrir(self, _partie_livre, ids, _page_livre[_partie_livre], neuves)
 	l.name = "Livre"
-	boite.add_child(l)
-	l.construire(self, partie.recettes_visibles(), _double_livre)
-	_recettes_neuves.clear()
+	_maj_livre_neuf()
 	var bas := HBoxContainer.new()
+	bas.name = "Signets"
 	bas.alignment = BoxContainer.ALIGNMENT_CENTER
 	boite.add_child(bas)
-	var retour := Button.new()
-	retour.icon = Donnees.texture("ui/icone_fabriquer.png")
-	retour.tooltip_text = "Retour à l'atelier"
-	retour.custom_minimum_size = Vector2(30, 20)
-	retour.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	retour.focus_mode = Control.FOCUS_NONE
-	retour.pressed.connect(func(): _double_livre = l.double; _ouvrir("fabriquer"))
-	bas.add_child(retour)
+	for s in [["recettes", "ui/icone_livre.png", "Recettes"], ["ressources", "ui/icone_sac.png", "Ressources : comment les obtenir"],
+			["batiments", "ui/icone_camp.png", "Bâtiments : à quoi ils servent"]]:
+		var b := _signet(bas, s[1], s[2], func(): _tourner_vers(l, s[0]))
+		b.name = s[0].capitalize()
+		b.toggle_mode = true
+		b.button_pressed = s[0] == _partie_livre
+		if s[0] == "ressources" and not Repertoire.neuves().is_empty():
+			b.add_child(_pastille(Vector2(24, 2)))
+	_signet(bas, "ui/icone_fabriquer.png", "Retour à l'atelier", func():
+		_garder_page(l)
+		_ouvrir("fabriquer"))
+
+
+func _signet(parent: Control, icone: String, infobulle: String, action: Callable) -> Button:
+	var b := Button.new()
+	b.icon = Donnees.texture(icone)
+	b.tooltip_text = infobulle
+	b.custom_minimum_size = Vector2(30, 20)
+	b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	b.focus_mode = Control.FOCUS_NONE
+	b.pressed.connect(action)
+	parent.add_child(b)
+	return b
+
+
+func _garder_page(l: Control) -> void:
+	if _partie_livre == "recettes":
+		_double_livre = l.double
+	else:
+		_page_livre[_partie_livre] = l.choix
+
+
+func _tourner_vers(l: Control, quoi: String) -> void:
+	_garder_page(l)
+	_partie_livre = quoi
+	_ouvrir("livre")
 
 
 func ouvrir_livre() -> void:
+	_partie_livre = "recettes"
 	_ouvrir("livre")
+
+
+## La page « comment obtenir » d'une ressource, d'où qu'on la touche (recette, plan, savoir…).
+func ouvrir_ressource(id: String) -> void:
+	_fermer_bulle_plan()
+	Repertoire._noter(id)
+	_partie_livre = "ressources"
+	_page_livre["ressources"] = id
+	_ouvrir("livre")
+
+
+## La page « à quoi il sert » d'un bâtiment (id de sa recette).
+func ouvrir_batiment(id: String) -> void:
+	_partie_livre = "batiments"
+	_page_livre["batiments"] = id
+	_ouvrir("livre")
+
+
+## Appelle action quand on touche c sans glisser (glisser tourne la page ou fait défiler).
+func au_toucher(c: Control, action: Callable) -> void:
+	c.mouse_filter = Control.MOUSE_FILTER_PASS
+	c.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	c.gui_input.connect(func(ev):
+		if not (ev is InputEventMouseButton) or ev.button_index != MOUSE_BUTTON_LEFT:
+			return
+		if ev.pressed:
+			c.set_meta("appui", ev.global_position)
+		elif c.has_meta("appui") and (ev.global_position as Vector2).distance_to(c.get_meta("appui")) < 6.0:
+			action.call_deferred())
+
+
+func _pastille(pos: Vector2) -> ColorRect:
+	var p := ColorRect.new()
+	p.color = Donnees.couleur("vegetation_4")
+	p.size = Vector2(2, 2)
+	p.position = pos
+	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return p
+
+
+## Pastille verte sur l'icône du livre tant qu'une ressource débloquée n'y a pas été regardée.
+func _maj_livre_neuf() -> void:
+	if _livre_point != null:
+		_livre_point.visible = not Repertoire.neuves().is_empty()
+
+
+func _sur_deblocage() -> void:
+	Repertoire.actualiser()
+	_maj_livre_neuf()
+
+
+# ------------------------------------------------------------------ gagner des points de savoir
+## Comment gagner des points (Axel, 22/12 : le jeu ne le disait pas) : une ligne en image par façon,
+## avec ce qu'elle rapporte ; l'exercice montre son avancement. data/technologies/branches.json.
+func _remplir_points(boite: Control) -> void:
+	var g: Dictionary = Technologies.conf().get("gagner", {})
+	_titre(boite, str(g.get("titre", "Points de savoir")))
+	for li in g.get("lignes", []):
+		var r := HBoxContainer.new()
+		r.add_theme_constant_override("separation", 6)
+		boite.add_child(r)
+		var ic := TextureRect.new()
+		ic.texture = Donnees.texture(str(li["icone"]))
+		ic.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
+		ic.custom_minimum_size = Vector2(18, 18)
+		r.add_child(ic)
+		var col := VBoxContainer.new()
+		col.alignment = BoxContainer.ALIGNMENT_CENTER
+		col.add_theme_constant_override("separation", 1)
+		r.add_child(col)
+		_ligne(col, str(li["texte"]), "ciel_4", 190)
+		var n := 1
+		if li.get("pratique", false):
+			var tous := maxi(1, int(Technologies.conf().get("pratique", 0)))
+			var j := ProgressBar.new()
+			j.max_value = tous
+			j.value = Technologies.pratique
+			j.show_percentage = false
+			j.custom_minimum_size = Vector2(190, 5)
+			for e in [["background", "nuit_1"], ["fill", "vegetation_4"]]:
+				var st := StyleBoxFlat.new()
+				st.bg_color = Donnees.couleur(e[1])
+				j.add_theme_stylebox_override(e[0], st)
+			j.tooltip_text = "%d / %d" % [Technologies.pratique, tous]
+			col.add_child(j)
+		else:
+			n = Technologies.points_evenement(str(li["evenement"]), true)
+		var gain := HBoxContainer.new()
+		gain.add_theme_constant_override("separation", 1)
+		gain.alignment = BoxContainer.ALIGNMENT_END
+		gain.custom_minimum_size = Vector2(28, 0)
+		r.add_child(gain)
+		for i in n:
+			var et := TextureRect.new()
+			et.texture = Donnees.texture(str(Technologies.conf().get("icone", "ui/point_savoir.png")))
+			et.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
+			gain.add_child(et)
+	_bouton(boite, "Retour à l'arbre", func(): _ouvrir("arbre"))
 
 
 ## Depuis le livre : pose les ingrédients d'une recette au sol de l'atelier.
 func preparer_recette(r: Dictionary) -> void:
 	var l := _panneau.find_child("Livre", true, false) if _panneau else null
-	if l:
+	if l and _partie_livre == "recettes":
 		_double_livre = l.double
 	_a_preparer = r
 	_ouvrir("fabriquer")
@@ -2423,6 +2608,22 @@ func _carte_batiment(r: Dictionary) -> Button:
 			carte.add_child(fl)
 		if not v["ok"]:
 			img.modulate = Color(1, 1, 1, 0.45)
+		# à quoi il sert, en image, dans le coin ; le toucher ouvre sa page du livre
+		var usage := Repertoire.icone_usage(str(r["place_objet"]))
+		if usage != "":
+			var u := Button.new()
+			u.name = "Usage"
+			u.icon = Donnees.texture(usage)
+			u.flat = true
+			for etat in ["normal", "hover", "pressed", "focus"]:
+				u.add_theme_stylebox_override(etat, StyleBoxEmpty.new())
+			u.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			u.focus_mode = Control.FOCUS_NONE
+			u.size = Vector2(18, 18)
+			u.position = Vector2(39, 1)
+			u.tooltip_text = "À quoi ça sert"
+			u.pressed.connect(func(): ouvrir_batiment(str(r["id"])))
+			carte.add_child(u)
 		return carte
 	return null
 
@@ -2501,7 +2702,7 @@ func _remplir_bulle_plan() -> void:
 	rangee.add_child(img)
 	for id in m:
 		var a := {id: m[id]}
-		_rangee_ressources(rangee, a, "ciel_4" if Etat.disponible(str(id)) >= int(m[id]) else "fruit_2")
+		_rangee_ressources(rangee, a, "ciel_4" if Etat.disponible(str(id)) >= int(m[id]) else "fruit_2", true)
 	var dem := TextureButton.new()
 	dem.texture_normal = Donnees.texture(str(Donnees.camp.get("plan", {}).get("icone_demonter", "ui/plan_demonter.png")))
 	dem.focus_mode = Control.FOCUS_NONE
@@ -3327,6 +3528,7 @@ func _rangee_piste(parent: Control, res: String, quantite: int, profondeur := 0)
 	var a := Etat.disponible(res)
 	var ic := _icone_mini(Donnees.icone_ressource(res), Donnees.nom_ressource(res))
 	if ic:
+		au_toucher(ic, ouvrir_ressource.bind(res))
 		r.add_child(ic)
 	var n := Label.new()
 	n.text = "%d/%d" % [mini(a, quantite), quantite] if quantite > 0 else Donnees.nom_ressource(res)
@@ -3391,6 +3593,7 @@ func _mini_cout(r: Control, cout: Dictionary) -> void:
 	for id in cout:
 		var ic := _icone_mini(Donnees.icone_ressource(id), Donnees.nom_ressource(id))
 		if ic:
+			au_toucher(ic, ouvrir_ressource.bind(id))
 			r.add_child(ic)
 
 
