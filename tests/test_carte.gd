@@ -145,7 +145,8 @@ func _process(_delta: float) -> bool:
 		root.get_node("Technologies").etats["taille_silex"]["etat"] = "en_apprentissage"
 		var r: Dictionary = _partie.combiner({"bois": 3, "allume_feu": 1}, true)
 		verifier(r["resultat"] == "reussi", "atelier : bois + allume-feu (kit au sac) = feu (%s)" % r["resultat"])
-		verifier(_partie.monde.objet_place_proche("feu_camp", _partie.humain.position, 40.0) != null, "le feu est posé sur la carte")
+		# _point_de_pose cherche jusqu'à 3 écarts (42 px) quand le pied du personnage est encombré
+		verifier(_partie.monde.objet_place_proche("feu_camp", _partie.humain.position, 48.0) != null, "le feu est posé sur la carte")
 		_partie.sauvegarder()
 		verifier(not etat.lire_sauvegarde().is_empty(), "sauvegarde de la carte écrite")
 		etat.effacer_sauvegarde()
