@@ -109,7 +109,11 @@ static func facons(res: String) -> Array:
 		# un geste à part sur l'objet (entailler un pin sans l'abattre) a ses propres conditions
 		var manque := savoir_manquant(d.get("entaille", {}) if s["action"] == "entailler" else d)
 		# les étapes ne valent que pour la ressource qu'elles donnent, pas pour le bois du même arbre
-		var etapes: Array = d.get("etapes", []) if d.get("ressource_etapes", {}).has(res) else []
+		var etapes: Array = d.get("etapes", []).duplicate(true) if d.get("ressource_etapes", {}).has(res) else []
+		# le geste qui donne la ressource dit combien on en prend
+		for e in etapes:
+			if str(e.get("icone", "")) == "ui/ressources/%s.png" % res:
+				e["quantite"] = int(d["ressource_etapes"][res])
 		var cle := "%s|%s|%s|%s" % [s["action"], outil, manque, etapes]
 		if not nature.has(cle):
 			nature[cle] = {"genre": "nature", "action": s["action"], "outil": outil, "noms": [], "objets": [], "lieux": [], "savoir": manque,

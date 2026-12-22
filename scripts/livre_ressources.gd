@@ -176,6 +176,8 @@ func _etapes(p: VBoxContainer, etapes: Array) -> void:
 		var mot := "%d. %s" % [n, e.get("texte", "")]
 		if float(e.get("attente_s", 0)) > 0.0:
 			mot += " (%s)" % _duree(float(e["attente_s"]))
+		if e.has("quantite"):
+			mot += " (×%d)" % int(e["quantite"])
 		_texte(_colonne(r, 102), mot, 7)
 
 
@@ -228,8 +230,14 @@ func _page_batiment(p: VBoxContainer) -> void:
 	var rec := _recette(choix)
 	var objet := str(rec.get("place_objet", ""))
 	_entete(p, hud.dessin_objet(objet, 40), 36)
-	var cout := _rangee(p)
-	_quantites(cout, rec.get("cout", {}))
+	# le coût, sur plusieurs rangées au-delà de quatre matériaux
+	var cout: Dictionary = rec.get("cout", {})
+	var rang: HBoxContainer = null
+	for k in cout.size():
+		if k % 4 == 0:
+			rang = _rangee(p)
+		var id: String = cout.keys()[k]
+		_ressource(rang, id, int(cout[id]), cout.size() >= 3)
 	_filet(p)
 	for u in Repertoire.usages(objet):
 		var bloc := _colonne(p, LARGEUR)

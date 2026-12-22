@@ -111,6 +111,10 @@
     "ui/ressources/hematite.png",
     "ui/ressources/pic_fer.png",
     "ui/ressources/roue.png",
-    "ui/ressources/tablette_argile.png"
+    "ui/ressources/tablette_argile.png",
+    "sprites/chantiers/charrette.png",
+    "sprites/chantiers/canal.png",
+    "sprites/chantiers/comptoir.png",
+    "sprites/chantiers/bas_fourneau.png"
   ]
 }

@@ -847,7 +847,7 @@
         "etats": [
           "maitrisee"
         ],
-        "message": "Du gravier de torrent, des galets roulés par l'eau. Rien qu'on sache y chercher."
+        "message": "Du gravier : tu ne sais pas encore quoi y chercher"
       },
       "minage": {
         "pierre_par_coup": 0,
@@ -862,7 +862,7 @@
             "anim": "laver"
           }
         ],
-        "message_sans_outil": "Il faudrait une batée, une écuelle de bois large et plate, pour laver ce gravier dans le courant.",
+        "message_sans_outil": "Il te faut une batée pour laver ce gravier",
         "gisements": [
           {
             "minerai": "cassiterite",

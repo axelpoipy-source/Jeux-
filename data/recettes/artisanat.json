@@ -87,6 +87,27 @@
       "evenement": "colle_cuite"
     },
     {
+      "id": "cuire_resine",
+      "decouverte": {"ressources": ["resine"], "message": "La résine fond près du feu, puis durcit en refroidissant : une colle. L'idée est notée dans le livre."},
+      "nom": "Cuire la colle de pin",
+      "cout": {
+        "resine": 2
+      },
+      "produit": {
+        "colle": 1
+      },
+      "duree": 4.0,
+      "pres_de": "feu_camp",
+      "requiert": {
+        "technologie": "emmanchement",
+        "etats": [
+          "en_apprentissage",
+          "maitrisee"
+        ]
+      },
+      "evenement": "colle_cuite"
+    },
+    {
       "id": "emmancher_lance",
       "decouverte": {"ressources": ["bois", "eclat"], "message": "Un éclat collé au bout d'un manche : une lance. Elle est notée dans le livre."},
       "nom": "Emmancher une lance",

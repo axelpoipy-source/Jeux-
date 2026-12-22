@@ -5,6 +5,7 @@
   "saisons": [
     {
       "id": "printemps",
+      "quand": "au printemps",
       "nom": "Printemps",
       "icone": "ui/saison_printemps.png",
       "message": "Le printemps : les bourgeons éclatent.",
@@ -16,6 +17,7 @@
     },
     {
       "id": "ete",
+      "quand": "en été",
       "nom": "Été",
       "icone": "ui/saison_ete.png",
       "message": "L'été : les fruits mûrissent.",
@@ -26,6 +28,7 @@
     },
     {
       "id": "automne",
+      "quand": "en automne",
       "nom": "Automne",
       "icone": "ui/saison_automne.png",
       "message": "L'automne : les feuilles roussissent, les noix tombent. Fais des réserves avant l'hiver.",
@@ -47,6 +50,7 @@
     },
     {
       "id": "hiver",
+      "quand": "en hiver",
       "nom": "Hiver",
       "icone": "ui/saison_hiver.png",
       "message": "L'hiver : la neige recouvre tout, les fruits ont disparu. Il faut du feu, un abri, des vêtements chauds.",

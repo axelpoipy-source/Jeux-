@@ -1055,6 +1055,8 @@ func _donne(o: Node, res: String) -> bool:
 	for id in d:
 		if id == res or D.famille(id) == res:
 			return true
+	if o.has_method("entaillable") and o.entaillable() and o.def["entaille"]["ressource"].has(res):
+		return true
 	if o.def.has("minage") and not o.epuise:
 		return res == "pierre" or Mn.minerai(o) == res
 	return false
