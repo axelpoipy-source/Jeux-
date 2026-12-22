@@ -1634,6 +1634,17 @@ func ranger_en_case(id: String, e: String) -> void:
 	equipement_change.emit()
 
 
+## Envoyer une chose du sac dans une case libre de la barre, sans rien en chasser. Renvoie la case où
+## elle est (la sienne si elle y était déjà), "" si la barre est pleine.
+func envoyer_dans_la_barre(id: String) -> String:
+	var e := emplacement_de(id)
+	if e == "" and quantite_sac(id) > 0:
+		e = _case_libre(est_aliment(id))
+		if e != "":
+			ranger_en_case(id, e)
+	return e
+
+
 ## Première case libre : celle en main si elle est vide, sinon de gauche à droite (les vivres se
 ## rangent depuis la droite, pour laisser la gauche aux outils).
 func _case_libre(depuis_la_droite := false) -> String:

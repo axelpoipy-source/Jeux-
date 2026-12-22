@@ -616,6 +616,35 @@ func cadre_cuit(chemin: String, marge: int, taille: Vector2, centre := true) -> 
 	return r
 
 
+## Grande image sans répétition (paroi de grotte), coupée au centre à la taille donnée, au bord
+## déchiqueté : « masque » (9 tranches) découpe la roche, « bord » pose l'ombre par-dessus.
+func _paroi_cuite(paroi: Dictionary, taille: Vector2) -> TextureRect:
+	var marge := int(paroi["marge"])
+	var bord := cadre_cuit(paroi["bord"], marge, taille)
+	var cle := "paroi|%s|%s" % [paroi["image"], bord.texture.get_size()]
+	if not _cadres_cuits.has(cle):
+		var ombre: Image = bord.texture.get_image()
+		var masque: Image = cuire_9_tranches(Donnees.texture(paroi["masque"]), marge, taille).get_image()
+		var roche: Image = Donnees.image_art(paroi["image"]).duplicate()
+		roche.convert(Image.FORMAT_RGBA8)
+		var t := ombre.get_size()
+		var r := roche.get_size()
+		var fond := Image.create(t.x, t.y, false, Image.FORMAT_RGBA8)
+		# centrée ; un écran plus grand que l'image la voit seulement reprendre sur ses côtés
+		var d := (t - r) / 2
+		for x in range(d.x - r.x * ceili(maxf(d.x, 0) / r.x), t.x, r.x):
+			for y in range(d.y - r.y * ceili(maxf(d.y, 0) / r.y), t.y, r.y):
+				fond.blit_rect(roche, Rect2i(Vector2i.ZERO, r), Vector2i(x, y))
+		var img := Image.create(t.x, t.y, false, Image.FORMAT_RGBA8)
+		img.blit_rect_mask(fond, masque, Rect2i(Vector2i.ZERO, t), Vector2i.ZERO)
+		img.blend_rect(ombre, Rect2i(Vector2i.ZERO, t), Vector2i.ZERO)
+		var cuite := ImageTexture.create_from_image(img)
+		cuite.set_size_override(t / Donnees.ECHELLE_ART)
+		_cadres_cuits[cle] = cuite
+	bord.texture = _cadres_cuits[cle]
+	return bord
+
+
 ## Remplace le style d'un panneau par son cadre cuit à sa taille (rappelé quand il change de taille).
 func _cuire_panneau(p: PanelContainer) -> void:
 	if not is_instance_valid(p) or p.size.x < 1 or p.size.y < 1:
@@ -728,7 +757,7 @@ func _taille_barre(tactile: bool) -> void:
 ## Place libre en haut de l'écran, entre les besoins et les icônes, en unités d'interface ; son bas
 ## est la ligne sous laquelle plus rien n'est recouvert.
 func place_en_haut() -> Rect2:
-	var gauche := _besoins.position.x + PAS_RESERVOIR * Donnees.besoins.size() + CadranSaisons.TAILLE + 28.0   # réservoirs, cadran, ressenti, temps
+	var gauche := _besoins.position.x + PAS_RESERVOIR * _facteur_jauges() * Donnees.besoins.size() + CadranSaisons.TAILLE + 28.0 * _facteur_jauges()   # réservoirs, cadran, ressenti, temps
 	var droite := _boutons.position.x - 6.0
 	return Rect2(gauche, 0, maxf(0.0, droite - gauche), _boutons.position.y + _cote_barre() + 3.0)
 
@@ -809,13 +838,23 @@ func _jauge(pos: Vector2, v: float, nom_couleur: String, alerte := false) -> voi
 
 
 func _icone(chemin: String, pos: Vector2, alerte := false) -> void:
-	var t := Donnees.texture(chemin)
+	var t := Donnees.texture(_en_grand(chemin))
 	if t == null:
 		return
 	var m := Color.WHITE
 	if alerte:
 		m.a = 0.55 + 0.45 * absf(sin(Time.get_ticks_msec() / 220.0))
 	_besoins.draw_texture(t, pos, m)
+
+
+## Au doigt, les jauges du haut doublent, comme les icônes d'en face (critique du 22/12 : minuscules sur
+## téléphone) ; leurs grands dessins sont dans un dossier « grand » (outils/assets_hud_discret.py).
+func _facteur_jauges() -> float:
+	return 2.0 if _barre_tactile else 1.0
+
+
+func _en_grand(chemin: String) -> String:
+	return chemin.get_base_dir().path_join("grand").path_join(chemin.get_file()) if _barre_tactile else chemin
 
 
 ## Besoins en petits réservoirs côte à côte (demande d'Axel, 21/12 : « des réservoirs qui se
@@ -832,6 +871,7 @@ func _dessiner_besoins() -> void:
 	var besoins: Dictionary = m.get("besoins", {})
 	var ronges := Etat.besoins_ronges(m)
 	var x := 0.0
+	var k := _facteur_jauges()
 	for b in Donnees.besoins:
 		var id: String = b["id"]
 		var v: float = besoins.get(id, 0.0) / float(b["max"])
@@ -854,8 +894,8 @@ func _dessiner_besoins() -> void:
 			effet = EffetsCiel.rechauffe()
 		if ressenti != "":
 			_icone(ressenti, Vector2(x + 2, 1), not ressenti.ends_with("rechauffe.png"))
-			_zones_jauges.append([Rect2(x + 1, 0, 12, 16), effet])
-			x += 12
+			_zones_jauges.append([Rect2(x + 1, 0, 12 * k, 16 * k), effet])
+			x += 12 * k
 	_dessiner_ciel(Vector2(x + 2, 1))
 
 
@@ -865,7 +905,7 @@ var _zones_jauges: Array = []
 
 
 func _nommer_jauge(x: float, nom: String, v: float, large: float) -> float:
-	_zones_jauges.append([Rect2(x, 0, large, 16), "%s %d %%" % [nom, roundi(clampf(v, 0.0, 1.0) * 100.0)]])
+	_zones_jauges.append([Rect2(x, 0, large, 16 * _facteur_jauges()), "%s %d %%" % [nom, roundi(clampf(v, 0.0, 1.0) * 100.0)]])
 	return large
 
 
@@ -891,8 +931,12 @@ const PAS_RESERVOIR := 13.0     # un réservoir (12 unités) et un peu d'air
 ## par le haut). En alerte, il palpite. Sans dessin de réservoir, l'ancienne icône et sa jauge.
 ## Renvoie la place prise en largeur.
 func _reservoir(base: String, pos: Vector2, v: float, alerte: bool, icone_secours := "", ci: CanvasItem = null) -> float:
+	var k := 1.0
 	if ci == null:
 		ci = _besoins
+		k = _facteur_jauges()
+		if k > 1.0 and base != "":
+			base = _en_grand(base)
 	var vide := Donnees.texture(base + "_vide.png") if base != "" else null
 	var plein := Donnees.texture(base + "_plein.png") if base != "" else null
 	if vide == null or plein == null:
@@ -910,7 +954,7 @@ func _reservoir(base: String, pos: Vector2, v: float, alerte: bool, icone_secour
 	if haut < t.y:
 		ci.draw_texture_rect_region(plein, Rect2(pos + Vector2(0, haut), Vector2(t.x, t.y - haut)),
 			Rect2(0, haut, t.x, t.y - haut), m)
-	return PAS_RESERVOIR
+	return PAS_RESERVOIR * k
 
 
 var _zones_contenu: Dictionary = {}
@@ -944,7 +988,7 @@ func _zone_contenu(base: String, plein: Texture2D) -> Vector2:
 ## Le cadran des saisons (scripts/cadran_saisons.gd), centré sur la ligne des réservoirs. Survolé ou
 ## touché, il dit ce que fait la saison et quand vient la suivante. Renvoie la place prise.
 func _dessiner_cadran(x: float) -> float:
-	var r := Rect2(x, 8.0 - CadranSaisons.TAILLE / 2.0, CadranSaisons.TAILLE, CadranSaisons.TAILLE)
+	var r := Rect2(x, (6.0 if _barre_tactile else 8.0) * _facteur_jauges() - CadranSaisons.TAILLE / 2.0, CadranSaisons.TAILLE, CadranSaisons.TAILLE)
 	CadranSaisons.dessiner(_besoins, r.position)
 	_zones_jauges.append([r, EffetsCiel.saison()])
 	return CadranSaisons.TAILLE + 1.0
@@ -956,7 +1000,7 @@ func _dessiner_ciel(pos: Vector2) -> void:
 	var m := Etat.meteo()
 	if m.get("icone", "") != "" and float(m.get("force", 0.0)) >= 0.5:
 		_icone(m["icone"], pos)
-		_zones_jauges.append([Rect2(pos.x, 0, 11, 16), EffetsCiel.temps(m)])
+		_zones_jauges.append([Rect2(pos.x, 0, 11 * _facteur_jauges(), 16 * _facteur_jauges()), EffetsCiel.temps(m)])
 
 
 ## Une fois la tribu installée au feu : le cœur (vie de la tribu), le panier (réserves de
@@ -968,11 +1012,11 @@ func _dessiner_tribu() -> void:
 	# même ordre qu'avant le feu : l'eau, la nourriture, le cœur
 	var eau := Etat.eau_au_camp()
 	var x := _reservoir(str(conf.get("eau", "")), Vector2.ZERO, 1.0 if eau else 0.1, not eau, "ui/besoin_eau.png")
-	_zones_jauges.append([Rect2(0, 0, x, 16), str(noms.get("eau_proche" if eau else "eau_loin", ""))])
+	_zones_jauges.append([Rect2(0, 0, x, 16 * _facteur_jauges()), str(noms.get("eau_proche" if eau else "eau_loin", ""))])
 	var jours := Etat.jours_de_vivres()
 	var debut := x
 	x += _reservoir(str(conf.get("vivres", "")), Vector2(x, 0), jours / float(conf.get("jours_pleins", 3)), jours < 1.0, "ui/vivres.png")
-	_zones_jauges.append([Rect2(debut, 0, x - debut, 16), str(noms.get("vivres", "%s")) % JaugePoids.nombre(floorf(jours * 10.0) / 10.0)])
+	_zones_jauges.append([Rect2(debut, 0, x - debut, 16 * _facteur_jauges()), str(noms.get("vivres", "%s")) % JaugePoids.nombre(floorf(jours * 10.0) / 10.0)])
 	x += _nommer_jauge(x, str(noms.get("etat", "")), e,
 		_reservoir(str(conf.get("etat", "")), Vector2(x, _battement(not Etat.manques_tribu().is_empty())), e, e <= 0.2, "ui/tribu.png"))
 	x += _dessiner_cadran(x + 1)
@@ -1294,8 +1338,37 @@ static func mot_refus(cle: String) -> String:
 ## Danger de mort (Etat.alerter) : au-dessus du membre concerné, ou de celui qu'on joue, et plus
 ## longtemps qu'une phrase ordinaire.
 func _sur_alerte(membre_id: int, texte: String) -> void:
-	if partie == null or _panneau != null:
+	if partie == null or texte == "":
 		return
+	# une fenêtre la cacherait, une autre alerte se lit encore : elle attend son tour
+	if _panneau != null or not _alerte.is_empty():
+		if not [membre_id, texte] in _alertes and _alerte != [membre_id, texte]:
+			_alertes.append([membre_id, texte])
+		return
+	_dire_alerte(membre_id, texte)
+
+
+var _alerte: Array = []            # l'alerte qui se lit : [membre_id, texte]
+var _alertes: Array = []           # celles qui attendent
+
+
+## À chaque image : l'alerte coupée par une fenêtre ou une autre phrase se redit ; puis la suivante.
+func _suivre_alertes() -> void:
+	if partie == null or partie.humain == null or not Etat.vivant:
+		_alerte = []
+		_alertes.clear()
+	elif _panneau == null and _alerte.is_empty() and not _alertes.is_empty() and not _phrase.visible:
+		var a: Array = _alertes.pop_front()
+		_dire_alerte(a[0], a[1])
+
+
+func _couper_alerte() -> void:
+	if not _alerte.is_empty():
+		_alertes.push_front(_alerte)
+		_alerte = []
+
+
+func _dire_alerte(membre_id: int, texte: String) -> void:
 	var h = partie.humains.get(membre_id)
 	if h == null or not is_instance_valid(h) or not montre_point(h.position):
 		h = partie.humain
@@ -1303,11 +1376,13 @@ func _sur_alerte(membre_id: int, texte: String) -> void:
 		return
 	_phrase_sur = h
 	_dire_phrase(texte, float(Donnees.toucher.get("phrase", {}).get("facteur_alerte", 2.0)))
+	_alerte = [membre_id, texte]
 
 
 func _dire_phrase(texte: String, facteur := 1.0) -> void:
 	if texte == "":
 		return
+	_couper_alerte()
 	_phrase_panneau = _panneau
 	if _panneau != null:
 		_phrase.add_theme_stylebox_override("normal", _etiquette.get_theme_stylebox("panel"))
@@ -1323,11 +1398,13 @@ func _dire_phrase(texte: String, facteur := 1.0) -> void:
 	_placer_phrase()
 	if _phrase_fondu:
 		_phrase_fondu.kill()
-	_phrase_fondu = _phrase.create_tween()
+	_phrase_fondu = _phrase.create_tween().set_ignore_time_scale(true)      # le temps de lire, même en ×4
 	_phrase_fondu.tween_property(_phrase, "modulate:a", 0.9, 0.12)
 	_phrase_fondu.tween_interval(facteur * (float(c.get("duree_s", 0.7)) + float(c.get("duree_par_lettre_s", 0.04)) * texte.length()))
 	_phrase_fondu.tween_property(_phrase, "modulate:a", 0.0, float(c.get("fondu_s", 0.35)))
-	_phrase_fondu.tween_callback(_phrase.hide)
+	_phrase_fondu.tween_callback(func():
+		_phrase.hide()
+		_alerte = [])
 
 
 ## Une phrase trop longue se coupe en deux, après ses deux-points, sinon à l'espace le plus proche du
@@ -1348,6 +1425,9 @@ static func _en_deux_lignes(texte: String, large: int) -> String:
 func _placer_phrase() -> void:
 	if _panneau != _phrase_panneau:      # une fenêtre s'ouvre ou se ferme : la phrase n'a plus lieu d'être
 		_phrase.hide()
+		if _phrase_fondu:
+			_phrase_fondu.kill()
+		_couper_alerte()
 		return
 	if is_instance_valid(_phrase_sur):
 		_phrase_ou = _phrase_sur.position - Vector2(0, 34)
@@ -1388,6 +1468,7 @@ func _process(_delta: float) -> void:
 	_suivre_etiquette()
 	if _phrase.visible:
 		_placer_phrase()
+	_suivre_alertes()
 	# à gauche de la colonne du tiroir, pour ne jamais recouvrir ses icônes
 	var tiroir := _bouton_tiroir.get_global_rect()
 	_butin.suivre(_delta, Vector2(tiroir.position.x - 2, tiroir.end.y + 3), _panneau != null)
@@ -2025,7 +2106,11 @@ func _remplir_arbre(boite: Control) -> void:
 	page.add_child(fond)
 	var peau_r := Rect2(Vector2(14, 30), taille - Vector2(28, 42))
 	var m: int = int(h.get("arbre_peau_marge", 20))
-	var peau := cadre_cuit(h["arbre_peau"], m * Donnees.ECHELLE_ART, peau_r.size)
+	var peau: TextureRect
+	if h.has("arbre_paroi"):
+		peau = _paroi_cuite(h["arbre_paroi"], peau_r.size)
+	else:
+		peau = cadre_cuit(h["arbre_peau"], m * Donnees.ECHELLE_ART, peau_r.size)
 	peau.position = peau_r.position
 	page.add_child(peau)
 	# motifs peints sur la peau, discrets, derrière l'arbre (main négative, animal…)
@@ -2033,7 +2118,7 @@ func _remplir_arbre(boite: Control) -> void:
 		var img := TextureRect.new()
 		img.texture = Donnees.texture(mo["image"])
 		var coin: Vector2 = Vector2(mo.get("coin", [0, 1])[0], mo.get("coin", [0, 1])[1])
-		var marge := Vector2(m, m) * 1.3
+		var marge := Vector2.ONE * float(h.get("arbre_motifs_marge", m * 1.3))
 		img.position = (peau_r.position + marge + (peau_r.size - marge * 2 - img.texture.get_size()) * coin).round()
 		img.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		page.add_child(img)
@@ -2678,6 +2763,8 @@ func _remplir_sac(boite: Control) -> void:
 		c.set_drag_forwarding(func(_p): return BarreInventaire.paquet(c, id) if id != "" else null,
 			func(_p, d): return d is Dictionary and d.get("case", "") != "",
 			func(_p, d): Etat.desequiper(d["case"]))
+		if id != "":
+			appui_long(c, _vers_la_barre.bind(id))
 	_pied_du_sac(boite)
 
 
@@ -2744,12 +2831,19 @@ func pile_demandee() -> bool:
 	return InputMap.has_action("pile") and Input.is_action_pressed("pile")
 
 
-## Appui long, au doigt comme à la souris (relâcher avant l'annule).
+## Appui long, au doigt comme à la souris (relâcher ou glisser avant l'annule). Le relâcher qui suit ne
+## compte pas en plus comme un toucher.
 func appui_long(b: Button, action: Callable) -> void:
 	b.button_down.connect(func():
 		var tw := b.create_tween()
 		tw.tween_interval(float(Donnees.toucher.get("appui_long_s", 0.45)))
-		tw.tween_callback(action)
+		tw.tween_callback(func():
+			if b.get_viewport().gui_is_dragging():
+				return
+			if not b.disabled:
+				b.disabled = true      # oublie l'appui en cours
+				b.disabled = false
+			action.call())
 		b.button_up.connect(tw.kill, CONNECT_ONE_SHOT))
 
 
@@ -2842,13 +2936,31 @@ func _motif(chemin: String, taille_min: Vector2) -> TextureRect:
 
 
 ## Toucher dans le sac : un outil ou un vivre se prend en main, autre chose montre seulement son nom.
+## Avec Ctrl (action « pile »), la chose part dans la barre du bas.
 func _toucher_sac(id: String) -> void:
 	_sac_nom = Donnees.nom_ressource(id)
 	_sac_choix = id
+	if pile_demandee():
+		_vers_la_barre(id)
+		return
 	if (Etat.est_outil(id) or Etat.est_aliment(id)) and not Etat.est_en_main(id):
 		Etat.equiper(id)
 	else:
 		_rafraichir_panneau()
+
+
+func sac_ouvert() -> bool:
+	return _panneau != null and _panneau_nom == "sac"
+
+
+## Du sac à la barre du bas (demande d'Axel, 22/12 : Ctrl + clic, ou appui long) : la case où la chose
+## arrive, ou est déjà, clignote ; barre pleine, une petite phrase le dit.
+func _vers_la_barre(id: String) -> void:
+	var e := Etat.envoyer_dans_la_barre(id)
+	if e == "":
+		Etat.refuser_pour("barre_pleine")
+	else:
+		barre.signaler(e)
 
 
 ## Le sac jaillit de son icône : il grandit depuis elle avec un léger rebond, puis ses cases
@@ -4289,7 +4401,15 @@ func annoncer_deces(joue: bool) -> void:
 	if joue and (_panneau == null or _panneau_nom == "deuil"):
 		_ouvrir("deuil", d)
 	else:
-		Etat.alerter(0, "%s %s." % [d["nom"], d["fin"]])
+		# la mort passe devant : « meurt de faim » n'a plus lieu d'être pour lui, le reste attend
+		var id := int(d.get("id", 0))
+		_alertes = _alertes.filter(func(x): return x[0] != id)
+		if not _alerte.is_empty() and _alerte[0] == id:
+			_alerte = []
+		_couper_alerte()
+		_alertes.push_front([0, "%s %s." % [d["nom"], d["fin"]]])
+		_phrase.hide()
+		_suivre_alertes()
 
 
 func _remplir_deuil(boite: Control, d) -> void:

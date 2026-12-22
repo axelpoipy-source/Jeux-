@@ -1,7 +1,7 @@
 extends SceneTree
 ## Barre d'inventaire avec de vrais évènements de souris et de doigt, sur la carte : molette au-dessus
 ## du monde et de la barre, clic pour choisir puis manger, clic droit, Ctrl + molette, glisser d'une
-## case à l'autre et du sac vers la barre ; bouton des bâtiments à côté de l'arbre.
+## case à l'autre et du sac vers la barre ; Ctrl + clic et appui long entre sac et barre ; bouton des bâtiments à côté de l'arbre.
 ## Usage : godot --headless --path . -s tests/test_barre.gd
 
 var p: Node
@@ -67,6 +67,26 @@ func _doigt(pos: Vector2) -> void:
 		await _images(4)
 
 
+func _appui_long(pos: Vector2) -> void:
+	for appuye in [true, false]:
+		var t := InputEventScreenTouch.new()
+		t.pressed = appuye
+		t.position = root.get_final_transform() * pos
+		Input.parse_input_event(t)
+		Input.flush_buffered_events()
+		if appuye:
+			await create_timer(0.7).timeout
+		await _images(4)
+
+
+## La case du sac ouvert qui montre cette ressource.
+func _du_sac(id: String) -> Control:
+	for b in p.hud._panneau.find_children("*", "Button", true, false):
+		if b.get_meta("ressource", "") == id and not b.is_queued_for_deletion():
+			return b
+	return null
+
+
 func _centre(c: Control) -> Vector2:
 	return c.get_global_transform_with_canvas() * (c.size / 2)
 
@@ -113,13 +133,43 @@ func _jouer() -> void:
 	h.basculer("sac")
 	await _images(40)
 	verifier(h.barre.visible, "le sac ouvert, la barre reste là")
-	var bois: Control = null
-	for b in h._panneau.find_children("*", "Button", true, false):
-		if b.get_meta("ressource", "") == "bois":
-			bois = b
+	var bois := _du_sac("bois")
 	verifier(not h._panneau.get_global_rect().intersects(h.barre.get_global_rect()), "le sac ne recouvre pas la barre")
 	await _glisser(_centre(bois), _case("case4"))
 	verifier(E.equipement.get("case4", "") == "bois", "glisser du sac vers la barre")
+	# Ctrl + clic et appui long, le sac ouvert (demande d'Axel, 22/12)
+	E.ajouter({"silex": 3, "fibre": 6})
+	await _images()
+	var tenue: String = E.case_main
+	Input.action_press("pile")
+	await _clic(MOUSE_BUTTON_LEFT, _centre(_du_sac("silex")), true)
+	var e_silex: String = E.emplacement_de("silex")
+	verifier(e_silex != "" and E.case_main == tenue and E.quantite("silex") == 3, "Ctrl + clic dans le sac : le silex va dans la barre, la main ne change pas")
+	await _clic(MOUSE_BUTTON_LEFT, _case("case8"), true)
+	verifier(E.emplacement_de("mure") == "" and E.quantite("mure") == 10, "Ctrl + clic sur la case tenue : les mûres rentrent au sac, sans être mangées")
+	for id in ["mure", "fibre"]:
+		await _clic(MOUSE_BUTTON_LEFT, _centre(_du_sac(id)), true)
+	verifier(E.emplacement_de("mure") == "case8" and E.emplacement_de("fibre") != "", "Ctrl + clic : les mûres et les fibres vont dans la barre")
+	for i in E.emplacements().size():      # barre pleine
+		if not E.equipement.has("case%d" % (i + 1)):
+			E.equipement["case%d" % (i + 1)] = "remplissage"
+	E.ajouter({"os": 2})
+	await _images()
+	var refus := []
+	E.refus.connect(func(t): refus.append(t))
+	var avant: Dictionary = E.equipement.duplicate()
+	await _clic(MOUSE_BUTTON_LEFT, _centre(_du_sac("os")), true)
+	verifier(E.equipement == avant and refus == ["Ta barre est pleine : libère une case"], "barre pleine : rien n'est chassé, une phrase le dit")
+	Input.action_release("pile")
+	for e in E.emplacements():
+		if E.equipement.get(e, "") == "remplissage":
+			E.equipement.erase(e)
+	E.equipement_change.emit()
+	await _images()
+	await _appui_long(_centre(_du_sac("os")))
+	verifier(E.emplacement_de("os") != "" and E.case_main == tenue, "appui long du doigt dans le sac : l'os va dans la barre")
+	await _appui_long(_case("case8"))
+	verifier(E.emplacement_de("mure") == "" and E.quantite("mure") == 10, "appui long sur la case : les mûres rentrent au sac, sans être mangées")
 	h.fermer_panneau()
 	await _images()
 	verifier(h._boutons.get_child(1) == h._bouton_camp and h._bouton_camp.visible, "le bouton des bâtiments est à côté de l'arbre")

@@ -1015,6 +1015,7 @@ func _maj_placement() -> void:
 	placement["ok"] = v["ok"]
 	placement["raison"] = v["raison"]
 	placement["zone"].montrer(camp.zone_de_pose(placement["recette"]), placement["pos"])
+	placement["zone"].designer(v.get("gene"))
 	f.modulate = Color(1, 1, 1, 0.65) if v["ok"] else Color(1.0, 0.4, 0.35, 0.75)
 
 
