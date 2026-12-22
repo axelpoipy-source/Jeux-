@@ -78,5 +78,9 @@
   "camp_interdit": "Trop sombre et trop humide pour bâtir ici.",
   "messages": {"entree": "L'air devient frais. Les galeries s'enfoncent sous la roche.", "sortie": "La lumière du jour."},
   "carte": {"titre": "Carte de la grotte", "rayon_vue_cases": 9},
+  "fondu_note": "Entrer est presque immédiat (Axel, 22/12) : aucun geste (duree_usage 0 de l'objet « grotte »), un court fondu (fondu_entree_s : vers le noir, puis retour). À approche_px de l'entrée, les galeries se creusent et se chargent d'avance. seuil_dehors : où l'on entre en marchant droit dans l'ouverture. fondu_s : la sortie.",
+  "fondu_entree_s": [0.18, 0.3],
+  "approche_px": 320,
+  "seuil_dehors": {"demi_largeur_px": 12, "profondeur_px": 5},
   "fondu_s": 0.35
 }

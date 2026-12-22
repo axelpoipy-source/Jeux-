@@ -578,7 +578,11 @@ func entrer_dans_grotte(o: Node) -> void:
 		return
 	var rang: int = monde.gen.ouvrir_grotte(cle_grotte(o), o.position, monde.biome_a(o.position))
 	var g: GenerateurGrotte = monde.gen.galerie(rang)
-	await _traverser(g.arrivee, "grotte_entree", "entree")
+	monde.bientot = g.arrivee
+	# il continue vers l'ouverture pendant que l'image s'assombrit
+	humain.aller_vers(o.position + Vector2(0, o.rayon_solide / 2.0 + 4.0))
+	var f: Array = Donnees.grottes.get("fondu_entree_s", [0.18, 0.3])
+	await _traverser(g.arrivee, "grotte_entree", "entree", float(f[0]), float(f[1]))
 	var ob: Dictionary = Donnees.grottes.get("obscurite", {})
 	var clair := false
 	for s in ob.get("sources", []):
@@ -602,9 +606,58 @@ func sortir_de_grotte() -> void:
 	await _traverser(Vector2(float(e["x"]), float(e["y"]) + 24.0), "grotte_sortie", "sortie")
 
 
-func _traverser(but: Vector2, evenement: String, message: String) -> void:
+var _grotte_devant: Node = null       # l'entrée de grotte la plus proche, à portée d'approche
+var _t_approche := 0.0
+
+
+## À l'approche d'une entrée, ses galeries se creusent et se chargent peu à peu (data/carte/grottes.json
+## « approche_px ») : au moment d'entrer, il ne reste que le fondu. Un invité attend que l'hôte ait
+## donné son rang à la grotte.
+func _approche_grotte(delta: float) -> void:
+	if _passe or humain == null or monde == null or not monde.is_inside_tree():
+		return
+	_t_approche -= delta
+	if _t_approche <= 0.0:
+		_t_approche = 0.25
+		_grotte_devant = null
+		var pres := float(Donnees.grottes.get("approche_px", 320))
+		if not monde.sous_terre(humain.position):
+			for o in monde.autour(humain.position, pres):
+				var d: float = o.position.distance_to(humain.position)
+				if str(o.def.get("passage", "")) == "interieur" and d < pres:
+					pres = d
+					_grotte_devant = o
+		if _grotte_devant == null:
+			monde.bientot = Vector2(NAN, NAN)
+	if not is_instance_valid(_grotte_devant):
+		return
+	var g := _grotte_devant
+	var rang: int = monde.gen.rang_ouverte(cle_grotte(g))
+	if rang < 0 and not Etat.invite:
+		rang = monde.gen.ouvrir_grotte(cle_grotte(g), g.position, monde.biome_a(g.position))
+	if rang >= 0 and not monde.gen.preparer_galerie(rang):
+		monde.bientot = monde.gen.galerie(rang).arrivee
+	_entree_a_pied(g)
+
+
+## En marchant droit dans l'ouverture, on entre sans rien toucher.
+func _entree_a_pied(o: Node) -> void:
+	var s: Dictionary = Donnees.grottes.get("seuil_dehors", {})
+	var d: Vector2 = humain.position - o.position
+	if humain.pousse.y > -0.7 or absf(d.x) > float(s.get("demi_largeur_px", 12)) or d.y < 0.0 \
+			or d.y > o.rayon_solide / 2.0 + float(s.get("profondeur_px", 5)):
+		return
+	if humain.occupe() or not humain.peut_travailler() or humain.inaccessibles.get(o, -1.0) > Etat.temps_jeu:
+		return
+	agir_sur(o)
+
+
+## Un fondu, et le personnage est en but avec ceux qui le suivent. aller, retour : durées du fondu ;
+## sans elles, le fondu ordinaire, et tout le nouveau lieu est chargé d'un coup.
+func _traverser(but: Vector2, evenement: String, message: String, aller := -1.0, retour := -1.0) -> void:
 	_passe = true
 	var fondu := float(Donnees.grottes.get("fondu_s", 0.35))
+	var prepare := aller >= 0.0
 	if _voile == null:
 		var couche := CanvasLayer.new()
 		couche.layer = 4              # sur le monde, sous l'interface
@@ -621,9 +674,12 @@ func _traverser(but: Vector2, evenement: String, message: String) -> void:
 			if h != humain and is_instance_valid(h) and not h.distant and h.position.distance_to(humain.position) <= float(Donnees.grottes.get("suite_px", 260)):
 				qui.append(h)
 	var tw := create_tween()
-	tw.tween_property(_voile, "color:a", 1.0, fondu)
+	tw.tween_property(_voile, "color:a", 1.0, aller if prepare else fondu)
 	await tw.finished
-	monde.suivre(but, true)
+	if prepare:
+		monde.arriver(but)
+	else:
+		monde.suivre(but, true)
 	var rang := 0
 	for h in qui:
 		if not is_instance_valid(h):
@@ -631,12 +687,15 @@ func _traverser(but: Vector2, evenement: String, message: String) -> void:
 		h.annuler()
 		h.position = _place_libre_pres_de(but, rang)
 		rang += 1
-	_recadrer()
+	if prepare:
+		_cadrer()
+	else:
+		_recadrer()
 	Etat.biome_ici = monde.biome_a(but)
 	Etat.dire(str(Donnees.grottes.get("messages", {}).get(message, "")))
 	Etat.signaler(evenement)
 	var tw2 := create_tween()
-	tw2.tween_property(_voile, "color:a", 0.0, fondu)
+	tw2.tween_property(_voile, "color:a", 0.0, retour if prepare else fondu)
 	_passe = false
 
 
@@ -705,6 +764,7 @@ func _cadrer(delta: float = -1.0) -> void:
 
 func _process(delta: float) -> void:
 	_sortie_a_pied()
+	_approche_grotte(delta)
 	if humain and camera:
 		_cadrer(delta)
 	_depuis_sauvegarde += delta
