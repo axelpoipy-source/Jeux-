@@ -59,6 +59,7 @@ var chasse: Dictionary = {}         # data/chasse.json : tailles de gibier, arme
 var minage: Dictionary = {}         # data/minage.json : outils, minerais, procédés du minage
 var inventaire: Dictionary = {}     # data/inventaire.json : sac à dos, emplacements d'outils, ouverture
 var outils_en_main: Dictionary = {} # data/outils_en_main.json : outil dessiné dans la main pendant les gestes
+var chantiers: Dictionary = {}      # data/chantiers.json : pièces de chaque bâtiment, dans l'ordre du montage
 var camp: Dictionary = {}           # data/camp.json : campement (tâches, logement, réserves)
 var reglages: Dictionary = {}       # data/reglages.json : panneau Réglages et options (curseurs de volume)
 var monde_vivant: Dictionary = {}   # data/monde_vivant.json : tribus, villages et routes qui grandissent avec le joueur
@@ -176,6 +177,7 @@ func charger() -> void:
 	grottes = _lire(RACINE + "carte/grottes.json")
 	monde_vivant = _lire(RACINE + "monde_vivant.json")
 	camp = _lire(RACINE + "camp.json")
+	chantiers = _lire(RACINE + "chantiers.json").get("batiments", {})
 	reglages = _lire(RACINE + "reglages.json")
 	alimentation = _lire(RACINE + "alimentation.json")
 	effets = _lire(RACINE + "effets.json")

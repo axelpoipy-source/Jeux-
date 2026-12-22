@@ -42,7 +42,7 @@
       "anim": "miner_percuteur"
     }
   ],
-  "message_sans_outil": "La roche ne cède pas à mains nues. Il faudrait frapper avec une pierre plus dure.",
+  "message_sans_outil": "Il te faut un outil en main pour casser la roche",
   "teneur_riche": 0.4,
   "minerais": {
     "ocre": {

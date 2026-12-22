@@ -29,7 +29,7 @@
     "garde_au_sac": ["kit_allumage", "allume_feu", "radeau", "pirogue", "voile", "aiguille_aimantee"],
     "poids_defaut": 0.5,
     "poids": {
-      "feuilles": 0.01, "herbes": 0.03, "fibres": 0.05, "ecorce_bouleau": 0.05, "bois": 1, "silex": 0.3, "eclat": 0.03,
+      "feuilles": 0.01, "herbes": 0.03, "fibres": 0.05, "ecorce_bouleau": 0.05, "resine": 0.05, "bois": 1, "silex": 0.3, "eclat": 0.03,
       "pierre": 0.8, "argile": 1, "sable": 1, "ocre": 0.3, "gravats_ocre": 1, "os": 0.4, "coquillages": 0.05,
       "peau": 2.5, "cuir": 1.2, "graisse": 0.3, "colle": 0.05, "cordelette": 0.1, "amadou": 0.02, "allume_feu": 0.05,
       "kit_allumage": 0.6, "mure": 0.1, "framboise": 0.08, "myrtille": 0.08, "baie_sureau": 0.08, "groseille": 0.08, "cynorrhodon": 0.08,
@@ -68,21 +68,21 @@
     "ecart": 1,
     "glisse": 14
   },
-  "message_outil_au_sac": "L'outil qu'il faut est au fond du sac : ouvre le sac et prends-le en main.",
-  "message_outil_reserve": "L'outil qu'il faut est dans la réserve du camp : ouvre-la et reprends-le.",
-  "message_outil_ceinture": "L'outil qu'il faut pend à ta ceinture : ouvre le sac et touche-le pour le prendre en main.",
+  "message_outil_au_sac": "Ton outil est dans le sac : prends-le en main",
+  "message_outil_reserve": "Ton outil est dans la réserve du camp",
+  "message_outil_ceinture": "Ton outil est à ta ceinture : prends-le en main",
   "gestes_outilles": {
     "note": "Gestes qui exigent un outil EN MAIN dont le bloc « outil » liste ce geste (biface ou hache pour abattre ; biface, épieu, lance, arc… pour chasser ; harpon, filet, hameçon pour pêcher). Un outil d'un autre geste ne sert à rien : on n'abat pas un arbre au harpon. Le minage a ses propres outils (data/minage.json).",
     "abattre": {
-      "message": "Il faut un outil tranchant en main : un biface, puis une hache polie.",
+      "message": "Il te faut un biface ou une hache en main",
       "outil_montre": "biface"
     },
     "chasser": {
-      "message": "Il faut une arme en main pour chasser : biface, épieu, lance…",
+      "message": "Il te faut une arme en main : biface, épieu, lance",
       "outil_montre": "biface"
     },
     "pecher": {
-      "message": "Il faut un harpon en main pour pêcher.",
+      "message": "Il te faut un harpon en main",
       "outil_montre": "harpon"
     },
     "note_outil_montre": "« outil_montre » : l'outil le plus simple pour ce geste, dont l'icône s'affiche au-dessus de l'objet visé quand on n'a rien d'utile en main."

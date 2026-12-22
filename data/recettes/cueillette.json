@@ -5,8 +5,9 @@
       "id": "batir_champ_legumes",
       "nom": "Semer des lentilles et des pois",
       "cout": {
-        "legumineuses": 4,
-        "bois": 2
+        "pierre": 3,
+        "bois": 2,
+        "legumineuses": 4
       },
       "place_objet": "champ_legumes",
       "camp": true,

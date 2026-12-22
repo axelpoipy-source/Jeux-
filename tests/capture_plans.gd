@@ -86,10 +86,10 @@ func _process(_delta: float) -> bool:
 
 ## Planche des étapes : quelques bâtiments, de rien déposé à fini, sur un fond d'herbe.
 func _planche(camp: Node) -> void:
-	var ids := ["construire_abri_branches", "batir_hutte_herbes", "batir_sechoir", "batir_grenier", "batir_four_potier",
-		"batir_palissade", "batir_menhir"]
-	var etapes := [0.0, 0.25, 0.5, 0.75, 1.0]
-	var case := 110
+	var ids := ["construire_abri_branches", "construire_hutte_peaux", "construire_maison_torchis", "batir_hutte_herbes",
+		"batir_hutte_mammouth", "batir_grenier", "batir_enclos", "batir_moulin_vent"]
+	var etapes := [0.0, 0.1, 0.25, 0.4, 0.55, 0.7, 0.85, 1.0]
+	var case := 156
 	var img := Image.create(case * etapes.size(), case * ids.size(), false, Image.FORMAT_RGBA8)
 	img.fill(root.get_node("Donnees").couleur("vegetation_2"))
 	for j in ids.size():
@@ -101,13 +101,11 @@ func _planche(camp: Node) -> void:
 		for id in cout:
 			total += int(cout[id])
 		for i in etapes.size():
-			# on dépose dans l'ordre de la recette, comme le font les gestes
+			# on dépose dans l'ordre du montage, comme le font les gestes
 			var reste := int(round(total * etapes[i]))
 			var d := {}
-			for id in cout:
-				var k := mini(reste, int(cout[id]))
-				d[id] = k
-				reste -= k
+			for q in camp.pieces(r).slice(0, reste):
+				d[q["ressource"]] = int(d.get(q["ressource"], 0)) + 1
 			var t: Texture2D = camp.texture_plan(r, d)
 			if t == null:
 				continue

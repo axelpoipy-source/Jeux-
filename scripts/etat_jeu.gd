@@ -8,6 +8,7 @@ signal sac_plein                   # on a voulu prendre quelque chose de trop lo
 signal ressources_gagnees(gain: Dictionary)   # ce qui vient d'entrer dans le sac (déroulé du HUD)
 signal besoins_change
 signal message(texte: String)
+signal refus(texte: String)        # une action du joueur est refusée : pourquoi, en quelques mots (Hud)
 signal membre_arrive(id: int)
 signal membre_mort(id: int, cause: String)
 signal astuce_debloquee(id: String)
@@ -27,7 +28,7 @@ var version_monde := VERSION_MONDE  # règles de génération avec lesquelles ce
 var temps_jeu: float = 0.0
 var inventaire: Dictionary = {}    # le sac du meneur (limité en poids, data/inventaire.json « portage »)
 var reserve: Dictionary = {}       # ce qui est rangé au camp, commun à toutes les zones de stockage
-var membres: Array = []           # {id, nom, naissance, variante, besoins{}, manque{}}
+var membres: Array = []           # {id, nom, naissance, variante, besoins{}}
 var prochain_id := 1
 var vivant := true
 var en_cours := false
@@ -35,6 +36,7 @@ var _attente_naissance := 0.0
 # gestion collective de la tribu, par jour
 var gestion_tribu := false
 var etat_tribu := 0.0
+var perte_du_jour := 0.0             # ce que le manque a déjà coûté à la tribu depuis l'aube
 var eau_accessible := true          # tenu à jour par la partie (distance camp - eau)
 var jour := 0
 var biome_ici := ""                # biome sous la caméra, tenu à jour par la météo : le temps qu'il fait en dépend
@@ -83,6 +85,7 @@ func nouvelle_partie(g: int, personne: Dictionary = {}) -> void:
 	_attente_naissance = 0.0
 	gestion_tribu = false
 	etat_tribu = 0.0
+	perte_du_jour = 0.0
 	jour = 0
 	dernier_bilan = {}
 	climat_membres.clear()
@@ -131,12 +134,10 @@ func ajouter_membre(age: float, variante := -1) -> int:
 		"naissance": temps_jeu - age * float(p["duree_annee_s"]),
 		"variante": variante if variante >= 0 and variante < p["variantes"].size() else _rng.randi_range(0, p["variantes"].size() - 1),
 		"besoins": {},
-		"manque": {},
 		"tache": "libre",          # tâche confiée au villageois (data/camp.json « taches »)
 	}
 	for b in Donnees.besoins:
 		m["besoins"][b["id"]] = float(b["depart"])
-		m["manque"][b["id"]] = 0.0
 	prochain_id += 1
 	membres.append(m)
 	membre_arrive.emit(m["id"])
@@ -190,6 +191,7 @@ func _process(delta: float) -> void:
 		verifier_intuitions()
 	_journee()
 	if gestion_tribu:
+		_user_tribu(delta)
 		# les besoins individuels suivent l'état de la tribu ; la mort vient du bilan quotidien
 		for m in membres:
 			for b in Donnees.besoins:
@@ -201,26 +203,23 @@ func _process(delta: float) -> void:
 		if _usure(m, delta) or _degats_climat(m, delta):
 			continue
 		_rechauffer(m, delta)
+		var ronges := besoins_ronges(m)
 		for b in Donnees.besoins:
 			var id: String = b["id"]
+			if float(b["baisse_par_s"]) < 0.0 and ronges.has(id):
+				continue                     # affamé, on ne guérit pas
 			var vitesse: float = float(b["baisse_par_s"]) * _acceleration_climat(m, id)
 			if m.get("court", false):
 				vitesse *= float(Donnees.personnage.get("course", {}).get("fatigue", {}).get(id, 1.0))
 			m["besoins"][id] = clampf(m["besoins"][id] - vitesse * delta, 0.0, float(b["max"]))
-			if m["besoins"][id] <= 0.0:
-				m["manque"][id] += delta
-				if m["manque"][id] >= float(b["delai_mortel_s"]):
-					_mourir(m, id, str(b.get("mort", "est mort")))
-					break
-			else:
-				m["manque"][id] = 0.0
 	_naissances(delta)
 	besoins_change.emit()
 
 
 ## Effets d'un besoin bas déclarés dans data/besoins.json : « evenement_alerte » (une fois sous le
 ## seuil d'alerte, réarmé au-dessus) et « a_zero » (à zéro, d'autres besoins s'usent chaque seconde,
-## ex. le manque de sommeil ronge la santé ; « cause_a_zero » si l'un d'eux tombe à zéro).
+## ex. la soif, la faim ou le manque de sommeil rongent la santé ; « message_a_zero » le dit en
+## arrivant à zéro, « mort_a_zero » ou « mort » si la santé tombe à zéro à son tour).
 ## Renvoie vrai si le membre en est mort.
 func _usure(m: Dictionary, delta: float) -> bool:
 	var alertes: Dictionary = m.get("alertes", {})
@@ -229,7 +228,6 @@ func _usure(m: Dictionary, delta: float) -> bool:
 		var id: String = b["id"]
 		if not m["besoins"].has(id):          # sauvegarde d'avant ce besoin
 			m["besoins"][id] = float(b["depart"])
-			m["manque"][id] = 0.0
 		var v: float = m["besoins"][id]
 		if b.has("evenement_alerte"):
 			var bas: bool = v <= float(b.get("seuil_alerte", 0))
@@ -238,18 +236,66 @@ func _usure(m: Dictionary, delta: float) -> bool:
 					dire(str(b["message_alerte"]) % m["nom"])
 				signaler(str(b["evenement_alerte"]))
 			alertes[id] = bas
+		var cle := "%d:zero:%s" % [int(m["id"]), id]
 		if v > 0.0 or not b.has("a_zero"):
+			_ressenti.erase(cle)
 			continue
+		if not _ressenti.get(cle, false):
+			_ressenti[cle] = true
+			if b.has("message_a_zero") and _rappel_permis(cle, b):
+				dire(str(b["message_a_zero"]) % m["nom"])
 		for cible in b["a_zero"]:
 			var bc: Dictionary = Donnees.besoin(cible)
 			if bc.is_empty():
 				continue
 			m["besoins"][cible] = clampf(float(m["besoins"].get(cible, 0.0)) + float(b["a_zero"][cible]) * delta, 0.0, float(bc["max"]))
 			if m["besoins"][cible] <= 0.0:
-				var cause := str(b.get("cause_a_zero", b["nom"]))
-				_mourir(m, cause, str(b.get("mort_a_zero", "est mort")))
+				_mourir(m, str(b.get("cause_a_zero", id)), str(b.get("mort_a_zero", b.get("mort", "est mort"))))
 				return true
 	return false
+
+
+## Besoins à zéro qui rongent la vie du membre en ce moment (ids de data/besoins.json) : l'écran
+## les montre au-dessus de sa tête. Au feu de la tribu, ce sont les manques communs.
+func manques(m: Dictionary) -> Array:
+	if gestion_tribu:
+		return manques_tribu()
+	return Donnees.besoins.filter(func(b): return b.has("a_zero") and float(m.get("besoins", {}).get(b["id"], 1.0)) <= 0.0) \
+		.map(func(b): return b["id"])
+
+
+## Besoins qu'un manque ronge en ce moment (la santé) : ils ne remontent pas tant qu'il dure.
+func besoins_ronges(m: Dictionary) -> Dictionary:
+	var r := {}
+	for id in manques(m):
+		r.merge(Donnees.besoin(id)["a_zero"])
+	return r
+
+
+## De l'eau à boire au camp : une rive assez proche, un puits ou un aqueduc.
+func eau_au_camp() -> bool:
+	return eau_accessible or bool(camp_effets.get("eau_potable", false))
+
+
+func manques_tribu() -> Array:
+	var r := []
+	if not eau_au_camp():
+		r.append("eau")
+	if reserve_nourriture() <= 0:
+		r.append("nourriture")
+	return r
+
+
+## Réserves vides ou eau trop loin : l'état de la tribu baisse à vue d'œil, sans attendre l'aube
+## (demande d'Axel, 22/12). Le manque le plus grave compte (data/population.json, « perte_manque_jour »).
+func _user_tribu(delta: float) -> void:
+	var t := _tribu()
+	var perte := 0.0
+	for id in manques_tribu():
+		perte = maxf(perte, float(t.get("perte_manque_jour", {}).get(id, 0.0)))
+	perte = minf(perte * delta / float(t["duree_jour_s"]), etat_tribu)
+	etat_tribu -= perte
+	perte_du_jour += perte
 
 
 # ------------------------------------------------------------------ climat et vêtements
@@ -370,7 +416,7 @@ func _rechauffer(m: Dictionary, delta: float) -> void:
 		signaler("rechauffe")
 	var cible := str(r.get("besoin", "sante"))
 	var bc: Dictionary = Donnees.besoin(cible)
-	if bc.is_empty():
+	if bc.is_empty() or besoins_ronges(m).has(cible):
 		return
 	m["besoins"][cible] = clampf(float(m["besoins"].get(cible, 0.0)) + float(r.get("par_s", 0.0)) * delta, 0.0, float(bc["max"]))
 
@@ -621,7 +667,7 @@ func _bilan_journalier() -> void:
 	var bonus_varie := bonus_variete(sortes.size())
 	var sat_n: float = 1.0 if besoin == 0 else min(1.0, float(mange) / besoin)
 	_gacher_vivres()
-	var eau_ok := eau_accessible or bool(camp_effets.get("eau_potable", false))
+	var eau_ok := eau_au_camp()
 	if not eau_ok:
 		signaler(str(Donnees.camp.get("eau_lointaine_evenement", "eau_lointaine")))
 	var sat_e := 1.0 if eau_ok else 0.0
@@ -644,7 +690,9 @@ func _bilan_journalier() -> void:
 	if sat >= 1.0:
 		etat_tribu = min(100.0, etat_tribu + float(t["gain_jour_comble"]))
 	else:
-		etat_tribu = max(0.0, etat_tribu - float(t["perte_manque_total"]) * (1.0 - sat))
+		# moins ce que les réserves vides ont déjà coûté dans la journée
+		etat_tribu = max(0.0, etat_tribu - maxf(0.0, float(t["perte_manque_total"]) * (1.0 - sat) - perte_du_jour))
+	perte_du_jour = 0.0
 	# à bout de forces et toujours rien : le confort du camp ni un repas varié ne rachètent la famine
 	# (critique du 22/12 : jauges vides depuis des jours, et personne ne mourait)
 	var famine := sat < 1.0 and etat_tribu <= 0.0
@@ -969,6 +1017,23 @@ func dire(texte: String) -> void:
 		pour_un_joueur.emit(acteur, "dire", texte)
 		return
 	message.emit(texte)
+
+
+## Une action du joueur est refusée : la raison s'écrit au-dessus de son personnage (demande d'Axel,
+## 22/12 : aucun refus muet).
+func refuser(texte: String) -> void:
+	if texte == "":
+		return
+	if acteur != 0:
+		pour_un_joueur.emit(acteur, "refus", texte)
+		return
+	message.emit(texte)
+	refus.emit(texte)
+
+
+## Le même refus, par sa clé (data/controles.json « toucher.refus »).
+func refuser_pour(cle: String) -> void:
+	refuser(str(Donnees.toucher.get("refus", {}).get(cle, "")))
 
 
 # ------------------------------------------------------------------ à plusieurs
@@ -1601,7 +1666,7 @@ func vers_dict() -> Dictionary:
 	return {"graine": graine, "version_monde": version_monde, "temps_jeu": temps_jeu, "inventaire": inventaire.duplicate(),
 		"reserve": reserve.duplicate(),
 		"membres": membres.duplicate(true), "prochain_id": prochain_id, "attente_naissance": _attente_naissance,
-		"gestion_tribu": gestion_tribu, "etat_tribu": etat_tribu, "jour": jour,
+		"gestion_tribu": gestion_tribu, "etat_tribu": etat_tribu, "perte_du_jour": perte_du_jour, "jour": jour,
 		"recettes_connues": recettes_connues.keys(), "evenements_vus": evenements_vus.keys(), "equipement": equipement.duplicate(),
 		"guide": guide.duplicate(true), "joueurs": joueurs.duplicate(), "sacs": sacs.duplicate(true), "duree_annee_s": float(_pop()["duree_annee_s"])}
 
@@ -1630,6 +1695,7 @@ func depuis_dict(d: Dictionary) -> void:
 	_attente_naissance = float(d.get("attente_naissance", 0.0))
 	gestion_tribu = bool(d.get("gestion_tribu", false))
 	etat_tribu = float(d.get("etat_tribu", 0.0))
+	perte_du_jour = float(d.get("perte_du_jour", 0.0))
 	jour = int(d.get("jour", 0))
 	recettes_connues.clear()
 	for id in d.get("recettes_connues", []):

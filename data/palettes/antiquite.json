@@ -261,6 +261,12 @@
     "ui/ressources/soc.png",
     "ui/ressources/tablette_argile.png",
     "ui/ressources/tisane.png",
-    "ui/ressources/voile.png"
+    "ui/ressources/voile.png",
+    "sprites/chantiers/charrette.png",
+    "sprites/chantiers/canal.png",
+    "sprites/chantiers/comptoir.png",
+    "sprites/chantiers/bas_fourneau.png",
+    "sprites/chantiers/moulin_eau.png",
+    "sprites/chantiers/moulin_vent.png"
   ]
 }
