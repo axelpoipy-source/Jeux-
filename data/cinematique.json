@@ -17,8 +17,7 @@
     {"id": "murs", "texte": {"homme": "Il vit des murs s'élever vers le ciel.", "femme": "Elle vit des murs s'élever vers le ciel."}, "vitesse": 0.9, "silence": 1.3},
     {"id": "champs", "texte": "Des champs dorés, où nul n'avait plus faim.", "vitesse": 0.86, "silence": 5.2},
     {"id": "guerre", "texte": "Des royaumes, brisés par le tonnerre des canons.", "vitesse": 0.86, "silence": 5.4},
-    {"id": "machines", "texte": "Des machines de fer, nourries par le feu.", "vitesse": 0.9, "silence": 1.3},
-    {"id": "cheminees", "texte": "Des cheminées immenses, crachant leur fumée noire vers le ciel !", "vitesse": 0.92, "silence": 1.5},
+    {"id": "machines", "texte": "Des machines de fer, nourries par le feu.", "vitesse": 0.9, "silence": 4.6},
     {"id": "villes", "texte": "Des villes, qui ne dorment jamais.", "vitesse": 0.88, "silence": 1.1},
     {"id": "etoiles", "texte": "Et plus loin encore, des flammes si puissantes, qu'elles montaient jusqu'aux étoiles.", "vitesse": 0.86, "silence": 3.6},
     {"id": "comprendre", "texte": {"homme": "Il ne comprit pas ce qu'il voyait. Mais une chose était certaine.", "femme": "Elle ne comprit pas ce qu'elle voyait. Mais une chose était certaine."}, "vitesse": 0.85, "silence": 1.0},
@@ -253,7 +252,7 @@
       {"fumee": {"n": 16, "vie": 1.8, "vers": [90, -44], "ecart": 6, "rayon": [2, 12], "couleurs": ["suie_3", "gris_3", "gris_4"], "force": 0.6}, "x": 238, "y": 174, "vers": [-222, 174]},
       {"grains": {"n": 60, "vie": 3.2, "zone": [540, 40], "vers": [14, -120], "flotte": 5, "couleurs": ["feu_1", "feu_2", "feu_2"], "taille": 1.0}, "x": 0, "y": 176}
     ]},
-    {"id": "cheminees", "ligne": "cheminees", "decalage": -0.5, "entree": "eclair", "boucles": {"feu": -6, "vent": -12}, "sons": [{"a": 0, "son": "tonnerre", "db": -12}, {"a": 0.1, "son": "train", "db": -14}, {"a": 0.3, "son": "miner", "db": -6, "fois": 7, "tous_les": 0.55}], "camera": {"zoom": [1.9, 1.0], "point": [-92, 228], "point_fin": [0, 228], "secousses": [{"a": 0, "force": 1.5, "duree": 0.7}]}, "couches": [
+    {"id": "cheminees", "ligne": "machines", "entree": "eclair", "boucles": {"feu": -6, "vent": -12}, "sons": [{"a": 0, "son": "tonnerre", "db": -12}, {"a": 0.1, "son": "train", "db": -14}, {"a": 0.3, "son": "miner", "db": -6, "fois": 7, "tous_les": 0.55}], "camera": {"zoom": [1.9, 1.0], "point": [-92, 228], "point_fin": [0, 228], "secousses": [{"a": 0, "force": 1.5, "duree": 0.7}]}, "apres": 0.5, "couches": [
       {"image": "cinematique/pl_cheminees.png", "x": 0, "y": 0},
       {"fumee": {"n": 19, "vie": 3.9, "vers": [38, -28], "ecart": 4, "rayon": [4.0, 8.1], "couleurs": ["cpl_031", "cpl_041", "cpl_062"], "force": 0.85}, "x": -240.0, "y": 117.3},
       {"fumee": {"n": 20, "vie": 4.0, "vers": [42, -31], "ecart": 4, "rayon": [4.5, 9.0], "couleurs": ["cpl_031", "cpl_041", "cpl_062"], "force": 0.85}, "x": -121.5, "y": 116.5},
@@ -302,9 +301,9 @@
       {"anime": {"feuille": "cinematique/panache.png", "cadre": [144, 64], "animations": {"roule": {"ligne": 0, "frames": 14, "fps": 6}}}, "anim": "roule", "une_fois": [4.3], "echelle": 0.8, "x": -0.20000000000000284, "y": 184, "teinte": "ffffffee", "retourne": true},
       {"anime": {"feuille": "cinematique/panache.png", "cadre": [144, 64], "animations": {"roule": {"ligne": 0, "frames": 14, "fps": 6}}}, "anim": "roule", "une_fois": [5.4], "echelle": 0.8, "x": 102.2, "y": 184, "teinte": "ffffffee"},
       {"anime": {"feuille": "cinematique/panache.png", "cadre": [144, 64], "animations": {"roule": {"ligne": 0, "frames": 14, "fps": 6}}}, "anim": "roule", "une_fois": [5.4], "echelle": 0.8, "x": -0.20000000000000284, "y": 184, "teinte": "ffffffee", "retourne": true},
-      {"flammes": "brasier", "tourne": 180, "x": 44, "y": 165, "vers": [44, -76], "parait": 0.8, "de": 1.0, "a": 6.6, "elan": 2.2},
-      {"flammes": "brasier", "tourne": 180, "x": 58, "y": 165, "vers": [58, -76], "parait": 0.8, "de": 1.0, "a": 6.6, "elan": 2.2},
-      {"flammes": "brasier", "tourne": 180, "x": 51, "y": 167, "vers": [51, -74], "parait": 0.8, "de": 1.0, "a": 6.6, "elan": 2.2},
+      {"flammes": "jet", "tourne": 180, "x": 42, "y": 165.5, "vers": [42, -75.5], "parait": 0.8, "de": 1.0, "a": 6.6, "elan": 2.2},
+      {"flammes": "jet", "tourne": 180, "x": 50.5, "y": 166.0, "vers": [50.5, -75.0], "parait": 0.8, "de": 1.0, "a": 6.6, "elan": 2.2},
+      {"flammes": "jet", "tourne": 180, "x": 59.5, "y": 165.5, "vers": [59.5, -75.5], "parait": 0.8, "de": 1.0, "a": 6.6, "elan": 2.2},
       {"image": "cinematique/fusee.png", "x": 51, "y": 167, "au_pied": true, "vers": [51, -74], "de": 1.0, "a": 6.6, "elan": 2.2},
       {"anime": {"feuille": "cinematique/panache.png", "cadre": [144, 64], "animations": {"roule": {"ligne": 0, "frames": 14, "fps": 6}}}, "anim": "roule", "une_fois": [1.3], "echelle": 1.0, "x": 115.0, "y": 191, "teinte": "ffffffee"},
       {"anime": {"feuille": "cinematique/panache.png", "cadre": [144, 64], "animations": {"roule": {"ligne": 0, "frames": 14, "fps": 6}}}, "anim": "roule", "une_fois": [1.3], "echelle": 1.0, "x": -13.0, "y": 191, "teinte": "ffffffee", "retourne": true},
@@ -319,7 +318,9 @@
     {"id": "colonie", "ligne": "etoiles", "entree": "noir", "boucles": {"vent": -14}, "camera": {"zoom": [1.12, 1.0], "point": [60, 100]}, "duree_entree": 0.6, "apres": 0.4, "couches": [
       {"image": "cinematique/pl_colonie.png", "x": 0, "y": 0},
       {"grains": {"n": 30, "vie": 5, "zone": [600, 120], "vers": [-10, 6], "couleurs": ["futur_4", "blanc_chaud"], "force": 0.8}, "x": 0, "y": 60},
-      {"flammes": "foyer", "x": -58, "y": 164, "vers": [94, 20], "de": -0.4, "a": 3.4, "tourne": 226, "echelle": [1.0, 0.7]},
+      {"flammes": "jet", "x": -62.69, "y": 164.35, "vers": [90.17, 21.52], "de": -0.4, "a": 3.4, "tourne": 226, "echelle": [0.5, 0.34]},
+      {"flammes": "jet", "x": -59.74, "y": 167.4, "vers": [92.18, 23.59], "de": -0.4, "a": 3.4, "tourne": 226, "echelle": [0.5, 0.34]},
+      {"flammes": "jet", "x": -56.62, "y": 170.64, "vers": [94.3, 25.8], "de": -0.4, "a": 3.4, "tourne": 226, "echelle": [0.5, 0.34]},
       {"image": "cinematique/fusee.png", "x": -60, "y": 168, "au_pied": true, "echelle": [0.5, 0.34], "vers": [92, 24], "de": -0.4, "a": 3.4, "tourne": 46},
       {"lumiere": 60, "x": -62, "y": 172, "vers": [90, 28], "de": -0.4, "a": 3.4, "force": 0.7, "vacille": 0.2}
     ]},
