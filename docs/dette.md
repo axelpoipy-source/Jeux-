@@ -325,7 +325,7 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 - Les villageois marchent toujours en ligne droite, sans chercher de chemin : coincés 2 s contre un rocher, ils renoncent et font autre chose (`camp.json`, « pietine_s » ; avant, ils y piétinaient sans fin). Sur 12 graines, un villageois sur une seule n'a pas atteint le trou d'eau en quatre minutes de jeu ; la tribu a quand même son eau.
 
 - Atelier (22/12) : le sol d'herbe et la peau sont peints par code (`outils/atelier_prairie.py`, avec les plantes et cailloux déjà dessinés par PixelLab), PixelLab étant à zéro. Axel les veut par PixelLab : dès que le crédit revient, lancer `python3 outils/pixellab/commandes/lot16_atelier.py demander` (4 générations) puis `… integrer <essai de peau> <essai de sol>` après avoir choisi. Les trois boutons (fabriquer, reprendre, livre) sont aussi dessinés par code (`outils/assets_boutons_atelier.py`), autour du silex et du percuteur de PixelLab.
-<<<<<<< HEAD
+- Personnages incrustés dans la cinématique (22/12) : la lumière est calculée d'après la silhouette (`incruste.gdshader`), pas d'après un vrai volume ; les dessins restent ceux du jeu. La profondeur du sol est une règle unique (une unité en hauteur vaut 4,5 en travers), pas la perspective exacte de chaque décor. Soldats et foule des batailles, peints dans le décor, gardent leur pas sur place.
 
 ## Tanières d'ours (22/12)
 - Dessins assemblés par `outils/assets_taniere.py` à partir des rochers et arbres de PixelLab (à zéro le 22/12) ; talus, creux et terre battue peints par code : à refaire avec PixelLab quand le crédit revient.
@@ -333,7 +333,3 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 - Il ne défend sa tanière que contre les joueurs : un villageois qui passe devant n'est pas chargé (la nuit, l'ours sorti chasse tout le monde, comme avant).
 - Les villes et camps déjà bâtis dans une ancienne partie l'emportent : la tanière n'y apparaît pas. Ailleurs, elle peut remplacer quelques plantes de la graine.
 - Un vrai ours des cavernes hivernait surtout dans des grottes ; les creux sous racines et rochers sont plutôt ceux de l'ours brun.
-=======
-- Personnages incrustés dans la cinématique (22/12) : la lumière est calculée d'après la silhouette (`incruste.gdshader`), pas d'après un vrai volume ; les dessins restent ceux du jeu. La profondeur du sol est une règle unique (une unité en hauteur vaut 4,5 en travers), pas la perspective exacte de chaque décor. Soldats et foule des batailles, peints dans le décor, gardent leur pas sur place.
-
->>>>>>> 29c369df23a07b81d6ea0c40613523b921b76ba0
