@@ -1,5 +1,5 @@
 {
-  "note": "Le temps qu'il fait. Il change toutes les « periode_jours » journées ; le tirage dérive de la graine et du numéro de la période (rien à sauvegarder). poids : chances de chaque temps par saison. teinte : la lumière ambiante est multipliée par cette couleur. precipitation : pluie (traits) ou neige (flocons), jamais dans les zones chaudes, où la pluie reste rare. climat : froid ou chaleur ajoutés. usure_feu : un feu se consume d'autant plus vite. brouillard : opacité des collines lointaines et du plan principal (le ciel transparaît, sans voile tramé). foudre : coups par période, chance de frapper un arbre proche et d'y allumer un feu. vitesse : la marche ralentit (boue, neige), selon la force du temps. icone : pictogramme du temps, à côté des jauges (aucun par temps clair).",
+  "note": "Le temps qu'il fait. Il change toutes les « periode_jours » journées ; le tirage dérive de la graine et du numéro de la période (rien à sauvegarder). poids : chances de chaque temps par saison. teinte : la lumière ambiante est multipliée par cette couleur. precipitation : pluie (traits) ou neige (flocons), jamais dans les zones chaudes, où la pluie reste rare. climat : froid ou chaleur ajoutés. usure_feu : un feu se consume d'autant plus vite. brouillard : opacité des collines lointaines et du plan principal (le ciel transparaît, sans voile tramé). foudre : coups par période, chance de frapper un arbre proche et d'y allumer un feu, à partir de la journée jour_min (0 = la première). vitesse : la marche ralentit (boue, neige), selon la force du temps. icone : pictogramme du temps, à côté des jauges (aucun par temps clair).",
   "periode_jours": 0.4,
   "fondu": 0.15,
   "temps": {
@@ -62,7 +62,8 @@
       "usure_feu": 3.0,
       "foudre": {
         "coups": 4,
-        "chance_arbre": 0.6,
+        "chance_arbre": 0.12,
+        "jour_min": 3,
         "portee_px": 220,
         "message": "La foudre frappe un arbre : il s'embrase !",
         "evenement": "foudre_tombee",

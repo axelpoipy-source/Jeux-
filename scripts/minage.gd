@@ -26,7 +26,9 @@ static func preparer(o: Node) -> void:
 			t = lerpf(float(plage[0]), float(plage[1]), rng.randf())
 		else:
 			t = teneur_a(gis["minerai"], x) * float(gis.get("facteur", 1.0))
-		if t >= seuil and t > float(g["teneur"]):
+		# une trace trop maigre pour donner quoi que ce soit ne se montre pas (« teneur_min_presente »)
+		var seuil_m := float(Donnees.minage.get("minerais", {}).get(gis["minerai"], {}).get("teneur_min_presente", seuil))
+		if t >= seuil_m and t > float(g["teneur"]):
 			g = {"minerai": gis["minerai"], "teneur": t, "apparait_si": gis.get("apparait_si", {})}
 	o.gisement = g
 	apparence(o)
@@ -101,6 +103,11 @@ static func minerai(o: Node) -> String:
 	return o.gisement.get("minerai", "")
 
 
+## Nom de la veine que l'on voit sur cette roche (« nom_visible » du minerai), "" s'il n'y en a pas.
+static func nom_visible(o: Node) -> String:
+	return str(Donnees.minage.get("minerais", {}).get(minerai(o), {}).get("nom_visible", "")) if "gisement" in o else ""
+
+
 ## Outils qui servent sur cet objet : ceux de son bloc « minage.outils » (la batée pour laver les
 ## graviers d'un torrent), sinon les outils de mineur de data/minage.json.
 static func outils_de(def: Dictionary = {}) -> Array:
@@ -156,7 +163,8 @@ static func coup(o: Node) -> Dictionary:
 		var teneur := float(o.gisement["teneur"])
 		var mi: Dictionary = Donnees.minage.get("minerais", {}).get(mid, {})
 		var brut := float(m.get("minerai_par_coup", 1)) * teneur
-		if teneur >= float(ou.get("teneur_min", 1.0)):
+		# « tout_outil » : minerai en croûte à la surface, que n'importe quel outil détache
+		if mi.get("tout_outil", false) or teneur >= float(ou.get("teneur_min", 1.0)):
 			_cumuler(o, gain, mi.get("ressource", mid), brut * float(ou.get("rendement_minerai", 0.5)))
 		else:
 			var pr := _procede(mi, teneur)

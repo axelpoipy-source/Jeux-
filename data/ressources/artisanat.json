@@ -204,6 +204,7 @@
           }
         },
         "chasse": {
+          "portee_px": 10,
           "puissance": 4,
           "degats": 3
         }
@@ -294,6 +295,7 @@
           }
         },
         "chasse": {
+          "portee_px": 45,
           "puissance": 3,
           "degats": 3
         }
@@ -320,6 +322,7 @@
           }
         },
         "chasse": {
+          "portee_px": 35,
           "puissance": 4,
           "degats": 5
         }

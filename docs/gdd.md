@@ -32,7 +32,7 @@ Ressources de la préhistoire : silex, bois, branches, résine, nourriture (baie
 
 - **Départ** : un seul humain.
 - **Rencontres** : en exploration, un humain isolé ou un petit groupe peut être rencontré (placé par le seed). Il rejoint la tribu si les besoins du camp sont satisfaits ; sinon il repart.
-- **Naissances** : à partir de 2 adultes, si eau, nourriture et santé sont au vert pendant une saison.
+- **Naissances** : à partir de 2 adultes, si eau, nourriture et santé sont au vert : un enfant par couple tous les trois jours de jeu environ, et seulement avec un jour de vivres d'avance une fois au camp (22/12).
 - **Âges de la vie** : enfant (ne travaille pas), adulte, ancien (travaille moins, accélère l'apprentissage). Espérance de vie de l'époque : environ 35 ans, avec forte variabilité ; une journée de jeu fait vieillir d'un an (choix d'Axel du 20/12 : environ 10 ans par heure de jeu, un enfant devient adulte en un peu plus d'une heure ; l'âge ne suit donc pas le calendrier des saisons, trop lent pour voir grandir une génération).
 - **Besoins**, débloqués par paliers :
   1. Eau potable et nourriture (dès le départ) ; alimentation variée (bonus de santé si au moins 2 sources différentes par jour).
@@ -133,7 +133,7 @@ Prises par Claude le 2026-12-17 sur délégation d'Axel (« tu fais tout ») :
 - Le temps change toutes les `periode_jours` journées (data/meteo.json) : clair, nuageux, pluie, orage, brouillard, neige. Le tirage dérive de la graine et du numéro de période, pondéré par la saison (neige seulement l'hiver, pas de pluie l'hiver, orages surtout l'été) : rien à sauvegarder.
 - Le temps dépend du biome (demande d'Axel, 17/12) : chaque biome peut remplacer le temps tiré (`meteo_remplace` dans data/biomes). Au désert, ni pluie ni neige (nuageux ou clair à la place) ; en toundra et en montagne, la pluie et l'orage tombent en neige ; en savane, la neige devient pluie. Le ciel et le message suivent le biome où se trouve le joueur ; le froid ressenti et l'usure du feu suivent le biome de chaque endroit ; les gouttes et flocons ne tombent qu'au-dessus des biomes qui ont ce temps.
 - Pluie et neige : traits et flocons d'un pixel, jamais dans les zones chaudes ; froid +1 hors de ces zones ; un feu se consume deux à trois fois plus vite sous la pluie.
-- Orage : ciel sombre, éclairs ; la foudre peut frapper un arbre proche et y allumer un feu, que l'on peut entretenir. C'est un second déclencheur de la maîtrise du feu (`foudre_tombee`).
+- Orage : ciel sombre, éclairs ; la foudre peut frapper un arbre proche et y allumer un feu, que l'on peut entretenir (rarement, et jamais les trois premiers jours). C'est un second déclencheur de la maîtrise du feu (`foudre_tombee`).
 - Brouillard : les collines lointaines et le plan principal s'effacent sur le ciel, le premier plan reste net (pas de voile tramé).
 
 ## Oiseaux et pêche (en place le 17/12)

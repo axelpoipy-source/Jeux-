@@ -65,6 +65,12 @@
     "etat": "ui/reservoir/tribu",
     "vivres": "ui/reservoir/vivres",
     "eau": "ui/reservoir/eau",
+    "noms": {
+      "etat": "État de la tribu",
+      "vivres": "Vivres : %s j",
+      "eau_proche": "Eau à portée",
+      "eau_loin": "Eau trop loin du camp"
+    },
     "jours_pleins": 3
   },
   "climat": {

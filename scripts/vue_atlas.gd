@@ -115,7 +115,7 @@ func _draw() -> void:
 	for cle in atlas.marques:
 		var mq: Dictionary = atlas.marques[cle]
 		var ic := str(mq["icone"])
-		_repere(_texture(ic if ic.ends_with(".png") else "", ic, t_ic), Vector2(mq["x"], mq["y"]) / cu)
+		_repere(_texture(ic if ic.ends_with(".png") else "", ic, t_ic), Vector2(mq["x"], mq["y"]) / cu, false, mq.get("au_bord", false))
 	# ce que la tribu a bâti, le feu de la tribu en dernier (par-dessus)
 	var conf_places: Dictionary = Donnees.atlas.get("places", {})
 	var camp_id: String = Donnees.population["tribu"].get("camp_objet", "feu_tribu")
@@ -142,12 +142,15 @@ func _draw() -> void:
 
 
 ## Pose un repère : sa base sur le point (centré s'il est rond), s'il est dans la vue.
-func _repere(tex: Texture2D, c: Vector2, centre := false) -> void:
+## au_bord : hors de la vue, il se range contre le bord, du côté où il se trouve.
+func _repere(tex: Texture2D, c: Vector2, centre := false, au_bord := false) -> void:
 	if tex == null or atlas.region(atlas.morceau_de_case(floori(c.x), floori(c.y))) != _region:
 		return
 	var p := _a_l_ecran(c)
 	var t := tex.get_size()
 	var pos := p - Vector2(t.x / 2, t.y / 2 if centre else t.y)
+	if au_bord:
+		pos = pos.clamp(Vector2(2, 2), size - t - Vector2(2, 2))
 	if pos.x + t.x < 0 or pos.y + t.y < 0 or pos.x > size.x or pos.y > size.y:
 		return
 	var e := float(Donnees.ECHELLE_ART)

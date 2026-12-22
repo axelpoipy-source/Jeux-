@@ -3,6 +3,7 @@
   "recettes": [
     {
       "id": "couler_hache_bronze",
+      "decouverte": {"ressources": ["bronze"], "message": "Le bronze liquide prendrait la forme d'un moule d'argile : une hache. Elle est notée dans le livre."},
       "nom": "Couler une hache de bronze",
       "cout": {
         "bronze": 1,

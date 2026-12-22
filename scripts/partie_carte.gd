@@ -66,6 +66,10 @@ func _construire(graine: int) -> void:
 	monde.vivant = preload("res://scripts/monde_vivant.gd").new()
 	monde.add_child(monde.vivant)
 	monde.vivant.configurer(monde)
+	# filons des passages d'âge : marqués sur la carte du monde dès qu'on sait s'en servir
+	monde.reperes = Reperes.new()
+	monde.add_child(monde.reperes)
+	monde.reperes.configurer(monde, self)
 	var meteo: Node2D = preload("res://scripts/meteo_carte.gd").new()
 	monde.add_child(meteo)
 	meteo.configurer(monde, cycle)

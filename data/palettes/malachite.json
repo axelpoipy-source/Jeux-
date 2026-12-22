@@ -1,0 +1,25 @@
+{
+ "age": "prehistoire",
+ "famille": "malachite",
+ "note": "Vert de la malachite, le minerai de cuivre (critique du 22/12 : sur les roches redessinées, la veine se confondait avec le lichen et la pierre verte restait introuvable). Réservé aux roches qui en portent : ce vert franc n'existe nulle part ailleurs dans le décor.",
+ "couleurs": {
+  "malachite_1": "16423a",
+  "malachite_2": "237058",
+  "malachite_3": "3aa078",
+  "malachite_4": "8ad4aa"
+ },
+ "assets": [
+  "sprites/carte/flanc_gres_pl_1.png",
+  "sprites/carte/flanc_gres_pl_2.png",
+  "sprites/carte/flanc_gres_pl_3.png",
+  "sprites/carte/flanc_gres_pl_4.png",
+  "sprites/carte/flanc_gris_pl_1.png",
+  "sprites/carte/flanc_gris_pl_2.png",
+  "sprites/carte/flanc_gris_pl_3.png",
+  "sprites/carte/flanc_gris_pl_4.png",
+  "sprites/carte/flanc_sombre_pl_1.png",
+  "sprites/carte/flanc_sombre_pl_2.png",
+  "sprites/carte/flanc_sombre_pl_3.png",
+  "sprites/carte/flanc_sombre_pl_4.png"
+ ]
+}

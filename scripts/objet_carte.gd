@@ -72,6 +72,9 @@ func configurer(d: Dictionary, c: String, pos: Vector2, k: Node) -> void:
 	index = hash(c) & 0xffffff
 	if def.has("minage") and sprite:
 		Minage.preparer(self)
+		if not (gisement.get("apparait_si", {}) as Dictionary).is_empty():
+			# la veine se montre dès que le savoir est acquis, même sur une roche déjà à l'écran
+			Technologies.technologie_maitrisee.connect(func(_id): Minage.apparence(self))
 	if def.has("duree_vie_s"):
 		vie = float(def["duree_vie_s"]) * Technologies.modificateur(def.get("modificateur_duree", ""))
 	if def.has("lumiere"):
@@ -144,7 +147,9 @@ func est_interactif() -> bool:
 
 
 func portee() -> float:
-	return float(def.get("portee_action_px", 0))
+	var p := float(def.get("portee_action_px", 0))
+	# une arme de jet atteint la bête de plus loin (data/ressources « outil.chasse.portee_px »)
+	return p + Chasse.portee_arme(def) if def.has("chasse") else p
 
 
 ## Rectangle touchable (coordonnées du monde).
