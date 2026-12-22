@@ -127,7 +127,7 @@ func _places() -> void:
 	var touche := 0
 	for q in bonnes:
 		for o in p.monde.places:
-			if is_instance_valid(o) and (camp.se_batit(o) or o.def.has("passage")) and camp.rect_de("tente_peaux", q).intersects(camp._rect_objet(o)):
+			if is_instance_valid(o) and (camp.se_batit(o) or o.def.has("passage")) and camp.rect_de("tente_peaux", q).intersects(camp._retrait(camp._rect_objet(o)) if camp._a_plat(o) else camp._rect_objet(o)):
 				touche += 1
 	verifier(touche == 0, "aucune de ces places ne touche un bâtiment ni l'entrée de la grotte")
 	var silex: Node = p.monde.placer_objet("silex_sol", bonnes[0] - Vector2(0, 10))
@@ -135,8 +135,19 @@ func _places() -> void:
 	camp._faucher(camp.rect_de("tente_peaux", bonnes[0]))
 	verifier(is_instance_valid(silex) and not silex.is_queued_for_deletion() and not camp.rect_de("tente_peaux", bonnes[0]).has_point(silex.position), "il est poussé à côté, pas perdu")
 	var ballot: Node = p.monde.placer_objet("ballot", bonnes[0] - Vector2(0, 10))
-	verifier(not camp.place_valide(r, bonnes[0])["ok"], "un ballot garde sa place")
+	var v: Dictionary = camp.place_valide(r, bonnes[0])
+	verifier(not v["ok"] and v.get("gene") == ballot, "un ballot garde sa place, et c'est lui qu'on montre")
 	p.monde.retirer_objet(ballot)
+	var scories: Node = p.monde.placer_objet("scories_fondeur", bonnes[0] - Vector2(0, 10))
+	verifier(camp.place_valide(r, bonnes[0])["ok"], "des scories à ras du sol ne gênent pas")
+	p.monde.retirer_objet(scories)
+	var muets := 0
+	for y in range(-160, 161, 20):
+		for x in range(-160, 161, 20):
+			var w: Dictionary = camp.place_valide(r, f + Vector2(x, y))
+			if not w["ok"] and w["raison"] in ["La place est prise.", "Un arbre ou un rocher gêne.", "Trop près du feu.", "Quelqu'un se tient là."] and not is_instance_valid(w.get("gene")):
+				muets += 1
+	verifier(muets == 0, "tout ce qui prend la place est désigné")
 
 
 func _jouer() -> void:
@@ -173,6 +184,7 @@ func _jouer() -> void:
 	var avant: Vector2 = p.placement["pos"]
 	await _souris(but)
 	verifier(p.placement["pos"] != avant and p.rect_placement().get_center().distance_to(h._point_du_monde(but)) < 3.0, "le plan suit la souris sans qu'on clique")
+	verifier(p.placement["zone"]._gene == null, "rien n'est désigné quand la place est bonne")
 	verifier(p.placement["ok"] and not h._placement_boutons["confirmer"].visible, "la place est bonne, pas de bouton à valider")
 	await _capture("2_souris")
 	await _souris(_ecran(p.feu_tribu().position))
