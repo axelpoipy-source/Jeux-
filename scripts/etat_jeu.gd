@@ -12,7 +12,7 @@ signal membre_arrive(id: int)
 signal membre_mort(id: int, cause: String)
 signal astuce_debloquee(id: String)
 signal recette_decouverte(id: String)
-signal mort(cause: String)        # la tribu entière s'est éteinte
+signal mort(fin: String)        # la tribu entière s'est éteinte
 signal aube                        # nouveau jour de la tribu fixée, juste avant le bilan (productions du camp)
 
 ## Fichier de sauvegarde : la carte vue de dessus a le sien (partie_carte.gd le change).
@@ -205,7 +205,7 @@ func _process(delta: float) -> void:
 			if m["besoins"][id] <= 0.0:
 				m["manque"][id] += delta
 				if m["manque"][id] >= float(b["delai_mortel_s"]):
-					_mourir(m, b["nom"].to_lower())
+					_mourir(m, id, str(b.get("mort", "est mort")))
 					break
 			else:
 				m["manque"][id] = 0.0
@@ -242,7 +242,7 @@ func _usure(m: Dictionary, delta: float) -> bool:
 			m["besoins"][cible] = clampf(float(m["besoins"].get(cible, 0.0)) + float(b["a_zero"][cible]) * delta, 0.0, float(bc["max"]))
 			if m["besoins"][cible] <= 0.0:
 				var cause := str(b.get("cause_a_zero", b["nom"]))
-				_mourir(m, cause, "%s est mort de %s." % [m["nom"], cause])
+				_mourir(m, cause, str(b.get("mort_a_zero", "est mort")))
 				return true
 	return false
 
@@ -410,7 +410,7 @@ func _degats_climat(m: Dictionary, delta: float) -> bool:
 		m["besoins"][cible] = clampf(float(m["besoins"].get(cible, 0.0)) - perte * delta, 0.0, float(bc["max"]))
 		if m["besoins"][cible] <= 0.0:
 			var cause := str(d.get("cause", type))
-			_mourir(m, cause, "%s est mort de %s." % [m["nom"], cause])
+			_mourir(m, cause, str(d.get("mort", "est mort")))
 			return true
 	return false
 
@@ -655,7 +655,8 @@ func _bilan_journalier() -> void:
 			if abs(age(m) - 30.0) > abs(age(faible) - 30.0):
 				faible = m
 		dire(t["message_deces"] % faible["nom"])
-		_mourir(faible, "nourriture" if sat_n < sat_e else "eau")
+		var manque := "nourriture" if sat_n < sat_e else "eau"
+		_mourir(faible, manque, str(Donnees.besoin(manque).get("mort", "est mort")))
 	besoins_change.emit()
 
 
@@ -730,17 +731,19 @@ func blesser(membre_id: int, degats: float, cause: String) -> void:
 	m["besoins"]["sante"] = max(0.0, float(m["besoins"].get("sante", 100.0)) - degats)
 	besoins_change.emit()
 	if m["besoins"]["sante"] <= 0.0:
-		_mourir(m, cause, "%s a été tué par %s." % [m["nom"], cause])
+		_mourir(m, cause, "a été tué par %s" % cause)
 
 
-func _mourir(m: Dictionary, cause: String, texte := "") -> void:
+## fin : comment (« est mort de soif », « a été tué par un ours »), data/besoins.json « mort » ;
+## l'écran de fin reprend la même phrase.
+func _mourir(m: Dictionary, cause: String, fin: String) -> void:
 	membres.erase(m)
 	membre_mort.emit(m["id"], cause)
-	dire(texte if texte != "" else "%s est mort de manque de %s." % [m["nom"], cause])
+	dire("%s %s." % [m["nom"], fin])
 	signaler("deces")
 	if membres.is_empty():
 		vivant = false
-		mort.emit(cause)
+		mort.emit(fin)
 
 
 func signaler(id: String) -> void:
@@ -1449,6 +1452,20 @@ func equiper(id: String) -> void:
 	_prevenir_hote("equiper", [id])
 	essayer("fait:equiper")
 	equipement_change.emit()
+
+
+## Un outil qu'on vient de fabriquer se prend en main : on l'a déjà entre les doigts, et c'est pour
+## s'en servir. Sauf s'il sert porté (le panier), ou si l'outil tenu fait déjà mieux le même geste.
+func prendre_en_main_neuf(produit: Dictionary) -> void:
+	for id in produit:
+		if int(produit[id]) <= 0 or not est_outil(id) or _sert_porte(id) or est_en_main(id):
+			continue
+		var tenu := en_main()
+		var mieux := false
+		for g in _gestes(id):
+			mieux = mieux or (g in _gestes(tenu) and _rang(tenu) >= _rang(id))
+		if not mieux:
+			equiper(id)
 
 
 ## Remettre au sac l'outil d'un emplacement.

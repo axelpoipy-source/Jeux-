@@ -973,6 +973,7 @@ func _terminer_recette(r: Dictionary) -> void:
 			monde.poser_pont(t[0], t[1])
 	if r.has("produit"):
 		Etat.ajouter(r["produit"])
+		Etat.prendre_en_main_neuf(r["produit"])
 		Etat.dire("+ " + Donnees.texte_cout(r["produit"]))
 	if r.has("place_objet"):
 		var p: Vector2 = _point_de_pose(r)
