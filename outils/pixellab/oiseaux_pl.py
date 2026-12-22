@@ -24,6 +24,11 @@ ANIMS = [
     ("marche", "walks forward on the ground with small hopping steps", 6),
     ("vol", "flies forward flapping its wings, seen from the side", 6),
 ]
+# Taille au sol en unités du monde (hauteur de l'oiseau debout ; l'homme en fait 30). PixelLab ne descend
+# pas assez bas en taille de génération : ses dessins sont réduits à l'intégration (Axel, 22/12 : « les
+# oiseaux sont trop gros », le corbeau arrivait à la poitrine de l'homme).
+HAUTEUR = {"corbeau": 11, "choucas": 8.5, "perdrix": 8, "pigeon_ramier": 8.5, "ganga": 8, "goeland": 10.5,
+           "outarde": 14, "heron": 17}
 FPS = {"idle": 5, "marche": 8, "vol": 10}
 
 
@@ -110,6 +115,12 @@ def recuperer():
             z.extractall(os.path.join(pl.ICI, "bruts", "oiseaux", b + "_vol"))
 
 
+def reduire(im, k):
+    """Réduction par moyenne de surface, couleurs pondérées par l'opacité (pas de liseré sombre ni clair)."""
+    t = (max(1, round(im.width * k)), max(1, round(im.height * k)))
+    return im.convert("RGBa").resize(t, Image.BOX).convert("RGBA")
+
+
 def integrer():
     obj_f = os.path.join(pp.RACINE, "data", "objets", "prehistoire.json")
     obj = json.load(open(obj_f))
@@ -120,10 +131,13 @@ def integrer():
         for a, _, _ in ANIMS:
             dos = b + "_vol" if a == "vol" and os.path.isdir(os.path.join(pl.ICI, "bruts", "oiseaux", b + "_vol")) else b
             fs = sorted(glob.glob(os.path.join(pl.ICI, "bruts", "oiseaux", dos, "*", "animations", a, "east", "*.png")))
-            rangs[a] = [pp.quantifier(Image.open(f)) for f in fs]
+            rangs[a] = [Image.open(f).convert("RGBA") for f in fs]
         if not all(rangs.values()) or b not in par_id:
             print(b, "incomplet")
             continue
+        debout = max(bb[3] - bb[1] for bb in (i.getbbox() for i in rangs["idle"]) if bb)
+        k = min(1.0, HAUTEUR[b] * 2 / debout)       # 2 px par unité
+        rangs = {a: [pp.quantifier(reduire(i, k)) for i in l] for a, l in rangs.items()}
         tous = [i for l in rangs.values() for i in l]
         bb = [i.getbbox() for i in tous if i.getbbox()]
         # rognage commun : tout l'oiseau dans toutes ses poses
