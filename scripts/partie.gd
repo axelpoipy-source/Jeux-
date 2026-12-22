@@ -713,6 +713,7 @@ func fabriquer(r: Dictionary) -> void:
 func _terminer_recette(r: Dictionary) -> void:
 	if r.has("produit"):
 		Etat.ajouter(r["produit"])
+		Etat.prendre_en_main_neuf(r["produit"])
 		Etat.dire("+ " + Donnees.texte_cout(r["produit"]))
 	if r.has("pres_d_eau"):
 		var e: Dictionary = monde.eau_a_ponter(humain.position.x, 40.0)
@@ -808,13 +809,9 @@ func _notification(what: int) -> void:
 		sauvegarder()
 
 
-func _sur_mort(cause: String) -> void:
+func _sur_mort(fin: String) -> void:
 	Etat.effacer_sauvegarde()
-	var nom := cause
-	for b in Donnees.besoins:
-		if b["id"] == cause:
-			nom = b["nom"].to_lower()
-	hud.afficher_defaite(nom)
+	hud.afficher_defaite(fin)
 
 
 ## _retour : ce qu'il faut rouvrir si le joueur renonce (écran de création, vue de dessus).

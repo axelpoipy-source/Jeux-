@@ -27,9 +27,9 @@
       "portee_action_px": 40,
       "passage": "dehors",
       "lumiere": {
-        "rayon_px": 120,
+        "rayon_px": 190,
         "couleur": "ciel_4",
-        "energie": 1.0,
+        "energie": 1.15,
         "selon_jour": true
       }
     },

@@ -55,7 +55,7 @@ func _ouvrir(nom: String) -> void:
 			hud._fiche_depliee = true
 			hud._remplir("taille_silex")
 		"defaite":
-			hud._ouvrir("defaite", "soif")
+			hud._ouvrir("defaite", "est mort de soif")
 		"carte":
 			# une promenade (en boucle autour du départ) pour que la carte ait de quoi montrer
 			var a = _partie.monde.atlas

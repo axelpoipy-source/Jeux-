@@ -49,6 +49,9 @@ func _process(_d: float) -> bool:
 	_trop_loin()
 	_lit()
 	_soif()
+	_outil_neuf()
+	_grotte_au_bouton()
+	_fin()
 	print("RÉUSSI" if echecs == 0 else "ÉCHOUÉ : %d" % echecs)
 	quit(1 if echecs else 0)
 	return true
@@ -284,3 +287,54 @@ func _soif() -> void:
 	g._avancer(true)
 	g._avancer(true)
 	verifier(str(g.courant().get("id", "")) == "sommeil", "après avoir bu, « Dors » revient")
+
+
+## Un outil fabriqué se prend en main, même si un autre l'occupait (le percuteur qui a servi à le tailler).
+func _outil_neuf() -> void:
+	var e := root.get_node("Etat")
+	e.equipement.clear()
+	e.ajouter({"percuteur": 1})
+	e.equiper("percuteur")
+	p._terminer_recette({"id": "essai", "produit": {"biface": 1}})
+	verifier(e.en_main() == "biface", "le biface taillé est en main (%s)" % e.en_main())
+	verifier(e.emplacement_de("percuteur") == "ceinture", "le percuteur glisse à la ceinture")
+	e.ajouter({"hache_polie": 1})
+	e.equiper("hache_polie")
+	p._terminer_recette({"id": "essai", "produit": {"biface": 1}})
+	verifier(e.en_main() == "hache_polie", "la hache polie reste en main : elle coupe mieux")
+
+
+## Au bouton d'action, l'entrée d'une grotte passe après tout le reste et ne répond que devant sa bouche.
+func _grotte_au_bouton() -> void:
+	var h: Node2D = p.humain
+	var g: Node2D = null
+	for o in p.monde.autour(h.position, 900.0):
+		if o.def.get("passage", "") == "interieur":
+			g = o
+	if g == null:
+		g = p.monde.placer_objet("grotte", h.position + Vector2(0, -60))
+	var bouche: Vector2 = g.position + Vector2(0, g.rayon_solide)
+	for o in p.monde.autour(bouche, 140.0):
+		if o != g:
+			o.visible = false
+	verifier(p.monde.objet_proche(bouche + Vector2(0, 4), h.portee) == g, "devant la bouche, le bouton fait entrer")
+	verifier(p.monde.objet_proche(bouche + Vector2(0, 24), h.portee) != g, "un peu plus loin, il ne fait plus entrer")
+	var caillou: Node = p.monde.placer_objet("silex_sol", bouche + Vector2(14, 10))
+	verifier(p.monde.objet_proche(bouche + Vector2(0, 4), h.portee) == caillou, "un silex à portée passe devant l'entrée")
+
+
+## La phrase de fin se lit bien, quelle que soit la cause.
+func _fin() -> void:
+	var d := root.get_node("Donnees")
+	for id in ["eau", "nourriture"]:
+		verifier(str(d.besoin(id).get("mort", "")).begins_with("est mort de "), "manque de %s : une vraie phrase" % id)
+	var e := root.get_node("Etat")
+	var fins: Array = []
+	e.mort.connect(func(f): fins.append(f))
+	while e.membres.size() > 1:
+		e.membres.pop_back()
+	var b: Dictionary = e.membres[0]["besoins"]
+	b["sommeil"] = 0.0
+	b["sante"] = 0.01
+	e._usure(e.membres[0], 1.0)
+	verifier(fins == ["est mort d'épuisement"], "mort sans sommeil : %s" % [fins])

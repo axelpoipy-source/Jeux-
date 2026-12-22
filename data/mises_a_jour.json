@@ -2,6 +2,16 @@
   "note": "Notes de mises à jour montrées dans le petit onglet discret (rouleau de peau). La plus récente EN PREMIER. Une entrée par publication : id unique (date + lettre), date lisible, notes courtes pour un joueur (une phrase, sans jargon), chacune avec une icône (chemin sous assets/, 20x20 px fins conseillé). Marche à suivre : CLAUDE.md, section « Notes de mises à jour ».",
   "mises_a_jour": [
     {
+      "id": "2026-12-22l",
+      "date": "22 décembre, tard",
+      "notes": [
+        {"icone": "ui/ressources/biface.png", "texte": "L'outil que tu viens de tailler va droit dans ta main ; l'ancien glisse à ta ceinture."},
+        {"icone": "ui/icone_camp.png", "texte": "Près d'une grotte, tu ramasses d'abord : le bouton n'y fait entrer que devant sa bouche."},
+        {"icone": "ui/ressources/torche.png", "texte": "La lumière du jour entre plus loin dans les grottes, même sans torche."},
+        {"icone": "ui/ressources/feuilles.png", "texte": "Les tas de feuilles au pied des arbres ont dix dessins par essence."}
+      ]
+    },
+    {
       "id": "2026-12-22k",
       "date": "22 décembre, tard",
       "notes": [
