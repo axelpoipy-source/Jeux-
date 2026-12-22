@@ -1,0 +1,71 @@
+{
+  "group_id": "ff9a7e0e-0aa4-416a-a4ea-237cee7f9b50",
+  "states": [
+    {
+      "character": {
+        "id": "2d5a0090-cc3f-4cd4-8c20-0e804a394bab",
+        "name": "Idle",
+        "prompt": "ancient antiquity city woman, long white pleated dress, blue shawl, golden belt, hair in a bun, sandals, realistic proportions, highly detailed, natural muted colors, no orange",
+        "size": {
+          "width": 64,
+          "height": 64
+        },
+        "template_id": "mannequin",
+        "directions": 8,
+        "view": "low top-down",
+        "created_at": "2026-12-22T16:28:52.076406+00:00"
+      },
+      "folder": "Idle",
+      "frames": {
+        "rotations": {
+          "south": "Idle/rotations/south.png",
+          "south-east": "Idle/rotations/south-east.png",
+          "east": "Idle/rotations/east.png",
+          "north-east": "Idle/rotations/north-east.png",
+          "north": "Idle/rotations/north.png",
+          "north-west": "Idle/rotations/north-west.png",
+          "west": "Idle/rotations/west.png",
+          "south-west": "Idle/rotations/south-west.png"
+        },
+        "animations": {
+          "idle": {
+            "east": [
+              "Idle/animations/idle/east/frame_000.png",
+              "Idle/animations/idle/east/frame_001.png",
+              "Idle/animations/idle/east/frame_002.png",
+              "Idle/animations/idle/east/frame_003.png",
+              "Idle/animations/idle/east/frame_004.png",
+              "Idle/animations/idle/east/frame_005.png",
+              "Idle/animations/idle/east/frame_006.png",
+              "Idle/animations/idle/east/frame_007.png"
+            ],
+            "south": [
+              "Idle/animations/idle/south/frame_000.png",
+              "Idle/animations/idle/south/frame_001.png",
+              "Idle/animations/idle/south/frame_002.png",
+              "Idle/animations/idle/south/frame_003.png",
+              "Idle/animations/idle/south/frame_004.png",
+              "Idle/animations/idle/south/frame_005.png",
+              "Idle/animations/idle/south/frame_006.png",
+              "Idle/animations/idle/south/frame_007.png"
+            ]
+          },
+          "marche": {
+            "east": [
+              "Idle/animations/marche/east/frame_000.png",
+              "Idle/animations/marche/east/frame_001.png",
+              "Idle/animations/marche/east/frame_002.png",
+              "Idle/animations/marche/east/frame_003.png",
+              "Idle/animations/marche/east/frame_004.png",
+              "Idle/animations/marche/east/frame_005.png",
+              "Idle/animations/marche/east/frame_006.png",
+              "Idle/animations/marche/east/frame_007.png"
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "export_version": "3.1",
+  "export_date": "2026-12-22T16:33:21.292412"
+}

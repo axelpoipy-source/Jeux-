@@ -1,0 +1,94 @@
+{
+  "group_id": "5f552270-c286-4927-9a71-443fdc4af6d3",
+  "states": [
+    {
+      "character": {
+        "id": "f5c502bc-b830-49a2-b8f1-10fffe80fd10",
+        "name": "Idle",
+        "prompt": "child about eight years old of an ancient city, short white tunic with golden belt, sandals, curly hair, realistic proportions, highly detailed, natural muted colors, no orange",
+        "size": {
+          "width": 48,
+          "height": 48
+        },
+        "template_id": "mannequin",
+        "directions": 8,
+        "view": "low top-down",
+        "created_at": "2026-12-22T16:28:52.553342+00:00"
+      },
+      "folder": "Idle",
+      "frames": {
+        "rotations": {
+          "south": "Idle/rotations/south.png",
+          "south-east": "Idle/rotations/south-east.png",
+          "east": "Idle/rotations/east.png",
+          "north-east": "Idle/rotations/north-east.png",
+          "north": "Idle/rotations/north.png",
+          "north-west": "Idle/rotations/north-west.png",
+          "west": "Idle/rotations/west.png",
+          "south-west": "Idle/rotations/south-west.png"
+        },
+        "animations": {
+          "cueillir": {
+            "east": [
+              "Idle/animations/cueillir/east/frame_000.png",
+              "Idle/animations/cueillir/east/frame_001.png",
+              "Idle/animations/cueillir/east/frame_002.png",
+              "Idle/animations/cueillir/east/frame_003.png",
+              "Idle/animations/cueillir/east/frame_004.png",
+              "Idle/animations/cueillir/east/frame_005.png",
+              "Idle/animations/cueillir/east/frame_006.png",
+              "Idle/animations/cueillir/east/frame_007.png",
+              "Idle/animations/cueillir/east/frame_008.png"
+            ]
+          },
+          "idle": {
+            "east": [
+              "Idle/animations/idle/east/frame_000.png",
+              "Idle/animations/idle/east/frame_001.png",
+              "Idle/animations/idle/east/frame_002.png",
+              "Idle/animations/idle/east/frame_003.png",
+              "Idle/animations/idle/east/frame_004.png",
+              "Idle/animations/idle/east/frame_005.png",
+              "Idle/animations/idle/east/frame_006.png",
+              "Idle/animations/idle/east/frame_007.png"
+            ],
+            "south": [
+              "Idle/animations/idle/south/frame_000.png",
+              "Idle/animations/idle/south/frame_001.png",
+              "Idle/animations/idle/south/frame_002.png",
+              "Idle/animations/idle/south/frame_003.png",
+              "Idle/animations/idle/south/frame_004.png",
+              "Idle/animations/idle/south/frame_005.png",
+              "Idle/animations/idle/south/frame_006.png",
+              "Idle/animations/idle/south/frame_007.png"
+            ],
+            "north": [
+              "Idle/animations/idle/north/frame_000.png",
+              "Idle/animations/idle/north/frame_001.png",
+              "Idle/animations/idle/north/frame_002.png",
+              "Idle/animations/idle/north/frame_003.png",
+              "Idle/animations/idle/north/frame_004.png",
+              "Idle/animations/idle/north/frame_005.png",
+              "Idle/animations/idle/north/frame_006.png",
+              "Idle/animations/idle/north/frame_007.png"
+            ]
+          },
+          "marche": {
+            "east": [
+              "Idle/animations/marche/east/frame_000.png",
+              "Idle/animations/marche/east/frame_001.png",
+              "Idle/animations/marche/east/frame_002.png",
+              "Idle/animations/marche/east/frame_003.png",
+              "Idle/animations/marche/east/frame_004.png",
+              "Idle/animations/marche/east/frame_005.png",
+              "Idle/animations/marche/east/frame_006.png",
+              "Idle/animations/marche/east/frame_007.png"
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "export_version": "3.1",
+  "export_date": "2026-12-22T16:33:39.999781"
+}

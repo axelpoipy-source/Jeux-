@@ -625,9 +625,13 @@ func _cadrer(s: Dictionary, t: float, longueur: float) -> void:
 		if age >= 0.0 and age < float(q["duree"]):
 			var force := float(q["force"]) * (1.0 - age / float(q["duree"]))
 			tremble += Vector2(sin(temps * 71.0), cos(temps * 53.0)) * force
+	z = maxf(z, _tableau.size.x / float(_reg["largeur_decor"]))      # écran large : le décor couvre toujours l'image
 	s["noeud"].scale = Vector2(z, z)
 	# le point visé reste à sa place dans le tableau : rien ne découvre le vide au bord
-	s["noeud"].position = ((Vector2(_tableau.size.x / 2 + vise.x * (1.0 - z), vise.y * (1.0 - z)) + tremble) * 2.0).round() / 2.0
+	var lieu := Vector2(_tableau.size.x / 2 + vise.x * (1.0 - z), vise.y * (1.0 - z)) + tremble
+	var demi := float(_reg["largeur_decor"]) * z / 2.0
+	lieu = Vector2(clampf(lieu.x, _tableau.size.x - demi, demi), clampf(lieu.y, HAUTEUR * (1.0 - z), 0.0))
+	s["noeud"].position = (lieu * 2.0).round() / 2.0
 
 
 ## Un personnage qui enchaîne plusieurs gestes : « etapes », [instant, x, y, animation] chacune. Il va d'une place à la
