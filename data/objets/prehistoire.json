@@ -78,8 +78,8 @@
         "_doc": "Bête PixelLab (outils/pixellab/integrer_faune.py), profil vers l'est.",
         "feuille": "sprites/lapin_pl.png",
         "cadre": [
-          28,
-          28
+          14,
+          14
         ],
         "animations": {
           "idle": {
@@ -188,8 +188,8 @@
         "_doc": "Bête PixelLab (outils/pixellab/integrer_faune.py), profil vers l'est.",
         "feuille": "sprites/bouquetin_pl.png",
         "cadre": [
-          60,
-          60
+          36,
+          36
         ],
         "animations": {
           "idle": {
@@ -422,8 +422,8 @@
         "_doc": "Bête PixelLab (outils/pixellab/integrer_faune.py), profil vers l'est.",
         "feuille": "sprites/cheval_pl.png",
         "cadre": [
-          76,
-          76
+          52,
+          52
         ],
         "animations": {
           "idle": {
@@ -773,8 +773,8 @@
         "_doc": "Bête PixelLab (outils/pixellab/integrer_faune.py), profil vers l'est.",
         "feuille": "sprites/gazelle_pl.png",
         "cadre": [
-          54,
-          54
+          30,
+          30
         ],
         "animations": {
           "idle": {
@@ -890,8 +890,8 @@
         "_doc": "Bête PixelLab (outils/pixellab/integrer_faune.py), profil vers l'est.",
         "feuille": "sprites/sanglier_pl.png",
         "cadre": [
-          54,
-          54
+          28,
+          28
         ],
         "animations": {
           "idle": {
@@ -1007,8 +1007,8 @@
         "_doc": "Bête PixelLab (outils/pixellab/integrer_faune.py), profil vers l'est.",
         "feuille": "sprites/marmotte_pl.png",
         "cadre": [
-          28,
-          28
+          14,
+          14
         ],
         "animations": {
           "idle": {
@@ -1118,8 +1118,8 @@
         "_doc": "Bête PixelLab (outils/pixellab/integrer_faune.py), profil vers l'est.",
         "feuille": "sprites/lievre_desert_pl.png",
         "cadre": [
-          32,
-          32
+          18,
+          18
         ],
         "animations": {
           "idle": {
@@ -2504,8 +2504,8 @@
       "sprite": {
         "feuille": "sprites/corbeau_pl.png",
         "cadre": [
-          28,
-          26
+          14,
+          14
         ],
         "animations": {
           "idle": {
@@ -2551,8 +2551,8 @@
       "sprite": {
         "feuille": "sprites/perdrix_pl.png",
         "cadre": [
-          20,
-          20
+          10,
+          10
         ],
         "animations": {
           "idle": {
@@ -2598,8 +2598,8 @@
       "sprite": {
         "feuille": "sprites/pigeon_ramier_pl.png",
         "cadre": [
-          24,
-          20
+          12,
+          10
         ],
         "animations": {
           "idle": {
@@ -2645,8 +2645,8 @@
       "sprite": {
         "feuille": "sprites/outarde_pl.png",
         "cadre": [
-          36,
-          32
+          20,
+          18
         ],
         "animations": {
           "idle": {
@@ -2692,8 +2692,8 @@
       "sprite": {
         "feuille": "sprites/ganga_pl.png",
         "cadre": [
-          20,
-          20
+          10,
+          10
         ],
         "animations": {
           "idle": {
@@ -2739,8 +2739,8 @@
       "sprite": {
         "feuille": "sprites/heron_pl.png",
         "cadre": [
-          38,
-          34
+          22,
+          20
         ],
         "animations": {
           "idle": {
@@ -2786,8 +2786,8 @@
       "sprite": {
         "feuille": "sprites/choucas_pl.png",
         "cadre": [
-          20,
-          20
+          12,
+          12
         ],
         "animations": {
           "idle": {
@@ -2952,8 +2952,8 @@
         "_doc": "Bête PixelLab (outils/pixellab/integrer_faune.py), profil vers l'est.",
         "feuille": "sprites/loup_pl.png",
         "cadre": [
-          42,
-          42
+          26,
+          26
         ],
         "animations": {
           "idle": {
@@ -3053,8 +3053,8 @@
         "_doc": "Bête PixelLab (outils/pixellab/integrer_faune.py), profil vers l'est.",
         "feuille": "sprites/ours_pl.png",
         "cadre": [
-          76,
-          76
+          50,
+          50
         ],
         "animations": {
           "idle": {
@@ -3154,8 +3154,8 @@
         "_doc": "Bête PixelLab (outils/pixellab/integrer_faune.py), profil vers l'est.",
         "feuille": "sprites/lion_cavernes_pl.png",
         "cadre": [
-          84,
-          84
+          38,
+          38
         ],
         "animations": {
           "idle": {
@@ -3255,8 +3255,8 @@
         "_doc": "Bête PixelLab (outils/pixellab/integrer_faune.py), profil vers l'est.",
         "feuille": "sprites/hyene_pl.png",
         "cadre": [
-          62,
-          62
+          30,
+          30
         ],
         "animations": {
           "idle": {
@@ -3454,8 +3454,8 @@
         "_doc": "Bête PixelLab (outils/pixellab/integrer_faune.py), profil vers l'est.",
         "feuille": "sprites/renne_pl.png",
         "cadre": [
-          70,
-          70
+          48,
+          48
         ],
         "animations": {
           "idle": {
@@ -3688,8 +3688,8 @@
         "_doc": "Bête PixelLab (outils/pixellab/integrer_faune.py), profil vers l'est.",
         "feuille": "sprites/buffle_pl.png",
         "cadre": [
-          84,
-          84
+          46,
+          46
         ],
         "animations": {
           "idle": {
@@ -3805,8 +3805,8 @@
       "sprite": {
         "feuille": "sprites/goeland_pl.png",
         "cadre": [
-          28,
-          24
+          14,
+          12
         ],
         "animations": {
           "idle": {

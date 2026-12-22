@@ -49,7 +49,14 @@ var _bouton_carte: Button         # carte du monde qui se dévoile (vue de dessu
 var _bouton_camp: Button          # campement : visible dès que le feu de la tribu brûle (vue de dessus)
 var _anneau: Control = null       # cercle des tâches autour du villageois touché
 var _anneau_de: Node2D = null
-var _placement: HBoxContainer     # valider / annuler la pose d'un bâtiment
+var _placement: HBoxContainer     # valider / annuler la pose d'un bâtiment, et pourquoi c'est refusé
+var _placement_boutons: Dictionary = {}   # "confirmer", "annuler" -> bouton
+var _placement_raison: Label
+var _pointeur := Vector2.ZERO     # dernier endroit pointé, en pixels de l'écran
+var _souris := false              # ce dernier geste venait d'une vraie souris (pas d'un doigt)
+var _glisse_plan := false         # un doigt tient le plan fantôme
+var _prise_plan := Vector2.ZERO   # écart entre ce doigt et le pied du plan
+var _avis_camp: Button            # fenêtre Bâtiments : ce qui empêche de bâtir
 var _question: TextureButton       # « ? » au-dessus du plan fantôme le plus proche du meneur
 var _bulle_plan: PanelContainer    # ce qu'il manque au plan, en symboles (et démonter)
 var _plan_vise: Node = null        # plan fantôme sous le « ? »
@@ -170,11 +177,10 @@ func _ready() -> void:
 	mot.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_etiquette.add_child(mot)
 
-	# pose d'un bâtiment : deux gros boutons en bas, au centre
+	# pose d'un bâtiment : valider et annuler, posés près du plan au doigt (voir _suivre_placement)
 	_placement = HBoxContainer.new()
-	_placement.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
-	_placement.position = Vector2(-27, -34)
 	_placement.add_theme_constant_override("separation", 6)
+	_placement.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_placement.visible = false
 	_racine.add_child(_placement)
 	for nom in ["confirmer", "annuler"]:
@@ -185,6 +191,14 @@ func _ready() -> void:
 		b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		b.pressed.connect(func(): partie.valider_placement() if nom == "confirmer" else partie.annuler_placement())
 		_placement.add_child(b)
+		_placement_boutons[nom] = b
+	_placement_raison = Label.new()
+	_placement_raison.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_placement_raison.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	_placement_raison.add_theme_stylebox_override("normal", cartouche)
+	_placement_raison.add_theme_font_size_override("font_size", 8)
+	_placement_raison.add_theme_color_override("font_color", Donnees.couleur("ciel_4"))
+	_placement.add_child(_placement_raison)
 
 	# plans fantômes : un « ? » au-dessus du plan quand on s'en approche (demande d'Axel du 21/12)
 	_question = TextureButton.new()
@@ -1151,7 +1165,7 @@ func _process(_delta: float) -> void:
 		_bouton_camp.visible = avec_camp and (partie.feu_tribu() != null or not partie.camp.recettes().is_empty())
 		_bouton_carte.visible = _atlas() != null
 		_bouton_manger.visible = _de_quoi_manger()
-	_placement.visible = avec_camp and not partie.placement.is_empty() and _panneau == null
+	_suivre_placement(avec_camp)
 	_suivre_anneau()
 	if avec_camp:
 		_suivre_plan()
@@ -1178,6 +1192,11 @@ func _process(_delta: float) -> void:
 
 # ------------------------------------------------------------------ entrées
 func _input(event: InputEvent) -> void:
+	if event is InputEventMouse:
+		_pointeur = event.position
+		_souris = event.device != InputEvent.DEVICE_ID_EMULATION
+	if _glisse_plan and event is InputEventMouseButton and not event.pressed:
+		_glisse_plan = false
 	# doigt ou bouton relâché au-dessus d'un élément de l'interface (carte du guide, barre…) : la
 	# marche vers le doigt s'arrête quand même (sinon le personnage suivait le pointeur sans fin)
 	if _maintien and event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT \
@@ -1206,6 +1225,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		_remplir(null)
 		return
 	if _entree_zoom(event):
+		get_viewport().set_input_as_handled()
+		return
+	if _entree_placement(event):
 		get_viewport().set_input_as_handled()
 		return
 	# Toucher le sol et garder le doigt posé : l'humain marche vers le doigt, et s'arrête au relâché.
@@ -1281,6 +1303,87 @@ func _unhandled_input(event: InputEvent) -> void:
 		partie.charger()
 
 
+# ------------------------------------------------------------------ placer un bâtiment
+## Ce point du monde est-il à l'écran ?
+func montre_point(p: Vector2) -> bool:
+	return get_viewport().get_visible_rect().has_point(partie.monde.get_canvas_transform() * p)
+
+
+## Le plan fantôme paraît tout de suite sous la souris.
+func debut_placement() -> void:
+	_glisse_plan = false
+	_suivre_placement(true)
+
+
+## Entrées pendant le placement d'un bâtiment (demande d'Axel du 22/12). Souris : clic gauche pour
+## poser, clic droit pour annuler. Doigt : il glisse le plan ; les boutons valident ou annulent.
+## Échap annule dans les deux cas. Renvoie vrai si l'évènement est pris.
+func _entree_placement(event: InputEvent) -> bool:
+	if _panneau != null or not ("placement" in partie) or partie.placement.is_empty():
+		return false
+	if event is InputEventKey and event.pressed and not event.echo and event.is_action("menu"):
+		partie.annuler_placement()
+		return true
+	if event is InputEventMouseMotion:
+		if _glisse_plan:
+			partie.deplacer_placement(_point_du_monde(event.position) + _prise_plan)
+		return true
+	if not (event is InputEventMouseButton) or not event.button_index in [MOUSE_BUTTON_LEFT, MOUSE_BUTTON_RIGHT]:
+		return false
+	if not event.pressed:
+		return true
+	if event.button_index == MOUSE_BUTTON_RIGHT:
+		partie.annuler_placement()
+	elif event.device != InputEvent.DEVICE_ID_EMULATION:
+		partie.deplacer_placement(_pied_sous(event.position))
+		partie.valider_placement()
+	else:
+		# le doigt posé sur le plan l'attrape là où il est ; ailleurs, le plan le rejoint
+		var p := _point_du_monde(event.position)
+		var sur_le_plan: bool = partie.rect_placement().grow(12.0).has_point(p)
+		_prise_plan = (partie.placement["pos"] if sur_le_plan else _pied_sous(event.position)) - p
+		_glisse_plan = true
+		partie.deplacer_placement(p + _prise_plan)
+	return true
+
+
+## Où est le pied du plan pour que son dessin soit centré sur ce point de l'écran.
+func _pied_sous(ecran: Vector2) -> Vector2:
+	return _point_du_monde(ecran) + Vector2(0, partie.rect_placement().size.y / 2.0)
+
+
+## À chaque image : le plan suit la souris (même immobile, quand c'est la caméra qui bouge), et les
+## boutons suivent le plan au doigt. À la souris, seule reste la croix, en bas au centre.
+func _suivre_placement(avec_camp: bool) -> void:
+	_placement.visible = avec_camp and not partie.placement.is_empty() and _panneau == null
+	if not _placement.visible:
+		_glisse_plan = false
+		return
+	if _souris:
+		partie.deplacer_placement(_pied_sous(_pointeur))
+	else:
+		partie.deplacer_placement(partie.placement["pos"])
+	var ok: bool = partie.placement["ok"]
+	var cote := float(Donnees.camp.get("placement", {}).get("bouton_souris" if _souris else "bouton_doigt", 24))
+	for nom in _placement_boutons:
+		_placement_boutons[nom].custom_minimum_size = Vector2(cote, cote)
+	_placement_boutons["confirmer"].visible = not _souris
+	_placement_boutons["confirmer"].modulate.a = 1.0 if ok else 0.45
+	_placement_raison.text = str(partie.placement.get("raison", ""))
+	_placement_raison.visible = not ok and _placement_raison.text != ""
+	_placement.size = _placement.get_combined_minimum_size()
+	var ecran := _taille_ecran()
+	var p := Vector2(ecran.x / 2.0, ecran.y - 62.0)
+	if not _souris:
+		var r: Rect2 = partie.monde.get_canvas_transform() * partie.rect_placement()
+		p = Vector2(r.get_center().x, r.end.y) / float(Donnees.ECHELLE_ART) + Vector2(0, 6)
+		if p.y + _placement.size.y > ecran.y - 4.0:      # plus la place dessous : au-dessus du plan
+			p.y = r.position.y / float(Donnees.ECHELLE_ART) - _placement.size.y - 6.0
+	# la croix ne bouge pas quand la raison du refus change à sa droite (la souris la ratait)
+	p.x -= cote / 2.0 if _souris else _placement.size.x / 2.0
+	_placement.position = p.clamp(Vector2(4, 4), (ecran - _placement.size - Vector2(4, 4)).max(Vector2(4, 4))).round()
+
+
 ## Point du monde sous un évènement : sa propre position, pas celle du pointeur (un deuxième doigt
 ## touche ailleurs que le premier, resté sur la manette).
 func _point_du_monde(p: Vector2) -> Vector2:
@@ -1301,6 +1404,7 @@ func _entree_zoom(event: InputEvent) -> bool:
 			# deuxième doigt : on zoome, et le personnage cesse de suivre le premier doigt
 			var p: Array = _doigts.values()
 			_pincement = true
+			_glisse_plan = false
 			_pince_ecart = maxf(1.0, (p[0] as Vector2).distance_to(p[1]))
 			_pince_zoom = partie.zoom_actuel()
 			if _maintien:
@@ -2453,6 +2557,10 @@ func _remplir_camp(boite: Control) -> void:
 	_titre(boite, "Bâtiments")
 	if partie.feu_tribu() != null:
 		_tete_logement(boite)
+	_avis_camp = _bouton(boite, "", func(): basculer("fabriquer"))
+	_avis_camp.focus_mode = Control.FOCUS_NONE
+	_avis_camp.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	_avis_camp.visible = false
 	var grille := GridContainer.new()
 	grille.columns = 5
 	grille.add_theme_constant_override("h_separation", 4)
@@ -2463,6 +2571,28 @@ func _remplir_camp(boite: Control) -> void:
 		_ligne(boite, "Aucun bâtiment connu pour l'instant : de nouveaux savoirs en ouvriront.", "ciel_3", 220)
 	for r in liste:
 		grille.add_child(_carte_batiment(r))
+		# sans feu de la tribu, presque rien ne se bâtit : on le dit avant même qu'on essaie
+		var v: Dictionary = camp.verifier(r)
+		if not v["ok"] and partie.feu_tribu() == null and not _avis_camp.visible:
+			_aviser_camp(v["raison"])
+
+
+## Fenêtre Bâtiments : pourquoi ce bâtiment ne peut pas se poser. S'il manque le feu de la tribu, son
+## dessin accompagne la phrase, et la toucher mène à l'atelier, où il se fabrique.
+func _aviser_camp(raison: String) -> void:
+	var sans_feu: bool = partie.feu_tribu() == null
+	_avis_camp.text = raison
+	_avis_camp.icon = _icone_objet(str(Donnees.population["tribu"].get("camp_objet", "")), 14) if sans_feu else null
+	_avis_camp.mouse_filter = Control.MOUSE_FILTER_STOP if sans_feu else Control.MOUSE_FILTER_IGNORE
+	_avis_camp.visible = raison != ""
+
+
+## Un bâtiment refusé vient d'être touché : l'avis clignote.
+func _refuser_batiment(raison: String) -> void:
+	_aviser_camp(raison)
+	var tw := _avis_camp.create_tween().set_loops(2)
+	tw.tween_property(_avis_camp, "modulate", Color(1.0, 0.55, 0.5), 0.12)
+	tw.tween_property(_avis_camp, "modulate", Color.WHITE, 0.2)
 
 
 ## Places pour dormir au camp / membres de la tribu.
@@ -2498,6 +2628,11 @@ func _carte_batiment(r: Dictionary) -> Button:
 		carte.custom_minimum_size = Vector2(58, 50)
 		carte.tooltip_text = "%s\n%s" % [r.get("nom", ""), v["raison"]] if not v["ok"] else str(r.get("nom", ""))
 		carte.pressed.connect(func():
+			# refusé : la fenêtre reste ouverte et dit pourquoi (elle se fermait sans rien poser)
+			var refus: Dictionary = camp.verifier(r)
+			if not refus["ok"]:
+				_refuser_batiment(refus["raison"])
+				return
 			fermer_panneau()
 			partie.commencer_placement(r))
 		var col := VBoxContainer.new()

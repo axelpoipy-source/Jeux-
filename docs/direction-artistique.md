@@ -156,11 +156,13 @@ Convention commune à tous les dessins : **1 m = 16 unités du monde = 32 pixels
 | Arbre adulte (chêne, hêtre, pin, acacia, baobab) | 8 à 20 m | 115 à 150 (compressés) |
 | Galet, pierre à ramasser | 0,1 à 0,3 m | 2 à 5 |
 | Rocher, bloc | 0,5 à 2 m | 8 à 32 |
-| Lapin, oiseau au sol | 0,2 à 0,3 m | 3 à 5 |
+| Lapin, oiseau au sol | 0,2 à 0,3 m | 8 à 11 (grossis pour rester visibles sur un téléphone) |
 | Loup, renard | 0,6 à 0,8 m au garrot | 10 à 13 |
 | Cerf, cheval, aurochs | 1,2 à 1,8 m au garrot | 19 à 29 |
 | Mammouth | 3 à 3,5 m au garrot | 48 à 56 |
 | Hutte, abri | 2 à 3 m | 32 à 48 |
+
+Depuis PixelLab, l'homme mesure 30 unités (environ 17 unités par mètre). La hauteur debout de chaque bête et de chaque oiseau, tête, cornes et bois compris, est déclarée dans `HAUTEUR` (`outils/pixellab/integrer_faune.py`, `oiseaux_pl.py`) ; `tests/test_poissons_eau.gd` surveille celle des oiseaux.
 
 Les tailles de cadre des sprites dans `data/` suivent ce tableau ; un test vérifie les hauteurs par catégorie (à ajouter avec le redessin de la bibliothèque).
 
