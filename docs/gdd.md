@@ -87,7 +87,8 @@ Chaque événement et chaque technologie maîtrisée laisse une trace (prop ou t
 
 ## Survie et défaite roguelite
 
-- Un membre meurt de soif (2 jours sans eau), de faim (4 jours sans nourriture), de blessure, de maladie ou de vieillesse.
+- **Plus d'eau ou plus de nourriture : la vie baisse** (demande d'Axel, 22/12). À zéro, la soif retire 1 de santé par seconde (100 s pour réagir), la faim 0,5 (200 s) ; les deux s'ajoutent. Tant que le manque dure, la santé ne remonte pas (ni repos, ni feu) ; boire ou manger arrête la chute aussitôt. Le cœur tressaute, l'icône de ce qui manque palpite au-dessus de la tête et un message le dit. Au feu de la tribu, des réserves vides ou une eau trop loin font baisser l'état de la tribu à vue d'œil (40 ou 60 par journée), sans attendre l'aube. Réglages : `data/besoins.json` (`a_zero`), `data/population.json` (`perte_manque_jour`).
+- Un membre meurt de soif, de faim, de blessure, de maladie ou de vieillesse.
 - **Défaite** : le dernier membre meurt. La tentative s'arrête, le bilan s'affiche (durée, technologies maîtrisées, cause de la fin), puis une nouvelle tentative commence sur un nouveau seed (ou le même, au choix).
 
 ## Méta-progression : fragments de savoir

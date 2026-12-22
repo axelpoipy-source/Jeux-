@@ -10,10 +10,14 @@
       "max": 100,
       "depart": 100,
       "baisse_par_s": 0.18,
-      "delai_mortel_s": 90,
+      "a_zero": {
+        "sante": -1.0
+      },
+      "message_a_zero": "%s meurt de soif : vite, de l'eau !",
+      "rappel_s": 60,
       "seuil_alerte": 30,
       "prioritaire_sous": 60,
-      "_doc": "prioritaire_sous : sous ce niveau, ce qui comble le besoin (effet_besoins : boire, dormir) passe devant tout le reste au bouton d'action (carte.priorite_action)."
+      "_doc": "a_zero : gourde vide, la santé perd 1 par seconde (100 s pour réagir en pleine forme, deux fois moins que la faim) ; tant que ça dure, ni le repos ni le feu ne la rendent (Etat.manques). message_a_zero : dit une fois en arrivant à zéro, pas avant rappel_s. prioritaire_sous : sous ce niveau, ce qui comble le besoin (effet_besoins : boire, dormir) passe devant tout le reste au bouton d'action (carte.priorite_action)."
     },
     {
       "id": "nourriture",
@@ -25,7 +29,11 @@
       "max": 100,
       "depart": 80,
       "baisse_par_s": 0.08,
-      "delai_mortel_s": 180,
+      "a_zero": {
+        "sante": -0.5
+      },
+      "message_a_zero": "%s meurt de faim : vite, à manger !",
+      "rappel_s": 60,
       "seuil_alerte": 30
     },
     {
@@ -37,7 +45,6 @@
       "max": 100,
       "depart": 100,
       "baisse_par_s": -0.25,
-      "delai_mortel_s": 100000,
       "seuil_alerte": 35,
       "_doc": "Baisse négative : la santé remonte doucement. Elle tombe sous les morsures des prédateurs (Etat.blesser) ; à zéro, la mort est immédiate."
     },
@@ -50,13 +57,12 @@
       "max": 100,
       "depart": 100,
       "baisse_par_s": 0.2,
-      "delai_mortel_s": 100000,
       "seuil_alerte": 30,
       "prioritaire_sous": 35,
       "evenement_alerte": "fatigue_ressentie",
       "message_alerte": "%s tombe de sommeil : un lit de feuilles ferait l'affaire.",
       "a_zero": {
-        "sante": -0.5
+        "sante": -0.25
       },
       "cause_a_zero": "l'épuisement",
       "mort_a_zero": "est mort d'épuisement",
