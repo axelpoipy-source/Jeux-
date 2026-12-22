@@ -442,7 +442,7 @@ func _remplacer(mort: int) -> void:
 		var h: Node2D = partie._creer_humain(id, partie._place_libre_pres_de(pres + Vector2(10, 4)))
 		partie.selectionner(h)
 		partie._recadrer()
-		Etat.dire(message("nouveau_corps") % Etat.membre(id)["nom"])
+		Etat.alerter(id, message("nouveau_corps") % Etat.membre(id)["nom"])
 	_lister()
 	for lien in _pairs:
 		if int(_pairs[lien]["membre"]) != mort:
@@ -463,7 +463,7 @@ func _remplacer(mort: int) -> void:
 		_equiper_invite(pris)
 		_lister()
 		_emettre_etat()
-		_montrer_a(pris, "dire", message("nouveau_corps") % Etat.membre(pris)["nom"])
+		_montrer_a(pris, "alerte", message("nouveau_corps") % Etat.membre(pris)["nom"])
 
 
 func _equiper_invite(membre: int) -> void:
@@ -676,6 +676,8 @@ func _voir(quoi: String, v) -> void:
 	match quoi:
 		"dire":
 			Etat.dire(str(v))
+		"alerte":
+			Etat.alerter(0, str(v))
 		"refus":
 			Etat.refuser(str(v))
 		"essai":

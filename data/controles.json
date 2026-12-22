@@ -169,6 +169,7 @@
     "phrase": {
       "duree_s": 0.7,
       "duree_par_lettre_s": 0.04,
+      "facteur_alerte": 2.0,
       "fondu_s": 0.35,
       "lettres_par_ligne": 34,
       "taille_pc": 7,

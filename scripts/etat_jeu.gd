@@ -11,6 +11,7 @@ signal message(texte: String)
 signal refus(texte: String)        # une action du joueur est refusée : pourquoi, en quelques mots (Hud)
 signal membre_arrive(id: int)
 signal membre_mort(id: int, cause: String)
+signal alerte(membre_id: int, texte: String)   # danger de mort : la phrase s'écrit au-dessus du membre (0 : celui qu'on joue)
 signal astuce_debloquee(id: String)
 signal recette_decouverte(id: String)
 signal mort(fin: String)        # la tribu entière s'est éteinte
@@ -36,6 +37,9 @@ var _attente_naissance := 0.0
 # gestion collective de la tribu, par jour
 var gestion_tribu := false
 var etat_tribu := 0.0
+var dernier_deces: Dictionary = {}    # {id, nom, fin} du dernier mort, lu par l'annonce (hud.annoncer_deces)
+var _alerte_attente := 0.0
+var _alerte_grave := 0
 var perte_du_jour := 0.0             # ce que le manque a déjà coûté à la tribu depuis l'aube
 var eau_accessible := true          # tenu à jour par la partie (distance camp - eau)
 var jour := 0
@@ -88,6 +92,9 @@ func nouvelle_partie(g: int, personne: Dictionary = {}) -> void:
 	gestion_tribu = false
 	etat_tribu = 0.0
 	perte_du_jour = 0.0
+	dernier_deces = {}
+	_alerte_attente = 0.0
+	_alerte_grave = 0
 	jour = 0
 	dernier_bilan = {}
 	climat_membres.clear()
@@ -247,7 +254,7 @@ func _usure(m: Dictionary, delta: float) -> bool:
 		if not _ressenti.get(cle, false):
 			_ressenti[cle] = true
 			if b.has("message_a_zero") and _rappel_permis(cle, b):
-				dire(str(b["message_a_zero"]) % m["nom"])
+				alerter(int(m["id"]), str(b["message_a_zero"]) % m["nom"])
 		for cible in b["a_zero"]:
 			var bc: Dictionary = Donnees.besoin(cible)
 			if bc.is_empty():
@@ -300,6 +307,37 @@ func _user_tribu(delta: float) -> void:
 	perte = minf(perte * delta / float(t["duree_jour_s"]), etat_tribu)
 	etat_tribu -= perte
 	perte_du_jour += perte
+	_alerter_tribu(delta)
+
+
+## Prévenir à temps (critique du 22/12 : une lignée morte de faim sans l'avoir vu venir) : pas assez
+## pour demain, puis plus rien, puis « l'un de vous mourra à l'aube ». Un danger qui s'aggrave se dit
+## aussitôt ; le même se redit toutes les « rappel_s » secondes (data/population.json, « alertes »).
+func _alerter_tribu(delta: float) -> void:
+	_alerte_attente -= delta
+	if int(temps_jeu) == int(temps_jeu - delta):
+		return                    # une fois par seconde suffit
+	var conf: Dictionary = _tribu().get("alertes", {})
+	var manque := manques_tribu()
+	var a_court := jours_de_vivres() < 1.0
+	var quoi := ""
+	var niveau := ""
+	if etat_tribu <= 0.0 and (not manque.is_empty() or a_court):
+		niveau = "mort_proche"
+		quoi = manque[0] if not manque.is_empty() else "nourriture"
+	elif not manque.is_empty():
+		niveau = "vide"
+		quoi = manque[0]
+	elif a_court:
+		niveau = "bientot"
+		quoi = "nourriture"
+	var grave: int = ["", "bientot", "vide", "mort_proche"].find(niveau)
+	if grave > 0 and (grave > _alerte_grave or _alerte_attente <= 0.0):
+		_alerte_attente = float(conf.get("rappel_s", {}).get(niveau, 60))
+		alerter(0, str(conf.get(niveau, {}).get(quoi, "")))
+		_alerte_grave = grave
+	elif _alerte_attente <= 0.0:
+		_alerte_grave = grave
 
 
 # ------------------------------------------------------------------ climat et vêtements
@@ -455,7 +493,7 @@ func _degats_climat(m: Dictionary, delta: float) -> bool:
 		if not _ressenti.get(cle, false):
 			_ressenti[cle] = true
 			if d.has("message") and _rappel_permis(cle, d):
-				dire(str(d["message"]) % m["nom"])
+				alerter(int(m["id"]), str(d["message"]) % m["nom"])
 			signaler(str(d.get("evenement", "grand_froid")))
 		var cible := str(d.get("besoin", "sante"))
 		var bc: Dictionary = Donnees.besoin(cible)
@@ -795,6 +833,7 @@ func blesser(membre_id: int, degats: float, cause: String) -> void:
 ## l'écran de fin reprend la même phrase.
 func _mourir(m: Dictionary, cause: String, fin: String) -> void:
 	membres.erase(m)
+	dernier_deces = {"id": int(m["id"]), "nom": str(m["nom"]), "fin": fin}
 	membre_mort.emit(m["id"], cause)
 	dire("%s %s." % [m["nom"], fin])
 	signaler("deces")
@@ -1021,6 +1060,14 @@ func dire(texte: String) -> void:
 		pour_un_joueur.emit(acteur, "dire", texte)
 		return
 	message.emit(texte)
+
+
+## Danger de mort : contrairement à dire(), la phrase s'affiche au-dessus du personnage concerné.
+func alerter(membre_id: int, texte: String) -> void:
+	if texte == "":
+		return
+	dire(texte)
+	alerte.emit(membre_id, texte)
 
 
 ## Une action du joueur est refusée : la raison s'écrit au-dessus de son personnage (demande d'Axel,

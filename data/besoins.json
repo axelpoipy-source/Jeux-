@@ -70,12 +70,12 @@
     }
   ],
   "affichage_tribu": {
-    "_doc": "Une fois la tribu installée au feu, en haut à gauche : réservoirs (ui/reservoir/<nom>_vide.png et _plein.png, outils/assets_hud_discret.py) de l'état de la tribu, des vivres (pleins à jours_pleins jours de nourriture) et de l'eau (pleine si proche).",
-    "etat": "ui/reservoir/tribu",
+    "_doc": "Le même cœur qu'avant le feu dit la vie de la tribu (critique du 22/12 : le foyer qui le remplaçait passait inaperçu), à la même place, après l'eau et les vivres. Une fois la tribu installée au feu, en haut à gauche : réservoirs (ui/reservoir/<nom>_vide.png et _plein.png, outils/assets_hud_discret.py) de l'état de la tribu, des vivres (pleins à jours_pleins jours de nourriture) et de l'eau (pleine si proche).",
+    "etat": "ui/reservoir/sante",
     "vivres": "ui/reservoir/vivres",
     "eau": "ui/reservoir/eau",
     "noms": {
-      "etat": "État de la tribu",
+      "etat": "Vie de la tribu",
       "vivres": "Vivres : %s j",
       "eau_proche": "Eau à portée",
       "eau_loin": "Eau trop loin du camp"
