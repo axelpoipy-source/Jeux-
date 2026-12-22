@@ -528,7 +528,7 @@ func entrer_dans_grotte(o: Node) -> void:
 	for s in ob.get("sources", []):
 		clair = clair or Etat.est_equipe(str(s["ressource"]))
 	if not clair:
-		Etat.dire(str(ob.get("message_sans_lumiere", "")))
+		Etat.refuser(str(ob.get("message_sans_lumiere", "")))
 
 
 func cle_grotte(o: Node) -> String:
@@ -739,7 +739,7 @@ func agir_sur(o: Node, h: Node2D = null) -> void:
 		return
 	if not h.peut_travailler() and not o.def.has("effet_besoins"):   # boire, dormir : permis aux enfants
 		if h == humain:
-			Etat.refuser(str(Donnees.toucher.get("texte_enfant", "")))
+			Etat.refuser_pour("enfant")
 		return
 	# bâtiment de production : sa fenêtre montre le travail (cases d'entrée, flèche, cases de sortie)
 	if h == humain and hud and hud.fenetres_postes and o.has_method("est_poste") and o.est_poste():
@@ -812,8 +812,13 @@ func toucher_monde(point: Vector2) -> bool:
 					Etat.refuser(str(vp.get("raison", "")))
 			else:
 				humain.aller_agir(proche, false)
-		elif hud.guide:
-			hud.guide.rappeler_la_marche()
+		else:
+			# une plante déjà cueillie ou hors saison ne répond plus au doigt : on dit pourquoi
+			var muet: Node = monde.objet_muet_sous(point)
+			if muet:
+				hud.phrase_au_point(muet.pourquoi_rien(), point)
+			elif hud.guide:
+				hud.guide.rappeler_la_marche()
 		return false
 	var courir := _double_appui(point)
 	var o = monde.objet_sous(point)
@@ -1047,7 +1052,7 @@ func charger(c: Dictionary = {}) -> void:
 	if c.is_empty():
 		c = Etat.lire_sauvegarde()
 	if c.is_empty():
-		Etat.dire("Aucune sauvegarde.")
+		Etat.refuser_pour("sauvegarde")
 		return
 	get_tree().paused = false
 	Etat.depuis_dict(c["etat"])

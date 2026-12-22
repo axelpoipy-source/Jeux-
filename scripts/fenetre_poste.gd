@@ -97,6 +97,8 @@ func construire(h: Node, p: Node) -> void:
 	add_child(bas)
 	_b_un = _bouton_icone(bas, "ui/icone_agir.png", "×1", func(): lancer(1))
 	_b_tout = _bouton_icone(bas, "ui/icone_agir.png", "Tout", func(): lancer(_possibles()))
+	hud.expliquer(_b_un, _pourquoi)
+	hud.expliquer(_b_tout, _pourquoi)
 	_maj()
 
 
@@ -156,6 +158,17 @@ func lancer(n: int) -> void:
 		return
 	_restant = n
 	_commencer()
+
+
+## Pourquoi le bouton touché est grisé.
+func _pourquoi() -> String:
+	if _en_cours:
+		return hud.mot_refus("combine_occupe")
+	if not _saison_ok():
+		return "Pas en cette saison"
+	if not _peut():
+		return "Il manque : " + Etat.manquants(_transformation().get("entree", {}))
+	return hud.mot_refus("une_fois")
 
 
 func _peut() -> bool:

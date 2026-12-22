@@ -171,7 +171,7 @@ func poser_a_terre(id: String, n: int) -> bool:
 				p = h.position + d
 				break
 		if is_nan(p.x):
-			Etat.dire(str(c.get("message_eau", "")))
+			Etat.refuser(str(c.get("message_eau", "")))
 			return false
 	var k := Etat.lacher(id, n)
 	if k <= 0:

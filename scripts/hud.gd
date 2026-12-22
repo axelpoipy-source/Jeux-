@@ -130,7 +130,7 @@ func _ready() -> void:
 	_bouton_manger.visible = false     # n'apparaît que s'il y a de quoi manger dans le sac
 	_bouton_sac = _ajouter_bouton("sac", "inventaire", func(): basculer("sac"))
 	Etat.sac_plein.connect(_sur_sac_plein)
-	Etat.refus.connect(func(t): phrase_au_dessus(t, partie.humain if partie else null))
+	Etat.refus.connect(_sur_refus)
 	# l'outil en main, en petit dans le coin du sac
 	_sac_outil = TextureRect.new()
 	_sac_outil.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
@@ -185,6 +185,7 @@ func _ready() -> void:
 	_phrase.add_theme_color_override("font_outline_color", Donnees.couleur("nuit_1"))
 	_phrase.add_theme_constant_override("outline_size", 3)
 	_phrase.add_theme_constant_override("line_spacing", -2)
+	_phrase.z_index = 60      # par-dessus les fenêtres
 	_phrase.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_phrase.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_phrase.visible = false
@@ -1061,7 +1062,11 @@ func _agir() -> void:
 		return
 	if _selection == null or not is_instance_valid(_selection):
 		secouer(_bouton_agir)
-		Etat.refuser(str(Donnees.toucher.get("texte_rien", "")))
+		var muet: Node = partie.monde.objet_muet_proche(partie.humain.position, 28.0) if partie.monde.has_method("objet_muet_proche") else null
+		if muet:
+			Etat.refuser(muet.pourquoi_rien())
+		else:
+			Etat.refuser_pour("rien")
 		return
 	var v: Dictionary = _selection.verifier() if _selection.has_method("verifier") else {}
 	# trop peu de chasseurs : on y va quand même, le meneur appellera les siens sur place
@@ -1077,7 +1082,7 @@ func _agir() -> void:
 
 
 ## Bouton Manger : la nourriture mangée s'élève au-dessus du personnage ; rien à manger, le bouton
-## tremble (et la bulle d'aide le dit).
+## tremble et une petite phrase le dit.
 func _manger(b: Control) -> void:
 	if partie == null or partie.humain == null:
 		return
@@ -1155,9 +1160,12 @@ var _phrase: Label
 var _phrase_ou := Vector2.ZERO       # point de la carte où elle reste accrochée…
 var _phrase_sur: Node2D = null       # … ou personnage qu'elle suit
 var _phrase_fondu: Tween
+var _phrase_panneau: Control = null  # fenêtre où elle est dite ; null sur la carte
 
 
 func phrase_au_point(texte: String, point: Vector2) -> void:
+	if _panneau != null:
+		return
 	_phrase_sur = null
 	_phrase_ou = point - Vector2(0, 10)
 	_dire_phrase(texte)
@@ -1171,14 +1179,41 @@ func dire_bloque(o: Node2D) -> void:
 
 
 func phrase_au_dessus(texte: String, n: Node2D) -> void:
-	if is_instance_valid(n):
+	if is_instance_valid(n) and _panneau == null:
 		_phrase_sur = n
 		_dire_phrase(texte)
 
 
-func _dire_phrase(texte: String) -> void:
-	if texte == "" or _panneau != null:
+## Une action refusée (Etat.refuser) : au-dessus du personnage ; dans une fenêtre, dans un petit
+## cartouche près du doigt ou de la souris.
+func _sur_refus(texte: String) -> void:
+	if _panneau == null:
+		phrase_au_dessus(texte, partie.humain if partie else null)
 		return
+	_phrase_sur = null
+	_phrase_ou = _racine.get_local_mouse_position() - Vector2(0, 8)
+	_dire_phrase(texte)
+
+
+## Un bouton grisé qu'on touche quand même dit pourquoi ; pourquoi() rend la phrase (« » : rien).
+func expliquer(b: BaseButton, pourquoi: Callable) -> void:
+	b.gui_input.connect(func(e: InputEvent):
+		if b.disabled and e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT:
+			Etat.refuser(str(pourquoi.call())))
+
+
+static func mot_refus(cle: String) -> String:
+	return str(Donnees.toucher.get("refus", {}).get(cle, ""))
+
+
+func _dire_phrase(texte: String) -> void:
+	if texte == "":
+		return
+	_phrase_panneau = _panneau
+	if _panneau != null:
+		_phrase.add_theme_stylebox_override("normal", _etiquette.get_theme_stylebox("panel"))
+	else:
+		_phrase.remove_theme_stylebox_override("normal")
 	var c: Dictionary = Donnees.toucher.get("phrase", {})
 	_phrase.text = _en_deux_lignes(texte, int(c.get("lettres_par_ligne", 34)))
 	_phrase.add_theme_font_size_override("font_size", int(c.get("taille_tactile" if _barre_tactile else "taille_pc", 8)))
@@ -1212,12 +1247,14 @@ static func _en_deux_lignes(texte: String, large: int) -> String:
 
 
 func _placer_phrase() -> void:
-	if _panneau != null:      # une fenêtre s'ouvre : la phrase n'a plus lieu d'être
+	if _panneau != _phrase_panneau:      # une fenêtre s'ouvre ou se ferme : la phrase n'a plus lieu d'être
 		_phrase.hide()
 		return
 	if is_instance_valid(_phrase_sur):
 		_phrase_ou = _phrase_sur.position - Vector2(0, 34)
-	var p: Vector2 = partie.monde.get_canvas_transform() * _phrase_ou / float(Donnees.ECHELLE_ART)
+	var p := _phrase_ou
+	if _panneau == null:
+		p = partie.monde.get_canvas_transform() * _phrase_ou / float(Donnees.ECHELLE_ART)
 	var t := _phrase.size
 	var pos := p - Vector2(t.x / 2, t.y)
 	_phrase.position = pos.clamp(Vector2(2, 2), _taille_ecran() - t - Vector2(2, 2)).round()
@@ -1381,7 +1418,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif _panneau != null:
 		return
 	elif Etat.invite and ["suivant", "vitesse", "pause_jeu", "sauver_vite", "charger_vite"].any(func(a): return event.is_action(a)):
-		Etat.dire(_ensemble().message("a_l_hote"))
+		Etat.refuser(_ensemble().message("a_l_hote"))
 	elif event.is_action("agir"):
 		partie.agir_le_plus_proche()
 	elif event.is_action("zoom_plus"):
@@ -2098,8 +2135,9 @@ func _remplir_savoir(boite: Control, id: String) -> void:
 		_entrees_pistes(boite, Pistes.pour_savoir(id))
 		var v := Technologies.peut_apprendre(id)
 		# bouton grisé : il dit lui-même ce qui manque, pour qu'on ne croie pas à un bouton cassé
-		_bouton(boite, "Apprendre" if v["ok"] else (v["raison"] if v["raison"] != "" else "Pas encore"),
+		var b := _bouton(boite, "Apprendre" if v["ok"] else (v["raison"] if v["raison"] != "" else "Pas encore"),
 			func(): Technologies.commencer(id), v["ok"])   # la fiche s'ouvre d'elle-même (Partie._sur_maitrise)
+		expliquer(b, func(): return v["raison"])
 	elif etat == "maitrisee":
 		_remplir_debloque(boite, id)
 		_bouton(boite, "Lire la fiche de savoir", func(): ouvrir_fiche(id))
@@ -2378,7 +2416,7 @@ func _pied_du_sac(boite: Control) -> void:
 		return
 	if Etat.au_camp:
 		_bouton_pied(pied, "Vider", "ui/reserve_vider.png", "Vider son sac dans la réserve (sauf outils et vêtements)", func(_n):
-			return not Etat.tout_deposer().is_empty())
+			return vider_le_sac())
 		_bouton_pied(pied, "Reserve", "ui/reserve_ouvrir.png", "Ouvrir la réserve du camp", func(_n):
 			var zones: Array = partie.camp.depots()
 			if not zones.is_empty():
@@ -2391,6 +2429,16 @@ func _pied_du_sac(boite: Control) -> void:
 			return partie.camp.poser_a_terre(id, n))
 	b.disabled = id == ""
 	b.modulate.a = 1.0 if id != "" else 0.5
+	expliquer(b, func(): return mot_refus("poser"))
+
+
+## Tout le sac dans la réserve ; si rien ne bouge, dit pourquoi et renvoie faux.
+func vider_le_sac() -> bool:
+	if not Etat.tout_deposer().is_empty():
+		return true
+	var reste: bool = Etat.inventaire.keys().any(func(id): return Etat.quantite_sac(id) > 0 and not Etat.se_garde(id))
+	Etat.refuser_pour("reserve_pleine" if reste else "rien_a_ranger")
+	return false
 
 
 ## Bouton d'icône du bas du sac ; action(n) reçoit 1, ou un très grand nombre pour toute la pile, et
@@ -2922,6 +2970,8 @@ func _remplir_tribu(boite: Control) -> void:
 		rangee.tooltip_text = "Tu le diriges" if id == dirige else "Diriger"
 		var h: Node2D = partie.humains.get(id) if partie and "humains" in partie else null
 		rangee.disabled = id == dirige or h == null or not is_instance_valid(h) or h.get("distant") == true
+		var pourquoi := "deja_dirige" if id == dirige else ("ami_dirige" if is_instance_valid(h) else "absent")
+		expliquer(rangee, func(): return mot_refus(pourquoi))
 		if not rangee.disabled:
 			rangee.pressed.connect(func():
 				fermer_panneau()
@@ -3100,6 +3150,8 @@ func ouvrir_taches(h: Node2D) -> void:
 	var choix: Array = []
 	if h.peut_travailler():
 		choix = partie.camp.taches_possibles()
+	else:
+		phrase_au_dessus(mot_refus("enfant_tache"), h)
 	var actuelle: String = h.tache()
 	var n := choix.size() + 1
 	var rayon := 24.0 + maxf(0.0, n - 6) * 2.5
@@ -3192,6 +3244,7 @@ func _remplir_echange(boite: Control, poste) -> void:
 		b.custom_minimum_size = Vector2(200, 22)
 		b.disabled = not ok
 		b.tooltip_text = "Il manque : " + Etat.manquants(t.get("entree", {})) if not ok else "Échanger"
+		expliquer(b, func(): return "Il manque : " + Etat.manquants(t.get("entree", {})))
 		var rang := HBoxContainer.new()
 		rang.alignment = BoxContainer.ALIGNMENT_CENTER
 		rang.add_theme_constant_override("separation", 6)

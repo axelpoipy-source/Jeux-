@@ -145,6 +145,7 @@ func _remplir() -> void:
 		prep.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		prep.focus_mode = Control.FOCUS_NONE
 		prep.disabled = not Etat.possede(r.get("cout", {}))
+		hud.expliquer(prep, func(): return "Il manque : " + Etat.manquants(r.get("cout", {})))
 		prep.pressed.connect(func(): hud.preparer_recette(r))
 		var centre := CenterContainer.new()
 		centre.mouse_filter = Control.MOUSE_FILTER_PASS

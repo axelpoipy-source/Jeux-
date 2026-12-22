@@ -21,7 +21,7 @@
   "rencontre": {
     "besoins_min": 45,
     "message_accueil": "%s rejoint la tribu.",
-    "message_refus": "%s vous observe, puis repart : votre camp a l'air trop mal en point.",
+    "message_refus": "%s hésite : ta tribu va trop mal",
     "evenement_accueil": "membre_recrute",
     "cadeau": "collier"
   },

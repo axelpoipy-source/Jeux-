@@ -25,6 +25,7 @@ var _revoir_tenue := 0.0
 var _cadences: Dictionary = {}       # animation -> [images par unité parcourue, fps]
 var vue := ""                        # « face », « dos » ou « » (profil), voir FabriqueSprites.vue
 var _bloque := 0.0
+var _eau_dite := -100.0        # dernière fois qu'on a dit que l'eau est trop profonde
 var _rng := RandomNumberGenerator.new()
 var _reflexion := 0.0
 var _charge := 0                     # gestes faits depuis le dernier retour au camp
@@ -690,6 +691,9 @@ func _marcher(dir: Vector2, delta: float, max_d := INF, allure := 1.0) -> void:
 	if p != voulu and carte.eau_bloque(voulu):
 		# au bord d'une eau qu'on ne passe pas : l'idée d'un pont ou d'une embarcation vient
 		carte.signaler_bord(voulu)
+		if selectionne and p.distance_to(position) < pas * 0.1 and Etat.temps_jeu - _eau_dite > 12.0:
+			_eau_dite = Etat.temps_jeu      # une fois de temps en temps, pas à chaque pas contre la rive
+			Etat.refuser_pour("eau")
 	if absf(dir.x) > 0.2:
 		sprite.flip_h = dir.x < 0.0
 	var anim := "course" if court and sprite.sprite_frames.has_animation("course") else "marche"
