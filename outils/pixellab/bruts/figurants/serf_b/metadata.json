@@ -1,0 +1,50 @@
+{
+  "group_id": "a9416c12-8bc9-4499-afb0-c128ce3230d9",
+  "states": [
+    {
+      "character": {
+        "id": "b3356c17-9e5b-439e-9ea1-e6b7071aa012",
+        "name": "Idle",
+        "prompt": "medieval peasant man, olive green tunic with rolled sleeves, brown hose, white linen coif, holding a small iron sickle, realistic proportions, highly detailed, natural muted colors, no orange",
+        "size": {
+          "width": 64,
+          "height": 64
+        },
+        "template_id": "mannequin",
+        "directions": 8,
+        "view": "low top-down",
+        "created_at": "2026-12-22T16:28:49.617493+00:00"
+      },
+      "folder": "Idle",
+      "frames": {
+        "rotations": {
+          "south": "Idle/rotations/south.png",
+          "south-east": "Idle/rotations/south-east.png",
+          "east": "Idle/rotations/east.png",
+          "north-east": "Idle/rotations/north-east.png",
+          "north": "Idle/rotations/north.png",
+          "north-west": "Idle/rotations/north-west.png",
+          "west": "Idle/rotations/west.png",
+          "south-west": "Idle/rotations/south-west.png"
+        },
+        "animations": {
+          "cueillir": {
+            "east": [
+              "Idle/animations/cueillir/east/frame_000.png",
+              "Idle/animations/cueillir/east/frame_001.png",
+              "Idle/animations/cueillir/east/frame_002.png",
+              "Idle/animations/cueillir/east/frame_003.png",
+              "Idle/animations/cueillir/east/frame_004.png",
+              "Idle/animations/cueillir/east/frame_005.png",
+              "Idle/animations/cueillir/east/frame_006.png",
+              "Idle/animations/cueillir/east/frame_007.png",
+              "Idle/animations/cueillir/east/frame_008.png"
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "export_version": "3.1",
+  "export_date": "2026-12-22T16:32:42.232902"
+}

@@ -9,9 +9,9 @@ const LARGEUR_MAX := 600.0      # au-delà (écrans très larges), noir sur les 
 const BANDE_HAUT := 14.0
 const BANDE_BAS := 28.0
 const FONDU := 0.9              # secondes, d'une scène à l'autre
-const ECLAIR := 0.7
+const ECLAIR := 0.45
 const BOUFFEES := preload("res://assets/cinematique/bouffees.png")
-const DESSINEES := ["lueur", "fumee", "grains", "herbes", "rayons", "eclats"]
+const DESSINEES := ["lueur", "fumee", "grains", "herbes", "rayons", "eclats", "drapeau", "foule", "boulets"]
 const LUMIERE := 1 << 8         # calque de lumière réservé à la cinématique
 
 var hud: CanvasLayer            # pour son thème
@@ -36,6 +36,7 @@ var _sous_titre: Label
 var _titre: TextureRect         # le logo, au pixel fin
 var _credit: Label
 var _passer: Button
+var _saut := 0.0                # noir qui se lève après « Passer »
 var _voix: AudioStreamPlayer
 var _ligne := -1                # la phrase en cours
 var _boucles: Dictionary = {}   # ambiance -> lecteur
@@ -83,17 +84,20 @@ func _ready() -> void:
 	_credit.add_theme_color_override("font_outline_color", Donnees.couleur("nuit_1"))
 	_credit.add_theme_constant_override("outline_size", 4)
 	_credit.text = str(_reg["credit"][_genre])
-	_sous_titre = _texte(11, "ciel_4")
+	_sous_titre = _texte(15, "ciel_4")       # lisible sur un téléphone ; une deuxième ligne déborde sur l'image, cernée de noir
+	_sous_titre.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
+	_sous_titre.add_theme_color_override("font_outline_color", Donnees.couleur("nuit_1"))
+	_sous_titre.add_theme_constant_override("outline_size", 5)
 	_sous_titre.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_sous_titre.add_theme_constant_override("line_spacing", -3)      # deux lignes tiennent dans la bande
+	_sous_titre.add_theme_constant_override("line_spacing", -4)
 	_passer = Button.new()
 	_passer.name = "Passer"
 	_passer.icon = Donnees.texture("ui/icone_vitesse.png")
-	_passer.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_passer.tooltip_text = str(_reg["passer"])
+	_passer.text = str(_reg["passer"])
+	_passer.icon_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_passer.add_theme_font_size_override("font_size", 10)
 	_passer.focus_mode = Control.FOCUS_NONE
 	_passer.custom_minimum_size = Vector2(36, 24)
-	_passer.visible = false
 	_passer.pressed.connect(passer)
 	add_child(_passer)
 	_passer.reset_size()
@@ -193,6 +197,17 @@ func _creer_couche(parent: Node2D, c: Dictionary) -> Node2D:
 		var t := sp.texture.get_size()
 		sp.offset = Vector2(-t.x / 2, -t.y if c.get("au_pied", false) else 0.0)
 		n = sp
+	elif c.has("decoupe"):
+		n = _creer_decoupe(c)
+	elif c.has("drapeau"):
+		n = Node2D.new()
+		n.draw.connect(_dessiner_drapeau.bind(n, c["drapeau"]))
+	elif c.has("foule"):
+		n = Node2D.new()
+		n.draw.connect(_dessiner_foule.bind(n, c))
+	elif c.has("boulets"):
+		n = Node2D.new()
+		n.draw.connect(_dessiner_boulets.bind(n, c))
 	elif c.has("humain"):
 		n = _creer_humain(c)
 	elif c.has("bete"):
@@ -233,7 +248,8 @@ func _creer_couche(parent: Node2D, c: Dictionary) -> Node2D:
 	if c.has("ombre_vers"):
 		_projeter(n, c["ombre_vers"])
 	parent.add_child(n)
-	_eclairable(n)
+	if not c.has("une_fois"):       # un éclair porte déjà sa lumière
+		_eclairable(n)
 	return n
 
 
@@ -256,6 +272,19 @@ func _creer_humain(c: Dictionary) -> AnimatedSprite2D:
 			ombre.draw_circle(Vector2.ZERO, 10.0, teinte))
 		sp.add_child(ombre)
 	return sp
+
+
+## Un morceau du décor lui-même (« points » en pixels de l'image), reposé à sa place : il peut bouger (recul, balance)
+## tout en gardant la lumière, l'ombre et le grain de la peinture.
+func _creer_decoupe(c: Dictionary) -> Polygon2D:
+	var n := Polygon2D.new()
+	n.texture = Donnees.texture(c["decoupe"])
+	n.texture_offset = Vector2(n.texture.get_width() / 2.0, 0)       # l'image est déjà en unités du monde
+	var points := PackedVector2Array()
+	for p in c["points"]:
+		points.append(Vector2(float(p[0]) / 2.0 - n.texture_offset.x, float(p[1]) / 2.0))
+	n.polygon = points
+	return n
 
 
 ## L'ombre d'un personnage, couchée au sol par le feu ou le soleil : sa silhouette, penchée de « vers »
@@ -329,6 +358,69 @@ func _dessiner_lueur(n: Node2D, c: Dictionary) -> void:
 	n.draw_set_transform(Vector2.ZERO, 0.0, Vector2(1.0, float(c.get("ecrase", 1.0))))
 	for k in 6:
 		n.draw_circle(Vector2.ZERO, float(c["lueur"]) * vie * (k + 1) / 6.0, teinte)
+
+
+## Une tranche de l'image du décor, redessinée un peu plus loin (tout en pixels de l'image).
+func _tranche(n: Node2D, tex: Texture2D, zone: Rect2, ecart: Vector2) -> void:
+	var source := Rect2(zone.position / 2.0, zone.size / 2.0)
+	n.draw_texture_rect_region(tex, Rect2(source.position - Vector2(tex.get_width() / 2.0, 0) + ecart.round() / 2.0, source.size), source)
+
+
+## Le drapeau peint dans le décor flotte : ses colonnes montent et descendent, de plus en plus loin de la hampe.
+## « zone » [x, y, large, haut] en pixels, « ampleur », « sens » (-1 : la hampe est à droite).
+func _dessiner_drapeau(n: Node2D, d: Dictionary) -> void:
+	var tex := Donnees.texture(d["image"])
+	var z: Array = d["zone"]
+	var large := int(z[2])
+	for x in range(0, large, 2):
+		var loin := float(x) / large
+		if int(d.get("sens", 1)) < 0:
+			loin = 1.0 - loin
+		var dy := sin(loin * 7.0 - temps * float(d.get("allure", 6.0))) * float(d["ampleur"]) * minf(1.0, loin * 1.6)
+		_tranche(n, tex, Rect2(float(z[0]) + x, float(z[1]), 2, float(z[3])), Vector2(0, dy))
+
+
+## La foule peinte dans le décor se met en marche : chaque rang (« rangs » : [haut, bas, gauche, droite, largeur d'un
+## homme, ampleur], en pixels, du plus loin au plus près) est repris homme par homme, chacun à son pas.
+## « chocs » [instant, x, y] : autour d'un boulet qui tombe, les hommes sont jetés de côté, puis les rangs se resserrent.
+func _dessiner_foule(n: Node2D, c: Dictionary) -> void:
+	var f: Dictionary = c["foule"]
+	var tex := Donnees.texture(f["image"])
+	var t: float = temps - float(c["_debut"])
+	var numero := 0
+	for r in f["rangs"]:
+		numero += 1
+		var large := float(r[4])
+		var k := 0
+		var x := float(r[2])
+		while x < float(r[3]):
+			k += 1
+			var pas := absf(sin((temps * float(f.get("allure", 1.9)) + (k % 2) * 0.5 + numero * 0.13) * PI))
+			var ecart := Vector2(0, -pas * float(r[5]))
+			for q in f.get("chocs", []):
+				var age := t - float(q[0])
+				var loin := Vector2(x - float(q[1]), (float(r[1]) - float(q[2])) * 1.5)
+				var force := clampf(1.0 - loin.length() / 95.0, 0.0, 1.0)
+				if age > 0.0 and age < 1.6 and force > 0.0:
+					ecart += Vector2(signf(loin.x) * 11.0, -7.0) * force * minf(1.0, age * 9.0) * (1.0 - age / 1.6)
+			_tranche(n, tex, Rect2(x, float(r[0]), minf(large, float(r[3]) - x), float(r[1]) - float(r[0])), ecart)
+			x += large
+
+
+## Les boulets : « boulets » [instant du tir, durée du vol], de « x, y » à « cible ». On voit où tire le canon.
+func _dessiner_boulets(n: Node2D, c: Dictionary) -> void:
+	var t: float = temps - float(c["_debut"])
+	var cible := Vector2(float(c["cible"][0]) - float(c["x"]), float(c["cible"][1]) - float(c["y"]))
+	for b in c["boulets"]:
+		var f := (t - float(b[0])) / float(b[1])
+		if f <= 0.0 or f >= 1.0:
+			continue
+		for k in 5:       # le boulet, puis sa traînée
+			var g := f - k * 0.045
+			if g > 0.3:
+				var teinte := Donnees.couleur("nuit_1" if k == 0 else "suie_3")
+				teinte.a = 1.0 - k * 0.2
+				n.draw_circle((cible * g + Vector2(0, -26.0 * sin(g * PI))).round(), lerpf(2.6, 1.4, f) - k * 0.15, teinte)
 
 
 ## Des bouffées qui montent, grossissent et s'effacent ; leur place ne dépend que du temps.
@@ -449,19 +541,29 @@ func placer(e: Vector2) -> void:
 	_credit.position = Vector2(_tableau.position.x, bas - 17)
 	_passer.position = Vector2(_tableau.position.x + l - _passer.size.x - 6, bas + 2).round()
 	var marge := _passer.size.x + 12.0
-	_sous_titre.size = Vector2(l - 2 * marge, BANDE_BAS)
-	_sous_titre.position = Vector2(_tableau.position.x + marge, bas)
+	_sous_titre.size = Vector2(l - 2 * marge, 48)
+	_sous_titre.position = Vector2(_tableau.position.x + marge, bas + BANDE_BAS - 50)
 	_montrer()
 
 
 # ------------------------------------------------------------------ récit
 func monde_pret() -> void:
 	voulu = 1.0
-	_passer.visible = true
 
 
+## Le bouton « Passer » mène à la dernière scène, celle du titre, où le monde finit de se construire ; là, il lance la
+## partie si le monde est prêt.
 func passer() -> void:
-	if voulu >= 1.0:
+	var fin: float = scenes[-1]["debut"]
+	if temps < fin:
+		_voix.stop()
+		temps = fin
+		_ligne = _ligne_a(fin)
+		while _prochain_son < _sons.size() and _sons[_prochain_son]["a"] < fin:
+			_prochain_son += 1
+		_saut = 1.0
+		_montrer()
+	elif voulu >= 1.0:
 		part = 1.0
 		_taire()
 
@@ -477,6 +579,7 @@ func _process(delta: float) -> void:
 		return
 	# une image longue (le monde se construit) ne fait pas sauter le récit
 	temps = minf(temps + minf(delta, 0.1), duree)
+	_saut = maxf(0.0, _saut - minf(delta, 0.1) / 0.7)
 	part = temps / duree
 	if voulu < 1.0:
 		part = minf(part, 0.99)      # le monde n'est pas prêt : la dernière image attend
@@ -578,16 +681,20 @@ func _montrer() -> void:
 	for k in scenes.size():
 		var vue: bool = k == i or (k == i - 1 and entree == "fondu" and t < FONDU)
 		scenes[k]["noeud"].visible = vue
-		if vue:
-			scenes[k]["noeud"].modulate.a = 1.0
+		if vue and k < i and _saut > 0.0:
+			scenes[k]["noeud"].visible = false
+		elif vue:
+			scenes[k]["noeud"].modulate = Color.WHITE
 			_poser_scene(scenes[k])
 	_voile.color = Color(0, 0, 0, 0)
 	match entree:
 		"fondu":
 			s["noeud"].modulate.a = clampf(t / FONDU, 0.0, 1.0)
 		"eclair":
-			_voile.color = Donnees.couleur("ciel_4")
-			_voile.color.a = pow(clampf(1.0 - t / ECLAIR, 0.0, 1.0), 1.5)
+			_voile.color = Donnees.couleur("blanc_chaud")
+			var k := clampf(1.0 - t / ECLAIR, 0.0, 1.0)
+			_voile.color.a = pow(k, 4.0)
+			s["noeud"].modulate = Color(1 + 2.6 * k, 1 + 2.4 * k, 1 + 2.0 * k)      # l'image est surexposée, jamais grisée
 		_:
 			_voile.color.a = clampf(1.0 - t / float(s["decl"].get("duree_entree", 1.0)), 0.0, 1.0)
 	# avant une scène qui s'ouvre sur le noir, la précédente s'y éteint
@@ -595,6 +702,9 @@ func _montrer() -> void:
 		var reste: float = scenes[i + 1]["debut"] - temps
 		if reste < 0.6:
 			_voile.color = Color(0, 0, 0, clampf(1.0 - reste / 0.6, 0.0, 1.0))
+	if _saut > 0.0:       # on vient de passer : la dernière scène sort du noir
+		_voile.color = Color(0, 0, 0, _saut)
+	_passer.visible = i + 1 < scenes.size() or voulu >= 1.0
 	var titre: Dictionary = s["decl"].get("titre", {})
 	_titre.visible = not titre.is_empty()
 	_credit.visible = _titre.visible
@@ -625,9 +735,13 @@ func _cadrer(s: Dictionary, t: float, longueur: float) -> void:
 		if age >= 0.0 and age < float(q["duree"]):
 			var force := float(q["force"]) * (1.0 - age / float(q["duree"]))
 			tremble += Vector2(sin(temps * 71.0), cos(temps * 53.0)) * force
+	z = maxf(z, _tableau.size.x / float(_reg["largeur_decor"]))      # écran large : le décor couvre toujours l'image
 	s["noeud"].scale = Vector2(z, z)
 	# le point visé reste à sa place dans le tableau : rien ne découvre le vide au bord
-	s["noeud"].position = ((Vector2(_tableau.size.x / 2 + vise.x * (1.0 - z), vise.y * (1.0 - z)) + tremble) * 2.0).round() / 2.0
+	var lieu := Vector2(_tableau.size.x / 2 + vise.x * (1.0 - z), vise.y * (1.0 - z)) + tremble
+	var demi := float(_reg["largeur_decor"]) * z / 2.0
+	lieu = Vector2(clampf(lieu.x, _tableau.size.x - demi, demi), clampf(lieu.y, HAUTEUR * (1.0 - z), 0.0))
+	s["noeud"].position = (lieu * 2.0).round() / 2.0
 
 
 ## Un personnage qui enchaîne plusieurs gestes : « etapes », [instant, x, y, animation] chacune. Il va d'une place à la
@@ -644,6 +758,16 @@ func _suivre_etapes(n: AnimatedSprite2D, etapes: Array, t: float) -> Vector2:
 		var s: Array = etapes[k + 1]
 		p = p.lerp(Vector2(float(s[1]), float(s[2])), clampf((t - float(e[0])) / (float(s[0]) - float(e[0])), 0.0, 1.0))
 	return p
+
+
+func _jouer_une_fois(n: AnimatedSprite2D, instants: Array, t: float) -> void:
+	n.pause()
+	n.visible = false
+	for a in instants:
+		var k := int(floorf((t - float(a)) * n.sprite_frames.get_animation_speed(n.animation)))
+		if k >= 0 and k < n.sprite_frames.get_frame_count(n.animation):
+			n.visible = true
+			n.frame = k
 
 
 func _poser_scene(s: Dictionary) -> void:
@@ -696,6 +820,8 @@ func _poser_scene(s: Dictionary) -> void:
 			if n.animation != anim:
 				n.play(anim)
 			n.speed_scale = float(c.get("allure", 1.0))
+		if c.has("une_fois"):         # une animation jouée une seule fois à chacun de ces instants (tir, explosion)
+			_jouer_une_fois(n, c["une_fois"], t)
 		if n is AnimatedSprite2D and n.has_node("Projetee"):
 			var o: AnimatedSprite2D = n.get_node("Projetee")
 			o.animation = n.animation

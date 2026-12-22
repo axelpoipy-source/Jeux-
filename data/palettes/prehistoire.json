@@ -64,8 +64,7 @@
     "feu_2",
     "feu_3"
   ],
-  "assets_feu_autorises": [
-    "cinematique/usines.png",
+  "assets_feu_autorises": ["cinematique/gerbe.png", "cinematique/gerbe_pres.png", "cinematique/souffle.png", 
     "sprites/antiquite/haut_fourneau.png",
     "sprites/antiquite/thermes.png",
     "sprites/antiquite/four_a_chaux.png",

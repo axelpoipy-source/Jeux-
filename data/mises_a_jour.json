@@ -13,6 +13,16 @@
       ]
     },
     {
+      "id": "2026-12-22h",
+      "date": "22 décembre, nuit",
+      "notes": [
+        {"icone": "ui/point_savoir.png", "texte": "La cinématique d'ouverture est entièrement repeinte : grotte, cités, usines, fusée, chaque décor est neuf."},
+        {"icone": "ui/icone_camp.png", "texte": "Tu y vois ta tribu bâtir ses huttes une à une, puis le village et la cité naître autour du même feu."},
+        {"icone": "ui/icone_vitesse.png", "texte": "Un bouton « Passer » t'emmène droit à la dernière scène de la cinématique, celle du titre."},
+        {"icone": "ui/reglages/voix.png", "texte": "La bataille devient immense : une armée en marche sous l'orage, le tonnerre des canons, puis le silence."}
+      ]
+    },
+    {
       "id": "2026-12-22g",
       "date": "22 décembre, nuit",
       "notes": [
