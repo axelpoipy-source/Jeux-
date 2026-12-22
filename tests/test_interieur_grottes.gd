@@ -215,6 +215,14 @@ func _process(_delta: float) -> bool:
 		verifier(peinte, "la peinture aussi")
 		# marcher jusqu'à la lumière fait sortir
 		var g2: RefCounted = k.gen.galerie(0)
+		# la sortie n'est que de la lumière : pas de dessin, mais on la touche et elle se voit
+		var so: Node = k.objet_id_proche("sortie_grotte", g2.sortie, 60.0)
+		verifier(so != null and not so.sprite.visible and so._clarte != null and so._clarte.texture != null, "la sortie n'est que de la lumière")
+		if so and so._clarte:
+			var im: Image = so._clarte.texture.get_image()
+			verifier(im.get_pixel(im.get_width() / 2, im.get_height() - int(so.def["clarte"]["dessous"]) - 2).a > 0.95, "plein jour au creux de la brèche")
+			verifier(k.objet_sous(so.position + Vector2(0, -12)) == so, "on touche la lumière pour sortir")
+			verifier(so.verifier()["ok"] and so.est_interactif(), "et l'action est possible")
 		_partie.humain.position = g2.sortie - Vector2(0, 4)
 	if _n > 420 and _n < 899:
 		if not k.sous_terre(_partie.humain.position) and not _partie._passe:

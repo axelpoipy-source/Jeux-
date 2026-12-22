@@ -15,7 +15,13 @@ static func saison() -> String:
 		if part <= float(c["jusqua"]):
 			l.append(str(c["texte"]))
 			break
-	return _dire(l + _climat(s.get("climat", {})) + _marche(s))
+	var texte := _dire(l + _climat(s.get("climat", {})) + _marche(s))
+	var apres: Dictionary = Etat.saison_suivante()
+	var mots: Dictionary = _mots().get("saison_suivante", {})
+	if apres.is_empty() or mots.is_empty():
+		return texte
+	var j := int(apres["dans_jours"])
+	return texte + "\n" + (str(mots["demain"]) % apres["nom"] if j <= 1 else str(mots["jours"]) % [apres["nom"], j])
 
 
 static func temps(m: Dictionary) -> String:

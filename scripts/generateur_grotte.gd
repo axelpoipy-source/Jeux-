@@ -45,10 +45,15 @@ func _init(graine: int, c: String, morceau: Vector2i, biome_dehors: String, cu: 
 	_placer_salles()
 	_relier()
 	_nettoyer()
-	# rien derrière la lumière : la roche reprend au ras du seuil
-	for y in range(floori(sortie.y / case_u) - origine.y + 1, h):
+	# derrière le seuil, la roche se referme, sauf la brèche par où entre le jour
+	var br: Dictionary = conf.get("entree", {}).get("breche", {})
+	var bas := floori(sortie.y / case_u) - origine.y + 1
+	var milieu := sortie.x / case_u - origine.x
+	for y in range(bas, h):
 		for x in l:
-			cases[y * l + x] = ROCHE
+			var breche := y < bas + int(br.get("profondeur_cases", 0)) and y < h - 1 \
+				and absf(x - milieu) < float(br.get("demi_largeur_cases", 0))
+			cases[y * l + x] = SOL if breche else ROCHE
 	_attribuer_roles(biome_dehors)
 	_peupler(biome_dehors)
 
@@ -250,7 +255,7 @@ func _pres_du_passage(p: Vector2, d: float) -> bool:
 
 func _peupler(biome_dehors: String) -> void:
 	var e: Dictionary = conf.get("entree", {})
-	_ajouter(str(e.get("objet_sortie", "sortie_grotte")), sortie + Vector2(0, 6))
+	_ajouter(str(e.get("objet_sortie", "sortie_grotte")), sortie + Vector2(0, float(e.get("sortie_dy_px", 6))))
 	for k in salles.size():
 		var s: Dictionary = salles[k]
 		for o in (e.get("objets", []) if k == 0 else s.get("objets", [])):

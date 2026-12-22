@@ -107,6 +107,7 @@
       }
     },
     "rechauffe": ["Bien au chaud", "Le feu te protège du froid et te soigne"],
+    "saison_suivante": {"demain": "%s : demain", "jours": "%s dans %d jours"},
     "vitesse": "Tu marches moins vite",
     "usure_feu": "Les feux brûlent leur bois plus vite",
     "foudre": "La foudre peut embraser un arbre",

@@ -30,6 +30,24 @@ func _initialize() -> void:
 	verifier(E.saison()["id"] == "ete", "l'année recommence")
 	E.temps_jeu = duree * 2 + 1.0
 	verifier(int(E.saison()["climat"].get("froid", 0)) > 0, "l'hiver apporte le froid")
+	# le cadran : l'aiguille fait un tour par an et désigne toujours la saison en cours
+	var liste: Array = D.saisons["saisons"]
+	var juste := true
+	var avance := true
+	var avant := -1.0
+	for k in 48:
+		E.temps_jeu = jour * (float(k) + 0.5)
+		juste = juste and liste[int(E.avancement_annee() * liste.size())]["id"] == E.saison()["id"]
+		var pas: float = fposmod(E.avancement_annee() - avant, 1.0)
+		avance = avance and (k == 0 or absf(pas - 1.0 / 48.0) < 0.0001)
+		avant = E.avancement_annee()
+	verifier(juste, "l'aiguille du cadran désigne la saison en cours, les 48 jours de l'année")
+	verifier(avance, "l'aiguille avance du même pas chaque jour")
+	E.temps_jeu = jour * 0.5
+	verifier(E.saison_suivante()["id"] == "automne" and E.saison_suivante()["dans_jours"] == 12, "au premier jour d'été, l'automne vient dans 12 jours")
+	E.temps_jeu = jour * 11.5
+	verifier(E.saison_suivante()["dans_jours"] == 1, "au dernier jour d'été, l'automne est pour demain")
+	E.temps_jeu = duree * 2 + 1.0
 	var pommier: Dictionary = {}
 	for id in D.objets:
 		if D.objets[id].get("espece", "") == "pommier":

@@ -382,20 +382,25 @@ func roche_bloque(p: Vector2) -> bool:
 		return false
 	var haut := float(Donnees.grottes.get("paroi_hauteur_px", 26))
 	for dy in [0.0, haut / 3.0, haut * 2.0 / 3.0, haut]:
-		var fx := p.x / case_u
-		var fy: float = (p.y - dy) / case_u
-		var i := floori(fx)
-		var j := floori(fy)
-		var u := fx - i
-		var v := fy - j
-		u = u * u * (3 - 2 * u)
-		v = v * v * (3 - 2 * v)
-		var r := GenerateurGrotte.ROCHE
-		var w := (float(gen.creux(i, j) == r) * (1 - u) + float(gen.creux(i + 1, j) == r) * u) * (1 - v) \
-			+ (float(gen.creux(i, j + 1) == r) * (1 - u) + float(gen.creux(i + 1, j + 1) == r) * u) * v
-		if w > 0.5:
+		if roche_en(p - Vector2(0, dy)):
 			return true
 	return false
+
+
+## Le dessus de la roche des grottes couvre-t-il le point p ? (même courbe que ses tuiles)
+func roche_en(p: Vector2) -> bool:
+	var fx := p.x / case_u
+	var fy := p.y / case_u
+	var i := floori(fx)
+	var j := floori(fy)
+	var u := fx - i
+	var v := fy - j
+	u = u * u * (3 - 2 * u)
+	v = v * v * (3 - 2 * v)
+	var r := GenerateurGrotte.ROCHE
+	var w := (float(gen.creux(i, j) == r) * (1 - u) + float(gen.creux(i + 1, j) == r) * u) * (1 - v) \
+		+ (float(gen.creux(i, j + 1) == r) * (1 - u) + float(gen.creux(i + 1, j + 1) == r) * u) * v
+	return w > 0.5
 
 
 ## Objets des morceaux chargés « par lots » : quelques millisecondes par image au plus.

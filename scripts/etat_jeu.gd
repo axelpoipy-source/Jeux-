@@ -546,6 +546,27 @@ func saison_precedente() -> Dictionary:
 	return liste[(int(temps_jeu / d) + int(Donnees.saisons.get("saison_depart", 0)) + liste.size() - 1) % liste.size()]
 
 
+## Où en est l'année, de 0 (premier jour de la première saison de data/saisons.json) à 1 : c'est
+## l'aiguille du cadran des saisons.
+func avancement_annee() -> float:
+	var n: int = Donnees.saisons.get("saisons", []).size()
+	if n == 0:
+		return 0.0
+	var d := float(_tribu()["duree_jour_s"]) * float(Donnees.saisons.get("duree_jours", 2))
+	return fposmod(temps_jeu / d + float(Donnees.saisons.get("saison_depart", 0)), n) / n
+
+
+## La saison qui vient, et le nombre de journées qui l'en séparent (au moins 1).
+func saison_suivante() -> Dictionary:
+	var liste: Array = Donnees.saisons.get("saisons", [])
+	if liste.is_empty():
+		return {}
+	var rang := avancement_annee() * liste.size()
+	var suivante: Dictionary = liste[(int(rang) + 1) % liste.size()].duplicate()
+	suivante["dans_jours"] = maxi(1, ceili((1.0 - fposmod(rang, 1.0)) * float(Donnees.saisons.get("duree_jours", 2)) - 0.001))
+	return suivante
+
+
 func avancement_saison() -> float:
 	var jd := float(_tribu()["duree_jour_s"])
 	var d := jd * float(Donnees.saisons.get("duree_jours", 2))
