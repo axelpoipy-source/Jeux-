@@ -218,7 +218,7 @@
       "id": "sac_outils",
       "rubrique": "outils",
       "titre": "Le sac et les mains",
-      "texte": "Tout ce que tu ramasses va dans le sac à dos (icône en haut). Un outil ne sert que s'il est en main : choisis sa case dans la barre du bas, à la molette ou en la touchant. Du sac, touche-le ou glisse-le dans la barre.",
+      "texte": "Tout ce que tu ramasses va dans le sac à dos (icône en haut). Un outil ne sert que s'il est en main : choisis sa case dans la barre du bas, à la molette ou en la touchant. Sac ouvert, Ctrl + clic (ou un appui long) envoie une chose dans la barre, et l'en retire.",
       "declencheurs": [
         "fait:equiper",
         "echec:outil_au_sac"
