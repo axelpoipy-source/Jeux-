@@ -1799,7 +1799,7 @@ func vers_dict() -> Dictionary:
 	for pt in ponts:
 		pts.append([pt[0].x, pt[0].y, pt[1].x, pt[1].y])
 	return {"etats": etats, "retires": retires.keys(), "places": p, "ponts": pts, "traces": traces.vers_liste(),
-		"atlas": atlas.vers_dict(), "grottes": gen.grottes,
+		"atlas": atlas.vers_dict(), "grottes": gen.grottes, "depart": [gen.depart.x, gen.depart.y],
 		"vivant": vivant.vers_dict() if vivant != null else {}}
 
 

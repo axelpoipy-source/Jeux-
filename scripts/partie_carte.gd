@@ -98,11 +98,14 @@ var _grotte_depart: Node = null       # la grotte d'où l'on sort au début de c
 
 ## Point de départ : la terre ferme d'un biome accueillant, près de l'eau douce, cherchée en
 ## anneaux autour de l'origine (reproductible : ne dépend que de la graine).
-func point_de_depart() -> Vector2:
-	return Souffle.d_une_traite(_chercher_depart)
+## pour_grotte : il faut aussi la place d'une grotte ; les parties d'avant le 23/12 ne la demandaient pas.
+func point_de_depart(pour_grotte := true) -> Vector2:
+	return Souffle.d_une_traite(_chercher_depart.bind(pour_grotte))
 
 
-func _chercher_depart() -> Vector2:
+func _chercher_depart(pour_grotte := true) -> Vector2:
+	var grotte: Dictionary = Donnees.carte.get("depart", {}).get("grotte", {}) if pour_grotte else {}
+	var defaut := Vector2.ZERO        # la première place trouvée, si aucune n'a la place d'une grotte
 	var d: Dictionary = Donnees.carte.get("depart", {})
 	var biomes: Array = d.get("biomes", ["plaine"])
 	var r_eau := int(d.get("eau_a_moins_de_cases", 10))
@@ -120,13 +123,46 @@ func _chercher_depart() -> Vector2:
 			if s[2] != "" or not (s[1] in biomes):
 				continue
 			# eau douce à proximité (sommets voisins, échantillonnés)
-			for e in range(2, r_eau + 1, 2):
-				for q in 8:
-					var b := TAU * q / 8.0
-					var t := gen.sommet_brut(i + roundi(cos(b) * e), j + roundi(sin(b) * e))
-					if t[2] in ["douce", "riviere", "fleuve"]:
-						return Vector2(i * c + c * 0.5, j * c + c * 0.5)
-	return Vector2.ZERO
+			if not _eau_douce_autour(gen, i, j, r_eau):
+				continue
+			var p := Vector2(i * c + c * 0.5, j * c + c * 0.5)
+			# un bout de terre entre les eaux, trop petit pour la grotte : on cherche plus loin
+			if grotte.is_empty() or await _place_pour_grotte(p, grotte):
+				return p
+			if defaut == Vector2.ZERO:
+				defaut = p
+	return defaut
+
+
+func _eau_douce_autour(gen: GenerateurCarte, i: int, j: int, r_eau: int) -> bool:
+	for e in range(2, r_eau + 1, 2):
+		for q in 8:
+			var b := TAU * q / 8.0
+			var t := gen.sommet_brut(i + roundi(cos(b) * e), j + roundi(sin(b) * e))
+			if t[2] in ["douce", "riviere", "fleuve"]:
+				return true
+	return false
+
+
+## Le terrain seul (sans ce qui y pousse, pas encore posé) laisse-t-il une place à la grotte autour de p ?
+func _place_pour_grotte(p: Vector2, g: Dictionary) -> bool:
+	for k in ESSAIS_GROTTE_LOIN:
+		if Souffle.trop():
+			await Souffle.pause()
+		if _terrain_de_grotte(p, _essai_grotte(p, k, g), g):
+			return true
+	return false
+
+
+## La k-ième place essayée pour la grotte, en spirale autour du départ.
+func _essai_grotte(depart: Vector2, k: int, g: Dictionary) -> Vector2:
+	var r := float(g["distance_max_px"]) * sqrt(k / float(ESSAIS_GROTTE))
+	return (depart + Vector2(cos(k * 2.4), sin(k * 2.4)) * r).round()
+
+
+## Au sec, et sa porte se rejoint à pied depuis le départ.
+func _terrain_de_grotte(depart: Vector2, q: Vector2, g: Dictionary) -> bool:
+	return _sol_ferme(_emprise_grotte(q, g).grow(8.0)) and _rejoignable(depart, q + Vector2(0, float(g["sortie_px"])))
 
 
 func _premiere_partie() -> void:
@@ -246,6 +282,7 @@ func _lancer(p: Vector2) -> void:
 
 const ESSAIS_GROTTE := 160 ## places essayées en spirale jusqu'à « distance_max_px »
 const ESSAIS_GROTTE_LOIN := 400 ## et au-delà, si aucune ne convient
+const PORTE_ENCOMBREE := 100000 ## une place dont la porte est bouchée (rocher, arbre) : en tout dernier recours
 const LOIN_DE_L_EAU := 1000 ## une place de grotte sans eau proche passe après toutes les autres
 
 ## La grotte d'où sort le personnage au début d'une partie (data/carte/generation.json, « depart » « grotte ») ;
@@ -265,17 +302,17 @@ func _poser_grotte_du_depart(depart: Vector2) -> Vector2:
 	var proches: Array = monde._tous().filter(func(o): return is_instance_valid(o) and _gene_grotte(o, zone))
 	for k in ESSAIS_GROTTE_LOIN:
 		# rien autour d'un départ serré entre les eaux : on cherche un peu plus loin
-		if k >= ESSAIS_GROTTE and not is_nan(mieux.x):
+		if k >= ESSAIS_GROTTE and moins < PORTE_ENCOMBREE:
 			break
 		if Souffle.trop():
 			await Souffle.pause()
 		# en spirale autour du départ : la première place nette, sinon la moins encombrée
-		var r := float(g["distance_max_px"]) * sqrt(k / float(ESSAIS_GROTTE))
-		var q := (depart + Vector2(cos(k * 2.4), sin(k * 2.4)) * r).round()
-		if not _sol_ferme(_emprise_grotte(q, g).grow(8.0)) or not monde.libre(q + sortie, 16.0) \
-				or not _rejoignable(depart, q + sortie):
+		var q := _essai_grotte(depart, k, g)
+		if not _terrain_de_grotte(depart, q, g):
 			continue
 		var gene := _sous_la_grotte(q, g, proches).size()
+		if not monde.libre(q + sortie, 16.0):
+			gene += PORTE_ENCOMBREE
 		# la soif vient vite : l'eau reste aussi proche de la grotte que du point de départ, si
 		# c'est possible
 		if monde.eau_proche(q + sortie, r_eau).is_empty():
@@ -1176,7 +1213,9 @@ func charger(c: Dictionary = {}) -> void:
 	Technologies.depuis_dict(c["technologies"])
 	await _construire(Etat.graine)
 	monde.depuis_dict(c["monde"])
-	monde.gen.depart = point_de_depart()
+	# gardé avec la partie : la roche et les bêtes autour en dépendent
+	var d: Array = c["monde"].get("depart", [])
+	monde.gen.depart = Vector2(float(d[0]), float(d[1])) if d.size() == 2 else point_de_depart(false)
 	var depart := Vector2.ZERO
 	for m in Etat.membres:
 		var p: Array = c["positions"].get(str(m["id"]), [0, 0])

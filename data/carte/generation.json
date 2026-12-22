@@ -633,7 +633,7 @@
     ],
     "eau_a_moins_de_cases": 10,
     "recherche_cases": 600,
-    "grotte_note": "Demande d'Axel (22/12) : une nouvelle partie commence à la sortie d'une grotte, comme dans la cinématique. La graine pose cet objet à distance_max_px au plus du point de départ, hors de l'eau, devant une place dégagée de sortie_px ; ce qui poussait sous elle (emprise_px : largeur, hauteur) ou la cachait est retiré. Le personnage en sort en marchant, en sortie_s secondes. Elle s'ouvre comme les autres grottes.",
+    "grotte_note": "Demande d'Axel (22/12) : une nouvelle partie commence à la sortie d'une grotte, comme dans la cinématique. La graine pose cet objet à distance_max_px au plus du point de départ, hors de l'eau, devant une place dégagée de sortie_px ; ce qui poussait sous elle (emprise_px : largeur, hauteur) ou la cachait est retiré. Le personnage en sort en marchant, en sortie_s secondes. Elle s'ouvre comme les autres grottes. Un départ sans place pour elle (îlot, langue de terre) est écarté, on cherche plus loin.",
     "grotte": {
       "objet": "grotte",
       "distance_max_px": 200,
