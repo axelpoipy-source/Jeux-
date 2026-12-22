@@ -33,6 +33,8 @@ var _icone_tache: Texture2D = null
 var _appele_par: Node2D = null       # le joueur qui l'a appelé pour cette chasse
 var _renfort := 0.0              # temps restant à suivre le meneur pour une grosse chasse
 var _tache_dessinee := ""
+var _icone_manque: Texture2D = null  # ce qui lui manque (eau, nourriture…) quand sa vie baisse
+var _manque_dessine := ""
 var _suit := false                   # marche derrière le meneur (tribu sans feu)
 var _couche := false                 # allongé pour dormir (voir _coucher)
 var _offset_debout := Vector2.ZERO
@@ -383,6 +385,7 @@ func _process(delta: float) -> void:
 		_revoir_tenue = 1.0
 		mettre_a_jour_apparence()
 		_maj_icone_tache()
+	_maj_manque()
 	if carte and carte.effets and not _couche:
 		carte.effets.souffler(self, delta, _taille().x, _taille().y, sprite.flip_h)
 	if distant:
@@ -768,7 +771,12 @@ func _draw() -> void:
 		for k in 12:
 			if k % 2 == 0:
 				draw_line(pts[k] * 1.4, pts[(k + 1) % 12] * 1.4, c, 0.5)
-	if couleur_joueur != "":
+	if _icone_manque:
+		# palpite au-dessus de la tête, à la place de la tâche ou de la plume
+		var c2 := Color.WHITE
+		c2.a = 0.6 + 0.4 * absf(sin(Time.get_ticks_msec() / 220.0))
+		draw_texture(_icone_manque, Vector2(-5, -42), c2)
+	elif couleur_joueur != "":
 		# la plume du joueur, plantée au-dessus de la tête
 		var haut := Vector2(0, -34)
 		var plume := PackedVector2Array([haut, haut + Vector2(-2.5, -4), haut + Vector2(0, -9), haut + Vector2(2.5, -4)])
@@ -778,6 +786,24 @@ func _draw() -> void:
 		draw_line(haut + Vector2(0, 2), haut + Vector2(0, -7), Donnees.couleur("terre_1"), 0.5)
 	elif not selectionne and _icone_tache:
 		draw_texture(_icone_tache, Vector2(-5, -42))
+
+
+## Sa vie baisse faute d'eau, de nourriture ou de sommeil : l'icône de ce qui manque, en petit
+## au-dessus de la tête (demande d'Axel, 22/12). Au feu de la tribu le manque est commun : seul
+## celui qu'un joueur dirige le montre.
+func _maj_manque() -> void:
+	if Engine.get_process_frames() % 6 != 0:
+		return
+	var ids: Array = []
+	if not Etat.gestion_tribu or selectionne or couleur_joueur != "":
+		ids = Etat.manques(Etat.membre(membre_id))
+	var id: String = ids[0] if not ids.is_empty() else ""
+	if id != _manque_dessine:
+		_manque_dessine = id
+		_icone_manque = Donnees.texture(str(Donnees.besoin(id).get("icone", ""))) if id != "" else null
+		queue_redraw()
+	elif _icone_manque:
+		queue_redraw()
 
 
 func _maj_icone_tache() -> void:

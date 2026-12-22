@@ -795,13 +795,14 @@ func _dessiner_besoins() -> void:
 		return
 	var m := Etat.membre(partie.humain.membre_id)
 	var besoins: Dictionary = m.get("besoins", {})
+	var ronges := Etat.besoins_ronges(m)
 	var x := 0.0
 	for b in Donnees.besoins:
 		var id: String = b["id"]
 		var v: float = besoins.get(id, 0.0) / float(b["max"])
 		var alerte: bool = besoins.get(id, 0.0) <= float(b.get("seuil_alerte", 0))
 		x += _nommer_jauge(x, str(b.get("nom", "")), v,
-			_reservoir(str(b.get("reservoir", "")), Vector2(x, 0), v, alerte, b.get("icone", "")))
+			_reservoir(str(b.get("reservoir", "")), Vector2(x, _battement(ronges.has(id))), v, alerte, b.get("icone", "")))
 	# ressenti du climat : un soleil ou un flocon à côté des réservoirs
 	if not m.is_empty():
 		var ressenti := ""
@@ -840,6 +841,11 @@ func nom_de_jauge(p: Vector2) -> String:
 		if (z[0] as Rect2).has_point(p - _besoins.position):
 			return z[1]
 	return ""
+
+
+## La vie qui baisse faute d'eau ou de nourriture bat comme un cœur affolé : le réservoir tressaute.
+func _battement(actif: bool) -> float:
+	return -1.0 if actif and Time.get_ticks_msec() % 600 < 200 else 0.0
 
 
 const PAS_RESERVOIR := 13.0     # un réservoir (12 unités) et un peu d'air
@@ -921,15 +927,15 @@ func _dessiner_tribu() -> void:
 	var e := Etat.etat_tribu / 100.0
 	var noms: Dictionary = conf.get("noms", {})
 	var x := _nommer_jauge(0.0, str(noms.get("etat", "")), e,
-		_reservoir(str(conf.get("etat", "")), Vector2.ZERO, e, e <= 0.2, "ui/tribu.png"))
+		_reservoir(str(conf.get("etat", "")), Vector2(0, _battement(not Etat.manques_tribu().is_empty())), e, e <= 0.2, "ui/tribu.png"))
 	var besoin: float = maxf(1.0, float(Etat.besoin_nourriture_jour()))
 	var jours: float = float(Etat.reserve_nourriture()) / besoin
 	var debut := x
 	x += _reservoir(str(conf.get("vivres", "")), Vector2(x, 0), jours / float(conf.get("jours_pleins", 3)), jours < 1.0, "ui/vivres.png")
 	_zones_jauges.append([Rect2(debut, 0, x - debut, 16), str(noms.get("vivres", "%s")) % JaugePoids.nombre(floorf(jours * 10.0) / 10.0)])
 	debut = x
-	x += _reservoir(str(conf.get("eau", "")), Vector2(x, 0), 1.0 if Etat.eau_accessible else 0.1, not Etat.eau_accessible, "ui/besoin_eau.png")
-	_zones_jauges.append([Rect2(debut, 0, x - debut, 16), str(noms.get("eau_proche" if Etat.eau_accessible else "eau_loin", ""))])
+	x += _reservoir(str(conf.get("eau", "")), Vector2(x, 0), 1.0 if Etat.eau_au_camp() else 0.1, not Etat.eau_au_camp(), "ui/besoin_eau.png")
+	_zones_jauges.append([Rect2(debut, 0, x - debut, 16), str(noms.get("eau_proche" if Etat.eau_au_camp() else "eau_loin", ""))])
 	_dessiner_ciel(Vector2(x + 2, 1))
 
 
@@ -2972,8 +2978,8 @@ func _ligne_commune(boite: Control) -> void:
 		["etat", Etat.etat_tribu / 100.0, Etat.etat_tribu <= 20.0, "%d %%" % roundi(Etat.etat_tribu), str(noms.get("etat", ""))],
 		["vivres", jours / float(conf.get("jours_pleins", 3)), jours < 1.0, "%s j" % JaugePoids.nombre(floorf(jours * 10.0) / 10.0),
 			str(noms.get("vivres", "%s")) % JaugePoids.nombre(floorf(jours * 10.0) / 10.0)],
-		["eau", 1.0 if Etat.eau_accessible else 0.1, not Etat.eau_accessible, "",
-			str(noms.get("eau_proche" if Etat.eau_accessible else "eau_loin", ""))]]:
+		["eau", 1.0 if Etat.eau_au_camp() else 0.1, not Etat.eau_au_camp(), "",
+			str(noms.get("eau_proche" if Etat.eau_au_camp() else "eau_loin", ""))]]:
 		var paire := HBoxContainer.new()
 		paire.add_theme_constant_override("separation", 1)
 		paire.tooltip_text = l[4]
