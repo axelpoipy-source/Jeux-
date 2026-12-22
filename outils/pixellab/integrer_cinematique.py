@@ -16,7 +16,7 @@ import palette_pl as pp
 BRUTS = os.path.join(pp.ICI, "bruts", "cinematique")
 SORTIE = os.path.join(pp.RACINE, "assets", "cinematique")
 FICHIER = os.path.join(pp.RACINE, "data", "palettes", "cinematique_pixellab.json")
-DECORS = ("grotte bouche monde vision mains toundra cite champs armee batterie apres usines ville envol colonie clairiere_aube "
+DECORS = ("grotte bouche monde vision mains toundra cite champs armee batterie apres usines cheminees ville envol colonie clairiere_aube "
           "camp_soir camp_nuit village cite_jour").split()
 NB = 240
 FAITS = []
