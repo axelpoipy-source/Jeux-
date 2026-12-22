@@ -492,6 +492,8 @@ func _vers_la_cible(delta: float) -> void:
 					# hors d'atteinte (derrière l'eau, des troncs) : on l'oublie un moment (le meneur aussi,
 					# pour que le ramassage continu passe à l'objet suivant au lieu de buter dessus)
 					inaccessibles[o] = Etat.temps_jeu + 40.0
+					if selectionne and partie and partie.humain == self and partie.hud:
+						partie.hud.dire_bloque(o)
 					if not selectionne:
 						_liberer()
 		else:

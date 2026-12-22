@@ -130,6 +130,7 @@ func _ready() -> void:
 	_bouton_manger.visible = false     # n'apparaît que s'il y a de quoi manger dans le sac
 	_bouton_sac = _ajouter_bouton("sac", "inventaire", func(): basculer("sac"))
 	Etat.sac_plein.connect(_sur_sac_plein)
+	Etat.refus.connect(func(t): phrase_au_dessus(t, partie.humain if partie else null))
 	# l'outil en main, en petit dans le coin du sac
 	_sac_outil = TextureRect.new()
 	_sac_outil.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
@@ -183,6 +184,8 @@ func _ready() -> void:
 	_phrase.add_theme_color_override("font_color", Donnees.couleur("ciel_4"))
 	_phrase.add_theme_color_override("font_outline_color", Donnees.couleur("nuit_1"))
 	_phrase.add_theme_constant_override("outline_size", 3)
+	_phrase.add_theme_constant_override("line_spacing", -2)
+	_phrase.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_phrase.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_phrase.visible = false
 
@@ -1052,15 +1055,16 @@ func _agir() -> void:
 		return
 	if _selection == null or not is_instance_valid(_selection):
 		secouer(_bouton_agir)
-		Etat.dire("Rien à portée : approche-toi d'une plante, d'une pierre ou d'un animal.")
+		Etat.refuser(str(Donnees.toucher.get("texte_rien", "")))
 		return
 	var v: Dictionary = _selection.verifier() if _selection.has_method("verifier") else {}
 	# trop peu de chasseurs : on y va quand même, le meneur appellera les siens sur place
 	if not v.get("ok", true) and not v.get("manque_chasseurs", false):
-		secouer(_bouton_agir)      # la raison part dans la bulle d'aide, qui s'anime
+		secouer(_bouton_agir)
 		if v.get("trop_lourd", false):
 			_sur_sac_plein()       # le sac tremble et une petite phrase le dit
-		Etat.dire(str(v.get("raison", "")))
+		else:
+			Etat.refuser(str(v.get("raison", "")))
 		return
 	rebondir(_bouton_agir)
 	partie.humain.aller_agir(_selection)
@@ -1153,6 +1157,13 @@ func phrase_au_point(texte: String, point: Vector2) -> void:
 	_dire_phrase(texte)
 
 
+## Le meneur n'a pas pu rejoindre ce qu'on lui montrait. Pas pendant le ramassage continu, qui passe
+## de lui-même à l'objet suivant.
+func dire_bloque(o: Node2D) -> void:
+	if _agir_tenu_s <= 0.0:
+		phrase_au_point(str(Donnees.toucher.get("texte_bloque", "")), o.position)
+
+
 func phrase_au_dessus(texte: String, n: Node2D) -> void:
 	if is_instance_valid(n):
 		_phrase_sur = n
@@ -1163,7 +1174,7 @@ func _dire_phrase(texte: String) -> void:
 	if texte == "" or _panneau != null:
 		return
 	var c: Dictionary = Donnees.toucher.get("phrase", {})
-	_phrase.text = texte
+	_phrase.text = _en_deux_lignes(texte, int(c.get("lettres_par_ligne", 34)))
 	_phrase.add_theme_font_size_override("font_size", int(c.get("taille_tactile" if _barre_tactile else "taille_pc", 8)))
 	_phrase.reset_size()
 	if not _phrase.visible:
@@ -1177,6 +1188,21 @@ func _dire_phrase(texte: String) -> void:
 	_phrase_fondu.tween_interval(float(c.get("duree_s", 0.7)) + float(c.get("duree_par_lettre_s", 0.04)) * texte.length())
 	_phrase_fondu.tween_property(_phrase, "modulate:a", 0.0, float(c.get("fondu_s", 0.35)))
 	_phrase_fondu.tween_callback(_phrase.hide)
+
+
+## Une phrase trop longue se coupe en deux, après ses deux-points, sinon à l'espace le plus proche du
+## milieu.
+static func _en_deux_lignes(texte: String, large: int) -> String:
+	if texte.length() <= large:
+		return texte
+	var coupe := texte.find(" : ")
+	if coupe > 0 and coupe + 2 <= large and texte.length() - coupe - 3 <= large:
+		return texte.substr(0, coupe + 2) + "\n" + texte.substr(coupe + 3)
+	coupe = -1
+	for i in texte.length():
+		if texte[i] == " " and (coupe < 0 or absi(i - texte.length() / 2) < absi(coupe - texte.length() / 2)):
+			coupe = i
+	return texte if coupe < 0 else texte.substr(0, coupe) + "\n" + texte.substr(coupe + 1)
 
 
 func _placer_phrase() -> void:

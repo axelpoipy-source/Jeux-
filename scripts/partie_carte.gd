@@ -738,7 +738,8 @@ func agir_sur(o: Node, h: Node2D = null) -> void:
 	if h == null or not is_instance_valid(o) or not o.est_interactif():
 		return
 	if not h.peut_travailler() and not o.def.has("effet_besoins"):   # boire, dormir : permis aux enfants
-		Etat.dire("Un enfant ne peut pas encore faire cela.")
+		if h == humain:
+			Etat.refuser(str(Donnees.toucher.get("texte_enfant", "")))
 		return
 	# bâtiment de production : sa fenêtre montre le travail (cases d'entrée, flèche, cases de sortie)
 	if h == humain and hud and hud.fenetres_postes and o.has_method("est_poste") and o.est_poste():
@@ -755,12 +756,13 @@ func agir_sur(o: Node, h: Node2D = null) -> void:
 			if Etat.invite:
 				ensemble.appeler(o)
 			else:
-				Etat.dire(Chasse.appeler(o))
+				Etat.refuser(Chasse.appeler(o))
 			Etat.essayer("echec:chasse_seul")
 			return
-		Etat.dire(v["raison"])
 		if v.get("trop_lourd", false):
-			Etat.sac_plein.emit()
+			Etat.sac_plein.emit()      # sa propre phrase
+		elif h == humain:              # un villageois au travail ne parle pas à la place du joueur
+			Etat.refuser(v["raison"])
 		Etat.essayer("echec:" + str(o.def.get("action", "")))
 		return
 	var id: int = h.membre_id
@@ -804,9 +806,10 @@ func toucher_monde(point: Vector2) -> bool:
 			hud.marquer_cible(proche)
 			var vp: Dictionary = proche.verifier() if proche.has_method("verifier") else {}
 			if not vp.get("ok", true) and not vp.get("manque_chasseurs", false):
-				Etat.dire(str(proche.verifier().get("raison", "")))
-				if proche.verifier().get("trop_lourd", false):
+				if vp.get("trop_lourd", false):
 					Etat.sac_plein.emit()
+				else:
+					Etat.refuser(str(vp.get("raison", "")))
 			else:
 				humain.aller_agir(proche, false)
 		elif hud.guide:

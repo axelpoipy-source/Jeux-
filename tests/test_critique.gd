@@ -47,6 +47,7 @@ func _process(_d: float) -> bool:
 	_sauvegarde()
 	_voile()
 	_trop_loin()
+	_refus()
 	_lit()
 	_soif()
 	_outil_neuf()
@@ -242,6 +243,47 @@ func _trop_loin() -> void:
 	h.annuler()
 	p.monde.retirer_objet(o)
 	o.visible = false
+
+
+## Aucun refus muet (22/12) : un sapin qu'on ne peut pas couper dit pourquoi.
+func _refus() -> void:
+	var E := root.get_node("Etat")
+	var T := root.get_node("Technologies")
+	var h: Node2D = p.humain
+	var mots: Label = p.hud._phrase
+	var garde: Dictionary = T.etats.duplicate(true)
+	var sac: Dictionary = E.inventaire.duplicate()
+	var tenus: Dictionary = E.equipement.duplicate()
+	var savoirs := []
+	for t in root.get_node("Donnees").technologies:
+		if "abattre" in t.get("effets", {}).get("debloque", []):
+			savoirs.append(t)
+	var sapin: Node = p.monde.placer_objet("sapin_1", h.position + Vector2(20, 0))
+	var dit := func() -> String:
+		mots.hide()
+		p.agir_sur(sapin)
+		return mots.text.replace("\n", " ") if mots.visible else ""
+	for t in savoirs:
+		T.etats[t["id"]]["etat"] = "cachee"
+	verifier(dit.call() == "Il faudrait un outil tranchant.", "sapin, savoir caché : l'indice (« %s »)" % dit.call())
+	T.etats[savoirs[0]["id"]]["etat"] = "eclairee"
+	verifier(savoirs[0]["nom"] in dit.call(), "sapin, savoir entrevu : lequel apprendre (« %s »)" % dit.call())
+	T.etats[savoirs[0]["id"]]["etat"] = "maitrisee"
+	E.inventaire.clear()
+	E.equipement.clear()
+	verifier("biface" in dit.call(), "sapin sans outil : quel outil (« %s »)" % dit.call())
+	E.ajouter({"biface": 1})
+	E.equipement.clear()
+	verifier("dans le sac" in dit.call(), "biface au fond du sac : le prendre en main (« %s »)" % dit.call())
+	mots.hide()
+	p.hud._selection = null
+	p.hud._agir()
+	verifier(mots.visible, "rien autour : « %s »" % mots.text)
+	p.monde.retirer_objet(sapin)
+	T.etats = garde
+	E.inventaire = sac
+	E.equipement = tenus
+	mots.hide()
 
 
 func _lit() -> void:

@@ -68,21 +68,21 @@
     "ecart": 1,
     "glisse": 14
   },
-  "message_outil_au_sac": "L'outil qu'il faut est au fond du sac : ouvre le sac et prends-le en main.",
-  "message_outil_reserve": "L'outil qu'il faut est dans la réserve du camp : ouvre-la et reprends-le.",
-  "message_outil_ceinture": "L'outil qu'il faut pend à ta ceinture : ouvre le sac et touche-le pour le prendre en main.",
+  "message_outil_au_sac": "Ton outil est dans le sac : prends-le en main",
+  "message_outil_reserve": "Ton outil est dans la réserve du camp",
+  "message_outil_ceinture": "Ton outil est à ta ceinture : prends-le en main",
   "gestes_outilles": {
     "note": "Gestes qui exigent un outil EN MAIN dont le bloc « outil » liste ce geste (biface ou hache pour abattre ; biface, épieu, lance, arc… pour chasser ; harpon, filet, hameçon pour pêcher). Un outil d'un autre geste ne sert à rien : on n'abat pas un arbre au harpon. Le minage a ses propres outils (data/minage.json).",
     "abattre": {
-      "message": "Il faut un outil tranchant en main : un biface, puis une hache polie.",
+      "message": "Il te faut un biface ou une hache en main",
       "outil_montre": "biface"
     },
     "chasser": {
-      "message": "Il faut une arme en main pour chasser : biface, épieu, lance…",
+      "message": "Il te faut une arme en main : biface, épieu, lance",
       "outil_montre": "biface"
     },
     "pecher": {
-      "message": "Il faut un harpon en main pour pêcher.",
+      "message": "Il te faut un harpon en main",
       "outil_montre": "harpon"
     },
     "note_outil_montre": "« outil_montre » : l'outil le plus simple pour ce geste, dont l'icône s'affiche au-dessus de l'objet visé quand on n'a rien d'utile en main."

@@ -560,7 +560,7 @@ func avancer(o: Node) -> bool:
 	partie.monde.noter_etat(o)
 	if not manque(o).is_empty():
 		if poignee == poignee_pleine:
-			Etat.dire("Il manque : " + Donnees.texte_cout(manque(o)))
+			Etat.refuser("Il manque : " + Donnees.texte_cout(manque(o)))
 		return false
 	var p: Vector2 = o.position
 	partie.monde.retirer_objet(o)

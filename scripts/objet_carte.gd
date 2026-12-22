@@ -231,9 +231,9 @@ func _verifier(meneur: bool) -> Dictionary:
 	# le savoir d'abord : des graviers de torrent ne se lavent qu'une fois qu'on sait ce qu'on y cherche
 	var req: Dictionary = def.get("requiert", {})
 	if req.has("debloque") and not Technologies.est_debloque(req["debloque"]):
-		return {"ok": false, "raison": req.get("message", "Impossible pour l'instant.")}
+		return {"ok": false, "raison": Technologies.a_apprendre(req)}
 	if req.has("technologie") and not (Technologies.etat(req["technologie"]) in req["etats"]):
-		return {"ok": false, "raison": req.get("message", "Impossible pour l'instant.")}
+		return {"ok": false, "raison": Technologies.a_apprendre(req)}
 	if def.has("minage"):
 		var vm := Minage.verifier(self, meneur)
 		if not vm["ok"]:

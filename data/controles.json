@@ -135,11 +135,16 @@
     "note": "appui_long_s : durée d'un appui long à l'atelier (pose ou reprend toute la pile, comme Ctrl + clic). Demande d'Axel (18/12 soir) : on ne se déplace plus en cliquant ou en touchant le sol : ZQSD / flèches sur PC, manette à l'écran sur téléphone. Toucher un membre de la tribu ouvre toujours ses tâches, et la pose d'un bâtiment se fait toujours au doigt. deplacement_au_clic: true remet l'ancien comportement (aller vers le point ou l'objet touché). portee_clic : toucher un objet à moins de portee_clic x la portée du personnage agit dessus (il fait les quelques pas qui manquent).",
     "portee_clic": 3.0,
     "texte_trop_loin": "Rapproche-toi",
-    "note_phrase": "texte_trop_loin : dit au-dessus de l'endroit touché quand l'objet est hors d'atteinte. phrase : les petites phrases sans cadre posées sur la carte (demande d'Axel, 22/12 : des mots plutôt que des signes obscurs), une seule à la fois. duree_s + duree_par_lettre_s x longueur : temps à l'écran avant de s'effacer en fondu_s ; taille_pc / taille_tactile : taille des lettres.",
+    "texte_bloque": "Impossible de passer",
+    "texte_rien": "Rien à portée",
+    "texte_enfant": "Trop jeune pour faire cela",
+    "texte_savoir": "Il faut d'abord apprendre : %s",
+    "note_phrase": "texte_trop_loin : dit au-dessus de l'endroit touché quand l'objet est hors d'atteinte. texte_bloque : le chemin vers l'objet est barré. texte_savoir : il manque un savoir déjà entrevu (« ? ») ; encore caché, l'objet garde son indice. phrase : les petites phrases sans cadre posées sur la carte (demande d'Axel, 22/12 : des mots plutôt que des signes obscurs), une seule à la fois. duree_s + duree_par_lettre_s x longueur : temps à l'écran avant de s'effacer en fondu_s ; lettres_par_ligne : au-delà, la phrase se coupe en deux lignes ; taille_pc / taille_tactile : taille des lettres.",
     "phrase": {
       "duree_s": 0.7,
       "duree_par_lettre_s": 0.04,
       "fondu_s": 0.35,
+      "lettres_par_ligne": 34,
       "taille_pc": 7,
       "taille_tactile": 9
     }

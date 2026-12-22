@@ -8,6 +8,7 @@ signal sac_plein                   # on a voulu prendre quelque chose de trop lo
 signal ressources_gagnees(gain: Dictionary)   # ce qui vient d'entrer dans le sac (déroulé du HUD)
 signal besoins_change
 signal message(texte: String)
+signal refus(texte: String)        # une action du joueur est refusée : pourquoi, en quelques mots (Hud)
 signal membre_arrive(id: int)
 signal membre_mort(id: int, cause: String)
 signal astuce_debloquee(id: String)
@@ -964,6 +965,18 @@ func dire(texte: String) -> void:
 		pour_un_joueur.emit(acteur, "dire", texte)
 		return
 	message.emit(texte)
+
+
+## Une action du joueur est refusée : la raison s'écrit au-dessus de son personnage (demande d'Axel,
+## 22/12 : aucun refus muet).
+func refuser(texte: String) -> void:
+	if texte == "":
+		return
+	if acteur != 0:
+		pour_un_joueur.emit(acteur, "refus", texte)
+		return
+	message.emit(texte)
+	refus.emit(texte)
 
 
 # ------------------------------------------------------------------ à plusieurs

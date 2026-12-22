@@ -303,4 +303,5 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 - Foyer éteint (22/12) : les braises laissées par la foudre au pied d'un arbre sont un foyer ordinaire, cerclé de pierres ; elles restent donc elles aussi une fois éteintes. Un dessin de braises sans pierres serait plus naturel.
 
 ## Petites phrases au lieu de signes (22/12)
-- « Rapproche-toi » et « Ton sac est plein » s'écrivent sur la carte (`hud.phrase_au_point`, `hud.phrase_au_dessus`). Les autres refus (outil manquant, « Rien à portée »…) passent encore par `Etat.dire`, qu'aucun écran n'affiche plus : le joueur ne voit que le bouton qui tremble.
+- Les refus (`Etat.refuser`), « Rapproche-toi » et « Ton sac est plein » s'écrivent sur la carte. Les autres messages d'`Etat.dire` (la météo change, une bête charge, un compagnon a faim…) ne s'affichent toujours nulle part.
+- Un savoir encore caché n'est pas nommé par le refus : seul l'indice de l'objet est dit (« Il faudrait un outil tranchant. »), pour ne pas dévoiler l'arbre.

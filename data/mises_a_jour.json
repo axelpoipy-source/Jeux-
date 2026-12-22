@@ -2,6 +2,14 @@
   "note": "Notes de mises à jour montrées dans le petit onglet discret (rouleau de peau). La plus récente EN PREMIER. Une entrée par publication : id unique (date + lettre), date lisible, notes courtes pour un joueur (une phrase, sans jargon), chacune avec une icône (chemin sous assets/, 20x20 px fins conseillé). Marche à suivre : CLAUDE.md, section « Notes de mises à jour ».",
   "mises_a_jour": [
     {
+      "id": "2026-12-22t",
+      "date": "22 décembre, soir",
+      "notes": [
+        {"icone": "ui/ressources/biface.png", "texte": "Un arbre refuse de tomber ? Une petite phrase te dit pourquoi : outil à prendre en main, savoir à apprendre…"},
+        {"icone": "ui/guide/main.png", "texte": "Rien à portée, passage bouché, compagnons trop peu nombreux : chaque refus s'explique en quelques mots."}
+      ]
+    },
+    {
       "id": "2026-12-22s",
       "date": "22 décembre, soir",
       "notes": [
