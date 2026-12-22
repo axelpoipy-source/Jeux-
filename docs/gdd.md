@@ -22,6 +22,7 @@ Temps réel avec pause (barre d'espace) et trois vitesses (×1, ×2, ×4). La bo
 
 ### Temps
 - Une journée dure 6 minutes à ×1 ; une saison dure 12 journées ; une année, 4 saisons (jours et saisons ralentis à la demande d'Axel, 17/12 ; réglages : `data/population.json` tribu.duree_jour_s, `data/saisons.json` duree_jours).
+- Le temps se lit sur le cadran des saisons, en haut à gauche (demande d'Axel, 22/12) : quatre quartiers, une aiguille qui fait un tour par an sans à-coup, un petit soleil (une lune la nuit) qui fait le tour du cercle en une journée. Touché, il dit l'effet de la saison et dans combien de jours vient la suivante. Sa matière suit l'âge (os, bronze, fer, marbre, chêne).
 - Nuit : visibilité réduite, froid, danger accru hors de portée du feu.
 
 ## Ressources
