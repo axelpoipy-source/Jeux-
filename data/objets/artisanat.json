@@ -5,21 +5,31 @@
       "nom": "tas de feuilles",
       "plan": "jeu",
       "sprite": {
-        "feuille": "sprites/feuilles/chene_1.png",
+        "feuille": "sprites/feuilles/feuilles_chene_pl_1.png",
         "variantes": [
-          "sprites/feuilles/chene_1.png",
-          "sprites/feuilles/chene_2.png",
-          "sprites/feuilles/chene_3.png",
-          "sprites/feuilles/chene_4.png",
-          "sprites/feuilles/chene_5.png",
-          "sprites/feuilles/hetre_1.png",
-          "sprites/feuilles/hetre_2.png",
-          "sprites/feuilles/hetre_3.png",
-          "sprites/feuilles/hetre_4.png",
-          "sprites/feuilles/hetre_5.png"
+          "sprites/feuilles/feuilles_chene_pl_1.png",
+          "sprites/feuilles/feuilles_chene_pl_2.png",
+          "sprites/feuilles/feuilles_chene_pl_4.png",
+          "sprites/feuilles/feuilles_chene_pl_5.png",
+          "sprites/feuilles/feuilles_hetre_pl_1.png",
+          "sprites/feuilles/feuilles_hetre_pl_2.png",
+          "sprites/feuilles/feuilles_hetre_pl_4.png",
+          "sprites/feuilles/feuilles_hetre_pl_5.png",
+          "sprites/feuilles/feuilles_bouleau_pl_1.png",
+          "sprites/feuilles/feuilles_bouleau_pl_2.png",
+          "sprites/feuilles/feuilles_bouleau_pl_4.png",
+          "sprites/feuilles/feuilles_bouleau_pl_5.png",
+          "sprites/feuilles/feuilles_saule_pl_1.png",
+          "sprites/feuilles/feuilles_saule_pl_2.png",
+          "sprites/feuilles/feuilles_saule_pl_4.png",
+          "sprites/feuilles/feuilles_saule_pl_5.png",
+          "sprites/feuilles/feuilles_merisier_pl_1.png",
+          "sprites/feuilles/feuilles_merisier_pl_2.png",
+          "sprites/feuilles/feuilles_merisier_pl_4.png",
+          "sprites/feuilles/feuilles_merisier_pl_5.png"
         ],
         "cadre": [
-          40,
+          18,
           18
         ],
         "animations": {
@@ -47,16 +57,15 @@
       "nom": "tas de feuilles",
       "plan": "jeu",
       "sprite": {
-        "feuille": "sprites/feuilles/chene_1.png",
+        "feuille": "sprites/feuilles/feuilles_chene_pl_1.png",
         "variantes": [
-          "sprites/feuilles/chene_1.png",
-          "sprites/feuilles/chene_2.png",
-          "sprites/feuilles/chene_3.png",
-          "sprites/feuilles/chene_4.png",
-          "sprites/feuilles/chene_5.png"
+          "sprites/feuilles/feuilles_chene_pl_1.png",
+          "sprites/feuilles/feuilles_chene_pl_2.png",
+          "sprites/feuilles/feuilles_chene_pl_4.png",
+          "sprites/feuilles/feuilles_chene_pl_5.png"
         ],
         "cadre": [
-          40,
+          18,
           18
         ],
         "animations": {
@@ -84,16 +93,15 @@
       "nom": "tas de feuilles",
       "plan": "jeu",
       "sprite": {
-        "feuille": "sprites/feuilles/hetre_1.png",
+        "feuille": "sprites/feuilles/feuilles_hetre_pl_1.png",
         "variantes": [
-          "sprites/feuilles/hetre_1.png",
-          "sprites/feuilles/hetre_2.png",
-          "sprites/feuilles/hetre_3.png",
-          "sprites/feuilles/hetre_4.png",
-          "sprites/feuilles/hetre_5.png"
+          "sprites/feuilles/feuilles_hetre_pl_1.png",
+          "sprites/feuilles/feuilles_hetre_pl_2.png",
+          "sprites/feuilles/feuilles_hetre_pl_4.png",
+          "sprites/feuilles/feuilles_hetre_pl_5.png"
         ],
         "cadre": [
-          40,
+          18,
           18
         ],
         "animations": {
@@ -121,16 +129,15 @@
       "nom": "tas de feuilles",
       "plan": "jeu",
       "sprite": {
-        "feuille": "sprites/feuilles/bouleau_1.png",
+        "feuille": "sprites/feuilles/feuilles_bouleau_pl_1.png",
         "variantes": [
-          "sprites/feuilles/bouleau_1.png",
-          "sprites/feuilles/bouleau_2.png",
-          "sprites/feuilles/bouleau_3.png",
-          "sprites/feuilles/bouleau_4.png",
-          "sprites/feuilles/bouleau_5.png"
+          "sprites/feuilles/feuilles_bouleau_pl_1.png",
+          "sprites/feuilles/feuilles_bouleau_pl_2.png",
+          "sprites/feuilles/feuilles_bouleau_pl_4.png",
+          "sprites/feuilles/feuilles_bouleau_pl_5.png"
         ],
         "cadre": [
-          40,
+          18,
           18
         ],
         "animations": {
@@ -158,16 +165,15 @@
       "nom": "tas de feuilles",
       "plan": "jeu",
       "sprite": {
-        "feuille": "sprites/feuilles/saule_1.png",
+        "feuille": "sprites/feuilles/feuilles_saule_pl_1.png",
         "variantes": [
-          "sprites/feuilles/saule_1.png",
-          "sprites/feuilles/saule_2.png",
-          "sprites/feuilles/saule_3.png",
-          "sprites/feuilles/saule_4.png",
-          "sprites/feuilles/saule_5.png"
+          "sprites/feuilles/feuilles_saule_pl_1.png",
+          "sprites/feuilles/feuilles_saule_pl_2.png",
+          "sprites/feuilles/feuilles_saule_pl_4.png",
+          "sprites/feuilles/feuilles_saule_pl_5.png"
         ],
         "cadre": [
-          40,
+          18,
           18
         ],
         "animations": {
@@ -195,16 +201,15 @@
       "nom": "tas de feuilles",
       "plan": "jeu",
       "sprite": {
-        "feuille": "sprites/feuilles/merisier_1.png",
+        "feuille": "sprites/feuilles/feuilles_merisier_pl_1.png",
         "variantes": [
-          "sprites/feuilles/merisier_1.png",
-          "sprites/feuilles/merisier_2.png",
-          "sprites/feuilles/merisier_3.png",
-          "sprites/feuilles/merisier_4.png",
-          "sprites/feuilles/merisier_5.png"
+          "sprites/feuilles/feuilles_merisier_pl_1.png",
+          "sprites/feuilles/feuilles_merisier_pl_2.png",
+          "sprites/feuilles/feuilles_merisier_pl_4.png",
+          "sprites/feuilles/feuilles_merisier_pl_5.png"
         ],
         "cadre": [
-          40,
+          18,
           18
         ],
         "animations": {
@@ -232,16 +237,15 @@
       "nom": "tas de feuilles",
       "plan": "jeu",
       "sprite": {
-        "feuille": "sprites/feuilles/savane_1.png",
+        "feuille": "sprites/feuilles/feuilles_savane_pl_1.png",
         "variantes": [
-          "sprites/feuilles/savane_1.png",
-          "sprites/feuilles/savane_2.png",
-          "sprites/feuilles/savane_3.png",
-          "sprites/feuilles/savane_4.png",
-          "sprites/feuilles/savane_5.png"
+          "sprites/feuilles/feuilles_savane_pl_1.png",
+          "sprites/feuilles/feuilles_savane_pl_2.png",
+          "sprites/feuilles/feuilles_savane_pl_4.png",
+          "sprites/feuilles/feuilles_savane_pl_5.png"
         ],
         "cadre": [
-          40,
+          18,
           18
         ],
         "animations": {
@@ -424,10 +428,10 @@
       "nom": "sable",
       "plan": "jeu",
       "sprite": {
-        "feuille": "sprites/sable_sol.png",
+        "feuille": "sprites/pl/sable_sol_pl_1.png",
         "cadre": [
-          20,
-          8
+          16,
+          10
         ],
         "animations": {
           "statique": {
@@ -435,7 +439,12 @@
             "frames": 1,
             "fps": 1
           }
-        }
+        },
+        "variantes": [
+          "sprites/pl/sable_sol_pl_1.png",
+          "sprites/pl/sable_sol_pl_2.png",
+          "sprites/pl/sable_sol_pl_3.png"
+        ]
       },
       "action": "ramasser",
       "libelle_action": "Ramasser du sable",
@@ -454,10 +463,10 @@
       "nom": "litière d'herbes",
       "plan": "jeu",
       "sprite": {
-        "feuille": "sprites/litiere_herbes.png",
+        "feuille": "sprites/pl/litiere_herbes_pl_1.png",
         "cadre": [
-          28,
-          8
+          16,
+          12
         ],
         "animations": {
           "statique": {
@@ -465,7 +474,12 @@
             "frames": 1,
             "fps": 1
           }
-        }
+        },
+        "variantes": [
+          "sprites/pl/litiere_herbes_pl_1.png",
+          "sprites/pl/litiere_herbes_pl_2.png",
+          "sprites/pl/litiere_herbes_pl_3.png"
+        ]
       },
       "action": "se_reposer",
       "libelle_action": "Se reposer",
@@ -481,10 +495,10 @@
       "nom": "lit de feuilles",
       "plan": "jeu",
       "sprite": {
-        "feuille": "sprites/lit_feuilles.png",
+        "feuille": "sprites/pl/lit_feuilles_pl_1.png",
         "cadre": [
-          30,
-          14
+          18,
+          20
         ],
         "animations": {
           "statique": {
@@ -492,7 +506,11 @@
             "frames": 1,
             "fps": 1
           }
-        }
+        },
+        "variantes": [
+          "sprites/pl/lit_feuilles_pl_1.png",
+          "sprites/pl/lit_feuilles_pl_2.png"
+        ]
       },
       "action": "dormir",
       "libelle_action": "Dormir",
@@ -560,10 +578,10 @@
       "nom": "souche à amadouviers",
       "plan": "jeu",
       "sprite": {
-        "feuille": "sprites/souche_amadouvier.png",
+        "feuille": "sprites/pl/souche_amadouvier_pl_1.png",
         "cadre": [
-          20,
-          20
+          16,
+          16
         ],
         "animations": {
           "statique": {
@@ -571,7 +589,12 @@
             "frames": 1,
             "fps": 1
           }
-        }
+        },
+        "variantes": [
+          "sprites/pl/souche_amadouvier_pl_1.png",
+          "sprites/pl/souche_amadouvier_pl_2.png",
+          "sprites/pl/souche_amadouvier_pl_3.png"
+        ]
       },
       "action": "cueillir",
       "libelle_action": "Détacher l'amadou",

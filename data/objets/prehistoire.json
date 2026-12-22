@@ -5,7 +5,7 @@
       "nom": "silex",
       "plan": "jeu",
       "sprite": {
-        "feuille": "sprites/silex_sol.png",
+        "feuille": "sprites/pl/silex_sol_pl_1.png",
         "cadre": [
           16,
           16
@@ -16,7 +16,13 @@
             "frames": 1,
             "fps": 1
           }
-        }
+        },
+        "variantes": [
+          "sprites/pl/silex_sol_pl_1.png",
+          "sprites/pl/silex_sol_pl_2.png",
+          "sprites/pl/silex_sol_pl_3.png",
+          "sprites/pl/silex_sol_pl_4.png"
+        ]
       },
       "action": "ramasser",
       "libelle_action": "Ramasser le silex",
@@ -34,7 +40,7 @@
       "nom": "bois mort",
       "plan": "jeu",
       "sprite": {
-        "feuille": "sprites/branches_sol.png",
+        "feuille": "sprites/pl/branches_sol_pl_1.png",
         "cadre": [
           16,
           16
@@ -45,7 +51,13 @@
             "frames": 1,
             "fps": 1
           }
-        }
+        },
+        "variantes": [
+          "sprites/pl/branches_sol_pl_1.png",
+          "sprites/pl/branches_sol_pl_2.png",
+          "sprites/pl/branches_sol_pl_3.png",
+          "sprites/pl/branches_sol_pl_4.png"
+        ]
       },
       "action": "ramasser",
       "libelle_action": "Ramasser le bois mort",
@@ -1241,7 +1253,7 @@
       "nom": "foyer de feu",
       "plan": "jeu",
       "sprite": {
-        "feuille": "sprites/feu/foyer_voyage.png",
+        "feuille": "sprites/feu/feu_camp_pl_1.png",
         "cadre": [
           32,
           32
@@ -1282,7 +1294,7 @@
         "energie": 1.1,
         "scintillement": 0.12
       },
-      "sprite_devant": "sprites/feu/foyer_voyage_devant.png",
+      "sprite_devant": "sprites/feu/feu_camp_pl_devant.png",
       "flammes": [
         {
           "type": "foyer",
@@ -1301,7 +1313,7 @@
       "plan": "jeu",
       "categorie": "feu_camp",
       "sprite": {
-        "feuille": "sprites/feu/foyer_tribu.png",
+        "feuille": "sprites/feu/feu_tribu_pl_1.png",
         "cadre": [
           48,
           32
@@ -1338,7 +1350,7 @@
         "scintillement": 0.12
       },
       "note": "Grand foyer cerclé de pierres : il ne s'éteint pas et fixe le camp de la tribu. Tant qu'il n'est pas allumé, les membres recrutés suivent celui que le joueur dirige ; ensuite ils vivent autour de ce feu et les besoins se comptent par jour (data/population.json « tribu »).",
-      "sprite_devant": "sprites/feu/foyer_tribu_devant.png",
+      "sprite_devant": "sprites/feu/feu_tribu_pl_devant.png",
       "flammes": [
         {
           "type": "brasier",
@@ -2253,10 +2265,10 @@
       "nom": "os blanchi",
       "plan": "decor",
       "sprite": {
-        "feuille": "props/os_blanchi.png",
+        "feuille": "sprites/pl/os_blanchi_pl_1.png",
         "cadre": [
           16,
-          8
+          14
         ],
         "animations": {
           "statique": {
@@ -2264,7 +2276,12 @@
             "frames": 1,
             "fps": 1
           }
-        }
+        },
+        "variantes": [
+          "sprites/pl/os_blanchi_pl_1.png",
+          "sprites/pl/os_blanchi_pl_2.png",
+          "sprites/pl/os_blanchi_pl_3.png"
+        ]
       }
     },
     {
@@ -2273,10 +2290,10 @@
       "plan": "jeu",
       "categorie": "carcasse",
       "sprite": {
-        "feuille": "sprites/carte/carcasse_aurochs.png",
+        "feuille": "sprites/pl/carcasse_aurochs_pl_1.png",
         "cadre": [
-          48,
-          22
+          40,
+          34
         ],
         "animations": {
           "statique": {
@@ -2284,7 +2301,11 @@
             "frames": 1,
             "fps": 1
           }
-        }
+        },
+        "variantes": [
+          "sprites/pl/carcasse_aurochs_pl_1.png",
+          "sprites/pl/carcasse_aurochs_pl_2.png"
+        ]
       },
       "action": "ramasser",
       "libelle_action": "Récupérer les os",
@@ -2304,10 +2325,10 @@
       "plan": "jeu",
       "categorie": "carcasse",
       "sprite": {
-        "feuille": "sprites/carte/carcasse_cerf.png",
+        "feuille": "sprites/pl/carcasse_cerf_pl_1.png",
         "cadre": [
-          44,
-          24
+          40,
+          36
         ],
         "animations": {
           "statique": {
@@ -2315,7 +2336,11 @@
             "frames": 1,
             "fps": 1
           }
-        }
+        },
+        "variantes": [
+          "sprites/pl/carcasse_cerf_pl_1.png",
+          "sprites/pl/carcasse_cerf_pl_2.png"
+        ]
       },
       "action": "ramasser",
       "libelle_action": "Récupérer les os",
@@ -2336,10 +2361,10 @@
       "plan": "jeu",
       "categorie": "carcasse",
       "sprite": {
-        "feuille": "sprites/carte/carcasse_cheval.png",
+        "feuille": "sprites/pl/carcasse_cheval_pl_1.png",
         "cadre": [
-          46,
-          20
+          40,
+          32
         ],
         "animations": {
           "statique": {
@@ -2347,7 +2372,11 @@
             "frames": 1,
             "fps": 1
           }
-        }
+        },
+        "variantes": [
+          "sprites/pl/carcasse_cheval_pl_1.png",
+          "sprites/pl/carcasse_cheval_pl_2.png"
+        ]
       },
       "action": "ramasser",
       "libelle_action": "Récupérer les os",
@@ -3298,10 +3327,10 @@
       "nom": "ocre",
       "plan": "jeu",
       "sprite": {
-        "feuille": "sprites/ocre_sol.png",
+        "feuille": "sprites/pl/ocre_sol_pl_1.png",
         "cadre": [
           16,
-          8
+          12
         ],
         "animations": {
           "idle": {
@@ -3309,7 +3338,12 @@
             "frames": 1,
             "fps": 1
           }
-        }
+        },
+        "variantes": [
+          "sprites/pl/ocre_sol_pl_1.png",
+          "sprites/pl/ocre_sol_pl_2.png",
+          "sprites/pl/ocre_sol_pl_3.png"
+        ]
       },
       "action": "ramasser",
       "libelle_action": "Ramasser l'ocre",
@@ -3684,10 +3718,10 @@
       "nom": "rocher à moules",
       "plan": "jeu",
       "sprite": {
-        "feuille": "sprites/moules.png",
+        "feuille": "sprites/pl/moules_pl_1.png",
         "cadre": [
-          24,
-          12
+          16,
+          14
         ],
         "animations": {
           "idle": {
@@ -3695,7 +3729,12 @@
             "frames": 1,
             "fps": 1
           }
-        }
+        },
+        "variantes": [
+          "sprites/pl/moules_pl_1.png",
+          "sprites/pl/moules_pl_2.png",
+          "sprites/pl/moules_pl_3.png"
+        ]
       },
       "action": "ramasser",
       "libelle_action": "Détacher des moules",

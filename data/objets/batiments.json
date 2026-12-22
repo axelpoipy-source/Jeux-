@@ -257,7 +257,7 @@
       "plan": "jeu",
       "categorie": "feu_camp",
       "sprite": {
-        "feuille": "sprites/feu/foyer_hutte.png",
+        "feuille": "sprites/feu/foyer_hutte_pl_1.png",
         "cadre": [
           16,
           16
@@ -283,7 +283,7 @@
         "energie": 0.8,
         "scintillement": 0.1
       },
-      "sprite_devant": "sprites/feu/foyer_hutte_devant.png",
+      "sprite_devant": "sprites/feu/foyer_hutte_pl_devant.png",
       "flammes": [
         {
           "type": "veilleuse",
@@ -333,10 +333,10 @@
       "nom": "argile",
       "plan": "jeu",
       "sprite": {
-        "feuille": "sprites/argile_sol.png",
+        "feuille": "sprites/pl/argile_sol_pl_1.png",
         "cadre": [
           16,
-          8
+          12
         ],
         "animations": {
           "statique": {
@@ -344,7 +344,12 @@
             "frames": 1,
             "fps": 1
           }
-        }
+        },
+        "variantes": [
+          "sprites/pl/argile_sol_pl_1.png",
+          "sprites/pl/argile_sol_pl_2.png",
+          "sprites/pl/argile_sol_pl_3.png"
+        ]
       },
       "action": "ramasser",
       "libelle_action": "Ramasser l'argile",
