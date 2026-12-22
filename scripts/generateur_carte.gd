@@ -12,6 +12,8 @@ var n_morceau := 24
 var terrains: Array = []           # définitions, dans l'ordre d'empilement
 var index_terrain: Dictionary = {} # id -> rang
 var _bruits: Dictionary = {}
+var _climats: Array = []           # biomes choisis par le climat, dans l'ordre d'essai
+var _ceinture: Dictionary = {}     # generation.json « ceinture_froide »
 var depart := Vector2.ZERO         # point de départ de la partie (aucun prédateur tout près)
 const CODES_EAU := {"": 0, "douce": 1, "mer": 2, "riviere": 3, "fleuve": 4}
 
@@ -24,6 +26,11 @@ func _init(g: int) -> void:
 	if not Donnees.grottes.is_empty():
 		_j_sous_terre = (int(Donnees.grottes.get("rang_morceau", 1300)) - 4) * n_morceau
 	terrains = conf.get("terrains", [])
+	# un monde commencé avant une règle de climat garde le sien (generation.json « depuis_version »)
+	_climats = conf["biomes"].filter(func(b): return int(b.get("depuis_version", 1)) <= Etat.version_monde)
+	_ceinture = conf.get("ceinture_froide", {})
+	if int(_ceinture.get("depuis_version", 1)) > Etat.version_monde:
+		_ceinture = {}
 	for k in terrains.size():
 		index_terrain[terrains[k]["id"]] = k
 	var b: Dictionary = conf.get("bruits", {})
@@ -228,15 +235,100 @@ func temperature(i: int, j: int) -> float:
 
 
 func _temperature(x: float, y: float, a: float, m: float) -> float:
+	var t := _temperature_brute(x, y, a, m)
+	# au pied des montagnes, il ne fait jamais chaud : le désert laisse la place à la savane, puis à la
+	# prairie ou à la forêt, avant les premiers sapins
+	if not _ceinture.is_empty() and t > float(_ceinture["paliers"][0][1]) + m:
+		t = minf(t, _plafond(_loin_du_froid(x / case_u, y / case_u)) + m)
+	return t
+
+
+func _temperature_brute(x: float, y: float, a: float, m: float) -> float:
 	return _b("temperature", x, y) * 1.8 + m - maxf(0.0, a) * 0.6   # il fait plus froid en altitude
 
 
+## Le sommet (i, j) est-il dans un pays chaud, sans compter la fraîcheur des montagnes ? Sa montagne
+## porte alors des pins et des cèdres plutôt que des sapins (generation.json « montagne_chaude »).
+func pays_chaud(i: int, j: int) -> bool:
+	return not _ceinture.is_empty() and _temperature_brute(i * case_u, j * case_u, altitude(i, j), 0.0) \
+		> float(conf.get("montagne_chaude", {}).get("temperature_min", 9.0))
+
+
+## Température la plus haute permise à d cases d'une montagne (generation.json « ceinture_froide »,
+## « paliers » : [distance en cases, température]).
+func _plafond(d: float) -> float:
+	var p: Array = _ceinture["paliers"]
+	for k in range(1, p.size()):
+		if d < float(p[k][0]):
+			return remap(d, float(p[k - 1][0]), float(p[k][0]), float(p[k - 1][1]), float(p[k][1]))
+	return INF
+
+
+var _hauts: Dictionary = {}          # nœud de la grille lâche -> en montagne ?
+var _anneaux: Array[Vector2i] = []
+var _loins: Dictionary = {}          # nœud de la grille lâche -> distance à la montagne (en cases)
+
+
+## Distance (en cases) à la montagne la plus proche, lue sur une grille lâche de pas_cases et
+## interpolée ; plafonnée au dernier palier.
+func _loin_du_froid(i: float, j: float) -> float:
+	var pas := float(_ceinture["pas_cases"])
+	var u := i / pas
+	var v := j / pas
+	var a := floori(u)
+	var b := floori(v)
+	return lerpf(lerpf(_loin_noeud(a, b), _loin_noeud(a + 1, b), u - a),
+		lerpf(_loin_noeud(a, b + 1), _loin_noeud(a + 1, b + 1), u - a), v - b)
+
+
+func _loin_noeud(a: int, b: int) -> float:
+	var cle := Vector2i(a, b)
+	if _loins.has(cle):
+		return _loins[cle]
+	var pas := float(_ceinture["pas_cases"])
+	var portee := float(_ceinture["paliers"][-1][0])
+	if _anneaux.is_empty():
+		# les nœuds à portée, du plus proche au plus lointain : le premier en montagne donne la distance
+		var r := ceili(portee / pas)
+		for dy in range(-r, r + 1):
+			for dx in range(-r, r + 1):
+				if dx * dx + dy * dy < r * r:
+					_anneaux.append(Vector2i(dx, dy))
+		_anneaux.sort_custom(func(p, q): return p.length_squared() < q.length_squared())
+	var d := portee
+	for o in _anneaux:
+		var c := cle + o
+		if _hauts[c] if _hauts.has(c) else _haut(c):
+			d = o.length() * pas
+			break
+	_loins[cle] = d
+	return d
+
+
+func _haut(c: Vector2i) -> bool:
+	if not _hauts.has(c):
+		var pas := int(_ceinture["pas_cases"])
+		# un peu sous le seuil : un petit sommet peut tomber entre deux nœuds
+		_hauts[c] = altitude(c.x * pas, c.y * pas) > float(conf["altitudes"]["montagne"]) - float(_ceinture.get("marge", 0.0))
+	return _hauts[c]
+
+
+## Humidité d'un sommet, celle qui choisit le biome (même calcul que sommet_brut).
+func humidite(i: int, j: int) -> float:
+	var x := i * case_u
+	var y := j * case_u
+	return _b("humidite", x, y) * 1.8 + _b("melange", x, y) * float(conf["bruits"]["melange"].get("amplitude", 0.1))
+
+
 func biome_climat(t: float, h: float) -> Dictionary:
-	for b in conf["biomes"]:
+	if not _ceinture.is_empty():       # un cœur de désert très chaud reste un désert
+		t = clampf(t, -1.0, 1.0)
+		h = clampf(h, -1.0, 1.0)
+	for b in _climats:
 		if t >= float(b["temperature"][0]) and t <= float(b["temperature"][1]) \
 				and h >= float(b["humidite"][0]) and h <= float(b["humidite"][1]):
 			return b
-	return conf["biomes"][-1]
+	return _climats[-1]
 
 
 func biome_def(id: String) -> Dictionary:
@@ -350,9 +442,9 @@ var _permis_cache := {}
 ## grès, basalte) tiré de la graine parmi ceux de son biome ; une roche d'une famille n'est posée
 ## que sur son socle (pas de granite au milieu de la craie), et le silex au sol ne se trouve que là
 ## où le socle en contient (craie, calcaire) ou parmi les galets des plages.
-func objets_permis(r: Dictionary, biome: String, socle := "") -> Array:
+func objets_permis(r: Dictionary, biome: String, socle := "", chaud := false) -> Array:
 	var berge: bool = r.get("type", "sol") == "berge"
-	var cle := "%d|%s|%s" % [int(r.get("_rang", -1)), biome, socle]
+	var cle := "%d|%s|%s|%s" % [int(r.get("_rang", -1)), biome, socle, chaud]
 	if _permis_cache.has(cle):
 		return _permis_cache[cle]
 	var vb: Dictionary = conf.get("vegetation_biomes", {})
@@ -361,6 +453,8 @@ func objets_permis(r: Dictionary, biome: String, socle := "") -> Array:
 		permis.append("riviere")
 	var en_plus: Array = conf.get("vegetation_en_plus", {}).get(biome, [])
 	var exclus: Array = conf.get("vegetation_exclus", {}).get(biome, [])
+	if chaud:
+		exclus = exclus + conf["montagne_chaude"]["exclus"]
 	var geo: Dictionary = conf.get("geologie_carte", {})
 	var familles: Dictionary = geo.get("roches", {})
 	var silex: Dictionary = geo.get("silex", {})
@@ -457,6 +551,7 @@ func _peupler(cx: int, cy: int, i0: int, j0: int, cote: int, ter: PackedByteArra
 			# biome de la zone : celui de son sommet central
 			var kc := (1 + zj + z / 2) * cote + (1 + zi + z / 2)
 			var biome_zone: String = biomes[kc]
+			var chaud_zone := biome_zone in ["montagne", "collines"] and pays_chaud(i0 + 1 + zi + z / 2, j0 + 1 + zj + z / 2)
 			var socle_zone := socle_a(i0 + 1 + zi + z / 2, j0 + 1 + zj + z / 2, biome_zone)
 			for r in regles():
 				if not (biome_zone in r.get("biomes", [])):
@@ -466,7 +561,7 @@ func _peupler(cx: int, cy: int, i0: int, j0: int, cote: int, ter: PackedByteArra
 					continue
 				if rng.randf() > float(r.get("chance", 1.0)) * mult:
 					continue
-				var permis := objets_permis(r, biome_zone, socle_zone)
+				var permis := objets_permis(r, biome_zone, socle_zone, chaud_zone)
 				if permis.is_empty():
 					continue
 				if r.get("predateurs", false) and not predateur_permis:

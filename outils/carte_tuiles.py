@@ -58,22 +58,46 @@ def _lisse(t):
     return t * t * (3 - 2 * t)
 
 
-def masque(m: int, rng) -> np.ndarray:
+# Bords effrangés (retour du critique du 22/12 : « bords droits », « carrés ») : force du bruit qui
+# déchire le bord. Les nappes et les sols mous se mêlent par touffes et langues irrégulières ; la
+# berge, la roche et la neige gardent un bord franc (tranche, écume).
+BORD_FRANC = 0.32
+BORD_MOU = {"marais": 0.75, "steppe": 0.75, "herbe": 0.6, "foret": 0.75, "toundra": 0.75}
+BORD_NAPPE = 1.0
+NAPPES_FRANCHES = ("sable_mouille", "galets", "vase_rive", "herbier", "eboulis", "lichen")   # au bord de l'eau, sur la roche
+
+
+def _bruit_commun() -> np.ndarray:
+    """Bruit périodique d'une tuile à l'autre, le même pour toutes : il déplace aussi le point où le
+    bord passe d'une tuile à sa voisine, sans jamais rompre le raccord."""
+    y, x = (np.mgrid[0:T, 0:T].astype(float) + 0.5) / T * 2 * math.pi
+    return (np.sin(x + 1.1) * np.sin(y + 0.4) + 0.7 * np.sin(2 * x + 3 * y + 2.0) + 0.7 * np.sin(3 * x - 2 * y + 0.7)
+            + 0.6 * np.sin(6 * x + y + 1.0) + 0.6 * np.sin(x - 7 * y + 2.6)) / 2.2
+
+
+def masque(m: int, rng, force: float = BORD_FRANC) -> np.ndarray:
     """Vrai là où le terrain couvre la tuile, pour le masque de coins m."""
+    if m == 15:
+        return np.ones((T, T), bool)
     hg, hd, bg, bd = (1.0 if m & b else 0.0 for b in (1, 2, 4, 8))
     y, x = np.mgrid[0:T, 0:T].astype(float)
     u = _lisse((x + 0.5) / T)
     v = _lisse((y + 0.5) / T)
     champ = hg * (1 - u) * (1 - v) + hd * u * (1 - v) + bg * (1 - u) * v + bd * u * v
     enveloppe = np.sin(math.pi * (x + 0.5) / T) * np.sin(math.pi * (y + 0.5) / T)
-    champ += 0.32 * _bruit(rng, 2.2, 3) * enveloppe
-    return champ > 0.5
+    if force <= BORD_FRANC:
+        return champ + force * _bruit(rng, 2.2, 3) * enveloppe > 0.5
+    # le bruit s'éteint au plein et au vide : aucun trou loin du bord, aucun pixel perdu aux coins
+    libre = np.clip(4 * champ * (1 - champ), 0, 1)
+    env = np.minimum(1.0, 1.6 * np.sqrt(enveloppe))
+    dessin = (_bruit(rng, 1.6, 3) + 0.7 * _bruit(rng, 4.5, 4)) * env + 0.28 * _bruit_commun()
+    return champ + force * dessin * libre > 0.5
 
 
-def masque_etendu(m: int, rng) -> np.ndarray:
+def masque_etendu(m: int, rng, force: float = BORD_FRANC) -> np.ndarray:
     """Masque avec 4 lignes de plus en bas et 1 pixel de marge : la ligne sous la tuile prolonge
     le bord bas (sert à savoir où commence la tranche et où tombe l'écume)."""
-    base = masque(m, rng)
+    base = masque(m, rng, force)
     e = np.zeros((T + 6, T + 2), dtype=bool)
     e[1:T + 1, 1:T + 1] = base
     for k in range(5):
@@ -276,8 +300,9 @@ def tuile(terrain: str, m: int, var: int, k: int = PERIODE, tex=None) -> np.ndar
         tex = _TEX[terrain]
         vx, vy = var % k, var // k
         tex = tex[vy * T:(vy + 1) * T, vx * T:(vx + 1) * T]
-    rng_m = np.random.default_rng(_graine(m, var % 4, "bord"))
-    e = masque_etendu(m, rng_m)
+    force = BORD_MOU.get(terrain, BORD_FRANC) if terrain in TERRAINS else BORD_FRANC if terrain in NAPPES_FRANCHES else BORD_NAPPE
+    rng_m = np.random.default_rng(_graine(m, var % 4 if force == BORD_FRANC else var, "bord"))
+    e = masque_etendu(m, rng_m, force)
     dedans = e[1:T + 1, 1:T + 1]
     img = np.zeros((T, T, 4), np.uint8)
     img[dedans] = tex[dedans]

@@ -281,8 +281,8 @@
     "note": "Demande d'Axel (18/12, le jeu rame sur téléphone) : les arbres, buissons et plantes de ces catégories ne s'animent plus sur la carte (première image de leur animation). Le feu, l'eau, les bêtes et les humains restent animés.",
     "categories": ["arbre", "fruitier", "baies", "buisson", "herbe", "fleur", "plante_desert", "plante_eau", "champignon", "grain", "legume"]
   },
-  "nappes_note": "Frontière du froid (22/12) : une nappe « climat » a un seuil qui glisse entre deux températures (temperature [a, b], seuil [a, b]) ; les « franges » sèment ainsi l'herbe sèche puis la toundra dans la verdure, et l'inverse, pour que la forêt ne touche plus le sol gelé d'un coup. « comme » : nappe faite des tuiles d'un terrain. Demande d'Axel (18/12) : aucune tuile de sol qui se répète des centaines de fois. Une nappe est une grande tache d'un autre sol dans un terrain (« sur ») : herbe grasse, prairie fleurie, terre nue, litière, mousse, aiguilles, herbe sèche, terre craquelée, galets, vase, lichen, éboulis, neige tassée, herbiers… Elle couvre les sommets du terrain où son bruit lent (frequence, en 1/unité) passe le seuil, avec les mêmes bords organiques que les terrains. Planches : outils/carte_tuiles.py (16 colonnes de masques x k*k lignes de variantes, k quelconque).",
-  "nappes_wang": {"note": "Planches de nappes en tuiles de Wang PixelLab (outils/pixellab/nappes_pixellab.py) : la rangée est le code de Wang des quatre coins, tiré de la graine (carte.gd), au lieu de la case de la texture périodique.", "part": 0.5, "tuiles": ["tiles/carte/nappes/aiguilles.png", "tiles/carte/nappes/eboulis.png", "tiles/carte/nappes/herbe_grasse.png", "tiles/carte/nappes/litiere.png", "tiles/carte/nappes/roseliere.png", "tiles/carte/nappes/vase.png"]},
+  "nappes_note": "Frontière du froid (22/12) : une nappe « climat » a un seuil qui glisse entre deux températures (temperature [a, b], seuil [a, b]) ; les « franges » sèment ainsi l'herbe sèche puis la toundra dans la verdure, et l'inverse, pour que la forêt ne touche plus le sol gelé d'un coup. Frontière du désert (22/12) : même principe entre le sable, la steppe et la prairie, sur la température ou sur l'humidité (« humidite » au lieu de « temperature »). « loin_de_l_eau » : la nappe s'arrête avant la rive. « comme » : nappe faite des tuiles d'un terrain. Demande d'Axel (18/12) : aucune tuile de sol qui se répète des centaines de fois. Une nappe est une grande tache d'un autre sol dans un terrain (« sur ») : herbe grasse, prairie fleurie, terre nue, litière, mousse, aiguilles, herbe sèche, terre craquelée, galets, vase, lichen, éboulis, neige tassée, herbiers… Elle couvre les sommets du terrain où son bruit lent (frequence, en 1/unité) passe le seuil, avec les mêmes bords organiques que les terrains. Planches : outils/carte_tuiles.py (16 colonnes de masques x k*k lignes de variantes, k quelconque).",
+  "nappes_wang": {"note": "Planches de nappes en tuiles de Wang PixelLab (outils/pixellab/nappes_pixellab.py) : la rangée est le code de Wang des quatre coins, tiré de la graine (carte.gd), au lieu de la case de la texture périodique.", "part": 0.5, "tuiles": []},
   "nappes": [
     {"id": "argile_grotte", "sur": "sol_grotte", "tuiles": "tiles/carte/grotte/nappes/argile.png", "frequence": 0.0042, "seuil": 0.34},
     {"id": "calcite_grotte", "sur": "sol_grotte", "tuiles": "tiles/carte/grotte/nappes/calcite.png", "frequence": 0.0048, "seuil": 0.44},
@@ -308,6 +308,7 @@
       "frequence": 0.0077,
       "seuil": 0.45
     },
+    {"id": "clairiere_foret", "sur": "foret", "tuiles": "tiles/carte/nappes/clairiere.png", "frequence": 0.009, "seuil": 0.1},
     {
       "id": "litiere_foret",
       "sur": "foret",
@@ -329,6 +330,7 @@
       "frequence": 0.0027,
       "seuil": 0.4
     },
+    {"id": "terre_claire_steppe", "sur": "steppe", "tuiles": "tiles/carte/nappes/terre_claire.png", "frequence": 0.009, "seuil": 0.12},
     {
       "id": "herbe_seche_steppe",
       "sur": "steppe",
@@ -367,10 +369,11 @@
     {
       "id": "vase_rive",
       "sur": "rive",
-      "tuiles": "tiles/carte/nappes/vase.png",
+      "tuiles": "tiles/carte/nappes/vase_rive.png",
       "frequence": 0.0054,
       "seuil": 0.4
     },
+    {"id": "tourbe_marais", "sur": "marais", "tuiles": "tiles/carte/nappes/tourbe.png", "frequence": 0.008, "seuil": 0.12},
     {
       "id": "vase_marais",
       "sur": "marais",
@@ -399,6 +402,7 @@
       "frequence": 0.0054,
       "climat": {"temperature": [-0.7, -0.55], "seuil": [0.4, 1.0]}
     },
+    {"id": "dalles_roche", "sur": "roche", "tuiles": "tiles/carte/nappes/dalles.png", "frequence": 0.009, "seuil": 0.1},
     {
       "id": "eboulis_roche",
       "sur": "roche",
@@ -428,13 +432,20 @@
       "seuil": 0.35
     },
     {"id": "frange_seche_herbe", "sur": "herbe", "tuiles": "tiles/carte/nappes/herbe_seche.png", "frequence": 0.011, "climat": {"temperature": [-0.45, -0.2], "seuil": [-0.35, 0.75]}},
-    {"id": "frange_froide_herbe", "sur": "herbe", "comme": "toundra", "tuiles": "tiles/carte/toundra.png", "frequence": 0.016, "climat": {"temperature": [-0.45, -0.31], "seuil": [-0.12, 0.75]}},
+    {"id": "frange_froide_herbe", "sur": "herbe", "comme": "toundra", "tuiles": "tiles/carte/nappes/frange_toundra.png", "frequence": 0.016, "climat": {"temperature": [-0.45, -0.31], "seuil": [-0.12, 0.75]}},
     {"id": "frange_seche_foret", "sur": "foret", "tuiles": "tiles/carte/nappes/herbe_seche.png", "frequence": 0.011, "climat": {"temperature": [-0.45, -0.2], "seuil": [-0.35, 0.75]}},
-    {"id": "frange_froide_foret", "sur": "foret", "comme": "toundra", "tuiles": "tiles/carte/toundra.png", "frequence": 0.016, "climat": {"temperature": [-0.45, -0.31], "seuil": [-0.12, 0.75]}},
+    {"id": "frange_froide_foret", "sur": "foret", "comme": "toundra", "tuiles": "tiles/carte/nappes/frange_toundra.png", "frequence": 0.016, "climat": {"temperature": [-0.45, -0.31], "seuil": [-0.12, 0.75]}},
     {"id": "frange_seche_marais", "sur": "marais", "tuiles": "tiles/carte/nappes/herbe_seche.png", "frequence": 0.011, "climat": {"temperature": [-0.45, -0.2], "seuil": [-0.35, 0.75]}},
-    {"id": "frange_froide_marais", "sur": "marais", "comme": "toundra", "tuiles": "tiles/carte/toundra.png", "frequence": 0.016, "climat": {"temperature": [-0.45, -0.31], "seuil": [-0.12, 0.75]}},
+    {"id": "frange_froide_marais", "sur": "marais", "comme": "toundra", "tuiles": "tiles/carte/nappes/frange_toundra.png", "frequence": 0.016, "climat": {"temperature": [-0.45, -0.31], "seuil": [-0.12, 0.75]}},
     {"id": "frange_seche_toundra", "sur": "toundra", "tuiles": "tiles/carte/nappes/herbe_seche.png", "frequence": 0.011, "climat": {"temperature": [-0.68, -0.45], "seuil": [0.75, -0.25]}},
-    {"id": "frange_verte_toundra", "sur": "toundra", "comme": "herbe", "tuiles": "tiles/carte/herbe.png", "frequence": 0.016, "climat": {"temperature": [-0.6, -0.45], "seuil": [0.75, 0.05]}}
+    {"id": "frange_verte_toundra", "sur": "toundra", "comme": "herbe", "tuiles": "tiles/carte/nappes/frange_herbe.png", "frequence": 0.016, "climat": {"temperature": [-0.6, -0.45], "seuil": [0.75, 0.05]}},
+    {"id": "frange_sable_steppe", "sur": "steppe", "comme": "sable", "tuiles": "tiles/carte/nappes/frange_sable.png", "frequence": 0.014, "climat": {"temperature": [0.2, 0.31], "seuil": [0.75, -0.12]}},
+    {"id": "frange_sable_steppe_humide", "sur": "steppe", "comme": "sable", "tuiles": "tiles/carte/nappes/frange_sable.png", "frequence": 0.014, "climat": {"humidite": [-0.15, -0.02], "seuil": [-0.12, 0.75]}},
+    {"id": "frange_seche_sable", "sur": "sable", "loin_de_l_eau": true, "tuiles": "tiles/carte/nappes/herbe_seche.png", "frequence": 0.012, "climat": {"temperature": [0.3, 0.42], "seuil": [-0.1, 0.75]}},
+    {"id": "frange_seche_sable_humide", "sur": "sable", "loin_de_l_eau": true, "tuiles": "tiles/carte/nappes/herbe_seche.png", "frequence": 0.012, "climat": {"humidite": [-0.3, -0.15], "seuil": [0.75, -0.1]}},
+    {"id": "frange_seche_prairie", "sur": "herbe", "tuiles": "tiles/carte/nappes/herbe_seche.png", "frequence": 0.012, "climat": {"temperature": [0.04, 0.18], "seuil": [0.75, -0.3]}},
+    {"id": "frange_steppe_prairie", "sur": "herbe", "comme": "steppe", "tuiles": "tiles/carte/nappes/frange_steppe.png", "frequence": 0.015, "climat": {"temperature": [0.09, 0.18], "seuil": [0.75, -0.1]}},
+    {"id": "frange_verte_steppe", "sur": "steppe", "comme": "herbe", "tuiles": "tiles/carte/nappes/frange_herbe.png", "frequence": 0.015, "climat": {"temperature": [0.18, 0.25], "seuil": [-0.08, 0.75]}}
   ],
   "details_note": "Petits détails posés sur une part (densite) des cases entièrement couvertes par un terrain : touffes, fleurs, cailloux, feuilles, coquillages, flaques, congères… choisis par un hachage de la position et de la graine. Chaque planche est une ligne (ou une grille) de cases de 32 px fins : on peut en ajouter autant qu'on veut, dessinées à la main ou ailleurs (Retro Diffusion…), sans toucher au code. Une case pleine et opaque remplace simplement le sol à cet endroit. Planches par défaut : outils/carte_details.py ; planches dessinées par PixelLab (pl_<terrain>.png) : outils/pixellab/details_pixellab.py.",
   "details": {
@@ -516,63 +527,45 @@
     {
       "id": "sable",
       "tuiles": "tiles/carte/sable.png",
-      "vitesse": 0.9,
-      "variantes": "wang",
-      "part_wang": 0.5
+      "vitesse": 0.9
     },
     {
       "id": "rive",
       "tuiles": "tiles/carte/rive.png",
-      "vitesse": 0.85,
-      "variantes": "wang",
-      "part_wang": 0.5
+      "vitesse": 0.85
     },
     {
       "id": "marais",
       "tuiles": "tiles/carte/marais.png",
-      "vitesse": 0.7,
-      "variantes": "wang",
-      "part_wang": 0.5
+      "vitesse": 0.7
     },
     {
       "id": "steppe",
-      "tuiles": "tiles/carte/steppe.png",
-      "variantes": "wang",
-      "part_wang": 0.5
+      "tuiles": "tiles/carte/steppe.png"
     },
     {
       "id": "herbe",
-      "tuiles": "tiles/carte/herbe.png",
-      "variantes": "wang",
-      "part_wang": 0.5
+      "tuiles": "tiles/carte/herbe.png"
     },
     {
       "id": "foret",
       "tuiles": "tiles/carte/foret.png",
-      "vitesse": 0.95,
-      "variantes": "wang",
-      "part_wang": 0.5
+      "vitesse": 0.95
     },
     {
       "id": "toundra",
       "tuiles": "tiles/carte/toundra.png",
-      "vitesse": 0.9,
-      "variantes": "wang",
-      "part_wang": 0.5
+      "vitesse": 0.9
     },
     {
       "id": "roche",
       "tuiles": "tiles/carte/roche.png",
-      "vitesse": 0.8,
-      "variantes": "wang",
-      "part_wang": 0.5
+      "vitesse": 0.8
     },
     {
       "id": "neige",
       "tuiles": "tiles/carte/neige.png",
-      "vitesse": 0.6,
-      "variantes": "wang",
-      "part_wang": 0.5
+      "vitesse": 0.6
     },
     {
       "id": "sol_grotte",
@@ -659,6 +652,13 @@
       {"objet": "feuilles_mortes", "nombre": 4, "distance_px": [40, 150]}
     ]
   },
+  "ceinture_froide": {
+    "note": "Retour du critique (22/12) : des sapins et de la neige touchaient le désert à cactus, une montagne pouvant sortir en plein sable. Autour de chaque montagne la température est plafonnée selon la distance (paliers : [cases, température], entre eux on interpole) : prairie ou forêt au pied, puis savane, puis désert. Montagnes repérées sur une grille lâche de pas_cases, à marge près sous leur altitude (un petit sommet peut tomber entre deux points). Vaut pour les mondes nés depuis depuis_version (Etat.VERSION_MONDE) ; les parties plus anciennes gardent le leur. « depuis_version » marche aussi sur un biome.",
+    "depuis_version": 2,
+    "pas_cases": 4,
+    "marge": 0.03,
+    "paliers": [[0, 0.06], [16, 0.18], [32, 0.3], [46, 1.0]]
+  },
   "biomes": [
     {
       "id": "toundra",
@@ -697,6 +697,21 @@
       "humidite": [
         -0.15,
         0.2
+      ]
+    },
+    {
+      "id": "savane",
+      "note": "Lisière du désert (22/12) : entre le sable et la prairie, toujours une bande de savane sèche.",
+      "depuis_version": 2,
+      "terrain": "steppe",
+      "rive": "sable",
+      "temperature": [
+        0.18,
+        0.3
+      ],
+      "humidite": [
+        -1.0,
+        -0.15
       ]
     },
     {
@@ -757,6 +772,11 @@
   "vegetation_biomes_note": "Biomes de la bibliothèque (champ « biomes » des objets) acceptés pour chaque biome de la carte : un élément qui déclare ses biomes ne pousse que là (generateur_carte.objets_permis). Biome absent : lui seul. vegetation_en_plus / vegetation_exclus : espèces ajoutées ou retirées pour un biome de la carte (montagne : conifères et plantes alpines ; collines : ni plantes alpines ni méditerranéennes). Les règles « berge » acceptent aussi les plantes de rivière.",
   "vegetation_biomes": {"montagne": ["montagne", "toundra"]},
   "vegetation_en_plus": {"montagne": ["pin", "sapin", "meleze", "cedre", "if", "bouleau", "edelweiss", "herbe_alpine", "saxifrage", "bruyere", "myrtillier", "framboisier", "genevrier", "airelle", "sorbier", "girolle", "branches_tombees", "tronc_couche", "arbre_mort", "aiguille", "basalte", "granit", "calcaire", "lichen_rocher", "dalle_givree", "galets", "roche_plate", "flanc_gres", "flanc_gris", "flanc_sombre", "seigle_sauvage"]},
+  "montagne_chaude": {
+    "note": "Montagne d'un pays chaud (sa température, sans la ceinture froide, dépasse temperature_min) : ni sapins, ni bouleaux, ni givre, mais pins, cèdres et genévriers, comme au-dessus de la Méditerranée ou de l'Atlas.",
+    "temperature_min": 0.1,
+    "exclus": ["sapin", "meleze", "if", "bouleau", "sorbier", "edelweiss", "saxifrage", "bruyere", "airelle", "myrtillier", "dalle_givree", "meleze_dahurie", "epicea_nain", "bouleau_nain", "saule_arctique", "mousse_toundra", "oxyrie", "pavot_arctique", "camarine", "plaquebiere", "linaigrette", "canneberge"]
+  },
   "vegetation_exclus": {"collines": ["edelweiss", "saxifrage", "herbe_alpine", "dalle_givree", "olivier", "pistachier", "lavande"], "plaine": ["papyrus"]},
   "geologie_carte_note": "Socle rocheux par province de province_cases cases, tiré de la graine selon les poids du biome (par_biome) ; la province du départ prend le socle « depart ». Une roche listée dans une famille de « roches » n'est posée que sur ce socle ; les roches non listées (galets, rochers moussus, blocs erratiques…) vont partout où leur biome le permet. Silex au sol : seulement sur les socles « socles » (rognons de la craie et du calcaire) ou dans les règles de « types_regle » (galets des plages). Voir generateur_carte.socle_a / objets_permis.",
   "geologie_carte": {

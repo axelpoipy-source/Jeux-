@@ -19,7 +19,11 @@ signal aube                        # nouveau jour de la tribu fixée, juste avan
 var FICHIER_SAUVEGARDE := "user://sauvegarde.json"
 const VERSION_SAUVEGARDE := 2
 
+## Règles de génération de la carte : à augmenter quand une règle déplace les biomes. Une partie
+## sauvegardée garde la sienne (generation.json « depuis_version »), son monde ne bouge pas sous elle.
+const VERSION_MONDE := 2
 var graine: int = 0
+var version_monde := VERSION_MONDE  # règles de génération avec lesquelles ce monde est né
 var temps_jeu: float = 0.0
 var inventaire: Dictionary = {}    # le sac du meneur (limité en poids, data/inventaire.json « portage »)
 var reserve: Dictionary = {}       # ce qui est rangé au camp, commun à toutes les zones de stockage
@@ -67,6 +71,7 @@ signal pour_hote(nom: String, args: Array, muet: bool)        # invité : une ac
 ## personne : le personnage composé par le joueur (scripts/apparence.gd), vide pour celui d'origine.
 func nouvelle_partie(g: int, personne: Dictionary = {}) -> void:
 	graine = g
+	version_monde = VERSION_MONDE
 	temps_jeu = 0.0
 	inventaire.clear()
 	reserve.clear()
@@ -1593,7 +1598,7 @@ func _reprendre_ages(d: Dictionary) -> void:
 
 
 func vers_dict() -> Dictionary:
-	return {"graine": graine, "temps_jeu": temps_jeu, "inventaire": inventaire.duplicate(),
+	return {"graine": graine, "version_monde": version_monde, "temps_jeu": temps_jeu, "inventaire": inventaire.duplicate(),
 		"reserve": reserve.duplicate(),
 		"membres": membres.duplicate(true), "prochain_id": prochain_id, "attente_naissance": _attente_naissance,
 		"gestion_tribu": gestion_tribu, "etat_tribu": etat_tribu, "jour": jour,
@@ -1603,6 +1608,7 @@ func vers_dict() -> Dictionary:
 
 func depuis_dict(d: Dictionary) -> void:
 	graine = int(d["graine"])
+	version_monde = int(d.get("version_monde", 1))
 	temps_jeu = float(d["temps_jeu"])
 	inventaire.clear()
 	for id in d["inventaire"]:
