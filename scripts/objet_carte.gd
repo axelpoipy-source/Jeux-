@@ -30,6 +30,7 @@ var _peur := "calme"
 var _cache := 0.0
 var _rng := RandomNumberGenerator.new()
 var _lumiere: PointLight2D = null
+var _clarte: Sprite2D = null     # lumière qui entre par une brèche (data « clarte »)
 var _largeur := 16.0
 var index := 0                # pour la géologie (scripts/minage.gd)
 var gisement: Dictionary = {}
@@ -90,6 +91,12 @@ func configurer(d: Dictionary, c: String, pos: Vector2, k: Node) -> void:
 		vie = float(def["duree_vie_s"]) * Technologies.modificateur(def.get("modificateur_duree", ""))
 	if def.has("lumiere"):
 		_creer_lumiere(def["lumiere"])
+	if def.has("clarte") and sprite:
+		# rien que de la lumière : le dessin déclaré ne sert qu'à la carte dévoilée
+		sprite.visible = false
+		_clarte = preload("res://scripts/clarte.gd").new()
+		_clarte.preparer(def["clarte"], position, carte)
+		add_child(_clarte)
 	if (def.has("flammes") or def.has("sprite_devant")) and sprite:
 		_poser_flammes()
 	if def.has("aquatique") and sprite:
@@ -184,6 +191,8 @@ func portee() -> float:
 
 ## Rectangle touchable (coordonnées du monde).
 func rect_clic() -> Rect2:
+	if _clarte != null:
+		return Rect2(position + _clarte.zone.position, _clarte.zone.size)
 	if _plan != null:
 		var tp := _plan.texture.get_size()
 		return Rect2(position.x - tp.x / 2 - 3, position.y - tp.y - 3, tp.x + 6, tp.y + 6)
@@ -676,7 +685,14 @@ func _process(delta: float) -> void:
 		_lumiere.energy = _energie * (1.0 + _lueur * (0.6 * sin(_t_lueur * 11.0 + index) + 0.4 * sin(_t_lueur * 6.7 + index * 0.5)))
 	elif _lumiere != null and def.get("lumiere", {}).get("selon_jour", false) and carte.cycle != null:
 		# lumière du dehors (sortie d'une grotte, puits de jour) : elle suit l'heure
-		_lumiere.energy = _energie * clampf(1.0 - 0.9 * float(carte.cycle.ciel_a(Etat.heure())["etoiles"]), 0.0, 1.0)
+		var l: Dictionary = def["lumiere"]
+		var nuit := clampf(float(carte.cycle.ciel_a(Etat.heure())["etoiles"]), 0.0, 1.0)
+		var teinte := Donnees.couleur(l["couleur"]).lerp(Donnees.couleur(str(l.get("couleur_nuit", l["couleur"]))), nuit)
+		_lumiere.energy = _energie * lerpf(1.0, float(l.get("nuit", 0.1)), nuit)
+		_lumiere.color = teinte
+		if _clarte != null:
+			var eclat := float(def["clarte"].get("eclat", 1.0))
+			_clarte.modulate = Color(teinte.r * eclat, teinte.g * eclat, teinte.b * eclat)
 	if _brule > 0.0:
 		_bruler(delta)
 	if epuise and repousse_restante > 0.0:
@@ -1384,6 +1400,8 @@ func _set_selectionne(v: bool) -> void:
 	if sprite:
 		# lueur de sélection : l'objet visé s'éclaircit
 		sprite.self_modulate = Color(1.3, 1.25, 1.1) if v else Color.WHITE
+	if _clarte != null:
+		_clarte.self_modulate = Color(1.3, 1.25, 1.1) if v else Color.WHITE
 	queue_redraw()
 	if v and _symbole == null and def.has("entaille") and sprite != null:
 		_symbole = Node2D.new()
@@ -1394,7 +1412,7 @@ func _set_selectionne(v: bool) -> void:
 
 ## Ombre au sol, ellipse pixelisée sous le pied ; anneau sous l'objet visé.
 func _draw() -> void:
-	if sprite == null or def.has("aquatique") or (def.get("sans_ombre", false) and not selectionne and _hauteur_vol <= 0.0):
+	if sprite == null or _clarte != null or def.has("aquatique") or (def.get("sans_ombre", false) and not selectionne and _hauteur_vol <= 0.0):
 		return
 	var l := clampf(_largeur * 0.32, 4.0, 30.0)
 	if _hauteur_vol > 0.0:
