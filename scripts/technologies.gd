@@ -64,6 +64,16 @@ func est_debloque(cle: String) -> bool:
 	return false
 
 
+## Ce qu'il faut apprendre pour satisfaire req (« debloque » ou « technologie ») : le savoir, s'il est
+## déjà entrevu (« ? ») ; encore caché, seulement l'indice de l'objet (« message »).
+func a_apprendre(req: Dictionary) -> String:
+	for t in Donnees.technologies:
+		if etat(t["id"]) == ECLAIREE and (t["id"] == req.get("technologie", "") \
+				or (req.has("debloque") and req["debloque"] in t.get("effets", {}).get("debloque", []))):
+			return str(Donnees.toucher.get("texte_savoir", "%s")) % t["nom"]
+	return str(req.get("message", "Impossible pour l'instant."))
+
+
 func modificateur(cle: String) -> float:
 	var m := 1.0
 	for t in Donnees.technologies:

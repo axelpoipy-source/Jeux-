@@ -47,6 +47,8 @@ func _process(_d: float) -> bool:
 	_sauvegarde()
 	_voile()
 	_trop_loin()
+	_refus()
+	_refus_partout()
 	_lit()
 	_soif()
 	_outil_neuf()
@@ -242,6 +244,109 @@ func _trop_loin() -> void:
 	h.annuler()
 	p.monde.retirer_objet(o)
 	o.visible = false
+
+
+## Aucun refus muet (22/12) : un sapin qu'on ne peut pas couper dit pourquoi.
+func _refus() -> void:
+	var E := root.get_node("Etat")
+	var T := root.get_node("Technologies")
+	var h: Node2D = p.humain
+	var mots: Label = p.hud._phrase
+	var garde: Dictionary = T.etats.duplicate(true)
+	var sac: Dictionary = E.inventaire.duplicate()
+	var tenus: Dictionary = E.equipement.duplicate()
+	var savoirs := []
+	for t in root.get_node("Donnees").technologies:
+		if "abattre" in t.get("effets", {}).get("debloque", []):
+			savoirs.append(t)
+	var sapin: Node = p.monde.placer_objet("sapin_1", h.position + Vector2(20, 0))
+	var dit := func() -> String:
+		mots.hide()
+		p.agir_sur(sapin)
+		return mots.text.replace("\n", " ") if mots.visible else ""
+	for t in savoirs:
+		T.etats[t["id"]]["etat"] = "cachee"
+	verifier(dit.call() == "Il faudrait un outil tranchant.", "sapin, savoir caché : l'indice (« %s »)" % dit.call())
+	T.etats[savoirs[0]["id"]]["etat"] = "eclairee"
+	verifier(savoirs[0]["nom"] in dit.call(), "sapin, savoir entrevu : lequel apprendre (« %s »)" % dit.call())
+	T.etats[savoirs[0]["id"]]["etat"] = "maitrisee"
+	E.inventaire.clear()
+	E.equipement.clear()
+	verifier("biface" in dit.call(), "sapin sans outil : quel outil (« %s »)" % dit.call())
+	E.ajouter({"biface": 1})
+	E.equipement.clear()
+	verifier("dans le sac" in dit.call(), "biface au fond du sac : le prendre en main (« %s »)" % dit.call())
+	mots.hide()
+	p.hud._selection = null
+	p.hud._agir()
+	verifier(mots.visible, "rien autour : « %s »" % mots.text)
+	p.monde.retirer_objet(sapin)
+	T.etats = garde
+	E.inventaire = sac
+	E.equipement = tenus
+	mots.hide()
+
+
+## Toutes les actions disent pourquoi elles échouent (demande d'Axel, 22/12).
+func _refus_partout() -> void:
+	var E := root.get_node("Etat")
+	var D := root.get_node("Donnees")
+	var h: Node2D = p.humain
+	var hud: Node = p.hud
+	var mots: Label = hud._phrase
+	var sac: Dictionary = E.inventaire.duplicate()
+	var res: Dictionary = E.reserve.duplicate()
+	var temps: float = E.temps_jeu
+	var place: float = E.capacite_reserve
+	hud.fermer_panneau()
+	E.inventaire.clear()
+	E.reserve.clear()
+	var dit := func(faire: Callable) -> String:
+		mots.hide()
+		faire.call()
+		return mots.text.replace("\n", " ") if mots.visible else ""
+	verifier(dit.call(p.manger) == hud.mot_refus("manger"), "rien à manger : dit")
+	# une plante cueillie, puis hors saison
+	var o: Node = p.monde.placer_objet("pommier_1", h.position + Vector2(24, 0))
+	E.temps_jeu = 0.0
+	o.epuise = true
+	o.repousse_restante = 50.0
+	verifier(o.pourquoi_rien() == hud.mot_refus("cueilli"), "pommier cueilli : « %s »" % o.pourquoi_rien())
+	o.epuise = false
+	E.temps_jeu = float(E._tribu()["duree_jour_s"]) * float(D.saisons["duree_jours"]) * 2.5
+	verifier("reviens" in o.pourquoi_rien(), "pommier l'hiver : « %s »" % o.pourquoi_rien())
+	hud._selection = null
+	verifier("reviens" in dit.call(hud._agir), "le bouton d'action le dit aussi")
+	E.temps_jeu = temps
+	p.monde.retirer_objet(o)
+	# dans les fenêtres : atelier, réserve, sac, boutons grisés
+	hud.basculer("fabriquer")
+	var at: Node = hud._panneau.find_children("*", "", true, false).filter(func(n): return n.has_method("combiner"))[0]
+	verifier(dit.call(at.combiner) == hud.mot_refus("combine_vide"), "peau vide : « %s »" % dit.call(at.combiner))
+	hud.fermer_panneau()
+	verifier(not mots.visible or dit.call(func(): hud._placer_phrase()) == "", "la phrase part avec la fenêtre")
+	E.inventaire = {"biface": 1}
+	E.capacite_reserve = 0.0
+	hud.basculer("sac")
+	verifier(dit.call(hud.vider_le_sac) == hud.mot_refus("rien_a_ranger"), "rien à ranger : dit")
+	E.inventaire["pierre"] = 5
+	verifier(dit.call(hud.vider_le_sac) == hud.mot_refus("reserve_pleine"), "réserve pleine : dit")
+	var b := Button.new()
+	b.disabled = true
+	hud.add_child(b)
+	hud.expliquer(b, func(): return "Il manque : bois")
+	var clic := InputEventMouseButton.new()
+	clic.button_index = MOUSE_BUTTON_LEFT
+	clic.pressed = true
+	verifier(dit.call(func(): b.gui_input.emit(clic)) == "Il manque : bois", "un bouton grisé dit pourquoi")
+	b.queue_free()
+	hud.fermer_panneau()
+	E.inventaire = sac
+	E.reserve = res
+	E.capacite_reserve = place
+	mots.hide()
+	for cle in D.toucher["refus"]:
+		verifier(str(D.toucher["refus"][cle]).length() <= 60, "refus « %s » court" % cle)
 
 
 func _lit() -> void:

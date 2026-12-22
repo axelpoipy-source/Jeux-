@@ -676,6 +676,8 @@ func _voir(quoi: String, v) -> void:
 	match quoi:
 		"dire":
 			Etat.dire(str(v))
+		"refus":
+			Etat.refuser(str(v))
 		"essai":
 			Etat.essayer(str(v))
 		"gain":

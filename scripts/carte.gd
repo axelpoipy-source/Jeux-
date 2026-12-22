@@ -1199,6 +1199,26 @@ func objet_sous(p: Vector2) -> Node:
 	return voile
 
 
+## Sous p, l'objet qui ne donne rien pour l'instant et peut dire pourquoi (pourquoi_rien), ou null.
+func objet_muet_sous(p: Vector2) -> Node:
+	var meilleur: Node = null
+	for o in autour(p, 280.0):
+		if o is ObjetCarte and o.toucher_en(p) == 2 and o.pourquoi_rien() != "" \
+				and (meilleur == null or o.position.y > meilleur.position.y):
+			meilleur = o
+	return meilleur
+
+
+## Le plus proche de p à moins de r, pour le bouton d'action quand rien d'autre n'est à portée.
+func objet_muet_proche(p: Vector2, r: float) -> Node:
+	var meilleur: Node = null
+	for o in autour(p, r):
+		if o is ObjetCarte and o.pourquoi_rien() != "" \
+				and (meilleur == null or o.position.distance_to(p) < meilleur.position.distance_to(p)):
+			meilleur = o
+	return meilleur
+
+
 ## eteints : chercher parmi les foyers sans feu, qui sinon ne servent à rien (ni cuire, ni tanner).
 func objet_id_proche(id: String, p: Vector2, r: float, eteints := false) -> Node:
 	# par identifiant d'abord, sinon par équivalence déclarée ou par catégorie : le grand feu de la tribu
@@ -1366,6 +1386,15 @@ func changements() -> Dictionary:
 			ep_dits[c] = int(etats[c].get("restes", 0))
 	if not ep.is_empty():
 		res["epuises"] = ep
+	# arbres entaillés : la marque et la sève qui revient se voient chez tout le monde
+	var en_dits: Dictionary = _dit.get_or_add("entailles", {})
+	var en := {}
+	for c in etats:
+		if etats[c].has("entaille_a") and not etats[c].get("epuise", false) and en_dits.get(c, -1.0) != etats[c]["entaille_a"]:
+			en[c] = etats[c]
+			en_dits[c] = etats[c]["entaille_a"]
+	if not en.is_empty():
+		res["entailles"] = en
 	var rep := []
 	for c in ep_dits.keys():
 		if not etats.get(c, {}).get("epuise", false):
@@ -1400,10 +1429,12 @@ func appliquer_changements(d: Dictionary) -> void:
 		retires[c] = true
 	var ep: Dictionary = d.get("epuises", {})
 	var rep: Array = d.get("repousses", [])
+	var en: Dictionary = d.get("entailles", {})
 	etats.merge(ep, true)
+	etats.merge(en, true)
 	for c in rep:
 		etats.erase(c)
-	if d.has("retires") or not ep.is_empty() or not rep.is_empty():
+	if d.has("retires") or not ep.is_empty() or not rep.is_empty() or not en.is_empty():
 		for m in morceaux.values():
 			for o in m["noeuds"].duplicate():
 				if not (o is ObjetCarte) or not is_instance_valid(o) or o.cle == "":
@@ -1414,6 +1445,8 @@ func appliquer_changements(d: Dictionary) -> void:
 					if not o.epuise:
 						o._epuiser()          # il tombe, laisse sa souche : comme chez l'hôte
 					o.depuis_dict(ep[o.cle])
+				elif en.has(o.cle):
+					o.depuis_dict(en[o.cle])
 				elif o.epuise and o.cle in rep:
 					o.repousse_restante = 0.01
 	for i in range(ponts.size(), d.get("ponts", []).size()):

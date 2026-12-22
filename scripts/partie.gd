@@ -740,7 +740,10 @@ func manger(choisi := "") -> void:
 	if humain == null:
 		return
 	var nom := Etat.manger(humain.membre_id, choisi)
-	Etat.dire("Mangé : " + nom if nom != "" else "Rien à manger dans le stock.")
+	if nom == "":
+		Etat.refuser_pour("manger")
+	else:
+		Etat.dire("Mangé : " + nom)
 
 
 func _sur_maitrise(id: String) -> void:

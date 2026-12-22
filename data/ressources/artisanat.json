@@ -85,10 +85,21 @@
       "dessin": "ui/objets/cereales.png",
       "dessin_sac": "ui/objets/sac/cereales.png"
     },
+    "resine": {
+      "nom": "résine",
+      "icone": "ui/ressources/resine.png",
+      "description": "Sève épaisse des pins, sapins, mélèzes et cèdres : entaille le tronc, outil tranchant en main. Cuite près du feu, elle donne de la colle.",
+      "au_sol": [
+        "props/atelier/resine_0.png",
+        "props/atelier/resine_1.png"
+      ],
+      "dessin": "ui/objets/resine.png",
+      "dessin_sac": "ui/objets/sac/resine.png"
+    },
     "colle": {
       "nom": "colle de résine",
       "icone": "ui/ressources/colle.png",
-      "description": "Goudron de bouleau : il fixe une pointe de pierre sur un manche.",
+      "description": "Résine de pin ou goudron de bouleau, cuits près du feu : la colle fixe une pointe de pierre sur un manche.",
       "au_sol": [
         "props/atelier/colle_0.png",
         "props/atelier/colle_1.png"

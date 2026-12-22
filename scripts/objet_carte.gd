@@ -15,6 +15,9 @@ var _fuite_blessee := -1.0    # une bête touchée détale jusqu'à cet instant
 var epuise := false
 var repousse_restante := 0.0
 var restes := 0
+var entaille_a := -1.0         # arbre à résine entaillé : instant où il en redonnera (-1 : jamais entaillé)
+var _marque: AnimatedSprite2D = null   # l'entaille dessinée sur le tronc
+var _symbole: Node2D = null            # ce que donnera le prochain geste, devant l'arbre visé
 var vie := -1.0
 var eteint := false           # foyer sans feu : il reste en place et se rallume (« fin_de_vie.eteint »)
 var selectionne := false : set = _set_selectionne
@@ -33,6 +36,8 @@ var gisement: Dictionary = {}
 var minage_reste: Dictionary = {}
 var chantier: Dictionary = {}   # plan fantôme du camp : {"recette", "depose": {ressource: n}, "pris", "ancien"}
 var contenu: Dictionary = {}    # ballot posé à terre : {ressource: nombre}
+var _depose_vu: Dictionary = {}  # dépôt déjà dessiné sur le plan
+var _montage: Tween = null      # pièces d'une poignée en train de se poser
 var _plan: Sprite2D = null      # dessin du plan fantôme (camp.texture_plan)
 
 
@@ -51,12 +56,17 @@ func configurer(d: Dictionary, c: String, pos: Vector2, k: Node) -> void:
 			decl = decl.duplicate()
 			var vs: Array = decl["variantes"]
 			decl["feuille"] = vs[_rng.randi_range(0, vs.size() - 1)]
+		# un bâtiment monté pièce par pièce reste, une fois fini, celui qu'on a vu se monter
+		var monte := c == "" and Donnees.chantiers.has(str(def.get("id", "")))
+		if monte:
+			decl = decl.duplicate()
+			decl["feuille"] = Donnees.chantiers[def["id"]]["dessin"]
 		sprite = FabriqueSprites.creer(decl)
 		_offset_sol = sprite.offset.y
 		_largeur = float(def["sprite"]["cadre"][0])
 		add_child(sprite)
 		# les variantes d'une même espèce se tournent au hasard, pour la diversité
-		if def.has("comportement") or _rng.randf() < 0.5:
+		if not monte and (def.has("comportement") or _rng.randf() < 0.5):
 			sprite.flip_h = _rng.randf() < 0.5
 		_desynchroniser()
 		# décor figé (demande d'Axel du 18/12 : arbres, buissons et plantes ne bougent plus ; le jeu
@@ -115,7 +125,7 @@ func _maj_visible_si() -> void:
 ## élément qui peut cacher le personnage) sont traités à chaque image.
 func _revoir_traitement() -> void:
 	set_process(def.has("comportement") or def.has("aquatique") or vie > 0.0 or repousse_restante > 0.0 or _surveille \
-		or _brule > 0.0 or (_lumiere != null and (_lueur > 0.0 or def["lumiere"].get("selon_jour", false))))
+		or _brule > 0.0 or entaille_a > Etat.temps_jeu or (_lumiere != null and (_lueur > 0.0 or def["lumiere"].get("selon_jour", false))))
 
 
 var _surveille := false          # le personnage est tout près : peut-être caché derrière
@@ -145,6 +155,25 @@ func est_interactif() -> bool:
 		return false
 	var p: String = def.get("periode", "")
 	return p == "" or (p == "nuit") == Etat.est_nuit()
+
+
+## Pourquoi cet objet, qui sert d'habitude, ne donne rien en ce moment (« » si c'est un simple décor
+## ou s'il peut servir) : déjà cueilli, vidé, hors saison.
+func pourquoi_rien() -> String:
+	if not visible or est_interactif() or def.get("plan", "") != "jeu" or not def.has("action"):
+		return ""
+	var mots: Dictionary = Donnees.toucher.get("refus", {})
+	if def.has("saisons_recolte") and not (Etat.saison().get("id", "") in def["saisons_recolte"]):
+		var liste: Array = Donnees.saisons.get("saisons", [])
+		var i := liste.find(Etat.saison())
+		for k in range(1, liste.size()):
+			var s: Dictionary = liste[(i + k) % liste.size()]
+			if s["id"] in def["saisons_recolte"]:
+				return str(mots.get("saison", "%s")) % str(s.get("quand", ""))
+		return ""
+	if epuise:
+		return str(mots.get("cueilli" if repousse_restante > 0.0 else "vide", ""))
+	return ""
 
 
 func portee() -> float:
@@ -195,16 +224,18 @@ func verifier(meneur := true) -> Dictionary:
 	Etat.portee_stock = "" if meneur else "tribu"
 	var v := _verifier(meneur)
 	# le gibier abattu par le joueur ne se refuse pas : ce qui pèse trop reste sur place en ballot
-	if v["ok"] and not (meneur and def.has("chasse")) and not Etat.peut_porter(_gain_attendu()):
+	if v["ok"] and not (meneur and def.has("chasse")) and not Etat.peut_porter(_gain_attendu(meneur)):
 		v = {"ok": false, "trop_lourd": true, "raison": str(Etat.portage().get("message_plein" if meneur else "message_reserve_pleine", ""))}
 	Etat.portee_stock = avant
 	return v
 
 
 ## Ce que rapporterait un geste, pour savoir si on peut le porter.
-func _gain_attendu() -> Dictionary:
+func _gain_attendu(meneur := true) -> Dictionary:
 	if epuise:
 		return def.get("epuisement", {}).get("restes", {}).get("ressource", {})
+	if entaillable(meneur):
+		return def["entaille"].get("ressource", {})
 	if def.has("minage"):
 		return {"pierre": 1}
 	return _recolte() if def.has("ressource") else {}
@@ -231,9 +262,9 @@ func _verifier(meneur: bool) -> Dictionary:
 	# le savoir d'abord : des graviers de torrent ne se lavent qu'une fois qu'on sait ce qu'on y cherche
 	var req: Dictionary = def.get("requiert", {})
 	if req.has("debloque") and not Technologies.est_debloque(req["debloque"]):
-		return {"ok": false, "raison": req.get("message", "Impossible pour l'instant.")}
+		return {"ok": false, "raison": Technologies.a_apprendre(req)}
 	if req.has("technologie") and not (Technologies.etat(req["technologie"]) in req["etats"]):
-		return {"ok": false, "raison": req.get("message", "Impossible pour l'instant.")}
+		return {"ok": false, "raison": Technologies.a_apprendre(req)}
 	if def.has("minage"):
 		var vm := Minage.verifier(self, meneur)
 		if not vm["ok"]:
@@ -365,12 +396,14 @@ func _prevenir_hote(geste: String, t: Dictionary) -> void:
 		Etat.pour_hote.emit(geste, [carte.reference(self), def["camp"]["transformations"].find(t)], true)
 
 
-func duree_usage() -> float:
+func duree_usage(meneur := true) -> float:
 	if epuise and restes > 0:
 		return float(def.get("epuisement", {}).get("restes", {}).get("duree_usage", 1.0))
 	if eteint:
 		return float(_si_eteint().get("duree_usage", def.get("duree_usage", 1.0)))
 	var f: float = Etat.effet_outils(str(def.get("action", "")))["duree"]
+	if entaillable(meneur):
+		return float(def["entaille"].get("duree_usage", 1.5)) * f
 	return float(def.get("duree_usage", 1.0)) * (Minage.facteur_duree(def) if def.has("minage") else 1.0) * f
 
 
@@ -419,7 +452,48 @@ func _reprendre_ballot() -> void:
 		carte.retirer_objet(self)
 
 
+## Arbre à résine (bloc « entaille ») : le premier geste du meneur, outil tranchant en main, entaille
+## l'écorce et donne de la résine sans abattre l'arbre ; le suivant l'abat, tant que la sève n'est pas
+## revenue (« recharge_s »). Un villageois au bois abat, il n'entaille pas.
+func entaillable(meneur := true) -> bool:
+	if not meneur or not def.has("entaille") or epuise or _brule > 0.0 or entaille_a > Etat.temps_jeu:
+		return false
+	var req: Dictionary = def["entaille"].get("requiert", {})
+	return not req.has("technologie") or Technologies.etat(req["technologie"]) in req["etats"]
+
+
+func _entailler() -> void:
+	var e: Dictionary = def["entaille"]
+	entaille_a = Etat.temps_jeu + float(e.get("recharge_s", 300.0))
+	Etat.ajouter(e.get("ressource", {}))
+	Etat.dire("+ " + Donnees.texte_cout(e.get("ressource", {})))
+	Etat.essayer("fait:entailler")
+	if e.has("evenement"):
+		Etat.signaler(e["evenement"])
+	maj_marque()
+	_revoir_traitement()
+	carte.noter_etat(self)
+
+
+## La marque reste sur le tronc pour toujours : entaille fraîche, puis perlée de résine quand
+## l'arbre peut en redonner. Fille du dessin de l'arbre, elle pâlit et disparaît avec lui.
+func maj_marque() -> void:
+	if entaille_a < 0.0 or sprite == null or not def.get("entaille", {}).has("marque"):
+		return
+	var m: Dictionary = def["entaille"]["marque"]
+	if _marque == null:
+		_marque = FabriqueSprites.creer(m)
+		var x := float(m.get("x", 0))
+		_marque.position = Vector2(-x if sprite.flip_h else x, -float(m.get("y", 12)))
+		sprite.add_child(_marque)
+	_marque.play("fraiche" if entaille_a > Etat.temps_jeu else "prete")
+	queue_redraw()
+
+
 func _agir(acteur_id: int, meneur: bool) -> void:
+	if entaillable(meneur):
+		_entailler()
+		return
 	if epuise:
 		var rs: Dictionary = def.get("epuisement", {}).get("restes", {})
 		Etat.ajouter(rs.get("ressource", {}))
@@ -530,7 +604,7 @@ func _recruter() -> bool:
 		Etat.essayer("fait:cadeau")
 		accepte = true
 	if not accepte:
-		Etat.dire(r["message_refus"] % def.get("nom", "L'inconnu").capitalize())
+		Etat.refuser(r["message_refus"] % def.get("nom", "L'inconnu").capitalize())
 		return false
 	carte.position_arrivee = position
 	var id := Etat.ajouter_membre(-1, int(def.get("variante_recrue", -1)))
@@ -621,6 +695,9 @@ func _process(delta: float) -> void:
 			if tr != "" and carte.traces:
 				carte.traces.retirer_a(tr, position.x, position.y)
 			carte.noter_etat(self)
+	if _marque != null and _marque.animation == "fraiche" and entaille_a <= Etat.temps_jeu:
+		maj_marque()          # la résine a de nouveau perlé
+		_revoir_traitement()
 	if vie > 0.0:
 		# la pluie et la neige usent le feu plus vite (data/meteo.json « usure_feu »)
 		var m := Etat.meteo(carte.biome_a(position))
@@ -724,6 +801,9 @@ func _bouger(delta: float) -> void:
 			# un oiseau ne court pas : il s'envole, s'éloigne en montant puis disparaît un moment
 			_peur = "envol"
 			_dir_envol = dir.rotated(_rng.randf_range(-0.4, 0.4))
+			if absf(_dir_envol.y) > absf(_dir_envol.x) * PENTE_PROFIL:
+				# vu de profil, il part en biais, du côté où il penche déjà
+				_dir_envol = Vector2(1.0 if _dir_envol.x >= 0.0 else -1.0, signf(_dir_envol.y) * PENTE_PROFIL).normalized()
 			_envol = 0.0
 			selectionne = false
 			return
@@ -765,7 +845,10 @@ func _bouger(delta: float) -> void:
 	if vers.length() < 2.0:
 		var ps: Array = c.get("pause_s", [1.5, 4.0])
 		_pause = _rng.randf_range(float(ps[0]), float(ps[1]))
-		_cible = _point_du_biome(_origine, float(c.get("rayon_px", 60)))
+		_cible = _route_de_profil(_point_du_biome(_origine, float(c.get("rayon_px", 60))))
+		return
+	if _profil_seul() and absf(vers.y) > absf(vers.x) * 1.2:
+		_cible = position      # un détour l'a mise à la verticale de son but : elle en choisit un autre
 		return
 	var dd := _contourner(vers.normalized(), minf(v * delta, vers.length()))
 	if dd != Vector2.ZERO:
@@ -1000,6 +1083,8 @@ func _route_degagee(dir: Vector2, portee: float) -> float:
 func _contourner(dir: Vector2, longueur: float, large := false) -> Vector2:
 	for a in ([0.0, 0.6, -0.6, 1.2, -1.2, 1.8, -1.8] if large else [0.0, 0.6, -0.6, 1.2, -1.2]):
 		var d := dir.rotated(a)
+		if a != 0.0 and _profil_seul() and (d.x * dir.x <= 0.0 or absf(d.y) > absf(d.x) * 1.2):
+			continue      # vue seulement de profil : pas de détour à la verticale ni en arrière
 		if _pas(d, longueur):
 			return d
 	return Vector2.ZERO
@@ -1053,9 +1138,28 @@ func _animer(anim: String, d: Vector2) -> void:
 		# changer d'allure garde la cadence propre de la bête (choisie une fois, _desynchroniser) :
 		# repartir d'une image au hasard à chaque changement faisait sauter l'animation
 		sprite.play(anim)
-	if absf(d.x) > 0.1:
-		# les feuilles des bêtes regardent vers la droite
+	# les feuilles des bêtes regardent vers la droite : elles avancent toujours tête la première. De face
+	# ou de dos, un petit écart de côté ne retourne pas l'image.
+	if absf(d.x) > (0.1 if anim.ends_with("_face") or anim.ends_with("_dos") else 0.001):
 		sprite.flip_h = d.x < 0.0
+
+
+## Vrai pour une bête dessinée seulement de profil (oiseaux) : montant ou descendant tout droit, elle
+## glisserait de côté ou à reculons (Axel, 22/12 : « un corbeau qui marche à reculons »).
+func _profil_seul() -> bool:
+	return not def["sprite"].has("directions")
+
+
+## Le point q ramené sur une route que la bête peut suivre tête la première, vue de profil : jamais
+## plus raide que PENTE_PROFIL.
+const PENTE_PROFIL := 0.8
+
+
+func _route_de_profil(q: Vector2) -> Vector2:
+	if not _profil_seul():
+		return q
+	var haut := absf(q.x - position.x) * PENTE_PROFIL
+	return Vector2(q.x, position.y + clampf(q.y - position.y, -haut, haut))
 
 
 # ------------------------------------------------------------------ à plusieurs
@@ -1185,6 +1289,9 @@ func _lacher_proie() -> void:
 ## jamais en sortir (le corps entier reste dans l'eau, pas seulement son centre), et file plus vite
 ## quand quelqu'un s'approche de la berge.
 func _nager(delta: float) -> void:
+	if not dans_l_eau_entier(position):
+		_remettre_a_l_eau()
+		return
 	var aq: Dictionary = def["aquatique"]
 	var v := float(aq.get("vitesse_px_s", 10))
 	var h: Node2D = carte.heros
@@ -1199,6 +1306,7 @@ func _nager(delta: float) -> void:
 		var eau: int = carte.eau_a(_origine)
 		for _k in 6:
 			var q := _origine + Vector2(_rng.randf_range(-48, 48), _rng.randf_range(-32, 32))
+			q = _route_de_profil(q)      # il file toujours tête la première, jamais de côté
 			# un regard tous les 2 px : une pointe de terre étroite ne passe pas entre deux
 			var n := maxi(1, ceili(position.distance_to(q) / 2.0))
 			var ok := true
@@ -1212,9 +1320,28 @@ func _nager(delta: float) -> void:
 				break
 		return
 	var pas := vers.normalized() * minf(v * delta, vers.length())
+	if not dans_l_eau_entier(position + pas):
+		_cible = position      # la rive, à un pixel près : il change de route
+		return
 	position += pas
-	if absf(pas.x) > 0.01:
+	if absf(pas.x) > 0.001:
 		sprite.flip_h = pas.x < 0.0
+
+
+## Un poisson trouvé hors de l'eau, d'où qu'il vienne, retourne dans l'eau la plus proche ; s'il n'y en
+## a pas autour, il disparaît.
+func _remettre_a_l_eau() -> void:
+	for rayon in range(4, 100, 4):
+		for k in 16:
+			var q := _origine + Vector2.RIGHT.rotated(TAU * k / 16.0) * rayon
+			if dans_l_eau_entier(q):
+				position = q
+				_origine = q
+				_cible = q
+				return
+	visible = false
+	selectionne = false
+	set_process(false)
 
 
 ## Vrai si le dessin entier de ce poisson, posé en p, tient dans l'eau : museau, queue, dos et ventre.
@@ -1258,6 +1385,11 @@ func _set_selectionne(v: bool) -> void:
 		# lueur de sélection : l'objet visé s'éclaircit
 		sprite.self_modulate = Color(1.3, 1.25, 1.1) if v else Color.WHITE
 	queue_redraw()
+	if v and _symbole == null and def.has("entaille") and sprite != null:
+		_symbole = Node2D.new()
+		_symbole.position = Vector2(float(def["entaille"].get("marque", {}).get("x", 0)), -44)
+		_symbole.draw.connect(_dessiner_prochain_geste)
+		add_child(_symbole)
 
 
 ## Ombre au sol, ellipse pixelisée sous le pied ; anneau sous l'objet visé.
@@ -1292,6 +1424,8 @@ func _draw() -> void:
 		_dessiner_chasse()
 	if selectionne:
 		_dessiner_outil_manquant()
+	if _symbole != null:
+		_symbole.queue_redraw()
 	if selectionne:
 		var c := Donnees.couleur("sable_3")
 		for k in 16:
@@ -1601,36 +1735,61 @@ func _bruler(delta: float) -> void:
 	_revoir_traitement()
 
 
+func _montrer_plan(t: Texture2D) -> void:
+	if t == null:
+		return
+	_plan.texture = t
+	var tp := t.get_size()
+	_plan.offset = Vector2(-int(tp.x) / 2, -tp.y)
+	_largeur = tp.x
+
+
 ## Plan fantôme du camp : le bâtiment à venir, pâle, et ce qui est déjà déposé en couleurs
 ## pleines (camp.texture_plan). Le dessin du chantier lui-même est caché.
 func maj_plan() -> void:
 	if chantier.is_empty() or carte == null or carte.camp == null:
 		return
 	var r: Dictionary = carte.camp.recette(str(chantier.get("recette", "")))
-	var t: Texture2D = carte.camp.texture_plan(r, carte.camp.depose(self))
-	if t == null:
-		return
-	if _plan == null:
+	var d: Dictionary = carte.camp.depose(self)
+	var neuf := _plan == null
+	if neuf:
 		_plan = Sprite2D.new()
 		_plan.centered = false
 		add_child(_plan)
 		if sprite:
 			sprite.visible = false
-	_plan.texture = t
-	var tp := t.get_size()
-	_plan.offset = Vector2(-int(tp.x) / 2, -tp.y)
-	_largeur = tp.x
+	if _montage and _montage.is_valid():
+		_montage.kill()
+	# les pièces d'une même poignée arrivent l'une après l'autre
+	var etapes := [d]
+	if not neuf:
+		etapes = []
+		var vu: Dictionary = _depose_vu.duplicate()
+		for q in carte.camp.pieces(r):
+			var id := str(q["ressource"])
+			if int(vu.get(id, 0)) < int(d.get(id, 0)):
+				vu[id] = int(vu.get(id, 0)) + 1
+				etapes.append(vu.duplicate())
+		if etapes.is_empty():
+			etapes = [d]
+	_depose_vu = d.duplicate()
+	_montrer_plan(carte.camp.texture_plan(r, etapes[0]))
+	if etapes.size() > 1:
+		_montage = create_tween()
+		for i in range(1, etapes.size()):
+			_montage.tween_interval(float(Donnees.camp.get("plan", {}).get("pose_s", 0.16)))
+			_montage.tween_callback(func(): _montrer_plan(carte.camp.texture_plan(r, etapes[i])))
 	queue_redraw()
 
 
 ## L'objet a-t-il changé depuis sa naissance ? Sinon son état n'a pas à être gardé (carte.noter_etat).
 func a_change() -> bool:
-	return epuise or usages > 0 or repousse_restante > 0.0 or vie > 0.0 or restes > 0 or not chantier.is_empty()
+	return epuise or usages > 0 or entaille_a >= 0.0 or repousse_restante > 0.0 or vie > 0.0 or restes > 0 or not chantier.is_empty()
 
 
 ## La même question, pour un état déjà écrit dans une sauvegarde.
 static func etat_change(d: Dictionary) -> bool:
-	return d.get("epuise", false) or int(d.get("usages", 0)) > 0 or float(d.get("repousse", 0.0)) > 0.0 \
+	return d.get("epuise", false) or int(d.get("usages", 0)) > 0 or float(d.get("entaille_a", -1.0)) >= 0.0 or float(d.get("repousse", 0.0)) > 0.0 \
 		or float(d.get("vie", -1.0)) > 0.0 or int(d.get("restes", 0)) > 0 or not d.get("chantier", {}).is_empty()
 
 
@@ -1640,6 +1799,8 @@ func vers_dict() -> Dictionary:
 		d["eteint"] = true
 	if not chantier.is_empty():
 		d["chantier"] = chantier.duplicate()
+	if entaille_a >= 0.0:
+		d["entaille_a"] = entaille_a
 	if not contenu.is_empty():
 		d["contenu"] = contenu.duplicate()
 	return d
@@ -1650,6 +1811,8 @@ func depuis_dict(d: Dictionary) -> void:
 	repousse_restante = float(d.get("repousse", 0.0))
 	restes = int(d.get("restes", 0))
 	vie = float(d.get("vie", vie))
+	entaille_a = float(d.get("entaille_a", -1.0))
+	maj_marque()
 	if bool(d.get("eteint", false)) != eteint:
 		eteint = not eteint
 		_maj_eteint()
@@ -1728,9 +1891,22 @@ func _dessiner_outil_manquant() -> void:
 	var tex: Texture2D = Donnees.texture(chemin)
 	if tex == null:
 		return
-	var haut := _haut_dessin() - 16.0
+	_pastille(self, tex, Vector2(0, _haut_dessin() - 10.0))
+
+
+## Une icône sur sa pastille de peau, centrée en c, dessinée sur l'élément sur.
+static func _pastille(sur: CanvasItem, tex: Texture2D, c: Vector2) -> void:
 	var fond := Donnees.couleur("terre_1")
 	fond.a = 0.85
-	draw_circle(Vector2(0, haut + 6), 8.0, fond)
-	draw_arc(Vector2(0, haut + 6), 8.0, 0.0, TAU, 20, Donnees.couleur("terre_3"), 1.0)
-	draw_texture_rect(tex, Rect2(-6, haut, 12, 12), false)
+	sur.draw_circle(c, 8.0, fond)
+	sur.draw_arc(c, 8.0, 0.0, TAU, 20, Donnees.couleur("terre_3"), 1.0)
+	sur.draw_texture_rect(tex, Rect2(c - Vector2(6, 6), Vector2(12, 12)), false)
+
+
+## Arbre à résine visé, outil prêt : contre le tronc, ce que donnera le prochain geste (la résine
+## d'abord, puis le bois quand on l'abattrait), pour ne pas couper un pin sans le vouloir.
+func _dessiner_prochain_geste() -> void:
+	if not selectionne or epuise or not verifier()["ok"]:
+		return
+	var donne: Dictionary = def["entaille"]["ressource"] if entaillable() else def["ressource"]
+	_pastille(_symbole, Donnees.texture(Donnees.icone_ressource(str(donne.keys()[0]))), Vector2.ZERO)

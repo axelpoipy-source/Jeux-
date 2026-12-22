@@ -144,6 +144,15 @@ static func _indexer() -> void:
 						par_nom[nom]["lieux"].append(b)
 				continue
 			par_nom[nom] = {"objet": id, "nom": nom, "action": str(d.get("action", "")), "lieux": _uniques(lx)}
+		# arbre à résine : on l'entaille sans l'abattre (bloc « entaille »)
+		var en: Dictionary = d.get("entaille", {})
+		for r in en.get("ressource", {}):
+			var par_nom: Dictionary = vus.get_or_add(r, {})
+			if not par_nom.has(nom):
+				par_nom[nom] = {"objet": id, "nom": nom, "action": "entailler", "lieux": _uniques(lx)}
+			var ev_e := str(en.get("evenement", ""))
+			if ev_e != "" and not _par_evenement.has(ev_e):
+				_par_evenement[ev_e] = par_nom[nom]
 		var ev := str(d.get("evenement", ""))
 		if ev != "" and not _par_evenement.has(ev):
 			_par_evenement[ev] = {"objet": id, "nom": nom, "action": str(d.get("action", "")), "lieux": _uniques(lx)}

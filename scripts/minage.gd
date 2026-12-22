@@ -175,7 +175,7 @@ static func coup(o: Node) -> Dictionary:
 				# veine perdue : on le dit une fois par roche, mais l'idée peut naître à chaque coup
 				if not o.minage_reste.get("_perte_dite", false):
 					o.minage_reste["_perte_dite"] = true
-					Etat.dire(mi.get("message_perdu", "Le minerai est trop pauvre pour cet outil."))
+					Etat.refuser(mi.get("message_perdu", "Le minerai est trop pauvre pour cet outil."))
 				Etat.signaler("minerai_perdu")
 				Etat.signaler("perdu_" + mid)
 	if not gain.is_empty():

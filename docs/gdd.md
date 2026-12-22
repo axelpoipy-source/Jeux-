@@ -87,7 +87,8 @@ Chaque événement et chaque technologie maîtrisée laisse une trace (prop ou t
 
 ## Survie et défaite roguelite
 
-- Un membre meurt de soif (2 jours sans eau), de faim (4 jours sans nourriture), de blessure, de maladie ou de vieillesse.
+- **Plus d'eau ou plus de nourriture : la vie baisse** (demande d'Axel, 22/12). À zéro, la soif retire 1 de santé par seconde (100 s pour réagir), la faim 0,5 (200 s) ; les deux s'ajoutent. Tant que le manque dure, la santé ne remonte pas (ni repos, ni feu) ; boire ou manger arrête la chute aussitôt. Le cœur tressaute, l'icône de ce qui manque palpite au-dessus de la tête et un message le dit. Au feu de la tribu, des réserves vides ou une eau trop loin font baisser l'état de la tribu à vue d'œil (40 ou 60 par journée), sans attendre l'aube. Réglages : `data/besoins.json` (`a_zero`), `data/population.json` (`perte_manque_jour`).
+- Un membre meurt de soif, de faim, de blessure, de maladie ou de vieillesse.
 - **Défaite** : le dernier membre meurt. La tentative s'arrête, le bilan s'affiche (durée, technologies maîtrisées, cause de la fin), puis une nouvelle tentative commence sur un nouveau seed (ou le même, au choix).
 
 ## Méta-progression : fragments de savoir
@@ -345,9 +346,10 @@ Axel a validé 20 nouvelles recettes, chacune avec une utilité, même décorati
 - **Outils équipés** : le bloc `outil.effets.<geste>` d'une ressource donne un facteur de durée (le meilleur outil équipé l'emporte), un facteur de rendement sur la récolte (arrondi au-dessus) et des bonus (ressources en plus, cumulés). Seuls l'outil en main et le panier porté au dos comptent (`Etat.effet_outils`). Un objet qui demande un outil (« requiert.outil ») accepte aussi tout outil équipé qui sert au même geste : le filet ou l'hameçon remplacent le harpon.
 - **Objets posés au camp** : litière d'herbes, flûte en os, statuette. On s'y repose, on y joue, on s'y recueille, et cela soigne.
 - **Parure** : un collier offert à un inconnu le décide à rejoindre la tribu même quand le camp va mal (`population.json` « rencontre.cadeau »).
-- **Nouvelles ressources** : feuilles (arbres feuillus abattus, tas de feuilles mortes), herbes (prairies, savane), fibres (joncs des berges, palmiers nains), écorce de bouleau (bouleaux abattus), graisse (gros gibier, sanglier, marmotte), sable (berges, désert), céréales sauvages. Leurs sources sont dans `data/objets/artisanat.json` et `data/peuplement/artisanat.json`.
+- **Nouvelles ressources** : feuilles (arbres feuillus abattus, tas de feuilles mortes), herbes (prairies, savane), fibres (joncs des berges, palmiers nains), écorce de bouleau (bouleaux abattus), résine (conifères entaillés, voir « Résine des pins »), graisse (gros gibier, sanglier, marmotte), sable (berges, désert), céréales sauvages. Leurs sources sont dans `data/objets/artisanat.json` et `data/peuplement/artisanat.json`.
 - **Restes** : un objet épuisé qui reste en place peut donner encore quelque chose (bloc `epuisement.restes`). Le buisson dont on a cueilli les baies donne des branches (demande d'Axel).
 - **Abri** : il se dresse avec 6 bois et 4 feuilles (demande d'Axel).
+- **Résine des pins** (demande d'Axel, 22/12) : sans bouleau autour, la colle était trop dure à obtenir. Dès que l'emmanchement est entrevu, le premier geste du meneur sur un pin, un sapin, un mélèze, un cèdre ou un épicéa, outil tranchant en main, l'entaille et donne 2 résines ; l'arbre reste debout. Le geste suivant l'abat. La sève revient en 5 minutes de jeu (`entaille.recharge_s`). La marque reste sur le tronc : bois clair quand elle est fraîche, perlée de résine quand on peut reprendre. Un symbole contre le tronc montre ce que donnera le prochain geste. 2 résines cuites près du feu font une colle, comme 2 écorces de bouleau. Bloc « entaille » des arbres (`outils/bibliotheque.py`), test `tests/test_resine.gd`.
 - La lance (savoir Emmanchement, 300 000 ans) débloque la chasse du gros gibier (`chasse_distance`).
 
 Dessins : icônes dans `outils/icones_ressources.py`, aspects sur la peau dans `outils/atelier_art.py`, objets du monde dans `outils/assets_artisanat.py`. Test : `tests/test_artisanat.gd`.

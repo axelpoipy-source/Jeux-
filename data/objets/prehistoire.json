@@ -395,7 +395,7 @@
       "duree_usage": 5.0,
       "requiert": {
         "debloque": "chasse_distance",
-        "message": "Trop grand et trop rapide : il faudrait l'atteindre de loin."
+        "message": "Trop rapide : il faudrait l'atteindre de loin"
       },
       "ressource": {
         "viande_crue": 21,
@@ -512,7 +512,7 @@
       "duree_usage": 4.0,
       "requiert": {
         "debloque": "chasse_distance",
-        "message": "Trop grand et trop rapide : il faudrait l'atteindre de loin."
+        "message": "Trop rapide : il faudrait l'atteindre de loin"
       },
       "ressource": {
         "viande_crue": 11,
@@ -746,7 +746,7 @@
       "duree_usage": 3.5,
       "requiert": {
         "debloque": "chasse_distance",
-        "message": "Trop grand et trop rapide : il faudrait l'atteindre de loin."
+        "message": "Trop rapide : il faudrait l'atteindre de loin"
       },
       "ressource": {
         "viande_crue": 8,
@@ -2932,7 +2932,7 @@
           "en_apprentissage",
           "maitrisee"
         ],
-        "message": "Le poisson file entre les doigts. Il faudrait une pointe pour le harponner.",
+        "message": "Il file entre tes doigts : il faudrait une pointe",
         "outil": "harpon",
         "message_outil": "Il faut un harpon pour pêcher."
       },
@@ -3553,7 +3553,7 @@
       "duree_usage": 3.5,
       "requiert": {
         "debloque": "chasse_distance",
-        "message": "Trop grand et trop rapide : il faudrait l'atteindre de loin."
+        "message": "Trop rapide : il faudrait l'atteindre de loin"
       },
       "ressource": {
         "viande_crue": 7,
@@ -3670,7 +3670,7 @@
       "duree_usage": 3.5,
       "requiert": {
         "debloque": "chasse_distance",
-        "message": "Trop grand et trop rapide : il faudrait l'atteindre de loin."
+        "message": "Trop rapide : il faudrait l'atteindre de loin"
       },
       "ressource": {
         "viande_crue": 45,
@@ -3787,7 +3787,7 @@
       "duree_usage": 3.5,
       "requiert": {
         "debloque": "chasse_distance",
-        "message": "Trop grand et trop rapide : il faudrait l'atteindre de loin."
+        "message": "Trop rapide : il faudrait l'atteindre de loin"
       },
       "ressource": {
         "viande_crue": 17,
@@ -3922,7 +3922,7 @@
           "en_apprentissage",
           "maitrisee"
         ],
-        "message": "Le poisson file entre les doigts. Il faudrait une pointe pour le harponner.",
+        "message": "Il file entre tes doigts : il faudrait une pointe",
         "outil": "harpon",
         "message_outil": "Il faut un harpon pour pêcher."
       },
@@ -3973,7 +3973,7 @@
           "en_apprentissage",
           "maitrisee"
         ],
-        "message": "Le poisson file entre les doigts. Il faudrait une pointe pour le harponner.",
+        "message": "Il file entre tes doigts : il faudrait une pointe",
         "outil": "harpon",
         "message_outil": "Il faut un harpon pour pêcher."
       },
@@ -4024,7 +4024,7 @@
           "en_apprentissage",
           "maitrisee"
         ],
-        "message": "Le poisson file entre les doigts. Il faudrait une pointe pour le harponner.",
+        "message": "Il file entre tes doigts : il faudrait une pointe",
         "outil": "harpon",
         "message_outil": "Il faut un harpon pour pêcher."
       },
@@ -4075,7 +4075,7 @@
           "en_apprentissage",
           "maitrisee"
         ],
-        "message": "Le poisson file entre les doigts. Il faudrait une pointe pour le harponner.",
+        "message": "Il file entre tes doigts : il faudrait une pointe",
         "outil": "harpon",
         "message_outil": "Il faut un harpon pour pêcher."
       },
@@ -4126,7 +4126,7 @@
           "en_apprentissage",
           "maitrisee"
         ],
-        "message": "Le poisson file entre les doigts. Il faudrait une pointe pour le harponner.",
+        "message": "Il file entre tes doigts : il faudrait une pointe",
         "outil": "harpon",
         "message_outil": "Il faut un harpon pour pêcher."
       },
@@ -4177,7 +4177,7 @@
           "en_apprentissage",
           "maitrisee"
         ],
-        "message": "Le poisson file entre les doigts. Il faudrait une pointe pour le harponner.",
+        "message": "Il file entre tes doigts : il faudrait une pointe",
         "outil": "harpon",
         "message_outil": "Il faut un harpon pour pêcher."
       },
@@ -4228,7 +4228,7 @@
           "en_apprentissage",
           "maitrisee"
         ],
-        "message": "Le poisson file entre les doigts. Il faudrait une pointe pour le harponner.",
+        "message": "Il file entre tes doigts : il faudrait une pointe",
         "outil": "harpon",
         "message_outil": "Il faut un harpon pour pêcher."
       },
