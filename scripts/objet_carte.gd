@@ -166,7 +166,8 @@ func surveiller_personnage() -> void:
 
 ## Assez grand pour cacher le personnage (data/carte/generation.json « translucide »).
 func _peut_cacher() -> bool:
-	return _largeur > float(Donnees.carte.get("translucide", {}).get("largeur_min", 40.0)) and def.get("plan", "") != "sol"
+	return _largeur > float(Donnees.carte.get("translucide", {}).get("largeur_min", 40.0)) and def.get("plan", "") != "sol" \
+		and z_index >= 0      # ce qui est à plat sous les pieds ne cache personne
 
 
 func est_interactif() -> bool:
@@ -1249,6 +1250,8 @@ var _recharge := 0.0
 func _chasser(pr: Dictionary, delta: float) -> bool:
 	var reg: Dictionary = Donnees.carte.get("predateurs", {})
 	var v := float(pr.get("vitesse_traque_px_s", 40))
+	if taniere.x != INF and _garder_taniere(pr, reg, v, delta):
+		return true
 	# un feu, une palissade ou une torche tout près : il recule
 	var rep: Vector2 = carte.repoussoir_proche(position)
 	if rep.x != INF:
@@ -1284,16 +1287,22 @@ func _chasser(pr: Dictionary, delta: float) -> bool:
 		_recharge = 0.0
 		Etat.dire(pr.get("message_approche", ""))
 		Etat.signaler("predateur_approche")
+	_attaquer(pr, reg, v, delta)
+	return true
+
+
+## Grogne, charge, mord une fois puis s'éloigne.
+func _attaquer(pr: Dictionary, reg: Dictionary, v: float, delta: float) -> void:
 	var vers := _proie.position - position
 	if _guet > 0.0:
 		# il se fige et grogne : le temps de rejoindre le feu ou de crier
 		_guet -= delta
 		_animer("idle", vers)
-		return true
+		return
 	if vers.length() > float(pr.get("morsure_px", 14)):
 		var dd := _contourner(vers.normalized(), minf(v * delta, vers.length()), true)
 		_animer("fuite", dd if dd != Vector2.ZERO else vers)
-		return true
+		return
 	var m := Etat.membre(_proie.membre_id)
 	if not m.is_empty():
 		Etat.dire(pr.get("message_morsure", "%s est blessé !") % m["nom"])
@@ -1301,7 +1310,129 @@ func _chasser(pr: Dictionary, delta: float) -> bool:
 	Etat.blesser(_proie.membre_id, float(pr.get("degats", 20)) * float(reg.get("facteur_degats", 1.0)), pr.get("cause", "un fauve"))
 	# une morsure, puis il s'éloigne
 	_reculer(_proie.position, float(reg.get("recul_apres_morsure_s", 4.0)))
+
+
+# ------------------------------------------------------------------ tanière
+var taniere := Vector2(INF, INF)   # seuil de sa tanière (generateur_carte « tanieres »), ou (INF, INF)
+var _dort := false                 # couché au fond : on ne le voit pas
+var _defend := false               # il fait face à qui s'approche de sa tanière
+var _prevenu := false              # le joueur a été averti de cette tanière à cette visite
+var _haleine := 0.0
+
+
+## La bête a une tanière dont le seuil est en p : elle y vit, et y dort déjà si c'est l'heure.
+func loger(p: Vector2) -> void:
+	taniere = p
+	_origine = p
+	_cible = position
+	if _doit_dormir():
+		_se_coucher()
+
+
+func _hiberne() -> bool:
+	return Etat.saison().get("id", "") in def["comportement"].get("taniere", {}).get("hiberne", [])
+
+
+func _doit_dormir() -> bool:
+	if _hiberne():
+		return true
+	var h := Etat.heure()
+	return def["comportement"].get("taniere", {}).get("dort", []).any(func(p): return h >= float(p[0]) and h < float(p[1]))
+
+
+func _se_coucher() -> void:
+	_lacher_proie()
+	_defend = false
+	_dort = true
+	_peur = "cache"
+	visible = false
+	selectionne = false
+	position = taniere
+
+
+func _se_lever() -> void:
+	_dort = false
+	_peur = "calme"
+	visible = true
+	position = taniere
+	_cible = taniere
+
+
+## La vie autour de la tanière (data/objets, « comportement.taniere ») : la bête y dort une partie du
+## jour et tout l'hiver, fait face au joueur qui passe le seuil des abords (elle grogne d'abord : il a
+## le temps de reculer), et y revient. Renvoie faux quand elle vit sa vie de prédateur ordinaire.
+func _garder_taniere(pr: Dictionary, reg: Dictionary, v: float, delta: float) -> bool:
+	var t: Dictionary = def["comportement"].get("taniere", {})
+	var j: Node2D = carte.joueur_proche(taniere)
+	var d := taniere.distance_to(j.position) if j != null else INF
+	var hiberne := _hiberne()
+	_prevenir(t, j, d, hiberne)
+	var abords := float(t.get("abords_hiver_px" if hiberne and _dort else "abords_px", 55))
+	var intrus: bool = d < abords and not carte.est_protege(j.position)
+	if _dort:
+		if intrus:
+			_se_lever()
+			_faire_face(t, j)
+		elif not _doit_dormir():
+			_se_lever()
+		else:
+			_respirer(t, delta)
+		return true
+	if _recul > 0.0 or carte.est_protege(position):
+		_defend = false
+		return false
+	_origine = taniere
+	if _defend:
+		if _proie == null or not is_instance_valid(_proie) or carte.est_protege(_proie.position) \
+				or taniere.distance_to(_proie.position) > float(t.get("poursuite_px", 90)):
+			# il a reculé : la bête n'insiste pas
+			_defend = false
+			_lacher_proie()
+		else:
+			_attaquer(pr, reg, v, delta)
+			return true
+	if intrus and position.distance_to(taniere) < float(t.get("garde_px", 140)):
+		_faire_face(t, j)
+		return true
+	if not _doit_dormir():
+		return false
+	_lacher_proie()
+	var vers := taniere - position
+	if vers.length() < 4.0 or not (carte.en_vue(position) or carte.en_vue(taniere)):
+		_se_coucher()
+		return true
+	var pris := _contourner(vers.normalized(), minf(float(t.get("vitesse_retour_px_s", 16)) * delta, vers.length()), true)
+	_animer("marche" if pris != Vector2.ZERO else "idle", pris if pris != Vector2.ZERO else vers)
 	return true
+
+
+func _faire_face(t: Dictionary, j: Node2D) -> void:
+	_defend = true
+	_proie = j
+	_guet = float(t.get("avertissement_s", 2.5))
+	Etat.alerter(j.membre_id, str(t.get("message_grogne", "")))
+	Etat.signaler("predateur_approche")
+	_animer("idle", j.position - position)
+
+
+## Le danger se dit avant qu'on y soit : une petite phrase à la première approche de chaque visite.
+func _prevenir(t: Dictionary, j: Node2D, d: float, hiberne: bool) -> void:
+	var loin := float(t.get("prevenir_px", 120))
+	if not _prevenu and d < loin:
+		_prevenu = true
+		Etat.alerter(j.membre_id, str(t.get("message_hiver" if hiberne else "message_vue", "")))
+	elif _prevenu and d > loin * 2.0:
+		_prevenu = false
+
+
+## Par temps froid, l'haleine du dormeur sort du trou.
+func _respirer(t: Dictionary, delta: float) -> void:
+	_haleine -= delta
+	if _haleine > 0.0 or carte.effets == null or not carte.en_vue(taniere):
+		return
+	_haleine = float(t.get("haleine_s", 3.5))
+	if carte.effets.froid_a(taniere):
+		carte.effets.emettre("buee", taniere, Vector2(0.4, 0), float(t.get("haleine_haut_px", 14)))
 
 
 func _reculer(depuis: Vector2, duree: float) -> void:
