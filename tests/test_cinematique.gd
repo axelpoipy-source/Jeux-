@@ -65,6 +65,22 @@ func _initialize() -> void:
 							pas_faux.append([id, e])
 		verifier(pas_faux.is_empty(), "%s : les chemins des personnages se tiennent %s" % [sil, pas_faux])
 		verifier(places.size() == 3 and places["monde"] == places["vision"] and places["monde"] == places["retour"], "%s : l'homme garde sa place dans la prairie %s" % [sil, places])
+		# la marche (règle d'Axel, 22/12) : des pas de vraie taille, à une vraie allure, et chacun fondu dans son décor
+		var allures := []
+		var poses := []
+		for sc in c.scenes:
+			for o in sc["couches"]:
+				if not c._vivant(o["decl"]):
+					continue
+				if not o.has("gens"):
+					poses.append(sc["decl"]["id"])
+				var tr: Array = o["trajet"]
+				for k in range(1, tr.size()):
+					var v: float = (tr[k][4] - tr[k - 1][4]) / (tr[k][0] - tr[k - 1][0])
+					if tr[k - 1][5] and (v < 18.0 or v > (40.0 if o["decl"].get("anim", "") == "course" else 30.0)):
+						allures.append([sc["decl"]["id"], tr[k - 1], v])
+		verifier(allures.is_empty(), "%s : chacun avance d'un vrai pas %s" % [sil, allures])
+		verifier(poses.is_empty(), "%s : chaque personnage prend la lumière de sa scène %s" % [sil, poses])
 		# d'un bout à l'autre : une seule scène à l'écran, deux pendant un fondu
 		var vues := {}
 		var trop := 0
