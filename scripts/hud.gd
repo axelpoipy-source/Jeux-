@@ -1368,6 +1368,7 @@ func fermer_panneau() -> void:
 		_panneau.queue_free()
 	_panneau = null
 	_panneau_nom = ""
+	_survoler_savoir("")
 	_retirer_croix()
 	_pauser(false)
 
@@ -1399,6 +1400,7 @@ func _ouvrir(nom: String, arg = null) -> void:
 		_vue_arbre = _arbre.vue()
 	elif not (_panneau_nom in ["savoir", "fiche"]):
 		_vue_arbre = {}
+	_survoler_savoir("")
 	_arbre = null
 	_panneau_nom = nom
 	_panneau_arg = arg
@@ -1485,6 +1487,7 @@ func _rafraichir_panneau() -> void:
 
 
 func _remplir(arg) -> void:
+	_survoler_savoir("")
 	for c in _panneau.get_children():
 		c.queue_free()
 	var boite := VBoxContainer.new()
@@ -1598,6 +1601,7 @@ func _bouton(boite: Control, texte: String, action: Callable, actif := true) -> 
 
 
 var _arbre: Control = null         # la vue de l'arbre des savoirs, quand sa fenêtre est ouverte
+var _survol: PanelContainer = null  # petite fenêtre « débloque » sous la souris, dans l'arbre
 var _onglets: Dictionary = {}        # âge -> son onglet au-dessus de l'arbre
 var _vue_arbre: Dictionary = {}     # où le joueur l'a laissée, le temps de lire un savoir
 
@@ -1709,8 +1713,108 @@ func _poser_arbre(parent: Control, h: Dictionary, taille: Vector2) -> Control:
 	parent.add_child(_arbre)
 	_arbre.bulle_touchee.connect(func(id): _ouvrir("savoir", id))
 	_arbre.age_montre.connect(_montrer_onglet)
+	_arbre.survol.connect(_survoler_savoir)
 	_arbre.replacer(_vue_arbre)
 	return _arbre
+
+
+## Petite fenêtre au survol d'un savoir maîtrisé : ce qu'il débloque. Elle s'en va avec la souris.
+func _survoler_savoir(id: String) -> void:
+	if is_instance_valid(_survol):
+		_survol.queue_free()
+	_survol = null
+	if id == "" or not is_instance_valid(_arbre):
+		return
+	var h := _habillage()
+	_survol = PanelContainer.new()
+	_survol.name = "SurvolSavoir"
+	if h.has("fenetre_bulle"):
+		_survol.add_theme_stylebox_override("panel", _cuir(h["fenetre_bulle"], 7))
+	var boite := VBoxContainer.new()
+	boite.add_theme_constant_override("separation", 1)
+	_survol.add_child(boite)
+	var l := Label.new()
+	l.text = Donnees.technologies_par_id[id]["nom"]
+	l.add_theme_font_size_override("font_size", 11)
+	l.add_theme_color_override("font_color", Donnees.couleur(h.get("titre", "ciel_4")))
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	boite.add_child(l)
+	if h.has("fenetre_frise"):
+		boite.add_child(_motif(h["fenetre_frise"], Vector2(0, 6)))
+	_remplir_debloque(boite, id)
+	_laisser_passer(_survol)
+	_racine.add_child(_survol)
+	# à côté de la bulle, du côté où il y a la place, sans la cacher ni sortir de l'écran
+	var taille := _survol.get_combined_minimum_size()
+	_survol.size = taille
+	var ecran := _taille_ecran()
+	var p: Vector2 = _arbre.global_position + _arbre.a_l_ecran(_arbre._pos[id])
+	var ecart: float = _arbre.LARGEUR_NOM / 2 * _arbre._zoom + 4
+	if maxf(p.x, ecran.x - p.x) < ecart + taille.x + 4:
+		ecart = _arbre.R * _arbre._zoom + 3      # large fenêtre : au ras de la bulle, par-dessus son nom
+	var x := p.x + ecart
+	if x + taille.x > ecran.x - 4:
+		x = p.x - ecart - taille.x
+	_survol.position = Vector2(clampf(x, 4, maxf(4, ecran.x - taille.x - 4)),
+		clampf(p.y - taille.y / 2, 4, maxf(4, ecran.y - taille.y - 4))).round()
+
+
+## La souris traverse : la petite fenêtre ne vole pas le survol à l'arbre.
+func _laisser_passer(c: Control) -> void:
+	c.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	for e in c.get_children():
+		if e is Control:
+			_laisser_passer(e)
+
+
+## Ce qu'un savoir débloque, en icônes et en deux mots ; « avec_suite » : puis les savoirs qui suivent
+## (dans l'arbre, ils se voient déjà juste dessous).
+func _remplir_debloque(boite: Control, id: String, avec_suite := false) -> void:
+	var liste := Debloque.pour(id)
+	var mots: Dictionary = Donnees.mots_debloque
+	if not liste.is_empty():
+		var t := Label.new()
+		t.text = str(mots.get("titre", "Débloque"))
+		t.add_theme_font_size_override("font_size", 9)
+		t.add_theme_color_override("font_color", _encre("sable_2"))
+		t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		boite.add_child(t)
+		var grille := GridContainer.new()
+		grille.columns = 1 if liste.size() <= 3 else 2
+		grille.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		var corps := 9 if liste.size() <= 8 else 8       # longue liste : elle reste une petite fenêtre
+		grille.add_theme_constant_override("h_separation", corps * 2 - 9)
+		grille.add_theme_constant_override("v_separation", 1)
+		boite.add_child(grille)
+		for e in liste:
+			var rangee := HBoxContainer.new()
+			rangee.add_theme_constant_override("separation", 4)
+			grille.add_child(rangee)
+			var ic := TextureRect.new()
+			if e.has("recette"):
+				ic.texture = _icone_objet(e["recette"]["place_objet"], 13) if e["recette"].has("place_objet") else _icone_produit(e["recette"])
+			elif e.has("objet"):
+				ic.texture = _icone_objet(e["objet"], 13)
+			elif e["icone"] != "":
+				ic.texture = Donnees.texture(e["icone"])
+			ic.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
+			ic.custom_minimum_size = Vector2(16, 13)
+			rangee.add_child(ic)
+			var l := Label.new()
+			l.text = e["texte"]
+			l.add_theme_font_size_override("font_size", corps)
+			l.add_theme_color_override("font_color", _encre("ciel_4"))
+			rangee.add_child(l)
+	var suite := Debloque.suite(id) if avec_suite else []
+	if not suite.is_empty():
+		var s := Label.new()
+		s.text = str(mots.get("suite", "%s")) % ", ".join(suite)
+		s.add_theme_font_size_override("font_size", 9)
+		s.add_theme_color_override("font_color", _encre("ciel_3"))
+		s.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		s.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		s.custom_minimum_size = Vector2(150, 0)
+		boite.add_child(s)
 
 
 ## Dézoomer, recentrer, zoomer : les mêmes boutons pour la carte et pour l'arbre.
@@ -1789,6 +1893,7 @@ func _remplir_savoir(boite: Control, id: String) -> void:
 		_bouton(boite, "Apprendre" if v["ok"] else (v["raison"] if v["raison"] != "" else "Pas encore"),
 			func(): Technologies.commencer(id), v["ok"])   # la fiche s'ouvre d'elle-même (Partie._sur_maitrise)
 	elif etat == "maitrisee":
+		_remplir_debloque(boite, id)
 		_bouton(boite, "Lire la fiche de savoir", func(): ouvrir_fiche(id))
 	_bouton(boite, "Retour à l'arbre", func(): _ouvrir("arbre"))
 
@@ -2878,6 +2983,9 @@ func _remplir_fiche(boite: Control, id) -> void:
 		var fin := texte.find("\n")
 		_titre(boite, texte.substr(2, fin - 2 if fin > 0 else -1).strip_edges())
 		texte = texte.substr(fin + 1) if fin > 0 else ""
+	# ce que le savoir vient de débloquer, avant son histoire (qui prend toute la place une fois dépliée)
+	if not _fiche_depliee:
+		_remplir_debloque(boite, id, true)
 	# d'abord le résumé seul ; « Afficher plus » le remplace par l'histoire complète (qui le redit en détail)
 	var parties := Donnees.decouper_fiche(texte)
 	var pliable: bool = parties["resume"] != "" and parties["details"] != ""

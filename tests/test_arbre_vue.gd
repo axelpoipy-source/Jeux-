@@ -60,6 +60,20 @@ func _bouger(de: Vector2, a: Vector2) -> void:
 		await _envoyer(m)
 
 
+func _survoler(q: Vector2) -> void:
+	var m := InputEventMouseMotion.new()
+	m.position = _fenetre(q)
+	m.global_position = m.position
+	await _envoyer(m)
+
+
+func _textes(n: Node) -> Array:
+	var res := []
+	for l in n.find_children("*", "Label", true, false):
+		res.append(l.text)
+	return res
+
+
 func _doigt(i: int, q: Vector2, appuye: bool) -> void:
 	var t := InputEventScreenTouch.new()
 	t.index = i
@@ -126,6 +140,23 @@ func _jouer() -> void:
 	await _images()
 	a = _arbre()
 	verifier(a._centre.distance_to(laisse) < 0.1, "au retour, l'arbre est là où on l'avait laissé")
+
+	# survol d'un savoir maîtrisé : la petite fenêtre dit ce qu'il débloque et s'en va avec la souris
+	a._viser(a._pos["vannerie"])
+	await _survoler(a.a_l_ecran(a._pos["vannerie"]))
+	verifier(h._survol != null and "Panier tressé" in _textes(h._survol), "survoler la vannerie montre ce qu'elle débloque")
+	await _survoler(a.a_l_ecran(a._pos["poterie"]))
+	verifier(h._survol == null, "elle s'en va avec la souris, et un « ? » garde son mystère")
+	await _survoler(a.a_l_ecran(a._pos["vannerie"]))
+	await _bouton(a.a_l_ecran(a._pos["vannerie"]), true)
+	await _bouger(milieu, milieu + Vector2(0, 30))
+	verifier(h._survol == null, "déplacer l'arbre la range")
+	await _bouton(milieu + Vector2(0, 30), false)
+	var vides := []
+	for tech in root.get_node("Donnees").technologies:
+		if load("res://scripts/debloque.gd").pour(tech["id"]).is_empty():
+			vides.append(tech["id"])
+	verifier(vides.is_empty(), "chaque savoir dit ce qu'il débloque %s" % [vides])
 
 	# un doigt fait glisser, deux doigts zooment
 	avant = a._centre

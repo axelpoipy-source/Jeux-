@@ -10,6 +10,7 @@ extends Control
 ## Positions en unités d'interface au zoom 1 ; la vue les met à l'échelle au moment de dessiner.
 
 signal bulle_touchee(id: String)
+signal survol(id: String)          # la souris passe sur un savoir maîtrisé ("" : elle en part)
 signal age_montre(id: String)      # l'âge au centre de la vue a changé (onglets du HUD)
 
 const R := 11.0
@@ -37,6 +38,7 @@ var _centre := Vector2.ZERO      # point de l'arbre au centre de la vue
 var _zoom := 1.0
 var _place := false              # la vue a été placée (sinon : là où en est le joueur)
 var _age_vu := ""
+var _survole := ""               # savoir maîtrisé sous la souris
 var _appui := false
 var _glisse := false
 var _depart := Vector2.ZERO
@@ -56,6 +58,7 @@ func _init() -> void:
 
 func _ready() -> void:
 	resized.connect(func(): _viser(_centre))
+	mouse_exited.connect(func(): _survoler(""))
 
 
 func _c(cle: String, defaut: String) -> Color:
@@ -300,6 +303,7 @@ func _regler_zoom(z: float, p: Vector2, tenu: Vector2) -> void:
 func _viser(c: Vector2) -> void:
 	_centre = c.clamp(limites.position, limites.end)
 	_place = true
+	_survoler("")      # l'arbre bouge sous la souris
 	queue_redraw()
 	var vu := ""
 	for a in _ages:
@@ -341,6 +345,11 @@ func _gui_input(event: InputEvent) -> void:
 		elif event.pressed and event.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
 			_zoomer_vers(1 if event.button_index == MOUSE_BUTTON_WHEEL_UP else -1, event.position)
 			accept_event()
+	elif event is InputEventMouseMotion and not _appui:
+		# un doigt ne survole pas : au toucher, la fenêtre du savoir montre la même chose
+		if event.device != InputEvent.DEVICE_ID_EMULATION:
+			var id := _bulle_sous(event.position)
+			_survoler(id if id != "" and Technologies.etat(id) == "maitrisee" else "")
 	elif event is InputEventMouseMotion and _appui:
 		if not _glisse and event.position.distance_to(_depart) > SEUIL_GLISSE:
 			_glisse = true
@@ -357,6 +366,19 @@ func _gui_input(event: InputEvent) -> void:
 
 
 func _toucher(p: Vector2) -> void:
+	var id := _bulle_sous(p)
+	if id != "":
+		bulle_touchee.emit(id)
+
+
+func _survoler(id: String) -> void:
+	if id != _survole:
+		_survole = id
+		survol.emit(id)
+
+
+## La bulle connue sous un point de la vue, ou "".
+func _bulle_sous(p: Vector2) -> String:
 	var q := a_l_arbre(p)
 	# vue de loin, la zone de toucher ne rétrécit pas sous la taille d'un doigt
 	var rayon := maxf(R + 6, 12.0 / _zoom)
@@ -367,8 +389,7 @@ func _toucher(p: Vector2) -> void:
 		var d := q.distance_to(_pos[id])
 		if d <= rayon and (choix == "" or d < q.distance_to(_pos[choix])):
 			choix = id
-	if choix != "":
-		bulle_touchee.emit(choix)
+	return choix
 
 
 ## Pincer à deux doigts. Suivi ici et non dans _gui_input : Godot ne traduit en souris que le premier

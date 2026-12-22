@@ -7,7 +7,8 @@
       "notes": [
         {"icone": "ui/icone_arbre.png", "texte": "L'arbre des savoirs est tout en longueur : il descend d'un âge au suivant, le chemin principal au milieu."},
         {"icone": "ui/icone_recentrer.png", "texte": "Garde le clic (ou le doigt) appuyé pour déplacer l'arbre."},
-        {"icone": "ui/icone_zoom_plus.png", "texte": "Zoome dans l'arbre à la molette, ou en écartant deux doigts sur téléphone."}
+        {"icone": "ui/icone_zoom_plus.png", "texte": "Zoome dans l'arbre à la molette, ou en écartant deux doigts sur téléphone."},
+        {"icone": "ui/icone_livre.png", "texte": "Passe la souris sur un savoir appris (ou touche-le) : tu vois tout ce qu'il débloque."}
       ]
     },
     {

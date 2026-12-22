@@ -20,6 +20,7 @@ var technologies_par_id: Dictionary = {}
 var branches: Dictionary = {}
 var ages: Array = []                   # âges du jeu, dans l'ordre (onglets de l'arbre)          # branches de l'arbre des savoirs (data/technologies/branches.json)
 var vue_arbre: Dictionary = {}         # crans de zoom de l'arbre des savoirs (branches.json « vue »)
+var mots_debloque: Dictionary = {}     # mots de « ce que ce savoir débloque » (branches.json « debloque »)
 var points_savoir: Dictionary = {}     # règles des points de savoir (branches.json « points_savoir »)
 var epoques: Dictionary = {}           # époques de l'arbre (branches.json « epoques ») : on ne brûle pas les étapes
 var segments: Array = []
@@ -118,6 +119,8 @@ func charger() -> void:
 		branches.merge(d.get("branches", {}))
 		if d.has("vue"):
 			vue_arbre = d["vue"]
+		if d.has("debloque"):
+			mots_debloque = d["debloque"]
 		points_savoir.merge(d.get("points_savoir", {}))
 		epoques.merge(d.get("epoques", {}))
 		ages.append_array(d.get("ages", []))
