@@ -115,12 +115,6 @@ def recuperer():
             z.extractall(os.path.join(pl.ICI, "bruts", "oiseaux", b + "_vol"))
 
 
-def reduire(im, k):
-    """Réduction par moyenne de surface, couleurs pondérées par l'opacité (pas de liseré sombre ni clair)."""
-    t = (max(1, round(im.width * k)), max(1, round(im.height * k)))
-    return im.convert("RGBa").resize(t, Image.BOX).convert("RGBA")
-
-
 def integrer():
     obj_f = os.path.join(pp.RACINE, "data", "objets", "prehistoire.json")
     obj = json.load(open(obj_f))
@@ -137,7 +131,7 @@ def integrer():
             continue
         debout = max(bb[3] - bb[1] for bb in (i.getbbox() for i in rangs["idle"]) if bb)
         k = min(1.0, HAUTEUR[b] * 2 / debout)       # 2 px par unité
-        rangs = {a: [pp.quantifier(reduire(i, k)) for i in l] for a, l in rangs.items()}
+        rangs = {a: [pp.quantifier(pp.reduire(i, k)) for i in l] for a, l in rangs.items()}
         tous = [i for l in rangs.values() for i in l]
         bb = [i.getbbox() for i in tous if i.getbbox()]
         # rognage commun : tout l'oiseau dans toutes ses poses
