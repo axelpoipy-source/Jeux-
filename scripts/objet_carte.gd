@@ -98,6 +98,8 @@ func configurer(d: Dictionary, c: String, pos: Vector2, k: Node) -> void:
 		teinte.a = float(Donnees.carte.get("poissons", {}).get("opacite", 0.7))
 		sprite.modulate = teinte
 	maj_saison()
+	if a_plat():
+		z_index = int(Donnees.carte["a_plat"]["z"])
 	if def.get("plan", "") == "sol":
 		z_index = -4        # posé à plat (voie pavée) : on marche dessus, sous les personnages
 	if def.has("z"):
@@ -107,6 +109,22 @@ func configurer(d: Dictionary, c: String, pos: Vector2, k: Node) -> void:
 		_maj_visible_si()
 	_revoir_traitement()
 	queue_redraw()
+
+
+## Bas et posé au sol : on marche dessus, il ne passe jamais devant un personnage ni une bête
+## (data/carte/generation.json « a_plat »).
+func a_plat() -> bool:
+	var c: Dictionary = Donnees.carte.get("a_plat", {})
+	if c.is_empty() or sprite == null or rayon_solide > 0.0 or def.has("comportement") or def.has("aquatique"):
+		return false
+	var noms := [str(def.get("id", "")), str(def.get("categorie", ""))]
+	if noms.any(func(n): return n in c.get("sauf", [])):
+		return false
+	if noms.any(func(n): return n in c.get("toujours", [])):
+		return true
+	var e: Array = Donnees.emprises.get(noms[0], [])
+	var haut := -float(e[1]) if not e.is_empty() else float(def["sprite"]["cadre"][1])
+	return haut <= float(c.get("hauteur_max", 0.0))
 
 
 ## Objet qui n'existe pas encore à l'époque du joueur (« visible_si » : technologie, états) : les

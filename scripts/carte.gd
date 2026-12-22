@@ -91,6 +91,7 @@ func construire(graine: int) -> void:
 	# traces au ras du sol (souches, cendres, éboulis, pas, flaques) : sous les objets
 	traces = preload("res://scenes/traces.tscn").instantiate()
 	traces.monde = self
+	traces.z_index = -3        # sous les petits objets posés à plat (generation.json « a_plat »)
 	add_child(traces)
 	objets = Node2D.new()
 	objets.y_sort_enabled = true
