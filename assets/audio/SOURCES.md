@@ -49,6 +49,30 @@ Tous les enregistrements viennent de Freesound sous licence **Creative Commons 0
 | ui/rien | thumpshort_Bb_1.R.aif | batchku | https://freesound.org/people/batchku/sounds/10930/ |
 | musique/decouverte (mélodie jouée avec cette note) | G4 soft - kalimba | hollandm | https://freesound.org/people/hollandm/sounds/691805/ |
 
+## Cinématique d'ouverture : bruits et musiques
+
+Freesound, licence **Creative Commons 0** aussi, extraits et mis au niveau ; validés par Axel dans le film du 22/12. Ces musiques ne servent que dans la cinématique, à certains moments seulement (règle d'Axel).
+
+| cinematique/ | Enregistrement | Auteur | Source |
+|---|---|---|---|
+| canon_1 | Cannon explosion sound 4 | SamsterBirdies | https://freesound.org/s/621003/ |
+| canon_2 | Cannon Fires, Take 3, Quarter Speed, Debris | CHallSmith | https://freesound.org/s/870746/ |
+| canon_loin | Distant Cannon Fire (simulated) | stomachache | https://freesound.org/s/565794/ |
+| bataille_bruit | BattleField Ambience (Loop) | banan_ | https://freesound.org/s/385895/ |
+| clameur | CRWDBatl_Crowd Yells Charge, Continues | ShangusBurger | https://freesound.org/s/764267/ |
+| train | Steam Train Coming Into the Station.wav | NHumphrey | https://freesound.org/s/204416/ |
+| fusee | Rocket Launch.flac | qubodup | https://freesound.org/s/182794/ |
+| ville | NightCity-1.wav | Dr. Macak | https://freesound.org/s/252690/ |
+| fauche | mowing with a scythe | blukotek | https://freesound.org/s/251660/ |
+| cloches | Cows in the Alps 001 | TheWoodlandNomad | https://freesound.org/s/363107/ |
+| mammouth | Elephant Trumpets Growls.flac | D.jones | https://freesound.org/s/527845/ |
+| etincelle | Flint and Steel.mp3 | Tairblenn | https://freesound.org/s/538024/ |
+| champs (musique, 24 à 38 s) | Inspiring Orchestral Soundtrack (Climbing Mt. Voldur) | SG80_MED1A | https://freesound.org/s/789398/ |
+| envol (musique, 178 à 224 s) | Inspiring Orchestral Soundtrack (Climbing Mt. Voldur) | SG80_MED1A | https://freesound.org/s/789398/ |
+| bataille (musique, 52 à 68 s) | Suspense Orchestral Soundtrack - Hurricane | MusicByMisterbates | https://freesound.org/s/608813/ |
+
 ## Voix du conteur (cinématique d'ouverture)
 
-`voix/*.ogg` : voix de synthèse Supertonic 3 (Supertone Inc.), voix n° 9, produites par `outils/voix_cinematique.py`. Licence du modèle : BigScience OpenRAIL-M (aucun droit réclamé sur le son produit, usage commercial permis ; obligation de dire que la voix est générée par ordinateur, fait à la fin de la cinématique, `data/cinematique.json` « credit »).
+`voix/*.ogg` : voix de synthèse « Bass » (ElevenLabs, voix wQjKP9DkO6pDLKdaqFn6, modèle eleven_v4), choisie par Axel le 22/12. **Prises faites avec la formule gratuite : aucun usage commercial permis**, et mention « elevenlabs.io » obligatoire dans le titre (faite sous le logo de la cinématique, `data/cinematique.json` « credit », et dans le titre de la page web, `export_presets.cfg`). Règles : https://elevenlabs.io/docs/help-center/legal/can-i-publish-the-content-i-generate-on-the-platform. À réenregistrer avant toute vente (`docs/dette.md`).
+
+Voix de rechange gratuite, vente permise : Supertonic 3 (Supertone Inc.), voix n° 9, par `outils/voix_cinematique.py`. Licence BigScience OpenRAIL-M : dire que la voix est générée par ordinateur.

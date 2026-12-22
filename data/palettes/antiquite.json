@@ -21,6 +21,14 @@
     "garance_2": "9c3a2e"
   },
   "assets": [
+    "cinematique/age_cite.png",
+    "cinematique/age_village.png",
+    "cinematique/canon.png",
+    "cinematique/clairiere.png",
+    "cinematique/falaise.png",
+    "cinematique/grotte.png",
+    "cinematique/lisiere.png",
+    "cinematique/ville.png",
     "props/atelier/aiguille_aimantee_0.png",
     "props/atelier/aiguille_aimantee_1.png",
     "props/atelier/argent_0.png",

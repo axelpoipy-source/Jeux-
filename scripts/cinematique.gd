@@ -24,6 +24,7 @@ var lignes: Array = []          # {"id", "texte", "son", "debut", "fin"}
 var scenes: Array = []          # {"decl", "debut", "fin", "noeud", "couches"}
 
 static var _halo: Texture2D     # la tache des lumières, faite une fois
+static var _vignette: Texture2D # les bords assombris, faits une fois
 
 var musiques: Array = []        # {"fichier", "debut", "fin", "monte", "descend", "db"}
 
@@ -62,7 +63,7 @@ func _ready() -> void:
 	for s in scenes:
 		_creer_scene(s)
 	_cadre = TextureRect.new()
-	_cadre.texture = Donnees.texture("cinematique/cadre.png")
+	_cadre.texture = _bords()
 	_cadre.stretch_mode = TextureRect.STRETCH_SCALE
 	_cadre.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_cadre.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -82,7 +83,6 @@ func _ready() -> void:
 	_credit.add_theme_color_override("font_outline_color", Donnees.couleur("nuit_1"))
 	_credit.add_theme_constant_override("outline_size", 4)
 	_credit.text = str(_reg["credit"])
-	_credit.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	_sous_titre = _texte(11, "ciel_4")
 	_sous_titre.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_sous_titre.add_theme_constant_override("line_spacing", -3)      # deux lignes tiennent dans la bande
@@ -106,6 +106,10 @@ func _ready() -> void:
 	add_child(_musique)
 
 
+func _exit_tree() -> void:
+	Donnees.oublier_textures("cinematique/")
+
+
 func _texte(taille: int, teinte: String) -> Label:
 	var l := Label.new()
 	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -123,16 +127,20 @@ func _ecrire_deroule() -> void:
 	var durees: Dictionary = Donnees.cinematique_voix["durees"]
 	var t := float(_reg["attente"])
 	var debuts := {}
+	var fins := {}
 	for l in _reg["lignes"]:
 		var accorde: bool = l["texte"] is Dictionary
 		var son: String = l["id"] + ("_" + _genre if accorde else "")
 		var d := float(durees[son])
 		debuts[l["id"]] = t
+		fins[l["id"]] = t + d
 		lignes.append({"id": l["id"], "texte": l["texte"][_genre] if accorde else l["texte"], "son": son, "debut": t, "fin": t + d})
 		t += d + float(l["silence"])
 	duree = t + float(_reg["fin"])
 	for s in _reg["scenes"]:
 		var debut := 0.0 if scenes.is_empty() else float(debuts[s["ligne"]]) + float(s.get("decalage", 0.0))
+		if s.has("apres"):       # compté depuis la fin de la phrase, quelle que soit la voix
+			debut = float(fins[s["ligne"]]) + float(s["apres"])
 		if not scenes.is_empty():
 			scenes[-1]["fin"] = debut
 		scenes.append({"decl": s, "debut": debut, "fin": duree, "couches": []})
@@ -268,6 +276,19 @@ func _eclairable(n: Node) -> void:
 		n.light_mask = LUMIERE
 	for e in n.get_children():
 		_eclairable(e)
+
+
+## Les bords assombris du tableau, comme au cinéma, par paliers nets.
+static func _bords() -> Texture2D:
+	if _vignette == null:
+		var im := Image.create(240, 114, false, Image.FORMAT_RGBA8)
+		var nuit := Donnees.couleur("nuit_1")
+		for y in 114:
+			for x in 240:
+				var d := Vector2((x - 119.5) / 150.0, (y - 56.5) / 87.5).length()
+				im.set_pixel(x, y, Color(nuit, snappedf(smoothstep(0.62, 1.12, d), 1.0 / 14.0) * 0.59))
+		_vignette = ImageTexture.create_from_image(im)
+	return _vignette
 
 
 ## Une vraie lumière (feu, incendie, canon) : elle réchauffe tout ce qui l'entoure, par paliers nets.
@@ -422,8 +443,8 @@ func placer(e: Vector2) -> void:
 	_cadre.size = _tableau.size
 	var bas := _tableau.position.y + HAUTEUR
 	_titre.position = Vector2((e.x - _titre.size.x) / 2, _tableau.position.y + 2).round()
-	_credit.size = Vector2(240, 14)
-	_credit.position = Vector2(_tableau.position.x + 8, bas - 18)
+	_credit.size = Vector2(l, 14)
+	_credit.position = Vector2(_tableau.position.x, bas - 17)
 	_passer.position = Vector2(_tableau.position.x + l - _passer.size.x - 6, bas + 2).round()
 	var marge := _passer.size.x + 12.0
 	_sous_titre.size = Vector2(l - 2 * marge, BANDE_BAS)

@@ -370,6 +370,13 @@ func texture(chemin: String) -> Texture2D:
 	return it
 
 
+## Rend la mémoire des images d'un dossier d'assets qui ne servent plus (les grands décors de la cinématique).
+func oublier_textures(dossier: String) -> void:
+	for chemin in _textures.keys():
+		if chemin.begins_with(dossier):
+			_textures.erase(chemin)
+
+
 ## Image d'un asset en résolution d'art (ECHELLE_ART pixels par unité du monde).
 func image_art(chemin: String) -> Image:
 	var img: Image = load("res://assets/" + chemin).get_image()
