@@ -1074,7 +1074,8 @@ func objet_a_ramasser(p: Vector2, r: float, actions: Array, exclus: Callable) ->
 ## devant tout le reste (test en conditions réelles, 20/12 : debout dans la rivière, la soif au plus
 ## bas, le bouton d'action cueillait encore les merises de la berge au lieu de boire).
 func priorite_action(o: Node, besoins: Dictionary) -> float:
-	var base := float(o.def.get("priorite_action", 0))
+	# un foyer éteint passe après la cueillette : on ne brûle pas son bois sans le vouloir
+	var base := float(o.def.get("priorite_action", 0)) - (1.0 if "eteint" in o and o.eteint else 0.0)
 	for b in o.def.get("effet_besoins", {}):
 		var seuil := float(Donnees.besoin(str(b)).get("prioritaire_sous", -1.0))
 		if besoins.has(b) and float(besoins[b]) < seuil:
@@ -1210,14 +1211,15 @@ func objet_sous(p: Vector2) -> Node:
 	return voile
 
 
-func objet_id_proche(id: String, p: Vector2, r: float) -> Node:
+## eteints : chercher parmi les foyers sans feu, qui sinon ne servent à rien (ni cuire, ni tanner).
+func objet_id_proche(id: String, p: Vector2, r: float, eteints := false) -> Node:
 	# par identifiant d'abord, sinon par équivalence déclarée ou par catégorie : le grand feu de la tribu
 	# et le foyer d'une hutte sont de la catégorie feu_camp et cuisent comme lui. La portée se compte du
 	# bord de l'objet.
 	var meilleur: Node = null
 	var note := INF
 	for o in autour(p, r + 24.0):
-		if not (o is ObjetCarte) or not is_instance_valid(o) or not o.visible:
+		if not (o is ObjetCarte) or not is_instance_valid(o) or not o.visible or o.eteint != eteints:
 			continue
 		var exact: bool = o.def.get("id", "") == id
 		if not exact and (o.epuise or not (id in o.def.get("tient_lieu_de", []) or str(o.def.get("categorie", "")) == id)):
@@ -1294,7 +1296,7 @@ func repoussoir_proche(p: Vector2) -> Vector2:
 	var reg: Dictionary = Donnees.carte.get("predateurs", {})
 	var rep: Dictionary = reg.get("repoussoirs", {})
 	for o in places:
-		if not is_instance_valid(o):
+		if not is_instance_valid(o) or o.eteint:
 			continue
 		# par identifiant, ou par catégorie (le foyer d'une hutte est de la catégorie feu_camp)
 		var cle_r: String = o.def.get("id", "") if rep.has(o.def.get("id", "")) else str(o.def.get("categorie", ""))
@@ -1364,7 +1366,7 @@ func changements() -> Dictionary:
 		if is_instance_valid(o) and not o.is_queued_for_deletion():
 			p.append({"id": o.def["id"], "x": o.position.x, "y": o.position.y, "etat": o.vers_dict()})
 			# un feu qu'on nourrit : l'heure où il s'éteindra recule
-			s.append([o.def["id"], o.position, o.epuise, o.chantier, o.contenu, int((o.vie + Etat.temps_jeu) / 10.0) if o.vie > 0.0 else 0])
+			s.append([o.def["id"], o.position, o.epuise, o.eteint, o.chantier, o.contenu, int((o.vie + Etat.temps_jeu) / 10.0) if o.vie > 0.0 else 0])
 	if hash(s) != _dit.get("places", 0):
 		_dit["places"] = hash(s)
 		res["places"] = p
@@ -1447,7 +1449,7 @@ func _appliquer_places(liste: Array) -> void:
 			continue
 		restants.erase(trouve)
 		var et: Dictionary = e["etat"]
-		if trouve.epuise != bool(et.get("epuise", false)) or trouve.chantier != et.get("chantier", {}) \
+		if trouve.epuise != bool(et.get("epuise", false)) or trouve.eteint != bool(et.get("eteint", false)) or trouve.chantier != et.get("chantier", {}) \
 				or trouve.contenu != et.get("contenu", {}) or absf(trouve.vie - float(et.get("vie", -1.0))) > 10.0:
 			trouve.depuis_dict(et)
 	for o in restants:

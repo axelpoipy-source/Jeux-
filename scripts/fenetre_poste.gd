@@ -169,7 +169,7 @@ func _commencer() -> void:
 	Sons.interface("ouvrir")
 	# les pièces quittent leurs cases et entrent dans le bâtiment
 	for e in _entrees:
-		_voler(e["case"], _batiment, Donnees.icone_ressource(e["id"]), true)
+		_voler(e["case"], _batiment, Donnees.dessin_ressource(e["id"]), true)
 	_maj()
 
 
@@ -206,7 +206,7 @@ func _finir() -> void:
 	_faits += 1
 	# le produit sort du bâtiment vers sa case
 	for s in _sorties:
-		_voler(_batiment, s["case"], Donnees.icone_ressource(s["id"]), false)
+		_voler(_batiment, s["case"], Donnees.dessin_ressource(s["id"]), false)
 	_restant -= 1
 	if _restant > 0 and _peut():
 		_commencer()
@@ -216,17 +216,17 @@ func _finir() -> void:
 
 
 ## Une icône vole d'un contrôle à l'autre (entrée -> bâtiment, ou bâtiment -> sortie).
-func _voler(de: Control, vers: Control, icone: String, entre: bool) -> void:
-	if icone == "" or not is_instance_valid(de) or not is_instance_valid(vers):
+func _voler(de: Control, vers: Control, dessin: Texture2D, entre: bool) -> void:
+	if dessin == null or not is_instance_valid(de) or not is_instance_valid(vers):
 		return
 	var ic := TextureRect.new()
-	ic.texture = Donnees.texture(icone)
+	ic.texture = dessin
 	ic.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	ic.top_level = true
 	ic.z_index = 5
 	ic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	ic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	var taille := Vector2(CASE - 8, CASE - 8)     # l'icône garde sa taille de case en vol
+	var taille := Vector2(CASE - 12, CASE - 12)   # l'icône garde sa taille de case en vol
 	ic.size = taille
 	ic.scale = get_global_transform().get_scale()
 	add_child(ic)
@@ -300,21 +300,21 @@ func _cases(parent: Control, q: Dictionary, entree: bool) -> Array:
 		var bloc := VBoxContainer.new()
 		bloc.add_theme_constant_override("separation", 0)
 		grille.add_child(bloc)
-		var chemin := Donnees.icone_ressource(id)
+		var dessin := Donnees.dessin_ressource(id)
 		var c: Button = hud._case_sac(null, 0, not entree, CASE, Callable())
 		c.disabled = false
 		c.mouse_filter = Control.MOUSE_FILTER_PASS
 		c.tooltip_text = Donnees.nom_ressource(id)
-		if chemin != "":
+		if dessin:
 			var ic := TextureRect.new()
-			ic.texture = Donnees.texture(chemin)
+			ic.texture = dessin
 			ic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 			ic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 			ic.set_anchors_preset(Control.PRESET_FULL_RECT)
-			ic.offset_left = 4
-			ic.offset_top = 4
-			ic.offset_right = -4
-			ic.offset_bottom = -4
+			ic.offset_left = 6
+			ic.offset_top = 6
+			ic.offset_right = -6
+			ic.offset_bottom = -6
 			ic.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			c.add_child(ic)
 		if int(q[id]) > 1:
@@ -338,22 +338,22 @@ func _cases(parent: Control, q: Dictionary, entree: bool) -> Array:
 func _vignette(t: Dictionary, i: int) -> Button:
 	var sortie: Dictionary = t.get("sortie", {})
 	var id: String = sortie.keys()[0] if not sortie.is_empty() else ""
-	var chemin := Donnees.icone_ressource(id)
+	var dessin := Donnees.dessin_ressource(id)
 	var b: Button = hud._case_sac(null, 0, i == _choix, 24, func():
 		if _en_cours:
 			return
 		poste.set_meta("choix_fenetre", i)     # gardé pour la prochaine ouverture aussi
 		hud._remplir.call_deferred(poste))
-	if chemin != "":
+	if dessin:
 		var ic := TextureRect.new()
-		ic.texture = Donnees.texture(chemin)
+		ic.texture = dessin
 		ic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		ic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		ic.set_anchors_preset(Control.PRESET_FULL_RECT)
-		ic.offset_left = 2
-		ic.offset_top = 2
-		ic.offset_right = -2
-		ic.offset_bottom = -2
+		ic.offset_left = 3
+		ic.offset_top = 3
+		ic.offset_right = -3
+		ic.offset_bottom = -3
 		ic.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		b.add_child(ic)
 	var noms := []

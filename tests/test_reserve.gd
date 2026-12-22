@@ -95,6 +95,8 @@ func _loin_du_camp(E: Node) -> void:
 	E.sac_plein.connect(func(): trop[0] += 1)
 	_p.agir_sur(o)
 	verifier(trop[0] == 1, "le refus se voit (sac qui tremble)")
+	var phrase: Label = _p.hud._phrase
+	verifier(phrase.visible and phrase.text.begins_with("Ton sac est plein"), "et une petite phrase le dit (« %s »)" % phrase.text)
 	k.retirer_objet(o)
 	verifier(E.trop_charge(), "au-delà de la limite, on est trop chargé")
 	# s'alléger : un ballot à terre, repris ensuite
