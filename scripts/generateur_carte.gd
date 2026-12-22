@@ -47,18 +47,26 @@ func _init(g: int) -> void:
 
 
 # ------------------------------------------------------------------ intérieur des grottes
-## Grottes ouvertes par la tribu, dans l'ordre de la première visite (gardé dans la sauvegarde) :
+## Grottes dont la tribu s'est approchée, dans l'ordre (gardé dans la sauvegarde) :
 ## [{"cle", "x", "y", "biome"}]. Leur rang donne leur place sous terre (data/carte/grottes.json).
 var grottes: Array = []
 var _galeries: Dictionary = {}       # rang -> GenerateurGrotte
 var _j_sous_terre := 1 << 30         # première rangée de cases du sous-sol
 
 
-## Rang de la grotte ouverte par cette entrée (elle s'ajoute à la liste à la première visite).
-func ouvrir_grotte(cle: String, p: Vector2, biome: String) -> int:
+## Rang de la grotte de cette entrée, -1 si elle n'est pas encore dans la liste.
+func rang_ouverte(cle: String) -> int:
 	for k in grottes.size():
 		if grottes[k]["cle"] == cle:
 			return k
+	return -1
+
+
+## Rang de la grotte ouverte par cette entrée (elle s'ajoute à la liste la première fois).
+func ouvrir_grotte(cle: String, p: Vector2, biome: String) -> int:
+	var deja := rang_ouverte(cle)
+	if deja >= 0:
+		return deja
 	grottes.append({"cle": cle, "x": p.x, "y": p.y, "biome": biome})
 	return grottes.size() - 1
 
@@ -66,12 +74,29 @@ func ouvrir_grotte(cle: String, p: Vector2, biome: String) -> int:
 func galerie(rang: int) -> GenerateurGrotte:
 	if rang < 0 or rang >= grottes.size():
 		return null
-	if not _galeries.has(rang):
+	while preparer_galerie(rang):
+		pass
+	return _galeries[rang]
+
+
+var _en_creusement: Dictionary = {}  # rang -> GenerateurGrotte pas encore fini
+
+
+## Creuse les galeries de ce rang, une étape par appel (quelques millisecondes) ; vrai tant qu'il en reste.
+func preparer_galerie(rang: int) -> bool:
+	if _galeries.has(rang):
+		return false
+	if not _en_creusement.has(rang):
 		var g: Dictionary = grottes[rang]
 		var cg: Dictionary = Donnees.grottes
-		_galeries[rang] = GenerateurGrotte.new(graine, str(g["cle"]),
-			Vector2i(rang * int(cg.get("pas_morceaux", 8)), int(cg.get("rang_morceau", 1300))), str(g["biome"]), case_u, n_morceau)
-	return _galeries[rang]
+		_en_creusement[rang] = GenerateurGrotte.new(graine, str(g["cle"]),
+			Vector2i(rang * int(cg.get("pas_morceaux", 8)), int(cg.get("rang_morceau", 1300))), str(g["biome"]), case_u, n_morceau, true)
+		return true
+	if _en_creusement[rang].avancer():
+		return true
+	_galeries[rang] = _en_creusement[rang]
+	_en_creusement.erase(rang)
+	return false
 
 
 func sous_terre(p: Vector2) -> bool:

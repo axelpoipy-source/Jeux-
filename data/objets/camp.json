@@ -766,6 +766,37 @@
       ]
     },
     {
+      "id": "trou_eau",
+      "nom": "trou d'eau",
+      "plan": "jeu",
+      "categorie": "camp",
+      "sprite": {
+        "feuille": "sprites/camp/trou_eau.png",
+        "cadre": [
+          36,
+          24
+        ],
+        "animations": {
+          "statique": {
+            "ligne": 0,
+            "frames": 3,
+            "fps": 1.5
+          }
+        }
+      },
+      "portee_action_px": 6,
+      "camp": {
+        "eau_potable": true
+      },
+      "action": "boire",
+      "libelle_action": "Boire au trou d'eau",
+      "duree_usage": 1.5,
+      "effet_besoins": {
+        "eau": 40
+      },
+      "evenement": "eau_bue"
+    },
+    {
       "id": "puits",
       "nom": "puits",
       "plan": "jeu",

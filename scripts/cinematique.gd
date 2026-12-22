@@ -14,6 +14,10 @@ const BOUFFEES := preload("res://assets/cinematique/bouffees.png")
 const DESSINEES := ["lueur", "fumee", "grains", "herbes", "rayons", "eclats", "drapeau", "foule", "boulets"]
 const LUMIERE := 1 << 8         # calque de lumière réservé à la cinématique
 
+const INCRUSTE := preload("res://assets/shaders/incruste.gdshader")
+const OMBRE_PORTEE := preload("res://assets/shaders/ombre_portee.gdshader")
+const PROFONDEUR := 4.5         # une unité vers le fond de l'image vaut autant de sol que 4,5 en travers
+const FOULEE := 24.0            # sol parcouru en un cycle de marche (deux pas) par un adulte à l'échelle 1
 const PLAN := preload("res://scripts/plan_cinematique.gdshader")
 
 signal fini                     # le joueur a touché « Démarrer »
@@ -231,7 +235,20 @@ func _creer_scene(s: Dictionary, atelier: SubViewport) -> void:
 	s["noeud"] = n
 	for c in s["decl"]["couches"]:
 		c["_debut"] = s["debut"]
-		s["couches"].append({"decl": c, "noeud": _creer_couche(n, c)})
+		var couche := {"decl": c}
+		var gens: Dictionary = s["decl"].get("gens", {})
+		if _vivant(c):
+			_tracer_marche(couche, s["fin"] - s["debut"])
+			if gens.has("sol") and not couche["pas"].is_empty():
+				var traces := Node2D.new()
+				traces.draw.connect(_dessiner_pas.bind(traces, couche, gens))
+				traces.light_mask = LUMIERE
+				n.add_child(traces)
+				couche["traces"] = traces
+		couche["noeud"] = _creer_couche(n, c)
+		if _vivant(c) and not gens.is_empty():
+			_incruster(couche, gens)
+		s["couches"].append(couche)
 
 
 func _creer_couche(parent: Node2D, c: Dictionary) -> Node2D:
@@ -321,6 +338,147 @@ func _creer_humain(c: Dictionary) -> AnimatedSprite2D:
 			ombre.draw_circle(Vector2.ZERO, 10.0, teinte))
 		sp.add_child(ombre)
 	return sp
+
+
+## Une personne ou une bête, à fondre dans le décor et dont les pas suivent le chemin.
+static func _vivant(c: Dictionary) -> bool:
+	return c.has("humain") or c.has("bete") or c.get("vivant", false)
+
+
+## Le chemin d'un marcheur, au sol : « trajet » [instant, x, y, taille, sol parcouru, marche ou non] et « pas », l'endroit
+## et l'instant où chaque pied se pose. L'image de marche se déduit du sol parcouru : le pied posé ne glisse jamais.
+func _tracer_marche(couche: Dictionary, longueur: float) -> void:
+	var c: Dictionary = couche["decl"]
+	var trajet: Array = []
+	if c.has("etapes"):
+		for e in c["etapes"]:
+			trajet.append([float(e[0]), float(e[1]), float(e[2]), float(e[4]) if e.size() > 4 else 1.0, 0.0, _marche(str(e[3]))])
+	elif c.has("vers"):
+		var t0 := float(c.get("de", 0.0))
+		var t1 := float(c.get("a", longueur + FONDU))
+		var e = c.get("echelle", 1.0)
+		trajet.append([t0, float(c["x"]), float(c["y"]), float(e[0]) if e is Array else float(e), 0.0, true])
+		trajet.append([t1, float(c["vers"][0]), float(c["vers"][1]), float(e[1]) if e is Array else float(e), 0.0, false])
+	for k in range(1, trajet.size()):
+		trajet[k][4] = trajet[k - 1][4] + sol_parcouru(trajet[k - 1], trajet[k])
+	var pas: Array = []
+	var demi := float(c.get("foulee", FOULEE)) / 2.0
+	for k in range(1, trajet.size()):
+		var a: Array = trajet[k - 1]
+		var b: Array = trajet[k]
+		if not a[5] or b[4] - a[4] < 0.01:
+			continue
+		var n := ceili(a[4] / demi)
+		while n * demi < b[4]:
+			var f: float = (n * demi - a[4]) / (b[4] - a[4])
+			pas.append([lerpf(a[0], b[0], f), lerpf(a[1], b[1], f), lerpf(a[2], b[2], f), lerpf(a[3], b[3], f), n % 2])
+			n += 1
+	couche["trajet"] = trajet
+	couche["pas"] = pas
+
+
+static func _marche(anim: String) -> bool:
+	return anim.begins_with("marche") or anim.begins_with("course")
+
+
+## Le sol entre deux points d'un trajet, en unités d'un marcheur à l'échelle 1 (la taille dit la distance à l'œil).
+static func sol_parcouru(a: Array, b: Array) -> float:
+	return Vector2(b[1] - a[1], (b[2] - a[2]) * PROFONDEUR).length() / ((a[3] + b[3]) / 2.0)
+
+
+## Sol parcouru à l'instant t de la scène.
+static func _sol_a(trajet: Array, t: float) -> float:
+	var k := 0
+	while k + 1 < trajet.size() and t >= trajet[k + 1][0]:
+		k += 1
+	if k + 1 >= trajet.size():
+		return trajet[k][4]
+	return lerpf(trajet[k][4], trajet[k + 1][4], clampf((t - trajet[k][0]) / (trajet[k + 1][0] - trajet[k][0]), 0.0, 1.0))
+
+
+## Fond un personnage dans sa scène (« gens » : lumière, ombre, contour, brume, sol ; voir data/cinematique.json).
+func _incruster(couche: Dictionary, gens: Dictionary) -> void:
+	var c: Dictionary = couche["decl"]
+	var n: AnimatedSprite2D = couche["noeud"]
+	var ancien := n.material as ShaderMaterial
+	var m := ShaderMaterial.new()
+	m.shader = INCRUSTE
+	if ancien != null:
+		for cle in ["de", "vers", "nombre"]:
+			m.set_shader_parameter(cle, ancien.get_shader_parameter(cle))
+	for cle in ["clair", "sombre", "contour", "brume"]:
+		if gens.has(cle):
+			m.set_shader_parameter(cle, Color(str(gens[cle])))
+	m.set_shader_parameter("grain", float(_finesse))
+	m.set_shader_parameter("pieds", float(gens.get("pieds", 0.0)))
+	m.set_shader_parameter("sens", -1.0 if n.flip_h else 1.0)
+	n.material = m
+	couche["gens"] = gens
+	if n.has_node("Projetee"):
+		var o := ShaderMaterial.new()
+		o.shader = OMBRE_PORTEE
+		o.set_shader_parameter("teinte", Color(str(gens.get("ombre", "000000"))))
+		o.set_shader_parameter("force", float(gens.get("force_ombre", 0.55)))
+		n.get_node("Projetee").material = o
+		n.get_node("Projetee").modulate = Color.WHITE
+	var contact := Node2D.new()      # la tache sombre sous les pieds
+	contact.show_behind_parent = true
+	contact.light_mask = LUMIERE
+	var large := float(c.get("contact", 7.0))
+	contact.draw.connect(func():
+		for k in 2:
+			contact.draw_set_transform(Vector2(0, -0.5), 0.0, Vector2(1.0, 0.26))
+			contact.draw_circle(Vector2.ZERO, large * (1.0 - 0.35 * k), Color(Color(str(gens.get("ombre", "000000"))), 0.32)))
+	n.add_child(contact)
+
+
+## La lumière tourne autour de celui qui marche ; elle faiblit loin du feu (« portee »), la brume le gagne au loin.
+func _eclairer(couche: Dictionary) -> void:
+	var n: Node2D = couche["noeud"]
+	if n.position.distance_squared_to(couche.get("eclaire", Vector2.INF)) < 9.0:       # quelques pas plus loin, pas à chaque image
+		return
+	couche["eclaire"] = n.position
+	var g: Dictionary = couche["gens"]
+	var m := n.material as ShaderMaterial
+	var d := Vector2(float(g["source"][0]), float(g["source"][1])) - (n.position - Vector2(0, 14.0 * n.scale.y))
+	m.set_shader_parameter("source", d.normalized() if d.length() > 0.1 else Vector2.UP)
+	if g.has("portee"):
+		if n.has_node("Projetee"):      # l'ombre fuit le feu et tourne avec celui qui marche
+			var fuite := n.position - Vector2(float(g["source"][0]), float(g["source"][1]) + 6.0)
+			var loin := maxf(fuite.length(), 1.0)
+			var long := clampf(loin / 45.0, 0.7, 1.5)
+			var o: Node2D = n.get_node("Projetee")
+			o.transform = Transform2D(Vector2(1, 0), Vector2(-fuite.x / loin * long, -fuite.y / loin * long * 0.6), Vector2(0, -1))
+		m.set_shader_parameter("face", clampf((float(g["source"][1]) + 6.0 - n.position.y) / 14.0, -1.0, 1.0))
+		m.set_shader_parameter("force", clampf(1.25 - d.length() / float(g["portee"]), 0.15, 1.0))
+	m.set_shader_parameter("voile", clampf((1.0 - n.scale.y) * float(g.get("voile", 0.0)) + float(g.get("voile_partout", 0.0)), 0.0, 0.8))
+
+
+## Sous un marcheur : l'empreinte de chacun de ses pas, et la poussière (ou la neige) que son pied soulève.
+func _dessiner_pas(n: Node2D, couche: Dictionary, gens: Dictionary) -> void:
+	var t: float = temps - float(couche["decl"]["_debut"])
+	var voile: float = couche["noeud"].modulate.a
+	var trace := Color(str(gens.get("trace", gens["sol"])))
+	var sol := Color(str(gens["sol"]))
+	var poids := float(couche["decl"].get("contact", 7.0)) / 7.0
+	if voile <= 0.0:
+		return
+	for p in couche["pas"]:
+		var age: float = t - p[0]
+		if age < 0.0:
+			break
+		var k: float = p[3] * poids
+		if age < 6.0:
+			trace.a = 0.4 * voile * minf(1.0, (6.0 - age) / 3.0)
+			n.draw_rect(Rect2((Vector2(p[1] - 1.2 * k, p[2] - 1.0 + p[4] * 1.2 * k) * 2.0).round() / 2.0, Vector2(maxf(1.0, 2.4 * k), maxf(0.5, 0.8 * k))), trace)
+		if age < 0.7:
+			var f := age / 0.7
+			sol.a = float(gens.get("poussiere", 0.5)) * voile * (1.0 - f)
+			var tirage := hash(int(p[1] * 10.0))
+			for q in 2:
+				var ou := Vector2(p[1] + (q * 2 - 1) * (1.5 + 3.0 * f) * k, p[2] - (0.8 + 2.6 * f * (0.6 + 0.4 * ((tirage + q) % 3))) * k)
+				var taille := clampi(roundi((1.4 + 2.2 * f) * k) - 1, 0, 17)
+				n.draw_texture_rect_region(BOUFFEES, Rect2((ou * 2.0).round() / 2.0 - Vector2(21, 21), Vector2(42, 42)), Rect2(taille * 84, ((tirage + q) % 4) * 84, 84, 84), sol)
 
 
 ## Un morceau du décor lui-même (« points » en pixels de l'image), reposé à sa place : il peut bouger (recul, balance)
@@ -991,6 +1149,22 @@ func _poser_scene(s: Dictionary, vue: TextureRect) -> void:
 			if n.animation != anim:
 				n.play(anim)
 			n.speed_scale = float(c.get("allure", 1.0))
+		if couche.has("trajet"):
+			var marche: bool = _marche(n.animation) and couche["trajet"].size() > 1
+			if marche:                # l'image suit le sol parcouru, jamais l'horloge
+				var images: int = n.sprite_frames.get_frame_count(n.animation)
+				var tour: float = _sol_a(couche["trajet"], t) / float(c.get("foulee", FOULEE)) * images + float(c.get("decale", 0.0))
+				if n.is_playing():
+					n.pause()
+				n.frame = posmod(int(floorf(tour)), images)
+			elif not n.is_playing():
+				n.play()
+			n.visible = n.modulate.a > 0.0
+			if couche.has("gens"):
+				_eclairer(couche)
+			if couche.has("traces") and absf(temps - float(couche.get("trace", -1.0))) > 0.06:
+				couche["traces"].queue_redraw()
+				couche["trace"] = temps
 		if c.has("une_fois"):         # une animation jouée une seule fois à chacun de ces instants (tir, explosion)
 			_jouer_une_fois(n, c["une_fois"], t)
 		if n is AnimatedSprite2D and n.has_node("Projetee"):

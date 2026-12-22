@@ -2,6 +2,31 @@
   "note": "Notes de mises à jour montrées dans le petit onglet discret (rouleau de peau). La plus récente EN PREMIER. Une entrée par publication : id unique (date + lettre), date lisible, notes courtes pour un joueur (une phrase, sans jargon), chacune avec une icône (chemin sous assets/, 20x20 px fins conseillé). Marche à suivre : CLAUDE.md, section « Notes de mises à jour ».",
   "mises_a_jour": [
     {
+      "id": "2026-12-22zh",
+      "date": "23 décembre, nuit",
+      "notes": [
+        {"icone": "ui/besoin_eau.png", "texte": "Dès le feu maîtrisé, creuse un trou d'eau bordé de pierres : ta tribu boit au camp."},
+        {"icone": "ui/icone_camp.png", "texte": "Tes villageois vont boire chacun leur tour, au trou d'eau, au puits ou à la rive."},
+        {"icone": "ui/carte_tribu.png", "texte": "Un villageois coincé contre un rocher ne piétine plus : il part faire autre chose."}
+      ]
+    },
+    {
+      "id": "2026-12-22zg",
+      "date": "23 décembre, nuit",
+      "notes": [
+        {"icone": "ui/icone_camp.png", "texte": "Cinématique : chacun marche d'un vrai pas, sans piétiner ni glisser."},
+        {"icone": "ui/branche_feu.png", "texte": "Cinématique : le feu et le soleil éclairent les personnages, et leur ombre s'allonge au sol."},
+        {"icone": "ui/ressources/herbes.png", "texte": "Cinématique : les pieds s'enfoncent dans l'herbe et la neige, et soulèvent la poussière."}
+      ]
+    },
+    {
+      "id": "2026-12-22zf",
+      "date": "22 décembre, nuit",
+      "notes": [
+        {"icone": "ui/mises_a_jour/carte.png", "texte": "Tu entres dans les grottes presque aussitôt : touche l'entrée ou marche dedans."}
+      ]
+    },
+    {
       "id": "2026-12-22ze",
       "date": "22 décembre, nuit",
       "notes": [
