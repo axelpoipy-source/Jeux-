@@ -69,6 +69,15 @@
     "pl_ant_63": "d7c7ac"
   },
   "assets": [
+    "cinematique/age_cite.png",
+    "cinematique/age_village.png",
+    "cinematique/avant_plan.png",
+    "cinematique/champs.png",
+    "cinematique/clairiere.png",
+    "cinematique/falaise.png",
+    "cinematique/grotte.png",
+    "cinematique/lisiere.png",
+    "cinematique/ville.png",
     "props/atelier/bronze_pl.png",
     "props/atelier/fer_0.png",
     "props/atelier/fer_1.png",

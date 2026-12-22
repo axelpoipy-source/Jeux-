@@ -1054,18 +1054,36 @@ func secouer(b: Control) -> void:
 
 ## Une icône (sans texte) s'élève au-dessus d'un personnage et s'efface : ce qu'il vient de manger…
 func icone_au_dessus(n: Node2D, chemin: String) -> void:
-	var t := Donnees.texture(chemin)
-	if t == null or not is_instance_valid(n):
-		return
+	if is_instance_valid(n):
+		_elever_icone(n, Vector2(0, -34), Donnees.texture(chemin))
+
+
+## La même, à un endroit de la carte (point touché hors d'atteinte, objet qu'on vient de poser) : une
+## seule à la fois, la nouvelle remplace l'ancienne.
+var _icone_du_point: Sprite2D = null
+
+
+func icone_au_point(p: Vector2, t: Texture2D, grossir := 1) -> void:
+	if is_instance_valid(_icone_du_point):
+		_icone_du_point.queue_free()
+	_icone_du_point = _elever_icone(partie.monde, p - Vector2(0, 10), t)
+	if _icone_du_point:
+		_icone_du_point.scale = Vector2.ONE * grossir      # échelle entière : pixels nets
+
+
+func _elever_icone(parent: Node2D, p: Vector2, t: Texture2D) -> Sprite2D:
+	if t == null:
+		return null
 	var s := Sprite2D.new()
 	s.texture = t
-	s.position = Vector2(0, -34)
+	s.position = p
 	s.z_index = 50
-	n.add_child(s)
+	parent.add_child(s)
 	var tw := s.create_tween().set_parallel()
-	tw.tween_property(s, "position:y", -50.0, 1.0).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	tw.tween_property(s, "position:y", p.y - 16.0, 1.0).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 	tw.tween_property(s, "modulate:a", 0.0, 0.5).set_delay(0.6)
 	tw.chain().tween_callback(s.queue_free)
+	return s
 
 
 func marquer_cible(o: Node) -> void:

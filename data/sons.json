@@ -388,6 +388,128 @@
         1.0
       ],
       "bus": "Musique"
+    },
+    "canon": {
+      "fichiers": [
+        "cinematique/canon_1.ogg",
+        "cinematique/canon_2.ogg"
+      ],
+      "volume_db": 0,
+      "hauteur": [
+        0.94,
+        1.06
+      ],
+      "bus": "Bruits"
+    },
+    "canon_loin": {
+      "fichiers": [
+        "cinematique/canon_loin.ogg"
+      ],
+      "volume_db": 0,
+      "hauteur": [
+        1.0,
+        1.0
+      ],
+      "bus": "Bruits"
+    },
+    "bataille": {
+      "fichiers": [
+        "cinematique/bataille_bruit.ogg"
+      ],
+      "volume_db": 0,
+      "hauteur": [
+        1.0,
+        1.0
+      ],
+      "bus": "Bruits"
+    },
+    "clameur": {
+      "fichiers": [
+        "cinematique/clameur.ogg"
+      ],
+      "volume_db": 0,
+      "hauteur": [
+        1.0,
+        1.0
+      ],
+      "bus": "Bruits"
+    },
+    "train": {
+      "fichiers": [
+        "cinematique/train.ogg"
+      ],
+      "volume_db": 0,
+      "hauteur": [
+        1.0,
+        1.0
+      ],
+      "bus": "Bruits"
+    },
+    "fusee": {
+      "fichiers": [
+        "cinematique/fusee.ogg"
+      ],
+      "volume_db": 0,
+      "hauteur": [
+        1.0,
+        1.0
+      ],
+      "bus": "Bruits"
+    },
+    "ville": {
+      "fichiers": [
+        "cinematique/ville.ogg"
+      ],
+      "volume_db": 0,
+      "hauteur": [
+        1.0,
+        1.0
+      ],
+      "bus": "Bruits"
+    },
+    "fauche": {
+      "fichiers": [
+        "cinematique/fauche.ogg"
+      ],
+      "volume_db": 0,
+      "hauteur": [
+        1.0,
+        1.0
+      ],
+      "bus": "Bruits"
+    },
+    "cloches": {
+      "fichiers": [
+        "cinematique/cloches.ogg"
+      ],
+      "volume_db": 0,
+      "hauteur": [
+        1.0,
+        1.0
+      ],
+      "bus": "Bruits"
+    },
+    "mammouth": {
+      "fichiers": [
+        "cinematique/mammouth.ogg"
+      ],
+      "volume_db": 0,
+      "hauteur": [
+        1.0,
+        1.0
+      ],
+      "bus": "Bruits"
+    },
+    "etincelle": {
+      "fichiers": [
+        "cinematique/etincelle.ogg"
+      ],
+      "volume_db": 0,
+      "hauteur": [
+        1.0,
+        1.0
+      ],
+      "bus": "Bruits"
     }
   },
   "interface": {
@@ -471,12 +593,24 @@
     "ramer": "ramer",
     "_appuis": "Demande d'Axel (21/12) : bruit des pas trop rapide. Le pas sonne quand l'animation arrive sur l'image où le pied se pose (une par foulée, le pied d'appui), au lieu d'un pas tous les distance_px. Clé : animation (avec sa vue, sinon sans) ; valeur : images d'appui. distance_px ne sert plus qu'aux animations absentes d'ici.",
     "appuis": {
-      "marche": [0],
-      "marche_face": [1],
-      "marche_dos": [4],
-      "course": [2],
-      "course_face": [7],
-      "course_dos": [3]
+      "marche": [
+        0
+      ],
+      "marche_face": [
+        1
+      ],
+      "marche_dos": [
+        4
+      ],
+      "course": [
+        2
+      ],
+      "course_face": [
+        7
+      ],
+      "course_dos": [
+        3
+      ]
     },
     "eau": "pas_eau",
     "biomes": {

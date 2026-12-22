@@ -82,7 +82,7 @@ func _donnees() -> void:
 		verifier(G.paroles(e).length() > 0 and str(e.get("explication", "")).length() <= 180,
 			"étape %s : le guide parle, en peu de mots (%d signes)" % [id, str(e.get("explication", "")).length()])
 		verifier(D.texture(str(e.get("icone", ""))) != null, "étape %s : icône %s" % [id, e.get("icone", "")])
-		for cle in ["condition", "quand", "fin"]:
+		for cle in ["condition", "quand", "fin", "urgent"]:
 			if not e.has(cle):
 				continue
 			var c: Dictionary = e[cle]
@@ -204,9 +204,14 @@ func _deroule() -> void:
 	m["besoins"]["eau"] = 95.0
 	_avancer()
 	verifier(_id() == "repas", "après avoir bu, le guide revient à l'objectif")
-	m["besoins"]["eau"] = 20.0
+	m["besoins"]["eau"] = 35.0
 	_avancer()
 	verifier(_id() == "repas", "le rappel de soif ne revient pas une deuxième fois")
+	m["besoins"]["eau"] = 20.0
+	_avancer()
+	verifier(_id() == "soif", "sauf quand la réserve est presque vide")
+	m["besoins"]["eau"] = 95.0
+	_avancer()
 	m["besoins"]["eau"] = 100.0
 
 	# après le feu : la suite jusqu'au bronze (cordes, vannerie, argile, poterie, cuivre, étain)
