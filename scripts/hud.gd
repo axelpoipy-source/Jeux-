@@ -616,6 +616,35 @@ func cadre_cuit(chemin: String, marge: int, taille: Vector2, centre := true) -> 
 	return r
 
 
+## Grande image sans répétition (paroi de grotte), coupée au centre à la taille donnée, au bord
+## déchiqueté : « masque » (9 tranches) découpe la roche, « bord » pose l'ombre par-dessus.
+func _paroi_cuite(paroi: Dictionary, taille: Vector2) -> TextureRect:
+	var marge := int(paroi["marge"])
+	var bord := cadre_cuit(paroi["bord"], marge, taille)
+	var cle := "paroi|%s|%s" % [paroi["image"], bord.texture.get_size()]
+	if not _cadres_cuits.has(cle):
+		var ombre: Image = bord.texture.get_image()
+		var masque: Image = cuire_9_tranches(Donnees.texture(paroi["masque"]), marge, taille).get_image()
+		var roche: Image = Donnees.image_art(paroi["image"]).duplicate()
+		roche.convert(Image.FORMAT_RGBA8)
+		var t := ombre.get_size()
+		var r := roche.get_size()
+		var fond := Image.create(t.x, t.y, false, Image.FORMAT_RGBA8)
+		# centrée ; un écran plus grand que l'image la voit seulement reprendre sur ses côtés
+		var d := (t - r) / 2
+		for x in range(d.x - r.x * ceili(maxf(d.x, 0) / r.x), t.x, r.x):
+			for y in range(d.y - r.y * ceili(maxf(d.y, 0) / r.y), t.y, r.y):
+				fond.blit_rect(roche, Rect2i(Vector2i.ZERO, r), Vector2i(x, y))
+		var img := Image.create(t.x, t.y, false, Image.FORMAT_RGBA8)
+		img.blit_rect_mask(fond, masque, Rect2i(Vector2i.ZERO, t), Vector2i.ZERO)
+		img.blend_rect(ombre, Rect2i(Vector2i.ZERO, t), Vector2i.ZERO)
+		var cuite := ImageTexture.create_from_image(img)
+		cuite.set_size_override(t / Donnees.ECHELLE_ART)
+		_cadres_cuits[cle] = cuite
+	bord.texture = _cadres_cuits[cle]
+	return bord
+
+
 ## Remplace le style d'un panneau par son cadre cuit à sa taille (rappelé quand il change de taille).
 func _cuire_panneau(p: PanelContainer) -> void:
 	if not is_instance_valid(p) or p.size.x < 1 or p.size.y < 1:
@@ -2025,7 +2054,11 @@ func _remplir_arbre(boite: Control) -> void:
 	page.add_child(fond)
 	var peau_r := Rect2(Vector2(14, 30), taille - Vector2(28, 42))
 	var m: int = int(h.get("arbre_peau_marge", 20))
-	var peau := cadre_cuit(h["arbre_peau"], m * Donnees.ECHELLE_ART, peau_r.size)
+	var peau: TextureRect
+	if h.has("arbre_paroi"):
+		peau = _paroi_cuite(h["arbre_paroi"], peau_r.size)
+	else:
+		peau = cadre_cuit(h["arbre_peau"], m * Donnees.ECHELLE_ART, peau_r.size)
 	peau.position = peau_r.position
 	page.add_child(peau)
 	# motifs peints sur la peau, discrets, derrière l'arbre (main négative, animal…)
@@ -2033,7 +2066,7 @@ func _remplir_arbre(boite: Control) -> void:
 		var img := TextureRect.new()
 		img.texture = Donnees.texture(mo["image"])
 		var coin: Vector2 = Vector2(mo.get("coin", [0, 1])[0], mo.get("coin", [0, 1])[1])
-		var marge := Vector2(m, m) * 1.3
+		var marge := Vector2.ONE * float(h.get("arbre_motifs_marge", m * 1.3))
 		img.position = (peau_r.position + marge + (peau_r.size - marge * 2 - img.texture.get_size()) * coin).round()
 		img.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		page.add_child(img)
