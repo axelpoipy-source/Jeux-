@@ -325,7 +325,7 @@ def tuile(terrain: str, m: int, var: int, k: int = PERIODE, tex=None) -> np.ndar
             for x in range(T):
                 if dedans[y, x]:
                     continue
-                voisins = [e[y + 1 + dy, x + 1 + dx] for dy, dx in ((-1, 0), (1, 0), (0, -1), (0, 1), (-2, 0))]
+                voisins = [e[y + 1 + dy, x + 1 + dx] for dy, dx in ((-1, 0), (1, 0), (0, -1), (0, 1), (-2, 0)) if y + 1 + dy >= 0]
                 if any(voisins):
                     img[y, x] = PAL["eau_2"]
     return img

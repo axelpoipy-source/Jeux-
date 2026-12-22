@@ -556,7 +556,9 @@ func _masque_morceau(d: Dictionary) -> Image:
 			for a in autour:
 				var di := clampi(1 + x * PAS_MASQUE + a.x, 0, cote - 1)
 				var dj := clampi(1 + y * PAS_MASQUE + a.y, 0, cote - 1)
-				if _chauds.get(biomes[dj * cote + di], false):
+				var b: String = biomes[dj * cote + di]
+				# eau et rivages n'ont pas de climat à eux : celui du pays (une côte de désert reste sans neige)
+				if _chauds.get(b, false) or (b in ["cote", "mer", "lac", "riviere", "fleuve"] and gen.temperature(int(d["i0"]) + di, int(d["j0"]) + dj) > 0.18):
 					nb += 1
 			if nb >= 3:
 				img.set_pixel(x, y, Color.WHITE)

@@ -63,6 +63,7 @@ var camp: Dictionary = {}           # data/camp.json : campement (tâches, logem
 var reglages: Dictionary = {}       # data/reglages.json : panneau Réglages et options (curseurs de volume)
 var monde_vivant: Dictionary = {}   # data/monde_vivant.json : tribus, villages et routes qui grandissent avec le joueur
 var carte: Dictionary = {}          # data/carte/generation.json : carte vue de dessus (terrains, biomes, peuplement)
+var emprises: Dictionary = {}       # data/carte/emprises.json : boîte visible et base de chaque dessin du décor
 var grottes: Dictionary = {}        # data/carte/grottes.json : intérieur des grottes (galeries, trouvailles, obscurité)
 var atlas: Dictionary = {}          # data/carte/atlas.json : carte du monde qui se dévoile (couleurs, lieux, zoom)
 var effets: Dictionary = {}        # data/effets.json : effets visuels des actions (particules)
@@ -171,6 +172,7 @@ func charger() -> void:
 	outils_en_main = _lire(RACINE + "outils_en_main.json")
 	carte = _lire(RACINE + "carte/generation.json")
 	atlas = _lire(RACINE + "carte/atlas.json")
+	emprises = _lire(RACINE + "carte/emprises.json").get("objets", {})
 	grottes = _lire(RACINE + "carte/grottes.json")
 	monde_vivant = _lire(RACINE + "monde_vivant.json")
 	camp = _lire(RACINE + "camp.json")

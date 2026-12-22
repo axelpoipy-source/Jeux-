@@ -581,10 +581,12 @@ func _peupler(cx: int, cy: int, i0: int, j0: int, cote: int, ter: PackedByteArra
 						var pos := Vector2((i0 + 1 + di) * case_u + rng.randf_range(2.0, case_u - 2.0),
 							(j0 + 1 + dj) * case_u + rng.randf_range(2.0, case_u - 2.0))
 						var libre := true
-						for q in poses:
-							if q.distance_to(pos) < ecart:
-								libre = false
-								break
+						# (mondes récents : l'écart se juge plus bas, l'herbe n'empêche pas un arbre)
+						if _ceinture.is_empty():
+							for q in poses:
+								if q.distance_to(pos) < ecart:
+									libre = false
+									break
 						if not libre:
 							continue
 						if r.get("predateurs", false) and pos.distance_to(depart) < float(conf_pr.get("distance_depart_min_px", 0)):
@@ -600,6 +602,14 @@ func _peupler(cx: int, cy: int, i0: int, j0: int, cote: int, ter: PackedByteArra
 								poses.append(b["pos"])
 							res.append_array(betes)
 							break
+						if not _ceinture.is_empty():
+							var rang := _plan_de(id)
+							for q in res:
+								if q["pos"].distance_to(pos) < ecart and _plan_de(q["id"]) == rang:
+									libre = false
+									break
+							if not libre:
+								continue
 						var larg := float(Donnees.objets[id].get("sprite", {}).get("cadre", [0, 0])[0])
 						if larg >= larg_min:
 							var r_g := larg * f_grand
@@ -614,6 +624,7 @@ func _peupler(cx: int, cy: int, i0: int, j0: int, cote: int, ter: PackedByteArra
 						res.append({"id": id, "pos": pos, "cle": "%d:%d:%d" % [cx, cy, res.size()]})
 						break
 	_betes_posees.clear()
+	_ordonner_plans(cx, cy, i0, j0, cote, eau, biomes, res)
 	_feuilles_au_pied(cx, cy, i0, j0, cote, eau, res)
 	for g in conf.get("rencontres", {}).get("groupes", []):
 		_placer_rencontre(g, cx, cy, i0, j0, cote, eau, biomes, res)
@@ -627,6 +638,173 @@ func _peupler(cx: int, cy: int, i0: int, j0: int, cote: int, ter: PackedByteArra
 				res.append({"id": "_reflet", "pos": Vector2((i0 + 1 + di) * case_u + rng.randf_range(0, case_u),
 					(j0 + 1 + dj) * case_u + rng.randf_range(0, case_u)), "cle": ""})
 	return res
+
+
+# ------------------------------------------------------------------ premier et second plan
+enum {HERBE, PLANTE, TRONC, PIERRE, AU_SOL, BETE}
+var _plans_ids: Dictionary = {}
+
+
+## Place d'un objet dans l'ordre des plans (generation.json « plans »).
+func _plan_de(id: String) -> int:
+	if _plans_ids.has(id):
+		return _plans_ids[id]
+	var c: Dictionary = conf.get("plans", {})
+	var def: Dictionary = Donnees.objets.get(id, {})
+	var cat := str(def.get("categorie", ""))
+	var p := HERBE
+	if def.has("comportement") or def.has("aquatique") or def.is_empty():
+		p = BETE
+	elif def.get("action", "") == "miner" or cat in c.get("pierres", []):
+		p = PIERRE
+	elif id in c.get("au_sol", []):
+		p = AU_SOL
+	elif cat in c.get("troncs", []):
+		p = TRONC
+	elif cat in c.get("plantes", []):
+		p = PLANTE
+	_plans_ids[id] = p
+	return p
+
+
+## Boîte visible de l'objet posé en p (data/carte/emprises.json, sinon le cadre de son sprite).
+func boite(id: String, p: Vector2) -> Rect2:
+	var e: Array = Donnees.emprises.get(id, [])
+	if e.is_empty():
+		var c: Array = Donnees.objets.get(id, {}).get("sprite", {}).get("cadre", [8, 8])
+		return Rect2(p.x - float(c[0]) / 2.0, p.y - float(c[1]), float(c[0]), float(c[1]))
+	return Rect2(p.x + float(e[0]), p.y + float(e[1]), float(e[2]) - float(e[0]), float(e[3]) - float(e[1]))
+
+
+## Ce qui touche le sol : le pied d'un tronc ou d'un buisson, le bas d'une pierre.
+func base_au_sol(id: String, p: Vector2) -> Rect2:
+	var c: Dictionary = conf["plans"]
+	var b := boite(id, p)
+	if _plan_de(id) == PIERRE:
+		var h := b.size.y * float(c["profondeur"])
+		return Rect2(b.position.x, b.end.y - h, b.size.x, h)
+	var e: Array = Donnees.emprises.get(id, [])
+	var l := (float(e[5]) - float(e[4]) if not e.is_empty() else b.size.x * 0.4) * float(c["base_arbre"])
+	return Rect2(p.x - l / 2.0, p.y - l * 0.35, l, l * 0.35)
+
+
+## Une pierre posée en p passe-t-elle par-dessus la plante q (dont le pied est plus haut sur la carte) ?
+func pierre_sur_plante(id: String, p: Vector2, q: Dictionary) -> bool:
+	if q["pos"].y > p.y:
+		return false
+	var a := boite(id, p)
+	var b := boite(q["id"], q["pos"])
+	return a.intersection(b).get_area() > float(conf["plans"]["couvre_max"]) * minf(a.get_area(), b.get_area())
+
+
+## Deux gros éléments (troncs, pierres) sont-ils encastrés l'un dans l'autre ?
+func encastres(a: Dictionary, b: Dictionary) -> bool:
+	return base_au_sol(a["id"], a["pos"]).intersects(base_au_sol(b["id"], b["pos"]))
+
+
+## Range le décor du morceau par plans : troncs et gros rochers côte à côte et non l'un dans l'autre,
+## pierres derrière les arbres et les buissons, petits objets à ramasser devant. On déplace au plus
+## court, sans changer de biome ni toucher l'eau ; rien n'est retiré, sauf une pierre sans aucune place.
+func _ordonner_plans(cx: int, cy: int, i0: int, j0: int, cote: int, eau: PackedByteArray, biomes: Array, res: Array) -> void:
+	var c: Dictionary = conf.get("plans", {})
+	if c.is_empty() or conf.get("_sans_rangement", false):
+		return
+	var cote_u := n_morceau * case_u
+	var zone := Rect2(cx * cote_u, cy * cote_u, cote_u, cote_u)
+	var par_plan := {HERBE: [], PLANTE: [], TRONC: [], PIERRE: [], AU_SOL: [], BETE: []}
+	for o in res:
+		par_plan[_plan_de(o["id"])].append(o)
+	var portee := float(c["portee_px"])
+	var couvre := float(c["couvre_max"])
+	var cache := float(c["cache_max"])
+	var bord := float(c["bord_px"])
+	# boîtes calculées une fois : les essais ne font que les décaler
+	var bases: Array[Rect2] = []            # au sol : troncs, puis pierres déjà rangées
+	for o in par_plan[TRONC]:
+		var b0 := base_au_sol(o["id"], Vector2.ZERO)
+		o["pos"] = _glisser(o, portee * 0.5, zone, i0, j0, cote, eau, biomes, func(p: Vector2) -> bool:
+			var b := Rect2(b0.position + p, b0.size)
+			if b.position.x < zone.position.x or b.end.x > zone.end.x or b.position.y < zone.position.y:
+				return false
+			for q in bases:
+				if b.intersects(q):
+					return false
+			return true)[0]
+		bases.append(Rect2(b0.position + o["pos"], b0.size))
+	var plantes: Array = []                 # [boîte, pied, est un buisson, base]
+	for o in par_plan[TRONC] + par_plan[PLANTE]:
+		plantes.append([boite(o["id"], o["pos"]), o["pos"].y, _plan_de(o["id"]) == PLANTE, base_au_sol(o["id"], o["pos"])])
+	var retires_ici: Array = []
+	var rangees: Array[Rect2] = []          # boîtes des pierres rangées
+	for o in par_plan[PIERRE]:
+		var v0 := boite(o["id"], Vector2.ZERO)
+		var b0 := base_au_sol(o["id"], Vector2.ZERO)
+		var aire := v0.get_area()
+		var champ := Rect2(v0.position + o["pos"], v0.size).grow(portee)
+		var proches := plantes.filter(func(q): return champ.intersects(q[0]))
+		var voisins := bases.filter(func(q): return champ.intersects(q))
+		var g := _glisser(o, portee, zone, i0, j0, cote, eau, biomes, func(p: Vector2) -> bool:
+			var v := Rect2(v0.position + p, v0.size)
+			if v.position.x < zone.position.x + bord or v.end.x > zone.end.x - bord or v.position.y < zone.position.y:
+				return false
+			var b := Rect2(b0.position + p, b0.size)
+			for q in voisins:
+				if b.intersects(q):
+					return false
+			for q in proches:
+				if q[1] > p.y and not q[2]:
+					continue
+				var commun: float = v.intersection(q[0]).get_area()
+				if commun > 0.0 and commun > (couvre * minf(aire, q[0].get_area()) if q[1] <= p.y else cache * aire):
+					return false
+			return true)
+		if g[1]:
+			o["pos"] = g[0]
+			bases.append(Rect2(b0.position + g[0], b0.size))
+			rangees.append(Rect2(v0.position + g[0], v0.size))
+		else:
+			retires_ici.append(o)
+	for o in par_plan[AU_SOL]:
+		var v0 := boite(o["id"], Vector2.ZERO)
+		var champ := Rect2(v0.position + o["pos"], v0.size).grow(portee * 0.6)
+		# sous la ramure, oui ; ni dans le tronc, ni derrière un buisson ou une pierre
+		var genes: Array = rangees.filter(func(q): return champ.intersects(q))
+		for q in plantes:
+			if champ.intersects(q[0]):
+				genes.append(q[0] if q[2] else q[3])
+		o["pos"] = _glisser(o, portee * 0.6, zone, i0, j0, cote, eau, biomes, func(p: Vector2) -> bool:
+			var v := Rect2(v0.position + p, v0.size)
+			for q in genes:
+				if v.intersection(q).get_area() > 0.25 * v.get_area():
+					return false
+			return true)[0]
+	for o in retires_ici:
+		res.erase(o)
+
+
+## La place libre la plus proche de l'objet o (à portee au plus), jugée par convient : [position,
+## trouvée]. Mêmes biome et terre ferme qu'au départ ; sa place d'origine si rien ne convient.
+func _glisser(o: Dictionary, portee: float, zone: Rect2, i0: int, j0: int, cote: int, eau: PackedByteArray,
+		biomes: Array, convient: Callable) -> Array:
+	var p0: Vector2 = o["pos"]
+	if convient.call(p0):
+		return [p0, true]
+	var k0 := (floori(p0.y / case_u) - j0) * cote + floori(p0.x / case_u) - i0
+	var tour := float(posmod(hash([graine, o["cle"]]), 628)) / 100.0
+	var r := 8.0
+	while r <= portee:
+		var nb := 8 if r < 24.0 else 12
+		for a in nb:
+			var p := (p0 + Vector2.from_angle(tour + TAU * a / nb) * r).round()
+			if not zone.has_point(p):
+				continue
+			var k := (floori(p.y / case_u) - j0) * cote + floori(p.x / case_u) - i0
+			if biomes[k] != biomes[k0] or eau[k] + eau[k + 1] + eau[k + cote] + eau[k + cote + 1] != 0:
+				continue
+			if convient.call(p):
+				return [p, true]
+		r += 8.0 if r < 32.0 else 12.0
+	return [p0, false]
 
 
 ## Tas de feuilles au pied des arbres feuillus (generation.json « feuilles_au_pied ») : chacun de

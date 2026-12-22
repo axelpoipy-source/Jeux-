@@ -652,6 +652,19 @@
       {"objet": "feuilles_mortes", "nombre": 4, "distance_px": [40, 150]}
     ]
   },
+  "plans": {
+    "note": "Demande d'Axel (22/12) : un ordre logique de plans, pas une place vide autour de chaque chose. Herbes, fleurs et petites plantes poussent partout, sous les arbres et contre les rochers, et ne gênent personne. Une pierre (catégories « pierres », et tout ce qui se mine) qui passerait par-dessus un arbre ou un buisson (« plantes ») glisse derrière lui ou à côté ; un petit objet à ramasser (« au_sol ») glisse devant, bien visible. Troncs et gros rochers ne s'encastrent pas. couvre_max : part du plus petit dessin qu'une pierre peut couvrir ; cache_max : part de la pierre qu'un buisson peut cacher ; base_arbre : part de la largeur du pied qui compte comme tronc ; profondeur : part de la hauteur d'une pierre qui touche le sol ; portee_px : glissement le plus long ; bord_px : retrait des pierres au bord d'un morceau de carte (les morceaux se génèrent sans se voir). Dessins mesurés par outils/emprises.py.",
+    "pierres": ["rocher", "termitiere", "carcasse", "bois_mort"],
+    "plantes": ["arbre", "fruitier", "buisson", "baies", "plante_desert"],
+    "troncs": ["arbre", "fruitier"],
+    "au_sol": ["silex_sol", "branches_sol", "feuilles_mortes", "souche_amadouvier"],
+    "couvre_max": 0.08,
+    "cache_max": 0.5,
+    "base_arbre": 0.7,
+    "profondeur": 0.8,
+    "portee_px": 80,
+    "bord_px": 16
+  },
   "ceinture_froide": {
     "note": "Retour du critique (22/12) : des sapins et de la neige touchaient le désert à cactus, une montagne pouvant sortir en plein sable. Autour de chaque montagne la température est plafonnée selon la distance (paliers : [cases, température], entre eux on interpole) : prairie ou forêt au pied, puis savane, puis désert. Montagnes repérées sur une grille lâche de pas_cases, à marge près sous leur altitude (un petit sommet peut tomber entre deux points). Vaut pour les mondes nés depuis depuis_version (Etat.VERSION_MONDE) ; les parties plus anciennes gardent le leur. « depuis_version » marche aussi sur un biome.",
     "depuis_version": 2,

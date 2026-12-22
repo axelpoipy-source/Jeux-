@@ -61,6 +61,9 @@ tests/           # scripts de validation du seed et des données
 - Le monde est une carte vue de dessus, générée par morceaux autour du personnage (`scenes/carte.tscn`, `scripts/carte.gd`, `scripts/generateur_carte.gd`, réglages `data/carte/generation.json`) : terrains et biomes par bruits de température et d'humidité, rivières à gué, grands fleuves, lacs et mer, peuplement par biome.
 - L'ancien moteur latéral (`partie.tscn`, `monde.gd`, `generateur_monde.gd`, segments de fonds) n'est plus joué : `partie_carte.gd` hérite encore de `partie.gd`, et des tests s'en servent pour vérifier la logique commune (recettes, inventaire, savoirs). Ne plus y ajouter de contenu visible ; l'élaguer progressivement (voir `docs/dette.md`).
 - Le bruit de terrain utilise FastNoiseLite, paramétré par le seed.
+- Le froid ne touche jamais le désert : `generation.json` « ceinture_froide » (prairie, savane, puis désert autour des montagnes), « montagne_chaude », franges des « nappes ». Une règle qui déplace les biomes augmente `Etat.VERSION_MONDE` et porte « depuis_version » : une partie sauvegardée garde son monde.
+- Plans du décor (Axel, 22/12, « plans ») : pierres derrière les arbres et les buissons, herbes et fleurs libres partout, troncs et gros rochers jamais encastrés. Après un nouveau dessin de décor : `python3 outils/emprises.py`. Vérifier : `tests/test_plans.gd`.
+- Sols sans quadrillage : une planche de deux matières contrastées tirée case par case fait un damier ; la recoudre (`outils/pixellab/matiere.py`) et poser la seconde matière en nappe.
 - Un script dans `tests/` valide chaque seed : accessibilité du gué, présence des lieux clés, respect des distances entre lieux clés.
 
 ## 6. Règles de rendu et d'assets
