@@ -3133,6 +3133,30 @@
           2.0,
           5.0
         ],
+        "taniere": {
+          "note": "Tanière (data/carte/generation.json « tanieres ») : dort = heures du jour passées au fond (parts de journée, 0 = aube) ; hiberne = saisons passées à dormir. Le joueur averti à prevenir_px, qui passe abords_px (abords_hiver_px : la bête dort profondément) la fait sortir ; elle grogne avertissement_s, puis charge s'il reste, sans le suivre au-delà de poursuite_px. Elle ne garde sa tanière que si elle en est à moins de garde_px. Un feu, une torche en main ou un cri la tiennent comme les autres prédateurs.",
+          "dort": [
+            [
+              0.22,
+              0.55
+            ]
+          ],
+          "hiberne": [
+            "hiver"
+          ],
+          "prevenir_px": 125,
+          "abords_px": 58,
+          "abords_hiver_px": 30,
+          "avertissement_s": 2.5,
+          "poursuite_px": 95,
+          "garde_px": 140,
+          "vitesse_retour_px_s": 16,
+          "haleine_s": 3.5,
+          "haleine_haut_px": 12,
+          "message_vue": "Des os, des poils… une tanière d'ours.",
+          "message_hiver": "Un ours dort là pour l'hiver. Ne le réveille pas.",
+          "message_grogne": "L'ours grogne : recule !"
+        },
         "predateur": {
           "detection_px": 60,
           "detection_nuit": 1.3,
@@ -3145,7 +3169,7 @@
           "message_approche": "Un ours des cavernes se dresse et charge !",
           "message_morsure": "%s est blessé par un ours !",
           "cause": "un ours",
-          "message_effraye": "Le ours des cavernes recule.",
+          "message_effraye": "L'ours des cavernes recule.",
           "evenement": "attaque_predateur"
         }
       },

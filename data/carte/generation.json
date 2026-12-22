@@ -669,7 +669,7 @@
     "note": "Demande d'Axel (22/12) : on marche sur ce qui est bas et posé au sol (petites stalagmites, ossements, cailloux, champignons, petites fleurs, peaux, champs) ; seuls les herbes et ce qui monte haut passent devant le personnage, les villageois et les bêtes. À plat : tout dessin haut de hauteur_max unités au plus (data/carte/emprises.json ; un humain en fait 26), plus « toujours » (catégories ou identifiants étalés au sol, même si leur dessin est grand). Jamais : « sauf », les êtres vivants, et ce qui bloque le passage (peuplement « solides »).",
     "hauteur_max": 20,
     "z": -1,
-    "toujours": ["camp_plat", "champ", "carcasse", "graviers_etain", "couche_feuilles", "algues_1", "algues_2", "algues_3", "branches_tombees_1", "branches_tombees_2", "scories_fondeur"],
+    "toujours": ["camp_plat", "champ", "carcasse", "graviers_etain", "abords_taniere", "couche_feuilles", "algues_1", "algues_2", "algues_3", "branches_tombees_1", "branches_tombees_2", "scories_fondeur"],
     "sauf": ["herbe", "plante_eau", "grain", "feu_camp", "foyer_hutte", "hibou", "chauve_souris", "chauves_souris"]
   },
   "ceinture_froide": {
@@ -845,6 +845,8 @@
       "cadrage"
     ],
     "solides": {
+      "taniere": 0.36,
+      "taniere_racines": 0.26,
       "arbre": 0.16,
       "fruitier": 0.16,
       "rocher": 0.3,
@@ -1060,6 +1062,36 @@
     "cap_s": 0.4,
     "constance_px": 30,
     "ecart_menace_px": 24
+  },
+  "tanieres": {
+    "note": "Tanières (demande d'Axel, 22/12 : « fais des tanières aux ours »). Rares : la graine élit un morceau par territoire de territoire_morceaux x territoire_morceaux, où un ours s'installe avec la probabilité « chance » si le biome convient et qu'aucun prédateur n'y vit (id : sel du tirage). Chaque bête de « par_espece » reçoit la sienne, à portee_px au plus de sa place, dans un dessin de son biome et du socle rocheux du pays (« socles »). Place : largeur_px, fond_px derrière et devant_px devant l'entrée, sans eau ni changement de biome ; ce qui pousse ou traîne là (« cedent » : catégories ou identifiants) s'efface, ainsi que ce qui cacherait l'entrée (bouche_px), le moins possible parmi « essais » places. seuil_px : où la bête se tient, devant l'entrée. autour : objets posés devant, à ecart_px l'un de l'autre au moins (nombre, écart de côté et vers l'avant [min, max]). Comment elle y vit : « comportement.taniere » de la bête (data/objets).",
+    "id": "tanieres",
+    "territoire_morceaux": 4,
+    "chance": 0.75,
+    "portee_px": 130,
+    "essais": 60,
+    "largeur_px": 84,
+    "fond_px": 24,
+    "devant_px": 44,
+    "bouche_px": 40,
+    "seuil_px": 20,
+    "ecart_px": 20,
+    "cedent": ["arbre", "fruitier", "buisson", "baies", "herbe", "fleur", "champignon", "grain", "legume", "plante_desert", "plante_eau", "bois_mort", "rocher", "carcasse", "silex_sol", "branches_sol", "feuilles_mortes", "souche_amadouvier"],
+    "par_espece": {
+      "ours": {
+        "dessins": [
+          {"id": "taniere_racines", "biomes": ["foret"], "poids": 3},
+          {"id": "taniere_moussue", "biomes": ["foret"], "poids": 1},
+          {"id": "taniere_granite", "biomes": ["montagne"], "socles": ["granite"]},
+          {"id": "taniere_blocs", "biomes": ["montagne"], "socles": ["granite", "basalte", "gres", ""]},
+          {"id": "taniere_calcaire", "biomes": ["montagne"], "socles": ["calcaire"]}
+        ],
+        "autour": [
+          {"objet": "abords_taniere", "nombre": [1, 1], "x_px": [0, 0], "y_px": [46, 46]},
+          {"objet": "ossements_ours", "nombre": [2, 3], "x_px": [16, 36], "y_px": [24, 42]}
+        ]
+      }
+    }
   },
   "predateurs": {
     "note": "Prédateurs réactivés en douceur (Axel, 18/12). RARES : la graine élit un seul morceau par territoire de territoire_morceaux x territoire_morceaux morceaux, qui reçoit au plus un prédateur avec la probabilité « chance » (espèces par biome : règles de data/peuplement/), jamais à moins de distance_depart_min_px du départ. Le JOUR, un prédateur garde ses distances (il s'écarte à moins de distance_jour_px). La NUIT, il chasse qui passe à sa portée (detection_px x detection_nuit de l'objet), grogne avertissement_s secondes avant de charger, mord une fois (degats x facteur_degats) puis s'éloigne recul_apres_morsure_s secondes. Il ne s'approche jamais d'un repoussoir (feu, foyer de la tribu, palissade : rayon_px autour de l'objet posé) ; la torche équipée protège le meneur et ceux qui marchent à moins de torche.rayon_px de lui. Crier (action « effrayer ») le fait fuir recul_s secondes.",

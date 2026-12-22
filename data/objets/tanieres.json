@@ -1,0 +1,143 @@
+{
+  "note": "Tanières d'ours (demande d'Axel, 22/12). Dessins : outils/assets_taniere.py ; où : data/carte/generation.json « tanieres » ; la vie de l'ours : « comportement.taniere » dans prehistoire.json.",
+  "objets": [
+    {
+      "id": "taniere_racines",
+      "nom": "tanière d'ours",
+      "categorie": "taniere",
+      "plan": "decor",
+      "sans_ombre": true,
+      "sprite": {
+        "feuille": "sprites/carte/taniere_racines_1.png",
+        "variantes": [
+          "sprites/carte/taniere_racines_1.png",
+          "sprites/carte/taniere_racines_2.png",
+          "sprites/carte/taniere_racines_3.png",
+          "sprites/carte/taniere_racines_4.png"
+        ],
+        "cadre": [
+          128,
+          142
+        ],
+        "animations": {
+          "idle": {
+            "ligne": 0,
+            "frames": 1,
+            "fps": 1
+          }
+        }
+      }
+    },
+    {
+      "id": "taniere_granite",
+      "nom": "tanière d'ours",
+      "categorie": "taniere",
+      "plan": "decor",
+      "sans_ombre": true,
+      "sprite": {
+        "feuille": "sprites/carte/taniere_rochers_1.png",
+        "cadre": [
+          92,
+          64
+        ],
+        "animations": {
+          "idle": {
+            "ligne": 0,
+            "frames": 1,
+            "fps": 1
+          }
+        }
+      }
+    },
+    {
+      "id": "taniere_moussue",
+      "nom": "tanière d'ours",
+      "categorie": "taniere",
+      "plan": "decor",
+      "sans_ombre": true,
+      "sprite": {
+        "feuille": "sprites/carte/taniere_rochers_2.png",
+        "cadre": [
+          92,
+          64
+        ],
+        "animations": {
+          "idle": {
+            "ligne": 0,
+            "frames": 1,
+            "fps": 1
+          }
+        }
+      }
+    },
+    {
+      "id": "taniere_blocs",
+      "nom": "tanière d'ours",
+      "categorie": "taniere",
+      "plan": "decor",
+      "sans_ombre": true,
+      "sprite": {
+        "feuille": "sprites/carte/taniere_rochers_3.png",
+        "cadre": [
+          92,
+          64
+        ],
+        "animations": {
+          "idle": {
+            "ligne": 0,
+            "frames": 1,
+            "fps": 1
+          }
+        }
+      }
+    },
+    {
+      "id": "taniere_calcaire",
+      "nom": "tanière d'ours",
+      "categorie": "taniere",
+      "plan": "decor",
+      "sans_ombre": true,
+      "sprite": {
+        "feuille": "sprites/carte/taniere_rochers_4.png",
+        "cadre": [
+          92,
+          64
+        ],
+        "animations": {
+          "idle": {
+            "ligne": 0,
+            "frames": 1,
+            "fps": 1
+          }
+        }
+      }
+    },
+    {
+      "id": "abords_taniere",
+      "nom": "abords d'une tanière",
+      "plan": "decor",
+      "sans_ombre": true,
+      "sprite": {
+        "feuille": "sprites/carte/abords_taniere_1.png",
+        "variantes": [
+          "sprites/carte/abords_taniere_1.png",
+          "sprites/carte/abords_taniere_2.png",
+          "sprites/carte/abords_taniere_3.png",
+          "sprites/carte/abords_taniere_4.png"
+        ],
+        "cadre": [
+          88,
+          56
+        ],
+        "animations": {
+          "idle": {
+            "ligne": 0,
+            "frames": 1,
+            "fps": 1
+          }
+        }
+      },
+      "z": -2
+    }
+  ]
+}

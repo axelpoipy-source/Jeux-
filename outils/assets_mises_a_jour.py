@@ -125,6 +125,18 @@ def ic_loup(t):
     t.rect(12, 9, 13, 9, "sable_3")
 
 
+def ic_taniere(t):
+    """Tanière : talus d'herbe et de terre, trou noir, deux yeux au fond."""
+    t.ellipse(10, 13, 9, 9, "terre_2")
+    t.ellipse(10, 9, 7, 5, "vegetation_3")
+    t.ellipse(10, 8, 5, 3, "vegetation_4")
+    t.ellipse(10, 15, 5.5, 5.5, "nuit_1")
+    t.rect(0, 18, 19, 19, "terre_3")
+    t.rect(7, 14, 8, 14, "sable_3")
+    t.rect(12, 14, 13, 14, "sable_3")
+    t.ligne((3, 19), (6, 17), "ciel_4")
+
+
 def ic_envol(t):
     """Oiseaux : un corbeau qui s'envole au-dessus de son ombre, ailes levées."""
     t.rect(0, 0, 19, 19, "ciel_3")
@@ -195,6 +207,7 @@ def tout():
     icone("ui/mises_a_jour/ordre.png", ic_ordre)
     icone("ui/mises_a_jour/genoux.png", ic_genoux)
     icone("ui/mises_a_jour/loup.png", ic_loup)
+    icone("ui/mises_a_jour/taniere.png", ic_taniere)
     icone("ui/mises_a_jour/envol.png", ic_envol)
     icone("ui/mises_a_jour/telephone.png", ic_telephone)
     icone("ui/mises_a_jour/retour.png", ic_retour)

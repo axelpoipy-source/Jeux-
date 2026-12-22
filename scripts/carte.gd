@@ -436,8 +436,13 @@ func _poser(e: Dictionary, o: Dictionary) -> void:
 	# la place d'un bâtiment des voisins : la végétation n'y pousse pas (les bêtes passent)
 	if vivant != null and vivant.reserve(o["pos"]) and not def_carte(o["id"]).has("comportement"):
 		return
+	# une tanière ne sort pas de terre au milieu d'un camp bâti avant elle
+	if o.has("emprise") and places.any(func(b): return is_instance_valid(b) and o["emprise"].has_point(b.position)):
+		return
 	var obj := _creer(o["id"], o["cle"], o["pos"])
 	obj.biome = o.get("biome", "")
+	if o.has("taniere"):
+		obj.loger(o["taniere"])
 	if o.has("troupeau"):
 		if not troupeaux.has(o["troupeau"]):
 			troupeaux[o["troupeau"]] = {"centre": o["pos"], "cible": o["pos"], "membres": [], "fuite": -1.0,
