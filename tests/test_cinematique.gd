@@ -63,23 +63,37 @@ func _initialize() -> void:
 		verifier(c._credit.text.contains("elevenlabs.io" if sil == "homme" else "Supertonic") and c._credit.text.contains("synthèse"), "%s : la mention demandée par la licence de la voix" % sil)
 		var sans_musique: Array = c.musiques.filter(func(m): return not ResourceLoader.exists("res://assets/audio/cinematique/%s.ogg" % m["fichier"]))
 		verifier(sans_musique.is_empty(), "%s : les musiques existent %s" % [sil, sans_musique])
-		# « Passer » : la dernière scène, celle du titre, puis la partie quand le monde est prêt
+		c.placer(Vector2(600, 270))
+		var longs := []
+		for k in c.lignes.size():
+			var pages: Array = c._pages(c.lignes[k]["texte"])
+			if " ".join(pages) != c.lignes[k]["texte"]:
+				longs.append(pages)
+			for q in pages:
+				if c._sous_titre.get_theme_font("font").get_string_size(q, HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x > c._sous_titre.size.x or not q.contains(" "):
+					longs.append(q)
+			print("         ", pages)
+		verifier(longs.is_empty(), "%s : les sous-titres tiennent sur une ligne, sans mot seul %s" % [sil, longs])
+		# « Passer » : la dernière scène, celle du titre, puis « Démarrer » quand le monde est prêt
 		c.temps = 20.0
 		c._montrer()
 		verifier(c._passer.visible, "%s : on peut passer dès le début" % sil)
 		c.passer()
 		verifier(c._scene_a(c.temps)["decl"].has("titre") and c.part < 1.0, "%s : passer mène à la scène du titre" % sil)
 		c._process(0.05)
-		verifier(not c._passer.visible, "%s : au titre, rien à passer tant que le monde se construit" % sil)
-		c.passer()
-		verifier(c.part < 1.0, "%s : passer au titre attend le monde" % sil)
-		# le monde traîne : la dernière image attend ; prêt : la partie peut commencer
+		verifier(not c._passer.visible and not c._demarrer.visible, "%s : au titre, aucun bouton tant que le monde se construit" % sil)
+		c.demarrer()
+		verifier(c.part < 1.0, "%s : démarrer attend le monde" % sil)
+		# le monde traîne, puis il est prêt : la dernière image attend le joueur
 		c.temps = c.duree
 		c._process(0.05)
-		verifier(c.part < 1.0, "%s : pas de partie avant que le monde soit prêt" % sil)
 		c.monde_pret()
 		c._process(0.05)
-		verifier(c.part == 1.0, "%s : le monde prêt, la cinématique rend la main" % sil)
+		verifier(c.part < 1.0 and c._demarrer.visible, "%s : le monde prêt, « Démarrer » attend le joueur" % sil)
+		var finie := [false]
+		c.fini.connect(func(): finie[0] = true)
+		c._demarrer.pressed.emit()
+		verifier(finie[0] and c.part == 1.0 and not c._demarrer.visible, "%s : « Démarrer » rend la main" % sil)
 		c.free()
 	verifier(D.erreurs.is_empty(), "aucune image manquante %s" % [D.erreurs])
 	print("RÉUSSI" if echecs == 0 else "ÉCHOUÉ (%d)" % echecs)

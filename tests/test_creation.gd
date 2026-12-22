@@ -1,6 +1,6 @@
 extends SceneTree
-## Début d'une nouvelle partie : écran de création du personnage, chargement, puis partie avec le
-## personnage choisi, gardé par la sauvegarde.
+## Début d'une nouvelle partie : cinématique, « Démarrer », création du personnage, puis partie avec
+## le personnage choisi, gardé par la sauvegarde.
 ## Usage : godot --headless --path . -s tests/test_creation.gd
 
 var echecs := 0
@@ -34,29 +34,34 @@ func _initialize() -> void:
 	verifier(p.creation == null and p.monde != null, "une scène posée par un test commence aussitôt")
 	p.accueil = true
 
-	# renoncer : la partie d'avant est intacte
+	# renoncer : la partie d'avant reprend où elle en était
 	var graine: int = E.graine
-	var monde = p.monde
+	var ou: Vector2 = p.humain.position
+	E.inventaire["silex"] = 3
+	E.membres[0]["nom"] = "Ancien"
 	p.nouvelle_tentative(false)
 	await process_frame
-	verifier(p.creation != null and paused and not p.hud.visible, "nouvelle partie : l'écran de création s'ouvre, le jeu attend")
-	verifier(p.creation._croix != null, "une croix ramène à la partie en cours")
-	p.creation.annule.emit()
-	await process_frame
-	verifier(p.creation == null and not paused and p.hud.visible and p.monde == monde and E.graine == graine, "renoncer rend la partie telle quelle")
+	verifier(p.creation != null and paused and not p.hud.visible, "nouvelle partie : l'écran s'ouvre, le jeu attend")
+	var r = p.creation._recit
+	verifier(r != null and r.temps < 1.0 and r._passer.visible and p.creation._panneau == null, "la cinématique commence tout de suite, on peut la passer")
+	await _demarrer(p)
+	verifier(p.creation._panneau != null and p.creation._croix != null, "« Démarrer » mène au personnage à composer, une croix ramène à la partie en cours")
+	p.sauvegarder()
+	verifier(E.lire_sauvegarde()["etat"]["membres"][0]["nom"] == "Ancien", "la partie d'avant reste sauvegardée tant que la nouvelle n'a pas commencé")
+	p.creation._croix.pressed.emit()
+	await _attendre_fin(p)
+	verifier(p.creation == null and not paused and p.hud.visible and E.graine == graine, "renoncer rend la main")
+	verifier(int(E.inventaire.get("silex", 0)) == 3 and E.membres[0]["nom"] == "Ancien" and p.humain.position.distance_to(ou) < 2.0, "la partie d'avant reprend telle quelle")
 
-	# renoncer après une défaite ramène à la fenêtre de défaite
-	var rouvert := [false]
-	p.nouvelle_tentative(false, func(): rouvert[0] = true)
-	await process_frame
-	p.creation.annule.emit()
-	verifier(rouvert[0], "renoncer après une défaite rouvre ses choix")
-	await process_frame
-
-	# composer, puis lancer
+	# après une défaite, plus rien derrière : pas de croix
+	E.vivant = false
 	p.nouvelle_tentative(true)
 	await process_frame
+	await _demarrer(p)
 	var c = p.creation
+	verifier(c._croix == null, "après une défaite, pas de partie où revenir")
+
+	# composer, puis lancer
 	c._choisir_silhouette("femme")
 	verifier(c.personne["cheveux"] == "brun", "la silhouette apporte ses teintes tant qu'on n'y a pas touché")
 	for paire in [["cheveux", "blond"], ["peau", "ebene"], ["vetement", "ocre_rouge"]]:
@@ -66,20 +71,16 @@ func _initialize() -> void:
 	c._choisir_silhouette("femme")
 	c._nom.text = "Lune"
 	c._nom.text_changed.emit("Lune")
+	var monde = p.monde
 	c.commencer()
-	var r = c._recit
-	verifier(r != null and r.temps == 0.0 and r._passer.visible, "la cinématique commence, on peut la passer")
-	r.passer()
-	verifier(r.part < 1.0 and r.temps > 60.0 and not r._passer.visible, "passer mène au titre, qui attend que le monde soit construit")
+	verifier(p.creation == null and not paused and p.monde == monde, "« Commencer » lance aussitôt la partie, sans autre chargement")
+	verifier(is_instance_valid(p._grotte_depart) and p.humain.position.distance_to(p._grotte_depart.position) < 6.0, "le personnage est à l'entrée de sa grotte")
 	var t0 := Time.get_ticks_msec()
-	while not r._passer.visible and Time.get_ticks_msec() - t0 < 60000:
+	while not p.humain.is_physics_processing() and Time.get_ticks_msec() - t0 < 20000:
 		await process_frame
-	verifier(r._passer.visible, "le monde prêt, le bouton lance la partie")
-	r._passer.pressed.emit()
-	t0 = Time.get_ticks_msec()
-	while p.creation != null and Time.get_ticks_msec() - t0 < 60000:
-		await process_frame
-	verifier(p.creation == null and not paused and p.hud.visible, "le chargement se termine et la partie commence")
+	verifier(p.humain.position.y > p._grotte_depart.position.y + 20.0 and monde.libre(p.humain.position, 6.0, p.humain), "il en sort au jour, la place est libre")
+	verifier(p.hud.visible and not E.guide.is_empty(), "l'interface et le guide paraissent ensuite")
+	await process_frame
 	verifier(E.graine == graine, "rejouer le même monde garde sa graine")
 	var m: Dictionary = E.membres[0]
 	verifier(m["nom"] == "Lune" and int(m["variante"]) == 2 and m["apparence"] == {"peau": "ebene", "cheveux": "blond", "vetement": "ocre_rouge"}, "le fondateur est le personnage choisi")
@@ -100,6 +101,25 @@ func _initialize() -> void:
 		FileAccess.open(E.FICHIER_REGLAGES, FileAccess.WRITE).store_string(avant)
 	print("RÉUSSI" if echecs == 0 else "ÉCHOUÉ (%d)" % echecs)
 	quit(0 if echecs == 0 else 1)
+
+
+## Passe la cinématique, attend le monde et touche « Démarrer ».
+func _demarrer(p: Node) -> void:
+	var r = p.creation._recit
+	r.passer()
+	verifier(r.part < 1.0 and not r._passer.visible, "passer mène au titre")
+	var t0 := Time.get_ticks_msec()
+	while not r._demarrer.visible and Time.get_ticks_msec() - t0 < 60000:
+		await process_frame
+	verifier(r._demarrer.visible, "le monde prêt, « Démarrer » paraît")
+	r._demarrer.pressed.emit()
+	await process_frame
+
+
+func _attendre_fin(p: Node) -> void:
+	var t0 := Time.get_ticks_msec()
+	while p.creation != null and Time.get_ticks_msec() - t0 < 60000:
+		await process_frame
 
 
 func _verifier_donnees(D: Node) -> void:

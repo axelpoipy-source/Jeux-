@@ -818,7 +818,7 @@ func _sur_mort(cause: String) -> void:
 
 
 ## _retour : ce qu'il faut rouvrir si le joueur renonce (écran de création, vue de dessus).
-func nouvelle_tentative(meme_graine: bool, _retour := Callable()) -> void:
+func nouvelle_tentative(meme_graine: bool) -> void:
 	get_tree().paused = false
 	Engine.time_scale = 1.0
 	vitesse_index = 0

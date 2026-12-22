@@ -1,7 +1,7 @@
 extends SceneTree
-## Captures de l'écran de création et de la cinématique d'une nouvelle partie, pour la validation visuelle.
+## Captures d'une nouvelle partie : cinématique, « Démarrer », création du personnage, sortie de la grotte, pour la validation visuelle.
 ## Usage (avec un affichage, ex. xvfb-run) :
-##   godot --path . -s tests/capture_creation.gd -- dossier_sortie [largeur] [hauteur]
+##   godot --path . --fixed-fps 30 -s tests/capture_creation.gd -- dossier_sortie [largeur] [hauteur]
 
 var _args: PackedStringArray
 var _p: Node
@@ -33,6 +33,15 @@ func _jouer() -> void:
 		_p.ouvrir_creation(7)
 		await _attendre(5)
 	var c = _p.creation
+	await _attendre(240)
+	await _photo("0_cinematique")
+	c._recit.passer()
+	while not c._recit._demarrer.visible:
+		await process_frame
+	await _attendre(150)
+	await _photo("0_demarrer")
+	c._recit.demarrer()
+	await _attendre(60)
 	await _photo("1_creation")
 	c._choisir_silhouette("femme")
 	await _attendre(3)
@@ -47,12 +56,9 @@ func _jouer() -> void:
 	await _attendre(3)
 	await _photo("4_profil")
 	c.commencer()
-	while not c._recit._passer.visible:
-		await process_frame
-	await _photo("5_cinematique")
-	c._recit.passer()
-	while _p.creation != null:
-		await process_frame
+	for k in 6:
+		await _attendre(16)
+		await _photo("5_sortie_%d" % k)
 	await _attendre(60)
 	await _photo("6_en_jeu")
 	quit()

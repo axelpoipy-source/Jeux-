@@ -99,7 +99,12 @@ func _sur_visibilite(_args) -> void:
 ## Bruits fondus dans l'ambiance (data/sons.json « mixage ») : un peu d'écho de plein air et des
 ## aigus adoucis, appliqués au bus entier pour que tous les bruits partagent le même espace.
 func _habiller_bus() -> void:
-	AudioServer.set_bus_volume_db(0, float(donnees.get("mixage", {}).get("gain_general_db", 0.0)))
+	var gain := float(donnees.get("mixage", {}).get("gain_general_db", 0.0))
+	AudioServer.set_bus_volume_db(0, gain)
+	if AudioServer.get_bus_effect_count(0) == 0:      # voix, musique et canons ensemble ne saturent jamais
+		var l := AudioEffectHardLimiter.new()
+		l.ceiling_db = float(donnees.get("mixage", {}).get("plafond_db", -1.0)) - gain      # l'effet passe avant le gain
+		AudioServer.add_bus_effect(0, l)
 	var b := AudioServer.get_bus_index("Bruits")
 	var m: Dictionary = donnees.get("mixage", {}).get("bruits", {})
 	if b < 0 or m.is_empty() or AudioServer.get_bus_effect_count(b) > 0:

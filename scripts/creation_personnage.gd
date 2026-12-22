@@ -1,7 +1,8 @@
 extends CanvasLayer
-## Début d'une nouvelle partie (demande d'Axel, 21/12) : le joueur compose son personnage (silhouette,
-## peau, cheveux, vêtement, nom), puis la cinématique d'ouverture se joue pendant que le monde se construit
-## (cinematique.gd). Tout le contenu est dans data/apparence.json ; le monde n'est construit qu'une fois le personnage choisi (partie_carte.gd, _construire_et_lancer).
+## Début d'une nouvelle partie (demandes d'Axel, 21 et 22/12) : la cinématique d'ouverture se joue pendant
+## que le monde se construit (cinematique.gd) ; à « Démarrer », le joueur compose son personnage
+## (silhouette, peau, cheveux, vêtement, nom), et la partie commence. Contenu : data/apparence.json ;
+## enchaînement : partie_carte.gd, ouvrir_creation.
 
 signal choisi(personne: Dictionary)
 signal annule
@@ -28,9 +29,8 @@ var _portraits: Dictionary = {}  # silhouette -> {"bouton", "image"}
 var _pastilles: Dictionary = {}  # trait -> {id: bouton}
 var _touches: Dictionary = {}    # traits réglés par le joueur : ils survivent au changement de silhouette
 var _reg: Dictionary = {}
-# chargement
-var _charge := false
-var _recit: Control
+var _fini := false              # le personnage est choisi, ou l'on a renoncé
+var _recit: Control             # la cinématique, tant qu'elle est là
 
 
 func _ready() -> void:
@@ -51,6 +51,17 @@ func _ready() -> void:
 	_racine.theme = hud._theme
 	_racine.mouse_filter = Control.MOUSE_FILTER_STOP     # rien ne passe à la partie derrière
 	add_child(_racine)
+	get_viewport().size_changed.connect(_placer)
+	_recit = ScriptCinematique.new()
+	_recit.hud = hud
+	_recit.personne = Apparence.completer({"silhouette": str(Donnees.cinematique["heros"])})
+	_recit.fini.connect(_montrer_panneau, CONNECT_ONE_SHOT)
+	_racine.add_child(_recit)
+	_placer()
+
+
+## « Démarrer » : l'écran de création paraît sous la cinématique qui s'efface.
+func _montrer_panneau() -> void:
 	_decor = Control.new()
 	_decor.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_decor.draw.connect(func(): _dessiner_plaine())
@@ -62,7 +73,12 @@ func _ready() -> void:
 	_creer_tourner()
 	if annulable:
 		_creer_croix()
-	get_viewport().size_changed.connect(_placer)
+	_racine.move_child(_recit, -1)
+	var recit := _recit
+	_recit = null
+	var tw := create_tween()
+	tw.tween_property(recit, "modulate:a", 0.0, 0.6)
+	tw.tween_callback(recit.queue_free)
 	_maj()
 	_placer()
 	await get_tree().process_frame     # la fenêtre connaît sa taille une fois mise en page
@@ -256,7 +272,7 @@ func _creer_croix() -> void:
 	_croix.custom_minimum_size = Vector2(26, 26)
 	_croix.focus_mode = Control.FOCUS_NONE
 	_croix.tooltip_text = "Revenir à la partie"
-	_croix.pressed.connect(func(): annule.emit())
+	_croix.pressed.connect(renoncer)
 	_racine.add_child(_croix)
 
 
@@ -340,23 +356,30 @@ func _poser_vue() -> void:
 
 
 func commencer() -> void:
-	if _charge:
+	if _fini or _panneau == null:
 		return
+	_fini = true
 	personne = Apparence.completer(personne)
 	if personne["nom"] == "":
 		personne["nom"] = Apparence.nom_au_hasard(_rng)
 	Etat.garder_personnage(personne)
 	Sons.interface("ouvrir")
-	_montrer_chargement()
 	choisi.emit(personne)
 
 
+func renoncer() -> void:
+	if _fini or not annulable or _panneau == null:
+		return
+	_fini = true
+	annule.emit()
+
+
 func _unhandled_key_input(event: InputEvent) -> void:
-	if _charge or not event.is_pressed() or event.is_echo():
+	if _fini or _panneau == null or not event.is_pressed() or event.is_echo():
 		return
 	if event.is_action("ui_cancel") and annulable:
 		get_viewport().set_input_as_handled()
-		annule.emit()
+		renoncer()
 	elif event.is_action("ui_accept"):
 		get_viewport().set_input_as_handled()
 		commencer()
@@ -364,36 +387,20 @@ func _unhandled_key_input(event: InputEvent) -> void:
 
 func _notification(what: int) -> void:
 	# touche « retour » d'Android
-	if what == NOTIFICATION_WM_GO_BACK_REQUEST and annulable and not _charge:
-		annule.emit()
+	if what == NOTIFICATION_WM_GO_BACK_REQUEST:
+		renoncer()
 
 
 # ------------------------------------------------------------------ chargement
-func _montrer_chargement() -> void:
-	_charge = true
-	for n in [_panneau, _tourner, _croix, _decor, _scene]:
-		if n:
-			n.queue_free()
-	_panneau = null
-	_croix = null
-	_recit = ScriptCinematique.new()
-	_recit.hud = hud
-	_recit.personne = personne
-	_racine.add_child(_recit)
-	_placer()
-
-
-## Le chargement en est à part (0 à 1). À attendre : laisse une image se dessiner.
+## Le monde en est à part (0 à 1). À attendre : laisse une image se dessiner.
 func avancer(part: float) -> void:
 	_recit.voulu = maxf(_recit.voulu, part)
 	await get_tree().process_frame
 
 
-## Le monde est prêt : attend la fin du récit (ou que le joueur le passe).
-func finir() -> void:
+## Le monde est prêt : la cinématique peut proposer « Démarrer ».
+func monde_pret() -> void:
 	_recit.monde_pret()
-	while _recit.part < 1.0:
-		await get_tree().process_frame
 
 
 func effacer() -> void:

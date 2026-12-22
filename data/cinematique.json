@@ -1,10 +1,12 @@
 {
-  "note": "Cinématique d'ouverture (demande d'Axel, 22/12) : jouée pendant que le monde se construit (scripts/cinematique.gd). « lignes » : ce que dit le conteur, dans l'ordre ; « texte » seul, ou {homme, femme} selon la silhouette choisie (data/apparence.json « genre ») ; « silence » : pause après la phrase, en secondes ; « vitesse » : débit de la voix (outils/voix_cinematique.py, qui refait les fichiers assets/audio/voix/ et leurs durées, data/cinematique_voix.json). « scenes » : chacune commence à une ligne (« ligne », plus « decalage » en secondes) et dure jusqu'à la suivante ; « entree » : noir, fondu ou eclair. « couches », du fond vers l'avant, dans un tableau de 228 de haut : x compté depuis le milieu, y depuis le haut ; « vers » : place à la fin du mouvement (de « de » à « a » secondes, ou toute la scène). Une couche est une « image » (« repete » : images qui se suivent), un « humain » (heros, enfant ou n° de variante), une « bete » (objet de data/objets), des « flammes » (data/flammes.json), une « lueur » (rayon) ou une « fumee ». « boucles » : ambiances de data/sons.json et leur volume ; « sons » : sons ponctuels, à la seconde « a ». « volume_db » : force de la voix.",
+  "note": "Cinématique d'ouverture (demande d'Axel, 22/12) : jouée pendant que le monde se construit (scripts/cinematique.gd). « lignes » : ce que dit le conteur, dans l'ordre ; « texte » seul, ou {homme, femme} selon la silhouette montrée (« heros », data/apparence.json : toujours l'homme, voix de Bass ; la version femme est gardée de côté) ; « silence » : pause après la phrase, en secondes ; « vitesse » : débit de la voix (outils/voix_cinematique.py, qui refait les fichiers assets/audio/voix/ et leurs durées, data/cinematique_voix.json). « scenes » : chacune commence à une ligne (« ligne », plus « decalage » en secondes) et dure jusqu'à la suivante ; « entree » : noir, fondu ou eclair. « couches », du fond vers l'avant, dans un tableau de 228 de haut : x compté depuis le milieu, y depuis le haut ; « vers » : place à la fin du mouvement (de « de » à « a » secondes, ou toute la scène). Une couche est une « image » (« repete » : images qui se suivent), un « humain » (heros, enfant ou n° de variante), une « bete » (objet de data/objets), des « flammes » (data/flammes.json), une « lueur » (rayon) ou une « fumee ». « boucles » : ambiances de data/sons.json et leur volume ; « sons » : sons ponctuels, à la seconde « a ». « volume_db » : force de la voix. « passer » mène à la dernière scène, « demarrer » y ouvre la création du personnage.",
   "attente": 1.6,
   "fin": 5.0,
   "titre": "L'Aube des Âges",
   "credit": {"homme": "Voix de synthèse : Bass, elevenlabs.io", "femme": "Voix de synthèse : Supertonic 3"},
   "passer": "Passer",
+  "demarrer": "Démarrer",
+  "heros": "homme",
   "lignes": [
     {"id": "nuit", "texte": "Avant les villes... avant les rois... il y avait la nuit.", "vitesse": 0.82, "silence": 0.5},
     {"id": "dehors", "texte": "Une nuit si longue, que nul ne savait ce qui l'attendait dehors.", "vitesse": 0.86, "silence": 1.1},
@@ -460,7 +462,7 @@
   "musiques": [
     {"fichier": "champs", "scene": "cite", "decalage": 1.2, "jusqua": "champs", "reste": 0.2, "monte": 1.8, "descend": 0.8, "db": -13},
     {"fichier": "bataille", "scene": "armee", "jusqua": "guerre", "reste": 0, "monte": 0.8, "descend": 0.3, "db": -17},
-    {"fichier": "envol", "scene": "foyer", "decalage": 1.0, "jusqua": "titre", "reste": 0, "monte": 3.0, "descend": 2.0, "db": -7, "depuis": 12, "sous_voix": 17}
+    {"fichier": "envol", "scene": "foyer", "decalage": 1.0, "jusqua": "titre", "reste": 0, "monte": 3.0, "descend": 2.0, "db": -9.5, "depuis": 12, "sous_voix": 17}
   ],
   "largeur_decor": 552
 }
