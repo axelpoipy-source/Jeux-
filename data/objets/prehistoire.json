@@ -2502,26 +2502,26 @@
       "plan": "decor",
       "periode": "jour",
       "sprite": {
-        "feuille": "sprites/corbeau.png",
+        "feuille": "sprites/corbeau_pl.png",
         "cadre": [
           28,
-          24
+          26
         ],
         "animations": {
           "idle": {
             "ligne": 0,
-            "frames": 4,
-            "fps": 3
+            "frames": 7,
+            "fps": 5
           },
           "marche": {
             "ligne": 1,
-            "frames": 4,
+            "frames": 7,
             "fps": 8
           },
           "vol": {
             "ligne": 2,
-            "frames": 6,
-            "fps": 12
+            "frames": 7,
+            "fps": 10
           }
         }
       },
@@ -2549,26 +2549,26 @@
       "plan": "decor",
       "periode": "jour",
       "sprite": {
-        "feuille": "sprites/perdrix.png",
+        "feuille": "sprites/perdrix_pl.png",
         "cadre": [
-          18,
-          16
+          20,
+          20
         ],
         "animations": {
           "idle": {
             "ligne": 0,
-            "frames": 4,
-            "fps": 3
+            "frames": 7,
+            "fps": 5
           },
           "marche": {
             "ligne": 1,
-            "frames": 4,
+            "frames": 7,
             "fps": 8
           },
           "vol": {
             "ligne": 2,
-            "frames": 6,
-            "fps": 12
+            "frames": 7,
+            "fps": 10
           }
         }
       },
@@ -2596,26 +2596,26 @@
       "plan": "decor",
       "periode": "jour",
       "sprite": {
-        "feuille": "sprites/pigeon_ramier.png",
+        "feuille": "sprites/pigeon_ramier_pl.png",
         "cadre": [
-          20,
-          18
+          24,
+          20
         ],
         "animations": {
           "idle": {
             "ligne": 0,
-            "frames": 4,
-            "fps": 3
+            "frames": 7,
+            "fps": 5
           },
           "marche": {
             "ligne": 1,
-            "frames": 4,
+            "frames": 7,
             "fps": 8
           },
           "vol": {
             "ligne": 2,
-            "frames": 6,
-            "fps": 12
+            "frames": 7,
+            "fps": 10
           }
         }
       },
@@ -2643,26 +2643,26 @@
       "plan": "decor",
       "periode": "jour",
       "sprite": {
-        "feuille": "sprites/outarde.png",
+        "feuille": "sprites/outarde_pl.png",
         "cadre": [
-          40,
-          40
+          36,
+          32
         ],
         "animations": {
           "idle": {
             "ligne": 0,
-            "frames": 4,
-            "fps": 3
+            "frames": 7,
+            "fps": 5
           },
           "marche": {
             "ligne": 1,
-            "frames": 4,
+            "frames": 7,
             "fps": 8
           },
           "vol": {
             "ligne": 2,
-            "frames": 6,
-            "fps": 12
+            "frames": 7,
+            "fps": 10
           }
         }
       },
@@ -2690,26 +2690,26 @@
       "plan": "decor",
       "periode": "jour",
       "sprite": {
-        "feuille": "sprites/ganga.png",
+        "feuille": "sprites/ganga_pl.png",
         "cadre": [
-          18,
-          16
+          20,
+          20
         ],
         "animations": {
           "idle": {
             "ligne": 0,
-            "frames": 4,
-            "fps": 3
+            "frames": 7,
+            "fps": 5
           },
           "marche": {
             "ligne": 1,
-            "frames": 4,
+            "frames": 7,
             "fps": 8
           },
           "vol": {
             "ligne": 2,
-            "frames": 6,
-            "fps": 12
+            "frames": 7,
+            "fps": 10
           }
         }
       },
@@ -2737,26 +2737,26 @@
       "plan": "decor",
       "periode": "jour",
       "sprite": {
-        "feuille": "sprites/heron.png",
+        "feuille": "sprites/heron_pl.png",
         "cadre": [
-          36,
-          40
+          38,
+          34
         ],
         "animations": {
           "idle": {
             "ligne": 0,
-            "frames": 4,
-            "fps": 3
+            "frames": 7,
+            "fps": 5
           },
           "marche": {
             "ligne": 1,
-            "frames": 4,
+            "frames": 7,
             "fps": 8
           },
           "vol": {
             "ligne": 2,
-            "frames": 6,
-            "fps": 12
+            "frames": 7,
+            "fps": 10
           }
         }
       },
@@ -2784,26 +2784,26 @@
       "plan": "decor",
       "periode": "jour",
       "sprite": {
-        "feuille": "sprites/choucas.png",
+        "feuille": "sprites/choucas_pl.png",
         "cadre": [
           20,
-          18
+          20
         ],
         "animations": {
           "idle": {
             "ligne": 0,
-            "frames": 4,
-            "fps": 3
+            "frames": 7,
+            "fps": 5
           },
           "marche": {
             "ligne": 1,
-            "frames": 4,
+            "frames": 7,
             "fps": 8
           },
           "vol": {
             "ligne": 2,
-            "frames": 6,
-            "fps": 12
+            "frames": 7,
+            "fps": 10
           }
         }
       },
@@ -3675,26 +3675,26 @@
       "plan": "decor",
       "periode": "jour",
       "sprite": {
-        "feuille": "sprites/goeland.png",
+        "feuille": "sprites/goeland_pl.png",
         "cadre": [
           28,
-          26
+          24
         ],
         "animations": {
           "idle": {
             "ligne": 0,
-            "frames": 4,
-            "fps": 3
+            "frames": 7,
+            "fps": 5
           },
           "marche": {
             "ligne": 1,
-            "frames": 4,
+            "frames": 7,
             "fps": 8
           },
           "vol": {
             "ligne": 2,
-            "frames": 6,
-            "fps": 12
+            "frames": 7,
+            "fps": 10
           }
         }
       },

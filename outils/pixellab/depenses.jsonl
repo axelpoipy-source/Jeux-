@@ -24,3 +24,4 @@
 {"date": "2026-12-22 17:20", "quoi": "lot 5 : foyers, ressources au sol, carcasses, potager, tas de feuilles (2 passes) + 2 essais de flammes en effet (vfx lite 1, pro 6 ; écartés)", "cout": 57.0, "solde": 2542.0}
 {"date":"2026-12-22","lot":"lot6_roches","generations":"~190 (41 bases + essai d etat 12)","solde":2353}
 {"date":"2026-12-22","lot":"lot7_camp_grotte","generations":"~60 (5 lots pro) + 7 (edit-image-pixen)","solde_partage":1608}
+{"date":"2026-12-22","lot":"oiseaux","generations":"~70 (8 oiseaux au sol + 8 en vol, animations v3)","solde_partage":834}

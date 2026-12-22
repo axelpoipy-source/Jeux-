@@ -48,6 +48,37 @@ def creer(seuls=None):
         print(b, r.get("status"), flush=True)
 
 
+def creer_vol(seuls=None):
+    """Le vol : un second personnage, l'oiseau ailes déployées vu de profil, animé à part."""
+    s = _s()
+    for b, (texte, t) in OISEAUX.items():
+        if b not in s or "vol" in s[b] or (seuls and b not in seuls):
+            continue
+        r = pl.post("/create-character-v3", {"description": texte + ", in flight with wings spread wide open, seen from the side, " + COMMUN,
+                                              "image_size": {"width": t, "height": t}, "view": "side", "template_id": "custom",
+                                              "detail": "high detail", "outline": "single color black outline", "name": "oiseau vol " + b})
+        s[b]["vol"] = {"perso": r.get("character_id"), "job": r.get("background_job_id")}
+        _g(s)
+        print(b, "vol", r.get("status"), flush=True)
+
+
+def animer_vol():
+    s = _s()
+    for b, v in s.items():
+        w = v.get("vol")
+        if not w or w.get("anims"):
+            continue
+        if pl.get(f"/background-jobs/{w['job']}").get("status") != "completed":
+            print(b, "vol pas prêt")
+            continue
+        r = pl.post("/characters/animations", {"character_id": w["perso"], "mode": "v3", "directions": ["east"],
+                                               "animation_name": "vol", "frame_count": 6,
+                                               "action_description": "flies forward, flapping its wings in full strokes up and down"})
+        w["anims"] = {"vol": r.get("background_job_ids")}
+        _g(s)
+        print(b, "vol anim", r.get("status"), flush=True)
+
+
 def animer():
     s = _s()
     for b, v in s.items():
@@ -59,6 +90,8 @@ def animer():
             continue
         v["anims"] = {}
         for nom, texte, n in ANIMS:
+            if nom == "vol":
+                continue
             r = pl.post("/characters/animations", {"character_id": v["perso"], "mode": "v3", "directions": ["east"],
                                                    "animation_name": nom, "action_description": texte, "frame_count": n})
             v["anims"][nom] = r.get("background_job_ids")
@@ -72,6 +105,9 @@ def recuperer():
         z = zipfile.ZipFile(io.BytesIO(pl.get(f"/characters/{v['perso']}/zip", brut=True)))
         z.extractall(os.path.join(pl.ICI, "bruts", "oiseaux", b))
         print(b, len(z.namelist()))
+        if v.get("vol", {}).get("anims"):
+            z = zipfile.ZipFile(io.BytesIO(pl.get(f"/characters/{v['vol']['perso']}/zip", brut=True)))
+            z.extractall(os.path.join(pl.ICI, "bruts", "oiseaux", b + "_vol"))
 
 
 def integrer():
@@ -82,7 +118,8 @@ def integrer():
     for b in OISEAUX:
         rangs = {}
         for a, _, _ in ANIMS:
-            fs = sorted(glob.glob(os.path.join(pl.ICI, "bruts", "oiseaux", b, "*", "animations", a, "east", "*.png")))
+            dos = b + "_vol" if a == "vol" and os.path.isdir(os.path.join(pl.ICI, "bruts", "oiseaux", b + "_vol")) else b
+            fs = sorted(glob.glob(os.path.join(pl.ICI, "bruts", "oiseaux", dos, "*", "animations", a, "east", "*.png")))
             rangs[a] = [pp.quantifier(Image.open(f)) for f in fs]
         if not all(rangs.values()) or b not in par_id:
             print(b, "incomplet")
@@ -110,5 +147,5 @@ def integrer():
 
 
 if __name__ == "__main__":
-    f = {"creer": creer, "animer": animer, "recuperer": recuperer, "integrer": integrer}[sys.argv[1]]
-    f(*sys.argv[2:]) if len(sys.argv) > 2 else f()
+    f = {"creer": creer, "creer_vol": creer_vol, "animer_vol": animer_vol, "animer": animer, "recuperer": recuperer, "integrer": integrer}[sys.argv[1]]
+    f(sys.argv[2:]) if len(sys.argv) > 2 else f()

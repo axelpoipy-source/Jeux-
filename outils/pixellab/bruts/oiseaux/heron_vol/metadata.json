@@ -1,0 +1,48 @@
+{
+  "group_id": "c2636533-fe87-4300-b94a-398d7cb72781",
+  "states": [
+    {
+      "character": {
+        "id": "b9ba7f1f-c292-4204-b5de-1174bfa56e7c",
+        "name": "Idle",
+        "prompt": "grey heron, tall grey wading bird, long neck, long yellow beak, black crest stripe, in flight with wings spread wide open, seen from the side, wild bird, realistic proportions, natural muted colors, highly detailed, no orange",
+        "size": {
+          "width": 64,
+          "height": 64
+        },
+        "template_id": "custom",
+        "directions": 8,
+        "view": "side",
+        "created_at": "2026-12-22T16:25:42.122683+00:00"
+      },
+      "folder": "Idle",
+      "frames": {
+        "rotations": {
+          "south": "Idle/rotations/south.png",
+          "south-east": "Idle/rotations/south-east.png",
+          "east": "Idle/rotations/east.png",
+          "north-east": "Idle/rotations/north-east.png",
+          "north": "Idle/rotations/north.png",
+          "north-west": "Idle/rotations/north-west.png",
+          "west": "Idle/rotations/west.png",
+          "south-west": "Idle/rotations/south-west.png"
+        },
+        "animations": {
+          "vol": {
+            "east": [
+              "Idle/animations/vol/east/frame_000.png",
+              "Idle/animations/vol/east/frame_001.png",
+              "Idle/animations/vol/east/frame_002.png",
+              "Idle/animations/vol/east/frame_003.png",
+              "Idle/animations/vol/east/frame_004.png",
+              "Idle/animations/vol/east/frame_005.png",
+              "Idle/animations/vol/east/frame_006.png"
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "export_version": "3.1",
+  "export_date": "2026-12-22T16:29:59.482836"
+}
