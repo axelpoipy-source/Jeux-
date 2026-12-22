@@ -494,15 +494,21 @@ def _pierre(img, rng, cx, cy, r):
                 px(img, cx + x, cy + y, CALC[max(1, min(7, int(v * 7)))] if n < .78 else "gris_1")
 
 
-def lumieres():
-    rng = random.Random(41)
-    img = nouvelle_fine(72, 44)                             # sortie : la clarté du dehors entre par le bas
-    _tache(img, rng, 72, 84, 66, 74, [(.38, "sable_3"), (.62, "pierre_2"), (.82, "pierre_1"), (1.0, "gris_3")])
-    for x, y, r in ((10, 78, 8), (24, 83, 5), (133, 78, 8), (119, 83, 5)):
-        _pierre(img, rng, x, y, r)
-    for x in (34, 47, 98, 112):
-        _fougere(img, rng, x, 86, rng.randint(7, 11))
+def sortie():
+    """La sortie sur la carte de la grotte : une brèche de jour. En jeu, il n'y a pas de dessin,
+    seulement de la lumière (scripts/clarte.gd)."""
+    img = nouvelle_fine(16, 16)
+    for y in range(32):
+        demi = 5 + 9 * min(1, math.sin(min(y, 24) / 24 * math.pi / 2))
+        for x in range(32):
+            d = abs(x - 15.5)
+            if y > 1 and d < demi:
+                px(img, x, y, "ciel_4" if d < demi - 4 and y > 6 else "sable_3")
     sauver(img, "sprites/grotte/sortie.png")
+
+
+def lumieres():
+    sortie()
     for n in range(1, 4):                                   # puits de jour : éboulis, fougères, feuilles tombées
         rng = random.Random(50 + n)
         img = nouvelle_fine(56, 40)

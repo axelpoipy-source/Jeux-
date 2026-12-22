@@ -728,7 +728,7 @@ func _taille_barre(tactile: bool) -> void:
 ## Place libre en haut de l'écran, entre les besoins et les icônes, en unités d'interface ; son bas
 ## est la ligne sous laquelle plus rien n'est recouvert.
 func place_en_haut() -> Rect2:
-	var gauche := _besoins.position.x + PAS_RESERVOIR * Donnees.besoins.size() + 40.0   # réservoirs, ressenti, saison, temps
+	var gauche := _besoins.position.x + PAS_RESERVOIR * Donnees.besoins.size() + CadranSaisons.TAILLE + 28.0   # réservoirs, cadran, ressenti, temps
 	var droite := _boutons.position.x - 6.0
 	return Rect2(gauche, 0, maxf(0.0, droite - gauche), _boutons.position.y + _cote_barre() + 3.0)
 
@@ -820,7 +820,7 @@ func _icone(chemin: String, pos: Vector2, alerte := false) -> void:
 
 ## Besoins en petits réservoirs côte à côte (demande d'Axel, 21/12 : « des réservoirs qui se
 ## vident », plus de barres d'arcade) : gourde, bol, cœur, lune (data/besoins.json « reservoir »).
-## Puis le ressenti du climat, la saison et le temps, sur la même ligne.
+## Puis le cadran des saisons, le ressenti du climat et le temps, sur la même ligne.
 func _dessiner_besoins() -> void:
 	_zones_jauges.clear()
 	if partie == null or partie.humain == null:
@@ -838,6 +838,7 @@ func _dessiner_besoins() -> void:
 		var alerte: bool = besoins.get(id, 0.0) <= float(b.get("seuil_alerte", 0))
 		x += _nommer_jauge(x, str(b.get("nom", "")), v,
 			_reservoir(str(b.get("reservoir", "")), Vector2(x, _battement(ronges.has(id))), v, alerte, b.get("icone", "")))
+	x += _dessiner_cadran(x + 1)
 	# ressenti du climat : un soleil ou un flocon à côté des réservoirs
 	if not m.is_empty():
 		var ressenti := ""
@@ -940,15 +941,18 @@ func _zone_contenu(base: String, plein: Texture2D) -> Vector2:
 	return z
 
 
-## Saison et temps qu'il fait, en pictogrammes côte à côte (data/saisons.json et
-## data/meteo.json, champ « icone » ; rien par temps clair). Survolés ou touchés, ils disent leur
-## effet réel (scripts/effets_ciel.gd).
+## Le cadran des saisons (scripts/cadran_saisons.gd), centré sur la ligne des réservoirs. Survolé ou
+## touché, il dit ce que fait la saison et quand vient la suivante. Renvoie la place prise.
+func _dessiner_cadran(x: float) -> float:
+	var r := Rect2(x, 8.0 - CadranSaisons.TAILLE / 2.0, CadranSaisons.TAILLE, CadranSaisons.TAILLE)
+	CadranSaisons.dessiner(_besoins, r.position)
+	_zones_jauges.append([r, EffetsCiel.saison()])
+	return CadranSaisons.TAILLE + 1.0
+
+
+## Temps qu'il fait, en pictogramme (data/meteo.json, champ « icone » ; rien par temps clair).
+## Survolé ou touché, il dit son effet réel (scripts/effets_ciel.gd).
 func _dessiner_ciel(pos: Vector2) -> void:
-	var s: String = Etat.saison().get("icone", "")
-	if s != "":
-		_icone(s, pos)
-		_zones_jauges.append([Rect2(pos.x, 0, 11, 16), EffetsCiel.saison()])
-		pos.x += 11
 	var m := Etat.meteo()
 	if m.get("icone", "") != "" and float(m.get("force", 0.0)) >= 0.5:
 		_icone(m["icone"], pos)
@@ -971,6 +975,7 @@ func _dessiner_tribu() -> void:
 	_zones_jauges.append([Rect2(debut, 0, x - debut, 16), str(noms.get("vivres", "%s")) % JaugePoids.nombre(floorf(jours * 10.0) / 10.0)])
 	x += _nommer_jauge(x, str(noms.get("etat", "")), e,
 		_reservoir(str(conf.get("etat", "")), Vector2(x, _battement(not Etat.manques_tribu().is_empty())), e, e <= 0.2, "ui/tribu.png"))
+	x += _dessiner_cadran(x + 1)
 	_dessiner_ciel(Vector2(x + 2, 1))
 
 
@@ -3266,9 +3271,9 @@ func _remplir_tribu(boite: Control) -> void:
 	tete.alignment = BoxContainer.ALIGNMENT_CENTER
 	tete.add_theme_constant_override("separation", 3)
 	boite.add_child(tete)
-	var saison: String = Etat.saison().get("icone", "")
-	if saison != "":
-		tete.add_child(_icone_mini(saison, EffetsCiel.saison()))
+	var cadran := CadranSaisons.new()
+	cadran.tooltip_text = EffetsCiel.saison()
+	tete.add_child(cadran)
 	var jour := Label.new()
 	jour.text = "Jour %d" % (Etat.jour + 1)
 	jour.add_theme_color_override("font_color", _encre("ciel_3"))

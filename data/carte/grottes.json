@@ -38,7 +38,7 @@
       {"id": "stalagmite_grande", "ou": "sol", "nombre": [4, 7]},
       {"id": "stalagmite_petite", "ou": "sol", "nombre": [3, 6]}]}
   ],
-  "entree": {"rayon": [4.5, 3.8], "couloir_cases": 5, "largeur_couloir": 2.4, "objet_sortie": "sortie_grotte", "arrivee_px": 44, "seuil_px": 12, "objets": [
+  "entree": {"rayon": [4.5, 3.8], "couloir_cases": 5, "largeur_couloir": 2.4, "objet_sortie": "sortie_grotte", "sortie_dy_px": 12, "breche": {"demi_largeur_cases": 1.1, "profondeur_cases": 1}, "arrivee_px": 44, "seuil_px": 12, "objets": [
     {"id": "paroi_lisse", "ou": "paroi", "nombre": [1, 1]},
     {"id": "stalagmite_petite", "ou": "sol", "nombre": [1, 2]}]},
   "partout_note": "Dans chaque salle et le long des galeries, en plus du rôle de la salle.",
