@@ -240,6 +240,7 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 - La torche d'un joueur ne creuse pas la nuit sur l'écran des autres.
 - Le guide de début de partie n'est pas montré aux invités.
 - Un joueur dont le personnage meurt reprend un villageois adulte libre, sinon un nouveau venu arrive : la défaite de la tribu ne peut pas survenir tant qu'un joueur est là.
+- L'hôte est reconnu sur le navigateur qui a ouvert la partie : s'il ouvre son lien dans un autre navigateur, il y est traité en ami (la fenêtre d'attente l'explique).
 - Un nouvel invité ajoute un membre à la tribu de l'hôte, qui y reste après son départ.
 - Dans un navigateur, un onglet caché ralentit ou s'arrête : la partie s'arrête pour tous si l'hôte change d'application.
 

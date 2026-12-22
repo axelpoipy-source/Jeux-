@@ -128,6 +128,9 @@ func _fermer_liaison() -> void:
 func _passer(e: String) -> void:
 	etat = e
 	change.emit()
+	# fenêtre fermée pendant l'attente : un échec se montre quand même
+	if e == "echec" and partie != null and partie.humain != null and partie.hud._panneau == null:
+		partie.hud.montrer_ensemble()
 
 
 func _libre() -> bool:
@@ -223,12 +226,18 @@ func inviter(c := "") -> void:
 ## Le code de la partie ouverte par cet appareil, "" s'il l'a refermée : l'hôte qui ouvre ou recharge
 ## son propre lien retrouve sa partie, il n'attend pas un hôte qui serait lui-même.
 func ma_partie() -> String:
+	if OS.has_feature("web"):
+		return str(JavaScriptBridge.eval("(function() { try { return localStorage.getItem('aube_partie_ouverte') || '' } catch (e) { return '' } })()", true))
 	var f := FileAccess.open(FICHIER_HOTE, FileAccess.READ)
 	var d = JSON.parse_string(f.get_as_text()) if f else null
 	return str(d.get("code", "")) if d is Dictionary else ""
 
 
 func _noter_partie(c: String) -> void:
+	if OS.has_feature("web"):
+		# écrit sur-le-champ et vu par les autres onglets, au contraire des fichiers du jeu
+		JavaScriptBridge.eval("try { localStorage.setItem('aube_partie_ouverte', %s) } catch (e) {}" % JSON.stringify(c), true)
+		return
 	var f := FileAccess.open(FICHIER_HOTE, FileAccess.WRITE)
 	if f:
 		f.store_string(JSON.stringify({"code": c}))
