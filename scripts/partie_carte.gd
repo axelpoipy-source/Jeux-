@@ -479,6 +479,11 @@ func _sur_deces(id: int, _cause: String) -> void:
 			if not autre.distant:
 				selectionner(autre)
 				break
+		if humain:
+			_recadrer()
+		hud.annoncer_deces(true)
+	else:
+		hud.annoncer_deces(false)
 	signaler_tribu()
 
 

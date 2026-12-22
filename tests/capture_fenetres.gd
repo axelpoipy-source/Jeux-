@@ -9,7 +9,7 @@ extends SceneTree
 ## l'imprimerie (âges intermédiaires : chêne, ferrures et enluminure).
 
 const TOUTES := ["sac", "camp", "tribu", "livre", "fabriquer", "arbre", "savoir", "fiche", "fiche_details", "menu", "aide",
-	"commandes", "maj", "carte", "defaite"]
+	"commandes", "maj", "carte", "defaite", "deuil"]
 
 var _partie: Node
 var _n := 0
@@ -56,6 +56,8 @@ func _ouvrir(nom: String) -> void:
 			hud._remplir("taille_silex")
 		"defaite":
 			hud._ouvrir("defaite", "est mort de soif")
+		"deuil":
+			hud._ouvrir("deuil", {"id": 0, "nom": "Aka", "fin": "est mort de faim"})
 		"carte":
 			# une promenade (en boucle autour du départ) pour que la carte ait de quoi montrer
 			var a = _partie.monde.atlas

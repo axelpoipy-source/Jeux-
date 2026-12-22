@@ -276,6 +276,7 @@ func _ready() -> void:
 
 
 	Etat.astuce_debloquee.connect(_sur_astuce)
+	Etat.alerte.connect(_sur_alerte)
 	Etat.recette_decouverte.connect(_sur_recette)
 	# le livre des ressources gagne ses pages au fil des savoirs, des recettes et des trouvailles
 	Technologies.progression_changee.connect(_sur_deblocage)
@@ -954,22 +955,22 @@ func _dessiner_ciel(pos: Vector2) -> void:
 		_zones_jauges.append([Rect2(pos.x, 0, 11, 16), EffetsCiel.temps(m)])
 
 
-## Une fois la tribu installée au feu : le foyer (état de la tribu), le panier (réserves de
+## Une fois la tribu installée au feu : le cœur (vie de la tribu), le panier (réserves de
 ## vivres, plein à « jours_pleins » jours) et la gourde (eau proche ou loin), sans texte.
 func _dessiner_tribu() -> void:
 	var conf: Dictionary = Donnees.affichage_tribu
 	var e := Etat.etat_tribu / 100.0
 	var noms: Dictionary = conf.get("noms", {})
-	var x := _nommer_jauge(0.0, str(noms.get("etat", "")), e,
-		_reservoir(str(conf.get("etat", "")), Vector2(0, _battement(not Etat.manques_tribu().is_empty())), e, e <= 0.2, "ui/tribu.png"))
-	var besoin: float = maxf(1.0, float(Etat.besoin_nourriture_jour()))
-	var jours: float = float(Etat.reserve_nourriture()) / besoin
+	# même ordre qu'avant le feu : l'eau, la nourriture, le cœur
+	var eau := Etat.eau_au_camp()
+	var x := _reservoir(str(conf.get("eau", "")), Vector2.ZERO, 1.0 if eau else 0.1, not eau, "ui/besoin_eau.png")
+	_zones_jauges.append([Rect2(0, 0, x, 16), str(noms.get("eau_proche" if eau else "eau_loin", ""))])
+	var jours := Etat.jours_de_vivres()
 	var debut := x
 	x += _reservoir(str(conf.get("vivres", "")), Vector2(x, 0), jours / float(conf.get("jours_pleins", 3)), jours < 1.0, "ui/vivres.png")
 	_zones_jauges.append([Rect2(debut, 0, x - debut, 16), str(noms.get("vivres", "%s")) % JaugePoids.nombre(floorf(jours * 10.0) / 10.0)])
-	debut = x
-	x += _reservoir(str(conf.get("eau", "")), Vector2(x, 0), 1.0 if Etat.eau_au_camp() else 0.1, not Etat.eau_au_camp(), "ui/besoin_eau.png")
-	_zones_jauges.append([Rect2(debut, 0, x - debut, 16), str(noms.get("eau_proche" if Etat.eau_au_camp() else "eau_loin", ""))])
+	x += _nommer_jauge(x, str(noms.get("etat", "")), e,
+		_reservoir(str(conf.get("etat", "")), Vector2(x, _battement(not Etat.manques_tribu().is_empty())), e, e <= 0.2, "ui/tribu.png"))
 	_dessiner_ciel(Vector2(x + 2, 1))
 
 
@@ -1285,7 +1286,21 @@ static func mot_refus(cle: String) -> String:
 	return str(Donnees.toucher.get("refus", {}).get(cle, ""))
 
 
-func _dire_phrase(texte: String) -> void:
+## Danger de mort (Etat.alerter) : au-dessus du membre concerné, ou de celui qu'on joue, et plus
+## longtemps qu'une phrase ordinaire.
+func _sur_alerte(membre_id: int, texte: String) -> void:
+	if partie == null or _panneau != null:
+		return
+	var h = partie.humains.get(membre_id)
+	if h == null or not is_instance_valid(h) or not montre_point(h.position):
+		h = partie.humain
+	if h == null or not is_instance_valid(h):
+		return
+	_phrase_sur = h
+	_dire_phrase(texte, float(Donnees.toucher.get("phrase", {}).get("facteur_alerte", 2.0)))
+
+
+func _dire_phrase(texte: String, facteur := 1.0) -> void:
 	if texte == "":
 		return
 	_phrase_panneau = _panneau
@@ -1305,7 +1320,7 @@ func _dire_phrase(texte: String) -> void:
 		_phrase_fondu.kill()
 	_phrase_fondu = _phrase.create_tween()
 	_phrase_fondu.tween_property(_phrase, "modulate:a", 0.9, 0.12)
-	_phrase_fondu.tween_interval(float(c.get("duree_s", 0.7)) + float(c.get("duree_par_lettre_s", 0.04)) * texte.length())
+	_phrase_fondu.tween_interval(facteur * (float(c.get("duree_s", 0.7)) + float(c.get("duree_par_lettre_s", 0.04)) * texte.length()))
 	_phrase_fondu.tween_property(_phrase, "modulate:a", 0.0, float(c.get("fondu_s", 0.35)))
 	_phrase_fondu.tween_callback(_phrase.hide)
 
@@ -1868,6 +1883,8 @@ func _remplir(arg) -> void:
 			_remplir_commandes(boite)
 		"maj":
 			_remplir_mises_a_jour(boite)
+		"deuil":
+			_remplir_deuil(boite, arg)
 		"defaite":
 			_remplir_defaite(boite, arg)
 		"sac":
@@ -3298,11 +3315,11 @@ func _ligne_commune(boite: Control) -> void:
 	rangee.add_theme_constant_override("separation", 8)
 	boite.add_child(rangee)
 	for l in [
-		["etat", Etat.etat_tribu / 100.0, Etat.etat_tribu <= 20.0, "%d %%" % roundi(Etat.etat_tribu), str(noms.get("etat", ""))],
+		["eau", 1.0 if Etat.eau_au_camp() else 0.1, not Etat.eau_au_camp(), "",
+			str(noms.get("eau_proche" if Etat.eau_au_camp() else "eau_loin", ""))],
 		["vivres", jours / float(conf.get("jours_pleins", 3)), jours < 1.0, "%s j" % JaugePoids.nombre(floorf(jours * 10.0) / 10.0),
 			str(noms.get("vivres", "%s")) % JaugePoids.nombre(floorf(jours * 10.0) / 10.0)],
-		["eau", 1.0 if Etat.eau_au_camp() else 0.1, not Etat.eau_au_camp(), "",
-			str(noms.get("eau_proche" if Etat.eau_au_camp() else "eau_loin", ""))]]:
+		["etat", Etat.etat_tribu / 100.0, Etat.etat_tribu <= 20.0, "%d %%" % roundi(Etat.etat_tribu), str(noms.get("etat", ""))]]:
 		var paire := HBoxContainer.new()
 		paire.add_theme_constant_override("separation", 1)
 		paire.tooltip_text = l[4]
@@ -4249,6 +4266,35 @@ func _remplir_commandes(boite: Control) -> void:
 func _basculer_plein_ecran() -> void:
 	var plein := DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_FULLSCREEN
 	DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED if plein else DisplayServer.WINDOW_MODE_FULLSCREEN)
+
+
+## Un membre vient de mourir (critique du 22/12 : le joueur s'était retrouvé dans la peau d'un autre
+## sans comprendre). Celui qu'on jouait : une fenêtre dit qui, de quoi, et qui on joue maintenant. Un
+## autre : une phrase au-dessus du personnage. Le dernier : c'est la fenêtre de défaite.
+func annoncer_deces(joue: bool) -> void:
+	var d := Etat.dernier_deces
+	if d.is_empty() or Etat.membres.is_empty() or partie.humain == null:
+		return
+	if joue and (_panneau == null or _panneau_nom == "deuil"):
+		_ouvrir("deuil", d)
+	else:
+		Etat.alerter(0, "%s %s." % [d["nom"], d["fin"]])
+
+
+func _remplir_deuil(boite: Control, d) -> void:
+	var m := Etat.membre(partie.humain.membre_id)
+	_titre(boite, "%s %s" % [d["nom"], d["fin"]])
+	var h: Node2D = partie.humain
+	if h.sprite and h.sprite.sprite_frames:
+		var visage := TextureRect.new()
+		visage.texture = h.sprite.sprite_frames.get_frame_texture("idle" if h.sprite.sprite_frames.has_animation("idle") else h.sprite.animation, 0)
+		visage.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
+		visage.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		boite.add_child(visage)
+	_centrer(_ligne(boite, "Tu joues maintenant %s, %s." % [m.get("nom", ""), Etat.age_en_clair(m)], "ciel_4", 240))
+	var n := Etat.membres.size()
+	_centrer(_ligne(boite, "C'est le dernier des tiens." if n == 1 else "Il reste %d des tiens." % n, "ciel_3", 240))
+	_bouton(boite, "Continuer avec %s" % m.get("nom", ""), fermer_panneau)
 
 
 ## fin : « est mort de soif », « a été tué par un ours »… (Etat._mourir)
