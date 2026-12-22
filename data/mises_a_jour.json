@@ -5,6 +5,7 @@
       "id": "2026-12-22zc",
       "date": "22 décembre, nuit",
       "notes": [
+        {"icone": "ui/mises_a_jour/carte.png", "texte": "Pour sortir d'une grotte, suis la lumière qui entre par la paroi."},
         {"icone": "ui/saison_ete.png", "texte": "Un cadran montre les saisons : l'aiguille avance avec le temps, touche-le pour savoir quand vient la suivante."}
       ]
     },
