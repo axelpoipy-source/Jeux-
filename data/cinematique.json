@@ -1,6 +1,7 @@
 {
   "note": "Cinématique d'ouverture (demande d'Axel, 22/12) : jouée pendant que le monde se construit (scripts/cinematique.gd). « lignes » : ce que dit le conteur, dans l'ordre ; « texte » seul, ou {homme, femme} selon la silhouette montrée (« heros », data/apparence.json : toujours l'homme, voix de Bass ; la version femme est gardée de côté) ; « silence » : pause après la phrase, en secondes ; « vitesse » : débit de la voix (outils/voix_cinematique.py, qui refait les fichiers assets/audio/voix/ et leurs durées, data/cinematique_voix.json). « scenes » : chacune commence à une ligne (« ligne », plus « decalage » en secondes) et dure jusqu'à la suivante ; « entree » : noir, fondu ou eclair. « couches », du fond vers l'avant, dans un tableau de 228 de haut : x compté depuis le milieu, y depuis le haut ; « vers » : place à la fin du mouvement (de « de » à « a » secondes, ou toute la scène). Une couche est une « image » (« repete » : images qui se suivent), un « humain » (heros, enfant ou n° de variante), une « bete » (objet de data/objets), des « flammes » (data/flammes.json), une « lueur » (rayon) ou une « fumee ». « boucles » : ambiances de data/sons.json et leur volume ; « sons » : sons ponctuels, à la seconde « a ». « volume_db » : force de la voix. « passer » mène à la dernière scène, « demarrer » y ouvre la création du personnage.",
-  "attente": 1.6,
+  "construction_ms": [3.5, 25],
+ "attente": 1.6,
   "fin": 5.0,
   "titre": "L'Aube des Âges",
   "credit": {"homme": "Voix de synthèse : Bass, elevenlabs.io", "femme": "Voix de synthèse : Supertonic 3"},
@@ -16,8 +17,8 @@
     {"id": "anciens", "texte": {"homme": "Il vit les anciens, leurs mains posées sur la pierre.", "femme": "Elle vit les anciens, leurs mains posées sur la pierre."}, "vitesse": 0.88, "silence": 2.6},
     {"id": "murs", "texte": {"homme": "Il vit des murs s'élever vers le ciel.", "femme": "Elle vit des murs s'élever vers le ciel."}, "vitesse": 0.9, "silence": 1.3},
     {"id": "champs", "texte": "Des champs dorés, où nul n'avait plus faim.", "vitesse": 0.86, "silence": 5.2},
-    {"id": "guerre", "texte": "Des royaumes, brisés par le tonnerre des canons.", "vitesse": 0.86, "silence": 6.6},
-    {"id": "machines", "texte": "Des machines de fer, nourries par le feu.", "vitesse": 0.9, "silence": 1.2},
+    {"id": "guerre", "texte": "Des royaumes, brisés par le tonnerre des canons.", "vitesse": 0.86, "silence": 5.4},
+    {"id": "machines", "texte": "Des machines de fer, nourries par le feu.", "vitesse": 0.9, "silence": 4.6},
     {"id": "villes", "texte": "Des villes, qui ne dorment jamais.", "vitesse": 0.88, "silence": 1.1},
     {"id": "etoiles", "texte": "Et plus loin encore, des flammes si puissantes, qu'elles montaient jusqu'aux étoiles.", "vitesse": 0.86, "silence": 3.6},
     {"id": "comprendre", "texte": {"homme": "Il ne comprit pas ce qu'il voyait. Mais une chose était certaine.", "femme": "Elle ne comprit pas ce qu'elle voyait. Mais une chose était certaine."}, "vitesse": 0.85, "silence": 1.0},
@@ -240,7 +241,7 @@
       {"anime": {"feuille": "cinematique/oiseau.png", "cadre": [8, 6], "animations": {"vol": {"ligne": 0, "frames": 4, "fps": 7}}}, "decale": 5, "x": -75, "y": 72, "vers": [15, 64], "teinte": "14141c", "echelle": 1.5},
       {"grains": {"n": 70, "vie": 5, "zone": [620, 230], "vers": [24, 46], "flotte": 8, "couleurs": ["gris_4", "gris_5", "suie_3"], "taille": 1, "force": 0.8}, "x": 0, "y": 110}
     ]},
-    {"id": "usines", "ligne": "machines", "decalage": -0.4, "entree": "eclair", "boucles": {"feu": -7}, "sons": [{"a": 0.2, "son": "train", "db": -12}, {"a": 0.4, "son": "miner", "db": -4, "fois": 5, "tous_les": 0.62}], "camera": {"zoom": [1.35, 1.0], "point": [-35, 170]}, "couches": [
+    {"id": "usines", "ligne": "machines", "decalage": -0.4, "entree": "eclair", "boucles": {"feu": -7}, "sons": [{"a": 0.2, "son": "train", "db": -17}, {"a": 0.4, "son": "miner", "db": -9, "fois": 5, "tous_les": 0.62}], "camera": {"zoom": [1.35, 1.0], "point": [-35, 170]}, "couches": [
       {"image": "cinematique/pl_usines.png", "x": 0, "y": 0},
       {"fumee": {"n": 18, "vie": 4.5, "vers": [80, -60], "ecart": 8, "rayon": [3, 16], "couleurs": ["suie_2", "suie_3"], "force": 0.7}, "x": -201, "y": 44},
       {"fumee": {"n": 18, "vie": 4.5, "vers": [80, -60], "ecart": 8, "rayon": [3, 16], "couleurs": ["suie_2", "suie_3"], "force": 0.7}, "x": -112, "y": 82},
@@ -251,6 +252,34 @@
       {"image": "cinematique/train.png", "x": 420, "y": 174, "vers": [-40, 174]},
       {"fumee": {"n": 16, "vie": 1.8, "vers": [90, -44], "ecart": 6, "rayon": [2, 12], "couleurs": ["suie_3", "gris_3", "gris_4"], "force": 0.6}, "x": 238, "y": 174, "vers": [-222, 174]},
       {"grains": {"n": 60, "vie": 3.2, "zone": [540, 40], "vers": [14, -120], "flotte": 5, "couleurs": ["feu_1", "feu_2", "feu_2"], "taille": 1.0}, "x": 0, "y": 176}
+    ]},
+    {"id": "cheminees", "ligne": "machines", "entree": "eclair", "boucles": {"feu": -6, "vent": -12}, "sons": [{"a": 0, "son": "tonnerre", "db": -12}, {"a": 0.1, "son": "train", "db": -14}, {"a": 0.3, "son": "miner", "db": -6, "fois": 7, "tous_les": 0.55}], "camera": {"zoom": [1.9, 1.0], "point": [-92, 228], "point_fin": [0, 228], "secousses": [{"a": 0, "force": 1.5, "duree": 0.7}]}, "apres": 0.5, "couches": [
+      {"image": "cinematique/pl_cheminees.png", "x": 0, "y": 0},
+      {"fumee": {"n": 19, "vie": 3.9, "vers": [38, -28], "ecart": 4, "rayon": [4.0, 8.1], "couleurs": ["cpl_031", "cpl_041", "cpl_062"], "force": 0.85}, "x": -240.0, "y": 117.3},
+      {"fumee": {"n": 20, "vie": 4.0, "vers": [42, -31], "ecart": 4, "rayon": [4.5, 9.0], "couleurs": ["cpl_031", "cpl_041", "cpl_062"], "force": 0.85}, "x": -121.5, "y": 116.5},
+      {"fumee": {"n": 20, "vie": 4.0, "vers": [42, -31], "ecart": 4, "rayon": [4.5, 9.0], "couleurs": ["cpl_031", "cpl_041", "cpl_062"], "force": 0.85}, "x": -48.5, "y": 99.5},
+      {"fumee": {"n": 19, "vie": 3.9, "vers": [38, -28], "ecart": 4, "rayon": [4.0, 8.1], "couleurs": ["cpl_031", "cpl_041", "cpl_062"], "force": 0.85}, "x": 81.0, "y": 112.3},
+      {"fumee": {"n": 19, "vie": 3.9, "vers": [38, -28], "ecart": 4, "rayon": [4.0, 8.1], "couleurs": ["cpl_031", "cpl_041", "cpl_062"], "force": 0.85}, "x": 259.0, "y": 114.8},
+      {"fumee": {"n": 23, "vie": 4.4, "vers": [63, -46], "ecart": 7, "rayon": [6.8, 13.5], "couleurs": ["cpl_031", "cpl_041", "cpl_062"], "force": 0.85}, "x": -145.0, "y": 89.8},
+      {"fumee": {"n": 22, "vie": 4.3, "vers": [59, -43], "ecart": 6, "rayon": [6.3, 12.6], "couleurs": ["cpl_031", "cpl_041", "cpl_062"], "force": 0.85}, "x": 37.5, "y": 93.6},
+      {"fumee": {"n": 23, "vie": 4.4, "vers": [63, -46], "ecart": 7, "rayon": [6.8, 13.5], "couleurs": ["cpl_031", "cpl_041", "cpl_062"], "force": 0.85}, "x": 120.5, "y": 92.2},
+      {"fumee": {"n": 23, "vie": 4.4, "vers": [63, -46], "ecart": 7, "rayon": [6.8, 13.5], "couleurs": ["cpl_031", "cpl_041", "cpl_062"], "force": 0.85}, "x": 176.0, "y": 88.2},
+      {"fumee": {"n": 22, "vie": 4.3, "vers": [59, -43], "ecart": 6, "rayon": [6.3, 12.6], "couleurs": ["cpl_031", "cpl_041", "cpl_062"], "force": 0.85}, "x": 229.0, "y": 95.6},
+      {"fumee": {"n": 26, "vie": 4.8, "vers": [84, -62], "ecart": 9, "rayon": [9, 18], "couleurs": ["cpl_031", "cpl_041", "cpl_062"], "force": 0.85}, "x": -198.5, "y": 54.5},
+      {"fumee": {"n": 26, "vie": 4.8, "vers": [84, -62], "ecart": 9, "rayon": [9, 18], "couleurs": ["cpl_031", "cpl_041", "cpl_062"], "force": 0.85}, "x": -19.0, "y": 48.0},
+      {"lumiere": 120, "x": -92, "y": 170, "force": 0.5, "vacille": 0.12, "couleur": "feu_1"},
+      {"anime": {"feuille": "cinematique/serf_a.png", "cadre": [40, 44], "animations": {"marche": {"ligne": 1, "frames": 8, "fps": 10}}}, "anim": "marche", "x": -215, "y": 218, "vers": [-167, 218], "decale": 0, "ombre_vers": [-0.8, 0.22], "teinte": "2a2024", "echelle": 0.5},
+      {"anime": {"feuille": "cinematique/serf_b.png", "cadre": [40, 44], "animations": {"marche": {"ligne": 1, "frames": 8, "fps": 10}}}, "anim": "marche", "x": -160, "y": 218.5, "vers": [-112, 218.5], "decale": 2, "ombre_vers": [-0.8, 0.22], "teinte": "2a2024", "echelle": 0.5},
+      {"anime": {"feuille": "cinematique/serf_a.png", "cadre": [40, 44], "animations": {"marche": {"ligne": 1, "frames": 8, "fps": 10}}}, "anim": "marche", "x": -104, "y": 219, "vers": [-56, 219], "decale": 4, "ombre_vers": [-0.8, 0.22], "teinte": "2a2024", "echelle": 0.5},
+      {"anime": {"feuille": "cinematique/serf_b.png", "cadre": [40, 44], "animations": {"marche": {"ligne": 1, "frames": 8, "fps": 10}}}, "anim": "marche", "x": -62, "y": 218, "vers": [-14, 218], "decale": 6, "ombre_vers": [-0.8, 0.22], "teinte": "2a2024", "echelle": 0.5},
+      {"anime": {"feuille": "cinematique/serf_a.png", "cadre": [40, 44], "animations": {"marche": {"ligne": 1, "frames": 8, "fps": 10}}}, "anim": "marche", "x": 30, "y": 218.5, "vers": [78, 218.5], "decale": 8, "ombre_vers": [-0.8, 0.22], "teinte": "2a2024", "echelle": 0.5},
+      {"anime": {"feuille": "cinematique/serf_b.png", "cadre": [40, 44], "animations": {"marche": {"ligne": 1, "frames": 8, "fps": 10}}}, "anim": "marche", "x": 78, "y": 219, "vers": [126, 219], "decale": 10, "ombre_vers": [-0.8, 0.22], "teinte": "2a2024", "echelle": 0.5},
+      {"anime": {"feuille": "cinematique/serf_a.png", "cadre": [40, 44], "animations": {"marche": {"ligne": 1, "frames": 8, "fps": 10}}}, "anim": "marche", "x": 150, "y": 218, "vers": [198, 218], "decale": 12, "ombre_vers": [-0.8, 0.22], "teinte": "2a2024", "echelle": 0.5},
+      {"anime": {"feuille": "cinematique/serf_a.png", "cadre": [40, 44], "animations": {"marche": {"ligne": 1, "frames": 8, "fps": 10}}}, "anim": "marche", "x": -190, "y": 223, "vers": [-142, 223], "decale": 14, "ombre_vers": [-0.8, 0.22], "teinte": "2a2024", "echelle": 0.5},
+      {"anime": {"feuille": "cinematique/serf_b.png", "cadre": [40, 44], "animations": {"marche": {"ligne": 1, "frames": 8, "fps": 10}}}, "anim": "marche", "x": -118, "y": 223.5, "vers": [-70, 223.5], "decale": 16, "ombre_vers": [-0.8, 0.22], "teinte": "2a2024", "echelle": 0.5},
+      {"anime": {"feuille": "cinematique/serf_b.png", "cadre": [40, 44], "animations": {"marche": {"ligne": 1, "frames": 8, "fps": 10}}}, "anim": "marche", "x": -24, "y": 223, "vers": [24, 223], "decale": 18, "ombre_vers": [-0.8, 0.22], "teinte": "2a2024", "echelle": 0.5},
+      {"anime": {"feuille": "cinematique/serf_a.png", "cadre": [40, 44], "animations": {"marche": {"ligne": 1, "frames": 8, "fps": 10}}}, "anim": "marche", "x": 104, "y": 223.5, "vers": [152, 223.5], "decale": 20, "ombre_vers": [-0.8, 0.22], "teinte": "2a2024", "echelle": 0.5},
+      {"grains": {"n": 70, "vie": 4, "zone": [620, 230], "vers": [40, -60], "flotte": 8, "couleurs": ["suie_2", "suie_3", "gris_3"], "taille": 1, "force": 0.8}, "x": 0, "y": 130}
     ]},
     {"id": "ville", "ligne": "villes", "decalage": -0.4, "entree": "eclair", "boucles": {"grillons": -14, "vent": -16}, "camera": {"zoom": [1.0, 1.25], "point": [10, 120]}, "sons": [{"a": 0, "son": "ville", "db": -8}], "couches": [
       {"image": "cinematique/pl_ville.png", "x": 0, "y": 0},
@@ -273,9 +302,9 @@
       {"anime": {"feuille": "cinematique/panache.png", "cadre": [144, 64], "animations": {"roule": {"ligne": 0, "frames": 14, "fps": 6}}}, "anim": "roule", "une_fois": [4.3], "echelle": 0.8, "x": -0.20000000000000284, "y": 184, "teinte": "ffffffee", "retourne": true},
       {"anime": {"feuille": "cinematique/panache.png", "cadre": [144, 64], "animations": {"roule": {"ligne": 0, "frames": 14, "fps": 6}}}, "anim": "roule", "une_fois": [5.4], "echelle": 0.8, "x": 102.2, "y": 184, "teinte": "ffffffee"},
       {"anime": {"feuille": "cinematique/panache.png", "cadre": [144, 64], "animations": {"roule": {"ligne": 0, "frames": 14, "fps": 6}}}, "anim": "roule", "une_fois": [5.4], "echelle": 0.8, "x": -0.20000000000000284, "y": 184, "teinte": "ffffffee", "retourne": true},
-      {"flammes": "brasier", "tourne": 180, "x": 44, "y": 165, "vers": [44, -76], "parait": 0.8, "de": 1.0, "a": 6.6, "elan": 2.2},
-      {"flammes": "brasier", "tourne": 180, "x": 58, "y": 165, "vers": [58, -76], "parait": 0.8, "de": 1.0, "a": 6.6, "elan": 2.2},
-      {"flammes": "brasier", "tourne": 180, "x": 51, "y": 167, "vers": [51, -74], "parait": 0.8, "de": 1.0, "a": 6.6, "elan": 2.2},
+      {"flammes": "jet", "tourne": 180, "x": 42, "y": 165.5, "vers": [42, -75.5], "parait": 0.8, "de": 1.0, "a": 6.6, "elan": 2.2},
+      {"flammes": "jet", "tourne": 180, "x": 50.5, "y": 166.0, "vers": [50.5, -75.0], "parait": 0.8, "de": 1.0, "a": 6.6, "elan": 2.2},
+      {"flammes": "jet", "tourne": 180, "x": 59.5, "y": 165.5, "vers": [59.5, -75.5], "parait": 0.8, "de": 1.0, "a": 6.6, "elan": 2.2},
       {"image": "cinematique/fusee.png", "x": 51, "y": 167, "au_pied": true, "vers": [51, -74], "de": 1.0, "a": 6.6, "elan": 2.2},
       {"anime": {"feuille": "cinematique/panache.png", "cadre": [144, 64], "animations": {"roule": {"ligne": 0, "frames": 14, "fps": 6}}}, "anim": "roule", "une_fois": [1.3], "echelle": 1.0, "x": 115.0, "y": 191, "teinte": "ffffffee"},
       {"anime": {"feuille": "cinematique/panache.png", "cadre": [144, 64], "animations": {"roule": {"ligne": 0, "frames": 14, "fps": 6}}}, "anim": "roule", "une_fois": [1.3], "echelle": 1.0, "x": -13.0, "y": 191, "teinte": "ffffffee", "retourne": true},
@@ -290,7 +319,9 @@
     {"id": "colonie", "ligne": "etoiles", "entree": "noir", "boucles": {"vent": -14}, "camera": {"zoom": [1.12, 1.0], "point": [60, 100]}, "duree_entree": 0.6, "apres": 0.4, "couches": [
       {"image": "cinematique/pl_colonie.png", "x": 0, "y": 0},
       {"grains": {"n": 30, "vie": 5, "zone": [600, 120], "vers": [-10, 6], "couleurs": ["futur_4", "blanc_chaud"], "force": 0.8}, "x": 0, "y": 60},
-      {"flammes": "foyer", "x": -58, "y": 164, "vers": [94, 20], "de": -0.4, "a": 3.4, "tourne": 226, "echelle": [1.0, 0.7]},
+      {"flammes": "jet", "x": -62.69, "y": 164.35, "vers": [90.17, 21.52], "de": -0.4, "a": 3.4, "tourne": 226, "echelle": [0.5, 0.34]},
+      {"flammes": "jet", "x": -59.74, "y": 167.4, "vers": [92.18, 23.59], "de": -0.4, "a": 3.4, "tourne": 226, "echelle": [0.5, 0.34]},
+      {"flammes": "jet", "x": -56.62, "y": 170.64, "vers": [94.3, 25.8], "de": -0.4, "a": 3.4, "tourne": 226, "echelle": [0.5, 0.34]},
       {"image": "cinematique/fusee.png", "x": -60, "y": 168, "au_pied": true, "echelle": [0.5, 0.34], "vers": [92, 24], "de": -0.4, "a": 3.4, "tourne": 46},
       {"lumiere": 60, "x": -62, "y": 172, "vers": [90, 28], "de": -0.4, "a": 3.4, "force": 0.7, "vacille": 0.2}
     ]},
@@ -465,7 +496,7 @@
   "musiques": [
     {"fichier": "champs", "scene": "cite", "decalage": 1.2, "jusqua": "champs", "reste": 0.2, "monte": 1.8, "descend": 0.8, "db": -13},
     {"fichier": "bataille", "scene": "armee", "jusqua": "guerre", "reste": 0, "monte": 0.8, "descend": 0.3, "db": -17},
-    {"fichier": "envol", "scene": "foyer", "decalage": 1.0, "jusqua": "titre", "reste": 0, "monte": 3.0, "descend": 2.0, "db": -9.5, "depuis": 12, "sous_voix": 17}
+    {"fichier": "envol", "scene": "foyer", "decalage": 1.0, "jusqua": "titre", "reste": 0, "monte": 3.0, "descend": 2.0, "db": -9.5, "sous_voix": 17}
   ],
   "largeur_decor": 552
 }

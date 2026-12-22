@@ -148,6 +148,18 @@ func _tirer(plage) -> float:
 	return float(plage)
 
 
+## Décode d'avance les fichiers du son id. Sur le web, un son se décode en entier la première fois qu'il est joué, et
+## l'image se fige pendant ce temps : à appeler quand cela ne se voit pas.
+func preparer(id: String) -> void:
+	for f in donnees.get("sons", {}).get(id, {}).get("fichiers", []):
+		preparer_flux(_charger(str(f)))
+
+
+func preparer_flux(flux: AudioStream) -> void:
+	if flux != null and OS.has_feature("web") and flux.can_be_sampled() and not AudioServer.is_stream_registered_as_sample(flux):
+		AudioServer.register_stream_as_sample(flux)
+
+
 ## Joue le son id (data/sons.json « sons ») ; à la position pos dans le monde si elle est donnée,
 ## sinon partout (interface). Renvoie le lecteur utilisé, ou null.
 func jouer(id: String, pos = null, volume_db := 0.0) -> Node:
@@ -466,14 +478,14 @@ func _heros() -> Node2D:
 	if partie == null or not is_instance_valid(partie):
 		return null
 	var h = partie.get("humain")
-	return h if h is Node2D and is_instance_valid(h) else null
+	return h if is_instance_valid(h) and h is Node2D else null
 
 
 func _carte() -> Node:
 	if partie == null or not is_instance_valid(partie):
 		return null
 	var c = partie.get("monde")
-	return c if c is Node and is_instance_valid(c) else null
+	return c if is_instance_valid(c) and c is Node else null
 
 
 func _camera_centre() -> Vector2:

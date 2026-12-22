@@ -63,6 +63,15 @@
       ],
       "frames": 8,
       "fps": 9
+    },
+    "jet": {
+      "feuille": "sprites/feu/flammes_jet.png",
+      "cadre": [
+        8,
+        32
+      ],
+      "frames": 8,
+      "fps": 14
     }
   },
   "incendie_arbre": {
