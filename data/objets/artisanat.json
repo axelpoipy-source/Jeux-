@@ -11,22 +11,52 @@
           "sprites/feuilles/feuilles_chene_pl_2.png",
           "sprites/feuilles/feuilles_chene_pl_4.png",
           "sprites/feuilles/feuilles_chene_pl_5.png",
+          "sprites/feuilles/feuilles_chene_pl14_1.png",
+          "sprites/feuilles/feuilles_chene_pl14_3.png",
+          "sprites/feuilles/feuilles_chene_pl14_4.png",
+          "sprites/feuilles/feuilles_chene_pl14_5.png",
+          "sprites/feuilles/feuilles_chene_pl14_7.png",
+          "sprites/feuilles/feuilles_chene_pl14_8.png",
           "sprites/feuilles/feuilles_hetre_pl_1.png",
           "sprites/feuilles/feuilles_hetre_pl_2.png",
           "sprites/feuilles/feuilles_hetre_pl_4.png",
           "sprites/feuilles/feuilles_hetre_pl_5.png",
+          "sprites/feuilles/feuilles_hetre_pl14_1.png",
+          "sprites/feuilles/feuilles_hetre_pl14_3.png",
+          "sprites/feuilles/feuilles_hetre_pl14_4.png",
+          "sprites/feuilles/feuilles_hetre_pl14_5.png",
+          "sprites/feuilles/feuilles_hetre_pl14_7.png",
+          "sprites/feuilles/feuilles_hetre_pl14_8.png",
           "sprites/feuilles/feuilles_bouleau_pl_1.png",
           "sprites/feuilles/feuilles_bouleau_pl_2.png",
           "sprites/feuilles/feuilles_bouleau_pl_4.png",
           "sprites/feuilles/feuilles_bouleau_pl_5.png",
+          "sprites/feuilles/feuilles_bouleau_pl14_1.png",
+          "sprites/feuilles/feuilles_bouleau_pl14_3.png",
+          "sprites/feuilles/feuilles_bouleau_pl14_4.png",
+          "sprites/feuilles/feuilles_bouleau_pl14_5.png",
+          "sprites/feuilles/feuilles_bouleau_pl14_7.png",
+          "sprites/feuilles/feuilles_bouleau_pl14_8.png",
           "sprites/feuilles/feuilles_saule_pl_1.png",
           "sprites/feuilles/feuilles_saule_pl_2.png",
           "sprites/feuilles/feuilles_saule_pl_4.png",
           "sprites/feuilles/feuilles_saule_pl_5.png",
+          "sprites/feuilles/feuilles_saule_pl14_1.png",
+          "sprites/feuilles/feuilles_saule_pl14_3.png",
+          "sprites/feuilles/feuilles_saule_pl14_4.png",
+          "sprites/feuilles/feuilles_saule_pl14_5.png",
+          "sprites/feuilles/feuilles_saule_pl14_7.png",
+          "sprites/feuilles/feuilles_saule_pl14_8.png",
           "sprites/feuilles/feuilles_merisier_pl_1.png",
           "sprites/feuilles/feuilles_merisier_pl_2.png",
           "sprites/feuilles/feuilles_merisier_pl_4.png",
-          "sprites/feuilles/feuilles_merisier_pl_5.png"
+          "sprites/feuilles/feuilles_merisier_pl_5.png",
+          "sprites/feuilles/feuilles_merisier_pl14_1.png",
+          "sprites/feuilles/feuilles_merisier_pl14_3.png",
+          "sprites/feuilles/feuilles_merisier_pl14_4.png",
+          "sprites/feuilles/feuilles_merisier_pl14_5.png",
+          "sprites/feuilles/feuilles_merisier_pl14_7.png",
+          "sprites/feuilles/feuilles_merisier_pl14_8.png"
         ],
         "cadre": [
           18,
@@ -62,7 +92,13 @@
           "sprites/feuilles/feuilles_chene_pl_1.png",
           "sprites/feuilles/feuilles_chene_pl_2.png",
           "sprites/feuilles/feuilles_chene_pl_4.png",
-          "sprites/feuilles/feuilles_chene_pl_5.png"
+          "sprites/feuilles/feuilles_chene_pl_5.png",
+          "sprites/feuilles/feuilles_chene_pl14_1.png",
+          "sprites/feuilles/feuilles_chene_pl14_3.png",
+          "sprites/feuilles/feuilles_chene_pl14_4.png",
+          "sprites/feuilles/feuilles_chene_pl14_5.png",
+          "sprites/feuilles/feuilles_chene_pl14_7.png",
+          "sprites/feuilles/feuilles_chene_pl14_8.png"
         ],
         "cadre": [
           18,
@@ -98,7 +134,13 @@
           "sprites/feuilles/feuilles_hetre_pl_1.png",
           "sprites/feuilles/feuilles_hetre_pl_2.png",
           "sprites/feuilles/feuilles_hetre_pl_4.png",
-          "sprites/feuilles/feuilles_hetre_pl_5.png"
+          "sprites/feuilles/feuilles_hetre_pl_5.png",
+          "sprites/feuilles/feuilles_hetre_pl14_1.png",
+          "sprites/feuilles/feuilles_hetre_pl14_3.png",
+          "sprites/feuilles/feuilles_hetre_pl14_4.png",
+          "sprites/feuilles/feuilles_hetre_pl14_5.png",
+          "sprites/feuilles/feuilles_hetre_pl14_7.png",
+          "sprites/feuilles/feuilles_hetre_pl14_8.png"
         ],
         "cadre": [
           18,
@@ -134,7 +176,13 @@
           "sprites/feuilles/feuilles_bouleau_pl_1.png",
           "sprites/feuilles/feuilles_bouleau_pl_2.png",
           "sprites/feuilles/feuilles_bouleau_pl_4.png",
-          "sprites/feuilles/feuilles_bouleau_pl_5.png"
+          "sprites/feuilles/feuilles_bouleau_pl_5.png",
+          "sprites/feuilles/feuilles_bouleau_pl14_1.png",
+          "sprites/feuilles/feuilles_bouleau_pl14_3.png",
+          "sprites/feuilles/feuilles_bouleau_pl14_4.png",
+          "sprites/feuilles/feuilles_bouleau_pl14_5.png",
+          "sprites/feuilles/feuilles_bouleau_pl14_7.png",
+          "sprites/feuilles/feuilles_bouleau_pl14_8.png"
         ],
         "cadre": [
           18,
@@ -170,7 +218,13 @@
           "sprites/feuilles/feuilles_saule_pl_1.png",
           "sprites/feuilles/feuilles_saule_pl_2.png",
           "sprites/feuilles/feuilles_saule_pl_4.png",
-          "sprites/feuilles/feuilles_saule_pl_5.png"
+          "sprites/feuilles/feuilles_saule_pl_5.png",
+          "sprites/feuilles/feuilles_saule_pl14_1.png",
+          "sprites/feuilles/feuilles_saule_pl14_3.png",
+          "sprites/feuilles/feuilles_saule_pl14_4.png",
+          "sprites/feuilles/feuilles_saule_pl14_5.png",
+          "sprites/feuilles/feuilles_saule_pl14_7.png",
+          "sprites/feuilles/feuilles_saule_pl14_8.png"
         ],
         "cadre": [
           18,
@@ -206,7 +260,13 @@
           "sprites/feuilles/feuilles_merisier_pl_1.png",
           "sprites/feuilles/feuilles_merisier_pl_2.png",
           "sprites/feuilles/feuilles_merisier_pl_4.png",
-          "sprites/feuilles/feuilles_merisier_pl_5.png"
+          "sprites/feuilles/feuilles_merisier_pl_5.png",
+          "sprites/feuilles/feuilles_merisier_pl14_1.png",
+          "sprites/feuilles/feuilles_merisier_pl14_3.png",
+          "sprites/feuilles/feuilles_merisier_pl14_4.png",
+          "sprites/feuilles/feuilles_merisier_pl14_5.png",
+          "sprites/feuilles/feuilles_merisier_pl14_7.png",
+          "sprites/feuilles/feuilles_merisier_pl14_8.png"
         ],
         "cadre": [
           18,
@@ -242,7 +302,13 @@
           "sprites/feuilles/feuilles_savane_pl_1.png",
           "sprites/feuilles/feuilles_savane_pl_2.png",
           "sprites/feuilles/feuilles_savane_pl_4.png",
-          "sprites/feuilles/feuilles_savane_pl_5.png"
+          "sprites/feuilles/feuilles_savane_pl_5.png",
+          "sprites/feuilles/feuilles_savane_pl14_1.png",
+          "sprites/feuilles/feuilles_savane_pl14_3.png",
+          "sprites/feuilles/feuilles_savane_pl14_4.png",
+          "sprites/feuilles/feuilles_savane_pl14_5.png",
+          "sprites/feuilles/feuilles_savane_pl14_7.png",
+          "sprites/feuilles/feuilles_savane_pl14_8.png"
         ],
         "cadre": [
           18,
