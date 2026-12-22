@@ -315,3 +315,4 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 - Un villageois au bois n'entaille pas et peut abattre un pin déjà entaillé.
 - Résine, icône et marques sont dessinées par code (`outils/assets_resine.py`), PixelLab étant à zéro le 22/12 : à refaire quand le crédit revient.
 - Fluidité de la cinématique (22/12) : sur un téléphone très lent, les premières secondes (le monde se construit) restent autour de 30 images par seconde, et la musique finale se décode sous un noir d'une demi-seconde à une seconde. Mesuré dans Chromium au processeur bridé, pas sur un vrai téléphone.
+- Place des bâtiments (22/12) : autour du feu, 9 à 25 % des places conviennent à une hutte au départ (presque aucune avant), mesuré sur 6 graines ; en forêt dense il faut encore abattre un arbre ou deux. Un bâtiment posé derrière un arbre peut être en partie caché par son feuillage. Réglages : `data/camp.json` « placement ».

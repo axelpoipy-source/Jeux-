@@ -323,6 +323,20 @@ func _refus_partout() -> void:
 	hud.basculer("fabriquer")
 	var at: Node = hud._panneau.find_children("*", "", true, false).filter(func(n): return n.has_method("combiner"))[0]
 	verifier(dit.call(at.combiner) == hud.mot_refus("combine_vide"), "peau vide : « %s »" % dit.call(at.combiner))
+	# une résine posée seule : la recette se montre en pâle et dit combien il en faut (critique du 22/12)
+	E.inventaire = {"resine": 2}
+	at.poser("resine", 1)
+	verifier(dit.call(at.combiner) in [hud.mot_refus("combine_savoir"), hud.mot_refus("combine_manque_de") % ["Résine", 2, 1]], "résine seule : « %s »" % dit.call(at.combiner))
+	var livre: Dictionary = E.recettes_connues.duplicate()
+	root.get_node("Technologies").etats["emmanchement"] = {"etat": "maitrisee"}
+	E.recettes_connues["cuire_resine"] = true
+	at._maj_apercu()
+	verifier(at.choix.size() == 1 and at._choix.get_child(0).find_child("Fois", true, false).text == "1/2", "la colle se montre : 1/2")
+	verifier(dit.call(func(): at.combiner(0)) == "Résine : il en faut 2, tu en as posé 1", "la toucher dit : « %s »" % dit.call(func(): at.combiner(0)))
+	verifier(E.quantite("resine") == 2, "rien n'est pris")
+	at.poser("resine", 1)
+	verifier(at.choix.size() == 1 and at.choix[0]["exacte"], "avec la deuxième, la colle se fait")
+	E.recettes_connues = livre
 	hud.fermer_panneau()
 	verifier(not mots.visible or dit.call(func(): hud._placer_phrase()) == "", "la phrase part avec la fenêtre")
 	E.inventaire = {"biface": 1}

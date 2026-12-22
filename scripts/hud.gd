@@ -3336,6 +3336,12 @@ func _suivre_etiquette() -> void:
 	var c: Control = sur
 	while c != null and c.tooltip_text == "":
 		c = c.get_parent() as Control
+	# un bâtiment à poser : c'est lui qu'on regarde, et le nom de ce qui est dessous cachait la raison du
+	# refus ; seuls les boutons de la pose se nomment
+	var pose := _placement != null and _placement.visible
+	if pose and (c == null or not _placement.is_ancestor_of(c)):
+		_etiquette.visible = false
+		return
 	# une fenêtre ouverte : seuls ses propres éléments (et sa croix) se nomment
 	if c != null and _panneau != null and is_instance_valid(_panneau) and not _panneau.is_ancestor_of(c) and c != _croix and c.get_parent() != barre:
 		c = null

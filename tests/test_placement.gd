@@ -106,6 +106,39 @@ func _place_libre(r: Dictionary) -> Vector2:
 	return _ecran(q - Vector2(0, p.camp.rect_de(r["place_objet"], q).size.y / 2.0))
 
 
+## Autour du feu, la hutte trouve de la place dès le départ (critique du 22/12 : presque tout était
+## refusé), sans jamais toucher un autre bâtiment ni boucher la grotte.
+func _places() -> void:
+	var camp: Node = p.camp
+	var f: Vector2 = p.feu_tribu().position
+	var r := {}
+	for rr in root.get_node("Donnees").recettes:
+		if rr.get("place_objet", "") == "tente_peaux":
+			r = rr
+	var bonnes: Array = []
+	var essais := 0
+	for y in range(-170, 171, 10):
+		for x in range(-170, 171, 10):
+			if Vector2(x, y).length() <= 170:
+				essais += 1
+				if camp.place_valide(r, f + Vector2(x, y))["ok"]:
+					bonnes.append(f + Vector2(x, y))
+	verifier(bonnes.size() * 100 >= essais * 8, "la hutte a de la place près du feu (%d places sur %d)" % [bonnes.size(), essais])
+	var touche := 0
+	for q in bonnes:
+		for o in p.monde.places:
+			if is_instance_valid(o) and (camp.se_batit(o) or o.def.has("passage")) and camp.rect_de("tente_peaux", q).intersects(camp._rect_objet(o)):
+				touche += 1
+	verifier(touche == 0, "aucune de ces places ne touche un bâtiment ni l'entrée de la grotte")
+	var silex: Node = p.monde.placer_objet("silex_sol", bonnes[0] - Vector2(0, 10))
+	verifier(camp.place_valide(r, bonnes[0])["ok"], "un silex au sol n'empêche pas de bâtir")
+	camp._faucher(camp.rect_de("tente_peaux", bonnes[0]))
+	verifier(is_instance_valid(silex) and not silex.is_queued_for_deletion() and not camp.rect_de("tente_peaux", bonnes[0]).has_point(silex.position), "il est poussé à côté, pas perdu")
+	var ballot: Node = p.monde.placer_objet("ballot", bonnes[0] - Vector2(0, 10))
+	verifier(not camp.place_valide(r, bonnes[0])["ok"], "un ballot garde sa place")
+	p.monde.retirer_objet(ballot)
+
+
 func _jouer() -> void:
 	await _images(3)
 	p.nouvelle_partie(7)
@@ -144,9 +177,14 @@ func _jouer() -> void:
 	await _capture("2_souris")
 	await _souris(_ecran(p.feu_tribu().position))
 	verifier(not p.placement["ok"] and h._placement_raison.visible, "sur le feu, le plan est refusé : %s" % h._placement_raison.text)
+	await _images(8)
+	verifier(h._objet_survole(p.monde.get_global_mouse_position()) != null and not h._etiquette.visible, "le nom de ce qui est sous la souris ne cache pas la raison")
+	await _souris(_centre(h._placement_boutons["annuler"]))
+	verifier(h._etiquette.visible or h._placement_boutons["annuler"].tooltip_text == "", "la croix, elle, se nomme encore")
 	await _capture("3_refuse")
 	await _clic(_ecran(p.feu_tribu().position))
 	verifier(_chantiers() == 0 and not p.placement.is_empty(), "un clic au mauvais endroit ne pose rien et garde le plan")
+	but = _place_libre(tas)      # la peau à provisions vient de se poser près du feu
 	await _clic(but)
 	verifier(_chantiers() == 1 and p.placement.is_empty(), "un clic à la bonne place pose le bâtiment")
 
@@ -192,6 +230,8 @@ func _jouer() -> void:
 	await _choisir(nom, true)
 	verifier(h.montre_point(p.placement["pos"]) and not p.placement["ok"], "loin du camp, le plan est à l'écran : %s" % p.placement["raison"])
 	await _capture("5_loin")
+
+	_places()
 
 	print("RÉUSSI" if echecs == 0 else "ÉCHOUÉ : %d" % echecs)
 	root.get_node("Etat").effacer_sauvegarde()

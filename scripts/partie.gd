@@ -632,18 +632,15 @@ func _grouper(cout: Dictionary, pose: Dictionary) -> Dictionary:
 ## 1 = les bonnes ressources en d'autres quantités, 0 = rien. Une recette d'un savoir pas encore
 ## atteint (ou réservée au camp) ne répond jamais : on ne brûle pas les étapes.
 func _accord(r: Dictionary, pose: Dictionary) -> int:
-	if not Etat.savoir_atteint(r) or hors_atelier(r):
+	return _accord_choses(r, pose) if Etat.savoir_atteint(r) else 0
+
+
+## Le même accord, savoir maîtrisé ou non.
+func _accord_choses(r: Dictionary, pose: Dictionary) -> int:
+	if hors_atelier(r):
 		return 0
 	var cout: Dictionary = r.get("cout", {})
-	# un coût qui nomme une famille (« cereales », « legumes ») accepte chacun de ses membres :
-	# deux grains d'engrain posés valent « 2 céréales »
-	var groupe := {}
-	for id in pose:
-		var cle: String = id
-		if not cout.has(id) and cout.has(Donnees.famille(id)):
-			cle = Donnees.famille(id)
-		groupe[cle] = int(groupe.get(cle, 0)) + int(pose[id])
-	pose = groupe
+	pose = _par_famille(cout, pose)
 	if cout.is_empty() or cout.keys().size() != pose.keys().size():
 		return 0
 	var exact := 2
@@ -653,6 +650,43 @@ func _accord(r: Dictionary, pose: Dictionary) -> int:
 		if int(pose[id]) != int(cout[id]):
 			exact = 1
 	return exact
+
+
+## Un coût qui nomme une famille (« cereales », « legumes ») accepte chacun de ses membres : deux grains
+## d'engrain posés valent « 2 céréales ».
+func _par_famille(cout: Dictionary, pose: Dictionary) -> Dictionary:
+	var groupe := {}
+	for id in pose:
+		var cle: String = id
+		if not cout.has(id) and cout.has(Donnees.famille(id)):
+			cle = Donnees.famille(id)
+		groupe[cle] = int(groupe.get(cle, 0)) + int(pose[id])
+	return groupe
+
+
+## Recettes du livre dont toutes les ressources sont sur la peau, mais une au moins en trop petit
+## nombre : [{recette, manque, faut, pose}] (critique du 22/12 : une résine posée seule ne disait rien).
+func presque_possibles(sol: Dictionary) -> Array:
+	var pose := _pose(sol)
+	var res := []
+	for r in Donnees.recettes:
+		if not Etat.recette_connue(r["id"]) or _accord(r, pose) != 1:
+			continue
+		var groupe := _par_famille(r["cout"], pose)
+		for id in r["cout"]:
+			if int(groupe[id]) < int(r["cout"][id]):
+				res.append({"recette": r, "manque": id, "faut": int(r["cout"][id]), "pose": int(groupe[id])})
+				break
+	return res
+
+
+## Ce que la peau donnerait avec un savoir encore à apprendre : la recette, ou {}.
+func recette_a_apprendre(sol: Dictionary) -> Dictionary:
+	var pose := _pose(sol)
+	for r in Donnees.recettes:
+		if not Etat.savoir_atteint(r) and _accord_choses(r, pose) > 0:
+			return r
+	return {}
 
 
 ## La recette que ces ressources posées sur la peau fabriqueraient, ou {} : sert à l'aperçu de

@@ -363,13 +363,56 @@ func _rect_objet(o: Node) -> Rect2:
 		var rc := recette(o.chantier.get("recette", ""))
 		if not rc.is_empty():
 			return rect_de(rc["place_objet"], o.position)
-	if o.def.has("sprite"):
-		var r := rect_de(o.def["id"], o.position)
-		# un arbre ou un grand rocher : on peut bâtir sous le bord de son feuillage, pas sur son pied
-		if o.rayon_solide > 0.0 and r.size.x > 40.0:
-			return Rect2(o.position.x - r.size.x * 0.3, o.position.y - r.size.y * 0.55, r.size.x * 0.6, r.size.y * 0.55)
-		return r
-	return Rect2(o.position - Vector2(4, 4), Vector2(8, 8))
+	if not o.def.has("sprite"):
+		return Rect2(o.position - Vector2(4, 4), Vector2(8, 8))
+	if o.def.has("passage"):
+		# l'entrée d'une grotte reste dégagée : on ne bâtit ni sur elle ni devant sa bouche
+		var g := _dessine(o)
+		g.size.y += float(conf().get("placement", {}).get("seuil_passage_px", 30))
+		return Rect2(o.position + g.position, g.size)
+	if o.rayon_solide <= 0.0 or se_batit(o):
+		return rect_de(o.def["id"], o.position)
+	# la nature : seulement ce qui est dessiné (le cadre de la grotte est bien plus grand qu'elle), et
+	# d'un arbre ou d'un grand rocher seulement le pied : on peut bâtir sous le bord du feuillage
+	var r := _dessine(o)
+	if r.size.x > 40.0:
+		var pl: Dictionary = conf().get("placement", {})
+		var part: Array = pl.get("pied_arbre" if o.rayon_solide < r.size.x * 0.25 else "pied_rocher", [0.6, 0.55])
+		var t := r.size * Vector2(float(part[0]), float(part[1]))
+		r = Rect2(r.get_center().x - t.x / 2.0, r.end.y - t.y, t.x, t.y)
+	return Rect2(o.position + r.position, r.size)
+
+
+## Partie dessinée d'un objet, depuis son pied ; gardée en mémoire, car le plan la demande à chaque
+## image et relire un dessin est long.
+var _dessines: Dictionary = {}
+
+
+func _dessine(o: Node) -> Rect2:
+	var cle := "%s:%s:%d:%s" % [o.def["id"], o.sprite.animation, o.sprite.frame, o.sprite.flip_h]
+	if not _dessines.has(cle):
+		var r: Rect2 = o._rect_dessine()
+		_dessines[cle] = Rect2(-r.end.x, r.position.y, r.size.x, r.size.y) if o.sprite.flip_h else r
+	return _dessines[cle]
+
+
+## L'objet est-il de ceux qu'une recette pose (bâtiment, feu, champ, chantier) ?
+var _batis: Dictionary = {}
+
+
+func se_batit(o: Node) -> bool:
+	if _batis.is_empty():
+		for r in Donnees.recettes:
+			if r.has("place_objet"):
+				_batis[r["place_objet"]] = true
+	return not o.chantier.is_empty() or o.def.has("camp") or _batis.has(o.def["id"])
+
+
+## Une petite chose à ramasser posée près du départ (silex, bois mort, feuilles) : elle ne retient pas
+## un bâtiment, on la pousse à côté. Un ballot, lui, tient sa place : il garde les affaires du joueur.
+func _se_pousse(o: Node) -> bool:
+	return o.rayon_solide <= 0.0 and o.def.has("ressource") and o.def.get("action", "") in ["ramasser", "cueillir"] \
+			and not o.def.has("comportement") and not se_batit(o)
 
 
 ## L'emplacement p convient-il au bâtiment de la recette r ? Jamais de chevauchement avec un autre
@@ -400,16 +443,27 @@ func place_valide(r: Dictionary, p: Vector2) -> Dictionary:
 			if carte.eau_a(q) != 0 and not (r.get("pres_d_eau", false) and j == 2):
 				return {"ok": false, "raison": "Pas dans l'eau."}
 	var marge := rect.grow(ecart * 0.5)
+	# un arbre ou un rocher juste derrière le bâtiment dépasse de son toit : seule son assise compte
+	var assise := rect.size.y * float(pl.get("assise", 0.6))
+	var sol := Rect2(rect.position.x, rect.end.y - assise, rect.size.x, assise)
 	for o in carte.places:
-		if is_instance_valid(o) and o.visible and o.def.has("sprite") and marge.intersects(_rect_objet(o).grow(ecart * 0.5)):
-			return {"ok": false, "raison": "La place est prise."}
+		if not is_instance_valid(o) or not o.visible or not o.def.has("sprite") or _se_pousse(o):
+			continue
+		if o.def.get("recrue", false):
+			if rect.grow(-2).has_point(o.position):
+				return {"ok": false, "raison": "Quelqu'un se tient là."}
+		elif o.rayon_solide > 0.0 and not se_batit(o) and not o.def.has("passage"):
+			if sol.intersects(_rect_objet(o)):
+				return {"ok": false, "raison": "Un arbre ou un rocher gêne."}
+		elif marge.intersects(_rect_objet(o).grow(ecart * 0.5)):
+			return {"ok": false, "raison": "Il faut laisser l'entrée libre." if o.def.has("passage") else "La place est prise."}
 	for o in carte._tous():
 		if not (o is ObjetCarte) or not is_instance_valid(o) or not o.visible or o.rayon_solide <= 0.0 or o in carte.places:
 			continue
 		if absf(o.position.x - p.x) > 120.0 or absf(o.position.y - p.y) > 120.0:
 			continue
-		if rect.intersects(_rect_objet(o)):
-			return {"ok": false, "raison": "Un arbre ou un rocher gêne."}
+		if (rect if o.def.has("passage") else sol).intersects(_rect_objet(o)):
+			return {"ok": false, "raison": "Il faut laisser l'entrée libre." if o.def.has("passage") else "Un arbre ou un rocher gêne."}
 	for h in partie.humains.values():
 		if is_instance_valid(h) and rect.grow(-2).has_point(h.position):
 			return {"ok": false, "raison": "Quelqu'un se tient là."}
@@ -418,13 +472,29 @@ func place_valide(r: Dictionary, p: Vector2) -> Dictionary:
 	return {"ok": true, "raison": ""}
 
 
-## Herbes, fleurs, branches sous un nouveau bâtiment : fauchées pour lui faire place.
+## Herbes, fleurs, branches sous un nouveau bâtiment : fauchées pour lui faire place. Ce que la graine
+## a posé près du départ (silex, amadou…) est poussé juste à côté : rien d'utile ne se perd.
 func _faucher(rect: Rect2) -> void:
 	var carte: Node = partie.monde
+	for o in carte.places:
+		if is_instance_valid(o) and _se_pousse(o) and rect.has_point(o.position):
+			_pousser(o, rect)
 	for o in carte._tous():
 		if o is ObjetCarte and is_instance_valid(o) and o.rayon_solide <= 0.0 and not (o in carte.places) \
 				and not o.def.has("comportement") and rect.has_point(o.position):
 			carte.retirer_objet(o)
+
+
+## Le point le plus proche hors du bâtiment : à gauche, à droite ou devant, sur la terre ferme et hors
+## d'un autre bâtiment.
+func _pousser(o: Node, rect: Rect2) -> void:
+	var ou := [Vector2(rect.position.x - 8, o.position.y), Vector2(rect.end.x + 8, o.position.y), Vector2(o.position.x, rect.end.y + 12)]
+	ou.sort_custom(func(a, b): return o.position.distance_squared_to(a) < o.position.distance_squared_to(b))
+	for q in ou:
+		if partie.monde.eau_a(q) == 0 and not partie.monde.places.any(func(b): return is_instance_valid(b) and b != o and se_batit(b) and _rect_objet(b).has_point(q)):
+			o.position = q.round()
+			return
+	o.position = ou[0].round()
 
 
 ## Première place libre autour du feu pour ce bâtiment (anneaux, du plus près au plus loin), ou NAN.
