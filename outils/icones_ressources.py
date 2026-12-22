@@ -336,6 +336,23 @@ def colle(t):
     t.membre((11, 11), (15, 3), 1, 1, "terre_3")      # bâtonnet trempé dans la poix
 
 
+def resine(t):
+    t.poly([(3, 4), (16, 3), (18, 9), (15, 13), (4, 12), (2, 8)], "terre_1")      # éclat d'écorce
+    for x in (5, 9, 13, 16):
+        t.ligne((x, 5), (x, 11), "terre_2")
+    t.ellipse(10, 8, 6, 3.6, "roux_4")                # résine figée
+    for (x, bas) in ((6, 13), (10, 17), (14, 14)):    # gouttes qui pendent
+        t.ligne((x - 1, 9), (x - 1, bas - 1), "roux_4")
+        t.ligne((x, 9), (x, bas), "sable_1")
+        t.ligne((x + 1, 9), (x + 1, bas - 1), "sable_2")
+    t.ellipse(10, 8, 4.6, 2.4, "sable_1")
+    t.ellipse(11, 8.6, 3.4, 1.5, "sable_2")
+    t.ligne((11, 10), (13, 9), "sable_3")
+    t.px(10, 16, "sable_3")
+    t.ligne((7, 6), (9, 6), "ciel_4")
+    t.px(6, 7, "ciel_4")
+
+
 def cordelette(t):
     for k in range(7):
         x = 3 + k * 2
@@ -471,7 +488,7 @@ ICONES = {
     "percuteur": percuteur, "pic_pierre": pic_pierre, "pic_andouiller": pic_andouiller,
     "radeau": radeau, "pirogue": pirogue, "pot": pot, "malachite": malachite, "argile": argile,
     "feuilles": feuilles, "herbes": herbes, "fibres": fibres, "ecorce_bouleau": ecorce_bouleau, "graisse": graisse, "sable": sable,
-    "cereales": cereales, "colle": colle, "cordelette": cordelette, "biface": biface, "racloir": racloir,
+    "cereales": cereales, "resine": resine, "colle": colle, "cordelette": cordelette, "biface": biface, "racloir": racloir,
     "epieu": epieu, "lance": lance, "torche": torche, "lampe_graisse": lampe_graisse, "panier": panier,
     "arc": arc, "propulseur": propulseur, "filet": filet, "hamecon": hamecon, "faucille": faucille,
     "hache_polie": hache_polie, "viande_sechee": viande_sechee, "collier": collier,

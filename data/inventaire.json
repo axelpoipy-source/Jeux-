@@ -25,7 +25,7 @@
     "garde_au_sac": ["kit_allumage", "allume_feu", "radeau", "pirogue", "voile", "aiguille_aimantee"],
     "poids_defaut": 0.5,
     "poids": {
-      "feuilles": 0.01, "herbes": 0.03, "fibres": 0.05, "ecorce_bouleau": 0.05, "bois": 1, "silex": 0.3, "eclat": 0.03,
+      "feuilles": 0.01, "herbes": 0.03, "fibres": 0.05, "ecorce_bouleau": 0.05, "resine": 0.05, "bois": 1, "silex": 0.3, "eclat": 0.03,
       "pierre": 0.8, "argile": 1, "sable": 1, "ocre": 0.3, "gravats_ocre": 1, "os": 0.4, "coquillages": 0.05,
       "peau": 2.5, "cuir": 1.2, "graisse": 0.3, "colle": 0.05, "cordelette": 0.1, "amadou": 0.02, "allume_feu": 0.05,
       "kit_allumage": 0.6, "mure": 0.1, "framboise": 0.08, "myrtille": 0.08, "baie_sureau": 0.08, "groseille": 0.08, "cynorrhodon": 0.08,

@@ -299,3 +299,9 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 - Pierre verte (`outils/pixellab/roches_pl.py malachite`) : les croûtes vertes sont peintes par script sur les roches PixelLab, pas redessinées une à une.
 - Pièces de l'atelier (`outils/pixellab/atelier_detoure.py`) : détourées par script de leur bout de cuir. Le biface reprend le dessin du racloir, le racloir et le percuteur viennent de l'éclat et de la pierre tournés et reteintés : trois vrais dessins restent à faire.
 - Le poids porté passe toujours de 40 à 30 quand la tribu se fixe (les compagnons ne suivent plus) : le surplus va à la réserve, un message le dit, rien ne le montre d'avance.
+
+## Résine des pins (22/12)
+- La colle de résine de pin est attestée vers 50 000 ans (Fossellone, Sant'Agostino), bien après le goudron de bouleau (200 000 ans) ; le jeu ouvre les deux avec l'emmanchement (300 000 ans), pour ne pas bloquer un départ sans bouleau. La fiche de savoir donne les vraies dates.
+- La vraie colle mêle souvent la résine à du charbon ou à de la cire : la recette ne demande que la résine. La résine coule aussi vite en hiver qu'en été.
+- Un villageois au bois n'entaille pas et peut abattre un pin déjà entaillé.
+- Résine, icône et marques sont dessinées par code (`outils/assets_resine.py`), PixelLab étant à zéro le 22/12 : à refaire quand le crédit revient.
