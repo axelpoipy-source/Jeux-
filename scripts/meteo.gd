@@ -99,6 +99,8 @@ func _frapper(f: Dictionary, g: int) -> void:
 	_eclair = 1.0
 	_eclair_x = vue.position.x + float((g / 1000) % 1000) / 1000.0 * vue.size.x
 	var chance := float((g / 7) % 100) / 100.0
+	if Etat.jour < int(f.get("jour_min", 0)):
+		chance = 1.0             # les premiers jours, l'orage gronde sans rien embraser
 	if chance < float(f.get("chance_arbre", 0.5)):
 		var arbres := []
 		for o in monde.tous_les_objets():

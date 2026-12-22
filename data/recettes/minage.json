@@ -95,6 +95,7 @@
     },
     {
       "id": "cuire_pot",
+      "decouverte": {"ressources": ["argile"], "message": "L'argile modelée durcirait près du feu : un pot. Il est noté dans le livre."},
       "nom": "Cuire un pot d'argile",
       "cout": {
         "argile": 2,

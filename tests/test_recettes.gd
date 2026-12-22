@@ -71,6 +71,8 @@ func _jouer() -> void:
 	verifier(E.quantite("bois") == 2 and E.quantite("allume_feu") == 0 and E.quantite("kit_allumage") == 1, "la réussite consomme bois et allume-feu, pas le kit")
 	verifier("allumer_feu" in ids(p.recettes_visibles()) and "allumer_feu" in notees, "le feu est noté dans le livre")
 	verifier(E.astuces_vues.has("recettes"), "l'astuce « Recettes » est rangée dans le carnet")
+	E.verifier_intuitions()        # la viande crue au sac donne aussi l'idée de la cuire : notée avant
+	E.recettes_connues.erase("tailler_eclat")
 	E.decouvrir_recette("tailler_eclat")
 	var ordre: Array = ids(p.recettes_visibles())
 	verifier(ordre[0] == "tailler_eclat" and ordre.find("allumer_feu") > 0, "la dernière recette trouvée ouvre le livre (%s)" % str(ordre))

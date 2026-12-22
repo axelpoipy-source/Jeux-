@@ -746,6 +746,56 @@ func _morceau_de_biome(g: Dictionary, tx: int, ty: int) -> Vector2i:
 const NUL := Vector2i(1 << 30, 1 << 30)
 
 
+## L'exemplaire le plus proche de p d'une rencontre élue par territoire (« chercher_biome » ou
+## « sur_riviere » : filons et graviers des passages d'âge), sans charger la carte : {"pos", "cle"},
+## ou {} s'il n'y en a pas alentour. exclus : clés d'objets épuisés, à passer. Un filon derrière la mer,
+## un lac ou un fleuve passe après ceux que l'on rejoint à pied (détour de penalite_eau par unité d'eau).
+func plus_proche(g: Dictionary, p: Vector2, exclus: Dictionary = {}, rayon := 2, penalite_eau := 6.0) -> Dictionary:
+	var cote_m := n_morceau * case_u
+	var candidats: Array = []
+	for t in territoires(g, p, rayon):
+		var elu := morceau_du_territoire(g, t)
+		if elu == NUL:
+			continue
+		var c := (Vector2(elu) + Vector2(0.5, 0.5)) * cote_m
+		candidats.append([p.distance_to(c) + penalite_eau * _eau_sur_la_ligne(p, c), elu])
+	candidats.sort_custom(func(a, b): return a[0] < b[0])
+	for c in candidats:
+		var m: Vector2i = c[1]
+		var debut := "r%d:%d:%s" % [m.x, m.y, g["id"]]
+		for o in morceau(m.x, m.y)["objets"]:
+			var cle := str(o.get("cle", ""))
+			if cle.begins_with(debut) and not exclus.has(cle):
+				return {"pos": o["pos"], "cle": cle, "note": c[0]}
+	return {}
+
+
+## Territoires d'un groupe de rencontres autour de p, à « rayon » territoires au plus.
+func territoires(g: Dictionary, p: Vector2, rayon: int) -> Array:
+	var cote := n_morceau * case_u * maxi(1, int(g.get("territoire_morceaux", 8)))
+	var res: Array = []
+	for dy in range(-rayon, rayon + 1):
+		for dx in range(-rayon, rayon + 1):
+			res.append(Vector2i(floori(p.x / cote) + dx, floori(p.y / cote) + dy))
+	return res
+
+
+func morceau_du_territoire(g: Dictionary, t: Vector2i) -> Vector2i:
+	return _morceau_de_riviere(g, t.x, t.y) if g.has("sur_riviere") else _morceau_de_biome(g, t.x, t.y)
+
+
+## Longueur d'eau infranchissable à pied (mer, lac, fleuve) entre a et b, en unités.
+func _eau_sur_la_ligne(a: Vector2, b: Vector2) -> float:
+	var pas := case_u * 2.0
+	var n := maxi(1, ceili(a.distance_to(b) / pas))
+	var total := 0.0
+	for k in n:
+		var q := a.lerp(b, float(k) / n) / case_u
+		if sommet_brut(roundi(q.x), roundi(q.y))[2] in ["mer", "douce", "fleuve"]:
+			total += pas
+	return total
+
+
 ## Altitude d'un sommet, comme sommet_brut la calcule (bruit étiré, mélangé).
 func altitude(i: int, j: int) -> float:
 	var x := i * case_u

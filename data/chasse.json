@@ -1,5 +1,5 @@
 {
-  "note": "Chasse proportionnelle à la taille de la bête (demande d'Axel, 21/12 : « tuer un mammouth avec un caillou n'est pas possible »). Chaque bête (data/objets, bloc « chasse ») dit sa « taille » (ci-dessous), son « poids_kg » et sa « robustesse » (blessures à infliger). Chaque arme (data/ressources, bloc « outil.chasse ») dit sa « puissance » (la plus grande taille qu'elle peut entamer) et ses « degats » par coup. Un coup inflige degats × nombre de chasseurs présents (jusqu'à chasseurs_max).",
+  "note": "Chasse proportionnelle à la taille de la bête (demande d'Axel, 21/12 : « tuer un mammouth avec un caillou n'est pas possible »). Chaque bête (data/objets, bloc « chasse ») dit sa « taille » (ci-dessous), son « poids_kg » et sa « robustesse » (blessures à infliger). Chaque arme (data/ressources, bloc « outil.chasse ») dit sa « puissance » (la plus grande taille qu'elle peut entamer) et ses « degats » par coup. Un coup inflige degats × nombre de chasseurs présents (jusqu'à chasseurs_max). « portee_px » d'une arme : ce qu'elle ajoute à la distance d'où l'on frappe ; l'arc et le propulseur atteignent la bête avant qu'elle ne prenne peur (22/12). « ralenti_blesse » : vitesse qui reste à une bête à bout de forces.",
   "tailles": {
     "petit": {
       "puissance": 1,
@@ -45,5 +45,5 @@
   "message_seul": "Trop gros pour si peu de monde : il faut être %d chasseurs, et la tribu n'en a pas assez.",
   "message_touche": "Touché ! La bête est blessée : suis-la et frappe encore.",
   "fuite_blessee_s": 2.0,
-  "ralenti_blesse": 0.6
+  "ralenti_blesse": 0.4
 }

@@ -166,7 +166,7 @@
         "message": "Trop vif pour des mains nues."
       },
       "ressource": {
-        "viande_crue": 1,
+        "viande_crue": 2,
         "peau": 1
       },
       "evenement": "lapin_chasse",
@@ -281,7 +281,7 @@
         "message": "Trop vif pour des mains nues."
       },
       "ressource": {
-        "viande_crue": 3,
+        "viande_crue": 5,
         "peau": 1,
         "os": 1,
         "graisse": 1
@@ -398,7 +398,7 @@
         "message": "Trop grand et trop rapide : il faudrait l'atteindre de loin."
       },
       "ressource": {
-        "viande_crue": 11,
+        "viande_crue": 21,
         "peau": 2,
         "os": 5,
         "graisse": 3
@@ -515,7 +515,7 @@
         "message": "Trop grand et trop rapide : il faudrait l'atteindre de loin."
       },
       "ressource": {
-        "viande_crue": 6,
+        "viande_crue": 11,
         "peau": 1,
         "os": 3,
         "graisse": 1
@@ -632,7 +632,7 @@
         "message": "Trop vif pour des mains nues."
       },
       "ressource": {
-        "viande_crue": 3,
+        "viande_crue": 6,
         "peau": 1,
         "os": 1,
         "graisse": 1
@@ -749,7 +749,7 @@
         "message": "Trop grand et trop rapide : il faudrait l'atteindre de loin."
       },
       "ressource": {
-        "viande_crue": 4,
+        "viande_crue": 8,
         "peau": 1,
         "os": 2,
         "graisse": 1
@@ -866,7 +866,7 @@
         "message": "Trop vif pour des mains nues."
       },
       "ressource": {
-        "viande_crue": 2,
+        "viande_crue": 4,
         "peau": 1,
         "os": 1,
         "graisse": 1
@@ -983,7 +983,7 @@
         "message": "Trop vif pour des mains nues."
       },
       "ressource": {
-        "viande_crue": 3,
+        "viande_crue": 6,
         "peau": 1,
         "os": 1,
         "graisse": 2
@@ -1095,7 +1095,7 @@
         "message": "Trop vif pour des mains nues."
       },
       "ressource": {
-        "viande_crue": 1,
+        "viande_crue": 2,
         "peau": 1,
         "graisse": 1
       },
@@ -1206,7 +1206,7 @@
         "message": "Trop vif pour des mains nues."
       },
       "ressource": {
-        "viande_crue": 1,
+        "viande_crue": 2,
         "peau": 1
       },
       "evenement": "gibier_chasse",
@@ -3545,7 +3545,7 @@
         "message": "Trop grand et trop rapide : il faudrait l'atteindre de loin."
       },
       "ressource": {
-        "viande_crue": 4,
+        "viande_crue": 7,
         "peau": 1,
         "os": 2,
         "graisse": 1
@@ -3662,7 +3662,7 @@
         "message": "Trop grand et trop rapide : il faudrait l'atteindre de loin."
       },
       "ressource": {
-        "viande_crue": 30,
+        "viande_crue": 45,
         "peau": 5,
         "os": 14,
         "graisse": 8
@@ -3779,7 +3779,7 @@
         "message": "Trop grand et trop rapide : il faudrait l'atteindre de loin."
       },
       "ressource": {
-        "viande_crue": 9,
+        "viande_crue": 17,
         "peau": 2,
         "os": 4,
         "graisse": 3

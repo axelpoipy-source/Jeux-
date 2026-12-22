@@ -22,11 +22,18 @@ static func creer(icone: String, porte: float, limite: float, infobulle: String,
 	g.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	j.add_child(g)
 	var l := Label.new()
-	l.text = "%s / %d" % [nombre(porte), int(limite)]
+	l.text = "%s / %d" % [_porte(porte, limite), int(limite)]
 	l.add_theme_font_size_override("font_size", 9)
 	l.add_theme_color_override("font_color", encre if porte <= limite + 0.01 else Donnees.couleur("fruit_2"))
 	j.add_child(l)
 	return j
+
+
+## Le poids porté, sans jamais dire « 30 / 30 » tant qu'il reste de la place.
+static func _porte(porte: float, limite: float) -> String:
+	if porte < limite - 0.005 and round(porte) >= limite:
+		return ("%.1f" % minf(porte, limite - 0.1)).replace(".", ",")
+	return nombre(porte)
 
 
 static func nombre(p: float) -> String:

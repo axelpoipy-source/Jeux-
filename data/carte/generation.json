@@ -920,6 +920,7 @@
       },
       {
         "id": "filon_cuivre",
+        "repere": {"apres": "poterie", "ressource": "malachite", "message": "Des roches tachées de vert affleurent en montagne. L'endroit est marqué sur ta carte."},
         "note": "Le pont vers le bronze : un filon riche de malachite par territoire de 10 x 10 morceaux, dans un morceau de collines ou de montagne (chercher_biome, 21/12 : tiré au hasard, il tombait souvent hors des collines et la pierre verte restait introuvable), à 4 morceaux au moins du départ. Il paraît stérile tant que la poterie n'est pas maîtrisée (data/objets/minage.json).",
         "territoire_morceaux": 10,
         "chance": 1.0,
@@ -936,6 +937,7 @@
       },
       {
         "id": "filon_etain",
+        "repere": {"apres": "fonte_cuivre", "ressource": "cassiterite", "message": "Un torrent de montagne roule des grains noirs et lourds. L'endroit est marqué sur ta carte."},
         "note": "L'étain du bronze (demande d'Axel du 20/12) : on le trouve en prospectant les torrents de montagne. Dans chaque très grand territoire, la graine choisit un morceau traversé par une rivière en haute colline, au pied des massifs (altitude au moins altitude_min ; les rivières naissent sous bruits.riviere.altitude_max) ; des bancs de graviers à cassitérite y sont posés sur la berge, le long du courant (« sur_riviere » : nombre de bancs, écart entre eux). Ils paraissent ordinaires tant que la fonte du cuivre n'est pas maîtrisée (data/objets/minage.json, graviers_etain).",
         "territoire_morceaux": 14,
         "chance": 1.0,
@@ -956,6 +958,7 @@
       },
       {
         "id": "filon_fer",
+        "repere": {"apres": "bronze", "ressource": "hematite", "message": "Une falaise rouge comme la rouille se dresse au loin. L'endroit est marqué sur ta carte."},
         "note": "Le minerai de fer est commun : une falaise d'hématite par territoire moyen, à distance raisonnable. Elle paraît stérile tant que le bronze n'est pas maîtrisé (data/objets/antiquite.json).",
         "territoire_morceaux": 10,
         "chance": 1.0,

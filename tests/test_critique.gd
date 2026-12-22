@@ -187,6 +187,9 @@ func _voile() -> void:
 	if not e.is_empty():
 		var avant: Vector2 = arbre.position
 		p.monde.suivre(e["pos"], true)
+		for o in p.monde.autour(e["pos"], 40.0):      # rien d'autre à toucher au bord (galets du départ…)
+			if "def" in o and o.est_interactif():
+				p.monde.retirer_objet(o)
 		arbre = p.monde.placer_objet(str(arbre.def["id"]), e["pos"] + (avant - q))
 		verifier(p.monde.objet_sous(e["pos"]) == arbre, "arbre opaque devant l'eau : c'est lui qu'on touche")
 		arbre.sprite.modulate.a = 0.25

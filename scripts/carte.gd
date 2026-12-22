@@ -20,6 +20,7 @@ var _choix_details := {}
 var _periodes: Array = []               # période de la texture de chaque terrain                # index de terrain -> {densite, choix: [[source, colonne]]}
 var morceaux: Dictionary = {}           # Vector2i -> {"donnees", "noeuds": [], "solides": []}
 var etats: Dictionary = {}              # clé d'objet -> état sauvegardé (épuisé, usages…)
+var reperes: Reperes = null            # filons à chercher, marqués sur la carte (scripts/reperes.gd)
 var retires: Dictionary = {}            # clé d'objet -> true (objet disparu pour de bon)
 var embrases: Dictionary = {}           # arbres en feu (ils réchauffent), voir _abris
 var places: Array = []                  # objets posés par le joueur (feu, abri…)
@@ -1195,11 +1196,24 @@ func objet_sous(p: Vector2) -> Node:
 
 
 func objet_id_proche(id: String, p: Vector2, r: float) -> Node:
+	# par identifiant d'abord, sinon par équivalence déclarée ou par catégorie : le grand feu de la tribu
+	# et le foyer d'une hutte sont de la catégorie feu_camp et cuisent comme lui. La portée se compte du
+	# bord de l'objet.
 	var meilleur: Node = null
-	for o in autour(p, r):
-		if o is ObjetCarte and is_instance_valid(o) and o.visible and o.position.distance_to(p) <= r \
-				and (o.def.get("id", "") == id or (id in o.def.get("tient_lieu_de", []) and not o.epuise)):
-			r = o.position.distance_to(p)
+	var note := INF
+	for o in autour(p, r + 24.0):
+		if not (o is ObjetCarte) or not is_instance_valid(o) or not o.visible:
+			continue
+		var exact: bool = o.def.get("id", "") == id
+		if not exact and (o.epuise or not (id in o.def.get("tient_lieu_de", []) or str(o.def.get("categorie", "")) == id)):
+			continue
+		var d: float = o.position.distance_to(p)
+		if d - o.rayon_solide > r:
+			continue
+		if not exact:
+			d += 10000.0
+		if d < note:
+			note = d
 			meilleur = o
 	return meilleur
 

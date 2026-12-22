@@ -219,8 +219,10 @@ func reprendre() -> void:
 
 
 # ------------------------------------------------------------------ conditions
+## Une fois la tribu fixée à son feu, plus de soif ni de faim à soi : tout se compte en commun, par
+## jour (conditions « vivres_sous », « eau_au_camp »).
 func _besoin(id: String) -> float:
-	if partie == null or partie.humain == null:
+	if partie == null or partie.humain == null or Etat.gestion_tribu:
 		return 100.0
 	var m: Dictionary = Etat.membre(partie.humain.membre_id)
 	return float(m.get("besoins", {}).get(id, 100.0))
@@ -250,6 +252,16 @@ func remplie(c: Dictionary) -> bool:
 		return _depuis_annonce >= float(c["lu"])
 	if c.has("toutes"):
 		return c["toutes"].all(func(x): return remplie(x))
+	if c.has("vivres_sous"):
+		return Etat.gestion_tribu and Etat.jours_de_vivres() < float(c["vivres_sous"])
+	if c.has("vivres_des"):
+		return not Etat.gestion_tribu or Etat.jours_de_vivres() >= float(c["vivres_des"])
+	if c.has("eau_au_camp"):
+		return (not Etat.gestion_tribu or Etat.eau_accessible or bool(Etat.camp_effets.get("eau_potable", false))) == bool(c["eau_au_camp"])
+	if c.has("etat_tribu_sous"):
+		return Etat.gestion_tribu and Etat.etat_tribu < float(c["etat_tribu_sous"])
+	if c.has("jamais"):
+		return not Etat.evenements_vus.has(str(c["jamais"]))
 	if c.has("nuit"):
 		return Etat.est_nuit() == bool(c["nuit"])
 	if c.has("feu_proche"):
@@ -459,7 +471,7 @@ func cible_actuelle() -> Dictionary:
 		var p = _eau_pres(partie.humain.position)
 		return {} if p == null else {"pos": p}
 	if c.has("aliment"):
-		if hud and hud.has_method("_de_quoi_manger") and hud._de_quoi_manger():
+		if not Etat.gestion_tribu and hud and hud.has_method("_de_quoi_manger") and hud._de_quoi_manger():
 			return {"ui": "manger"}
 		var o := _objet_proche(func(o): return _donne_aliment(o))
 		return {} if o == null else {"objet": o}
@@ -513,6 +525,10 @@ func _cible_evenement(ev: String) -> Dictionary:
 	for r in Donnees.recettes:
 		if str(r.get("evenement", "")) == ev and Etat.savoir_atteint(r):
 			return _cible_recette(r, 0)
+	# un minerai (« extrait_<minerai> ») : la roche où l'on voit sa veine
+	var mi: Dictionary = Donnees.minage.get("minerais", {}).get(ev.trim_prefix("extrait_"), {}) if ev.begins_with("extrait_") else {}
+	if not mi.is_empty():
+		return _cible_ressource(str(mi["ressource"]), 0)
 	return _cible_source(Pistes.source_evenement(ev), 0)
 
 
@@ -543,6 +559,10 @@ func _cible_ressource(res: String, prof: int) -> Dictionary:
 	var o := _objet_proche(func(o): return _donne(o, res))
 	if o != null:
 		return {"objet": o}
+	# un filon repéré sur la carte du monde, si loin qu'il soit (scripts/reperes.gd)
+	var loin = partie.monde.reperes.position_de(res, partie.humain.position) if partie.monde.get("reperes") != null else null
+	if loin != null:
+		return {"pos": loin}
 	if prof >= PROFONDEUR_MAX:
 		return {}
 	for s in Pistes.sources(res):
@@ -562,6 +582,11 @@ func _donne(o: Node, res: String) -> bool:
 	var d: Dictionary = o.def
 	if o.epuise:
 		return d.get("epuisement", {}).get("restes", {}).get("ressource", {}).has(res)
+	# une roche : le minerai que l'on y voit (pierre verte, étain des graviers…)
+	if d.has("minage"):
+		var mid := Minage.minerai(o)
+		if mid != "" and str(Donnees.minage.get("minerais", {}).get(mid, {}).get("ressource", mid)) == res:
+			return true
 	if d.get("ressource", {}).has(res):
 		return true
 	return res == "pierre" and int(d.get("minage", {}).get("pierre_par_coup", 0)) > 0

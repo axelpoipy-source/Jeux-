@@ -359,7 +359,7 @@ func _vignette(t: Dictionary, i: int) -> Button:
 	var noms := []
 	for s in sortie:
 		noms.append(Donnees.nom_ressource(s))
-	b.tooltip_text = ", ".join(noms) if t.get("entree", {}).is_empty() else "%s ← %s" % [", ".join(noms), Donnees.texte_cout(t["entree"])]
+	b.tooltip_text = ", ".join(noms) if t.get("entree", {}).is_empty() else "%s ‹ %s" % [", ".join(noms), Donnees.texte_cout(t["entree"])]
 	if not Etat.possede(t.get("entree", {})):
 		b.modulate = Color(1, 1, 1, 0.6)
 	return b

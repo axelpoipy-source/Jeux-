@@ -13,9 +13,10 @@
   "naissance": {
     "adultes_min": 2,
     "besoins_min": 55,
-    "duree_s": 300,
+    "duree_s": 1080,
+    "jours_vivres_min": 1.0,
     "age_max_parent": 40,
-    "_doc": "Une naissance toutes les 300 s (un peu moins d'un an de vie à un an par journée ; chez les chasseurs-cueilleurs l'écart réel est plutôt de 3 ans, raccourci pour le jeu). À 150 s, le joueur automatique (tests/joueur_auto.gd, 18/12) voyait 4 à 8 naissances avant même le feu de la tribu."
+    "_doc": "Une naissance par couple toutes les 1080 s, soit trois journées (trois ans de vie) : l'écart réel entre deux enfants chez les chasseurs-cueilleurs (accord d'Axel du 22/12 : à 300 s, cinq enfants en une semaine, impossibles à nourrir). duree_s vaut pour adultes_min adultes ; deux couples vont deux fois plus vite. Au camp, il faut jours_vivres_min jours de vivres d'avance, sinon l'attente est suspendue. À 150 s, le joueur automatique (tests/joueur_auto.gd, 18/12) voyait 4 à 8 naissances avant même le feu de la tribu."
   },
   "rencontre": {
     "besoins_min": 45,
