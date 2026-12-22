@@ -6,10 +6,10 @@
       "plan": "jeu",
       "categorie": "habitat",
       "sprite": {
-        "feuille": "sprites/abri_branches.png",
+        "feuille": "sprites/abri_branches_pl.png",
         "cadre": [
-          56,
-          40
+          60,
+          54
         ],
         "animations": {
           "statique": {
@@ -32,10 +32,10 @@
       "batiment": {
         "largeur_px": 48,
         "interieur": {
-          "feuille": "sprites/abri_branches_interieur.png",
+          "feuille": "sprites/abri_branches_interieur_pl.png",
           "cadre": [
-            56,
-            40
+            60,
+            54
           ],
           "animations": {
             "statique": {
@@ -68,10 +68,10 @@
       "plan": "jeu",
       "categorie": "habitat",
       "sprite": {
-        "feuille": "sprites/tente_peaux.png",
+        "feuille": "sprites/tente_peaux_pl.png",
         "cadre": [
-          64,
-          48
+          52,
+          60
         ],
         "animations": {
           "statique": {
@@ -94,10 +94,10 @@
       "batiment": {
         "largeur_px": 56,
         "interieur": {
-          "feuille": "sprites/tente_peaux_interieur.png",
+          "feuille": "sprites/tente_peaux_interieur_pl.png",
           "cadre": [
-            64,
-            48
+            52,
+            60
           ],
           "animations": {
             "statique": {
@@ -133,10 +133,10 @@
       "plan": "jeu",
       "categorie": "habitat",
       "sprite": {
-        "feuille": "sprites/maison_torchis.png",
+        "feuille": "sprites/maison_torchis_pl.png",
         "cadre": [
-          96,
-          64
+          72,
+          70
         ],
         "animations": {
           "statique": {
@@ -159,10 +159,10 @@
       "batiment": {
         "largeur_px": 88,
         "interieur": {
-          "feuille": "sprites/maison_torchis_interieur.png",
+          "feuille": "sprites/maison_torchis_interieur_pl.png",
           "cadre": [
-            96,
-            64
+            72,
+            70
           ],
           "animations": {
             "statique": {
@@ -202,10 +202,10 @@
       "nom": "couche de feuilles",
       "plan": "jeu",
       "sprite": {
-        "feuille": "sprites/couche_feuilles.png",
+        "feuille": "sprites/couche_feuilles_pl_1.png",
         "cadre": [
-          24,
-          8
+          20,
+          22
         ],
         "animations": {
           "statique": {
@@ -213,7 +213,11 @@
             "frames": 1,
             "fps": 1
           }
-        }
+        },
+        "variantes": [
+          "sprites/couche_feuilles_pl_1.png",
+          "sprites/couche_feuilles_pl_2.png"
+        ]
       },
       "action": "se_reposer",
       "libelle_action": "Se reposer",
@@ -229,10 +233,10 @@
       "nom": "couche de fourrures",
       "plan": "jeu",
       "sprite": {
-        "feuille": "sprites/couche_peaux.png",
+        "feuille": "sprites/couche_peaux_pl_1.png",
         "cadre": [
-          24,
-          8
+          20,
+          20
         ],
         "animations": {
           "statique": {
@@ -240,7 +244,11 @@
             "frames": 1,
             "fps": 1
           }
-        }
+        },
+        "variantes": [
+          "sprites/couche_peaux_pl_1.png",
+          "sprites/couche_peaux_pl_2.png"
+        ]
       },
       "action": "se_reposer",
       "libelle_action": "Dormir sur les fourrures",
@@ -257,7 +265,7 @@
       "plan": "jeu",
       "categorie": "feu_camp",
       "sprite": {
-        "feuille": "sprites/feu/foyer_hutte.png",
+        "feuille": "sprites/feu/foyer_hutte_pl_1.png",
         "cadre": [
           16,
           16
@@ -283,7 +291,7 @@
         "energie": 0.8,
         "scintillement": 0.1
       },
-      "sprite_devant": "sprites/feu/foyer_hutte_devant.png",
+      "sprite_devant": "sprites/feu/foyer_hutte_pl_devant.png",
       "flammes": [
         {
           "type": "veilleuse",
@@ -297,10 +305,10 @@
       "nom": "établi de taille",
       "plan": "jeu",
       "sprite": {
-        "feuille": "sprites/etabli_taille.png",
+        "feuille": "sprites/etabli_taille_pl_1.png",
         "cadre": [
-          24,
-          16
+          20,
+          20
         ],
         "animations": {
           "statique": {
@@ -308,7 +316,11 @@
             "frames": 1,
             "fps": 1
           }
-        }
+        },
+        "variantes": [
+          "sprites/etabli_taille_pl_1.png",
+          "sprites/etabli_taille_pl_2.png"
+        ]
       },
       "action": "tailler",
       "libelle_action": "Tailler des éclats (1 silex)",
@@ -333,10 +345,10 @@
       "nom": "argile",
       "plan": "jeu",
       "sprite": {
-        "feuille": "sprites/argile_sol.png",
+        "feuille": "sprites/pl/argile_sol_pl_1.png",
         "cadre": [
           16,
-          8
+          12
         ],
         "animations": {
           "statique": {
@@ -344,7 +356,12 @@
             "frames": 1,
             "fps": 1
           }
-        }
+        },
+        "variantes": [
+          "sprites/pl/argile_sol_pl_1.png",
+          "sprites/pl/argile_sol_pl_2.png",
+          "sprites/pl/argile_sol_pl_3.png"
+        ]
       },
       "action": "ramasser",
       "libelle_action": "Ramasser l'argile",

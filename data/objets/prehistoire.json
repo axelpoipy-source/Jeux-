@@ -5,7 +5,7 @@
       "nom": "silex",
       "plan": "jeu",
       "sprite": {
-        "feuille": "sprites/silex_sol.png",
+        "feuille": "sprites/pl/silex_sol_pl_1.png",
         "cadre": [
           16,
           16
@@ -16,7 +16,13 @@
             "frames": 1,
             "fps": 1
           }
-        }
+        },
+        "variantes": [
+          "sprites/pl/silex_sol_pl_1.png",
+          "sprites/pl/silex_sol_pl_2.png",
+          "sprites/pl/silex_sol_pl_3.png",
+          "sprites/pl/silex_sol_pl_4.png"
+        ]
       },
       "action": "ramasser",
       "libelle_action": "Ramasser le silex",
@@ -34,7 +40,7 @@
       "nom": "bois mort",
       "plan": "jeu",
       "sprite": {
-        "feuille": "sprites/branches_sol.png",
+        "feuille": "sprites/pl/branches_sol_pl_1.png",
         "cadre": [
           16,
           16
@@ -45,7 +51,13 @@
             "frames": 1,
             "fps": 1
           }
-        }
+        },
+        "variantes": [
+          "sprites/pl/branches_sol_pl_1.png",
+          "sprites/pl/branches_sol_pl_2.png",
+          "sprites/pl/branches_sol_pl_3.png",
+          "sprites/pl/branches_sol_pl_4.png"
+        ]
       },
       "action": "ramasser",
       "libelle_action": "Ramasser le bois mort",
@@ -1241,7 +1253,7 @@
       "nom": "foyer de feu",
       "plan": "jeu",
       "sprite": {
-        "feuille": "sprites/feu/foyer_voyage.png",
+        "feuille": "sprites/feu/feu_camp_pl_1.png",
         "cadre": [
           32,
           32
@@ -1282,7 +1294,7 @@
         "energie": 1.1,
         "scintillement": 0.12
       },
-      "sprite_devant": "sprites/feu/foyer_voyage_devant.png",
+      "sprite_devant": "sprites/feu/feu_camp_pl_devant.png",
       "flammes": [
         {
           "type": "foyer",
@@ -1301,7 +1313,7 @@
       "plan": "jeu",
       "categorie": "feu_camp",
       "sprite": {
-        "feuille": "sprites/feu/foyer_tribu.png",
+        "feuille": "sprites/feu/feu_tribu_pl_1.png",
         "cadre": [
           48,
           32
@@ -1338,7 +1350,7 @@
         "scintillement": 0.12
       },
       "note": "Grand foyer cerclé de pierres : il ne s'éteint pas et fixe le camp de la tribu. Tant qu'il n'est pas allumé, les membres recrutés suivent celui que le joueur dirige ; ensuite ils vivent autour de ce feu et les besoins se comptent par jour (data/population.json « tribu »).",
-      "sprite_devant": "sprites/feu/foyer_tribu_devant.png",
+      "sprite_devant": "sprites/feu/feu_tribu_pl_devant.png",
       "flammes": [
         {
           "type": "brasier",
@@ -2136,10 +2148,10 @@
       "plan": "jeu",
       "categorie": "campement_abandonne",
       "sprite": {
-        "feuille": "sprites/campement_abandonne_1.png",
+        "feuille": "sprites/campement_abandonne_1_pl.png",
         "cadre": [
-          64,
-          40
+          56,
+          48
         ],
         "animations": {
           "statique": {
@@ -2175,10 +2187,10 @@
       "plan": "jeu",
       "categorie": "campement_abandonne",
       "sprite": {
-        "feuille": "sprites/campement_abandonne_2.png",
+        "feuille": "sprites/campement_abandonne_2_pl.png",
         "cadre": [
-          64,
-          40
+          58,
+          60
         ],
         "animations": {
           "statique": {
@@ -2214,10 +2226,10 @@
       "plan": "jeu",
       "categorie": "campement_abandonne",
       "sprite": {
-        "feuille": "sprites/campement_abandonne_3.png",
+        "feuille": "sprites/campement_abandonne_3_pl.png",
         "cadre": [
-          64,
-          40
+          60,
+          60
         ],
         "animations": {
           "statique": {
@@ -2253,10 +2265,10 @@
       "nom": "os blanchi",
       "plan": "decor",
       "sprite": {
-        "feuille": "props/os_blanchi.png",
+        "feuille": "sprites/pl/os_blanchi_pl_1.png",
         "cadre": [
           16,
-          8
+          14
         ],
         "animations": {
           "statique": {
@@ -2264,7 +2276,12 @@
             "frames": 1,
             "fps": 1
           }
-        }
+        },
+        "variantes": [
+          "sprites/pl/os_blanchi_pl_1.png",
+          "sprites/pl/os_blanchi_pl_2.png",
+          "sprites/pl/os_blanchi_pl_3.png"
+        ]
       }
     },
     {
@@ -2273,10 +2290,10 @@
       "plan": "jeu",
       "categorie": "carcasse",
       "sprite": {
-        "feuille": "sprites/carte/carcasse_aurochs.png",
+        "feuille": "sprites/pl/carcasse_aurochs_pl_1.png",
         "cadre": [
-          48,
-          22
+          40,
+          34
         ],
         "animations": {
           "statique": {
@@ -2284,7 +2301,11 @@
             "frames": 1,
             "fps": 1
           }
-        }
+        },
+        "variantes": [
+          "sprites/pl/carcasse_aurochs_pl_1.png",
+          "sprites/pl/carcasse_aurochs_pl_2.png"
+        ]
       },
       "action": "ramasser",
       "libelle_action": "Récupérer les os",
@@ -2304,10 +2325,10 @@
       "plan": "jeu",
       "categorie": "carcasse",
       "sprite": {
-        "feuille": "sprites/carte/carcasse_cerf.png",
+        "feuille": "sprites/pl/carcasse_cerf_pl_1.png",
         "cadre": [
-          44,
-          24
+          40,
+          36
         ],
         "animations": {
           "statique": {
@@ -2315,7 +2336,11 @@
             "frames": 1,
             "fps": 1
           }
-        }
+        },
+        "variantes": [
+          "sprites/pl/carcasse_cerf_pl_1.png",
+          "sprites/pl/carcasse_cerf_pl_2.png"
+        ]
       },
       "action": "ramasser",
       "libelle_action": "Récupérer les os",
@@ -2336,10 +2361,10 @@
       "plan": "jeu",
       "categorie": "carcasse",
       "sprite": {
-        "feuille": "sprites/carte/carcasse_cheval.png",
+        "feuille": "sprites/pl/carcasse_cheval_pl_1.png",
         "cadre": [
-          46,
-          20
+          40,
+          32
         ],
         "animations": {
           "statique": {
@@ -2347,7 +2372,11 @@
             "frames": 1,
             "fps": 1
           }
-        }
+        },
+        "variantes": [
+          "sprites/pl/carcasse_cheval_pl_1.png",
+          "sprites/pl/carcasse_cheval_pl_2.png"
+        ]
       },
       "action": "ramasser",
       "libelle_action": "Récupérer les os",
@@ -2473,26 +2502,26 @@
       "plan": "decor",
       "periode": "jour",
       "sprite": {
-        "feuille": "sprites/corbeau.png",
+        "feuille": "sprites/corbeau_pl.png",
         "cadre": [
           28,
-          24
+          26
         ],
         "animations": {
           "idle": {
             "ligne": 0,
-            "frames": 4,
-            "fps": 3
+            "frames": 7,
+            "fps": 5
           },
           "marche": {
             "ligne": 1,
-            "frames": 4,
+            "frames": 7,
             "fps": 8
           },
           "vol": {
             "ligne": 2,
-            "frames": 6,
-            "fps": 12
+            "frames": 7,
+            "fps": 10
           }
         }
       },
@@ -2520,26 +2549,26 @@
       "plan": "decor",
       "periode": "jour",
       "sprite": {
-        "feuille": "sprites/perdrix.png",
+        "feuille": "sprites/perdrix_pl.png",
         "cadre": [
-          18,
-          16
+          20,
+          20
         ],
         "animations": {
           "idle": {
             "ligne": 0,
-            "frames": 4,
-            "fps": 3
+            "frames": 7,
+            "fps": 5
           },
           "marche": {
             "ligne": 1,
-            "frames": 4,
+            "frames": 7,
             "fps": 8
           },
           "vol": {
             "ligne": 2,
-            "frames": 6,
-            "fps": 12
+            "frames": 7,
+            "fps": 10
           }
         }
       },
@@ -2567,26 +2596,26 @@
       "plan": "decor",
       "periode": "jour",
       "sprite": {
-        "feuille": "sprites/pigeon_ramier.png",
+        "feuille": "sprites/pigeon_ramier_pl.png",
         "cadre": [
-          20,
-          18
+          24,
+          20
         ],
         "animations": {
           "idle": {
             "ligne": 0,
-            "frames": 4,
-            "fps": 3
+            "frames": 7,
+            "fps": 5
           },
           "marche": {
             "ligne": 1,
-            "frames": 4,
+            "frames": 7,
             "fps": 8
           },
           "vol": {
             "ligne": 2,
-            "frames": 6,
-            "fps": 12
+            "frames": 7,
+            "fps": 10
           }
         }
       },
@@ -2614,26 +2643,26 @@
       "plan": "decor",
       "periode": "jour",
       "sprite": {
-        "feuille": "sprites/outarde.png",
+        "feuille": "sprites/outarde_pl.png",
         "cadre": [
-          40,
-          40
+          36,
+          32
         ],
         "animations": {
           "idle": {
             "ligne": 0,
-            "frames": 4,
-            "fps": 3
+            "frames": 7,
+            "fps": 5
           },
           "marche": {
             "ligne": 1,
-            "frames": 4,
+            "frames": 7,
             "fps": 8
           },
           "vol": {
             "ligne": 2,
-            "frames": 6,
-            "fps": 12
+            "frames": 7,
+            "fps": 10
           }
         }
       },
@@ -2661,26 +2690,26 @@
       "plan": "decor",
       "periode": "jour",
       "sprite": {
-        "feuille": "sprites/ganga.png",
+        "feuille": "sprites/ganga_pl.png",
         "cadre": [
-          18,
-          16
+          20,
+          20
         ],
         "animations": {
           "idle": {
             "ligne": 0,
-            "frames": 4,
-            "fps": 3
+            "frames": 7,
+            "fps": 5
           },
           "marche": {
             "ligne": 1,
-            "frames": 4,
+            "frames": 7,
             "fps": 8
           },
           "vol": {
             "ligne": 2,
-            "frames": 6,
-            "fps": 12
+            "frames": 7,
+            "fps": 10
           }
         }
       },
@@ -2708,26 +2737,26 @@
       "plan": "decor",
       "periode": "jour",
       "sprite": {
-        "feuille": "sprites/heron.png",
+        "feuille": "sprites/heron_pl.png",
         "cadre": [
-          36,
-          40
+          38,
+          34
         ],
         "animations": {
           "idle": {
             "ligne": 0,
-            "frames": 4,
-            "fps": 3
+            "frames": 7,
+            "fps": 5
           },
           "marche": {
             "ligne": 1,
-            "frames": 4,
+            "frames": 7,
             "fps": 8
           },
           "vol": {
             "ligne": 2,
-            "frames": 6,
-            "fps": 12
+            "frames": 7,
+            "fps": 10
           }
         }
       },
@@ -2755,26 +2784,26 @@
       "plan": "decor",
       "periode": "jour",
       "sprite": {
-        "feuille": "sprites/choucas.png",
+        "feuille": "sprites/choucas_pl.png",
         "cadre": [
           20,
-          18
+          20
         ],
         "animations": {
           "idle": {
             "ligne": 0,
-            "frames": 4,
-            "fps": 3
+            "frames": 7,
+            "fps": 5
           },
           "marche": {
             "ligne": 1,
-            "frames": 4,
+            "frames": 7,
             "fps": 8
           },
           "vol": {
             "ligne": 2,
-            "frames": 6,
-            "fps": 12
+            "frames": 7,
+            "fps": 10
           }
         }
       },
@@ -2869,7 +2898,7 @@
       "nom": "truite",
       "plan": "jeu",
       "sprite": {
-        "feuille": "sprites/poissons/truite.png",
+        "feuille": "sprites/poissons/poisson_pl_1.png",
         "cadre": [
           24,
           12
@@ -2880,7 +2909,10 @@
             "frames": 4,
             "fps": 6
           }
-        }
+        },
+        "variantes": [
+          "sprites/poissons/poisson_pl_1.png"
+        ]
       },
       "action": "pecher",
       "libelle_action": "Pêcher la truite",
@@ -3040,6 +3072,48 @@
             "frames": 9,
             "fps": 14
           }
+        },
+        "directions": {
+          "face": {
+            "feuille": "sprites/ours_pl_face.png",
+            "animations": {
+              "idle": {
+                "ligne": 0,
+                "frames": 1,
+                "fps": 4
+              },
+              "marche": {
+                "ligne": 1,
+                "frames": 9,
+                "fps": 10
+              },
+              "fuite": {
+                "ligne": 2,
+                "frames": 9,
+                "fps": 14
+              }
+            }
+          },
+          "dos": {
+            "feuille": "sprites/ours_pl_dos.png",
+            "animations": {
+              "idle": {
+                "ligne": 0,
+                "frames": 1,
+                "fps": 4
+              },
+              "marche": {
+                "ligne": 1,
+                "frames": 9,
+                "fps": 10
+              },
+              "fuite": {
+                "ligne": 2,
+                "frames": 9,
+                "fps": 14
+              }
+            }
+          }
         }
       },
       "comportement": {
@@ -3080,8 +3154,8 @@
         "_doc": "Bête PixelLab (outils/pixellab/integrer_faune.py), profil vers l'est.",
         "feuille": "sprites/lion_cavernes_pl.png",
         "cadre": [
-          82,
-          82
+          84,
+          84
         ],
         "animations": {
           "idle": {
@@ -3098,6 +3172,48 @@
             "ligne": 2,
             "frames": 9,
             "fps": 14
+          }
+        },
+        "directions": {
+          "face": {
+            "feuille": "sprites/lion_cavernes_pl_face.png",
+            "animations": {
+              "idle": {
+                "ligne": 0,
+                "frames": 1,
+                "fps": 4
+              },
+              "marche": {
+                "ligne": 1,
+                "frames": 9,
+                "fps": 10
+              },
+              "fuite": {
+                "ligne": 2,
+                "frames": 9,
+                "fps": 14
+              }
+            }
+          },
+          "dos": {
+            "feuille": "sprites/lion_cavernes_pl_dos.png",
+            "animations": {
+              "idle": {
+                "ligne": 0,
+                "frames": 1,
+                "fps": 4
+              },
+              "marche": {
+                "ligne": 1,
+                "frames": 9,
+                "fps": 10
+              },
+              "fuite": {
+                "ligne": 2,
+                "frames": 9,
+                "fps": 14
+              }
+            }
           }
         }
       },
@@ -3298,10 +3414,10 @@
       "nom": "ocre",
       "plan": "jeu",
       "sprite": {
-        "feuille": "sprites/ocre_sol.png",
+        "feuille": "sprites/pl/ocre_sol_pl_1.png",
         "cadre": [
           16,
-          8
+          12
         ],
         "animations": {
           "idle": {
@@ -3309,7 +3425,12 @@
             "frames": 1,
             "fps": 1
           }
-        }
+        },
+        "variantes": [
+          "sprites/pl/ocre_sol_pl_1.png",
+          "sprites/pl/ocre_sol_pl_2.png",
+          "sprites/pl/ocre_sol_pl_3.png"
+        ]
       },
       "action": "ramasser",
       "libelle_action": "Ramasser l'ocre",
@@ -3466,6 +3587,48 @@
             "ligne": 2,
             "frames": 9,
             "fps": 14
+          }
+        },
+        "directions": {
+          "face": {
+            "feuille": "sprites/mammouth_pl_face.png",
+            "animations": {
+              "idle": {
+                "ligne": 0,
+                "frames": 1,
+                "fps": 4
+              },
+              "marche": {
+                "ligne": 1,
+                "frames": 9,
+                "fps": 10
+              },
+              "fuite": {
+                "ligne": 2,
+                "frames": 9,
+                "fps": 14
+              }
+            }
+          },
+          "dos": {
+            "feuille": "sprites/mammouth_pl_dos.png",
+            "animations": {
+              "idle": {
+                "ligne": 0,
+                "frames": 1,
+                "fps": 4
+              },
+              "marche": {
+                "ligne": 1,
+                "frames": 9,
+                "fps": 10
+              },
+              "fuite": {
+                "ligne": 2,
+                "frames": 9,
+                "fps": 14
+              }
+            }
           }
         }
       },
@@ -3638,26 +3801,26 @@
       "plan": "decor",
       "periode": "jour",
       "sprite": {
-        "feuille": "sprites/goeland.png",
+        "feuille": "sprites/goeland_pl.png",
         "cadre": [
           28,
-          26
+          24
         ],
         "animations": {
           "idle": {
             "ligne": 0,
-            "frames": 4,
-            "fps": 3
+            "frames": 7,
+            "fps": 5
           },
           "marche": {
             "ligne": 1,
-            "frames": 4,
+            "frames": 7,
             "fps": 8
           },
           "vol": {
             "ligne": 2,
-            "frames": 6,
-            "fps": 12
+            "frames": 7,
+            "fps": 10
           }
         }
       },
@@ -3684,10 +3847,10 @@
       "nom": "rocher à moules",
       "plan": "jeu",
       "sprite": {
-        "feuille": "sprites/moules.png",
+        "feuille": "sprites/pl/moules_pl_1.png",
         "cadre": [
-          24,
-          12
+          16,
+          14
         ],
         "animations": {
           "idle": {
@@ -3695,7 +3858,12 @@
             "frames": 1,
             "fps": 1
           }
-        }
+        },
+        "variantes": [
+          "sprites/pl/moules_pl_1.png",
+          "sprites/pl/moules_pl_2.png",
+          "sprites/pl/moules_pl_3.png"
+        ]
       },
       "action": "ramasser",
       "libelle_action": "Détacher des moules",
@@ -3718,7 +3886,7 @@
       "nom": "saumon",
       "plan": "jeu",
       "sprite": {
-        "feuille": "sprites/poissons/saumon.png",
+        "feuille": "sprites/poissons/poisson_saumon_pl_1.png",
         "cadre": [
           24,
           12
@@ -3729,7 +3897,10 @@
             "frames": 4,
             "fps": 6
           }
-        }
+        },
+        "variantes": [
+          "sprites/poissons/poisson_saumon_pl_1.png"
+        ]
       },
       "action": "pecher",
       "libelle_action": "Pêcher le saumon",
@@ -3766,7 +3937,7 @@
       "nom": "brochet",
       "plan": "jeu",
       "sprite": {
-        "feuille": "sprites/poissons/brochet.png",
+        "feuille": "sprites/poissons/poisson_brochet_pl_1.png",
         "cadre": [
           24,
           12
@@ -3777,7 +3948,10 @@
             "frames": 4,
             "fps": 6
           }
-        }
+        },
+        "variantes": [
+          "sprites/poissons/poisson_brochet_pl_1.png"
+        ]
       },
       "action": "pecher",
       "libelle_action": "Pêcher le brochet",
@@ -3814,7 +3988,7 @@
       "nom": "carpe",
       "plan": "jeu",
       "sprite": {
-        "feuille": "sprites/poissons/carpe.png",
+        "feuille": "sprites/poissons/poisson_carpe_pl_1.png",
         "cadre": [
           24,
           12
@@ -3825,7 +3999,10 @@
             "frames": 4,
             "fps": 6
           }
-        }
+        },
+        "variantes": [
+          "sprites/poissons/poisson_carpe_pl_1.png"
+        ]
       },
       "action": "pecher",
       "libelle_action": "Pêcher la carpe",
@@ -3862,7 +4039,7 @@
       "nom": "tanche",
       "plan": "jeu",
       "sprite": {
-        "feuille": "sprites/poissons/tanche.png",
+        "feuille": "sprites/poissons/poisson_tanche_pl_1.png",
         "cadre": [
           24,
           12
@@ -3873,7 +4050,10 @@
             "frames": 4,
             "fps": 6
           }
-        }
+        },
+        "variantes": [
+          "sprites/poissons/poisson_tanche_pl_1.png"
+        ]
       },
       "action": "pecher",
       "libelle_action": "Pêcher la tanche",
@@ -3910,7 +4090,7 @@
       "nom": "bar",
       "plan": "jeu",
       "sprite": {
-        "feuille": "sprites/poissons/bar.png",
+        "feuille": "sprites/poissons/poisson_bar_pl_1.png",
         "cadre": [
           24,
           12
@@ -3921,7 +4101,10 @@
             "frames": 4,
             "fps": 6
           }
-        }
+        },
+        "variantes": [
+          "sprites/poissons/poisson_bar_pl_1.png"
+        ]
       },
       "action": "pecher",
       "libelle_action": "Pêcher le bar",
@@ -3958,7 +4141,7 @@
       "nom": "maquereau",
       "plan": "jeu",
       "sprite": {
-        "feuille": "sprites/poissons/maquereau.png",
+        "feuille": "sprites/poissons/poisson_maquereau_pl_1.png",
         "cadre": [
           24,
           12
@@ -3969,7 +4152,10 @@
             "frames": 4,
             "fps": 6
           }
-        }
+        },
+        "variantes": [
+          "sprites/poissons/poisson_maquereau_pl_1.png"
+        ]
       },
       "action": "pecher",
       "libelle_action": "Pêcher le maquereau",
@@ -4006,7 +4192,7 @@
       "nom": "dorade",
       "plan": "jeu",
       "sprite": {
-        "feuille": "sprites/poissons/dorade.png",
+        "feuille": "sprites/poissons/poisson_dorade_pl_1.png",
         "cadre": [
           24,
           12
@@ -4017,7 +4203,10 @@
             "frames": 4,
             "fps": 6
           }
-        }
+        },
+        "variantes": [
+          "sprites/poissons/poisson_dorade_pl_1.png"
+        ]
       },
       "action": "pecher",
       "libelle_action": "Pêcher la dorade",

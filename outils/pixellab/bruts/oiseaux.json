@@ -1,0 +1,173 @@
+{
+ "corbeau": {
+  "perso": "43af9a43-64c8-42c3-8eaa-297d467a3be0",
+  "job": "3b6c0dbd-f3e7-4b21-9d57-95a711684807",
+  "anims": {
+   "idle": [
+    "6d3c73ee-d97a-4064-9289-924b23e165e0"
+   ],
+   "marche": [
+    "4f48d3f5-3d43-4f5b-82e9-a076fa018198"
+   ],
+   "vol": [
+    "b07b0831-9d7c-4f3e-890a-f8366c9b917e"
+   ]
+  },
+  "vol": {
+   "perso": "a67bc835-461b-4156-a3b7-4244cc4391c4",
+   "job": "479f8192-1465-4b47-a392-945af79c4e14",
+   "anims": {
+    "vol": [
+     "fc7f5ce8-30ed-435a-992a-ec87ef9f7bb8"
+    ]
+   }
+  }
+ },
+ "choucas": {
+  "perso": "105c6ee5-069c-44a6-9392-2d152a822e8f",
+  "job": "6d89e20c-42dc-4427-b555-ca659d515955",
+  "anims": {
+   "idle": [
+    "470f003b-b2b1-486e-94cd-9ce3e21586b3"
+   ],
+   "marche": [
+    "383a4df9-1517-47c2-bbaf-fc4c2e6b91d2"
+   ]
+  },
+  "vol": {
+   "perso": "62909d1b-dcbe-47b9-a6d4-ccc21ed0b43a",
+   "job": "e4507d80-bac1-4dc5-b893-8834bfe4404a",
+   "anims": {
+    "vol": [
+     "e78c4d3c-92d8-4e37-8312-7bb71883438f"
+    ]
+   }
+  }
+ },
+ "perdrix": {
+  "perso": "99d777f0-f766-4069-96a7-2ab412f3e9c5",
+  "job": "d82b70d4-be44-460e-8d1f-adbf0d2e615c",
+  "anims": {
+   "idle": [
+    "7f6da736-e5d0-4c58-bbc7-c193e6b36343"
+   ],
+   "marche": [
+    "f688e0e9-8974-4495-becb-b1f1e9042ec0"
+   ]
+  },
+  "vol": {
+   "perso": "7475f43d-4d0b-4c09-afac-fa6c4bd2fcab",
+   "job": "c0775574-ed43-456e-b82b-6b8790347aea",
+   "anims": {
+    "vol": [
+     "0f4e3a08-78eb-41f4-a5be-fdc82be9c460"
+    ]
+   }
+  }
+ },
+ "pigeon_ramier": {
+  "perso": "8501ed9e-ef86-456a-bafa-ea18e977492e",
+  "job": "f4d088bf-3929-49ba-824f-fe3c97564d10",
+  "anims": {
+   "idle": [
+    "d4be3bd9-92db-4aed-aaf2-d253b35f26a0"
+   ],
+   "marche": [
+    "22c1b3fd-6810-4523-b97f-9e15b8e57f25"
+   ]
+  },
+  "vol": {
+   "perso": "6db08d5b-3c11-4026-80a5-8ad9a957a7f1",
+   "job": "8b187ce9-3e21-4297-809b-3b3b135eae6f",
+   "anims": {
+    "vol": [
+     "08f70ea3-c64d-47b3-b170-70539a73bc6b"
+    ]
+   }
+  }
+ },
+ "ganga": {
+  "perso": "01ad3869-c5a0-4e19-be53-a18f869d0695",
+  "job": "d8543d89-b2a3-49da-a821-56f31d60b09e",
+  "anims": {
+   "idle": [
+    "7b373c79-a163-4515-9da2-e609450a8897"
+   ],
+   "marche": [
+    "0519ea0c-a7ad-4f05-9fcc-264fba77bf89"
+   ]
+  },
+  "vol": {
+   "perso": "266aa6fa-91e9-44d8-bd8f-8ececcd65dc0",
+   "job": "b85df694-398b-4861-a076-a57a2f834871",
+   "anims": {
+    "vol": [
+     "226bc1a2-ce76-4c91-9aa6-12a53f92db6e"
+    ]
+   }
+  }
+ },
+ "goeland": {
+  "perso": "06c42d9c-36c2-494a-acfb-e9f1d400e208",
+  "job": "ef26ffe1-6ffa-46eb-8a04-d9a375e3a0bd",
+  "anims": {
+   "idle": [
+    "942506ce-1c1e-468b-9685-30f34e026cba"
+   ],
+   "marche": [
+    "c5f411a2-1411-4419-bfe2-1c3c58370b4e"
+   ]
+  },
+  "vol": {
+   "perso": "effa3836-5464-4e1c-94ce-d0c62ab98434",
+   "job": "2ac7036a-09cb-418f-95f2-ef49f78b300a",
+   "anims": {
+    "vol": [
+     "d35e271d-e3d7-4d6e-9c4d-4078886d1a5e"
+    ]
+   }
+  }
+ },
+ "outarde": {
+  "perso": "b827e5c1-f051-49e5-84db-eb91739d4a8d",
+  "job": "6c5202a1-1af4-4cab-b5ab-f31cedd204ea",
+  "anims": {
+   "idle": [
+    "e6cd2eb7-9a6f-4ee7-ab7d-61cc5a4602e3"
+   ],
+   "marche": [
+    "67ac6c86-81a5-491d-b32e-650b4cf6ada6"
+   ]
+  },
+  "vol": {
+   "perso": "a796a178-87bf-4f0d-b40b-47ed97c7a7e1",
+   "job": "87adc021-fbca-45ad-89d2-50cde057e943",
+   "anims": {
+    "vol": [
+     "9ef4d087-ac80-4fb8-8d0f-c0414648e412"
+    ]
+   }
+  }
+ },
+ "heron": {
+  "perso": "e653ac2b-e46f-443e-946a-531ec5735231",
+  "job": "dc402826-dbc4-416d-901a-f3fed1a19398",
+  "anims": {
+   "idle": [
+    "d038d7c9-d223-43ab-91f3-7a8d72ad3c2f"
+   ],
+   "marche": [
+    "2efd79a8-7e16-4d2e-bc13-e18c46d9c34b"
+   ]
+  },
+  "vol": {
+   "perso": "b9ba7f1f-c292-4204-b5de-1174bfa56e7c",
+   "job": "d850d4e0-47ef-4477-9ba0-ea9c653903ef",
+   "anims": {
+    "vol": [
+     "42b5a90e-5f5d-4175-b810-94a3f971fa92"
+    ]
+   }
+  }
+ }
+}

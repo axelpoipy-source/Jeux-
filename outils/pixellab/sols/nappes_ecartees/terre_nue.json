@@ -1,0 +1,31 @@
+{
+ "tileset_id": "27056eeb-1727-4b14-9a95-c4400b80d19e",
+ "mode": "standard",
+ "prompts": [
+  "bare brown earth with small crumbs and roots",
+  "bare dry brown soil with a few pebbles"
+ ],
+ "metadata": {
+  "edge_types": [
+   "lower",
+   "upper"
+  ],
+  "terrain_prompts": {
+   "lower": "highly detailed bare brown earth with intricate micro-texture, tiny embedded crumbs, and interwoven organic roots drawn in flat solid tones, no gradients or shadows",
+   "upper": "highly detailed bare dry brown soil with dense particulate texture, fine cracks, and scattered sharp pebbles rendered in flat solid hues, no gradients or shadows"
+  },
+  "terrain_ids": {
+   "lower": "963abb22-c9c9-4056-871e-d10909bc344a",
+   "upper": "10f47808-b893-4099-99c9-f20e56113e99"
+  },
+  "transition_size": 0.0,
+  "view": "high top-down",
+  "generation_parameters": {
+   "tile_strength": 1.0,
+   "tileset_adherence": 100.0,
+   "text_guidance_scale": 8.0,
+   "tileset_adherence_freedom": 500
+  },
+  "created_at": "2026-12-22T17:03:12.515562+00:00"
+ }
+}

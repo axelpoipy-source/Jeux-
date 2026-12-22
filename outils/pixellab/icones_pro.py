@@ -48,6 +48,11 @@ EN = dict(
     cape_fourrure="fur cape", vetement_chaud="warm fur clothing", vetement_leger="light woven tunic", fruits="mixed wild fruits",
     noix="mixed nuts", champignons="wild mushrooms", poisson_cru="raw fish", poisson_grille="grilled fish",
     harpon="bone harpoon", ocre="red ochre lump", coquillages="seashells",
+    aiguille_aimantee="magnetized iron needle floating on a cork in a little bowl of water", papier="sheet of rough handmade paper",
+    tisane="clay cup of herbal tea with leaves", plan_geometre="parchment plan with surveyor lines", lunettes="medieval rivet spectacles",
+    galene="cubic grey galena lead ore", chaux="small heap of white quicklime", ostracon="pottery shard with scratched letters",
+    soc="iron plough share", mortier="stone mortar and pestle", argent="silver ingot", collier_epaule="padded horse collar",
+    batee="shallow wooden gold panning dish", livre="bound medieval book",
 )
 
 
@@ -57,10 +62,9 @@ def _ids():
 
 def demander():
     s = json.load(open(SUIVI)) if os.path.exists(SUIVI) else {"lots": []}
-    ids = _ids()
+    deja = {k for l in s["lots"] for k in l["cles"]}
+    ids = [k for k in _ids() if k not in deja]
     for n, i in enumerate(range(0, len(ids), 64)):
-        if n < len(s["lots"]):
-            continue
         part = ids[i:i + 64]
         r = pl.post("/create-1-direction-object", {"description": STYLE, "size": 20, "view": "top-down",
                                                     "item_descriptions": [EN[k] for k in part]})

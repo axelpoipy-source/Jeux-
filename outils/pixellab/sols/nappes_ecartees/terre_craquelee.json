@@ -1,0 +1,31 @@
+{
+ "tileset_id": "0b16aa31-e695-45fe-a357-5ec4f397acb3",
+ "mode": "standard",
+ "prompts": [
+  "dry cracked pale earth, polygonal mud cracks",
+  "cracked dry clay with dust"
+ ],
+ "metadata": {
+  "edge_types": [
+   "lower",
+   "upper"
+  ],
+  "terrain_prompts": {
+   "lower": "parched pale earth featuring an intricate network of deep polygonal mud cracks and fine surface dust in flat uniform colour with no shadows",
+   "upper": "arid sun-baked clay covered in fine accumulated dust with hairline fracturing and heavy surface texture in flat solid tones lacking any gradient"
+  },
+  "terrain_ids": {
+   "lower": "8dc0df67-4be4-4b0d-b6c7-3e3e49e9a176",
+   "upper": "848b11a2-3ad4-4a3b-b37e-c358393b8084"
+  },
+  "transition_size": 0.0,
+  "view": "high top-down",
+  "generation_parameters": {
+   "tile_strength": 1.0,
+   "tileset_adherence": 100.0,
+   "text_guidance_scale": 8.0,
+   "tileset_adherence_freedom": 500
+  },
+  "created_at": "2026-12-22T17:03:16.570078+00:00"
+ }
+}

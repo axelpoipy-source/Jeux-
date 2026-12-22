@@ -1,0 +1,31 @@
+{
+ "tileset_id": "c4171fa7-61ee-47b9-b6c9-fdc43c016e09",
+ "mode": "standard",
+ "prompts": [
+  "loose grey angular scree stones",
+  "grey scree with gravel and a few larger stones"
+ ],
+ "metadata": {
+  "edge_types": [
+   "lower",
+   "upper"
+  ],
+  "terrain_prompts": {
+   "lower": "dense field of loose grey angular scree stones with intricate micro-fractures, deep dark crevices between sharp rock shards, and bright weathered mineral highlights, drawn in flat solid tones with no gradients or shadows",
+   "upper": "layered grey scree bed mixed with fine gravel and larger embedded stones showing complex surface pitting and sharp chipping, rendered in flat solid monochrome shades with no gradients or shadows"
+  },
+  "terrain_ids": {
+   "lower": "1bae4cb2-04ae-4da9-b742-51b625bfe1e6",
+   "upper": "05d4f035-aaed-4af2-862e-9b3d7f34ab97"
+  },
+  "transition_size": 0.0,
+  "view": "high top-down",
+  "generation_parameters": {
+   "tile_strength": 1.0,
+   "tileset_adherence": 100.0,
+   "text_guidance_scale": 8.0,
+   "tileset_adherence_freedom": 500
+  },
+  "created_at": "2026-12-22T17:04:21.397694+00:00"
+ }
+}

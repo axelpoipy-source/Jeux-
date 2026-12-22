@@ -1,0 +1,31 @@
+{
+ "tileset_id": "0f4b16e5-c71e-4e27-934f-72e96e2e95fe",
+ "mode": "standard",
+ "prompts": [
+  "rounded grey and beige river pebbles packed together",
+  "river pebbles of various sizes with sand between"
+ ],
+ "metadata": {
+  "edge_types": [
+   "lower",
+   "upper"
+  ],
+  "terrain_prompts": {
+   "lower": "densely packed rounded grey and beige river pebbles fitted tightly together with intricate micro-crack textures and distinct tonal variation, drawn in flat solid colors with no gradients or shadows",
+   "upper": "scattered river pebbles of various sizes bedded in fine grainy sand with rich pebble surface markings and sharp color contrasts, rendered in flat solid tones with no gradients or shadows"
+  },
+  "terrain_ids": {
+   "lower": "c026347f-e57e-40d1-abdd-053f393c9458",
+   "upper": "0d237588-cca6-4e41-8e5b-b6b5532e8954"
+  },
+  "transition_size": 0.0,
+  "view": "high top-down",
+  "generation_parameters": {
+   "tile_strength": 1.0,
+   "tileset_adherence": 100.0,
+   "text_guidance_scale": 8.0,
+   "tileset_adherence_freedom": 500
+  },
+  "created_at": "2026-12-22T17:04:19.079726+00:00"
+ }
+}

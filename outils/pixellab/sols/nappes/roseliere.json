@@ -1,0 +1,31 @@
+{
+ "tileset_id": "f113b6c4-50da-4b8f-ad6f-3b2279cd1071",
+ "mode": "standard",
+ "prompts": [
+  "dense green and tan reed bed seen from above",
+  "reeds with a little dark water showing between stems"
+ ],
+ "metadata": {
+  "edge_types": [
+   "lower",
+   "upper"
+  ],
+  "terrain_prompts": {
+   "lower": "dense tangle of dry tan stalks and vibrant green stems forming a thick reed bed with intricate micro-texture in flat solid colors",
+   "upper": "lush emergent reeds interspersed with tiny pools of dark murky water showing between overlapping stems in flat solid colors"
+  },
+  "terrain_ids": {
+   "lower": "7bd9e19e-6c18-48c4-a82d-f73091049a61",
+   "upper": "8d0ecb53-75e0-4069-8941-43745aa2ae0f"
+  },
+  "transition_size": 0.0,
+  "view": "high top-down",
+  "generation_parameters": {
+   "tile_strength": 1.0,
+   "tileset_adherence": 100.0,
+   "text_guidance_scale": 8.0,
+   "tileset_adherence_freedom": 500
+  },
+  "created_at": "2026-12-22T17:04:22.558693+00:00"
+ }
+}

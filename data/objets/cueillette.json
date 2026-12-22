@@ -7,10 +7,10 @@
       "plan": "jeu",
       "categorie": "champ",
       "sprite": {
-        "feuille": "sprites/camp/champ_legumes.png",
+        "feuille": "sprites/camp/champ_legumes_pl_1.png",
         "cadre": [
-          64,
-          32
+          58,
+          58
         ],
         "animations": {
           "statique": {
@@ -18,7 +18,11 @@
             "frames": 1,
             "fps": 1
           }
-        }
+        },
+        "variantes": [
+          "sprites/camp/champ_legumes_pl_1.png",
+          "sprites/camp/champ_legumes_pl_2.png"
+        ]
       },
       "portee_action_px": 6,
       "camp": {

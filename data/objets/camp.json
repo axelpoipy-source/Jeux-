@@ -226,10 +226,10 @@
       "plan": "jeu",
       "categorie": "camp_plat",
       "sprite": {
-        "feuille": "sprites/camp/peau_provisions.png",
+        "feuille": "sprites/camp/peau_provisions_pl.png",
         "cadre": [
-          44,
-          26
+          40,
+          38
         ],
         "animations": {
           "vide": {
@@ -264,10 +264,10 @@
       "plan": "jeu",
       "categorie": "camp",
       "sprite": {
-        "feuille": "sprites/camp/remise.png",
+        "feuille": "sprites/camp/remise_pl.png",
         "cadre": [
-          48,
-          46
+          40,
+          40
         ],
         "animations": {
           "vide": {
@@ -1029,9 +1029,9 @@
       "plan": "jeu",
       "categorie": "ballot",
       "sprite": {
-        "feuille": "sprites/camp/ballot.png",
+        "feuille": "sprites/pl/ballot_pl_1.png",
         "cadre": [
-          18,
+          14,
           16
         ],
         "animations": {
@@ -1040,7 +1040,12 @@
             "frames": 1,
             "fps": 1
           }
-        }
+        },
+        "variantes": [
+          "sprites/pl/ballot_pl_1.png",
+          "sprites/pl/ballot_pl_2.png",
+          "sprites/pl/ballot_pl_3.png"
+        ]
       },
       "portee_action_px": 6,
       "action": "reprendre",
