@@ -3072,6 +3072,48 @@
             "frames": 9,
             "fps": 14
           }
+        },
+        "directions": {
+          "face": {
+            "feuille": "sprites/ours_pl_face.png",
+            "animations": {
+              "idle": {
+                "ligne": 0,
+                "frames": 1,
+                "fps": 4
+              },
+              "marche": {
+                "ligne": 1,
+                "frames": 9,
+                "fps": 10
+              },
+              "fuite": {
+                "ligne": 2,
+                "frames": 9,
+                "fps": 14
+              }
+            }
+          },
+          "dos": {
+            "feuille": "sprites/ours_pl_dos.png",
+            "animations": {
+              "idle": {
+                "ligne": 0,
+                "frames": 1,
+                "fps": 4
+              },
+              "marche": {
+                "ligne": 1,
+                "frames": 9,
+                "fps": 10
+              },
+              "fuite": {
+                "ligne": 2,
+                "frames": 9,
+                "fps": 14
+              }
+            }
+          }
         }
       },
       "comportement": {
@@ -3112,8 +3154,8 @@
         "_doc": "Bête PixelLab (outils/pixellab/integrer_faune.py), profil vers l'est.",
         "feuille": "sprites/lion_cavernes_pl.png",
         "cadre": [
-          82,
-          82
+          84,
+          84
         ],
         "animations": {
           "idle": {
@@ -3130,6 +3172,48 @@
             "ligne": 2,
             "frames": 9,
             "fps": 14
+          }
+        },
+        "directions": {
+          "face": {
+            "feuille": "sprites/lion_cavernes_pl_face.png",
+            "animations": {
+              "idle": {
+                "ligne": 0,
+                "frames": 1,
+                "fps": 4
+              },
+              "marche": {
+                "ligne": 1,
+                "frames": 9,
+                "fps": 10
+              },
+              "fuite": {
+                "ligne": 2,
+                "frames": 9,
+                "fps": 14
+              }
+            }
+          },
+          "dos": {
+            "feuille": "sprites/lion_cavernes_pl_dos.png",
+            "animations": {
+              "idle": {
+                "ligne": 0,
+                "frames": 1,
+                "fps": 4
+              },
+              "marche": {
+                "ligne": 1,
+                "frames": 9,
+                "fps": 10
+              },
+              "fuite": {
+                "ligne": 2,
+                "frames": 9,
+                "fps": 14
+              }
+            }
           }
         }
       },
@@ -3503,6 +3587,48 @@
             "ligne": 2,
             "frames": 9,
             "fps": 14
+          }
+        },
+        "directions": {
+          "face": {
+            "feuille": "sprites/mammouth_pl_face.png",
+            "animations": {
+              "idle": {
+                "ligne": 0,
+                "frames": 1,
+                "fps": 4
+              },
+              "marche": {
+                "ligne": 1,
+                "frames": 9,
+                "fps": 10
+              },
+              "fuite": {
+                "ligne": 2,
+                "frames": 9,
+                "fps": 14
+              }
+            }
+          },
+          "dos": {
+            "feuille": "sprites/mammouth_pl_dos.png",
+            "animations": {
+              "idle": {
+                "ligne": 0,
+                "frames": 1,
+                "fps": 4
+              },
+              "marche": {
+                "ligne": 1,
+                "frames": 9,
+                "fps": 10
+              },
+              "fuite": {
+                "ligne": 2,
+                "frames": 9,
+                "fps": 14
+              }
+            }
           }
         }
       },

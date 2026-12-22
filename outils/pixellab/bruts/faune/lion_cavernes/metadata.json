@@ -53,17 +53,65 @@
               "Idle/animations/marche/east/frame_008.png"
             ]
           },
+          "marche-42d4710b": {
+            "south": [
+              "Idle/animations/marche-42d4710b/south/frame_000.png",
+              "Idle/animations/marche-42d4710b/south/frame_001.png",
+              "Idle/animations/marche-42d4710b/south/frame_002.png",
+              "Idle/animations/marche-42d4710b/south/frame_003.png",
+              "Idle/animations/marche-42d4710b/south/frame_004.png",
+              "Idle/animations/marche-42d4710b/south/frame_005.png",
+              "Idle/animations/marche-42d4710b/south/frame_006.png",
+              "Idle/animations/marche-42d4710b/south/frame_007.png",
+              "Idle/animations/marche-42d4710b/south/frame_008.png"
+            ],
+            "north": [
+              "Idle/animations/marche-42d4710b/north/frame_000.png",
+              "Idle/animations/marche-42d4710b/north/frame_001.png",
+              "Idle/animations/marche-42d4710b/north/frame_002.png",
+              "Idle/animations/marche-42d4710b/north/frame_003.png",
+              "Idle/animations/marche-42d4710b/north/frame_004.png",
+              "Idle/animations/marche-42d4710b/north/frame_005.png",
+              "Idle/animations/marche-42d4710b/north/frame_006.png",
+              "Idle/animations/marche-42d4710b/north/frame_007.png",
+              "Idle/animations/marche-42d4710b/north/frame_008.png"
+            ]
+          },
           "fuite": {
+            "north": [
+              "Idle/animations/fuite/north/frame_000.png",
+              "Idle/animations/fuite/north/frame_001.png",
+              "Idle/animations/fuite/north/frame_002.png",
+              "Idle/animations/fuite/north/frame_003.png",
+              "Idle/animations/fuite/north/frame_004.png",
+              "Idle/animations/fuite/north/frame_005.png",
+              "Idle/animations/fuite/north/frame_006.png",
+              "Idle/animations/fuite/north/frame_007.png",
+              "Idle/animations/fuite/north/frame_008.png"
+            ],
+            "south": [
+              "Idle/animations/fuite/south/frame_000.png",
+              "Idle/animations/fuite/south/frame_001.png",
+              "Idle/animations/fuite/south/frame_002.png",
+              "Idle/animations/fuite/south/frame_003.png",
+              "Idle/animations/fuite/south/frame_004.png",
+              "Idle/animations/fuite/south/frame_005.png",
+              "Idle/animations/fuite/south/frame_006.png",
+              "Idle/animations/fuite/south/frame_007.png",
+              "Idle/animations/fuite/south/frame_008.png"
+            ]
+          },
+          "fuite-bbda600a": {
             "east": [
-              "Idle/animations/fuite/east/frame_000.png",
-              "Idle/animations/fuite/east/frame_001.png",
-              "Idle/animations/fuite/east/frame_002.png",
-              "Idle/animations/fuite/east/frame_003.png",
-              "Idle/animations/fuite/east/frame_004.png",
-              "Idle/animations/fuite/east/frame_005.png",
-              "Idle/animations/fuite/east/frame_006.png",
-              "Idle/animations/fuite/east/frame_007.png",
-              "Idle/animations/fuite/east/frame_008.png"
+              "Idle/animations/fuite-bbda600a/east/frame_000.png",
+              "Idle/animations/fuite-bbda600a/east/frame_001.png",
+              "Idle/animations/fuite-bbda600a/east/frame_002.png",
+              "Idle/animations/fuite-bbda600a/east/frame_003.png",
+              "Idle/animations/fuite-bbda600a/east/frame_004.png",
+              "Idle/animations/fuite-bbda600a/east/frame_005.png",
+              "Idle/animations/fuite-bbda600a/east/frame_006.png",
+              "Idle/animations/fuite-bbda600a/east/frame_007.png",
+              "Idle/animations/fuite-bbda600a/east/frame_008.png"
             ]
           }
         }
@@ -71,5 +119,5 @@
     }
   ],
   "export_version": "3.1",
-  "export_date": "2026-12-18T19:50:24.384934"
+  "export_date": "2026-12-22T16:44:25.977318"
 }
