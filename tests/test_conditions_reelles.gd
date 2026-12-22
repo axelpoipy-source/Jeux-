@@ -29,12 +29,13 @@ func verifier(cond: bool, texte: String) -> void:
 		_ok = false
 
 
+## Un gué assez large : la berge y est hors de portée du lit de feuilles.
 func _gue_pres(k: Node, depuis: Vector2) -> Vector2:
 	for r in range(1, 160):
 		for a in 24:
 			var p: Vector2 = depuis + Vector2(cos(TAU * a / 24.0), sin(TAU * a / 24.0)) * r * 8.0
 			var tout := true
-			for d in [Vector2(20, 0), Vector2(-20, 0), Vector2(0, 20), Vector2(0, -20), Vector2.ZERO]:
+			for d in [Vector2(28, 0), Vector2(-28, 0), Vector2(0, 28), Vector2(0, -28), Vector2(24, 2), Vector2(-24, 2), Vector2.ZERO]:
 				if k.eau_a(p + d) != 3:
 					tout = false
 			if tout:
