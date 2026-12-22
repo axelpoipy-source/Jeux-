@@ -64,6 +64,7 @@ func _ready() -> void:
 	_credit.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	_sous_titre = _texte(11, "ciel_4")
 	_sous_titre.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_sous_titre.add_theme_constant_override("line_spacing", -3)      # deux lignes tiennent dans la bande
 	_passer = Button.new()
 	_passer.name = "Passer"
 	_passer.icon = Donnees.texture("ui/icone_vitesse.png")

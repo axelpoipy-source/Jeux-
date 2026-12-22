@@ -78,11 +78,11 @@
     {"id": "ville", "ligne": "villes", "decalage": -0.4, "entree": "eclair", "boucles": {"grillons": -10}, "couches": [
       {"image": "cinematique/ville.png", "x": -18, "y": 0, "vers": [14, 0]}
     ]},
-    {"id": "fusee", "ligne": "etoiles", "decalage": -0.5, "entree": "eclair", "boucles": {"feu": 0, "vent": -8}, "sons": [{"a": 0.9, "son": "allumer", "db": 6}, {"a": 1.1, "son": "tonnerre", "db": 3}], "couches": [
+    {"id": "fusee", "ligne": "etoiles", "decalage": -0.5, "entree": "eclair", "boucles": {"feu": -4, "vent": -10}, "sons": [{"a": 0.9, "son": "allumer", "db": 0}, {"a": 1.1, "son": "tonnerre", "db": -3}], "couches": [
       {"image": "cinematique/envol.png", "x": 0, "y": 0},
       {"lueur": 120, "x": 0, "y": 204, "vers": [0, -40], "de": 0.9, "a": 4.6, "elan": 2.2, "force": 0.045, "vacille": 0.06, "parait": 0.8},
-      {"fumee": {"n": 44, "vie": 2.6, "vers": [0, -22], "ecart": 130, "rayon": [10, 24], "couleurs": ["ciel_4", "neige_ombre", "ciel_3", "gris_5"], "force": 1.0, "fond": true}, "x": 0, "y": 216, "parait": 1.0},
-      {"flammes": "brasier", "tourne": 180, "echelle": 2, "x": 0, "y": 194, "vers": [0, -52], "de": 0.9, "a": 4.6, "elan": 2.2, "parait": 0.7},
+      {"fumee": {"n": 44, "vie": 2.6, "vers": [0, -22], "ecart": 130, "rayon": [10, 24], "couleurs": ["ciel_4", "neige_ombre", "gris_5"], "force": 1.0, "fond": true}, "x": 0, "y": 216, "parait": 1.0},
+      {"flammes": "foyer", "tourne": 180, "echelle": 2, "x": 0, "y": 194, "vers": [0, -52], "de": 0.9, "a": 4.6, "elan": 2.2, "parait": 0.7},
       {"image": "cinematique/fusee.png", "x": 0, "y": 104, "vers": [0, -142], "de": 0.9, "a": 4.6, "elan": 2.2}
     ]},
     {"id": "colonie", "ligne": "etoiles", "decalage": 4.3, "entree": "fondu", "boucles": {"vent": -16}, "couches": [
