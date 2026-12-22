@@ -762,14 +762,18 @@ func vitesse_actuelle() -> int:
 
 
 # ------------------------------------------------------------------ sauvegarde
-func sauvegarder() -> void:
+## montrer : le joueur l'a demandé (Réglages, F5), l'écran le lui confirme.
+func sauvegarder(montrer := false) -> void:
 	_depuis_sauvegarde = 0.0
 	if not Etat.vivant or monde == null:
 		return
 	var c := {"etat": Etat.vers_dict(), "technologies": Technologies.vers_dict(),
 		"monde": monde.vers_dict(), "positions": _positions(), "selection": humain.membre_id if humain else 0}
-	if Etat.ecrire_sauvegarde(c):
+	var ecrite: bool = Etat.ecrire_sauvegarde(c)
+	if ecrite:
 		Etat.dire("Partie sauvegardée.")
+	if montrer and hud:
+		hud.confirmer_sauvegarde(ecrite)
 
 
 func _positions() -> Dictionary:

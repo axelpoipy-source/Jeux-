@@ -685,6 +685,8 @@ func toucher_monde(point: Vector2) -> bool:
 					Etat.sac_plein.emit()
 			else:
 				humain.aller_agir(proche, false)
+		elif hud.guide:
+			hud.guide.rappeler_la_marche()
 		return false
 	var courir := _double_appui(point)
 	var o = monde.objet_sous(point)
@@ -849,14 +851,17 @@ func _terminer_recette(r: Dictionary) -> void:
 
 
 # ------------------------------------------------------------------ sauvegarde
-func sauvegarder() -> void:
+func sauvegarder(montrer := false) -> void:
 	_depuis_sauvegarde = 0.0
 	if Etat.invite or not Etat.vivant or monde == null or humain == null:
 		return
 	var c := {"etat": Etat.vers_dict(), "technologies": Technologies.vers_dict(),
 		"monde": monde.vers_dict(), "positions": positions(), "selection": humain.membre_id}
-	if Etat.ecrire_sauvegarde(c):
+	var ecrite: bool = Etat.ecrire_sauvegarde(c)
+	if ecrite:
 		Etat.dire("Partie sauvegardée.")
+	if montrer and hud:
+		hud.confirmer_sauvegarde(ecrite)
 
 
 func charger(c: Dictionary = {}) -> void:

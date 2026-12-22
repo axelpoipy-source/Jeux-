@@ -327,9 +327,57 @@ func _lever() -> void:
 	sprite.speed_scale = 1.0
 
 
+## Liseré clair autour du personnage dirigé, quand un feuillage le couvre ou la nuit : il se dessine
+## par-dessus le décor, on ne perd jamais son personnage (data/carte/generation.json « lisere »).
+var cache_a := -100                  # dernière image où un grand élément le cachait
+var _lisere: Sprite2D = null
+var _force_lisere := 0.0
+const ShaderLisere := preload("res://assets/shaders/lisere.gdshader")
+
+
+func _maj_lisere(delta: float) -> void:
+	var conf: Dictionary = Donnees.carte.get("lisere", {})
+	var force := 0.0
+	if carte and carte.heros == self and visible and sprite.visible:
+		if Engine.get_process_frames() - cache_a <= 2:
+			force = float(conf.get("cache", 0.0))
+		elif Etat.est_nuit():
+			force = float(conf.get("nuit", 0.0))
+	if _lisere == null:
+		if force <= 0.0:
+			return
+		_lisere = Sprite2D.new()
+		_lisere.centered = false
+		_lisere.z_index = 1
+		_lisere.material = ShaderMaterial.new()
+		_lisere.material.shader = ShaderLisere
+		_lisere.material.set_shader_parameter("couleur", Donnees.couleur(str(conf.get("couleur", "sable_3"))))
+		add_child(_lisere)
+	_force_lisere = move_toward(_force_lisere, force, delta * 3.0)
+	_lisere.visible = _force_lisere > 0.01
+	if not _lisere.visible:
+		return
+	var at := sprite.sprite_frames.get_frame_texture(sprite.animation, sprite.frame) as AtlasTexture
+	if at == null:
+		return
+	_lisere.texture = at
+	_lisere.offset = sprite.offset
+	_lisere.transform = sprite.transform
+	_lisere.flip_h = sprite.flip_h
+	_lisere.material.set_shader_parameter("force", _force_lisere)
+	var t := at.atlas.get_size()
+	_lisere.material.set_shader_parameter("cadre", Vector4(at.region.position.x / t.x, at.region.position.y / t.y,
+		at.region.end.x / t.x, at.region.end.y / t.y))
+
+
 func _process(delta: float) -> void:
 	if sprite == null:
 		return
+	_maj_lisere(delta)
+	if carte and carte.heros == self and Engine.get_process_frames() % 6 == 0:
+		for o in carte.autour(position, 200.0):
+			if o.has_method("surveiller_personnage"):
+				o.surveiller_personnage()
 	_revoir_tenue -= delta
 	if _revoir_tenue <= 0.0:
 		_revoir_tenue = 1.0

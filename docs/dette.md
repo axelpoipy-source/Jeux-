@@ -283,3 +283,7 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 - Le héros en cape de fourrure n'a pas de marche de profil (ligne vide dans la feuille PixelLab) : elle reprend les images de la course (`data/population.json`, à refaire après `integrer_tenues.py`).
 - À la toute première partie, l'écran de création n'a pas de croix rouge : il n'y a encore rien derrière. Ouvert depuis une partie ou une défaite, il en a une.
 - Cinématique d'ouverture (22/12) : elle dure plus d'une minute même si le monde est prêt avant (une flèche permet de la passer), et elle est rejouée à chaque nouvelle partie. Décors peints par code (PixelLab épuisé) ; les âges industriel, moderne et futur n'ont pas encore de palette officielle : `data/palettes/cinematique.json` ne vaut que pour ces images. Voix de synthèse, à remplacer par un comédien si le budget le permet un jour. Si l'appareil saccade pendant que le monde se construit, l'image ralentit mais la voix non : la phrase suivante attend.
+
+## Retours du critique (22/12)
+- Frontière du froid : seul le sol passe par taches d'herbe sèche (`generation.json`, nappes « frange_* ») ; les plantes et les arbres changent encore d'un biome à l'autre sans espèces de transition (taïga à prévoir).
+- Icônes du haut au doigt (`ui/barre/grand/`) : les petites icônes doublées en arrondissant leurs diagonales, pas encore redessinées pour cette taille.

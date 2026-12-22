@@ -248,7 +248,32 @@ func remplie(c: Dictionary) -> bool:
 		return v > float(c.get("dessus", 0.0))
 	if c.has("lu"):
 		return _depuis_annonce >= float(c["lu"])
+	if c.has("toutes"):
+		return c["toutes"].all(func(x): return remplie(x))
+	if c.has("nuit"):
+		return Etat.est_nuit() == bool(c["nuit"])
+	if c.has("feu_proche"):
+		return _feu_a_moins_de(float(c["feu_proche"]))
+	if c.has("sans_feu"):
+		return not _feu_a_moins_de(float(c["sans_feu"]))
 	return false
+
+
+## Un feu posé par la tribu brûle-t-il à moins de r unités du personnage ?
+func _feu_a_moins_de(r: float) -> bool:
+	if partie == null or partie.humain == null or partie.monde == null or not ("places" in partie.monde):
+		return false
+	for o in partie.monde.places:
+		if is_instance_valid(o) and o.def.has("flammes") and o.position.distance_to(partie.humain.position) <= r:
+			return true
+	return false
+
+
+## Le joueur touche le sol pour marcher (ce que le jeu ne fait plus) : tant qu'il n'a pas fait ses
+## premiers pas, le guide répète comment on marche.
+func rappeler_la_marche() -> void:
+	if actif() and _rappel.is_empty() and courant().get("condition", {}).has("deplacement"):
+		_parle = float(_conf().get("parole_s", 12))
 
 
 ## Une condition qui, une fois remplie, le reste (savoir, évènement, tribu) : une étape plus loin
@@ -601,11 +626,23 @@ func _afficher(pause: bool) -> void:
 		_parole.visible = parle
 		_carte.reset_size()
 	var ecran := _ecran()
-	_carte.position = Vector2(round((ecran.x - _carte.size.x) / 2.0), 3.0)
+	_carte.position = _place_carte(ecran)
 	_arreter.position = _carte.position + Vector2(_carte.size.x - _arreter.size.x + 3.0, -2.0)
 	# la main du guide respire doucement pendant qu'il parle
 	_main.modulate.a = 0.75 + 0.25 * sin(_t * 4.0) if parle else 1.0
 	_placer_fleche(pause)
+
+
+## En haut au centre ; sur un écran étroit, glissée entre les besoins et les icônes du haut, ou
+## dessous s'il n'y a pas la place : elle ne recouvre jamais un bouton.
+func _place_carte(ecran: Vector2) -> Vector2:
+	var x: float = round((ecran.x - _carte.size.x) / 2.0)
+	if hud == null or not hud.has_method("place_en_haut"):
+		return Vector2(x, 3.0)
+	var libre: Rect2 = hud.place_en_haut()
+	if libre.size.x >= _carte.size.x:
+		return Vector2(round(clampf(x, libre.position.x, libre.end.x - _carte.size.x)), 3.0)
+	return Vector2(x, libre.end.y)
 
 
 func _placer_fleche(pause: bool) -> void:
