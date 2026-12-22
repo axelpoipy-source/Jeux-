@@ -33,7 +33,7 @@ func _initialize() -> void:
 		verifier(faux.is_empty(), "%s : les durées sont celles des fichiers %s" % [sil, faux])
 		var tout := " ".join(c.lignes.map(func(l): return l["texte"]))
 		verifier(tout.contains("une femme sortit" if sil == "femme" else "un homme sortit"), "%s : le conteur s'accorde" % sil)
-		verifier(c.duree > 45.0 and c.duree < 115.0, "%s : %.0f s" % [sil, c.duree])
+		verifier(c.duree > 45.0 and c.duree < 120.0, "%s : %.0f s" % [sil, c.duree])
 		var ordre := true
 		for s in c.scenes:
 			ordre = ordre and s["fin"] - s["debut"] > 1.2
@@ -63,6 +63,16 @@ func _initialize() -> void:
 		verifier(c._credit.text.contains("elevenlabs.io" if sil == "homme" else "Supertonic") and c._credit.text.contains("synthèse"), "%s : la mention demandée par la licence de la voix" % sil)
 		var sans_musique: Array = c.musiques.filter(func(m): return not ResourceLoader.exists("res://assets/audio/cinematique/%s.ogg" % m["fichier"]))
 		verifier(sans_musique.is_empty(), "%s : les musiques existent %s" % [sil, sans_musique])
+		# « Passer » : la dernière scène, celle du titre, puis la partie quand le monde est prêt
+		c.temps = 20.0
+		c._montrer()
+		verifier(c._passer.visible, "%s : on peut passer dès le début" % sil)
+		c.passer()
+		verifier(c._scene_a(c.temps)["decl"].has("titre") and c.part < 1.0, "%s : passer mène à la scène du titre" % sil)
+		c._process(0.05)
+		verifier(not c._passer.visible, "%s : au titre, rien à passer tant que le monde se construit" % sil)
+		c.passer()
+		verifier(c.part < 1.0, "%s : passer au titre attend le monde" % sil)
 		# le monde traîne : la dernière image attend ; prêt : la partie peut commencer
 		c.temps = c.duree
 		c._process(0.05)

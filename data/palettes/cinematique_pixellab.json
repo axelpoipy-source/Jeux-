@@ -244,12 +244,10 @@
   "cpl_239": "fef2b6"
  },
  "assets": [
-  "cinematique/artilleur.png",
   "cinematique/attelage.png",
   "cinematique/camp_a.png",
   "cinematique/camp_b.png",
   "cinematique/camp_c.png",
-  "cinematique/canon.png",
   "cinematique/cite_e.png",
   "cinematique/cite_e_dos.png",
   "cinematique/cite_e_face.png",
@@ -263,8 +261,9 @@
   "cinematique/cite_h_dos.png",
   "cinematique/cite_h_face.png",
   "cinematique/fusee.png",
-  "cinematique/piquier.png",
-  "cinematique/pl_bataille.png",
+  "cinematique/pl_apres.png",
+  "cinematique/pl_armee.png",
+  "cinematique/pl_batterie.png",
   "cinematique/pl_bouche.png",
   "cinematique/pl_camp_nuit.png",
   "cinematique/pl_camp_soir.png",
@@ -286,8 +285,6 @@
   "cinematique/serf_b.png",
   "cinematique/serve_a.png",
   "cinematique/serve_b.png",
-  "cinematique/train.png",
-  "cinematique/troupe_bleue.png",
-  "cinematique/troupe_rouge.png"
+  "cinematique/train.png"
  ]
 }

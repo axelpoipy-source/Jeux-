@@ -32,3 +32,7 @@
 {"date": "2026-12-22 16:30", "quoi": "figurants de la cinématique : recuperer (solde partagé)", "cout": 0.0, "solde": 780.0}
 {"date": "2026-12-22 16:32", "quoi": "figurants de la cinématique : animer (solde partagé)", "cout": 31.0, "solde": 749.0}
 {"date": "2026-12-22 16:33", "quoi": "figurants de la cinématique : recuperer (solde partagé)", "cout": 28.0, "solde": 721.0}
+{"date": "2026-12-22 16:58", "quoi": "cinématique, ensemble : armee batterie apres (solde partagé avec un autre fil)", "cout": 50.0, "solde": 467.0}
+{"date": "2026-12-22 16:59", "quoi": "cinématique, ensemble : armee (solde partagé avec un autre fil)", "cout": 85.0, "solde": 367.0}
+{"date": "2026-12-22 17:02", "quoi": "cinématique, moitie : armee batterie apres (solde partagé avec un autre fil)", "cout": 150.0, "solde": 217.0}
+{"date": "2026-12-22 17:03", "quoi": "cinématique, moitie : batterie apres (solde partagé avec un autre fil)", "cout": 57.0, "solde": 160.0}

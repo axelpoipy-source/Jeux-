@@ -68,13 +68,13 @@ func _initialize() -> void:
 	c._nom.text_changed.emit("Lune")
 	c.commencer()
 	var r = c._recit
-	verifier(r != null and r.temps == 0.0 and not r._passer.visible, "la cinématique commence, sans pouvoir la passer avant que le monde soit prêt")
+	verifier(r != null and r.temps == 0.0 and r._passer.visible, "la cinématique commence, on peut la passer")
 	r.passer()
-	verifier(r.part < 1.0, "tant que le monde se construit, la cinématique continue")
+	verifier(r.part < 1.0 and r.temps > 60.0 and not r._passer.visible, "passer mène au titre, qui attend que le monde soit construit")
 	var t0 := Time.get_ticks_msec()
 	while not r._passer.visible and Time.get_ticks_msec() - t0 < 60000:
 		await process_frame
-	verifier(r._passer.visible, "le monde prêt, une flèche permet de passer la cinématique")
+	verifier(r._passer.visible, "le monde prêt, le bouton lance la partie")
 	r._passer.pressed.emit()
 	t0 = Time.get_ticks_msec()
 	while p.creation != null and Time.get_ticks_msec() - t0 < 60000:

@@ -1,7 +1,7 @@
-"""Figurants de la cinématique (paysans, soldats, habitants de la cité) dessinés par PixelLab, même méthode que
+"""Figurants de la cinématique (paysans, habitants de la cité) dessinés par PixelLab, même méthode que
 la tribu (tribu_pl.py). Usage : python3 figurants_pl.py creer | animer | recuperer | feuilles
 Suivi : bruts/figurants.json ; exports : bruts/figurants/<nom>/ ; sortie : assets/cinematique/<nom>[_face|_dos].png
-(cadres de 80x88 px, piquier 80x152 ; rangées : repos, marche, course, action, cueillir)."""
+(cadres de 80x88 px ; rangées : repos, marche, course, action, cueillir)."""
 import glob, io, json, os, sys, zipfile
 
 from PIL import Image
@@ -19,8 +19,6 @@ PERSOS = {
     "serf_b": ("medieval peasant man, olive green tunic with rolled sleeves, brown hose, white linen coif, holding a small iron sickle", 64, {"cueillir": [E]}),
     "serve_a": ("medieval peasant woman, long madder red dress, linen apron, white headscarf, holding a small iron sickle", 64, {"marche": [E], "cueillir": [E]}),
     "serve_b": ("medieval peasant woman, long ochre yellow dress, linen apron, wide straw hat, holding a small iron sickle", 64, {"cueillir": [E]}),
-    "piquier": ("late medieval infantry soldier, steel morion helmet, steel breastplate over a dark red gambeson, leather boots, right fist held in front of the chest, empty hands", 64, {"marche": [E]}),
-    "artilleur": ("late medieval cannon gunner, steel kettle hat, padded brown and red jacket, leather gloves, leather boots", 64, {"idle": [E], "cueillir": [E]}),
     "cite_h": ("ancient antiquity city man, long white linen tunic with dark red trim, sandals, short beard", 64, {"idle": [E, S, N], "marche": [E], "action": [E]}),
     "cite_h2": ("ancient antiquity merchant man, blue tunic with golden trim, draped cloak, sandals", 64, {"idle": [E], "marche": [E], "action": [E]}),
     "cite_f": ("ancient antiquity city woman, long white pleated dress, blue shawl, golden belt, hair in a bun, sandals", 64, {"idle": [E, S], "marche": [E]}),
@@ -30,8 +28,7 @@ PERSOS = {
 GESTES = {"idle": {"template_action": "idle breathing", "mode": "pixminimax"}, "marche": {"template_action": "walking"},
           "action": {"action_description": "talks and gestures with one raised hand, pointing ahead, then lowers it", "frame_count": 8},
           "cueillir": {"action_description": FAUCHE, "frame_count": 8}}
-PROPRE = {("artilleur", "cueillir"): "leans forward, pushes a ramrod into a cannon with both hands, then steps back",
-          ("cite_e", "cueillir"): "bends down and plays with small knucklebones on the ground"}
+PROPRE = {("cite_e", "cueillir"): "bends down and plays with small knucklebones on the ground"}
 RANGEES = ["idle", "marche", "course", "action", "cueillir"]
 
 

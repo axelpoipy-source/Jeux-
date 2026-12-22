@@ -16,7 +16,7 @@ import palette_pl as pp
 BRUTS = os.path.join(pp.ICI, "bruts", "cinematique")
 SORTIE = os.path.join(pp.RACINE, "assets", "cinematique")
 FICHIER = os.path.join(pp.RACINE, "data", "palettes", "cinematique_pixellab.json")
-DECORS = ("grotte bouche monde vision mains toundra cite champs bataille usines ville envol colonie clairiere_aube "
+DECORS = ("grotte bouche monde vision mains toundra cite champs armee batterie apres usines ville envol colonie clairiere_aube "
           "camp_soir camp_nuit village cite_jour").split()
 NB = 240
 FAITS = []
@@ -29,7 +29,7 @@ def vif(c):
 
 
 def bruts():
-    fs = [os.path.join(BRUTS, n + ".png") for n in DECORS + ["canon", "train", "attelage", "troupe_rouge", "troupe_bleue", "fusee"]]
+    fs = [os.path.join(BRUTS, n + ".png") for n in DECORS + ["train", "attelage", "fusee"]]
     return fs + glob.glob(os.path.join(fp.BRUT, "*", "Idle", "rotations", "*.png"))
 
 
@@ -98,8 +98,7 @@ def figurants():
         for suffixe, d in (("", fp.E), ("_face", fp.S), ("_dos", fp.N)):
             if not any(d in v for v in gestes.values()):
                 continue
-            pique = n == "piquier"
-            H = 152 if pique else 88
+            H = 88
             rep = Image.open(os.path.join(fp.BRUT, n, "Idle", "rotations", {"east": "east", "south": "south", "north": "north"}[d] + ".png")).convert("RGBA")
             f = Image.new("RGBA", (720, H * 5))
             for r, g in enumerate(fp.RANGEES):
@@ -112,29 +111,8 @@ def figurants():
                     c = Image.new("RGBA", (80, H))
                     c.alpha_composite(im.crop((im.width // 2 - 40, max(0, bas - H + 4), im.width // 2 + 40, bas)),
                                       (0, max(0, H - 4 - bas)))
-                    if pique:
-                        c = avec_pique(c)
                     f.alpha_composite(c, (i * 80, r * H))
             ecrire(f, n + suffixe)
-
-
-def avec_pique(c):
-    """La pique tenue droite dans le poing avancé (le point le plus en avant, à hauteur de poitrine)."""
-    a = np.asarray(c)
-    h = np.nonzero(a[..., 3].any(1))[0]
-    y0 = h[0] + (h[-1] - h[0]) * 45 // 100
-    x = int(np.nonzero(a[h[0] + (h[-1] - h[0]) // 3:y0, :, 3].any(0))[0][-1]) - 2
-    fond = Image.new("RGBA", c.size)
-    d = ImageDraw.Draw(fond)
-    d.rectangle((x - 1, 14, x + 1, h[-1] - 4), fill="#2c1c14")
-    d.line((x, 14, x, h[-1] - 4), fill="#8a6040")
-    d.polygon([(x, 0), (x - 3, 10), (x, 15), (x + 3, 10)], fill="#5a6274")
-    d.line((x, 2, x, 13), fill="#c8d0dc")
-    poing = c.crop((x - 4, y0 - 12, x + 6, y0 + 2))
-    r = c.copy()
-    r.alpha_composite(fond)
-    r.alpha_composite(poing, (x - 4, y0 - 12))
-    return r
 
 
 def attelage():
@@ -193,11 +171,7 @@ def generer():
     figurants()
     attelage()
     train()
-    for n in ("canon", "fusee"):
-        ecrire(serre(n), n)
-    t = serre("troupe_rouge")
-    ecrire(t.crop((0, 0, 432, t.height)), "troupe_rouge")
-    ecrire(serre("troupe_bleue").transpose(Image.FLIP_LEFT_RIGHT), "troupe_bleue")
+    ecrire(serre("fusee"), "fusee")
     d = json.load(open(FICHIER))
     d["assets"] = sorted(FAITS)
     json.dump(d, open(FICHIER, "w"), indent=1, ensure_ascii=False)

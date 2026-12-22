@@ -67,10 +67,16 @@ métallique même en demandant du silex.
 | 1 bis | Essai sol d'herbe pro sans palette (écarté) ; 192 petits détails du sol (153 gardés) ; famille de couleurs PixelLab | 45 | retour d'Axel « plus de détail » |
 | Antiquité | Caravanes de marchands (3), comptoir, charrettes (2), canal, bas fourneau, four de fondeur, scories (2), 12 objets d'atelier, lingots (`antiquite_pl.py` : objets pro à plusieurs candidats décrits un à un, `item_descriptions` ; 160 px = 85, 128 px = 40, 80 px x 16 = 45) | 170 | intégré, fil « Faire avancer l'âge du bronze » |
 | 4 | Bêtes de face et de dos (marche, fuite ; repos = image de rotation) pour 14 des 17 bêtes, `faune_vues.py` puis `integrer_faune.py` ; environ 3 générations par animation et par bête. Camp : 22 éléments (huttes d'herbes et d'os, séchoir, palissade, puits, menhir… ; `camp_pro.py`, objets pro 84 et 168 px) ; 145 icônes de ressources 20 px (`icones_pro.py`, lots de 64, anciennes gardées dans `bruts/icones_avant/`) | 165 | intégré, PR 81 |
-| Cinématique (22/12) | 18 décors 1104x456 au pixel fin (`cinematique_pl.py` : vue d'ensemble `generate-image-v2` 688x284 d'après l'ancien dessin, puis deux moitiés 576x456 cousues ; 75 par décor, 50 pour une variante de nuit) ; 11 figurants animés (`figurants_pl.py`) ; canon, train, charrette, troupes, fusée (`create-image-pixen`, 1 chacun) | ≈ 1 500 | film envoyé à Axel, pose par `integrer_cinematique.py` |
+| Cinématique (22/12) | 20 décors 1104x456 au pixel fin (`cinematique_pl.py` : vue d'ensemble `generate-image-v2` 688x284 d'après l'ancien dessin, puis deux moitiés 576x456 cousues ; 75 par décor, 50 pour une variante de nuit) ; 9 figurants animés (`figurants_pl.py`) ; train, charrette, fusée (`create-image-pixen`, 1 chacun) | ≈ 1 800 | film envoyé à Axel, pose par `integrer_cinematique.py` |
 
 Décors de cinématique, à savoir : `generate-image-v2` garde très bien la composition d'une image donnée en
 référence. Un objet étranger ou un raccord de ciel s'efface avec `inpaint-v3` (512 px, 25 générations) : c'est
 fait pour `monde`, `clairiere_aube` et `bouche`, ne pas relancer « coudre » sur ces trois-là. Passer l'autre moitié
-en deuxième référence accorde les ciels, mais recopie parfois ses objets (falaise en double). Le niveau 2
+en deuxième référence accorde les ciels, mais recopie parfois ses objets (falaise en double) : jamais pour une foule (« PEUPLES »). Le niveau 2
 (depuis le 22/12) laisse passer plusieurs demandes à la fois.
+
+Bataille de 1806 (retour d'Axel : « une image posée sur le fond ») : la foule et les canons sont peints DANS le décor
+(`armee`, `batterie`, `apres`), et ce sont des morceaux de cette peinture que le jeu fait bouger, sans dessin de plus :
+« decoupe » (canon qui recule, homme qui marche), « foule » (rangs repris homme par homme, jetés de côté par les
+« chocs »), « drapeau », « boulets ». Points et zones sont en pixels du décor. Explosions, souffle des canons et fumée
+de la fusée : `outils/assets_cinematique.py` (`explosions`, `panache`), joués par « une_fois ».

@@ -401,7 +401,119 @@ def _signe(t, i, x, y):
 # ------------------------------------------------------------------ le futur
 
 
-TOUT = [costumes, logo, oiseaux, bouffees]
+# ------------------------------------------------------------------ la bataille : terre soulevée, souffle des canons
+
+
+def _nuee(l, h, boules, graine, teintes, usure, jour=(0.45, -0.75), trouble=0.5):
+    """Une nuée peinte : des boules (x, y, rayon) fondues en un seul volume, bords déchirés par le bruit, éclairées
+    de côté, en aplats. « usure » de 0 à 1 : elle se troue et s'efface."""
+    y, x = np.mgrid[0:h, 0:l] + 0.5
+    b1, b2 = bruit(graine, 22, 4, x=x, y=y) - 0.5, bruit(graine + 7, 22, 4, x=x, y=y) - 0.5
+    fin = bruit(graine + 13, 9, 3, x=x, y=y)
+    u, v = x + b1 * 60 * trouble, y + b2 * 60 * trouble
+    z = np.zeros((h, l))
+    for bx, by, r in boules:
+        d = 1 - ((u - bx) ** 2 + (v - by) ** 2) / max(1.0, r * r)
+        z = np.maximum(z, np.sqrt(np.clip(d, 0, 1)) * r)
+    rmax = max(1.0, max(b[2] for b in boules))
+    plein = z / rmax > 0.10 + 0.25 * (fin - 0.4) + usure * (0.35 + 1.1 * fin)
+    moyen = bruit(graine + 21, 17, 2, x=x, y=y)
+    relief = z * 0.8 + (moyen + 0.05 * fin) * rmax * 0.9
+    gy, gx = np.gradient(relief)
+    n = np.sqrt(gx * gx + gy * gy + 1.6)
+    clair = 0.42 + (-gx * jour[0] - gy * jour[1]) / n * 0.42 + 0.3 * (0.5 - y / h)
+    trame = np.tile(BAYER, (h // 4 + 1, l // 4 + 1))[:h, :l]
+    k = np.clip((clair + (trame - 0.5) * 0.06) * len(teintes), 0, len(teintes) - 1).astype(int)
+    im = np.zeros((h, l, 4), np.uint8)
+    im[plein] = np.array([rvb(t) for t in teintes], np.uint8)[k][plein]
+    return im
+
+
+def _gerbe(nom, g, N, fin):
+    """Un boulet frappe le sol : la terre jaillit, retombe, la poussière reste. « g » : grandeur, « fin » : part jouée."""
+    l, h = 192 * g, 200 * g
+    rng = np.random.default_rng(1806)
+    jets = [(a, rng.uniform(0.7, 1.0) * (1 - abs(a) * 0.45), rng.uniform(5, 11) * g) for a in np.linspace(-0.95, 0.95, 15 * g)]
+    mottes = [(rng.uniform(-1.0, 1.0), rng.uniform(0.15, 1.2), int(rng.integers(1, 4 + g))) for _ in range(170 * g)]
+    f = np.zeros((h, l * N, 4), np.uint8)
+    terre = ["suie_1", "gris_1", "terre_1", "terre_1", "terre_2", "terre_3"]
+    poudre = ["suie_2", "suie_3", "suie_3", "roche_ombre", "roche_ombre", "gris_3"]
+    yy, xx = np.mgrid[0:h, 0:l]
+    for i in range(N):
+        t = i / (N - 1) * fin
+        # la poussière, qui s'étale et reste
+        q = [(l / 2 + k * (10 + 34 * t ** 0.6) * g, h - (14 + 26 * t + 10 * rng.random()) * g, (13 + 24 * t ** 0.6 - abs(k) * 3) * g) for k in range(-2, 3)]
+        im = _nuee(l, h, q, 40, poudre, max(0.0, t - 0.45) * 1.25)
+        # les jets de terre : ils montent vite, puis s'effondrent
+        haut = np.sin(min(1.0, t * 1.75 + 0.22) * np.pi * 0.5) if t < 0.45 else 1.0 - ((t - 0.45) / 0.5) ** 1.6
+        if haut > 0.05:
+            q = [(l / 2 + a * (12 + 74 * (m * e) ** 1.2) * g, h - 8 - e * haut * (h - 34 * g) * m, max(1.5, r * (1.5 - 1.2 * m) * (0.9 + 0.4 * t)))
+                 for a, e, r in jets for m in np.linspace(0, 1, 16 * g)]
+            j = _nuee(l, h, q, 90, terre, max(0.0, t - 0.3) * 0.75, trouble=0.28)
+            im = np.where(j[..., 3:] > 0, j, im)
+        for a, e, c in mottes:
+            s = t * 1.5 + 0.10
+            x = l / 2 + a * (0.35 + 0.65 * e) * 92 * g * s ** 0.5
+            y = h - 8 - (h - 20) * e * (3.4 * s - 3.0 * s * s) * (1 - 0.5 * abs(a))
+            if 0 < x < l - c and 0 < y < h - 12:
+                x, y = int(x), int(y)
+                im[y:y + c, x:x + c] = rvb("suie_1" if c < 4 else "terre_1")
+                if c > 2:
+                    im[y, x:x + c - 1] = rvb("terre_2")
+        if i < 2:       # l'éclair du choc
+            d = np.hypot((xx - l / 2) / 1.3, yy - h + 16 * g) + (bruit(5, 8 * g, 3, x=xx, y=yy) - 0.5) * 26 * g
+            for r, c in ((30, "feu_1"), (22, "feu_2"), (12, "blanc_chaud")):
+                im[d < r * g * (1 - 0.35 * i)] = rvb(c)
+        im[h - 4:] = 0
+        f[:, i * l:i * l + l] = im
+    Image.fromarray(f).save(os.path.join(SORTIE, nom + ".png"))
+
+
+def explosions():
+    """gerbe.png (au loin) et gerbe_pres.png (au premier plan) ; souffle.png : la langue de feu puis le banc de fumée
+    d'un canon (bouche à gauche). Jouées une fois par « une_fois »."""
+    _gerbe("gerbe", 1, 14, 1.0)
+    _gerbe("gerbe_pres", 2, 10, 0.62)
+    N = 14
+    l, h = 288, 160
+    f = np.zeros((h, l * N, 4), np.uint8)
+    fumee = ["roche_ombre", "gris_3", "gris_4", "gris_4", "gris_5", "gris_5", "ciel_4"]
+    rng = np.random.default_rng(14)
+    dep = [(rng.uniform(0.1, 1.0), rng.uniform(-1, 1), rng.uniform(0.7, 1.25)) for _ in range(26)]
+    yy, xx = np.mgrid[0:h, 0:l].astype(float)
+    for i in range(N):
+        t = i / (N - 1)
+        av = 1 - (1 - min(1.0, t + 0.16)) ** 3
+        q = [(16 + av * 205 * a, h * 0.60 - 34 * t * a + b * (7 + 34 * av * a), c * (6 + 27 * av * (0.35 + 0.65 * a))) for a, b, c in dep]
+        im = _nuee(l, h, q, 300, fumee, max(0.0, t - 0.35) * 1.15)
+        if i < 3:       # la langue de feu
+            long = (150, 185, 105)[i]
+            u = (xx - 2) / long
+            large = (0.10 + 0.9 * np.clip(u, 0, 1) ** 0.6 * np.clip(1 - u, 0, 1) ** 0.7) * (30, 34, 18)[i]
+            d = np.abs(yy - h * 0.60 + u * 6 + (bruit(80 + i, 14, 3, x=xx, y=yy) - 0.5) * 34 * np.clip(u, 0, 1)) / np.maximum(large, 1)
+            for r, c in ((1.0, "feu_3"), (0.82, "feu_1"), (0.58, "feu_2"), (0.33, "blanc_chaud")):
+                im[(d < r) & (u >= 0) & (u < 0.55 + 0.45 * r)] = rvb(c)
+        f[:, i * l:i * l + l] = im
+    Image.fromarray(f).save(os.path.join(SORTIE, "souffle.png"))
+
+
+def panache():
+    """panache.png : la fumée d'une fusée qui roule au ras du sol, vers la droite (14 images, joué par « une_fois »,
+    plusieurs fois décalé et des deux côtés)."""
+    N, l, h = 14, 288, 128
+    f = np.zeros((h, l * N, 4), np.uint8)
+    rng = np.random.default_rng(69)
+    dep = [(rng.uniform(0.0, 1.0), rng.random(), rng.uniform(0.7, 1.25)) for _ in range(24)]
+    for i in range(N):
+        t = i / (N - 1)
+        av = 1 - (1 - min(1.0, t + 0.10)) ** 2.2
+        q = [(20 + av * 215 * a, h - 14 - b * (12 + 62 * av * a), c * (7 + 25 * av * (0.4 + 0.6 * a))) for a, b, c in dep]
+        im = _nuee(l, h, q, 500, ["suie_3", "gris_3", "gris_4", "gris_5", "ciel_4", "blanc_chaud"], max(0.0, t - 0.4) * 1.3, trouble=0.4)
+        f[:, i * l:i * l + l] = im
+    Image.fromarray(f).save(os.path.join(SORTIE, "panache.png"))
+
+
+TOUT = [costumes, logo, oiseaux, bouffees, explosions, panache]
 if __name__ == "__main__":
     os.makedirs(SORTIE, exist_ok=True)
     for f in TOUT:

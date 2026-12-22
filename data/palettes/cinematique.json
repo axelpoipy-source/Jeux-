@@ -13,7 +13,6 @@
   "assets": [
     "cinematique/attelage.png",
     "cinematique/bouffees.png",
-    "cinematique/canon.png",
     "cinematique/cite_e.png",
     "cinematique/cite_e_dos.png",
     "cinematique/cite_e_face.png",
@@ -27,10 +26,14 @@
     "cinematique/cite_h_dos.png",
     "cinematique/cite_h_face.png",
     "cinematique/fusee.png",
+    "cinematique/gerbe.png",
+    "cinematique/gerbe_pres.png",
     "cinematique/logo.png",
+    "cinematique/panache.png",
     "cinematique/serf_a.png",
     "cinematique/serve_a.png",
     "cinematique/serve_b.png",
+    "cinematique/souffle.png",
     "cinematique/tisse_e.png",
     "cinematique/tisse_e_dos.png",
     "cinematique/tisse_e_face.png",
@@ -41,8 +44,6 @@
     "cinematique/tisse_h2.png",
     "cinematique/tisse_h2_dos.png",
     "cinematique/tisse_h2_face.png",
-    "cinematique/train.png",
-    "cinematique/troupe_bleue.png",
-    "cinematique/troupe_rouge.png"
+    "cinematique/train.png"
   ]
 }

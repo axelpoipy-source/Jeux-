@@ -36,7 +36,9 @@ DECORS = {
     "toundra": "Ice age steppe under a pale cold sky: snowy plains with dry grass tufts and frozen streams, great glacier and blue snowy mountains in the distance, wind-blown snow.",
     "cite": "Ancient Mesopotamian city at golden hour: great stepped ziggurat, mud-brick houses, city walls with crenels and a blue-glazed gate, palm trees, a wide river with reed boats, warm dusty light.",
     "champs": "Medieval countryside at harvest: golden wheat field in the whole foreground, small village with stone church and thatched cottages on the left, hedges and patchwork fields, blue hills, big luminous clouds and low sun.",
-    "bataille": "Medieval siege at dusk: ruined grey stone castle, breached walls, blue pointed roofs, blood-red sky with heavy dark clouds, trampled muddy battlefield with craters.",
+    "armee": "The Grande Armee of 1806 marching into Prussia, seen from behind: immense endless dense columns of infantry in dark blue greatcoats, white crossed belts, black shakos and knapsacks, a forest of thin bayonets and a few tattered French tricolour flags, filling a vast muddy plain all the way to the horizon; empty straight dirt road in the middle; far away a small dark village with a church spire; colossal black storm clouds with one pale break of light on the horizon. Crushing scale, dread.",
+    "batterie": "Battle of Jena 1806, on a ridge: a long battery of big French field cannons on tall spoked wheels, dark blue uniformed gunners beside them, all barrels pointing right across the valley, seen in three-quarter view from the left foreground into the distance; on the right the dense endless lines of the Prussian infantry in dark blue coats with black and white flags, standing in the valley down to the horizon; churned earth, craters, smouldering village far away with thin grey smoke, colossal dark storm clouds. The guns are silent: no muzzle flash, no explosion, no flames.",
+    "apres": "The battlefield of 1806 after the battle, dusk, silent and devastated, nobody: broken cannon with a big spoked wheel in the left foreground, torn tricolour flag planted in churned mud, large craters with still water reflecting the pale sky, abandoned drum and black hats, smashed ammunition cart, bare burnt trees, thin grey smoke columns on the horizon, a few crows on the ground, heavy black clouds with pale light.",
     "usines": "Industrial revolution at dusk: brick factories with tall chimneys, glowing windows, iron bridge, gasometer, coal heaps, sooty red-brown sky, railway track running straight across the foreground.",
     "ville": "Futuristic megacity at night: dense glittering skyscrapers with thousands of lit windows, cyan and magenta neon signs, elevated bridges, deep blue haze, wide straight avenue across the bottom.",
     "envol": "Rocket launch site at night: empty concrete launch pad in the centre, no rocket on it, with a tall steel gantry tower on one side, floodlights, fuel tanks, low control buildings, sea and starry deep blue sky.",
@@ -89,9 +91,20 @@ def demander(nom, texte, taille, ref, usage, voisine=None):
         print("ÉCHEC", nom, str(e)[:300], flush=True)
 
 
+# décors où la foule est peinte dans l'image, et non posée dessus
+PEUPLES = ("armee", "batterie", "apres")
+
+
+def pour(nom, texte):
+    if nom not in PEUPLES:
+        return texte
+    return texte.replace("no people, no animals, no text, no fire. ", "epic and ominous, no gore, no blood, no text. ").replace(
+        "No people, no fire, no text. ", "Every soldier small and precise. No gore, no blood, no text. ")
+
+
 def ensemble(nom):
     r = Image.open(os.path.join(ANCIENS, nom + ".png")).convert("RGB")
-    demander(nom + "_ens", STYLE + DECORS[nom], (688, 284), r.resize((688, 284), Image.LANCZOS),
+    demander(nom + "_ens", pour(nom, STYLE) + DECORS[nom], (688, 284), r.resize((688, 284), Image.LANCZOS),
              "Keep this composition and the place of things, redraw everything with far richer detail and better light")
 
 
@@ -105,8 +118,9 @@ def moitie(nom):
         return
     im = Image.open(brut(nom + "_ens")).resize((L, H), Image.LANCZOS)
     for i in (0, 1):
-        demander(f"{nom}_{i}", REDESSINER + DECORS[nom], (T, H), im.crop((i * PAS, 0, i * PAS + T, H)),
-                 "The exact picture to redraw, identical composition and framing", f"{nom}_{1 - i}")
+        demander(f"{nom}_{i}", pour(nom, REDESSINER) + DECORS[nom], (T, H), im.crop((i * PAS, 0, i * PAS + T, H)),
+                 "The exact picture to redraw, identical composition and framing",
+                 None if nom in PEUPLES else f"{nom}_{1 - i}")      # sinon la foule de l'autre moitié est recopiée
 
 
 def coudre(nom):
