@@ -186,7 +186,7 @@ func _process(_delta: float) -> bool:
 	if grotte_pos.x != INF:
 		k.suivre(grotte_pos, true)
 		var gr: Node = k.objet_id_proche("grotte", grotte_pos, 4.0)
-		verifier(gr != null and str(gr.def["sprite"]["feuille"]).contains("carte/grotte_") and int(gr.def["sprite"]["cadre"][0]) == 80,
+		verifier(gr != null and str(gr.def["sprite"]["feuille"]).contains("carte/grotte_") and gr.def["sprite"]["cadre"] == root.get_node("Donnees").carte["apparence_carte"]["grotte"]["cadre"],
 			"la grotte a son image vue de dessus")
 		if gr:
 			gr.agir(etat.membres[0]["id"])

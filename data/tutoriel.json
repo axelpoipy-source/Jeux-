@@ -176,7 +176,7 @@
         "id": "malachite",
         "icone": "ui/ressources/malachite.png",
         "objectif": "Trouve la pierre verte",
-        "explication": "Dans les flancs de montagne, certaines roches sont tachées de vert : frappe-les avec un percuteur ou un pic. C'est la malachite.",
+        "explication": "Suis la flèche jusqu'à la montagne, ta carte montre l'endroit. Frappe la roche tachée de vert avec un percuteur ou un pic.",
         "condition": {
           "evenement": "extrait_malachite"
         }
@@ -204,7 +204,7 @@
         "id": "etain",
         "icone": "ui/ressources/cassiterite.png",
         "objectif": "Trouve l'étain des torrents",
-        "explication": "Le cuivre seul reste mou. Des grains noirs et lourds dorment dans les graviers des torrents, en haute montagne : lave-les à la batée.",
+        "explication": "Le cuivre seul reste mou. Suis la flèche jusqu'au torrent de montagne et lave ses graviers à la batée : il y dort des grains noirs, l'étain.",
         "condition": {
           "evenement": "extrait_cassiterite"
         }
@@ -239,6 +239,8 @@
       }
     ],
     "rappels": [
+      {"id": "tribu_faim", "icone": "ui/besoin_nourriture.png", "objectif": "Nourris la tribu", "explication": "Les vivres ne tiendront pas jusqu'à demain. Cueille, pêche ou chasse, et rapporte tout au camp. À bout de forces, un des tiens mourrait à chaque aube.", "quand": {"vivres_sous": 1}, "urgent": {"toutes": [{"vivres_sous": 1}, {"etat_tribu_sous": 40}]}, "fin": {"vivres_des": 1.5}, "cible": {"aliment": true}, "duree_max_s": 60},
+      {"id": "tribu_soif", "icone": "ui/besoin_eau.png", "objectif": "Donne de l'eau au camp", "explication": "Le camp est trop loin de l'eau. Apprends à creuser un puits, puis bâtis-le près du feu.", "quand": {"eau_au_camp": false}, "urgent": {"toutes": [{"eau_au_camp": false}, {"etat_tribu_sous": 40}]}, "fin": {"eau_au_camp": true}, "duree_max_s": 60},
       {
         "id": "soif",
         "icone": "ui/besoin_eau.png",
@@ -337,6 +339,9 @@
             },
             {
               "sans_feu": 900
+            },
+            {
+              "jamais": "feu_allume"
             }
           ]
         },
@@ -344,7 +349,8 @@
           "nuit": false
         },
         "duree_max_s": 16
-      }
+      },
+      {"id": "nuit_feu_loin", "icone": "ui/icone_camp.png", "objectif": "Rejoins un feu", "explication": "La nuit tombe et aucun feu ne brûle près de toi. Rentre au camp, ou rallume un feu : il fait froid et les bêtes rôdent.", "quand": {"toutes": [{"nuit": true}, {"sans_feu": 900}, {"evenement": "feu_allume"}]}, "fin": {"nuit": false}, "duree_max_s": 16}
     ]
   }
 }

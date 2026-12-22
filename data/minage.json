@@ -69,11 +69,16 @@
     },
     "malachite": {
       "ressource": "malachite",
+      "nom_visible": "roche à pierre verte",
+      "tout_outil": true,
+      "teneur_min_presente": 0.12,
+      "note": "La malachite affleure en croûtes vertes : n'importe quel outil la détache (premier cuivre des hommes, ramassé en surface bien avant les mines). teneur_min_presente : en dessous, la roche paraît stérile, car elle ne donnerait rien (critique du 22/12).",
       "message_perdu": "Les taches vertes sont trop éparses : elles s'en vont avec les gravats.",
       "procedes": []
     },
     "cassiterite": {
       "ressource": "cassiterite",
+      "nom_visible": "graviers à grains noirs",
       "message_perdu": "Les grains noirs d'étain sont trop fins : ils s'en vont avec les gravats.",
       "procedes": []
     },

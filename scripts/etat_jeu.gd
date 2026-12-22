@@ -145,6 +145,12 @@ func membre(id: int) -> Dictionary:
 	return {}
 
 
+## « 1 an », « 25 ans ».
+func age_en_clair(m: Dictionary) -> String:
+	var a := int(age(m))
+	return "%d an%s" % [a, "s" if a > 1 else ""]
+
+
 func age(m: Dictionary) -> float:
 	return (temps_jeu - float(m["naissance"])) / float(_pop()["duree_annee_s"])
 
@@ -550,6 +556,11 @@ func reserve_nourriture() -> int:
 	return total
 
 
+## Jours que tiennent les vivres de la tribu.
+func jours_de_vivres() -> float:
+	return float(reserve_nourriture()) / maxf(1.0, float(besoin_nourriture_jour()))
+
+
 func _journee() -> void:
 	var t := _tribu()
 	var j := int(temps_jeu / float(t["duree_jour_s"]))
@@ -629,12 +640,16 @@ func _bilan_journalier() -> void:
 		etat_tribu = min(100.0, etat_tribu + float(t["gain_jour_comble"]))
 	else:
 		etat_tribu = max(0.0, etat_tribu - float(t["perte_manque_total"]) * (1.0 - sat))
-	etat_tribu = clampf(etat_tribu + float(camp_effets.get("bonus_etat_jour", 0)) + bonus_varie, 0.0, 100.0)
+	# à bout de forces et toujours rien : le confort du camp ni un repas varié ne rachètent la famine
+	# (critique du 22/12 : jauges vides depuis des jours, et personne ne mourait)
+	var famine := sat < 1.0 and etat_tribu <= 0.0
+	if not famine:
+		etat_tribu = clampf(etat_tribu + float(camp_effets.get("bonus_etat_jour", 0)) + bonus_varie, 0.0, 100.0)
 	if bonus_varie > 0.0:
 		signaler(str(Donnees.alimentation.get("variete", {}).get("evenement", "repas_varie")))
 	dernier_bilan = {"jour": jour, "besoin": besoin, "mange": mange, "eau": eau_ok, "etat": etat_tribu,
 		"sans_toit": sans_toit, "sortes": sortes.size(), "bonus_varie": bonus_varie}
-	if etat_tribu <= 0.0 and not membres.is_empty():
+	if famine and not membres.is_empty():
 		var faible: Dictionary = membres[0]
 		for m in membres:
 			if abs(age(m) - 30.0) > abs(age(faible) - 30.0):
@@ -687,8 +702,12 @@ func _naissances(delta: float) -> void:
 	for m in membres:
 		if est_adulte(m) and age(m) <= float(n["age_max_parent"]):
 			parents += 1
+	# un enfant naît quand la tribu va bien et, au camp, quand elle a de quoi le nourrir ; plus il y a de
+	# couples, plus il en naît
+	var nourrie := not gestion_tribu or jours_de_vivres() >= float(n.get("jours_vivres_min", 0))
 	if parents >= int(n["adultes_min"]) and moyenne_besoins() >= float(n["besoins_min"]):
-		_attente_naissance += delta
+		if nourrie:
+			_attente_naissance += delta * float(parents) / float(n["adultes_min"])
 		if _attente_naissance >= float(n["duree_s"]):
 			_attente_naissance = 0.0
 			var id := ajouter_membre(0.0)

@@ -19,7 +19,8 @@ var p: Node
 var g
 var G: GDScript
 var n := 0
-const CONDITIONS := ["deplacement", "possede", "evenement", "savoir", "membres", "besoin", "lu", "nuit", "toutes"]
+const CONDITIONS := ["deplacement", "possede", "evenement", "savoir", "membres", "besoin", "lu", "nuit", "toutes",
+	"vivres_sous", "vivres_des", "eau_au_camp", "etat_tribu_sous", "jamais"]
 
 
 func verifier(cond: bool, msg: String) -> void:
@@ -186,6 +187,8 @@ func _deroule() -> void:
 	E.ajouter_membre(20.0)
 	_etape("feu_tribu", "")
 	E.signaler("feu_tribu_allume")
+	_etape("tribu_faim", "")   # fixée à son feu sans vivres : le guide appelle d'abord à la nourrir
+	E.gestion_tribu = false    # le reste se vérifie seul, avec la soif et la faim à soi
 	_etape("repas", "")
 
 	# sauvegarde : l'avancement du guide la suit

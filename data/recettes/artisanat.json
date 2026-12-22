@@ -47,6 +47,7 @@
     },
     {
       "id": "durcir_epieu",
+      "decouverte": {"ressources": ["bois"], "message": "Un bois taillé en pointe et durci près du feu : un épieu. Il est noté dans le livre."},
       "nom": "Durcir un épieu au feu",
       "cout": {
         "bois": 2
@@ -66,6 +67,7 @@
     },
     {
       "id": "cuire_colle",
+      "decouverte": {"ressources": ["ecorce_bouleau"], "message": "L'écorce de bouleau chauffée près du feu suinte une colle noire. L'idée est notée dans le livre."},
       "nom": "Cuire la colle de bouleau",
       "cout": {
         "ecorce_bouleau": 2
@@ -86,6 +88,7 @@
     },
     {
       "id": "emmancher_lance",
+      "decouverte": {"ressources": ["bois", "eclat"], "message": "Un éclat collé au bout d'un manche : une lance. Elle est notée dans le livre."},
       "nom": "Emmancher une lance",
       "cout": {
         "bois": 1,
@@ -236,6 +239,7 @@
     },
     {
       "id": "fabriquer_arc",
+      "decouverte": {"ressources": ["bois", "cordelette"], "message": "Un bois souple, une cordelette tendue, un éclat au bout d'une flèche : voilà un arc. Il est noté dans le livre."},
       "nom": "Fabriquer un arc et des flèches",
       "cout": {
         "bois": 2,
@@ -257,6 +261,7 @@
     },
     {
       "id": "tailler_propulseur",
+      "decouverte": {"ressources": ["andouiller"], "message": "Un andouiller à crochet allongerait le bras : un propulseur. Il est noté dans le livre."},
       "nom": "Tailler un propulseur",
       "cout": {
         "andouiller": 1,

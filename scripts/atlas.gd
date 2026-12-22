@@ -203,9 +203,12 @@ func _noter_lieux(centre: Vector2i) -> void:
 
 
 ## Un repère posé par un autre système (village, route, marchand…) : icone = chemin sous assets/
-## ou id d'objet (son dessin en petit).
-func marquer(cle: String, icone: String, p: Vector2) -> void:
+## ou id d'objet (son dessin en petit). au_bord : hors de la vue, il reste au bord de la carte, du
+## côté où aller (un lieu à chercher, pas encore vu).
+func marquer(cle: String, icone: String, p: Vector2, au_bord := false) -> void:
 	marques[cle] = {"icone": icone, "x": p.x, "y": p.y}
+	if au_bord:
+		marques[cle]["au_bord"] = true
 
 
 func oublier(cle: String) -> void:

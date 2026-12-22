@@ -6,7 +6,12 @@ mêmes points de veine que outils/assets_flancs_carte.py, discrets), une colonne
 (une entaille de carrier qui se creuse dans le devant de la roche, ses bords dans l'ombre, des gravats de
 la même pierre qui s'amassent au pied). Couleurs : palette + famille PixelLab.
 
-Usage : python3 outils/pixellab/roches_pl.py
+La malachite (22/12) a son propre vert (data/palettes/malachite.json) et se pose en croûtes et en
+coulures bien visibles : c'est elle qui ouvre le passage au bronze. Sur les roches grises, les grains
+verdâtres du dessin brut sont ramenés au gris, pour qu'on ne les prenne pas pour elle.
+
+Usage : python3 outils/pixellab/roches_pl.py            (toutes les feuilles)
+        python3 outils/pixellab/roches_pl.py malachite  (seulement les lignes de malachite et les gris)
 """
 import glob, json, math, os, random, sys
 import numpy as np
@@ -68,6 +73,54 @@ def _veines(a, pts, g):
             a[y, x, :3] = _rgb(c)
 
 
+MALACHITE = os.path.join(pp.RACINE, "data", "palettes", "malachite.json")
+GRISES = ("flanc_gris", "flanc_granite", "bloc_granite")     # feuilles dont on neutralise les grains verts
+
+
+def _sans_vert(a):
+    """Grains verts ou bleu-vert d'une roche grise -> le gris de même clarté."""
+    c = a[..., :3].astype(int)
+    vert = (a[..., 3] > 0) & (np.maximum(c[..., 1], c[..., 2]) > c[..., 0] + 5)
+    l = (c @ np.array([0.3, 0.59, 0.11]))
+    out = a.copy()
+    out[vert, :3] = np.stack([l * 1.03, l, l * 0.95], -1)[vert].clip(0, 255).astype(np.uint8)
+    return np.array(pp.quantifier(Image.fromarray(out)))
+
+
+def _malachite(a, base, riche, rng):
+    """Croûtes de malachite sur les faces de la roche : taches rondes en grappes, ombrées par le modelé
+    de la pierre (les joints noirs restent), avec des coulures sous chacune."""
+    teintes = [_h(h) for h in json.load(open(MALACHITE))["couleurs"].values()]
+    op = base[..., 3] > 0
+    lum = base[..., :3].astype(float) @ np.array([0.3, 0.59, 0.11])
+    ys, xs = np.nonzero(op)
+    x0, x1, y0, y1 = xs.min(), xs.max(), ys.min(), ys.max()
+    w, h = x1 - x0, y1 - y0
+    seuils = np.percentile(lum[op & (lum > 32)], [30, 65, 93])
+    masque = np.zeros(op.shape, bool)
+    yy, xx = np.mgrid[0:op.shape[0], 0:op.shape[1]]
+    n = 6 if riche else 3
+    for k in range(n):
+        cx = x0 + w * (0.14 + 0.72 * (k + rng.uniform(0.2, 0.8)) / n)
+        cy = y0 + h * rng.uniform(0.3, 0.72)
+        for _ in range(rng.randint(4, 6) if riche else 3):       # grappe de rognons
+            r = rng.uniform(2.5, 5.0) if riche else rng.uniform(1.6, 3.0)
+            px, py = cx + rng.uniform(-6, 6), cy + rng.uniform(-4, 4)
+            masque |= (xx - px) ** 2 + ((yy - py) * 1.25) ** 2 <= r * r
+        for _ in range(3 if riche else 1):                       # coulures le long de la face
+            px, l = int(cx + rng.uniform(-6, 6)), rng.randint(5, 13)
+            masque |= (np.abs(xx - px) <= (yy < cy + l * 0.5)) & (yy >= cy) & (yy <= cy + l)
+    masque &= op & (lum > 32) & (yy < y1 - 3)
+    rang = np.digitize(lum, seuils)
+    for t in range(4):
+        a[masque & (rang == t), :3] = teintes[t]
+    return a, masque
+
+
+def _h(h):
+    return tuple(int(h[i:i + 2], 16) for i in (0, 2, 4))
+
+
 def _entaille(a, base, etape, etapes, rng):
     """Étape d'épuisement : une entaille mord le devant de la roche, plus grande à chaque étape. Son fond
     reprend le grain de la roche (décalé), assombri vers le haut (ombre de la lèvre), une lèvre claire de
@@ -116,6 +169,52 @@ def _entaille(a, base, etape, etapes, rng):
     return np.array(pp.quantifier(Image.fromarray(out)))
 
 
+def _cadres(b, veine, etapes, n, nom, li):
+    """Les étapes d'épuisement d'une roche portant cette veine."""
+    av = b.copy()
+    minerai, _, richesse = veine.partition("_")
+    if minerai != "malachite":
+        _veines(av, afc.points_veine(veine, random.Random(hash((nom, n, li)) & 0xFFFF)), n)
+        return [_entaille(av, b, et, etapes, random.Random(n * 31 + et)) for et in range(etapes)]
+    res = []
+    for et in range(etapes):
+        c = _entaille(av, b, et, etapes, random.Random(n * 31 + et))
+        # la croûte suit l'entaille : son fond garde des veines vertes tant qu'il reste du minerai
+        res.append(_malachite(c.copy(), c, richesse == "riche", random.Random("%s:%d:%s" % (nom, n, veine)))[0])
+    return res
+
+
+def malachite():
+    """Refait seulement les lignes de malachite, et neutralise le vert des roches grises, dans les
+    feuilles déjà faites (les autres veines ne bougent pas)."""
+    faits = []
+    for nom, (cle, veines, etapes, _) in FEUILLES.items():
+        a_du_vert = any(v.startswith("malachite") for v in veines)
+        if not a_du_vert and nom not in GRISES:
+            continue
+        for chemin in sorted(glob.glob(os.path.join(pp.RACINE, "assets", "sprites", "carte", nom + "_pl_*.png"))):
+            n = int(chemin.rsplit("_", 1)[1][:-4]) - 1
+            f = np.array(Image.open(chemin).convert("RGBA"))
+            h, w = f.shape[0] // len(veines), f.shape[1] // etapes
+            if nom in GRISES:
+                f = _sans_vert(f)
+            b = f[:h, :w].copy()
+            for li, veine in enumerate(veines):
+                if veine.startswith("malachite"):
+                    for et, c in enumerate(_cadres(b, veine, etapes, n, nom, li)):
+                        f[li * h:(li + 1) * h, et * w:(et + 1) * w] = c
+            Image.fromarray(f).save(chemin)
+            if a_du_vert:
+                faits.append(os.path.relpath(chemin, os.path.join(pp.RACINE, "assets")))
+    _declarer_malachite(faits)
+
+
+def _declarer_malachite(chemins):
+    d = json.load(open(MALACHITE))
+    d["assets"] = sorted(set(d["assets"]) | set(chemins))
+    json.dump(d, open(MALACHITE, "w"), indent=1, ensure_ascii=False)
+
+
 def generer():
     gen = os.path.join(pp.RACINE, "data", "carte", "generation.json")
     conf = json.load(open(gen))
@@ -127,6 +226,8 @@ def generer():
             print(nom, "pas d'image")
             continue
         ims = [pp.quantifier(Image.open(b)) for b in bruts]
+        if nom in GRISES:
+            ims = [Image.fromarray(_sans_vert(np.array(i))) for i in ims]
         ims = [i.crop(i.getbbox()) for i in ims]
         w = -(-max(i.width for i in ims) // 4) * 4
         h = -(-(max(i.height for i in ims) + 4) // 4) * 4
@@ -137,15 +238,14 @@ def generer():
             b = np.array(base)
             feuille = Image.new("RGBA", (w * etapes, h * len(veines)), (0, 0, 0, 0))
             for li, veine in enumerate(veines):
-                av = b.copy()
-                _veines(av, afc.points_veine(veine, random.Random(hash((nom, n, li)) & 0xFFFF)), n)
-                for et in range(etapes):
-                    cadre = _entaille(av, b, et, etapes, random.Random(n * 31 + et))
+                for et, cadre in enumerate(_cadres(b, veine, etapes, n, nom, li)):
                     feuille.paste(Image.fromarray(cadre.astype(np.uint8)), (et * w, li * h))
             chemin = "sprites/carte/%s_pl_%d.png" % (nom, n + 1)
             feuille.save(os.path.join(pp.RACINE, "assets", chemin))
             chemins.append(chemin)
         faits += chemins
+        if any(v.startswith("malachite") for v in veines):
+            _declarer_malachite(chemins)
         for e in entrees:
             a = app[e]
             a["feuille"], a["variantes"], a["cadre"] = chemins[0], chemins, [w // 2, h // 2]
@@ -169,4 +269,4 @@ def generer():
 
 
 if __name__ == "__main__":
-    generer()
+    malachite() if "malachite" in sys.argv[1:] else generer()

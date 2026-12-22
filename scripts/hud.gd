@@ -760,6 +760,7 @@ func _icone(chemin: String, pos: Vector2, alerte := false) -> void:
 ## vident », plus de barres d'arcade) : gourde, bol, cœur, lune (data/besoins.json « reservoir »).
 ## Puis le ressenti du climat, la saison et le temps, sur la même ligne.
 func _dessiner_besoins() -> void:
+	_zones_jauges.clear()
 	if partie == null or partie.humain == null:
 		return
 	if Etat.gestion_tribu:
@@ -772,7 +773,8 @@ func _dessiner_besoins() -> void:
 		var id: String = b["id"]
 		var v: float = besoins.get(id, 0.0) / float(b["max"])
 		var alerte: bool = besoins.get(id, 0.0) <= float(b.get("seuil_alerte", 0))
-		x += _reservoir(str(b.get("reservoir", "")), Vector2(x, 0), v, alerte, b.get("icone", ""))
+		x += _nommer_jauge(x, str(b.get("nom", "")), v,
+			_reservoir(str(b.get("reservoir", "")), Vector2(x, 0), v, alerte, b.get("icone", "")))
 	# ressenti du climat : un soleil ou un flocon à côté des réservoirs
 	if not m.is_empty():
 		var ressenti := ""
@@ -786,6 +788,26 @@ func _dessiner_besoins() -> void:
 			_icone(ressenti, Vector2(x + 2, 1), not ressenti.ends_with("rechauffe.png"))
 			x += 12
 	_dessiner_ciel(Vector2(x + 2, 1))
+
+
+## Ce que nomme le survol des jauges : [rectangle dans _besoins, texte], refait à chaque dessin. Les
+## jauges laissent passer les touchers vers la carte, d'où ces zones au lieu de contrôles.
+var _zones_jauges: Array = []
+
+
+func _nommer_jauge(x: float, nom: String, v: float, large: float) -> float:
+	_zones_jauges.append([Rect2(x, 0, large, 16), "%s %d %%" % [nom, roundi(clampf(v, 0.0, 1.0) * 100.0)]])
+	return large
+
+
+## Le nom de la jauge sous p (repère de l'interface), "" sinon.
+func nom_de_jauge(p: Vector2) -> String:
+	if not _besoins.is_visible_in_tree():
+		return ""
+	for z in _zones_jauges:
+		if (z[0] as Rect2).has_point(p - _besoins.position):
+			return z[1]
+	return ""
 
 
 const PAS_RESERVOIR := 13.0     # un réservoir (12 unités) et un peu d'air
@@ -851,10 +873,12 @@ func _dessiner_ciel(pos: Vector2) -> void:
 	var s: String = Etat.saison().get("icone", "")
 	if s != "":
 		_icone(s, pos)
+		_zones_jauges.append([Rect2(pos.x, 0, 11, 16), str(Etat.saison().get("nom", ""))])
 		pos.x += 11
 	var m := Etat.meteo()
 	if m.get("icone", "") != "" and float(m.get("force", 0.0)) >= 0.5:
 		_icone(m["icone"], pos)
+		_zones_jauges.append([Rect2(pos.x, 0, 11, 16), str(m.get("nom", ""))])
 
 
 ## Une fois la tribu installée au feu : le foyer (état de la tribu), le panier (réserves de
@@ -862,11 +886,17 @@ func _dessiner_ciel(pos: Vector2) -> void:
 func _dessiner_tribu() -> void:
 	var conf: Dictionary = Donnees.affichage_tribu
 	var e := Etat.etat_tribu / 100.0
-	var x := _reservoir(str(conf.get("etat", "")), Vector2.ZERO, e, e <= 0.2, "ui/tribu.png")
+	var noms: Dictionary = conf.get("noms", {})
+	var x := _nommer_jauge(0.0, str(noms.get("etat", "")), e,
+		_reservoir(str(conf.get("etat", "")), Vector2.ZERO, e, e <= 0.2, "ui/tribu.png"))
 	var besoin: float = maxf(1.0, float(Etat.besoin_nourriture_jour()))
 	var jours: float = float(Etat.reserve_nourriture()) / besoin
+	var debut := x
 	x += _reservoir(str(conf.get("vivres", "")), Vector2(x, 0), jours / float(conf.get("jours_pleins", 3)), jours < 1.0, "ui/vivres.png")
+	_zones_jauges.append([Rect2(debut, 0, x - debut, 16), str(noms.get("vivres", "%s")) % JaugePoids.nombre(floorf(jours * 10.0) / 10.0)])
+	debut = x
 	x += _reservoir(str(conf.get("eau", "")), Vector2(x, 0), 1.0 if Etat.eau_accessible else 0.1, not Etat.eau_accessible, "ui/besoin_eau.png")
+	_zones_jauges.append([Rect2(debut, 0, x - debut, 16), str(noms.get("eau_proche" if Etat.eau_accessible else "eau_loin", ""))])
 	_dessiner_ciel(Vector2(x + 2, 1))
 
 
@@ -998,6 +1028,8 @@ func _agir() -> void:
 	# trop peu de chasseurs : on y va quand même, le meneur appellera les siens sur place
 	if not v.get("ok", true) and not v.get("manque_chasseurs", false):
 		secouer(_bouton_agir)      # la raison part dans la bulle d'aide, qui s'anime
+		if v.get("trop_lourd", false):
+			_sur_sac_plein()       # le sac tremble et un sac barré s'élève au-dessus du personnage
 		Etat.dire(str(v.get("raison", "")))
 		return
 	rebondir(_bouton_agir)
@@ -1056,6 +1088,13 @@ func secouer(b: Control) -> void:
 func icone_au_dessus(n: Node2D, chemin: String) -> void:
 	if is_instance_valid(n):
 		_elever_icone(n, Vector2(0, -34), Donnees.texture(chemin))
+
+
+## La carte du monde a un nouveau lieu à chercher : son bouton rebondit, l'icône s'élève.
+func montrer_la_carte(chemin: String) -> void:
+	rebondir(_bouton_carte)
+	if partie and partie.humain:
+		icone_au_dessus(partie.humain, chemin)
 
 
 ## La même, à un endroit de la carte (point touché hors d'atteinte, objet qu'on vient de poser) : une
@@ -2519,6 +2558,8 @@ func _remplir_tribu(boite: Control) -> void:
 	jour.text = "Jour %d" % (Etat.jour + 1)
 	jour.add_theme_color_override("font_color", _encre("ciel_3"))
 	tete.add_child(jour)
+	if Etat.gestion_tribu:
+		_ligne_commune(boite)
 	var liste := VBoxContainer.new()
 	liste.add_theme_constant_override("separation", 2)
 	boite.add_child(liste)
@@ -2551,13 +2592,16 @@ func _remplir_tribu(boite: Control) -> void:
 		nom.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		r.add_child(nom)
 		var age := Label.new()
-		age.text = "%d ans" % int(Etat.age(m))
+		age.text = Etat.age_en_clair(m)
 		age.custom_minimum_size.x = 38
 		age.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		age.add_theme_color_override("font_color", _encre("ciel_3"))
 		age.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		r.add_child(age)
-		# ses besoins en petits réservoirs, comme en haut de l'écran
+		# ses besoins en petits réservoirs, comme en haut de l'écran ; au feu de la tribu ils sont
+		# communs (ligne du haut)
+		if Etat.gestion_tribu:
+			continue
 		var res := Control.new()
 		res.custom_minimum_size = Vector2(PAS_RESERVOIR * Donnees.besoins.size(), 14)
 		res.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -2569,6 +2613,38 @@ func _remplir_tribu(boite: Control) -> void:
 				x += _reservoir(str(b.get("reservoir", "")), Vector2(x, 1), v,
 					besoins.get(b["id"], 0.0) <= float(b.get("seuil_alerte", 0)), b.get("icone", ""), res))
 		r.add_child(res)
+
+
+## Au feu de la tribu, tout le monde partage les mêmes besoins : état, vivres et eau, une fois.
+func _ligne_commune(boite: Control) -> void:
+	var conf: Dictionary = Donnees.affichage_tribu
+	var noms: Dictionary = conf.get("noms", {})
+	var jours := Etat.jours_de_vivres()
+	var rangee := HBoxContainer.new()
+	rangee.alignment = BoxContainer.ALIGNMENT_CENTER
+	rangee.add_theme_constant_override("separation", 8)
+	boite.add_child(rangee)
+	for l in [
+		["etat", Etat.etat_tribu / 100.0, Etat.etat_tribu <= 20.0, "%d %%" % roundi(Etat.etat_tribu), str(noms.get("etat", ""))],
+		["vivres", jours / float(conf.get("jours_pleins", 3)), jours < 1.0, "%s j" % JaugePoids.nombre(floorf(jours * 10.0) / 10.0),
+			str(noms.get("vivres", "%s")) % JaugePoids.nombre(floorf(jours * 10.0) / 10.0)],
+		["eau", 1.0 if Etat.eau_accessible else 0.1, not Etat.eau_accessible, "",
+			str(noms.get("eau_proche" if Etat.eau_accessible else "eau_loin", ""))]]:
+		var paire := HBoxContainer.new()
+		paire.add_theme_constant_override("separation", 1)
+		paire.tooltip_text = l[4]
+		paire.mouse_filter = Control.MOUSE_FILTER_PASS
+		rangee.add_child(paire)
+		var res := Control.new()
+		res.custom_minimum_size = Vector2(PAS_RESERVOIR, 15)
+		res.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		res.draw.connect(func(): _reservoir(str(conf.get(l[0], "")), Vector2(0, 1), l[1], l[2], "", res))
+		paire.add_child(res)
+		if l[3] != "":
+			var t := Label.new()
+			t.text = l[3]
+			t.add_theme_color_override("font_color", Donnees.couleur("fruit_2") if l[2] else _encre("ciel_3"))
+			paire.add_child(t)
 
 
 # ------------------------------------------------------------------ petit nom au survol
@@ -2594,6 +2670,9 @@ func _suivre_etiquette() -> void:
 	if c != null and c.is_visible_in_tree():
 		texte = c.tooltip_text
 		_etiquette_de = c
+	elif sur == null and _panneau == null and nom_de_jauge(_racine.get_local_mouse_position()) != "":
+		texte = nom_de_jauge(_racine.get_local_mouse_position())      # une jauge, pas le décor derrière
+		_etiquette_de = _besoins
 	elif sur == null and _panneau == null and partie and partie.monde:
 		# la souris sur la carte : l'objet sous le pointeur, quelques fois par seconde
 		if Engine.get_process_frames() % 6 == 0:
@@ -2651,9 +2730,10 @@ func _objet_survole(p: Vector2) -> Node:
 func _nom_dans_le_monde(o: Node) -> String:
 	if "membre_id" in o:
 		var m := Etat.membre(o.membre_id)
-		return "%s, %d ans" % [m.get("nom", ""), int(Etat.age(m))] if not m.is_empty() else ""
+		return "%s, %s" % [m.get("nom", ""), Etat.age_en_clair(m)] if not m.is_empty() else ""
 	if "def" in o and o.def is Dictionary:
-		return str(o.def.get("nom", ""))
+		var veine := Minage.nom_visible(o) if o.def.has("minage") else ""
+		return veine if veine != "" else str(o.def.get("nom", ""))
 	return ""
 
 
@@ -2769,7 +2849,7 @@ func _remplir_echange(boite: Control, poste) -> void:
 		var donne := _rangee_ressources(rang, t.get("entree", {}), "ciel_4" if ok else "fruit_2")
 		donne.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		var fleche := Label.new()
-		fleche.text = "→"
+		fleche.text = "›"
 		fleche.add_theme_color_override("font_color", _encre("ciel_4"))
 		fleche.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		rang.add_child(fleche)
@@ -3205,13 +3285,18 @@ func _remplir_pistes(liste: Control) -> void:
 			"vegetation_4" if neuf else "sable_3", 310)
 		tete.add_theme_font_size_override("font_size", 10)
 		# un savoir entrevu ouvre sa fiche au toucher (bouton Rechercher)
-		tete.mouse_filter = Control.MOUSE_FILTER_STOP
+		# (au clic seulement : la molette et le doigt qui glisse font défiler la liste)
+		tete.mouse_filter = Control.MOUSE_FILTER_PASS
 		tete.gui_input.connect(func(ev):
-			if ev is InputEventMouseButton and ev.pressed:
+			if not (ev is InputEventMouseButton) or ev.button_index != MOUSE_BUTTON_LEFT:
+				return
+			if ev.pressed:
+				tete.set_meta("appui", ev.global_position)
+			elif tete.has_meta("appui") and (ev.global_position as Vector2).distance_to(tete.get_meta("appui")) < 6.0:
 				_ouvrir("savoir", id))
 		_entrees_pistes(liste, entrees)
 		if Technologies.etat(id) == Technologies.ECLAIREE and Technologies.peut_apprendre(id)["ok"]:
-			_ligne(liste, "✓ Trouvé : touche le nom pour l'apprendre.", "vegetation_4", 310)
+			_ligne(liste, "Trouvé : touche le nom pour l'apprendre.", "vegetation_4", 310)
 		_nouvelles.erase("piste:" + id)
 	if montres == 0:
 		_ligne(liste, "Rien à chercher pour l'instant : explore, ramasse, essaie. Les idées viennent en faisant.", "ciel_2", 310)

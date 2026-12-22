@@ -16,7 +16,7 @@
     "plein_des": 0.5,
     "ballot": "ballot",
     "ballot_proche_px": 30,
-    "message_premier": "La tribu étale une peau près du feu : on y vide son sac.",
+    "message_premier": "Tes compagnons posent leur charge sur une peau, près du feu : c'est la réserve.",
     "message_butin": "Trop lourd pour ton sac : le reste t'attend dans un ballot, là où la bête est tombée.",
     "message_eau": "Pas dans l'eau."
   },

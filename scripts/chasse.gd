@@ -33,6 +33,12 @@ static func arme(def: Dictionary, meneur := true) -> String:
 	return res
 
 
+## Ce que l'arme en main ajoute à la distance d'où l'on frappe (arc, propulseur, lance jetée).
+static func portee_arme(def: Dictionary) -> float:
+	var id := arme(def)
+	return float(_arme(id).get("portee_px", 0)) if id != "" else 0.0
+
+
 static func chasseurs_requis(def: Dictionary) -> int:
 	return int(taille(def).get("chasseurs", 1))
 
