@@ -145,6 +145,8 @@ func choisir(id: String) -> void:
 	outil = "" if id == outil else id
 	_a_retirer = 0
 	lacher()
+	if hud.outils:
+		hud.outils.fermer()
 	if is_instance_valid(_plan):
 		_plan.queue_redraw()
 	for k in _boutons:
@@ -228,8 +230,10 @@ func _retirer_sous(p: Vector2) -> void:
 	var cite: Node2D = partie.monde.cite
 	var t: Dictionary = Donnees.cite["vue"]["textes"]
 	var l: Dictionary = cite.lot_sous(p)
+	hud.outils.fermer()
 	if l.is_empty():
 		_a_retirer = 0
+		hud.outils.demander(partie.camp.bati_sous(p))      # un grand bâtiment : sa bulle demande confirmation
 	elif int(l["k"]) != _a_retirer and (cite.bati(l) or cite.en_chantier(l)):
 		_a_retirer = int(l["k"])
 		hud.phrase_au_point(str(t["retirer_sur"]), p)
@@ -254,8 +258,11 @@ func _glisser(ecran: Vector2) -> void:
 
 
 func _relacher(ecran: Vector2) -> void:
-	if outil == "" and _appui != Vector2.INF and partie.gouverne():
-		partie.toucher_d_en_haut(hud._point_du_monde(ecran))
+	if outil == "" and _appui != Vector2.INF:
+		var o: Node = partie.camp.bati_sous(hud._point_du_monde(ecran))
+		hud.viser_plan(o if o != null and not o.chantier.is_empty() else null)
+		if partie.gouverne() and hud._plan_vise == null:
+			partie.toucher_d_en_haut(hud._point_du_monde(ecran))
 	if outil != "":
 		_tracer_jusqu_a(ecran)
 		var n: int = partie.monde.cite.tracer(outil, _cadre)
