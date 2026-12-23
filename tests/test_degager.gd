@@ -99,7 +99,7 @@ func _un_par_un() -> void:
 	# un fruitier : à part, et avec une hache sur soi
 	var pommier := _poser("pommier_1", Vector2(30, 0))
 	verifier(pommier.verifier()["ok"], "un pommier s'arrache, biface dans la barre")
-	verifier(De.prochain(m, p.humain.position, p.humain.position, func(_o): return false) == null, "mais la main tenue l'épargne")
+	verifier(De.prochain(m, p.humain.position, p.humain.position, func(_o): return false) != pommier, "mais la main tenue l'épargne")
 	E.retirer({"biface": 1})
 	verifier(not pommier.verifier()["ok"], "sans hache ni biface, non")
 	m.retirer_objet(pommier)
@@ -116,6 +116,26 @@ func _un_par_un() -> void:
 	var feu := _poser("feu_camp", Vector2(24, 0))
 	verifier(not De.vise(feu), "un feu ne se dégage pas")
 	m.retirer_objet(feu)
+	# le petit décor des tuiles : chaque geste nettoie ce qui touche sa cible
+	var ou2: Vector2 = p.humain.position + Vector2(20, 0)
+	_poser("graminees_1", Vector2(20, 0)).agir(id)
+	verifier(m.degage_a(ou2) and m.detail_au_sol(ou2, 14.0, ou2) == Vector2.INF and not m.degage_a(ou2 + Vector2(90, 0)), "le sol est net sous l'herbe enlevée, et pas plus loin")
+	# une plante cachée (déjà cueillie, hors saison) ne revient pas sur le sol dégagé
+	var cache := _poser("graminees_1", Vector2(20, 6))
+	cache.visible = false
+	De.mettre_a_nu(m, ou2, 20.0)
+	verifier(cache.is_queued_for_deletion(), "une plante cachée ne ressortira pas du sol dégagé")
+	# le cercle fini par un invité, refait chez l'hôte ; le changement repart vers les autres
+	m.changements()
+	var la: Vector2 = p.humain.position + Vector2(-60, 0)
+	p.ensemble._executer(0, p.humain, "finir_cercle", [la + Vector2(900, 0)])
+	verifier(not m.degage_a(la + Vector2(900, 0)), "un invité ne dégage pas au loin")
+	p.ensemble._executer(0, p.humain, "finir_cercle", [la])
+	verifier(m.degage_a(la) and m.changements().get("nus", []).size() > 60, "le cercle d'un invité est dégagé pour tous")
+	var t0 := Time.get_ticks_usec()
+	for k in 100:
+		De.prochain(m, la, p.humain.position, func(_o): return false)
+	print("recherche dans le cercle : %.2f ms" % ((Time.get_ticks_usec() - t0) / 100000.0))
 	for o in m._tous():
 		if is_instance_valid(o) and "def" in o and De.vise(o) and (o.def.has("comportement") or o.def.has("passage") or m.camp.se_batit(o)):
 			verifier(false, "%s ne devrait pas se dégager" % o.def["id"])
@@ -126,6 +146,12 @@ func _un_par_un() -> void:
 var _centre := Vector2.ZERO
 var _cles: Array = []
 var _roche: Node
+var _petit := 0
+
+
+## Cailloux, touffes et fleurs des tuiles dans le cercle.
+func _nb_details() -> int:
+	return p.monde._cases_du_cercle(_centre, 56.0).filter(func(c): return p.monde._details.get_cell_source_id(c) != -1).size()
 
 
 func _cercle() -> void:
@@ -136,12 +162,13 @@ func _cercle() -> void:
 		if m.eau_a(q) != 0 or not m.libre(q, 8.0) or not m.morceaux.has(m.morceau_de(q)):
 			continue
 		var l: Array = m.autour(q, 50.0).filter(func(o): return o.cle != "" and De.s_enleve(o) and not o.def.has("ressource"))
-		if l.size() >= 5 and not m.autour(q, 60.0).any(func(o): return o.rayon_solide > 0.0 and (not De.s_enleve(o) or o.def.get("categorie", "") == "fruitier")) \
+		if l.size() >= 5 and m.detail_au_sol(q, 50.0, q) != Vector2.INF and not m.autour(q, 60.0).any(func(o): return o.rayon_solide > 0.0 and (not De.s_enleve(o) or o.def.get("categorie", "") == "fruitier")) \
 				and [0, 1, 2, 3, 4, 5, 6, 7].all(func(i): return m.eau_a(q + Vector2.from_angle(i * TAU / 8) * 60.0) == 0):
 			_centre = q
 			break
 	verifier(_centre != Vector2.ZERO, "un coin de nature à dégager")
 	p.humain.position = _centre
+	_petit = _nb_details()
 	_roche = m.placer_objet("granit_2", _centre + Vector2(30, 0))
 	_cles = m.autour(_centre, 50.0).filter(func(o): return o.cle != "" and De.vise(o)).map(func(o): return o.cle)
 	Input.action_press("agir")
@@ -154,6 +181,8 @@ func _cercle() -> void:
 func _apres_cercle() -> void:
 	verifier(p.humain.position.distance_to(_centre) < 80.0, "sans s'éloigner")
 	verifier(not is_instance_valid(_roche) and _cles.all(func(c): return p.monde.retires.has(c)), "herbes, buissons et rocher sont partis pour de bon")
+	verifier(_petit > 0 and _nb_details() == 0, "le petit décor du sol aussi (%d cases)" % _petit)
+	verifier(range(0, 360, 15).all(func(a): return p.monde.degage_a(_centre + Vector2.from_angle(deg_to_rad(a)) * 54.0)), "tout le cercle est marqué dégagé : rien n'y repoussera")
 	Input.action_release("agir")
 	p.humain.position = _centre + Vector2(0, 45)
 	var r: Dictionary = D.recettes.filter(func(x): return x.get("place_objet", "") == "abri_branches")[0]
@@ -166,5 +195,6 @@ func _sauvegarde() -> void:
 	p.sauvegarder()
 	p.charger(E.lire_sauvegarde() if E.has_method("lire_sauvegarde") else {})
 	_suite.append([func(): return p.monde != null and p.humain != null and p.monde.morceaux.has(p.monde.morceau_de(_centre)) and p.monde._en_attente.is_empty(),
-		func(): verifier(not _cles.is_empty() and not p.monde._tous().any(func(o): return "cle" in o and o.cle in _cles), "partie rechargée : le terrain est resté nu"),
+		func(): verifier(not _cles.is_empty() and not p.monde._tous().any(func(o): return "cle" in o and o.cle in _cles) \
+			and _nb_details() == 0 and p.monde.degage_a(_centre), "partie rechargée : le terrain est resté nu"),
 		20.0, "la partie se recharge"])

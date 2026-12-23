@@ -22,6 +22,7 @@ var morceaux: Dictionary = {}           # Vector2i -> {"donnees", "noeuds": [], 
 var etats: Dictionary = {}              # clé d'objet -> état sauvegardé (épuisé, usages…)
 var reperes: Reperes = null            # filons à chercher, marqués sur la carte (scripts/reperes.gd)
 var retires: Dictionary = {}            # clé d'objet -> true (objet disparu pour de bon)
+var nus: Dictionary = {}                # case du sol (Vector2i) -> true : dégagée au bâton à fouir, rien n'y revient
 var embrases: Dictionary = {}           # arbres en feu (ils réchauffent), voir _abris
 var places: Array = []                  # objets posés par le joueur (feu, abri…)
 var camp: Node = null                   # système du campement (scripts/camp.gd), tenu par la partie
@@ -35,6 +36,7 @@ var _en_attente: Array = []             # [morceau, objet] à poser dans les ima
 var _sol_du: Dictionary = {}            # morceaux chargés dont le sol n'est pas encore tout posé
 var _eau_douce: Node2D                  # eau où l'on boit (invisible, déplacée au bord voulu)
 var _eau_salee: Node2D
+var sol_a_nu: Node2D                    # petit décor du sol que le bâton à fouir balaie (scripts/defrichage.gd)
 var _saison := ""
 var cycle: Node = null                  # cycle du jour et des saisons (teinte de saison)
 var _centre_masque := Vector2i(1 << 30, 0)
@@ -107,6 +109,7 @@ func construire(graine: int) -> void:
 	effets.configurer(self)
 	_eau_douce = _objet_virtuel("point_eau")
 	_eau_salee = _objet_virtuel("eau_mer")
+	sol_a_nu = _objet_virtuel("sol_a_nu")
 
 
 ## Un calque du sol, dessiné en résolution d'art (32 px) pour une case de 16 unités.
@@ -455,7 +458,7 @@ func _poser_rang(m: Vector2i, e: Dictionary, cj: int) -> void:
 			_poser_parois(gi, gj)
 		# un petit détail sur une part des cases pleines, tiré de la position et de la graine
 		var haut: int = c.max()
-		if bas == haut and _choix_details.has(haut):
+		if bas == haut and _choix_details.has(haut) and not nus.has(Vector2i(gi, gj)):
 			var dd: Dictionary = _choix_details[haut]
 			var h := hash([gen.graine, gi, gj]) & 0x7fffffff
 			if float(h % 10000) / 10000.0 < dd["densite"]:
@@ -1622,6 +1625,66 @@ func retirer_objet(o: Node) -> void:
 	o.queue_free()
 
 
+## Les cases du sol que touche le cercle (p, r).
+func _cases_du_cercle(p: Vector2, r: float) -> Array:
+	var res := []
+	var a := Vector2i(((p - Vector2(r, r)) / case_u).floor())
+	var b := Vector2i(((p + Vector2(r, r)) / case_u).floor())
+	for i in range(a.x, b.x + 1):
+		for j in range(a.y, b.y + 1):
+			var c := (Vector2(i, j) + Vector2(0.5, 0.5)) * case_u
+			if c.distance_to(p) <= r + case_u * 0.4:
+				res.append(Vector2i(i, j))
+	return res
+
+
+## Met à nu le sol autour de p : le petit décor des tuiles (cailloux, touffes, fleurs) s'en va, et ces
+## cases restent dégagées pour de bon (bâton à fouir).
+func denuder(p: Vector2, r: float) -> void:
+	for c in _cases_du_cercle(p, r):
+		if not nus.has(c) and _au_sec(c):
+			_mettre_a_nu(c)
+
+
+func _au_sec(c: Vector2i) -> bool:
+	return eau_a((Vector2(c) + Vector2(0.5, 0.5)) * case_u) == 0
+
+
+func _mettre_a_nu(c: Vector2i) -> void:
+	nus[c] = true
+	_details.erase_cell(c)
+
+
+## Le sol a-t-il été dégagé en p ? Rien ne doit y repousser.
+func degage_a(p: Vector2) -> bool:
+	return nus.has(Vector2i((p / case_u).floor()))
+
+
+## Le petit décor du sol encore là dans le cercle (centre, r), le plus près de depuis ; Vector2.INF sinon.
+func detail_au_sol(centre: Vector2, r: float, depuis: Vector2) -> Vector2:
+	var res := Vector2.INF
+	for c in _cases_du_cercle(centre, r):
+		if _details.get_cell_source_id(c) != -1 and _au_sec(c):
+			var q := (Vector2(c) + Vector2(0.5, 0.5)) * case_u
+			if res == Vector2.INF or q.distance_to(depuis) < res.distance_to(depuis):
+				res = q
+	return res
+
+
+## Cases dégagées en une liste plate de nombres (sauvegarde, invités), et retour.
+func _nus_en_liste(depuis := 0) -> Array:
+	var res := []
+	for c in nus.keys().slice(depuis):
+		res.append(c.x)
+		res.append(c.y)
+	return res
+
+
+func _nus_de_liste(l: Array) -> void:
+	for k in range(0, l.size() - 1, 2):
+		_mettre_a_nu(Vector2i(int(l[k]), int(l[k + 1])))
+
+
 ## Un objet de la carte a changé (épuisé, repoussé) : son état survivra au déchargement.
 func noter_etat(o: Node) -> void:
 	if o.cle == "" or o.cle.begins_with("_"):
@@ -1680,6 +1743,9 @@ func changements() -> Dictionary:
 	if retires.size() != _dit.get("retires", 0):
 		res["retires"] = retires.keys().slice(_dit.get("retires", 0))
 		_dit["retires"] = retires.size()
+	if nus.size() != _dit.get("nus", 0):
+		res["nus"] = _nus_en_liste(_dit.get("nus", 0))
+		_dit["nus"] = nus.size()
 	if ponts.size() != _dit.get("ponts", 0):
 		_dit["ponts"] = ponts.size()
 		res["ponts"] = ponts.map(func(pt): return [pt[0], pt[1]])
@@ -1702,6 +1768,7 @@ func appliquer_changements(d: Dictionary) -> void:
 		_appliquer_places(d["places"])
 	for c in d.get("retires", []):
 		retires[c] = true
+	_nus_de_liste(d.get("nus", []))
 	var ep: Dictionary = d.get("epuises", {})
 	var rep: Array = d.get("repousses", [])
 	var en: Dictionary = d.get("entailles", {})
@@ -1768,7 +1835,7 @@ func trouver(r: Dictionary) -> Node:
 	if p == Vector2.INF or not Donnees.objets.has(id):
 		return null
 	if cle.begins_with("_"):
-		var eau: Node2D = _eau_salee if id == "eau_mer" else _eau_douce
+		var eau: Node2D = _eau_salee if id == "eau_mer" else sol_a_nu if id == "sol_a_nu" else _eau_douce
 		eau.position = p
 		return eau
 	if cle != "":
@@ -1990,7 +2057,7 @@ func vers_dict() -> Dictionary:
 	var pts := []
 	for pt in ponts:
 		pts.append([pt[0].x, pt[0].y, pt[1].x, pt[1].y])
-	return {"etats": etats, "retires": retires.keys(), "places": p, "ponts": pts, "traces": traces.vers_liste(),
+	return {"etats": etats, "retires": retires.keys(), "nus": _nus_en_liste(), "places": p, "ponts": pts, "traces": traces.vers_liste(),
 		"atlas": atlas.vers_dict(), "grottes": gen.grottes, "depart": [gen.depart.x, gen.depart.y],
 		"vivant": vivant.vers_dict() if vivant != null else {}}
 
@@ -2005,6 +2072,7 @@ func depuis_dict(d: Dictionary) -> void:
 			etats.erase(c)
 	for c in d.get("retires", []):
 		retires[c] = true
+	_nus_de_liste(d.get("nus", []))
 	for e in d.get("places", []):
 		var o := placer_objet(e["id"], Vector2(e["x"], e["y"]))
 		o.depuis_dict(e.get("etat", {}))

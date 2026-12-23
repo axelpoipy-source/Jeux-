@@ -1256,6 +1256,27 @@
       "priorite_action": -1
     },
     {
+      "id": "sol_a_nu",
+      "nom": "petit décor du sol",
+      "categorie": "sol",
+      "plan": "decor",
+      "sprite": {
+        "feuille": "sprites/point_eau.png",
+        "cadre": [
+          32,
+          16
+        ],
+        "animations": {
+          "statique": {
+            "ligne": 0,
+            "frames": 1,
+            "fps": 1
+          }
+        }
+      },
+      "note": "Invisible : les cailloux, touffes et fleurs des tuiles du sol, là où le bâton à fouir les balaie (scripts/defrichage.gd)."
+    },
+    {
       "id": "feu_camp",
       "nom": "foyer de feu",
       "plan": "jeu",

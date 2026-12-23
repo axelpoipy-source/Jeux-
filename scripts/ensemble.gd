@@ -607,6 +607,7 @@ const FORMES := {
 	"reprendre": [TYPE_STRING, TYPE_INT], "poser_a_terre": [TYPE_STRING, TYPE_INT], "evenement": [TYPE_STRING],
 	"appeler": [TYPE_DICTIONARY], "poser_chantier": [TYPE_STRING, TYPE_VECTOR2], "demonter": [TYPE_DICTIONARY],
 	"deplacer_chantier": [TYPE_DICTIONARY, TYPE_VECTOR2], "deconstruire": [TYPE_DICTIONARY], "tache": [TYPE_INT, TYPE_STRING],
+	"finir_cercle": [TYPE_VECTOR2],
 }
 
 
@@ -676,6 +677,8 @@ func _executer(id: int, h: Node2D, nom: String, a: Array) -> void:
 			var o: Node = partie.monde.trouver(a[0])
 			if o != null and a[1].is_finite():
 				camp.deplacer_chantier(o, a[1])
+		"finir_cercle":
+			Defrichage.finir_cercle(partie.monde, a[0], h)
 		"tache":
 			var v = partie.humains.get(a[0])
 			if v != null and not Etat.diriges.has(a[0]) and (a[1] == "libre" or not camp.tache_def(a[1]).is_empty()):

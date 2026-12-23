@@ -2,9 +2,11 @@ class_name Defrichage
 extends RefCounted
 ## Dégager le sol pour construire tranquillement (demande d'Axel, 23/12) : bâton à fouir en main, on
 ## enlève pour de bon herbes, fleurs, buissons, bois mort, souches et rochers. Un toucher enlève une
-## chose ; la touche d'action ou le bouton main tenu vide tout le cercle autour de soi. Ce qui se
+## chose ; la touche d'action ou le bouton main tenu vide tout le cercle autour de soi, jusqu'au petit
+## décor du sol (cailloux, touffes et fleurs des tuiles), balayé en quelques gestes. Ce qui se
 ## ramasse va au sac. Un arbre debout s'abat d'abord à la hache ; sa souche s'arrache ensuite.
-## Réglages : data/camp.json « degager ». Rien ne repousse : l'objet rejoint carte.retires, sauvegardé.
+## Réglages : data/camp.json « degager ». Rien ne repousse : l'objet rejoint carte.retires, et la case du
+## sol carte.nus, tous deux sauvegardés.
 
 const GESTE := "degager"
 
@@ -25,9 +27,16 @@ static func vise(o: Node) -> bool:
 
 ## Ce qui pousse, ce qui traîne ou ce qui affleure ; jamais une bête, un humain, un bâtiment, un filon.
 static func s_enleve(o: Node) -> bool:
-	if souche(o):
-		return true
-	if not o.visible or o.sprite == null or o.en_feu():
+	return souche(o) or _petit_decor(o) or (o.visible and _de_la_nature(o))
+
+
+## Le petit décor des tuiles, représenté par un objet invisible posé là où l'on balaie (carte.sol_a_nu).
+static func _petit_decor(o: Node) -> bool:
+	return o.carte != null and o == o.carte.sol_a_nu
+
+
+static func _de_la_nature(o: Node) -> bool:
+	if o.sprite == null or o.en_feu():
 		return false
 	var def: Dictionary = o.def
 	if not (def.get("plan", "") in ["jeu", "decor"]):
@@ -90,12 +99,16 @@ static func _donne(o: Node) -> Dictionary:
 ## Le geste est fini : la chose part, avec les brins et les fleurs qui la touchent.
 static func agir(o: Node) -> void:
 	var carte: Node = o.carte
+	if _petit_decor(o):
+		mettre_a_nu(carte, o.position, float(conf().get("balayage_px", 28)))
+		return
 	var gain: Dictionary = _donne(o).duplicate()
 	var evenement := str(o.def.get("evenement", "")) if _mur(o) else ""
 	for q in carte.autour(o.position, float(conf().get("fauche_px", 16))):
 		if q != o and q.rayon_solide <= 0.0 and s_enleve(q) and not q.def.has("action") and _reglage(q).get("fauche", false):
 			carte.retirer_objet(q)
 	carte.retirer_objet(o)
+	mettre_a_nu(carte, o.position, maxf(float(conf().get("fauche_px", 16)), o.rayon_solide + 8.0))
 	# ce qui ne tient pas au sac reste sur place, en miettes
 	for id in gain.keys():
 		if not Etat.peut_porter({id: gain[id]}):
@@ -110,16 +123,44 @@ static func agir(o: Node) -> void:
 		Etat.signaler(evenement)
 
 
-## La prochaine chose à enlever dans le cercle, la plus proche du personnage. Les arbres fruitiers
+## Le sol est net pour de bon autour de p : ni petit décor, ni plante cachée (hors saison, déjà
+## cueillie) qui reviendrait plus tard.
+static func mettre_a_nu(carte: Node, p: Vector2, r: float) -> void:
+	carte.denuder(p, r)
+	for q in carte.autour(p, r):
+		if not q.visible and not souche(q) and q.position.distance_to(p) <= r and _de_la_nature(q):
+			carte.retirer_objet(q)
+
+
+## Le cercle entier vient d'être vidé (hôte : aussi celui d'un invité, s'il est bien là, bâton en main).
+static func finir_cercle(carte: Node, centre: Vector2, h: Node2D) -> void:
+	var r := float(conf().get("rayon", 56))
+	if centre.is_finite() and en_main() and h.position.distance_to(centre) <= r * 2.0:
+		mettre_a_nu(carte, centre, r)
+
+
+## Dans le cercle : son pied, ou le corps d'une touffe plantée juste devant et qui se dresse dedans.
+static func _dans_le_cercle(o: Node, centre: Vector2, r: float) -> bool:
+	if centre.distance_to(o.position) <= r:
+		return true
+	if souche(o) or o.sprite == null:
+		return false
+	var t := FabriqueSprites.taille(o.def["sprite"])
+	var corps := Rect2(o.position - Vector2(t.x * 0.3, t.y * 0.7), Vector2(t.x * 0.6, t.y * 0.7))
+	return centre.distance_to(centre.clamp(corps.position, corps.end)) <= r
+
+
+## La prochaine chose à enlever dans le cercle, la plus proche du personnage ; quand il ne reste que le
+## petit décor du sol, l'endroit à balayer. Les arbres fruitiers
 ## (« a_viser ») n'y sont pas : on ne les arrache qu'en les touchant.
 static func prochain(carte: Node, centre: Vector2, depuis: Vector2, exclus: Callable) -> Node:
 	var r := float(conf().get("rayon", 56))
 	var meilleur: Node = null
 	var note := INF
 	carte.ramassage_trop_lourd = false
-	for o in carte.autour(centre, r):
+	for o in carte.autour(centre, r + float(conf().get("debord_px", 40))):
 		var d: float = depuis.distance_to(o.position) - o.rayon_solide
-		if d >= note or centre.distance_to(o.position) > r or not vise(o) or _reglage(o).get("a_viser", false) or exclus.call(o):
+		if d >= note or not _dans_le_cercle(o, centre, r) or not vise(o) or _reglage(o).get("a_viser", false) or exclus.call(o):
 			continue
 		var v := verifier(o)
 		if not v["ok"]:
@@ -127,6 +168,11 @@ static func prochain(carte: Node, centre: Vector2, depuis: Vector2, exclus: Call
 			continue
 		note = d
 		meilleur = o
+	if meilleur == null and not exclus.call(carte.sol_a_nu):
+		var p: Vector2 = carte.detail_au_sol(centre, r, depuis)
+		if p != Vector2.INF:
+			carte.sol_a_nu.position = p
+			meilleur = carte.sol_a_nu
 	return meilleur
 
 

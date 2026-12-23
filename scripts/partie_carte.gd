@@ -1055,11 +1055,13 @@ func ramasser_autour() -> void:
 ## lui : sans cela, de touffe en touffe, on partirait raser la prairie).
 var _cercle: ZonePose = null
 var _centre_degage := Vector2.ZERO
+var _cercle_vide := false
 
 
 func _degager_autour() -> void:
 	if _cercle == null:
 		_centre_degage = humain.position
+		_cercle_vide = false
 		_cercle = ZonePose.new()
 		_cercle.z_index = 49
 		_cercle.cerne = true
@@ -1068,6 +1070,12 @@ func _degager_autour() -> void:
 	var o := Defrichage.prochain(monde, _centre_degage, humain.position, humain.evite)
 	if o:
 		humain.aller_agir(o)
+	elif not _cercle_vide:
+		_cercle_vide = true
+		if Etat.invite:
+			Etat.pour_hote.emit("finir_cercle", [_centre_degage], true)
+		else:
+			Defrichage.finir_cercle(monde, _centre_degage, humain)
 	elif monde.ramassage_trop_lourd:
 		Etat.sac_plein.emit()
 
