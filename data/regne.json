@@ -4,6 +4,7 @@
   "celebration": {"titre": "Tu gouvernes", "texte": "La cité est trop grande pour un seul marcheur. Décide pour elle : décrets, expéditions, héritiers.", "icone": "ui/couronne.png"},
   "age_fin": [56, 74],
   "regne_min": 12,
+  "declin_ans": 4,
   "note_regne_min": "Un souverain règne au moins tant d'années : celui qui arrive déjà vieux ne meurt pas aussitôt.",
   "heritiers": {"nombre": 3, "age_max": 45, "age_nouveau": [17, 24], "note": "Les plus jeunes adultes de la tribu. S'il en manque, un enfant de la cité devenu adulte se présente (un seul rejoint la tribu : celui qui règne)."},
   "titres": [
@@ -53,6 +54,7 @@
     "gouverner": "Gouverner", "aide_gouverner": "Le souverain, sa lignée et les décrets",
     "expeditions": "Expéditions", "aide_expeditions": "Envoyer des habitants chercher au loin",
     "regne": "%s ans, règne depuis %d ans", "regne_debut": "%s ans, règne qui commence",
+    "declin": "Ses forces baissent : la succession approche",
     "decrets": "Décrets : %d sur %d", "trop_decrets": "Un autre décret d'abord à lever",
     "decret_plus": "Un titre plus haut en permet davantage",
     "titre_suivant": "%s à %d habitants",

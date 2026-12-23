@@ -165,6 +165,11 @@ func annees_de_regne() -> float:
 
 
 # ------------------------------------------------------------------ titre
+## Ses dernières années (« declin_ans » avant sa mort) : on le voit faiblir, et la fenêtre le dit.
+func decline() -> bool:
+	return Etat.age(souverain()) > float(etat()["fin_age"]) - float(conf()["declin_ans"])
+
+
 func titre() -> Dictionary:
 	for t in conf()["titres"]:
 		if t["id"] == etat().get("titre", ""):

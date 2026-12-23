@@ -178,7 +178,12 @@ static func rappels() -> Array:
 
 
 func actif() -> bool:
-	return Etat.option("guide") and not etapes().is_empty()
+	return Etat.option("guide") and not etapes().is_empty() and not _gouverne()
+
+
+## On gouverne la cité, sans personnage : le guide parle à quelqu'un qui marche, il se tait.
+func _gouverne() -> bool:
+	return partie != null and partie.has_method("gouverne") and partie.gouverne()
 
 
 ## Étape en cours (index dans etapes()), etapes().size() quand le guide a tout dit.
@@ -406,7 +411,7 @@ func _process(delta: float) -> void:
 		_fleche.visible = false
 		_arreter.visible = false
 		# guide arrêté en cours de route : la petite main pour le reprendre
-		_relancer.visible = jeu and not etapes().is_empty() and not Etat.option("guide") \
+		_relancer.visible = jeu and not _gouverne() and not etapes().is_empty() and not Etat.option("guide") \
 			and not Etat.guide.get("fini", false) and not (hud != null and hud._panneau != null)
 		if _relancer.visible:
 			_relancer.position = Vector2(round((_ecran().x - _relancer.size.x) / 2.0), 3.0)
