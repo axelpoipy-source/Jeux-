@@ -102,7 +102,8 @@ static func _image(cles: Array, t: float, poses: Dictionary, vue: String) -> Dic
 	var u := 0.0 if ecart <= 0.0 else clampf((t - float(a["t"])) / ecart, 0.0, 1.0)
 	var val := func(cle: String) -> float:
 		return lerpf(_selon_vue(a.get(cle, 0.0), vue), _selon_vue(b.get(cle, 0.0), vue), u)
-	var pose: Array = poses.get(str(a["pose"]), poses["repos"])
+	var nom_pose: String = a["pose"][VUES.find(vue)] if a["pose"] is Array else a["pose"]
+	var pose: Array = poses.get(nom_pose, poses["repos"])
 	var pas := sens(vue)
 	var corps: Vector2 = pas * val.call("corps") * (1.0 if vue == "" else 0.7)
 	var angle: float = val.call("angle")

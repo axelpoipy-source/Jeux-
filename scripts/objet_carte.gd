@@ -12,6 +12,9 @@ var _vue := ""                # vue d'un humain de la carte : « face », « dos
 var usages := 0
 var blessures := 0            # coups encaissés par une bête (data/chasse.json)
 var _fuite_blessee := -1.0    # une bête touchée détale jusqu'à cet instant
+var abattue := false          # tombée : sa dépouille reste au sol, à dépecer
+var _butin: Dictionary = {}   # ce que donnera la dépouille (l'arme qui l'a tuée compte)
+var _carcasse_s := 0.0        # temps avant que les charognards ne l'emportent
 var epuise := false
 var repousse_restante := 0.0
 var restes := 0
@@ -176,7 +179,8 @@ func _cache_le_but() -> bool:
 
 ## Assez grand pour cacher le personnage (data/carte/generation.json « translucide »).
 func _peut_cacher() -> bool:
-	return _largeur > float(Donnees.carte.get("translucide", {}).get("largeur_min", 40.0)) and def.get("plan", "") != "sol" \
+	# une bête reste bien visible : c'est elle qu'on regarde
+	return not def.has("comportement") and _largeur > float(Donnees.carte.get("translucide", {}).get("largeur_min", 40.0)) and def.get("plan", "") != "sol" \
 		and z_index >= 0      # ce qui est à plat sous les pieds ne cache personne
 
 
@@ -185,6 +189,8 @@ func est_interactif() -> bool:
 		return false
 	if epuise:
 		return restes > 0
+	if abattue:
+		return true
 	if def.get("plan", "") != "jeu" or not def.has("action") or _peur == "cache" or _peur == "envol":
 		return false
 	if def.has("saisons_recolte") and not (Etat.saison().get("id", "") in def["saisons_recolte"]):
@@ -214,8 +220,8 @@ func pourquoi_rien() -> String:
 
 func portee() -> float:
 	var p := float(def.get("portee_action_px", 0))
-	# une arme de jet atteint la bête de plus loin (data/ressources « outil.chasse.portee_px »)
-	return p + Chasse.portee_arme(def) if def.has("chasse") else p
+	# une bête se vise de plus loin qu'on ne la frappe : le personnage s'en approche lui-même
+	return Chasse.portee_visee(self) if Chasse.a_traquer(self) else p
 
 
 ## Rectangle touchable (coordonnées du monde).
@@ -228,6 +234,8 @@ func rect_clic() -> Rect2:
 	if sprite == null:
 		return Rect2(position - Vector2(8, 8), Vector2(16, 16))
 	var t := FabriqueSprites.taille(def["sprite"])
+	if abattue:
+		return Rect2(position.x - t.y / 2 - 4, position.y - t.x * 0.8 - 2, t.y + 8, t.x * 0.8 + 8)
 	return Rect2(position.x - t.x / 2 - 3, position.y - t.y - 3, t.x + 6, t.y + 6)
 
 
@@ -244,7 +252,7 @@ func translucide() -> bool:
 func toucher_en(p: Vector2) -> int:
 	if not rect_clic().has_point(p):
 		return 0
-	if _plan != null or sprite == null or not sprite.visible:
+	if _plan != null or sprite == null or not sprite.visible or abattue:
 		return 2
 	var t := FabriqueSprites.taille(def["sprite"])
 	if FabriqueSprites.peint(sprite, p):
@@ -284,6 +292,10 @@ func _verifier(meneur: bool) -> Dictionary:
 		return {"ok": false, "raison": "L'arbre brûle : on ne peut pas s'en approcher."}
 	if epuise:
 		return {"ok": restes > 0, "raison": ""}
+	if abattue:
+		return {"ok": true, "raison": ""}
+	if def.get("action", "") == "effrayer" and not Chasse.a_traquer(self, meneur):
+		return {"ok": true, "raison": ""}      # sans arme assez forte, on crie : toujours possible
 	if def.get("action", "") == "reprendre":
 		for id in contenu:
 			if Etat.au_camp or Etat.place_au_sac(id) > 0:
@@ -462,6 +474,8 @@ func duree_usage(meneur := true) -> float:
 		return float(def.get("epuisement", {}).get("restes", {}).get("duree_usage", 1.0))
 	if eteint:
 		return float(_si_eteint().get("duree_usage", def.get("duree_usage", 1.0)))
+	if abattue:
+		return float(Chasse.taille(def).get("depecage_s", 2.0))
 	var f: float = Etat.effet_outils(str(def.get("action", "")))["duree"]
 	if entaillable(meneur):
 		return float(def["entaille"].get("duree_usage", 1.5)) * f
@@ -469,11 +483,14 @@ func duree_usage(meneur := true) -> float:
 
 
 func _recolte() -> Dictionary:
-	var ef: Dictionary = Etat.effet_outils(str(def.get("action", "")))
+	if abattue:
+		return _butin
+	var donne: Dictionary = def.get("ressource", def.get("chasse", {}).get("butin", {}))
+	var ef: Dictionary = Etat.effet_outils("chasser" if def.has("chasse") else str(def.get("action", "")))
 	var r := {}
-	for id in def.get("ressource", {}):
-		r[id] = int(ceil(int(def["ressource"][id]) * float(ef["rendement"]) - 0.001))
-	if def.has("ressource"):
+	for id in donne:
+		r[id] = int(ceil(int(donne[id]) * float(ef["rendement"]) - 0.001))
+	if not donne.is_empty():
 		for id in ef["bonus"]:
 			r[id] = int(r.get(id, 0)) + int(ef["bonus"][id])
 	return r
@@ -573,7 +590,7 @@ func _agir(acteur_id: int, meneur: bool) -> void:
 		Etat.dire(str(def.get("description", "")))
 		Etat.essayer("fait:examiner")
 		return
-	if def.get("comportement", {}).has("predateur") and def.get("action", "") == "effrayer":
+	if Chasse.est_predateur(def) and def.get("action", "") == "effrayer" and not Chasse.a_traquer(self, meneur):
 		# crier, agiter les bras : il détale
 		var pr: Dictionary = def["comportement"]["predateur"]
 		var h: Node2D = carte.humain_proche(position, 1e9)
@@ -586,8 +603,9 @@ func _agir(acteur_id: int, meneur: bool) -> void:
 	if _camp().has("transformations"):
 		_travailler(acteur_id)
 		return
-	if def.has("chasse") and not _frapper(acteur_id, meneur):
-		return      # blessée, pas encore abattue
+	if def.has("chasse") and not abattue:
+		_frapper(acteur_id, meneur)
+		return      # blessée ou abattue : le butin vient du dépeçage
 	Etat.retirer(cout_action())
 	if eteint:
 		rallumer()
@@ -600,7 +618,7 @@ func _agir(acteur_id: int, meneur: bool) -> void:
 		recolte = carte.camp.emporter_ou_laisser(recolte, position)
 	else:
 		Etat.ajouter(recolte)
-	Etat.essayer("fait:" + str(def.get("action", "")))
+	Etat.essayer("fait:" + ("chasser" if abattue else str(def.get("action", ""))))
 	Etat.appliquer_besoins(def.get("effet_besoins", {}), acteur_id)
 	if def.has("prolongation_s"):
 		vie += float(def["prolongation_s"]) * Technologies.modificateur(def.get("modificateur_duree", ""))
@@ -613,7 +631,7 @@ func _agir(acteur_id: int, meneur: bool) -> void:
 		if def.has("evenement"):
 			Etat.signaler(def["evenement"])
 		return
-	if def.has("evenement"):
+	if def.has("evenement") and not Chasse.est_predateur(def):
 		Etat.signaler(def["evenement"])
 	if def.has("message_action"):
 		Etat.dire(str(def["message_action"]))
@@ -629,29 +647,107 @@ func _agir(acteur_id: int, meneur: bool) -> void:
 		Minage.apparence(self)
 
 
-## Un coup porté à une bête (data/chasse.json) : elle encaisse selon sa robustesse, détale avec sa
-## harde, de plus en plus lente, et les plus grosses chargent parfois. Vrai quand elle tombe.
-func _frapper(acteur_id: int, meneur: bool) -> bool:
+## Un coup porté à une bête (data/chasse.json) : elle sursaute et encaisse selon sa robustesse ; elle
+## détale avec sa harde, de plus en plus lente, ou fonce sur le chasseur, ou tombe.
+func _frapper(acteur_id: int, meneur: bool) -> void:
+	var premier := blessures == 0
 	blessures += Chasse.degats(self, meneur)
 	queue_redraw()
-	if blessures >= Chasse.robustesse(def):
-		return true
-	Etat.essayer("fait:blesser_gibier")
-	if meneur:
-		Etat.dire(str(Donnees.chasse.get("message_touche", "")))
-	var h: Node2D = carte.humain_proche(position, 1e9)
+	var h: Node2D = _acteur(acteur_id)
 	_menace = h.position if h else position + Vector2.LEFT
+	_sursaut = float(Chasse.reglages("reaction").get("sursaut_s", 0.2))
+	_dir_coup = (position - _menace).normalized()
+	if carte.effets:
+		carte.effets.emettre("touche", position, _dir_coup)
+	var tombe := blessures >= Chasse.robustesse(def)
 	_fuite_blessee = Etat.temps_jeu + float(Donnees.chasse.get("fuite_blessee_s", 2.0))
 	if not troupeau.is_empty():
 		troupeau["fuite"] = maxf(float(troupeau["fuite"]), _fuite_blessee)
 		troupeau["menace"] = _menace
-	var rp: Dictionary = Chasse.taille(def).get("riposte", {})
-	if not rp.is_empty() and _rng.randf() < float(rp.get("chance", 0.0)):
-		var m := Etat.membre(acteur_id)
-		if not m.is_empty():
-			Etat.dire(str(rp.get("message", "%s est blessé.")) % m["nom"])
-			Etat.blesser(acteur_id, float(rp.get("degats", 10)), str(rp.get("cause", "une bête blessée")))
-	return false
+	if tombe:
+		_abattre()
+		return
+	Etat.essayer("fait:blesser_gibier")
+	if Chasse.est_predateur(def):
+		_encaisser_en_fauve(h)
+		return
+	if meneur and premier:
+		Etat.dire(str(Donnees.chasse.get("message_touche", "")))
+	var rp := Chasse.riposte(def)
+	if h != null and _charge.is_empty() and not rp.is_empty() and _rng.randf() < float(rp.get("chance", 0.0)):
+		_charge = {"attente": float(Chasse.reglages("charge").get("annonce_s", 0.9)), "sur": h, "riposte": rp, "reste": 0.0, "touches": []}
+		if meneur:
+			Etat.dire(str(rp.get("message", "")))
+
+
+func _acteur(id: int) -> Node2D:
+	for h in carte.humains():
+		if is_instance_valid(h) and h.membre_id == id:
+			return h
+	return carte.humain_proche(position, 1e9)
+
+
+## Un coup arrête l'élan d'un prédateur : trop blessé il s'enfuit, sinon il se retourne contre le chasseur.
+func _encaisser_en_fauve(h: Node2D) -> void:
+	var c := Chasse.reglages("predateur")
+	_lacher_proie()
+	if h == null or blessures >= Chasse.robustesse(def) * float(c.get("fuit_a", 0.75)):
+		_furie = -1.0
+		_defend = false
+		_recul = 0.0
+		_reculer(_menace, float(c.get("fuite_s", 10.0)))
+		Etat.dire(str(Donnees.chasse.get("message_repousse", "")))
+		return
+	_recul = 0.0
+	_furie = Etat.temps_jeu + float(c.get("furie_s", 8.0))
+	_proie = h
+	_reprise = float(c.get("reprise_s", 0.8)) * 0.6
+
+
+## La bête tombe : elle quitte sa harde et reste au sol, à dépecer.
+func _abattre() -> void:
+	_butin = _recolte()
+	_carcasse_s = float(Chasse.reglages("reaction").get("carcasse_s", 360))
+	_lacher_proie()
+	if not troupeau.is_empty():
+		troupeau["membres"].erase(self)
+		troupeau = {}
+	_tomber(true)
+	carte.noter_etat(self)
+
+
+## Le corps bascule sur le flanc, les pattes de côté (anime : on le voit tomber).
+func _tomber(anime: bool) -> void:
+	abattue = true
+	_peur = "calme"
+	_charge = {}
+	_sursaut = 0.0
+	visible = true
+	if sprite == null:
+		return
+	var c := Chasse.reglages("reaction")
+	_vue = ""
+	sprite.play("idle" if sprite.sprite_frames.has_animation("idle") else sprite.sprite_frames.get_animation_names()[0])
+	sprite.pause()
+	sprite.frame = 0
+	var sens := -1.0 if sprite.flip_h else 1.0
+	var aplati := float(c.get("aplati", 0.8))
+	var ou := Vector2(sens * _haut_dessin() / 2.0, -_largeur * aplati * 0.4).round()
+	var ombre := float(c.get("ombre", 0.86))
+	sprite.modulate = Color(ombre, ombre, ombre, sprite.modulate.a)
+	queue_redraw()
+	if not anime:
+		sprite.rotation = sens * PI / 2.0
+		sprite.scale = Vector2(aplati, 1.0)
+		sprite.position = ou
+		return
+	sprite.position = Vector2.ZERO
+	var duree := float(c.get("chute_s", 0.45))
+	var tw := create_tween().set_parallel().set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tw.tween_property(sprite, "rotation", sens * PI / 2.0, duree)
+	tw.tween_property(sprite, "scale", Vector2(aplati, 1.0), duree)
+	tw.tween_property(sprite, "position", ou, duree)
+	tw.chain().tween_callback(func(): if carte.effets: carte.effets.emettre("poussiere_chute", position))
 
 
 ## Même règle que la rencontre de la vue de côté (data/population.json « rencontre ») : l'inconnu
@@ -710,6 +806,8 @@ func _epuiser() -> void:
 	if ep.has("animation_epuise") and sprite and sprite.sprite_frames.has_animation(ep["animation_epuise"]):
 		sprite.play(ep["animation_epuise"])
 	else:
+		if str(def.get("action", "")) == "abattre":
+			ArbreTombant.faire_tomber(self, carte.humain_proche(position, 60.0))
 		visible = false
 		# l'objet disparaît : il laisse sa trace (souche, éboulis, front de taille…)
 		if ep.has("trace") and carte.traces:
@@ -784,11 +882,17 @@ func _process(delta: float) -> void:
 				carte.traces.ajouter(f["trace"], position.x, 0.0, position.y)
 			carte.retirer_objet(self)
 			return
-	if def.has("comportement") and not epuise and sprite:
-		_bouger(delta)
+	if abattue and not epuise:
+		_carcasse_s -= delta
+		if _carcasse_s <= 0.0:
+			_epuiser()      # les charognards sont passés
+			return
+	elif def.has("comportement") and not epuise and sprite:
+		if not _sursauter(delta):
+			_bouger(delta)
 		if selectionne and def.has("chasse"):
 			queue_redraw()      # les chasseurs arrivent, l'arme change : les symboles suivent
-		if carte.effets and not def["comportement"].has("voler"):
+		if carte.effets and not abattue and not def["comportement"].has("voler"):
 			carte.effets.souffler(self, delta, _largeur, _hauteur_image(), sprite.flip_h)
 	elif def.has("aquatique") and not epuise and sprite:
 		_nager(delta)
@@ -836,6 +940,8 @@ func _bouger(delta: float) -> void:
 	var c: Dictionary = def["comportement"]
 	if c.has("predateur") and _chasser(c["predateur"], delta):
 		return
+	if _foncer(delta):
+		return
 	var cr: Dictionary = c.get("craintif", {})
 	var h: Node2D = carte.joueur_proche(position)
 	if _peur == "cache":
@@ -851,12 +957,18 @@ func _bouger(delta: float) -> void:
 	if blessures > 0:
 		# une bête blessée faiblit : on peut la suivre et la rattraper
 		v_fuite *= lerpf(1.0, float(Donnees.chasse.get("ralenti_blesse", 0.6)), minf(1.0, float(blessures) / Chasse.robustesse(def)))
+	v_fuite *= _essouffler(delta)
 	# alerte
 	var menace := Vector2(INF, INF)
 	if not cr.is_empty() and h != null:
 		var d := position.distance_to(h.position)
-		if d < float(cr.get("fuite_px", 40)) or (_peur == "fuite" and d < float(cr.get("alerte_px", 80)) * 1.4):
+		# plus on approche doucement, plus on vient près (data/chasse.json « approche »)
+		var bruit := Chasse.bruit(h)
+		if d < float(cr.get("fuite_px", 40)) * bruit or _surprise > 0.0 or (_peur == "fuite" and d < float(cr.get("alerte_px", 80)) * 1.4):
 			menace = h.position
+		elif not cr.get("envol", false):
+			_guetter(h, d < float(cr.get("alerte_px", 80)) * bruit, delta)
+		if menace.x != INF:
 			if not troupeau.is_empty():
 				troupeau["fuite"] = Etat.temps_jeu + 2.5     # fin de la fuite de toute la harde
 				troupeau["menace"] = h.position
@@ -878,6 +990,13 @@ func _bouger(delta: float) -> void:
 			_envol = 0.0
 			selectionne = false
 			return
+		if _peur != "fuite" and _fuite_blessee <= Etat.temps_jeu:
+			# un instant de surprise : elle dresse la tête avant de détaler
+			_surprise += delta
+			if _surprise < float(Chasse.reglages("approche").get("surprise_s", 0.3)):
+				_animer("idle", menace - position)
+				return
+		_surprise = 0.0
 		_peur = "fuite"
 		var pris := _fuir(menace, v_fuite * delta)
 		if pris == Vector2.ZERO:
@@ -887,6 +1006,7 @@ func _bouger(delta: float) -> void:
 		_animer("fuite", pris)
 		if carte.effets:
 			carte.effets.pas(self, "fuite")
+			_perdre_du_sang(v_fuite * delta)
 		if troupeau.is_empty() and cr.has("terrier") and h and position.distance_to(h.position) > float(cr.get("fuite_px", 40)) * 1.3 \
 				and _rng.randf() < delta * 0.6:
 			_peur = "cache"
@@ -897,6 +1017,12 @@ func _bouger(delta: float) -> void:
 	if _peur == "fuite":
 		_peur = "calme"
 		_apres_fuite()
+	if _aguets > 0.0 and h != null:
+		# tête levée, elle regarde d'où vient le bruit au lieu de brouter
+		if not troupeau.is_empty():
+			troupeau["cible"] = troupeau["centre"]
+		_animer("idle", h.position - position)
+		return
 	# des humains curieux s'arrêtent et regardent celui qui approche
 	var cu: Dictionary = c.get("curieux", {})
 	if not cu.is_empty() and h != null and position.distance_to(h.position) < float(cu.get("arret_px", 60)):
@@ -1076,12 +1202,25 @@ var _cap := Vector2.ZERO         # direction de fuite choisie, gardée un moment
 var _cap_fin := 0.0              # temps restant avant de la revoir
 
 
+var _sur_place := Vector2.INF
+var _sur_place_t := -10.0
+
+
 ## Fuit la menace sans buter contre l'eau (data/carte/generation.json « fuite ») : la bête regarde
 ## devant elle ; si l'eau barre la route, elle choisit le meilleur passage le long de la rive et s'y
 ## tient. Une harde prend la même direction. Renvoie la direction prise (nulle : acculée).
 func _fuir(menace: Vector2, longueur: float) -> Vector2:
 	var conf: Dictionary = Donnees.carte.get("fuite", {})
 	_cap_fin -= get_process_delta_time()
+	# acculée dans un cul-de-sac (elle court sans avancer) : elle force le passage, au ras du chasseur
+	if Etat.temps_jeu - _sur_place_t > float(conf.get("cul_de_sac_s", 0.6)):
+		if Etat.temps_jeu - _sur_place_t < 2.0 and position.distance_to(_sur_place) < float(conf.get("cul_de_sac_px", 14)):
+			var issue := _choisir_cap(menace, conf, true, true)
+			if issue != Vector2.ZERO:
+				_cap = issue
+				_cap_fin = 1.2
+		_sur_place = position
+		_sur_place_t = Etat.temps_jeu
 	if _cap == Vector2.ZERO or _cap_fin <= 0.0:
 		_cap = _choisir_cap(menace, conf)
 		_cap_fin = float(conf.get("cap_s", 0.4))
@@ -1097,7 +1236,7 @@ func _fuir(menace: Vector2, longueur: float) -> Vector2:
 
 ## Meilleure direction pour s'éloigner de la menace : tout droit si l'eau est loin, sinon la mieux
 ## dégagée. barree : le chemin direct est bouché par un élément solide, il faut l'éviter aussi.
-func _choisir_cap(menace: Vector2, conf: Dictionary, barree := false) -> Vector2:
+func _choisir_cap(menace: Vector2, conf: Dictionary, barree := false, percee := false) -> Vector2:
 	var vue := float(conf.get("vue_px", 72))
 	var droit := (position - menace).normalized()
 	if droit == Vector2.ZERO:
@@ -1105,14 +1244,14 @@ func _choisir_cap(menace: Vector2, conf: Dictionary, barree := false) -> Vector2
 	var avant: Vector2 = troupeau.get("cap", Vector2.ZERO) if not troupeau.is_empty() else _cap
 	var choix := droit
 	if barree or _route_libre(position, droit, vue) < vue:
-		var ecart := minf(float(conf.get("ecart_menace_px", 24)), position.distance_to(menace) * 0.7)
+		var ecart := 6.0 if percee else minf(float(conf.get("ecart_menace_px", 24)), position.distance_to(menace) * 0.7)
 		var mieux := -INF
 		choix = Vector2.ZERO
 		for k in 16:
 			var dir := droit.rotated(TAU * k / 16.0)
 			var l := _route_libre(position, dir, vue)
 			if l > 0.0 and barree:
-				l = _route_degagee(dir, minf(l, vue * 0.5))
+				l = _route_degagee(dir, l if percee else minf(l, vue * 0.5))
 			if l <= 0.0:
 				continue
 			var bout := position + dir * l
@@ -1120,6 +1259,8 @@ func _choisir_cap(menace: Vector2, conf: Dictionary, barree := false) -> Vector2
 			if Geometry2D.get_closest_point_to_segment(menace, position, bout).distance_to(menace) < ecart:
 				continue
 			var note := bout.distance_to(menace) + l + dir.dot(avant) * float(conf.get("constance_px", 30))
+			if percee:
+				note = l
 			if note > mieux:
 				mieux = note
 				choix = dir
@@ -1239,12 +1380,12 @@ var _reseau_s := 0.0             # tant qu'il en arrive, la bête suit celle de 
 
 
 func pour_reseau() -> Array:
-	return [position, String(sprite.animation), sprite.flip_h, visible, _hauteur_vol, blessures]
+	return [position, String(sprite.animation), sprite.flip_h, visible, _hauteur_vol, blessures, abattue]
 
 
 func recevoir_position(p) -> void:
-	if p is Array and p.size() == 6 and p[0] is Vector2 and p[0].is_finite() and p[1] is String and p[2] is bool \
-			and p[3] is bool and p[4] is float and p[5] is int and sprite != null and not epuise:
+	if p is Array and p.size() == 7 and p[0] is Vector2 and p[0].is_finite() and p[1] is String and p[2] is bool \
+			and p[3] is bool and p[4] is float and p[5] is int and p[6] is bool and sprite != null and not epuise and not abattue:
 		_reseau = p
 		_reseau_s = 1.0
 
@@ -1263,12 +1404,128 @@ func _suivre_reseau(delta: float) -> void:
 		queue_redraw()
 	_peur = "calme" if visible and _reseau[4] <= 0.0 else ("envol" if visible else "cache")
 	sprite.flip_h = _reseau[2]
+	if _reseau[6]:
+		position = but
+		_carcasse_s = float(Chasse.reglages("reaction").get("carcasse_s", 360))
+		_tomber(true)
+		return
 	if sprite.animation != _reseau[1] and sprite.sprite_frames.has_animation(_reseau[1]):
 		sprite.play(_reseau[1])
 	if _hauteur_vol != _reseau[4]:
 		_hauteur_vol = _reseau[4]
 		sprite.offset.y = _offset_sol - round(_hauteur_vol)
 		queue_redraw()
+
+
+# ------------------------------------------------------------------ réactions d'une bête chassée
+var _sursaut := 0.0              # elle vient d'être touchée
+var _dir_coup := Vector2.RIGHT
+var _aguets := 0.0               # tête levée, elle écoute
+var _surprise := 0.0             # le temps qu'elle comprenne avant de détaler
+var _souffle := 1.0              # 1 : fraîche ; 0 : à bout de souffle
+var _sang := 0.0
+var _charge: Dictionary = {}     # charge d'une bête dangereuse blessée
+
+
+## Elle s'enfuit (vrai aussi chez un invité, qui ne voit que son allure).
+func fuit() -> bool:
+	return _peur == "fuite" or (sprite != null and _reseau_s > 0.0 and sprite.animation.begins_with("fuite"))
+
+
+## Un trait planté à côté, un cri : elle détale.
+func alarmer(depuis: Vector2) -> void:
+	if Chasse.est_predateur(def) or abattue or _reseau_s > 0.0:
+		return
+	_menace = depuis
+	_fuite_blessee = maxf(_fuite_blessee, Etat.temps_jeu + 1.0)
+
+
+## Le coup la secoue un instant avant qu'elle ne réagisse.
+func _sursauter(delta: float) -> bool:
+	if _sursaut <= 0.0:
+		return false
+	_sursaut -= delta
+	var c := Chasse.reglages("reaction")
+	var part := clampf(_sursaut / maxf(0.01, float(c.get("sursaut_s", 0.2))), 0.0, 1.0)
+	sprite.position = (_dir_coup * float(c.get("sursaut_px", 3)) * sin(PI * part)).round()
+	sprite.modulate = Color(1.0, 0.82, 0.78, sprite.modulate.a) if _sursaut > 0.0 else Color(1, 1, 1, sprite.modulate.a)
+	if _sursaut <= 0.0:
+		sprite.position = Vector2.ZERO
+	return true
+
+
+func _guetter(h: Node2D, entendu: bool, delta: float) -> void:
+	if entendu and float(h.get("allure_vue")) > 4.0:
+		_aguets = float(Chasse.reglages("approche").get("aguets_s", 2.5))
+	else:
+		_aguets = maxf(0.0, _aguets - delta)
+
+
+## Part de sa vitesse qui lui reste : une bête qui court s'essouffle.
+func _essouffler(delta: float) -> float:
+	var c := Chasse.reglages("souffle")
+	if _peur == "fuite":
+		_souffle = maxf(0.0, _souffle - delta / float(c.get("duree_s", 4.0)))
+	else:
+		_souffle = minf(1.0, _souffle + delta / float(c.get("recuperation_s", 12.0)))
+	return lerpf(float(c.get("fatigue", 0.55)), 1.0, clampf(_souffle * 4.0, 0.0, 1.0))
+
+
+## Blessée, elle laisse une piste de gouttes que l'on peut suivre.
+func _perdre_du_sang(chemin: float) -> void:
+	if blessures <= 0 or carte.effets == null or not carte.en_vue(position):
+		return
+	_sang += chemin
+	if _sang >= float(Chasse.reglages("reaction").get("gouttes_px", 16)):
+		_sang = 0.0
+		carte.effets.emettre("gouttes", position)
+
+
+## Une bête dangereuse blessée fait face, gratte le sol, puis fonce tout droit vers l'endroit où se
+## tenait le chasseur : un pas de côté suffit pour l'éviter.
+func _foncer(delta: float) -> bool:
+	if _charge.is_empty():
+		return false
+	var c := Chasse.reglages("charge")
+	var sur = _charge["sur"]
+	if float(_charge["attente"]) > 0.0:
+		if not is_instance_valid(sur):
+			_charge = {}
+			return false
+		_charge["attente"] = float(_charge["attente"]) - delta
+		_animer("idle", sur.position - position)
+		sprite.position.x = roundf(sin(Etat.temps_jeu * 40.0))
+		if carte.effets:
+			carte.effets.pas(self, "fuite")
+			if _rng.randf() < delta * 14.0:
+				carte.effets.emettre("poussiere_sabots", position, position - sur.position)
+		if float(_charge["attente"]) <= 0.0:
+			sprite.position.x = 0.0
+			_charge["dir"] = (sur.position - position).normalized()
+			_charge["reste"] = float(c.get("distance_px", 120))
+			_peur = "fuite"         # elle peut quitter son biome
+		return true
+	var pas := float(c.get("vitesse_px_s", 125)) * delta
+	var dir: Vector2 = _charge["dir"]
+	_animer("fuite", dir)
+	if carte.effets:
+		carte.effets.pas(self, "fuite")
+	_charge["reste"] = float(_charge["reste"]) - pas
+	var libre := _pas(dir, pas)
+	for h in carte.humains():
+		if is_instance_valid(h) and not (h.membre_id in _charge["touches"]) \
+				and h.position.distance_to(position) <= Chasse.corps(self) + float(c.get("contact_px", 5)):
+			_charge["touches"].append(h.membre_id)
+			var rp: Dictionary = _charge["riposte"]
+			var m := Etat.membre(h.membre_id)
+			if not m.is_empty():
+				Etat.dire(str(rp.get("message_touche", "%s est blessé.")) % m["nom"])
+			Chasse.bousculer(h, position)
+			Etat.blesser(h.membre_id, float(rp.get("degats", 10)), str(rp.get("cause", "une bête blessée")))
+	if not libre or float(_charge["reste"]) <= 0.0:
+		_charge = {}
+		_fuite_blessee = Etat.temps_jeu + float(Donnees.chasse.get("fuite_blessee_s", 2.0))
+	return true
 
 
 # ------------------------------------------------------------------ prédateurs
@@ -1292,8 +1549,15 @@ func _chasser(pr: Dictionary, delta: float) -> bool:
 	var rep: Vector2 = carte.repoussoir_proche(position)
 	if rep.x != INF:
 		_reculer(rep, 2.0)
+	if _furie > Etat.temps_jeu and _recul <= 0.0:
+		# blessé, il se retourne contre le chasseur, de jour comme de nuit
+		if _proie != null and is_instance_valid(_proie) and not carte.est_protege(_proie.position):
+			_attaquer(pr, reg, v, delta)
+			return true
+		_furie = -1.0
 	if _recul > 0.0:
 		_recul -= delta
+		_perdre_du_sang(v * 0.8 * delta)
 		_lacher_proie()
 		var dd := _fuir(_menace, v * 0.8 * delta)
 		_animer("fuite" if dd != Vector2.ZERO else "idle", dd if dd != Vector2.ZERO else _menace - position)
@@ -1327,7 +1591,16 @@ func _chasser(pr: Dictionary, delta: float) -> bool:
 	return true
 
 
-## Grogne, charge, mord une fois puis s'éloigne.
+var _furie := -1.0               # blessé, il en veut au chasseur jusqu'à cet instant
+var _ramasse := 0.0              # il ramasse ses forces avant de bondir
+var _bond := 0.0                 # temps de bond restant
+var _bond_duree := 0.0
+var _dir_bond := Vector2.RIGHT
+var _reprise := 0.0              # il a manqué : il se reprend
+var _essais := 0
+
+
+## Grogne, charge, bondit vers l'endroit où était sa proie (elle peut s'écarter), mord une fois puis s'éloigne.
 func _attaquer(pr: Dictionary, reg: Dictionary, v: float, delta: float) -> void:
 	var vers := _proie.position - position
 	if _guet > 0.0:
@@ -1335,10 +1608,47 @@ func _attaquer(pr: Dictionary, reg: Dictionary, v: float, delta: float) -> void:
 		_guet -= delta
 		_animer("idle", vers)
 		return
-	if vers.length() > float(pr.get("morsure_px", 14)):
+	var c := Chasse.reglages("predateur")
+	if _reprise > 0.0:
+		_reprise -= delta       # il a manqué son bond : le temps de s'écarter ou de frapper
+		_animer("idle", vers)
+		return
+	if _bond > 0.0:
+		_bond -= delta
+		var libre := _pas(_dir_bond, float(c.get("bond_vitesse_px_s", 170)) * delta)
+		_animer("fuite", _dir_bond)
+		sprite.position.y = -4.0 * sin(PI * clampf(_bond / maxf(0.01, _bond_duree), 0.0, 1.0))
+		if position.distance_to(_proie.position) <= float(pr.get("morsure_px", 14)):
+			_mordre(pr, reg)
+		elif _bond <= 0.0 or not libre:
+			_bond = 0.0
+			sprite.position.y = 0.0
+			_essais += 1
+			_reprise = float(c.get("reprise_s", 0.8))
+			if _essais >= int(c.get("essais", 3)):
+				_reculer(_proie.position, float(reg.get("recul_apres_morsure_s", 4.0)))
+		return
+	if _ramasse > 0.0:
+		# il vise à mi-élan : qui bouge de côté ensuite lui échappe
+		var mi := float(c.get("ramasse_s", 0.35)) / 2.0
+		if _ramasse > mi and _ramasse - delta <= mi:
+			_dir_bond = vers.normalized() if vers != Vector2.ZERO else Vector2.RIGHT
+		_ramasse -= delta
+		_animer("idle", vers)
+		if _ramasse <= 0.0:
+			_bond_duree = (float(c.get("bond_px", 34)) + 10.0) / float(c.get("bond_vitesse_px_s", 170))
+			_bond = _bond_duree
+		return
+	if vers.length() > float(c.get("bond_px", 34)):
 		var dd := _contourner(vers.normalized(), minf(v * delta, vers.length()), true)
 		_animer("fuite", dd if dd != Vector2.ZERO else vers)
 		return
+	_ramasse = float(c.get("ramasse_s", 0.35))
+
+
+func _mordre(pr: Dictionary, reg: Dictionary) -> void:
+	sprite.position.y = 0.0
+	Chasse.bousculer(_proie, position)
 	var m := Etat.membre(_proie.membre_id)
 	if not m.is_empty():
 		Etat.dire(pr.get("message_morsure", "%s est blessé !") % m["nom"])
@@ -1522,6 +1832,12 @@ func _lacher_proie() -> void:
 	if _proie != null:
 		_proie = null
 		_guet = 0.0
+		_ramasse = 0.0
+		_bond = 0.0
+		_reprise = 0.0
+		_essais = 0
+		if sprite and _hauteur_vol <= 0.0:
+			sprite.position.y = 0.0
 	if _recul <= 0.0 and _peur == "fuite":
 		_peur = "calme"
 
@@ -1599,7 +1915,7 @@ func dans_l_eau_entier(p: Vector2) -> bool:
 ## L'outil qu'il faudrait tenir pour agir sur cet objet quand rien d'utile n'est en main, ou "" :
 ## son icône s'affiche au-dessus de l'objet visé (le plus simple des outils qui conviennent).
 func outil_manquant() -> String:
-	if epuise or not est_interactif():
+	if epuise or abattue or not est_interactif() or Chasse.est_predateur(def):
 		return ""
 	var req_t: Dictionary = def.get("requiert", {})
 	if req_t.has("technologie") and not (Technologies.etat(req_t["technologie"]) in req_t["etats"]):
@@ -1784,6 +2100,8 @@ func cout_action() -> Dictionary:
 
 
 func nom_affiche() -> String:
+	if abattue:
+		return "%s, à dépecer" % str(def.get("nom", ""))
 	return str(_si_eteint().get("nom", def.get("nom", ""))) if eteint else str(def.get("nom", ""))
 
 
@@ -2031,12 +2349,12 @@ func maj_plan() -> void:
 
 ## L'objet a-t-il changé depuis sa naissance ? Sinon son état n'a pas à être gardé (carte.noter_etat).
 func a_change() -> bool:
-	return epuise or usages > 0 or entaille_a >= 0.0 or repousse_restante > 0.0 or vie > 0.0 or restes > 0 or not chantier.is_empty()
+	return epuise or abattue or usages > 0 or entaille_a >= 0.0 or repousse_restante > 0.0 or vie > 0.0 or restes > 0 or not chantier.is_empty()
 
 
 ## La même question, pour un état déjà écrit dans une sauvegarde.
 static func etat_change(d: Dictionary) -> bool:
-	return d.get("epuise", false) or int(d.get("usages", 0)) > 0 or float(d.get("entaille_a", -1.0)) >= 0.0 or float(d.get("repousse", 0.0)) > 0.0 \
+	return d.get("epuise", false) or d.get("abattue", false) or int(d.get("usages", 0)) > 0 or float(d.get("entaille_a", -1.0)) >= 0.0 or float(d.get("repousse", 0.0)) > 0.0 \
 		or float(d.get("vie", -1.0)) > 0.0 or int(d.get("restes", 0)) > 0 or not d.get("chantier", {}).is_empty()
 
 
@@ -2044,6 +2362,8 @@ func vers_dict() -> Dictionary:
 	var d := {"usages": usages, "epuise": epuise, "repousse": repousse_restante, "restes": restes, "vie": vie}
 	if eteint:
 		d["eteint"] = true
+	if abattue and not epuise:
+		d["abattue"] = {"butin": _butin.duplicate(), "s": _carcasse_s, "x": position.x, "y": position.y, "gauche": sprite != null and sprite.flip_h}
 	if not chantier.is_empty():
 		d["chantier"] = chantier.duplicate()
 	if entaille_a >= 0.0:
@@ -2070,6 +2390,15 @@ func depuis_dict(d: Dictionary) -> void:
 	if not chantier.is_empty():
 		maj_plan.call_deferred()
 	_revoir_traitement()
+	if d.get("abattue") is Dictionary and not d.get("epuise", false):
+		var ab: Dictionary = d["abattue"]
+		position = Vector2(float(ab["x"]), float(ab["y"]))
+		_carcasse_s = float(ab["s"])
+		for id in ab["butin"]:
+			_butin[str(id)] = int(ab["butin"][id])
+		if sprite:
+			sprite.flip_h = bool(ab.get("gauche", false))
+		_tomber(false)
 	if d.get("epuise", false):
 		epuise = true
 		var ep: Dictionary = def.get("epuisement", {})
@@ -2108,7 +2437,7 @@ func _haut_dessin() -> float:
 ## Au-dessus d'une bête, sans texte : la vigueur qui lui reste une fois touchée, et, pour une bête
 ## qui se chasse en groupe, une silhouette par chasseur qu'il faut (pâle tant qu'il n'est pas là).
 func _dessiner_chasse() -> void:
-	if epuise:
+	if epuise or abattue:
 		return
 	var y := _haut_dessin() - 6.0
 	if blessures > 0:

@@ -49,6 +49,19 @@ func _initialize() -> void:
 			multiples.append(t["id"])
 	verifier(multiples.is_empty(), "chaque savoir n'a qu'un savoir parent %s" % [multiples])
 
+	# aucun savoir du Moyen Âge ou d'après sans être passé par l'Antiquité classique, et sans or ni argent
+	# (23/12 : la charrue lourde, fille du fer, s'apprenait avant l'alphabet)
+	for t in D.technologies:
+		if T.epoque(t["id"]) < T.epoque("charrue_lourde"):
+			continue
+		var lignee := []
+		var id: String = t["id"]
+		while D.technologies_par_id.has(id):
+			lignee.append(id)
+			var pere: Array = D.technologies_par_id[id].get("prerequis", [])
+			id = str(pere[0]) if not pere.is_empty() else ""
+		verifier("alphabet" in lignee and not ("orfevrerie" in lignee or "argent" in lignee), "%s vient après l'alphabet, sans or ni argent" % t["nom"])
+
 	# le pont de rondins (5 800 ans) ne s'apprend pas juste après la taille du silex :
 	# il attend son parent, la pierre polie (la hache qui abat les troncs)
 	maitriser("taille_silex")

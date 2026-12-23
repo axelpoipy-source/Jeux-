@@ -93,6 +93,47 @@
       "fondu": 0.5,
       "sol": "reste"
     },
+    "touche": {
+      "couleurs": ["ocre_rouge_1", "ocre_rouge_2"],
+      "nombre": [2, 4],
+      "taille_px": [1, 1],
+      "hauteur": 8,
+      "dispersion": 2,
+      "vitesse_sol": [8, 18],
+      "angle": 100,
+      "elan": [8, 18],
+      "gravite": 130,
+      "frein": 1.5,
+      "duree_s": [2.5, 4.0],
+      "fondu": 0.5,
+      "sol": "reste"
+    },
+    "gouttes": {
+      "couleurs": ["ocre_rouge_1"],
+      "nombre": [1, 2],
+      "taille_px": [1, 2],
+      "hauteur": 0,
+      "dispersion": 2,
+      "duree_s": [14, 18],
+      "fondu": 0.4,
+      "sol": "reste"
+    },
+    "poussiere_chute": {
+      "couleurs": ["sable_2", "sable_3", "terre_4"],
+      "nombre": [8, 12],
+      "taille_px": [1, 2],
+      "hauteur": 0.5,
+      "dispersion": 8,
+      "vitesse_sol": [8, 20],
+      "angle": 360,
+      "elan": [3, 9],
+      "gravite": 0,
+      "frein": 3.5,
+      "duree_s": [0.5, 0.9],
+      "fondu": 0.7,
+      "opacite": 0.55,
+      "sol": "reste"
+    },
     "poussiere_pas": {
       "couleurs": ["sable_2", "sable_3", "terre_4"],
       "nombre": [1, 2],
@@ -227,6 +268,20 @@
     "course": {"effet": "poussiere_pas", "tous_les_px": 12},
     "fuite": {"effet": "poussiere_sabots", "tous_les_px": 10},
     "gue": {"effet": "eclaboussure_pas", "tous_les_px": 9}
+  },
+  "chute": {
+    "_doc": "Un arbre abattu bascule autour de sa souche au lieu de disparaître (critique du 23/12) : catégories d'objets concernées ; il craque et penche (craque_s, craque_deg), tombe (tombe_s) du côté opposé au bûcheron jusqu'à couche_deg, rebondit un peu (rebond_deg, rebond_s), reste couché (repos_s) puis s'efface (fondu_s). Les durées suivent le son « arbre_tombe » : il craque vers 1,4 s, touche terre vers 3,1 s. effet : particules semées le long du fût quand il touche terre, tous les effet_px.",
+    "categories": ["arbre"],
+    "craque_s": 1.4,
+    "craque_deg": 4,
+    "tombe_s": 1.7,
+    "couche_deg": 84,
+    "rebond_deg": 4,
+    "rebond_s": 0.22,
+    "repos_s": 0.9,
+    "fondu_s": 0.8,
+    "effet": ["feuilles", "poussiere_sabots"],
+    "effet_px": 12
   },
   "souffle": {
     "_doc": "Buée du souffle quand il fait froid (biome, saison ou temps froid) : personnages et bêtes proches de la caméra, à l'intervalle tiré dans intervalle_s, devant la tête (part de la largeur et de la hauteur de l'image).",

@@ -996,7 +996,14 @@
       "chasse": {
         "taille": "moyen",
         "poids_kg": 100,
-        "robustesse": 4
+        "robustesse": 4,
+        "riposte": {
+          "chance": 0.35,
+          "degats": 7,
+          "message": "Le sanglier charge : écarte-toi !",
+          "message_touche": "%s est blessé par un sanglier.",
+          "cause": "un sanglier"
+        }
       }
     },
     {
@@ -3039,7 +3046,7 @@
         "predateur": {
           "detection_px": 70,
           "detection_nuit": 2.0,
-          "vitesse_traque_px_s": 48,
+          "vitesse_traque_px_s": 74,
           "morsure_px": 14,
           "degats": 18,
           "recharge_s": 1.6,
@@ -3056,7 +3063,21 @@
       "libelle_action": "Effrayer (crier, agiter les bras)",
       "duree_usage": 0.8,
       "evenement": "predateur_effraye",
-      "portee_action_px": 60
+      "portee_action_px": 60,
+      "chasse": {
+        "taille": "moyen",
+        "poids_kg": 45,
+        "robustesse": 5,
+        "chasseurs": 1,
+        "butin": {
+          "viande_crue": 3,
+          "peau": 1,
+          "os": 1
+        }
+      },
+      "epuisement": {
+        "apres_usages": 1
+      }
     },
     {
       "id": "ours",
@@ -3177,7 +3198,7 @@
         "predateur": {
           "detection_px": 60,
           "detection_nuit": 1.3,
-          "vitesse_traque_px_s": 34,
+          "vitesse_traque_px_s": 64,
           "morsure_px": 14,
           "degats": 35,
           "recharge_s": 2.4,
@@ -3194,7 +3215,22 @@
       "libelle_action": "Effrayer (crier, agiter les bras)",
       "duree_usage": 0.8,
       "evenement": "predateur_effraye",
-      "portee_action_px": 60
+      "portee_action_px": 60,
+      "chasse": {
+        "taille": "grand",
+        "poids_kg": 450,
+        "robustesse": 18,
+        "chasseurs": 1,
+        "butin": {
+          "viande_crue": 12,
+          "peau": 2,
+          "os": 3,
+          "graisse": 4
+        }
+      },
+      "epuisement": {
+        "apres_usages": 1
+      }
     },
     {
       "id": "lion_cavernes",
@@ -3278,7 +3314,7 @@
         "predateur": {
           "detection_px": 90,
           "detection_nuit": 1.6,
-          "vitesse_traque_px_s": 58,
+          "vitesse_traque_px_s": 84,
           "morsure_px": 14,
           "degats": 30,
           "recharge_s": 2.0,
@@ -3295,7 +3331,22 @@
       "libelle_action": "Effrayer (crier, agiter les bras)",
       "duree_usage": 0.8,
       "evenement": "predateur_effraye",
-      "portee_action_px": 60
+      "portee_action_px": 60,
+      "chasse": {
+        "taille": "grand",
+        "poids_kg": 250,
+        "robustesse": 12,
+        "chasseurs": 1,
+        "butin": {
+          "viande_crue": 8,
+          "peau": 2,
+          "os": 2,
+          "graisse": 1
+        }
+      },
+      "epuisement": {
+        "apres_usages": 1
+      }
     },
     {
       "id": "hyene",
@@ -3379,7 +3430,7 @@
         "predateur": {
           "detection_px": 70,
           "detection_nuit": 1.8,
-          "vitesse_traque_px_s": 46,
+          "vitesse_traque_px_s": 70,
           "morsure_px": 14,
           "degats": 15,
           "recharge_s": 1.4,
@@ -3396,7 +3447,21 @@
       "libelle_action": "Effrayer (crier, agiter les bras)",
       "duree_usage": 0.8,
       "evenement": "predateur_effraye",
-      "portee_action_px": 60
+      "portee_action_px": 60,
+      "chasse": {
+        "taille": "moyen",
+        "poids_kg": 55,
+        "robustesse": 5,
+        "chasseurs": 1,
+        "butin": {
+          "viande_crue": 3,
+          "peau": 1,
+          "os": 1
+        }
+      },
+      "epuisement": {
+        "apres_usages": 1
+      }
     },
     {
       "id": "grotte",
