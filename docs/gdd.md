@@ -91,6 +91,10 @@ Technologie clé de l'âge courant → matériau trouvé en exploration → tech
 
 Chaque événement et chaque technologie maîtrisée laisse une trace (prop ou tuile altérée, durée de vie, fondu). Saisons et cycle jour-nuit teintent les fonds (phase 2). Un seul système générique (CLAUDE.md §6).
 
+## Mode créatif (23/12, demande d'Axel : « comme dans Minecraft »)
+
+Au début d'une partie, on choisit « Survie » (le jeu décrit ici) ou « Créatif ». En créatif : toutes les ressources sans fin, tous les savoirs acquis, bâtiments posés finis d'un geste, arbres, rochers, bêtes et gens à placer, une gomme pour tout effacer ; ni faim, ni soif, ni fatigue, ni blessure, ni attaque. Le joueur règle l'heure, la saison, le ciel, son allure et l'époque. L'ordre de l'histoire ne vaut qu'en survie. Les deux modes ont chacun leur sauvegarde ; on passe de l'un à l'autre dans les Réglages.
+
 ## Survie et défaite roguelite
 
 - **Plus d'eau ou plus de nourriture : la vie baisse** (demande d'Axel, 22/12). À zéro, la soif retire 1 de santé par seconde (100 s pour réagir), la faim 0,5 (200 s) ; les deux s'ajoutent. Tant que le manque dure, la santé ne remonte pas (ni repos, ni feu) ; boire ou manger arrête la chute aussitôt. Le cœur tressaute, l'icône de ce qui manque palpite au-dessus de la tête et une phrase au-dessus de la tête le dit. Au feu de la tribu, des réserves vides ou une eau trop loin font baisser l'état de la tribu à vue d'œil (40 ou 60 par journée), sans attendre l'aube ; le cœur reste affiché et dit alors la vie de la tribu. Trois avertissements se suivent au-dessus du personnage : pas assez à manger pour demain, plus rien, puis « l'un de vous mourra à l'aube » (`population.json`, `alertes`). Quand le personnage joué meurt, une fenêtre dit qui est mort, de quoi, et qui on joue maintenant ; un autre membre, une phrase. Réglages : `data/besoins.json` (`a_zero`), `data/population.json` (`perte_manque_jour`).

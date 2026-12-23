@@ -399,3 +399,12 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 - Un rocher déchaussé donne deux pierres, jamais son silex ou son ocre : pour le minerai, il faut le pic.
 - Rien ne repousse là où l'on a dégagé. Les villageois ne dégagent pas d'eux-mêmes.
 - Dans la cité vue d'en haut, tracer un quartier écarte déjà la nature ; un bâtiment posé un à un, lui, demande d'avoir dégagé à pied.
+
+## Mode créatif (23/12)
+- Chaque chose posée est gardée une par une dans la sauvegarde (`carte.places`) et regardée souvent : plusieurs milliers d'objets posés au même endroit ralentiraient le jeu. À ranger par morceau de carte si le besoin s'en fait sentir.
+- On pose sur la carte et on efface ; on ne change ni le sol, ni l'eau, ni le relief.
+- La fin du jeu n'est pas là : trois époques au choix, celles dont l'habillage existe. Le choix d'une époque change l'interface et permet la cité, il ne cache aucun objet.
+- Figer l'heure ou la saison ne fige que le ciel : les jours continuent de se compter, les plantes de repousser.
+- Les oiseaux, bêtes et voyageurs posés vivent leur vie : ils bougent, fuient, et ne restent pas là où on les a mis.
+- À plusieurs, l'hôte choisit le mode ; un invité pose et efface chez lui par le même chemin que les autres gestes, sans qu'une vraie partie à deux l'ait encore éprouvé.
+- La vue de la cité d'en haut garde ses propres outils : la gomme n'y est pas proposée.
