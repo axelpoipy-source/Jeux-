@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://ffm1tk87dgq"
-path="res://.godot/imported/couverture_peaux_tribu_pl_femme.png-11d1a50373837065c6590b1e3b41ddd2.ctex"
+uid="uid://4swih077riq7"
+path="res://.godot/imported/ombre_tribu_pl_enfant.png-55af7a6eadd3eafa7082c547ab020d56.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/sommeil/couverture_peaux_tribu_pl_femme.png"
-dest_files=["res://.godot/imported/couverture_peaux_tribu_pl_femme.png-11d1a50373837065c6590b1e3b41ddd2.ctex"]
+source_file="res://assets/sprites/sommeil/ombre_tribu_pl_enfant.png"
+dest_files=["res://.godot/imported/ombre_tribu_pl_enfant.png-55af7a6eadd3eafa7082c547ab020d56.ctex"]
 
 [params]
 

@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dea54288wh848"
-path="res://.godot/imported/couverture_feuilles_heros_pl.png-cbc51695c484d7dd4f4c7f24c57353d0.ctex"
+uid="uid://1gwf5dfnuc2h"
+path="res://.godot/imported/couche_peaux_2.png-2f0cef8413d41e5059df80abc25a7afb.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/sommeil/couverture_feuilles_heros_pl.png"
-dest_files=["res://.godot/imported/couverture_feuilles_heros_pl.png-cbc51695c484d7dd4f4c7f24c57353d0.ctex"]
+source_file="res://assets/sprites/sommeil/couche_peaux_2.png"
+dest_files=["res://.godot/imported/couche_peaux_2.png-2f0cef8413d41e5059df80abc25a7afb.ctex"]
 
 [params]
 

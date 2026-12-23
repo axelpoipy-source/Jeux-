@@ -574,8 +574,8 @@
       "sprite": {
         "feuille": "sprites/sommeil/lit_feuilles_1.png",
         "cadre": [
-          28,
-          20
+          30,
+          24
         ],
         "animations": {
           "statique": {

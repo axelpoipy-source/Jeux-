@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cckp0cxa4mn7a"
-path="res://.godot/imported/couverture_feuilles_tribu_pl_homme.png-1c7d07b00b0ea387a22a7b11d963b0c1.ctex"
+uid="uid://dqifunu82luse"
+path="res://.godot/imported/couronne.png-bc7265345a744df0e529e6a16d3328fe.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/sommeil/couverture_feuilles_tribu_pl_homme.png"
-dest_files=["res://.godot/imported/couverture_feuilles_tribu_pl_homme.png-1c7d07b00b0ea387a22a7b11d963b0c1.ctex"]
+source_file="res://assets/ui/couronne.png"
+dest_files=["res://.godot/imported/couronne.png-bc7265345a744df0e529e6a16d3328fe.ctex"]
 
 [params]
 
