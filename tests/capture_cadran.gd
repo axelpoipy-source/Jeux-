@@ -6,6 +6,8 @@ extends SceneTree
 const MOMENTS := {"ete": 0.6, "automne": 1.45, "hiver": 2.5, "printemps": 3.8}    # en saisons depuis le départ
 const AGES := ["antiquite", "fer", "classique", "medieval"]
 
+const IMAGES := ["cadran_saisons.png", "calendrier.png", "calendrier_grand.png"]
+
 var _partie: Node
 var _n := 0
 var _dossier := "/tmp"
@@ -51,10 +53,20 @@ func _derouler(tactile: bool) -> void:
 		await _attendre(20)
 		await _cap(m)
 	for a in AGES:
-		donnees.habillage_textures["ui/cadran_saisons.png"] = "ui/%s/cadran_saisons.png" % a
+		for image in IMAGES:
+			donnees.habillage_textures["ui/" + image] = "ui/%s/%s" % [a, image]
 		await _attendre(8)
 		await _cap("age_" + a)
-	donnees.habillage_textures.erase("ui/cadran_saisons.png")
+	for image in IMAGES:
+		donnees.habillage_textures.erase("ui/" + image)
+	# la nuit, puis l'aube du nouvel an : les trois rouleaux du calendrier tournent ensemble
+	var jour: float = etat._tribu()["duree_jour_s"]
+	etat.temps_jeu = jour * 3.85
+	await _attendre(12)
+	await _cap("nuit")
+	etat.temps_jeu = jour * 28.0 + 0.9
+	await _attendre(3)
+	await _cap("rouleaux")
 	# la bulle au survol
 	var p: Vector2 = root.get_final_transform() * (hud.transform * (hud._besoins.position + Vector2(65, 8)))
 	Input.warp_mouse(p)
@@ -64,6 +76,14 @@ func _derouler(tactile: bool) -> void:
 	root.push_input(ev)
 	await _attendre(12)
 	await _cap("survol")
+	p = root.get_final_transform() * (hud.transform * (hud._besoins.position + hud._calendrier.position + hud._calendrier.size / 2.0))
+	Input.warp_mouse(p)
+	ev = ev.duplicate()
+	ev.position = p
+	ev.global_position = p
+	root.push_input(ev)
+	await _attendre(12)
+	await _cap("survol_calendrier")
 	hud.basculer("tribu")
 	await _attendre(15)
 	await _cap("tribu")
