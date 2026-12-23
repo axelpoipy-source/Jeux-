@@ -91,6 +91,11 @@ func _ready() -> void:
 	get_viewport().size_changed.connect(_ajuster_racine)
 	_ajuster_racine()
 
+	# les repères que le joueur a posés sur la carte du monde, sous tout le reste de l'interface
+	var epingles := EpinglesEcran.new()
+	epingles.hud = self
+	_racine.add_child(epingles)
+
 	_besoins = Control.new()
 	_besoins.position = Vector2(6, 6)
 	_besoins.custom_minimum_size = Vector2(70, 20)
@@ -3385,7 +3390,8 @@ func _atlas() -> Atlas:
 
 
 ## Fenêtre de la carte : la peau dessinée de tout ce que la tribu a vu (scripts/vue_atlas.gd), et en
-## dessous trois galets : dézoomer, revenir sur le personnage, zoomer. Pas d'autre texte que le titre.
+## dessous des galets : poser un repère ici, dézoomer, revenir sur le personnage, zoomer, montrer ou
+## cacher ses repères à l'écran de jeu. Pas d'autre texte que le titre.
 func _remplir_carte(boite: Control) -> void:
 	var a := _atlas()
 	if a == null:
@@ -3401,7 +3407,28 @@ func _remplir_carte(boite: Control) -> void:
 	rangee.alignment = BoxContainer.ALIGNMENT_CENTER
 	rangee.add_theme_constant_override("separation", 8)
 	boite.add_child(rangee)
-	_boutons_vue(rangee, vue, "Revenir sur moi", Vector2(22, 22))
+	var conf: Dictionary = Donnees.atlas.get("epingles", {})
+	var taille := Vector2(28 if _barre_tactile else 22, 22)
+	var bouton := func(nom: String, action: Callable) -> Button:
+		var b := Button.new()
+		b.name = nom
+		b.custom_minimum_size = taille
+		b.focus_mode = Control.FOCUS_NONE
+		b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		b.pressed.connect(action)
+		rangee.add_child(b)
+		return b
+	var poser: Button = bouton.call("PoserRepere", vue.epingler_ici)
+	poser.icon = Donnees.texture(str(conf["icone_poser"]))
+	poser.tooltip_text = str(conf["nom_poser"])
+	_boutons_vue(rangee, vue, "Revenir sur moi", taille)
+	var oeil: Button = bouton.call("OeilReperes", vue.basculer_epingles)
+	var accorder := func():
+		oeil.icon = Donnees.texture(vue.icone_oeil(a.epingles_a_l_ecran))
+		oeil.tooltip_text = str(conf["nom_tous_montrer" if a.epingles_a_l_ecran else "nom_tous_cacher"])
+		oeil.disabled = a.epingles.is_empty()
+	accorder.call()
+	vue.epingles_changees.connect(accorder)
 
 
 # ------------------------------------------------------------------ campement
