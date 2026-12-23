@@ -206,6 +206,18 @@ func _se_degager() -> bool:
 var _fente_possible := false         # le geste en cours est un coup d'arme
 
 
+var _cueillette := false             # le dernier geste commencé ramasse ou cueille
+
+
+static func _se_cueille(o: Node) -> bool:
+	return is_instance_valid(o) and str(o.def.get("action", "")) in TriRamassage.gestes()
+
+
+## Il ramasse ou cueille, ou va le faire.
+func cueille() -> bool:
+	return (occupe() and _cueillette) or _se_cueille(cible_objet)
+
+
 ## Laisse là son geste ou sa marche.
 func interrompre() -> void:
 	if occupe() and not _couche:
@@ -863,6 +875,7 @@ func _pietine(delta: float) -> bool:
 
 # ------------------------------------------------------------------ vie autonome
 func _agir(o: Node) -> void:
+	_cueillette = _se_cueille(o)
 	if selectionne:
 		partie.agir_sur(o)
 		return

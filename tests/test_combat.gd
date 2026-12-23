@@ -256,6 +256,46 @@ func _jouer() -> void:
 			if is_instance_valid(x):
 				_p.monde.retirer_objet(x)
 		_p.monde.retirer_objet(b)
+	# tant qu'un fauve éveillé est tout près, la main tenue ne cueille plus rien : ni pendant qu'il recule
+	# après une morsure, ni quand il se tient là sans attaquer
+	E.ajouter({"lance": 1})
+	for cas in ["combat", "calme", "crié"]:
+		_heure(0.8 if cas != "calme" else 0.05)
+		_pre()
+		if cas == "crié":
+			E.retirer({"lance": E.quantite("lance")})
+		else:
+			E.equiper("lance")
+		var pierres: Array = []
+		for i in 16:
+			pierres.append(_p.monde.placer_objet("silex_sol", _lieu + Vector2.from_angle(i) * (8.0 + i * 2.0)))
+		b = _bete("ours", 30.0)
+		b.taniere = Vector2(INF, INF)
+		var fautes := 0
+		var pres := 0.0
+		var t4 := 0.0
+		var reste: int = pierres.size()
+		if cas == "combat":
+			b._furie = E.temps_jeu + 8.0
+			b._ennemi = h
+			b._proie = h
+			b._mordre(b.def["comportement"]["predateur"], {})      # il vient de mordre : il recule, encore tout près
+		while t4 < 6.0 and not b.abattue:
+			_p.ramasser_autour()
+			await process_frame
+			t4 += root.get_process_delta_time()
+			var n: int = pierres.filter(func(x): return is_instance_valid(x) and not x.epuise).size()
+			if h.position.distance_to(b.position) < 60.0:
+				pres += root.get_process_delta_time()
+				fautes += reste - n
+			reste = n
+			if h.cible_objet != null and h.cible_objet != b and h.position.distance_to(b.position) < 45.0:
+				fautes += 1
+		_v(pres > 0.3 and fautes == 0, "ours tout près (%s, %.1f s) : aucune cueillette (%d)" % [cas, pres, fautes])
+		for x in pierres:
+			if is_instance_valid(x):
+				_p.monde.retirer_objet(x)
+		_p.monde.retirer_objet(b)
 	# toucher une bête éloignée suffit
 	_heure(0.3)
 	E.ajouter({"lance": 1})

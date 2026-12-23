@@ -8,7 +8,8 @@ var _partie: Node
 var _n := 0
 var _ok := true
 var _etape := 0
-var _t0 := 0
+var _t0 := 0.0
+var _s := 0.0             # temps de jeu écoulé : compter les images donnait moins de marche sur une machine rapide
 var _nomade: Node = null
 var _recrue: Node2D = null
 var _p0 := Vector2.ZERO
@@ -43,9 +44,10 @@ func _elu_le_plus_proche(gen, g: Dictionary, prefixe: String) -> Vector2i:
 	return Vector2i(9999, 9999)
 
 
-func _process(_delta: float) -> bool:
+func _process(delta: float) -> bool:
+	_s += delta
 	_n += 1
-	if _n > 3000:
+	if _s > 60.0:
 		print("ÉCHEC délai dépassé à l'étape %d" % _etape)
 		print("ÉCHOUÉ")
 		quit(1)
@@ -104,9 +106,9 @@ func _process(_delta: float) -> bool:
 				break
 		verifier(_nomade != null, "un nomade adulte sur la carte")
 		_p0 = _nomade.position if _nomade else Vector2.ZERO
-		_t0 = _n
+		_t0 = _s
 		_etape = 1
-	if _etape == 1 and _n - _t0 == 200:
+	if _etape == 1 and _s - _t0 >= 3.4:
 		# ils errent : le groupe a bougé (ou s'est arrêté pour regarder le personnage)
 		print("nomade déplacé de %.1f px" % _nomade.position.distance_to(_p0))
 		verifier(_nomade.position.distance_to(_p0) > 3.0, "le groupe de nomades erre")
@@ -123,9 +125,9 @@ func _process(_delta: float) -> bool:
 		verifier(_recrue != null and _recrue.position.distance_to(_nomade.position) < 2.0, "la recrue apparaît là où était le nomade")
 		# le meneur s'éloigne : la recrue le suit
 		_partie.humain.aller_vers(_partie.humain.position + Vector2(80, 0))
-		_t0 = _n
+		_t0 = _s
 		_etape = 2
-	if _etape == 2 and _n - _t0 == 240:
+	if _etape == 2 and _s - _t0 >= 4.0:
 		var d: float = _recrue.position.distance_to(_partie.humain.position)
 		print("recrue à %.1f px du meneur" % d)
 		verifier(d < 60.0, "la recrue suit celui qu'on dirige")

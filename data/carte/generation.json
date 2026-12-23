@@ -903,7 +903,14 @@
     "rayon_seul_cases": 5,
     "part_min": 0.8,
     "ecart_solitaires_px": 140,
-    "territoire_troupeau_morceaux": 2
+    "territoire_troupeau_morceaux": 2,
+    "espace": {
+      "note": "Dans une harde, chaque bête garde de la place autour d'elle, au repos comme en fuite : une part de la largeur de son dessin, tirée une fois pour toutes entre les deux valeurs de part_largeur (l'écart est donc irrégulier). profondeur : de combien deux bêtes l'une derrière l'autre peuvent être plus proches que côte à côte. Elle ne regarde ses voisines que toutes les periode_s secondes, et ne s'installe jamais à plus de etalement_max_px du centre.",
+      "part_largeur": [0.55, 0.95],
+      "profondeur": 1.7,
+      "periode_s": 0.25,
+      "etalement_max_px": 95
+    }
   },
   "rencontres": {
     "note": "Demande d'Axel (18/12) : il y avait très peu de monde à cette époque, croiser des semblables doit être rare. La carte est découpée en territoires de n x n morceaux (un morceau = 24 cases = 24 m) ; la graine choisit un seul morceau par territoire, qui reçoit la rencontre avec la probabilité « chance ». Rien près du départ.",
