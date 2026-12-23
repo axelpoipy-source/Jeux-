@@ -32,6 +32,10 @@
     ],
     "_doc_plafond": "Taille qu'une cité peut tenir, d'après l'histoire : gros bourg avant l'écriture, puis il faut tenir des comptes, des lois, et amener l'eau. Le plus grand des savoirs maîtrisés compte."
   },
+  "tribu": {
+    "note": "La tribu (les membres nommés) à côté de la cité : ceux qui n'ont pas de place au camp dorment dans ses maisons (toits_part : part des places de la cité), et au-delà de membres_max un nouveau-né grandit parmi les habitants. Sans cela, une partie de 2 h 30 finissait à 25 membres, 17 sans toit et une tribu mourante au milieu de 800 habitants (joueur automatique, 23/12).",
+    "toits_part": 0.2, "membres_max": 10
+  },
   "rations": {
     "note": "Une ration nourrit un habitant pendant une journée. valeur : ce qu'elle vaut en points de nourriture (celle d'un adulte de la tribu, data/population.json).",
     "valeur": 45,

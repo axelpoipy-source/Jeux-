@@ -1618,6 +1618,9 @@ func _camp() -> bool:
 		var places := int(D.objets.get(pl, {}).get("camp", {}).get("places", 0)) if D.objets.get(pl, {}).get("camp") is Dictionary else 0
 		if deja.has(pl) and not (logement and places > 0):
 			continue
+		var cle := "camp:" + str(r["id"])
+		if float(_pause_obj.get(cle, 0.0)) > t:
+			continue
 		var v: Dictionary = p.camp.verifier(r)
 		# le plan fantôme se pose gratuitement ; le joueur automatique rassemble d'abord le coût
 		if v["ok"] and E.possede(r.get("cout", {})):
@@ -1629,8 +1632,14 @@ func _camp() -> bool:
 			var cout: Dictionary = r.get("cout", {})
 			for res in cout:
 				if E.disponible(res) < int(cout[res]):
-					_activite = "camp:" + str(r["id"])
+					_activite = cle
 					if _obtenir(res, int(cout[res]), 1):
+						# un joueur ne cherche pas une ressource introuvable pendant une heure
+						_temps_obj[cle] = float(_temps_obj.get(cle, 0.0)) + PAS_DECISION
+						if float(_temps_obj[cle]) > 300.0:
+							_temps_obj[cle] = 0.0
+							_pause_obj[cle] = t + 1200.0
+							_bloque(str(r["id"]), "bâtir : 5 min sans réunir %s" % res)
 						return true
 					break
 	return false
