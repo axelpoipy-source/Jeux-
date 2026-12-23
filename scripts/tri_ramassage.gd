@@ -133,8 +133,8 @@ static func actif() -> bool:
 ## Ce que donnerait le geste sur cet objet. D'un arbre à résine, l'entaille puis le bois ; d'une roche,
 ## sa pierre et la veine que l'on voit.
 static func _donne(o: Node) -> Array:
-	if o.epuise:
-		return o.def.get("epuisement", {}).get("restes", {}).get("ressource", {}).keys()
+	if o.epuise or o.sans_fruits():
+		return o.donne().keys()
 	var res: Array = o.def.get("ressource", {}).keys()
 	if o.def.has("entaille") and o.entaillable():
 		res += o.def["entaille"].get("ressource", {}).keys()

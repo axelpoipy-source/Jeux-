@@ -4221,6 +4221,10 @@ func _suivre_etiquette() -> void:
 	if pos.y + _etiquette.size.y > ecran.y - 2:
 		pos.y = p.y - _etiquette.size.y - 4
 	_etiquette.position = _hors_du_guide(pos, p).round()
+	# le nom d'une chose du monde ne s'écrit pas par-dessus une phrase
+	if not (_etiquette_de is Control) and _phrase != null and _phrase.visible \
+			and _phrase.get_global_rect().grow(2).intersects(_etiquette.get_global_rect()):
+		_etiquette.visible = false
 
 
 ## La bulle ne couvre jamais ce que dit le guide (critique du 23/12 : celle de la saison le cachait) :

@@ -812,8 +812,8 @@ static func _recette(id: String) -> Dictionary:
 
 func _donne(o: Node, res: String) -> bool:
 	var d: Dictionary = o.def
-	if o.epuise:
-		return d.get("epuisement", {}).get("restes", {}).get("ressource", {}).has(res)
+	if o.epuise or o.sans_fruits():
+		return o.donne().has(res)
 	# une roche : le minerai que l'on y voit (pierre verte, étain des graviers…)
 	if d.has("minage"):
 		var mid := Minage.minerai(o)
@@ -827,7 +827,7 @@ func _donne(o: Node, res: String) -> bool:
 func _donne_aliment(o: Node) -> bool:
 	if str(o.def.get("action", "")) in ["chasser", "pecher"]:
 		return false
-	for r in o.def.get("ressource", {}):
+	for r in (o.donne() if o.sans_fruits() else o.def.get("ressource", {})):
 		if Donnees.ressources.get(r, {}).get("aliment") != null:
 			return true
 	return false

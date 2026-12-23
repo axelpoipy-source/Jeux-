@@ -1122,7 +1122,9 @@ func agir_le_plus_proche() -> void:
 ## Touche d'action (ou bouton main) maintenue : dès que le meneur a fini son geste, il va au prochain
 ## objet à ramasser autour de lui (data/controles.json, « ramassage_continu »), jusqu'au relâché.
 func ramasser_autour() -> void:
-	if humain == null or monde == null or humain.occupe() or humain.cible_objet != null:
+	if humain == null or monde == null:
+		return
+	if _se_defendre() or humain.occupe() or humain.cible_objet != null:
 		return
 	# le joueur dirige lui-même (ZQSD, manette à l'écran) : il garde la main
 	if InputMap.has_action("haut") and Input.get_vector("gauche", "droite", "haut", "bas") != Vector2.ZERO:
@@ -1146,15 +1148,41 @@ func ramasser_autour() -> void:
 		Etat.sac_plein.emit()
 
 
+var _defense: Node = null      # le prédateur auquel le meneur fait déjà face
+
+
+## Main tenue : un prédateur qui menace passe avant la cueillette. Le meneur laisse son geste et le
+## frappe, ou crie s'il n'a pas d'arme (data/chasse.json « predateur » « defense_px »).
+func _se_defendre() -> bool:
+	if joystick and joystick.direction != Vector2.ZERO:
+		return false
+	if InputMap.has_action("haut") and Input.get_vector("gauche", "droite", "haut", "bas") != Vector2.ZERO:
+		return false
+	var f: Node = monde.predateur_menacant(humain.position, float(Chasse.reglages("predateur").get("defense_px", 95)))
+	if f == null:
+		_defense = null
+		return false
+	if _defense == f and (humain.occupe() or humain.cible_objet == f):
+		return true
+	if humain.dort() or not f.verifier()["ok"]:
+		return false
+	_defense = f
+	humain.interrompre()
+	humain.aller_agir(f)
+	return true
+
+
 ## Bâton à fouir en main, la touche tenue vide le cercle où l'on était en commençant (et seulement
 ## lui : sans cela, de touffe en touffe, on partirait raser la prairie).
 var _cercle: ZonePose = null
 var _centre_degage := Vector2.ZERO
+var _cercle_vide := false
 
 
 func _degager_autour() -> void:
 	if _cercle == null:
 		_centre_degage = humain.position
+		_cercle_vide = false
 		_cercle = ZonePose.new()
 		_cercle.z_index = 49
 		_cercle.cerne = true
@@ -1163,6 +1191,12 @@ func _degager_autour() -> void:
 	var o := Defrichage.prochain(monde, _centre_degage, humain.position, humain.evite)
 	if o:
 		humain.aller_agir(o)
+	elif not _cercle_vide:
+		_cercle_vide = true
+		if Etat.invite:
+			Etat.pour_hote.emit("finir_cercle", [_centre_degage], true)
+		else:
+			Defrichage.finir_cercle(monde, _centre_degage, humain)
 	elif monde.ramassage_trop_lourd:
 		Etat.sac_plein.emit()
 
@@ -1264,6 +1298,9 @@ func agir_sur(o: Node, h: Node2D = null) -> void:
 ## Assez près pour qu'un toucher fasse agir : le personnage fait les quelques pas qui manquent.
 func a_portee_de_clic(o: Node2D) -> bool:
 	var r: float = maxf(humain.portee * float(Donnees.toucher.get("portee_clic", 3.0)), o.portee())
+	# une bête qu'on voit se chasse : il va vers elle, ou dit ce qui lui manque
+	if o.def.has("chasse") and (Chasse.a_traquer(o) or not Chasse.est_predateur(o.def)):
+		r = maxf(r, float(Chasse.reglages("poursuite").get("toucher_px", 0)))
 	return humain.position.distance_to(o.position) <= r + o.rayon_solide
 
 

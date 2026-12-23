@@ -87,10 +87,10 @@ Les données correspondantes vivent dans `data/fonds/prehistoire.json` (format d
 
 | id | Asset | Plan | Animation | Action | Ressource | Épuisement |
 |---|---|---|---|---|---|---|
-| `silex_sol` | silex posé | jeu | statique | ramasser | silex ×1 | disparaît ; ne repousse pas |
-| `arbre` | arbre feuillu | jeu (déco en fond) | boucle 2 f (feuillage) | abattre | bois ×4, branches ×2 | laisse une souche ; repousse 4 saisons |
-| `branches_sol` | bois mort | jeu | statique | ramasser | bois ×1 | disparaît ; repousse 1 saison |
-| `buisson_baies` | buisson | jeu (déco en fond) | boucle 2 f ; états plein, cueilli, repousse | cueillir | nourriture ×3 | 4 usages ; repousse 2 saisons |
+| `silex_sol` | silex posé | jeu | statique | ramasser | silex ×1 | disparaît ; un autre paraît ailleurs (2 à 5 jours) |
+| `arbre` | arbre feuillu | jeu (déco en fond) | boucle 2 f (feuillage) | abattre | bois ×4, branches ×2 | laisse une souche ; un autre pousse ailleurs (8 à 14 jours) |
+| `branches_sol` | bois mort | jeu | statique | ramasser | bois ×1 | disparaît ; un autre paraît ailleurs (1 à 3 jours) |
+| `buisson_baies` | buisson | jeu (déco en fond) | boucle 2 f ; états plein, cueilli, repousse | cueillir | nourriture ×3 | cueilli d'un coup, disparaît ; un autre pousse ailleurs (1 à 2 jours) |
 | `point_eau` | berge de rivière | jeu | boucle 2 f (eau) | boire, remplir | eau | non épuisable |
 | `lapin` | lapin | jeu | états idle, marche, fuite | chasser | viande ×1, peau ×1 | réapparition par le seed |
 | `feu_camp` | feu de camp | jeu | boucle 3 f (flammes, fumée, braises) | cuisiner, se réchauffer | viande cuite | consomme 1 bois par minute |
