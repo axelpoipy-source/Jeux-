@@ -28,6 +28,11 @@ func _jouer() -> void:
 	await p.nouvelle_partie(7)
 	verifier(not root.snap_2d_transforms_to_pixel and not root.snap_2d_vertices_to_pixel,
 		"le moteur n'arrondit pas chaque personnage à l'unité du monde")
+	# un reflet d'eau (ni clé, ni souche) s'enlève sans erreur, comme au départ sous la grotte
+	var rf = p.monde.Reflet.new()
+	p.monde.objets.add_child(rf)
+	p.monde.retirer_objet(rf)
+	verifier(rf.is_queued_for_deletion(), "un reflet d'eau s'enlève de la carte")
 	# la marche elle-même est jouée par le test : aucun obstacle, vitesse régulière
 	p.set_process(false)
 	p.monde.set_process(false)

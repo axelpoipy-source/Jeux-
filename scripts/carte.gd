@@ -1611,7 +1611,7 @@ func retirer_objet(o: Node) -> void:
 		_sentiers_a_refaire()
 	places.erase(o)
 	# avec un arbre abattu part aussi sa souche
-	if o.epuise and traces:
+	if o is ObjetCarte and o.epuise and traces:
 		for t in Donnees.camp.get("degager", {}).get("traces", []):
 			traces.retirer_a(t, o.position.x, o.position.y)
 	for e in morceaux.values():
