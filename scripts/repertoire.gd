@@ -88,6 +88,52 @@ static func role(objet: String) -> String:
 	return str(d.get("role", d.get("description", "")))
 
 
+# ------------------------------------------------------------------ chapitres du livre
+## Range ids (ressources ou recettes) dans les chapitres d'une partie du livre (data/livre.json) :
+## [{"id", "nom", "icone", "contenu": [ids]}], sans les chapitres vides.
+static func chapitres(partie: String, ids: Array) -> Array:
+	var contenus := {}
+	for id in ids:
+		var c := chapitre_de(partie, str(id))
+		if not contenus.has(c):
+			contenus[c] = []
+		contenus[c].append(id)
+	var res := []
+	for c in Donnees.livre.get(partie, []):
+		if contenus.has(c["id"]):
+			res.append({"id": c["id"], "nom": c["nom"], "icone": c["icone"], "contenu": contenus[c["id"]]})
+	return res
+
+
+## Le chapitre d'une ressource, d'une recette ou d'un bâtiment (id de sa recette).
+static func chapitre_de(partie: String, id: String) -> String:
+	var liste: Array = Donnees.livre.get(partie, [])
+	for c in liste:
+		if id in c.get("ids", []):
+			return c["id"]
+	var d: Dictionary = Donnees.ressources.get(id, {})
+	var donne := ""
+	if partie != "ressources":
+		var r := _recette(id)
+		d = _camp(str(r.get("place_objet", "")))
+		if partie == "recettes" and not r.get("produit", {}).is_empty():
+			donne = chapitre_de("ressources", str(r["produit"].keys()[0]))
+	for c in liste:
+		if (d.has("famille") and d["famille"] in c.get("familles", [])) \
+				or (d.has("tache") and d["tache"] in c.get("taches", []) and not d.has("etal")) \
+				or (donne != "" and donne in c.get("chapitres", [])) \
+				or c.get("champs", []).any(func(k): return d.has(k)):
+			return c["id"]
+	return "divers"
+
+
+static func _recette(id: String) -> Dictionary:
+	for r in Donnees.recettes:
+		if r["id"] == id:
+			return r
+	return {}
+
+
 # ------------------------------------------------------------------ comment l'obtenir
 ## Façons d'obtenir une ressource, les plus accessibles d'abord. Chacune :
 ##  {"genre": "nature", "action", "outil": id ou "", "noms": [], "objets": [ids], "lieux": [noms], "savoir", "etapes"}
