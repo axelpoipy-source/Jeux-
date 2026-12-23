@@ -14,7 +14,7 @@
   "cases_min": 18,
   "portage": {
     "note": "Limite de poids du sac (demande d'Axel, 21/12). base : ce que porte le meneur ; contenants : ce qu'ajoute le meilleur contenant du sac ; par_adulte_nomade : ce qu'ajoute chaque autre adulte tant que la tribu n'a pas de camp ; un savoir peut multiplier le tout (effets.modificateurs.capacite_sac). Au-delà (fabrication loin du camp), on marche à vitesse_trop_charge. garde_au_sac : ce qu'on garde sur soi en vidant son sac, en plus des outils et des vêtements. poids : en kg, le poids réel d'une unité, chaque ressource le sien (demande d'Axel) ; baies, grains et noix se comptent par poignée, la viande par morceau. Seule entorse : radeau et pirogue, allégés pour pouvoir se porter. Une ressource sans poids prend celui de sa famille, sinon poids_defaut ; tests/test_reserve.gd exige un poids pour chacune.",
-    "base": 30,
+    "base": 40,
     "contenants": {"panier": 15},
     "par_adulte_nomade": 10,
     "vitesse_trop_charge": 0.65,
