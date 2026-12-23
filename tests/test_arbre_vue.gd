@@ -146,7 +146,31 @@ func _jouer() -> void:
 	await _survoler(a.a_l_ecran(a._pos["vannerie"]))
 	verifier(h._survol != null and "Panier tressé" in _textes(h._survol), "survoler la vannerie montre ce qu'elle débloque")
 	await _survoler(a.a_l_ecran(a._pos["poterie"]))
-	verifier(h._survol == null, "elle s'en va avec la souris, et un « ? » garde son mystère")
+	verifier(h._survol != null and "Débloquera" in _textes(h._survol) and not ("Panier tressé" in _textes(h._survol)),
+		"un « ? » nommé dit d'avance ce qu'il débloquera (demande d'Axel, 23/12)")
+	await _survoler(a.a_l_ecran(a._pos["poterie"] + Vector2(44, 0)))
+	verifier(h._survol == null, "elle s'en va avec la souris")
+	var muets := []
+	for tech in a._pos:
+		if t.etat(tech) == "cachee" and not a._debloque[tech].is_empty():
+			muets.append(tech)
+		elif t.etat(tech) != "cachee" and a._debloque[tech].is_empty():
+			muets.append(tech)
+	verifier(muets.is_empty(), "sous chaque nom, les images de ce qu'il débloque ; rien sous un savoir caché %s" % [muets])
+	h._ouvrir("savoir", "poterie")
+	await _images()
+	verifier(_textes(h._panneau).any(func(x): return x.begins_with("Four de potier")), "avant de dépenser ses points, on lit ce que la poterie débloque")
+	h.ouvrir_batiment("batir_four_potier")
+	await _images(6)
+	var livre: Control = h._panneau.find_child("Livre", true, false)
+	verifier(livre.choix == "batir_four_potier" and livre.a_venir.has("batir_four_potier"), "le four de potier se lit au livre avant d'être appris")
+	h._panneau.find_child("Retour", true, false).pressed.emit()
+	await _images()
+	verifier(h._panneau_nom == "savoir" and h._panneau_arg == "poterie", "le signet du bas ramène au savoir")
+	h._ouvrir("arbre")
+	await _images()
+	a = _arbre()
+	a._viser(a._pos["vannerie"])
 	await _survoler(a.a_l_ecran(a._pos["vannerie"]))
 	await _bouton(a.a_l_ecran(a._pos["vannerie"]), true)
 	await _bouger(milieu, milieu + Vector2(0, 30))
