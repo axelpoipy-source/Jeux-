@@ -1099,6 +1099,19 @@ func hors_atelier(r: Dictionary) -> bool:
 	return r.get("camp_seulement", false) or r.get("camp", false)
 
 
+## À quelle distance du feu, de la grotte… une recette se fait (data/controles.json « lieux »).
+static func portee_lieu(r: Dictionary) -> float:
+	var l: Dictionary = Donnees.toucher.get("lieux", {})
+	var defaut = l.get("defaut", {}).get("portee_px", 40)
+	return float(r.get("portee_px", l.get(str(r.get("pres_de", "")), {}).get("portee_px", defaut)))
+
+
+static func _trop_loin_du_lieu(id: String) -> String:
+	var l: Dictionary = Donnees.toucher.get("lieux", {})
+	var t := str(l.get(id, {}).get("texte", l.get("defaut", {}).get("texte", "%s")))
+	return t % str(Donnees.objets.get(id, {}).get("nom", id)) if "%s" in t else t
+
+
 func verifier_recette(r: Dictionary) -> Dictionary:
 	var p: Vector2 = humain.position
 	if str(r.get("pres_d_eau", "")) == "pont" and monde.traversee_a_ponter(p).is_empty():
@@ -1106,11 +1119,11 @@ func verifier_recette(r: Dictionary) -> Dictionary:
 	if r.has("pres_d_eau") and str(r["pres_d_eau"]) != "pont" and monde.eau_proche(p, 40.0).is_empty():
 		return {"ok": false, "raison": "Il faut être au bord de l'eau."}
 	if r.has("remplace") and monde.objet_place_proche(r["remplace"], p, float(r.get("portee_px", 60))) == null:
-		return {"ok": false, "raison": "Il faut être près d'un " + Donnees.objets[r["remplace"]].get("nom", r["remplace"])}
-	if r.has("pres_de") and monde.objet_id_proche(r["pres_de"], p, float(r.get("portee_px", 40))) == null:
-		if monde.objet_id_proche(r["pres_de"], p, float(r.get("portee_px", 40)), true) != null:
+		return {"ok": false, "raison": _trop_loin_du_lieu(str(r["remplace"]))}
+	if r.has("pres_de") and monde.objet_id_proche(r["pres_de"], p, portee_lieu(r)) == null:
+		if monde.objet_id_proche(r["pres_de"], p, portee_lieu(r), true) != null:
 			return {"ok": false, "raison": "Il faut d'abord rallumer le feu."}
-		return {"ok": false, "raison": "Il faut être près d'un " + Donnees.objets[r["pres_de"]].get("nom", r["pres_de"])}
+		return {"ok": false, "raison": _trop_loin_du_lieu(str(r["pres_de"]))}
 	if r.has("place_objet") and not r.has("remplace") and _point_de_pose(r) == Vector2.INF:
 		return {"ok": false, "raison": "Il faut un coin de terre sèche pour le poser."}
 	if r.get("unique", false) and r.has("place_objet"):
@@ -1183,7 +1196,7 @@ func _terminer_recette(r: Dictionary) -> void:
 		if hud and not Etat.invite:
 			hud.icone_au_point(p - Vector2(0, FabriqueSprites.taille(pose.def["sprite"]).y), hud.icone_produit(r))
 	if r.has("trace") and monde.traces:
-		var lieu: Node = monde.objet_id_proche(r.get("pres_de", ""), humain.position, 40.0) if r.has("pres_de") else null
+		var lieu: Node = monde.objet_id_proche(r.get("pres_de", ""), humain.position, portee_lieu(r)) if r.has("pres_de") else null
 		if lieu != null and lieu.def.get("support", "") == r["trace"]:
 			# la paroi lisse d'une galerie reçoit la peinture : elle la garde pour toujours
 			lieu._epuiser()

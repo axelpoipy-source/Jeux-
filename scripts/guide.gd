@@ -254,6 +254,8 @@ func remplie(c: Dictionary) -> bool:
 		return _depuis_annonce >= float(c["lu"])
 	if c.has("toutes"):
 		return c["toutes"].all(func(x): return remplie(x))
+	if c.has("une_de"):
+		return c["une_de"].any(func(x): return remplie(x))
 	if c.has("vivres_sous"):
 		return Etat.gestion_tribu and Etat.jours_de_vivres() < float(c["vivres_sous"])
 	if c.has("vivres_des"):
@@ -281,6 +283,19 @@ func _feu_a_moins_de(r: float) -> bool:
 		if is_instance_valid(o) and o.def.has("flammes") and not o.eteint and o.position.distance_to(partie.humain.position) <= r:
 			return true
 	return false
+
+
+## Le feu posé par le joueur où rentrer : le plus proche qui brûle, sinon un foyer éteint à rallumer.
+func _feu_du_joueur() -> Node:
+	var meilleur: Node = null
+	var note := INF
+	for o in partie.monde.places if "places" in partie.monde else []:
+		if is_instance_valid(o) and o.def.has("flammes"):
+			var d: float = o.position.distance_to(partie.humain.position) + (100000.0 if o.eteint else 0.0)
+			if d < note:
+				note = d
+				meilleur = o
+	return meilleur
 
 
 ## Le joueur touche le sol pour marcher (ce que le jeu ne fait plus) : tant qu'il n'a pas fait ses
@@ -524,6 +539,9 @@ func _cible_ici() -> Dictionary:
 	if c.has("eau"):
 		var p = _eau_pres(partie.humain.position)
 		return {} if p == null else {"pos": p}
+	if c.has("feu"):
+		var f := _feu_du_joueur()
+		return {} if f == null else {"objet": f}
 	if c.has("aliment"):
 		if not Etat.gestion_tribu and hud and hud.has_method("_de_quoi_manger") and hud._de_quoi_manger():
 			return {"ui": "manger"}

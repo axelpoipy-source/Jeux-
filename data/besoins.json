@@ -83,6 +83,15 @@
       "eau_proche": "Eau à portée",
       "eau_loin": "Eau trop loin du camp"
     },
+    "vie_note": "Sous le nom de la jauge : ce qui fait baisser ou remonter la vie de la tribu (Etat.raison_vie, critique du 23/12 : rien ne le disait). La première cause vraie se lit.",
+    "vie": {
+      "eau": "Elle baisse : l'eau est trop loin du camp",
+      "nourriture": "Elle baisse : plus rien à manger",
+      "ration": "À l'aube, il a manqué à manger",
+      "climat": "Le camp est mal protégé du froid ou du chaud",
+      "toit": "Il manque un toit pour dormir",
+      "comblee": "Remonte à l'aube : manger, boire, un toit"
+    },
     "jours_pleins": 3
   },
   "effets_du_ciel": {

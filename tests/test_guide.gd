@@ -20,7 +20,7 @@ var g
 var G: GDScript
 var n := 0
 const CONDITIONS := ["deplacement", "possede", "evenement", "savoir", "membres", "besoin", "lu", "nuit", "toutes",
-	"vivres_sous", "vivres_des", "eau_au_camp", "etat_tribu_sous", "jamais"]
+	"vivres_sous", "vivres_des", "eau_au_camp", "etat_tribu_sous", "jamais", "une_de", "feu_proche", "sans_feu"]
 
 
 func verifier(cond: bool, msg: String) -> void:
