@@ -2,6 +2,15 @@
   "note": "Notes de mises à jour montrées dans le petit onglet discret (rouleau de peau). La plus récente EN PREMIER. Une entrée par publication : id unique (date + lettre), date lisible, notes courtes pour un joueur (une phrase, sans jargon), chacune avec une icône (chemin sous assets/, 20x20 px fins conseillé). Marche à suivre : CLAUDE.md, section « Notes de mises à jour ».",
   "mises_a_jour": [
     {
+      "id": "2026-12-23f",
+      "date": "23 décembre, matin (6)",
+      "notes": [
+        {"icone": "ui/ressources/silex.png", "texte": "Sur téléphone, un toucher bref à l'atelier pose un seul objet, même quand le jeu ralentit."},
+        {"icone": "ui/guide/main.png", "texte": "Sac plein au bord de l'eau : la touche main te dit pourquoi elle ne ramasse plus rien."},
+        {"icone": "ui/icone_camp.png", "texte": "Près de l'eau, la touche main parle au marchand ou au voyageur à côté de toi avant de boire."}
+      ]
+    },
+    {
       "id": "2026-12-23e",
       "date": "23 décembre, matin (5)",
       "notes": [

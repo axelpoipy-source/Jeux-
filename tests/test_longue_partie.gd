@@ -8,7 +8,8 @@ extends SceneTree
 ##  - les filons de fer, d'or et d'argent ont leur dessin vu de dessus ;
 ##  - la peau de l'atelier est vide au début d'une partie ;
 ##  - les braises d'un arbre brûlé sur la rive ne tombent pas à l'eau ;
-##  - ce qui est à l'écran a toujours son sol, même si le chargement n'avance pas.
+##  - ce qui est à l'écran a toujours son sol, même si le chargement n'avance pas ;
+##  - au bord de l'eau, la touche d'action parle au marchand et dit que le sac est plein, au lieu de boire.
 ## Usage : godot --headless --path . -s tests/test_longue_partie.gd
 
 var echecs := 0
@@ -46,6 +47,7 @@ func _tout() -> void:
 	_noms()
 	_appellations()
 	await _age()
+	await _au_bord_de_l_eau()
 	await _braises()
 	await _sol_en_vue()
 	await _peau()
@@ -206,3 +208,43 @@ func _sol_en_vue() -> void:
 	verifier(trous == 0, "le sol à l'écran est toujours là (%d trous)" % trous)
 	D.carte["chargement_part_image"] = part
 	D.carte["chargement_ms_par_image"] = ms
+
+
+func _au_bord_de_l_eau() -> void:
+	var c = p.monde
+	var h: Node2D = p.humain
+	var avant := h.position
+	var rive := Vector2.INF
+	for m in c.morceaux:
+		for k in 24 * 24:
+			var q: Vector2 = (Vector2(m) * 24.0 + Vector2(k % 24, k / 24)) * c.case_u
+			if rive == Vector2.INF and c.eau_a(q) == 0 and c.libre(q, 10.0) and c.eau_proche(q, 16.0).get("type", 2) != 2 \
+					and not c.autour(q, 50.0).any(func(o): return o.est_interactif()):
+				rive = q
+	verifier(rive != Vector2.INF, "une berge dégagée")
+	h.position = rive
+	var b: Dictionary = E.membres[0]["besoins"]
+	var sac: Dictionary = E.inventaire.duplicate()
+	b["eau"] = 95.0
+	verifier(p.objet_a_portee(h).def["action"] == "boire", "seul au bord de l'eau, la touche fait boire")
+	var silex = c.placer_objet("silex_sol", rive + Vector2(16, 0))
+	E.inventaire["pierre"] = 900
+	await process_frame
+	verifier(silex.verifier().get("trop_lourd", false) and p.objet_a_portee(h) == silex, "sac plein : la touche vise ce qu'on ne peut plus porter")
+	var dits := []
+	var note := func(): dits.append(1)
+	E.sac_plein.connect(note)
+	p.agir_le_plus_proche()
+	E.sac_plein.disconnect(note)
+	verifier(dits.size() == 1, "… et dit que le sac est plein")
+	b["eau"] = 30.0
+	verifier(p.objet_a_portee(h).def["action"] == "boire", "… mais quand on a soif, elle fait boire")
+	c.retirer_objet(silex)
+	E.inventaire.clear()
+	E.inventaire.merge(sac)
+	var marchand = c.placer_objet("caravane_marchande_1", rive + Vector2(20, 0))
+	await process_frame
+	verifier(p.objet_a_portee(h) == marchand, "un marchand passe avant l'eau, même quand on a soif")
+	c.retirer_objet(marchand)
+	b["eau"] = 95.0
+	h.position = avant
