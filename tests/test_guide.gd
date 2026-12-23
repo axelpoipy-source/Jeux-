@@ -204,6 +204,8 @@ func _deroule() -> void:
 	E.signaler("feu_tribu_allume")
 	_etape("tribu_faim", "")   # fixée à son feu sans vivres : le guide appelle d'abord à la nourrir
 	E.gestion_tribu = false    # le reste se vérifie seul, avec la soif et la faim à soi
+	_etape("abri", "bouton arbre")
+	E.signaler("abri_branches_construit")
 	_etape("repas", "")
 
 	# sauvegarde : l'avancement du guide la suit

@@ -1945,6 +1945,90 @@
       "description": "Le roi reçoit la règle et la mesure ; dessous, des colonnes de signes disent à chacun ce qu'il doit et ce qui lui est dû."
     },
     {
+      "id": "four_pain",
+      "nom": "four à pain",
+      "plan": "jeu",
+      "categorie": "camp",
+      "sprite": {
+        "feuille": "sprites/antiquite/four_pain.png",
+        "cadre": [
+          44,
+          38
+        ],
+        "animations": {
+          "statique": {
+            "ligne": 0,
+            "frames": 1,
+            "fps": 1
+          }
+        }
+      },
+      "portee_action_px": 6,
+      "camp": {
+        "tache": "cuisine",
+        "transformations": [
+          {
+            "entree": {
+              "farine": 2,
+              "bois": 1
+            },
+            "sortie": {
+              "pain": 3
+            },
+            "evenement": "pain_cuit"
+          }
+        ]
+      },
+      "action": "travailler",
+      "libelle_action": "Cuire du pain",
+      "duree_usage": 4.0,
+      "lumiere": {
+        "couleur": "feu_2",
+        "rayon_px": 50,
+        "energie": 0.6,
+        "scintillement": 0.1
+      },
+      "flammes": [
+        {
+          "type": "bouche",
+          "x": -5,
+          "y": -17
+        }
+      ]
+    },
+    {
+      "id": "bains",
+      "nom": "grand bain",
+      "plan": "jeu",
+      "categorie": "camp",
+      "sprite": {
+        "feuille": "sprites/antiquite/bains.png",
+        "cadre": [
+          84,
+          58
+        ],
+        "animations": {
+          "statique": {
+            "ligne": 0,
+            "frames": 1,
+            "fps": 1
+          }
+        }
+      },
+      "portee_action_px": 8,
+      "camp": {
+        "bonus_etat_jour": 1,
+        "note": "Un bassin de briques étanche, vidé par un égout couvert : on se lave, on tombe moins malade."
+      },
+      "action": "boire",
+      "libelle_action": "Se baigner",
+      "duree_usage": 3.0,
+      "effet_besoins": {
+        "sante": 20
+      },
+      "evenement": "bain_pris"
+    },
+    {
       "id": "bas_fourneau",
       "nom": "bas fourneau",
       "plan": "jeu",

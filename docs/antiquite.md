@@ -54,7 +54,16 @@ classique en 48 secondes, sans fer. Désormais :
   cachait la rencontre : le commerce de l'étain, donc la monnaie, ne pouvaient plus se découvrir.
 
 Dessins faits par code, dans le style PixelLab : `outils/assets_age_bronze.py`. Test : `tests/test_age_bronze.gd`.
-Images : `tests/capture_age_bronze.gd`. Suite prévue : araire, pain au levain, bains de Mohenjo-Daro, disque du ciel.
+Images : `tests/capture_age_bronze.gd`. 
+
+Deuxième partie (23/12) : la vie quotidienne de l'âge du bronze.
+
+| Savoir | Parent | Il y a | Effet |
+|---|---|---|---|
+| Araire | irrigation | 4 800 ans (Kalibangan) | champ : 5 grains par passage au lieu de 4 |
+| Bains et égouts | briques | 4 600 ans (Mohenjo-Daro) | grand bain : santé, la tribu va mieux chaque jour |
+| Pain au levain | araire | 4 500 ans (Gizeh) | four à pain (tâche Cuisine) : 2 farines + 1 bois → 3 pains |
+| Disque du ciel | orfèvrerie | 3 600 ans (Nebra) | savoirs suivants 5 % moins chers |
 
 ## Commerce de l'étain
 

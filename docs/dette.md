@@ -180,6 +180,9 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 - Âge du bronze complété (23/12) : la maison de briques, la stèle, la balance et le soufflet sont dessinés par code
   faute de crédit PixelLab. Le soufflet à planches est d'une forme plus tardive que les soufflets de peau foulés au pied
   de la tombe de Rekhmirê. La balance n'agit pas elle-même : c'est le savoir maîtrisé qui améliore les offres.
+- Âge du bronze, deuxième partie (23/12) : l'araire est tiré à la main dans le jeu (pas de bœufs attelés) et c'est le
+  savoir maîtrisé qui agit sur le champ, comme le soc. Le grand bain est étanché à l'argile, faute de bitume dans le
+  jeu (à Mohenjo-Daro : plâtre de gypse et bitume). Aucun égout n'est dessiné hors du bassin.
 - La monnaie (2 650 ans) descend du commerce de l'étain et peut encore s'apprendre avant le fer.
 
 ## Version Android (18/12)
@@ -343,3 +346,4 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 - La piste de l'ours s'arrête au bord de son morceau de carte (4 à 6 groupes de pas au plus) et des plantes peuvent en cacher une partie ; environ 1 grotte sur 30 n'en a pas, faute de terre ferme autour. Dans une ancienne partie, ces grottes apparaissent aussi, sauf sur un camp bâti.
 - Filons de fer, d'or et d'argent (23/12) : faute de crédit PixelLab, ce sont les roches du lot 6 reteintes (`outils/pixellab/roches_pl.py` REPEINTES), pas des dessins propres à chaque roche ; le fer est la roche grise tachée de rouille (ROUILLE). Les anciennes falaises de côté (`sprites/roches/flanc_hematite.png`, `flanc_or.png`, `flanc_argent.png`) ne servent plus que de repli dans `data/objets/antiquite.json`.
 - Harpon en main, un poisson au large, hors de portée depuis la berge, est quand même visé : le personnage s'approche puis dit qu'il ne peut pas passer.
+- Flèche du guide au loin (23/12) : elle cherche la ressource jusqu'à 6 morceaux (environ 2 300 unités) ; au-delà, elle ne montre rien. Un détour par l'eau est compté, pas les montagnes.

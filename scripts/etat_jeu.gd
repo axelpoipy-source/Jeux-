@@ -40,6 +40,7 @@ var etat_tribu := 0.0
 var dernier_deces: Dictionary = {}    # {id, nom, fin} du dernier mort, lu par l'annonce (hud.annoncer_deces)
 var _alerte_attente := 0.0
 var _alerte_grave := 0
+var aubes_au_camp := 0               # nuits passées autour du feu de la tribu (« logement » « aubes_de_grace »)
 var perte_du_jour := 0.0             # ce que le manque a déjà coûté à la tribu depuis l'aube
 var eau_accessible := true          # tenu à jour par la partie (distance camp - eau)
 var jour := 0
@@ -90,6 +91,7 @@ func nouvelle_partie(g: int, personne: Dictionary = {}) -> void:
 	prochain_id = 1
 	_attente_naissance = 0.0
 	gestion_tribu = false
+	aubes_au_camp = 0
 	etat_tribu = 0.0
 	perte_du_jour = 0.0
 	dernier_deces = {}
@@ -762,12 +764,16 @@ func _bilan_journalier() -> void:
 	var sans_toit := sans_logement()
 	if sans_toit > 0 and not camp_effets.is_empty():
 		var lg: Dictionary = Donnees.camp.get("logement", {})
-		sat -= float(lg.get("penalite_sans_toit", 0.3)) * float(sans_toit) / float(maxi(1, membres.size()))
+		# les premières nuits au camp ne coûtent rien : le temps d'apprendre et de bâtir l'abri
+		var grace := aubes_au_camp < int(lg.get("aubes_de_grace", 0))
+		if not grace:
+			sat -= float(lg.get("penalite_sans_toit", 0.3)) * float(sans_toit) / float(maxi(1, membres.size()))
 		signaler(str(lg.get("evenement", "manque_logement")))
 		if lg.has("message"):
 			dire(lg["message"] % sans_toit)
 		if cause == "":
-			cause = "toit"
+			cause = "toit_bientot" if grace else "toit"
+	aubes_au_camp += 1
 	sat = max(0.0, sat)
 	if sat >= 1.0:
 		etat_tribu = min(100.0, etat_tribu + float(t["gain_jour_comble"]))
@@ -1892,7 +1898,7 @@ func vers_dict() -> Dictionary:
 	return {"graine": graine, "version_monde": version_monde, "temps_jeu": temps_jeu, "inventaire": inventaire.duplicate(),
 		"reserve": reserve.duplicate(),
 		"membres": membres.duplicate(true), "prochain_id": prochain_id, "attente_naissance": _attente_naissance,
-		"gestion_tribu": gestion_tribu, "etat_tribu": etat_tribu, "perte_du_jour": perte_du_jour, "jour": jour,
+		"gestion_tribu": gestion_tribu, "etat_tribu": etat_tribu, "perte_du_jour": perte_du_jour, "aubes_au_camp": aubes_au_camp, "jour": jour,
 		"recettes_connues": recettes_connues.keys(), "ressources_connues": ressources_connues.duplicate(), "evenements_vus": evenements_vus.keys(), "equipement": equipement.duplicate(),
 		"case_main": case_main, "guide": guide.duplicate(true), "joueurs": joueurs.duplicate(), "sacs": sacs.duplicate(true), "duree_annee_s": float(_pop()["duree_annee_s"])}
 
@@ -1930,6 +1936,7 @@ func depuis_dict(d: Dictionary) -> void:
 	gestion_tribu = bool(d.get("gestion_tribu", false))
 	etat_tribu = float(d.get("etat_tribu", 0.0))
 	perte_du_jour = float(d.get("perte_du_jour", 0.0))
+	aubes_au_camp = int(d.get("aubes_au_camp", 99 if gestion_tribu else 0))      # ancienne partie : plus de grâce
 	jour = int(d.get("jour", 0))
 	recettes_connues.clear()
 	for id in d.get("recettes_connues", []):

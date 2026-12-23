@@ -455,6 +455,21 @@ PLANS["maison_briques"] = {
               et("bois", None, 2, caches=[[perche(74, 24, 74, 46, w=3), perche(50, 12, 50, 34, w=3)], [perche(100, 12, 100, 36, w=3), perche(46, 26, 76, 42, w=3)]]),
               et("herbes", "natte", 2, rangs=1)]}
 
+PLANS["four_pain"] = {
+    "zones": [("socle", TOUT), ("dome", P(19, 12, 34, 8, 52, 8, 72, 24, 72, 42, 60, 48, 36, 46, 19, 42)), ("pain", P(18, 43, 26, 42, 50, 53, 48, 60, 40, 59, 18, 50)),
+              ("pain", R(66, 44, 84, 63)), ("buche", P(0, 54, 28, 60, 28, 73, 0, 64))],
+    "ordre": [et("brique", "socle", 8, rangs=2), et("argile", "dome", 6, rangs=3), et("bois", "buche", 2, rangs=1), et("pot", ["pain"])]}
+
+PLANS["bains"] = {
+    "zones": [("socle", TOUT), ("bassin", P(40, 68, 84, 46, 129, 68, 84, 91)),
+              ("p1", R(17, 44, 29, 70)), ("p2", R(37, 34, 49, 60)), ("p3", R(57, 24, 69, 51)), ("p4", R(77, 14, 89, 41)),
+              ("p5", R(99, 24, 111, 51)), ("p6", R(119, 34, 131, 61)), ("p7", R(139, 44, 151, 70)),
+              ("toit", P(12, 38, 84, 4, 156, 38, 156, 47, 143, 47, 84, 18, 25, 47, 12, 47)), ("pots", R(75, 87, 105, 106))],
+    "ordre": [et("brique", "socle", 13, rangs=3), et("argile", "bassin", 4, rangs=2),
+              et("brique", ["p4", "p3", "p5", "p2", "p6", "p1", "p7"]),
+              et("bois", None, 4, caches=[[perche(15, 42, 84, 9)], [perche(84, 9, 153, 42)], [perche(24, 44, 84, 14)], [perche(84, 14, 144, 44)]]),
+              et("herbes", "toit", 4, rangs=1), et("pot", "pots", 2, rangs=1)]}
+
 PLANS["stele_lois"] = {
     "zones": [("socle", TOUT), ("dalle", P(22, 6, 54, 6, 54, 70, 44, 75, 22, 63)), ("signes", P(26, 32, 42, 40, 42, 69, 26, 61))],
     "ordre": [et("brique", "socle", 4, rangs=2), et("pierre", "dalle", 7, rangs=7),

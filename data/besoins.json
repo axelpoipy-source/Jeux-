@@ -89,6 +89,7 @@
       "nourriture": "Elle baisse : plus rien à manger",
       "ration": "À l'aube, il a manqué à manger",
       "climat": "Le camp est mal protégé du froid ou du chaud",
+      "toit_bientot": "Bâtis vite un abri : sans toit, elle baissera",
       "toit": "Il manque un toit pour dormir",
       "comblee": "Remonte à l'aube : manger, boire, un toit"
     },

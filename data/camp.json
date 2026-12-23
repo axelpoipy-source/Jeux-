@@ -73,6 +73,8 @@
   },
   "logement": {
     "penalite_sans_toit": 0.35,
+    "aubes_de_grace": 2,
+    "note_grace": "Critique du 23/12 : la vie de la tribu tombait à chaque aube dès le premier feu, avant qu'un débutant puisse bâtir. Les premières aubes au camp ne coûtent rien ; le manque de toit se dit tout de même.",
     "evenement": "manque_logement",
     "message": "%d membres dorment dehors : il faut plus de logements au camp."
   },

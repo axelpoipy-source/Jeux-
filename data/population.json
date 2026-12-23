@@ -3764,6 +3764,7 @@
       },
       "aube": {
         "climat": "Mal protégée du froid ou du chaud, la tribu s'affaiblit.",
+        "toit_bientot": "Bâtis vite un abri : sans toit, la tribu s'affaiblira.",
         "toit": "Il manque un toit pour dormir : la tribu s'affaiblit."
       }
     },

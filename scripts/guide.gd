@@ -669,6 +669,8 @@ func _cible_ressource(res: String, prof: int) -> Dictionary:
 		return {"objet": o}
 	# un filon repéré sur la carte du monde, si loin qu'il soit (scripts/reperes.gd)
 	var loin = partie.monde.reperes.position_de(res, partie.humain.position) if partie.monde.get("reperes") != null else null
+	if loin == null:
+		loin = _au_loin(res)
 	if loin != null:
 		return {"pos": loin}
 	if prof >= PROFONDEUR_MAX:
@@ -677,6 +679,75 @@ func _cible_ressource(res: String, prof: int) -> Dictionary:
 		if s.has("recette"):
 			return _cible_recette(s["recette"], prof)
 	return {}
+
+
+## Rien aux alentours : la place la plus proche où la graine en a mis, au-delà des morceaux chargés
+## (critique du 23/12 : cinq minutes à longer l'eau sans trouver d'argile). Cherchée un morceau à la fois,
+## par anneaux ; null tant qu'on cherche, ou s'il n'y en a pas à portée.
+var _loins: Dictionary = {}          # ressource -> {"pos", "cle"} ou {} (rien)
+var _loins_vides: Dictionary = {}    # clés où l'on est allé pour rien
+var _loins_gen: Object = null        # la carte de ces trouvailles
+var _loins_cherche := ""             # ressource en cours de recherche
+
+
+func _au_loin(res: String):
+	var m: Node = partie.monde
+	if not ("gen" in m) or m.gen == null or m.sous_terre(partie.humain.position):
+		return null
+	if _loins_gen != m.gen:
+		_loins_gen = m.gen
+		_loins.clear()
+		_loins_vides.clear()
+	var t: Dictionary = _loins.get(res, {})
+	if t.has("pos"):
+		if m.retires.has(t["cle"]) or partie.humain.position.distance_to(t["pos"]) < 60.0:
+			_loins_vides[t["cle"]] = true      # sur place, _objet_proche l'aurait vu : il n'y est plus
+			_loins.erase(res)
+			return null
+		return t["pos"]
+	# rien trouvé : on ne recherche que si l'on a bien changé d'endroit
+	if t.has("depuis") and partie.humain.position.distance_to(t["depuis"]) < 600.0:
+		return null
+	if _loins_cherche == "":
+		_chercher_au_loin(res)
+	return null
+
+
+func _chercher_au_loin(res: String) -> void:
+	_loins_cherche = res
+	var carte: Node = partie.monde
+	var gen = carte.gen
+	var p: Vector2 = partie.humain.position
+	var cote: float = gen.n_morceau * gen.case_u
+	var c := Vector2i((p / cote).floor())
+	var trouve := {}
+	var note := INF
+	for anneau in range(0, int(_conf().get("anneaux_au_loin", 6)) + 1):
+		for y in range(-anneau, anneau + 1):
+			for x in range(-anneau, anneau + 1):
+				if maxi(absi(x), absi(y)) != anneau:
+					continue
+				# un morceau de temps en temps : le jeu ne doit pas saccader pendant qu'on cherche
+				for i in 1 if anneau < 2 else 4:
+					await get_tree().process_frame
+				if not is_instance_valid(carte) or _loins_gen != gen or carte != partie.monde or carte.gen != gen:
+					_loins_cherche = ""
+					return
+				for o in gen.morceau(c.x + x, c.y + y)["objets"]:
+					var cle := str(o.get("cle", ""))
+					if cle == "" or carte.retires.has(cle) or _loins_vides.has(cle) or carte.etats.get(cle, {}).get("epuise", false):
+						continue
+					if not Donnees.objets.get(str(o["id"]), {}).get("ressource", {}).has(res):
+						continue
+					# derrière un lac ou un fleuve : après ceux que l'on rejoint à pied
+					var d: float = p.distance_to(o["pos"]) + 6.0 * gen._eau_sur_la_ligne(p, o["pos"])
+					if d < note:
+						note = d
+						trouve = {"pos": o["pos"], "cle": cle}
+		if not trouve.is_empty():
+			break
+	_loins[res] = trouve if not trouve.is_empty() else {"depuis": p}
+	_loins_cherche = ""
 
 
 static func _recette(id: String) -> Dictionary:

@@ -56,15 +56,16 @@ func _process(_delta: float) -> bool:
 			t.etats[id]["etat"] = "eclairee"
 			t.maitriser(id)
 		t.points = 12
-		e.ajouter({"lance_bronze": 1, "brique": 9, "balance": 1, "soufflet": 2, "bronze": 3, "cuir": 4, "argile": 6,
+		e.ajouter({"lance_bronze": 1, "araire": 1, "pain": 3, "disque_ciel": 1, "brique": 9, "balance": 1, "soufflet": 2, "bronze": 3, "cuir": 4, "argile": 6,
 			"bois": 8, "tablette_argile": 2})
 		e.equiper("lance_bronze")
 		_partie._cadrer()
 		k.placer_objet("feu_tribu", _lieu + Vector2(20, 45))
 		k.placer_objet("maison_briques", _lieu + Vector2(-95, 25))
 		k.placer_objet("stele_lois", _lieu + Vector2(75, 10))
-		k.placer_objet("four_fondeur", _lieu + Vector2(120, 50))
 		k.placer_objet("four_potier", _lieu + Vector2(-15, -45))
+		k.placer_objet("four_pain", _lieu + Vector2(70, -50))
+		k.placer_objet("bains", _lieu + Vector2(135, 70))
 		k.suivre(_lieu, true)
 	if _n in [200, 330]:
 		_partie.hud.fermer_panneau()
@@ -83,7 +84,7 @@ func _process(_delta: float) -> bool:
 	if _n == 500:
 		var a: Node = _partie.hud.find_child("Atelier", true, false)
 		if a:
-			for id in ["brique", "balance", "soufflet", "lance_bronze"]:
+			for id in ["araire", "pain", "disque_ciel", "balance"]:
 				a.poser(id, 1)
 	if _n == 520:
 		_photo("atelier.png")
