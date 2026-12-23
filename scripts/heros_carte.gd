@@ -319,7 +319,9 @@ func _montrer_tenu() -> bool:
 func _maj_outil_main() -> void:
 	var actif := _outil_anim != "" and sprite != null and sprite.animation == _outil_anim and sprite.frame < _outil_suivi.size() \
 			and (distant or occupe() and (not selectionne or Etat.en_main() == _outil_id))
-	_avancer_corps(_outil_suivi[sprite.frame]["corps"] if actif else Vector2.ZERO)
+	var elan: Vector2 = _outil_suivi[sprite.frame]["corps"] if actif else Vector2.ZERO
+	var cote := _vers_le_cote(elan)
+	_avancer_corps(elan + cote)
 	if not actif and _montrer_tenu():
 		_outil_main.visible = true
 		_outil_main.show_behind_parent = false
@@ -333,12 +335,26 @@ func _maj_outil_main() -> void:
 			_fils.visible = false
 		return
 	var im: Dictionary = _outil_suivi[sprite.frame]
+	if cote != Vector2.ZERO:
+		im = im.duplicate()
+		im["x"] += cote.x
 	_outil_main.visible = not im["cache"]
 	# de dos, une arme pointée devant soi passe derrière le corps
 	_poser_dans_la_main(im)
 	_outil_main.show_behind_parent = vue == "dos" and _outil_mvt.get("devant", false)
 	_fils.show_behind_parent = _outil_main.show_behind_parent
 	_faire_partir()
+
+
+## De face et de dos, la cible est rarement droit devant : en portant son coup, le corps se penche vers
+## elle, pour que l'outil touche le tronc ou le rocher.
+func _vers_le_cote(elan: Vector2) -> Vector2:
+	var pas := Outillage.sens(vue)
+	if vue == "" or elan.dot(pas) <= 0.0 or distant or not (_effet_vers is Vector2):
+		return Vector2.ZERO
+	var max_px := float(Donnees.outils_en_main["reglages"].get("penche_px", 6.0))
+	var d := clampf(_effet_vers.x - position.x, -max_px, max_px) * minf(1.0, elan.length() / 1.4)
+	return Vector2(-d if sprite.flip_h else d, 0.0)
 
 
 ## Le corps suit le coup : il se fend vers la cible puis revient.
@@ -489,7 +505,13 @@ func _maj_lisere(delta: float) -> void:
 		add_child(_lisere)
 	_force_lisere = move_toward(_force_lisere, force, delta * 3.0)
 	_lisere.visible = _force_lisere > 0.01
-	if not _lisere.visible:
+	_poser_lisere.call_deferred()
+
+
+## Le liseré épouse l'image montrée, une fois tout bougé (d'où l'appel différé) : posé plus tôt, il
+## gardait la pose d'avant, à côté du personnage (critique du 23/12, coups de hache et de pic).
+func _poser_lisere() -> void:
+	if _lisere == null or sprite == null or not _lisere.visible:
 		return
 	var at := sprite.sprite_frames.get_frame_texture(sprite.animation, sprite.frame) as AtlasTexture
 	if at == null:

@@ -94,7 +94,7 @@
     }
   },
   "mouvements": {
-    "note": "Le geste de chaque outil (demande d'Axel, 23/12 : « une animation pour la lance et tous les outils »). duree : un coup, en secondes (le jeu l'ajuste pour finir un nombre entier de coups avec le geste) ; impact : instant du coup (son, éclats). cles : à l'instant t, pose du corps (« poses »), angle de l'outil [de profil, de face, de dos] ou le même partout (degrés, 0 = devant à droite, 90 = vers le bas), avance : l'outil glisse dans l'axe, corps : le personnage se fend vers la cible, ecart [x, y], corde : arc bandé (ou mou de la ligne), ligne : 0 à 1, la ligne à pêcher va à l'eau, trait : angle de la flèche ou de la sagaie prête à partir, tenu_a : outil tenu ailleurs que dans la main, cache : l'outil n'est plus en main. part : ce qui part de la main (« projectiles »), à l'instant t, vers le point visé à « hauteur » du sol. devant : arme pointée devant soi (de dos, elle passe derrière le corps). Unités du monde.",
+    "note": "Le geste de chaque outil (demande d'Axel, 23/12 : « une animation pour la lance et tous les outils »). duree : un coup, en secondes (le jeu l'ajuste pour finir un nombre entier de coups avec le geste) ; impact : instant du coup (son, éclats). cles : à l'instant t, pose du corps (« poses », la même partout ou [de profil, de face, de dos]), angle de l'outil [de profil, de face, de dos] ou le même partout (degrés, 0 = devant à droite, 90 = vers le bas ; de face et de dos l'outil est dans la main de droite et la cible au milieu : le coup finit vers 120 ou -125), avance : l'outil glisse dans l'axe, corps : le personnage se fend vers la cible, ecart [x, y], corde : arc bandé (ou mou de la ligne), ligne : 0 à 1, la ligne à pêcher va à l'eau, trait : angle de la flèche ou de la sagaie prête à partir, tenu_a : outil tenu ailleurs que dans la main, cache : l'outil n'est plus en main. part : ce qui part de la main (« projectiles »), à l'instant t, vers le point visé à « hauteur » du sol. devant : arme pointée devant soi (de dos, elle passe derrière le corps). Unités du monde.",
     "estoc": {
       "duree": 0.85,
       "impact": 0.36,
@@ -437,7 +437,7 @@
           "angle": [
             -60,
             -30,
-            -60
+            -30
           ],
           "corps": -2
         },
@@ -447,31 +447,47 @@
           "angle": [
             -60,
             -30,
-            -60
+            -30
           ],
           "corps": -2
         },
         {
           "t": 0.3,
-          "pose": "fente",
+          "pose": [
+            "fente",
+            "fente",
+            "tendu"
+          ],
           "angle": [
             25,
-            80,
-            -60
+            125,
+            -125
           ],
           "corps": 5,
-          "avance": 2
+          "avance": [
+            2,
+            5,
+            5
+          ]
         },
         {
           "t": 0.44,
-          "pose": "fente",
+          "pose": [
+            "fente",
+            "fente",
+            "tendu"
+          ],
           "angle": [
             35,
-            85,
-            -50
+            130,
+            -130
           ],
           "corps": 5,
-          "avance": 2
+          "avance": [
+            2,
+            5,
+            5
+          ]
         },
         {
           "t": 0.55,
@@ -515,7 +531,7 @@
           "angle": [
             -100,
             -80,
-            -90
+            -30
           ],
           "corps": -1
         },
@@ -525,7 +541,7 @@
           "angle": [
             -140,
             -115,
-            -115
+            -10
           ],
           "corps": -2
         },
@@ -534,7 +550,7 @@
           "pose": "tendu",
           "angle": [
             -50,
-            -10,
+            40,
             -60
           ],
           "corps": 2
@@ -544,8 +560,8 @@
           "pose": "tendu",
           "angle": [
             18,
-            70,
-            -15
+            122,
+            -128
           ],
           "corps": 3,
           "avance": 1
@@ -555,8 +571,8 @@
           "pose": "tendu",
           "angle": [
             18,
-            70,
-            -15
+            122,
+            -128
           ],
           "corps": 3,
           "avance": 1
@@ -566,8 +582,8 @@
           "pose": "tendu",
           "angle": [
             8,
-            58,
-            -24
+            105,
+            -112
           ],
           "corps": 1
         },
@@ -603,7 +619,7 @@
           "angle": [
             -95,
             -80,
-            -90
+            -30
           ],
           "corps": -1
         },
@@ -613,7 +629,7 @@
           "angle": [
             -145,
             -115,
-            -115
+            -10
           ],
           "corps": -2
         },
@@ -622,38 +638,50 @@
           "pose": "tendu",
           "angle": [
             -40,
-            0,
-            -50
+            30,
+            -60
           ],
           "corps": 2
         },
         {
           "t": 0.5,
-          "pose": "bas",
+          "pose": [
+            "bas",
+            "bas",
+            "tendu"
+          ],
           "angle": [
             30,
-            75,
-            10
+            126,
+            -122
           ],
           "corps": 2
         },
         {
           "t": 0.56,
-          "pose": "bas",
+          "pose": [
+            "bas",
+            "bas",
+            "tendu"
+          ],
           "angle": [
             38,
-            82,
-            16
+            132,
+            -128
           ],
           "corps": 2
         },
         {
           "t": 0.7,
-          "pose": "bas",
+          "pose": [
+            "bas",
+            "bas",
+            "tendu"
+          ],
           "angle": [
             30,
-            75,
-            10
+            126,
+            -122
           ],
           "corps": 2
         },
@@ -662,8 +690,8 @@
           "pose": "tendu",
           "angle": [
             0,
-            40,
-            -30
+            60,
+            -90
           ],
           "corps": 1
         },
@@ -686,45 +714,81 @@
         {
           "t": 0,
           "pose": "tendu",
-          "angle": 0,
+          "angle": [
+            0,
+            0,
+            -60
+          ],
           "corps": 0
         },
         {
           "t": 0.08,
           "pose": "haut",
-          "angle": 0,
+          "angle": [
+            0,
+            -60,
+            -20
+          ],
           "corps": -1
         },
         {
           "t": 0.2,
           "pose": "haut",
-          "angle": 0,
+          "angle": [
+            0,
+            -60,
+            -20
+          ],
           "corps": -1
         },
         {
           "t": 0.26,
           "pose": "tendu",
-          "angle": 30,
+          "angle": [
+            30,
+            125,
+            -130
+          ],
           "corps": 2,
-          "avance": 2
+          "avance": [
+            2,
+            5,
+            6
+          ]
         },
         {
           "t": 0.36,
           "pose": "tendu",
-          "angle": 30,
+          "angle": [
+            30,
+            125,
+            -130
+          ],
           "corps": 2,
-          "avance": 2
+          "avance": [
+            2,
+            5,
+            6
+          ]
         },
         {
           "t": 0.42,
           "pose": "tendu",
-          "angle": 10,
+          "angle": [
+            10,
+            60,
+            -90
+          ],
           "corps": 1
         },
         {
           "t": 0.6,
           "pose": "tendu",
-          "angle": 0,
+          "angle": [
+            0,
+            0,
+            -60
+          ],
           "corps": 0
         }
       ]
@@ -1452,7 +1516,7 @@
     }
   },
   "reglages": {
-    "note": "repos_animations : hors des gestes, ce qu'on a en main se voit pendant ces animations (barre d'inventaire, 22/12) ; angle_repos : inclinaison de l'outil tenu au repos (degrés, -90 = droit vers le haut). angles : nombre d'orientations dessinées par outil. prise_centre : outils tenus par leur milieu (galet, biface, filet…) ; les autres sont tenus par le bout du manche (le bout le plus fin). recul_px : la prise est un peu en retrait du bout du poing, vers l'épaule (pixels d'art). tete_inversee : outils dont le bout le plus fin est la tête (une pointe effilée), pas le manche. tient_dans_px : côté maximal des objets tenus au creux de la main (pixels d'art). pieces : outils dont l'icône ne suffit pas. « longueur » et « prise_a » : arme de hast prolongée à sa vraie taille (pixels d'art), tenue à cette part de sa longueur ; « px », « composante », « prise », « angle » : tirée du grand dessin (ui/objets) réduit à px, une seule de ses pièces, prise en pixels du grand dessin, angle vers l'avant de l'outil. angles_repos : inclinaison au repos d'un outil qui ne se tient pas comme les autres. poses_corrigees : main mal suivie, [x, y] en unités (et l'image à prendre dans la rangée), ou le nom de la pose à reprendre ; sans_bras_leve : feuilles dont « cueillir_haut » ne lève pas le bras. cadence : images par seconde des mouvements. cordes : bouts de l'arc par rapport à la prise, outil tourné vers la droite (unités du monde).",
+    "note": "repos_animations : hors des gestes, ce qu'on a en main se voit pendant ces animations (barre d'inventaire, 22/12) ; angle_repos : inclinaison de l'outil tenu au repos (degrés, -90 = droit vers le haut). angles : nombre d'orientations dessinées par outil. prise_centre : outils tenus par leur milieu (galet, biface, filet…) ; les autres sont tenus par le bout du manche (le bout le plus fin). recul_px : la prise est un peu en retrait du bout du poing, vers l'épaule (pixels d'art). tete_inversee : outils dont le bout le plus fin est la tête (une pointe effilée), pas le manche. tient_dans_px : côté maximal des objets tenus au creux de la main (pixels d'art). pieces : outils dont l'icône ne suffit pas. « longueur » et « prise_a » : arme de hast prolongée à sa vraie taille (pixels d'art), tenue à cette part de sa longueur ; « px », « composante », « prise », « angle » : tirée du grand dessin (ui/objets) réduit à px, une seule de ses pièces, prise en pixels du grand dessin, angle vers l'avant de l'outil. angles_repos : inclinaison au repos d'un outil qui ne se tient pas comme les autres. poses_corrigees : main mal suivie, [x, y] en unités (et l'image à prendre dans la rangée), ou le nom de la pose à reprendre ; sans_bras_leve : feuilles dont « cueillir_haut » ne lève pas le bras. cadence : images par seconde des mouvements. cordes : bouts de l'arc par rapport à la prise, outil tourné vers la droite (unités du monde). penche_px : de face et de dos, de combien le corps se penche de côté vers la cible en portant le coup.",
     "repos_animations": [
       "idle",
       "marche",
@@ -1588,7 +1652,8 @@
       "corde": "sable_3",
       "ligne": "sable_3",
       "hamecon": "nuit_1"
-    }
+    },
+    "penche_px": 6
   },
   "outils": {
     "hache_bronze": {
