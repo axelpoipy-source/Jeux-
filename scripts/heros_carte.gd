@@ -668,6 +668,8 @@ func _poser_lisere() -> void:
 func _process(delta: float) -> void:
 	if sprite == null:
 		return
+	if carte and carte.heros == self:
+		delta = Cadence.pas(delta)
 	_maj_lisere(delta)
 	if carte and carte.heros == self and Engine.get_process_frames() % 6 == 0:
 		for o in carte.autour(position, 200.0):
@@ -912,6 +914,10 @@ func tache() -> String:
 ## Le villageois choisit quoi faire : ses besoins d'abord, puis sa tâche, sinon il suit ou flâne.
 func _decider() -> void:
 	_suit = false
+	# resté seul dans une habitation : il en ressort de lui-même
+	if carte.dedans(position) and partie != null and (partie.humain == null or carte.lieu(partie.humain.position) != carte.lieu(position)):
+		position = partie._place_libre_pres_de(carte.position_dehors(position), 1)
+		return
 	var m := Etat.membre(membre_id)
 	if m.is_empty() or partie == null:
 		return
@@ -1000,8 +1006,8 @@ func _suivre_meneur(delta: float) -> void:
 	var m: Node2D = _appele_par if _renfort > 0.0 and is_instance_valid(_appele_par) else partie.humain
 	if m == null or m == self:
 		return
-	# resté dehors (ou dans la grotte) : il attend là
-	if carte.gen.rang_grotte(m.position) != carte.gen.rang_grotte(position):
+	# resté dehors (ou dans la grotte, la hutte) : il attend là
+	if carte.lieu(m.position) != carte.lieu(position):
 		if sprite.animation != _nom_repos():
 			sprite.play(_nom_repos())
 		return

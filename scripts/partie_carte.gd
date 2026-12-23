@@ -15,6 +15,7 @@ var _cam := Vector2(NAN, NAN)
 var _cam_vit := Vector2.ZERO
 var ensemble: Node = null             # jouer à plusieurs (scripts/ensemble.gd)
 var camp: Node = null                 # le campement (scripts/camp.gd)
+var interieurs: Node = null           # entrer dans les habitations et s'y installer (scripts/interieurs.gd)
 var accueil := false                  # nouvelle partie : on compose d'abord son personnage
 var creation: CanvasLayer = null      # l'écran de création ouvert (scripts/creation_personnage.gd)
 var vue_haute := false                # on regarde la cité d'en haut, sans diriger son personnage
@@ -32,6 +33,9 @@ func _ready() -> void:
 	camp = ScriptCamp.new()
 	camp.partie = self
 	add_child(camp)
+	interieurs = preload("res://scripts/interieurs.gd").new()
+	interieurs.partie = self
+	add_child(interieurs)
 	ensemble = preload("res://scripts/ensemble.gd").new()
 	ensemble.partie = self
 	add_child(ensemble)
@@ -62,6 +66,7 @@ func _construire(graine: int) -> void:
 	if Souffle.trop():
 		await Souffle.pause()
 	monde.camp = camp
+	monde.interieurs = interieurs
 	# jour et nuit, saisons (le sol blanchit l'hiver, sauf aux zones chaudes) et météo
 	var amb: Dictionary = Donnees.ambiance.duplicate()
 	amb.erase("lucioles")
@@ -175,6 +180,45 @@ func _terrain_de_grotte(depart: Vector2, q: Vector2, g: Dictionary) -> bool:
 	return _sol_ferme(_emprise_grotte(q, g).grow(8.0)) and _rejoignable(depart, q + Vector2(0, float(g["sortie_px"])))
 
 
+func demarrer() -> void:
+	var lien: Array = ensemble.invitation()
+	if accueil and not lien.is_empty():
+		ouvrir_invitation(lien[0], lien[1])
+	else:
+		super.demarrer()
+
+
+## Le lien d'un ami (demande d'Axel du 23/12 : « c'est complexe ») : un seul écran, « Rejoindre la
+## partie de… », un seul bouton, puis l'état en direct. Ni cinématique ni monde à soi à construire.
+func ouvrir_invitation(c: String, nom: String) -> void:
+	ensemble._a_rejoindre = ""
+	ensemble.hote_nom = nom
+	creation = ScriptCreation.new()
+	creation.hud = hud
+	creation.ensemble = ensemble
+	creation.annulable = true
+	creation.annule.connect(_rentrer_chez_soi, CONNECT_ONE_SHOT)
+	creation.choisi.connect(func(personne): ensemble.rejoindre(c, nom, personne))
+	_montrer_jeu(false)
+	add_child(creation)
+
+
+## L'invité est entré : l'écran d'attente s'efface.
+func fermer_invitation() -> void:
+	if creation != null and creation.ensemble != null:
+		_montrer_jeu(true)
+		creation.effacer()
+		creation = null
+
+
+## La croix de l'invitation : sa propre partie.
+func _rentrer_chez_soi() -> void:
+	fermer_invitation()
+	ensemble.oublier_invitation()
+	if monde == null:
+		demarrer()
+
+
 func _premiere_partie() -> void:
 	if accueil:
 		ouvrir_creation(Etat.graine_neuve())
@@ -195,6 +239,7 @@ func nouvelle_tentative(meme_graine: bool) -> void:
 func ouvrir_creation(g: int) -> void:
 	if creation:
 		return
+	ensemble._a_rouvrir = ""
 	var avant := {}
 	if not Etat.invite and Etat.vivant and monde != null and humain != null:
 		sauvegarder()
@@ -654,6 +699,8 @@ func _sur_arrivee(id: int) -> void:
 		monde.position_arrivee = Vector2(INF, INF)
 	elif feu_tribu():
 		p = feu_tribu().position + Vector2(12, 8)
+	elif monde.dedans(p):
+		p = monde.position_dehors(p)
 	_creer_humain(id, p)
 	signaler_tribu()
 
@@ -690,7 +737,7 @@ func _sur_maitrise(id: String) -> void:
 	# la technologie maîtrisée laisse sa trace près du feu de la tribu, ou aux pieds du meneur
 	var trace = Donnees.technologies_par_id[id].get("effets", {}).get("trace")
 	if trace and monde and monde.traces and humain:
-		var p: Vector2 = feu_tribu().position + Vector2(22, 10) if feu_tribu() else humain.position + Vector2(12, 6)
+		var p: Vector2 = feu_tribu().position + Vector2(22, 10) if feu_tribu() else monde.position_dehors(humain.position) + Vector2(12, 6)
 		monde.traces.ajouter(trace, p.x, 0.0, p.y)
 	_poser_trace_savoir(Donnees.technologies_par_id[id])
 	if Etat.acteur != 0:
@@ -709,7 +756,7 @@ func _poser_trace_savoir(t: Dictionary) -> void:
 	var po = t.get("effets", {}).get("place_objet")
 	if not (po is Dictionary) or monde == null or humain == null:
 		return
-	var centre: Vector2 = humain.position
+	var centre: Vector2 = monde.position_dehors(humain.position)
 	var pres: Node = null
 	for o in monde.places:
 		if is_instance_valid(o) and o.def.get("id", "") == str(po.get("pres_de", "")) \
@@ -753,7 +800,11 @@ var _passe := false                   # passage en cours
 
 ## Entrer dans une grotte ou en sortir (bloc « passage » de l'objet : "interieur" ou "dehors").
 func passer(o: Node) -> void:
-	if str(o.def["passage"]) == "dehors":
+	if o.est_habitation():
+		interieurs.entrer(o)
+	elif humain != null and monde.dedans(humain.position):
+		interieurs.sortir()
+	elif str(o.def["passage"]) == "dehors":
 		sortir_de_grotte()
 	else:
 		entrer_dans_grotte(o)
@@ -809,10 +860,12 @@ func _approche_grotte(delta: float) -> void:
 		_t_approche = 0.25
 		_grotte_devant = null
 		var pres := float(Donnees.grottes.get("approche_px", 320))
-		if not monde.sous_terre(humain.position):
+		if monde.au_grand_air(humain.position):
 			for o in monde.autour(humain.position, pres):
 				var d: float = o.position.distance_to(humain.position)
-				if str(o.def.get("passage", "")) == "interieur" and d < pres:
+				if o.est_habitation():
+					d += pres / 2.0         # rien à préparer : une grotte aussi proche passe d'abord
+				if (str(o.def.get("passage", "")) == "interieur" or o.est_habitation()) and d < pres:
 					pres = d
 					_grotte_devant = o
 		if _grotte_devant == null:
@@ -820,6 +873,9 @@ func _approche_grotte(delta: float) -> void:
 	if not is_instance_valid(_grotte_devant):
 		return
 	var g := _grotte_devant
+	if g.est_habitation():
+		_entree_a_pied(g)
+		return
 	var rang: int = monde.gen.rang_ouverte(cle_grotte(g))
 	if rang < 0 and not Etat.invite:
 		rang = monde.gen.ouvrir_grotte(cle_grotte(g), g.position, monde.biome_a(g.position), g.habitee)
@@ -832,7 +888,10 @@ func _approche_grotte(delta: float) -> void:
 func _entree_a_pied(o: Node) -> void:
 	var s: Dictionary = Donnees.grottes.get("seuil_dehors", {})
 	var d: Vector2 = humain.position - o.position
-	if humain.pousse.y > -0.7 or absf(d.x) > float(s.get("demi_largeur_px", 12)) or d.y < 0.0 \
+	if o.est_habitation():
+		if not interieurs.devant_la_porte(o, humain):
+			return
+	elif humain.pousse.y > -0.7 or absf(d.x) > float(s.get("demi_largeur_px", 12)) or d.y < 0.0 \
 			or d.y > o.rayon_solide / 2.0 + float(s.get("profondeur_px", 5)):
 		return
 	if humain.occupe() or not humain.peut_travailler() or humain.inaccessibles.get(o, -1.0) > Etat.temps_jeu:
@@ -841,8 +900,9 @@ func _entree_a_pied(o: Node) -> void:
 
 
 ## Un fondu, et le personnage est en but avec ceux qui le suivent. aller, retour : durées du fondu ;
-## sans elles, le fondu ordinaire, et tout le nouveau lieu est chargé d'un coup.
-func _traverser(but: Vector2, evenement: String, message: String, aller := -1.0, retour := -1.0) -> void:
+## sans elles, le fondu ordinaire, et tout le nouveau lieu est chargé d'un coup. combien : la place qu'il
+## y a (une hutte ne prend que quelques compagnons ; les autres attendent dehors).
+func _traverser(but: Vector2, evenement: String, message: String, aller := -1.0, retour := -1.0, combien := 99) -> void:
 	_passe = true
 	var fondu := float(Donnees.grottes.get("fondu_s", 0.35))
 	var prepare := aller >= 0.0
@@ -859,7 +919,7 @@ func _traverser(but: Vector2, evenement: String, message: String, aller := -1.0,
 	var qui: Array = [humain]
 	if feu_tribu() == null:
 		for h in humains.values():
-			if h != humain and is_instance_valid(h) and not h.distant and h.position.distance_to(humain.position) <= float(Donnees.grottes.get("suite_px", 260)):
+			if qui.size() < combien and h != humain and is_instance_valid(h) and not h.distant and h.position.distance_to(humain.position) <= float(Donnees.grottes.get("suite_px", 260)):
 				qui.append(h)
 	var tw := create_tween()
 	tw.tween_property(_voile, "color:a", 1.0, aller if prepare else fondu)
@@ -875,12 +935,15 @@ func _traverser(but: Vector2, evenement: String, message: String, aller := -1.0,
 		h.annuler()
 		h.position = _place_libre_pres_de(but, rang)
 		rang += 1
+	_accorder_zoom()
+	monde._maj_lieu()
 	if prepare:
 		_cadrer()
 	else:
 		_recadrer()
 	Etat.biome_ici = monde.biome_climat_a(but)
-	Etat.dire(str(Donnees.grottes.get("messages", {}).get(message, "")))
+	if message != "":
+		Etat.dire(str(Donnees.grottes.get("messages", {}).get(message, "")))
 	Etat.signaler(evenement)
 	var tw2 := create_tween()
 	tw2.tween_property(_voile, "color:a", 0.0, retour if prepare else fondu)
@@ -923,7 +986,7 @@ func _sortie_a_pied() -> void:
 func _cadrer(delta: float = -1.0) -> void:
 	if humain == null:
 		return
-	var cible: Vector2 = _cible_haute() if vue_haute else humain.position + Vector2(0, -12)
+	var cible: Vector2 = _cible_haute() if vue_haute else _cible_a_pied()
 	var reg: Dictionary = Donnees.camera
 	if delta <= 0.0 or is_nan(_cam.x):
 		_cam = cible
@@ -962,12 +1025,43 @@ func _au_pixel(cam: Vector2, suivi: Vector2) -> Vector2:
 	return ((suivi * e).round() + ((cam - suivi) * e).round() + milieu - milieu.floor()) / e
 
 
+## À pied, la caméra suit le buste du personnage ; chez soi, elle reste au milieu de la pièce, et ne bouge
+## que si le gros plan est trop serré pour la montrer entière.
+func _cible_a_pied() -> Vector2:
+	var p: Vector2 = humain.position + Vector2(0, -12)
+	var piece: Node2D = monde._piece
+	if piece == null or not monde.dedans(humain.position):
+		return p
+	var ecran: Vector2 = get_viewport().get_visible_rect().size
+	var bas: float = hud.barre.hauteur() if hud and hud.get("barre") else 0.0      # la barre d'inventaire ne cache pas la porte
+	var milieu: Vector2 = piece.milieu() + Vector2(0, bas / 2.0 / _zoom_cible)
+	var jeu: Vector2 = ((piece.taille() - (ecran - Vector2(0, bas)) / _zoom_cible) / 2.0).max(Vector2.ZERO)
+	return p.clamp(milieu - jeu, milieu + jeu)
+
+
+var _zoom_dehors := 0.0        # zoom à retrouver en sortant (0 : on ne l'a pas changé)
+
+
+## Chez soi, on voit toute la pièce au plus près (« zoom » de chaque habitation) ; dehors, le zoom d'avant revient.
+func _accorder_zoom() -> void:
+	var rang: int = monde.gen.rang_interieur(humain.position) if humain else -1
+	if rang >= 0 and _zoom_dehors == 0.0:
+		var z := float(monde.gen.piece(rang).get("zoom", 0))
+		if z > 0.0:
+			_zoom_dehors = _zoom_cible
+			_zoom_cible = z
+	elif rang < 0 and _zoom_dehors > 0.0:
+		_zoom_cible = _zoom_dehors
+		_zoom_dehors = 0.0
+
+
 func _process(delta: float) -> void:
 	_suivre_cercle()
 	_sortie_a_pied()
+	interieurs.suivre()
 	_approche_grotte(delta)
 	if humain and camera:
-		_cadrer(delta)
+		_cadrer(Cadence.pas(delta))
 	_depuis_sauvegarde += delta
 	_suivre_venant(delta)
 	if monde and humain and Engine.get_process_frames() % 30 == 0:
@@ -1009,6 +1103,7 @@ func objet_a_portee(h: Node2D) -> Node:
 func agir_le_plus_proche() -> void:
 	if humain == null or humain.occupe():
 		return
+	_touche = null
 	var o = objet_a_portee(humain)
 	if o == null:
 		if TriRamassage.actif():
@@ -1118,14 +1213,21 @@ func agir_sur(o: Node, h: Node2D = null) -> void:
 	if h == null or not is_instance_valid(o) or not o.est_interactif():
 		return
 	# la main tenue ramasse : elle ne fait jamais entrer dans une grotte, ni en sortir (critique du 23/12)
-	if h == humain and o.def.has("passage") and hud and hud.main_tenue():
+	if h == humain and o.est_entree() and hud and hud.main_tenue():
 		return
-	if not h.peut_travailler() and not o.def.has("effet_besoins"):   # boire, dormir : permis aux enfants
+	# un meuble qui ne sert qu'à embellir : le toucher, c'est le déplacer
+	if h == humain and str(o.def.get("action", "")) == "amenager":
+		commencer_meuble(interieurs.recette_de(o), o)
+		return
+	if not h.peut_travailler() and not o.def.has("effet_besoins") and not o.est_entree():   # boire, dormir, entrer : permis aux enfants
 		if h == humain:
 			Etat.refuser_pour("enfant")
 		return
 	# bâtiment de production : sa fenêtre montre le travail (cases d'entrée, flèche, cases de sortie)
-	if h == humain and hud and hud.fenetres_postes and o.has_method("est_poste") and o.est_poste():
+	var au_doigt := h == humain and _touche == o
+	if h == humain:
+		_touche = null
+	if h == humain and h.peut_travailler() and ouvre_un_poste(o, au_doigt):
 		hud.ouvrir_poste(o)
 		return
 	# zone de stockage : le sac d'un côté, la réserve du camp de l'autre
@@ -1194,7 +1296,10 @@ func toucher_monde(point: Vector2) -> bool:
 		elif proche and is_instance_valid(proche):
 			hud.marquer_cible(proche)
 			var vp: Dictionary = proche.verifier() if proche.has_method("verifier") else {}
-			if not vp.get("ok", true) and not vp.get("manque_chasseurs", false):
+			_touche = proche
+			if humain.peut_travailler() and ouvre_un_poste(proche, true):
+				humain.aller_agir(proche, false)      # sa fenêtre dit elle-même ce qui manque
+			elif not vp.get("ok", true) and not vp.get("manque_chasseurs", false):
 				if vp.get("trop_lourd", false):
 					Etat.sac_plein.emit()
 				else:
@@ -1215,6 +1320,7 @@ func toucher_monde(point: Vector2) -> bool:
 	var o = monde.objet_sous(point)
 	if o:
 		hud.marquer_cible(o)
+		_touche = o
 		humain.aller_agir(o, courir)
 		return false
 	humain.aller_vers(point, courir)
@@ -1245,6 +1351,9 @@ func ouvrir_vue_haute() -> void:
 		return
 	annuler_placement()
 	humain.annuler()
+	if monde.dedans(humain.position):        # la cité se regarde du pas de sa porte
+		humain.position = _place_libre_pres_de(monde.position_dehors(humain.position))
+		_accorder_zoom()
 	vue_haute = true
 	_zoom_a_pied = _zoom_cible
 	_zoom_cible = float(Donnees.cite["vue"]["zoom"])
@@ -1376,6 +1485,28 @@ func _tenir_plan(r: Dictionary, p: Vector2, o: Node = null) -> void:
 	hud.debut_placement()
 
 
+## Poser un meuble chez soi (o null), ou déplacer celui qui y est déjà : le meuble suit le pointeur ou le
+## doigt comme un bâtiment, et se pose d'un coup, payé à cet instant.
+func commencer_meuble(r: Dictionary, o: Node = null) -> void:
+	if r.is_empty() or humain == null or not monde.dedans(humain.position):
+		return
+	annuler_placement()
+	var p: Vector2 = o.position if o else interieurs.proposer(r, humain.position)
+	if p == Vector2.INF:
+		p = humain.position
+	var f: Node2D = FabriqueSprites.creer(o.def["sprite"] if o else Donnees.objets[r["place_objet"]]["sprite"])
+	f.z_index = 50
+	monde.objets.add_child(f)
+	var zone := ZonePose.new()
+	zone.z_index = 49
+	monde.objets.add_child(zone)
+	placement = {"recette": r, "pos": p, "fantome": f, "zone": zone, "ok": false, "meuble": true, "deplace": o}
+	if o:
+		o.modulate.a = 0.25
+	_maj_placement()
+	hud.debut_placement()
+
+
 func deplacer_placement(p: Vector2) -> void:
 	if placement.is_empty():
 		return
@@ -1399,10 +1530,12 @@ func _maj_placement() -> void:
 		return
 	var f: Node2D = placement["fantome"]
 	f.position = placement["pos"]
-	var v: Dictionary = camp.place_valide(placement["recette"], placement["pos"], tenu)
+	var chez_soi: bool = placement.get("meuble", false)
+	var v: Dictionary = interieurs.place_valide(placement["recette"], placement["pos"], placement["deplace"] if is_instance_valid(placement["deplace"]) else null) \
+		if chez_soi else camp.place_valide(placement["recette"], placement["pos"], tenu)
 	placement["ok"] = v["ok"]
 	placement["raison"] = v["raison"]
-	placement["zone"].montrer(camp.zone_de_pose(placement["recette"]), placement["pos"])
+	placement["zone"].montrer([] if chez_soi else camp.zone_de_pose(placement["recette"]), placement["pos"])
 	placement["zone"].designer(v.get("gene"))
 	f.modulate = Color(1, 1, 1, 0.65) if v["ok"] else Color(1.0, 0.4, 0.35, 0.75)
 
@@ -1419,8 +1552,16 @@ func valider_placement() -> void:
 		return
 	var r: Dictionary = placement["recette"]
 	var p: Vector2 = placement["pos"]
+	var meuble: bool = placement.get("meuble", false)
+	var deplace: Node = placement["deplace"] if is_instance_valid(placement.get("deplace")) else null
 	var tenu = placement.get("chantier")
 	annuler_placement()
+	if meuble:
+		if deplace:
+			interieurs.deplacer(deplace, p)
+		elif interieurs.poser(r, p) and hud:
+			hud.icone_au_point(p - Vector2(0, FabriqueSprites.taille(Donnees.objets[r["place_objet"]]["sprite"]).y), hud.icone_produit(r))
+		return
 	if tenu != null:
 		camp.deplacer_chantier(tenu, p)
 		return
@@ -1431,6 +1572,8 @@ func valider_placement() -> void:
 
 
 func annuler_placement() -> void:
+	if is_instance_valid(placement.get("deplace")):
+		placement["deplace"].modulate.a = 1.0
 	for cle in ["fantome", "zone"]:
 		if is_instance_valid(placement.get(cle)):
 			placement[cle].queue_free()
@@ -1443,7 +1586,56 @@ func annuler_placement() -> void:
 ## Vue de dessus : tous les bâtiments ont leur onglet à part (plans fantômes, demande d'Axel du
 ## 21/12) ; la peau de l'atelier ne les fait plus.
 func hors_atelier(r: Dictionary) -> bool:
-	return r.get("camp_seulement", false) or r.get("camp", false)
+	return r.get("camp_seulement", false) or r.get("camp", false) or r.get("interieur", false) or au_lieu(r)
+
+
+## Ce qui demande un bâtiment ou un feu se fait dans sa fenêtre (demande d'Axel, 23/12).
+func au_lieu(r: Dictionary) -> bool:
+	return Donnees.lieu_de_fabrication(r) != ""
+
+
+## Une recette choisie dans la fenêtre du bâtiment ou du feu o : payée, faite, notée au livre.
+func faire_au_lieu(o: Node, id: String) -> bool:
+	var r: Dictionary = camp.recette(id)
+	if r.is_empty() or not is_instance_valid(o) or not Donnees.tient_lieu(o.def, Donnees.lieu_de_fabrication(r)) \
+			or o.eteint or o.epuise or not Etat.savoir_atteint(r) or Etat.outil_recette_manquant(r) != "" \
+			or Etat.membres.size() < int(r.get("membres_min", 0)) or not Etat.possede(r.get("cout", {})):
+		return false
+	if Etat.invite:
+		Etat.pour_hote.emit("au_lieu", [monde.reference(o), id], true)
+	Etat.decouvrir_recette(id)
+	Etat.retirer(r.get("cout", {}))
+	_terminer_recette(r)
+	Etat.essayer("fait:travailler")
+	return true
+
+
+## Le geste propre d'un feu, depuis sa fenêtre : le nourrir, s'y réchauffer. Fait aussitôt, la fenêtre reste ouverte.
+func geste_au_lieu(o: Node) -> bool:
+	if not is_instance_valid(o) or not o.est_interactif() or humain == null:
+		return false
+	var v: Dictionary = o.verifier()
+	if not v["ok"]:
+		Etat.refuser(v["raison"])
+		return false
+	if Etat.invite:
+		ensemble.agir(o)
+	else:
+		o.agir(humain.membre_id)
+	return true
+
+
+## Le personnage ouvre-t-il la fenêtre de o ? Toujours pour un bâtiment et pour un feu qui ne se nourrit pas.
+## Un feu qui se nourrit garde son geste rapide : le bouton main (ou Espace) y met du bois, le toucher
+## ouvre sa fenêtre. Éteint, il se rallume d'abord.
+func ouvre_un_poste(o: Node, au_doigt: bool) -> bool:
+	if hud == null or not hud.fenetres_postes or not o.has_method("est_poste") or not o.est_poste():
+		return false
+	return au_doigt or not o.geste_propre() or o.cout_action().is_empty()
+
+
+var _touche: Node = null      # l'objet que le doigt ou la souris vient de toucher (et non le bouton main)
+
 
 
 ## À quelle distance du feu, de la grotte… une recette se fait (data/controles.json « lieux »).
@@ -1465,6 +1657,10 @@ func verifier_recette(r: Dictionary) -> Dictionary:
 		for o in monde.places:
 			if is_instance_valid(o) and o.def["id"] == r["pres_de"] and not o.epuise:
 				p = o.position
+	if r.has("place_objet") and monde.dedans(p):
+		var non: String = interieurs.refus(r, monde.gen.rang_interieur(p))
+		if non != "":
+			return {"ok": false, "raison": non}
 	if str(r.get("pres_d_eau", "")) == "pont" and monde.traversee_a_ponter(p).is_empty():
 		return {"ok": false, "raison": Donnees.carte["pont"]["raison_loin"]}
 	if r.has("pres_d_eau") and str(r["pres_d_eau"]) != "pont" and monde.eau_proche(p, 40.0).is_empty():
@@ -1476,7 +1672,7 @@ func verifier_recette(r: Dictionary) -> Dictionary:
 			return {"ok": false, "raison": "Il faut d'abord rallumer le feu."}
 		return {"ok": false, "raison": _trop_loin_du_lieu(str(r["pres_de"]))}
 	if r.has("place_objet") and not r.has("remplace") and _point_de_pose(r) == Vector2.INF:
-		return {"ok": false, "raison": "Il faut un coin de terre sèche pour le poser."}
+		return {"ok": false, "raison": "Il n'y a plus la place ici." if monde.dedans(p) else "Il faut un coin de terre sèche pour le poser."}
 	if r.get("unique", false) and r.has("place_objet"):
 		for o in monde.places:
 			if is_instance_valid(o) and o.def["id"] == r["place_objet"]:
@@ -1497,6 +1693,8 @@ func verifier_recette(r: Dictionary) -> Dictionary:
 ## Si un arbre ou un rocher le cachait là, on cherche un peu plus loin la place la plus dégagée
 ## (critique du 22/12 : le lit disparaissait sous un feuillage).
 func _point_de_pose(r: Dictionary) -> Vector2:
+	if monde.dedans(humain.position):
+		return interieurs.proposer(r, humain.position)
 	var ecart := float(r.get("ecart_px", 14))
 	var face := -1.0 if humain.sprite.flip_h else 1.0
 	var places: Array[Vector2] = []
@@ -1600,6 +1798,8 @@ func charger(c: Dictionary = {}) -> void:
 		_creer_humain(m["id"], depart)
 	selectionner(humains.get(int(c.get("selection", 0)), humains.values()[0]))
 	signaler_tribu()
+	_accorder_zoom()
+	monde._maj_lieu()
 	_cadrer()
 	hud.initialiser()
 	Etat.dire("Partie reprise (graine %d)." % Etat.graine)

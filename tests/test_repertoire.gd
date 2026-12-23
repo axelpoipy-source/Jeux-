@@ -62,7 +62,8 @@ func _jouer() -> void:
 		T.maitriser(id)
 	verifier("colle" in R.ressources() and "ecorce_bouleau" in R.ressources(), "emmanchement maîtrisé : la colle et l'écorce de bouleau ont leur page")
 	var f: Dictionary = R.facons("colle")[0]
-	verifier(f["genre"] == "atelier" and f["recette"]["pres_de"] == "feu_camp" and f["savoir"] == "", "colle : à l'atelier, près d'un feu")
+	verifier(f["genre"] == "atelier" and f["recette"]["pres_de"] == "feu_camp" and f["savoir"] == "", "colle : elle se cuit au feu")
+	verifier(D.lieu_de_fabrication(f["recette"]) == "feu_camp" and D.ou_fabriquer(f["recette"]) == "Touche un feu allumé", "et la page dit de toucher un feu")
 	f = R.facons("ecorce_bouleau")[0]
 	verifier(f["genre"] == "nature" and f["action"] == "abattre" and f["outil"] == "biface" and "bouleau" in f["noms"], "écorce : abattre un bouleau, au biface (%s)" % [f])
 	verifier(R.facons("pot")[0]["savoir"] != "", "pot : un savoir manque encore")

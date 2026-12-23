@@ -25,6 +25,8 @@ var _point := Vector2.ZERO          # là où il sera posé (unités du monde)
 var _epingle := ""                  # clé du repère que l'on change ("" : un nouveau)
 var _textures := {}
 var _groupes: Array = []            # portraits rangés ensemble au dernier dessin : {place, gens}
+var _bords: Array = []              # places déjà prises par les portraits et les repères rangés au bord
+var _distances: Array = []          # celles à écrire : {c, place}, puis « boite » une fois écrite
 var _encre := Color.BLACK
 var _atelier: SubViewport = null    # la carte peinte au pixel fin, sans les repères
 var _sol: ColorRect = null
@@ -71,7 +73,7 @@ func _zoom() -> float:
 ## Position du personnage choisi (unités du monde).
 func _ici() -> Vector2:
 	if partie and partie.humain and is_instance_valid(partie.humain):
-		return partie.humain.position
+		return partie.monde.position_dehors(partie.humain.position)
 	return Vector2.ZERO
 
 
@@ -245,6 +247,7 @@ func _draw() -> void:
 	_peindre()
 	draw_texture_rect(_atelier.get_texture(), Rect2(Vector2.ZERO, size), false)
 	var cu: float = atlas.case_u
+	_ranger_tribu(cu)       # avant tout le reste : les repères du bord leur laissent la place
 	var tailles: Array = Donnees.atlas.get("tailles_icones", [10])
 	var t_ic := int(tailles[mini(_zoom_i, tailles.size() - 1)])
 	# lieux remarqués (grotte, filon, campement abandonné…)
@@ -275,7 +278,9 @@ func _draw() -> void:
 		_repere(_texture(str(conf_places[o.def["id"]]), o.def["id"], t_ic), o.position / cu)
 	for o in feux:
 		_repere(_texture(str(conf_places[camp_id]), camp_id, t_ic), o.position / cu)
-	_tribu(cu)
+	for k in range(_groupes.size() - 1, -1, -1):
+		_groupe(_groupes[k])
+	_ecrire_distances(cu)
 	# les repères du joueur, par-dessus tout ; pâles s'ils ne se montrent pas à l'écran de jeu
 	for cle in atlas.epingles:
 		var ep: Dictionary = atlas.epingles[cle]
@@ -300,7 +305,14 @@ func _repere(tex: Texture2D, c: Vector2, centre := false, au_bord := false, forc
 	if au_bord:
 		var dedans := pos.clamp(Vector2(2, 2), size - t - Vector2(2, 2))
 		if dedans.distance_to(pos) > 1.0:
-			_loin(c, dedans + t / 2.0, t)
+			# il se décale vers le milieu plutôt que de se cacher sous un autre
+			var vers := (size / 2.0 - dedans).sign() * Vector2(1, 0) * (t.x / 2.0)
+			for k in 12:
+				if not _bords.any(func(o): return o.intersects(Rect2(dedans, t))):
+					break
+				dedans += vers
+			_bords.append(Rect2(dedans, t))
+			_loin(c, Rect2(dedans, t))
 		pos = dedans
 	if pos.x + t.x < 0 or pos.y + t.y < 0 or pos.x > size.x or pos.y > size.y:
 		return
@@ -311,7 +323,10 @@ func _repere(tex: Texture2D, c: Vector2, centre := false, au_bord := false, forc
 ## Le personnage choisi et sa tribu : le visage de chacun (scripts/portrait.gd), la pointe à l'endroit
 ## où il se tient. Ceux qui se recouvriraient (au camp, ou de loin) se rangent côte à côte derrière le
 ## premier, le personnage choisi toujours devant ; les plus nombreux se comptent.
-func _tribu(cu: float) -> void:
+func _ranger_tribu(cu: float) -> void:
+	_groupes = []
+	_bords = []
+	_distances = []
 	if partie == null:
 		return
 	var r := Portrait.reglages()
@@ -333,7 +348,6 @@ func _tribu(cu: float) -> void:
 			gens.append(g)
 	# à rang égal, l'ordre de la tribu : un groupe ne change pas de tête à chaque pas
 	gens.sort_custom(func(a, b): return a["rang"] < b["rang"] or a["rang"] == b["rang"] and a["h"].membre_id < b["h"].membre_id)
-	_groupes = []
 	for g in gens:
 		var t: Vector2 = Portrait.de(g["h"], g["cercle"], true, hud._barre_tactile).get_size()
 		var pos := _a_l_ecran(g["c"]) - Vector2(t.x / 2, t.y)
@@ -348,12 +362,13 @@ func _tribu(cu: float) -> void:
 				break
 		if not pris:
 			_groupes.append({"place": place, "gens": [g]})
-	for k in range(_groupes.size() - 1, -1, -1):
-		_groupe(_groupes[k], r)
+	for gr in _groupes:
+		_mesurer(gr, r)
+		_bords.append(gr["etendue"])
 
 
-func _groupe(gr: Dictionary, r: Dictionary) -> void:
-	var e := float(Donnees.ECHELLE_ART)
+## La place que prend un groupe : combien de visages, de quel côté, et le nombre des autres.
+func _mesurer(gr: Dictionary, r: Dictionary) -> void:
 	var place: Rect2 = gr["place"]
 	var gens: Array = gr["gens"]
 	var n := mini(gens.size(), int(r.get("visibles", 3)))
@@ -367,35 +382,73 @@ func _groupe(gr: Dictionary, r: Dictionary) -> void:
 	var sens := 1.0
 	if place.end.x + pas * (n - 1) + l + 2.0 > size.x:
 		sens = -1.0
-	for k in range(n - 1, -1, -1):
+	var long := place.size.x + pas * (n - 1) + (l + 1.0 if reste > 0 else 0.0)
+	var x0 := place.position.x if sens > 0.0 else place.end.x - long
+	gr.merge({"n": n, "pas": pas * sens, "corps": corps, "mot": mot if reste > 0 else "",
+		"mot_x": x0 + long - l if sens > 0.0 else x0, "etendue": Rect2(x0, place.position.y, long, place.size.y)}, true)
+
+
+func _groupe(gr: Dictionary) -> void:
+	var e := float(Donnees.ECHELLE_ART)
+	var place: Rect2 = gr["place"]
+	var gens: Array = gr["gens"]
+	for k in range(gr["n"] - 1, -1, -1):
 		var g: Dictionary = gens[k]
 		var tex := Portrait.de(g["h"], g["cercle"], k == 0 and not g["loin"], hud._barre_tactile)
-		var pos := place.position + Vector2(pas * k * sens, 0)
+		var pos := place.position + Vector2(gr["pas"] * k, 0)
 		draw_texture(tex, (pos * e).round() / e)
-	var bout := place.position.x + (place.size.x + pas * (n - 1) if sens > 0.0 else -pas * (n - 1))
-	if reste > 0:
-		var p := Vector2(bout + 1.0 if sens > 0.0 else bout - 1.0 - l, place.position.y + place.size.x / 2.0 + corps * 0.35).round()
-		_ecrire(police, p, mot, corps)
-		bout += (l + 1.0) * sens
+	if gr["mot"] != "":
+		_ecrire(get_theme_default_font(), Vector2(gr["mot_x"], place.position.y + place.size.x / 2.0 + gr["corps"] * 0.35).round(), gr["mot"], gr["corps"])
 	if gens[0]["loin"]:
-		# la distance à côté du groupe entier
-		var x0 := minf(bout, place.position.x)
-		var x1 := maxf(bout, place.end.x)
-		_loin(gens[0]["c"], Vector2((x0 + x1) / 2.0, place.position.y + place.size.x / 2.0), Vector2(x1 - x0, place.size.x))
+		# la distance à côté du groupe entier, à hauteur des visages
+		var et: Rect2 = gr["etendue"]
+		_loin(gens[0]["c"], Rect2(et.position, Vector2(et.size.x, place.size.x)))
 
 
 ## Repère hors de la vue : à côté, la distance en mètres (Axel, 23/12). Sans elle, collé au bord, il
-## paraissait tout proche (critique du 23/12).
-func _loin(c: Vector2, milieu: Vector2, t: Vector2) -> void:
+## paraissait tout proche (critique du 23/12). Écrite une fois tous les repères posés.
+func _loin(c: Vector2, place: Rect2) -> void:
+	_distances.append({"c": c, "place": place})
+
+
+## Les distances du bord : chacune à côté de son repère, vers l'intérieur de la carte, sinon là où elle
+## ne recouvre ni un autre repère ni une autre distance (critique du 23/12). Sans place, elle se tait.
+func _ecrire_distances(cu: float) -> void:
 	var police := get_theme_default_font()
 	if partie == null or partie.humain == null or police == null:
 		return
-	var mot := atlas.distance_dite(_ici(), c * float(atlas.case_u))
 	var corps := int(Donnees.atlas.get("taille_distance", 7))
-	var l := police.get_string_size(mot, HORIZONTAL_ALIGNMENT_LEFT, -1, corps).x
-	# vers l'intérieur de la carte
-	var x := milieu.x + t.x / 2.0 + 2.0 if milieu.x < size.x / 2.0 else milieu.x - t.x / 2.0 - 2.0 - l
-	_ecrire(police, Vector2(x, clampf(milieu.y + corps * 0.35, corps, size.y - 2.0)).round(), mot, corps)
+	var pris := _bords.duplicate()
+	for cle in atlas.epingles:
+		var ep: Dictionary = atlas.epingles[cle]
+		var t: Vector2 = atlas.dessin_epingle(cle, hud._barre_tactile).get_size()
+		pris.append(Rect2(_a_l_ecran(Vector2(ep["x"], ep["y"]) / cu) - Vector2(t.x / 2.0, t.y), t))
+	var vue := Rect2(Vector2.ONE, size - Vector2(2, 2))
+	# le dernier posé est le plus en vue : il choisit d'abord
+	for k in range(_distances.size() - 1, -1, -1):
+		var d: Dictionary = _distances[k]
+		var r: Rect2 = d["place"]
+		var mot := atlas.distance_dite(_ici(), d["c"] * cu)
+		var t := Vector2(police.get_string_size(mot, HORIZONTAL_ALIGNMENT_LEFT, -1, corps).x + 2.0, corps + 2.0)
+		var m := r.get_center()
+		var cotes := [Vector2(r.position.x - t.x - 1.0, m.y - t.y / 2.0), Vector2(r.end.x + 1.0, m.y - t.y / 2.0)]
+		if m.x < size.x / 2.0:
+			cotes.reverse()
+		var hauts := [Vector2(m.x - t.x / 2.0, r.position.y - t.y - 1.0), Vector2(m.x - t.x / 2.0, r.end.y + 1.0)]
+		if m.y < size.y / 2.0:
+			hauts.reverse()
+		# au-dessus ou au-dessous : au milieu, sinon calée sur un côté du repère
+		var places := cotes.duplicate()
+		for p: Vector2 in hauts:
+			for x: float in [p.x, r.end.x - t.x, r.position.x]:
+				places.append(Vector2(clampf(x, 1.0, size.x - t.x - 1.0), p.y))
+		for p: Vector2 in places:
+			var boite := Rect2(p.round(), t)
+			if vue.encloses(boite) and not pris.any(func(o): return o.intersects(boite)):
+				d["boite"] = boite
+				pris.append(boite)
+				_ecrire(police, boite.position + Vector2(1.0, corps * 0.85 + 1.0), mot, corps)
+				break
 
 
 ## Un mot clair cerné de sombre : il se lit sur l'eau, la neige ou la peau nue.
@@ -571,6 +624,8 @@ func _choisir(p: Vector2, cle := "") -> void:
 	_epingle = cle
 	_bulle = PanelContainer.new()
 	_bulle.name = "ChoixRepere"
+	var cadre := _bulle
+	cadre.resized.connect(func(): hud._cuire_panneau(cadre))
 	var rang := HBoxContainer.new()
 	rang.add_theme_constant_override("separation", 4)
 	_bulle.add_child(rang)
@@ -600,14 +655,28 @@ func _choisir(p: Vector2, cle := "") -> void:
 			_epingles_ont_change())
 	add_child(_bulle)
 	_bulle.reset_size()
-	# au-dessus du point (ou dessous, faute de place), sans jamais sortir de la carte
-	var v := _a_l_ecran(p / atlas.case_u)
-	var t := _bulle.get_combined_minimum_size()
-	var haut := 6.0 if cle == "" else atlas.dessin_epingle(cle, hud._barre_tactile).get_height() + 4.0
-	var y := v.y - t.y - haut
-	if y < 2.0:
-		y = v.y + 6.0
-	_bulle.position = Vector2(v.x - t.x / 2.0, y).clamp(Vector2(2, 2), (size - t - Vector2(2, 2)).max(Vector2(2, 2))).round()
+	_bulle.position = _place_bulle(_a_l_ecran(p / atlas.case_u), _bulle.get_combined_minimum_size(), cle)
+
+
+## Où ouvrir le choix pour voir encore l'endroit visé, et qui s'y trouve : au-dessus, dessous, sinon à
+## côté ; jamais hors de la carte.
+func _place_bulle(v: Vector2, t: Vector2, cle: String) -> Vector2:
+	var m := float(_conf_epingles().get("degagement", 9)) * (2.0 if hud._barre_tactile else 1.0)
+	var libre := Rect2(v, Vector2.ZERO).grow(m)
+	if cle != "":
+		var d := atlas.dessin_epingle(cle, hud._barre_tactile).get_size()
+		libre = libre.merge(Rect2(v - Vector2(d.x / 2.0, d.y), d).grow(2.0))
+	var fin := (size - t - Vector2(2, 2)).max(Vector2(2, 2))
+	var mieux := Vector2.ZERO
+	var cache := INF
+	for place: Vector2 in [Vector2(v.x - t.x / 2.0, libre.position.y - t.y), Vector2(v.x - t.x / 2.0, libre.end.y),
+			Vector2(libre.end.x, v.y - t.y / 2.0), Vector2(libre.position.x - t.x, v.y - t.y / 2.0)]:
+		var q := place.clamp(Vector2(2, 2), fin).round()
+		var couvert := Rect2(q, t).intersection(libre).get_area()
+		if couvert < cache - 1.0:
+			cache = couvert
+			mieux = q
+	return mieux
 
 
 func icone_oeil(ouvert: bool) -> String:

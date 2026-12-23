@@ -39,6 +39,7 @@ var index := 0                # pour la géologie (scripts/minage.gd)
 var gisement: Dictionary = {}
 var minage_reste: Dictionary = {}
 var chantier: Dictionary = {}   # plan fantôme du camp : {"recette", "depose": {ressource: n}, "pris", "ancien"}
+var piece := -1                 # habitation : rang de sa pièce (scripts/interieurs.gd), -1 tant qu'on n'y est pas entré
 var traits: Dictionary = {}     # flèches plantées dans la bête, à reprendre en la dépeçant : {ressource: nombre}
 var contenu: Dictionary = {}    # ballot posé à terre : {ressource: nombre}
 var _depose_vu: Dictionary = {}  # dépôt déjà dessiné sur le plan
@@ -320,7 +321,7 @@ func _verifier(meneur: bool) -> Dictionary:
 			return {"ok": false, "raison": "Il manque : " + Donnees.texte_cout(carte.camp.manque(self))}
 		return {"ok": true, "raison": ""}
 	if _camp().has("transformations"):
-		return _verifier_poste()
+		return _verifier_poste(meneur)
 	# le savoir d'abord : des graviers de torrent ne se lavent qu'une fois qu'on sait ce qu'on y cherche
 	var req: Dictionary = def.get("requiert", {})
 	if req.has("debloque") and not Technologies.est_debloque(req["debloque"]):
@@ -360,7 +361,7 @@ func _camp() -> Dictionary:
 
 ## Poste de travail du camp (foyer, séchoir, four…) : la saison convient et une transformation est
 ## possible avec le stock.
-func _verifier_poste() -> Dictionary:
+func _verifier_poste(meneur := true) -> Dictionary:
 	var c: Dictionary = def["camp"]
 	if c.has("saisons") and not (Etat.saison().get("id", "") in c["saisons"]):
 		return {"ok": false, "raison": "Pas en cette saison."}
@@ -375,6 +376,8 @@ func _verifier_poste() -> Dictionary:
 			return {"ok": true, "raison": ""}
 		if manque.is_empty():
 			manque = t.get("entree", {})
+	if meneur and _recettes_ici().any(func(t): return Etat.possede(t["entree"])):
+		return {"ok": true, "raison": ""}      # une hache à couler au four, choisie dans la fenêtre
 	return {"ok": false, "raison": "Il manque : " + Etat.manquants(manque)}
 
 
@@ -437,11 +440,28 @@ func _en_a_assez(t: Dictionary) -> bool:
 ## (Hud.ouvrir_poste) : poste du camp qui n'est pas un marchand et dont on connaît un savoir-faire.
 func est_poste() -> bool:
 	var c := _camp()
-	return c.has("transformations") and not c.get("choix", false) and not _transformations_connues().is_empty()
+	if c.get("choix", false):
+		return false
+	return c.has("transformations") and not _transformations_connues().is_empty() or not _recettes_ici().is_empty()
+
+
+## Les recettes que l'on sait faire et qui se font ici (feu, four de fondeur…), en savoir-faire de poste.
+## Un feu éteint n'en fait aucune. Les villageois n'en font pas d'eux-mêmes : le joueur les choisit.
+func _recettes_ici() -> Array:
+	if eteint or epuise or not chantier.is_empty():
+		return []
+	return Donnees.recettes_du_lieu(def).filter(func(r): return Etat.savoir_atteint(r)).map(Donnees.en_transformation)
+
+
+## Geste propre d'un feu (le nourrir, s'y réchauffer), qui garde son bouton dans la fenêtre.
+func geste_propre() -> bool:
+	return not _camp().has("transformations") and def.has("action")
 
 
 ## Un geste au poste avec la transformation t choisie (entrée du stock -> sortie au stock).
 func transformer(t: Dictionary) -> bool:
+	if t.has("recette"):
+		return carte.heros.partie.faire_au_lieu(self, str(t["recette"]))
 	if not (t in _transformations_connues()) or not Etat.possede(t.get("entree", {})):
 		return false
 	Etat.retirer(t.get("entree", {}))
@@ -456,7 +476,8 @@ func transformer(t: Dictionary) -> bool:
 
 ## Les offres que l'on sait faire à ce poste (marchands : ce qu'on peut échanger).
 func offres() -> Array:
-	return _transformations_connues()
+	var c := _camp()
+	return (_transformations_connues() if c.has("transformations") else []) + ([] if c.get("choix", false) else _recettes_ici())
 
 
 ## Un échange choisi dans la fenêtre : l'offre t (entrée -> sortie), si le stock le permet.
@@ -482,6 +503,8 @@ func _prevenir_hote(geste: String, t: Dictionary) -> void:
 
 
 func duree_usage(meneur := true) -> float:
+	if meneur and est_habitation():
+		return 0.0
 	if meneur and Defrichage.vise(self):
 		return Defrichage.duree(self)
 	if epuise and restes > 0:
@@ -525,6 +548,17 @@ func agir(acteur_id: int) -> void:
 ## Zone de stockage du camp (bloc « camp.stockage ») : elle s'ouvre au toucher (Hud.ouvrir_reserve).
 func est_depot() -> bool:
 	return _camp().has("stockage")
+
+
+## Une habitation de la tribu, où l'on entre (data/carte/interieurs.json).
+func est_habitation() -> bool:
+	return def.get("action", "") == "entrer" and Donnees.interieurs.get("batiments", {}).has(str(def.get("id", ""))) \
+		and carte != null and carte.get("interieurs") != null and carte.places.has(self)
+
+
+## Ce par quoi on passe d'un lieu à un autre : grotte, habitation, sortie.
+func est_entree() -> bool:
+	return def.has("passage") or est_habitation()
 
 
 ## Le ballot rend ce que le sac peut reprendre ; vide, il disparaît.
@@ -583,6 +617,11 @@ func maj_marque() -> void:
 
 
 func _agir(acteur_id: int, meneur: bool) -> void:
+	if meneur and est_habitation():
+		# le personnage dirigé entre ; un villageois fatigué, lui, s'y repose sans qu'on le suive
+		if carte.heros != null and carte.heros.get("distant") != true:
+			carte.heros.partie.passer(self)
+		return
 	if meneur and Defrichage.vise(self):
 		Defrichage.agir(self)
 		return
@@ -838,21 +877,38 @@ func _epuiser() -> void:
 	carte.noter_etat(self)
 
 
-## Hors de l'écran, une bête ou un poisson n'est suivi qu'une image sur PAS_LOIN (le temps écoulé est
-## rattrapé d'un coup), chacun à son tour pour étaler le travail.
-const PAS_LOIN := 6
-var _temps_loin := 0.0
+## Hors de l'écran, une bête ou un poisson ne vit plus à chaque image : la carte le fait avancer quelques fois par
+## seconde, chacun à son tour (carte._suivre_au_loin), et le réveille quand il approche de l'écran.
+var au_loin := false
 
 
 func _process(delta: float) -> void:
 	if (def.has("comportement") or def.has("aquatique")) and not carte.en_vue(position):
-		_temps_loin += delta
-		if (Engine.get_process_frames() + index) % PAS_LOIN != 0:
-			return
-		delta = 0.0
-	if _temps_loin > 0.0:
-		delta += _temps_loin
-		_temps_loin = 0.0
+		set_process(false)
+		if not au_loin:
+			au_loin = true
+			carte.endormir(self)
+		return
+	_vivre(delta)
+
+
+## Revenue près de l'écran : elle bouge de nouveau à chaque image.
+func reveiller() -> void:
+	au_loin = false
+	set_process(true)
+	if sprite != null and sprite.is_playing():
+		sprite.set_process_internal(true)
+
+
+## Un pas de vie au loin ; son image, que personne ne voit, ne s'anime pas.
+func vivre_au_loin(delta: float) -> void:
+	_vivre(delta)
+	set_process(false)
+	if sprite != null:
+		sprite.set_process_internal(false)
+
+
+func _vivre(delta: float) -> void:
 	if _lumiere != null and _lueur > 0.0:
 		# la lumière d'un feu vacille (data « lumiere.scintillement »)
 		_t_lueur += delta
@@ -939,7 +995,13 @@ func _process(delta: float) -> void:
 		var a := float(tr.get("alpha", 0.5)) if cache or devant else 1.0
 		if cache and "cache_a" in h:
 			h.cache_a = Engine.get_process_frames()      # le personnage se cerne d'un liseré clair
+		if _devant != null:
+			a = 1.0      # un foyer bas et ouvert : effacer ses seules pierres du fond le coupait net en deux
 		sprite.modulate.a = move_toward(sprite.modulate.a, a, delta * 3.0)
+		for f in _flammes:      # le feu d'un four s'efface avec lui
+			for s in [f["vive"], f["faible"]]:
+				if s != null:
+					s.modulate.a = sprite.modulate.a
 
 
 # ------------------------------------------------------------------ bêtes
@@ -2398,6 +2460,8 @@ func vers_dict() -> Dictionary:
 		d["entaille_a"] = entaille_a
 	if not contenu.is_empty():
 		d["contenu"] = contenu.duplicate()
+	if piece >= 0:
+		d["piece"] = piece
 	return d
 
 
@@ -2412,6 +2476,7 @@ func depuis_dict(d: Dictionary) -> void:
 		eteint = not eteint
 		_maj_eteint()
 	chantier = d.get("chantier", {}).duplicate(true)
+	piece = int(d.get("piece", -1))
 	contenu.clear()
 	for id in d.get("contenu", {}):
 		contenu[str(id)] = int(d["contenu"][id])

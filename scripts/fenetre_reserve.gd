@@ -18,7 +18,7 @@ func construire(h: Node, z: Node) -> void:
 	corps.add_theme_constant_override("separation", 8)
 	corps.alignment = BoxContainer.ALIGNMENT_CENTER
 	add_child(corps)
-	_cote(corps, "ui/icone_sac.png", "Ton sac", Etat.inventaire, Etat.capacite_sac(), 5, _ranger)
+	_cote(corps, "ui/icone_sac.png", "Ton sac", Etat.inventaire, Etat.capacite_sac(), "colonnes_sac", _ranger)
 	var milieu := VBoxContainer.new()
 	milieu.alignment = BoxContainer.ALIGNMENT_CENTER
 	corps.add_child(milieu)
@@ -36,16 +36,24 @@ func construire(h: Node, z: Node) -> void:
 			Sons.interface("ouvrir")
 			_refaire())
 	milieu.add_child(b)
-	_cote(corps, "ui/reserve_ouvrir.png", "La réserve du camp", Etat.reserve, Etat.capacite_reserve, 7, _prendre)
+	_cote(corps, "ui/reserve_ouvrir.png", "La réserve du camp", Etat.reserve, Etat.capacite_reserve, "colonnes", _prendre)
 
 
-func _cote(parent: Control, icone: String, nom: String, contenu: Dictionary, limite: float, colonnes: int, action: Callable) -> void:
+func _cote(parent: Control, icone: String, nom: String, contenu: Dictionary, limite: float, cle: String, action: Callable) -> void:
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 3)
 	parent.add_child(v)
 	v.add_child(JaugePoids.creer(icone, Etat.poids_de(contenu), limite, nom, hud._encre("ciel_4"), 52.0))
-	var grille: GridContainer = hud.grille_inventaire(v, func(id): _toucher(action, id),
-		func(id): return Etat.quantite_libre(id) if is_same(contenu, Etat.inventaire) else int(contenu.get(id, 0)), colonnes, contenu)
+	var conf: Dictionary = Donnees.inventaire.get("reserve", {})
+	var colonnes := int(hud.pour_le_doigt(conf, cle, 6))
+	var cote: float = hud.pour_le_doigt(conf, "case", 20)
+	var liste := Defile.new()
+	v.add_child(liste)
+	var grille: GridContainer = hud.grille_inventaire(liste, func(id): _toucher(action, id),
+		func(id): return Etat.quantite_libre(id) if is_same(contenu, Etat.inventaire) else int(contenu.get(id, 0)), colonnes, contenu, cote)
+	liste.montrer_grille(grille, cote, int(hud.pour_le_doigt(conf, "rangs_visibles", 8)))
+	# la fenêtre se refait à chaque geste : la liste reste où on l'avait laissée
+	liste.suivre(hud._reserve_defile.get(cle, 0), func(y): hud._reserve_defile[cle] = y)
 	for c in grille.get_children():
 		if c.has_meta("ressource"):
 			var id: String = c.get_meta("ressource")

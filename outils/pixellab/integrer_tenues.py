@@ -15,6 +15,9 @@ import integrer_heros as ih
 import palette_pl as pp
 
 TENUES = ["cape_fourrure", "vetement_chaud", "vetement_leger"]
+# un geste que PixelLab n'a pas dessiné dans une tenue prend une rangée voisine : jamais de rangée vide,
+# le personnage disparaîtrait le temps du geste
+REPLI = {"marche": "course", "cueillir_haut": "cueillir", "boire": "action"}
 VUE_NOM = {"": None, "_face": "face", "_dos": "dos"}
 
 
@@ -56,6 +59,9 @@ def declaration(base, rendu):
     def regler(anims, nb):
         for nom, a in anims.items():
             rangee = ih.RANGEES[a["ligne"]]
+            if rangee not in nb and REPLI.get(rangee) in nb:
+                rangee = REPLI[rangee]
+                a["ligne"] = ih.RANGEES.index(rangee)
             if rangee in nb:
                 a["frames"] = min(a["frames"], nb[rangee]) if nom == "ramer_repos" else nb[rangee]
 

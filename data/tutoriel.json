@@ -13,6 +13,7 @@
     "detour_pas_px": 64,
     "detour_cases_max": 9000,
     "sortir": "Sors d'abord de la grotte",
+    "sortir_maison": "Sors d'abord de chez toi",
     "attente": "Le savoir mûrit, patience…",
     "largeur": 160,
     "etapes": [
@@ -146,7 +147,7 @@
         "id": "repas",
         "icone": "ui/ressources/viande_cuite.png",
         "objectif": "Cuis un repas",
-        "explication": "Chasse un petit gibier, biface en main, puis pose la viande sur la peau de l'atelier, près du feu.",
+        "explication": "Chasse un petit gibier, biface en main. Puis touche le feu : sa fenêtre s'ouvre, choisis la viande et lance la cuisson.",
         "condition": {
           "evenement": "repas_cuisine"
         }
@@ -197,7 +198,7 @@
         "id": "pot",
         "icone": "ui/ressources/pot.png",
         "objectif": "Cuis un pot",
-        "explication": "Il faut 2 argiles, une terre grise des berges de rivière ou de lac, et 1 bois. Modèle-les à l'atelier, près d'un feu : le pot cuit garde l'eau et les grains.",
+        "explication": "Il faut 2 argiles, une terre grise des berges de rivière ou de lac, et 1 bois. Touche un feu et choisis le pot : une fois cuit, il garde l'eau et les grains.",
         "condition": {
           "evenement": "pot_cuit"
         }

@@ -23,6 +23,7 @@ Donnees="*res://scripts/donnees.gd"
 Etat="*res://scripts/etat_jeu.gd"
 Technologies="*res://scripts/technologies.gd"
 Sons="*res://scripts/sons.gd"
+Cadence="*res://scripts/cadence.gd"
 
 [display]
 
@@ -39,6 +40,11 @@ window/stretch/scale_mode="integer"
 ; Hauteur fixe de 540 px : sur un écran plus large (téléphone en paysage), on montre plus de monde.
 window/stretch/aspect="keep_height"
 window/handheld/orientation=4
+
+[network]
+
+; le monde de l'hôte arrive d'un bloc chez un invité ; à 64 Ko (défaut), le reste était jeté en route
+limits/webrtc/max_channel_in_buffer_kb=4096
 
 [rendering]
 

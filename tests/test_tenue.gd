@@ -87,6 +87,9 @@ func _tout() -> void:
 	E.tenue.clear()
 	E.climat_membres.clear()
 	await _fenetre()
+	await _centrage()
+	await _rebut()
+	await _doigt()
 	_regles()
 	_tribu()
 	_sauvegarde()
@@ -108,6 +111,107 @@ func _donnees() -> void:
 			if places.has(e):
 				places[e] += 1
 	verifier(not 0 in places.values(), "chaque emplacement a de quoi se remplir %s" % places)
+
+
+func _nomme(nom: String) -> Button:
+	for c in p.hud._panneau.find_children(nom, "Button", true, false):
+		if not c.is_queued_for_deletion():
+			return c
+	return null
+
+
+func _sac_neuf(contenu: Dictionary) -> void:
+	p.hud.fermer_panneau()
+	E.inventaire.clear()
+	E.equipement.clear()
+	E.tenue.clear()
+	E.ajouter(contenu)
+	p.hud.basculer("sac")
+	await _images(60)
+
+
+## Axel, 23/12 : « le personnage est pas au centre du rectangle ». Tous les corps, toutes les tenues :
+## ce qui est peint est au milieu du cadre, en largeur comme en hauteur, et n'en sort pas.
+func _centrage() -> void:
+	var m: Dictionary = E.membre(E.id_meneur())
+	var avant := int(m["variante"])
+	for v in D.population["variantes"].size():
+		m["variante"] = v
+		for tenue in ["", "vetement_chaud", "vetement_leger", "cape_fourrure"]:
+			await _sac_neuf({} if tenue == "" else {tenue: 1})
+			var sp: AnimatedSprite2D = p.hud._panneau.find_children("*", "AnimatedSprite2D", true, false).filter(func(x): return not x.is_queued_for_deletion())[0]
+			var f: Script = load("res://scripts/fenetre_sac.gd")
+			var c: Rect2 = f._corps(sp, sp.animation)
+			var peint := Rect2(sp.position + c.position * sp.scale, c.size * sp.scale)
+			var cadre := Rect2(Vector2((sp.get_parent().size.x - f.NICHE.x) / 2, 0), f.NICHE)
+			var ecart := peint.get_center() - cadre.get_center()
+			verifier(c.size.y > 20 and cadre.encloses(peint) and absf(ecart.x) <= 1.0 and absf(ecart.y) <= 12.0, "corps %d, tenue « %s » : au milieu du cadre (écart %s)" % [v, tenue, ecart])
+	m["variante"] = avant
+
+
+## Le tas de rebut (Axel, 23/12) : rien ne part sans confirmation, on choisit combien, et ce qu'on
+## porte sur soi ne se jette pas par erreur.
+func _rebut() -> void:
+	await _sac_neuf({"pierre": 5, "os": 1, "vetement_leger": 1})
+	p.hud._sac_choix = ""
+	p.hud._rafraichir_panneau()
+	await _images()
+	verifier(_nomme("Rebut") != null and _nomme("Rebut").modulate.a == 1.0, "le rebut est toujours bien visible")
+	await _clic(_centre(_nomme("Rebut")))
+	verifier(_nomme("Confirmer") == null, "sans rien touché, il ne jette rien")
+	await _clic(_centre(_bouton("ressource", "pierre")))
+	await _clic(_centre(_nomme("Rebut")))
+	verifier(E.quantite_sac("pierre") == 5 and _nomme("Confirmer") != null, "toucher le rebut demande d'abord")
+	await _clic(_centre(_nomme("Garder")))
+	verifier(E.quantite_sac("pierre") == 5 and _nomme("Confirmer") == null, "on peut garder")
+	await _clic(_centre(_nomme("Rebut")))
+	await _clic(_centre(_nomme("Plus")))
+	await _clic(_centre(_nomme("Plus")))
+	await _clic(_centre(_nomme("Moins")))
+	await _clic(_centre(_nomme("Confirmer")))
+	verifier(E.quantite_sac("pierre") == 3, "deux pierres jetées sur cinq (%d restent)" % E.quantite_sac("pierre"))
+	await _glisser(_centre(_bouton("ressource", "pierre")), _centre(_nomme("Rebut")))
+	verifier(E.quantite_sac("pierre") == 3 and _nomme("Confirmer") != null, "glisser vers le rebut demande aussi")
+	await _clic(_centre(_nomme("Tout")))
+	await _clic(_centre(_nomme("Confirmer")))
+	verifier(E.quantite_sac("pierre") == 0 and _nomme("Confirmer") == null, "tout jeter")
+	await _clic(_centre(_bouton("ressource", "os")))
+	await _clic(_centre(_nomme("Rebut")))
+	verifier(_nomme("Plus") == null and _nomme("Confirmer") != null, "une seule chose : pas de nombre à choisir")
+	p.hud.fermer_panneau()
+	p.hud.basculer("sac")
+	await _images(60)
+	verifier(_nomme("Confirmer") == null and E.quantite_sac("os") == 1, "fermer le sac annule")
+	verifier(E.jeter("vetement_leger", 1) == 0 and E.est_porte("vetement_leger"), "ce qu'on porte sur soi ne se jette pas")
+
+
+## Au téléphone, les cases du sac et de la réserve sont à la taille du doigt et tout tient à l'écran.
+func _doigt() -> void:
+	p.hud._taille_barre(true)
+	await _sac_neuf({"pierre": 12, "os": 1})
+	p.hud._sac_choix = "pierre"
+	p.hud._sac_rebut = 1
+	p.hud._rafraichir_panneau()
+	await _images(10)
+	var ecran := Rect2(Vector2.ZERO, p.hud._taille_ecran())
+	var r := Rect2(p.hud._panneau.position, p.hud._panneau.size)
+	verifier(_bouton("ressource", "pierre").size.x >= 30 and _bouton("emplacement", "corps").size.x >= 30, "cases du sac à la taille du doigt")
+	verifier(ecran.encloses(r) and not r.intersects(Rect2(p.hud.barre.position, p.hud.barre.size)), "le sac tient à l'écran, au-dessus de la barre (%s dans %s)" % [r, ecran])
+	E.reserve = {"bois": 4}
+	for id in D.ressources:
+		E.reserve[id] = 1
+	var boite := VBoxContainer.new()
+	p.hud._racine.add_child(boite)
+	var f: VBoxContainer = load("res://scripts/fenetre_reserve.gd").new()
+	boite.add_child(f)
+	f.hud = p.hud
+	f._cote(boite, "ui/reserve_ouvrir.png", "La réserve du camp", E.reserve, 100.0, "colonnes", f._prendre)
+	await _images()
+	var liste: Array = boite.find_children("*", "ScrollContainer", true, false)
+	verifier(liste.size() == 1 and liste[0].size.y < 170 and liste[0].get_child(0).get_child(0).size.x >= 30, "réserve débordante : grandes cases, la liste défile")
+	boite.queue_free()
+	E.reserve = {}
+	p.hud._taille_barre(false)
 
 
 func _fenetre() -> void:
