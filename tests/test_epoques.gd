@@ -104,6 +104,23 @@ func _initialize() -> void:
 	T.points = 99
 	verifier(not T.peut_apprendre("vannerie")["ok"], "même riche en points, on suit le cours de l'arbre")
 	verifier(not T.peut_apprendre("bronze")["ok"], "pas de bronze à la préhistoire, quels que soient les points")
+	# 23/12 : les points ne s'entassent plus sans fin en s'exerçant, mais tout « ? » reste à portée
+	var cher := 0
+	for tt in D.technologies:
+		if T.etat(tt["id"]) == "eclairee":
+			cher = maxi(cher, T.prix(tt["id"]))
+	var fois := float(D.points_savoir["pratique_reserve"])
+	verifier(fois >= 1.0, "la réserve permet d'acheter le « ? » le plus cher")
+	verifier(T.reserve_pleine(), "99 points en attente : s'exercer ne rapporte plus")
+	for i in 40:
+		E.signaler("silex_ramasse")
+	verifier(T.points == 99, "réserve pleine : la pratique n'ajoute rien (%d)" % T.points)
+	T.points = cher - 1
+	verifier(not T.reserve_pleine(), "un point manque pour le « ? » le plus cher : on peut encore s'exercer")
+	for i in 40:
+		E.signaler("silex_ramasse")
+	verifier(T.points >= cher, "s'exercer suffit pour s'offrir le « ? » le plus cher (%d pour %d)" % [T.points, cher])
+	T.points = 99
 	var avant: int = T.points
 	E.decouvrir_recette("cordelette_test_inexistante")
 	verifier(T.points == avant + int(D.points_savoir.get("par_recette", 1)), "une recette trouvée rapporte « par_recette » points (0 : son geste compte déjà)")

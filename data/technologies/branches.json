@@ -365,7 +365,7 @@
         {"icone": "ui/icone_carte.png", "texte": "Explorer une grotte, trouver un filon", "evenement": "grotte_exploree"},
         {"icone": "ui/mises_a_jour/nomades.png", "texte": "Accueillir quelqu'un dans la tribu", "evenement": "membre_recrute"},
         {"icone": "ui/icone_logement.png", "texte": "Voir naître un enfant", "evenement": "naissance"},
-        {"icone": "ui/icone_fabriquer.png", "texte": "S'exercer : récolter, chasser, fabriquer", "pratique": true}
+        {"icone": "ui/icone_fabriquer.png", "texte": "S'exercer : récolter, chasser, fabriquer", "plein": "Dépense d'abord tes points : t'exercer n'en donne plus", "pratique": true}
       ]
     },
     "icone": "ui/point_savoir.png",
@@ -425,11 +425,13 @@
       "faim_*",
       "soif_*"
     ],
-    "prix_par_epoque": [1, 2, 3, 5, 5, 6, 6, 7, 8],
+    "prix_par_epoque": [1, 2, 3, 5, 5, 6, 11, 17, 22],
     "pratique": 12,
+    "pratique_reserve": 2,
+    "note_reserve": "23/12 : s'exercer ne rapporte plus rien quand les points en attente valent ce nombre de fois le « ? » le plus cher (mesuré : 19 savoirs appris en 1 à 10 minutes après l'alphabet, grâce aux points entassés en cherchant le fer). Doit rester au moins à 1, sinon un savoir deviendrait inaccessible. 0 : pas de limite.",
     "croissance_par_savoirs": 3,
     "pratique_points_par_age": [1, 2, 3, 3, 4, 4],
-    "note_rythme": "Critique du 23/12 : après le bronze, deux savoirs en 48 s (points gardés en attendant l'étain) puis 17 min 30 pour la géométrie (0,35 point par minute de pratique). Le point de pratique vaut le rang de l'âge (pratique_points_par_age) et les époques tardives coûtent moins (prix_par_epoque 5, 5, 6, 6, 7, 8 au lieu de 5 à 10)."
+    "note_rythme": "Critique du 23/12 : après le bronze, deux savoirs en 48 s (points gardés en attendant l'étain) puis 17 min 30 pour la géométrie (0,35 point par minute de pratique). Le point de pratique vaut le rang de l'âge (pratique_points_par_age) et les époques tardives coûtent moins (prix_par_epoque 5, 5, 6, 6, 7, 8 au lieu de 5 à 10). Le 23/12 au soir, trois dernières époques relevées (11, 17, 22) : les remises « prix_savoir » (écriture, alphabet, philosophie, astronomie…) se multiplient et divisent les prix par deux, et la tribu devenue grande s'exerce plus vite ; de l'alphabet à l'imprimerie, le joueur automatique mettait 0 à 12 minutes."
   },
   "epoques": {
     "note": "Époques de l'arbre, d'après la date des savoirs (il_y_a_ans). Depuis le 20/12 (demande d'Axel : « il faut suivre l'arbre et débloquer celle d'avant pour la suivante »), part_requise vaut 0 : aucun quota de savoirs d'une époque n'est exigé, seul le savoir parent (un seul prérequis par savoir) compte. L'ordre chronologique est tenu par l'arbre lui-même : chaque parent est plus ancien et choisi dans l'époque précédente ou la même quand c'est possible (docs/gdd.md « Chronologie réelle »). Remettre une part > 0 rétablit le quota.",

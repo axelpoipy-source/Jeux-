@@ -2892,13 +2892,14 @@ func _remplir_points(boite: Control) -> void:
 		col.alignment = BoxContainer.ALIGNMENT_CENTER
 		col.add_theme_constant_override("separation", 1)
 		r.add_child(col)
-		_ligne(col, str(li["texte"]), "ciel_4", 190)
+		var plein: bool = li.get("pratique", false) and Technologies.reserve_pleine()
+		_ligne(col, str(li["plein"] if plein and li.has("plein") else li["texte"]), "ciel_4", 190)
 		var n := 1
 		if li.get("pratique", false):
 			var tous := maxi(1, int(Technologies.conf().get("pratique", 0)))
 			var j := ProgressBar.new()
 			j.max_value = tous
-			j.value = Technologies.pratique
+			j.value = tous if plein else Technologies.pratique
 			j.show_percentage = false
 			j.custom_minimum_size = Vector2(190, 5)
 			for e in [["background", "nuit_1"], ["fill", "vegetation_4"]]:
