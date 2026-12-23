@@ -206,17 +206,24 @@ func _se_degager() -> bool:
 var _fente_possible := false         # le geste en cours est un coup d'arme
 
 
+## Laisse là son geste ou sa marche.
+func interrompre() -> void:
+	if occupe() and not _couche:
+		_geste_restant = 0.0
+		_geste_fin = Callable()
+		_coups = _coups.filter(func(x): return x[0] <= 0.0)
+		sprite.speed_scale = 1.0
+		sprite.play(_nom_repos())
+		_maj_outil_main()
+	_lever()
+	annuler()
+
+
 ## Mordu ou bousculé : un pas en arrière, il rougit, son geste est interrompu.
 func encaisser(depuis: Vector2) -> void:
 	var c := Chasse.reglages("blesse")
 	if not distant:
-		if occupe() and not _couche:
-			_geste_restant = 0.0
-			_geste_fin = Callable()
-			_coups = _coups.filter(func(x): return x[0] <= 0.0)
-			sprite.play(_nom_repos())
-		_lever()
-		annuler()
+		interrompre()
 		_recul_dir = (position - depuis).normalized()
 		_recul_s = float(c.get("recul_s", 0.14))
 	modulate = Color(1.0, 0.45, 0.4)
@@ -228,7 +235,8 @@ func encaisser(depuis: Vector2) -> void:
 func _traquer(o: Node2D, delta: float) -> bool:
 	var c := Chasse.reglages("poursuite")
 	var d := position.distance_to(o.position)
-	_traque_s += delta
+	# tant qu'elle ne fuit pas, il prend son temps : l'approche peut être longue
+	_traque_s += delta if o.fuit() or not selectionne else delta * 0.25
 	if not o.abattue and (d > float(c.get("abandon_px", 260)) or _traque_s > float(c.get("abandon_s", 14.0))):
 		annuler()
 		sprite.play(_nom_repos())

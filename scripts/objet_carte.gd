@@ -712,7 +712,8 @@ func _frapper(acteur_id: int, meneur: bool) -> void:
 	queue_redraw()
 	var h: Node2D = _acteur(acteur_id)
 	_menace = h.position if h else position + Vector2.LEFT
-	_sursaut = float(Chasse.reglages("reaction").get("sursaut_s", 0.2))
+	if _bond <= 0.0:              # en plein bond, rien ne l'arrête
+		_sursaut = float(Chasse.reglages("reaction").get("sursaut_s", 0.2))
 	_dir_coup = (position - _menace).normalized()
 	if carte.effets:
 		carte.effets.emettre("touche", position, _dir_coup)
@@ -747,18 +748,34 @@ func _acteur(id: int) -> Node2D:
 ## Un coup arrête l'élan d'un prédateur : trop blessé il s'enfuit, sinon il se retourne contre le chasseur.
 func _encaisser_en_fauve(h: Node2D) -> void:
 	var c := Chasse.reglages("predateur")
-	_lacher_proie()
 	if h == null or blessures >= Chasse.robustesse(def) * float(c.get("fuit_a", 0.75)):
+		_lacher_proie()
 		_furie = -1.0
 		_defend = false
 		_recul = 0.0
 		_reculer(_menace, float(c.get("fuite_s", 10.0)))
 		Etat.dire(str(Donnees.chasse.get("message_repousse", "")))
 		return
+	if _dort:
+		_se_lever()
+	if _furie > Etat.temps_jeu and _recul > 0.0:
+		return                  # il vient de mordre et recule : le moment de frapper
 	_recul = 0.0
 	_furie = Etat.temps_jeu + float(c.get("furie_s", 8.0))
+	_ennemi = h
+	if _aplomb > Etat.temps_jeu and _proie == h:
+		return                  # lancé, il ne s'arrête plus : c'est au chasseur de s'écarter
+	_lacher_proie()
+	_aplomb = Etat.temps_jeu + float(c.get("aplomb_s", 1.6))
 	_proie = h
-	_reprise = float(c.get("reprise_s", 0.8)) * 0.6
+	_reprise = float(c.get("riposte_s", 0.1))
+	if position.distance_to(h.position) <= float(c.get("bond_px", 34)) + 10.0:
+		_ramasse = float(c.get("ramasse_riposte_s", 0.35))      # à bout portant, il rend le coup plus vite
+
+
+## Il en veut à quelqu'un en ce moment : il l'a repéré, défend sa grotte ou rend les coups.
+func menacant() -> bool:
+	return not abattue and not epuise and visible and not fuit() and (_proie != null or _furie > Etat.temps_jeu)
 
 
 ## La bête tombe : elle quitte sa harde et reste au sol, à dépecer.
@@ -1636,6 +1653,8 @@ func _chasser(pr: Dictionary, delta: float) -> bool:
 		_reculer(rep, 2.0)
 	if _furie > Etat.temps_jeu and _recul <= 0.0:
 		# blessé, il se retourne contre le chasseur, de jour comme de nuit
+		if _proie == null and is_instance_valid(_ennemi):
+			_proie = _ennemi
 		if _proie != null and is_instance_valid(_proie) and not carte.est_protege(_proie.position):
 			_attaquer(pr, reg, v, delta)
 			return true
@@ -1677,6 +1696,8 @@ func _chasser(pr: Dictionary, delta: float) -> bool:
 
 
 var _furie := -1.0               # blessé, il en veut au chasseur jusqu'à cet instant
+var _ennemi: Node2D = null       # celui qui l'a blessé
+var _aplomb := -1.0              # jusqu'à cet instant, un coup ne l'arrête plus
 var _ramasse := 0.0              # il ramasse ses forces avant de bondir
 var _bond := 0.0                 # temps de bond restant
 var _bond_duree := 0.0
@@ -1739,8 +1760,11 @@ func _mordre(pr: Dictionary, reg: Dictionary) -> void:
 		Etat.dire(pr.get("message_morsure", "%s est blessé !") % m["nom"])
 	Etat.signaler(pr.get("evenement", "attaque_predateur"))
 	Etat.blesser(_proie.membre_id, float(pr.get("degats", 20)) * float(reg.get("facteur_degats", 1.0)), pr.get("cause", "un fauve"))
-	# une morsure, puis il s'éloigne
-	_reculer(_proie.position, float(reg.get("recul_apres_morsure_s", 4.0)))
+	# une morsure, puis il s'éloigne ; en pleine furie, il revient vite
+	var recul := float(reg.get("recul_apres_morsure_s", 4.0))
+	if _furie > Etat.temps_jeu:
+		recul = float(Chasse.reglages("predateur").get("recul_furie_s", 2.6))
+	_reculer(_proie.position, recul)
 
 
 # ------------------------------------------------------------------ tanière
@@ -1830,6 +1854,9 @@ func _garder_taniere(pr: Dictionary, reg: Dictionary, v: float, delta: float) ->
 			_partir()
 	if _sortie:
 		return true
+	if not _dort and _furie > Etat.temps_jeu:
+		_defend = false
+		return false            # blessé, il ne se contente plus de garder l'entrée
 	var j: Node2D = carte.joueur_proche(taniere)
 	var d := taniere.distance_to(j.position) if j != null else INF
 	var hiberne := _hiberne()

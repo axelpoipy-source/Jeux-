@@ -3069,7 +3069,7 @@
       "chasse": {
         "taille": "moyen",
         "poids_kg": 45,
-        "robustesse": 5,
+        "robustesse": 7,
         "chasseurs": 1,
         "butin": {
           "viande_crue": 3,
@@ -3453,7 +3453,7 @@
       "chasse": {
         "taille": "moyen",
         "poids_kg": 55,
-        "robustesse": 5,
+        "robustesse": 7,
         "chasseurs": 1,
         "butin": {
           "viande_crue": 3,
