@@ -2,6 +2,20 @@
   "note": "Notes de mises à jour montrées dans le petit onglet discret (rouleau de peau). La plus récente EN PREMIER. Une entrée par publication : id unique (date + lettre), date lisible, notes courtes pour un joueur (une phrase, sans jargon), chacune avec une icône (chemin sous assets/, 20x20 px fins conseillé). Marche à suivre : CLAUDE.md, section « Notes de mises à jour ».",
   "mises_a_jour": [
     {
+      "id": "2026-12-23zn",
+      "date": "23 décembre, soir (10)",
+      "notes": [
+        {
+          "icone": "ui/icone_logement.png",
+          "texte": "Après une nuit dans une hutte, ton personnage ressort bien visible, son outil en main."
+        },
+        {
+          "icone": "ui/carte_tribu.png",
+          "texte": "Sur la carte, tu vois le visage de chacun des tiens au lieu d'un point."
+        }
+      ]
+    },
+    {
       "id": "2026-12-23zm",
       "date": "23 décembre, soir (9)",
       "notes": [
