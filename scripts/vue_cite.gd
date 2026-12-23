@@ -13,7 +13,12 @@ var _boutons: Dictionary = {}
 var _etat: HBoxContainer = null
 var _parole: Label = null
 var _calque: Node2D = null             # les parcelles qu'on est en train de tracer, dans le monde
+var _plan: Node2D = null               # les parcelles déjà tracées qui attendent leurs bâtisseurs
+var _a_retirer := 0                    # numéro du lot touché une fois avec « Retirer » (0 : aucun)
+var _ouverte_s := 0.0
+var _decalage := 0.0                   # pixels : du milieu de l'écran au milieu de ce qui reste libre
 var _tenu := false
+var _appui := Vector2.INF              # écran : où le pointeur s'est posé, tant qu'il n'a pas glissé
 var _depuis := Vector2.ZERO            # monde : où le tracé a commencé
 var _dernier := Vector2.ZERO           # écran : dernier point du pointeur
 var _gene: Array = []
@@ -60,6 +65,9 @@ func configurer(h: CanvasLayer) -> void:
 	_bouton(rangee, "effacer", c["icone_effacer"], t["retirer"], t["effacer"], func(): choisir("effacer"))
 	_bouton(rangee, "grands", c["icone_grands"], t["grands"], t["aide_grands"], func(): choisir(""); hud.basculer("camp"))
 	_bouton(rangee, "metiers", c["icone_metiers"], t["metiers"], t["aide_metiers"], func(): choisir(""); hud.basculer("metiers"))
+	var g: Dictionary = Donnees.regne["textes"]
+	_bouton(rangee, "expeditions", "ui/branche_voyage.png", g["expeditions"], g["aide_expeditions"], func(): choisir(""); hud.basculer("expeditions"))
+	_bouton(rangee, "regne", "ui/couronne.png", g["gouverner"], g["aide_gouverner"], func(): choisir(""); hud.basculer("regne"))
 	_bouton(rangee, "retour", c["icone_retour"], t["retour"], t["aide_retour"], func(): partie.fermer_vue_haute())
 
 
@@ -87,13 +95,35 @@ func montrer(oui: bool) -> void:
 	if is_instance_valid(_calque):
 		_calque.queue_free()
 	_calque = null
+	if is_instance_valid(_plan):
+		partie.monde.cite.changee.disconnect(_plan.queue_redraw)
+		_plan.queue_free()
+	_plan = null
 	if oui:
+		_ouverte_s = 0.0
+		_montrer_boutons()
 		_habiller()
 		_calque = Node2D.new()
 		_calque.z_index = 48
 		_calque.draw.connect(_dessiner_trace)
 		partie.monde.add_child(_calque)
+		_plan = Node2D.new()
+		_plan.z_index = int(Donnees.cite["vue"]["plan_z"])
+		_plan.draw.connect(_dessiner_plan)
+		partie.monde.add_child(_plan)
+		partie.monde.cite.changee.connect(_plan.queue_redraw)
 		_maj()
+
+
+## Un quartier se montre dès qu'on sait à quoi il sert (les ateliers avec les briques) ; gouverner et les expéditions viennent avec la troisième étape ; « Marcher » s'en va alors.
+func _montrer_boutons() -> void:
+	var g: bool = partie.gouverne()
+	_boutons["regne"].visible = g
+	_boutons["expeditions"].visible = g
+	_boutons["retour"].visible = not g
+	var connus: Array = partie.monde.cite.quartiers_connus()
+	for q in Donnees.cite["quartiers"]:
+		_boutons[q["id"]].visible = q in connus
 
 
 ## La barre prend l'habillage de l'âge où l'on est, sur un bord plus fin que les fenêtres.
@@ -113,7 +143,10 @@ func _habiller() -> void:
 
 func choisir(id: String) -> void:
 	outil = "" if id == outil else id
+	_a_retirer = 0
 	lacher()
+	if is_instance_valid(_plan):
+		_plan.queue_redraw()
 	for k in _boutons:
 		if _boutons[k].toggle_mode:
 			_boutons[k].set_pressed_no_signal(k == outil)
@@ -125,7 +158,11 @@ func _process(delta: float) -> void:
 	if not visible or partie == null or partie.monde == null:
 		return
 	_barre.visible = hud._panneau == null and partie.placement.is_empty()
-	_tete.visible = hud._panneau == null and (hud.guide == null or not hud.guide._carte.is_visible_in_tree()) and not hud._bandeau_lu()
+	# la carte du guide garde le haut de l'écran ; avec un outil en main, sa phrase se lit dessous
+	_tete.visible = hud._panneau == null and (outil != "" or not _guide_parle()) and not hud._bandeau_lu()
+	_ouverte_s += delta
+	if _ouverte_s < float(Donnees.cite["vue"]["cadrage_s"]):   # ensuite la terre ne bouge plus toute seule
+		_mesurer_decalage()
 	if Engine.get_process_frames() % 30 == 0:
 		_maj()
 	if hud._panneau != null:
@@ -162,6 +199,8 @@ func entree(event: InputEvent) -> bool:
 			if outil != "":
 				choisir("")
 			else:
+				if partie.gouverne():
+					hud.basculer("menu")
 				partie.fermer_vue_haute()
 			return true
 		for a in ["agir", "utiliser", "suivant"]:
@@ -173,19 +212,40 @@ func entree(event: InputEvent) -> bool:
 func _presser(ecran: Vector2) -> void:
 	_tenu = true
 	_dernier = ecran
+	_appui = ecran
 	if outil == "effacer":
 		_tenu = false
-		var l: Dictionary = partie.monde.cite.lot_sous(hud._point_du_monde(ecran))
-		if not l.is_empty():
-			partie.monde.cite.retirer(l)
-			_maj()
+		_retirer_sous(hud._point_du_monde(ecran))
 	elif outil != "":
 		_depuis = hud._point_du_monde(ecran)
 		_gene = partie.monde.cite.obstacles(Rect2(_depuis, Vector2.ZERO).grow(float(Donnees.cite["quartier_max_u"])))
 		_tracer_jusqu_a(ecran)
 
 
+## Premier toucher : le bâtiment se montre et la question se pose. Second toucher : il est retiré. Une
+## parcelle où rien n'est commencé s'en va tout de suite, on n'y perd rien.
+func _retirer_sous(p: Vector2) -> void:
+	var cite: Node2D = partie.monde.cite
+	var t: Dictionary = Donnees.cite["vue"]["textes"]
+	var l: Dictionary = cite.lot_sous(p)
+	if l.is_empty():
+		_a_retirer = 0
+	elif int(l["k"]) != _a_retirer and (cite.bati(l) or cite.en_chantier(l)):
+		_a_retirer = int(l["k"])
+		hud.phrase_au_point(str(t["retirer_sur"]), p)
+	else:
+		_a_retirer = 0
+		var rendu: bool = not cite._rendu(l).is_empty()
+		cite.retirer(l)
+		Sons.interface("fermer")
+		hud.phrase_au_point(str(t["retire_rendu" if rendu else "retire"]), p)
+	_calque.queue_redraw()
+	_maj()
+
+
 func _glisser(ecran: Vector2) -> void:
+	if _appui != Vector2.INF and ecran.distance_to(_appui) > float(Donnees.cite["vue"]["toucher_px"]):
+		_appui = Vector2.INF
 	if outil == "":
 		partie.deplacer_regard((_dernier - ecran) / partie.monde.get_canvas_transform().get_scale(), true)
 	else:
@@ -194,13 +254,15 @@ func _glisser(ecran: Vector2) -> void:
 
 
 func _relacher(ecran: Vector2) -> void:
+	if outil == "" and _appui != Vector2.INF and partie.gouverne():
+		partie.toucher_d_en_haut(hud._point_du_monde(ecran))
 	if outil != "":
 		_tracer_jusqu_a(ecran)
 		var n: int = partie.monde.cite.tracer(outil, _cadre)
 		if n > 0:
 			Sons.interface("ouvrir")
 		else:
-			hud.phrase_au_point(str(Donnees.cite["vue"]["textes"]["tracer_rien"]), hud._point_du_monde(ecran))
+			hud.phrase_au_point(_refus() if _refus() != "" else str(Donnees.cite["vue"]["textes"]["tracer_rien"]), hud._point_du_monde(ecran))
 	lacher()
 	_maj()
 
@@ -208,6 +270,7 @@ func _relacher(ecran: Vector2) -> void:
 ## Le doigt quitte la terre (ou un deuxième doigt arrive pour zoomer) : le tracé en cours s'oublie.
 func lacher() -> void:
 	_tenu = false
+	_appui = Vector2.INF
 	_parcelles = []
 	_gene = []
 	if is_instance_valid(_calque):
@@ -236,9 +299,15 @@ func _tracer_jusqu_a(ecran: Vector2) -> void:
 
 
 func _dessiner_trace() -> void:
-	if _parcelles.is_empty() or outil == "":
+	if not is_instance_valid(_calque):
 		return
 	var cite: Node2D = partie.monde.cite
+	for l in cite.lots():
+		if int(l["k"]) == _a_retirer:
+			_calque.draw_rect(cite.zone_de(l).grow(-2.0), Color(Donnees.couleur("ocre_rouge_4"), 0.35))
+			_calque.draw_rect(cite.zone_de(l).grow(-2.0), Donnees.couleur("ocre_rouge_4"), false, 2.0)
+	if _parcelles.is_empty() or outil == "":
+		return
 	var q: Dictionary = cite.quartier(outil)
 	var bon := Donnees.couleur(str(q["couleur"]))
 	var non := Donnees.couleur("ocre_rouge_4")
@@ -249,9 +318,51 @@ func _dessiner_trace() -> void:
 		_calque.draw_rect(z, Color(t, 0.9), false, 1.0)
 
 
+## Par-dessus les arbres, chaque parcelle tracée qui attend : sa teinte, quatre piquets et le signe de son quartier.
+## Avec un outil en main, les parcelles déjà bâties montrent aussi leur bord : on voit ce qui est pris.
+func _dessiner_plan() -> void:
+	if not is_instance_valid(_plan):
+		return
+	var cite: Node2D = partie.monde.cite
+	var piquet := Donnees.couleur("brun_1")
+	for l in cite.lots():
+		var attend: bool = not cite.bati(l)
+		if not attend and outil == "":
+			continue
+		var q: Dictionary = cite.quartier(l["t"])
+		var z: Rect2 = cite.zone_de(l).grow(-3.0)
+		var teinte := Donnees.couleur(str(q["couleur"]))
+		if attend and not cite.en_chantier(l):
+			_plan.draw_rect(z, Color(teinte, 0.34))
+		_plan.draw_rect(z.grow(1.0), Color(piquet, 0.55 if attend else 0.3), false, 4.0 if attend else 3.0)   # lisible sur le sable comme sur l'herbe
+		_plan.draw_rect(z, Color(teinte, 0.95 if attend else 0.5), false, 2.0 if attend else 1.0)
+		if not attend or cite.en_chantier(l):
+			continue
+		for coin in [z.position, Vector2(z.end.x, z.position.y), z.end, Vector2(z.position.x, z.end.y)]:
+			_plan.draw_rect(Rect2(coin - Vector2(1, 5), Vector2(2, 6)), piquet)
+		var signe := Donnees.texture(q["icone"])
+		_plan.draw_texture_rect(signe, Rect2(z.get_center() - Vector2(14, 14), Vector2(28, 28)), false)
+
+
 # ------------------------------------------------------------------ la barre
-func hauteur() -> float:
-	return _barre.size.y
+## Pixels du monde entre le milieu de l'écran et le milieu de ce que la vue laisse libre.
+func decalage() -> float:
+	return _decalage
+
+
+func _mesurer_decalage() -> void:
+	var haut := _bas_du_guide() if _guide_parle() else _tete.position.y + _tete.size.y
+	var e: float = hud._taille_ecran().y
+	var bas := _barre.position.y if _barre.size.y > 0.0 else e
+	_decalage = (e / 2.0 - (haut + bas) / 2.0) * get_global_transform_with_canvas().get_scale().y
+
+
+func _guide_parle() -> bool:
+	return hud.guide != null and hud.guide._carte.is_visible_in_tree()
+
+
+func _bas_du_guide() -> float:
+	return hud.guide._carte.position.y + hud.guide._carte.size.y * hud.guide._carte.scale.y
 
 
 func _placer() -> void:
@@ -263,13 +374,27 @@ func _placer() -> void:
 	if _tete.size.x > place.size.x:       # écran étroit : sous les icônes, sans en couvrir une
 		y = place.end.y + 2.0
 		place = Rect2(0, 0, e.x, 0)
+	if _guide_parle():
+		y = maxf(y, _bas_du_guide() + 2.0)
 	_tete.position = Vector2(place.get_center().x - _tete.size.x / 2.0, y).round()
 
 
 func _dire_trace() -> void:
 	var libres := _parcelles.filter(func(c): return c["ok"]).size()
 	_parole.text = "%d × %s" % [libres, partie.monde.cite.quartier(outil)["nom"]]
+	if libres < _parcelles.size():
+		_parole.text += "   " + str(Donnees.cite["vue"]["textes"]["en_rouge"]) % _refus()
 	_placer()
+
+
+## Pourquoi il y a du rouge dans ce tracé (la parcelle refusée la plus proche du pointeur).
+func _refus() -> String:
+	var rouges := _parcelles.filter(func(c): return not c["ok"])
+	if rouges.is_empty():
+		return ""
+	var ou: Vector2 = hud._point_du_monde(_dernier)
+	rouges.sort_custom(func(a, b): return a["p"].distance_squared_to(ou) < b["p"].distance_squared_to(ou))
+	return partie.monde.cite.refus_parcelle(outil, rouges[0]["p"])
 
 
 ## Habitants et places, jours de vivres, matières en stock, et ce qui freine la cité.
@@ -326,6 +451,7 @@ func _compte(icone: String, texte: String, aide: String, couleur: String) -> voi
 func remplir_metiers(boite: Control) -> void:
 	var cite: Node2D = partie.monde.cite
 	var t: Dictionary = Donnees.cite["vue"]["textes"]
+	Etat.essayer("signal:cite_metiers")
 	hud._titre(boite, t["metiers"])
 	var tete: Label = hud._ligne(boite, str(t["au_travail"]) % [cite.actifs(), cite.population()], "ciel_3", 290)
 	tete.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER

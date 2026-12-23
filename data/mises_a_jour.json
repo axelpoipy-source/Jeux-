@@ -2,6 +2,42 @@
   "note": "Notes de mises à jour montrées dans le petit onglet discret (rouleau de peau). La plus récente EN PREMIER. Une entrée par publication : id unique (date + lettre), date lisible, notes courtes pour un joueur (une phrase, sans jargon), chacune avec une icône (chemin sous assets/, 20x20 px fins conseillé). Marche à suivre : CLAUDE.md, section « Notes de mises à jour ».",
   "mises_a_jour": [
     {
+      "id": "2026-12-23y",
+      "date": "23 décembre, soir",
+      "notes": [
+        {
+          "texte": "Au Moyen Âge, tu ne marches plus : tu gouvernes ta cité, d'abord chef, puis roi et empereur.",
+          "icone": "ui/couronne.png"
+        },
+        {
+          "texte": "Ton souverain vieillit : choisis l'héritier qui prendra sa place.",
+          "icone": "ui/barre/tribu.png"
+        },
+        {
+          "texte": "Envoie des expéditions chasser, creuser ou explorer à ta place.",
+          "icone": "ui/branche_voyage.png"
+        },
+        {
+          "texte": "Prends des décrets : moissons, grands travaux, fêtes ou écoles.",
+          "icone": "ui/mises_a_jour/village.png"
+        },
+        {
+          "texte": "Les quartiers que tu traces restent marqués au sol, et le rouge dit pourquoi.",
+          "icone": "ui/icone_logement.png"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-23x",
+      "date": "23 décembre, soir",
+      "notes": [
+        {
+          "icone": "ui/besoin_sante.png",
+          "texte": "Le cœur et son chiffre rougissent dès que ta vie chute, même si elle est encore haute."
+        }
+      ]
+    },
+    {
       "id": "2026-12-23w",
       "date": "23 décembre, soir",
       "notes": [
