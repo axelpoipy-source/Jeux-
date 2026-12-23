@@ -7,6 +7,7 @@ var partie: Node = null
 
 var _racine: Control
 var _besoins: Control
+var _calendrier: Calendrier     # la date, à côté du cadran des saisons
 var _bouton_sac: Button          # sac à dos : ouvre l'inventaire
 var barre: BarreInventaire       # barre du bas : la case choisie est ce qu'on a en main
 var _molette_ms := 0
@@ -102,6 +103,10 @@ func _ready() -> void:
 	_besoins.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_besoins.draw.connect(_dessiner_besoins)
 	_racine.add_child(_besoins)
+	_calendrier = Calendrier.new()
+	_calendrier.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_calendrier.visible = false
+	_besoins.add_child(_calendrier)
 
 	# le stock n'encombre plus l'écran : il est rangé dans le sac à dos (bouton en haut à droite)
 
@@ -825,7 +830,7 @@ func _taille_barre(tactile: bool) -> void:
 ## Place libre en haut de l'écran, entre les besoins et les icônes, en unités d'interface ; son bas
 ## est la ligne sous laquelle plus rien n'est recouvert.
 func place_en_haut() -> Rect2:
-	var gauche := _besoins.position.x + _pas_jauge() * Donnees.besoins.size() + CadranSaisons.TAILLE + 28.0 * _facteur_jauges()   # réservoirs, cadran, ressenti, temps
+	var gauche := _besoins.position.x + _pas_jauge() * Donnees.besoins.size() + CadranSaisons.TAILLE + _calendrier.size.x + 2.0 + 28.0 * _facteur_jauges()   # réservoirs, cadran, calendrier, ressenti, temps
 	var droite := _boutons.position.x - 6.0
 	return Rect2(gauche, 0, maxf(0.0, droite - gauche), _boutons.position.y + _cote_barre() + 3.0)
 
@@ -930,6 +935,7 @@ func _en_grand(chemin: String) -> String:
 ## Puis le cadran des saisons, le ressenti du climat et le temps, sur la même ligne.
 func _dessiner_besoins() -> void:
 	_zones_jauges.clear()
+	_calendrier.visible = false
 	if partie == null or partie.humain == null:
 		return
 	if Etat.gestion_tribu:
@@ -1119,12 +1125,17 @@ func _zone_contenu(base: String, plein: Texture2D) -> Vector2:
 
 
 ## Le cadran des saisons (scripts/cadran_saisons.gd), centré sur la ligne des réservoirs. Survolé ou
-## touché, il dit ce que fait la saison et quand vient la suivante. Renvoie la place prise.
+## touché, il dit ce que fait la saison et quand vient la suivante. Le calendrier (scripts/calendrier.gd)
+## se tient à sa droite. Renvoie la place prise.
 func _dessiner_cadran(x: float) -> float:
 	var r := Rect2(x, (6.0 if _barre_tactile else 8.0) * _facteur_jauges() - CadranSaisons.TAILLE / 2.0, CadranSaisons.TAILLE, CadranSaisons.TAILLE)
 	CadranSaisons.dessiner(_besoins, r.position)
 	_zones_jauges.append([r, EffetsCiel.saison()])
-	return CadranSaisons.TAILLE + 1.0
+	_calendrier.grand = _barre_tactile
+	_calendrier.position = Vector2(r.end.x + 1.0, r.position.y)
+	_calendrier.visible = true
+	_zones_jauges.append([Rect2(_calendrier.position, _calendrier.size), Calendrier.bulle()])
+	return CadranSaisons.TAILLE + _calendrier.size.x + 3.0
 
 
 ## Temps qu'il fait, en pictogramme (data/meteo.json, champ « icone » ; rien par temps clair).
@@ -3822,6 +3833,9 @@ func _remplir_tribu(boite: Control) -> void:
 	var cadran := CadranSaisons.new()
 	cadran.tooltip_text = EffetsCiel.saison()
 	tete.add_child(cadran)
+	var calendrier := Calendrier.new()
+	calendrier.tooltip_text = Calendrier.bulle()
+	tete.add_child(calendrier)
 	var jour := Label.new()
 	jour.text = "Jour %d" % (Etat.jour + 1)
 	jour.add_theme_color_override("font_color", _encre("ciel_3"))

@@ -8,6 +8,13 @@ n'éclaire que celui de la saison en cours). Le cercle change de matière à cha
 bronze riveté, fer forgé, marbre, chêne ferré. L'aiguille, l'astre du jour et la lune sont tracés par
 le jeu (scripts/cadran_saisons.gd) ; aucun orange vif, réservé au feu.
 
+Le cercle est la journée : l'astre en fait le tour, l'aube à gauche, midi en haut. La part de la nuit
+(data/ambiance/prehistoire.json, « nuit_a_partir_de » et « nuit_jusqua ») y est peinte en bleu profond,
+le jour garde la matière de l'âge (demande d'Axel, 23/12).
+
+Le calendrier (scripts/calendrier.gd, demande d'Axel du 23/12) est une plaque de la même matière percée
+de trois fenêtres, jour, mois et année, en deux tailles (PC et doigt) lues dans data/saisons.json.
+
 Usage : python3 outils/assets_cadran.py   (depuis la racine du projet)
 """
 import json
@@ -28,6 +35,10 @@ for _f in ("prehistoire", "antiquite"):
 N = 48
 C = (N - 1) / 2.0
 R_BORD, R_CERCLE, R_CREUX, R_FOND = 23.6, 22.6, 17.6, 16.6
+
+AMBIANCE = json.load(open(os.path.join(RACINE, "data", "ambiance", "prehistoire.json")))
+NUIT = (AMBIANCE["nuit_a_partir_de"], AMBIANCE["nuit_jusqua"])
+CALENDRIER = json.load(open(os.path.join(RACINE, "data", "saisons.json")))["calendrier"]
 
 # saison -> (fond éteint, son ombre, fond éclairé, son ombre)
 FONDS = {
@@ -150,6 +161,18 @@ def disque(chemin, eclaire):
                     ex, ey = x - (24 + sx * 21) + 0.5, y - (24 + sy * 21) + 0.5
                     if abs(ex) + abs(ey) < 3:
                         px[x, y] = rgba(clair if ex + ey < 1 else sombre)
+    # la nuit, par-dessus crans et attaches : un arc de bleu profond, semé de quelques étoiles
+    for y in range(N):
+        for x in range(N):
+            dx, dy = x - C, y - C
+            r = math.hypot(dx, dy)
+            h = (math.atan2(dx, -dy) / (2 * math.pi) + 0.25) % 1.0
+            if R_CREUX < r <= R_CERCLE and NUIT[0] <= h < NUIT[1]:
+                nom = "nuit_bleue_3" if r > 21.6 else ("nuit_bleue_1" if r < 18.8 else "nuit_bleue_2")
+                px[x, y] = rgba(nom)
+    for part, r in ((0.12, 20.6), (0.34, 19.4), (0.52, 20.8), (0.72, 19.6), (0.9, 20.6)):
+        a = (NUIT[0] + part * (NUIT[1] - NUIT[0]) - 0.25) * 2 * math.pi
+        px[round(C + math.sin(a) * r), round(C - math.cos(a) * r)] = rgba("ciel_4")
     for i, q in enumerate(QUARTIERS):
         ox = 27 if i in (0, 1) else 12
         oy = 12 if i in (0, 3) else 27
@@ -162,6 +185,59 @@ def disque(chemin, eclaire):
     return img
 
 
+def calendrier(chemin, forme):
+    """La plaque du calendrier, à la matière de l'âge ; les chiffres y défilent, écrits par le jeu."""
+    matiere, bord, crans, attache = AGES[chemin]
+    l, h = (int(v * 2) for v in forme["taille"])
+    img = Image.new("RGBA", (l, h), (0, 0, 0, 0))
+    px = img.load()
+
+    def dedans(x, y, m):
+        # rectangle aux coins rabattus, rétréci de m pixels
+        x0, y0 = min(x, l - 1 - x) - m, min(y, h - 1 - y) - m
+        return x0 >= 0 and y0 >= 0 and x0 + y0 >= 3
+
+    for y in range(h):
+        for x in range(l):
+            if not dedans(x, y, 0):
+                continue
+            if not dedans(x, y, 1):
+                nom = bord
+            elif not dedans(x, y, 2):
+                nom = matiere[2] if x + y * l / h < l else matiere[0]
+            else:
+                nom = matiere[1]
+            px[x, y] = rgba(nom)
+    for case in ("jour", "mois", "annee"):
+        cx, cy, cl, ch = (int(v * 2) for v in forme[case])
+        for y in range(cy - 1, cy + ch + 1):
+            for x in range(cx - 1, cx + cl + 1):
+                if x in (cx - 1, cx + cl) or y in (cy - 1, cy + ch):
+                    nom = bord
+                else:
+                    # un rouleau vu de face : l'arrondi s'assombrit en haut et en bas
+                    d = min(y - cy, cy + ch - 1 - y)
+                    nom = "terre_4" if d == 0 else ("sable_3" if d == 1 else "ciel_4")
+                px[x, y] = rgba(nom)
+    # l'année, plus étroite, laisse deux joues ornées : des encoches comptées une à une, comme sur
+    # les os gravés où l'on suivait la lune, ou les têtes de rivet des âges du métal
+    ax, ay, al, ah = (int(v * 2) for v in forme["annee"])
+    for cote in (0, 1):
+        if attache == "ligature":
+            for i in range((ax - 6) // 3):
+                x = 4 + i * 3
+                for y in range(ay + 3, ay + ah - 3 - (i % 2) * 2):
+                    px[x if cote == 0 else l - 1 - x, y] = rgba(crans)
+        else:
+            clair, sombre = RIVETS[chemin]
+            cx, cy = (ax - 1) // 2, ay + ah // 2
+            for y in range(-3, 4):
+                for x in range(-3, 4):
+                    if abs(x) + abs(y) < 4:
+                        px[(cx if cote == 0 else l - 1 - cx) + x, cy + y] = rgba(clair if x + y < 1 else sombre)
+    return img
+
+
 def main():
     antiq = json.load(open(PAL_ANTIQ))
     for chemin in AGES:
@@ -169,11 +245,17 @@ def main():
         img.paste(disque(chemin, False), (0, 0))
         img.paste(disque(chemin, True), (N, 0))
         img.save(os.path.join(ASSETS, chemin))
-        if chemin.count("/") > 1 and chemin not in antiq["assets"]:
-            antiq["assets"].append(chemin)
+        ecrits = [chemin]
+        for forme in CALENDRIER["formes"].values():
+            plaque = os.path.join(os.path.dirname(chemin), os.path.basename(forme["image"]))
+            calendrier(chemin, forme).save(os.path.join(ASSETS, plaque))
+            ecrits.append(plaque)
+        for e in ecrits:
+            if e.count("/") > 1 and e not in antiq["assets"]:
+                antiq["assets"].append(e)
     antiq["assets"].sort()
     open(PAL_ANTIQ, "w").write(json.dumps(antiq, ensure_ascii=False, indent=2) + "\n")
-    print("%d cadrans écrits" % len(AGES))
+    print("%d cadrans et leurs calendriers écrits" % len(AGES))
 
 
 if __name__ == "__main__":

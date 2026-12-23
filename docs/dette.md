@@ -372,3 +372,7 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 - Les aliments se choisissent par famille (baies, fruits, céréales…), pas plante par plante ; une plante qui donne deux choses (orties : légume et fibres) est prise en entier dès qu'une des deux est voulue.
 - Le choix règle la main du joueur (cueillir, abattre, miner) ; chasser et pêcher dépendent toujours de l'outil en main, et les villageois suivent leur tâche. Un arbre qui donne bois et feuilles est abattu dès que l'un des deux est coché, hache en main. Toucher un objet précis le prend toujours.
 - L'icône du bouton est dessinée par code (`outils/assets_hud_discret.py`).
+
+## Calendrier (23/12)
+- Un mois ne dure que 4 journées (une saison en dure 12), alors qu'un personnage vieillit d'un an par journée (choix d'Axel du 20/12) : l'an du calendrier et l'âge des gens ne comptent pas la même chose.
+- L'année est un numéro qui part de 1, pas une date réelle : les savoirs couvrent des centaines de milliers d'années, une vraie date sauterait à chaque découverte.
