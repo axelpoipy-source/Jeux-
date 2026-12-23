@@ -908,6 +908,14 @@ func reserve(p: Vector2) -> bool:
 	return false
 
 
+## Ce point est-il dans un quartier tracé, bâti ou non ?
+func dans_un_quartier(p: Vector2) -> bool:
+	for q in Etat.cite.get("quartiers", []):
+		if Rect2(float(q["x"]), float(q["y"]), float(q["w"]), float(q["h"])).has_point(p):
+			return true
+	return false
+
+
 ## Un mur de la cité barre-t-il le passage en p (carte.libre) ?
 func bloque(p: Vector2, r: float) -> bool:
 	for e in _index.get(carte.morceau_de(p), []):

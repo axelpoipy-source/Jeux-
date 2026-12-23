@@ -23,6 +23,7 @@ var etats: Dictionary = {}              # clé d'objet -> état sauvegardé (ép
 var reperes: Reperes = null            # filons à chercher, marqués sur la carte (scripts/reperes.gd)
 var retires: Dictionary = {}            # clé d'objet -> true (objet disparu pour de bon)
 var embrases: Dictionary = {}           # arbres en feu (ils réchauffent), voir _abris
+var repousse := Repousse.new(self)     # ce qu'on a ramassé revient ailleurs, plus tard (scripts/repousse.gd)
 var places: Array = []                  # objets posés par le joueur (feu, abri…)
 var camp: Node = null                   # système du campement (scripts/camp.gd), tenu par la partie
 var cite: Node2D = null                 # la cité : quartiers, habitants, rues (scripts/cite.gd)
@@ -374,12 +375,12 @@ func _charger(m: Vector2i, etale := false, pret := {}) -> void:
 		_sol_du[m] = true
 		for cj in n:
 			_en_attente.append([m, cj])
-		for o in d["objets"]:
+		for o in d["objets"] + repousse.du_morceau(m):
 			_en_attente.append([m, o])
 		return
 	for cj in n:
 		_poser_rang(m, e, cj)
-	for o in d["objets"]:
+	for o in d["objets"] + repousse.du_morceau(m):
 		_poser(e, o)
 
 
@@ -514,7 +515,7 @@ func _poser(e: Dictionary, o: Dictionary) -> void:
 		objets.add_child(rf)
 		noeuds.append(rf)
 		return
-	if retires.has(o["cle"]):
+	if retires.has(o["cle"]) or repousse.reprendre_ancien(o):
 		return
 	# la place d'un bâtiment des voisins : la végétation n'y pousse pas (les bêtes passent)
 	if vivant != null and vivant.reserve(o["pos"]) and not def_carte(o["id"]).has("comportement"):
@@ -708,6 +709,8 @@ func _process(delta: float) -> void:
 		_effacer_en_attente(int(float(Donnees.carte.get("chargement_ms_par_image", 3.0)) * 500.0))
 	if not _en_attente.is_empty():
 		_poser_en_attente(delta / maxf(0.01, Engine.time_scale))
+	else:
+		repousse.avancer()
 	# reflets de l'eau : une seule horloge, quelques fois par seconde
 	_t_reflets += delta
 	_pas_reflets += delta
@@ -1199,6 +1202,11 @@ func en_vue(p: Vector2) -> bool:
 	return not _vue.has_area() or _vue.has_point(p)
 
 
+## Un dessin qui occupe r se verrait-il à l'écran (marge comprise) ?
+func montre(r: Rect2) -> bool:
+	return _vue.has_area() and _vue.intersects(r)
+
+
 ## L'objet sur lequel agir près de p : le plus proche à portée, en préférant celui où l'action est
 ## possible puis la priorité d'action (boire passe après le reste). Le bord de l'eau compte. Ce que le
 ## joueur a choisi de ne pas ramasser est passé sous silence (scripts/tri_ramassage.gd).
@@ -1551,16 +1559,38 @@ func placer_objet(id: String, p: Vector2) -> Node:
 	return o
 
 
-func retirer_objet(o: Node) -> void:
-	if o.cle != "":
+## Récolté : il quitte la carte et reviendra ailleurs (scripts/repousse.gd).
+func laisser_repousser(o: Node) -> void:
+	if o.cle != "" and Repousse.numero(o.cle) == 0:
 		retires[o.cle] = true
+	etats.erase(o.cle)
+	o.visible = false
+	enlever(o)
+
+
+## Quitte la carte pour de bon : rien ne reviendra à sa place.
+func retirer_objet(o: Node) -> void:
+	if o.cle != "" and Repousse.numero(o.cle) == 0:
+		retires[o.cle] = true
+	repousse.oter(o)
 	if places.has(o):
 		_sentiers_a_refaire()
 	places.erase(o)
 	# avec un arbre abattu part aussi sa souche
-	if o.epuise and traces:
+	if o.epuise:
+		effacer_restes(o.position)
+	enlever(o)
+
+
+## Efface la souche ou l'éboulis laissé en p.
+func effacer_restes(p: Vector2) -> void:
+	if traces:
 		for t in Donnees.camp.get("degager", {}).get("traces", []):
-			traces.retirer_a(t, o.position.x, o.position.y)
+			traces.retirer_a(t, p.x, p.y)
+
+
+func enlever(o: Node) -> void:
+	places.erase(o)
 	for e in morceaux.values():
 		e["noeuds"].erase(o)
 		e["solides"].erase(o)
@@ -1627,6 +1657,9 @@ func changements() -> Dictionary:
 	if retires.size() != _dit.get("retires", 0):
 		res["retires"] = retires.keys().slice(_dit.get("retires", 0))
 		_dit["retires"] = retires.size()
+	var rv := repousse.changements()
+	if not rv.is_empty():
+		res["revenus"] = rv
 	if ponts.size() != _dit.get("ponts", 0):
 		_dit["ponts"] = ponts.size()
 		res["ponts"] = ponts.map(func(pt): return [pt[0], pt[1]])
@@ -1671,6 +1704,7 @@ func appliquer_changements(d: Dictionary) -> void:
 					o.depuis_dict(en[o.cle])
 				elif o.epuise and o.cle in rep:
 					o.repousse_restante = 0.01
+	repousse.appliquer(d.get("revenus", {}))
 	for i in range(ponts.size(), d.get("ponts", []).size()):
 		poser_pont(d["ponts"][i][0], d["ponts"][i][1])
 	if d.has("vivant") and vivant != null:
@@ -1937,7 +1971,7 @@ func vers_dict() -> Dictionary:
 	var pts := []
 	for pt in ponts:
 		pts.append([pt[0].x, pt[0].y, pt[1].x, pt[1].y])
-	return {"etats": etats, "retires": retires.keys(), "places": p, "ponts": pts, "traces": traces.vers_liste(),
+	return {"etats": etats, "retires": retires.keys(), "places": p, "ponts": pts, "traces": traces.vers_liste(), "repousse": repousse.vers_dict(),
 		"atlas": atlas.vers_dict(), "grottes": gen.grottes, "depart": [gen.depart.x, gen.depart.y],
 		"vivant": vivant.vers_dict() if vivant != null else {}}
 
@@ -1952,6 +1986,7 @@ func depuis_dict(d: Dictionary) -> void:
 			etats.erase(c)
 	for c in d.get("retires", []):
 		retires[c] = true
+	repousse.depuis_dict(d.get("repousse", {}))
 	for e in d.get("places", []):
 		var o := placer_objet(e["id"], Vector2(e["x"], e["y"]))
 		o.depuis_dict(e.get("etat", {}))

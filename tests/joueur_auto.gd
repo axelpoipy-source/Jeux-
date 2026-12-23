@@ -1243,9 +1243,7 @@ func _chemin(a: Vector2, b: Vector2) -> Array:
 
 
 func _donne(o: Node, res: String) -> bool:
-	var d: Dictionary = o.def.get("ressource", {})
-	if o.epuise:
-		d = o.def.get("epuisement", {}).get("restes", {}).get("ressource", {})
+	var d: Dictionary = o.donne()
 	for id in d:
 		if id == res or D.famille(id) == res:
 			return true

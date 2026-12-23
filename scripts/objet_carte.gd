@@ -196,10 +196,27 @@ func est_interactif() -> bool:
 		return true
 	if def.get("plan", "") != "jeu" or not def.has("action") or _peur == "cache" or _peur == "envol":
 		return false
-	if def.has("saisons_recolte") and not (Etat.saison().get("id", "") in def["saisons_recolte"]):
+	if not en_saison() and not sans_fruits():
 		return false
 	var p: String = def.get("periode", "")
 	return p == "" or (p == "nuit") == Etat.est_nuit()
+
+
+func en_saison() -> bool:
+	return not def.has("saisons_recolte") or Etat.saison().get("id", "") in def["saisons_recolte"]
+
+
+## Buisson à baies hors de sa saison : on le prend quand même, pour ses branches (bloc « epuisement.restes »),
+## et il disparaît comme les autres (demande d'Axel, 23/12 : « même les buissons qui ont pas de baie »).
+func sans_fruits() -> bool:
+	return not epuise and visible and not en_saison() and def.get("epuisement", {}).has("restes") and not Repousse.regle(def).is_empty()
+
+
+## Ce que l'on tire de cet objet dans l'état où il est (avant outils et coups répétés).
+func donne() -> Dictionary:
+	if epuise or sans_fruits():
+		return def.get("epuisement", {}).get("restes", {}).get("ressource", {})
+	return def.get("ressource", {})
 
 
 ## Pourquoi cet objet, qui sert d'habitude, ne donne rien en ce moment (« » si c'est un simple décor
@@ -291,7 +308,7 @@ func verifier(meneur := true) -> Dictionary:
 ## Ce que rapporterait un geste, pour savoir si on peut le porter.
 func _gain_attendu(meneur := true) -> Dictionary:
 	if epuise:
-		return def.get("epuisement", {}).get("restes", {}).get("ressource", {})
+		return donne()
 	if entaillable(meneur):
 		return def["entaille"].get("ressource", {})
 	if def.has("minage"):
@@ -493,20 +510,48 @@ func duree_usage(meneur := true) -> float:
 	var f: float = Etat.effet_outils(str(def.get("action", "")))["duree"]
 	if entaillable(meneur):
 		return float(def["entaille"].get("duree_usage", 1.5)) * f
+	if Repousse.d_un_coup(def):
+		f *= 1.0 + float(Donnees.repousse.get("part_geste", 0.0)) * (_cueillettes() - 1)
 	return float(def.get("duree_usage", 1.0)) * (Minage.facteur_duree(def) if def.has("minage") else 1.0) * f
 
 
 func _recolte() -> Dictionary:
 	if abattue:
 		return _butin
-	var donne: Dictionary = def.get("ressource", def.get("chasse", {}).get("butin", {}))
+	if sans_fruits():
+		return donne().duplicate()
+	var fruits: Dictionary = def.get("ressource", def.get("chasse", {}).get("butin", {}))
 	var ef: Dictionary = Etat.effet_outils("chasser" if def.has("chasse") else str(def.get("action", "")))
 	var r := {}
-	for id in donne:
-		r[id] = int(ceil(int(donne[id]) * float(ef["rendement"]) - 0.001))
-	if not donne.is_empty():
+	for id in fruits:
+		r[id] = int(ceil(int(fruits[id]) * float(ef["rendement"]) - 0.001))
+	if not fruits.is_empty():
 		for id in ef["bonus"]:
 			r[id] = int(r.get(id, 0)) + int(ef["bonus"][id])
+	return r
+
+
+## Combien de cueillettes prend ce geste : toutes celles qui restent (scripts/repousse.gd), dans la limite
+## de ce que l'on peut porter ; ce qui ne tient pas reste sur la plante.
+func _d_un_coup(donne: Dictionary) -> int:
+	if not Repousse.d_un_coup(def):
+		return 1
+	var fois := _cueillettes()
+	while fois > 1 and not Etat.peut_porter(_multiplier(donne, fois)):
+		fois -= 1
+	return fois
+
+
+func _cueillettes() -> int:
+	if sans_fruits():
+		return 1
+	return maxi(1, int(def.get("epuisement", {}).get("apres_usages", 1)) - usages)
+
+
+static func _multiplier(q: Dictionary, n: int) -> Dictionary:
+	var r := {}
+	for id in q:
+		r[id] = int(q[id]) * n
 	return r
 
 
@@ -630,7 +675,14 @@ func _agir(acteur_id: int, meneur: bool) -> void:
 		if _si_eteint().has("evenement"):
 			Etat.signaler(_si_eteint()["evenement"])
 		return
+	if sans_fruits():
+		_prendre_nu()
+		return
 	var recolte := _recolte()
+	var fois := _d_un_coup(recolte)
+	recolte = _multiplier(recolte, fois)
+	if fois == _cueillettes() and Repousse.d_un_coup(def) and not Repousse.regle(def).is_empty():
+		_prendre_les_restes(recolte)
 	if meneur and def.has("chasse") and not Etat.peut_porter(recolte):
 		recolte = carte.camp.emporter_ou_laisser(recolte, position)
 	else:
@@ -649,7 +701,8 @@ func _agir(acteur_id: int, meneur: bool) -> void:
 			Etat.signaler(def["evenement"])
 		return
 	if def.has("evenement") and not Chasse.est_predateur(def):
-		Etat.signaler(def["evenement"])
+		for i in fois:
+			Etat.signaler(def["evenement"])
 	if def.has("message_action"):
 		Etat.dire(str(def["message_action"]))
 	# une entrée de grotte, une sortie : on passe de l'autre côté (partie_carte.passer)
@@ -657,11 +710,35 @@ func _agir(acteur_id: int, meneur: bool) -> void:
 		carte.heros.partie.passer(self)
 	var ep: Dictionary = def.get("epuisement", {})
 	if not ep.is_empty():
-		usages += 1
+		usages += fois
 		if usages >= int(ep.get("apres_usages", 1)):
 			_epuiser()
 	if def.has("minage") and not epuise:
 		Minage.apparence(self)
+
+
+func _prendre_nu() -> void:
+	var rs: Dictionary = def["epuisement"]["restes"]
+	Etat.ajouter(rs.get("ressource", {}))
+	Etat.essayer("fait:restes")
+	Etat.dire("+ " + Donnees.texte_cout(rs.get("ressource", {})))
+	if rs.has("evenement"):
+		Etat.signaler(rs["evenement"])
+	_epuiser()
+
+
+## Un buisson qui disparaît ne laisse pas ses branches derrière lui : elles viennent avec les baies (bloc
+## « epuisement.restes »), si l'on peut encore les porter.
+func _prendre_les_restes(recolte: Dictionary) -> void:
+	var rs: Dictionary = def.get("epuisement", {}).get("restes", {})
+	var plus := recolte.duplicate()
+	for id in rs.get("ressource", {}):
+		plus[id] = int(plus.get(id, 0)) + int(rs["ressource"][id]) * int(rs.get("usages", 1))
+	if rs.is_empty() or not Etat.peut_porter(plus):
+		return
+	recolte.merge(plus, true)
+	if rs.has("evenement"):
+		Etat.signaler(rs["evenement"])
 
 
 ## Un coup porté à une bête (data/chasse.json) : elle sursaute et encaisse selon sa robustesse ; elle
@@ -819,6 +896,10 @@ func _epuiser() -> void:
 	var ep: Dictionary = def.get("epuisement", {})
 	epuise = true
 	self.selectionne = false
+	if not Etat.invite and not Repousse.regle(def).is_empty() and carte.repousse.partir(self):
+		_s_effacer()
+		carte.laisser_repousser(self)
+		return
 	if cle == "" and ep.get("disparait", false):
 		carte.retirer_objet(self)      # posé en jeu, il ne repoussera pas : rien à garder
 		return
@@ -836,6 +917,22 @@ func _epuiser() -> void:
 		if ep.has("trace") and carte.traces:
 			carte.traces.ajouter(ep["trace"], position.x, 0.0, position.y)
 	carte.noter_etat(self)
+
+
+## Ce qu'on vient de prendre s'efface en un clin d'œil au lieu de sauter hors de l'image.
+func _s_effacer() -> void:
+	if sprite == null or not carte.en_vue(position) or not is_inside_tree():
+		return
+	var s := sprite
+	sprite = null
+	var m := material
+	s.reparent(get_parent())
+	s.use_parent_material = false
+	s.material = m
+	s.pause()
+	var tw := s.create_tween()
+	tw.tween_property(s, "modulate:a", 0.0, float(Donnees.repousse.get("fondu_s", 0.25)))
+	tw.tween_callback(s.queue_free)
 
 
 ## Hors de l'écran, une bête ou un poisson n'est suivi qu'une image sur PAS_LOIN (le temps écoulé est
@@ -2324,6 +2421,8 @@ func _bruler(delta: float) -> void:
 			la.rallumer()
 	if _incendie.has("message_fin"):
 		Etat.dire(str(_incendie["message_fin"]))
+	if not Etat.invite and not Repousse.regle(def).is_empty():
+		carte.repousse.partir(self)
 	carte.noter_etat(self)
 	_revoir_traitement()
 

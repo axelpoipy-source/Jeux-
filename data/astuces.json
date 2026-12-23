@@ -130,7 +130,7 @@
       "id": "abattre",
       "rubrique": "recolte",
       "titre": "Bois d'œuvre",
-      "texte": "Un arbre abattu donne beaucoup de bois mais laisse une souche : il ne repousse pas. Préfère les branches mortes pour le feu.",
+      "texte": "Un arbre abattu donne beaucoup de bois et laisse une souche. Un autre poussera ailleurs, bien des jours plus tard : préfère les branches mortes pour le feu.",
       "declencheurs": [
         "signal:arbre_abattu"
       ]
@@ -187,7 +187,7 @@
       "id": "cueillir",
       "rubrique": "recolte",
       "titre": "Cueillette",
-      "texte": "Une plante cueillie se dégarnit puis se regarnit avec le temps. Note les buissons généreux près de ton camp.",
+      "texte": "Ce que tu cueilles ou ramasses disparaît, puis revient au fil des jours, jamais au même endroit. Un arbre fruitier reste, et ses fruits aussi reviennent.",
       "declencheurs": [
         "signal:baies_cueillies",
         "signal:fruits_cueillis"

@@ -126,15 +126,13 @@ func _process(_delta: float) -> bool:
 	verifier(cepe.visible and cepe.est_interactif(), "à l'automne, le cèpe sort et se cueille")
 	cepe._epuiser()
 	verifier(not cepe.visible and not cepe.est_interactif(), "cueilli, le cèpe disparaît (pas de tas qu'on ne peut pas prendre)")
-	cepe.repousse_restante = 0.01
-	cepe._process(0.1)
-	verifier(cepe.visible and cepe.est_interactif(), "en saison, il repousse")
-	cepe._epuiser()
+	# il reviendra ailleurs, mais pas en hiver (demande d'Axel, 23/12 : scripts/repousse.gd)
+	var origine: String = k.repousse.fiches.keys()[-1]
+	var fiche: Dictionary = k.repousse.fiches[origine]
 	E.temps_jeu = t_hiver
-	cepe.repousse_restante = 0.01
-	cepe._process(0.1)
-	verifier(not cepe.visible, "sa repousse tombe en hiver : il attend sa saison pour reparaître")
-	k.retirer_objet(cepe)
+	for i in 20:
+		k.repousse._essayer(origine, fiche)
+	verifier(fiche["id"] == "cepe_1" and float(fiche["du"]) >= 0.0, "sa repousse tombe en hiver : il attend sa saison pour reparaître")
 	var engrain: Node = k.placer_objet("engrain_sauvage_1", p + Vector2(-60, 20))
 	E.temps_jeu = t_clair
 	engrain.maj_saison()

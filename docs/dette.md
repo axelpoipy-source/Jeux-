@@ -395,3 +395,10 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 - Un rocher déchaussé donne deux pierres, jamais son silex ou son ocre : pour le minerai, il faut le pic.
 - Rien ne repousse là où l'on a dégagé. Les villageois ne dégagent pas d'eux-mêmes.
 - Dans la cité vue d'en haut, tracer un quartier écarte déjà la nature ; un bâtiment posé un à un, lui, demande d'avoir dégagé à pied.
+
+## Ce qu'on ramasse revient ailleurs (23/12)
+
+- Rien ne revient à moins d'un écran du joueur ni à moins de 80 unités d'un bâtiment : qui reste longtemps au même endroit voit les ressources revenir en couronne autour de lui.
+- Un arbre revient adulte, sans passer par la jeune pousse (aucun dessin de jeune plant).
+- Le guide, quand il cherche une ressource loin des morceaux de carte chargés, ne connaît que ce qui naît de la graine, pas ce qui est revenu.
+- Les choses des grottes, les poissons et les graviers d'étain gardent leur ancienne règle.
