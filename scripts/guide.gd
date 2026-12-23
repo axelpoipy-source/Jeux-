@@ -516,7 +516,10 @@ func _cible_savoir(id: String) -> Dictionary:
 	if Technologies.etat(id) != "eclairee":
 		return {}
 	# un passage d'âge : d'abord le matériau à trouver (pierre verte, étain des torrents…)
-	if not Technologies.decouverte_faite(id):
+	var geste := Technologies.geste_manquant(id)
+	if geste != "" and Technologies.decouvert_materiau(id):
+		return _cible_evenement(geste)       # matériau trouvé, reste le geste (fondre du cuivre)
+	if not Technologies.decouvert_materiau(id):
 		var r := str(t.get("a_trouver_ressource", ""))
 		if r != "":
 			return _cible_ressource(r, 0)

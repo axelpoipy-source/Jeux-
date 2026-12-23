@@ -78,6 +78,9 @@ func _initialize() -> void:
 	verifier(T.points == 1, "la nuit qui tombe ne rapporte rien")
 	verifier(T.commencer("taille_silex") and T.etat("taille_silex") == "maitrisee" and T.points == 0, "le point dépensé, la taille du silex est maîtrisée tout de suite")
 	verifier(T.etat("cordes_fibres") == "eclairee" and T.etat("vannerie") == "cachee", "ses enfants deviennent des « ? », pas leurs petits-enfants")
+	# critique du 23/12 : la pratique rapporte plus dans les âges suivants (les savoirs y coûtent plus)
+	var pp: Array = D.points_savoir.get("pratique_points_par_age", [1])
+	verifier(T.points_de_pratique() == int(pp[0]) and pp.size() > 1 and int(pp[1]) > int(pp[0]), "un point de pratique vaut plus à l'âge du bronze qu'à la préhistoire (%s)" % [pp])
 	# Axel, 21/12 au soir (« les savoirs sont trop faciles ») : chaque savoir maîtrisé de l'âge renchérit les suivants
 	var p1: int = T.prix("cordes_fibres")
 	T.etats["abri_branches"]["etat"] = "maitrisee"

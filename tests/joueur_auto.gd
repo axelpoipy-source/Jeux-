@@ -740,6 +740,13 @@ func _nouvelle_recette() -> bool:
 				proche = false
 		if not proche:
 			continue
+		# pas plus de 2 minutes sur une recette qu'on n'arrive pas à faire (une résine qui met du
+		# temps à couler, un ingrédient loin) : on y reviendra par le guide ou les savoirs
+		var cle := "recette:" + id
+		_temps_obj[cle] = float(_temps_obj.get(cle, 0.0)) + PAS_DECISION
+		if float(_temps_obj[cle]) > 120.0:
+			_faites[id] = true
+			continue
 		_activite = "essayer_recette"
 		if _faire_recette(r, 1):
 			return true
@@ -839,8 +846,11 @@ func _trouver_materiaux() -> bool:
 			_pause_obj[cle] = t + 240.0
 			_bloque(id, "à trouver : %s (6 min d'expédition)" % tt.get("a_trouver", ""))
 			continue
+		var geste: String = T.geste_manquant(id)
+		if geste != "" and _provoquer(geste, id):
+			return true
 		var r := str(tt.get("a_trouver_ressource", ""))
-		if r != "" and _obtenir(r, 1, 0):
+		if r != "" and not T.decouvert_materiau(id) and _obtenir(r, 1, 0):
 			return true
 		var d = tt.get("eclairee_par", [])
 		for ev in (d if d is Array else [d]):
@@ -886,6 +896,11 @@ func _provoquer(ev: String, savoir: String) -> bool:
 					for res in tr.get("entree", {}):
 						if E.disponible(res) < int(tr["entree"][res]) and _obtenir(res, int(tr["entree"][res]), 1):
 							return true
+		else:
+			# pas encore de poste (four de fondeur pour fondre le cuivre) : le bâtir
+			for r in D.recettes:
+				if r.get("camp", false) and str(r.get("place_objet", "")) == id and E.savoir_atteint(r) and _batir(r):
+					return true
 	# objets de la carte
 	var ids: Array = objets_par_evenement.get(ev, [])
 	if ev.begins_with("extrait_") or ev == "minerai_extrait" or ev == "gravats_obtenus":

@@ -11,6 +11,8 @@
   "duree_annee_s_ancienne": 96,
   "note_annee_ancienne": "Durée d'une année avant le 20/12 : une sauvegarde sans durée enregistrée dont le fondateur paraît plus jeune que age_depart est recalée sur elle (scripts/etat_jeu.gd, _reprendre_ages).",
   "note_annee": "Un an de vie par journée de jeu (360 s, comme tribu.duree_jour_s) : choix d'Axel du 20/12. Le calendrier (4 saisons de 12 jours, environ 4 h 48) serait trop lent pour voir grandir un enfant (adulte à 12 ans : 58 h) ; à 96 s, le fondateur prenait 40 ans par heure. Ici : environ 10 ans par heure, un enfant devient adulte en 1 h 12.",
+  "tache_arrivee": "cueillette",
+  "note_tache_arrivee": "Tâche d'un nouveau venu (data/camp.json « taches ») : dès que la tribu a son feu (avant, chacun suit le meneur), il cueille ce qui se mange autour du camp. Le joueur la change dans la fenêtre Tribu. Critique du 23/12 : « libre », le compagnon ne rapportait rien et la tribu mourait de faim.",
   "age_depart": [
     18,
     26

@@ -2,6 +2,15 @@
   "note": "Notes de mises à jour montrées dans le petit onglet discret (rouleau de peau). La plus récente EN PREMIER. Une entrée par publication : id unique (date + lettre), date lisible, notes courtes pour un joueur (une phrase, sans jargon), chacune avec une icône (chemin sous assets/, 20x20 px fins conseillé). Marche à suivre : CLAUDE.md, section « Notes de mises à jour ».",
   "mises_a_jour": [
     {
+      "id": "2026-12-23b",
+      "date": "23 décembre, matin",
+      "notes": [
+        {"icone": "ui/ressources/baies.png", "texte": "Tes compagnons cueillent tout seuls dès que la tribu a son feu : fini les réserves vides chaque matin."},
+        {"icone": "ui/ressources/cuivre.png", "texte": "Pour entrer dans l'âge du bronze, fonds d'abord du cuivre au four de fondeur, puis trouve l'étain."},
+        {"icone": "ui/point_savoir.png", "texte": "Après le bronze, t'exercer rapporte plus de points : les savoirs suivants arrivent plus vite."}
+      ]
+    },
+    {
       "id": "2026-12-23a",
       "date": "23 décembre, matin",
       "notes": [
