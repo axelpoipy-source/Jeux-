@@ -214,7 +214,11 @@
     "distance_depart_px": [
       180,
       260
-    ]
+    ],
+    "approche_apres_aubes": 1,
+    "approche_px": [70, 110],
+    "message_approche": "À l'aube, un inconnu s'est approché de toi. Va à sa rencontre.",
+    "note_approche": "Critique du 23/12 : quatre jours seul sans voir l'inconnu posé près du départ. S'il n'a pas été rencontré, à chaque aube (dès la n-ième) il vient se poser près du meneur. Ce n'est pas une rencontre de plus : le même inconnu se rapproche, les nomades restent rares (règle d'Axel)."
   },
   "visites": [
     {

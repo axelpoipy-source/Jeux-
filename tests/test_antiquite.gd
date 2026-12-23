@@ -109,6 +109,7 @@ func _process(_delta: float) -> bool:
 	verifier(car.verifier()["ok"], "on peut aborder les marchands sans savoir commercer")
 	car.agir(mid)
 	verifier(etat.quantite("cassiterite") == 0, "sans le commerce, pas d'échange")
+	verifier(_vus.has("marchands_rencontres"), "aborder les marchands sans savoir commercer suffit à découvrir le commerce")
 
 	# --- écriture : une récolte l'éclaire désormais ; elle accélère les apprentissages suivants
 	etat.signaler("cereales_cultivees")
@@ -222,7 +223,9 @@ func _process(_delta: float) -> bool:
 	etat.signaler("extrait_hematite")
 	verifier(tech.idee("fer"), "l'hématite extraite éclaire le fer")
 	etat.ajouter({"hematite": 8})
-	verifier(tech.commencer("fer"), "le fer s'apprend : la moitié de l'âge du bronze est maîtrisée")
+	verifier(not tech.commencer("fer"), "pas de fer sans soufflet de forge")
+	_maitriser(tech, "soufflet")
+	verifier(tech.commencer("fer"), "le fer s'apprend après le soufflet")
 	var bf: Node = _poste("bas_fourneau", depart + Vector2(80, -30))
 	bf.agir(mid)
 	verifier(etat.quantite("fer") == 1 and _vus.has("fer_reduit"), "le bas fourneau réduit l'hématite en fer")
@@ -302,7 +305,9 @@ func _process(_delta: float) -> bool:
 	etat.signaler("echange_conclu")
 	verifier(tech.idee("alphabet"), "les marchands éclairent l'alphabet")
 	etat.ajouter(donnees.technologies_par_id["alphabet"]["apprentissage"].get("cout", {}))
-	verifier(tech.commencer("alphabet"), "l'alphabet s'apprend (la moitié de l'âge du fer est maîtrisée)")
+	for id in ["poids_mesures", "lois_ecrites"]:
+		_maitriser(tech, id)
+	verifier(tech.commencer("alphabet"), "l'alphabet s'apprend (lois écrites, et du fer déjà réduit)")
 	etat.ajouter({"pot": 1})
 	_partie.combiner({"pot": 1}, true)
 	verifier(etat.quantite("ostracon") >= 3 and _vus.has("ostracon_ecrit"), "on écrit sur des tessons de poterie")

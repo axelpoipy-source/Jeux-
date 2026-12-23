@@ -151,6 +151,8 @@ func ajouter_membre(age: float, variante := -1) -> int:
 		"besoins": {},
 		"tache": "libre",          # tâche confiée au villageois (data/camp.json « taches »)
 	}
+	if gestion_tribu and not membres.is_empty():
+		m["tache"] = str(p.get("tache_arrivee", "libre"))     # nouveau venu au camp : il se rend utile
 	for b in Donnees.besoins:
 		m["besoins"][b["id"]] = float(b["depart"])
 	prochain_id += 1
@@ -700,6 +702,12 @@ func fixer_tribu() -> void:
 	var t := _tribu()
 	gestion_tribu = true
 	etat_tribu = float(t["etat_depart"])
+	# autour du feu, chacun se rend utile tout seul (critique du 23/12 : le compagnon restait
+	# « libre », ne rapportait rien, et la tribu mourait de faim) ; le joueur change la tâche
+	# dans la fenêtre Tribu. Le premier membre (le fondateur) reste à la main du joueur.
+	for i in range(1, membres.size()):
+		if str(membres[i].get("tache", "libre")) == "libre":
+			membres[i]["tache"] = str(_pop().get("tache_arrivee", "libre"))
 	dire(t["message_activation"] % membres.size())
 	signaler("tribu_constituee")
 

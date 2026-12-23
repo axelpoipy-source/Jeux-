@@ -11,6 +11,11 @@ Suite du « Pont vers l'Antiquité » (`docs/arbre-prehistoire.md`). Ordre réel
 |---|---|---|---|---|---|---|---|
 | `bronze` | Bronze | 5 300 | Âge du bronze | fonte du cuivre | cassitérite extraite | allier au four ; couler une hache | passage d'âge ; **trace** : scories et moules brisés au pied du four |
 | `ecriture` | Écriture (Uruk) | 5 200 | Âge du bronze | bronze, grenier | récolte, grenier bâti | graver 3 tablettes | savoirs suivants 25 % moins chers en points de savoir (`modificateurs.prix_savoir`) |
+| `briques` | Briques cuites (Mésopotamie, Indus) | 5 000 | Âge du bronze | bronze | pot cuit, maison bâtie | cuire des briques ; bâtir la maison | four de potier : 4 briques par fournée ; maison de briques (10 places, froid 1, chaleur 2) |
+| `lance_bronze` | Lance de bronze (Ur) | 4 600 | Âge du bronze | bronze | hache coulée, bronze allié | couler une pointe | lance de bronze (dégâts 5 au lieu de 3) |
+| `poids_mesures` | Poids et mesures (Égypte, Ur, Indus) | 4 600 | Âge du bronze | écriture | tablette gravée, échange | fabriquer une balance | deux offres de plus chez les marchands (étain moins cher, briques acceptées) |
+| `lois_ecrites` | Lois écrites (Ur-Nammu, Hammurabi) | 4 100 | Âge du bronze | poids et mesures | tablette gravée, balance | dresser la stèle | stèle des lois (+2 état de la tribu par jour) |
+| `soufflet` | Soufflet de forge (tombe de Rekhmirê) | 3 450 | Âge du bronze | bronze | bronze allié, cuir | coudre un soufflet | four de fondeur : 2 cuivres ou 2 bronzes par fournée ; deux soufflets pour le bas fourneau |
 | `roue` | Roue (Ljubljana) | 5 150 | Âge du bronze | bronze | arbre abattu, hache de bronze coulée | tailler 2 roues ; bâtir une charrette | charrette (+2 bois par jour) ; tour de potier (2 pots par fournée) |
 | `irrigation` | Irrigation (Sumer) | 5 000 | Âge du bronze | agriculture, bronze | récolte, champ semé | creuser un canal ; récolter 3 fois | champs à récolte doublée |
 | `commerce_etain` | Commerce de l'étain | 4 500 | Âge du bronze | roue, écriture | marchands rencontrés | 3 échanges ; bâtir un comptoir | échanges avec les caravanes ; comptoir au camp |
@@ -19,7 +24,7 @@ Suite du « Pont vers l'Antiquité » (`docs/arbre-prehistoire.md`). Ordre réel
 | `argent` | Argent (coupellation) | 5 000 | Âge du bronze | bronze | galène extraite (falaise de calcaire) | coupeller 2 fois au four de fondeur (galène, os, bois) | argent, échangé aux marchands |
 | `verre` | Verre (Mésopotamie) | 4 500 | Âge du bronze | bronze, poterie | sable ramassé | fondre 2 fois des perles au four | perles de verre (four de fondeur), monnaie d'échange |
 | `monnaie` | Monnaie (Lydie) | 2 650 | Âge du fer | orfèvrerie, commerce de l'étain | échange conclu | frapper des pièces ; payer en pièces | pièces : les marchands et le comptoir les acceptent |
-| `alphabet` | Alphabet (Phéniciens, Grecs) | 2 800 | **Antiquité classique** | écriture, commerce de l'étain | échange conclu, tablette gravée | écrire 3 tessons (ostraca) | savoirs appris 15 % plus vite ; bandeau « L'Antiquité classique » |
+| `alphabet` | Alphabet (Phéniciens, Grecs) | 2 800 | **Antiquité classique** | lois écrites, et avoir réduit du fer (`decouverte_aussi`) | échange conclu, tablette gravée | écrire 3 tessons (ostraca) | savoirs appris 15 % plus vite ; bandeau « L'Antiquité classique » |
 | `geometrie` | Géométrie (Thalès, Pythagore) | 2 550 | Antiquité classique | alphabet, irrigation | canal creusé, champ semé | tracer 2 plans | chantiers bâtis en 25 % de gestes en moins (`modificateurs.gestes_chantier`) |
 | `beton` | Mortier et béton (Rome) | 2 300 | Antiquité classique | géométrie, poterie | plan tracé, pot cuit | cuire la chaux (four à chaux) ; gâcher du mortier | four à chaux, mortier |
 | `astronomie` | Astronomie (Ératosthène, Hipparque) | 2 250 | Antiquité classique | géométrie | plan tracé, tesson écrit | dresser un cadran solaire | savoirs appris 10 % plus vite ; cadran (+1 état de la tribu par jour) |
@@ -28,13 +33,28 @@ Suite du « Pont vers l'Antiquité » (`docs/arbre-prehistoire.md`). Ordre réel
 | `medecine` | Médecine (Hippocrate) | 2 420 | Antiquité classique | alphabet, agriculture | tesson écrit, plan tracé | préparer 3 tisanes | tisanes (eau et santé) |
 | `voie_pavee` | Voies pavées (via Appia) | 2 310 | Antiquité classique | géométrie, roue | charrette bâtie, plan tracé | paver une voie | on marche 30 % plus vite à portée du feu (bloc camp `vitesse_pres_du_camp`) |
 | `thermes` | Thermes (Rome) | 2 100 | Antiquité classique | aqueduc, béton | aqueduc bâti | bâtir des thermes | bain qui soigne ; +2 état par jour |
-| `fer` | Fer (Hittites, Levant) | 3 200 | **Âge du fer** | bronze | hématite extraite | bas fourneau ; loupe de fer ; hache de fer | outils de fer ; bandeau « L'âge du fer » |
+| `fer` | Fer (Hittites, Levant) | 3 200 | **Âge du fer** | soufflet | hématite extraite | bas fourneau ; loupe de fer ; hache de fer | outils de fer ; bandeau « L'âge du fer » |
 
 L'âge du fer est une nouvelle époque (`branches.json` « epoques ») : le fer ne s'apprend qu'une fois la moitié
 des savoirs de l'âge du bronze maîtrisés (3 sur 5). Il reste dans l'onglet Antiquité (même habillage).
 
 `eclairee_si_prerequis` : l'idée ne germe qu'une fois les prérequis maîtrisés. Sans cela, une récolte du
 Néolithique éclairerait l'écriture et ouvrirait l'onglet Antiquité avant le bronze.
+
+## Compléter l'âge du bronze (23/12)
+
+Demande d'Axel : la préhistoire est finie, on passe à l'âge du bronze. Le dernier essai allait du bronze à l'Antiquité
+classique en 48 secondes, sans fer. Désormais :
+
+- la voie de l'écriture passe par les poids et mesures puis les lois : bronze → écriture → poids et mesures → lois
+  écrites → alphabet ; chaque savoir garde un seul parent ;
+- l'alphabet, qui ouvre l'Antiquité classique, attend d'avoir réduit du fer : l'âge du fer ne se saute plus ;
+- le fer demande un soufflet : bronze → soufflet → fer, et le bas fourneau se bâtit avec deux soufflets ;
+- les marchands n'ont aucune offre avant le commerce (`sans_savoir.technologie`). Une offre d'argent sans condition
+  cachait la rencontre : le commerce de l'étain, donc la monnaie, ne pouvaient plus se découvrir.
+
+Dessins faits par code, dans le style PixelLab : `outils/assets_age_bronze.py`. Test : `tests/test_age_bronze.gd`.
+Images : `tests/capture_age_bronze.gd`. Suite prévue : araire, pain au levain, bains de Mohenjo-Daro, disque du ciel.
 
 ## Commerce de l'étain
 

@@ -59,7 +59,12 @@ static func pour_savoir(id: String) -> Array:
 		return []
 	var etat := Technologies.etat(id)
 	var res := []
-	if etat == Technologies.ECLAIREE and not Technologies.decouverte_faite(id):
+	var geste := Technologies.geste_manquant(id) if etat == Technologies.ECLAIREE else ""
+	if geste != "":
+		# un geste à faire avant le matériau (fondre du cuivre avant le bronze)
+		res.append({"objectif": {"id": geste, "libelle": str(t.get("a_faire_aussi", "")),
+			"evenement": geste, "quantite": 1}, "source": source_evenement(geste), "fait": 0})
+	if etat == Technologies.ECLAIREE and not Technologies.decouvert_materiau(id):
 		var d = t.get("eclairee_par", [])
 		var evs: Array = d if d is Array else [d]
 		var choisi := str(evs[0]) if not evs.is_empty() else ""

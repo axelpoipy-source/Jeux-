@@ -60,14 +60,14 @@ func _initialize() -> void:
 	r = T.peut_apprendre("pont_rondins")
 	verifier(r["ok"], "pierre polie maîtrisée : le pont s'apprend, sans autre quota (%s)" % r["raison"])
 
-	# plus de quota d'époque : les cordes s'apprennent dès le silex, leur parent
-	eclairer("cordes_fibres")
-	verifier(T.peut_apprendre("cordes_fibres")["ok"], "cordes avec le seul silex : leur parent suffit")
+	# plus de quota d'époque : la maîtrise du feu s'apprend dès le silex, leur parent
+	eclairer("maitrise_feu")
+	verifier(T.peut_apprendre("maitrise_feu")["ok"], "le feu avec le seul silex : leur parent suffit")
 
 	# points de savoir (21/12) : prix croissant avec l'époque, maîtrise immédiate, enfants ouverts
 	verifier(T.prix("taille_silex") <= T.prix("poterie") and T.prix("poterie") <= T.prix("bronze"), "les savoirs coûtent plus cher au fil des époques (%d, %d, %d)" % [T.prix("taille_silex"), T.prix("poterie"), T.prix("bronze")])
 	T.reinitialiser()
-	verifier(T.etat("taille_silex") == "eclairee" and T.etat("cordes_fibres") == "cachee", "au départ, seul le « ? » des racines se montre")
+	verifier(T.etat("taille_silex") == "eclairee" and T.etat("maitrise_feu") == "cachee", "au départ, seul le « ? » des racines se montre")
 	T.points = 0
 	verifier(not T.peut_apprendre("taille_silex")["ok"], "sans point, rien ne s'apprend")
 	E.signaler("silex_ramasse")
@@ -77,12 +77,15 @@ func _initialize() -> void:
 	E.signaler("nuit_tombee")
 	verifier(T.points == 1, "la nuit qui tombe ne rapporte rien")
 	verifier(T.commencer("taille_silex") and T.etat("taille_silex") == "maitrisee" and T.points == 0, "le point dépensé, la taille du silex est maîtrisée tout de suite")
-	verifier(T.etat("cordes_fibres") == "eclairee" and T.etat("vannerie") == "cachee", "ses enfants deviennent des « ? », pas leurs petits-enfants")
+	verifier(T.etat("maitrise_feu") == "eclairee" and T.etat("cordes_fibres") == "cachee", "ses enfants deviennent des « ? », pas leurs petits-enfants")
+	# critique du 23/12 : la pratique rapporte plus dans les âges suivants (les savoirs y coûtent plus)
+	var pp: Array = D.points_savoir.get("pratique_points_par_age", [1])
+	verifier(T.points_de_pratique() == int(pp[0]) and pp.size() > 1 and int(pp[1]) > int(pp[0]), "un point de pratique vaut plus à l'âge du bronze qu'à la préhistoire (%s)" % [pp])
 	# Axel, 21/12 au soir (« les savoirs sont trop faciles ») : chaque savoir maîtrisé de l'âge renchérit les suivants
-	var p1: int = T.prix("cordes_fibres")
+	var p1: int = T.prix("maitrise_feu")
 	T.etats["abri_branches"]["etat"] = "maitrisee"
 	T.etats["lit_feuilles"]["etat"] = "maitrisee"
-	verifier(T.prix("cordes_fibres") > p1, "plus on sait de choses de son âge, plus le savoir suivant coûte (%d puis %d)" % [p1, T.prix("cordes_fibres")])
+	verifier(T.prix("maitrise_feu") > p1, "plus on sait de choses de son âge, plus le savoir suivant coûte (%d puis %d)" % [p1, T.prix("maitrise_feu")])
 	T.etats["abri_branches"]["etat"] = "eclairee"
 	T.etats["lit_feuilles"]["etat"] = "eclairee"
 	T.points = 99
@@ -97,9 +100,9 @@ func _initialize() -> void:
 	verifier(T.points == avant + int(D.points_savoir.get("par_recette", 1)) and T.etat("taille_silex") == "maitrisee", "les points et l'arbre se gardent dans la sauvegarde")
 	# ancienne sauvegarde : un savoir en cours d'apprentissage est rendu en points
 	sauve.erase("_points")
-	sauve["cordes_fibres"]["etat"] = "en_apprentissage"
+	sauve["maitrise_feu"]["etat"] = "en_apprentissage"
 	T.depuis_dict(sauve)
-	verifier(T.etat("cordes_fibres") == "eclairee" and T.points == T.prix("cordes_fibres"), "ancienne sauvegarde : l'apprentissage en cours est rendu en points")
+	verifier(T.etat("maitrise_feu") == "eclairee" and T.points == T.prix("maitrise_feu"), "ancienne sauvegarde : l'apprentissage en cours est rendu en points")
 
 	print("RÉUSSI" if echecs == 0 else "ÉCHOUÉ (%d)" % echecs)
 	quit(1 if echecs else 0)

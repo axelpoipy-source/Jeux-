@@ -2,6 +2,28 @@
   "note": "Notes de mises à jour montrées dans le petit onglet discret (rouleau de peau). La plus récente EN PREMIER. Une entrée par publication : id unique (date + lettre), date lisible, notes courtes pour un joueur (une phrase, sans jargon), chacune avec une icône (chemin sous assets/, 20x20 px fins conseillé). Marche à suivre : CLAUDE.md, section « Notes de mises à jour ».",
   "mises_a_jour": [
     {
+      "id": "2026-12-23i",
+      "date": "23 décembre, midi",
+      "notes": [
+        {"icone": "ui/ressources/brique.png", "texte": "Cuis des briques au four de potier et bâtis une maison pour dix personnes."},
+        {"icone": "ui/ressources/lance_bronze.png", "texte": "Coule une lance de bronze : les grosses bêtes tombent en moins de coups."},
+        {"icone": "ui/ressources/balance.png", "texte": "Une balance juste, et les marchands te font de meilleurs prix. Puis grave les premières lois."},
+        {"icone": "ui/ressources/soufflet.png", "texte": "Le soufflet double le métal de chaque fournée et ouvre la voie du fer."},
+        {"icone": "ui/ressources/cassiterite.png", "texte": "Aborder les marchands fait de nouveau découvrir le commerce de l'étain."}
+      ]
+    },
+    {
+      "id": "2026-12-23h",
+      "date": "23 décembre",
+      "notes": [
+        {"icone": "ui/ressources/baies.png", "texte": "Tes compagnons cueillent tout seuls dès que la tribu a son feu : fini les réserves vides chaque matin."},
+        {"icone": "ui/ressources/cuivre.png", "texte": "Pour entrer dans l'âge du bronze, fonds d'abord du cuivre au four de fondeur, puis trouve l'étain."},
+        {"icone": "ui/point_savoir.png", "texte": "Après le bronze, t'exercer rapporte plus de points : les savoirs suivants arrivent plus vite."},
+        {"icone": "ui/mises_a_jour/nomades.png", "texte": "Seul trop longtemps ? À l'aube, l'inconnu du départ vient te trouver."},
+        {"icone": "ui/branche_feu.png", "texte": "Les cordes s'apprennent après la maîtrise du feu : plus de bronze sans feu."}
+      ]
+    },
+    {
       "id": "2026-12-23g",
       "date": "23 décembre, midi",
       "notes": [
