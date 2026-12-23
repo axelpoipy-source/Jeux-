@@ -310,9 +310,9 @@
       "dessin_sac": "ui/objets/sac/panier.png"
     },
     "arc": {
-      "nom": "arc et flèches",
+      "nom": "arc",
       "icone": "ui/ressources/arc.png",
-      "description": "Bois souple tendu par une corde : la flèche part vite et loin.",
+      "description": "Bois souple tendu par une corde : la flèche part vite et loin. Chaque tir en demande une.",
       "outil": {
         "gestes": [
           "chasser"
@@ -327,7 +327,16 @@
         "chasse": {
           "portee_px": 45,
           "puissance": 3,
-          "degats": 3
+          "degats": 3,
+          "munition": {
+            "ressource": "fleche",
+            "sur_la_bete": 0.7,
+            "au_sol": 0.75,
+            "trace": "fleche_sol",
+            "offertes": 10,
+            "message": "Plus de flèches : taille-en à l'atelier",
+            "message_reserve": "Tes flèches sont dans la réserve du camp"
+          }
         }
       },
       "au_sol": [
@@ -336,6 +345,17 @@
       ],
       "dessin": "ui/objets/arc.png",
       "dessin_sac": "ui/objets/sac/arc.png"
+    },
+    "fleche": {
+      "nom": "flèche",
+      "icone": "ui/ressources/fleche.png",
+      "description": "Bois droit, éclat ligaturé au bout, plumes à l'arrière. Une par tir à l'arc ; celles qui ne cassent pas se reprennent sur la bête ou par terre.",
+      "au_sol": [
+        "props/atelier/fleche_0.png",
+        "props/atelier/fleche_1.png"
+      ],
+      "dessin": "ui/objets/fleche.png",
+      "dessin_sac": "ui/objets/sac/fleche.png"
     },
     "propulseur": {
       "nom": "propulseur et sagaies",

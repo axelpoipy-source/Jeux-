@@ -118,7 +118,7 @@ func souffler(corps: Node2D, delta: float, largeur: float, hauteur: float, vers_
 
 ## Fait-il froid ici (biome, saison ou temps « froid » dans leur climat) ? Recalculé chaque seconde.
 func froid_a(p: Vector2) -> bool:
-	var biome: String = carte.biome_a(p) if carte else ""
+	var biome: String = carte.biome_climat_a(p) if carte else ""
 	var c: Array = _froid_cache.get(biome, [-INF, false])
 	if Etat.temps_jeu - float(c[0]) < 1.0:
 		return c[1]

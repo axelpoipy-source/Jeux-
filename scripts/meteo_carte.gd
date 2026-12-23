@@ -20,7 +20,7 @@ func configurer(m: Node, c: Node) -> void:
 
 func _process(delta: float) -> void:
 	if monde.heros:
-		Etat.biome_ici = monde.biome_a(monde.heros.position)
+		Etat.biome_ici = monde.biome_climat_a(monde.heros.position)
 	var m := Etat.meteo()
 	if m["id"] != _id:
 		_id = m["id"]
@@ -86,7 +86,7 @@ func _flaques(delta: float) -> void:
 	var f: Dictionary = Donnees.carte.get("flaques", {})
 	if f.is_empty() or monde.heros == null or monde.traces == null:
 		return
-	var m := Etat.meteo(monde.biome_a(monde.heros.position))
+	var m := Etat.meteo(monde.biome_climat_a(monde.heros.position))
 	if not str(m.get("id", "")) in f.get("meteo", []) or float(m.get("force", 0.0)) < float(f.get("force_min", 0.6)):
 		_vers_flaque = 0.0
 		return
@@ -109,7 +109,7 @@ func _flaques(delta: float) -> void:
 func _tombe_ici(p: Vector2, type: String) -> bool:
 	var k := Vector2i(floori(p.x / 64.0), floori(p.y / 64.0))
 	if not _biomes_vus.has(k):
-		var b: String = monde.biome_a(Vector2(k) * 64.0 + Vector2(32, 32))
+		var b: String = monde.biome_climat_a(Vector2(k) * 64.0 + Vector2(32, 32))
 		_biomes_vus[k] = Etat.meteo(b).get("precipitation", {}).get("type", "") == type
 	return _biomes_vus[k]
 

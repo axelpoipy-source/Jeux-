@@ -637,7 +637,11 @@ func avancement_saison() -> float:
 ## Temps d'une période (rang n) : tiré de la graine et de n, pondéré par la saison du moment.
 func temps_periode(n: int, biome: String = "") -> String:
 	var id := _temps_tire(n)
-	var r: Dictionary = Donnees.biomes.get("biomes", {}).get(biome, {}).get("meteo_remplace", {})
+	var bd: Dictionary = Donnees.biomes.get("biomes", {}).get(biome, {})
+	var r: Dictionary = bd.get("meteo_remplace", {})
+	var par_saison: Dictionary = bd.get("meteo_remplace_saisons", {})
+	if not par_saison.is_empty():
+		r = par_saison.get(_saison_a((float(n) + 0.5) * _duree_periode_meteo()), r)
 	return String(r.get(id, id))
 
 
@@ -665,7 +669,8 @@ func _temps_tire(n: int) -> String:
 ## Météo en cours : la définition du temps (data/meteo.json) plus « id », « periode » et
 ## « force » (0..1, fondu à l'entrée et à la sortie quand le temps change).
 ## Le temps qu'il fait dans un biome (par défaut celui où se trouve le joueur) : le temps tiré pour
-## la période, remplacé selon le « meteo_remplace » du biome (pas de neige au désert…).
+## la période, remplacé selon le « meteo_remplace » du biome (pas de neige au désert…) et, s'il en
+## déclare, selon la saison (« meteo_remplace_saisons » : l'été, il pleut dans la toundra).
 func meteo(biome: String = "") -> Dictionary:
 	var m: Dictionary = Donnees.meteo
 	if m.is_empty():
@@ -2080,7 +2085,23 @@ func vers_dict() -> Dictionary:
 		"membres": membres.duplicate(true), "prochain_id": prochain_id, "attente_naissance": _attente_naissance,
 		"gestion_tribu": gestion_tribu, "etat_tribu": etat_tribu, "perte_du_jour": perte_du_jour, "aubes_au_camp": aubes_au_camp, "jour": jour,
 		"recettes_connues": recettes_connues.keys(), "ressources_connues": ressources_connues.duplicate(), "evenements_vus": evenements_vus.keys(), "equipement": equipement.duplicate(), "tenue": tenue.duplicate(),
-		"case_main": case_main, "tri_ramassage": tri_ramassage.duplicate(), "guide": guide.duplicate(true), "joueurs": joueurs.duplicate(), "sacs": sacs.duplicate(true), "duree_annee_s": float(_pop()["duree_annee_s"])}
+		"case_main": case_main, "tri_ramassage": tri_ramassage.duplicate(), "munitions": true, "guide": guide.duplicate(true), "joueurs": joueurs.duplicate(), "sacs": sacs.duplicate(true), "duree_annee_s": float(_pop()["duree_annee_s"])}
+
+
+## Une partie d'avant les flèches (23/12) : l'arc en avait toujours, chacun en reçoit une provision, et
+## la réserve aussi pour les chasseurs de la tribu.
+func _offrir_munitions() -> void:
+	for id in Donnees.ressources:
+		var m: Dictionary = Chasse.munition(id)
+		if m.is_empty():
+			continue
+		var don := {str(m["ressource"]): int(m.get("offertes", 0))}
+		var lieux: Array = sacs.values().map(func(s): return s["inventaire"]) + [inventaire]
+		if gestion_tribu and inventaire.has(id) and not reserve.has(id):
+			reserve.merge(don)
+		for lieu in lieux + [reserve]:
+			if int(lieu.get(id, 0)) > 0:
+				lieu.merge(don)
 
 
 ## La barre d'une sauvegarde ; avant elle (22/12), un outil était en main et un autre à la ceinture.
@@ -2144,6 +2165,8 @@ func depuis_dict(d: Dictionary) -> void:
 		for x in d["sacs"][id].get("inventaire", {}):
 			s["inventaire"][str(x)] = int(d["sacs"][id]["inventaire"][x])
 		sacs[int(id)] = s
+	if not d.has("munitions"):
+		_offrir_munitions()
 	equipement.clear()
 	var barre := _reprendre_barre(d.get("equipement", {}))
 	for e in barre:
