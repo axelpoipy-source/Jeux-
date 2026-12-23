@@ -16,6 +16,14 @@
         {
           "icone": "ui/icone_carte.png",
           "texte": "Au bord de la carte, les distances ne se chevauchent plus."
+        },
+        {
+          "icone": "ui/saison_ete.png",
+          "texte": "Le calendrier est peint à l'ocre sur une dalle de pierre, façon Cro-Magnon."
+        },
+        {
+          "icone": "ui/carte_tribu.png",
+          "texte": "Plus de point noir qui saute au-dessus de ton personnage quand il court."
         }
       ]
     },
