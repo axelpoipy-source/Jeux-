@@ -621,8 +621,8 @@ func _executer(id: int, h: Node2D, nom: String, a: Array) -> void:
 			if o.def.has("comportement") and o._peur != "calme":
 				o._peur = "calme"         # il l'a frappée là où il la voyait : elle n'a pas eu le temps de fuir
 			var ok: bool = o.est_interactif() and o.verifier()["ok"]
-			if ok and o.def.has("chasse"):
-				Chasse.accompagner(o, h, o.duree_usage())
+			if ok and o.def.has("chasse") and not o.abattue:
+				Chasse.accompagner(o, h, Chasse.coup(Chasse.arme(o.def))["duree"])
 			o.agir(h.membre_id)
 			if ok and passage != "":
 				if passage == "interieur":

@@ -453,7 +453,7 @@
       "id": "lance",
       "rubrique": "animaux",
       "titre": "Lance",
-      "texte": "La lance se jette de loin : garde-la en main pour chasser. Le biface, lui, sert aussi à abattre les arbres.",
+      "texte": "La lance frappe à deux pas : approche doucement, puis bondis. L'arc et le propulseur touchent de loin. Le biface, lui, sert aussi à abattre les arbres.",
       "declencheurs": [
         "signal:outil_emmanche"
       ]

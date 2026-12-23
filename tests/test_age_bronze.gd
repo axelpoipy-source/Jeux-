@@ -79,6 +79,21 @@ func _controler() -> void:
 			var rare: bool = r in ["pepite_or", "galene"]
 			verifier((r in marques) != rare, "%s : %s %s sur la carte" % [t["nom"], r, "jamais marqué" if rare else "marqué"])
 
+	# --- rien d'obligatoire ne se devine à l'aveugle : le geste exigé par un savoir (« decouverte_aussi ») demande
+	# un poste, ce poste des objets fabriqués ; leur recette vient d'elle-même (23/12 : le soufflet, qu'il faut pour
+	# le fer donc pour l'alphabet, se cherchait des heures)
+	for t in donnees.technologies:
+		for ev in t.get("decouverte_aussi", []):
+			for b in donnees.recettes:
+				var poste: Dictionary = donnees.objets.get(str(b.get("place_objet", "")), {}).get("camp", {}) if b.get("camp", false) else {}
+				if not poste.get("transformations", []).any(func(x): return str(x.get("evenement", "")) == ev):
+					continue
+				for res in b["cout"]:
+					var fabrique: Array = donnees.recettes.filter(func(r): return r.get("produit", {}).has(res))
+					if not fabrique.is_empty():
+						verifier(fabrique.any(func(r): return r.has("decouverte")), "%s, il faut « %s » : la recette vient d'elle-même" % [
+							t["nom"], donnees.nom_ressource(res)])
+
 	# --- briques : le four de potier les cuit, la maison loge dix personnes
 	var four: Node = _partie.monde.placer_objet("four_potier", ici + Vector2(-70, 20))
 	etat.ajouter({"argile": 20, "bois": 60})
