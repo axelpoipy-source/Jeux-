@@ -17,7 +17,7 @@
       ],
       "eclairee_si_prerequis": true,
       "message_eclairement": "L'araire gratte à peine les terres lourdes du nord : un coutre et un soc de fer, un versoir qui retourne la motte, et tout change.",
-      "prerequis": ["fer"],
+      "prerequis": ["moulin_eau"],
       "apprentissage": {
         "cout": {
           "fer": 2,
