@@ -2,13 +2,17 @@ extends SceneTree
 ## Carte vue de dessus : la graine donne toujours la même carte, le départ est sur la terre ferme
 ## près de l'eau douce, le personnage marche (clavier simulé par une cible), ne traverse pas
 ## l'eau, ramasse, boit au bord de l'eau, et l'atelier fabrique (feu de camp posé sur la carte).
+## Les étapes se comptent en temps de jeu, jamais en images : sans affichage, une machine libre en fait
+## bien plus de 60 par seconde, et le personnage n'était pas encore arrivé (ou se trouvait au milieu du
+## gué, où l'on ne pose pas de feu). Rejouer à une autre cadence : --fixed-fps 144.
 ## Usage : godot --headless --path . -s tests/test_carte.gd
 
 var _partie: Node
 var _n := 0
 var _ok := true
 var _etape := 0
-var _t0 := 0
+var _t := 0.0                  # temps de jeu écoulé (s)
+var _t0 := 0.0
 var _x0 := 0.0
 
 
@@ -25,9 +29,14 @@ func verifier(cond: bool, texte: String) -> void:
 		_ok = false
 
 
-func _process(_delta: float) -> bool:
+func _attendu(s: float) -> bool:
+	return _t - _t0 >= s
+
+
+func _process(delta: float) -> bool:
 	_n += 1
-	if _n > 3000:
+	_t += delta
+	if _t > 90.0:
 		print("ÉCHEC délai dépassé à l'étape %d" % _etape)
 		print("ÉCHOUÉ")
 		quit(1)
@@ -109,10 +118,10 @@ func _process(_delta: float) -> bool:
 				break
 		verifier(fleuve and gue, "la carte a de grands fleuves et de petites rivières")
 		# marche vers un point libre
-		_t0 = _n
+		_t0 = _t
 		h.aller_vers(h.position + Vector2(30, 20))
 		_etape = 1
-	if _etape == 1 and _n - _t0 == 120:
+	if _etape == 1 and _attendu(2.0):
 		var h: Node2D = _partie.humain
 		verifier(h.sprite.animation == "idle", "le personnage s'arrête à destination ou sur un obstacle")
 		# vers l'eau : il s'arrête au bord
@@ -120,9 +129,10 @@ func _process(_delta: float) -> bool:
 		verifier(not eau.is_empty(), "de l'eau en vue")
 		if not eau.is_empty():
 			h.aller_vers(eau["pos"] + (eau["pos"] - h.position).normalized() * 60.0)
-		_t0 = _n
+		_t0 = _t
 		_etape = 2
-	if _etape == 2 and _n - _t0 == 400:
+	# il marche jusqu'à ce qu'il s'arrête de lui-même (12 s au plus)
+	if _etape == 2 and (_attendu(12.0) or _attendu(0.5) and is_nan(_partie.humain.cible.x)):
 		var h: Node2D = _partie.humain
 		verifier(not _partie.monde.eau_bloque(h.position), "on ne marche pas sur un lac ni sur la mer")
 		# au bord de l'eau, sans autre objet à portée, l'action proposée est de boire
@@ -136,9 +146,9 @@ func _process(_delta: float) -> bool:
 		etat.inventaire.clear()
 		var br: Node = _partie.monde.placer_objet("branches_sol", h.position + Vector2(6, 0))
 		_partie.agir_sur(br)
-		_t0 = _n
+		_t0 = _t
 		_etape = 3
-	if _etape == 3 and _n - _t0 == 120:
+	if _etape == 3 and _attendu(2.0):
 		verifier(etat.quantite("bois") >= 1, "branches ramassées : bois au sac")
 		etat.ajouter({"bois": 3, "allume_feu": 1, "kit_allumage": 1})
 		# allumer un feu passe par la taille du silex (toute recette dépend d'un savoir)
@@ -156,9 +166,9 @@ func _process(_delta: float) -> bool:
 		j._montre = true
 		j._viser(j._centre + Vector2(j._rayon, 0))
 		_x0 = _partie.humain.position.x
-		_t0 = _n
+		_t0 = _t
 		_etape = 4
-	if _etape == 4 and _n - _t0 == 30:
+	if _etape == 4 and _attendu(0.5):
 		var j: Control = _partie.joystick
 		verifier(_partie.humain.position.x > _x0 + 2.0 or _partie.monde.eau_bloque(_partie.humain.position + Vector2(6, 0)) \
 			or not _partie.monde.libre(_partie.humain.position + Vector2(6, 0), 4.0, _partie.humain), "la manette fait marcher le personnage")
