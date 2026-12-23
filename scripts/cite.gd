@@ -98,9 +98,10 @@ func _process(delta: float) -> void:
 	_suivre_passants()
 
 
-## La cité naît quand le savoir est maîtrisé et que la tribu a son feu.
+## La cité naît quand le savoir est maîtrisé et que la tribu a son feu ; en mode créatif, pas
+## avant que le joueur ait quitté la préhistoire.
 func peut_naitre() -> bool:
-	return Etat.gestion_tribu and not Etat.invite and _maitrisee(str(conf()["savoir"])) and partie.feu_tribu() != null
+	return not (Etat.creatif and Creatif.rang_epoque() == 0) and Etat.gestion_tribu and not Etat.invite and _maitrisee(str(conf()["savoir"])) and partie.feu_tribu() != null
 
 
 ## Avance la cité de dj journées : vivres, matières, chantiers, savoir, naissances.
@@ -112,6 +113,10 @@ func compter(dj: float) -> void:
 	var recolte := rations_par_jour(m)
 	c["vivres"] = clampf(float(c["vivres"]) + (recolte - pop * regne.effet("rations")) * dj, 0.0, maxf(pop, 1.0) * float(conf()["rations"]["jours_max"]))
 	_produire(m, dj)
+	if Etat.creatif:                      # rien ne manque jamais : les chantiers n'attendent que les bras
+		c["vivres"] = maxf(pop, 1.0) * float(conf()["rations"]["jours_max"])
+		for id in c["stock"]:
+			c["stock"][id] = maxf(float(c["stock"][id]), float(stock_max()))
 	_batir(float(m.get("batisseur", 0)) * float(metier("batisseur")["gestes"]) * regne.effet("chantier") * dj)
 	_etudier(m, dj)
 	_grandir(recolte, dj)

@@ -27,6 +27,8 @@ func _ready() -> void:
 	Etat.FICHIER_SAUVEGARDE = FICHIER_CARTE
 	# le jeu lancé pour de vrai ; les tests, qui posent la scène eux-mêmes, commencent aussitôt
 	accueil = get_tree().current_scene == self
+	if accueil and Etat.option("creatif") and FileAccess.file_exists(Etat.fichier_du_mode(true)):       # on rouvre la partie que l'on a quittée
+		Etat.FICHIER_SAUVEGARDE = Etat.fichier_du_mode(true)
 	Sons.partie = self
 	_ambiance = CanvasModulate.new()
 	add_child(_ambiance)
@@ -236,7 +238,8 @@ func nouvelle_tentative(meme_graine: bool) -> void:
 ## Nouvelle partie du joueur (ordre voulu par Axel, 22/12) : la cinématique tout de suite, pendant que
 ## le monde se construit, puis « Démarrer », le personnage à composer, et il sort de sa grotte.
 ## Une colonie encore en vie est gardée : la croix de l'écran de création y ramène.
-func ouvrir_creation(g: int) -> void:
+## creatif : le mode proposé d'abord ; l'écran laisse en changer.
+func ouvrir_creation(g: int, creatif := Etat.creatif) -> void:
 	if creation:
 		return
 	ensemble._a_rouvrir = ""
@@ -249,13 +252,14 @@ func ouvrir_creation(g: int) -> void:
 	creation = ScriptCreation.new()
 	creation.hud = hud
 	creation.annulable = not avant.is_empty()
+	creation.creatif = creatif
 	creation.annule.connect(func(): _renoncer(avant), CONNECT_ONE_SHOT)
 	_montrer_jeu(false)
 	add_child(creation)
 	var ecran := creation
 	await ecran.avancer(0.05)
 	var p: Vector2 = await _construire_monde(g, {}, ecran)
-	ecran.choisi.connect(func(personne): _commencer(p, personne), CONNECT_ONE_SHOT)
+	ecran.choisi.connect(func(personne): _commencer(p, personne, ecran.creatif), CONNECT_ONE_SHOT)
 	ecran.monde_pret()
 
 
@@ -274,8 +278,11 @@ func _renoncer(avant: Dictionary) -> void:
 	creation = null
 
 
-func _commencer(p: Vector2, personne: Dictionary) -> void:
+func _commencer(p: Vector2, personne: Dictionary, creatif := false) -> void:
 	Apparence.donner(Etat.membres[0], personne)
+	_prendre_mode(creatif)
+	if creatif:
+		Creatif.commencer()
 	monde.visible = true
 	_lancer(p)
 	_montrer_jeu(true)
@@ -285,7 +292,30 @@ func _commencer(p: Vector2, personne: Dictionary) -> void:
 	await _sortir_au_jour()
 	hud.visible = true
 	hud.demarrer_guide()
+	if creatif:
+		hud.phrase_au_dessus(Creatif.texte("debut"), humain)
 	sauvegarder()      # un rechargement de la page ne fait pas recomposer son personnage
+
+
+## Survie et créatif ont chacun leur sauvegarde ; le dernier mode joué se rouvre au lancement.
+func _prendre_mode(creatif: bool) -> void:
+	Etat.FICHIER_SAUVEGARDE = Etat.fichier_du_mode(creatif)
+	if Etat.option("creatif") != creatif:
+		Etat.regler_option("creatif", creatif)
+
+
+## Passer de la partie en survie à la partie en créatif, ou l'inverse (Réglages) : celle que l'on quitte
+## est gardée ; l'autre reprend où elle en était, ou commence.
+func changer_mode() -> void:
+	var vers := not Etat.creatif
+	if not FileAccess.file_exists(Etat.fichier_du_mode(vers)):
+		ouvrir_creation(Etat.graine_neuve(), vers)
+		return
+	sauvegarder()
+	Engine.time_scale = 1.0
+	vitesse_index = 0
+	_prendre_mode(vers)
+	await charger()
 
 
 func _construire_et_lancer(g: int, personne: Dictionary = {}) -> void:
@@ -471,7 +501,7 @@ var _aubes_seul := 0      # aubes passées seul depuis le début de ce monde (_p
 ## l'inconnu posé à quelques centaines de pas). Ce n'est pas une rencontre de plus : le même inconnu
 ## se rapproche, à chaque aube tant qu'on est seul (data/camp.json « rencontres »).
 func _inconnu_approche(ev: String) -> void:
-	if ev != "aube_levee" or Etat.membres.size() != 1 or humain == null or monde == null:
+	if ev != "aube_levee" or Etat.creatif or Etat.membres.size() != 1 or humain == null or monde == null:
 		return
 	var rc: Dictionary = Donnees.camp.get("rencontres", {})
 	_aubes_seul += 1
@@ -507,7 +537,7 @@ var _renfort_attendu := false    # il vient aujourd'hui, dès que le meneur est 
 ## « rencontres » « renfort »). Les membres sont numérotés dans l'ordre de leur venue : ce compte
 ## suffit à ne la faire venir qu'une fois. Un joueur invité n'est pas un villageois : il ne compte pas.
 func _guetter_renfort() -> void:
-	if Etat.invite or not Etat.vivant:
+	if Etat.invite or not Etat.vivant or Etat.creatif:
 		return
 	var rf: Dictionary = Donnees.camp.get("rencontres", {}).get("renfort", {})
 	if Etat.jour != _jour_vu:
@@ -1277,6 +1307,8 @@ func agir_sur(o: Node, h: Node2D = null) -> void:
 		camp.maj_reserve()
 		hud.ouvrir_reserve(o)
 		return
+	if h == humain:
+		Creatif.s_outiller(o)
 	var v: Dictionary = o.verifier()
 	if not v["ok"]:
 		if v.get("manque_chasseurs", false):
@@ -1482,6 +1514,10 @@ func deplacer_regard(d: Vector2, d_un_coup := false) -> void:
 ## chantier ; un bâtiment neuf passe par le placement (demande d'Axel du 22/12) : à la souris, le plan
 ## fantôme suit le pointeur et un clic le pose ; au doigt, on le glisse, puis on valide.
 func commencer_placement(r: Dictionary) -> void:
+	if Creatif.a_soi(r):
+		annuler_placement()
+		_tenir_plan(r, monde.regard if vue_haute else Creatif.premiere_place(self, r))
+		return
 	var v: Dictionary = camp.verifier(r)
 	if not v["ok"]:
 		Etat.dire(v["raison"])
@@ -1515,7 +1551,7 @@ func commencer_deplacement(o: Node) -> void:
 func _tenir_plan(r: Dictionary, p: Vector2, o: Node = null) -> void:
 	var f := Sprite2D.new()
 	# le bâtiment fini, translucide (le plan pâle se perdait dans l'herbe une fois au bout de la souris)
-	f.texture = camp.texture_plan(r, r.get("cout", {}))
+	f.texture = Creatif.texture(r) if Creatif.a_soi(r) else camp.texture_plan(r, r.get("cout", {}))
 	f.centered = false
 	f.offset = Vector2(-int(f.texture.get_size().x) / 2, -f.texture.get_size().y)
 	f.z_index = 50
@@ -1575,12 +1611,18 @@ func _maj_placement() -> void:
 		return
 	var f: Node2D = placement["fantome"]
 	f.position = placement["pos"]
+	var r: Dictionary = placement["recette"]
 	var chez_soi: bool = placement.get("meuble", false)
-	var v: Dictionary = interieurs.place_valide(placement["recette"], placement["pos"], placement["deplace"] if is_instance_valid(placement["deplace"]) else null) \
-		if chez_soi else camp.place_valide(placement["recette"], placement["pos"], tenu)
+	var v: Dictionary
+	if Creatif.a_soi(r):
+		v = Creatif.place_valide(self, r, placement["pos"])
+	elif chez_soi:
+		v = interieurs.place_valide(r, placement["pos"], placement["deplace"] if is_instance_valid(placement["deplace"]) else null)
+	else:
+		v = camp.place_valide(r, placement["pos"], tenu)
 	placement["ok"] = v["ok"]
 	placement["raison"] = v["raison"]
-	placement["zone"].montrer([] if chez_soi else camp.zone_de_pose(placement["recette"]), placement["pos"])
+	placement["zone"].montrer([] if chez_soi or Creatif.a_soi(r) else camp.zone_de_pose(r), placement["pos"])
 	placement["zone"].designer(v.get("gene"))
 	f.modulate = Color(1, 1, 1, 0.65) if v["ok"] else Color(1.0, 0.4, 0.35, 0.75)
 
@@ -1600,6 +1642,16 @@ func valider_placement() -> void:
 	var meuble: bool = placement.get("meuble", false)
 	var deplace: Node = placement["deplace"] if is_instance_valid(placement.get("deplace")) else null
 	var tenu = placement.get("chantier")
+	if Creatif.a_soi(r):
+		# on garde le plan en main : la même chose se pose autant de fois qu'on veut
+		Creatif.poser(self, r, p)
+		annuler_placement()
+		# au doigt, le plan passe à côté : resté dessus, tout rouge, il faisait croire à un échec
+		var suivant := Creatif.suivant(r)
+		var q := p if hud.a_la_souris() else Creatif.place_a_cote(self, suivant, p)
+		if q != Vector2.INF:
+			_tenir_plan(suivant, q)
+		return
 	annuler_placement()
 	if meuble:
 		if deplace:

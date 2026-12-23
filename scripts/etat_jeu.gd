@@ -80,6 +80,9 @@ var joueurs: Dictionary = {}          # identité d'un joueur invité -> id du m
 var diriges: Dictionary = {}          # membres dirigés par un joueur, sur un autre appareil ou ici
 var sacs: Dictionary = {}             # membre dirigé par un invité -> {"inventaire", "equipement", "tenue", "case_main"} : chacun a le sien
 var acteur := 0                       # hôte : le membre de l'invité dont on fait l'action en ce moment (0 : l'hôte)
+# mode créatif (demande d'Axel, 23/12 ; data/creatif.json, scripts/creatif.gd)
+var creatif := false                  # ressources sans fin, aucun danger, tout se pose
+var monde_creatif: Dictionary = {}    # réglages du joueur : "epoque", "allure", et "heure", "saison", "temps" quand il les fige
 signal pour_un_joueur(id: int, quoi: String, valeur)          # hôte : ce que l'action d'un invité doit lui montrer
 signal pour_hote(nom: String, args: Array, muet: bool)        # invité : une action à faire dans le monde de l'hôte
 
@@ -124,6 +127,8 @@ func nouvelle_partie(g: int, personne: Dictionary = {}) -> void:
 	joueurs.clear()
 	diriges.clear()
 	sacs.clear()
+	creatif = false
+	monde_creatif = {}
 	vivant = true
 	en_cours = true
 	ajouter_membre(-1)
@@ -215,6 +220,9 @@ func _process(delta: float) -> void:
 	temps_jeu += delta
 	if invite:
 		return
+	if creatif:
+		_vivre_en_creatif()
+		return
 	_intuition_attente -= delta
 	if _intuition_attente <= 0.0:
 		_intuition_attente = 1.0
@@ -244,6 +252,23 @@ func _process(delta: float) -> void:
 			m["besoins"][id] = clampf(m["besoins"][id] - vitesse * delta, 0.0, float(b["max"]))
 	_naissances(delta)
 	besoins_change.emit()
+
+
+## Mode créatif : personne n'a faim ni ne meurt ; les jours passent sans rien coûter.
+func _vivre_en_creatif() -> void:
+	combler_besoins()
+	var j := int(temps_jeu / float(_tribu()["duree_jour_s"]))
+	if j != jour:
+		jour = j
+		if gestion_tribu:
+			aube.emit()
+
+
+func combler_besoins() -> void:
+	etat_tribu = 100.0
+	for m in membres:
+		for b in Donnees.besoins:
+			m["besoins"][b["id"]] = float(b["max"])
 
 
 ## Effets d'un besoin bas déclarés dans data/besoins.json : « evenement_alerte » (une fois sous le
@@ -288,6 +313,8 @@ func _usure(m: Dictionary, delta: float) -> bool:
 ## Besoins à zéro qui rongent la vie du membre en ce moment (ids de data/besoins.json) : l'écran
 ## les montre au-dessus de sa tête. Au feu de la tribu, ce sont les manques communs.
 func manques(m: Dictionary) -> Array:
+	if creatif:
+		return []
 	if gestion_tribu:
 		return manques_tribu()
 	return Donnees.besoins.filter(func(b): return b.has("a_zero") and float(m.get("besoins", {}).get(b["id"], 1.0)) <= 0.0) \
@@ -308,6 +335,8 @@ func eau_au_camp() -> bool:
 
 
 func manques_tribu() -> Array:
+	if creatif:
+		return []
 	var r := []
 	if not eau_au_camp():
 		r.append("eau")
@@ -440,7 +469,7 @@ func protection_portee(m: Dictionary, type: String) -> int:
 ## Niveau de chaleur ou de froid que subit un membre, vêtement porté déduit.
 func exposition(m: Dictionary, type: String) -> int:
 	var niveau := int(climat_membres.get(int(m["id"]), {}).get(type, 0))
-	if niveau <= 0:
+	if niveau <= 0 or creatif:
 		return 0
 	return max(0, niveau - protection_portee(m, type))
 
@@ -586,10 +615,26 @@ func exposition_camp(type: String) -> int:
 
 
 # ------------------------------------------------------------------ heure du jour
+## Le temps que montre le ciel : le temps de jeu, sauf en mode créatif quand le joueur a figé l'heure ou
+## la saison (monde_creatif). L'heure, la saison et la date en viennent ; rien d'autre ne s'arrête.
+func temps_ciel() -> float:
+	if not creatif or not (monde_creatif.has("heure") or monde_creatif.has("saison")):
+		return temps_jeu
+	var jour_s := float(_tribu()["duree_jour_s"])
+	var debut := floorf(temps_jeu / jour_s) * jour_s
+	var liste: Array = Donnees.saisons.get("saisons", [])
+	for i in liste.size():
+		if liste[i]["id"] == monde_creatif.get("saison", ""):
+			# le milieu de la saison : la neige est tenue, les feuilles ont tourné
+			var duree := int(Donnees.saisons.get("duree_jours", 2))
+			debut = (posmod(i - int(Donnees.saisons.get("saison_depart", 0)), liste.size()) * duree + duree / 2) * jour_s
+	return debut + (float(monde_creatif["heure"]) * jour_s if monde_creatif.has("heure") else fposmod(temps_jeu, jour_s))
+
+
 ## Heure de la journée, de 0 (aube) à 1 ; la durée d'un jour est celle du bilan de la tribu.
 func heure() -> float:
 	var d := float(_tribu()["duree_jour_s"])
-	return fposmod(temps_jeu, d) / d
+	return fposmod(temps_ciel(), d) / d
 
 
 ## Saison en cours (dictionnaire de data/saisons.json) et avancement de sa transition (0..1).
@@ -598,7 +643,7 @@ func saison() -> Dictionary:
 	if liste.is_empty():
 		return {}
 	var d := float(_tribu()["duree_jour_s"]) * float(Donnees.saisons.get("duree_jours", 2))
-	return liste[(int(temps_jeu / d) + int(Donnees.saisons.get("saison_depart", 0))) % liste.size()]
+	return liste[(int(temps_ciel() / d) + int(Donnees.saisons.get("saison_depart", 0))) % liste.size()]
 
 
 func saison_precedente() -> Dictionary:
@@ -606,7 +651,7 @@ func saison_precedente() -> Dictionary:
 	if liste.is_empty():
 		return {}
 	var d := float(_tribu()["duree_jour_s"]) * float(Donnees.saisons.get("duree_jours", 2))
-	return liste[(int(temps_jeu / d) + int(Donnees.saisons.get("saison_depart", 0)) + liste.size() - 1) % liste.size()]
+	return liste[(int(temps_ciel() / d) + int(Donnees.saisons.get("saison_depart", 0)) + liste.size() - 1) % liste.size()]
 
 
 ## Où en est l'année, de 0 (premier jour de la première saison de data/saisons.json) à 1 : c'est
@@ -616,13 +661,13 @@ func avancement_annee() -> float:
 	if n == 0:
 		return 0.0
 	var d := float(_tribu()["duree_jour_s"]) * float(Donnees.saisons.get("duree_jours", 2))
-	return fposmod(temps_jeu / d + float(Donnees.saisons.get("saison_depart", 0)), n) / n
+	return fposmod(temps_ciel() / d + float(Donnees.saisons.get("saison_depart", 0)), n) / n
 
 
 ## La date du calendrier (data/saisons.json « calendrier ») au temps de jeu t : jour du mois (dès 1),
 ## rang du mois (0 = janvier) et année (dès 1). Douze mois de même durée, trois par saison ; l'année
 ## change en janvier.
-func date(t := temps_jeu) -> Dictionary:
+func date(t := temps_ciel()) -> Dictionary:
 	var conf: Dictionary = Donnees.saisons.get("calendrier", {})
 	var n_mois: int = conf.get("mois", []).size()
 	var par_saison := int(Donnees.saisons.get("duree_jours", 2))
@@ -652,7 +697,7 @@ func saison_suivante() -> Dictionary:
 func avancement_saison() -> float:
 	var jd := float(_tribu()["duree_jour_s"])
 	var d := jd * float(Donnees.saisons.get("duree_jours", 2))
-	var t := fposmod(temps_jeu, d)
+	var t := fposmod(temps_ciel(), d)
 	return clampf(t / (jd * float(Donnees.saisons.get("transition_jours", 0.5))), 0.0, 1.0)
 
 
@@ -702,6 +747,8 @@ func meteo(biome: String = "") -> Dictionary:
 		biome = biome_ici
 	var d := _duree_periode_meteo()
 	var n := int(temps_jeu / d)
+	if creatif and m["temps"].has(monde_creatif.get("temps", "")):
+		return m["temps"][monde_creatif["temps"]].merged({"id": monde_creatif["temps"], "periode": n, "force": 1.0})
 	var id := temps_periode(n, biome)
 	var res: Dictionary = m["temps"].get(id, {}).duplicate()
 	res["id"] = id
@@ -725,6 +772,8 @@ func _saison_a(t: float) -> String:
 	var liste: Array = Donnees.saisons.get("saisons", [])
 	if liste.is_empty():
 		return ""
+	if creatif and monde_creatif.has("saison"):
+		return str(monde_creatif["saison"])
 	var d := float(_tribu()["duree_jour_s"]) * float(Donnees.saisons.get("duree_jours", 2))
 	return liste[(int(t / d) + int(Donnees.saisons.get("saison_depart", 0))) % liste.size()]["id"]
 
@@ -764,6 +813,8 @@ func vivres_de_la_cite() -> float:
 
 ## Jours que tiennent les vivres de la tribu.
 func jours_de_vivres() -> float:
+	if creatif:
+		return float(Donnees.affichage_tribu.get("jours_pleins", 3))
 	var besoin := maxf(1.0, float(besoin_nourriture_jour()))
 	if cite.is_empty():
 		return float(reserve_nourriture()) / besoin
@@ -798,7 +849,8 @@ func fixer_tribu() -> void:
 	for i in range(1, membres.size()):
 		if str(membres[i].get("tache", "libre")) == "libre":
 			membres[i]["tache"] = str(_pop().get("tache_arrivee", "libre"))
-	alerter(0, str(t["message_activation"]))      # la jauge de nourriture change de sens : le dire (critique du 23/12)
+	if not creatif:
+		alerter(0, str(t["message_activation"]))      # la jauge de nourriture change de sens : le dire (critique du 23/12)
 	signaler("tribu_constituee")
 
 
@@ -986,7 +1038,7 @@ func _naissances(delta: float) -> void:
 ## est gérée en commun, la blessure entame l'état de la tribu.
 func blesser(membre_id: int, degats: float, cause: String) -> void:
 	var m := membre(membre_id)
-	if m.is_empty() or invite:
+	if m.is_empty() or invite or creatif:
 		return
 	signaler("blessure")
 	if gestion_tribu:
@@ -1194,6 +1246,8 @@ var _astuces_lues := false
 
 
 func essayer(cle: String) -> void:
+	if creatif:
+		return                       # les astuces se découvrent en survie
 	if acteur != 0:
 		pour_un_joueur.emit(acteur, "essai", cle)
 		return
@@ -1363,6 +1417,8 @@ var portee_stock := ""
 
 
 func quantite(id: String) -> int:
+	if creatif and portee_stock != "tribu" and Donnees.ressources.has(id):
+		return maxi(quantite_sac(id), int(Donnees.creatif["quantite"]))
 	if portee_stock == "tribu" and capacite_reserve > 0.0:
 		return int(reserve.get(id, 0))
 	if portee_stock == "tout" or (portee_stock == "" and au_camp):
@@ -1405,6 +1461,8 @@ func disponible(id: String) -> int:
 
 
 func possede(cout: Dictionary) -> bool:
+	if creatif:
+		return true
 	for id in cout:
 		if disponible(id) < int(cout[id]):
 			return false
@@ -1439,6 +1497,8 @@ func detail_cout(cout: Dictionary) -> Dictionary:
 
 
 func retirer(cout: Dictionary) -> bool:
+	if creatif:
+		return true                  # tout est sans fin
 	if not possede(cout):
 		return false
 	var pris := detail_cout(cout)
@@ -1506,6 +1566,8 @@ func portage() -> Dictionary:
 
 ## Poids d'une unité : celui de la ressource, sinon de sa famille, sinon le poids par défaut.
 func poids(id: String) -> float:
+	if creatif:
+		return 0.0                   # le sac ne pèse rien : on y met ce qu'on veut
 	var t: Dictionary = portage().get("poids", {})
 	return float(t.get(id, t.get(Donnees.famille(id), portage().get("poids_defaut", 0.5))))
 
@@ -1899,6 +1961,26 @@ func equiper(id: String) -> void:
 	equipement_change.emit()
 
 
+## Mode créatif : la chose apparaît au sac, en main ou sur soi (scripts/fenetre_creatif.gd).
+func mettre(id: String) -> void:
+	if not creatif or not Donnees.ressources.has(id):
+		return
+	_prevenir_hote("mettre", [id])
+	inventaire[id] = maxi(quantite_sac(id), 1 if est_outil(id) or se_porte(id) != "" else int(Donnees.creatif["quantite"]))
+	if se_porte(id) != "":
+		tenue[se_porte(id)] = id
+	else:
+		var e := emplacement_de(id)
+		if e == "":
+			e = _case_libre()
+			if e == "":
+				e = case_main
+			equipement[e] = id
+		case_main = e
+	inventaire_change.emit()
+	equipement_change.emit()
+
+
 ## Mettre une ressource dans une case précise ; si elle était déjà dans la barre, les deux cases
 ## échangent leur contenu.
 func ranger_en_case(id: String, e: String) -> void:
@@ -2117,7 +2199,8 @@ func vers_dict() -> Dictionary:
 		"membres": membres.duplicate(true), "prochain_id": prochain_id, "attente_naissance": _attente_naissance,
 		"gestion_tribu": gestion_tribu, "etat_tribu": etat_tribu, "perte_du_jour": perte_du_jour, "aubes_au_camp": aubes_au_camp, "jour": jour,
 		"recettes_connues": recettes_connues.keys(), "ressources_connues": ressources_connues.duplicate(), "evenements_vus": evenements_vus.keys(), "equipement": equipement.duplicate(), "tenue": tenue.duplicate(),
-		"case_main": case_main, "tri_ramassage": tri_ramassage.duplicate(), "munitions": true, "guide": guide.duplicate(true), "joueurs": joueurs.duplicate(), "sacs": sacs.duplicate(true), "duree_annee_s": float(_pop()["duree_annee_s"])}
+		"case_main": case_main, "tri_ramassage": tri_ramassage.duplicate(), "munitions": true, "guide": guide.duplicate(true), "joueurs": joueurs.duplicate(), "sacs": sacs.duplicate(true), "duree_annee_s": float(_pop()["duree_annee_s"]),
+		"creatif": creatif, "monde_creatif": monde_creatif.duplicate()}
 
 
 ## Une partie d'avant les flèches (23/12) : l'arc en avait toujours, chacun en reçoit une provision, et
@@ -2147,6 +2230,8 @@ func _reprendre_barre(d: Dictionary) -> Dictionary:
 func depuis_dict(d: Dictionary) -> void:
 	graine = int(d["graine"])
 	version_monde = int(d.get("version_monde", 1))
+	creatif = bool(d.get("creatif", false))
+	monde_creatif = d.get("monde_creatif", {}).duplicate()
 	temps_jeu = float(d["temps_jeu"])
 	inventaire.clear()
 	for id in d["inventaire"]:
@@ -2222,6 +2307,12 @@ func depuis_dict(d: Dictionary) -> void:
 	en_cours = true
 	inventaire_change.emit()
 	besoins_change.emit()
+
+
+## Une partie en créatif a son fichier à elle : jamais elle n'écrase la partie en survie.
+func fichier_du_mode(en_creatif: bool) -> String:
+	var base := FICHIER_SAUVEGARDE.trim_suffix(".json").trim_suffix("_creatif")
+	return base + ("_creatif.json" if en_creatif else ".json")
 
 
 func ecrire_sauvegarde(contenu: Dictionary) -> bool:

@@ -68,6 +68,7 @@ var reglages: Dictionary = {}       # data/reglages.json : panneau Réglages et 
 var monde_vivant: Dictionary = {}   # data/monde_vivant.json : tribus, villages et routes qui grandissent avec le joueur
 var regne: Dictionary = {}          # data/regne.json : gouverner la cité (titres, héritiers, décrets, expéditions)
 var livre: Dictionary = {}          # data/livre.json : chapitres du livre (recettes, ressources, bâtiments)
+var creatif: Dictionary = {}        # data/creatif.json : mode créatif (catalogue, réglages du monde, textes)
 var cite: Dictionary = {}           # data/cite.json : la cité (habitants, métiers, quartiers, vue d'en haut)
 var carte: Dictionary = {}          # data/carte/generation.json : carte vue de dessus (terrains, biomes, peuplement)
 var emprises: Dictionary = {}       # data/carte/emprises.json : boîte visible et base de chaque dessin du décor
@@ -197,6 +198,7 @@ func charger() -> void:
 	reglages = _lire(RACINE + "reglages.json")
 	alimentation = _lire(RACINE + "alimentation.json")
 	livre = _lire(RACINE + "livre.json")
+	creatif = _lire(RACINE + "creatif.json")
 	effets = _lire(RACINE + "effets.json")
 	sommeil = _lire(RACINE + "sommeil.json")
 	flammes = _lire(RACINE + "flammes.json")

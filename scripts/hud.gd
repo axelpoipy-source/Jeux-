@@ -63,6 +63,7 @@ var _question: TextureButton       # « ? » au-dessus du plan fantôme le plus 
 var _bulle_plan: PanelContainer    # ce qu'il manque au plan, en symboles (et démonter)
 var _plan_vise: Node = null        # plan fantôme sous le « ? »
 var _bulle_cle := ""
+var creatif: FenetreCreatif        # catalogue et réglages du monde du mode créatif
 var outils: Control                # déplacer, annuler, déconstruire (scripts/outils_chantier.gd)
 var _onglet_maj: Button           # icône « Réglages et options » (le rouleau des mises à jour est dedans)
 var _bouton_arbre: Button
@@ -230,6 +231,7 @@ func _ready() -> void:
 	_question.visible = false
 	_question.pressed.connect(_basculer_bulle_plan)
 	_racine.add_child(_question)
+	creatif = FenetreCreatif.new(self)
 	outils = preload("res://scripts/outils_chantier.gd").new()
 	_racine.add_child(outils)
 	outils.configurer(self)
@@ -520,6 +522,7 @@ func _maj_points() -> void:
 	if _points_compte == null:
 		return
 	_points_compte.text = str(Technologies.points) if Technologies.points > 0 else ""
+	_points_compte.visible = not Etat.creatif
 
 
 ## Un savoir d'entrée d'âge vient d'être maîtrisé : bandeau de célébration (ages[].celebration).
@@ -947,7 +950,7 @@ func _dessiner_besoins() -> void:
 	_calendrier.visible = false
 	if partie == null or partie.humain == null:
 		return
-	if Etat.gestion_tribu:
+	if Etat.gestion_tribu and not Etat.creatif:
 		_dessiner_tribu()
 		return
 	var m := Etat.membre(partie.humain.membre_id)
@@ -955,7 +958,7 @@ func _dessiner_besoins() -> void:
 	var ronges := Etat.besoins_ronges(m)
 	var x := 0.0
 	var k := _facteur_jauges()
-	for b in Donnees.besoins:
+	for b in Donnees.besoins if not Etat.creatif else []:      # en mode créatif, personne n'a besoin de rien
 		var id: String = b["id"]
 		var v: float = besoins.get(id, 0.0) / float(b["max"])
 		var alerte: bool = besoins.get(id, 0.0) <= float(b.get("seuil_alerte", 0)) or en_chute([m.get("id"), id])
@@ -1735,8 +1738,9 @@ func _process(_delta: float) -> void:
 		_bouton_camp.visible = avec_camp
 		_bouton_carte.visible = _atlas() != null
 	_suivre_placement(avec_camp)
+	_faire_signe()
 	# la barre laisse la place aux fenêtres et à la pose d'un bâtiment, sauf au sac, qu'elle prolonge
-	barre.visible = not _placement.visible and not outils.actif and (_panneau == null or _panneau_nom == "sac")
+	barre.visible = not _placement.visible and not outils.actif and (_panneau == null or _panneau_nom in ["sac", "creatif"])
 	_bouton_tri.visible = _tri_utile and _panneau == null and not _placement.visible and not _vue_haute()
 	_suivre_anneau()
 	if _vue_haute():
@@ -1918,9 +1922,20 @@ func montre_point(p: Vector2) -> bool:
 	return get_viewport().get_visible_rect().has_point(partie.monde.get_canvas_transform() * p)
 
 
+var _pose_ici := Vector2.INF      # mode créatif : le clic qui vient de poser, dans le monde
+
+
+const ECART_REPOSE := 12.0        # en unités du monde
+
+
+func a_la_souris() -> bool:
+	return _souris
+
+
 ## Le plan fantôme paraît tout de suite sous la souris.
 func debut_placement() -> void:
 	_glisse_plan = false
+	_pose_ici = Vector2.INF
 	_suivre_placement(true)
 
 
@@ -1945,7 +1960,11 @@ func _entree_placement(event: InputEvent) -> bool:
 		partie.annuler_placement()
 	elif event.device != InputEvent.DEVICE_ID_EMULATION:
 		partie.deplacer_placement(_pied_sous(event.position))
+		var plan: Node2D = partie.placement["fantome"]
 		partie.valider_placement()
+		if not partie.placement.is_empty() and partie.placement["fantome"] != plan:
+			_pose_ici = _point_du_monde(event.position)
+			_suivre_placement(true)
 	else:
 		# le doigt posé sur le plan l'attrape là où il est ; ailleurs, le plan le rejoint
 		var p := _point_du_monde(event.position)
@@ -1972,7 +1991,13 @@ func _suivre_placement(avec_camp: bool) -> void:
 		partie.deplacer_placement(_pied_sous(_pointeur))
 	else:
 		partie.deplacer_placement(partie.placement["pos"])
-	var ok: bool = partie.placement["ok"]
+	# ce qu'on vient de poser se voit : le plan suivant ne reparaît que si la souris s'en écarte
+	if _pose_ici != Vector2.INF and _point_du_monde(_pointeur).distance_to(_pose_ici) > ECART_REPOSE:
+		_pose_ici = Vector2.INF
+	var cache := _souris and _pose_ici != Vector2.INF
+	partie.placement["fantome"].visible = not cache
+	partie.placement["zone"].visible = not cache
+	var ok: bool = partie.placement["ok"] or cache
 	var cote := float(Donnees.camp.get("placement", {}).get("bouton_souris" if _souris else "bouton_doigt", 24))
 	for nom in _placement_boutons:
 		_placement_boutons[nom].custom_minimum_size = Vector2(cote, cote)
@@ -2058,7 +2083,10 @@ func _entree_zoom(event: InputEvent) -> bool:
 
 # ------------------------------------------------------------------ panneaux
 func basculer(nom: String) -> void:
-	if not (nom in ["arbre", "fabriquer", "livre", "menu", "aide", "commandes", "sac", "camp", "maj", "carte", "tribu", "ensemble", "metiers", "regne", "expeditions", "succession", "tri"]):
+	# mode créatif : le sac s'ouvre sur tout ce qui existe, les bâtiments en sont une partie
+	if Etat.creatif and nom == "sac":
+		nom = "creatif"
+	if not (nom in ["arbre", "fabriquer", "livre", "menu", "aide", "commandes", "sac", "camp", "maj", "carte", "tribu", "ensemble", "metiers", "regne", "expeditions", "succession", "tri", "creatif"]):
 		return
 	# la cité née, le bouton Bâtiments montre la ville d'en haut ; de là, il ouvre les grands bâtiments
 	if nom == "camp" and _panneau_nom != "camp" and not _vue_haute() and not _chez_soi() and partie.monde.get("cite") != null and partie.monde.cite.existe():
@@ -2066,6 +2094,12 @@ func basculer(nom: String) -> void:
 			fermer_panneau()
 		partie.ouvrir_vue_haute()
 		return
+	if Etat.creatif and nom == "camp" and not _chez_soi():      # chez soi, la fenêtre de la maison
+		if _panneau_nom != "creatif" or creatif.onglet != "batiments":
+			creatif.onglet = "batiments"
+			_ouvrir("creatif")
+			return
+		nom = "creatif"
 	if _panneau_nom == nom:
 		fermer_panneau()
 	else:
@@ -2228,6 +2262,8 @@ func _rafraichir_panneau() -> void:
 
 
 func _remplir(arg) -> void:
+	if _panneau == null:       # fermée avant que son contenu, demandé en différé, ne soit refait
+		return
 	_survoler_savoir("")
 	for c in _panneau.get_children():
 		c.queue_free()
@@ -2279,6 +2315,8 @@ func _remplir(arg) -> void:
 			_remplir_ensemble(boite)
 		"tri":
 			_remplir_tri(boite)
+		"creatif", "monde_creatif":
+			creatif.remplir(boite, _panneau_nom)
 		"echange":
 			_remplir_echange(boite, arg)
 		"poste":
@@ -2291,7 +2329,7 @@ func _remplir(arg) -> void:
 		return
 	_panneau.reset_size()
 	var vp := _taille_ecran()
-	if _panneau_nom == "sac":
+	if _panneau_nom in ["sac", "creatif"]:
 		vp.y -= barre.hauteur()      # le sac s'ouvre au-dessus de la barre d'inventaire
 	var place := vp
 	# une fenêtre plus grande que l'écran défile au lieu de déborder (petit écran, fenêtre réduite)
@@ -3689,7 +3727,8 @@ func _remplir_maison(boite: Control) -> void:
 	_avis_camp.visible = false
 	var grille := GridContainer.new()
 	grille.name = "APoser"
-	grille.columns = 6
+	grille.columns = int(mots["colonnes"])
+	grille.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	grille.add_theme_constant_override("h_separation", 4)
 	grille.add_theme_constant_override("v_separation", 4)
 	boite.add_child(grille)
@@ -3701,7 +3740,7 @@ func _remplir_maison(boite: Control) -> void:
 		_centrer(_ligne(boite, str(mots["vide"]), "ciel_3", 240))
 	var poses := GridContainer.new()
 	poses.name = "DejaLa"
-	poses.columns = 6
+	poses.columns = int(mots["colonnes_la"])
 	poses.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	poses.add_theme_constant_override("h_separation", 8)
 	poses.add_theme_constant_override("v_separation", 4)
@@ -3710,15 +3749,54 @@ func _remplir_maison(boite: Control) -> void:
 		poses.add_child(_pose_meuble(o))
 
 
-## Un meuble à poser : son dessin et son coût. On ne peut pas le payer, ou il ne va pas ici : la fenêtre
+## Dessin d'un meuble agrandi d'un nombre entier de fois (pixels nets), sans dépasser cote unités.
+func _image_meuble(parent: Control, id: String, cote: int) -> TextureRect:
+	var img := TextureRect.new()
+	img.name = "Image"
+	img.texture = _icone_objet(id, cote)
+	img.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	img.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	img.stretch_mode = TextureRect.STRETCH_SCALE
+	var t := img.texture.get_size()
+	img.custom_minimum_size = t * maxf(1.0, floorf(cote / maxf(t.x, t.y) * 2.0) / 2.0)
+	img.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	img.size_flags_vertical = Control.SIZE_EXPAND | Control.SIZE_SHRINK_CENTER
+	img.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	parent.add_child(img)
+	return img
+
+
+## Son nom, en un mot ou deux (data/carte/interieurs.json « noms »).
+func _nom_meuble(parent: Control, id: String) -> void:
+	var l := Label.new()
+	l.name = "Nom"
+	l.text = str(Donnees.interieurs["fenetre"]["noms"].get(id, Donnees.objets[id].get("nom", id)))
+	l.add_theme_color_override("font_color", _encre("ciel_4"))
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	parent.add_child(l)
+
+
+func _colonne_meuble(b: Button) -> VBoxContainer:
+	var col := VBoxContainer.new()
+	col.alignment = BoxContainer.ALIGNMENT_CENTER
+	col.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	col.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 3)
+	col.add_theme_constant_override("separation", 0)
+	b.add_child(col)
+	return col
+
+
+## Un meuble à poser : son dessin, son nom et son coût. On ne peut pas le payer, ou il ne va pas ici : la fenêtre
 ## reste ouverte et dit pourquoi.
 func _carte_meuble(r: Dictionary, refus: String) -> Button:
 	var carte := Button.new()
 	carte.name = str(r["id"])
 	carte.focus_mode = Control.FOCUS_NONE
-	carte.custom_minimum_size = Vector2(58, 50)
+	var mots: Dictionary = Donnees.interieurs["fenetre"]
+	carte.custom_minimum_size = Vector2(mots["case"][0], mots["case"][1])
 	carte.tooltip_text = str(r["nom"])
-	var prix: Dictionary = r.get("cout", {})
+	var prix: Dictionary = {} if Etat.creatif else r.get("cout", {})
 	carte.pressed.connect(func():
 		var raison := refus
 		if raison == "" and not Etat.possede(prix):
@@ -3728,20 +3806,11 @@ func _carte_meuble(r: Dictionary, refus: String) -> Button:
 			return
 		fermer_panneau()
 		partie.commencer_meuble(r))
-	var col := VBoxContainer.new()
-	col.alignment = BoxContainer.ALIGNMENT_CENTER
-	col.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	col.set_anchors_preset(Control.PRESET_FULL_RECT)
-	col.add_theme_constant_override("separation", 1)
-	carte.add_child(col)
-	var img := TextureRect.new()
-	img.texture = _icone_objet(str(r["place_objet"]), 26)
-	img.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
-	img.custom_minimum_size = Vector2(56, 30)
-	img.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var col := _colonne_meuble(carte)
+	var img := _image_meuble(col, str(r["place_objet"]), int(mots["image_px"]))
 	if refus != "":
 		img.modulate = Color(1, 1, 1, 0.4)
-	col.add_child(img)
+	_nom_meuble(col, str(r["place_objet"]))
 	var cout := _rangee_ressources(col, prix, "ciel_4" if Etat.possede(prix) else "sable_2")
 	cout.alignment = BoxContainer.ALIGNMENT_CENTER
 	cout.add_theme_constant_override("separation", 2)
@@ -3764,10 +3833,11 @@ func _pose_meuble(o: Node) -> Control:
 	paire.add_theme_constant_override("separation", 0)
 	var b := Button.new()
 	b.name = "Deplacer"
-	b.icon = _icone_objet(str(o.def["id"]), 20)
 	b.focus_mode = Control.FOCUS_NONE
-	b.custom_minimum_size = Vector2(30, 28)
-	b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	b.custom_minimum_size = Vector2(mots["case_la"][0], mots["case_la"][1])
+	var col := _colonne_meuble(b)
+	_image_meuble(col, str(o.def["id"]), int(mots["image_la_px"]))
+	_nom_meuble(col, str(o.def["id"]))
 	b.tooltip_text = "%s : %s" % [mots["deplacer"], o.def.get("nom", "")]
 	b.pressed.connect(func():
 		fermer_panneau()
@@ -3778,7 +3848,7 @@ func _pose_meuble(o: Node) -> Control:
 	k.name = "Reprendre"
 	k.icon = Donnees.texture(str(Donnees.camp.get("plan", {}).get("icone_demonter", "ui/plan_demonter.png")))
 	k.focus_mode = Control.FOCUS_NONE
-	k.custom_minimum_size = Vector2(24, 28)
+	k.custom_minimum_size = Vector2(30, mots["case_la"][1])
 	k.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	k.tooltip_text = "%s (rend %s)" % [mots["reprendre"], Donnees.texte_cout(partie.interieurs.recette_de(o).get("cout", {}))]
 	k.pressed.connect(func():
@@ -4510,6 +4580,11 @@ func _remplir_menu(boite: Control) -> void:
 		_tuile(grille, "ui/reglages/sauver.png", "Sauver", func(): fermer_panneau(); partie.sauvegarder(true))
 		_tuile(grille, "ui/reglages/charger.png", "Charger", func(): fermer_panneau(); partie.charger())
 		_tuile(grille, "ui/reglages/nouvelle.png", "Nouvelle", func(): _ouvrir("nouvelle"))
+		# l'autre partie, en survie ou en créatif : celle-ci attend, gardée
+		var autre: Dictionary = Donnees.creatif["modes"].filter(func(m): return (m["id"] == "creatif") != Etat.creatif)[0]
+		_tuile(grille, str(autre["icone"]), str(autre["nom"]), func(): fermer_panneau(); partie.changer_mode())
+	if Etat.creatif:
+		_tuile(grille, str(Donnees.creatif["icone_monde"]), Creatif.texte("monde"), func(): _ouvrir("monde_creatif"))
 	if _ensemble() != null and _ensemble().possible():
 		_tuile(grille, "ui/reglages/ensemble.png", "Jouer ensemble", func(): _ouvrir("ensemble"))
 	_tuile(grille, "ui/reglages/commandes.png", "Commandes", func(): _ouvrir("commandes"))
@@ -4527,13 +4602,14 @@ func _remplir_menu(boite: Control) -> void:
 		maj.add_child(point)
 	# le guide du début de partie : l'éteindre, ou le rallumer (il reprend où il en était)
 	var guide_on := Etat.option("guide")
-	var tg := _tuile(grille, "ui/guide/main.png", "Guide" if guide_on else "Sans guide", func():
+	var tg: Button = null if Etat.creatif else _tuile(grille, "ui/guide/main.png", "Guide" if guide_on else "Sans guide", func():
 		Etat.regler_option("guide", not guide_on)
 		# rallumé : il reprend là où il en était ; s'il avait tout dit, il repart du début
 		if not guide_on and guide and Etat.guide.get("fini", false):
 			guide.reprendre()
 		_remplir(null))
-	tg.modulate = Color.WHITE if guide_on else Color(1, 1, 1, 0.45)
+	if tg:
+		tg.modulate = Color.WHITE if guide_on else Color(1, 1, 1, 0.45)
 	_tuile(grille, "ui/reglages/fluidite.png", "Fluidité", func(): fermer_panneau(); _basculer_releve())
 	if not OS.has_feature("web"):
 		_tuile(grille, "ui/reglages/plein_ecran.png", "Plein écran", func(): _basculer_plein_ecran())
@@ -4733,8 +4809,22 @@ func _tuile(parent: Control, icone: String, mot: String, action: Callable) -> Bu
 ## Nouvelle partie : le guide (la Main des Anciens) reprend au premier pas, s'il n'est pas éteint
 ## dans les Réglages. Il remplace les pages du premier lancement (17/12) : il explique petit à petit,
 ## au moment où le joueur en a besoin (demande d'Axel, 20/12).
+## Mode créatif : le sac et la tente battent doucement tant que le catalogue n'a jamais été ouvert.
+var _signe := false
+func _faire_signe() -> void:
+	var oui: bool = Etat.creatif and not Etat.monde_creatif.get("vu", false) and _panneau == null
+	if not oui and not _signe:
+		return
+	_signe = oui
+	var k := 0.5 - 0.5 * cos(Time.get_ticks_msec() / 1000.0 * 4.0) if oui else 0.0
+	for b in [_bouton_sac, _bouton_camp]:
+		b.pivot_offset = b.size / 2
+		b.scale = Vector2.ONE * (1.0 + 0.2 * k)
+		b.self_modulate = Color.WHITE.lerp(Color(1.6, 1.45, 1.05), k)
+
+
 func demarrer_guide() -> void:
-	if guide:
+	if guide and not Etat.creatif:
 		guide.partie = partie
 		guide.demarrer()
 
@@ -5207,7 +5297,7 @@ func _remplir_deuil(boite: Control, d) -> void:
 ## coûter la partie en cours (critique du 23/12). Renoncer ramène aux Réglages.
 func _remplir_nouvelle(boite: Control) -> void:
 	_titre(boite, "Nouvelle partie ?")
-	_centrer(_ligne(boite, "Un autre monde t'attend, mais ta partie en cours sera perdue.", "ciel_4", 200))
+	_centrer(_ligne(boite, Creatif.texte("nouvelle" if Etat.creatif else "nouvelle_survie"), "ciel_4", 200))
 	var choix := HBoxContainer.new()
 	choix.alignment = BoxContainer.ALIGNMENT_CENTER
 	choix.add_theme_constant_override("separation", 12)

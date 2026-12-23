@@ -301,6 +301,8 @@ func aller_vers(p: Vector2, en_courant := false) -> void:
 func aller_agir(o: Node, en_courant := false) -> void:
 	if occupe():
 		return
+	if selectionne:
+		Creatif.s_outiller(o)
 	_boire_ici = false
 	_va_boire = false
 	if o != _derniere_proie:
@@ -1101,6 +1103,8 @@ func _marcher(dir: Vector2, delta: float, max_d := INF, allure := 1.0) -> void:
 	# un sac plus lourd que ce qu'on peut porter : on marche au ralenti
 	if selectionne and Etat.trop_charge():
 		f *= float(Etat.portage().get("vitesse_trop_charge", 1.0))
+	if selectionne and Etat.creatif:
+		f *= float(Etat.monde_creatif.get("allure", 1))
 	var pas := minf(vitesse * f * carte.vitesse_a(position) * delta, max_d)
 	var voulu := position + dir * pas
 	# un long pas (appareil lent) se fait par petits bouts : d'un seul coup, on enjambait une bande de mer

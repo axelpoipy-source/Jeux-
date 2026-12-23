@@ -775,6 +775,7 @@ const FORMES := {
 	"evenement": [TYPE_STRING],
 	"appeler": [TYPE_DICTIONARY], "poser_chantier": [TYPE_STRING, TYPE_VECTOR2], "demonter": [TYPE_DICTIONARY],
 	"deplacer_chantier": [TYPE_DICTIONARY, TYPE_VECTOR2], "deconstruire": [TYPE_DICTIONARY], "tache": [TYPE_INT, TYPE_STRING],
+	"mettre": [TYPE_STRING], "poser_creatif": [TYPE_STRING, TYPE_VECTOR2], "gommer": [TYPE_DICTIONARY],
 	"finir_cercle": [TYPE_VECTOR2],
 	"meubler": [TYPE_STRING, TYPE_VECTOR2], "deplacer_meuble": [TYPE_DICTIONARY, TYPE_VECTOR2], "reprendre_meuble": [TYPE_DICTIONARY],
 }
@@ -837,8 +838,15 @@ func _executer(id: int, h: Node2D, nom: String, a: Array) -> void:
 			Etat.manger(h.membre_id, a[0])
 		"evenement":
 			Etat.signaler(a[0])
-		"equiper", "desequiper", "choisir_case", "ranger_en_case", "porter", "enlever", "deposer", "reprendre", "jeter":
+		"equiper", "desequiper", "choisir_case", "ranger_en_case", "porter", "enlever", "deposer", "reprendre", "jeter", "mettre":
 			Etat.callv(nom, a)
+		"poser_creatif":
+			if Etat.creatif and Donnees.objets.has(a[0]) and a[1].is_finite():
+				Creatif.poser(partie, Creatif.a_poser([a[0]]), a[1])
+		"gommer":
+			var o: Node = partie.monde.trouver(a[0])
+			if Etat.creatif and o != null:
+				Creatif.gommer(partie, o)
 		"poser_a_terre":
 			camp.poser_a_terre(a[0], a[1])
 		"poser_chantier":

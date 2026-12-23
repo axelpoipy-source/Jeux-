@@ -174,7 +174,7 @@ func du_morceau(m: Vector2i) -> Array:
 ## repoussé, suit la nouvelle règle. Vrai si elle ne doit plus être posée.
 func reprendre_ancien(o: Dictionary) -> bool:
 	var cle: String = o["cle"]
-	if Etat.invite or not carte.etats.has(cle) or fiches.has(origine(cle)):
+	if Etat.invite or Etat.creatif or not carte.etats.has(cle) or fiches.has(origine(cle)):
 		return false
 	var e: Dictionary = carte.etats[cle]
 	var def: Dictionary = carte.def_carte(o["id"])

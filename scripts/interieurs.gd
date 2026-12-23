@@ -358,6 +358,6 @@ func vider(o: Node) -> void:
 			rendu[id] = int(rendu.get(id, 0)) + int(a[id])
 		if est_meuble(m) or not m.contenu.is_empty():
 			carte().retirer_objet(m)
-	if not rendu.is_empty():
+	if not rendu.is_empty() and not Etat.creatif:      # en créatif, rien ne coûte : rien à rendre
 		var id := str(Donnees.camp.get("reserve", {}).get("ballot", "ballot"))
 		carte().placer_objet(id, o.position + Vector2(0, 4)).contenu = rendu

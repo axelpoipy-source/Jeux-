@@ -418,6 +418,17 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 - Rien ne repousse là où l'on a dégagé. Les villageois ne dégagent pas d'eux-mêmes.
 - Dans la cité vue d'en haut, tracer un quartier écarte déjà la nature ; un bâtiment posé un à un, lui, demande d'avoir dégagé à pied.
 
+## Mode créatif (23/12)
+- Chaque chose posée est gardée une par une dans la sauvegarde (`carte.places`) et regardée souvent : plusieurs milliers d'objets posés au même endroit ralentiraient le jeu. À ranger par morceau de carte si le besoin s'en fait sentir.
+- On pose sur la carte et on efface ; on ne change ni le sol, ni l'eau, ni le relief.
+- La fin du jeu n'est pas là : trois époques au choix, celles dont l'habillage existe. Le choix d'une époque change l'interface et permet la cité, il ne cache aucun objet.
+- Figer l'heure ou la saison ne fige que le ciel : les jours continuent de se compter, les plantes de repousser.
+- Les oiseaux, bêtes et voyageurs posés vivent leur vie : ils bougent, fuient, et ne restent pas là où on les a mis.
+- À plusieurs, l'hôte choisit le mode ; un invité pose et efface chez lui par le même chemin que les autres gestes, vérifié entre deux programmes sur une même machine (`tests/test_ensemble_creatif.gd`), pas encore entre deux vrais appareils.
+- La vue de la cité d'en haut garde ses propres outils : la gomme n'y est pas proposée.
+- Cueillir ou ramasser n'épuise rien ; ce qu'on abat, casse ou chasse disparaît pour de bon et ne revient pas ailleurs.
+- Chez soi, les meubles suivent les mêmes règles de place qu'en survie (porte libre, ni foyer ni lampe dans l'abri de branches).
+
 ## Intérieur des habitations (23/12)
 - Pièces et meubles sont dessinés par code (`outils/assets_interieurs.py`), faute de crédit PixelLab ; chaque habitation a une seule disposition.
 - Un villageois autonome se repose toujours caché dans la hutte : on ne le voit pas dans la pièce.
