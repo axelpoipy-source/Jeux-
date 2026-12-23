@@ -3684,7 +3684,8 @@ func _remplir_maison(boite: Control) -> void:
 	_avis_camp.visible = false
 	var grille := GridContainer.new()
 	grille.name = "APoser"
-	grille.columns = 6
+	grille.columns = int(mots["colonnes"])
+	grille.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	grille.add_theme_constant_override("h_separation", 4)
 	grille.add_theme_constant_override("v_separation", 4)
 	boite.add_child(grille)
@@ -3696,7 +3697,7 @@ func _remplir_maison(boite: Control) -> void:
 		_centrer(_ligne(boite, str(mots["vide"]), "ciel_3", 240))
 	var poses := GridContainer.new()
 	poses.name = "DejaLa"
-	poses.columns = 6
+	poses.columns = int(mots["colonnes_la"])
 	poses.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	poses.add_theme_constant_override("h_separation", 8)
 	poses.add_theme_constant_override("v_separation", 4)
@@ -3705,13 +3706,52 @@ func _remplir_maison(boite: Control) -> void:
 		poses.add_child(_pose_meuble(o))
 
 
-## Un meuble à poser : son dessin et son coût. On ne peut pas le payer, ou il ne va pas ici : la fenêtre
+## Dessin d'un meuble agrandi d'un nombre entier de fois (pixels nets), sans dépasser cote unités.
+func _image_meuble(parent: Control, id: String, cote: int) -> TextureRect:
+	var img := TextureRect.new()
+	img.name = "Image"
+	img.texture = _icone_objet(id, cote)
+	img.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	img.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	img.stretch_mode = TextureRect.STRETCH_SCALE
+	var t := img.texture.get_size()
+	img.custom_minimum_size = t * maxf(1.0, floorf(cote / maxf(t.x, t.y) * 2.0) / 2.0)
+	img.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	img.size_flags_vertical = Control.SIZE_EXPAND | Control.SIZE_SHRINK_CENTER
+	img.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	parent.add_child(img)
+	return img
+
+
+## Son nom, en un mot ou deux (data/carte/interieurs.json « noms »).
+func _nom_meuble(parent: Control, id: String) -> void:
+	var l := Label.new()
+	l.name = "Nom"
+	l.text = str(Donnees.interieurs["fenetre"]["noms"].get(id, Donnees.objets[id].get("nom", id)))
+	l.add_theme_color_override("font_color", _encre("ciel_4"))
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	parent.add_child(l)
+
+
+func _colonne_meuble(b: Button) -> VBoxContainer:
+	var col := VBoxContainer.new()
+	col.alignment = BoxContainer.ALIGNMENT_CENTER
+	col.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	col.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 3)
+	col.add_theme_constant_override("separation", 0)
+	b.add_child(col)
+	return col
+
+
+## Un meuble à poser : son dessin, son nom et son coût. On ne peut pas le payer, ou il ne va pas ici : la fenêtre
 ## reste ouverte et dit pourquoi.
 func _carte_meuble(r: Dictionary, refus: String) -> Button:
 	var carte := Button.new()
 	carte.name = str(r["id"])
 	carte.focus_mode = Control.FOCUS_NONE
-	carte.custom_minimum_size = Vector2(58, 50)
+	var mots: Dictionary = Donnees.interieurs["fenetre"]
+	carte.custom_minimum_size = Vector2(mots["case"][0], mots["case"][1])
 	carte.tooltip_text = str(r["nom"])
 	var prix: Dictionary = r.get("cout", {})
 	carte.pressed.connect(func():
@@ -3723,20 +3763,11 @@ func _carte_meuble(r: Dictionary, refus: String) -> Button:
 			return
 		fermer_panneau()
 		partie.commencer_meuble(r))
-	var col := VBoxContainer.new()
-	col.alignment = BoxContainer.ALIGNMENT_CENTER
-	col.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	col.set_anchors_preset(Control.PRESET_FULL_RECT)
-	col.add_theme_constant_override("separation", 1)
-	carte.add_child(col)
-	var img := TextureRect.new()
-	img.texture = _icone_objet(str(r["place_objet"]), 26)
-	img.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
-	img.custom_minimum_size = Vector2(56, 30)
-	img.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var col := _colonne_meuble(carte)
+	var img := _image_meuble(col, str(r["place_objet"]), int(mots["image_px"]))
 	if refus != "":
 		img.modulate = Color(1, 1, 1, 0.4)
-	col.add_child(img)
+	_nom_meuble(col, str(r["place_objet"]))
 	var cout := _rangee_ressources(col, prix, "ciel_4" if Etat.possede(prix) else "sable_2")
 	cout.alignment = BoxContainer.ALIGNMENT_CENTER
 	cout.add_theme_constant_override("separation", 2)
@@ -3759,10 +3790,11 @@ func _pose_meuble(o: Node) -> Control:
 	paire.add_theme_constant_override("separation", 0)
 	var b := Button.new()
 	b.name = "Deplacer"
-	b.icon = _icone_objet(str(o.def["id"]), 20)
 	b.focus_mode = Control.FOCUS_NONE
-	b.custom_minimum_size = Vector2(30, 28)
-	b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	b.custom_minimum_size = Vector2(mots["case_la"][0], mots["case_la"][1])
+	var col := _colonne_meuble(b)
+	_image_meuble(col, str(o.def["id"]), int(mots["image_la_px"]))
+	_nom_meuble(col, str(o.def["id"]))
 	b.tooltip_text = "%s : %s" % [mots["deplacer"], o.def.get("nom", "")]
 	b.pressed.connect(func():
 		fermer_panneau()
@@ -3773,7 +3805,7 @@ func _pose_meuble(o: Node) -> Control:
 	k.name = "Reprendre"
 	k.icon = Donnees.texture(str(Donnees.camp.get("plan", {}).get("icone_demonter", "ui/plan_demonter.png")))
 	k.focus_mode = Control.FOCUS_NONE
-	k.custom_minimum_size = Vector2(24, 28)
+	k.custom_minimum_size = Vector2(30, mots["case_la"][1])
 	k.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	k.tooltip_text = "%s (rend %s)" % [mots["reprendre"], Donnees.texte_cout(partie.interieurs.recette_de(o).get("cout", {}))]
 	k.pressed.connect(func():

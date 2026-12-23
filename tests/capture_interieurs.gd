@@ -106,6 +106,13 @@ func _process(_delta: float) -> bool:
 				_etape = 5
 		3:
 			_capture("%d_fenetre" % (_i + 1))
+			var liste: Node = _partie.hud.find_child("APoser", true, false).get_parent().get_parent()
+			if liste is ScrollContainer:
+				liste.scroll_vertical = 9999
+			_attente = 10
+			_etape = 8
+		8:
+			_capture("%d_fenetre_bas" % (_i + 1))
 			_partie.hud.fermer_panneau()
 			_partie.commencer_meuble(_partie.interieurs.recettes()[0])
 			_attente = 25
