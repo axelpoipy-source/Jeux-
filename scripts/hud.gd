@@ -4444,7 +4444,7 @@ func _remplir_deuil(boite: Control, d) -> void:
 		boite.add_child(visage)
 	_centrer(_ligne(boite, "Tu joues maintenant %s, %s." % [m.get("nom", ""), Etat.age_en_clair(m)], "ciel_4", 240))
 	var n := Etat.membres.size()
-	_centrer(_ligne(boite, "C'est le dernier des tiens." if n == 1 else "Il reste %d des tiens." % n, "ciel_3", 240))
+	_centrer(_ligne(boite, ("C'est la dernière des tiens." if Apparence.est_femme(m) else "C'est le dernier des tiens.") if n == 1 else "Il reste %d des tiens." % n, "ciel_3", 240))
 	_bouton(boite, "Continuer avec %s" % m.get("nom", ""), fermer_panneau)
 
 
