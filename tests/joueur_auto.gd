@@ -854,10 +854,14 @@ func _gouverner() -> void:
 	for d in regne.conf()["decrets"]:
 		if (d["id"] in regne.etat()["decrets"]) != (d["id"] == veut):
 			regne.decreter(d["id"])
-	for e in regne.expeditions_connues():
+	# chacune à son tour, comme un joueur curieux de ce qu'elles rapportent
+	var parties: Dictionary = M["cite"]["expeditions"]
+	var choix: Array = regne.expeditions_connues().duplicate()
+	choix.sort_custom(func(a, b): return int(parties.get(a["id"], 0)) < int(parties.get(b["id"], 0)))
+	for e in choix:
 		if regne.refus(e) == "":
 			regne.envoyer(e["id"])
-			M["cite"]["expeditions"][e["id"]] = int(M["cite"]["expeditions"].get(e["id"], 0)) + 1
+			parties[e["id"]] = int(parties.get(e["id"], 0)) + 1
 
 
 ## Le moment de chaque taille, ce qui a freiné, et le règne.

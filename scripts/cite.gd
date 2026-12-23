@@ -251,6 +251,8 @@ func parole() -> String:
 			if not _maitrisee(e["technologie"]) and int(e["habitants"]) > plafond():
 				return str(b[f]) % str(Donnees.technologies_par_id[e["technologie"]]["nom"])
 		return str(b["plafond_atteint"])
+	if f == "" and regne.savoir_acquis() and not regne.en_place():
+		return str(regne.conf()["textes"]["presque"]) % int(regne.conf()["habitants_min"])
 	return str(b[f if f != "" else "bien"])
 
 

@@ -71,6 +71,7 @@ func _jouer() -> void:
 	if is_instance_valid(hud._bandeau_age):
 		hud._bandeau_age.free()
 	tech.etats[root.get_node("Donnees").regne["savoir"]]["etat"] = "maitrisee"
+	etat.cite["population"] = maxf(etat.cite["population"], cite.regne.conf()["habitants_min"])
 	cite._attente = 1.0
 	await images(60)
 	await prendre("1_debut")
@@ -83,7 +84,7 @@ func _jouer() -> void:
 	etat.cite["vivres"] = 900.0
 	cite.regne.envoyer("mines")
 	await fenetre("expeditions", "4_expeditions")
-	etat.cite["population"] = 420.0
+	etat.cite["population"] = 1050.0
 	for i in 100:
 		etat.cite["vivres"] = 900.0
 		cite.compter(1.0 / 60.0)
