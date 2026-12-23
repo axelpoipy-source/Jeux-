@@ -34,7 +34,7 @@ func _process(_delta: float) -> bool:
 			hud._taille_barre(true)
 			hud._taille_bouton_agir(true)
 		e.ajouter({"silex": 2, "feuilles": 2, "mure": 1, "bois": 3, "pierre": 1, "pomme": 1, "champignons": 1, "noisette": 1,
-			"orge_sauvage": 1, "os": 1, "fibres": 1, "herbes": 1, "argile": 1, "ortie": 1})
+			"orge_sauvage": 1, "os": 1, "fibres": 1, "herbes": 1, "argile": 1, "ortie": 1, "ecorce_bouleau": 1, "resine": 1, "malachite": 1, "gravats_ocre": 1, "ocre": 1, "lentille_sauvage": 1, "cassiterite": 1, "coquillages": 1, "sable": 1, "amadou": 1, "andouiller": 1, "pepite_or": 1, "hematite": 1, "galene": 1})
 		_p.monde.placer_objet("silex_sol" if root.get_node("Donnees").objets.has("silex_sol") else "argile_sol", _p.humain.position + Vector2(12, 0))
 		hud._butin.vider()
 	if _n == 40:

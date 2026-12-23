@@ -900,6 +900,9 @@ func _naissances(delta: float) -> void:
 			_attente_naissance += delta * float(parents) / float(n["adultes_min"])
 		if _attente_naissance >= float(n["duree_s"]):
 			_attente_naissance = 0.0
+			if cite.has("population") and membres.size() >= int(Donnees.cite["tribu"]["membres_max"]):
+				cite["population"] = float(cite["population"]) + 1.0      # l'enfant grandit parmi les habitants
+				return
 			var id := ajouter_membre(0.0)
 			dire("Une naissance ! %s agrandit la tribu." % membre(id)["nom"])
 			signaler("naissance")

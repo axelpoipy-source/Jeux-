@@ -93,6 +93,47 @@
       "fondu": 0.5,
       "sol": "reste"
     },
+    "touche": {
+      "couleurs": ["ocre_rouge_1", "ocre_rouge_2"],
+      "nombre": [2, 4],
+      "taille_px": [1, 1],
+      "hauteur": 8,
+      "dispersion": 2,
+      "vitesse_sol": [8, 18],
+      "angle": 100,
+      "elan": [8, 18],
+      "gravite": 130,
+      "frein": 1.5,
+      "duree_s": [2.5, 4.0],
+      "fondu": 0.5,
+      "sol": "reste"
+    },
+    "gouttes": {
+      "couleurs": ["ocre_rouge_1"],
+      "nombre": [1, 2],
+      "taille_px": [1, 2],
+      "hauteur": 0,
+      "dispersion": 2,
+      "duree_s": [14, 18],
+      "fondu": 0.4,
+      "sol": "reste"
+    },
+    "poussiere_chute": {
+      "couleurs": ["sable_2", "sable_3", "terre_4"],
+      "nombre": [8, 12],
+      "taille_px": [1, 2],
+      "hauteur": 0.5,
+      "dispersion": 8,
+      "vitesse_sol": [8, 20],
+      "angle": 360,
+      "elan": [3, 9],
+      "gravite": 0,
+      "frein": 3.5,
+      "duree_s": [0.5, 0.9],
+      "fondu": 0.7,
+      "opacite": 0.55,
+      "sol": "reste"
+    },
     "poussiere_pas": {
       "couleurs": ["sable_2", "sable_3", "terre_4"],
       "nombre": [1, 2],

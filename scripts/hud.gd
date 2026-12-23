@@ -1340,6 +1340,9 @@ func _agir() -> void:
 	rebondir(_bouton_agir)
 	if _retenir_entree():
 		return
+	if v.get("manque_chasseurs", false) and partie.has_method("agir_sur"):
+		partie.agir_sur(_selection)      # il appelle les siens avant d'approcher
+		return
 	partie.humain.aller_agir(_selection)
 
 
@@ -2025,6 +2028,10 @@ func basculer(nom: String) -> void:
 		if nom == "livre":
 			_livre_retour = []
 			# ouvert sur ce qui est nouveau : une recette trouvée, sinon une ressource débloquée
+			# sinon au sommaire de la partie lue la dernière
+			_page_livre = {"ressources": "", "batiments": ""}
+			if _recettes_neuves.is_empty():
+				_chapitre_recettes = ""
 			if not _recettes_neuves.is_empty():
 				_partie_livre = "recettes"
 			elif not Repertoire.neuves().is_empty():
@@ -2684,6 +2691,7 @@ const ScLivreRessources := preload("res://scripts/livre_ressources.gd")
 var pieces_atelier: Array = []   # pièces posées sur la peau de l'atelier (réservées, pas retirées)
 var _a_preparer: Dictionary = {}  # recette du livre dont il faut poser les ingrédients
 var _double_livre := 0
+var _chapitre_recettes := ""       # chapitre où le livre de recettes a été laissé ("" : son sommaire)
 
 
 func _remplir_fabriquer(boite: Control) -> void:
@@ -2708,7 +2716,7 @@ func _remplir_livre(boite: Control) -> void:
 	if _partie_livre == "recettes":
 		l = ScLivre.new()
 		boite.add_child(l)
-		l.construire(self, partie.recettes_visibles(), _double_livre)
+		l.ouvrir_recettes(self, partie.recettes_visibles(), _chapitre_recettes, _double_livre)
 		_recettes_neuves.clear()
 	else:
 		l = ScLivreRessources.new()
@@ -2732,6 +2740,7 @@ func _remplir_livre(boite: Control) -> void:
 	bas.name = "Signets"
 	bas.alignment = BoxContainer.ALIGNMENT_CENTER
 	boite.add_child(bas)
+	_signet(bas, "ui/livre_sommaire.png", "Sommaire", func(): l.aller_au_chapitre("")).name = "Sommaire"
 	for s in [["recettes", "ui/icone_livre.png", "Recettes"], ["ressources", "ui/icone_sac.png", "Ressources : comment les obtenir"],
 			["batiments", "ui/icone_camp.png", "Bâtiments : à quoi ils servent"]]:
 		var b := _signet(bas, s[1], s[2], func(): _tourner_vers(l, s[0]))
@@ -2762,6 +2771,7 @@ func _signet(parent: Control, icone: String, infobulle: String, action: Callable
 func _garder_page(l: Control) -> void:
 	if _partie_livre == "recettes":
 		_double_livre = l.double
+		_chapitre_recettes = l.chapitre
 	else:
 		_page_livre[_partie_livre] = l.choix
 
@@ -2810,8 +2820,7 @@ func ouvrir_ressource(id: String) -> void:
 func ouvrir_batiment(id := "") -> void:
 	_noter_retour()
 	_partie_livre = "batiments"
-	if id != "":
-		_page_livre["batiments"] = id
+	_page_livre["batiments"] = id        # sans bâtiment précis : le sommaire
 	_ouvrir("livre")
 
 
@@ -2903,7 +2912,7 @@ func _remplir_points(boite: Control) -> void:
 func preparer_recette(r: Dictionary) -> void:
 	var l := _panneau.find_child("Livre", true, false) if _panneau else null
 	if l and _partie_livre == "recettes":
-		_double_livre = l.double
+		_garder_page(l)
 	_a_preparer = r
 	_ouvrir("fabriquer")
 
@@ -3031,24 +3040,38 @@ func _remplir_tri(boite: Control) -> void:
 	grille.name = "Tri"
 	grille.columns = clampi(connus.size() + 1, 4, 8)
 	grille.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	grille.add_theme_constant_override("h_separation", 3)
-	grille.add_theme_constant_override("v_separation", 3)
+	grille.add_theme_constant_override("h_separation", 2)
+	grille.add_theme_constant_override("v_separation", 2)
 	boite.add_child(grille)
 	for id in [""] + connus:
 		var pris: bool = id in Etat.tri_ramassage or (id == "" and not TriRamassage.actif())
-		var c := _case_sac(Donnees.texture("ui/icone_agir.png") if id == "" else Donnees.dessin_ressource(id), 0, pris, 32, func():
+		var c := _case_sac(Donnees.texture("ui/icone_agir.png") if id == "" else Donnees.dessin_ressource(id), 0, pris, 44, func():
 			Etat.choisir_ramassage(id)
 			_maj_tri()
 			_remplir(null))
+		c.custom_minimum_size = Vector2(51, 41)
 		c.set_meta("ressource", id)
 		var nom := Donnees.nom_ressource(id) if id != "" else "tout"
-		c.tooltip_text = nom.left(1).to_upper() + nom.substr(1)
+		# le nom sous l'image, sans avoir à toucher : au doigt, des icônes voisines se confondaient
+		c.get_child(0).offset_bottom = -14
+		var mot := Label.new()
+		mot.text = nom.left(1).to_upper() + nom.substr(1)
+		mot.add_theme_font_size_override("font_size", 7)
+		mot.add_theme_color_override("font_color", Donnees.couleur("sable_3" if pris else "ciel_4"))
+		mot.add_theme_constant_override("line_spacing", -3)
+		mot.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		mot.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		mot.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		mot.position = Vector2(1, 23)
+		mot.size = Vector2(49, 15)
+		mot.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		c.add_child(mot)
 		if pris:
 			var coche := TextureRect.new()
 			coche.texture = Donnees.texture("ui/icone_confirmer.png")
 			coche.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 			coche.size = coche.texture.get_size()
-			coche.position = Vector2(33, -1) - Vector2(coche.size.x, 0)
+			coche.position = Vector2(52, -1) - Vector2(coche.size.x, 0)
 			coche.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			c.add_child(coche)
 		elif TriRamassage.actif():
@@ -3383,8 +3406,9 @@ func _sur_recette(id: String) -> void:
 	if Etat.acteur != 0:
 		return
 	_recettes_neuves[id] = true
-	# la dernière recette trouvée est en tête du livre (partie.recettes_visibles) : il s'ouvrira
-	# sur la première double page
+	# la dernière recette trouvée est en tête de son chapitre (partie.recettes_visibles) : le livre
+	# s'y ouvrira, sur la première double page
+	_chapitre_recettes = Repertoire.chapitre_de("recettes", id)
 	_double_livre = 0
 
 

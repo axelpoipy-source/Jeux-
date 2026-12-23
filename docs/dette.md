@@ -285,9 +285,11 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 
 ## Chasse selon la taille (21/12)
 
-- Les blessures d'une bête sont oubliées si l'on s'en éloigne assez pour que son morceau de carte se décharge, ou à la sauvegarde.
-- Le butin d'un mammouth (30 viandes) reste loin de sa vraie proportion avec un lapin : à l'échelle, ce serait des milliers. Tout arrive d'un coup dans le sac (le surplus trop lourd dans un ballot à côté), sans carcasse à dépecer.
-- La charge d'une grosse bête n'a pas d'animation : le chasseur est blessé, la bête s'enfuit.
+- Les blessures d'une bête encore debout sont oubliées si l'on s'en éloigne assez pour que son morceau de carte se décharge, ou à la sauvegarde. Sa dépouille, elle, est gardée (une journée de jeu).
+- Le butin d'un mammouth (30 viandes) reste loin de sa vraie proportion avec un lapin : à l'échelle, ce serait des milliers. Il arrive d'un coup à la fin du dépeçage.
+- Chasse et combat naturels (23/12) : la bête qui tombe est son dessin de profil basculé sur le flanc et aplati ; pas de vraies images de chute, de coup de tête, de morsure ni de bond (PixelLab épuisé). La charge et le bond reprennent la course. Aucun son nouveau (Axel valide chaque son).
+- Les flèches et sagaies plantées ne restent pas dans la bête et ne se ramassent pas. Le vent ne porte pas l'odeur du chasseur.
+- Les bêtes ne se méfient que des joueurs, pas des villageois qui chassent seuls. Les villageois mordus ne fuient pas et ne se défendent pas d'eux-mêmes contre un prédateur.
 - La vue de côté (plus jouée) garde l'ancienne règle : une arme quelconque suffit.
 
 ## Création du personnage (21/12)
@@ -368,5 +370,6 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 
 ## Choisir ce que l'on ramasse (23/12)
 - Les aliments se choisissent par famille (baies, fruits, céréales…), pas plante par plante ; une plante qui donne deux choses (orties : légume et fibres) est prise en entier dès qu'une des deux est voulue.
-- Le choix ne règle que la main (ramasser, cueillir, fouiller) du joueur : abattre, miner et chasser dépendent toujours de l'outil en main, et les villageois suivent leur tâche. Toucher un objet précis le prend toujours.
+- Le choix règle la main du joueur (cueillir, abattre, miner) ; chasser et pêcher dépendent toujours de l'outil en main, et les villageois suivent leur tâche. Un arbre qui donne bois et feuilles est abattu dès que l'un des deux est coché, hache en main. Toucher un objet précis le prend toujours.
 - L'icône du bouton est dessinée par code (`outils/assets_hud_discret.py`).
+- Arbre abattu (critique du 23/12) : il disparaît d'un coup en laissant sa souche, sans basculer.

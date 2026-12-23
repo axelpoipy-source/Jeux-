@@ -22,6 +22,7 @@ var _cas := []
 var _i := 0
 var _t := 0.0
 var _image := 0
+var _cible: Node = null              # l'arbre ou le rocher frappé
 
 
 func _initialize() -> void:
@@ -80,6 +81,13 @@ func _process(delta: float) -> bool:
 func _lancer() -> void:
 	var h = _partie.humain
 	var c: Array = _cas[_i]
+	if is_instance_valid(_cible):
+		h.carte.places.erase(_cible)
+		_cible.queue_free()
+	var but: Vector2 = h.position + c[3] * (34.0 if c[2] in ["lancer", "pecher"] else 16.0)
+	if c[2] in ["abattre", "miner_pic_pierre"]:
+		but += Vector2(0 if c[3].x != 0.0 else -5, 0)      # rarement droit devant
+		_cible = h.carte.placer_objet("bouleau_1" if c[2] == "abattre" else "bloc_granite", but)
 	var e = root.get_node("Etat")
 	for k in e.equipement.keys():
 		e.desequiper(k)
@@ -87,6 +95,6 @@ func _lancer() -> void:
 	e.equiper(c[1])
 	var ou = load("res://scripts/outillage.gd")          # à l'exécution : les singletons existent
 	var m: Dictionary = ou.reglages(ou.mouvement(c[2], c[1]))
-	h.geste(float(m["duree"]), func(): pass, h.position + c[3] * (34.0 if c[2] in ["lancer", "pecher"] else 16.0), c[2])
+	h.geste(float(m["duree"]), func(): pass, but, c[2])
 	_t = 0.0
 	_image = 0
