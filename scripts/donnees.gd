@@ -56,6 +56,7 @@ var astuces: Dictionary = {}        # data/astuces.json : rubriques et astuces �
 var mises_a_jour: Array = []        # data/mises_a_jour.json : notes de l'onglet « Mises à jour », la plus récente d'abord
 var meteo: Dictionary = {}          # data/meteo.json
 var saisons: Dictionary = {}        # data/saisons.json       # cycle du jour, lucioles (data/ambiance/)         # effets de la chaleur et du froid sur les besoins
+var repousse: Dictionary = {}       # data/repousse.json : ce qui disparaît une fois ramassé et revient ailleurs
 var chasse: Dictionary = {}         # data/chasse.json : tailles de gibier, armes et chasseurs qu'il faut
 var minage: Dictionary = {}         # data/minage.json : outils, minerais, procédés du minage
 var inventaire: Dictionary = {}     # data/inventaire.json : sac à dos, emplacements d'outils, ouverture
@@ -179,6 +180,7 @@ func charger() -> void:
 	mises_a_jour = _lire(RACINE + "mises_a_jour.json").get("mises_a_jour", [])
 	minage = _lire(RACINE + "minage.json")
 	chasse = _lire(RACINE + "chasse.json")
+	repousse = _lire(RACINE + "repousse.json")
 	inventaire = _lire(RACINE + "inventaire.json")
 	outils_en_main = _lire(RACINE + "outils_en_main.json")
 	carte = _lire(RACINE + "carte/generation.json")

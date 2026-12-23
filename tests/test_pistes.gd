@@ -5,7 +5,7 @@ extends SceneTree
 ##    recette), chaque objectif d'apprentissage un objet ou une recette qui l'émet ;
 ##  - un savoir entrevu montre ses ressources, en apprentissage ses objectifs, maîtrisé ses recettes ;
 ##  - les feuilles se ramassent à la main (tas de feuilles, buissons feuillus) ; sur la carte, un
-##    buisson donne une brassée de feuilles et reste en place, dégarni, le temps de repousser.
+##    buisson donne une brassée de feuilles et disparaît, pour revenir ailleurs (Axel, 23/12).
 ## Usage : godot --headless --path . -s tests/test_pistes.gd
 
 var echecs := 0
@@ -116,7 +116,7 @@ func _process(_d: float) -> bool:
 		for i in coups:
 			b.agir(p.humain.membre_id)
 		verifier(E.quantite("feuilles") - avant == 2 * coups, "le buisson donne des feuilles à la main (+%d)" % (E.quantite("feuilles") - avant))
-		verifier(b.epuise and b.visible, "dégarni, le buisson reste en place le temps de repousser")
+		verifier(b.is_queued_for_deletion() and p.monde.repousse.fiches.has(b.cle), "cueilli, le buisson disparaît et reviendra ailleurs (Axel, 23/12)")
 	print("RÉUSSI" if echecs == 0 else "ÉCHOUÉ (%d)" % echecs)
 	quit(echecs)
 	return true

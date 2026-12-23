@@ -27,7 +27,7 @@ Au chargement, la catégorie est remplacée par toutes ses variantes compatibles
 ## Règles de dessin
 
 - Arbres : on trace d'abord le tronc et les branches, puis chaque masse de feuilles est centrée sur un bout de branche. Jamais de feuillage qui flotte.
-- Fruitiers et buissons à baies : deux lignes d'images, avec fruits puis cueillis. Une fois récoltés, ils restent en place sans leurs fruits jusqu'à la repousse (`animation_epuise` dans l'épuisement).
+- Fruitiers et buissons à baies : deux lignes d'images, avec fruits puis cueillis. Une fois récolté, l'arbre fruitier reste en place sans ses fruits (`animation_epuise`) ; le buisson disparaît et repousse ailleurs (`data/repousse.json`, Axel, 23/12). Hors saison, les deux se montrent sans fruits ; le buisson se prend quand même, pour ses branches.
 - Fruits sur le feuillage uniquement, aux couleurs `fruit_1` et `fruit_2` de la palette (rouges froids, distincts du feu).
 
 ## Pas de doublons

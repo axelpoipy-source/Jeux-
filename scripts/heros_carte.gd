@@ -876,9 +876,11 @@ func _agir(o: Node) -> void:
 		Chasse.attaquer(o, self, false)
 		return
 	geste(o.duree_usage(false), func():
+		var avant: int = o.usages if is_instance_valid(o) else 0
 		if is_instance_valid(o):
 			o.agir(id)
-		_charge += 1
+		# une plante vidée d'un coup compte pour autant de cueillettes
+		_charge += maxi(1, o.usages - avant) if is_instance_valid(o) else 1
 		_liberer(), o.position, anim_geste(o.def))
 
 
