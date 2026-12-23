@@ -97,6 +97,10 @@ func construire(h: Node, p: Node) -> void:
 	add_child(bas)
 	_b_un = _bouton_icone(bas, "ui/icone_agir.png", "×1", func(): lancer(1))
 	_b_tout = _bouton_icone(bas, "ui/icone_agir.png", "Tout", func(): lancer(_possibles()))
+	# sa page du livre : à quoi il sert, avec quoi il fait quoi
+	var bat := Repertoire.recette_de(str(p.def.get("id", "")))
+	if not bat.is_empty():
+		_bouton_icone(bas, "ui/icone_livre.png", "?", func(): hud.ouvrir_batiment(str(bat["id"]))).name = "Livre"
 	hud.expliquer(_b_un, _pourquoi)
 	hud.expliquer(_b_tout, _pourquoi)
 	_maj()
@@ -112,17 +116,16 @@ func _transformation() -> Dictionary:
 
 
 ## Les savoir-faire du poste, sans ceux qu'un meilleur remplace : de deux transformations aux
-## mêmes ressources brutes (le champ irrigué, puis labouré à la charrue), seule la première,
-## la plus avancée, est proposée.
+## mêmes ressources brutes qui donnent la même chose (le champ irrigué, puis labouré à la charrue),
+## seule la première, la plus avancée, est proposée. Deux pots et six briques prennent la même
+## argile : les deux restent au choix.
 func _options() -> Array:
 	var res := []
-	var vues := []
 	for t in poste.offres():
-		var e: Dictionary = t.get("entree", {})
-		if e in vues:
-			continue
-		vues.append(e)
-		res.append(t)
+		var remplacee := res.any(func(m): return m.get("entree", {}) == t.get("entree", {}) \
+			and t.get("sortie", {}).keys().any(func(id): return m.get("sortie", {}).has(id)))
+		if not remplacee:
+			res.append(t)
 	return res
 
 
