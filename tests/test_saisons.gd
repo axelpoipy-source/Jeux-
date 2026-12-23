@@ -47,6 +47,8 @@ func _initialize() -> void:
 	verifier(E.saison_suivante()["id"] == "automne" and E.saison_suivante()["dans_jours"] == 12, "au premier jour d'été, l'automne vient dans 12 jours")
 	E.temps_jeu = jour * 11.5
 	verifier(E.saison_suivante()["dans_jours"] == 1, "au dernier jour d'été, l'automne est pour demain")
+	_calendrier(D, jour)
+	_cercle(D, jour)
 	E.temps_jeu = duree * 2 + 1.0
 	var pommier: Dictionary = {}
 	for id in D.objets:
@@ -55,3 +57,58 @@ func _initialize() -> void:
 	verifier(not pommier.is_empty() and not ("hiver" in pommier["saisons_recolte"]), "pas de pommes en hiver")
 	print("%s : %d échec(s)" % ["RÉUSSI" if echecs == 0 else "ÉCHOUÉ", echecs])
 	quit(1 if echecs else 0)
+
+
+## Le calendrier : la date suit les saisons, sans trou ni jour en double, et tient dans ses fenêtres.
+func _calendrier(D: Node, jour: float) -> void:
+	var conf: Dictionary = D.saisons["calendrier"]
+	E.temps_jeu = 1.0
+	verifier(E.date() == {"jour": 1, "mois": 5, "annee": 1}, "la partie commence le 1er juin de l'an 1 : %s" % [E.date()])
+	var suite := true
+	var saisons := {}
+	var avant: Dictionary = E.date()
+	for k in range(1, 200):
+		E.temps_jeu = jour * (float(k) + 0.5)
+		var d: Dictionary = E.date()
+		if d["jour"] == avant["jour"] + 1:
+			suite = suite and d["mois"] == avant["mois"] and d["annee"] == avant["annee"]
+		else:
+			suite = suite and d["jour"] == 1 and avant["jour"] == 4 and d["mois"] == (avant["mois"] + 1) % 12 \
+				and d["annee"] == avant["annee"] + int(d["mois"] == 0)
+		if not saisons.has(d["mois"]):
+			saisons[d["mois"]] = {}
+		saisons[d["mois"]][E.saison()["id"]] = true
+		avant = d
+	verifier(suite, "200 journées : mois de 4 jours, l'année change en janvier")
+	verifier(saisons.size() == 12 and saisons.values().all(func(s): return s.size() == 1)
+		and saisons[0].has("hiver") and saisons[2].has("printemps") and saisons[8].has("automne"),
+		"chaque mois tient dans une seule saison, à sa vraie place")
+	var police: Font = ThemeDB.fallback_font
+	var projet := str(ProjectSettings.get_setting("gui/theme/custom_font", ""))
+	if projet != "":
+		police = load(projet)
+	var tient := true
+	for forme in conf["formes"].values():
+		for m in conf["mois"]:
+			tient = tient and police.get_string_size(m["court"], HORIZONTAL_ALIGNMENT_LEFT, -1, int(forme["police"])).x <= float(forme["mois"][2]) * 2.0
+		tient = tient and police.get_string_size("An 888", HORIZONTAL_ALIGNMENT_LEFT, -1, int(forme["police"])).x <= float(forme["annee"][2]) * 2.0
+	verifier(tient, "chaque mois et l'an 888 tiennent dans leur fenêtre")
+
+
+## Le cercle du cadran, à tous les âges : bleu profond exactement quand il fait nuit.
+func _cercle(D: Node, jour: float) -> void:
+	var bleus := []
+	for n in ["nuit_bleue_1", "nuit_bleue_2", "nuit_bleue_3"]:
+		bleus.append(D.couleur(n).to_html(false))
+	for age in ["", "antiquite/", "fer/", "classique/", "medieval/"]:
+		var img: Image = Image.load_from_file(ProjectSettings.globalize_path("res://assets/ui/%scadran_saisons.png" % age))
+		var juste := true
+		for k in 100:
+			var h := (k + 0.5) / 100.0
+			if absf(h - 0.72) < 0.012 or absf(h - 0.97) < 0.012:
+				continue                       # au bord, un pixel est à cheval
+			E.temps_jeu = jour * h
+			var a := h * TAU - PI / 2.0
+			var p := Vector2(23.5, 23.5) + Vector2(sin(a), -cos(a)) * 18.4
+			juste = juste and (img.get_pixelv(Vector2i(p.round())).to_html(false) in bleus) == E.est_nuit()
+		verifier(juste, "cercle du cadran (%s) : bleu la nuit, matière de l'âge le jour" % (age if age else "préhistoire"))

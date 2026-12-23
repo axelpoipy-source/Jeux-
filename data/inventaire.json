@@ -10,8 +10,22 @@
     "message_pas_faim": "Je n'ai pas faim",
     "message_rien_a_faire": "Rien à travailler ici"
   },
-  "colonnes": 6,
-  "cases_min": 18,
+  "tenue": {
+    "note": "Ce que le personnage porte sur lui (demande d'Axel, 23/12) : un emplacement par partie du corps, dans la fenêtre du sac, de chaque côté du personnage. Une ressource s'y met si elle déclare « se_porte » avec l'id de l'emplacement. Elle reste comptée dans le sac (poids compris), mais n'y prend plus de case. cote : gauche ou droite du personnage ; vide : silhouette montrée quand il n'y a rien ; rien : phrase quand on touche l'emplacement sans rien avoir à y mettre ; des_connu : n'apparaît qu'une fois connue une chose qui s'y porte. Les protections s'additionnent (la cape sur la fourrure). niveaux : pastilles de froid et de chaleur montrées sous le personnage.",
+    "emplacements": [
+      {"id": "tete", "nom": "Tête", "cote": "gauche", "vide": "ui/tenue/tete.png", "rien": "Rien à mettre sur la tête", "des_connu": true},
+      {"id": "epaules", "nom": "Épaules", "cote": "gauche", "vide": "ui/tenue/epaules.png", "rien": "Rien à jeter sur tes épaules"},
+      {"id": "corps", "nom": "Corps", "cote": "gauche", "vide": "ui/tenue/corps.png", "rien": "Pas de vêtement dans ton sac"},
+      {"id": "cou", "nom": "Cou", "cote": "droite", "vide": "ui/tenue/cou.png", "rien": "Rien à mettre autour du cou"},
+      {"id": "dos", "nom": "Dos", "cote": "droite", "vide": "ui/tenue/dos.png", "rien": "Rien à porter sur le dos"}
+    ],
+    "case": 26,
+    "niveaux": 3
+  },
+  "colonnes": 8,
+  "case": 23,
+  "rangs_visibles": 5,
+  "cases_min": 40,
   "portage": {
     "note": "Limite de poids du sac (demande d'Axel, 21/12). base : ce que porte le meneur ; contenants : ce qu'ajoute le meilleur contenant du sac ; par_adulte_nomade : ce qu'ajoute chaque autre adulte tant que la tribu n'a pas de camp ; un savoir peut multiplier le tout (effets.modificateurs.capacite_sac). Au-delà (fabrication loin du camp), on marche à vitesse_trop_charge. garde_au_sac : ce qu'on garde sur soi en vidant son sac, en plus des outils et des vêtements. poids : en kg, le poids réel d'une unité, chaque ressource le sien (demande d'Axel) ; baies, grains et noix se comptent par poignée, la viande par morceau. Seule entorse : radeau et pirogue, allégés pour pouvoir se porter. Une ressource sans poids prend celui de sa famille, sinon poids_defaut ; tests/test_reserve.gd exige un poids pour chacune.",
     "base": 40,
@@ -24,7 +38,7 @@
     "phrase_plein_camp": "Ton sac est plein : vide-le au camp, ou pose une chose à terre",
     "phrase_tout_plein": "Ton sac et la réserve sont pleins",
     "message_reserve_pleine": "Les réserves du camp sont pleines.",
-    "garde_au_sac": ["kit_allumage", "allume_feu", "radeau", "pirogue", "voile", "aiguille_aimantee"],
+    "garde_au_sac": ["fleche", "kit_allumage", "allume_feu", "radeau", "pirogue", "voile", "aiguille_aimantee"],
     "poids_defaut": 0.5,
     "poids": {
       "feuilles": 0.01, "herbes": 0.03, "fibres": 0.05, "ecorce_bouleau": 0.05, "resine": 0.05, "bois": 1, "silex": 0.3, "eclat": 0.03,
@@ -42,8 +56,8 @@
       "macre": 0.1, "igname_sauvage": 1.5, "melon_tsamma": 1.2, "oxyrie": 0.03, "legumes": 0.15, "champignons": 0.05, "farine": 0.2,
       "galette": 0.15, "bouillie": 0.4, "soupe": 0.5, "tisane": 0.25, "viande_crue": 0.5, "viande_cuite": 0.35, "viande_sechee": 0.15,
       "poisson_cru": 0.4, "poisson_grille": 0.3, "poisson_fume": 0.25, "cape_fourrure": 3, "vetement_chaud": 3, "vetement_leger": 0.8, "collier": 0.05,
-      "biface": 0.5, "racloir": 0.08, "epieu": 1.5, "lance": 1.2, "torche": 0.6, "lampe_graisse": 0.6, "panier": 0.7,
-      "arc": 0.7, "propulseur": 0.2, "filet": 1.5, "hamecon": 0.01, "faucille": 0.3, "hache_polie": 1, "harpon": 0.7,
+      "biface": 0.5, "racloir": 0.08, "epieu": 1.5, "baton_fouir": 1.8, "lance": 1.2, "torche": 0.6, "lampe_graisse": 0.6, "panier": 0.7,
+      "arc": 0.7, "fleche": 0.03, "propulseur": 0.2, "filet": 1.5, "hamecon": 0.01, "faucille": 0.3, "hache_polie": 1, "harpon": 0.7,
       "percuteur": 0.6, "andouiller": 0.7, "pic_pierre": 1.5, "pic_andouiller": 1, "batee": 0.8, "pagaie": 1.2, "radeau": 12,
       "pirogue": 15, "voile": 4, "pot": 1.5, "meule": 12, "malachite": 0.5, "cassiterite": 0.3, "cuivre": 0.5,
       "bronze": 0.5, "hache_bronze": 0.8, "pic_bronze": 1.5, "lance_bronze": 1.4, "brique": 0.8, "balance": 0.9, "araire": 8, "pain": 0.5, "disque_ciel": 2, "soufflet": 1.5, "faucille_bronze": 0.25, "roue": 20, "tablette_argile": 0.3, "hematite": 1,
@@ -78,6 +92,11 @@
     "chasser": {
       "message": "Il te faut une arme en main : biface, épieu, lance",
       "outil_montre": "biface"
+    },
+    "degager": {
+      "message": "Il te faut un bâton à fouir en main",
+      "outil_montre": "baton_fouir",
+      "vise_px": 40
     },
     "pecher": {
       "message": "Il te faut un harpon en main",

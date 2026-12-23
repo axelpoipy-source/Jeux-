@@ -211,6 +211,23 @@
       "dessin": "ui/objets/epieu.png",
       "dessin_sac": "ui/objets/sac/epieu.png"
     },
+    "baton_fouir": {
+      "nom": "bâton à fouir",
+      "icone": "ui/ressources/baton_fouir.png",
+      "description": "Gros bâton au bout taillé en biseau : on le plante, on fait levier, et la touffe, la souche ou la pierre sort de terre.",
+      "outil": {
+        "gestes": [
+          "degager"
+        ],
+        "rang": 1
+      },
+      "au_sol": [
+        "props/atelier/baton_fouir_0.png",
+        "props/atelier/baton_fouir_1.png"
+      ],
+      "dessin": "ui/objets/baton_fouir.png",
+      "dessin_sac": "ui/objets/sac/baton_fouir.png"
+    },
     "lance": {
       "nom": "lance à pointe de silex",
       "icone": "ui/ressources/lance.png",
@@ -287,6 +304,7 @@
     },
     "panier": {
       "nom": "panier tressé",
+      "se_porte": "dos",
       "icone": "ui/ressources/panier.png",
       "description": "Panier de fibres tressées : la cueillette rapporte deux fois plus.",
       "outil": {
@@ -309,9 +327,9 @@
       "dessin_sac": "ui/objets/sac/panier.png"
     },
     "arc": {
-      "nom": "arc et flèches",
+      "nom": "arc",
       "icone": "ui/ressources/arc.png",
-      "description": "Bois souple tendu par une corde : la flèche part vite et loin.",
+      "description": "Bois souple tendu par une corde : la flèche part vite et loin. Chaque tir en demande une.",
       "outil": {
         "gestes": [
           "chasser"
@@ -326,7 +344,16 @@
         "chasse": {
           "portee_px": 45,
           "puissance": 3,
-          "degats": 3
+          "degats": 3,
+          "munition": {
+            "ressource": "fleche",
+            "sur_la_bete": 0.7,
+            "au_sol": 0.75,
+            "trace": "fleche_sol",
+            "offertes": 10,
+            "message": "Plus de flèches : taille-en à l'atelier",
+            "message_reserve": "Tes flèches sont dans la réserve du camp"
+          }
         }
       },
       "au_sol": [
@@ -335,6 +362,17 @@
       ],
       "dessin": "ui/objets/arc.png",
       "dessin_sac": "ui/objets/sac/arc.png"
+    },
+    "fleche": {
+      "nom": "flèche",
+      "icone": "ui/ressources/fleche.png",
+      "description": "Bois droit, éclat ligaturé au bout, plumes à l'arrière. Une par tir à l'arc ; celles qui ne cassent pas se reprennent sur la bête ou par terre.",
+      "au_sol": [
+        "props/atelier/fleche_0.png",
+        "props/atelier/fleche_1.png"
+      ],
+      "dessin": "ui/objets/fleche.png",
+      "dessin_sac": "ui/objets/sac/fleche.png"
     },
     "propulseur": {
       "nom": "propulseur et sagaies",
@@ -471,6 +509,7 @@
     },
     "collier": {
       "nom": "collier de coquillages",
+      "se_porte": "cou",
       "icone": "ui/ressources/collier.png",
       "description": "Coquillages percés et enfilés. Offert à un inconnu, il le décide à rejoindre la tribu.",
       "au_sol": [

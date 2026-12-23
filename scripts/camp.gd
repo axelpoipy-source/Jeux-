@@ -462,8 +462,9 @@ func _retrait(r: Rect2) -> Rect2:
 
 ## L'emplacement p convient-il au bâtiment de la recette r ? Jamais de chevauchement avec un autre
 ## bâtiment, un arbre ou un rocher (demande d'Axel) ; les herbes et fleurs, elles, seront fauchées.
-## « gene » : la chose ou la personne qui occupe la place, à montrer au joueur.
-func place_valide(r: Dictionary, p: Vector2) -> Dictionary:
+## « gene » : la chose ou la personne qui occupe la place, à montrer au joueur. sauf : le chantier qu'on
+## déplace, qui ne se gêne pas lui-même.
+func place_valide(r: Dictionary, p: Vector2, sauf: Node = null) -> Dictionary:
 	var z := zone_de_pose(r)
 	if z.is_empty():
 		return {"ok": false, "raison": ""}
@@ -495,14 +496,14 @@ func place_valide(r: Dictionary, p: Vector2) -> Dictionary:
 	if carte.cite != null and carte.cite.occupe(rect):
 		return {"ok": false, "raison": "La place est prise."}
 	for o in carte.places:
-		if not is_instance_valid(o) or not o.visible or not o.def.has("sprite") or _se_pousse(o):
+		if not is_instance_valid(o) or o == sauf or not o.visible or not o.def.has("sprite") or _se_pousse(o):
 			continue
 		if o.def.get("recrue", false):
 			if rect.grow(-2).has_point(o.position):
 				return {"ok": false, "raison": "Quelqu'un se tient là.", "gene": o}
 		elif o.rayon_solide > 0.0 and not se_batit(o) and not o.def.has("passage"):
 			if sol.intersects(_rect_objet(o)):
-				return {"ok": false, "raison": "Un arbre ou un rocher gêne.", "gene": o}
+				return {"ok": false, "raison": Defrichage.gene(o), "gene": o}
 		elif (rect.intersects(_retrait(_rect_objet(o))) if _a_plat(o) else marge.intersects(_rect_objet(o).grow(ecart * 0.5))):
 			return {"ok": false, "raison": "Il faut laisser l'entrée libre." if o.def.has("passage") else "La place est prise.", "gene": o}
 	for o in carte._tous():
@@ -511,7 +512,7 @@ func place_valide(r: Dictionary, p: Vector2) -> Dictionary:
 		if absf(o.position.x - p.x) > 120.0 or absf(o.position.y - p.y) > 120.0:
 			continue
 		if (rect if o.def.has("passage") else sol).intersects(_rect_objet(o)):
-			return {"ok": false, "raison": "Il faut laisser l'entrée libre." if o.def.has("passage") else "Un arbre ou un rocher gêne.", "gene": o}
+			return {"ok": false, "raison": "Il faut laisser l'entrée libre." if o.def.has("passage") else Defrichage.gene(o), "gene": o}
 	for h in partie.humains.values():
 		if is_instance_valid(h) and rect.grow(-2).has_point(h.position):
 			return {"ok": false, "raison": "Quelqu'un se tient là.", "gene": h}
@@ -524,6 +525,7 @@ func place_valide(r: Dictionary, p: Vector2) -> Dictionary:
 ## a posé près du départ (silex, amadou…) est poussé juste à côté : rien d'utile ne se perd.
 func _faucher(rect: Rect2) -> void:
 	var carte: Node = partie.monde
+	carte.traces.effacer_dans(rect, conf().get("degager", {}).get("traces", []))
 	for o in carte.places:
 		if is_instance_valid(o) and _se_pousse(o) and rect.has_point(o.position):
 			_pousser(o, rect)
@@ -751,17 +753,134 @@ func demonter(o: Node) -> void:
 		Etat.pour_hote.emit("demonter", [partie.monde.reference(o)], false)
 		return
 	depose(o)
-	var rendu: Dictionary = o.chantier.get("pris", {})
-	if not rendu.is_empty():
-		Etat.ajouter(rendu)
-		Etat.dire("+ " + Donnees.texte_cout(rendu))
 	var p: Vector2 = o.position
+	_rendre(o.chantier.get("pris", {}), p)
 	var ancien := str(o.chantier.get("ancien", ""))
 	reservations.erase(o)
 	partie.monde.retirer_objet(o)
 	if ancien != "":
 		partie.interieurs.rendre_piece(partie.monde.placer_objet(ancien, p), int(o.chantier.get("piece", -1)))
 	Etat.signaler("chantier_demonte")
+	_maj_effets()
+
+
+## Ce qui revient d'une construction défaite en p : au sac et à la réserve si le meneur est au camp, à la
+## réserve si elle est tout près, sinon au sac, et ce qui n'y tient pas attend sur place en ballot.
+func _rendre(q: Dictionary, p: Vector2) -> void:
+	if q.is_empty():
+		return
+	if Etat.au_camp:
+		Etat.ajouter(q)
+	elif pres_de_la_reserve(p):
+		var avant := Etat.portee_stock
+		Etat.portee_stock = "tribu"
+		Etat.ajouter(q)
+		Etat.portee_stock = avant
+	else:
+		emporter_ou_laisser(q, p)
+	Etat.dire("+ " + Donnees.texte_cout(q))
+
+
+## Déplace un chantier en p : ce qui y est déposé le suit (demande d'Axel du 23/12). Renvoie le chantier
+## à sa nouvelle place, ou null si ce n'est pas possible.
+func deplacer_chantier(o: Node, p: Vector2) -> Node:
+	if not is_instance_valid(o) or o.chantier.is_empty() or o.chantier.has("ancien"):
+		return null
+	if Etat.invite:
+		Etat.pour_hote.emit("deplacer_chantier", [partie.monde.reference(o), p], false)
+		return null
+	var r := recette(str(o.chantier.get("recette", "")))
+	if r.is_empty() or not place_valide(r, p, o)["ok"]:
+		return null
+	var ce: Dictionary = o.chantier
+	reservations.erase(o)
+	partie.monde.retirer_objet(o)
+	_faucher(rect_de(r["place_objet"], p).grow(2.0))
+	var neuf: Node = partie.monde.placer_objet("chantier", p)
+	neuf.chantier = ce
+	neuf.maj_plan()
+	partie.monde.noter_etat(neuf)
+	return neuf
+
+
+# ------------------------------------------------------------------ déconstruire (Axel, 23/12)
+## La recette qui a bâti cet objet fini, ou {} s'il n'est pas un bâtiment du camp.
+func recette_du_bati(o: Node) -> Dictionary:
+	for r in Donnees.recettes:
+		if r.get("camp", false) and r.get("place_objet", "") == o.def["id"]:
+			return r
+	return {}
+
+
+## Le chantier ou le bâtiment dessiné sous ce point (le plus proche de nous ; ce qui est étalé par
+## terre passe après), ou null. Le feu de la tribu en est : on dit pourquoi il reste.
+func bati_sous(p: Vector2) -> Node:
+	var res: Node = null
+	var note := -INF
+	for o in partie.monde.places:
+		if not is_instance_valid(o) or o.is_queued_for_deletion() or not o.visible or not o.rect_clic().has_point(p):
+			continue
+		if o.def.has("meuble") or o.chantier.is_empty() and o != feu() and recette_du_bati(o).is_empty():
+			continue
+		var n: float = o.position.y - (100000.0 if _a_plat(o) else 0.0)
+		if n > note:
+			note = n
+			res = o
+	return res
+
+
+## Peut-on retirer cette construction ? {"ok", "raison"}.
+func retirable(o: Node) -> Dictionary:
+	var t: Dictionary = conf()["deconstruire"]["textes"]
+	if not o.chantier.is_empty():
+		return {"ok": true, "raison": ""}
+	if o == feu():
+		return {"ok": false, "raison": str(t["feu"])}
+	if recette_du_bati(o).is_empty():
+		return {"ok": false, "raison": ""}
+	if o.est_depot():
+		# la dernière réserve reviendrait toute seule (maj_reserve), et ses vivres n'auraient plus de place
+		var reste := 0.0
+		for d in depots():
+			if d != o:
+				reste += float(d.def["camp"]["stockage"])
+		if reste <= 0.0:
+			return {"ok": false, "raison": str(t["derniere_reserve"])}
+		if Etat.poids_de(Etat.reserve) > reste:
+			return {"ok": false, "raison": str(t["reserve_pleine"])}
+	return {"ok": true, "raison": ""}
+
+
+## Ce que rend cette construction : tout pour un chantier, une part des matières solides pour un
+## bâtiment fini (data/camp.json « deconstruire »).
+func rendu(o: Node) -> Dictionary:
+	if not o.chantier.is_empty():
+		depose(o)
+		return o.chantier.get("pris", {})
+	var c: Dictionary = conf()["deconstruire"]
+	var cout: Dictionary = recette_du_bati(o).get("cout", {})
+	var res := {}
+	for id in cout:
+		if not id in c["perdues"]:
+			res[id] = int(ceil(int(cout[id]) * float(c["part_rendue"])))
+	return res
+
+
+func deconstruire(o: Node) -> void:
+	if not is_instance_valid(o) or o.is_queued_for_deletion() or not o.chantier.is_empty() or not retirable(o)["ok"]:
+		return
+	if Etat.invite:
+		Etat.pour_hote.emit("deconstruire", [partie.monde.reference(o)], false)
+		return
+	var p: Vector2 = o.position
+	var q := rendu(o)
+	reservations.erase(o)
+	_actifs.erase(o)
+	partie.monde.retirer_objet(o)
+	if partie.monde.effets:
+		partie.monde.effets.emettre(str(conf()["deconstruire"]["effet"]), p)
+	_rendre(q, p)
+	maj_reserve()
 	_maj_effets()
 
 

@@ -688,6 +688,42 @@
         "apres_usages": 2,
         "repousse_s": 400
       }
+    },
+    {
+      "id": "fleche_sol",
+      "nom": "flèche plantée",
+      "plan": "jeu",
+      "note": "Flèche qui a manqué la bête sans casser (scripts/chasse.gd). Reprise ou oubliée, elle quitte la carte.",
+      "sprite": {
+        "feuille": "props/fleche_sol_1.png",
+        "cadre": [
+          10,
+          10
+        ],
+        "animations": {
+          "statique": {
+            "ligne": 0,
+            "frames": 1,
+            "fps": 1
+          }
+        },
+        "variantes": [
+          "props/fleche_sol_1.png",
+          "props/fleche_sol_2.png"
+        ]
+      },
+      "action": "ramasser",
+      "libelle_action": "Reprendre la flèche",
+      "duree_usage": 0.5,
+      "ressource": {
+        "fleche": 1
+      },
+      "duree_vie_s": 720,
+      "sans_ombre": true,
+      "epuisement": {
+        "apres_usages": 1,
+        "disparait": true
+      }
     }
   ]
 }

@@ -91,6 +91,10 @@
       "par_outil": {
         "panier": "panier_haut"
       }
+    },
+    "degager": {
+      "geste": "degager",
+      "mouvement": "fouir"
     }
   },
   "mouvements": {
@@ -1478,6 +1482,100 @@
           ]
         }
       ]
+    },
+    "fouir": {
+      "duree": 0.8,
+      "impact": 0.3,
+      "cles": [
+        {
+          "t": 0,
+          "pose": "repos",
+          "angle": [
+            70,
+            110,
+            -100
+          ],
+          "avance": -3,
+          "corps": 0
+        },
+        {
+          "t": 0.12,
+          "pose": "tendu",
+          "angle": [
+            72,
+            112,
+            -105
+          ],
+          "avance": -7,
+          "corps": -1
+        },
+        {
+          "t": 0.24,
+          "pose": "tendu",
+          "angle": [
+            72,
+            112,
+            -105
+          ],
+          "avance": -7,
+          "corps": -1
+        },
+        {
+          "t": 0.3,
+          "pose": "fente",
+          "angle": [
+            62,
+            122,
+            -118
+          ],
+          "avance": 5,
+          "corps": 3
+        },
+        {
+          "t": 0.4,
+          "pose": "fente",
+          "angle": [
+            60,
+            122,
+            -118
+          ],
+          "avance": 6,
+          "corps": 3
+        },
+        {
+          "t": 0.56,
+          "pose": "repos",
+          "angle": [
+            26,
+            140,
+            -140
+          ],
+          "avance": 4,
+          "corps": 0
+        },
+        {
+          "t": 0.66,
+          "pose": "repos",
+          "angle": [
+            20,
+            145,
+            -145
+          ],
+          "avance": 3,
+          "corps": -1
+        },
+        {
+          "t": 0.8,
+          "pose": "repos",
+          "angle": [
+            70,
+            110,
+            -100
+          ],
+          "avance": -3,
+          "corps": 0
+        }
+      ]
     }
   },
   "projectiles": {
@@ -1568,6 +1666,7 @@
       },
       "arc": {
         "px": 34,
+        "source": "outils/pixellab/bruts/arc_et_fleches.png",
         "composante": 0,
         "prise": [
           17,
@@ -1583,6 +1682,14 @@
           58
         ],
         "angle": -46
+      },
+      "baton_fouir": {
+        "px": 42,
+        "prise": [
+          20,
+          40
+        ],
+        "angle": -45
       }
     },
     "angles_repos": {
@@ -1590,7 +1697,8 @@
       "lance_bronze": -80,
       "epieu": -80,
       "harpon": -80,
-      "arc": 0
+      "arc": 0,
+      "baton_fouir": -75
     },
     "filet_ouvert_px": 46,
     "sans_bras_leve": [
@@ -1691,6 +1799,10 @@
     "epieu": {
       "feuille": "sprites/outils_main/epieu.png",
       "case": 60
+    },
+    "baton_fouir": {
+      "feuille": "sprites/outils_main/baton_fouir.png",
+      "case": 80
     },
     "lance": {
       "feuille": "sprites/outils_main/lance.png",

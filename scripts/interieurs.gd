@@ -35,7 +35,7 @@ func ouvrir(o: Node) -> int:
 		return o.piece
 	if Etat.invite:
 		return -1
-	liste.append({"id": o.def["id"], "x": o.position.x, "y": o.position.y, "biome": carte().biome_a(o.position)})
+	liste.append({"id": o.def["id"], "x": o.position.x, "y": o.position.y, "biome": carte().biome_climat_a(o.position)})
 	o.piece = liste.size() - 1
 	for m in carte().gen.piece(o.piece).get("meubles", []):
 		var r: Dictionary = partie.camp.recette(str(m[0]))

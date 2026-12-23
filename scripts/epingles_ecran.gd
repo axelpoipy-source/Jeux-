@@ -2,7 +2,7 @@ class_name EpinglesEcran
 extends Control
 ## Les repères que le joueur a posés sur la carte du monde (scripts/vue_atlas.gd), montrés à l'écran
 ## de jeu quand leur œil est ouvert (demande d'Axel du 23/12). En vue : le repère est planté à sa
-## place. Hors de vue : il se range au bord de l'écran, du côté où aller, avec le temps de marche.
+## place. Hors de vue : il se range au bord de l'écran, du côté où aller, avec la distance en mètres.
 ## Il ne prend jamais le doigt : toucher à travers lui vise la carte. Réglages : data/carte/atlas.json
 ## « epingles.ecran ».
 
@@ -61,7 +61,7 @@ func _placer() -> Array[Dictionary]:
 			var dir := (pied - centre).normalized()
 			var place: Vector2 = Guide._au_bord(centre, dir, cadre)
 			res.append({"cle": cle, "tex": tex, "pied": place, "bord": _bord(place, cadre), "dir": dir,
-				"mot": atlas.temps_de_marche(ici, p, h.vitesse), "force": 1.0})
+				"mot": atlas.distance_dite(ici, p), "force": 1.0})
 	_ecarter(res, cadre, conf)
 	return res
 
@@ -122,7 +122,7 @@ func _draw() -> void:
 	var e := float(Donnees.ECHELLE_ART)
 	var k := _echelle()
 	var police := get_theme_default_font()
-	var corps := int(Donnees.atlas.get("taille_marche", 7)) + (3 if k > 1.0 else 0)
+	var corps := int(Donnees.atlas.get("taille_distance", 7)) + (3 if k > 1.0 else 0)
 	var clair := Donnees.couleur("ciel_4")
 	var sombre := Donnees.couleur("nuit_1")
 	for m in _montres:
@@ -141,7 +141,7 @@ func _draw() -> void:
 		draw_colored_polygon(PackedVector2Array([bout + dir * 1.5 * k, bout - dir * 4.5 * k + aile * 1.5, bout - dir * 4.5 * k - aile * 1.5]), sombre)
 		draw_colored_polygon(PackedVector2Array([bout, bout - dir * 3.5 * k + aile, bout - dir * 3.5 * k - aile]), clair)
 		if police:
-			# le temps de marche, à l'opposé de la pointe : sous le repère, ou au-dessus s'il faut descendre
+			# la distance, à l'opposé de la pointe : sous le repère, ou au-dessus s'il faut descendre
 			var mot: String = m["mot"]
 			var l := police.get_string_size(mot, HORIZONTAL_ALIGNMENT_LEFT, -1, corps).x
 			var ecart := t.y / 2.0 + 1.0 + corps / 2.0

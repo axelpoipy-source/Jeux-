@@ -66,6 +66,23 @@
   "atelier": {
     "note": "Décor de l'atelier pour cet âge (sol et peau : outils/atelier_prairie.py ; bestioles : outils/atelier_decor.py). sol : motif répété sur tout l'écran ; peau : image posée au centre de la place libre ; zone : rectangle de la peau (pixels fins de l'image) où l'on pose les pièces. bestioles : planches de 8 directions x 2 images (case en pixels fins), vitesse en unités d'interface par seconde ; elles errent dans l'herbe, traversent parfois la peau et se cachent un moment sous une pièce posée.",
     "sol": "ui/atelier_prairie.png",
+    "note_sols": "Le sol suit l'endroit où se tient le personnage (outils/atelier_sols.py) : sol_par_terrain donne le sol de chaque terrain de la carte (« biome/terrain » l'emporte ; à défaut, sur l'eau, le biome seul), sol_neige celui des terres enneigées l'hiver, sol_defaut les autres cas. sols : sol, motif répété ; bord, posé sur la peau (son ombre, l'herbe, le sable ou la neige qui la recouvre) ; bestioles, nombre de chacune sur ce sol. Un âge qui remplace « sol » dans son habillage garde le sien.",
+    "sol_defaut": "prairie",
+    "sol_neige": "neige",
+    "sol_par_terrain": {"herbe": "prairie", "foret": "foret", "marais": "marais", "steppe": "savane", "desert/sable": "desert", "savane/sable": "savane", "cote/sable": "plage", "sable": "rive", "rive": "rive", "toundra": "toundra", "roche": "montagne", "neige": "neige", "sol_grotte": "grotte", "roche_grotte": "grotte", "mer": "plage", "lac": "rive", "riviere": "rive", "fleuve": "rive", "grotte": "grotte"},
+    "sols": {
+      "prairie": {"sol": "ui/atelier_prairie.png", "bord": "ui/atelier/bord_prairie.png"},
+      "foret": {"sol": "ui/atelier/sol_foret.png", "bord": "ui/atelier/bord_foret.png", "bestioles": {"cloporte": 1, "scarabee": 0}},
+      "marais": {"sol": "ui/atelier/sol_marais.png", "bord": "ui/atelier/bord_marais.png"},
+      "savane": {"sol": "ui/atelier/sol_savane.png", "bord": "ui/atelier/bord_savane.png"},
+      "desert": {"sol": "ui/atelier/sol_desert.png", "bord": "ui/atelier/bord_desert.png"},
+      "plage": {"sol": "ui/atelier/sol_plage.png", "bord": "ui/atelier/bord_plage.png", "bestioles": {"fourmi": 0}},
+      "toundra": {"sol": "ui/atelier/sol_toundra.png", "bord": "ui/atelier/bord_toundra.png"},
+      "montagne": {"sol": "ui/atelier/sol_montagne.png", "bord": "ui/atelier/bord_montagne.png"},
+      "neige": {"sol": "ui/atelier/sol_neige.png", "bord": "ui/atelier/bord_neige.png", "bestioles": {"fourmi": 0, "scarabee": 0}},
+      "rive": {"sol": "ui/atelier/sol_rive.png", "bord": "ui/atelier/bord_rive.png"},
+      "grotte": {"sol": "ui/atelier/sol_grotte.png", "bord": "ui/atelier/bord_grotte.png", "bestioles": {"fourmi": 0, "scarabee": 0, "cloporte": 2}}
+    },
     "peau": "ui/atelier_peau_bete.png",
     "zone": [
       120,

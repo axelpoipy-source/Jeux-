@@ -25,6 +25,7 @@ sys.path[:0] = [os.path.join(ICI, "pixellab"), os.path.join(ICI, "pixellab", "co
 import palette_pl as pp  # noqa: E402
 import lot15_objets as lot  # noqa: E402
 
+RACINE_PROJET = pp.RACINE
 ASSETS = os.path.join(pp.RACINE, "assets")
 OMBRE = (133, 86, 63)
 PEAU, SAC, ICONE = 64, 36, 20        # côté maximal, en pixels d'art

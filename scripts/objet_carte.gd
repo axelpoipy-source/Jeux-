@@ -40,6 +40,7 @@ var gisement: Dictionary = {}
 var minage_reste: Dictionary = {}
 var chantier: Dictionary = {}   # plan fantôme du camp : {"recette", "depose": {ressource: n}, "pris", "ancien"}
 var piece := -1                 # habitation : rang de sa pièce (scripts/interieurs.gd), -1 tant qu'on n'y est pas entré
+var traits: Dictionary = {}     # flèches plantées dans la bête, à reprendre en la dépeçant : {ressource: nombre}
 var contenu: Dictionary = {}    # ballot posé à terre : {ressource: nombre}
 var _depose_vu: Dictionary = {}  # dépôt déjà dessiné sur le plan
 var _montage: Tween = null      # pièces d'une poignée en train de se poser
@@ -188,6 +189,8 @@ func _peut_cacher() -> bool:
 func est_interactif() -> bool:
 	if def.has("visible_si") and not visible:
 		return false
+	if Defrichage.vise(self):
+		return true      # bâton à fouir en main : même l'herbe et le décor se dégagent
 	if epuise:
 		return restes > 0
 	if abattue:
@@ -225,6 +228,11 @@ func portee() -> float:
 	return Chasse.portee_visee(self) if Chasse.a_traquer(self) else p
 
 
+## Se montre au joueur, ou n'est plus qu'une souche que le bâton à fouir arrache.
+func offert() -> bool:
+	return visible or Defrichage.vise(self)
+
+
 ## Rectangle touchable (coordonnées du monde).
 func rect_clic() -> Rect2:
 	if _clarte != null:
@@ -251,6 +259,8 @@ func translucide() -> bool:
 ## Ce que vaut un toucher au point p : 0 rien, 1 tout près du dessin, 2 en plein dessus. Un élément
 ## translucide se touche encore, mais après tout ce qu'on voit à travers lui (Carte.objet_sous).
 func toucher_en(p: Vector2) -> int:
+	if Defrichage.souche(self):
+		return 2 if Rect2(position - Vector2(12, 16), Vector2(24, 22)).has_point(p) else 0
 	if not rect_clic().has_point(p):
 		return 0
 	if _plan != null or sprite == null or not sprite.visible or abattue:
@@ -266,6 +276,8 @@ func toucher_en(p: Vector2) -> int:
 ## meneur : le personnage que dirige le joueur, qui doit tenir l'outil EN MAIN (règle d'Axel du
 ## 20/12) ; un villageois qui travaille seul se sert des outils de la barre.
 func verifier(meneur := true) -> Dictionary:
+	if meneur and Defrichage.vise(self):
+		return Defrichage.verifier(self)
 	# un villageois compte sur la réserve du camp, le meneur sur son sac (Etat.portee_stock)
 	var avant := Etat.portee_stock
 	Etat.portee_stock = "" if meneur else "tribu"
@@ -473,6 +485,8 @@ func _prevenir_hote(geste: String, t: Dictionary) -> void:
 func duree_usage(meneur := true) -> float:
 	if meneur and est_habitation():
 		return 0.0
+	if meneur and Defrichage.vise(self):
+		return Defrichage.duree(self)
 	if epuise and restes > 0:
 		return float(def.get("epuisement", {}).get("restes", {}).get("duree_usage", 1.0))
 	if eteint:
@@ -588,6 +602,9 @@ func _agir(acteur_id: int, meneur: bool) -> void:
 		if carte.heros != null and carte.heros.get("distant") != true:
 			carte.heros.partie.passer(self)
 		return
+	if meneur and Defrichage.vise(self):
+		Defrichage.agir(self)
+		return
 	if entaillable(meneur):
 		_entailler()
 		return
@@ -671,6 +688,7 @@ func _agir(acteur_id: int, meneur: bool) -> void:
 func _frapper(acteur_id: int, meneur: bool) -> void:
 	var premier := blessures == 0
 	blessures += Chasse.degats(self, meneur)
+	Chasse.planter_trait(self, meneur)
 	queue_redraw()
 	var h: Node2D = _acteur(acteur_id)
 	_menace = h.position if h else position + Vector2.LEFT
@@ -726,6 +744,8 @@ func _encaisser_en_fauve(h: Node2D) -> void:
 ## La bête tombe : elle quitte sa harde et reste au sol, à dépecer.
 func _abattre() -> void:
 	_butin = _recolte()
+	for id in traits:
+		_butin[id] = int(_butin.get(id, 0)) + int(traits[id])
 	_carcasse_s = float(Chasse.reglages("reaction").get("carcasse_s", 360))
 	_lacher_proie()
 	if not troupeau.is_empty():
@@ -818,6 +838,9 @@ func _epuiser() -> void:
 	var ep: Dictionary = def.get("epuisement", {})
 	epuise = true
 	self.selectionne = false
+	if cle == "" and ep.get("disparait", false):
+		carte.retirer_objet(self)      # posé en jeu, il ne repoussera pas : rien à garder
+		return
 	restes = int(ep.get("restes", {}).get("usages", 0)) if ep.has("animation_epuise") else 0
 	if ep.has("repousse_s"):
 		repousse_restante = float(ep["repousse_s"])
@@ -887,7 +910,7 @@ func _process(delta: float) -> void:
 		_revoir_traitement()
 	if vie > 0.0:
 		# la pluie et la neige usent le feu plus vite (data/meteo.json « usure_feu »)
-		var m := Etat.meteo(carte.biome_a(position))
+		var m := Etat.meteo(carte.biome_climat_a(position))
 		var usure := 1.0
 		if m.has("usure_feu"):
 			usure = lerpf(1.0, float(m["usure_feu"]), float(m["force"]))
@@ -1934,7 +1957,7 @@ func dans_l_eau_entier(p: Vector2) -> bool:
 ## L'outil qu'il faudrait tenir pour agir sur cet objet quand rien d'utile n'est en main, ou "" :
 ## son icône s'affiche au-dessus de l'objet visé (le plus simple des outils qui conviennent).
 func outil_manquant() -> String:
-	if epuise or abattue or not est_interactif() or Chasse.est_predateur(def):
+	if Defrichage.vise(self) or epuise or abattue or not est_interactif() or Chasse.est_predateur(def):
 		return ""
 	var req_t: Dictionary = def.get("requiert", {})
 	if req_t.has("technologie") and not (Technologies.etat(req_t["technologie"]) in req_t["etats"]):
@@ -1948,7 +1971,10 @@ func outil_manquant() -> String:
 	if req.has("outil") and not Etat.est_en_main(req["outil"]) and Etat.en_main_pour(str(def.get("action", ""))) == "":
 		return str(req["outil"])
 	if def.has("chasse"):
-		return "" if Chasse.arme(def) != "" else str(Chasse.taille(def).get("arme_montree", ""))
+		if Chasse.arme(def) != "":
+			return ""
+		var trait_ := Chasse.munition_manquante(def)
+		return trait_ if trait_ != "" else str(Chasse.taille(def).get("arme_montree", ""))
 	var go: Dictionary = Donnees.inventaire.get("gestes_outilles", {}).get(str(def.get("action", "")), {})
 	if not go.is_empty() and Etat.en_main_pour(str(def.get("action", ""))) == "":
 		return str(go.get("outil_montre", ""))
@@ -1961,6 +1987,8 @@ func _set_selectionne(v: bool) -> void:
 	if sprite:
 		# lueur de sélection : l'objet visé s'éclaircit
 		sprite.self_modulate = Color(1.3, 1.25, 1.1) if v else Color.WHITE
+	if Defrichage.souche(self):
+		Defrichage.eclairer(self, v)
 	if _clarte != null:
 		_clarte.self_modulate = Color(1.3, 1.25, 1.1) if v else Color.WHITE
 	queue_redraw()
@@ -2270,7 +2298,7 @@ func _rect_dessine() -> Rect2:
 
 
 func _bruler(delta: float) -> void:
-	var m := Etat.meteo(carte.biome_a(position))
+	var m := Etat.meteo(carte.biome_climat_a(position))
 	var usure := lerpf(1.0, float(m.get("usure_feu", 1.0)), float(m.get("force", 0.0)))
 	_brule -= delta * usure
 	if _brule > 0.0:

@@ -4,11 +4,14 @@ extends RefCounted
 ## est dans Etat.tri_ramassage (vide : tout), gardé avec la partie. Il règle le bouton main et la touche
 ## d'action, appuyés ou tenus ; toucher un objet lui-même le prend toujours. Les gestes concernés sont
 ## dans data/controles.json (« ramassage_continu.tri ») : cueillir, mais aussi abattre un arbre ou casser
-## une roche ; chasser et pêcher restent libres. Les aliments d'une même famille (mûres, framboises…)
-## se choisissent ensemble : leur choix est l'id de la famille (« baies »).
+## une roche ; chasser et pêcher restent libres. Les ressources sont rangées dans les chapitres du livre
+## (data/livre.json, demande d'Axel du 23/12 au soir) : on coche une ressource, ou un chapitre entier,
+## noté « chapitre:baies », qui vaut aussi pour ce qu'on y trouvera plus tard.
 
-static var _choix: Array = []      # tout ce qu'on peut choisir : ressources et familles qui se ramassent
-static var _vivres: Dictionary = {}  # celles qui se mangent
+const CHAPITRE := "chapitre:"
+
+static var _choix: Array = []      # toutes les ressources que ces gestes donnent
+static var _rang: Dictionary = {}  # ressource -> son chapitre
 
 
 static func gestes() -> Array:
@@ -20,13 +23,13 @@ static func tries() -> Array:
 	return Donnees.ramassage_continu.get("tri", gestes())
 
 
-## Ce qui se choisit d'un coup : la famille d'un aliment, sinon la ressource elle-même.
-static func groupe(res: String) -> String:
-	var f := Donnees.famille(res)
-	return f if f != "" else res
+static func chapitre(res: String) -> String:
+	if not _rang.has(res):
+		_rang[res] = Repertoire.chapitre_de("ressources", res)
+	return _rang[res]
 
 
-## Ressources et familles qu'un objet du monde donne par ces gestes, déduites des données.
+## Ressources qu'un objet du monde donne par ces gestes, déduites des données.
 static func choix() -> Array:
 	if _choix.is_empty():
 		for id in Donnees.objets:
@@ -44,10 +47,8 @@ static func choix() -> Array:
 
 
 static func _ajouter(r: String) -> void:
-	if not (groupe(r) in _choix):
-		_choix.append(groupe(r))
-	if Donnees.famille(r) != "" or Donnees.ressources.get(r, {}).has("aliment"):
-		_vivres[groupe(r)] = true
+	if not (r in _choix):
+		_choix.append(r)
 
 
 ## Ce qu'on tire d'un minerai : lui-même, et ce qu'en tirent les procédés (connus seulement, ou tous).
@@ -60,17 +61,69 @@ static func _du_minerai(mid: String, connus_seulement: bool) -> Array:
 	return res
 
 
-## Parmi elles, celles que le joueur connaît déjà ou a choisies : matériaux d'abord, puis vivres.
+## Parmi elles, celles que le joueur connaît déjà ou a choisies, par nom.
 static func connus() -> Array:
-	var vus := {}
-	for r in Etat.ressources_connues:
-		vus[groupe(str(r))] = true
-	var res := choix().filter(func(g): return vus.has(g) or g in Etat.tri_ramassage)
-	res.sort_custom(func(a, b):
-		var va := _vivres.has(a)
-		var vb := _vivres.has(b)
-		return Donnees.nom_ressource(a) < Donnees.nom_ressource(b) if va == vb else vb)
+	var res := choix().filter(func(r): return Etat.ressources_connues.has(r) or r in Etat.tri_ramassage)
+	res.sort_custom(func(a, b): return Donnees.nom_ressource(a).naturalnocasecmp_to(Donnees.nom_ressource(b)) < 0)
 	return res
+
+
+## Le sommaire : les chapitres du livre qui ont de quoi choisir, avec leur « contenu ».
+static func sommaire() -> Array:
+	return Repertoire.chapitres("ressources", connus())
+
+
+static func entier(c: String) -> bool:
+	return CHAPITRE + c in Etat.tri_ramassage
+
+
+static func pris(res: String) -> bool:
+	return res in Etat.tri_ramassage or entier(chapitre(res))
+
+
+static func tout() -> void:
+	Etat.tri_ramassage.clear()
+
+
+## Coche ou décoche une ressource. Dans un chapitre entier, les autres restent cochées une à une.
+static func basculer(res: String) -> void:
+	var c := chapitre(res)
+	if entier(c):
+		Etat.tri_ramassage.erase(CHAPITRE + c)
+		Etat.tri_ramassage.append_array(connus().filter(func(r): return r != res and chapitre(r) == c))
+	elif res in Etat.tri_ramassage:
+		Etat.tri_ramassage.erase(res)
+	else:
+		Etat.tri_ramassage.append(res)
+
+
+## Coche ou décoche un chapitre entier.
+static func basculer_chapitre(c: String) -> void:
+	var y_etait := entier(c)
+	Etat.tri_ramassage = Etat.tri_ramassage.filter(func(r): return r != CHAPITRE + c and (str(r).begins_with(CHAPITRE) or chapitre(r) != c))
+	if not y_etait:
+		Etat.tri_ramassage.append(CHAPITRE + c)
+
+
+## Le choix relu d'une sauvegarde ; une famille d'avant les chapitres (« baies ») devient le sien.
+static func relire(liste: Array) -> Array:
+	var res := []
+	for r in liste:
+		var id := str(r)
+		if Donnees.ressources.has(id) and not (id in choix()):
+			id = CHAPITRE + chapitre(id)
+		var connu: bool = id in choix() or Donnees.livre["ressources"].any(func(c): return CHAPITRE + c["id"] == id)
+		if connu and not (id in res):
+			res.append(id)
+	return res
+
+
+## Image d'un choix : une ressource ou un chapitre.
+static func icone(id: String) -> String:
+	for c in Donnees.livre["ressources"]:
+		if CHAPITRE + c["id"] == id:
+			return str(c["icone"])
+	return Donnees.icone_ressource(id)
 
 
 static func actif() -> bool:
@@ -96,7 +149,7 @@ static func _donne(o: Node) -> Array:
 ## Vrai si le choix du joueur laisse cet objet de côté. Un objet qui donne plusieurs choses est pris
 ## dès que l'une d'elles est voulue.
 static func ecarte(o: Node) -> bool:
-	if Etat.tri_ramassage.is_empty() or not (str(o.def.get("action", "")) in tries()):
+	if Etat.tri_ramassage.is_empty() or Defrichage.vise(o) or not (str(o.def.get("action", "")) in tries()):
 		return false
 	var donne := _donne(o)
-	return not donne.is_empty() and not donne.any(func(r): return groupe(str(r)) in Etat.tri_ramassage)
+	return not donne.is_empty() and not donne.any(func(r): return pris(str(r)))

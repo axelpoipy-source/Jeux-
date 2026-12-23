@@ -130,13 +130,17 @@ func _dessiner(b: Button) -> void:
 		var taille := t.get_size() * maxf(1.0, floorf((cote - 2.0) / maxf(t.get_width(), t.get_height())))
 		b.draw_texture_rect(t, Rect2((r.position + (r.size - taille) / 2).round(), taille), false)
 	var n := Etat.quantite_sac(id)
-	if n > 1:
+	# l'arc montre ses flèches, même quand il n'en reste aucune
+	var trait_ := str(Chasse.munition(id).get("ressource", ""))
+	if trait_ != "":
+		n = Etat.quantite_sac(trait_)
+	if n > 1 or trait_ != "":
 		var police := b.get_theme_font("font")
 		var corps := _corps
 		var large := police.get_string_size(str(n), HORIZONTAL_ALIGNMENT_LEFT, -1, corps).x
 		var p := (r.end - Vector2(large + 2, 3)).round()
 		b.draw_string_outline(police, p, str(n), HORIZONTAL_ALIGNMENT_LEFT, -1, corps, 3, Donnees.couleur("nuit_1"))
-		b.draw_string(police, p, str(n), HORIZONTAL_ALIGNMENT_LEFT, -1, corps, Donnees.couleur("ciel_4"))
+		b.draw_string(police, p, str(n), HORIZONTAL_ALIGNMENT_LEFT, -1, corps, Donnees.couleur("ciel_4" if n > 0 else "ocre_rouge_4"))
 
 
 # ------------------------------------------------------------------ glisser

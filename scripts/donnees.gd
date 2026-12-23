@@ -73,6 +73,7 @@ var emprises: Dictionary = {}       # data/carte/emprises.json : boîte visible 
 var interieurs: Dictionary = {}     # data/carte/interieurs.json : l'intérieur des habitations (pièces, lumière, meubles)
 var grottes: Dictionary = {}        # data/carte/grottes.json : intérieur des grottes (galeries, trouvailles, obscurité)
 var atlas: Dictionary = {}          # data/carte/atlas.json : carte du monde qui se dévoile (couleurs, lieux, zoom)
+var symboles_carte: Dictionary = {} # data/carte/symboles.json : petits dessins semés sur la carte (outils/carte_symboles.py)
 var effets: Dictionary = {}        # data/effets.json : effets visuels des actions (particules)
 var sommeil: Dictionary = {}       # data/sommeil.json : comment on dort (lits, couvertures, souffle)
 var flammes: Dictionary = {}       # data/flammes.json : flammes animées de ce qui brûle, arbre en feu
@@ -182,6 +183,7 @@ func charger() -> void:
 	outils_en_main = _lire(RACINE + "outils_en_main.json")
 	carte = _lire(RACINE + "carte/generation.json")
 	atlas = _lire(RACINE + "carte/atlas.json")
+	symboles_carte = _lire(RACINE + "carte/symboles.json")
 	emprises = _lire(RACINE + "carte/emprises.json").get("objets", {})
 	grottes = _lire(RACINE + "carte/grottes.json")
 	interieurs = _lire(RACINE + "carte/interieurs.json")

@@ -46,6 +46,32 @@
       "evenement": "racloir_retouche"
     },
     {
+      "id": "tailler_baton_fouir",
+      "decouverte": {
+        "ressources": [
+          "bois",
+          "silex"
+        ],
+        "message": "Un gros bâton taillé en biseau au silex déterrerait une souche. Il est noté dans le livre."
+      },
+      "nom": "Tailler un bâton à fouir",
+      "cout": {
+        "bois": 1,
+        "silex": 1
+      },
+      "produit": {
+        "baton_fouir": 1
+      },
+      "duree": 3.0,
+      "requiert": {
+        "technologie": "taille_silex",
+        "etats": [
+          "maitrisee"
+        ]
+      },
+      "evenement": "baton_fouir_taille"
+    },
+    {
       "id": "durcir_epieu",
       "decouverte": {"ressources": ["bois"], "message": "Un bois taillé en pointe et durci près du feu : un épieu. Il est noté dans le livre."},
       "nom": "Durcir un épieu au feu",
@@ -260,8 +286,8 @@
     },
     {
       "id": "fabriquer_arc",
-      "decouverte": {"ressources": ["bois", "cordelette"], "message": "Un bois souple, une cordelette tendue, un éclat au bout d'une flèche : voilà un arc. Il est noté dans le livre."},
-      "nom": "Fabriquer un arc et des flèches",
+      "decouverte": {"ressources": ["bois", "cordelette"], "message": "Un bois souple aminci à l'éclat, une cordelette tendue : voilà un arc. Il est noté dans le livre."},
+      "nom": "Fabriquer un arc",
       "cout": {
         "bois": 2,
         "cordelette": 1,
@@ -279,6 +305,28 @@
         ]
       },
       "evenement": "arc_fabrique"
+    },
+    {
+      "id": "tailler_fleches",
+      "decouverte": {"ressources": ["arc"], "message": "Un arc sans flèche ne sert à rien : bois droit, éclats et fibres pour les lier. C'est noté dans le livre."},
+      "nom": "Tailler des flèches",
+      "cout": {
+        "bois": 1,
+        "eclat": 2,
+        "fibres": 1
+      },
+      "produit": {
+        "fleche": 6
+      },
+      "duree": 4.0,
+      "requiert": {
+        "technologie": "arc",
+        "etats": [
+          "en_apprentissage",
+          "maitrisee"
+        ]
+      },
+      "evenement": "fleches_taillees"
     },
     {
       "id": "tailler_propulseur",

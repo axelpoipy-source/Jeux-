@@ -141,6 +141,7 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 ## Saisons, météo et cuisine sur la carte (18/12)
 - La météo de la carte (`scripts/meteo_carte.gd`) prolonge celle de la vue de côté (`scripts/meteo.gd`) : même temps tiré de la graine, mêmes réglages ; seul le dessin vu d'en haut change. Le vent ne courbe pas encore les plantes de la carte (pas de souplesse posée sur leurs sprites).
 - L'hiver blanchit la carte par échange de couleurs de la palette (`couleurs_carte` de l'hiver dans `data/saisons.json`) : pas de vraie couche de neige qui s'accumule ou fond ; les pas s'y impriment une fois la neige tombée (traces persistantes). Les zones chaudes (désert, savane) sont épargnées grâce à un masque d'une case sur deux autour du personnage : à leur lisière, la limite reste en marches de 32 unités.
+- Neige et saisons (23/12) : le temps des biomes froids se règle par saison entière (`meteo_remplace_saisons`) : neige au printemps et en automne, pluie l'été, sans mois de transition. Au cœur le plus froid de la toundra, les plaques de neige tassée du sol restent toute l'année, comme des névés.
 - Le froid ressenti = biome + saison + pluie ou neige − abri le plus proche (feu, grotte, hutte, source chaude). Le feu ne retire qu'un niveau : sous la neige, aux collines ou en montagne, il faut aussi un vêtement chaud. Au-delà de 2 niveaux, la santé baisse (`data/besoins.json`, « degats »).
 - Posées sur la peau, des ressources d'une même famille valent le coût de la famille (2 grains d'engrain = « 2 céréales ») ; mais le prélèvement prend dans le sac les membres les moins nourrissants, pas forcément ceux posés.
 - Les plats cuisinés (farine, galette, bouillie, soupe) n'ont qu'une icône : pas d'image posée sur la peau de l'atelier ni de geste « moudre » dédié. La meule et le pot ne se voient pas dans les mains.
@@ -227,7 +228,7 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 ## Carte du monde (21/12)
 
 - La carte assemblée à l'ouverture se limite à `vue_max_morceaux` morceaux autour du personnage (24, soit ~1 150 cases de côté) : un explorateur qui irait plus loin ne verrait pas ses terres lointaines sans y retourner. À lever si besoin par un assemblage à la demande pendant le défilement.
-- Les routes, villages et tribus du monde vivant n'y sont pas encore : ils passeront par `atlas.marquer` (repères ponctuels) ; des routes tracées en lignes demanderont un petit ajout au dessin de la carte.
+- Carte détaillée (23/12) : les symboles semés suivent le terrain, pas les vrais arbres ni rochers un par un (un bois abattu reste boisé sur la carte). Une route n'est retenue qu'à l'ouverture de la carte, autour du personnage. Après avoir rouvert une très longue partie, la carte se redessine en tâche de fond quelques secondes ; l'ouvrir aussitôt la fait attendre (environ 1 s pour 200 morceaux sur la machine de test).
 - Repères du joueur (23/12) : à plusieurs, chacun reçoit ceux de l'hôte en entrant puis garde les siens pour lui ; ceux d'un invité ne sont pas sauvegardés. Pas de nom à écrire, huit symboles seulement. Sous terre, ceux du dehors ne montrent pas la sortie.
 - Pas de pincement à deux doigts dans la fenêtre de la carte (galets − / + à la place).
 | 2026-12-22 | Chantiers pièce par pièce | Chaque ressource déposée ajoute sa pièce (data/chantiers.json). Les pièces visibles sont découpées dans le dessin final ; la charpente et les noyaux de pierre ou d'argile, cachés à la fin, sont dessinés par `outils/assets_chantiers.py`, pas par PixelLab. Les coûts de dix bâtiments ont changé pour contenir ce qu'on voit (paille, peaux, pierres de bordure) ; un plan déjà commencé avant la mise à jour demande les matières en plus. Un bâtiment à plusieurs dessins (charrette, horloge, four à chaux, cadran, haut fourneau, champ de légumes) se bâtit toujours avec le premier. | Charpentes PixelLab pour l'abri et les huttes ; pièces pour les autres dessins d'un même bâtiment. |
@@ -337,7 +338,7 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 - Dessin fait par code (`outils/assets_trou_eau.py`), PixelLab étant à zéro.
 - Les villageois marchent toujours en ligne droite, sans chercher de chemin : coincés 2 s contre un rocher, ils renoncent et font autre chose (`camp.json`, « pietine_s » ; avant, ils y piétinaient sans fin). Sur 12 graines, un villageois sur une seule n'a pas atteint le trou d'eau en quatre minutes de jeu ; la tribu a quand même son eau.
 
-- Atelier (22/12) : le sol d'herbe et la peau sont peints par code (`outils/atelier_prairie.py`, avec les plantes et cailloux déjà dessinés par PixelLab), PixelLab étant à zéro. Axel les veut par PixelLab : dès que le crédit revient, lancer `python3 outils/pixellab/commandes/lot16_atelier.py demander` (4 générations) puis `… integrer <essai de peau> <essai de sol>` après avoir choisi. Les trois boutons (fabriquer, reprendre, livre) sont aussi dessinés par code (`outils/assets_boutons_atelier.py`), autour du silex et du percuteur de PixelLab.
+- Atelier (22/12) : le sol d'herbe et la peau sont peints par code (`outils/atelier_prairie.py`, avec les plantes et cailloux déjà dessinés par PixelLab), PixelLab étant à zéro. Axel les veut par PixelLab : dès que le crédit revient, lancer `python3 outils/pixellab/commandes/lot16_atelier.py demander` (4 générations) puis `… integrer <essai de peau> <essai de sol>` après avoir choisi. Depuis le 23/12, dix autres sols (un par biome) sont peints de la même façon par `outils/atelier_sols.py` : à refaire aussi, un par génération. Les trois boutons (fabriquer, reprendre, livre) sont aussi dessinés par code (`outils/assets_boutons_atelier.py`), autour du silex et du percuteur de PixelLab.
 - Personnages incrustés dans la cinématique (22/12) : la lumière est calculée d'après la silhouette (`incruste.gdshader`), pas d'après un vrai volume ; les dessins restent ceux du jeu. La profondeur du sol est une règle unique (une unité en hauteur vaut 4,5 en travers), pas la perspective exacte de chaque décor. Soldats et foule des batailles, peints dans le décor, gardent leur pas sur place.
 
 ## Tanières d'ours (22 et 23/12)
@@ -369,7 +370,37 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 - Deux modèles de maison seulement (torchis, briques) plus la hutte : une grande ville montre beaucoup de maisons semblables.
 
 ## Choisir ce que l'on ramasse (23/12)
-- Les aliments se choisissent par famille (baies, fruits, céréales…), pas plante par plante ; une plante qui donne deux choses (orties : légume et fibres) est prise en entier dès qu'une des deux est voulue.
+- Une plante qui donne deux choses (orties : légume et fibres) est prise en entier dès qu'une des deux est cochée. Un chapitre entier coché vaut aussi pour ce qu'on n'a pas encore trouvé.
 - Le choix règle la main du joueur (cueillir, abattre, miner) ; chasser et pêcher dépendent toujours de l'outil en main, et les villageois suivent leur tâche. Un arbre qui donne bois et feuilles est abattu dès que l'un des deux est coché, hache en main. Toucher un objet précis le prend toujours.
 - L'icône du bouton est dessinée par code (`outils/assets_hud_discret.py`).
-| 2026-12-23 | Intérieur des habitations | Pièces et meubles dessinés en code (`outils/assets_interieurs.py`), crédit PixelLab épuisé ; une seule disposition par habitation ; un villageois autonome se repose toujours caché dans la hutte, sans se montrer dans la pièce ; pas de son propre à la porte ni aux meubles (tout son attend l'accord d'Axel). | Repasser par PixelLab ; faire vivre la tribu dans la pièce ; proposer les sons à Axel. |
+
+## Calendrier (23/12)
+- Un mois ne dure que 4 journées (une saison en dure 12), alors qu'un personnage vieillit d'un an par journée (choix d'Axel du 20/12) : l'an du calendrier et l'âge des gens ne comptent pas la même chose.
+- L'année est un numéro qui part de 1, pas une date réelle : les savoirs couvrent des centaines de milliers d'années, une vraie date sauterait à chaque découverte.
+
+## Flèches de l'arc (23/12)
+- Seul l'arc use ses traits : le propulseur garde des sagaies qui ne s'épuisent pas (sa fiche dit « propulseur et sagaies »). Pour le changer : un bloc « munition » et une ressource sagaie, sans code.
+- Une flèche plantée dans une bête qui s'enfuit pour de bon est perdue ; elle ne se voit pas sur la bête.
+- À plusieurs sur une grosse bête, seule la flèche du meneur est comptée.
+- Un chasseur de la tribu reprend seul sa flèche manquée (elle revient à la réserve sans qu'on le voie se baisser), et ne taille pas de flèches : sans arc utilisable ni autre arme dans la barre, il attend.
+- Le fagot est tiré du dessin de l'arc déjà fait par PixelLab ; la flèche plantée est dessinée par code (`outils/assets_fleches.py`).
+## Déconstruire (23/12)
+- Défaire un bâtiment est immédiat (un peu de poussière) : personne ne vient le démonter pièce par pièce.
+- Les parcelles de la cité (maisons, champs) rendent toutes leurs matières, un bâtiment du camp la moitié des solides.
+- Les lits de feuilles, litières et feux de camp isolés ne se déconstruisent pas.
+## Tenue du personnage (23/12)
+
+- Le personnage montre un seul vêtement à la fois (celui qui protège le mieux) : la cape par-dessus la fourrure, le collier, le panier et les lunettes ne se voient que dans leur emplacement. Il faudrait des calques dessinés pour chaque geste.
+- Le collier, le torque et les lunettes portés n'ont encore aucun effet.
+- Pas de chaussures ni de coiffe : aucun emplacement « pieds » tant qu'aucun objet ne s'y porte.
+- La fenêtre n'habille que le personnage dirigé ; changer de personnage lui passe la tenue avec le sac.
+## Dégager le sol (23/12)
+- Le bâton à fouir est dessiné par code (`outils/assets_baton_fouir.py`), faute de crédit PixelLab ; il se tient d'une seule main, comme les autres outils. Son bruit est celui du pic, déjà validé.
+- Un rocher déchaussé donne deux pierres, jamais son silex ou son ocre : pour le minerai, il faut le pic.
+- Rien ne repousse là où l'on a dégagé. Les villageois ne dégagent pas d'eux-mêmes.
+- Dans la cité vue d'en haut, tracer un quartier écarte déjà la nature ; un bâtiment posé un à un, lui, demande d'avoir dégagé à pied.
+
+## Intérieur des habitations (23/12)
+- Pièces et meubles sont dessinés par code (`outils/assets_interieurs.py`), faute de crédit PixelLab ; chaque habitation a une seule disposition.
+- Un villageois autonome se repose toujours caché dans la hutte : on ne le voit pas dans la pièce.
+- Pas de son propre à la porte ni aux meubles : tout son attend l'accord d'Axel.

@@ -1,9 +1,9 @@
 class_name Atlas
 extends RefCounted
 ## Carte du monde qui se dévoile (demande d'Axel du 21/12) : le personnage choisi découvre les
-## cases autour de lui ; ce qu'il a vu reste dessiné sur la carte (terrain de chaque case, arbres et
-## rochers à l'encre, berges, bord de l'inconnu irrégulier), avec les lieux remarquables vus de près
-## et ce que la tribu a bâti. Réglages : data/carte/atlas.json. La carte est gardée dans la
+## cases autour de lui ; ce qu'il a vu reste dessiné sur la carte (terrain et relief de chaque case,
+## arbres, monts, dunes et vagues semés dessus), avec les lieux remarquables vus de près, les routes et
+## ce que la tribu a bâti. Ce script dit quoi montrer ; scripts/vue_atlas.gd le peint. Réglages : data/carte/atlas.json. La carte est gardée dans la
 ## sauvegarde de la carte (carte.vers_dict « atlas »).
 ##
 ## D'autres systèmes (villages, routes, marchands du monde vivant…) posent leurs propres repères
@@ -26,15 +26,15 @@ var epingles: Dictionary = {}
 var epingles_a_l_ecran := true
 var _grandes: Dictionary = {}       # chemin -> dessin de repère deux fois plus grand (téléphone)
 var _sols: Dictionary = {}          # morceau -> PackedByteArray (n + 2)² : rang du terrain, marge d'une case
-var _images: Dictionary = {}        # morceau -> Image n x n (la carte dessinée de ce morceau)
+var _images: Dictionary = {}        # morceau -> Image n x n (rang du terrain, lumière du relief, vue)
+var _lumieres: Dictionary = {}      # morceau -> PackedByteArray n x n : relief éclairé du nord-ouest
+var _semis: Dictionary = {}         # morceau -> symboles semés sur ses cases vues (voir semis)
+## clé -> {"points": [x, y, x, y…], "pavee"} : routes du monde vivant déjà vues
+var chemins: Dictionary = {}
 var _sales: Dictionary = {}         # morceaux dont le dessin est à refaire
 var _candidats: Dictionary = {}     # morceau -> [objets du morceau qui sont des lieux à marquer]
 var _dernier := Vector2i(1 << 30, 0)
-var _couleurs: Array = []           # rang du terrain -> Color
-var _motifs: Array = []             # rang du terrain -> [Color, part] ou []
 var _eau: Array = []                # rang du terrain -> vrai si c'est de l'eau
-var _encre := Color.BLACK
-var _encre_berge := Color.BLACK
 const VOISINS: Array[Vector2i] = [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]
 
 
@@ -43,15 +43,8 @@ func _init(c: Node) -> void:
 	conf = Donnees.atlas
 	n = c.n
 	case_u = c.case_u
-	var cl: Dictionary = conf.get("couleurs", {})
-	var mt: Dictionary = conf.get("motifs", {})
 	for t in c.gen.terrains:
-		_couleurs.append(Donnees.couleur(str(cl.get(t["id"], "pierre_2"))))
-		var m: Dictionary = mt.get(t["id"], {})
-		_motifs.append([] if m.is_empty() else [Donnees.couleur(str(m["couleur"])), float(m.get("part", 0.1))])
 		_eau.append(t.has("eau"))
-	_encre = Donnees.couleur(str(conf.get("encre", "terre_1")))
-	_encre_berge = Donnees.couleur(str(conf.get("encre_berge", "eau_1")))
 
 
 func case_de(p: Vector2) -> Vector2i:
@@ -154,7 +147,7 @@ func _garder(neufs: Dictionary, c: Vector2i) -> void:
 	for m in neufs:
 		vus[m] = neufs[m]
 		_retenir_sol(m)
-		# le bord à l'encre dépend des voisins : leur dessin est à refaire aussi
+		# le bord de l'inconnu s'arrondit d'après les cases voisines : leur dessin est à refaire aussi
 		for dy in range(-1, 2):
 			for dx in range(-1, 2):
 				if vus.has(m + Vector2i(dx, dy)):
@@ -180,10 +173,58 @@ func _retenir_sol(m: Vector2i) -> void:
 	else:
 		var i0 := m.x * n - 1
 		var j0 := m.y * n - 1
+		var bruts := []
 		for dj in cote:
 			for di in cote:
-				s[dj * cote + di] = carte.gen.sommet_brut(i0 + di, j0 + dj)[0]
+				var v: Array = carte.gen.sommet_brut(i0 + di, j0 + dj)
+				bruts.append(v)
+				s[dj * cote + di] = v[0]
+		_poser_rives(s, bruts, cote)
 	_sols[m] = s
+	_lumieres[m] = _eclairer(m)
+
+
+## Les rives d'un morceau recalculé, comme le générateur les pose (generateur_carte.morceau_etale) :
+## sans elles, la carte d'une partie rechargée perdait ses plages.
+func _poser_rives(s: PackedByteArray, bruts: Array, cote: int) -> void:
+	var gen = carte.gen
+	for k in s.size():
+		if str(bruts[k][2]) != "" or str(bruts[k][1]) == "montagne":
+			continue
+		var mer := false
+		var douce := false
+		for dj in range(maxi(0, k / cote - 1), mini(cote, k / cote + 2)):
+			for di in range(maxi(0, k % cote - 1), mini(cote, k % cote + 2)):
+				var e := str(bruts[dj * cote + di][2])
+				mer = mer or e == "mer"
+				douce = douce or (e != "" and e != "mer")
+		if mer:
+			s[k] = gen.index_terrain[gen.conf["cote"]["terrain"]]
+		elif douce:
+			s[k] = gen.index_terrain[gen.biome_def(str(bruts[k][1])).get("rive", "sable")]
+
+
+## La lumière du relief, du nord-ouest, case par case (128 : à plat). L'altitude n'est prise qu'une
+## case sur trois : le dessin l'adoucit entre deux.
+func _eclairer(m: Vector2i) -> PackedByteArray:
+	var res := PackedByteArray()
+	res.resize(n * n)
+	res.fill(128)
+	if region(m) >= 0:
+		return res
+	var pas := 3
+	var cote := n / pas + 2
+	var h := PackedFloat32Array()
+	h.resize(cote * cote)
+	for y in cote:
+		for x in cote:
+			h[y * cote + x] = carte.gen.altitude(m.x * n + (x - 1) * pas, m.y * n + (y - 1) * pas)
+	var force := float(conf.get("relief", 900.0))
+	for cj in n:
+		for ci in n:
+			var k := (cj / pas + 1) * cote + ci / pas + 1
+			res[cj * n + ci] = clampi(128 + int((2.0 * h[k] - h[k - 1] - h[k - cote]) * force), 0, 255)
+	return res
 
 
 ## Lieux remarquables des morceaux chargés autour de la case du personnage, dès qu'ils sont vus.
@@ -268,9 +309,16 @@ func image_epingle(chemin: String, grand := false) -> Texture2D:
 	return _grandes[chemin]
 
 
-## Ce qu'il faut de temps, à pied et à cette vitesse, pour aller de a à b (« 3 min »).
-func temps_de_marche(a: Vector2, b: Vector2, vitesse: float) -> String:
-	return str(conf.get("marche", "%d min")) % maxi(1, ceili(a.distance_to(b) / maxf(1.0, vitesse) / 60.0))
+## La distance de a à b, en mètres (« 340 m ») : une case du monde fait un mètre, le personnage en
+## fait près de deux de haut. Arrondie, pour que le nombre ne tremble pas à chaque pas.
+func distance_dite(a: Vector2, b: Vector2) -> String:
+	var d: Dictionary = conf.get("distance", {})
+	var m := a.distance_to(b) / maxf(0.1, float(d.get("unites_par_metre", 16)))
+	var pas := int(d.get("pas_pres", 5) if m < 100.0 else d.get("pas_loin", 10))
+	var n := str(maxi(pas, roundi(m / pas) * pas))
+	if n.length() > 3:
+		n = n.left(-3) + " " + n.right(3)
+	return str(d.get("mot", "%s m")) % n
 
 
 ## Dessine en tâche de fond les morceaux dont la carte a changé (budget en microsecondes).
@@ -284,51 +332,125 @@ func travailler(budget_us: int) -> void:
 			break
 
 
-## Le dessin du morceau m : une case de la carte par case du monde. Case vue : couleur de son
-## terrain, motif (arbre, rocher) sur quelques cases, berge à l'encre bleue, et trait d'encre le long
-## de l'inconnu. Case pas vue : transparente (le fond de la carte, la peau, se voit).
+## L'image du morceau m : un point par case, vue ou transparente. R : rang du terrain, G : lumière du
+## relief ; les couleurs, les bords arrondis et l'encre viennent de assets/shaders/carte_monde.gdshader.
 func _dessiner(m: Vector2i) -> void:
 	_sales.erase(m)
+	_semis.erase(m)
 	if not vus.has(m):
 		return
 	_retenir_sol(m)
 	var b: PackedByteArray = vus[m]
 	var s: PackedByteArray = _sols[m]
+	var l: PackedByteArray = _lumieres[m]
 	var cote := n + 2
-	var img := Image.create(n, n, false, Image.FORMAT_RGBA8)
-	var i0 := m.x * n
-	var j0 := m.y * n
+	var o := PackedByteArray()
+	o.resize(n * n * 4)
 	for cj in n:
 		for ci in n:
-			if b[cj * n + ci] == 0:
-				continue
-			var i := i0 + ci
-			var j := j0 + cj
-			var t := s[(cj + 1) * cote + ci + 1]
-			var col: Color = _couleurs[t]
-			var bord := false
-			var berge := false
-			for v: Vector2i in VOISINS:
-				var vi := ci + v.x
-				var vj := cj + v.y
-				var voisin_vu: bool
-				if vi >= 0 and vi < n and vj >= 0 and vj < n:
-					voisin_vu = b[vj * n + vi] != 0
-				else:
-					voisin_vu = vu(i + v.x, j + v.y)
-				if not voisin_vu:
-					bord = true
-					break
-				if not _eau[t] and _eau[s[(cj + 1 + v.y) * cote + ci + 1 + v.x]]:
-					berge = true
-			if bord:
-				col = _encre
-			elif berge:
-				col = _encre_berge
-			elif not _motifs[t].is_empty() and posmod(hash([i, j, "motif"]), 1000) < int(_motifs[t][1] * 1000.0):
-				col = _motifs[t][0]
-			img.set_pixel(ci, cj, col)
-	_images[m] = img
+			var k := cj * n + ci
+			# une case vue isolée s'efface, un trou d'une case se comble : le bord reste net
+			var autour := 0
+			if ci > 0 and ci < n - 1 and cj > 0 and cj < n - 1:
+				autour = b[k - 1] + b[k + 1] + b[k - n] + b[k + n]
+			else:
+				for v: Vector2i in VOISINS:
+					autour += int(vu(m.x * n + ci + v.x, m.y * n + cj + v.y))
+			if autour >= 3 or (b[k] != 0 and autour >= 2):
+				o[k * 4] = s[(cj + 1) * cote + ci + 1]
+				o[k * 4 + 1] = l[k]
+				o[k * 4 + 3] = 255
+	_images[m] = Image.create_from_data(n, n, false, Image.FORMAT_RGBA8, o)
+
+
+# ------------------------------------------------------------------ symboles semés
+## Ce qui est semé sur les cases vues du morceau m, du plus loin au plus près :
+## [[nom du symbole, hachage, position en cases]…]. Un symbole naît d'un hachage de sa case : il ne
+## bouge jamais. Réglages : data/carte/atlas.json « semis » (une grille par taille de symbole).
+func semis(m: Vector2i) -> Array:
+	if _sales.has(m):
+		_dessiner(m)
+	if _semis.has(m):
+		return _semis[m]
+	var res := []
+	if vus.has(m):
+		var b: PackedByteArray = vus[m]
+		var s: PackedByteArray = _sols[m]
+		var cote := n + 2
+		var froids := _froids(m)
+		for g in conf.get("semis", []):
+			var px := int(g["pas"][0])
+			var py := int(g["pas"][1])
+			for gy in range(floori(float(m.y * n) / py), ceili(float((m.y + 1) * n) / py) + 1):
+				for gx in range(floori(float(m.x * n) / px), ceili(float((m.x + 1) * n) / px) + 1):
+					var h := absi(hash([gx, gy, px, "semis"]))
+					var i := gx * px + h % px - m.x * n
+					var j := gy * py + (h >> 4) % py - m.y * n
+					if i < 0 or j < 0 or i >= n or j >= n or b[j * n + i] == 0:
+						continue
+					var t := s[(j + 1) * cote + i + 1]
+					var regles: Array = g["terrains"].get(carte.gen.terrains[t]["id"], [])
+					if regles.is_empty() or not _au_large(m, i, j, t, int(g.get("marge", 1))):
+						continue
+					var f := Vector2(i, j) / n
+					var froid: bool = lerpf(lerpf(froids[0], froids[1], f.x), lerpf(froids[2], froids[3], f.x), f.y) + float((h >> 8) % 100) / 400.0 < float(conf.get("froid_sous", 0.0))
+					var tirage := float((h >> 12) % 1000) / 1000.0
+					for r in regles:
+						tirage -= float(r["part"])
+						if tirage < 0.0:
+							res.append([str(r.get("froid", r["symbole"])) if froid else str(r["symbole"]), h >> 5,
+								Vector2(m * n) + Vector2(i, j) + Vector2(float((h >> 7) % 8), float((h >> 10) % 8)) / 8.0])
+							break
+		res.sort_custom(func(x, y): return x[2].y < y[2].y)
+	_semis[m] = res
+	return res
+
+
+## La case (i, j) du morceau est-elle à marge cases d'un autre milieu (terre ou eau) ? Un arbre ne
+## cache pas la rivière qui passe derrière lui.
+func _au_large(m: Vector2i, i: int, j: int, t: int, marge: int) -> bool:
+	for d: Vector2i in [Vector2i(-marge, 0), Vector2i(marge, 0), Vector2i(0, -marge), Vector2i(0, -2 * marge), Vector2i(0, 1)]:
+		var c := Vector2i(i, j) + d
+		var mv := m + Vector2i(floori(float(c.x) / n), floori(float(c.y) / n))
+		if not _sols.has(mv):
+			continue
+		var q := c - (mv - m) * n
+		if _eau[_sols[mv][(q.y + 1) * (n + 2) + q.x + 1]] != _eau[t]:
+			return false
+	return true
+
+
+## La température aux quatre coins du morceau : sapins et neige au froid, chênes au chaud.
+func _froids(m: Vector2i) -> Array:
+	if region(m) >= 0:
+		return [1.0, 1.0, 1.0, 1.0]
+	var g = carte.gen
+	return [g.temperature(m.x * n, m.y * n), g.temperature((m.x + 1) * n, m.y * n),
+		g.temperature(m.x * n, (m.y + 1) * n), g.temperature((m.x + 1) * n, (m.y + 1) * n)]
+
+
+## Retient les routes du monde vivant tracées en ce moment autour du personnage : la carte s'en
+## souvient quand on s'éloigne. La vue n'en montre que ce qui passe par des cases vues.
+func noter_routes() -> void:
+	var v = carte.get("vivant")
+	if v == null or not is_instance_valid(v):
+		return
+	var t: float = Etat.temps_jeu
+	var pas := maxi(1, int(conf.get("routes", {}).get("un_point_sur", 6)))
+	for r in v.routes_connues:
+		var f: float = v.avancement_route(r, t)
+		if f <= 0.0:
+			continue
+		var chemin: PackedVector2Array = r["points"][0]
+		var pts := []
+		for k in range(0, chemin.size(), pas):
+			var u := float(k) / maxf(1.0, chemin.size() - 1)
+			# une route se trace des deux bouts vers le milieu : son milieu manque d'abord
+			if u <= f * 0.5 or u >= 1.0 - f * 0.5:
+				pts.append_array([roundi(chemin[k].x), roundi(chemin[k].y)])
+			elif pts.size() > 0 and pts[-1] != null:
+				pts.append_array([null, null])
+		chemins[r["cle"]] = {"points": pts, "pavee": t >= float(r["pavee"])}
 
 
 ## Le monde (-1) ou la grotte (son rang) où se trouve le morceau m : chacun a sa propre carte.
@@ -384,7 +506,7 @@ func vers_dict() -> Dictionary:
 			if b[k] != 0:
 				bits[k >> 3] |= 1 << (k & 7)
 		v["%d,%d" % [m.x, m.y]] = Marshalls.raw_to_base64(bits)
-	return {"vus": v, "lieux": lieux, "marques": marques,
+	return {"vus": v, "lieux": lieux, "marques": marques, "chemins": chemins,
 		"epingles": epingles, "epingles_a_l_ecran": epingles_a_l_ecran}
 
 
@@ -404,7 +526,9 @@ func depuis_dict(d: Dictionary) -> void:
 				b[k] = 1
 		vus[m] = b
 		_sales[m] = true
+	_semis.clear()
 	lieux = d.get("lieux", {})
+	chemins = d.get("chemins", {})
 	marques = d.get("marques", {})
 	epingles = d.get("epingles", {})
 	epingles_a_l_ecran = bool(d.get("epingles_a_l_ecran", true))

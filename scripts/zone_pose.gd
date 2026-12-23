@@ -8,6 +8,7 @@ extends Node2D
 var _zone: Array = []             # [centre, distance min, distance max] (camp.zone_de_pose)
 var _plan := Vector2.ZERO
 var _gene: Node2D = null
+var cerne := false                # points plus gros, bordés de sombre : lisibles sur le sable comme sur l'herbe
 
 
 func montrer(zone: Array, plan: Vector2) -> void:
@@ -41,7 +42,11 @@ func _draw() -> void:
 	var rayon: float = _zone[2]
 	var n := maxi(12, int(TAU * rayon / pas))
 	for k in n:
-		_point(centre + Vector2.from_angle(TAU * k / n) * rayon, 1.0, teinte)
+		var q := centre + Vector2.from_angle(TAU * k / n) * rayon
+		if cerne:
+			_point(q - Vector2.ONE, 3.0, Color(Donnees.couleur("nuit_1"), 0.7))
+			teinte.a = 1.0
+		_point(q, 1.0, teinte)
 	var ecart := centre - _plan
 	if ecart.length() <= rayon:
 		return

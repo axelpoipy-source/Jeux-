@@ -286,6 +286,16 @@
       ]
     },
     {
+      "id": "degager",
+      "rubrique": "outils",
+      "titre": "Dégager le sol",
+      "texte": "Bâton à fouir en main, touche une herbe, un buisson, une souche ou un rocher pour l'enlever pour de bon. Garde la main appuyée : tout le cercle autour de toi se vide. Les arbres, eux, s'abattent d'abord à la hache.",
+      "declencheurs": [
+        "signal:baton_fouir_taille",
+        "fait:degager"
+      ]
+    },
+    {
       "id": "feu",
       "rubrique": "feu",
       "titre": "Le feu",
@@ -530,7 +540,7 @@
       "id": "neige",
       "rubrique": "climat",
       "titre": "Neige",
-      "texte": "La neige tombe l'hiver, sauf au désert. Elle glace et ralentit la marche : reste près du feu ou sous un abri.",
+      "texte": "La neige tombe l'hiver, dès l'automne en montagne et dans la toundra. Elle glace et ralentit : reste près du feu ou abrité.",
       "declencheurs": [
         "signal:meteo_neige"
       ]

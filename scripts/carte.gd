@@ -878,6 +878,13 @@ func biome_a(p: Vector2) -> String:
 	return sommet(roundi(p.x / case_u), roundi(p.y / case_u))[2]
 
 
+## Biome dont p a le climat et le temps : le sien, sauf si son terrain en suit un autre (« climat_de »
+## de data/carte/generation.json : les neiges éternelles des sommets, où il neige même l'été).
+func biome_climat_a(p: Vector2) -> String:
+	var s := sommet(roundi(p.x / case_u), roundi(p.y / case_u))
+	return str(gen.terrains[s[0]].get("climat_de", s[2]))
+
+
 ## Facteur de vitesse du terrain sous p (marais, neige, gué… ralentissent).
 func vitesse_a(p: Vector2) -> float:
 	var e := eau_a(p)
@@ -895,12 +902,44 @@ func vitesse_a(p: Vector2) -> float:
 			var t0: int = sommet(roundi(p.x / case_u), roundi(p.y / case_u))[0]
 			return float(gen.terrains[t0].get("vitesse", 1.0)) * f
 	var t: int = sommet(roundi(p.x / case_u), roundi(p.y / case_u))[0]
-	var v := float(gen.terrains[t].get("vitesse", 1.0)) * allure_du_temps(biome_a(p))
+	var v := float(gen.terrains[t].get("vitesse", 1.0)) * allure_du_temps(biome_climat_a(p))
 	# voies pavées du camp (bloc camp « vitesse_pres_du_camp ») : plus vite à portée du feu
 	var vc := float(Etat.camp_effets.get("vitesse_pres_du_camp", 1.0))
 	if vc != 1.0 and p.distance_to(Etat.camp_effets.get("centre", Vector2.INF)) < float(Donnees.camp.get("rayon_camp_px", 200)):
 		v *= vc
 	return v
+
+
+func _pays_chaud(biome: String) -> bool:
+	if _chauds.is_empty():
+		for b in Donnees.biomes["biomes"]:
+			_chauds[b] = int(Donnees.biomes["biomes"][b].get("climat", {}).get("chaleur", 0)) > 0 \
+				or Donnees.biomes["biomes"][b].get("sans_neige", false)
+	return _chauds.get(biome, false)
+
+
+## La neige de l'hiver couvre-t-elle le sol en p (« traces_pas » : saisons_neige, neige_tenue, sans_neige) ?
+## Jamais dans les pays chauds, ni sous terre.
+func neige_d_hiver(p: Vector2) -> bool:
+	var tp: Dictionary = Donnees.carte.get("traces_pas", {})
+	var s := sommet(roundi(p.x / case_u), roundi(p.y / case_u))
+	return str(Etat.saison().get("id", "")) in tp.get("saisons_neige", []) \
+		and Etat.avancement_saison() >= float(tp.get("neige_tenue", 0.5)) \
+		and not gen.terrains[s[0]]["id"] in tp.get("sans_neige", []) and not _pays_chaud(s[2]) and not gen.sous_terre(p)
+
+
+## Le sol de l'atelier quand on fabrique en p (data/ambiance, « atelier ») : la neige de l'hiver, sinon ce
+## que dit « sol_par_terrain » pour « biome/terrain », le terrain, ou le biome (sur l'eau).
+func sol_atelier(p: Vector2, decor: Dictionary) -> String:
+	var s := sommet(roundi(p.x / case_u), roundi(p.y / case_u))
+	var terrain: Dictionary = gen.terrains[s[0]]
+	if not terrain.has("eau") and neige_d_hiver(p):
+		return str(decor.get("sol_neige", ""))
+	var par: Dictionary = decor.get("sol_par_terrain", {})
+	for cle in ["%s/%s" % [s[2], terrain["id"]], terrain["id"], s[2]]:
+		if par.has(cle):
+			return str(par[cle])
+	return ""
 
 
 ## Trace de pas laissée en p (data/carte/generation.json « traces_pas ») : selon le sol (neige,
@@ -913,16 +952,11 @@ func trace_de_pas(p: Vector2) -> String:
 	var s := sommet(roundi(p.x / case_u), roundi(p.y / case_u))
 	var terrain: String = gen.terrains[s[0]]["id"]
 	var id: String = tp.get("terrains", {}).get(terrain, "")
-	if _chauds.is_empty():
-		for b in Donnees.biomes["biomes"]:
-			_chauds[b] = int(Donnees.biomes["biomes"][b].get("climat", {}).get("chaleur", 0)) > 0 \
-				or Donnees.biomes["biomes"][b].get("sans_neige", false)
-	var chaud: bool = _chauds.get(s[2], false)
-	if not chaud and str(Etat.saison().get("id", "")) in tp.get("saisons_neige", []) \
-			and Etat.avancement_saison() >= float(tp.get("neige_tenue", 0.5)) and not terrain in tp.get("sans_neige", []):
+	if neige_d_hiver(p):
 		return str(tp.get("neige", id))
-	if id == "" and not chaud and not terrain in tp.get("sans_neige", []):
-		var m := Etat.meteo(s[2])
+	var chaud := _pays_chaud(s[2])
+	if id == "" and not chaud and not terrain in tp.get("sans_neige", []) and not terrain in tp.get("sans_boue", []):
+		var m := Etat.meteo(biome_climat_a(p))
 		if str(m.get("id", "")) in tp.get("meteo_boue", []) and float(m.get("force", 0.0)) >= 0.5:
 			return str(tp.get("boue", ""))
 	return id
@@ -1006,7 +1040,7 @@ func climat_a(p: Vector2) -> Dictionary:
 ## Le climat d'une habitation est celui du pays où elle est bâtie (ses murs l'adoucissent : abri_ici).
 func _biome_ressenti(p: Vector2) -> String:
 	var rang := gen.rang_interieur(p)
-	return str(gen.interieurs[rang]["biome"]) if rang >= 0 else biome_a(p)
+	return str(gen.interieurs[rang]["biome"]) if rang >= 0 else biome_climat_a(p)
 
 
 ## Chaleur d'un feu qui rend des forces en p : {besoin, par_s, message} si un feu proche réchauffe
@@ -1237,14 +1271,14 @@ func objet_proche(p: Vector2, portee: float, besoins: Dictionary = {}) -> Node:
 	var vise := Etat.geste_vise()
 	var vise_px := Etat.portee_visee(vise)
 	for o in autour(p, maxf(maxf(portee, _portee_max()), vise_px) + 6.0):
-		if not o.visible or not o.est_interactif() or TriRamassage.ecarte(o):
+		if not o.offert() or not o.est_interactif() or TriRamassage.ecarte(o):
 			continue
 		var d: float = p.distance_to(o.position)
 		var lim: float = maxf(portee, o.portee()) + o.rayon_solide + 6.0
 		# l'entrée d'une grotte ne répond au bouton que devant sa bouche (au toucher, de partout)
 		if o.def.has("portee_bouton_px"):
 			lim = o.rayon_solide + float(o.def["portee_bouton_px"])
-		var voulu: bool = vise != "" and str(o.def.get("action", "")) == vise
+		var voulu: bool = repond_a(o, vise)
 		if voulu:
 			lim = maxf(lim, vise_px)
 		if d > lim:
@@ -1261,6 +1295,11 @@ func objet_proche(p: Vector2, portee: float, besoins: Dictionary = {}) -> Node:
 		if n_ > note and not _passe_avant_l_eau(meilleur, besoins):
 			meilleur = o
 	return meilleur
+
+
+## Cet objet répond-il au geste que dit l'outil tenu (Etat.geste_vise) ?
+func repond_a(o: Node, vise: String) -> bool:
+	return vise != "" and (str(o.def.get("action", "")) == vise or (vise == Defrichage.GESTE and o is ObjetCarte and Defrichage.vise(o)))
 
 
 ## Ce qui, tout près, compte plus que de boire même si l'on ne peut rien en faire : quelqu'un (il dit ce
@@ -1408,7 +1447,7 @@ func objet_sous(p: Vector2) -> Node:
 	# le nom au survol de la souris (PC) passe ici dix fois par seconde : seulement ce qui est assez
 	# près pour que son dessin couvre p (la plus grande image, une grotte, fait 480 px de large)
 	for o in autour(p, 280.0):
-		if not o.visible or not o.est_interactif():
+		if not o.offert() or not o.est_interactif():
 			continue
 		# au dessin près : le cadre d'un arbre déborde largement sur l'herbe et sur ce qui l'entoure
 		var v: int = o.toucher_en(p)
@@ -1584,6 +1623,10 @@ func retirer_objet(o: Node) -> void:
 	if places.has(o):
 		_sentiers_a_refaire()
 	places.erase(o)
+	# avec un arbre abattu part aussi sa souche
+	if o.epuise and traces:
+		for t in Donnees.camp.get("degager", {}).get("traces", []):
+			traces.retirer_a(t, o.position.x, o.position.y)
 	for e in morceaux.values():
 		e["noeuds"].erase(o)
 		e["solides"].erase(o)
