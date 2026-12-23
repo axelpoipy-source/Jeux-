@@ -95,6 +95,7 @@ func _deces() -> void:
 	await process_frame
 	var textes := func() -> String:
 		return " | ".join(p.hud._panneau.find_children("*", "Label", true, false).map(func(l): return l.text)) if p.hud._panneau else ""
+	var mort := func(qui) -> String: return "est morte" if int(qui["variante"]) == 2 else "est mort"
 	# un compagnon
 	var c: Dictionary = E.membres[2]
 	c["besoins"]["nourriture"] = 0.0
@@ -125,25 +126,33 @@ func _deces() -> void:
 	E._usure(m, 0.1)
 	var t: String = textes.call()
 	var suivant: Dictionary = E.membre(p.humain.membre_id)
-	verifier(p.hud._panneau_nom == "deuil" and "%s est mort de soif" % m["nom"] in t and "Tu joues maintenant %s" % suivant["nom"] in t, "celui qu'on joue meurt : %s" % t)
+	verifier(p.hud._panneau_nom == "deuil" and "%s %s de soif" % [m["nom"], mort.call(m)] in t and "Tu joues maintenant %s" % suivant["nom"] in t, "celui qu'on joue meurt : %s" % t)
 	verifier(paused, "le jeu attend qu'on ait lu")
 	p.hud.fermer_panneau()
 	suivant["besoins"]["eau"] = 0.0
 	suivant["besoins"]["sante"] = 0.0
 	E._usure(suivant, 0.1)
 	verifier(p.hud._panneau_nom == "defaite", "le dernier meurt : la défaite")
-	verifier("Le dernier membre de la tribu est mort de soif." in textes.call(), "il y a eu une tribu : %s" % textes.call())
+	verifier("%s, dernier membre de la tribu, %s de soif." % [suivant["nom"], mort.call(suivant)] in textes.call(), "il y a eu une tribu : %s" % textes.call())
 	p.hud.fermer_panneau()
+	# l'accord, au féminin comme au masculin, quelle que soit la cause
+	for v in [0, 1, 2]:
+		await p.nouvelle_partie(7)
+		E.membres[0]["variante"] = v
+		E.blesser(int(E.membres[0]["id"]), 1000.0, "un ours")
+		verifier(E.dernier_deces["fin"] == ("a été tuée par un ours" if v == 2 else "a été tué par un ours"), "variante %d : « %s »" % [v, E.dernier_deces["fin"]])
+		p.hud.fermer_panneau()
 	# seul depuis le début : pas un mot d'une tribu qui n'a jamais existé
 	await p.nouvelle_partie(7)
 	await process_frame
 	p.hud.fermer_panneau()
 	var seul: Dictionary = E.membres[0]
+	seul["variante"] = 2
 	seul["besoins"]["eau"] = 0.0
 	seul["besoins"]["sante"] = 0.0
 	E._usure(seul, 0.1)
 	var fin: String = textes.call()
-	verifier(p.hud._panneau_nom == "defaite" and "%s est mort de soif, sans avoir fondé de tribu." % seul["nom"] in fin and not "dernier membre" in fin and not "lignée" in fin, "mort seul : %s" % fin)
+	verifier(p.hud._panneau_nom == "defaite" and "%s %s de soif, sans avoir fondé de tribu." % [seul["nom"], mort.call(seul)] in fin and not "dernier membre" in fin and not "lignée" in fin, "mort seul : %s" % fin)
 	p.hud.fermer_panneau()
 	E.effacer_sauvegarde()
 
@@ -175,7 +184,7 @@ func _initialize() -> void:
 		E.mort.connect(noter)
 		durees[id] = avancer(m, 1000.0, [id])
 		E.mort.disconnect(noter)
-		verifier(fins == [root.get_node("Donnees").besoin(id)["mort"]], "sans rien faire : %s (%.0f s)" % [fins, durees[id]])
+		verifier(fins == [str(root.get_node("Donnees").besoin(id)["mort"]).format({"e": "e" if int(m["variante"]) == 2 else ""})], "sans rien faire : %s (%.0f s)" % [fins, durees[id]])
 	verifier(durees["eau"] >= 60.0 and durees["eau"] < durees["nourriture"], "la soif tue plus vite que la faim")
 
 	# au feu de la tribu

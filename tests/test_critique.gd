@@ -476,7 +476,7 @@ func _grotte_au_bouton() -> void:
 func _fin() -> void:
 	var d := root.get_node("Donnees")
 	for id in ["eau", "nourriture"]:
-		verifier(str(d.besoin(id).get("mort", "")).begins_with("est mort de "), "manque de %s : une vraie phrase" % id)
+		verifier(str(d.besoin(id).get("mort", "")).begins_with("est mort{e} de "), "manque de %s : une vraie phrase" % id)
 	var e := root.get_node("Etat")
 	var fins: Array = []
 	e.mort.connect(func(f): fins.append(f))

@@ -261,7 +261,7 @@ func _usure(m: Dictionary, delta: float) -> bool:
 				continue
 			m["besoins"][cible] = clampf(float(m["besoins"].get(cible, 0.0)) + float(b["a_zero"][cible]) * delta, 0.0, float(bc["max"]))
 			if m["besoins"][cible] <= 0.0:
-				_mourir(m, str(b.get("cause_a_zero", id)), str(b.get("mort_a_zero", b.get("mort", "est mort"))))
+				_mourir(m, str(b.get("cause_a_zero", id)), str(b.get("mort_a_zero", b.get("mort", "est mort{e}"))))
 				return true
 	return false
 
@@ -505,7 +505,7 @@ func _degats_climat(m: Dictionary, delta: float) -> bool:
 		m["besoins"][cible] = clampf(float(m["besoins"].get(cible, 0.0)) - perte * delta, 0.0, float(bc["max"]))
 		if m["besoins"][cible] <= 0.0:
 			var cause := str(d.get("cause", type))
-			_mourir(m, cause, str(d.get("mort", "est mort")))
+			_mourir(m, cause, str(d.get("mort", "est mort{e}")))
 			return true
 	return false
 
@@ -774,7 +774,7 @@ func _bilan_journalier() -> void:
 				faible = m
 		dire(t["message_deces"] % faible["nom"])
 		var manque := "nourriture" if sat_n < sat_e else "eau"
-		_mourir(faible, manque, str(Donnees.besoin(manque).get("mort", "est mort")))
+		_mourir(faible, manque, str(Donnees.besoin(manque).get("mort", "est mort{e}")))
 	besoins_change.emit()
 
 
@@ -849,13 +849,14 @@ func blesser(membre_id: int, degats: float, cause: String) -> void:
 	m["besoins"]["sante"] = max(0.0, float(m["besoins"].get("sante", 100.0)) - degats)
 	besoins_change.emit()
 	if m["besoins"]["sante"] <= 0.0:
-		_mourir(m, cause, "a été tué par %s" % cause)
+		_mourir(m, cause, "a été tué{e} par %s" % cause)
 
 
 ## fin : comment (« est mort de soif », « a été tué par un ours »), data/besoins.json « mort » ;
-## l'écran de fin reprend la même phrase.
+## l'écran de fin reprend la même phrase. « {e} » y prend l'accord du féminin.
 func _mourir(m: Dictionary, cause: String, fin: String) -> void:
 	membres.erase(m)
+	fin = fin.format({"e": "e" if Apparence.est_femme(m) else ""})
 	dernier_deces = {"id": int(m["id"]), "nom": str(m["nom"]), "fin": fin}
 	membre_mort.emit(m["id"], cause)
 	dire("%s %s." % [m["nom"], fin])

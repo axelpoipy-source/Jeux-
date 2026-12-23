@@ -3,7 +3,7 @@
   "defaite": {
     "note": "Écran de fin. {nom} et {fin} : le dernier mort et comment (« est mort de soif »). « _seul » : quand personne n'a jamais rejoint le premier humain, il n'y a pas eu de tribu.",
     "titre": "La lignée s'éteint",
-    "texte": "Le dernier membre de la tribu {fin}.",
+    "texte": "{nom}, dernier membre de la tribu, {fin}.",
     "titre_seul": "Ton voyage s'arrête",
     "texte_seul": "{nom} {fin}, sans avoir fondé de tribu."
   },

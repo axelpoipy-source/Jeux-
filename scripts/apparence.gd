@@ -18,6 +18,11 @@ static func silhouette(id: String) -> Dictionary:
 	return donnees()["silhouettes"][0]
 
 
+## Au féminin ? (pour accorder « est morte de soif »)
+static func est_femme(m: Dictionary) -> bool:
+	return silhouette_de_variante(int(m.get("variante", 0))).get("genre", "") == "femme"
+
+
 static func silhouette_de_variante(variante: int) -> Dictionary:
 	for s in donnees()["silhouettes"]:
 		if int(s["variante"]) == variante:
