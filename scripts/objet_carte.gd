@@ -806,6 +806,8 @@ func _epuiser() -> void:
 	if ep.has("animation_epuise") and sprite and sprite.sprite_frames.has_animation(ep["animation_epuise"]):
 		sprite.play(ep["animation_epuise"])
 	else:
+		if str(def.get("action", "")) == "abattre":
+			ArbreTombant.faire_tomber(self, carte.humain_proche(position, 60.0))
 		visible = false
 		# l'objet disparaît : il laisse sa trace (souche, éboulis, front de taille…)
 		if ep.has("trace") and carte.traces:

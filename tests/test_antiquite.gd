@@ -399,7 +399,7 @@ func _process(_delta: float) -> bool:
 	etat.signaler("cereales_cultivees")
 	verifier(tech.idee("charrue_lourde"), "la récolte éclaire la charrue lourde")
 	etat.ajouter(donnees.technologies_par_id["charrue_lourde"]["apprentissage"].get("cout", {}))
-	verifier(tech.commencer("charrue_lourde"), "la charrue lourde s'apprend (la moitié de l'Antiquité classique est maîtrisée)")
+	verifier(tech.commencer("charrue_lourde"), "la charrue lourde s'apprend (le moulin à eau est maîtrisé)")
 	verifier(donnees.technologies_par_id["charrue_lourde"]["age"] == "ages_intermediaires", "la charrue lourde ouvre l'onglet des âges intermédiaires")
 	etat.ajouter({"fer": 2, "bois": 2})
 	_partie.combiner({"fer": 2, "bois": 2}, true)

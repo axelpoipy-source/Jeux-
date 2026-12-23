@@ -59,6 +59,18 @@ func _process(_delta: float) -> bool:
 		verifier(_arbre != null, "un arbre à abattre près du départ")
 		_arbre._epuiser()
 		verifier(_trace(k, "souche", _arbre.position), "l'arbre abattu laisse une souche à son pied")
+		# il bascule au lieu de disparaître, à l'opposé du bûcheron, puis s'efface sans rien laisser
+		var tombants: Array = _arbre.get_parent().get_children().filter(func(o): return o.get_script() == load("res://scripts/arbre_tombant.gd"))
+		verifier(tombants.size() == 1 and tombants[0].position == _arbre.position and not _arbre.visible, "l'arbre abattu bascule autour de sa souche")
+		if tombants.size() == 1:
+			var tombant: Node2D = tombants[0]
+			for i in 31:
+				tombant._process(0.1)
+			verifier(absf(rad_to_deg(tombant.rotation)) > 75.0, "il finit couché (%d degrés)" % rad_to_deg(tombant.rotation))
+			for i in 25:
+				if not tombant.is_queued_for_deletion():
+					tombant._process(0.1)
+			verifier(tombant.is_queued_for_deletion(), "puis il s'efface")
 		_arbre.repousse_restante = 0.05
 		_arbre._revoir_traitement()
 		# --- rocher du décor cassé : éboulis
