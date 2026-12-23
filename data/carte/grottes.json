@@ -18,13 +18,13 @@
   "boucles": [1, 2],
   "culs_de_sac": [2, 4],
   "irregularite": 1.1,
-  "roles_note": "Une salle de chaque rôle au plus, attribuée de la plus lointaine à la plus proche de l'entrée (« loin » : une des salles les plus éloignées). chance : la grotte a-t-elle cette salle ? objets : ce qu'on y trouve ; ou = sol (posé par terre), paroi (contre la paroi du nord, face au joueur), centre ; nombre [min, max] ; biomes : seulement si l'entrée s'ouvre dans l'un d'eux.",
+  "roles_note": "Une salle de chaque rôle au plus, attribuée de la plus lointaine à la plus proche de l'entrée (« loin » : une des salles les plus éloignées). chance : la grotte a-t-elle cette salle ? objets : ce qu'on y trouve ; ou = sol (posé par terre), paroi (contre la paroi du nord, face au joueur), centre ; nombre [min, max] ; biomes : seulement si l'entrée s'ouvre dans l'un d'eux ; habitee : la salle d'une bête, toujours là quand elle vit dans cette grotte et jamais sinon (generation.json « tanieres » ; chance ne sert plus qu'aux grottes ouvertes avant le 23/12).",
   "roles": [
     {"id": "sanctuaire", "chance": 1.0, "loin": true, "objets": [
       {"id": "paroi_ornee", "ou": "paroi", "nombre": [2, 3]},
       {"id": "paroi_lisse", "ou": "paroi", "nombre": [1, 2]},
       {"id": "ocre_sol", "ou": "sol", "nombre": [2, 3]}]},
-    {"id": "tanniere", "chance": 0.45, "loin": true, "objets": [
+    {"id": "tanniere", "chance": 0.45, "habitee": "ours", "loin": true, "objets": [
       {"id": "ours", "ou": "centre", "nombre": [1, 1]},
       {"id": "ossements_ours", "ou": "sol", "nombre": [2, 4]}]},
     {"id": "lac", "chance": 0.8, "lac": true, "objets": [
@@ -58,6 +58,7 @@
     {"id": "craie_ronde", "ou": "sol", "nombre": [0, 1]}
   ],
   "ecart_objets_px": 20,
+  "devant_bete_px": [46, 30, 90],
   "ecart_parois_px": 52,
   "passage_libre_px": 13,
   "reflets_par_cases": 6,

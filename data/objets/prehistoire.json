@@ -3083,6 +3083,16 @@
           }
         },
         "directions": {
+          "couche": {
+            "feuille": "sprites/ours_pl_couche.png",
+            "animations": {
+              "idle": {
+                "ligne": 0,
+                "frames": 4,
+                "fps": 1.4
+              }
+            }
+          },
           "face": {
             "feuille": "sprites/ours_pl_face.png",
             "animations": {
@@ -3134,7 +3144,7 @@
           5.0
         ],
         "taniere": {
-          "note": "Tanière (data/carte/generation.json « tanieres ») : dort = heures du jour passées au fond (parts de journée, 0 = aube) ; hiberne = saisons passées à dormir. Le joueur averti à prevenir_px, qui passe abords_px (abords_hiver_px : la bête dort profondément) la fait sortir ; elle grogne avertissement_s, puis charge s'il reste, sans le suivre au-delà de poursuite_px. Elle ne garde sa tanière que si elle en est à moins de garde_px. Un feu, une torche en main ou un cri la tiennent comme les autres prédateurs.",
+          "note": "Tanière (data/carte/generation.json « tanieres ») : une grotte où l'on entre. dort = heures du jour passées dans sa salle, au fond (parts de journée, 0 = aube) ; hiberne = saisons passées à dormir. Pendant ce temps on ne la voit pas dehors, mais couchée dans sa salle (vue « couche ») ; aux autres heures la salle est vide et elle rôde dehors, autour de l'entrée. Le joueur est averti à prevenir_px (de l'entrée, ou de la bête couchée). Qui passe abords_px (abords_hiver_px : elle dort profondément) de l'entrée quand elle est dehors, ou de la bête couchée, la voit se dresser ; elle grogne avertissement_s, puis charge s'il reste, sans le suivre au-delà de poursuite_px. Elle ne garde l'entrée que si elle en est à moins de garde_px. Un feu, une torche en main ou un cri la tiennent comme les autres prédateurs.",
           "dort": [
             [
               0.22,
@@ -3153,8 +3163,9 @@
           "vitesse_retour_px_s": 16,
           "haleine_s": 3.5,
           "haleine_haut_px": 12,
-          "message_vue": "Des os, des poils… une tanière d'ours.",
-          "message_hiver": "Un ours dort là pour l'hiver. Ne le réveille pas.",
+          "message_vue": "Des os, des poils… un ours vit dans cette grotte.",
+          "message_hiver": "Un ours dort dans cette grotte tout l'hiver.",
+          "message_dedans": "Un ours dort là. Ne le réveille pas.",
           "message_grogne": "L'ours grogne : recule !"
         },
         "predateur": {
