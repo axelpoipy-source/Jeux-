@@ -288,7 +288,8 @@ func agir(acteur_id: int) -> void:
 	if def.has("evenement"):
 		Etat.signaler(def["evenement"])
 	var ep: Dictionary = def.get("epuisement", {})
-	if not ep.is_empty():
+	# un prédateur ne s'abat que sur la carte (objet_carte.gd) : ici, crier le fait seulement reculer
+	if not ep.is_empty() and pr.is_empty():
 		usages += 1
 		if usages >= int(ep.get("apres_usages", 1)):
 			_epuiser(true)
