@@ -605,6 +605,7 @@ const FORMES := {
 	"equiper": [TYPE_STRING], "choisir_case": [TYPE_STRING], "ranger_en_case": [TYPE_STRING, TYPE_STRING], "desequiper": [TYPE_STRING], "deposer": [TYPE_STRING, TYPE_INT, TYPE_BOOL],
 	"reprendre": [TYPE_STRING, TYPE_INT], "poser_a_terre": [TYPE_STRING, TYPE_INT], "evenement": [TYPE_STRING],
 	"appeler": [TYPE_DICTIONARY], "poser_chantier": [TYPE_STRING, TYPE_VECTOR2], "demonter": [TYPE_DICTIONARY], "tache": [TYPE_INT, TYPE_STRING],
+	"meubler": [TYPE_STRING, TYPE_VECTOR2], "deplacer_meuble": [TYPE_DICTIONARY, TYPE_VECTOR2], "reprendre_meuble": [TYPE_DICTIONARY],
 }
 
 
@@ -624,6 +625,9 @@ func _executer(id: int, h: Node2D, nom: String, a: Array) -> void:
 			if ok and o.def.has("chasse") and not o.abattue:
 				Chasse.accompagner(o, h, Chasse.coup(Chasse.arme(o.def))["duree"])
 			o.agir(h.membre_id)
+			if ok and o.est_habitation():
+				partie.interieurs.ouvrir(o)
+				passage = "habitation"
 			if ok and passage != "":
 				if passage == "interieur":
 					partie.monde.gen.ouvrir_grotte(partie.cle_grotte(o), o.position, partie.monde.biome_a(o.position), o.habitee)
@@ -666,10 +670,27 @@ func _executer(id: int, h: Node2D, nom: String, a: Array) -> void:
 			var o: Node = partie.monde.trouver(a[0])
 			if o != null:
 				camp.demonter(o)
+		"meubler":
+			var r: Dictionary = camp.recette(a[0])
+			if not r.is_empty() and a[1].is_finite() and _chez_lui(h, a[1]):
+				partie.interieurs.poser(r, a[1])
+		"deplacer_meuble":
+			var o: Node = partie.monde.trouver(a[0])
+			if o != null and a[1].is_finite() and _chez_lui(h, o.position):
+				partie.interieurs.deplacer(o, a[1])
+		"reprendre_meuble":
+			var o: Node = partie.monde.trouver(a[0])
+			if o != null and _chez_lui(h, o.position):
+				partie.interieurs.reprendre(o)
 		"tache":
 			var v = partie.humains.get(a[0])
 			if v != null and not Etat.diriges.has(a[0]) and (a[1] == "libre" or not camp.tache_def(a[1]).is_empty()):
 				v.confier(a[1])
+
+
+## Un invité n'aménage que la pièce où il se tient.
+func _chez_lui(h: Node2D, p: Vector2) -> bool:
+	return partie.monde.dedans(p) and partie.monde.lieu(p) == partie.monde.lieu(h.position)
 
 
 func _oublier_passager(o: Node) -> void:

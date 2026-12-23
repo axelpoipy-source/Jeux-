@@ -70,6 +70,7 @@ var livre: Dictionary = {}          # data/livre.json : chapitres du livre (rece
 var cite: Dictionary = {}           # data/cite.json : la cité (habitants, métiers, quartiers, vue d'en haut)
 var carte: Dictionary = {}          # data/carte/generation.json : carte vue de dessus (terrains, biomes, peuplement)
 var emprises: Dictionary = {}       # data/carte/emprises.json : boîte visible et base de chaque dessin du décor
+var interieurs: Dictionary = {}     # data/carte/interieurs.json : l'intérieur des habitations (pièces, lumière, meubles)
 var grottes: Dictionary = {}        # data/carte/grottes.json : intérieur des grottes (galeries, trouvailles, obscurité)
 var atlas: Dictionary = {}          # data/carte/atlas.json : carte du monde qui se dévoile (couleurs, lieux, zoom)
 var effets: Dictionary = {}        # data/effets.json : effets visuels des actions (particules)
@@ -183,6 +184,7 @@ func charger() -> void:
 	atlas = _lire(RACINE + "carte/atlas.json")
 	emprises = _lire(RACINE + "carte/emprises.json").get("objets", {})
 	grottes = _lire(RACINE + "carte/grottes.json")
+	interieurs = _lire(RACINE + "carte/interieurs.json")
 	monde_vivant = _lire(RACINE + "monde_vivant.json")
 	camp = _lire(RACINE + "camp.json")
 	cite = _lire(RACINE + "cite.json")

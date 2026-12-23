@@ -444,6 +444,10 @@ func climat_compose(biome: String, abri: Dictionary = {}) -> Dictionary:
 		c["froid"] = int(c["froid"]) - int(abri["froid_retire"])
 		if int(c["froid"]) <= 0:
 			c.erase("froid")
+	if abri.has("chaleur_retire") and c.has("chaleur"):
+		c["chaleur"] = int(c["chaleur"]) - int(abri["chaleur_retire"])
+		if int(c["chaleur"]) <= 0:
+			c.erase("chaleur")
 	if c.has("chaleur") and c.has("froid"):
 		var net := int(c["chaleur"]) - int(c["froid"])
 		c.erase("chaleur")

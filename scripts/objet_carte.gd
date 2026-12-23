@@ -39,6 +39,7 @@ var index := 0                # pour la géologie (scripts/minage.gd)
 var gisement: Dictionary = {}
 var minage_reste: Dictionary = {}
 var chantier: Dictionary = {}   # plan fantôme du camp : {"recette", "depose": {ressource: n}, "pris", "ancien"}
+var piece := -1                 # habitation : rang de sa pièce (scripts/interieurs.gd), -1 tant qu'on n'y est pas entré
 var contenu: Dictionary = {}    # ballot posé à terre : {ressource: nombre}
 var _depose_vu: Dictionary = {}  # dépôt déjà dessiné sur le plan
 var _montage: Tween = null      # pièces d'une poignée en train de se poser
@@ -470,6 +471,8 @@ func _prevenir_hote(geste: String, t: Dictionary) -> void:
 
 
 func duree_usage(meneur := true) -> float:
+	if meneur and est_habitation():
+		return 0.0
 	if epuise and restes > 0:
 		return float(def.get("epuisement", {}).get("restes", {}).get("duree_usage", 1.0))
 	if eteint:
@@ -511,6 +514,17 @@ func agir(acteur_id: int) -> void:
 ## Zone de stockage du camp (bloc « camp.stockage ») : elle s'ouvre au toucher (Hud.ouvrir_reserve).
 func est_depot() -> bool:
 	return _camp().has("stockage")
+
+
+## Une habitation de la tribu, où l'on entre (data/carte/interieurs.json).
+func est_habitation() -> bool:
+	return def.get("action", "") == "entrer" and Donnees.interieurs.get("batiments", {}).has(str(def.get("id", ""))) \
+		and carte != null and carte.get("interieurs") != null and carte.places.has(self)
+
+
+## Ce par quoi on passe d'un lieu à un autre : grotte, habitation, sortie.
+func est_entree() -> bool:
+	return def.has("passage") or est_habitation()
 
 
 ## Le ballot rend ce que le sac peut reprendre ; vide, il disparaît.
@@ -569,6 +583,11 @@ func maj_marque() -> void:
 
 
 func _agir(acteur_id: int, meneur: bool) -> void:
+	if meneur and est_habitation():
+		# le personnage dirigé entre ; un villageois fatigué, lui, s'y repose sans qu'on le suive
+		if carte.heros != null and carte.heros.get("distant") != true:
+			carte.heros.partie.passer(self)
+		return
 	if entaillable(meneur):
 		_entailler()
 		return
@@ -2370,6 +2389,8 @@ func vers_dict() -> Dictionary:
 		d["entaille_a"] = entaille_a
 	if not contenu.is_empty():
 		d["contenu"] = contenu.duplicate()
+	if piece >= 0:
+		d["piece"] = piece
 	return d
 
 
@@ -2384,6 +2405,7 @@ func depuis_dict(d: Dictionary) -> void:
 		eteint = not eteint
 		_maj_eteint()
 	chantier = d.get("chantier", {}).duplicate(true)
+	piece = int(d.get("piece", -1))
 	contenu.clear()
 	for id in d.get("contenu", {}):
 		contenu[str(id)] = int(d["contenu"][id])

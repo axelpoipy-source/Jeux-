@@ -2,6 +2,16 @@
   "note": "Notes de mises à jour montrées dans le petit onglet discret (rouleau de peau). La plus récente EN PREMIER. Une entrée par publication : id unique (date + lettre), date lisible, notes courtes pour un joueur (une phrase, sans jargon), chacune avec une icône (chemin sous assets/, 20x20 px fins conseillé). Marche à suivre : CLAUDE.md, section « Notes de mises à jour ».",
   "mises_a_jour": [
     {
+      "id": "2026-12-23zh",
+      "date": "23 décembre, nuit",
+      "notes": [
+        {"icone": "ui/icone_logement.png", "texte": "Entre pour de vrai dans ton abri, tes huttes et tes maisons : touche-les ou marche dans la porte."},
+        {"icone": "ui/icone_camp.png", "texte": "Aménage ton intérieur : lit, natte, foyer, table, panier, lampe… L'abri est tout petit, la maison bien plus grande."},
+        {"icone": "ui/plan_demonter.png", "texte": "Un meuble se déplace d'un toucher, ou se reprend : il rend tout ce qu'il a coûté."},
+        {"icone": "ui/besoin_sommeil.png", "texte": "Chez toi, tu es à l'abri de la pluie et du froid, et tu dors dans ton propre lit."}
+      ]
+    },
+    {
       "id": "2026-12-23zg",
       "date": "23 décembre, soir",
       "notes": [

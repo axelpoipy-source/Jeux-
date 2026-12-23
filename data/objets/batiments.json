@@ -3,7 +3,7 @@
     {
       "id": "abri_branches",
       "nom": "abri de branches",
-      "role": "Un premier toit de branches, à l'abri de la pluie et du soleil.",
+      "role": "Un petit toit de branches : on y entre, il y a la place d'un lit et d'une ou deux affaires.",
       "plan": "jeu",
       "categorie": "habitat",
       "sprite": {
@@ -24,6 +24,7 @@
       "libelle_action": "Entrer dans l'abri de branches",
       "duree_usage": 0.3,
       "portee_action_px": 4,
+      "portee_bouton_px": 14,
       "abri": {
         "rayon_px": 24,
         "froid_retire": 1,
@@ -66,7 +67,7 @@
     {
       "id": "tente_peaux",
       "nom": "hutte",
-      "role": "L'abri de branches couvert de cuir : plus chaud, plus de place.",
+      "role": "L'abri couvert de cuir : plus chaud, et plus de place dedans pour tes affaires.",
       "plan": "jeu",
       "categorie": "habitat",
       "sprite": {
@@ -87,6 +88,7 @@
       "libelle_action": "Entrer dans la hutte",
       "duree_usage": 0.3,
       "portee_action_px": 4,
+      "portee_bouton_px": 14,
       "abri": {
         "rayon_px": 28,
         "froid_retire": 2,
@@ -132,7 +134,7 @@
     {
       "id": "maison_torchis",
       "nom": "maison",
-      "role": "Des murs de terre et de paille : fraîche l'été, chaude l'hiver.",
+      "role": "Des murs de terre, frais l'été, chauds l'hiver, et une grande pièce à aménager.",
       "plan": "jeu",
       "categorie": "habitat",
       "sprite": {
@@ -153,6 +155,7 @@
       "libelle_action": "Entrer dans la maison",
       "duree_usage": 0.3,
       "portee_action_px": 4,
+      "portee_bouton_px": 14,
       "abri": {
         "rayon_px": 44,
         "froid_retire": 3,
@@ -235,6 +238,7 @@
       "id": "couche_peaux",
       "nom": "couche de fourrures",
       "plan": "jeu",
+      "meuble": {"plat": true},
       "sprite": {
         "feuille": "sprites/sommeil/couche_peaux_1.png",
         "cadre": [
@@ -266,6 +270,8 @@
       "id": "foyer_hutte",
       "nom": "foyer",
       "plan": "jeu",
+      "meuble": {"profondeur": 12},
+      "abri": {"rayon_px": 90, "froid_retire": 3, "rechauffe": {"besoin": "sante", "par_s": 0.5}, "message": "Le foyer réchauffe toute la pièce."},
       "categorie": "feu_camp",
       "sprite": {
         "feuille": "sprites/feu/foyer_hutte_pl_1.png",
@@ -307,6 +313,7 @@
       "id": "etabli_taille",
       "nom": "établi de taille",
       "plan": "jeu",
+      "meuble": {"profondeur": 10},
       "sprite": {
         "feuille": "sprites/etabli_taille_pl_1.png",
         "cadre": [

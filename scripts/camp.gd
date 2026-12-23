@@ -139,13 +139,13 @@ func maj_reserve() -> void:
 		return
 	var f := feu()
 	var zones := depots()
-	if zones.is_empty() and f != null and Etat.gestion_tribu and not Etat.invite:
+	if not zones.any(func(o): return not partie.monde.dedans(o.position)) and f != null and Etat.gestion_tribu and not Etat.invite:
 		var id: String = c["premier_depot"]
 		var p := proposer_place({"place_objet": id})
 		if is_nan(p.x):
 			p = f.position + Vector2(44, 10)
 		_faucher(rect_de(id, p).grow(2.0))
-		zones = [partie.monde.placer_objet(id, p.round())]
+		zones.append(partie.monde.placer_objet(id, p.round()))
 		Etat.dire(str(c.get("message_premier", "")))
 	var total := 0.0
 	for o in zones:
@@ -168,11 +168,12 @@ func maj_reserve() -> void:
 func pres_de_la_reserve(p: Vector2) -> bool:
 	if Etat.capacite_reserve <= 0.0:
 		return false
+	p = partie.monde.position_dehors(p)      # chez soi, on est au camp
 	var r := float(conf().get("reserve", {}).get("acces_px", 200))
 	var f := feu()
 	if f != null and p.distance_to(f.position) <= r:
 		return true
-	return depots().any(func(o): return p.distance_to(o.position) <= r)
+	return depots().any(func(o): return p.distance_to(partie.monde.position_dehors(o.position)) <= r)
 
 
 ## Pose à terre n unités de id : dans le ballot tout proche, sinon dans un nouveau. Vrai si c'est fait.
@@ -583,18 +584,26 @@ func poser_chantier(r: Dictionary, p: Vector2) -> Node:
 		return null
 	var carte: Node = partie.monde
 	var ancien_id := ""
+	var piece := -1
 	if r.has("remplace"):
 		var ancien := a_remplacer(r)
 		if ancien == null:
 			return null
 		p = ancien.position
 		ancien_id = ancien.def["id"]
+		piece = ancien.piece
+		if piece >= 0:
+			# ce qu'on a posé dedans y reste : on le retrouve dans le bâtiment amélioré
+			partie.interieurs.faire_sortir(piece)
+			ancien.piece = -1
 		carte.retirer_objet(ancien)
 	_faucher(rect_de(r["place_objet"], p).grow(2.0))
 	var o: Node = carte.placer_objet("chantier", p)
 	o.chantier = {"recette": r["id"], "depose": {}, "pris": {}}
 	if ancien_id != "":
 		o.chantier["ancien"] = ancien_id
+	if piece >= 0:
+		o.chantier["piece"] = piece
 	o.maj_plan()
 	carte.noter_etat(o)
 	Etat.essayer("fait:chantier")
@@ -714,7 +723,7 @@ func avancer_cite(o: Node, puiser: Callable) -> bool:
 func _achever(o: Node, r: Dictionary) -> void:
 	var p: Vector2 = o.position
 	partie.monde.retirer_objet(o)
-	partie.monde.placer_objet(r["place_objet"], p)
+	partie.interieurs.rendre_piece(partie.monde.placer_objet(r["place_objet"], p), int(o.chantier.get("piece", -1)))
 	Etat.dire("%s : terminé !" % str(Donnees.objets[r["place_objet"]].get("nom", r["place_objet"])).capitalize())
 	if r.has("evenement"):
 		Etat.signaler(r["evenement"])
@@ -751,7 +760,7 @@ func demonter(o: Node) -> void:
 	reservations.erase(o)
 	partie.monde.retirer_objet(o)
 	if ancien != "":
-		partie.monde.placer_objet(ancien, p)
+		partie.interieurs.rendre_piece(partie.monde.placer_objet(ancien, p), int(o.chantier.get("piece", -1)))
 	Etat.signaler("chantier_demonte")
 	_maj_effets()
 

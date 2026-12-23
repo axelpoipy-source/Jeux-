@@ -61,7 +61,7 @@ func _zoom() -> float:
 ## Position du personnage choisi (unités du monde).
 func _ici() -> Vector2:
 	if partie and partie.humain and is_instance_valid(partie.humain):
-		return partie.humain.position
+		return partie.monde.position_dehors(partie.humain.position)
 	return Vector2.ZERO
 
 

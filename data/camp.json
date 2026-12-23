@@ -22,6 +22,7 @@
   },
   "usages": {
     "note": "À quoi sert un bâtiment (demande d'Axel, 22/12) : icône et mots de chaque effet du bloc « camp » d'un objet, pour sa page du livre et le coin de sa carte. scripts/repertoire.gd usages().",
+    "interieur": {"icone": "ui/icone_camp.png", "texte": "On y entre et on l'aménage"},
     "places": {"icone": "ui/icone_logement.png", "texte": "%d places pour dormir"},
     "stockage": {"icone": "ui/reserve_ouvrir.png", "texte": "Réserve : %d de poids"},
     "conserve": {"icone": "ui/besoin_nourriture.png", "texte": "Les vivres s'y gardent"},

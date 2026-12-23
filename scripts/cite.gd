@@ -658,7 +658,7 @@ func _parcelle_libre(z: Rect2, gene: Array) -> bool:
 			var p := z.position + z.size * Vector2(i / 3.0, j / 3.0)
 			if carte.eau_a(p) != 0:
 				return false
-	return not carte.sous_terre(z.get_center()) and (carte.vivant == null or not carte.vivant.reserve(z.get_center()))
+	return carte.au_grand_air(z.get_center()) and (carte.vivant == null or not carte.vivant.reserve(z.get_center()))
 
 
 ## Trace un quartier : chaque parcelle libre devient un lot, que les habitants bâtiront seuls.

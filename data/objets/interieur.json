@@ -1,0 +1,250 @@
+{
+  "note": "Meubles et porte de l'intérieur des habitations (data/carte/interieurs.json, demande d'Axel du 23/12). Bloc « meuble » : se pose, se déplace et se reprend chez soi ; plat : étalé par terre (on marche dessus) ; dessous : le reste peut se poser dessus ; profondeur : place au sol, vers le fond, en unités.",
+  "objets": [
+    {
+      "id": "sortie_maison",
+      "nom": "porte",
+      "plan": "jeu",
+      "z": -4,
+      "sans_ombre": true,
+      "sprite": {
+        "feuille": "sprites/interieurs/seuil.png",
+        "cadre": [
+          20,
+          12
+        ],
+        "animations": {
+          "statique": {
+            "ligne": 0,
+            "frames": 1,
+            "fps": 1
+          }
+        }
+      },
+      "action": "sortir",
+      "libelle_action": "Sortir",
+      "duree_usage": 0.0,
+      "portee_action_px": 10,
+      "passage": "dehors"
+    },
+    {
+      "id": "natte",
+      "z": -2,
+      "nom": "natte tressée",
+      "role": "Une natte douce sous les pieds. On peut tout poser dessus.",
+      "plan": "jeu",
+      "categorie": "camp_plat",
+      "meuble": {
+        "plat": true,
+        "dessous": true
+      },
+      "sprite": {
+        "feuille": "sprites/interieurs/tapis.png",
+        "cadre": [
+          34,
+          22
+        ],
+        "animations": {
+          "statique": {
+            "ligne": 0,
+            "frames": 1,
+            "fps": 1
+          }
+        }
+      },
+      "action": "amenager",
+      "libelle_action": "Déplacer",
+      "duree_usage": 0.0,
+      "priorite_action": -3
+    },
+    {
+      "id": "siege_rondin",
+      "nom": "siège de rondin",
+      "role": "Un bout de tronc pour s'asseoir.",
+      "plan": "jeu",
+      "categorie": "meuble",
+      "meuble": {
+        "profondeur": 7
+      },
+      "sprite": {
+        "feuille": "sprites/interieurs/rondin.png",
+        "cadre": [
+          14,
+          14
+        ],
+        "animations": {
+          "statique": {
+            "ligne": 0,
+            "frames": 1,
+            "fps": 1
+          }
+        }
+      },
+      "action": "amenager",
+      "libelle_action": "Déplacer",
+      "duree_usage": 0.0,
+      "priorite_action": -3
+    },
+    {
+      "id": "table_basse",
+      "nom": "table basse",
+      "role": "Une planche fendue sur deux billots.",
+      "plan": "jeu",
+      "categorie": "meuble",
+      "meuble": {
+        "profondeur": 10
+      },
+      "sprite": {
+        "feuille": "sprites/interieurs/table.png",
+        "cadre": [
+          28,
+          18
+        ],
+        "animations": {
+          "statique": {
+            "ligne": 0,
+            "frames": 1,
+            "fps": 1
+          }
+        }
+      },
+      "action": "amenager",
+      "libelle_action": "Déplacer",
+      "duree_usage": 0.0,
+      "priorite_action": -3
+    },
+    {
+      "id": "ratelier_outils",
+      "nom": "râtelier à outils",
+      "role": "Deux fourches et une barre où pendre ses outils.",
+      "plan": "jeu",
+      "categorie": "meuble",
+      "meuble": {
+        "profondeur": 6
+      },
+      "sprite": {
+        "feuille": "sprites/interieurs/ratelier.png",
+        "cadre": [
+          28,
+          30
+        ],
+        "animations": {
+          "statique": {
+            "ligne": 0,
+            "frames": 1,
+            "fps": 1
+          }
+        }
+      },
+      "action": "amenager",
+      "libelle_action": "Déplacer",
+      "duree_usage": 0.0,
+      "priorite_action": -3
+    },
+    {
+      "id": "panier_provisions",
+      "nom": "panier à provisions",
+      "role": "Une petite réserve chez soi : ce qu'on y range sert à toute la tribu.",
+      "plan": "jeu",
+      "categorie": "meuble",
+      "meuble": {
+        "profondeur": 8
+      },
+      "sprite": {
+        "feuille": "sprites/interieurs/panier.png",
+        "cadre": [
+          16,
+          14
+        ],
+        "animations": {
+          "statique": {
+            "ligne": 0,
+            "frames": 1,
+            "fps": 1
+          }
+        }
+      },
+      "portee_action_px": 6,
+      "camp": {
+        "stockage": 25
+      },
+      "action": "examiner",
+      "libelle_action": "Ouvrir la réserve",
+      "duree_usage": 0.4,
+      "description": "Un panier d'osier rempli de provisions."
+    },
+    {
+      "id": "jarre_provisions",
+      "nom": "jarre à provisions",
+      "role": "Une bonne réserve chez soi, à l'abri des bêtes et de l'humidité.",
+      "plan": "jeu",
+      "categorie": "meuble",
+      "meuble": {
+        "profondeur": 8
+      },
+      "sprite": {
+        "feuille": "sprites/interieurs/jarre.png",
+        "cadre": [
+          16,
+          16
+        ],
+        "animations": {
+          "statique": {
+            "ligne": 0,
+            "frames": 1,
+            "fps": 1
+          }
+        }
+      },
+      "portee_action_px": 6,
+      "camp": {
+        "stockage": 50
+      },
+      "action": "examiner",
+      "libelle_action": "Ouvrir la réserve",
+      "duree_usage": 0.4,
+      "description": "Une jarre de terre cuite bien bouchée."
+    },
+    {
+      "id": "lampe_posee",
+      "nom": "lampe à graisse",
+      "role": "Une petite flamme qui éclaire la pièce la nuit.",
+      "plan": "jeu",
+      "categorie": "lampe",
+      "meuble": {
+        "profondeur": 6
+      },
+      "sprite": {
+        "feuille": "sprites/interieurs/lampe.png",
+        "cadre": [
+          12,
+          12
+        ],
+        "animations": {
+          "statique": {
+            "ligne": 0,
+            "frames": 1,
+            "fps": 1
+          }
+        }
+      },
+      "action": "amenager",
+      "libelle_action": "Déplacer",
+      "duree_usage": 0.0,
+      "priorite_action": -3,
+      "lumiere": {
+        "couleur": "feu_2",
+        "rayon_px": 80,
+        "energie": 0.75,
+        "scintillement": 0.08
+      },
+      "flammes": [
+        {
+          "type": "veilleuse",
+          "x": 0,
+          "y": -6
+        }
+      ]
+    }
+  ]
+}
