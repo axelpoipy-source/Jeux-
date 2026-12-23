@@ -1263,6 +1263,19 @@ func objet_a_ramasser(p: Vector2, r: float, actions: Array, exclus: Callable) ->
 	return meilleur
 
 
+## Le prédateur menaçant le plus proche de p, à moins de r. Chez un invité, l'humeur des bêtes n'est
+## pas connue : tout prédateur debout et tout proche compte.
+func predateur_menacant(p: Vector2, r: float) -> Node:
+	var res: Node = null
+	for o in autour(p, r):
+		var d: float = p.distance_to(o.position)
+		if d <= r and Chasse.est_predateur(o.def) and o.est_interactif() \
+				and (o.menacant() or (Etat.invite and not o.abattue and not o.fuit())):
+			r = d
+			res = o
+	return res
+
+
 ## Priorité d'action d'un objet : « priorite_action » de sa déclaration, sauf s'il comble un besoin
 ## (effet_besoins) tombé sous le seuil « prioritaire_sous » de data/besoins.json : il passe alors
 ## devant tout le reste (test en conditions réelles, 20/12 : debout dans la rivière, la soif au plus

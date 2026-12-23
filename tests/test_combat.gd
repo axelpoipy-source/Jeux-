@@ -107,7 +107,7 @@ func _jouer() -> void:
 	_p.humain.position = _lieu
 	await _attendre(func(): return false, 2.0)
 	var h = _p.humain
-	E.ajouter({"biface": 1, "epieu": 1, "arc": 1, "lance": 1})
+	E.ajouter({"biface": 1, "epieu": 1, "arc": 1, "fleche": 30, "lance": 1})
 	_heure(0.3)
 
 	# 1. la bête entend le pas de course, pas les pas lents
@@ -201,11 +201,72 @@ func _jouer() -> void:
 	h.aller_agir(b)
 	_v(await _attendre(func(): return b.blessures > 0, 4.0) < 4.0, "lance en main, on frappe le loup")
 	_v(await _attendre(func(): return b.fuit() or b.abattue, 8.0) < 8.0, "blessé, il bat en retraite")
+	b.blessures = int(b.def["chasse"]["robustesse"]) - 1
 	b.position = h.position + Vector2(20, 0)
 	b.agir(h.membre_id)
 	_v(b.abattue, "touché encore, il tombe")
 	b.agir(h.membre_id)
 	_v(b.epuise, "sa dépouille se dépèce")
+	# frapper ne met pas à l'abri : qui reste planté devant se fait mordre, sans en mourir
+	for id in ["loup", "ours"]:
+		_pre()
+		b = _bete(id, 26.0)
+		b.taniere = Vector2(INF, INF)
+		h.aller_agir(b)
+		var morsures := 0
+		var s2 := _sante()
+		var t2 := 0.0
+		var coups := 0
+		var avant2 := 0
+		while t2 < 40.0 and not b.abattue and not (b.fuit() and b._furie < 0.0) and _sante() > 0.0:
+			await process_frame
+			t2 += root.get_process_delta_time()
+			if b.blessures > avant2:
+				avant2 = b.blessures
+				coups += 1
+			if _sante() < s2 - 2.0:
+				morsures += 1
+			s2 = _sante()
+			if h.cible_objet == null and not h.occupe():
+				h.aller_agir(b)
+		_v(morsures >= 1 and _sante() > 25.0, "%s : il rend les coups (%d coups reçus, %d morsures, vie %d, %.1f s)" % [id, coups, morsures, _sante(), t2])
+		_p.monde.retirer_objet(b)
+	# main tenue : le prédateur qui arrive passe avant la cueillette, même en plein geste
+	for arme in ["lance", ""]:
+		_pre()
+		if arme != "":
+			E.equiper(arme)
+		else:
+			E.retirer({"lance": 1})
+		var silex: Array = []
+		for i in 12:
+			silex.append(_p.monde.placer_objet("silex_sol", _lieu + Vector2.from_angle(i) * 14.0))
+		b = _bete("loup", 100.0)
+		var cueilli := false
+		var defendu := false
+		var t3 := 0.0
+		while t3 < 8.0 and not defendu:
+			_p.ramasser_autour()
+			await process_frame
+			t3 += root.get_process_delta_time()
+			cueilli = cueilli or silex.any(func(x): return not is_instance_valid(x) or x.epuise)
+			defendu = b.blessures > 0 or (arme == "" and b.fuit())
+		_v(cueilli and defendu, "main tenue (%s) : il ramasse, puis fait face au loup" % (arme if arme != "" else "mains vides"))
+		for x in silex:
+			if is_instance_valid(x):
+				_p.monde.retirer_objet(x)
+		_p.monde.retirer_objet(b)
+	# toucher une bête éloignée suffit
+	_heure(0.3)
+	E.ajouter({"lance": 1})
+	E.equiper("lance")
+	_pre()
+	b = _bete("renne", 220.0)
+	await process_frame
+	_p.toucher_monde(b.position - Vector2(0, 10))
+	_v(h.cible_objet == b, "toucher un renne à 220 : il part vers lui")
+	_v(await _attendre(func(): return b.blessures > 0, 30.0) < 30.0, "et il l'atteint")
+	_p.monde.retirer_objet(b)
 	# mains vides : on crie, comme avant
 	E.retirer({"biface": 1, "epieu": 1, "arc": 1, "lance": 1})
 	_pre()

@@ -372,3 +372,10 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 - Une plante qui donne deux choses (orties : légume et fibres) est prise en entier dès qu'une des deux est cochée. Un chapitre entier coché vaut aussi pour ce qu'on n'a pas encore trouvé.
 - Le choix règle la main du joueur (cueillir, abattre, miner) ; chasser et pêcher dépendent toujours de l'outil en main, et les villageois suivent leur tâche. Un arbre qui donne bois et feuilles est abattu dès que l'un des deux est coché, hache en main. Toucher un objet précis le prend toujours.
 - L'icône du bouton est dessinée par code (`outils/assets_hud_discret.py`).
+
+## Flèches de l'arc (23/12)
+- Seul l'arc use ses traits : le propulseur garde des sagaies qui ne s'épuisent pas (sa fiche dit « propulseur et sagaies »). Pour le changer : un bloc « munition » et une ressource sagaie, sans code.
+- Une flèche plantée dans une bête qui s'enfuit pour de bon est perdue ; elle ne se voit pas sur la bête.
+- À plusieurs sur une grosse bête, seule la flèche du meneur est comptée.
+- Un chasseur de la tribu reprend seul sa flèche manquée (elle revient à la réserve sans qu'on le voie se baisser), et ne taille pas de flèches : sans arc utilisable ni autre arme dans la barre, il attend.
+- Le fagot est tiré du dessin de l'arc déjà fait par PixelLab ; la flèche plantée est dessinée par code (`outils/assets_fleches.py`).
