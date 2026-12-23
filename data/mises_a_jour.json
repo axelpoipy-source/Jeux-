@@ -2,6 +2,32 @@
   "note": "Notes de mises à jour montrées dans le petit onglet discret (rouleau de peau). La plus récente EN PREMIER. Une entrée par publication : id unique (date + lettre), date lisible, notes courtes pour un joueur (une phrase, sans jargon), chacune avec une icône (chemin sous assets/, 20x20 px fins conseillé). Marche à suivre : CLAUDE.md, section « Notes de mises à jour ».",
   "mises_a_jour": [
     {
+      "id": "2026-12-23zl",
+      "date": "23 décembre, soir (8)",
+      "notes": [
+        {
+          "icone": "ui/ressources/vetement_chaud.png",
+          "texte": "Ton sac te montre vêtu : cape, vêtement, collier et panier ont chacun leur place."
+        },
+        {
+          "icone": "ui/ressources/cape_fourrure.png",
+          "texte": "Touche un vêtement pour l'enfiler ; la cape par-dessus la fourrure tient encore plus chaud."
+        },
+        {
+          "icone": "ui/icone_sac.png",
+          "texte": "Le sac est plus grand, et te dit le nom et le poids de ce que tu touches."
+        },
+        {
+          "icone": "ui/ressources/baton_fouir.png",
+          "texte": "Taille un bâton à fouir : herbes, buissons, souches et rochers s'enlèvent pour de bon."
+        },
+        {
+          "icone": "ui/ressources/baton_fouir.png",
+          "texte": "Bâton en main, garde la main appuyée : tout le cercle se vide, prêt à bâtir."
+        }
+      ]
+    },
+    {
       "id": "2026-12-23zk",
       "date": "23 décembre, soir (7)",
       "notes": [
