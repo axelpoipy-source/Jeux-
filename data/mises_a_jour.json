@@ -2,6 +2,24 @@
   "note": "Notes de mises à jour montrées dans le petit onglet discret (rouleau de peau). La plus récente EN PREMIER. Une entrée par publication : id unique (date + lettre), date lisible, notes courtes pour un joueur (une phrase, sans jargon), chacune avec une icône (chemin sous assets/, 20x20 px fins conseillé). Marche à suivre : CLAUDE.md, section « Notes de mises à jour ».",
   "mises_a_jour": [
     {
+      "id": "2026-12-23zk",
+      "date": "23 décembre, soir (7)",
+      "notes": [
+        {
+          "icone": "ui/plan_deplacer.png",
+          "texte": "Un chantier mal placé ? Déplace-le, ce qui est déjà bâti le suit."
+        },
+        {
+          "icone": "ui/plan_demonter.png",
+          "texte": "Annule un chantier : tout ce que tu y as mis te revient."
+        },
+        {
+          "icone": "ui/plan_demonter.png",
+          "texte": "Déconstruis un bâtiment fini depuis la fenêtre Bâtiments : il rend la moitié du bois et de la pierre."
+        }
+      ]
+    },
+    {
       "id": "2026-12-23zj",
       "date": "23 décembre, soir (7)",
       "notes": [
