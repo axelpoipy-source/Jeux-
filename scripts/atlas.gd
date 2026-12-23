@@ -308,9 +308,16 @@ func image_epingle(chemin: String, grand := false) -> Texture2D:
 	return _grandes[chemin]
 
 
-## Ce qu'il faut de temps, à pied et à cette vitesse, pour aller de a à b (« 3 min »).
-func temps_de_marche(a: Vector2, b: Vector2, vitesse: float) -> String:
-	return str(conf.get("marche", "%d min")) % maxi(1, ceili(a.distance_to(b) / maxf(1.0, vitesse) / 60.0))
+## La distance de a à b, en mètres (« 340 m ») : une case du monde fait un mètre, le personnage en
+## fait près de deux de haut. Arrondie, pour que le nombre ne tremble pas à chaque pas.
+func distance_dite(a: Vector2, b: Vector2) -> String:
+	var d: Dictionary = conf.get("distance", {})
+	var m := a.distance_to(b) / maxf(0.1, float(d.get("unites_par_metre", 16)))
+	var pas := int(d.get("pas_pres", 5) if m < 100.0 else d.get("pas_loin", 10))
+	var n := str(maxi(pas, roundi(m / pas) * pas))
+	if n.length() > 3:
+		n = n.left(-3) + " " + n.right(3)
+	return str(d.get("mot", "%s m")) % n
 
 
 ## Dessine en tâche de fond les morceaux dont la carte a changé (budget en microsecondes).
