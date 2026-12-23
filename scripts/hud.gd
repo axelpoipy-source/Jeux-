@@ -431,19 +431,21 @@ var _habillage_applique: Dictionary = {}
 ## Habille fenêtres, boutons et infobulles au style de l'âge (data/technologies/branches.json,
 ## « ages[].interface » : fenetre_*). Rappelé à chaque ouverture de fenêtre : quand un nouvel âge
 ## s'ouvre, toute l'interface change d'habit d'un coup.
-func _habiller_theme(t: Theme) -> void:
-	var h := _habillage()
+func _habiller_theme(t: Theme, h := _habillage()) -> void:
 	if h == _habillage_applique or not h.has("fenetre_panneau"):
 		return
 	_habillage_applique = h
-	# marge en pixels fins de la texture (deux par unité d'interface)
+	# marge en pixels fins de la texture (deux par unité d'interface). Les marges d'un StyleBoxTexture se
+	# comptent en unités : données en pixels, les deux coins mangeaient toute l'image, il ne restait rien
+	# à répéter entre eux et la carte graphique y tirait des rayures (photo d'Axel du 23/12).
 	var m: float = float(h.get("fenetre_marge", 24))
 	var fen := _cuir(h["fenetre_panneau"], m / 2.0 + 2.0)
-	fen.set_texture_margin_all(m)
+	fen.set_texture_margin_all(m / Donnees.ECHELLE_ART)
+	fen.set_meta("marge_px", int(m))
 	t.set_stylebox("panel", "PanelContainer", fen)
 	for etat in ["normal", "hover", "pressed", "disabled", "focus"]:
 		var b := _cuir(h["fenetre_bouton_presse"] if etat == "pressed" else h["fenetre_bouton"], 3)
-		b.set_texture_margin_all(8)       # la couture est à 4 pixels fins du bord
+		b.set_texture_margin_all(4)       # 8 pixels fins ; la couture est à 4 du bord
 		b.set_content_margin(SIDE_LEFT, 5)
 		b.set_content_margin(SIDE_RIGHT, 5)
 		b.modulate_color = {"hover": Color(1.12, 1.1, 1.04), "disabled": Color(0.75, 0.72, 0.7)}.get(etat, Color.WHITE)

@@ -154,7 +154,7 @@ func _creer_panneau() -> void:
 	var h: Dictionary = hud._habillage()
 	if h.has("fenetre_bouton_presse"):
 		var st: StyleBoxTexture = hud._cuir(h["fenetre_bouton_presse"], 3)
-		st.set_texture_margin_all(8)
+		st.set_texture_margin_all(4)
 		for etat in ["normal", "focus", "read_only"]:
 			_nom.add_theme_stylebox_override(etat, st)
 	_nom.text_changed.connect(func(t): personne["nom"] = t)
