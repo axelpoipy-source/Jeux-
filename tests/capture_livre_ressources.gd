@@ -1,11 +1,14 @@
 extends SceneTree
 ## Captures du livre des ressources, des pages de bâtiments et de la fenêtre des points de savoir.
 ## Usage (avec un affichage, ex. xvfb-run) :
-##   godot --path . -s tests/capture_livre_ressources.gd -- dossier_sortie [largeur] [hauteur]
+##   godot --path . -s tests/capture_livre_ressources.gd -- dossier_sortie [largeur] [hauteur] [tout]
 
+## Avec « tout » en quatrième argument : tous les savoirs maîtrisés, les bâtiments les plus chargés.
+const VUES_TOUT := ["b:batir_four_potier", "b:batir_four_fondeur", "b:batir_champ", "b:batir_comptoir", "b:batir_maison_briques",
+	"b:batir_grenier", "b:batir_thermes", "b:dresser_stele", "camp", "arbre"]
 const VUES := ["r:colle", "r:resine", "r:ecorce_bouleau", "r:bois", "r:peau", "r:cuir", "r:pot", "r:lance", "r:baies", "r:cassiterite",
 	"b:construire_abri_branches", "b:batir_foyer_pierres", "b:batir_peau_provisions", "b:batir_fosse_reserve", "b:batir_enclos",
-	"livre", "camp", "arbre", "points", "savoir"]
+	"b:batir_metier_tisser", "b:batir_fumoir", "livre", "camp", "arbre", "points", "savoir", "s:poterie", "s:agriculture"]
 
 var _partie: Node
 var _n := 0
@@ -22,6 +25,10 @@ func _initialize() -> void:
 	root.add_child(_partie)
 
 
+func _tout() -> bool:
+	return _args.size() > 3 and _args[3] == "tout"
+
+
 func _montrer(v: String) -> void:
 	var hud = _partie.hud
 	hud.fermer_panneau()
@@ -29,6 +36,8 @@ func _montrer(v: String) -> void:
 		hud.ouvrir_ressource(v.substr(2))
 	elif v.begins_with("b:"):
 		hud.ouvrir_batiment(v.substr(2))
+	elif v.begins_with("s:"):
+		hud._ouvrir("savoir", v.substr(2))
 	elif v == "livre":
 		hud.ouvrir_livre()
 	elif v == "points":
@@ -45,9 +54,9 @@ func _process(_d: float) -> bool:
 		_partie.nouvelle_partie(7)
 	if _n == 6:
 		var t = root.get_node("Technologies")
-		for id in ["taille_silex", "maitrise_feu", "travail_peaux", "cordes_fibres", "emmanchement", "abri_branches", "fosse_stockage", "elevage"]:
+		for id in (t.etats.keys() if _tout() else ["taille_silex", "maitrise_feu", "travail_peaux", "cordes_fibres", "emmanchement", "abri_branches", "fosse_stockage", "elevage"]):
 			t.etats[id]["etat"] = "maitrisee"
-		for id in ["vannerie", "peche", "aiguille_os"]:
+		for id in (["vannerie", "peche", "aiguille_os", "poterie", "agriculture", "tissage", "nasse"] if not _tout() else []):
 			t.etats[id]["etat"] = "eclairee"
 		t.pratique = 7
 		root.get_node("Etat").ajouter({"bois": 3, "silex": 2, "fibres": 2, "mure": 4})
@@ -55,11 +64,12 @@ func _process(_d: float) -> bool:
 	if _n < 20:
 		return false
 	var k := (_n - 20) / 8
-	if k >= VUES.size():
+	var vues: Array = VUES_TOUT if _tout() else VUES
+	if k >= vues.size():
 		quit()
 		return true
 	if (_n - 20) % 8 == 0:
-		_montrer(VUES[k])
+		_montrer(vues[k])
 	elif (_n - 20) % 8 == 7:
-		root.get_texture().get_image().save_png("%s/%02d_%s.png" % [_args[0] if _args.size() > 0 else "user://", k, VUES[k].replace(":", "_")])
+		root.get_texture().get_image().save_png("%s/%02d_%s.png" % [_args[0] if _args.size() > 0 else "user://", k, vues[k].replace(":", "_")])
 	return false

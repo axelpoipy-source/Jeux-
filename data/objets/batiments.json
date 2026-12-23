@@ -3,6 +3,7 @@
     {
       "id": "abri_branches",
       "nom": "abri de branches",
+      "role": "Un premier toit de branches, à l'abri de la pluie et du soleil.",
       "plan": "jeu",
       "categorie": "habitat",
       "sprite": {
@@ -65,6 +66,7 @@
     {
       "id": "tente_peaux",
       "nom": "hutte",
+      "role": "L'abri de branches couvert de cuir : plus chaud, plus de place.",
       "plan": "jeu",
       "categorie": "habitat",
       "sprite": {
@@ -130,6 +132,7 @@
     {
       "id": "maison_torchis",
       "nom": "maison",
+      "role": "Des murs de terre et de paille : fraîche l'été, chaude l'hiver.",
       "plan": "jeu",
       "categorie": "habitat",
       "sprite": {

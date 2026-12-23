@@ -9,10 +9,12 @@ const COLONNES := 6
 const RANGS := 6
 const CASE := 19.0
 const LARGEUR := 118.0
+const BOUTON_SUITE := 13.0
 
 var genre := "ressources"      # ou « batiments »
 var ids: Array = []            # ressources (id) ou bâtiments (id de recette)
 var choix := ""
+var a_venir: Dictionary = {}   # bâtiments d'un savoir à découvrir : leur page se lit d'avance
 var neuves: Dictionary = {}    # pages pas encore vues : pastille sur leur case
 
 
@@ -48,6 +50,7 @@ func _remplir_page(p: VBoxContainer, i: int) -> void:
 
 # ------------------------------------------------------------------ page de gauche : tout, en icônes
 func _index(p: VBoxContainer) -> void:
+	_texte(p, str(_mots("titre_" + genre)), 9, "roux_2", true)
 	var grille := GridContainer.new()
 	grille.name = "Index"
 	grille.columns = COLONNES
@@ -62,6 +65,8 @@ func _index(p: VBoxContainer) -> void:
 		c.set_meta("page", id)
 		c.mouse_filter = Control.MOUSE_FILTER_PASS
 		grille.add_child(c)
+		if a_venir.has(id):
+			c.get_child(0).modulate = Color(1, 1, 1, 0.4)      # pas encore appris : pâle
 		if id == choix:
 			var cadre := Panel.new()
 			var st := StyleBoxFlat.new()
@@ -226,35 +231,137 @@ func _facon_savoir(p: VBoxContainer, tech: String) -> void:
 
 
 # ------------------------------------------------------------------ page de droite : un bâtiment
+## Ce qu'il est et ce qu'il coûte, ce qu'il fait en une phrase, puis avec quoi il fait quoi (demande
+## d'Axel, 23/12). Ce qui ne tient pas sur la page passe à la suite : rien n'est caché.
 func _page_batiment(p: VBoxContainer) -> void:
 	var rec := _recette(choix)
 	var objet := str(rec.get("place_objet", ""))
-	_entete(p, hud.dessin_objet(objet, 40), 36)
-	# le coût, sur plusieurs rangées au-delà de quatre matériaux
+	var tete := _rangee(p)
+	tete.add_theme_constant_override("separation", 4)
+	_image(tete, hud.dessin_objet(objet, 32), Vector2(40, 32))
+	var col := _colonne(tete, 74)
+	col.add_theme_constant_override("separation", 1)
+	_texte(col, _majuscule(_nom(choix)), 9)
 	var cout: Dictionary = rec.get("cout", {})
 	var rang: HBoxContainer = null
-	for k in cout.size():
-		if k % 4 == 0:
-			rang = _rangee(p)
-		var id: String = cout.keys()[k]
-		_ressource(rang, id, int(cout[id]), cout.size() >= 3)
+	var pris := 0.0
+	for id in cout:
+		var large := 15.0 + ThemeDB.fallback_font.get_string_size("×%d" % int(cout[id]), HORIZONTAL_ALIGNMENT_LEFT, -1, 8).x
+		if rang == null or pris + large > 74.0:      # la suite du prix passe dessous
+			rang = _rangee(col)
+			rang.alignment = BoxContainer.ALIGNMENT_BEGIN
+			rang.add_theme_constant_override("separation", 2)
+			pris = 0.0
+		pris += large
+		_ressource(rang, id, int(cout[id]), true)
+	_texte(p, Repertoire.role(objet), 7)
+	var manque := Repertoire.savoir_manquant(rec) if not Etat.savoir_atteint(rec) else ""
+	if manque != "":
+		_lien_savoir(p, str(_mots("a_apprendre")), manque)
 	_filet(p)
+	var blocs := []
 	for u in Repertoire.usages(objet):
-		var bloc := _colonne(p, LARGEUR)
-		bloc.set_meta("facon", true)
+		blocs.append(_bloc_usage(p, u))
+	_repartir(p, blocs)
+
+
+## Un usage : son icône et ses mots ; ce qui entre et ce qui sort, en images puis en toutes lettres.
+func _bloc_usage(p: VBoxContainer, u: Dictionary) -> VBoxContainer:
+	var bloc := _colonne(p, LARGEUR)
+	bloc.set_meta("usage", true)
+	bloc.modulate.a = 0.0           # montré une fois à sa place (_repartir)
+	if u.has("savoir"):
+		_lien_savoir(bloc, str(_mots("avec_savoir")), u["savoir"])
+	if u["texte"] != "":
 		var r := _rangee(bloc)
 		r.alignment = BoxContainer.ALIGNMENT_BEGIN
 		if u["icone"] != "":
 			_image(r, Donnees.texture(u["icone"]), Vector2(14, 14))
-		if u["texte"] != "":
-			_texte(_colonne(r, 100.0 if u["icone"] != "" else 116.0), u["texte"], 7)
-			if not u.get("sortie", {}).is_empty():
-				r = _rangee(bloc)
-		if not u.get("sortie", {}).is_empty():
-			_quantites(r, u.get("entree", {}))
-			_texte(r, "›", 10)
-			_quantites(r, u["sortie"])
-	_tenir_dans_la_page(p)
+		_texte(_colonne(r, 100.0 if u["icone"] != "" else LARGEUR), u["texte"], 7)
+	for id in u.get("liste", []):
+		var rangs := bloc.get_children().filter(func(c): return c.has_meta("liste") and c.get_child_count() < 8)
+		var r: HBoxContainer = rangs[0] if not rangs.is_empty() else _rangee(bloc)
+		r.set_meta("liste", true)
+		_ressource(r, id, 0, true)
+	if not u.get("sortie", {}).is_empty():
+		var entree: Dictionary = u.get("entree", {})
+		var r := _rangee(bloc)
+		for q in [entree, u["sortie"]]:
+			if q == u["sortie"] and not entree.is_empty():
+				_image(r, Donnees.texture("ui/livre_fleche.png"), Vector2(10, 10))
+			for id in q:
+				_ressource(r, id, int(q[id]), true)
+		var noms := func(q: Dictionary) -> String: return ", ".join(q.keys().map(func(id): return Donnees.nom_ressource(id)))
+		var mot: String = noms.call(u["sortie"]) if entree.is_empty() else "%s › %s" % [noms.call(entree), noms.call(u["sortie"])]
+		_texte(bloc, _majuscule(mot), 7, "roux_3", true)
+	return bloc
+
+
+## Le savoir qui manque : toucher la ligne ouvre sa fenêtre.
+func _lien_savoir(p: Control, mot: String, tech: String) -> void:
+	var r := _rangee(p)
+	_image(r, Donnees.texture("ui/icone_arbre.png"), Vector2(14, 14))
+	_texte(_colonne(r, 100), mot % str(Donnees.technologies_par_id[tech]["nom"]).get_slice(" (", 0), 7, "roux_3")
+	hud.au_toucher(r, func(): hud._ouvrir("savoir", tech))
+
+
+## Répartit les usages entre la page et ses suites, d'après leur hauteur réelle.
+func _repartir(p: VBoxContainer, blocs: Array) -> void:
+	await get_tree().process_frame
+	await get_tree().process_frame
+	if not is_instance_valid(p) or blocs.is_empty() or not is_instance_valid(blocs[0]) or blocs[0].is_queued_for_deletion():
+		return
+	var ecart := p.get_theme_constant("separation")
+	var debut: float = blocs[0].position.y
+	var bas := PAGE.y - 14.0
+	var total := debut - ecart
+	for b in blocs:
+		total += b.size.y + ecart
+	var parts := [blocs]
+	if total > bas:
+		bas = PAGE.y - 6.0 - BOUTON_SUITE - 2.0      # le bouton tient dans la marge du bas
+		parts = [[]]
+		var y := debut
+		for b in blocs:
+			if y + b.size.y > bas and not parts[-1].is_empty():
+				parts.append([])
+				y = debut
+			parts[-1].append(b)
+			y += b.size.y + ecart
+	for b in blocs:
+		b.modulate.a = 1.0
+	if parts.size() == 1:
+		return
+	var suite := Button.new()
+	suite.name = "Suite"
+	suite.focus_mode = Control.FOCUS_NONE
+	suite.add_theme_font_size_override("font_size", 8)
+	for e in ["normal", "hover", "pressed"]:
+		var st := StyleBoxFlat.new()
+		st.bg_color = Donnees.couleur("sable_1" if e == "pressed" else "sable_2")
+		st.border_color = Donnees.couleur("roux_3")
+		st.set_border_width_all(1)
+		st.set_corner_radius_all(3)
+		suite.add_theme_stylebox_override(e, st)
+	for c in ["font_color", "font_hover_color", "font_pressed_color"]:
+		suite.add_theme_color_override(c, Donnees.couleur("roux_2"))
+	suite.add_theme_color_override("font_shadow_color", Color.TRANSPARENT)
+	add_child(suite)
+	suite.size = Vector2(64, BOUTON_SUITE)
+	suite.position = _coin_page(1) + Vector2((PAGE.x - 64) / 2, PAGE.y - BOUTON_SUITE - 1)
+	p.tree_exiting.connect(suite.queue_free)
+	blocs[0].tree_exiting.connect(suite.queue_free)      # une autre page : sa suite s'en va avec elle
+	var etat := {"n": 0}
+	var montrer := func():
+		for k in parts.size():
+			for b in parts[k]:
+				b.visible = k == etat["n"]
+		suite.text = "%s %d/%d" % [_mots("suite"), etat["n"] + 1, parts.size()]
+	suite.pressed.connect(func():
+		etat["n"] = (etat["n"] + 1) % parts.size()
+		Sons.interface("page")
+		montrer.call())
+	montrer.call()
 
 
 # ------------------------------------------------------------------ morceaux de page
@@ -343,7 +450,7 @@ func _ressource(r: Control, id: String, n: int, petit := false) -> void:
 	paire.mouse_filter = Control.MOUSE_FILTER_PASS
 	paire.set_meta("ressource", id)
 	r.add_child(paire)
-	_image(paire, Donnees.dessin_ressource(id, "icone" if petit else "dessin_sac"), Vector2(12, 18) if petit else Vector2(18, 18))
+	_image(paire, Donnees.dessin_ressource(id, "icone" if petit else "dessin_sac"), Vector2(13, 14) if petit else Vector2(18, 18))
 	if n > 0:
 		_texte(paire, "×%d" % n, 8)
 	hud.au_toucher(paire, hud.ouvrir_ressource.bind(id))
