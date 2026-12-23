@@ -20,6 +20,7 @@ var cible_objet: Node = null
 var _geste_restant := 0.0
 var _geste_fin: Callable
 var _enfant := false
+var _feuille := ""                   # dessin porté en ce moment (data/sommeil.json « gens »)
 var _tenue := ""
 var _revoir_tenue := 0.0
 var _cadences: Dictionary = {}       # animation -> [images par unité parcourue, fps]
@@ -42,7 +43,7 @@ var _icone_manque: Texture2D = null  # ce qui lui manque (eau, nourriture…) qu
 var _manque_dessine := ""
 var _suit := false                   # marche derrière le meneur (tribu sans feu)
 var _couche := false                 # allongé pour dormir (voir _coucher)
-var _offset_debout := Vector2.ZERO
+var _sommeil: Sommeil = null         # la couverture, le souffle et les z de celui qui dort
 var _effet: Dictionary = {}          # effet visuel du geste en cours (data/effets.json)
 var _effet_vers = null
 var _effet_attente := 0.0
@@ -94,6 +95,7 @@ func mettre_a_jour_apparence() -> void:
 		decl = v.duplicate(true)
 	else:
 		decl["feuille"] = v
+	_feuille = str(decl["feuille"])
 	_cadences = FabriqueSprites.cadences(decl)
 	_sources = FabriqueSprites.sources(decl)
 	_outil_anim = ""
@@ -106,6 +108,12 @@ func mettre_a_jour_apparence() -> void:
 		ancien.queue_free()
 	add_child(sprite)
 	sprite.play(_nom_repos())
+	if _sommeil:
+		_sommeil.rhabiller()
+
+
+func feuille() -> String:
+	return _feuille
 
 
 func peut_travailler() -> bool:
@@ -169,8 +177,8 @@ func geste(duree: float, fin: Callable, vers = null, anim := "action") -> void:
 	_effet = Effets.du_geste(anim)
 	_effet_vers = vers
 	_effet_attente = float(_effet.get("decalage_s", 0.3))
-	if anim == "dormir" and not sprite.sprite_frames.has_animation("dormir"):
-		_coucher(vers)
+	if anim == "dormir":
+		_coucher(vers, _geste_restant)
 		return
 	sprite.speed_scale = 1.0
 	var tenu := _geste_outille(anim, vers)
@@ -358,20 +366,31 @@ func _taille() -> Vector2:
 	return t.get_size() if t else Vector2(16, 26)
 
 
-## Dormir : sans dessin « allongé » dans sa feuille, le personnage se couche sur le côté, sur le lit
-## (vers) s'il y en a un, sinon là où il est ; il reste immobile jusqu'au réveil.
-func _coucher(vers) -> void:
-	if vers is Vector2:
+## Dormir (demande d'Axel du 23/12) : il s'allonge dans le lit (vers), tire la couverture et respire,
+## ou se blottit par terre ; scripts/sommeil.gd joue la scène. duree : temps de sommeil, réveil compris.
+func _coucher(vers, duree := INF) -> void:
+	var lit: Node2D = _lit_sous(vers if vers is Vector2 else position)
+	var reglage: Dictionary = Donnees.sommeil.get("lits", {}).get(lit.def.get("id", ""), {}) if lit else {}
+	if vers is Vector2 and not reglage.get("dedans", false):
 		position = vers + Vector2(0, 1)       # un rien devant le lit pour être dessiné par-dessus
 	_couche = true
 	vue = ""
-	sprite.play(_nom_repos())
-	sprite.speed_scale = 0.0
-	sprite.rotation = -PI / 2.0              # pieds à droite, tête à gauche
-	# décalage dans le repère de l'image tournée : le corps se pose au milieu du lit
-	# (sprite.position appartient au réglage « dans l'eau », on n'y touche pas)
-	_offset_debout = sprite.offset
-	sprite.offset += Vector2(6, 10)
+	_maj_outil_main()
+	_sommeil = Sommeil.new()
+	add_child(_sommeil)
+	_sommeil.commencer(self, lit, reglage, duree)
+	queue_redraw()
+
+
+## L'objet où l'on dort, posé en p (déduit de la place : un autre appareil n'envoie que la position).
+func _lit_sous(p: Vector2) -> Node2D:
+	if carte == null:
+		return null
+	for o in carte.places:
+		if is_instance_valid(o) and o.def.get("effet_besoins", {}).has("sommeil") \
+				and o.position.distance_to(p) <= float(Donnees.sommeil.get("rayon_lit_px", 3.0)):
+			return o
+	return null
 
 
 func dort() -> bool:
@@ -382,9 +401,11 @@ func _lever() -> void:
 	if not _couche:
 		return
 	_couche = false
-	sprite.rotation = 0.0
-	sprite.offset = _offset_debout
+	if _sommeil:
+		_sommeil.finir()
+		_sommeil = null
 	sprite.speed_scale = 1.0
+	queue_redraw()
 
 
 ## Liseré clair autour du personnage dirigé, quand un feuillage le couvre ou la nuit : il se dessine
@@ -884,7 +905,7 @@ func _draw() -> void:
 	for k in 12:
 		var a := TAU * k / 12.0
 		pts.append(Vector2(round(cos(a) * 6.0), round(sin(a) * 2.0) - 0.5))
-	if not en_bateau():         # sur l'eau, c'est l'embarcation qui porte l'ombre
+	if not en_bateau() and not _couche:         # sur l'eau, c'est l'embarcation qui porte l'ombre
 		draw_colored_polygon(pts, ombre)
 	# la tâche confiée, en petit au-dessus de la tête ; un liseré sous celui que l'on dirige
 	if selectionne and partie and partie.humains.size() > 1:

@@ -71,6 +71,7 @@ var emprises: Dictionary = {}       # data/carte/emprises.json : boîte visible 
 var grottes: Dictionary = {}        # data/carte/grottes.json : intérieur des grottes (galeries, trouvailles, obscurité)
 var atlas: Dictionary = {}          # data/carte/atlas.json : carte du monde qui se dévoile (couleurs, lieux, zoom)
 var effets: Dictionary = {}        # data/effets.json : effets visuels des actions (particules)
+var sommeil: Dictionary = {}       # data/sommeil.json : comment on dort (lits, couvertures, souffle)
 var flammes: Dictionary = {}       # data/flammes.json : flammes animées de ce qui brûle, arbre en feu
 var alimentation: Dictionary = {}   # data/alimentation.json : familles d'aliments, repas variés
 var ensemble: Dictionary = {}       # data/ensemble.json : jouer à plusieurs (liaison, couleurs, messages)
@@ -187,6 +188,7 @@ func charger() -> void:
 	reglages = _lire(RACINE + "reglages.json")
 	alimentation = _lire(RACINE + "alimentation.json")
 	effets = _lire(RACINE + "effets.json")
+	sommeil = _lire(RACINE + "sommeil.json")
 	flammes = _lire(RACINE + "flammes.json")
 	pistes = _lire(RACINE + "pistes.json")
 	ensemble = _lire(RACINE + "ensemble.json")
