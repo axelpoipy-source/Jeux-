@@ -1132,7 +1132,8 @@ func _portee_max() -> float:
 	if _portee_max_u < 0.0:
 		_portee_max_u = 0.0
 		for id in Donnees.objets:
-			_portee_max_u = maxf(_portee_max_u, float(Donnees.objets[id].get("portee_action_px", 0)))
+			var chassable: bool = Donnees.objets[id].has("chasse")
+			_portee_max_u = maxf(_portee_max_u, float(Donnees.objets[id].get("portee_action_px", 0)) + (Chasse.portee_max() if chassable else 0.0))
 	return _portee_max_u
 
 

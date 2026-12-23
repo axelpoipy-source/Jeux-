@@ -140,7 +140,8 @@
         },
         "chasse": {
           "puissance": 1,
-          "degats": 1
+          "degats": 1,
+          "allonge_px": 8
         }
       },
       "au_sol": [
@@ -169,7 +170,8 @@
         },
         "chasse": {
           "puissance": 1,
-          "degats": 1
+          "degats": 1,
+          "allonge_px": 8
         }
       },
       "au_sol": [
@@ -198,7 +200,8 @@
         },
         "chasse": {
           "puissance": 2,
-          "degats": 2
+          "degats": 2,
+          "allonge_px": 16
         }
       },
       "au_sol": [
@@ -226,9 +229,9 @@
           }
         },
         "chasse": {
-          "portee_px": 10,
           "puissance": 4,
-          "degats": 3
+          "degats": 3,
+          "allonge_px": 18
         }
       },
       "au_sol": [

@@ -33,14 +33,143 @@ static func arme(def: Dictionary, meneur := true) -> String:
 	return res
 
 
-## Ce que l'arme en main ajoute à la distance d'où l'on frappe (arc, propulseur, lance jetée).
-static func portee_arme(def: Dictionary) -> float:
-	var id := arme(def)
-	return float(_arme(id).get("portee_px", 0)) if id != "" else 0.0
+static func reglages(bloc: String) -> Dictionary:
+	return Donnees.chasse.get(bloc, {})
+
+
+static func est_predateur(def: Dictionary) -> bool:
+	return def.get("comportement", {}).has("predateur")
+
+
+## Celui qui agit peut-il frapper cette bête (arme assez forte), ou dépecer sa dépouille ? Sinon, un
+## prédateur s'effraie à grands cris.
+static func a_traquer(o: Node, meneur := true) -> bool:
+	return o.def.has("chasse") and "abattue" in o and (o.abattue or arme(o.def, meneur) != "")
+
+
+## Demi-largeur du corps de la bête : l'allonge d'une arme se compte à partir de là.
+static func corps(o: Node) -> float:
+	return o._largeur * float(reglages("coup").get("corps", 0.32))
+
+
+static func arme_de_jet(id: String) -> bool:
+	return _arme(id).has("portee_px")
+
+
+## Distance d'où le coup porte : le biface et la lance touchent de près, l'arc et le propulseur de loin.
+static func portee_coup(o: Node, meneur := true) -> float:
+	if o.abattue:
+		return corps(o) + 8.0
+	var id := arme(o.def, meneur)
+	if arme_de_jet(id):
+		return float(o.def.get("portee_action_px", 0)) + float(_arme(id)["portee_px"])
+	return corps(o) + float(_arme(id).get("allonge_px", 8))
+
+
+## Distance d'où l'on peut lancer la chasse (toucher, bouton main) : le personnage s'approche lui-même.
+static func portee_visee(o: Node) -> float:
+	return maxf(portee_coup(o), float(reglages("poursuite").get("viser_px", 110)))
+
+
+## La plus grande distance d'où une bête peut être visée (Carte._portee_max).
+static func portee_max() -> float:
+	var jet := 0.0
+	for id in Donnees.ressources:
+		jet = maxf(jet, float(_arme(id).get("portee_px", 0)))
+	return jet
+
+
+## Ce qu'une bête entend du chasseur, selon son allure (data/chasse.json « approche »).
+static func bruit(h: Node2D) -> float:
+	var c := reglages("approche")
+	var part: float = float(h.get("allure_vue") if h.get("allure_vue") != null else 0.0) / maxf(1.0, float(h.get("vitesse")))
+	if part < 0.08:
+		return float(c.get("immobile", 1.0))
+	if part < float(c.get("lent_sous", 0.66)):
+		return float(c.get("lent", 1.0))
+	return float(c.get("course" if part >= float(c.get("course_des", 1.3)) else "marche", 1.0))
+
+
+## Le geste de l'arme id : {"duree", "impact", "vol"} (secondes, secondes, unités par seconde).
+static func coup(id: String) -> Dictionary:
+	var c := reglages("coup")
+	return {"duree": float(c.get("duree_s", 0.8)), "impact": float(c.get("impact_s", 0.4)), "vol": float(c.get("vol_px_s", 300))}
+
+
+## h frappe la bête o, ou dépèce sa dépouille. Le coup porte à l'instant où l'arme touche, pas à la fin
+## du geste ; le chasseur se fend vers la bête, puis la chasse continue d'elle-même (_suite).
+static func attaquer(o: Node, h: Node2D, meneur := true) -> void:
+	if o.abattue:
+		h.geste(o.duree_usage(meneur), func():
+			if is_instance_valid(o):
+				_faire(o, h)
+			_suite(o, h, meneur), o.position, str(reglages("reaction").get("anim_depecer", "cueillir")))
+		return
+	var id := arme(o.def, meneur)
+	var c := coup(id)
+	if meneur and not Etat.invite:
+		accompagner(o, h, c["duree"])
+	var ou: Vector2 = o.position
+	h.geste(c["duree"], func(): _suite(o, h, meneur), ou, str(Donnees.personnage.get("gestes", {}).get("chasser", "lancer")))
+	var depart: float = float(c["impact"]) / maxf(0.1, h.sprite.speed_scale)
+	var vol: float = h.position.distance_to(ou) / maxf(1.0, float(c["vol"])) if arme_de_jet(id) else 0.0
+	h.au_moment(depart, vol, func(): if is_instance_valid(o): porter(o, h, meneur))
+	if not arme_de_jet(id):
+		h.se_fendre(o, portee_coup(o, meneur) * 0.7)
+
+
+## L'arme arrive : la bête est-elle encore là ?
+static func porter(o: Node, h: Node2D, meneur := true) -> void:
+	if not is_instance_valid(h) or o.epuise or o.abattue or not o.est_interactif() or arme(o.def, meneur) == "":
+		return
+	var c := reglages("coup")
+	var d: float = h.position.distance_to(o.position)
+	var lim := portee_coup(o, meneur)
+	var touche: bool = d <= lim + float(c.get("tolerance_px", 12))
+	if arme_de_jet(arme(o.def, meneur)):
+		touche = d <= lim * 1.3 and (not o.fuit() or o._rng.randf() < float(c.get("precision_fuite", 1.0)))
+	if touche:
+		_faire(o, h)
+		return
+	o.alarmer(h.position)
+	if o.carte.effets:
+		o.carte.effets.emettre("terre", o.position, o.position - h.position)
+	if meneur and h.partie and h.partie.hud:
+		h.partie.hud.phrase_au_dessus(str(Donnees.chasse.get("message_manque", "")), h)
+
+
+## L'effet du geste : chez l'hôte s'il est ailleurs (jeu à plusieurs).
+static func _faire(o: Node, h: Node2D) -> void:
+	if Etat.invite:
+		h.partie.ensemble.agir(o)
+	else:
+		o.agir(h.membre_id)
+
+
+## Après un coup, la chasse continue sans rien toucher : on suit la bête, on refrappe, on dépèce. Un
+## prédateur qui bat en retraite n'est pas poursuivi.
+static func _suite(o: Node, h: Node2D, meneur: bool) -> void:
+	if not is_instance_valid(h) or h.distant:
+		return
+	if is_instance_valid(o) and o.est_interactif() and not (est_predateur(o.def) and not o.abattue and o.fuit()) \
+			and a_traquer(o, meneur) and o.verifier(meneur)["ok"]:
+		h.aller_agir(o)
+	elif not meneur:
+		h.liberer_apres_chasse()
+
+
+## Quelqu'un est mordu ou bousculé : il recule d'un pas, rougit un instant, son geste est interrompu.
+static func bousculer(h: Node2D, depuis: Vector2) -> void:
+	if h != null and is_instance_valid(h) and h.has_method("encaisser"):
+		h.encaisser(depuis)
+
+
+static func riposte(def: Dictionary) -> Dictionary:
+	return def.get("chasse", {}).get("riposte", taille(def).get("riposte", {}))
 
 
 static func chasseurs_requis(def: Dictionary) -> int:
-	return int(taille(def).get("chasseurs", 1))
+	return int(def.get("chasse", {}).get("chasseurs", taille(def).get("chasseurs", 1)))
 
 
 ## Les adultes de la tribu assez près de la bête pour frapper avec le meneur.
