@@ -2,6 +2,28 @@
   "note": "Notes de mises à jour montrées dans le petit onglet discret (rouleau de peau). La plus récente EN PREMIER. Une entrée par publication : id unique (date + lettre), date lisible, notes courtes pour un joueur (une phrase, sans jargon), chacune avec une icône (chemin sous assets/, 20x20 px fins conseillé). Marche à suivre : CLAUDE.md, section « Notes de mises à jour ».",
   "mises_a_jour": [
     {
+      "id": "2026-12-23s",
+      "date": "23 décembre, fin d'après-midi",
+      "notes": [
+        {
+          "texte": "Au bronze, ta tribu devient une cité : ses habitants travaillent et bâtissent seuls.",
+          "icone": "ui/mises_a_jour/village.png"
+        },
+        {
+          "texte": "Le bouton Bâtiments ouvre une vue d'en haut : trace des quartiers, la cité les remplit.",
+          "icone": "ui/icone_logement.png"
+        },
+        {
+          "texte": "Paysans, bâtisseurs, bûcherons : règle le nombre de chacun dans Métiers.",
+          "icone": "ui/barre/tribu.png"
+        },
+        {
+          "texte": "Touche Marcher pour redescendre dans les rues avec ton personnage.",
+          "icone": "ui/icone_camp.png"
+        }
+      ]
+    },
+    {
       "id": "2026-12-23r",
       "date": "23 décembre, après-midi (7)",
       "notes": [
