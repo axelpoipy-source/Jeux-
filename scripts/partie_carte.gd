@@ -903,19 +903,28 @@ func _process(delta: float) -> void:
 
 
 # ------------------------------------------------------------------ toucher et actions
+## Quand le joueur a choisi ce qu'il ramasse et que rien d'autre n'est sous la main, la main va le
+## chercher aussi loin que le ramassage continu : sans cela elle s'effacerait à deux pas du silex voulu.
 func objet_a_portee(h: Node2D) -> Node:
-	return monde.objet_proche(h.position, h.portee, _besoins_de(h))
+	var o: Node = monde.objet_proche(h.position, h.portee, _besoins_de(h))
+	if o == null and TriRamassage.actif():
+		o = monde.objet_a_ramasser(h.position, float(Donnees.ramassage_continu.get("rayon", 56)), TriRamassage.gestes(), h.evite)
+	return o
 
 
 func agir_le_plus_proche() -> void:
 	if humain == null or humain.occupe():
 		return
-	var o = monde.objet_proche(humain.position, humain.portee, _besoins_de(humain))
+	var o = objet_a_portee(humain)
 	if o == null:
+		if TriRamassage.actif():
+			Etat.refuser_pour("tri")
 		return
 	# un poisson visé harpon en main, plus loin que le bras : on fait les quelques pas jusqu'à la berge
 	if str(o.def.get("action", "")) == Etat.geste_vise() and o.verifier()["ok"] \
 			and humain.position.distance_to(o.position) > maxf(humain.portee, o.portee()) + o.rayon_solide:
+		humain.aller_agir(o)
+	elif TriRamassage.actif() and str(o.def.get("action", "")) in TriRamassage.gestes():
 		humain.aller_agir(o)
 	else:
 		agir_sur(o)
@@ -938,7 +947,7 @@ func ramasser_autour() -> void:
 		o = monde.objet_a_ramasser(humain.position, Etat.portee_visee(vise), [vise], humain.evite)
 	if o == null:
 		o = monde.objet_a_ramasser(humain.position, float(conf.get("rayon", 56)),
-				conf.get("actions", ["ramasser", "cueillir"]), humain.evite)
+				TriRamassage.gestes(), humain.evite)
 	if o:
 		humain.aller_agir(o)
 	elif monde.ramassage_trop_lourd:

@@ -2,6 +2,28 @@
   "note": "Notes de mises à jour montrées dans le petit onglet discret (rouleau de peau). La plus récente EN PREMIER. Une entrée par publication : id unique (date + lettre), date lisible, notes courtes pour un joueur (une phrase, sans jargon), chacune avec une icône (chemin sous assets/, 20x20 px fins conseillé). Marche à suivre : CLAUDE.md, section « Notes de mises à jour ».",
   "mises_a_jour": [
     {
+      "id": "2026-12-23z",
+      "date": "23 décembre, soir",
+      "notes": [
+        {
+          "icone": "ui/barre/tri.png",
+          "texte": "Le panier au-dessus de la main choisit ce que tu ramasses : tout, ou seulement ce que tu coches."
+        },
+        {
+          "icone": "ui/reperes/croix.png",
+          "texte": "Touche la carte pour y poser tes propres repères : eau, gibier, danger…"
+        },
+        {
+          "icone": "ui/reperes/oeil.png",
+          "texte": "Ouvre ou ferme l'œil d'un repère pour le voir à l'écran, avec le temps de marche."
+        },
+        {
+          "icone": "ui/poids.png",
+          "texte": "Tu portes plus lourd : 40 kg dans ton sac, et 55 avec un panier."
+        }
+      ]
+    },
+    {
       "id": "2026-12-23y",
       "date": "23 décembre, soir",
       "notes": [
