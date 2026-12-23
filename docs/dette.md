@@ -364,3 +364,8 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 - Gouverner : les matières de la cité et celles de la tribu restent séparées, l'atelier ne se sert que des secondes.
 - Gouverner : les liens de parenté ne sont pas suivis, les héritiers sont les plus jeunes adultes de la tribu. Durée des règnes et effets des décrets réglés par calcul, pas par une vraie partie.
 - Deux modèles de maison seulement (torchis, briques) plus la hutte : une grande ville montre beaucoup de maisons semblables.
+
+## Choisir ce que l'on ramasse (23/12)
+- Les aliments se choisissent par famille (baies, fruits, céréales…), pas plante par plante ; une plante qui donne deux choses (orties : légume et fibres) est prise en entier dès qu'une des deux est voulue.
+- Le choix ne règle que la main (ramasser, cueillir, fouiller) du joueur : abattre, miner et chasser dépendent toujours de l'outil en main, et les villageois suivent leur tâche. Toucher un objet précis le prend toujours.
+- L'icône du bouton est dessinée par code (`outils/assets_hud_discret.py`).

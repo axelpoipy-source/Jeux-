@@ -44,6 +44,7 @@ var _pince_zoom := 0.0
 var _geste := 1.0          # pincement du pavé tactile cumulé depuis le dernier cran de zoom
 var _bouton_agir: Button
 var _bouton_agir_tactile := false
+var _bouton_tri: Button           # au-dessus de la main : ce qu'elle ramasse (scripts/tri_ramassage.gd)
 var _agir_tenu_s := 0.0   # depuis combien de temps la touche d'action (ou le bouton main) est tenue
 var _bouton_carte: Button         # carte du monde qui se dévoile (vue de dessus, scripts/atlas.gd)
 var _bouton_camp: Button          # bâtiments (vue de dessus), à côté de l'arbre des savoirs
@@ -232,6 +233,10 @@ func _ready() -> void:
 	_bouton_agir.action_mode = BaseButton.ACTION_MODE_BUTTON_PRESS
 	_bouton_agir.pressed.connect(_agir)
 	_racine.add_child(_bouton_agir)
+	# juste au-dessus : tout ramasser, ou seulement ce qu'on choisit (demande d'Axel, 23/12)
+	_bouton_tri = _ajouter_bouton("tri", "tri", func(): basculer("tri"), _racine)
+	_bouton_tri.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
+	_bouton_tri.visible = false
 
 	# Les messages ne s'affichent pas sur l'écran de jeu (immersion) : ils vont dans la bulle
 	# « Aide et astuces », en bas à gauche, qui s'anime et compte les nouveaux.
@@ -283,6 +288,7 @@ func _ready() -> void:
 	Etat.recette_decouverte.connect(func(_id): _sur_deblocage())
 	Etat.inventaire_change.connect(_maj_livre_neuf)
 	Etat.inventaire_change.connect(_maj_stock)
+	Etat.inventaire_change.connect(_maj_tri)
 	Etat.equipement_change.connect(_maj_stock)
 	Etat.inventaire_change.connect(barre.maj)
 	Etat.equipement_change.connect(barre.maj)
@@ -356,6 +362,11 @@ func _placer_barre() -> void:
 		return
 	var ecran := _taille_ecran()
 	barre.placer(ecran, _bulle.offset_right + 3, ecran.x + _bouton_agir.offset_left - 3)
+	var c := _cote_barre()
+	_bouton_tri.offset_right = roundf((_bouton_agir.offset_left + _bouton_agir.offset_right + c) / 2)
+	_bouton_tri.offset_left = _bouton_tri.offset_right - c
+	_bouton_tri.offset_bottom = _bouton_agir.offset_top - 5
+	_bouton_tri.offset_top = _bouton_tri.offset_bottom - c
 
 
 ## Taille de l'écran en unités d'interface.
@@ -371,6 +382,7 @@ func initialiser() -> void:
 	_chutes.clear()
 	_butin.vider()
 	_maj_stock()
+	_maj_tri()
 	_maj_vitesse()
 	_maj_infobulles()
 	_maj_bulle()
@@ -735,7 +747,9 @@ func _dessiner_bouton_barre(b: Button) -> void:
 	if fond:
 		b.draw_texture(fond, ((b.size - fond.get_size()) / 2).round(), m)
 	var ic := _dessin_barre(str(b.get_meta("icone", "")))
-	if ic:
+	if b == _bouton_tri and TriRamassage.actif():
+		_dessiner_tri(b)
+	elif ic:
 		b.draw_texture(ic, ((b.size - ic.get_size()) / 2 + Vector2(0, 1 if enfonce else 0)).round(), m)
 	# le sac montre d'un trait ce qu'il pèse : il se remplit, et rougit quand il est plein
 	if b == _bouton_sac:
@@ -744,6 +758,24 @@ func _dessiner_bouton_barre(b: Button) -> void:
 		var q := Vector2(roundf(b.size.x / 2) - l / 2, roundf(b.size.y / 2) + (10 if _barre_tactile else 6))
 		b.draw_rect(Rect2(q, Vector2(l, 3)), Donnees.couleur("nuit_1"))
 		b.draw_rect(Rect2(q + Vector2(1, 1), Vector2((l - 2) * clampf(part, 0.0, 1.0), 1)), Donnees.couleur(JaugePoids.couleur(part)))
+
+
+## Un choix de ramassage est en cours : le disque se cercle de clair et montre la ressource voulue, avec
+## leur nombre s'il y en a plusieurs ; on voit d'un coup d'œil que la main ne prend pas tout.
+func _dessiner_tri(b: Button) -> void:
+	var k := 2.0 if _barre_tactile else 1.0
+	var centre := (b.size / 2).round()
+	b.draw_arc(centre, 6.5 * k, 0, TAU, 40, Donnees.couleur("vegetation_4"), k)
+	var t := Donnees.texture(Donnees.icone_ressource(str(Etat.tri_ramassage[0])))
+	if t:
+		var cote := t.get_size() * k
+		b.draw_texture_rect(t, Rect2((centre - cote / 2).round(), cote), false)
+	if Etat.tri_ramassage.size() > 1:
+		var police := b.get_theme_font("font")
+		var corps := 12 if _barre_tactile else 8
+		var q := centre + Vector2(4, 8) * k
+		b.draw_string_outline(police, q, str(Etat.tri_ramassage.size()), HORIZONTAL_ALIGNMENT_LEFT, -1, corps, 3, Donnees.couleur("nuit_1"))
+		b.draw_string(police, q, str(Etat.tri_ramassage.size()), HORIZONTAL_ALIGNMENT_LEFT, -1, corps, Donnees.couleur("ciel_4"))
 
 
 ## Dessin d'une icône de la barre : petit sur PC, presque deux fois plus grand sur écran tactile
@@ -766,7 +798,7 @@ func _taille_barre(tactile: bool) -> void:
 	_barre_tactile = tactile
 	barre.construire(tactile)
 	var c := _cote_barre()
-	for b in _boutons.get_children() + _tiroir.get_children() + [_bulle]:
+	for b in _boutons.get_children() + _tiroir.get_children() + [_bulle, _bouton_tri]:
 		if b:
 			b.custom_minimum_size = Vector2(c, c)
 			b.queue_redraw()
@@ -1288,7 +1320,7 @@ func _agir() -> void:
 		if muet:
 			Etat.refuser(muet.pourquoi_rien())
 		else:
-			Etat.refuser_pour("rien")
+			Etat.refuser_pour("tri" if TriRamassage.actif() else "rien")
 		return
 	var v: Dictionary = _selection.verifier() if _selection.has_method("verifier") else {}
 	# trop peu de chasseurs : on y va quand même, le meneur appellera les siens sur place
@@ -1657,6 +1689,7 @@ func _process(_delta: float) -> void:
 	_suivre_placement(avec_camp)
 	# la barre laisse la place aux fenêtres et à la pose d'un bâtiment, sauf au sac, qu'elle prolonge
 	barre.visible = not _placement.visible and (_panneau == null or _panneau_nom == "sac")
+	_bouton_tri.visible = _tri_utile and _panneau == null and not _placement.visible and not _vue_haute()
 	_suivre_anneau()
 	if _vue_haute():
 		barre.visible = false
@@ -1784,6 +1817,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		basculer("tribu")
 	elif event.is_action("livre"):
 		basculer("livre")
+	elif event.is_action("tri"):
+		if _tri_utile:
+			basculer("tri")
 	elif event.is_action("camp"):
 		if _bouton_camp.visible:
 			basculer("camp")
@@ -1970,7 +2006,7 @@ func _entree_zoom(event: InputEvent) -> bool:
 
 # ------------------------------------------------------------------ panneaux
 func basculer(nom: String) -> void:
-	if not (nom in ["arbre", "fabriquer", "livre", "menu", "aide", "commandes", "sac", "camp", "maj", "carte", "tribu", "ensemble", "metiers", "regne", "expeditions", "succession"]):
+	if not (nom in ["arbre", "fabriquer", "livre", "menu", "aide", "commandes", "sac", "camp", "maj", "carte", "tribu", "ensemble", "metiers", "regne", "expeditions", "succession", "tri"]):
 		return
 	# la cité née, le bouton Bâtiments montre la ville d'en haut ; de là, il ouvre les grands bâtiments
 	if nom == "camp" and _panneau_nom != "camp" and not _vue_haute() and partie.monde.get("cite") != null and partie.monde.cite.existe():
@@ -2179,6 +2215,8 @@ func _remplir(arg) -> void:
 			_remplir_tribu(boite)
 		"ensemble":
 			_remplir_ensemble(boite)
+		"tri":
+			_remplir_tri(boite)
 		"echange":
 			_remplir_echange(boite, arg)
 		"poste":
@@ -2898,6 +2936,51 @@ func _groupe_sac(id: String) -> int:
 	if r.has("vetement"):
 		return 2
 	return 3
+
+
+## Le bouton du choix n'apparaît qu'avec un vrai choix : deux ressources connues qui se ramassent.
+var _tri_utile := false
+
+
+func _maj_tri() -> void:
+	_tri_utile = TriRamassage.actif() or TriRamassage.connus().size() > 1
+	_bouton_tri.queue_redraw()
+
+
+## Ce que la main ramasse (demande d'Axel, 23/12) : « tout », ou les ressources touchées, une ou
+## plusieurs. Toucher encore une ressource choisie la retire ; la dernière retirée, on ramasse tout.
+func _remplir_tri(boite: Control) -> void:
+	_titre(boite, "Que ramasser ?")
+	var connus := TriRamassage.connus()
+	var grille := GridContainer.new()
+	grille.name = "Tri"
+	grille.columns = clampi(connus.size() + 1, 4, 8)
+	grille.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	grille.add_theme_constant_override("h_separation", 3)
+	grille.add_theme_constant_override("v_separation", 3)
+	boite.add_child(grille)
+	for id in [""] + connus:
+		var pris: bool = id in Etat.tri_ramassage or (id == "" and not TriRamassage.actif())
+		var c := _case_sac(Donnees.texture("ui/icone_agir.png") if id == "" else Donnees.dessin_ressource(id), 0, pris, 32, func():
+			Etat.choisir_ramassage(id)
+			_maj_tri()
+			_remplir(null))
+		c.set_meta("ressource", id)
+		var nom := Donnees.nom_ressource(id) if id != "" else "tout"
+		c.tooltip_text = nom.left(1).to_upper() + nom.substr(1)
+		if pris:
+			var coche := TextureRect.new()
+			coche.texture = Donnees.texture("ui/icone_confirmer.png")
+			coche.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+			coche.size = coche.texture.get_size()
+			coche.position = Vector2(33, -1) - Vector2(coche.size.x, 0)
+			coche.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			c.add_child(coche)
+		elif TriRamassage.actif():
+			c.get_child(0).modulate.a = 0.5
+		grille.add_child(c)
+	var noms := Etat.tri_ramassage.map(func(r): return Donnees.nom_ressource(str(r)))
+	_centrer(_ligne(boite, "Tu ramasses tout." if noms.is_empty() else "Tu ne ramasses que : %s." % ", ".join(noms), "ciel_4", 230))
 
 
 ## Grille d'inventaire réutilisable (sac, atelier de fabrication) : une case cousue par ressource

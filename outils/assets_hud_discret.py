@@ -218,7 +218,21 @@ def ic_livre(t):
     t.rect(14, 8, 17, 10, "sable_2")                                  # fermoir
 
 
+def ic_tri(t):
+    """Que ramasser : un panier d'osier, un silex et une baie qui y tombent (tout, ou ce qu'on choisit)."""
+    t.poly([(2, 10), (18, 10), (15.5, 18.5), (4.5, 18.5)], "terre_3")
+    for x in (5, 8, 11, 14):
+        t.ligne((x, 11), (x + (10 - x) * 0.15, 18), "terre_2")
+    t.ligne((3, 14), (17, 14), "terre_2")
+    t.rect(1, 9, 19, 10, "sable_2")                                   # bord tressé
+    t.poly([(6, 1), (9, 4), (7, 7.5), (4, 5)], "pierre_2")            # silex
+    t.px(6, 3, "ciel_4")
+    t.ellipse(13.5, 4.5, 2.4, 2.4, "fruit_2")                         # baie
+    t.px(13, 3.5, "ciel_4")
+
+
 ICONES_BARRE = {
+    "tri": ic_tri,
     "livre": ic_livre,
     "carte": ic_carte,
     "aide": ic_aide,
