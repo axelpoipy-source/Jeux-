@@ -1,5 +1,5 @@
 {
-  "_doc": "Animation du sommeil (demande d'Axel du 23/12), jouée par scripts/sommeil.gd. Dessins : outils/assets_sommeil.py. « gens » : feuille du personnage -> [personne (feuilles sprites/sommeil/<personne>.png et couverture_<matière>_<personne>.png), ligne de la tenue]. « images » et « couverture » : colonnes de ces feuilles. « lits » : par objet où l'on dort, « couverture » (matière, sinon on dort blotti dessus), « decalage » du dormeur en unités du monde, ou « dedans » (on entre dans la hutte, on ne voit que les z sortir). Un lit absent d'ici, ou le sol nu : on dort blotti. Un nouveau lit = une ligne ici, sans code.",
+  "_doc": "Animation du sommeil (demandes d'Axel du 23/12), jouée par scripts/sommeil.gd. Dessins : outils/assets_sommeil.py. « gens » : feuille du personnage -> [personne (feuilles sprites/sommeil/<personne>.png et ombre_<personne>.png), ligne de la tenue]. « images » : colonnes de la feuille du dormeur. « lits » : par objet où l'on dort, « decalage » du dormeur en unités du monde, ou « dedans » (on entre dans la hutte, on ne voit que les z sortir). Un lit absent d'ici : comme par terre (« sol »). Un nouveau lit = une ligne ici, sans code.",
   "gens": {
     "sprites/heros_pl.png": ["heros_pl", 0],
     "sprites/heros_pl_cape_fourrure.png": ["heros_pl", 1],
@@ -18,23 +18,26 @@
     "sprites/tribu_pl_enfant_vetement_chaud.png": ["tribu_pl_enfant", 2],
     "sprites/tribu_pl_enfant_vetement_leger.png": ["tribu_pl_enfant", 3]
   },
-  "images": {"ouvert": 0, "expire": 1, "inspire": 2},
-  "couverture": {"moitie": 0, "monte": 1, "expire": 2, "inspire": 3},
-  "feuilles": {"dormeur": "sprites/sommeil/%s.png", "couverture": "sprites/sommeil/couverture_%s_%s.png"},
+  "images": {
+    "coucher": ["plie_1", "plie_2", "plie_3", "bascule_1", "bascule_2", "bascule_3", "bascule_4", "ouvert"],
+    "colonnes": {"plie_1": 0, "plie_2": 1, "plie_3": 2, "bascule_1": 3, "bascule_2": 4, "bascule_3": 5, "bascule_4": 6, "ouvert": 7, "expire": 8, "mi": 9, "inspire": 10}
+  },
+  "feuilles": {"dormeur": "sprites/sommeil/%s.png", "ombre": "sprites/sommeil/ombre_%s.png"},
   "lits": {
-    "lit_feuilles": {"couverture": "feuilles", "decalage": [0, 0]},
-    "couche_feuilles": {"couverture": "feuilles", "decalage": [0, 0]},
-    "couche_peaux": {"couverture": "peaux", "decalage": [0, 0]},
-    "litiere_herbes": {"decalage": [0, 4]},
+    "lit_feuilles": {"decalage": [0, 0]},
+    "couche_feuilles": {"decalage": [0, 0]},
+    "couche_peaux": {"decalage": [0, 0]},
+    "litiere_herbes": {"decalage": [0, 5]},
     "hutte_herbes": {"dedans": true, "z": [2, -24]},
     "hutte_mammouth": {"dedans": true, "z": [2, -24]}
   },
-  "sol": {"decalage": [0, 6]},
+  "sol": {"decalage": [0, 7]},
   "rayon_lit_px": 3.0,
   "coucher": {
-    "_doc": "Il s'accroupit (image du geste « ramasser »), puis tire la couverture ; au réveil il rouvre les yeux, la repousse et se redresse.",
-    "accroupi_s": 0.35, "accroupi_image": 4, "couverture_s": 0.5, "reveil_s": 0.6
+    "_doc": "Il plie les genoux, bascule sur le flanc, garde un instant les yeux ouverts ; au réveil, le même mouvement à l'envers. Durée de chaque image, dans l'ordre de « images.coucher ».",
+    "durees_s": [0.09, 0.09, 0.1, 0.12, 0.08, 0.07, 0.07, 0.35], "reveil_facteur": 0.8
   },
-  "souffle": {"_doc": "Respiration lente : durée d'un souffle, et part où la poitrine est haute.", "periode_s": 2.4, "part_haute": 0.45},
+  "souffle": {"_doc": "Respiration lente (secondes par souffle) : le flanc monte d'un pixel, d'abord le dos, puis tout le flanc.", "periode_s": 3.0},
+  "ombre": {"_doc": "Opacité de l'ombre large, puis de l'ombre de contact qui s'y ajoute.", "opacites": [0.26, 0.32], "couleur": "nuit_1"},
   "z": {"_doc": "Petits z qui montent de la tête en se balançant.", "image": "sprites/sommeil/z.png", "toutes_les_s": 1.2, "vie_s": 2.0, "montee_px": 13, "balance_px": 2.0, "tete": [-10, -19]}
 }

@@ -112,7 +112,9 @@ func _process(_delta: float) -> bool:
 			var m := _ecran()
 			verifier(m.size() == 4, "les repères se montrent à l'écran (%d)" % m.size())
 			var bord := m.filter(func(x): return x["cle"] in ["e3", "e4"])
-			verifier(bord.size() == 2 and bord.all(func(x): return x["bord"] == Vector2.RIGHT and x["mot"] != "" and x["dir"].x > 0.9), "ceux hors de vue sont au bord, avec le temps de marche")
+			verifier(bord.size() == 2 and bord.all(func(x): return x["bord"] == Vector2.RIGHT and x["mot"] != "" and x["dir"].x > 0.9), "ceux hors de vue sont au bord, avec leur distance")
+			verifier(bord[0]["mot"] == "380 m" and a.distance_dite(Vector2.ZERO, Vector2(720, 0)) == "45 m" and a.distance_dite(Vector2.ZERO, Vector2(38400, 0)) == "2 400 m",
+				"la distance est en mètres (%s)" % bord[0]["mot"])
 			verifier(bord[0]["pied"].distance_to(bord[1]["pied"]) >= 33.0, "et ne se recouvrent pas")
 			var ecran := Rect2(Vector2.ZERO, hud._taille_ecran())
 			verifier(m.all(func(x): return ecran.has_point(x["pied"])), "tous dans l'écran")

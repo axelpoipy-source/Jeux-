@@ -106,6 +106,7 @@ func _process(_delta: float) -> bool:
 		var hud = _partie.hud
 		verifier(hud._panneau_nom == "carte", "la touche K ouvre la carte")
 		hud.fermer_panneau()
+		_details(a, h)
 		_sauve = k.vers_dict()
 	if _n == 64:
 		var vues: int = a.cases_vues()
@@ -115,7 +116,51 @@ func _process(_delta: float) -> bool:
 		verifier(a2.lieux.has("test:grotte"), "la sauvegarde garde les lieux")
 		var r2: Array = a2.assembler(a.case_de(h.position))
 		verifier(r2[0] != null, "la carte se redessine après chargement")
+		var m: Vector2i = a.morceau_de_case(a.case_de(h.position).x, a.case_de(h.position).y)
+		verifier(str(a2.semis(m)) == str(a.semis(m)), "les symboles semés n'ont pas bougé après chargement")
+		verifier(a2.chemins.has("essai") and a2.chemins["essai"]["points"].size() > 10, "la carte se souvient des routes vues")
+		var avant: Dictionary = _sauve["atlas"].duplicate()
+		avant.erase("chemins")
+		a2.depuis_dict(avant)
+		verifier(a2.cases_vues() == vues and a2.chemins.is_empty(), "une carte d'avant les routes s'ouvre")
 		print("RÉUSSI" if _ok else "ÉCHOUÉ")
 		quit(0 if _ok else 1)
 		return true
 	return false
+
+
+## Carte détaillée (23/12) : symboles semés, terrains peints, routes, et rien qui trahisse l'or ou l'argent.
+func _details(a, h: Node2D) -> void:
+	var d: Node = root.get_node("Donnees")
+	var conf: Dictionary = d.atlas
+	verifier(not conf["lieux"].has("flanc_or") and not conf["lieux"].has("flanc_argent"), "l'or et l'argent ne sont pas marqués")
+	var plan: Dictionary = d.symboles_carte["symboles"]
+	var manque := []
+	for g in conf["semis"]:
+		for t in g["terrains"]:
+			if not a.carte.gen.index_terrain.has(t):
+				manque.append(t)
+			for r in g["terrains"][t]:
+				for id in [r["symbole"], r.get("froid", r["symbole"])]:
+					for niveau in ["2", "4", "8"]:
+						if not plan.has(id) or plan[id].get(niveau, []).is_empty():
+							manque.append("%s@%s" % [id, niveau])
+	for t in a.carte.gen.terrains:
+		if not conf["terrains"].has(t["id"]) or conf["terrains"][t["id"]]["teintes"].any(func(c): return not d.palette.has(c)):
+			manque.append(t["id"])
+	verifier(manque.is_empty(), "chaque terrain est peint et chaque symbole dessiné aux trois tailles %s" % str(manque))
+	var nb := 0
+	var dehors := 0
+	for m in a.vus:
+		for s in a.semis(m):
+			nb += 1
+			if not a.vu(floori(s[2].x), floori(s[2].y)):
+				dehors += 1
+	verifier(nb > 20, "des symboles sont semés sur la carte (%d)" % nb)
+	verifier(dehors == 0, "aucun ne trahit l'inconnu")
+	var pts := PackedVector2Array()
+	for k in 60:
+		pts.append(h.position + Vector2(k * 7, 0))
+	a.carte.vivant.routes_connues = [{"cle": "essai", "points": [pts, []], "t": -1e9, "pavee": INF}]
+	a.noter_routes()
+	verifier(a.chemins.has("essai") and not a.chemins["essai"]["pavee"], "une route tracée est retenue")

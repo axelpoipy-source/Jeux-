@@ -2,6 +2,112 @@
   "note": "Notes de mises à jour montrées dans le petit onglet discret (rouleau de peau). La plus récente EN PREMIER. Une entrée par publication : id unique (date + lettre), date lisible, notes courtes pour un joueur (une phrase, sans jargon), chacune avec une icône (chemin sous assets/, 20x20 px fins conseillé). Marche à suivre : CLAUDE.md, section « Notes de mises à jour ».",
   "mises_a_jour": [
     {
+      "id": "2026-12-23zk",
+      "date": "23 décembre, soir (7)",
+      "notes": [
+        {
+          "icone": "ui/plan_deplacer.png",
+          "texte": "Un chantier mal placé ? Déplace-le, ce qui est déjà bâti le suit."
+        },
+        {
+          "icone": "ui/plan_demonter.png",
+          "texte": "Annule un chantier : tout ce que tu y as mis te revient."
+        },
+        {
+          "icone": "ui/plan_demonter.png",
+          "texte": "Déconstruis un bâtiment fini depuis la fenêtre Bâtiments : il rend la moitié du bois et de la pierre."
+        },
+        {
+          "icone": "ui/mises_a_jour/nomades.png",
+          "texte": "Au matin du cinquième jour, une troisième personne vient à pied rejoindre ta tribu."
+        }
+      ]
+    },
+    {
+      "id": "2026-12-23zj",
+      "date": "23 décembre, soir (7)",
+      "notes": [
+        {
+          "icone": "ui/ressources/fleche.png",
+          "texte": "Taille tes flèches à l'atelier : chaque tir à l'arc en utilise une."
+        },
+        {
+          "icone": "ui/ressources/arc.png",
+          "texte": "Reprends tes flèches sur la bête ou par terre ; certaines se brisent."
+        },
+        {
+          "icone": "ui/temps_pluie.png",
+          "texte": "L'été, il pleut dans la toundra et en montagne ; la neige ne tombe plus que sur les plus hauts sommets."
+        }
+      ]
+    },
+    {
+      "id": "2026-12-23zi",
+      "date": "23 décembre, soir (7)",
+      "notes": [
+        {
+          "icone": "ui/icone_carte.png",
+          "texte": "La carte devient un vrai dessin : monts, forêts, dunes, rivières et rivages."
+        },
+        {
+          "icone": "ui/icone_carte.png",
+          "texte": "Zoome sur la carte : ton camp s'y voit bâtiment par bâtiment."
+        },
+        {
+          "icone": "ui/icone_carte.png",
+          "texte": "Les routes que tu as vues restent tracées sur la carte."
+        },
+        {
+          "icone": "ui/reperes/croix.png",
+          "texte": "Tes repères indiquent leur distance en mètres, à l'écran et sur la carte."
+        }
+      ]
+    },
+    {
+      "id": "2026-12-23zh",
+      "date": "23 décembre, soir (6)",
+      "notes": [
+        {
+          "icone": "ui/besoin_sommeil.png",
+          "texte": "Pour dormir, ton personnage s'agenouille, se couche sur le côté et se blottit vraiment dans son lit."
+        },
+        {
+          "icone": "ui/besoin_sommeil.png",
+          "texte": "Les lits de feuilles et de fourrure sont enfin à taille d'homme."
+        },
+        {
+          "icone": "ui/icone_logement.png",
+          "texte": "Dans une hutte, on dort à l'intérieur : seuls de petits z en sortent."
+        },
+        {
+          "icone": "ui/livre_sommaire.png",
+          "texte": "« Que ramasser ? » se range en chapitres, comme le livre : coche-les d'un seul toucher."
+        }
+      ]
+    },
+    {
+      "id": "2026-12-23zg",
+      "date": "23 décembre, soir (5)",
+      "notes": [
+        {
+          "icone": "ui/icone_camp.png",
+          "texte": "Au téléphone, les listes défilent même si ton doigt part d'une case."
+        },
+        {
+          "icone": "ui/ressources/peau.png",
+          "texte": "Le sol sous la peau de ton atelier est celui du pays où tu es : forêt, désert, marais, plage, montagne…"
+        },
+        {
+          "icone": "ui/saison_hiver.png",
+          "texte": "L'hiver, tu fabriques dans la neige ; sous terre, sur la roche de la grotte."
+        },
+        {
+          "icone": "ui/icone_fabriquer.png",
+          "texte": "L'herbe, le sable ou la neige repasse un peu sur les bords de la peau."
+        }
+      ]
+    },
+    {
       "id": "2026-12-23zf",
       "date": "23 décembre, soir (4)",
       "notes": [

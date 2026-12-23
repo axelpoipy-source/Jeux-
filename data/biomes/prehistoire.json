@@ -126,6 +126,11 @@
       "meteo_remplace": {
         "pluie": "neige",
         "orage": "neige"
+      },
+      "meteo_remplace_saisons": {
+        "ete": {
+          "orage": "pluie"
+        }
       }
     },
     "cote": {
@@ -158,6 +163,19 @@
         }
       },
       "note": "elevation_px : la montagne s'élève au-dessus de la plaine (relief toujours positif). neige : au-dessus de cette altitude, le sol est enneigé.",
+      "meteo_remplace": {
+        "pluie": "neige",
+        "orage": "neige"
+      },
+      "meteo_remplace_saisons": {
+        "ete": {}
+      }
+    },
+    "neiges_eternelles": {
+      "note": "Climat des plus hauts sommets (terrain « neige » de data/carte/generation.json, « climat_de ») : la montagne, où il neige même l'été. Ce n'est pas un biome où peupler le monde.",
+      "climat": {
+        "froid": 2
+      },
       "meteo_remplace": {
         "pluie": "neige",
         "orage": "neige"
@@ -255,5 +273,5 @@
     "fond": "eau_1"
   },
   "note_lits": "lit : type (gue, mare, riviere, lac), traversee (libre à pied ; pont : il faut construire un pont ; bateau : il faut une des embarcations du stock), milieu (poissons). Un segment peut déclarer son propre lit, qui remplace celui du biome.",
-  "note_meteo": "meteo_remplace : dans ce biome, le temps tiré pour la période (data/meteo.json) est remplacé par un autre (ex. désert : la neige devient un temps clair ; toundra et montagne : la pluie tombe en neige). Le temps affiché suit le biome où se trouve le joueur ; le climat ressenti suit le biome de chaque endroit."
+  "note_meteo": "meteo_remplace : dans ce biome, le temps tiré pour la période (data/meteo.json) est remplacé par un autre (ex. désert : la neige devient un temps clair ; toundra et montagne : la pluie tombe en neige). meteo_remplace_saisons : pour une saison donnée, ces remplacements-là valent à la place des autres (l'été, il pleut dans la toundra et en montagne ; seules les neiges éternelles gardent leur neige). Le temps affiché suit le biome où se trouve le joueur ; le climat ressenti suit le biome de chaque endroit."
 }

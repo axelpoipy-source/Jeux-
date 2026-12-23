@@ -1,7 +1,8 @@
 extends SceneTree
 ## Capture de l'atelier avec des pièces posées sur la peau (lisibilité, décor), pour la validation visuelle.
 ## Usage (avec un affichage, ex. xvfb-run) :
-##   godot --path . -s tests/capture_atelier.gd -- fichier.png [largeur] [hauteur]
+##   godot --path . -s tests/capture_atelier.gd -- fichier.png [largeur] [hauteur] [sol]
+## sol : prairie, foret, desert… (data/ambiance, « atelier.sols ») ; le personnage va à l'endroit le plus proche qui l'a.
 
 const PIECES := ["silex", "bois", "os", "peau", "fibres", "pierre"]
 
@@ -27,6 +28,8 @@ func _process(_delta: float) -> bool:
 	elif _n == 20:
 		for id in PIECES:
 			root.get_node("Etat").ajouter({id: 3})
+		if _args.size() > 3:
+			_aller(_args[3])
 		_partie.hud.basculer("fabriquer")
 	elif _n == 30:
 		var atelier := _trouver(_partie.hud)
@@ -36,6 +39,18 @@ func _process(_delta: float) -> bool:
 		root.get_texture().get_image().save_png(_args[0] if _args.size() > 0 else "user://atelier.png")
 		return true
 	return false
+
+
+func _aller(sol: String) -> void:
+	var decor: Dictionary = root.get_node("Donnees").ambiance["atelier"]
+	var ici: Vector2 = _partie.humain.position
+	for r in range(0, 900, 2):
+		for k in 24:
+			var q: Vector2 = (ici + Vector2.from_angle(TAU * k / 24.0 + r) * r * _partie.monde.case_u).round()
+			if _partie.monde.sol_atelier(q, decor) == sol:
+				_partie.humain.position = q
+				return
+	print("sol introuvable : ", sol)
 
 
 func _trouver(n: Node) -> Node:

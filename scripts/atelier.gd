@@ -1,6 +1,6 @@
 extends Control
-## Atelier de fabrication, en plein écran : une peau de bête déroulée dans l'herbe
-## d'un pré, où de petites bêtes se promènent (et se cachent sous les
+## Atelier de fabrication, en plein écran : une peau de bête déroulée par terre,
+## sur le sol du biome où l'on se trouve, où de petites bêtes se promènent (et se cachent sous les
 ## pièces posées) ; le stock rangé à gauche. Décor de l'âge : data/ambiance/<âge>.json, « atelier ». Les ressources posées sur la peau sont
 ## dessinées en grand, chaque pièce avec son propre aspect (data/ressources : « au_sol »,
 ## dessins et scène par outils/atelier_art.py).
@@ -48,7 +48,8 @@ func construire(h: Node, p: Node, s: Array, taille: Vector2) -> void:
 	size = taille
 	var decor: Dictionary = Donnees.ambiance.get("atelier", {})
 	var terre := TextureRect.new()
-	terre.texture = Donnees.texture(decor.get("sol", "ui/atelier_prairie.png"))
+	var pays := _sol_du_pays(decor)
+	terre.texture = Donnees.texture(pays.get("sol", decor.get("sol", "ui/atelier_prairie.png")))
 	terre.stretch_mode = TextureRect.STRETCH_TILE
 	terre.size = taille
 	terre.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -70,6 +71,15 @@ func construire(h: Node, p: Node, s: Array, taille: Vector2) -> void:
 	_peau.position.x = maxf(_peau.position.x, 106)
 	_peau.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_peau)
+	# l'ombre de la peau, et l'herbe, le sable ou la neige qui repasse sur son bord
+	if pays.has("bord"):
+		var bord := TextureRect.new()
+		bord.name = "Bord"
+		bord.texture = Donnees.texture(pays["bord"])
+		bord.size = _peau.size
+		bord.position = _peau.position
+		bord.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		add_child(bord)
 	# le dos de la peau, où l'on pose : rectangle donné en pixels fins de l'image
 	var z: Array = decor.get("zone", [0, 0, _peau.size.x * Donnees.ECHELLE_ART, _peau.size.y * Donnees.ECHELLE_ART])
 	var peau_r := Rect2(_peau.position + Vector2(z[0], z[1]) / Donnees.ECHELLE_ART, Vector2(z[2], z[3]) / Donnees.ECHELLE_ART)
@@ -101,7 +111,7 @@ func construire(h: Node, p: Node, s: Array, taille: Vector2) -> void:
 	_retour_texte.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_retour_texte)
 	_construire_apercu(Rect2(_peau.position + Vector2(0, 6), _peau.size - Vector2(24, 0)))
-	_lacher_betes(decor, Rect2(Vector2(108, 0), taille - Vector2(108, 0)))
+	_lacher_betes(decor, Rect2(Vector2(108, 0), taille - Vector2(108, 0)), pays)
 
 	# actions sous la peau : combiner, tout reprendre, livre de recettes (la croix rouge, en haut à droite, ferme)
 	var actions := HBoxContainer.new()
@@ -122,6 +132,18 @@ func construire(h: Node, p: Node, s: Array, taille: Vector2) -> void:
 	var cadre: TextureRect = hud.cadre_cuit("ui/atelier_cadre.png", 12 * Donnees.ECHELLE_ART, taille, false)
 	add_child(cadre)
 	maj()
+
+
+## Le sol du pays où se tient le personnage (demande d'Axel du 23/12), pris dans « atelier.sols » :
+## {sol, bord, bestioles}. Vide quand l'âge a son propre atelier (laine, terre cuite, chêne…).
+func _sol_du_pays(decor: Dictionary) -> Dictionary:
+	if Donnees.habillage_textures.has(decor.get("sol", "")):
+		return {}
+	var id := ""
+	if partie.monde != null and partie.monde.has_method("sol_atelier") and partie.humain != null:
+		id = partie.monde.sol_atelier(partie.humain.position, decor)
+	var sols: Dictionary = decor.get("sols", {})
+	return sols.get(id, sols.get(str(decor.get("sol_defaut", "")), {}))
 
 
 ## Choix, en colonne de petites cases dans le coin haut droit de la peau : tout ce que les pièces
@@ -697,7 +719,7 @@ var _terrain_betes: Rect2
 var _decor_betes: Dictionary
 
 
-func _lacher_betes(decor: Dictionary, terrain: Rect2) -> void:
+func _lacher_betes(decor: Dictionary, terrain: Rect2, pays: Dictionary) -> void:
 	_decor_betes = decor
 	_terrain_betes = terrain.grow(-6)
 	_rng.seed = hash([Etat.graine, "atelier"])
@@ -707,7 +729,7 @@ func _lacher_betes(decor: Dictionary, terrain: Rect2) -> void:
 		if images.is_empty():
 			continue
 		var v: Array = b.get("vitesse", [10, 20])
-		for i in int(b.get("nombre", 1)):
+		for i in int(pays.get("bestioles", {}).get(b["id"], b.get("nombre", 1))):
 			var n := TextureRect.new()
 			n.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			n.size = Vector2(case_px, case_px) / Donnees.ECHELLE_ART
