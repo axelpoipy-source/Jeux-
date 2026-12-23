@@ -185,6 +185,7 @@ func geste(duree: float, fin: Callable, vers = null, anim := "action") -> void:
 	_effet_vers = vers
 	_effet_attente = float(_effet.get("decalage_s", 0.3))
 	if anim == "dormir":
+		Sons.geste(self, anim)
 		_coucher(vers, _geste_restant)
 		return
 	sprite.speed_scale = 1.0
@@ -203,6 +204,7 @@ func geste(duree: float, fin: Callable, vers = null, anim := "action") -> void:
 			_effet_attente = impact
 		_maj_outil_main()
 		return
+	Sons.geste(self, anim)
 	if not sprite.sprite_frames.has_animation(anim):
 		anim = Donnees.personnage.get("gestes", {}).get("_repli", {}).get(anim, "action")
 	if not sprite.sprite_frames.has_animation(anim):
