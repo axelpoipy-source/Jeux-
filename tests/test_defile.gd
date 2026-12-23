@@ -221,7 +221,7 @@ func _emporter() -> void:
 	var h: Node = p.hud
 	h.fermer_panneau()
 	h._ouvrir("sac")
-	await _images(6)
+	await create_timer(0.8).timeout      # le sac jaillit de son icône : ses cases ne bougent plus ensuite
 	var l: ScrollContainer = h._panneau.find_children("*", "ScrollContainer", true, false)[0]
 	var c: BaseButton = _touchables(l, _cadre(l)).filter(func(x): return x.has_meta("ressource") and str(x.get_meta("ressource")) != "")[2]
 	var m := _milieu(c)

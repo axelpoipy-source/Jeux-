@@ -2111,6 +2111,7 @@ func _ouvrir(nom: String, arg = null) -> void:
 		_panneau.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
 	elif nom == "sac":
 		_panneau.add_theme_stylebox_override("panel", _style_sac())
+		_sac_defile = 0
 		_panneau.modulate.a = 0.0      # invisible le temps d'être mis en place, puis jaillit du sac
 	_racine.add_child(_panneau)
 	if not (nom in ["fabriquer", "livre"]) and not (nom == "arbre" and not _habillage().is_empty()):
