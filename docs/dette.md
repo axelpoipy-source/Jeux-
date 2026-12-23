@@ -113,6 +113,7 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 - Le lit se pose à la place la plus dégagée à trois écarts au plus du personnage : au cœur d'un bois très serré, un feuillage peut encore en couvrir une partie (environ 1 essai sur 15) ; la flèche du guide y mène quand on tombe de sommeil.
 - Dormir dure quelques secondes (6 s au lit de feuilles) et remplit la jauge, de jour comme de nuit : la nuit ne passe pas plus vite pendant le sommeil.
 - Pas de dessin « allongé » dans les feuilles des personnages : le dormeur est l'image de repos tournée d'un quart de tour, posée sur le lit.
+- Le dormeur (23/12) est tiré de l'image « accroupi » de chaque personnage, basculée, et sa couverture est dessinée par `outils/assets_sommeil.py` (crédit PixelLab épuisé) : une seule pose, il ne se retourne pas. Lits de feuilles tournés et allongés à partir du dessin PixelLab. À refaire avec PixelLab quand le crédit revient.
 - Un villageois fatigué sans lit à portée s'allonge où il est (récupère 60 %) ; le joueur, lui, a besoin d'un lit. Deux villageois peuvent dormir sur le même lit.
 - Une fois la tribu gérée en commun (feu de la tribu), la jauge de sommeil suit l'état de la tribu comme les autres besoins : on ne gère plus le sommeil de chacun.
 - La date du lit de feuilles (1,8 million d'années, *Homo erectus* dormant au sol) est une estimation ; les plus vieilles couches conservées ont 200 000 ans. `docs/arbre-prehistoire.md` ne le liste pas encore.
@@ -359,4 +360,7 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 - Les maisons de la cité n'abritent pas le personnage du froid et n'ouvrent aucune fenêtre ; les bêtes traversent encore les champs.
 - Les passants suivent leurs rues ; pour changer de quartier ils passent tout droit et peuvent frôler une maison ou un arbre.
 - Rythme (croissance, récoltes, coûts) réglé par une simulation de 3 heures de jeu sur trois graines, avec un joueur automatique qui suit les conseils affichés (30 min : 110 habitants ; 1 h : 350 ; 2 h : 1 500), et des dates de savoirs supposées (écriture à 40 min, lois à 70, alphabet à 100 après le bronze). Pas encore par une vraie partie.
+- Gouverner (troisième étape) : les expéditions ne se voient pas partir ni rentrer, une phrase le dit ; leur butin est tiré de la graine, pas des filons de la carte.
+- Gouverner : les matières de la cité et celles de la tribu restent séparées, l'atelier ne se sert que des secondes.
+- Gouverner : les liens de parenté ne sont pas suivis, les héritiers sont les plus jeunes adultes de la tribu. Durée des règnes et effets des décrets réglés par calcul, pas par une vraie partie.
 - Deux modèles de maison seulement (torchis, briques) plus la hutte : une grande ville montre beaucoup de maisons semblables.

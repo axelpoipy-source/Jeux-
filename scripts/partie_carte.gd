@@ -1102,13 +1102,47 @@ func ouvrir_vue_haute() -> void:
 		monde.suivre(monde.regard, true)
 		_cadrer()
 	hud.montrer_vue_haute(true)
+	Etat.essayer("signal:cite_vue")
+
+
+## La troisième étape (scripts/regne.gd) : on gouverne la cité, plus personne ne se dirige à la main.
+func gouverne() -> bool:
+	return monde != null and monde.cite != null and monde.cite.regne.en_place()
+
+
+func selectionner_suivant() -> void:
+	if not gouverne():
+		super()
+
+
+## Toucher la cité d'en haut quand on la gouverne : un des siens montre ses tâches, un bâtiment ou un
+## marchand ouvre sa fenêtre. Vrai si quelque chose a répondu.
+func toucher_d_en_haut(point: Vector2) -> bool:
+	for id in humains:
+		var v: Node2D = humains[id]
+		if v != humain and is_instance_valid(v) and not Etat.diriges.has(int(id)) and v.rect_clic().has_point(point):
+			hud.ouvrir_taches(v)
+			return true
+	var o: Node = monde.objet_sous(point)
+	if o == null or not o.has_method("est_poste"):
+		return false
+	if o.est_poste():
+		hud.ouvrir_poste(o)
+	elif o.est_depot():
+		camp.maj_reserve()
+		hud.ouvrir_reserve(o)
+	elif o.def.get("camp") is Dictionary and o.def["camp"].get("choix", false) and not o.offres().is_empty():
+		hud.ouvrir_echange(o)
+	else:
+		return false
+	return true
 
 
 const LOIN_DU_REGARD := 900.0     # au-delà, la caméra y saute au lieu de traverser le pays
 
 
 func fermer_vue_haute() -> void:
-	if not vue_haute:
+	if not vue_haute or gouverne():
 		return
 	annuler_placement()
 	vue_haute = false
@@ -1121,9 +1155,9 @@ func fermer_vue_haute() -> void:
 		_recadrer()
 
 
-## Où vise la caméra : le point regardé est au milieu de ce que la barre du bas laisse voir.
+## Où vise la caméra : le point regardé est au milieu de ce que le haut de l'écran et la barre laissent voir.
 func _cible_haute() -> Vector2:
-	return monde.regard + Vector2(0, hud.vue_cite.hauteur() * Donnees.ECHELLE_ART / 2.0 / _zoom)
+	return monde.regard + Vector2(0, hud.vue_cite.decalage() / _zoom)
 
 
 ## Déplace le regard, sans s'éloigner de la cité.
@@ -1245,6 +1279,10 @@ static func _trop_loin_du_lieu(id: String) -> String:
 
 func verifier_recette(r: Dictionary) -> Dictionary:
 	var p: Vector2 = humain.position
+	if gouverne() and r.has("pres_de"):      # d'autres s'en chargent : il suffit que le lieu existe
+		for o in monde.places:
+			if is_instance_valid(o) and o.def["id"] == r["pres_de"] and not o.epuise:
+				p = o.position
 	if str(r.get("pres_d_eau", "")) == "pont" and monde.traversee_a_ponter(p).is_empty():
 		return {"ok": false, "raison": Donnees.carte["pont"]["raison_loin"]}
 	if r.has("pres_d_eau") and str(r["pres_d_eau"]) != "pont" and monde.eau_proche(p, 40.0).is_empty():

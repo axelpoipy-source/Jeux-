@@ -106,6 +106,10 @@ func _jouer() -> void:
 	hud.basculer("camp")
 	await images(3)
 	verifier(_partie.vue_haute and hud.vue_cite.visible and hud._panneau == null, "le bouton Bâtiments montre la cité d'en haut")
+	verifier(not hud.vue_cite._boutons["ateliers"].visible, "les ateliers attendent le savoir des briques")
+	verifier(_etat.astuces_vues.has("cite_autonome") and _etat.astuces_vues.has("cite_tracer"), "les conseils de la cité s'ajoutent aux astuces")
+	_partie.joystick._montre = true
+	await images(2)
 	verifier(not hud.barre.visible and not _partie.joystick.visible and not hud._bouton_agir.visible, "ce qui dirige le personnage se range")
 	await images(90)
 	var avant: Vector2 = _partie.monde.regard
@@ -139,7 +143,21 @@ func _jouer() -> void:
 	var n0: int = cite.lots().size()
 	clic(_partie.monde.get_canvas_transform() * cite._pos(l), true)
 	clic(_partie.monde.get_canvas_transform() * cite._pos(l), false)
-	verifier(cite.lots().size() == n0 - 1, "un lot se retire d'un toucher")
+	verifier(cite.lots().size() == n0 - 1, "une parcelle où rien n'est commencé se retire d'un toucher")
+	var debout: Dictionary = cite.lots().filter(func(b): return cite.bati(b))[0]
+	_partie.deplacer_regard(cite._pos(debout) - _partie.monde.regard, true)
+	await images(4)
+	for coup in [1, 2]:
+		var ou: Vector2 = _partie.monde.get_canvas_transform() * (cite._pos(debout) - Vector2(0, 10))
+		clic(ou, true)
+		clic(ou, false)
+		verifier(cite.lots().has(debout) == (coup == 1), "un bâtiment debout : toucher %d, %s" % [coup, "la question est posée" if coup == 1 else "il est retiré"])
+		await images(2)
+	# retracer sur ce qui est pris dit pourquoi c'est rouge
+	var pris: Dictionary = cite.lots()[0]
+	hud.vue_cite.choisir(pris["t"])
+	verifier(cite.refus_parcelle(pris["t"], cite._pos(pris)) == str(cite.conf()["vue"]["refus"]["pris"]), "une parcelle prise dit qu'elle est prise")
+	verifier(is_instance_valid(hud.vue_cite._plan), "les parcelles tracées se voient")
 	hud.vue_cite.choisir("")
 
 	# un grand bâtiment posé d'en haut, monté par les bâtisseurs

@@ -572,9 +572,9 @@
       "nom": "lit de feuilles",
       "plan": "jeu",
       "sprite": {
-        "feuille": "sprites/pl/lit_feuilles_pl_1.png",
+        "feuille": "sprites/sommeil/lit_feuilles_1.png",
         "cadre": [
-          18,
+          28,
           20
         ],
         "animations": {
@@ -585,8 +585,8 @@
           }
         },
         "variantes": [
-          "sprites/pl/lit_feuilles_pl_1.png",
-          "sprites/pl/lit_feuilles_pl_2.png"
+          "sprites/sommeil/lit_feuilles_1.png",
+          "sprites/sommeil/lit_feuilles_2.png"
         ]
       },
       "action": "dormir",

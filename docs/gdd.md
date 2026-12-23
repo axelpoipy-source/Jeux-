@@ -60,7 +60,7 @@ Ressources de la préhistoire : silex, bois, branches, résine, nourriture (baie
 - Tout est décrit en JSON dans `data/technologies/` ; aucune technologie dans le code.
 
 ## De la tribu à la cité (23/12, demande d'Axel)
-Trois étapes : un personnage seul (préhistoire) ; dès le bronze, une cité autonome qu'on bâtit depuis une vue d'en haut, en gardant son personnage ; plus tard, gouverner sans personnage. Détail : `docs/gestion-cite.md`.
+Trois étapes : un personnage seul (préhistoire) ; dès le bronze, une cité autonome qu'on bâtit depuis une vue d'en haut, en gardant son personnage ; au Moyen Âge, gouverner sans personnage (titres, héritiers, décrets, expéditions). Détail : `docs/gestion-cite.md`.
 
 ## Nomadisme
 

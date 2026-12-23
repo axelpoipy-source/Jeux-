@@ -205,10 +205,10 @@
       "nom": "couche de feuilles",
       "plan": "jeu",
       "sprite": {
-        "feuille": "sprites/couche_feuilles_pl_1.png",
+        "feuille": "sprites/sommeil/couche_feuilles_1.png",
         "cadre": [
-          20,
-          22
+          28,
+          20
         ],
         "animations": {
           "statique": {
@@ -218,8 +218,8 @@
           }
         },
         "variantes": [
-          "sprites/couche_feuilles_pl_1.png",
-          "sprites/couche_feuilles_pl_2.png"
+          "sprites/sommeil/couche_feuilles_1.png",
+          "sprites/sommeil/couche_feuilles_2.png"
         ]
       },
       "action": "se_reposer",
