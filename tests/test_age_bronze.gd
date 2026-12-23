@@ -70,13 +70,14 @@ func _controler() -> void:
 			nb += 1
 	verifier(nb >= 13, "l'âge du bronze compte %d savoirs" % nb)
 
-	# --- tout minerai qu'un savoir demande de trouver est marqué sur la carte (23/12 : l'or et l'argent
-	# se cherchaient à l'aveugle plus d'une heure)
+	# --- les minerais des passages d'âge sont marqués sur la carte ; l'or et l'argent jamais (Axel, 23/12 :
+	# « l'or et l'argent ne seront pas marqué sur la carte », « des ressources très rare et c'est normal »)
 	var marques: Array = load("res://scripts/reperes.gd").groupes().map(func(g): return str(g["repere"]["ressource"]))
 	for t in donnees.technologies:
 		var r := str(t.get("a_trouver_ressource", ""))
 		if r != "":
-			verifier(r in marques, "%s : %s marqué sur la carte" % [t["nom"], r])
+			var rare: bool = r in ["pepite_or", "galene"]
+			verifier((r in marques) != rare, "%s : %s %s sur la carte" % [t["nom"], r, "jamais marqué" if rare else "marqué"])
 
 	# --- briques : le four de potier les cuit, la maison loge dix personnes
 	var four: Node = _partie.monde.placer_objet("four_potier", ici + Vector2(-70, 20))

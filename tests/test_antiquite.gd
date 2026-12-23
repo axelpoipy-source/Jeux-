@@ -296,8 +296,8 @@ func _process(_delta: float) -> bool:
 	etat.ajouter(donnees.technologies_par_id["monnaie"]["apprentissage"].get("cout", {}))
 	verifier(tech.commencer("monnaie"), "la monnaie s'apprend")
 	etat.ajouter({"bronze": 1})
-	_partie.combiner({"pepite_or": 1, "bronze": 1}, true)
-	verifier(etat.quantite("pieces") == 6, "frapper des pièces")
+	_partie.combiner({"pepite_or": 1}, true)
+	verifier(etat.quantite("pieces") == 5, "frapper des pièces")
 	_maitriser(tech, "monnaie")
 	verifier(car.offres().any(func(t): return t["entree"].has("pieces")), "les marchands acceptent les pièces")
 

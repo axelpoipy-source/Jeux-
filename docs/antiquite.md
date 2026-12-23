@@ -21,9 +21,9 @@ Suite du « Pont vers l'Antiquité » (`docs/arbre-prehistoire.md`). Ordre réel
 | `commerce_etain` | Commerce de l'étain | 4 500 | Âge du bronze | roue, écriture | marchands rencontrés | 3 échanges ; bâtir un comptoir | échanges avec les caravanes ; comptoir au camp |
 | `voile` | Voile (Égypte, Mésopotamie) | 5 200 | Âge du bronze | pirogue, tissage, bronze | bord de mer ou de lac | tisser une voile | voile au sac : on navigue 1,7 fois plus vite (`navigation.voile`) |
 | `orfevrerie` | Orfèvrerie (Varna, Ur) | 4 600 | Âge du bronze | bronze, parure | pépite d'or extraite (falaise de quartz aurifère, rare) | marteler un torque | bijoux d'or, très prisés des marchands |
-| `argent` | Argent (coupellation) | 5 000 | Âge du bronze | bronze | galène extraite (falaise de calcaire) | coupeller 2 fois au four de fondeur (galène, os, bois) | argent, échangé aux marchands |
+| `argent` | Argent (coupellation) | 5 000 | Âge du bronze | bronze | galène extraite (falaise de calcaire) | coupeller 2 fois au four de fondeur (galène, os, bois) | argent, qui paie les marchands au poids |
 | `verre` | Verre (Mésopotamie) | 4 500 | Âge du bronze | bronze, poterie | sable ramassé | fondre 2 fois des perles au four | perles de verre (four de fondeur), monnaie d'échange |
-| `monnaie` | Monnaie (Lydie) | 2 650 | Âge du fer | orfèvrerie, commerce de l'étain | échange conclu | frapper des pièces ; payer en pièces | pièces : les marchands et le comptoir les acceptent |
+| `monnaie` | Monnaie (Lydie) | 2 650 | Âge du fer | orfèvrerie, commerce de l'étain | échange conclu | frapper des pièces ; payer en pièces | pièces d'or (2 g), d'argent (10 g) et de bronze (50 g) : les marchands et le comptoir les acceptent |
 | `alphabet` | Alphabet (Phéniciens, Grecs) | 2 800 | **Antiquité classique** | lois écrites, et avoir réduit du fer (`decouverte_aussi`) | échange conclu, tablette gravée | écrire 3 tessons (ostraca) | savoirs appris 15 % plus vite ; bandeau « L'Antiquité classique » |
 | `geometrie` | Géométrie (Thalès, Pythagore) | 2 550 | Antiquité classique | alphabet, irrigation | canal creusé, champ semé | tracer 2 plans | chantiers bâtis en 25 % de gestes en moins (`modificateurs.gestes_chantier`) |
 | `beton` | Mortier et béton (Rome) | 2 300 | Antiquité classique | géométrie, poterie | plan tracé, pot cuit | cuire la chaux (four à chaux) ; gâcher du mortier | four à chaux, mortier |
@@ -65,9 +65,6 @@ Deuxième partie (23/12) : la vie quotidienne de l'âge du bronze.
 | Pain au levain | araire | 4 500 ans (Gizeh) | four à pain (tâche Cuisine) : 2 farines + 1 bois → 3 pains |
 | Disque du ciel | orfèvrerie | 3 600 ans (Nebra) | savoirs suivants 5 % moins chers |
 
-Durée (joueur automatique, 23/12) : l'or et l'argent, seuls minerais sans repère, se cherchaient à l'aveugle plus d'une
-heure ; ils sont maintenant marqués sur la carte dès le bronze, comme le fer (`generation.json` « repere »).
-
 ## Commerce de l'étain
 
 L'étain réel est rare et lointain ; le jeu le fait chercher dans les graviers des torrents de montagne, loin du départ (prospection à la batée, voir `docs/arbre-prehistoire.md`), et ajoute le commerce :
@@ -78,6 +75,12 @@ L'étain réel est rare et lointain ; le jeu le fait chercher dans les graviers 
 - Avant le savoir : on les aborde, personne ne sait échanger (`camp.sans_savoir`), ce qui éclaire le commerce.
 - Pendant l'apprentissage et après : échanges (première offre que le stock permet) : 3 peaux + 1 pot → 2
   cassitérites ; 2 cuirs + 2 viandes séchées → 2 cassitérites ; 4 viandes séchées → 1 cuivre.
+- **Prix au poids** (Axel, 23/12 : « Au début la monnaie sera de l'or de l'argent et du bronze », « Les prix seront
+  fixés en poids ») : `data/commerce.json` donne la valeur de chaque chose en grammes d'argent (10 g d'or = 100 g
+  d'argent = 5 kg de bronze) et les offres des marchands. La fenêtre montre ces métaux en grammes ou en kilos. Au
+  bronze on paie en métal pesé ; les pièces viennent avec la monnaie. L'or et l'argent ne sont pas marqués sur la
+  carte (rareté voulue par Axel) ; les marchands en vendent, au double de leur valeur, et ce troc fait découvrir
+  l'orfèvrerie et la coupellation. Vérifier : `tests/test_commerce.gd`.
 - **Comptoir** au camp (maîtrise) : les marchands viennent au camp, à un moins bon prix (3 peaux + 1 pot → 1
   cassitérite ; 2 cuirs + 3 viandes séchées → 1 cuivre). Il coûte une tablette d'argile : l'écriture sert aux
   contrats.

@@ -489,13 +489,50 @@
     },
     {
       "id": "frapper_monnaie",
-      "nom": "Frapper des pièces",
+      "nom": "Frapper des pièces d'or",
       "cout": {
-        "pepite_or": 1,
+        "pepite_or": 1
+      },
+      "produit": {
+        "pieces": 5
+      },
+      "duree": 4.0,
+      "requiert": {
+        "technologie": "monnaie",
+        "etats": [
+          "en_apprentissage",
+          "maitrisee"
+        ]
+      },
+      "evenement": "monnaie_frappee"
+    },
+    {
+      "id": "frapper_argent",
+      "nom": "Frapper des pièces d'argent",
+      "cout": {
+        "argent": 1
+      },
+      "produit": {
+        "pieces_argent": 10
+      },
+      "duree": 4.0,
+      "requiert": {
+        "technologie": "monnaie",
+        "etats": [
+          "en_apprentissage",
+          "maitrisee"
+        ]
+      },
+      "evenement": "monnaie_frappee"
+    },
+    {
+      "id": "frapper_bronze",
+      "nom": "Frapper des pièces de bronze",
+      "cout": {
         "bronze": 1
       },
       "produit": {
-        "pieces": 6
+        "pieces_bronze": 10
       },
       "duree": 4.0,
       "requiert": {

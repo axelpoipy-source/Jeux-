@@ -8,4 +8,6 @@ Une poignée, une charge d'âne : ces mesures changent d'une personne à l'autre
 
 **Compter par soixante.** En Mésopotamie, la mine pèse environ 500 grammes et se divise en 60 sicles. Ce goût du soixante nous est resté : 60 minutes, 60 secondes.
 
+**Payer au poids.** Longtemps avant les pièces, on paie en métal pesé. En Mésopotamie, les prix se comptent surtout en argent ; l'or, plus rare, vaut autour de dix fois plus.
+
 **Effet dans le jeu :** les marchands te font de meilleurs prix et acceptent tes briques.
