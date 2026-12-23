@@ -53,13 +53,15 @@ func _initialize() -> void:
 	verifier(E.vetement_porte(E.membres[0]) == "cape_fourrure", "au froid, on jette la cape sur les épaules")
 	verifier(E.exposition(E.membres[0], "froid") == 1, "sous la cape, le grand froid mord encore un peu")
 	E.ajouter({"vetement_chaud": 1})
-	E.climat_membres[id] = {"froid": 1}
-	verifier(E.vetement_porte(E.membres[0]) == "vetement_chaud", "au froid, on enfile le vêtement chaud plutôt que la cape")
-	E.climat_membres[id] = {"froid": 2}
+	verifier(E.vetement_porte(E.membres[0]) == "vetement_chaud", "au froid, le vêtement qu'on vient de coudre s'enfile")
 	verifier(E.exposition(E.membres[0], "froid") == 0, "en fourrure cousue, le grand froid ne passe plus")
-	E.climat_membres[id] = {"froid": 1}
+	E.climat_membres[id] = {"froid": 3}
+	verifier(E.exposition(E.membres[0], "froid") == 0, "la cape sur la fourrure : les protections s'ajoutent")
 	E.climat_membres[id] = {"chaleur": 2}
-	verifier(E.vetement_porte(E.membres[0]) == "vetement_leger", "à la chaleur, on remet le vêtement léger")
+	verifier(E.vetement_conseille() == "vetement_leger" and E.exposition(E.membres[0], "chaleur") == 2, "à la chaleur, c'est au joueur de se changer")
+	E.porter("vetement_leger")
+	verifier(E.vetement_porte(E.membres[0]) == "vetement_leger" and E.exposition(E.membres[0], "chaleur") == 0, "il remet le vêtement léger")
+	E.porter("vetement_chaud")
 	# chaque variante de la tribu a une feuille par tenue
 	var pop: Dictionary = root.get_node("Donnees").population
 	for v in pop["variantes"] + [pop["variante_enfant"]]:

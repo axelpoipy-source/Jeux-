@@ -251,6 +251,7 @@
     "miner": {"effet": "eclats_pierre", "cadence_s": 0.5, "decalage_s": 0.3, "vers_acteur": 0.4},
     "abattre": {"effet": "copeaux", "cadence_s": 0.5, "decalage_s": 0.3, "vers_acteur": 0.25},
     "cueillir": {"effet": "feuilles", "cadence_s": 0.8, "decalage_s": 0.2, "vers_acteur": 0.2},
+    "degager": {"effet": "terre", "cadence_s": 0.8, "decalage_s": 0.3, "vers_acteur": 0.2},
     "laver": {"effet": "gouttes", "cadence_s": 0.9, "decalage_s": 0.4, "devant_px": 6},
     "cueillir_haut": {"effet": "feuilles_haut", "cadence_s": 0.9, "decalage_s": 0.2, "vers_acteur": 0.2},
     "action": {"effet": "terre", "cadence_s": 0.9, "decalage_s": 0.35, "vers_acteur": 0.3},
