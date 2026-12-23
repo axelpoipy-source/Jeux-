@@ -501,7 +501,7 @@ func place_valide(r: Dictionary, p: Vector2) -> Dictionary:
 				return {"ok": false, "raison": "Quelqu'un se tient là.", "gene": o}
 		elif o.rayon_solide > 0.0 and not se_batit(o) and not o.def.has("passage"):
 			if sol.intersects(_rect_objet(o)):
-				return {"ok": false, "raison": "Un arbre ou un rocher gêne.", "gene": o}
+				return {"ok": false, "raison": Defrichage.gene(o), "gene": o}
 		elif (rect.intersects(_retrait(_rect_objet(o))) if _a_plat(o) else marge.intersects(_rect_objet(o).grow(ecart * 0.5))):
 			return {"ok": false, "raison": "Il faut laisser l'entrée libre." if o.def.has("passage") else "La place est prise.", "gene": o}
 	for o in carte._tous():
@@ -510,7 +510,7 @@ func place_valide(r: Dictionary, p: Vector2) -> Dictionary:
 		if absf(o.position.x - p.x) > 120.0 or absf(o.position.y - p.y) > 120.0:
 			continue
 		if (rect if o.def.has("passage") else sol).intersects(_rect_objet(o)):
-			return {"ok": false, "raison": "Il faut laisser l'entrée libre." if o.def.has("passage") else "Un arbre ou un rocher gêne.", "gene": o}
+			return {"ok": false, "raison": "Il faut laisser l'entrée libre." if o.def.has("passage") else Defrichage.gene(o), "gene": o}
 	for h in partie.humains.values():
 		if is_instance_valid(h) and rect.grow(-2).has_point(h.position):
 			return {"ok": false, "raison": "Quelqu'un se tient là.", "gene": h}
@@ -523,6 +523,7 @@ func place_valide(r: Dictionary, p: Vector2) -> Dictionary:
 ## a posé près du départ (silex, amadou…) est poussé juste à côté : rien d'utile ne se perd.
 func _faucher(rect: Rect2) -> void:
 	var carte: Node = partie.monde
+	carte.traces.effacer_dans(rect, conf().get("degager", {}).get("traces", []))
 	for o in carte.places:
 		if is_instance_valid(o) and _se_pousse(o) and rect.has_point(o.position):
 			_pousser(o, rect)

@@ -96,7 +96,7 @@ static func _donne(o: Node) -> Array:
 ## Vrai si le choix du joueur laisse cet objet de côté. Un objet qui donne plusieurs choses est pris
 ## dès que l'une d'elles est voulue.
 static func ecarte(o: Node) -> bool:
-	if Etat.tri_ramassage.is_empty() or not (str(o.def.get("action", "")) in tries()):
+	if Etat.tri_ramassage.is_empty() or Defrichage.vise(o) or not (str(o.def.get("action", "")) in tries()):
 		return false
 	var donne := _donne(o)
 	return not donne.is_empty() and not donne.any(func(r): return groupe(str(r)) in Etat.tri_ramassage)

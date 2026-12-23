@@ -372,3 +372,9 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 - Les aliments se choisissent par famille (baies, fruits, céréales…), pas plante par plante ; une plante qui donne deux choses (orties : légume et fibres) est prise en entier dès qu'une des deux est voulue.
 - Le choix règle la main du joueur (cueillir, abattre, miner) ; chasser et pêcher dépendent toujours de l'outil en main, et les villageois suivent leur tâche. Un arbre qui donne bois et feuilles est abattu dès que l'un des deux est coché, hache en main. Toucher un objet précis le prend toujours.
 - L'icône du bouton est dessinée par code (`outils/assets_hud_discret.py`).
+
+## Dégager le sol (23/12)
+- Le bâton à fouir est dessiné par code (`outils/assets_baton_fouir.py`), faute de crédit PixelLab ; il se tient d'une seule main, comme les autres outils. Son bruit est celui du pic, déjà validé.
+- Un rocher déchaussé donne deux pierres, jamais son silex ou son ocre : pour le minerai, il faut le pic.
+- Rien ne repousse là où l'on a dégagé. Les villageois ne dégagent pas d'eux-mêmes.
+- Dans la cité vue d'en haut, tracer un quartier écarte déjà la nature ; un bâtiment posé un à un, lui, demande d'avoir dégagé à pied.

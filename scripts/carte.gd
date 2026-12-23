@@ -1174,14 +1174,14 @@ func objet_proche(p: Vector2, portee: float, besoins: Dictionary = {}) -> Node:
 	var vise := Etat.geste_vise()
 	var vise_px := Etat.portee_visee(vise)
 	for o in autour(p, maxf(maxf(portee, _portee_max()), vise_px) + 6.0):
-		if not o.visible or not o.est_interactif() or TriRamassage.ecarte(o):
+		if not o.offert() or not o.est_interactif() or TriRamassage.ecarte(o):
 			continue
 		var d: float = p.distance_to(o.position)
 		var lim: float = maxf(portee, o.portee()) + o.rayon_solide + 6.0
 		# l'entrée d'une grotte ne répond au bouton que devant sa bouche (au toucher, de partout)
 		if o.def.has("portee_bouton_px"):
 			lim = o.rayon_solide + float(o.def["portee_bouton_px"])
-		var voulu: bool = vise != "" and str(o.def.get("action", "")) == vise
+		var voulu: bool = repond_a(o, vise)
 		if voulu:
 			lim = maxf(lim, vise_px)
 		if d > lim:
@@ -1198,6 +1198,11 @@ func objet_proche(p: Vector2, portee: float, besoins: Dictionary = {}) -> Node:
 		if n_ > note and not _passe_avant_l_eau(meilleur, besoins):
 			meilleur = o
 	return meilleur
+
+
+## Cet objet répond-il au geste que dit l'outil tenu (Etat.geste_vise) ?
+func repond_a(o: Node, vise: String) -> bool:
+	return vise != "" and (str(o.def.get("action", "")) == vise or (vise == Defrichage.GESTE and o is ObjetCarte and Defrichage.vise(o)))
 
 
 ## Ce qui, tout près, compte plus que de boire même si l'on ne peut rien en faire : quelqu'un (il dit ce
@@ -1345,7 +1350,7 @@ func objet_sous(p: Vector2) -> Node:
 	# le nom au survol de la souris (PC) passe ici dix fois par seconde : seulement ce qui est assez
 	# près pour que son dessin couvre p (la plus grande image, une grotte, fait 480 px de large)
 	for o in autour(p, 280.0):
-		if not o.visible or not o.est_interactif():
+		if not o.offert() or not o.est_interactif():
 			continue
 		# au dessin près : le cadre d'un arbre déborde largement sur l'herbe et sur ce qui l'entoure
 		var v: int = o.toucher_en(p)
@@ -1518,6 +1523,10 @@ func retirer_objet(o: Node) -> void:
 	if places.has(o):
 		_sentiers_a_refaire()
 	places.erase(o)
+	# avec un arbre abattu part aussi sa souche
+	if o.epuise and traces:
+		for t in Donnees.camp.get("degager", {}).get("traces", []):
+			traces.retirer_a(t, o.position.x, o.position.y)
 	for e in morceaux.values():
 		e["noeuds"].erase(o)
 		e["solides"].erase(o)
