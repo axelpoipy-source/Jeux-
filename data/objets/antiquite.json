@@ -503,6 +503,7 @@
     {
       "id": "comptoir",
       "nom": "comptoir",
+      "role": "Les marchands y passent : on échange sans quitter le camp.",
       "plan": "jeu",
       "categorie": "camp",
       "sprite": {
@@ -533,6 +534,7 @@
     {
       "id": "charrette",
       "nom": "charrette",
+      "role": "Elle ramène du bois de la forêt toute seule.",
       "plan": "jeu",
       "categorie": "camp",
       "sprite": {
@@ -570,6 +572,7 @@
     {
       "id": "canal",
       "nom": "canal d'irrigation",
+      "role": "Il mène l'eau au champ. C'est le savoir Irrigation qui grossit les récoltes.",
       "plan": "jeu",
       "categorie": "camp",
       "sprite": {
@@ -598,6 +601,7 @@
     {
       "id": "maison_briques",
       "nom": "maison de briques",
+      "role": "Une grande maison, fraîche le jour et chaude la nuit.",
       "plan": "jeu",
       "categorie": "habitat",
       "sprite": {
@@ -668,6 +672,7 @@
     {
       "id": "stele_lois",
       "nom": "stèle des lois",
+      "role": "La même règle pour tous : moins de disputes, la tribu va mieux.",
       "plan": "jeu",
       "categorie": "camp",
       "sprite": {
@@ -697,6 +702,7 @@
     {
       "id": "four_pain",
       "nom": "four à pain",
+      "role": "On y cuit la farine en pain, bien plus nourrissant que le grain.",
       "plan": "jeu",
       "categorie": "camp",
       "sprite": {
@@ -749,6 +755,7 @@
     {
       "id": "bains",
       "nom": "grand bain",
+      "role": "On s'y lave : touche-le pour te soigner. La tribu s'en porte mieux.",
       "plan": "jeu",
       "categorie": "camp",
       "sprite": {
@@ -781,6 +788,7 @@
     {
       "id": "bas_fourneau",
       "nom": "bas fourneau",
+      "role": "On y chauffe le minerai rouge avec beaucoup de bois pour en tirer du fer.",
       "plan": "jeu",
       "categorie": "camp",
       "sprite": {
@@ -1046,6 +1054,7 @@
     {
       "id": "cadran_solaire",
       "nom": "cadran solaire",
+      "role": "Il donne l'heure et la saison : la tribu s'organise et va mieux.",
       "plan": "jeu",
       "categorie": "camp",
       "sprite": {
@@ -1079,6 +1088,7 @@
     {
       "id": "aqueduc",
       "nom": "aqueduc",
+      "role": "Il amène l'eau d'une source lointaine : toute la tribu y boit.",
       "plan": "jeu",
       "categorie": "camp",
       "sprite": {
@@ -1112,6 +1122,7 @@
     {
       "id": "four_a_chaux",
       "nom": "four à chaux",
+      "role": "On y cuit la pierre en chaux, qui sert à faire le mortier.",
       "plan": "jeu",
       "categorie": "camp",
       "sprite": {
@@ -1169,6 +1180,7 @@
     {
       "id": "agora",
       "nom": "agora",
+      "role": "On s'y retrouve pour débattre et décider : la tribu va mieux.",
       "plan": "jeu",
       "categorie": "camp",
       "sprite": {
@@ -1198,6 +1210,7 @@
     {
       "id": "voie_pavee",
       "nom": "voie pavée",
+      "role": "Des dalles autour du camp : on y marche bien plus vite.",
       "plan": "sol",
       "categorie": "camp",
       "sprite": {
@@ -1227,6 +1240,7 @@
     {
       "id": "thermes",
       "nom": "thermes",
+      "role": "Des bains chauds : touche-les pour te soigner. La tribu s'en porte mieux.",
       "plan": "jeu",
       "categorie": "camp",
       "sprite": {
@@ -1273,6 +1287,7 @@
     {
       "id": "moulin_eau",
       "nom": "moulin à eau",
+      "role": "La rivière tourne la meule : beaucoup de grain moulu d'un coup.",
       "plan": "jeu",
       "categorie": "camp",
       "sprite": {
@@ -1312,6 +1327,7 @@
     {
       "id": "moulin_vent",
       "nom": "moulin à vent",
+      "role": "Le vent tourne la meule : encore plus de farine, même loin de l'eau.",
       "plan": "jeu",
       "categorie": "camp",
       "sprite": {
@@ -1351,6 +1367,7 @@
     {
       "id": "horloge",
       "nom": "tour d'horloge",
+      "role": "La cloche sonne les heures : la tribu s'organise et va mieux.",
       "plan": "jeu",
       "categorie": "camp",
       "sprite": {
@@ -1384,6 +1401,7 @@
     {
       "id": "haut_fourneau",
       "nom": "haut fourneau",
+      "role": "On y coule le fer liquide : deux fois plus de métal pour moins de bois.",
       "plan": "jeu",
       "categorie": "camp",
       "sprite": {

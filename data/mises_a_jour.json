@@ -2,6 +2,60 @@
   "note": "Notes de mises à jour montrées dans le petit onglet discret (rouleau de peau). La plus récente EN PREMIER. Une entrée par publication : id unique (date + lettre), date lisible, notes courtes pour un joueur (une phrase, sans jargon), chacune avec une icône (chemin sous assets/, 20x20 px fins conseillé). Marche à suivre : CLAUDE.md, section « Notes de mises à jour ».",
   "mises_a_jour": [
     {
+      "id": "2026-12-23zb",
+      "date": "23 décembre, soir",
+      "notes": [
+        {
+          "icone": "ui/barre/tri.png",
+          "texte": "Ton choix de ramassage vaut aussi pour les arbres et les rochers, et chaque ressource porte son nom."
+        }
+      ]
+    },
+    {
+      "id": "2026-12-23za",
+      "date": "23 décembre, soir",
+      "notes": [
+        {
+          "icone": "ui/ressources/lance.png",
+          "texte": "Chaque outil a son geste : pique avec la lance, bande l'arc, jette le filet, abats le pic."
+        },
+        {
+          "icone": "ui/icone_arbre.png",
+          "texte": "Dans l'arbre, tu vois ce que chaque savoir débloque avant de l'apprendre."
+        },
+        {
+          "icone": "ui/icone_livre.png",
+          "texte": "Le livre explique chaque bâtiment : ce qu'il fait, ce qu'il lui faut, ce qu'il donne."
+        },
+        {
+          "icone": "ui/ressources/brique.png",
+          "texte": "Le four de potier te laisse de nouveau choisir entre pots et briques."
+        }
+      ]
+    },
+    {
+      "id": "2026-12-23z",
+      "date": "23 décembre, soir",
+      "notes": [
+        {
+          "icone": "ui/barre/tri.png",
+          "texte": "Le panier au-dessus de la main choisit ce que tu ramasses : tout, ou seulement ce que tu coches."
+        },
+        {
+          "icone": "ui/reperes/croix.png",
+          "texte": "Touche la carte pour y poser tes propres repères : eau, gibier, danger…"
+        },
+        {
+          "icone": "ui/reperes/oeil.png",
+          "texte": "Ouvre ou ferme l'œil d'un repère pour le voir à l'écran, avec le temps de marche."
+        },
+        {
+          "icone": "ui/poids.png",
+          "texte": "Tu portes plus lourd : 40 kg dans ton sac, et 55 avec un panier."
+        }
+      ]
+    },
+    {
       "id": "2026-12-23y",
       "date": "23 décembre, soir",
       "notes": [

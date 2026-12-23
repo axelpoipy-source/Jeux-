@@ -60,6 +60,36 @@
     "hutte_mammouth": "",
     "maison_torchis": ""
   },
+  "epingles_note": "Repères posés par le joueur (demande d'Axel du 23/12) : toucher la carte ouvre le choix des symboles ; chacun se montre aussi à l'écran de jeu, ou non (scripts/vue_atlas.gd, scripts/epingles_ecran.gd). symboles : dessins de outils/assets_carte_monde.py. max : nombre de repères par partie. seuil_glisser, marge_toucher, bouton_pc, bouton_tactile : unités d'interface. ecran : marges autour de l'écran de jeu où se rangent les repères hors de vue ; pres_u : en deçà de cette distance (unités du monde) le repère pâlit, on y est ; ecart : place gardée entre deux repères rangés au bord, temps de marche compris. Sur téléphone, dessins et marges sont doublés.",
+  "epingles": {
+    "max": 40,
+    "seuil_glisser": 5,
+    "marge_toucher": 4,
+    "bouton_pc": 22,
+    "bouton_tactile": 34,
+    "symboles": [
+      {"id": "croix", "nom": "Ici", "icone": "ui/reperes/croix.png"},
+      {"id": "etoile", "nom": "Important", "icone": "ui/reperes/etoile.png"},
+      {"id": "eau", "nom": "Eau", "icone": "ui/reperes/eau.png"},
+      {"id": "plante", "nom": "Plantes", "icone": "ui/reperes/plante.png"},
+      {"id": "gibier", "nom": "Gibier", "icone": "ui/reperes/gibier.png"},
+      {"id": "pierre", "nom": "Pierre et minerai", "icone": "ui/reperes/pierre.png"},
+      {"id": "abri", "nom": "Abri", "icone": "ui/reperes/abri.png"},
+      {"id": "danger", "nom": "Danger", "icone": "ui/reperes/danger.png"}
+    ],
+    "icone_poser": "ui/reperes/poser.png",
+    "nom_poser": "Poser un repère où je suis",
+    "icone_montrer": "ui/reperes/oeil.png",
+    "icone_cacher": "ui/reperes/oeil_barre.png",
+    "nom_montrer": "Montré à l'écran",
+    "nom_cacher": "Sur la carte seulement",
+    "nom_tous_montrer": "Repères montrés à l'écran",
+    "nom_tous_cacher": "Repères cachés à l'écran",
+    "icone_retirer": "ui/reperes/retirer.png",
+    "nom_retirer": "Retirer ce repère",
+    "trop": "Ta carte est pleine de repères : retires-en un.",
+    "ecran": {"marge": 16, "marge_haut": 30, "marge_bas": 2, "pres_u": 40, "pres_force": 0.35, "ecart": 34}
+  },
   "repere_heros": "ui/carte_heros.png",
   "repere_tribu": "ui/carte_tribu.png"
 }

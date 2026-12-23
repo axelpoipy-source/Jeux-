@@ -226,10 +226,15 @@ func _sur_evenement(id: String) -> void:
 # ------------------------------------------------------------------ gestes et pas
 ## Un personnage commence un geste (animation anim) : son au début, puis à intervalles tant
 ## qu'il est occupé (data/sons.json « gestes »).
-func geste(n: Node2D, anim: String) -> void:
+## premier, intervalle : instants des coups d'un geste d'outil (sinon le son part tout de suite et suit
+## data/sons.json).
+func geste(n: Node2D, anim: String, premier := -1.0, intervalle := 0.0) -> void:
 	var g: Dictionary = donnees.get("gestes", {}).get(anim, {})
 	if g.is_empty():
 		_gestes.erase(n.get_instance_id())
+		return
+	if premier >= 0.0:
+		_gestes[n.get_instance_id()] = {"noeud": n, "son": str(g["son"]), "intervalle": intervalle, "attente": premier}
 		return
 	jouer(str(g["son"]), n.global_position)
 	var iv := float(g.get("intervalle_s", 0.0))

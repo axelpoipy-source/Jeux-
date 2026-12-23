@@ -66,6 +66,7 @@ var _intuition_attente := 0.0
 # dans le sac ; la case choisie est ce qu'on a en main.
 var equipement: Dictionary = {}
 var case_main := "case1"
+var tri_ramassage: Array = []           # ce que la main ramasse : ressources et familles ; vide, tout (scripts/tri_ramassage.gd)
 signal equipement_change
 # guide du début de partie (scripts/guide.gd) : {"etape": n, "rappels": [id vus], "fini": bool}
 var guide: Dictionary = {}
@@ -112,6 +113,7 @@ func nouvelle_partie(g: int, personne: Dictionary = {}) -> void:
 	evenements_vus.clear()
 	equipement.clear()
 	case_main = "case1"
+	tri_ramassage.clear()
 	guide = {}
 	joueurs.clear()
 	diriges.clear()
@@ -1196,6 +1198,17 @@ func refuser_pour(cle: String) -> void:
 	refuser(str(Donnees.toucher.get("refus", {}).get(cle, "")))
 
 
+# ------------------------------------------------------------------ ce que l'on ramasse
+## Ajoute ou retire une ressource (ou une famille) du choix ; "" : tout ramasser à nouveau.
+func choisir_ramassage(id: String) -> void:
+	if id == "":
+		tri_ramassage.clear()
+	elif id in tri_ramassage:
+		tri_ramassage.erase(id)
+	else:
+		tri_ramassage.append(id)
+
+
 # ------------------------------------------------------------------ à plusieurs
 ## Hôte : fait une action d'un joueur invité avec son sac et ses outils à lui (« inventaire » et
 ## « equipement » deviennent les siens le temps de l'appel) ; faire ne doit rien attendre (await).
@@ -1225,6 +1238,7 @@ func vers_dict_pour(id: int) -> Dictionary:
 	var d := vers_dict()
 	d.erase("sacs")
 	d.erase("joueurs")
+	d.erase("tri_ramassage")
 	d.erase("cite")               # l'invité ne voit pas encore la cité (docs/dette.md)
 	d.merge(sac_de(id), true)
 	for m in d["membres"]:
@@ -1935,7 +1949,7 @@ func vers_dict() -> Dictionary:
 		"membres": membres.duplicate(true), "prochain_id": prochain_id, "attente_naissance": _attente_naissance,
 		"gestion_tribu": gestion_tribu, "etat_tribu": etat_tribu, "perte_du_jour": perte_du_jour, "aubes_au_camp": aubes_au_camp, "jour": jour,
 		"recettes_connues": recettes_connues.keys(), "ressources_connues": ressources_connues.duplicate(), "evenements_vus": evenements_vus.keys(), "equipement": equipement.duplicate(),
-		"case_main": case_main, "guide": guide.duplicate(true), "joueurs": joueurs.duplicate(), "sacs": sacs.duplicate(true), "duree_annee_s": float(_pop()["duree_annee_s"])}
+		"case_main": case_main, "tri_ramassage": tri_ramassage.duplicate(), "guide": guide.duplicate(true), "joueurs": joueurs.duplicate(), "sacs": sacs.duplicate(true), "duree_annee_s": float(_pop()["duree_annee_s"])}
 
 
 ## La barre d'une sauvegarde ; avant elle (22/12), un outil était en main et un autre à la ceinture.
@@ -1985,6 +1999,8 @@ func depuis_dict(d: Dictionary) -> void:
 	evenements_vus.clear()
 	for id in d.get("evenements_vus", []):
 		evenements_vus[str(id)] = true
+	if not invite:                 # à plusieurs, chacun choisit ce qu'il ramasse
+		tri_ramassage = d.get("tri_ramassage", []).filter(func(r): return Donnees.ressources.has(r))
 	guide = d.get("guide", {}).duplicate(true)
 	joueurs.clear()
 	for j in d.get("joueurs", {}):
