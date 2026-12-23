@@ -64,6 +64,26 @@ func toucher(b: Control, duree := 0.0, doigt := false) -> void:
 	await process_frame
 
 
+## Un toucher bref du doigt sur un appareil lent : le relâcher n'est vu qu'après deux images de 0,7 s.
+func toucher_quand_ca_rame(b: Control) -> void:
+	var pos: Vector2 = b.get_global_transform_with_canvas() * (b.size / 2)
+	for appuye in [true, false]:
+		var e := InputEventMouseButton.new()
+		e.device = InputEvent.DEVICE_ID_EMULATION
+		e.button_index = MOUSE_BUTTON_LEFT
+		e.pressed = appuye
+		e.button_mask = MOUSE_BUTTON_MASK_LEFT if appuye else 0
+		e.position = pos
+		e.global_position = pos
+		root.push_input(e, true)
+		if appuye:
+			for k in 2:
+				OS.delay_msec(700)
+				await process_frame
+	await process_frame
+	await process_frame
+
+
 func _jouer() -> void:
 	for i in 30:
 		await process_frame
@@ -95,6 +115,10 @@ func _jouer() -> void:
 	await toucher(case_stock("silex"), 0.4, true)
 	verifier(atelier().compte() == {"bois": 39, "silex": 2}, "en ×2, un toucher un peu lent n'en pose qu'une aussi")
 	Engine.time_scale = 1.0
+	atelier().reprendre("silex", 1)
+	await process_frame
+	await toucher_quand_ca_rame(case_stock("silex"))
+	verifier(atelier().compte() == {"bois": 39, "silex": 2}, "quand le jeu rame, un toucher bref n'en pose qu'une aussi")
 	await toucher(case_stock("silex"), 0.8, true)
 	verifier(atelier().compte() == {"bois": 39, "silex": 6}, "un appui long du doigt pose toute la pile")
 	await toucher(atelier()._piles.get_child(-1), 0.8, true)

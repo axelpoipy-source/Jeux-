@@ -2866,18 +2866,32 @@ func appui_long(b: Button, action: Callable) -> void:
 		if ev is InputEventMouseButton and ev.pressed:
 			b.set_meta("doigt", ev.device == InputEvent.DEVICE_ID_EMULATION))
 	b.button_down.connect(func():
-		if not b.get_meta("doigt", false):
+		if b.get_meta("doigt", false):
+			_tenir_appui(b, action))
+	b.button_up.connect(func(): b.set_meta("appui", int(b.get_meta("appui", 0)) + 1))
+
+
+## Compte le temps que le doigt reste posé, une image après l'autre et au plus APPUI_PAR_IMAGE_S par image :
+## quand le jeu rame, le relâcher attend la fin d'une longue image pour être vu, et un toucher bref
+## passait pour un appui long (critique du 23/12, sur téléphone).
+const APPUI_PAR_IMAGE_S := 0.1
+
+func _tenir_appui(b: Button, action: Callable) -> void:
+	var tour := int(b.get_meta("appui", 0))
+	var tenu := 0.0
+	var avant := Time.get_ticks_msec()
+	while tenu < float(Donnees.toucher.get("appui_long_s", 0.6)):
+		await get_tree().process_frame
+		if not is_instance_valid(b) or b.is_queued_for_deletion() or not b.is_inside_tree() \
+				or int(b.get_meta("appui", 0)) != tour or b.get_viewport().gui_is_dragging():
 			return
-		var tw := b.create_tween().set_ignore_time_scale(true)
-		tw.tween_interval(float(Donnees.toucher.get("appui_long_s", 0.6)))
-		tw.tween_callback(func():
-			if b.get_viewport().gui_is_dragging():
-				return
-			if not b.disabled:
-				b.disabled = true      # oublie l'appui en cours
-				b.disabled = false
-			action.call())
-		b.button_up.connect(tw.kill, CONNECT_ONE_SHOT))
+		var ici := Time.get_ticks_msec()
+		tenu += minf((ici - avant) / 1000.0, APPUI_PAR_IMAGE_S)
+		avant = ici
+	if not b.disabled:
+		b.disabled = true      # oublie l'appui en cours
+		b.disabled = false
+	action.call()
 
 
 var _sac_choix := ""

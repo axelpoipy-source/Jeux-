@@ -1177,9 +1177,20 @@ func objet_proche(p: Vector2, portee: float, besoins: Dictionary = {}) -> Node:
 		var o: Node2D = _eau_salee if eau["type"] == 2 else _eau_douce
 		o.position = eau["pos"]
 		var n_: float = -p.distance_to(eau["pos"]) + (1000.0 if o.verifier()["ok"] else 0.0) + 100.0 * priorite_action(o, besoins)
-		if n_ > note:
+		if n_ > note and not _passe_avant_l_eau(meilleur, besoins):
 			meilleur = o
 	return meilleur
+
+
+## Ce qui, tout près, compte plus que de boire même si l'on ne peut rien en faire : quelqu'un (il dit ce
+## qu'il attend), ou une chose que le sac trop plein empêche de prendre (la phrase le dit), sauf si l'on a soif.
+func _passe_avant_l_eau(o: Node, besoins: Dictionary) -> bool:
+	if o == null:
+		return false
+	if float(o.def.get("priorite_action", 0)) > 0.0:
+		return true
+	return o.verifier().get("trop_lourd", false) \
+			and float(besoins.get("eau", 100.0)) >= float(Donnees.besoin("eau").get("prioritaire_sous", 0.0))
 
 
 ## Ramassage continu (touche d'action maintenue, façon Don't Starve) : l'objet le plus proche de p,
