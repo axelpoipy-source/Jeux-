@@ -60,7 +60,7 @@ Ressources de la préhistoire : silex, bois, branches, résine, nourriture (baie
 - Tout est décrit en JSON dans `data/technologies/` ; aucune technologie dans le code.
 
 ## De la tribu à la cité (23/12, demande d'Axel)
-Trois étapes : un personnage seul (préhistoire) ; dès le bronze, une cité autonome qu'on bâtit depuis une vue d'en haut, en gardant son personnage ; plus tard, gouverner sans personnage. Détail : `docs/gestion-cite.md`.
+Trois étapes : un personnage seul (préhistoire) ; dès le bronze, une cité autonome qu'on bâtit depuis une vue d'en haut, en gardant son personnage ; au Moyen Âge, gouverner sans personnage (titres, héritiers, décrets, expéditions). Détail : `docs/gestion-cite.md`.
 
 ## Nomadisme
 
@@ -265,6 +265,7 @@ Ajouter une roche, un minerai, un outil ou un procédé ne demande que du JSON (
 Le stock est rangé dans un sac à dos (icône en haut à droite, touche E), qui sautille quand il se remplit. Ouvert, il jaillit de son icône : panneau de peau ornementé, une case cousue par ressource, sans texte (le nom de la chose touchée s'affiche en tête).
 
 En bas de l'écran, une barre de 8 cases : **la case choisie est ce que le personnage a en main**, dessiné dans sa main au repos, à la marche et à la course. On choisit à la molette, avec les touches 1 à 8, ou en touchant la case ; une case vide laisse les mains nues. Il n'y a plus d'emplacements « en main » et « à la ceinture » ni de bouton Manger.
+- **Choisir ce qu'on ramasse** (demande d'Axel, 23/12) : le panier au-dessus de la main (touche R) ouvre « Que ramasser ? » : tout, ou une ou plusieurs ressources parmi celles qu'on connaît. La main et Espace, appuyés ou tenus, laissent alors le reste ; le bouton montre la ressource choisie. Toucher un objet le prend toujours. `scripts/tri_ramassage.gd`.
 - **Se servir de ce qu'on tient** : toucher encore la case choisie, clic droit, ou touche F. Un vivre se mange (rien n'est gâché si on n'en a pas besoin) ; un outil travaille ce qui est à portée ; un matériau se pose sur la peau de l'atelier. Un vivre en main et rien à faire autour : Espace et le bouton d'action le mangent aussi.
 - **Outils** : l'outil qui convient, s'il est en main, sert tout seul au geste (la hache quand on coupe un arbre). S'il est dans une autre case, elle clignote ; s'il est au fond du sac, le sac tremble. Le panier, porté au dos, sert dès qu'il est au sac. La torche et la lampe n'éclairent qu'en main.
 - **Rangement** : un outil obtenu prend une case libre par la gauche, un vivre par la droite (trois sortes au plus). Barre pleine, un outil prend la place d'un moins bon du même geste, sinon d'un vivre. On glisse une chose du sac vers une case, d'une case à l'autre, ou de la barre vers le sac. Sac ouvert, Ctrl + clic (ou un appui long au doigt) envoie une chose dans une case libre de la barre, et le même geste sur la case la renvoie au sac ; barre pleine, rien n'est chassé et une petite phrase le dit.
@@ -278,7 +279,7 @@ Chaque geste outillé exige SON outil, en main (retours d'Axel du 17/12 : un arb
 
 « Rajoute des zones de stockage au campement pour vider son sac et mets une limite de poids au sac. » « Chaque objet a son poids propre. Les feuilles, ça pèse rien. Un caillou, ça pèse un peu plus. »
 
-- **Poids.** Chaque ressource a son poids réel, à peu près (une feuille 10 g, un silex 300 g, un caillou 800 g, une bûche 1 kg, une peau brute 2,5 kg, une meule 12 kg) ; baies, noix et grains se comptent par poignée. Seule entorse : radeau et pirogue (12 et 15 kg), allégés pour pouvoir se porter. Le nom d'une chose dans le sac donne son poids. Le meneur porte 30 kg, 45 avec un panier, et 10 de plus par adulte qui le suit tant que la tribu n'a pas de feu. Un savoir peut agrandir le tout (`capacite_sac`).
+- **Poids.** Chaque ressource a son poids réel, à peu près (une feuille 10 g, un silex 300 g, un caillou 800 g, une bûche 1 kg, une peau brute 2,5 kg, une meule 12 kg) ; baies, noix et grains se comptent par poignée. Seule entorse : radeau et pirogue (12 et 15 kg), allégés pour pouvoir se porter. Le nom d'une chose dans le sac donne son poids. Le meneur porte 40 kg, 55 avec un panier, et 10 de plus par adulte qui le suit tant que la tribu n'a pas de feu. Un savoir peut agrandir le tout (`capacite_sac`).
 - **Sac plein.** La récolte qui ne tient pas est refusée : le sac tremble et ploie au-dessus de la tête. Un trait sous l'icône du sac montre ce qu'il pèse. Une fabrication faite au loin ne se perd jamais : elle surcharge le sac, et l'on marche au ralenti.
 - **S'alléger au loin.** Dans le sac, toucher une chose puis le bouton « poser à terre » : elle reste dans un ballot noué, que l'on peut reprendre.
 - **Réserves.** Dès que la tribu allume son feu, une peau à provisions s'étale à côté (150 kg). On peut en ajouter (2 peaux, 2 bois), puis bâtir une remise à claies (350) ; la fosse (150) et le grenier (300) stockent aussi. Toutes les zones partagent une seule réserve ; leur dessin se remplit avec elle.
@@ -418,6 +419,12 @@ Une bête touchée détale avec sa harde, de plus en plus lente ; les plus gross
 - Glisser du doigt ou de la souris la parcourt ; molette, galets − / + ou touches + / − zooment ; le galet du milieu revient sur le personnage ; les flèches et ZQSD la font défiler.
 - Tout est dans `data/carte/atlas.json` (rayon de vue, frange, couleurs et motifs par terrain, lieux, places, zooms) ; la carte vue est gardée dans la sauvegarde (bits par morceau).
 - Les autres systèmes posent leurs repères sans toucher à la carte : `atlas.marquer(cle, icone, position)` / `atlas.oublier(cle)` (villages, routes et marchands du monde vivant à venir).
+
+**Repères du joueur** (23/12, demande d'Axel : « pouvoir mettre des points sur la carte et de les afficher à l'écran ou non »). Toucher la carte ouvre huit symboles (ici, important, eau, plantes, gibier, pierre, abri, danger) ; en choisir un pose le repère, dans le connu comme dans l'inconnu. Le premier galet sous la carte en pose un là où l'on se trouve. Toucher un repère le change de symbole, ouvre ou ferme son œil, ou le retire.
+
+- Œil ouvert (au départ), le repère se montre aussi à l'écran de jeu : planté à sa place s'il est en vue, sinon rangé au bord de l'écran, une pointe vers lui et les minutes de marche. Le dernier galet sous la carte ferme ou rouvre l'œil de tous à la fois, sans oublier le choix de chacun.
+- Il ne prend jamais le doigt, pâlit quand on y est, et reste sous le reste de l'interface. Sous terre et dehors ont chacun leurs repères.
+- Le jeu n'en pose aucun lui-même : l'or et l'argent restent à trouver. Symboles et réglages : `data/carte/atlas.json` « epingles » ; gardés dans la sauvegarde avec la carte.
 
 ## Jouer à plusieurs (21/12, demande d'Axel)
 
