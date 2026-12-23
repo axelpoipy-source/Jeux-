@@ -60,7 +60,7 @@ func _catalogue(boite: Control) -> void:
 	var corps := HBoxContainer.new()
 	corps.add_theme_constant_override("separation", 6)
 	boite.add_child(corps)
-	var hauteur: float = clampf(hud._taille_ecran().y - hud.barre.hauteur() - 116.0, 96.0, 220.0)
+	var hauteur: float = clampf(hud._taille_ecran().y - hud.barre.hauteur() - 134.0, 96.0, 220.0)
 	var gauche := _liste(corps, "Sommaire", LIGNE.x + 6, hauteur)
 	var droite := _liste(corps, "Grille:" + str(_chapitre[onglet]), COLONNES * (CASE.x + 2) + 6, hauteur)
 	var grille := GridContainer.new()
@@ -207,5 +207,5 @@ func _choix(boite: Control, cle: String, choix: Array, valeur) -> void:
 			b.text = str(x[2])
 			b.add_theme_font_size_override("font_size", 9)
 			b.add_theme_color_override("font_color", hud._encre("sable_3" if pris else "ciel_4"))
-			b.custom_minimum_size.x = 0
+			b.custom_minimum_size.x = 0 if str(x[2]).length() > 3 else 28
 		rang.add_child(b)

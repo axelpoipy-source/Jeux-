@@ -88,7 +88,7 @@ func _jouer() -> void:
 	await _poser("batiments", "maison_torchis", Vector2(-90, 50), 1)
 	await _poser("batiments", "maison_briques", Vector2(100, 60), 1)
 	await _poser("vivants", "mammouth", Vector2(40, 130), 1)
-	await _poser("nature", "cerisier_1", Vector2(-60, 120), 3)
+	await _poser("nature", "pommier_1", Vector2(-60, 120), 3)
 	_p.commencer_placement(_c.a_poser(["maison_briques"]))
 	_p.placement["pos"] = (_p.humain.position + Vector2(-10, -40)).round()
 	_p._maj_placement()

@@ -845,7 +845,8 @@ func fixer_tribu() -> void:
 	for i in range(1, membres.size()):
 		if str(membres[i].get("tache", "libre")) == "libre":
 			membres[i]["tache"] = str(_pop().get("tache_arrivee", "libre"))
-	alerter(0, str(t["message_activation"]))      # la jauge de nourriture change de sens : le dire (critique du 23/12)
+	if not creatif:
+		alerter(0, str(t["message_activation"]))      # la jauge de nourriture change de sens : le dire (critique du 23/12)
 	signaler("tribu_constituee")
 
 
