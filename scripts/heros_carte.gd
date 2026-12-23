@@ -777,6 +777,32 @@ func evite(o: Node) -> bool:
 	return inaccessibles.has(o) and float(inaccessibles[o]) > Etat.temps_jeu
 
 
+const PAS_MAX := 6.0       # plus court que la plus étroite bande d'eau profonde
+
+
+## Où mène un pas depuis p dans la direction dir : tout droit, sinon en glissant le long de l'obstacle ;
+## p lui-même si tout est barré.
+func _pas_vers(p: Vector2, dir: Vector2, pas: float) -> Vector2:
+	var r := 4.0
+	var voulu := p + dir * pas
+	if carte.libre(voulu, r, self):
+		return voulu
+	if not carte.libre(p, r, self) and not carte.eau_bloque(voulu) and not carte.roche_bloque(voulu):
+		# déjà pris dans l'emprise d'un rocher ou d'un flanc (morceau chargé sous ses pieds) :
+		# on le laisse en sortir, sinon il resterait figé pour toujours
+		return voulu
+	if absf(dir.x) > 0.01 and carte.libre(p + Vector2(signf(dir.x) * pas, 0), r, self):
+		return p + Vector2(signf(dir.x) * pas, 0)
+	if absf(dir.y) > 0.01 and carte.libre(p + Vector2(0, signf(dir.y) * pas), r, self):
+		return p + Vector2(0, signf(dir.y) * pas)
+	# bloqué de face (rocher dans l'axe) : on tente de contourner en biais, puis de côté
+	for angle in [PI / 4.0, -PI / 4.0, PI / 2.0, -PI / 2.0]:
+		var q := p + dir.rotated(angle) * pas
+		if carte.libre(q, r, self):
+			return q
+	return p
+
+
 ## Avance dans la direction dir (unitaire), en glissant le long des obstacles. allure : part de la
 ## vitesse de marche (manette à demi poussée).
 func _marcher(dir: Vector2, delta: float, max_d := INF, allure := 1.0) -> void:
@@ -786,25 +812,17 @@ func _marcher(dir: Vector2, delta: float, max_d := INF, allure := 1.0) -> void:
 		f *= float(Etat.portage().get("vitesse_trop_charge", 1.0))
 	var pas := minf(vitesse * f * carte.vitesse_a(position) * delta, max_d)
 	var voulu := position + dir * pas
-	var r := 4.0
+	# un long pas (appareil lent) se fait par petits bouts : d'un seul coup, on enjambait une bande de mer
+	# et on restait enfermé de l'autre côté (23/12)
 	var p := position
-	if carte.libre(voulu, r, self):
-		p = voulu
-	elif not carte.libre(position, r, self) and not carte.eau_bloque(voulu) and not carte.roche_bloque(voulu):
-		# déjà pris dans l'emprise d'un rocher ou d'un flanc (morceau chargé sous ses pieds) :
-		# on le laisse en sortir, sinon il resterait figé pour toujours
-		p = voulu
-	elif absf(dir.x) > 0.01 and carte.libre(position + Vector2(signf(dir.x) * pas, 0), r, self):
-		p = position + Vector2(signf(dir.x) * pas, 0)
-	elif absf(dir.y) > 0.01 and carte.libre(position + Vector2(0, signf(dir.y) * pas), r, self):
-		p = position + Vector2(0, signf(dir.y) * pas)
-	else:
-		# bloqué de face (rocher dans l'axe) : on tente de contourner en biais, puis de côté
-		for angle in [PI / 4.0, -PI / 4.0, PI / 2.0, -PI / 2.0]:
-			var q := position + dir.rotated(angle) * pas
-			if carte.libre(q, r, self):
-				p = q
-				break
+	var reste := pas
+	while reste > 0.0:
+		var bout := minf(reste, PAS_MAX)
+		var q := _pas_vers(p, dir, bout)
+		if q == p:
+			break
+		p = q
+		reste -= bout
 	if p != voulu and carte.eau_bloque(voulu):
 		# au bord d'une eau qu'on ne passe pas : l'idée d'un pont ou d'une embarcation vient
 		carte.signaler_bord(voulu)

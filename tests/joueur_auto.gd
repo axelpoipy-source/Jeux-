@@ -877,7 +877,7 @@ func _savoirs_eclaires() -> bool:
 func _trouver_materiaux() -> bool:
 	for tt in _savoirs_tries():
 		var id: String = tt["id"]
-		if T.etat(id) != "eclairee" or T.decouverte_faite(id):
+		if T.etat(id) != "eclairee" or (T.decouverte_faite(id) and T.geste_fait(id)):
 			continue
 		var cle := "trouver:" + id
 		if float(_pause_obj.get(cle, 0.0)) > t:
@@ -910,6 +910,10 @@ func _trouver_materiaux() -> bool:
 		for ev in (d if d is Array else [d]):
 			if _provoquer(str(ev), id):
 				return true
+		if _chemin_du_but().has(id):
+			# il manque de quoi (deux cuirs pour le soufflet) : on bat la campagne pour le trouver ou le
+			# chasser, au lieu de partir chercher autre chose
+			return _explorer(p.humain)
 		_pause_obj[cle] = t + 120.0
 		_bloque(id, "à trouver : %s" % tt.get("a_trouver", r))
 	return false
@@ -918,8 +922,37 @@ func _trouver_materiaux() -> bool:
 ## Les savoirs les plus anciens d'abord (ordre chronologique réel).
 func _savoirs_tries() -> Array:
 	var l: Array = D.technologies.duplicate()
-	l.sort_custom(func(a, b): return float(a.get("il_y_a_ans", 0)) > float(b.get("il_y_a_ans", 0)))
+	var but := _chemin_du_but()
+	l.sort_custom(func(a, b):
+		if but.has(a["id"]) != but.has(b["id"]):
+			return but.has(a["id"])
+		return float(a.get("il_y_a_ans", 0)) > float(b.get("il_y_a_ans", 0)))
 	return l
+
+
+## Avec « jusqua », le joueur veut ce savoir : ce qui y mène passe avant les savoirs facultatifs (sinon
+## il cherchait l'argent et l'or, très rares exprès, avant le fer que l'alphabet exige). Le chemin : les
+## parents, et le savoir qui permet chaque geste exigé (« decouverte_aussi »).
+var _but := {}
+
+
+func _chemin_du_but() -> Dictionary:
+	if jusqua == "" or not _but.is_empty():
+		return _but
+	var a_voir := [jusqua]
+	while not a_voir.is_empty():
+		var id: String = a_voir.pop_back()
+		if _but.has(id):
+			continue
+		_but[id] = true
+		var tt: Dictionary = D.technologies_par_id[id]
+		a_voir.append_array(tt.get("prerequis", []))
+		for ev in tt.get("decouverte_aussi", []):
+			for autre in D.technologies:
+				for o in autre.get("apprentissage", {}).get("objectifs", []):
+					if str(o["evenement"]) == str(ev):
+						a_voir.append(autre["id"])
+	return _but
 
 
 ## Faire survenir un événement (objectif d'un savoir).
@@ -1279,9 +1312,15 @@ func _faire_recette(r: Dictionary, prof: int) -> bool:
 		var id: String = r["pres_de"]
 		var lieu: Node = p.monde.objet_id_proche(id, h.position, float(r.get("portee_px", 40)))
 		if lieu == null:
-			var loin: Node = _place_proche([id], h.position, 900.0)
+			# le grand feu de la tribu ou un foyer valent un feu de camp (Carte.objet_id_proche)
+			var ids: Array = D.objets.keys().filter(func(x): return x == id or id in D.objets[x].get("tient_lieu_de", []) \
+					or str(D.objets[x].get("categorie", "")) == id)
+			var loin: Node = _place_proche(ids, h.position, 900.0)
 			if loin == null:
 				loin = _objet_proche(func(o): return o.def.get("id", "") == id)
+			if loin and loin.eteint:
+				# « Il faut d'abord rallumer le feu » : il attendait devant les cendres sans fin
+				return _aller_agir(loin, prof)
 			if loin and loin.position.distance_to(h.position) < 900.0:
 				h.aller_vers(loin.position + Vector2(12, 6))
 				return true
