@@ -222,6 +222,14 @@
       "cueillir",
       "fouiller"
     ],
+    "tri_note": "Gestes que le choix « Que ramasser ? » peut retenir (scripts/tri_ramassage.gd) : avec seulement « os » coché, la main laisse aussi l'arbre et le rocher, même hache ou pic en main. Chasser et pêcher n'y sont pas, pour ne jamais empêcher de se défendre.",
+    "tri": [
+      "ramasser",
+      "cueillir",
+      "fouiller",
+      "abattre",
+      "miner"
+    ],
     "entree_note": "Devant une grotte, un appui plus court que entree_max_s y entre au relâché ; tenue plus longtemps, la touche ou la main ne fait que ramasser.",
     "entree_max_s": 0.6,
     "delai_s": 0.3
