@@ -41,7 +41,10 @@
     {
       "id": "foyer_pierres",
       "nom": "foyer de pierres",
-      "role": "On y cuit la viande et le poisson, et l'on s'y réchauffe.",
+      "role": "On y cuit les repas et les pots comme au feu, et l'on s'y réchauffe.",
+      "tient_lieu_de": [
+        "feu_camp"
+      ],
       "plan": "jeu",
       "categorie": "camp",
       "sprite": {

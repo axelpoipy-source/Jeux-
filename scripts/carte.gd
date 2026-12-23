@@ -1409,7 +1409,7 @@ func objet_id_proche(id: String, p: Vector2, r: float, eteints := false) -> Node
 		if not (o is ObjetCarte) or not is_instance_valid(o) or not o.visible or o.eteint != eteints:
 			continue
 		var exact: bool = o.def.get("id", "") == id
-		if not exact and (o.epuise or not (id in o.def.get("tient_lieu_de", []) or str(o.def.get("categorie", "")) == id)):
+		if not exact and (o.epuise or not Donnees.tient_lieu(o.def, id)):
 			continue
 		var d: float = o.position.distance_to(p)
 		if d - o.rayon_solide > r:

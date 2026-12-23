@@ -119,7 +119,7 @@
         "objectifs": [
           {
             "id": "preparer_cuir",
-            "libelle": "Tanner 2 peaux à la fumée du feu",
+            "libelle": "Tanner 2 peaux sur un cadre à tanner",
             "evenement": "cuir_prepare",
             "quantite": 2
           }

@@ -319,6 +319,40 @@ func famille(id: String) -> String:
 	return str(ressources.get(id, {}).get("famille", ""))
 
 
+## Bâtiment ou feu dont la fenêtre fait cette recette (demande d'Axel, 23/12 : ce qui demande un bâtiment
+## se fait dans son interface, pas à l'atelier), ou "" : elle se fait sur la peau de l'atelier.
+func lieu_de_fabrication(r: Dictionary) -> String:
+	var lieu := str(r.get("pres_de", ""))
+	if lieu == "" or r.get("produit", {}).is_empty() or toucher.get("lieux", {}).get(lieu, {}).get("atelier", false):
+		return ""
+	return lieu
+
+
+## « Touche un feu allumé » : où aller pour une recette qui se fait dans la fenêtre d'un bâtiment.
+func ou_fabriquer(r: Dictionary) -> String:
+	var lieu := lieu_de_fabrication(r)
+	var l: Dictionary = toucher.get("lieux", {})
+	var t := str(l.get(lieu, {}).get("fenetre", l.get("defaut", {}).get("fenetre", "%s")))
+	return t % str(objets.get(lieu, {}).get("nom", lieu)) if "%s" in t else t
+
+
+## Cet objet sert-il de ce lieu ? Lui-même, une équivalence déclarée (« tient_lieu_de ») ou sa catégorie :
+## le grand feu de la tribu et le foyer d'une hutte cuisent comme un feu de camp.
+func tient_lieu(def: Dictionary, lieu: String) -> bool:
+	return lieu != "" and (str(def.get("id", "")) == lieu or lieu in def.get("tient_lieu_de", []) or str(def.get("categorie", "")) == lieu)
+
+
+## Recettes qui se font dans la fenêtre de cet objet, savoir atteint ou non.
+func recettes_du_lieu(def: Dictionary) -> Array:
+	return recettes.filter(func(r): return tient_lieu(def, lieu_de_fabrication(r)))
+
+
+## Une recette comme un savoir-faire de poste (« entree », « sortie »), pour la fenêtre du bâtiment et le livre.
+func en_transformation(r: Dictionary) -> Dictionary:
+	return {"recette": r["id"], "entree": r.get("cout", {}), "sortie": r["produit"], "requiert": r.get("requiert", {}),
+		"duree": float(r.get("duree", 2.0))}
+
+
 ## Vrai si la ressource id est la ressource ou la famille nommée par cle.
 func est_de(id: String, cle: String) -> bool:
 	return id == cle or famille(id) == cle

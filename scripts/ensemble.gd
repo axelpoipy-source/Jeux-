@@ -603,7 +603,7 @@ const FORMES := {
 	"agir": [TYPE_DICTIONARY], "transformer": [TYPE_DICTIONARY, TYPE_INT], "echanger": [TYPE_DICTIONARY, TYPE_INT],
 	"combiner": [TYPE_DICTIONARY, TYPE_STRING, TYPE_INT], "apprendre": [TYPE_STRING], "manger": [TYPE_STRING],
 	"equiper": [TYPE_STRING], "choisir_case": [TYPE_STRING], "ranger_en_case": [TYPE_STRING, TYPE_STRING], "desequiper": [TYPE_STRING], "deposer": [TYPE_STRING, TYPE_INT, TYPE_BOOL],
-	"reprendre": [TYPE_STRING, TYPE_INT], "poser_a_terre": [TYPE_STRING, TYPE_INT], "evenement": [TYPE_STRING],
+	"reprendre": [TYPE_STRING, TYPE_INT], "au_lieu": [TYPE_DICTIONARY, TYPE_STRING], "poser_a_terre": [TYPE_STRING, TYPE_INT], "evenement": [TYPE_STRING],
 	"appeler": [TYPE_DICTIONARY], "poser_chantier": [TYPE_STRING, TYPE_VECTOR2], "demonter": [TYPE_DICTIONARY], "tache": [TYPE_INT, TYPE_STRING],
 }
 
@@ -642,6 +642,11 @@ func _executer(id: int, h: Node2D, nom: String, a: Array) -> void:
 			if a[1] >= 0 and a[1] < tr.size():
 				o.call(nom, tr[a[1]])
 			_oublier_passager(o)
+		"au_lieu":
+			var o: Node = partie.monde.trouver(a[0])
+			if o != null:
+				partie.faire_au_lieu(o, a[1])
+				_oublier_passager(o)
 		"combiner":
 			var r: Dictionary = camp.recette(a[1])
 			if not r.is_empty():

@@ -533,7 +533,7 @@ func _decider(h: Node) -> void:
 	# le feu de la tribu dès qu'on peut : c'est le but de tout début de partie
 	if p.feu_tribu() == null and E.membres.size() >= 2:
 		for r in recettes_par_evenement.get("feu_tribu_allume", []):
-			if E.recette_connue(r["id"]) and _faire_recette(r, 0):
+			if _connue(r) and _faire_recette(r, 0):
 				_activite = "feu_tribu"
 				return
 	if t < _expedition_jusqua and (not E.gestion_tribu or E.reserve_nourriture() >= E.besoin_nourriture_jour()) and _trouver_materiaux():
@@ -650,7 +650,7 @@ func _dormir(h: Node) -> bool:
 	for r in D.recettes:
 		var pl: String = str(r.get("place_objet", ""))
 		if pl != "" and D.objets.get(pl, {}).get("effet_besoins", {}).has("sommeil") and not r.get("camp", false):
-			if E.recette_connue(r["id"]) and E.savoir_atteint(r) and _faire_recette(r, 1):
+			if _connue(r) and E.savoir_atteint(r) and _faire_recette(r, 1):
 				return true
 	if meilleur and _aller_agir(meilleur, 0):
 		return true
@@ -678,7 +678,7 @@ func _rechauffer(h: Node, m: Dictionary) -> bool:
 			_attente = 3.0
 		return true
 	for r in recettes_par_evenement.get("feu_allume", []):
-		if E.recette_connue(r["id"]) and E.savoir_atteint(r) and _faire_recette(r, 1):
+		if _connue(r) and E.savoir_atteint(r) and _faire_recette(r, 1):
 			_activite = "se_rechauffer"
 			return true
 	_bloque("froid", "ni feu ni abri à portée")
@@ -709,7 +709,7 @@ func _nourriture(h: Node) -> bool:
 	# viande crue : la cuire si on sait
 	if E.quantite("viande_crue") > 0:
 		for r in recettes_par_produit.get("viande_cuite", []):
-			if E.recette_connue(r["id"]) and E.savoir_atteint(r) and _faire_recette(r, 2):
+			if _connue(r) and E.savoir_atteint(r) and _faire_recette(r, 2):
 				_activite = "cuisiner"
 				return true
 	var o := _source_aliment(h)
@@ -782,7 +782,7 @@ var _faites := {}                   # recettes déjà faites au moins une fois
 func _nouvelle_recette() -> bool:
 	for r in D.recettes:
 		var id: String = r["id"]
-		if _faites.has(id) or not E.recette_connue(id) or not E.savoir_atteint(r) or p.hors_atelier(r):
+		if _faites.has(id) or not _connue(r) or not E.savoir_atteint(r) or _hors(r):
 			continue
 		if E.membres.size() < int(r.get("membres_min", 0)):
 			continue
@@ -1038,11 +1038,11 @@ func _provoquer(ev: String, savoir: String) -> bool:
 	for r in recettes_par_evenement.get(ev, []):
 		if r.get("camp", false) and _batir(r):
 			return true
-		if p.hors_atelier(r):
+		if _hors(r):
 			continue
 		if not E.savoir_atteint(r):
 			continue
-		if E.recette_connue(r["id"]):
+		if _connue(r):
 			if _faire_recette(r, 0):
 				return true
 		else:
@@ -1102,7 +1102,7 @@ func _obtenir(res: String, q: int, prof: int) -> bool:
 		M["activites"]["recolte:" + res] = float(M["activites"].get("recolte:" + res, 0.0))
 		return _aller_agir(o, prof)
 	for r in recettes_par_produit.get(res, []):
-		if p.hors_atelier(r) or not E.savoir_atteint(r) or not E.recette_connue(r["id"]):
+		if _hors(r) or not E.savoir_atteint(r) or not _connue(r):
 			continue
 		if _faire_recette(r, prof + 1):
 			return true
@@ -1127,7 +1127,7 @@ func _obtenir(res: String, q: int, prof: int) -> bool:
 		return _aller_agir(o, prof)
 	# une recette inconnue le donnerait : on essaie sur la peau
 	for r in recettes_par_produit.get(res, []):
-		if not p.hors_atelier(r) and E.savoir_atteint(r) and not E.recette_connue(r["id"]):
+		if not _hors(r) and E.savoir_atteint(r) and not _connue(r):
 			_indice = r
 			if _essayer(true):
 				return true
@@ -1402,8 +1402,8 @@ func _faire_recette(r: Dictionary, prof: int) -> bool:
 				h.aller_vers(loin.position + Vector2(12, 6))
 				return true
 			for r2 in D.recettes:
-				if str(r2.get("place_objet", "")) == id and E.savoir_atteint(r2) and not p.hors_atelier(r2):
-					if E.recette_connue(r2["id"]):
+				if str(r2.get("place_objet", "")) == id and E.savoir_atteint(r2) and not _hors(r2):
+					if _connue(r2):
 						return _faire_recette(r2, prof + 1)
 					_indice = r2
 					return _essayer(true)
@@ -1420,8 +1420,20 @@ func _faire_recette(r: Dictionary, prof: int) -> bool:
 		return false
 	_activite = "fabriquer"
 	_faites[r["id"]] = true
+	if p.au_lieu(r):
+		E.decouvrir_recette(r["id"])      # la fenêtre du feu ou du four la montre
 	p.fabriquer(r)
 	return h.occupe()
+
+
+## Recette que le robot ne fait pas à la main (bâtiment à poser).
+func _hors(r: Dictionary) -> bool:
+	return p.hors_atelier(r) and not p.au_lieu(r)
+
+
+## Une recette qui se fait au feu ou au four se lit dans sa fenêtre : rien à deviner.
+func _connue(r: Dictionary) -> bool:
+	return E.recette_connue(r["id"]) or p.au_lieu(r)
 
 
 # ------------------------------------------------------------------ essais sur la peau
@@ -1626,7 +1638,7 @@ func _habiller_tribu() -> bool:
 			if int(D.ressources.get(id, {}).get("vetement", {}).get(type, 0)) <= 0:
 				continue
 			for r in recettes_par_produit[id]:
-				if E.recette_connue(r["id"]) and E.savoir_atteint(r) and _faire_recette(r, 1):
+				if _connue(r) and E.savoir_atteint(r) and _faire_recette(r, 1):
 					_activite = "habiller"
 					return true
 	return false
@@ -1636,7 +1648,7 @@ func _camp() -> bool:
 	if p.camp == null or p.feu_tribu() == null:
 		if E.membres.size() >= 2:
 			for r in recettes_par_evenement.get("feu_tribu_allume", []):
-				if E.recette_connue(r["id"]) and _faire_recette(r, 0):
+				if _connue(r) and _faire_recette(r, 0):
 					_activite = "feu_tribu"
 					return true
 		return false

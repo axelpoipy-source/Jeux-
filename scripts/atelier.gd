@@ -186,6 +186,16 @@ func _case_choix(i: int, c: Dictionary) -> Button:
 		x.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		x.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		b.add_child(x)
+	if c.has("lieu"):
+		var ou := TextureRect.new()
+		ou.name = "Lieu"
+		ou.texture = hud.icone_lieu_texture(r)
+		ou.position = Vector2(16, 16)
+		ou.size = Vector2(12, 12)
+		ou.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
+		ou.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		b.add_child(ou)
+		b.tooltip_text = Donnees.ou_fabriquer(r)
 	if not c["exacte"]:
 		b.modulate = Color(1, 1, 1, 0.55 if c.has("manque") else 0.85)
 	return b
@@ -207,6 +217,11 @@ func _maj_apercu() -> void:
 		# rien encore, mais une recette du livre n'attend plus qu'un peu de la même chose : on la montre
 		for m in partie.presque_possibles(compte()).slice(0, CHOIX_MAX):
 			choix.append({"recette": m["recette"], "fois": 0, "exacte": false, "manque": m})
+	if choix.is_empty() and not _anime and not pieces.is_empty():
+		# cela se fait dans la fenêtre d'un bâtiment ou d'un feu : la case montre où
+		var ailleurs: Dictionary = partie.recette_ailleurs(compte())
+		if not ailleurs.is_empty():
+			choix.append({"recette": ailleurs, "fois": 0, "exacte": false, "lieu": true})
 	var cle := ""
 	for c in choix:
 		cle += "%s:%d:%s:%s:%s;" % [c["recette"]["id"], c["fois"], c["exacte"], Etat.recette_connue(c["recette"]["id"]), c.get("manque", {}).get("pose", "")]
@@ -377,7 +392,7 @@ func combiner(i := -1) -> void:
 		_dire_manque(c["manque"])
 		_secouer()
 		return
-	var res: Dictionary = partie.combiner(compte(), true, c)
+	var res: Dictionary = partie.combiner(compte(), true, {} if c.has("lieu") else c)
 	Sons.interface("reussi" if res["resultat"] in ["reussi", "lieu"] else "rate")
 	match res["resultat"]:
 		"reussi":

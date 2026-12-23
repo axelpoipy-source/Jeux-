@@ -151,7 +151,8 @@ func _process(_delta: float) -> bool:
 
 	# --- on coule une hache dans un moule d'argile
 	var res: Dictionary = _partie.combiner({"bronze": 1, "argile": 1, "bois": 1}, true)
-	verifier(res.get("resultat", "") == "reussi" and etat.quantite("hache_bronze") == 1, "couler une hache de bronze")
+	verifier(res.get("resultat", "") == "lieu" and etat.quantite("hache_bronze") == 0, "à l'atelier, pas de coulée : « %s »" % res.get("raison", ""))
+	verifier(four.est_poste() and _couler(four, "couler_hache_bronze") and etat.quantite("hache_bronze") == 1, "couler une hache de bronze")
 
 	# --- maîtrise : passage d'âge, célébration, habillage
 	verifier(tech.etat("bronze") == "maitrisee", "le bronze est maîtrisé")
@@ -167,8 +168,7 @@ func _process(_delta: float) -> bool:
 	verifier(_partie.hud._habillage().get("arbre_medaillon", "") == "ui/antiquite/medaillon_bronze.png",
 		"l'arbre des savoirs prend ses médaillons de bronze")
 	# --- outils de bronze
-	verifier(_partie.combiner({"bronze": 2, "argile": 2, "bois": 1}, false).get("resultat", "") == "reussi"
-		or etat.quantite("bronze") < 2, "le pic de bronze se coule une fois le bronze maîtrisé")
+	verifier(_couler(four, "couler_pic_bronze") or etat.quantite("bronze") < 2, "le pic de bronze se coule une fois le bronze maîtrisé")
 	etat.ajouter({"pic_bronze": 1})
 	etat.equiper("pic_bronze")
 	verifier(_M.outil().get("ressource", "") == "pic_bronze", "le pic de bronze est le meilleur outil de mineur")
@@ -181,3 +181,11 @@ func _process(_delta: float) -> bool:
 	print("RÉUSSI" if _ok else "ÉCHOUÉ")
 	quit(0 if _ok else 1)
 	return true
+
+
+## Une recette choisie dans la fenêtre du bâtiment.
+func _couler(poste: Node, id: String) -> bool:
+	for t in poste.offres():
+		if t.get("recette", "") == id:
+			return poste.transformer(t)
+	return false
