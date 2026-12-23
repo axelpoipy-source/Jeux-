@@ -72,7 +72,31 @@ func _process(_delta: float) -> bool:
 	var nom: AnimatedSprite2D = load("res://scripts/fabrique_sprites.gd").creer(root.get_node("Donnees").objets["nomade_homme"]["sprite"])
 	verifier(nom.sprite_frames.has_animation("marche_dos") and nom.sprite_frames.has_animation("idle_face"), "le nomade a ses vues")
 	nom.free()
+	_verifier_debords(pop)
 	root.get_node("Etat").effacer_sauvegarde()
 	print("RÉUSSI" if _ok else "ÉCHOUÉ")
 	quit(0 if _ok else 1)
 	return true
+
+
+## Aucun pied ne déborde sur la case du dessous : à la course, il y laissait un point noir qui sautait
+## de gauche à droite au-dessus de la tête (Axel, 23/12). Réparer : outils/pixellab/debords.py.
+func _verifier_debords(pop: Dictionary) -> void:
+	var feuilles := {}
+	for v in pop["variantes"] + [pop["variante_enfant"]]:
+		if not (v is Dictionary):
+			continue
+		for t in v["tenues"].values():
+			for d in [t] + t.get("directions", {}).values():
+				feuilles[d["feuille"]] = int(t["cadre"][1])
+	verifier(feuilles.size() >= 12, "feuilles des personnages trouvées (%d)" % feuilles.size())
+	var fautives := []
+	for f in feuilles:
+		var img := Image.load_from_file(ProjectSettings.globalize_path("res://assets/" + f))
+		var h: int = feuilles[f] * int(root.get_node("Donnees").ECHELLE_ART)
+		for y in range(h, img.get_height(), h):
+			for x in img.get_width():
+				if img.get_pixel(x, y).a > 0.0:
+					fautives.append("%s rangée %d" % [f, y / h])
+					break
+	verifier(fautives.is_empty(), "aucun bout de pied au-dessus des têtes %s" % [fautives])
