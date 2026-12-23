@@ -404,3 +404,4 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 - Un rocher déchaussé donne deux pierres, jamais son silex ou son ocre : pour le minerai, il faut le pic.
 - Rien ne repousse là où l'on a dégagé. Les villageois ne dégagent pas d'eux-mêmes.
 - Dans la cité vue d'en haut, tracer un quartier écarte déjà la nature ; un bâtiment posé un à un, lui, demande d'avoir dégagé à pied.
+- Rythme des savoirs (23/12) : prix de l'Antiquité classique (11), du Moyen Âge (17) et de la Renaissance (22) réglés sur le seul joueur automatique (tribu de 10) : de l'alphabet à l'imprimerie en 63 minutes sur la graine 4 ; sur la graine 1, trois savoirs partent encore à la minute de l'alphabet, puis un toutes les 1 à 7 minutes. Pas mesuré avec une petite tribu.
