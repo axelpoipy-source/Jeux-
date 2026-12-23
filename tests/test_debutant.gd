@@ -59,6 +59,9 @@ func _tout() -> void:
 	await _detour()
 	await _arbre_devant()
 	await _bandeau()
+	await _abri()
+	await _rondin()
+	await _touche_tenue()
 	await _retour_au_camp()
 	await _toit()
 	E.effacer_sauvegarde()
@@ -359,6 +362,114 @@ func _bandeau() -> void:
 	p.hud._bandeau_age.queue_free()
 	await _images(5)
 	verifier(not p.hud._alerte.is_empty(), "bandeau fini : elle se redit")
+
+
+func _au_pas(id: String) -> void:
+	for i in g.etapes().size():
+		if g.etapes()[i]["id"] == id:
+			E.guide = {"etape": i, "rappels": g.rappels().map(func(r): return str(r["id"]))}
+	g._rappel = {}
+
+
+## Les cordes apprises en avance ne font pas sauter l'abri ; une fois le savoir pris, Bâtiments.
+func _abri() -> void:
+	var T: Node = root.get_node("Technologies")
+	await p.nouvelle_partie(7)
+	p.hud.fermer_panneau()
+	T.points = 60
+	E.ajouter_membre(20.0)
+	p.monde.placer_objet("feu_tribu", p.humain.position + Vector2(40, 0))
+	for t in ["taille_silex", "maitrise_feu", "cordes_fibres"]:
+		T.maitriser(t)
+	for ev in ["feu_allume", "kit_allumage_monte", "allume_feu_prepare", "feu_tribu_allume"]:
+		E.evenements_vus[ev] = true
+	E.gestion_tribu = false
+	_au_pas("feu_tribu")
+	g._avancer(true)
+	verifier(g.courant()["id"] == "abri", "cordes déjà apprises : l'abri est quand même demandé (%s)" % g.courant()["id"])
+	verifier(g._cible_ici().get("ui", "") == "arbre", "avant le savoir, la flèche montre l'arbre")
+	T.maitriser("abri_branches")
+	verifier(g._cible_ici().get("ui", "") == "camp", "savoir pris : la flèche montre Bâtiments (%s)" % g._cible_ici())
+	E.evenements_vus["hutte_herbes_construite"] = true
+	g._avancer(true)
+	verifier(g.courant()["id"] != "abri", "une hutte d'herbes compte aussi comme un toit")
+
+
+## Un rondin de décor devant la branche montrée s'efface.
+func _rondin() -> void:
+	await p.nouvelle_partie(7)
+	p.hud.fermer_panneau()
+	var ou: Vector2 = p.humain.position + Vector2(90, 40)
+	var branche = p.monde.placer_objet("branches_sol", ou)
+	var rondin = p.monde.placer_objet("tronc_couche_1", ou + Vector2(0, 12))
+	g.set_process(false)
+	g._cible = {"objet": branche}
+	for i in 240:
+		g._devoiler()
+		await _images(1)
+		if rondin.sprite.modulate.a < 0.7:
+			break
+	verifier(rondin.sprite.modulate.a < 0.7, "le rondin devant la branche montrée s'efface (%.2f)" % rondin.sprite.modulate.a)
+	# la branche ramassée quitte la carte : le rondin ne s'y perd pas
+	p.monde.retirer_objet(branche)
+	for i in 600:
+		await _images(1)
+		if rondin.sprite.modulate.a >= 1.0:
+			break
+	verifier(rondin.sprite.modulate.a >= 1.0, "branche ramassée, il redevient plein")
+	g.set_process(true)
+
+
+func _appui(enfonce: bool) -> void:
+	var e := InputEventAction.new()
+	e.action = "agir"
+	e.pressed = enfonce
+	Input.parse_input_event(e)
+	Input.flush_buffered_events()
+
+
+## Devant une grotte : la touche tenue ramasse sans entrer, un appui bref entre.
+func _touche_tenue() -> void:
+	await p.nouvelle_partie(7)
+	p.hud.fermer_panneau()
+	var m: Node = p.monde
+	var h: Node2D = p.humain
+	var grotte = m.placer_objet("grotte", h.position + Vector2(0, -60))
+	for o in m.autour(grotte.position + Vector2(0, 60), 130.0):
+		if o != grotte:
+			m.retirer_objet(o)
+	h.position = grotte.position + Vector2(0, grotte.rayon_solide + 4.0)
+	var branche = m.placer_objet("branches_sol", h.position + Vector2(44, 10))
+	h.portee = minf(h.portee, 24.0)
+	for i in 60:
+		await _images(1)
+		if p.hud._selection == grotte:
+			break
+	verifier(p.hud._selection == grotte, "devant la grotte, le bouton la vise")
+	_appui(true)
+	p.hud._agir()
+	var t := 0.0
+	var pris := false
+	while t < 6.0 and not pris:
+		await _images(1)
+		t += p.get_process_delta_time()
+		pris = not is_instance_valid(branche) or not branche.est_interactif()
+	verifier(pris, "touche tenue : la branche voisine est ramassée")
+	_appui(false)
+	await _images(20)
+	verifier(not p._passe and not m.sous_terre(h.position), "et l'on n'entre pas dans la grotte")
+	h.annuler()
+	h.position = grotte.position + Vector2(0, grotte.rayon_solide + 4.0)
+	for i in 120:
+		await _images(1)
+		if p.hud._selection == grotte and not h.occupe():
+			break
+	p.hud._agir()
+	t = 0.0
+	while t < 4.0 and not p._passe and not m.sous_terre(h.position):
+		await _images(1)
+		t += p.get_process_delta_time()
+	verifier(p._passe or m.sous_terre(h.position), "un appui bref y entre toujours")
 
 
 func _toit() -> void:

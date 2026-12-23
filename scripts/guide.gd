@@ -331,6 +331,8 @@ static func duree_parole(e: Dictionary) -> float:
 ## Une condition qui, une fois remplie, le reste (savoir, évènement, tribu) : une étape plus loin
 ## déjà remplie fait sauter le guide jusque-là (le joueur a pris de l'avance).
 static func _durable(c: Dictionary) -> bool:
+	if c.has("une_de"):
+		return c["une_de"].all(func(x): return _durable(x))
 	return c.has("evenement") or c.has("savoir") or c.has("membres")
 
 
@@ -544,7 +546,8 @@ func cible_actuelle() -> Dictionary:
 		return c
 	var e := courant()
 	var quoi: Dictionary = e.get("condition", {})
-	if ou == null and not e.has("cible") and not quoi.has("possede") and not quoi.has("evenement") and not quoi.has("membres"):
+	if ou == null and not e.has("cible") and not quoi.has("possede") and not quoi.has("evenement") \
+			and not quoi.has("une_de") and not quoi.has("membres"):
 		return {}          # rien à aller chercher (un savoir à acheter, quelques pas à faire)
 	return {"pos": partie.monde.gen.galerie(partie.monde.gen.rang_grotte(partie.humain.position)).sortie, "sortir": true}
 
@@ -579,6 +582,8 @@ func _cible_ici() -> Dictionary:
 
 
 func _cible_condition(c: Dictionary) -> Dictionary:
+	if c.has("une_de"):
+		return _cible_condition(c["une_de"][0])      # la première façon est la plus simple
 	if c.has("possede"):
 		for r in c["possede"]:
 			if Etat.disponible(str(r)) < int(c["possede"][r]):
@@ -806,6 +811,9 @@ func _objet_proche(filtre: Callable) -> Node:
 		if d > PORTEE_RECHERCHE or d >= note or not o.est_interactif() or not filtre.call(o):
 			continue
 		var n := d + (0.0 if o.verifier().get("ok", true) else 600.0)
+		# on vient d'essayer d'y aller sans y arriver : un autre d'abord (critique du 23/12)
+		if partie.humain.has_method("evite") and partie.humain.evite(o):
+			n += 600.0
 		if n < note:
 			note = n
 			meilleur = o
