@@ -1854,7 +1854,7 @@
         "feuille": "sprites/antiquite/maison_briques.png",
         "cadre": [
           72,
-          72
+          62
         ],
         "animations": {
           "statique": {
@@ -1880,7 +1880,7 @@
           "feuille": "sprites/antiquite/maison_briques_interieur.png",
           "cadre": [
             72,
-            72
+            62
           ],
           "animations": {
             "statique": {
@@ -1924,7 +1924,7 @@
         "feuille": "sprites/antiquite/stele_lois.png",
         "cadre": [
           36,
-          50
+          48
         ],
         "animations": {
           "statique": {

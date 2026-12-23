@@ -419,6 +419,7 @@ def soufflet():
 
 OBJETS = {"brique": brique, "balance": balance, "soufflet": soufflet, "lance_bronze": lance_bronze}
 BATIMENTS = {"maison_briques": maison, "maison_briques_interieur": lambda: maison(True), "stele_lois": stele}
+HAUTEURS = {"maison_briques": 124, "maison_briques_interieur": 124, "stele_lois": 96}      # « cadre » x 2
 
 
 def ecrire(img, rel):
@@ -429,7 +430,9 @@ def ecrire(img, rel):
 
 def main():
     for nom, f in BATIMENTS.items():
-        ecrire(f(), "sprites/antiquite/%s.png" % nom)
+        img = f()
+        # pas de vide sous le pied : le jeu pose le bas de l'image au sol, l'ombre s'y accroche
+        ecrire(img.crop((0, 0, img.width, HAUTEURS[nom])), "sprites/antiquite/%s.png" % nom)
     for nom, f in OBJETS.items():
         img = f()
         ecrire(piece(img), "props/atelier/%s_0.png" % nom)

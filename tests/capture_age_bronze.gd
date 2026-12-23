@@ -88,10 +88,5 @@ func _process(_delta: float) -> bool:
 	if _n == 520:
 		_photo("atelier.png")
 		_partie.hud.fermer_panneau()
-		for o in _partie.monde.places:
-			if is_instance_valid(o) and str(o.def["id"]) == "maison_briques":
-				o.agir(e.membres[0]["id"])
-	if _n == 620:
-		_photo("dedans.png")
 		quit()
 	return false
