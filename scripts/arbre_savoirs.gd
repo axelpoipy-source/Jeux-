@@ -10,7 +10,7 @@ extends Control
 ## Positions en unités d'interface au zoom 1 ; la vue les met à l'échelle au moment de dessiner.
 
 signal bulle_touchee(id: String)
-signal survol(id: String)          # la souris passe sur un savoir maîtrisé ("" : elle en part)
+signal survol(id: String)          # la souris passe sur un savoir nommé ("" : elle en part)
 signal age_montre(id: String)      # l'âge au centre de la vue a changé (onglets du HUD)
 
 const R := 11.0
@@ -20,6 +20,9 @@ const LIGNE := 10.0             # hauteur d'une ligne de nom
 const ECART := 12.0             # espace libre sous un savoir avant le suivant
 const BANDEAU := 26.0           # hauteur du titre d'un âge
 const TAILLE_NOM := 9
+const RANG_DEBLOQUE := 17.0     # la rangée d'images de ce qu'un savoir débloque
+const PAS_DEBLOQUE := 16.0
+const DEBLOQUE_MAX := 4         # au-delà, « + » : la fenêtre du savoir dit tout
 const SEUIL_GLISSE := 5.0       # au-delà, l'appui déplace la vue au lieu de toucher une bulle
 
 var habillage: Dictionary = {}    # ages[].interface : médaillon, encres, traits
@@ -29,6 +32,8 @@ var _pos: Dictionary = {}       # id -> Vector2 (centre de la bulle)
 var _parent: Dictionary = {}     # id -> savoir montré dont il découle ("" si aucun)
 var _noms: Dictionary = {}       # id -> lignes du nom écrit sous la bulle
 var _enfants: Dictionary = {}    # id -> savoirs montrés qui en découlent, dans son âge
+var dessins: Callable           # id -> images de ce que le savoir débloque (HUD)
+var _debloque: Dictionary = {}   # id -> ces images, rangées sous le nom
 var _tronc: Dictionary = {}      # id -> true pour les savoirs du tronc
 var _bas: Dictionary = {}        # colonne (0 = tronc, négatif à gauche) -> premier y libre
 var _ages: Array = []            # {"id", "nom", "y", "ouvert"} : un titre par âge montré
@@ -38,7 +43,7 @@ var _centre := Vector2.ZERO      # point de l'arbre au centre de la vue
 var _zoom := 1.0
 var _place := false              # la vue a été placée (sinon : là où en est le joueur)
 var _age_vu := ""
-var _survole := ""               # savoir maîtrisé sous la souris
+var _survole := ""               # savoir nommé sous la souris
 var _appui := false
 var _glisse := false
 var _depart := Vector2.ZERO
@@ -67,7 +72,7 @@ func _c(cle: String, defaut: String) -> Color:
 
 # ------------------------------------------------------------------ disposition
 func construire() -> void:
-	for d in [_pos, _parent, _noms, _enfants, _tronc, _bas]:
+	for d in [_pos, _parent, _noms, _enfants, _tronc, _bas, _debloque]:
 		d.clear()
 	_ages.clear()
 	_trouver_tronc()
@@ -83,6 +88,7 @@ func construire() -> void:
 		if not Technologies.age_ouvert(a):
 			continue
 		_noms[id] = _couper(str(t["nom"])) if Technologies.etat(id) != "cachee" else []
+		_debloque[id] = dessins.call(id) if dessins.is_valid() and Technologies.etat(id) != "cachee" else []
 		_parent[id] = mere
 		if mere != "" and Donnees.technologies_par_id[mere].get("age", "prehistoire") == a:
 			_ajouter(_enfants, mere, id)
@@ -192,9 +198,15 @@ func _compter(id: String) -> int:
 	return n
 
 
-## Hauteur occupée sous le centre de la bulle : le nom, puis le prix d'un savoir à découvrir.
+## Hauteur occupée sous le centre de la bulle : le nom, ce qu'il débloque, puis le prix d'un savoir
+## à découvrir.
 func _dessous(id: String) -> float:
-	return R + 2.0 + _noms[id].size() * LIGNE + (12.0 if Technologies.etat(id) == "eclairee" else 0.0)
+	return _sous_nom(id) + (RANG_DEBLOQUE if not _debloque[id].is_empty() else 0.0) \
+		+ (12.0 if Technologies.etat(id) == "eclairee" else 0.0)
+
+
+func _sous_nom(id: String) -> float:
+	return R + 2.0 + _noms[id].size() * LIGNE
 
 
 ## Coupe un nom en lignes qui tiennent dans la colonne (la parenthèse passe toujours à la ligne).
@@ -349,7 +361,7 @@ func _gui_input(event: InputEvent) -> void:
 		# un doigt ne survole pas : au toucher, la fenêtre du savoir montre la même chose
 		if event.device != InputEvent.DEVICE_ID_EMULATION:
 			var id := _bulle_sous(event.position)
-			_survoler(id if id != "" and Technologies.etat(id) == "maitrisee" else "")
+			_survoler(id)
 	elif event is InputEventMouseMotion and _appui:
 		if not _glisse and event.position.distance_to(_depart) > SEUIL_GLISSE:
 			_glisse = true
@@ -548,6 +560,28 @@ func _dessiner_bulle(id: String) -> void:
 		_dessiner_image(Donnees.texture(br["picto"]), p)
 	elif etat == "eclairee":
 		_dessiner_prix(id)
+	_dessiner_debloque(id, etat == "eclairee")
+
+
+## Sous le nom, sur un galet sombre : l'image de chaque chose que le savoir débloque (demande d'Axel,
+## 23/12), pâlie tant qu'il n'est pas appris.
+func _dessiner_debloque(id: String, a_venir: bool) -> void:
+	var liste: Array = _debloque[id]
+	if liste.is_empty():
+		return
+	var n := mini(liste.size(), DEBLOQUE_MAX)
+	var large := n * PAS_DEBLOQUE + (7.0 if liste.size() > n else 0.0)
+	var coin := Vector2(_pos[id].x - large / 2, _pos[id].y + _sous_nom(id) + 1)
+	var fond := Donnees.couleur("nuit_1")
+	fond.a = 0.6
+	draw_rect(Rect2(coin - Vector2(1, 0), Vector2(large + 2, 15)), fond)
+	draw_rect(Rect2(coin + Vector2(0, -1), Vector2(large, 17)), fond)
+	for i in n:
+		var tex: Texture2D = liste[i]
+		var t := tex.get_size()
+		t *= minf(1.0, 14.0 / maxf(t.x, t.y))
+		var c := coin + Vector2((i + 0.5) * PAS_DEBLOQUE, 7.5)
+		draw_texture_rect(tex, Rect2((c - t / 2).round(), t), false, Color(1, 1, 1, 0.85 if a_venir else 1.0))
 
 
 func _dessiner_image(tex: Texture2D, p: Vector2) -> void:
@@ -566,6 +600,10 @@ func _dessiner_textes(id: String) -> void:
 	for l in _noms[id]:
 		_ecrire(l, Vector2(p.x, y), TAILLE_NOM, _c("encre_pale" if etat == "eclairee" else "encre", "ciel_4"))
 		y += LIGNE
+	if _debloque[id].size() > DEBLOQUE_MAX:
+		_ecrire("+", Vector2(p.x + DEBLOQUE_MAX * PAS_DEBLOQUE / 2, y + 2), 9, _c("encre", "ciel_4"))
+	if not _debloque[id].is_empty():
+		y += RANG_DEBLOQUE
 	if etat == "eclairee":
 		var x := p.x - _largeur_prix(id) / 2
 		if not Technologies.decouverte_faite(id):
@@ -583,7 +621,7 @@ func _dessiner_textes(id: String) -> void:
 func _dessiner_prix(id: String) -> void:
 	var ic := Donnees.texture(str(Technologies.conf().get("icone", "ui/point_savoir.png")))
 	var x: float = _pos[id].x - _largeur_prix(id) / 2
-	var y: float = _pos[id].y + R + 2 + _noms[id].size() * LIGNE + 1
+	var y: float = _pos[id].y + _dessous(id) - 11
 	if not Technologies.decouverte_faite(id):
 		var chemin := _icone_a_trouver(id)
 		if chemin != "":

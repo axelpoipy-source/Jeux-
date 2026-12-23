@@ -18,7 +18,8 @@ et des paysans ; une transition en trois temps.
   leurs vivres ; un premier quartier et des champs se tracent seuls au meilleur endroit près du feu. Une
   partie déjà passée au bronze reçoit sa cité en la rouvrant.
 - **Habitants** : comptés, pas nommés. La tribu (les membres nommés) reste à part et mange aussi le grain de la
-  cité quand le sien manque. Quelques dizaines de passants au plus se voient dans les rues, les champs et
+  cité quand le sien manque. Ceux qui n'ont pas de place au camp dorment dans les maisons de la cité ; au-delà de dix
+  membres, les nouveau-nés grandissent parmi les habitants. Quelques dizaines de passants au plus se voient dans les rues, les champs et
   sur les chantiers.
 - **Bouton Bâtiments (touche B)** : la caméra s'élève. On se promène en tirant le sol ou avec les touches de
   marche, on zoome à la molette ou à deux doigts. La barre du bas donne les habitants, les places, les
@@ -39,12 +40,12 @@ et des paysans ; une transition en trois temps.
 ## Étape 3 en jeu
 
 - **Le règne** : la vue d'en haut ne se quitte plus, « Marcher » laisse la place à « Expéditions » et « Gouverner ».
-  Celui qu'on dirigeait devient le souverain et vit près du feu. Échap ouvre les réglages.
+  Celui qu'on dirigeait devient le souverain et vit près du feu. Échap ouvre les réglages. Le guide se tait.
 - **Titre** : chef, puis roi ou reine à 400 habitants, empereur ou impératrice à 3 000, maire à la révolution industrielle.
   Il fixe le nombre de décrets et d'expéditions à la fois, et ne se perd pas.
 - **Lignée** : un souverain vieillit d'un an par journée, meurt entre 56 et 74 ans (jamais avant 12 ans de règne). Le plus
   jeune adulte de la tribu prend sa place aussitôt, et le joueur peut en préférer un autre. Chacun a un caractère qui aide
-  la cité. Sans héritier, un enfant de la cité se présente : la vieillesse ne fait jamais perdre la partie.
+  la cité. Ses quatre dernières années, une phrase prévient que la succession approche. Sans héritier, un enfant de la cité se présente : la vieillesse ne fait jamais perdre la partie.
 - **Décrets** : moissons, grands travaux, fêtes, écoles. Chacun donne et coûte.
 - **Expéditions** : chasse, cueillette, rivage, mines, caravane, terres inconnues. Des habitants partent avec leurs vivres et
   rapportent à la réserve de la tribu ce que le personnage allait chercher ; leurs trouvailles éclairent les savoirs. L'or et

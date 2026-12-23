@@ -73,6 +73,7 @@ var _proche: Dictionary = {}       # dernière combinaison « presque » : {ids:
 var _prochain_essai := 0.0
 var _dernier_releve := -999.0
 var _dernier_jour := -1
+var _dernier_cite := 0.0
 var _depart := Vector2.ZERO
 var trace := false
 var rapport_seul := false          # ne rien jouer : refaire rapport.md avec les graine_*.json de sortie
@@ -198,6 +199,7 @@ func _remettre_mesures() -> void:
 		"recolte": {}, "consomme": {}, "stock_max": {}, "besoins_min": {}, "alertes": {},
 		"releves": [], "bilans": [], "blocages": {}, "evenements": {}, "fin": {},
 		"points": {}, "points_t": [], "premiers": {}, "feu_tribu_t": -1.0, "tribu_t": -1.0, "batiments": {}, "attaques": 0, "blessures": 0,
+		"cite": {"naissance_t": -1.0, "paliers": {}, "freins": {}, "traces": {}, "regne_t": -1.0, "souverains": 0, "expeditions": {}},
 	}
 	_inv_avant = E.tout_le_stock().duplicate()
 
@@ -306,12 +308,15 @@ func _mesurer(delta: float) -> void:
 				expo[type] = E.exposition_camp(type)
 		b["climat"] = expo
 		M["bilans"].append(b)
+	if t - _dernier_cite >= 1.0:
+		_mesurer_cite(t - _dernier_cite)
+		_dernier_cite = t
 	if t - _dernier_releve >= RELEVE_S:
 		_dernier_releve = t
 		M["releves"].append({"t": _t(), "membres": E.membres.size(), "etat_tribu": snappedf(E.etat_tribu, 0.1),
 			"reserve": E.reserve_nourriture(), "besoin_jour": E.besoin_nourriture_jour() if E.gestion_tribu else 0,
 			"maitrises": _compte("maitrisee"), "age": T.age_courant(), "saison": str(E.saison().get("id", "")),
-			"stock": E.tout_le_stock().duplicate()})
+			"stock": E.tout_le_stock().duplicate(), "habitants": p.monde.cite.population() if p.monde.cite.existe() else 0})
 
 
 func _compte(etat: String) -> int:
@@ -447,6 +452,8 @@ func _suivante() -> bool:
 	_pause_obj.clear()
 	_dernier_releve = -999.0
 	_dernier_jour = -1
+	_dernier_cite = 0.0
+	_regard_cite = 0.0
 	M = {}
 	return false
 
@@ -480,6 +487,11 @@ func _decider(h: Node) -> void:
 	if p.monde.sous_terre(h.position):
 		p.sortir_de_grotte()
 		return
+	if p.monde.cite.existe():
+		_gerer_cite()
+		if p.gouverne():        # plus personne à diriger : la cité, les savoirs, les expéditions
+			_gouverner()
+			return
 	_noter_eau(h)
 	_gerer_le_sac()
 	# 1. survie (avant le feu de la tribu, chacun pour soi)
@@ -802,6 +814,71 @@ func _nouvelle_recette() -> bool:
 ## l'arbre et le guide mettent sur la voie, il essaie ensuite ce que le savoir lui ouvre (les
 ## « objectifs » gardés dans les données : premier pot cuit, premier four…) ; chaque première fois
 ## rapporte des points.
+# ------------------------------------------------------------------ la cité
+const REGARD_CITE_S := 45.0        # un joueur jette un œil à sa cité à ce rythme
+const TAILLES := {"maisons": Vector2(420, 290), "champs": Vector2(330, 240), "ateliers": Vector2(250, 140)}
+var _regard_cite := 0.0
+
+
+## Un coup d'œil d'en haut : il suit la phrase qui dit ce qui freine la cité, sans rien savoir d'autre.
+func _gerer_cite() -> void:
+	if t < _regard_cite:
+		return
+	_regard_cite = t + REGARD_CITE_S
+	var cite: Node = p.monde.cite
+	var b: Dictionary = cite.conf()["besoins"]
+	var dit: String = cite.parole()
+	var quoi := ""
+	if dit == str(b["place"]):
+		quoi = "maisons"
+	elif dit in [str(b["vivres"]), str(b["famine"])]:
+		quoi = "champs"
+	elif cite.quartiers_connus().any(func(q): return q["id"] == "ateliers") \
+			and cite.lots().filter(func(l): return l["t"] == "ateliers").size() * 100 < cite.population():
+		quoi = "ateliers"
+	if quoi != "":
+		var place: Rect2 = cite._site(quoi, TAILLES[quoi], [150, 1800])
+		var lots: int = cite.tracer(quoi, place) if place.has_area() else 0
+		var cle := quoi if lots > 0 else quoi + " sans place"
+		M["cite"]["traces"][cle] = int(M["cite"]["traces"].get(cle, 0)) + 1
+		_attente = DUREE_ESSAI
+
+
+## Il règne : un savoir dès qu'il peut, les décrets selon ce qui manque, toutes les expéditions permises.
+func _gouverner() -> void:
+	_activite = "gouverner"
+	if _savoirs_eclaires():
+		return
+	var regne: Node = p.monde.cite.regne
+	var veut := "moissons" if p.monde.cite.jours_de_vivres() < 1.5 else "travaux"
+	for d in regne.conf()["decrets"]:
+		if (d["id"] in regne.etat()["decrets"]) != (d["id"] == veut):
+			regne.decreter(d["id"])
+	for e in regne.expeditions_connues():
+		if regne.refus(e) == "":
+			regne.envoyer(e["id"])
+			M["cite"]["expeditions"][e["id"]] = int(M["cite"]["expeditions"].get(e["id"], 0)) + 1
+
+
+## Le moment de chaque taille, ce qui a freiné, et le règne.
+func _mesurer_cite(delta: float) -> void:
+	var cite: Node = p.monde.cite
+	if not cite.existe():
+		return
+	var c: Dictionary = M["cite"]
+	if float(c["naissance_t"]) < 0.0:
+		c["naissance_t"] = _t()
+	for palier in [50, 100, 200, 350, 500, 1000, 2000, 3000, 5000]:
+		if cite.population() >= palier and not c["paliers"].has(str(palier)):
+			c["paliers"][str(palier)] = _t()
+	var f: String = cite.frein()
+	c["freins"][f] = float(c["freins"].get(f, 0.0)) + delta
+	if p.gouverne():
+		if float(c["regne_t"]) < 0.0:
+			c["regne_t"] = _t()
+		c["souverains"] = cite.regne.etat()["lignee"].size() + 1
+
+
 func _savoirs_en_cours() -> bool:
 	for tt in _savoirs_tries():
 		var id: String = tt["id"]
@@ -1541,6 +1618,9 @@ func _camp() -> bool:
 		var places := int(D.objets.get(pl, {}).get("camp", {}).get("places", 0)) if D.objets.get(pl, {}).get("camp") is Dictionary else 0
 		if deja.has(pl) and not (logement and places > 0):
 			continue
+		var cle := "camp:" + str(r["id"])
+		if float(_pause_obj.get(cle, 0.0)) > t:
+			continue
 		var v: Dictionary = p.camp.verifier(r)
 		# le plan fantôme se pose gratuitement ; le joueur automatique rassemble d'abord le coût
 		if v["ok"] and E.possede(r.get("cout", {})):
@@ -1552,8 +1632,14 @@ func _camp() -> bool:
 			var cout: Dictionary = r.get("cout", {})
 			for res in cout:
 				if E.disponible(res) < int(cout[res]):
-					_activite = "camp:" + str(r["id"])
+					_activite = cle
 					if _obtenir(res, int(cout[res]), 1):
+						# un joueur ne cherche pas une ressource introuvable pendant une heure
+						_temps_obj[cle] = float(_temps_obj.get(cle, 0.0)) + PAS_DECISION
+						if float(_temps_obj[cle]) > 300.0:
+							_temps_obj[cle] = 0.0
+							_pause_obj[cle] = t + 1200.0
+							_bloque(str(r["id"]), "bâtir : 5 min sans réunir %s" % res)
 						return true
 					break
 	return false
@@ -1714,6 +1800,18 @@ func _rapport_global() -> void:
 		if ec.is_empty():
 			continue
 		L.append("| %s | %s | %s | %s | %d/%d |" % [id, _min(_mediane(ec)), _min(_mediane(co)), _min(_mediane(ma)), ma.size(), _resultats.size()])
+	# la cité (instants depuis le début de la partie)
+	L.append("")
+	L.append("## Cité")
+	L.append("")
+	for m in _resultats:
+		var c: Dictionary = m.get("cite", {})
+		if c.is_empty() or float(c["naissance_t"]) < 0.0:
+			continue
+		var tailles: Array = c["paliers"].keys().map(func(k): return "%s hab. à %s" % [k, _min(c["paliers"][k])])
+		var freins: Array = _tri(c["freins"]).map(func(k): return "%s %s" % [k if k != "" else "aucun", _min(c["freins"][k])])
+		L.append("- graine %d : née à %s ; %s ; règne à %s (%d souverains) ; freins : %s ; quartiers %s ; expéditions %s" % [m["graine"],
+			_min(c["naissance_t"]), ", ".join(tailles), _min(c["regne_t"]), c["souverains"], ", ".join(freins), c["traces"], c["expeditions"]])
 	# blocages
 	L.append("")
 	L.append("## Ce qui bloque (temps cumulé, toutes parties)")

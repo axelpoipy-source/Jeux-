@@ -32,7 +32,13 @@
     "eau_potable": {"icone": "ui/besoin_eau.png", "texte": "La tribu y boit"},
     "vitesse": {"icone": "ui/branche_voyage.png", "texte": "On marche plus vite"},
     "bonus_etat_jour": {"icone": "ui/besoin_sante.png", "texte": "La tribu va mieux"},
-    "sommeil": {"icone": "ui/besoin_sommeil.png", "texte": "On s'y repose"}
+    "sommeil": {"icone": "ui/besoin_sommeil.png", "texte": "On s'y repose"},
+    "etal": {"icone": "ui/ressources/pieces.png", "texte": "Touche-le pour voir les échanges"},
+    "saisons": {"icone": "ui/temps.png", "texte": "Aucune récolte : %s"},
+    "tache": {"texte": "Un villageois peut s'en charger : %s"},
+    "cite_places": {"icone": "ui/mises_a_jour/village.png", "texte": "Dans la cité : %d habitants par maison"},
+    "cite_postes": {"icone": "ui/mises_a_jour/village.png", "texte": "Dans la cité, il fait travailler : %s"},
+    "cache": {"icone": "ui/plan_question.png", "texte": "D'autres savoirs le rendront plus utile"}
   },
   "placement": {
     "note": "Placer un bâtiment (demande d'Axel du 22/12) : le plan suit la souris et un clic le pose ; au doigt, on le glisse puis on valide. Un cercle en pointillé montre jusqu'où il peut aller, et des points y mènent s'il est dehors (pointille_px : pas des points). bouton_souris, bouton_doigt : côté des boutons valider et annuler, en unités d'interface.",

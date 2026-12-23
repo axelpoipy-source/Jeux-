@@ -96,6 +96,9 @@
     "outil": "outil : %s",
     "savoir": "Savoir : %s",
     "savoir_cache": "Un savoir encore caché",
+    "a_apprendre": "À apprendre : %s",
+    "avec_savoir": "Avec le savoir %s :",
+    "suite": "Suite",
     "inconnu": "Personne ne sait encore."
   },
   "a_la_main": [
