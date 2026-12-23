@@ -1600,7 +1600,7 @@ func placer_objet(id: String, p: Vector2) -> Node:
 
 
 func retirer_objet(o: Node) -> void:
-	if o.cle != "":
+	if o is ObjetCarte and o.cle != "":      # (un reflet de l'eau n'a pas de clé)
 		retires[o.cle] = true
 	if places.has(o):
 		_sentiers_a_refaire()
