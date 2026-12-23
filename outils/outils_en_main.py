@@ -25,7 +25,7 @@ import json, math, os
 import numpy as np
 from PIL import Image
 from scipy import ndimage as nd
-from dessins_objets import reduire
+from dessins_objets import RACINE_PROJET, centrer, reduire, sans_ombre
 
 RACINE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA = os.path.join(RACINE, "data", "outils_en_main.json")
@@ -362,7 +362,10 @@ def piece(rid, icone, p):
     """Image tenue, prise et angle d'un outil déclaré dans « reglages.pieces » (voir sa note)."""
     im = icone
     if "px" in p:
-        im = Image.open(os.path.join(ASSETS, "ui", "objets", rid + ".png")).convert("RGBA")
+        if "source" in p:         # l'arc : tenu, sa corde est dessinée par le jeu
+            im = centrer(sans_ombre(Image.open(os.path.join(RACINE_PROJET, p["source"]))))
+        else:
+            im = Image.open(os.path.join(ASSETS, "ui", "objets", rid + ".png")).convert("RGBA")
         l, h = im.size
         if "composante" in p:
             im = _composante(im, int(p["composante"]))

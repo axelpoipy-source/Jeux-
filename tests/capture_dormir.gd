@@ -2,7 +2,7 @@ extends SceneTree
 ## Film du sommeil (validation visuelle) : lits, sol et hutte, joueur, femme, homme et enfant.
 ## Usage (avec un affichage, ex. xvfb-run) :
 ##   godot --path . --resolution 960x540 -s tests/capture_dormir.gd -- dossier_de_sortie
-## Sortie : dormir_000.png… (dix images par seconde).
+## Sortie : dormir_000.png… (vingt-cinq images par seconde).
 
 var _dossier := "user://"
 
@@ -65,7 +65,7 @@ func _initialize() -> void:
 			g._lisere.visible = false
 		g.position = ou
 		var lit: Node2D = km.placer_objet(lits[i], ou) if lits[i] != "" else null
-		g.geste(9.0, Callable(), lit.position if lit else null, "dormir")
+		g.geste(8.0, Callable(), lit.position if lit else null, "dormir")
 		g._sommeil.set_process(false)
 		scenes.append(g._sommeil)
 	p._zoom_cible = 4.0
@@ -75,9 +75,9 @@ func _initialize() -> void:
 	p.hud.visible = false
 	for i in 60:
 		await process_frame
-	for k in 90:
+	for k in 200:
 		for s in scenes:
-			s._t = k * 0.1
+			s._t = k * 0.04
 			s._montrer()
 			s.queue_redraw()
 		await process_frame

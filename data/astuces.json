@@ -530,7 +530,7 @@
       "id": "neige",
       "rubrique": "climat",
       "titre": "Neige",
-      "texte": "La neige tombe l'hiver, sauf au désert. Elle glace et ralentit la marche : reste près du feu ou sous un abri.",
+      "texte": "La neige tombe l'hiver, dès l'automne en montagne et dans la toundra. Elle glace et ralentit : reste près du feu ou abrité.",
       "declencheurs": [
         "signal:meteo_neige"
       ]

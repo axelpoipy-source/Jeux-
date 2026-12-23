@@ -373,7 +373,11 @@ func _refus_partout() -> void:
 	var clic := InputEventMouseButton.new()
 	clic.button_index = MOUSE_BUTTON_LEFT
 	clic.pressed = true
-	verifier(dit.call(func(): b.gui_input.emit(clic)) == "Il manque : bois", "un bouton grisé dit pourquoi")
+	var lache := clic.duplicate()
+	lache.pressed = false
+	verifier(dit.call(func(): b.gui_input.emit(clic); b.gui_input.emit(lache)) == "Il manque : bois", "un bouton grisé dit pourquoi")
+	lache.global_position = Vector2(0, 40)
+	verifier(dit.call(func(): b.gui_input.emit(clic); b.gui_input.emit(lache)) == "", "un doigt qui glisse dessus fait défiler, sans rien dire")
 	b.queue_free()
 	hud.fermer_panneau()
 	E.inventaire = sac
