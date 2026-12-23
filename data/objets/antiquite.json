@@ -33,6 +33,7 @@
       "duree_usage": 3.0,
       "camp": {
         "sans_savoir": {
+          "technologie": "commerce_etain",
           "message": "Des marchands venus de loin, avec un âne chargé de pierres noires d'étain. On se sourit, on montre les paniers... mais personne ne sait encore comment échanger.",
           "evenement": "marchands_rencontres"
         },
@@ -144,7 +145,14 @@
               "cassiterite": 2,
               "cuivre": 1
             },
-            "evenement": "echange_conclu"
+            "evenement": "echange_conclu",
+            "requiert": {
+              "technologie": "commerce_etain",
+              "etats": [
+                "en_apprentissage",
+                "maitrisee"
+              ]
+            }
           },
           {
             "entree": {
@@ -186,6 +194,37 @@
             "evenement": "paye_en_pieces",
             "requiert": {
               "technologie": "monnaie",
+              "etats": [
+                "maitrisee"
+              ]
+            }
+          },
+          {
+            "entree": {
+              "peau": 2
+            },
+            "sortie": {
+              "cassiterite": 2
+            },
+            "evenement": "echange_conclu",
+            "requiert": {
+              "technologie": "poids_mesures",
+              "etats": [
+                "maitrisee"
+              ]
+            },
+            "note": "Pesé juste, l'étain coûte moins cher (poids et mesures)."
+          },
+          {
+            "entree": {
+              "brique": 6
+            },
+            "sortie": {
+              "cuivre": 1
+            },
+            "evenement": "echange_conclu",
+            "requiert": {
+              "technologie": "poids_mesures",
               "etats": [
                 "maitrisee"
               ]
@@ -229,6 +268,7 @@
       "duree_usage": 3.0,
       "camp": {
         "sans_savoir": {
+          "technologie": "commerce_etain",
           "message": "Des marchands venus de loin, avec un âne chargé de pierres noires d'étain. On se sourit, on montre les paniers... mais personne ne sait encore comment échanger.",
           "evenement": "marchands_rencontres"
         },
@@ -340,7 +380,14 @@
               "cassiterite": 2,
               "cuivre": 1
             },
-            "evenement": "echange_conclu"
+            "evenement": "echange_conclu",
+            "requiert": {
+              "technologie": "commerce_etain",
+              "etats": [
+                "en_apprentissage",
+                "maitrisee"
+              ]
+            }
           },
           {
             "entree": {
@@ -382,6 +429,37 @@
             "evenement": "paye_en_pieces",
             "requiert": {
               "technologie": "monnaie",
+              "etats": [
+                "maitrisee"
+              ]
+            }
+          },
+          {
+            "entree": {
+              "peau": 2
+            },
+            "sortie": {
+              "cassiterite": 2
+            },
+            "evenement": "echange_conclu",
+            "requiert": {
+              "technologie": "poids_mesures",
+              "etats": [
+                "maitrisee"
+              ]
+            },
+            "note": "Pesé juste, l'étain coûte moins cher (poids et mesures)."
+          },
+          {
+            "entree": {
+              "brique": 6
+            },
+            "sortie": {
+              "cuivre": 1
+            },
+            "evenement": "echange_conclu",
+            "requiert": {
+              "technologie": "poids_mesures",
               "etats": [
                 "maitrisee"
               ]
@@ -425,6 +503,7 @@
       "duree_usage": 3.0,
       "camp": {
         "sans_savoir": {
+          "technologie": "commerce_etain",
           "message": "Des marchands venus de loin, avec un âne chargé de pierres noires d'étain. On se sourit, on montre les paniers... mais personne ne sait encore comment échanger.",
           "evenement": "marchands_rencontres"
         },
@@ -536,7 +615,14 @@
               "cassiterite": 2,
               "cuivre": 1
             },
-            "evenement": "echange_conclu"
+            "evenement": "echange_conclu",
+            "requiert": {
+              "technologie": "commerce_etain",
+              "etats": [
+                "en_apprentissage",
+                "maitrisee"
+              ]
+            }
           },
           {
             "entree": {
@@ -578,6 +664,37 @@
             "evenement": "paye_en_pieces",
             "requiert": {
               "technologie": "monnaie",
+              "etats": [
+                "maitrisee"
+              ]
+            }
+          },
+          {
+            "entree": {
+              "peau": 2
+            },
+            "sortie": {
+              "cassiterite": 2
+            },
+            "evenement": "echange_conclu",
+            "requiert": {
+              "technologie": "poids_mesures",
+              "etats": [
+                "maitrisee"
+              ]
+            },
+            "note": "Pesé juste, l'étain coûte moins cher (poids et mesures)."
+          },
+          {
+            "entree": {
+              "brique": 6
+            },
+            "sortie": {
+              "cuivre": 1
+            },
+            "evenement": "echange_conclu",
+            "requiert": {
+              "technologie": "poids_mesures",
               "etats": [
                 "maitrisee"
               ]
@@ -722,7 +839,14 @@
               "cassiterite": 2,
               "cuivre": 1
             },
-            "evenement": "echange_conclu"
+            "evenement": "echange_conclu",
+            "requiert": {
+              "technologie": "commerce_etain",
+              "etats": [
+                "en_apprentissage",
+                "maitrisee"
+              ]
+            }
           },
           {
             "entree": {
@@ -764,6 +888,37 @@
             "evenement": "paye_en_pieces",
             "requiert": {
               "technologie": "monnaie",
+              "etats": [
+                "maitrisee"
+              ]
+            }
+          },
+          {
+            "entree": {
+              "peau": 2
+            },
+            "sortie": {
+              "cassiterite": 2
+            },
+            "evenement": "echange_conclu",
+            "requiert": {
+              "technologie": "poids_mesures",
+              "etats": [
+                "maitrisee"
+              ]
+            },
+            "note": "Pesé juste, l'étain coûte moins cher (poids et mesures)."
+          },
+          {
+            "entree": {
+              "brique": 6
+            },
+            "sortie": {
+              "cuivre": 1
+            },
+            "evenement": "echange_conclu",
+            "requiert": {
+              "technologie": "poids_mesures",
               "etats": [
                 "maitrisee"
               ]
@@ -909,7 +1064,14 @@
               "cassiterite": 2,
               "cuivre": 1
             },
-            "evenement": "echange_conclu"
+            "evenement": "echange_conclu",
+            "requiert": {
+              "technologie": "commerce_etain",
+              "etats": [
+                "en_apprentissage",
+                "maitrisee"
+              ]
+            }
           },
           {
             "entree": {
@@ -951,6 +1113,37 @@
             "evenement": "paye_en_pieces",
             "requiert": {
               "technologie": "monnaie",
+              "etats": [
+                "maitrisee"
+              ]
+            }
+          },
+          {
+            "entree": {
+              "peau": 2
+            },
+            "sortie": {
+              "cassiterite": 2
+            },
+            "evenement": "echange_conclu",
+            "requiert": {
+              "technologie": "poids_mesures",
+              "etats": [
+                "maitrisee"
+              ]
+            },
+            "note": "Pesé juste, l'étain coûte moins cher (poids et mesures)."
+          },
+          {
+            "entree": {
+              "brique": 6
+            },
+            "sortie": {
+              "cuivre": 1
+            },
+            "evenement": "echange_conclu",
+            "requiert": {
+              "technologie": "poids_mesures",
               "etats": [
                 "maitrisee"
               ]
@@ -1209,6 +1402,7 @@
       "portee_action_px": 10,
       "camp": {
         "sans_savoir": {
+          "technologie": "commerce_etain",
           "message": "Des marchands venus de loin, avec un âne chargé de pierres noires d'étain. On se sourit, on montre les paniers... mais personne ne sait encore comment échanger.",
           "evenement": "marchands_rencontres"
         },
@@ -1320,7 +1514,14 @@
               "cassiterite": 2,
               "cuivre": 1
             },
-            "evenement": "echange_conclu"
+            "evenement": "echange_conclu",
+            "requiert": {
+              "technologie": "commerce_etain",
+              "etats": [
+                "en_apprentissage",
+                "maitrisee"
+              ]
+            }
           },
           {
             "entree": {
@@ -1362,6 +1563,37 @@
             "evenement": "paye_en_pieces",
             "requiert": {
               "technologie": "monnaie",
+              "etats": [
+                "maitrisee"
+              ]
+            }
+          },
+          {
+            "entree": {
+              "peau": 2
+            },
+            "sortie": {
+              "cassiterite": 2
+            },
+            "evenement": "echange_conclu",
+            "requiert": {
+              "technologie": "poids_mesures",
+              "etats": [
+                "maitrisee"
+              ]
+            },
+            "note": "Pesé juste, l'étain coûte moins cher (poids et mesures)."
+          },
+          {
+            "entree": {
+              "brique": 6
+            },
+            "sortie": {
+              "cuivre": 1
+            },
+            "evenement": "echange_conclu",
+            "requiert": {
+              "technologie": "poids_mesures",
               "etats": [
                 "maitrisee"
               ]
@@ -1508,6 +1740,37 @@
                 "maitrisee"
               ]
             }
+          },
+          {
+            "entree": {
+              "peau": 2
+            },
+            "sortie": {
+              "cassiterite": 1
+            },
+            "evenement": "echange_conclu",
+            "requiert": {
+              "technologie": "poids_mesures",
+              "etats": [
+                "maitrisee"
+              ]
+            },
+            "note": "Pesé juste, l'étain coûte moins cher (poids et mesures)."
+          },
+          {
+            "entree": {
+              "brique": 6
+            },
+            "sortie": {
+              "cuivre": 1
+            },
+            "evenement": "echange_conclu",
+            "requiert": {
+              "technologie": "poids_mesures",
+              "etats": [
+                "maitrisee"
+              ]
+            }
           }
         ],
         "note": "Les marchands passent désormais par le camp : on échange sans voyager, à un moins bon prix qu'auprès des caravanes.",
@@ -1581,6 +1844,105 @@
       "libelle_action": "Regarder le canal",
       "duree_usage": 1.0,
       "description": "Un fossé mène l'eau de la rivière jusqu'au champ ; une vanne de planches règle son débit. Les épis ne craignent plus la sécheresse."
+    },
+    {
+      "id": "maison_briques",
+      "nom": "maison de briques",
+      "plan": "jeu",
+      "categorie": "habitat",
+      "sprite": {
+        "feuille": "sprites/antiquite/maison_briques.png",
+        "cadre": [
+          72,
+          62
+        ],
+        "animations": {
+          "statique": {
+            "ligne": 0,
+            "frames": 1,
+            "fps": 1
+          }
+        }
+      },
+      "action": "entrer",
+      "libelle_action": "Entrer dans la maison",
+      "duree_usage": 0.3,
+      "portee_action_px": 4,
+      "abri": {
+        "rayon_px": 44,
+        "froid_retire": 3,
+        "meteo": true,
+        "message": "Les murs de briques gardent la fraîcheur le jour et la chaleur la nuit."
+      },
+      "batiment": {
+        "largeur_px": 88,
+        "interieur": {
+          "feuille": "sprites/antiquite/maison_briques_interieur.png",
+          "cadre": [
+            72,
+            62
+          ],
+          "animations": {
+            "statique": {
+              "ligne": 0,
+              "frames": 1,
+              "fps": 1
+            }
+          }
+        },
+        "facade_transparence": 0.15,
+        "evenement_entree": "batiment_entre",
+        "postes": [
+          {
+            "objet": "foyer_hutte",
+            "x": -26
+          },
+          {
+            "objet": "etabli_taille",
+            "x": 0
+          },
+          {
+            "objet": "couche_peaux",
+            "x": 26
+          }
+        ]
+      },
+      "camp": {
+        "places": 10,
+        "protection": {
+          "froid": 1,
+          "chaleur": 2
+        }
+      }
+    },
+    {
+      "id": "stele_lois",
+      "nom": "stèle des lois",
+      "plan": "jeu",
+      "categorie": "camp",
+      "sprite": {
+        "feuille": "sprites/antiquite/stele_lois.png",
+        "cadre": [
+          36,
+          48
+        ],
+        "animations": {
+          "statique": {
+            "ligne": 0,
+            "frames": 1,
+            "fps": 1
+          }
+        }
+      },
+      "portee_action_px": 6,
+      "camp": {
+        "bonus_etat_jour": 2,
+        "note": "La même règle pour tous : moins de disputes, la tribu se sent mieux."
+      },
+      "action": "examiner",
+      "libelle_action": "Lire la stèle",
+      "duree_usage": 1.0,
+      "description": "Le roi reçoit la règle et la mesure ; dessous, des colonnes de signes disent à chacun ce qu'il doit et ce qui lui est dû."
     },
     {
       "id": "bas_fourneau",

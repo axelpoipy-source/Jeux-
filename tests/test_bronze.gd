@@ -130,6 +130,10 @@ func _process(_delta: float) -> bool:
 	for t in donnees.technologies:
 		if tech.epoque(t["id"]) < tech.epoque("bronze"):
 			tech.etats[t["id"]]["etat"] = "maitrisee"
+	tech.points = 99
+	var rf: Dictionary = tech.peut_apprendre("bronze")
+	verifier(not rf["ok"] and tech.geste_manquant("bronze") == "cuivre_fondu", "étain trouvé mais pas de cuivre fondu au four : le bronze attend (%s)" % rf["raison"])
+	etat.signaler("cuivre_fondu")
 	tech.points = 0
 	verifier(not tech.peut_apprendre("bronze")["ok"], "sans points de savoir, le bronze attend (%s)" % tech.peut_apprendre("bronze")["raison"])
 	tech.points = tech.prix("bronze")

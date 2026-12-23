@@ -35,6 +35,7 @@ func _ready() -> void:
 	ensemble.partie = self
 	add_child(ensemble)
 	super._ready()
+	Etat.evenement.connect(_inconnu_approche)
 	var couche := CanvasLayer.new()
 	couche.layer = 5
 	add_child(couche)
@@ -401,10 +402,45 @@ func _sortir_au_jour() -> void:
 ## (data/camp.json « rencontres ») ; reproductible : l'angle vient de la graine.
 func _poser_premiere_rencontre(depart: Vector2) -> void:
 	var rc: Dictionary = Donnees.camp.get("rencontres", {})
+	_aubes_seul = 0
 	if rc.is_empty():
 		return
 	_poser_pres_du_depart(depart, str(rc.get("objet", "etranger")), rc.get("distance_depart_px", [180, 260]),
 		"premiere_rencontre", 10.0)
+
+
+var _aubes_seul := 0      # aubes passées seul depuis le début de ce monde (_poser_premiere_rencontre)
+
+
+## Si personne n'est venu à la n-ième aube (« approche_apres_aubes »), l'inconnu vient de lui-même
+## se poser près du meneur (critique du 23/12 : quatre jours seul, feu allumé, sans voir
+## l'inconnu posé à quelques centaines de pas). Ce n'est pas une rencontre de plus : le même inconnu
+## se rapproche, à chaque aube tant qu'on est seul (data/camp.json « rencontres »).
+func _inconnu_approche(ev: String) -> void:
+	if ev != "aube_levee" or Etat.membres.size() != 1 or humain == null or monde == null:
+		return
+	var rc: Dictionary = Donnees.camp.get("rencontres", {})
+	_aubes_seul += 1
+	var apres := int(rc.get("approche_apres_aubes", 0))
+	if apres <= 0 or _aubes_seul < apres:
+		return
+	var id := str(rc.get("objet", "etranger"))
+	var inconnu: Node = null
+	for o in monde.places:
+		if is_instance_valid(o) and o.def.get("id", "") == id and not o.epuise:
+			inconnu = o
+	if inconnu == null:
+		return
+	var d: Array = rc.get("approche_px", [70, 110])
+	if inconnu.position.distance_to(humain.position) <= float(d[1]):
+		return
+	var pres := _poser_pres_du_depart(humain.position, id, d, "inconnu_approche:%d" % _aubes_seul, 10.0)
+	if pres == null:
+		return
+	monde.retirer_objet(inconnu)
+	var m := str(rc.get("message_approche", ""))
+	if m != "":
+		Etat.dire(m)
 
 
 ## De quoi faire ses premiers gestes à portée de main (data/carte/generation.json, « depart »

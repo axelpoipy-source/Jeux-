@@ -6,6 +6,11 @@
       "decouverte_requise": true,
       "a_trouver": "Trouve d'abord : grains noirs d'étain dans les graviers des torrents de montagne",
       "a_trouver_ressource": "cassiterite",
+      "decouverte_aussi": [
+        "cuivre_fondu"
+      ],
+      "a_faire_aussi": "Fonds d'abord du cuivre au four de fondeur",
+      "_doc_decouverte_aussi": "Critique du 23/12 : on entrait dans l'âge du bronze sans avoir bâti de four ni fondu de métal. Le passage d'âge attend en plus ce geste (Technologies.geste_manquant), comme il attend l'étain trouvé.",
       "nom": "Bronze",
       "age": "antiquite",
       "branche": "feu",
@@ -61,6 +66,97 @@
       "il_y_a_ans": 5300
     },
     {
+      "id": "briques",
+      "nom": "Briques cuites",
+      "age": "antiquite",
+      "branche": "habitat",
+      "etats": [
+        "cachee",
+        "eclairee",
+        "en_apprentissage",
+        "maitrisee"
+      ],
+      "eclairee_par": [
+        "pot_cuit",
+        "maison_construite"
+      ],
+      "eclairee_si_prerequis": true,
+      "message_eclairement": "Le four durcit les pots comme la pierre. Et si l'on y cuisait les murs eux-mêmes, bloc par bloc ?",
+      "prerequis": [
+        "bronze"
+      ],
+      "apprentissage": {
+        "cout": {},
+        "temps_chercheur": 160,
+        "objectifs": [
+          {
+            "id": "briques_cuites",
+            "libelle": "Cuire des briques au four de potier",
+            "evenement": "briques_cuites",
+            "quantite": 1
+          },
+          {
+            "id": "maison_briques_construite",
+            "libelle": "Bâtir une maison de briques",
+            "evenement": "maison_briques_construite",
+            "quantite": 1
+          }
+        ]
+      },
+      "effets": {
+        "debloque": [
+          "cuire_briques",
+          "batir_maison_briques"
+        ],
+        "modificateurs": {},
+        "note": "Le four de potier cuit des briques ; la maison de briques loge dix personnes, au frais comme au chaud."
+      },
+      "fiche_savoir": "fiches/briques.md",
+      "il_y_a_ans": 5000
+    },
+    {
+      "id": "lance_bronze",
+      "nom": "Lance de bronze",
+      "age": "antiquite",
+      "branche": "chasse",
+      "etats": [
+        "cachee",
+        "eclairee",
+        "en_apprentissage",
+        "maitrisee"
+      ],
+      "eclairee_par": [
+        "hache_bronze_coulee",
+        "bronze_allie"
+      ],
+      "eclairee_si_prerequis": true,
+      "message_eclairement": "Une pointe de silex se brise sur l'os. Coulée en bronze, avec un creux pour la hampe, elle tiendrait.",
+      "prerequis": [
+        "bronze"
+      ],
+      "apprentissage": {
+        "cout": {},
+        "temps_chercheur": 160,
+        "objectifs": [
+          {
+            "id": "lance_bronze_coulee",
+            "libelle": "Couler une pointe de lance",
+            "evenement": "lance_bronze_coulee",
+            "quantite": 1
+          }
+        ]
+      },
+      "effets": {
+        "debloque": [
+          "couler_lance_bronze"
+        ],
+        "modificateurs": {},
+        "note": "La lance de bronze blesse bien plus que celle de silex."
+      },
+      "fiche_savoir": "fiches/lance_bronze.md",
+      "il_y_a_ans": 4600
+    },
+    {
       "id": "ecriture",
       "nom": "Écriture",
       "age": "antiquite",
@@ -77,7 +173,9 @@
       ],
       "eclairee_si_prerequis": true,
       "message_eclairement": "Tant de sacs de grain, tant de mains qui en réclament... Et si l'on marquait l'argile pour s'en souvenir ?",
-      "prerequis": ["bronze"],
+      "prerequis": [
+        "bronze"
+      ],
       "apprentissage": {
         "cout": {
           "argile": 4,
@@ -104,6 +202,90 @@
       },
       "fiche_savoir": "fiches/ecriture.md",
       "il_y_a_ans": 5200
+    },
+    {
+      "id": "poids_mesures",
+      "nom": "Poids et mesures",
+      "age": "antiquite",
+      "branche": "voyage",
+      "etats": [
+        "cachee",
+        "eclairee",
+        "en_apprentissage",
+        "maitrisee"
+      ],
+      "eclairee_par": [
+        "tablette_gravee",
+        "echange_conclu"
+      ],
+      "eclairee_si_prerequis": true,
+      "message_eclairement": "Ta poignée de grain n'est pas la mienne. Des pierres toujours du même poids mettraient tout le monde d'accord.",
+      "prerequis": [
+        "ecriture"
+      ],
+      "apprentissage": {
+        "cout": {},
+        "temps_chercheur": 160,
+        "objectifs": [
+          {
+            "id": "balance_fabriquee",
+            "libelle": "Fabriquer une balance",
+            "evenement": "balance_fabriquee",
+            "quantite": 1
+          }
+        ]
+      },
+      "effets": {
+        "debloque": [
+          "tailler_balance"
+        ],
+        "modificateurs": {},
+        "note": "Avec une balance juste, les marchands font de meilleurs prix."
+      },
+      "fiche_savoir": "fiches/poids_mesures.md",
+      "il_y_a_ans": 4600
+    },
+    {
+      "id": "lois_ecrites",
+      "nom": "Lois écrites",
+      "age": "antiquite",
+      "branche": "art",
+      "etats": [
+        "cachee",
+        "eclairee",
+        "en_apprentissage",
+        "maitrisee"
+      ],
+      "eclairee_par": [
+        "tablette_gravee",
+        "balance_fabriquee"
+      ],
+      "eclairee_si_prerequis": true,
+      "message_eclairement": "Chacun jure que la règle est pour lui. Gravée dans la pierre, elle serait la même pour tous.",
+      "prerequis": [
+        "poids_mesures"
+      ],
+      "apprentissage": {
+        "cout": {},
+        "temps_chercheur": 160,
+        "objectifs": [
+          {
+            "id": "stele_dressee",
+            "libelle": "Dresser la stèle des lois",
+            "evenement": "stele_dressee",
+            "quantite": 1
+          }
+        ]
+      },
+      "effets": {
+        "debloque": [
+          "dresser_stele"
+        ],
+        "modificateurs": {},
+        "note": "Une règle que chacun peut voir : la tribu vit mieux autour de la stèle."
+      },
+      "fiche_savoir": "fiches/lois_ecrites.md",
+      "il_y_a_ans": 4100
     },
     {
       "id": "roue",
@@ -173,7 +355,9 @@
       ],
       "eclairee_si_prerequis": true,
       "message_eclairement": "L'eau de la rivière est si proche du champ. Un fossé la mènerait jusqu'aux épis.",
-      "prerequis": ["bronze"],
+      "prerequis": [
+        "bronze"
+      ],
       "apprentissage": {
         "cout": {
           "bois": 4,
@@ -223,7 +407,9 @@
       ],
       "eclairee_si_prerequis": true,
       "message_eclairement": "Ces marchands venus de loin portent des pierres noires d'étain. Que voudraient-ils en échange ?",
-      "prerequis": ["roue"],
+      "prerequis": [
+        "roue"
+      ],
       "apprentissage": {
         "cout": {
           "tablette_argile": 1,
@@ -271,7 +457,9 @@
       ],
       "eclairee_si_prerequis": true,
       "message_eclairement": "Le vent gonfle les peaux étendues au bord de l'eau... Une grande toile dressée sur la pirogue la pousserait sans ramer.",
-      "prerequis": ["bronze"],
+      "prerequis": [
+        "bronze"
+      ],
       "apprentissage": {
         "cout": {
           "cordelette": 3,
@@ -316,7 +504,9 @@
       ],
       "eclairee_si_prerequis": true,
       "message_eclairement": "Ces paillettes jaunes dans le quartz ne rouillent pas, et l'or se plie sous le marteau sans casser.",
-      "prerequis": ["bronze"],
+      "prerequis": [
+        "bronze"
+      ],
       "apprentissage": {
         "cout": {
           "pepite_or": 1
@@ -400,7 +590,9 @@
       ],
       "eclairee_si_prerequis": true,
       "message_eclairement": "Au fond du four de fondeur, le sable a coulé en gouttes luisantes, comme de la glace qui ne fond pas.",
-      "prerequis": ["bronze"],
+      "prerequis": [
+        "bronze"
+      ],
       "apprentissage": {
         "cout": {
           "sable": 4,
@@ -426,6 +618,48 @@
       "il_y_a_ans": 4500
     },
     {
+      "id": "soufflet",
+      "nom": "Soufflet de forge",
+      "age": "antiquite",
+      "branche": "feu",
+      "etats": [
+        "cachee",
+        "eclairee",
+        "en_apprentissage",
+        "maitrisee"
+      ],
+      "eclairee_par": [
+        "bronze_allie",
+        "cuir_prepare"
+      ],
+      "eclairee_si_prerequis": true,
+      "message_eclairement": "Souffler sur les braises fait rougir le feu. Une poche de cuir soufflerait plus fort que dix poitrines.",
+      "prerequis": [
+        "bronze"
+      ],
+      "apprentissage": {
+        "cout": {},
+        "temps_chercheur": 160,
+        "objectifs": [
+          {
+            "id": "soufflet_cousu",
+            "libelle": "Coudre un soufflet",
+            "evenement": "soufflet_cousu",
+            "quantite": 1
+          }
+        ]
+      },
+      "effets": {
+        "debloque": [
+          "coudre_soufflet"
+        ],
+        "modificateurs": {},
+        "note": "Un feu plus chaud : deux fois plus de cuivre et de bronze par fournée, et assez de chaleur pour le fer."
+      },
+      "fiche_savoir": "fiches/soufflet.md",
+      "il_y_a_ans": 3450
+    },
+    {
       "id": "fer",
       "decouverte_requise": true,
       "a_trouver": "Trouve d'abord : pierre rouge de fer (hématite) dans un flanc de montagne",
@@ -445,7 +679,7 @@
       "eclairee_si_prerequis": true,
       "message_eclairement": "Cette pierre rouge tache les doigts comme l'ocre, mais elle est lourde. Un feu plus fort encore en tirerait-il un métal ?",
       "prerequis": [
-        "bronze"
+        "soufflet"
       ],
       "apprentissage": {
         "cout": {
@@ -506,7 +740,9 @@
       ],
       "eclairee_si_prerequis": true,
       "message_eclairement": "Toujours peser, toujours marchander... Et si un morceau d'or portait une marque qui garantit son poids ?",
-      "prerequis": ["commerce_etain"],
+      "prerequis": [
+        "commerce_etain"
+      ],
       "apprentissage": {
         "cout": {
           "pepite_or": 2,
@@ -539,6 +775,11 @@
     },
     {
       "id": "alphabet",
+      "decouverte_aussi": [
+        "fer_reduit"
+      ],
+      "a_faire_aussi": "Réduis d'abord du fer au bas fourneau",
+      "_doc_decouverte_aussi": "On ne brûle pas les étapes : l'âge du fer vient avant l'Antiquité classique. On y entrait 48 secondes après le bronze, sans jamais fondre de fer (critique du 23/12).",
       "nom": "Alphabet (Phéniciens, Grecs)",
       "age": "antiquite",
       "branche": "art",
@@ -554,7 +795,9 @@
       ],
       "eclairee_si_prerequis": true,
       "message_eclairement": "Les marchands notent leurs comptes avec une vingtaine de signes seulement, un par son de la voix. N'importe qui pourrait apprendre à lire.",
-      "prerequis": ["ecriture"],
+      "prerequis": [
+        "lois_ecrites"
+      ],
       "apprentissage": {
         "cout": {
           "tablette_argile": 2,
@@ -603,7 +846,9 @@
       ],
       "eclairee_si_prerequis": true,
       "message_eclairement": "Après la crue, il faut retracer les champs : une corde à douze nœuds tendue en triangle donne toujours un angle droit.",
-      "prerequis": ["alphabet"],
+      "prerequis": [
+        "alphabet"
+      ],
       "apprentissage": {
         "cout": {
           "cordelette": 3,
@@ -647,7 +892,9 @@
       ],
       "eclairee_si_prerequis": true,
       "message_eclairement": "La pierre calcaire cuite au four se change en chaux ; mêlée au sable et mouillée, elle durcit comme de la roche.",
-      "prerequis": ["geometrie"],
+      "prerequis": [
+        "geometrie"
+      ],
       "apprentissage": {
         "cout": {
           "pierre": 4,
@@ -742,7 +989,9 @@
       ],
       "eclairee_si_prerequis": true,
       "message_eclairement": "Avec une pente d'un pas sur deux cents, l'eau d'une source lointaine pourrait couler toute seule jusqu'au camp.",
-      "prerequis": ["beton"],
+      "prerequis": [
+        "beton"
+      ],
       "apprentissage": {
         "cout": {
           "mortier": 2,
@@ -784,7 +1033,9 @@
       ],
       "eclairee_si_prerequis": true,
       "message_eclairement": "Pourquoi le monde est-il ainsi ? Au lieu des mythes, certains cherchent des raisons, et en débattent sur la place publique.",
-      "prerequis": ["alphabet"],
+      "prerequis": [
+        "alphabet"
+      ],
       "apprentissage": {
         "cout": {
           "ostracon": 3,
@@ -828,7 +1079,9 @@
       ],
       "eclairee_si_prerequis": true,
       "message_eclairement": "Le mal n'est pas la colère des esprits : on peut observer le malade, noter ce qui le soulage, et recommencer.",
-      "prerequis": ["alphabet"],
+      "prerequis": [
+        "alphabet"
+      ],
       "apprentissage": {
         "cout": {
           "herbes": 4,
@@ -870,7 +1123,9 @@
       ],
       "eclairee_si_prerequis": true,
       "message_eclairement": "Les roues des charrettes s'enlisent dans la boue : un lit de pierres, du gravier, des dalles bien jointes, et la route tiendrait des siècles.",
-      "prerequis": ["geometrie"],
+      "prerequis": [
+        "geometrie"
+      ],
       "apprentissage": {
         "cout": {
           "pierre": 10,
@@ -911,7 +1166,9 @@
       ],
       "eclairee_si_prerequis": true,
       "message_eclairement": "L'eau de l'aqueduc ne s'arrête jamais : chauffée par un foyer sous le sol, elle pourrait laver et soigner toute la tribu.",
-      "prerequis": ["aqueduc"],
+      "prerequis": [
+        "aqueduc"
+      ],
       "apprentissage": {
         "cout": {
           "mortier": 4,
@@ -953,7 +1210,9 @@
       ],
       "eclairee_si_prerequis": true,
       "message_eclairement": "Le courant fait tourner une roue sans jamais se lasser : et si elle faisait tourner la meule à la place des bras ?",
-      "prerequis": ["geometrie"],
+      "prerequis": [
+        "geometrie"
+      ],
       "apprentissage": {
         "cout": {
           "pierre": 6,

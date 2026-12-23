@@ -137,7 +137,7 @@
         "indispensable": true,
         "icone": "ui/ressources/cordelette.png",
         "objectif": "Apprends les cordes de fibres",
-        "explication": "Arrache des herbes et des fibres : chaque trouvaille t'apporte des points. Dans l'arbre, la branche des cordes s'ouvre après la taille du silex.",
+        "explication": "Arrache des herbes et des fibres : chaque trouvaille t'apporte des points. Dans l'arbre, les cordes suivent la maîtrise du feu.",
         "condition": {
           "savoir": "cordes_fibres",
           "etat": "maitrisee"

@@ -46,7 +46,7 @@
       "arc": 0.7, "propulseur": 0.2, "filet": 1.5, "hamecon": 0.01, "faucille": 0.3, "hache_polie": 1, "harpon": 0.7,
       "percuteur": 0.6, "andouiller": 0.7, "pic_pierre": 1.5, "pic_andouiller": 1, "batee": 0.8, "pagaie": 1.2, "radeau": 12,
       "pirogue": 15, "voile": 4, "pot": 1.5, "meule": 12, "malachite": 0.5, "cassiterite": 0.3, "cuivre": 0.5,
-      "bronze": 0.5, "hache_bronze": 0.8, "pic_bronze": 1.5, "faucille_bronze": 0.25, "roue": 20, "tablette_argile": 0.3, "hematite": 1,
+      "bronze": 0.5, "hache_bronze": 0.8, "pic_bronze": 1.5, "lance_bronze": 1.4, "brique": 0.8, "balance": 0.9, "soufflet": 1.5, "faucille_bronze": 0.25, "roue": 20, "tablette_argile": 0.3, "hematite": 1,
       "fer": 0.7, "hache_fer": 1.2, "pic_fer": 2, "perles_verre": 0.02, "pepite_or": 0.01, "bijou_or": 0.02, "pieces": 0.02,
       "galene": 1, "argent": 0.1, "ostracon": 0.05, "plan_geometre": 0.05, "chaux": 1, "mortier": 1, "soc": 4,
       "collier_epaule": 5, "papier": 0.01, "aiguille_aimantee": 0.01, "lunettes": 0.03, "livre": 1

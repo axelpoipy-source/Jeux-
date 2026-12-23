@@ -242,6 +242,10 @@ func remplie(c: Dictionary) -> bool:
 	if c.has("evenement"):
 		return Etat.evenements_vus.has(str(c["evenement"]))
 	if c.has("savoir"):
+		# un savoir d'un âge dépassé ne se réclame plus (critique du 23/12 : le guide demandait
+		# encore la maîtrise du feu à l'Antiquité)
+		if _age_depasse(str(c["savoir"])):
+			return true
 		return ETATS.find(Technologies.etat(str(c["savoir"]))) >= ETATS.find(str(c.get("etat", "maitrisee")))
 	if c.has("membres"):
 		return Etat.membres.size() >= int(c["membres"])
@@ -337,6 +341,20 @@ func _saute_l_indispensable(liste: Array, k: int, j: int) -> bool:
 		if liste[i].get("indispensable", false) and not remplie(liste[i].get("condition", {})):
 			return true
 	return false
+
+
+## Le savoir appartient-il à un âge que la tribu a déjà quitté ?
+func _age_depasse(id: String) -> bool:
+	var age := str(Donnees.technologies_par_id.get(id, {}).get("age", ""))
+	var courant := Technologies.age_courant()
+	var rang_savoir := -1
+	var rang_courant := -1
+	for i in Donnees.ages.size():
+		if Donnees.ages[i]["id"] == age:
+			rang_savoir = i
+		if Donnees.ages[i]["id"] == courant:
+			rang_courant = i
+	return rang_savoir >= 0 and rang_courant > rang_savoir
 
 
 ## Avancement affiché d'une condition : [fait, total], ou [] s'il n'y a rien à compter.
@@ -579,7 +597,10 @@ func _cible_savoir(id: String) -> Dictionary:
 	if Technologies.etat(id) != "eclairee":
 		return {}
 	# un passage d'âge : d'abord le matériau à trouver (pierre verte, étain des torrents…)
-	if not Technologies.decouverte_faite(id):
+	var geste := Technologies.geste_manquant(id)
+	if geste != "" and Technologies.decouvert_materiau(id):
+		return _cible_evenement(geste)       # matériau trouvé, reste le geste (fondre du cuivre)
+	if not Technologies.decouvert_materiau(id):
 		var r := str(t.get("a_trouver_ressource", ""))
 		if r != "":
 			return _cible_ressource(r, 0)

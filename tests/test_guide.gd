@@ -142,6 +142,17 @@ func _process(_delta: float) -> bool:
 		for b in D.besoins:
 			m["besoins"][b["id"]] = 100.0
 	_deroule()
+	# critique du 23/12 : à l'âge du bronze, le guide ne réclame plus un savoir de la préhistoire
+	var T = root.get_node("Technologies")
+	var avant_feu: String = T.etat("maitrise_feu")
+	var avant_bronze: String = T.etat("bronze")
+	T.etats["maitrise_feu"]["etat"] = "eclairee"
+	T.etats["bronze"]["etat"] = "maitrisee"
+	verifier(g.remplie({"savoir": "maitrise_feu", "etat": "maitrisee"}), "à l'âge du bronze, le guide ne réclame plus la maîtrise du feu")
+	T.etats["bronze"]["etat"] = "cachee"
+	verifier(not g.remplie({"savoir": "maitrise_feu", "etat": "maitrisee"}), "à la préhistoire, il la réclame tant qu'elle n'est pas apprise")
+	T.etats["maitrise_feu"]["etat"] = avant_feu
+	T.etats["bronze"]["etat"] = avant_bronze
 	E.effacer_sauvegarde()
 	print("RÉUSSI" if echecs == 0 else "ÉCHOUÉ (%d)" % echecs)
 	quit(0 if echecs == 0 else 1)

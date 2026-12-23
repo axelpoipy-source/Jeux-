@@ -148,6 +148,10 @@
       "feuille": "sprites/outils_main/faucille_bronze.png",
       "case": 48
     },
+    "lance_bronze": {
+      "feuille": "sprites/outils_main/lance_bronze.png",
+      "case": 56
+    },
     "hache_fer": {
       "feuille": "sprites/outils_main/hache_fer.png",
       "case": 48
