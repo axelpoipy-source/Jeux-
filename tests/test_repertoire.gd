@@ -29,6 +29,15 @@ func _initialize() -> void:
 	_jouer()
 
 
+## Bas du contenu visible de la page de droite.
+func _bas_de_page(l: Control) -> float:
+	var haut := 0.0
+	for c in l._pages[1].find_children("*", "Control", true, false):
+		if c.is_visible_in_tree():
+			haut = maxf(haut, c.get_global_rect().end.y - l._pages[1].global_position.y)
+	return haut
+
+
 func _attendre(k: int) -> void:
 	for i in k:
 		await process_frame
@@ -113,9 +122,26 @@ func _jouer() -> void:
 	print("sans explication : ", sans)
 	# ces baies sont déclarées mais aucun buisson ne les porte sur la carte
 	verifier(sans.filter(func(x): return x != "baie_grewia").is_empty(), "chaque ressource dit comment l'obtenir")
-	var muets: Array = R.batiments().filter(func(r): return R.usages(r["place_objet"]).is_empty())
+	var muets: Array = R.batiments().filter(func(r): return R.usages(r["place_objet"]).is_empty() and R.role(r["place_objet"]) == "")
 	verifier(muets.is_empty() and R.batiments().size() > 30, "chaque bâtiment dit à quoi il sert (%s)" % [muets.map(func(r): return r["id"])])
+	var sans_role: Array = R.batiments().filter(func(r):
+		var mot := str(D.objets[r["place_objet"]].get("role", ""))
+		return mot.length() < 20 or mot.length() > 95)
+	verifier(sans_role.is_empty(), "chaque bâtiment dit ce qu'il fait en une phrase (%s)" % [sans_role.map(func(r): return r["id"])])
+	# ce qu'un meilleur savoir-faire remplace n'est pas redit ; deux produits différents le sont
+	var sorties: Array = R.usages("four_potier").filter(func(u): return u.has("sortie")).map(func(u): return u["sortie"].keys()[0])
+	verifier(sorties == ["pot", "brique"], "four de potier : des pots et des briques (%s)" % [sorties])
+	verifier(R.usages("champ").filter(func(u): return u.has("sortie")).size() == 1, "champ : une seule récolte, la meilleure")
+	verifier(R.usages("fosse_reserve").any(func(u): return u.get("liste", []).has("viande_crue")), "fosse : elle dit quels vivres s'y gardent")
+	for e in [["roue", "eclairee"], ["briques", "cachee"]]:
+		T.etats[e[0]]["etat"] = e[1]
+	var us: Array = R.usages("four_potier")
+	verifier(us.any(func(u): return u.get("savoir", "") == "roue") and not us.any(func(u): return u.get("sortie", {}).has("brique")),
+		"four : la roue entrevue est annoncée, les briques encore cachées ne le sont pas")
+	for id in ["roue", "briques"]:
+		T.etats[id]["etat"] = "maitrisee"
 	var debordent := []
+	var suites := 0
 	for genre in ["ressources", "batiments"]:
 		hud._partie_livre = genre
 		hud._ouvrir("livre")
@@ -125,6 +151,18 @@ func _jouer() -> void:
 			l.choix = id
 			l._remplir()
 			await _attendre(5)
+			var suite: Button = l.find_child("Suite", true, false)
+			if suite != null:
+				suites += 1
+				var n := int(suite.text.get_slice("/", 1))
+				var hauts := []
+				for k in n:
+					await _attendre(2)
+					hauts.append(_bas_de_page(l))
+					suite.pressed.emit()
+				await _attendre(2)
+				if hauts.max() > l.PAGE.y - 8:
+					debordent.append("%s, suite %s" % [id, hauts])
 			var page: Control = l._pages[1]
 			var haut := 0.0
 			var large := 0.0
@@ -139,6 +177,7 @@ func _jouer() -> void:
 	if DisplayServer.get_name() == "headless":
 		print("débordement non mesuré (relancer avec xvfb-run, sans --headless)")
 	else:
+		verifier(suites > 0, "une page trop pleine a une suite (%d)" % suites)
 		verifier(debordent.is_empty(), "aucune page ne déborde du livre (%s)" % [debordent])
 
 	for li in T.conf()["gagner"]["lignes"]:

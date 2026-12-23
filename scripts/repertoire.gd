@@ -75,6 +75,19 @@ static func batiments() -> Array:
 		return r.get("camp", false) and r.has("place_objet") and Etat.savoir_atteint(r))
 
 
+## Recettes des bâtiments qu'un savoir à découvrir (« ? » nommé de l'arbre) permettra de bâtir : leur
+## page se lit d'avance. Ceux d'un savoir encore caché n'y sont pas.
+static func batiments_a_venir() -> Array:
+	return Donnees.recettes.filter(func(r):
+		return r.get("camp", false) and r.has("place_objet") and not Etat.savoir_atteint(r) and _entrevu(savoir_manquant(r)))
+
+
+## Ce que fait un bâtiment, en une phrase (« role » de l'objet, sinon sa description).
+static func role(objet: String) -> String:
+	var d: Dictionary = Donnees.objets.get(objet, {})
+	return str(d.get("role", d.get("description", "")))
+
+
 # ------------------------------------------------------------------ comment l'obtenir
 ## Façons d'obtenir une ressource, les plus accessibles d'abord. Chacune :
 ##  {"genre": "nature", "action", "outil": id ou "", "noms": [], "objets": [ids], "lieux": [noms], "savoir", "etapes"}
@@ -199,13 +212,27 @@ static func usages(objet: String) -> Array:
 	var res := []
 	if c.has("places"):
 		_usage(res, "places", int(c["places"]))
-	for t in c.get("transformations", []):
-		if savoir_manquant(t) == "":
+	var a_venir := []
+	var cache := false
+	if c.has("etal"):
+		_usage(res, "etal")         # vingt échanges : la fenêtre du marchand les montre
+	else:
+		var faites := transformations(c)
+		for t in faites:
 			res.append({"icone": "", "texte": "", "entree": t.get("entree", {}), "sortie": t.get("sortie", {})})
+		for t in c.get("transformations", []):
+			var manque := savoir_manquant(t)
+			if manque == "":
+				continue
+			if not _entrevu(manque):
+				cache = true
+			else:
+				a_venir.append({"icone": "", "texte": "", "entree": t.get("entree", {}), "sortie": t.get("sortie", {}), "savoir": manque})
 	if c.has("stockage"):
 		_usage(res, "stockage", int(c["stockage"]))
 	if c.has("conserve"):
 		_usage(res, "conserve")
+		res[-1]["liste"] = c["conserve"]
 	var cycle: Dictionary = c.get("cycle_jour", {})
 	if cycle.has("produit"):
 		_usage(res, "chaque_jour")
@@ -225,23 +252,71 @@ static func usages(objet: String) -> Array:
 		_usage(res, "bonus_etat_jour")
 	if int(d.get("effet_besoins", {}).get("sommeil", 0)) > 0:
 		_usage(res, "sommeil")
-	# rien de chiffré (le canal d'irrigation) : sa description
-	if res.is_empty() and str(d.get("description", "")) != "":
-		res.append({"icone": "", "texte": str(d["description"])})
+	if c.has("saisons"):
+		var mortes: Array = Donnees.saisons.get("saisons", []).filter(func(s): return not (s["id"] in c["saisons"]))
+		_usage(res, "saisons", ", ".join(mortes.map(func(s): return str(s["nom"]).to_lower())))
+	# le villageois à qui confier ce poste
+	if c.has("tache") and not c.has("etal"):
+		for t in Donnees.camp.get("taches", []):
+			if t["id"] == c["tache"]:
+				_usage(res, "tache", str(t["nom"]), str(t["icone"]))
+	_usages_cite(res, objet)
+	res.append_array(a_venir)
+	if cache:
+		_usage(res, "cache")
 	return res
 
 
-static func _usage(liste: Array, cle: String, n := 0) -> void:
+## Ce qu'un poste sait faire aujourd'hui, sans ce qu'un meilleur savoir-faire remplace (le champ
+## irrigué, puis labouré à l'araire) : les plus avancés sont déclarés d'abord.
+static func transformations(camp: Dictionary) -> Array:
+	var res := []
+	for t in camp.get("transformations", []):
+		if savoir_manquant(t) != "":
+			continue
+		var remplacee := res.any(func(m): return m.get("sortie", {}).has_all(t.get("sortie", {}).keys()))
+		if not remplacee:
+			res.append(t)
+	return res
+
+
+## Le rôle du bâtiment dans la cité, une fois son savoir maîtrisé (quartiers de data/cite.json).
+static func _usages_cite(res: Array, objet: String) -> void:
+	if Technologies.etat(str(Donnees.cite.get("savoir", ""))) != Technologies.MAITRISEE:
+		return
+	var recette := str(recette_de(objet).get("id", ""))
+	for q in Donnees.cite.get("quartiers", []):
+		for b in q.get("batiments", []):
+			if str(b.get("recette", "")) != recette:
+				continue
+			if b.has("postes"):
+				var qui := []
+				for m in Donnees.cite.get("metiers", []):
+					if b["postes"].has(m["id"]):
+						qui.append("%d %s" % [int(b["postes"][m["id"]]), str(m["nom"]).to_lower()])
+				_usage(res, "cite_postes", ", ".join(qui))
+			elif q["id"] == "maisons":
+				var n := int(b.get("places", _camp(objet).get("places", 0)))
+				for s in b.get("places_selon_savoirs", {}):
+					if Technologies.etat(s) == Technologies.MAITRISEE:
+						n = maxi(n, int(b["places_selon_savoirs"][s]))
+				_usage(res, "cite_places", n)
+
+
+## Ajoute un usage déclaré dans data/camp.json « usages » ; valeur : le nombre ou le mot de son texte.
+static func _usage(liste: Array, cle: String, valeur: Variant = null, icone := "") -> void:
 	var u: Dictionary = Donnees.camp.get("usages", {}).get(cle, {})
 	if u.is_empty():
 		return
 	var texte := str(u["texte"])
-	liste.append({"icone": str(u["icone"]), "texte": texte % n if "%d" in texte else texte})
+	liste.append({"icone": icone if icone != "" else str(u.get("icone", "")), "texte": texte % valeur if "%" in texte else texte})
 
 
 ## L'image qui résume un bâtiment sur sa carte : son premier usage (icône, ou ce qu'il produit).
 static func icone_usage(objet: String) -> String:
 	for u in usages(objet):
+		if u.has("savoir"):
+			continue             # pas encore à portée
 		for id in u.get("sortie", {}):
 			if Donnees.icone_ressource(id) != "":
 				return Donnees.icone_ressource(id)

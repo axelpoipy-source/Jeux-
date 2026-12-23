@@ -6,7 +6,8 @@ extends RefCounted
 ## Mots des gestes et des effets permanents : data/technologies/branches.json, « debloque ».
 
 
-## Liste de {"texte", et "icone" (chemin d'image), "objet" (dessin d'un objet du monde) ou "recette"}.
+## Liste de {"texte", et "icone" (chemin d'image), "objet" (dessin d'un objet du monde) ou "recette"} ;
+## « ressource » : celle dont la page du livre explique la suite.
 static func pour(id: String) -> Array:
 	var res := []
 	var vus := {}
@@ -42,13 +43,34 @@ static func pour(id: String) -> Array:
 				for autre in poste["transformations"]:
 					deja = deja or (autre != t and autre.get("sortie", {}).has(r))
 				var nom := Donnees.nom_ressource(r)
-				_noter(res, vus, str(conf.get("davantage", "%s")) % nom if deja else nom, {"icone": Donnees.icone_ressource(r)})
+				_noter(res, vus, str(conf.get("davantage", "%s")) % nom if deja else nom, {"icone": Donnees.icone_ressource(r), "ressource": r})
 	var mods: Dictionary = Donnees.technologies_par_id[id].get("effets", {}).get("modificateurs", {})
 	for m in mods:
 		var c: Dictionary = conf.get("modificateurs", {}).get(m, {})
 		if not c.is_empty():
 			_noter(res, vus, str(c["texte"]), {"icone": c["icone"]})
+	_cite(res, vus, id)
 	return res
+
+
+## Ce que le savoir change dans la cité : sa naissance, un métier, sa taille, des maisons plus grandes.
+static func _cite(res: Array, vus: Dictionary, id: String) -> void:
+	var mots: Dictionary = Donnees.mots_debloque.get("cite", {})
+	var c: Dictionary = Donnees.cite
+	if mots.is_empty() or c.is_empty():
+		return
+	if str(c.get("savoir", "")) == id:
+		_noter(res, vus, str(mots["naissance"]["texte"]), {"icone": mots["naissance"]["icone"]})
+	for m in c.get("metiers", []):
+		if str(m.get("technologie", "")) == id:
+			_noter(res, vus, str(mots["metier"]["texte"]) % str(m["nom"]).to_lower(), {"icone": m["icone"]})
+	for p in c.get("population", {}).get("plafond_selon_savoirs", []):
+		if str(p["technologie"]) == id:
+			_noter(res, vus, str(mots["plafond"]["texte"]) % int(p["habitants"]), {"icone": mots["plafond"]["icone"]})
+	for q in c.get("quartiers", []):
+		for b in q.get("batiments", []):
+			if b.get("places_selon_savoirs", {}).has(id):
+				_noter(res, vus, str(mots["places"]["texte"]) % int(b["places_selon_savoirs"][id]), {"icone": mots["places"]["icone"]})
 
 
 ## Les savoirs qui suivent : leur nom, et un seul « ? » pour ceux qui sont encore cachés.

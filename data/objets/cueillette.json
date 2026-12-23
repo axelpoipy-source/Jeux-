@@ -4,6 +4,7 @@
     {
       "id": "champ_legumes",
       "nom": "champ de lentilles et de pois",
+      "role": "On y sème et on y récolte des lentilles et des pois.",
       "plan": "jeu",
       "categorie": "champ",
       "sprite": {

@@ -331,6 +331,14 @@
     "titre": "Débloque",
     "suite": "Ensuite : %s",
     "davantage": "%s en plus",
+    "titre_avant": "Débloquera",
+    "cite": {
+      "note": "Ce qu'un savoir change dans la cité (déduit de data/cite.json).",
+      "naissance": {"icone": "ui/mises_a_jour/village.png", "texte": "La cité, vue d'en haut"},
+      "metier": {"texte": "Métier de la cité : %s"},
+      "plafond": {"icone": "ui/icone_logement.png", "texte": "Cité jusqu'à %d habitants"},
+      "places": {"icone": "ui/icone_logement.png", "texte": "Maisons de cité : %d habitants"}
+    },
     "gestes": {
       "abattre": "Abattre les arbres",
       "abattre:ramasser": "Détacher les moules",
