@@ -167,7 +167,7 @@ func _donnees() -> void:
 
 
 func _regles() -> void:
-	E.ajouter({"biface": 1, "epieu": 1, "arc": 1, "lance": 1, "propulseur": 1})
+	E.ajouter({"biface": 1, "epieu": 1, "arc": 1, "fleche": 30, "lance": 1, "propulseur": 1})
 	var attendu := {
 		"biface": {"lapin": 1, "biche": 0, "renne": 0, "aurochs": 0, "mammouth": 0},
 		"epieu": {"lapin": 1, "biche": 2, "renne": 0, "mammouth": 0},

@@ -37,6 +37,13 @@ func _images(n := 2) -> void:
 		await process_frame
 
 
+## Une fenêtre s'ouvre en grandissant : ses cases ne sont à leur place qu'une fois le mouvement fini. On
+## l'attend en temps de jeu, jamais en images (le nombre d'images par seconde change d'une machine à l'autre).
+func _ouverte() -> void:
+	await create_timer(0.8).timeout
+	await _images()
+
+
 func _poser(pos: Vector2, appuye: bool) -> void:
 	var t := InputEventScreenTouch.new()
 	t.pressed = appuye
@@ -98,7 +105,7 @@ func _jouer() -> void:
 	for nom in (demandees if not demandees.is_empty() else FENETRES):
 		h.fermer_panneau()
 		h._ouvrir(nom, _arg(nom))
-		await _images(6)
+		await _ouverte()
 		if h._panneau == null:
 			print("  --   « %s » : pas ouverte ici" % nom)
 			continue
@@ -160,7 +167,7 @@ func _toucher_encore() -> void:
 	var h: Node = p.hud
 	h.fermer_panneau()
 	h._ouvrir("camp")
-	await _images(6)
+	await _ouverte()
 	var l: ScrollContainer = h._panneau.find_children("*", "ScrollContainer", true, false)[0]
 	var c: BaseButton = _touchables(l, _cadre(l))[3]
 	var vu := [0]
@@ -199,7 +206,7 @@ func _arbre() -> void:
 	var h: Node = p.hud
 	h.fermer_panneau()
 	h._ouvrir("arbre")
-	await _images(10)
+	await _ouverte()
 	var a: Control = h._arbre
 	a.aller_a_l_age("prehistoire")
 	await _images()
@@ -221,16 +228,17 @@ func _emporter() -> void:
 	var h: Node = p.hud
 	h.fermer_panneau()
 	h._ouvrir("sac")
-	await _images(6)
+	await _ouverte()
 	var l: ScrollContainer = h._panneau.find_children("*", "ScrollContainer", true, false)[0]
 	var c: BaseButton = _touchables(l, _cadre(l)).filter(func(x): return x.has_meta("ressource") and str(x.get_meta("ressource")) != "")[2]
-	var m := _milieu(c)
 	for essai in [[Vector2(0, -60), false], [Vector2(0, 60), true]]:
 		await create_timer(1.0).timeout      # la liste finit sur son élan
 		l.scroll_vertical = 0
 		await _images()
+		var m := _milieu(c)
 		_poser(m, true)
 		await _images(1)
+		verifier(c.is_pressed(), "sac : le doigt est bien posé sur la chose")
 		for i in 6:
 			var d := InputEventScreenDrag.new()
 			d.position = root.get_final_transform() * (m + essai[0] * (i + 1) / 6.0)

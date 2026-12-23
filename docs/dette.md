@@ -141,6 +141,7 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 ## Saisons, météo et cuisine sur la carte (18/12)
 - La météo de la carte (`scripts/meteo_carte.gd`) prolonge celle de la vue de côté (`scripts/meteo.gd`) : même temps tiré de la graine, mêmes réglages ; seul le dessin vu d'en haut change. Le vent ne courbe pas encore les plantes de la carte (pas de souplesse posée sur leurs sprites).
 - L'hiver blanchit la carte par échange de couleurs de la palette (`couleurs_carte` de l'hiver dans `data/saisons.json`) : pas de vraie couche de neige qui s'accumule ou fond ; les pas s'y impriment une fois la neige tombée (traces persistantes). Les zones chaudes (désert, savane) sont épargnées grâce à un masque d'une case sur deux autour du personnage : à leur lisière, la limite reste en marches de 32 unités.
+- Neige et saisons (23/12) : le temps des biomes froids se règle par saison entière (`meteo_remplace_saisons`) : neige au printemps et en automne, pluie l'été, sans mois de transition. Au cœur le plus froid de la toundra, les plaques de neige tassée du sol restent toute l'année, comme des névés.
 - Le froid ressenti = biome + saison + pluie ou neige − abri le plus proche (feu, grotte, hutte, source chaude). Le feu ne retire qu'un niveau : sous la neige, aux collines ou en montagne, il faut aussi un vêtement chaud. Au-delà de 2 niveaux, la santé baisse (`data/besoins.json`, « degats »).
 - Posées sur la peau, des ressources d'une même famille valent le coût de la famille (2 grains d'engrain = « 2 céréales ») ; mais le prélèvement prend dans le sac les membres les moins nourrissants, pas forcément ceux posés.
 - Les plats cuisinés (farine, galette, bouillie, soupe) n'ont qu'une icône : pas d'image posée sur la peau de l'atelier ni de geste « moudre » dédié. La meule et le pot ne se voient pas dans les mains.
@@ -227,7 +228,7 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 ## Carte du monde (21/12)
 
 - La carte assemblée à l'ouverture se limite à `vue_max_morceaux` morceaux autour du personnage (24, soit ~1 150 cases de côté) : un explorateur qui irait plus loin ne verrait pas ses terres lointaines sans y retourner. À lever si besoin par un assemblage à la demande pendant le défilement.
-- Les routes, villages et tribus du monde vivant n'y sont pas encore : ils passeront par `atlas.marquer` (repères ponctuels) ; des routes tracées en lignes demanderont un petit ajout au dessin de la carte.
+- Carte détaillée (23/12) : les symboles semés suivent le terrain, pas les vrais arbres ni rochers un par un (un bois abattu reste boisé sur la carte). Une route n'est retenue qu'à l'ouverture de la carte, autour du personnage. Après avoir rouvert une très longue partie, la carte se redessine en tâche de fond quelques secondes ; l'ouvrir aussitôt la fait attendre (environ 1 s pour 200 morceaux sur la machine de test).
 - Repères du joueur (23/12) : à plusieurs, chacun reçoit ceux de l'hôte en entrant puis garde les siens pour lui ; ceux d'un invité ne sont pas sauvegardés. Pas de nom à écrire, huit symboles seulement. Sous terre, ceux du dehors ne montrent pas la sortie.
 - Pas de pincement à deux doigts dans la fenêtre de la carte (galets − / + à la place).
 | 2026-12-22 | Chantiers pièce par pièce | Chaque ressource déposée ajoute sa pièce (data/chantiers.json). Les pièces visibles sont découpées dans le dessin final ; la charpente et les noyaux de pierre ou d'argile, cachés à la fin, sont dessinés par `outils/assets_chantiers.py`, pas par PixelLab. Les coûts de dix bâtiments ont changé pour contenir ce qu'on voit (paille, peaux, pierres de bordure) ; un plan déjà commencé avant la mise à jour demande les matières en plus. Un bâtiment à plusieurs dessins (charrette, horloge, four à chaux, cadran, haut fourneau, champ de légumes) se bâtit toujours avec le premier. | Charpentes PixelLab pour l'abri et les huttes ; pièces pour les autres dessins d'un même bâtiment. |
@@ -372,3 +373,14 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 - Une plante qui donne deux choses (orties : légume et fibres) est prise en entier dès qu'une des deux est cochée. Un chapitre entier coché vaut aussi pour ce qu'on n'a pas encore trouvé.
 - Le choix règle la main du joueur (cueillir, abattre, miner) ; chasser et pêcher dépendent toujours de l'outil en main, et les villageois suivent leur tâche. Un arbre qui donne bois et feuilles est abattu dès que l'un des deux est coché, hache en main. Toucher un objet précis le prend toujours.
 - L'icône du bouton est dessinée par code (`outils/assets_hud_discret.py`).
+
+## Flèches de l'arc (23/12)
+- Seul l'arc use ses traits : le propulseur garde des sagaies qui ne s'épuisent pas (sa fiche dit « propulseur et sagaies »). Pour le changer : un bloc « munition » et une ressource sagaie, sans code.
+- Une flèche plantée dans une bête qui s'enfuit pour de bon est perdue ; elle ne se voit pas sur la bête.
+- À plusieurs sur une grosse bête, seule la flèche du meneur est comptée.
+- Un chasseur de la tribu reprend seul sa flèche manquée (elle revient à la réserve sans qu'on le voie se baisser), et ne taille pas de flèches : sans arc utilisable ni autre arme dans la barre, il attend.
+- Le fagot est tiré du dessin de l'arc déjà fait par PixelLab ; la flèche plantée est dessinée par code (`outils/assets_fleches.py`).
+## Déconstruire (23/12)
+- Défaire un bâtiment est immédiat (un peu de poussière) : personne ne vient le démonter pièce par pièce.
+- Les parcelles de la cité (maisons, champs) rendent toutes leurs matières, un bâtiment du camp la moitié des solides.
+- Les lits de feuilles, litières et feux de camp isolés ne se déconstruisent pas.
