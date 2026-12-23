@@ -51,6 +51,9 @@ func _construire(graine: int) -> void:
 	if monde:
 		monde.queue_free()
 		await monde.tree_exited
+	_jour_vu = -1
+	_renfort_attendu = false
+	_venant = null
 	monde = ScriptCarte.new()
 	monde.visible = not Souffle.actif        # rien ne se dessine derrière la cinématique
 	add_child(monde)
@@ -449,6 +452,78 @@ func _inconnu_approche(ev: String) -> void:
 		Etat.dire(m)
 
 
+var _venant: Node2D = null       # le nouveau venu encore en marche vers la tribu (_faire_venir_renfort)
+var _venant_s := 0.0
+var _jour_vu := -1               # dernier jour pour lequel on s'est demandé si quelqu'un vient
+var _renfort_attendu := false    # il vient aujourd'hui, dès que le meneur est au grand jour
+
+
+## La troisième personne de la tribu, au matin du cinquième jour (Axel, 23/12 ; data/camp.json
+## « rencontres » « renfort »). Les membres sont numérotés dans l'ordre de leur venue : ce compte
+## suffit à ne la faire venir qu'une fois. Un joueur invité n'est pas un villageois : il ne compte pas.
+func _guetter_renfort() -> void:
+	if Etat.invite or not Etat.vivant:
+		return
+	var rf: Dictionary = Donnees.camp.get("rencontres", {}).get("renfort", {})
+	if Etat.jour != _jour_vu:
+		_renfort_attendu = _jour_vu >= 0 and not rf.is_empty() and Etat.jour + 1 >= int(rf["jour"])
+		_jour_vu = Etat.jour
+	if not _renfort_attendu:
+		return
+	if Etat.prochain_id - 1 - Etat.joueurs.size() != int(rf["rang"]) - 1:
+		_renfort_attendu = false
+	elif _faire_venir_renfort(rf):
+		_renfort_attendu = false
+
+
+## Il paraît hors de l'écran et vient à pied vers le feu de la tribu, ou vers le meneur.
+func _faire_venir_renfort(rf: Dictionary) -> bool:
+	var feu := feu_tribu()
+	if feu == null and monde.gen.rang_grotte(humain.position) >= 0:
+		return false        # le meneur est sous terre : on l'attend dehors
+	var but: Vector2 = feu.position if feu else humain.position
+	var p := Vector2.INF
+	for d in rf["distances_px"]:
+		p = _place_pres_de(but, 0.0, d, "renfort", 4.0)
+		if p != Vector2.INF:
+			break
+	monde.suivre(humain.position, true)
+	if p == Vector2.INF:
+		p = but + Vector2(12, 8)
+	var portees: Array = Etat.membres.map(func(m): return int(m["variante"]))
+	var libres: Array = rf["variantes"].filter(func(v): return not int(v) in portees)
+	monde.position_arrivee = p
+	var id: int = Etat.ajouter_membre(-1, int((libres if not libres.is_empty() else rf["variantes"])[0]))
+	_venant = humains.get(id)
+	_venant_s = 0.0
+	if _venant and feu:
+		_venant.aller_vers(but + (p - but).normalized() * 26.0)      # sans feu, il rattrape le meneur de lui-même
+	Etat.dire(str(rf["message_feu" if feu else "message_meneur"]))
+	return true
+
+
+## Il est arrivé : on apprend son nom, au-dessus de sa tête.
+func _suivre_venant(delta: float) -> void:
+	if _venant == null:
+		return
+	if not is_instance_valid(_venant):
+		_venant = null
+		return
+	_venant_s += delta
+	var rf: Dictionary = Donnees.camp["rencontres"]["renfort"]
+	var feu := feu_tribu()
+	var pres: bool = humain != null and _venant.position.distance_to(humain.position) <= float(rf["accueil_px"]) \
+		or feu != null and _venant.position.distance_to(feu.position) <= float(rf["accueil_px"])
+	if not pres and _venant_s < float(rf["accueil_max_s"]):
+		return
+	var r: Dictionary = Donnees.population["rencontre"]
+	var id: int = _venant.membre_id
+	_venant = null
+	Etat.alerter(id, r["message_accueil"] % Etat.membre(id)["nom"])
+	if r.has("evenement_accueil"):
+		Etat.signaler(r["evenement_accueil"])
+
+
 ## De quoi faire ses premiers gestes à portée de main (data/carte/generation.json, « depart »
 ## « autour ») : quelques silex, galets, branches, une souche à amadou… Le monde reste celui de la
 ## graine ; ces objets s'y ajoutent, posés par la graine, sur la terre ferme et atteignables à pied.
@@ -469,10 +544,16 @@ func _poser_autour_du_depart(depart: Vector2) -> void:
 ## sans autre objet à moins d'ecart px, et rejoignable à pied en ligne droite (aucune eau
 ## infranchissable entre les deux). Rien n'est posé si la graine ne trouve pas de place.
 func _poser_pres_du_depart(depart: Vector2, id: String, d: Array, sel: String, ecart: float) -> Node:
+	var q := _place_pres_de(depart, _rayon_solide(id), d, sel, ecart)
+	var pose: Node = monde.placer_objet(id, q) if q != Vector2.INF else null
+	monde.suivre(depart, true)
+	return pose
+
+
+## La place elle-même (Vector2.INF si la graine n'en trouve pas) ; à l'appelant de recentrer le monde.
+func _place_pres_de(depart: Vector2, rayon: float, d: Array, sel: String, ecart: float) -> Vector2:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash([Etat.graine, sel])
-	var pose: Node = null
-	var rayon := _rayon_solide(id)
 	for essai in 60:
 		var a := rng.randf() * TAU
 		var q := (depart + Vector2(cos(a), sin(a)) * rng.randf_range(float(d[0]), float(d[1]))).round()
@@ -488,10 +569,8 @@ func _poser_pres_du_depart(depart: Vector2, id: String, d: Array, sel: String, e
 		# les derniers essais se contentent d'une place serrée, plutôt que de ne rien poser
 		if essai < 45 and _bouche_le_passage(q, rayon):
 			continue
-		pose = monde.placer_objet(id, q)
-		break
-	monde.suivre(depart, true)
-	return pose
+		return q
+	return Vector2.INF
 
 
 func _rejoignable(a: Vector2, b: Vector2) -> bool:
@@ -876,7 +955,9 @@ func _process(delta: float) -> void:
 	if humain and camera:
 		_cadrer(delta)
 	_depuis_sauvegarde += delta
+	_suivre_venant(delta)
 	if monde and humain and Engine.get_process_frames() % 30 == 0:
+		_guetter_renfort()
 		var biome: String = monde.biome_a(humain.position)
 		Etat.biome_ici = biome
 		if feu_tribu() == null:
