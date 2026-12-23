@@ -164,41 +164,21 @@ func _finir_travail() -> void:
 	_animer("idle", Vector2.ZERO)
 
 
-## Animation du geste sans outil dessiné, réduite aux images où le bras travaille, et l'outil à
-## dessiner dans la main (data/outils_en_main.json), comme pour le personnage du joueur. "" si la
-## feuille de l'habitant n'a pas de suivi de la main.
+## Mouvement de son outil (scripts/outillage.gd), comme pour le personnage du joueur. "" si la feuille
+## de l'habitant n'a pas les attitudes.
 func _preparer_outil() -> String:
-	var oem: Dictionary = Donnees.outils_en_main
-	var cfg = oem.get("animations", {}).get(str(_ouv.get("geste", "abattre")))
-	var od: Dictionary = oem.get("outils", {}).get(outil, {})
-	if not (cfg is Dictionary) or od.is_empty():
+	var mvt := Outillage.mouvement(str(_ouv.get("geste", "abattre")), outil)
+	_suivi = Outillage.preparer(sprite, str(def["sprite"]["feuille"]), mvt, "") if mvt != "" else []
+	if _suivi.is_empty():
 		return ""
-	var sources := FabriqueSprites.sources(def["sprite"])
-	for corps in cfg.get("corps", []):
-		if not sprite.sprite_frames.has_animation(corps) or not sources.has(corps):
-			continue
-		var src: Array = sources[corps]
-		var m: Dictionary = oem.get("mains", {}).get(src[0], {}).get(str(src[1]), {})
-		if m.is_empty():
-			continue
-		var nom := "outil_" + str(corps)
-		var sf := sprite.sprite_frames
-		if not sf.has_animation(nom):
-			sf.add_animation(nom)
-			sf.set_animation_speed(nom, sf.get_animation_speed(corps) * float(cfg.get("vitesse", 1.0)))
-			sf.set_animation_loop(nom, true)
-			for i in m.get("images", []):
-				sf.add_frame(nom, sf.get_frame_texture(corps, int(i)))
-		_suivi = m.get("suivi", [])
-		if _main == null:
-			_main = Sprite2D.new()
-			_main.z_index = 1
-			add_child(_main)
-			var at := AtlasTexture.new()
-			at.atlas = Donnees.texture(str(od["feuille"]))
-			_main.texture = at
-		return nom
-	return ""
+	if _main == null:
+		_main = Sprite2D.new()
+		_main.z_index = 1
+		add_child(_main)
+		var at := AtlasTexture.new()
+		at.atlas = Donnees.texture(str(Outillage.dessin(outil)["feuille"]))
+		_main.texture = at
+	return Outillage.nom_anim(mvt, "")
 
 
 func _maj_main() -> void:
@@ -208,11 +188,6 @@ func _maj_main() -> void:
 	_main.visible = actif
 	if not actif:
 		return
-	var od: Dictionary = Donnees.outils_en_main.get("outils", {}).get(outil, {})
-	var n := int(Donnees.outils_en_main.get("reglages", {}).get("angles", 16))
-	var c := float(od.get("case", 32)) / 2.0
-	var p: Array = _suivi[sprite.frame]
-	var k := posmod(int(round(float(p[2]) / (360.0 / n))), n)
-	(_main.texture as AtlasTexture).region = Rect2(k * c, 0, c, c)
-	_main.flip_h = sprite.flip_h
-	_main.position = sprite.position + Vector2(-float(p[0]) if sprite.flip_h else float(p[0]), float(p[1]))
+	var im: Dictionary = _suivi[sprite.frame]
+	Outillage.orienter(_main, outil, float(im["angle"]), sprite.flip_h)
+	_main.position = sprite.position + Vector2(-float(im["x"]) if sprite.flip_h else float(im["x"]), float(im["y"]))
