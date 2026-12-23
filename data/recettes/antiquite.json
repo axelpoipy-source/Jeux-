@@ -183,6 +183,97 @@
       "unique": true
     },
     {
+      "id": "fabriquer_araire",
+      "nom": "Fabriquer un araire",
+      "cout": {
+        "bois": 4,
+        "bronze": 1,
+        "cordelette": 2
+      },
+      "produit": {
+        "araire": 1
+      },
+      "duree": 6.0,
+      "requiert": {
+        "technologie": "araire",
+        "etats": [
+          "en_apprentissage",
+          "maitrisee"
+        ]
+      },
+      "evenement": "araire_fabrique"
+    },
+    {
+      "id": "incruster_disque",
+      "nom": "Incruster le disque du ciel",
+      "cout": {
+        "bronze": 2,
+        "pepite_or": 1
+      },
+      "produit": {
+        "disque_ciel": 1
+      },
+      "duree": 6.0,
+      "requiert": {
+        "technologie": "disque_ciel",
+        "etats": [
+          "en_apprentissage",
+          "maitrisee"
+        ]
+      },
+      "evenement": "disque_fabrique"
+    },
+    {
+      "id": "batir_four_pain",
+      "nom": "Bâtir un four à pain",
+      "cout": {
+        "brique": 8,
+        "argile": 6,
+        "bois": 2,
+        "pot": 1
+      },
+      "place_objet": "four_pain",
+      "camp": true,
+      "camp_seulement": true,
+      "chantier": {
+        "gestes": 8
+      },
+      "requiert": {
+        "technologie": "pain_levain",
+        "etats": [
+          "en_apprentissage",
+          "maitrisee"
+        ]
+      },
+      "evenement": "four_pain_construit"
+    },
+    {
+      "id": "batir_bains",
+      "nom": "Bâtir le grand bain",
+      "cout": {
+        "brique": 20,
+        "argile": 4,
+        "bois": 4,
+        "herbes": 4,
+        "pot": 2
+      },
+      "place_objet": "bains",
+      "camp": true,
+      "camp_seulement": true,
+      "chantier": {
+        "gestes": 14
+      },
+      "requiert": {
+        "technologie": "bains",
+        "etats": [
+          "en_apprentissage",
+          "maitrisee"
+        ]
+      },
+      "evenement": "bains_construits",
+      "unique": true
+    },
+    {
       "id": "tailler_roue",
       "nom": "Tailler une roue pleine",
       "cout": {

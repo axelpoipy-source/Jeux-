@@ -423,6 +423,42 @@
       ],
       "dessin": "ui/objets/livre.png",
       "dessin_sac": "ui/objets/sac/livre.png"
+    },
+    "araire": {
+      "nom": "araire",
+      "icone": "ui/ressources/araire.png",
+      "description": "Un timon, un manche et une pointe de bronze : tiré à travers le champ, il ouvre un sillon sans le retourner.",
+      "au_sol": [
+        "props/atelier/araire_0.png",
+        "props/atelier/araire_1.png"
+      ],
+      "dessin": "ui/objets/araire.png",
+      "dessin_sac": "ui/objets/sac/araire.png"
+    },
+    "pain": {
+      "nom": "pain au levain",
+      "icone": "ui/ressources/pain.png",
+      "aliment": {
+        "nourriture": 34
+      },
+      "description": "Une miche levée, cuite au four : légère, elle se garde plusieurs jours et nourrit bien mieux qu'une galette.",
+      "au_sol": [
+        "props/atelier/pain_0.png",
+        "props/atelier/pain_1.png"
+      ],
+      "dessin": "ui/objets/pain.png",
+      "dessin_sac": "ui/objets/sac/pain.png"
+    },
+    "disque_ciel": {
+      "nom": "disque du ciel",
+      "icone": "ui/ressources/disque_ciel.png",
+      "description": "Le soleil, la lune et sept étoiles serrées, en or sur du bronze : il dit quand semer et quand moissonner.",
+      "au_sol": [
+        "props/atelier/disque_ciel_0.png",
+        "props/atelier/disque_ciel_1.png"
+      ],
+      "dessin": "ui/objets/disque_ciel.png",
+      "dessin_sac": "ui/objets/sac/disque_ciel.png"
     }
   }
 }
