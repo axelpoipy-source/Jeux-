@@ -182,7 +182,35 @@ func _rebut() -> void:
 	p.hud.basculer("sac")
 	await _images(60)
 	verifier(_nomme("Confirmer") == null and E.quantite_sac("os") == 1, "fermer le sac annule")
+	await _questions()
 	verifier(E.jeter("vetement_leger", 1) == 0 and E.est_porte("vetement_leger"), "ce qu'on porte sur soi ne se jette pas")
+
+
+## La question se lit en entier pour toutes les choses, une seule ou plusieurs, sur PC et au téléphone.
+func _questions() -> void:
+	var avant: Dictionary = E.inventaire.duplicate()
+	var ids: Array = D.ressources.keys()
+	ids.sort_custom(func(a, b): return D.nom_ressource(a).length() > D.nom_ressource(b).length())
+	var coupees := []
+	for doigt in [false, true]:
+		p.hud._taille_barre(doigt)
+		for id in ids.slice(0, 30) + ["kit_allumage"]:
+			for n in [1, 137]:
+				E.inventaire = {id: n}
+				p.hud._sac_choix = id
+				p.hud._sac_rebut = 1
+				p.hud._rafraichir_panneau()
+				await _images(2)
+				var l: Label = p.hud._panneau.find_children("Question", "Label", true, false).filter(func(x): return not x.is_queued_for_deletion())[0]
+				var large: float = l.get_theme_font("font").get_string_size(l.text, HORIZONTAL_ALIGNMENT_LEFT, -1, l.get_theme_font_size("font_size")).x
+				if large > l.size.x or p.hud._panneau.size.x > 480:
+					coupees.append("%s (%d dans %d)" % [l.text, large, l.size.x])
+	verifier(coupees.is_empty(), "la question se lit en entier, même pour les noms les plus longs %s" % [coupees])
+	p.hud._taille_barre(false)
+	E.inventaire = avant
+	p.hud._sac_rebut = 0
+	E.inventaire_change.emit()
+	await _images()
 
 
 ## Au téléphone, les cases du sac et de la réserve sont à la taille du doigt et tout tient à l'écran.

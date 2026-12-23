@@ -335,15 +335,24 @@ func _confirmer_rebut(pied: Control, id: String) -> void:
 	var doigt: bool = hud._barre_tactile
 	var nom := Donnees.nom_ressource(id)
 	pied.name = "Jeter"
-	var texte := VBoxContainer.new()
-	texte.add_theme_constant_override("separation", 0)
-	texte.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	pied.add_child(texte)
-	_ecrire(texte, "%s : jeter pour de bon ?" % (nom.left(1).to_upper() + nom.substr(1)), 9, "sable_3", 1)
+	# la question prend toute la largeur, au-dessus des boutons : un nom long n'est jamais coupé
+	var colonne := VBoxContainer.new()
+	colonne.add_theme_constant_override("separation", 0)
+	colonne.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	pied.add_child(colonne)
+	var question := "%s : jeter pour de bon ?" % (nom.left(1).to_upper() + nom.substr(1))
+	if get_theme_default_font().get_string_size(question, HORIZONTAL_ALIGNMENT_LEFT, -1, 9).x > _defile.custom_minimum_size.x - 2:
+		question = "Jeter : %s ?" % nom
+	_ecrire(colonne, question, 9, "sable_3", 1)
+	colonne.get_child(0).name = "Question"
+	var bas := HBoxContainer.new()
+	bas.add_theme_constant_override("separation", 4)
+	colonne.add_child(bas)
+	var rang := HBoxContainer.new()
+	rang.add_theme_constant_override("separation", 3)
+	rang.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	bas.add_child(rang)
 	if total > 1:
-		var rang := HBoxContainer.new()
-		rang.add_theme_constant_override("separation", 3)
-		texte.add_child(rang)
 		var nombre := Label.new()
 		var ecrire := func(n: int):
 			hud._sac_rebut = clampi(n, 1, total)
@@ -365,13 +374,14 @@ func _confirmer_rebut(pied: Control, id: String) -> void:
 				hud.appui_long(t, b[3])
 		ecrire.call(hud._sac_rebut)
 	else:
-		_ecrire(texte, "Tu ne pourras pas la reprendre.", 8, "ciel_4", 1)
-	pied.child_entered_tree.connect(func(b): b.size_flags_vertical = Control.SIZE_SHRINK_CENTER)
-	hud._bouton_pied(pied, "Garder", "ui/icone_annuler.png", "Garder", func(_n):
+		_ecrire(rang, "Tu ne pourras pas la reprendre.", 8, "ciel_4", 1)
+		rang.get_child(0).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	bas.child_entered_tree.connect(func(b): b.size_flags_vertical = Control.SIZE_SHRINK_CENTER)
+	hud._bouton_pied(bas, "Garder", "ui/icone_annuler.png", "Garder", func(_n):
 		hud._sac_rebut = 0
 		hud._rafraichir_panneau.call_deferred()
 		return true)
-	hud._bouton_pied(pied, "Confirmer", "ui/rebut.png", "Jeter pour de bon", func(_n):
+	hud._bouton_pied(bas, "Confirmer", "ui/rebut.png", "Jeter pour de bon", func(_n):
 		var n: int = hud._sac_rebut
 		hud._sac_rebut = 0
 		if Etat.jeter(id, n) <= 0:
