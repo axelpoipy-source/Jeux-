@@ -164,6 +164,8 @@ func _jauges() -> void:
 		noms.append(p.hud.nom_de_jauge(p.hud._besoins.position + Vector2(i * p.hud.PAS_RESERVOIR + 5.0, 6.0)))
 	for i in D.besoins.size():
 		verifier(str(noms[i]).begins_with(str(D.besoins[i]["nom"])), "la jauge se nomme : %s" % noms[i])
+	# le chiffre sous chaque jauge (Axel, 23/12) : 0 à 100, et 0 seulement quand c'est vraiment vide
+	verifier([0.0, 0.002, 0.254, 1.0, 4.0].map(p.hud.niveau_jauge) == [0, 1, 25, 100, 100], "le niveau s'écrit de 0 à 100")
 	verifier(p.hud.nom_de_jauge(Vector2(400, 200)) == "", "ailleurs, rien n'est nommé")
 
 
