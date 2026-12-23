@@ -189,6 +189,17 @@ func _jouer() -> void:
 	# la faim fait partir du monde
 	for a in cite.lots().filter(func(a): return a["t"] == "champs"):
 		cite.retirer(a)
+	# le conseil est juste : pas de champs de plus quand il y en a assez, et on dit quand le terrain est plein
+	var c: Dictionary = _etat.cite
+	var gardes: Array = c["lots"]
+	c["vivres"] = 0.1
+	c["lots"] = gardes.duplicate()
+	for i in 60:
+		c["lots"].append({"k": 90000 + i, "q": -9, "t": "champs", "x": 0.0, "y": 0.0, "r": "", "v": "", "n": 0, "f": false})
+	verifier(cite.parole() == str(cite.conf()["besoins"]["recolte"]), "assez de champs : « %s »" % cite.parole())
+	c["lots"] = []
+	verifier(cite.parole() == str(cite.conf()["besoins"]["vivres"]), "pas de champs : « %s »" % cite.parole())
+	c["lots"] = gardes
 	_etat.cite["vivres"] = 0.0
 	var p12: int = cite.population()
 	avancer(cite, 2.0)

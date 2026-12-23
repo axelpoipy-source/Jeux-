@@ -357,5 +357,5 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 - Les matières de la cité sont à part de la réserve de la tribu : le joueur ne peut pas y puiser à pied.
 - Les maisons de la cité n'abritent pas le personnage du froid et n'ouvrent aucune fenêtre ; les bêtes traversent encore les champs.
 - Les passants suivent leurs rues ; pour changer de quartier ils passent tout droit et peuvent frôler une maison ou un arbre.
-- Rythme (croissance, récoltes, coûts) réglé par calcul et par un test accéléré de 16 journées, pas par une vraie partie jouée jusqu'à l'alphabet.
+- Rythme (croissance, récoltes, coûts) réglé par une simulation de 3 heures de jeu sur trois graines, avec un joueur automatique qui suit les conseils affichés (30 min : 110 habitants ; 1 h : 350 ; 2 h : 1 500), et des dates de savoirs supposées (écriture à 40 min, lois à 70, alphabet à 100 après le bronze). Pas encore par une vraie partie.
 - Deux modèles de maison seulement (torchis, briques) plus la hutte : une grande ville montre beaucoup de maisons semblables.

@@ -14,8 +14,8 @@
     "celebration": {"titre": "Une cité naît", "texte": "Des familles s'installent autour de ton feu. Le bouton Bâtiments te montre désormais la cité vue du ciel.", "icone": "ui/mises_a_jour/village.png"}
   },
   "population": {
-    "croissance_jour": 0.2,
-    "arrivees_jour": 1.5,
+    "croissance_jour": 0.35,
+    "arrivees_jour": 8,
     "famine_jour": 0.25,
     "minimum": 6,
     "jours_vivres_min": 1.5,
@@ -36,16 +36,18 @@
     "note": "Une ration nourrit un habitant pendant une journée. valeur : ce qu'elle vaut en points de nourriture (celle d'un adulte de la tribu, data/population.json).",
     "valeur": 45,
     "jours_max": 8,
+    "surplus": 1.4,
+    "note_surplus": "Tant que les greniers ne sont pas pleins, on cultive de quoi nourrir tant de fois la cité.",
     "cueillette_sous_jours": 3,
     "note_cueillette": "Tant que les vivres tiennent plus longtemps, personne ne va cueillir faute de champ : ces bras bâtissent.",
     "sans_champ": 1.2
   },
   "metiers": [
     {"id": "paysan", "nom": "Paysans", "icone": "ui/branche_agriculture.png", "aide": "Nourrissent la cité. Il leur faut des champs.", "rations": 3.4, "rations_selon_savoirs": {"irrigation": 1.25, "araire": 1.25, "fer": 1.15, "charrue_lourde": 1.25, "assolement_triennal": 1.25}},
-    {"id": "batisseur", "nom": "Bâtisseurs", "icone": "ui/branche_outils.png", "aide": "Montent les maisons et les grands bâtiments.", "gestes": 9, "part": 0.3},
-    {"id": "bucheron", "nom": "Bûcherons", "icone": "ui/ressources/bois.png", "aide": "Rapportent le bois et les herbes des toits.", "produit": {"bois": 4, "herbes": 2}, "part": 0.25},
-    {"id": "carrier", "nom": "Carriers", "icone": "ui/ressources/pierre.png", "aide": "Rapportent de la pierre et de l'argile.", "produit": {"argile": 4, "pierre": 2}, "part": 0.25},
-    {"id": "artisan", "nom": "Artisans", "icone": "ui/ressources/pot.png", "aide": "Cuisent les briques des maisons. Il leur faut des ateliers.", "technologie": "briques", "consomme": {"argile": 2, "bois": 0.5}, "produit": {"brique": 3}, "part": 0.25, "part_ateliers": 0.1, "par_atelier": true},
+    {"id": "batisseur", "nom": "Bâtisseurs", "icone": "ui/branche_outils.png", "aide": "Montent les maisons et les grands bâtiments.", "gestes": 30, "part": 0.3},
+    {"id": "bucheron", "nom": "Bûcherons", "icone": "ui/ressources/bois.png", "aide": "Rapportent le bois et les herbes des toits.", "produit": {"bois": 10, "herbes": 5}, "part": 0.25},
+    {"id": "carrier", "nom": "Carriers", "icone": "ui/ressources/pierre.png", "aide": "Rapportent de la pierre et de l'argile.", "produit": {"argile": 10, "pierre": 4}, "part": 0.25},
+    {"id": "artisan", "nom": "Artisans", "icone": "ui/ressources/pot.png", "aide": "Cuisent les briques des maisons. Il leur faut des ateliers.", "technologie": "briques", "consomme": {"argile": 5, "bois": 1.5}, "produit": {"brique": 8}, "part": 0.25, "part_ateliers": 0.1, "par_atelier": true},
     {"id": "scribe", "nom": "Scribes", "icone": "ui/point_savoir.png", "aide": "Gagnent des points de savoir.", "technologie": "ecriture", "savoir": 0.5, "part": 0.05}
   ],
   "stock": {
@@ -110,6 +112,8 @@
     "note": "Ce qui freine la cité, dit en une phrase dans la barre d'en haut (la première qui convient).",
     "famine": "Les habitants ont faim : trace des champs",
     "vivres": "Il faut plus de vivres pour grandir : trace des champs",
+    "recolte": "Les greniers se remplissent, la cité grandira ensuite",
+    "pleine": "Plus de terrain : retire ce qui ne sert plus",
     "eau": "Il faut de l'eau au camp : un trou d'eau ou un puits",
     "place": "Plus de place : trace un quartier de maisons",
     "chantier": "Des familles attendent leur maison : elle se bâtit",
