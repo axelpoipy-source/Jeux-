@@ -166,8 +166,10 @@ func surveiller_personnage() -> void:
 
 ## Est-il devant ce que montre la flèche du guide ?
 func _cache_le_but() -> bool:
+	if not is_instance_valid(carte.a_voir):      # l'objet visé a pu disparaître (cueilli, morceau rangé)
+		return false
 	var b: Node2D = carte.a_voir
-	return is_instance_valid(b) and b != self and b.position.y < position.y - 2 and _peut_cacher() \
+	return b != self and b.position.y < position.y - 2 and _peut_cacher() \
 			and rect_clic().has_point(b.position - Vector2(0, 5))
 
 

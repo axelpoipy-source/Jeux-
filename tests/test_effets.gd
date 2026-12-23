@@ -6,6 +6,7 @@ extends SceneTree
 
 var _partie: Node
 var _n := 0
+var _etincelles := 0
 var _ok := true
 var _avant := 0
 var _max := 0
@@ -90,8 +91,10 @@ func _process(_delta: float) -> bool:
 		h.effet_recette("allumer_feu")
 		verifier(h._effet.get("effet", "") == "etincelles", "allumer un feu fait jaillir des étincelles")
 		verifier(e.froid_a(h.position) is bool, "le froid se lit au biome, à la saison et au temps")
+	if _n > 400 and _n < 470:      # vues à un moment du geste : sur une machine chargée, 70 images durent plus que lui
+		_etincelles = maxi(_etincelles, _partie.monde.effets.nombre())
 	if _n == 470:
-		verifier(_partie.monde.effets.nombre() > 0, "étincelles visibles pendant l'allumage")
+		verifier(_etincelles > 0, "étincelles visibles pendant l'allumage")
 		root.get_node("Etat").effacer_sauvegarde()
 		print("RÉUSSI" if _ok else "ÉCHOUÉ")
 		quit(0 if _ok else 1)

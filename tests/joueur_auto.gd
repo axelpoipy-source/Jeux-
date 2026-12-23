@@ -146,7 +146,7 @@ func _donner_acquis() -> void:
 	var feu: String = D.population["tribu"]["camp_objet"]
 	p.monde.placer_objet(feu, p.humain.position + Vector2(40, 40))
 	E.fixer_tribu()
-	for id in ["batir_puits", "batir_foyer_pierres", "batir_four_potier", "batir_four_fondeur", "batir_champ", "batir_maison_torchis"]:
+	for id in ["batir_puits", "batir_foyer_pierres", "batir_four_potier", "batir_four_fondeur", "batir_champ", "construire_maison_torchis", "construire_maison_torchis"]:
 		for r in D.recettes:
 			if r["id"] == id:
 				var pos: Vector2 = p.camp.proposer_place(r)
@@ -529,8 +529,14 @@ func _decider(h: Node) -> void:
 	if _habiller_tribu():
 		return
 	# des membres dorment dehors : le jeu le signale chaque aube, un joueur bâtit d'abord
-	if E.gestion_tribu and E.sans_logement() > 0 and _camp():
-		return
+	# (cinq minutes au plus, puis autre chose un moment : l'hiver, les herbes d'une hutte ne se trouvent pas)
+	if E.gestion_tribu and E.sans_logement() > 0 and float(_pause_obj.get("logement", 0.0)) <= t:
+		_temps_obj["logement"] = float(_temps_obj.get("logement", 0.0)) + PAS_DECISION
+		if float(_temps_obj["logement"]) > 300.0:
+			_temps_obj["logement"] = 0.0
+			_pause_obj["logement"] = t + 300.0
+		elif _camp():
+			return
 	if _savoirs_eclaires():
 		return
 	if _camp():
