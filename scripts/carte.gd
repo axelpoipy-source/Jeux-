@@ -31,6 +31,7 @@ var _a_charger: Array = []
 var _a_effacer: Array = []              # [morceau, lot d'objets ou rangée de sol] à effacer
 const LOT_DESTRUCTION := 24
 var _en_attente: Array = []             # [morceau, objet] à poser dans les images qui viennent
+var _sol_du: Dictionary = {}            # morceaux chargés dont le sol n'est pas encore tout posé
 var _eau_douce: Node2D                  # eau où l'on boit (invisible, déplacée au bord voulu)
 var _eau_salee: Node2D
 var _saison := ""
@@ -297,6 +298,39 @@ func suivre(p: Vector2, immediat := false) -> void:
 			_charger(_a_charger.pop_front(), true)
 
 
+## Ce qu'on voit a toujours son sol, même sur un appareil lent ou en vitesse ×2 (critique du 23/12 : de
+## grands blocs bleus) : le sol des morceaux à l'écran se pose sans attendre son tour, et leurs objets
+## passent devant ceux des autres.
+func _finir_sol_en_vue() -> void:
+	var c := morceau_de(heros.position)
+	var r := int(Donnees.carte.get("rayon_morceaux", 2))
+	var a := morceau_de(_vue.position)
+	var b := morceau_de(_vue.end)
+	var vus := {}
+	for y in range(maxi(a.y, c.y - r), mini(b.y, c.y + r) + 1):
+		for x in range(maxi(a.x, c.x - r), mini(b.x, c.x + r) + 1):
+			var m := Vector2i(x, y)
+			if not morceaux.has(m):
+				_a_charger.erase(m)
+				_charger(m, true)
+			if _sol_du.has(m):
+				vus[m] = true
+	if vus.is_empty():
+		return
+	var devant := []
+	var suite := []
+	for e in _en_attente:
+		if not vus.has(e[0]):
+			suite.append(e)
+		elif e[1] is int:
+			_poser_rang(e[0], morceaux[e[0]], e[1])
+		else:
+			devant.append(e)
+	_en_attente = devant + suite
+	for m in vus:
+		_sol_du.erase(m)
+
+
 ## Charge un à un les morceaux autour de p ; avancer(part de 0 à 1) est attendu après chacun.
 func precharger(p: Vector2, avancer: Callable) -> void:
 	var c := morceau_de(p)
@@ -328,6 +362,7 @@ func _charger(m: Vector2i, etale := false, pret := {}) -> void:
 		_masque_sale = true
 	if etale:
 		# le sol par rangées et les objets par lots, dans les images qui viennent
+		_sol_du[m] = true
 		for cj in n:
 			_en_attente.append([m, cj])
 		for o in d["objets"]:
@@ -438,9 +473,12 @@ func roche_en(p: Vector2) -> bool:
 
 
 ## Objets des morceaux chargés « par lots » : quelques millisecondes par image au plus.
-func _poser_en_attente() -> void:
+## duree_image : durée vraie de l'image d'avant. Un appareil lent fait peu d'images : chacune en pose plus,
+## pour que le monde avance aussi vite qu'ailleurs.
+func _poser_en_attente(duree_image := 0.0) -> void:
 	var t0 := Time.get_ticks_usec()
-	var budget := int(float(Donnees.carte.get("chargement_ms_par_image", 3.0)) * 1000.0)
+	var budget := int(maxf(float(Donnees.carte.get("chargement_ms_par_image", 3.0)) * 1000.0,
+		minf(duree_image, 0.2) * 1e6 * float(Donnees.carte.get("chargement_part_image", 0.0))))
 	while not _en_attente.is_empty() and Time.get_ticks_usec() - t0 < budget:
 		_poser_suivant()
 
@@ -450,6 +488,8 @@ func _poser_suivant() -> void:
 	if morceaux.has(a[0]):
 		if a[1] is int:
 			_poser_rang(a[0], morceaux[a[0]], a[1])
+			if a[1] == n - 1:
+				_sol_du.erase(a[0])
 		else:
 			_poser(morceaux[a[0]], a[1])
 
@@ -481,6 +521,7 @@ func _poser(e: Dictionary, o: Dictionary) -> void:
 	obj.habitee = o.get("habitee", "")
 	if o.has("taniere"):
 		obj.loger(o["taniere"], o.get("dedans", false))
+		obj.piste = o.get("piste", [])
 	if o.has("troupeau"):
 		if not troupeaux.has(o["troupeau"]):
 			troupeaux[o["troupeau"]] = {"centre": o["pos"], "cible": o["pos"], "membres": [], "fuite": -1.0,
@@ -520,6 +561,7 @@ func _decharger(m: Vector2i) -> void:
 	for cj in n:
 		_a_effacer.append([m, cj])
 	morceaux.erase(m)
+	_sol_du.erase(m)
 
 
 ## Détruit les objets et efface le sol des morceaux oubliés, quelques millisecondes par image.
@@ -646,13 +688,14 @@ func _process(delta: float) -> void:
 	_vue = (get_canvas_transform().affine_inverse() * get_viewport_rect()).grow(96.0)
 	if heros:
 		suivre(heros.position)
+		_finir_sol_en_vue()
 		atlas.decouvrir(heros.position)
 		_maj_lieu()
 	atlas.travailler(1500)
 	if not _a_effacer.is_empty():
 		_effacer_en_attente(int(float(Donnees.carte.get("chargement_ms_par_image", 3.0)) * 500.0))
 	if not _en_attente.is_empty():
-		_poser_en_attente()
+		_poser_en_attente(delta / maxf(0.01, Engine.time_scale))
 	# reflets de l'eau : une seule horloge, quelques fois par seconde
 	_t_reflets += delta
 	_pas_reflets += delta
@@ -747,6 +790,21 @@ func eau_a(p: Vector2) -> int:
 func eau_bloque(p: Vector2) -> bool:
 	var e := eau_a(p)
 	return e == 1 or e == 2 or e == 4
+
+
+## Le point sec le plus proche de p, à r au plus (p lui-même s'il est sec) ; Vector2.INF s'il n'y en a pas.
+func au_sec(p: Vector2, r: float) -> Vector2:
+	if eau_a(p) == 0:
+		return p
+	var d := 6.0
+	while d <= r:
+		for i in 16:
+			var q := (p + Vector2.from_angle(TAU * i / 16.0) * d).round()
+			# le pied seul ne suffit pas : l'objet entier (une dizaine d'unités) tient sur la rive
+			if [Vector2.ZERO, Vector2(8, 0), Vector2(-8, 0), Vector2(0, -6), Vector2(0, 4)].all(func(e): return eau_a(q + e) == 0):
+				return q
+		d += 6.0
+	return Vector2.INF
 
 
 func biome_a(p: Vector2) -> String:
@@ -1095,7 +1153,9 @@ func en_vue(p: Vector2) -> bool:
 func objet_proche(p: Vector2, portee: float, besoins: Dictionary = {}) -> Node:
 	var meilleur: Node = null
 	var note := -INF
-	for o in autour(p, maxf(portee, _portee_max()) + 6.0):
+	var vise := Etat.geste_vise()
+	var vise_px := Etat.portee_visee(vise)
+	for o in autour(p, maxf(maxf(portee, _portee_max()), vise_px) + 6.0):
 		if not o.visible or not o.est_interactif():
 			continue
 		var d: float = p.distance_to(o.position)
@@ -1103,9 +1163,12 @@ func objet_proche(p: Vector2, portee: float, besoins: Dictionary = {}) -> Node:
 		# l'entrée d'une grotte ne répond au bouton que devant sa bouche (au toucher, de partout)
 		if o.def.has("portee_bouton_px"):
 			lim = o.rayon_solide + float(o.def["portee_bouton_px"])
+		var voulu: bool = vise != "" and str(o.def.get("action", "")) == vise
+		if voulu:
+			lim = maxf(lim, vise_px)
 		if d > lim:
 			continue
-		var n_: float = -d + (1000.0 if o.verifier()["ok"] else 0.0) + 100.0 * priorite_action(o, besoins)
+		var n_: float = -d + (1000.0 if o.verifier()["ok"] else 0.0) + 100.0 * (priorite_action(o, besoins) + (3.0 if voulu else 0.0))
 		if n_ > note:
 			note = n_
 			meilleur = o

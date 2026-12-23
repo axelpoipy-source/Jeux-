@@ -9,6 +9,7 @@ var _n := 0
 var _dossier := "user://"
 var _graine := 2
 var _vues: Array = []            # grottes habitées à photographier (objets de generateur_carte)
+var _pistes: Array = []          # leurs traces de pas
 var _salle := Vector2.ZERO
 var _i := 0
 var _phase := 0
@@ -51,6 +52,10 @@ func _process(_delta: float) -> bool:
 			for mx in range(-12, 13):
 				if _vues.size() < 3 and gen.morceau_elu(root.get_node("Donnees").carte["tanieres"], mx, my):
 					_vues.append_array(gen.morceau(mx, my)["objets"].filter(func(o): return o.has("habitee")))
+		for v in _vues:
+			for o in gen.morceau(floori(v["pos"].x / (gen.n_morceau * gen.case_u)), floori(v["pos"].y / (gen.n_morceau * gen.case_u)))["objets"]:
+				if o["id"] == "ours" and o.get("chez", "") == v["cle"]:
+					_pistes.append(o["piste"])
 		print(_vues.map(func(o): return "%d m du départ" % (o["pos"].distance_to(gen.depart) / 16.0)))
 	if _n < 13 or _n < _attente:
 		return false
@@ -66,6 +71,8 @@ func _process(_delta: float) -> bool:
 	_partie.hud.fermer_panneau()
 	h.annuler()
 	match _phase:
+		7:
+			_capture(nom + "_0_piste")
 		0:
 			_heure("ete", 0.3)
 			h.position = _partie._place_libre_pres_de(v["pos"] + Vector2(-62, 62))
@@ -101,6 +108,10 @@ func _process(_delta: float) -> bool:
 			h.position = _partie._place_libre_pres_de(v["pos"] + Vector2(-62, 62))
 			_partie.monde.suivre(h.position, true)
 			_attente = _n + 60
-			_i += 1
-	_phase = (_phase + 1) % 7
+			if not _pistes[_i].is_empty():
+				h.position = _partie._place_libre_pres_de(_pistes[_i][-1] + Vector2(-20, 20))
+				_partie.monde.suivre(h.position, true)
+	if _phase == 7:
+		_i += 1
+	_phase = (_phase + 1) % 8
 	return false

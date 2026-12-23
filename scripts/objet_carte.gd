@@ -1322,6 +1322,8 @@ var _dedans := false               # c'est la bête de la salle
 var _dort := false                 # c'est l'heure de dormir : couchée (dedans), ou cachée au fond (dehors)
 var _sortie := false               # dedans : sortie rôder, la salle est vide
 var _defend := false               # il fait face à qui s'approche de sa tanière
+var piste: Array = []              # où sont ses traces de pas, dehors
+var _piste_vue := false
 var _prevenu := false              # le joueur a été averti de cette tanière à cette visite
 var _haleine := 0.0
 
@@ -1453,6 +1455,11 @@ func _faire_face(t: Dictionary, j: Node2D) -> void:
 ## Le danger se dit avant qu'on y soit : une petite phrase à la première approche de chaque visite.
 func _prevenir(t: Dictionary, j: Node2D, d: float, hiberne: bool) -> void:
 	var loin := float(t.get("prevenir_px", 120))
+	if not _piste_vue and not _prevenu and j != null and d >= loin \
+			and piste.any(func(q): return q.distance_to(j.position) < float(t.get("piste_px", 40))):
+		_piste_vue = true
+		Etat.alerter(j.membre_id, str(t.get("message_piste", "")))
+		Etat.signaler("traces_ours")
 	if not _prevenu and d < loin:
 		_prevenu = true
 		Etat.alerter(j.membre_id, str(t.get("message_dedans" if _dedans else ("message_hiver" if hiberne else "message_vue"), "")))
@@ -1928,7 +1935,10 @@ func _bruler(delta: float) -> void:
 	if braises != "":
 		var la: Node = carte.objet_place_proche(braises, position, 40.0)
 		if la == null:
-			carte.placer_objet(braises, position + Vector2(0, 2))
+			# un arbre de la rive peut tomber en cendres les pieds dans l'eau : ses braises restent au sec
+			var sec: Vector2 = carte.au_sec(position + Vector2(0, 2), 48.0)
+			if sec != Vector2.INF:
+				carte.placer_objet(braises, sec)
 		elif la.eteint:
 			la.rallumer()
 	if _incendie.has("message_fin"):

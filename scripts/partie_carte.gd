@@ -575,10 +575,11 @@ func _poser_trace_savoir(t: Dictionary) -> void:
 	var a0 := rng.randf() * TAU
 	for i in 16:
 		var p := centre + Vector2.from_angle(a0 + i * TAU / 8.0) * ecart * (1.0 + floorf(i / 8.0) * 0.6)
-		if monde.libre(p, 10.0):
+		if monde.libre(p, 10.0) and monde.eau_a(p) == 0:
 			monde.placer_objet(str(po["objet"]), p.round())
 			return
-	monde.placer_objet(str(po["objet"]), (centre + Vector2(ecart, 6)).round())
+	var sec: Vector2 = monde.au_sec(centre + Vector2(ecart, 6), 160.0)
+	monde.placer_objet(str(po["objet"]), (sec if sec != Vector2.INF else centre + Vector2(ecart, 6)).round())
 
 
 func position_camp() -> float:
@@ -840,7 +841,13 @@ func agir_le_plus_proche() -> void:
 	if humain == null or humain.occupe():
 		return
 	var o = monde.objet_proche(humain.position, humain.portee, _besoins_de(humain))
-	if o:
+	if o == null:
+		return
+	# un poisson visé harpon en main, plus loin que le bras : on fait les quelques pas jusqu'à la berge
+	if str(o.def.get("action", "")) == Etat.geste_vise() and o.verifier()["ok"] \
+			and humain.position.distance_to(o.position) > maxf(humain.portee, o.portee()) + o.rayon_solide:
+		humain.aller_agir(o)
+	else:
 		agir_sur(o)
 
 
@@ -855,8 +862,13 @@ func ramasser_autour() -> void:
 	if joystick and joystick.direction != Vector2.ZERO:
 		return
 	var conf: Dictionary = Donnees.ramassage_continu
-	var o: Node = monde.objet_a_ramasser(humain.position, float(conf.get("rayon", 56)),
-			conf.get("actions", ["ramasser", "cueillir"]), humain.evite)
+	var o: Node = null
+	var vise := Etat.geste_vise()
+	if vise != "":
+		o = monde.objet_a_ramasser(humain.position, Etat.portee_visee(vise), [vise], humain.evite)
+	if o == null:
+		o = monde.objet_a_ramasser(humain.position, float(conf.get("rayon", 56)),
+				conf.get("actions", ["ramasser", "cueillir"]), humain.evite)
 	if o:
 		humain.aller_agir(o)
 	elif monde.ramassage_trop_lourd:

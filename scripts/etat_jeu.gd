@@ -138,7 +138,11 @@ func ajouter_membre(age: float, variante := -1) -> int:
 	_rng.seed = hash([graine, "membre", prochain_id])
 	if age < 0.0:
 		age = _rng.randi_range(int(p["age_depart"][0]), int(p["age_depart"][1]))
-	var noms: Array = p["noms"]
+	# jamais deux fois le même nom dans la tribu, tant qu'il en reste
+	var pris: Array = membres.map(func(x): return str(x["nom"]))
+	var noms: Array = p["noms"].filter(func(x): return not x in pris)
+	if noms.is_empty():
+		noms = p["noms"]
 	var m := {
 		"id": prochain_id,
 		"nom": noms[_rng.randi_range(0, noms.size() - 1)],
@@ -1536,6 +1540,20 @@ func est_en_main(id: String) -> bool:
 func en_main_pour(action: String) -> String:
 	var id := en_main()
 	return id if id != "" and action in _gestes(id) else ""
+
+
+## Le geste que dit l'outil tenu (« vise_px » de data/inventaire.json : le harpon en main, on veut
+## pêcher), ou "" ; et jusqu'où la touche d'action lui cherche une cible.
+func geste_vise() -> String:
+	var g: Dictionary = Donnees.inventaire.get("gestes_outilles", {})
+	for action in g:
+		if g[action] is Dictionary and g[action].has("vise_px") and en_main_pour(action) != "":
+			return action
+	return ""
+
+
+func portee_visee(action: String) -> float:
+	return float(Donnees.inventaire["gestes_outilles"][action]["vise_px"]) if action != "" else 0.0
 
 
 ## Refus d'une action faute d'outil en main : où est l'outil (« barre », « sac », « reserve ») dit

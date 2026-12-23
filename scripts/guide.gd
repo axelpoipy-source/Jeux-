@@ -138,9 +138,9 @@ func _habiller() -> void:
 	if age == _habille_pour:
 		return
 	_habille_pour = age
-	_carte.remove_theme_stylebox_override("panel")
-	_carte.remove_meta("style_source")
-	var sb = _carte.get_theme_stylebox("panel")
+	# le cadre de l'âge se prend dans le thème, jamais sur la carte : retirer l'ancien change sa taille,
+	# ce qui le recuisait aussitôt, et l'ancien cadre se répétait sur le texte (critique du 23/12)
+	var sb = hud._theme.get_stylebox("panel", "PanelContainer") if hud and "_theme" in hud and hud._theme else null
 	if sb == null:
 		return
 	sb = sb.duplicate()
@@ -148,6 +148,7 @@ func _habiller() -> void:
 		sb.set_content_margin(cote, minf(sb.get_content_margin(cote), 13.0))
 	for cote in [SIDE_TOP, SIDE_BOTTOM]:
 		sb.set_content_margin(cote, minf(sb.get_content_margin(cote), 9.0))
+	_carte.set_meta("style_source", sb)
 	_carte.add_theme_stylebox_override("panel", sb)
 	if hud and hud.has_method("_cuire_panneau"):
 		hud._cuire_panneau(_carte)

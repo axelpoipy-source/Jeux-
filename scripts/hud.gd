@@ -362,6 +362,9 @@ func _taille_ecran() -> Vector2:
 
 func initialiser() -> void:
 	fermer_panneau()
+	pieces_atelier.clear()        # la peau de l'atelier d'une partie à l'autre : vide
+	_a_preparer = {}
+	_alertes.clear()
 	_butin.vider()
 	_maj_stock()
 	_maj_vitesse()
@@ -509,7 +512,6 @@ func celebrer(c: Dictionary) -> void:
 	Etat.dire(str(c.get("texte", "")))
 	var p := PanelContainer.new()
 	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	p.z_index = 50      # au-dessus de la fiche de savoir qui s'ouvre au même moment
 	var ligne := HBoxContainer.new()
 	ligne.add_theme_constant_override("separation", 6)
 	p.add_child(ligne)
@@ -533,7 +535,7 @@ func celebrer(c: Dictionary) -> void:
 	textes.add_child(texte)
 	_racine.add_child(p)
 	p.reset_size()
-	p.position = Vector2((_taille_ecran().x - p.size.x) / 2.0, 40)
+	_cuire_panneau(p)
 	_bandeau_age = p
 	p.modulate.a = 0.0
 	var tw := p.create_tween()
@@ -541,6 +543,28 @@ func celebrer(c: Dictionary) -> void:
 	tw.tween_interval(7.0)
 	tw.tween_property(p, "modulate:a", 0.0, 1.2)
 	tw.tween_callback(p.queue_free)
+	_tween_bandeau = tw
+	_suivre_bandeau()
+
+
+var _tween_bandeau: Tween
+
+
+## Le bandeau attend que la fiche du savoir soit lue et fermée : il en cachait le titre (critique du
+## 23/12). Son temps ne passe que lorsqu'on le voit, et il laisse lisible la carte du guide.
+func _suivre_bandeau() -> void:
+	if _bandeau_age == null or not is_instance_valid(_bandeau_age) or _bandeau_age.is_queued_for_deletion():
+		return
+	var libre := _panneau == null
+	_bandeau_age.visible = libre
+	if not libre:
+		_tween_bandeau.pause()
+		return
+	_tween_bandeau.play()
+	var y := 40.0
+	if guide and guide._carte.is_visible_in_tree():
+		y = maxf(y, guide._carte.get_global_rect().end.y + 4.0)
+	_bandeau_age.position = Vector2((_taille_ecran().x - _bandeau_age.size.x) / 2.0, y).round()
 
 
 func _cuir(chemin: String, marge: float) -> StyleBoxTexture:
@@ -1469,6 +1493,7 @@ func _process(_delta: float) -> void:
 	if _phrase.visible:
 		_placer_phrase()
 	_suivre_alertes()
+	_suivre_bandeau()
 	# à gauche de la colonne du tiroir, pour ne jamais recouvrir ses icônes
 	var tiroir := _bouton_tiroir.get_global_rect()
 	_butin.suivre(_delta, Vector2(tiroir.position.x - 2, tiroir.end.y + 3), _panneau != null)
@@ -2831,12 +2856,20 @@ func pile_demandee() -> bool:
 	return InputMap.has_action("pile") and Input.is_action_pressed("pile")
 
 
-## Appui long, au doigt comme à la souris (relâcher ou glisser avant l'annule). Le relâcher qui suit ne
-## compte pas en plus comme un toucher.
+## Appui long, au doigt seulement (relâcher ou glisser avant l'annule) : à la souris, Ctrl + clic fait la
+## même chose, et un clic un peu lent agissait sur toute la pile sans le vouloir (critique du 23/12). Le
+## temps se compte en vrai, pas à la vitesse du jeu : en ×2, il était deux fois trop court. Le relâcher
+## qui suit ne compte pas en plus comme un toucher.
 func appui_long(b: Button, action: Callable) -> void:
+	# le doigt arrive aux boutons en clic imité, juste avant button_down
+	b.gui_input.connect(func(ev: InputEvent):
+		if ev is InputEventMouseButton and ev.pressed:
+			b.set_meta("doigt", ev.device == InputEvent.DEVICE_ID_EMULATION))
 	b.button_down.connect(func():
-		var tw := b.create_tween()
-		tw.tween_interval(float(Donnees.toucher.get("appui_long_s", 0.45)))
+		if not b.get_meta("doigt", false):
+			return
+		var tw := b.create_tween().set_ignore_time_scale(true)
+		tw.tween_interval(float(Donnees.toucher.get("appui_long_s", 0.6)))
 		tw.tween_callback(func():
 			if b.get_viewport().gui_is_dragging():
 				return

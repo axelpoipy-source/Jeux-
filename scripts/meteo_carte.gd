@@ -72,7 +72,9 @@ func _frapper(f: Dictionary, g: int) -> void:
 	if not inc.is_empty() and cible.has_method("embraser"):
 		cible.embraser(inc)
 	else:
-		monde.placer_objet(id, pos)
+		pos = monde.au_sec(pos, 48.0)
+		if pos != Vector2.INF:
+			monde.placer_objet(id, pos)
 	Etat.dire(f.get("message", ""))
 	Etat.signaler(f.get("evenement", "foudre_tombee"))
 
