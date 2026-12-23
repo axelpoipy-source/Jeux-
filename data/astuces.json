@@ -41,6 +41,10 @@
     {
       "id": "voyage",
       "nom": "Eau et voyages"
+    },
+    {
+      "id": "cite",
+      "nom": "Cité"
     }
   ],
   "astuces": [
@@ -680,6 +684,78 @@
       "declencheurs": [
         "signal:plat_mijote",
         "signal:pot_cuit"
+      ]
+    },
+    {
+      "id": "cite_autonome",
+      "rubrique": "cite",
+      "titre": "La cité vit seule",
+      "texte": "Le bouton Bâtiments montre la cité d'en haut. Les habitants cultivent, bâtissent et se partagent le travail sans toi. « Marcher » te ramène à ton personnage.",
+      "declencheurs": [
+        "signal:cite_fondee"
+      ]
+    },
+    {
+      "id": "cite_tracer",
+      "rubrique": "cite",
+      "titre": "Tracer un quartier",
+      "texte": "Choisis Maisons ou Champs, puis glisse sur le sol. Les piquets marquent les parcelles qui attendent leurs bâtisseurs. En rouge, la place est prise.",
+      "declencheurs": [
+        "signal:cite_vue"
+      ]
+    },
+    {
+      "id": "cite_vivres",
+      "rubrique": "cite",
+      "titre": "Nourrir la cité",
+      "texte": "Chaque champ fait travailler 8 paysans. Sans vivres d'avance, la cité ne grandit plus : trace des champs avant de nouvelles maisons.",
+      "declencheurs": [
+        "signal:quartier_champs"
+      ]
+    },
+    {
+      "id": "cite_grandir",
+      "rubrique": "cite",
+      "titre": "Faire grandir la cité",
+      "texte": "Il faut des maisons libres, des vivres et de l'eau. La phrase en haut de la vue dit ce qui manque. Les savoirs permettent plus d'habitants.",
+      "declencheurs": [
+        "signal:quartier_maisons"
+      ]
+    },
+    {
+      "id": "cite_metiers",
+      "rubrique": "cite",
+      "titre": "Les métiers",
+      "texte": "La cité choisit seule qui fait quoi. Dans Métiers, + et − fixent un nombre, et « auto » lui rend le choix.",
+      "declencheurs": [
+        "signal:cite_metiers"
+      ]
+    },
+    {
+      "id": "cite_ateliers",
+      "rubrique": "cite",
+      "titre": "Les ateliers",
+      "texte": "Les artisans cuisent des briques avec de l'argile et du bois. Avec elles, les maisons sont rebâties plus grandes.",
+      "declencheurs": [
+        "signal:quartier_ateliers"
+      ]
+    },
+    {
+      "id": "regne_gouverner",
+      "rubrique": "cite",
+      "titre": "Gouverner",
+      "texte": "Tu ne marches plus : tu décides pour toute la cité. Les décrets changent le travail de tous, et les expéditions rapportent ce que tu allais chercher toi-même.",
+      "declencheurs": [
+        "signal:regne_commence"
+      ]
+    },
+    {
+      "id": "regne_heritier",
+      "rubrique": "cite",
+      "titre": "La succession",
+      "texte": "Un souverain vieillit et meurt. Choisis un héritier parmi les tiens : chacun a un don qui aide la cité.",
+      "declencheurs": [
+        "signal:regne_succession"
       ]
     }
   ]

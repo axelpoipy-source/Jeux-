@@ -68,13 +68,13 @@
     },
     {
       "id": "champs", "nom": "Champs", "icone": "ui/branche_agriculture.png", "aide": "Trace des champs : chacun fait travailler 8 paysans.",
-      "pas_u": [78, 58], "allee_u": 7, "rue": false, "rue_tous": 4, "ecart_hasard_u": 2, "couleur": "vegetation_4",
+      "pas_u": [78, 58], "allee_u": 7, "rue": false, "rue_tous": 4, "ecart_hasard_u": 2, "couleur": "vegetation_5",
       "batiments": [
         {"recette": "batir_champ", "cout": {"pierre": 3, "bois": 2}, "postes": {"paysan": 8}}
       ]
     },
     {
-      "id": "ateliers", "nom": "Ateliers", "icone": "ui/icone_fabriquer.png", "aide": "Trace un quartier d'artisans : chaque atelier en fait travailler 6.",
+      "id": "ateliers", "nom": "Ateliers", "icone": "ui/icone_fabriquer.png", "technologie": "briques", "aide": "Trace un quartier d'artisans : chaque atelier en fait travailler 6.",
       "pas_u": [56, 64], "allee_u": 18, "rue": true, "rue_tous": 4, "ecart_hasard_u": 4, "couleur": "sable_3", "melange": true,
       "batiments": [
         {"recette": "batir_four_potier", "technologie": "poterie", "postes": {"artisan": 6}},
@@ -102,11 +102,14 @@
   },
   "vue": {
     "note": "La vue d'en haut : zoom d'arrivée, vitesse de déplacement (part de la largeur visible par seconde), distance permise au-delà du bord de la cité.",
-    "zoom": 1, "vitesse": 0.7, "lissage_s": 0.12, "marge_u": 420, "toucher_px": 12, "marge_barre": 6, "icone_retour": "ui/branche_voyage.png", "icone_grands": "ui/icone_camp.png", "icone_metiers": "ui/barre/tribu.png", "icone_habitants": "ui/barre/tribu.png", "icone_effacer": "ui/plan_demonter.png",
+    "zoom": 1, "vitesse": 0.7, "lissage_s": 0.12, "marge_u": 420, "feu_ecart_max_u": 60, "plan_z": 46, "cadrage_s": 0.6, "toucher_px": 12, "marge_barre": 6, "icone_retour": "ui/branche_voyage.png", "icone_grands": "ui/icone_camp.png", "icone_metiers": "ui/barre/tribu.png", "icone_habitants": "ui/barre/tribu.png", "icone_effacer": "ui/plan_demonter.png",
     "textes": {
       "tracer": "Glisse sur le sol pour tracer le quartier", "tracer_rien": "Pas de place ici", "effacer": "Touche une maison ou un champ à retirer",
-      "retour": "Marcher", "aide_retour": "Revenir à ton personnage", "grands": "Bâtiments", "aide_grands": "Un grand bâtiment, à poser où tu veux : les bâtisseurs le montent", "metiers": "Métiers", "aide_metiers": "Qui fait quoi dans la cité", "au_travail": "%d au travail sur %d habitants", "auto": "auto", "aide_auto": "La cité choisit elle-même ce nombre", "retirer": "Retirer", "grotte": "Sors d'abord de la grotte"
-    }
+      "retour": "Marcher", "aide_retour": "Revenir à ton personnage", "grands": "Bâtiments", "aide_grands": "Un grand bâtiment, à poser où tu veux : les bâtisseurs le montent", "metiers": "Métiers", "aide_metiers": "Qui fait quoi dans la cité", "au_travail": "%d au travail sur %d habitants", "auto": "auto", "aide_auto": "La cité choisit elle-même ce nombre", "retirer": "Retirer", "grotte": "Sors d'abord de la grotte",
+      "retirer_sur": "Touche encore pour le retirer", "retire": "Retiré", "retire_rendu": "Retiré, les matières sont rendues",
+      "en_rouge": "en rouge : %s", "les_tiens": "pour les tiens", "compte_cite": "·  %d / %d dans la cité", "tiens_et_habitants": "Les tiens : %d, avec %d habitants dans la cité"
+    },
+    "refus": {"note": "Pourquoi une parcelle est rouge.", "pris": "déjà pris", "eau": "il y a de l'eau", "voisins": "c'est chez des voisins", "gene": "un bâtiment ou un rocher gêne"}
   },
   "besoins": {
     "note": "Ce qui freine la cité, dit en une phrase dans la barre d'en haut (la première qui convient).",

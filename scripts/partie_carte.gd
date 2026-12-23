@@ -1102,6 +1102,7 @@ func ouvrir_vue_haute() -> void:
 		monde.suivre(monde.regard, true)
 		_cadrer()
 	hud.montrer_vue_haute(true)
+	Etat.essayer("signal:cite_vue")
 
 
 ## La troisième étape (scripts/regne.gd) : on gouverne la cité, plus personne ne se dirige à la main.
@@ -1154,9 +1155,9 @@ func fermer_vue_haute() -> void:
 		_recadrer()
 
 
-## Où vise la caméra : le point regardé est au milieu de ce que la barre du bas laisse voir.
+## Où vise la caméra : le point regardé est au milieu de ce que le haut de l'écran et la barre laissent voir.
 func _cible_haute() -> Vector2:
-	return monde.regard + Vector2(0, hud.vue_cite.hauteur() * Donnees.ECHELLE_ART / 2.0 / _zoom)
+	return monde.regard + Vector2(0, hud.vue_cite.decalage() / _zoom)
 
 
 ## Déplace le regard, sans s'éloigner de la cité.

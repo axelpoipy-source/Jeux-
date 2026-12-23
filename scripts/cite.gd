@@ -569,8 +569,9 @@ func centre() -> Vector2:
 func milieu() -> Vector2:
 	var r := Rect2(centre(), Vector2.ZERO)
 	for l in lots():
-		r = r.expand(_pos(l))
-	return r.get_center()
+		r = r.merge(zone_de(l))
+	# le feu reste près du milieu de l'écran, même quand un quartier s'étire au loin
+	return centre() + (r.get_center() - centre()).limit_length(float(conf()["vue"]["feu_ecart_max_u"]))
 
 
 ## Jusqu'où va la cité autour de son feu.
@@ -678,8 +679,27 @@ func tracer(type: String, r: Rect2) -> int:
 			"r": "", "v": "", "n": 0, "f": rng.randf() < 0.5})
 		c["prochain"] = int(c["prochain"]) + 1
 		_dessiner(c["lots"][-1])
+	Etat.essayer("signal:quartier_" + type)
 	_apres_changement(-1)
 	return libres.size()
+
+
+## Pourquoi cette parcelle est refusée, en une phrase (data/cite.json « vue.refus »).
+func refus_parcelle(type: String, p: Vector2) -> String:
+	var z := _parcelle(quartier(type), p)
+	var dit := "gene"
+	if lots().any(func(l): return zone_de(l).grow(-1.0).intersects(z)):
+		dit = "pris"
+	elif range(16).any(func(i): return carte.eau_a(z.position + z.size * Vector2(i % 4, i / 4) / 3.0) != 0):
+		dit = "eau"
+	elif carte.vivant != null and carte.vivant.reserve(z.get_center()):
+		dit = "voisins"
+	return str(conf()["vue"]["refus"][dit])
+
+
+## Les quartiers qu'on sait tracer (« technologie » : le savoir sans lequel ils ne servent à rien).
+func quartiers_connus() -> Array:
+	return conf()["quartiers"].filter(func(q): return not q.has("technologie") or _maitrisee(q["technologie"]))
 
 
 func lot_sous(p: Vector2) -> Dictionary:
@@ -726,6 +746,7 @@ func fonder() -> void:
 			tracer(q["type"], r)
 	if partie.hud:
 		partie.hud.celebrer(f["celebration"])
+	Etat.essayer("signal:cite_fondee")
 	fondee.emit()
 
 

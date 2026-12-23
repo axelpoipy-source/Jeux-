@@ -59,6 +59,7 @@ func commencer() -> void:
 	_titre_du_jour()
 	_ramener_au_feu()
 	partie.hud.celebrer(conf()["celebration"])
+	Etat.essayer("signal:regne_commence")
 	partie.ouvrir_vue_haute()
 
 
@@ -150,6 +151,7 @@ func _succeder(nom: String, fin: String, suivant: int, titre_porte := "") -> voi
 		r["choix"].push_front(suivant)
 	_couronner(suivant)
 	_a_annoncer = true
+	Etat.essayer("signal:regne_succession")
 
 
 ## Le joueur préfère un autre héritier, tant que la succession est ouverte.

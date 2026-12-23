@@ -154,8 +154,8 @@ func _relacher() -> void:
 
 
 func _process(_delta: float) -> void:
-	# cachée quand une fenêtre est ouverte (sac, atelier, savoirs…)
-	var v := _montre and partie != null and partie.hud != null and partie.hud._panneau == null
+	# cachée quand une fenêtre est ouverte (sac, atelier, savoirs…) et quand on regarde la cité d'en haut
+	var v: bool = _montre and partie != null and partie.hud != null and partie.hud._panneau == null and partie.get("vue_haute") != true
 	if v != visible:
 		visible = v
 		if not v:

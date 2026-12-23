@@ -3296,6 +3296,10 @@ func _refuser_batiment(raison: String) -> void:
 	tw.tween_property(_avis_camp, "modulate", Color.WHITE, 0.2)
 
 
+func _cite_vivante() -> bool:
+	return partie != null and partie.monde != null and partie.monde.get("cite") != null and partie.monde.cite.existe()
+
+
 ## Places pour dormir au camp / membres de la tribu.
 func _tete_logement(boite: Control) -> void:
 	var tete := HBoxContainer.new()
@@ -3310,10 +3314,20 @@ func _tete_logement(boite: Control) -> void:
 	var places := int(Etat.camp_effets.get("places", 0))
 	var l := Label.new()
 	l.text = "%d / %d" % [places, Etat.membres.size()]
+	if _cite_vivante():        # deux comptes : les tiens au camp, et les habitants de la cité
+		l.text += "  " + str(Donnees.cite["vue"]["textes"]["les_tiens"])
 	if places < Etat.membres.size():
 		l.text += "  " + str(Donnees.camp.get("logement", {}).get("mot_manque", ""))
 	l.add_theme_color_override("font_color", Donnees.couleur("ciel_4" if places >= Etat.membres.size() else "fruit_2"))
 	tete.add_child(l)
+	if _cite_vivante():
+		var cite: Node2D = partie.monde.cite
+		var c := Label.new()
+		c.text = str(Donnees.cite["vue"]["textes"]["compte_cite"]) % [cite.places(), cite.population()]
+		c.tooltip_text = "Places dans les maisons / habitants de la cité"
+		c.mouse_filter = Control.MOUSE_FILTER_PASS
+		c.add_theme_color_override("font_color", Donnees.couleur("ciel_4" if cite.places() >= cite.population() else "fruit_2"))
+		tete.add_child(c)
 	if Etat.capacite_reserve > 0.0:
 		tete.add_child(JaugePoids.creer("ui/reserve_ouvrir.png", Etat.poids_de(Etat.reserve), Etat.capacite_reserve,
 			"La réserve du camp", _encre("ciel_4"), 52.0))
@@ -3531,6 +3545,9 @@ func _remplir_tribu(boite: Control) -> void:
 	jour.text = "Jour %d" % (Etat.jour + 1)
 	jour.add_theme_color_override("font_color", _encre("ciel_3"))
 	tete.add_child(jour)
+	if _cite_vivante():
+		var tous := _ligne(boite, str(Donnees.cite["vue"]["textes"]["tiens_et_habitants"]) % [Etat.membres.size(), partie.monde.cite.population()], "ciel_3", 210)
+		tous.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	if Etat.gestion_tribu:
 		_ligne_commune(boite)
 	var liste := VBoxContainer.new()
