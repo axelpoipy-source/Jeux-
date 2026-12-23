@@ -691,7 +691,7 @@ func _acteur(id: int) -> Node2D:
 func _encaisser_en_fauve(h: Node2D) -> void:
 	var c := Chasse.reglages("predateur")
 	_lacher_proie()
-	if h == null or blessures >= Chasse.robustesse(def) * float(c.get("fuit_a", 0.6)):
+	if h == null or blessures >= Chasse.robustesse(def) * float(c.get("fuit_a", 0.75)):
 		_furie = -1.0
 		_defend = false
 		_recul = 0.0
@@ -1446,7 +1446,7 @@ func _sursauter(delta: float) -> bool:
 	var c := Chasse.reglages("reaction")
 	var part := clampf(_sursaut / maxf(0.01, float(c.get("sursaut_s", 0.2))), 0.0, 1.0)
 	sprite.position = (_dir_coup * float(c.get("sursaut_px", 3)) * sin(PI * part)).round()
-	sprite.modulate = Color(1.0, 0.7, 0.65, sprite.modulate.a) if _sursaut > 0.0 else Color(1, 1, 1, sprite.modulate.a)
+	sprite.modulate = Color(1.0, 0.82, 0.78, sprite.modulate.a) if _sursaut > 0.0 else Color(1, 1, 1, sprite.modulate.a)
 	if _sursaut <= 0.0:
 		sprite.position = Vector2.ZERO
 	return true

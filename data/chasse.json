@@ -111,7 +111,7 @@
     "bond_vitesse_px_s": 170,
     "reprise_s": 0.8,
     "essais": 3,
-    "fuit_a": 0.6,
+    "fuit_a": 0.75,
     "fuite_s": 10.0,
     "furie_s": 8.0
   },
