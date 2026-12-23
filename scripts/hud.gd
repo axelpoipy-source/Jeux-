@@ -1340,6 +1340,9 @@ func _agir() -> void:
 	rebondir(_bouton_agir)
 	if _retenir_entree():
 		return
+	if v.get("manque_chasseurs", false) and partie.has_method("agir_sur"):
+		partie.agir_sur(_selection)      # il appelle les siens avant d'approcher
+		return
 	partie.humain.aller_agir(_selection)
 
 

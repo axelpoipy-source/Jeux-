@@ -2,6 +2,40 @@
   "note": "Notes de mises à jour montrées dans le petit onglet discret (rouleau de peau). La plus récente EN PREMIER. Une entrée par publication : id unique (date + lettre), date lisible, notes courtes pour un joueur (une phrase, sans jargon), chacune avec une icône (chemin sous assets/, 20x20 px fins conseillé). Marche à suivre : CLAUDE.md, section « Notes de mises à jour ».",
   "mises_a_jour": [
     {
+      "id": "2026-12-23ze",
+      "date": "23 décembre, soir (3)",
+      "notes": [
+        {
+          "icone": "ui/branche_chasse.png",
+          "texte": "Touche une bête : tu l'approches, la frappes et la poursuis tout seul."
+        },
+        {
+          "icone": "ui/ressources/peau.png",
+          "texte": "Une bête abattue tombe et se dépèce sur place."
+        },
+        {
+          "icone": "ui/chasseur.png",
+          "texte": "Un sanglier ou un buffle gratte le sol avant de charger : écarte-toi."
+        },
+        {
+          "icone": "ui/chasseur.png",
+          "texte": "Loups, hyènes, lions et ours : esquive leur bond et bats-toi."
+        }
+      ]
+    },
+    {
+      "id": "2026-12-23zd",
+      "date": "23 décembre, soir (2)",
+      "notes": [
+        {"icone": "ui/ressources/soufflet.png", "texte": "Dès que ta tribu a du cuir, l'idée du soufflet lui vient : le fer, puis l'alphabet, sont à ta portée."},
+        {"icone": "ui/icone_carte.png", "texte": "Quand le jeu saccade, tu ne sautes plus par-dessus un bras de mer pour rester coincé derrière."},
+        {
+          "icone": "ui/ressources/hache_polie.png",
+          "texte": "De dos comme de face, ta hache et ton pic touchent vraiment l'arbre ou le rocher."
+        }
+      ]
+    },
+    {
       "id": "2026-12-23zc",
       "date": "23 décembre, soir",
       "notes": [

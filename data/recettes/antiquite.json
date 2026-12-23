@@ -132,7 +132,13 @@
           "maitrisee"
         ]
       },
-      "evenement": "soufflet_cousu"
+      "evenement": "soufflet_cousu",
+      "decouverte": {
+        "ressources": [
+          "cuir"
+        ],
+        "message": "Ce cuir plié entre deux planches de bois avale l'air et le recrache. Un bec d'argile l'enverrait droit dans le feu."
+      }
     },
     {
       "id": "batir_maison_briques",
