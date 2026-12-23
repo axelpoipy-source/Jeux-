@@ -104,7 +104,7 @@ func _sur_coupe(nom_pris: bool) -> void:
 	if not _hote:
 		if _attente >= 0.0:
 			_attente = -1.0
-			fini.emit("service")
+			fini.emit("voisinage")
 		return
 	# la place est prise par une autre partie du même wifi : la suivante
 	if nom_pris:
@@ -158,5 +158,5 @@ func _process(delta: float) -> void:
 			_attente = -1.0
 			# (la ligne reste ouverte pour demander à entrer)
 			if not _hote:
-				fini.emit("" if _relais != null and _relais.pret else ("voisinage" if _relais == null else "service"))
+				fini.emit("" if _relais != null and _relais.pret else "voisinage")
 			_pc = null

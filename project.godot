@@ -40,6 +40,11 @@ window/stretch/scale_mode="integer"
 window/stretch/aspect="keep_height"
 window/handheld/orientation=4
 
+[network]
+
+; le monde de l'hôte arrive d'un bloc chez un invité ; à 64 Ko (défaut), le reste était jeté en route
+limits/webrtc/max_channel_in_buffer_kb=4096
+
 [rendering]
 
 ; Pixels nets : filtrage « nearest », jamais d'interpolation.

@@ -245,17 +245,21 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 
 ## Jouer à plusieurs (21/12)
 
-- La mise en relation passe par le service public PeerJS (gratuit, partagé, sans garantie) et par des serveurs STUN publics. Pour un jeu vendu, il faudra un service à nous. Sans relais (TURN), deux joueurs sur des réseaux fermés peuvent ne pas réussir à se relier.
+- La mise en relation passe par quatre services publics gratuits à la fois : PeerJS (qui met parfois plusieurs minutes à répondre) et trois messageries MQTT ouvertes à tous, faites pour des essais (HiveMQ, EMQX, Mosquitto). Aucun n'est garanti. Pour un jeu vendu, il faudra un service à nous.
+- Sur ces messageries publiques, tout est chiffré avec le code du lien et le nom des appareils n'y est qu'une empreinte ; qui a le lien peut entrer dans la partie et connaître l'adresse internet des joueurs, comme pour toute liaison directe.
+- Quand aucun chemin direct n'existe (4G, deux box), la partie passe par des relais TURN gratuits et sans compte : ceux de PeerJS et Open Relay (20 Go par mois partagés entre tous leurs utilisateurs). Ils peuvent être saturés ou s'arrêter. Essayé avec un relais local, liaison directe interdite ; les vrais relais ne sont pas joignables depuis l'atelier de développement. Rechange si besoin : Cloudflare Realtime TURN, qui demande un compte et un petit service à nous pour les clés.
 - « Chercher autour » reconnaît le même wifi à l'adresse publique (IPv4) commune. Avec le partage de connexion d'un téléphone ou un réseau sans IPv4, la partie peut ne pas apparaître ; chez certains opérateurs, des inconnus partagent la même adresse (d'où l'accord de l'hôte). Trois parties visibles au plus par wifi.
 - L'invité agit par l'hôte : un geste sur le monde (ramasser, chasser, bâtir) attend sa réponse, soit un léger retard selon le réseau. Les gestes de sac sont joués tout de suite chez l'invité, puis l'état de l'hôte fait foi : un dépôt fait dans la seconde où une réserve vient d'être posée peut être refusé.
 - Les bêtes à moins de 360 unités d'un invité sont celles de l'hôte ; au-delà, chacun simule les siennes. Les habitants et convois des villages voisins et la météo locale restent simulés à part chez chacun.
 - Tant qu'il n'y a pas de feu de tribu, les villageois suivent le personnage de l'hôte, même ceux qu'un invité a recrutés.
 - La torche d'un joueur ne creuse pas la nuit sur l'écran des autres.
 - Le guide de début de partie n'est pas montré aux invités.
+- Un navigateur jette ce qui dépasse sa case de réception (64 Ko par défaut) : elle est portée à 4 Mo (`project.godot`, `max_channel_in_buffer_kb`). Un monde plus lourd, une fois compressé, ne passerait pas.
 - Un joueur dont le personnage meurt reprend un villageois adulte libre, sinon un nouveau venu arrive : la défaite de la tribu ne peut pas survenir tant qu'un joueur est là.
-- L'hôte est reconnu sur le navigateur qui a ouvert la partie : s'il ouvre son lien dans un autre navigateur, il y est traité en ami (la fenêtre d'attente l'explique).
+- L'hôte est reconnu sur le navigateur qui a ouvert la partie : s'il ouvre son lien dans un autre navigateur, il y est traité en ami et attend l'hôte.
 - Un nouvel invité ajoute un membre à la tribu de l'hôte, qui y reste après son départ.
-- Dans un navigateur, un onglet caché ralentit ou s'arrête : la partie s'arrête pour tous si l'hôte change d'application.
+- Dans un navigateur, un onglet caché ralentit ou s'arrête : la partie s'arrête pour tous si l'hôte change d'application ; elle reprend seule à son retour.
+- « Chercher autour » ne passe encore que par PeerJS : s'il ne répond pas, il faut le lien.
 
 ## Intérieur des grottes (21/12)
 

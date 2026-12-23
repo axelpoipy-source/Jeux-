@@ -3,6 +3,8 @@ extends CanvasLayer
 ## que le monde se construit (cinematique.gd) ; à « Démarrer », le joueur compose son personnage
 ## (silhouette, peau, cheveux, vêtement, nom), et la partie commence. Contenu : data/apparence.json ;
 ## enchaînement : partie_carte.gd, ouvrir_creation.
+## Par le lien d'un ami (partie_carte.gd, ouvrir_invitation), le même écran sans cinématique : la première
+## fois on compose son personnage, ensuite un seul bouton, « Rejoindre », puis l'état en direct.
 
 signal choisi(personne: Dictionary)
 signal annule
@@ -12,6 +14,7 @@ const VUES := [["face", false], ["", false], ["dos", false], ["", true]]
 const GRAND := 3.0              # agrandissement du personnage à composer
 
 var hud: CanvasLayer            # pour son thème et ses cadres ornés
+var ensemble: Node = null       # on arrive par le lien d'un ami (scripts/ensemble.gd)
 var annulable := false          # une partie attend derrière : la croix y ramène
 var personne: Dictionary = {}
 
@@ -52,12 +55,92 @@ func _ready() -> void:
 	_racine.mouse_filter = Control.MOUSE_FILTER_STOP     # rien ne passe à la partie derrière
 	add_child(_racine)
 	get_viewport().size_changed.connect(_placer)
+	if ensemble:
+		_connu = not dernier.is_empty()
+		ensemble.change.connect(_suivre_liaison)
+		_montrer_panneau()
+		return
 	_recit = ScriptCinematique.new()
 	_recit.hud = hud
 	_recit.personne = Apparence.completer({"silhouette": str(Donnees.cinematique["heros"])})
 	_recit.fini.connect(_montrer_panneau, CONNECT_ONE_SHOT)
 	_racine.add_child(_recit)
 	_placer()
+
+
+var _connu := false             # par un lien : le joueur a déjà un personnage, il le garde
+var _attend := false            # par un lien : « Rejoindre » est touché, on attend l'hôte
+
+
+## La fenêtre de l'invité : qui l'attend, le bouton « Rejoindre », puis où en est la liaison.
+func _creer_panneau_lien() -> void:
+	_nom = null
+	_portraits.clear()
+	_pastilles.clear()
+	_panneau = PanelContainer.new()
+	_racine.add_child(_panneau)
+	var p := _panneau
+	p.resized.connect(func(): hud._cuire_panneau(p))
+	var boite := VBoxContainer.new()
+	boite.add_theme_constant_override("separation", 6)
+	p.add_child(boite)
+	hud._titre(boite, ensemble.message("titre_lien"))
+	var souci: bool = _attend and ensemble.raison != ""
+	var t: String = ensemble.ou_en_est_on() if _attend else ensemble.message("invitation")
+	hud._centrer(hud._ligne(boite, t, "sable_3" if souci else "ciel_4", 230))
+	var echec: bool = ensemble.etat == "echec"
+	if _attend and not echec:
+		var points := HBoxContainer.new()      # le jeu cherche : trois braises qui respirent
+		points.alignment = BoxContainer.ALIGNMENT_CENTER
+		points.add_theme_constant_override("separation", 6)
+		boite.add_child(points)
+		for i in 3:
+			var g := TextureRect.new()
+			g.texture = Donnees.texture("ui/ressources/pierre.png")
+			g.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
+			points.add_child(g)
+			var tw := g.create_tween().set_loops()
+			tw.tween_interval(0.25 * i)
+			tw.tween_property(g, "modulate:a", 0.2, 0.4)
+			tw.tween_property(g, "modulate:a", 1.0, 0.4)
+			tw.tween_interval(0.25 * (2 - i))
+		return
+	var bas := HBoxContainer.new()
+	bas.alignment = BoxContainer.ALIGNMENT_CENTER
+	boite.add_child(bas)
+	if echec and ensemble.a_recharger:
+		_bouton_principal(bas, "Recharger", func(): ensemble.recharger())
+	else:
+		_bouton_principal(bas, "Réessayer" if echec else "Rejoindre", commencer)
+
+
+func _bouton_principal(parent: Control, mot: String, action: Callable) -> Button:
+	var go := Button.new()
+	go.name = "Commencer"
+	go.text = mot
+	go.icon = Donnees.texture("ui/icone_confirmer.png")
+	go.add_theme_font_size_override("font_size", 13)
+	go.custom_minimum_size = Vector2(120, 24)
+	go.focus_mode = Control.FOCUS_NONE
+	go.pressed.connect(action)
+	parent.add_child(go)
+	return go
+
+
+## La liaison a changé d'état : la fenêtre le dit.
+func _suivre_liaison() -> void:
+	if not _attend or _panneau == null:
+		return
+	_panneau.queue_free()
+	_creer_panneau_lien()
+	_tourner.visible = false
+	if _croix:
+		_croix.visible = ensemble.etat != "invite"      # le monde se charge : plus de retour en route
+		_racine.move_child(_croix, -1)
+	_placer()
+	await get_tree().process_frame
+	if is_instance_valid(_panneau):
+		_placer()
 
 
 ## « Démarrer » : l'écran de création paraît sous la cinématique qui s'efface.
@@ -69,16 +152,21 @@ func _montrer_panneau() -> void:
 	_scene = Node2D.new()
 	_scene.draw.connect(_dessiner_ombre)
 	_racine.add_child(_scene)
-	_creer_panneau()
+	if ensemble and _connu:
+		_creer_panneau_lien()
+	else:
+		_creer_panneau()
 	_creer_tourner()
+	_tourner.visible = not (ensemble and _connu)
 	if annulable:
 		_creer_croix()
-	_racine.move_child(_recit, -1)
-	var recit := _recit
-	_recit = null
-	var tw := create_tween()
-	tw.tween_property(recit, "modulate:a", 0.0, 0.6)
-	tw.tween_callback(recit.queue_free)
+	if _recit:
+		_racine.move_child(_recit, -1)
+		var recit := _recit
+		_recit = null
+		var tw := create_tween()
+		tw.tween_property(recit, "modulate:a", 0.0, 0.6)
+		tw.tween_callback(recit.queue_free)
 	_maj()
 	_placer()
 	await get_tree().process_frame     # la fenêtre connaît sa taille une fois mise en page
@@ -136,7 +224,7 @@ func _creer_panneau() -> void:
 	var boite := VBoxContainer.new()
 	boite.add_theme_constant_override("separation", 3)
 	_panneau.add_child(boite)
-	hud._titre(boite, str(_reg["titre"]))
+	hud._titre(boite, ensemble.message("titre_lien") if ensemble else str(_reg["titre"]))
 
 	# le nom : écrit par le joueur, ou tiré aux osselets
 	var rn := HBoxContainer.new()
@@ -232,15 +320,7 @@ func _creer_panneau() -> void:
 		for r in _reg["rangees"]:
 			_touches[r["trait"]] = true
 		_maj())
-	var go := Button.new()
-	go.name = "Commencer"
-	go.text = str(_reg["commencer"])
-	go.icon = Donnees.texture("ui/icone_confirmer.png")
-	go.add_theme_font_size_override("font_size", 13)
-	go.custom_minimum_size = Vector2(120, 24)
-	go.focus_mode = Control.FOCUS_NONE
-	go.pressed.connect(commencer)
-	bas.add_child(go)
+	_bouton_principal(bas, "Rejoindre" if ensemble else str(_reg["commencer"]), commencer)
 
 
 func _bouton_icone(parent: Control, icone: String, mot: String, action: Callable) -> Button:
@@ -324,7 +404,7 @@ func _choisir_silhouette(id: String) -> void:
 
 
 func _maj() -> void:
-	if _nom.text != personne["nom"]:
+	if _nom != null and _nom.text != personne["nom"]:
 		_nom.text = personne["nom"]
 	for id in _portraits:
 		var p := personne.duplicate()
@@ -356,19 +436,20 @@ func _poser_vue() -> void:
 
 
 func commencer() -> void:
-	if _fini or _panneau == null:
+	if _fini or _panneau == null or _attend and ensemble.etat != "echec":
 		return
-	_fini = true
+	_fini = ensemble == null       # par un lien, l'écran reste : il dit où en est la liaison
 	personne = Apparence.completer(personne)
 	if personne["nom"] == "":
 		personne["nom"] = Apparence.nom_au_hasard(_rng)
 	Etat.garder_personnage(personne)
 	Sons.interface("ouvrir")
+	_attend = ensemble != null
 	choisi.emit(personne)
 
 
 func renoncer() -> void:
-	if _fini or not annulable or _panneau == null:
+	if _fini or not annulable or _panneau == null or ensemble and ensemble.etat == "invite":
 		return
 	_fini = true
 	annule.emit()

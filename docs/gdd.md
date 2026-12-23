@@ -452,13 +452,15 @@ Une bête touchée détale avec sa harde, de plus en plus lente ; les plus gross
 
 ## Jouer à plusieurs (21/12, demande d'Axel)
 
-- 2 à 4 joueurs dans le même monde et la même tribu, par un lien web, sur PC et téléphone. L'hôte ouvre « Jouer ensemble » dans les Réglages, touche « Inviter » et envoie le lien ; ouvrir le lien fait entrer dans sa partie.
-- L'hôte qui ouvre ou recharge son propre lien retrouve sa partie, rouverte sous le même lien ; il n'est jamais invité chez lui. Déjà ouverte dans un autre onglet, le jeu le dit. Chaque attente a sa sortie.
+- 2 à 4 joueurs dans le même monde et la même tribu, par un lien web, sur PC et téléphone. L'hôte ouvre « Jouer ensemble » dans les Réglages, touche « Inviter » et envoie le lien. L'ami l'ouvre : un écran « Rejoindre la partie de… », un seul bouton, puis l'état en direct (la première fois il y compose son personnage ; ni cinématique ni monde à soi à construire).
+- L'ami attend tout seul : tant que l'hôte n'est pas là, le jeu réessaie et dit qui doit faire quoi. Une liaison coupée se rétablit d'elle-même, avec le même personnage. L'hôte dont la page a été fermée ou rechargée depuis moins d'une heure retrouve sa partie rouverte sous le même lien.
+- Deux versions différentes : celui dont le jeu est le plus ancien reçoit un bouton « Recharger ».
+- L'hôte qui ouvre ou recharge son propre lien retrouve sa partie, rouverte sous le même lien ; il n'est jamais invité chez lui. Ouverte dans deux onglets, la partie passe au dernier et l'autre le dit. Chaque attente a sa sortie.
 - « Chercher autour » montre les parties ouvertes sur le même wifi, sans lien : l'hôte accepte ou refuse chaque demande.
 - L'hôte fait vivre la partie et la sauvegarde. L'invité arrive comme nouveau membre de la tribu ; s'il revient, il retrouve son personnage. Quand il part, son personnage redevient un villageois.
 - La sauvegarde de l'invité n'est jamais touchée : il retrouve son monde en quittant.
 - À plusieurs, une fenêtre ouverte n'arrête plus le temps. La pause et la vitesse sont celles de l'hôte, pour tous.
 - « Deux joueurs indépendants qui jouent ensemble » (Axel, 21/12) : chacun a son personnage, son sac, ses outils, ses vêtements et ses besoins, et fait tout comme en solo (ramasser, chasser, fabriquer, manger, bâtir, explorer les grottes). Le monde, le camp, ses réserves, la tribu et les savoirs (points compris) sont communs.
 - Un personnage qui meurt laisse son sac au sol ; son joueur reprend un villageois, sinon un nouveau venu.
-- Seul l'hôte règle le temps, la pause et la sauvegarde. Reste à faire : retour après coupure plus solide, noms, versions installées sans Internet.
-- Réglages et messages : `data/ensemble.json`. Code : `scripts/ensemble.gd` (partie), `scripts/liaison.gd` (transport), `scripts/relais.gd` (service de mise en relation), `scripts/voisinage.gd` (même wifi).
+- Seul l'hôte règle le temps, la pause et la sauvegarde. Reste à faire : versions installées sans Internet.
+- Réglages et messages : `data/ensemble.json`. Code : `scripts/ensemble.gd` (partie), `scripts/liaison.gd` (transport), `scripts/relais.gd` et `scripts/messager.gd` (services de mise en relation), `scripts/voisinage.gd` (même wifi).
