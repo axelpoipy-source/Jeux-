@@ -2,6 +2,15 @@
   "note": "Notes de mises à jour montrées dans le petit onglet discret (rouleau de peau). La plus récente EN PREMIER. Une entrée par publication : id unique (date + lettre), date lisible, notes courtes pour un joueur (une phrase, sans jargon), chacune avec une icône (chemin sous assets/, 20x20 px fins conseillé). Marche à suivre : CLAUDE.md, section « Notes de mises à jour ».",
   "mises_a_jour": [
     {
+      "id": "2026-12-23k",
+      "date": "23 décembre, après-midi (2)",
+      "notes": [
+        {"icone": "ui/icone_logement.png", "texte": "Ta tribu a deux nuits de répit pour bâtir un abri, et le guide te montre comment faire."},
+        {"icone": "ui/ressources/argile.png", "texte": "Plus d'argile près de toi ? La flèche du guide te mène à la suivante, et tu en ramasses davantage."},
+        {"icone": "ui/mises_a_jour/nomades.png", "texte": "Le premier inconnu se voit mieux, et le guide te dit comment lui parler."}
+      ]
+    },
+    {
       "id": "2026-12-23j",
       "date": "23 décembre, après-midi",
       "notes": [

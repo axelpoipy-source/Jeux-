@@ -367,7 +367,7 @@
       "libelle_action": "Ramasser l'argile",
       "duree_usage": 1.0,
       "ressource": {
-        "argile": 1
+        "argile": 3
       },
       "evenement": "argile_ramassee",
       "epuisement": {

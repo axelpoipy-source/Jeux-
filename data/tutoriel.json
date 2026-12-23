@@ -9,6 +9,7 @@
     "parole_s": 12,
     "parole_par_mot_s": 0.45,
     "portee_sous_terre": 120,
+    "anneaux_au_loin": 6,
     "sortir": "Sors d'abord de la grotte",
     "attente": "Le savoir mûrit, patience…",
     "largeur": 160,
@@ -109,6 +110,8 @@
         "icone": "ui/mises_a_jour/nomades.png",
         "objectif": "Trouve un autre humain",
         "explication": "Seul, on ne va pas loin. Un inconnu erre non loin d'ici : va à sa rencontre, il te suivra.",
+        "pc": "Tout près de lui, appuie sur Espace.",
+        "tactile": "Tout près de lui, appuie sur la main.",
         "condition": {
           "membres": 2
         }
@@ -121,6 +124,15 @@
         "explication": "Vous voilà deux ! Un grand feu, 6 bois cerclés de 4 pierres, fixe la tribu : ce sera votre campement, et chacun y aura sa tâche.",
         "condition": {
           "evenement": "feu_tribu_allume"
+        }
+      },
+      {
+        "id": "abri",
+        "icone": "ui/icone_logement.png",
+        "objectif": "Bâtis un abri",
+        "explication": "Sans toit, la tribu s'affaiblit chaque nuit. Dans l'arbre, apprends l'abri de branches, juste après la taille du silex. Puis bâtis-le près du feu, avec 6 bois et 4 feuilles.",
+        "condition": {
+          "evenement": "abri_branches_construit"
         }
       },
       {
@@ -178,7 +190,7 @@
         "id": "pot",
         "icone": "ui/ressources/pot.png",
         "objectif": "Cuis un pot",
-        "explication": "Modèle l'argile à l'atelier, près d'un feu : le pot cuit garde l'eau et les grains.",
+        "explication": "Il faut 2 argiles, une terre grise des berges de rivière ou de lac, et 1 bois. Modèle-les à l'atelier, près d'un feu : le pot cuit garde l'eau et les grains.",
         "condition": {
           "evenement": "pot_cuit"
         }

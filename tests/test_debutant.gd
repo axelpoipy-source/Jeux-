@@ -8,6 +8,8 @@ extends SceneTree
 ##  - réserves vides, ou nuit sans feu : le guide le dit avant la pierre verte et ne lâche pas ;
 ##  - ce qui fait baisser la vie de la tribu se lit sous sa jauge ;
 ##  - les tas de pierres du départ sont tous là, sans coincer personne contre la grotte ;
+##  - la flèche mène à l'argile, même hors des morceaux chargés ;
+##  - les deux premières aubes sans toit ne coûtent rien, et se disent ;
 ##  - l'arrivée d'un compagnon s'écrit au-dessus de sa tête.
 ## Usage : godot --headless --path . -s tests/test_debutant.gd
 
@@ -52,6 +54,8 @@ func _tout() -> void:
 	await _feu()
 	await _urgences()
 	await _passages()
+	await _au_loin()
+	await _toit()
 	E.effacer_sauvegarde()
 	print("RÉUSSI" if echecs == 0 else "ÉCHOUÉ : %d" % echecs)
 	quit(1 if echecs else 0)
@@ -249,3 +253,48 @@ func _passages() -> void:
 				if s != o and s.visible and s.rayon_solide > 0.0 and d.length() < s.rayon_solide + o.rayon_solide + 20.0:
 					serres.append([s.def["id"], s.position, o.position])
 		verifier(tas == 4 and serres.is_empty(), "graine %d : %d tas de pierres, passage libre autour %s" % [graine, tas, serres])
+
+
+func _au_loin() -> void:
+	await p.nouvelle_partie(7)
+	p.hud.fermer_panneau()
+	var m: Node = p.monde
+	# tout ce qui est chargé autour a déjà été ramassé
+	for o in m._tous():
+		if is_instance_valid(o) and "def" in o and o.def.get("ressource", {}).has("argile"):
+			m.retirer_objet(o)
+	await _images()
+	var c := {}
+	for i in 1200:
+		c = g._cible_ressource("argile", 0)
+		if c.has("pos"):
+			break
+		await _images(1)
+	verifier(c.has("pos"), "plus d'argile alentour : la flèche en montre plus loin (%s)" % c)
+	if not c.has("pos"):
+		return
+	p.humain.position = c["pos"] + Vector2(90, 0)
+	m.suivre(p.humain.position, true)
+	await _images()
+	var o = g._cible_ressource("argile", 0).get("objet")
+	verifier(o != null and o.def["ressource"].has("argile"), "sur place, il y a bien de l'argile")
+
+
+func _toit() -> void:
+	E.nouvelle_partie(7)
+	E.ajouter_membre(20.0)
+	E.fixer_tribu()
+	E.eau_accessible = true
+	E.camp_effets = {"places": 0}
+	E.climat_camp = {}
+	var vies := []
+	for aube in 3:
+		E.inventaire["baies"] = 500
+		E._bilan_journalier()
+		vies.append(E.etat_tribu)
+		if aube == 0:
+			verifier(E.raison_vie().begins_with("Bâtis vite"), "première aube sans toit : « %s »" % E.raison_vie())
+	verifier(vies[1] >= vies[0] and vies[0] >= 70.0 and vies[2] < vies[1], "deux aubes de répit, puis le manque de toit pèse %s" % [vies])
+	E.camp_effets = {"places": 2}
+	E._bilan_journalier()
+	verifier(E.etat_tribu > vies[2], "un abri pour tous : la tribu se remet (%.0f)" % E.etat_tribu)

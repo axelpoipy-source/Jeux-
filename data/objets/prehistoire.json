@@ -1373,16 +1373,16 @@
       "nom": "inconnu",
       "plan": "jeu",
       "sprite": {
-        "feuille": "sprites/etranger.png",
+        "feuille": "sprites/tribu_pl_homme.png",
         "cadre": [
-          32,
-          32
+          40,
+          40
         ],
         "animations": {
           "boucle": {
             "ligne": 0,
-            "frames": 6,
-            "fps": 4
+            "frames": 8,
+            "fps": 6
           }
         }
       },
@@ -1391,6 +1391,7 @@
       "libelle_action": "Aller à la rencontre de l'inconnu",
       "duree_usage": 2.0,
       "recrue": true,
+      "variante_recrue": 1,
       "evenement": "rencontre",
       "epuisement": {
         "apres_usages": 1
