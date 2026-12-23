@@ -2,6 +2,24 @@
   "note": "Notes de mises à jour montrées dans le petit onglet discret (rouleau de peau). La plus récente EN PREMIER. Une entrée par publication : id unique (date + lettre), date lisible, notes courtes pour un joueur (une phrase, sans jargon), chacune avec une icône (chemin sous assets/, 20x20 px fins conseillé). Marche à suivre : CLAUDE.md, section « Notes de mises à jour ».",
   "mises_a_jour": [
     {
+      "id": "2026-12-23zza",
+      "date": "23 décembre, soir (16)",
+      "notes": [
+        {
+          "icone": "ui/icone_logement.png",
+          "texte": "Chez toi, chaque meuble a son nom et une grande image : tu sais ce que tu poses, même au téléphone."
+        },
+        {
+          "icone": "ui/icone_logement.png",
+          "texte": "La fenêtre « Chez soi » défile au doigt quand les meubles sont nombreux."
+        },
+        {
+          "icone": "ui/rebut.png",
+          "texte": "Au tas de rebut, la question pour jeter n'est plus coupée quand le nom est long."
+        }
+      ]
+    },
+    {
       "id": "2026-12-23zz",
       "date": "23 décembre, soir (16)",
       "notes": [
