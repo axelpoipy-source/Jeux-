@@ -101,7 +101,7 @@ func _souverain(boite: Control) -> void:
 	_mots(l, str(t["regne"]) % [age, ans] if ans > 0 else str(t["regne_debut"]) % age,
 		"%s : %s" % [regne.au_genre(car, m), str(car["aide"]).to_lower()], LARGEUR - 80.0)
 	_image(l, Donnees.texture(car["icone"]), Vector2(20, 20))
-	var suite := _titre_suivant(m)
+	var suite: String = str(t["declin"]) if regne.decline() else _titre_suivant(m)
 	if suite != "":
 		_sous_titre(boite, suite)
 	var actifs: Array = regne.etat()["decrets"]

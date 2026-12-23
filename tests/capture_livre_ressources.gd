@@ -4,7 +4,7 @@ extends SceneTree
 ##   godot --path . -s tests/capture_livre_ressources.gd -- dossier_sortie [largeur] [hauteur] [tout]
 
 ## Avec « tout » en quatrième argument : tous les savoirs maîtrisés, les bâtiments les plus chargés.
-const VUES_TOUT := ["b:batir_four_potier", "b:batir_four_fondeur", "b:batir_champ", "b:batir_comptoir", "b:batir_maison_briques",
+const VUES_TOUT := ["S:ressources", "S:batiments", "S:recettes", "r:mure", "r:hache_bronze", "R:repas", "b:batir_four_potier", "b:batir_four_fondeur", "b:batir_champ", "b:batir_comptoir", "b:batir_maison_briques",
 	"b:batir_grenier", "b:batir_thermes", "b:dresser_stele", "camp", "arbre"]
 const VUES := ["r:colle", "r:resine", "r:ecorce_bouleau", "r:bois", "r:peau", "r:cuir", "r:pot", "r:lance", "r:baies", "r:cassiterite",
 	"b:construire_abri_branches", "b:batir_foyer_pierres", "b:batir_peau_provisions", "b:batir_fosse_reserve", "b:batir_enclos",
@@ -36,6 +36,15 @@ func _montrer(v: String) -> void:
 		hud.ouvrir_ressource(v.substr(2))
 	elif v.begins_with("b:"):
 		hud.ouvrir_batiment(v.substr(2))
+	elif v.begins_with("S:"):       # sommaire d'une partie
+		hud._chapitre_recettes = ""
+		hud._page_livre = {"ressources": "", "batiments": ""}
+		hud._partie_livre = v.substr(2)
+		hud._ouvrir("livre")
+	elif v.begins_with("R:"):       # chapitre du livre de recettes
+		hud._chapitre_recettes = v.substr(2)
+		hud._partie_livre = "recettes"
+		hud._ouvrir("livre")
 	elif v.begins_with("s:"):
 		hud._ouvrir("savoir", v.substr(2))
 	elif v == "livre":
@@ -59,6 +68,11 @@ func _process(_d: float) -> bool:
 		for id in (["vannerie", "peche", "aiguille_os", "poterie", "agriculture", "tissage", "nasse"] if not _tout() else []):
 			t.etats[id]["etat"] = "eclairee"
 		t.pratique = 7
+		if _tout():
+			for r in root.get_node("Donnees").recettes:
+				root.get_node("Etat").decouvrir_recette(r["id"])
+			for id in root.get_node("Donnees").ressources:
+				load("res://scripts/repertoire.gd")._noter(id)
 		root.get_node("Etat").ajouter({"bois": 3, "silex": 2, "fibres": 2, "mure": 4})
 		root.get_node("Etat").decouvrir_recette("tailler_biface")
 	if _n < 20:

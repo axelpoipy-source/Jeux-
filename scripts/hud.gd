@@ -2025,6 +2025,10 @@ func basculer(nom: String) -> void:
 		if nom == "livre":
 			_livre_retour = []
 			# ouvert sur ce qui est nouveau : une recette trouvée, sinon une ressource débloquée
+			# sinon au sommaire de la partie lue la dernière
+			_page_livre = {"ressources": "", "batiments": ""}
+			if _recettes_neuves.is_empty():
+				_chapitre_recettes = ""
 			if not _recettes_neuves.is_empty():
 				_partie_livre = "recettes"
 			elif not Repertoire.neuves().is_empty():
@@ -2684,6 +2688,7 @@ const ScLivreRessources := preload("res://scripts/livre_ressources.gd")
 var pieces_atelier: Array = []   # pièces posées sur la peau de l'atelier (réservées, pas retirées)
 var _a_preparer: Dictionary = {}  # recette du livre dont il faut poser les ingrédients
 var _double_livre := 0
+var _chapitre_recettes := ""       # chapitre où le livre de recettes a été laissé ("" : son sommaire)
 
 
 func _remplir_fabriquer(boite: Control) -> void:
@@ -2708,7 +2713,7 @@ func _remplir_livre(boite: Control) -> void:
 	if _partie_livre == "recettes":
 		l = ScLivre.new()
 		boite.add_child(l)
-		l.construire(self, partie.recettes_visibles(), _double_livre)
+		l.ouvrir_recettes(self, partie.recettes_visibles(), _chapitre_recettes, _double_livre)
 		_recettes_neuves.clear()
 	else:
 		l = ScLivreRessources.new()
@@ -2732,6 +2737,7 @@ func _remplir_livre(boite: Control) -> void:
 	bas.name = "Signets"
 	bas.alignment = BoxContainer.ALIGNMENT_CENTER
 	boite.add_child(bas)
+	_signet(bas, "ui/livre_sommaire.png", "Sommaire", func(): l.aller_au_chapitre("")).name = "Sommaire"
 	for s in [["recettes", "ui/icone_livre.png", "Recettes"], ["ressources", "ui/icone_sac.png", "Ressources : comment les obtenir"],
 			["batiments", "ui/icone_camp.png", "Bâtiments : à quoi ils servent"]]:
 		var b := _signet(bas, s[1], s[2], func(): _tourner_vers(l, s[0]))
@@ -2762,6 +2768,7 @@ func _signet(parent: Control, icone: String, infobulle: String, action: Callable
 func _garder_page(l: Control) -> void:
 	if _partie_livre == "recettes":
 		_double_livre = l.double
+		_chapitre_recettes = l.chapitre
 	else:
 		_page_livre[_partie_livre] = l.choix
 
@@ -2810,8 +2817,7 @@ func ouvrir_ressource(id: String) -> void:
 func ouvrir_batiment(id := "") -> void:
 	_noter_retour()
 	_partie_livre = "batiments"
-	if id != "":
-		_page_livre["batiments"] = id
+	_page_livre["batiments"] = id        # sans bâtiment précis : le sommaire
 	_ouvrir("livre")
 
 
@@ -2903,7 +2909,7 @@ func _remplir_points(boite: Control) -> void:
 func preparer_recette(r: Dictionary) -> void:
 	var l := _panneau.find_child("Livre", true, false) if _panneau else null
 	if l and _partie_livre == "recettes":
-		_double_livre = l.double
+		_garder_page(l)
 	_a_preparer = r
 	_ouvrir("fabriquer")
 
@@ -3397,8 +3403,9 @@ func _sur_recette(id: String) -> void:
 	if Etat.acteur != 0:
 		return
 	_recettes_neuves[id] = true
-	# la dernière recette trouvée est en tête du livre (partie.recettes_visibles) : il s'ouvrira
-	# sur la première double page
+	# la dernière recette trouvée est en tête de son chapitre (partie.recettes_visibles) : le livre
+	# s'y ouvrira, sur la première double page
+	_chapitre_recettes = Repertoire.chapitre_de("recettes", id)
 	_double_livre = 0
 
 
