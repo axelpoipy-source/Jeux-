@@ -171,7 +171,7 @@ Données : `data/technologies/artisanat.json`. Les ids reprennent ceux de la vue
 | `emmanchement` | Emmanchement | outils | 300 000 | taille_silex, maitrise_feu | colle de bouleau ou de pin, lance (débloque le gros gibier) |
 | `cordes_fibres` | Cordes de fibres | vetements | 100 000 | maitrise_feu (23/12 : plus de bronze sans feu ; avant taille_silex) | cordelette |
 | `parure` | Parure | art | 75 000 | cordes_fibres | collier |
-| `arc` | Arc | chasse | 64 000 | emmanchement, cordes_fibres | arc et flèches |
+| `arc` | Arc | chasse | 64 000 | emmanchement, cordes_fibres | arc, flèches (à part) |
 | `art_mobilier` | Art mobilier | art | 40 000 | parure | flûte, statuette |
 | `fumage_sechage` | Fumage et séchage | feu | 30 000 | maitrise_feu | viande séchée |
 | `vannerie` | Vannerie | outils | 27 000 | cordes_fibres | panier, filet, hameçon |

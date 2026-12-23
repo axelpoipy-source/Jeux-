@@ -1405,7 +1405,7 @@ func _sert_a(id: String, o: Node) -> bool:
 	if def.has("minage"):
 		return Minage.outils_de(def).any(func(ou): return str(ou["ressource"]) == id)
 	if def.has("chasse"):
-		return Chasse.arme_suffit(id, def)
+		return Chasse.arme_suffit(id, def) and Chasse.approvisionnee(id)
 	return id == str(def.get("requiert", {}).get("outil", "")) or str(def.get("action", "")) in Etat._gestes(id)
 
 

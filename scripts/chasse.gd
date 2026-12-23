@@ -20,15 +20,42 @@ static func arme_suffit(id: String, def: Dictionary) -> bool:
 		and int(_arme(id).get("puissance", 0)) >= int(taille(def).get("puissance", 0))
 
 
+## Ce qu'use chaque tir de cette arme (« outil.chasse.munition » : la flèche de l'arc), {} si rien.
+static func munition(id: String) -> Dictionary:
+	return _arme(id).get("munition", {})
+
+
+## Reste-t-il de quoi tirer ? Le meneur compte ce qu'il porte, un villageois la réserve du camp.
+static func approvisionnee(id: String, meneur := true) -> bool:
+	var res := str(munition(id).get("ressource", ""))
+	if res == "":
+		return true
+	return Etat.quantite_sac(res) > 0 if meneur else _pour_la_tribu(func(): return Etat.quantite(res)) > 0
+
+
+static func _pour_la_tribu(faire: Callable) -> Variant:
+	var avant := Etat.portee_stock
+	Etat.portee_stock = "tribu"
+	var r = faire.call()
+	Etat.portee_stock = avant
+	return r
+
+
+## L'arme en main suffirait, mais elle n'a plus de quoi tirer : la ressource qui manque, sinon "".
+static func munition_manquante(def: Dictionary) -> String:
+	var id := Etat.en_main()
+	return str(munition(id)["ressource"]) if arme_suffit(id, def) and not approvisionnee(id) else ""
+
+
 ## L'arme prête qui peut entamer cette bête : celle que le meneur tient en main ; pour un
 ## villageois, la plus forte des armes de la barre. "" si aucune.
 static func arme(def: Dictionary, meneur := true) -> String:
 	if meneur:
-		return Etat.en_main() if arme_suffit(Etat.en_main(), def) else ""
+		return Etat.en_main() if arme_suffit(Etat.en_main(), def) and approvisionnee(Etat.en_main()) else ""
 	var res := ""
 	for e in Etat.emplacements():
 		var id := str(Etat.equipement.get(e, ""))
-		if arme_suffit(id, def) and (res == "" or int(_arme(id)["degats"]) > int(_arme(res)["degats"])):
+		if arme_suffit(id, def) and approvisionnee(id, false) and (res == "" or int(_arme(id)["degats"]) > int(_arme(res)["degats"])):
 			res = id
 	return res
 
@@ -134,7 +161,10 @@ static func attaquer(o: Node, h: Node2D, meneur := true) -> void:
 
 ## L'arme arrive : la bête est-elle encore là ?
 static func porter(o: Node, h: Node2D, meneur := true) -> void:
-	if not is_instance_valid(h) or o.epuise or o.abattue or not o.est_interactif() or arme(o.def, meneur) == "":
+	if not is_instance_valid(h) or arme(o.def, meneur) == "":
+		return
+	if o.epuise or o.abattue or not o.est_interactif():
+		perdre_trait(o, h, meneur)      # envolée, terrée ou déjà tombée : le trait passe
 		return
 	var c := reglages("coup")
 	var d: float = h.position.distance_to(o.position)
@@ -146,10 +176,48 @@ static func porter(o: Node, h: Node2D, meneur := true) -> void:
 		_faire(o, h)
 		return
 	o.alarmer(h.position)
+	perdre_trait(o, h, meneur)
 	if o.carte.effets:
 		o.carte.effets.emettre("terre", o.position, o.position - h.position)
 	if meneur and h.partie and h.partie.hud:
 		h.partie.hud.phrase_au_dessus(str(Donnees.chasse.get("message_manque", "")), h)
+
+
+## Le tir use une flèche. Vrai si elle ne s'est pas brisée (part : « sur_la_bete » ou « au_sol »).
+static func _user_trait(o: Node, m: Dictionary, part: String, meneur: bool) -> bool:
+	var cout := {str(m["ressource"]): 1}
+	if meneur:
+		Etat.retirer(cout)
+	else:
+		_pour_la_tribu(func(): return Etat.retirer(cout))
+	return o._rng.randf() < float(m.get(part, 0.0))
+
+
+## Le trait a touché : il reste dans la bête, on le reprend en la dépeçant s'il n'a pas cassé.
+static func planter_trait(o: Node, meneur: bool) -> void:
+	var m := munition(arme(o.def, meneur))
+	if not m.is_empty() and _user_trait(o, m, "sur_la_bete", meneur):
+		var res := str(m["ressource"])
+		o.traits[res] = int(o.traits.get(res, 0)) + 1
+
+
+## Le trait a manqué : il se plante au-delà de la bête, à reprendre s'il n'est ni cassé ni à l'eau. Un
+## villageois va reprendre le sien tout seul.
+static func perdre_trait(o: Node, h: Node2D, meneur := true) -> void:
+	var m := munition(arme(o.def, meneur))
+	if m.is_empty():
+		return
+	if Etat.invite:
+		h.partie.ensemble.manquer(o)
+		return
+	if not _user_trait(o, m, "au_sol", meneur):
+		return
+	if not meneur:
+		_pour_la_tribu(func(): Etat.ajouter({str(m["ressource"]): 1}))
+		return
+	var p: Vector2 = o.position + h.position.direction_to(o.position).rotated(o._rng.randf_range(-0.6, 0.6)) * o._rng.randf_range(6.0, 18.0)
+	if o.carte.eau_a(p) == 0:
+		o.carte.placer_objet(str(m["trace"]), p.round())
 
 
 ## L'effet du geste : chez l'hôte s'il est ailleurs (jeu à plusieurs).
@@ -170,6 +238,8 @@ static func _suite(o: Node, h: Node2D, meneur: bool) -> void:
 		h.aller_agir(o)
 	elif not meneur:
 		h.liberer_apres_chasse()
+	elif is_instance_valid(o) and o.est_interactif() and not o.abattue and munition_manquante(o.def) != "":
+		Etat.refuser(str(verifier(o)["raison"]))      # la dernière flèche est partie, la bête court encore
 
 
 ## Quelqu'un est mordu ou bousculé : il recule d'un pas, rougit un instant, son geste est interrompu.
@@ -207,11 +277,13 @@ static func _adultes(o: Node, rayon: float) -> Array:
 static func verifier(o: Node, meneur := true) -> Dictionary:
 	var t := taille(o.def)
 	if arme(o.def, meneur) == "":
+		if meneur and munition_manquante(o.def) != "":
+			return _sans_munition(Etat.en_main())
 		for id in Etat.equipement.values():
-			if arme_suffit(str(id), o.def):
+			if arme_suffit(str(id), o.def) and approvisionnee(str(id), meneur):
 				return Etat.outil_pas_en_main("barre")
 		for id in Etat.inventaire:
-			if arme_suffit(str(id), o.def):
+			if arme_suffit(str(id), o.def) and approvisionnee(str(id), meneur):
 				return Etat.outil_pas_en_main("sac")
 		return {"ok": false, "raison": str(t.get("message_arme", "Il manque une arme."))}
 	var n := chasseurs_requis(o.def)
@@ -222,6 +294,12 @@ static func verifier(o: Node, meneur := true) -> Dictionary:
 			return {"ok": false, "manque_chasseurs": true,
 				"raison": str(Donnees.chasse.get("message_seul", "Il faut être %d.")) % n}
 	return {"ok": true, "raison": ""}
+
+
+static func _sans_munition(id: String) -> Dictionary:
+	var m := munition(id)
+	var rangees := Etat.au_camp and Etat.quantite(str(m["ressource"])) > 0
+	return {"ok": false, "raison": str(m.get("message_reserve" if rangees else "message", ""))}
 
 
 ## Le meneur appelle les siens autour d'une grosse bête : ils accourent s'ils sont assez nombreux.

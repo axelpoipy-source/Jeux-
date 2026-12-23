@@ -1943,7 +1943,23 @@ func vers_dict() -> Dictionary:
 		"membres": membres.duplicate(true), "prochain_id": prochain_id, "attente_naissance": _attente_naissance,
 		"gestion_tribu": gestion_tribu, "etat_tribu": etat_tribu, "perte_du_jour": perte_du_jour, "aubes_au_camp": aubes_au_camp, "jour": jour,
 		"recettes_connues": recettes_connues.keys(), "ressources_connues": ressources_connues.duplicate(), "evenements_vus": evenements_vus.keys(), "equipement": equipement.duplicate(),
-		"case_main": case_main, "tri_ramassage": tri_ramassage.duplicate(), "guide": guide.duplicate(true), "joueurs": joueurs.duplicate(), "sacs": sacs.duplicate(true), "duree_annee_s": float(_pop()["duree_annee_s"])}
+		"case_main": case_main, "tri_ramassage": tri_ramassage.duplicate(), "munitions": true, "guide": guide.duplicate(true), "joueurs": joueurs.duplicate(), "sacs": sacs.duplicate(true), "duree_annee_s": float(_pop()["duree_annee_s"])}
+
+
+## Une partie d'avant les flèches (23/12) : l'arc en avait toujours, chacun en reçoit une provision, et
+## la réserve aussi pour les chasseurs de la tribu.
+func _offrir_munitions() -> void:
+	for id in Donnees.ressources:
+		var m: Dictionary = Chasse.munition(id)
+		if m.is_empty():
+			continue
+		var don := {str(m["ressource"]): int(m.get("offertes", 0))}
+		var lieux: Array = sacs.values().map(func(s): return s["inventaire"]) + [inventaire]
+		if gestion_tribu and inventaire.has(id) and not reserve.has(id):
+			reserve.merge(don)
+		for lieu in lieux + [reserve]:
+			if int(lieu.get(id, 0)) > 0:
+				lieu.merge(don)
 
 
 ## La barre d'une sauvegarde ; avant elle (22/12), un outil était en main et un autre à la ceinture.
@@ -2006,6 +2022,8 @@ func depuis_dict(d: Dictionary) -> void:
 		for x in d["sacs"][id].get("inventaire", {}):
 			s["inventaire"][str(x)] = int(d["sacs"][id]["inventaire"][x])
 		sacs[int(id)] = s
+	if not d.has("munitions"):
+		_offrir_munitions()
 	equipement.clear()
 	var barre := _reprendre_barre(d.get("equipement", {}))
 	for e in barre:
