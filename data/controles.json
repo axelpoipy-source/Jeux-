@@ -83,6 +83,9 @@
     ],
     "livre": [
       "L"
+    ],
+    "tri": [
+      "R"
     ]
   },
   "noms": {
@@ -110,7 +113,8 @@
     "tribu": "Tribu",
     "pile": "Toute la pile, ou vers la barre (avec clic)",
     "tiroir": "Tribu, réglages",
-    "livre": "Livre : recettes et ressources"
+    "livre": "Livre : recettes et ressources",
+    "tri": "Choisir ce qu'on ramasse"
   },
   "camera": {
     "note": "Suivi de la caméra par un ressort amorti : elle accélère et freine en douceur vers le personnage (lissage_s : temps de rattrapage en secondes, plus grand = plus souple), regarde un peu devant lui quand il marche (avance_px, en unités du monde, atteint en lissage_avance_s) et glisse vers un autre membre quand on change de sélection.",
@@ -140,6 +144,7 @@
     "note_refus": "refus : pourquoi une action ne se fait pas, dit par Etat.refuser (hud.refuser_pour). Aucun refus muet (demande d'Axel, 22/12) : tout nouveau refus a sa phrase, 60 signes au plus.",
     "refus": {
       "rien": "Rien à portée",
+      "tri": "Rien ici de ce que tu as choisi de ramasser",
       "enfant": "Trop jeune pour faire cela",
       "enfant_tache": "Trop jeune pour travailler",
       "cueilli": "Déjà cueilli : il faut attendre que ça repousse",

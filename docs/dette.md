@@ -360,3 +360,8 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 - Les passants suivent leurs rues ; pour changer de quartier ils passent tout droit et peuvent frôler une maison ou un arbre.
 - Rythme (croissance, récoltes, coûts) réglé par une simulation de 3 heures de jeu sur trois graines, avec un joueur automatique qui suit les conseils affichés (30 min : 110 habitants ; 1 h : 350 ; 2 h : 1 500), et des dates de savoirs supposées (écriture à 40 min, lois à 70, alphabet à 100 après le bronze). Pas encore par une vraie partie.
 - Deux modèles de maison seulement (torchis, briques) plus la hutte : une grande ville montre beaucoup de maisons semblables.
+
+## Choisir ce que l'on ramasse (23/12)
+- Les aliments se choisissent par famille (baies, fruits, céréales…), pas plante par plante ; une plante qui donne deux choses (orties : légume et fibres) est prise en entier dès qu'une des deux est voulue.
+- Le choix ne règle que la main (ramasser, cueillir, fouiller) du joueur : abattre, miner et chasser dépendent toujours de l'outil en main, et les villageois suivent leur tâche. Toucher un objet précis le prend toujours.
+- L'icône du bouton est dessinée par code (`outils/assets_hud_discret.py`).
