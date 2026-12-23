@@ -168,9 +168,9 @@ func _jouer() -> void:
 	verifier(is_equal_approx(regne.effet("recolte"), avant), "un décret se lève")
 
 	# titres
-	_etat.cite["population"] = 1050.0
+	_etat.cite["population"] = 2050.0
 	regne.compter(0.001)
-	verifier(regne.titre()["id"] == "roi", "1 050 habitants : roi ou reine")
+	verifier(regne.titre()["id"] == "roi", "2 050 habitants : roi ou reine")
 	_etat.cite["population"] = 200.0
 	regne.compter(0.001)
 	verifier(regne.titre()["id"] == "roi", "le titre ne se perd pas")

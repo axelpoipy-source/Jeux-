@@ -84,7 +84,7 @@ func _jouer() -> void:
 	etat.cite["vivres"] = 900.0
 	cite.regne.envoyer("mines")
 	await fenetre("expeditions", "4_expeditions")
-	etat.cite["population"] = 1050.0
+	etat.cite["population"] = 2050.0
 	for i in 100:
 		etat.cite["vivres"] = 900.0
 		cite.compter(1.0 / 60.0)
