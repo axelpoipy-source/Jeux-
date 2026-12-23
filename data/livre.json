@@ -1,0 +1,41 @@
+{
+  "note": "Chapitres du livre (demande d'Axel, 23/12 : « des chapitres et un sommaire pour trouver plus facilement »), dans l'ordre du sommaire, 14 au plus par partie. Un élément va d'abord au chapitre qui le nomme (« ids »), sinon au premier dont une règle convient : « familles » (famille de la ressource), « champs » (clé présente dans la ressource, ou dans le bloc « camp » du bâtiment), « taches » (tâche du poste), « chapitres » (pour une recette : chapitre de la ressource qu'elle donne). Le reste va au chapitre « divers ». Un nouvel objet se range donc seul. scripts/repertoire.gd chapitres().",
+  "sommaire": "Sommaire",
+  "titres": {"recettes": "Recettes", "ressources": "Ressources", "batiments": "Bâtiments"},
+  "ressources": [
+    {"id": "outils", "nom": "Outils", "icone": "ui/ressources/hache_polie.png", "champs": ["outil"], "ids": ["percuteur", "meule", "soufflet", "soc", "araire", "collier_epaule", "batee", "pot", "panier"]},
+    {"id": "armes", "nom": "Chasse et pêche", "icone": "ui/ressources/lance.png", "ids": ["epieu", "lance", "arc", "propulseur", "lance_bronze", "harpon", "filet", "hamecon"]},
+    {"id": "feu", "nom": "Feu et lumière", "icone": "ui/branche_feu.png", "ids": ["amadou", "allume_feu", "kit_allumage", "torche", "lampe_graisse"]},
+    {"id": "viandes", "nom": "Viandes et poissons", "icone": "ui/ressources/viande_crue.png", "ids": ["viande_crue", "viande_cuite", "viande_sechee", "poisson_cru", "poisson_grille", "poisson_fume", "coquillages"]},
+    {"id": "baies", "nom": "Baies", "icone": "ui/ressources/baies.png", "familles": ["baies"], "ids": ["baies"]},
+    {"id": "fruits", "nom": "Fruits et noix", "icone": "ui/ressources/pomme.png", "familles": ["fruits", "noix"], "ids": ["fruits", "noix"]},
+    {"id": "grains", "nom": "Grains", "icone": "ui/ressources/cereales.png", "familles": ["cereales", "legumineuses"], "ids": ["cereales", "legumineuses", "farine"]},
+    {"id": "legumes", "nom": "Légumes", "icone": "ui/ressources/carotte_sauvage.png", "familles": ["legumes"], "ids": ["legumes", "champignons"]},
+    {"id": "plats", "nom": "Plats cuisinés", "icone": "ui/ressources/soupe.png", "champs": ["aliment"], "ids": ["tisane"]},
+    {"id": "vetements", "nom": "Peaux et vêtements", "icone": "ui/ressources/vetement_chaud.png", "champs": ["vetement"], "ids": ["peau", "cuir", "os", "graisse", "andouiller", "collier", "bijou_or"]},
+    {"id": "plantes", "nom": "Bois et plantes", "icone": "ui/ressources/bois.png", "ids": ["bois", "feuilles", "herbes", "fibres", "ecorce_bouleau", "resine", "colle", "cordelette"]},
+    {"id": "pierres", "nom": "Pierres et terres", "icone": "ui/ressources/pierre.png", "ids": ["pierre", "silex", "eclat", "argile", "sable", "ocre", "gravats_ocre", "brique", "chaux", "mortier"]},
+    {"id": "metaux", "nom": "Métaux et minerais", "icone": "ui/ressources/bronze.png", "ids": ["malachite", "cassiterite", "hematite", "galene", "cuivre", "bronze", "fer", "argent", "pepite_or"]},
+    {"id": "divers", "nom": "Voyage et écrits", "icone": "ui/ressources/tablette_argile.png"}
+  ],
+  "recettes": [
+    {"id": "outils", "nom": "Outils", "icone": "ui/ressources/hache_polie.png", "chapitres": ["outils"]},
+    {"id": "armes", "nom": "Chasse et pêche", "icone": "ui/ressources/lance.png", "chapitres": ["armes"]},
+    {"id": "feu", "nom": "Feu et lumière", "icone": "ui/branche_feu.png", "chapitres": ["feu"], "ids": ["allumer_feu", "allumer_feu_tribu"]},
+    {"id": "repas", "nom": "Repas", "icone": "ui/ressources/viande_cuite.png", "chapitres": ["viandes", "baies", "fruits", "grains", "legumes", "plats"], "ids": ["preparer_tisane"]},
+    {"id": "vetements", "nom": "Peaux et vêtements", "icone": "ui/ressources/vetement_chaud.png", "chapitres": ["vetements"]},
+    {"id": "matieres", "nom": "Matières préparées", "icone": "ui/ressources/cordelette.png", "chapitres": ["plantes", "pierres", "metaux"]},
+    {"id": "camp", "nom": "Camp et art", "icone": "ui/icone_camp.png", "ids": ["etendre_lit_feuilles", "etendre_litiere", "peindre_paroi", "tailler_flute", "sculpter_statuette", "incruster_disque"]},
+    {"id": "divers", "nom": "Voyage et écrits", "icone": "ui/ressources/tablette_argile.png"}
+  ],
+  "batiments": [
+    {"id": "loger", "nom": "Dormir à l'abri", "icone": "ui/icone_logement.png", "champs": ["places"]},
+    {"id": "eau", "nom": "Eau et bains", "icone": "ui/besoin_eau.png", "champs": ["eau_potable"], "ids": ["batir_bains", "batir_thermes"]},
+    {"id": "cuisine", "nom": "Feu et cuisine", "icone": "ui/ressources/viande_cuite.png", "taches": ["cuisine"], "ids": ["batir_tas_bois", "batir_sechoir", "batir_fumoir", "batir_moulin_eau", "batir_moulin_vent"]},
+    {"id": "champs", "nom": "Champs et bêtes", "icone": "ui/branche_agriculture.png", "taches": ["cultiver"], "ids": ["batir_enclos", "batir_nasse", "batir_canal"]},
+    {"id": "reserves", "nom": "Réserves", "icone": "ui/reserve_ouvrir.png", "champs": ["stockage"]},
+    {"id": "routes", "nom": "Routes et commerce", "icone": "ui/ressources/roue.png", "champs": ["etal", "vitesse_pres_du_camp"], "ids": ["batir_charrette"]},
+    {"id": "ateliers", "nom": "Ateliers et fours", "icone": "ui/icone_fabriquer.png", "taches": ["artisan"]},
+    {"id": "divers", "nom": "Vie de la tribu", "icone": "ui/besoin_sante.png"}
+  ]
+}

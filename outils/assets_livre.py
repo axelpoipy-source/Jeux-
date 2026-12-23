@@ -18,3 +18,13 @@ if __name__ == "__main__":
     t.img.info["fine"] = True
     sauver(t.img, "ui/livre_fleche.png")
     print("ui/livre_fleche.png")
+    # signet du sommaire : une feuille, quatre lignes et leurs points d'ocre
+    t = Toile(P, 20, 20)
+    t.rect(3, 1, 16, 18, "sable_3")
+    for y in (4, 8, 12, 16):
+        t.rect(5, y - 1, 6, y, "roux_4")
+        t.rect(8, y - 1, 14, y - 1, "roux_2")
+    t.contour()
+    t.img.info["fine"] = True
+    sauver(t.img, "ui/livre_sommaire.png")
+    print("ui/livre_sommaire.png")

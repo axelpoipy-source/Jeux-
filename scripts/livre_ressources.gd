@@ -1,13 +1,11 @@
 extends "res://scripts/livre_recettes.gd"
 ## Livre des ressources et des bâtiments (demande d'Axel, 22/12 : « un petit livre avec toutes les
-## ressources débloquées, et l'explication de comment l'avoir »). À gauche, tout ce qui est débloqué,
-## en icônes ; à droite, la page de la chose touchée : comment l'obtenir (image de ce qui la donne,
+## ressources débloquées, et l'explication de comment l'avoir »). Au sommaire, les chapitres ; à
+## gauche, ce que contient le chapitre ouvert ; à droite, la page de la chose touchée : comment l'obtenir (image de ce qui la donne,
 ## outil, lieux, recette) ou à quoi sert le bâtiment. Toucher un ingrédient ou un outil mène à sa
 ## page. Contenu déduit des données : scripts/repertoire.gd.
 
-const COLONNES := 6
-const RANGS := 6
-const CASE := 19.0
+const PAR_PAGE := 7          # lignes d'un chapitre par page, assez hautes pour un doigt
 const LARGEUR := 118.0
 const BOUTON_SUITE := 13.0
 
@@ -24,16 +22,45 @@ func ouvrir(h: Node, le_genre: String, liste: Array, choisi: String, a_signaler:
 	for id in a_signaler:
 		neuves[id] = true
 	regle = false                  # pages denses : le texte se lit mieux sans lignes
-	choix = choisi if choisi in ids else (str(ids[0]) if not ids.is_empty() else "")
-	construire(h, [], maxi(0, ids.find(choix)) / (COLONNES * RANGS))
-	if nb_doubles() == 1:
-		for c in get_children():
-			if c is Button:
-				c.visible = false
+	chapitres = Repertoire.chapitres(genre, ids)
+	hud = h
+	if choisi in ids:
+		choix = choisi
+		chapitre = Repertoire.chapitre_de(genre, choix)
+	construire(h, maxi(0, contenu().find(choix)) / PAR_PAGE)
+
+
+## Ouvre la page d'une ressource ou d'un bâtiment, dans son chapitre.
+func montrer(id: String) -> void:
+	choix = id
+	chapitre = Repertoire.chapitre_de(genre, id)
+	double = maxi(0, contenu().find(id)) / PAR_PAGE
+	_remplir()
 
 
 func nb_doubles() -> int:
-	return maxi(1, ceili(ids.size() / float(COLONNES * RANGS)))
+	return 1 if au_sommaire() else maxi(1, ceili(contenu().size() / float(PAR_PAGE)))
+
+
+func _lignes() -> Array:
+	return contenu().slice(double * PAR_PAGE, (double + 1) * PAR_PAGE)
+
+
+## Après avoir tourné : la page de droite montre la première chose de la liste.
+func _charger() -> void:
+	if au_sommaire():
+		choix = ""
+	elif not (choix in _lignes()) and not _lignes().is_empty():
+		choix = str(_lignes()[0])
+		neuves.erase(choix)
+
+
+func _partie() -> String:
+	return genre
+
+
+func _est_neuf(id: String) -> bool:
+	return neuves.has(id)
 
 
 func _remplir_page(p: VBoxContainer, i: int) -> void:
@@ -48,43 +75,19 @@ func _remplir_page(p: VBoxContainer, i: int) -> void:
 		_page_batiment(p)
 
 
-# ------------------------------------------------------------------ page de gauche : tout, en icônes
+# ------------------------------------------------------------------ page de gauche : le chapitre
+## Le contenu du chapitre, une ligne par chose : son image et son nom.
 func _index(p: VBoxContainer) -> void:
-	_texte(p, str(_mots("titre_" + genre)), 9, "roux_2", true)
-	var grille := GridContainer.new()
-	grille.name = "Index"
-	grille.columns = COLONNES
-	grille.add_theme_constant_override("h_separation", 1)
-	grille.add_theme_constant_override("v_separation", 1)
-	grille.mouse_filter = Control.MOUSE_FILTER_PASS
-	p.add_child(grille)
-	var debut := double * COLONNES * RANGS
-	for id in ids.slice(debut, debut + COLONNES * RANGS):
-		var c: Button = hud._case_sac(_icone(id), 0, id == choix, CASE, _choisir.bind(id))
-		c.tooltip_text = _nom(id)
+	p.add_theme_constant_override("separation", 0)
+	_titre_chapitre(p)
+	for id in _lignes():
+		var c := _ligne_livre(p, _icone(id), _majuscule(_nom(id)), "", _choisir.bind(id), id == choix)
+		c.tooltip_text = _majuscule(_nom(id))
 		c.set_meta("page", id)
-		c.mouse_filter = Control.MOUSE_FILTER_PASS
-		grille.add_child(c)
 		if a_venir.has(id):
-			c.get_child(0).modulate = Color(1, 1, 1, 0.4)      # pas encore appris : pâle
-		if id == choix:
-			var cadre := Panel.new()
-			var st := StyleBoxFlat.new()
-			st.draw_center = false
-			st.set_border_width_all(1)
-			st.border_color = Donnees.couleur("sable_3")
-			cadre.add_theme_stylebox_override("panel", st)
-			cadre.position = Vector2(1, 1)
-			cadre.size = Vector2(CASE - 2, CASE - 2)
-			cadre.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			c.add_child(cadre)
+			c.modulate = Color(1, 1, 1, 0.55)      # pas encore appris : pâle
 		if neuves.has(id):
-			var point := ColorRect.new()
-			point.color = Donnees.couleur("vegetation_4")
-			point.size = Vector2(3, 3)
-			point.position = Vector2(CASE - 5, 2)
-			point.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			c.add_child(point)
+			_point_neuf(c)
 
 
 func _choisir(id: String) -> void:
