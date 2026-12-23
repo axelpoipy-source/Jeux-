@@ -102,7 +102,7 @@
   },
   "vue": {
     "note": "La vue d'en haut : zoom d'arrivée, vitesse de déplacement (part de la largeur visible par seconde), distance permise au-delà du bord de la cité.",
-    "zoom": 1, "vitesse": 0.7, "lissage_s": 0.12, "marge_u": 420, "marge_barre": 6, "icone_retour": "ui/branche_voyage.png", "icone_grands": "ui/icone_camp.png", "icone_metiers": "ui/barre/tribu.png", "icone_habitants": "ui/barre/tribu.png", "icone_effacer": "ui/plan_demonter.png",
+    "zoom": 1, "vitesse": 0.7, "lissage_s": 0.12, "marge_u": 420, "toucher_px": 12, "marge_barre": 6, "icone_retour": "ui/branche_voyage.png", "icone_grands": "ui/icone_camp.png", "icone_metiers": "ui/barre/tribu.png", "icone_habitants": "ui/barre/tribu.png", "icone_effacer": "ui/plan_demonter.png",
     "textes": {
       "tracer": "Glisse sur le sol pour tracer le quartier", "tracer_rien": "Pas de place ici", "effacer": "Touche une maison ou un champ à retirer",
       "retour": "Marcher", "aide_retour": "Revenir à ton personnage", "grands": "Bâtiments", "aide_grands": "Un grand bâtiment, à poser où tu veux : les bâtisseurs le montent", "metiers": "Métiers", "aide_metiers": "Qui fait quoi dans la cité", "au_travail": "%d au travail sur %d habitants", "auto": "auto", "aide_auto": "La cité choisit elle-même ce nombre", "retirer": "Retirer", "grotte": "Sors d'abord de la grotte"

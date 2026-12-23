@@ -18,6 +18,7 @@ var _noeuds: Dictionary = {}       # numéro de lot -> son dessin
 var _index: Dictionary = {}        # morceau de carte -> [{"k", "zone", "solide"}] des lots commencés
 var _rues: Dictionary = {}         # numéro de quartier -> son calque de rues
 var _passants: Array = []
+var regne: Node = null             # gouverner la cité (scripts/regne.gd), la troisième étape
 var _attente := 0.0
 var _tour := 0
 var _credit := 0.0                 # travail des bâtisseurs pas encore posé
@@ -34,6 +35,9 @@ func conf() -> Dictionary:
 func configurer(c: Node2D, p: Node) -> void:
 	carte = c
 	partie = p
+	regne = preload("res://scripts/regne.gd").new()
+	add_child(regne)
+	regne.configurer(self, partie)
 	for q in conf()["quartiers"]:
 		for b in q["batiments"]:
 			_recettes[b["recette"]] = partie.camp.recette(b["recette"])
@@ -89,6 +93,7 @@ func _process(delta: float) -> void:
 		if peut_naitre() and not partie.hud._bandeau_lu():      # le nouvel âge d'abord
 			fonder()
 		return
+	regne.suivre()
 	compter(dj)
 	_suivre_passants()
 
@@ -105,11 +110,12 @@ func compter(dj: float) -> void:
 	var m := metiers()
 	var pop := float(c["population"])
 	var recolte := rations_par_jour(m)
-	c["vivres"] = clampf(float(c["vivres"]) + (recolte - pop) * dj, 0.0, maxf(pop, 1.0) * float(conf()["rations"]["jours_max"]))
+	c["vivres"] = clampf(float(c["vivres"]) + (recolte - pop * regne.effet("rations")) * dj, 0.0, maxf(pop, 1.0) * float(conf()["rations"]["jours_max"]))
 	_produire(m, dj)
-	_batir(float(m.get("batisseur", 0)) * float(metier("batisseur")["gestes"]) * dj)
+	_batir(float(m.get("batisseur", 0)) * float(metier("batisseur")["gestes"]) * regne.effet("chantier") * dj)
 	_etudier(m, dj)
 	_grandir(recolte, dj)
+	regne.compter(dj)
 
 
 func rations_par_jour(m: Dictionary) -> float:
@@ -120,7 +126,7 @@ func rations_par_jour(m: Dictionary) -> float:
 
 func rations_par_paysan() -> float:
 	var d := metier("paysan")
-	return float(d["rations"]) * _bonus(d.get("rations_selon_savoirs", {}))
+	return float(d["rations"]) * _bonus(d.get("rations_selon_savoirs", {})) * regne.effet("recolte")
 
 
 func _bonus(selon: Dictionary) -> float:
@@ -149,7 +155,7 @@ func _produire(m: Dictionary, dj: float) -> void:
 		var n := int(m.get(d["id"], 0))
 		if d.get("par_atelier", false):
 			n = mini(n, postes(d["id"]))
-		var part := n * dj
+		var part: float = n * dj * regne.effet("matieres")
 		var utile := false            # une matière au moins a encore de la place
 		for id in d["produit"]:
 			utile = utile or float(s.get(id, 0.0)) < plafond
@@ -168,7 +174,7 @@ func _etudier(m: Dictionary, dj: float) -> void:
 	if n <= 0:
 		return
 	var c: Dictionary = Etat.cite
-	c["savoir"] = float(c.get("savoir", 0.0)) + float(metier("scribe")["savoir"]) * sqrt(float(n)) * dj
+	c["savoir"] = float(c.get("savoir", 0.0)) + float(metier("scribe")["savoir"]) * sqrt(float(n)) * regne.effet("savoir") * dj
 	if float(c["savoir"]) >= 1.0:
 		c["savoir"] = float(c["savoir"]) - 1.0
 		Technologies.gagner(1, "cite:scribes")
@@ -188,7 +194,7 @@ func _grandir(recolte: float, dj: float) -> void:
 		c["famine_dite"] = false
 	if frein() != "":
 		return
-	var gain := (pop * float(g["croissance_jour"]) + float(g["arrivees_jour"])) * dj * clampf(Etat.etat_tribu / 100.0, 0.4, 1.0)
+	var gain: float = (pop * float(g["croissance_jour"]) + float(g["arrivees_jour"])) * dj * regne.effet("arrivees") * clampf(Etat.etat_tribu / 100.0, 0.4, 1.0)
 	c["population"] = minf(float(plafond()), pop + gain)
 
 
@@ -339,7 +345,6 @@ func _repartir() -> Dictionary:
 	return res
 
 
-## Assez de paysans pour nourrir la cité et refaire ses réserves, sans dépasser une grande part des bras.
 ## Les champs tracés, même pas encore défrichés, suffisent-ils à nourrir tout le monde en gardant une réserve ?
 func champs_a_tracer() -> bool:
 	var prevus := postes("paysan")
@@ -350,6 +355,7 @@ func champs_a_tracer() -> bool:
 	return prevus * rations_par_paysan() < population() * float(conf()["rations"]["surplus"])
 
 
+## Assez de paysans pour nourrir la cité et refaire ses réserves, sans dépasser une grande part des bras.
 func _paysans_qu_il_faut() -> int:
 	var pop := float(Etat.cite["population"])
 	var but := pop * (1.0 if jours_de_vivres() > float(conf()["rations"]["jours_max"]) * 0.8 else float(conf()["rations"]["surplus"])) + float(Etat.membres.size())

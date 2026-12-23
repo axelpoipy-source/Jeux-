@@ -64,6 +64,7 @@ var chantiers: Dictionary = {}      # data/chantiers.json : pièces de chaque b�
 var camp: Dictionary = {}           # data/camp.json : campement (tâches, logement, réserves)
 var reglages: Dictionary = {}       # data/reglages.json : panneau Réglages et options (curseurs de volume)
 var monde_vivant: Dictionary = {}   # data/monde_vivant.json : tribus, villages et routes qui grandissent avec le joueur
+var regne: Dictionary = {}          # data/regne.json : gouverner la cité (titres, héritiers, décrets, expéditions)
 var cite: Dictionary = {}           # data/cite.json : la cité (habitants, métiers, quartiers, vue d'en haut)
 var carte: Dictionary = {}          # data/carte/generation.json : carte vue de dessus (terrains, biomes, peuplement)
 var emprises: Dictionary = {}       # data/carte/emprises.json : boîte visible et base de chaque dessin du décor
@@ -180,6 +181,7 @@ func charger() -> void:
 	monde_vivant = _lire(RACINE + "monde_vivant.json")
 	camp = _lire(RACINE + "camp.json")
 	cite = _lire(RACINE + "cite.json")
+	regne = _lire(RACINE + "regne.json")
 	chantiers = _lire(RACINE + "chantiers.json").get("batiments", {})
 	reglages = _lire(RACINE + "reglages.json")
 	alimentation = _lire(RACINE + "alimentation.json")

@@ -9,9 +9,8 @@ et des paysans ; une transition en trois temps.
 1. **Préhistoire** : on joue son personnage, chaque bâtiment se pose à la main. Rien ne change.
 2. **Antiquité, dès le bronze maîtrisé** (fait, 23/12) : on garde son personnage, mais la construction passe
    par une vue d'en haut, « un peu comme si on était un dieu ». La cité vit seule.
-3. **Plus tard** (à faire, moment à confirmer avec Axel, Moyen Âge supposé) : on gouverne sans personnage
-   incarné ; le titre change au fil du temps (chef, roi, empereur, maire), un héritier succède au dirigeant,
-   des expéditions partent chercher les matériaux.
+3. **Moyen Âge** (fait, 23/12 ; moment supposé, à confirmer avec Axel) : on gouverne sans personnage incarné.
+   Commence à la charrue lourde ; pour le déplacer, changer `savoir` dans `data/regne.json`.
 
 ## Étape 2 en jeu
 
@@ -36,11 +35,28 @@ et des paysans ; une transition en trois temps.
   Sans vivres, les habitants s'en vont peu à peu.
 - **Marcher** (ou Échap) ramène au personnage. On peut traverser la ville à pied.
 
+## Étape 3 en jeu
+
+- **Le règne** : la vue d'en haut ne se quitte plus, « Marcher » laisse la place à « Expéditions » et « Gouverner ».
+  Celui qu'on dirigeait devient le souverain et vit près du feu. Échap ouvre les réglages.
+- **Titre** : chef, puis roi ou reine à 400 habitants, empereur ou impératrice à 3 000, maire à la révolution industrielle.
+  Il fixe le nombre de décrets et d'expéditions à la fois, et ne se perd pas.
+- **Lignée** : un souverain vieillit d'un an par journée, meurt entre 56 et 74 ans (jamais avant 12 ans de règne). Le plus
+  jeune adulte de la tribu prend sa place aussitôt, et le joueur peut en préférer un autre. Chacun a un caractère qui aide
+  la cité. Sans héritier, un enfant de la cité se présente : la vieillesse ne fait jamais perdre la partie.
+- **Décrets** : moissons, grands travaux, fêtes, écoles. Chacun donne et coûte.
+- **Expéditions** : chasse, cueillette, rivage, mines, caravane, terres inconnues. Des habitants partent avec leurs vivres et
+  rapportent à la réserve de la tribu ce que le personnage allait chercher ; leurs trouvailles éclairent les savoirs. L'or et
+  l'argent restent très rares.
+- **Toucher d'en haut** un four, une réserve, un marchand ou un membre de la tribu ouvre sa fenêtre.
+
 ## Où c'est écrit
 
 `data/cite.json` (tous les nombres, métiers, quartiers, textes), `scripts/cite.gd` (compte et dessin),
 `scripts/rues.gd`, `scripts/passant.gd`, `scripts/vue_cite.gd` (vue d'en haut, fenêtre des métiers). L'état est dans
-`Etat.cite`, sauvegardé avec la partie. Vérifier : `tests/test_cite.gd`, `tests/capture_cite.gd`.
+`Etat.cite`, sauvegardé avec la partie. Troisième étape : `data/regne.json`,
+`scripts/regne.gd`, `scripts/fenetre_regne.gd`, état dans `Etat.cite["regne"]`. Vérifier : `tests/test_cite.gd`,
+`tests/test_regne.gd`, `tests/capture_cite.gd`, `tests/capture_regne.gd`.
 
 ## Rythme voulu
 

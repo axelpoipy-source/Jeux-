@@ -14,6 +14,7 @@ var _etat: HBoxContainer = null
 var _parole: Label = null
 var _calque: Node2D = null             # les parcelles qu'on est en train de tracer, dans le monde
 var _tenu := false
+var _appui := Vector2.INF              # écran : où le pointeur s'est posé, tant qu'il n'a pas glissé
 var _depuis := Vector2.ZERO            # monde : où le tracé a commencé
 var _dernier := Vector2.ZERO           # écran : dernier point du pointeur
 var _gene: Array = []
@@ -60,6 +61,9 @@ func configurer(h: CanvasLayer) -> void:
 	_bouton(rangee, "effacer", c["icone_effacer"], t["retirer"], t["effacer"], func(): choisir("effacer"))
 	_bouton(rangee, "grands", c["icone_grands"], t["grands"], t["aide_grands"], func(): choisir(""); hud.basculer("camp"))
 	_bouton(rangee, "metiers", c["icone_metiers"], t["metiers"], t["aide_metiers"], func(): choisir(""); hud.basculer("metiers"))
+	var g: Dictionary = Donnees.regne["textes"]
+	_bouton(rangee, "expeditions", "ui/branche_voyage.png", g["expeditions"], g["aide_expeditions"], func(): choisir(""); hud.basculer("expeditions"))
+	_bouton(rangee, "regne", "ui/couronne.png", g["gouverner"], g["aide_gouverner"], func(): choisir(""); hud.basculer("regne"))
 	_bouton(rangee, "retour", c["icone_retour"], t["retour"], t["aide_retour"], func(): partie.fermer_vue_haute())
 
 
@@ -88,12 +92,21 @@ func montrer(oui: bool) -> void:
 		_calque.queue_free()
 	_calque = null
 	if oui:
+		_montrer_boutons()
 		_habiller()
 		_calque = Node2D.new()
 		_calque.z_index = 48
 		_calque.draw.connect(_dessiner_trace)
 		partie.monde.add_child(_calque)
 		_maj()
+
+
+## Gouverner et les expéditions viennent avec la troisième étape ; « Marcher » s'en va alors.
+func _montrer_boutons() -> void:
+	var g: bool = partie.gouverne()
+	_boutons["regne"].visible = g
+	_boutons["expeditions"].visible = g
+	_boutons["retour"].visible = not g
 
 
 ## La barre prend l'habillage de l'âge où l'on est, sur un bord plus fin que les fenêtres.
@@ -162,6 +175,8 @@ func entree(event: InputEvent) -> bool:
 			if outil != "":
 				choisir("")
 			else:
+				if partie.gouverne():
+					hud.basculer("menu")
 				partie.fermer_vue_haute()
 			return true
 		for a in ["agir", "utiliser", "suivant"]:
@@ -173,6 +188,7 @@ func entree(event: InputEvent) -> bool:
 func _presser(ecran: Vector2) -> void:
 	_tenu = true
 	_dernier = ecran
+	_appui = ecran
 	if outil == "effacer":
 		_tenu = false
 		var l: Dictionary = partie.monde.cite.lot_sous(hud._point_du_monde(ecran))
@@ -186,6 +202,8 @@ func _presser(ecran: Vector2) -> void:
 
 
 func _glisser(ecran: Vector2) -> void:
+	if _appui != Vector2.INF and ecran.distance_to(_appui) > float(Donnees.cite["vue"]["toucher_px"]):
+		_appui = Vector2.INF
 	if outil == "":
 		partie.deplacer_regard((_dernier - ecran) / partie.monde.get_canvas_transform().get_scale(), true)
 	else:
@@ -194,6 +212,8 @@ func _glisser(ecran: Vector2) -> void:
 
 
 func _relacher(ecran: Vector2) -> void:
+	if outil == "" and _appui != Vector2.INF and partie.gouverne():
+		partie.toucher_d_en_haut(hud._point_du_monde(ecran))
 	if outil != "":
 		_tracer_jusqu_a(ecran)
 		var n: int = partie.monde.cite.tracer(outil, _cadre)
@@ -208,6 +228,7 @@ func _relacher(ecran: Vector2) -> void:
 ## Le doigt quitte la terre (ou un deuxième doigt arrive pour zoomer) : le tracé en cours s'oublie.
 func lacher() -> void:
 	_tenu = false
+	_appui = Vector2.INF
 	_parcelles = []
 	_gene = []
 	if is_instance_valid(_calque):
