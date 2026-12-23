@@ -16,6 +16,10 @@
         {
           "icone": "ui/icone_logement.png",
           "texte": "Dans une hutte, on dort à l'intérieur : seuls de petits z en sortent."
+        },
+        {
+          "icone": "ui/livre_sommaire.png",
+          "texte": "« Que ramasser ? » se range en chapitres, comme le livre : coche-les d'un seul toucher."
         }
       ]
     },
