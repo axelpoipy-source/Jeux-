@@ -150,11 +150,29 @@ func _repere(tex: Texture2D, c: Vector2, centre := false, au_bord := false) -> v
 	var t := tex.get_size()
 	var pos := p - Vector2(t.x / 2, t.y / 2 if centre else t.y)
 	if au_bord:
-		pos = pos.clamp(Vector2(2, 2), size - t - Vector2(2, 2))
+		var dedans := pos.clamp(Vector2(2, 2), size - t - Vector2(2, 2))
+		if dedans.distance_to(pos) > 1.0:
+			_loin(c, dedans + t / 2.0, t)
+		pos = dedans
 	if pos.x + t.x < 0 or pos.y + t.y < 0 or pos.x > size.x or pos.y > size.y:
 		return
 	var e := float(Donnees.ECHELLE_ART)
 	draw_texture(tex, (pos * e).round() / e)
+
+
+## Repère hors de la vue : à côté, le temps qu'il faut pour y aller à pied. Sans lui, collé au bord, il
+## paraissait tout proche (critique du 23/12).
+func _loin(c: Vector2, milieu: Vector2, t: Vector2) -> void:
+	var police := get_theme_default_font()
+	if partie == null or partie.humain == null or police == null:
+		return
+	var s: float = (c * float(atlas.case_u)).distance_to(_ici()) / maxf(1.0, partie.humain.vitesse)
+	var mot := str(Donnees.atlas.get("marche", "%d min")) % maxi(1, ceili(s / 60.0))
+	var corps := int(Donnees.atlas.get("taille_marche", 7))
+	var l := police.get_string_size(mot, HORIZONTAL_ALIGNMENT_LEFT, -1, corps).x
+	# vers l'intérieur de la carte
+	var x := milieu.x + t.x / 2.0 + 2.0 if milieu.x < size.x / 2.0 else milieu.x - t.x / 2.0 - 2.0 - l
+	draw_string(police, Vector2(x, clampf(milieu.y + corps * 0.35, corps, size.y - 2.0)).round(), mot, HORIZONTAL_ALIGNMENT_LEFT, -1, corps, _encre)
 
 
 ## Icône d'un repère : l'image donnée, sinon le dessin de l'objet en petit (hud._icone_objet).

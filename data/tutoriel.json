@@ -118,7 +118,7 @@
         "indispensable": true,
         "icone": "ui/icone_camp.png",
         "objectif": "Allume le feu de la tribu",
-        "explication": "Vous voilà deux ! Un grand feu cerclé de 4 pierres fixe la tribu : ce sera votre campement, et chacun y aura sa tâche.",
+        "explication": "Vous voilà deux ! Un grand feu, 6 bois cerclés de 4 pierres, fixe la tribu : ce sera votre campement, et chacun y aura sa tâche.",
         "condition": {
           "evenement": "feu_tribu_allume"
         }
@@ -137,7 +137,7 @@
         "indispensable": true,
         "icone": "ui/ressources/cordelette.png",
         "objectif": "Apprends les cordes de fibres",
-        "explication": "Arrache des herbes et des fibres : chaque trouvaille t'apporte des points. Dans l'arbre, la branche des cordes s'ouvre après la taille du silex.",
+        "explication": "Arrache des herbes et des fibres : chaque trouvaille t'apporte des points. Dans l'arbre, les cordes suivent la maîtrise du feu.",
         "condition": {
           "savoir": "cordes_fibres",
           "etat": "maitrisee"
@@ -148,7 +148,7 @@
         "indispensable": true,
         "icone": "ui/ressources/panier.png",
         "objectif": "Apprends la vannerie",
-        "explication": "Tords une cordelette à l'atelier, puis suis la branche : après les cordes vient la vannerie, l'art de tresser.",
+        "explication": "Tords 3 fibres d'ortie ou de jonc à l'atelier : c'est une cordelette. Puis suis la branche : après les cordes vient la vannerie, l'art de tresser.",
         "condition": {
           "savoir": "vannerie",
           "etat": "maitrisee"
@@ -253,7 +253,7 @@
       }
     ],
     "rappels": [
-      {"id": "tribu_faim", "icone": "ui/besoin_nourriture.png", "objectif": "Nourris la tribu", "explication": "Les vivres ne tiendront pas jusqu'à demain. Cueille, pêche ou chasse, et rapporte tout au camp. À bout de forces, un des tiens mourrait à chaque aube.", "quand": {"vivres_sous": 1}, "urgent": {"toutes": [{"vivres_sous": 1}, {"etat_tribu_sous": 40}]}, "fin": {"vivres_des": 1.5}, "cible": {"aliment": true}, "duree_max_s": 60},
+      {"id": "tribu_faim", "icone": "ui/besoin_nourriture.png", "objectif": "Nourris la tribu", "explication": "Les vivres ne tiendront pas jusqu'à demain. Cueille, pêche ou chasse, et rapporte tout au camp. À bout de forces, un des tiens mourrait à chaque aube.", "quand": {"vivres_sous": 1}, "urgent": {"une_de": [{"vivres_sous": 0.3}, {"toutes": [{"vivres_sous": 1}, {"etat_tribu_sous": 40}]}]}, "fin": {"vivres_des": 1.5}, "cible": {"aliment": true}, "duree_max_s": 60},
       {"id": "tribu_soif", "icone": "ui/besoin_eau.png", "objectif": "Donne de l'eau au camp", "explication": "Le camp est trop loin de l'eau. Dans l'arbre, le trou d'eau suit le feu : apprends-le, puis creuse-le près du feu. Toute la tribu y boira.", "cible": {"recette": "creuser_trou_eau"}, "quand": {"eau_au_camp": false}, "urgent": {"toutes": [{"eau_au_camp": false}, {"etat_tribu_sous": 40}]}, "fin": {"eau_au_camp": true}, "duree_max_s": 60},
       {
         "id": "soif",
@@ -366,7 +366,7 @@
         },
         "duree_max_s": 16
       },
-      {"id": "nuit_feu_loin", "icone": "ui/icone_camp.png", "objectif": "Rejoins un feu", "explication": "La nuit tombe et aucun feu ne brûle près de toi. Rentre au camp, ou rallume un feu : il fait froid et les bêtes rôdent.", "quand": {"toutes": [{"nuit": true}, {"sans_feu": 900}, {"evenement": "feu_allume"}]}, "fin": {"nuit": false}, "duree_max_s": 16}
+      {"id": "nuit_feu_loin", "icone": "ui/icone_camp.png", "objectif": "Rejoins un feu", "explication": "La nuit tombe et aucun feu ne brûle près de toi. Rentre au camp, ou rallume un feu : il fait froid et les bêtes rôdent.", "cible": {"feu": true}, "quand": {"toutes": [{"nuit": true}, {"sans_feu": 900}, {"evenement": "feu_allume"}]}, "urgent": {"toutes": [{"nuit": true}, {"sans_feu": 900}, {"evenement": "feu_allume"}]}, "fin": {"une_de": [{"nuit": false}, {"feu_proche": 900}]}, "duree_max_s": 16}
     ]
   }
 }

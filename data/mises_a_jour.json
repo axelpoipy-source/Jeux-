@@ -2,13 +2,24 @@
   "note": "Notes de mises à jour montrées dans le petit onglet discret (rouleau de peau). La plus récente EN PREMIER. Une entrée par publication : id unique (date + lettre), date lisible, notes courtes pour un joueur (une phrase, sans jargon), chacune avec une icône (chemin sous assets/, 20x20 px fins conseillé). Marche à suivre : CLAUDE.md, section « Notes de mises à jour ».",
   "mises_a_jour": [
     {
-      "id": "2026-12-23j",
+      "id": "2026-12-23k",
       "date": "23 décembre, après-midi",
       "notes": [
         {"icone": "ui/ressources/pain.png", "texte": "Bâtis un four à pain : deux farines donnent trois belles miches."},
         {"icone": "ui/ressources/araire.png", "texte": "Fabrique un araire, et ton champ donne encore plus de grain."},
         {"icone": "ui/ressources/brique.png", "texte": "Bâtis un grand bain de briques : on s'y lave, et toute la tribu va mieux."},
         {"icone": "ui/ressources/disque_ciel.png", "texte": "Incruste d'or le disque du ciel : tes savoirs suivants coûtent moins de points."}
+      ]
+    },
+    {
+      "id": "2026-12-23j",
+      "date": "23 décembre, après-midi",
+      "notes": [
+        {"icone": "ui/guide/main.png", "texte": "Le guide te prévient tant que la tribu a faim, ou que tu passes la nuit loin d'un feu."},
+        {"icone": "ui/icone_camp.png", "texte": "À quelques pas du feu, tu peux déjà cuire ; trop loin, l'atelier te dit de t'en rapprocher."},
+        {"icone": "ui/besoin_sante.png", "texte": "Touche le cœur de la tribu : il te dit pourquoi elle s'affaiblit et comment elle se remet."},
+        {"icone": "ui/icone_carte.png", "texte": "Sur la carte, un repère lointain t'indique à combien de minutes de marche il se trouve."},
+        {"icone": "ui/ressources/pierre.png", "texte": "Une nouvelle partie te donne assez de pierres près du départ pour ton premier camp."}
       ]
     },
     {

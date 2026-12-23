@@ -466,6 +466,7 @@ func _poser_pres_du_depart(depart: Vector2, id: String, d: Array, sel: String, e
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash([Etat.graine, sel])
 	var pose: Node = null
+	var rayon := _rayon_solide(id)
 	for essai in 60:
 		var a := rng.randf() * TAU
 		var q := (depart + Vector2(cos(a), sin(a)) * rng.randf_range(float(d[0]), float(d[1]))).round()
@@ -477,6 +478,9 @@ func _poser_pres_du_depart(depart: Vector2, id: String, d: Array, sel: String, e
 		if is_instance_valid(_grotte_depart) and _emprise_grotte(_grotte_depart.position, Donnees.carte["depart"]["grotte"]).has_point(q):
 			continue        # caché derrière la grotte, ou sur le pas de sa porte
 		if monde.eau_a(q) != 0 or not monde.libre(q, 10.0) or not _rejoignable(depart, q) or _encombre(q, ecart):
+			continue
+		# les derniers essais se contentent d'une place serrée, plutôt que de ne rien poser
+		if essai < 45 and _bouche_le_passage(q, rayon):
 			continue
 		pose = monde.placer_objet(id, q)
 		break
@@ -491,6 +495,30 @@ func _rejoignable(a: Vector2, b: Vector2) -> bool:
 		if monde.eau_bloque(q) and not monde.sur_pont(q):
 			return false
 	return true
+
+
+## Rayon solide qu'aurait cet objet (« peuplement » « solides »), 0 si l'on marche dessus.
+func _rayon_solide(id: String) -> float:
+	var def: Dictionary = Donnees.objets.get(id, {})
+	var solides: Dictionary = Donnees.carte.get("peuplement", {}).get("solides", {})
+	var part := float(solides.get(id, solides.get(def.get("categorie", ""), 0.0)))
+	return FabriqueSprites.taille(def["sprite"]).x * part if part > 0.0 else 0.0
+
+
+## Un objet solide posé en q laisserait-il un passage trop étroit avec un autre (grotte, arbre, rocher) ?
+## Un tas de pierres contre la grotte coinçait le personnage entre les deux (23/12).
+func _bouche_le_passage(q: Vector2, rayon: float) -> bool:
+	if rayon <= 0.0:
+		return false
+	var passage := float(Donnees.carte.get("depart", {}).get("passage_px", 24))
+	for o in monde.autour(q, rayon + passage + 40.0):
+		if not o.visible or o.rayon_solide <= 0.0:
+			continue
+		var d: Vector2 = q - o.position
+		d.y *= 2.0      # emprise au sol aplatie, comme carte.libre
+		if d.length() < rayon + o.rayon_solide + passage:
+			return true
+	return false
 
 
 func _encombre(q: Vector2, ecart: float) -> bool:
@@ -1135,6 +1163,19 @@ func hors_atelier(r: Dictionary) -> bool:
 	return r.get("camp_seulement", false) or r.get("camp", false)
 
 
+## À quelle distance du feu, de la grotte… une recette se fait (data/controles.json « lieux »).
+static func portee_lieu(r: Dictionary) -> float:
+	var l: Dictionary = Donnees.toucher.get("lieux", {})
+	var defaut = l.get("defaut", {}).get("portee_px", 40)
+	return float(r.get("portee_px", l.get(str(r.get("pres_de", "")), {}).get("portee_px", defaut)))
+
+
+static func _trop_loin_du_lieu(id: String) -> String:
+	var l: Dictionary = Donnees.toucher.get("lieux", {})
+	var t := str(l.get(id, {}).get("texte", l.get("defaut", {}).get("texte", "%s")))
+	return t % str(Donnees.objets.get(id, {}).get("nom", id)) if "%s" in t else t
+
+
 func verifier_recette(r: Dictionary) -> Dictionary:
 	var p: Vector2 = humain.position
 	if str(r.get("pres_d_eau", "")) == "pont" and monde.traversee_a_ponter(p).is_empty():
@@ -1142,11 +1183,11 @@ func verifier_recette(r: Dictionary) -> Dictionary:
 	if r.has("pres_d_eau") and str(r["pres_d_eau"]) != "pont" and monde.eau_proche(p, 40.0).is_empty():
 		return {"ok": false, "raison": "Il faut être au bord de l'eau."}
 	if r.has("remplace") and monde.objet_place_proche(r["remplace"], p, float(r.get("portee_px", 60))) == null:
-		return {"ok": false, "raison": "Il faut être près d'un " + Donnees.objets[r["remplace"]].get("nom", r["remplace"])}
-	if r.has("pres_de") and monde.objet_id_proche(r["pres_de"], p, float(r.get("portee_px", 40))) == null:
-		if monde.objet_id_proche(r["pres_de"], p, float(r.get("portee_px", 40)), true) != null:
+		return {"ok": false, "raison": _trop_loin_du_lieu(str(r["remplace"]))}
+	if r.has("pres_de") and monde.objet_id_proche(r["pres_de"], p, portee_lieu(r)) == null:
+		if monde.objet_id_proche(r["pres_de"], p, portee_lieu(r), true) != null:
 			return {"ok": false, "raison": "Il faut d'abord rallumer le feu."}
-		return {"ok": false, "raison": "Il faut être près d'un " + Donnees.objets[r["pres_de"]].get("nom", r["pres_de"])}
+		return {"ok": false, "raison": _trop_loin_du_lieu(str(r["pres_de"]))}
 	if r.has("place_objet") and not r.has("remplace") and _point_de_pose(r) == Vector2.INF:
 		return {"ok": false, "raison": "Il faut un coin de terre sèche pour le poser."}
 	if r.get("unique", false) and r.has("place_objet"):
@@ -1219,7 +1260,7 @@ func _terminer_recette(r: Dictionary) -> void:
 		if hud and not Etat.invite:
 			hud.icone_au_point(p - Vector2(0, FabriqueSprites.taille(pose.def["sprite"]).y), hud.icone_produit(r))
 	if r.has("trace") and monde.traces:
-		var lieu: Node = monde.objet_id_proche(r.get("pres_de", ""), humain.position, 40.0) if r.has("pres_de") else null
+		var lieu: Node = monde.objet_id_proche(r.get("pres_de", ""), humain.position, portee_lieu(r)) if r.has("pres_de") else null
 		if lieu != null and lieu.def.get("support", "") == r["trace"]:
 			# la paroi lisse d'une galerie reçoit la peinture : elle la garde pour toujours
 			lieu._epuiser()

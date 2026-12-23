@@ -1043,6 +1043,7 @@ func _dessiner_tribu() -> void:
 	_zones_jauges.append([Rect2(debut, 0, x - debut, 16 * _facteur_jauges()), str(noms.get("vivres", "%s")) % JaugePoids.nombre(floorf(jours * 10.0) / 10.0)])
 	x += _nommer_jauge(x, str(noms.get("etat", "")), e,
 		_reservoir(str(conf.get("etat", "")), Vector2(x, _battement(not Etat.manques_tribu().is_empty())), e, e <= 0.2, "ui/tribu.png"))
+	_zones_jauges[-1][1] += "\n" + Etat.raison_vie()
 	x += _dessiner_cadran(x + 1)
 	_dessiner_ciel(Vector2(x + 2, 1))
 
@@ -1345,7 +1346,8 @@ func _sur_refus(texte: String) -> void:
 		return
 	_phrase_sur = null
 	_phrase_ou = _racine.get_local_mouse_position() - Vector2(0, 8)
-	_dire_phrase(texte)
+	# on regarde ailleurs : le temps de la voir
+	_dire_phrase(texte, float(Donnees.toucher.get("phrase", {}).get("facteur_fenetre", 1.6)))
 
 
 ## Un bouton grisé qu'on touche quand même dit pourquoi ; pourquoi() rend la phrase (« » : rien).
@@ -2614,6 +2616,8 @@ func _remplir_points(boite: Control) -> void:
 			et.texture = Donnees.texture(str(Technologies.conf().get("icone", "ui/point_savoir.png")))
 			et.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
 			gain.add_child(et)
+	if g.has("prix"):
+		_centrer(_ligne(boite, str(g["prix"]), "ciel_4", 240))
 	_bouton(boite, "Retour à l'arbre", func(): _ouvrir("arbre"))
 
 
@@ -3487,7 +3491,7 @@ func _ligne_commune(boite: Control) -> void:
 			str(noms.get("eau_proche" if Etat.eau_au_camp() else "eau_loin", ""))],
 		["vivres", jours / float(conf.get("jours_pleins", 3)), jours < 1.0, "%s j" % JaugePoids.nombre(floorf(jours * 10.0) / 10.0),
 			str(noms.get("vivres", "%s")) % JaugePoids.nombre(floorf(jours * 10.0) / 10.0)],
-		["etat", Etat.etat_tribu / 100.0, Etat.etat_tribu <= 20.0, "%d %%" % roundi(Etat.etat_tribu), str(noms.get("etat", ""))]]:
+		["etat", Etat.etat_tribu / 100.0, Etat.etat_tribu <= 20.0, "%d %%" % roundi(Etat.etat_tribu), "%s\n%s" % [noms.get("etat", ""), Etat.raison_vie()]]]:
 		var paire := HBoxContainer.new()
 		paire.add_theme_constant_override("separation", 1)
 		paire.tooltip_text = l[4]

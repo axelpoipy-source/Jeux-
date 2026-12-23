@@ -165,12 +165,20 @@
       "absent": "Il n'est pas là",
       "sauvegarde": "Aucune partie sauvée"
     },
+    "note_lieux": "Fabriquer demande parfois un lieu (« pres_de » d'une recette) : portee_px, distance permise au bord de l'objet (portee_px de la recette d'abord, sinon ici, sinon « defaut ») ; texte, ce qui se dit de trop loin (critique du 23/12 : à deux pas du feu, en pleine lumière, on ne pouvait pas cuire).",
+    "lieux": {
+      "defaut": {"portee_px": 40, "texte": "Rapproche-toi : %s"},
+      "feu_camp": {"portee_px": 72, "texte": "Rapproche-toi d'un feu"},
+      "grotte": {"texte": "Rapproche-toi d'une grotte"},
+      "point_eau": {"texte": "Rapproche-toi de l'eau"}
+    },
     "texte_savoir": "Il faut d'abord apprendre : %s",
     "note_phrase": "texte_trop_loin : dit au-dessus de l'endroit touché quand l'objet est hors d'atteinte. texte_bloque : le chemin vers l'objet est barré. texte_savoir : il manque un savoir déjà entrevu (« ? ») ; encore caché, l'objet garde son indice. phrase : les petites phrases sans cadre posées sur la carte (demande d'Axel, 22/12 : des mots plutôt que des signes obscurs), une seule à la fois. duree_s + duree_par_lettre_s x longueur : temps à l'écran avant de s'effacer en fondu_s ; lettres_par_ligne : au-delà, la phrase se coupe en deux lignes ; taille_pc / taille_tactile : taille des lettres.",
     "phrase": {
       "duree_s": 0.7,
       "duree_par_lettre_s": 0.04,
       "facteur_alerte": 2.5,
+      "facteur_fenetre": 1.6,
       "fondu_s": 0.35,
       "lettres_par_ligne": 34,
       "taille_pc": 7,
