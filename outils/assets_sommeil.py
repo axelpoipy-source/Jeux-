@@ -31,7 +31,7 @@ TENUES = ["", "_cape_fourrure", "_vetement_chaud", "_vetement_leger"]
 IMAGES = ["ouvert", "expire", "inspire"]
 COUVERTURES = ["moitie", "monte", "expire", "inspire"]
 ACCROUPI = (3, 4)            # ligne et image du geste « ramasser », de profil
-AUTRE_POSE = {"heros_pl_cape_fourrure": (7, 4)}      # accroupi, sa cape se dresse : on le prend à genoux (« boire »)
+AUTRE_POSE = {"heros_pl": (7, 4), "heros_pl_cape_fourrure": (7, 4)}   # accroupi, ses cheveux ou sa cape le cachent : à genoux (« boire »)
 PAUPIERE = "682a2c"
 # lit -> [dessin, tourné d'un quart de tour ?, colonnes ajoutées pour s'y étendre]
 LITS = {
@@ -138,6 +138,7 @@ def couverture(matiere, corps, part, relief):
     for y in range(C):
         vague = [0, 1, 1, 2, 1, 0, -1, -1][(y // 2) % 8] if matiere == "peaux" else [0, 2, 1, -1, 0, 1, -2][y % 7]
         plein[y, :max(0, int(round(bord + vague + abs(y - MILIEU) * 0.12)))] = False
+    plein[:MILIEU - 19] = plein[MILIEU + 20:] = False      # pas plus large que le lit : un pied peut dépasser
     plein[[0, -1], :] = plein[:, [0, -1]] = False
     loin = ndimage.distance_transform_edt(np.pad(plein, 1))[1:-1, 1:-1]
     # l'ourlet n'est pas un bord bombé : il repose sur le corps
