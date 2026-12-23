@@ -113,7 +113,7 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 - Le lit se pose à la place la plus dégagée à trois écarts au plus du personnage : au cœur d'un bois très serré, un feuillage peut encore en couvrir une partie (environ 1 essai sur 15) ; la flèche du guide y mène quand on tombe de sommeil.
 - Dormir dure quelques secondes (6 s au lit de feuilles) et remplit la jauge, de jour comme de nuit : la nuit ne passe pas plus vite pendant le sommeil.
 - Pas de dessin « allongé » dans les feuilles des personnages : le dormeur est l'image de repos tournée d'un quart de tour, posée sur le lit.
-- Le dormeur (23/12) est tiré de l'image « accroupi » de chaque personnage, basculée, et sa couverture est dessinée par `outils/assets_sommeil.py` (crédit PixelLab épuisé) : une seule pose, il ne se retourne pas. Lits de feuilles tournés et allongés à partir du dessin PixelLab. À refaire avec PixelLab quand le crédit revient.
+- Le dormeur (23/12) est tiré du geste « ramasser » (ou « boire ») de chaque personnage, basculé image par image, et les lits de feuilles sont recousus à taille d'homme à partir du dessin PixelLab (`outils/assets_sommeil.py`, crédit PixelLab épuisé) : une seule pose, il ne se retourne pas. À refaire avec PixelLab quand le crédit revient.
 - Un villageois fatigué sans lit à portée s'allonge où il est (récupère 60 %) ; le joueur, lui, a besoin d'un lit. Deux villageois peuvent dormir sur le même lit.
 - Une fois la tribu gérée en commun (feu de la tribu), la jauge de sommeil suit l'état de la tribu comme les autres besoins : on ne gère plus le sommeil de chacun.
 - La date du lit de feuilles (1,8 million d'années, *Homo erectus* dormant au sol) est une estimation ; les plus vieilles couches conservées ont 200 000 ans. `docs/arbre-prehistoire.md` ne le liste pas encore.
@@ -337,7 +337,7 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 - Dessin fait par code (`outils/assets_trou_eau.py`), PixelLab étant à zéro.
 - Les villageois marchent toujours en ligne droite, sans chercher de chemin : coincés 2 s contre un rocher, ils renoncent et font autre chose (`camp.json`, « pietine_s » ; avant, ils y piétinaient sans fin). Sur 12 graines, un villageois sur une seule n'a pas atteint le trou d'eau en quatre minutes de jeu ; la tribu a quand même son eau.
 
-- Atelier (22/12) : le sol d'herbe et la peau sont peints par code (`outils/atelier_prairie.py`, avec les plantes et cailloux déjà dessinés par PixelLab), PixelLab étant à zéro. Axel les veut par PixelLab : dès que le crédit revient, lancer `python3 outils/pixellab/commandes/lot16_atelier.py demander` (4 générations) puis `… integrer <essai de peau> <essai de sol>` après avoir choisi. Les trois boutons (fabriquer, reprendre, livre) sont aussi dessinés par code (`outils/assets_boutons_atelier.py`), autour du silex et du percuteur de PixelLab.
+- Atelier (22/12) : le sol d'herbe et la peau sont peints par code (`outils/atelier_prairie.py`, avec les plantes et cailloux déjà dessinés par PixelLab), PixelLab étant à zéro. Axel les veut par PixelLab : dès que le crédit revient, lancer `python3 outils/pixellab/commandes/lot16_atelier.py demander` (4 générations) puis `… integrer <essai de peau> <essai de sol>` après avoir choisi. Depuis le 23/12, dix autres sols (un par biome) sont peints de la même façon par `outils/atelier_sols.py` : à refaire aussi, un par génération. Les trois boutons (fabriquer, reprendre, livre) sont aussi dessinés par code (`outils/assets_boutons_atelier.py`), autour du silex et du percuteur de PixelLab.
 - Personnages incrustés dans la cinématique (22/12) : la lumière est calculée d'après la silhouette (`incruste.gdshader`), pas d'après un vrai volume ; les dessins restent ceux du jeu. La profondeur du sol est une règle unique (une unité en hauteur vaut 4,5 en travers), pas la perspective exacte de chaque décor. Soldats et foule des batailles, peints dans le décor, gardent leur pas sur place.
 
 ## Tanières d'ours (22 et 23/12)
@@ -369,7 +369,7 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 - Deux modèles de maison seulement (torchis, briques) plus la hutte : une grande ville montre beaucoup de maisons semblables.
 
 ## Choisir ce que l'on ramasse (23/12)
-- Les aliments se choisissent par famille (baies, fruits, céréales…), pas plante par plante ; une plante qui donne deux choses (orties : légume et fibres) est prise en entier dès qu'une des deux est voulue.
+- Une plante qui donne deux choses (orties : légume et fibres) est prise en entier dès qu'une des deux est cochée. Un chapitre entier coché vaut aussi pour ce qu'on n'a pas encore trouvé.
 - Le choix règle la main du joueur (cueillir, abattre, miner) ; chasser et pêcher dépendent toujours de l'outil en main, et les villageois suivent leur tâche. Un arbre qui donne bois et feuilles est abattu dès que l'un des deux est coché, hache en main. Toucher un objet précis le prend toujours.
 - L'icône du bouton est dessinée par code (`outils/assets_hud_discret.py`).
 

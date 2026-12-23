@@ -6,7 +6,8 @@ peau réaliste simplement déroulée par terre).
   avec les petites plantes, fleurs et cailloux déjà peints par PixelLab. Le motif se répète sans couture et
   dépasse la taille d'un écran : on ne voit jamais deux fois le même coin.
 - peau() : une peau d'aurochs côté poil, peinte poil par poil dans le sens du pelage (raie du dos sombre,
-  flancs clairs, pattes foncées), qui épouse le sol ; des brins d'herbe repassent par-dessus son bord.
+  flancs clairs, pattes foncées), qui épouse le sol. Son ombre et ce qui repasse sur son bord (herbe, sable,
+  neige) dépendent du sol : outils/atelier_sols.py, qui peint aussi les sols des autres biomes.
 
 Couleurs : palette de l'âge et famille PixelLab (outils/pixellab/palette_pl.py). Tirages fixés par une graine.
 Dessin provisoire : les demandes PixelLab sont prêtes (outils/pixellab/commandes/lot16_atelier.py).
@@ -322,51 +323,13 @@ def peau():
     ton = .82 + .3 * bruit(h, l, 23, 6)
     px[dessous, :3] = (np.array([196, 160, 124])[None, None] * ton[..., None])[dessous]
     px[dessous, 3] = 255
-    return poser_dans_l_herbe(Image.fromarray(np.clip(px, 0, 255).astype(np.uint8), "RGBA"))
-
-
-def poser_dans_l_herbe(im):
-    """Une peau détourée -> la même posée dans le pré : couleurs permises, ombre, brins qui passent devant le bord."""
-    l, h = im.size
-    rng = np.random.RandomState(8)
-    leve = bruit(h, l, 21, 38)
-    out = np.asarray(couleurs(im)).copy()
-    plein = out[..., 3] > 0
-    # ombre portée : pas de transparence partielle dans le jeu, elle se tramera dans l'herbe (vert presque noir)
-    ombre = np.zeros((h, l))
-    for dx, dy, f in ((2, 3, 175), (4, 6, 120), (6, 10, 60)):
-        dec = np.zeros((h, l), bool)
-        dec[dy:, dx:] = plein[:-dy, :-dx]
-        ombre = np.maximum(ombre, dec * f * (.75 + .4 * leve))
-    for dx, dy in ((-1, 0), (0, -1), (1, 0)):                        # contact : un trait doux tout autour
-        ombre = np.maximum(ombre, np.roll(plein, (dy, dx), (0, 1)) * 90)
-    libre = ~plein
-    trame = np.array([[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]]) / 16
-    trame = np.tile(trame, (h // 4 + 1, l // 4 + 1))[:h, :l]
-    out[libre, :3] = (28, 38, 25)
-    out[libre, 3] = np.where(ombre / 165 > trame + .06, 255, 0)[libre]
-    # herbe qui repasse par-dessus le bord : la peau est dans le pré, pas collée dessus
-    herbe = np.zeros((h, l, 4))
-    bas = ~plein & np.roll(plein, 3, 0)
-    cotes = ~plein & (np.roll(plein, 3, 1) | np.roll(plein, -3, 1))
-    by, bx = np.nonzero(bas | cotes)
-    touffu = bruit(h, l, 24, 26)
-    lot = [i for i in rng.permutation(len(by)) if touffu[by[i], bx[i]] > .42][:900]
-    for i in sorted(lot, key=lambda i: by[i]):
-        gros = touffu[by[i], bx[i]] - .42
-        rampe = SECS[0] if rng.rand() < .12 else VERTS[rng.randint(3)]
-        brin(herbe, h, l, bx[i] + .5, by[i] + rng.uniform(1, 5), -math.pi / 2 + rng.normal(0, .5), rng.uniform(6, 10) + 16 * gros,
-             rng.normal(0, .5), rampe, 1, rng.normal(.1, .25), boucle=False)
-    herbe = np.asarray(couleurs(Image.fromarray(np.clip(herbe, 0, 255).astype(np.uint8), "RGBA")))
-    dessus = herbe[..., 3] > 0
-    out[dessus] = herbe[dessus]
-    return Image.fromarray(out, "RGBA")
+    return couleurs(Image.fromarray(np.clip(px, 0, 255).astype(np.uint8), "RGBA"))
 
 
 def main():
     prairie().save(os.path.join(ASSETS, "ui/atelier_prairie.png"))
     peau().save(os.path.join(ASSETS, "ui/atelier_peau_bete.png"))
-    print("sol d'herbe et peau de l'atelier écrits")
+    print("sol d'herbe et peau de l'atelier écrits ; relancer outils/atelier_sols.py pour les bords de la peau")
 
 
 if __name__ == "__main__":

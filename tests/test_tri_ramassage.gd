@@ -37,6 +37,19 @@ func _case(id: String) -> Button:
 	return null
 
 
+func _ligne(chapitre: String) -> Node:
+	for l in _p.hud._panneau.find_child("Sommaire", true, false).get_children():
+		if l.get_meta("chapitre") == chapitre:
+			return l
+	return null
+
+
+func _toucher(b: Button) -> void:
+	b.pressed.emit()
+	for i in 3:
+		await process_frame
+
+
 func _objet(donne: String) -> String:
 	for id in root.get_node("Donnees").objets:
 		var d: Dictionary = root.get_node("Donnees").objets[id]
@@ -48,6 +61,9 @@ func _objet(donne: String) -> String:
 func _preparer() -> void:
 	var h: Node2D = _p.humain
 	var hud = _p.hud
+	root.size = Vector2i(960, 540)      # sans affichage, la fenêtre serait carrée et les textes démesurés
+	for i in 3:
+		await process_frame
 	hud.fermer_panneau()
 	verifier(not hud._bouton_tri.visible, "au tout début, rien à choisir : pas de bouton")
 	E.ajouter({"silex": 1, "feuilles": 1, "mure": 1, "framboise": 1})
@@ -62,16 +78,44 @@ func _preparer() -> void:
 		if c[id].get("ressource", {}).has("mure") and _baies == null:
 			_baies = _p.monde.placer_objet(id, h.position + Vector2(0, 40))
 	verifier(_p.objet_a_portee(h) == _feuilles, "sans choix, la main prend le plus proche")
+	E.tri_ramassage = ["mure"]
+	hud._tri_chapitre = ""
 	hud.basculer("tri")
-	verifier(_case("silex") != null and _case("baies") != null and _case("mure") == null, "les baies se choisissent en famille")
-	verifier(_case("argile") == null, "une ressource inconnue n'est pas dévoilée")
-	_case("silex").pressed.emit()
+	verifier(hud._tri_chapitre == "baies" and _ligne("pierres") != null, "le sommaire du livre, ouvert là où quelque chose est coché")
+	verifier(_ligne("metaux") == null, "un chapitre sans rien de connu n'est pas montré")
+	verifier(_case("mure") != null and _case("framboise") != null and _case("myrtille") == null, "le chapitre montre les baies connues, pas les autres")
+	await _toucher(_ligne("").get_node("Case"))
+	verifier(E.tri_ramassage.is_empty(), "« Tout » : plus rien n'est coché")
+	await _toucher(_ligne("pierres").get_node("Ouvrir"))
+	verifier(E.tri_ramassage.is_empty() and _case("silex") != null and _case("mure") == null, "toucher un chapitre l'ouvre sans rien cocher")
+	await _toucher(_case("silex"))
 	verifier(E.tri_ramassage == ["silex"], "toucher le silex : on ne ramasse plus que lui")
-	_case("baies").pressed.emit()
-	verifier(E.tri_ramassage == ["silex", "baies"], "on peut en choisir plusieurs")
-	verifier(not T.ecarte(_silex) and not T.ecarte(_baies) and T.ecarte(_feuilles), "silex et mûres gardés, feuilles laissées")
-	_case("baies").pressed.emit()
-	verifier(E.tri_ramassage == ["silex"], "toucher encore la retire")
+	await _toucher(_ligne("baies").get_node("Case"))
+	verifier(E.tri_ramassage == ["silex", "chapitre:baies"], "la case d'une ligne coche le chapitre entier")
+	verifier(T.pris("myrtille") and not T.ecarte(_silex) and not T.ecarte(_baies) and T.ecarte(_feuilles), "silex et toutes les baies gardés, feuilles laissées")
+	await _toucher(_case("mure"))
+	verifier(E.tri_ramassage == ["silex", "framboise"], "retirer une baie garde les autres")
+	await _toucher(_ligne("baies").get_node("Case"))
+	await _toucher(_ligne("baies").get_node("Case"))
+	verifier(E.tri_ramassage == ["silex"], "la case retouchée retire le chapitre")
+	verifier(T.relire(["silex", "baies", "rien"]) == ["silex", "chapitre:baies"], "un choix sauvé avant les chapitres se relit")
+	# le pire cas : tout est connu ; la fenêtre tient à l'écran sans défiler, donc sans piège au doigt
+	var connues: Dictionary = E.ressources_connues.duplicate()
+	for r in T.choix():
+		E.ressources_connues[r] = true
+	var entiers := true
+	for chap in T.sommaire():
+		hud._tri_chapitre = chap["id"]
+		hud._remplir(null)
+		for i in 4:
+			await process_frame
+		var taille: Vector2 = hud._panneau.size * hud._panneau.scale
+		if taille.y > 270.0 or taille.x > 480.0 or not hud._panneau.find_children("*", "ScrollContainer", true, false).is_empty():
+			entiers = false
+			verifier(false, "le chapitre %s tient à l'écran (%s)" % [chap["id"], taille])
+	verifier(entiers, "tous les chapitres remplis tiennent à l'écran sans défiler")
+	E.ressources_connues.clear()
+	E.ressources_connues.merge(connues)
 	var d: Dictionary = JSON.parse_string(JSON.stringify(E.vers_dict()))
 	verifier(d["tri_ramassage"] == ["silex"] and not E.vers_dict_pour(0).has("tri_ramassage"), "le choix est dans la sauvegarde, pas envoyé aux invités")
 	E.tri_ramassage = []
@@ -125,6 +169,14 @@ func _arbres_et_roches(h: Node2D) -> void:
 		o.visible = true
 
 
+## À part : un « await » dans _process en ferait une coroutine, et la boucle s'arrêterait.
+func _lancer() -> void:
+	await _preparer()
+	_temps = 0.0
+	_etape = 1
+	Input.action_press("agir")
+
+
 func _process(delta: float) -> bool:
 	_n += 1
 	if _n == 3:
@@ -134,15 +186,13 @@ func _process(delta: float) -> bool:
 	_temps += delta
 	match _etape:
 		0:
-			_preparer()
-			_temps = 0.0
-			_etape = 1
-			Input.action_press("agir")
+			_etape = -1
+			_lancer()
 		1:
 			if E.quantite("silex") >= 2 and _temps > 6.0 or _temps > 25.0:
 				verifier(E.quantite("silex") >= 2, "touche tenue : il va prendre le silex")
 				verifier(E.quantite("feuilles") == 1 and E.quantite("mure") == 1, "et laisse feuilles et mûres")
-				E.choisir_ramassage("")
+				T.tout()
 				_temps = 0.0
 				_etape = 2
 		2:

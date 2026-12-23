@@ -11,7 +11,7 @@ const GRAND := 3.0
 var hud: Node
 var _conf: Dictionary = {}
 var _grille: GridContainer
-var _defile: ScrollContainer
+var _defile: Defile
 
 
 func construire(h: Node) -> void:
@@ -203,15 +203,14 @@ class Pastilles extends Control:
 # ------------------------------------------------------------------ le contenu du sac
 func _contenu(parent: Control) -> void:
 	var cote := float(Donnees.inventaire.get("case", 23))
-	_defile = ScrollContainer.new()
-	_defile.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_defile = Defile.new()
 	parent.add_child(_defile)
 	_grille = hud.grille_inventaire(_defile, hud._toucher_sac, Callable(), -1, null, cote)
 	var mieux := Etat.vetement_conseille()
 	for c in _grille.get_children():
 		var id := str(c.get_meta("ressource", ""))
 		# du sac à la barre du bas ou sur le personnage, et retour au sac, en glissant
-		c.set_drag_forwarding(func(_p): return BarreInventaire.paquet(c, id) if id != "" else null,
+		c.set_drag_forwarding(func(_p): return BarreInventaire.paquet(c, id) if id != "" and not Defile.en_cours(c) else null,
 			func(_p, d): return d is Dictionary and (d.get("case", "") != "" or d.has("emplacement")), _recevoir)
 		if id == "":
 			continue

@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://lr1onx5a6f5a"
-path="res://.godot/imported/couverture_peaux_tribu_pl_enfant.png-1c3b980af39dab17ffd9fee377ee28e7.ctex"
+uid="uid://dac6tu5v7q7hv"
+path="res://.godot/imported/sol_marais.png-378635e9171800e4de3700648b5d0885.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/sommeil/couverture_peaux_tribu_pl_enfant.png"
-dest_files=["res://.godot/imported/couverture_peaux_tribu_pl_enfant.png-1c3b980af39dab17ffd9fee377ee28e7.ctex"]
+source_file="res://assets/ui/atelier/sol_marais.png"
+dest_files=["res://.godot/imported/sol_marais.png-378635e9171800e4de3700648b5d0885.ctex"]
 
 [params]
 
