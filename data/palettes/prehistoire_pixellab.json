@@ -2001,6 +2001,27 @@
   "sprites/sommeil/tribu_pl_femme.png",
   "sprites/sommeil/tribu_pl_homme.png",
   "sprites/sommeil/z.png",
-  "sprites/outils_main/filet_ouvert.png"
+  "sprites/outils_main/filet_ouvert.png",
+  "ui/atelier/bord_prairie.png",
+  "ui/atelier/sol_foret.png",
+  "ui/atelier/bord_foret.png",
+  "ui/atelier/sol_marais.png",
+  "ui/atelier/bord_marais.png",
+  "ui/atelier/sol_savane.png",
+  "ui/atelier/bord_savane.png",
+  "ui/atelier/sol_desert.png",
+  "ui/atelier/bord_desert.png",
+  "ui/atelier/sol_plage.png",
+  "ui/atelier/bord_plage.png",
+  "ui/atelier/sol_toundra.png",
+  "ui/atelier/bord_toundra.png",
+  "ui/atelier/sol_montagne.png",
+  "ui/atelier/bord_montagne.png",
+  "ui/atelier/sol_neige.png",
+  "ui/atelier/bord_neige.png",
+  "ui/atelier/sol_rive.png",
+  "ui/atelier/bord_rive.png",
+  "ui/atelier/sol_grotte.png",
+  "ui/atelier/bord_grotte.png"
  ]
 }

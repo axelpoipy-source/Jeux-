@@ -2,6 +2,15 @@
   "note": "Notes de mises à jour montrées dans le petit onglet discret (rouleau de peau). La plus récente EN PREMIER. Une entrée par publication : id unique (date + lettre), date lisible, notes courtes pour un joueur (une phrase, sans jargon), chacune avec une icône (chemin sous assets/, 20x20 px fins conseillé). Marche à suivre : CLAUDE.md, section « Notes de mises à jour ».",
   "mises_a_jour": [
     {
+      "id": "2026-12-23zg",
+      "date": "23 décembre, soir (5)",
+      "notes": [
+        {"icone": "ui/ressources/peau.png", "texte": "Le sol sous la peau de ton atelier est celui du pays où tu es : forêt, désert, marais, plage, montagne…"},
+        {"icone": "ui/saison_hiver.png", "texte": "L'hiver, tu fabriques dans la neige ; sous terre, sur la roche de la grotte."},
+        {"icone": "ui/icone_fabriquer.png", "texte": "L'herbe, le sable ou la neige repasse un peu sur les bords de la peau."}
+      ]
+    },
+    {
       "id": "2026-12-23zf",
       "date": "23 décembre, soir (4)",
       "notes": [
