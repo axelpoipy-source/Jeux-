@@ -16,6 +16,7 @@ from PIL import Image
 ICI = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [os.path.join(ICI, ".."), os.path.join(ICI, "..", "..")]
 import atelier_prairie as ap  # noqa: E402
+import atelier_sols as sols  # noqa: E402
 
 DOSSIER = os.path.join(ICI, "..", "bruts", "lot16_atelier")
 # taille maximale de create-image-pixen : 512 x 512 de surface, sans détourage au-delà de 256 x 256
@@ -74,7 +75,9 @@ def recoudre(im):
 
 def integrer(peau, sol):
     brut = [Image.open(os.path.join(DOSSIER, "%s_%s.png" % p)) for p in (("peau", peau), ("sol", sol))]
-    ap.poser_dans_l_herbe(detourer(brut[0])).save(os.path.join(ap.ASSETS, "ui/atelier_peau_bete.png"))
+    ap.couleurs(detourer(brut[0])).save(os.path.join(ap.ASSETS, "ui/atelier_peau_bete.png"))
+    for nom in sols.SOLS:                                          # l'ombre et l'herbe du bord suivent la nouvelle silhouette
+        sols.bord(nom).save(os.path.join(ap.ASSETS, "ui/atelier/bord_%s.png" % nom))
     recoudre(brut[1]).save(os.path.join(ap.ASSETS, "ui/atelier_prairie.png"))
 
 
