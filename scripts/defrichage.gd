@@ -93,7 +93,10 @@ static func _mur(o: Node) -> bool:
 
 ## Ce que rapporte cet objet enlevé : ce qu'il porte, sinon ce que déclare sa catégorie.
 static func _donne(o: Node) -> Dictionary:
-	return o.def["ressource"] if _mur(o) else _reglage(o).get("donne", {})
+	if not _mur(o):
+		return _reglage(o).get("donne", {})
+	# comme à la main : tout ce qu'il porte encore, d'un coup (scripts/repousse.gd)
+	return o._multiplier(o.def["ressource"], o._cueillettes() if Repousse.d_un_coup(o.def) else 1)
 
 
 ## Le geste est fini : la chose part, avec les brins et les fleurs qui la touchent.

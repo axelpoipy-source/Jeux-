@@ -425,3 +425,10 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 - Héros en tunique légère (23/12) : de profil, « boire » reprend la rangée « action » et « cueillir en hauteur » la
   rangée « cueillir », faute de dessin PixelLab (les rangées étaient vides : il disparaissait). À dessiner quand le
   crédit revient, puis rendre leurs lignes 7 et 5 dans `data/population.json`.
+
+## Ce qu'on ramasse revient ailleurs (23/12)
+
+- Rien ne revient à moins d'un écran du joueur ni à moins de 80 unités d'un bâtiment : qui reste longtemps au même endroit voit les ressources revenir en couronne autour de lui.
+- Un arbre revient adulte, sans passer par la jeune pousse (aucun dessin de jeune plant).
+- Le guide, quand il cherche une ressource loin des morceaux de carte chargés, ne connaît que ce qui naît de la graine, pas ce qui est revenu.
+- Les choses des grottes, les poissons et les graviers d'étain gardent leur ancienne règle.
