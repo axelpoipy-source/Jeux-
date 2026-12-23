@@ -110,7 +110,7 @@
     "formes": {
       "petite": {"image": "ui/calendrier.png", "taille": [42, 24],
         "jour": [6, 2, 7, 10], "mois": [13, 2, 22.5, 10], "annee": [5.5, 12, 21, 10], "motif": [31.5, 17],
-        "signes": {"image": "ui/calendrier_signes.png", "case": [12, 14], "hauteur": 9, "trait": 2, "accent": 3}},
+        "signes": {"image": "ui/calendrier_signes.png", "case": [12, 16], "hauteur": 9, "trait": 2, "accent": 3}},
       "grande": {"image": "ui/calendrier_grand.png", "taille": [54, 34],
         "jour": [8, 2.5, 9, 14.5], "mois": [17.5, 2.5, 28, 14.5], "annee": [6.5, 17, 28.5, 14.5], "motif": [41, 24],
         "signes": {"image": "ui/calendrier_signes_grand.png", "case": [16, 20], "hauteur": 13, "trait": 3, "accent": 4}}
