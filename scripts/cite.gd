@@ -228,8 +228,14 @@ func frein() -> String:
 func parole() -> String:
 	var b: Dictionary = conf()["besoins"]
 	var f := frein()
-	if f == "" and population() + 4 >= places() and not _lots_a_batir("maisons"):
+	if f in ["vivres", "famine"] and not champs_a_tracer():
+		f = "recolte"
+	elif f == "" and champs_a_tracer():
+		f = "vivres"
+	if f == "" and population() + maxi(4, population() / 10) >= places() and not _lots_a_batir("maisons"):
 		f = "place"
+	if f in ["place", "vivres", "famine"] and lots().size() >= int(conf()["lots_max"]):
+		f = "pleine"
 	if f == "" and not manque.is_empty():
 		f = "materiaux"
 	if f == "materiaux":
@@ -334,9 +340,19 @@ func _repartir() -> Dictionary:
 
 
 ## Assez de paysans pour nourrir la cité et refaire ses réserves, sans dépasser une grande part des bras.
+## Les champs tracés, même pas encore défrichés, suffisent-ils à nourrir tout le monde en gardant une réserve ?
+func champs_a_tracer() -> bool:
+	var prevus := postes("paysan")
+	var neuf := int(quartier("champs")["batiments"][0]["postes"]["paysan"])
+	for l in lots():
+		if l["t"] == "champs" and not bati(l):
+			prevus += neuf
+	return prevus * rations_par_paysan() < population() * float(conf()["rations"]["surplus"])
+
+
 func _paysans_qu_il_faut() -> int:
 	var pop := float(Etat.cite["population"])
-	var but := pop * (1.0 if jours_de_vivres() > float(conf()["rations"]["jours_max"]) * 0.8 else 1.25) + float(Etat.membres.size())
+	var but := pop * (1.0 if jours_de_vivres() > float(conf()["rations"]["jours_max"]) * 0.8 else float(conf()["rations"]["surplus"])) + float(Etat.membres.size())
 	var champs := postes("paysan")
 	var n := ceili(but / rations_par_paysan())
 	if n > champs:
