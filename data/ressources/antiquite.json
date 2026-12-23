@@ -75,6 +75,69 @@
       "dessin": "ui/objets/faucille_bronze.png",
       "dessin_sac": "ui/objets/sac/faucille_bronze.png"
     },
+    "lance_bronze": {
+      "nom": "lance de bronze",
+      "icone": "ui/ressources/lance_bronze.png",
+      "description": "Pointe de bronze coulée autour de sa hampe : elle ne se brise pas sur l'os et blesse bien plus que le silex.",
+      "outil": {
+        "gestes": [
+          "chasser"
+        ],
+        "rang": 2,
+        "effets": {
+          "chasser": {
+            "duree": 0.4,
+            "bonus": {
+              "viande_crue": 3
+            }
+          }
+        },
+        "chasse": {
+          "portee_px": 14,
+          "puissance": 4,
+          "degats": 5
+        }
+      },
+      "au_sol": [
+        "props/atelier/lance_bronze_0.png",
+        "props/atelier/lance_bronze_1.png"
+      ],
+      "dessin": "ui/objets/lance_bronze.png",
+      "dessin_sac": "ui/objets/sac/lance_bronze.png"
+    },
+    "brique": {
+      "nom": "briques",
+      "icone": "ui/ressources/brique.png",
+      "description": "Argile moulée et cuite au four : dure comme la pierre, et toutes de la même taille.",
+      "au_sol": [
+        "props/atelier/brique_0.png",
+        "props/atelier/brique_1.png"
+      ],
+      "dessin": "ui/objets/brique.png",
+      "dessin_sac": "ui/objets/sac/brique.png"
+    },
+    "balance": {
+      "nom": "balance",
+      "icone": "ui/ressources/balance.png",
+      "description": "Fléau de bronze, deux plateaux et des pierres polies au poids convenu : personne ne peut plus tricher.",
+      "au_sol": [
+        "props/atelier/balance_0.png",
+        "props/atelier/balance_1.png"
+      ],
+      "dessin": "ui/objets/balance.png",
+      "dessin_sac": "ui/objets/sac/balance.png"
+    },
+    "soufflet": {
+      "nom": "soufflet",
+      "icone": "ui/ressources/soufflet.png",
+      "description": "Poche de cuir et tuyère d'argile : elle pousse l'air au cœur des braises, et le feu devient assez chaud pour le minerai de fer.",
+      "au_sol": [
+        "props/atelier/soufflet_0.png",
+        "props/atelier/soufflet_1.png"
+      ],
+      "dessin": "ui/objets/soufflet.png",
+      "dessin_sac": "ui/objets/sac/soufflet.png"
+    },
     "roue": {
       "nom": "roue",
       "icone": "ui/ressources/roue.png",

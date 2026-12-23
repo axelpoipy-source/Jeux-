@@ -745,6 +745,24 @@
               "pot": 1
             },
             "evenement": "pot_cuit"
+          },
+          {
+            "entree": {
+              "argile": 3,
+              "bois": 1
+            },
+            "sortie": {
+              "brique": 4
+            },
+            "evenement": "briques_cuites",
+            "requiert": {
+              "technologie": "briques",
+              "etats": [
+                "en_apprentissage",
+                "maitrisee"
+              ]
+            },
+            "note": "Briques cuites : argile moulée, empilée et cuite au four de potier."
           }
         ]
       },
@@ -944,6 +962,40 @@
       "camp": {
         "tache": "artisan",
         "transformations": [
+          {
+            "entree": {
+              "cuivre": 2,
+              "cassiterite": 1,
+              "bois": 2
+            },
+            "sortie": {
+              "bronze": 2
+            },
+            "evenement": "bronze_allie",
+            "requiert": {
+              "technologie": "soufflet",
+              "etats": [
+                "maitrisee"
+              ]
+            },
+            "note": "Soufflet : un feu plus vif, moins de métal perdu dans les scories."
+          },
+          {
+            "entree": {
+              "malachite": 2,
+              "bois": 2
+            },
+            "sortie": {
+              "cuivre": 2
+            },
+            "evenement": "cuivre_fondu",
+            "requiert": {
+              "technologie": "soufflet",
+              "etats": [
+                "maitrisee"
+              ]
+            }
+          },
           {
             "entree": {
               "cuivre": 2,

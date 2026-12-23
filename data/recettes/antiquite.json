@@ -3,7 +3,12 @@
   "recettes": [
     {
       "id": "couler_hache_bronze",
-      "decouverte": {"ressources": ["bronze"], "message": "Le bronze liquide prendrait la forme d'un moule d'argile : une hache. Elle est notée dans le livre."},
+      "decouverte": {
+        "ressources": [
+          "bronze"
+        ],
+        "message": "Le bronze liquide prendrait la forme d'un moule d'argile : une hache. Elle est notée dans le livre."
+      },
       "nom": "Couler une hache de bronze",
       "cout": {
         "bronze": 1,
@@ -63,6 +68,119 @@
         ]
       },
       "evenement": "faucille_bronze_coulee"
+    },
+    {
+      "id": "couler_lance_bronze",
+      "nom": "Couler une lance de bronze",
+      "cout": {
+        "bronze": 1,
+        "argile": 1,
+        "bois": 1,
+        "cuir": 1
+      },
+      "produit": {
+        "lance_bronze": 1
+      },
+      "duree": 5.0,
+      "requiert": {
+        "technologie": "lance_bronze",
+        "etats": [
+          "en_apprentissage",
+          "maitrisee"
+        ]
+      },
+      "evenement": "lance_bronze_coulee"
+    },
+    {
+      "id": "tailler_balance",
+      "nom": "Fabriquer une balance",
+      "cout": {
+        "bronze": 1,
+        "bois": 1,
+        "cordelette": 1,
+        "pierre": 2
+      },
+      "produit": {
+        "balance": 1
+      },
+      "duree": 5.0,
+      "requiert": {
+        "technologie": "poids_mesures",
+        "etats": [
+          "en_apprentissage",
+          "maitrisee"
+        ]
+      },
+      "evenement": "balance_fabriquee"
+    },
+    {
+      "id": "coudre_soufflet",
+      "nom": "Coudre un soufflet de forge",
+      "cout": {
+        "cuir": 2,
+        "bois": 2,
+        "argile": 1
+      },
+      "produit": {
+        "soufflet": 1
+      },
+      "duree": 5.0,
+      "requiert": {
+        "technologie": "soufflet",
+        "etats": [
+          "en_apprentissage",
+          "maitrisee"
+        ]
+      },
+      "evenement": "soufflet_cousu"
+    },
+    {
+      "id": "batir_maison_briques",
+      "nom": "Bâtir une maison de briques",
+      "cout": {
+        "brique": 12,
+        "bois": 4,
+        "argile": 2,
+        "herbes": 2
+      },
+      "place_objet": "maison_briques",
+      "camp": true,
+      "camp_seulement": true,
+      "chantier": {
+        "gestes": 10
+      },
+      "requiert": {
+        "technologie": "briques",
+        "etats": [
+          "en_apprentissage",
+          "maitrisee"
+        ]
+      },
+      "evenement": "maison_briques_construite"
+    },
+    {
+      "id": "dresser_stele",
+      "nom": "Dresser la stèle des lois",
+      "cout": {
+        "brique": 4,
+        "pierre": 8,
+        "tablette_argile": 1
+      },
+      "place_objet": "stele_lois",
+      "camp": true,
+      "camp_seulement": true,
+      "chantier": {
+        "gestes": 8
+      },
+      "requiert": {
+        "technologie": "lois_ecrites",
+        "etats": [
+          "en_apprentissage",
+          "maitrisee"
+        ]
+      },
+      "evenement": "stele_dressee",
+      "unique": true
     },
     {
       "id": "tailler_roue",
@@ -221,7 +339,7 @@
       "cout": {
         "pierre": 6,
         "argile": 12,
-        "cuir": 2
+        "soufflet": 2
       },
       "place_objet": "bas_fourneau",
       "camp": true,
