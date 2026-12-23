@@ -5,7 +5,7 @@ Dans une feuille de personnage, un pied qui descend plus bas que la case laisse 
 haut de la case suivante : à la course, un point noir sautait de gauche à droite au-dessus de la tête
 (Axel, 23/12). Ce script remonte la rangée fautive de la hauteur du débord (la semelle est rendue au
 pied) et nettoie la case d'en dessous. Il ôte aussi les grains sombres isolés (neige soulevée, dessinée
-en noir par PixelLab) des rangées repos, marche et course.
+en noir par PixelLab) des rangées repos, marche, course et action.
 
 À relancer après integrer_heros.py, integrer_tenues.py ou integrer_tribu.py, puis relancer
 outils/outils_en_main.py (la main remonte avec la rangée). Sans effet sur une feuille déjà propre.
@@ -23,7 +23,7 @@ SPRITES = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "
 C = 80              # côté d'une image, en pixels fins
 DEBORD_MAX = 6      # un débord est un bout de semelle, jamais plus haut
 GRAIN = 4           # pixels d'un grain isolé, au plus
-ALLURES = (0, 1, 2)  # repos, marche, course
+ALLURES = (0, 1, 2, 3)  # repos, marche, course, action
 
 
 def debords(a):

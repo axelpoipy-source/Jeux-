@@ -73,6 +73,7 @@ func _process(_delta: float) -> bool:
 	verifier(nom.sprite_frames.has_animation("marche_dos") and nom.sprite_frames.has_animation("idle_face"), "le nomade a ses vues")
 	nom.free()
 	_verifier_debords(pop)
+	_verifier_pleines(pop)
 	root.get_node("Etat").effacer_sauvegarde()
 	print("RÉUSSI" if _ok else "ÉCHOUÉ")
 	quit(0 if _ok else 1)
@@ -100,3 +101,32 @@ func _verifier_debords(pop: Dictionary) -> void:
 					fautives.append("%s rangée %d" % [f, y / h])
 					break
 	verifier(fautives.is_empty(), "aucun bout de pied au-dessus des têtes %s" % [fautives])
+
+
+## Aucune image vide dans un geste : le personnage ou la bête disparaîtrait un instant (le héros en
+## tunique légère, quand il buvait ou cueillait en hauteur, 23/12).
+func _verifier_pleines(pop: Dictionary) -> void:
+	var D: Node = root.get_node("Donnees")
+	var sprites := []
+	for v in pop["variantes"] + [pop["variante_enfant"]]:
+		if v is Dictionary:
+			for t in v["tenues"].values():
+				sprites.append(t)
+				for d in t.get("directions", {}).values():
+					sprites.append({"feuille": d["feuille"], "cadre": t["cadre"], "animations": d["animations"]})
+	for o in D.objets.values():
+		if o.has("comportement") and o.get("sprite", {}).has("animations"):
+			sprites.append(o["sprite"])
+	var images := {}
+	var vides := []
+	for s in sprites:
+		var f: String = s["feuille"]
+		if not images.has(f):
+			images[f] = Image.load_from_file(ProjectSettings.globalize_path("res://assets/" + f))
+		var t := Vector2i(s["cadre"][0], s["cadre"][1]) * int(D.ECHELLE_ART)
+		for a in s["animations"]:
+			var an = s["animations"][a]
+			for i in (int(an["frames"]) if an is Dictionary and an.has("ligne") else 0):
+				if images[f].get_region(Rect2i(Vector2i(i, int(an["ligne"])) * t, t)).is_invisible():
+					vides.append("%s %s %d" % [f, a, i])
+	verifier(vides.is_empty(), "aucune image vide dans les gestes de %d personnages et bêtes %s" % [sprites.size(), vides])

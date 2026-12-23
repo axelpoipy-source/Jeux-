@@ -415,3 +415,6 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 - Pièces et meubles sont dessinés par code (`outils/assets_interieurs.py`), faute de crédit PixelLab ; chaque habitation a une seule disposition.
 - Un villageois autonome se repose toujours caché dans la hutte : on ne le voit pas dans la pièce.
 - Pas de son propre à la porte ni aux meubles : tout son attend l'accord d'Axel.
+- Héros en tunique légère (23/12) : de profil, « boire » reprend la rangée « action » et « cueillir en hauteur » la
+  rangée « cueillir », faute de dessin PixelLab (les rangées étaient vides : il disparaissait). À dessiner quand le
+  crédit revient, puis rendre leurs lignes 7 et 5 dans `data/population.json`.
