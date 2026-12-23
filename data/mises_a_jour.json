@@ -2,6 +2,15 @@
   "note": "Notes de mises à jour montrées dans le petit onglet discret (rouleau de peau). La plus récente EN PREMIER. Une entrée par publication : id unique (date + lettre), date lisible, notes courtes pour un joueur (une phrase, sans jargon), chacune avec une icône (chemin sous assets/, 20x20 px fins conseillé). Marche à suivre : CLAUDE.md, section « Notes de mises à jour ».",
   "mises_a_jour": [
     {
+      "id": "2026-12-23m",
+      "date": "23 décembre, après-midi (3)",
+      "notes": [
+        {"icone": "ui/icone_camp.png", "texte": "Un bâtiment à poser alors que tu es loin ? La flèche du guide te ramène à ton camp."},
+        {"icone": "ui/ressources/argile.png", "texte": "Le guide te dit tout ce que demande le four de fondeur, avant que tu rentres le bâtir."},
+        {"icone": "ui/icone_logement.png", "texte": "Dans Bâtiments, les prix tiennent dans leur case, et un mot te prévient s'il manque un toit."}
+      ]
+    },
+    {
       "id": "2026-12-23l",
       "date": "23 décembre, après-midi",
       "notes": [
