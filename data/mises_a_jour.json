@@ -2,6 +2,16 @@
   "note": "Notes de mises à jour montrées dans le petit onglet discret (rouleau de peau). La plus récente EN PREMIER. Une entrée par publication : id unique (date + lettre), date lisible, notes courtes pour un joueur (une phrase, sans jargon), chacune avec une icône (chemin sous assets/, 20x20 px fins conseillé). Marche à suivre : CLAUDE.md, section « Notes de mises à jour ».",
   "mises_a_jour": [
     {
+      "id": "2026-12-23za",
+      "date": "23 décembre, soir",
+      "notes": [
+        {
+          "icone": "ui/ressources/lance.png",
+          "texte": "Chaque outil a son geste : pique avec la lance, bande l'arc, jette le filet, abats le pic."
+        }
+      ]
+    },
+    {
       "id": "2026-12-23z",
       "date": "23 décembre, soir",
       "notes": [
