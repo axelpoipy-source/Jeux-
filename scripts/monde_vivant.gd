@@ -346,7 +346,7 @@ func _hors_de_vue(centre: Vector2, hp: Vector2) -> bool:
 
 func maj() -> void:
 	var h: Node2D = carte.heros
-	if h == null or not eveille or carte.sous_terre(h.position):
+	if h == null or not eveille or not carte.au_grand_air(h.position):
 		return
 	var hp := h.position
 	var t := Etat.temps_jeu

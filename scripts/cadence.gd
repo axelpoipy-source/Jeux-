@@ -1,0 +1,97 @@
+extends Node
+## Rythme des images (Axel, 23/12 : « elle saccade encore, elle donne des petits à-coups »). Dans le navigateur :
+## - si l'ordinateur ne tient pas la cadence de son écran (144 images par seconde…), une image sur deux ou sur
+##   trois est jouée, toujours à intervalles égaux : 72 images régulières glissent mieux que 144 en désordre ;
+## - le temps écoulé vient de l'horloge de l'écran, pas du moment où le calcul de l'image a commencé.
+## Réglages : data/reglages.json « cadence ». Relevé à l'écran : Réglages, « Fluidité ».
+
+const JS := """(function(){
+if(window.__cadence)return;
+var natif=window.requestAnimationFrame.bind(window),reg=%s;
+var C=window.__cadence={t:0,n:1,T:16.7,images:0,retards:0,pire:0,travail:0,travail_max:0};
+var dernier=0,avant=0,ecarts=[],lot=[],attente=reg.remonter_s*1000,change=0,debut=0,cache=true;
+function rang(a,p){var b=a.slice().sort(function(x,y){return x-y});return b[Math.min(b.length-1,Math.floor(b.length*p))];}
+function juger(t){
+	// lot : [écart avec l'image d'avant, durée du calcul], sur une seconde et demie
+	var g=lot.map(function(x){return x[0]}),w=lot.map(function(x){return x[1]}),lim=(C.n+0.5)*C.T;
+	var tard=g.filter(function(x){return x>lim}).length;
+	C.images=1000*lot.length/(t-debut);C.retards=tard/lot.length;C.pire=Math.max.apply(null,g);
+	C.travail=rang(w,0.5);C.travail_max=Math.max.apply(null,w);
+	if(reg.active&&C.retards>reg.retards_max&&1000/(C.T*(C.n+1))>=reg.images_min){
+		if(t-change<10000)attente=Math.min(attente*2,300000);     // on venait de remonter : trop tôt
+		C.n++;change=t;
+	}else if(C.n>1&&t-change>attente&&C.retards<0.02&&rang(w,0.95)<0.6*C.T*(C.n-1)){C.n--;change=t;}
+	lot=[];debut=t;
+}
+window.requestAnimationFrame=function(f){return natif(function tour(t){
+	if(document.hidden){cache=true;}
+	if(avant>0&&!cache){
+		ecarts.push(t-avant);
+		if(ecarts.length>=120){C.T=Math.max(3,rang(ecarts,0.2));ecarts=[];}
+	}
+	avant=t;
+	if(!cache&&C.n>1&&Math.round((t-dernier)/C.T)<C.n){natif(tour);return;}
+	if(cache){lot=[];debut=t;dernier=t;}
+	var ecart=t-dernier,a=performance.now();
+	dernier=t;C.t=t;
+	f(t);
+	if(!cache)lot.push([ecart,performance.now()-a]);
+	cache=false;
+	if(t-debut>1500&&lot.length>10)juger(t);
+});};
+// à chaque image, le moteur demande un état que la carte graphique connaît seule et attend sa réponse ; le
+// navigateur en garde une copie, lue sans attendre
+var P=window.WebGL2RenderingContext&&WebGL2RenderingContext.prototype;
+if(P){var lire=P.getParameter;P.getParameter=function(p){return p===3089?this.isEnabled(p):lire.call(this,p);};}
+})();"""
+
+var _js: JavaScriptObject = null
+var _t := 0.0
+var _delta := 0.0
+var _image := -1
+var _lot: Array[float] = []      # hors navigateur : durées des dernières images (pour le relevé)
+
+
+func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	process_priority = -1000         # avant tout ce qui bouge
+	if OS.has_feature("web"):
+		JavaScriptBridge.eval(JS % JSON.stringify(Donnees.reglages.get("cadence", {})), true)
+		_js = JavaScriptBridge.get_interface("__cadence")
+
+
+func _process(delta: float) -> void:
+	_image = Engine.get_process_frames()
+	_delta = delta
+	if _js != null:
+		var t := float(_js.t)
+		var d := (t - _t) / 1000.0
+		if _t > 0.0 and d > 0.0 and d < 0.25:
+			_delta = d * Engine.time_scale
+		_t = t
+	else:
+		_lot.append(delta / maxf(0.01, Engine.time_scale))
+		if _lot.size() > 240:
+			_lot = _lot.slice(120)
+
+
+## Temps à faire avancer dans cette image pour ce que suit l'œil : le personnage dirigé et la caméra.
+func pas(delta: float) -> float:
+	return _delta if _js != null and delta > 0.0 and _image == Engine.get_process_frames() else delta
+
+
+## Ce que montre le relevé : [images par seconde, images de l'écran par seconde, part d'images en retard,
+## plus longue image en ms, calcul d'une image en ms, le plus long].
+func releve() -> Array:
+	if _js != null:
+		return [float(_js.images), 1000.0 / float(_js.T), float(_js.retards), float(_js.pire), float(_js.travail), float(_js.travail_max)]
+	var l := _lot.slice(-120)
+	if l.is_empty():
+		return [0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+	var s := 0.0
+	for x in l:
+		s += x
+	var moy := s / l.size()
+	var calcul := Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0
+	return [1.0 / moy, DisplayServer.screen_get_refresh_rate(), float(l.filter(func(x): return x > moy * 1.5).size()) / l.size(),
+		l.max() * 1000.0, calcul, calcul]

@@ -20,11 +20,18 @@
       {"id": "dos", "nom": "Dos", "cote": "droite", "vide": "ui/tenue/dos.png", "rien": "Rien à porter sur le dos"}
     ],
     "case": 26,
+    "tactile": {"case": 30},
     "niveaux": 3
   },
   "colonnes": 8,
   "case": 23,
   "rangs_visibles": 5,
+  "tactile": {"case": 30, "rangs_visibles": 4},
+  "reserve": {
+    "note": "Fenêtre des réserves du camp : côté d'une case, colonnes du sac et de la réserve, rangs montrés avant que la liste défile. tactile : la version agrandie pour le doigt.",
+    "case": 20, "colonnes_sac": 5, "colonnes": 7, "rangs_visibles": 8,
+    "tactile": {"case": 30, "colonnes": 6, "rangs_visibles": 5}
+  },
   "cases_min": 40,
   "portage": {
     "note": "Limite de poids du sac (demande d'Axel, 21/12). base : ce que porte le meneur ; contenants : ce qu'ajoute le meilleur contenant du sac ; par_adulte_nomade : ce qu'ajoute chaque autre adulte tant que la tribu n'a pas de camp ; un savoir peut multiplier le tout (effets.modificateurs.capacite_sac). Au-delà (fabrication loin du camp), on marche à vitesse_trop_charge. garde_au_sac : ce qu'on garde sur soi en vidant son sac, en plus des outils et des vêtements. poids : en kg, le poids réel d'une unité, chaque ressource le sien (demande d'Axel) ; baies, grains et noix se comptent par poignée, la viande par morceau. Seule entorse : radeau et pirogue, allégés pour pouvoir se porter. Une ressource sans poids prend celui de sa famille, sinon poids_defaut ; tests/test_reserve.gd exige un poids pour chacune.",

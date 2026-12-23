@@ -83,16 +83,19 @@ func _calendrier(D: Node, jour: float) -> void:
 	verifier(saisons.size() == 12 and saisons.values().all(func(s): return s.size() == 1)
 		and saisons[0].has("hiver") and saisons[2].has("printemps") and saisons[8].has("automne"),
 		"chaque mois tient dans une seule saison, à sa vraie place")
-	var police: Font = ThemeDB.fallback_font
-	var projet := str(ProjectSettings.get_setting("gui/theme/custom_font", ""))
-	if projet != "":
-		police = load(projet)
+	var cal = load("res://scripts/calendrier.gd")
 	var tient := true
+	var connus := true
 	for forme in conf["formes"].values():
-		for m in conf["mois"]:
-			tient = tient and police.get_string_size(m["court"], HORIZONTAL_ALIGNMENT_LEFT, -1, int(forme["police"])).x <= float(forme["mois"][2]) * 2.0
-		tient = tient and police.get_string_size("An 888", HORIZONTAL_ALIGNMENT_LEFT, -1, int(forme["police"])).x <= float(forme["annee"][2]) * 2.0
-	verifier(tient, "chaque mois et l'an 888 tiennent dans leur fenêtre")
+		var signes: Dictionary = forme["signes"]
+		for c in ["jour", "mois", "annee"]:
+			var mots: Array = {"jour": ["1", "2", "3", "4"], "mois": conf["mois"].map(func(m): return m["court"]), "annee": ["AN 88", "8888"]}[c]
+			for mot in mots:
+				for lettre in mot:
+					connus = connus and (lettre == " " or lettre in str(conf["alphabet"]))
+				tient = tient and cal.large_mot(mot, signes) <= float(forme[c][2]) * 2.0
+	verifier(connus, "chaque lettre du calendrier a son signe tracé à la main")
+	verifier(tient, "chaque mois et chaque année tiennent dans leur creux")
 
 
 ## Le cercle du cadran, à tous les âges : bleu profond exactement quand il fait nuit.

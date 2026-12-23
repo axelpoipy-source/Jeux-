@@ -8,7 +8,7 @@ extends SceneTree
 ## l'alphabet (Antiquité classique : marbre et terre cuite) ; avec « medieval », jusqu'à
 ## l'imprimerie (âges intermédiaires : chêne, ferrures et enluminure).
 
-const TOUTES := ["sac", "camp", "tribu", "livre", "fabriquer", "arbre", "savoir", "fiche", "fiche_details", "menu", "aide",
+const TOUTES := ["sac", "camp", "tribu", "livre", "fabriquer", "arbre", "savoir", "fiche", "fiche_details", "menu", "nouvelle", "aide",
 	"commandes", "maj", "carte", "defaite", "deuil", "tri"]
 
 var _partie: Node
@@ -57,6 +57,8 @@ func _ouvrir(nom: String) -> void:
 		"defaite":
 			root.get_node("Etat").dernier_deces = {"id": 1, "nom": "Aka", "fin": "est mort de soif"}
 			hud._ouvrir("defaite", "est mort de soif")
+		"nouvelle":
+			hud._ouvrir("nouvelle")
 		"deuil":
 			hud._ouvrir("deuil", {"id": 0, "nom": "Aka", "fin": "est mort de faim"})
 		"carte":

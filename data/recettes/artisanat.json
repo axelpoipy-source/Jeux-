@@ -73,7 +73,7 @@
     },
     {
       "id": "durcir_epieu",
-      "decouverte": {"ressources": ["bois"], "message": "Un bois taillé en pointe et durci près du feu : un épieu. Il est noté dans le livre."},
+      "decouverte": {"ressources": ["bois"], "message": "Un bois taillé en pointe et durci au feu : un épieu. Touche le feu pour le faire."},
       "nom": "Durcir un épieu au feu",
       "cout": {
         "bois": 2
@@ -93,7 +93,7 @@
     },
     {
       "id": "cuire_colle",
-      "decouverte": {"ressources": ["ecorce_bouleau"], "message": "L'écorce de bouleau chauffée près du feu suinte une colle noire. L'idée est notée dans le livre."},
+      "decouverte": {"ressources": ["ecorce_bouleau"], "message": "L'écorce de bouleau chauffée suinte une colle noire. Touche le feu pour la cuire."},
       "nom": "Cuire la colle de bouleau",
       "cout": {
         "ecorce_bouleau": 2
@@ -114,7 +114,7 @@
     },
     {
       "id": "cuire_resine",
-      "decouverte": {"ressources": ["resine"], "message": "La résine fond près du feu, puis durcit en refroidissant : une colle. L'idée est notée dans le livre."},
+      "decouverte": {"ressources": ["resine"], "message": "La résine fond au feu, puis durcit en refroidissant : une colle. Touche le feu pour la cuire."},
       "nom": "Cuire la colle de pin",
       "cout": {
         "resine": 2
@@ -412,7 +412,7 @@
         "ressources": [
           "viande_crue"
         ],
-        "message": "Des lanières de viande pendues à la fumée du feu ne pourriraient plus : de quoi tenir des jours."
+        "message": "Des lanières de viande pendues à la fumée ne pourriraient plus. Touche le feu pour les y sécher."
       }
     },
     {

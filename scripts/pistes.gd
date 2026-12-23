@@ -40,7 +40,7 @@ static func lieux(source: Dictionary) -> String:
 ## Courte phrase d'une source : « arracher · buisson · forêt, plaine ».
 static func phrase(source: Dictionary) -> String:
 	if source.has("recette"):
-		return "atelier"
+		return "atelier" if Donnees.lieu_de_fabrication(source["recette"]) == "" else Donnees.ou_fabriquer(source["recette"])
 	var verbe := str(Donnees.pistes.get("verbes", {}).get(source.get("action", ""), source.get("action", "")))
 	var morceaux := [verbe, str(source.get("nom", ""))]
 	var l := lieux(source)

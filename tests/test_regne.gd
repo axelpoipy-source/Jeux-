@@ -117,6 +117,9 @@ func _jouer() -> void:
 	h.position += Vector2(700, 0)
 	_tech.etats[root.get_node("Donnees").regne["savoir"]]["etat"] = "maitrisee"
 	await seconde()
+	verifier(not regne.en_place(), "le savoir seul ne suffit pas : il faut une vraie ville (%d habitants)" % cite.population())
+	_etat.cite["population"] = float(regne.conf()["habitants_min"])
+	await seconde()
 	verifier(regne.en_place() and _partie.vue_haute, "le savoir acquis, le règne commence, vu d'en haut")
 	verifier(_partie.humain.position.distance_to(_partie.feu_tribu().position) < 220.0, "le souverain vit près du feu")
 	verifier(_etat.au_camp, "la réserve de la tribu reste à portée")
@@ -165,9 +168,9 @@ func _jouer() -> void:
 	verifier(is_equal_approx(regne.effet("recolte"), avant), "un décret se lève")
 
 	# titres
-	_etat.cite["population"] = 450.0
+	_etat.cite["population"] = 2050.0
 	regne.compter(0.001)
-	verifier(regne.titre()["id"] == "roi", "450 habitants : roi ou reine")
+	verifier(regne.titre()["id"] == "roi", "2 050 habitants : roi ou reine")
 	_etat.cite["population"] = 200.0
 	regne.compter(0.001)
 	verifier(regne.titre()["id"] == "roi", "le titre ne se perd pas")

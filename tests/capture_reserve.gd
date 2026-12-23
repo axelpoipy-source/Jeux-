@@ -1,6 +1,6 @@
 extends SceneTree
 ## Captures de la limite de poids du sac et des zones de stockage (demande d'Axel du 21/12).
-## Usage : xvfb-run godot --path . -s tests/capture_reserve.gd -- dossier_de_sortie [graine]
+## Usage : xvfb-run godot --path . -s tests/capture_reserve.gd -- dossier_de_sortie [graine] [tactile]
 
 var _p: Node
 var _n := 0
@@ -31,6 +31,9 @@ func _process(_delta: float) -> bool:
 	if _n == 6:
 		_p.hud.fermer_panneau()
 		_p.hud.guide.arreter()
+		if _a.size() > 2:
+			_p.hud._taille_barre(true)
+			_p.hud._taille_bouton_agir(true)
 		E.temps_jeu = 0.35 * float(E._tribu()["duree_jour_s"])
 		E.ajouter({"biface": 1, "panier": 1, "bois": 14, "silex": 6, "pierre": 9, "mure": 12, "viande_crue": 4, "cordelette": 3})
 		_p.camp.poser_a_terre("pierre", 2)

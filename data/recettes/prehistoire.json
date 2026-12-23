@@ -140,7 +140,7 @@
     },
     {
       "id": "cuire_viande",
-      "decouverte": {"ressources": ["viande_crue"], "message": "La viande serait bien meilleure passée au feu. L'idée est notée dans le livre."},
+      "decouverte": {"ressources": ["viande_crue"], "message": "La viande serait bien meilleure cuite. Touche le feu pour l'y mettre."},
       "nom": "Cuire la viande",
       "cout": {
         "viande_crue": 1
@@ -158,26 +158,6 @@
       },
       "pres_de": "feu_camp",
       "evenement": "repas_cuisine"
-    },
-    {
-      "id": "tanner_peau",
-      "nom": "Tanner une peau à la fumée",
-      "cout": {
-        "peau": 1
-      },
-      "produit": {
-        "cuir": 1
-      },
-      "duree": 4.0,
-      "pres_de": "feu_camp",
-      "requiert": {
-        "technologie": "travail_peaux",
-        "etats": [
-          "en_apprentissage",
-          "maitrisee"
-        ]
-      },
-      "evenement": "cuir_prepare"
     },
     {
       "id": "nouer_cape_fourrure",

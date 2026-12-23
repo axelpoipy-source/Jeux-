@@ -25,6 +25,8 @@ func _init(g: int) -> void:
 	n_morceau = int(conf.get("morceau_cases", 24))
 	if not Donnees.grottes.is_empty():
 		_j_sous_terre = (int(Donnees.grottes.get("rang_morceau", 1300)) - 4) * n_morceau
+	if not Donnees.interieurs.is_empty():
+		_j_interieurs = (int(Donnees.interieurs.get("rang_morceau", 1400)) - 4) * n_morceau
 	terrains = conf.get("terrains", [])
 	# un monde commencé avant une règle de climat garde le sien (generation.json « depuis_version »)
 	_climats = conf["biomes"].filter(func(b): return int(b.get("depuis_version", 1)) <= Etat.version_monde)
@@ -107,7 +109,79 @@ func preparer_galerie(rang: int) -> bool:
 
 
 func sous_terre(p: Vector2) -> bool:
-	return p.y >= _j_sous_terre * case_u
+	return p.y >= _j_sous_terre * case_u and p.y < _j_interieurs * case_u
+
+
+# ------------------------------------------------------------------ intérieur des habitations
+## Habitations où l'on est entré au moins une fois, dans l'ordre (gardé dans la sauvegarde) :
+## [{"id", "x", "y", "biome"}] (le bâtiment, son pied, son climat dehors). Leur rang donne la place de
+## leur pièce, plus au sud que les grottes (data/carte/interieurs.json).
+var interieurs: Array = []
+var _j_interieurs := 1 << 30         # première rangée de cases des pièces
+
+
+## p est-il dans une habitation ?
+func dedans(p: Vector2) -> bool:
+	return p.y >= _j_interieurs * case_u
+
+
+## Rang de l'habitation où se trouve p, -1 dehors ou sous terre.
+func rang_interieur(p: Vector2) -> int:
+	if not dedans(p) or interieurs.is_empty():
+		return -1
+	var pas := int(Donnees.interieurs.get("pas_morceaux", 4)) * n_morceau * case_u
+	return clampi(roundi(p.x / pas), 0, interieurs.size() - 1)
+
+
+## Le milieu de la porte de cette pièce, au bord avant du sol : tout s'y mesure, et la pièce s'agrandit
+## autour d'elle quand on améliore le bâtiment.
+func porte(rang: int) -> Vector2:
+	var c: Dictionary = Donnees.interieurs
+	return Vector2(rang * int(c.get("pas_morceaux", 4)), int(c.get("rang_morceau", 1400))) * n_morceau * case_u
+
+
+## Réglages de la pièce de ce rang (data/carte/interieurs.json « batiments »).
+func piece(rang: int) -> Dictionary:
+	if rang < 0 or rang >= interieurs.size():
+		return {}
+	return Donnees.interieurs["batiments"].get(str(interieurs[rang]["id"]), {})
+
+
+## p est-il sur le sol de sa pièce, à marge unités au moins des murs ? (même forme que son dessin)
+func sol_piece(p: Vector2, marge := 0.0) -> bool:
+	var rang := rang_interieur(p)
+	var c := piece(rang)
+	if c.is_empty():
+		return false
+	var d := p - porte(rang)
+	var demi := Vector2(float(c["largeur"]), float(c["hauteur"])) / 2.0
+	# la porte s'ouvre dans le mur de devant
+	if absf(d.x) <= float(Donnees.interieurs["porte"]["demi_largeur"]) - marge and d.y <= 2.0 and d.y > -demi.y:
+		return true
+	var u := absf(d.x) / maxf(1.0, demi.x - marge)
+	var v := absf(d.y + demi.y) / maxf(1.0, demi.y - marge)
+	var n := float(c.get("exposant", 0))
+	return maxf(u, v) <= 1.0 if n <= 0.0 else pow(u, n) + pow(v, n) <= 1.0
+
+
+## Morceau de carte où sont des pièces : rien au sol (scripts/piece.gd les dessine), et leur porte.
+func _morceau_interieur(cx: int, cy: int) -> Dictionary:
+	var c: Dictionary = Donnees.interieurs
+	var cote := n_morceau + 3
+	var ter := PackedByteArray()
+	ter.resize(cote * cote)
+	ter.fill(index_terrain[c["terrain_sol"]])
+	var eau := PackedByteArray()
+	eau.resize(cote * cote)
+	var biomes: Array = []
+	biomes.resize(cote * cote)
+	biomes.fill(str(c["biome"]))
+	var res: Array = []
+	var rang := cx / int(c["pas_morceaux"])
+	if cy == int(c["rang_morceau"]) and posmod(cx, int(c["pas_morceaux"])) == 0 and rang >= 0:
+		res.append({"id": str(c["porte"]["objet"]), "pos": porte(rang) + Vector2(0, 5), "cle": "porte%d" % rang})
+	return {"cx": cx, "cy": cy, "i0": cx * n_morceau - 1, "j0": cy * n_morceau - 1, "cote": cote, "terrains": ter,
+		"eau": eau, "rive": eau, "biomes": biomes, "objets": res}
 
 
 ## Rang de la grotte dont le réseau est autour de la case de colonne i (sous terre), sinon -1.
@@ -215,6 +289,8 @@ func code_wang(cle, i: int, j: int, part: float = 0.5) -> int:
 ## eau : "" (terre), "douce" (lac), "riviere" (petite rivière que l'on passe à gué), "fleuve"
 ## (grand fleuve, infranchissable à pied) ou "mer".
 func sommet_brut(i: int, j: int) -> Array:
+	if j >= _j_interieurs:
+		return [index_terrain[Donnees.interieurs["terrain_sol"]], str(Donnees.interieurs["biome"]), ""]
 	if j >= _j_sous_terre:
 		return _sommet_sous_terre(i, j)
 	var x := i * case_u
@@ -386,6 +462,8 @@ func morceau(cx: int, cy: int) -> Dictionary:
 ## Le même, dont le calcul peut se partager entre plusieurs images (scripts/souffle.gd).
 func morceau_etale(cx: int, cy: int) -> Dictionary:
 	var n := n_morceau
+	if cy * n >= _j_interieurs:
+		return _morceau_interieur(cx, cy)
 	if cy * n >= _j_sous_terre:
 		return _morceau_sous_terre(cx, cy)
 	var i0 := cx * n - 1

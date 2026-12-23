@@ -258,15 +258,22 @@ static func usages(objet: String) -> Array:
 	var res := []
 	if c.has("places"):
 		_usage(res, "places", int(c["places"]))
+	if Donnees.interieurs.get("batiments", {}).has(objet):
+		_usage(res, "interieur")
 	var a_venir := []
 	var cache := false
 	if c.has("etal"):
 		_usage(res, "etal")         # vingt échanges : la fenêtre du marchand les montre
 	else:
 		var faites := transformations(c)
+		var ici: Array = Donnees.recettes_du_lieu(d).map(Donnees.en_transformation)
+		for t in ici:
+			# le foyer de pierres sait déjà cuire la viande : une seule ligne
+			if savoir_manquant(t) == "" and not faites.any(func(f): return f.get("entree", {}) == t["entree"] and f.get("sortie", {}) == t["sortie"]):
+				faites.append(t)
 		for t in faites:
 			res.append({"icone": "", "texte": "", "entree": t.get("entree", {}), "sortie": t.get("sortie", {})})
-		for t in c.get("transformations", []):
+		for t in c.get("transformations", []) + ici:
 			var manque := savoir_manquant(t)
 			if manque == "":
 				continue

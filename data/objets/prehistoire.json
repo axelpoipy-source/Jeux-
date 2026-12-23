@@ -1275,6 +1275,7 @@
       },
       "action": "alimenter",
       "libelle_action": "Alimenter le feu (1 bois)",
+      "mot_fenetre": "Nourrir",
       "duree_usage": 1.0,
       "cout": {
         "bois": 1
@@ -1344,6 +1345,7 @@
       },
       "action": "se_rechauffer",
       "libelle_action": "Se réchauffer au feu de la tribu",
+      "mot_fenetre": "Se réchauffer",
       "duree_usage": 2.0,
       "effet_besoins": {
         "sante": 5

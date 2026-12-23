@@ -231,6 +231,7 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 - Carte détaillée (23/12) : les symboles semés suivent le terrain, pas les vrais arbres ni rochers un par un (un bois abattu reste boisé sur la carte). Une route n'est retenue qu'à l'ouverture de la carte, autour du personnage. Après avoir rouvert une très longue partie, la carte se redessine en tâche de fond quelques secondes ; l'ouvrir aussitôt la fait attendre (environ 1 s pour 200 morceaux sur la machine de test).
 - Repères du joueur (23/12) : à plusieurs, chacun reçoit ceux de l'hôte en entrant puis garde les siens pour lui ; ceux d'un invité ne sont pas sauvegardés. Pas de nom à écrire, huit symboles seulement. Sous terre, ceux du dehors ne montrent pas la sortie.
 - Portraits de la tribu (23/12) : ils reprennent les dessins du monde, donc deux villageois de même silhouette, de même tenue et sans teintes choisies ont le même visage. De très loin, les repères du joueur, dessinés par-dessus, peuvent en cacher.
+- Distances au bord de la carte (23/12) : quand trop de repères se serrent dans un coin, celles qui n'ont pas de place libre ne s'écrivent pas ; dézoomer ou glisser les montre.
 - Pas de pincement à deux doigts dans la fenêtre de la carte (galets − / + à la place).
 | 2026-12-22 | Chantiers pièce par pièce | Chaque ressource déposée ajoute sa pièce (data/chantiers.json). Les pièces visibles sont découpées dans le dessin final ; la charpente et les noyaux de pierre ou d'argile, cachés à la fin, sont dessinés par `outils/assets_chantiers.py`, pas par PixelLab. Les coûts de dix bâtiments ont changé pour contenir ce qu'on voit (paille, peaux, pierres de bordure) ; un plan déjà commencé avant la mise à jour demande les matières en plus. Un bâtiment à plusieurs dessins (charrette, horloge, four à chaux, cadran, haut fourneau, champ de légumes) se bâtit toujours avec le premier. | Charpentes PixelLab pour l'abri et les huttes ; pièces pour les autres dessins d'un même bâtiment. |
 | 2026-12-21 | Interface discrète (barre, réservoirs, petit nom) | Les petites icônes du haut et leur disque de cuir, les réservoirs des besoins et le cartouche du petit nom gardent le style de la préhistoire à tous les âges (les fenêtres, elles, changent d'habillage). Le nom qui apparaît au survol d'un objet de la carte est son nom de données, en minuscules (« chêne »). Plusieurs membres peuvent porter le même prénom (data/population.json « noms »). | Déclarer des variantes par âge dans « interface.textures » ; vérifier les noms d'objets ; tirer les prénoms sans doublon. |
@@ -244,17 +245,21 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 
 ## Jouer à plusieurs (21/12)
 
-- La mise en relation passe par le service public PeerJS (gratuit, partagé, sans garantie) et par des serveurs STUN publics. Pour un jeu vendu, il faudra un service à nous. Sans relais (TURN), deux joueurs sur des réseaux fermés peuvent ne pas réussir à se relier.
+- La mise en relation passe par quatre services publics gratuits à la fois : PeerJS (qui met parfois plusieurs minutes à répondre) et trois messageries MQTT ouvertes à tous, faites pour des essais (HiveMQ, EMQX, Mosquitto). Aucun n'est garanti. Pour un jeu vendu, il faudra un service à nous.
+- Sur ces messageries publiques, tout est chiffré avec le code du lien et le nom des appareils n'y est qu'une empreinte ; qui a le lien peut entrer dans la partie et connaître l'adresse internet des joueurs, comme pour toute liaison directe.
+- Quand aucun chemin direct n'existe (4G, deux box), la partie passe par des relais TURN gratuits et sans compte : ceux de PeerJS et Open Relay (20 Go par mois partagés entre tous leurs utilisateurs). Ils peuvent être saturés ou s'arrêter. Essayé avec un relais local, liaison directe interdite ; les vrais relais ne sont pas joignables depuis l'atelier de développement. Rechange si besoin : Cloudflare Realtime TURN, qui demande un compte et un petit service à nous pour les clés.
 - « Chercher autour » reconnaît le même wifi à l'adresse publique (IPv4) commune. Avec le partage de connexion d'un téléphone ou un réseau sans IPv4, la partie peut ne pas apparaître ; chez certains opérateurs, des inconnus partagent la même adresse (d'où l'accord de l'hôte). Trois parties visibles au plus par wifi.
 - L'invité agit par l'hôte : un geste sur le monde (ramasser, chasser, bâtir) attend sa réponse, soit un léger retard selon le réseau. Les gestes de sac sont joués tout de suite chez l'invité, puis l'état de l'hôte fait foi : un dépôt fait dans la seconde où une réserve vient d'être posée peut être refusé.
 - Les bêtes à moins de 360 unités d'un invité sont celles de l'hôte ; au-delà, chacun simule les siennes. Les habitants et convois des villages voisins et la météo locale restent simulés à part chez chacun.
 - Tant qu'il n'y a pas de feu de tribu, les villageois suivent le personnage de l'hôte, même ceux qu'un invité a recrutés.
 - La torche d'un joueur ne creuse pas la nuit sur l'écran des autres.
 - Le guide de début de partie n'est pas montré aux invités.
+- Un navigateur jette ce qui dépasse sa case de réception (64 Ko par défaut) : elle est portée à 4 Mo (`project.godot`, `max_channel_in_buffer_kb`). Un monde plus lourd, une fois compressé, ne passerait pas.
 - Un joueur dont le personnage meurt reprend un villageois adulte libre, sinon un nouveau venu arrive : la défaite de la tribu ne peut pas survenir tant qu'un joueur est là.
-- L'hôte est reconnu sur le navigateur qui a ouvert la partie : s'il ouvre son lien dans un autre navigateur, il y est traité en ami (la fenêtre d'attente l'explique).
+- L'hôte est reconnu sur le navigateur qui a ouvert la partie : s'il ouvre son lien dans un autre navigateur, il y est traité en ami et attend l'hôte.
 - Un nouvel invité ajoute un membre à la tribu de l'hôte, qui y reste après son départ.
-- Dans un navigateur, un onglet caché ralentit ou s'arrête : la partie s'arrête pour tous si l'hôte change d'application.
+- Dans un navigateur, un onglet caché ralentit ou s'arrête : la partie s'arrête pour tous si l'hôte change d'application ; elle reprend seule à son retour.
+- « Chercher autour » ne passe encore que par PeerJS : s'il ne répond pas, il faut le lien.
 
 ## Intérieur des grottes (21/12)
 
@@ -364,16 +369,21 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 - Les matières de la cité sont à part de la réserve de la tribu : le joueur ne peut pas y puiser à pied.
 - Les maisons de la cité n'abritent pas le personnage du froid et n'ouvrent aucune fenêtre ; les bêtes traversent encore les champs.
 - Les passants suivent leurs rues ; pour changer de quartier ils passent tout droit et peuvent frôler une maison ou un arbre.
-- Rythme (croissance, récoltes, coûts) réglé par une simulation de 3 heures de jeu sur trois graines, avec un joueur automatique qui suit les conseils affichés (30 min : 110 habitants ; 1 h : 350 ; 2 h : 1 500), et des dates de savoirs supposées (écriture à 40 min, lois à 70, alphabet à 100 après le bronze). Pas encore par une vraie partie.
+- Rythme (croissance, récoltes, coûts) mesuré par le joueur automatique (12 parties de 3 h, 23/12, `docs/gestion-cite.md`), pas encore par une personne. Le bas fourneau, exigé par l'alphabet, arrive tard (73 et 158 min) ou pas du tout en 3 h : la cité attend alors à 800 habitants.
 - Gouverner (troisième étape) : les expéditions ne se voient pas partir ni rentrer, une phrase le dit ; leur butin est tiré de la graine, pas des filons de la carte.
 - Gouverner : les matières de la cité et celles de la tribu restent séparées, l'atelier ne se sert que des secondes.
-- Gouverner : les liens de parenté ne sont pas suivis, les héritiers sont les plus jeunes adultes de la tribu. Durée des règnes et effets des décrets réglés par calcul, pas par une vraie partie.
+- Gouverner : les liens de parenté ne sont pas suivis, les héritiers sont les plus jeunes adultes de la tribu. Durée des règnes mesurée par le joueur automatique (deux souverains en 3 h 30) ; effets des décrets réglés par calcul.
 - Deux modèles de maison seulement (torchis, briques) plus la hutte : une grande ville montre beaucoup de maisons semblables.
 
 ## Choisir ce que l'on ramasse (23/12)
 - Une plante qui donne deux choses (orties : légume et fibres) est prise en entier dès qu'une des deux est cochée. Un chapitre entier coché vaut aussi pour ce qu'on n'a pas encore trouvé.
 - Le choix règle la main du joueur (cueillir, abattre, miner) ; chasser et pêcher dépendent toujours de l'outil en main, et les villageois suivent leur tâche. Un arbre qui donne bois et feuilles est abattu dès que l'un des deux est coché, hache en main. Toucher un objet précis le prend toujours.
 - L'icône du bouton est dessinée par code (`outils/assets_hud_discret.py`).
+
+## Fabriquer dans la fenêtre des bâtiments (23/12)
+- Le pot et la viande séchée se font encore au simple feu, au même prix qu'au four de potier (avant la roue) et au séchoir : un débutant n'est pas bloqué, et la tribu peut y travailler seule dans ces bâtiments.
+- La fenêtre d'un feu le montre sans ses flammes.
+- Les villageois ne font pas d'eux-mêmes les recettes d'un feu, ni les outils coulés ou forgés : le joueur les choisit.
 
 ## Calendrier (23/12)
 - Un mois ne dure que 4 journées (une saison en dure 12), alors qu'un personnage vieillit d'un an par journée (choix d'Axel du 20/12) : l'an du calendrier et l'âge des gens ne comptent pas la même chose.
@@ -383,6 +393,9 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 - Il reste de rares images longues, une fois chacune (20 à 50 ms sur PC, davantage sur téléphone) : la première apparition d'une espèce (ses dessins se préparent d'un coup), certaines zones de troupeaux à calculer, l'approche d'une grotte.
 - Écrans dont l'agrandissement n'est pas entier (1536x864) : le défilement est régulier au pixel près, mais les pixels d'art gardent des tailles inégales, comme avant.
 - Mesuré sans carte graphique ni vrai téléphone : le nombre d'images par seconde du navigateur reste à juger en jouant.
+- Version web : le calcul d'une image reste lourd (une dizaine de ms au milieu du décor, mesuré dans un navigateur sans carte graphique) ; `scripts/cadence.gd` rend le rythme régulier plutôt que rapide. Sous 45 images par seconde (`data/reglages.json` « cadence »), il ne ralentit pas davantage : les images restent alors irrégulières.
+- `cadence.gd` essayé à 120, 144 et 165 Hz avec une horloge simulée seulement. Pour savoir ce qui se passe chez un joueur : Réglages, « Fluidité ».
+- Hors de l'écran, bêtes et poissons vivent par pas de 0,4 s (`carte.PAS_AU_LOIN`) : leurs trajets y sont plus grossiers.
 ## Flèches de l'arc (23/12)
 - Seul l'arc use ses traits : le propulseur garde des sagaies qui ne s'épuisent pas (sa fiche dit « propulseur et sagaies »). Pour le changer : un bloc « munition » et une ressource sagaie, sans code.
 - Une flèche plantée dans une bête qui s'enfuit pour de bon est perdue ; elle ne se voit pas sur la bête.
@@ -404,3 +417,11 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 - Un rocher déchaussé donne deux pierres, jamais son silex ou son ocre : pour le minerai, il faut le pic.
 - Rien ne repousse là où l'on a dégagé. Les villageois ne dégagent pas d'eux-mêmes.
 - Dans la cité vue d'en haut, tracer un quartier écarte déjà la nature ; un bâtiment posé un à un, lui, demande d'avoir dégagé à pied.
+
+## Intérieur des habitations (23/12)
+- Pièces et meubles sont dessinés par code (`outils/assets_interieurs.py`), faute de crédit PixelLab ; chaque habitation a une seule disposition.
+- Un villageois autonome se repose toujours caché dans la hutte : on ne le voit pas dans la pièce.
+- Pas de son propre à la porte ni aux meubles : tout son attend l'accord d'Axel.
+- Héros en tunique légère (23/12) : de profil, « boire » reprend la rangée « action » et « cueillir en hauteur » la
+  rangée « cueillir », faute de dessin PixelLab (les rangées étaient vides : il disparaissait). À dessiner quand le
+  crédit revient, puis rendre leurs lignes 7 et 5 dans `data/population.json`.

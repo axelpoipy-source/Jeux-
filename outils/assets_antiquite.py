@@ -25,6 +25,7 @@ import sys
 
 import numpy as np
 from PIL import Image, ImageDraw
+from scipy import ndimage
 
 ICI = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, ICI)
@@ -583,8 +584,20 @@ def cheval_bate():
     """Cheval de bât du convoi de marchands : le cheval PixelLab (marche, repos, fuite) repeint en gris d'âne,
     ventre et museau clairs, avec un bât (couverture de laine teinte, deux paniers d'osier, ballot de lin
     ficelé) qui suit le dos à chaque image."""
-    src = np.array(Image.open(os.path.join(RACINE, "assets/sprites/cheval_pl.png")).convert("RGBA"))
-    f = 148
+    f = 148                       # le bât est dessiné pour des cases de cette taille
+    feuille_src = Image.open(os.path.join(RACINE, "assets/sprites/cheval_pl.png")).convert("RGBA")
+    objets = json.load(open(os.path.join(RACINE, "data/objets/prehistoire.json")))["objets"]
+    case = next(o["sprite"]["cadre"][0] for o in objets if o["sprite"].get("feuille") == "sprites/cheval_pl.png") * 2
+    feuille_src = feuille_src.resize((feuille_src.width // case * f, feuille_src.height // case * f), Image.NEAREST)
+    src = np.array(feuille_src)
+    # le cheval seul : un grain perdu devant le museau faussait la place du bât, ou en posait un dans le vide
+    for y0 in range(0, src.shape[0], f):
+        for x0 in range(0, src.shape[1], f):
+            cadre = src[y0:y0 + f, x0:x0 + f]
+            morceaux, nb = ndimage.label(cadre[..., 3] > 0, np.ones((3, 3)))
+            if nb:
+                corps = 1 + int(np.argmax(np.bincount(morceaux.ravel())[1:]))
+                cadre[morceaux != corps] = 0
     out = src.copy()
     a = src[..., 3] > 0
     L = _lum(src.astype(float))
@@ -628,7 +641,7 @@ def cheval_bate():
             for xx in (cx - 5, cx + 6):
                 t.line([xx, haut - 9, xx, haut + 4], fill=rgb_t("terre_2"))
             # sangle sous le ventre
-            t.line([cx, haut + 14, cx, bas - 2], fill=rgb_t("terre_1"), width=2)
+            t.line([cx, haut + 14, cx, min(bas - 2, haut + 38)], fill=rgb_t("terre_1"), width=2)     # pas le long de la jambe
             out[y0:y0 + f, x0:x0 + f] = np.array(img)
     # un cheval de bât est petit (poney de l'âge du bronze, ~1,3 m au garrot) : la feuille est réduite
     # puis ramenée aux teintes déjà employées
