@@ -946,8 +946,20 @@ func _cadrer(delta: float = -1.0) -> void:
 			_zoom = _zoom_cible
 			_zoom_v = 0.0
 	camera.zoom = Vector2(_zoom, _zoom)
-	camera.position = (_cam * _zoom).round() / _zoom
+	camera.position = _au_pixel(_cam, cible if vue_haute else humain.position)
 	camera.force_update_scroll()
+
+
+## Place de la caméra calée sur les vrais pixels de l'écran, et non sur ceux de la zone de jeu (deux fois
+## plus gros en 1080p : le sol avançait par sauts de 4, 2, 4, 4 pixels). Le point suivi et l'écart qui l'en
+## sépare sont arrondis à part : en marche régulière l'écart ne bouge plus, donc le personnage reste
+## immobile à l'écran et seul le sol défile.
+func _au_pixel(cam: Vector2, suivi: Vector2) -> Vector2:
+	var fenetre := get_tree().root
+	var f := fenetre.get_final_transform().get_scale()
+	var e := f * _zoom                                   # pixels d'écran par unité du monde
+	var milieu := fenetre.get_visible_rect().size / 2.0 * f     # tombe entre deux pixels si l'écran est impair
+	return ((suivi * e).round() + ((cam - suivi) * e).round() + milieu - milieu.floor()) / e
 
 
 func _process(delta: float) -> void:

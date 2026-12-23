@@ -2,12 +2,22 @@
   "note": "Notes de mises à jour montrées dans le petit onglet discret (rouleau de peau). La plus récente EN PREMIER. Une entrée par publication : id unique (date + lettre), date lisible, notes courtes pour un joueur (une phrase, sans jargon), chacune avec une icône (chemin sous assets/, 20x20 px fins conseillé). Marche à suivre : CLAUDE.md, section « Notes de mises à jour ».",
   "mises_a_jour": [
     {
-      "id": "2026-12-23zo",
-      "date": "23 décembre, soir (11)",
+      "id": "2026-12-23zp",
+      "date": "23 décembre, soir (12)",
       "notes": [
         {
           "icone": "ui/icone_fabriquer.png",
           "texte": "À l'atelier, la liste de tes objets défile : tout reste à portée, même avec un camp bien rempli."
+        }
+      ]
+    },
+    {
+      "id": "2026-12-23zo",
+      "date": "23 décembre, soir (11)",
+      "notes": [
+        {
+          "icone": "ui/icone_carte.png",
+          "texte": "La caméra glisse sans micro-saccades quand tu marches."
         }
       ]
     },
