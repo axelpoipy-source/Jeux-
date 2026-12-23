@@ -137,7 +137,7 @@ func _hote_regarde(id: int, h: Node2D) -> void:
 	var T: Node = root.get_node("Technologies")
 	var m: Dictionary = E.membre(id)
 	E.inventaire["os"] = 1
-	E.sacs[id]["inventaire"].merge({"silex": 3, "baies": 2, "lance": 1, "bois": 9, "feuilles": 4})
+	E.sacs[id]["inventaire"].merge({"silex": 3, "baies": 2, "lance": 1, "bois": 9, "feuilles": 4, "baton_fouir": 1, "arc": 1, "fleche": 3})
 	m["besoins"]["eau"] = 40.0
 	m["besoins"]["nourriture"] = 40.0
 	T.maitriser("taille_silex")
@@ -161,6 +161,7 @@ func _hote_regarde(id: int, h: Node2D) -> void:
 	verifier(await jusqua(func(): return partie.monde.places.any(func(o): return is_instance_valid(o) and o.def["id"] == "abri_branches"), 30.0), "il l'a bâti")
 	partie.monde.placer_objet("peau_provisions", h.position + Vector2(20, 20))
 	verifier(await jusqua(func(): return int(E.reserve.get("silex", 0)) > 0, 15.0), "il a rangé du silex dans la réserve commune")
+	verifier(await jusqua(func(): return not partie.monde.places.any(func(o): return is_instance_valid(o) and o.def["id"] == "abri_branches"), 15.0), "il a déconstruit son abri")
 	await create_timer(1.0).timeout
 	# il meurt : il revient avec un autre personnage, et ce qu'il portait reste par terre
 	m["besoins"]["sante"] = 5.0
@@ -233,6 +234,7 @@ func _invite_agit() -> void:
 				_agir_sur(bete[0])
 			return E.quantite_sac("viande_crue") > 0, 20.0), "je chasse")
 	verifier(await jusqua(func(): return partie.monde._tous().any(func(o): return o.get("_reseau_s") != null and o._reseau_s > 0.0), 5.0), "les bêtes d'ici sont celles de l'hôte")
+	await _degager_et_tirer()
 	# loin de l'hôte : le monde y vit aussi
 	var ici: Vector2 = partie.humain.position
 	partie.humain.position = ici + Vector2(2600, 0)
@@ -290,8 +292,46 @@ func _invite_agit() -> void:
 	verifier(await jusqua(func(): return E.au_camp, 8.0), "la réserve du camp est à portée")
 	await create_timer(1.5).timeout
 	verifier(E.deposer("silex", 1) == 1, "j'y range un silex")
+	for o in partie.monde.places.duplicate():
+		if is_instance_valid(o) and o.def["id"] == "abri_branches":
+			partie.camp.deconstruire(o)
+	verifier(await jusqua(func(): return not partie.monde.places.any(func(o): return is_instance_valid(o) and o.def["id"] == "abri_branches"), 8.0), "je déconstruis mon abri")
 	verifier(await jusqua(func(): return partie.humain != null and partie.humain.membre_id != moi, 15.0), "mort, je reviens avec un autre personnage")
 	verifier(E.inventaire.is_empty() and partie.humain.selectionne and not partie.humain.distant, "je le dirige, les mains vides")
+
+
+## Nouveautés du 23/12 : le bâton à fouir enlève pour tous, une flèche perdue part du sac et se reprend.
+func _degager_et_tirer() -> void:
+	var De: GDScript = load("res://scripts/defrichage.gd")
+	partie.humain.annuler()
+	E.equiper("baton_fouir")
+	await create_timer(0.5).timeout
+	verifier(De.en_main(), "j'ai le bâton à fouir en main")
+	var brin: Node = null
+	for o in partie.monde.autour(partie.humain.position, 200.0):
+		if o.cle != "" and not o.def.has("action") and De.vise(o) and o.verifier()["ok"]:
+			brin = o
+			break
+	verifier(brin != null, "il y a de quoi dégager")
+	if brin != null:
+		var cle: String = brin.cle
+		var quoi: String = brin.def["id"]
+		_agir_sur(brin)
+		verifier(await jusqua(func(): return partie.monde.retires.has(cle), 10.0), "ce que je dégage disparaît pour tous (%s)" % quoi)
+	E.equiper("arc")
+	await create_timer(0.5).timeout
+	var avant: int = E.quantite_sac("fleche")
+	var cible: Node = null
+	for o in partie.monde._tous():
+		if o.get("def") != null and o.def.has("chasse") and o.cle != "" and not o.epuise and not o.abattue:
+			cible = o
+			break
+	if avant > 0 and cible != null:
+		partie.ensemble.manquer(cible)
+		verifier(await jusqua(func(): return E.quantite_sac("fleche") == avant - 1, 5.0), "une flèche qui manque quitte mon sac")
+	else:
+		verifier(false, "un arc, des flèches et une cible (%d)" % avant)
+	E.equiper("lance")
 
 
 func _invite() -> void:
