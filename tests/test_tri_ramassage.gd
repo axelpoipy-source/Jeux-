@@ -79,6 +79,50 @@ func _preparer() -> void:
 	verifier(E.tri_ramassage == ["silex"], "et revient avec elle")
 	hud.fermer_panneau()
 	verifier(_p.objet_a_portee(h) == _silex, "la main montre le silex, même plus loin que les feuilles")
+	_arbres_et_roches(h)
+
+
+## Hache ou pic en main, l'arbre et le rocher suivent le choix (critique du 23/12 : « os » seul coché,
+## la main abattait quand même l'arbre).
+func _arbres_et_roches(h: Node2D) -> void:
+	var D := root.get_node("Donnees")
+	_silex.visible = false
+	_feuilles.visible = false
+	_baies.visible = false
+	var sac: Dictionary = E.inventaire.duplicate()
+	var barre: Dictionary = E.equipement.duplicate()
+	E.ajouter({"hache_polie": 1, "pic_andouiller": 1})
+	var arbre: Node
+	var roche: Node
+	for id in D.objets:
+		var d: Dictionary = D.objets[id]
+		if arbre == null and d.get("action", "") == "abattre" and d.get("ressource", {}).has("feuilles") and not d.has("entaille"):
+			arbre = _p.monde.placer_objet(id, h.position + Vector2(14, 0))
+		if roche == null and d.get("action", "") == "miner" and d.has("minage") and not d["minage"].has("outils"):
+			roche = _p.monde.placer_objet(id, h.position + Vector2(-14, 0))
+	root.get_node("Technologies").etats["taille_silex"]["etat"] = "maitrisee"
+	E.ranger_en_case("hache_polie", "case1")
+	E.ranger_en_case("pic_andouiller", "case2")
+	for essai in [["case1", arbre, roche, "bois", "l'arbre"], ["case2", roche, arbre, "pierre", "le rocher"]]:
+		E.choisir_case(essai[0])
+		essai[2].visible = false
+		essai[1].visible = true
+		E.tri_ramassage = []
+		verifier(essai[1].verifier()["ok"] and _p.objet_a_portee(h) == essai[1], "tout : la main prend " + essai[4])
+		E.tri_ramassage = ["os"]
+		verifier(_p.objet_a_portee(h) != essai[1], "« os » seul : la main laisse " + essai[4])
+		E.tri_ramassage = ["os", essai[3]]
+		verifier(_p.objet_a_portee(h) == essai[1], "« %s » coché : elle le reprend" % essai[3])
+	verifier("bois" in T.choix() and "resine" in T.choix() and "malachite" in T.choix(), "bois, résine et minerais se choisissent aussi")
+	for o in [arbre, roche]:
+		o.visible = false
+	E.inventaire.clear()
+	E.inventaire.merge(sac)
+	E.equipement.clear()
+	E.equipement.merge(barre)
+	E.tri_ramassage = ["silex"]
+	for o in [_silex, _feuilles, _baies]:
+		o.visible = true
 
 
 func _process(delta: float) -> bool:

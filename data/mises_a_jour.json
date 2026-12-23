@@ -2,11 +2,21 @@
   "note": "Notes de mises à jour montrées dans le petit onglet discret (rouleau de peau). La plus récente EN PREMIER. Une entrée par publication : id unique (date + lettre), date lisible, notes courtes pour un joueur (une phrase, sans jargon), chacune avec une icône (chemin sous assets/, 20x20 px fins conseillé). Marche à suivre : CLAUDE.md, section « Notes de mises à jour ».",
   "mises_a_jour": [
     {
-      "id": "2026-12-23zb",
+      "id": "2026-12-23zc",
       "date": "23 décembre, soir (2)",
       "notes": [
         {"icone": "ui/ressources/soufflet.png", "texte": "Dès que ta tribu a du cuir, l'idée du soufflet lui vient : le fer, puis l'alphabet, sont à ta portée."},
         {"icone": "ui/icone_carte.png", "texte": "Quand le jeu saccade, tu ne sautes plus par-dessus un bras de mer pour rester coincé derrière."}
+      ]
+    },
+    {
+      "id": "2026-12-23zb",
+      "date": "23 décembre, soir",
+      "notes": [
+        {
+          "icone": "ui/barre/tri.png",
+          "texte": "Ton choix de ramassage vaut aussi pour les arbres et les rochers, et chaque ressource porte son nom."
+        }
       ]
     },
     {
