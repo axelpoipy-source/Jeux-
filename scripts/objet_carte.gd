@@ -868,7 +868,7 @@ func _process(delta: float) -> void:
 		_revoir_traitement()
 	if vie > 0.0:
 		# la pluie et la neige usent le feu plus vite (data/meteo.json « usure_feu »)
-		var m := Etat.meteo(carte.biome_a(position))
+		var m := Etat.meteo(carte.biome_climat_a(position))
 		var usure := 1.0
 		if m.has("usure_feu"):
 			usure = lerpf(1.0, float(m["usure_feu"]), float(m["force"]))
@@ -2251,7 +2251,7 @@ func _rect_dessine() -> Rect2:
 
 
 func _bruler(delta: float) -> void:
-	var m := Etat.meteo(carte.biome_a(position))
+	var m := Etat.meteo(carte.biome_climat_a(position))
 	var usure := lerpf(1.0, float(m.get("usure_feu", 1.0)), float(m.get("force", 0.0)))
 	_brule -= delta * usure
 	if _brule > 0.0:

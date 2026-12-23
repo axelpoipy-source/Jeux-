@@ -799,7 +799,7 @@ func _traverser(but: Vector2, evenement: String, message: String, aller := -1.0,
 		_cadrer()
 	else:
 		_recadrer()
-	Etat.biome_ici = monde.biome_a(but)
+	Etat.biome_ici = monde.biome_climat_a(but)
 	Etat.dire(str(Donnees.grottes.get("messages", {}).get(message, "")))
 	Etat.signaler(evenement)
 	var tw2 := create_tween()
@@ -877,8 +877,7 @@ func _process(delta: float) -> void:
 		_cadrer(delta)
 	_depuis_sauvegarde += delta
 	if monde and humain and Engine.get_process_frames() % 30 == 0:
-		var biome: String = monde.biome_a(humain.position)
-		Etat.biome_ici = biome
+		Etat.biome_ici = monde.biome_climat_a(humain.position)
 		if feu_tribu() == null:
 			Etat.eau_accessible = true      # (le camp, une fois posé, cherche lui-même l'eau : camp.gd)
 		# froid et chaleur : biome, saison, pluie ou neige, abri ou feu proche

@@ -58,25 +58,42 @@ func _initialize() -> void:
 			break
 	verifier(trouve, "le temps change au fil des périodes")
 	# le temps dépend du biome : jamais de neige ni de pluie au désert, la pluie tombe en neige
-	# en toundra et en montagne, jamais de neige en savane
+	# en toundra et en montagne sauf l'été, jamais de neige en savane
 	var desert_mouille := false
 	var toundra_pluie := false
 	var savane_neige := false
 	var toundra_neige := false
+	var neige_froide_ete := false
+	var pluie_froide_ete := {}
+	var sommet_pluie := false
+	var sommet_neige_ete := false
 	for n in 400:
 		var t: String = E.temps_periode(n)
 		if E.temps_periode(n, "desert") in ["neige", "pluie", "orage"]:
 			desert_mouille = true
-		if E.temps_periode(n, "toundra") in ["pluie", "orage"]:
-			toundra_pluie = true
-		if E.temps_periode(n, "montagne") in ["pluie", "orage"]:
-			toundra_pluie = true
+		var ete: bool = E._saison_a((n + 0.5) * d) == "ete"
+		for bf in ["toundra", "montagne"]:
+			var tb: String = E.temps_periode(n, bf)
+			if ete and tb == "neige":
+				neige_froide_ete = true
+			elif ete and tb == "pluie":
+				pluie_froide_ete[bf] = true
+			elif not ete and tb in ["pluie", "orage"]:
+				toundra_pluie = true
+		var ts: String = E.temps_periode(n, "neiges_eternelles")
+		if ts in ["pluie", "orage"]:
+			sommet_pluie = true
+		if ete and ts == "neige":
+			sommet_neige_ete = true
 		if E.temps_periode(n, "savane") == "neige":
 			savane_neige = true
 		if t == "pluie" and E.temps_periode(n, "toundra") == "neige":
 			toundra_neige = true
 	verifier(not desert_mouille, "jamais de neige ni de pluie au désert")
-	verifier(not toundra_pluie, "en toundra et en montagne, il neige au lieu de pleuvoir")
+	verifier(not toundra_pluie, "en toundra et en montagne, hors de l'été, il neige au lieu de pleuvoir")
+	verifier(not neige_froide_ete, "l'été, jamais de neige en toundra ni en montagne")
+	verifier(pluie_froide_ete.size() == 2, "l'été, il y pleut")
+	verifier(sommet_neige_ete and not sommet_pluie, "sur les neiges éternelles, il neige même l'été, jamais de pluie")
 	verifier(toundra_neige, "la pluie de la plaine tombe en neige en toundra")
 	verifier(not savane_neige, "jamais de neige en savane")
 	E.temps_jeu = 0.0
@@ -88,5 +105,12 @@ func _initialize() -> void:
 	verifier(not E.meteo().has("precipitation"), "le joueur au désert ne voit pas tomber la neige")
 	E.biome_ici = "plaine"
 	verifier(E.meteo().get("id", "") == "neige", "au même moment, il neige en plaine")
+	# sur la carte : le terrain « neige » des sommets a son propre temps, le reste celui de son biome
+	var suit := {}
+	for t in D.carte["terrains"]:
+		if t.has("climat_de"):
+			suit[t["id"]] = t["climat_de"]
+			verifier(D.biomes["biomes"].has(t["climat_de"]), "« %s » suit un climat qui existe" % t["id"])
+	verifier(suit == {"neige": "neiges_eternelles"}, "seules les neiges éternelles ont un climat à part")
 	print("%s : %d échec(s)" % ["RÉUSSI" if echecs == 0 else "ÉCHOUÉ", echecs])
 	quit(1 if echecs else 0)
