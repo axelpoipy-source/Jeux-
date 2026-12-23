@@ -53,6 +53,8 @@ func _avertissements() -> void:
 	E.nouvelle_partie(7)
 	E.alerte.connect(noter)
 	E.fixer_tribu()
+	verifier(alertes.size() == 1 and "vivres" in alertes[0][1], "au feu de la tribu, on apprend que les vivres se comptent ensemble %s" % [alertes])
+	alertes.clear()
 	E.eau_accessible = true
 	E.ajouter({"baies": 1})
 	for k in 5:

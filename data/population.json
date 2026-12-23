@@ -3761,9 +3761,13 @@
       },
       "bientot": {
         "nourriture": "Il n'y a pas assez à manger pour demain."
+      },
+      "aube": {
+        "climat": "Mal protégée du froid ou du chaud, la tribu s'affaiblit.",
+        "toit": "Il manque un toit pour dormir : la tribu s'affaiblit."
       }
     },
-    "message_activation": "Le feu de la tribu brûle : les %d membres se fixent autour, et leurs besoins se comptent désormais par jour sur les réserves du camp.",
+    "message_activation": "Vous mangez ensemble : le panier compte les jours de vivres du camp",
     "message_deces": "La tribu dépérit : %s n'a pas survécu à la nuit.",
     "camp_objet": "feu_tribu",
     "evenement_camp": "feu_tribu_allume"

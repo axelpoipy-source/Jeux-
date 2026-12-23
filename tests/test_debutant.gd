@@ -4,6 +4,10 @@ extends SceneTree
 ##  - dans une grotte, la flèche du guide montre la sortie, pas un silex perdu dans le noir ;
 ##  - « Fais quelques pas » s'efface dès qu'on a un peu marché ;
 ##  - la flèche ne passe jamais derrière la carte, les paroles attendent le réveil ;
+##  - à deux pas d'un feu, on cuit ; plus loin, on lit « Rapproche-toi d'un feu » ;
+##  - réserves vides, ou nuit sans feu : le guide le dit avant la pierre verte et ne lâche pas ;
+##  - ce qui fait baisser la vie de la tribu se lit sous sa jauge ;
+##  - les tas de pierres du départ sont tous là, sans coincer personne contre la grotte ;
 ##  - l'arrivée d'un compagnon s'écrit au-dessus de sa tête.
 ## Usage : godot --headless --path . -s tests/test_debutant.gd
 
@@ -45,6 +49,9 @@ func _tout() -> void:
 	await _derriere_la_carte()
 	await _sommeil()
 	await _arrivee()
+	await _feu()
+	await _urgences()
+	await _passages()
 	E.effacer_sauvegarde()
 	print("RÉUSSI" if echecs == 0 else "ÉCHOUÉ : %d" % echecs)
 	quit(1 if echecs else 0)
@@ -167,3 +174,78 @@ func _arrivee() -> void:
 	verifier(o != null and o._recruter(), "un inconnu rejoint la tribu")
 	await _images()
 	verifier(p.hud._phrase.visible and p.hud._phrase.text.replace("\n", " ").contains("rejoint"), "et cela s'écrit (%s)" % p.hud._phrase.text)
+
+
+func _feu() -> void:
+	var h: Node2D = p.humain
+	var r := {"pres_de": "feu_camp"}
+	for o in p.monde.places.duplicate():
+		if is_instance_valid(o) and o.def.has("flammes"):
+			p.monde.retirer_objet(o)
+	verifier(str(p.verifier_recette(r).get("raison", "")) == "Rapproche-toi d'un feu", "sans feu : %s" % p.verifier_recette(r))
+	var f = p.monde.placer_objet("feu_tribu", h.position + Vector2(65, 0))
+	await _images()
+	verifier(p.verifier_recette(r)["ok"], "à deux pas du feu, la cuisson est permise (%s)" % p.verifier_recette(r))
+	p.monde.retirer_objet(f)
+	f = p.monde.placer_objet("feu_tribu", h.position + Vector2(200, 0))
+	await _images()
+	verifier(not p.verifier_recette(r)["ok"], "de loin, non")
+
+
+func _urgences() -> void:
+	E.fixer_tribu()
+	await _images()
+	E.inventaire.clear()
+	E.reserve.clear()
+	E.etat_tribu = 70.0
+	E.guide["rappels"] = ["tribu_faim", "nuit_feu_loin"]      # déjà montrés une fois
+	g._rappel = {}
+	g._avancer(true)
+	verifier(g.courant()["id"] == "tribu_faim", "réserves vides : « %s », même déjà dit" % g.courant()["objectif"])
+	g._depuis_annonce = 500.0
+	g._avancer(true)
+	verifier(g.courant()["id"] == "tribu_faim", "… et il ne passe pas à autre chose")
+	verifier(E.raison_vie().begins_with("Elle baisse"), "la jauge dit pourquoi (%s)" % E.raison_vie())
+	var vivre := ""
+	for id in root.get_node("Donnees").ressources:
+		var al = root.get_node("Donnees").ressources[id].get("aliment")
+		if al != null and int(al.get("nourriture", 0)) > 20:
+			vivre = id
+	E.reserve[vivre] = 400
+	E.inventaire[vivre] = 400
+	g._avancer(true)
+	verifier(g.courant()["id"] != "tribu_faim", "de quoi manger : le rappel s'en va")
+	# loin de tout feu, la nuit
+	E.evenements_vus["feu_allume"] = true
+	for o in p.monde.places.duplicate():
+		if is_instance_valid(o) and o.def.has("flammes"):
+			o.position += Vector2(3000, 0)
+	E.temps_jeu = floorf(E.temps_jeu / 360.0) * 360.0 + 330.0
+	verifier(E.est_nuit(), "il fait nuit")
+	g._rappel = {}
+	g._avancer(true)
+	g._depuis_annonce = 500.0
+	g._avancer(true)
+	verifier(str(g.courant()["id"]) in ["nuit_feu_loin", "tribu_soif"], "nuit sans feu : « %s » reste affiché" % g.courant()["objectif"])
+	if g.courant()["id"] == "nuit_feu_loin":
+		verifier(g.cible_actuelle().has("objet"), "la flèche ramène au feu")
+
+
+func _passages() -> void:
+	for graine in [7, 2, 11, 23, 58, 104]:
+		await p.nouvelle_partie(graine)
+		p.hud.fermer_panneau()
+		var tas := 0
+		var serres := []
+		for o in p.monde.places:
+			if not str(o.def["id"]).begins_with("galets"):
+				continue
+			tas += 1
+			if absf(p._rayon_solide(o.def["id"]) - o.rayon_solide) > 0.1:
+				verifier(false, "rayon solide prévu %s, réel %s" % [p._rayon_solide(o.def["id"]), o.rayon_solide])
+			for s in p.monde.autour(o.position, 80.0):
+				var d: Vector2 = s.position - o.position
+				d.y *= 2.0
+				if s != o and s.visible and s.rayon_solide > 0.0 and d.length() < s.rayon_solide + o.rayon_solide + 20.0:
+					serres.append([s.def["id"], s.position, o.position])
+		verifier(tas == 4 and serres.is_empty(), "graine %d : %d tas de pierres, passage libre autour %s" % [graine, tas, serres])

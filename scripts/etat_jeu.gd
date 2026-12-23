@@ -708,7 +708,7 @@ func fixer_tribu() -> void:
 	for i in range(1, membres.size()):
 		if str(membres[i].get("tache", "libre")) == "libre":
 			membres[i]["tache"] = str(_pop().get("tache_arrivee", "libre"))
-	dire(t["message_activation"] % membres.size())
+	alerter(0, str(t["message_activation"]))      # la jauge de nourriture change de sens : le dire (critique du 23/12)
 	signaler("tribu_constituee")
 
 
@@ -749,12 +749,15 @@ func _bilan_journalier() -> void:
 		signaler(str(Donnees.camp.get("eau_lointaine_evenement", "eau_lointaine")))
 	var sat_e := 1.0 if eau_ok else 0.0
 	var sat: float = min(sat_n, sat_e)
+	var cause := "eau" if not eau_ok else ("ration" if sat_n < 1.0 else "")
 	# un camp exposé à la chaleur ou au froid, sans vêtements pour tous, use la tribu
 	for type in Donnees.climat:
 		var c = Donnees.climat[type]
 		if c is Dictionary and exposition_camp(type) > 0:
 			sat -= float(c["penalite_tribu_par_niveau"]) * exposition_camp(type)
 			signaler(c["evenement"])
+			if cause == "":
+				cause = "climat"
 	# un toit pour chacun : ceux qui dorment dehors usent la tribu (data/camp.json « logement »)
 	var sans_toit := sans_logement()
 	if sans_toit > 0 and not camp_effets.is_empty():
@@ -763,6 +766,8 @@ func _bilan_journalier() -> void:
 		signaler(str(lg.get("evenement", "manque_logement")))
 		if lg.has("message"):
 			dire(lg["message"] % sans_toit)
+		if cause == "":
+			cause = "toit"
 	sat = max(0.0, sat)
 	if sat >= 1.0:
 		etat_tribu = min(100.0, etat_tribu + float(t["gain_jour_comble"]))
@@ -778,7 +783,10 @@ func _bilan_journalier() -> void:
 	if bonus_varie > 0.0:
 		signaler(str(Donnees.alimentation.get("variete", {}).get("evenement", "repas_varie")))
 	dernier_bilan = {"jour": jour, "besoin": besoin, "mange": mange, "eau": eau_ok, "etat": etat_tribu,
-		"sans_toit": sans_toit, "sortes": sortes.size(), "bonus_varie": bonus_varie}
+		"sans_toit": sans_toit, "sortes": sortes.size(), "bonus_varie": bonus_varie, "cause": cause}
+	# l'eau et les vivres ont déjà leurs alertes (_alerter_tribu) ; les autres causes se disent à l'aube
+	if not famine:
+		alerter(0, str(t.get("alertes", {}).get("aube", {}).get(cause, "")))
 	if famine and not membres.is_empty():
 		var faible: Dictionary = membres[0]
 		for m in membres:
@@ -788,6 +796,18 @@ func _bilan_journalier() -> void:
 		var manque := "nourriture" if sat_n < sat_e else "eau"
 		_mourir(faible, manque, str(Donnees.besoin(manque).get("mort", "est mort{e}")))
 	besoins_change.emit()
+
+
+## Ce qui fait baisser ou remonter la vie de la tribu (data/besoins.json « vie »).
+func raison_vie() -> String:
+	var cause := str(dernier_bilan.get("cause", ""))
+	if not eau_au_camp():
+		cause = "eau"
+	elif jours_de_vivres() <= 0.0:
+		cause = "nourriture"
+	elif cause == "eau":
+		cause = ""
+	return str(Donnees.affichage_tribu.get("vie", {}).get(cause if cause != "" else "comblee", ""))
 
 
 ## Membres sans place dans un logement du camp.

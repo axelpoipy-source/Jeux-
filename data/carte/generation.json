@@ -645,7 +645,9 @@
       "sortie_px": 46,
       "sortie_s": 1.9
     },
-    "autour_note": "Demande d'Axel (18/12) : un campement en moins de 10 minutes. Autour du départ, la graine ajoute de quoi faire les premiers gestes sans errer : silex (taille, biface, kit d'allumage, percuteur : une dizaine de silex en tout, d'où 9 rognons ; le joueur automatique errait 5 min à en chercher avec 5), galets (biface, cercle du feu de la tribu), branches, une souche à amadou et des feuilles sèches (allume-feu). Chaque objet est posé sur la terre ferme, à distance_px [min, max] du départ, rejoignable à pied, à ecart_px (12 par défaut) au moins de tout autre objet.",
+    "passage_note": "Un objet solide posé autour du départ (tas de galets, souche) laisse au moins passage_px entre lui et un autre solide : le personnage passe toujours (23/12).",
+    "passage_px": 24,
+    "autour_note": "Demande d'Axel (18/12) : un campement en moins de 10 minutes. Autour du départ, la graine ajoute de quoi faire les premiers gestes sans errer : silex (taille, biface, kit d'allumage, percuteur : une dizaine de silex en tout, d'où 9 rognons ; le joueur automatique errait 5 min à en chercher avec 5), galets (biface, cercle du feu de la tribu : 5 pierres, d'où 4 tas ; avec 3, le joueur automatique en cherchait parfois une dernière pendant 10 min, 23/12), branches, une souche à amadou et des feuilles sèches (allume-feu). Chaque objet est posé sur la terre ferme, à distance_px [min, max] du départ, rejoignable à pied, à ecart_px (12 par défaut) au moins de tout autre objet.",
     "autour": [
       {"objet": "silex_sol", "nombre": 9, "distance_px": [40, 220]},
       {"objet": "galets_1", "nombre": 1, "distance_px": [50, 160]},
@@ -653,7 +655,8 @@
       {"objet": "galets_3", "nombre": 1, "distance_px": [60, 180]},
       {"objet": "branches_sol", "nombre": 3, "distance_px": [40, 150]},
       {"objet": "souche_amadouvier", "nombre": 1, "distance_px": [60, 170], "ecart_px": 16},
-      {"objet": "feuilles_mortes", "nombre": 4, "distance_px": [40, 150]}
+      {"objet": "feuilles_mortes", "nombre": 4, "distance_px": [40, 150]},
+      {"objet": "galets_2", "nombre": 1, "distance_px": [50, 170]}
     ]
   },
   "plans": {

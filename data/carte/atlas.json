@@ -34,6 +34,9 @@
     "steppe": {"couleur": "sable_2", "part": 0.05},
     "neige": {"couleur": "neige_ombre", "part": 0.12}
   },
+  "marche_note": "Repère hors de la vue, rangé au bord : à côté de lui, les minutes de marche jusque-là (scripts/vue_atlas.gd).",
+  "marche": "%d min",
+  "taille_marche": 7,
   "taille_icones": 10,
   "lieux": {
     "grotte": "",

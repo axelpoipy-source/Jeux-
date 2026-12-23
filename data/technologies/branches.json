@@ -349,6 +349,7 @@
     "gagner": {
       "note": "Fenêtre « Points de savoir » (demande d'Axel, 22/12 : le jeu ne disait pas comment en gagner). Le nombre de points de chaque ligne est calculé d'après les règles ci-dessous, avec « evenement » comme exemple ; « pratique » montre l'avancement vers le prochain point.",
       "titre": "Gagner des points de savoir",
+      "prix": "Plus ta tribu en sait, plus le savoir suivant demande de points.",
       "lignes": [
         {"icone": "ui/icone_agir.png", "texte": "Fabriquer, bâtir, chasser pour la première fois", "evenement": "biface_taille"},
         {"icone": "ui/icone_carte.png", "texte": "Explorer une grotte, trouver un filon", "evenement": "grotte_exploree"},
