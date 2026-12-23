@@ -852,6 +852,38 @@ func vitesse_a(p: Vector2) -> float:
 	return v
 
 
+func _pays_chaud(biome: String) -> bool:
+	if _chauds.is_empty():
+		for b in Donnees.biomes["biomes"]:
+			_chauds[b] = int(Donnees.biomes["biomes"][b].get("climat", {}).get("chaleur", 0)) > 0 \
+				or Donnees.biomes["biomes"][b].get("sans_neige", false)
+	return _chauds.get(biome, false)
+
+
+## La neige de l'hiver couvre-t-elle le sol en p (« traces_pas » : saisons_neige, neige_tenue, sans_neige) ?
+## Jamais dans les pays chauds, ni sous terre.
+func neige_d_hiver(p: Vector2) -> bool:
+	var tp: Dictionary = Donnees.carte.get("traces_pas", {})
+	var s := sommet(roundi(p.x / case_u), roundi(p.y / case_u))
+	return str(Etat.saison().get("id", "")) in tp.get("saisons_neige", []) \
+		and Etat.avancement_saison() >= float(tp.get("neige_tenue", 0.5)) \
+		and not gen.terrains[s[0]]["id"] in tp.get("sans_neige", []) and not _pays_chaud(s[2]) and not gen.sous_terre(p)
+
+
+## Le sol de l'atelier quand on fabrique en p (data/ambiance, « atelier ») : la neige de l'hiver, sinon ce
+## que dit « sol_par_terrain » pour « biome/terrain », le terrain, ou le biome (sur l'eau).
+func sol_atelier(p: Vector2, decor: Dictionary) -> String:
+	var s := sommet(roundi(p.x / case_u), roundi(p.y / case_u))
+	var terrain: Dictionary = gen.terrains[s[0]]
+	if not terrain.has("eau") and neige_d_hiver(p):
+		return str(decor.get("sol_neige", ""))
+	var par: Dictionary = decor.get("sol_par_terrain", {})
+	for cle in ["%s/%s" % [s[2], terrain["id"]], terrain["id"], s[2]]:
+		if par.has(cle):
+			return str(par[cle])
+	return ""
+
+
 ## Trace de pas laissée en p (data/carte/generation.json « traces_pas ») : selon le sol (neige,
 ## sable, vase), la neige de l'hiver sur les terres qui ne sont pas chaudes, la terre détrempée
 ## après la pluie. "" : le sol ne garde rien (herbe sèche, roche, eau).
@@ -862,14 +894,9 @@ func trace_de_pas(p: Vector2) -> String:
 	var s := sommet(roundi(p.x / case_u), roundi(p.y / case_u))
 	var terrain: String = gen.terrains[s[0]]["id"]
 	var id: String = tp.get("terrains", {}).get(terrain, "")
-	if _chauds.is_empty():
-		for b in Donnees.biomes["biomes"]:
-			_chauds[b] = int(Donnees.biomes["biomes"][b].get("climat", {}).get("chaleur", 0)) > 0 \
-				or Donnees.biomes["biomes"][b].get("sans_neige", false)
-	var chaud: bool = _chauds.get(s[2], false)
-	if not chaud and str(Etat.saison().get("id", "")) in tp.get("saisons_neige", []) \
-			and Etat.avancement_saison() >= float(tp.get("neige_tenue", 0.5)) and not terrain in tp.get("sans_neige", []):
+	if neige_d_hiver(p):
 		return str(tp.get("neige", id))
+	var chaud := _pays_chaud(s[2])
 	if id == "" and not chaud and not terrain in tp.get("sans_neige", []):
 		var m := Etat.meteo(s[2])
 		if str(m.get("id", "")) in tp.get("meteo_boue", []) and float(m.get("force", 0.0)) >= 0.5:
