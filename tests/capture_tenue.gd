@@ -72,5 +72,16 @@ func _process(_delta: float) -> bool:
 					b.pressed.emit()
 		130:
 			_cap("jeter")
+			E.ajouter({"kit_allumage": 1, "lance": 2})
+			hud._sac_choix = "kit_allumage"
+			hud._sac_rebut = 1
+			hud._rafraichir_panneau()
+		140:
+			_cap("jeter_un")
+			hud._sac_choix = "lance"
+			hud._sac_rebut = 1
+			hud._rafraichir_panneau()
+		150:
+			_cap("jeter_long")
 			return true
 	return false
