@@ -126,4 +126,33 @@ func _finir() -> void:
 	_p.hud.basculer("menu")
 	await _attendre(30)
 	await _photo("10_reglages")
+	_p.hud._ouvrir("nouvelle")
+	await _attendre(30)
+	await _photo("11_nouvelle")
+	_p.hud.fermer_panneau()
+	_c.regler("heure", 0.3)
+	_c.regler("epoque", "prehistoire")
+	# la première place libre autour du personnage
+	var maison: Node = null
+	for k in 200:
+		var r: Dictionary = _c.a_poser(["maison_briques"])
+		var q: Vector2 = (_p.humain.position + Vector2.from_angle(k * 2.4) * (60.0 + 4.0 * k)).round()
+		if _c.place_valide(_p, r, q)["ok"]:
+			_c.poser(_p, r, q)
+			maison = _p.monde.places[-1]
+			break
+	await _p.interieurs.entrer(maison)
+	await _attendre(30)
+	await _chapitre("batiments", "meubles")
+	await _photo("12_meubles")
+	for x in ["natte", "table_basse", "jarre_provisions"]:
+		await _chapitre("batiments", "meubles")
+		_case(x).pressed.emit()
+		_p.valider_placement()
+		_p.annuler_placement()
+	await _attendre(60)
+	await _photo("13_chez_soi")
+	_p.hud.basculer("camp")
+	await _attendre(30)
+	await _photo("14_fenetre_maison")
 	quit()
