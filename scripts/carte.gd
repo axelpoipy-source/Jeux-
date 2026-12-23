@@ -1095,7 +1095,9 @@ func en_vue(p: Vector2) -> bool:
 func objet_proche(p: Vector2, portee: float, besoins: Dictionary = {}) -> Node:
 	var meilleur: Node = null
 	var note := -INF
-	for o in autour(p, maxf(portee, _portee_max()) + 6.0):
+	var vise := Etat.geste_vise()
+	var vise_px := Etat.portee_visee(vise)
+	for o in autour(p, maxf(maxf(portee, _portee_max()), vise_px) + 6.0):
 		if not o.visible or not o.est_interactif():
 			continue
 		var d: float = p.distance_to(o.position)
@@ -1103,9 +1105,12 @@ func objet_proche(p: Vector2, portee: float, besoins: Dictionary = {}) -> Node:
 		# l'entrée d'une grotte ne répond au bouton que devant sa bouche (au toucher, de partout)
 		if o.def.has("portee_bouton_px"):
 			lim = o.rayon_solide + float(o.def["portee_bouton_px"])
+		var voulu: bool = vise != "" and str(o.def.get("action", "")) == vise
+		if voulu:
+			lim = maxf(lim, vise_px)
 		if d > lim:
 			continue
-		var n_: float = -d + (1000.0 if o.verifier()["ok"] else 0.0) + 100.0 * priorite_action(o, besoins)
+		var n_: float = -d + (1000.0 if o.verifier()["ok"] else 0.0) + 100.0 * (priorite_action(o, besoins) + (3.0 if voulu else 0.0))
 		if n_ > note:
 			note = n_
 			meilleur = o

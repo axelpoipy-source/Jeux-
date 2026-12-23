@@ -3781,6 +3781,7 @@
     },
     {
       "savoir": "ecriture",
+      "membres_min": 10,
       "nom": "Cité"
     },
     {

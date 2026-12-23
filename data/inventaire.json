@@ -81,8 +81,10 @@
     },
     "pecher": {
       "message": "Il te faut un harpon en main",
-      "outil_montre": "harpon"
+      "outil_montre": "harpon",
+      "vise_px": 66
     },
+    "note_vise": "« vise_px » : un outil qui ne sert qu'à ce geste, tenu en main, dit ce qu'on veut faire. La touche d'action (ou le bouton main) cherche alors d'abord une cible de ce geste jusqu'à cette distance, avant les herbes et les cailloux (critique du 23/12 : harpon en main, elle ne prenait pas les poissons).",
     "note_outil_montre": "« outil_montre » : l'outil le plus simple pour ce geste, dont l'icône s'affiche au-dessus de l'objet visé quand on n'a rien d'utile en main."
   }
 }
