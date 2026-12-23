@@ -72,6 +72,11 @@ func _ready() -> void:
 	Etat.membre_arrive.connect(_sur_arrivee)
 	Etat.membre_mort.connect(_sur_deces)
 	Technologies.technologie_maitrisee.connect(_sur_maitrise)
+	demarrer()
+
+
+## La partie en cours si elle existe, sinon une nouvelle.
+func demarrer() -> void:
 	var sauvegarde := Etat.lire_sauvegarde()
 	if sauvegarde.is_empty():
 		_premiere_partie()

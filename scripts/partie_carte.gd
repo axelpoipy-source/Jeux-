@@ -175,6 +175,45 @@ func _terrain_de_grotte(depart: Vector2, q: Vector2, g: Dictionary) -> bool:
 	return _sol_ferme(_emprise_grotte(q, g).grow(8.0)) and _rejoignable(depart, q + Vector2(0, float(g["sortie_px"])))
 
 
+func demarrer() -> void:
+	var lien: Array = ensemble.invitation()
+	if accueil and not lien.is_empty():
+		ouvrir_invitation(lien[0], lien[1])
+	else:
+		super.demarrer()
+
+
+## Le lien d'un ami (demande d'Axel du 23/12 : « c'est complexe ») : un seul écran, « Rejoindre la
+## partie de… », un seul bouton, puis l'état en direct. Ni cinématique ni monde à soi à construire.
+func ouvrir_invitation(c: String, nom: String) -> void:
+	ensemble._a_rejoindre = ""
+	ensemble.hote_nom = nom
+	creation = ScriptCreation.new()
+	creation.hud = hud
+	creation.ensemble = ensemble
+	creation.annulable = true
+	creation.annule.connect(_rentrer_chez_soi, CONNECT_ONE_SHOT)
+	creation.choisi.connect(func(personne): ensemble.rejoindre(c, nom, personne))
+	_montrer_jeu(false)
+	add_child(creation)
+
+
+## L'invité est entré : l'écran d'attente s'efface.
+func fermer_invitation() -> void:
+	if creation != null and creation.ensemble != null:
+		_montrer_jeu(true)
+		creation.effacer()
+		creation = null
+
+
+## La croix de l'invitation : sa propre partie.
+func _rentrer_chez_soi() -> void:
+	fermer_invitation()
+	ensemble.oublier_invitation()
+	if monde == null:
+		demarrer()
+
+
 func _premiere_partie() -> void:
 	if accueil:
 		ouvrir_creation(Etat.graine_neuve())
@@ -195,6 +234,7 @@ func nouvelle_tentative(meme_graine: bool) -> void:
 func ouvrir_creation(g: int) -> void:
 	if creation:
 		return
+	ensemble._a_rouvrir = ""
 	var avant := {}
 	if not Etat.invite and Etat.vivant and monde != null and humain != null:
 		sauvegarder()

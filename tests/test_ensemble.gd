@@ -60,6 +60,12 @@ func _initialize() -> void:
 
 func _hote() -> void:
 	var e: Node = partie.ensemble
+	_verifier_messager()
+	verifier(int(ProjectSettings.get_setting("network/limits/webrtc/max_channel_in_buffer_kb", 64)) >= 4096, "un monde exploré tient dans la case de réception des navigateurs")
+	e.hote_nom = "Axel"
+	verifier(e.message("titre_lien") == "Rejoindre la partie d'Axel" and e.nom_propre("<b>Ay{o}</b>") == "bAyob", "l'écran nomme l'hôte, sans rien garder d'autre que des lettres")
+	e.hote_nom = ""
+	verifier(e.message("introuvable").begins_with("L'hôte"), "sans nom, c'est « l'hôte »")
 	e.inviter()
 	verifier(await jusqua(func(): return e.etat == "hote"), "la partie est ouverte")
 	partie.hud.montrer_ensemble()
@@ -112,6 +118,18 @@ func _hote() -> void:
 	verifier(e.etat == "seul" and not E.invite, "et l'attente s'annule")
 	partie.hud.fermer_panneau()
 	e._noter_partie("")
+
+
+## Ce qui passe par une messagerie publique n'est lisible qu'avec le code de la partie.
+func _verifier_messager() -> void:
+	var M: GDScript = load("res://scripts/messager.gd")
+	var a = M.new("", "K7RMP2XW")
+	var clair := "Aube des Âges".to_utf8_buffer()
+	var o: PackedByteArray = a._chiffrer(clair.duplicate())
+	verifier(a._dechiffrer(o) == clair and M.new("", "K7RMP2XW")._dechiffrer(o) == clair, "le code du lien ouvre les messages")
+	verifier(M.new("", "K7RMP2XX")._dechiffrer(o).is_empty(), "un autre code, non")
+	o[50] ^= 1
+	verifier(a._dechiffrer(o).is_empty(), "un message abîmé est jeté")
 
 
 ## Prépare de quoi faire, puis regarde ce que l'invité fait vraiment dans le monde de l'hôte.
@@ -281,9 +299,22 @@ func _invite() -> void:
 	e.identite = "invite-test"
 	load("res://scripts/apparence.gd").donner(E.membre(partie.humain.membre_id), {"silhouette": "femme", "nom": "Nara", "cheveux": "roux"})
 	partie.sauvegarder()
-	var fichier := FileAccess.get_file_as_string(E.FICHIER_SAUVEGARDE)
+	# personne à cette adresse : on le dit, et on continue d'essayer
+	e.rejoindre("nulle-part.invalid", "Axel")
+	verifier(await jusqua(func(): return e.raison == "introuvable", 10.0) and e.etat == "connexion", "l'hôte absent est attendu")
+	await e.arreter()
 	e.rejoindre("127.0.0.1")
+	var fichier := FileAccess.get_file_as_string(E.FICHIER_SAUVEGARDE)
 	verifier(await jusqua(func(): return e._charge, 25.0), "le monde de l'hôte est chargé")
+	if e._charge:
+		# la liaison tombe toute seule : elle se rétablit, avec le même personnage
+		var moi: int = e._moi
+		await create_timer(1.0).timeout
+		e._liaison.pair.close()
+		e._liaison._sur_parti(1)
+		verifier(e.etat == "connexion" and e.raison == "coupure" and E.invite, "une coupure ne me renvoie pas chez moi")
+		verifier(await jusqua(func(): return e._charge, 25.0) and e._moi == moi, "je reviens tout seul, même personnage")
+		partie.hud.fermer_panneau()
 	if not e._charge:
 		return
 	verifier(E.graine == 7 and E.invite and partie.humain.membre_id == e._moi, "même monde, et je dirige mon personnage")

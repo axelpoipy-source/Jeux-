@@ -4434,6 +4434,8 @@ func _remplir_ensemble(boite: Control) -> void:
 		"seul", "echec":
 			if e.etat == "echec":
 				_centrer(_ligne(boite, e.message(e.raison), "ocre_rouge_3", 240))
+				if e.a_recharger:
+					_tuile(grille, "ui/creation/tourner.png", "Recharger", func(): e.recharger())
 			_centrer(_ligne(boite, "Invite tes amis dans ta tribu : ils ouvrent ton lien et te rejoignent.", "ciel_4", 240))
 			_tuile(grille, "ui/reglages/inviter.png", "Inviter", func(): e.inviter())
 			_tuile(grille, "ui/reglages/chercher.png", "Chercher autour", func(): e.chercher())
@@ -4452,11 +4454,10 @@ func _remplir_ensemble(boite: Control) -> void:
 			_centrer(_ligne(boite, "L'hôte doit t'accepter…", "ciel_4", 240))
 			_tuile(grille, "ui/reglages/quitter.png", "Annuler", func(): e.annuler_recherche())
 		"ouverture":
-			_centrer(_ligne(boite, e.message("reouverture" if e.rouverte else "ouverture"), "ciel_4", 240))
+			_centrer(_ligne(boite, e.message(e.raison if e.raison != "" else "reouverture" if e.rouverte else "ouverture"), "ciel_4", 240))
 			_tuile(grille, "ui/reglages/quitter.png", "Annuler", func(): e.arreter())
 		"connexion":
-			_centrer(_ligne(boite, e.message("connexion"), "ciel_4", 240))
-			_centrer(_ligne(boite, e.message("c_est_moi"), "sable_3", 240))
+			_centrer(_ligne(boite, e.ou_en_est_on(), "ciel_4" if e.raison == "" else "sable_3", 240))
 			_tuile(grille, "ui/reglages/quitter.png", "Revenir chez moi", func(): e.arreter())
 		"hote":
 			for d in e.demandes:
@@ -4468,7 +4469,10 @@ func _remplir_ensemble(boite: Control) -> void:
 				boite.add_child(choix)
 				_bouton(choix, "Accepter", func(): e.repondre(dem, true))
 				_bouton(choix, "Refuser", func(): e.repondre(dem, false))
-			_centrer(_ligne(boite, "Envoie ce lien. Garde le jeu affiché : s'il est caché, la partie s'arrête pour tous.", "ciel_4", 240))
+			if e.a_recharger:
+				_centrer(_ligne(boite, e.message("a_recharger"), "ocre_rouge_3", 240))
+				_tuile(grille, "ui/creation/tourner.png", "Recharger", func(): e.recharger())
+			_centrer(_ligne(boite, e.message("inviter"), "ciel_4", 240))
 			var l := _centrer(_ligne(boite, e.lien(), "vegetation_4", 240))
 			l.autowrap_mode = TextServer.AUTOWRAP_ARBITRARY
 			_tuile(grille, "ui/reglages/copier.png", "Copier", func(): e.copier())
