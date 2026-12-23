@@ -32,6 +32,10 @@
     ],
     "_doc_plafond": "Taille qu'une cité peut tenir, d'après l'histoire : gros bourg avant l'écriture, puis il faut tenir des comptes, des lois, et amener l'eau. Le plus grand des savoirs maîtrisés compte."
   },
+  "tribu": {
+    "note": "La tribu (les membres nommés) à côté de la cité : ceux qui n'ont pas de place au camp dorment dans ses maisons (toits_part : part des places de la cité), et au-delà de membres_max un nouveau-né grandit parmi les habitants. Sans cela, une partie de 2 h 30 finissait à 25 membres, 17 sans toit et une tribu mourante au milieu de 800 habitants (joueur automatique, 23/12).",
+    "toits_part": 0.2, "membres_max": 10
+  },
   "rations": {
     "note": "Une ration nourrit un habitant pendant une journée. valeur : ce qu'elle vaut en points de nourriture (celle d'un adulte de la tribu, data/population.json).",
     "valeur": 45,
@@ -47,7 +51,7 @@
     {"id": "batisseur", "nom": "Bâtisseurs", "icone": "ui/branche_outils.png", "aide": "Montent les maisons et les grands bâtiments.", "gestes": 30, "part": 0.3},
     {"id": "bucheron", "nom": "Bûcherons", "icone": "ui/ressources/bois.png", "aide": "Rapportent le bois et les herbes des toits.", "produit": {"bois": 10, "herbes": 5}, "part": 0.25},
     {"id": "carrier", "nom": "Carriers", "icone": "ui/ressources/pierre.png", "aide": "Rapportent de la pierre et de l'argile.", "produit": {"argile": 10, "pierre": 4}, "part": 0.25},
-    {"id": "artisan", "nom": "Artisans", "icone": "ui/ressources/pot.png", "aide": "Cuisent les briques des maisons. Il leur faut des ateliers.", "technologie": "briques", "consomme": {"argile": 5, "bois": 1.5}, "produit": {"brique": 8}, "part": 0.25, "part_ateliers": 0.1, "par_atelier": true},
+    {"id": "artisan", "nom": "Artisans", "icone": "ui/ressources/pot.png", "aide": "Cuisent les briques, dans les ateliers.", "technologie": "briques", "consomme": {"argile": 5, "bois": 1.5}, "produit": {"brique": 8}, "part": 0.25, "part_ateliers": 0.1, "par_atelier": true},
     {"id": "scribe", "nom": "Scribes", "icone": "ui/point_savoir.png", "aide": "Gagnent des points de savoir.", "technologie": "ecriture", "savoir": 0.5, "part": 0.05}
   ],
   "stock": {
