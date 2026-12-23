@@ -14,7 +14,7 @@ le jour garde la matière de l'âge (demande d'Axel, 23/12).
 
 Le calendrier (scripts/calendrier.gd, demande d'Axel du 23/12) est une plaque de la même matière, avec
 le jour, le mois et l'année, en deux tailles (PC et doigt) lues dans
-data/saisons.json. À la préhistoire : une dalle de pierre brute serrée de cuir, des signes peints à l'ocre (Axel, 23/12 :
+data/saisons.json. À la préhistoire : une dalle de pierre brute serrée de cuir, des signes peints en brun (Axel, 23/12 :
 « plus Cro-Magnon ») ; ensuite les mêmes signes gravés sur la plaque de l'âge.
 
 Usage : python3 outils/assets_cadran.py   (depuis la racine du projet)
@@ -203,7 +203,7 @@ def disque(chemin, eclaire):
 
 # ------------------------------------------------------------------ calendrier
 # Signes du calendrier, tracés à la main (Axel, 23/12 : « faut que ça fasse plus Cro-Magnon ») : des
-# traits droits et cassés, comme au doigt trempé dans l'ocre ou au burin. Chaque signe : largeur, puis
+# traits droits et cassés, comme au doigt trempé dans la terre brune ou au burin. Chaque signe : largeur, puis
 # ses traits, points [x, y] sur une hauteur de 6.
 SIGNES = {
     "0": (3.6, [[(1.8, 0), (0.1, 2), (0.3, 4.6), (1.9, 6), (3.5, 4), (3.3, 1.4), (1.8, 0)]]),
@@ -237,7 +237,7 @@ SIGNES = {
 ACCENTS = {"É": ("E", [[(1.0, -1.4), (2.0, -2.2)]]), "Û": ("U", [[(0.8, -1.3), (1.7, -2.2), (2.6, -1.3)]])}
 # teintes des signes : le trait, ses manques
 ENCRE_SIGNES = {
-    "ui/cadran_saisons.png": ("ocre_rouge_2", "ocre_rouge_1"),
+    "ui/cadran_saisons.png": ("roux_2", "roux_3"),
     "ui/antiquite/cadran_saisons.png": ("bronze_1", "bronze_1"),
     "ui/fer/cadran_saisons.png": ("gris_1", "gris_1"),
     "ui/classique/cadran_saisons.png": ("brun_2", "brun_2"),
@@ -286,7 +286,7 @@ def signes(chemin, forme):
     return img
 
 
-# à droite de l'année : un aurochs peint à l'ocre sur la pierre, puis une rosace sur les plaques taillées
+# à droite de l'année : un aurochs peint en brun sur la pierre, puis une rosace sur les plaques taillées
 AUROCHS = ["#...#...........",
            ".#.##...........",
            "..###..####.....",

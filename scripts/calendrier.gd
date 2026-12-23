@@ -2,7 +2,7 @@ class_name Calendrier
 extends Control
 ## Le petit calendrier à côté du cadran des saisons (demande d'Axel, 23/12 : « un compteur de jour,
 ## mois, année… un calendrier qui défile », puis « plus Cro-Magnon »). À la préhistoire, une dalle de
-## pierre serrée de cuir, peinte à l'ocre ; ensuite une plaque à la matière de l'âge. À l'aube, le jour
+## pierre serrée de cuir, peinte en brun ; ensuite une plaque à la matière de l'âge. À l'aube, le jour
 ## défile, et avec lui le mois ou l'année quand ils changent. Tout se déduit du temps de jeu
 ## (Etat.date), rien n'est gardé.
 ## Réglages : data/saisons.json « calendrier » ; dessins : outils/assets_cadran.py.
