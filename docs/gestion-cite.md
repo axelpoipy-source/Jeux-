@@ -63,6 +63,10 @@ et des paysans ; une transition en trois temps.
 
 ## Rythme voulu
 
-Une journée dure 6 minutes. En suivant les conseils de la barre d'en haut, une cité compte environ 110 habitants après
-30 minutes, 350 après une heure et 1 500 après deux heures, si les savoirs suivent. Sans rien tracer, elle s'arrête vers
+Une journée dure 6 minutes. Mesuré le 23/12 par le joueur automatique (`tests/joueur_auto.gd`, départ au bronze,
+4 parties de 3 h, aucune mort) : 100 habitants entre 28 et 38 minutes, 350 entre 48 et 63 minutes, 500 entre 55 et
+69 minutes, puis le plafond de 800 vers 1 h 20 tant que l'alphabet n'est pas acquis. Après l'alphabet, 1 000 habitants
+en 5 à 10 minutes, 2 000 vers 15 à 27 minutes, 5 000 en 50 minutes environ. L'alphabet demande d'avoir réduit du fer :
+deux parties sur quatre l'ont eu (73 et 158 minutes), les deux autres sont restées à 800, faute de bas fourneau. Au
+plafond, la barre d'en haut dit donc le geste qui manque (« plafond_geste »). Sans rien tracer, la cité s'arrête vers
 50 habitants, sans mourir. Le conseil « trace des champs » ne vient que si les champs tracés ne suffisent pas.

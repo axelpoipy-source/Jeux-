@@ -126,6 +126,7 @@
     "chantier": "Des familles attendent leur maison : elle se bâtit",
     "materiaux": "Les bâtisseurs attendent : %s",
     "plafond": "Pour grandir encore, apprends : %s",
+    "plafond_geste": "Pour grandir encore : %s",
     "plafond_atteint": "La cité est au plus grand",
     "bien": "La cité grandit"
   }
