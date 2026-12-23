@@ -16,6 +16,10 @@
         {
           "icone": "ui/plan_demonter.png",
           "texte": "Déconstruis un bâtiment fini depuis la fenêtre Bâtiments : il rend la moitié du bois et de la pierre."
+        },
+        {
+          "icone": "ui/mises_a_jour/nomades.png",
+          "texte": "Au matin du cinquième jour, une troisième personne vient à pied rejoindre ta tribu."
         }
       ]
     },
