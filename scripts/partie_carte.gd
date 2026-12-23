@@ -632,6 +632,7 @@ func selectionner(h: Node2D) -> void:
 		humain.annuler()
 		humain.queue_redraw()
 	humain = h
+	Etat.meneur = h.membre_id
 	h.selectionne = true
 	h.annuler()
 	h.queue_redraw()
@@ -945,11 +946,24 @@ func _cadrer(delta: float = -1.0) -> void:
 			_zoom = _zoom_cible
 			_zoom_v = 0.0
 	camera.zoom = Vector2(_zoom, _zoom)
-	camera.position = (_cam * _zoom).round() / _zoom
+	camera.position = _au_pixel(_cam, cible if vue_haute else humain.position)
 	camera.force_update_scroll()
 
 
+## Place de la caméra calée sur les vrais pixels de l'écran, et non sur ceux de la zone de jeu (deux fois
+## plus gros en 1080p : le sol avançait par sauts de 4, 2, 4, 4 pixels). Le point suivi et l'écart qui l'en
+## sépare sont arrondis à part : en marche régulière l'écart ne bouge plus, donc le personnage reste
+## immobile à l'écran et seul le sol défile.
+func _au_pixel(cam: Vector2, suivi: Vector2) -> Vector2:
+	var fenetre := get_tree().root
+	var f := fenetre.get_final_transform().get_scale()
+	var e := f * _zoom                                   # pixels d'écran par unité du monde
+	var milieu := fenetre.get_visible_rect().size / 2.0 * f     # tombe entre deux pixels si l'écran est impair
+	return ((suivi * e).round() + ((cam - suivi) * e).round() + milieu - milieu.floor()) / e
+
+
 func _process(delta: float) -> void:
+	_suivre_cercle()
 	_sortie_a_pied()
 	_approche_grotte(delta)
 	if humain and camera:
@@ -1001,7 +1015,7 @@ func agir_le_plus_proche() -> void:
 			Etat.refuser_pour("tri")
 		return
 	# un poisson visé harpon en main, plus loin que le bras : on fait les quelques pas jusqu'à la berge
-	if str(o.def.get("action", "")) == Etat.geste_vise() and o.verifier()["ok"] \
+	if monde.repond_a(o, Etat.geste_vise()) and o.verifier()["ok"] \
 			and humain.position.distance_to(o.position) > maxf(humain.portee, o.portee()) + o.rayon_solide:
 		humain.aller_agir(o)
 	elif TriRamassage.actif() and str(o.def.get("action", "")) in TriRamassage.gestes():
@@ -1020,6 +1034,9 @@ func ramasser_autour() -> void:
 		return
 	if joystick and joystick.direction != Vector2.ZERO:
 		return
+	if Defrichage.en_main():
+		_degager_autour()
+		return
 	var conf: Dictionary = Donnees.ramassage_continu
 	var o: Node = null
 	var vise := Etat.geste_vise()
@@ -1032,6 +1049,37 @@ func ramasser_autour() -> void:
 		humain.aller_agir(o)
 	elif monde.ramassage_trop_lourd:
 		Etat.sac_plein.emit()
+
+
+## Bâton à fouir en main, la touche tenue vide le cercle où l'on était en commençant (et seulement
+## lui : sans cela, de touffe en touffe, on partirait raser la prairie).
+var _cercle: ZonePose = null
+var _centre_degage := Vector2.ZERO
+
+
+func _degager_autour() -> void:
+	if _cercle == null:
+		_centre_degage = humain.position
+		_cercle = ZonePose.new()
+		_cercle.z_index = 49
+		_cercle.cerne = true
+		monde.objets.add_child(_cercle)
+		_cercle.montrer([_centre_degage, 0.0, float(Defrichage.conf().get("rayon", 56))], _centre_degage)
+	var o := Defrichage.prochain(monde, _centre_degage, humain.position, humain.evite)
+	if o:
+		humain.aller_agir(o)
+	elif monde.ramassage_trop_lourd:
+		Etat.sac_plein.emit()
+
+
+func _suivre_cercle() -> void:
+	if _cercle == null:
+		return
+	if not is_instance_valid(_cercle):
+		_cercle = null
+	elif not hud.main_tenue() or not Defrichage.en_main():
+		_cercle.queue_free()
+		_cercle = null
 
 
 func _besoins_de(h: Node2D) -> Dictionary:
@@ -1100,14 +1148,15 @@ func agir_sur(o: Node, h: Node2D = null) -> void:
 		else:
 			Chasse.attaquer(o, h)
 		return
+	var anim: String = Defrichage.GESTE if Defrichage.vise(o) else h.anim_geste(o.def)
 	if Etat.invite:
 		# marchands : la fenêtre s'ouvre ici ; tout autre geste se fait dans le monde de l'hôte
 		if o.def.get("camp") is Dictionary and o.def["camp"].get("choix", false) and not o.offres().is_empty():
 			h.geste(o.duree_usage(), func(): if is_instance_valid(o): hud.ouvrir_echange(o), o.position, h.anim_geste(o.def))
 			return
-		h.geste(o.duree_usage(), func(): if is_instance_valid(o): ensemble.agir(o), o.position, h.anim_geste(o.def))
+		h.geste(o.duree_usage(), func(): if is_instance_valid(o): ensemble.agir(o), o.position, anim)
 		return
-	h.geste(o.duree_usage(), func(): if is_instance_valid(o): o.agir(id), o.position, h.anim_geste(o.def))
+	h.geste(o.duree_usage(), func(): if is_instance_valid(o): o.agir(id), o.position, anim)
 
 
 ## Assez près pour qu'un toucher fasse agir : le personnage fait les quelques pas qui manquent.

@@ -2,6 +2,70 @@
   "note": "Notes de mises à jour montrées dans le petit onglet discret (rouleau de peau). La plus récente EN PREMIER. Une entrée par publication : id unique (date + lettre), date lisible, notes courtes pour un joueur (une phrase, sans jargon), chacune avec une icône (chemin sous assets/, 20x20 px fins conseillé). Marche à suivre : CLAUDE.md, section « Notes de mises à jour ».",
   "mises_a_jour": [
     {
+      "id": "2026-12-23zo",
+      "date": "23 décembre, soir (11)",
+      "notes": [
+        {
+          "icone": "ui/icone_carte.png",
+          "texte": "La caméra glisse sans micro-saccades quand tu marches."
+        }
+      ]
+    },
+    {
+      "id": "2026-12-23zn",
+      "date": "23 décembre, soir (10)",
+      "notes": [
+        {
+          "icone": "ui/icone_logement.png",
+          "texte": "Après une nuit dans une hutte, ton personnage ressort bien visible, son outil en main."
+        },
+        {
+          "icone": "ui/carte_tribu.png",
+          "texte": "Sur la carte, tu vois le visage de chacun des tiens au lieu d'un point."
+        }
+      ]
+    },
+    {
+      "id": "2026-12-23zm",
+      "date": "23 décembre, soir (9)",
+      "notes": [
+        {
+          "icone": "ui/saison_ete.png",
+          "texte": "Un petit calendrier défile à côté des saisons : jour, mois et année."
+        },
+        {
+          "icone": "ui/saison_hiver.png",
+          "texte": "Sur le cadran des saisons, la nuit est en bleu profond : tu vois venir le soir."
+        }
+      ]
+    },
+    {
+      "id": "2026-12-23zl",
+      "date": "23 décembre, soir (8)",
+      "notes": [
+        {
+          "icone": "ui/ressources/vetement_chaud.png",
+          "texte": "Ton sac te montre vêtu : cape, vêtement, collier et panier ont chacun leur place."
+        },
+        {
+          "icone": "ui/ressources/cape_fourrure.png",
+          "texte": "Touche un vêtement pour l'enfiler ; la cape par-dessus la fourrure tient encore plus chaud."
+        },
+        {
+          "icone": "ui/icone_sac.png",
+          "texte": "Le sac est plus grand, et te dit le nom et le poids de ce que tu touches."
+        },
+        {
+          "icone": "ui/ressources/baton_fouir.png",
+          "texte": "Taille un bâton à fouir : herbes, buissons, souches et rochers s'enlèvent pour de bon."
+        },
+        {
+          "icone": "ui/ressources/baton_fouir.png",
+          "texte": "Bâton en main, garde la main appuyée : tout le cercle se vide, prêt à bâtir."
+        }
+      ]
+    },
+    {
       "id": "2026-12-23zk",
       "date": "23 décembre, soir (7)",
       "notes": [

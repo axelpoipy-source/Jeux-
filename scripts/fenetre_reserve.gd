@@ -45,7 +45,7 @@ func _cote(parent: Control, icone: String, nom: String, contenu: Dictionary, lim
 	parent.add_child(v)
 	v.add_child(JaugePoids.creer(icone, Etat.poids_de(contenu), limite, nom, hud._encre("ciel_4"), 52.0))
 	var grille: GridContainer = hud.grille_inventaire(v, func(id): _toucher(action, id),
-		func(id): return int(contenu.get(id, 0)), colonnes, contenu)
+		func(id): return Etat.quantite_libre(id) if is_same(contenu, Etat.inventaire) else int(contenu.get(id, 0)), colonnes, contenu)
 	for c in grille.get_children():
 		if c.has_meta("ressource"):
 			var id: String = c.get_meta("ressource")
@@ -58,7 +58,8 @@ func _toucher(action: Callable, id: String) -> void:
 
 
 func _ranger(id: String, n: int, _c) -> void:
-	_apres(Etat.deposer(id, n), "reserve_pleine")
+	# ce qu'on porte sur soi s'enlève d'abord dans le sac
+	_apres(Etat.deposer(id, mini(n, Etat.quantite_libre(id))), "reserve_pleine")
 
 
 func _prendre(id: String, n: int, _c) -> void:

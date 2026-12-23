@@ -134,3 +134,13 @@ static func sprite(p: Dictionary) -> AnimatedSprite2D:
 	var sp := FabriqueSprites.creer(Donnees.population["variantes"][v]["tenues"][""])
 	sp.material = materiau(v, p)
 	return sp
+
+
+## Le membre m animé, vêtu de tenue (id de ressource, "" sans vêtement), pour la fenêtre du sac.
+static func sprite_membre(m: Dictionary, tenue: String, adulte: bool) -> AnimatedSprite2D:
+	var pop: Dictionary = Donnees.population
+	var v: Dictionary = pop["variantes"][int(m["variante"]) % pop["variantes"].size()] if adulte else pop["variante_enfant"]
+	var sp := FabriqueSprites.creer(v["tenues"].get(tenue, v["tenues"][""]))
+	if adulte:
+		sp.material = materiau(int(m["variante"]), m.get("apparence", {}))
+	return sp
