@@ -211,6 +211,23 @@
       "dessin": "ui/objets/epieu.png",
       "dessin_sac": "ui/objets/sac/epieu.png"
     },
+    "baton_fouir": {
+      "nom": "bâton à fouir",
+      "icone": "ui/ressources/baton_fouir.png",
+      "description": "Gros bâton au bout taillé en biseau : on le plante, on fait levier, et la touffe, la souche ou la pierre sort de terre.",
+      "outil": {
+        "gestes": [
+          "degager"
+        ],
+        "rang": 1
+      },
+      "au_sol": [
+        "props/atelier/baton_fouir_0.png",
+        "props/atelier/baton_fouir_1.png"
+      ],
+      "dessin": "ui/objets/baton_fouir.png",
+      "dessin_sac": "ui/objets/sac/baton_fouir.png"
+    },
     "lance": {
       "nom": "lance à pointe de silex",
       "icone": "ui/ressources/lance.png",
