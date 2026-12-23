@@ -654,8 +654,17 @@ func _cible_recette(r: Dictionary, prof: int) -> Dictionary:
 func _cible_batiment(r: Dictionary, prof: int) -> Dictionary:
 	if not Etat.savoir_atteint(r):
 		return _cible_savoir(str(r["requiert"]["technologie"]))
-	var plan := _objet_proche(func(o): return str(o.chantier.get("recette", "")) == str(r["id"]))
+	# le plan déjà posé, même loin de lui : on cherche encore ce qui lui manque
+	var plan: Node = null
+	for o in partie.camp.chantiers():
+		if str(o.chantier.get("recette", "")) == str(r["id"]):
+			plan = o
 	if plan == null:
+		# il se pose autour du feu de la tribu : de loin, la flèche ramène d'abord au camp (critique du 23/12)
+		var zone: Array = partie.camp.zone_de_pose(r)
+		var feu: Node = partie.feu_tribu()
+		if feu != null and not zone.is_empty() and partie.humain.position.distance_to(zone[0]) > float(zone[2]) + 100.0:
+			return {"objet": feu}
 		return {"ui": "camp"}
 	if not partie.camp.deposable(plan):
 		return _cible_ressource(str(partie.camp.manque(plan).keys()[0]), prof + 1)

@@ -3216,6 +3216,8 @@ func _tete_logement(boite: Control) -> void:
 	var places := int(Etat.camp_effets.get("places", 0))
 	var l := Label.new()
 	l.text = "%d / %d" % [places, Etat.membres.size()]
+	if places < Etat.membres.size():
+		l.text += "  " + str(Donnees.camp.get("logement", {}).get("mot_manque", ""))
 	l.add_theme_color_override("font_color", Donnees.couleur("ciel_4" if places >= Etat.membres.size() else "fruit_2"))
 	tete.add_child(l)
 	if Etat.capacite_reserve > 0.0:
@@ -3254,10 +3256,19 @@ func _carte_batiment(r: Dictionary) -> Button:
 		img.custom_minimum_size = Vector2(56, 30)
 		img.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		col.add_child(img)
-		var cout := _rangee_ressources(col, r.get("cout", {}), "ciel_4" if Etat.possede(r.get("cout", {})) else "sable_2")
-		cout.alignment = BoxContainer.ALIGNMENT_CENTER
-		cout.add_theme_constant_override("separation", 2)
-		cout.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		# deux ressources par ligne : à trois, le dernier nombre débordait du cadre (critique du 23/12)
+		var prix: Dictionary = r.get("cout", {})
+		var teinte := "ciel_4" if Etat.possede(prix) else "sable_2"
+		var ids: Array = prix.keys()
+		for k in range(0, ids.size(), 2):
+			var part := {}
+			for id in ids.slice(k, k + 2):
+				part[id] = prix[id]
+			var cout := _rangee_ressources(col, part, teinte)
+			cout.alignment = BoxContainer.ALIGNMENT_CENTER
+			cout.add_theme_constant_override("separation", 2)
+			cout.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		carte.custom_minimum_size.y += 13.0 * maxf(0.0, ceilf(ids.size() / 2.0) - 1.0)
 		if r.has("remplace"):
 			var fl := TextureRect.new()
 			fl.texture = _icone_objet(r["remplace"], 10)

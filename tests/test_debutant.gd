@@ -9,6 +9,7 @@ extends SceneTree
 ##  - ce qui fait baisser la vie de la tribu se lit sous sa jauge ;
 ##  - les tas de pierres du départ sont tous là, sans coincer personne contre la grotte ;
 ##  - la flèche mène à l'argile, même hors des morceaux chargés ;
+##  - de loin, la flèche ramène au camp quand il faut y bâtir ;
 ##  - les deux premières aubes sans toit ne coûtent rien, et se disent ;
 ##  - l'arrivée d'un compagnon s'écrit au-dessus de sa tête.
 ## Usage : godot --headless --path . -s tests/test_debutant.gd
@@ -55,6 +56,7 @@ func _tout() -> void:
 	await _urgences()
 	await _passages()
 	await _au_loin()
+	await _retour_au_camp()
 	await _toit()
 	E.effacer_sauvegarde()
 	print("RÉUSSI" if echecs == 0 else "ÉCHOUÉ : %d" % echecs)
@@ -298,3 +300,16 @@ func _toit() -> void:
 	E.camp_effets = {"places": 2}
 	E._bilan_journalier()
 	verifier(E.etat_tribu > vies[2], "un abri pour tous : la tribu se remet (%.0f)" % E.etat_tribu)
+
+
+func _retour_au_camp() -> void:
+	await p.nouvelle_partie(7)
+	p.hud.fermer_panneau()
+	var h: Node2D = p.humain
+	var feu = p.monde.placer_objet("feu_tribu", h.position + Vector2(40, 0))
+	root.get_node("Technologies").etats["abri_branches"] = {"etat": "maitrisee"}
+	await _images()
+	var r: Dictionary = g._recette("construire_abri_branches")
+	verifier(g._cible_batiment(r, 0).get("ui", "") == "camp", "au camp, la flèche montre la fenêtre Bâtiments")
+	h.position += Vector2(900, 0)
+	verifier(g._cible_batiment(r, 0).get("objet") == feu, "au loin, elle ramène au feu de la tribu")
