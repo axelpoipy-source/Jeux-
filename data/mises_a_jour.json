@@ -2,6 +2,52 @@
   "note": "Notes de mises à jour montrées dans le petit onglet discret (rouleau de peau). La plus récente EN PREMIER. Une entrée par publication : id unique (date + lettre), date lisible, notes courtes pour un joueur (une phrase, sans jargon), chacune avec une icône (chemin sous assets/, 20x20 px fins conseillé). Marche à suivre : CLAUDE.md, section « Notes de mises à jour ».",
   "mises_a_jour": [
     {
+      "id": "2026-12-23zp",
+      "date": "23 décembre, soir (12)",
+      "notes": [
+        {
+          "icone": "ui/creatif/creatif.png",
+          "texte": "Mode créatif : tout est à toi, sans faim ni danger. Choisis-le en commençant une partie."
+        },
+        {
+          "icone": "ui/icone_camp.png",
+          "texte": "En créatif, pose bâtiments, arbres et bêtes où tu veux, et efface d'un toucher."
+        },
+        {
+          "icone": "ui/creatif/nuit.png",
+          "texte": "Tu y choisis l'heure, la saison, le ciel, l'époque, et marches jusqu'à quatre fois plus vite."
+        },
+        {
+          "icone": "ui/creatif/survie.png",
+          "texte": "Ta partie en survie est gardée à part : passe de l'une à l'autre dans les Réglages."
+        }
+      ]
+    },
+    {
+      "id": "2026-12-23zo",
+      "date": "23 décembre, soir (11)",
+      "notes": [
+        {
+          "icone": "ui/icone_carte.png",
+          "texte": "La caméra glisse sans micro-saccades quand tu marches."
+        }
+      ]
+    },
+    {
+      "id": "2026-12-23zn",
+      "date": "23 décembre, soir (10)",
+      "notes": [
+        {
+          "icone": "ui/icone_logement.png",
+          "texte": "Après une nuit dans une hutte, ton personnage ressort bien visible, son outil en main."
+        },
+        {
+          "icone": "ui/carte_tribu.png",
+          "texte": "Sur la carte, tu vois le visage de chacun des tiens au lieu d'un point."
+        }
+      ]
+    },
+    {
       "id": "2026-12-23zm",
       "date": "23 décembre, soir (9)",
       "notes": [

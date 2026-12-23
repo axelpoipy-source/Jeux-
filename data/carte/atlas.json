@@ -116,6 +116,19 @@
     "trop": "Ta carte est pleine de repères : retires-en un.",
     "ecran": {"marge": 16, "marge_haut": 30, "marge_bas": 2, "pres_u": 40, "pres_force": 0.35, "ecart": 34}
   },
-  "repere_heros": "ui/carte_heros.png",
-  "repere_tribu": "ui/carte_tribu.png"
+  "portraits": {
+    "note": "Le joueur et sa tribu sur la carte (Axel, 23/12 : « un truc plus sympa » qu'un point) : le visage de chacun, tiré de son dessin (scripts/portrait.gd). Tailles en pixels fins. Ceux qui se touchent se rangent côte à côte, « serre » en part de médaillon ; au-delà de « visibles », un nombre.",
+    "visage_px": 20,
+    "tete_px": 14,
+    "au_dessus_px": 1,
+    "cercle_px": 2,
+    "pointe_px": 6,
+    "encre": "terre_1",
+    "fond": "sable_3",
+    "cercle_tribu": "sable_2",
+    "cercle_heros": "ocre_rouge_2",
+    "serre": 0.7,
+    "visibles": 3,
+    "taille_nombre": 8
+  }
 }

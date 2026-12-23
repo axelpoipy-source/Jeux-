@@ -123,10 +123,14 @@ func _process(_delta: float) -> bool:
 		avant.erase("chemins")
 		a2.depuis_dict(avant)
 		verifier(a2.cases_vues() == vues and a2.chemins.is_empty(), "une carte d'avant les routes s'ouvre")
-		print("RÉUSSI" if _ok else "ÉCHOUÉ")
-		quit(0 if _ok else 1)
-		return true
+		_finir(h)
 	return false
+
+
+func _finir(h: Node2D) -> void:
+	await _portraits(_partie, h)
+	print("RÉUSSI" if _ok else "ÉCHOUÉ")
+	quit(0 if _ok else 1)
 
 
 ## Carte détaillée (23/12) : symboles semés, terrains peints, routes, et rien qui trahisse l'or ou l'argent.
@@ -164,3 +168,52 @@ func _details(a, h: Node2D) -> void:
 	a.carte.vivant.routes_connues = [{"cle": "essai", "points": [pts, []], "t": -1e9, "pavee": INF}]
 	a.noter_routes()
 	verifier(a.chemins.has("essai") and not a.chemins["essai"]["pavee"], "une route tracée est retenue")
+
+
+## Portraits de la tribu (23/12) : un visage par membre, jamais un point ; les groupes se rangent.
+func _portraits(partie, h: Node2D) -> void:
+	var etat: Node = root.get_node("Etat")
+	var decl: Dictionary = root.get_node("Donnees").atlas["portraits"]
+	var P = load("res://scripts/portrait.gd")
+	var loin: Node2D = null
+	for v in [[24, 1], [22, 2], [5, 1], [30, 1], [28, 2]]:
+		var id: int = etat.ajouter_membre(v[0], v[1])
+		if not partie.humains.has(id):
+			partie._creer_humain(id, h.position)
+		loin = partie.humains[id]
+		loin.position = h.position + Vector2(6, 4)
+	loin.position = h.position + Vector2(6000, 0)
+	var vues := {}
+	for id in partie.humains:
+		var t = P.de(partie.humains[id], decl["cercle_tribu"], true, false)
+		verifier(t != null, "le membre %d a son portrait" % id)
+		vues[t.get_image().get_data().hex_encode()] = true
+	verifier(vues.size() >= 3, "les visages diffèrent (homme, femme, enfant : %d)" % vues.size())
+	var petit: Vector2 = P.de(h, "ocre_rouge_2", true, false).get_size()
+	verifier(P.de(h, "ocre_rouge_2", true, true).get_size() == petit * 2.0, "deux fois plus grand au téléphone")
+	# une teinte choisie se voit sur le portrait
+	var m: Dictionary = etat.membre(h.membre_id)
+	var avant: Dictionary = m.get("apparence", {})
+	var images := {}
+	for r in root.get_node("Donnees").apparence["rangees"]:
+		if r["trait"] == "cheveux":
+			for c in r["choix"]:
+				m["apparence"] = {"cheveux": c["id"]}
+				images[P.de(h, "ocre_rouge_2", true, false).get_image().get_data().hex_encode()] = true
+			verifier(images.size() == r["choix"].size(), "chaque couleur de cheveux se voit (%d sur %d)" % [images.size(), r["choix"].size()])
+	m["apparence"] = avant
+	partie.hud.basculer("carte")
+	var vue: Control = partie.hud._panneau.find_children("*", "Control", true, false).filter(func(c): return c.has_method("epingler_ici"))[0]
+	vue.size = Vector2(400, 200)
+	vue.recentrer()
+	loin.couleur_joueur = "vegetation_4"
+	await process_frame
+	await process_frame
+	var tous := 0
+	for g in vue._groupes:
+		tous += g["gens"].size()
+	verifier(tous == partie.humains.size(), "chacun est sur la carte (%d)" % tous)
+	verifier(vue._groupes[0]["gens"][0]["h"] == h, "le personnage choisi est devant")
+	verifier(vue._groupes[0]["gens"].size() == partie.humains.size() - 1, "ceux du camp se rangent ensemble")
+	verifier(vue._groupes[-1]["gens"][0]["loin"], "celui qui est loin se tient au bord")
+	verifier(vue._groupes[-1]["gens"][0]["cercle"] == "vegetation_4", "un compagnon à plusieurs est cerclé de sa couleur")

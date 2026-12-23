@@ -375,7 +375,12 @@ func biome_def(id: String) -> Dictionary:
 ## Génère un morceau de carte (cx, cy) : terrains des sommets (avec une marge d'un sommet), biomes,
 ## berges, et la liste des objets à poser. Le résultat ne dépend que de la graine et de (cx, cy).
 func morceau(cx: int, cy: int) -> Dictionary:
-	return Souffle.d_une_traite(morceau_etale.bind(cx, cy))
+	# un autre morceau est peut-être à demi calculé (carte._calculer) : ses bêtes déjà posées sont mises de côté
+	var betes := _betes_posees
+	_betes_posees = []
+	var d: Dictionary = Souffle.d_une_traite(morceau_etale.bind(cx, cy))
+	_betes_posees = betes
+	return d
 
 
 ## Le même, dont le calcul peut se partager entre plusieurs images (scripts/souffle.gd).
@@ -575,6 +580,7 @@ func _peupler(cx: int, cy: int, i0: int, j0: int, cote: int, ter: PackedByteArra
 	var ecart := float(p.get("ecart_min", 10))
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash([graine, "carte", cx, cy])
+	_betes_posees.clear()      # un calcul abandonné en route a pu en laisser
 	var res: Array = []
 	var poses: Array = []      # positions déjà prises
 	var grands: Array = []     # [position, rayon] des grands éléments (arbres, gros rochers)
