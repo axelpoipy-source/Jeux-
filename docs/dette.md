@@ -425,3 +425,4 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 - Héros en tunique légère (23/12) : de profil, « boire » reprend la rangée « action » et « cueillir en hauteur » la
   rangée « cueillir », faute de dessin PixelLab (les rangées étaient vides : il disparaissait). À dessiner quand le
   crédit revient, puis rendre leurs lignes 7 et 5 dans `data/population.json`.
+- Rythme des savoirs (23/12) : prix de l'Antiquité classique (11), du Moyen Âge (17) et de la Renaissance (22) réglés sur le seul joueur automatique (tribu de 10) : de l'alphabet à l'imprimerie en 63 minutes sur la graine 4 ; sur la graine 1, trois savoirs partent encore à la minute de l'alphabet, puis un toutes les 1 à 7 minutes. Pas mesuré avec une petite tribu.
