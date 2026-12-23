@@ -331,6 +331,8 @@ static func duree_parole(e: Dictionary) -> float:
 ## Une condition qui, une fois remplie, le reste (savoir, évènement, tribu) : une étape plus loin
 ## déjà remplie fait sauter le guide jusque-là (le joueur a pris de l'avance).
 static func _durable(c: Dictionary) -> bool:
+	if c.has("une_de"):
+		return c["une_de"].all(func(x): return _durable(x))
 	return c.has("evenement") or c.has("savoir") or c.has("membres")
 
 
@@ -544,7 +546,8 @@ func cible_actuelle() -> Dictionary:
 		return c
 	var e := courant()
 	var quoi: Dictionary = e.get("condition", {})
-	if ou == null and not e.has("cible") and not quoi.has("possede") and not quoi.has("evenement") and not quoi.has("membres"):
+	if ou == null and not e.has("cible") and not quoi.has("possede") and not quoi.has("evenement") \
+			and not quoi.has("une_de") and not quoi.has("membres"):
 		return {}          # rien à aller chercher (un savoir à acheter, quelques pas à faire)
 	return {"pos": partie.monde.gen.galerie(partie.monde.gen.rang_grotte(partie.humain.position)).sortie, "sortir": true}
 
@@ -579,6 +582,8 @@ func _cible_ici() -> Dictionary:
 
 
 func _cible_condition(c: Dictionary) -> Dictionary:
+	if c.has("une_de"):
+		return _cible_condition(c["une_de"][0])      # la première façon est la plus simple
 	if c.has("possede"):
 		for r in c["possede"]:
 			if Etat.disponible(str(r)) < int(c["possede"][r]):
@@ -668,8 +673,14 @@ func _cible_batiment(r: Dictionary, prof: int) -> Dictionary:
 		if feu != null and not zone.is_empty() and partie.humain.position.distance_to(zone[0]) > float(zone[2]) + 100.0:
 			return {"objet": feu}
 		return {"ui": "camp"}
-	if not partie.camp.deposable(plan):
-		return _cible_ressource(str(partie.camp.manque(plan).keys()[0]), prof + 1)
+	# d'abord tout réunir : avec des feuilles au sac mais pas de bois, la flèche restait sur le chantier
+	# (critique du 23/12) ; puis retour au plan pour tout y déposer
+	var m: Dictionary = partie.camp.manque(plan)
+	for res in m:
+		if Etat.disponible(str(res)) < int(m[res]):
+			var c := _cible_ressource(str(res), prof + 1)
+			if not c.is_empty():
+				return c
 	return {"objet": plan}
 
 
@@ -806,6 +817,9 @@ func _objet_proche(filtre: Callable) -> Node:
 		if d > PORTEE_RECHERCHE or d >= note or not o.est_interactif() or not filtre.call(o):
 			continue
 		var n := d + (0.0 if o.verifier().get("ok", true) else 600.0)
+		# on vient d'essayer d'y aller sans y arriver : un autre d'abord (critique du 23/12)
+		if partie.humain.has_method("evite") and partie.humain.evite(o):
+			n += 600.0
 		if n < note:
 			note = n
 			meilleur = o
@@ -1009,6 +1023,9 @@ func _placer_fleche(pause: bool) -> void:
 	_fleche.visible = false
 	if pause or _cible.is_empty() or _fleche.texture == null:
 		return
+	# on choisit où poser un plan : plus de bouton à montrer (critique du 23/12)
+	if "placement" in partie and not partie.placement.is_empty():
+		return
 	var balance := sin(_t * 5.0) * 2.0
 	var taille := _fleche.size
 	if _cible.has("ui"):
@@ -1043,6 +1060,8 @@ func _placer_fleche(pause: bool) -> void:
 		pied = Vector2.INF
 	var ecran_px: Vector2 = partie.get_viewport().get_canvas_transform() * monde_pos
 	var p := ecran_px / float(Donnees.ECHELLE_ART)
+	if hud and hud.has_method("haut_du_plan") and _cible.has("objet") and _etape_detour == Vector2.INF:
+		p.y = minf(p.y, hud.haut_du_plan(_cible["objet"]) - 2.0)
 	var ecran := _ecran()
 	var marge := 12.0
 	var dedans := Rect2(Vector2(marge, marge + 24.0), ecran - Vector2(marge * 2.0, marge * 2.0 + 24.0))

@@ -130,11 +130,16 @@
       },
       {
         "id": "abri",
+        "indispensable": true,
         "icone": "ui/icone_logement.png",
         "objectif": "Bâtis un abri",
         "explication": "Sans toit, la tribu s'affaiblit chaque nuit. Dans l'arbre, apprends l'abri de branches, juste après la taille du silex. Puis bâtis-le près du feu, avec 6 bois et 4 feuilles.",
         "condition": {
-          "evenement": "abri_branches_construit"
+          "une_de": [
+            {"evenement": "abri_branches_construit"},
+            {"evenement": "hutte_herbes_construite"},
+            {"evenement": "hutte_mammouth_construite"}
+          ]
         }
       },
       {

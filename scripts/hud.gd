@@ -1155,14 +1155,50 @@ func _rafraichir_aide() -> void:
 ## Ramassage continu, façon Don't Starve : Espace (ou le bouton main) gardé enfoncé, le meneur
 ## enchaîne seul les gestes sur ce qui l'entoure, jusqu'au relâché (data/controles.json).
 func _agir_maintenu(delta: float) -> void:
-	var tenu: bool = _bouton_agir.is_pressed() \
-			or (InputMap.has_action("agir") and Input.is_action_pressed("agir"))
+	var tenu := main_tenue()
+	_suivre_entree(tenu)
 	if not tenu or _panneau != null or _capture != "" or not Etat.vivant:
 		_agir_tenu_s = 0.0
 		return
 	_agir_tenu_s += delta
 	if _agir_tenu_s >= float(Donnees.ramassage_continu.get("delai_s", 0.3)):
 		partie.ramasser_autour()
+
+
+## La touche d'action ou le bouton main est enfoncé. Tant qu'il l'est, aucune grotte ne s'ouvre
+## (partie_carte.agir_sur).
+func main_tenue() -> bool:
+	return _bouton_agir.is_pressed() or (InputMap.has_action("agir") and Input.is_action_pressed("agir"))
+
+
+## L'entrée d'une grotte visée à l'appui : on n'entre qu'en relâchant, et seulement après un appui bref
+## (« entree_max_s ») qui n'a rien ramassé (critique du 23/12 : le ramassage continu y menait sans le
+## vouloir). Toucher la grotte ou marcher dans son ouverture y entre toujours tout de suite.
+var _entree_visee: Node = null
+var _entree_ms := 0
+
+
+func _retenir_entree() -> bool:
+	_entree_visee = null
+	if _selection == null or not is_instance_valid(_selection) or not _selection.def.has("passage"):
+		return false
+	_entree_visee = _selection
+	_entree_ms = Time.get_ticks_msec()
+	return true
+
+
+func _suivre_entree(tenu: bool) -> void:
+	if _entree_visee == null:
+		return
+	var h: Node = partie.humain
+	if not is_instance_valid(_entree_visee) or _panneau != null or not Etat.vivant or h.occupe() or h.cible_objet != null \
+			or partie.objet_a_portee(h) != _entree_visee \
+			or Time.get_ticks_msec() - _entree_ms > 1000.0 * float(Donnees.ramassage_continu.get("entree_max_s", 0.6)):
+		_entree_visee = null
+	elif not tenu:
+		var o := _entree_visee
+		_entree_visee = null
+		h.aller_agir(o)
 
 
 func _agir() -> void:
@@ -1190,6 +1226,8 @@ func _agir() -> void:
 		_montrer_outil(v)
 		return
 	rebondir(_bouton_agir)
+	if _retenir_entree():
+		return
 	partie.humain.aller_agir(_selection)
 
 
@@ -1654,7 +1692,8 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action("agir"):
 		if _selection != null and is_instance_valid(_selection) and _selection.has_method("verifier"):
 			_montrer_outil(_selection.verifier())
-		partie.agir_le_plus_proche()
+		if not _retenir_entree():
+			partie.agir_le_plus_proche()
 	elif event.is_action("zoom_plus"):
 		partie.zoomer(1)
 	elif event.is_action("zoom_moins"):
@@ -3337,6 +3376,14 @@ func _suivre_plan() -> void:
 		var ec := _taille_ecran()
 		_bulle_plan.position = Vector2(clampf(p.x + _question.size.x / 2 - b.x / 2, 2, ec.x - b.x - 2),
 			clampf(p.y - b.y - 2, 2, ec.y - b.y - 2)).round()
+
+
+## Où finit, vers le haut, ce qui flotte au-dessus du plan o (« ? », bulle ouverte) : la flèche du guide
+## se pose plus haut, elle cachait le « ? » (critique du 23/12). INF : rien au-dessus.
+func haut_du_plan(o: Node) -> float:
+	if o != _plan_vise or not _question.visible:
+		return INF
+	return minf(_question.position.y, _bulle_plan.position.y if is_instance_valid(_bulle_plan) else INF)
 
 
 func _basculer_bulle_plan() -> void:

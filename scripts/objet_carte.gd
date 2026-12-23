@@ -159,18 +159,19 @@ var _surveille := false          # le personnage est tout près : peut-être cac
 ## Appelé par le personnage dirigé pour les éléments qui l'entourent : seuls ceux-là regardent s'ils
 ## le cachent, tous les autres arbres dorment.
 func surveiller_personnage() -> void:
-	if not _surveille and sprite != null and _peut_cacher():
+	if not _surveille and sprite != null and (_peut_cacher() or _cache_le_but()):
 		_surveille = true
 		_revoir_traitement()
 
 
 ## Est-il devant ce que montre la flèche du guide ?
 func _cache_le_but() -> bool:
-	if not is_instance_valid(carte.a_voir):      # l'objet visé a pu disparaître (cueilli, morceau rangé)
+	var b = carte.a_voir      # sans type : l'objet montré a pu quitter la carte entre-temps
+	if not is_instance_valid(b) or b == self or b.position.y >= position.y - 2 or z_index < 0 or def.get("plan", "") == "sol":
 		return false
-	var b: Node2D = carte.a_voir
-	return b != self and b.position.y < position.y - 2 and _peut_cacher() \
-			and rect_clic().has_point(b.position - Vector2(0, 5))
+	# même un rondin, trop bas pour cacher quelqu'un, cachait la branche derrière lui (critique du 23/12)
+	var r := rect_clic()
+	return r.has_point(b.position - Vector2(0, 5)) or r.has_point(b.position - Vector2(0, 14))
 
 
 ## Assez grand pour cacher le personnage (data/carte/generation.json « translucide »).
@@ -386,23 +387,10 @@ func _travailler(acteur_id := -1) -> void:
 			and carte.heros.partie and carte.heros.partie.hud and carte.heros.get("distant") != true and acteur_id == carte.heros.membre_id:
 		carte.heros.partie.hud.ouvrir_echange(self)
 		return
-	var possibles := connues.filter(func(t): return Etat.possede(t.get("entree", {})))
-	for t in possibles:
-		if not _en_a_assez(t):
+	for t in connues:
+		if Etat.possede(t.get("entree", {})):
 			transformer(t)
 			return
-	if not possibles.is_empty():
-		transformer(possibles[0])
-
-
-## Le camp a-t-il déjà « assez » de tout ce que sort cette transformation ? Le poste passe alors à la suivante.
-func _en_a_assez(t: Dictionary) -> bool:
-	if not t.has("assez"):
-		return false
-	for id in t.get("sortie", {}):
-		if Etat.disponible(str(id)) < int(t["assez"]):
-			return false
-	return true
 
 
 ## Bâtiment de production ou de transformation que le joueur fait marcher dans sa fenêtre

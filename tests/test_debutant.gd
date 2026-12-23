@@ -59,6 +59,11 @@ func _tout() -> void:
 	await _detour()
 	await _arbre_devant()
 	await _bandeau()
+	await _abri()
+	await _rondin()
+	await _touche_tenue()
+	await _main_au_doigt()
+	await _chantier()
 	await _retour_au_camp()
 	await _toit()
 	E.effacer_sauvegarde()
@@ -359,6 +364,202 @@ func _bandeau() -> void:
 	p.hud._bandeau_age.queue_free()
 	await _images(5)
 	verifier(not p.hud._alerte.is_empty(), "bandeau fini : elle se redit")
+
+
+func _au_pas(id: String) -> void:
+	for i in g.etapes().size():
+		if g.etapes()[i]["id"] == id:
+			E.guide = {"etape": i, "rappels": g.rappels().map(func(r): return str(r["id"]))}
+	g._rappel = {}
+
+
+## Les cordes apprises en avance ne font pas sauter l'abri ; une fois le savoir pris, Bâtiments.
+func _abri() -> void:
+	var T: Node = root.get_node("Technologies")
+	await p.nouvelle_partie(7)
+	p.hud.fermer_panneau()
+	T.points = 60
+	E.ajouter_membre(20.0)
+	p.monde.placer_objet("feu_tribu", p.humain.position + Vector2(40, 0))
+	for t in ["taille_silex", "maitrise_feu", "cordes_fibres"]:
+		T.maitriser(t)
+	for ev in ["feu_allume", "kit_allumage_monte", "allume_feu_prepare", "feu_tribu_allume"]:
+		E.evenements_vus[ev] = true
+	E.gestion_tribu = false
+	_au_pas("feu_tribu")
+	g._avancer(true)
+	verifier(g.courant()["id"] == "abri", "cordes déjà apprises : l'abri est quand même demandé (%s)" % g.courant()["id"])
+	verifier(g._cible_ici().get("ui", "") == "arbre", "avant le savoir, la flèche montre l'arbre")
+	T.maitriser("abri_branches")
+	verifier(g._cible_ici().get("ui", "") == "camp", "savoir pris : la flèche montre Bâtiments (%s)" % g._cible_ici())
+	p.hud.fermer_panneau()
+	g._cible = {"ui": "camp"}
+	g._placer_fleche(false)
+	verifier(g._fleche.visible, "la flèche est affichée sous Bâtiments")
+	p.placement = {"pos": p.humain.position}
+	g._placer_fleche(false)
+	verifier(not g._fleche.visible, "elle se cache pendant qu'on choisit où poser le plan")
+	p.placement = {}
+	E.evenements_vus["hutte_herbes_construite"] = true
+	g._avancer(true)
+	verifier(g.courant()["id"] != "abri", "une hutte d'herbes compte aussi comme un toit")
+
+
+## Un rondin de décor devant la branche montrée s'efface.
+func _rondin() -> void:
+	await p.nouvelle_partie(7)
+	p.hud.fermer_panneau()
+	var ou: Vector2 = p.humain.position + Vector2(90, 40)
+	var branche = p.monde.placer_objet("branches_sol", ou)
+	var rondin = p.monde.placer_objet("tronc_couche_1", ou + Vector2(0, 12))
+	g.set_process(false)
+	g._cible = {"objet": branche}
+	for i in 240:
+		g._devoiler()
+		await _images(1)
+		if rondin.sprite.modulate.a < 0.7:
+			break
+	verifier(rondin.sprite.modulate.a < 0.7, "le rondin devant la branche montrée s'efface (%.2f)" % rondin.sprite.modulate.a)
+	# la branche ramassée quitte la carte : le rondin ne s'y perd pas
+	p.monde.retirer_objet(branche)
+	for i in 600:
+		await _images(1)
+		if rondin.sprite.modulate.a >= 1.0:
+			break
+	verifier(rondin.sprite.modulate.a >= 1.0, "branche ramassée, il redevient plein")
+	g.set_process(true)
+
+
+func _appui(enfonce: bool) -> void:
+	var e := InputEventAction.new()
+	e.action = "agir"
+	e.pressed = enfonce
+	Input.parse_input_event(e)
+	Input.flush_buffered_events()
+
+
+## Devant une grotte : la touche tenue ramasse sans entrer, un appui bref entre.
+func _touche_tenue() -> void:
+	await p.nouvelle_partie(7)
+	p.hud.fermer_panneau()
+	var m: Node = p.monde
+	var h: Node2D = p.humain
+	var grotte = m.placer_objet("grotte", h.position + Vector2(0, -60))
+	for o in m.autour(grotte.position + Vector2(0, 60), 130.0):
+		if o != grotte:
+			m.retirer_objet(o)
+	h.position = grotte.position + Vector2(0, grotte.rayon_solide + 4.0)
+	var branche = m.placer_objet("branches_sol", h.position + Vector2(44, 10))
+	h.portee = minf(h.portee, 24.0)
+	for i in 60:
+		await _images(1)
+		if p.hud._selection == grotte:
+			break
+	verifier(p.hud._selection == grotte, "devant la grotte, le bouton la vise")
+	_appui(true)
+	p.hud._agir()
+	var t := 0.0
+	var pris := false
+	while t < 6.0 and not pris:
+		await _images(1)
+		t += p.get_process_delta_time()
+		pris = not is_instance_valid(branche) or not branche.est_interactif()
+	verifier(pris, "touche tenue : la branche voisine est ramassée")
+	_appui(false)
+	await _images(20)
+	verifier(not p._passe and not m.sous_terre(h.position), "et l'on n'entre pas dans la grotte")
+	h.annuler()
+	h.position = grotte.position + Vector2(0, grotte.rayon_solide + 4.0)
+	for i in 120:
+		await _images(1)
+		if p.hud._selection == grotte and not h.occupe():
+			break
+	p.hud._agir()
+	t = 0.0
+	while t < 4.0 and not p._passe and not m.sous_terre(h.position):
+		await _images(1)
+		t += p.get_process_delta_time()
+	verifier(p._passe or m.sous_terre(h.position), "un appui bref y entre toujours")
+
+
+func _doigt(pos: Vector2, pose: bool) -> void:
+	var t := InputEventScreenTouch.new()
+	t.position = root.get_final_transform() * pos
+	t.pressed = pose
+	Input.parse_input_event(t)
+	Input.flush_buffered_events()
+
+
+## Au téléphone, un vrai toucher sur la main : tenue, elle ramasse tout et n'entre jamais, même quand il
+## ne reste que la grotte à portée ; un toucher bref entre.
+func _main_au_doigt() -> void:
+	await p.nouvelle_partie(7)
+	p.hud.fermer_panneau()
+	p.hud._taille_bouton_agir(true)
+	var m: Node = p.monde
+	var h: Node2D = p.humain
+	var grotte = m.placer_objet("grotte", h.position + Vector2(0, -60))
+	for o in m.autour(grotte.position + Vector2(0, 40), 130.0):
+		if o != grotte:
+			m.retirer_objet(o)
+	h.position = grotte.position + Vector2(20, grotte.rayon_solide * 0.6 + 4.0)
+	m.placer_objet("feuilles_mortes", h.position + Vector2(3, 3))
+	m.placer_objet("branches_sol", h.position + Vector2(-2, 8))
+	await _images(40)
+	var b: Button = p.hud._bouton_agir
+	var c: Vector2 = b.get_global_transform_with_canvas() * (b.size / 2)
+	_doigt(c, true)
+	await _images()
+	verifier(b.is_pressed(), "le doigt tient la main")
+	var t := 0.0
+	var seule := 0.0
+	while t < 20.0 and seule < 2.0:
+		await _images(1)
+		t += p.get_process_delta_time()
+		if p.hud._selection == grotte and not h.occupe():
+			seule += p.get_process_delta_time()
+			p.agir_sur(grotte)      # quel que soit le chemin, la main tenue n'ouvre pas la grotte
+	verifier(seule >= 2.0, "tout est ramassé, il ne reste que la grotte à portée")
+	verifier(not p._passe and not m.sous_terre(h.position), "main tenue : on reste dehors")
+	_doigt(c, false)
+	await _images(30)
+	verifier(not p._passe and not m.sous_terre(h.position), "et l'on n'entre pas non plus en levant le doigt")
+	_doigt(c, true)
+	await _images(2)
+	_doigt(c, false)
+	t = 0.0
+	while t < 4.0 and not p._passe and not m.sous_terre(h.position):
+		await _images(1)
+		t += p.get_process_delta_time()
+	verifier(p._passe or m.sous_terre(h.position), "un toucher bref sur la main y entre")
+
+
+## Plan de l'abri posé, des feuilles au sac mais pas de bois : au bois d'abord, puis retour au plan.
+func _chantier() -> void:
+	await p.nouvelle_partie(7)
+	p.hud.fermer_panneau()
+	var h: Node2D = p.humain
+	p.monde.placer_objet("feu_tribu", h.position + Vector2(40, 0))
+	root.get_node("Technologies").etats["abri_branches"] = {"etat": "maitrisee"}
+	var r: Dictionary = g._recette("construire_abri_branches")
+	var plan = p.monde.placer_objet("chantier", h.position + Vector2(-40, 10))
+	plan.chantier = {"recette": r["id"], "depose": {}}
+	for id in ["bois", "feuilles"]:
+		E.inventaire.erase(id)
+	E.ajouter({"feuilles": 4})
+	await _images()
+	var c: Dictionary = g._cible_batiment(r, 0)
+	verifier(c.get("objet") != plan and (c.has("pos") or g._donne(c["objet"], "bois")), "il manque du bois : la flèche y mène (%s)" % c)
+	E.ajouter({"bois": 6})
+	verifier(g._cible_batiment(r, 0).get("objet") == plan, "tout est au sac : elle revient au plan")
+	g.set_process(false)
+	g._cible = {"objet": plan}
+	await _images(20)
+	g._placer_fleche(false)
+	var q: Control = p.hud._question
+	verifier(q.visible and g._fleche.visible, "devant le plan, le « ? » et la flèche se montrent")
+	verifier(not Rect2(g._fleche.position, g._fleche.size).intersects(Rect2(q.position, q.size)), "la flèche ne cache pas le « ? »")
+	g.set_process(true)
 
 
 func _toit() -> void:
