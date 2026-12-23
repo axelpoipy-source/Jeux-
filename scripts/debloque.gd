@@ -53,7 +53,7 @@ static func pour(id: String) -> Array:
 	return res
 
 
-## Ce que le savoir change dans la cité : sa naissance, un métier, sa taille, des maisons plus grandes.
+## Ce que le savoir change dans la cité : sa naissance, son règne, une expédition, un métier, sa taille, des maisons plus grandes.
 static func _cite(res: Array, vus: Dictionary, id: String) -> void:
 	var mots: Dictionary = Donnees.mots_debloque.get("cite", {})
 	var c: Dictionary = Donnees.cite
@@ -61,6 +61,11 @@ static func _cite(res: Array, vus: Dictionary, id: String) -> void:
 		return
 	if str(c.get("savoir", "")) == id:
 		_noter(res, vus, str(mots["naissance"]["texte"]), {"icone": mots["naissance"]["icone"]})
+	if str(Donnees.regne.get("savoir", "")) == id:
+		_noter(res, vus, str(mots["regne"]["texte"]), {"icone": mots["regne"]["icone"]})
+	for x in Donnees.regne.get("expeditions", []):
+		if str(x.get("technologie", "")) == id:
+			_noter(res, vus, str(mots["expedition"]["texte"]) % str(x["nom"]).to_lower(), {"icone": x["icone"]})
 	for m in c.get("metiers", []):
 		if str(m.get("technologie", "")) == id:
 			_noter(res, vus, str(mots["metier"]["texte"]) % str(m["nom"]).to_lower(), {"icone": m["icone"]})
