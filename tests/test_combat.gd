@@ -1,0 +1,231 @@
+extends SceneTree
+## Chasse et combat naturels (Axel, 23/12 : « pas agréable et pas naturelle »), joués comme le ferait un
+## joueur : un seul toucher mène l'approche à pas lents, le bond, le coup porté au bon instant, la
+## poursuite et le dépeçage ; la bête lève la tête, sursaute, s'essouffle, fonce tout droit (un pas de
+## côté l'évite), tombe et reste au sol ; on se bat contre un prédateur, qui peut manquer son bond.
+## Usage : godot --headless --fixed-fps 60 --path . -s tests/test_combat.gd [-- dossier] (avec un dossier et
+## un affichage : captures).
+var _p: Node
+var _ok := true
+var _n := 0
+var E: Node
+var D: Node
+var _dossier := ""
+var _lieu := Vector2.ZERO
+
+
+func _initialize() -> void:
+	E = root.get_node("Etat")
+	D = root.get_node("Donnees")
+	E.FICHIER_SAUVEGARDE = "user://sauvegarde_combat_test.json"
+	E.effacer_sauvegarde()
+	var a := OS.get_cmdline_user_args()
+	if a.size() > 0:
+		_dossier = a[0]
+		DirAccess.make_dir_recursive_absolute(_dossier)
+	_p = load("res://scenes/carte.tscn").instantiate()
+	root.add_child(_p)
+	_jouer.call_deferred()
+
+
+func _v(c: bool, t: String) -> void:
+	print(("ok " if c else "ÉCHEC ") + t)
+	_ok = _ok and c
+
+
+func _process(_d: float) -> bool:
+	if paused and _p.hud and _n > 0:
+		_p.hud.fermer_panneau()
+	return false
+
+
+## Attend une condition, au plus s secondes de jeu ; renvoie le temps passé (INF : jamais venue).
+func _attendre(cond: Callable, s: float) -> float:
+	var t := 0.0
+	while t < s:
+		if cond.call():
+			return t
+		await process_frame
+		t += root.get_process_delta_time()
+	return INF
+
+
+func _photo(nom: String) -> void:
+	if _dossier != "":
+		await RenderingServer.frame_post_draw
+		root.get_texture().get_image().save_png(_dossier + "/" + nom + ".png")
+
+
+## Un grand pré dégagé, sans bêtes ni obstacles autour du meneur.
+func _pre() -> void:
+	for o in _p.monde.autour(_lieu, 520.0):
+		if is_instance_valid(o) and o.is_inside_tree() and o.cle != "":
+			o.visible = false
+			o.rayon_solide = 0.0
+			o.process_mode = Node.PROCESS_MODE_DISABLED
+			o.epuise = true
+			o.restes = 0
+	_p.humain.position = _lieu
+	_p.humain.annuler()
+	E.membre(_p.humain.membre_id)["besoins"]["sante"] = 100.0
+	E.etat_tribu = 100.0
+
+
+func _bete(id: String, dx: float) -> Node:
+	var o = _p.monde.placer_objet(id, _lieu + Vector2(dx, 0))
+	o._rng.seed = 5
+	return o
+
+
+func _heure(h: float) -> void:
+	var duree: float = float(D.population["tribu"]["duree_jour_s"])
+	E.temps_jeu = floor(E.temps_jeu / duree) * duree + h * duree
+
+
+func _sante() -> float:
+	return float(E.membre(_p.humain.membre_id)["besoins"]["sante"])
+
+
+func _jouer() -> void:
+	for i in 3:
+		await process_frame
+	_p.nouvelle_partie(7)
+	await _attendre(func(): return false, 1.0)
+	_n = 1
+	_p.hud.fermer_panneau()
+	if _p.hud.guide:
+		_p.hud.guide.visible = false
+	for id in ["taille_silex", "maitrise_feu", "emmanchement"]:
+		root.get_node("Technologies").maitriser(id)
+	_p.hud.fermer_panneau()
+	# un pré loin de l'eau, près du départ
+	for r in range(0, 900, 60):
+		for k in 12:
+			var q: Vector2 = _p.humain.position + Vector2.from_angle(TAU * k / 12.0) * r
+			if _lieu == Vector2.ZERO and range(12).all(func(j): return [60.0, 160.0, 260.0].all(func(l): return not _p.monde.eau_bloque(q + Vector2.from_angle(TAU * j / 12.0) * l))):
+				_lieu = q
+	_p.humain.position = _lieu
+	await _attendre(func(): return false, 2.0)
+	var h = _p.humain
+	E.ajouter({"biface": 1, "epieu": 1, "arc": 1, "lance": 1})
+	_heure(0.3)
+
+	# 1. la bête entend le pas de course, pas les pas lents
+	_pre()
+	var b := _bete("biche", 60.0)
+	E.equiper("epieu")
+	await _attendre(func(): return false, 1.0)
+	_v(not b.fuit(), "une biche à 60 pas d'un homme immobile broute tranquille")
+	h.aller_vers(_lieu + Vector2(30, 0), true)
+	_v(await _attendre(func(): return b.fuit(), 2.0) < 2.0, "on court vers elle : elle détale")
+	_p.monde.retirer_objet(b)
+
+	# 2. un seul toucher : approche, bond, coups, poursuite, dépeçage
+	for cas in [["lapin", "biface", 70.0, 25.0], ["biche", "epieu", 105.0, 40.0], ["renne", "lance", 105.0, 40.0], ["gazelle", "arc", 130.0, 40.0]]:
+		_pre()
+		b = _bete(cas[0], cas[2])
+		E.equiper(cas[1])
+		await process_frame
+		var avant: int = E.quantite("viande_crue")
+		var debut: Vector2 = h.position
+		_v(_p.a_portee_de_clic(b), "%s : on peut la viser de %d" % [cas[0], cas[2]])
+		h.aller_agir(b)
+		var lent := false
+		var loin := 0.0
+		var t := 0.0
+		var photo := false
+		while t < cas[3] and is_instance_valid(b) and not b.epuise:
+			await process_frame
+			t += root.get_process_delta_time()
+			lent = lent or (h.allure_vue > 8.0 and h.allure_vue < h.vitesse * 0.66)
+			loin = maxf(loin, debut.distance_to(b.position))
+			if h.occupe() and not photo and cas[0] == "biche":
+				photo = true
+				await _photo("1_coup")
+			if h.cible_objet == null and not h.occupe() and not b.epuise:
+				h.aller_agir(b)      # le joueur insiste s'il l'a semé
+		_v(b.epuise and E.quantite("viande_crue") > avant, "%s au %s : chassé et dépecé en %.1f s (+%d viande)" % [cas[0], cas[1], t, E.quantite("viande_crue") - avant])
+		if cas[1] != "arc":
+			_v(lent, "%s : approche à pas lents" % cas[0])
+		if is_instance_valid(b):
+			_p.monde.retirer_objet(b)
+
+	# 3. la bête tombe et reste au sol ; sa dépouille survit à une sauvegarde
+	_pre()
+	b = _bete("biche", 45.0)
+	E.equiper("lance")
+	b.blessures = 3
+	b.agir(h.membre_id)
+	_v(b.abattue and b.visible and not b.epuise and b.est_interactif(), "abattue, elle reste au sol, à dépecer")
+	await _attendre(func(): return false, 1.0)
+	await _photo("2_depouille")
+	_v(absf(absf(b.sprite.rotation) - PI / 2.0) < 0.01, "elle est couchée sur le flanc")
+	var d: Dictionary = JSON.parse_string(JSON.stringify(b.vers_dict()))
+	var b2 := _bete("biche", 0.0)
+	b2.depuis_dict(d)
+	_v(b2.abattue and b2.position.distance_to(b.position) < 0.1 and b2._butin == b._butin, "la dépouille est gardée par la sauvegarde")
+	_p.monde.retirer_objet(b2)
+	_p.monde.retirer_objet(b)
+
+	# 4. la charge : un pas de côté l'évite, rester devant fait mal
+	for ecart in [true, false]:
+		_pre()
+		b = _bete("sanglier", 30.0)
+		b._menace = h.position
+		b._charge = {"attente": 0.9, "sur": h, "riposte": b.def["chasse"]["riposte"], "reste": 0.0, "touches": []}
+		var s0 := _sante()
+		await _attendre(func(): return b._charge.get("reste", 0.0) > 0.0, 2.0)
+		if ecart:
+			h.position += Vector2(0, 30)
+		else:
+			await _photo("3_charge")
+		await _attendre(func(): return b._charge.is_empty(), 3.0)
+		if ecart:
+			_v(_sante() >= s0 - 0.5, "un pas de côté évite la charge du sanglier")
+		else:
+			_v(_sante() < s0 - 3.0, "resté devant, on est blessé (-%.0f)" % (s0 - _sante()))
+		_p.monde.retirer_objet(b)
+
+	# 5. un loup, la nuit : lance en main, on se bat ; il peut être tué
+	_heure(0.8)
+	_pre()
+	E.equiper("lance")
+	b = _bete("loup", 90.0)
+	await _attendre(func(): return b._bond > 0.0, 6.0)
+	await _photo("4_loup")
+	h.position += Vector2(0, 24)
+	var s1 := _sante()
+	await _attendre(func(): return b._reprise > 0.0, 1.5)
+	_v(_sante() >= s1 - 0.5, "le loup bondit où l'on était : on l'a esquivé")
+	h.position = b.position + Vector2(-20, 0)
+	h.aller_agir(b)
+	_v(await _attendre(func(): return b.blessures > 0, 4.0) < 4.0, "lance en main, on frappe le loup")
+	_v(await _attendre(func(): return b.fuit() or b.abattue, 8.0) < 8.0, "blessé, il bat en retraite")
+	b.position = h.position + Vector2(20, 0)
+	b.agir(h.membre_id)
+	_v(b.abattue, "touché encore, il tombe")
+	b.agir(h.membre_id)
+	_v(b.epuise, "sa dépouille se dépèce")
+	# mains vides : on crie, comme avant
+	E.retirer({"biface": 1, "epieu": 1, "arc": 1, "lance": 1})
+	_pre()
+	b = _bete("loup", 40.0)
+	b.agir(h.membre_id)
+	_v(E.quantite("lance") == 0 and b.blessures == 0 and b.fuit(), "sans arme en main, un cri le fait reculer")
+	_p.monde.retirer_objet(b)
+
+	# 6. on reprend la main à tout moment, même pendant un geste
+	_heure(0.3)
+	_pre()
+	E.ajouter({"lance": 1})
+	E.equiper("lance")
+	b = _bete("biche", 100.0)
+	await process_frame
+	h.aller_agir(b)
+	await _attendre(func(): return false, 0.5)
+	Input.action_press("gauche")
+	await _attendre(func(): return false, 0.2)
+	Input.action_release("gauche")
+	_v(h.cible_objet == null, "marcher annule la chasse")
+	print("RÉUSSI" if _ok else "ÉCHOUÉ")
+	quit(0 if _ok else 1)

@@ -40,11 +40,13 @@ func _bete(id: String, dx := 60.0) -> Node:
 
 func _coups(o: Node, max_coups := 60) -> int:
 	var n := 0
-	while not o.epuise and n < max_coups:
+	while not o.abattue and n < max_coups:
 		o.position = _p.humain.position + Vector2(60, 0)
 		o.agir(_p.humain.membre_id)
 		E.membre(_p.humain.membre_id)["besoins"]["sante"] = 100.0
 		n += 1
+	o.agir(_p.humain.membre_id)      # la dépouille se dépèce : le butin vient là
+	_v(o.epuise, "%s dépecé" % o.def["id"])
 	return n
 
 
