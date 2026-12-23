@@ -162,7 +162,7 @@ func _remettre_mesures() -> void:
 		"morts": [], "arrivees": [], "naissances": 0, "activites": {}, "manques": {}, "suivi_repere": {},
 		"recolte": {}, "consomme": {}, "stock_max": {}, "besoins_min": {}, "alertes": {},
 		"releves": [], "bilans": [], "blocages": {}, "evenements": {}, "fin": {},
-		"points": {}, "points_t": [], "feu_tribu_t": -1.0, "tribu_t": -1.0, "batiments": {}, "attaques": 0, "blessures": 0,
+		"points": {}, "points_t": [], "premiers": {}, "feu_tribu_t": -1.0, "tribu_t": -1.0, "batiments": {}, "attaques": 0, "blessures": 0,
 	}
 	_inv_avant = E.tout_le_stock().duplicate()
 
@@ -215,6 +215,8 @@ func _sur_evenement(ev: String) -> void:
 	if M.is_empty():
 		return
 	M["evenements"][ev] = int(M["evenements"].get(ev, 0)) + 1
+	if not M["premiers"].has(ev):
+		M["premiers"][ev] = _t()          # quand chaque chose arrive la première fois
 	if ev == "eau_bue":
 		_soif_t = 0.0
 	match ev:
@@ -847,8 +849,18 @@ func _trouver_materiaux() -> bool:
 			_bloque(id, "à trouver : %s (6 min d'expédition)" % tt.get("a_trouver", ""))
 			continue
 		var geste: String = T.geste_manquant(id)
-		if geste != "" and _provoquer(geste, id):
-			return true
+		if geste != "":
+			# un geste au poste (fondre du cuivre au four) : ses entrées d'abord, comme une expédition
+			# (la pierre verte se mine au filon marqué, loin du camp), puis le poste lui-même
+			for pid in postes_par_evenement.get(geste, []):
+				for tr in D.objets.get(pid, {}).get("camp", {}).get("transformations", []):
+					if str(tr.get("evenement", "")) != geste:
+						continue
+					for res in tr.get("entree", {}):
+						if E.disponible(res) < int(tr["entree"][res]) and _obtenir(res, int(tr["entree"][res]), 0):
+							return true
+			if _provoquer(geste, id):
+				return true
 		var r := str(tt.get("a_trouver_ressource", ""))
 		if r != "" and not T.decouvert_materiau(id) and _obtenir(r, 1, 0):
 			return true
@@ -1500,6 +1512,18 @@ func _apporter(o: Node) -> bool:
 	return false
 
 
+## Le poste du geste qui manque au prochain passage d'âge (four de fondeur pour le bronze), ou "".
+func _poste_du_passage() -> String:
+	for tt in D.technologies:
+		if T.etat(tt["id"]) != "eclairee":
+			continue
+		var g: String = T.geste_manquant(tt["id"])
+		if g != "":
+			for pid in postes_par_evenement.get(g, []):
+				return str(pid)
+	return ""
+
+
 ## Batir un bâtiment du camp dont l'événement remplit un objectif.
 func _batir(r: Dictionary) -> bool:
 	if p.camp == null or (p.feu_tribu() == null and (r.get("camp_seulement", false) or r.has("remplace"))) or not E.savoir_atteint(r):
@@ -1508,7 +1532,9 @@ func _batir(r: Dictionary) -> bool:
 		if o.chantier.get("recette", "") == r["id"]:
 			return _aller_agir(o, 0) if p.camp.deposable(o) else _apporter(o)
 	var v: Dictionary = p.camp.verifier(r)
-	if v["ok"] and E.possede(r.get("cout", {})):
+	# un bâtiment de passage d'âge (four de fondeur) se pose en plan fantôme tout de suite, comme le
+	# ferait un joueur ; on y apporte ensuite ce qui manque (argile, pots…) au fil des allers-retours
+	if v["ok"] and (E.possede(r.get("cout", {})) or str(r.get("place_objet", "")) == _poste_du_passage()):
 		var pos: Vector2 = p.camp.proposer_place(r)
 		if not is_nan(pos.x):
 			return p.camp.poser_chantier(r, pos) != null

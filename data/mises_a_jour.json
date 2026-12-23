@@ -7,7 +7,9 @@
       "notes": [
         {"icone": "ui/ressources/baies.png", "texte": "Tes compagnons cueillent tout seuls dès que la tribu a son feu : fini les réserves vides chaque matin."},
         {"icone": "ui/ressources/cuivre.png", "texte": "Pour entrer dans l'âge du bronze, fonds d'abord du cuivre au four de fondeur, puis trouve l'étain."},
-        {"icone": "ui/point_savoir.png", "texte": "Après le bronze, t'exercer rapporte plus de points : les savoirs suivants arrivent plus vite."}
+        {"icone": "ui/point_savoir.png", "texte": "Après le bronze, t'exercer rapporte plus de points : les savoirs suivants arrivent plus vite."},
+        {"icone": "ui/mises_a_jour/nomades.png", "texte": "Seul trop longtemps ? À l'aube, l'inconnu du départ vient te trouver."},
+        {"icone": "ui/branche_feu.png", "texte": "Les cordes s'apprennent après la maîtrise du feu : plus de bronze sans feu."}
       ]
     },
     {
