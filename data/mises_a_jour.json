@@ -2,6 +2,15 @@
   "note": "Notes de mises à jour montrées dans le petit onglet discret (rouleau de peau). La plus récente EN PREMIER. Une entrée par publication : id unique (date + lettre), date lisible, notes courtes pour un joueur (une phrase, sans jargon), chacune avec une icône (chemin sous assets/, 20x20 px fins conseillé). Marche à suivre : CLAUDE.md, section « Notes de mises à jour ».",
   "mises_a_jour": [
     {
+      "id": "2026-12-23r",
+      "date": "23 décembre, après-midi (7)",
+      "notes": [
+        {"icone": "ui/icone_camp.png", "texte": "Main tenue, tu ramasses sans jamais entrer dans une grotte. Un toucher bref y entre."},
+        {"icone": "ui/ressources/bois.png", "texte": "Il manque du bois ou des feuilles à ton chantier ? La flèche t'y mène, puis te ramène au plan."},
+        {"icone": "ui/plan_question.png", "texte": "La flèche du guide ne cache plus le « ? » qui dit ce qui manque à un chantier."}
+      ]
+    },
+    {
       "id": "2026-12-23q",
       "date": "23 décembre, après-midi (6)",
       "notes": [

@@ -966,6 +966,9 @@ func agir_sur(o: Node, h: Node2D = null) -> void:
 		h = humain
 	if h == null or not is_instance_valid(o) or not o.est_interactif():
 		return
+	# la main tenue ramasse : elle ne fait jamais entrer dans une grotte, ni en sortir (critique du 23/12)
+	if h == humain and o.def.has("passage") and hud and hud.main_tenue():
+		return
 	if not h.peut_travailler() and not o.def.has("effet_besoins"):   # boire, dormir : permis aux enfants
 		if h == humain:
 			Etat.refuser_pour("enfant")
