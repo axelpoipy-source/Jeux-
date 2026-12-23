@@ -3051,7 +3051,7 @@ func _maj_tri() -> void:
 ## Ce que la main ramasse (demande d'Axel, 23/12) : « tout », ou ce qu'on coche. À gauche, le sommaire :
 ## les mêmes chapitres que le livre ; à droite, les ressources du chapitre touché. La case au bout d'une
 ## ligne coche le chapitre entier. La dernière coche retirée, on ramasse tout.
-const LIGNE_TRI := Vector2(116, 17)
+const LIGNE_TRI := Vector2(116, 16)
 var _tri_chapitre := ""
 
 
