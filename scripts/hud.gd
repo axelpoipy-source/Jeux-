@@ -1746,7 +1746,7 @@ func _process(_delta: float) -> void:
 		_suivre_plan()
 	var h: Node = partie.humain
 	# chercher l'objet à portée parcourt les objets voisins : 7 à 8 fois par seconde suffit
-	if Engine.get_process_frames() % 8 == 0 or (_proche != null and not is_instance_valid(_proche)):
+	if Engine.get_process_frames() % 8 == 1 or (_proche != null and not is_instance_valid(_proche)):
 		_proche = partie.objet_a_portee(h)
 	var proche: Node = _proche
 	if _cible and (not is_instance_valid(_cible) or not _cible.est_interactif() or h.cible_objet != _cible):
@@ -4203,7 +4203,8 @@ func _suivre_etiquette() -> void:
 		_etiquette_de = _besoins
 	elif sur == null and _panneau == null and partie and partie.monde and not (_vue_haute() and vue_cite.outil != ""):
 		# la souris sur la carte : l'objet sous le pointeur, quelques fois par seconde
-		if Engine.get_process_frames() % 6 == 0:
+		# (jamais dans la même image que les autres recherches : 0 et 1, dans _process et heros_carte)
+		if Engine.get_process_frames() % 6 == 4:
 			_survol_monde = _objet_survole(partie.monde.get_global_mouse_position())
 		if is_instance_valid(_survol_monde):
 			texte = _nom_dans_le_monde(_survol_monde)

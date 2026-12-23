@@ -265,6 +265,17 @@ func rect_clic() -> Rect2:
 	return Rect2(position.x - t.x / 2 - 3, position.y - t.y - 3, t.x + 6, t.y + 6)
 
 
+## Jusqu'où son dessin (debout ou couché) peut s'étendre depuis ses pieds, marges du toucher comprises.
+var _portee_dessin := -1.0
+func portee_dessin() -> float:
+	if _clarte != null or _plan != null or not def.has("sprite"):
+		return INF
+	if _portee_dessin < 0.0:
+		var t := FabriqueSprites.taille(def["sprite"])
+		_portee_dessin = maxf(Vector2(t.x / 2.0, t.y).length(), Vector2(t.y / 2.0, t.x).length()) + 16.0
+	return _portee_dessin
+
+
 const PETIT := 28.0              # en dessous, tout le cadre se touche (confort du doigt)
 
 
