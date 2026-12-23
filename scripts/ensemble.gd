@@ -508,7 +508,7 @@ func _remplacer(mort: int) -> void:
 
 func _equiper_invite(membre: int) -> void:
 	if not Etat.sacs.has(membre):
-		Etat.sacs[membre] = {"inventaire": {}, "equipement": {}}
+		Etat.sacs[membre] = {"inventaire": {}, "equipement": {}, "tenue": {}}
 	partie.humains[membre].confier_a_un_joueur()
 
 
@@ -602,9 +602,11 @@ func _faire(id: int, m: Dictionary) -> void:
 const FORMES := {
 	"agir": [TYPE_DICTIONARY], "manquer": [TYPE_DICTIONARY], "transformer": [TYPE_DICTIONARY, TYPE_INT], "echanger": [TYPE_DICTIONARY, TYPE_INT],
 	"combiner": [TYPE_DICTIONARY, TYPE_STRING, TYPE_INT], "apprendre": [TYPE_STRING], "manger": [TYPE_STRING],
-	"equiper": [TYPE_STRING], "choisir_case": [TYPE_STRING], "ranger_en_case": [TYPE_STRING, TYPE_STRING], "desequiper": [TYPE_STRING], "deposer": [TYPE_STRING, TYPE_INT, TYPE_BOOL],
+	"equiper": [TYPE_STRING], "choisir_case": [TYPE_STRING], "ranger_en_case": [TYPE_STRING, TYPE_STRING], "desequiper": [TYPE_STRING],
+	"porter": [TYPE_STRING], "enlever": [TYPE_STRING], "deposer": [TYPE_STRING, TYPE_INT, TYPE_BOOL],
 	"reprendre": [TYPE_STRING, TYPE_INT], "poser_a_terre": [TYPE_STRING, TYPE_INT], "evenement": [TYPE_STRING],
-	"appeler": [TYPE_DICTIONARY], "poser_chantier": [TYPE_STRING, TYPE_VECTOR2], "demonter": [TYPE_DICTIONARY], "tache": [TYPE_INT, TYPE_STRING],
+	"appeler": [TYPE_DICTIONARY], "poser_chantier": [TYPE_STRING, TYPE_VECTOR2], "demonter": [TYPE_DICTIONARY],
+	"deplacer_chantier": [TYPE_DICTIONARY, TYPE_VECTOR2], "deconstruire": [TYPE_DICTIONARY], "tache": [TYPE_INT, TYPE_STRING],
 }
 
 
@@ -657,7 +659,7 @@ func _executer(id: int, h: Node2D, nom: String, a: Array) -> void:
 			Etat.manger(h.membre_id, a[0])
 		"evenement":
 			Etat.signaler(a[0])
-		"equiper", "desequiper", "choisir_case", "ranger_en_case", "deposer", "reprendre":
+		"equiper", "desequiper", "choisir_case", "ranger_en_case", "porter", "enlever", "deposer", "reprendre":
 			Etat.callv(nom, a)
 		"poser_a_terre":
 			camp.poser_a_terre(a[0], a[1])
@@ -666,10 +668,14 @@ func _executer(id: int, h: Node2D, nom: String, a: Array) -> void:
 			if not r.is_empty() and Etat.savoir_atteint(r) and a[1].is_finite() \
 					and (r.has("remplace") or camp.place_valide(r, a[1])["ok"]):
 				camp.poser_chantier(r, a[1])
-		"demonter":
+		"demonter", "deconstruire":
 			var o: Node = partie.monde.trouver(a[0])
 			if o != null:
-				camp.demonter(o)
+				camp.call(nom, o)
+		"deplacer_chantier":
+			var o: Node = partie.monde.trouver(a[0])
+			if o != null and a[1].is_finite():
+				camp.deplacer_chantier(o, a[1])
 		"tache":
 			var v = partie.humains.get(a[0])
 			if v != null and not Etat.diriges.has(a[0]) and (a[1] == "libre" or not camp.tache_def(a[1]).is_empty()):

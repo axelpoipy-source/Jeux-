@@ -145,7 +145,7 @@ func _places() -> void:
 	for y in range(-160, 161, 20):
 		for x in range(-160, 161, 20):
 			var w: Dictionary = camp.place_valide(r, f + Vector2(x, y))
-			if not w["ok"] and w["raison"] in ["La place est prise.", "Un arbre ou un rocher gêne.", "Trop près du feu.", "Quelqu'un se tient là."] and not is_instance_valid(w.get("gene")):
+			if not w["ok"] and w["raison"] in ["La place est prise.", root.get_node("Donnees").camp["degager"]["gene_arbre"], root.get_node("Donnees").camp["degager"]["gene_roche"], root.get_node("Donnees").camp["degager"]["gene_sol"], "Trop près du feu.", "Quelqu'un se tient là."] and not is_instance_valid(w.get("gene")):
 				muets += 1
 	verifier(muets == 0, "tout ce qui prend la place est désigné")
 

@@ -493,6 +493,8 @@ func _decider(h: Node) -> void:
 			_gouverner()
 			return
 	_noter_eau(h)
+	if E.vetement_conseille() != "":       # comme un joueur qui voit la flèche dans son sac
+		E.porter(E.vetement_conseille())
 	_gerer_le_sac()
 	# 1. survie (avant le feu de la tribu, chacun pour soi)
 	if not E.gestion_tribu:

@@ -138,6 +138,7 @@
           "ui/sac_case_choisie.png": "ui/antiquite/case_bronze_choisie.png",
           "ui/sac_frise.png": "ui/antiquite/frise_spirale.png",
           "ui/sac_cordon.png": "ui/antiquite/cordon_laine.png",
+          "ui/tenue_niche.png": "ui/antiquite/tenue_niche.png",
           "ui/cadran_saisons.png": "ui/antiquite/cadran_saisons.png"
         }
       },
@@ -174,6 +175,7 @@
               "ui/sac_case_choisie.png": "ui/fer/case_fer_choisie.png",
               "ui/sac_frise.png": "ui/fer/frise_fer.png",
               "ui/sac_cordon.png": "ui/fer/cordon_fer.png",
+              "ui/tenue_niche.png": "ui/fer/tenue_niche.png",
               "ui/cadran_saisons.png": "ui/fer/cadran_saisons.png"
             }
           }
@@ -225,6 +227,7 @@
               "ui/sac_case_choisie.png": "ui/classique/case_classique_choisie.png",
               "ui/sac_frise.png": "ui/classique/frise_classique.png",
               "ui/sac_cordon.png": "ui/classique/cordon_classique.png",
+              "ui/tenue_niche.png": "ui/classique/tenue_niche.png",
               "ui/cadran_saisons.png": "ui/classique/cadran_saisons.png"
             }
           }
@@ -298,6 +301,7 @@
           "ui/sac_case_choisie.png": "ui/medieval/case_ferrure_choisie.png",
           "ui/sac_frise.png": "ui/medieval/frise_medieval.png",
           "ui/sac_cordon.png": "ui/medieval/cordon_chene.png",
+          "ui/tenue_niche.png": "ui/medieval/tenue_niche.png",
           "ui/cadran_saisons.png": "ui/medieval/cadran_saisons.png"
         }
       }

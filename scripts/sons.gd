@@ -354,7 +354,8 @@ func _mesurer(en_jeu: bool) -> void:
 	var pos: Vector2 = h.global_position
 	var carte := _carte()
 	var biome: String = carte.biome_a(pos) if carte and carte.has_method("biome_a") else ""
-	var m: Dictionary = Etat.meteo(biome) if Etat.has_method("meteo") else {}
+	var climat: String = carte.biome_climat_a(pos) if carte and carte.has_method("biome_climat_a") else biome
+	var m: Dictionary = Etat.meteo(climat) if Etat.has_method("meteo") else {}
 	var meteo_id: String = m.get("id", "")
 	var force := float(m.get("force", 0.0))
 	for a in donnees.get("ambiances", []):

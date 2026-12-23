@@ -40,6 +40,35 @@
     "cite_postes": {"icone": "ui/mises_a_jour/village.png", "texte": "Dans la cité, il fait travailler : %s"},
     "cache": {"icone": "ui/plan_question.png", "texte": "D'autres savoirs le rendront plus utile"}
   },
+  "degager": {
+    "note": "Dégager le sol (demande d'Axel du 23/12 : « un outil qui permet de retirer les éléments du sol »), bâton à fouir en main (scripts/defrichage.gd). Ce qu'on enlève ne repousse pas. rayon : cercle que vide la main tenue ; fauche_px : les herbes et fleurs si près de la cible partent du même coup. categories : durée du geste (s, des coups de 0,8 s) et ce que l'on en tire quand rien ne s'y cueille ; « a_viser » : jamais emporté par la main tenue, il faut le toucher ; « exige » : geste dont il faut aussi l'outil sur soi. actions : ce qui se dégage parmi ce qui se touche. sauf : identifiants, catégories ou clés de l'objet jamais dégagés. roches : catégories de rochers isolés que le bâton déchausse (sans leur minerai : pour lui, le pic). traces : ce que laissent au sol un arbre ou un rocher épuisés, qui s'enlève aussi.",
+    "rayon": 56,
+    "fauche_px": 16,
+    "defaut": {"duree": 0.8},
+    "categories": {
+      "herbe": {"duree": 0.8, "fauche": true},
+      "fleur": {"duree": 0.8, "fauche": true},
+      "champignon": {"duree": 0.8},
+      "coquillage": {"duree": 0.8, "fauche": true},
+      "buisson": {"duree": 1.6},
+      "baies": {"duree": 1.6},
+      "plante_desert": {"duree": 1.6},
+      "bois_mort": {"duree": 1.6, "donne": {"bois": 1}},
+      "rocher": {"duree": 2.4, "donne": {"pierre": 2}},
+      "termitiere": {"duree": 2.4},
+      "souche": {"duree": 2.4, "donne": {"bois": 1}},
+      "eboulis": {"duree": 1.6},
+      "fruitier": {"duree": 4.8, "donne": {"bois": 2}, "a_viser": true, "exige": "abattre"}
+    },
+    "actions": ["ramasser", "cueillir"],
+    "roches": ["rocher"],
+    "traces": ["souche", "eboulis", "souche_calcinee", "buisson_cueilli", "cendres"],
+    "sauf": ["nomade", "concretion", "stalagmite_petite", "comportement", "aquatique", "passage", "recrue", "abri", "lumiere", "clarte", "z", "periode", "visible_si"],
+    "message_exige": "Pour un arbre, il te faut aussi une hache ou un biface",
+    "gene_arbre": "Un arbre gêne : abats-le à la hache",
+    "gene_roche": "Un rocher gêne : casse-le au pic",
+    "gene_sol": "Quelque chose gêne : dégage-le au bâton à fouir"
+  },
   "placement": {
     "note": "Placer un bâtiment (demande d'Axel du 22/12) : le plan suit la souris et un clic le pose ; au doigt, on le glisse puis on valide. Un cercle en pointillé montre jusqu'où il peut aller, et des points y mènent s'il est dehors (pointille_px : pas des points). bouton_souris, bouton_doigt : côté des boutons valider et annuler, en unités d'interface.",
     "cercle_couleur": "ciel_4",
@@ -76,6 +105,20 @@
     "question_px": 72,
     "icone_question": "ui/plan_question.png",
     "icone_demonter": "ui/plan_demonter.png"
+  },
+  "deconstruire": {
+    "note": "Revenir sur une construction (demandes d'Axel du 23/12). Un chantier se déplace ou s'annule sans rien perdre. Un bâtiment fini se déconstruit : part_rendue de chaque matière solide revient (arrondi au-dessus) ; celles de « perdues » (terre séchée, feuilles, mortier, semences) sont perdues. Le feu de la tribu et la dernière réserve restent.",
+    "part_rendue": 0.5,
+    "perdues": ["feuilles", "herbes", "argile", "mortier", "sable", "ocre", "graisse", "fibres", "ecorce_bouleau", "cereales", "legumineuses"],
+    "icone": "ui/plan_demonter.png",
+    "icone_deplacer": "ui/plan_deplacer.png",
+    "effet": "poussiere_chute",
+    "textes": {
+      "deplacer": "Déplacer le chantier", "annuler": "Annuler le chantier : tout ce qui est déposé revient",
+      "deconstruire": "Déconstruire", "choisir": "Touche le bâtiment à déconstruire", "quitter": "Arrêter",
+      "rendu": "Ce qui te revient", "confirmer": "Retirer", "garder": "Garder",
+      "feu": "Le feu réunit la tribu : il reste", "derniere_reserve": "Il faut garder une réserve", "reserve_pleine": "Vide d'abord la réserve"
+    }
   },
   "logement": {
     "penalite_sans_toit": 0.35,
@@ -227,7 +270,18 @@
     "approche_apres_aubes": 1,
     "approche_px": [70, 110],
     "message_approche": "À l'aube, un inconnu s'est approché de toi. Va à sa rencontre.",
-    "note_approche": "Critique du 23/12 : quatre jours seul sans voir l'inconnu posé près du départ. S'il n'a pas été rencontré, à chaque aube (dès la n-ième) il vient se poser près du meneur. Ce n'est pas une rencontre de plus : le même inconnu se rapproche, les nomades restent rares (règle d'Axel)."
+    "note_approche": "Critique du 23/12 : quatre jours seul sans voir l'inconnu posé près du départ. S'il n'a pas été rencontré, à chaque aube (dès la n-ième) il vient se poser près du meneur. Ce n'est pas une rencontre de plus : le même inconnu se rapproche, les nomades restent rares (règle d'Axel).",
+    "renfort": {
+      "note": "Demande d'Axel (23/12) : une troisième personne rejoint la tribu au 5e jour. Quand commence le jour « jour » (celui du compteur à l'écran), elle paraît hors de l'écran (distances_px, de la plus loin à la plus serrée) et marche jusqu'au feu de la tribu, ou jusqu'au meneur s'il n'y en a pas ; elle vient à coup sûr, même si la tribu va mal. « rang » : c'est la troisième arrivée, donc une seule fois par partie ; personne ne vient si une troisième personne est déjà arrivée, et on attend le jour suivant tant que la deuxième manque. « variantes » : silhouettes, la première que personne ne porte.",
+      "jour": 5,
+      "rang": 3,
+      "distances_px": [[300, 360], [140, 300], [40, 140]],
+      "variantes": [2, 1],
+      "accueil_px": 50,
+      "accueil_max_s": 30,
+      "message_feu": "Quelqu'un marche vers ton feu.",
+      "message_meneur": "Quelqu'un marche vers toi."
+    }
   },
   "visites": [
     {
