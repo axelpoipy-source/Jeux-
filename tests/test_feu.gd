@@ -108,8 +108,12 @@ func _process(_delta: float) -> bool:
 			forces[heure] = k.cycle.force_des_feux()
 		verifier(forces[0.3] < 0.4 and forces[0.66] == 1.0 and forces[0.74] == 1.0 and forces[0.85] == 1.0, "lumière du feu douce à midi, entière du soir à la nuit %s" % str(forces))
 		E.temps_jeu = jour * 0.3
-		k.cycle.teinte_meteo = Color(0.6, 0.6, 0.65)
-		verifier(k.cycle.force_des_feux() == 1.0, "sous un ciel d'orage, le feu éclaire en plein")
+		for temps in ["pluie", "orage"]:
+			k.cycle.teinte_meteo = Color.html("#" + str(D.meteo["temps"][temps]["teinte"]))
+			E.temps_jeu = jour * 0.3
+			var midi: float = k.cycle.force_des_feux()
+			E.temps_jeu = jour * 0.74
+			verifier(midi > forces[0.3] and midi < 0.4 and k.cycle.force_des_feux() == 1.0, "%s : le feu reste doux à midi (%.2f), entier au crépuscule" % [temps, midi])
 		k.cycle.teinte_meteo = ciel_avant
 		E.temps_jeu = t_avant
 		k.retirer_objet(ft)

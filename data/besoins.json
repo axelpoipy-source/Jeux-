@@ -14,6 +14,7 @@
         "sante": -1.0
       },
       "message_a_zero": "%s meurt de soif : vite, de l'eau !",
+      "message_a_zero_seul": "Tu meurs de soif : vite, de l'eau !",
       "rappel_s": 60,
       "seuil_alerte": 30,
       "prioritaire_sous": 60,
@@ -33,6 +34,7 @@
         "sante": -0.5
       },
       "message_a_zero": "%s meurt de faim : vite, à manger !",
+      "message_a_zero_seul": "Tu meurs de faim : vite, à manger !",
       "rappel_s": 60,
       "seuil_alerte": 30
     },
@@ -61,6 +63,7 @@
       "prioritaire_sous": 35,
       "evenement_alerte": "fatigue_ressentie",
       "message_alerte": "%s tombe de sommeil : un lit de feuilles ferait l'affaire.",
+      "message_alerte_seul": "Tu tombes de sommeil : un lit de feuilles ferait l'affaire.",
       "a_zero": {
         "sante": -0.25
       },
@@ -120,6 +123,7 @@
       "acceleration_par_niveau": 0.6,
       "evenement": "chaleur_ressentie",
       "message": "%s souffre de la chaleur : l'eau s'épuise vite.",
+      "message_seul": "Tu souffres de la chaleur : l'eau s'épuise vite.",
       "rappel_s": 180,
       "penalite_tribu_par_niveau": 0.15
     },
@@ -128,6 +132,7 @@
       "acceleration_par_niveau": 0.7,
       "evenement": "froid_ressenti",
       "message": "%s grelotte : le froid creuse la faim.",
+      "message_seul": "Tu grelottes : le froid creuse la faim.",
       "rappel_s": 180,
       "penalite_tribu_par_niveau": 0.15,
       "degats": {
@@ -135,6 +140,7 @@
         "des_niveau": 2,
         "par_s_par_niveau": 0.5,
         "message": "%s gèle sur place : vite, un feu ou un abri !",
+        "message_seul": "Tu gèles sur place : vite, un feu ou un abri !",
         "evenement": "grand_froid",
         "cause": "le froid",
         "mort": "est mort de froid"

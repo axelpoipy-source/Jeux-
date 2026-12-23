@@ -1,8 +1,10 @@
 {
   "note": "Flammes animées (demande d'Axel du 20/12). « types » : feuilles de flammes en boucle (outils/assets_feu.py ; une feuille faite avec PixelLab peut prendre la place d'une autre sans code). Un objet qui brûle déclare « flammes » : liste de {type, x, y} (pied de la flamme, en unités du monde depuis le pied de l'objet ; x est retourné avec l'image), et « faible » : {type, sous} pour un feu qui s'épuise (part de vie restante sous laquelle les flammes baissent). « sprite_devant » : image posée par-dessus les flammes (pierres et bûches du premier rang). « incendie_arbre » : ce que fait la foudre à un arbre (data/meteo.json, foudre.incendie) : le feu est tiré de l'image de l'arbre (scripts/incendie.gd) : « foyers » d'où il part (un au pied), « rayon » de chacun (part de la taille de l'arbre), « etapes » (étendue de la zone qui brûle, de plus en plus grande) jouées à partir de « debut_etapes » (part de l'incendie écoulée), « images » et « fps » de la boucle, « marge » au-dessus de l'arbre pour les flammes (pixels d'art), « budget_ms » de calcul par image de jeu, « seuils » des cinq tons ; puis lumière, chaleur, souche calcinée et braises où prendre le feu ; « noircir » : l'arbre s'assombrit à mesure qu'il brûle.",
   "plein_jour": {
-    "note": "Lumière des feux selon la clarté du ciel (critique du 23/12 : à midi, l'herbe virait au jaune fluo). part : force de la lumière en plein jour ; clarte : clarté du ciel (0 à 1) sous laquelle elle est entière (le soir, la nuit, l'orage) et celle à partir de laquelle elle tombe à « part ».",
+    "note": "Lumière des feux selon la clarté du ciel (critique du 23/12 : à midi, l'herbe virait au jaune fluo). part : force de la lumière en plein jour ; part_orage : la même sous un ciel d'orage, dont l'assombrissement vaut « couvert_orage » (la pluie est entre les deux) ; clarte : clarté du ciel à cette heure (0 à 1) sous laquelle elle est entière (le soir, la nuit) et celle à partir de laquelle elle tombe à « part ».",
     "part": 0.25,
+    "part_orage": 0.35,
+    "couvert_orage": 0.4,
     "clarte": [0.8, 0.92]
   },
   "types": {

@@ -244,7 +244,7 @@ func _usure(m: Dictionary, delta: float) -> bool:
 			var bas: bool = v <= float(b.get("seuil_alerte", 0))
 			if bas and not alertes.get(id, false):
 				if b.has("message_alerte"):
-					dire(str(b["message_alerte"]) % m["nom"])
+					dire(phrase_membre(b, "message_alerte", m))
 				signaler(str(b["evenement_alerte"]))
 			alertes[id] = bas
 		var cle := "%d:zero:%s" % [int(m["id"]), id]
@@ -254,7 +254,7 @@ func _usure(m: Dictionary, delta: float) -> bool:
 		if not _ressenti.get(cle, false):
 			_ressenti[cle] = true
 			if b.has("message_a_zero") and _rappel_permis(cle, b):
-				alerter(int(m["id"]), str(b["message_a_zero"]) % m["nom"])
+				alerter(int(m["id"]), phrase_membre(b, "message_a_zero", m))
 		for cible in b["a_zero"]:
 			var bc: Dictionary = Donnees.besoin(cible)
 			if bc.is_empty():
@@ -403,7 +403,7 @@ func _acceleration_climat(m: Dictionary, besoin: String) -> float:
 		if e > 0 and not _ressenti.get(cle, false):
 			_ressenti[cle] = true
 			if _rappel_permis(cle, c):
-				dire(c["message"] % m["nom"])
+				dire(phrase_membre(c, "message", m))
 			signaler(c["evenement"])
 		elif e == 0:
 			_ressenti.erase(cle)
@@ -495,7 +495,7 @@ func _degats_climat(m: Dictionary, delta: float) -> bool:
 		if not _ressenti.get(cle, false):
 			_ressenti[cle] = true
 			if d.has("message") and _rappel_permis(cle, d):
-				alerter(int(m["id"]), str(d["message"]) % m["nom"])
+				alerter(int(m["id"]), phrase_membre(d, "message", m))
 			signaler(str(d.get("evenement", "grand_froid")))
 		var cible := str(d.get("besoin", "sante"))
 		var bc: Dictionary = Donnees.besoin(cible)
@@ -1083,6 +1083,14 @@ func dire(texte: String) -> void:
 		pour_un_joueur.emit(acteur, "dire", texte)
 		return
 	message.emit(texte)
+
+
+## Phrase sur l'état d'un membre : son nom dans la tribu ; seul au monde, le jeu lui parle à lui
+## (critique du 23/12 : « Zia meurt de soif » quand on joue Zia, seule). Variante « <clé>_seul ».
+func phrase_membre(source: Dictionary, cle: String, m: Dictionary) -> String:
+	if membres.size() == 1 and source.has(cle + "_seul"):
+		return str(source[cle + "_seul"])
+	return str(source[cle]) % m["nom"]
 
 
 ## Danger de mort : contrairement à dire(), la phrase s'affiche au-dessus du personnage concerné.
