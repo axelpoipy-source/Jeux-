@@ -216,6 +216,8 @@
       "cueillir",
       "fouiller"
     ],
+    "entree_note": "Devant une grotte, un appui plus court que entree_max_s y entre au relâché ; tenue plus longtemps, la touche ou la main ne fait que ramasser.",
+    "entree_max_s": 0.6,
     "delai_s": 0.3
   },
   "molette": {
