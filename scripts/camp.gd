@@ -107,6 +107,9 @@ func _maj_effets() -> void:
 			e["eau_potable"] = true
 		# voies pavées : on marche plus vite autour du camp
 		e["vitesse_pres_du_camp"] = maxf(float(e["vitesse_pres_du_camp"]), float(c.get("vitesse_pres_du_camp", 1.0)))
+	# une cité loge ceux de la tribu qui n'ont pas de place au camp
+	if partie.monde.get("cite") != null and partie.monde.cite.existe():
+		e["places"] += clampi(Etat.membres.size() - int(e["places"]), 0, partie.monde.cite.toits_de_la_tribu())
 	Etat.camp_effets = e
 	if _eau_feu != f.position:
 		_eau_feu = f.position

@@ -2,6 +2,42 @@
   "note": "Notes de mises à jour montrées dans le petit onglet discret (rouleau de peau). La plus récente EN PREMIER. Une entrée par publication : id unique (date + lettre), date lisible, notes courtes pour un joueur (une phrase, sans jargon), chacune avec une icône (chemin sous assets/, 20x20 px fins conseillé). Marche à suivre : CLAUDE.md, section « Notes de mises à jour ».",
   "mises_a_jour": [
     {
+      "id": "2026-12-23zc",
+      "date": "23 décembre, soir",
+      "notes": [
+        {
+          "icone": "ui/livre_sommaire.png",
+          "texte": "Le livre a un sommaire et des chapitres : touche une ligne pour y aller."
+        },
+        {
+          "icone": "ui/livre_sommaire.png",
+          "texte": "Dans le livre, ressources et bâtiments sont listés avec leur nom."
+        },
+        {
+          "icone": "ui/icone_logement.png",
+          "texte": "Ta cité loge les tiens quand le camp est plein : plus personne ne dort dehors."
+        },
+        {
+          "icone": "ui/couronne.png",
+          "texte": "Quand ton souverain vieillit, on te prévient avant la succession."
+        },
+        {
+          "icone": "ui/barre/tribu.png",
+          "texte": "La fenêtre des métiers tient à l'écran sur ordinateur."
+        }
+      ]
+    },
+    {
+      "id": "2026-12-23zb",
+      "date": "23 décembre, soir",
+      "notes": [
+        {
+          "icone": "ui/barre/tri.png",
+          "texte": "Ton choix de ramassage vaut aussi pour les arbres et les rochers, et chaque ressource porte son nom."
+        }
+      ]
+    },
+    {
       "id": "2026-12-23za",
       "date": "23 décembre, soir",
       "notes": [

@@ -3037,24 +3037,38 @@ func _remplir_tri(boite: Control) -> void:
 	grille.name = "Tri"
 	grille.columns = clampi(connus.size() + 1, 4, 8)
 	grille.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	grille.add_theme_constant_override("h_separation", 3)
-	grille.add_theme_constant_override("v_separation", 3)
+	grille.add_theme_constant_override("h_separation", 2)
+	grille.add_theme_constant_override("v_separation", 2)
 	boite.add_child(grille)
 	for id in [""] + connus:
 		var pris: bool = id in Etat.tri_ramassage or (id == "" and not TriRamassage.actif())
-		var c := _case_sac(Donnees.texture("ui/icone_agir.png") if id == "" else Donnees.dessin_ressource(id), 0, pris, 32, func():
+		var c := _case_sac(Donnees.texture("ui/icone_agir.png") if id == "" else Donnees.dessin_ressource(id), 0, pris, 44, func():
 			Etat.choisir_ramassage(id)
 			_maj_tri()
 			_remplir(null))
+		c.custom_minimum_size = Vector2(51, 41)
 		c.set_meta("ressource", id)
 		var nom := Donnees.nom_ressource(id) if id != "" else "tout"
-		c.tooltip_text = nom.left(1).to_upper() + nom.substr(1)
+		# le nom sous l'image, sans avoir à toucher : au doigt, des icônes voisines se confondaient
+		c.get_child(0).offset_bottom = -14
+		var mot := Label.new()
+		mot.text = nom.left(1).to_upper() + nom.substr(1)
+		mot.add_theme_font_size_override("font_size", 7)
+		mot.add_theme_color_override("font_color", Donnees.couleur("sable_3" if pris else "ciel_4"))
+		mot.add_theme_constant_override("line_spacing", -3)
+		mot.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		mot.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		mot.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		mot.position = Vector2(1, 23)
+		mot.size = Vector2(49, 15)
+		mot.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		c.add_child(mot)
 		if pris:
 			var coche := TextureRect.new()
 			coche.texture = Donnees.texture("ui/icone_confirmer.png")
 			coche.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 			coche.size = coche.texture.get_size()
-			coche.position = Vector2(33, -1) - Vector2(coche.size.x, 0)
+			coche.position = Vector2(52, -1) - Vector2(coche.size.x, 0)
 			coche.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			c.add_child(coche)
 		elif TriRamassage.actif():

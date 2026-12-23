@@ -183,6 +183,19 @@ func _jouer() -> void:
 	verifier(cite.metiers()["bucheron"] == fixe, "un nombre fixé par le joueur ne bouge plus")
 	cite.rendre_auto()
 
+	# la tribu à côté de la cité : logée, et elle ne grandit plus sans fin
+	while _etat.membres.size() < int(cite.conf()["tribu"]["membres_max"]):
+		_etat.ajouter_membre(20.0)
+	_partie.camp._maj_effets() if _partie.camp.has_method("_maj_effets") else _partie.camp.maj_effets()
+	verifier(_etat.sans_logement() <= maxi(0, _etat.membres.size() - cite.toits_de_la_tribu()), "la cité loge les siens (%d places, %d sans toit)" % [cite.toits_de_la_tribu(), _etat.sans_logement()])
+	var tribu: int = _etat.membres.size()
+	var habitants: float = _etat.cite["population"]
+	_etat._attente_naissance = 1e9
+	_etat.etat_tribu = 100.0
+	_etat.cite["vivres"] = 500.0
+	_etat._naissances(0.1)
+	verifier(_etat.membres.size() == tribu and _etat.cite["population"] == habitants + 1.0, "une grande tribu donne ses enfants à la cité")
+
 	# un mois : la cité tient, sans jamais dépasser ses savoirs
 	avancer(cite, 12.0)
 	var c12: int = cite.population()

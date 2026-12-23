@@ -421,7 +421,9 @@ func _maj() -> void:
 	if not _parcelles.is_empty():
 		return
 	var t: Dictionary = Donnees.cite["vue"]["textes"]
-	_parole.text = cite.parole() if outil == "" else str(t["effacer"] if outil == "effacer" else t["tracer"])
+	_parole.text = str(t["retirer_sur"] if _a_retirer != 0 else t["effacer"] if outil == "effacer" else t["tracer"])
+	if outil == "":
+		_parole.text = str(Donnees.regne["textes"]["declin"]) if partie.gouverne() and cite.regne.decline() and cite.frein() == "" else cite.parole()
 	_placer()
 
 
@@ -454,6 +456,7 @@ func remplir_metiers(boite: Control) -> void:
 	Etat.essayer("signal:cite_metiers")
 	hud._titre(boite, t["metiers"])
 	var tete: Label = hud._ligne(boite, str(t["au_travail"]) % [cite.actifs(), cite.population()], "ciel_3", 290)
+	tete.autowrap_mode = TextServer.AUTOWRAP_OFF
 	tete.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	var m: Dictionary = cite.metiers()
 	var fixes: Dictionary = Etat.cite["fixes"]
@@ -471,9 +474,10 @@ func remplir_metiers(boite: Control) -> void:
 		mots.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		mots.add_theme_constant_override("separation", -2)
 		l.add_child(mots)
-		hud._ligne(mots, d["nom"], "ciel_4", 170)
+		hud._ligne(mots, d["nom"], "ciel_4", 170).autowrap_mode = TextServer.AUTOWRAP_OFF
 		var aide: Label = hud._ligne(mots, d["aide"], "ciel_3", 190)
 		aide.add_theme_font_size_override("font_size", 8)
+		aide.autowrap_mode = TextServer.AUTOWRAP_OFF      # une ligne qui se replie gonflait la fenêtre au-delà de l'écran
 		var n := Label.new()
 		n.text = str(int(m.get(id, 0)))
 		n.custom_minimum_size = Vector2(28, 0)
