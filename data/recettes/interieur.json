@@ -57,7 +57,14 @@
         "bois": 1
       },
       "place_objet": "siege_rondin",
-      "interieur": true
+      "interieur": true,
+      "requiert": {
+        "technologie": "abri_branches",
+        "etats": [
+          "en_apprentissage",
+          "maitrisee"
+        ]
+      }
     },
     {
       "id": "poser_table",
@@ -148,7 +155,14 @@
         "lampe_graisse": 1
       },
       "place_objet": "lampe_posee",
-      "interieur": true
+      "interieur": true,
+      "requiert": {
+        "technologie": "peinture_rupestre",
+        "etats": [
+          "en_apprentissage",
+          "maitrisee"
+        ]
+      }
     }
   ]
 }
