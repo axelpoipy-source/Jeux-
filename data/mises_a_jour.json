@@ -12,6 +12,18 @@
         {
           "icone": "ui/livre_sommaire.png",
           "texte": "Dans le livre, ressources et bâtiments sont listés avec leur nom."
+        },
+        {
+          "icone": "ui/icone_logement.png",
+          "texte": "Ta cité loge les tiens quand le camp est plein : plus personne ne dort dehors."
+        },
+        {
+          "icone": "ui/couronne.png",
+          "texte": "Quand ton souverain vieillit, on te prévient avant la succession."
+        },
+        {
+          "icone": "ui/barre/tribu.png",
+          "texte": "La fenêtre des métiers tient à l'écran sur ordinateur."
         }
       ]
     },
