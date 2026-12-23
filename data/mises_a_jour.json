@@ -8,6 +8,18 @@
         {
           "icone": "ui/ressources/lance.png",
           "texte": "Chaque outil a son geste : pique avec la lance, bande l'arc, jette le filet, abats le pic."
+        },
+        {
+          "icone": "ui/icone_arbre.png",
+          "texte": "Dans l'arbre, tu vois ce que chaque savoir débloque avant de l'apprendre."
+        },
+        {
+          "icone": "ui/icone_livre.png",
+          "texte": "Le livre explique chaque bâtiment : ce qu'il fait, ce qu'il lui faut, ce qu'il donne."
+        },
+        {
+          "icone": "ui/ressources/brique.png",
+          "texte": "Le four de potier te laisse de nouveau choisir entre pots et briques."
         }
       ]
     },
