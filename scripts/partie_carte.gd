@@ -17,6 +17,7 @@ var ensemble: Node = null             # jouer à plusieurs (scripts/ensemble.gd)
 var camp: Node = null                 # le campement (scripts/camp.gd)
 var accueil := false                  # nouvelle partie : on compose d'abord son personnage
 var creation: CanvasLayer = null      # l'écran de création ouvert (scripts/creation_personnage.gd)
+var vue_haute := false                # on regarde la cité d'en haut, sans diriger son personnage
 var placement: Dictionary = {}        # bâtiment en cours de placement : {"recette", "pos", "fantome", "ok"}
 
 
@@ -72,6 +73,11 @@ func _construire(graine: int) -> void:
 	monde.vivant = preload("res://scripts/monde_vivant.gd").new()
 	monde.add_child(monde.vivant)
 	monde.vivant.configurer(monde)
+	# la cité de l'Antiquité (data/cite.json)
+	vue_haute = false
+	monde.cite = preload("res://scripts/cite.gd").new()
+	monde.add_child(monde.cite)
+	monde.cite.configurer(monde, self)
 	# filons des passages d'âge : marqués sur la carte du monde dès qu'on sait s'en servir
 	monde.reperes = Reperes.new()
 	monde.add_child(monde.reperes)
@@ -837,13 +843,13 @@ func _sortie_a_pied() -> void:
 func _cadrer(delta: float = -1.0) -> void:
 	if humain == null:
 		return
-	var cible: Vector2 = humain.position + Vector2(0, -12)
+	var cible: Vector2 = _cible_haute() if vue_haute else humain.position + Vector2(0, -12)
 	var reg: Dictionary = Donnees.camera
 	if delta <= 0.0 or is_nan(_cam.x):
 		_cam = cible
 		_cam_vit = Vector2.ZERO
 	else:
-		var t := float(reg.get("lissage_s", 0.35))
+		var t := float(Donnees.cite["vue"]["lissage_s"] if vue_haute else reg.get("lissage_s", 0.35))
 		var rx := amortir(_cam.x, cible.x, _cam_vit.x, t, delta)
 		var ry := amortir(_cam.y, cible.y, _cam_vit.y, t, delta)
 		_cam = Vector2(rx[0], ry[0])
@@ -1072,6 +1078,64 @@ func relacher() -> void:
 		humain.annuler()
 
 
+# ------------------------------------------------------------------ la cité vue d'en haut
+var _zoom_a_pied := 0.0
+
+
+## Regarder la cité d'en haut, « comme un dieu » (demande d'Axel du 23/12) : la caméra quitte le
+## personnage, qui reste où il est, et se promène au-dessus des quartiers (scripts/vue_cite.gd).
+func ouvrir_vue_haute() -> void:
+	if vue_haute or monde.cite == null or not monde.cite.existe() or humain == null:
+		return
+	if monde.sous_terre(humain.position):
+		Etat.refuser(str(Donnees.cite["vue"]["textes"]["grotte"]))
+		return
+	annuler_placement()
+	humain.annuler()
+	vue_haute = true
+	_zoom_a_pied = _zoom_cible
+	_zoom_cible = float(Donnees.cite["vue"]["zoom"])
+	monde.regard = monde.cite.milieu()
+	monde.cite.montrer_plans(true)
+	joystick.visible = false
+	if _cam.distance_to(monde.regard) > LOIN_DU_REGARD:
+		monde.suivre(monde.regard, true)
+		_cadrer()
+	hud.montrer_vue_haute(true)
+
+
+const LOIN_DU_REGARD := 900.0     # au-delà, la caméra y saute au lieu de traverser le pays
+
+
+func fermer_vue_haute() -> void:
+	if not vue_haute:
+		return
+	annuler_placement()
+	vue_haute = false
+	monde.regard = Vector2(NAN, NAN)
+	monde.cite.montrer_plans(false)
+	joystick.visible = true
+	_zoom_cible = _zoom_a_pied
+	hud.montrer_vue_haute(false)
+	if humain and _cam.distance_to(humain.position) > LOIN_DU_REGARD:
+		_recadrer()
+
+
+## Où vise la caméra : le point regardé est au milieu de ce que la barre du bas laisse voir.
+func _cible_haute() -> Vector2:
+	return monde.regard + Vector2(0, hud.vue_cite.hauteur() * Donnees.ECHELLE_ART / 2.0 / _zoom)
+
+
+## Déplace le regard, sans s'éloigner de la cité.
+func deplacer_regard(d: Vector2, d_un_coup := false) -> void:
+	var c: Vector2 = monde.cite.centre()
+	var r: float = monde.cite.rayon() + float(Donnees.cite["vue"]["marge_u"])
+	monde.regard = c + (monde.regard + d - c).limit_length(r)
+	if d_un_coup:                       # la terre reste sous le doigt qui la tire
+		_cam = _cible_haute()
+		_cam_vit = Vector2.ZERO
+
+
 # ------------------------------------------------------------------ campement
 ## Choisir un bâtiment dans le menu du camp : une amélioration (« remplace ») devient tout de suite un
 ## chantier ; un bâtiment neuf passe par le placement (demande d'Axel du 22/12) : à la souris, le plan
@@ -1091,7 +1155,7 @@ func commencer_placement(r: Dictionary) -> void:
 		p = (f0.position if f0 else humain.position) + Vector2(60, 0)
 	# le camp est hors de l'écran : le plan paraît quand même sous les yeux, près du meneur
 	if humain and not hud.montre_point(p):
-		p = humain.position + Vector2(0, 40)
+		p = monde.regard if vue_haute else humain.position + Vector2(0, 40)
 	# le plan fantôme du bâtiment, à déplacer du doigt avant de le poser
 	var f := Sprite2D.new()
 	# le bâtiment fini, translucide (le plan pâle se perdait dans l'herbe une fois au bout de la souris)
@@ -1147,7 +1211,7 @@ func valider_placement() -> void:
 	var p: Vector2 = placement["pos"]
 	annuler_placement()
 	var o: Node = camp.poser_chantier(r, p)
-	if o and humain and not humain.occupe() and camp.deposable(o):
+	if o and humain and not vue_haute and not humain.occupe() and camp.deposable(o):
 		hud.marquer_cible(o)
 		humain.aller_agir(o)
 

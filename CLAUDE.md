@@ -25,6 +25,7 @@ Contexte et conventions pour Claude Code. À lire en entier avant toute modifica
 - `docs/direction-artistique.md` : palettes par âge, banque de fonds assemblables, éléments préfabriqués et règle du plan d'interaction, monde réactif.
 - `docs/plan-developpement.md` : phases, priorités, critères de fin.
 - `docs/bibliotheque.md` : bibliothèque d'éléments (arbres, rochers, herbes…) où piocher pour peupler les mondes.
+- `docs/gestion-cite.md` : la cité de l'Antiquité, vue d'en haut (dès le bronze), et les trois étapes voulues par Axel.
 - `docs/monde-vivant.md` : tribus voisines, villages, villes, routes et marchands qui grandissent avec les savoirs du joueur.
 
 En cas de contradiction entre le code et ces documents, les documents gagnent ; signaler la contradiction plutôt que de choisir en silence.

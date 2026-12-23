@@ -1,0 +1,195 @@
+extends Node2D
+## Un habitant de la cité qu'on voit passer (scripts/cite.gd) : il va d'une porte à l'autre par les
+## rues, travaille un moment dans un champ ou sur un chantier, puis repart. Il n'a ni besoins ni nom :
+## ses gestes montrent ce que font les habitants comptés. Réglages : data/cite.json « passants ».
+
+static var _corps: Dictionary = {}      # "silhouette:tenue" -> images partagées par tous les passants
+
+var cite: Node2D = null
+var sprite: AnimatedSprite2D = null
+var enfant := false
+var _rng := RandomNumberGenerator.new()
+var _chemin := PackedVector2Array()
+var _geste := ""                        # ce qu'il fait une fois arrivé ("" : il souffle)
+var _pause := 0.0
+var _vitesse := 15.0
+var _vue := "face"
+var _cadence := 34.5                    # unités par seconde où ses pieds ne glissent pas
+var _lot := -1                          # d'où il part
+
+
+func configurer(c: Node2D, rang: int) -> void:
+	cite = c
+	_rng.seed = hash([Etat.graine, "passant", rang, Etat.jour])
+	var conf: Dictionary = cite.conf()["passants"]
+	enfant = rang % int(conf["enfants_un_sur"]) == int(conf["enfants_un_sur"]) - 1
+	_habiller()
+	_vitesse = _rng.randf_range(float(conf["vitesse_u_s"][0]), float(conf["vitesse_u_s"][1]))
+	var l := _au_hasard(func(a): return cite.bati(a) and a["t"] != "champs")
+	if l.is_empty():
+		l = _au_hasard(func(a): return cite.bati(a) or cite.en_chantier(a))
+	if l.is_empty():
+		position = cite.centre() + Vector2.from_angle(_rng.randf() * TAU) * 34.0
+	else:
+		_lot = int(l["k"])
+		position = _porte(l)
+	_pause = _rng.randf_range(0.0, 3.0)
+	modulate.a = 0.0
+	create_tween().tween_property(self, "modulate:a", 1.0, 0.8)
+
+
+func _habiller() -> void:
+	var p := Apparence.au_hasard(_rng)
+	var v := int(Apparence.silhouette(p["silhouette"])["variante"])
+	var decl: Dictionary
+	var cle := ""
+	if enfant:
+		var h: Dictionary = Donnees.monde_vivant["habitants"]
+		var biome: String = cite.carte.biome_a(cite.centre())
+		var climat := "tempere"
+		for k in h["climats"]:
+			if biome in h["climats"][k]:
+				climat = k
+		cle = str(h["modeles"][climat][-1])
+		decl = Donnees.objets[cle]["sprite"]
+	else:
+		var tenues: Dictionary = Donnees.population["variantes"][v]["tenues"]
+		var tenue: String = "vetement_chaud" if Etat.saison().get("id", "") == "hiver" else ("vetement_leger" if _rng.randf() < 0.7 else "")
+		cle = "%d:%s" % [v, tenue]
+		decl = tenues.get(tenue, tenues[""])
+	if _corps.has(cle):
+		sprite = AnimatedSprite2D.new()
+		sprite.sprite_frames = _corps[cle]
+		sprite.centered = false
+		sprite.offset = Vector2(-int(decl["cadre"][0]) / 2, -int(decl["cadre"][1]))
+	else:
+		sprite = FabriqueSprites.creer(decl)
+		_corps[cle] = sprite.sprite_frames
+	if not enfant:
+		sprite.material = Apparence.materiau(v, p)
+	var m: Dictionary = decl["animations"].get("marche", {})
+	_cadence = float(m.get("pas_px", 20)) * float(m.get("fps", 10)) / maxf(1.0, float(m.get("frames", 8)))
+	add_child(sprite)
+	_jouer("idle", Vector2.DOWN)
+
+
+func _draw() -> void:
+	var o := Donnees.couleur("nuit_1")
+	o.a = 0.28
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2(1.0, 0.45))
+	draw_circle(Vector2.ZERO, 3.5 if enfant else 5.0, o)
+
+
+func _process(delta: float) -> void:
+	if _pause > 0.0:
+		_pause -= delta
+		if _pause <= 0.0:
+			_repartir()
+		return
+	if _chemin.is_empty():
+		_arriver()
+		return
+	var d := _chemin[0] - position
+	var pas := _vitesse * delta
+	if d.length() <= pas:
+		position = _chemin[0]
+		_chemin.remove_at(0)
+		return
+	position += d.normalized() * pas
+	_jouer("marche", d)
+	sprite.speed_scale = _vitesse / _cadence
+
+
+func _arriver() -> void:
+	var c: Dictionary = cite.conf()["passants"]
+	sprite.speed_scale = 1.0
+	if _geste != "":
+		_jouer(_geste, Vector2(1.0 if _rng.randf() < 0.5 else -1.0, 0.2))
+		_pause = _rng.randf_range(float(c["geste_s"][0]), float(c["geste_s"][1]))
+	else:
+		_jouer("idle", Vector2.DOWN)
+		_pause = _rng.randf_range(float(c["pause_s"][0]), float(c["pause_s"][1]))
+
+
+## Où aller maintenant : un chantier, un champ, ou une porte de son quartier.
+func _repartir() -> void:
+	_geste = ""
+	_chemin = PackedVector2Array()
+	var ici := _lot_de(_lot)
+	var but := {}
+	var tirage := _rng.randf()
+	if not enfant and tirage < 0.3:
+		but = _au_hasard(cite.en_chantier)
+		_geste = "frapper"
+	elif not enfant and tirage < 0.65:
+		but = _au_hasard(func(l): return l["t"] == "champs" and cite.bati(l))
+		_geste = "cueillir"
+	if but.is_empty():
+		_geste = ""
+		but = _au_hasard(func(l): return l["t"] != "champs" and cite.bati(l) and (ici.is_empty() or int(l["q"]) == int(ici["q"]) or _rng.randf() < 0.15))
+	if but.is_empty():
+		_pause = 3.0
+		return
+	var arrivee := _porte(but)
+	if but["t"] == "champs" and _geste != "":
+		arrivee = Vector2(float(but["x"]) + _rng.randf_range(-24, 24), float(but["y"]) - _rng.randf_range(6, 34))
+	var route := _route(ici, but, arrivee)
+	if not _au_sec(route):
+		_pause = 2.0
+		return
+	_chemin = route
+	_lot = int(but["k"])
+
+
+## Par les rues de son quartier jusqu'au bord, puis par celles de l'autre.
+func _route(ici: Dictionary, but: Dictionary, arrivee: Vector2) -> PackedVector2Array:
+	var rue_a: Node2D = cite.rue_de(int(ici["q"])) if not ici.is_empty() else null
+	var rue_b: Node2D = cite.rue_de(int(but["q"]))
+	if rue_a != null and rue_a == rue_b:
+		return rue_a.trajet(position, arrivee)
+	var res := PackedVector2Array()
+	if rue_a != null:
+		res.append_array(rue_a.trajet(position, rue_a.chemin[0]))
+	if rue_b != null:
+		res.append_array(rue_b.trajet(rue_b.chemin[0], arrivee))
+	else:
+		res.append(arrivee)
+	return res
+
+
+func _au_sec(route: PackedVector2Array) -> bool:
+	var a := position
+	for b in route:
+		var n := maxi(1, int(a.distance_to(b) / 14.0))
+		for i in n + 1:
+			if cite.carte.eau_a(a.lerp(b, float(i) / n)) != 0:
+				return false
+		a = b
+	return true
+
+
+func _porte(l: Dictionary) -> Vector2:
+	return Vector2(float(l["x"]) + _rng.randf_range(-10.0, 10.0), float(l["y"]) + 4.0)
+
+
+func _lot_de(k: int) -> Dictionary:
+	for l in cite.lots():
+		if int(l["k"]) == k:
+			return l
+	return {}
+
+
+func _au_hasard(filtre: Callable) -> Dictionary:
+	var bons: Array = cite.lots().filter(filtre)
+	return bons[_rng.randi_range(0, bons.size() - 1)] if not bons.is_empty() else {}
+
+
+func _jouer(anim: String, d: Vector2) -> void:
+	if not sprite.sprite_frames.has_animation(anim):
+		anim = "idle"
+	_vue = FabriqueSprites.vue(d, _vue)
+	var nom := FabriqueSprites.nom(sprite, anim, _vue)
+	if sprite.animation != nom or not sprite.is_playing():
+		sprite.play(nom)
+	if absf(d.x) > 0.1:
+		sprite.flip_h = d.x < 0.0

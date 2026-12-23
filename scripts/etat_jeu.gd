@@ -52,6 +52,8 @@ var climat_camp: Dictionary = {}
 ## Ce que les bâtiments du camp apportent (tenu à jour par scripts/camp.gd) : places, protection,
 ## conserve, bonus_etat_jour, eau_potable. Vide tant qu'aucun camp n'est posé.
 var camp_effets: Dictionary = {}
+## La cité (data/cite.json, scripts/cite.gd) ; vide tant qu'elle n'est pas née.
+var cite: Dictionary = {}
 var _ressenti: Dictionary = {}        # "id:type" -> vrai tant que l'exposition dure
 var _rng := RandomNumberGenerator.new()
 # recettes de fabrication trouvées dans cette tentative (en combinant des ressources au sol)
@@ -103,6 +105,7 @@ func nouvelle_partie(g: int, personne: Dictionary = {}) -> void:
 	rechauffe_membres.clear()
 	climat_camp = {}
 	camp_effets = {}
+	cite = {}
 	_ressenti.clear()
 	recettes_connues.clear()
 	ressources_connues.clear()
@@ -677,12 +680,23 @@ func reserve_nourriture() -> int:
 		var al = Donnees.ressources.get(id, {}).get("aliment")
 		if al != null:
 			total += int(al.get("nourriture", 0)) * int(tout[id])
-	return total
+	return total + int(vivres_de_la_cite())
+
+
+## Ce que valent les vivres de la cité, en points de nourriture : ses paysans nourrissent aussi la tribu.
+func vivres_de_la_cite() -> float:
+	return float(cite.get("vivres", 0.0)) * float(Donnees.cite["rations"]["valeur"]) if not cite.is_empty() else 0.0
 
 
 ## Jours que tiennent les vivres de la tribu.
 func jours_de_vivres() -> float:
-	return float(reserve_nourriture()) / maxf(1.0, float(besoin_nourriture_jour()))
+	var besoin := maxf(1.0, float(besoin_nourriture_jour()))
+	if cite.is_empty():
+		return float(reserve_nourriture()) / besoin
+	# ce que la tribu garde pour elle, puis sa part des vivres de la cité, partagés avec les habitants
+	var commun := vivres_de_la_cite()
+	return (reserve_nourriture() - commun) / besoin \
+		+ commun / (besoin + float(cite["population"]) * float(Donnees.cite["rations"]["valeur"]))
 
 
 func _journee() -> void:
@@ -743,6 +757,11 @@ func _bilan_journalier() -> void:
 				sortes[a[1]] = true
 				encore = true
 	portee_stock = portee_avant
+	# le reste vient des champs de la cité
+	if mange < besoin and not cite.is_empty():
+		var part := minf(float(besoin - mange), vivres_de_la_cite())
+		cite["vivres"] = float(cite["vivres"]) - part / float(Donnees.cite["rations"]["valeur"])
+		mange += int(ceilf(part))
 	var bonus_varie := bonus_variete(sortes.size())
 	var sat_n: float = 1.0 if besoin == 0 else min(1.0, float(mange) / besoin)
 	_gacher_vivres()
@@ -1203,6 +1222,7 @@ func vers_dict_pour(id: int) -> Dictionary:
 	var d := vers_dict()
 	d.erase("sacs")
 	d.erase("joueurs")
+	d.erase("cite")               # l'invité ne voit pas encore la cité (docs/dette.md)
 	d.merge(sac_de(id), true)
 	for m in d["membres"]:
 		m["tenue"] = vetement_porte(membre(int(m["id"])))
@@ -1908,7 +1928,7 @@ func _reprendre_ages(d: Dictionary) -> void:
 
 func vers_dict() -> Dictionary:
 	return {"graine": graine, "version_monde": version_monde, "temps_jeu": temps_jeu, "inventaire": inventaire.duplicate(),
-		"reserve": reserve.duplicate(),
+		"reserve": reserve.duplicate(), "cite": cite.duplicate(true),
 		"membres": membres.duplicate(true), "prochain_id": prochain_id, "attente_naissance": _attente_naissance,
 		"gestion_tribu": gestion_tribu, "etat_tribu": etat_tribu, "perte_du_jour": perte_du_jour, "aubes_au_camp": aubes_au_camp, "jour": jour,
 		"recettes_connues": recettes_connues.keys(), "ressources_connues": ressources_connues.duplicate(), "evenements_vus": evenements_vus.keys(), "equipement": equipement.duplicate(),
@@ -1934,6 +1954,7 @@ func depuis_dict(d: Dictionary) -> void:
 	reserve.clear()
 	for id in d.get("reserve", {}):
 		reserve[str(id)] = int(d["reserve"][id])
+	cite = d.get("cite", {}).duplicate(true)
 	if not invite:                 # chez un invité, camp.maj_reserve les tient à jour
 		au_camp = false
 		capacite_reserve = 0.0

@@ -303,6 +303,9 @@ func _ready() -> void:
 	guide = Guide.new()
 	guide.hud = self
 	_racine.add_child(guide)
+	vue_cite = preload("res://scripts/vue_cite.gd").new()
+	_racine.add_child(vue_cite)
+	vue_cite.configurer(self)
 	_racine.add_child(_phrase)
 	_racine.add_child(_etiquette)     # par-dessus tout
 
@@ -1384,6 +1387,9 @@ func phrase_au_dessus(texte: String, n: Node2D) -> void:
 ## Une action refusée (Etat.refuser) : au-dessus du personnage ; dans une fenêtre, dans un petit
 ## cartouche près du doigt ou de la souris.
 func _sur_refus(texte: String) -> void:
+	if _panneau == null and _vue_haute():
+		phrase_au_point(texte, partie.monde.regard)
+		return
 	if _panneau == null:
 		phrase_au_dessus(texte, partie.humain if partie else null)
 		return
@@ -1533,6 +1539,24 @@ func marquer_cible(o: Node) -> void:
 
 
 var _proche: Node = null
+var vue_cite: Control = null          # la cité vue d'en haut (scripts/vue_cite.gd)
+
+
+## La caméra s'élève au-dessus de la cité ou revient au personnage : ce qui sert à le diriger se range.
+func montrer_vue_haute(oui: bool) -> void:
+	_maintien = false
+	if is_instance_valid(_selection):
+		_selection.selectionne = false
+	_selection = null
+	_cible = null
+	_proche = null
+	_fermer_bulle_plan()
+	_question.visible = false
+	vue_cite.montrer(oui)
+
+
+func _vue_haute() -> bool:
+	return partie != null and partie.get("vue_haute") == true
 
 
 func _process(_delta: float) -> void:
@@ -1560,6 +1584,10 @@ func _process(_delta: float) -> void:
 	# la barre laisse la place aux fenêtres et à la pose d'un bâtiment, sauf au sac, qu'elle prolonge
 	barre.visible = not _placement.visible and (_panneau == null or _panneau_nom == "sac")
 	_suivre_anneau()
+	if _vue_haute():
+		barre.visible = false
+		_bouton_agir.visible = false
+		return
 	if avec_camp:
 		_suivre_plan()
 	var h: Node = partie.humain
@@ -1623,6 +1651,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		return
 	if _entree_placement(event):
+		get_viewport().set_input_as_handled()
+		return
+	if _vue_haute() and vue_cite.entree(event):
 		get_viewport().set_input_as_handled()
 		return
 	# clic droit : se servir de ce qu'on a en main
@@ -1822,6 +1853,7 @@ func _entree_zoom(event: InputEvent) -> bool:
 			var p: Array = _doigts.values()
 			_pincement = true
 			_glisse_plan = false
+			vue_cite.lacher()
 			_pince_ecart = maxf(1.0, (p[0] as Vector2).distance_to(p[1]))
 			_pince_zoom = partie.zoom_actuel()
 			if _maintien:
@@ -1844,7 +1876,7 @@ func _entree_zoom(event: InputEvent) -> bool:
 	if event is InputEventMouseButton and event.pressed \
 			and event.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
 		var haut: bool = event.button_index == MOUSE_BUTTON_WHEEL_UP
-		if event.is_command_or_control_pressed():
+		if event.is_command_or_control_pressed() or _vue_haute():
 			partie.zoomer(1 if haut else -1)
 		elif Time.get_ticks_msec() - _molette_ms >= int(Donnees.molette.get("delai_ms", 45)):
 			_molette_ms = Time.get_ticks_msec()
@@ -1864,7 +1896,13 @@ func _entree_zoom(event: InputEvent) -> bool:
 
 # ------------------------------------------------------------------ panneaux
 func basculer(nom: String) -> void:
-	if not (nom in ["arbre", "fabriquer", "livre", "menu", "aide", "commandes", "sac", "camp", "maj", "carte", "tribu", "ensemble"]):
+	if not (nom in ["arbre", "fabriquer", "livre", "menu", "aide", "commandes", "sac", "camp", "maj", "carte", "tribu", "ensemble", "metiers"]):
+		return
+	# la cité née, le bouton Bâtiments montre la ville d'en haut ; de là, il ouvre les grands bâtiments
+	if nom == "camp" and _panneau_nom != "camp" and not _vue_haute() and partie.monde.get("cite") != null and partie.monde.cite.existe():
+		if _panneau != null:
+			fermer_panneau()
+		partie.ouvrir_vue_haute()
 		return
 	if _panneau_nom == nom:
 		fermer_panneau()
@@ -2057,6 +2095,8 @@ func _remplir(arg) -> void:
 			_remplir_sac(boite)
 		"camp":
 			_remplir_camp(boite)
+		"metiers":
+			vue_cite.remplir_metiers(boite)
 		"carte":
 			_remplir_carte(boite)
 		"tribu":
@@ -3609,7 +3649,7 @@ func _suivre_etiquette() -> void:
 	elif sur == null and _panneau == null and nom_de_jauge(_racine.get_local_mouse_position()) != "":
 		texte = nom_de_jauge(_racine.get_local_mouse_position())      # une jauge, pas le décor derrière
 		_etiquette_de = _besoins
-	elif sur == null and _panneau == null and partie and partie.monde:
+	elif sur == null and _panneau == null and partie and partie.monde and not (_vue_haute() and vue_cite.outil != ""):
 		# la souris sur la carte : l'objet sous le pointeur, quelques fois par seconde
 		if Engine.get_process_frames() % 6 == 0:
 			_survol_monde = _objet_survole(partie.monde.get_global_mouse_position())

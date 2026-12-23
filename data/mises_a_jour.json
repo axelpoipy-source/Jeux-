@@ -13,6 +13,28 @@
       ]
     },
     {
+      "id": "2026-12-23s",
+      "date": "23 décembre, fin d'après-midi",
+      "notes": [
+        {
+          "texte": "Au bronze, ta tribu devient une cité : ses habitants travaillent et bâtissent seuls.",
+          "icone": "ui/mises_a_jour/village.png"
+        },
+        {
+          "texte": "Le bouton Bâtiments ouvre une vue d'en haut : trace des quartiers, la cité les remplit.",
+          "icone": "ui/icone_logement.png"
+        },
+        {
+          "texte": "Paysans, bâtisseurs, bûcherons : règle le nombre de chacun dans Métiers.",
+          "icone": "ui/barre/tribu.png"
+        },
+        {
+          "texte": "Touche Marcher pour redescendre dans les rues avec ton personnage.",
+          "icone": "ui/icone_camp.png"
+        }
+      ]
+    },
+    {
       "id": "2026-12-23r",
       "date": "23 décembre, après-midi (7)",
       "notes": [
