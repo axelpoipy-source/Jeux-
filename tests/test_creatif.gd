@@ -73,6 +73,7 @@ func _jouer() -> void:
 	_le_monde()
 	await _cite()
 	await _sauvegardes(en_survie)
+	await _apres_la_pose()
 	await _fenetres()
 	E.effacer_sauvegarde()
 	E.FICHIER_SAUVEGARDE = FICHIER
@@ -296,10 +297,62 @@ func _sauvegardes(en_survie: String) -> void:
 	verifier(E.creatif and T.etat("bronze") == T.MAITRISEE and maisons.call() == 1, "retour en créatif : la maison y est toujours")
 
 
+func _cliquer(ecran: Vector2) -> void:
+	for bas in [true, false]:
+		var e := InputEventMouseButton.new()
+		e.button_index = MOUSE_BUTTON_LEFT
+		e.pressed = bas
+		e.position = ecran
+		p.hud._input(e)
+		p.hud._entree_placement(e)
+
+
+## Ce qu'on vient de poser se voit : jamais un plan rouge par-dessus (essai du 23/12).
+func _apres_la_pose() -> void:
+	p.hud.fermer_panneau()
+	var ici: Vector2 = Vector2.INF
+	for k in 300:
+		var q: Vector2 = (p.humain.position + Vector2.from_angle(k * 2.4) * (30.0 + 0.4 * k)).round()
+		if C.place_valide(p, C.a_poser(["maison_torchis"]), q)["ok"]:
+			ici = q
+			break
+	verifier(ici != Vector2.INF, "une place pour l'essai")
+	# au doigt : le plan passe à côté, ou s'en va s'il n'y a plus de place
+	p.hud._souris = false
+	p.commencer_placement(C.a_poser(["maison_torchis"]))
+	p.placement["pos"] = ici
+	p.valider_placement()
+	var maison: Node = p.monde.places[-1]
+	verifier(maison.position == ici, "au doigt, la maison est posée")
+	verifier(p.placement.is_empty() or p.placement["ok"] and p.placement["pos"] != ici, "au doigt, le plan ne reste pas dessus")
+	p.annuler_placement()
+	C.gommer(p, maison)
+	await _attendre(0.2)
+	# à la souris : il se cache jusqu'à ce qu'elle s'écarte
+	p.commencer_placement(C.a_poser(["maison_torchis"]))
+	var t: Transform2D = p.monde.get_canvas_transform()
+	var ecran: Vector2 = t * (ici - Vector2(0, p.rect_placement().size.y / 2.0))
+	_cliquer(ecran)
+	await process_frame
+	maison = p.monde.places[-1]
+	verifier(maison.def["id"] == "maison_torchis" and maison.position.distance_to(ici) < 3.0, "à la souris, la maison est posée")
+	verifier(not p.placement.is_empty() and not p.placement["fantome"].visible and not p.hud._placement_raison.visible, "le plan suivant se cache, sans refus")
+	p.hud._pointeur = ecran + Vector2(200, 0)
+	await process_frame
+	verifier(p.placement["fantome"].visible, "il revient dès que la souris s'écarte")
+	p.annuler_placement()
+	C.gommer(p, maison)
+	await process_frame
+
+
 func _fenetres() -> void:
+	E.monde_creatif.erase("vu")
+	await _attendre(0.5)
+	verifier(p.hud._signe, "le sac fait signe tant qu'on n'a rien ouvert")
 	p.hud.basculer("sac")
 	await _attendre(0.9)
 	verifier(p.hud._panneau_nom == "creatif", "le sac s'ouvre sur le catalogue")
+	verifier(not p.hud._signe and p.hud._bouton_sac.scale == Vector2.ONE, "puis il se calme")
 	for o in C.conf()["onglets"]:
 		p.hud.creatif.onglet = o["id"]
 		p.hud._ouvrir("creatif")
@@ -312,7 +365,7 @@ func _fenetres() -> void:
 	p.annuler_placement()
 	p.hud._ouvrir("nouvelle")
 	await _attendre(0.9)
-	verifier(p.hud._panneau.find_children("*", "Label", true, false).any(func(l): return l.text == C.texte("nouvelle")), "« Nouvelle » dit que la survie est gardée")
+	verifier(p.hud._panneau.find_children("*", "Label", true, false).any(func(l): return l.text == C.texte("nouvelle")), "« Nouvelle » dit quelle partie sera perdue")
 	p.hud.fermer_panneau()
 	p.hud._ouvrir("monde_creatif")
 	await _attendre(0.9)

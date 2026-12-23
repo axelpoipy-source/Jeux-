@@ -9,7 +9,9 @@
   ],
   "textes": {
     "remplace": "Ta partie en %s sera remplacée.",
-    "nouvelle": "Un autre monde t'attend, mais celui-ci sera perdu. Ta partie en survie est gardée.",
+    "nouvelle": "Un autre monde t'attend. Ton monde créatif sera perdu, sauf si tu choisis Survie.",
+    "nouvelle_survie": "Un autre monde t'attend. Ta partie en survie sera perdue, sauf si tu choisis Créatif.",
+    "debut": "Tout est à toi : touche ton sac pour créer.",
     "catalogue": "Créer",
     "gomme": "Effacer",
     "gommer": "Touche ce que tu veux effacer",

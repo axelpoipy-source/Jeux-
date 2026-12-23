@@ -82,7 +82,10 @@ func _jouer() -> void:
 	await _attendre(60)
 	await _photo("1_choix_du_mode")
 	c.commencer()
-	await _attendre(200)
+	while not _p.hud._phrase.visible:
+		await process_frame
+	await _attendre(20)
+	await _photo("1b_debut")
 	_p.hud.basculer("sac")
 	await _attendre(30)
 	await _photo("2_objets")
@@ -103,6 +106,18 @@ func _jouer() -> void:
 	_p.annuler_placement()
 	await _attendre(30)
 	await _photo("5_village")
+	# au doigt, juste après avoir posé une maison : elle se voit, le plan est passé à côté
+	_p.hud._souris = false
+	for k in 200:
+		var q: Vector2 = (_p.humain.position + Vector2.from_angle(k * 2.4) * (50.0 + 0.5 * k)).round()
+		if _c.place_valide(_p, _c.a_poser(["hutte_herbes"]), q)["ok"]:
+			_p.commencer_placement(_c.a_poser(["hutte_herbes"]))
+			_p.placement["pos"] = q
+			_p.valider_placement()
+			break
+	await _attendre(5)
+	await _photo("5b_au_doigt")
+	_p.annuler_placement()
 	_p.hud.outils.commencer(true)
 	await _attendre(5)
 	await _photo("6_gomme")
