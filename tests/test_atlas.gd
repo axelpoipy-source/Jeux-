@@ -217,3 +217,22 @@ func _portraits(partie, h: Node2D) -> void:
 	verifier(vue._groupes[0]["gens"].size() == partie.humains.size() - 1, "ceux du camp se rangent ensemble")
 	verifier(vue._groupes[-1]["gens"][0]["loin"], "celui qui est loin se tient au bord")
 	verifier(vue._groupes[-1]["gens"][0]["cercle"] == "vegetation_4", "un compagnon à plusieurs est cerclé de sa couleur")
+	# plusieurs lointains serrés contre le même bord : aucune distance n'en recouvre une autre (critique du 23/12)
+	var k := 0
+	for id in partie.humains:
+		if partie.humains[id] != h:
+			partie.humains[id].position = h.position + Vector2(2600 + k * 150, 300 + k * 260)
+			k += 1
+	for j in 4:
+		partie.monde.atlas.marquer("test:%d" % j, "ui/mises_a_jour/village.png", h.position + Vector2(2700 + j * 200, 500 + j * 200), true)
+	for z in vue._zooms().size():
+		vue.zoomer(z - vue._zoom_i)
+		await process_frame
+		await process_frame
+		var boites: Array = vue._distances.filter(func(d): return d.has("boite")).map(func(d): return d["boite"])
+		var heurts := 0
+		for i in boites.size():
+			for o in boites.slice(i + 1) + vue._bords:
+				heurts += int(boites[i].intersects(o))
+		verifier(heurts == 0, "zoom %d : %d distances sur %d, aucune superposée (%d)" % [z, boites.size(), vue._distances.size(), heurts])
+	verifier(vue._distances.any(func(d): return d.has("boite")), "de près, les lointains disent leur distance")
