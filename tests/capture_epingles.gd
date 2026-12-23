@@ -63,5 +63,8 @@ func _process(_delta: float) -> bool:
 			_vue()._choisir(h + Vector2(-1100, -200), "e4")
 		80:
 			_garder("repere_ouvert")
+			_vue()._choisir(h)
+		90:
+			_garder("choix_ici")
 			return true
 	return false

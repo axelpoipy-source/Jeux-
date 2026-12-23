@@ -624,6 +624,8 @@ func _choisir(p: Vector2, cle := "") -> void:
 	_epingle = cle
 	_bulle = PanelContainer.new()
 	_bulle.name = "ChoixRepere"
+	var cadre := _bulle
+	cadre.resized.connect(func(): hud._cuire_panneau(cadre))
 	var rang := HBoxContainer.new()
 	rang.add_theme_constant_override("separation", 4)
 	_bulle.add_child(rang)
@@ -653,14 +655,28 @@ func _choisir(p: Vector2, cle := "") -> void:
 			_epingles_ont_change())
 	add_child(_bulle)
 	_bulle.reset_size()
-	# au-dessus du point (ou dessous, faute de place), sans jamais sortir de la carte
-	var v := _a_l_ecran(p / atlas.case_u)
-	var t := _bulle.get_combined_minimum_size()
-	var haut := 6.0 if cle == "" else atlas.dessin_epingle(cle, hud._barre_tactile).get_height() + 4.0
-	var y := v.y - t.y - haut
-	if y < 2.0:
-		y = v.y + 6.0
-	_bulle.position = Vector2(v.x - t.x / 2.0, y).clamp(Vector2(2, 2), (size - t - Vector2(2, 2)).max(Vector2(2, 2))).round()
+	_bulle.position = _place_bulle(_a_l_ecran(p / atlas.case_u), _bulle.get_combined_minimum_size(), cle)
+
+
+## Où ouvrir le choix pour voir encore l'endroit visé, et qui s'y trouve : au-dessus, dessous, sinon à
+## côté ; jamais hors de la carte.
+func _place_bulle(v: Vector2, t: Vector2, cle: String) -> Vector2:
+	var m := float(_conf_epingles().get("degagement", 9)) * (2.0 if hud._barre_tactile else 1.0)
+	var libre := Rect2(v, Vector2.ZERO).grow(m)
+	if cle != "":
+		var d := atlas.dessin_epingle(cle, hud._barre_tactile).get_size()
+		libre = libre.merge(Rect2(v - Vector2(d.x / 2.0, d.y), d).grow(2.0))
+	var fin := (size - t - Vector2(2, 2)).max(Vector2(2, 2))
+	var mieux := Vector2.ZERO
+	var cache := INF
+	for place: Vector2 in [Vector2(v.x - t.x / 2.0, libre.position.y - t.y), Vector2(v.x - t.x / 2.0, libre.end.y),
+			Vector2(libre.end.x, v.y - t.y / 2.0), Vector2(libre.position.x - t.x, v.y - t.y / 2.0)]:
+		var q := place.clamp(Vector2(2, 2), fin).round()
+		var couvert := Rect2(q, t).intersection(libre).get_area()
+		if couvert < cache - 1.0:
+			cache = couvert
+			mieux = q
+	return mieux
 
 
 func icone_oeil(ouvert: bool) -> String:
