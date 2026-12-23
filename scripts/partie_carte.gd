@@ -575,10 +575,11 @@ func _poser_trace_savoir(t: Dictionary) -> void:
 	var a0 := rng.randf() * TAU
 	for i in 16:
 		var p := centre + Vector2.from_angle(a0 + i * TAU / 8.0) * ecart * (1.0 + floorf(i / 8.0) * 0.6)
-		if monde.libre(p, 10.0):
+		if monde.libre(p, 10.0) and monde.eau_a(p) == 0:
 			monde.placer_objet(str(po["objet"]), p.round())
 			return
-	monde.placer_objet(str(po["objet"]), (centre + Vector2(ecart, 6)).round())
+	var sec: Vector2 = monde.au_sec(centre + Vector2(ecart, 6), 160.0)
+	monde.placer_objet(str(po["objet"]), (sec if sec != Vector2.INF else centre + Vector2(ecart, 6)).round())
 
 
 func position_camp() -> float:

@@ -362,6 +362,9 @@ func _taille_ecran() -> Vector2:
 
 func initialiser() -> void:
 	fermer_panneau()
+	pieces_atelier.clear()        # la peau de l'atelier d'une partie à l'autre : vide
+	_a_preparer = {}
+	_alertes.clear()
 	_butin.vider()
 	_maj_stock()
 	_maj_vitesse()
@@ -2853,12 +2856,20 @@ func pile_demandee() -> bool:
 	return InputMap.has_action("pile") and Input.is_action_pressed("pile")
 
 
-## Appui long, au doigt comme à la souris (relâcher ou glisser avant l'annule). Le relâcher qui suit ne
-## compte pas en plus comme un toucher.
+## Appui long, au doigt seulement (relâcher ou glisser avant l'annule) : à la souris, Ctrl + clic fait la
+## même chose, et un clic un peu lent agissait sur toute la pile sans le vouloir (critique du 23/12). Le
+## temps se compte en vrai, pas à la vitesse du jeu : en ×2, il était deux fois trop court. Le relâcher
+## qui suit ne compte pas en plus comme un toucher.
 func appui_long(b: Button, action: Callable) -> void:
+	# le doigt arrive aux boutons en clic imité, juste avant button_down
+	b.gui_input.connect(func(ev: InputEvent):
+		if ev is InputEventMouseButton and ev.pressed:
+			b.set_meta("doigt", ev.device == InputEvent.DEVICE_ID_EMULATION))
 	b.button_down.connect(func():
-		var tw := b.create_tween()
-		tw.tween_interval(float(Donnees.toucher.get("appui_long_s", 0.45)))
+		if not b.get_meta("doigt", false):
+			return
+		var tw := b.create_tween().set_ignore_time_scale(true)
+		tw.tween_interval(float(Donnees.toucher.get("appui_long_s", 0.6)))
 		tw.tween_callback(func():
 			if b.get_viewport().gui_is_dragging():
 				return

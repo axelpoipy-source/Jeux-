@@ -1935,7 +1935,10 @@ func _bruler(delta: float) -> void:
 	if braises != "":
 		var la: Node = carte.objet_place_proche(braises, position, 40.0)
 		if la == null:
-			carte.placer_objet(braises, position + Vector2(0, 2))
+			# un arbre de la rive peut tomber en cendres les pieds dans l'eau : ses braises restent au sec
+			var sec: Vector2 = carte.au_sec(position + Vector2(0, 2), 48.0)
+			if sec != Vector2.INF:
+				carte.placer_objet(braises, sec)
 		elif la.eteint:
 			la.rallumer()
 	if _incendie.has("message_fin"):
