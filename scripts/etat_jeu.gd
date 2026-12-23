@@ -853,8 +853,20 @@ func _gacher_vivres() -> void:
 		dire(pr["message"] % Donnees.texte_cout(perdu))
 
 
+## Règles de naissance en vigueur : celles de base (chasseurs-cueilleurs), puis, pour chaque savoir
+## maîtrisé de « selon_savoirs » (l'agriculture…), ses valeurs à la place (data/population.json).
+func regles_naissance() -> Dictionary:
+	var n: Dictionary = _pop()["naissance"].duplicate()
+	for r in n.get("selon_savoirs", []):
+		if Technologies.etat(str(r["technologie"])) == Technologies.MAITRISEE:
+			for k in r:
+				if k != "technologie":
+					n[k] = r[k]
+	return n
+
+
 func _naissances(delta: float) -> void:
-	var n: Dictionary = _pop()["naissance"]
+	var n: Dictionary = regles_naissance()
 	var parents := 0
 	for m in membres:
 		if est_adulte(m) and age(m) <= float(n["age_max_parent"]):
