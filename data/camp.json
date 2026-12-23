@@ -78,6 +78,20 @@
     "icone_question": "ui/plan_question.png",
     "icone_demonter": "ui/plan_demonter.png"
   },
+  "deconstruire": {
+    "note": "Revenir sur une construction (demandes d'Axel du 23/12). Un chantier se déplace ou s'annule sans rien perdre. Un bâtiment fini se déconstruit : part_rendue de chaque matière solide revient (arrondi au-dessus) ; celles de « perdues » (terre séchée, feuilles, mortier, semences) sont perdues. Le feu de la tribu et la dernière réserve restent.",
+    "part_rendue": 0.5,
+    "perdues": ["feuilles", "herbes", "argile", "mortier", "sable", "ocre", "graisse", "fibres", "ecorce_bouleau", "cereales", "legumineuses"],
+    "icone": "ui/plan_demonter.png",
+    "icone_deplacer": "ui/plan_deplacer.png",
+    "effet": "poussiere_chute",
+    "textes": {
+      "deplacer": "Déplacer le chantier", "annuler": "Annuler le chantier : tout ce qui est déposé revient",
+      "deconstruire": "Déconstruire", "choisir": "Touche le bâtiment à déconstruire", "quitter": "Arrêter",
+      "rendu": "Ce qui te revient", "confirmer": "Retirer", "garder": "Garder",
+      "feu": "Le feu réunit la tribu : il reste", "derniere_reserve": "Il faut garder une réserve", "reserve_pleine": "Vide d'abord la réserve"
+    }
+  },
   "logement": {
     "penalite_sans_toit": 0.35,
     "aubes_de_grace": 2,
@@ -228,7 +242,18 @@
     "approche_apres_aubes": 1,
     "approche_px": [70, 110],
     "message_approche": "À l'aube, un inconnu s'est approché de toi. Va à sa rencontre.",
-    "note_approche": "Critique du 23/12 : quatre jours seul sans voir l'inconnu posé près du départ. S'il n'a pas été rencontré, à chaque aube (dès la n-ième) il vient se poser près du meneur. Ce n'est pas une rencontre de plus : le même inconnu se rapproche, les nomades restent rares (règle d'Axel)."
+    "note_approche": "Critique du 23/12 : quatre jours seul sans voir l'inconnu posé près du départ. S'il n'a pas été rencontré, à chaque aube (dès la n-ième) il vient se poser près du meneur. Ce n'est pas une rencontre de plus : le même inconnu se rapproche, les nomades restent rares (règle d'Axel).",
+    "renfort": {
+      "note": "Demande d'Axel (23/12) : une troisième personne rejoint la tribu au 5e jour. Quand commence le jour « jour » (celui du compteur à l'écran), elle paraît hors de l'écran (distances_px, de la plus loin à la plus serrée) et marche jusqu'au feu de la tribu, ou jusqu'au meneur s'il n'y en a pas ; elle vient à coup sûr, même si la tribu va mal. « rang » : c'est la troisième arrivée, donc une seule fois par partie ; personne ne vient si une troisième personne est déjà arrivée, et on attend le jour suivant tant que la deuxième manque. « variantes » : silhouettes, la première que personne ne porte.",
+      "jour": 5,
+      "rang": 3,
+      "distances_px": [[300, 360], [140, 300], [40, 140]],
+      "variantes": [2, 1],
+      "accueil_px": 50,
+      "accueil_max_s": 30,
+      "message_feu": "Quelqu'un marche vers ton feu.",
+      "message_meneur": "Quelqu'un marche vers toi."
+    }
   },
   "visites": [
     {

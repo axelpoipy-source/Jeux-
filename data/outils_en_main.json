@@ -1568,6 +1568,7 @@
       },
       "arc": {
         "px": 34,
+        "source": "outils/pixellab/bruts/arc_et_fleches.png",
         "composante": 0,
         "prise": [
           17,

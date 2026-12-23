@@ -89,7 +89,7 @@
     "craie_eboulee": {"feuille": "sprites/carte/craie_eboulee_pl_1.png", "variantes": ["sprites/carte/craie_eboulee_pl_1.png", "sprites/carte/craie_eboulee_pl_2.png", "sprites/carte/craie_eboulee_pl_3.png"], "cadre": [32, 24], "animations": {"sterile": {"ligne": 0, "frames": 4, "fps": 1}, "silex_pauvre": {"ligne": 1, "frames": 4, "fps": 1}, "silex_riche": {"ligne": 2, "frames": 4, "fps": 1}}}
   },
   "traces_pas": {
-    "note": "Empreintes laissées par les membres de la tribu (traces persistantes, data/traces/) : une tous les ecart_u (plus espacées en courant), alternativement à gauche et à droite du chemin. Selon le terrain ; l'hiver (saisons_neige), une fois la neige tombée (avancement de la saison au moins neige_tenue), la neige des terres non chaudes garde les pas partout sauf sur les terrains sans_neige ; sous une pluie ou un orage assez fort, la terre détrempée garde les pas (boue).",
+    "note": "Empreintes laissées par les membres de la tribu (traces persistantes, data/traces/) : une tous les ecart_u (plus espacées en courant), alternativement à gauche et à droite du chemin. Selon le terrain ; l'hiver (saisons_neige), une fois la neige tombée (avancement de la saison au moins neige_tenue), la neige des terres non chaudes garde les pas partout sauf sur les terrains sans_neige ; sous une pluie ou un orage assez fort, la terre détrempée garde les pas (boue), sauf sur les terrains sans_boue.",
     "ecart_u": 7,
     "ecart_pieds_u": 1.5,
     "terrains": {
@@ -109,6 +109,9 @@
     "meteo_boue": [
       "pluie",
       "orage"
+    ],
+    "sans_boue": [
+      "roche"
     ],
     "boue": "pas_boue"
   },
@@ -568,6 +571,7 @@
     },
     {
       "id": "neige",
+      "climat_de": "neiges_eternelles",
       "tuiles": "tiles/carte/neige.png",
       "vitesse": 0.6
     },

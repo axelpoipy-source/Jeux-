@@ -827,6 +827,13 @@ func biome_a(p: Vector2) -> String:
 	return sommet(roundi(p.x / case_u), roundi(p.y / case_u))[2]
 
 
+## Biome dont p a le climat et le temps : le sien, sauf si son terrain en suit un autre (« climat_de »
+## de data/carte/generation.json : les neiges éternelles des sommets, où il neige même l'été).
+func biome_climat_a(p: Vector2) -> String:
+	var s := sommet(roundi(p.x / case_u), roundi(p.y / case_u))
+	return str(gen.terrains[s[0]].get("climat_de", s[2]))
+
+
 ## Facteur de vitesse du terrain sous p (marais, neige, gué… ralentissent).
 func vitesse_a(p: Vector2) -> float:
 	var e := eau_a(p)
@@ -844,7 +851,7 @@ func vitesse_a(p: Vector2) -> float:
 			var t0: int = sommet(roundi(p.x / case_u), roundi(p.y / case_u))[0]
 			return float(gen.terrains[t0].get("vitesse", 1.0)) * f
 	var t: int = sommet(roundi(p.x / case_u), roundi(p.y / case_u))[0]
-	var v := float(gen.terrains[t].get("vitesse", 1.0)) * allure_du_temps(biome_a(p))
+	var v := float(gen.terrains[t].get("vitesse", 1.0)) * allure_du_temps(biome_climat_a(p))
 	# voies pavées du camp (bloc camp « vitesse_pres_du_camp ») : plus vite à portée du feu
 	var vc := float(Etat.camp_effets.get("vitesse_pres_du_camp", 1.0))
 	if vc != 1.0 and p.distance_to(Etat.camp_effets.get("centre", Vector2.INF)) < float(Donnees.camp.get("rayon_camp_px", 200)):
@@ -897,8 +904,8 @@ func trace_de_pas(p: Vector2) -> String:
 	if neige_d_hiver(p):
 		return str(tp.get("neige", id))
 	var chaud := _pays_chaud(s[2])
-	if id == "" and not chaud and not terrain in tp.get("sans_neige", []):
-		var m := Etat.meteo(s[2])
+	if id == "" and not chaud and not terrain in tp.get("sans_neige", []) and not terrain in tp.get("sans_boue", []):
+		var m := Etat.meteo(biome_climat_a(p))
 		if str(m.get("id", "")) in tp.get("meteo_boue", []) and float(m.get("force", 0.0)) >= 0.5:
 			return str(tp.get("boue", ""))
 	return id
@@ -970,14 +977,14 @@ func _abris() -> Array:
 
 ## Climat ressenti en p : biome, saison, temps qu'il fait, abri proche (Etat.climat_compose).
 func climat_a(p: Vector2) -> Dictionary:
-	return Etat.climat_compose(biome_a(p), abri_ici(p))
+	return Etat.climat_compose(biome_climat_a(p), abri_ici(p))
 
 
 ## Chaleur d'un feu qui rend des forces en p : {besoin, par_s, message} si un feu proche réchauffe
 ## quelqu'un qui aurait froid sans lui, sinon {}.
 func rechauffe_a(p: Vector2) -> Dictionary:
 	var ab := abri_ici(p)
-	if not ab.has("rechauffe") or int(Etat.climat_compose(biome_a(p)).get("froid", 0)) <= 0:
+	if not ab.has("rechauffe") or int(Etat.climat_compose(biome_climat_a(p)).get("froid", 0)) <= 0:
 		return {}
 	var r: Dictionary = ab["rechauffe"].duplicate()
 	if not r.has("message"):

@@ -107,7 +107,7 @@ func _jouer() -> void:
 	_p.humain.position = _lieu
 	await _attendre(func(): return false, 2.0)
 	var h = _p.humain
-	E.ajouter({"biface": 1, "epieu": 1, "arc": 1, "lance": 1})
+	E.ajouter({"biface": 1, "epieu": 1, "arc": 1, "fleche": 30, "lance": 1})
 	_heure(0.3)
 
 	# 1. la bête entend le pas de course, pas les pas lents

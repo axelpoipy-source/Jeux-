@@ -5,7 +5,8 @@ d'interrogation au-dessus du plan dit, en symboles, ce qu'il manque).
 
 - ui/plan_question.png : le point d'interrogation, sur une pastille de cuir (comme l'outil qui
   manque au-dessus d'un arbre), qu'on touche pour voir les ressources manquantes ;
-- ui/plan_demonter.png : démonter le plan, les bâtons déposés reviennent (flèche d'ocre).
+- ui/plan_demonter.png : démonter le plan, les bâtons déposés reviennent (flèche d'ocre) ;
+- ui/plan_deplacer.png : déplacer le chantier, quatre flèches d'ocre autour d'un piquet.
 
 Pixels fins, palette de la préhistoire ; pas d'orange vif (réservé au feu).
 Usage : python3 outils/assets_plans.py   (depuis la racine du projet)
@@ -82,9 +83,23 @@ def ic_demonter(t):
         t.px(p0[0], p0[1] - 0.8, "ocre_rouge_4")
 
 
+def ic_deplacer(t):
+    """Quatre flèches qui partent d'un piquet : on le plante ailleurs."""
+    c = 12
+    for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+        t.membre((c + dx * 3, c + dy * 3), (c + dx * 7, c + dy * 7), 1.25, 1.25, "ocre_rouge_3")
+        bx, by = c + dx * 6.5, c + dy * 6.5
+        t.poly([(bx + dy * 3.4, by + dx * 3.4), (bx - dy * 3.4, by - dx * 3.4), (bx + dx * 4.2, by + dy * 4.2)],
+               "ocre_rouge_3")
+        t.px(bx + dx, by + dy - (1 if dx else 0), "ocre_rouge_4")
+    t.ellipse(c, c, 2.4, 2.4, "sable_2")
+    t.px(c - 1, c - 1, "sable_1")
+
+
 def tout():
     for chemin, dessin, w, h in (("ui/plan_question.png", ic_question, 28, 28),
-                                 ("ui/plan_demonter.png", ic_demonter, 24, 24)):
+                                 ("ui/plan_demonter.png", ic_demonter, 24, 24),
+                                 ("ui/plan_deplacer.png", ic_deplacer, 24, 24)):
         t = Toile(P, w, h)
         dessin(t)
         fin(t, chemin)
@@ -92,4 +107,4 @@ def tout():
 
 if __name__ == "__main__":
     tout()
-    print("Dessins des plans fantômes : ui/plan_question.png, ui/plan_demonter.png")
+    print("Dessins des plans fantômes : ui/plan_question.png, ui/plan_demonter.png, ui/plan_deplacer.png")

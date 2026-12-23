@@ -260,8 +260,8 @@
     },
     {
       "id": "fabriquer_arc",
-      "decouverte": {"ressources": ["bois", "cordelette"], "message": "Un bois souple, une cordelette tendue, un éclat au bout d'une flèche : voilà un arc. Il est noté dans le livre."},
-      "nom": "Fabriquer un arc et des flèches",
+      "decouverte": {"ressources": ["bois", "cordelette"], "message": "Un bois souple aminci à l'éclat, une cordelette tendue : voilà un arc. Il est noté dans le livre."},
+      "nom": "Fabriquer un arc",
       "cout": {
         "bois": 2,
         "cordelette": 1,
@@ -279,6 +279,28 @@
         ]
       },
       "evenement": "arc_fabrique"
+    },
+    {
+      "id": "tailler_fleches",
+      "decouverte": {"ressources": ["arc"], "message": "Un arc sans flèche ne sert à rien : bois droit, éclats et fibres pour les lier. C'est noté dans le livre."},
+      "nom": "Tailler des flèches",
+      "cout": {
+        "bois": 1,
+        "eclat": 2,
+        "fibres": 1
+      },
+      "produit": {
+        "fleche": 6
+      },
+      "duree": 4.0,
+      "requiert": {
+        "technologie": "arc",
+        "etats": [
+          "en_apprentissage",
+          "maitrisee"
+        ]
+      },
+      "evenement": "fleches_taillees"
     },
     {
       "id": "tailler_propulseur",
