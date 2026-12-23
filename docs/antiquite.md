@@ -11,7 +11,7 @@ Suite du « Pont vers l'Antiquité » (`docs/arbre-prehistoire.md`). Ordre réel
 |---|---|---|---|---|---|---|---|
 | `bronze` | Bronze | 5 300 | Âge du bronze | fonte du cuivre | cassitérite extraite | allier au four ; couler une hache | passage d'âge ; **trace** : scories et moules brisés au pied du four |
 | `ecriture` | Écriture (Uruk) | 5 200 | Âge du bronze | bronze, grenier | récolte, grenier bâti | graver 3 tablettes | savoirs suivants 25 % moins chers en points de savoir (`modificateurs.prix_savoir`) |
-| `briques` | Briques cuites (Mésopotamie, Indus) | 5 000 | Âge du bronze | bronze | pot cuit, maison bâtie | cuire des briques ; bâtir la maison | four de potier : 4 briques par fournée ; maison de briques (10 places, froid 1, chaleur 2) |
+| `briques` | Briques cuites (Mésopotamie, Indus) | 5 000 | Âge du bronze | bronze | pot cuit, maison bâtie | cuire des briques ; bâtir la maison | four de potier : 6 briques par fournée (quand le camp a quatre pots) ; maison de briques (10 places, froid 1, chaleur 2) |
 | `lance_bronze` | Lance de bronze (Ur) | 4 600 | Âge du bronze | bronze | hache coulée, bronze allié | couler une pointe | lance de bronze (dégâts 5 au lieu de 3) |
 | `poids_mesures` | Poids et mesures (Égypte, Ur, Indus) | 4 600 | Âge du bronze | écriture | tablette gravée, échange | fabriquer une balance | deux offres de plus chez les marchands (étain moins cher, briques acceptées) |
 | `lois_ecrites` | Lois écrites (Ur-Nammu, Hammurabi) | 4 100 | Âge du bronze | poids et mesures | tablette gravée, balance | dresser la stèle | stèle des lois (+2 état de la tribu par jour) |
@@ -64,6 +64,9 @@ Deuxième partie (23/12) : la vie quotidienne de l'âge du bronze.
 | Bains et égouts | briques | 4 600 ans (Mohenjo-Daro) | grand bain : santé, la tribu va mieux chaque jour |
 | Pain au levain | araire | 4 500 ans (Gizeh) | four à pain (tâche Cuisine) : 2 farines + 1 bois → 3 pains |
 | Disque du ciel | orfèvrerie | 3 600 ans (Nebra) | savoirs suivants 5 % moins chers |
+
+Durée (joueur automatique, 23/12) : l'or et l'argent, seuls minerais sans repère, se cherchaient à l'aveugle plus d'une
+heure ; ils sont maintenant marqués sur la carte dès le bronze, comme le fer (`generation.json` « repere »).
 
 ## Commerce de l'étain
 
