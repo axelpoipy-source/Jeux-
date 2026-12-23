@@ -2,6 +2,24 @@
   "note": "Notes de mises à jour montrées dans le petit onglet discret (rouleau de peau). La plus récente EN PREMIER. Une entrée par publication : id unique (date + lettre), date lisible, notes courtes pour un joueur (une phrase, sans jargon), chacune avec une icône (chemin sous assets/, 20x20 px fins conseillé). Marche à suivre : CLAUDE.md, section « Notes de mises à jour ».",
   "mises_a_jour": [
     {
+      "id": "2026-12-23zr",
+      "date": "23 décembre, soir (13)",
+      "notes": [
+        {
+          "icone": "ui/reperes/croix.png",
+          "texte": "Le choix d'un repère a retrouvé un cadre net et ne cache plus l'endroit que tu vises."
+        },
+        {
+          "icone": "ui/icone_fabriquer.png",
+          "texte": "À l'atelier, la liste de tes objets défile : tout reste à portée, même avec un camp bien rempli."
+        },
+        {
+          "icone": "ui/icone_carte.png",
+          "texte": "Au bord de la carte, les distances ne se chevauchent plus."
+        }
+      ]
+    },
+    {
       "id": "2026-12-23zq",
       "date": "23 décembre, soir (12)",
       "notes": [
