@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://j43yvkcjx4i8"
-path="res://.godot/imported/taniere_racines_3.png-02df7e7f162fce047096707610c2b043.ctex"
+uid="uid://c58bi24aphqk8"
+path="res://.godot/imported/ours_pl_couche.png-cd334f80c58b1d2cd23800dd7a804f33.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/carte/taniere_racines_3.png"
-dest_files=["res://.godot/imported/taniere_racines_3.png-02df7e7f162fce047096707610c2b043.ctex"]
+source_file="res://assets/sprites/ours_pl_couche.png"
+dest_files=["res://.godot/imported/ours_pl_couche.png-cd334f80c58b1d2cd23800dd7a804f33.ctex"]
 
 [params]
 

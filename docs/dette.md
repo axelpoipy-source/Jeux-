@@ -247,7 +247,7 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 ## Intérieur des grottes (21/12)
 
 - Les galeries vivent dans la même grille que le monde, très loin au sud (`rang_morceau` 1300, une grotte tous les 8 morceaux, dans l'ordre des visites). Marcher jusque-là par la surface demanderait plus de deux heures en ligne droite ; rien ne l'empêche, on tomberait sur de la roche.
-- La lumière (torche, sortie, puits de jour) traverse la roche : pas d'ombres portées, pour rester fluide sur téléphone. L'ours d'une tanière suit les mêmes règles de jour et de nuit que dehors.
+- La lumière (torche, sortie, puits de jour) traverse la roche : pas d'ombres portées, pour rester fluide sur téléphone. L'ours couché dans sa salle est à la tanière : voir plus bas.
 - La torche ne s'use pas. Aucun son propre aux grottes (gouttes, écho) : tout nouveau son attend l'accord d'Axel ; le vent, les oiseaux et les grillons s'y taisent.
 - Avec un feu de tribu, le personnage dirigé entre seul ; sans camp, ceux qui le suivent de près entrent avec lui.
 - Le joueur automatique entre, déclenche la découverte et ressort aussitôt : l'équilibrage ne mesure pas ce qu'on ramasse dans les galeries (silex, ocre, os, parfois du cuivre).
@@ -328,9 +328,10 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 - Atelier (22/12) : le sol d'herbe et la peau sont peints par code (`outils/atelier_prairie.py`, avec les plantes et cailloux déjà dessinés par PixelLab), PixelLab étant à zéro. Axel les veut par PixelLab : dès que le crédit revient, lancer `python3 outils/pixellab/commandes/lot16_atelier.py demander` (4 générations) puis `… integrer <essai de peau> <essai de sol>` après avoir choisi. Les trois boutons (fabriquer, reprendre, livre) sont aussi dessinés par code (`outils/assets_boutons_atelier.py`), autour du silex et du percuteur de PixelLab.
 - Personnages incrustés dans la cinématique (22/12) : la lumière est calculée d'après la silhouette (`incruste.gdshader`), pas d'après un vrai volume ; les dessins restent ceux du jeu. La profondeur du sol est une règle unique (une unité en hauteur vaut 4,5 en travers), pas la perspective exacte de chaque décor. Soldats et foule des batailles, peints dans le décor, gardent leur pas sur place.
 
-## Tanières d'ours (22/12)
-- Dessins assemblés par `outils/assets_taniere.py` à partir des rochers et arbres de PixelLab (à zéro le 22/12) ; talus, creux et terre battue peints par code : à refaire avec PixelLab quand le crédit revient.
-- L'ours n'a ni posture couchée ni animation de sortie : il disparaît au fond et reparaît au seuil. Pas de grognement sonore (tout nouveau son attend l'accord d'Axel) : une phrase le dit.
+## Tanières d'ours (22 et 23/12)
+- L'ours couché (`ours_pl_couche.png`) est monté par `outils/assets_taniere.py` à partir de sa planche PixelLab, la terre battue devant l'entrée est peinte par code : à refaire avec PixelLab quand le crédit revient. `outils/pixellab/integrer_faune.py` réécrit la déclaration de l'ours : y remettre ensuite la vue « couche ».
+- L'ours n'a pas d'animation pour se lever ou sortir : il reparaît au seuil. Pas de grognement sonore (tout nouveau son attend l'accord d'Axel) : une phrase le dit.
+- La bête est faite de deux objets, un dehors et un dans sa salle, qui suivent l'heure et la saison : un ours qu'on fait fuir devant l'entrée en fin de nuit peut déjà être couché au fond quand on entre au matin.
 - Il ne défend sa tanière que contre les joueurs : un villageois qui passe devant n'est pas chargé (la nuit, l'ours sorti chasse tout le monde, comme avant).
-- Les villes et camps déjà bâtis dans une ancienne partie l'emportent : la tanière n'y apparaît pas. Ailleurs, elle peut remplacer quelques plantes de la graine.
-- Un vrai ours des cavernes hivernait surtout dans des grottes ; les creux sous racines et rochers sont plutôt ceux de l'ours brun.
+- Ancienne partie : une grotte déjà visitée avant le 23/12 garde ce qu'elle avait (avec ou sans ours au fond), sans signe devant ; un camp bâti sur place l'emporte. Les creux sous arbres et rochers du 22/12 disparaissent.
+- Un ours sans place pour une grotte alentour n'est pas posé.

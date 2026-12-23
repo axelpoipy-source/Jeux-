@@ -613,7 +613,7 @@ func passer(o: Node) -> void:
 func entrer_dans_grotte(o: Node) -> void:
 	if _passe or humain == null:
 		return
-	var rang: int = monde.gen.ouvrir_grotte(cle_grotte(o), o.position, monde.biome_a(o.position))
+	var rang: int = monde.gen.ouvrir_grotte(cle_grotte(o), o.position, monde.biome_a(o.position), o.habitee)
 	var g: GenerateurGrotte = monde.gen.galerie(rang)
 	monde.bientot = g.arrivee
 	# il continue vers l'ouverture pendant que l'image s'assombrit
@@ -671,7 +671,7 @@ func _approche_grotte(delta: float) -> void:
 	var g := _grotte_devant
 	var rang: int = monde.gen.rang_ouverte(cle_grotte(g))
 	if rang < 0 and not Etat.invite:
-		rang = monde.gen.ouvrir_grotte(cle_grotte(g), g.position, monde.biome_a(g.position))
+		rang = monde.gen.ouvrir_grotte(cle_grotte(g), g.position, monde.biome_a(g.position), g.habitee)
 	if rang >= 0 and not monde.gen.preparer_galerie(rang):
 		monde.bientot = monde.gen.galerie(rang).arrivee
 	_entree_a_pied(g)

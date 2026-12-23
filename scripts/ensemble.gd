@@ -626,7 +626,7 @@ func _executer(id: int, h: Node2D, nom: String, a: Array) -> void:
 			o.agir(h.membre_id)
 			if ok and passage != "":
 				if passage == "interieur":
-					partie.monde.gen.ouvrir_grotte(partie.cle_grotte(o), o.position, partie.monde.biome_a(o.position))
+					partie.monde.gen.ouvrir_grotte(partie.cle_grotte(o), o.position, partie.monde.biome_a(o.position), o.habitee)
 				_emettre_etat()
 				_liaison.envoyer(id, {"t": "voir", "quoi": "passer", "v": a[0]})
 			_oublier_passager(o)

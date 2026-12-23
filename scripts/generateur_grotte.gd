@@ -21,7 +21,8 @@ var salles: Array = []               # [{"c": Vector2, "r": Vector2, "role", "pr
 var culs: Array = []                 # bouts des culs-de-sac (Vector2, en cases)
 var sortie := Vector2.ZERO           # point de sortie (unités du monde)
 var arrivee := Vector2.ZERO          # où l'on arrive en entrant
-var objets: Array = []               # [{"id", "pos", "cle", "biome"}]
+var objets: Array = []               # [{"id", "pos", "cle", "biome"}] ; une bête chez elle : "taniere", "dedans"
+var habitee = null                   # espèce qui vit ici, "" : personne, null : grotte ouverte avant le 23/12
 var _passage: Array = []             # axe des galeries (Vector2, en cases) : jamais bouché
 var _rng := RandomNumberGenerator.new()
 var _bruit := FastNoiseLite.new()
@@ -29,9 +30,10 @@ var _etapes: Array[Callable] = []    # ce qui reste à creuser, dans l'ordre (av
 
 
 ## peu_a_peu : rien n'est encore creusé, chaque appel d'avancer() fait une étape.
-func _init(graine: int, c: String, morceau: Vector2i, biome_dehors: String, cu: float, nm: int, peu_a_peu := false) -> void:
+func _init(graine: int, c: String, morceau: Vector2i, biome_dehors: String, cu: float, nm: int, peu_a_peu := false, bete = null) -> void:
 	conf = Donnees.grottes
 	cle = c
+	habitee = bete
 	case_u = cu
 	n = nm
 	var t: Array = conf.get("taille_morceaux", [4, 3])
@@ -229,7 +231,10 @@ func _attribuer_roles(biome_dehors: String) -> void:
 	libres.sort_custom(func(i, j): return salles[i]["profondeur"] > salles[j]["profondeur"])
 	for r in conf.get("roles", []):
 		var tire := _rng.randf()          # toujours tiré : un rôle retiré ne décale pas les suivants
-		if libres.is_empty() or tire >= float(r.get("chance", 1.0)):
+		var la: bool = tire < float(r.get("chance", 1.0))
+		if habitee != null and r.has("habitee"):
+			la = str(r["habitee"]) == habitee
+		if libres.is_empty() or not la:
 			continue
 		if r.has("biomes") and not (biome_dehors in r["biomes"]):
 			continue
@@ -300,6 +305,9 @@ func _poser(o: Dictionary, c: Vector2, r: Vector2, biome_dehors: String) -> void
 				p = _par_terre(c, r, _solide(id))
 		if p.x != INF:
 			_ajouter(id, p)
+			if Donnees.objets[id].get("comportement", {}).has("taniere"):
+				objets[-1]["taniere"] = objets[-1]["pos"]
+				objets[-1]["dedans"] = true
 
 
 func _monde(p: Vector2) -> Vector2:
@@ -330,11 +338,19 @@ func _par_terre(c: Vector2, r: Vector2, solide: bool) -> Vector2:
 		var y := roundi(q.y)
 		if a(x, y) != SOL or a(x, y - 1) != SOL or a(x, y - 2) != SOL or a(x - 1, y) != SOL or a(x + 1, y) != SOL or a(x, y + 1) != SOL:
 			continue
-		if solide and _pres_du_passage(q, libre):
+		if solide and (_pres_du_passage(q, libre) or _cache_la_bete(_monde(q))):
 			continue
 		if _degage(_monde(q), ecart * (1.4 if solide else 1.0)):
 			return _monde(q)
 	return Vector2(INF, INF)
+
+
+## Une colonne posée en p cacherait-elle la bête couchée dans sa salle ? (« devant_bete_px » : de côté, au
+## nord et au sud d'elle.) Les grottes visitées avant le 23/12 gardent leurs pierres.
+func _cache_la_bete(p: Vector2) -> bool:
+	var z: Array = conf.get("devant_bete_px", [0, 0, 0])
+	return habitee != null and objets.any(func(o): return o.has("dedans") and absf(p.x - o["pos"].x) < float(z[0]) \
+		and p.y > o["pos"].y - float(z[1]) and p.y < o["pos"].y + float(z[2]))
 
 
 ## Le pied d'un pan de paroi droit, assez large pour y accrocher l'objet, qui regarde le joueur.

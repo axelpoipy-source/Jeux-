@@ -1314,20 +1314,29 @@ func _attaquer(pr: Dictionary, reg: Dictionary, v: float, delta: float) -> void:
 
 
 # ------------------------------------------------------------------ tanière
-var taniere := Vector2(INF, INF)   # seuil de sa tanière (generateur_carte « tanieres »), ou (INF, INF)
-var _dort := false                 # couché au fond : on ne le voit pas
+# La bête a deux objets, un devant sa grotte, un dans sa salle au fond ; un seul se montre à la fois :
+# aux heures de sommeil elle est couchée dedans, le reste du temps elle rôde dehors.
+var habitee := ""                  # une entrée de grotte : l'espèce qui y vit, ou ""
+var taniere := Vector2(INF, INF)   # le seuil de sa grotte, ou sa couche dans la salle ; (INF, INF) : pas de tanière
+var _dedans := false               # c'est la bête de la salle
+var _dort := false                 # c'est l'heure de dormir : couchée (dedans), ou cachée au fond (dehors)
+var _sortie := false               # dedans : sortie rôder, la salle est vide
 var _defend := false               # il fait face à qui s'approche de sa tanière
 var _prevenu := false              # le joueur a été averti de cette tanière à cette visite
 var _haleine := 0.0
 
 
-## La bête a une tanière dont le seuil est en p : elle y vit, et y dort déjà si c'est l'heure.
-func loger(p: Vector2) -> void:
+## La bête a une tanière en p (dedans : sa couche, au fond de la grotte ; sinon le seuil) : elle y vit,
+## et y dort déjà si c'est l'heure.
+func loger(p: Vector2, dedans := false) -> void:
 	taniere = p
+	_dedans = dedans
 	_origine = p
 	_cible = position
 	if _doit_dormir():
 		_se_coucher()
+	elif _dedans:
+		_partir()
 
 
 func _hiberne() -> bool:
@@ -1345,6 +1354,21 @@ func _se_coucher() -> void:
 	_lacher_proie()
 	_defend = false
 	_dort = true
+	_sortie = false
+	_peur = "cache"
+	visible = _dedans
+	selectionne = false
+	position = taniere
+	if _dedans and sprite.animation != "idle_couche" and sprite.sprite_frames.has_animation("idle_couche"):
+		sprite.play("idle_couche")
+
+
+## Elle est sortie rôder : sa salle est vide.
+func _partir() -> void:
+	_lacher_proie()
+	_defend = false
+	_dort = false
+	_sortie = true
 	_peur = "cache"
 	visible = false
 	selectionne = false
@@ -1353,17 +1377,27 @@ func _se_coucher() -> void:
 
 func _se_lever() -> void:
 	_dort = false
+	_sortie = false
 	_peur = "calme"
 	visible = true
 	position = taniere
 	_cible = taniere
 
 
-## La vie autour de la tanière (data/objets, « comportement.taniere ») : la bête y dort une partie du
-## jour et tout l'hiver, fait face au joueur qui passe le seuil des abords (elle grogne d'abord : il a
-## le temps de reculer), et y revient. Renvoie faux quand elle vit sa vie de prédateur ordinaire.
+## La vie de la tanière (data/objets, « comportement.taniere »). Devant la grotte : la bête n'est là
+## qu'à ses heures de sortie, et fait face au joueur qui s'approche de l'entrée. Dans sa salle : elle
+## dort, et se dresse si l'on vient trop près (elle grogne d'abord : il a le temps de reculer), puis se
+## recouche. Renvoie faux quand elle vit sa vie de prédateur ordinaire.
 func _garder_taniere(pr: Dictionary, reg: Dictionary, v: float, delta: float) -> bool:
 	var t: Dictionary = def["comportement"].get("taniere", {})
+	if _dedans and _sortie == _doit_dormir() and not carte.en_vue(taniere) and not carte.en_vue(position):
+		# on ne la voit jamais apparaître ni disparaître : elle attend d'être hors de vue
+		if _sortie:
+			_se_coucher()
+		else:
+			_partir()
+	if _sortie:
+		return true
 	var j: Node2D = carte.joueur_proche(taniere)
 	var d := taniere.distance_to(j.position) if j != null else INF
 	var hiberne := _hiberne()
@@ -1371,10 +1405,10 @@ func _garder_taniere(pr: Dictionary, reg: Dictionary, v: float, delta: float) ->
 	var abords := float(t.get("abords_hiver_px" if hiberne and _dort else "abords_px", 55))
 	var intrus: bool = d < abords and not carte.est_protege(j.position)
 	if _dort:
-		if intrus:
+		if intrus and _dedans:
 			_se_lever()
 			_faire_face(t, j)
-		elif not _doit_dormir():
+		elif not _dedans and not _doit_dormir():
 			_se_lever()
 		else:
 			_respirer(t, delta)
@@ -1395,7 +1429,7 @@ func _garder_taniere(pr: Dictionary, reg: Dictionary, v: float, delta: float) ->
 	if intrus and position.distance_to(taniere) < float(t.get("garde_px", 140)):
 		_faire_face(t, j)
 		return true
-	if not _doit_dormir():
+	if not _dedans and not _doit_dormir():
 		return false
 	_lacher_proie()
 	var vers := taniere - position
@@ -1421,12 +1455,12 @@ func _prevenir(t: Dictionary, j: Node2D, d: float, hiberne: bool) -> void:
 	var loin := float(t.get("prevenir_px", 120))
 	if not _prevenu and d < loin:
 		_prevenu = true
-		Etat.alerter(j.membre_id, str(t.get("message_hiver" if hiberne else "message_vue", "")))
+		Etat.alerter(j.membre_id, str(t.get("message_dedans" if _dedans else ("message_hiver" if hiberne else "message_vue"), "")))
 	elif _prevenu and d > loin * 2.0:
 		_prevenu = false
 
 
-## Par temps froid, l'haleine du dormeur sort du trou.
+## Par temps froid, l'haleine du dormeur se voit (au fond de sa salle, ou à la bouche de la grotte).
 func _respirer(t: Dictionary, delta: float) -> void:
 	_haleine -= delta
 	if _haleine > 0.0 or carte.effets == null or not carte.en_vue(taniere):

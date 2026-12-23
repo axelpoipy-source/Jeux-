@@ -48,7 +48,7 @@ func _init(g: int) -> void:
 
 # ------------------------------------------------------------------ intérieur des grottes
 ## Grottes dont la tribu s'est approchée, dans l'ordre (gardé dans la sauvegarde) :
-## [{"cle", "x", "y", "biome"}]. Leur rang donne leur place sous terre (data/carte/grottes.json).
+## [{"cle", "x", "y", "biome", "habitee"}]. Leur rang donne leur place sous terre (data/carte/grottes.json).
 var grottes: Array = []
 var _galeries: Dictionary = {}       # rang -> GenerateurGrotte
 var _j_sous_terre := 1 << 30         # première rangée de cases du sous-sol
@@ -62,12 +62,19 @@ func rang_ouverte(cle: String) -> int:
 	return -1
 
 
+## Vrai pour une grotte ouverte avant le 23/12 : ce qui y vit a été tiré au hasard, il n'y change pas.
+func grotte_ancienne(cle: String) -> bool:
+	var k := rang_ouverte(cle)
+	return k >= 0 and not grottes[k].has("habitee")
+
+
 ## Rang de la grotte ouverte par cette entrée (elle s'ajoute à la liste la première fois).
-func ouvrir_grotte(cle: String, p: Vector2, biome: String) -> int:
+## habitee : l'espèce qui y vit (« tanieres »), ou "".
+func ouvrir_grotte(cle: String, p: Vector2, biome: String, habitee := "") -> int:
 	var deja := rang_ouverte(cle)
 	if deja >= 0:
 		return deja
-	grottes.append({"cle": cle, "x": p.x, "y": p.y, "biome": biome})
+	grottes.append({"cle": cle, "x": p.x, "y": p.y, "biome": biome, "habitee": habitee})
 	return grottes.size() - 1
 
 
@@ -90,7 +97,7 @@ func preparer_galerie(rang: int) -> bool:
 		var g: Dictionary = grottes[rang]
 		var cg: Dictionary = Donnees.grottes
 		_en_creusement[rang] = GenerateurGrotte.new(graine, str(g["cle"]),
-			Vector2i(rang * int(cg.get("pas_morceaux", 8)), int(cg.get("rang_morceau", 1300))), str(g["biome"]), case_u, n_morceau, true)
+			Vector2i(rang * int(cg.get("pas_morceaux", 8)), int(cg.get("rang_morceau", 1300))), str(g["biome"]), case_u, n_morceau, true, g.get("habitee"))
 		return true
 	if _en_creusement[rang].avancer():
 		return true
@@ -970,60 +977,90 @@ func _placer_betes(id: String, p: Vector2, rng: RandomNumberGenerator, deja: Arr
 	return res
 
 
-# ------------------------------------------------------------------ tanières
-## Chaque bête de generation.json « tanieres » (l'ours) reçoit sa tanière tout près de l'endroit où la
-## graine l'a mise : un dessin de son biome et du socle du pays, l'entrée tournée vers le bas de
-## l'écran, et devant elle ses abords (terre battue, os). La végétation et les rochers ordinaires
-## cèdent la place, le moins possible ; rien d'autre n'est touché. Hasard et clés à part : le reste du
-## monde de la graine ne change pas. Sans place convenable, la bête vit sans tanière.
+## Une bête à tanière (l'ours) vit toujours dans une vraie grotte où l'on entre (Axel, 23/12 : « la
+## tanière de l'ours est forcément dans une grotte ») : celle du pays s'il y en a une dans le morceau,
+## sinon la sienne ; sans place pour elle, la bête n'est pas là.
 func _tanieres(cx: int, cy: int, i0: int, j0: int, cote: int, eau: PackedByteArray, biomes: Array, res: Array) -> void:
 	var c: Dictionary = conf.get("tanieres", {})
 	if c.is_empty():
 		return
+	var especes: Dictionary = c.get("par_espece", {})
+	for g in res.filter(func(o): return o["id"] == c["objet"]):
+		_habiter(g, c, cx, cy, i0, j0, cote, eau, biomes, res)
 	_bete_de_taniere(cx, cy, i0, j0, cote, eau, biomes, res, c)
-	for bete in res.filter(func(o): return c.get("par_espece", {}).has(o["id"])):
-		var e: Dictionary = c["par_espece"][bete["id"]]
+	for bete in res.filter(func(o): return especes.has(o["id"]) and not o.has("taniere")):
 		var rng := RandomNumberGenerator.new()
 		rng.seed = hash([graine, "taniere", cx, cy, bete["cle"]])
 		var p0: Vector2 = bete["pos"]
-		var socle := socle_a(floori(p0.x / case_u), floori(p0.y / case_u), str(bete["biome"]))
-		var choix: Array = e["dessins"].filter(func(d): return bete["biome"] in d["biomes"] and (not d.has("socles") or socle in d["socles"]))
-		if choix.is_empty():
-			continue
-		var id := _tirer(rng, choix)
 		var mieux := Vector2(INF, INF)
 		var cede: Array = []
-		for k in int(c.get("essais", 60)):
+		for k in int(c.get("essais", 60)) if bete["biome"] in especes[bete["id"]]["biomes"] else 0:
 			var p := (p0 + Vector2.from_angle(rng.randf() * TAU) * float(c.get("portee_px", 130)) * sqrt(float(k) / float(c.get("essais", 60)))).round()
-			var v = _place_de_taniere(id, p, c, cx, cy, i0, j0, cote, eau, biomes, str(bete["biome"]), res)
+			var v = _place_de_taniere(p, c, cx, cy, i0, j0, cote, eau, biomes, str(bete["biome"]), res)
 			if v != null and (mieux.x == INF or v.size() < cede.size()):
 				mieux = p
 				cede = v
 				if cede.is_empty():
 					break
 		if mieux.x == INF:
+			res.erase(bete)
 			continue
-		for o in cede:
-			res.erase(o)
-		var cle := "%s:taniere" % bete["cle"]
-		var emprise := _emprise_taniere(id, mieux, c)
-		res.append({"id": id, "pos": mieux, "cle": cle, "emprise": emprise})
-		bete["taniere"] = mieux + Vector2(0, float(c["seuil_px"]))
-		bete["pos"] = bete["taniere"]
-		var n := 0
-		var posees: Array = []
-		for a in e.get("autour", []):
-			for _k in rng.randi_range(int(a["nombre"][0]), int(a["nombre"][1])):
-				var q := mieux + Vector2(rng.randf_range(float(a["x_px"][0]), float(a["x_px"][1])) * (1.0 if n % 2 == 0 else -1.0),
-					rng.randf_range(float(a["y_px"][0]), float(a["y_px"][1])))
-				if posees.any(func(b): return b.distance_to(q) < float(c.get("ecart_px", 0))):
-					continue
-				posees.append(q)
-				res.append({"id": a["objet"], "pos": q.round(), "cle": "%s%d" % [cle, n], "emprise": emprise})
-				n += 1
+		var g := {"id": c["objet"], "pos": mieux, "cle": "%s:taniere" % bete["cle"], "emprise": _emprise_taniere(mieux, c)}
+		res.append(g)
+		_installer(bete, g, cede, c, rng, res)
 
 
-## Les ours nés du peuplement sont si rares qu'on ne verrait presque jamais de tanière : la graine élit
+## La grotte du pays g est-elle habitée ? Oui si une bête à tanière rôde dans le morceau, sinon selon
+## « part_des_grottes ».
+func _habiter(g: Dictionary, c: Dictionary, cx: int, cy: int, i0: int, j0: int, cote: int, eau: PackedByteArray, biomes: Array, res: Array) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash([graine, "habitee", cx, cy, g["cle"]])
+	var p: Vector2 = g["pos"]
+	var biome := str(biomes[(floori(p.y / case_u) - j0) * cote + floori(p.x / case_u) - i0])
+	var permis: Array = c["par_espece"].keys().filter(func(e): return biome in c["par_espece"][e]["biomes"])
+	if permis.is_empty() or p.distance_to(depart) < float(conf.get("predateurs", {}).get("distance_depart_min_px", 0)):
+		return
+	var tire := rng.randf()
+	var id: String = permis[rng.randi_range(0, permis.size() - 1)]
+	var cede = _place_de_taniere(p, c, cx, cy, i0, j0, cote, eau, biomes, biome, res)
+	if cede == null:
+		return
+	var betes: Array = res.filter(func(o): return Donnees.objets.get(o["id"], {}).get("comportement", {}).has("predateur"))
+	for b in betes:
+		if b["id"] in permis and not b.has("taniere"):
+			_installer(b, g, cede, c, rng, res)
+			return
+	if betes.is_empty() and tire < float(c.get("part_des_grottes", 0.0)):
+		var bete := {"id": id, "pos": p, "cle": "%s:bete" % g["cle"], "biome": biome}
+		res.append(bete)
+		_installer(bete, g, cede, c, rng, res)
+
+
+## La bête prend la grotte g : son seuil, la terre battue et les os devant. cede : ce qui s'efface.
+func _installer(bete: Dictionary, g: Dictionary, cede: Array, c: Dictionary, rng: RandomNumberGenerator, res: Array) -> void:
+	for o in cede:
+		res.erase(o)
+	var p: Vector2 = g["pos"]
+	var emprise := _emprise_taniere(p, c)
+	g["habitee"] = bete["id"]
+	bete["taniere"] = p + Vector2(0, float(c["seuil_px"]))
+	bete["pos"] = bete["taniere"]
+	bete["emprise"] = emprise
+	bete["chez"] = g["cle"]
+	var n := 0
+	var posees: Array = []
+	for a in c["par_espece"][bete["id"]].get("autour", []):
+		for _k in rng.randi_range(int(a["nombre"][0]), int(a["nombre"][1])):
+			var q := p + Vector2(rng.randf_range(float(a["x_px"][0]), float(a["x_px"][1])) * (1.0 if n % 2 == 0 else -1.0),
+				rng.randf_range(float(a["y_px"][0]), float(a["y_px"][1])))
+			if posees.any(func(b): return b.distance_to(q) < float(c.get("ecart_px", 0))):
+				continue
+			posees.append(q)
+			res.append({"id": a["objet"], "pos": q.round(), "cle": "%s:t%d" % [g["cle"], n], "emprise": emprise, "chez": g["cle"]})
+			n += 1
+
+
+## Les ours nés du peuplement sont si rares qu'on n'en verrait presque jamais : la graine élit
 ## aussi un morceau par territoire (« territoire_morceaux », « chance ») où une bête à tanière s'installe,
 ## si son biome y est et qu'aucun prédateur n'y vit déjà.
 func _bete_de_taniere(cx: int, cy: int, i0: int, j0: int, cote: int, eau: PackedByteArray, biomes: Array, res: Array, c: Dictionary) -> void:
@@ -1033,9 +1070,7 @@ func _bete_de_taniere(cx: int, cy: int, i0: int, j0: int, cote: int, eau: Packed
 	rng.seed = hash([graine, "bete_de_taniere", cx, cy])
 	var especes: Array = c["par_espece"].keys()
 	var id: String = especes[rng.randi_range(0, especes.size() - 1)]
-	var permis: Array = []
-	for d in c["par_espece"][id]["dessins"]:
-		permis.append_array(d["biomes"])
+	var permis: Array = c["par_espece"][id]["biomes"]
 	for _essai in 12:
 		var di := rng.randi_range(4, n_morceau - 5)
 		var dj := rng.randi_range(4, n_morceau - 5)
@@ -1050,28 +1085,29 @@ func _bete_de_taniere(cx: int, cy: int, i0: int, j0: int, cote: int, eau: Packed
 
 
 ## Tout ce que prend une tanière posée en p : son dessin et ses abords.
-func _emprise_taniere(id: String, p: Vector2, c: Dictionary) -> Rect2:
+func _emprise_taniere(p: Vector2, c: Dictionary) -> Rect2:
 	var l := float(c["largeur_px"])
 	return Rect2(p.x - l / 2.0, p.y - float(c["fond_px"]), l, float(c["fond_px"]) + float(c["devant_px"]))
 
 
 ## Ce qui devrait céder la place à une tanière en p ; null si la place ne convient pas (eau, autre
 ## biome, bord du morceau, ou quelque chose qu'on n'enlève pas : filon, campement, grotte…).
-func _place_de_taniere(id: String, p: Vector2, c: Dictionary, cx: int, cy: int, i0: int, j0: int, cote: int,
+func _place_de_taniere(p: Vector2, c: Dictionary, cx: int, cy: int, i0: int, j0: int, cote: int,
 		eau: PackedByteArray, biomes: Array, biome: String, res: Array):
-	var r := _emprise_taniere(id, p, c)
+	var r := _emprise_taniere(p, c)
 	var cote_u := n_morceau * case_u
-	if not Rect2(cx * cote_u, cy * cote_u, cote_u, cote_u).encloses(r):
+	# assez haut dans le morceau pour qu'aucun arbre du morceau d'en dessous ne cache l'entrée
+	if not Rect2(cx * cote_u, cy * cote_u, cote_u, cote_u - float(c.get("marge_bas_px", 0)) + float(c["devant_px"])).encloses(r):
 		return null
 	for j in range(floori(r.position.y / case_u), ceili(r.end.y / case_u) + 1):
 		for i in range(floori(r.position.x / case_u), ceili(r.end.x / case_u) + 1):
 			var k := (j - j0) * cote + i - i0
 			if eau[k] != 0 or biomes[k] != biome:
 				return null
-	var bouche := Rect2(p.x - float(c["bouche_px"]) / 2.0, p.y - 26.0, float(c["bouche_px"]), 40.0)
+	var bouche := Rect2(p.x - float(c["bouche_px"]) / 2.0, p.y - float(c["bouche_haut_px"]), float(c["bouche_px"]), float(c["bouche_haut_px"]) + 14.0)
 	var cede: Array = []
 	for o in res:
-		if o["id"] == "_reflet" or _plan_de(o["id"]) == BETE:
+		if o["id"] == "_reflet" or _plan_de(o["id"]) == BETE or (o["id"] == c["objet"] and o["pos"] == p):
 			continue
 		var gene: bool = r.has_point(o["pos"])
 		if not gene and o["pos"].y > p.y:
