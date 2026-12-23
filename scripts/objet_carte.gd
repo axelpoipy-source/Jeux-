@@ -636,7 +636,8 @@ func _recruter() -> bool:
 		return false
 	carte.position_arrivee = position
 	var id := Etat.ajouter_membre(-1, int(def.get("variante_recrue", -1)))
-	Etat.dire(r["message_accueil"] % Etat.membre(id)["nom"])
+	# au-dessus de sa tête, même si le joueur tient la touche de cueillette (critique du 23/12)
+	Etat.alerter(id, r["message_accueil"] % Etat.membre(id)["nom"])
 	if r.has("evenement_accueil"):
 		Etat.signaler(r["evenement_accueil"])
 	return true

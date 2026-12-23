@@ -374,6 +374,10 @@ func _coucher(vers) -> void:
 	sprite.offset += Vector2(6, 10)
 
 
+func dort() -> bool:
+	return _couche
+
+
 func _lever() -> void:
 	if not _couche:
 		return

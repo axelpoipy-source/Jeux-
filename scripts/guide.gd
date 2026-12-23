@@ -8,7 +8,8 @@ extends Control
 ## paroles, condition) et des rappels de survie (soif, faim…) montrés une fois par partie. À l'écran :
 ##  - une carte de cuir en haut au centre : la main du guide, l'icône de l'objectif, ses mots et
 ##    son avancement (n/q) ; à chaque nouvelle étape le guide parle quelques secondes dessous ;
-##    la carte laisse passer le doigt (on marche à travers) ; un savoir qui mûrit montre son attente ;
+##    la carte ne retient pas le doigt (la manette et la marche continuent dessous), mais un toucher
+##    dessus ne vise jamais la carte du monde cachée derrière : il rouvre ses paroles ; un savoir qui mûrit montre son attente ;
 ##  - une flèche d'ocre au-dessus de la chose à faire (objet de la carte le plus proche, ou bouton
 ##    de l'interface), au bord de l'écran quand elle est hors de vue.
 ## La flèche se déduit des données (Pistes) : ressource manquante -> objet qui la donne ou recette ;
@@ -286,7 +287,26 @@ func _feu_a_moins_de(r: float) -> bool:
 ## premiers pas, le guide répète comment on marche.
 func rappeler_la_marche() -> void:
 	if actif() and _rappel.is_empty() and courant().get("condition", {}).has("deplacement"):
-		_parle = float(_conf().get("parole_s", 12))
+		_parle = duree_parole(courant())
+
+
+## Ce point de l'écran est-il sur la carte du guide ? Elle est opaque : ce qu'on y touche, c'est elle.
+func sur_la_carte(p: Vector2) -> bool:
+	return _carte.is_visible_in_tree() \
+			and Rect2(Vector2.ZERO, _carte.size).has_point(_carte.get_global_transform_with_canvas().affine_inverse() * p)
+
+
+## Toucher la carte rouvre les paroles repliées, ou les garde plus longtemps (critique du 23/12 : une
+## fois repliée, un lecteur lent ne pouvait plus relire la consigne).
+func relire() -> void:
+	if _parle <= 0.0:
+		Sons.interface("ouvrir")
+	_parle = duree_parole(courant())
+
+
+## Le temps de lire : « parole_s » au moins, et « parole_par_mot_s » par mot.
+static func duree_parole(e: Dictionary) -> float:
+	return maxf(float(_conf().get("parole_s", 12)), paroles(e).split(" ").size() * float(_conf().get("parole_par_mot_s", 0.0)))
 
 
 ## Une condition qui, une fois remplie, le reste (savoir, évènement, tribu) : une étape plus loin
@@ -361,10 +381,13 @@ func _process(delta: float) -> void:
 	if not pause:
 		var h: Vector2 = partie.humain.position
 		if _derniere_pos != Vector2.INF:
-			_parcouru += minf(h.distance_to(_derniere_pos), 20.0)
+			var pas := h.distance_to(_derniere_pos)
+			_parcouru += pas if pas < 60.0 else 0.0      # au-delà : un passage de grotte, pas une marche
 		_derniere_pos = h
 		_depuis_annonce += delta
-		_parle = maxf(0.0, _parle - delta)
+		# les paroles attendent le réveil, et la fenêtre qui les cache (critique du 23/12)
+		if _carte.visible and not _dort():
+			_parle = maxf(0.0, _parle - delta)
 		_attente -= delta
 		if _attente <= 0.0:
 			_attente = 0.25
@@ -374,6 +397,10 @@ func _process(delta: float) -> void:
 			_attente_cible = 0.5
 			_cible = cible_actuelle()
 	_afficher(pause)
+
+
+func _dort() -> bool:
+	return partie.humain.has_method("dort") and partie.humain.dort()
 
 
 ## Passe les étapes remplies, ouvre ou ferme un rappel. « en_jeu » : coche et son quand une étape
@@ -404,7 +431,7 @@ func _avancer(en_jeu: bool) -> void:
 	if id != _montre:
 		_montre = id
 		_depuis_annonce = 0.0
-		_parle = float(_conf().get("parole_s", 12)) if id != "" else 0.0
+		_parle = duree_parole(courant()) if id != "" else 0.0
 		_cible = cible_actuelle()
 		_remplir()
 
@@ -469,8 +496,25 @@ func _feliciter() -> void:
 
 
 # ------------------------------------------------------------------ flèche : où aller
-## Où la flèche doit pointer pour l'étape (ou le rappel) en cours.
+## Où la flèche doit pointer pour l'étape (ou le rappel) en cours. Au fond d'une grotte, un silex perdu
+## dans le noir n'est pas un but pour un débutant : au-delà de « portee_sous_terre » (data/tutoriel.json),
+## la flèche montre la sortie (critique du 23/12).
 func cible_actuelle() -> Dictionary:
+	var c := _cible_ici()
+	if partie == null or partie.monde == null or partie.humain == null or not partie.monde.has_method("sous_terre") \
+			or not partie.monde.sous_terre(partie.humain.position) or c.has("ui"):
+		return c
+	var ou = c["objet"].position if c.has("objet") else c.get("pos")
+	if ou != null and partie.humain.position.distance_to(ou) <= float(_conf().get("portee_sous_terre", 120)):
+		return c
+	var e := courant()
+	var quoi: Dictionary = e.get("condition", {})
+	if ou == null and not e.has("cible") and not quoi.has("possede") and not quoi.has("evenement") and not quoi.has("membres"):
+		return {}          # rien à aller chercher (un savoir à acheter, quelques pas à faire)
+	return {"pos": partie.monde.gen.galerie(partie.monde.gen.rang_grotte(partie.humain.position)).sortie, "sortir": true}
+
+
+func _cible_ici() -> Dictionary:
 	var e := courant()
 	if e.is_empty() or partie == null or partie.monde == null or partie.humain == null:
 		return {}
@@ -683,6 +727,8 @@ func _afficher(pause: bool) -> void:
 	if attente > 0.0:
 		mots = str(_conf().get("attente", "Le savoir mûrit…"))
 		_progres.text = "%d s" % ceili(attente)
+	elif _cible.has("sortir"):
+		mots = str(_conf().get("sortir", mots))
 	if _objectif.text != mots:
 		_objectif.text = mots
 		_carte.reset_size()
@@ -729,6 +775,7 @@ func _placer_fleche(pause: bool) -> void:
 		_fleche.visible = true
 		return
 	var monde_pos: Vector2
+	var pied := Vector2.INF          # le bas de l'objet, s'il y en a un
 	if _cible.has("objet"):
 		if not is_instance_valid(_cible["objet"]) or not _cible["objet"].visible:
 			_cible = {}
@@ -736,6 +783,7 @@ func _placer_fleche(pause: bool) -> void:
 		var ob: Node = _cible["objet"]
 		var haut: float = ob.rect_clic().position.y if ob.has_method("rect_clic") else ob.position.y - 16.0
 		monde_pos = Vector2(ob.position.x, haut - 2.0)
+		pied = ob.position
 	else:
 		monde_pos = _cible["pos"]
 	# au fond d'une grotte, ce qu'on cherche dehors est d'abord derrière la sortie
@@ -756,6 +804,16 @@ func _placer_fleche(pause: bool) -> void:
 		var bord := _au_bord(centre, dir, dedans)
 		_fleche.rotation = dir.angle() - PI / 2.0
 		_fleche.position = bord - taille / 2.0 + dir * balance
+	# la carte du guide la cacherait : la flèche se met dessous (ou sous l'objet) et vise vers le haut
+	var carte := Rect2(_carte.position, _carte.size).grow(2.0)
+	if carte.intersects(Rect2(_fleche.position, taille)):
+		var bas := carte.end.y
+		if pied != Vector2.INF:
+			var y: float = (partie.get_viewport().get_canvas_transform() * pied).y / float(Donnees.ECHELLE_ART)
+			bas = clampf(y, bas, ecran.y - marge - taille.y)
+		var c := Vector2(_fleche.position.x + taille.x / 2.0, bas + taille.y / 2.0 + 3.0)
+		_fleche.rotation = (p - c).angle() - PI / 2.0
+		_fleche.position = c - taille / 2.0 + Vector2(0, absf(balance))
 	_fleche.visible = true
 
 

@@ -195,7 +195,7 @@ ROCHERS = [
     ("bloc_erratique", "bloc erratique", TOUNDRA, ("pierre_1", "pierre_2", "nuit_2"), "bloc", False, (40, 28), 3),
     ("dalle_givree", "dalle givrée", TOUNDRA + HAUTS, ("pierre_2", "ciel_4", "pierre_1"), "plat", False, (36, 12), 2),
     ("kopje", "kopje de granit", SAVANE, ("terre_3", "sable_2", "terre_1"), "bloc", False, (44, 28), 2),
-    ("galets", "galets", EAU + HAUTS + MARAIS, ("pierre_1", "pierre_2", "nuit_2"), "galets", False, (32, 12), 3),
+    ("galets", "pierres", EAU + HAUTS + MARAIS, ("pierre_1", "pierre_2", "nuit_2"), "galets", False, (32, 12), 3),
 ]
 
 

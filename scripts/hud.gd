@@ -1591,6 +1591,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		if event.pressed and _panneau == null and nom_de_jauge(event.position / float(Donnees.ECHELLE_ART)) != "":
 			get_viewport().set_input_as_handled()      # on lit une icône du haut, on ne vise pas la carte derrière
 			return
+		if event.pressed and _panneau == null and guide and guide.sur_la_carte(event.position):
+			guide.relire()
+			get_viewport().set_input_as_handled()
+			return
 		if event.pressed and _panneau == null and Etat.vivant:
 			_maintien = partie.toucher_monde(_point_du_monde(event.position))
 			get_viewport().set_input_as_handled()

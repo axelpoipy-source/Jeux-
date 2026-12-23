@@ -2,6 +2,17 @@
   "note": "Notes de mises à jour montrées dans le petit onglet discret (rouleau de peau). La plus récente EN PREMIER. Une entrée par publication : id unique (date + lettre), date lisible, notes courtes pour un joueur (une phrase, sans jargon), chacune avec une icône (chemin sous assets/, 20x20 px fins conseillé). Marche à suivre : CLAUDE.md, section « Notes de mises à jour ».",
   "mises_a_jour": [
     {
+      "id": "2026-12-23g",
+      "date": "23 décembre, midi",
+      "notes": [
+        {"icone": "ui/guide/main.png", "texte": "Touche le panneau du guide pour relire sa consigne : ton personnage ne part plus vers ce qui est derrière."},
+        {"icone": "ui/guide/fleche.png", "texte": "Dans une grotte, la flèche du guide te montre la sortie au lieu du fond noir."},
+        {"icone": "ui/guide/coche.png", "texte": "Quelques pas suffisent pour passer à la suite du guide, et les longues consignes restent plus longtemps."},
+        {"icone": "ui/guide/fleche.png", "texte": "La flèche du guide ne se cache plus derrière son panneau, et une consigne attend ton réveil."},
+        {"icone": "ui/mises_a_jour/nomades.png", "texte": "Quand quelqu'un rejoint ta tribu, son nom s'écrit au-dessus de sa tête."}
+      ]
+    },
+    {
       "id": "2026-12-23f",
       "date": "23 décembre, matin (6)",
       "notes": [
