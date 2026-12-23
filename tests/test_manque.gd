@@ -25,6 +25,27 @@ func avancer(m: Dictionary, secondes: float, vides: Array) -> float:
 	return t
 
 
+## Seul, le jeu dit « Tu meurs de soif », jamais « Zia meurt de soif » ; à plusieurs, le nom revient.
+func _phrases_du_seul() -> void:
+	var D: Node = root.get_node("Donnees")
+	var moi: Dictionary = E.membres[0]
+	var sources: Array = D.besoins.duplicate()
+	for type in D.climat:
+		if D.climat[type] is Dictionary:
+			sources.append(D.climat[type])
+			sources.append(D.climat[type].get("degats", {}))
+	var vues := 0
+	for s in sources:
+		for cle in s:
+			if s[cle] is String and str(cle).begins_with("message") and "%s" in s[cle]:
+				vues += 1
+				verifier(E.phrase_membre(s, cle, moi).begins_with("Tu "), "seul : « %s »" % E.phrase_membre(s, cle, moi))
+				E.membres.append(moi)
+				verifier(E.phrase_membre(s, cle, moi).begins_with(str(moi["nom"])), "à deux : « %s »" % E.phrase_membre(s, cle, moi))
+				E.membres.pop_back()
+	verifier(vues >= 6, "soif, faim, sommeil, chaleur, froid et gel vérifiés (%d)" % vues)
+
+
 ## La tribu est prévenue de plus en plus gravement, à temps, sans être harcelée.
 func _avertissements() -> void:
 	var alertes: Array = []
@@ -46,6 +67,7 @@ func _avertissements() -> void:
 	for k in 2:
 		E._process(1.0)
 	var fatal: float = alertes[-1][0]
+	_phrases_du_seul()
 	verifier("à l'aube" in alertes[-1][1], "à zéro : la mort à l'aube est annoncée")
 	verifier(E.membres.size() == 1 and "tu mourras" in alertes[-1][1], "seul survivant : on lui parle à lui (%s)" % alertes[-1][1])
 	while E.vivant:
@@ -127,7 +149,7 @@ func _initialize() -> void:
 		var s: float = m["besoins"]["sante"]
 		verifier(s < 95.0 and s > 50.0, "%s à zéro : la vie baisse, avec le temps de réagir (%.0f après 20 s)" % [id, s])
 		verifier(E.manques(m) == [id], "le manque de %s est montré" % id)
-		verifier(dits.filter(func(t): return "meurt de" in str(t)).size() == 1, "et dit une seule fois")
+		verifier(dits.filter(func(t): return str(t).begins_with("Tu meurs de")).size() == 1, "et dit une seule fois")
 		E.rechauffe_membres[int(m["id"])] = {"besoin": "sante", "par_s": 0.8}
 		avancer(m, 5.0, [id])
 		verifier(m["besoins"]["sante"] < s, "le feu ne nourrit pas : la vie baisse encore")

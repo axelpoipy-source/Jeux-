@@ -151,15 +151,18 @@ func ciel_a(h: float) -> Dictionary:
 	return {"teinte": Color.html("#" + _cycle[-1]["teinte"]), "etoiles": float(_cycle[-1]["etoiles"])}
 
 
-## Force de la lumière d'un feu à cette heure : entière le soir, la nuit, sous l'orage et sous terre,
-## douce en plein jour où elle délavait l'herbe (data/flammes.json « plein_jour »).
+## Force de la lumière d'un feu à cette heure : entière le soir, la nuit et sous terre, douce en plein
+## jour où elle délavait l'herbe, un peu moins sous un ciel couvert (data/flammes.json « plein_jour »).
 func force_des_feux() -> float:
 	var c: Dictionary = Donnees.flammes.get("plein_jour", {})
 	if obscurite != null or c.is_empty():
 		return 1.0
-	var ciel: Color = ciel_a(Etat.heure())["teinte"] * teinte_meteo
+	# l'heure seule dit s'il fait jour : une pluie de midi est aussi sombre qu'un soir clair
+	var ciel: Color = ciel_a(Etat.heure())["teinte"]
 	var clarte := (ciel.r + ciel.g + ciel.b) / 3.0
-	return lerpf(1.0, float(c["part"]), smoothstep(float(c["clarte"][0]), float(c["clarte"][1]), clarte))
+	var couvert := 1.0 - (teinte_meteo.r + teinte_meteo.g + teinte_meteo.b) / 3.0
+	var part := lerpf(float(c["part"]), float(c["part_orage"]), clampf(couvert / float(c["couvert_orage"]), 0.0, 1.0))
+	return lerpf(1.0, part, smoothstep(float(c["clarte"][0]), float(c["clarte"][1]), clarte))
 
 
 var _lucioles_dessinees := false
