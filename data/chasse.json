@@ -78,7 +78,7 @@
     "abandon_s": 14.0
   },
   "coup": {
-    "note": "Un geste = un coup, porté à l'instant « impact » du mouvement de l'arme (data/outils_en_main.json « mouvements » ; à défaut duree_s et impact_s). Une bête qui s'est écartée de plus de tolerance_px n'est pas touchée. Une arme de jet (vol_px_s) touche une bête qui fuit avec la probabilité precision_fuite. corps : part de la largeur du dessin occupée par le corps, d'où compte l'allonge.",
+    "note": "Un geste = un coup, porté à l'instant « impact » du mouvement de l'arme (data/outils_en_main.json « mouvements » ; à défaut duree_s, impact_s et vol_px_s). Une bête qui s'est écartée de plus de tolerance_px n'est pas touchée. Une arme de jet touche une bête qui fuit avec la probabilité precision_fuite. corps : part de la largeur du dessin occupée par le corps, d'où compte l'allonge.",
     "duree_s": 0.8,
     "impact_s": 0.4,
     "vol_px_s": 300,

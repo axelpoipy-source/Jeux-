@@ -179,7 +179,8 @@ func _cache_le_but() -> bool:
 
 ## Assez grand pour cacher le personnage (data/carte/generation.json « translucide »).
 func _peut_cacher() -> bool:
-	return _largeur > float(Donnees.carte.get("translucide", {}).get("largeur_min", 40.0)) and def.get("plan", "") != "sol" \
+	# une bête reste bien visible : c'est elle qu'on regarde
+	return not def.has("comportement") and _largeur > float(Donnees.carte.get("translucide", {}).get("largeur_min", 40.0)) and def.get("plan", "") != "sol" \
 		and z_index >= 0      # ce qui est à plat sous les pieds ne cache personne
 
 
@@ -1199,12 +1200,25 @@ var _cap := Vector2.ZERO         # direction de fuite choisie, gardée un moment
 var _cap_fin := 0.0              # temps restant avant de la revoir
 
 
+var _sur_place := Vector2.INF
+var _sur_place_t := -10.0
+
+
 ## Fuit la menace sans buter contre l'eau (data/carte/generation.json « fuite ») : la bête regarde
 ## devant elle ; si l'eau barre la route, elle choisit le meilleur passage le long de la rive et s'y
 ## tient. Une harde prend la même direction. Renvoie la direction prise (nulle : acculée).
 func _fuir(menace: Vector2, longueur: float) -> Vector2:
 	var conf: Dictionary = Donnees.carte.get("fuite", {})
 	_cap_fin -= get_process_delta_time()
+	# acculée dans un cul-de-sac (elle court sans avancer) : elle force le passage, au ras du chasseur
+	if Etat.temps_jeu - _sur_place_t > float(conf.get("cul_de_sac_s", 0.6)):
+		if Etat.temps_jeu - _sur_place_t < 2.0 and position.distance_to(_sur_place) < float(conf.get("cul_de_sac_px", 14)):
+			var issue := _choisir_cap(menace, conf, true, true)
+			if issue != Vector2.ZERO:
+				_cap = issue
+				_cap_fin = 1.2
+		_sur_place = position
+		_sur_place_t = Etat.temps_jeu
 	if _cap == Vector2.ZERO or _cap_fin <= 0.0:
 		_cap = _choisir_cap(menace, conf)
 		_cap_fin = float(conf.get("cap_s", 0.4))
@@ -1220,7 +1234,7 @@ func _fuir(menace: Vector2, longueur: float) -> Vector2:
 
 ## Meilleure direction pour s'éloigner de la menace : tout droit si l'eau est loin, sinon la mieux
 ## dégagée. barree : le chemin direct est bouché par un élément solide, il faut l'éviter aussi.
-func _choisir_cap(menace: Vector2, conf: Dictionary, barree := false) -> Vector2:
+func _choisir_cap(menace: Vector2, conf: Dictionary, barree := false, percee := false) -> Vector2:
 	var vue := float(conf.get("vue_px", 72))
 	var droit := (position - menace).normalized()
 	if droit == Vector2.ZERO:
@@ -1228,14 +1242,14 @@ func _choisir_cap(menace: Vector2, conf: Dictionary, barree := false) -> Vector2
 	var avant: Vector2 = troupeau.get("cap", Vector2.ZERO) if not troupeau.is_empty() else _cap
 	var choix := droit
 	if barree or _route_libre(position, droit, vue) < vue:
-		var ecart := minf(float(conf.get("ecart_menace_px", 24)), position.distance_to(menace) * 0.7)
+		var ecart := 6.0 if percee else minf(float(conf.get("ecart_menace_px", 24)), position.distance_to(menace) * 0.7)
 		var mieux := -INF
 		choix = Vector2.ZERO
 		for k in 16:
 			var dir := droit.rotated(TAU * k / 16.0)
 			var l := _route_libre(position, dir, vue)
 			if l > 0.0 and barree:
-				l = _route_degagee(dir, minf(l, vue * 0.5))
+				l = _route_degagee(dir, l if percee else minf(l, vue * 0.5))
 			if l <= 0.0:
 				continue
 			var bout := position + dir * l
@@ -1243,6 +1257,8 @@ func _choisir_cap(menace: Vector2, conf: Dictionary, barree := false) -> Vector2
 			if Geometry2D.get_closest_point_to_segment(menace, position, bout).distance_to(menace) < ecart:
 				continue
 			var note := bout.distance_to(menace) + l + dir.dot(avant) * float(conf.get("constance_px", 30))
+			if percee:
+				note = l
 			if note > mieux:
 				mieux = note
 				choix = dir

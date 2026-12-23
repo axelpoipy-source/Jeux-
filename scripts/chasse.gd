@@ -90,10 +90,21 @@ static func bruit(h: Node2D) -> float:
 	return float(c.get("course" if part >= float(c.get("course_des", 1.3)) else "marche", 1.0))
 
 
-## Le geste de l'arme id : {"duree", "impact", "vol"} (secondes, secondes, unités par seconde).
+## Le geste de l'arme id : {"duree", "depart", "vol"} (secondes, secondes, unités par seconde), d'après son
+## mouvement (data/outils_en_main.json « mouvements » et « projectiles »). depart : l'instant où le fer
+## touche, ou celui où le trait part.
 static func coup(id: String) -> Dictionary:
 	var c := reglages("coup")
-	return {"duree": float(c.get("duree_s", 0.8)), "impact": float(c.get("impact_s", 0.4)), "vol": float(c.get("vol_px_s", 300))}
+	var m := Outillage.reglages(Outillage.mouvement(geste_d_arme(), id))
+	var part: Dictionary = m.get("part", {})
+	var trait_: Dictionary = Donnees.outils_en_main.get("projectiles", {}).get(str(part.get("quoi", "")), {})
+	return {"duree": float(m.get("duree", c.get("duree_s", 0.8))),
+		"depart": float(part.get("t", m.get("impact", c.get("impact_s", 0.4)))),
+		"vol": float(trait_.get("vitesse", c.get("vol_px_s", 300)))}
+
+
+static func geste_d_arme() -> String:
+	return str(Donnees.personnage.get("gestes", {}).get("chasser", "lancer"))
 
 
 ## h frappe la bête o, ou dépèce sa dépouille. Le coup porte à l'instant où l'arme touche, pas à la fin
@@ -109,12 +120,15 @@ static func attaquer(o: Node, h: Node2D, meneur := true) -> void:
 	var c := coup(id)
 	if meneur and not Etat.invite:
 		accompagner(o, h, c["duree"])
-	var ou: Vector2 = o.position
-	h.geste(c["duree"], func(): _suite(o, h, meneur), ou, str(Donnees.personnage.get("gestes", {}).get("chasser", "lancer")))
-	var depart: float = float(c["impact"]) / maxf(0.1, h.sprite.speed_scale)
-	var vol: float = h.position.distance_to(ou) / maxf(1.0, float(c["vol"])) if arme_de_jet(id) else 0.0
+	h.geste(c["duree"], func(): _suite(o, h, meneur), o.position, geste_d_arme())
+	var depart: float = float(c["depart"]) / maxf(0.1, h.sprite.speed_scale)
+	var jet := arme_de_jet(id)
+	# même durée de vol que le trait dessiné (scripts/humain.gd, Lance)
+	var vol: float = clampf(h.position.distance_to(o.position) / maxf(1.0, float(c["vol"])), 0.12, 0.7) if jet else 0.0
 	h.au_moment(depart, vol, func(): if is_instance_valid(o): porter(o, h, meneur))
-	if not arme_de_jet(id):
+	if jet:
+		h.viser(o)
+	else:
 		h.se_fendre(o, portee_coup(o, meneur) * 0.7)
 
 

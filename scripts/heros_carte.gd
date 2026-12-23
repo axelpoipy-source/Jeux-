@@ -137,6 +137,7 @@ var _allure := 1.0                   # part de la marche pendant l'approche
 var _coups: Array = []               # [temps avant le départ du coup, temps de vol, action]
 var _fente: Node2D = null            # la bête vers laquelle il se fend en frappant
 var _fente_px := 0.0
+var _visee: Node2D = null            # la bête suivie, l'arc bandé
 var _recul_dir := Vector2.ZERO       # bousculé : il recule un instant
 var _recul_s := 0.0
 
@@ -152,7 +153,16 @@ func se_fendre(o: Node2D, distance: float) -> void:
 	_fente_px = distance
 
 
+## Arc bandé, il suit la bête des yeux : le trait part vers l'endroit où elle est.
+func viser(o: Node2D) -> void:
+	_visee = o
+
+
 func _suivre_les_coups(delta: float) -> void:
+	if _visee != null and (not is_instance_valid(_visee) or _coups.is_empty() or _coups[0][0] <= 0.0):
+		_visee = null
+	if _visee != null:
+		_effet_vers = _visee.position
 	for c in _coups.duplicate():
 		if c[0] > 0.0:
 			c[0] -= delta
