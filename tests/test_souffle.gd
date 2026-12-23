@@ -32,5 +32,24 @@ func _initialize() -> void:
 	var c = load("res://scripts/generateur_carte.gd").new(7)
 	verifier(c.morceau(0, 0) is Dictionary and Souffle.actif, "un appel ordinaire n'attend jamais, même pendant un travail partagé")
 	Souffle.finir()
+	# en pleine partie : des calculs par petites parts, coupés par des appels ordinaires ou abandonnés
+	var d1 = load("res://scripts/generateur_carte.gd").new(77)
+	var d2 = load("res://scripts/generateur_carte.gd").new(77)
+	var memes := true
+	var parts := 0
+	for k in 6:
+		var oublie := Souffle.Travail.new(d2.morceau_etale.bind(9 + k, 3))
+		for i in 12:
+			oublie.avancer(0.2)
+		oublie.abandonner()
+		var t := Souffle.Travail.new(d2.morceau_etale.bind(k, 4))
+		while not t.avancer(0.5):
+			parts += 1
+			if parts % 5 == 0:
+				d2.morceau(k, 5)
+			memes = memes and not Souffle.actif
+		memes = memes and str(t.resultat) == str(d1.morceau(k, 4))
+	verifier(memes, "calculé par petites parts, coupé ou abandonné : même monde, et rien ne reste en cours")
+	verifier(parts > 20, "le calcul se partage bien (%d parts)" % parts)
 	print("RÉUSSI" if echecs == 0 else "ÉCHOUÉ (%d)" % echecs)
 	quit(0 if echecs == 0 else 1)
