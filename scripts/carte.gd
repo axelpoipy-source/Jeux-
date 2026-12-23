@@ -1166,14 +1166,15 @@ func en_vue(p: Vector2) -> bool:
 
 
 ## L'objet sur lequel agir près de p : le plus proche à portée, en préférant celui où l'action est
-## possible puis la priorité d'action (boire passe après le reste). Le bord de l'eau compte.
+## possible puis la priorité d'action (boire passe après le reste). Le bord de l'eau compte. Ce que le
+## joueur a choisi de ne pas ramasser est passé sous silence (scripts/tri_ramassage.gd).
 func objet_proche(p: Vector2, portee: float, besoins: Dictionary = {}) -> Node:
 	var meilleur: Node = null
 	var note := -INF
 	var vise := Etat.geste_vise()
 	var vise_px := Etat.portee_visee(vise)
 	for o in autour(p, maxf(maxf(portee, _portee_max()), vise_px) + 6.0):
-		if not o.visible or not o.est_interactif():
+		if not o.visible or not o.est_interactif() or TriRamassage.ecarte(o):
 			continue
 		var d: float = p.distance_to(o.position)
 		var lim: float = maxf(portee, o.portee()) + o.rayon_solide + 6.0
@@ -1224,7 +1225,7 @@ func objet_a_ramasser(p: Vector2, r: float, actions: Array, exclus: Callable) ->
 		var d: float = p.distance_to(o.position) - o.rayon_solide
 		if d > r or d >= meilleure or not o.visible or not o.est_interactif():
 			continue
-		if not (str(o.def.get("action", "")) in actions) or exclus.call(o):
+		if not (str(o.def.get("action", "")) in actions) or exclus.call(o) or TriRamassage.ecarte(o):
 			continue
 		var v: Dictionary = o.verifier()
 		if not v["ok"]:
