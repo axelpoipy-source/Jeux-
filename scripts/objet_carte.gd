@@ -159,16 +159,19 @@ var _surveille := false          # le personnage est tout près : peut-être cac
 ## Appelé par le personnage dirigé pour les éléments qui l'entourent : seuls ceux-là regardent s'ils
 ## le cachent, tous les autres arbres dorment.
 func surveiller_personnage() -> void:
-	if not _surveille and sprite != null and _peut_cacher():
+	if not _surveille and sprite != null and (_peut_cacher() or _cache_le_but()):
 		_surveille = true
 		_revoir_traitement()
 
 
 ## Est-il devant ce que montre la flèche du guide ?
 func _cache_le_but() -> bool:
-	var b: Node2D = carte.a_voir
-	return is_instance_valid(b) and b != self and b.position.y < position.y - 2 and _peut_cacher() \
-			and rect_clic().has_point(b.position - Vector2(0, 5))
+	var b = carte.a_voir      # sans type : l'objet montré a pu quitter la carte entre-temps
+	if not is_instance_valid(b) or b == self or b.position.y >= position.y - 2 or z_index < 0 or def.get("plan", "") == "sol":
+		return false
+	# même un rondin, trop bas pour cacher quelqu'un, cachait la branche derrière lui (critique du 23/12)
+	var r := rect_clic()
+	return r.has_point(b.position - Vector2(0, 5)) or r.has_point(b.position - Vector2(0, 14))
 
 
 ## Assez grand pour cacher le personnage (data/carte/generation.json « translucide »).

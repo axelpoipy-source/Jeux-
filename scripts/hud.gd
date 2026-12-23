@@ -1157,12 +1157,40 @@ func _rafraichir_aide() -> void:
 func _agir_maintenu(delta: float) -> void:
 	var tenu: bool = _bouton_agir.is_pressed() \
 			or (InputMap.has_action("agir") and Input.is_action_pressed("agir"))
+	_suivre_entree(tenu)
 	if not tenu or _panneau != null or _capture != "" or not Etat.vivant:
 		_agir_tenu_s = 0.0
 		return
 	_agir_tenu_s += delta
 	if _agir_tenu_s >= float(Donnees.ramassage_continu.get("delai_s", 0.3)):
 		partie.ramasser_autour()
+
+
+## L'entrée d'une grotte visée à l'appui : on n'entre qu'en relâchant, et seulement si la touche tenue
+## n'a rien ramassé entre-temps (critique du 23/12 : le ramassage continu y menait sans le vouloir).
+## Toucher la grotte ou marcher dans son ouverture y entre toujours tout de suite.
+var _entree_visee: Node = null
+
+
+func _retenir_entree() -> bool:
+	_entree_visee = null
+	if _selection == null or not is_instance_valid(_selection) or not _selection.def.has("passage"):
+		return false
+	_entree_visee = _selection
+	return true
+
+
+func _suivre_entree(tenu: bool) -> void:
+	if _entree_visee == null:
+		return
+	var h: Node = partie.humain
+	if not is_instance_valid(_entree_visee) or _panneau != null or not Etat.vivant or h.occupe() or h.cible_objet != null \
+			or partie.objet_a_portee(h) != _entree_visee:
+		_entree_visee = null
+	elif not tenu:
+		var o := _entree_visee
+		_entree_visee = null
+		h.aller_agir(o)
 
 
 func _agir() -> void:
@@ -1190,6 +1218,8 @@ func _agir() -> void:
 		_montrer_outil(v)
 		return
 	rebondir(_bouton_agir)
+	if _retenir_entree():
+		return
 	partie.humain.aller_agir(_selection)
 
 
@@ -1654,7 +1684,8 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action("agir"):
 		if _selection != null and is_instance_valid(_selection) and _selection.has_method("verifier"):
 			_montrer_outil(_selection.verifier())
-		partie.agir_le_plus_proche()
+		if not _retenir_entree():
+			partie.agir_le_plus_proche()
 	elif event.is_action("zoom_plus"):
 		partie.zoomer(1)
 	elif event.is_action("zoom_moins"):
