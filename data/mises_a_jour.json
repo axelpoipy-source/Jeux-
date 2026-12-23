@@ -12,6 +12,10 @@
         {
           "icone": "ui/icone_logement.png",
           "texte": "La fenêtre « Chez soi » défile au doigt quand les meubles sont nombreux."
+        },
+        {
+          "icone": "ui/rebut.png",
+          "texte": "Au tas de rebut, la question pour jeter n'est plus coupée quand le nom est long."
         }
       ]
     },
