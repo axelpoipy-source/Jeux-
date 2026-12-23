@@ -54,10 +54,41 @@ func _process(_d: float) -> bool:
 	_outil_neuf()
 	_grotte_au_bouton()
 	_bulle_et_guide()
+	_nouvelle()
+	_foyer()
 	_fin()
 	print("RÉUSSI" if echecs == 0 else "ÉCHOUÉ : %d" % echecs)
 	quit(1 if echecs else 0)
 	return true
+
+
+## « Nouvelle » ne relance rien au premier toucher : elle demande, et renoncer ramène aux Réglages.
+func _nouvelle() -> void:
+	var e := root.get_node("Etat")
+	var avant := [e.graine, e.temps_jeu, p.humain]
+	p.hud._ouvrir("menu")
+	for b in p.hud._panneau.find_children("*", "Button", true, false):
+		if b.text == "Nouvelle":
+			b.pressed.emit()
+			break
+	verifier(p.hud._panneau_nom == "nouvelle" and avant == [e.graine, e.temps_jeu, p.humain], "« Nouvelle » demande d'abord, la partie est intacte")
+	p.hud._panneau.find_child("Garder", true, false).pressed.emit()
+	verifier(p.hud._panneau_nom == "menu", "« Garder ma partie » ramène aux Réglages")
+	p.hud.fermer_panneau()
+
+
+## Passer derrière : un foyer garde toutes ses pierres, un four s'efface avec ses flammes.
+func _foyer() -> void:
+	for id in ["feu_camp", "feu_tribu", "four_potier"]:
+		var o = p.monde.placer_objet(id, p.humain.position + Vector2(0, 14))
+		o.surveiller_personnage()
+		for i in 30:
+			o._process(0.05)
+		var a: float = o.sprite.modulate.a
+		var flammes: Array = o._flammes.map(func(f): return f["vive"].modulate.a)
+		verifier(not o._flammes.is_empty() and (a == 1.0 if o._devant else a < 0.5) and flammes.all(func(x): return is_equal_approx(x, a)),
+			"derrière %s : d'un seul tenant (image %.2f, flammes %s)" % [id, a, flammes])
+		p.monde.retirer_objet(o)
 
 
 func _mots() -> void:

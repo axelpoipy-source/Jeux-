@@ -978,7 +978,13 @@ func _process(delta: float) -> void:
 		var a := float(tr.get("alpha", 0.5)) if cache or devant else 1.0
 		if cache and "cache_a" in h:
 			h.cache_a = Engine.get_process_frames()      # le personnage se cerne d'un liseré clair
+		if _devant != null:
+			a = 1.0      # un foyer bas et ouvert : effacer ses seules pierres du fond le coupait net en deux
 		sprite.modulate.a = move_toward(sprite.modulate.a, a, delta * 3.0)
+		for f in _flammes:      # le feu d'un four s'efface avec lui
+			for s in [f["vive"], f["faible"]]:
+				if s != null:
+					s.modulate.a = sprite.modulate.a
 
 
 # ------------------------------------------------------------------ bêtes

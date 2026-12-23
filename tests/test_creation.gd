@@ -39,7 +39,8 @@ func _initialize() -> void:
 	var ou: Vector2 = p.humain.position
 	E.inventaire["silex"] = 3
 	E.membres[0]["nom"] = "Ancien"
-	p.nouvelle_tentative(false)
+	p.hud._ouvrir("nouvelle")
+	p.hud._panneau.find_child("Recommencer", true, false).pressed.emit()
 	await process_frame
 	verifier(p.creation != null and paused and not p.hud.visible, "nouvelle partie : l'écran s'ouvre, le jeu attend")
 	var r = p.creation._recit
