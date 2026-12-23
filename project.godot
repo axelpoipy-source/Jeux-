@@ -23,6 +23,7 @@ Donnees="*res://scripts/donnees.gd"
 Etat="*res://scripts/etat_jeu.gd"
 Technologies="*res://scripts/technologies.gd"
 Sons="*res://scripts/sons.gd"
+Cadence="*res://scripts/cadence.gd"
 
 [display]
 

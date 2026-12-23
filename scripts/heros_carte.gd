@@ -668,6 +668,8 @@ func _poser_lisere() -> void:
 func _process(delta: float) -> void:
 	if sprite == null:
 		return
+	if carte and carte.heros == self:
+		delta = Cadence.pas(delta)
 	_maj_lisere(delta)
 	if carte and carte.heros == self and Engine.get_process_frames() % 6 == 0:
 		for o in carte.autour(position, 200.0):

@@ -186,6 +186,13 @@ def ic_copier(t):
         t.rect(11, y, 17, y, "terre_3")
 
 
+def ic_fluidite(t):
+    """Relevé de fluidité : trois filets d'eau qui coulent, réguliers."""
+    for y, c in ((5, "ciel_3"), (11, "eau_2"), (17, "ciel_3")):
+        for x in range(3, 21):
+            t.rect(x, round(y + 1.6 * math.sin(x * math.pi / 4.5)), x, round(y + 1.6 * math.sin(x * math.pi / 4.5)) + 1, c)
+
+
 def ic_plume(t):
     """La plume d'un joueur, claire : le jeu la teinte à sa couleur."""
     t.poly([(8, 1), (11, 5), (10, 10), (8, 12), (6, 10), (5, 5)], "gris_5")
@@ -209,6 +216,7 @@ def tout():
     icone("ui/reglages/inviter.png", ic_inviter)
     icone("ui/reglages/chercher.png", ic_chercher)
     icone("ui/reglages/copier.png", ic_copier)
+    icone("ui/reglages/fluidite.png", ic_fluidite)
     icone("ui/reglages/plume.png", ic_plume, 16)
     print("Icônes des réglages générées.")
 

@@ -1061,7 +1061,7 @@ func _process(delta: float) -> void:
 	interieurs.suivre()
 	_approche_grotte(delta)
 	if humain and camera:
-		_cadrer(delta)
+		_cadrer(Cadence.pas(delta))
 	_depuis_sauvegarde += delta
 	_suivre_venant(delta)
 	if monde and humain and Engine.get_process_frames() % 30 == 0:
