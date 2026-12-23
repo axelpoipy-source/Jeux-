@@ -2,7 +2,8 @@ extends Control
 ## La carte du monde dans sa fenêtre (hud._remplir_carte) : la peau où la tribu a tracé ce qu'elle a
 ## vu (scripts/atlas.gd), les lieux remarqués, ce qu'elle a bâti, ses membres et le personnage choisi.
 ## Glisser (doigt ou souris) la déplace ; molette, boutons ou touches + / - zooment ; les touches de
-## direction la font défiler. Toucher la carte y pose un repère, toucher un repère du joueur le change,
+## direction la font défiler. Le fond (assets/shaders/carte_monde.gdshader), les symboles semés dessus et
+## les routes se peignent dans un atelier à part (SubViewport), seulement quand la carte bouge. Toucher la carte y pose un repère, toucher un repère du joueur le change,
 ## le montre ou le cache à l'écran de jeu, ou le retire. Les repères gardent leur taille quel que soit le zoom.
 
 ## Un repère du joueur a changé (l'œil sous la carte s'accorde).
@@ -23,9 +24,14 @@ var _bulle: PanelContainer = null   # choix du symbole d'un repère
 var _point := Vector2.ZERO          # là où il sera posé (unités du monde)
 var _epingle := ""                  # clé du repère que l'on change ("" : un nouveau)
 var _textures := {}
-var _fond := Color.BLACK
 var _encre := Color.BLACK
-var _grain: ImageTexture = null     # grain de la peau (fixe, tiré d'un hachage : rien d'aléatoire)
+var _atelier: SubViewport = null    # la carte peinte au pixel fin, sans les repères
+var _sol: ColorRect = null
+var _calque: Node2D = null          # symboles et routes ; se déplace avec la carte
+var _semes: Dictionary = {}         # morceau -> son dessin de symboles, au zoom courant
+var _traces: Node2D = null          # routes
+var _planche: Texture2D = null
+const FOND := preload("res://assets/shaders/carte_monde.gdshader")
 
 
 func preparer(a: Atlas, h: Node, p: Node) -> void:
@@ -37,7 +43,6 @@ func preparer(a: Atlas, h: Node, p: Node) -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	focus_mode = Control.FOCUS_NONE
 	var conf: Dictionary = Donnees.atlas
-	_fond = Donnees.couleur(str(conf.get("fond", "peau_5")))
 	_encre = Donnees.couleur(str(conf.get("encre", "terre_1")))
 	_zoom_i = clampi(int(conf.get("zoom_defaut", 1)), 0, _zooms().size() - 1)
 	var ici := _ici()
@@ -47,6 +52,10 @@ func preparer(a: Atlas, h: Node, p: Node) -> void:
 	if r[0] != null:
 		_tex = ImageTexture.create_from_image(r[0])
 		_coin = r[1]
+	if _region < 0:
+		atlas.noter_routes()
+	_monter_atelier()
+	resized.connect(queue_redraw)
 	recentrer()
 
 
@@ -75,6 +84,7 @@ func zoomer(sens: int) -> void:
 	var z := clampi(_zoom_i + sens, 0, _zooms().size() - 1)
 	if z != _zoom_i:
 		_zoom_i = z
+		_ramasser()
 		_fermer_bulle()
 		Sons.interface("ouvrir")
 		queue_redraw()
@@ -87,40 +97,161 @@ func _a_l_ecran(c: Vector2) -> Vector2:
 	return ((size / 2 + (c - _centre) * _zoom()) * e).round() / e
 
 
-## Le grain de la peau : de petites taches plus sombres ou plus claires, toujours les mêmes.
-func _faire_grain() -> void:
-	var e := Donnees.ECHELLE_ART
-	var w := maxi(1, int(size.x) * e)
-	var h := maxi(1, int(size.y) * e)
-	var img := Image.create(w, h, false, Image.FORMAT_RGBA8)
-	var sombre := Donnees.couleur(str(Donnees.atlas.get("grain_sombre", "peau_4")))
-	var clair := Donnees.couleur(str(Donnees.atlas.get("grain_clair", "sable_3")))
-	var part := int(float(Donnees.atlas.get("grain_part", 0.04)) * 1000.0)
-	for y in h:
-		for x in w:
-			var v := posmod(hash([x / 2, y, "peau"]), 1000)
-			if v < part:
-				img.set_pixel(x, y, sombre)
-			elif v > 1000 - part / 3:
-				img.set_pixel(x, y, clair)
-	_grain = ImageTexture.create_from_image(img)
+## L'atelier : le sol au pinceau du shader, puis les symboles et les routes.
+func _monter_atelier() -> void:
+	var conf: Dictionary = Donnees.atlas
+	_atelier = SubViewport.new()
+	_atelier.disable_3d = true
+	_atelier.gui_disable_input = true
+	_atelier.canvas_item_default_texture_filter = Viewport.DEFAULT_CANVAS_ITEM_TEXTURE_FILTER_NEAREST
+	_atelier.render_target_update_mode = SubViewport.UPDATE_DISABLED
+	add_child(_atelier)
+	_sol = ColorRect.new()
+	var mat := ShaderMaterial.new()
+	mat.shader = FOND
+	for c in [["fond", "peau_5"], ["grain_sombre", "peau_4"], ["grain_clair", "sable_3"], ["encre", "terre_1"],
+			["encre_berge", "eau_1"], ["hachure", "peau_3"]]:
+		mat.set_shader_parameter(c[0], Donnees.couleur(str(conf.get(c[0], c[1]))))
+	mat.set_shader_parameter("grain_part", float(conf.get("grain_part", 0.04)))
+	# une ligne de teintes par terrain : base, clair, sombre, touche
+	var terrains: Array = atlas.carte.gen.terrains
+	var teintes := Image.create(4, terrains.size(), false, Image.FORMAT_RGBA8)
+	var parts: Array[Vector4] = []
+	for k in terrains.size():
+		var d: Dictionary = conf["terrains"].get(terrains[k]["id"], {})
+		var l: Array = d.get("teintes", ["pierre_2", "pierre_2", "pierre_2", "pierre_2"])
+		for x in 4:
+			teintes.set_pixel(x, k, Donnees.couleur(str(l[x])))
+		parts.append(Vector4(1.0 if terrains[k].has("eau") else 0.0, float(d.get("part", 0.0)), float(d.get("relief", 0.0)), 0.0))
+	parts.resize(16)
+	mat.set_shader_parameter("teintes", ImageTexture.create_from_image(teintes))
+	mat.set_shader_parameter("parts", parts)
+	if _tex:
+		mat.set_shader_parameter("cases", _tex)
+	else:
+		mat.set_shader_parameter("cases", ImageTexture.create_from_image(Image.create(1, 1, false, Image.FORMAT_RGBA8)))
+	_sol.material = mat
+	_atelier.add_child(_sol)
+	_calque = Node2D.new()
+	_atelier.add_child(_calque)
+	_planche = ImageTexture.create_from_image(Donnees.image_art(str(Donnees.symboles_carte["feuille"])))
+
+
+## Pixels fins par case, au zoom courant.
+func _finesse() -> float:
+	return _zoom() * Donnees.ECHELLE_ART
+
+
+## Peint la carte là où elle est : le sol, puis ce qui y est semé dans les morceaux en vue (chacun
+## n'est semé qu'une fois par zoom, ensuite le calque ne fait que glisser).
+func _peindre() -> void:
+	var toile := Vector2i(size * Donnees.ECHELLE_ART)
+	if toile.x < 2 or toile.y < 2:
+		return
+	var f := _finesse()
+	var coin := (_a_l_ecran(Vector2(_coin)) * Donnees.ECHELLE_ART).round()
+	_atelier.size = toile
+	_sol.size = Vector2(toile)
+	var mat: ShaderMaterial = _sol.material
+	mat.set_shader_parameter("toile", Vector2(toile))
+	mat.set_shader_parameter("coin", coin)
+	mat.set_shader_parameter("px", f)
+	_calque.position = coin
+	if _tex:
+		var cote := atlas.n * f
+		# un morceau de plus en bas : la cime d'un mont dépasse du sien
+		var de := Vector2i((-coin / cote).floor())
+		var a := Vector2i(((Vector2(toile) - coin) / cote).floor()) + Vector2i(0, 1)
+		var m0 := atlas.morceau_de_case(_coin.x, _coin.y)
+		for y in range(maxi(0, de.y), mini(_tex.get_height() / atlas.n - 1, a.y) + 1):
+			for x in range(maxi(0, de.x - 1), mini(_tex.get_width() / atlas.n - 1, a.x + 1) + 1):
+				var m := m0 + Vector2i(x, y)
+				if not _semes.has(m) and atlas.vus.has(m) and atlas.region(m) == _region:
+					_semer(m, y)
+		if _traces == null and _region < 0 and not atlas.chemins.is_empty():
+			_traces = Node2D.new()
+			_traces.z_index = 4000
+			_traces.draw.connect(_tracer_routes)
+			_calque.add_child(_traces)
+	_atelier.render_target_update_mode = SubViewport.UPDATE_ONCE
+
+
+## Sème les symboles du morceau m ; rang : sa rangée, les plus basses devant.
+func _semer(m: Vector2i, rang: int) -> void:
+	var no := Node2D.new()
+	no.z_index = mini(rang, 3999)
+	var f := _finesse()
+	var niveau := str(maxi(2, int(f)))
+	var plan: Dictionary = Donnees.symboles_carte["symboles"]
+	# de très loin, un symbole sur quelques-uns suffit
+	var garde := float(Donnees.atlas.get("semis_de_loin", 0.25)) if f < 2.0 else 1.0
+	no.draw.connect(func():
+		for s in atlas.semis(m):
+			if garde < 1.0 and float((s[1] >> 3) % 100) >= garde * 100.0:
+				continue
+			var l: Array = plan[s[0]][niveau]
+			var r: Array = l[s[1] % l.size()]
+			var p: Vector2 = ((s[2] - Vector2(_coin)) * f).round() - Vector2(int(r[2]) / 2, int(r[3]))
+			no.draw_texture_rect_region(_planche, Rect2(p, Vector2(r[2], r[3])), Rect2(r[0], r[1], r[2], r[3])))
+	_calque.add_child(no)
+	_semes[m] = no
+
+
+## Les routes vues : une piste en pointillé, une voie pavée d'un trait plein bordé d'encre.
+func _tracer_routes() -> void:
+	var conf: Dictionary = Donnees.atlas.get("routes", {})
+	var f := _finesse()
+	var epais := maxf(1.0, roundf(f * float(conf.get("largeur_cases", 0.4))))
+	var bord := Donnees.couleur(str(conf.get("bord", "terre_1")))
+	var piste := Donnees.couleur(str(conf.get("piste", "terre_2")))
+	var pave := Donnees.couleur(str(conf.get("pavee", "sable_3")))
+	for cle in atlas.chemins:
+		var ch: Dictionary = atlas.chemins[cle]
+		var pts: Array = ch["points"]
+		var marques: Array[Vector2] = []
+		var reste := 0.0
+		for k in range(0, pts.size() - 3, 2):
+			if pts[k] == null or pts[k + 2] == null:
+				continue
+			var a := Vector2(pts[k], pts[k + 1])
+			var b := Vector2(pts[k + 2], pts[k + 3])
+			var ecart := (epais if ch["pavee"] else epais * 2.5) * atlas.case_u / f
+			var d := reste
+			while d < a.distance_to(b):
+				var p := a.move_toward(b, d)
+				if atlas.vu_a(p):
+					marques.append((((p / atlas.case_u) - Vector2(_coin)) * f).round())
+				d += ecart
+			reste = d - a.distance_to(b)
+		if f >= 2.0:
+			for p in marques:
+				_traces.draw_rect(Rect2(p - Vector2.ONE, Vector2(epais, epais) + Vector2(2, 2)), bord if ch["pavee"] else pave)
+		for p in marques:
+			_traces.draw_rect(Rect2(p, Vector2(epais, epais)), pave if ch["pavee"] else piste)
+
+
+## Oublie ce qui est semé : le zoom a changé.
+func _ramasser() -> void:
+	for m in _semes:
+		_semes[m].queue_free()
+	_semes.clear()
+	if _traces != null:
+		_traces.queue_free()
+	_traces = null
 
 
 func _draw() -> void:
-	draw_rect(Rect2(Vector2.ZERO, size), _fond)
-	if _grain == null or Vector2(_grain.get_size()) != size * Donnees.ECHELLE_ART:
-		_faire_grain()
-	draw_texture_rect(_grain, Rect2(Vector2.ZERO, size), false)
-	var z := _zoom()
-	if _tex:
-		var o := _a_l_ecran(Vector2(_coin))
-		draw_texture_rect(_tex, Rect2(o, Vector2(_tex.get_size()) * z), false)
+	_peindre()
+	draw_texture_rect(_atelier.get_texture(), Rect2(Vector2.ZERO, size), false)
 	var cu: float = atlas.case_u
-	var t_ic := int(Donnees.atlas.get("taille_icones", 10))
+	var tailles: Array = Donnees.atlas.get("tailles_icones", [10])
+	var t_ic := int(tailles[mini(_zoom_i, tailles.size() - 1)])
 	# lieux remarqués (grotte, filon, campement abandonné…)
 	var conf_lieux: Dictionary = Donnees.atlas.get("lieux", {})
 	for cle in atlas.lieux:
 		var l: Dictionary = atlas.lieux[cle]
+		if not conf_lieux.has(l["id"]):
+			continue
 		_repere(_texture(str(conf_lieux.get(l["id"], "")), str(l["id"]), t_ic), Vector2(l["x"], l["y"]) / cu)
 	# repères des autres systèmes (villages, routes…)
 	for cle in atlas.marques:
@@ -128,7 +259,10 @@ func _draw() -> void:
 		var ic := str(mq["icone"])
 		_repere(_texture(ic if ic.ends_with(".png") else "", ic, t_ic), Vector2(mq["x"], mq["y"]) / cu, false, mq.get("au_bord", false))
 	# ce que la tribu a bâti, le feu de la tribu en dernier (par-dessus)
-	var conf_places: Dictionary = Donnees.atlas.get("places", {})
+	var conf_places: Dictionary = Donnees.atlas.get("places", {}).duplicate()
+	if _zoom_i >= int(Donnees.atlas.get("places_de_pres_zoom", 3)):
+		for id in Donnees.atlas.get("places_de_pres", []):
+			conf_places[id] = ""
 	var camp_id: String = Donnees.population["tribu"].get("camp_objet", "feu_tribu")
 	var feux := []
 	for o in atlas.carte.places:
@@ -142,12 +276,12 @@ func _draw() -> void:
 		_repere(_texture(str(conf_places[camp_id]), camp_id, t_ic), o.position / cu)
 	# la tribu, puis le personnage choisi
 	if partie:
-		var tr := Donnees.texture(str(Donnees.atlas.get("repere_tribu", "ui/carte_tribu.png")))
+		var tr := atlas.image_epingle(str(Donnees.atlas.get("repere_tribu", "ui/carte_tribu.png")), hud._barre_tactile)
 		for id in partie.humains:
 			var h = partie.humains[id]
 			if is_instance_valid(h) and h != partie.humain:
 				_repere(tr, h.position / cu, true)
-		_repere(Donnees.texture(str(Donnees.atlas.get("repere_heros", "ui/carte_heros.png"))), _ici() / cu)
+		_repere(atlas.image_epingle(str(Donnees.atlas.get("repere_heros", "ui/carte_heros.png")), hud._barre_tactile), _ici() / cu)
 	# les repères du joueur, par-dessus tout ; pâles s'ils ne se montrent pas à l'écran de jeu
 	for cle in atlas.epingles:
 		var ep: Dictionary = atlas.epingles[cle]
@@ -194,17 +328,66 @@ func _loin(c: Vector2, milieu: Vector2, t: Vector2) -> void:
 	draw_string(police, Vector2(x, clampf(milieu.y + corps * 0.35, corps, size.y - 2.0)).round(), mot, HORIZONTAL_ALIGNMENT_LEFT, -1, corps, _encre)
 
 
-## Icône d'un repère : l'image donnée, sinon le dessin de l'objet en petit (hud._icone_objet).
+## Icône d'un repère : l'image donnée, sinon le dessin de l'objet en petit.
 func _texture(chemin: String, id: String, taille: int) -> Texture2D:
-	var cle := chemin + "|" + id
+	var cle := "%s|%s|%d" % [chemin, id, taille]
 	if not _textures.has(cle):
 		var t: Texture2D = null
 		if chemin != "":
 			t = Donnees.texture(chemin)
-		elif hud and hud.has_method("_icone_objet"):
-			t = hud._icone_objet(id, taille)
-		_textures[cle] = t
+		else:
+			t = _miniature(id, taille)
+		_textures[cle] = _cerner(t) if t != null else null
 	return _textures[cle]
+
+
+## Le dessin d'un objet réduit à cette taille (unités d'interface), en moyennant ses pixels : les bords
+## restent francs, sans les trous d'une réduction au plus proche.
+func _miniature(id: String, taille: int) -> Texture2D:
+	var sp: Dictionary = atlas.carte.def_carte(id).get("sprite", {}) if Donnees.objets.has(id) else {}
+	if not sp.has("feuille"):
+		return null
+	var img := Donnees.image_art(str(sp["feuille"]))
+	var e := Donnees.ECHELLE_ART
+	if sp.has("cadre"):
+		img = img.get_region(Rect2i(0, 0, int(sp["cadre"][0]) * e, int(sp["cadre"][1]) * e))
+	var util := img.get_used_rect()
+	if util.size.x > 0 and util.size.y > 0:
+		img = img.get_region(util)
+	var k := float(taille * e) / maxi(img.get_width(), img.get_height())
+	if k < 1.0:
+		img.resize(maxi(1, roundi(img.get_width() * k)), maxi(1, roundi(img.get_height() * k)), Image.INTERPOLATE_TRILINEAR)
+	for y in img.get_height():
+		for x in img.get_width():
+			var c := img.get_pixel(x, y)
+			img.set_pixel(x, y, Color(c, 1.0) if c.a > 0.3 else Color(0, 0, 0, 0))
+	return ImageTexture.create_from_image(img)
+
+
+## Le même dessin cerné d'un pixel clair : il se détache des arbres semés autour.
+func _cerner(t: Texture2D) -> Texture2D:
+	var src := t.get_image()
+	src.convert(Image.FORMAT_RGBA8)
+	var clair := Donnees.couleur(str(Donnees.atlas.get("cerne_icones", "ciel_4")))
+	var l := src.get_width() + 2
+	var h := src.get_height() + 2
+	var img := Image.create(l, h, false, Image.FORMAT_RGBA8)
+	var silhouette := Image.create(src.get_width(), src.get_height(), false, Image.FORMAT_RGBA8)
+	silhouette.fill(clair)
+	var tout := Rect2i(Vector2i.ZERO, src.get_size())
+	for d: Vector2i in [Vector2i(0, 1), Vector2i(2, 1), Vector2i(1, 0), Vector2i(1, 2)]:
+		img.blit_rect_mask(silhouette, src, tout, d)
+	# les creux au milieu du dessin ne sont pas un bord : on les laisse sombres
+	var creux := Donnees.couleur(str(Donnees.atlas.get("encre", "terre_1")))
+	for y in range(1, src.get_height() - 1):
+		for x in range(1, src.get_width() - 1):
+			if src.get_pixel(x, y).a < 0.5 and src.get_pixel(x - 1, y).a + src.get_pixel(x + 1, y).a \
+					+ src.get_pixel(x, y - 1).a + src.get_pixel(x, y + 1).a > 2.5:
+				img.set_pixel(x + 1, y + 1, creux)
+	img.blend_rect(src, tout, Vector2i.ONE)
+	var res := ImageTexture.create_from_image(img)
+	res.set_size_override(Vector2i(l, h) / Donnees.ECHELLE_ART)
+	return res
 
 
 func _gui_input(event: InputEvent) -> void:

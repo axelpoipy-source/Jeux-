@@ -24,6 +24,7 @@ var _construits: Dictionary = {} # clé d'établissement -> {"sig", "noeuds", "z
 var noeuds: Array = []           # tout ce que le monde vivant a posé (vu par carte._tous)
 var _zones: Dictionary = {}      # morceau -> [[position, rayon]] : places prises par les bâtiments
 var _routes_dessin: Node2D = null
+var routes_connues: Array = []       # routes à la dernière mise à jour (la carte du monde les retient)
 var _routes_points: Dictionary = {} # clé de route -> points candidats (sans l'eau), calculés une fois
 var _routes_bloquees: Dictionary = {}
 var _convois: Dictionary = {}    # clé de convoi -> [noeuds]
@@ -644,6 +645,7 @@ func _maj_routes(hp: Vector2, t: float) -> void:
 	var redessiner := hp.distance_to(_dernier_dessin) > 160.0 or _t_dessin >= 5.0
 	var actif := float(conf().get("rayon_actif_u", 1150))
 	var liste := routes(hp, t)
+	routes_connues = liste
 	if redessiner:
 		_t_dessin = 0.0
 		_dernier_dessin = hp
