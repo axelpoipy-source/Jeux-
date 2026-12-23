@@ -3163,6 +3163,8 @@
           "vitesse_retour_px_s": 16,
           "haleine_s": 3.5,
           "haleine_haut_px": 12,
+          "piste_px": 40,
+          "message_piste": "Des traces d'ours. Sa grotte n'est pas loin.",
           "message_vue": "Des os, des poils… un ours vit dans cette grotte.",
           "message_hiver": "Un ours dort dans cette grotte tout l'hiver.",
           "message_dedans": "Un ours dort là. Ne le réveille pas.",

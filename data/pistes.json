@@ -32,6 +32,10 @@
   },
   "objets": {
     "note": "Lieux d'un objet que la carte pose hors des règles de peuplement (flancs de montagne, bords de l'eau…).",
+    "ossements_ours": [
+      "foret",
+      "montagne"
+    ],
     "flanc_gris": [
       "montagne",
       "collines"

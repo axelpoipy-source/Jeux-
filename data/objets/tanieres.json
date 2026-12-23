@@ -27,6 +27,54 @@
         }
       },
       "z": -2
+    },
+    {
+      "id": "piste_ours_0",
+      "nom": "traces d'ours",
+      "plan": "decor",
+      "z": -2,
+      "sans_ombre": true,
+      "sprite": {
+        "feuille": "sprites/carte/piste_ours_0.png",
+        "cadre": [48, 48],
+        "animations": {"idle": {"ligne": 0, "frames": 1, "fps": 1}}
+      }
+    },
+    {
+      "id": "piste_ours_1",
+      "nom": "traces d'ours",
+      "plan": "decor",
+      "z": -2,
+      "sans_ombre": true,
+      "sprite": {
+        "feuille": "sprites/carte/piste_ours_1.png",
+        "cadre": [48, 48],
+        "animations": {"idle": {"ligne": 0, "frames": 1, "fps": 1}}
+      }
+    },
+    {
+      "id": "piste_ours_2",
+      "nom": "traces d'ours",
+      "plan": "decor",
+      "z": -2,
+      "sans_ombre": true,
+      "sprite": {
+        "feuille": "sprites/carte/piste_ours_2.png",
+        "cadre": [48, 48],
+        "animations": {"idle": {"ligne": 0, "frames": 1, "fps": 1}}
+      }
+    },
+    {
+      "id": "piste_ours_3",
+      "nom": "traces d'ours",
+      "plan": "decor",
+      "z": -2,
+      "sans_ombre": true,
+      "sprite": {
+        "feuille": "sprites/carte/piste_ours_3.png",
+        "cadre": [48, 48],
+        "animations": {"idle": {"ligne": 0, "frames": 1, "fps": 1}}
+      }
     }
   ]
 }

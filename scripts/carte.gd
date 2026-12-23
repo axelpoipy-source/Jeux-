@@ -481,6 +481,7 @@ func _poser(e: Dictionary, o: Dictionary) -> void:
 	obj.habitee = o.get("habitee", "")
 	if o.has("taniere"):
 		obj.loger(o["taniere"], o.get("dedans", false))
+		obj.piste = o.get("piste", [])
 	if o.has("troupeau"):
 		if not troupeaux.has(o["troupeau"]):
 			troupeaux[o["troupeau"]] = {"centre": o["pos"], "cible": o["pos"], "membres": [], "fuite": -1.0,
