@@ -1983,6 +1983,24 @@
   "sprites/chantiers/palissade.png",
   "sprites/chantiers/menhir.png",
   "sprites/chantiers/four_fondeur.png",
-  "sprites/chantiers/champ_legumes.png"
+  "sprites/chantiers/champ_legumes.png",
+  "sprites/sommeil/couche_feuilles_1.png",
+  "sprites/sommeil/couche_feuilles_2.png",
+  "sprites/sommeil/couverture_feuilles_heros_pl.png",
+  "sprites/sommeil/couverture_feuilles_tribu_pl_enfant.png",
+  "sprites/sommeil/couverture_feuilles_tribu_pl_femme.png",
+  "sprites/sommeil/couverture_feuilles_tribu_pl_homme.png",
+  "sprites/sommeil/couverture_peaux_heros_pl.png",
+  "sprites/sommeil/couverture_peaux_tribu_pl_enfant.png",
+  "sprites/sommeil/couverture_peaux_tribu_pl_femme.png",
+  "sprites/sommeil/couverture_peaux_tribu_pl_homme.png",
+  "sprites/sommeil/heros_pl.png",
+  "sprites/sommeil/lit_feuilles_1.png",
+  "sprites/sommeil/lit_feuilles_2.png",
+  "sprites/sommeil/tribu_pl_enfant.png",
+  "sprites/sommeil/tribu_pl_femme.png",
+  "sprites/sommeil/tribu_pl_homme.png",
+  "sprites/sommeil/z.png",
+  "sprites/outils_main/filet_ouvert.png"
  ]
 }

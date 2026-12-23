@@ -4,6 +4,7 @@
     {
       "id": "tas_bois",
       "nom": "tas de bois",
+      "role": "Garde le feu de la tribu allumé toute la nuit, pour une bûche par jour.",
       "plan": "jeu",
       "categorie": "camp",
       "sprite": {
@@ -40,6 +41,7 @@
     {
       "id": "foyer_pierres",
       "nom": "foyer de pierres",
+      "role": "On y cuit la viande et le poisson, et l'on s'y réchauffe.",
       "plan": "jeu",
       "categorie": "camp",
       "sprite": {
@@ -109,6 +111,7 @@
     {
       "id": "cadre_tanner",
       "nom": "cadre à tanner",
+      "role": "On y tend les peaux pour en faire du cuir : vêtements, hutte, outils.",
       "plan": "jeu",
       "categorie": "camp",
       "sprite": {
@@ -147,6 +150,7 @@
     {
       "id": "aire_taille",
       "nom": "aire de taille",
+      "role": "On y débite le silex en éclats tranchants, pour les outils.",
       "plan": "jeu",
       "categorie": "camp",
       "sprite": {
@@ -185,6 +189,7 @@
     {
       "id": "sechoir",
       "nom": "séchoir à viande",
+      "role": "On y sèche la viande crue : séchée, elle ne se gâte plus.",
       "plan": "jeu",
       "categorie": "camp",
       "sprite": {
@@ -223,6 +228,7 @@
     {
       "id": "peau_provisions",
       "nom": "peau à provisions",
+      "role": "Une petite réserve : ce que la tribu rapporte s'y range, hors de ton sac.",
       "plan": "jeu",
       "categorie": "camp_plat",
       "sprite": {
@@ -261,6 +267,7 @@
     {
       "id": "remise",
       "nom": "remise à claies",
+      "role": "Une grande réserve couverte : elle contient bien plus qu'une peau à provisions.",
       "plan": "jeu",
       "categorie": "camp",
       "sprite": {
@@ -299,6 +306,7 @@
     {
       "id": "fosse_reserve",
       "nom": "fosse de réserve",
+      "role": "Une réserve bien fraîche : ce qui se gâte vite s'y garde.",
       "plan": "jeu",
       "categorie": "camp_plat",
       "sprite": {
@@ -336,6 +344,7 @@
     {
       "id": "hutte_herbes",
       "nom": "hutte d'herbes",
+      "role": "Un toit pour dormir. Touche-la pour t'y reposer.",
       "plan": "jeu",
       "categorie": "habitat",
       "sprite": {
@@ -368,6 +377,7 @@
     {
       "id": "hutte_mammouth",
       "nom": "hutte en os de mammouth",
+      "role": "Une grande hutte d'os et de cuir, faite pour les grands froids.",
       "plan": "jeu",
       "categorie": "habitat",
       "sprite": {
@@ -403,6 +413,7 @@
     {
       "id": "paroi_peinte",
       "nom": "paroi peinte",
+      "role": "Des peintures qui redonnent du cœur à la tribu, chaque jour.",
       "plan": "jeu",
       "categorie": "camp",
       "sprite": {
@@ -431,6 +442,7 @@
     {
       "id": "tumulus",
       "nom": "tumulus",
+      "role": "On y honore les morts : la tribu s'en porte mieux chaque jour.",
       "plan": "jeu",
       "categorie": "camp",
       "sprite": {
@@ -460,6 +472,7 @@
     {
       "id": "nasse",
       "nom": "nasse",
+      "role": "Un piège posé dans l'eau : il prend du poisson tout seul.",
       "plan": "jeu",
       "categorie": "camp_plat",
       "sprite": {
@@ -492,6 +505,7 @@
     {
       "id": "fumoir",
       "nom": "fumoir",
+      "role": "On y fume le poisson et on y sèche la viande : ils ne se gâtent plus.",
       "plan": "jeu",
       "categorie": "camp",
       "sprite": {
@@ -539,6 +553,7 @@
     {
       "id": "champ",
       "nom": "champ",
+      "role": "On y sème et on y récolte des céréales, sans avoir à en chercher.",
       "plan": "jeu",
       "categorie": "champ",
       "sprite": {
@@ -643,6 +658,7 @@
     {
       "id": "grenier",
       "nom": "grenier",
+      "role": "Une grande réserve, à l'abri des souris : grains et fruits s'y gardent.",
       "plan": "jeu",
       "categorie": "camp",
       "sprite": {
@@ -678,6 +694,7 @@
     {
       "id": "enclos",
       "nom": "enclos",
+      "role": "Des bêtes nourries au grain donnent de la viande et des peaux.",
       "plan": "jeu",
       "categorie": "camp",
       "sprite": {
@@ -714,6 +731,7 @@
     {
       "id": "four_potier",
       "nom": "four de potier",
+      "role": "On y cuit l'argile : des pots, puis des briques.",
       "plan": "jeu",
       "categorie": "camp",
       "sprite": {
@@ -804,6 +822,7 @@
     {
       "id": "trou_eau",
       "nom": "trou d'eau",
+      "role": "De l'eau au camp : toute la tribu y boit, plus besoin de rivière.",
       "plan": "jeu",
       "categorie": "camp",
       "sprite": {
@@ -835,6 +854,7 @@
     {
       "id": "puits",
       "nom": "puits",
+      "role": "De l'eau propre au camp : toute la tribu y boit, plus besoin de rivière.",
       "plan": "jeu",
       "categorie": "camp",
       "sprite": {
@@ -866,6 +886,7 @@
     {
       "id": "metier_tisser",
       "nom": "métier à tisser",
+      "role": "On y tisse les fibres en vêtements légers, contre la chaleur.",
       "plan": "jeu",
       "categorie": "camp",
       "sprite": {
@@ -904,6 +925,7 @@
     {
       "id": "palissade",
       "nom": "palissade",
+      "role": "Des pieux tout autour : la tribu dort tranquille et se porte mieux.",
       "plan": "jeu",
       "categorie": "camp",
       "sprite": {
@@ -932,6 +954,7 @@
     {
       "id": "menhir",
       "nom": "menhir",
+      "role": "Une pierre dressée dont la tribu est fière : elle s'en porte mieux.",
       "plan": "jeu",
       "categorie": "camp",
       "sprite": {
@@ -960,6 +983,7 @@
     {
       "id": "four_fondeur",
       "nom": "four de fondeur",
+      "role": "On y fond les minerais pour en tirer du métal.",
       "plan": "jeu",
       "categorie": "camp",
       "sprite": {

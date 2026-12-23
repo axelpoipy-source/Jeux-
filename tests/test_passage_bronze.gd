@@ -164,6 +164,22 @@ func _jauges() -> void:
 		noms.append(p.hud.nom_de_jauge(p.hud._besoins.position + Vector2(i * p.hud.PAS_RESERVOIR + 5.0, 6.0)))
 	for i in D.besoins.size():
 		verifier(str(noms[i]).begins_with(str(D.besoins[i]["nom"])), "la jauge se nomme : %s" % noms[i])
+	# le chiffre sous chaque jauge (Axel, 23/12) : 0 à 100, et 0 seulement quand c'est vraiment vide
+	verifier([0.0, 0.002, 0.254, 1.0, 4.0].map(p.hud.niveau_jauge) == [0, 1, 25, 100, 100], "le niveau s'écrit de 0 à 100")
+	# une vie qui chute alerte même encore haute ; une fois la chute finie, elle se calme
+	var conf: Dictionary = D.besoin("sante")["alerte_chute"]
+	var cle := ["essai", "sante"]
+	var t0: float = E.temps_jeu
+	p.hud._noter_chute(cle, 95.0, conf)
+	verifier(not p.hud.en_chute(cle), "vie stable : pas d'alerte")
+	for i in 5:
+		E.temps_jeu += 1.0
+		p.hud._noter_chute(cle, 94.0 - i, conf)
+	verifier(p.hud.en_chute(cle), "la vie tombe de 95 à 90 : alerte")
+	E.temps_jeu += float(conf["repit_s"]) + 1.0
+	p.hud._noter_chute(cle, 91.0, conf)
+	verifier(not p.hud.en_chute(cle), "elle remonte : plus d'alerte")
+	E.temps_jeu = t0
 	verifier(p.hud.nom_de_jauge(Vector2(400, 200)) == "", "ailleurs, rien n'est nommé")
 
 

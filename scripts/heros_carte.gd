@@ -20,6 +20,7 @@ var cible_objet: Node = null
 var _geste_restant := 0.0
 var _geste_fin: Callable
 var _enfant := false
+var _feuille := ""                   # dessin porté en ce moment (data/sommeil.json « gens »)
 var _tenue := ""
 var _revoir_tenue := 0.0
 var _cadences: Dictionary = {}       # animation -> [images par unité parcourue, fps]
@@ -42,7 +43,7 @@ var _icone_manque: Texture2D = null  # ce qui lui manque (eau, nourriture…) qu
 var _manque_dessine := ""
 var _suit := false                   # marche derrière le meneur (tribu sans feu)
 var _couche := false                 # allongé pour dormir (voir _coucher)
-var _offset_debout := Vector2.ZERO
+var _sommeil: Sommeil = null         # la couverture, le souffle et les z de celui qui dort
 var _effet: Dictionary = {}          # effet visuel du geste en cours (data/effets.json)
 var _effet_vers = null
 var _effet_attente := 0.0
@@ -52,7 +53,12 @@ var inaccessibles: Dictionary = {}   # objet -> temps de jeu jusqu'auquel on ne 
 var _sources: Dictionary = {}        # animation -> [feuille, ligne] (pour retrouver le suivi de la main)
 var _outil_main: Sprite2D = null     # l'outil tenu, dessiné dans la main pendant le geste
 var _outil_anim := ""                # animation de corps jouée avec l'outil en main
-var _outil_suivi: Array = []         # [x, y, angle] de la main, image par image
+var _outil_suivi: Array = []         # images du mouvement (scripts/outillage.gd)
+var _outil_mvt: Dictionary = {}      # réglages du mouvement joué
+var _outil_image := -1               # dernière image vue (pour faire partir la flèche une fois par coup)
+var _fils: Outillage.Fils = null     # corde de l'arc, ligne à pêcher
+var _decale := false                 # le corps avance avec le coup (sprite.offset)
+var _offset_pose := Vector2.ZERO
 var _outil_id := ""
 var distant := false                 # dirigé depuis un autre appareil (scripts/ensemble.gd)
 var couleur_joueur := ""             # couleur de palette de la plume du joueur qui le dirige
@@ -94,9 +100,11 @@ func mettre_a_jour_apparence() -> void:
 		decl = v.duplicate(true)
 	else:
 		decl["feuille"] = v
+	_feuille = str(decl["feuille"])
 	_cadences = FabriqueSprites.cadences(decl)
 	_sources = FabriqueSprites.sources(decl)
 	_outil_anim = ""
+	_decale = false
 	var ancien := sprite
 	sprite = FabriqueSprites.creer(decl)
 	if not enfant:
@@ -105,7 +113,14 @@ func mettre_a_jour_apparence() -> void:
 		sprite.flip_h = ancien.flip_h
 		ancien.queue_free()
 	add_child(sprite)
+	sprite.frame_changed.connect(_maj_outil_main)       # l'outil suit la main sans une image de retard
 	sprite.play(_nom_repos())
+	if _sommeil:
+		_sommeil.rhabiller()
+
+
+func feuille() -> String:
+	return _feuille
 
 
 func peut_travailler() -> bool:
@@ -159,25 +174,37 @@ static func anim_geste(def: Dictionary) -> String:
 func geste(duree: float, fin: Callable, vers = null, anim := "action") -> void:
 	annuler()
 	_lever()
+	_avancer_corps(Vector2.ZERO)
 	if duree <= 0.0:          # rien à faire que d'être là (entrer dans une grotte)
 		if fin.is_valid():
 			fin.call()
 		return
 	_geste_restant = maxf(0.05, duree)
 	_geste_fin = fin
-	Sons.geste(self, anim)
 	_effet = Effets.du_geste(anim)
 	_effet_vers = vers
 	_effet_attente = float(_effet.get("decalage_s", 0.3))
-	if anim == "dormir" and not sprite.sprite_frames.has_animation("dormir"):
-		_coucher(vers)
+	if anim == "dormir":
+		Sons.geste(self, anim)
+		_coucher(vers, _geste_restant)
 		return
 	sprite.speed_scale = 1.0
 	var tenu := _geste_outille(anim, vers)
 	if tenu != "":
+		# un nombre entier de coups : le dernier s'achève avec le geste
+		var un := float(_outil_mvt["duree"])
+		var allure := maxf(1.0, round(duree / un)) * un / duree
+		sprite.speed_scale = allure
 		sprite.play(tenu)
+		var impact := float(_outil_mvt.get("impact", 0.3)) / allure
+		Sons.geste(self, anim, impact, un / allure)
+		if not _effet.is_empty():
+			_effet = _effet.duplicate()
+			_effet["cadence_s"] = un / allure
+			_effet_attente = impact
 		_maj_outil_main()
 		return
+	Sons.geste(self, anim)
 	if not sprite.sprite_frames.has_animation(anim):
 		anim = Donnees.personnage.get("gestes", {}).get("_repli", {}).get(anim, "action")
 	if not sprite.sprite_frames.has_animation(anim):
@@ -197,66 +224,50 @@ func geste(duree: float, fin: Callable, vers = null, anim := "action") -> void:
 
 
 # ------------------------------------------------------------------ outil en main
-## Demande d'Axel (20/12) : le personnage dirigé se sert VISIBLEMENT de l'outil qu'il tient. Si
-## l'outil en main sert à ce geste (data/outils_en_main.json « animations »), on joue une
-## animation de corps sans outil dessiné, réduite aux images où le bras travaille, et l'outil
-## est dessiné dans la main image par image (« mains », « outils »). Renvoie le nom de cette
-## animation, ou "" (geste ordinaire : villageois, mains nues, feuille sans suivi).
+## Demande d'Axel (20/12, puis 23/12 pour la lance et tous les outils) : on se sert VISIBLEMENT de
+## l'outil qu'on tient, chacun à sa façon. Si l'outil sert à ce geste (data/outils_en_main.json
+## « animations »), on joue son mouvement (scripts/outillage.gd) et l'outil est dessiné dans la main
+## image par image. Un villageois prend le meilleur outil de la barre, comme pour travailler.
+## Renvoie le nom de cette animation, ou "" (geste ordinaire : mains nues, enfant).
 func _geste_outille(anim: String, vers) -> String:
 	_outil_anim = ""
-	if not selectionne:
-		return ""
-	var oem: Dictionary = Donnees.outils_en_main
-	var cfg = oem.get("animations", {}).get(anim)
+	var cfg = Donnees.outils_en_main.get("animations", {}).get(anim)
 	if not (cfg is Dictionary):
 		return ""
-	var id := Etat.en_main_pour(str(cfg.get("geste", "")))
-	var od: Dictionary = oem.get("outils", {}).get(id, {})
-	if id == "" or od.is_empty():
+	var action := str(cfg.get("geste", ""))
+	var id := Etat.en_main_pour(action) if selectionne else Etat.outil_pour(action)
+	var mvt := Outillage.mouvement(anim, id)
+	if mvt == "":
 		return ""
-	for corps in cfg.get("corps", []):
-		if not sprite.sprite_frames.has_animation(corps):
-			continue
-		var v := ""
-		var flip := sprite.flip_h
-		if vers is Vector2:
-			var d: Vector2 = vers - position
-			v = FabriqueSprites.vue(d, "")
-			if v != "" and FabriqueSprites.nom(sprite, corps, v) == corps:
-				v = ""
-			if v == "" and absf(d.x) > 1.0:
-				flip = d.x < 0.0
-		var nom := FabriqueSprites.nom(sprite, corps, v)
-		if not _animation_outillee(nom, id, float(cfg.get("vitesse", 1.0))):
-			continue
-		vue = v
-		sprite.flip_h = flip
-		return _outil_anim
-	return ""
+	var v := ""
+	var flip := sprite.flip_h
+	if vers is Vector2:
+		var d: Vector2 = vers - position
+		v = FabriqueSprites.vue(d, "")
+		if v == "" and absf(d.x) > 1.0:
+			flip = d.x < 0.0
+	if not _animation_outillee(Outillage.nom_anim(mvt, v), id):
+		return ""
+	vue = v
+	sprite.flip_h = flip
+	return _outil_anim
 
 
-## Prépare l'animation de corps « outil_<nom> » et l'outil id à dessiner dans la main ; faux si la
-## feuille n'a pas de suivi de la main pour cette animation. Sert aussi au personnage d'un autre
-## joueur (_suivre_reseau).
-func _animation_outillee(nom: String, id: String, allure := 1.0) -> bool:
-	var oem: Dictionary = Donnees.outils_en_main
-	var od: Dictionary = oem.get("outils", {}).get(id, {})
-	var src: Array = _sources.get(nom, [])
-	if od.is_empty() or src.is_empty():
+## Prépare le mouvement (nom d'animation de scripts/outillage.gd) et l'outil id à dessiner dans la
+## main ; faux si la feuille n'a pas les attitudes. Sert aussi au personnage d'un autre joueur
+## (_suivre_reseau).
+func _animation_outillee(nom: String, id: String) -> bool:
+	var mv := Outillage.lire_nom(nom)
+	var src: Array = _sources.get(FabriqueSprites.nom(sprite, "idle", mv[1]), [])
+	if Outillage.dessin(id).is_empty() or src.is_empty():
 		return false
-	var m: Dictionary = oem.get("mains", {}).get(src[0], {}).get(str(src[1]), {})
-	if m.is_empty():
+	var images := Outillage.preparer(sprite, src[0], mv[0], mv[1])
+	if images.is_empty():
 		return false
-	var nom_outil := "outil_" + nom
-	var sf := sprite.sprite_frames
-	if not sf.has_animation(nom_outil):
-		sf.add_animation(nom_outil)
-		sf.set_animation_speed(nom_outil, sf.get_animation_speed(nom) * allure)
-		sf.set_animation_loop(nom_outil, true)
-		for i in m.get("images", []):
-			sf.add_frame(nom_outil, sf.get_frame_texture(nom, int(i)))
-	_outil_anim = nom_outil
-	_outil_suivi = m.get("suivi", [])
+	_outil_anim = nom
+	_outil_suivi = images
+	_outil_mvt = Outillage.reglages(mv[0])
+	_outil_image = -1
 	_dessiner_tenu(id)
 	return true
 
@@ -297,35 +308,85 @@ func _montrer_tenu() -> bool:
 	if sprite.frame >= suivi.size() or (eau != null and str(eau.bateau) != ""):
 		return false
 	_dessiner_tenu(id)
-	var angle := float(Donnees.outils_en_main.get("reglages", {}).get("angle_repos", -60))
-	_poser_dans_la_main([suivi[sprite.frame][0], suivi[sprite.frame][1], angle])
+	var reg: Dictionary = Donnees.outils_en_main.get("reglages", {})
+	var angle := float(reg.get("angles_repos", {}).get(id, reg.get("angle_repos", -60)))
+	var im := {"x": suivi[sprite.frame][0], "y": suivi[sprite.frame][1], "angle": angle, "corde": 0.0, "ligne": 0.0, "trait": NAN}
+	_poser_dans_la_main(im)
 	return true
 
 
 ## Place l'outil dans la main d'après l'image en cours : pendant un geste outillé, ou au repos.
 func _maj_outil_main() -> void:
-	if _montrer_tenu():
+	var actif := _outil_anim != "" and sprite != null and sprite.animation == _outil_anim and sprite.frame < _outil_suivi.size() \
+			and (distant or occupe() and (not selectionne or Etat.en_main() == _outil_id))
+	_avancer_corps(_outil_suivi[sprite.frame]["corps"] if actif else Vector2.ZERO)
+	if not actif and _montrer_tenu():
 		_outil_main.visible = true
+		_outil_main.show_behind_parent = false
+		_fils.show_behind_parent = false
 		return
 	if _outil_main == null:
 		return
-	var actif := _outil_anim != "" and sprite != null and sprite.animation == _outil_anim and sprite.frame < _outil_suivi.size() \
-			and (distant or occupe() and Etat.en_main() == _outil_id)
 	_outil_main.visible = actif
-	if actif:
-		_poser_dans_la_main(_outil_suivi[sprite.frame])
+	if not actif:
+		if _fils:
+			_fils.visible = false
+		return
+	var im: Dictionary = _outil_suivi[sprite.frame]
+	_outil_main.visible = not im["cache"]
+	# de dos, une arme pointée devant soi passe derrière le corps
+	_poser_dans_la_main(im)
+	_outil_main.show_behind_parent = vue == "dos" and _outil_mvt.get("devant", false)
+	_fils.show_behind_parent = _outil_main.show_behind_parent
+	_faire_partir()
 
 
-## p : [x, y, angle] de la main, en unités du monde depuis l'origine du sprite.
-func _poser_dans_la_main(p: Array) -> void:
-	var od: Dictionary = Donnees.outils_en_main.get("outils", {}).get(_outil_id, {})
-	var n := int(Donnees.outils_en_main.get("reglages", {}).get("angles", 16))
-	var c := float(od.get("case", 32)) / 2.0          # taille d'une case en unités du monde
-	var k := posmod(int(round(float(p[2]) / (360.0 / n))), n)
-	if _outil_main.texture is AtlasTexture:
-		(_outil_main.texture as AtlasTexture).region = Rect2(k * c, 0, c, c)
-	_outil_main.flip_h = sprite.flip_h
-	_outil_main.position = sprite.position + Vector2(-float(p[0]) if sprite.flip_h else float(p[0]), float(p[1]))
+## Le corps suit le coup : il se fend vers la cible puis revient.
+func _avancer_corps(d: Vector2) -> void:
+	if d == Vector2.ZERO:
+		if _decale:
+			_decale = false
+			sprite.offset = _offset_pose
+		return
+	if not _decale:
+		_decale = true
+		_offset_pose = sprite.offset
+	sprite.offset = _offset_pose + Vector2(-d.x if sprite.flip_h else d.x, d.y)
+
+
+## Flèche, sagaie, filet : ils partent une fois par coup, à l'instant déclaré (« part »).
+func _faire_partir() -> void:
+	var part: Dictionary = _outil_mvt.get("part", {})
+	var avant := _outil_image
+	_outil_image = sprite.frame
+	if part.is_empty():
+		return
+	if _outil_image < avant:
+		avant = -1
+	var i := int(float(part["t"]) / float(_outil_mvt["duree"]) * _outil_suivi.size())
+	if avant < i and _outil_image >= i:
+		Outillage.envoyer(get_parent(), str(part["quoi"]), position + _outil_main.position, _point_vise(float(part.get("hauteur", 0.0))))
+
+
+## Le point travaillé par le geste, à hauteur unités du sol ; devant soi si on ne le connaît pas.
+func _point_vise(hauteur := 0.0) -> Vector2:
+	var devant := Outillage.sens(vue) * 40.0
+	if sprite.flip_h:
+		devant.x = -devant.x
+	return (_effet_vers if _effet_vers is Vector2 and not distant else position + devant) - Vector2(0, hauteur)
+
+
+## im : l'image du mouvement (x, y : la main, en unités du monde depuis l'origine du sprite).
+func _poser_dans_la_main(im: Dictionary) -> void:
+	Outillage.orienter(_outil_main, _outil_id, float(im["angle"]), sprite.flip_h)
+	_outil_main.position = sprite.position + Vector2(-float(im["x"]) if sprite.flip_h else float(im["x"]), float(im["y"]))
+	if _fils == null:
+		_fils = Outillage.Fils.new()
+		_fils.z_index = 1
+		add_child(_fils)
+	var quoi := str(_outil_mvt.get("part", {}).get("quoi", ""))
+	_fils.montrer(_outil_id, im, _outil_main.position, _point_vise() - position, sprite.flip_h,
+		Donnees.outils_en_main.get("projectiles", {}).get(quoi, {}))
 
 
 ## La recette en cours a son propre effet (allumer un feu : étincelles du kit d'allumage).
@@ -358,20 +419,31 @@ func _taille() -> Vector2:
 	return t.get_size() if t else Vector2(16, 26)
 
 
-## Dormir : sans dessin « allongé » dans sa feuille, le personnage se couche sur le côté, sur le lit
-## (vers) s'il y en a un, sinon là où il est ; il reste immobile jusqu'au réveil.
-func _coucher(vers) -> void:
-	if vers is Vector2:
+## Dormir (demande d'Axel du 23/12) : il s'allonge dans le lit (vers), tire la couverture et respire,
+## ou se blottit par terre ; scripts/sommeil.gd joue la scène. duree : temps de sommeil, réveil compris.
+func _coucher(vers, duree := INF) -> void:
+	var lit: Node2D = _lit_sous(vers if vers is Vector2 else position)
+	var reglage: Dictionary = Donnees.sommeil.get("lits", {}).get(lit.def.get("id", ""), {}) if lit else {}
+	if vers is Vector2 and not reglage.get("dedans", false):
 		position = vers + Vector2(0, 1)       # un rien devant le lit pour être dessiné par-dessus
 	_couche = true
 	vue = ""
-	sprite.play(_nom_repos())
-	sprite.speed_scale = 0.0
-	sprite.rotation = -PI / 2.0              # pieds à droite, tête à gauche
-	# décalage dans le repère de l'image tournée : le corps se pose au milieu du lit
-	# (sprite.position appartient au réglage « dans l'eau », on n'y touche pas)
-	_offset_debout = sprite.offset
-	sprite.offset += Vector2(6, 10)
+	_maj_outil_main()
+	_sommeil = Sommeil.new()
+	add_child(_sommeil)
+	_sommeil.commencer(self, lit, reglage, duree)
+	queue_redraw()
+
+
+## L'objet où l'on dort, posé en p (déduit de la place : un autre appareil n'envoie que la position).
+func _lit_sous(p: Vector2) -> Node2D:
+	if carte == null:
+		return null
+	for o in carte.places:
+		if is_instance_valid(o) and o.def.get("effet_besoins", {}).has("sommeil") \
+				and o.position.distance_to(p) <= float(Donnees.sommeil.get("rayon_lit_px", 3.0)):
+			return o
+	return null
 
 
 func dort() -> bool:
@@ -382,9 +454,11 @@ func _lever() -> void:
 	if not _couche:
 		return
 	_couche = false
-	sprite.rotation = 0.0
-	sprite.offset = _offset_debout
+	if _sommeil:
+		_sommeil.finir()
+		_sommeil = null
 	sprite.speed_scale = 1.0
+	queue_redraw()
 
 
 ## Liseré clair autour du personnage dirigé, quand un feuillage le couvre ou la nuit : il se dessine
@@ -902,7 +976,7 @@ func _draw() -> void:
 	for k in 12:
 		var a := TAU * k / 12.0
 		pts.append(Vector2(round(cos(a) * 6.0), round(sin(a) * 2.0) - 0.5))
-	if not en_bateau():         # sur l'eau, c'est l'embarcation qui porte l'ombre
+	if not en_bateau() and not _couche:         # sur l'eau, c'est l'embarcation qui porte l'ombre
 		draw_colored_polygon(pts, ombre)
 	# la tâche confiée, en petit au-dessus de la tête ; un liseré sous celui que l'on dirige
 	if selectionne and partie and partie.humains.size() > 1:
@@ -1057,7 +1131,7 @@ func _suivre_reseau(delta: float) -> void:
 	var anim: String = _reseau["anim"]
 	if sprite.animation != anim:
 		if anim.begins_with("outil_") and _reseau["outil"] != "":
-			_animation_outillee(anim.trim_prefix("outil_"), _reseau["outil"])
+			_animation_outillee(anim, _reseau["outil"])
 		if sprite.sprite_frames.has_animation(anim):
 			sprite.play(anim)
 	_maj_outil_main()

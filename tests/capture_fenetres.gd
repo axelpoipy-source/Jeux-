@@ -9,7 +9,7 @@ extends SceneTree
 ## l'imprimerie (âges intermédiaires : chêne, ferrures et enluminure).
 
 const TOUTES := ["sac", "camp", "tribu", "livre", "fabriquer", "arbre", "savoir", "fiche", "fiche_details", "menu", "aide",
-	"commandes", "maj", "carte", "defaite", "deuil"]
+	"commandes", "maj", "carte", "defaite", "deuil", "tri"]
 
 var _partie: Node
 var _n := 0

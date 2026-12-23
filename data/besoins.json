@@ -48,7 +48,8 @@
       "depart": 100,
       "baisse_par_s": -0.25,
       "seuil_alerte": 35,
-      "_doc": "Baisse négative : la santé remonte doucement. Elle tombe sous les morsures des prédateurs (Etat.blesser) ; à zéro, la mort est immédiate."
+      "alerte_chute": {"points": 3, "repit_s": 3},
+      "_doc": "alerte_chute : la jauge alerte aussi, même haute, dès que tant de points sont perdus d'affilée ; elle se calme après repit_s secondes de jeu sans perte. Baisse négative : la santé remonte doucement. Elle tombe sous les morsures des prédateurs (Etat.blesser) ; à zéro, la mort est immédiate."
     },
     {
       "id": "sommeil",
@@ -93,6 +94,7 @@
       "toit": "Il manque un toit pour dormir",
       "comblee": "Remonte à l'aube : manger, boire, un toit"
     },
+    "alerte_chute": {"points": 3, "repit_s": 3},
     "jours_pleins": 3
   },
   "effets_du_ciel": {
