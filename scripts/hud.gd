@@ -368,6 +368,7 @@ func initialiser() -> void:
 	pieces_atelier.clear()        # la peau de l'atelier d'une partie à l'autre : vide
 	_a_preparer = {}
 	_alertes.clear()
+	_chutes.clear()
 	_butin.vider()
 	_maj_stock()
 	_maj_vitesse()
@@ -787,7 +788,7 @@ func _taille_barre(tactile: bool) -> void:
 ## Place libre en haut de l'écran, entre les besoins et les icônes, en unités d'interface ; son bas
 ## est la ligne sous laquelle plus rien n'est recouvert.
 func place_en_haut() -> Rect2:
-	var gauche := _besoins.position.x + PAS_RESERVOIR * _facteur_jauges() * Donnees.besoins.size() + CadranSaisons.TAILLE + 28.0 * _facteur_jauges()   # réservoirs, cadran, ressenti, temps
+	var gauche := _besoins.position.x + _pas_jauge() * Donnees.besoins.size() + CadranSaisons.TAILLE + 28.0 * _facteur_jauges()   # réservoirs, cadran, ressenti, temps
 	var droite := _boutons.position.x - 6.0
 	return Rect2(gauche, 0, maxf(0.0, droite - gauche), _boutons.position.y + _cote_barre() + 3.0)
 
@@ -905,7 +906,7 @@ func _dessiner_besoins() -> void:
 	for b in Donnees.besoins:
 		var id: String = b["id"]
 		var v: float = besoins.get(id, 0.0) / float(b["max"])
-		var alerte: bool = besoins.get(id, 0.0) <= float(b.get("seuil_alerte", 0))
+		var alerte: bool = besoins.get(id, 0.0) <= float(b.get("seuil_alerte", 0)) or en_chute([m.get("id"), id])
 		_chiffre_jauge(Vector2(x, 0), v, alerte)
 		x += _nommer_jauge(x, str(b.get("nom", "")), v,
 			_reservoir(str(b.get("reservoir", "")), Vector2(x, _battement(ronges.has(id))), v, alerte, b.get("icone", "")))
@@ -951,6 +952,36 @@ static func niveau_jauge(v: float) -> int:
 	return 1 if n == 0 and v > 0.0 else n
 
 
+## Une vie qui chute alerte tout de suite, même encore haute (critique du 23/12 : de 95 à 60 en
+## blanc). Réglage : data/besoins.json « alerte_chute », sur un besoin ou sur « affichage_tribu ».
+var _chutes: Dictionary = {}      # clé -> [dernière valeur, points perdus d'affilée, instant de jeu de la dernière perte, points qui alertent]
+
+
+func _suivre_chutes() -> void:
+	for b in Donnees.besoins:
+		if b.has("alerte_chute"):
+			for m in Etat.membres:
+				_noter_chute([m["id"], b["id"]], float(m.get("besoins", {}).get(b["id"], 0.0)), b["alerte_chute"])
+	if Etat.gestion_tribu and Donnees.affichage_tribu.has("alerte_chute"):
+		_noter_chute(["tribu"], Etat.etat_tribu, Donnees.affichage_tribu["alerte_chute"])
+
+
+func _noter_chute(cle: Array, valeur: float, conf: Dictionary) -> void:
+	var c: Array = _chutes.get(cle, [valeur, 0.0, Etat.temps_jeu, 0.0])
+	if valeur < c[0]:
+		c[1] += c[0] - valeur
+		c[2] = Etat.temps_jeu
+	elif Etat.temps_jeu - c[2] > float(conf["repit_s"]):
+		c[1] = 0.0
+	c[0] = valeur
+	c[3] = float(conf["points"])
+	_chutes[cle] = c
+
+
+func en_chute(cle: Array) -> bool:
+	return _chutes.has(cle) and _chutes[cle][1] >= _chutes[cle][3]
+
+
 ## Le niveau en chiffre, centré sous un réservoir (demande d'Axel, 23/12) ; rouge en alerte. Écrit au
 ## pixel d'écran (demi-unité d'interface) et cerné de sombre, pour se lire sur la neige comme la nuit.
 func _chiffre_jauge(pos: Vector2, v: float, alerte: bool, ci: CanvasItem = null) -> void:
@@ -985,7 +1016,11 @@ func _battement(actif: bool) -> float:
 	return -1.0 if actif and Time.get_ticks_msec() % 600 < 200 else 0.0
 
 
-const PAS_RESERVOIR := 13.0     # un réservoir (12 unités) et un peu d'air
+const PAS_RESERVOIR := 15.0     # un réservoir (12 unités) et de l'air : deux « 100 » voisins ne se touchent pas
+
+
+func _pas_jauge() -> float:
+	return 26.0 if _barre_tactile else PAS_RESERVOIR      # au doigt, tout est deux fois plus grand sauf l'air
 
 
 ## Un réservoir : le récipient vide, puis le plein coupé à la hauteur du niveau (le contenu baisse
@@ -1015,7 +1050,7 @@ func _reservoir(base: String, pos: Vector2, v: float, alerte: bool, icone_secour
 	if haut < t.y:
 		ci.draw_texture_rect_region(plein, Rect2(pos + Vector2(0, haut), Vector2(t.x, t.y - haut)),
 			Rect2(0, haut, t.x, t.y - haut), m)
-	return PAS_RESERVOIR * k
+	return _pas_jauge() if k > 1.0 else PAS_RESERVOIR
 
 
 var _zones_contenu: Dictionary = {}
@@ -1080,9 +1115,10 @@ func _dessiner_tribu() -> void:
 	_chiffre_jauge(Vector2(x, 0), jours / float(conf.get("jours_pleins", 3)), jours < 1.0)
 	x += _reservoir(str(conf.get("vivres", "")), Vector2(x, 0), jours / float(conf.get("jours_pleins", 3)), jours < 1.0, "ui/vivres.png")
 	_zones_jauges.append([Rect2(debut, 0, x - debut, _haut_jauge()), str(noms.get("vivres", "%s")) % JaugePoids.nombre(floorf(jours * 10.0) / 10.0)])
-	_chiffre_jauge(Vector2(x, 0), e, e <= 0.2)
+	var alerte := e <= 0.2 or en_chute(["tribu"])
+	_chiffre_jauge(Vector2(x, 0), e, alerte)
 	x += _nommer_jauge(x, str(noms.get("etat", "")), e,
-		_reservoir(str(conf.get("etat", "")), Vector2(x, _battement(not Etat.manques_tribu().is_empty())), e, e <= 0.2, "ui/tribu.png"))
+		_reservoir(str(conf.get("etat", "")), Vector2(x, _battement(not Etat.manques_tribu().is_empty())), e, alerte, "ui/tribu.png"))
 	_zones_jauges[-1][1] += "\n" + Etat.raison_vie()
 	x += _dessiner_cadran(x + 1)
 	_dessiner_ciel(Vector2(x + 2, 1))
@@ -1607,6 +1643,7 @@ func _process(_delta: float) -> void:
 	_butin.suivre(_delta, Vector2(tiroir.position.x - 2, tiroir.end.y + 3), _panneau != null)
 	# les jauges bougent lentement : les redessiner 10 fois par seconde suffit
 	if Engine.get_process_frames() % 6 == 0:
+		_suivre_chutes()
 		_besoins.queue_redraw()
 	if partie == null or partie.humain == null or partie.monde == null:
 		return
@@ -3614,7 +3651,7 @@ func _remplir_tribu(boite: Control) -> void:
 			var x := 0.0
 			for b in Donnees.besoins:
 				var v: float = besoins.get(b["id"], 0.0) / float(b["max"])
-				var alerte: bool = besoins.get(b["id"], 0.0) <= float(b.get("seuil_alerte", 0))
+				var alerte: bool = besoins.get(b["id"], 0.0) <= float(b.get("seuil_alerte", 0)) or en_chute([id, b["id"]])
 				_chiffre_jauge(Vector2(x, 1), v, alerte, res)
 				x += _reservoir(str(b.get("reservoir", "")), Vector2(x, 1), v, alerte, b.get("icone", ""), res))
 		r.add_child(res)
