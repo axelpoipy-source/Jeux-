@@ -63,6 +63,7 @@ var _question: TextureButton       # « ? » au-dessus du plan fantôme le plus 
 var _bulle_plan: PanelContainer    # ce qu'il manque au plan, en symboles (et démonter)
 var _plan_vise: Node = null        # plan fantôme sous le « ? »
 var _bulle_cle := ""
+var creatif: FenetreCreatif        # catalogue et réglages du monde du mode créatif
 var outils: Control                # déplacer, annuler, déconstruire (scripts/outils_chantier.gd)
 var _onglet_maj: Button           # icône « Réglages et options » (le rouleau des mises à jour est dedans)
 var _bouton_arbre: Button
@@ -230,6 +231,7 @@ func _ready() -> void:
 	_question.visible = false
 	_question.pressed.connect(_basculer_bulle_plan)
 	_racine.add_child(_question)
+	creatif = FenetreCreatif.new(self)
 	outils = preload("res://scripts/outils_chantier.gd").new()
 	_racine.add_child(outils)
 	outils.configurer(self)
@@ -515,6 +517,7 @@ func _maj_points() -> void:
 	if _points_compte == null:
 		return
 	_points_compte.text = str(Technologies.points) if Technologies.points > 0 else ""
+	_points_compte.visible = not Etat.creatif
 
 
 ## Un savoir d'entrée d'âge vient d'être maîtrisé : bandeau de célébration (ages[].celebration).
@@ -942,7 +945,7 @@ func _dessiner_besoins() -> void:
 	_calendrier.visible = false
 	if partie == null or partie.humain == null:
 		return
-	if Etat.gestion_tribu:
+	if Etat.gestion_tribu and not Etat.creatif:
 		_dessiner_tribu()
 		return
 	var m := Etat.membre(partie.humain.membre_id)
@@ -950,7 +953,7 @@ func _dessiner_besoins() -> void:
 	var ronges := Etat.besoins_ronges(m)
 	var x := 0.0
 	var k := _facteur_jauges()
-	for b in Donnees.besoins:
+	for b in Donnees.besoins if not Etat.creatif else []:      # en mode créatif, personne n'a besoin de rien
 		var id: String = b["id"]
 		var v: float = besoins.get(id, 0.0) / float(b["max"])
 		var alerte: bool = besoins.get(id, 0.0) <= float(b.get("seuil_alerte", 0)) or en_chute([m.get("id"), id])
@@ -1720,7 +1723,7 @@ func _process(_delta: float) -> void:
 		_bouton_carte.visible = _atlas() != null
 	_suivre_placement(avec_camp)
 	# la barre laisse la place aux fenêtres et à la pose d'un bâtiment, sauf au sac, qu'elle prolonge
-	barre.visible = not _placement.visible and not outils.actif and (_panneau == null or _panneau_nom == "sac")
+	barre.visible = not _placement.visible and not outils.actif and (_panneau == null or _panneau_nom in ["sac", "creatif"])
 	_bouton_tri.visible = _tri_utile and _panneau == null and not _placement.visible and not _vue_haute()
 	_suivre_anneau()
 	if _vue_haute():
@@ -2042,7 +2045,10 @@ func _entree_zoom(event: InputEvent) -> bool:
 
 # ------------------------------------------------------------------ panneaux
 func basculer(nom: String) -> void:
-	if not (nom in ["arbre", "fabriquer", "livre", "menu", "aide", "commandes", "sac", "camp", "maj", "carte", "tribu", "ensemble", "metiers", "regne", "expeditions", "succession", "tri"]):
+	# mode créatif : le sac s'ouvre sur tout ce qui existe, les bâtiments en sont une partie
+	if Etat.creatif and nom == "sac":
+		nom = "creatif"
+	if not (nom in ["arbre", "fabriquer", "livre", "menu", "aide", "commandes", "sac", "camp", "maj", "carte", "tribu", "ensemble", "metiers", "regne", "expeditions", "succession", "tri", "creatif"]):
 		return
 	# la cité née, le bouton Bâtiments montre la ville d'en haut ; de là, il ouvre les grands bâtiments
 	if nom == "camp" and _panneau_nom != "camp" and not _vue_haute() and partie.monde.get("cite") != null and partie.monde.cite.existe():
@@ -2050,6 +2056,12 @@ func basculer(nom: String) -> void:
 			fermer_panneau()
 		partie.ouvrir_vue_haute()
 		return
+	if Etat.creatif and nom == "camp":
+		if _panneau_nom != "creatif" or creatif.onglet != "batiments":
+			creatif.onglet = "batiments"
+			_ouvrir("creatif")
+			return
+		nom = "creatif"
 	if _panneau_nom == nom:
 		fermer_panneau()
 	else:
@@ -2210,6 +2222,8 @@ func _rafraichir_panneau() -> void:
 
 
 func _remplir(arg) -> void:
+	if _panneau == null:       # fermée avant que son contenu, demandé en différé, ne soit refait
+		return
 	_survoler_savoir("")
 	for c in _panneau.get_children():
 		c.queue_free()
@@ -2259,6 +2273,8 @@ func _remplir(arg) -> void:
 			_remplir_ensemble(boite)
 		"tri":
 			_remplir_tri(boite)
+		"creatif", "monde_creatif":
+			creatif.remplir(boite, _panneau_nom)
 		"echange":
 			_remplir_echange(boite, arg)
 		"poste":
@@ -2271,7 +2287,7 @@ func _remplir(arg) -> void:
 		return
 	_panneau.reset_size()
 	var vp := _taille_ecran()
-	if _panneau_nom == "sac":
+	if _panneau_nom in ["sac", "creatif"]:
 		vp.y -= barre.hauteur()      # le sac s'ouvre au-dessus de la barre d'inventaire
 	var place := vp
 	# une fenêtre plus grande que l'écran défile au lieu de déborder (petit écran, fenêtre réduite)
@@ -4348,6 +4364,11 @@ func _remplir_menu(boite: Control) -> void:
 		_tuile(grille, "ui/reglages/sauver.png", "Sauver", func(): fermer_panneau(); partie.sauvegarder(true))
 		_tuile(grille, "ui/reglages/charger.png", "Charger", func(): fermer_panneau(); partie.charger())
 		_tuile(grille, "ui/reglages/nouvelle.png", "Nouvelle", func(): fermer_panneau(); partie.nouvelle_tentative(false))
+		# l'autre partie, en survie ou en créatif : celle-ci attend, gardée
+		var autre: Dictionary = Donnees.creatif["modes"].filter(func(m): return (m["id"] == "creatif") != Etat.creatif)[0]
+		_tuile(grille, str(autre["icone"]), str(autre["nom"]), func(): fermer_panneau(); partie.changer_mode())
+	if Etat.creatif:
+		_tuile(grille, str(Donnees.creatif["icone_monde"]), Creatif.texte("monde"), func(): _ouvrir("monde_creatif"))
 	if _ensemble() != null and _ensemble().possible():
 		_tuile(grille, "ui/reglages/ensemble.png", "Jouer ensemble", func(): _ouvrir("ensemble"))
 	_tuile(grille, "ui/reglages/commandes.png", "Commandes", func(): _ouvrir("commandes"))
@@ -4365,13 +4386,14 @@ func _remplir_menu(boite: Control) -> void:
 		maj.add_child(point)
 	# le guide du début de partie : l'éteindre, ou le rallumer (il reprend où il en était)
 	var guide_on := Etat.option("guide")
-	var tg := _tuile(grille, "ui/guide/main.png", "Guide" if guide_on else "Sans guide", func():
+	var tg: Button = null if Etat.creatif else _tuile(grille, "ui/guide/main.png", "Guide" if guide_on else "Sans guide", func():
 		Etat.regler_option("guide", not guide_on)
 		# rallumé : il reprend là où il en était ; s'il avait tout dit, il repart du début
 		if not guide_on and guide and Etat.guide.get("fini", false):
 			guide.reprendre()
 		_remplir(null))
-	tg.modulate = Color.WHITE if guide_on else Color(1, 1, 1, 0.45)
+	if tg:
+		tg.modulate = Color.WHITE if guide_on else Color(1, 1, 1, 0.45)
 	if not OS.has_feature("web"):
 		_tuile(grille, "ui/reglages/plein_ecran.png", "Plein écran", func(): _basculer_plein_ecran())
 		_tuile(grille, "ui/reglages/quitter.png", "Quitter", func(): partie.sauvegarder(); get_tree().quit())
@@ -4529,7 +4551,7 @@ func _tuile(parent: Control, icone: String, mot: String, action: Callable) -> Bu
 ## dans les Réglages. Il remplace les pages du premier lancement (17/12) : il explique petit à petit,
 ## au moment où le joueur en a besoin (demande d'Axel, 20/12).
 func demarrer_guide() -> void:
-	if guide:
+	if guide and not Etat.creatif:
 		guide.partie = partie
 		guide.demarrer()
 

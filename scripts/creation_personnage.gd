@@ -12,6 +12,7 @@ const VUES := [["face", false], ["", false], ["dos", false], ["", true]]
 const GRAND := 3.0              # agrandissement du personnage à composer
 
 var hud: CanvasLayer            # pour son thème et ses cadres ornés
+var creatif := false            # le mode choisi : survie ou créatif (data/creatif.json « modes »)
 var annulable := false          # une partie attend derrière : la croix y ramène
 var personne: Dictionary = {}
 
@@ -25,6 +26,8 @@ var _panneau: PanelContainer
 var _croix: TextureButton
 var _tourner: Button
 var _nom: LineEdit
+var _modes: Dictionary = {}      # id du mode -> bouton
+var _dit_mode: Label             # ce que promet le mode choisi, ou la partie qu'il remplacerait
 var _portraits: Dictionary = {}  # silhouette -> {"bouton", "image"}
 var _pastilles: Dictionary = {}  # trait -> {id: bouton}
 var _touches: Dictionary = {}    # traits réglés par le joueur : ils survivent au changement de silhouette
@@ -137,6 +140,7 @@ func _creer_panneau() -> void:
 	boite.add_theme_constant_override("separation", 3)
 	_panneau.add_child(boite)
 	hud._titre(boite, str(_reg["titre"]))
+	_creer_modes(boite)
 
 	# le nom : écrit par le joueur, ou tiré aux osselets
 	var rn := HBoxContainer.new()
@@ -241,6 +245,39 @@ func _creer_panneau() -> void:
 	go.focus_mode = Control.FOCUS_NONE
 	go.pressed.connect(commencer)
 	bas.add_child(go)
+
+
+## Survie ou créatif (demande d'Axel, 23/12).
+func _creer_modes(boite: Control) -> void:
+	var rang := HBoxContainer.new()
+	rang.alignment = BoxContainer.ALIGNMENT_CENTER
+	rang.add_theme_constant_override("separation", 4)
+	boite.add_child(rang)
+	for m in Donnees.creatif["modes"]:
+		var b := Button.new()
+		b.text = m["nom"]
+		b.icon = Donnees.texture(m["icone"])
+		b.focus_mode = Control.FOCUS_NONE
+		b.custom_minimum_size = Vector2(86, 26)
+		b.pressed.connect(func():
+			creatif = m["id"] == "creatif"
+			_maj_modes())
+		rang.add_child(b)
+		_modes[m["id"]] = b
+	_dit_mode = hud._centrer(hud._ligne(boite, "", "ciel_4", 180))
+	_dit_mode.autowrap_mode = TextServer.AUTOWRAP_OFF
+	_dit_mode.add_theme_font_size_override("font_size", 8)
+	_maj_modes()
+
+
+func _maj_modes() -> void:
+	for m in Donnees.creatif["modes"]:
+		var choisi_: bool = creatif == (m["id"] == "creatif")
+		_modes[m["id"]].self_modulate = Color(1.35, 1.25, 1.05) if choisi_ else Color(0.7, 0.68, 0.68)
+		if choisi_:
+			var prise := FileAccess.file_exists(Etat.fichier_du_mode(creatif))
+			_dit_mode.text = Creatif.texte("remplace") % str(m["nom"]).to_lower() if prise else str(m["dit"])
+			_dit_mode.add_theme_color_override("font_color", Donnees.couleur("ocre_rouge_4" if prise else "ciel_4"))
 
 
 func _bouton_icone(parent: Control, icone: String, mot: String, action: Callable) -> Button:

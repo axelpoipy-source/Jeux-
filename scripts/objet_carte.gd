@@ -321,6 +321,8 @@ func _verifier(meneur: bool) -> Dictionary:
 		return {"ok": true, "raison": ""}
 	if _camp().has("transformations"):
 		return _verifier_poste()
+	if meneur and Etat.creatif and Creatif.outil_pour(self) != "":
+		return {"ok": true, "raison": ""}      # l'outil viendra dans sa main au moment du geste
 	# le savoir d'abord : des graviers de torrent ne se lavent qu'une fois qu'on sait ce qu'on y cherche
 	var req: Dictionary = def.get("requiert", {})
 	if req.has("debloque") and not Technologies.est_debloque(req["debloque"]):
@@ -692,7 +694,7 @@ func _frapper(acteur_id: int, meneur: bool) -> void:
 	if meneur and premier:
 		Etat.dire(str(Donnees.chasse.get("message_touche", "")))
 	var rp := Chasse.riposte(def)
-	if h != null and _charge.is_empty() and not rp.is_empty() and _rng.randf() < float(rp.get("chance", 0.0)):
+	if h != null and not Etat.creatif and _charge.is_empty() and not rp.is_empty() and _rng.randf() < float(rp.get("chance", 0.0)):
 		_charge = {"attente": float(Chasse.reglages("charge").get("annonce_s", 0.9)), "sur": h, "riposte": rp, "reste": 0.0, "touches": []}
 		if meneur:
 			Etat.dire(str(rp.get("message", "")))
@@ -709,7 +711,7 @@ func _acteur(id: int) -> Node2D:
 func _encaisser_en_fauve(h: Node2D) -> void:
 	var c := Chasse.reglages("predateur")
 	_lacher_proie()
-	if h == null or blessures >= Chasse.robustesse(def) * float(c.get("fuit_a", 0.75)):
+	if h == null or Etat.creatif or blessures >= Chasse.robustesse(def) * float(c.get("fuit_a", 0.75)):
 		_furie = -1.0
 		_defend = false
 		_recul = 0.0
@@ -1588,7 +1590,7 @@ func _chasser(pr: Dictionary, delta: float) -> bool:
 			_origine = position
 			_cible = position
 		return true
-	var nuit := Etat.est_nuit()
+	var nuit := Etat.est_nuit() and not Etat.creatif      # mode créatif : jamais il n'attaque
 	if not nuit:
 		_lacher_proie()
 		# le jour : il s'écarte de l'homme qui approche, sans courir

@@ -95,7 +95,7 @@ func _dessiner_rouleau(c: String, f: Control) -> void:
 	var tour := _tour()
 	var avant := ici
 	if tour < 1.0:
-		avant = mot(c, Etat.date(Etat.temps_jeu - float(Donnees.population["tribu"]["duree_jour_s"])))
+		avant = mot(c, Etat.date(Etat.temps_ciel() - float(Donnees.population["tribu"]["duree_jour_s"])))
 	if avant == ici:
 		_ecrire(f, ici, 0.0)
 		return

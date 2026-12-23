@@ -29,7 +29,13 @@
       "nom": "Guide",
       "icone": "ui/guide/main.png",
       "defaut": true
+    },
+    {
+      "id": "creatif",
+      "nom": "Créatif",
+      "icone": "ui/creatif/creatif.png",
+      "defaut": false
     }
   ],
-  "note_options": "« options » : interrupteurs du joueur (tuile du panneau Réglages), valeur gardée par Etat.option() / Etat.regler_option() dans user://reglages.json. « guide » : la Main des Anciens qui guide le début de partie (data/tutoriel.json)."
+  "note_options": "« creatif » : la dernière partie jouée était en mode créatif (elle se rouvre au lancement). « options » : interrupteurs du joueur (tuile du panneau Réglages), valeur gardée par Etat.option() / Etat.regler_option() dans user://reglages.json. « guide » : la Main des Anciens qui guide le début de partie (data/tutoriel.json)."
 }

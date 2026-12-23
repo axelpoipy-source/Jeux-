@@ -28,7 +28,7 @@ static func munition(id: String) -> Dictionary:
 ## Reste-t-il de quoi tirer ? Le meneur compte ce qu'il porte, un villageois la réserve du camp.
 static func approvisionnee(id: String, meneur := true) -> bool:
 	var res := str(munition(id).get("ressource", ""))
-	if res == "":
+	if res == "" or Etat.creatif:
 		return true
 	return Etat.quantite_sac(res) > 0 if meneur else _pour_la_tribu(func(): return Etat.quantite(res)) > 0
 
@@ -253,6 +253,8 @@ static func riposte(def: Dictionary) -> Dictionary:
 
 
 static func chasseurs_requis(def: Dictionary) -> int:
+	if Etat.creatif:
+		return 1
 	return int(def.get("chasse", {}).get("chasseurs", taille(def).get("chasseurs", 1)))
 
 

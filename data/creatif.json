@@ -1,0 +1,70 @@
+{
+  "note": "Mode créatif (demande d'Axel, 23/12). Règles : scripts/creatif.gd et Etat.creatif ; fenêtres : scripts/fenetre_creatif.gd ; dessins : outils/assets_creatif.py. « quantite » : combien d'une matière on reçoit en la touchant (rien ne s'use). « modes » : le choix de l'écran de création. « onglets » : les parties du catalogue ; « objets » et « batiments » suivent les chapitres du livre (data/livre.json) ; les autres déclarent leurs « chapitres », rangés par « categories » d'objets (data/objets) ou nommés par « ids ». Les variantes d'une même chose (même nom) tiennent dans une seule case et se posent tour à tour.",
+  "quantite": 99,
+  "epoque": "prehistoire",
+  "allures": [1, 2, 4],
+  "modes": [
+    {"id": "survie", "nom": "Survie", "icone": "ui/creatif/survie.png", "dit": "Tu pars de rien, et la vie est rude."},
+    {"id": "creatif", "nom": "Créatif", "icone": "ui/creatif/creatif.png", "dit": "Tout est à toi, rien ne te menace."}
+  ],
+  "textes": {
+    "remplace": "Ta partie en %s sera remplacée.",
+    "catalogue": "Créer",
+    "gomme": "Effacer",
+    "gommer": "Touche ce que tu veux effacer",
+    "monde": "Le monde",
+    "sac": "Mon sac",
+    "libre": "Le temps passe",
+    "heure": "Heure",
+    "saison": "Saison",
+    "temps": "Ciel",
+    "allure": "Marche",
+    "epoque": "Époque",
+    "dans_l_eau": "Dans l'eau seulement.",
+    "sur_terre": "Pas dans l'eau.",
+    "prise": "La place est prise.",
+    "un_seul_feu": "Il n'y a qu'un feu de la tribu.",
+    "cite": "La cité vit autour de ce feu."
+  },
+  "icone_libre": "ui/creatif/libre.png",
+  "icone_gomme": "ui/creatif/gomme.png",
+  "icone_monde": "ui/creatif/monde.png",
+  "icone_clair": "ui/creatif/midi.png",
+  "heures": [
+    {"nom": "Aube", "heure": 0.03, "icone": "ui/creatif/aube.png"},
+    {"nom": "Plein jour", "heure": 0.3, "icone": "ui/creatif/midi.png"},
+    {"nom": "Soir", "heure": 0.66, "icone": "ui/creatif/soir.png"},
+    {"nom": "Nuit", "heure": 0.85, "icone": "ui/creatif/nuit.png"}
+  ],
+  "onglets": [
+    {"id": "objets", "nom": "Objets", "icone": "ui/icone_sac.png"},
+    {"id": "batiments", "nom": "Bâtiments", "icone": "ui/icone_camp.png", "ids": ["allumer_feu", "allumer_feu_tribu", "etendre_lit_feuilles", "etendre_litiere"]},
+    {"id": "nature", "nom": "Nature", "icone": "ui/creatif/nature.png", "chapitres": [
+      {"id": "arbres", "nom": "Arbres", "objet": "chene_1", "categories": ["arbre"]},
+      {"id": "fruitiers", "nom": "Arbres fruitiers", "objet": "pommier_1", "categories": ["fruitier"]},
+      {"id": "baies", "nom": "Baies", "objet": "framboisier_1", "categories": ["baies"]},
+      {"id": "buissons", "nom": "Buissons", "objet": "buisson_vert_1", "categories": ["buisson"]},
+      {"id": "fleurs", "nom": "Fleurs", "objet": "fleurs_roses_1", "categories": ["fleur"]},
+      {"id": "herbes", "nom": "Herbes", "objet": "herbe_haute_1", "categories": ["herbe"], "ids": ["herbes_hautes_fauche", "herbes_savane_fauche", "joncs_fibres", "palmier_nain_fibres", "cereales_sauvages"]},
+      {"id": "cultures", "nom": "Grains et légumes", "objet": "carotte_sauvage_1", "categories": ["grain", "legume", "champignon"]},
+      {"id": "desert", "nom": "Désert", "objet": "cactus_colonne_1", "categories": ["plante_desert", "termitiere"]},
+      {"id": "eau", "nom": "Bord de l'eau", "objet": "roseau_plumet_1", "categories": ["plante_eau", "coquillage"], "ids": ["moules"]},
+      {"id": "bois_mort", "nom": "Bois et feuilles", "objet": "tronc_couche_1", "categories": ["bois_mort"], "ids": ["branches_sol", "souche_amadouvier", "feuilles_mortes", "feuilles_chene", "feuilles_hetre", "feuilles_bouleau", "feuilles_saule", "feuilles_merisier", "feuilles_savane"]},
+      {"id": "rochers", "nom": "Rochers", "objet": "rocher_moussu_1", "categories": ["rocher", "bloc_mine", "craie_mine", "concretion"], "ids": ["stalagmite_petite", "silex_sol", "argile_sol", "ocre_sol", "sable_sol", "graviers_etain", "source_chaude"]},
+      {"id": "falaises", "nom": "Falaises", "objet": "flanc_gris", "categories": ["flanc_mine"], "ids": ["flanc_cuivre", "flanc_etain", "flanc_fer", "flanc_or", "flanc_argent"]},
+      {"id": "traces", "nom": "Traces de vie", "objet": "campement_abandonne_1", "categories": ["campement_abandonne", "carcasse"], "ids": ["os_blanchi", "andouiller_sol", "ossements_ours", "statuette", "flute_os"]}
+    ]},
+    {"id": "vivants", "nom": "Bêtes et gens", "icone": "ui/creatif/bete.png", "chapitres": [
+      {"id": "petits", "nom": "Petites bêtes", "objet": "lapin", "ids": ["lapin", "lievre_desert", "marmotte"]},
+      {"id": "troupeaux", "nom": "Troupeaux", "objet": "cerf", "ids": ["biche", "cerf", "renne", "cheval", "gazelle", "bouquetin", "sanglier", "aurochs", "buffle", "mammouth"]},
+      {"id": "fauves", "nom": "Fauves", "objet": "loup", "ids": ["loup", "ours", "lion_cavernes", "hyene"]},
+      {"id": "oiseaux", "nom": "Oiseaux", "objet": "heron", "ids": ["corbeau", "perdrix", "pigeon_ramier", "outarde", "ganga", "heron", "choucas", "buse", "vautour", "goeland", "hibou"]},
+      {"id": "poissons", "nom": "Poissons", "objet": "poisson", "ids": ["poisson", "poisson_saumon", "poisson_brochet", "poisson_carpe", "poisson_tanche", "poisson_bar", "poisson_maquereau", "poisson_dorade"]},
+      {"id": "gens", "nom": "Gens", "objet": "etranger", "ids": ["etranger", "nomade_homme", "nomade_femme", "nomade_enfant", "caravane_marchande_1", "caravane_marchande_2", "caravane_marchande_3"]}
+    ]}
+  ],
+  "note_gomme": "« gomme_sauf » : ce que la gomme laisse en place (clés ou catégories d'objets) : l'eau, l'entrée des grottes.",
+  "gomme_sauf": ["passage", "point_eau"],
+  "effet_pose": "terre",
+  "effet_gomme": "poussiere_chute"
+}
