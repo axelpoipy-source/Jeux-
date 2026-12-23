@@ -71,6 +71,21 @@ func retirer_a(id: String, x: float, y: float = NAN) -> void:
 			return
 
 
+## Efface les traces de ces genres posées dans cette région (une souche sous un bâtiment neuf).
+func effacer_dans(r: Rect2, ids: Array) -> void:
+	for t in actives.duplicate():
+		if t["id"] in ids and r.has_point(Vector2(t["x"], t["y"])):
+			_effacer(t)
+
+
+## Le dessin de la trace d'un de ces genres posée en p, ou null.
+func dessin_a(ids: Array, p: Vector2) -> Sprite2D:
+	for t in actives:
+		if t["id"] in ids and absf(t["x"] - p.x) < 1.0 and absf(t["y"] - p.y) < 1.0:
+			return t["noeud"]
+	return null
+
+
 func nombre(id: String) -> int:
 	return actives.filter(func(a): return a["id"] == id).size()
 

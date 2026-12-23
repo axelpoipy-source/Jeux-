@@ -584,6 +584,10 @@
     "batir": {
       "son": "batir",
       "intervalle_s": 0.6
+    },
+    "degager": {
+      "son": "piocher",
+      "intervalle_s": 0.8
     }
   },
   "pas": {

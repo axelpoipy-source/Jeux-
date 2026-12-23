@@ -66,6 +66,9 @@ func rhabiller() -> void:
 
 
 func finir() -> void:
+	# retiré seulement en fin d'image : sans cet arrêt, il reposerait sa scène sur le personnage déjà
+	# levé (invisible au sortir d'une hutte, décalé au sortir d'un lit)
+	set_process(false)
 	var sp: AnimatedSprite2D = _corps.sprite
 	sp.offset = _offset_debout
 	sp.flip_h = _flip_debout
