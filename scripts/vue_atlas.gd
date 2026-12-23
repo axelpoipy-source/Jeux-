@@ -24,6 +24,7 @@ var _bulle: PanelContainer = null   # choix du symbole d'un repère
 var _point := Vector2.ZERO          # là où il sera posé (unités du monde)
 var _epingle := ""                  # clé du repère que l'on change ("" : un nouveau)
 var _textures := {}
+var _groupes: Array = []            # portraits rangés ensemble au dernier dessin : {place, gens}
 var _encre := Color.BLACK
 var _atelier: SubViewport = null    # la carte peinte au pixel fin, sans les repères
 var _sol: ColorRect = null
@@ -274,14 +275,7 @@ func _draw() -> void:
 		_repere(_texture(str(conf_places[o.def["id"]]), o.def["id"], t_ic), o.position / cu)
 	for o in feux:
 		_repere(_texture(str(conf_places[camp_id]), camp_id, t_ic), o.position / cu)
-	# la tribu, puis le personnage choisi
-	if partie:
-		var tr := atlas.image_epingle(str(Donnees.atlas.get("repere_tribu", "ui/carte_tribu.png")), hud._barre_tactile)
-		for id in partie.humains:
-			var h = partie.humains[id]
-			if is_instance_valid(h) and h != partie.humain:
-				_repere(tr, h.position / cu, true)
-		_repere(atlas.image_epingle(str(Donnees.atlas.get("repere_heros", "ui/carte_heros.png")), hud._barre_tactile), _ici() / cu)
+	_tribu(cu)
 	# les repères du joueur, par-dessus tout ; pâles s'ils ne se montrent pas à l'écran de jeu
 	for cle in atlas.epingles:
 		var ep: Dictionary = atlas.epingles[cle]
@@ -314,6 +308,82 @@ func _repere(tex: Texture2D, c: Vector2, centre := false, au_bord := false, forc
 	draw_texture(tex, (pos * e).round() / e, Color(1, 1, 1, force))
 
 
+## Le personnage choisi et sa tribu : le visage de chacun (scripts/portrait.gd), la pointe à l'endroit
+## où il se tient. Ceux qui se recouvriraient (au camp, ou de loin) se rangent côte à côte derrière le
+## premier, le personnage choisi toujours devant ; les plus nombreux se comptent.
+func _tribu(cu: float) -> void:
+	if partie == null:
+		return
+	var r := Portrait.reglages()
+	var gens := []
+	for id in partie.humains:
+		var h = partie.humains[id]
+		if not is_instance_valid(h):
+			continue
+		var c: Vector2 = (_ici() if h == partie.humain else h.position) / cu
+		if atlas.region(atlas.morceau_de_case(floori(c.x), floori(c.y))) != _region:
+			continue
+		var cercle := str(r.get("cercle_tribu", "sable_2"))
+		if h.couleur_joueur != "":
+			cercle = h.couleur_joueur       # un compagnon à plusieurs : la couleur de sa plume
+		elif h == partie.humain:
+			cercle = str(r.get("cercle_heros", "ocre_rouge_2"))
+		var g := {"h": h, "c": c, "cercle": cercle, "rang": 0 if h == partie.humain else (1 if h.couleur_joueur != "" else 2)}
+		if Portrait.de(h, cercle, true, hud._barre_tactile) != null:
+			gens.append(g)
+	# à rang égal, l'ordre de la tribu : un groupe ne change pas de tête à chaque pas
+	gens.sort_custom(func(a, b): return a["rang"] < b["rang"] or a["rang"] == b["rang"] and a["h"].membre_id < b["h"].membre_id)
+	_groupes = []
+	for g in gens:
+		var t: Vector2 = Portrait.de(g["h"], g["cercle"], true, hud._barre_tactile).get_size()
+		var pos := _a_l_ecran(g["c"]) - Vector2(t.x / 2, t.y)
+		var dedans := pos.clamp(Vector2(2, 2), size - t - Vector2(2, 2))
+		g["loin"] = dedans.distance_to(pos) > 1.0
+		var place := Rect2(dedans, t)
+		var pris := false
+		for gr in _groupes:
+			if gr["place"].position.distance_to(dedans) < t.x * 0.9:
+				gr["gens"].append(g)
+				pris = true
+				break
+		if not pris:
+			_groupes.append({"place": place, "gens": [g]})
+	for k in range(_groupes.size() - 1, -1, -1):
+		_groupe(_groupes[k], r)
+
+
+func _groupe(gr: Dictionary, r: Dictionary) -> void:
+	var e := float(Donnees.ECHELLE_ART)
+	var place: Rect2 = gr["place"]
+	var gens: Array = gr["gens"]
+	var n := mini(gens.size(), int(r.get("visibles", 3)))
+	var pas := place.size.x * float(r.get("serre", 0.7))
+	var reste := gens.size() - n
+	var police := get_theme_default_font()
+	var corps := int(r.get("taille_nombre", 8)) * (2 if hud._barre_tactile else 1)
+	var mot := "+%d" % reste
+	var l := police.get_string_size(mot, HORIZONTAL_ALIGNMENT_LEFT, -1, corps).x if reste > 0 else 0.0
+	# vers la droite, ou vers la gauche s'il n'y a plus la place
+	var sens := 1.0
+	if place.end.x + pas * (n - 1) + l + 2.0 > size.x:
+		sens = -1.0
+	for k in range(n - 1, -1, -1):
+		var g: Dictionary = gens[k]
+		var tex := Portrait.de(g["h"], g["cercle"], k == 0 and not g["loin"], hud._barre_tactile)
+		var pos := place.position + Vector2(pas * k * sens, 0)
+		draw_texture(tex, (pos * e).round() / e)
+	var bout := place.position.x + (place.size.x + pas * (n - 1) if sens > 0.0 else -pas * (n - 1))
+	if reste > 0:
+		var p := Vector2(bout + 1.0 if sens > 0.0 else bout - 1.0 - l, place.position.y + place.size.x / 2.0 + corps * 0.35).round()
+		_ecrire(police, p, mot, corps)
+		bout += (l + 1.0) * sens
+	if gens[0]["loin"]:
+		# la distance à côté du groupe entier
+		var x0 := minf(bout, place.position.x)
+		var x1 := maxf(bout, place.end.x)
+		_loin(gens[0]["c"], Vector2((x0 + x1) / 2.0, place.position.y + place.size.x / 2.0), Vector2(x1 - x0, place.size.x))
+
+
 ## Repère hors de la vue : à côté, la distance en mètres (Axel, 23/12). Sans elle, collé au bord, il
 ## paraissait tout proche (critique du 23/12).
 func _loin(c: Vector2, milieu: Vector2, t: Vector2) -> void:
@@ -325,7 +395,14 @@ func _loin(c: Vector2, milieu: Vector2, t: Vector2) -> void:
 	var l := police.get_string_size(mot, HORIZONTAL_ALIGNMENT_LEFT, -1, corps).x
 	# vers l'intérieur de la carte
 	var x := milieu.x + t.x / 2.0 + 2.0 if milieu.x < size.x / 2.0 else milieu.x - t.x / 2.0 - 2.0 - l
-	draw_string(police, Vector2(x, clampf(milieu.y + corps * 0.35, corps, size.y - 2.0)).round(), mot, HORIZONTAL_ALIGNMENT_LEFT, -1, corps, _encre)
+	_ecrire(police, Vector2(x, clampf(milieu.y + corps * 0.35, corps, size.y - 2.0)).round(), mot, corps)
+
+
+## Un mot clair cerné de sombre : il se lit sur l'eau, la neige ou la peau nue.
+func _ecrire(police: Font, p: Vector2, mot: String, corps: int) -> void:
+	var r := Portrait.reglages()
+	draw_string_outline(police, p, mot, HORIZONTAL_ALIGNMENT_LEFT, -1, corps, 4, Donnees.couleur(str(r.get("encre", "terre_1"))))
+	draw_string(police, p, mot, HORIZONTAL_ALIGNMENT_LEFT, -1, corps, Donnees.couleur(str(r.get("fond", "sable_3"))))
 
 
 ## Icône d'un repère : l'image donnée, sinon le dessin de l'objet en petit.

@@ -54,8 +54,15 @@ func _process(_delta: float) -> bool:
 			for k in 24:
 				pts.append_array([roundi(h.x - 40 * k), roundi(h.y + 60 + (420.0 - r[1]) * k / 23.0 + sin(k * 0.6) * 25.0)])
 			a.chemins[r[0]] = {"points": pts, "pavee": r[2]}
-		for e in [["eau", 90, -50], ["plante", -320, -130], ["gibier", 500, -300], ["danger", 700, 300]]:
+		for e in [["eau", -140, 190], ["plante", -320, -130], ["gibier", 500, -300], ["danger", 700, 300]]:
 			a.epingler(e[0], h + Vector2(e[1], e[2]))
+		# la tribu : cinq au camp, un à la cueillette, un très loin, un enfant
+		var etat := root.get_node("Etat")
+		for v in [[24, 0, 30, 50], [22, 1, 50, 55], [26, 2, 40, 40], [30, 1, 20, 60], [5, 2, 60, 45], [25, 2, -260, -60], [28, 1, 2600, 200]]:
+			var id: int = etat.ajouter_membre(v[0], v[1])
+			if not _partie.humains.has(id):
+				_partie._creer_humain(id, h)
+			_partie.humains[id].position = h + Vector2(v[2], v[3])
 	if _n == 12 and "grotte" in _args:
 		_partie.entrer_dans_grotte(_partie.monde.placer_objet("grotte", h + Vector2(0, -60)))
 	if "grotte" in _args and _n < 1000:
