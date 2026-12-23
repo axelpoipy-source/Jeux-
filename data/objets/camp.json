@@ -749,7 +749,8 @@
                 "maitrisee"
               ]
             },
-            "note": "Tour de potier : deux pots par fournée."
+            "note": "Tour de potier : deux pots par fournée.",
+            "assez": 4
           },
           {
             "entree": {
@@ -759,7 +760,8 @@
             "sortie": {
               "pot": 1
             },
-            "evenement": "pot_cuit"
+            "evenement": "pot_cuit",
+            "assez": 4
           },
           {
             "entree": {
@@ -767,7 +769,7 @@
               "bois": 1
             },
             "sortie": {
-              "brique": 4
+              "brique": 6
             },
             "evenement": "briques_cuites",
             "requiert": {
@@ -779,7 +781,8 @@
             },
             "note": "Briques cuites : argile moulée, empilée et cuite au four de potier."
           }
-        ]
+        ],
+        "_doc_assez": "Quand le camp a déjà « assez » de ce que sort une transformation, un geste au poste passe à la suivante (des briques quand il y a quatre pots) ; dans la fenêtre du poste, le joueur choisit toujours."
       },
       "action": "travailler",
       "libelle_action": "Cuire un pot",

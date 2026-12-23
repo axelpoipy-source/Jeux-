@@ -228,7 +228,7 @@
       "nom": "Bâtir un four à pain",
       "cout": {
         "brique": 8,
-        "argile": 6,
+        "argile": 4,
         "bois": 2,
         "pot": 1
       },
@@ -429,7 +429,7 @@
       "nom": "Bâtir un bas fourneau",
       "cout": {
         "pierre": 6,
-        "argile": 12,
+        "argile": 8,
         "soufflet": 2
       },
       "place_objet": "bas_fourneau",
@@ -489,13 +489,50 @@
     },
     {
       "id": "frapper_monnaie",
-      "nom": "Frapper des pièces",
+      "nom": "Frapper des pièces d'or",
       "cout": {
-        "pepite_or": 1,
+        "pepite_or": 1
+      },
+      "produit": {
+        "pieces": 5
+      },
+      "duree": 4.0,
+      "requiert": {
+        "technologie": "monnaie",
+        "etats": [
+          "en_apprentissage",
+          "maitrisee"
+        ]
+      },
+      "evenement": "monnaie_frappee"
+    },
+    {
+      "id": "frapper_argent",
+      "nom": "Frapper des pièces d'argent",
+      "cout": {
+        "argent": 1
+      },
+      "produit": {
+        "pieces_argent": 10
+      },
+      "duree": 4.0,
+      "requiert": {
+        "technologie": "monnaie",
+        "etats": [
+          "en_apprentissage",
+          "maitrisee"
+        ]
+      },
+      "evenement": "monnaie_frappee"
+    },
+    {
+      "id": "frapper_bronze",
+      "nom": "Frapper des pièces de bronze",
+      "cout": {
         "bronze": 1
       },
       "produit": {
-        "pieces": 6
+        "pieces_bronze": 10
       },
       "duree": 4.0,
       "requiert": {

@@ -70,6 +70,15 @@ func _controler() -> void:
 			nb += 1
 	verifier(nb >= 13, "l'âge du bronze compte %d savoirs" % nb)
 
+	# --- les minerais des passages d'âge sont marqués sur la carte ; l'or et l'argent jamais (Axel, 23/12 :
+	# « l'or et l'argent ne seront pas marqué sur la carte », « des ressources très rare et c'est normal »)
+	var marques: Array = load("res://scripts/reperes.gd").groupes().map(func(g): return str(g["repere"]["ressource"]))
+	for t in donnees.technologies:
+		var r := str(t.get("a_trouver_ressource", ""))
+		if r != "":
+			var rare: bool = r in ["pepite_or", "galene"]
+			verifier((r in marques) != rare, "%s : %s %s sur la carte" % [t["nom"], r, "jamais marqué" if rare else "marqué"])
+
 	# --- briques : le four de potier les cuit, la maison loge dix personnes
 	var four: Node = _partie.monde.placer_objet("four_potier", ici + Vector2(-70, 20))
 	etat.ajouter({"argile": 20, "bois": 60})
@@ -78,7 +87,13 @@ func _controler() -> void:
 	var cuisson: Array = four.offres().filter(func(t): return t["sortie"].has("brique"))
 	verifier(cuisson.size() == 1, "le four de potier propose des briques")
 	four.transformer(cuisson[0])
-	verifier(etat.quantite("brique") == 4 and _vus.has("briques_cuites"), "une fournée de quatre briques")
+	verifier(etat.quantite("brique") == 6 and _vus.has("briques_cuites"), "une fournée de six briques")
+	_vider(etat, ["pot", "brique"])
+	four.agir(-1)
+	verifier(etat.quantite("pot") >= 1 and etat.quantite("brique") == 0, "sans pots au camp, un geste au four cuit un pot")
+	etat.ajouter({"pot": 4})
+	four.agir(-1)
+	verifier(etat.quantite("brique") == 6, "quand il y a assez de pots, le four cuit des briques")
 	verifier(int(donnees.objets["maison_briques"]["camp"]["places"]) > int(donnees.objets["maison_torchis"]["camp"]["places"]),
 		"la maison de briques loge plus de monde que celle de torchis")
 	var maison: Node = _partie.monde.placer_objet("maison_briques", ici + Vector2(90, 60))

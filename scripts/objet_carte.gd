@@ -387,10 +387,26 @@ func _travailler(acteur_id := -1) -> void:
 			and carte.heros.partie and carte.heros.partie.hud and carte.heros.get("distant") != true and acteur_id == carte.heros.membre_id:
 		carte.heros.partie.hud.ouvrir_echange(self)
 		return
-	for t in connues:
-		if Etat.possede(t.get("entree", {})):
+	# un villageois ne dépense pas l'or de la tribu chez les marchands
+	var gardes: Array = Donnees.commerce.get("reserves_au_joueur", []) if def["camp"].get("choix", false) else []
+	var possibles := connues.filter(func(t): return Etat.possede(t.get("entree", {})) \
+			and not t.get("entree", {}).keys().any(func(r): return r in gardes))
+	for t in possibles:
+		if not _en_a_assez(t):
 			transformer(t)
 			return
+	if not possibles.is_empty():
+		transformer(possibles[0])
+
+
+## Le camp a-t-il déjà « assez » de tout ce que sort cette transformation ? Le poste passe alors à la suivante.
+func _en_a_assez(t: Dictionary) -> bool:
+	if not t.has("assez"):
+		return false
+	for id in t.get("sortie", {}):
+		if Etat.disponible(str(id)) < int(t["assez"]):
+			return false
+	return true
 
 
 ## Bâtiment de production ou de transformation que le joueur fait marcher dans sa fenêtre
@@ -430,6 +446,8 @@ func echanger(t: Dictionary) -> bool:
 	Etat.essayer("fait:echanger")
 	if t.has("evenement"):
 		Etat.signaler(t["evenement"])
+	if t.has("decouvre"):
+		Etat.signaler(t["decouvre"])
 	return true
 
 

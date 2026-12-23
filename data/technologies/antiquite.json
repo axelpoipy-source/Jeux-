@@ -623,7 +623,7 @@
     {
       "id": "orfevrerie",
       "decouverte_requise": true,
-      "a_trouver": "Trouve d'abord : pépite d'or dans un flanc de montagne",
+      "a_trouver": "Trouve d'abord : pépite d'or, dans un flanc de montagne ou chez des marchands",
       "a_trouver_ressource": "pepite_or",
       "nom": "Orfèvrerie",
       "age": "antiquite",
@@ -635,7 +635,8 @@
         "maitrisee"
       ],
       "eclairee_par": [
-        "extrait_or"
+        "extrait_or",
+        "or_troque"
       ],
       "eclairee_si_prerequis": true,
       "message_eclairement": "Ces paillettes jaunes dans le quartz ne rouillent pas, et l'or se plie sous le marteau sans casser.",
@@ -712,7 +713,7 @@
     {
       "id": "argent",
       "decouverte_requise": true,
-      "a_trouver": "Trouve d'abord : galène, pierre grise et brillante, dans un flanc de montagne",
+      "a_trouver": "Trouve d'abord : galène, pierre grise et brillante, dans un flanc de montagne ou chez des marchands",
       "a_trouver_ressource": "galene",
       "nom": "Argent (coupellation)",
       "age": "antiquite",
@@ -724,7 +725,8 @@
         "maitrisee"
       ],
       "eclairee_par": [
-        "extrait_galene"
+        "extrait_galene",
+        "galene_troquee"
       ],
       "eclairee_si_prerequis": true,
       "message_eclairement": "Ce minerai gris et lourd brille comme un miroir là où on le casse. Fondu, il laisse couler du plomb… et peut-être autre chose.",
@@ -918,13 +920,13 @@
         "echange_conclu"
       ],
       "eclairee_si_prerequis": true,
-      "message_eclairement": "Toujours peser, toujours marchander... Et si un morceau d'or portait une marque qui garantit son poids ?",
+      "message_eclairement": "Toujours peser, toujours marchander... Et si un morceau de métal portait une marque qui garantit son poids ?",
       "prerequis": [
         "commerce_etain"
       ],
       "apprentissage": {
         "cout": {
-          "pepite_or": 2,
+          "bronze": 1,
           "tablette_argile": 1
         },
         "temps_chercheur": 200,
@@ -945,7 +947,9 @@
       },
       "effets": {
         "debloque": [
-          "frapper_monnaie"
+          "frapper_monnaie",
+          "frapper_argent",
+          "frapper_bronze"
         ],
         "modificateurs": {}
       },

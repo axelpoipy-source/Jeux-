@@ -1075,7 +1075,7 @@ func _maj_stock() -> void:
 ## Rangée visuelle de ressources : icône + nombre pour chacune (le nom en infobulle).
 ## Sert au stock, aux coûts de recherche et aux recettes : le moins de texte possible à lire.
 ## « explique » : toucher une ressource ouvre sa page du livre (comment l'obtenir).
-func _rangee_ressources(parent: Control, quantites: Dictionary, couleur := "ciel_4", explique := false) -> HBoxContainer:
+func _rangee_ressources(parent: Control, quantites: Dictionary, couleur := "ciel_4", explique := false, au_poids := false) -> HBoxContainer:
 	var rangee := HBoxContainer.new()
 	rangee.add_theme_constant_override("separation", 5)
 	rangee.mouse_filter = Control.MOUSE_FILTER_PASS
@@ -1096,6 +1096,8 @@ func _rangee_ressources(parent: Control, quantites: Dictionary, couleur := "ciel
 			paire.add_child(ic)
 		var l := Label.new()
 		l.text = str(int(quantites[id])) if chemin != "" else "%d %s" % [int(quantites[id]), Donnees.nom_ressource(id)]
+		if au_poids and Donnees.texte_pese(id, int(quantites[id])) != "":
+			l.text = Donnees.texte_pese(id, int(quantites[id]))      # chez les marchands, le métal se pèse
 		l.add_theme_font_size_override("font_size", 10)
 		l.add_theme_color_override("font_color", _encre(couleur))
 		paire.add_child(l)
@@ -3831,14 +3833,18 @@ func _remplir_echange(boite: Control, poste) -> void:
 		return
 	var nom := str(poste.def.get("nom", "Échanger"))
 	_titre(boite, nom.left(1).to_upper() + nom.substr(1))
-	var liste := VBoxContainer.new()
-	liste.add_theme_constant_override("separation", 3)
+	# beaucoup d'offres une fois les poids et la monnaie connus : deux colonnes, puis trois
+	var offres: Array = poste.offres()
+	var liste := GridContainer.new()
+	liste.columns = 1 if offres.size() <= 7 else (2 if offres.size() <= 16 else 3)
+	liste.add_theme_constant_override("h_separation", 4)
+	liste.add_theme_constant_override("v_separation", 3)
 	boite.add_child(liste)
-	for t in poste.offres():
+	for t in offres:
 		var ok: bool = Etat.possede(t.get("entree", {}))
 		var b := Button.new()
 		b.focus_mode = Control.FOCUS_NONE
-		b.custom_minimum_size = Vector2(200, 22)
+		b.custom_minimum_size = Vector2(200 if liste.columns == 1 else 128, 22)
 		b.disabled = not ok
 		b.tooltip_text = "Il manque : " + Etat.manquants(t.get("entree", {})) if not ok else "Échanger"
 		expliquer(b, func(): return "Il manque : " + Etat.manquants(t.get("entree", {})))
@@ -3848,14 +3854,14 @@ func _remplir_echange(boite: Control, poste) -> void:
 		rang.set_anchors_preset(Control.PRESET_FULL_RECT)
 		rang.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		b.add_child(rang)
-		var donne := _rangee_ressources(rang, t.get("entree", {}), "ciel_4" if ok else "fruit_2")
+		var donne := _rangee_ressources(rang, t.get("entree", {}), "ciel_4" if ok else "fruit_2", false, true)
 		donne.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		var fleche := Label.new()
 		fleche.text = "›"
 		fleche.add_theme_color_override("font_color", _encre("ciel_4"))
 		fleche.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		rang.add_child(fleche)
-		var recoit := _rangee_ressources(rang, t.get("sortie", {}), "ciel_4")
+		var recoit := _rangee_ressources(rang, t.get("sortie", {}), "ciel_4", false, true)
 		recoit.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		if not ok:
 			rang.modulate = Color(1, 1, 1, 0.55)

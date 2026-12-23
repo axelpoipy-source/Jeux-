@@ -332,7 +332,7 @@ PLANS["menhir"] = {
 PLANS["four_fondeur"] = {
     "zones": [("corps", TOUT), ("socle", P(0, 48, 14, 54, 34, 58, 34, 68, 0, 68)), ("arche", P(34, 62, 34, 46, 44, 40, 56, 46, 56, 66, 50, 56, 42, 54)),
               ("tuyere", P(38, 56, 48, 54, 56, 62, 56, 68, 44, 68)), ("col", E(29, 10, 16, 8))],
-    "ordre": [et("pierre", "socle", 4, rangs=2), et("pierre", "arche", 2, rangs=1, derriere=(["tuyere"], P(34, 54, 50, 50, 50, 62, 34, 66))), et("argile", "corps", 10, rangs=4), et("pot", ["tuyere", "col"])]}
+    "ordre": [et("pierre", "socle", 4, rangs=2), et("pierre", "arche", 2, rangs=1, derriere=(["tuyere"], P(34, 54, 50, 50, 50, 62, 34, 66))), et("argile", "corps", 6, rangs=3), et("pot", [("tuyere", "col")])]}
 
 PLANS["charrette"] = {
     "zones": [("av", P(24, 22, 56, 36, 56, 58, 24, 52)), ("dr", P(54, 36, 90, 16, 92, 30, 64, 44, 56, 58)), ("int_g", P(26, 22, 60, 4, 62, 24, 44, 34)),
@@ -362,7 +362,7 @@ PLANS["bas_fourneau"] = {
     "zones": [("corps", TOUT), ("sou_g", P(0, 50, 14, 50, 27, 68, 27, 72, 0, 66)), ("sou_d", P(56, 54, 76, 44, 76, 64, 50, 66)),
               ("tas_n", P(34, 64, 56, 64, 56, 80, 34, 80)), ("tas_r", P(57, 64, 74, 64, 74, 80, 57, 80))],
     "ordre": [et("pierre", None, 4, caches=[noyau("pierre", P(21, 46, 53, 46, 55, 59, 19, 59), 4, rangs=2)]),
-              et("argile", "corps", 12, rangs=5), et("soufflet", ["sou_g", "sou_d"]), et("pierre", ["tas_n", "tas_r"])]}
+              et("argile", "corps", 8, rangs=4), et("soufflet", ["sou_g", "sou_d"]), et("pierre", ["tas_n", "tas_r"])]}
 
 PLANS["four_a_chaux"] = {
     "zones": [("cail", TOUT), ("tour", P(18, 2, 64, 2, 69, 60, 66, 70, 48, 74, 40, 74, 14, 69, 14, 54)), ("gueule", P(28, 56, 40, 54, 42, 68, 40, 84, 6, 84, 6, 74, 26, 72)), ("cuve", E(41, 16, 17, 6))],
@@ -458,7 +458,7 @@ PLANS["maison_briques"] = {
 PLANS["four_pain"] = {
     "zones": [("socle", TOUT), ("dome", P(19, 12, 34, 8, 52, 8, 72, 24, 72, 42, 60, 48, 36, 46, 19, 42)), ("pain", P(18, 43, 26, 42, 50, 53, 48, 60, 40, 59, 18, 50)),
               ("pain", R(66, 44, 84, 63)), ("buche", P(0, 54, 28, 60, 28, 73, 0, 64))],
-    "ordre": [et("brique", "socle", 8, rangs=2), et("argile", "dome", 6, rangs=3), et("bois", "buche", 2, rangs=1), et("pot", ["pain"])]}
+    "ordre": [et("brique", "socle", 8, rangs=2), et("argile", "dome", 4, rangs=2), et("bois", "buche", 2, rangs=1), et("pot", ["pain"])]}
 
 PLANS["bains"] = {
     "zones": [("socle", TOUT), ("bassin", P(40, 68, 84, 46, 129, 68, 84, 91)),
