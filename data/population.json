@@ -1,5 +1,12 @@
 {
   "note": "Règles de la tribu. Durées en secondes de jeu à vitesse ×1.",
+  "defaite": {
+    "note": "Écran de fin. {nom} et {fin} : le dernier mort et comment (« est mort de soif »). « _seul » : quand personne n'a jamais rejoint le premier humain, il n'y a pas eu de tribu.",
+    "titre": "La lignée s'éteint",
+    "texte": "Le dernier membre de la tribu {fin}.",
+    "titre_seul": "Ton voyage s'arrête",
+    "texte_seul": "{nom} {fin}, sans avoir fondé de tribu."
+  },
   "duree_annee_s": 360,
   "duree_annee_s_ancienne": 96,
   "note_annee_ancienne": "Durée d'une année avant le 20/12 : une sauvegarde sans durée enregistrée dont le fondateur paraît plus jeune que age_depart est recalée sur elle (scripts/etat_jeu.gd, _reprendre_ages).",

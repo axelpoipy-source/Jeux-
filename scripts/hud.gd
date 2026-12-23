@@ -4454,12 +4454,15 @@ func afficher_defaite(fin: String) -> void:
 
 
 func _remplir_defaite(boite: Control, fin) -> void:
-	_titre(boite, "La lignée s'éteint")
+	# seul depuis le début : il n'y a jamais eu de tribu à éteindre (critique du 23/12)
+	var mots: Dictionary = Donnees.population["defaite"]
+	var suffixe := "_seul" if Etat.toujours_seul() else ""
+	_titre(boite, mots["titre" + suffixe])
 	var maitrisees := 0
 	for t in Donnees.technologies:
 		if Technologies.etat(t["id"]) == "maitrisee":
 			maitrisees += 1
-	_ligne(boite, "Le dernier membre de la tribu %s." % fin, "ciel_3", 220)
+	_ligne(boite, str(mots["texte" + suffixe]).format({"nom": Etat.dernier_deces.get("nom", ""), "fin": fin}), "ciel_3", 220)
 	_ligne(boite, "Survie : %d min %02d s · Savoirs maîtrisés : %d" % [int(Etat.temps_jeu) / 60, int(Etat.temps_jeu) % 60, maitrisees], "ciel_4", 220)
 	_bouton(boite, "Nouvelle tentative", func(): fermer_panneau(); partie.nouvelle_tentative(false))
 	_bouton(boite, "Rejouer le même monde", func(): fermer_panneau(); partie.nouvelle_tentative(true))
