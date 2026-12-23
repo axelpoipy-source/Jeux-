@@ -348,6 +348,7 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 - Harpon en main, un poisson au large, hors de portée depuis la berge, est quand même visé : le personnage s'approche puis dit qu'il ne peut pas passer.
 - Flèche du guide au loin (23/12) : elle cherche la ressource jusqu'à 6 morceaux (environ 2 300 unités) ; au-delà, elle ne montre rien. Un détour par l'eau est compté, pas les montagnes.
 - Flèche du guide qui contourne l'eau (23/12) : le chemin se cherche sur une grille de 64 unités (« detour_pas_px »), sans compter les ponts, les falaises ni les arbres ; sans passage trouvé en 9 000 cases, elle va tout droit.
+- Prix au poids (23/12) : 10 g d'or = 100 g d'argent = 5 kg de bronze. Le rapport or/argent est celui de la Mésopotamie ; le bronze vaut environ deux fois plus que dans l'histoire, pour rester payable en lingots. On paie par lots entiers (une pépite, un lingot), sans rendre la monnaie.
 
 ## La cité (23/12, étape 2 : `docs/gestion-cite.md`)
 - La troisième étape (gouverner sans personnage, titres, héritiers, expéditions) n'est pas faite.

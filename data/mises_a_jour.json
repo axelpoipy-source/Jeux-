@@ -2,6 +2,17 @@
   "note": "Notes de mises à jour montrées dans le petit onglet discret (rouleau de peau). La plus récente EN PREMIER. Une entrée par publication : id unique (date + lettre), date lisible, notes courtes pour un joueur (une phrase, sans jargon), chacune avec une icône (chemin sous assets/, 20x20 px fins conseillé). Marche à suivre : CLAUDE.md, section « Notes de mises à jour ».",
   "mises_a_jour": [
     {
+      "id": "2026-12-23u",
+      "date": "23 décembre, soir",
+      "notes": [
+        {"icone": "ui/ressources/argent.png", "texte": "Chez les marchands, l'or, l'argent et le bronze se paient au poids, en grammes et en kilos."},
+        {"icone": "ui/ressources/pepite_or.png", "texte": "L'or et l'argent restent très rares, mais les marchands en cèdent contre beaucoup de peaux ou de bronze."},
+        {"icone": "ui/ressources/pieces.png", "texte": "Avec la monnaie, tu frappes des pièces d'or, d'argent ou de bronze, à ton choix."},
+        {"icone": "ui/ressources/brique.png", "texte": "Le four de potier cuit 6 briques à la fois, et s'en charge seul quand il y a assez de pots."},
+        {"icone": "ui/ressources/argile.png", "texte": "Le four de fondeur, le four à pain et le bas fourneau demandent moins d'argile."}
+      ]
+    },
+    {
       "id": "2026-12-23t",
       "date": "23 décembre, fin d'après-midi",
       "notes": [

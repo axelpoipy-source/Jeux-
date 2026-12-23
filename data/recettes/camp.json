@@ -519,15 +519,15 @@
       "id": "batir_four_fondeur",
       "nom": "Bâtir un four de fondeur",
       "cout": {
-        "argile": 10,
+        "argile": 6,
         "pierre": 6,
-        "pot": 2
+        "pot": 1
       },
       "place_objet": "four_fondeur",
       "camp": true,
       "camp_seulement": true,
       "chantier": {
-        "gestes": 8
+        "gestes": 6
       },
       "requiert": {
         "technologie": "fonte_cuivre",

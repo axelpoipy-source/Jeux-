@@ -548,7 +548,19 @@ def disque_ciel():
     return img.crop(img.getbbox())
 
 
-OBJETS = {"brique": brique, "balance": balance, "soufflet": soufflet, "lance_bronze": lance_bronze,
+OR = [(52, 32, 22), (120, 78, 30), (184, 134, 44), (226, 186, 78), (250, 232, 160)]
+ARGENT = [(30, 32, 44), (82, 88, 104), (136, 144, 158), (190, 198, 208), (238, 242, 246)]
+AIRAIN = [(36, 22, 24), (84, 46, 32), (134, 80, 50), (176, 114, 72), (214, 160, 110)]
+
+
+def pieces(rampe):
+    """Le tas de pièces de PixelLab mêlait les métaux : un tas par métal (Axel, 23/12 : or, argent et bronze)."""
+    img = sans_ombre(Image.open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "pixellab/bruts/pieces.png")).convert("RGBA"))
+    return _teinter(img, np.asarray(img)[..., 3] > 0, rampe)
+
+
+OBJETS = {"pieces": lambda: pieces(OR), "pieces_argent": lambda: pieces(ARGENT), "pieces_bronze": lambda: pieces(AIRAIN),
+          "brique": brique, "balance": balance, "soufflet": soufflet, "lance_bronze": lance_bronze,
           "araire": araire, "pain": pain, "disque_ciel": disque_ciel}
 BATIMENTS = {"maison_briques": maison, "maison_briques_interieur": lambda: maison(True), "stele_lois": stele,
              "four_pain": four_pain, "bains": bains}

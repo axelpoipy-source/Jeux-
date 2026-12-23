@@ -61,6 +61,7 @@ var minage: Dictionary = {}         # data/minage.json : outils, minerais, proc�
 var inventaire: Dictionary = {}     # data/inventaire.json : sac à dos, emplacements d'outils, ouverture
 var outils_en_main: Dictionary = {} # data/outils_en_main.json : outil dessiné dans la main pendant les gestes
 var chantiers: Dictionary = {}      # data/chantiers.json : pièces de chaque bâtiment, dans l'ordre du montage
+var commerce: Dictionary = {}       # data/commerce.json : prix au poids et offres des marchands
 var camp: Dictionary = {}           # data/camp.json : campement (tâches, logement, réserves)
 var reglages: Dictionary = {}       # data/reglages.json : panneau Réglages et options (curseurs de volume)
 var monde_vivant: Dictionary = {}   # data/monde_vivant.json : tribus, villages et routes qui grandissent avec le joueur
@@ -104,6 +105,8 @@ func charger() -> void:
 			objets[o["id"]] = o
 		if d.has("personnage"):
 			personnage = d["personnage"]
+	commerce = _lire(RACINE + "commerce.json")
+	_garnir_etals()
 	_resoudre_heritages()
 
 	recettes.clear()
@@ -247,6 +250,29 @@ func _resoudre_heritages() -> void:
 		d["id"] = id
 		d["herite_de"] = o["comme"]
 		objets[id] = d
+
+
+## Les marchands (« camp.etal ») reçoivent les offres de leur étal (data/commerce.json).
+func _garnir_etals() -> void:
+	for id in objets:
+		var c = objets[id].get("camp")
+		if not (c is Dictionary) or not c.has("etal"):
+			continue
+		if not commerce.get("etals", {}).has(c["etal"]):
+			erreurs.append("objet %s : étal %s introuvable" % [id, c["etal"]])
+			continue
+		c["transformations"] = commerce["etals"][c["etal"]].duplicate(true)
+
+
+## Poids d'un métal précieux ou d'un lingot, tel qu'un marchand l'annonce (« 10 g », « 1,5 kg ») ;
+## "" pour ce qui se compte à la pièce.
+func texte_pese(id: String, n: int) -> String:
+	if not (id in commerce.get("peses", [])):
+		return ""
+	var kg: float = n * float(inventaire.get("portage", {}).get("poids", {}).get(id, 0.0))
+	if kg < 1.0:
+		return "%d g" % roundi(kg * 1000.0)
+	return str(snappedf(kg, 0.1)).trim_suffix(".0").replace(".", ",") + " kg"
 
 
 func _resoudre_categories() -> void:

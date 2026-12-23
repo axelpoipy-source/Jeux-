@@ -267,15 +267,37 @@
       "dessin_sac": "ui/objets/sac/bijou_or.png"
     },
     "pieces": {
-      "nom": "pièces",
+      "nom": "pièces d'or",
       "icone": "ui/ressources/pieces.png",
-      "description": "Petites pièces d'or au poids garanti, frappées d'une tête de lion : on paie sans peser ni marchander.",
+      "description": "De petites pièces d'or de 2 g, frappées d'une tête de lion : la marque garantit le poids.",
       "au_sol": [
         "props/atelier/pieces_0.png",
         "props/atelier/pieces_1.png"
       ],
       "dessin": "ui/objets/pieces.png",
       "dessin_sac": "ui/objets/sac/pieces.png"
+    },
+    "pieces_argent": {
+      "nom": "pièces d'argent",
+      "icone": "ui/ressources/pieces_argent.png",
+      "description": "Des pièces d'argent de 10 g : dix valent un lingot d'argent.",
+      "au_sol": [
+        "props/atelier/pieces_argent_0.png",
+        "props/atelier/pieces_argent_1.png"
+      ],
+      "dessin": "ui/objets/pieces_argent.png",
+      "dessin_sac": "ui/objets/sac/pieces_argent.png"
+    },
+    "pieces_bronze": {
+      "nom": "pièces de bronze",
+      "icone": "ui/ressources/pieces_bronze.png",
+      "description": "De grosses pièces de bronze de 50 g, pour les petits achats.",
+      "au_sol": [
+        "props/atelier/pieces_bronze_0.png",
+        "props/atelier/pieces_bronze_1.png"
+      ],
+      "dessin": "ui/objets/pieces_bronze.png",
+      "dessin_sac": "ui/objets/sac/pieces_bronze.png"
     },
     "galene": {
       "nom": "galène",
