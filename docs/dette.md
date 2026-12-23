@@ -334,3 +334,5 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 - Il ne défend sa tanière que contre les joueurs : un villageois qui passe devant n'est pas chargé (la nuit, l'ours sorti chasse tout le monde, comme avant).
 - Les villes et camps déjà bâtis dans une ancienne partie l'emportent : la tanière n'y apparaît pas. Ailleurs, elle peut remplacer quelques plantes de la graine.
 - Un vrai ours des cavernes hivernait surtout dans des grottes ; les creux sous racines et rochers sont plutôt ceux de l'ours brun.
+
+- **Accord des phrases de décès.** « est mort de soif », « a été tué par un ours » restent au masculin pour une femme (`data/besoins.json` « mort », `Etat._mourir`) : il faudrait une variante selon le genre de la silhouette (`data/apparence.json`).

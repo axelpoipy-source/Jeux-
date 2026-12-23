@@ -865,6 +865,11 @@ func _mourir(m: Dictionary, cause: String, fin: String) -> void:
 		mort.emit(fin)
 
 
+## Personne n'a jamais rejoint le premier humain (ni rencontre, ni naissance).
+func toujours_seul() -> bool:
+	return prochain_id <= 2
+
+
 func signaler(id: String) -> void:
 	if invite:
 		# une première fois compte pour toute la tribu : l'hôte la note

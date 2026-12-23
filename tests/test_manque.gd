@@ -132,6 +132,18 @@ func _deces() -> void:
 	suivant["besoins"]["sante"] = 0.0
 	E._usure(suivant, 0.1)
 	verifier(p.hud._panneau_nom == "defaite", "le dernier meurt : la défaite")
+	verifier("Le dernier membre de la tribu est mort de soif." in textes.call(), "il y a eu une tribu : %s" % textes.call())
+	p.hud.fermer_panneau()
+	# seul depuis le début : pas un mot d'une tribu qui n'a jamais existé
+	await p.nouvelle_partie(7)
+	await process_frame
+	p.hud.fermer_panneau()
+	var seul: Dictionary = E.membres[0]
+	seul["besoins"]["eau"] = 0.0
+	seul["besoins"]["sante"] = 0.0
+	E._usure(seul, 0.1)
+	var fin: String = textes.call()
+	verifier(p.hud._panneau_nom == "defaite" and "%s est mort de soif, sans avoir fondé de tribu." % seul["nom"] in fin and not "dernier membre" in fin and not "lignée" in fin, "mort seul : %s" % fin)
 	p.hud.fermer_panneau()
 	E.effacer_sauvegarde()
 
