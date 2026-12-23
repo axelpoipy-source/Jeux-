@@ -314,14 +314,14 @@ func _repere(tex: Texture2D, c: Vector2, centre := false, au_bord := false, forc
 	draw_texture(tex, (pos * e).round() / e, Color(1, 1, 1, force))
 
 
-## Repère hors de la vue : à côté, le temps qu'il faut pour y aller à pied. Sans lui, collé au bord, il
+## Repère hors de la vue : à côté, la distance en mètres (Axel, 23/12). Sans elle, collé au bord, il
 ## paraissait tout proche (critique du 23/12).
 func _loin(c: Vector2, milieu: Vector2, t: Vector2) -> void:
 	var police := get_theme_default_font()
 	if partie == null or partie.humain == null or police == null:
 		return
-	var mot := atlas.temps_de_marche(_ici(), c * float(atlas.case_u), partie.humain.vitesse)
-	var corps := int(Donnees.atlas.get("taille_marche", 7))
+	var mot := atlas.distance_dite(_ici(), c * float(atlas.case_u))
+	var corps := int(Donnees.atlas.get("taille_distance", 7))
 	var l := police.get_string_size(mot, HORIZONTAL_ALIGNMENT_LEFT, -1, corps).x
 	# vers l'intérieur de la carte
 	var x := milieu.x + t.x / 2.0 + 2.0 if milieu.x < size.x / 2.0 else milieu.x - t.x / 2.0 - 2.0 - l

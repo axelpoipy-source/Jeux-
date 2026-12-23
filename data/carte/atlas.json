@@ -56,9 +56,9 @@
   ],
   "routes_note": "Routes du monde vivant déjà vues : piste en pointillé, voie pavée d'un trait bordé. un_point_sur : points du tracé gardés dans la sauvegarde ; largeur_cases : épaisseur du trait.",
   "routes": {"un_point_sur": 6, "largeur_cases": 0.4, "piste": "terre_1", "pavee": "sable_3", "bord": "terre_1"},
-  "marche_note": "Repère hors de la vue, rangé au bord : à côté de lui, les minutes de marche jusque-là (scripts/vue_atlas.gd).",
-  "marche": "%d min",
-  "taille_marche": 7,
+  "distance_note": "Repère hors de la vue, rangé au bord de la carte ou de l'écran de jeu : à côté de lui, la distance en mètres, à vol d'oiseau (Axel, 23/12 : « en mètres, pas en minutes »). Une case du monde (16 unités) fait un mètre : le personnage, haut d'une trentaine d'unités, en mesure près de deux. pas_pres, pas_loin : arrondi en deçà et au-delà de 100 m.",
+  "distance": {"unites_par_metre": 16, "pas_pres": 5, "pas_loin": 10, "mot": "%s m"},
+  "taille_distance": 7,
   "tailles_icones_note": "Taille des lieux, villages et bâtiments (unités d'interface), par niveau de zoom.",
   "tailles_icones": [9, 10, 12, 18],
   "lieux": {
@@ -86,7 +86,7 @@
   "places_de_pres_note": "Bâtiments montrés seulement à partir de ce rang de zoom : plus loin, ils se marcheraient dessus.",
   "places_de_pres_zoom": 3,
   "places_de_pres": ["tas_bois", "foyer_pierres", "cadre_tanner", "aire_taille", "sechoir", "remise", "tumulus", "fumoir", "champ", "grenier", "enclos", "four_potier", "trou_eau", "puits", "metier_tisser", "palissade", "menhir", "four_fondeur", "comptoir", "charrette", "stele_lois", "four_pain", "bains", "bas_fourneau", "cadran_solaire", "aqueduc", "four_a_chaux", "agora", "thermes", "moulin_eau", "moulin_vent", "horloge", "haut_fourneau", "champ_legumes"],
-  "epingles_note": "Repères posés par le joueur (demande d'Axel du 23/12) : toucher la carte ouvre le choix des symboles ; chacun se montre aussi à l'écran de jeu, ou non (scripts/vue_atlas.gd, scripts/epingles_ecran.gd). symboles : dessins de outils/assets_carte_monde.py. max : nombre de repères par partie. seuil_glisser, marge_toucher, bouton_pc, bouton_tactile : unités d'interface. ecran : marges autour de l'écran de jeu où se rangent les repères hors de vue ; pres_u : en deçà de cette distance (unités du monde) le repère pâlit, on y est ; ecart : place gardée entre deux repères rangés au bord, temps de marche compris. Sur téléphone, dessins et marges sont doublés.",
+  "epingles_note": "Repères posés par le joueur (demande d'Axel du 23/12) : toucher la carte ouvre le choix des symboles ; chacun se montre aussi à l'écran de jeu, ou non (scripts/vue_atlas.gd, scripts/epingles_ecran.gd). symboles : dessins de outils/assets_carte_monde.py. max : nombre de repères par partie. seuil_glisser, marge_toucher, bouton_pc, bouton_tactile : unités d'interface. ecran : marges autour de l'écran de jeu où se rangent les repères hors de vue ; pres_u : en deçà de cette distance (unités du monde) le repère pâlit, on y est ; ecart : place gardée entre deux repères rangés au bord, distance comprise. Sur téléphone, dessins et marges sont doublés.",
   "epingles": {
     "max": 40,
     "seuil_glisser": 5,

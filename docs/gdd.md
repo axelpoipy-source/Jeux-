@@ -426,7 +426,7 @@ Une bête touchée détale avec sa harde, de plus en plus lente ; les plus gross
 
 **Repères du joueur** (23/12, demande d'Axel : « pouvoir mettre des points sur la carte et de les afficher à l'écran ou non »). Toucher la carte ouvre huit symboles (ici, important, eau, plantes, gibier, pierre, abri, danger) ; en choisir un pose le repère, dans le connu comme dans l'inconnu. Le premier galet sous la carte en pose un là où l'on se trouve. Toucher un repère le change de symbole, ouvre ou ferme son œil, ou le retire.
 
-- Œil ouvert (au départ), le repère se montre aussi à l'écran de jeu : planté à sa place s'il est en vue, sinon rangé au bord de l'écran, une pointe vers lui et les minutes de marche. Le dernier galet sous la carte ferme ou rouvre l'œil de tous à la fois, sans oublier le choix de chacun.
+- Œil ouvert (au départ), le repère se montre aussi à l'écran de jeu : planté à sa place s'il est en vue, sinon rangé au bord de l'écran, une pointe vers lui et la distance en mètres, à vol d'oiseau (une case du monde fait un mètre). Le dernier galet sous la carte ferme ou rouvre l'œil de tous à la fois, sans oublier le choix de chacun.
 - Il ne prend jamais le doigt, pâlit quand on y est, et reste sous le reste de l'interface. Sous terre et dehors ont chacun leurs repères.
 - Le jeu n'en pose aucun lui-même : l'or et l'argent restent à trouver. Symboles et réglages : `data/carte/atlas.json` « epingles » ; gardés dans la sauvegarde avec la carte.
 
