@@ -2,6 +2,32 @@
   "note": "Notes de mises à jour montrées dans le petit onglet discret (rouleau de peau). La plus récente EN PREMIER. Une entrée par publication : id unique (date + lettre), date lisible, notes courtes pour un joueur (une phrase, sans jargon), chacune avec une icône (chemin sous assets/, 20x20 px fins conseillé). Marche à suivre : CLAUDE.md, section « Notes de mises à jour ».",
   "mises_a_jour": [
     {
+      "id": "2026-12-23zu",
+      "date": "23 décembre, soir (13)",
+      "notes": [
+        {
+          "icone": "ui/reglages/inviter.png",
+          "texte": "Rejoindre un ami est plus simple : ouvre son lien, touche « Rejoindre », et c'est tout."
+        },
+        {
+          "icone": "ui/reglages/ensemble.png",
+          "texte": "Tu n'es plus bloqué à l'entrée d'une partie déjà bien avancée."
+        },
+        {
+          "icone": "ui/reglages/plume.png",
+          "texte": "Si la liaison se coupe ou si l'hôte s'absente, le jeu te ramène tout seul dans la partie."
+        },
+        {
+          "icone": "ui/reglages/fluidite.png",
+          "texte": "Le jeu défile plus régulièrement sur PC."
+        },
+        {
+          "icone": "ui/reglages/fluidite.png",
+          "texte": "Ça saccade encore ? Réglages, Fluidité montre ce qui se passe."
+        }
+      ]
+    },
+    {
       "id": "2026-12-23zt",
       "date": "23 décembre, soir (13)",
       "notes": [
