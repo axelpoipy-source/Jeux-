@@ -1340,6 +1340,11 @@ func _agir() -> void:
 	if _vivre_a_manger():
 		utiliser_main()
 		return
+	# un fauve tout près : on lui fait face au lieu de se baisser
+	var cueillir: bool = not is_instance_valid(_selection) or str(_selection.def.get("action", "")) in TriRamassage.gestes()
+	if cueillir and partie.has_method("se_defendre") and partie.se_defendre():
+		rebondir(_bouton_agir)
+		return
 	if _selection == null or not is_instance_valid(_selection):
 		secouer(_bouton_agir)
 		var muet: Node = partie.monde.objet_muet_proche(partie.humain.position, 28.0) if partie.monde.has_method("objet_muet_proche") else null

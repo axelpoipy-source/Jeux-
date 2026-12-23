@@ -1532,6 +1532,14 @@ func predateur_menacant(p: Vector2, r: float) -> Node:
 	return res
 
 
+## Un prédateur debout et éveillé à moins de r de p, quelle que soit son humeur : on ne se baisse pas.
+func fauve_tout_pres(p: Vector2, r: float) -> Node:
+	for o in autour(p, r):
+		if Chasse.est_predateur(o.def) and o.debout_eveille() and p.distance_to(o.position) <= r:
+			return o
+	return null
+
+
 ## Priorité d'action d'un objet : « priorite_action » de sa déclaration, sauf s'il comble un besoin
 ## (effet_besoins) tombé sous le seuil « prioritaire_sous » de data/besoins.json : il passe alors
 ## devant tout le reste (test en conditions réelles, 20/12 : debout dans la rivière, la soif au plus

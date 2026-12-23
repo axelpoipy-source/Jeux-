@@ -863,7 +863,12 @@ func _encaisser_en_fauve(h: Node2D) -> void:
 
 ## Il en veut à quelqu'un en ce moment : il l'a repéré, défend sa grotte ou rend les coups.
 func menacant() -> bool:
-	return not abattue and not epuise and visible and not fuit() and (_proie != null or _furie > Etat.temps_jeu)
+	return debout_eveille() and (_furie > Etat.temps_jeu or (_proie != null and not fuit()))
+
+
+## Ni abattu, ni endormi, ni caché.
+func debout_eveille() -> bool:
+	return not abattue and not epuise and visible and not _dort
 
 
 ## La bête tombe : elle quitte sa harde et reste au sol, à dépecer.
