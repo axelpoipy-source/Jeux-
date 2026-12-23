@@ -1,0 +1,33 @@
+{
+  "note": "Demande d'Axel (23/12) : ce qu'on ramasse disparaît tout de suite (pierre, buisson, tout), puis revient peu à peu au fil des jours, jamais au même endroit. Logique : scripts/repousse.gd. Un objet concerné se récolte d'un coup (toutes ses cueillettes, epuisement.apres_usages, et ses restes), disparaît, et un semblable paraît plus tard ailleurs, hors de la vue des joueurs, sur le même terrain du même biome, à sa saison. regles : la première qui nomme l'objet (ids, sinon categories) s'applique ; jours : délai tiré entre ces deux nombres de journées. Ce qui n'est dans aucune règle ne change pas : filons et flancs de montagne (jamais), arbres fruitiers (l'arbre reste, ses fruits partent d'un coup et reviennent dessus), poissons, graviers de torrent, choses des grottes.",
+  "rayon_px": [70, 230],
+  "note_rayon": "Distance entre la place d'origine de l'objet et celle où il revient. S'il n'y a pas de place, le cercle s'élargit de rayon_pas_px par essai manqué, jusqu'à rayon_max_px.",
+  "rayon_pas_px": 30,
+  "rayon_max_px": 460,
+  "ecart_place_px": 56,
+  "note_ecart": "ecart_place_px : jamais si près de la place qu'il vient de quitter. ecart_batiment_px : rien ne revient si près d'un bâtiment, d'un feu ou d'un chantier. libre_px : ni si près d'un endroit dégagé au bâton à fouir ou fauché pour bâtir. joueur_px : ni si près d'un joueur, en plus d'être hors de l'écran.",
+  "ecart_batiment_px": 80,
+  "libre_px": 40,
+  "joueur_px": 300,
+  "retente_s": 20,
+  "tirages": 6,
+  "part_geste": 0.35,
+  "note_geste": "Durée du geste qui prend tout d'un coup : celle d'une cueillette, plus part_geste de celle-ci pour chaque cueillette de plus.",
+  "fondu_s": 0.25,
+  "d_un_coup": ["fruitier"],
+  "regles": [
+    {"ids": ["silex_sol"], "jours": [2, 5]},
+    {"ids": ["branches_sol"], "jours": [1, 3]},
+    {"ids": ["andouiller_sol"], "jours": [4, 8]},
+    {"ids": ["feuilles_mortes", "feuilles_chene", "feuilles_hetre", "feuilles_bouleau", "feuilles_saule", "feuilles_merisier", "feuilles_savane"], "jours": [1, 2]},
+    {"ids": ["herbes_hautes_fauche", "herbes_savane_fauche", "joncs_fibres", "palmier_nain_fibres", "cereales_sauvages"], "jours": [1, 2]},
+    {"ids": ["souche_amadouvier", "moules"], "jours": [1, 3]},
+    {"ids": ["sable_sol", "argile_sol"], "jours": [1.5, 2.5]},
+    {"ids": ["ocre_sol"], "jours": [2, 4]},
+    {"categories": ["baies", "buisson"], "jours": [1, 2]},
+    {"categories": ["champignon", "grain", "legume"], "jours": [1, 2]},
+    {"categories": ["arbre"], "jours": [8, 14]},
+    {"categories": ["rocher"], "actions": ["ramasser"], "jours": [2, 5]},
+    {"categories": ["rocher", "bloc_mine", "craie_mine"], "jours": [10, 18]}
+  ]
+}

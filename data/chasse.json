@@ -70,12 +70,13 @@
     "recuperation_s": 12.0
   },
   "poursuite": {
-    "note": "Un seul toucher (ou le bouton main) lance la chasse : le personnage approche à pas lents (allure_lente, part de la marche), bondit à elan_px de la distance de coup ou dès que la bête détale, frappe, la poursuit et frappe encore, puis la dépèce. Pousser la manette ou marcher au clavier reprend la main aussitôt. viser_px : distance d'où l'on peut lancer la chasse avec une arme de main. Il renonce au-delà de abandon_px, ou après abandon_s sans porter de coup.",
+    "note": "Un seul toucher (ou le bouton main) lance la chasse : le personnage approche à pas lents (allure_lente, part de la marche), bondit à elan_px de la distance de coup ou dès que la bête détale, frappe, la poursuit et frappe encore, puis la dépèce. Pousser la manette ou marcher au clavier reprend la main aussitôt. viser_px : distance d'où le bouton main lance la chasse avec une arme de main ; toucher_px : celle d'où toucher la bête du doigt suffit. Il renonce au-delà de abandon_px, ou après abandon_s sans porter de coup.",
     "viser_px": 110,
+    "toucher_px": 240,
     "allure_lente": 0.55,
     "elan_px": 26,
-    "abandon_px": 260,
-    "abandon_s": 14.0
+    "abandon_px": 320,
+    "abandon_s": 16.0
   },
   "coup": {
     "note": "Un geste = un coup, porté à l'instant « impact » du mouvement de l'arme (data/outils_en_main.json « mouvements » ; à défaut duree_s, impact_s et vol_px_s). Une bête qui s'est écartée de plus de tolerance_px n'est pas touchée. Une arme de jet touche une bête qui fuit avec la probabilité precision_fuite. corps : part de la largeur du dessin occupée par le corps, d'où compte l'allonge.",
@@ -105,15 +106,20 @@
     "contact_px": 5
   },
   "predateur": {
-    "note": "Combat contre un prédateur, arme en main (sans arme assez forte, on crie pour l'effrayer). Il ramasse ses forces ramasse_s, bondit bond_px vers l'endroit où était sa proie, et peut manquer : il se reprend reprise_s, essais fois au plus. Un coup reçu l'arrête ; blessé au-delà de fuit_a (part de sa robustesse) il s'enfuit fuite_s, sinon il se retourne contre le chasseur pendant furie_s.",
+    "note": "Combat contre un prédateur, arme en main (sans arme assez forte, on crie pour l'effrayer). Il ramasse ses forces ramasse_s, bondit bond_px vers l'endroit où était sa proie, et peut manquer : il se reprend reprise_s, essais fois au plus. Un coup reçu l'arrête ; blessé au-delà de fuit_a (part de sa robustesse) il s'enfuit fuite_s, sinon il se retourne contre le chasseur pendant furie_s : il riposte après riposte_s (ramasse_riposte_s à bout portant), et pendant aplomb_s plus aucun coup n'arrête son élan (il faut s'écarter). Après une morsure donnée dans sa furie il ne recule que recul_furie_s. defense_px : bouton main tenu, un prédateur menaçant plus proche que cela passe avant la cueillette.",
     "bond_px": 34,
-    "ramasse_s": 0.35,
+    "ramasse_s": 0.5,
     "bond_vitesse_px_s": 170,
     "reprise_s": 0.8,
     "essais": 3,
     "fuit_a": 0.75,
     "fuite_s": 10.0,
-    "furie_s": 8.0
+    "furie_s": 8.0,
+    "riposte_s": 0.1,
+    "ramasse_riposte_s": 0.35,
+    "aplomb_s": 1.6,
+    "recul_furie_s": 2.6,
+    "defense_px": 95
   },
   "blesse": {
     "note": "Une personne mordue ou bousculée recule de recul_px et rougit un instant ; le geste en cours est interrompu.",

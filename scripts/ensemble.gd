@@ -775,6 +775,7 @@ const FORMES := {
 	"evenement": [TYPE_STRING],
 	"appeler": [TYPE_DICTIONARY], "poser_chantier": [TYPE_STRING, TYPE_VECTOR2], "demonter": [TYPE_DICTIONARY],
 	"deplacer_chantier": [TYPE_DICTIONARY, TYPE_VECTOR2], "deconstruire": [TYPE_DICTIONARY], "tache": [TYPE_INT, TYPE_STRING],
+	"finir_cercle": [TYPE_VECTOR2],
 	"meubler": [TYPE_STRING, TYPE_VECTOR2], "deplacer_meuble": [TYPE_DICTIONARY, TYPE_VECTOR2], "reprendre_meuble": [TYPE_DICTIONARY],
 }
 
@@ -853,6 +854,8 @@ func _executer(id: int, h: Node2D, nom: String, a: Array) -> void:
 			var o: Node = partie.monde.trouver(a[0])
 			if o != null and a[1].is_finite():
 				camp.deplacer_chantier(o, a[1])
+		"finir_cercle":
+			Defrichage.finir_cercle(partie.monde, a[0], h)
 		"meubler":
 			var r: Dictionary = camp.recette(a[0])
 			if not r.is_empty() and a[1].is_finite() and _chez_lui(h, a[1]):

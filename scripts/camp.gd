@@ -1036,9 +1036,7 @@ func convient(o: Node, tache: Dictionary) -> bool:
 		return false
 	if bool(c.get("aliments", false)):
 		# seulement ce qui se mange (baies, fruits, grains…), pas les herbes ni les fibres
-		var donne: Dictionary = d.get("ressource", {})
-		if o.epuise:
-			donne = d.get("epuisement", {}).get("restes", {}).get("ressource", {})
+		var donne: Dictionary = o.donne()
 		var mange := false
 		for id in donne:
 			if Donnees.ressources.get(id, {}).has("aliment"):
@@ -1046,9 +1044,7 @@ func convient(o: Node, tache: Dictionary) -> bool:
 		if not mange:
 			return false
 	if c.has("ressources"):
-		var res: Dictionary = d.get("ressource", {})
-		if o.epuise:
-			res = d.get("epuisement", {}).get("restes", {}).get("ressource", {})
+		var res: Dictionary = o.donne()
 		for id in c["ressources"]:
 			if res.has(id):
 				return true
@@ -1092,9 +1088,7 @@ func cible_pour(h: Node2D, id_tache: String) -> Node:
 func reserve_pleine(t: Dictionary, o: Node) -> bool:
 	if not t.has("assez"):
 		return false
-	var donne: Dictionary = o.def.get("ressource", {})
-	if o.epuise:
-		donne = o.def.get("epuisement", {}).get("restes", {}).get("ressource", {})
+	var donne: Dictionary = o.donne()
 	if donne.is_empty():
 		return false
 	for id in donne:
