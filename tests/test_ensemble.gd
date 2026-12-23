@@ -61,6 +61,8 @@ func _initialize() -> void:
 func _hote() -> void:
 	var e: Node = partie.ensemble
 	_verifier_messager()
+	var L: GDScript = load("res://scripts/liaison.gd")
+	verifier(L.numero_de("dc_a") == L.numero_de("dc_a") and L.numero_de("dc_a") > 1 and L.numero_de("dc_a") != L.numero_de("dc_b"), "le nom d'une liaison donne le même numéro des deux côtés")
 	verifier(int(ProjectSettings.get_setting("network/limits/webrtc/max_channel_in_buffer_kb", 64)) >= 4096, "un monde exploré tient dans la case de réception des navigateurs")
 	e.hote_nom = "Axel"
 	verifier(e.message("titre_lien") == "Rejoindre la partie d'Axel" and e.nom_propre("<b>Ay{o}</b>") == "bAyob", "l'écran nomme l'hôte, sans rien garder d'autre que des lettres")

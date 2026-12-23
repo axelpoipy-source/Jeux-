@@ -9,6 +9,7 @@
     "battement_s": 5.0,
     "reprise_s": 4.0,
     "relance_s": 5.0,
+    "nom_pris_max": 3,
     "sans_service_s": 10.0
   },
   "messagers": ["wss://broker.hivemq.com:8884/mqtt", "wss://broker.emqx.io:8084/mqtt", "wss://test.mosquitto.org:8081/"],
@@ -58,6 +59,7 @@
     "ouverture": "Le lien se prépare…",
     "inviter": "Envoie ce lien à ton ami, puis reviens ici et laisse le jeu affiché : il entre tout seul.",
     "connexion": "On cherche la partie {de_hote}…",
+    "nom_pris": "Ta partie est encore ouverte dans un autre onglet. Ferme-le : elle s'ouvre ici toute seule.",
     "deja_ouverte": "Ta partie est maintenant ouverte dans un autre onglet. Continue là-bas, ou invite à nouveau d'ici.",
     "hote_cache": "Le jeu {de_hote} est ouvert, mais caché. Dis-lui de le remettre à l'écran : tu entres tout seul.",
     "copie": "Lien copié : envoie-le à tes amis."
