@@ -89,7 +89,11 @@ func _betes_au_loin() -> void:
 	verifier(bouge > 0, "elles vivent toujours : %d sur %d ont bougé" % [bouge, loin.size()])
 	var o = loin.filter(func(x): return is_instance_valid(x) and x.au_loin)[0]
 	o.position = p.monde.point_vu()
-	for i in 40:
+	# son tour revient en PAS_AU_LOIN secondes : attendre du temps, pas des images (sans écran, elles filent)
+	var t0 := Time.get_ticks_msec()
+	while o.au_loin and Time.get_ticks_msec() - t0 < 2000:
+		await process_frame
+	for i in 2:
 		await process_frame
 	verifier(not o.au_loin and o.is_processing(), "une bête qui arrive à l'écran se réveille")
 
