@@ -213,11 +213,21 @@ func _jouer() -> void:
 	await process_frame
 	await process_frame
 	var livre: Node = p.hud._panneau.find_child("Livre", true, false)
-	verifier(livre != null and livre.nb_doubles() == 2, "le livre a deux doubles pages (3 recettes)")
+	verifier(livre != null and livre.chapitre == "matieres" and "tailler_eclat" in ids(livre.recettes), "le livre s'ouvre au chapitre de la dernière trouvaille (%s)" % livre.chapitre)
+	livre.aller_au_chapitre("")
+	await create_timer(0.8, true).timeout
+	verifier(livre.au_sommaire(), "le sommaire s'ouvre")
+	var lignes := []
+	for li in livre.find_children("*", "PanelContainer", true, false):
+		if li.has_meta("chapitre"):
+			lignes.append(li.get_meta("chapitre"))
+	verifier(lignes.size() == livre.chapitres.size() and lignes.size() >= 2, "une ligne par chapitre (%s)" % [lignes])
 	livre.tourner(1)
-	for i in 40:
-		await process_frame
-	verifier(livre.double == 1, "la page se tourne")
+	await create_timer(0.8, true).timeout
+	verifier(livre.chapitre == lignes[0], "la page se tourne : premier chapitre après le sommaire")
+	livre.tourner(-1)
+	await create_timer(0.8, true).timeout
+	verifier(livre.au_sommaire(), "… et retour au sommaire")
 	p.hud.fermer_panneau()
 	print("RÉUSSI" if echecs == 0 else "ÉCHOUÉ (%d)" % echecs)
 	quit(echecs)

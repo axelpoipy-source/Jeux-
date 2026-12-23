@@ -294,6 +294,11 @@ func places() -> int:
 	return n
 
 
+## Combien des membres de la tribu ses maisons peuvent loger.
+func toits_de_la_tribu() -> int:
+	return int(places() * float(conf()["tribu"]["toits_part"]))
+
+
 func places_de(b: Dictionary) -> int:
 	var n := int(b.get("places", Donnees.objets[_recettes[b["recette"]]["place_objet"]].get("camp", {}).get("places", 0)))
 	var selon: Dictionary = b.get("places_selon_savoirs", {})

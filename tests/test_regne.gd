@@ -121,6 +121,20 @@ func _jouer() -> void:
 	verifier(_partie.humain.position.distance_to(_partie.feu_tribu().position) < 220.0, "le souverain vit près du feu")
 	verifier(_etat.au_camp, "la réserve de la tribu reste à portée")
 	verifier(not hud.vue_cite._boutons["retour"].visible and hud.vue_cite._boutons["regne"].visible and hud.vue_cite._boutons["expeditions"].visible, "la barre propose de gouverner")
+	verifier(not _partie.hud.guide.actif(), "le guide se tait : il n'y a plus personne à diriger")
+	for id in ["briques", "ecriture"]:
+		root.get_node("Technologies").etats[id]["etat"] = "maitrisee"
+	_partie.hud.basculer("metiers")
+	await images(6)
+	var fenetre: Control = _partie.hud._panneau
+	verifier(cite.metiers_connus().size() == 6 and fenetre.position.y >= 0.0
+		and fenetre.position.y + fenetre.size.y * fenetre.scale.y <= _partie.hud._taille_ecran().y, "la fenêtre des métiers tient à l'écran avec six métiers (%s sur %s)" % [fenetre.size, _partie.hud._taille_ecran()])
+	_partie.hud.fermer_panneau()
+	verifier(not cite.regne.decline(), "un jeune souverain se porte bien")
+	var fin_prevue: float = cite.regne.etat()["fin_age"]
+	cite.regne.etat()["fin_age"] = _etat.age(cite.regne.souverain()) + 1.0
+	verifier(cite.regne.decline(), "ses dernières années se voient")
+	cite.regne.etat()["fin_age"] = fin_prevue
 	_partie.fermer_vue_haute()
 	verifier(_partie.vue_haute, "on ne redescend plus")
 	await seconde()
