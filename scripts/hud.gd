@@ -906,6 +906,7 @@ func _dessiner_besoins() -> void:
 		var id: String = b["id"]
 		var v: float = besoins.get(id, 0.0) / float(b["max"])
 		var alerte: bool = besoins.get(id, 0.0) <= float(b.get("seuil_alerte", 0))
+		_chiffre_jauge(Vector2(x, 0), v, alerte)
 		x += _nommer_jauge(x, str(b.get("nom", "")), v,
 			_reservoir(str(b.get("reservoir", "")), Vector2(x, _battement(ronges.has(id))), v, alerte, b.get("icone", "")))
 	x += _dessiner_cadran(x + 1)
@@ -935,8 +936,38 @@ var _zones_jauges: Array = []
 
 
 func _nommer_jauge(x: float, nom: String, v: float, large: float) -> float:
-	_zones_jauges.append([Rect2(x, 0, large, 16 * _facteur_jauges()), "%s %d %%" % [nom, roundi(clampf(v, 0.0, 1.0) * 100.0)]])
+	_zones_jauges.append([Rect2(x, 0, large, _haut_jauge()), "%s %d %%" % [nom, niveau_jauge(v)]])
 	return large
+
+
+## Hauteur d'un réservoir du haut de l'écran avec son chiffre dessous.
+func _haut_jauge() -> float:
+	return 12.0 * _facteur_jauges() + (11.0 if _barre_tactile else 8.0)
+
+
+## Le niveau d'une jauge, de 0 à 100. Un fond de gourde se lit 1 : 0 veut dire vraiment vide.
+static func niveau_jauge(v: float) -> int:
+	var n := roundi(clampf(v, 0.0, 1.0) * 100.0)
+	return 1 if n == 0 and v > 0.0 else n
+
+
+## Le niveau en chiffre, centré sous un réservoir (demande d'Axel, 23/12) ; rouge en alerte. Écrit au
+## pixel d'écran (demi-unité d'interface) et cerné de sombre, pour se lire sur la neige comme la nuit.
+func _chiffre_jauge(pos: Vector2, v: float, alerte: bool, ci: CanvasItem = null) -> void:
+	var grand := ci == null and _barre_tactile
+	var k := 2.0 if grand else 1.0
+	if ci == null:
+		ci = _besoins
+	var police := _racine.get_theme_default_font()
+	var corps := 20 if grand else 13
+	var mot := str(niveau_jauge(v))
+	var fin := float(Donnees.ECHELLE_ART)
+	var l := police.get_string_size(mot, HORIZONTAL_ALIGNMENT_LEFT, -1, corps).x
+	var p := Vector2(roundf((pos.x + 6.0 * k) * fin - l / 2.0), roundf((pos.y + 12.0 * k) * fin + corps * 0.85))
+	ci.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE / fin)
+	ci.draw_string_outline(police, p, mot, HORIZONTAL_ALIGNMENT_LEFT, -1, corps, 6 if grand else 4, Donnees.couleur("nuit_1"))
+	ci.draw_string(police, p, mot, HORIZONTAL_ALIGNMENT_LEFT, -1, corps, Donnees.couleur("fruit_2" if alerte else "ciel_4"))
+	ci.draw_set_transform(Vector2.ZERO)
 
 
 ## Le nom de la jauge sous p (repère de l'interface), "" sinon.
@@ -1042,11 +1073,14 @@ func _dessiner_tribu() -> void:
 	# même ordre qu'avant le feu : l'eau, la nourriture, le cœur
 	var eau := Etat.eau_au_camp()
 	var x := _reservoir(str(conf.get("eau", "")), Vector2.ZERO, 1.0 if eau else 0.1, not eau, "ui/besoin_eau.png")
-	_zones_jauges.append([Rect2(0, 0, x, 16 * _facteur_jauges()), str(noms.get("eau_proche" if eau else "eau_loin", ""))])
+	_chiffre_jauge(Vector2.ZERO, 1.0 if eau else 0.0, not eau)      # à portée ou non : pas d'entre-deux
+	_zones_jauges.append([Rect2(0, 0, x, _haut_jauge()), str(noms.get("eau_proche" if eau else "eau_loin", ""))])
 	var jours := Etat.jours_de_vivres()
 	var debut := x
+	_chiffre_jauge(Vector2(x, 0), jours / float(conf.get("jours_pleins", 3)), jours < 1.0)
 	x += _reservoir(str(conf.get("vivres", "")), Vector2(x, 0), jours / float(conf.get("jours_pleins", 3)), jours < 1.0, "ui/vivres.png")
-	_zones_jauges.append([Rect2(debut, 0, x - debut, 16 * _facteur_jauges()), str(noms.get("vivres", "%s")) % JaugePoids.nombre(floorf(jours * 10.0) / 10.0)])
+	_zones_jauges.append([Rect2(debut, 0, x - debut, _haut_jauge()), str(noms.get("vivres", "%s")) % JaugePoids.nombre(floorf(jours * 10.0) / 10.0)])
+	_chiffre_jauge(Vector2(x, 0), e, e <= 0.2)
 	x += _nommer_jauge(x, str(noms.get("etat", "")), e,
 		_reservoir(str(conf.get("etat", "")), Vector2(x, _battement(not Etat.manques_tribu().is_empty())), e, e <= 0.2, "ui/tribu.png"))
 	_zones_jauges[-1][1] += "\n" + Etat.raison_vie()
@@ -3558,7 +3592,7 @@ func _remplir_tribu(boite: Control) -> void:
 		var id := int(m["id"])
 		var rangee := Button.new()
 		rangee.focus_mode = Control.FOCUS_NONE
-		rangee.custom_minimum_size = Vector2(190, 18)
+		rangee.custom_minimum_size = Vector2(190, 18 if Etat.gestion_tribu else 25)      # avant le feu, ses jauges et leurs chiffres
 		rangee.tooltip_text = "Tu le diriges" if id == dirige else "Diriger"
 		var h: Node2D = partie.humains.get(id) if partie and "humains" in partie else null
 		rangee.disabled = partie.gouverne() or id == dirige or h == null or not is_instance_valid(h) or h.get("distant") == true
@@ -3595,15 +3629,16 @@ func _remplir_tribu(boite: Control) -> void:
 		if Etat.gestion_tribu:
 			continue
 		var res := Control.new()
-		res.custom_minimum_size = Vector2(PAS_RESERVOIR * Donnees.besoins.size(), 14)
+		res.custom_minimum_size = Vector2(PAS_RESERVOIR * Donnees.besoins.size(), 21)
 		res.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		var besoins: Dictionary = m.get("besoins", {})
 		res.draw.connect(func():
 			var x := 0.0
 			for b in Donnees.besoins:
 				var v: float = besoins.get(b["id"], 0.0) / float(b["max"])
-				x += _reservoir(str(b.get("reservoir", "")), Vector2(x, 1), v,
-					besoins.get(b["id"], 0.0) <= float(b.get("seuil_alerte", 0)), b.get("icone", ""), res))
+				var alerte: bool = besoins.get(b["id"], 0.0) <= float(b.get("seuil_alerte", 0))
+				_chiffre_jauge(Vector2(x, 1), v, alerte, res)
+				x += _reservoir(str(b.get("reservoir", "")), Vector2(x, 1), v, alerte, b.get("icone", ""), res))
 		r.add_child(res)
 
 
