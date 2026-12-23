@@ -70,7 +70,8 @@ func _process(_delta: float) -> bool:
 		poses_ok = poses_ok and float(mv["cles"][-1]["t"]) == float(mv["duree"]) and float(mv["impact"]) < float(mv["duree"])
 		for cle in mv["cles"]:
 			for f in oem["poses"]:
-				poses_ok = poses_ok and oem["poses"][f].has(cle["pose"])
+				for nom in (cle["pose"] if cle["pose"] is Array else [cle["pose"]]):
+					poses_ok = poses_ok and oem["poses"][f].has(nom)
 	verifier(poses_ok, "les clés des mouvements tiennent dans leur durée, leurs attitudes existent partout")
 	for v in D.population["variantes"]:
 		for t in v["tenues"].values():
@@ -154,6 +155,22 @@ func _process(_delta: float) -> bool:
 	h.geste(1.0, func(): pass, h.position + Vector2(20, 0), "boire")
 	verifier(not sp.animation.begins_with("outil_") and not h._outil_main.visible, "boire : pas d'outil en main dessiné")
 	h._geste_restant = 0.0
+
+	# --- le fer arrive sur la cible, même de dos ou de face (critique du 23/12 : il frappait le vide)
+	for o in [["hache_polie", "abattre"], ["pic_pierre", "miner_pic_pierre"]]:
+		E.equiper(o[0])
+		var mv: Dictionary = ou.reglages(ou.mouvement(o[1], o[0]))
+		var c := float(ou.dessin(o[0])["case"]) / 4.0 - 1.0          # de la main au fer
+		for vers in [Vector2(-5, -16), Vector2(5, -16), Vector2(-5, 16), Vector2(5, 16)]:
+			h.geste(float(mv["duree"]), func(): pass, h.position + vers, o[1])
+			var im: Dictionary = h._outil_suivi[int(ceil(float(mv["impact"]) * 20.0 + 0.01))]
+			sp.frame = h._outil_suivi.find(im)
+			h._maj_outil_main()
+			var a := deg_to_rad(float(im["angle"]))
+			var fer: Vector2 = h._outil_main.position + Vector2(-cos(a) if sp.flip_h else cos(a), sin(a)) * c
+			verifier(absf(fer.x - vers.x) <= 6.0, "%s vers %s : le fer tombe sur la cible (à %.1f)" % [o[0], vers, fer.x - vers.x])
+			h._geste_restant = 0.0
+	h._maj_outil_main()
 
 	# --- la lance pique, la flèche part
 	E.ajouter({"lance": 1, "arc": 1})

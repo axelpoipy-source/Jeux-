@@ -65,6 +65,11 @@ Deuxième partie (23/12) : la vie quotidienne de l'âge du bronze.
 | Pain au levain | araire | 4 500 ans (Gizeh) | four à pain (tâche Cuisine) : 2 farines + 1 bois → 3 pains |
 | Disque du ciel | orfèvrerie | 3 600 ans (Nebra) | savoirs suivants 5 % moins chers |
 
+Durée (joueur automatique qui vise l'alphabet, 23/12, savoirs jusqu'au bronze donnés au départ) : 11, 18, 20, 20, 22 et
+28 minutes du bronze à l'alphabet sur six graines, sans mort. Le soufflet, obligatoire pour le fer, vient à l'idée dès
+qu'il y a du cuir (« decouverte ») : tout objet fabriqué qu'exige un savoir obligatoire en porte une
+(`tests/test_age_bronze.gd`).
+
 ## Commerce de l'étain
 
 L'étain réel est rare et lointain ; le jeu le fait chercher dans les graviers des torrents de montagne, loin du départ (prospection à la batée, voir `docs/arbre-prehistoire.md`), et ajoute le commerce :

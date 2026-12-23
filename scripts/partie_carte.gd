@@ -1013,6 +1013,13 @@ func agir_sur(o: Node, h: Node2D = null) -> void:
 		Etat.essayer("echec:" + str(o.def.get("action", "")))
 		return
 	var id: int = h.membre_id
+	if Chasse.a_traquer(o):
+		# de trop loin pour frapper, il s'approche d'abord ; le coup porte au bon instant du geste
+		if h.position.distance_to(o.position) > Chasse.portee_coup(o) + 4.0:
+			h.aller_agir(o)
+		else:
+			Chasse.attaquer(o, h)
+		return
 	if Etat.invite:
 		# marchands : la fenêtre s'ouvre ici ; tout autre geste se fait dans le monde de l'hôte
 		if o.def.get("camp") is Dictionary and o.def["camp"].get("choix", false) and not o.offres().is_empty():
@@ -1020,8 +1027,6 @@ func agir_sur(o: Node, h: Node2D = null) -> void:
 			return
 		h.geste(o.duree_usage(), func(): if is_instance_valid(o): ensemble.agir(o), o.position, h.anim_geste(o.def))
 		return
-	if o.def.has("chasse"):
-		Chasse.accompagner(o, h, o.duree_usage())
 	h.geste(o.duree_usage(), func(): if is_instance_valid(o): o.agir(id), o.position, h.anim_geste(o.def))
 
 
@@ -1057,6 +1062,8 @@ func toucher_monde(point: Vector2) -> bool:
 					Etat.sac_plein.emit()
 				else:
 					Etat.refuser(str(vp.get("raison", "")))
+			elif vp.get("manque_chasseurs", false):
+				agir_sur(proche)      # il appelle les siens avant d'approcher
 			else:
 				humain.aller_agir(proche, false)
 		else:
