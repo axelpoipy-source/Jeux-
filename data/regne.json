@@ -1,0 +1,68 @@
+{
+  "note": "Troisième étape de la cité (demandes d'Axel du 23/12) : on ne joue plus un personnage, « on devient roi, empereur, chef, maire au fil du temps ». Commence quand « savoir » est maîtrisé (Moyen Âge supposé, moment à confirmer par Axel : changer ce seul identifiant suffit). La vue d'en haut ne se quitte plus ; un souverain vieillit, meurt et laisse sa place à un héritier ; des décrets orientent la cité ; des expéditions vont chercher au loin ce que le personnage rapportait. Logique : scripts/regne.gd ; fenêtres : scripts/fenetre_regne.gd. Durées en journées de jeu (une journée = un an de vie).",
+  "savoir": "charrue_lourde",
+  "celebration": {"titre": "Tu gouvernes", "texte": "La cité est trop grande pour un seul marcheur. Décide pour elle : décrets, expéditions, héritiers.", "icone": "ui/couronne.png"},
+  "age_fin": [56, 74],
+  "regne_min": 12,
+  "note_regne_min": "Un souverain règne au moins tant d'années : celui qui arrive déjà vieux ne meurt pas aussitôt.",
+  "heritiers": {"nombre": 3, "age_max": 45, "age_nouveau": [17, 24], "note": "Les plus jeunes adultes de la tribu. S'il en manque, un enfant de la cité devenu adulte se présente (un seul rejoint la tribu : celui qui règne)."},
+  "titres": [
+    {"id": "maire", "homme": "Maire", "femme": "Maire", "age": "industriel", "decrets": 3, "expeditions": 3},
+    {"id": "empereur", "homme": "Empereur", "femme": "Impératrice", "habitants": 3000, "decrets": 3, "expeditions": 3},
+    {"id": "roi", "homme": "Roi", "femme": "Reine", "habitants": 400, "decrets": 2, "expeditions": 2},
+    {"id": "chef", "homme": "Chef", "femme": "Cheffe", "decrets": 1, "expeditions": 1}
+  ],
+  "note_titres": "Le premier dont toutes les conditions sont remplies. Un titre gagné ne se perd pas si la cité recule.",
+  "effets_possibles": "recolte (paysans), chantier (bâtisseurs), matieres (bûcherons, carriers, artisans), savoir (scribes), arrivees (naissances et familles), rations (ce que mange la cité), duree (expéditions), butin (expéditions)",
+  "traits": [
+    {"id": "batisseur", "homme": "Bâtisseur", "femme": "Bâtisseuse", "icone": "ui/branche_outils.png", "aide": "Chantiers 25 % plus rapides", "effets": {"chantier": 1.25}},
+    {"id": "laboureur", "homme": "Proche des champs", "femme": "Proche des champs", "icone": "ui/branche_agriculture.png", "aide": "Récoltes 15 % plus grosses", "effets": {"recolte": 1.15}},
+    {"id": "savant", "homme": "Savant", "femme": "Savante", "icone": "ui/point_savoir.png", "aide": "Les scribes trouvent moitié plus vite", "effets": {"savoir": 1.5}},
+    {"id": "aime", "homme": "Aimé de tous", "femme": "Aimée de tous", "icone": "ui/icone_logement.png", "aide": "Familles 30 % plus nombreuses à venir", "effets": {"arrivees": 1.3}},
+    {"id": "voyageur", "homme": "Voyageur", "femme": "Voyageuse", "icone": "ui/branche_voyage.png", "aide": "Expéditions 30 % plus courtes", "effets": {"duree": 0.7}}
+  ],
+  "decrets": [
+    {"id": "moissons", "nom": "Tous aux moissons", "icone": "ui/branche_agriculture.png", "aide": "Récoltes +25 %\nChantiers −20 %", "effets": {"recolte": 1.25, "chantier": 0.8}},
+    {"id": "travaux", "nom": "Grands travaux", "icone": "ui/branche_outils.png", "aide": "Chantiers, matières +35 %\nRepas +10 %", "effets": {"chantier": 1.35, "matieres": 1.35, "rations": 1.1}},
+    {"id": "fetes", "nom": "Fêtes et marchés", "icone": "ui/branche_feu.png", "aide": "Nouvelles familles +50 %\nRepas +15 %", "effets": {"arrivees": 1.5, "rations": 1.15}},
+    {"id": "ecoles", "nom": "Écoles", "icone": "ui/point_savoir.png", "aide": "Savoir des scribes ×2\nMatières −15 %", "effets": {"savoir": 2.0, "matieres": 0.85}}
+  ],
+  "expeditions": [
+    {"id": "chasse", "nom": "Grande chasse", "icone": "ui/branche_chasse.png", "aide": "Viande, peaux, os", "gens": 8, "jours": 0.6,
+      "butin": [{"id": "viande_crue", "n": 14}, {"id": "peau", "n": 6}, {"id": "os", "n": 4}, {"id": "graisse", "n": 3}]},
+    {"id": "foret", "nom": "Longue cueillette", "icone": "ui/ressources/fibres.png", "aide": "Fibres, herbes, résine, plantes", "gens": 8, "jours": 0.6,
+      "butin": [{"id": "fibres", "n": 14}, {"id": "herbes", "n": 8}, {"id": "resine", "n": 3}, {"id": "ortie", "n": 4}, {"id": "noisette", "n": 8}]},
+    {"id": "rivage", "nom": "Voyage au rivage", "icone": "ui/ressources/coquillages.png", "aide": "Sable, poisson, coquillages", "gens": 10, "jours": 1.0,
+      "evenements": ["bord_mer"], "butin": [{"id": "sable", "n": 14}, {"id": "poisson_cru", "n": 10}, {"id": "coquillages", "n": 5}]},
+    {"id": "mines", "nom": "Mines de montagne", "icone": "ui/branche_mines.png", "aide": "Cuivre, étain, fer, parfois mieux", "gens": 14, "jours": 1.4,
+      "butin": [
+        {"id": "malachite", "n": 6}, {"id": "cassiterite", "n": 3, "evenement": "extrait_cassiterite"},
+        {"id": "hematite", "n": 8, "evenement": "extrait_hematite"},
+        {"id": "galene", "n": 2, "chance": 0.3, "evenement": "extrait_galene"},
+        {"id": "pepite_or", "n": 1, "chance": 0.05, "evenement": "extrait_or"}]},
+    {"id": "commerce", "nom": "Caravane de marchands", "icone": "ui/mises_a_jour/route.png", "aide": "Briques contre métal, cuir", "gens": 10, "jours": 1.2, "technologie": "commerce_etain",
+      "emporte": {"brique": 20},
+      "butin": [{"id": "cuivre", "n": 5}, {"id": "cassiterite", "n": 3}, {"id": "cuir", "n": 4}, {"id": "argent", "n": 1, "chance": 0.2}, {"id": "pepite_or", "n": 1, "chance": 0.12}]},
+    {"id": "decouverte", "nom": "Terres inconnues", "icone": "ui/barre/carte.png", "aide": "La carte et du savoir", "gens": 10, "jours": 1.6,
+      "savoir": 1, "carte": {"pas_px": 420, "etapes": 7, "ecart_deg": 25}, "butin": []}
+  ],
+  "note_expeditions": "gens : habitants partis (ils reviennent) ; ils emportent leurs vivres pour l'aller et le retour. emporte : matières prises au stock de la cité. chance : sinon toujours. L'or et l'argent restent très rares (Axel, 23/12 : « comme dans la vraie vie »).",
+  "hasard": {"butin": [0.8, 1.25], "perte_chance": 0.12, "perte_gens": [1, 2]},
+  "part_partie_max": 0.25,
+  "textes": {
+    "gouverner": "Gouverner", "aide_gouverner": "Le souverain, sa lignée et les décrets",
+    "expeditions": "Expéditions", "aide_expeditions": "Envoyer des habitants chercher au loin",
+    "regne": "%s ans, règne depuis %d ans", "regne_debut": "%s ans, règne qui commence",
+    "decrets": "Décrets : %d sur %d", "trop_decrets": "Un autre décret d'abord à lever",
+    "decret_plus": "Un titre plus haut en permet davantage",
+    "titre_suivant": "%s à %d habitants",
+    "lignee": "Avant : %s",
+    "envoyer": "Envoyer", "en_route": "retour dans %s", "parties": "En route : %d sur %d",
+    "trop_expeditions": "Tous les guides sont déjà partis", "manque_gens": "Trop peu d'habitants",
+    "manque_vivres": "Pas assez de vivres pour la route", "manque_matiere": "Il manque : %s",
+    "duree": "%d partants, %s", "retour": "%s : retour avec %s", "retour_vide": "%s : retour",
+    "retour_savoir": "du savoir", "perdus": "%d ne sont pas revenus",
+    "succession": "%s est mort{e}", "succession_texte": "%s prend sa place. Tu peux choisir quelqu'un d'autre.",
+    "mort": "est mort{e} de vieillesse", "choisir": "Choisir", "regne_deja": "Règne", "nouveau_titre": "Te voilà %s"
+  }
+}

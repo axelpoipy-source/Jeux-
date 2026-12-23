@@ -223,6 +223,11 @@ func selectionner(h: Node2D) -> void:
 	humain.selectionne = true
 
 
+## Gouverne-t-on une cité, sans personnage à diriger (partie_carte) ?
+func gouverne() -> bool:
+	return false
+
+
 func selectionner_suivant() -> void:
 	var ids := humains.keys()
 	if ids.is_empty():

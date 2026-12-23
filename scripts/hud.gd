@@ -1525,6 +1525,9 @@ func _dire_alerte(membre_id: int, texte: String) -> void:
 	if h == null or not is_instance_valid(h):
 		return
 	_phrase_sur = h
+	if _vue_haute() and not montre_point(h.position):      # on regarde la cité, loin de lui
+		_phrase_sur = null
+		_phrase_ou = partie.monde.regard
 	_dire_phrase(texte, float(Donnees.toucher.get("phrase", {}).get("facteur_alerte", 2.0)))
 	_alerte = [membre_id, texte]
 
@@ -1967,7 +1970,7 @@ func _entree_zoom(event: InputEvent) -> bool:
 
 # ------------------------------------------------------------------ panneaux
 func basculer(nom: String) -> void:
-	if not (nom in ["arbre", "fabriquer", "livre", "menu", "aide", "commandes", "sac", "camp", "maj", "carte", "tribu", "ensemble", "metiers"]):
+	if not (nom in ["arbre", "fabriquer", "livre", "menu", "aide", "commandes", "sac", "camp", "maj", "carte", "tribu", "ensemble", "metiers", "regne", "expeditions", "succession"]):
 		return
 	# la cité née, le bouton Bâtiments montre la ville d'en haut ; de là, il ouvre les grands bâtiments
 	if nom == "camp" and _panneau_nom != "camp" and not _vue_haute() and partie.monde.get("cite") != null and partie.monde.cite.existe():
@@ -2168,6 +2171,8 @@ func _remplir(arg) -> void:
 			_remplir_camp(boite)
 		"metiers":
 			vue_cite.remplir_metiers(boite)
+		"regne", "expeditions", "succession":
+			FenetreRegne.new(self).remplir(boite, _panneau_nom)
 		"carte":
 			_remplir_carte(boite)
 		"tribu":
@@ -3362,6 +3367,10 @@ func _refuser_batiment(raison: String) -> void:
 	tw.tween_property(_avis_camp, "modulate", Color.WHITE, 0.2)
 
 
+func _cite_vivante() -> bool:
+	return partie != null and partie.monde != null and partie.monde.get("cite") != null and partie.monde.cite.existe()
+
+
 ## Places pour dormir au camp / membres de la tribu.
 func _tete_logement(boite: Control) -> void:
 	var tete := HBoxContainer.new()
@@ -3376,10 +3385,20 @@ func _tete_logement(boite: Control) -> void:
 	var places := int(Etat.camp_effets.get("places", 0))
 	var l := Label.new()
 	l.text = "%d / %d" % [places, Etat.membres.size()]
+	if _cite_vivante():        # deux comptes : les tiens au camp, et les habitants de la cité
+		l.text += "  " + str(Donnees.cite["vue"]["textes"]["les_tiens"])
 	if places < Etat.membres.size():
 		l.text += "  " + str(Donnees.camp.get("logement", {}).get("mot_manque", ""))
 	l.add_theme_color_override("font_color", Donnees.couleur("ciel_4" if places >= Etat.membres.size() else "fruit_2"))
 	tete.add_child(l)
+	if _cite_vivante():
+		var cite: Node2D = partie.monde.cite
+		var c := Label.new()
+		c.text = str(Donnees.cite["vue"]["textes"]["compte_cite"]) % [cite.places(), cite.population()]
+		c.tooltip_text = "Places dans les maisons / habitants de la cité"
+		c.mouse_filter = Control.MOUSE_FILTER_PASS
+		c.add_theme_color_override("font_color", Donnees.couleur("ciel_4" if cite.places() >= cite.population() else "fruit_2"))
+		tete.add_child(c)
 	if Etat.capacite_reserve > 0.0:
 		tete.add_child(JaugePoids.creer("ui/reserve_ouvrir.png", Etat.poids_de(Etat.reserve), Etat.capacite_reserve,
 			"La réserve du camp", _encre("ciel_4"), 52.0))
@@ -3597,6 +3616,9 @@ func _remplir_tribu(boite: Control) -> void:
 	jour.text = "Jour %d" % (Etat.jour + 1)
 	jour.add_theme_color_override("font_color", _encre("ciel_3"))
 	tete.add_child(jour)
+	if _cite_vivante():
+		var tous := _ligne(boite, str(Donnees.cite["vue"]["textes"]["tiens_et_habitants"]) % [Etat.membres.size(), partie.monde.cite.population()], "ciel_3", 210)
+		tous.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	if Etat.gestion_tribu:
 		_ligne_commune(boite)
 	var liste := VBoxContainer.new()
@@ -3610,8 +3632,8 @@ func _remplir_tribu(boite: Control) -> void:
 		rangee.custom_minimum_size = Vector2(190, 18 if Etat.gestion_tribu else 25)      # avant le feu, ses jauges et leurs chiffres
 		rangee.tooltip_text = "Tu le diriges" if id == dirige else "Diriger"
 		var h: Node2D = partie.humains.get(id) if partie and "humains" in partie else null
-		rangee.disabled = id == dirige or h == null or not is_instance_valid(h) or h.get("distant") == true
-		var pourquoi := "deja_dirige" if id == dirige else ("ami_dirige" if is_instance_valid(h) else "absent")
+		rangee.disabled = partie.gouverne() or id == dirige or h == null or not is_instance_valid(h) or h.get("distant") == true
+		var pourquoi := "gouverne" if partie.gouverne() else "deja_dirige" if id == dirige else ("ami_dirige" if is_instance_valid(h) else "absent")
 		expliquer(rangee, func(): return mot_refus(pourquoi))
 		if not rangee.disabled:
 			rangee.pressed.connect(func():
@@ -3822,7 +3844,7 @@ func ouvrir_taches(h: Node2D) -> void:
 	var n := choix.size() + 1
 	var rayon := 24.0 + maxf(0.0, n - 6) * 2.5
 	for k in n:
-		if k == 0 and Etat.invite:
+		if k == 0 and (Etat.invite or partie.gouverne()):
 			continue             # un invité garde son personnage
 		var b := Button.new()
 		b.focus_mode = Control.FOCUS_NONE
