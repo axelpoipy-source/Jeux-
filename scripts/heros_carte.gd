@@ -43,7 +43,7 @@ var _icone_manque: Texture2D = null  # ce qui lui manque (eau, nourriture…) qu
 var _manque_dessine := ""
 var _suit := false                   # marche derrière le meneur (tribu sans feu)
 var _couche := false                 # allongé pour dormir (voir _coucher)
-var _sommeil: Sommeil = null         # la couverture, le souffle et les z de celui qui dort
+var _sommeil: Sommeil = null         # la scène du dormeur : son ombre, son souffle et ses z
 var _effet: Dictionary = {}          # effet visuel du geste en cours (data/effets.json)
 var _effet_vers = null
 var _effet_attente := 0.0
@@ -574,7 +574,7 @@ func _taille() -> Vector2:
 	return t.get_size() if t else Vector2(16, 26)
 
 
-## Dormir (demande d'Axel du 23/12) : il s'allonge dans le lit (vers), tire la couverture et respire,
+## Dormir (demande d'Axel du 23/12) : il s'agenouille au lit (vers), se couche sur le côté et respire,
 ## ou se blottit par terre ; scripts/sommeil.gd joue la scène. duree : temps de sommeil, réveil compris.
 func _coucher(vers, duree := INF) -> void:
 	var lit: Node2D = _lit_sous(vers if vers is Vector2 else position)

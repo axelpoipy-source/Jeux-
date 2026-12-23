@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://ffm1tk87dgq"
-path="res://.godot/imported/couverture_peaux_tribu_pl_femme.png-11d1a50373837065c6590b1e3b41ddd2.ctex"
+uid="uid://dx1qjfg81o3wo"
+path="res://.godot/imported/sol_plage.png-301aad59ed2a555b7e32d2640010f5f6.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/sommeil/couverture_peaux_tribu_pl_femme.png"
-dest_files=["res://.godot/imported/couverture_peaux_tribu_pl_femme.png-11d1a50373837065c6590b1e3b41ddd2.ctex"]
+source_file="res://assets/ui/atelier/sol_plage.png"
+dest_files=["res://.godot/imported/sol_plage.png-301aad59ed2a555b7e32d2640010f5f6.ctex"]
 
 [params]
 
