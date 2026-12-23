@@ -45,6 +45,15 @@ func reinitialiser() -> void:
 	progression_changee.emit()
 
 
+## Mode créatif (scripts/creatif.gd) : tous les savoirs sont acquis d'emblée, sans rien célébrer.
+func tout_maitriser() -> void:
+	for id in etats:
+		etats[id]["etat"] = MAITRISEE
+		etats[id]["temps_restant"] = 0.0
+	points = 0
+	progression_changee.emit()
+
+
 func etat(id: String) -> String:
 	return etats.get(id, {}).get("etat", CACHEE)
 
@@ -144,7 +153,7 @@ func reserve_pleine() -> bool:
 
 ## Ajoute des points (découverte) ; « raison » sert à l'affichage (recette, evenement, membre).
 func gagner(n: int, raison := "") -> void:
-	if n <= 0 or not Etat.en_cours or Etat.invite:
+	if n <= 0 or not Etat.en_cours or Etat.invite or Etat.creatif:
 		return
 	points += n
 	points_gagnes_total += n
@@ -403,6 +412,9 @@ func depuis_dict(d: Dictionary) -> void:
 		if etat(t["id"]) == ECLAIREE and Etat.evenements_vus.has(str(t.get("appris_par", ""))):
 			etats[t["id"]]["etat"] = MAITRISEE
 	_ouvrir_suivants(false)
+	if Etat.creatif:
+		tout_maitriser()
+		return
 	progression_changee.emit()
 
 
@@ -424,11 +436,13 @@ func age_ouvert(age: String) -> bool:
 
 ## Un âge est atteint quand son savoir d'entrée (« ages[].entree_id ») est maîtrisé : c'est le
 ## passage d'âge, célébré par le HUD ; l'interface prend alors l'habillage de l'âge. La préhistoire
-## est atteinte d'emblée.
+## est atteinte d'emblée. En mode créatif, c'est le joueur qui choisit l'époque.
 func age_atteint(age: String) -> bool:
 	for i in Donnees.ages.size():
 		var a: Dictionary = Donnees.ages[i]
 		if a["id"] == age:
+			if Etat.creatif:
+				return i <= Creatif.rang_epoque()
 			if i == 0:
 				return true
 			return a.has("entree_id") and etat(str(a["entree_id"])) == MAITRISEE

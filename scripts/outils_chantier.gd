@@ -7,12 +7,14 @@ extends Control
 
 var hud: CanvasLayer = null
 var actif := false                       # à pied, on choisit le bâtiment à déconstruire
+var gomme := false                       # mode créatif : on efface tout ce qu'on touche, sans confirmer
 var cible: Node = null                   # ce que la bulle propose de retirer
 var boutons: Dictionary = {}             # "deplacer", "annuler" : autour du « ? » d'un chantier
 var bulle: PanelContainer = null
 var confirmer: Button = null
 var croix: Button = null                 # quitte le mode
 var _barre: HBoxContainer = null
+var _mot: Label = null
 var _marque: ZonePose = null             # teinte de rouge ce qui est visé
 
 
@@ -45,6 +47,7 @@ func configurer(h: CanvasLayer) -> void:
 	mot.add_theme_color_override("font_color", Donnees.couleur("ciel_4"))
 	mot.add_theme_stylebox_override("normal", hud._etiquette.get_theme_stylebox("panel"))
 	_barre.add_child(mot)
+	_mot = mot
 
 
 func _creer(parent: Control, icone: String, aide: String, action: Callable) -> Button:
@@ -81,9 +84,29 @@ func suivre_plan(o: Node, question: Rect2) -> void:
 
 
 # ------------------------------------------------------------------ choisir un bâtiment à déconstruire
-func commencer() -> void:
+func commencer(avec_gomme := false) -> void:
 	fermer()
+	gomme = avec_gomme
+	_mot.text = Creatif.texte("gommer") if gomme else str(conf()["textes"]["choisir"])
 	actif = true
+
+
+## Ce que l'outil vise en ce point de l'écran.
+func _sous(ecran: Vector2) -> Node:
+	var p: Vector2 = hud._point_du_monde(ecran)
+	return Creatif.sous_la_gomme(hud.partie, p) if gomme else hud.partie.camp.bati_sous(p)
+
+
+func _effacer(o: Node) -> void:
+	if o == null:
+		return
+	var refus := Creatif.refus_de_gommer(hud.partie, o)
+	if refus != "":
+		hud.phrase_au_point(refus, o.position - Vector2(0, o.rect_clic().size.y))
+		return
+	_marquer(null)
+	Sons.interface("fermer")
+	Creatif.gommer(hud.partie, o)
 
 
 func arreter() -> void:
@@ -100,15 +123,17 @@ func entree(event: InputEvent) -> bool:
 		return true
 	if event is InputEventMouseMotion:
 		if not is_instance_valid(bulle):
-			_marquer(hud.partie.camp.bati_sous(hud._point_du_monde(event.position)))
+			_marquer(_sous(event.position))
 		return true
 	if not (event is InputEventMouseButton) or not event.button_index in [MOUSE_BUTTON_LEFT, MOUSE_BUTTON_RIGHT]:
 		return false
 	if event.pressed:
 		if event.button_index == MOUSE_BUTTON_RIGHT:
 			arreter()
+		elif gomme:
+			_effacer(_sous(event.position))
 		else:
-			demander(hud.partie.camp.bati_sous(hud._point_du_monde(event.position)))
+			demander(_sous(event.position))
 	return true
 
 

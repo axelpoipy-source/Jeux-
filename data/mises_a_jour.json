@@ -2,6 +2,28 @@
   "note": "Notes de mises à jour montrées dans le petit onglet discret (rouleau de peau). La plus récente EN PREMIER. Une entrée par publication : id unique (date + lettre), date lisible, notes courtes pour un joueur (une phrase, sans jargon), chacune avec une icône (chemin sous assets/, 20x20 px fins conseillé). Marche à suivre : CLAUDE.md, section « Notes de mises à jour ».",
   "mises_a_jour": [
     {
+      "id": "2026-12-23zz",
+      "date": "23 décembre, soir (16)",
+      "notes": [
+        {
+          "icone": "ui/creatif/creatif.png",
+          "texte": "Mode créatif : tout est à toi, sans faim ni danger. Choisis-le en commençant une partie."
+        },
+        {
+          "icone": "ui/icone_camp.png",
+          "texte": "En créatif, pose bâtiments, arbres et bêtes où tu veux, et efface d'un toucher."
+        },
+        {
+          "icone": "ui/creatif/nuit.png",
+          "texte": "Tu y choisis l'heure, la saison, le ciel, l'époque, et marches jusqu'à quatre fois plus vite."
+        },
+        {
+          "icone": "ui/creatif/survie.png",
+          "texte": "Ta partie en survie est gardée à part : passe de l'une à l'autre dans les Réglages."
+        }
+      ]
+    },
+    {
       "id": "2026-12-23zy",
       "date": "23 décembre, soir (15)",
       "notes": [

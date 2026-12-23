@@ -33,9 +33,10 @@ func savoir_acquis() -> bool:
 
 
 ## Le règne commence une fois le savoir acquis et la ville assez grande, le personnage au grand air
-## (ni sous terre ni dans une habitation) et l'écran libre.
+## (ni sous terre ni dans une habitation) et l'écran libre ; jamais en mode créatif, où l'on garde son
+## personnage.
 func peut_commencer() -> bool:
-	return savoir_acquis() and cite.population() >= int(conf()["habitants_min"]) and partie.humain != null \
+	return not Etat.creatif and savoir_acquis() and cite.population() >= int(conf()["habitants_min"]) and partie.humain != null \
 		and partie.monde.au_grand_air(partie.humain.position) and partie.feu_tribu() != null and _ecran_libre()
 
 

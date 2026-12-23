@@ -139,7 +139,7 @@ func maj_reserve() -> void:
 		return
 	var f := feu()
 	var zones := depots()
-	if not zones.any(func(o): return not partie.monde.dedans(o.position)) and f != null and Etat.gestion_tribu and not Etat.invite:
+	if not zones.any(func(o): return not partie.monde.dedans(o.position)) and f != null and Etat.gestion_tribu and not Etat.invite and not Etat.creatif:
 		var id: String = c["premier_depot"]
 		var p := proposer_place({"place_objet": id})
 		if is_nan(p.x):

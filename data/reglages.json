@@ -29,9 +29,15 @@
       "nom": "Guide",
       "icone": "ui/guide/main.png",
       "defaut": true
+    },
+    {
+      "id": "creatif",
+      "nom": "Créatif",
+      "icone": "ui/creatif/creatif.png",
+      "defaut": false
     }
   ],
-  "note_options": "« options » : interrupteurs du joueur (tuile du panneau Réglages), valeur gardée par Etat.option() / Etat.regler_option() dans user://reglages.json. « guide » : la Main des Anciens qui guide le début de partie (data/tutoriel.json).",
+  "note_options": "« creatif » : la dernière partie jouée était en mode créatif (elle se rouvre au lancement). « options » : interrupteurs du joueur (tuile du panneau Réglages), valeur gardée par Etat.option() / Etat.regler_option() dans user://reglages.json. « guide » : la Main des Anciens qui guide le début de partie (data/tutoriel.json).",
   "cadence": {
     "note": "Rythme des images dans le navigateur (scripts/cadence.gd). Quand plus de retards_max des images arrivent en retard, le jeu en joue une sur deux, puis sur trois, à intervalles égaux, sans descendre sous images_min par seconde ; il retente un rythme plus rapide après remonter_s secondes sans retard. active : false pour toujours suivre l'écran.",
     "active": true,

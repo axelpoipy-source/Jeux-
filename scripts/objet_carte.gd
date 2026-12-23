@@ -350,6 +350,8 @@ func _verifier(meneur: bool) -> Dictionary:
 		return {"ok": true, "raison": ""}
 	if _camp().has("transformations"):
 		return _verifier_poste(meneur)
+	if meneur and Etat.creatif and Creatif.outil_pour(self) != "":
+		return {"ok": true, "raison": ""}      # l'outil viendra dans sa main au moment du geste
 	# le savoir d'abord : des graviers de torrent ne se lavent qu'une fois qu'on sait ce qu'on y cherche
 	var req: Dictionary = def.get("requiert", {})
 	if req.has("debloque") and not Technologies.est_debloque(req["debloque"]):
@@ -759,7 +761,7 @@ func _agir(acteur_id: int, meneur: bool) -> void:
 	if def.has("passage") and carte.heros != null and carte.heros.get("distant") != true and acteur_id == carte.heros.membre_id and carte.heros.partie.has_method("passer"):
 		carte.heros.partie.passer(self)
 	var ep: Dictionary = def.get("epuisement", {})
-	if not ep.is_empty():
+	if not ep.is_empty() and not Creatif.inepuisable(def):
 		usages += fois
 		if usages >= int(ep.get("apres_usages", 1)):
 			_epuiser()
@@ -820,7 +822,7 @@ func _frapper(acteur_id: int, meneur: bool) -> void:
 	if meneur and premier:
 		Etat.dire(str(Donnees.chasse.get("message_touche", "")))
 	var rp := Chasse.riposte(def)
-	if h != null and _charge.is_empty() and not rp.is_empty() and _rng.randf() < float(rp.get("chance", 0.0)):
+	if h != null and not Etat.creatif and _charge.is_empty() and not rp.is_empty() and _rng.randf() < float(rp.get("chance", 0.0)):
 		_charge = {"attente": float(Chasse.reglages("charge").get("annonce_s", 0.9)), "sur": h, "riposte": rp, "reste": 0.0, "touches": []}
 		if meneur:
 			Etat.dire(str(rp.get("message", "")))
@@ -836,7 +838,7 @@ func _acteur(id: int) -> Node2D:
 ## Un coup arrête l'élan d'un prédateur : trop blessé il s'enfuit, sinon il se retourne contre le chasseur.
 func _encaisser_en_fauve(h: Node2D) -> void:
 	var c := Chasse.reglages("predateur")
-	if h == null or blessures >= Chasse.robustesse(def) * float(c.get("fuit_a", 0.75)):
+	if h == null or Etat.creatif or blessures >= Chasse.robustesse(def) * float(c.get("fuit_a", 0.75)):
 		_lacher_proie()
 		_furie = -1.0
 		_defend = false
@@ -963,7 +965,8 @@ func _epuiser() -> void:
 	var ep: Dictionary = def.get("epuisement", {})
 	epuise = true
 	self.selectionne = false
-	if not Etat.invite and not Repousse.regle(def).is_empty() and carte.repousse.partir(self):
+	var revient_ailleurs := not Repousse.regle(def).is_empty()
+	if not Etat.invite and not Etat.creatif and revient_ailleurs and carte.repousse.partir(self):
 		_s_effacer()
 		carte.laisser_repousser(self)
 		return
@@ -971,7 +974,7 @@ func _epuiser() -> void:
 		carte.retirer_objet(self)      # posé en jeu, il ne repoussera pas : rien à garder
 		return
 	restes = int(ep.get("restes", {}).get("usages", 0)) if ep.has("animation_epuise") else 0
-	if ep.has("repousse_s"):
+	if ep.has("repousse_s") and not (Etat.creatif and revient_ailleurs):      # en créatif, ce qu'on abat ne revient pas
 		repousse_restante = float(ep["repousse_s"])
 	_revoir_traitement()
 	if ep.has("animation_epuise") and sprite and sprite.sprite_frames.has_animation(ep["animation_epuise"]):
@@ -1777,7 +1780,7 @@ func _chasser(pr: Dictionary, delta: float) -> bool:
 			_origine = position
 			_cible = position
 		return true
-	var nuit := Etat.est_nuit()
+	var nuit := Etat.est_nuit() and not Etat.creatif      # mode créatif : jamais il n'attaque
 	if not nuit:
 		_lacher_proie()
 		# le jour : il s'écarte de l'homme qui approche, sans courir
