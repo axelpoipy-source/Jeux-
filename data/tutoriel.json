@@ -220,7 +220,7 @@
         "indispensable": true,
         "icone": "ui/ressources/cuivre.png",
         "objectif": "Bâtis un four de fondeur",
-        "explication": "Rentre au camp et bâtis-y un four de fondeur : 10 argiles, 6 pierres et 2 pots. Puis fonds-y la malachite : le cuivre coule.",
+        "explication": "Rentre au camp et bâtis-y un four de fondeur : 6 argiles, 6 pierres et 1 pot. Puis fonds-y la malachite : le cuivre coule.",
         "condition": {
           "evenement": "cuivre_fondu"
         }

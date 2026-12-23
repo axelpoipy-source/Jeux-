@@ -20,6 +20,8 @@ extends SceneTree
 ## Usage : godot --headless --fixed-fps 10 --path . -s tests/joueur_auto.gd -- \
 ##             graines=1,2,3 minutes=90 sortie=/chemin/dossier
 ##             jusqua=bronze : la partie s'arrête dès que ce savoir est maîtrisé
+##             acquis=bronze : la partie commence avec ce savoir et tous ceux des époques d'avant
+##             (mesurer un âge sans rejouer les précédents), au camp qu'aurait une tribu de quatre
 ## Les rapports (un JSON par graine, plus rapport.md) vont dans « sortie »
 ## (par défaut user://equilibrage). tests/equilibrage.sh lance tout et résume.
 
@@ -36,6 +38,7 @@ var D: Node
 var graines: Array = [1, 2, 3]
 var minutes := 60.0
 var jusqua := ""                    # jusqua=bronze : la partie s'arrête quand ce savoir est maîtrisé
+var acquis := ""                    # acquis=bronze : savoirs donnés au départ
 var sortie := "user://equilibrage"
 var vitesse := 2.0
 var gi := 0
@@ -91,6 +94,8 @@ func _initialize() -> void:
 					graines.append(int(g))
 			"jusqua":
 				jusqua = kv[1]
+			"acquis":
+				acquis = kv[1]
 			"minutes":
 				minutes = float(kv[1])
 			"sortie":
@@ -120,6 +125,36 @@ func _initialize() -> void:
 	E.membre_arrive.connect(_sur_arrivee)
 	E.mort.connect(_sur_fin)
 	E.evenement.connect(_sur_evenement)
+
+
+## Le savoir « acquis » et tous ceux des époques d'avant, avec les gestes que son passage d'âge demandait.
+func _donner_acquis() -> void:
+	if acquis == "":
+		return
+	for ev in D.technologies_par_id[acquis].get("decouverte_aussi", []):
+		E.evenements_vus[ev] = true
+	for tt in D.technologies:
+		if T.epoque(tt["id"]) < T.epoque(acquis):
+			T.maitriser(tt["id"])
+	T.maitriser(acquis)
+	# les recettes de ces savoirs sont au livre, comme après les avoir trouvées
+	for r in D.recettes:
+		if E.savoir_atteint(r) and r.get("requiert", {}).has("technologie"):
+			E.recettes_connues[r["id"]] = true
+	for i in 3:
+		E.ajouter_membre(-1)
+	var feu: String = D.population["tribu"]["camp_objet"]
+	p.monde.placer_objet(feu, p.humain.position + Vector2(40, 40))
+	E.fixer_tribu()
+	for id in ["batir_puits", "batir_foyer_pierres", "batir_four_potier", "batir_four_fondeur", "batir_champ", "batir_maison_torchis"]:
+		for r in D.recettes:
+			if r["id"] == id:
+				var pos: Vector2 = p.camp.proposer_place(r)
+				if not is_nan(pos.x):
+					p.monde.placer_objet(r["place_objet"], pos)
+					print("camp de départ : ", id)
+	E.ajouter({"hache_bronze": 1, "pic_bronze": 1, "lance": 1, "batee": 1, "biface": 1, "kit_allumage": 1, "meule": 1,
+		"panier": 1, "bois": 10, "viande_sechee": 40})
 
 
 # ------------------------------------------------------------------ données
@@ -313,6 +348,7 @@ func _process(delta: float) -> bool:
 	if n == 10:
 		p.hud.fermer_panneau()
 		p.hud.fenetres_postes = false      # il travaille aux postes d'un geste, sans leur fenêtre
+		_donner_acquis()
 		_remettre_mesures()
 		Engine.time_scale = vitesse
 		_depart = p.humain.position
@@ -956,8 +992,21 @@ func _obtenir(res: String, q: int, prof: int) -> bool:
 			return true
 	for id in postes_par_sortie.get(res, []):
 		var po: Node = _place_proche([id], h.position, 3000.0)
-		if po and po.verifier()["ok"]:
-			return _aller_agir(po, prof)
+		if po == null:
+			continue
+		# dans la fenêtre du poste, le joueur choisit ce qu'il veut faire (des briques, pas un pot)
+		for tr in po.offres():
+			if not tr.get("sortie", {}).has(res):
+				continue
+			if E.possede(tr.get("entree", {})):
+				if po.position.distance_to(h.position) < 60.0:
+					po.transformer(tr)
+					_attente = 2.0
+					return true
+				return _aller_agir(po, prof)
+			for e in tr.get("entree", {}):
+				if _obtenir(e, int(tr["entree"][e]), prof + 1):
+					return true
 	if o:
 		return _aller_agir(o, prof)
 	# une recette inconnue le donnerait : on essaie sur la peau
