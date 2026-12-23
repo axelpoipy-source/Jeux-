@@ -1,0 +1,121 @@
+{
+  "note": "La cité (demande d'Axel du 23/12) : trois étapes. Préhistoire : on joue son personnage et on pose chaque bâtiment. Antiquité (savoir « savoir ») : on garde son personnage, mais on bâtit depuis une vue d'en haut, « un peu comme si on était un dieu » ; des habitants comptés (pas nommés) travaillent, mangent, bâtissent et s'installent seuls dans les quartiers que le joueur trace. Troisième étape (gouverner seulement) : pas encore faite. Logique : scripts/cite.gd ; dessin des rues : scripts/rues.gd ; passants : scripts/passant.gd ; vue et barre d'en haut : scripts/vue_cite.gd. Durées en journées de jeu (tribu.duree_jour_s).",
+  "savoir": "bronze",
+  "fondation": {
+    "habitants": 20,
+    "jours_vivres": 6,
+    "note_vivres": "Les familles qui s'installent apportent leurs réserves : de quoi tenir jusqu'à la première récolte.",
+    "stock": {"bois": 40, "argile": 24, "pierre": 14, "herbes": 20},
+    "quartiers": [
+      {"type": "maisons", "taille_u": [262, 190]},
+      {"type": "champs", "taille_u": [240, 122]}
+    ],
+    "distance_u": [150, 620],
+    "celebration": {"titre": "Une cité naît", "texte": "Des familles s'installent autour de ton feu. Le bouton Bâtiments te montre désormais la cité vue du ciel.", "icone": "ui/mises_a_jour/village.png"}
+  },
+  "population": {
+    "croissance_jour": 0.2,
+    "arrivees_jour": 1.5,
+    "famine_jour": 0.25,
+    "minimum": 6,
+    "jours_vivres_min": 1.5,
+    "part_active": 0.6,
+    "sans_toit_max": 24,
+    "note_sans_toit": "Habitants qui acceptent d'attendre sous une tente que leur maison soit bâtie ; au-delà, plus personne n'arrive.",
+    "plafond": 150,
+    "plafond_selon_savoirs": [
+      {"technologie": "ecriture", "habitants": 400},
+      {"technologie": "lois_ecrites", "habitants": 800},
+      {"technologie": "alphabet", "habitants": 1500},
+      {"technologie": "aqueduc", "habitants": 3000},
+      {"technologie": "thermes", "habitants": 6000}
+    ],
+    "_doc_plafond": "Taille qu'une cité peut tenir, d'après l'histoire : gros bourg avant l'écriture, puis il faut tenir des comptes, des lois, et amener l'eau. Le plus grand des savoirs maîtrisés compte."
+  },
+  "rations": {
+    "note": "Une ration nourrit un habitant pendant une journée. valeur : ce qu'elle vaut en points de nourriture (celle d'un adulte de la tribu, data/population.json).",
+    "valeur": 45,
+    "jours_max": 8,
+    "cueillette_sous_jours": 3,
+    "note_cueillette": "Tant que les vivres tiennent plus longtemps, personne ne va cueillir faute de champ : ces bras bâtissent.",
+    "sans_champ": 1.2
+  },
+  "metiers": [
+    {"id": "paysan", "nom": "Paysans", "icone": "ui/branche_agriculture.png", "aide": "Nourrissent la cité. Il leur faut des champs.", "rations": 3.4, "rations_selon_savoirs": {"irrigation": 1.25, "araire": 1.25, "fer": 1.15, "charrue_lourde": 1.25, "assolement_triennal": 1.25}},
+    {"id": "batisseur", "nom": "Bâtisseurs", "icone": "ui/branche_outils.png", "aide": "Montent les maisons et les grands bâtiments.", "gestes": 9, "part": 0.3},
+    {"id": "bucheron", "nom": "Bûcherons", "icone": "ui/ressources/bois.png", "aide": "Rapportent le bois et les herbes des toits.", "produit": {"bois": 4, "herbes": 2}, "part": 0.25},
+    {"id": "carrier", "nom": "Carriers", "icone": "ui/ressources/pierre.png", "aide": "Rapportent de la pierre et de l'argile.", "produit": {"argile": 4, "pierre": 2}, "part": 0.25},
+    {"id": "artisan", "nom": "Artisans", "icone": "ui/ressources/pot.png", "aide": "Cuisent les briques des maisons. Il leur faut des ateliers.", "technologie": "briques", "consomme": {"argile": 2, "bois": 0.5}, "produit": {"brique": 3}, "part": 0.25, "part_ateliers": 0.1, "par_atelier": true},
+    {"id": "scribe", "nom": "Scribes", "icone": "ui/point_savoir.png", "aide": "Gagnent des points de savoir.", "technologie": "ecriture", "savoir": 0.5, "part": 0.05}
+  ],
+  "stock": {
+    "note": "Ce que la cité garde de chaque matière, à part de la réserve de la tribu : base + par_habitant × habitants. Au-delà, les ouvriers cessent d'en rapporter.",
+    "base": 60,
+    "par_habitant": 0.35
+  },
+  "quartiers": [
+    {
+      "id": "maisons", "nom": "Maisons", "icone": "ui/icone_logement.png", "aide": "Trace un quartier : les habitants y bâtissent leurs maisons et leurs rues.",
+      "pas_u": [80, 92], "allee_u": 18, "rue": true, "rue_tous": 3, "ecart_hasard_u": 4, "couleur": "ciel_4",
+      "_doc_batiments": "Le premier dont le savoir est maîtrisé est bâti ; quand un meilleur est appris, les maisons sont refaites une à une. cout : remplace celui de la recette quand la cité ne peut pas fournir une ressource. places : sinon celles du bâtiment (bloc « camp »).",
+      "batiments": [
+        {"recette": "batir_maison_briques", "technologie": "briques", "places_selon_savoirs": {"geometrie": 16, "beton": 30}},
+        {"recette": "construire_maison_torchis", "technologie": "maison_torchis"},
+        {"recette": "batir_hutte_herbes", "cout": {"herbes": 8, "bois": 5}}
+      ]
+    },
+    {
+      "id": "champs", "nom": "Champs", "icone": "ui/branche_agriculture.png", "aide": "Trace des champs : chacun fait travailler 8 paysans.",
+      "pas_u": [78, 58], "allee_u": 7, "rue": false, "rue_tous": 4, "ecart_hasard_u": 2, "couleur": "vegetation_4",
+      "batiments": [
+        {"recette": "batir_champ", "cout": {"pierre": 3, "bois": 2}, "postes": {"paysan": 8}}
+      ]
+    },
+    {
+      "id": "ateliers", "nom": "Ateliers", "icone": "ui/icone_fabriquer.png", "aide": "Trace un quartier d'artisans : chaque atelier en fait travailler 6.",
+      "pas_u": [56, 64], "allee_u": 18, "rue": true, "rue_tous": 4, "ecart_hasard_u": 4, "couleur": "sable_3", "melange": true,
+      "batiments": [
+        {"recette": "batir_four_potier", "technologie": "poterie", "postes": {"artisan": 6}},
+        {"recette": "batir_metier_tisser", "technologie": "tissage", "cout": {"bois": 6, "herbes": 2, "pierre": 2}, "postes": {"artisan": 6}},
+        {"recette": "batir_aire_taille", "technologie": "taille_silex", "postes": {"artisan": 6}}
+      ]
+    }
+  ],
+  "chantiers": {
+    "note": "Maisons montées en même temps : une par tranche de « par_batisseurs » bâtisseurs. Le dessin se monte pièce par pièce comme les plans du joueur (data/chantiers.json). abattis_u : arbres abattus aussi tout autour de la parcelle ; abattis_devant_u : et devant, là où leur feuillage cacherait la maison. part_grands : part du travail donnée d'abord aux grands bâtiments posés par le joueur.",
+    "par_batisseurs": 5,
+    "max": 12,
+    "part_grands": 0.7,
+    "abattis_u": 12,
+    "abattis_devant_u": 48
+  },
+  "lots_max": 420,
+  "obstacles": {"note": "Ce que les habitants ne rasent pas pour bâtir : les grottes, les flancs de montagne et leurs filons. Arbres, buissons et pierres, eux, laissent la place.", "categories": ["grotte", "flanc_mine", "flanc_cuivre", "flanc_etain", "habitat"]},
+  "quartier_max_u": 900,
+  "rayon_marge_u": 170,
+  "rues": {"note": "Rues entre les maisons, et le chemin de chaque quartier jusqu'au feu : terre battue, puis dalles avec les voies pavées.", "ruelle_u": 18, "pas_u": 6, "pavees_savoir": "voie_pavee", "pistes": {"dossier": "props/carte/assises", "prefixe": "sentier", "variantes": 4}, "pavees": {"dossier": "props/carte/routes", "prefixe": "pave", "variantes": 4}},
+  "passants": {
+    "note": "Quelques habitants se voient dans les rues et les champs ; les autres sont seulement comptés (fluidité sur téléphone). un_sur : un passant pour tant d'habitants.",
+    "un_sur": 2.5, "max": 36, "vitesse_u_s": [13, 20], "pause_s": [1.5, 6.0], "geste_s": [4.0, 9.0], "enfants_un_sur": 6
+  },
+  "vue": {
+    "note": "La vue d'en haut : zoom d'arrivée, vitesse de déplacement (part de la largeur visible par seconde), distance permise au-delà du bord de la cité.",
+    "zoom": 1, "vitesse": 0.7, "lissage_s": 0.12, "marge_u": 420, "marge_barre": 6, "icone_retour": "ui/branche_voyage.png", "icone_grands": "ui/icone_camp.png", "icone_metiers": "ui/barre/tribu.png", "icone_habitants": "ui/barre/tribu.png", "icone_effacer": "ui/plan_demonter.png",
+    "textes": {
+      "tracer": "Glisse sur le sol pour tracer le quartier", "tracer_rien": "Pas de place ici", "effacer": "Touche une maison ou un champ à retirer",
+      "retour": "Marcher", "aide_retour": "Revenir à ton personnage", "grands": "Bâtiments", "aide_grands": "Un grand bâtiment, à poser où tu veux : les bâtisseurs le montent", "metiers": "Métiers", "aide_metiers": "Qui fait quoi dans la cité", "au_travail": "%d au travail sur %d habitants", "auto": "auto", "aide_auto": "La cité choisit elle-même ce nombre", "retirer": "Retirer", "grotte": "Sors d'abord de la grotte"
+    }
+  },
+  "besoins": {
+    "note": "Ce qui freine la cité, dit en une phrase dans la barre d'en haut (la première qui convient).",
+    "famine": "Les habitants ont faim : trace des champs",
+    "vivres": "Il faut plus de vivres pour grandir : trace des champs",
+    "eau": "Il faut de l'eau au camp : un trou d'eau ou un puits",
+    "place": "Plus de place : trace un quartier de maisons",
+    "chantier": "Des familles attendent leur maison : elle se bâtit",
+    "materiaux": "Les bâtisseurs attendent : %s",
+    "plafond": "Pour grandir encore, apprends : %s",
+    "plafond_atteint": "La cité est au plus grand",
+    "bien": "La cité grandit"
+  }
+}

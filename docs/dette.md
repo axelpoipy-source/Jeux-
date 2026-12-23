@@ -348,3 +348,14 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 - Harpon en main, un poisson au large, hors de portée depuis la berge, est quand même visé : le personnage s'approche puis dit qu'il ne peut pas passer.
 - Flèche du guide au loin (23/12) : elle cherche la ressource jusqu'à 6 morceaux (environ 2 300 unités) ; au-delà, elle ne montre rien. Un détour par l'eau est compté, pas les montagnes.
 - Flèche du guide qui contourne l'eau (23/12) : le chemin se cherche sur une grille de 64 unités (« detour_pas_px »), sans compter les ponts, les falaises ni les arbres ; sans passage trouvé en 9 000 cases, elle va tout droit.
+
+## La cité (23/12, étape 2 : `docs/gestion-cite.md`)
+- La troisième étape (gouverner sans personnage, titres, héritiers, expéditions) n'est pas faite.
+- À plusieurs, un invité ne voit pas la cité de l'hôte : elle n'est ni envoyée ni dessinée chez lui.
+- Les saisons ne changent pas la récolte des champs de la cité (moyenne sur l'année) ; le froid et la maladie ne touchent pas ses habitants.
+- Les artisans de la cité ne font que des briques ; l'atelier dessiné (four, métier à tisser, aire de taille) ne change rien à ce qu'ils produisent.
+- Les matières de la cité sont à part de la réserve de la tribu : le joueur ne peut pas y puiser à pied.
+- Les maisons de la cité n'abritent pas le personnage du froid et n'ouvrent aucune fenêtre ; les bêtes traversent encore les champs.
+- Les passants suivent leurs rues ; pour changer de quartier ils passent tout droit et peuvent frôler une maison ou un arbre.
+- Rythme (croissance, récoltes, coûts) réglé par calcul et par un test accéléré de 16 journées, pas par une vraie partie jouée jusqu'à l'alphabet.
+- Deux modèles de maison seulement (torchis, briques) plus la hutte : une grande ville montre beaucoup de maisons semblables.

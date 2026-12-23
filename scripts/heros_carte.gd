@@ -505,7 +505,7 @@ func _commandes(delta: float) -> bool:
 	# clavier : huit directions
 	var dir := Vector2.ZERO
 	if InputMap.has_action("haut"):
-		dir = Input.get_vector("gauche", "droite", "haut", "bas")
+		dir = Vector2.ZERO if partie != null and partie.get("vue_haute") == true else Input.get_vector("gauche", "droite", "haut", "bas")
 	if dir != Vector2.ZERO:
 		annuler()
 		pousse = dir.normalized()

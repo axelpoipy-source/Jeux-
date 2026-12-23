@@ -25,6 +25,7 @@ var retires: Dictionary = {}            # clé d'objet -> true (objet disparu po
 var embrases: Dictionary = {}           # arbres en feu (ils réchauffent), voir _abris
 var places: Array = []                  # objets posés par le joueur (feu, abri…)
 var camp: Node = null                   # système du campement (scripts/camp.gd), tenu par la partie
+var cite: Node2D = null                 # la cité : quartiers, habitants, rues (scripts/cite.gd)
 var vivant: Node = null                 # le monde vivant : tribus voisines, villages, routes (scripts/monde_vivant.gd)
 var position_arrivee := Vector2(INF, INF)   # où apparaît la prochaine recrue (nomade rencontré)
 var _a_charger: Array = []
@@ -259,6 +260,14 @@ func arriver(p: Vector2) -> void:
 	suivre(p)
 
 
+## Vue d'en haut de la cité : le point regardé, loin du personnage (NAN : la caméra suit le personnage).
+var regard := Vector2(NAN, NAN)
+
+
+func point_vu() -> Vector2:
+	return heros.position if is_nan(regard.x) else regard
+
+
 ## Charge les morceaux autour de p (le plus proche d'abord ; tout d'un coup si immediat) et oublie
 ## les lointains.
 func suivre(p: Vector2, immediat := false) -> void:
@@ -302,7 +311,7 @@ func suivre(p: Vector2, immediat := false) -> void:
 ## grands blocs bleus) : le sol des morceaux à l'écran se pose sans attendre son tour, et leurs objets
 ## passent devant ceux des autres.
 func _finir_sol_en_vue() -> void:
-	var c := morceau_de(heros.position)
+	var c := morceau_de(point_vu())
 	var r := int(Donnees.carte.get("rayon_morceaux", 2))
 	var a := morceau_de(_vue.position)
 	var b := morceau_de(_vue.end)
@@ -510,6 +519,9 @@ func _poser(e: Dictionary, o: Dictionary) -> void:
 	# la place d'un bâtiment des voisins : la végétation n'y pousse pas (les bêtes passent)
 	if vivant != null and vivant.reserve(o["pos"]) and not def_carte(o["id"]).has("comportement"):
 		return
+	if cite != null and cite.reserve(o["pos"]) and not def_carte(o["id"]).has("comportement") \
+			and not def_carte(o["id"]).has("passage"):
+		return
 	# une tanière ne sort pas de terre au milieu d'un camp bâti avant elle, et nul ne s'installe dans une
 	# grotte visitée quand elles n'avaient pas encore d'habitant attitré
 	if o.has("emprise") and places.any(func(b): return is_instance_valid(b) and o["emprise"].has_point(b.position)):
@@ -687,9 +699,9 @@ var _pas_reflets := 0.0
 func _process(delta: float) -> void:
 	_vue = (get_canvas_transform().affine_inverse() * get_viewport_rect()).grow(96.0)
 	if heros:
-		suivre(heros.position)
+		suivre(point_vu())
 		_finir_sol_en_vue()
-		atlas.decouvrir(heros.position)
+		atlas.decouvrir(point_vu())
 		_maj_lieu()
 	atlas.travailler(1500)
 	if not _a_effacer.is_empty():
@@ -978,7 +990,7 @@ func libre(p: Vector2, r: float, ignore: Node = null) -> bool:
 				d.y *= 2.0
 				if d.length() < r + o.rayon_solide:
 					return false
-	return true
+	return cite == null or not cite.bloque(p, r)
 
 
 # ------------------------------------------------------------------ eau : bords, ponts, embarcations
