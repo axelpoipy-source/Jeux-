@@ -34,6 +34,8 @@ func _jouer() -> void:
 	p.monde.retirer_objet(rf)
 	verifier(rf.is_queued_for_deletion(), "un reflet d'eau s'enlève de la carte")
 	await _betes_au_loin()
+	_rangement()
+	_passages()
 	_releve()
 	# la marche elle-même est jouée par le test : aucun obstacle, vitesse régulière
 	p.set_process(false)
@@ -96,6 +98,55 @@ func _betes_au_loin() -> void:
 	for i in 2:
 		await process_frame
 	verifier(not o.au_loin and o.is_processing(), "une bête qui arrive à l'écran se réveille")
+
+
+## Chercher autour d'un point, par cases, trouve exactement ce que trouverait une lecture de toute la carte.
+func _rangement() -> void:
+	var c = p.monde
+	var alea := RandomNumberGenerator.new()
+	alea.seed = 5
+	var faux := 0
+	var vus := 0
+	var sous := 0
+	for i in 60:
+		if i == 30:          # un objet s'en va : le rangement suit
+			c.retirer_objet(c.autour(p.humain.position, 150.0).filter(func(o): return o.portee_dessin() < 64.0)[0])
+		var q: Vector2 = p.humain.position + Vector2(alea.randf_range(-500, 500), alea.randf_range(-500, 500))
+		var r: float = [20.0, 66.0, 160.0, 280.0][i % 4]
+		var tous: Array = c._tous().filter(func(o): return "def" in o and q.distance_to(o.position) <= r + o.rayon_solide)
+		var ici: Array = c.autour(q, r)
+		vus += ici.size()
+		if ici.size() != tous.size() or not tous.all(func(o): return o in ici):
+			faux += 1
+		# ce qui est dessiné sous le pointeur est toujours trouvé
+		var dessous: Array = c.autour(q, 280.0, true)
+		for o in c._tous():
+			if "def" in o and o.sprite != null and o.rect_clic().grow(5.0).has_point(q) and q.distance_to(o.position) <= 280.0:
+				sous += 1
+				if not (o in dessous):
+					faux += 1
+	verifier(faux == 0 and vus > 100 and sous > 20, "chercher par cases trouve les mêmes objets (%d vus, %d sous le pointeur, %d écarts)" % [vus, sous, faux])
+
+
+## Le passage est libre ou bloqué aux mêmes endroits qu'en regardant tous les solides alentour.
+func _passages() -> void:
+	var c = p.monde
+	var alea := RandomNumberGenerator.new()
+	alea.seed = 9
+	var faux := 0
+	var bloques := 0
+	for i in 400:
+		var q: Vector2 = p.humain.position + Vector2(alea.randf_range(-400, 400), alea.randf_range(-400, 400))
+		if c.roche_bloque(q) or c.eau_bloque(q):
+			continue
+		var pris := false
+		for e in c.morceaux.values():
+			for o in e["solides"]:
+				if is_instance_valid(o) and o != p.humain and o.visible and ((q - o.position) * Vector2(1, 2)).length() < 4.0 + o.rayon_solide:
+					pris = true
+		bloques += int(pris)
+		faux += int(pris and c.libre(q, 4.0, p.humain))
+	verifier(faux == 0 and bloques > 5, "les solides du morceau voisin barrent aussi le passage (%d bloqués, %d oubliés)" % [bloques, faux])
 
 
 ## Le relevé de fluidité s'ouvre et se referme par la même tuile des Réglages.

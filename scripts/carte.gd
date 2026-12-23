@@ -402,7 +402,7 @@ func _charger(m: Vector2i, etale := false, pret := {}) -> void:
 	if _periodes.is_empty():
 		for cq in _calques:
 			_periodes.append(_periode(cq))
-	var e := {"donnees": d, "noeuds": [], "solides": [], "abris": [], "mobiles": [], "troupeaux": {}, "sommets": {}}
+	var e := {"donnees": d, "noeuds": [], "solides": [], "rayon_solides": 0.0, "abris": [], "mobiles": [], "troupeaux": {}, "sommets": {}}
 	morceaux[m] = e
 	# revenu avant la fin de son effacement : son sol ne doit plus être effacé (ses anciens objets,
 	# cachés, finissent d'être détruits)
@@ -596,6 +596,8 @@ func _poser(e: Dictionary, o: Dictionary) -> void:
 	noeuds.append(obj)
 	if obj.rayon_solide > 0.0:
 		solides.append(obj)
+		# (une bête quitte son morceau : aussi loin qu'elle soit, ses voisins la regardent)
+		e["rayon_solides"] = 1.0e6 if obj.def.has("comportement") else maxf(e["rayon_solides"], obj.rayon_solide)
 	if obj.def.has("comportement") or obj.def.has("aquatique"):
 		e["mobiles"].append(obj)
 	if obj.def.has("abri"):
@@ -1115,10 +1117,14 @@ func libre(p: Vector2, r: float, ignore: Node = null) -> bool:
 	if eau_bloque(p) and not sur_pont(p) and not (ignore != null and "membre_id" in ignore and embarcation_a(p) != ""):
 		return false
 	var m := morceau_de(p)
+	var cote := case_u * n
 	for dy in range(-1, 2):
 		for dx in range(-1, 2):
 			var e = morceaux.get(m + Vector2i(dx, dy))
 			if e == null:
+				continue
+			# un morceau voisin ne compte que si p est près de son bord
+			if (dx != 0 or dy != 0) and not Rect2(Vector2(m + Vector2i(dx, dy)) * cote, Vector2(cote, cote)).grow(r + e["rayon_solides"]).has_point(p):
 				continue
 			for o in e["solides"]:
 				if o == ignore or not is_instance_valid(o) or not o.visible:
@@ -1304,25 +1310,71 @@ func _portee_max() -> float:
 	return _portee_max_u
 
 
-## Objets à moins de r de p (r compte aussi leur emprise) : les morceaux trop loin ne sont même pas
-## parcourus. Les bêtes et les poissons, qui quittent leur morceau, sont toujours regardés.
-func autour(p: Vector2, r: float) -> Array:
+## Objets à moins de r de p (r compte aussi leur emprise) : seules les cases du décor proches de p sont
+## parcourues. Les bêtes et les poissons, qui quittent leur morceau, sont toujours regardés.
+## dessin : ne chercher que ce qui est dessiné sous p ou presque ; chacun compte jusqu'où va son dessin.
+func autour(p: Vector2, r: float, dessin := false) -> Array:
 	var res := []
 	var cote := case_u * n
-	var zone := Rect2(p, Vector2.ZERO).grow(r + 48.0)
+	var ici := Rect2(p, Vector2.ZERO)
 	var candidats := []
 	for m in morceaux:
-		if zone.intersects(Rect2(Vector2(m) * cote, Vector2(cote, cote))):
-			candidats.append_array(morceaux[m]["noeuds"])
-		else:
-			candidats.append_array(morceaux[m]["mobiles"])
+		var e: Dictionary = morceaux[m]
+		candidats.append_array(e["mobiles"])
+		var cadre := Rect2(Vector2(m) * cote, Vector2(cote, cote))
+		if not ici.grow(r + 48.0).intersects(cadre):
+			continue
+		var g := _rangement(e)
+		if dessin:
+			candidats.append_array(g["grands"])
+		# un objet peut déborder un peu de son morceau : il est rangé où il est, pas où est son morceau
+		var zone := ici.grow((minf(r, PETIT_DESSIN) if dessin else r) + float(g["rayon"]))
+		var a := Vector2i((zone.position / CASE_RANGEMENT).floor()).max(g["de"])
+		var b := Vector2i((zone.end / CASE_RANGEMENT).floor()).min(g["a"])
+		for y in range(a.y, b.y + 1):
+			for x in range(a.x, b.x + 1):
+				var l = g["cases"].get(Vector2i(x, y))
+				if l != null:
+					candidats.append_array(l)
 	candidats.append_array(places)
 	if vivant != null:
 		candidats.append_array(vivant.noeuds)
 	for o in candidats:
-		if is_instance_valid(o) and o is ObjetCarte and p.distance_to(o.position) <= r + o.rayon_solide:
+		if is_instance_valid(o) and o is ObjetCarte and p.distance_to(o.position) <= (minf(r, o.portee_dessin()) if dessin else r) + o.rayon_solide:
 			res.append(o)
 	return res
+
+
+## Le décor d'un morceau, rangé par cases : chercher autour d'un point relisait des milliers d'objets, plusieurs
+## fois par seconde, et chacune de ces images arrivait en retard (Axel, 23/12 : « des petits à-coups »).
+const CASE_RANGEMENT := 64.0
+const PETIT_DESSIN := 140.0       # un dessin plus grand que cela est rangé à part
+func _rangement(e: Dictionary) -> Dictionary:
+	var l: Array = e["noeuds"]
+	var g: Dictionary = e.get("rangement", {})
+	if not g.is_empty() and g["n"] == l.size() and (l.is_empty() or g["dernier"] == l[-1]):
+		return g
+	# des objets ajoutés à la suite se rangent seuls ; après un retrait, tout se range de nouveau
+	if g.is_empty() or g["n"] == 0 or g["n"] > l.size() or g["dernier"] != l[g["n"] - 1]:
+		g = {"n": 0, "dernier": null, "cases": {}, "grands": [], "rayon": 0.0,
+			"de": Vector2i(1 << 30, 1 << 30), "a": Vector2i(-(1 << 30), -(1 << 30))}
+		e["rangement"] = g
+	for i in range(g["n"], l.size()):
+		var o = l[i]
+		if not is_instance_valid(o) or not (o is ObjetCarte) or o.def.has("comportement") or o.def.has("aquatique"):
+			continue          # (une bête est dans « mobiles »)
+		if o.portee_dessin() > PETIT_DESSIN:
+			g["grands"].append(o)
+		var c := Vector2i((o.position / CASE_RANGEMENT).floor())
+		if not g["cases"].has(c):
+			g["cases"][c] = []
+			g["de"] = c.min(g["de"])
+			g["a"] = c.max(g["a"])
+		g["cases"][c].append(o)
+		g["rayon"] = maxf(g["rayon"], o.rayon_solide)
+	g["n"] = l.size()
+	g["dernier"] = l[-1] if not l.is_empty() else null
+	return g
 
 
 ## Ce que montre l'écran, avec une marge : hors de là, les bêtes sont suivies de plus loin en plus
@@ -1346,6 +1398,13 @@ func endormir(o: ObjetCarte) -> void:
 	_au_loin.append([o, _t_loin])
 
 
+## Elle vit d'abord le temps passé depuis son dernier pas, sinon elle le perdrait en revenant à l'écran.
+func _reveiller(e: Array) -> void:
+	e[0].vivre_au_loin(_t_loin - float(e[1]))
+	if is_instance_valid(e[0]) and not e[0].is_queued_for_deletion():
+		e[0].reveiller()
+
+
 func _suivre_au_loin(delta: float) -> void:
 	_t_loin += delta
 	if _au_loin.is_empty():
@@ -1355,7 +1414,7 @@ func _suivre_au_loin(delta: float) -> void:
 		_vue_loin = _vue
 		for e in _au_loin:
 			if is_instance_valid(e[0]) and e[0].au_loin and en_vue(e[0].position):
-				e[0].reveiller()
+				_reveiller(e)
 	_part_loin = minf(_part_loin + _au_loin.size() * delta / PAS_AU_LOIN, _au_loin.size())
 	while _part_loin >= 1.0 and not _au_loin.is_empty():
 		_part_loin -= 1.0
@@ -1368,7 +1427,7 @@ func _suivre_au_loin(delta: float) -> void:
 			_au_loin.pop_back()
 			continue
 		if en_vue(o.position):
-			o.reveiller()
+			_reveiller(e)
 			continue
 		var pas := _t_loin - float(e[1])
 		e[1] = _t_loin
@@ -1390,9 +1449,12 @@ func objet_proche(p: Vector2, portee: float, besoins: Dictionary = {}) -> Node:
 	var vise := Etat.geste_vise()
 	var vise_px := Etat.portee_visee(vise)
 	for o in autour(p, maxf(maxf(portee, _portee_max()), vise_px) + 6.0):
+		var d: float = p.distance_to(o.position)
+		# trop loin pour tout : inutile de demander le reste, qui coûte plus cher
+		if d > maxf(maxf(portee, o.portee()), vise_px) + o.rayon_solide + 6.0 and not o.def.has("portee_bouton_px"):
+			continue
 		if not o.offert() or not o.est_interactif() or TriRamassage.ecarte(o):
 			continue
-		var d: float = p.distance_to(o.position)
 		var lim: float = maxf(portee, o.portee()) + o.rayon_solide + 6.0
 		# l'entrée d'une grotte ne répond au bouton que devant sa bouche (au toucher, de partout)
 		if o.def.has("portee_bouton_px"):
@@ -1578,7 +1640,7 @@ func objet_sous(p: Vector2) -> Node:
 	var note := 0
 	# le nom au survol de la souris (PC) passe ici dix fois par seconde : seulement ce qui est assez
 	# près pour que son dessin couvre p (la plus grande image, une grotte, fait 480 px de large)
-	for o in autour(p, 280.0):
+	for o in autour(p, 280.0, true):
 		if not o.offert() or not o.est_interactif():
 			continue
 		# au dessin près : le cadre d'un arbre déborde largement sur l'herbe et sur ce qui l'entoure
@@ -1615,7 +1677,7 @@ func objet_sous(p: Vector2) -> Node:
 ## Sous p, l'objet qui ne donne rien pour l'instant et peut dire pourquoi (pourquoi_rien), ou null.
 func objet_muet_sous(p: Vector2) -> Node:
 	var meilleur: Node = null
-	for o in autour(p, 280.0):
+	for o in autour(p, 280.0, true):
 		if o is ObjetCarte and o.toucher_en(p) == 2 and o.pourquoi_rien() != "" \
 				and (meilleur == null or o.position.y > meilleur.position.y):
 			meilleur = o
