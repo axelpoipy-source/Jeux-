@@ -856,10 +856,14 @@ func _gouverner() -> void:
 	for d in regne.conf()["decrets"]:
 		if (d["id"] in regne.etat()["decrets"]) != (d["id"] == veut):
 			regne.decreter(d["id"])
-	for e in regne.expeditions_connues():
+	# chacune à son tour, comme un joueur curieux de ce qu'elles rapportent
+	var parties: Dictionary = M["cite"]["expeditions"]
+	var choix: Array = regne.expeditions_connues().duplicate()
+	choix.sort_custom(func(a, b): return int(parties.get(a["id"], 0)) < int(parties.get(b["id"], 0)))
+	for e in choix:
 		if regne.refus(e) == "":
 			regne.envoyer(e["id"])
-			M["cite"]["expeditions"][e["id"]] = int(M["cite"]["expeditions"].get(e["id"], 0)) + 1
+			parties[e["id"]] = int(parties.get(e["id"], 0)) + 1
 
 
 ## Le moment de chaque taille, ce qui a freiné, et le règne.
@@ -1676,7 +1680,7 @@ func _camp() -> bool:
 			continue
 		var v: Dictionary = p.camp.verifier(r)
 		# le plan fantôme se pose gratuitement ; le joueur automatique rassemble d'abord le coût
-		if v["ok"] and E.possede(r.get("cout", {})):
+		if v["ok"] and _reunis(r.get("cout", {})):
 			var pos: Vector2 = p.camp.proposer_place(r)
 			if not is_nan(pos.x) and p.camp.poser_chantier(r, pos):
 				_activite = "batir"
@@ -1684,7 +1688,7 @@ func _camp() -> bool:
 		elif v["ok"]:
 			var cout: Dictionary = r.get("cout", {})
 			for res in cout:
-				if E.disponible(res) < int(cout[res]):
+				if E.disponible(res) + _de_la_cite(res) < int(cout[res]):
 					_activite = cle
 					if _obtenir(res, int(cout[res]), 1):
 						# un joueur ne cherche pas une ressource introuvable pendant une heure
@@ -1698,10 +1702,21 @@ func _camp() -> bool:
 	return false
 
 
+## Ce que la cité a en stock : ses bâtisseurs s'en servent pour les plans que le joueur pose.
+func _de_la_cite(res: String) -> int:
+	return p.monde.cite.stock(res) if p.monde.cite.existe() else 0
+
+
+func _reunis(cout: Dictionary) -> bool:
+	return cout.keys().all(func(res): return E.disponible(res) + _de_la_cite(res) >= int(cout[res]))
+
+
 ## Aller chercher ce qui manque à un plan fantôme.
 func _apporter(o: Node) -> bool:
 	var m: Dictionary = p.camp.manque(o)
 	for res in m:
+		if _de_la_cite(res) >= int(m[res]):
+			continue
 		_activite = "camp:" + str(o.chantier.get("recette", ""))
 		if _obtenir(res, int(m[res]), 1):
 			return true
@@ -1730,14 +1745,14 @@ func _batir(r: Dictionary) -> bool:
 	var v: Dictionary = p.camp.verifier(r)
 	# un bâtiment de passage d'âge (four de fondeur) se pose en plan fantôme tout de suite, comme le
 	# ferait un joueur ; on y apporte ensuite ce qui manque (argile, pots…) au fil des allers-retours
-	if v["ok"] and (E.possede(r.get("cout", {})) or str(r.get("place_objet", "")) == _poste_du_passage()):
+	if v["ok"] and (_reunis(r.get("cout", {})) or str(r.get("place_objet", "")) == _poste_du_passage()):
 		var pos: Vector2 = p.camp.proposer_place(r)
 		if not is_nan(pos.x):
 			return p.camp.poser_chantier(r, pos) != null
 		return false
 	var cout: Dictionary = r.get("cout", {})
 	for res in cout:
-		if E.disponible(res) < int(cout[res]):
+		if E.disponible(res) + _de_la_cite(res) < int(cout[res]):
 			return _obtenir(res, int(cout[res]), 1)
 	return false
 

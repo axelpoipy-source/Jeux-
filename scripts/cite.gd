@@ -249,8 +249,15 @@ func parole() -> String:
 	if f == "plafond":
 		for e in conf()["population"]["plafond_selon_savoirs"]:
 			if not _maitrisee(e["technologie"]) and int(e["habitants"]) > plafond():
-				return str(b[f]) % str(Donnees.technologies_par_id[e["technologie"]]["nom"])
+				var t: Dictionary = Donnees.technologies_par_id[e["technologie"]]
+				# le geste à faire d'abord (fondre du fer avant l'alphabet), s'il en manque un
+				if t.has("a_faire_aussi") and Technologies.geste_manquant(e["technologie"]) != "":
+					var geste := str(t["a_faire_aussi"])
+					return str(b["plafond_geste"]) % (geste.left(1).to_lower() + geste.substr(1))
+				return str(b[f]) % str(t["nom"])
 		return str(b["plafond_atteint"])
+	if f == "" and regne.savoir_acquis() and not regne.en_place():
+		return str(regne.conf()["textes"]["presque"]) % int(regne.conf()["habitants_min"])
 	return str(b[f if f != "" else "bien"])
 
 
