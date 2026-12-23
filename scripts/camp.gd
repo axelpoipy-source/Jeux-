@@ -33,11 +33,24 @@ func batiments() -> Array:
 	var res := []
 	if f == null or partie.monde == null:
 		return res
-	var r := float(conf().get("rayon_camp_px", 200))
+	var r := maxf(float(conf().get("rayon_camp_px", 200)), rayon_cite())
 	for o in partie.monde.places:
 		if is_instance_valid(o) and o.def.get("camp") is Dictionary and o.position.distance_to(f.position) <= r:
 			res.append(o)
 	return res
+
+
+## La cité née, le camp va aussi loin qu'elle (scripts/cite.gd) ; 0 avant.
+var _rayon_cite := 0.0
+
+
+func rayon_cite() -> float:
+	return _rayon_cite
+
+
+func _maj_rayon_cite() -> void:
+	var c: Node = partie.monde.cite if partie != null and partie.monde != null else null
+	_rayon_cite = c.rayon() if c != null and c.existe() else 0.0
 
 
 ## Où l'on boit au camp : trou d'eau, puits, aqueduc (bloc « camp.eau_potable »).
@@ -60,6 +73,7 @@ func _process(delta: float) -> void:
 	if _revoir > 0.0:
 		return
 	_revoir = 1.0
+	_maj_rayon_cite()
 	_maj_effets()
 	maj_reserve()
 	var n := int(conf().get("tribu_nombreuse", 6))
@@ -343,7 +357,7 @@ func zone_de_pose(r: Dictionary) -> Array:
 	var pl: Dictionary = conf().get("placement", {})
 	var f := feu()
 	if f != null:
-		return [f.position, float(pl.get("distance_feu_px", [36, 170])[0]), float(pl.get("distance_feu_px", [36, 170])[1])]
+		return [f.position, float(pl.get("distance_feu_px", [36, 170])[0]), maxf(float(pl.get("distance_feu_px", [36, 170])[1]), rayon_cite())]
 	if r.get("camp_seulement", false) or partie == null or partie.humain == null:
 		return []
 	return [partie.humain.position, 0.0, float(conf().get("plan", {}).get("distance_meneur_px", 170))]
@@ -474,6 +488,8 @@ func place_valide(r: Dictionary, p: Vector2) -> Dictionary:
 	# un arbre ou un rocher juste derrière le bâtiment dépasse de son toit : seule son assise compte
 	var assise := rect.size.y * float(pl.get("assise", 0.6))
 	var sol := Rect2(rect.position.x, rect.end.y - assise, rect.size.x, assise)
+	if carte.cite != null and carte.cite.occupe(rect):
+		return {"ok": false, "raison": "La place est prise."}
 	for o in carte.places:
 		if not is_instance_valid(o) or not o.visible or not o.def.has("sprite") or _se_pousse(o):
 			continue
@@ -668,6 +684,31 @@ func avancer(o: Node) -> bool:
 		if poignee == poignee_pleine:
 			Etat.refuser("Il manque : " + Donnees.texte_cout(manque(o)))
 		return false
+	_achever(o, r)
+	return true
+
+
+## Les bâtisseurs de la cité posent une pièce sur ce chantier ; puiser(id) prend une unité de matière et
+## dit si elle y était. Renvoie faux s'il ne manque que ce que personne n'a.
+func avancer_cite(o: Node, puiser: Callable) -> bool:
+	var r := recette(o.chantier.get("recette", ""))
+	if r.is_empty():
+		return false
+	var d := depose(o)
+	for id in manque(o):
+		if not puiser.call(id):
+			continue
+		d[id] = int(d.get(id, 0)) + 1
+		o.chantier["pris"][id] = int(o.chantier["pris"].get(id, 0)) + 1
+		o.maj_plan()
+		partie.monde.noter_etat(o)
+		if manque(o).is_empty():
+			_achever(o, r)
+		return true
+	return false
+
+
+func _achever(o: Node, r: Dictionary) -> void:
 	var p: Vector2 = o.position
 	partie.monde.retirer_objet(o)
 	partie.monde.placer_objet(r["place_objet"], p)
@@ -675,7 +716,6 @@ func avancer(o: Node) -> bool:
 	if r.has("evenement"):
 		Etat.signaler(r["evenement"])
 	_maj_effets()
-	return true
 
 
 ## Ressource que demande la prochaine pièce à poser parmi celles que le stock possède, ou "".

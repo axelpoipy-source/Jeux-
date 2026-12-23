@@ -59,6 +59,9 @@ Ressources de la préhistoire : silex, bois, branches, résine, nourriture (baie
 - **Maîtrise** : la fiche de savoir s'ouvre (la science réelle derrière la découverte) et reste consultable dans le livre des savoirs. Elle montre d'abord un résumé de deux ou trois phrases ; « Afficher plus » déroule l'histoire complète. Dans `data/fiches/*.md`, le résumé est la ligne « > » sous le titre (240 signes au plus, vérifié par `test_donnees`).
 - Tout est décrit en JSON dans `data/technologies/` ; aucune technologie dans le code.
 
+## De la tribu à la cité (23/12, demande d'Axel)
+Trois étapes : un personnage seul (préhistoire) ; dès le bronze, une cité autonome qu'on bâtit depuis une vue d'en haut, en gardant son personnage ; plus tard, gouverner sans personnage. Détail : `docs/gestion-cite.md`.
+
 ## Nomadisme
 
 | Niveau | Débloqué par | Effet |

@@ -1,0 +1,884 @@
+extends Node2D
+## La cité (demande d'Axel du 23/12) : à partir de l'Antiquité, le campement devient une ville qui vit
+## seule. Ses habitants sont comptés, pas nommés : ils cultivent, abattent, taillent, bâtissent et
+## s'installent dans les quartiers que le joueur trace depuis la vue d'en haut (scripts/vue_cite.gd).
+## Tout le contenu et tous les nombres viennent de data/cite.json ; l'état est gardé dans Etat.cite
+## (sauvegardé avec la partie), ce nœud n'en fait que le compte et le dessin.
+
+const Rues := preload("res://scripts/rues.gd")
+const Passant := preload("res://scripts/passant.gd")
+
+signal fondee
+signal changee                     # un lot tracé, commencé, fini ou retiré
+
+var carte: Node2D = null
+var partie: Node = null
+var manque: Dictionary = {}        # matières que les bâtisseurs attendent : {ressource: vrai}
+var _noeuds: Dictionary = {}       # numéro de lot -> son dessin
+var _index: Dictionary = {}        # morceau de carte -> [{"k", "zone", "solide"}] des lots commencés
+var _rues: Dictionary = {}         # numéro de quartier -> son calque de rues
+var _passants: Array = []
+var _attente := 0.0
+var _tour := 0
+var _credit := 0.0                 # travail des bâtisseurs pas encore posé
+var _image := ""                   # ce que montrent les nœuds, pour ne redessiner que s'il le faut
+var _textures: Dictionary = {}     # "recette:pièces posées" -> dessin partagé par toutes les maisons
+var _recettes: Dictionary = {}
+var _memo: Dictionary = {}         # comptes déjà faits depuis la dernière seconde (places, postes, matières)
+
+
+func conf() -> Dictionary:
+	return Donnees.cite
+
+
+func configurer(c: Node2D, p: Node) -> void:
+	carte = c
+	partie = p
+	for q in conf()["quartiers"]:
+		for b in q["batiments"]:
+			_recettes[b["recette"]] = partie.camp.recette(b["recette"])
+	if existe():
+		_tout_redessiner()
+
+
+func existe() -> bool:
+	return not Etat.cite.is_empty()
+
+
+func quartier(type: String) -> Dictionary:
+	for q in conf()["quartiers"]:
+		if q["id"] == type:
+			return q
+	return {}
+
+
+func lots() -> Array:
+	return Etat.cite.get("lots", [])
+
+
+func population() -> int:
+	return int(Etat.cite.get("population", 0.0))
+
+
+static func _pos(l: Dictionary) -> Vector2:
+	return Vector2(float(l["x"]), float(l["y"]))
+
+
+static func bati(l: Dictionary) -> bool:
+	return str(l["r"]) != ""
+
+
+static func en_chantier(l: Dictionary) -> bool:
+	return str(l["v"]) != ""
+
+
+func _maitrisee(id: String) -> bool:
+	return Technologies.etat(id) == Technologies.MAITRISEE
+
+
+# ------------------------------------------------------------------ le temps qui passe
+func _process(delta: float) -> void:
+	if carte == null or Etat.invite or not Etat.vivant:
+		return
+	_attente += delta
+	if _attente < 1.0:
+		return
+	var dj := _attente / float(Donnees.population["tribu"]["duree_jour_s"])
+	_attente = 0.0
+	if not existe():
+		if peut_naitre() and not partie.hud._bandeau_lu():      # le nouvel âge d'abord
+			fonder()
+		return
+	compter(dj)
+	_suivre_passants()
+
+
+## La cité naît quand le savoir est maîtrisé et que la tribu a son feu.
+func peut_naitre() -> bool:
+	return Etat.gestion_tribu and not Etat.invite and _maitrisee(str(conf()["savoir"])) and partie.feu_tribu() != null
+
+
+## Avance la cité de dj journées : vivres, matières, chantiers, savoir, naissances.
+func compter(dj: float) -> void:
+	_memo.clear()
+	var c: Dictionary = Etat.cite
+	var m := metiers()
+	var pop := float(c["population"])
+	var recolte := rations_par_jour(m)
+	c["vivres"] = clampf(float(c["vivres"]) + (recolte - pop) * dj, 0.0, maxf(pop, 1.0) * float(conf()["rations"]["jours_max"]))
+	_produire(m, dj)
+	_batir(float(m.get("batisseur", 0)) * float(metier("batisseur")["gestes"]) * dj)
+	_etudier(m, dj)
+	_grandir(recolte, dj)
+
+
+func rations_par_jour(m: Dictionary) -> float:
+	var n := int(m.get("paysan", 0))
+	var aux_champs := mini(n, postes("paysan"))
+	return aux_champs * rations_par_paysan() + (n - aux_champs) * float(conf()["rations"]["sans_champ"])
+
+
+func rations_par_paysan() -> float:
+	var d := metier("paysan")
+	return float(d["rations"]) * _bonus(d.get("rations_selon_savoirs", {}))
+
+
+func _bonus(selon: Dictionary) -> float:
+	var f := 1.0
+	for t in selon:
+		if _maitrisee(t):
+			f *= float(selon[t])
+	return f
+
+
+## Ce que la cité garde au plus de chaque matière.
+func stock_max() -> int:
+	return int(float(conf()["stock"]["base"]) + float(conf()["stock"]["par_habitant"]) * population())
+
+
+func stock(id: String) -> int:
+	return int(Etat.cite.get("stock", {}).get(id, 0.0))
+
+
+func _produire(m: Dictionary, dj: float) -> void:
+	var s: Dictionary = Etat.cite["stock"]
+	var plafond := float(stock_max())
+	for d in conf()["metiers"]:
+		if not d.has("produit"):
+			continue
+		var n := int(m.get(d["id"], 0))
+		if d.get("par_atelier", false):
+			n = mini(n, postes(d["id"]))
+		var part := n * dj
+		var utile := false            # une matière au moins a encore de la place
+		for id in d["produit"]:
+			utile = utile or float(s.get(id, 0.0)) < plafond
+		if part <= 0.0 or not utile:
+			continue
+		for id in d.get("consomme", {}):
+			part = minf(part, float(s.get(id, 0.0)) / float(d["consomme"][id]))
+		for id in d.get("consomme", {}):
+			s[id] = float(s[id]) - part * float(d["consomme"][id])
+		for id in d["produit"]:
+			s[id] = maxf(float(s.get(id, 0.0)), minf(plafond, float(s.get(id, 0.0)) + part * float(d["produit"][id])))
+
+
+func _etudier(m: Dictionary, dj: float) -> void:
+	var n := int(m.get("scribe", 0))
+	if n <= 0:
+		return
+	var c: Dictionary = Etat.cite
+	c["savoir"] = float(c.get("savoir", 0.0)) + float(metier("scribe")["savoir"]) * sqrt(float(n)) * dj
+	if float(c["savoir"]) >= 1.0:
+		c["savoir"] = float(c["savoir"]) - 1.0
+		Technologies.gagner(1, "cite:scribes")
+
+
+func _grandir(recolte: float, dj: float) -> void:
+	var c: Dictionary = Etat.cite
+	var g: Dictionary = conf()["population"]
+	var pop := float(c["population"])
+	if float(c["vivres"]) <= 0.0 and recolte < pop:
+		c["population"] = maxf(float(g["minimum"]), pop - pop * (1.0 - recolte / pop) * float(g["famine_jour"]) * dj)
+		if not c.get("famine_dite", false):
+			c["famine_dite"] = true
+			Etat.alerter(0, str(conf()["besoins"]["famine"]))
+		return
+	if jours_de_vivres() > 1.0:
+		c["famine_dite"] = false
+	if frein() != "":
+		return
+	var gain := (pop * float(g["croissance_jour"]) + float(g["arrivees_jour"])) * dj * clampf(Etat.etat_tribu / 100.0, 0.4, 1.0)
+	c["population"] = minf(float(plafond()), pop + gain)
+
+
+func jours_de_vivres() -> float:
+	return float(Etat.cite["vivres"]) / maxf(1.0, float(Etat.cite["population"]))
+
+
+## Taille que la cité peut tenir avec les savoirs d'aujourd'hui.
+func plafond() -> int:
+	var g: Dictionary = conf()["population"]
+	var p := int(g["plafond"])
+	for e in g["plafond_selon_savoirs"]:
+		if _maitrisee(e["technologie"]):
+			p = maxi(p, int(e["habitants"]))
+	return p
+
+
+## Ce qui empêche la cité de grandir : clé de data/cite.json « besoins », ou "".
+func frein() -> String:
+	var g: Dictionary = conf()["population"]
+	if float(Etat.cite["vivres"]) <= 0.0:
+		return "famine"
+	if not Etat.eau_au_camp():
+		return "eau"
+	if jours_de_vivres() < float(g["jours_vivres_min"]):
+		return "vivres"
+	if population() >= plafond():
+		return "plafond"
+	if population() - places() >= int(g["sans_toit_max"]):
+		if not _lots_a_batir("maisons"):
+			return "place"
+		return "materiaux" if not manque.is_empty() else "chantier"
+	return ""
+
+
+## La phrase de l'état de la cité, pour la barre d'en haut.
+func parole() -> String:
+	var b: Dictionary = conf()["besoins"]
+	var f := frein()
+	if f == "" and population() + 4 >= places() and not _lots_a_batir("maisons"):
+		f = "place"
+	if f == "" and not manque.is_empty():
+		f = "materiaux"
+	if f == "materiaux":
+		return str(b[f]) % ", ".join(manque.keys().map(func(id): return Donnees.nom_ressource(id)))
+	if f == "plafond":
+		for e in conf()["population"]["plafond_selon_savoirs"]:
+			if not _maitrisee(e["technologie"]) and int(e["habitants"]) > plafond():
+				return str(b[f]) % str(Donnees.technologies_par_id[e["technologie"]]["nom"])
+		return str(b["plafond_atteint"])
+	return str(b[f if f != "" else "bien"])
+
+
+# ------------------------------------------------------------------ métiers
+func metier(id: String) -> Dictionary:
+	for d in conf()["metiers"]:
+		if d["id"] == id:
+			return d
+	return {}
+
+
+func metiers_connus() -> Array:
+	return conf()["metiers"].filter(func(d): return not d.has("technologie") or _maitrisee(d["technologie"]))
+
+
+func actifs() -> int:
+	return int(float(Etat.cite["population"]) * float(conf()["population"]["part_active"]))
+
+
+## Places de travail offertes par les bâtiments finis des quartiers.
+func postes(id: String) -> int:
+	if _memo.has("postes:" + id):
+		return _memo["postes:" + id]
+	var n := 0
+	for l in lots():
+		if bati(l):
+			n += int(_batiment(l["t"], l["r"]).get("postes", {}).get(id, 0))
+	_memo["postes:" + id] = n
+	return n
+
+
+## Places pour dormir dans les maisons finies.
+func places() -> int:
+	if _memo.has("places"):
+		return _memo["places"]
+	var n := 0
+	for l in lots():
+		if bati(l) and l["t"] == "maisons":
+			n += places_de(_batiment("maisons", l["r"]))
+	_memo["places"] = n
+	return n
+
+
+func places_de(b: Dictionary) -> int:
+	var n := int(b.get("places", Donnees.objets[_recettes[b["recette"]]["place_objet"]].get("camp", {}).get("places", 0)))
+	var selon: Dictionary = b.get("places_selon_savoirs", {})
+	for t in selon:
+		if _maitrisee(t):
+			n = maxi(n, int(selon[t]))
+	return n
+
+
+## Répartition des habitants actifs : {métier: nombre}. Ce que le joueur a fixé d'abord ; le reste se
+## répartit seul, les paysans qu'il faut pour nourrir tout le monde, puis les autres métiers.
+func metiers() -> Dictionary:
+	if not _memo.has("metiers"):
+		_memo["metiers"] = _repartir()
+	return _memo["metiers"]
+
+
+func _repartir() -> Dictionary:
+	var fixes: Dictionary = Etat.cite.get("fixes", {})
+	var reste := actifs()
+	var res := {}
+	var libres := []
+	for d in metiers_connus():
+		if fixes.has(d["id"]):
+			res[d["id"]] = mini(reste, int(fixes[d["id"]]))
+			reste -= int(res[d["id"]])
+		else:
+			libres.append(d)
+			res[d["id"]] = 0
+	if not fixes.has("paysan"):
+		res["paysan"] = mini(reste, _paysans_qu_il_faut())
+		reste -= int(res["paysan"])
+	var parts := 0.0
+	var ouverts := []
+	for d in libres:
+		if d["id"] == "paysan" or d.get("par_atelier", false) and postes(d["id"]) == 0:
+			continue
+		ouverts.append(d)
+		parts += float(d.get("part", 0.0))
+	var a_repartir := reste
+	for d in ouverts:
+		var n := mini(reste, roundi(a_repartir * float(d["part"]) / parts))
+		if d.get("par_atelier", false):
+			n = mini(n, postes(d["id"]))
+		res[d["id"]] = n
+		reste -= n
+	if reste > 0 and not fixes.has("batisseur"):
+		res["batisseur"] = int(res["batisseur"]) + reste
+	return res
+
+
+## Assez de paysans pour nourrir la cité et refaire ses réserves, sans dépasser une grande part des bras.
+func _paysans_qu_il_faut() -> int:
+	var pop := float(Etat.cite["population"])
+	var but := pop * (1.0 if jours_de_vivres() > float(conf()["rations"]["jours_max"]) * 0.8 else 1.25) + float(Etat.membres.size())
+	var champs := postes("paysan")
+	var n := ceili(but / rations_par_paysan())
+	if n > champs:
+		# ceux qui n'ont pas de champ cueillent, mais seulement quand les vivres baissent
+		if jours_de_vivres() > float(conf()["rations"]["cueillette_sous_jours"]):
+			return mini(champs, ceili(actifs() * 0.75))
+		n = champs + ceili((but - champs * rations_par_paysan()) / float(conf()["rations"]["sans_champ"]))
+	return mini(n, ceili(actifs() * 0.75))
+
+
+## Le joueur fixe le nombre d'un métier (pas : +1, -1, +5…).
+func fixer(id: String, pas: int) -> void:
+	var m := metiers()
+	var pris := 0
+	for k in Etat.cite["fixes"]:
+		if k != id:
+			pris += int(m.get(k, 0))
+	Etat.cite["fixes"][id] = clampi(int(m.get(id, 0)) + pas, 0, maxi(0, actifs() - pris))
+	_memo.clear()
+
+
+func rendre_auto(id := "") -> void:
+	if id == "":
+		Etat.cite["fixes"].clear()
+	else:
+		Etat.cite["fixes"].erase(id)
+	_memo.clear()
+
+
+# ------------------------------------------------------------------ chantiers
+## Déclaration (data/cite.json) du bâtiment d'un quartier par sa recette.
+func _batiment(type: String, recette: String) -> Dictionary:
+	for b in quartier(type)["batiments"]:
+		if b["recette"] == recette:
+			return b
+	return {}
+
+
+## Le bâtiment que la cité sait faire de mieux pour ce lot.
+func _mieux(l: Dictionary) -> String:
+	var q := quartier(l["t"])
+	var connus: Array = q["batiments"].filter(func(b): return not b.has("technologie") or _maitrisee(b["technologie"]))
+	if connus.is_empty():
+		return ""
+	if q.get("melange", false):
+		return str(l["r"]) if bati(l) else str(connus[int(l["k"]) % connus.size()]["recette"])
+	# une maison de briques attend des artisans : sans eux, on bâtit encore en torchis
+	for b in connus:
+		if b["recette"] == l["r"] or _matieres(l["t"], b["recette"]).all(_fournie):
+			return str(b["recette"])
+	return ""
+
+
+## La cité peut-elle se procurer cette matière (en réserve, ou rapportée par un métier au travail) ?
+func _fournie(id: String) -> bool:
+	if not _memo.has("matiere:" + id):
+		_memo["matiere:" + id] = _se_procure(id)
+	return _memo["matiere:" + id]
+
+
+func _se_procure(id: String) -> bool:
+	return stock(id) >= 12 or metiers_connus().any(func(d): return d.get("produit", {}).has(id) \
+		and (not d.get("par_atelier", false) or postes(d["id"]) > 0))
+
+
+## Matières du bâtiment, une par une, dans l'ordre où on les pose.
+func _matieres(type: String, recette: String) -> Array:
+	var cout: Dictionary = _batiment(type, recette).get("cout", _recettes[recette].get("cout", {}))
+	var res := []
+	for id in cout:
+		for i in int(cout[id]):
+			res.append(id)
+	return res
+
+
+func _lots_a_batir(type: String) -> bool:
+	return lots().any(func(l): return l["t"] == type and not bati(l))
+
+
+func _batir(travail: float) -> void:
+	_credit = minf(_credit + travail, maxf(2.0, travail * 2.0))
+	if _credit >= 1.0:
+		manque = {}
+	while _credit >= 1.0:
+		_credit -= 1.0
+		_tour += 1
+		var grands: bool = _tour % 10 < int(10.0 * float(conf()["chantiers"]["part_grands"]))
+		if not ((_poser_sur_un_grand() or _poser_sur_un_lot()) if grands else (_poser_sur_un_lot() or _poser_sur_un_grand())):
+			_credit = 0.0
+			return
+
+
+## Une pièce d'un grand bâtiment dont le joueur a posé le plan : matières de la cité, sinon de la tribu.
+func _poser_sur_un_grand() -> bool:
+	for o in partie.camp.chantiers():
+		if o.position.distance_to(centre()) <= rayon() and partie.camp.avancer_cite(o, _puiser):
+			return true
+	return false
+
+
+func _puiser(id: String) -> bool:
+	var s: Dictionary = Etat.cite["stock"]
+	if float(s.get(id, 0.0)) >= 1.0:
+		s[id] = float(s[id]) - 1.0
+		return true
+	if int(Etat.reserve.get(id, 0)) > 0:
+		Etat.reserve[id] = int(Etat.reserve[id]) - 1
+		if int(Etat.reserve[id]) <= 0:
+			Etat.reserve.erase(id)
+		Etat.inventaire_change.emit()
+		return true
+	return false
+
+
+func _poser_sur_un_lot() -> bool:
+	var actifs_ := lots().filter(en_chantier)
+	var c: Dictionary = conf()["chantiers"]
+	var batisseurs := int(metiers().get("batisseur", 0))
+	if actifs_.size() < mini(int(c["max"]), 1 + batisseurs / int(c["par_batisseurs"])):
+		var neuf := _commencer_un_lot()
+		if not neuf.is_empty():
+			actifs_.append(neuf)
+	for i in actifs_.size():
+		var l: Dictionary = actifs_[(_tour + i) % actifs_.size()]
+		var liste := _matieres(l["t"], l["v"])
+		var id: String = liste[int(l["n"])] if int(l["n"]) < liste.size() else ""
+		if id != "":
+			if float(Etat.cite["stock"].get(id, 0.0)) < 1.0:
+				manque[id] = true
+				continue
+			Etat.cite["stock"][id] = float(Etat.cite["stock"][id]) - 1.0
+			l["n"] = int(l["n"]) + 1
+		if int(l["n"]) >= liste.size():
+			l["r"] = l["v"]
+			l["v"] = ""
+			l["n"] = 0
+			_apres_changement(-1)
+		_dessiner(l)
+		return true
+	return false
+
+
+## Le prochain lot à bâtir : ce qui manque le plus d'abord (toits, champs, ateliers) ; quand tout est
+## bâti, les maisons d'un âge passé se refont une à une avec ce qu'on a appris.
+func _commencer_un_lot() -> Dictionary:
+	var pop := float(Etat.cite["population"])
+	var urgences := {
+		"maisons": places() / maxf(1.0, pop + 6.0),
+		"champs": postes("paysan") * rations_par_paysan() / maxf(1.0, pop * 1.25),
+		"ateliers": postes("artisan") / maxf(1.0, pop * float(metier("artisan")["part_ateliers"])) \
+			if _maitrisee(str(metier("artisan")["technologie"])) else 0.95 + postes("artisan") / maxf(1.0, pop)}
+	var choix: Dictionary = {}
+	var note := INF
+	for l in lots():
+		if en_chantier(l) or bati(l) and note < 100.0:
+			continue
+		var mieux := _mieux(l)
+		if mieux == "" or bati(l) and l["r"] == mieux:
+			continue
+		var n: float = float(urgences.get(l["t"], 1.0)) + (100.0 if bati(l) else 0.0) + _pos(l).distance_to(centre()) * 0.00005
+		if n < note and _sans_personne(l):
+			note = n
+			choix = l
+	if choix.is_empty():
+		return {}
+	var neuf := not bati(choix)
+	choix["v"] = _mieux(choix)
+	choix["n"] = 0
+	if neuf:
+		_raser(choix)
+		_indexer(choix)
+	_apres_changement(int(choix["q"]) if neuf else -1)
+	return choix
+
+
+## Personne de la tribu là où montera le mur : il y resterait enfermé.
+func _sans_personne(l: Dictionary) -> bool:
+	var s := _solide(l).grow(8.0)
+	return not partie.humains.values().any(func(h): return is_instance_valid(h) and s.has_point(h.position))
+
+
+## Arbres, buissons et pierres laissent la place ; ce qui traînait par terre est poussé à côté.
+func _raser(l: Dictionary) -> void:
+	var z := zone_de(l).grow(float(conf()["chantiers"]["abattis_u"]))
+	var devant := Rect2(z.position.x, z.end.y, z.size.x, float(conf()["chantiers"]["abattis_devant_u"]))
+	partie.camp._faucher(zone_de(l))
+	for o in carte.autour(z.get_center(), z.size.length() + devant.size.y):
+		if (z.has_point(o.position) or o.rayon_solide > 0.0 and devant.has_point(o.position)) and naturel(o):
+			carte.retirer_objet(o)
+
+
+## Ce que les habitants peuvent raser.
+func naturel(o: Node) -> bool:
+	var d: Dictionary = o.def
+	return o.cle != "" and not d.has("comportement") and not d.has("aquatique") and not d.has("passage") \
+		and not d.get("recrue", false) and not str(d.get("categorie", "")) in conf()["obstacles"]["categories"]
+
+
+# ------------------------------------------------------------------ quartiers
+func centre() -> Vector2:
+	var f: Node = partie.feu_tribu()
+	if f != null:
+		return f.position
+	return Vector2(float(Etat.cite.get("x", 0.0)), float(Etat.cite.get("y", 0.0)))
+
+
+## Le milieu de ce qui est tracé : ce que montre la vue d'en haut en s'ouvrant.
+func milieu() -> Vector2:
+	var r := Rect2(centre(), Vector2.ZERO)
+	for l in lots():
+		r = r.expand(_pos(l))
+	return r.get_center()
+
+
+## Jusqu'où va la cité autour de son feu.
+func rayon() -> float:
+	var r := float(Donnees.camp.get("rayon_camp_px", 200))
+	var c := centre()
+	for l in lots():
+		r = maxf(r, _pos(l).distance_to(c))
+	return r + float(conf()["rayon_marge_u"])
+
+
+## Parcelle d'un lot : le bâtiment et sa part de rue, devant.
+func zone_de(l: Dictionary) -> Rect2:
+	return _parcelle(quartier(l["t"]), _pos(l))
+
+
+static func _parcelle(q: Dictionary, p: Vector2) -> Rect2:
+	var t := Vector2(float(q["pas_u"][0]), float(q["pas_u"][1]))
+	return Rect2(p.x - t.x / 2.0, p.y - t.y + float(q["allee_u"]), t.x, t.y)
+
+
+## Mur d'une maison ou d'un atelier, qu'on contourne ; rien pour un champ.
+func _solide(l: Dictionary) -> Rect2:
+	if not quartier(l["t"])["rue"]:
+		return Rect2()
+	var id: String = _recettes[_mieux(l)]["place_objet"] if _mieux(l) != "" else ""
+	var t := FabriqueSprites.taille(Donnees.objets[id]["sprite"]) if id != "" else Vector2(60, 60)
+	return Rect2(l["x"] - t.x * 0.42, l["y"] - t.y * 0.34, t.x * 0.84, t.y * 0.34 - 2.0)
+
+
+## Ce rectangle touche-t-il un lot (pour les bâtiments posés à la main) ?
+func occupe(r: Rect2) -> bool:
+	return lots().any(func(l): return zone_de(l).intersects(r))
+
+
+## Tout ce qui interdit de bâtir dans une région : bâtiments déjà posés, grottes, filons.
+func obstacles(region: Rect2) -> Array:
+	var res := []
+	var g := region.grow(80.0)
+	for o in carte._tous():
+		if not is_instance_valid(o) or not ("def" in o) or not o.visible or not g.has_point(o.position) or o.def.has("comportement"):
+			continue
+		if o.def.has("aquatique") or naturel(o) or partie.camp._se_pousse(o):
+			continue
+		res.append(partie.camp._rect_objet(o).grow(4.0))
+	for l in lots():
+		if g.has_point(_pos(l)):
+			res.append(zone_de(l).grow(-1.0))
+	return res
+
+
+## Les parcelles que donnerait ce tracé : [{"p": pied du bâtiment, "ok": libre}].
+func decouper(type: String, r: Rect2, gene: Array) -> Array:
+	var q := quartier(type)
+	var t := Vector2(float(q["pas_u"][0]), float(q["pas_u"][1]))
+	var xs := []
+	var x := 0.0
+	while x + t.x <= r.size.x + 1.0:
+		xs.append(x + t.x / 2.0)
+		x += t.x
+		if q["rue"] and xs.size() % int(q["rue_tous"]) == 0:
+			x += float(conf()["rues"]["ruelle_u"])
+	var res := []
+	var y := t.y
+	while y <= r.size.y + 1.0:
+		for dx in xs:
+			var p := (r.position + Vector2(dx, y - float(q["allee_u"]))).round()
+			res.append({"p": p, "ok": _parcelle_libre(_parcelle(q, p), gene)})
+		y += t.y
+	return res
+
+
+func _parcelle_libre(z: Rect2, gene: Array) -> bool:
+	for g in gene:
+		if z.intersects(g):
+			return false
+	for i in 4:
+		for j in 4:
+			var p := z.position + z.size * Vector2(i / 3.0, j / 3.0)
+			if carte.eau_a(p) != 0:
+				return false
+	return not carte.sous_terre(z.get_center()) and (carte.vivant == null or not carte.vivant.reserve(z.get_center()))
+
+
+## Trace un quartier : chaque parcelle libre devient un lot, que les habitants bâtiront seuls.
+## Renvoie le nombre de lots ajoutés.
+func tracer(type: String, r: Rect2) -> int:
+	if not existe() or quartier(type).is_empty():
+		return 0
+	var libres := decouper(type, r, obstacles(r)).filter(func(c): return c["ok"])
+	var reste := int(conf()["lots_max"]) - lots().size()
+	libres = libres.slice(0, maxi(0, reste))
+	if libres.is_empty():
+		return 0
+	var c: Dictionary = Etat.cite
+	var numero := int(c["prochain"])
+	c["prochain"] = numero + 1
+	c["quartiers"].append({"k": numero, "t": type, "x": r.position.x, "y": r.position.y, "w": r.size.x, "h": r.size.y})
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash([Etat.graine, "quartier", numero])
+	var e := float(quartier(type)["ecart_hasard_u"])
+	for l in libres:
+		var p: Vector2 = l["p"]
+		c["lots"].append({"k": int(c["prochain"]), "q": numero, "t": type, "x": roundf(p.x + rng.randf_range(-e, e)), "y": p.y,
+			"r": "", "v": "", "n": 0, "f": rng.randf() < 0.5})
+		c["prochain"] = int(c["prochain"]) + 1
+		_dessiner(c["lots"][-1])
+	_apres_changement(-1)
+	return libres.size()
+
+
+func lot_sous(p: Vector2) -> Dictionary:
+	for l in lots():
+		if zone_de(l).has_point(p):
+			return l
+	return {}
+
+
+## Retire un lot ; ce qui y était bâti retourne au stock.
+func retirer(l: Dictionary) -> void:
+	for id in _rendu(l):
+		Etat.cite["stock"][id] = float(Etat.cite["stock"].get(id, 0.0)) + 1.0
+	lots().erase(l)
+	var k := int(l["k"])
+	if _noeuds.has(k):
+		_noeuds[k].queue_free()
+		_noeuds.erase(k)
+	for m in _index:
+		_index[m] = _index[m].filter(func(e): return e["k"] != k)
+	if not lots().any(func(a): return int(a["q"]) == int(l["q"])):
+		Etat.cite["quartiers"] = Etat.cite["quartiers"].filter(func(q): return int(q["k"]) != int(l["q"]))
+	_apres_changement(int(l["q"]))
+
+
+func _rendu(l: Dictionary) -> Array:
+	var res := []
+	if bati(l):
+		res.append_array(_matieres(l["t"], l["r"]))
+	if en_chantier(l):
+		res.append_array(_matieres(l["t"], l["v"]).slice(0, int(l["n"])))
+	return res
+
+
+# ------------------------------------------------------------------ naissance
+func fonder() -> void:
+	var f: Dictionary = conf()["fondation"]
+	var feu: Vector2 = partie.feu_tribu().position
+	Etat.cite = {"population": float(f["habitants"]), "vivres": float(f["habitants"]) * float(f["jours_vivres"]),
+		"stock": f["stock"].duplicate(), "fixes": {}, "quartiers": [], "lots": [], "prochain": 1, "x": feu.x, "y": feu.y}
+	for q in f["quartiers"]:
+		var r := _site(q["type"], Vector2(float(q["taille_u"][0]), float(q["taille_u"][1])), f["distance_u"])
+		if r.has_area():
+			tracer(q["type"], r)
+	if partie.hud:
+		partie.hud.celebrer(f["celebration"])
+	fondee.emit()
+
+
+## Le terrain le plus proche du feu où tient le plus de parcelles.
+func _site(type: String, taille: Vector2, d: Array) -> Rect2:
+	var c := centre()
+	var gene := obstacles(Rect2(c, Vector2.ZERO).grow(float(d[1]) + taille.length()))
+	var decalage := float(hash([Etat.graine, "site", type]) % 360) / 360.0 * TAU
+	var mieux := Rect2()
+	var note := 0.0
+	var r := float(d[0])
+	while r <= float(d[1]):
+		for i in 16:
+			var z := Rect2((c + Vector2.from_angle(decalage + TAU * i / 16.0) * r * Vector2(1.0, 0.85) - taille / 2.0).round(), taille)
+			var lots_ici := decouper(type, z, gene)
+			var libres := lots_ici.filter(func(l): return l["ok"]).size()
+			var n := float(libres) / maxf(1.0, lots_ici.size()) - r * 0.0004
+			if libres > 0 and n > note:
+				note = n
+				mieux = z
+		r += 45.0
+	return mieux
+
+
+# ------------------------------------------------------------------ dessin
+func _tout_redessiner() -> void:
+	for l in lots():
+		if bati(l) or en_chantier(l):
+			_indexer(l)
+		_dessiner(l)
+	_apres_changement()
+
+
+## Un lot a changé. rues : le quartier dont les rues sont à refaire (toutes par défaut, -1 : aucune).
+func _apres_changement(rues := TOUTES) -> void:
+	_memo.clear()
+	if rues != -1:
+		_refaire_rues(rues)
+	changee.emit()
+
+
+## Dessin du bâtiment à ce point du montage ; le même pour toutes les maisons au même stade.
+func _texture(recette: String, posees: int) -> Texture2D:
+	var cle := "%s:%d" % [recette, posees]
+	if not _textures.has(cle):
+		var r: Dictionary = _recettes[recette]
+		var deja := {}
+		for piece in partie.camp.pieces(r).slice(0, posees):
+			deja[piece["ressource"]] = int(deja.get(piece["ressource"], 0)) + 1
+		_textures[cle] = partie.camp.texture_plan(r, deja)
+	return _textures[cle]
+
+
+func _dessiner(l: Dictionary) -> void:
+	var recette := str(l["v"]) if en_chantier(l) and not bati(l) else str(l["r"])
+	var pieces := 0
+	if recette == "":
+		recette = _mieux(l)
+		if recette == "":
+			return
+	else:
+		pieces = partie.camp.pieces(_recettes[recette]).size()
+		if not bati(l):
+			pieces = pieces * int(l["n"]) / maxi(1, _matieres(l["t"], recette).size())
+	var k := int(l["k"])
+	var s: Sprite2D = _noeuds.get(k)
+	if s == null:
+		s = Sprite2D.new()
+		s.centered = false
+		s.position = _pos(l)
+		s.flip_h = l["f"]
+		if carte.cycle:
+			s.material = carte.cycle.materiau_saison
+		carte.objets.add_child(s)
+		_noeuds[k] = s
+		if quartier(l["t"])["rue"]:
+			_asseoir(s, l)
+	var t := _texture(recette, pieces)
+	if s.texture != t:
+		s.texture = t
+		s.offset = Vector2(-int(t.get_size().x) / 2, -t.get_size().y)
+	# un lot qui attend ses bâtisseurs ne se voit que de haut, comme un trait de plan
+	s.visible = bati(l) or en_chantier(l) or partie.vue_haute
+
+
+## Le sol tassé au pied des murs (mêmes dessins que les bâtiments du camp).
+func _asseoir(s: Sprite2D, l: Dictionary) -> void:
+	var a: Dictionary = Donnees.carte.get("assises", {})
+	var h := hash([Etat.graine, "assise", s.position])
+	var plaque := Sprite2D.new()
+	var large := 104 if l["t"] == "maisons" else 64
+	plaque.texture = Donnees.texture("%s/%s_%d_%d.png" % [a["dossier"], carte.terrain_assise(s.position, a), large, 1 + h % int(a["variantes"])])
+	plaque.flip_h = h & 16 == 16
+	plaque.position = Vector2(0, -6)
+	plaque.z_as_relative = false
+	plaque.z_index = int(a.get("z", -7))
+	plaque.use_parent_material = true
+	s.add_child(plaque)
+
+
+func montrer_plans(oui: bool) -> void:
+	for l in lots():
+		if not bati(l) and not en_chantier(l) and _noeuds.has(int(l["k"])):
+			_noeuds[int(l["k"])].visible = oui
+
+
+const TOUTES := -2
+
+
+func _refaire_rues(seul := TOUTES) -> void:
+	var vus := {}
+	for q in Etat.cite["quartiers"]:
+		var k := int(q["k"])
+		var siens := lots().filter(func(l): return int(l["q"]) == k and (bati(l) or en_chantier(l)))
+		if siens.is_empty() or not quartier(q["t"])["rue"]:
+			continue
+		vus[k] = true
+		if seul != TOUTES and seul != k and _rues.has(k):
+			continue
+		if not _rues.has(k):
+			_rues[k] = Rues.new()
+			add_child(_rues[k])
+			_rues[k].configurer(self)
+		_rues[k].tracer(q, siens)
+	for k in _rues.keys():
+		if not vus.has(k):
+			_rues[k].queue_free()
+			_rues.erase(k)
+
+
+func rue_de(k: int) -> Node2D:
+	return _rues.get(k)
+
+
+# ------------------------------------------------------------------ ce que la carte demande
+func _indexer(l: Dictionary) -> void:
+	var z := zone_de(l)
+	var e := {"k": int(l["k"]), "zone": z, "solide": _solide(l)}
+	var a: Vector2i = carte.morceau_de(z.position - Vector2(16, 16))
+	var b: Vector2i = carte.morceau_de(z.end + Vector2(16, 16))
+	for y in range(a.y, b.y + 1):
+		for x in range(a.x, b.x + 1):
+			var m := Vector2i(x, y)
+			if not _index.has(m):
+				_index[m] = []
+			_index[m].append(e)
+
+
+## Rien ne repousse sur une parcelle bâtie (carte._poser).
+func reserve(p: Vector2) -> bool:
+	for e in _index.get(carte.morceau_de(p), []):
+		if e["zone"].has_point(p):
+			return true
+	return false
+
+
+## Un mur de la cité barre-t-il le passage en p (carte.libre) ?
+func bloque(p: Vector2, r: float) -> bool:
+	for e in _index.get(carte.morceau_de(p), []):
+		if e["solide"].has_area() and e["solide"].grow(r * 0.6).has_point(p):
+			return true
+	return false
+
+
+# ------------------------------------------------------------------ passants
+func _suivre_passants() -> void:
+	var c: Dictionary = conf()["passants"]
+	_passants = _passants.filter(func(p): return is_instance_valid(p))
+	var but := mini(int(c["max"]), int(population() / float(c["un_sur"])))
+	if lots().is_empty():
+		but = 0
+	while _passants.size() > but:
+		_passants.pop_back().queue_free()
+	if _passants.size() < but:
+		var p := Passant.new()
+		carte.objets.add_child(p)
+		p.configurer(self, _passants.size())
+		_passants.append(p)
