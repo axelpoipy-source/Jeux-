@@ -241,7 +241,18 @@
     "approche_apres_aubes": 1,
     "approche_px": [70, 110],
     "message_approche": "À l'aube, un inconnu s'est approché de toi. Va à sa rencontre.",
-    "note_approche": "Critique du 23/12 : quatre jours seul sans voir l'inconnu posé près du départ. S'il n'a pas été rencontré, à chaque aube (dès la n-ième) il vient se poser près du meneur. Ce n'est pas une rencontre de plus : le même inconnu se rapproche, les nomades restent rares (règle d'Axel)."
+    "note_approche": "Critique du 23/12 : quatre jours seul sans voir l'inconnu posé près du départ. S'il n'a pas été rencontré, à chaque aube (dès la n-ième) il vient se poser près du meneur. Ce n'est pas une rencontre de plus : le même inconnu se rapproche, les nomades restent rares (règle d'Axel).",
+    "renfort": {
+      "note": "Demande d'Axel (23/12) : une troisième personne rejoint la tribu au 5e jour. Quand commence le jour « jour » (celui du compteur à l'écran), elle paraît hors de l'écran (distances_px, de la plus loin à la plus serrée) et marche jusqu'au feu de la tribu, ou jusqu'au meneur s'il n'y en a pas ; elle vient à coup sûr, même si la tribu va mal. « rang » : c'est la troisième arrivée, donc une seule fois par partie ; personne ne vient si une troisième personne est déjà arrivée, et on attend le jour suivant tant que la deuxième manque. « variantes » : silhouettes, la première que personne ne porte.",
+      "jour": 5,
+      "rang": 3,
+      "distances_px": [[300, 360], [140, 300], [40, 140]],
+      "variantes": [2, 1],
+      "accueil_px": 50,
+      "accueil_max_s": 30,
+      "message_feu": "Quelqu'un marche vers ton feu.",
+      "message_meneur": "Quelqu'un marche vers toi."
+    }
   },
   "visites": [
     {
