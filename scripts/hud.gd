@@ -3063,6 +3063,7 @@ func _maj_tri() -> void:
 ## les mêmes chapitres que le livre ; à droite, les ressources du chapitre touché. La case au bout d'une
 ## ligne coche le chapitre entier. La dernière coche retirée, on ramasse tout.
 const LIGNE_TRI := Vector2(116, 17)
+const HAUTEUR_TRI := 187      # onze lignes pleines ; au-delà, elles se resserrent pour tenir sans défiler
 var _tri_chapitre := ""
 
 
@@ -3080,15 +3081,16 @@ func _remplir_tri(boite: Control) -> void:
 	gauche.name = "Sommaire"
 	gauche.add_theme_constant_override("separation", 0)
 	corps.add_child(gauche)
+	var haut := mini(int(LIGNE_TRI.y), HAUTEUR_TRI / (sommaire.size() + 1))
 	var tout := func(): _cocher_tri(TriRamassage.tout)
-	_ligne_tri(gauche, "", "Tout", "ui/icone_agir.png", "" if TriRamassage.actif() else "tout", tout, tout)
+	_ligne_tri(gauche, "", "Tout", "ui/icone_agir.png", "" if TriRamassage.actif() else "tout", haut, tout, tout)
 	var droite := VBoxContainer.new()
 	droite.custom_minimum_size.x = 5 * 53 - 2
 	corps.add_child(droite)
 	for c in sommaire:
 		var id := str(c["id"])
 		var n: int = c["contenu"].filter(TriRamassage.pris).size()
-		_ligne_tri(gauche, id, str(c["nom"]), str(c["icone"]), "tout" if TriRamassage.entier(id) else str(n) if n > 0 else "",
+		_ligne_tri(gauche, id, str(c["nom"]), str(c["icone"]), "tout" if TriRamassage.entier(id) else str(n) if n > 0 else "", haut,
 			func(): _tri_chapitre = id; Sons.interface("page"); _remplir.call_deferred(null),
 			func(): _tri_chapitre = id; _cocher_tri(TriRamassage.basculer_chapitre.bind(id)))
 		if id == _tri_chapitre:
@@ -3105,7 +3107,7 @@ func _cocher_tri(action: Callable) -> void:
 
 ## Une ligne du sommaire : image et nom ouvrent le chapitre ; au bout, sa case. etat : "" (rien de
 ## coché), "tout" (chapitre entier), ou combien de ressources y sont cochées.
-func _ligne_tri(parent: Control, id: String, nom: String, icone: String, etat: String, ouvrir: Callable, cocher: Callable) -> void:
+func _ligne_tri(parent: Control, id: String, nom: String, icone: String, etat: String, haut: int, ouvrir: Callable, cocher: Callable) -> void:
 	var r := HBoxContainer.new()
 	r.add_theme_constant_override("separation", 0)
 	r.set_meta("chapitre", id)
@@ -3124,11 +3126,11 @@ func _ligne_tri(parent: Control, id: String, nom: String, icone: String, etat: S
 	b.add_theme_constant_override("icon_max_width", 13)
 	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	b.add_theme_font_size_override("font_size", 8)
-	b.custom_minimum_size = LIGNE_TRI - Vector2(20, 0)
+	b.custom_minimum_size = Vector2(LIGNE_TRI.x - 20, haut)
 	b.clip_text = true
 	var case := Button.new()
 	case.name = "Case"
-	case.custom_minimum_size = Vector2(20, LIGNE_TRI.y)
+	case.custom_minimum_size = Vector2(20, haut)
 	case.tooltip_text = "Tout ramasser" if id == "" else "Tout le chapitre"
 	for bouton in [b, case]:
 		bouton.focus_mode = Control.FOCUS_NONE
