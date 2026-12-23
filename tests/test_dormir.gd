@@ -75,6 +75,56 @@ func _initialize() -> void:
 		h._lever()
 		verifier(not h.dort() and h.sprite.visible and h.sprite.offset == debout and h.sprite.rotation == 0.0
 			and String(h.sprite.animation).begins_with("idle"), "%s : réveillé, il est debout" % id)
+
+	# en jeu, sans rien figer : réveillé tôt, tard ou par la manette, il réapparaît et le reste (le
+	# dormeur qu'on retire le recachait à l'image d'après ; critique du 23/12, hutte)
+	h.set_process(true)
+	for id in ["hutte_herbes", "lit_feuilles", ""]:
+		for cas in ["il ressort en marchant", "il finit sa nuit"]:
+			n += 1
+			var lit: Node2D = p.monde.placer_objet(id, ou + Vector2(60 * n, 0)) if id != "" else null
+			h.position = ou
+			h.geste(6.0 if cas == "il ressort en marchant" else 0.3, Callable(), lit.position if lit else null, "dormir")
+			for i in 8:
+				await process_frame
+			if cas == "il ressort en marchant":
+				verifier(h.dort(), "%s : il dort en jeu" % id)
+				verifier(h.sprite.visible != (id == "hutte_herbes"), "%s : caché seulement dans la hutte" % id)
+				h._geste_restant = 0.0
+				h._lever()
+			else:
+				var fin := Time.get_ticks_msec() + 5000
+				while h.dort() and Time.get_ticks_msec() < fin:
+					await process_frame
+			for i in 4:
+				await process_frame
+			verifier(not h.dort() and h._sommeil == null, "%s, %s : il est réveillé" % [id, cas])
+			verifier(h.sprite.visible and h.visible, "%s, %s : on le revoit" % [id, cas])
+			verifier(h.sprite.offset == debout and h.sprite.speed_scale > 0.0 and h.sprite.animation != "sommeil", "%s, %s : debout, il bouge" % [id, cas])
+
+	# l'outil tenu disparaît avec lui dans la hutte et revient avec lui ; une partie enregistrée pendant
+	# qu'il y dort le rend debout et visible
+	E.ajouter({"hache_polie": 1})
+	E.equipement["case1"] = "hache_polie"
+	E.case_main = "case1"
+	n += 1
+	var hutte: Node2D = p.monde.placer_objet("hutte_herbes", ou + Vector2(60 * n, 0))
+	h.position = ou
+	h.geste(6.0, Callable(), hutte.position, "dormir")
+	for i in 8:
+		await process_frame
+	verifier(not h.sprite.visible and (h._outil_main == null or not h._outil_main.visible), "dans la hutte, pas d'outil qui flotte")
+	var c: Dictionary = JSON.parse_string(JSON.stringify(p._instantane()))
+	h._geste_restant = 0.0
+	h._lever()
+	for i in 4:
+		await process_frame
+	verifier(h.sprite.visible and h._outil_main != null and h._outil_main.visible, "sorti, on le revoit avec son outil")
+	await p.charger(c)
+	for i in 8:
+		await process_frame
+	h = p.humain
+	verifier(not h.dort() and h.visible and h.sprite.visible and h.sprite.offset == debout, "partie rechargée : il est debout et visible")
 	E.effacer_sauvegarde()
 	print("RÉUSSI" if _ok else "ÉCHOUÉ")
 	quit(0 if _ok else 1)
