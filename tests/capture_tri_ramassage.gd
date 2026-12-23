@@ -42,12 +42,18 @@ func _process(_delta: float) -> bool:
 		hud.basculer("tri")
 	if _n == 50:
 		_cap("fenetre_tout")
-		e.choisir_ramassage("silex")
-		e.choisir_ramassage("argile")
+		e.tri_ramassage = ["silex", "argile", "chapitre:baies"]
+		hud._tri_chapitre = "pierres"
 		hud._maj_tri()
 		hud._remplir(null)
 	if _n == 60:
 		_cap("fenetre_choix")
+		for r in load("res://scripts/tri_ramassage.gd").choix():
+			e.ressources_connues[r] = true
+		hud._tri_chapitre = "baies"
+		hud._remplir(null)
+	if _n == 68:
+		_cap("fenetre_pleine")
 		hud.fermer_panneau()
 	if _n == 80:
 		_cap("choix")
