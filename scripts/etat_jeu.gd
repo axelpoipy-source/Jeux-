@@ -66,7 +66,7 @@ var _intuition_attente := 0.0
 # dans le sac ; la case choisie est ce qu'on a en main.
 var equipement: Dictionary = {}
 var case_main := "case1"
-var tri_ramassage: Array = []           # ce que la main ramasse : ressources et familles ; vide, tout (scripts/tri_ramassage.gd)
+var tri_ramassage: Array = []           # ce que la main ramasse : ressources et chapitres ; vide, tout (scripts/tri_ramassage.gd)
 signal equipement_change
 # guide du début de partie (scripts/guide.gd) : {"etape": n, "rappels": [id vus], "fini": bool}
 var guide: Dictionary = {}
@@ -1198,17 +1198,6 @@ func refuser_pour(cle: String) -> void:
 	refuser(str(Donnees.toucher.get("refus", {}).get(cle, "")))
 
 
-# ------------------------------------------------------------------ ce que l'on ramasse
-## Ajoute ou retire une ressource (ou une famille) du choix ; "" : tout ramasser à nouveau.
-func choisir_ramassage(id: String) -> void:
-	if id == "":
-		tri_ramassage.clear()
-	elif id in tri_ramassage:
-		tri_ramassage.erase(id)
-	else:
-		tri_ramassage.append(id)
-
-
 # ------------------------------------------------------------------ à plusieurs
 ## Hôte : fait une action d'un joueur invité avec son sac et ses outils à lui (« inventaire » et
 ## « equipement » deviennent les siens le temps de l'appel) ; faire ne doit rien attendre (await).
@@ -2000,7 +1989,7 @@ func depuis_dict(d: Dictionary) -> void:
 	for id in d.get("evenements_vus", []):
 		evenements_vus[str(id)] = true
 	if not invite:                 # à plusieurs, chacun choisit ce qu'il ramasse
-		tri_ramassage = d.get("tri_ramassage", []).filter(func(r): return Donnees.ressources.has(r))
+		tri_ramassage = TriRamassage.relire(d.get("tri_ramassage", []))
 	guide = d.get("guide", {}).duplicate(true)
 	joueurs.clear()
 	for j in d.get("joueurs", {}):

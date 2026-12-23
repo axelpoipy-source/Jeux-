@@ -771,7 +771,7 @@ func _dessiner_tri(b: Button) -> void:
 	var k := 2.0 if _barre_tactile else 1.0
 	var centre := (b.size / 2).round()
 	b.draw_arc(centre, 6.5 * k, 0, TAU, 40, Donnees.couleur("vegetation_4"), k)
-	var t := Donnees.texture(Donnees.icone_ressource(str(Etat.tri_ramassage[0])))
+	var t := Donnees.texture(TriRamassage.icone(str(Etat.tri_ramassage[0])))
 	if t:
 		var cote := t.get_size() * k
 		b.draw_texture_rect(t, Rect2((centre - cote / 2).round(), cote), false)
@@ -1516,8 +1516,14 @@ func _sur_refus(texte: String) -> void:
 
 ## Un bouton grisé qu'on touche quand même dit pourquoi ; pourquoi() rend la phrase (« » : rien).
 func expliquer(b: BaseButton, pourquoi: Callable) -> void:
+	# au relâché, et sans glisser : un doigt qui fait défiler la liste ne demande rien
 	b.gui_input.connect(func(e: InputEvent):
-		if b.disabled and e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT:
+		if not (e is InputEventMouseButton) or e.button_index != MOUSE_BUTTON_LEFT:
+			return
+		if e.pressed:
+			b.set_meta("refus_depart", e.global_position)
+		elif b.disabled and b.has_meta("refus_depart") \
+				and (e.global_position as Vector2).distance_to(b.get_meta("refus_depart")) < Defile.SEUIL:
 			Etat.refuser(str(pourquoi.call())))
 
 
@@ -2262,9 +2268,8 @@ func _remplir(arg) -> void:
 		marge = marge / k
 	if not _plein_ecran() and (_panneau.size.x > vp.x - marge.x or _panneau.size.y > vp.y - marge.y):
 		var cadre := _panneau.size - boite.size
-		var defile := ScrollContainer.new()
+		var defile := Defile.new()
 		defile.custom_minimum_size = Vector2(minf(boite.size.x, vp.x - marge.x - cadre.x), minf(boite.size.y, vp.y - marge.y - cadre.y))
-		defile.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 		_panneau.remove_child(boite)
 		defile.add_child(boite)
 		_panneau.add_child(defile)
@@ -3036,27 +3041,111 @@ func _maj_tri() -> void:
 	_bouton_tri.queue_redraw()
 
 
-## Ce que la main ramasse (demande d'Axel, 23/12) : « tout », ou les ressources touchées, une ou
-## plusieurs. Toucher encore une ressource choisie la retire ; la dernière retirée, on ramasse tout.
+## Ce que la main ramasse (demande d'Axel, 23/12) : « tout », ou ce qu'on coche. À gauche, le sommaire :
+## les mêmes chapitres que le livre ; à droite, les ressources du chapitre touché. La case au bout d'une
+## ligne coche le chapitre entier. La dernière coche retirée, on ramasse tout.
+const LIGNE_TRI := Vector2(116, 17)
+var _tri_chapitre := ""
+
+
 func _remplir_tri(boite: Control) -> void:
 	_titre(boite, "Que ramasser ?")
-	var connus := TriRamassage.connus()
+	var sommaire := TriRamassage.sommaire()
+	if not sommaire.any(func(c): return c["id"] == _tri_chapitre):
+		# à l'ouverture : le premier chapitre où quelque chose est coché
+		var coches := sommaire.filter(func(c): return c["contenu"].any(TriRamassage.pris))
+		_tri_chapitre = str((coches + sommaire)[0]["id"]) if not sommaire.is_empty() else ""
+	var corps := HBoxContainer.new()
+	corps.add_theme_constant_override("separation", 6)
+	boite.add_child(corps)
+	var gauche := VBoxContainer.new()
+	gauche.name = "Sommaire"
+	gauche.add_theme_constant_override("separation", 0)
+	corps.add_child(gauche)
+	var tout := func(): _cocher_tri(TriRamassage.tout)
+	_ligne_tri(gauche, "", "Tout", "ui/icone_agir.png", "" if TriRamassage.actif() else "tout", tout, tout)
+	var droite := VBoxContainer.new()
+	droite.custom_minimum_size.x = 5 * 53 - 2
+	corps.add_child(droite)
+	for c in sommaire:
+		var id := str(c["id"])
+		var n: int = c["contenu"].filter(TriRamassage.pris).size()
+		_ligne_tri(gauche, id, str(c["nom"]), str(c["icone"]), "tout" if TriRamassage.entier(id) else str(n) if n > 0 else "",
+			func(): _tri_chapitre = id; Sons.interface("page"); _remplir.call_deferred(null),
+			func(): _tri_chapitre = id; _cocher_tri(TriRamassage.basculer_chapitre.bind(id)))
+		if id == _tri_chapitre:
+			var l := _centrer(_ligne(droite, str(c["nom"]), "sable_3", 5 * 53 - 2))
+			l.add_theme_font_size_override("font_size", 10)
+			_grille_tri(droite, c["contenu"])
+
+
+func _cocher_tri(action: Callable) -> void:
+	action.call()
+	_maj_tri()
+	_remplir.call_deferred(null)
+
+
+## Une ligne du sommaire : image et nom ouvrent le chapitre ; au bout, sa case. etat : "" (rien de
+## coché), "tout" (chapitre entier), ou combien de ressources y sont cochées.
+func _ligne_tri(parent: Control, id: String, nom: String, icone: String, etat: String, ouvrir: Callable, cocher: Callable) -> void:
+	var r := HBoxContainer.new()
+	r.add_theme_constant_override("separation", 0)
+	r.set_meta("chapitre", id)
+	parent.add_child(r)
+	var ouvert := id != "" and id == _tri_chapitre
+	var fond := StyleBoxFlat.new()
+	fond.bg_color = Color(Donnees.couleur("sable_3"), 0.16 if ouvert else 0.0)
+	fond.border_color = Color(Donnees.couleur("sable_3"), 0.7 if ouvert else 0.25)
+	fond.border_width_bottom = 1
+	fond.content_margin_left = 2
+	var b := Button.new()
+	b.name = "Ouvrir"
+	b.text = nom
+	b.icon = Donnees.texture(icone)
+	b.expand_icon = true
+	b.add_theme_constant_override("icon_max_width", 13)
+	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	b.add_theme_font_size_override("font_size", 8)
+	b.custom_minimum_size = LIGNE_TRI - Vector2(20, 0)
+	b.clip_text = true
+	var case := Button.new()
+	case.name = "Case"
+	case.custom_minimum_size = Vector2(20, LIGNE_TRI.y)
+	case.tooltip_text = "Tout ramasser" if id == "" else "Tout le chapitre"
+	for bouton in [b, case]:
+		bouton.focus_mode = Control.FOCUS_NONE
+		for e in ["normal", "hover", "pressed", "disabled", "focus", "hover_pressed"]:
+			bouton.add_theme_stylebox_override(e, fond)
+		for e in ["font_color", "font_hover_color", "font_pressed_color"]:
+			bouton.add_theme_color_override(e, _encre("sable_3" if ouvert or etat != "" else "ciel_4"))
+		r.add_child(bouton)
+	b.pressed.connect(ouvrir)
+	case.pressed.connect(cocher)
+	case.draw.connect(func():
+		var carre := Rect2(((case.size - Vector2(11, 11)) / 2).round(), Vector2(11, 11))
+		case.draw_rect(carre, Donnees.couleur("nuit_2"))
+		case.draw_rect(carre.grow(-0.5), Donnees.couleur("sable_3" if etat != "" else "sable_1"), false, 1.0)
+		if etat == "tout":
+			var t := Donnees.texture("ui/icone_confirmer.png")
+			case.draw_texture(t, (carre.get_center() - t.get_size() / 2).round())
+		elif etat != "":
+			case.draw_string(case.get_theme_font("font"), carre.position + Vector2(-4, 9), etat, HORIZONTAL_ALIGNMENT_CENTER, 19, 8, Donnees.couleur("sable_3")))
+
+
+## Les ressources d'un chapitre, à cocher une à une : image, nom, et la coche.
+func _grille_tri(parent: Control, contenu: Array) -> void:
 	var grille := GridContainer.new()
 	grille.name = "Tri"
-	grille.columns = clampi(connus.size() + 1, 4, 8)
-	grille.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	grille.columns = 5 if contenu.size() <= 20 else 6      # toutes les baies tiennent sans défiler
 	grille.add_theme_constant_override("h_separation", 2)
 	grille.add_theme_constant_override("v_separation", 2)
-	boite.add_child(grille)
-	for id in [""] + connus:
-		var pris: bool = id in Etat.tri_ramassage or (id == "" and not TriRamassage.actif())
-		var c := _case_sac(Donnees.texture("ui/icone_agir.png") if id == "" else Donnees.dessin_ressource(id), 0, pris, 44, func():
-			Etat.choisir_ramassage(id)
-			_maj_tri()
-			_remplir(null))
+	parent.add_child(grille)
+	for id in contenu:
+		var pris := TriRamassage.pris(id)
+		var c := _case_sac(Donnees.dessin_ressource(id), 0, pris, 44, func(): _cocher_tri(TriRamassage.basculer.bind(id)))
 		c.custom_minimum_size = Vector2(51, 41)
 		c.set_meta("ressource", id)
-		var nom := Donnees.nom_ressource(id) if id != "" else "tout"
+		var nom := Donnees.nom_ressource(id)
 		# le nom sous l'image, sans avoir à toucher : au doigt, des icônes voisines se confondaient
 		c.get_child(0).offset_bottom = -14
 		var mot := Label.new()
@@ -3082,8 +3171,6 @@ func _remplir_tri(boite: Control) -> void:
 		elif TriRamassage.actif():
 			c.get_child(0).modulate.a = 0.5
 		grille.add_child(c)
-	var noms := Etat.tri_ramassage.map(func(r): return Donnees.nom_ressource(str(r)))
-	_centrer(_ligne(boite, "Tu ramasses tout." if noms.is_empty() else "Tu ne ramasses que : %s." % ", ".join(noms), "ciel_4", 230))
 
 
 ## Grille d'inventaire réutilisable (sac, atelier de fabrication) : une case cousue par ressource
@@ -3144,7 +3231,7 @@ func _remplir_sac(boite: Control) -> void:
 	# du sac à la barre du bas, et de la barre au fond du sac, en glissant
 	for c in grille.get_children():
 		var id := str(c.get_meta("ressource", ""))
-		c.set_drag_forwarding(func(_p): return BarreInventaire.paquet(c, id) if id != "" else null,
+		c.set_drag_forwarding(func(_p): return BarreInventaire.paquet(c, id) if id != "" and not Defile.en_cours(c) else null,
 			func(_p, d): return d is Dictionary and d.get("case", "") != "",
 			func(_p, d): Etat.desequiper(d["case"]))
 		if id != "":
@@ -3242,7 +3329,8 @@ func _tenir_appui(b: Button, action: Callable) -> void:
 	while tenu < float(Donnees.toucher.get("appui_long_s", 0.6)):
 		await get_tree().process_frame
 		if not is_instance_valid(b) or b.is_queued_for_deletion() or not b.is_inside_tree() \
-				or int(b.get_meta("appui", 0)) != tour or b.get_viewport().gui_is_dragging():
+				or int(b.get_meta("appui", 0)) != tour or b.get_viewport().gui_is_dragging() \
+				or not b.is_pressed():      # le doigt fait défiler la liste
 			return
 		var ici := Time.get_ticks_msec()
 		tenu += minf((ici - avant) / 1000.0, APPUI_PAR_IMAGE_S)
@@ -4497,10 +4585,9 @@ func _remplir_aide(boite: Control) -> void:
 		onglets.add_child(b)
 	var liste := VBoxContainer.new()
 	liste.add_theme_constant_override("separation", 2)
-	var defile := ScrollContainer.new()
+	var defile := Defile.new()
 	# la liste s'adapte à la hauteur de l'écran : le bouton Fermer reste toujours visible
 	defile.custom_minimum_size = Vector2(320, clampf(_taille_ecran().y - 150.0, 70.0, 150.0))
-	defile.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	defile.add_child(liste)
 	boite.add_child(defile)
 	var cachees := 0
@@ -4814,9 +4901,8 @@ func _remplir_mises_a_jour(boite: Control) -> void:
 	boite.add_child(_motif("ui/sac_frise.png", Vector2(0, 6)))
 	var liste := VBoxContainer.new()
 	liste.add_theme_constant_override("separation", 3)
-	var defile := ScrollContainer.new()
+	var defile := Defile.new()
 	defile.custom_minimum_size = Vector2(300, 160)
-	defile.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	defile.add_child(liste)
 	boite.add_child(defile)
 	var neuve := lue != ""      # tout ce qui précède la dernière note lue est nouveau

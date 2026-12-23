@@ -207,8 +207,8 @@
       "sprite": {
         "feuille": "sprites/sommeil/couche_feuilles_1.png",
         "cadre": [
-          28,
-          20
+          30,
+          24
         ],
         "animations": {
           "statique": {
@@ -236,10 +236,10 @@
       "nom": "couche de fourrures",
       "plan": "jeu",
       "sprite": {
-        "feuille": "sprites/couche_peaux_pl_1.png",
+        "feuille": "sprites/sommeil/couche_peaux_1.png",
         "cadre": [
-          20,
-          20
+          30,
+          24
         ],
         "animations": {
           "statique": {
@@ -249,8 +249,8 @@
           }
         },
         "variantes": [
-          "sprites/couche_peaux_pl_1.png",
-          "sprites/couche_peaux_pl_2.png"
+          "sprites/sommeil/couche_peaux_1.png",
+          "sprites/sommeil/couche_peaux_2.png"
         ]
       },
       "action": "se_reposer",

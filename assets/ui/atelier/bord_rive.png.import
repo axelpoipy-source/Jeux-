@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dfqoh56uag7or"
-path="res://.godot/imported/couverture_peaux_heros_pl.png-925d4dc494d71f273bbf21ab349c99b0.ctex"
+uid="uid://c6nolso5fusm3"
+path="res://.godot/imported/bord_rive.png-36885a194c1c3b1baff7f356c6de9283.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/sommeil/couverture_peaux_heros_pl.png"
-dest_files=["res://.godot/imported/couverture_peaux_heros_pl.png-925d4dc494d71f273bbf21ab349c99b0.ctex"]
+source_file="res://assets/ui/atelier/bord_rive.png"
+dest_files=["res://.godot/imported/bord_rive.png-36885a194c1c3b1baff7f356c6de9283.ctex"]
 
 [params]
 
