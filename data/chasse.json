@@ -1,37 +1,42 @@
 {
-  "note": "Chasse proportionnelle à la taille de la bête (demande d'Axel, 21/12 : « tuer un mammouth avec un caillou n'est pas possible »). Chaque bête (data/objets, bloc « chasse ») dit sa « taille » (ci-dessous), son « poids_kg » et sa « robustesse » (blessures à infliger). Chaque arme (data/ressources, bloc « outil.chasse ») dit sa « puissance » (la plus grande taille qu'elle peut entamer) et ses « degats » par coup. Un coup inflige degats × nombre de chasseurs présents (jusqu'à chasseurs_max). « portee_px » d'une arme : ce qu'elle ajoute à la distance d'où l'on frappe ; l'arc et le propulseur atteignent la bête avant qu'elle ne prenne peur (22/12). « ralenti_blesse » : vitesse qui reste à une bête à bout de forces.",
+  "note": "Chasse proportionnelle à la taille de la bête (demande d'Axel, 21/12 : « tuer un mammouth avec un caillou n'est pas possible »). Chaque bête (data/objets, bloc « chasse ») dit sa « taille » (ci-dessous), son « poids_kg » et sa « robustesse » (blessures à infliger). Chaque arme (data/ressources, bloc « outil.chasse ») dit sa « puissance » (la plus grande taille qu'elle peut entamer) et ses « degats » par coup. Un coup inflige degats × nombre de chasseurs présents (jusqu'à chasseurs_max). « allonge_px » d'une arme : elle frappe de près, à cette distance du corps de la bête (biface, épieu, lance) ; « portee_px » : arme de jet (arc, propulseur), ce qu'elle ajoute à « portee_action_px » de la bête pour l'atteindre avant qu'elle ne prenne peur. « ralenti_blesse » : vitesse qui reste à une bête à bout de forces.",
   "tailles": {
     "petit": {
+      "depecage_s": 1.0,
       "puissance": 1,
       "chasseurs": 1,
       "arme_montree": "biface",
       "message_arme": "Il te faut une arme en main : biface, épieu, lance"
     },
     "moyen": {
+      "depecage_s": 1.8,
       "puissance": 2,
       "chasseurs": 1,
       "arme_montree": "epieu",
       "message_arme": "Il te faut au moins un épieu durci au feu"
     },
     "grand": {
+      "depecage_s": 2.4,
       "puissance": 3,
       "chasseurs": 1,
       "arme_montree": "lance",
       "message_arme": "Cuir trop épais : il te faut une lance, un arc ou un propulseur"
     },
     "tres_grand": {
+      "depecage_s": 3.2,
       "puissance": 3,
       "chasseurs": 2,
       "arme_montree": "lance",
       "message_arme": "Cuir trop épais : il te faut une lance, un arc ou un propulseur",
-      "riposte": {"chance": 0.15, "degats": 10, "message": "La bête charge ! %s est blessé.", "cause": "une bête blessée"}
+      "riposte": {"chance": 0.3, "degats": 12, "message": "La bête charge : écarte-toi !", "message_touche": "%s est blessé.", "cause": "une bête blessée"}
     },
     "colosse": {
+      "depecage_s": 4.5,
       "puissance": 4,
       "chasseurs": 3,
       "arme_montree": "lance",
       "message_arme": "Un géant : il te faut une lance ou un propulseur, et être plusieurs",
-      "riposte": {"chance": 0.2, "degats": 16, "message": "Le géant charge ! %s est blessé.", "cause": "un géant blessé"}
+      "riposte": {"chance": 0.35, "degats": 18, "message": "Le géant charge : écarte-toi !", "message_touche": "%s est blessé.", "cause": "un géant blessé"}
     }
   },
   "chasseurs_max": 5,
@@ -43,7 +48,79 @@
   },
   "message_appel": "Trop gros pour toi seul : les tiens accourent, il faut être %d.",
   "message_seul": "Trop gros : il faut être %d chasseurs",
-  "message_touche": "Touché ! La bête est blessée : suis-la et frappe encore.",
+  "message_touche": "Touché ! Blessée, elle laisse une piste.",
+  "message_manque": "Manqué !",
+  "message_semee": "Elle t'a semé",
+  "message_repousse": "Il est blessé et bat en retraite.",
+  "approche": {
+    "note": "Naturel de l'approche (Axel, 23/12 : « pas agréable et pas naturelle »). Une bête entend : ses distances d'alerte et de fuite (comportement.craintif) sont multipliées par le bruit de l'allure du chasseur (immobile, à pas lents, en marchant, en courant ; lent_sous et course_des : parts de la vitesse de marche). Alertée, elle lève la tête et le regarde aguets_s secondes après son dernier bruit, puis se remet à brouter. surprise_s : le temps qu'elle met à détaler.",
+    "immobile": 0.35,
+    "lent": 0.5,
+    "marche": 0.8,
+    "course": 1.3,
+    "lent_sous": 0.66,
+    "course_des": 1.3,
+    "aguets_s": 2.5,
+    "surprise_s": 0.3
+  },
+  "souffle": {
+    "note": "Une bête ne fuit pas à pleine vitesse sans fin : après duree_s de course elle est à bout de souffle et n'a plus que « fatigue » de sa vitesse ; elle le reprend en recuperation_s.",
+    "duree_s": 4.0,
+    "fatigue": 0.55,
+    "recuperation_s": 12.0
+  },
+  "poursuite": {
+    "note": "Un seul toucher (ou le bouton main) lance la chasse : le personnage approche à pas lents (allure_lente, part de la marche), bondit à elan_px de la distance de coup ou dès que la bête détale, frappe, la poursuit et frappe encore, puis la dépèce. Pousser la manette ou marcher au clavier reprend la main aussitôt. viser_px : distance d'où l'on peut lancer la chasse avec une arme de main. Il renonce au-delà de abandon_px, ou après abandon_s sans porter de coup.",
+    "viser_px": 110,
+    "allure_lente": 0.55,
+    "elan_px": 26,
+    "abandon_px": 260,
+    "abandon_s": 14.0
+  },
+  "coup": {
+    "note": "Un geste = un coup, porté à l'instant « impact » du mouvement de l'arme (data/outils_en_main.json « mouvements » ; à défaut duree_s, impact_s et vol_px_s). Une bête qui s'est écartée de plus de tolerance_px n'est pas touchée. Une arme de jet touche une bête qui fuit avec la probabilité precision_fuite. corps : part de la largeur du dessin occupée par le corps, d'où compte l'allonge.",
+    "duree_s": 0.8,
+    "impact_s": 0.4,
+    "vol_px_s": 300,
+    "tolerance_px": 12,
+    "precision_fuite": 0.65,
+    "corps": 0.32
+  },
+  "reaction": {
+    "note": "Une bête touchée sursaute sursaut_s ; blessée, elle perd des gouttes tous les gouttes_px : on peut la suivre. Abattue, elle s'effondre en chute_s et reste au sol carcasse_s secondes de jeu, à dépecer (tailles.depecage_s).",
+    "sursaut_s": 0.2,
+    "sursaut_px": 3,
+    "gouttes_px": 16,
+    "chute_s": 0.45,
+    "carcasse_s": 360,
+    "aplati": 0.8,
+    "ombre": 0.86,
+    "anim_depecer": "cueillir"
+  },
+  "charge": {
+    "note": "Une bête dangereuse blessée (« riposte » de sa taille ou de la bête) fait face et gratte le sol annonce_s, puis fonce tout droit : elle ne tourne pas, un pas de côté suffit. contact_px s'ajoute à sa demi-largeur.",
+    "annonce_s": 0.9,
+    "vitesse_px_s": 125,
+    "distance_px": 120,
+    "contact_px": 5
+  },
+  "predateur": {
+    "note": "Combat contre un prédateur, arme en main (sans arme assez forte, on crie pour l'effrayer). Il ramasse ses forces ramasse_s, bondit bond_px vers l'endroit où était sa proie, et peut manquer : il se reprend reprise_s, essais fois au plus. Un coup reçu l'arrête ; blessé au-delà de fuit_a (part de sa robustesse) il s'enfuit fuite_s, sinon il se retourne contre le chasseur pendant furie_s.",
+    "bond_px": 34,
+    "ramasse_s": 0.35,
+    "bond_vitesse_px_s": 170,
+    "reprise_s": 0.8,
+    "essais": 3,
+    "fuit_a": 0.75,
+    "fuite_s": 10.0,
+    "furie_s": 8.0
+  },
+  "blesse": {
+    "note": "Une personne mordue ou bousculée recule de recul_px et rougit un instant ; le geste en cours est interrompu.",
+    "recul_px": 10,
+    "recul_s": 0.14,
+    "rougit_s": 0.35
+  },
   "fuite_blessee_s": 2.0,
   "ralenti_blesse": 0.4
 }

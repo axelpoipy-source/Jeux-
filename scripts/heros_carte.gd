@@ -128,6 +128,137 @@ func peut_travailler() -> bool:
 	return not m.is_empty() and Etat.est_adulte(m)
 
 
+# ------------------------------------------------------------------ chasse et combat
+var allure_vue := 0.0                # vitesse réelle, lissée : les bêtes entendent celui qui court
+var _pos_vue := Vector2.INF
+var _traque_s := 0.0                 # temps passé à poursuivre sans porter de coup
+var _elan := false                   # il a bondi : plus la peine d'approcher doucement
+var _allure := 1.0                   # part de la marche pendant l'approche
+var _coups: Array = []               # [temps avant le départ du coup, temps de vol, action]
+var _fente: Node2D = null            # la bête vers laquelle il se fend en frappant
+var _fente_px := 0.0
+var _visee: Node2D = null            # la bête suivie, l'arc bandé
+var _recul_dir := Vector2.ZERO       # bousculé : il recule un instant
+var _recul_s := 0.0
+
+
+## action part à l'instant « depart » du geste commencé, et arrive « vol » secondes plus tard (flèche).
+func au_moment(depart: float, vol: float, action: Callable) -> void:
+	_coups.append([depart, vol, action])
+
+
+## Pendant qu'il arme son coup, il avance encore vers la bête jusqu'à distance px.
+func se_fendre(o: Node2D, distance: float) -> void:
+	_fente = o
+	_fente_px = distance
+
+
+## Arc bandé, il suit la bête des yeux : le trait part vers l'endroit où elle est.
+func viser(o: Node2D) -> void:
+	_visee = o
+
+
+func _suivre_les_coups(delta: float) -> void:
+	if _visee != null and (not is_instance_valid(_visee) or _coups.is_empty() or _coups[0][0] <= 0.0):
+		_visee = null
+	if _visee != null:
+		_effet_vers = _visee.position
+	for c in _coups.duplicate():
+		if c[0] > 0.0:
+			c[0] -= delta
+			if c[0] > 0.0:
+				continue
+		else:
+			c[1] -= delta
+		if c[1] <= 0.0:
+			_coups.erase(c)
+			_traque_s = 0.0
+			c[2].call()
+	if _fente != null:
+		if _coups.is_empty() or not is_instance_valid(_fente):
+			_fente = null
+			return
+		var vers: Vector2 = _fente.position - position
+		if vers.length() > _fente_px:
+			var p := position + vers.normalized() * vitesse * 1.6 * delta
+			if carte.libre(p, 4.0, self):
+				position = p
+
+
+## Le coup est parti : pousser la manette ou marcher au clavier rend la main sans attendre la fin du geste.
+func _se_degager() -> bool:
+	if not _fente_possible or not _coups.is_empty() and _coups[0][0] > 0.0:
+		return false
+	var veut: bool = InputMap.has_action("haut") and not (partie != null and partie.get("vue_haute") == true) \
+		and Input.get_vector("gauche", "droite", "haut", "bas") != Vector2.ZERO
+	var j: Control = partie.joystick if partie and "joystick" in partie else null
+	if not veut and not (j and j.direction != Vector2.ZERO):
+		return false
+	_geste_restant = 0.0
+	_geste_fin = Callable()
+	_fente_possible = false
+	sprite.speed_scale = 1.0
+	sprite.play(_nom_repos())
+	_maj_outil_main()
+	return true
+
+
+var _fente_possible := false         # le geste en cours est un coup d'arme
+
+
+## Mordu ou bousculé : un pas en arrière, il rougit, son geste est interrompu.
+func encaisser(depuis: Vector2) -> void:
+	var c := Chasse.reglages("blesse")
+	if not distant:
+		if occupe() and not _couche:
+			_geste_restant = 0.0
+			_geste_fin = Callable()
+			_coups = _coups.filter(func(x): return x[0] <= 0.0)
+			sprite.play(_nom_repos())
+		_lever()
+		annuler()
+		_recul_dir = (position - depuis).normalized()
+		_recul_s = float(c.get("recul_s", 0.14))
+	modulate = Color(1.0, 0.45, 0.4)
+	create_tween().tween_property(self, "modulate", Color.WHITE, float(c.get("rougit_s", 0.35)))
+
+
+## Approche d'une bête (data/chasse.json « poursuite ») : à pas lents tant qu'elle ne se doute de rien,
+## puis il bondit, et la suit si elle détale. Faux : elle l'a semé, il renonce.
+func _traquer(o: Node2D, delta: float) -> bool:
+	var c := Chasse.reglages("poursuite")
+	var d := position.distance_to(o.position)
+	_traque_s += delta
+	if not o.abattue and (d > float(c.get("abandon_px", 260)) or _traque_s > float(c.get("abandon_s", 14.0))):
+		annuler()
+		sprite.play(_nom_repos())
+		if selectionne:
+			if partie and partie.hud:
+				partie.hud.phrase_au_dessus(str(Donnees.chasse.get("message_semee", "")), self)
+		else:
+			inaccessibles[o] = Etat.temps_jeu + 40.0
+			_liberer()
+		return false
+	_allure = 1.0
+	if o.abattue:
+		court = false
+		return true
+	var arme := Chasse.arme(o.def, selectionne)
+	if o.fuit() or Chasse.est_predateur(o.def) or (selectionne and not Chasse.arme_de_jet(arme) \
+			and d <= Chasse.portee_coup(o, selectionne) + float(c.get("elan_px", 26))):
+		_elan = true
+	court = _elan
+	if not court and selectionne:
+		var alerte := float(o.def.get("comportement", {}).get("craintif", {}).get("alerte_px", 80))
+		if d < alerte * float(Chasse.reglages("approche").get("marche", 0.8)) + 12.0:
+			_allure = float(c.get("allure_lente", 0.55))
+	return true
+
+
+func liberer_apres_chasse() -> void:
+	_liberer()
+
+
 func occupe() -> bool:
 	return _geste_restant > 0.0
 
@@ -152,9 +283,17 @@ func aller_agir(o: Node, en_courant := false) -> void:
 		return
 	_boire_ici = false
 	_va_boire = false
+	if o != _derniere_proie:
+		_derniere_proie = o
+		_traque_s = 0.0
+	_elan = false
+	_allure = 1.0
 	cible_objet = o
 	cible = o.position
 	court = en_courant
+
+
+var _derniere_proie: Node = null
 
 
 static func anim_geste(def: Dictionary) -> String:
@@ -319,7 +458,9 @@ func _montrer_tenu() -> bool:
 func _maj_outil_main() -> void:
 	var actif := _outil_anim != "" and sprite != null and sprite.animation == _outil_anim and sprite.frame < _outil_suivi.size() \
 			and (distant or occupe() and (not selectionne or Etat.en_main() == _outil_id))
-	_avancer_corps(_outil_suivi[sprite.frame]["corps"] if actif else Vector2.ZERO)
+	var elan: Vector2 = _outil_suivi[sprite.frame]["corps"] if actif else Vector2.ZERO
+	var cote := _vers_le_cote(elan)
+	_avancer_corps(elan + cote)
 	if not actif and _montrer_tenu():
 		_outil_main.visible = true
 		_outil_main.show_behind_parent = false
@@ -333,12 +474,26 @@ func _maj_outil_main() -> void:
 			_fils.visible = false
 		return
 	var im: Dictionary = _outil_suivi[sprite.frame]
+	if cote != Vector2.ZERO:
+		im = im.duplicate()
+		im["x"] += cote.x
 	_outil_main.visible = not im["cache"]
 	# de dos, une arme pointée devant soi passe derrière le corps
 	_poser_dans_la_main(im)
 	_outil_main.show_behind_parent = vue == "dos" and _outil_mvt.get("devant", false)
 	_fils.show_behind_parent = _outil_main.show_behind_parent
 	_faire_partir()
+
+
+## De face et de dos, la cible est rarement droit devant : en portant son coup, le corps se penche vers
+## elle, pour que l'outil touche le tronc ou le rocher.
+func _vers_le_cote(elan: Vector2) -> Vector2:
+	var pas := Outillage.sens(vue)
+	if vue == "" or elan.dot(pas) <= 0.0 or distant or not (_effet_vers is Vector2):
+		return Vector2.ZERO
+	var max_px := float(Donnees.outils_en_main["reglages"].get("penche_px", 6.0))
+	var d := clampf(_effet_vers.x - position.x, -max_px, max_px) * minf(1.0, elan.length() / 1.4)
+	return Vector2(-d if sprite.flip_h else d, 0.0)
 
 
 ## Le corps suit le coup : il se fend vers la cible puis revient.
@@ -489,7 +644,13 @@ func _maj_lisere(delta: float) -> void:
 		add_child(_lisere)
 	_force_lisere = move_toward(_force_lisere, force, delta * 3.0)
 	_lisere.visible = _force_lisere > 0.01
-	if not _lisere.visible:
+	_poser_lisere.call_deferred()
+
+
+## Le liseré épouse l'image montrée, une fois tout bougé (d'où l'appel différé) : posé plus tôt, il
+## gardait la pose d'avant, à côté du personnage (critique du 23/12, coups de hache et de pic).
+func _poser_lisere() -> void:
+	if _lisere == null or sprite == null or not _lisere.visible:
 		return
 	var at := sprite.sprite_frames.get_frame_texture(sprite.animation, sprite.frame) as AtlasTexture
 	if at == null:
@@ -520,18 +681,35 @@ func _process(delta: float) -> void:
 	_maj_manque()
 	if carte and carte.effets and not _couche:
 		carte.effets.souffler(self, delta, _taille().x, _taille().y, sprite.flip_h)
+	if delta > 0.0:
+		var vu := position.distance_to(_pos_vue) / delta if _pos_vue.x != INF else 0.0
+		allure_vue = lerpf(allure_vue, minf(vu, 300.0), 1.0 - exp(-10.0 * delta))
+	_pos_vue = position
 	if distant:
 		_suivre_reseau(delta)
 		return
 	_soif -= delta
+	if not _coups.is_empty() or _fente != null:
+		_fente_possible = true
+		_suivre_les_coups(delta)
+	if _recul_s > 0.0:
+		_recul_s -= delta
+		var rc := Chasse.reglages("blesse")
+		var q := position + _recul_dir * float(rc.get("recul_px", 10)) / maxf(0.01, float(rc.get("recul_s", 0.14))) * delta
+		if carte.libre(q, 4.0, self):
+			position = q
+		return
 	if not occupe():
 		_maj_outil_main()
+	if occupe() and selectionne and _se_degager():
+		pass
 	if occupe():
 		_geste_restant -= delta
 		_effet_du_geste(delta)
 		_maj_outil_main()
 		if _geste_restant <= 0.0:
 			_geste_restant = 0.0
+			_fente_possible = false
 			_lever()
 			sprite.play(_nom_repos())
 			_maj_outil_main()
@@ -606,6 +784,11 @@ func _vers_la_cible(delta: float) -> void:
 		if cible_objet != null:
 			cible = cible_objet.position
 			var arret: float = maxf(portee, cible_objet.portee()) * 0.8 + cible_objet.rayon_solide + 2.0
+			_allure = 1.0
+			if Chasse.a_traquer(cible_objet, selectionne):
+				if not _traquer(cible_objet, delta):
+					return
+				arret = Chasse.portee_coup(cible_objet, selectionne) * 0.92
 			if position.distance_to(cible) <= arret:
 				var o := cible_objet
 				annuler()
@@ -619,7 +802,7 @@ func _vers_la_cible(delta: float) -> void:
 			_arrive()
 			return
 		var avant := position
-		_marcher(vers.normalized(), delta, vers.length())
+		_marcher(vers.normalized(), delta, vers.length(), _allure if cible_objet != null else 1.0)
 		# coincé contre un obstacle : on agit si l'objet est assez près, sinon on renonce
 		var pietine := not selectionne and _pietine(delta)
 		if position.distance_to(avant) < 0.05 or pietine:
@@ -677,6 +860,11 @@ func _agir(o: Node) -> void:
 		_liberer()
 		return
 	var id := membre_id
+	if Chasse.a_traquer(o, false):
+		if o.abattue:
+			_charge += 1
+		Chasse.attaquer(o, self, false)
+		return
 	geste(o.duree_usage(false), func():
 		if is_instance_valid(o):
 			o.agir(id)

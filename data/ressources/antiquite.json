@@ -93,9 +93,9 @@
           }
         },
         "chasse": {
-          "portee_px": 14,
           "puissance": 4,
-          "degats": 5
+          "degats": 5,
+          "allonge_px": 20
         }
       },
       "au_sol": [
