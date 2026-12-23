@@ -49,6 +49,8 @@ func _process(_delta: float) -> bool:
 		for o in [["feu_tribu", 0, 40], ["tente_peaux", -70, 20], ["hutte_herbes", 80, 10], ["champ", 60, 90], ["sechoir", -60, 90], ["puits", 0, 110]]:
 			_partie.monde.placer_objet(o[0], h + Vector2(o[1], o[2]))
 		a.marquer("voisins:essai", "ui/mises_a_jour/village.png", h + Vector2(-900, 420))
+		a.marquer("voisins:loin", "ui/mises_a_jour/village.png", h + Vector2(150, 2700), true)
+		a.marquer("voisins:loin2", "ui/mises_a_jour/village.png", h + Vector2(2900, 330), true)
 		for r in [["piste", 0.0, false], ["voie", 250.0, true]]:
 			var pts := []
 			for k in 24:
@@ -56,9 +58,9 @@ func _process(_delta: float) -> bool:
 			a.chemins[r[0]] = {"points": pts, "pavee": r[2]}
 		for e in [["eau", -140, 190], ["plante", -320, -130], ["gibier", 500, -300], ["danger", 700, 300]]:
 			a.epingler(e[0], h + Vector2(e[1], e[2]))
-		# la tribu : cinq au camp, un à la cueillette, un très loin, un enfant
+		# la tribu : cinq au camp, un à la cueillette, un enfant, d'autres très loin et serrés contre les bords
 		var etat := root.get_node("Etat")
-		for v in [[24, 0, 30, 50], [22, 1, 50, 55], [26, 2, 40, 40], [30, 1, 20, 60], [5, 2, 60, 45], [25, 2, -260, -60], [28, 1, 2600, 200]]:
+		for v in [[24, 0, 30, 50], [22, 1, 50, 55], [26, 2, 40, 40], [30, 1, 20, 60], [5, 2, 60, 45], [25, 2, -260, -60], [28, 1, 2600, 200], [27, 1, 2700, 420], [31, 2, 300, 2600], [33, 1, 520, 2500], [29, 1, 700, 2900]]:
 			var id: int = etat.ajouter_membre(v[0], v[1])
 			if not _partie.humains.has(id):
 				_partie._creer_humain(id, h)
