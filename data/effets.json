@@ -228,6 +228,20 @@
     "fuite": {"effet": "poussiere_sabots", "tous_les_px": 10},
     "gue": {"effet": "eclaboussure_pas", "tous_les_px": 9}
   },
+  "chute": {
+    "_doc": "Un arbre abattu bascule autour de sa souche au lieu de disparaître (critique du 23/12) : catégories d'objets concernées ; il craque et penche (craque_s, craque_deg), tombe (tombe_s) du côté opposé au bûcheron jusqu'à couche_deg, rebondit un peu (rebond_deg, rebond_s), reste couché (repos_s) puis s'efface (fondu_s). Les durées suivent le son « arbre_tombe » : il craque vers 1,4 s, touche terre vers 3,1 s. effet : particules semées le long du fût quand il touche terre, tous les effet_px.",
+    "categories": ["arbre"],
+    "craque_s": 1.4,
+    "craque_deg": 4,
+    "tombe_s": 1.7,
+    "couche_deg": 84,
+    "rebond_deg": 4,
+    "rebond_s": 0.22,
+    "repos_s": 0.9,
+    "fondu_s": 0.8,
+    "effet": ["feuilles", "poussiere_sabots"],
+    "effet_px": 12
+  },
   "souffle": {
     "_doc": "Buée du souffle quand il fait froid (biome, saison ou temps froid) : personnages et bêtes proches de la caméra, à l'intervalle tiré dans intervalle_s, devant la tête (part de la largeur et de la hauteur de l'image).",
     "effet": "buee",
