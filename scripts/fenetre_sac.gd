@@ -5,7 +5,7 @@ extends VBoxContainer
 ## emplacement l'enlève ; on peut aussi glisser. Réglages : data/inventaire.json « tenue ».
 
 const NICHE := Vector2(84, 124)
-const PIEDS := 111.0             # où le personnage pose les pieds dans la niche
+const SOL := 106.0               # le personnage pose les pieds au plus haut ici, sur le sol de la niche
 const GRAND := 3.0
 
 var hud: Node
@@ -42,7 +42,7 @@ func _largeur_gauche() -> float:
 
 
 func _cote() -> float:
-	return float(_conf.get("case", 26))
+	return hud.pour_le_doigt(_conf, "case", 26)
 
 
 ## Le nom du personnage au-dessus de lui ; le sac et ce qu'il pèse au-dessus du contenu.
@@ -76,19 +76,22 @@ func _personnage(parent: Control) -> void:
 	fond.position = Vector2(_cote() + 4, 0)
 	fond.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	scene.add_child(fond)
-	var ou := Vector2(_largeur_gauche() / 2, PIEDS)
-	fond.draw.connect(func():
-		var c := Donnees.couleur("nuit_1")
-		c.a = 0.4
-		fond.draw_set_transform(ou - fond.position - Vector2(0, 2), 0.0, Vector2(1.0, 0.28))
-		fond.draw_circle(Vector2.ZERO, 21.0, c))
 	var m := Etat.membre(Etat.id_meneur())
 	if not m.is_empty():
 		var sp := Apparence.sprite_membre(m, Etat.vetement_porte(m), Etat.est_adulte(m))
-		sp.position = ou
+		var anim := FabriqueSprites.nom(sp, "idle", "face")
+		# le corps, et non l'image qui l'entoure, est au milieu du cadre ; ses pieds sont au moins au sol
+		var corps := _corps(sp, anim)
+		var pieds := maxf((NICHE.y + corps.size.y * GRAND) / 2, SOL)
+		sp.position = (Vector2(_largeur_gauche() / 2, pieds) - Vector2(corps.get_center().x, corps.end.y) * GRAND).round()
 		sp.scale = Vector2(GRAND, GRAND)
-		sp.play(FabriqueSprites.nom(sp, "idle", "face"))
+		sp.play(anim)
 		scene.add_child(sp)
+		fond.draw.connect(func():
+			var c := Donnees.couleur("nuit_1")
+			c.a = 0.4
+			fond.draw_set_transform(Vector2(NICHE.x / 2, pieds - 2), 0.0, Vector2(1.0, 0.2))
+			fond.draw_circle(Vector2.ZERO, corps.size.x * GRAND * 0.42, c))
 	for cote in ["gauche", "droite"]:
 		var places: Array = Etat.emplacements_tenue().filter(func(e): return e["cote"] == cote)
 		var pas := NICHE.y / places.size()
@@ -96,6 +99,15 @@ func _personnage(parent: Control) -> void:
 			var c := _emplacement(places[i])
 			c.position = Vector2(0.0 if cote == "gauche" else _largeur_gauche() - _cote(), pas * (i + 0.5) - _cote() / 2).round()
 			scene.add_child(c)
+
+
+## La place du corps dessiné autour de l'origine du personnage, avant agrandissement.
+static func _corps(sp: AnimatedSprite2D, anim: String) -> Rect2:
+	var at: AtlasTexture = sp.sprite_frames.get_frame_texture(anim, 0)
+	var img := at.atlas.get_image()
+	var fin := float(img.get_width()) / at.atlas.get_width()      # pixels du dessin par unité du monde
+	var plein := img.get_region(Rect2i(at.region.position * fin, at.region.size * fin)).get_used_rect()
+	return Rect2(Vector2(plein.position) / fin + sp.offset, Vector2(plein.size) / fin)
 
 
 func _emplacement(e: Dictionary) -> Button:
@@ -202,7 +214,7 @@ class Pastilles extends Control:
 
 # ------------------------------------------------------------------ le contenu du sac
 func _contenu(parent: Control) -> void:
-	var cote := float(Donnees.inventaire.get("case", 23))
+	var cote: float = hud.pour_le_doigt(Donnees.inventaire, "case", 23)
 	_defile = Defile.new()
 	parent.add_child(_defile)
 	_grille = hud.grille_inventaire(_defile, hud._toucher_sac, Callable(), -1, null, cote)
@@ -217,22 +229,9 @@ func _contenu(parent: Control) -> void:
 		hud.appui_long(c, hud._vers_la_barre.bind(id))
 		if id == mieux:
 			c.add_child(_fleche(cote))
-	var colonnes := _grille.columns
-	var rangs := ceili(_grille.get_child_count() / float(colonnes))
-	var visibles := mini(rangs, int(Donnees.inventaire.get("rangs_visibles", 5)))
-	var barre := 10.0 if rangs > visibles else 0.0
-	_defile.custom_minimum_size = Vector2(colonnes * (cote + 2) - 2 + barre, visibles * (cote + 2) - 2)
+	_defile.montrer_grille(_grille, cote, int(hud.pour_le_doigt(Donnees.inventaire, "rangs_visibles", 5)))
 	# la fenêtre se refait à chaque geste : la liste reste où on l'avait laissée
-	_defile.get_v_scroll_bar().value_changed.connect(func(v): hud._sac_defile = int(v))
-	_rendre_place.call_deferred(hud._sac_defile)
-
-
-func _rendre_place(v: int) -> void:
-	if not is_inside_tree():
-		return
-	await get_tree().process_frame
-	if is_instance_valid(_defile):
-		_defile.scroll_vertical = v
+	_defile.suivre(hud._sac_defile, func(y): hud._sac_defile = y)
 
 
 func _recevoir(_p: Vector2, d: Dictionary) -> void:
@@ -260,7 +259,8 @@ func _fleche(cote: float) -> Control:
 
 
 # ------------------------------------------------------------------ la chose touchée
-## Son nom, son poids et à quoi elle sert ; à droite, de quoi s'alléger. Au camp : tout ranger, ouvrir la
+## Son nom, son poids et à quoi elle sert ; à droite, de quoi s'alléger. Partout : le tas de rebut, qui
+## jette pour de bon après confirmation. Au camp : tout ranger, ouvrir la
 ## réserve ; ailleurs : poser à terre la chose touchée (une à une, toute la pile avec Ctrl ou un appui
 ## long).
 func _fiche(parent: Control) -> void:
@@ -269,6 +269,9 @@ func _fiche(parent: Control) -> void:
 	pied.add_theme_constant_override("separation", 4)
 	parent.add_child(pied)
 	var id: String = hud._sac_choix if Etat.quantite_sac(hud._sac_choix) > 0 else ""
+	if id != "" and hud._sac_rebut > 0 and Etat.quantite_libre(id) > 0:
+		_confirmer_rebut(pied, id)
+		return
 	var texte := VBoxContainer.new()
 	texte.add_theme_constant_override("separation", -2)
 	texte.custom_minimum_size = Vector2(0, 32)
@@ -279,6 +282,7 @@ func _fiche(parent: Control) -> void:
 		_ecrire(texte, "%s · %s" % [nom.left(1).to_upper() + nom.substr(1), JaugePoids.en_clair(Etat.poids(id))], 10, "sable_3", 1)
 		_ecrire(texte, str(Donnees.ressources.get(id, {}).get("description", "")), 8, "ciel_4", 2)
 	pied.child_entered_tree.connect(func(b): b.size_flags_vertical = Control.SIZE_SHRINK_CENTER)
+	_rebut(pied, id)
 	var partie: Node = hud.partie
 	if partie == null or not ("camp" in partie) or partie.camp == null:
 		return
@@ -298,6 +302,82 @@ func _fiche(parent: Control) -> void:
 	b.disabled = not libre
 	b.modulate.a = 1.0 if libre else 0.5
 	hud.expliquer(b, func(): return hud.mot_refus("poser" if id == "" else "deja_porte"))
+
+
+## Le tas de rebut (demande d'Axel, 23/12 : « où est la poubelle ? ») : le toucher propose de jeter la
+## chose touchée ; on peut aussi y glisser une chose du sac, de la barre ou du personnage.
+func _rebut(pied: Control, id: String) -> void:
+	var libre := id != "" and Etat.quantite_libre(id) > 0
+	var b: Button = hud._bouton_pied(pied, "Rebut", "ui/rebut.png",
+		"Jeter : " + Donnees.nom_ressource(id) if libre else "Touche une chose du sac pour la jeter", func(_n):
+			# toujours bien visible (Axel le cherchait) : sans rien à jeter, il dit pourquoi
+			if not libre:
+				Etat.refuser_pour("poser" if id == "" else "deja_porte")
+				return false
+			_proposer_rebut.call_deferred(id)
+			return true)
+	b.set_drag_forwarding(Callable(), func(_p, d): return d is Dictionary and Etat.quantite_sac(str(d.get("ressource", ""))) > 0, func(_p, d):
+		if d.has("emplacement"):
+			_enlever(d["emplacement"])
+		_proposer_rebut.call_deferred(str(d["ressource"])))
+
+
+## On part d'une seule unité : se tromper coûte le moins possible.
+func _proposer_rebut(id: String) -> void:
+	hud._sac_choix = id
+	hud._sac_rebut = 1
+	hud._rafraichir_panneau()
+
+
+## « Jeter ? » à la place de la fiche : combien (− et +, ou tout), jeter pour de bon, ou garder.
+func _confirmer_rebut(pied: Control, id: String) -> void:
+	var total := Etat.quantite_libre(id)
+	var doigt: bool = hud._barre_tactile
+	var nom := Donnees.nom_ressource(id)
+	pied.name = "Jeter"
+	var texte := VBoxContainer.new()
+	texte.add_theme_constant_override("separation", 0)
+	texte.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	pied.add_child(texte)
+	_ecrire(texte, "%s : jeter pour de bon ?" % (nom.left(1).to_upper() + nom.substr(1)), 9, "sable_3", 1)
+	if total > 1:
+		var rang := HBoxContainer.new()
+		rang.add_theme_constant_override("separation", 3)
+		texte.add_child(rang)
+		var nombre := Label.new()
+		var ecrire := func(n: int):
+			hud._sac_rebut = clampi(n, 1, total)
+			nombre.text = "%d / %d" % [hud._sac_rebut, total]
+		var cote := 24.0 if doigt else 18.0
+		for b in [["Moins", "−", func(): ecrire.call(hud._sac_rebut - 1), func(): ecrire.call(1)], [], ["Plus", "+", func(): ecrire.call(hud._sac_rebut + 1), func(): ecrire.call(total)],
+				["Tout", "Tout", func(): ecrire.call(total), Callable()]]:
+			if b.is_empty():
+				nombre.custom_minimum_size.x = 50
+				nombre.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+				nombre.add_theme_font_size_override("font_size", 10)
+				rang.add_child(nombre)
+				continue
+			var t: Button = hud._bouton(rang, b[1], b[2])
+			t.name = b[0]
+			t.focus_mode = Control.FOCUS_NONE
+			t.custom_minimum_size = Vector2(cote, cote)
+			if b[3].is_valid():
+				hud.appui_long(t, b[3])
+		ecrire.call(hud._sac_rebut)
+	else:
+		_ecrire(texte, "Tu ne pourras pas la reprendre.", 8, "ciel_4", 1)
+	pied.child_entered_tree.connect(func(b): b.size_flags_vertical = Control.SIZE_SHRINK_CENTER)
+	hud._bouton_pied(pied, "Garder", "ui/icone_annuler.png", "Garder", func(_n):
+		hud._sac_rebut = 0
+		hud._rafraichir_panneau.call_deferred()
+		return true)
+	hud._bouton_pied(pied, "Confirmer", "ui/rebut.png", "Jeter pour de bon", func(_n):
+		var n: int = hud._sac_rebut
+		hud._sac_rebut = 0
+		if Etat.jeter(id, n) <= 0:
+			return false
+		Sons.interface("fermer")
+		return true)
 
 
 func _ecrire(parent: Control, texte: String, corps: int, couleur: String, lignes: int) -> void:

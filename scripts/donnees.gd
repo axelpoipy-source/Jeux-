@@ -56,6 +56,7 @@ var astuces: Dictionary = {}        # data/astuces.json : rubriques et astuces �
 var mises_a_jour: Array = []        # data/mises_a_jour.json : notes de l'onglet « Mises à jour », la plus récente d'abord
 var meteo: Dictionary = {}          # data/meteo.json
 var saisons: Dictionary = {}        # data/saisons.json       # cycle du jour, lucioles (data/ambiance/)         # effets de la chaleur et du froid sur les besoins
+var repousse: Dictionary = {}       # data/repousse.json : ce qui disparaît une fois ramassé et revient ailleurs
 var chasse: Dictionary = {}         # data/chasse.json : tailles de gibier, armes et chasseurs qu'il faut
 var minage: Dictionary = {}         # data/minage.json : outils, minerais, procédés du minage
 var inventaire: Dictionary = {}     # data/inventaire.json : sac à dos, emplacements d'outils, ouverture
@@ -71,6 +72,7 @@ var creatif: Dictionary = {}        # data/creatif.json : mode créatif (catalog
 var cite: Dictionary = {}           # data/cite.json : la cité (habitants, métiers, quartiers, vue d'en haut)
 var carte: Dictionary = {}          # data/carte/generation.json : carte vue de dessus (terrains, biomes, peuplement)
 var emprises: Dictionary = {}       # data/carte/emprises.json : boîte visible et base de chaque dessin du décor
+var interieurs: Dictionary = {}     # data/carte/interieurs.json : l'intérieur des habitations (pièces, lumière, meubles)
 var grottes: Dictionary = {}        # data/carte/grottes.json : intérieur des grottes (galeries, trouvailles, obscurité)
 var atlas: Dictionary = {}          # data/carte/atlas.json : carte du monde qui se dévoile (couleurs, lieux, zoom)
 var symboles_carte: Dictionary = {} # data/carte/symboles.json : petits dessins semés sur la carte (outils/carte_symboles.py)
@@ -179,6 +181,7 @@ func charger() -> void:
 	mises_a_jour = _lire(RACINE + "mises_a_jour.json").get("mises_a_jour", [])
 	minage = _lire(RACINE + "minage.json")
 	chasse = _lire(RACINE + "chasse.json")
+	repousse = _lire(RACINE + "repousse.json")
 	inventaire = _lire(RACINE + "inventaire.json")
 	outils_en_main = _lire(RACINE + "outils_en_main.json")
 	carte = _lire(RACINE + "carte/generation.json")
@@ -186,6 +189,7 @@ func charger() -> void:
 	symboles_carte = _lire(RACINE + "carte/symboles.json")
 	emprises = _lire(RACINE + "carte/emprises.json").get("objets", {})
 	grottes = _lire(RACINE + "carte/grottes.json")
+	interieurs = _lire(RACINE + "carte/interieurs.json")
 	monde_vivant = _lire(RACINE + "monde_vivant.json")
 	camp = _lire(RACINE + "camp.json")
 	cite = _lire(RACINE + "cite.json")
@@ -321,6 +325,40 @@ func couleur(nom: String) -> Color:
 ## Un coût ou une liste qui nomme une famille accepte chacun de ses membres.
 func famille(id: String) -> String:
 	return str(ressources.get(id, {}).get("famille", ""))
+
+
+## Bâtiment ou feu dont la fenêtre fait cette recette (demande d'Axel, 23/12 : ce qui demande un bâtiment
+## se fait dans son interface, pas à l'atelier), ou "" : elle se fait sur la peau de l'atelier.
+func lieu_de_fabrication(r: Dictionary) -> String:
+	var lieu := str(r.get("pres_de", ""))
+	if lieu == "" or r.get("produit", {}).is_empty() or toucher.get("lieux", {}).get(lieu, {}).get("atelier", false):
+		return ""
+	return lieu
+
+
+## « Touche un feu allumé » : où aller pour une recette qui se fait dans la fenêtre d'un bâtiment.
+func ou_fabriquer(r: Dictionary) -> String:
+	var lieu := lieu_de_fabrication(r)
+	var l: Dictionary = toucher.get("lieux", {})
+	var t := str(l.get(lieu, {}).get("fenetre", l.get("defaut", {}).get("fenetre", "%s")))
+	return t % str(objets.get(lieu, {}).get("nom", lieu)) if "%s" in t else t
+
+
+## Cet objet sert-il de ce lieu ? Lui-même, une équivalence déclarée (« tient_lieu_de ») ou sa catégorie :
+## le grand feu de la tribu et le foyer d'une hutte cuisent comme un feu de camp.
+func tient_lieu(def: Dictionary, lieu: String) -> bool:
+	return lieu != "" and (str(def.get("id", "")) == lieu or lieu in def.get("tient_lieu_de", []) or str(def.get("categorie", "")) == lieu)
+
+
+## Recettes qui se font dans la fenêtre de cet objet, savoir atteint ou non.
+func recettes_du_lieu(def: Dictionary) -> Array:
+	return recettes.filter(func(r): return tient_lieu(def, lieu_de_fabrication(r)))
+
+
+## Une recette comme un savoir-faire de poste (« entree », « sortie »), pour la fenêtre du bâtiment et le livre.
+func en_transformation(r: Dictionary) -> Dictionary:
+	return {"recette": r["id"], "entree": r.get("cout", {}), "sortie": r["produit"], "requiert": r.get("requiert", {}),
+		"duree": float(r.get("duree", 2.0))}
 
 
 ## Vrai si la ressource id est la ressource ou la famille nommée par cle.

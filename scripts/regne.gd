@@ -28,11 +28,16 @@ func en_place() -> bool:
 	return not etat().is_empty()
 
 
-## Le règne commence une fois le savoir acquis, le personnage hors des grottes et l'écran libre ; jamais en
-## mode créatif, où l'on garde son personnage.
+func savoir_acquis() -> bool:
+	return Technologies.etat(str(conf()["savoir"])) == Technologies.MAITRISEE
+
+
+## Le règne commence une fois le savoir acquis et la ville assez grande, le personnage au grand air
+## (ni sous terre ni dans une habitation) et l'écran libre ; jamais en mode créatif, où l'on garde son
+## personnage.
 func peut_commencer() -> bool:
-	return not Etat.creatif and Technologies.etat(str(conf()["savoir"])) == Technologies.MAITRISEE and partie.humain != null \
-		and not partie.monde.sous_terre(partie.humain.position) and partie.feu_tribu() != null and _ecran_libre()
+	return not Etat.creatif and savoir_acquis() and cite.population() >= int(conf()["habitants_min"]) and partie.humain != null \
+		and partie.monde.au_grand_air(partie.humain.position) and partie.feu_tribu() != null and _ecran_libre()
 
 
 func _ecran_libre() -> bool:

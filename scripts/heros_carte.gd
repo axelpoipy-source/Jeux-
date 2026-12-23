@@ -206,17 +206,24 @@ func _se_degager() -> bool:
 var _fente_possible := false         # le geste en cours est un coup d'arme
 
 
+## Laisse là son geste ou sa marche.
+func interrompre() -> void:
+	if occupe() and not _couche:
+		_geste_restant = 0.0
+		_geste_fin = Callable()
+		_coups = _coups.filter(func(x): return x[0] <= 0.0)
+		sprite.speed_scale = 1.0
+		sprite.play(_nom_repos())
+		_maj_outil_main()
+	_lever()
+	annuler()
+
+
 ## Mordu ou bousculé : un pas en arrière, il rougit, son geste est interrompu.
 func encaisser(depuis: Vector2) -> void:
 	var c := Chasse.reglages("blesse")
 	if not distant:
-		if occupe() and not _couche:
-			_geste_restant = 0.0
-			_geste_fin = Callable()
-			_coups = _coups.filter(func(x): return x[0] <= 0.0)
-			sprite.play(_nom_repos())
-		_lever()
-		annuler()
+		interrompre()
 		_recul_dir = (position - depuis).normalized()
 		_recul_s = float(c.get("recul_s", 0.14))
 	modulate = Color(1.0, 0.45, 0.4)
@@ -228,7 +235,8 @@ func encaisser(depuis: Vector2) -> void:
 func _traquer(o: Node2D, delta: float) -> bool:
 	var c := Chasse.reglages("poursuite")
 	var d := position.distance_to(o.position)
-	_traque_s += delta
+	# tant qu'elle ne fuit pas, il prend son temps : l'approche peut être longue
+	_traque_s += delta if o.fuit() or not selectionne else delta * 0.25
 	if not o.abattue and (d > float(c.get("abandon_px", 260)) or _traque_s > float(c.get("abandon_s", 14.0))):
 		annuler()
 		sprite.play(_nom_repos())
@@ -670,6 +678,8 @@ func _poser_lisere() -> void:
 func _process(delta: float) -> void:
 	if sprite == null:
 		return
+	if carte and carte.heros == self:
+		delta = Cadence.pas(delta)
 	_maj_lisere(delta)
 	if carte and carte.heros == self and Engine.get_process_frames() % 6 == 0:
 		for o in carte.autour(position, 200.0):
@@ -868,9 +878,11 @@ func _agir(o: Node) -> void:
 		Chasse.attaquer(o, self, false)
 		return
 	geste(o.duree_usage(false), func():
+		var avant: int = o.usages if is_instance_valid(o) else 0
 		if is_instance_valid(o):
 			o.agir(id)
-		_charge += 1
+		# une plante vidée d'un coup compte pour autant de cueillettes
+		_charge += maxi(1, o.usages - avant) if is_instance_valid(o) else 1
 		_liberer(), o.position, anim_geste(o.def))
 
 
@@ -914,6 +926,10 @@ func tache() -> String:
 ## Le villageois choisit quoi faire : ses besoins d'abord, puis sa tâche, sinon il suit ou flâne.
 func _decider() -> void:
 	_suit = false
+	# resté seul dans une habitation : il en ressort de lui-même
+	if carte.dedans(position) and partie != null and (partie.humain == null or carte.lieu(partie.humain.position) != carte.lieu(position)):
+		position = partie._place_libre_pres_de(carte.position_dehors(position), 1)
+		return
 	var m := Etat.membre(membre_id)
 	if m.is_empty() or partie == null:
 		return
@@ -1002,8 +1018,8 @@ func _suivre_meneur(delta: float) -> void:
 	var m: Node2D = _appele_par if _renfort > 0.0 and is_instance_valid(_appele_par) else partie.humain
 	if m == null or m == self:
 		return
-	# resté dehors (ou dans la grotte) : il attend là
-	if carte.gen.rang_grotte(m.position) != carte.gen.rang_grotte(position):
+	# resté dehors (ou dans la grotte, la hutte) : il attend là
+	if carte.lieu(m.position) != carte.lieu(position):
 		if sprite.animation != _nom_repos():
 			sprite.play(_nom_repos())
 		return

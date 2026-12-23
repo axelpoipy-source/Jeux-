@@ -297,6 +297,15 @@ func _remplir_page(p: VBoxContainer, i: int) -> void:
 		paire.add_child(nb)
 		ligne.add_child(paire)
 	hud.ajouter_icone_lieu(ligne, r)
+	if Donnees.lieu_de_fabrication(r) != "":
+		# se fait dans la fenêtre d'un bâtiment ou d'un feu, pas sur la peau : on dit où
+		var ou := _etiquette(p, Donnees.ou_fabriquer(r), 8)
+		ou.name = "Ou"
+		ou.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		ou.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		ou.custom_minimum_size = Vector2(PAGE.x - 16, 0)
+		_faire_briller(grand, r)
+		return
 	var prep := Button.new()
 	prep.icon = Donnees.texture("ui/icone_fabriquer.png")
 	prep.tooltip_text = "Poser au sol"
@@ -310,6 +319,11 @@ func _remplir_page(p: VBoxContainer, i: int) -> void:
 	centre.mouse_filter = Control.MOUSE_FILTER_PASS
 	centre.add_child(prep)
 	p.add_child(centre)
+	_faire_briller(grand, r)
+
+
+## Une recette toute neuve brille un instant.
+func _faire_briller(grand: Control, r: Dictionary) -> void:
 	if hud.recettes_neuves().has(r["id"]):
 		var tw := grand.create_tween().set_loops(3)
 		tw.tween_property(grand, "modulate", Donnees.couleur("ciel_3"), 0.25)

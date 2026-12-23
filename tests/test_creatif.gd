@@ -68,6 +68,8 @@ func _jouer() -> void:
 	await _poser_et_effacer()
 	await _sans_danger()
 	await _gestes()
+	await _rien_ne_s_epuise()
+	await _chez_soi()
 	_le_monde()
 	await _cite()
 	await _sauvegardes(en_survie)
@@ -116,6 +118,7 @@ func _catalogue() -> void:
 		for x in c["contenu"]:
 			batis.append_array(x["objets"])
 	verifier(D.recettes.all(func(r): return not r.get("camp", false) or not r.has("place_objet") or r["place_objet"] in batis), "tous les bâtiments sont au catalogue (%d)" % batis.size())
+	verifier(D.recettes.all(func(r): return not r.get("interieur", false) or r["place_objet"] in batis), "tous les meubles aussi")
 
 
 func _poser_et_effacer() -> void:
@@ -201,6 +204,59 @@ func _gestes() -> void:
 	verifier(arbre.epuise, "l'arbre est abattu")
 
 
+## Ce qu'on cueille reste ; ce qu'on abat ne revient pas ailleurs ; jeter vide bien le sac.
+func _rien_ne_s_epuise() -> void:
+	var m: Node = p.monde
+	verifier(m.repousse.fiches.is_empty(), "l'arbre abattu ne reviendra pas ailleurs")
+	for id in ["silex_sol", "branches_sol", "feuilles_mortes", "buisson_vert_1"]:
+		var o := _poser([id], Vector2(20, 10))
+		if not D.objets[id].has("action"):
+			C.gommer(p, o)
+			continue
+		for k in 6:
+			o.agir(p.humain.membre_id)
+		verifier(is_instance_valid(o) and not o.is_queued_for_deletion() and o.visible and not o.epuise, "%s : on en prend autant qu'on veut, il reste là" % id)
+		C.gommer(p, o)
+	verifier(m.repousse.fiches.is_empty(), "rien n'attend de revenir ailleurs")
+	E.mettre("bois")
+	E.jeter("bois", E.quantite_libre("bois"))
+	verifier(E.quantite_sac("bois") == 0 and E.possede({"bois": 50}), "le tas de rebut vide le sac, le bois reste sans fin")
+	await process_frame
+
+
+## On entre chez soi et on s'installe sans rien payer.
+func _chez_soi() -> void:
+	var m: Node = p.monde
+	var dehors: Vector2 = p.humain.position
+	var maison := _poser(["maison_briques"], Vector2(0, 70))
+	await p.interieurs.entrer(maison)
+	await _attendre(0.6)
+	verifier(m.dedans(p.humain.position), "on entre dans la maison posée")
+	p.commencer_placement(C.a_poser(["table_basse"]))
+	verifier(p.placement["ok"], "la table a tout de suite une place (%s)" % p.placement.get("raison", ""))
+	var avant: int = m.places.size()
+	p.valider_placement()
+	p.annuler_placement()
+	verifier(m.places.size() == avant + 1, "la table est posée chez soi")
+	var table: Node = m.places[-1]
+	verifier(_poser(["chene_1"], Vector2(0, -10)) == null and _poser(["maison_briques"], Vector2(0, -10)) == null, "ni arbre ni maison dans la maison")
+	verifier(m._tous().filter(func(o): return "def" in o and o.def["id"] == "sortie_maison").all(func(o): return not C.gommable(p, o)), "la porte ne s'efface pas")
+	p.hud.basculer("camp")
+	await _attendre(0.9)
+	verifier(p.hud._panneau_nom == "camp" and p.hud._panneau.find_child("APoser", true, false) != null, "chez soi, Bâtiments montre la fenêtre de la maison")
+	p.hud.fermer_panneau()
+	C.gommer(p, table)
+	await process_frame
+	verifier(not is_instance_valid(table), "la gomme marche aussi chez soi")
+	var ballots := func(): return m.places.filter(func(o): return is_instance_valid(o) and not o.is_queued_for_deletion() and not o.contenu.is_empty()).size()
+	var n: int = ballots.call()
+	C.gommer(p, maison)
+	await _attendre(0.3)
+	verifier(not m.dedans(p.humain.position), "la maison effacée, on se retrouve dehors")
+	verifier(ballots.call() == n, "sans laisser de ballot")
+	p.humain.position = dehors
+
+
 func _le_monde() -> void:
 	C.regler("heure", 0.3)
 	verifier(not E.est_nuit(), "le jour revient")
@@ -254,6 +310,10 @@ func _fenetres() -> void:
 	await process_frame
 	verifier(p.hud._panneau == null and not p.placement.is_empty(), "toucher une bête la prend en main, prête à poser")
 	p.annuler_placement()
+	p.hud._ouvrir("nouvelle")
+	await _attendre(0.9)
+	verifier(p.hud._panneau.find_children("*", "Label", true, false).any(func(l): return l.text == C.texte("nouvelle")), "« Nouvelle » dit que la survie est gardée")
+	p.hud.fermer_panneau()
 	p.hud._ouvrir("monde_creatif")
 	await _attendre(0.9)
 	for b in p.hud._panneau.find_child("Saison", true, false).get_children():

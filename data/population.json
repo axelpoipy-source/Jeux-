@@ -821,7 +821,7 @@
               "fps": 10
             },
             "cueillir_haut": {
-              "ligne": 5,
+              "ligne": 4,
               "frames": 9,
               "fps": 10
             },
@@ -861,7 +861,7 @@
               "fps": 12
             },
             "boire": {
-              "ligne": 7,
+              "ligne": 3,
               "frames": 9,
               "fps": 9
             },

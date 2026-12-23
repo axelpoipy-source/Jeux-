@@ -7,7 +7,8 @@
     "duree_s": [1.0, 3.0],
     "repetitions_max": 20,
     "hauteur_batiment": 46,
-    "vol_s": 0.35
+    "vol_s": 0.35,
+    "choix_par_rang": 11
   },
   "reserve": {
     "note": "Zones de stockage (demande d'Axel du 21/12) : tout bâtiment au bloc « camp.stockage » (poids tenu) garde la réserve commune de la tribu. premier_depot : posé tout seul près du feu de la tribu. acces_px : distance (au feu ou à une zone) à laquelle le meneur se sert de la réserve pour fabriquer, bâtir, manger. plein_des : part de remplissage à partir de laquelle le dessin est plein. ballot : objet posé quand on s'allège loin du camp.",
@@ -22,6 +23,7 @@
   },
   "usages": {
     "note": "À quoi sert un bâtiment (demande d'Axel, 22/12) : icône et mots de chaque effet du bloc « camp » d'un objet, pour sa page du livre et le coin de sa carte. scripts/repertoire.gd usages().",
+    "interieur": {"icone": "ui/icone_camp.png", "texte": "On y entre et on l'aménage"},
     "places": {"icone": "ui/icone_logement.png", "texte": "%d places pour dormir"},
     "stockage": {"icone": "ui/reserve_ouvrir.png", "texte": "Réserve : %d de poids"},
     "conserve": {"icone": "ui/besoin_nourriture.png", "texte": "Les vivres s'y gardent"},
@@ -41,11 +43,14 @@
     "cache": {"icone": "ui/plan_question.png", "texte": "D'autres savoirs le rendront plus utile"}
   },
   "degager": {
-    "note": "Dégager le sol (demande d'Axel du 23/12 : « un outil qui permet de retirer les éléments du sol »), bâton à fouir en main (scripts/defrichage.gd). Ce qu'on enlève ne repousse pas. rayon : cercle que vide la main tenue ; fauche_px : les herbes et fleurs si près de la cible partent du même coup. categories : durée du geste (s, des coups de 0,8 s) et ce que l'on en tire quand rien ne s'y cueille ; « a_viser » : jamais emporté par la main tenue, il faut le toucher ; « exige » : geste dont il faut aussi l'outil sur soi. actions : ce qui se dégage parmi ce qui se touche. sauf : identifiants, catégories ou clés de l'objet jamais dégagés. roches : catégories de rochers isolés que le bâton déchausse (sans leur minerai : pour lui, le pic). traces : ce que laissent au sol un arbre ou un rocher épuisés, qui s'enlève aussi.",
+    "note": "Dégager le sol (demande d'Axel du 23/12 : « un outil qui permet de retirer les éléments du sol »), bâton à fouir en main (scripts/defrichage.gd). Ce qu'on enlève ne repousse pas. rayon : cercle que vide la main tenue ; fauche_px : les herbes, les fleurs et le petit décor du sol si près de la cible partent du même coup. balayage_px : ce que nettoie un geste quand il ne reste que le petit décor du sol (cailloux et touffes des tuiles). debord_px : jusqu'où hors du cercle on cherche les plantes dont les tiges se dressent dedans. categories : durée du geste (s, des coups de 0,8 s) et ce que l'on en tire quand rien ne s'y cueille ; « a_viser » : jamais emporté par la main tenue, il faut le toucher ; « exige » : geste dont il faut aussi l'outil sur soi. actions : ce qui se dégage parmi ce qui se touche. sauf : identifiants, catégories ou clés de l'objet jamais dégagés. roches : catégories de rochers isolés que le bâton déchausse (sans leur minerai : pour lui, le pic). traces : ce que laissent au sol un arbre ou un rocher épuisés, qui s'enlève aussi.",
     "rayon": 56,
     "fauche_px": 16,
+    "balayage_px": 28,
+    "debord_px": 40,
     "defaut": {"duree": 0.8},
     "categories": {
+      "sol": {"duree": 0.8},
       "herbe": {"duree": 0.8, "fauche": true},
       "fleur": {"duree": 0.8, "fauche": true},
       "champignon": {"duree": 0.8},

@@ -254,8 +254,15 @@ func parole() -> String:
 	if f == "plafond":
 		for e in conf()["population"]["plafond_selon_savoirs"]:
 			if not _maitrisee(e["technologie"]) and int(e["habitants"]) > plafond():
-				return str(b[f]) % str(Donnees.technologies_par_id[e["technologie"]]["nom"])
+				var t: Dictionary = Donnees.technologies_par_id[e["technologie"]]
+				# le geste à faire d'abord (fondre du fer avant l'alphabet), s'il en manque un
+				if t.has("a_faire_aussi") and Technologies.geste_manquant(e["technologie"]) != "":
+					var geste := str(t["a_faire_aussi"])
+					return str(b["plafond_geste"]) % (geste.left(1).to_lower() + geste.substr(1))
+				return str(b[f]) % str(t["nom"])
 		return str(b["plafond_atteint"])
+	if f == "" and regne.savoir_acquis() and not regne.en_place():
+		return str(regne.conf()["textes"]["presque"]) % int(regne.conf()["habitants_min"])
 	return str(b[f if f != "" else "bien"])
 
 
@@ -663,7 +670,7 @@ func _parcelle_libre(z: Rect2, gene: Array) -> bool:
 			var p := z.position + z.size * Vector2(i / 3.0, j / 3.0)
 			if carte.eau_a(p) != 0:
 				return false
-	return not carte.sous_terre(z.get_center()) and (carte.vivant == null or not carte.vivant.reserve(z.get_center()))
+	return carte.au_grand_air(z.get_center()) and (carte.vivant == null or not carte.vivant.reserve(z.get_center()))
 
 
 ## Trace un quartier : chaque parcelle libre devient un lot, que les habitants bâtiront seuls.
@@ -909,6 +916,14 @@ func _indexer(l: Dictionary) -> void:
 func reserve(p: Vector2) -> bool:
 	for e in _index.get(carte.morceau_de(p), []):
 		if e["zone"].has_point(p):
+			return true
+	return false
+
+
+## Ce point est-il dans un quartier tracé, bâti ou non ?
+func dans_un_quartier(p: Vector2) -> bool:
+	for q in Etat.cite.get("quartiers", []):
+		if Rect2(float(q["x"]), float(q["y"]), float(q["w"]), float(q["h"])).has_point(p):
 			return true
 	return false
 

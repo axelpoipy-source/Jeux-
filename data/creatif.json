@@ -9,6 +9,7 @@
   ],
   "textes": {
     "remplace": "Ta partie en %s sera remplacée.",
+    "nouvelle": "Un autre monde t'attend, mais celui-ci sera perdu. Ta partie en survie est gardée.",
     "catalogue": "Créer",
     "gomme": "Effacer",
     "gommer": "Touche ce que tu veux effacer",
@@ -38,7 +39,8 @@
   ],
   "onglets": [
     {"id": "objets", "nom": "Objets", "icone": "ui/icone_sac.png"},
-    {"id": "batiments", "nom": "Bâtiments", "icone": "ui/icone_camp.png", "ids": ["allumer_feu", "allumer_feu_tribu", "etendre_lit_feuilles", "etendre_litiere"]},
+    {"id": "batiments", "nom": "Bâtiments", "icone": "ui/icone_camp.png", "ids": ["allumer_feu", "allumer_feu_tribu", "etendre_lit_feuilles", "etendre_litiere"],
+      "meubles": {"id": "meubles", "nom": "Meubles", "objet": "table_basse"}},
     {"id": "nature", "nom": "Nature", "icone": "ui/creatif/nature.png", "chapitres": [
       {"id": "arbres", "nom": "Arbres", "objet": "chene_1", "categories": ["arbre"]},
       {"id": "fruitiers", "nom": "Arbres fruitiers", "objet": "pommier_1", "categories": ["fruitier"]},

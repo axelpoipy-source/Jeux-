@@ -112,11 +112,21 @@ static func chapitres(onglet: Dictionary) -> Array:
 				if r.has("place_objet") and (r.get("camp", false) or r["id"] in onglet["ids"]) and not r["place_objet"] in vus:
 					vus.append(r["place_objet"])
 					par_id[r["id"]] = {"objets": [r["place_objet"]], "nom": str(Donnees.objets[r["place_objet"]].get("nom", r["place_objet"]))}
-			return _du_livre("batiments", par_id.keys(), func(id): return par_id[id])
+			return _du_livre("batiments", par_id.keys(), func(id): return par_id[id]) + [_meubles(onglet, vus)]
 	var res := []
 	for c in onglet["chapitres"]:
 		res.append(c.merged({"contenu": _ranger(c)}))
 	return res
+
+
+## De quoi aménager son intérieur (data/carte/interieurs.json « fenetre »), sans redire les bâtiments.
+static func _meubles(onglet: Dictionary, vus: Array) -> Dictionary:
+	var cases := []
+	for id in Donnees.interieurs["fenetre"]["recettes"]:
+		for r in Donnees.recettes:
+			if r["id"] == id and not r["place_objet"] in vus:
+				cases.append({"objets": [r["place_objet"]], "nom": str(Donnees.objets[r["place_objet"]].get("nom", id))})
+	return onglet["meubles"].merged({"contenu": cases})
 
 
 static func _du_livre(partie: String, ids: Array, case: Callable) -> Array:
@@ -190,6 +200,8 @@ static func place_valide(partie: Node, r: Dictionary, p: Vector2) -> Dictionary:
 	var def: Dictionary = Donnees.objets[id]
 	var carte: Node = partie.monde
 	var recette := _recette_de(id)
+	if carte.dedans(p):      # chez soi, les règles des meubles (scripts/interieurs.gd)
+		return partie.interieurs.place_valide(recette, p)
 	if def.has("aquatique"):
 		return _verdict("" if carte.eau_a(p) != 0 else "dans_l_eau")
 	if recette.is_empty():
@@ -232,14 +244,32 @@ static func poser(partie: Node, r: Dictionary, p: Vector2) -> void:
 		return
 	var carte: Node = partie.monde
 	var recette := _recette_de(id)
-	if not recette.is_empty():
+	var chez_soi: bool = carte.dedans(p)
+	if not recette.is_empty() and not chez_soi:
 		_faire_place(partie, partie.camp.rect_de(id, p))
 	carte.placer_objet(id, p.round())
 	if carte.effets:
 		carte.effets.emettre(str(conf()["effet_pose"]), p)
 	if recette.has("evenement"):
 		Etat.signaler(str(recette["evenement"]))
+	if chez_soi:
+		partie.interieurs._degager()
 	partie.camp._maj_effets()
+
+
+## Où tenir d'abord ce qu'on va poser : devant soi ; chez soi, à la première place libre.
+static func premiere_place(partie: Node, r: Dictionary) -> Vector2:
+	var h: Vector2 = partie.humain.position
+	if not partie.monde.dedans(h):
+		return h + Vector2(0, 40)
+	var p: Vector2 = partie.interieurs.proposer(_recette_de(str(r["place_objet"])), h)
+	return h if p == Vector2.INF else p
+
+
+## Cueillir ou ramasser n'épuise rien : le buisson garde ses baies, le silex reste au sol. Ce qu'on abat,
+## casse ou chasse s'en va pour de bon, sans revenir ailleurs (scripts/repousse.gd).
+static func inepuisable(def: Dictionary) -> bool:
+	return Etat.creatif and Repousse.d_un_coup(def)
 
 
 ## Tout ce qui pousse ou affleure sous un nouveau bâtiment disparaît.

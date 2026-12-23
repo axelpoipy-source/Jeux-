@@ -22,6 +22,20 @@
         "neige": "clair"
       }
     },
+    "interieur": {
+      "note": "Dans une habitation (data/carte/interieurs.json) : ni vent, ni pluie, ni neige ; le froid et le chaud ressentis sont ceux du dehors, adoucis par les murs (carte.climat_a).",
+      "amplitude_px": 0,
+      "climat": {},
+      "climat_constant": true,
+      "sans_neige": true,
+      "meteo_remplace": {
+        "nuageux": "clair",
+        "pluie": "clair",
+        "orage": "clair",
+        "brouillard": "clair",
+        "neige": "clair"
+      }
+    },
     "plaine": {
       "amplitude_px": 5,
       "climat": {}

@@ -126,15 +126,13 @@ func _process(_delta: float) -> bool:
 	verifier(cepe.visible and cepe.est_interactif(), "à l'automne, le cèpe sort et se cueille")
 	cepe._epuiser()
 	verifier(not cepe.visible and not cepe.est_interactif(), "cueilli, le cèpe disparaît (pas de tas qu'on ne peut pas prendre)")
-	cepe.repousse_restante = 0.01
-	cepe._process(0.1)
-	verifier(cepe.visible and cepe.est_interactif(), "en saison, il repousse")
-	cepe._epuiser()
+	# il reviendra ailleurs, mais pas en hiver (demande d'Axel, 23/12 : scripts/repousse.gd)
+	var origine: String = k.repousse.fiches.keys()[-1]
+	var fiche: Dictionary = k.repousse.fiches[origine]
 	E.temps_jeu = t_hiver
-	cepe.repousse_restante = 0.01
-	cepe._process(0.1)
-	verifier(not cepe.visible, "sa repousse tombe en hiver : il attend sa saison pour reparaître")
-	k.retirer_objet(cepe)
+	for i in 20:
+		k.repousse._essayer(origine, fiche)
+	verifier(fiche["id"] == "cepe_1" and float(fiche["du"]) >= 0.0, "sa repousse tombe en hiver : il attend sa saison pour reparaître")
 	var engrain: Node = k.placer_objet("engrain_sauvage_1", p + Vector2(-60, 20))
 	E.temps_jeu = t_clair
 	engrain.maj_saison()
@@ -170,13 +168,12 @@ func _process(_delta: float) -> bool:
 	verifier(res.get("resultat", "") == "reussi" and E.quantite("farine") == 1 and E.quantite("meule") == 1, "la meule écrase le grain et ne s'use pas")
 	verifier(not _partie.verifier_recette(recette.call("cuire_galette"))["ok"], "loin du feu, pas de galette")
 	var feu2: Node = k.placer_objet("feu_camp", h.position + Vector2(8, 0))
-	res = _partie.combiner({"farine": 1}, true)
-	verifier(res.get("resultat", "") == "reussi" and E.quantite("galette") == 1, "près du feu : une galette")
+	verifier(_partie.combiner({"farine": 1}, true)["resultat"] == "lieu", "la galette ne se fait plus à l'atelier")
+	verifier(_partie.faire_au_lieu(feu2, "cuire_galette") and E.quantite("galette") == 1, "au feu : une galette")
 	E.ajouter({"carotte_sauvage": 2, "ortie": 1})
-	verifier(not _partie.verifier_recette(recette.call("cuire_soupe"))["ok"], "sans pot, pas de soupe")
+	verifier(not _partie.faire_au_lieu(feu2, "cuire_soupe"), "sans pot, pas de soupe")
 	E.ajouter({"pot": 1})
-	res = _partie.combiner({"carotte_sauvage": 2, "ortie": 1}, true)
-	verifier(res.get("resultat", "") == "reussi" and E.quantite("soupe") == 2 and E.quantite("pot") == 1, "au pot : deux soupes, le pot reste")
+	verifier(_partie.faire_au_lieu(feu2, "cuire_soupe") and E.quantite("soupe") == 2 and E.quantite("pot") == 1, "au pot : deux soupes, le pot reste")
 	var nourrit := func(id: String) -> int: return int(D.ressources[id]["aliment"]["nourriture"])
 	verifier(nourrit.call("galette") > 2 * nourrit.call("engrain_sauvage"), "une galette nourrit plus que les deux grains crus")
 	k.retirer_objet(feu2)

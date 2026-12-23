@@ -2,8 +2,8 @@
   "note": "Notes de mises à jour montrées dans le petit onglet discret (rouleau de peau). La plus récente EN PREMIER. Une entrée par publication : id unique (date + lettre), date lisible, notes courtes pour un joueur (une phrase, sans jargon), chacune avec une icône (chemin sous assets/, 20x20 px fins conseillé). Marche à suivre : CLAUDE.md, section « Notes de mises à jour ».",
   "mises_a_jour": [
     {
-      "id": "2026-12-23zp",
-      "date": "23 décembre, soir (12)",
+      "id": "2026-12-23zy",
+      "date": "23 décembre, soir (15)",
       "notes": [
         {
           "icone": "ui/creatif/creatif.png",
@@ -20,6 +20,208 @@
         {
           "icone": "ui/creatif/survie.png",
           "texte": "Ta partie en survie est gardée à part : passe de l'une à l'autre dans les Réglages."
+        }
+      ]
+    },
+    {
+      "id": "2026-12-23zx",
+      "date": "23 décembre, soir (14)",
+      "notes": [
+        {
+          "icone": "ui/ressources/baies.png",
+          "texte": "Ce que tu ramasses disparaît d'un coup, buissons compris."
+        },
+        {
+          "icone": "ui/icone_carte.png",
+          "texte": "Les ressources reviennent au fil des jours, mais ailleurs : explore !"
+        },
+        {
+          "icone": "ui/ressources/bois.png",
+          "texte": "Un arbre abattu finit par laisser place à un autre, plus loin."
+        },
+        {
+          "icone": "ui/ressources/fruits.png",
+          "texte": "Les arbres fruitiers restent et refont leurs fruits."
+        },
+        {
+          "icone": "ui/icone_camp.png",
+          "texte": "Le bâton à fouir vide tout le cercle, petit décor compris, et rien n'y repousse."
+        }
+      ]
+    },
+    {
+      "id": "2026-12-23zw",
+      "date": "23 décembre, soir (14)",
+      "notes": [
+        {
+          "icone": "ui/point_savoir.png",
+          "texte": "L'Antiquité et le Moyen Âge prennent leur temps : leurs savoirs demandent plus de points."
+        },
+        {
+          "icone": "ui/icone_fabriquer.png",
+          "texte": "Trop de points en attente ? T'exercer n'en donne plus tant que tu ne les dépenses pas."
+        },
+        {
+          "icone": "ui/icone_carte.png",
+          "texte": "Tes découvertes rapportent toujours des points, même quand ta réserve est pleine."
+        }
+      ]
+    },
+    {
+      "id": "2026-12-23zv",
+      "date": "23 décembre, soir (14)",
+      "notes": [
+        {
+          "icone": "ui/chasseur.png",
+          "texte": "Main tenue, un fauve arrive : tu laisses ta cueillette et tu lui fais face."
+        },
+        {
+          "icone": "ui/branche_chasse.png",
+          "texte": "Loups et ours rendent les coups : écarte-toi, frappe quand ils reculent."
+        },
+        {
+          "icone": "ui/chasseur.png",
+          "texte": "Touche une bête au loin : tu pars vers elle tout seul."
+        }
+      ]
+    },
+    {
+      "id": "2026-12-23zu",
+      "date": "23 décembre, soir (13)",
+      "notes": [
+        {
+          "icone": "ui/reglages/inviter.png",
+          "texte": "Rejoindre un ami est plus simple : ouvre son lien, touche « Rejoindre », et c'est tout."
+        },
+        {
+          "icone": "ui/reglages/ensemble.png",
+          "texte": "Tu n'es plus bloqué à l'entrée d'une partie déjà bien avancée."
+        },
+        {
+          "icone": "ui/reglages/plume.png",
+          "texte": "Si la liaison se coupe ou si l'hôte s'absente, le jeu te ramène tout seul dans la partie."
+        },
+        {
+          "icone": "ui/reglages/fluidite.png",
+          "texte": "Le jeu défile plus régulièrement sur PC."
+        },
+        {
+          "icone": "ui/reglages/fluidite.png",
+          "texte": "Ça saccade encore ? Réglages, Fluidité montre ce qui se passe."
+        }
+      ]
+    },
+    {
+      "id": "2026-12-23zt",
+      "date": "23 décembre, soir (13)",
+      "notes": [
+        {
+          "icone": "ui/couronne.png",
+          "texte": "Ta cité te demande de la gouverner quand elle atteint 1 000 habitants."
+        },
+        {
+          "icone": "ui/couronne.png",
+          "texte": "Deviens roi à 2 000 habitants, empereur à 4 000."
+        },
+        {
+          "icone": "ui/couronne.png",
+          "texte": "Quand ta cité ne grandit plus, elle te dit ce qui lui manque."
+        },
+        {
+          "icone": "ui/carte_tribu.png",
+          "texte": "Le cheval de bât porte bien ses paniers, et ta tunique légère ne disparaît plus quand tu bois."
+        }
+      ]
+    },
+    {
+      "id": "2026-12-23zs",
+      "date": "23 décembre, soir (13)",
+      "notes": [
+        {
+          "icone": "ui/rebut.png",
+          "texte": "Un tas de rebut dans ton sac : jette ce que tu veux, autant que tu veux, après confirmation."
+        },
+        {
+          "icone": "ui/icone_sac.png",
+          "texte": "Au téléphone, les cases du sac et des réserves sont plus grandes sous le doigt."
+        },
+        {
+          "icone": "ui/tenue/corps.png",
+          "texte": "Ton personnage se tient bien au milieu de son cadre dans le sac."
+        },
+        {
+          "icone": "ui/reglages/nouvelle.png",
+          "texte": "« Nouvelle » te demande confirmation : un doigt qui dérape ne relance plus la partie."
+        },
+        {
+          "icone": "ui/icone_camp.png",
+          "texte": "Quand tu passes derrière un foyer, ses pierres restent entières."
+        }
+      ]
+    },
+    {
+      "id": "2026-12-23zr",
+      "date": "23 décembre, soir (13)",
+      "notes": [
+        {
+          "icone": "ui/reperes/croix.png",
+          "texte": "Le choix d'un repère a retrouvé un cadre net et ne cache plus l'endroit que tu vises."
+        },
+        {
+          "icone": "ui/icone_fabriquer.png",
+          "texte": "À l'atelier, la liste de tes objets défile : tout reste à portée, même avec un camp bien rempli."
+        },
+        {
+          "icone": "ui/icone_carte.png",
+          "texte": "Au bord de la carte, les distances ne se chevauchent plus."
+        },
+        {
+          "icone": "ui/saison_ete.png",
+          "texte": "Le calendrier est peint en marron sur une dalle de pierre, façon Cro-Magnon."
+        },
+        {
+          "icone": "ui/carte_tribu.png",
+          "texte": "Plus de point noir qui saute au-dessus de ton personnage quand il court."
+        }
+      ]
+    },
+    {
+      "id": "2026-12-23zq",
+      "date": "23 décembre, soir (12)",
+      "notes": [
+        {
+          "icone": "ui/icone_logement.png",
+          "texte": "Entre pour de vrai dans ton abri, tes huttes et tes maisons : touche-les ou marche dans la porte."
+        },
+        {
+          "icone": "ui/icone_camp.png",
+          "texte": "Aménage ton intérieur : lit, natte, foyer, table, panier, lampe… L'abri est tout petit, la maison bien plus grande."
+        },
+        {
+          "icone": "ui/plan_demonter.png",
+          "texte": "Un meuble se déplace d'un toucher, ou se reprend : il rend tout ce qu'il a coûté."
+        },
+        {
+          "icone": "ui/besoin_sommeil.png",
+          "texte": "Chez toi, tu es à l'abri de la pluie et du froid, et tu dors dans ton propre lit."
+        }
+      ]
+    },
+    {
+      "id": "2026-12-23zp",
+      "date": "23 décembre, soir (12)",
+      "notes": [
+        {
+          "icone": "ui/icone_fabriquer.png",
+          "texte": "Touche un feu : sa fenêtre montre tout ce que tu peux y cuire."
+        },
+        {
+          "icone": "ui/ressources/peau.png",
+          "texte": "Le cuir se fait au cadre à tanner, plus au feu."
+        },
+        {
+          "icone": "ui/ressources/bronze.png",
+          "texte": "Le bronze se coule au four de fondeur, le fer se forge au bas fourneau."
         }
       ]
     },

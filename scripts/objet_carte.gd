@@ -39,6 +39,7 @@ var index := 0                # pour la géologie (scripts/minage.gd)
 var gisement: Dictionary = {}
 var minage_reste: Dictionary = {}
 var chantier: Dictionary = {}   # plan fantôme du camp : {"recette", "depose": {ressource: n}, "pris", "ancien"}
+var piece := -1                 # habitation : rang de sa pièce (scripts/interieurs.gd), -1 tant qu'on n'y est pas entré
 var traits: Dictionary = {}     # flèches plantées dans la bête, à reprendre en la dépeçant : {ressource: nombre}
 var contenu: Dictionary = {}    # ballot posé à terre : {ressource: nombre}
 var _depose_vu: Dictionary = {}  # dépôt déjà dessiné sur le plan
@@ -196,10 +197,27 @@ func est_interactif() -> bool:
 		return true
 	if def.get("plan", "") != "jeu" or not def.has("action") or _peur == "cache" or _peur == "envol":
 		return false
-	if def.has("saisons_recolte") and not (Etat.saison().get("id", "") in def["saisons_recolte"]):
+	if not en_saison() and not sans_fruits():
 		return false
 	var p: String = def.get("periode", "")
 	return p == "" or (p == "nuit") == Etat.est_nuit()
+
+
+func en_saison() -> bool:
+	return not def.has("saisons_recolte") or Etat.saison().get("id", "") in def["saisons_recolte"]
+
+
+## Buisson à baies hors de sa saison : on le prend quand même, pour ses branches (bloc « epuisement.restes »),
+## et il disparaît comme les autres (demande d'Axel, 23/12 : « même les buissons qui ont pas de baie »).
+func sans_fruits() -> bool:
+	return not epuise and visible and not en_saison() and def.get("epuisement", {}).has("restes") and not Repousse.regle(def).is_empty()
+
+
+## Ce que l'on tire de cet objet dans l'état où il est (avant outils et coups répétés).
+func donne() -> Dictionary:
+	if epuise or sans_fruits():
+		return def.get("epuisement", {}).get("restes", {}).get("ressource", {})
+	return def.get("ressource", {})
 
 
 ## Pourquoi cet objet, qui sert d'habitude, ne donne rien en ce moment (« » si c'est un simple décor
@@ -291,7 +309,7 @@ func verifier(meneur := true) -> Dictionary:
 ## Ce que rapporterait un geste, pour savoir si on peut le porter.
 func _gain_attendu(meneur := true) -> Dictionary:
 	if epuise:
-		return def.get("epuisement", {}).get("restes", {}).get("ressource", {})
+		return donne()
 	if entaillable(meneur):
 		return def["entaille"].get("ressource", {})
 	if def.has("minage"):
@@ -320,7 +338,7 @@ func _verifier(meneur: bool) -> Dictionary:
 			return {"ok": false, "raison": "Il manque : " + Donnees.texte_cout(carte.camp.manque(self))}
 		return {"ok": true, "raison": ""}
 	if _camp().has("transformations"):
-		return _verifier_poste()
+		return _verifier_poste(meneur)
 	if meneur and Etat.creatif and Creatif.outil_pour(self) != "":
 		return {"ok": true, "raison": ""}      # l'outil viendra dans sa main au moment du geste
 	# le savoir d'abord : des graviers de torrent ne se lavent qu'une fois qu'on sait ce qu'on y cherche
@@ -362,7 +380,7 @@ func _camp() -> Dictionary:
 
 ## Poste de travail du camp (foyer, séchoir, four…) : la saison convient et une transformation est
 ## possible avec le stock.
-func _verifier_poste() -> Dictionary:
+func _verifier_poste(meneur := true) -> Dictionary:
 	var c: Dictionary = def["camp"]
 	if c.has("saisons") and not (Etat.saison().get("id", "") in c["saisons"]):
 		return {"ok": false, "raison": "Pas en cette saison."}
@@ -377,6 +395,8 @@ func _verifier_poste() -> Dictionary:
 			return {"ok": true, "raison": ""}
 		if manque.is_empty():
 			manque = t.get("entree", {})
+	if meneur and _recettes_ici().any(func(t): return Etat.possede(t["entree"])):
+		return {"ok": true, "raison": ""}      # une hache à couler au four, choisie dans la fenêtre
 	return {"ok": false, "raison": "Il manque : " + Etat.manquants(manque)}
 
 
@@ -439,11 +459,28 @@ func _en_a_assez(t: Dictionary) -> bool:
 ## (Hud.ouvrir_poste) : poste du camp qui n'est pas un marchand et dont on connaît un savoir-faire.
 func est_poste() -> bool:
 	var c := _camp()
-	return c.has("transformations") and not c.get("choix", false) and not _transformations_connues().is_empty()
+	if c.get("choix", false):
+		return false
+	return c.has("transformations") and not _transformations_connues().is_empty() or not _recettes_ici().is_empty()
+
+
+## Les recettes que l'on sait faire et qui se font ici (feu, four de fondeur…), en savoir-faire de poste.
+## Un feu éteint n'en fait aucune. Les villageois n'en font pas d'eux-mêmes : le joueur les choisit.
+func _recettes_ici() -> Array:
+	if eteint or epuise or not chantier.is_empty():
+		return []
+	return Donnees.recettes_du_lieu(def).filter(func(r): return Etat.savoir_atteint(r)).map(Donnees.en_transformation)
+
+
+## Geste propre d'un feu (le nourrir, s'y réchauffer), qui garde son bouton dans la fenêtre.
+func geste_propre() -> bool:
+	return not _camp().has("transformations") and def.has("action")
 
 
 ## Un geste au poste avec la transformation t choisie (entrée du stock -> sortie au stock).
 func transformer(t: Dictionary) -> bool:
+	if t.has("recette"):
+		return carte.heros.partie.faire_au_lieu(self, str(t["recette"]))
 	if not (t in _transformations_connues()) or not Etat.possede(t.get("entree", {})):
 		return false
 	Etat.retirer(t.get("entree", {}))
@@ -458,7 +495,8 @@ func transformer(t: Dictionary) -> bool:
 
 ## Les offres que l'on sait faire à ce poste (marchands : ce qu'on peut échanger).
 func offres() -> Array:
-	return _transformations_connues()
+	var c := _camp()
+	return (_transformations_connues() if c.has("transformations") else []) + ([] if c.get("choix", false) else _recettes_ici())
 
 
 ## Un échange choisi dans la fenêtre : l'offre t (entrée -> sortie), si le stock le permet.
@@ -484,6 +522,8 @@ func _prevenir_hote(geste: String, t: Dictionary) -> void:
 
 
 func duree_usage(meneur := true) -> float:
+	if meneur and est_habitation():
+		return 0.0
 	if meneur and Defrichage.vise(self):
 		return Defrichage.duree(self)
 	if epuise and restes > 0:
@@ -495,20 +535,48 @@ func duree_usage(meneur := true) -> float:
 	var f: float = Etat.effet_outils(str(def.get("action", "")))["duree"]
 	if entaillable(meneur):
 		return float(def["entaille"].get("duree_usage", 1.5)) * f
+	if Repousse.d_un_coup(def):
+		f *= 1.0 + float(Donnees.repousse.get("part_geste", 0.0)) * (_cueillettes() - 1)
 	return float(def.get("duree_usage", 1.0)) * (Minage.facteur_duree(def) if def.has("minage") else 1.0) * f
 
 
 func _recolte() -> Dictionary:
 	if abattue:
 		return _butin
-	var donne: Dictionary = def.get("ressource", def.get("chasse", {}).get("butin", {}))
+	if sans_fruits():
+		return donne().duplicate()
+	var fruits: Dictionary = def.get("ressource", def.get("chasse", {}).get("butin", {}))
 	var ef: Dictionary = Etat.effet_outils("chasser" if def.has("chasse") else str(def.get("action", "")))
 	var r := {}
-	for id in donne:
-		r[id] = int(ceil(int(donne[id]) * float(ef["rendement"]) - 0.001))
-	if not donne.is_empty():
+	for id in fruits:
+		r[id] = int(ceil(int(fruits[id]) * float(ef["rendement"]) - 0.001))
+	if not fruits.is_empty():
 		for id in ef["bonus"]:
 			r[id] = int(r.get(id, 0)) + int(ef["bonus"][id])
+	return r
+
+
+## Combien de cueillettes prend ce geste : toutes celles qui restent (scripts/repousse.gd), dans la limite
+## de ce que l'on peut porter ; ce qui ne tient pas reste sur la plante.
+func _d_un_coup(donne: Dictionary) -> int:
+	if not Repousse.d_un_coup(def):
+		return 1
+	var fois := _cueillettes()
+	while fois > 1 and not Etat.peut_porter(_multiplier(donne, fois)):
+		fois -= 1
+	return fois
+
+
+func _cueillettes() -> int:
+	if sans_fruits():
+		return 1
+	return maxi(1, int(def.get("epuisement", {}).get("apres_usages", 1)) - usages)
+
+
+static func _multiplier(q: Dictionary, n: int) -> Dictionary:
+	var r := {}
+	for id in q:
+		r[id] = int(q[id]) * n
 	return r
 
 
@@ -527,6 +595,17 @@ func agir(acteur_id: int) -> void:
 ## Zone de stockage du camp (bloc « camp.stockage ») : elle s'ouvre au toucher (Hud.ouvrir_reserve).
 func est_depot() -> bool:
 	return _camp().has("stockage")
+
+
+## Une habitation de la tribu, où l'on entre (data/carte/interieurs.json).
+func est_habitation() -> bool:
+	return def.get("action", "") == "entrer" and Donnees.interieurs.get("batiments", {}).has(str(def.get("id", ""))) \
+		and carte != null and carte.get("interieurs") != null and carte.places.has(self)
+
+
+## Ce par quoi on passe d'un lieu à un autre : grotte, habitation, sortie.
+func est_entree() -> bool:
+	return def.has("passage") or est_habitation()
 
 
 ## Le ballot rend ce que le sac peut reprendre ; vide, il disparaît.
@@ -585,6 +664,11 @@ func maj_marque() -> void:
 
 
 func _agir(acteur_id: int, meneur: bool) -> void:
+	if meneur and est_habitation():
+		# le personnage dirigé entre ; un villageois fatigué, lui, s'y repose sans qu'on le suive
+		if carte.heros != null and carte.heros.get("distant") != true:
+			carte.heros.partie.passer(self)
+		return
 	if meneur and Defrichage.vise(self):
 		Defrichage.agir(self)
 		return
@@ -632,7 +716,14 @@ func _agir(acteur_id: int, meneur: bool) -> void:
 		if _si_eteint().has("evenement"):
 			Etat.signaler(_si_eteint()["evenement"])
 		return
+	if sans_fruits():
+		_prendre_nu()
+		return
 	var recolte := _recolte()
+	var fois := _d_un_coup(recolte)
+	recolte = _multiplier(recolte, fois)
+	if fois == _cueillettes() and Repousse.d_un_coup(def) and not Repousse.regle(def).is_empty():
+		_prendre_les_restes(recolte)
 	if meneur and def.has("chasse") and not Etat.peut_porter(recolte):
 		recolte = carte.camp.emporter_ou_laisser(recolte, position)
 	else:
@@ -651,19 +742,44 @@ func _agir(acteur_id: int, meneur: bool) -> void:
 			Etat.signaler(def["evenement"])
 		return
 	if def.has("evenement") and not Chasse.est_predateur(def):
-		Etat.signaler(def["evenement"])
+		for i in fois:
+			Etat.signaler(def["evenement"])
 	if def.has("message_action"):
 		Etat.dire(str(def["message_action"]))
 	# une entrée de grotte, une sortie : on passe de l'autre côté (partie_carte.passer)
 	if def.has("passage") and carte.heros != null and carte.heros.get("distant") != true and acteur_id == carte.heros.membre_id and carte.heros.partie.has_method("passer"):
 		carte.heros.partie.passer(self)
 	var ep: Dictionary = def.get("epuisement", {})
-	if not ep.is_empty():
-		usages += 1
+	if not ep.is_empty() and not Creatif.inepuisable(def):
+		usages += fois
 		if usages >= int(ep.get("apres_usages", 1)):
 			_epuiser()
 	if def.has("minage") and not epuise:
 		Minage.apparence(self)
+
+
+func _prendre_nu() -> void:
+	var rs: Dictionary = def["epuisement"]["restes"]
+	Etat.ajouter(rs.get("ressource", {}))
+	Etat.essayer("fait:restes")
+	Etat.dire("+ " + Donnees.texte_cout(rs.get("ressource", {})))
+	if rs.has("evenement"):
+		Etat.signaler(rs["evenement"])
+	_epuiser()
+
+
+## Un buisson qui disparaît ne laisse pas ses branches derrière lui : elles viennent avec les baies (bloc
+## « epuisement.restes »), si l'on peut encore les porter.
+func _prendre_les_restes(recolte: Dictionary) -> void:
+	var rs: Dictionary = def.get("epuisement", {}).get("restes", {})
+	var plus := recolte.duplicate()
+	for id in rs.get("ressource", {}):
+		plus[id] = int(plus.get(id, 0)) + int(rs["ressource"][id]) * int(rs.get("usages", 1))
+	if rs.is_empty() or not Etat.peut_porter(plus):
+		return
+	recolte.merge(plus, true)
+	if rs.has("evenement"):
+		Etat.signaler(rs["evenement"])
 
 
 ## Un coup porté à une bête (data/chasse.json) : elle sursaute et encaisse selon sa robustesse ; elle
@@ -675,7 +791,8 @@ func _frapper(acteur_id: int, meneur: bool) -> void:
 	queue_redraw()
 	var h: Node2D = _acteur(acteur_id)
 	_menace = h.position if h else position + Vector2.LEFT
-	_sursaut = float(Chasse.reglages("reaction").get("sursaut_s", 0.2))
+	if _bond <= 0.0:              # en plein bond, rien ne l'arrête
+		_sursaut = float(Chasse.reglages("reaction").get("sursaut_s", 0.2))
 	_dir_coup = (position - _menace).normalized()
 	if carte.effets:
 		carte.effets.emettre("touche", position, _dir_coup)
@@ -710,18 +827,34 @@ func _acteur(id: int) -> Node2D:
 ## Un coup arrête l'élan d'un prédateur : trop blessé il s'enfuit, sinon il se retourne contre le chasseur.
 func _encaisser_en_fauve(h: Node2D) -> void:
 	var c := Chasse.reglages("predateur")
-	_lacher_proie()
 	if h == null or Etat.creatif or blessures >= Chasse.robustesse(def) * float(c.get("fuit_a", 0.75)):
+		_lacher_proie()
 		_furie = -1.0
 		_defend = false
 		_recul = 0.0
 		_reculer(_menace, float(c.get("fuite_s", 10.0)))
 		Etat.dire(str(Donnees.chasse.get("message_repousse", "")))
 		return
+	if _dort:
+		_se_lever()
+	if _furie > Etat.temps_jeu and _recul > 0.0:
+		return                  # il vient de mordre et recule : le moment de frapper
 	_recul = 0.0
 	_furie = Etat.temps_jeu + float(c.get("furie_s", 8.0))
+	_ennemi = h
+	if _aplomb > Etat.temps_jeu and _proie == h:
+		return                  # lancé, il ne s'arrête plus : c'est au chasseur de s'écarter
+	_lacher_proie()
+	_aplomb = Etat.temps_jeu + float(c.get("aplomb_s", 1.6))
 	_proie = h
-	_reprise = float(c.get("reprise_s", 0.8)) * 0.6
+	_reprise = float(c.get("riposte_s", 0.1))
+	if position.distance_to(h.position) <= float(c.get("bond_px", 34)) + 10.0:
+		_ramasse = float(c.get("ramasse_riposte_s", 0.35))      # à bout portant, il rend le coup plus vite
+
+
+## Il en veut à quelqu'un en ce moment : il l'a repéré, défend sa grotte ou rend les coups.
+func menacant() -> bool:
+	return not abattue and not epuise and visible and not fuit() and (_proie != null or _furie > Etat.temps_jeu)
 
 
 ## La bête tombe : elle quitte sa harde et reste au sol, à dépecer.
@@ -821,11 +954,16 @@ func _epuiser() -> void:
 	var ep: Dictionary = def.get("epuisement", {})
 	epuise = true
 	self.selectionne = false
+	var revient_ailleurs := not Repousse.regle(def).is_empty()
+	if not Etat.invite and not Etat.creatif and revient_ailleurs and carte.repousse.partir(self):
+		_s_effacer()
+		carte.laisser_repousser(self)
+		return
 	if cle == "" and ep.get("disparait", false):
 		carte.retirer_objet(self)      # posé en jeu, il ne repoussera pas : rien à garder
 		return
 	restes = int(ep.get("restes", {}).get("usages", 0)) if ep.has("animation_epuise") else 0
-	if ep.has("repousse_s"):
+	if ep.has("repousse_s") and not (Etat.creatif and revient_ailleurs):      # en créatif, ce qu'on abat ne revient pas
 		repousse_restante = float(ep["repousse_s"])
 	_revoir_traitement()
 	if ep.has("animation_epuise") and sprite and sprite.sprite_frames.has_animation(ep["animation_epuise"]):
@@ -840,21 +978,54 @@ func _epuiser() -> void:
 	carte.noter_etat(self)
 
 
-## Hors de l'écran, une bête ou un poisson n'est suivi qu'une image sur PAS_LOIN (le temps écoulé est
-## rattrapé d'un coup), chacun à son tour pour étaler le travail.
-const PAS_LOIN := 6
-var _temps_loin := 0.0
+## Ce qu'on vient de prendre s'efface en un clin d'œil au lieu de sauter hors de l'image.
+func _s_effacer() -> void:
+	if sprite == null or not carte.en_vue(position) or not is_inside_tree():
+		return
+	var s := sprite
+	sprite = null
+	var m := material
+	s.reparent(get_parent())
+	s.use_parent_material = false
+	s.material = m
+	s.pause()
+	var tw := s.create_tween()
+	tw.tween_property(s, "modulate:a", 0.0, float(Donnees.repousse.get("fondu_s", 0.25)))
+	tw.tween_callback(s.queue_free)
+
+
+## Hors de l'écran, une bête ou un poisson ne vit plus à chaque image : la carte le fait avancer quelques fois par
+## seconde, chacun à son tour (carte._suivre_au_loin), et le réveille quand il approche de l'écran.
+var au_loin := false
 
 
 func _process(delta: float) -> void:
 	if (def.has("comportement") or def.has("aquatique")) and not carte.en_vue(position):
-		_temps_loin += delta
-		if (Engine.get_process_frames() + index) % PAS_LOIN != 0:
-			return
-		delta = 0.0
-	if _temps_loin > 0.0:
-		delta += _temps_loin
-		_temps_loin = 0.0
+		set_process(false)
+		if not au_loin:
+			au_loin = true
+			carte.endormir(self)
+		return
+	_vivre(delta)
+
+
+## Revenue près de l'écran : elle bouge de nouveau à chaque image.
+func reveiller() -> void:
+	au_loin = false
+	set_process(true)
+	if sprite != null and sprite.is_playing():
+		sprite.set_process_internal(true)
+
+
+## Un pas de vie au loin ; son image, que personne ne voit, ne s'anime pas.
+func vivre_au_loin(delta: float) -> void:
+	_vivre(delta)
+	set_process(false)
+	if sprite != null:
+		sprite.set_process_internal(false)
+
+
+func _vivre(delta: float) -> void:
 	if _lumiere != null and _lueur > 0.0:
 		# la lumière d'un feu vacille (data « lumiere.scintillement »)
 		_t_lueur += delta
@@ -941,7 +1112,13 @@ func _process(delta: float) -> void:
 		var a := float(tr.get("alpha", 0.5)) if cache or devant else 1.0
 		if cache and "cache_a" in h:
 			h.cache_a = Engine.get_process_frames()      # le personnage se cerne d'un liseré clair
+		if _devant != null:
+			a = 1.0      # un foyer bas et ouvert : effacer ses seules pierres du fond le coupait net en deux
 		sprite.modulate.a = move_toward(sprite.modulate.a, a, delta * 3.0)
+		for f in _flammes:      # le feu d'un four s'efface avec lui
+			for s in [f["vive"], f["faible"]]:
+				if s != null:
+					s.modulate.a = sprite.modulate.a
 
 
 # ------------------------------------------------------------------ bêtes
@@ -1576,6 +1753,8 @@ func _chasser(pr: Dictionary, delta: float) -> bool:
 		_reculer(rep, 2.0)
 	if _furie > Etat.temps_jeu and _recul <= 0.0:
 		# blessé, il se retourne contre le chasseur, de jour comme de nuit
+		if _proie == null and is_instance_valid(_ennemi):
+			_proie = _ennemi
 		if _proie != null and is_instance_valid(_proie) and not carte.est_protege(_proie.position):
 			_attaquer(pr, reg, v, delta)
 			return true
@@ -1617,6 +1796,8 @@ func _chasser(pr: Dictionary, delta: float) -> bool:
 
 
 var _furie := -1.0               # blessé, il en veut au chasseur jusqu'à cet instant
+var _ennemi: Node2D = null       # celui qui l'a blessé
+var _aplomb := -1.0              # jusqu'à cet instant, un coup ne l'arrête plus
 var _ramasse := 0.0              # il ramasse ses forces avant de bondir
 var _bond := 0.0                 # temps de bond restant
 var _bond_duree := 0.0
@@ -1679,8 +1860,11 @@ func _mordre(pr: Dictionary, reg: Dictionary) -> void:
 		Etat.dire(pr.get("message_morsure", "%s est blessé !") % m["nom"])
 	Etat.signaler(pr.get("evenement", "attaque_predateur"))
 	Etat.blesser(_proie.membre_id, float(pr.get("degats", 20)) * float(reg.get("facteur_degats", 1.0)), pr.get("cause", "un fauve"))
-	# une morsure, puis il s'éloigne
-	_reculer(_proie.position, float(reg.get("recul_apres_morsure_s", 4.0)))
+	# une morsure, puis il s'éloigne ; en pleine furie, il revient vite
+	var recul := float(reg.get("recul_apres_morsure_s", 4.0))
+	if _furie > Etat.temps_jeu:
+		recul = float(Chasse.reglages("predateur").get("recul_furie_s", 2.6))
+	_reculer(_proie.position, recul)
 
 
 # ------------------------------------------------------------------ tanière
@@ -1770,6 +1954,9 @@ func _garder_taniere(pr: Dictionary, reg: Dictionary, v: float, delta: float) ->
 			_partir()
 	if _sortie:
 		return true
+	if not _dort and _furie > Etat.temps_jeu:
+		_defend = false
+		return false            # blessé, il ne se contente plus de garder l'entrée
 	var j: Node2D = carte.joueur_proche(taniere)
 	var d := taniere.distance_to(j.position) if j != null else INF
 	var hiberne := _hiberne()
@@ -2326,6 +2513,8 @@ func _bruler(delta: float) -> void:
 			la.rallumer()
 	if _incendie.has("message_fin"):
 		Etat.dire(str(_incendie["message_fin"]))
+	if not Etat.invite and not Repousse.regle(def).is_empty():
+		carte.repousse.partir(self)
 	carte.noter_etat(self)
 	_revoir_traitement()
 
@@ -2400,6 +2589,8 @@ func vers_dict() -> Dictionary:
 		d["entaille_a"] = entaille_a
 	if not contenu.is_empty():
 		d["contenu"] = contenu.duplicate()
+	if piece >= 0:
+		d["piece"] = piece
 	return d
 
 
@@ -2414,6 +2605,7 @@ func depuis_dict(d: Dictionary) -> void:
 		eteint = not eteint
 		_maj_eteint()
 	chantier = d.get("chantier", {}).duplicate(true)
+	piece = int(d.get("piece", -1))
 	contenu.clear()
 	for id in d.get("contenu", {}):
 		contenu[str(id)] = int(d["contenu"][id])

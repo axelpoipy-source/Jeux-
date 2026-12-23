@@ -25,7 +25,13 @@ var demandes: Array = []                # hôte : [{src, nom}] ceux d'à côté 
 var _liaison: Node = null
 var _voisins: Node = null
 var _pairs: Dictionary = {}             # numéro de liaison -> {membre, rang}
+var hote_nom := ""                       # invité : le nom de l'hôte, porté par le lien
+var a_recharger := false                # ce jeu-ci n'est plus à jour : un autre joueur en a un plus récent
 var _a_rejoindre := ""
+var _a_rouvrir := ""                     # hôte : la partie qu'il avait ouverte juste avant ce rechargement
+var _auto := false                      # hôte : rouverte d'elle-même, un échec ne le dérange pas
+var _t_vue := 0.0
+var _entree := false                    # invité : le monde de l'hôte est en train de se charger
 var _personne: Dictionary = {}          # invité : le personnage qu'il a composé, il l'emmène chez l'hôte
 var _moi := 0                           # invité : le membre qu'il dirige
 var _charge := false                    # invité : le monde de l'hôte est prêt
@@ -46,14 +52,22 @@ func _ready() -> void:
 	Etat.pour_hote.connect(demander_hote)
 	Etat.pour_un_joueur.connect(_montrer_a)
 	_a_rejoindre = code_du_lien()
+	if _a_rejoindre == "" and OS.has_feature("web"):
+		_a_rouvrir = _partie_recente()
 
 
 func conf() -> Dictionary:
 	return Donnees.ensemble
 
 
+## {hote} et {de_hote} : son nom, quand le lien le donne.
 func message(cle: String) -> String:
-	return str(conf().get("messages", {}).get(cle, cle))
+	var m := str(conf().get("messages", {}).get(cle, cle))
+	if not ("hote}" in m):
+		return m
+	var de := "de l'hôte" if hote_nom == "" else ("d'" if hote_nom.left(1).to_lower() in "aeiouyhéèêàâîô" else "de ") + hote_nom
+	m = m.format({"hote": "l'hôte" if hote_nom == "" else hote_nom, "de_hote": de})
+	return m.left(1).to_upper() + m.substr(1)
 
 
 func possible() -> bool:
@@ -80,10 +94,30 @@ static func code_du_lien() -> String:
 	return c
 
 
+## Le nom de l'hôte que porte le lien : écrit par quelqu'un d'autre, on n'en garde que des lettres.
+static func nom_du_lien() -> String:
+	if not OS.has_feature("web"):
+		return ""
+	return nom_propre(str(JavaScriptBridge.eval("new URLSearchParams(location.search).get('chez') || ''", true)))
+
+
+static func nom_propre(n: String) -> String:
+	var r := RegEx.new()
+	r.compile("[^\\p{L} '-]")
+	return r.sub(n, "", true).strip_edges().left(16)
+
+
+## Le lien reçu d'un ami : on entre chez lui (partie_carte.ouvrir_invitation). [code, nom] ou [].
+func invitation() -> Array:
+	return [_a_rejoindre, nom_du_lien()] if _a_rejoindre != "" and _a_rejoindre != ma_partie() else []
+
+
 func lien() -> String:
 	if not OS.has_feature("web"):
 		return code
-	return str(JavaScriptBridge.eval("location.origin + location.pathname", true)) + "?rejoindre=" + code
+	var nom := nom_propre(str(Etat.membre(partie.humain.membre_id).get("nom", ""))) if partie.humain else ""
+	return str(JavaScriptBridge.eval("location.origin + location.pathname", true)) + "?rejoindre=" + code \
+		+ ("&chez=" + nom.uri_encode() if nom != "" else "")
 
 
 func copier() -> void:
@@ -98,6 +132,23 @@ func peut_partager() -> bool:
 
 func partager() -> void:
 	JavaScriptBridge.eval("navigator.share({url: %s}).catch(function(){})" % JSON.stringify(lien()), true)
+
+
+## Recharge la page avec la dernière version du jeu : ses fichiers sont relus chez le serveur, sinon le
+## navigateur peut ressortir les anciens. Le lien reste dans l'adresse, l'hôte rouvre sa partie.
+func recharger() -> void:
+	partie.sauvegarder()
+	if etat == "hote":
+		_noter_partie(code)
+	if OS.has_feature("web"):
+		JavaScriptBridge.eval("""(function() {
+			var f = performance.getEntriesByType('resource').map(function(e) { return e.name })
+				.filter(function(n) { return n.indexOf(location.origin) === 0 && /\\.(js|pck|wasm)(\\?|$)/.test(n) });
+			f.push(location.origin + location.pathname);
+			var fin = function() { location.reload() };
+			setTimeout(fin, 60000);
+			Promise.all(f.map(function(n) { return fetch(n, {cache: 'no-cache'}).then(function(r) { return r.blob() }) })).then(fin, fin);
+		})()""", true)
 
 
 func _oublier_lien() -> void:
@@ -116,6 +167,7 @@ func _nouvelle_liaison() -> void:
 	_liaison.parti.connect(_sur_parti)
 	_liaison.recu.connect(_sur_message)
 	_liaison.echec.connect(_sur_echec)
+	_liaison.attend.connect(_sur_attente)
 
 
 func _fermer_liaison() -> void:
@@ -173,12 +225,18 @@ func chercher() -> void:
 			_fermer_voisinage()
 			_passer("echec")
 		else:
-			rejoindre(c))
+			rejoindre(c, _nom_choisi))
 	_passer("recherche")
 	_voisins.chercher()
 
 
+var _nom_choisi := ""
+
+
 func demander(src: String) -> void:
+	for v in voisins():
+		if v["src"] == src:
+			_nom_choisi = nom_propre(str(v["nom"]))
 	_voisins.demander(src, str(Etat.membre(partie.humain.membre_id).get("nom", "")))
 	_passer("demande")
 
@@ -219,6 +277,8 @@ func inviter(c := "") -> void:
 	en_pause = false
 	_nouvelle_liaison()
 	rouverte = c != ""
+	a_recharger = false
+	raison = ""
 	_passer("ouverture")
 	_liaison.ouvrir(c)
 
@@ -226,21 +286,40 @@ func inviter(c := "") -> void:
 ## Le code de la partie ouverte par cet appareil, "" s'il l'a refermée : l'hôte qui ouvre ou recharge
 ## son propre lien retrouve sa partie, il n'attend pas un hôte qui serait lui-même.
 func ma_partie() -> String:
+	return str(_carnet().get("code", ""))
+
+
+## La même, si le jeu tournait encore il y a peu : un téléphone ferme la page quand on va envoyer le
+## lien ; en revenant, la partie se rouvre d'elle-même et les amis qui attendent entrent.
+func _partie_recente() -> String:
+	var c := _carnet()
+	var age := Time.get_unix_time_from_system() - float(c.get("vue", 0.0))
+	return str(c.get("code", "")) if age < float(conf().get("reouverture_auto_s", 3600.0)) else ""
+
+
+func _carnet() -> Dictionary:
+	var t := ""
 	if OS.has_feature("web"):
-		return str(JavaScriptBridge.eval("(function() { try { return localStorage.getItem('aube_partie_ouverte') || '' } catch (e) { return '' } })()", true))
-	var f := FileAccess.open(FICHIER_HOTE, FileAccess.READ)
-	var d = JSON.parse_string(f.get_as_text()) if f else null
-	return str(d.get("code", "")) if d is Dictionary else ""
+		t = str(JavaScriptBridge.eval("(function() { try { return localStorage.getItem('aube_partie_ouverte') || '' } catch (e) { return '' } })()", true))
+		if t != "" and not t.begins_with("{"):
+			return {"code": t}        # noté par une version d'avant le 23/12
+	else:
+		var f := FileAccess.open(FICHIER_HOTE, FileAccess.READ)
+		t = f.get_as_text() if f else ""
+	var d = JSON.parse_string(t) if t != "" else null
+	return d if d is Dictionary else {}
 
 
 func _noter_partie(c: String) -> void:
+	_t_vue = 0.0
+	var t := JSON.stringify({"code": c, "vue": Time.get_unix_time_from_system()}) if c != "" else ""
 	if OS.has_feature("web"):
 		# écrit sur-le-champ et vu par les autres onglets, au contraire des fichiers du jeu
-		JavaScriptBridge.eval("try { localStorage.setItem('aube_partie_ouverte', %s) } catch (e) {}" % JSON.stringify(c), true)
+		JavaScriptBridge.eval("try { localStorage.setItem('aube_partie_ouverte', %s) } catch (e) {}" % JSON.stringify(t), true)
 		return
 	var f := FileAccess.open(FICHIER_HOTE, FileAccess.WRITE)
 	if f:
-		f.store_string(JSON.stringify({"code": c}))
+		f.store_string(t)
 
 
 ## Un lien a été ouvert : chez l'hôte qui l'a envoyé, sa partie se rouvre ; chez un ami, il entre.
@@ -252,17 +331,30 @@ func suivre_lien(c: String) -> void:
 		rejoindre(c)
 
 
-func rejoindre(c: String) -> void:
+## nom : celui de l'hôte, s'il est connu ; personne : le personnage composé sur l'écran d'arrivée.
+func rejoindre(c: String, nom := "", personne := {}) -> void:
 	if not _libre():
 		return
 	_fermer_voisinage()
 	code = c
+	hote_nom = nom
+	raison = ""
+	a_recharger = false
 	partie.sauvegarder()
-	_personne = Apparence.de_membre(Etat.membre(partie.humain.membre_id)) if partie.humain else {}
+	_personne = personne
+	if personne.is_empty() and partie.humain:
+		_personne = Apparence.de_membre(Etat.membre(partie.humain.membre_id))
 	_t_accueil = 0.0
 	_nouvelle_liaison()
 	_passer("connexion")
 	_liaison.rejoindre(c)
+
+
+func oublier_invitation() -> void:
+	_a_rejoindre = ""
+	hote_nom = ""
+	_oublier_lien()
+	arreter()
 
 
 ## Fin du jeu à plusieurs, des deux côtés : l'hôte continue seul, l'invité retrouve son monde.
@@ -284,37 +376,66 @@ func arreter() -> void:
 	en_pause = false
 	_charge = false
 	_moi = 0
-	_envoyees = 0
-	_faites = 0
-	_en_cours = []
+	raison = ""
+	a_recharger = false
 	Etat.invite = false
 	Etat.diriges.clear()
 	_oublier_lien()
 	_passer("seul")
 	if etait_invite:
+		partie.fermer_invitation()
 		get_tree().paused = false
 		Engine.time_scale = 1.0
 		partie.vitesse_index = 0
 		if Etat.lire_sauvegarde().is_empty():
-			await partie.nouvelle_partie(Etat.graine_neuve())
+			partie._premiere_partie()
 		else:
 			await partie.charger()
 
 
 func _sur_echec(cle: String) -> void:
 	raison = cle
-	if etat == "invite":
+	if Etat.invite and _charge:
 		return
+	if etat == "hote":           # la partie a été reprise dans un autre onglet
+		for id in _pairs.keys():
+			_rendre(id)
+		joueurs = []
+		en_pause = false
 	_fermer_liaison()
 	_fermer_voisinage()
-	_oublier_lien()
+	if _auto:
+		_auto = false
+		_passer("seul")       # rouverte d'elle-même : le joueur n'a rien demandé, il peut inviter à nouveau
+		return
 	_passer("echec")
+
+
+## Invité pas encore entré, hôte dont le lien n'est pas prêt : on dit pourquoi, la liaison réessaie seule.
+func _sur_attente(cle: String) -> void:
+	if etat in ["connexion", "ouverture"] and cle != raison:
+		raison = cle
+		change.emit()
+
+
+## Ce que l'invité lit pendant qu'il attend : où l'on en est, sinon ce qui manque et qui doit agir.
+func ou_en_est_on() -> String:
+	if etat == "invite" or _entree:
+		return message("monde")
+	if etat == "echec" or raison != "":
+		return message(raison)
+	if _liaison != null and _liaison.relies().has(1):
+		return message("trouve")
+	return message("connexion")
 
 
 func _sur_prete(c: String) -> void:
 	code = c
 	if etat == "ouverture":
 		_noter_partie(c)
+		if _auto:
+			_auto = false
+			Etat.dire(message("rouverte"))
 		_passer("hote")
 		if not directe:
 			_se_montrer()
@@ -322,6 +443,10 @@ func _sur_prete(c: String) -> void:
 
 func _sur_relie(id: int) -> void:
 	if etat == "connexion" and id == 1:
+		_t_accueil = 0.0
+		if raison != "version_hote":
+			raison = ""
+		change.emit()
 		_liaison.envoyer(1, {"t": "bonjour", "version": version(), "joueur": _identite(), "personne": _personne})
 
 
@@ -332,9 +457,23 @@ func _sur_parti(id: int) -> void:
 		if not m.is_empty():
 			Etat.dire(message("depart") % m["nom"])
 		change.emit()
-	elif id == 1 and etat in ["invite", "connexion"]:
-		Etat.dire(message("hote_parti"))
-		arreter()
+	elif id == 1 and etat in ["invite", "connexion"] and _liaison != null:
+		_reprendre()
+
+
+## Invité : la liaison est tombée sans que l'hôte ait fermé sa partie. On la rétablit tout seul ; en
+## revenant, il retrouve le même personnage. Le monde reste figé en attendant.
+func _reprendre() -> void:
+	_liaison.relancer.call_deferred()
+	if _entree:
+		return                # le monde finit de se charger ; _entrer reprendra ensuite
+	var jouait := _charge
+	_charge = false
+	joueurs = []
+	raison = "coupure"
+	_passer("connexion")
+	if jouait:
+		partie.hud.montrer_ensemble()
 
 
 ## Le personnage d'un invité parti redevient un villageois comme les autres.
@@ -385,15 +524,13 @@ func _sur_message(id: int, m: Dictionary) -> void:
 		return
 	match str(m.get("t", "")):
 		"refus":
-			raison = str(m.get("raison", "liaison"))
-			_fermer_liaison()
-			_oublier_lien()
-			_passer("echec")
+			_refuse(str(m.get("raison", "complet")), str(m.get("version", "")))
 		"monde":
 			if etat == "connexion":
 				_entrer(m)
-		"adieu":
-			_sur_parti(1)
+		"adieu" when not _entree:
+			Etat.dire(message("hote_parti"))
+			arreter()
 		"p":
 			if _charge:
 				_placer(m)
@@ -411,6 +548,20 @@ func _sur_message(id: int, m: Dictionary) -> void:
 				_voir(str(m.get("quoi", "")), m.get("v"))
 
 
+## L'hôte n'a pas voulu : complet, ou deux versions différentes. C'est à celui dont le jeu est le plus
+## ancien de recharger sa page ; si c'est l'hôte, on l'attend.
+func _refuse(cle: String, sa_version: String) -> void:
+	if cle == "version" and sa_version < version():
+		raison = "version_hote"
+		_liaison.relancer.call_deferred()
+		change.emit()
+		return
+	_fermer_liaison()
+	raison = cle
+	a_recharger = cle == "version"
+	_passer("echec")
+
+
 # ------------------------------------------------------------------ côté hôte
 func _accueillir(id: int, m: Dictionary) -> void:
 	if _pairs.has(id):
@@ -418,17 +569,25 @@ func _accueillir(id: int, m: Dictionary) -> void:
 	var refus := ""
 	if str(m.get("version", "")) != version():
 		refus = "version"
-	elif _pairs.size() + 1 >= int(conf().get("joueurs_max", 4)) or partie.humain == null or not Etat.vivant:
+		if str(m.get("version", "")) > version() and not a_recharger:
+			a_recharger = true
+			Etat.dire(message("a_recharger"))
+			change.emit()
+			if partie.hud._panneau == null:
+				partie.hud.montrer_ensemble()
+	else:
+		_congedier_double(str(m.get("joueur", "")).left(32))
+	if refus == "" and (_pairs.size() + 1 >= int(conf().get("joueurs_max", 4)) or partie.humain == null or not Etat.vivant):
 		refus = "complet"
 	if refus != "":
-		_liaison.envoyer(id, {"t": "refus", "raison": refus})
+		_liaison.envoyer(id, {"t": "refus", "raison": refus, "version": version()})
 		return
 	var personne = m.get("personne")
 	var membre := _membre_de(str(m.get("joueur", "")).left(32), personne if personne is Dictionary else {})
 	var rang := 1
 	while _pairs.values().any(func(p): return p["rang"] == rang):
 		rang += 1
-	_pairs[id] = {"membre": membre, "rang": rang}
+	_pairs[id] = {"membre": membre, "rang": rang, "joueur": str(m.get("joueur", "")).left(32)}
 	_equiper_invite(membre)
 	_lister()
 	partie.monde.vers_dict()      # les objets proches notent leur état avant l'envoi
@@ -439,6 +598,14 @@ func _accueillir(id: int, m: Dictionary) -> void:
 	_liaison.envoyer(id, {"t": "monde", "c": JSON.stringify(c), "membre": membre, "joueurs": joueurs})
 	Etat.dire(message("arrivee") % Etat.membre(membre)["nom"])
 	change.emit()
+
+
+## Le même joueur revient avant que sa liaison d'avant soit tenue pour morte : elle est fermée.
+func _congedier_double(joueur: String) -> void:
+	for id in _pairs.keys():
+		if joueur != "" and _pairs[id].get("joueur", "") == joueur:
+			_liaison.envoyer(id, {"t": "adieu"})
+			_rendre(id)
 
 
 ## Le membre d'un joueur : le sien s'il revient, sinon un nouveau venu près de l'hôte.
@@ -604,10 +771,13 @@ const FORMES := {
 	"combiner": [TYPE_DICTIONARY, TYPE_STRING, TYPE_INT], "apprendre": [TYPE_STRING], "manger": [TYPE_STRING],
 	"equiper": [TYPE_STRING], "choisir_case": [TYPE_STRING], "ranger_en_case": [TYPE_STRING, TYPE_STRING], "desequiper": [TYPE_STRING],
 	"porter": [TYPE_STRING], "enlever": [TYPE_STRING], "deposer": [TYPE_STRING, TYPE_INT, TYPE_BOOL],
-	"reprendre": [TYPE_STRING, TYPE_INT], "poser_a_terre": [TYPE_STRING, TYPE_INT], "evenement": [TYPE_STRING],
+	"reprendre": [TYPE_STRING, TYPE_INT], "au_lieu": [TYPE_DICTIONARY, TYPE_STRING], "poser_a_terre": [TYPE_STRING, TYPE_INT], "jeter": [TYPE_STRING, TYPE_INT],
+	"evenement": [TYPE_STRING],
 	"appeler": [TYPE_DICTIONARY], "poser_chantier": [TYPE_STRING, TYPE_VECTOR2], "demonter": [TYPE_DICTIONARY],
 	"deplacer_chantier": [TYPE_DICTIONARY, TYPE_VECTOR2], "deconstruire": [TYPE_DICTIONARY], "tache": [TYPE_INT, TYPE_STRING],
 	"mettre": [TYPE_STRING], "poser_creatif": [TYPE_STRING, TYPE_VECTOR2], "gommer": [TYPE_DICTIONARY],
+	"finir_cercle": [TYPE_VECTOR2],
+	"meubler": [TYPE_STRING, TYPE_VECTOR2], "deplacer_meuble": [TYPE_DICTIONARY, TYPE_VECTOR2], "reprendre_meuble": [TYPE_DICTIONARY],
 }
 
 
@@ -627,6 +797,9 @@ func _executer(id: int, h: Node2D, nom: String, a: Array) -> void:
 			if ok and o.def.has("chasse") and not o.abattue:
 				Chasse.accompagner(o, h, Chasse.coup(Chasse.arme(o.def))["duree"])
 			o.agir(h.membre_id)
+			if ok and o.est_habitation():
+				partie.interieurs.ouvrir(o)
+				passage = "habitation"
 			if ok and passage != "":
 				if passage == "interieur":
 					partie.monde.gen.ouvrir_grotte(partie.cle_grotte(o), o.position, partie.monde.biome_a(o.position), o.habitee)
@@ -649,6 +822,11 @@ func _executer(id: int, h: Node2D, nom: String, a: Array) -> void:
 			if a[1] >= 0 and a[1] < tr.size():
 				o.call(nom, tr[a[1]])
 			_oublier_passager(o)
+		"au_lieu":
+			var o: Node = partie.monde.trouver(a[0])
+			if o != null:
+				partie.faire_au_lieu(o, a[1])
+				_oublier_passager(o)
 		"combiner":
 			var r: Dictionary = camp.recette(a[1])
 			if not r.is_empty():
@@ -660,7 +838,7 @@ func _executer(id: int, h: Node2D, nom: String, a: Array) -> void:
 			Etat.manger(h.membre_id, a[0])
 		"evenement":
 			Etat.signaler(a[0])
-		"equiper", "desequiper", "choisir_case", "ranger_en_case", "porter", "enlever", "deposer", "reprendre", "mettre":
+		"equiper", "desequiper", "choisir_case", "ranger_en_case", "porter", "enlever", "deposer", "reprendre", "jeter", "mettre":
 			Etat.callv(nom, a)
 		"poser_creatif":
 			if Etat.creatif and Donnees.objets.has(a[0]) and a[1].is_finite():
@@ -684,10 +862,29 @@ func _executer(id: int, h: Node2D, nom: String, a: Array) -> void:
 			var o: Node = partie.monde.trouver(a[0])
 			if o != null and a[1].is_finite():
 				camp.deplacer_chantier(o, a[1])
+		"finir_cercle":
+			Defrichage.finir_cercle(partie.monde, a[0], h)
+		"meubler":
+			var r: Dictionary = camp.recette(a[0])
+			if not r.is_empty() and a[1].is_finite() and _chez_lui(h, a[1]):
+				partie.interieurs.poser(r, a[1])
+		"deplacer_meuble":
+			var o: Node = partie.monde.trouver(a[0])
+			if o != null and a[1].is_finite() and _chez_lui(h, o.position):
+				partie.interieurs.deplacer(o, a[1])
+		"reprendre_meuble":
+			var o: Node = partie.monde.trouver(a[0])
+			if o != null and _chez_lui(h, o.position):
+				partie.interieurs.reprendre(o)
 		"tache":
 			var v = partie.humains.get(a[0])
 			if v != null and not Etat.diriges.has(a[0]) and (a[1] == "libre" or not camp.tache_def(a[1]).is_empty()):
 				v.confier(a[1])
+
+
+## Un invité n'aménage que la pièce où il se tient.
+func _chez_lui(h: Node2D, p: Vector2) -> bool:
+	return partie.monde.dedans(p) and partie.monde.lieu(p) == partie.monde.lieu(h.position)
 
 
 func _oublier_passager(o: Node) -> void:
@@ -764,12 +961,20 @@ func _entrer(m: Dictionary) -> void:
 		_sur_echec("version")
 		return
 	_moi = int(m.get("membre", 0))
+	_envoyees = 0
+	_faites = 0
+	_en_cours = []
 	c["selection"] = _moi
 	Etat.invite = true           # à partir d'ici plus rien ne touche à la sauvegarde de ce joueur
+	_entree = true
 	_passer("invite")
 	partie.hud.fermer_panneau()
 	await partie.charger(c)
+	_entree = false
 	if etat != "invite":
+		return
+	if _liaison == null or not _liaison.relies().has(1):
+		_reprendre()             # coupé pendant le chargement
 		return
 	joueurs = m.get("joueurs", [])
 	for id in partie.humains:
@@ -777,6 +982,7 @@ func _entrer(m: Dictionary) -> void:
 			partie.humains[id].confier_a_un_joueur()
 	_charge = true
 	_marquer()
+	partie.fermer_invitation()
 	Etat.dire(message("rejoint"))
 	change.emit()
 
@@ -837,14 +1043,19 @@ func _actualiser(m: Dictionary) -> void:
 
 
 func _process(delta: float) -> void:
-	if partie == null or partie.monde == null or partie.humain == null:
+	if partie == null:
 		return
-	if etat == "connexion" and _liaison != null and _liaison.relies().has(1):
-		# relié, mais l'hôte ne répond pas : son jeu est caché, donc arrêté
-		_t_accueil += delta / maxf(0.01, Engine.time_scale)
-		if _t_accueil > float(conf().get("delai_accueil_s", 20.0)):
-			_sur_echec("hote_cache")
-			return
+	if etat == "connexion":
+		if Etat.invite:
+			get_tree().paused = true
+		if _liaison != null and _liaison.relies().has(1) and not _liaison.recoit():
+			# relié, mais l'hôte ne répond pas : son jeu est caché, donc arrêté ; il répondra en revenant
+			_t_accueil += delta / maxf(0.01, Engine.time_scale)
+			if _t_accueil > float(conf().get("delai_accueil_s", 8.0)):
+				_t_accueil = 0.0
+				_sur_attente("hote_cache")
+	if partie.monde == null or partie.humain == null:
+		return
 	# par un lien, l'arrivant compose d'abord son personnage : on attend que son écran se soit effacé
 	if _a_rejoindre != "" and partie.get("creation") == null and partie.hud.visible:
 		var c := _a_rejoindre
@@ -852,6 +1063,16 @@ func _process(delta: float) -> void:
 		suivre_lien(c)
 		partie.hud.montrer_ensemble()
 		return
+	if _a_rouvrir != "" and partie.get("creation") == null and partie.hud.visible:
+		var c := _a_rouvrir
+		_a_rouvrir = ""
+		if etat == "seul":
+			_auto = true
+			inviter(c)
+	if etat == "hote":
+		_t_vue += delta
+		if _t_vue > 30.0:
+			_noter_partie(code)
 	if not actif():
 		return
 	if get_tree().paused != en_pause:

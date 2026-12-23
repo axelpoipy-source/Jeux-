@@ -136,6 +136,21 @@ func points_de_pratique() -> int:
 	return maxi(1, int(l[mini(rang, l.size() - 1)]))
 
 
+## Assez de points en attente : s'exercer n'en rapporte plus tant qu'on ne les dépense pas
+## (« pratique_reserve » fois le « ? » le plus cher de l'arbre). Sans cela, la tribu en entassait une
+## centaine en cherchant le fer, puis apprenait 19 savoirs en quelques minutes. Les découvertes
+## comptent toujours, et on peut toujours s'offrir n'importe quel « ? ».
+func reserve_pleine() -> bool:
+	var fois := float(conf().get("pratique_reserve", 0))
+	if fois <= 0.0:
+		return false
+	var cher := 0
+	for t in Donnees.technologies:
+		if etat(t["id"]) == ECLAIREE:
+			cher = maxi(cher, prix(t["id"]))
+	return cher > 0 and points >= cher * fois
+
+
 ## Ajoute des points (découverte) ; « raison » sert à l'affichage (recette, evenement, membre).
 func gagner(n: int, raison := "") -> void:
 	if n <= 0 or not Etat.en_cours or Etat.invite or Etat.creatif:
@@ -157,6 +172,8 @@ func noter_evenement(ev: String, premiere_fois: bool) -> void:
 	for motif in conf().get("ignores", []):
 		if ev.match(str(motif)):
 			return
+	if reserve_pleine():
+		return
 	pratique += 1
 	if pratique >= tous:
 		pratique = 0

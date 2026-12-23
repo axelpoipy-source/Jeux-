@@ -10,7 +10,8 @@ et des paysans ; une transition en trois temps.
 2. **Antiquité, dès le bronze maîtrisé** (fait, 23/12) : on garde son personnage, mais la construction passe
    par une vue d'en haut, « un peu comme si on était un dieu ». La cité vit seule.
 3. **Moyen Âge** (fait, 23/12 ; moment supposé, à confirmer avec Axel) : on gouverne sans personnage incarné.
-   Commence à la charrue lourde ; pour le déplacer, changer `savoir` dans `data/regne.json`.
+   Commence à la charrue lourde, dans une ville d'au moins 1 000 habitants ; pour le déplacer, changer `savoir` et
+   `habitants_min` dans `data/regne.json`.
 
 ## Étape 2 en jeu
 
@@ -41,9 +42,9 @@ et des paysans ; une transition en trois temps.
 
 - **Le règne** : la vue d'en haut ne se quitte plus, « Marcher » laisse la place à « Expéditions » et « Gouverner ».
   Celui qu'on dirigeait devient le souverain et vit près du feu. Échap ouvre les réglages. Le guide se tait.
-- **Titre** : chef, puis roi ou reine à 400 habitants, empereur ou impératrice à 3 000, maire à la révolution industrielle.
+- **Titre** : chef, puis roi ou reine à 2 000 habitants, empereur ou impératrice à 4 000, maire à la révolution industrielle.
   Il fixe le nombre de décrets et d'expéditions à la fois, et ne se perd pas.
-- **Lignée** : un souverain vieillit d'un an par journée, meurt entre 56 et 74 ans (jamais avant 12 ans de règne). Le plus
+- **Lignée** : un souverain vieillit d'un an par journée, meurt entre 42 et 62 ans (jamais avant 10 ans de règne). Le plus
   jeune adulte de la tribu prend sa place aussitôt, et le joueur peut en préférer un autre. Chacun a un caractère qui aide
   la cité. Ses quatre dernières années, une phrase prévient que la succession approche. Sans héritier, un enfant de la cité se présente : la vieillesse ne fait jamais perdre la partie.
 - **Décrets** : moissons, grands travaux, fêtes, écoles. Chacun donne et coûte.
@@ -62,6 +63,10 @@ et des paysans ; une transition en trois temps.
 
 ## Rythme voulu
 
-Une journée dure 6 minutes. En suivant les conseils de la barre d'en haut, une cité compte environ 110 habitants après
-30 minutes, 350 après une heure et 1 500 après deux heures, si les savoirs suivent. Sans rien tracer, elle s'arrête vers
+Une journée dure 6 minutes. Mesuré le 23/12 par le joueur automatique (`tests/joueur_auto.gd`, départ au bronze,
+4 parties de 3 h, aucune mort) : 100 habitants entre 28 et 38 minutes, 350 entre 48 et 63 minutes, 500 entre 55 et
+69 minutes, puis le plafond de 800 vers 1 h 20 tant que l'alphabet n'est pas acquis. Après l'alphabet, 1 000 habitants
+en 5 à 10 minutes, 2 000 vers 15 à 27 minutes, 5 000 en 50 minutes environ. L'alphabet demande d'avoir réduit du fer :
+deux parties sur quatre l'ont eu (73 et 158 minutes), les deux autres sont restées à 800, faute de bas fourneau. Au
+plafond, la barre d'en haut dit donc le geste qui manque (« plafond_geste »). Sans rien tracer, la cité s'arrête vers
 50 habitants, sans mourir. Le conseil « trace des champs » ne vient que si les champs tracés ne suffisent pas.

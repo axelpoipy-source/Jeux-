@@ -1,9 +1,10 @@
 class_name Calendrier
 extends Control
 ## Le petit calendrier à côté du cadran des saisons (demande d'Axel, 23/12 : « un compteur de jour,
-## mois, année… un calendrier qui défile »). Une plaque à la matière de l'âge, percée de trois
-## fenêtres ; à l'aube, le rouleau du jour tourne, et avec lui celui du mois ou de l'année quand ils
-## changent. Tout se déduit du temps de jeu (Etat.date), rien n'est gardé.
+## mois, année… un calendrier qui défile », puis « plus Cro-Magnon »). À la préhistoire, une dalle de
+## pierre serrée de cuir, peinte en brun ; ensuite une plaque à la matière de l'âge. À l'aube, le jour
+## défile, et avec lui le mois ou l'année quand ils changent. Tout se déduit du temps de jeu
+## (Etat.date), rien n'est gardé.
 ## Réglages : data/saisons.json « calendrier » ; dessins : outils/assets_cadran.py.
 
 const CASES := ["jour", "mois", "annee"]
@@ -103,15 +104,58 @@ func _dessiner_rouleau(c: String, f: Control) -> void:
 	_ecrire(f, ici, (1.0 - tour) * f.size.y)
 
 
-## Un mot centré dans sa fenêtre, descendu de dy ; écrit au pixel d'écran, comme les chiffres des jauges.
+## Un mot centré dans son creux, descendu de dy, signe par signe ; toujours au pixel fin.
 func _ecrire(f: Control, texte: String, dy: float) -> void:
+	var signes: Dictionary = _forme()["signes"]
 	var fin := float(Donnees.ECHELLE_ART)
-	var corps := int(_forme().get("police", 13))
-	var police := get_theme_default_font()
-	var l := police.get_string_size(texte, HORIZONTAL_ALIGNMENT_LEFT, -1, corps).x
-	var p := Vector2(roundf((f.size.x * fin - l) / 2.0), roundf((f.size.y / 2.0 + dy) * fin + corps * 0.36))
-	f.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE / fin)
-	f.draw_string(police, p, texte, HORIZONTAL_ALIGNMENT_LEFT, -1, corps, Donnees.couleur(str(_conf().get("encre", "brun_1"))))
+	var t := Donnees.texture(str(signes["image"]))
+	if t == null:
+		return
+	if large_mot(texte, signes) > f.size.x * fin:       # après l'an 99, le nombre seul
+		texte = texte.get_slice(" ", texte.get_slice_count(" ") - 1)
+	var larges := largeurs(signes)
+	var case := Vector2(signes["case"][0], signes["case"][1])
+	var x := roundf((f.size.x * fin - large_mot(texte, signes)) / 2.0)
+	# le corps du signe est centré, l'accent dépasse au-dessus
+	var y := roundf((f.size.y / 2.0 + dy) * fin - float(signes["accent"]) - (float(signes["hauteur"]) + float(signes["trait"])) / 2.0)
+	for c in texte:
+		if c == " ":
+			x += ESPACE * float(signes["trait"])
+			continue
+		var rang := str(_conf()["alphabet"]).find(c)
+		f.draw_texture_rect_region(t, Rect2(Vector2(x, y) / fin, case / fin), Rect2(Vector2(rang * case.x, 0) / fin, case / fin))
+		x += larges[rang] + entre(signes)
+
+
+const ESPACE := 2.0             # entre deux mots, en épaisseurs de trait
+static var _largeurs: Dictionary = {}
+
+
+static func entre(signes: Dictionary) -> int:
+	return maxi(1, int(float(signes["trait"]) / 1.4))
+
+
+## Largeur de chaque signe, en pixels fins, lue une fois dans l'image : rien à déclarer.
+static func largeurs(signes: Dictionary) -> Array:
+	var image := str(signes["image"])
+	if not _largeurs.has(image):
+		var liste := []
+		var img := Donnees.texture(image).get_image()
+		if img.is_compressed():
+			img.decompress()
+		var l := int(signes["case"][0])
+		for k in str(_conf()["alphabet"]).length():
+			var r := img.get_region(Rect2i(k * l, 0, l, img.get_height())).get_used_rect()
+			liste.append(r.end.x)
+		_largeurs[image] = liste
+	return _largeurs[image]
+
+
+static func large_mot(texte: String, signes: Dictionary) -> float:
+	var l := -float(entre(signes))
+	for c in texte:
+		l += ESPACE * float(signes["trait"]) if c == " " else float(largeurs(signes)[str(_conf()["alphabet"]).find(c)] + entre(signes))
+	return l
 
 
 ## Ce que dit le calendrier touché ou survolé : la date en toutes lettres et la durée d'un mois.
