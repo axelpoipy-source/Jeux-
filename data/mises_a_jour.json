@@ -12,6 +12,10 @@
         {
           "icone": "ui/couronne.png",
           "texte": "Tu gouvernes sans personnage plus tard : l'Antiquité se vit d'abord à pied."
+        },
+        {
+          "icone": "ui/icone_camp.png",
+          "texte": "Dans une partie en cours, tu gardes tous les savoirs déjà appris."
         }
       ]
     },
