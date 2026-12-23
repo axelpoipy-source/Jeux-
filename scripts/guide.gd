@@ -429,6 +429,8 @@ func _process(delta: float) -> void:
 		if _attente_cible <= 0.0:
 			_attente_cible = 0.5
 			_cible = cible_actuelle()
+			_suivre_detour()
+			_devoiler()
 	_afficher(pause)
 
 
@@ -828,6 +830,133 @@ func _eau_pres(p: Vector2):
 	return null
 
 
+# ------------------------------------------------------------------ contourner l'eau
+## La flèche allait tout droit, et menait dans la mer (critique du 23/12). S'il y a un lac, un fleuve ou
+## la mer sur la ligne, un chemin à pied se cherche sur une grille large (« detour_pas_px »), quelques
+## cases par image, et la flèche montre le point le plus loin de ce chemin qu'on rejoint en ligne droite.
+var _chemin: PackedVector2Array = []
+var _chemin_vers := Vector2.INF
+var _chemin_cherche := false
+var _chemin_rang := 0
+var _etape_detour := Vector2.INF
+
+
+func _point_cible() -> Vector2:
+	if _cible.has("objet") and is_instance_valid(_cible["objet"]):
+		return _cible["objet"].position
+	return _cible.get("pos", Vector2.INF)
+
+
+func _suivre_detour() -> void:
+	_etape_detour = Vector2.INF
+	var but := _point_cible()
+	var m: Node = partie.monde
+	if but == Vector2.INF or not ("gen" in m) or m.gen == null:
+		return
+	var h: Vector2 = partie.humain.position
+	if m.sous_terre(h) or m.sous_terre(but) or m.gen._eau_sur_la_ligne(h, but) <= 0.0:
+		return
+	if _chemin_vers.distance_to(but) > 64.0:
+		if not _chemin_cherche:
+			_chercher_detour(h, but)
+		return
+	if _chemin.is_empty():
+		return      # pas de passage à pied : tout droit
+	# avancer sur le chemin, puis viser le plus loin qu'on rejoint sans eau
+	while _chemin_rang < _chemin.size() - 1 and h.distance_to(_chemin[_chemin_rang + 1]) <= h.distance_to(_chemin[_chemin_rang]):
+		_chemin_rang += 1
+	if h.distance_to(_chemin[_chemin_rang]) > 500.0:
+		_chemin_vers = Vector2.INF      # parti ailleurs : à refaire
+		return
+	for k in range(mini(_chemin_rang + 8, _chemin.size() - 1), _chemin_rang, -1):
+		if m.gen._eau_sur_la_ligne(h, _chemin[k]) <= 0.0:
+			_etape_detour = _chemin[k]
+			return
+	_etape_detour = _chemin[mini(_chemin_rang + 1, _chemin.size() - 1)]
+
+
+func _chercher_detour(de: Vector2, but: Vector2) -> void:
+	_chemin_cherche = true
+	var gen = partie.monde.gen
+	var pas := float(_conf().get("detour_pas_px", 64))
+	var reste := int(_conf().get("detour_cases_max", 9000))
+	var a := Vector2i((de / pas).round())
+	var b := Vector2i((but / pas).round())
+	var eau := {}
+	var mouille := func(p: Vector2) -> bool:
+		var s := Vector2i((p / gen.case_u).round())
+		if not eau.has(s):
+			eau[s] = gen.sommet_brut(s.x, s.y)[2] in ["mer", "douce", "fleuve"]
+		return eau[s]
+	# A* : des casiers par coût, sans tri
+	var cout := {a: 0.0}
+	var vient := {}
+	var vus := {}
+	var casiers := {}
+	var f0 := int(Vector2(b - a).length() * 4.0)
+	casiers[f0] = [a]
+	var f := f0
+	var arrivee = null
+	var vides := 0
+	while reste > 0 and vides < 40:
+		if not casiers.has(f) or casiers[f].is_empty():
+			f += 1
+			vides += 1
+			continue
+		vides = 0
+		var c: Vector2i = casiers[f].pop_back()
+		if vus.has(c):
+			continue
+		vus[c] = true
+		reste -= 1
+		if Vector2(b - c).length() < 1.5:
+			arrivee = c
+			break
+		if reste % 20 == 0:
+			await get_tree().process_frame
+			if partie == null or partie.monde == null or partie.monde.gen != gen:
+				_chemin_cherche = false
+				return
+		for dy in range(-1, 2):
+			for dx in range(-1, 2):
+				var v := c + Vector2i(dx, dy)
+				if v == c or vus.has(v):
+					continue
+				if [1.0, 0.75, 0.5, 0.25].any(func(q): return mouille.call((Vector2(c) + Vector2(dx, dy) * q) * pas)):
+					continue
+				var n: float = cout[c] + Vector2(dx, dy).length()
+				if n < cout.get(v, INF):
+					cout[v] = n
+					vient[v] = c
+					var fv := maxi(f, int((n + Vector2(b - v).length()) * 4.0))
+					casiers.get_or_add(fv, []).append(v)
+	_chemin = PackedVector2Array()
+	_chemin_rang = 0
+	_chemin_vers = but
+	if arrivee != null:
+		var c: Vector2i = arrivee
+		while true:
+			_chemin.append(Vector2(c) * pas)
+			if not vient.has(c):
+				break
+			c = vient[c]
+		_chemin.reverse()
+		_chemin.append(but)
+	_chemin_cherche = false
+
+
+## Ce que montre la flèche se voit à travers l'arbre qui le cache.
+func _devoiler() -> void:
+	var m: Node = partie.monde
+	if not ("a_voir" in m):
+		return
+	m.a_voir = _cible["objet"] if _cible.has("objet") and is_instance_valid(_cible["objet"]) else null
+	if m.a_voir != null and m.a_voir.position.distance_to(partie.humain.position) < 700.0:
+		for o in m.autour(m.a_voir.position, 160.0):
+			if o.has_method("surveiller_personnage"):
+				o.surveiller_personnage()
+
+
 # ------------------------------------------------------------------ affichage
 func _afficher(pause: bool) -> void:
 	var e := courant()
@@ -908,6 +1037,10 @@ func _placer_fleche(pause: bool) -> void:
 	# au fond d'une grotte, ce qu'on cherche dehors est d'abord derrière la sortie
 	if partie.monde.sous_terre(partie.humain.position) and not partie.monde.sous_terre(monde_pos):
 		monde_pos = partie.monde.gen.galerie(partie.monde.gen.rang_grotte(partie.humain.position)).sortie
+	if _etape_detour != Vector2.INF:
+		# de l'eau entre les deux : d'abord le prochain point du chemin qui la contourne
+		monde_pos = _etape_detour
+		pied = Vector2.INF
 	var ecran_px: Vector2 = partie.get_viewport().get_canvas_transform() * monde_pos
 	var p := ecran_px / float(Donnees.ECHELLE_ART)
 	var ecran := _ecran()

@@ -10,6 +10,8 @@
     "parole_par_mot_s": 0.45,
     "portee_sous_terre": 120,
     "anneaux_au_loin": 6,
+    "detour_pas_px": 64,
+    "detour_cases_max": 9000,
     "sortir": "Sors d'abord de la grotte",
     "attente": "Le savoir mûrit, patience…",
     "largeur": 160,
@@ -226,10 +228,21 @@
         }
       },
       {
+        "id": "batee",
+        "icone": "ui/ressources/batee.png",
+        "objectif": "Creuse une batée",
+        "explication": "Le cuivre seul reste mou : il lui faut de l'étain, caché dans les graviers des torrents. Pour les laver, creuse une batée à l'atelier, avec 2 bois et 2 éclats.",
+        "condition": {
+          "possede": {
+            "batee": 1
+          }
+        }
+      },
+      {
         "id": "etain",
         "icone": "ui/ressources/cassiterite.png",
         "objectif": "Trouve l'étain des torrents",
-        "explication": "Le cuivre seul reste mou. Suis la flèche jusqu'au torrent de montagne et lave ses graviers à la batée : il y dort des grains noirs, l'étain.",
+        "explication": "Suis la flèche jusqu'au torrent de montagne et lave ses graviers avec ta batée en main : il y dort des grains noirs, l'étain.",
         "condition": {
           "evenement": "extrait_cassiterite"
         }
@@ -249,7 +262,7 @@
         "id": "alliage",
         "icone": "ui/ressources/hache_bronze.png",
         "objectif": "Fonds ton premier bronze",
-        "explication": "Au four de fondeur, fonds ensemble le cuivre et l'étain : ta tribu entre dans l'âge du bronze !",
+        "explication": "Au four de fondeur, fonds ensemble le cuivre et l'étain : voici le premier métal dur de ta tribu !",
         "condition": {
           "evenement": "bronze_allie"
         }

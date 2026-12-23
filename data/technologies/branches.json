@@ -95,7 +95,7 @@
       "celebration": {
         "note": "Passage d'âge : quand le savoir d'entrée (« entree_id ») est maîtrisé, l'âge est atteint ; le jeu le célèbre (bandeau, message) et toute l'interface prend l'habillage de l'âge.",
         "titre": "L'âge du bronze",
-        "texte": "Le métal coule dans le moule : la tribu entre dans l'âge du bronze.",
+        "texte": "Ta tribu connaît le secret du métal dur : un nouvel âge commence.",
         "icone": "ui/ressources/bronze.png"
       },
       "interface": {
