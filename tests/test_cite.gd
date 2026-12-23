@@ -231,6 +231,15 @@ func _jouer() -> void:
 	c["lots"] = []
 	verifier(cite.parole() == str(cite.conf()["besoins"]["vivres"]), "pas de champs : « %s »" % cite.parole())
 	c["lots"] = gardes
+	c["vivres"] = 9000.0
+	var avant_plafond: float = c["population"]
+	maitriser(["ecriture", "lois_ecrites"])
+	c["population"] = float(cite.plafond())
+	c["vivres"] = float(cite.plafond()) * 3.0
+	cite._memo.clear()
+	verifier("bas fourneau" in cite.parole(), "au plafond, la cité dit le geste à faire : « %s »" % cite.parole())
+	c["population"] = avant_plafond
+	cite._memo.clear()
 	_etat.cite["vivres"] = 0.0
 	var p12: int = cite.population()
 	avancer(cite, 2.0)

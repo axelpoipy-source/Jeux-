@@ -29,6 +29,8 @@ métallique même en demandant du silex.
 ## Outils
 
 - `outils/pixellab/pl.py` : client (solde, tâches de fond, ZIP).
+- Après `integrer_heros.py`, `integrer_tenues.py` ou `integrer_tribu.py` : lancer `debords.py` (un pied trop
+  bas laissait un point noir au-dessus de la tête à la course, 23/12), puis `outils/outils_en_main.py`.
 - Héros : `anims_heros.py` (demandes), `integrer_heros.py` (feuilles `sprites/heros_pl*.png`, profil = est).
 - Sols : `sols_demandes.py` (un jeu de Wang standard par terrain) puis `sols_pixellab.py` : trait de
   séparation effacé, couleurs accordées à la palette du terrain (appariement de clarté par variante), planche

@@ -4,8 +4,8 @@ extends SceneTree
 ## touche rien ; un toucher bref touche encore. Dans le livre, glisser tourne la page, d'une ligne aussi.
 ## Usage : godot --headless --path . -s tests/test_defile.gd [-- fenêtre…]
 
-const FENETRES := ["camp", "tribu", "sac", "tri", "savoir", "fiche", "points", "menu", "aide", "commandes", "maj", "ensemble"]
-const DOIT_DEFILER := ["camp", "maj"]      # avec tout débloqué, elles dépassent forcément l'écran
+const FENETRES := ["camp", "tribu", "sac", "fabriquer", "tri", "savoir", "fiche", "points", "menu", "aide", "commandes", "maj", "ensemble"]
+const DOIT_DEFILER := ["camp", "maj", "fabriquer"]      # avec tout débloqué, elles dépassent forcément l'écran
 
 var p: Node
 var echecs := 0
@@ -122,7 +122,8 @@ func _jouer() -> void:
 		await _livre()
 		await _arbre()
 		await _emporter()
-		verifier(finis == 4, "toutes les vérifications sont allées au bout (%d sur 4)" % finis)
+		await _atelier()
+		verifier(finis == 5, "toutes les vérifications sont allées au bout (%d sur 5)" % finis)
 	h.fermer_panneau()
 	print("RÉUSSI" if echecs == 0 else "ÉCHOUÉ (%d)" % echecs)
 	quit(1 if echecs else 0)
@@ -249,4 +250,34 @@ func _emporter() -> void:
 		verifier(root.gui_is_dragging() == essai[1], "sac, doigt %s : %s" % ["vers le bas" if essai[1] else "vers le haut", "la chose suit" if essai[1] else "la liste défile, rien n'est emporté"])
 		_poser(m, false)
 		await _images()
+	finis += 1
+
+
+## Atelier avec bien plus de choses que l'écran n'en montre (critique du 23/12) : on atteint la dernière,
+## la toucher la pose sans que la liste remonte, et la glisser vers la peau l'y emporte.
+func _atelier() -> void:
+	var h: Node = p.hud
+	h.fermer_panneau()
+	h.pieces_atelier.clear()
+	h._ouvrir("fabriquer")
+	await _ouverte()
+	var a: Control = h._panneau.find_child("Atelier", true, false)
+	var l: ScrollContainer = a._stock
+	verifier(_cadre(l).end.y <= root.get_visible_rect().end.y, "atelier : la liste tient dans l'écran")
+	l.scroll_vertical = 100000
+	await _images()
+	var bas := l.scroll_vertical
+	var garnies := func(): return a._stock.get_child(-1).get_children().filter(func(x): return x.has_meta("ressource"))
+	var c: Control = garnies.call()[-1]
+	verifier(bas > 0 and _cadre(l).grow(1).encloses(_cadre(c)), "atelier : la dernière chose se voit en entier")
+	for i in 5:
+		await _glisser(_milieu(c), _milieu(c) + Vector2(2, 2))
+		await create_timer(0.4).timeout
+		c = garnies.call()[-1]
+	verifier(h.pieces_atelier.size() == 5 and absi(l.scroll_vertical - bas) <= Defile.JEU, "atelier : la toucher la pose, la liste ne remonte pas (%d pièces, %d puis %d)" % [h.pieces_atelier.size(), bas, l.scroll_vertical])
+	var zone := _cadre(a._zone)
+	await _glisser(_milieu(c), Vector2(zone.position.x + 60, zone.get_center().y))
+	await _images(4)
+	verifier(h.pieces_atelier.size() == 6, "atelier : glissée vers la peau, elle s'y pose (%d pièces)" % h.pieces_atelier.size())
+	h.pieces_atelier.clear()
 	finis += 1

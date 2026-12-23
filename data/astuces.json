@@ -270,7 +270,7 @@
       "id": "peaux",
       "rubrique": "outils",
       "titre": "Peaux",
-      "texte": "Les peaux du gibier, grattées et séchées, deviennent du cuir. Avec une aiguille en os, on coud des vêtements chauds.",
+      "texte": "Les peaux du gibier, tendues sur un cadre à tanner, deviennent du cuir : dresse-en un depuis Bâtiments. Avec une aiguille en os, on coud des vêtements chauds.",
       "declencheurs": [
         "signal:cuir_prepare",
         "signal:vetement_cousu"
@@ -338,7 +338,7 @@
       "id": "cuisson",
       "rubrique": "feu",
       "titre": "Cuisson",
-      "texte": "La viande et le poisson cuits nourrissent mieux et se gardent plus longtemps.",
+      "texte": "La viande et le poisson cuits nourrissent mieux et se gardent plus longtemps. Touche le feu : sa fenêtre montre tout ce qu'on peut y faire.",
       "declencheurs": [
         "signal:repas_cuisine"
       ]
@@ -404,7 +404,7 @@
       "id": "argile",
       "rubrique": "mines",
       "titre": "Argile",
-      "texte": "L'argile se prend sur les berges des rivières et au marais. Façonnée puis cuite près d'un feu, elle devient une poterie dure que l'eau ne défait plus.",
+      "texte": "L'argile se prend sur les berges des rivières et au marais. Façonnée puis cuite dans la fenêtre d'un feu, elle devient une poterie dure que l'eau ne défait plus.",
       "declencheurs": [
         "signal:argile_ramassee",
         "signal:pot_cuit"
@@ -641,7 +641,7 @@
       "id": "batiments",
       "rubrique": "survie",
       "titre": "Entrer dans un abri",
-      "texte": "Touche un abri, une hutte ou une maison pour y entrer : le mur s'efface et tu vois l'intérieur. Couche, foyer et établi ne s'utilisent que de dedans. Dedans, on a moins froid et la pluie ne passe pas. Pour sortir, marche simplement vers l'extérieur.",
+      "texte": "Touche un abri, une hutte ou une maison, ou marche dans sa porte, pour y entrer. Dedans, on a moins froid et la pluie ne passe pas. Le bouton des bâtiments montre alors ce que tu peux y installer : lit, natte, foyer, table, panier… Touche un meuble pour le déplacer. Pour sortir, marche vers la porte.",
       "declencheurs": [
         "signal:batiment_entre",
         "signal:abri_branches_construit"
@@ -690,7 +690,7 @@
       "id": "pot_au_feu",
       "rubrique": "feu",
       "titre": "Le pot sur le feu",
-      "texte": "Un pot au sac et un feu tout près : grain et farine font une bouillie, les légumes une soupe qui désaltère.",
+      "texte": "Touche un feu : une fois la cuisine au pot apprise, grain et farine font une bouillie, les légumes une soupe qui désaltère.",
       "declencheurs": [
         "signal:plat_mijote",
         "signal:pot_cuit"

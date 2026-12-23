@@ -5,12 +5,12 @@ extends SceneTree
 ##   godot --path . -s tests/capture_poste.gd -- dossier_sortie [largeur hauteur]
 ## Écrit : four_potier.png (prêt), four_potier_travail.png (flèche à mi-course), fumoir.png
 ## (deux savoir-faire : vignettes de choix), fumoir_choix (le second choisi), sechoir_manque.png (ressource manquante en rouge),
-## champ.png (rien à apporter).
+## champ.png (rien à apporter), feu_camp.png, feu_tribu.png, four_fondeur.png, cadre_tanner.png.
 
 var _partie: Node
 var _n := 0
 var _args: PackedStringArray
-var _etapes := ["four_potier", "four_potier_travail", "fumoir", "fumoir_choix", "sechoir_manque", "champ"]
+var _etapes := ["four_potier", "four_potier_travail", "fumoir", "fumoir_choix", "sechoir_manque", "champ", "feu_camp", "feu_tribu", "four_fondeur", "cadre_tanner"]
 var _postes := {}
 var _i := 0
 
@@ -50,17 +50,21 @@ func _process(_delta: float) -> bool:
 		var t = root.get_node("Technologies")
 		var d = root.get_node("Donnees")
 		for x in d.technologies:
-			if t.epoque(x["id"]) < t.epoque("bronze"):
+			if t.epoque(x["id"]) <= t.epoque("bronze"):
 				t.etats[x["id"]]["etat"] = "maitrisee"
 		t.progression_changee.emit()
 		var e = root.get_node("Etat")
-		e.ajouter({"argile": 5, "bois": 7, "poisson_cru": 3, "viande_crue": 2})
+		e.ajouter({"argile": 5, "bois": 7, "poisson_cru": 3, "viande_crue": 2, "resine": 2, "peau": 1, "farine": 1})
 		var h: Vector2 = _partie.humain.position
 		var k = _partie.monde
 		_postes["four_potier"] = k.placer_objet("four_potier", h + Vector2(-60, 20))
 		_postes["fumoir"] = k.placer_objet("fumoir", h + Vector2(60, 20))
 		_postes["sechoir"] = k.placer_objet("sechoir", h + Vector2(0, 60))
 		_postes["champ"] = k.placer_objet("champ", h + Vector2(0, -70))
+		_postes["feu_camp"] = k.placer_objet("feu_camp", h + Vector2(-110, 60))
+		_postes["feu_tribu"] = k.placer_objet("feu_tribu", h + Vector2(110, 60))
+		_postes["four_fondeur"] = k.placer_objet("four_fondeur", h + Vector2(-110, -40))
+		_postes["cadre_tanner"] = k.placer_objet("cadre_tanner", h + Vector2(110, -40))
 	if _n == 8:
 		root.get_node("Etat").retirer({"viande_crue": 2})
 	if _n >= 10 and (_n - 10) % 40 == 0:

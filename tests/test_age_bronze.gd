@@ -117,7 +117,7 @@ func _controler() -> void:
 	# --- lance de bronze : la meilleure arme de main
 	verifier(tech.commencer("lance_bronze"), "la lance de bronze suit le bronze")
 	etat.ajouter({"bronze": 6, "cuir": 12, "cordelette": 4, "pierre": 40, "peau": 8})
-	_partie.combiner({"bronze": 1, "argile": 1, "bois": 1, "cuir": 1}, true)
+	_partie.faire_au_lieu(_partie.monde.placer_objet("four_fondeur", ici + Vector2(-90, 60)), "couler_lance_bronze")
 	verifier(etat.quantite("lance_bronze") == 1, "couler une lance de bronze")
 	var neuve: Dictionary = donnees.ressources["lance_bronze"]["outil"]["chasse"]
 	var vieille: Dictionary = donnees.ressources["lance"]["outil"]["chasse"]

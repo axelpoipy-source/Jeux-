@@ -6,7 +6,7 @@ extends SceneTree
 const MOMENTS := {"ete": 0.6, "automne": 1.45, "hiver": 2.5, "printemps": 3.8}    # en saisons depuis le départ
 const AGES := ["antiquite", "fer", "classique", "medieval"]
 
-const IMAGES := ["cadran_saisons.png", "calendrier.png", "calendrier_grand.png"]
+const IMAGES := ["cadran_saisons.png", "calendrier.png", "calendrier_grand.png", "calendrier_signes.png", "calendrier_signes_grand.png"]
 
 var _partie: Node
 var _n := 0

@@ -20,7 +20,7 @@ const PIECE := Vector2(80, 80)            # une pièce dessinée sur la peau (16
 var hud: Node
 var partie: Node
 var pieces: Array             # pièces posées sur la peau {id, pos (0..1 dans la peau), aspect, n (pile)} ; partagé avec le HUD
-var _stock: Control             # emplacement du stock (grille du sac à dos)
+var _stock: Defile              # emplacement du stock (grille du sac à dos), qui défile quand il déborde
 var _zone: Control              # la peau : on y dépose
 var _piles: Control
 var _retour: TextureRect
@@ -30,6 +30,8 @@ var _choix: VBoxContainer     # à droite de la peau : ce que les pièces posée
 var _choix_cle := ""          # choix montrés (pour ne relancer l'animation qu'au changement)
 var choix: Array = []         # [{recette, fois, exacte}] de Partie.choix_possibles(), dans l'ordre des cases
 const CHOIX_MAX := 4
+const COLONNES := 4
+const RANG := 22.0             # une case du stock (20) et son écart
 const PILE_MIN := 5            # à partir de ce nombre, un lot fabriqué se pose en une seule pile
 var _peau: TextureRect        # la peau de bête
 var _betes_calque: Control    # petites bêtes : sous les pièces (elles s'y cachent), sur la peau et l'herbe
@@ -56,9 +58,11 @@ func construire(h: Node, p: Node, s: Array, taille: Vector2) -> void:
 	add_child(terre)
 
 	# stock à gauche, sur l'herbe (même grille que le sac à dos)
-	_stock = Control.new()
+	# des rangs entiers jusqu'au bas de l'écran, et la place de la barre de défilement à droite
+	_stock = Defile.new()
+	_stock.name = "Stock"
 	_stock.position = Vector2(14, 22)
-	_stock.size = Vector2(92, taille.y - 60)
+	_stock.size = Vector2(COLONNES * RANG - 2 + 10, floorf((taille.y - 58) / RANG) * RANG - 2)
 	_stock.set_drag_forwarding(Callable(), _peut_reprendre, _deposer_au_stock)
 	add_child(_stock)
 
@@ -208,6 +212,16 @@ func _case_choix(i: int, c: Dictionary) -> Button:
 		x.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		x.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		b.add_child(x)
+	if c.has("lieu"):
+		var ou := TextureRect.new()
+		ou.name = "Lieu"
+		ou.texture = hud.icone_lieu_texture(r)
+		ou.position = Vector2(16, 16)
+		ou.size = Vector2(12, 12)
+		ou.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
+		ou.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		b.add_child(ou)
+		b.tooltip_text = Donnees.ou_fabriquer(r)
 	if not c["exacte"]:
 		b.modulate = Color(1, 1, 1, 0.55 if c.has("manque") else 0.85)
 	return b
@@ -229,6 +243,11 @@ func _maj_apercu() -> void:
 		# rien encore, mais une recette du livre n'attend plus qu'un peu de la même chose : on la montre
 		for m in partie.presque_possibles(compte()).slice(0, CHOIX_MAX):
 			choix.append({"recette": m["recette"], "fois": 0, "exacte": false, "manque": m})
+	if choix.is_empty() and not _anime and not pieces.is_empty():
+		# cela se fait dans la fenêtre d'un bâtiment ou d'un feu : la case montre où
+		var ailleurs: Dictionary = partie.recette_ailleurs(compte())
+		if not ailleurs.is_empty():
+			choix.append({"recette": ailleurs, "fois": 0, "exacte": false, "lieu": true})
 	var cle := ""
 	for c in choix:
 		cle += "%s:%d:%s:%s:%s;" % [c["recette"]["id"], c["fois"], c["exacte"], Etat.recette_connue(c["recette"]["id"]), c.get("manque", {}).get("pose", "")]
@@ -399,7 +418,7 @@ func combiner(i := -1) -> void:
 		_dire_manque(c["manque"])
 		_secouer()
 		return
-	var res: Dictionary = partie.combiner(compte(), true, c)
+	var res: Dictionary = partie.combiner(compte(), true, {} if c.has("lieu") else c)
 	Sons.interface("reussi" if res["resultat"] in ["reussi", "lieu"] else "rate")
 	match res["resultat"]:
 		"reussi":
@@ -581,11 +600,12 @@ func maj() -> void:
 	if _stock == null:
 		return
 	for c in _stock.get_children():
+		c.hide()                    # la liste ne mesure plus que la nouvelle grille, et reste où elle en était
 		c.queue_free()
 	for c in _piles.get_children():
 		c.queue_free()
 	# même grille que le sac à dos ; on y voit ce qui reste hors de la peau
-	var grille: GridContainer = hud.grille_inventaire(_stock, _toucher_stock, reste, 4)
+	var grille: GridContainer = hud.grille_inventaire(_stock, _toucher_stock, reste, COLONNES)
 	grille.set_drag_forwarding(Callable(), _peut_reprendre, _deposer_au_stock)
 	for b in grille.get_children():
 		if not b.has_meta("ressource"):
@@ -593,7 +613,7 @@ func maj() -> void:
 			b.set_drag_forwarding(Callable(), _peut_reprendre, _deposer_au_stock)
 			continue
 		var id: String = b.get_meta("ressource")
-		b.set_drag_forwarding(func(_p): return _glisser(b, id, "ressource") if reste(id) > 0 else null, _peut_reprendre, _deposer_au_stock)
+		b.set_drag_forwarding(func(_p): return _glisser(b, id, "ressource") if reste(id) > 0 and not Defile.en_cours(b) else null, _peut_reprendre, _deposer_au_stock)
 		hud.appui_long(b, poser_pile.bind(id))
 	for i in pieces.size():
 		_piles.add_child(_piece(i))

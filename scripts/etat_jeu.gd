@@ -488,6 +488,10 @@ func climat_compose(biome: String, abri: Dictionary = {}) -> Dictionary:
 		c["froid"] = int(c["froid"]) - int(abri["froid_retire"])
 		if int(c["froid"]) <= 0:
 			c.erase("froid")
+	if abri.has("chaleur_retire") and c.has("chaleur"):
+		c["chaleur"] = int(c["chaleur"]) - int(abri["chaleur_retire"])
+		if int(c["chaleur"]) <= 0:
+			c.erase("chaleur")
 	if c.has("chaleur") and c.has("froid"):
 		var net := int(c["chaleur"]) - int(c["froid"])
 		c.erase("chaleur")
@@ -1615,6 +1619,15 @@ func tout_deposer(sans_limite := false) -> Dictionary:
 func lacher(id: String, n: int) -> int:
 	var k := _oter(inventaire, id, n)
 	if k > 0:
+		inventaire_change.emit()
+	return k
+
+
+## Jette pour de bon n unités de id prises au sac (jamais ce qu'on porte sur soi). Renvoie le nombre jeté.
+func jeter(id: String, n: int) -> int:
+	var k := _oter(inventaire, id, mini(n, quantite_libre(id)))
+	if k > 0:
+		_prevenir_hote("jeter", [id, k])
 		inventaire_change.emit()
 	return k
 

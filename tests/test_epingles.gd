@@ -87,6 +87,15 @@ func _process(_delta: float) -> bool:
 			verifier(vue._bulle != null and a.epingles.is_empty(), "toucher la carte ouvre le choix des symboles")
 			var cadre := Rect2(Vector2.ZERO, vue.size)
 			verifier(cadre.encloses(Rect2(vue._bulle.position, vue._bulle.get_combined_minimum_size())), "le choix tient dans la carte")
+			# le choix laisse voir l'endroit visé, où qu'il soit sur la carte
+			var caches := 0
+			for x in [0.05, 0.3, 0.5, 0.7, 0.95]:
+				for y in [0.1, 0.4, 0.5, 0.7, 0.95]:
+					var q: Vector2 = vue.size * Vector2(x, y)
+					var t: Vector2 = vue._bulle.get_combined_minimum_size()
+					if Rect2(vue._place_bulle(q, t, ""), t).grow(-0.5).has_point(q):
+						caches += 1
+			verifier(caches == 0, "le choix ne cache jamais l'endroit visé (%d)" % caches)
 			_bouton("eau").pressed.emit()
 			verifier(a.epingles.size() == 1 and a.epingles["e1"]["symbole"] == "eau", "choisir un symbole pose le repère")
 			var pos := Vector2(a.epingles["e1"]["x"], a.epingles["e1"]["y"])
@@ -149,6 +158,24 @@ func _process(_delta: float) -> bool:
 			vue._choisir(h.position, "e1")
 			_bouton("retirer").pressed.emit()
 			verifier(not a.epingles.has("e1") and a.epingles.size() == 3, "un repère se retire")
+			# un cadre à neuf morceaux garde de quoi répéter entre ses coins, à tous les âges : sinon la carte
+			# graphique y tire des rayures (photo d'Axel du 23/12)
+			var etats := [["panel", "PanelContainer"], ["normal", "Button"], ["pressed", "Button"], ["panel", "TooltipPanel"]]
+			var donnees := root.get_node("Donnees")
+			var mauvais := []
+			for age in donnees.ages:
+				var hab: Dictionary = age.get("interface", {})
+				if not hab.has("fenetre_panneau"):
+					continue
+				hud._habillage_applique = {}
+				var th := Theme.new()
+				hud._habiller_theme(th, hab)
+				for e in etats:
+					var st := th.get_stylebox(e[0], e[1]) as StyleBoxTexture
+					var reste := st.texture.get_size() - Vector2(st.texture_margin_left + st.texture_margin_right, st.texture_margin_top + st.texture_margin_bottom)
+					if minf(reste.x, reste.y) < 2.0:
+						mauvais.append("%s %s %s" % [age["id"], e[1], reste])
+			verifier(mauvais.is_empty(), "les cadres ont un motif à répéter entre leurs coins %s" % [mauvais])
 			while a.epingler("croix", h.position) != "":
 				pass
 			verifier(a.epingles.size() == int(root.get_node("Donnees").atlas["epingles"]["max"]), "leur nombre est borné")

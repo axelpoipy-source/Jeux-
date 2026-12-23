@@ -1,0 +1,45 @@
+{
+  "note": "Intérieur des habitations (demande d'Axel du 23/12 : « je veux pouvoir rentrer à l'intérieur et construire comme si c'était ma maison, la place est exiguë forcément »). Chaque bâtiment listé ici s'ouvre sur sa propre pièce, que l'on parcourt et que l'on meuble. Les pièces vivent dans la même grille que le monde, plus au sud que les grottes (rang_morceau), une tous les pas_morceaux : objets, sauvegarde et collisions marchent comme dehors. Scripts : scripts/piece.gd, scripts/interieurs.gd ; dessins : outils/assets_interieurs.py, à relancer si une taille change.",
+  "rang_morceau": 1400,
+  "pas_morceaux": 4,
+  "biome": "interieur",
+  "terrain_sol": "sol_grotte",
+  "dessin": {"marge_x": 10, "bas": 10, "bord": 6, "dossier": "sprites/interieurs/"},
+  "porte": {
+    "note": "demi_largeur : la porte, en unités ; arrivee_px : où l'on se tient en entrant ; dehors_px : où l'on ressort, devant le bâtiment ; seuil_px : en marchant jusque-là, on sort ; degagement : [largeur, profondeur] toujours libre devant la porte.",
+    "demi_largeur": 10, "arrivee_px": 13, "dehors_px": 22, "seuil_px": 1.5, "degagement": [18, 15], "objet": "sortie_maison"
+  },
+  "marche": {
+    "note": "Entrer en marchant droit dans la porte : demi-largeur et profondeur devant le pied du bâtiment.",
+    "demi_largeur_px": 9, "profondeur_px": 5
+  },
+  "fondu_s": [0.16, 0.26],
+  "suite_px": 260,
+  "marge_corps_px": 4,
+  "batiments_note": "largeur, hauteur : le sol, en unités (un humain en fait 16 de large) ; mur : hauteur du mur du fond ; exposant : rondeur de la pièce (0 : rectangle) ; style, sol : dessin (outils/assets_interieurs.py) ; porte_x : la porte sur le dessin du bâtiment, vers la droite ; zoom : gros plan de la caméra ; chaleur_retire : fraîcheur des murs l'été (le froid : bloc « abri » du bâtiment) ; meubles : ce qu'on y trouve la première fois [recette, x, y depuis la porte] ; sans : meubles refusés ici et pourquoi.",
+  "batiments": {
+    "abri_branches": {"largeur": 72, "hauteur": 42, "mur": 40, "exposant": 2.6, "style": "branches", "sol": "feuilles", "porte_x": -8, "zoom": 4, "chaleur_retire": 1,
+      "meubles": [["etendre_lit_feuilles", -15, -15]], "sans": {"poser_foyer": "Trop de bois sec : tout brûlerait.", "poser_lampe": "Trop de bois sec : tout brûlerait."}},
+    "hutte_herbes": {"largeur": 104, "hauteur": 56, "mur": 48, "exposant": 2.4, "style": "chaume", "sol": "paille", "porte_x": 0, "zoom": 3, "chaleur_retire": 1,
+      "meubles": [["etendre_lit_feuilles", -28, -22]]},
+    "tente_peaux": {"largeur": 112, "hauteur": 62, "mur": 52, "exposant": 2.4, "style": "peaux", "sol": "terre", "porte_x": 12, "zoom": 3, "chaleur_retire": 0,
+      "meubles": [["etendre_lit_feuilles", -30, -24]]},
+    "hutte_mammouth": {"largeur": 128, "hauteur": 70, "mur": 52, "exposant": 2.5, "style": "os", "sol": "terre", "porte_x": -8, "zoom": 3, "chaleur_retire": 0,
+      "meubles": [["etendre_lit_feuilles", -36, -28]]},
+    "maison_torchis": {"largeur": 160, "hauteur": 82, "mur": 56, "exposant": 3.4, "style": "torchis", "sol": "paille", "porte_x": 0, "zoom": 3, "chaleur_retire": 2,
+      "meubles": [["etendre_lit_feuilles", -50, -36]]},
+    "maison_briques": {"largeur": 188, "hauteur": 92, "mur": 58, "exposant": 0, "style": "briques", "sol": "dalles", "porte_x": -8, "zoom": 3, "chaleur_retire": 2,
+      "meubles": [["etendre_lit_feuilles", -66, -44]]}
+  },
+  "lumiere": {
+    "note": "Teinte de la pièce le jour et la nuit (à la place du ciel) ; clarté qui entre par la porte : longueur et largeur au sol, force le jour et la nuit.",
+    "jour": "b9ad9c", "nuit": "565472", "vide": "nuit_1",
+    "porte": {"longueur": 46, "largeur": 34, "couleur": "ciel_4", "force": 0.34, "couleur_nuit": "ciel_2", "force_nuit": 0.12}
+  },
+  "messages": {"place_prise": "La place est prise.", "hors": "Contre le mur, ça ne tient pas.", "porte": "Il faut laisser la porte libre.", "enferme": "On ne pourrait plus passer.", "dehors": "Ça se pose à l'intérieur d'un abri.", "pas_ici": "Pas à l'intérieur.", "quelqu_un": "Quelqu'un se tient là."},
+  "fenetre": {
+    "note": "Fenêtre Bâtiments quand on est chez soi : ce qu'on peut poser (dans l'ordre), puis ce qui est déjà là, à déplacer ou à reprendre.",
+    "titre": "Chez soi", "poser": "À poser", "deja": "Déjà là", "deplacer": "Déplacer", "reprendre": "Reprendre", "vide": "Rien n'est encore posé ici.",
+    "recettes": ["etendre_lit_feuilles", "etendre_litiere", "etendre_fourrures", "poser_foyer", "poser_lampe", "poser_natte", "poser_rondin", "poser_table", "poser_ratelier", "poser_etabli", "poser_panier", "poser_jarre"]
+  }
+}

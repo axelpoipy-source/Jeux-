@@ -12,8 +12,10 @@ Le cercle est la journée : l'astre en fait le tour, l'aube à gauche, midi en h
 (data/ambiance/prehistoire.json, « nuit_a_partir_de » et « nuit_jusqua ») y est peinte en bleu profond,
 le jour garde la matière de l'âge (demande d'Axel, 23/12).
 
-Le calendrier (scripts/calendrier.gd, demande d'Axel du 23/12) est une plaque de la même matière percée
-de trois fenêtres, jour, mois et année, en deux tailles (PC et doigt) lues dans data/saisons.json.
+Le calendrier (scripts/calendrier.gd, demande d'Axel du 23/12) est une plaque de la même matière, avec
+le jour, le mois et l'année, en deux tailles (PC et doigt) lues dans
+data/saisons.json. À la préhistoire : une dalle de pierre brute serrée de cuir, des signes peints en brun (Axel, 23/12 :
+« plus Cro-Magnon ») ; ensuite les mêmes signes gravés sur la plaque de l'âge.
 
 Usage : python3 outils/assets_cadran.py   (depuis la racine du projet)
 """
@@ -51,7 +53,7 @@ QUARTIERS = ["printemps", "ete", "automne", "hiver"]
 
 # petits dessins 9x9 ; chaque lettre : (éteint, éclairé)
 ENCRES = {
-    "o": ("brun_2", "brun_1"),
+    "o": ("brun_2", "brun_2"),
     "f": ("ciel_3", "ciel_4"), "c": ("sable_1", "sable_3"), "v": ("vegetation_3", "vegetation_5"),
     "s": ("sable_3", "ciel_4"),
     "r": ("roux_4", "sable_3"), "n": ("roux_3", "sable_1"),
@@ -113,6 +115,15 @@ def rgba(nom):
     return tuple(int(h[i:i + 2], 16) for i in (0, 2, 4)) + (255,)
 
 
+def usure(dx, dy):
+    """L'anneau d'os est taillé à la main : son bord ondule et porte quelques brèches (0 à 2,6 pixels)."""
+    a = math.atan2(dy, dx)
+    creux = 0.45 + 0.45 * math.sin(a * 5 + 1.1) * math.cos(a * 3 - 0.4)
+    for ou, large in ((-0.55, 0.13), (-2.45, 0.1), (0.62, 0.09)):
+        creux += 2.0 * max(0.0, 1 - abs(a - ou) / large)
+    return creux
+
+
 def disque(chemin, eclaire):
     matiere, bord, crans, attache = AGES[chemin]
     img = Image.new("RGBA", (N, N), (0, 0, 0, 0))
@@ -123,6 +134,11 @@ def disque(chemin, eclaire):
             dx, dy = x - C, y - C
             r = math.hypot(dx, dy)
             if r > R_BORD:
+                continue
+            if attache == "ligature" and r > R_BORD - 1.0 - usure(dx, dy):
+                if r > R_BORD - usure(dx, dy):
+                    continue
+                px[x, y] = rgba(bord)
                 continue
             if r > R_CERCLE or R_FOND < r <= R_CREUX:
                 nom = bord
@@ -185,9 +201,222 @@ def disque(chemin, eclaire):
     return img
 
 
+# ------------------------------------------------------------------ calendrier
+# Signes du calendrier, tracés à la main (Axel, 23/12 : « faut que ça fasse plus Cro-Magnon ») : des
+# traits droits et cassés, comme au doigt trempé dans la terre brune ou au burin. Chaque signe : largeur, puis
+# ses traits, points [x, y] sur une hauteur de 6.
+SIGNES = {
+    "0": (3.6, [[(1.8, 0), (0.1, 2), (0.3, 4.6), (1.9, 6), (3.5, 4), (3.3, 1.4), (1.8, 0)]]),
+    "1": (1.8, [[(0, 1.5), (1.5, 0), (1.4, 6)]]),
+    "2": (3.4, [[(0, 1.2), (1.6, 0), (3.2, 1.4), (0.1, 6), (3.4, 5.8)]]),
+    "3": (3.3, [[(0, 0.2), (3.1, 0.3), (1.4, 2.6), (3.3, 4.2), (1.8, 6), (0, 5.4)]]),
+    "4": (3.6, [[(2.2, 0), (0, 4), (3.6, 3.9)], [(2.7, 2.2), (2.6, 6)]]),
+    "5": (3.3, [[(3.2, 0.1), (0.3, 0), (0.2, 2.6), (2.6, 2.6), (3.2, 4.4), (1.8, 6), (0, 5.6)]]),
+    "6": (3.3, [[(2.6, 0), (0.3, 3), (0.4, 5.4), (2, 6), (3.3, 4.4), (2, 3), (0.4, 3.8)]]),
+    "7": (3.3, [[(0, 0.2), (3.3, 0), (1.2, 6)]]),
+    "8": (3.4, [[(1.8, 2.8), (0.2, 1.4), (1.7, 0), (3.1, 1.3), (0.1, 4.6), (1.7, 6), (3.4, 4.6), (1.8, 2.8)]]),
+    "9": (3.3, [[(3, 2.2), (1.4, 3), (0, 1.6), (1.4, 0), (3, 0.6), (3, 3), (0.9, 6)]]),
+    "A": (3.8, [[(0, 6), (1.8, 0), (3.8, 6)], [(0.6, 4.1), (3.2, 3.9)]]),
+    "C": (3.0, [[(3, 0.4), (1.4, 0), (0, 3), (1.3, 6), (3, 5.5)]]),
+    "D": (3.4, [[(0.2, 0), (0.1, 6), (3.3, 3.6), (2.6, 1.2), (0.2, 0)]]),
+    "E": (2.8, [[(2.8, 0), (0.1, 0.1), (0.2, 6), (2.8, 5.9)], [(0.1, 3), (2.2, 2.9)]]),
+    "F": (2.8, [[(2.8, 0), (0.1, 0.1), (0.2, 6)], [(0.1, 3), (2.3, 2.9)]]),
+    "I": (0.4, [[(0.3, 0), (0.1, 6)]]),
+    "J": (2.4, [[(2.3, 0), (2.2, 4.8), (1.1, 6), (0, 5)]]),
+    "L": (2.6, [[(0.2, 0), (0.1, 6), (2.6, 5.8)]]),
+    "M": (4.6, [[(0, 6), (0.5, 0), (2.3, 3.6), (4.1, 0), (4.6, 6)]]),
+    "N": (3.5, [[(0, 6), (0.2, 0), (3.3, 6), (3.5, 0)]]),
+    "O": (3.8, [[(2, 0), (0, 2.8), (1.7, 6), (3.8, 3.2), (2, 0)]]),
+    "P": (3.0, [[(0.1, 6), (0.2, 0), (3, 1.6), (0.2, 3.5)]]),
+    "R": (3.2, [[(0.1, 6), (0.2, 0), (3, 1.5), (0.3, 3.2), (3.2, 6)]]),
+    "S": (3.0, [[(3, 0.6), (1.5, 0), (0.1, 1.6), (3, 4.2), (1.6, 6), (0, 5.3)]]),
+    "T": (3.4, [[(0, 0.2), (3.4, 0)], [(1.7, 0.1), (1.6, 6)]]),
+    "U": (3.3, [[(0, 0), (0.2, 4.6), (1.6, 6), (3.1, 4.6), (3.3, 0)]]),
+    "V": (3.6, [[(0, 0), (1.7, 6), (3.6, 0)]]),
+}
+ACCENTS = {"É": ("E", [[(1.0, -1.4), (2.0, -2.2)]]), "Û": ("U", [[(0.8, -1.3), (1.7, -2.2), (2.6, -1.3)]])}
+# teintes des signes : le trait, ses manques
+ENCRE_SIGNES = {
+    "ui/cadran_saisons.png": ("roux_2", "roux_3"),
+    "ui/antiquite/cadran_saisons.png": ("bronze_1", "bronze_1"),
+    "ui/fer/cadran_saisons.png": ("gris_1", "gris_1"),
+    "ui/classique/cadran_saisons.png": ("brun_2", "brun_2"),
+    "ui/medieval/cadran_saisons.png": ("brun_1", "brun_1"),
+}
+
+
+def hasard(*cle):
+    """Un nombre de 0 à 1, toujours le même pour la même clé."""
+    v = 2166136261
+    for c in cle:
+        v = ((v ^ (int(c) & 0xffff)) * 16777619) & 0xffffffff
+        v ^= v >> 13
+    return ((v * 2654435761) & 0xffffffff) / 4294967296.0
+
+
+def signe(c, forme):
+    """Les pixels d'un signe, dans sa case : {(x, y): vrai si le pigment y manque un peu}."""
+    ech = forme["signes"]["hauteur"] / 6.0
+    ep = forme["signes"]["trait"] / 2.0
+    haut = forme["signes"]["accent"]
+    base, plus = ACCENTS.get(c, (c, []))
+    traits = SIGNES[base][1] + plus
+    sortie = {}
+    for y in range(forme["signes"]["case"][1]):
+        for x in range(forme["signes"]["case"][0]):
+            for t in traits:
+                for (ax, ay), (bx, by) in zip(t, t[1:]):
+                    ax_, ay_, bx_, by_ = ax * ech + ep, ay * ech + haut + ep, bx * ech + ep, by * ech + haut + ep
+                    vx, vy = bx_ - ax_, by_ - ay_
+                    k = max(0, min(1, ((x + 0.5 - ax_) * vx + (y + 0.5 - ay_) * vy) / (vx * vx + vy * vy)))
+                    d = math.hypot(x + 0.5 - ax_ - k * vx, y + 0.5 - ay_ - k * vy)
+                    if d < ep + 0.12:
+                        sortie[(x, y)] = hasard(x, y, ord(c)) < 0.16
+    return sortie
+
+
+def signes(chemin, forme):
+    l, h = forme["signes"]["case"]
+    alphabet = CALENDRIER["alphabet"]
+    img = Image.new("RGBA", (l * len(alphabet), h), (0, 0, 0, 0))
+    encre, creux = ENCRE_SIGNES[chemin]
+    for i, c in enumerate(alphabet):
+        for (x, y), manque in signe(c, forme).items():
+            img.putpixel((i * l + x, y), rgba(creux if manque else encre))
+    return img
+
+
+# à droite de l'année : un aurochs peint en brun sur la pierre, puis une rosace sur les plaques taillées
+AUROCHS = ["#...#...........",
+           ".#.##...........",
+           "..###..####.....",
+           ".#############..",
+           "###############.",
+           "##############.#",
+           ".#.###########.#",
+           "....##########..",
+           "....#.#...#.#...",
+           "....#.#...#.#...",
+           "...#..#..#..#..."]
+ROSACE = ["....#....",
+          ".#..#..#.",
+          "..#.#.#..",
+          "....o....",
+          "###o#o###",
+          "....o....",
+          "..#.#.#..",
+          ".#..#..#.",
+          "....#...."]
+
+
+def motif(px, forme, dessin, encre, creux):
+    """Un petit dessin centré sur le point « motif » de la plaque, au pixel fin."""
+    cx, cy = (v * 2 for v in forme["motif"])
+    ech = 1
+    l, h = int(len(dessin[0]) * ech), int(len(dessin) * ech)
+    for y in range(h):
+        for x in range(l):
+            c = dessin[int(y / ech)][int(x / ech)]
+            if c != ".":
+                px[int(cx - l / 2) + x, int(cy - h / 2) + y] = rgba(creux if c == "o" or hasard(x, y, 77) < 0.12 else encre)
+
+
+def plaque_pierre(forme):
+    """Préhistoire : une dalle de calcaire brut, taillée à grands éclats, serrée par deux lanières de
+    cuir ; les signes sont peints à même la pierre, comme sur la paroi d'une grotte."""
+    l, h = (int(v * 2) for v in forme["taille"])
+    img = Image.new("RGBA", (l, h), (0, 0, 0, 0))
+    px = img.load()
+    k = h / 48.0
+    # contour à facettes : des coups de percuteur, pas une ligne droite ni un angle droit
+    contour = [(0.05, 0.13), (0.13, 0.05), (0.3, 0.07), (0.42, 0.01), (0.63, 0.04), (0.8, 0.0), (0.93, 0.07),
+               (0.985, 0.24), (0.96, 0.42), (1.0, 0.6), (0.975, 0.83), (0.89, 0.96), (0.7, 0.93), (0.55, 1.0),
+               (0.34, 0.95), (0.18, 0.99), (0.05, 0.9), (0.02, 0.68), (0.045, 0.5), (0.0, 0.33)]
+    pts = [(a * (l - 1), b * (h - 1)) for a, b in contour]
+
+    def bord_proche(x, y):
+        """Distance signée au contour (positive dedans) et direction du côté le plus proche."""
+        mieux, normale, dedans = 1e9, (0, 0), False
+        for (ax, ay), (bx, by) in zip(pts, pts[1:] + pts[:1]):
+            vx, vy = bx - ax, by - ay
+            t = max(0, min(1, ((x - ax) * vx + (y - ay) * vy) / (vx * vx + vy * vy)))
+            d = math.hypot(x - ax - t * vx, y - ay - t * vy)
+            if d < mieux:
+                n = math.hypot(vx, vy)
+                mieux, normale = d, (vy / n, -vx / n)      # vers l'extérieur (contour dans le sens horaire)
+            if (ay > y) != (by > y) and x < (bx - ax) * (y - ay) / (by - ay) + ax:
+                dedans = not dedans
+        return (mieux if dedans else -mieux), normale
+
+    def bruit(x, y, pas, cle):
+        x, y = x / pas, y / pas
+        i, j = int(x), int(y)
+        u, v = x - i, y - j
+        u, v = u * u * (3 - 2 * u), v * v * (3 - 2 * v)
+        a = hasard(i, j, cle) * (1 - u) + hasard(i + 1, j, cle) * u
+        b = hasard(i, j + 1, cle) * (1 - u) + hasard(i + 1, j + 1, cle) * u
+        return a * (1 - v) + b * v
+
+    for y in range(h):
+        for x in range(l):
+            d, (nx, ny) = bord_proche(x, y)
+            if d < -0.6:
+                continue
+            jour = -(nx + ny * 1.3)                        # lumière d'en haut à gauche
+            biseau = (3.2 + 2.2 * bruit(x, y, 6 * k, 21)) * k   # éclats plus ou moins profonds
+            if d < 0.7:
+                nom = "roche_ombre" if jour > 0.4 else "gris_1"
+            elif d < biseau:
+                nom = "ciel_4" if jour > 0.9 else ("gris_5" if jour > 0.2 else ("pierre_1" if jour > -0.7 else "roche_ombre"))
+            elif d < biseau + 1 and jour < 0.2:
+                nom = "ciel_4"                             # l'arête accroche la lumière
+            else:
+                g = bruit(x, y, 9 * k, 4) * 0.7 + bruit(x, y, 3 * k, 8) * 0.3
+                nom = "ciel_4" if g > 0.62 else ("pierre_2" if g < 0.27 else "gris_5")
+                if hasard(x, y, 11) < 0.012:
+                    nom = "pierre_1"
+            px[x, y] = rgba(nom)
+    # une fente partie du bord, entre le mois et l'année
+    fx, fy = l * 0.985, h * 0.45
+    for i in range(int(13 * k)):
+        if 0 <= int(fx) < l and px[int(fx), int(fy)][3]:
+            px[int(fx), int(fy)] = rgba("pierre_1")
+        fx -= 1
+        fy += (hasard(i, 3) - 0.35) * 0.9
+    motif(px, forme, AUROCHS, *ENCRE_SIGNES["ui/cadran_saisons.png"])
+    # deux lanières de cuir passées autour de la dalle, nouées devant
+    for cx, penche, noeud in ((0.085, 0.05, 0.62), (0.915, -0.06, 0.3)):
+        large = int(3 * k)
+        for y in range(h):
+            x0 = int(round(cx * l + (y - h / 2) * penche - large / 2))
+            for t in range(-1, large + 1):
+                x = x0 + t
+                if not 0 <= x < l or bord_proche(x, y)[0] < -1.6:
+                    continue
+                if t in (-1, large):
+                    nom = "roux_1"
+                elif t == 0:
+                    nom = "roux_5"
+                else:
+                    nom = "roux_4" if (y + t) % 4 else "roux_2"      # cuir tressé
+                px[x, y] = rgba(nom)
+        # le nœud, et ses deux brins
+        ny_ = int(noeud * h)
+        nx_ = int(round(cx * l + (ny_ - h / 2) * penche))
+        r = 3.4 * k
+        for y in range(int(-r) - 1, int(r) + 2):
+            for x in range(int(-r) - 1, int(r) + 2):
+                q = math.hypot(x, y * 1.25)
+                if q <= r and 0 <= nx_ + x < l:
+                    px[nx_ + x, ny_ + y] = rgba("roux_1" if q > r - 1 else ("roux_5" if x + y < -1 else ("roux_2" if x == y else "roux_4")))
+    return img
+
+
 def calendrier(chemin, forme):
-    """La plaque du calendrier, à la matière de l'âge ; les chiffres y défilent, écrits par le jeu."""
+    """La plaque du calendrier, à la matière de l'âge ; les signes y défilent, posés par le jeu."""
     matiere, bord, crans, attache = AGES[chemin]
+    if attache == "ligature":
+        return plaque_pierre(forme)
     l, h = (int(v * 2) for v in forme["taille"])
     img = Image.new("RGBA", (l, h), (0, 0, 0, 0))
     px = img.load()
@@ -219,22 +448,13 @@ def calendrier(chemin, forme):
                     d = min(y - cy, cy + ch - 1 - y)
                     nom = "terre_4" if d == 0 else ("sable_3" if d == 1 else "ciel_4")
                 px[x, y] = rgba(nom)
-    # l'année, plus étroite, laisse deux joues ornées : des encoches comptées une à une, comme sur
-    # les os gravés où l'on suivait la lune, ou les têtes de rivet des âges du métal
-    ax, ay, al, ah = (int(v * 2) for v in forme["annee"])
-    for cote in (0, 1):
-        if attache == "ligature":
-            for i in range((ax - 6) // 3):
-                x = 4 + i * 3
-                for y in range(ay + 3, ay + ah - 3 - (i % 2) * 2):
-                    px[x if cote == 0 else l - 1 - x, y] = rgba(crans)
-        else:
-            clair, sombre = RIVETS[chemin]
-            cx, cy = (ax - 1) // 2, ay + ah // 2
-            for y in range(-3, 4):
-                for x in range(-3, 4):
-                    if abs(x) + abs(y) < 4:
-                        px[(cx if cote == 0 else l - 1 - cx) + x, cy + y] = rgba(clair if x + y < 1 else sombre)
+    motif(px, forme, ROSACE, matiere[2], RIVETS[chemin][0])
+    # une tête de rivet à chaque coin
+    clair, sombre = RIVETS[chemin]
+    for cx in (3, l - 5):
+        for cy in (3, h - 5):
+            for x, y in ((0, 0), (1, 0), (0, 1), (1, 1)):
+                px[cx + x, cy + y] = rgba(clair if x + y < 2 else sombre)
     return img
 
 
@@ -249,7 +469,9 @@ def main():
         for forme in CALENDRIER["formes"].values():
             plaque = os.path.join(os.path.dirname(chemin), os.path.basename(forme["image"]))
             calendrier(chemin, forme).save(os.path.join(ASSETS, plaque))
-            ecrits.append(plaque)
+            jeu = os.path.join(os.path.dirname(chemin), os.path.basename(forme["signes"]["image"]))
+            signes(chemin, forme).save(os.path.join(ASSETS, jeu))
+            ecrits += [plaque, jeu]
         for e in ecrits:
             if e.count("/") > 1 and e not in antiq["assets"]:
                 antiq["assets"].append(e)

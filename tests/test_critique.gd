@@ -54,10 +54,41 @@ func _process(_d: float) -> bool:
 	_outil_neuf()
 	_grotte_au_bouton()
 	_bulle_et_guide()
+	_nouvelle()
+	_foyer()
 	_fin()
 	print("RÉUSSI" if echecs == 0 else "ÉCHOUÉ : %d" % echecs)
 	quit(1 if echecs else 0)
 	return true
+
+
+## « Nouvelle » ne relance rien au premier toucher : elle demande, et renoncer ramène aux Réglages.
+func _nouvelle() -> void:
+	var e := root.get_node("Etat")
+	var avant := [e.graine, e.temps_jeu, p.humain]
+	p.hud._ouvrir("menu")
+	for b in p.hud._panneau.find_children("*", "Button", true, false):
+		if b.text == "Nouvelle":
+			b.pressed.emit()
+			break
+	verifier(p.hud._panneau_nom == "nouvelle" and avant == [e.graine, e.temps_jeu, p.humain], "« Nouvelle » demande d'abord, la partie est intacte")
+	p.hud._panneau.find_child("Garder", true, false).pressed.emit()
+	verifier(p.hud._panneau_nom == "menu", "« Garder ma partie » ramène aux Réglages")
+	p.hud.fermer_panneau()
+
+
+## Passer derrière : un foyer garde toutes ses pierres, un four s'efface avec ses flammes.
+func _foyer() -> void:
+	for id in ["feu_camp", "feu_tribu", "four_potier"]:
+		var o = p.monde.placer_objet(id, p.humain.position + Vector2(0, 14))
+		o.surveiller_personnage()
+		for i in 30:
+			o._process(0.05)
+		var a: float = o.sprite.modulate.a
+		var flammes: Array = o._flammes.map(func(f): return f["vive"].modulate.a)
+		verifier(not o._flammes.is_empty() and (a == 1.0 if o._devant else a < 0.5) and flammes.all(func(x): return is_equal_approx(x, a)),
+			"derrière %s : d'un seul tenant (image %.2f, flammes %s)" % [id, a, flammes])
+		p.monde.retirer_objet(o)
 
 
 func _mots() -> void:
@@ -352,11 +383,19 @@ func _refus_partout() -> void:
 	root.get_node("Technologies").etats["emmanchement"] = {"etat": "maitrisee"}
 	E.recettes_connues["cuire_resine"] = true
 	at._maj_apercu()
-	verifier(at.choix.size() == 1 and at._choix.get_child(0).find_child("Fois", true, false).text == "1/2", "la colle se montre : 1/2")
-	verifier(dit.call(func(): at.combiner(0)) == "Résine : il en faut 2, tu en as posé 1", "la toucher dit : « %s »" % dit.call(func(): at.combiner(0)))
+	# la colle se cuit au feu (demande d'Axel, 23/12) : la case montre où aller
+	verifier(at.choix.size() == 1 and at._choix.get_child(0).find_child("Lieu", true, false) != null, "la colle se montre, avec le feu")
+	verifier(dit.call(func(): at.combiner(0)) == "Touche un feu allumé", "la toucher dit : « %s »" % dit.call(func(): at.combiner(0)))
 	verifier(E.quantite("resine") == 2, "rien n'est pris")
-	at.poser("resine", 1)
-	verifier(at.choix.size() == 1 and at.choix[0]["exacte"], "avec la deuxième, la colle se fait")
+	at.vider()
+	E.inventaire = {"fibres": 3}
+	root.get_node("Technologies").etats["cordes_fibres"] = {"etat": "maitrisee"}
+	E.recettes_connues["tordre_cordelette"] = true
+	at.poser("fibres", 2)
+	verifier(at.choix.size() == 1 and at._choix.get_child(0).find_child("Fois", true, false).text == "2/3", "la cordelette se montre : 2/3")
+	verifier("il en faut 3, tu en as posé 2" in dit.call(func(): at.combiner(0)), "la toucher dit : « %s »" % dit.call(func(): at.combiner(0)))
+	at.poser("fibres", 1)
+	verifier(at.choix.size() == 1 and at.choix[0]["exacte"], "avec la troisième, la cordelette se fait")
 	E.recettes_connues = livre
 	hud.fermer_panneau()
 	verifier(not mots.visible or dit.call(func(): hud._placer_phrase()) == "", "la phrase part avec la fenêtre")

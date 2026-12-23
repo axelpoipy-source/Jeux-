@@ -41,7 +41,10 @@
     {
       "id": "foyer_pierres",
       "nom": "foyer de pierres",
-      "role": "On y cuit la viande et le poisson, et l'on s'y réchauffe.",
+      "role": "On y cuit les repas et les pots comme au feu, et l'on s'y réchauffe.",
+      "tient_lieu_de": [
+        "feu_camp"
+      ],
       "plan": "jeu",
       "categorie": "camp",
       "sprite": {
@@ -344,7 +347,7 @@
     {
       "id": "hutte_herbes",
       "nom": "hutte d'herbes",
-      "role": "Un toit pour dormir. Touche-la pour t'y reposer.",
+      "role": "Un toit d'herbes sèches : entre t'y coucher, et range-y tes affaires.",
       "plan": "jeu",
       "categorie": "habitat",
       "sprite": {
@@ -362,11 +365,13 @@
         }
       },
       "portee_action_px": 6,
+      "portee_bouton_px": 14,
       "camp": {
         "places": 3
       },
-      "action": "se_reposer",
-      "libelle_action": "Se reposer dans la hutte",
+      "abri": {"rayon_px": 24, "froid_retire": 1, "meteo": true, "message": "À l'abri sous les herbes sèches."},
+      "action": "entrer",
+      "libelle_action": "Entrer dans la hutte",
       "duree_usage": 3.0,
       "effet_besoins": {
         "sante": 6,
@@ -377,7 +382,7 @@
     {
       "id": "hutte_mammouth",
       "nom": "hutte en os de mammouth",
-      "role": "Une grande hutte d'os et de cuir, faite pour les grands froids.",
+      "role": "Une grande hutte d'os et de cuir pour les grands froids, à aménager dedans.",
       "plan": "jeu",
       "categorie": "habitat",
       "sprite": {
@@ -395,14 +400,16 @@
         }
       },
       "portee_action_px": 6,
+      "portee_bouton_px": 14,
       "camp": {
         "places": 6,
         "protection": {
           "froid": 1
         }
       },
-      "action": "se_reposer",
-      "libelle_action": "Se reposer au chaud",
+      "abri": {"rayon_px": 24, "froid_retire": 3, "meteo": true, "message": "Au chaud sous les os et le cuir."},
+      "action": "entrer",
+      "libelle_action": "Entrer dans la hutte",
       "duree_usage": 3.0,
       "effet_besoins": {
         "sante": 10,
