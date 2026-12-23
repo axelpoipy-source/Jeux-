@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dnc330bhk7n4c"
-path="res://.godot/imported/couverture_feuilles_tribu_pl_enfant.png-ba9cf04f7dad9e24e66d43974113ab37.ctex"
+uid="uid://dwj3gjrp6ie1w"
+path="res://.godot/imported/sol_grotte.png-07cf3fde3b92014a2f5758fb21084112.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/sommeil/couverture_feuilles_tribu_pl_enfant.png"
-dest_files=["res://.godot/imported/couverture_feuilles_tribu_pl_enfant.png-ba9cf04f7dad9e24e66d43974113ab37.ctex"]
+source_file="res://assets/ui/atelier/sol_grotte.png"
+dest_files=["res://.godot/imported/sol_grotte.png-07cf3fde3b92014a2f5758fb21084112.ctex"]
 
 [params]
 

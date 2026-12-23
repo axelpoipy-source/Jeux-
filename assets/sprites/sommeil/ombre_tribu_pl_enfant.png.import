@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dea54288wh848"
-path="res://.godot/imported/couverture_feuilles_heros_pl.png-cbc51695c484d7dd4f4c7f24c57353d0.ctex"
+uid="uid://4swih077riq7"
+path="res://.godot/imported/ombre_tribu_pl_enfant.png-55af7a6eadd3eafa7082c547ab020d56.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/sommeil/couverture_feuilles_heros_pl.png"
-dest_files=["res://.godot/imported/couverture_feuilles_heros_pl.png-cbc51695c484d7dd4f4c7f24c57353d0.ctex"]
+source_file="res://assets/sprites/sommeil/ombre_tribu_pl_enfant.png"
+dest_files=["res://.godot/imported/ombre_tribu_pl_enfant.png-55af7a6eadd3eafa7082c547ab020d56.ctex"]
 
 [params]
 

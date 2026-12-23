@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://b2w3ur7c8i16j"
-path="res://.godot/imported/couverture_feuilles_tribu_pl_femme.png-e3e9c1eb8ba223bbde8aeefb7c801480.ctex"
+uid="uid://ddfice8bx6l4q"
+path="res://.godot/imported/sol_savane.png-83c62861e98ccb2ad28a03f9472d43e0.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/sommeil/couverture_feuilles_tribu_pl_femme.png"
-dest_files=["res://.godot/imported/couverture_feuilles_tribu_pl_femme.png-e3e9c1eb8ba223bbde8aeefb7c801480.ctex"]
+source_file="res://assets/ui/atelier/sol_savane.png"
+dest_files=["res://.godot/imported/sol_savane.png-83c62861e98ccb2ad28a03f9472d43e0.ctex"]
 
 [params]
 
