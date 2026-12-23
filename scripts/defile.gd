@@ -18,6 +18,27 @@ func _init() -> void:
 	scroll_deadzone = SEUIL
 
 
+## Prend la taille d'une grille de cases carrées, sans en montrer plus de « rangs » à la fois.
+func montrer_grille(grille: GridContainer, cote: float, rangs: int) -> void:
+	var total := ceili(grille.get_child_count() / float(grille.columns))
+	var barre := 10.0 if total > rangs else 0.0
+	custom_minimum_size = Vector2(grille.columns * (cote + 2) - 2 + barre, mini(total, rangs) * (cote + 2) - 2)
+
+
+## Une fenêtre qui se refait à chaque geste rend à sa liste la place qu'elle avait ; retenir(y) la garde.
+func suivre(y: int, retenir: Callable) -> void:
+	get_v_scroll_bar().value_changed.connect(func(v): retenir.call(int(v)))
+	_reprendre.call_deferred(y)
+
+
+func _reprendre(y: int) -> void:
+	if not is_inside_tree():
+		return
+	await get_tree().process_frame
+	if is_inside_tree():
+		scroll_vertical = y
+
+
 ## Au moment de l'appui, avant que les cases le reçoivent : ce que la fenêtre a refait entre-temps
 ## est ainsi toujours pris en compte.
 func _input(event: InputEvent) -> void:

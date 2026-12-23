@@ -2126,6 +2126,7 @@ func _ouvrir(nom: String, arg = null) -> void:
 	_arbre = null
 	_panneau_nom = nom
 	_panneau_arg = arg
+	_reserve_defile = {}
 	_panneau = PanelContainer.new()
 	_panneau.set_anchors_preset(Control.PRESET_CENTER)
 	# l'atelier et l'arbre (plein écran, cadre de branches) et le livre (couverture ornée) n'ont pas de cadre de cuir
@@ -2134,6 +2135,7 @@ func _ouvrir(nom: String, arg = null) -> void:
 	elif nom == "sac":
 		_panneau.add_theme_stylebox_override("panel", _style_sac())
 		_sac_defile = 0
+		_sac_rebut = 0
 		_panneau.modulate.a = 0.0      # invisible le temps d'être mis en place, puis jaillit du sac
 	_racine.add_child(_panneau)
 	if not (nom in ["fabriquer", "livre"]) and not (nom == "arbre" and not _habillage().is_empty()):
@@ -3019,8 +3021,9 @@ func _case_sac(icone: Texture2D, nombre: int, choisie: bool, taille: float, acti
 	if nombre > 1:
 		var l := Label.new()
 		l.text = str(nombre)
-		l.add_theme_font_size_override("font_size", 8)
-		l.position = Vector2(taille - 2 - 5 * str(nombre).length(), taille - 10)
+		var grand := taille >= 28.0      # case agrandie pour le doigt : le nombre aussi
+		l.add_theme_font_size_override("font_size", 10 if grand else 8)
+		l.position = Vector2(taille - 2 - (6 if grand else 5) * str(nombre).length(), taille - (13 if grand else 10))
 		l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		b.add_child(l)
 	if action.is_valid():
@@ -3226,6 +3229,12 @@ func grille_inventaire(parent: Control, au_toucher: Callable, quantite: Callable
 	return grille
 
 
+## Réglage d'un bloc de data/inventaire.json, dans sa version agrandie sur écran tactile.
+func pour_le_doigt(conf: Dictionary, cle: String, defaut: float) -> float:
+	var v := float(conf.get(cle, defaut))
+	return float(conf.get("tactile", {}).get(cle, v)) if _barre_tactile else v
+
+
 ## Le sac et la tenue du personnage : scripts/fenetre_sac.gd.
 func _remplir_sac(boite: Control) -> void:
 	var f := preload("res://scripts/fenetre_sac.gd").new()
@@ -3250,7 +3259,7 @@ func _bouton_pied(parent: Control, nom: String, icone: String, infobulle: String
 	b.icon = Donnees.texture(icone)
 	b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	b.focus_mode = Control.FOCUS_NONE
-	b.custom_minimum_size = Vector2(26, 22)
+	b.custom_minimum_size = Vector2(32, 28) if _barre_tactile else Vector2(26, 22)
 	b.tooltip_text = infobulle
 	var agir := func(n: int):
 		if not action.call(n) and is_instance_valid(b):
@@ -3306,6 +3315,8 @@ func _tenir_appui(b: Button, action: Callable) -> void:
 
 
 var _sac_choix := ""
+var _sac_rebut := 0               # combien de la chose touchée on s'apprête à jeter (0 : rien à confirmer)
+var _reserve_defile := {}         # où en sont les deux listes de la réserve
 
 
 func ouvrir_reserve(zone: Node) -> void:
@@ -3398,6 +3409,7 @@ func _motif(chemin: String, taille_min: Vector2) -> TextureRect:
 ## Avec Ctrl (action « pile »), la chose part dans la barre du bas.
 func _toucher_sac(id: String) -> void:
 	_sac_choix = id
+	_sac_rebut = 0
 	if pile_demandee():
 		_vers_la_barre(id)
 		return

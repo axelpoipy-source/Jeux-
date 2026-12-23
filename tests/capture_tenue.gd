@@ -1,6 +1,6 @@
 extends SceneTree
 ## Captures de la fenêtre du sac avec la tenue du personnage (demande d'Axel, 23/12) : rien sur soi, vêtu
-## par grand froid, sac bien rempli.
+## par grand froid, sac bien rempli, une chose à jeter.
 ## Usage (avec un affichage, ex. xvfb-run) :
 ##   godot --path . --resolution 1920x1080 -s tests/capture_tenue.gd -- dossier [tactile]
 
@@ -23,6 +23,11 @@ func _initialize() -> void:
 func _cap(nom: String) -> void:
 	root.get_texture().get_image().save_png(_dossier.path_join(nom + ".png"))
 	print("capture ", nom)
+	# les vraies hauteurs de texte ne se voient qu'ici, pas sans affichage
+	var h = _partie.hud
+	var r := Rect2(h._panneau.position, h._panneau.size)
+	if not Rect2(Vector2.ZERO, h._taille_ecran()).encloses(r) or r.intersects(Rect2(h.barre.position, h.barre.size)):
+		print("ÉCHEC la fenêtre déborde : ", r)
 
 
 func _process(_delta: float) -> bool:
@@ -60,5 +65,12 @@ func _process(_delta: float) -> bool:
 			hud._toucher_sac("racloir")
 		120:
 			_cap("plein")
+			E.ajouter({"silex": 30})
+			hud._toucher_sac("silex")
+			for b in hud._panneau.find_children("Rebut", "Button", true, false):
+				if not b.is_queued_for_deletion():
+					b.pressed.emit()
+		130:
+			_cap("jeter")
 			return true
 	return false

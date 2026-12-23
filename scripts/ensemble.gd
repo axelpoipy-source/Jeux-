@@ -604,7 +604,7 @@ const FORMES := {
 	"combiner": [TYPE_DICTIONARY, TYPE_STRING, TYPE_INT], "apprendre": [TYPE_STRING], "manger": [TYPE_STRING],
 	"equiper": [TYPE_STRING], "choisir_case": [TYPE_STRING], "ranger_en_case": [TYPE_STRING, TYPE_STRING], "desequiper": [TYPE_STRING],
 	"porter": [TYPE_STRING], "enlever": [TYPE_STRING], "deposer": [TYPE_STRING, TYPE_INT, TYPE_BOOL],
-	"reprendre": [TYPE_STRING, TYPE_INT], "poser_a_terre": [TYPE_STRING, TYPE_INT], "evenement": [TYPE_STRING],
+	"reprendre": [TYPE_STRING, TYPE_INT], "poser_a_terre": [TYPE_STRING, TYPE_INT], "jeter": [TYPE_STRING, TYPE_INT], "evenement": [TYPE_STRING],
 	"appeler": [TYPE_DICTIONARY], "poser_chantier": [TYPE_STRING, TYPE_VECTOR2], "demonter": [TYPE_DICTIONARY],
 	"deplacer_chantier": [TYPE_DICTIONARY, TYPE_VECTOR2], "deconstruire": [TYPE_DICTIONARY], "tache": [TYPE_INT, TYPE_STRING],
 }
@@ -659,7 +659,7 @@ func _executer(id: int, h: Node2D, nom: String, a: Array) -> void:
 			Etat.manger(h.membre_id, a[0])
 		"evenement":
 			Etat.signaler(a[0])
-		"equiper", "desequiper", "choisir_case", "ranger_en_case", "porter", "enlever", "deposer", "reprendre":
+		"equiper", "desequiper", "choisir_case", "ranger_en_case", "porter", "enlever", "deposer", "reprendre", "jeter":
 			Etat.callv(nom, a)
 		"poser_a_terre":
 			camp.poser_a_terre(a[0], a[1])
