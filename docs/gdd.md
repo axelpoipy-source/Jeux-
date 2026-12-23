@@ -275,6 +275,14 @@ Le bouton des bâtiments est dans la barre du haut, à côté de l'arbre des sav
 
 Chaque geste outillé exige SON outil, en main (retours d'Axel du 17/12 : un arbre abattu « avec un harpon », une pêche impossible harpon en main) : abattre → biface puis hache polie, chasser → biface, épieu, lance, arc, propulseur…, pêcher → harpon, filet, hameçon, miner → outils de `data/minage.json`. Liste dans `data/inventaire.json` (`gestes_outilles`) ; les outils et leurs effets sont dans `data/ressources/artisanat.json`. Les galets se ramassent à la main et donnent de la pierre (il en faut pour le biface). Au bord de l'eau, le bouton d'action vise d'abord ce qu'on peut faire (pêcher le poisson à portée) avant de boire (`priorite_action`). La chasse se joue en lancer : le héros prend son élan, la lance part de sa main et vole jusqu'à la bête (animation `lancer`, `outils/anim_lancer.py`).
 
+## Annuler, déplacer, déconstruire (23/12, demande d'Axel)
+
+« Il faut la possibilité d'annuler la construction et une option pour la déplacer », « avant qu'elle soit terminée pour le déplacement », « et une option de déconstruction pour les bâtiments construits ».
+
+- **Un chantier** montre deux boutons autour de son « ? » quand on s'en approche (vu d'en haut, quand on le touche) : le déplacer, avec tout ce qui y est déjà bâti, ou l'annuler, et tout ce qui est déposé revient. Une amélioration ne se déplace pas : elle garde la place du bâtiment qu'elle remplace, et l'annuler rend celui-ci.
+- **Un bâtiment fini** ne se déplace pas : il se déconstruit, par la carte « Déconstruire » de la fenêtre Bâtiments, ou par « Retirer » vu d'en haut. La moitié des matières solides revient ; terre, feuilles, mortier et semences sont perdus (`data/camp.json`, « deconstruire »).
+- Rien ne disparaît au premier toucher : une bulle montre ce qui sera rendu et demande confirmation. Le feu de la tribu et la dernière réserve restent, comme une réserve dont le contenu n'aurait plus de place ailleurs.
+
 ## Poids du sac et réserves du camp (21/12, demande d'Axel)
 
 « Rajoute des zones de stockage au campement pour vider son sac et mets une limite de poids au sac. » « Chaque objet a son poids propre. Les feuilles, ça pèse rien. Un caillou, ça pèse un peu plus. »
