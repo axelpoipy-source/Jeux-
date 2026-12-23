@@ -8,6 +8,14 @@
         {
           "icone": "ui/carte_tribu.png",
           "texte": "Plus de point noir qui saute au-dessus de ton personnage quand il court."
+        },
+        {
+          "icone": "ui/icone_sac.png",
+          "texte": "En tunique légère, ton personnage ne disparaît plus quand il boit ou cueille en hauteur."
+        },
+        {
+          "icone": "ui/icone_camp.png",
+          "texte": "Les chevaux des marchands portent leurs paniers bien sur le dos."
         }
       ]
     },
