@@ -2246,6 +2246,8 @@ func _remplir(arg) -> void:
 			_remplir_mises_a_jour(boite)
 		"deuil":
 			_remplir_deuil(boite, arg)
+		"nouvelle":
+			_remplir_nouvelle(boite)
 		"defaite":
 			_remplir_defaite(boite, arg)
 		"sac":
@@ -4352,7 +4354,7 @@ func _remplir_menu(boite: Control) -> void:
 		_tuile(grille, "ui/icone_vitesse.png", "Vitesse ×%d" % v, func(): partie.changer_vitesse(); _maj_vitesse(); _remplir(null))
 		_tuile(grille, "ui/reglages/sauver.png", "Sauver", func(): fermer_panneau(); partie.sauvegarder(true))
 		_tuile(grille, "ui/reglages/charger.png", "Charger", func(): fermer_panneau(); partie.charger())
-		_tuile(grille, "ui/reglages/nouvelle.png", "Nouvelle", func(): fermer_panneau(); partie.nouvelle_tentative(false))
+		_tuile(grille, "ui/reglages/nouvelle.png", "Nouvelle", func(): _ouvrir("nouvelle"))
 	if _ensemble() != null and _ensemble().possible():
 		_tuile(grille, "ui/reglages/ensemble.png", "Jouer ensemble", func(): _ouvrir("ensemble"))
 	_tuile(grille, "ui/reglages/commandes.png", "Commandes", func(): _ouvrir("commandes"))
@@ -5001,6 +5003,21 @@ func _remplir_deuil(boite: Control, d) -> void:
 	var n := Etat.membres.size()
 	_centrer(_ligne(boite, ("C'est la dernière des tiens." if Apparence.est_femme(m) else "C'est le dernier des tiens.") if n == 1 else "Il reste %d des tiens." % n, "ciel_3", 240))
 	_bouton(boite, "Continuer avec %s" % m.get("nom", ""), fermer_panneau)
+
+
+## « Nouvelle », dans les Réglages, est juste à côté de « Charger » : un doigt qui dérape ne doit pas
+## coûter la partie en cours (critique du 23/12). Renoncer ramène aux Réglages.
+func _remplir_nouvelle(boite: Control) -> void:
+	_titre(boite, "Nouvelle partie ?")
+	_centrer(_ligne(boite, "Un autre monde t'attend, mais ta partie en cours sera perdue.", "ciel_4", 200))
+	var choix := HBoxContainer.new()
+	choix.alignment = BoxContainer.ALIGNMENT_CENTER
+	choix.add_theme_constant_override("separation", 12)
+	boite.add_child(choix)
+	_tuile(choix, "ui/icone_camp.png", "Garder ma partie", func(): _ouvrir("menu")).name = "Garder"
+	_tuile(choix, "ui/reglages/nouvelle.png", "Recommencer", func(): fermer_panneau(); partie.nouvelle_tentative(false)).name = "Recommencer"
+	for b in choix.get_children():
+		b.custom_minimum_size.x = 84
 
 
 ## fin : « est mort de soif », « a été tué par un ours »… (Etat._mourir)

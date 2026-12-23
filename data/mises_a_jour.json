@@ -8,6 +8,14 @@
         {
           "icone": "ui/icone_fabriquer.png",
           "texte": "À l'atelier, la liste de tes objets défile : tout reste à portée, même avec un camp bien rempli."
+        },
+        {
+          "icone": "ui/reglages/nouvelle.png",
+          "texte": "« Nouvelle » te demande confirmation : un doigt qui dérape ne relance plus la partie."
+        },
+        {
+          "icone": "ui/icone_camp.png",
+          "texte": "Quand tu passes derrière un foyer, ses pierres restent entières."
         }
       ]
     },
