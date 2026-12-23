@@ -23,12 +23,12 @@
     "adultes_min": 2,
     "besoins_min": 55,
     "duree_s": 1440,
-    "jours_vivres_min": 3.0,
+    "jours_vivres_min": 2.0,
     "selon_savoirs": [
-      {"technologie": "poterie", "duree_s": 1260, "jours_vivres_min": 3.0},
-      {"technologie": "agriculture", "duree_s": 900, "jours_vivres_min": 2.0}
+      {"technologie": "poterie", "duree_s": 1260, "jours_vivres_min": 2.0},
+      {"technologie": "agriculture", "duree_s": 900, "jours_vivres_min": 1.5}
     ],
-    "_doc_selon_savoirs": "23/12 (coordinateur, après les parties de 4 h : 13 membres pour 194 de vivres sur 562, morts de faim) : chez les chasseurs-cueilleurs, quatre ans entre deux enfants (1440 s, l'enfant porté et allaité longtemps) et trois jours de vivres d'avance au camp ; la vie posée autour des pots resserre un peu l'écart, l'agriculture le ramène vers deux ans et demi (900 s, bouillies de céréales, sevrage plus tôt). Le dernier savoir maîtrisé de la liste l'emporte.",
+    "_doc_selon_savoirs": "23/12 (coordinateur, après les parties de 4 h : 13 membres pour 194 de vivres sur 562, morts de faim) : chez les chasseurs-cueilleurs, quatre ans entre deux enfants (1440 s, l'enfant porté et allaité longtemps) et deux jours de vivres d'avance au camp (à trois, aucune naissance en 4 h dans deux parties sur trois) ; la vie posée autour des pots resserre un peu l'écart, l'agriculture le ramène vers deux ans et demi (900 s, bouillies de céréales, sevrage plus tôt). Le dernier savoir maîtrisé de la liste l'emporte.",
     "age_max_parent": 40,
     "_doc": "Une naissance par couple toutes les 1080 s, soit trois journées (trois ans de vie) : l'écart réel entre deux enfants chez les chasseurs-cueilleurs (accord d'Axel du 22/12 : à 300 s, cinq enfants en une semaine, impossibles à nourrir). duree_s vaut pour adultes_min adultes ; deux couples vont deux fois plus vite. Au camp, il faut jours_vivres_min jours de vivres d'avance, sinon l'attente est suspendue. À 150 s, le joueur automatique (tests/joueur_auto.gd, 18/12) voyait 4 à 8 naissances avant même le feu de la tribu."
   },
