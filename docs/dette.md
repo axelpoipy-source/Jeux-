@@ -369,6 +369,6 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 - Deux modèles de maison seulement (torchis, briques) plus la hutte : une grande ville montre beaucoup de maisons semblables.
 
 ## Choisir ce que l'on ramasse (23/12)
-- Les aliments se choisissent par famille (baies, fruits, céréales…), pas plante par plante ; une plante qui donne deux choses (orties : légume et fibres) est prise en entier dès qu'une des deux est voulue.
+- Une plante qui donne deux choses (orties : légume et fibres) est prise en entier dès qu'une des deux est cochée. Un chapitre entier coché vaut aussi pour ce qu'on n'a pas encore trouvé.
 - Le choix règle la main du joueur (cueillir, abattre, miner) ; chasser et pêcher dépendent toujours de l'outil en main, et les villageois suivent leur tâche. Un arbre qui donne bois et feuilles est abattu dès que l'un des deux est coché, hache en main. Toucher un objet précis le prend toujours.
 - L'icône du bouton est dessinée par code (`outils/assets_hud_discret.py`).
