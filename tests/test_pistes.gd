@@ -81,6 +81,9 @@ func _donnees() -> void:
 	verifier(e.is_empty(), "savoir entrevu sans condition : rien à chercher, il s'achète avec des points")
 	T.etats["bronze"]["etat"] = "eclairee"
 	e = Pistes.pour_savoir("bronze")
+	verifier(e.size() == 2 and e[0]["objectif"]["evenement"] == "cuivre_fondu" and str(e[0]["source"].get("objet", "")) == "four_fondeur",
+		"passage au bronze : d'abord fondre du cuivre au four de fondeur (%s)" % [e])
+	e = e.slice(1)
 	verifier(not e.is_empty() and e[0].has("objectif") and not e[0]["source"].is_empty() and e[0].get("ressource_a_trouver", "") == "cassiterite",
 		"passage d'âge : le matériau à trouver, avec où le chercher (%s)" % [e])
 	for t in D.technologies:

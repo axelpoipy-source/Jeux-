@@ -7,6 +7,9 @@
     "fleche": "ui/guide/fleche.png",
     "coche": "ui/guide/coche.png",
     "parole_s": 12,
+    "parole_par_mot_s": 0.45,
+    "portee_sous_terre": 120,
+    "sortir": "Sors d'abord de la grotte",
     "attente": "Le savoir mûrit, patience…",
     "largeur": 160,
     "etapes": [
@@ -18,7 +21,7 @@
         "pc": "Marche avec Z, Q, S, D ou les flèches du clavier.",
         "tactile": "Marche avec la manette en bas à gauche.",
         "condition": {
-          "deplacement": 90
+          "deplacement": 40
         }
       },
       {
@@ -55,7 +58,7 @@
         "id": "biface",
         "icone": "ui/ressources/biface.png",
         "objectif": "Taille un biface",
-        "explication": "Avec 2 silex et un galet, taille un biface : il abat les arbres et chasse. S'il te manque une chose, touche-la dans le livre : il dit où la trouver.",
+        "explication": "Avec 2 silex et une pierre, taille un biface : il abat les arbres et chasse. S'il te manque une chose, touche-la dans le livre : il dit où la trouver.",
         "condition": {
           "evenement": "biface_taille"
         }

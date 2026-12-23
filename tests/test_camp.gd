@@ -127,6 +127,10 @@ func _process(_delta: float) -> bool:
 				k.placer_objet("feu_tribu", p)
 				etat.signaler("feu_tribu_allume")
 				verifier(etat.gestion_tribu, "le feu de la tribu fixe le camp")
+				var arrivee := str(root.get_node("Donnees").population.get("tache_arrivee", "libre"))
+				verifier(arrivee != "libre" and str(etat.membre(_v.membre_id).get("tache", "")) == arrivee,
+					"autour du feu, le compagnon se rend utile tout seul (%s)" % arrivee)
+				verifier(str(etat.membres[0].get("tache", "")) == "libre", "le fondateur reste à la main du joueur")
 				var ids := []
 				for r in camp.recettes():
 					ids.append(r["id"])

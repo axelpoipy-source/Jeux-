@@ -112,6 +112,21 @@ func maitrises_de_l_age(age: String) -> int:
 	return n
 
 
+## Points d'un « point de pratique » selon l'âge atteint (« pratique_points_par_age », rang de l'âge
+## dans branches.json « ages ») : plus tard, les savoirs coûtent plus et les premières fois se font rares ;
+## sans cela un savoir de l'Antiquité classique demandait 10 à 17 minutes de jeu (critique du 23/12).
+func points_de_pratique() -> int:
+	var l: Array = conf().get("pratique_points_par_age", [1])
+	if l.is_empty():
+		return 1
+	var rang := 0
+	var courant := age_courant()
+	for i in Donnees.ages.size():
+		if Donnees.ages[i]["id"] == courant:
+			rang = i
+	return maxi(1, int(l[mini(rang, l.size() - 1)]))
+
+
 ## Ajoute des points (découverte) ; « raison » sert à l'affichage (recette, evenement, membre).
 func gagner(n: int, raison := "") -> void:
 	if n <= 0 or not Etat.en_cours or Etat.invite:
@@ -136,7 +151,7 @@ func noter_evenement(ev: String, premiere_fois: bool) -> void:
 	pratique += 1
 	if pratique >= tous:
 		pratique = 0
-		gagner(1, "pratique")
+		gagner(points_de_pratique(), "pratique")
 
 
 ## Points d'un évènement du monde : seulement la première fois (Etat.signaler le dit), sauf ceux
@@ -163,11 +178,34 @@ func decouverte_faite(id: String) -> bool:
 	var t: Dictionary = Donnees.technologies_par_id[id]
 	if not t.get("decouverte_requise", false):
 		return true
+	return geste_fait(id) and decouvert_materiau(id)
+
+
+## Le matériau du passage d'âge est trouvé (un des évènements « eclairee_par » vu).
+func decouvert_materiau(id: String) -> bool:
+	var t: Dictionary = Donnees.technologies_par_id[id]
+	if not t.get("decouverte_requise", false):
+		return true
 	var d = t.get("eclairee_par", [])
 	for ev in (d if d is Array else [d]):
 		if Etat.evenements_vus.has(str(ev)):
 			return true
 	return false
+
+
+## Les gestes à avoir faits en plus du matériau trouvé (« decouverte_aussi », tous requis) : entrer
+## dans l'âge du bronze demande d'avoir fondu du cuivre au four (critique du 23/12 : on y entrait sans
+## avoir bâti de four ni fondu de métal).
+func geste_fait(id: String) -> bool:
+	return geste_manquant(id) == ""
+
+
+## Le premier geste « decouverte_aussi » pas encore fait, ou "".
+func geste_manquant(id: String) -> String:
+	for ev in Donnees.technologies_par_id.get(id, {}).get("decouverte_aussi", []):
+		if not Etat.evenements_vus.has(str(ev)):
+			return str(ev)
+	return ""
 
 
 func peut_apprendre(id: String) -> Dictionary:
@@ -180,6 +218,8 @@ func peut_apprendre(id: String) -> Dictionary:
 	var ep := epoque_ouverte(id)
 	if not ep["ok"]:
 		return ep
+	if not geste_fait(id):
+		return {"ok": false, "raison": str(t.get("a_faire_aussi", "Pas encore fait"))}
 	if not decouverte_faite(id):
 		return {"ok": false, "raison": "Pas encore trouvé"}
 	var n := prix(id)

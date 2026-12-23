@@ -9997,7 +9997,7 @@
   },
   {
    "id": "galets_1",
-   "nom": "galets",
+   "nom": "pierres",
    "categorie": "rocher",
    "espece": "galets",
    "biomes": [
@@ -10033,7 +10033,7 @@
   },
   {
    "id": "galets_2",
-   "nom": "galets",
+   "nom": "pierres",
    "categorie": "rocher",
    "espece": "galets",
    "biomes": [
@@ -10069,7 +10069,7 @@
   },
   {
    "id": "galets_3",
-   "nom": "galets",
+   "nom": "pierres",
    "categorie": "rocher",
    "espece": "galets",
    "biomes": [
@@ -17212,7 +17212,7 @@
   },
   {
    "id": "galets_4",
-   "nom": "galets",
+   "nom": "pierres",
    "categorie": "rocher",
    "espece": "galets",
    "biomes": [

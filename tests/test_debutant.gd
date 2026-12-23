@@ -1,0 +1,169 @@
+extends SceneTree
+## Ce qui arrêtait un débutant dans la préhistoire (parcours du critique, 23/12) :
+##  - un clic sur la carte du guide n'atteint jamais la grotte cachée derrière, et rouvre ses paroles ;
+##  - dans une grotte, la flèche du guide montre la sortie, pas un silex perdu dans le noir ;
+##  - « Fais quelques pas » s'efface dès qu'on a un peu marché ;
+##  - la flèche ne passe jamais derrière la carte, les paroles attendent le réveil ;
+##  - l'arrivée d'un compagnon s'écrit au-dessus de sa tête.
+## Usage : godot --headless --path . -s tests/test_debutant.gd
+
+var echecs := 0
+var p: Node
+var E: Node
+var g: Node
+
+
+func verifier(cond: bool, msg: String) -> void:
+	print(("ok   " if cond else "ÉCHEC ") + msg)
+	if not cond:
+		echecs += 1
+
+
+func _initialize() -> void:
+	E = root.get_node("Etat")
+	E.FICHIER_SAUVEGARDE = "user://sauvegarde_test_debutant.json"
+	E.effacer_sauvegarde()
+	E.regler_option("guide", true)
+	p = load("res://scenes/carte.tscn").instantiate()
+	root.add_child(p)
+	_tout()
+
+
+func _images(n := 3) -> void:
+	for i in n:
+		await process_frame
+
+
+func _tout() -> void:
+	await _images()
+	await p.nouvelle_partie(7)
+	p.hud.fermer_panneau()
+	g = p.hud.guide
+	await _pas()
+	await _carte()
+	await _fleche()
+	await _derriere_la_carte()
+	await _sommeil()
+	await _arrivee()
+	E.effacer_sauvegarde()
+	print("RÉUSSI" if echecs == 0 else "ÉCHOUÉ : %d" % echecs)
+	quit(1 if echecs else 0)
+
+
+func _pas() -> void:
+	g.demarrer()
+	await _images()
+	verifier(g.courant()["id"] == "bienvenue", "le guide commence par les premiers pas")
+	verifier(g._parle > 15.0, "une longue explication reste plus longtemps (%.0f s)" % g._parle)
+	var x: float = p.humain.position.x
+	for i in 14:
+		p.humain.position.x += 4.0 if i < 7 else -4.0
+		await _images(1)
+	g._attente = 0.0
+	await _images()
+	verifier(g.courant()["id"] != "bienvenue", "une seconde de marche suffit (arrivé à %.0f)" % (p.humain.position.x - x))
+
+
+func _clic(pos: Vector2) -> void:
+	for appuye in [true, false]:
+		var e := InputEventMouseButton.new()
+		e.button_index = MOUSE_BUTTON_LEFT
+		e.pressed = appuye
+		e.position = pos
+		e.global_position = pos
+		root.push_input(e, true)
+		await _images(2)
+
+
+func _carte() -> void:
+	var c: Control = g._carte
+	g._parle = 0.0
+	await _images()
+	verifier(c.visible and not g._parole.visible, "la carte s'est repliée")
+	# la grotte juste derrière la carte
+	var centre: Vector2 = c.get_global_transform_with_canvas() * (c.size / 2.0)
+	var au_monde: Vector2 = p.get_viewport().get_canvas_transform().affine_inverse() * centre
+	var grotte = p.monde.placer_objet("grotte", au_monde + Vector2(0, 20))
+	await _images()
+	verifier(p.monde.objet_sous(au_monde) == grotte, "une grotte est cachée derrière la carte")
+	var h: Node2D = p.humain
+	h.annuler()
+	await _clic(centre)
+	verifier(g._parole.visible, "un clic sur la carte repliée rouvre les paroles")
+	verifier(h.cible_objet == null and is_nan(h.cible.x) and not p.monde.sous_terre(h.position), "… et le personnage ne bouge pas")
+	centre = c.get_global_transform_with_canvas() * (c.size / 2.0)
+	await _clic(centre)
+	verifier(g._parole.visible and h.cible_objet == null, "un clic sur la carte ouverte ne vise pas la grotte non plus")
+	E.regler_option("guide", false)
+	await _images()
+	au_monde = p.get_viewport().get_canvas_transform().affine_inverse() * centre
+	verifier(not c.visible and not g.sur_la_carte(centre), "guide éteint : l'endroit redevient libre")
+	E.regler_option("guide", true)
+	p.monde.retirer_objet(grotte)
+	await _images()
+
+
+func _fleche() -> void:
+	var m: Node = p.monde
+	var entree: Node = p._grotte_depart
+	verifier(entree != null, "la grotte du départ")
+	E.guide["etape"] = 1          # « Ramasse un silex »
+	g._avancer(false)
+	await p.entrer_dans_grotte(entree)
+	await _images(10)
+	var gal = m.gen.galerie(m.gen.rang_grotte(p.humain.position))
+	verifier(m.sous_terre(p.humain.position), "au fond de la grotte")
+	var c: Dictionary = g.cible_actuelle()
+	verifier(c.get("pos", Vector2.ZERO) == gal.sortie, "la flèche montre la sortie (%s)" % c)
+	g._attente_cible = 0.0
+	await _images()
+	verifier(g._objectif.text == str(g._conf()["sortir"]), "… et la carte le dit (%s)" % g._objectif.text)
+	var silex = m.placer_objet("silex_sol", p.humain.position + Vector2(20, -10))
+	await _images()
+	verifier(g.cible_actuelle().get("objet") == silex, "… sauf s'il y a un silex juste à côté")
+	m.retirer_objet(silex)
+	p.humain.position = entree.position + Vector2(0, 40)
+	m.suivre(p.humain.position, true)
+	await _images()
+	verifier(g.cible_actuelle().has("objet"), "dehors, elle montre de nouveau un silex")
+
+
+## Une cible cachée par la carte, ou plus haut qu'elle : la flèche se voit toujours en entier.
+func _derriere_la_carte() -> void:
+	var e: Vector2 = g._ecran()
+	g.relire()
+	for y in range(-60, 150, 6):
+		var au_monde: Vector2 = p.get_viewport().get_canvas_transform().affine_inverse() * (Vector2(e.x / 2.0, y) * float(root.get_node("Donnees").ECHELLE_ART))
+		g._cible = {"pos": au_monde}
+		g._attente_cible = 10.0
+		g._afficher(false)
+		var f := Rect2(g._fleche.position, g._fleche.size)
+		if not g._fleche.visible or f.intersects(Rect2(g._carte.position, g._carte.size)) or f.position.y < 0.0:
+			verifier(false, "cible à y = %d : la flèche %s reste visible hors de la carte" % [y, f])
+			return
+	verifier(true, "la flèche ne passe jamais derrière la carte")
+
+
+func _sommeil() -> void:
+	var h: Node2D = p.humain
+	h.geste(30.0, Callable(), h.position, "dormir")
+	await _images()
+	verifier(h.dort(), "le personnage dort")
+	g._parle = 5.0
+	await _images(20)
+	verifier(g._parle == 5.0, "les paroles attendent son réveil")
+	h.annuler()
+	h._lever()
+	await _images(5)
+	verifier(g._parle < 5.0, "… puis se comptent")
+
+
+func _arrivee() -> void:
+	var o = null
+	for d in root.get_node("Donnees").objets:
+		if root.get_node("Donnees").objets[d].get("recrue", false):
+			o = p.monde.placer_objet(d, p.humain.position + Vector2(30, 0))
+			break
+	verifier(o != null and o._recruter(), "un inconnu rejoint la tribu")
+	await _images()
+	verifier(p.hud._phrase.visible and p.hud._phrase.text.replace("\n", " ").contains("rejoint"), "et cela s'écrit (%s)" % p.hud._phrase.text)

@@ -177,6 +177,11 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
   d'une ville à l'autre. Le cheval de bât est le cheval sauvage repeint et bâté, de profil seulement.
 - L'aqueduc est un bâtiment du camp : il n'a pas à être relié à une source sur la carte.
 
+- Âge du bronze complété (23/12) : la maison de briques, la stèle, la balance et le soufflet sont dessinés par code
+  faute de crédit PixelLab. Le soufflet à planches est d'une forme plus tardive que les soufflets de peau foulés au pied
+  de la tombe de Rekhmirê. La balance n'agit pas elle-même : c'est le savoir maîtrisé qui améliore les offres.
+- La monnaie (2 650 ans) descend du commerce de l'étain et peut encore s'apprendre avant le fer.
+
 ## Version Android (18/12)
 - L'APK de test est fait sans Gradle (modèle Android précompilé de Godot) : il vise l'API 35 et ne peut pas devenir un AAB pour le Play Store. Il faudra l'export Gradle avec le vrai SDK Android (voir `docs/android.md`).
 - APK signé avec une clé de test (dossier partagé `builds/android/cle-test/`), pas la clé d'envoi définitive du Play Store.

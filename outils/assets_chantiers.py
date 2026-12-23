@@ -362,7 +362,7 @@ PLANS["bas_fourneau"] = {
     "zones": [("corps", TOUT), ("sou_g", P(0, 50, 14, 50, 27, 68, 27, 72, 0, 66)), ("sou_d", P(56, 54, 76, 44, 76, 64, 50, 66)),
               ("tas_n", P(34, 64, 56, 64, 56, 80, 34, 80)), ("tas_r", P(57, 64, 74, 64, 74, 80, 57, 80))],
     "ordre": [et("pierre", None, 4, caches=[noyau("pierre", P(21, 46, 53, 46, 55, 59, 19, 59), 4, rangs=2)]),
-              et("argile", "corps", 12, rangs=5), et("cuir", ["sou_g", "sou_d"]), et("pierre", ["tas_n", "tas_r"])]}
+              et("argile", "corps", 12, rangs=5), et("soufflet", ["sou_g", "sou_d"]), et("pierre", ["tas_n", "tas_r"])]}
 
 PLANS["four_a_chaux"] = {
     "zones": [("cail", TOUT), ("tour", P(18, 2, 64, 2, 69, 60, 66, 70, 48, 74, 40, 74, 14, 69, 14, 54)), ("gueule", P(28, 56, 40, 54, 42, 68, 40, 84, 6, 84, 6, 74, 26, 72)), ("cuve", E(41, 16, 17, 6))],
@@ -444,6 +444,21 @@ PLANS["horloge"] = {
               et("bois", None, 4, caches=[[perche(3, 40, 13, 30, 23, 48)], [perche(23, 48, 42, 40)], [perche(13, 30, 34, 26, 42, 40)], [perche(18, 38, 36, 34)]]),
               et("pierre", "toit", 4, rangs=2), et("bois", "beff", 2, rangs=1), et("pierre", "fleche", 2, rangs=1),
               et("bronze", ["cloche"]), et("fer", ["grille", "cadran", "aig"])]}
+
+PLANS["maison_briques"] = {
+    "zones": [("socle", TOUT), ("mur_g", P(19, 38, 82, 70, 82, 116, 19, 85)), ("mur_d", P(82, 70, 135, 43, 135, 90, 82, 116)),
+              ("toit", P(19, 39, 72, 12, 135, 43, 82, 71)), ("natte", P(42, 22, 74, 6, 108, 22, 108, 28, 77, 45, 42, 29)),
+              ("pots", P(14, 90, 36, 90, 36, 104, 46, 104, 46, 121, 28, 121, 14, 112))],
+    "ordre": [et("argile", ["socle"]), et("brique", "mur_d", 6, rangs=3), et("brique", "mur_g", 6, rangs=3),
+              et("bois", None, 2, caches=[[perche(22, 42, 78, 14), perche(34, 48, 92, 20)], [perche(50, 56, 106, 28), perche(66, 64, 120, 36)]]),
+              et("argile", [("toit", "pots")]),
+              et("bois", None, 2, caches=[[perche(74, 24, 74, 46, w=3), perche(50, 12, 50, 34, w=3)], [perche(100, 12, 100, 36, w=3), perche(46, 26, 76, 42, w=3)]]),
+              et("herbes", "natte", 2, rangs=1)]}
+
+PLANS["stele_lois"] = {
+    "zones": [("socle", TOUT), ("dalle", P(22, 6, 54, 6, 54, 70, 44, 75, 22, 63)), ("signes", P(26, 32, 42, 40, 42, 69, 26, 61))],
+    "ordre": [et("brique", "socle", 4, rangs=2), et("pierre", "dalle", 7, rangs=7),
+              et("pierre", None, 1, caches=[noyau("pierre", P(26, 34, 42, 42, 42, 68, 26, 60), 1)]), et("tablette_argile", ["signes"])]}
 
 PLANS["haut_fourneau"] = {
     "zones": [("tour", TOUT), ("souf", P(0, 28, 24, 36, 24, 44, 20, 62, 0, 62)), ("arche", P(18, 56, 26, 50, 40, 52, 40, 72, 18, 70)),

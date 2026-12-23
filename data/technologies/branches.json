@@ -414,9 +414,11 @@
       "faim_*",
       "soif_*"
     ],
-    "prix_par_epoque": [1, 2, 3, 5, 6, 7, 8, 9, 10],
+    "prix_par_epoque": [1, 2, 3, 5, 5, 6, 6, 7, 8],
     "pratique": 12,
-    "croissance_par_savoirs": 3
+    "croissance_par_savoirs": 3,
+    "pratique_points_par_age": [1, 2, 3, 3, 4, 4],
+    "note_rythme": "Critique du 23/12 : après le bronze, deux savoirs en 48 s (points gardés en attendant l'étain) puis 17 min 30 pour la géométrie (0,35 point par minute de pratique). Le point de pratique vaut le rang de l'âge (pratique_points_par_age) et les époques tardives coûtent moins (prix_par_epoque 5, 5, 6, 6, 7, 8 au lieu de 5 à 10)."
   },
   "epoques": {
     "note": "Époques de l'arbre, d'après la date des savoirs (il_y_a_ans). Depuis le 20/12 (demande d'Axel : « il faut suivre l'arbre et débloquer celle d'avant pour la suivante »), part_requise vaut 0 : aucun quota de savoirs d'une époque n'est exigé, seul le savoir parent (un seul prérequis par savoir) compte. L'ordre chronologique est tenu par l'arbre lui-même : chaque parent est plus ancien et choisi dans l'époque précédente ou la même quand c'est possible (docs/gdd.md « Chronologie réelle »). Remettre une part > 0 rétablit le quota.",

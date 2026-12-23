@@ -346,8 +346,13 @@ func _verifier_poste() -> Dictionary:
 
 ## Transformations du poste que la tribu sait faire : une transformation qui porte « requiert »
 ## (technologie, états) attend ce savoir (l'alliage du bronze au four de fondeur, par exemple).
+## Un poste « sans_savoir » qui nomme son savoir (« technologie » : le commerce, chez les marchands) n'en
+## connaît aucune avant lui : une seule offre permise plus tôt cachait la rencontre, et le savoir avec.
 func _transformations_connues() -> Array:
 	var res := []
+	var savoir := str(def["camp"].get("sans_savoir", {}).get("technologie", ""))
+	if savoir != "" and Technologies.etat(savoir) != "maitrisee":
+		return res
 	for t in def["camp"]["transformations"]:
 		var req: Dictionary = t.get("requiert", {})
 		if req.has("technologie") and not (Technologies.etat(req["technologie"]) in req.get("etats", ["maitrisee"])):
@@ -636,7 +641,8 @@ func _recruter() -> bool:
 		return false
 	carte.position_arrivee = position
 	var id := Etat.ajouter_membre(-1, int(def.get("variante_recrue", -1)))
-	Etat.dire(r["message_accueil"] % Etat.membre(id)["nom"])
+	# au-dessus de sa tête, même si le joueur tient la touche de cueillette (critique du 23/12)
+	Etat.alerter(id, r["message_accueil"] % Etat.membre(id)["nom"])
 	if r.has("evenement_accueil"):
 		Etat.signaler(r["evenement_accueil"])
 	return true

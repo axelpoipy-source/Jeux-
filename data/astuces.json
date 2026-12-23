@@ -440,7 +440,7 @@
       "id": "pierres",
       "rubrique": "recolte",
       "titre": "Pierres",
-      "texte": "Les galets se ramassent à la main : de quoi caler un foyer ou bâtir. Pour davantage, il faut attaquer la roche.",
+      "texte": "Les petites pierres se ramassent à la main : de quoi caler un foyer ou bâtir. Pour davantage, il faut attaquer la roche.",
       "declencheurs": [
         "signal:pierre_ramassee"
       ]

@@ -57,9 +57,8 @@
         "herbes_cueillies"
       ],
       "message_eclairement": "Ces tiges plient sans casser. Tordues ensemble, tiendraient-elles plus fort ?",
-      "prerequis": [
-        "taille_silex"
-      ],
+      "prerequis": ["maitrise_feu"],
+      "_doc_prerequis": "Critique du 23/12 : l'arbre menait au bronze par silex → cordes → vannerie → poterie → cuivre sans passer par le feu ; on fondait du métal sans maîtriser le feu. Un seul parent (règle d'Axel), l'époque d'avant : la maîtrise du feu.",
       "apprentissage": {
         "cout": {
           "fibres": 3
