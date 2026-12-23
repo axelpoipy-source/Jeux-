@@ -28,6 +28,7 @@ func remplir(boite: Control, nom: String) -> void:
 
 # ------------------------------------------------------------------ catalogue
 func _catalogue(boite: Control) -> void:
+	Etat.monde_creatif["vu"] = true      # le sac et la tente cessent de faire signe (hud._faire_signe)
 	var c := Creatif.conf()
 	hud._titre(boite, Creatif.texte("catalogue"))
 	var haut := HBoxContainer.new()

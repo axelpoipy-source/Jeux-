@@ -292,6 +292,8 @@ func _commencer(p: Vector2, personne: Dictionary, creatif := false) -> void:
 	await _sortir_au_jour()
 	hud.visible = true
 	hud.demarrer_guide()
+	if creatif:
+		hud.phrase_au_dessus(Creatif.texte("debut"), humain)
 	sauvegarder()      # un rechargement de la page ne fait pas recomposer son personnage
 
 
@@ -1628,7 +1630,11 @@ func valider_placement() -> void:
 		# on garde le plan en main : la même chose se pose autant de fois qu'on veut
 		Creatif.poser(self, r, p)
 		annuler_placement()
-		_tenir_plan(Creatif.suivant(r), p)
+		# au doigt, le plan passe à côté : resté dessus, tout rouge, il faisait croire à un échec
+		var suivant := Creatif.suivant(r)
+		var q := p if hud.a_la_souris() else Creatif.place_a_cote(self, suivant, p)
+		if q != Vector2.INF:
+			_tenir_plan(suivant, q)
 		return
 	annuler_placement()
 	if meuble:
