@@ -110,6 +110,36 @@ func _jouer() -> void:
 	R.actualiser()
 	verifier("silex" in R.ressources() and "colle" in R.ressources(), "une ancienne sauvegarde retrouve ses pages")
 
+	# chapitres et sommaire (demande d'Axel, 23/12)
+	verifier(R.chapitre_de("ressources", "mure") == "baies" and R.chapitre_de("ressources", "hache_polie") == "outils"
+		and R.chapitre_de("ressources", "lance") == "armes" and R.chapitre_de("recettes", "cuire_viande") == "repas"
+		and R.chapitre_de("batiments", "batir_puits") == "eau", "chaque chose est au chapitre où on la cherche")
+	for partie in ["ressources", "recettes", "batiments"]:
+		var tous: Array = D.ressources.keys() if partie == "ressources" else D.recettes.filter(func(r): return r.get("camp", false) == (partie == "batiments")).map(func(r): return r["id"])
+		var chs: Array = R.chapitres(partie, tous)
+		var n := 0
+		for c in chs:
+			n += c["contenu"].size()
+		verifier(n == tous.size() and chs.size() == D.livre[partie].size() and chs.size() <= 14, "%s : tout est rangé, %d chapitres remplis" % [partie, chs.size()])
+	hud.fermer_panneau()
+	R.marquer_lues()
+	hud.recettes_neuves().clear()
+	hud.basculer("livre")
+	await _attendre(6)
+	l = hud._panneau.find_child("Livre", true, false)
+	verifier(l.au_sommaire(), "sans rien de neuf, le livre s'ouvre au sommaire")
+	hud.ouvrir_batiment()
+	await _attendre(6)
+	l = hud._panneau.find_child("Livre", true, false)
+	verifier(l.au_sommaire(), "« À quoi ça sert ? » ouvre le sommaire des bâtiments")
+	l.aller_au_chapitre("loger")
+	await create_timer(0.8, true).timeout
+	verifier(l.chapitre == "loger" and l.choix == "construire_abri_branches", "toucher un chapitre montre son contenu (%s)" % l.choix)
+	hud.ouvrir_ressource("silex")
+	await _attendre(6)
+	l = hud._panneau.find_child("Livre", true, false)
+	verifier(l.chapitre == "pierres" and l.choix == "silex", "la page d'une ressource s'ouvre dans son chapitre")
+
 	# tout le contenu du jeu, tous savoirs maîtrisés
 	for t in D.technologies:
 		T.etats[t["id"]]["etat"] = "maitrisee"
@@ -148,8 +178,7 @@ func _jouer() -> void:
 		await _attendre(6)
 		l = hud._panneau.find_child("Livre", true, false)
 		for id in l.ids:
-			l.choix = id
-			l._remplir()
+			l.montrer(id)
 			await _attendre(5)
 			var suite: Button = l.find_child("Suite", true, false)
 			if suite != null:
