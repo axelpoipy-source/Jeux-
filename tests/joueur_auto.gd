@@ -389,7 +389,20 @@ func _process(delta: float) -> bool:
 		return false
 	_attente = PAS_DECISION
 	_visite.clear()
+	if t < _ailleurs:
+		_explorer(h)
+		return false
 	_decider(h)
+	# un choix qui ne donne aucun ordre (ni marche, ni geste, ni attente) : il restait planté devant un
+	# chantier jusqu'à 30 minutes. Un joueur irait voir ailleurs ; le rapport le compte (« sans ordre »)
+	if is_nan(h.cible.x) and not h.occupe() and _attente <= PAS_DECISION and not p.gouverne():
+		_sans_ordre += PAS_DECISION
+		if _sans_ordre > 20.0:
+			_sans_ordre = 0.0
+			_ailleurs = t + 40.0
+			_bloque("sans ordre", _activite)
+	else:
+		_sans_ordre = 0.0
 	return false
 
 
@@ -423,6 +436,10 @@ func _debloquer(h: Node, delta: float) -> bool:
 	return false
 
 
+var _sans_ordre := 0.0              # depuis combien de temps il ne fait rien
+var _ailleurs := 0.0                # jusque-là, il explore au lieu de s'entêter
+
+
 func _suivante() -> bool:
 	Engine.time_scale = 1.0
 	gi += 1
@@ -433,6 +450,8 @@ func _suivante() -> bool:
 		return true
 	n = 2
 	t = 0.0
+	_sans_ordre = 0.0
+	_ailleurs = 0.0
 	cible = null
 	noire.clear()
 	_explores.clear()
@@ -991,7 +1010,9 @@ func _trouver_materiaux() -> bool:
 			return true
 		var d = tt.get("eclairee_par", [])
 		for ev in (d if d is Array else [d]):
-			if _provoquer(str(ev), id):
+			# déjà vu : le refaire n'avance à rien (il gravait 71 tablettes en attendant le fer, avec
+			# l'argile des soufflets et du bas fourneau)
+			if not E.evenements_vus.has(str(ev)) and _provoquer(str(ev), id):
 				return true
 		if _chemin_du_but().has(id):
 			# il manque de quoi (deux cuirs pour le soufflet) : on bat la campagne pour le trouver ou le
