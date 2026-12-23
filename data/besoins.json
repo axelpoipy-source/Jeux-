@@ -2,7 +2,7 @@
   "besoins": [
     {
       "id": "eau",
-      "mort": "est mort de soif",
+      "mort": "est mort{e} de soif",
       "nom": "Eau",
       "icone": "ui/besoin_eau.png",
       "reservoir": "ui/reservoir/eau",
@@ -22,7 +22,7 @@
     },
     {
       "id": "nourriture",
-      "mort": "est mort de faim",
+      "mort": "est mort{e} de faim",
       "nom": "Nourriture",
       "icone": "ui/besoin_nourriture.png",
       "reservoir": "ui/reservoir/nourriture",
@@ -68,7 +68,7 @@
         "sante": -0.25
       },
       "cause_a_zero": "l'épuisement",
-      "mort_a_zero": "est mort d'épuisement",
+      "mort_a_zero": "est mort{e} d'épuisement",
       "_doc": "Baisse d'environ une journée (360 s) jusqu'au seuil d'alerte. Sous le seuil : evenement_alerte (une fois, éclaire le savoir du lit de feuilles). À zéro : pas de mort directe, mais a_zero retire de la santé chaque seconde ; si la santé tombe à zéro, le membre meurt de cause_a_zero. Dormir (lit de feuilles, litière, couches) remonte le sommeil."
     }
   ],
@@ -143,7 +143,7 @@
         "message_seul": "Tu gèles sur place : vite, un feu ou un abri !",
         "evenement": "grand_froid",
         "cause": "le froid",
-        "mort": "est mort de froid"
+        "mort": "est mort{e} de froid"
       }
     }
   }
