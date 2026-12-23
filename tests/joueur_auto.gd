@@ -1114,7 +1114,9 @@ func _faisable(o: Node) -> bool:
 ## L'outil qui manque pour agir sur o (celui que l'interface montre au-dessus de l'objet), ou "".
 func _outil_requis(o: Node) -> String:
 	if o.def.has("minage"):
-		var l: Array = D.minage.get("outils", [])
+		# les outils de CET objet (la batée pour les graviers du torrent), sinon ceux du mineur :
+		# avec le pic en main devant les graviers, l'étain n'était jamais lavé
+		var l: Array = Mn.outils_de(o.def)
 		return str(l[l.size() - 1]["ressource"]) if not l.is_empty() else ""
 	var req: Dictionary = o.def.get("requiert", {})
 	if req.has("outil"):
