@@ -287,6 +287,7 @@
     },
     "panier": {
       "nom": "panier tressé",
+      "se_porte": "dos",
       "icone": "ui/ressources/panier.png",
       "description": "Panier de fibres tressées : la cueillette rapporte deux fois plus.",
       "outil": {
@@ -491,6 +492,7 @@
     },
     "collier": {
       "nom": "collier de coquillages",
+      "se_porte": "cou",
       "icone": "ui/ressources/collier.png",
       "description": "Coquillages percés et enfilés. Offert à un inconnu, il le décide à rejoindre la tribu.",
       "au_sol": [

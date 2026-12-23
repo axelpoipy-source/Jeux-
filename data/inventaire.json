@@ -10,8 +10,22 @@
     "message_pas_faim": "Je n'ai pas faim",
     "message_rien_a_faire": "Rien à travailler ici"
   },
-  "colonnes": 6,
-  "cases_min": 18,
+  "tenue": {
+    "note": "Ce que le personnage porte sur lui (demande d'Axel, 23/12) : un emplacement par partie du corps, dans la fenêtre du sac, de chaque côté du personnage. Une ressource s'y met si elle déclare « se_porte » avec l'id de l'emplacement. Elle reste comptée dans le sac (poids compris), mais n'y prend plus de case. cote : gauche ou droite du personnage ; vide : silhouette montrée quand il n'y a rien ; rien : phrase quand on touche l'emplacement sans rien avoir à y mettre ; des_connu : n'apparaît qu'une fois connue une chose qui s'y porte. Les protections s'additionnent (la cape sur la fourrure). niveaux : pastilles de froid et de chaleur montrées sous le personnage.",
+    "emplacements": [
+      {"id": "tete", "nom": "Tête", "cote": "gauche", "vide": "ui/tenue/tete.png", "rien": "Rien à mettre sur la tête", "des_connu": true},
+      {"id": "epaules", "nom": "Épaules", "cote": "gauche", "vide": "ui/tenue/epaules.png", "rien": "Rien à jeter sur tes épaules"},
+      {"id": "corps", "nom": "Corps", "cote": "gauche", "vide": "ui/tenue/corps.png", "rien": "Pas de vêtement dans ton sac"},
+      {"id": "cou", "nom": "Cou", "cote": "droite", "vide": "ui/tenue/cou.png", "rien": "Rien à mettre autour du cou"},
+      {"id": "dos", "nom": "Dos", "cote": "droite", "vide": "ui/tenue/dos.png", "rien": "Rien à porter sur le dos"}
+    ],
+    "case": 26,
+    "niveaux": 3
+  },
+  "colonnes": 8,
+  "case": 23,
+  "rangs_visibles": 5,
+  "cases_min": 40,
   "portage": {
     "note": "Limite de poids du sac (demande d'Axel, 21/12). base : ce que porte le meneur ; contenants : ce qu'ajoute le meilleur contenant du sac ; par_adulte_nomade : ce qu'ajoute chaque autre adulte tant que la tribu n'a pas de camp ; un savoir peut multiplier le tout (effets.modificateurs.capacite_sac). Au-delà (fabrication loin du camp), on marche à vitesse_trop_charge. garde_au_sac : ce qu'on garde sur soi en vidant son sac, en plus des outils et des vêtements. poids : en kg, le poids réel d'une unité, chaque ressource le sien (demande d'Axel) ; baies, grains et noix se comptent par poignée, la viande par morceau. Seule entorse : radeau et pirogue, allégés pour pouvoir se porter. Une ressource sans poids prend celui de sa famille, sinon poids_defaut ; tests/test_reserve.gd exige un poids pour chacune.",
     "base": 40,

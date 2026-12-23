@@ -110,6 +110,7 @@
     },
     "cape_fourrure": {
       "nom": "cape de fourrure",
+      "se_porte": "epaules",
       "vetement": {
         "froid": 1
       },
@@ -124,6 +125,7 @@
     },
     "vetement_chaud": {
       "nom": "vêtement chaud",
+      "se_porte": "corps",
       "vetement": {
         "froid": 2
       },
@@ -138,6 +140,7 @@
     },
     "vetement_leger": {
       "nom": "vêtement léger",
+      "se_porte": "corps",
       "vetement": {
         "chaleur": 2
       },
