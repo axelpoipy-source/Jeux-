@@ -390,6 +390,14 @@ func _abri() -> void:
 	verifier(g._cible_ici().get("ui", "") == "arbre", "avant le savoir, la flèche montre l'arbre")
 	T.maitriser("abri_branches")
 	verifier(g._cible_ici().get("ui", "") == "camp", "savoir pris : la flèche montre Bâtiments (%s)" % g._cible_ici())
+	p.hud.fermer_panneau()
+	g._cible = {"ui": "camp"}
+	g._placer_fleche(false)
+	verifier(g._fleche.visible, "la flèche est affichée sous Bâtiments")
+	p.placement = {"pos": p.humain.position}
+	g._placer_fleche(false)
+	verifier(not g._fleche.visible, "elle se cache pendant qu'on choisit où poser le plan")
+	p.placement = {}
 	E.evenements_vus["hutte_herbes_construite"] = true
 	g._avancer(true)
 	verifier(g.courant()["id"] != "abri", "une hutte d'herbes compte aussi comme un toit")

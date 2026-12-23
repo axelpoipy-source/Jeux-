@@ -1017,6 +1017,9 @@ func _placer_fleche(pause: bool) -> void:
 	_fleche.visible = false
 	if pause or _cible.is_empty() or _fleche.texture == null:
 		return
+	# on choisit où poser un plan : plus de bouton à montrer (critique du 23/12)
+	if "placement" in partie and not partie.placement.is_empty():
+		return
 	var balance := sin(_t * 5.0) * 2.0
 	var taille := _fleche.size
 	if _cible.has("ui"):
