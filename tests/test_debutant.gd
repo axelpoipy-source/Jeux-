@@ -7,6 +7,7 @@ extends SceneTree
 ##  - à deux pas d'un feu, on cuit ; plus loin, on lit « Rapproche-toi d'un feu » ;
 ##  - réserves vides, ou nuit sans feu : le guide le dit avant la pierre verte et ne lâche pas ;
 ##  - ce qui fait baisser la vie de la tribu se lit sous sa jauge ;
+##  - les tas de pierres du départ sont tous là, sans coincer personne contre la grotte ;
 ##  - l'arrivée d'un compagnon s'écrit au-dessus de sa tête.
 ## Usage : godot --headless --path . -s tests/test_debutant.gd
 
@@ -50,6 +51,7 @@ func _tout() -> void:
 	await _arrivee()
 	await _feu()
 	await _urgences()
+	await _passages()
 	E.effacer_sauvegarde()
 	print("RÉUSSI" if echecs == 0 else "ÉCHOUÉ : %d" % echecs)
 	quit(1 if echecs else 0)
@@ -227,3 +229,23 @@ func _urgences() -> void:
 	verifier(str(g.courant()["id"]) in ["nuit_feu_loin", "tribu_soif"], "nuit sans feu : « %s » reste affiché" % g.courant()["objectif"])
 	if g.courant()["id"] == "nuit_feu_loin":
 		verifier(g.cible_actuelle().has("objet"), "la flèche ramène au feu")
+
+
+func _passages() -> void:
+	for graine in [7, 2, 11, 23, 58, 104]:
+		await p.nouvelle_partie(graine)
+		p.hud.fermer_panneau()
+		var tas := 0
+		var serres := []
+		for o in p.monde.places:
+			if not str(o.def["id"]).begins_with("galets"):
+				continue
+			tas += 1
+			if absf(p._rayon_solide(o.def["id"]) - o.rayon_solide) > 0.1:
+				verifier(false, "rayon solide prévu %s, réel %s" % [p._rayon_solide(o.def["id"]), o.rayon_solide])
+			for s in p.monde.autour(o.position, 80.0):
+				var d: Vector2 = s.position - o.position
+				d.y *= 2.0
+				if s != o and s.visible and s.rayon_solide > 0.0 and d.length() < s.rayon_solide + o.rayon_solide + 20.0:
+					serres.append([s.def["id"], s.position, o.position])
+		verifier(tas == 4 and serres.is_empty(), "graine %d : %d tas de pierres, passage libre autour %s" % [graine, tas, serres])

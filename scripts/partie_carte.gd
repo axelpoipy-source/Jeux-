@@ -466,6 +466,7 @@ func _poser_pres_du_depart(depart: Vector2, id: String, d: Array, sel: String, e
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash([Etat.graine, sel])
 	var pose: Node = null
+	var rayon := _rayon_solide(id)
 	for essai in 60:
 		var a := rng.randf() * TAU
 		var q := (depart + Vector2(cos(a), sin(a)) * rng.randf_range(float(d[0]), float(d[1]))).round()
@@ -477,6 +478,9 @@ func _poser_pres_du_depart(depart: Vector2, id: String, d: Array, sel: String, e
 		if is_instance_valid(_grotte_depart) and _emprise_grotte(_grotte_depart.position, Donnees.carte["depart"]["grotte"]).has_point(q):
 			continue        # caché derrière la grotte, ou sur le pas de sa porte
 		if monde.eau_a(q) != 0 or not monde.libre(q, 10.0) or not _rejoignable(depart, q) or _encombre(q, ecart):
+			continue
+		# les derniers essais se contentent d'une place serrée, plutôt que de ne rien poser
+		if essai < 45 and _bouche_le_passage(q, rayon):
 			continue
 		pose = monde.placer_objet(id, q)
 		break
@@ -491,6 +495,30 @@ func _rejoignable(a: Vector2, b: Vector2) -> bool:
 		if monde.eau_bloque(q) and not monde.sur_pont(q):
 			return false
 	return true
+
+
+## Rayon solide qu'aurait cet objet (« peuplement » « solides »), 0 si l'on marche dessus.
+func _rayon_solide(id: String) -> float:
+	var def: Dictionary = Donnees.objets.get(id, {})
+	var solides: Dictionary = Donnees.carte.get("peuplement", {}).get("solides", {})
+	var part := float(solides.get(id, solides.get(def.get("categorie", ""), 0.0)))
+	return FabriqueSprites.taille(def["sprite"]).x * part if part > 0.0 else 0.0
+
+
+## Un objet solide posé en q laisserait-il un passage trop étroit avec un autre (grotte, arbre, rocher) ?
+## Un tas de pierres contre la grotte coinçait le personnage entre les deux (23/12).
+func _bouche_le_passage(q: Vector2, rayon: float) -> bool:
+	if rayon <= 0.0:
+		return false
+	var passage := float(Donnees.carte.get("depart", {}).get("passage_px", 24))
+	for o in monde.autour(q, rayon + passage + 40.0):
+		if not o.visible or o.rayon_solide <= 0.0:
+			continue
+		var d: Vector2 = q - o.position
+		d.y *= 2.0      # emprise au sol aplatie, comme carte.libre
+		if d.length() < rayon + o.rayon_solide + passage:
+			return true
+	return false
 
 
 func _encombre(q: Vector2, ecart: float) -> bool:
