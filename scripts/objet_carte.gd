@@ -838,21 +838,38 @@ func _epuiser() -> void:
 	carte.noter_etat(self)
 
 
-## Hors de l'écran, une bête ou un poisson n'est suivi qu'une image sur PAS_LOIN (le temps écoulé est
-## rattrapé d'un coup), chacun à son tour pour étaler le travail.
-const PAS_LOIN := 6
-var _temps_loin := 0.0
+## Hors de l'écran, une bête ou un poisson ne vit plus à chaque image : la carte le fait avancer quelques fois par
+## seconde, chacun à son tour (carte._suivre_au_loin), et le réveille quand il approche de l'écran.
+var au_loin := false
 
 
 func _process(delta: float) -> void:
 	if (def.has("comportement") or def.has("aquatique")) and not carte.en_vue(position):
-		_temps_loin += delta
-		if (Engine.get_process_frames() + index) % PAS_LOIN != 0:
-			return
-		delta = 0.0
-	if _temps_loin > 0.0:
-		delta += _temps_loin
-		_temps_loin = 0.0
+		set_process(false)
+		if not au_loin:
+			au_loin = true
+			carte.endormir(self)
+		return
+	_vivre(delta)
+
+
+## Revenue près de l'écran : elle bouge de nouveau à chaque image.
+func reveiller() -> void:
+	au_loin = false
+	set_process(true)
+	if sprite != null and sprite.is_playing():
+		sprite.set_process_internal(true)
+
+
+## Un pas de vie au loin ; son image, que personne ne voit, ne s'anime pas.
+func vivre_au_loin(delta: float) -> void:
+	_vivre(delta)
+	set_process(false)
+	if sprite != null:
+		sprite.set_process_internal(false)
+
+
+func _vivre(delta: float) -> void:
 	if _lumiere != null and _lueur > 0.0:
 		# la lumière d'un feu vacille (data « lumiere.scintillement »)
 		_t_lueur += delta

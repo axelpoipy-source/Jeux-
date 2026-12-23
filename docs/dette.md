@@ -383,6 +383,9 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 - Il reste de rares images longues, une fois chacune (20 à 50 ms sur PC, davantage sur téléphone) : la première apparition d'une espèce (ses dessins se préparent d'un coup), certaines zones de troupeaux à calculer, l'approche d'une grotte.
 - Écrans dont l'agrandissement n'est pas entier (1536x864) : le défilement est régulier au pixel près, mais les pixels d'art gardent des tailles inégales, comme avant.
 - Mesuré sans carte graphique ni vrai téléphone : le nombre d'images par seconde du navigateur reste à juger en jouant.
+- Version web : le calcul d'une image reste lourd (une dizaine de ms au milieu du décor, mesuré dans un navigateur sans carte graphique) ; `scripts/cadence.gd` rend le rythme régulier plutôt que rapide. Sous 45 images par seconde (`data/reglages.json` « cadence »), il ne ralentit pas davantage : les images restent alors irrégulières.
+- `cadence.gd` essayé à 120, 144 et 165 Hz avec une horloge simulée seulement. Pour savoir ce qui se passe chez un joueur : Réglages, « Fluidité ».
+- Hors de l'écran, bêtes et poissons vivent par pas de 0,4 s (`carte.PAS_AU_LOIN`) : leurs trajets y sont plus grossiers.
 ## Flèches de l'arc (23/12)
 - Seul l'arc use ses traits : le propulseur garde des sagaies qui ne s'épuisent pas (sa fiche dit « propulseur et sagaies »). Pour le changer : un bloc « munition » et une ressource sagaie, sans code.
 - Une flèche plantée dans une bête qui s'enfuit pour de bon est perdue ; elle ne se voit pas sur la bête.

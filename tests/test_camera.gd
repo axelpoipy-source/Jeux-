@@ -33,6 +33,8 @@ func _jouer() -> void:
 	p.monde.objets.add_child(rf)
 	p.monde.retirer_objet(rf)
 	verifier(rf.is_queued_for_deletion(), "un reflet d'eau s'enlève de la carte")
+	await _betes_au_loin()
+	_releve()
 	# la marche elle-même est jouée par le test : aucun obstacle, vitesse régulière
 	p.set_process(false)
 	p.monde.set_process(false)
@@ -62,6 +64,44 @@ func _jouer() -> void:
 		verifier(tremble < 0.5, "%s : le personnage reste immobile à l'écran en marchant (%.1f px)" % [taille, tremble])
 		verifier(l.max() - l.min() <= 1, "%s : le sol défile régulièrement (pas de %s px)" % [taille, l])
 	_finir()
+
+
+## Hors de l'écran, une bête ne coûte plus rien à chaque image, mais elle vit toujours ; revenue en vue, elle se réveille.
+func _betes_au_loin() -> void:
+	for i in 30:
+		await process_frame
+	var loin: Array = p.monde._tous().filter(func(o): return is_instance_valid(o) and "def" in o and o.def.has("comportement") and not p.monde.en_vue(o.position))
+	# celles qui viennent d'arriver (morceau posé à l'instant) ont le temps de s'endormir
+	for i in 5:
+		await process_frame
+	loin = loin.filter(func(o): return is_instance_valid(o) and not p.monde.en_vue(o.position))
+	verifier(not loin.is_empty() and loin.all(func(o): return o.au_loin and not o.is_processing()),
+		"les %d bêtes hors de l'écran ne travaillent plus à chaque image" % loin.size())
+	if loin.is_empty():
+		return
+	var avant := loin.map(func(o): return o.position)
+	for i in 600:
+		await process_frame
+	var bouge := 0
+	for i in loin.size():
+		if is_instance_valid(loin[i]) and loin[i].position.distance_to(avant[i]) > 1.0:
+			bouge += 1
+	verifier(bouge > 0, "elles vivent toujours : %d sur %d ont bougé" % [bouge, loin.size()])
+	var o = loin.filter(func(x): return is_instance_valid(x) and x.au_loin)[0]
+	o.position = p.monde.point_vu()
+	for i in 40:
+		await process_frame
+	verifier(not o.au_loin and o.is_processing(), "une bête qui arrive à l'écran se réveille")
+
+
+## Le relevé de fluidité s'ouvre et se referme par la même tuile des Réglages.
+func _releve() -> void:
+	p.hud._basculer_releve()
+	p.hud._suivre_releve(1.0)
+	verifier(p.hud._releve != null and "par seconde" in p.hud._releve.text, "le relevé de fluidité s'affiche")
+	p.hud._basculer_releve()
+	verifier(p.hud._theme.get_constant("shadow_outline_size", "Label") == 0, "l'ombre des textes ne coûte pas un tracé par lettre")
+	verifier(p.hud._releve == null, "le relevé de fluidité se retire")
 
 
 func _finir() -> void:

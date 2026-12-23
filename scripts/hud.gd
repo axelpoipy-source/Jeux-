@@ -420,6 +420,9 @@ func _creer_theme() -> Theme:
 	t.set_color("font_shadow_color", "Label", Donnees.couleur("nuit_1"))
 	t.set_constant("shadow_offset_x", "Label", 1)
 	t.set_constant("shadow_offset_y", "Label", 1)
+	# sans ce zéro, l'ombre a aussi un contour, et chaque lettre coûte deux tracés à la carte graphique (la phrase du
+	# guide en demandait 330 à chaque image, elle seule autant que tout le décor)
+	t.set_constant("shadow_outline_size", "Label", 0)
 	t.set_color("default_color", "RichTextLabel", Donnees.couleur("ciel_4"))
 	_habiller_theme(t)
 	return t
@@ -1698,6 +1701,7 @@ func _vue_haute() -> bool:
 
 func _process(_delta: float) -> void:
 	_placer_croix()
+	_suivre_releve(_delta)
 	if _tiroir.visible:
 		_placer_tiroir()
 	_suivre_etiquette()
@@ -4372,6 +4376,7 @@ func _remplir_menu(boite: Control) -> void:
 			guide.reprendre()
 		_remplir(null))
 	tg.modulate = Color.WHITE if guide_on else Color(1, 1, 1, 0.45)
+	_tuile(grille, "ui/reglages/fluidite.png", "Fluidité", func(): fermer_panneau(); _basculer_releve())
 	if not OS.has_feature("web"):
 		_tuile(grille, "ui/reglages/plein_ecran.png", "Plein écran", func(): _basculer_plein_ecran())
 		_tuile(grille, "ui/reglages/quitter.png", "Quitter", func(): partie.sauvegarder(); get_tree().quit())
@@ -4419,6 +4424,44 @@ func _remplir_menu(boite: Control) -> void:
 	var g := _ligne(boite, "Graine du monde : %d" % Etat.graine, "ciel_2", 180)
 	g.add_theme_font_size_override("font_size", 8)
 	g.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+
+
+## Relevé de fluidité, posé sur l'écran pendant qu'on joue (Axel, 23/12 : la caméra saccade sur son PC) : de quoi
+## photographier ce qui se passe vraiment sur sa machine. La même tuile des Réglages le retire.
+var _releve: Label = null
+var _releve_attente := 0.0
+
+
+func _basculer_releve() -> void:
+	if _releve != null:
+		_releve.queue_free()
+		_releve = null
+		return
+	_releve = Label.new()
+	_releve.add_theme_stylebox_override("normal", _etiquette.get_theme_stylebox("panel"))
+	_releve.add_theme_color_override("font_color", Donnees.couleur("ciel_4"))
+	_releve.add_theme_font_size_override("font_size", 8)
+	_releve.add_theme_constant_override("line_spacing", -1)
+	_releve.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_releve.z_index = 40
+	_racine.add_child(_releve)
+	_releve_attente = 0.0
+
+
+func _suivre_releve(delta: float) -> void:
+	if _releve == null:
+		return
+	_releve_attente -= delta / maxf(0.01, Engine.time_scale)
+	if _releve_attente > 0.0:
+		return
+	_releve_attente = 1.0
+	var r := Cadence.releve()
+	var e: Vector2i = get_tree().root.size
+	_releve.text = "Images : %d par seconde (écran : %s)\nEn retard : %d %%, la plus longue %d ms\nCalcul : %.1f ms, au pire %.1f ms\nÉcran %d × %d, agrandi × %.2f\n%s" % [
+		roundi(r[0]), str(roundi(r[1])) if r[1] > 0.0 and r[1] < 1000.0 else "?", roundi(r[2] * 100.0), roundi(r[3]), r[4], r[5], e.x, e.y,
+		get_tree().root.get_final_transform().get_scale().x, RenderingServer.get_video_adapter_name().left(46)]
+	_releve.reset_size()
+	_releve.position = Vector2(6, (_taille_ecran().y - _releve.size.y) / 2.0).round()
 
 
 ## Jouer à plusieurs (data/ensemble.json, scripts/ensemble.gd) : inviter par un lien, voir qui est là.

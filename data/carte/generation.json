@@ -275,9 +275,9 @@
       }
     }
   },
-  "chargement_ms_par_image": 3.0,
-  "chargement_part_image": 0.15,
-  "chargement_note": "chargement_part_image : sur un appareil lent, une image pose au moins cette part de la durée de l'image précédente. Les morceaux qui entrent dans le rayon se posent par petits bouts : au plus chargement_ms_par_image millisecondes par image (sol par rangées, objets par lots), pour que la marche et la course restent fluides sur téléphone.",
+  "chargement_ms_par_image": 1.5,
+  "chargement_part_image": 0.2,
+  "chargement_note": "chargement_part_image : chaque image donne au chargement cette part de la durée de l'image précédente (3 ms à 60 images par seconde, moins à 144, plus sur un appareil lent), et au moins chargement_ms_par_image. Les morceaux qui entrent dans le rayon se posent par petits bouts : quelques millisecondes par image (sol par rangées, objets par lots), pour que la marche et la course restent fluides sur téléphone.",
   "envol": {
     "note": "Demande d'Axel (18/12) : les oiseaux s'envolent. Un oiseau craintif (comportement.craintif.envol) qui voit le personnage de trop près s'envole : il file à facteur_vitesse x sa vitesse de fuite en montant jusqu'à hauteur_max_px (au plus son plafond_px), pendant duree_s, puis disparaît cache_s secondes et revient se poser chez lui.",
     "duree_s": 2.5,

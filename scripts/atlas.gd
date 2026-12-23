@@ -74,6 +74,7 @@ func decouvrir(p: Vector2, force := false) -> void:
 	var c := case_de(p)
 	if c == _dernier and not force:
 		return
+	var pres: bool = not force and maxi(absi(c.x - _dernier.x), absi(c.y - _dernier.y)) == 1 and not carte.sous_terre(p)
 	_dernier = c
 	if carte.sous_terre(p):
 		_decouvrir_galerie(c)
@@ -82,10 +83,11 @@ func decouvrir(p: Vector2, force := false) -> void:
 	var fr := float(conf.get("frange_cases", 2.5))
 	var rr := int(ceil(r))
 	var neufs := {}                  # morceau -> son tableau modifié
+	var deja := maxf(0.0, r - fr - 1.5) if pres else 0.0      # d'une case à côté, le cœur du cercle a déjà été vu
 	for dj in range(-rr, rr + 1):
 		for di in range(-rr, rr + 1):
 			var d2 := float(di * di + dj * dj)
-			if d2 > r * r:
+			if d2 > r * r or d2 < deja * deja:
 				continue
 			var i := c.x + di
 			var j := c.y + dj

@@ -273,6 +273,11 @@ func point_vu() -> Vector2:
 func suivre(p: Vector2, immediat := false) -> void:
 	var c := morceau_de(p)
 	_maj_masque_chaud(c)
+	# tout est là et personne n'a changé de morceau : rien à refaire à chaque image
+	var lieux := [c, bientot, morceaux.size()] + autres_joueurs().map(func(h): return morceau_de(h.position))
+	if not immediat and str(lieux) == _lieux_suivis:
+		return
+	_lieux_suivis = ""
 	var r := int(Donnees.carte.get("rayon_morceaux", 2))
 	var voulus := {}
 	for centre in [c] + autres_joueurs().map(func(h): return morceau_de(h.position)):
@@ -290,6 +295,10 @@ func suivre(p: Vector2, immediat := false) -> void:
 				break
 	if immediat:
 		_effacer_en_attente(1 << 40)
+	if not immediat and _calcul == null and morceaux.size() == voulus.size() and voulus.keys().all(func(m): return morceaux.has(m)):
+		_a_charger.clear()
+		_lieux_suivis = str(lieux)
+		return
 	_a_charger.clear()
 	if _calcul != null and (immediat or morceaux.has(_calcul_de) or not voulus.has(_calcul_de)):
 		_oublier_calcul()
@@ -310,6 +319,7 @@ func suivre(p: Vector2, immediat := false) -> void:
 			_calcul = Souffle.Travail.new(gen.morceau_etale.bind(_calcul_de.x, _calcul_de.y))
 
 
+var _lieux_suivis := ""                 # où tout était déjà chargé, au dernier passage
 var _calcul: Souffle.Travail = null     # le morceau qui se calcule par petites parts (jusqu'à 40 ms d'une traite)
 var _calcul_de := Vector2i.ZERO
 
@@ -337,6 +347,8 @@ func _exit_tree() -> void:
 ## grands blocs bleus) : le sol des morceaux à l'écran se pose sans attendre son tour, et leurs objets
 ## passent devant ceux des autres.
 func _finir_sol_en_vue() -> void:
+	if _lieux_suivis != "" and _sol_du.is_empty():
+		return
 	var c := morceau_de(point_vu())
 	var r := int(Donnees.carte.get("rayon_morceaux", 2))
 	var a := morceau_de(_vue.position)
@@ -729,6 +741,7 @@ var _pas_reflets := 0.0
 
 func _process(delta: float) -> void:
 	_vue = (get_canvas_transform().affine_inverse() * get_viewport_rect()).grow(96.0)
+	_suivre_au_loin(delta)
 	if heros:
 		suivre(point_vu())
 		_finir_sol_en_vue()
@@ -1250,6 +1263,50 @@ func autour(p: Vector2, r: float) -> Array:
 var _vue := Rect2()
 func en_vue(p: Vector2) -> bool:
 	return not _vue.has_area() or _vue.has_point(p)
+
+
+## Bêtes et poissons hors de l'écran : [objet, instant de son dernier pas]. Chacun vit un pas toutes les PAS_AU_LOIN
+## secondes, à tour de rôle ; à 144 images par seconde, le travail d'une image est d'autant plus petit.
+const PAS_AU_LOIN := 0.4
+var _au_loin: Array = []
+var _rang_loin := 0
+var _t_loin := 0.0
+var _part_loin := 0.0
+var _vue_loin := Rect2()
+
+
+func endormir(o: ObjetCarte) -> void:
+	_au_loin.append([o, _t_loin])
+
+
+func _suivre_au_loin(delta: float) -> void:
+	_t_loin += delta
+	if _au_loin.is_empty():
+		return
+	# la vue a sauté (cité, grotte, dézoom) : tous ceux qu'elle montre se réveillent sans attendre leur tour
+	if not _vue_loin.encloses(_vue.grow(-64.0)):
+		_vue_loin = _vue
+		for e in _au_loin:
+			if is_instance_valid(e[0]) and e[0].au_loin and en_vue(e[0].position):
+				e[0].reveiller()
+	_part_loin = minf(_part_loin + _au_loin.size() * delta / PAS_AU_LOIN, _au_loin.size())
+	while _part_loin >= 1.0 and not _au_loin.is_empty():
+		_part_loin -= 1.0
+		_rang_loin = _rang_loin % _au_loin.size()
+		var e: Array = _au_loin[_rang_loin]
+		var o = e[0]
+		if not is_instance_valid(o) or not o.au_loin or o.process_mode == Node.PROCESS_MODE_DISABLED:
+			# partie, ou déjà réveillée : la dernière de la liste prend sa place
+			_au_loin[_rang_loin] = _au_loin[-1]
+			_au_loin.pop_back()
+			continue
+		if en_vue(o.position):
+			o.reveiller()
+			continue
+		var pas := _t_loin - float(e[1])
+		e[1] = _t_loin
+		_rang_loin += 1
+		o.vivre_au_loin(pas)
 
 
 ## L'objet sur lequel agir près de p : le plus proche à portée, en préférant celui où l'action est
