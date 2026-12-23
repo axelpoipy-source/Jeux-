@@ -5,7 +5,10 @@ extends SceneTree
 ##  - l'annonce d'un nouvel âge attend que la fiche du savoir soit fermée ;
 ##  - harpon en main, la touche d'action prend le poisson, pas le caillou d'à côté ;
 ##  - à deux, on n'est pas une « Cité » ;
-##  - les filons de fer, d'or et d'argent ont leur dessin vu de dessus.
+##  - les filons de fer, d'or et d'argent ont leur dessin vu de dessus ;
+##  - la peau de l'atelier est vide au début d'une partie ;
+##  - les braises d'un arbre brûlé sur la rive ne tombent pas à l'eau ;
+##  - ce qui est à l'écran a toujours son sol, même si le chargement n'avance pas.
 ## Usage : godot --headless --path . -s tests/test_longue_partie.gd
 
 var echecs := 0
@@ -43,6 +46,9 @@ func _tout() -> void:
 	_noms()
 	_appellations()
 	await _age()
+	await _braises()
+	await _sol_en_vue()
+	await _peau()
 	E.effacer_sauvegarde()
 	print("RÉUSSI" if echecs == 0 else "ÉCHOUÉ : %d" % echecs)
 	quit(1 if echecs else 0)
@@ -150,3 +156,53 @@ func _age() -> void:
 		verifier(source.texture == h._theme.get_stylebox("panel", "PanelContainer").texture, "le cadre du guide est celui du nouvel âge")
 		var voulu: Vector2 = Vector2(ceilf(carte.size.x), ceilf(carte.size.y))
 		verifier(sb.texture.get_size() == voulu, "cadre à la taille de la carte (%s pour %s)" % [sb.texture.get_size(), voulu])
+
+
+func _peau() -> void:
+	p.hud.pieces_atelier.append({"id": "percuteur", "pos": Vector2(0.5, 0.5), "aspect": 0})
+	await p.nouvelle_partie(7)
+	verifier(p.hud.pieces_atelier.is_empty(), "nouvelle partie : la peau de l'atelier est vide")
+
+
+func _braises() -> void:
+	# un point d'eau à gué, au bord de la terre ferme
+	var c = p.monde
+	var rive := Vector2.INF
+	for m in c.morceaux:
+		for k in 24 * 24:
+			var q: Vector2 = (Vector2(m) * 24.0 + Vector2(k % 24, k / 24)) * c.case_u
+			if rive == Vector2.INF and c.eau_a(q) != 0 and c.au_sec(q, 48.0) != Vector2.INF:
+				rive = q
+	verifier(rive != Vector2.INF, "une rive près du départ")
+	var essence: String = D.objets.keys().filter(func(id): return D.objets[id].get("categorie", "") == "arbre")[0]
+	var arbre = c.placer_objet(essence, rive)
+	await process_frame
+	arbre.embraser(D.flammes["incendie_arbre"])
+	arbre._brule = 0.001
+	arbre._bruler(1.0)
+	var foyer: Node = c.objet_id_proche("feu_camp", rive, 60.0)
+	verifier(foyer != null and c.eau_a(foyer.position) == 0, "les braises d'un arbre de la rive restent au sec")
+
+
+func _sol_en_vue() -> void:
+	var c = p.monde
+	var part = D.carte["chargement_part_image"]
+	var ms = D.carte["chargement_ms_par_image"]
+	D.carte["chargement_part_image"] = 0.0
+	D.carte["chargement_ms_par_image"] = 0.0        # un appareil si lent que rien ne se charge
+	var h: Node2D = p.humain
+	var trous := 0
+	var x0 := h.position.x
+	while h.position.x < x0 + 1600.0:
+		h.position.x += 40.0
+		p._cam = h.position
+		p.camera.position = h.position
+		await process_frame
+		var v: Rect2 = c.get_canvas_transform().affine_inverse() * c.get_viewport_rect()
+		for coin in [v.position, v.end, Vector2(v.position.x, v.end.y), Vector2(v.end.x, v.position.y)]:
+			var k := Vector2i((coin / c.case_u).floor())
+			if not c._calques.any(func(q): return q.get_cell_source_id(k) != -1):
+				trous += 1
+	verifier(trous == 0, "le sol à l'écran est toujours là (%d trous)" % trous)
+	D.carte["chargement_part_image"] = part
+	D.carte["chargement_ms_par_image"] = ms

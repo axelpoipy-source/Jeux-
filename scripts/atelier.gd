@@ -307,16 +307,6 @@ func _pile_demandee() -> bool:
 	return Input.is_action_pressed("pile")
 
 
-## Appui long (au doigt, il n'y a pas de Ctrl) : agit si l'on tient sans bouger ; bouger glisse la pièce.
-func _appui_long(b: Button, action: Callable) -> void:
-	b.button_down.connect(func():
-		var tw := b.create_tween()
-		tw.tween_interval(float(Donnees.toucher.get("appui_long_s", 0.45)))
-		tw.tween_callback(func():
-			if b.button_pressed and not get_viewport().gui_is_dragging():
-				action.call()))
-
-
 ## Spirale dorée autour du centre de la peau : chaque nouvelle pièce prend la place suivante.
 func _place_libre() -> Vector2:
 	var k := pieces.size()
@@ -582,7 +572,7 @@ func maj() -> void:
 			continue
 		var id: String = b.get_meta("ressource")
 		b.set_drag_forwarding(func(_p): return _glisser(b, id, "ressource") if reste(id) > 0 else null, _peut_reprendre, _deposer_au_stock)
-		_appui_long(b, poser_pile.bind(id))
+		hud.appui_long(b, poser_pile.bind(id))
 	for i in pieces.size():
 		_piles.add_child(_piece(i))
 	_maj_apercu()
@@ -636,7 +626,7 @@ func _piece(i: int) -> Button:
 		x.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		b.add_child(x)
 	b.pressed.connect(_toucher_piece.bind(i))
-	_appui_long(b, func(): reprendre(id, Etat.quantite(id)))
+	hud.appui_long(b, func(): reprendre(id, Etat.quantite(id)))
 	# lâcher une ressource ou une pièce sur une autre pièce la pose à cet endroit de la peau
 	b.set_drag_forwarding(func(_p): return _glisser(b, id, "piece", i, int(pc["aspect"])),
 		func(p, d): return _peut_poser(p + b.position, d),

@@ -1,7 +1,7 @@
 extends SceneTree
 ## Toute la pile sur la peau de l'atelier, avec de vrais événements de souris et de clavier : un
 ## clic pose une pièce, Ctrl + clic (ou un appui long, pour le doigt) pose tout ce qui reste de la
-## ressource ; les mêmes gestes sur une pièce posée la reprennent, elle ou toutes ses semblables.
+## ressource (un clic un peu lent à la souris n'en pose qu'une) ; les mêmes gestes sur une pièce posée la reprennent, elle ou toutes ses semblables.
 ## (Le lâcher d'une pile glissée se vérifie dans test_glisser.gd, qui demande un affichage.)
 ## Usage : godot --headless --path . -s tests/test_pile.gd
 
@@ -44,11 +44,13 @@ func touche_ctrl(appuyee: bool) -> void:
 	await process_frame
 
 
-## Appuie au milieu d'un bouton pendant duree secondes, puis relâche.
-func toucher(b: Control, duree := 0.0) -> void:
+## Appuie au milieu d'un bouton pendant duree secondes, puis relâche ; doigt : le clic
+## imité que Godot tire d'un toucher.
+func toucher(b: Control, duree := 0.0, doigt := false) -> void:
 	var pos: Vector2 = b.get_global_transform_with_canvas() * (b.size / 2)
 	for appuye in [true, false]:
 		var e := InputEventMouseButton.new()
+		e.device = InputEvent.DEVICE_ID_EMULATION if doigt else 0
 		e.button_index = MOUSE_BUTTON_LEFT
 		e.pressed = appuye
 		e.button_mask = MOUSE_BUTTON_MASK_LEFT if appuye else 0
@@ -57,7 +59,7 @@ func toucher(b: Control, duree := 0.0) -> void:
 		e.global_position = pos
 		root.push_input(e, true)
 		if appuye and duree > 0.0:
-			await create_timer(duree).timeout
+			await create_timer(duree, true, false, true).timeout
 	await process_frame
 	await process_frame
 
@@ -87,9 +89,15 @@ func _jouer() -> void:
 	await touche_ctrl(false)
 	await toucher(atelier()._piles.get_child(-1))
 	verifier(atelier().compte() == {"bois": 39}, "un clic sur une pile n'en reprend qu'un objet")
-	await toucher(case_stock("silex"), 0.7)
-	verifier(atelier().compte() == {"bois": 39, "silex": 6}, "un appui long pose toute la pile")
-	await toucher(atelier()._piles.get_child(-1), 0.6)
+	await toucher(case_stock("silex"), 0.9)
+	verifier(atelier().compte() == {"bois": 39, "silex": 1}, "à la souris, un clic même très lent ne pose qu'une pièce")
+	Engine.time_scale = 2.0
+	await toucher(case_stock("silex"), 0.4, true)
+	verifier(atelier().compte() == {"bois": 39, "silex": 2}, "en ×2, un toucher un peu lent n'en pose qu'une aussi")
+	Engine.time_scale = 1.0
+	await toucher(case_stock("silex"), 0.8, true)
+	verifier(atelier().compte() == {"bois": 39, "silex": 6}, "un appui long du doigt pose toute la pile")
+	await toucher(atelier()._piles.get_child(-1), 0.8, true)
 	verifier(atelier().compte() == {"bois": 39}, "un appui long sur une pièce reprend toutes ses semblables")
 	# fabriquer une partie de la pile : le reste demeure posé
 	atelier().vider()
