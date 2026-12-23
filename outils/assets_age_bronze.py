@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Compléments de l'âge du bronze (docs/antiquite.md, « Compléter l'âge du bronze », 23/12) : maison de
-briques (dehors et dedans), stèle des lois, et les objets posés sur la peau (briques, balance, soufflet,
-lance de bronze).
+briques (dehors et dedans), stèle des lois, four à pain, grand bain, et les objets posés sur la peau
+(briques, balance, soufflet, lance de bronze, araire, pain, disque du ciel).
 
 PixelLab étant épuisé, les bâtiments sont dessinés ici dans son style : vue isométrique 2:1, lumière d'en
 haut à gauche, matières calculées dans le plan de chaque face, contour sombre, puis chaque pixel ramené à la
@@ -311,6 +311,73 @@ def stele():
     return t.image()
 
 
+def eau(u, v):
+    """Eau calme : fond de briques deviné, rides claires."""
+    ride = np.sin(u * 0.55 + 2.2 * np.sin(v * 0.23)) + np.sin(v * 0.7 + u * 0.2)
+    c = np.array((66, 124, 138.)) * (0.94 + 0.12 * _bruit(np.floor(u / 2), np.floor(v / 2), 23))[..., None]
+    return np.where((ride > 1.35)[..., None], np.array((136, 186, 184.)), np.where((ride < -1.3)[..., None], c * 0.82, c))
+
+
+def four_pain():
+    """Four à pain : coupole d'argile sur un socle de briques, bouche basse, miches qui refroidissent."""
+    t = Iso(88, 80, 42, 34)
+    t.boite(0, 38, 0, 34, 0, 9, briques(g=81), uni((206, 150, 108)))
+    h = ((t.x - 45) / 25) ** 2 + ((t.y - 34) / 24) ** 2
+    dome = (h < 1) & (t.y < 38) | ((np.hypot((t.x - 45) / 25, (t.y - 38) / 9) < 1) & (t.y >= 38))
+    _vol(t, dome, (188, 128, 88), 82, 0.5)
+    t.c[dome] *= (1.12 - 0.34 * ((t.x - 20) / 50).clip(0, 1))[dome][:, None]
+    fissures = dome & (nd.gaussian_filter(_bruit(t.x, t.y, 83), 1.2) > 0.68)
+    t.c[fissures] *= 0.8
+    bouche = (np.hypot((t.x - 34) / 9, (t.y - 41) / 10) < 1) & (t.y < 44)
+    t._poser(nd.binary_dilation(bouche, iterations=3) & (t.y < 45), np.array((214, 150, 108.)) * (0.8 + 0.3 * _bruit(np.floor(t.x / 4), np.floor(t.y / 4), 84))[..., None])
+    t._poser(bouche, np.array((40, 28, 32.)))
+    _vol(t, np.hypot((t.x - 46) / 5, (t.y - 12) / 2.4) < 1, (60, 42, 42), 85, 0)       # évent
+    for x, y in ((24, 47), (33, 51), (43, 55)):
+        m = np.hypot((t.x - x) / 5.4, (t.y - y) / 3.4) < 1
+        _vol(t, m, (206, 148, 82), 86, 0.8)
+        t.c[m & (np.abs(t.x - x) < 0.8)] = (238, 206, 146)
+    t.coller(_pot(17), 74, 62)
+    for i, (x, y) in enumerate(((8, 62), (16, 66), (12, 60))):                                 # bois prêt
+        _vol(t, _ligne(t, (x - 6, y - 3), (x + 8, y + 4), 4), (126, 84, 56), 87 + i)
+    _touffes(t, [(28, 72), (62, 74)])
+    return t.image()
+
+
+def bains():
+    """Grand bain façon Mohenjo-Daro : bassin de briques étanche au bitume, marches, piliers tout autour."""
+    t = Iso(168, 128, 84, 38)
+    N, H = 74, 8
+    t.boite(0, N, 0, N, 0, H, briques(g=91), briques((206, 146, 104), 92, 5, 10))
+    a, b = 17, 60
+    trou = np.zeros_like(t.op)
+    X, Y = t.x - t.cx, 2 * (t.y - t.cy + H)
+    uu, vv = (X + Y) / 2, (Y - X) / 2
+    trou = (uu >= a) & (uu < b) & (vv >= a) & (vv < b)
+    f = Iso(168, 128, 84, 38)                                                                   # dedans du bassin
+    f.dessus(a, b + 20, a, b + 20, -4, eau)
+    f.gauche(a, a, b, -4, H, briques((156, 98, 70), 93))
+    f.droite(a, a, b, -4, H, briques((190, 122, 86), 94))
+    f.gauche(a, a, b, -4, -2, uni((52, 42, 46)))                                               # bitume au ras de l'eau
+    f.droite(a, a, b, -4, -2, uni((60, 48, 50)))
+    for k in range(4):                                                                         # marches
+        f.boite(a + 4 * k, a + 4 * k + 4, 28, 50, -4, H - 2 - 3 * k, uni((184, 122, 86)), uni((222, 170, 126)))
+    t.n += 1
+    t.c[trou], t.piece[trou] = f.c[trou], f.piece[trou] + 500
+    bord = nd.binary_dilation(trou, iterations=2) & ~trou
+    t._poser(bord, np.array((186, 126, 90.)) * (0.86 + 0.24 * _bruit(np.floor(t.x / 5), np.floor(t.y / 3), 95))[..., None])
+    z1 = H + 22
+    for q in (4, 24, 44, 64):                                                                  # deux rangs de piliers au fond
+        t.boite(3, 9, q, q + 6, H, z1, briques((180, 112, 78), 96 + q), uni((214, 160, 116)))
+    for q in (24, 44, 64):
+        t.boite(q, q + 6, 3, 9, H, z1, briques((180, 112, 78), 97 + q), uni((214, 160, 116)))
+    t.boite(1, 11, 2, 72, z1, z1 + 4, planches((132, 90, 58), 98), natte)
+    t.boite(11, 72, 1, 11, z1, z1 + 4, planches((132, 90, 58), 99), natte)
+    t.coller(_pot(19), 84, 106)
+    t.coller(_pot(13), 97, 104)
+    _touffes(t, [(14, 84), (154, 84), (50, 104), (122, 104)])
+    return t.image()
+
+
 # ------------------------------------------------------------------ objets de la peau
 def _source(rid):
     return sans_ombre(Image.open(os.path.join(ASSETS, "props/atelier/%s_0.png" % rid)))
@@ -417,9 +484,76 @@ def soufflet():
     return img.crop(img.getbbox())
 
 
-OBJETS = {"brique": brique, "balance": balance, "soufflet": soufflet, "lance_bronze": lance_bronze}
-BATIMENTS = {"maison_briques": maison, "maison_briques_interieur": lambda: maison(True), "stele_lois": stele}
-HAUTEURS = {"maison_briques": 124, "maison_briques_interieur": 124, "stele_lois": 96}      # « cadre » x 2
+def _polygone(t, pts):
+    from PIL import ImageDraw
+    im = Image.new("1", (t.w, t.h))
+    ImageDraw.Draw(im).polygon(pts, fill=1)
+    return np.array(im)
+
+
+def araire():
+    """Araire : timon, sep qui glisse au sol, manche tenu d'une main, pointe de bronze, liens de corde."""
+    t = Iso(84, 60, 0, 0)
+    bois = (138, 92, 58)
+    _vol(t, _ligne(t, (80, 9), (52, 17), 4.4), bois, 2)
+    _vol(t, _ligne(t, (52, 17), (33, 36), 5.0), bois, 2)
+    _vol(t, _ligne(t, (10, 5), (22, 40), 4.6), (150, 102, 64), 3)
+    _vol(t, _ligne(t, (4, 8), (15, 4), 4.2), (150, 102, 64), 4)
+    _vol(t, _polygone(t, [(14, 40), (24, 35), (50, 44), (56, 50), (44, 52), (18, 47)]), (120, 78, 50), 5)
+    _vol(t, _polygone(t, [(46, 43), (56, 45), (70, 54), (56, 54), (46, 51)]), (206, 154, 80), 6)
+    for p, q in (((30, 32), (39, 39)), ((28, 35), (37, 42)), ((17, 35), (25, 32)), ((49, 14), (54, 21))):
+        _vol(t, _ligne(t, p, q, 2.2), (208, 176, 118), 7, 0.3)
+    img = t.image()
+    return img.crop(img.getbbox())
+
+
+def pain():
+    """Deux miches levées : croûte dorée, fendue en croix, farine."""
+    t = Iso(64, 46, 0, 0)
+    for x, y, rx, ry in ((40, 17, 20, 13), (22, 28, 20, 14)):
+        m = np.hypot((t.x - x) / rx, (t.y - y) / ry) < 1
+        _vol(t, m, (202, 136, 70), int(x), 1.1)
+        d = np.hypot((t.x - x + 3) / rx, (t.y - y + 4) / ry)
+        t.c[m] *= (1.14 - 0.36 * d.clip(0, 1.2))[m][:, None]
+        for a in ((-1, 1), (1, 1)):
+            fente = m & _ligne(t, (x - 9 * a[0], y - 7), (x + 9 * a[0], y + 3), 3.0)
+            t.c[fente] = (240, 212, 158)
+            t.c[m & _ligne(t, (x - 9 * a[0], y - 5.6), (x + 9 * a[0], y + 4.4), 1.0)] = (134, 82, 48)
+        t.c[m & (_bruit(t.x, t.y, 12) > 0.93) & (t.y < y)] = (244, 230, 200)
+    img = t.image()
+    return img.crop(img.getbbox())
+
+
+def disque_ciel():
+    """Disque de Nebra : bronze patiné, or du soleil, du croissant, des étoiles et des deux arcs d'horizon."""
+    t = Iso(58, 58, 0, 0)
+    d = np.hypot(t.x - 28, t.y - 28)
+    _vol(t, d < 27.5, (58, 104, 104), 3, 0.5)
+    t.c[(d < 27) & (nd.gaussian_filter(_bruit(t.x, t.y, 5), 1.5) > 0.62)] *= 0.82
+    ang = np.degrees(np.arctan2(28 - t.y, t.x - 28))
+    arc = (d > 23) & (d < 26.4)
+    or_ = np.array((236, 190, 92.))
+    formes = [arc & (np.abs(ang) < 41), arc & (np.abs(ang) > 139), np.hypot(t.x - 19, t.y - 26) < 7.4,
+              (np.hypot(t.x - 37, t.y - 24) < 9) & (np.hypot(t.x - 33.5, t.y - 21) > 7.6),
+              (np.abs(np.hypot(t.x - 28, t.y - 40) - 12) < 1.8) & (t.y > 47) & (d < 26)]
+    for m in formes:
+        t.c[m] = (or_ * (0.88 + 0.2 * _bruit(np.floor(t.x / 2), np.floor(t.y / 2), 6))[..., None])[m]
+        t.c[nd.binary_dilation(m, structure=[[0, 0, 0], [0, 1, 0], [0, 1, 0]]) & ~m & (d < 27)] *= 0.6
+    etoiles = [(28, 6), (18, 9), (38, 8), (10, 16), (28, 13), (47, 14), (27, 36), (9, 38), (17, 41), (39, 38), (47, 38), (35, 46), (22, 46),
+               (27, 20), (30, 23), (26, 24), (29, 17), (25, 18), (32, 19)]
+    for x, y in etoiles:
+        t.c[(np.abs(t.x - x) <= 0.5) & (np.abs(t.y - y) <= 0.5)] = or_
+        t.c[(t.x == x + (x % 2)) & (t.y == y)] = or_
+    img = t.image()
+    return img.crop(img.getbbox())
+
+
+OBJETS = {"brique": brique, "balance": balance, "soufflet": soufflet, "lance_bronze": lance_bronze,
+          "araire": araire, "pain": pain, "disque_ciel": disque_ciel}
+BATIMENTS = {"maison_briques": maison, "maison_briques_interieur": lambda: maison(True), "stele_lois": stele,
+             "four_pain": four_pain, "bains": bains}
+HAUTEURS = {"maison_briques": 124, "maison_briques_interieur": 124, "stele_lois": 96,      # « cadre » x 2
+            "four_pain": 76, "bains": 116}
 
 
 def ecrire(img, rel):

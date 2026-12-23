@@ -115,6 +115,48 @@
       "il_y_a_ans": 5000
     },
     {
+      "id": "bains",
+      "nom": "Bains et égouts",
+      "age": "antiquite",
+      "branche": "habitat",
+      "etats": [
+        "cachee",
+        "eclairee",
+        "en_apprentissage",
+        "maitrisee"
+      ],
+      "eclairee_par": [
+        "briques_cuites",
+        "canal_creuse"
+      ],
+      "eclairee_si_prerequis": true,
+      "message_eclairement": "L'eau court dans les fossés. Dans un bassin de briques, elle laverait toute la tribu.",
+      "prerequis": [
+        "briques"
+      ],
+      "apprentissage": {
+        "cout": {},
+        "temps_chercheur": 160,
+        "objectifs": [
+          {
+            "id": "bains_construits",
+            "libelle": "Bâtir le grand bain",
+            "evenement": "bains_construits",
+            "quantite": 1
+          }
+        ]
+      },
+      "effets": {
+        "debloque": [
+          "batir_bains"
+        ],
+        "modificateurs": {},
+        "note": "On s'y lave et on se porte mieux : la tribu entière en profite chaque jour."
+      },
+      "fiche_savoir": "fiches/bains.md",
+      "il_y_a_ans": 4600
+    },
+    {
       "id": "lance_bronze",
       "nom": "Lance de bronze",
       "age": "antiquite",
@@ -390,6 +432,99 @@
       "il_y_a_ans": 5000
     },
     {
+      "id": "araire",
+      "nom": "Araire",
+      "age": "antiquite",
+      "branche": "agriculture",
+      "etats": [
+        "cachee",
+        "eclairee",
+        "en_apprentissage",
+        "maitrisee"
+      ],
+      "eclairee_par": [
+        "cereales_cultivees",
+        "champ_construit",
+        "canal_creuse"
+      ],
+      "eclairee_si_prerequis": true,
+      "message_eclairement": "Le bâton gratte un trou à la fois. Et si on le tirait, sans jamais le lever ?",
+      "prerequis": [
+        "irrigation"
+      ],
+      "apprentissage": {
+        "cout": {},
+        "temps_chercheur": 160,
+        "objectifs": [
+          {
+            "id": "araire_fabrique",
+            "libelle": "Fabriquer un araire",
+            "evenement": "araire_fabrique",
+            "quantite": 1
+          }
+        ]
+      },
+      "effets": {
+        "debloque": [
+          "fabriquer_araire"
+        ],
+        "modificateurs": {},
+        "note": "La terre s'ouvre d'un trait : cinq récoltes par passage au champ au lieu de quatre."
+      },
+      "fiche_savoir": "fiches/araire.md",
+      "il_y_a_ans": 4800
+    },
+    {
+      "id": "pain_levain",
+      "nom": "Pain au levain",
+      "age": "antiquite",
+      "branche": "agriculture",
+      "etats": [
+        "cachee",
+        "eclairee",
+        "en_apprentissage",
+        "maitrisee"
+      ],
+      "eclairee_par": [
+        "farine_moulue",
+        "galette_cuite",
+        "araire_fabrique"
+      ],
+      "eclairee_si_prerequis": true,
+      "message_eclairement": "La pâte oubliée hier a gonflé toute seule, pleine de bulles. Et si on la cuisait quand même ?",
+      "prerequis": [
+        "araire"
+      ],
+      "apprentissage": {
+        "cout": {},
+        "temps_chercheur": 160,
+        "objectifs": [
+          {
+            "id": "four_pain_construit",
+            "libelle": "Bâtir un four à pain",
+            "evenement": "four_pain_construit",
+            "quantite": 1
+          },
+          {
+            "id": "pain_cuit",
+            "libelle": "Cuire du pain",
+            "evenement": "pain_cuit",
+            "quantite": 1
+          }
+        ]
+      },
+      "effets": {
+        "debloque": [
+          "batir_four_pain",
+          "cuire_pain"
+        ],
+        "modificateurs": {},
+        "note": "Au four à pain, deux farines donnent trois miches : le grain nourrit deux fois plus qu'en galette."
+      },
+      "fiche_savoir": "fiches/pain_levain.md",
+      "il_y_a_ans": 4500
+    },
+    {
       "id": "commerce_etain",
       "decouverte_requise": true,
       "a_trouver": "Trouve d'abord : caravane de marchands",
@@ -529,6 +664,50 @@
       },
       "fiche_savoir": "fiches/orfevrerie.md",
       "il_y_a_ans": 4600
+    },
+    {
+      "id": "disque_ciel",
+      "nom": "Disque du ciel",
+      "age": "antiquite",
+      "branche": "art",
+      "etats": [
+        "cachee",
+        "eclairee",
+        "en_apprentissage",
+        "maitrisee"
+      ],
+      "eclairee_par": [
+        "torque_martele",
+        "cereales_cultivees"
+      ],
+      "eclairee_si_prerequis": true,
+      "message_eclairement": "Le soleil ne se couche jamais deux soirs au même endroit. Du bronze et de l'or pourraient en garder la mémoire.",
+      "prerequis": [
+        "orfevrerie"
+      ],
+      "apprentissage": {
+        "cout": {},
+        "temps_chercheur": 160,
+        "objectifs": [
+          {
+            "id": "disque_fabrique",
+            "libelle": "Incruster le disque du ciel",
+            "evenement": "disque_fabrique",
+            "quantite": 1
+          }
+        ]
+      },
+      "effets": {
+        "debloque": [
+          "incruster_disque"
+        ],
+        "modificateurs": {
+          "prix_savoir": 0.95
+        },
+        "note": "Le ciel dit quand semer : les savoirs suivants coûtent un peu moins de points."
+      },
+      "fiche_savoir": "fiches/disque_ciel.md",
+      "il_y_a_ans": 3600
     },
     {
       "id": "argent",

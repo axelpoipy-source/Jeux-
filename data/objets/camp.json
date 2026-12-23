@@ -594,6 +594,21 @@
           {
             "entree": {},
             "sortie": {
+              "ble_amidonnier": 3,
+              "orge": 2
+            },
+            "evenement": "cereales_cultivees",
+            "requiert": {
+              "technologie": "araire",
+              "etats": [
+                "maitrisee"
+              ]
+            },
+            "note": "Araire : le sillon ouvre la terre irriguée, cinq grains par passage."
+          },
+          {
+            "entree": {},
+            "sortie": {
               "ble_amidonnier": 2,
               "orge": 2
             },
