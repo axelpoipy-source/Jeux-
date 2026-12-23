@@ -56,6 +56,9 @@ func _tout() -> void:
 	await _urgences()
 	await _passages()
 	await _au_loin()
+	await _detour()
+	await _arbre_devant()
+	await _bandeau()
 	await _retour_au_camp()
 	await _toit()
 	E.effacer_sauvegarde()
@@ -280,6 +283,82 @@ func _au_loin() -> void:
 	await _images()
 	var o = g._cible_ressource("argile", 0).get("objet")
 	verifier(o != null and o.def["ressource"].has("argile"), "sur place, il y a bien de l'argile")
+
+
+## La mer ou un lac entre deux : suivre la flèche mène au but sans jamais entrer dans l'eau.
+func _detour() -> void:
+	await p.nouvelle_partie(7)
+	p.hud.fermer_panneau()
+	var gen = p.monde.gen
+	var but: Vector2 = p.humain.position + Vector2(0, -2500)
+	verifier(gen._eau_sur_la_ligne(p.humain.position, but) > 200.0, "tout droit, il y a de l'eau")
+	g.set_process(false)
+	p.set_process(false)
+	g._cible = {"pos": but}
+	g._suivre_detour()
+	for i in 3000:
+		if not g._chemin_cherche:
+			break
+		await _images(1)
+	var mouille := 0
+	var pos: Vector2 = p.humain.position
+	for i in 400:
+		p.humain.position = pos
+		g._suivre_detour()
+		var vers: Vector2 = g._etape_detour if g._etape_detour != Vector2.INF else but
+		pos = pos.move_toward(vers, 24.0)
+		var s := Vector2i((pos / gen.case_u).round())
+		if gen.sommet_brut(s.x, s.y)[2] in ["mer", "douce", "fleuve"]:
+			mouille += 1
+		if pos.distance_to(but) < 30.0:
+			break
+	verifier(pos.distance_to(but) < 30.0, "la flèche suivie mène au but (reste %d)" % pos.distance_to(but))
+	verifier(mouille == 0, "sans entrer dans l'eau (%d pas mouillés)" % mouille)
+	p.set_process(true)
+	g.set_process(true)
+
+
+## Un grand arbre devant ce que montre la flèche devient translucide ; plus loin, il reste plein.
+func _arbre_devant() -> void:
+	await p.nouvelle_partie(7)
+	p.hud.fermer_panneau()
+	var m: Node = p.monde
+	var ou: Vector2 = p.humain.position + Vector2(170, 60)
+	var pierre = m.placer_objet("silex_sol", ou)
+	var arbre = m.placer_objet("chene_1", ou + Vector2(0, 14))
+	g.set_process(false)
+	g._cible = {"objet": pierre}
+	for i in 240:
+		g._devoiler()
+		await _images(1)
+		if arbre.sprite.modulate.a < 0.7:
+			break
+	verifier(arbre.sprite.modulate.a < 0.7, "l'arbre devant la chose montrée s'efface (%.2f)" % arbre.sprite.modulate.a)
+	g._cible = {}
+	g._devoiler()
+	for i in 600:
+		await _images(1)
+		if arbre.sprite.modulate.a >= 1.0:
+			break
+	verifier(arbre.sprite.modulate.a >= 1.0, "puis redevient plein")
+	g.set_process(true)
+
+
+## Le bandeau d'un nouvel âge se lit seul : la phrase d'alerte attend.
+func _bandeau() -> void:
+	p.hud._alerte = []
+	p.hud._alertes.clear()
+	p.hud._phrase.visible = false
+	E.alerter(p.humain.membre_id, "Tu as faim")
+	await _images()
+	verifier(not p.hud._alerte.is_empty(), "l'alerte se dit")
+	p.hud.celebrer({"titre": "Essai", "texte": "Un nouvel âge"})
+	await _images()
+	verifier(p.hud._alerte.is_empty() and p.hud._alertes.size() == 1 and not p.hud._phrase.visible, \
+			"le bandeau arrive : l'alerte se retire et attend")
+	p.hud._bandeau_age.queue_free()
+	await _images(5)
+	verifier(not p.hud._alerte.is_empty(), "bandeau fini : elle se redit")
 
 
 func _toit() -> void:

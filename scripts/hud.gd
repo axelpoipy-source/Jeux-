@@ -537,6 +537,9 @@ func celebrer(c: Dictionary) -> void:
 	p.reset_size()
 	_cuire_panneau(p)
 	_bandeau_age = p
+	if not _alerte.is_empty():      # l'alerte qui se lisait se redira après le bandeau
+		_couper_alerte()
+		_phrase.visible = false
 	p.modulate.a = 0.0
 	var tw := p.create_tween()
 	tw.tween_property(p, "modulate:a", 1.0, 0.6)
@@ -1366,8 +1369,8 @@ static func mot_refus(cle: String) -> String:
 func _sur_alerte(membre_id: int, texte: String) -> void:
 	if partie == null or texte == "":
 		return
-	# une fenêtre la cacherait, une autre alerte se lit encore : elle attend son tour
-	if _panneau != null or not _alerte.is_empty():
+	# une fenêtre la cacherait, le bandeau d'un nouvel âge se lit encore, ou une autre alerte se lit encore : elle attend son tour
+	if _panneau != null or _bandeau_lu() or not _alerte.is_empty():
 		if not [membre_id, texte] in _alertes and _alerte != [membre_id, texte]:
 			_alertes.append([membre_id, texte])
 		return
@@ -1383,9 +1386,14 @@ func _suivre_alertes() -> void:
 	if partie == null or partie.humain == null or not Etat.vivant:
 		_alerte = []
 		_alertes.clear()
-	elif _panneau == null and _alerte.is_empty() and not _alertes.is_empty() and not _phrase.visible:
+	elif _panneau == null and not _bandeau_lu() and _alerte.is_empty() and not _alertes.is_empty() and not _phrase.visible:
 		var a: Array = _alertes.pop_front()
 		_dire_alerte(a[0], a[1])
+
+
+## Le bandeau d'un nouvel âge est à l'écran : la phrase d'alerte s'écrivait par-dessus (critique du 23/12).
+func _bandeau_lu() -> bool:
+	return _bandeau_age != null and is_instance_valid(_bandeau_age) and not _bandeau_age.is_queued_for_deletion()
 
 
 func _couper_alerte() -> void:

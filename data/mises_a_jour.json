@@ -2,6 +2,16 @@
   "note": "Notes de mises à jour montrées dans le petit onglet discret (rouleau de peau). La plus récente EN PREMIER. Une entrée par publication : id unique (date + lettre), date lisible, notes courtes pour un joueur (une phrase, sans jargon), chacune avec une icône (chemin sous assets/, 20x20 px fins conseillé). Marche à suivre : CLAUDE.md, section « Notes de mises à jour ».",
   "mises_a_jour": [
     {
+      "id": "2026-12-23o",
+      "date": "23 décembre, après-midi (4)",
+      "notes": [
+        {"icone": "ui/besoin_eau.png", "texte": "La flèche du guide contourne la mer et les lacs : elle te montre le chemin à pied."},
+        {"icone": "ui/ressources/batee.png", "texte": "Avant de chercher l'étain, le guide te dit comment creuser ta batée."},
+        {"icone": "ui/icone_camp.png", "texte": "Un arbre qui cache ce que montre la flèche devient transparent."},
+        {"icone": "ui/ressources/bronze.png", "texte": "L'annonce d'un nouvel âge se lit tranquillement : les alertes attendent qu'elle finisse."}
+      ]
+    },
+    {
       "id": "2026-12-23n",
       "date": "23 décembre, après-midi",
       "notes": [

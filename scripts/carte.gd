@@ -792,6 +792,10 @@ func eau_bloque(p: Vector2) -> bool:
 	return e == 1 or e == 2 or e == 4
 
 
+## L'objet que montre la flèche du guide : un arbre qui le cache devient translucide (critique du 23/12).
+var a_voir: Node2D = null
+
+
 ## Le point sec le plus proche de p, à r au plus (p lui-même s'il est sec) ; Vector2.INF s'il n'y en a pas.
 func au_sec(p: Vector2, r: float) -> Vector2:
 	if eau_a(p) == 0:

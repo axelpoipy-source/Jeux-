@@ -256,6 +256,8 @@ func _deroule() -> void:
 	T.commencer("fonte_cuivre")
 	_etape("four", "")
 	E.signaler("cuivre_fondu")
+	_etape("batee", "bouton fabriquer")
+	E.ajouter({"batee": 1})
 	_etape("etain", "")
 	E.signaler("extrait_cassiterite")
 	T.points = 1

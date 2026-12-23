@@ -164,6 +164,13 @@ func surveiller_personnage() -> void:
 		_revoir_traitement()
 
 
+## Est-il devant ce que montre la flèche du guide ?
+func _cache_le_but() -> bool:
+	var b: Node2D = carte.a_voir
+	return is_instance_valid(b) and b != self and b.position.y < position.y - 2 and _peut_cacher() \
+			and rect_clic().has_point(b.position - Vector2(0, 5))
+
+
 ## Assez grand pour cacher le personnage (data/carte/generation.json « translucide »).
 func _peut_cacher() -> bool:
 	return _largeur > float(Donnees.carte.get("translucide", {}).get("largeur_min", 40.0)) and def.get("plan", "") != "sol" \
@@ -767,7 +774,8 @@ func _process(delta: float) -> void:
 	if sprite:
 		# un grand élément qui cache le personnage devient translucide
 		var h: Node2D = carte.heros
-		if h == null or (sprite.modulate.a >= 1.0 and (absf(h.position.x - position.x) > _largeur or absf(h.position.y - position.y) > 200.0)):
+		var devant := _surveille and _cache_le_but()
+		if h == null or not devant and (sprite.modulate.a >= 1.0 and (absf(h.position.x - position.x) > _largeur or absf(h.position.y - position.y) > 200.0)):
 			if _surveille:
 				_surveille = false
 				_revoir_traitement()
@@ -780,7 +788,7 @@ func _process(delta: float) -> void:
 			# tête, corps ou pieds derrière lui : il suffit qu'un seul soit caché
 			var r := rect_clic()
 			cache = [22.0, 12.0, 3.0].any(func(y): return r.has_point(h.position - Vector2(0, y)))
-		var a := float(tr.get("alpha", 0.5)) if cache else 1.0
+		var a := float(tr.get("alpha", 0.5)) if cache or devant else 1.0
 		if cache and "cache_a" in h:
 			h.cache_a = Engine.get_process_frames()      # le personnage se cerne d'un liseré clair
 		sprite.modulate.a = move_toward(sprite.modulate.a, a, delta * 3.0)
