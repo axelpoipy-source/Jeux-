@@ -41,3 +41,9 @@ et des paysans ; une transition en trois temps.
 `data/cite.json` (tous les nombres, métiers, quartiers, textes), `scripts/cite.gd` (compte et dessin),
 `scripts/rues.gd`, `scripts/passant.gd`, `scripts/vue_cite.gd` (vue d'en haut, fenêtre des métiers). L'état est dans
 `Etat.cite`, sauvegardé avec la partie. Vérifier : `tests/test_cite.gd`, `tests/capture_cite.gd`.
+
+## Rythme voulu
+
+Une journée dure 6 minutes. En suivant les conseils de la barre d'en haut, une cité compte environ 110 habitants après
+30 minutes, 350 après une heure et 1 500 après deux heures, si les savoirs suivent. Sans rien tracer, elle s'arrête vers
+50 habitants, sans mourir. Le conseil « trace des champs » ne vient que si les champs tracés ne suffisent pas.

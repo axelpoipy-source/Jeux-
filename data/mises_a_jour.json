@@ -2,6 +2,16 @@
   "note": "Notes de mises à jour montrées dans le petit onglet discret (rouleau de peau). La plus récente EN PREMIER. Une entrée par publication : id unique (date + lettre), date lisible, notes courtes pour un joueur (une phrase, sans jargon), chacune avec une icône (chemin sous assets/, 20x20 px fins conseillé). Marche à suivre : CLAUDE.md, section « Notes de mises à jour ».",
   "mises_a_jour": [
     {
+      "id": "2026-12-23t",
+      "date": "23 décembre, fin d'après-midi",
+      "notes": [
+        {
+          "texte": "Ta cité grandit bien plus vite, et ses conseils te disent vraiment ce qui lui manque.",
+          "icone": "ui/mises_a_jour/village.png"
+        }
+      ]
+    },
+    {
       "id": "2026-12-23s",
       "date": "23 décembre, fin d'après-midi",
       "notes": [
