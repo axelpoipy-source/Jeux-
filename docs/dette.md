@@ -228,6 +228,7 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 
 - La carte assemblée à l'ouverture se limite à `vue_max_morceaux` morceaux autour du personnage (24, soit ~1 150 cases de côté) : un explorateur qui irait plus loin ne verrait pas ses terres lointaines sans y retourner. À lever si besoin par un assemblage à la demande pendant le défilement.
 - Les routes, villages et tribus du monde vivant n'y sont pas encore : ils passeront par `atlas.marquer` (repères ponctuels) ; des routes tracées en lignes demanderont un petit ajout au dessin de la carte.
+- Repères du joueur (23/12) : à plusieurs, chacun reçoit ceux de l'hôte en entrant puis garde les siens pour lui ; ceux d'un invité ne sont pas sauvegardés. Pas de nom à écrire, huit symboles seulement. Sous terre, ceux du dehors ne montrent pas la sortie.
 - Pas de pincement à deux doigts dans la fenêtre de la carte (galets − / + à la place).
 | 2026-12-22 | Chantiers pièce par pièce | Chaque ressource déposée ajoute sa pièce (data/chantiers.json). Les pièces visibles sont découpées dans le dessin final ; la charpente et les noyaux de pierre ou d'argile, cachés à la fin, sont dessinés par `outils/assets_chantiers.py`, pas par PixelLab. Les coûts de dix bâtiments ont changé pour contenir ce qu'on voit (paille, peaux, pierres de bordure) ; un plan déjà commencé avant la mise à jour demande les matières en plus. Un bâtiment à plusieurs dessins (charrette, horloge, four à chaux, cadran, haut fourneau, champ de légumes) se bâtit toujours avec le premier. | Charpentes PixelLab pour l'abri et les huttes ; pièces pour les autres dessins d'un même bâtiment. |
 | 2026-12-21 | Interface discrète (barre, réservoirs, petit nom) | Les petites icônes du haut et leur disque de cuir, les réservoirs des besoins et le cartouche du petit nom gardent le style de la préhistoire à tous les âges (les fenêtres, elles, changent d'habillage). Le nom qui apparaît au survol d'un objet de la carte est son nom de données, en minuscules (« chêne »). Plusieurs membres peuvent porter le même prénom (data/population.json « noms »). | Déclarer des variantes par âge dans « interface.textures » ; vérifier les noms d'objets ; tirer les prénoms sans doublon. |
@@ -364,3 +365,8 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 - Gouverner : les matières de la cité et celles de la tribu restent séparées, l'atelier ne se sert que des secondes.
 - Gouverner : les liens de parenté ne sont pas suivis, les héritiers sont les plus jeunes adultes de la tribu. Durée des règnes et effets des décrets réglés par calcul, pas par une vraie partie.
 - Deux modèles de maison seulement (torchis, briques) plus la hutte : une grande ville montre beaucoup de maisons semblables.
+
+## Choisir ce que l'on ramasse (23/12)
+- Les aliments se choisissent par famille (baies, fruits, céréales…), pas plante par plante ; une plante qui donne deux choses (orties : légume et fibres) est prise en entier dès qu'une des deux est voulue.
+- Le choix ne règle que la main (ramasser, cueillir, fouiller) du joueur : abattre, miner et chasser dépendent toujours de l'outil en main, et les villageois suivent leur tâche. Toucher un objet précis le prend toujours.
+- L'icône du bouton est dessinée par code (`outils/assets_hud_discret.py`).
