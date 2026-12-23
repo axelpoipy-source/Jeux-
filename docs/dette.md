@@ -374,6 +374,10 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 - Le choix règle la main du joueur (cueillir, abattre, miner) ; chasser et pêcher dépendent toujours de l'outil en main, et les villageois suivent leur tâche. Un arbre qui donne bois et feuilles est abattu dès que l'un des deux est coché, hache en main. Toucher un objet précis le prend toujours.
 - L'icône du bouton est dessinée par code (`outils/assets_hud_discret.py`).
 
+## Calendrier (23/12)
+- Un mois ne dure que 4 journées (une saison en dure 12), alors qu'un personnage vieillit d'un an par journée (choix d'Axel du 20/12) : l'an du calendrier et l'âge des gens ne comptent pas la même chose.
+- L'année est un numéro qui part de 1, pas une date réelle : les savoirs couvrent des centaines de milliers d'années, une vraie date sauterait à chaque découverte.
+
 ## Flèches de l'arc (23/12)
 - Seul l'arc use ses traits : le propulseur garde des sagaies qui ne s'épuisent pas (sa fiche dit « propulseur et sagaies »). Pour le changer : un bloc « munition » et une ressource sagaie, sans code.
 - Une flèche plantée dans une bête qui s'enfuit pour de bon est perdue ; elle ne se voit pas sur la bête.
