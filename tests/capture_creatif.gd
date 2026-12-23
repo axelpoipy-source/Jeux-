@@ -1,7 +1,8 @@
 extends SceneTree
 ## Captures du mode créatif : choix du mode, catalogue, pose, gomme, réglages du monde.
 ## Usage (avec un affichage, ex. xvfb-run) :
-##   godot --path . --fixed-fps 30 -s tests/capture_creatif.gd -- dossier_sortie [largeur] [hauteur] [tactile]
+##   godot --path . --fixed-fps 30 -s tests/capture_creatif.gd -- dossier_sortie [largeur] [hauteur] [fin]
+## « fin » : seulement l'hiver à l'Antiquité et les Réglages, sans la cinématique (plus rapide).
 
 var _args: PackedStringArray
 var _p: Node
@@ -66,6 +67,11 @@ func _jouer() -> void:
 	while _p.humain == null:
 		await process_frame
 	await _attendre(5)
+	if _args.size() > 3:
+		_p._prendre_mode(true)
+		_c.commencer()
+		await _finir()
+		return
 	_p.ouvrir_creation(7, true)
 	await _attendre(5)
 	var c = _p.creation
@@ -104,6 +110,10 @@ func _jouer() -> void:
 	_p.hud._ouvrir("monde_creatif")
 	await _attendre(30)
 	await _photo("7_monde")
+	await _finir()
+
+
+func _finir() -> void:
 	_c.regler("heure", 0.85)
 	_c.regler("saison", "hiver")
 	_c.regler("epoque", "antiquite")
@@ -111,7 +121,7 @@ func _jouer() -> void:
 	await _attendre(30)
 	await _photo("8_antiquite")
 	_p.hud.fermer_panneau()
-	await _attendre(150)
+	await _attendre(60)
 	await _photo("9_nuit_d_hiver")
 	_p.hud.basculer("menu")
 	await _attendre(30)

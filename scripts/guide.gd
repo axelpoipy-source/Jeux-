@@ -178,7 +178,7 @@ static func rappels() -> Array:
 
 
 func actif() -> bool:
-	return Etat.option("guide") and not etapes().is_empty() and not _gouverne()
+	return not Etat.creatif and Etat.option("guide") and not etapes().is_empty() and not _gouverne()
 
 
 ## On gouverne la cité, sans personnage : le guide parle à quelqu'un qui marche, il se tait.

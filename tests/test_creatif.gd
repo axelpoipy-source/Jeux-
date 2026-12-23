@@ -179,6 +179,7 @@ func _sans_danger() -> void:
 	verifier(E.vivant and E.membre(id)["besoins"].values().all(func(v): return v >= 99.0), "aucun besoin ne baisse, aucune blessure")
 	C.regler("heure", 0.85)
 	verifier(E.est_nuit(), "il fait nuit quand on le veut")
+	verifier(not p.hud.guide.actif(), "le guide de la survie se tait")
 	var loup := _poser(["loup"], Vector2(30, 0))
 	await _attendre(6.0)
 	verifier(is_instance_valid(loup) and loup._proie == null, "la nuit, un loup tout près n'attaque pas")
