@@ -7,6 +7,7 @@ extends ScrollContainer
 ## Toute liste d'une fenêtre passe par ce script, jamais par un ScrollContainer nu.
 
 const SEUIL := 6      # en unités d'interface
+const JEU := 1        # la liste peut bouger d'un point en se remettant en place : ce n'est pas un geste
 
 var _depart := Vector2.ZERO
 var _ici := Vector2.ZERO  # où en est le doigt
@@ -41,12 +42,12 @@ static func en_cours(c: Control) -> bool:
 
 
 func _defile_vers(geste: Vector2) -> bool:
-	if scroll_vertical != _defilement:
+	if absi(scroll_vertical - _defilement) > JEU:
 		return true
 	if absf(geste.x) > absf(geste.y):
 		return false
 	var barre := get_v_scroll_bar()
-	return scroll_vertical < barre.max_value - barre.page if geste.y < 0 else scroll_vertical > 0
+	return scroll_vertical < barre.max_value - barre.page - JEU if geste.y < 0 else scroll_vertical > JEU
 
 
 func _laisser_passer(n: Node) -> void:
