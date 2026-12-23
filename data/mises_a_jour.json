@@ -2,6 +2,20 @@
   "note": "Notes de mises à jour montrées dans le petit onglet discret (rouleau de peau). La plus récente EN PREMIER. Une entrée par publication : id unique (date + lettre), date lisible, notes courtes pour un joueur (une phrase, sans jargon), chacune avec une icône (chemin sous assets/, 20x20 px fins conseillé). Marche à suivre : CLAUDE.md, section « Notes de mises à jour ».",
   "mises_a_jour": [
     {
+      "id": "2026-12-23zy",
+      "date": "23 décembre, soir (15)",
+      "notes": [
+        {
+          "icone": "ui/reglages/fluidite.png",
+          "texte": "Sur PC, l'image ne donne plus d'à-coups quand la souris est posée sur le jeu."
+        },
+        {
+          "icone": "ui/chasseur.png",
+          "texte": "Une bête qui revient à l'écran reprend vie tout de suite."
+        }
+      ]
+    },
+    {
       "id": "2026-12-23zx",
       "date": "23 décembre, soir (14)",
       "notes": [
