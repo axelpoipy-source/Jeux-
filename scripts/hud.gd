@@ -7,12 +7,13 @@ var partie: Node = null
 
 var _racine: Control
 var _besoins: Control
+var _calendrier: Calendrier     # la date, à côté du cadran des saisons
 var _bouton_sac: Button          # sac à dos : ouvre l'inventaire
 var barre: BarreInventaire       # barre du bas : la case choisie est ce qu'on a en main
 var _molette_ms := 0
 var _total_sac := 0
 var _butin: DerouleButin        # ce qu'on vient de ramasser, sous le sac, qui s'efface tout seul
-var _sac_nom := ""               # nom de la dernière chose touchée dans le sac
+var _sac_defile := 0             # où en est la liste du sac, quand il déborde
 var _tiroir: VBoxContainer       # icônes repliées sous les perles d'os : tribu, camp, réglages
 var _bouton_tiroir: Button
 var _tiroir_point: ColorRect
@@ -103,6 +104,10 @@ func _ready() -> void:
 	_besoins.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_besoins.draw.connect(_dessiner_besoins)
 	_racine.add_child(_besoins)
+	_calendrier = Calendrier.new()
+	_calendrier.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_calendrier.visible = false
+	_besoins.add_child(_calendrier)
 
 	# le stock n'encombre plus l'écran : il est rangé dans le sac à dos (bouton en haut à droite)
 
@@ -829,7 +834,7 @@ func _taille_barre(tactile: bool) -> void:
 ## Place libre en haut de l'écran, entre les besoins et les icônes, en unités d'interface ; son bas
 ## est la ligne sous laquelle plus rien n'est recouvert.
 func place_en_haut() -> Rect2:
-	var gauche := _besoins.position.x + _pas_jauge() * Donnees.besoins.size() + CadranSaisons.TAILLE + 28.0 * _facteur_jauges()   # réservoirs, cadran, ressenti, temps
+	var gauche := _besoins.position.x + _pas_jauge() * Donnees.besoins.size() + CadranSaisons.TAILLE + _calendrier.size.x + 2.0 + 28.0 * _facteur_jauges()   # réservoirs, cadran, calendrier, ressenti, temps
 	var droite := _boutons.position.x - 6.0
 	return Rect2(gauche, 0, maxf(0.0, droite - gauche), _boutons.position.y + _cote_barre() + 3.0)
 
@@ -934,6 +939,7 @@ func _en_grand(chemin: String) -> String:
 ## Puis le cadran des saisons, le ressenti du climat et le temps, sur la même ligne.
 func _dessiner_besoins() -> void:
 	_zones_jauges.clear()
+	_calendrier.visible = false
 	if partie == null or partie.humain == null:
 		return
 	if Etat.gestion_tribu:
@@ -1123,12 +1129,17 @@ func _zone_contenu(base: String, plein: Texture2D) -> Vector2:
 
 
 ## Le cadran des saisons (scripts/cadran_saisons.gd), centré sur la ligne des réservoirs. Survolé ou
-## touché, il dit ce que fait la saison et quand vient la suivante. Renvoie la place prise.
+## touché, il dit ce que fait la saison et quand vient la suivante. Le calendrier (scripts/calendrier.gd)
+## se tient à sa droite. Renvoie la place prise.
 func _dessiner_cadran(x: float) -> float:
 	var r := Rect2(x, (6.0 if _barre_tactile else 8.0) * _facteur_jauges() - CadranSaisons.TAILLE / 2.0, CadranSaisons.TAILLE, CadranSaisons.TAILLE)
 	CadranSaisons.dessiner(_besoins, r.position)
 	_zones_jauges.append([r, EffetsCiel.saison()])
-	return CadranSaisons.TAILLE + 1.0
+	_calendrier.grand = _barre_tactile
+	_calendrier.position = Vector2(r.end.x + 1.0, r.position.y)
+	_calendrier.visible = true
+	_zones_jauges.append([Rect2(_calendrier.position, _calendrier.size), Calendrier.bulle()])
+	return CadranSaisons.TAILLE + _calendrier.size.x + 3.0
 
 
 ## Temps qu'il fait, en pictogramme (data/meteo.json, champ « icone » ; rien par temps clair).
@@ -2127,6 +2138,7 @@ func _ouvrir(nom: String, arg = null) -> void:
 		_panneau.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
 	elif nom == "sac":
 		_panneau.add_theme_stylebox_override("panel", _style_sac())
+		_sac_defile = 0
 		_panneau.modulate.a = 0.0      # invisible le temps d'être mis en place, puis jaillit du sac
 	_racine.add_child(_panneau)
 	if not (nom in ["fabriquer", "livre"]) and not (nom == "arbre" and not _habillage().is_empty()):
@@ -3189,8 +3201,8 @@ func _grille_tri(parent: Control, contenu: Array) -> void:
 ## quantite(id) donne le nombre affiché (le stock par défaut). Chaque case porte l'id en meta
 ## « ressource ».
 ## Sans « contenu », la grille montre le sac ; avec une quantite (l'atelier), tout ce dont on dispose
-## ici, réserve du camp comprise.
-func grille_inventaire(parent: Control, au_toucher: Callable, quantite: Callable = Callable(), colonnes := -1, contenu = null) -> GridContainer:
+## ici, réserve du camp comprise. Ce que le personnage porte sur lui n'est pas dans le sac.
+func grille_inventaire(parent: Control, au_toucher: Callable, quantite: Callable = Callable(), colonnes := -1, contenu = null, cote := 20.0) -> GridContainer:
 	var reglage: Dictionary = Donnees.inventaire
 	if colonnes <= 0:
 		colonnes = int(reglage.get("colonnes", 6))
@@ -3202,82 +3214,28 @@ func grille_inventaire(parent: Control, au_toucher: Callable, quantite: Callable
 	var ids: Array = []
 	var source: Dictionary = contenu if contenu is Dictionary else (Etat.stock() if quantite.is_valid() else Etat.inventaire)
 	for id in source:
-		var n: int = quantite.call(id) if quantite.is_valid() else Etat.quantite_sac(id)
+		var n: int = quantite.call(id) if quantite.is_valid() else Etat.quantite_libre(id)
 		if n > 0:
 			ids.append(id)
 	ids.sort_custom(_ordre_sac)
 	for id in ids:
-		var n: int = quantite.call(id) if quantite.is_valid() else Etat.quantite_sac(id)
-		var c := _case_sac(Donnees.dessin_ressource(id), n, Etat.est_en_main(id) and not is_same(source, Etat.reserve), 20, au_toucher.bind(id))
+		var n: int = quantite.call(id) if quantite.is_valid() else Etat.quantite_libre(id)
+		var c := _case_sac(Donnees.dessin_ressource(id), n, Etat.est_en_main(id) and not is_same(source, Etat.reserve), cote, au_toucher.bind(id))
 		c.tooltip_text = "%s · %s" % [Donnees.nom_ressource(id), JaugePoids.en_clair(Etat.poids(id))]
 		c.set_meta("ressource", id)
 		grille.add_child(c)
 	var total := maxi(int(reglage.get("cases_min", 18)), ids.size())
 	total = int(ceil(total / float(colonnes))) * colonnes
 	for i in total - ids.size():
-		grille.add_child(_case_sac(null, 0, false, 20, Callable()))
+		grille.add_child(_case_sac(null, 0, false, cote, Callable()))
 	return grille
 
 
+## Le sac et la tenue du personnage : scripts/fenetre_sac.gd.
 func _remplir_sac(boite: Control) -> void:
-	# en-tête : le sac, et les baguettes croisées pour le refermer
-	var tete := HBoxContainer.new()
-	boite.add_child(tete)
-	var ic := TextureRect.new()
-	ic.texture = Donnees.texture("ui/icone_sac.png")
-	ic.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
-	tete.add_child(ic)
-	var nom := Label.new()
-	nom.text = _sac_nom
-	nom.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	nom.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	nom.add_theme_color_override("font_color", Donnees.couleur("sable_3"))
-	tete.add_child(nom)
-	boite.add_child(_motif("ui/sac_frise.png", Vector2(0, 6)))
-
-	var corps := HBoxContainer.new()
-	corps.add_theme_constant_override("separation", 6)
-	boite.add_child(corps)
-	var grille := grille_inventaire(corps, _toucher_sac)
-	# du sac à la barre du bas, et de la barre au fond du sac, en glissant
-	for c in grille.get_children():
-		var id := str(c.get_meta("ressource", ""))
-		c.set_drag_forwarding(func(_p): return BarreInventaire.paquet(c, id) if id != "" and not Defile.en_cours(c) else null,
-			func(_p, d): return d is Dictionary and d.get("case", "") != "",
-			func(_p, d): Etat.desequiper(d["case"]))
-		if id != "":
-			appui_long(c, _vers_la_barre.bind(id))
-	_pied_du_sac(boite)
-
-
-## Bas du sac : la jauge de poids, puis de quoi s'alléger. Au camp : tout ranger, ouvrir la réserve ;
-## ailleurs : poser à terre la chose touchée (une à une, toute la pile avec Ctrl ou un appui long).
-func _pied_du_sac(boite: Control) -> void:
-	var pied := HBoxContainer.new()
-	pied.name = "PiedDuSac"
-	pied.add_theme_constant_override("separation", 5)
-	boite.add_child(pied)
-	var j := JaugePoids.creer("ui/poids.png", Etat.poids_sac(), Etat.capacite_sac(), "Poids porté", Donnees.couleur("sable_3"), 64.0)
-	j.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	pied.add_child(j)
-	if partie == null or not ("camp" in partie) or partie.camp == null:
-		return
-	if Etat.au_camp:
-		_bouton_pied(pied, "Vider", "ui/reserve_vider.png", "Vider son sac dans la réserve (sauf outils et vêtements)", func(_n):
-			return vider_le_sac())
-		_bouton_pied(pied, "Reserve", "ui/reserve_ouvrir.png", "Ouvrir la réserve du camp", func(_n):
-			var zones: Array = partie.camp.depots()
-			if not zones.is_empty():
-				ouvrir_reserve.call_deferred(zones[0])
-			return true)
-		return
-	var id := _sac_choix if Etat.quantite_sac(_sac_choix) > 0 else ""
-	var b := _bouton_pied(pied, "Poser", "ui/poser_a_terre.png",
-		"Poser à terre : " + Donnees.nom_ressource(id) if id != "" else "Touche une chose du sac pour la poser à terre", func(n):
-			return partie.camp.poser_a_terre(id, n))
-	b.disabled = id == ""
-	b.modulate.a = 1.0 if id != "" else 0.5
-	expliquer(b, func(): return mot_refus("poser"))
+	var f := preload("res://scripts/fenetre_sac.gd").new()
+	boite.add_child(f)
+	f.construire(self)
 
 
 ## Tout le sac dans la réserve ; si rien ne bouge, dit pourquoi et renvoie faux.
@@ -3440,15 +3398,17 @@ func _motif(chemin: String, taille_min: Vector2) -> TextureRect:
 	return m
 
 
-## Toucher dans le sac : un outil ou un vivre se prend en main, autre chose montre seulement son nom.
+## Toucher dans le sac : un vêtement s'enfile, un outil ou un vivre se prend en main, autre chose montre
+## seulement sa fiche.
 ## Avec Ctrl (action « pile »), la chose part dans la barre du bas.
 func _toucher_sac(id: String) -> void:
-	_sac_nom = Donnees.nom_ressource(id)
 	_sac_choix = id
 	if pile_demandee():
 		_vers_la_barre(id)
 		return
-	if (Etat.est_outil(id) or Etat.est_aliment(id)) and not Etat.est_en_main(id):
+	if Etat.se_porte(id) != "" and Etat.porter(id):
+		Sons.interface("ouvrir")
+	elif (Etat.est_outil(id) or Etat.est_aliment(id)) and not Etat.est_en_main(id):
 		Etat.equiper(id)
 	else:
 		_rafraichir_panneau()
@@ -3944,6 +3904,9 @@ func _remplir_tribu(boite: Control) -> void:
 	var cadran := CadranSaisons.new()
 	cadran.tooltip_text = EffetsCiel.saison()
 	tete.add_child(cadran)
+	var calendrier := Calendrier.new()
+	calendrier.tooltip_text = Calendrier.bulle()
+	tete.add_child(calendrier)
 	var jour := Label.new()
 	jour.text = "Jour %d" % (Etat.jour + 1)
 	jour.add_theme_color_override("font_color", _encre("ciel_3"))

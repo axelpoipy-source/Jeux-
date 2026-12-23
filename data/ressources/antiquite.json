@@ -257,6 +257,7 @@
     },
     "bijou_or": {
       "nom": "torque d'or",
+      "se_porte": "cou",
       "icone": "ui/ressources/bijou_or.png",
       "description": "Collier d'or torsadé, martelé à froid : une parure de chef, très prisée des marchands.",
       "au_sol": [
@@ -426,6 +427,7 @@
     },
     "lunettes": {
       "nom": "lunettes",
+      "se_porte": "tete",
       "icone": "ui/ressources/lunettes.png",
       "description": "Deux verres polis montés sur une monture de bois : les savants lisent encore à la lueur de la chandelle.",
       "au_sol": [

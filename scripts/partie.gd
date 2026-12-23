@@ -220,6 +220,7 @@ func selectionner(h: Node2D) -> void:
 	if humain and is_instance_valid(humain):
 		humain.selectionne = false
 	humain = h
+	Etat.meneur = h.membre_id
 	humain.selectionne = true
 
 

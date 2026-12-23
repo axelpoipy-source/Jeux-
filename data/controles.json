@@ -164,6 +164,7 @@
       "reserve_pleine": "La réserve est pleine",
       "rien_a_ranger": "Rien à ranger : tu gardes outils et vêtements sur toi",
       "poser": "Touche d'abord une chose du sac",
+      "deja_porte": "Tu le portes sur toi : enlève-le d'abord",
       "une_fois": "Tu n'as de quoi le faire qu'une fois",
       "gouverne": "Tu gouvernes : plus personne à diriger",
       "deja_dirige": "Tu le diriges déjà",

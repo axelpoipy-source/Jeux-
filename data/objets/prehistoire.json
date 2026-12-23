@@ -4632,7 +4632,8 @@
       "_repli": {
         "batir": "action",
         "lancer": "chasser",
-        "laver": "cueillir"
+        "laver": "cueillir",
+        "degager": "action"
       }
     },
     "course": {

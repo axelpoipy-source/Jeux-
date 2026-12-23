@@ -379,6 +379,10 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 - La fenêtre d'un feu le montre sans ses flammes.
 - Les villageois ne font pas d'eux-mêmes les recettes d'un feu, ni les outils coulés ou forgés : le joueur les choisit.
 
+## Calendrier (23/12)
+- Un mois ne dure que 4 journées (une saison en dure 12), alors qu'un personnage vieillit d'un an par journée (choix d'Axel du 20/12) : l'an du calendrier et l'âge des gens ne comptent pas la même chose.
+- L'année est un numéro qui part de 1, pas une date réelle : les savoirs couvrent des centaines de milliers d'années, une vraie date sauterait à chaque découverte.
+
 ## Flèches de l'arc (23/12)
 - Seul l'arc use ses traits : le propulseur garde des sagaies qui ne s'épuisent pas (sa fiche dit « propulseur et sagaies »). Pour le changer : un bloc « munition » et une ressource sagaie, sans code.
 - Une flèche plantée dans une bête qui s'enfuit pour de bon est perdue ; elle ne se voit pas sur la bête.
@@ -389,3 +393,14 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 - Défaire un bâtiment est immédiat (un peu de poussière) : personne ne vient le démonter pièce par pièce.
 - Les parcelles de la cité (maisons, champs) rendent toutes leurs matières, un bâtiment du camp la moitié des solides.
 - Les lits de feuilles, litières et feux de camp isolés ne se déconstruisent pas.
+## Tenue du personnage (23/12)
+
+- Le personnage montre un seul vêtement à la fois (celui qui protège le mieux) : la cape par-dessus la fourrure, le collier, le panier et les lunettes ne se voient que dans leur emplacement. Il faudrait des calques dessinés pour chaque geste.
+- Le collier, le torque et les lunettes portés n'ont encore aucun effet.
+- Pas de chaussures ni de coiffe : aucun emplacement « pieds » tant qu'aucun objet ne s'y porte.
+- La fenêtre n'habille que le personnage dirigé ; changer de personnage lui passe la tenue avec le sac.
+## Dégager le sol (23/12)
+- Le bâton à fouir est dessiné par code (`outils/assets_baton_fouir.py`), faute de crédit PixelLab ; il se tient d'une seule main, comme les autres outils. Son bruit est celui du pic, déjà validé.
+- Un rocher déchaussé donne deux pierres, jamais son silex ou son ocre : pour le minerai, il faut le pic.
+- Rien ne repousse là où l'on a dégagé. Les villageois ne dégagent pas d'eux-mêmes.
+- Dans la cité vue d'en haut, tracer un quartier écarte déjà la nature ; un bâtiment posé un à un, lui, demande d'avoir dégagé à pied.

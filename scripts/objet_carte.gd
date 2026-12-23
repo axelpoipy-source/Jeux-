@@ -188,6 +188,8 @@ func _peut_cacher() -> bool:
 func est_interactif() -> bool:
 	if def.has("visible_si") and not visible:
 		return false
+	if Defrichage.vise(self):
+		return true      # bâton à fouir en main : même l'herbe et le décor se dégagent
 	if epuise:
 		return restes > 0
 	if abattue:
@@ -225,6 +227,11 @@ func portee() -> float:
 	return Chasse.portee_visee(self) if Chasse.a_traquer(self) else p
 
 
+## Se montre au joueur, ou n'est plus qu'une souche que le bâton à fouir arrache.
+func offert() -> bool:
+	return visible or Defrichage.vise(self)
+
+
 ## Rectangle touchable (coordonnées du monde).
 func rect_clic() -> Rect2:
 	if _clarte != null:
@@ -251,6 +258,8 @@ func translucide() -> bool:
 ## Ce que vaut un toucher au point p : 0 rien, 1 tout près du dessin, 2 en plein dessus. Un élément
 ## translucide se touche encore, mais après tout ce qu'on voit à travers lui (Carte.objet_sous).
 func toucher_en(p: Vector2) -> int:
+	if Defrichage.souche(self):
+		return 2 if Rect2(position - Vector2(12, 16), Vector2(24, 22)).has_point(p) else 0
 	if not rect_clic().has_point(p):
 		return 0
 	if _plan != null or sprite == null or not sprite.visible or abattue:
@@ -266,6 +275,8 @@ func toucher_en(p: Vector2) -> int:
 ## meneur : le personnage que dirige le joueur, qui doit tenir l'outil EN MAIN (règle d'Axel du
 ## 20/12) ; un villageois qui travaille seul se sert des outils de la barre.
 func verifier(meneur := true) -> Dictionary:
+	if meneur and Defrichage.vise(self):
+		return Defrichage.verifier(self)
 	# un villageois compte sur la réserve du camp, le meneur sur son sac (Etat.portee_stock)
 	var avant := Etat.portee_stock
 	Etat.portee_stock = "" if meneur else "tribu"
@@ -491,6 +502,8 @@ func _prevenir_hote(geste: String, t: Dictionary) -> void:
 
 
 func duree_usage(meneur := true) -> float:
+	if meneur and Defrichage.vise(self):
+		return Defrichage.duree(self)
 	if epuise and restes > 0:
 		return float(def.get("epuisement", {}).get("restes", {}).get("duree_usage", 1.0))
 	if eteint:
@@ -590,6 +603,9 @@ func maj_marque() -> void:
 
 
 func _agir(acteur_id: int, meneur: bool) -> void:
+	if meneur and Defrichage.vise(self):
+		Defrichage.agir(self)
+		return
 	if entaillable(meneur):
 		_entailler()
 		return
@@ -1942,7 +1958,7 @@ func dans_l_eau_entier(p: Vector2) -> bool:
 ## L'outil qu'il faudrait tenir pour agir sur cet objet quand rien d'utile n'est en main, ou "" :
 ## son icône s'affiche au-dessus de l'objet visé (le plus simple des outils qui conviennent).
 func outil_manquant() -> String:
-	if epuise or abattue or not est_interactif() or Chasse.est_predateur(def):
+	if Defrichage.vise(self) or epuise or abattue or not est_interactif() or Chasse.est_predateur(def):
 		return ""
 	var req_t: Dictionary = def.get("requiert", {})
 	if req_t.has("technologie") and not (Technologies.etat(req_t["technologie"]) in req_t["etats"]):
@@ -1972,6 +1988,8 @@ func _set_selectionne(v: bool) -> void:
 	if sprite:
 		# lueur de sélection : l'objet visé s'éclaircit
 		sprite.self_modulate = Color(1.3, 1.25, 1.1) if v else Color.WHITE
+	if Defrichage.souche(self):
+		Defrichage.eclairer(self, v)
 	if _clarte != null:
 		_clarte.self_modulate = Color(1.3, 1.25, 1.1) if v else Color.WHITE
 	queue_redraw()
