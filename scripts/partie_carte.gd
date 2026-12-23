@@ -26,7 +26,7 @@ func _ready() -> void:
 	Etat.FICHIER_SAUVEGARDE = FICHIER_CARTE
 	# le jeu lancé pour de vrai ; les tests, qui posent la scène eux-mêmes, commencent aussitôt
 	accueil = get_tree().current_scene == self
-	if accueil and Etat.option("creatif"):       # on rouvre la partie que l'on a quittée
+	if accueil and Etat.option("creatif") and FileAccess.file_exists(Etat.fichier_du_mode(true)):       # on rouvre la partie que l'on a quittée
 		Etat.FICHIER_SAUVEGARDE = Etat.fichier_du_mode(true)
 	Sons.partie = self
 	_ambiance = CanvasModulate.new()
