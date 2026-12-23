@@ -62,6 +62,7 @@ var _question: TextureButton       # « ? » au-dessus du plan fantôme le plus 
 var _bulle_plan: PanelContainer    # ce qu'il manque au plan, en symboles (et démonter)
 var _plan_vise: Node = null        # plan fantôme sous le « ? »
 var _bulle_cle := ""
+var outils: Control                # déplacer, annuler, déconstruire (scripts/outils_chantier.gd)
 var _onglet_maj: Button           # icône « Réglages et options » (le rouleau des mises à jour est dedans)
 var _bouton_arbre: Button
 var _points_compte: Label         # points de savoir à dépenser, dans le coin du bouton de l'arbre
@@ -224,6 +225,9 @@ func _ready() -> void:
 	_question.visible = false
 	_question.pressed.connect(_basculer_bulle_plan)
 	_racine.add_child(_question)
+	outils = preload("res://scripts/outils_chantier.gd").new()
+	_racine.add_child(outils)
+	outils.configurer(self)
 
 	# grand bouton d'action, sous le pouce droit (encore plus grand sur écran tactile)
 	_bouton_agir = Button.new()
@@ -1671,6 +1675,9 @@ func montrer_vue_haute(oui: bool) -> void:
 	_proche = null
 	_fermer_bulle_plan()
 	_question.visible = false
+	_plan_vise = null
+	outils.arreter()
+	outils.suivre_plan(null, Rect2())
 	vue_cite.montrer(oui)
 
 
@@ -1702,12 +1709,13 @@ func _process(_delta: float) -> void:
 		_bouton_carte.visible = _atlas() != null
 	_suivre_placement(avec_camp)
 	# la barre laisse la place aux fenêtres et à la pose d'un bâtiment, sauf au sac, qu'elle prolonge
-	barre.visible = not _placement.visible and (_panneau == null or _panneau_nom == "sac")
+	barre.visible = not _placement.visible and not outils.actif and (_panneau == null or _panneau_nom == "sac")
 	_bouton_tri.visible = _tri_utile and _panneau == null and not _placement.visible and not _vue_haute()
 	_suivre_anneau()
 	if _vue_haute():
 		barre.visible = false
 		_bouton_agir.visible = false
+		_suivre_plan()
 		return
 	if avec_camp:
 		_suivre_plan()
@@ -1772,6 +1780,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		return
 	if _entree_placement(event):
+		get_viewport().set_input_as_handled()
+		return
+	if outils.entree(event):
 		get_viewport().set_input_as_handled()
 		return
 	if _vue_haute() and vue_cite.entree(event):
@@ -3642,6 +3653,17 @@ func _remplir_camp(boite: Control) -> void:
 	var liste: Array = camp.recettes()
 	if liste.is_empty():
 		_ligne(boite, "Aucun bâtiment connu pour l'instant : de nouveaux savoirs en ouvriront.", "ciel_3", 220)
+	# retirer un bâtiment dont on ne veut plus (demande d'Axel, 23/12)
+	if partie.monde.places.any(func(o): return is_instance_valid(o) and (not o.chantier.is_empty() or not camp.recette_du_bati(o).is_empty())):
+		var d: Dictionary = Donnees.camp["deconstruire"]
+		var retirer := _tuile(grille, d["icone"], d["textes"]["deconstruire"], func():
+			fermer_panneau()
+			if _vue_haute():
+				vue_cite.choisir("effacer")
+			else:
+				outils.commencer())
+		retirer.name = "Deconstruire"
+		retirer.custom_minimum_size = Vector2(58, 50)
 	for r in liste:
 		grille.add_child(_carte_batiment(r))
 		# sans feu de la tribu, presque rien ne se bâtit : on le dit avant même qu'on essaie
@@ -3777,13 +3799,19 @@ func _carte_batiment(r: Dictionary) -> Button:
 
 # ------------------------------------------------------------------ plans fantômes
 ## Le « ? » flotte au-dessus du plan fantôme le plus proche du meneur ; toucher le « ? » ouvre la
-## bulle de ce qu'il manque, en symboles (icône et nombre), avec de quoi démonter le plan.
+## bulle de ce qu'il manque, en symboles (icône et nombre). À côté, déplacer ou annuler le chantier
+## (outils_chantier.gd). Vu d'en haut, c'est le chantier touché (viser_plan) qui les montre.
 func _suivre_plan() -> void:
 	var pc: Dictionary = Donnees.camp.get("plan", {})
 	if Engine.get_process_frames() % 8 == 0 or (_plan_vise != null and not is_instance_valid(_plan_vise)):
 		var vise: Node = null
 		var d := float(pc.get("question_px", 72))
-		if _panneau == null and partie.placement.is_empty():
+		if _panneau != null or not partie.placement.is_empty() or outils.actif:
+			pass
+		elif _vue_haute():
+			if is_instance_valid(_plan_vise) and not _plan_vise.is_queued_for_deletion() and vue_cite.outil == "":
+				vise = _plan_vise
+		else:
 			for o in partie.camp.chantiers():
 				var dd: float = o.position.distance_to(partie.humain.position)
 				if dd <= d:
@@ -3792,13 +3820,15 @@ func _suivre_plan() -> void:
 		if vise != _plan_vise:
 			_plan_vise = vise
 			_fermer_bulle_plan()
-	_question.visible = _plan_vise != null
+	_question.visible = _plan_vise != null and not is_instance_valid(outils.bulle)
 	if _plan_vise == null:
+		outils.suivre_plan(null, Rect2())
 		return
 	var haut: float = _plan_vise.rect_clic().size.y - 2.0
 	var ecran: Vector2 = _plan_vise.get_global_transform_with_canvas() * Vector2(0, -haut)
 	var p := (ecran / scale - Vector2(_question.size.x / 2, _question.size.y + 2 + sin(Time.get_ticks_msec() / 300.0))).round()
 	_question.position = p
+	outils.suivre_plan(_plan_vise, Rect2(p, _question.size))
 	if is_instance_valid(_bulle_plan):
 		if Engine.get_process_frames() % 10 == 0:
 			_remplir_bulle_plan()
@@ -3814,6 +3844,14 @@ func haut_du_plan(o: Node) -> float:
 	if o != _plan_vise or not _question.visible:
 		return INF
 	return minf(_question.position.y, _bulle_plan.position.y if is_instance_valid(_bulle_plan) else INF)
+
+
+## Vu d'en haut : le chantier touché montre son « ? » et ses boutons ; null les retire.
+func viser_plan(o: Node) -> void:
+	if o == _plan_vise:
+		return
+	_plan_vise = o
+	_fermer_bulle_plan()
 
 
 func _basculer_bulle_plan() -> void:
@@ -3834,7 +3872,7 @@ func _basculer_bulle_plan() -> void:
 
 
 ## Contenu de la bulle : le bâtiment à venir, ce qu'il manque (vert si le sac l'a, sinon pâle),
-## démonter (ce qui est déposé revient), et la croix rouge pour refermer.
+## et la croix rouge pour refermer.
 func _remplir_bulle_plan() -> void:
 	if not is_instance_valid(_bulle_plan) or not is_instance_valid(_plan_vise):
 		return
@@ -3858,15 +3896,6 @@ func _remplir_bulle_plan() -> void:
 	for id in m:
 		var a := {id: m[id]}
 		_rangee_ressources(rangee, a, "ciel_4" if Etat.disponible(str(id)) >= int(m[id]) else "fruit_2", true)
-	var dem := TextureButton.new()
-	dem.texture_normal = Donnees.texture(str(Donnees.camp.get("plan", {}).get("icone_demonter", "ui/plan_demonter.png")))
-	dem.focus_mode = Control.FOCUS_NONE
-	dem.tooltip_text = "Démonter (tout ce qui est déposé revient)"
-	dem.pressed.connect(func():
-		var o := _plan_vise
-		_fermer_bulle_plan()
-		partie.camp.demonter(o))
-	rangee.add_child(dem)
 	var croix := TextureButton.new()
 	croix.texture_normal = Donnees.texture("ui/fermer_croix.png")
 	croix.texture_pressed = Donnees.texture("ui/fermer_croix_presse.png")

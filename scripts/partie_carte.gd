@@ -1205,7 +1205,22 @@ func commencer_placement(r: Dictionary) -> void:
 	# le camp est hors de l'écran : le plan paraît quand même sous les yeux, près du meneur
 	if humain and not hud.montre_point(p):
 		p = monde.regard if vue_haute else humain.position + Vector2(0, 40)
-	# le plan fantôme du bâtiment, à déplacer du doigt avant de le poser
+	_tenir_plan(r, p)
+
+
+## Reprendre un chantier déjà posé (demande d'Axel du 23/12) : il suit le pointeur comme un plan neuf ;
+## l'original, pâli, attend à sa place et y reste si l'on renonce.
+func commencer_deplacement(o: Node) -> void:
+	annuler_placement()
+	var r: Dictionary = camp.recette(str(o.chantier.get("recette", "")))
+	if r.is_empty():
+		return
+	o.modulate.a = 0.35
+	_tenir_plan(r, o.position, o)
+
+
+## Le plan fantôme du bâtiment, à déplacer du doigt avant de le poser. o : le chantier qu'on déplace.
+func _tenir_plan(r: Dictionary, p: Vector2, o: Node = null) -> void:
 	var f := Sprite2D.new()
 	# le bâtiment fini, translucide (le plan pâle se perdait dans l'herbe une fois au bout de la souris)
 	f.texture = camp.texture_plan(r, r.get("cout", {}))
@@ -1217,6 +1232,8 @@ func commencer_placement(r: Dictionary) -> void:
 	zone.z_index = 49
 	monde.objets.add_child(zone)
 	placement = {"recette": r, "pos": p, "fantome": f, "zone": zone, "ok": false}
+	if o != null:
+		placement["chantier"] = o
 	_maj_placement()
 	hud.debut_placement()
 
@@ -1238,9 +1255,13 @@ func rect_placement() -> Rect2:
 
 
 func _maj_placement() -> void:
+	var tenu = placement.get("chantier")
+	if placement.has("chantier") and (not is_instance_valid(tenu) or tenu.is_queued_for_deletion()):
+		annuler_placement()      # la tribu l'a fini, ou retiré, pendant qu'on cherchait où le mettre
+		return
 	var f: Node2D = placement["fantome"]
 	f.position = placement["pos"]
-	var v: Dictionary = camp.place_valide(placement["recette"], placement["pos"])
+	var v: Dictionary = camp.place_valide(placement["recette"], placement["pos"], tenu)
 	placement["ok"] = v["ok"]
 	placement["raison"] = v["raison"]
 	placement["zone"].montrer(camp.zone_de_pose(placement["recette"]), placement["pos"])
@@ -1252,13 +1273,19 @@ func valider_placement() -> void:
 	if placement.is_empty():
 		return
 	_maj_placement()
+	if placement.is_empty():
+		return
 	if not placement["ok"]:
 		Etat.dire(placement.get("raison", ""))
 		hud.icone_au_point(rect_placement().get_center(), Donnees.texture("ui/icone_annuler.png"))
 		return
 	var r: Dictionary = placement["recette"]
 	var p: Vector2 = placement["pos"]
+	var tenu = placement.get("chantier")
 	annuler_placement()
+	if tenu != null:
+		camp.deplacer_chantier(tenu, p)
+		return
 	var o: Node = camp.poser_chantier(r, p)
 	if o and humain and not vue_haute and not humain.occupe() and camp.deposable(o):
 		hud.marquer_cible(o)
@@ -1269,6 +1296,8 @@ func annuler_placement() -> void:
 	for cle in ["fantome", "zone"]:
 		if is_instance_valid(placement.get(cle)):
 			placement[cle].queue_free()
+	if is_instance_valid(placement.get("chantier")):
+		placement["chantier"].modulate.a = 1.0
 	placement = {}
 
 

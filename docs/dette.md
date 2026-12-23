@@ -380,3 +380,7 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 - À plusieurs sur une grosse bête, seule la flèche du meneur est comptée.
 - Un chasseur de la tribu reprend seul sa flèche manquée (elle revient à la réserve sans qu'on le voie se baisser), et ne taille pas de flèches : sans arc utilisable ni autre arme dans la barre, il attend.
 - Le fagot est tiré du dessin de l'arc déjà fait par PixelLab ; la flèche plantée est dessinée par code (`outils/assets_fleches.py`).
+## Déconstruire (23/12)
+- Défaire un bâtiment est immédiat (un peu de poussière) : personne ne vient le démonter pièce par pièce.
+- Les parcelles de la cité (maisons, champs) rendent toutes leurs matières, un bâtiment du camp la moitié des solides.
+- Les lits de feuilles, litières et feux de camp isolés ne se déconstruisent pas.

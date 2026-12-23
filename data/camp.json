@@ -77,6 +77,20 @@
     "icone_question": "ui/plan_question.png",
     "icone_demonter": "ui/plan_demonter.png"
   },
+  "deconstruire": {
+    "note": "Revenir sur une construction (demandes d'Axel du 23/12). Un chantier se déplace ou s'annule sans rien perdre. Un bâtiment fini se déconstruit : part_rendue de chaque matière solide revient (arrondi au-dessus) ; celles de « perdues » (terre séchée, feuilles, mortier, semences) sont perdues. Le feu de la tribu et la dernière réserve restent.",
+    "part_rendue": 0.5,
+    "perdues": ["feuilles", "herbes", "argile", "mortier", "sable", "ocre", "graisse", "fibres", "ecorce_bouleau", "cereales", "legumineuses"],
+    "icone": "ui/plan_demonter.png",
+    "icone_deplacer": "ui/plan_deplacer.png",
+    "effet": "poussiere_chute",
+    "textes": {
+      "deplacer": "Déplacer le chantier", "annuler": "Annuler le chantier : tout ce qui est déposé revient",
+      "deconstruire": "Déconstruire", "choisir": "Touche le bâtiment à déconstruire", "quitter": "Arrêter",
+      "rendu": "Ce qui te revient", "confirmer": "Retirer", "garder": "Garder",
+      "feu": "Le feu réunit la tribu : il reste", "derniere_reserve": "Il faut garder une réserve", "reserve_pleine": "Vide d'abord la réserve"
+    }
+  },
   "logement": {
     "penalite_sans_toit": 0.35,
     "aubes_de_grace": 2,
