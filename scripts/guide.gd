@@ -543,8 +543,8 @@ func _feliciter() -> void:
 ## la flèche montre la sortie (critique du 23/12).
 func cible_actuelle() -> Dictionary:
 	var c := _cible_ici()
-	if partie == null or partie.monde == null or partie.humain == null or not partie.monde.has_method("sous_terre") \
-			or not partie.monde.sous_terre(partie.humain.position) or c.has("ui"):
+	if partie == null or partie.monde == null or partie.humain == null or not partie.monde.has_method("au_grand_air") \
+			or partie.monde.au_grand_air(partie.humain.position) or c.has("ui"):
 		return c
 	var ou = c["objet"].position if c.has("objet") else c.get("pos")
 	if ou != null and partie.humain.position.distance_to(ou) <= float(_conf().get("portee_sous_terre", 120)):
@@ -554,7 +554,7 @@ func cible_actuelle() -> Dictionary:
 	if ou == null and not e.has("cible") and not quoi.has("possede") and not quoi.has("evenement") \
 			and not quoi.has("une_de") and not quoi.has("membres"):
 		return {}          # rien à aller chercher (un savoir à acheter, quelques pas à faire)
-	return {"pos": partie.monde.gen.galerie(partie.monde.gen.rang_grotte(partie.humain.position)).sortie, "sortir": true}
+	return {"pos": partie.monde.issue(partie.humain.position), "sortir": true}
 
 
 func _cible_ici() -> Dictionary:
@@ -745,7 +745,7 @@ var _loins_cherche := ""             # ressource en cours de recherche
 
 func _au_loin(res: String):
 	var m: Node = partie.monde
-	if not ("gen" in m) or m.gen == null or m.sous_terre(partie.humain.position):
+	if not ("gen" in m) or m.gen == null or not m.au_grand_air(partie.humain.position):
 		return null
 	if _loins_gen != m.gen:
 		_loins_gen = m.gen
@@ -903,7 +903,7 @@ func _suivre_detour() -> void:
 	if but == Vector2.INF or not ("gen" in m) or m.gen == null:
 		return
 	var h: Vector2 = partie.humain.position
-	if m.sous_terre(h) or m.sous_terre(but) or m.gen._eau_sur_la_ligne(h, but) <= 0.0:
+	if not m.au_grand_air(h) or not m.au_grand_air(but) or m.gen._eau_sur_la_ligne(h, but) <= 0.0:
 		return
 	if _chemin_vers.distance_to(but) > 64.0:
 		if not _chemin_cherche:
@@ -1025,7 +1025,7 @@ func _afficher(pause: bool) -> void:
 		mots = str(_conf().get("attente", "Le savoir mûrit…"))
 		_progres.text = "%d s" % ceili(attente)
 	elif _cible.has("sortir"):
-		mots = str(_conf().get("sortir", mots))
+		mots = str(_conf().get("sortir" if partie.monde.sous_terre(partie.humain.position) else "sortir_maison", mots))
 	if _objectif.text != mots:
 		_objectif.text = mots
 		_carte.reset_size()
@@ -1086,9 +1086,9 @@ func _placer_fleche(pause: bool) -> void:
 		pied = ob.position
 	else:
 		monde_pos = _cible["pos"]
-	# au fond d'une grotte, ce qu'on cherche dehors est d'abord derrière la sortie
-	if partie.monde.sous_terre(partie.humain.position) and not partie.monde.sous_terre(monde_pos):
-		monde_pos = partie.monde.gen.galerie(partie.monde.gen.rang_grotte(partie.humain.position)).sortie
+	# au fond d'une grotte ou chez soi, ce qu'on cherche dehors est d'abord derrière la sortie
+	if not partie.monde.au_grand_air(partie.humain.position) and partie.monde.au_grand_air(monde_pos):
+		monde_pos = partie.monde.issue(partie.humain.position)
 	if _etape_detour != Vector2.INF:
 		# de l'eau entre les deux : d'abord le prochain point du chemin qui la contourne
 		monde_pos = _etape_detour

@@ -2,6 +2,46 @@
   "note": "Notes de mises à jour montrées dans le petit onglet discret (rouleau de peau). La plus récente EN PREMIER. Une entrée par publication : id unique (date + lettre), date lisible, notes courtes pour un joueur (une phrase, sans jargon), chacune avec une icône (chemin sous assets/, 20x20 px fins conseillé). Marche à suivre : CLAUDE.md, section « Notes de mises à jour ».",
   "mises_a_jour": [
     {
+      "id": "2026-12-23zq",
+      "date": "23 décembre, soir (12)",
+      "notes": [
+        {
+          "icone": "ui/icone_logement.png",
+          "texte": "Entre pour de vrai dans ton abri, tes huttes et tes maisons : touche-les ou marche dans la porte."
+        },
+        {
+          "icone": "ui/icone_camp.png",
+          "texte": "Aménage ton intérieur : lit, natte, foyer, table, panier, lampe… L'abri est tout petit, la maison bien plus grande."
+        },
+        {
+          "icone": "ui/plan_demonter.png",
+          "texte": "Un meuble se déplace d'un toucher, ou se reprend : il rend tout ce qu'il a coûté."
+        },
+        {
+          "icone": "ui/besoin_sommeil.png",
+          "texte": "Chez toi, tu es à l'abri de la pluie et du froid, et tu dors dans ton propre lit."
+        }
+      ]
+    },
+    {
+      "id": "2026-12-23zp",
+      "date": "23 décembre, soir (12)",
+      "notes": [
+        {
+          "icone": "ui/icone_fabriquer.png",
+          "texte": "Touche un feu : sa fenêtre montre tout ce que tu peux y cuire."
+        },
+        {
+          "icone": "ui/ressources/peau.png",
+          "texte": "Le cuir se fait au cadre à tanner, plus au feu."
+        },
+        {
+          "icone": "ui/ressources/bronze.png",
+          "texte": "Le bronze se coule au four de fondeur, le fer se forge au bas fourneau."
+        }
+      ]
+    },
+    {
       "id": "2026-12-23zo",
       "date": "23 décembre, soir (11)",
       "notes": [

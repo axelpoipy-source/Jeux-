@@ -680,8 +680,8 @@
     "note": "Demande d'Axel (22/12) : on marche sur ce qui est bas et posé au sol (petites stalagmites, ossements, cailloux, champignons, petites fleurs, peaux, champs) ; seuls les herbes et ce qui monte haut passent devant le personnage, les villageois et les bêtes. À plat : tout dessin haut de hauteur_max unités au plus (data/carte/emprises.json ; un humain en fait 26), plus « toujours » (catégories ou identifiants étalés au sol, même si leur dessin est grand). Jamais : « sauf », les êtres vivants, et ce qui bloque le passage (peuplement « solides »).",
     "hauteur_max": 20,
     "z": -1,
-    "toujours": ["camp_plat", "champ", "carcasse", "graviers_etain", "abords_taniere", "piste_ours_0", "piste_ours_1", "piste_ours_2", "piste_ours_3", "couche_feuilles", "algues_1", "algues_2", "algues_3", "branches_tombees_1", "branches_tombees_2", "scories_fondeur"],
-    "sauf": ["herbe", "plante_eau", "grain", "feu_camp", "foyer_hutte", "hibou", "chauve_souris", "chauves_souris"]
+    "toujours": ["camp_plat", "lit_feuilles", "champ", "carcasse", "graviers_etain", "abords_taniere", "piste_ours_0", "piste_ours_1", "piste_ours_2", "piste_ours_3", "couche_feuilles", "algues_1", "algues_2", "algues_3", "branches_tombees_1", "branches_tombees_2", "scories_fondeur"],
+    "sauf": ["herbe", "plante_eau", "grain", "feu_camp", "foyer_hutte", "lampe", "hibou", "chauve_souris", "chauves_souris"]
   },
   "ceinture_froide": {
     "note": "Retour du critique (22/12) : des sapins et de la neige touchaient le désert à cactus, une montagne pouvant sortir en plein sable. Autour de chaque montagne la température est plafonnée selon la distance (paliers : [cases, température], entre eux on interpole) : prairie ou forêt au pied, puis savane, puis désert. Montagnes repérées sur une grille lâche de pas_cases, à marge près sous leur altitude (un petit sommet peut tomber entre deux points). Vaut pour les mondes nés depuis depuis_version (Etat.VERSION_MONDE) ; les parties plus anciennes gardent le leur. « depuis_version » marche aussi sur un biome.",
@@ -867,7 +867,8 @@
       "habitat": 0.3,
       "grotte": 0.4,
       "flanc_cuivre": 0.4,
-      "flanc_etain": 0.4
+      "flanc_etain": 0.4,
+      "meuble": 0.3
     },
     "point_eau_cases": 3,
     "exclus_categories": [],

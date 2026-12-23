@@ -30,7 +30,7 @@ func _process(delta: float) -> void:
 	if _attente > 0.0 or _cherche or carte == null or partie == null or Etat.invite:
 		return
 	_attente = PAS_S
-	if partie.humain == null or not is_instance_valid(partie.humain) or carte.sous_terre(partie.humain.position):
+	if partie.humain == null or not is_instance_valid(partie.humain) or not carte.au_grand_air(partie.humain.position):
 		return
 	for g in groupes():
 		if Technologies.etat(str(g["repere"]["apres"])) != Technologies.MAITRISEE:

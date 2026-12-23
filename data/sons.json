@@ -624,7 +624,8 @@
       "marais": "pas_eau",
       "desert": "pas_sable",
       "toundra": "pas_neige",
-      "grotte": "pas_terre"
+      "grotte": "pas_terre",
+      "interieur": "pas_terre"
     },
     "defaut": "pas_herbe"
   },
@@ -646,7 +647,8 @@
       "minimum": 0.2,
       "gain": 0.9,
       "sauf_biomes": [
-        "grotte"
+        "grotte",
+        "interieur"
       ]
     },
     {
@@ -698,7 +700,8 @@
       "sauf_biomes": [
         "desert",
         "toundra",
-        "grotte"
+        "grotte",
+        "interieur"
       ],
       "sauf_meteo": [
         "pluie",
@@ -713,7 +716,8 @@
       "regle": "nuit",
       "sauf_biomes": [
         "toundra",
-        "grotte"
+        "grotte",
+        "interieur"
       ]
     }
   ],
@@ -735,7 +739,8 @@
     },
     "nuit": {
       "sauf_biomes": [
-        "grotte"
+        "grotte",
+        "interieur"
       ],
       "sons": [
         "cri_hibou"
@@ -758,7 +763,8 @@
       "sauf_biomes": [
         "desert",
         "toundra",
-        "grotte"
+        "grotte",
+        "interieur"
       ]
     },
     "tonnerre": {

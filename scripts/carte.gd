@@ -421,6 +421,8 @@ func _charger_etale(m: Vector2i) -> void:
 
 ## Une rangée de cases du sol du morceau m (cj : rangée dans le morceau).
 func _poser_rang(m: Vector2i, e: Dictionary, cj: int) -> void:
+	if gen.dedans(Vector2(0, (m.y * n + cj) * case_u)):
+		return      # une habitation : la pièce a son propre dessin (scripts/piece.gd)
 	var d: Dictionary = e["donnees"]
 	var cote: int = d["cote"]
 	var ter: PackedByteArray = d["terrains"]
@@ -482,6 +484,8 @@ func _poser_parois(gi: int, gj: int) -> void:
 ## Roche des grottes sous p, ou paroi qui se dresse juste au nord (elle cache le sol à son pied) :
 ## même raccord entre les coins que les tuiles.
 func roche_bloque(p: Vector2) -> bool:
+	if gen.dedans(p):
+		return not gen.sol_piece(p, float(Donnees.interieurs.get("marge_corps_px", 4)))
 	if not gen.sous_terre(p):
 		return false
 	var haut := float(Donnees.grottes.get("paroi_hauteur_px", 26))
@@ -767,15 +771,62 @@ func sous_terre(p: Vector2) -> bool:
 	return gen.sous_terre(p)
 
 
+# ------------------------------------------------------------------ dans les habitations
+var interieurs: Node = null            # ce qu'on y fait (scripts/interieurs.gd), tenu par la partie
+var _piece: Node2D = null              # la pièce où se tient le personnage dirigé (scripts/piece.gd)
+
+
+func dedans(p: Vector2) -> bool:
+	return gen.dedans(p)
+
+
+## Ni dans une grotte ni sous un toit : p est au grand air.
+func au_grand_air(p: Vector2) -> bool:
+	return not gen.sous_terre(p) and not gen.dedans(p)
+
+
+## Le lieu où est p : le grand air, une grotte, une pièce (deux lieux différents ne se voient pas).
+func lieu(p: Vector2) -> Vector2i:
+	return Vector2i(gen.rang_grotte(p), gen.rang_interieur(p))
+
+
+## Où est p pour qui regarde le monde : chez soi, c'est devant sa porte.
+func position_dehors(p: Vector2) -> Vector2:
+	var rang := gen.rang_interieur(p)
+	if rang < 0:
+		return p
+	var e: Dictionary = gen.interieurs[rang]
+	return Vector2(float(e["x"]), float(e["y"]) + float(Donnees.interieurs["porte"]["dehors_px"]))
+
+
+## Par où l'on sort, d'une grotte ou d'une habitation.
+func issue(p: Vector2) -> Vector2:
+	return gen.porte(gen.rang_interieur(p)) if gen.dedans(p) else gen.galerie(gen.rang_grotte(p)).sortie
+
+
+## La pièce où entre le personnage dirigé se dessine, celle qu'il quitte s'efface.
+func _maj_piece() -> void:
+	var rang := gen.rang_interieur(heros.position)
+	var id := str(gen.interieurs[rang]["id"]) if rang >= 0 else ""
+	if _piece != null and (_piece.rang != rang or _piece.id != id):
+		_piece.queue_free()
+		_piece = null
+	if _piece == null and rang >= 0:
+		_piece = preload("res://scripts/piece.gd").new()
+		_piece.preparer(self, rang, id)
+		add_child(_piece)
+
+
 ## Sous terre, il fait noir à toute heure (data/carte/grottes.json « obscurite ») ; la torche en main
 ## éclaire, dans les galeries comme la nuit dehors.
 func _maj_lieu() -> void:
 	var o: Dictionary = Donnees.grottes.get("obscurite", {})
 	if o.is_empty():
 		return
+	_maj_piece()
 	var dessous := sous_terre(heros.position)
 	if cycle != null:
-		cycle.obscurite = Color.html("#" + str(o.get("teinte", "3a3846"))) if dessous else null
+		cycle.obscurite = Color.html("#" + str(o.get("teinte", "3a3846"))) if dessous else (_piece.teinte() if _piece != null else null)
 	if _lumiere_portee == null:
 		_lumiere_portee = preload("res://scripts/lumiere_portee.gd").new()
 		_lumiere_portee.carte = self
@@ -973,6 +1024,12 @@ func abri_ici(p: Vector2) -> Dictionary:
 	var out := {}
 	var retire := 0
 	var chaud := -1
+	if gen.dedans(p):
+		# sous un toit : ni pluie ni neige, et les murs retiennent leur part de froid et de chaud
+		var rang := gen.rang_interieur(p)
+		out["meteo"] = true
+		out["chaleur_retire"] = int(gen.piece(rang).get("chaleur_retire", 0))
+		retire = int(Donnees.objets.get(str(gen.interieurs[rang]["id"]), {}).get("abri", {}).get("froid_retire", 0)) if rang >= 0 else 0
 	for o in _abris():
 		if not is_instance_valid(o) or not o.has_method("abri"):
 			continue
@@ -1013,14 +1070,20 @@ func _abris() -> Array:
 
 ## Climat ressenti en p : biome, saison, temps qu'il fait, abri proche (Etat.climat_compose).
 func climat_a(p: Vector2) -> Dictionary:
-	return Etat.climat_compose(biome_climat_a(p), abri_ici(p))
+	return Etat.climat_compose(_biome_ressenti(p), abri_ici(p))
+
+
+## Le climat d'une habitation est celui du pays où elle est bâtie (ses murs l'adoucissent : abri_ici).
+func _biome_ressenti(p: Vector2) -> String:
+	var rang := gen.rang_interieur(p)
+	return str(gen.interieurs[rang]["biome"]) if rang >= 0 else biome_climat_a(p)
 
 
 ## Chaleur d'un feu qui rend des forces en p : {besoin, par_s, message} si un feu proche réchauffe
 ## quelqu'un qui aurait froid sans lui, sinon {}.
 func rechauffe_a(p: Vector2) -> Dictionary:
 	var ab := abri_ici(p)
-	if not ab.has("rechauffe") or int(Etat.climat_compose(biome_climat_a(p)).get("froid", 0)) <= 0:
+	if not ab.has("rechauffe") or int(Etat.climat_compose(_biome_ressenti(p)).get("froid", 0)) <= 0:
 		return {}
 	var r: Dictionary = ab["rechauffe"].duplicate()
 	if not r.has("message"):
@@ -1605,6 +1668,9 @@ func placer_objet(id: String, p: Vector2) -> Node:
 
 
 func retirer_objet(o: Node) -> void:
+	# une habitation qui disparaît rend ce qu'elle contenait, et ses occupants ressortent
+	if o is ObjetCarte and o.piece >= 0 and interieurs != null and not Etat.invite:
+		interieurs.vider(o)
 	if o is ObjetCarte and o.cle != "":      # (un reflet de l'eau n'a pas de clé)
 		retires[o.cle] = true
 	if places.has(o):
@@ -1649,7 +1715,7 @@ func changements() -> Dictionary:
 		if is_instance_valid(o) and not o.is_queued_for_deletion():
 			p.append({"id": o.def["id"], "x": o.position.x, "y": o.position.y, "etat": o.vers_dict()})
 			# un feu qu'on nourrit : l'heure où il s'éteindra recule
-			s.append([o.def["id"], o.position, o.epuise, o.eteint, o.chantier, o.contenu, int((o.vie + Etat.temps_jeu) / 10.0) if o.vie > 0.0 else 0])
+			s.append([o.def["id"], o.position, o.epuise, o.eteint, o.chantier, o.contenu, o.piece, int((o.vie + Etat.temps_jeu) / 10.0) if o.vie > 0.0 else 0])
 	if hash(s) != _dit.get("places", 0):
 		_dit["places"] = hash(s)
 		res["places"] = p
@@ -1686,6 +1752,9 @@ func changements() -> Dictionary:
 	if gen.grottes.size() != _dit.get("grottes", 0):
 		_dit["grottes"] = gen.grottes.size()
 		res["grottes"] = gen.grottes
+	if hash(gen.interieurs) != _dit.get("interieurs", 0):
+		_dit["interieurs"] = hash(gen.interieurs)
+		res["interieurs"] = gen.interieurs
 	if vivant != null:
 		var v: Dictionary = vivant.vers_dict()
 		var hv := hash([v["eveil"], v["maitrises"]])
@@ -1698,6 +1767,8 @@ func changements() -> Dictionary:
 func appliquer_changements(d: Dictionary) -> void:
 	if d.has("grottes"):
 		gen.grottes = d["grottes"].duplicate(true)
+	if d.has("interieurs"):
+		gen.interieurs = d["interieurs"].duplicate(true)
 	if d.has("places"):
 		_appliquer_places(d["places"])
 	for c in d.get("retires", []):
@@ -1746,7 +1817,7 @@ func _appliquer_places(liste: Array) -> void:
 		restants.erase(trouve)
 		var et: Dictionary = e["etat"]
 		if trouve.epuise != bool(et.get("epuise", false)) or trouve.eteint != bool(et.get("eteint", false)) or trouve.chantier != et.get("chantier", {}) \
-				or trouve.contenu != et.get("contenu", {}) or absf(trouve.vie - float(et.get("vie", -1.0))) > 10.0:
+				or trouve.contenu != et.get("contenu", {}) or trouve.piece != int(et.get("piece", -1)) or absf(trouve.vie - float(et.get("vie", -1.0))) > 10.0:
 			trouve.depuis_dict(et)
 	for o in restants:
 		if is_instance_valid(o):
@@ -1991,13 +2062,14 @@ func vers_dict() -> Dictionary:
 	for pt in ponts:
 		pts.append([pt[0].x, pt[0].y, pt[1].x, pt[1].y])
 	return {"etats": etats, "retires": retires.keys(), "places": p, "ponts": pts, "traces": traces.vers_liste(),
-		"atlas": atlas.vers_dict(), "grottes": gen.grottes, "depart": [gen.depart.x, gen.depart.y],
+		"atlas": atlas.vers_dict(), "grottes": gen.grottes, "interieurs": gen.interieurs, "depart": [gen.depart.x, gen.depart.y],
 		"vivant": vivant.vers_dict() if vivant != null else {}}
 
 
 func depuis_dict(d: Dictionary) -> void:
 	# les grottes d'abord : ce qu'on y a posé a besoin de leurs galeries
 	gen.grottes = d.get("grottes", []).duplicate(true)
+	gen.interieurs = d.get("interieurs", []).duplicate(true)
 	etats = d.get("etats", {})
 	# parties d'avant le 21/12 : l'état de tous les objets croisés, même intacts, y était gardé
 	for c in etats.keys():

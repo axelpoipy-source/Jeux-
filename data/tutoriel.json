@@ -13,6 +13,7 @@
     "detour_pas_px": 64,
     "detour_cases_max": 9000,
     "sortir": "Sors d'abord de la grotte",
+    "sortir_maison": "Sors d'abord de chez toi",
     "attente": "Le savoir mûrit, patience…",
     "largeur": 160,
     "etapes": [

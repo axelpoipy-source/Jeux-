@@ -71,6 +71,7 @@ func vu_a(p: Vector2) -> bool:
 ## Le personnage est en p : les cases à portée de vue se dévoilent (rien à faire s'il n'a pas
 ## changé de case). Le bord est irrégulier mais fixe : chaque case de la frange a son seuil.
 func decouvrir(p: Vector2, force := false) -> void:
+	p = carte.position_dehors(p)      # chez soi, on est toujours au même endroit de la carte
 	var c := case_de(p)
 	if c == _dernier and not force:
 		return

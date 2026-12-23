@@ -1307,7 +1307,7 @@ var _entree_ms := 0
 
 func _retenir_entree() -> bool:
 	_entree_visee = null
-	if _selection == null or not is_instance_valid(_selection) or not _selection.def.has("passage"):
+	if _selection == null or not is_instance_valid(_selection) or not _selection.est_entree():
 		return false
 	_entree_visee = _selection
 	_entree_ms = Time.get_ticks_msec()
@@ -2050,7 +2050,7 @@ func basculer(nom: String) -> void:
 	if not (nom in ["arbre", "fabriquer", "livre", "menu", "aide", "commandes", "sac", "camp", "maj", "carte", "tribu", "ensemble", "metiers", "regne", "expeditions", "succession", "tri"]):
 		return
 	# la cité née, le bouton Bâtiments montre la ville d'en haut ; de là, il ouvre les grands bâtiments
-	if nom == "camp" and _panneau_nom != "camp" and not _vue_haute() and partie.monde.get("cite") != null and partie.monde.cite.existe():
+	if nom == "camp" and _panneau_nom != "camp" and not _vue_haute() and not _chez_soi() and partie.monde.get("cite") != null and partie.monde.cite.existe():
 		if _panneau != null:
 			fermer_panneau()
 		partie.ouvrir_vue_haute()
@@ -3593,6 +3593,9 @@ func _remplir_carte(boite: Control) -> void:
 ## Menu du campement : les places au camp (logement), puis une carte par bâtiment que la tribu sait
 ## bâtir, avec son dessin et son coût en icônes. Toucher une carte : on choisit où le poser.
 func _remplir_camp(boite: Control) -> void:
+	if _chez_soi():
+		_remplir_maison(boite)
+		return
 	var camp: Node = partie.camp
 	_titre(boite, "Bâtiments")
 	var tete := HBoxContainer.new()
@@ -3635,6 +3638,127 @@ func _remplir_camp(boite: Control) -> void:
 		var v: Dictionary = camp.verifier(r)
 		if not v["ok"] and partie.feu_tribu() == null and not _avis_camp.visible:
 			_aviser_camp(v["raison"])
+
+
+# ------------------------------------------------------------------ chez soi
+## Le personnage est-il dans une habitation ? (scripts/interieurs.gd)
+func _chez_soi() -> bool:
+	return partie != null and "interieurs" in partie and partie.interieurs != null and partie.interieurs.rang_ici() >= 0
+
+
+## Dans une habitation, la fenêtre Bâtiments devient celle de la maison (demande d'Axel du 23/12 :
+## « construire comme si c'était ma maison ») : ce qu'on peut y poser, puis ce qui y est déjà ; toucher
+## un meuble le déplace, la main le reprend et rend ce qu'il a coûté.
+func _remplir_maison(boite: Control) -> void:
+	var it: Node = partie.interieurs
+	var mots: Dictionary = Donnees.interieurs["fenetre"]
+	var rang: int = it.rang_ici()
+	_titre(boite, str(mots["titre"]))
+	_avis_camp = _bouton(boite, "", func(): pass)
+	_avis_camp.focus_mode = Control.FOCUS_NONE
+	_avis_camp.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_avis_camp.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	_avis_camp.visible = false
+	var grille := GridContainer.new()
+	grille.name = "APoser"
+	grille.columns = 6
+	grille.add_theme_constant_override("h_separation", 4)
+	grille.add_theme_constant_override("v_separation", 4)
+	boite.add_child(grille)
+	for r in it.recettes():
+		grille.add_child(_carte_meuble(r, it.refus(r, rang)))
+	_centrer(_ligne(boite, str(mots["deja"]), "ciel_4", 120))
+	var la: Array = it.meubles(rang)
+	if la.is_empty():
+		_centrer(_ligne(boite, str(mots["vide"]), "ciel_3", 240))
+	var poses := GridContainer.new()
+	poses.name = "DejaLa"
+	poses.columns = 6
+	poses.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	poses.add_theme_constant_override("h_separation", 8)
+	poses.add_theme_constant_override("v_separation", 4)
+	boite.add_child(poses)
+	for o in la:
+		poses.add_child(_pose_meuble(o))
+
+
+## Un meuble à poser : son dessin et son coût. On ne peut pas le payer, ou il ne va pas ici : la fenêtre
+## reste ouverte et dit pourquoi.
+func _carte_meuble(r: Dictionary, refus: String) -> Button:
+	var carte := Button.new()
+	carte.name = str(r["id"])
+	carte.focus_mode = Control.FOCUS_NONE
+	carte.custom_minimum_size = Vector2(58, 50)
+	carte.tooltip_text = str(r["nom"])
+	var prix: Dictionary = r.get("cout", {})
+	carte.pressed.connect(func():
+		var raison := refus
+		if raison == "" and not Etat.possede(prix):
+			raison = "Il manque : " + Etat.manquants(prix)
+		if raison != "":
+			_aviser_maison(raison)
+			return
+		fermer_panneau()
+		partie.commencer_meuble(r))
+	var col := VBoxContainer.new()
+	col.alignment = BoxContainer.ALIGNMENT_CENTER
+	col.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	col.set_anchors_preset(Control.PRESET_FULL_RECT)
+	col.add_theme_constant_override("separation", 1)
+	carte.add_child(col)
+	var img := TextureRect.new()
+	img.texture = _icone_objet(str(r["place_objet"]), 26)
+	img.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
+	img.custom_minimum_size = Vector2(56, 30)
+	img.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	if refus != "":
+		img.modulate = Color(1, 1, 1, 0.4)
+	col.add_child(img)
+	var cout := _rangee_ressources(col, prix, "ciel_4" if Etat.possede(prix) else "sable_2")
+	cout.alignment = BoxContainer.ALIGNMENT_CENTER
+	cout.add_theme_constant_override("separation", 2)
+	cout.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return carte
+
+
+func _aviser_maison(raison: String) -> void:
+	_avis_camp.text = raison
+	_avis_camp.visible = true
+	var tw := _avis_camp.create_tween().set_loops(2)
+	tw.tween_property(_avis_camp, "modulate", Color(1.0, 0.55, 0.5), 0.12)
+	tw.tween_property(_avis_camp, "modulate", Color.WHITE, 0.2)
+
+
+## Un meuble déjà là : le toucher le déplace, le bouton d'à côté le reprend.
+func _pose_meuble(o: Node) -> Control:
+	var mots: Dictionary = Donnees.interieurs["fenetre"]
+	var paire := HBoxContainer.new()
+	paire.add_theme_constant_override("separation", 0)
+	var b := Button.new()
+	b.name = "Deplacer"
+	b.icon = _icone_objet(str(o.def["id"]), 20)
+	b.focus_mode = Control.FOCUS_NONE
+	b.custom_minimum_size = Vector2(30, 28)
+	b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	b.tooltip_text = "%s : %s" % [mots["deplacer"], o.def.get("nom", "")]
+	b.pressed.connect(func():
+		fermer_panneau()
+		if is_instance_valid(o):
+			partie.commencer_meuble(partie.interieurs.recette_de(o), o))
+	paire.add_child(b)
+	var k := Button.new()
+	k.name = "Reprendre"
+	k.icon = Donnees.texture(str(Donnees.camp.get("plan", {}).get("icone_demonter", "ui/plan_demonter.png")))
+	k.focus_mode = Control.FOCUS_NONE
+	k.custom_minimum_size = Vector2(24, 28)
+	k.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	k.tooltip_text = "%s (rend %s)" % [mots["reprendre"], Donnees.texte_cout(partie.interieurs.recette_de(o).get("cout", {}))]
+	k.pressed.connect(func():
+		if is_instance_valid(o):
+			partie.interieurs.reprendre(o)
+			paire.queue_free())
+	paire.add_child(k)
+	return paire
 
 
 ## Fenêtre Bâtiments : pourquoi ce bâtiment ne peut pas se poser. S'il manque le feu de la tribu, son

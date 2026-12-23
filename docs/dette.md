@@ -409,3 +409,8 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 - Un rocher déchaussé donne deux pierres, jamais son silex ou son ocre : pour le minerai, il faut le pic.
 - Rien ne repousse là où l'on a dégagé. Les villageois ne dégagent pas d'eux-mêmes.
 - Dans la cité vue d'en haut, tracer un quartier écarte déjà la nature ; un bâtiment posé un à un, lui, demande d'avoir dégagé à pied.
+
+## Intérieur des habitations (23/12)
+- Pièces et meubles sont dessinés par code (`outils/assets_interieurs.py`), faute de crédit PixelLab ; chaque habitation a une seule disposition.
+- Un villageois autonome se repose toujours caché dans la hutte : on ne le voit pas dans la pièce.
+- Pas de son propre à la porte ni aux meubles : tout son attend l'accord d'Axel.

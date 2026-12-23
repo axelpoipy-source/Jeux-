@@ -641,7 +641,7 @@
       "id": "batiments",
       "rubrique": "survie",
       "titre": "Entrer dans un abri",
-      "texte": "Touche un abri, une hutte ou une maison pour y entrer : le mur s'efface et tu vois l'intérieur. Couche, foyer et établi ne s'utilisent que de dedans. Dedans, on a moins froid et la pluie ne passe pas. Pour sortir, marche simplement vers l'extérieur.",
+      "texte": "Touche un abri, une hutte ou une maison, ou marche dans sa porte, pour y entrer. Dedans, on a moins froid et la pluie ne passe pas. Le bouton des bâtiments montre alors ce que tu peux y installer : lit, natte, foyer, table, panier… Touche un meuble pour le déplacer. Pour sortir, marche vers la porte.",
       "declencheurs": [
         "signal:batiment_entre",
         "signal:abri_branches_construit"

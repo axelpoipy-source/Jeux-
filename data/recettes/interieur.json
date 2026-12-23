@@ -1,0 +1,154 @@
+{
+  "note": "Ce qu'on pose chez soi (« interieur ») depuis la fenêtre Bâtiments, une fois entré dans une habitation. Le coût est payé au moment de poser, et rendu si on reprend le meuble. Se posent aussi dedans : lit de feuilles, litière, statuette, flûte (data/recettes/artisanat.json).",
+  "recettes": [
+    {
+      "id": "etendre_fourrures",
+      "nom": "Étendre une couche de fourrures",
+      "cout": {
+        "peau": 2
+      },
+      "place_objet": "couche_peaux",
+      "interieur": true,
+      "requiert": {
+        "technologie": "travail_peaux",
+        "etats": [
+          "en_apprentissage",
+          "maitrisee"
+        ]
+      }
+    },
+    {
+      "id": "poser_foyer",
+      "nom": "Bâtir un foyer",
+      "cout": {
+        "pierre": 4,
+        "bois": 2
+      },
+      "place_objet": "foyer_hutte",
+      "interieur": true,
+      "requiert": {
+        "technologie": "maitrise_feu",
+        "etats": [
+          "en_apprentissage",
+          "maitrisee"
+        ]
+      }
+    },
+    {
+      "id": "poser_natte",
+      "nom": "Tresser une natte",
+      "cout": {
+        "herbes": 3
+      },
+      "place_objet": "natte",
+      "interieur": true,
+      "requiert": {
+        "technologie": "abri_branches",
+        "etats": [
+          "en_apprentissage",
+          "maitrisee"
+        ]
+      }
+    },
+    {
+      "id": "poser_rondin",
+      "nom": "Poser un siège de rondin",
+      "cout": {
+        "bois": 1
+      },
+      "place_objet": "siege_rondin",
+      "interieur": true
+    },
+    {
+      "id": "poser_table",
+      "nom": "Dresser une table basse",
+      "cout": {
+        "bois": 4
+      },
+      "place_objet": "table_basse",
+      "interieur": true,
+      "requiert": {
+        "technologie": "abri_construit",
+        "etats": [
+          "en_apprentissage",
+          "maitrisee"
+        ]
+      }
+    },
+    {
+      "id": "poser_etabli",
+      "nom": "Installer un établi de taille",
+      "cout": {
+        "pierre": 3,
+        "bois": 2
+      },
+      "place_objet": "etabli_taille",
+      "interieur": true,
+      "requiert": {
+        "technologie": "taille_silex",
+        "etats": [
+          "en_apprentissage",
+          "maitrisee"
+        ]
+      }
+    },
+    {
+      "id": "poser_ratelier",
+      "nom": "Monter un râtelier à outils",
+      "cout": {
+        "bois": 3,
+        "cordelette": 1
+      },
+      "place_objet": "ratelier_outils",
+      "interieur": true,
+      "requiert": {
+        "technologie": "cordes_fibres",
+        "etats": [
+          "en_apprentissage",
+          "maitrisee"
+        ]
+      }
+    },
+    {
+      "id": "poser_panier",
+      "nom": "Poser un panier à provisions",
+      "cout": {
+        "panier": 1
+      },
+      "place_objet": "panier_provisions",
+      "interieur": true,
+      "requiert": {
+        "technologie": "vannerie",
+        "etats": [
+          "en_apprentissage",
+          "maitrisee"
+        ]
+      }
+    },
+    {
+      "id": "poser_jarre",
+      "nom": "Poser une jarre à provisions",
+      "cout": {
+        "pot": 1
+      },
+      "place_objet": "jarre_provisions",
+      "interieur": true,
+      "requiert": {
+        "technologie": "poterie",
+        "etats": [
+          "en_apprentissage",
+          "maitrisee"
+        ]
+      }
+    },
+    {
+      "id": "poser_lampe",
+      "nom": "Poser une lampe",
+      "cout": {
+        "lampe_graisse": 1
+      },
+      "place_objet": "lampe_posee",
+      "interieur": true
+    }
+  ]
+}

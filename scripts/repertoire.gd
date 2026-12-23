@@ -258,6 +258,8 @@ static func usages(objet: String) -> Array:
 	var res := []
 	if c.has("places"):
 		_usage(res, "places", int(c["places"]))
+	if Donnees.interieurs.get("batiments", {}).has(objet):
+		_usage(res, "interieur")
 	var a_venir := []
 	var cache := false
 	if c.has("etal"):
