@@ -593,7 +593,11 @@ func avancement_saison() -> float:
 ## Temps d'une période (rang n) : tiré de la graine et de n, pondéré par la saison du moment.
 func temps_periode(n: int, biome: String = "") -> String:
 	var id := _temps_tire(n)
-	var r: Dictionary = Donnees.biomes.get("biomes", {}).get(biome, {}).get("meteo_remplace", {})
+	var bd: Dictionary = Donnees.biomes.get("biomes", {}).get(biome, {})
+	var r: Dictionary = bd.get("meteo_remplace", {})
+	var par_saison: Dictionary = bd.get("meteo_remplace_saisons", {})
+	if not par_saison.is_empty():
+		r = par_saison.get(_saison_a((float(n) + 0.5) * _duree_periode_meteo()), r)
 	return String(r.get(id, id))
 
 
@@ -621,7 +625,8 @@ func _temps_tire(n: int) -> String:
 ## Météo en cours : la définition du temps (data/meteo.json) plus « id », « periode » et
 ## « force » (0..1, fondu à l'entrée et à la sortie quand le temps change).
 ## Le temps qu'il fait dans un biome (par défaut celui où se trouve le joueur) : le temps tiré pour
-## la période, remplacé selon le « meteo_remplace » du biome (pas de neige au désert…).
+## la période, remplacé selon le « meteo_remplace » du biome (pas de neige au désert…) et, s'il en
+## déclare, selon la saison (« meteo_remplace_saisons » : l'été, il pleut dans la toundra).
 func meteo(biome: String = "") -> Dictionary:
 	var m: Dictionary = Donnees.meteo
 	if m.is_empty():
