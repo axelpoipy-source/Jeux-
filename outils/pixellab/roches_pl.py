@@ -41,7 +41,7 @@ FEUILLES = {
     "bloc_gres": ("bloc_gres", afc.VEINES_BLOC, 3, ["bloc_gres"]),
     "bloc_basalte": ("bloc_basalte", afc.VEINES_BLOC, 3, ["bloc_basalte"]),
     "bloc_calcaire": ("bloc_calcaire", afc.VEINES_BLOC, 3, ["bloc_calcaire"]),
-    "flanc_fer": ("flanc_gres", ["sterile", "hematite_pauvre", "hematite_riche"], 4, ["flanc_fer"]),
+    "flanc_fer": ("flanc_gris", ["sterile", "hematite_pauvre", "hematite_riche"], 4, ["flanc_fer"]),
     "flanc_or": ("flanc_granite", ["sterile", "or_pauvre", "or_riche"], 4, ["flanc_or"]),
     "flanc_argent": ("flanc_gris", ["sterile", "galene_pauvre", "galene_riche"], 4, ["flanc_argent"]),
     "craie_ronde": ("craie_ronde", afc.VEINES_CRAIE, 3, ["craie_ronde"]),
@@ -49,18 +49,62 @@ FEUILLES = {
     "craie_eboulee": ("craie_eboulee", afc.VEINES_CRAIE, 4, ["craie_eboulee"]),
 }
 
-# feuille -> teintes de sa roche, du sombre au clair : grès rouillé, quartz laiteux, calcaire crème
+# feuille -> teintes de sa roche, du sombre au clair : pierre grise (la rouille vient après, ROUILLE),
+# quartz laiteux, calcaire crème
 REPEINTES = {
-    "flanc_fer": ["roux_1", "peau_1", "roux_2", "peau_2", "roux_3", "peau_3", "peau_4"],
+    "flanc_fer": ["nuit_1", "gris_1", "gris_2", "gris_3", "roche_ombre", "gris_4", "pierre_2"],
     "flanc_or": ["gris_1", "gris_2", "gris_3", "gris_4", "pierre_2", "gris_5", "ciel_4"],
     "flanc_argent": ["roux_1", "terre_1", "terre_2", "terre_3", "sable_1", "terre_4", "sable_3"],
 }
+# feuille -> (teintes de la rouille du sombre au clair, part de la roche qu'elle couvre). Le filon de fer
+# entièrement brun faisait une grosse motte lisse au milieu des roches grises (Axel, 23/12).
+ROUILLE = {"flanc_fer": (["nuit_1", "roux_1", "peau_1", "roux_2", "peau_2", "roux_3"], 0.5)}
 # minerai -> (quatre teintes du sombre au clair, taille des croûtes)
 CROUTES = {
     "hematite": (["nuit_1", "gris_1", "roche_ombre", "gris_4"], 0.8),
     "or": (["3b2a17", "9a7034", "c49a4c", "e3c77e"], 0.55),        # le doré de l'Antiquité (bronze_1 à 5)
     "galene": (["nuit_1", "gris_2", "pierre_1", "neige_ombre"], 0.7),
 }
+
+
+def _recoller(ims):
+    """PixelLab a débordé d'une case dans la planche : un éclat du 3e dessin (son bord droit) se trouvait
+    collé au bord gauche du 4e. On le rend à sa roche, qui n'a plus de côté coupé net."""
+    a, b = np.array(ims[2].convert("RGBA")), np.array(ims[3].convert("RGBA"))
+    op = b[..., 3] > 0
+    n = 0
+    while n < 10 and op[:, n].any():
+        n += 1
+    if not 0 < n < 10:
+        return ims
+    large = np.zeros((a.shape[0], a.shape[1] + n, 4), np.uint8)
+    large[:, :a.shape[1]] = a
+    large[:, a.shape[1]:] = b[:, :n]
+    b[:, :n] = 0
+    return ims[:2] + [Image.fromarray(large), Image.fromarray(b)] + ims[4:]
+
+
+def _rouiller(im, rampe, part, graine):
+    """Tache la roche de rouille : de grandes plaques irrégulières qui coulent vers le bas, plus fortes
+    au pied et dans les creux. La pierre garde partout son grain et ses arêtes."""
+    a = np.array(im.convert("RGBA"))
+    op = a[..., 3] > 128
+    h, w = op.shape
+    rng = np.random.RandomState(graine)
+    champ = np.zeros((h, w))
+    for px, py, poids in ((26, 34, 1.0), (11, 18, 0.55), (4, 9, 0.35), (1, 5, 0.25)):   # étiré en hauteur
+        g = rng.rand(h // py + 3, w // px + 3).astype(np.float32)
+        g = Image.fromarray(g).resize((g.shape[1] * px, g.shape[0] * py), Image.BICUBIC)
+        champ += poids * np.array(g)[:h, :w]
+    lum = a[..., :3].astype(float) @ np.array([0.3, 0.59, 0.11])
+    ys = np.nonzero(op)[0]
+    champ += 0.35 * (np.mgrid[0:h, 0:w][0] - ys.min()) / max(1, ys.max() - ys.min())
+    champ -= 0.35 * lum / max(1.0, lum[op].max())
+    rouille = np.array(_repeindre(im, rampe))
+    seuil = np.percentile(champ[op], 100 * (1 - part))
+    out = a.copy()
+    out[op & (champ > seuil), :3] = rouille[op & (champ > seuil), :3]
+    return pp.quantifier(Image.fromarray(out))
 
 
 def _repeindre(im, rampe):
@@ -270,11 +314,16 @@ def generer(seulement=()):
         if not bruts:
             print(nom, "pas d'image")
             continue
-        ims = [pp.quantifier(Image.open(b)) for b in bruts]
+        ims = [Image.open(b) for b in bruts]
+        if cle in ("flanc_gris", "flanc_sombre"):
+            ims = _recoller(ims)
+        ims = [pp.quantifier(i) for i in ims]
         if nom in GRISES:
             ims = [Image.fromarray(_sans_vert(np.array(i))) for i in ims]
         if nom in REPEINTES:
             ims = [_repeindre(i, REPEINTES[nom]) for i in ims]
+        if nom in ROUILLE:
+            ims = [_rouiller(i, *ROUILLE[nom], 40 + n) for n, i in enumerate(ims)]
         ims = [i.crop(i.getbbox()) for i in ims]
         w = -(-max(i.width for i in ims) // 4) * 4
         h = -(-(max(i.height for i in ims) + 4) // 4) * 4
