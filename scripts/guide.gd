@@ -813,21 +813,25 @@ func _objet_proche(filtre: Callable) -> Node:
 	var h: Vector2 = partie.humain.position
 	var meilleur: Node = null
 	var note := INF
-	if not partie.monde.has_method("_tous"):    # ancien moteur latéral (tests) : pas de carte
+	if not partie.monde.has_method("par_distance"):    # ancien moteur latéral (tests) : pas de carte
 		return null
-	for o in partie.monde._tous():
-		if not is_instance_valid(o) or not ("def" in o) or not o.visible or not o.has_method("est_interactif"):
-			continue
-		var d: float = o.position.distance_to(h)
-		if d > PORTEE_RECHERCHE or d >= note or not o.est_interactif() or not filtre.call(o):
-			continue
-		var n := d + (0.0 if o.verifier().get("ok", true) else 600.0)
-		# on vient d'essayer d'y aller sans y arriver : un autre d'abord (critique du 23/12)
-		if partie.humain.has_method("evite") and partie.humain.evite(o):
-			n += 600.0
-		if n < note:
-			note = n
-			meilleur = o
+	for g in partie.monde.par_distance(h):
+		if g[0] > minf(PORTEE_RECHERCHE, note):
+			break                 # tout ce qui reste est plus loin que ce qu'on a trouvé
+		for o in g[1]:
+			if not is_instance_valid(o):
+				continue
+			var d: float = o.position.distance_to(h)
+			if d > PORTEE_RECHERCHE or d >= note or not ("def" in o) or not o.visible \
+					or not o.has_method("est_interactif") or not o.est_interactif() or not filtre.call(o):
+				continue
+			var n := d + (0.0 if o.verifier().get("ok", true) else 600.0)
+			# on vient d'essayer d'y aller sans y arriver : un autre d'abord (critique du 23/12)
+			if partie.humain.has_method("evite") and partie.humain.evite(o):
+				n += 600.0
+			if n < note:
+				note = n
+				meilleur = o
 	return meilleur
 
 

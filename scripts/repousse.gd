@@ -193,9 +193,9 @@ func reprendre_ancien(o: Dictionary) -> bool:
 # ------------------------------------------------------------------ retour
 ## Fait revenir au plus un objet, parmi ceux dont l'heure est venue près des joueurs. Un seul morceau de
 ## carte est regardé par image. Un invité attend ce que lui dit son hôte.
-func avancer() -> void:
+func avancer() -> bool:
 	if Etat.invite or _attente.is_empty() or carte.morceaux.is_empty():
-		return
+		return false
 	_tour += 1
 	var m: Vector2i = carte.morceaux.keys()[_tour % carte.morceaux.size()]
 	for h in _attente.get(m, []):
@@ -203,7 +203,8 @@ func avancer() -> void:
 		if float(f["du"]) > Etat.temps_jeu or float(_essais.get(h, [0, 0.0])[1]) > Etat.temps_jeu:
 			continue
 		_essayer(h, f)
-		return
+		return true
+	return false
 
 
 func _essayer(h: String, f: Dictionary) -> void:

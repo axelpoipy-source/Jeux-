@@ -292,8 +292,10 @@ func suivre(p: Vector2, immediat := false) -> void:
 	if immediat:
 		_effacer_en_attente(1 << 40)
 	_a_charger.clear()
+	if _calcul != null and (immediat or morceaux.has(_calcul_de) or not voulus.has(_calcul_de)):
+		_oublier_calcul()
 	for m in voulus:
-		if not morceaux.has(m):
+		if not morceaux.has(m) and (_calcul == null or m != _calcul_de):
 			_a_charger.append(m)
 	_a_charger.sort_custom(func(a, b): return (a - c).length_squared() < (b - c).length_squared())
 	if immediat:
@@ -304,8 +306,32 @@ func suivre(p: Vector2, immediat := false) -> void:
 		# (son sol par rangées et ses objets par lots, quelques millisecondes par image)
 		if _a_charger[0] == c:
 			_charger(_a_charger.pop_front())
-		elif _en_attente.is_empty():
-			_charger(_a_charger.pop_front(), true)
+		elif _en_attente.is_empty() and _calcul == null:
+			_calcul_de = _a_charger.pop_front()
+			_calcul = Souffle.Travail.new(gen.morceau_etale.bind(_calcul_de.x, _calcul_de.y))
+
+
+var _calcul: Souffle.Travail = null     # le morceau qui se calcule par petites parts (jusqu'à 40 ms d'une traite)
+var _calcul_de := Vector2i.ZERO
+
+
+## Avance le calcul du prochain morceau ; une fois prêt, son sol et ses objets se posent dans les images suivantes.
+func _calculer(budget_us: int) -> void:
+	if _calcul.avancer(budget_us / 1000.0):
+		var d: Dictionary = _calcul.resultat
+		_calcul = null
+		if not morceaux.has(_calcul_de):
+			_charger(_calcul_de, true, d)
+
+
+func _oublier_calcul() -> void:
+	if _calcul != null:
+		_calcul.abandonner()
+		_calcul = null
+
+
+func _exit_tree() -> void:
+	_oublier_calcul()
 
 
 ## Ce qu'on voit a toujours son sol, même sur un appareil lent ou en vitesse ×2 (critique du 23/12 : de
@@ -487,10 +513,15 @@ func roche_en(p: Vector2) -> bool:
 ## pour que le monde avance aussi vite qu'ailleurs.
 func _poser_en_attente(duree_image := 0.0) -> void:
 	var t0 := Time.get_ticks_usec()
-	var budget := int(maxf(float(Donnees.carte.get("chargement_ms_par_image", 3.0)) * 1000.0,
-		minf(duree_image, 0.2) * 1e6 * float(Donnees.carte.get("chargement_part_image", 0.0))))
+	var budget := _budget_chargement(duree_image)
 	while not _en_attente.is_empty() and Time.get_ticks_usec() - t0 < budget:
 		_poser_suivant()
+
+
+## Microsecondes qu'une image donne au chargement du monde.
+func _budget_chargement(duree_image: float) -> int:
+	return int(maxf(float(Donnees.carte.get("chargement_ms_par_image", 3.0)) * 1000.0,
+		minf(duree_image, 0.2) * 1e6 * float(Donnees.carte.get("chargement_part_image", 0.0))))
 
 
 func _poser_suivant() -> void:
@@ -704,13 +735,16 @@ func _process(delta: float) -> void:
 		_finir_sol_en_vue()
 		atlas.decouvrir(point_vu())
 		_maj_lieu()
-	atlas.travailler(1500)
-	if not _a_effacer.is_empty():
-		_effacer_en_attente(int(float(Donnees.carte.get("chargement_ms_par_image", 3.0)) * 500.0))
+	# un seul de ces travaux par image : tous à la fois, ils faisaient sauter des images à chaque morceau franchi
+	var duree := delta / maxf(0.01, Engine.time_scale)
 	if not _en_attente.is_empty():
-		_poser_en_attente(delta / maxf(0.01, Engine.time_scale))
-	else:
-		repousse.avancer()
+		_poser_en_attente(duree)
+	elif _calcul != null:
+		_calculer(_budget_chargement(duree))
+	elif not _a_effacer.is_empty():
+		_effacer_en_attente(_budget_chargement(duree) / 2)
+	elif not repousse.avancer():
+		atlas.travailler(1500)
 	# reflets de l'eau : une seule horloge, quelques fois par seconde
 	_t_reflets += delta
 	_pas_reflets += delta
@@ -1163,6 +1197,23 @@ func _tous() -> Array:
 	return res
 
 
+## Les mêmes objets en groupes [distance minimale à p, objets], du plus proche au plus lointain : qui cherche
+## le plus proche s'arrête dès que le groupe suivant est trop loin. Les bêtes, qui quittent leur morceau,
+## sont dans le premier groupe.
+func par_distance(p: Vector2) -> Array:
+	var cote := case_u * n
+	var libres := places.duplicate()
+	if vivant != null:
+		libres.append_array(vivant.noeuds)
+	var res := [[0.0, libres]]
+	for m in morceaux:
+		libres.append_array(morceaux[m]["mobiles"])
+		var r := Rect2(Vector2(m) * cote, Vector2(cote, cote))
+		res.append([maxf(0.0, p.distance_to(p.clamp(r.position, r.end)) - 48.0), morceaux[m]["noeuds"]])
+	res.sort_custom(func(a, b): return a[0] < b[0])
+	return res
+
+
 ## La plus grande portée d'action déclarée par un objet (data/objets « portee_action_px »).
 var _portee_max_u := -1.0
 func _portee_max() -> float:
@@ -1570,9 +1621,10 @@ func laisser_repousser(o: Node) -> void:
 
 ## Quitte la carte pour de bon : rien ne reviendra à sa place.
 func retirer_objet(o: Node) -> void:
-	if o.cle != "" and Repousse.numero(o.cle) == 0:
-		retires[o.cle] = true
-	repousse.oter(o)
+	if o is ObjetCarte:      # (un reflet de l'eau n'a pas de clé)
+		if o.cle != "" and Repousse.numero(o.cle) == 0:
+			retires[o.cle] = true
+		repousse.oter(o)
 	if places.has(o):
 		_sentiers_a_refaire()
 	places.erase(o)
