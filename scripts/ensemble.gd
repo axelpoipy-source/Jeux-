@@ -508,7 +508,7 @@ func _remplacer(mort: int) -> void:
 
 func _equiper_invite(membre: int) -> void:
 	if not Etat.sacs.has(membre):
-		Etat.sacs[membre] = {"inventaire": {}, "equipement": {}}
+		Etat.sacs[membre] = {"inventaire": {}, "equipement": {}, "tenue": {}}
 	partie.humains[membre].confier_a_un_joueur()
 
 
@@ -602,7 +602,8 @@ func _faire(id: int, m: Dictionary) -> void:
 const FORMES := {
 	"agir": [TYPE_DICTIONARY], "transformer": [TYPE_DICTIONARY, TYPE_INT], "echanger": [TYPE_DICTIONARY, TYPE_INT],
 	"combiner": [TYPE_DICTIONARY, TYPE_STRING, TYPE_INT], "apprendre": [TYPE_STRING], "manger": [TYPE_STRING],
-	"equiper": [TYPE_STRING], "choisir_case": [TYPE_STRING], "ranger_en_case": [TYPE_STRING, TYPE_STRING], "desequiper": [TYPE_STRING], "deposer": [TYPE_STRING, TYPE_INT, TYPE_BOOL],
+	"equiper": [TYPE_STRING], "choisir_case": [TYPE_STRING], "ranger_en_case": [TYPE_STRING, TYPE_STRING], "desequiper": [TYPE_STRING],
+	"porter": [TYPE_STRING], "enlever": [TYPE_STRING], "deposer": [TYPE_STRING, TYPE_INT, TYPE_BOOL],
 	"reprendre": [TYPE_STRING, TYPE_INT], "poser_a_terre": [TYPE_STRING, TYPE_INT], "evenement": [TYPE_STRING],
 	"appeler": [TYPE_DICTIONARY], "poser_chantier": [TYPE_STRING, TYPE_VECTOR2], "demonter": [TYPE_DICTIONARY], "tache": [TYPE_INT, TYPE_STRING],
 }
@@ -653,7 +654,7 @@ func _executer(id: int, h: Node2D, nom: String, a: Array) -> void:
 			Etat.manger(h.membre_id, a[0])
 		"evenement":
 			Etat.signaler(a[0])
-		"equiper", "desequiper", "choisir_case", "ranger_en_case", "deposer", "reprendre":
+		"equiper", "desequiper", "choisir_case", "ranger_en_case", "porter", "enlever", "deposer", "reprendre":
 			Etat.callv(nom, a)
 		"poser_a_terre":
 			camp.poser_a_terre(a[0], a[1])

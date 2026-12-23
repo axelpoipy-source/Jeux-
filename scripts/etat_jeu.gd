@@ -67,6 +67,10 @@ var _intuition_attente := 0.0
 var equipement: Dictionary = {}
 var case_main := "case1"
 var tri_ramassage: Array = []           # ce que la main ramasse : ressources et familles ; vide, tout (scripts/tri_ramassage.gd)
+# ce que le meneur porte sur lui : emplacement (data/inventaire.json « tenue ») -> id de ressource. Reste
+# compté dans le sac, comme la barre.
+var tenue: Dictionary = {}
+var meneur := 0                       # id du membre que le joueur dirige ici (partie.selectionner)
 signal equipement_change
 # guide du début de partie (scripts/guide.gd) : {"etape": n, "rappels": [id vus], "fini": bool}
 var guide: Dictionary = {}
@@ -74,7 +78,7 @@ var guide: Dictionary = {}
 var invite := false                   # le monde affiché est celui de l'hôte : rien ne se décide ni ne se sauve ici
 var joueurs: Dictionary = {}          # identité d'un joueur invité -> id du membre qu'il dirige
 var diriges: Dictionary = {}          # membres dirigés par un joueur, sur un autre appareil ou ici
-var sacs: Dictionary = {}             # membre dirigé par un invité -> {"inventaire", "equipement", "case_main"} : chacun a le sien
+var sacs: Dictionary = {}             # membre dirigé par un invité -> {"inventaire", "equipement", "tenue", "case_main"} : chacun a le sien
 var acteur := 0                       # hôte : le membre de l'invité dont on fait l'action en ce moment (0 : l'hôte)
 signal pour_un_joueur(id: int, quoi: String, valeur)          # hôte : ce que l'action d'un invité doit lui montrer
 signal pour_hote(nom: String, args: Array, muet: bool)        # invité : une action à faire dans le monde de l'hôte
@@ -112,6 +116,8 @@ func nouvelle_partie(g: int, personne: Dictionary = {}) -> void:
 	ressources_connues.clear()
 	evenements_vus.clear()
 	equipement.clear()
+	tenue.clear()
+	meneur = 0
 	case_main = "case1"
 	tri_ramassage.clear()
 	guide = {}
@@ -356,45 +362,79 @@ func _alerter_tribu(delta: float) -> void:
 
 
 # ------------------------------------------------------------------ climat et vêtements
-## Vêtement que porte un membre (id de ressource), "" s'il n'en a pas. Les vêtements vont aux
-## membres dans l'ordre de la tribu ; qui en a plusieurs enfile celui qui le protège le mieux du
-## climat du moment (la fourrure dans la neige, la tunique légère au désert).
+## Le membre qui porte la tenue du joueur d'ici : celui qu'il dirige.
+func id_meneur() -> int:
+	if not membre(meneur).is_empty():
+		return meneur
+	for m in membres:
+		if not sacs.has(int(m["id"])):
+			return int(m["id"])
+	return 0
+
+
+## Tout ce qu'un membre a sur lui : emplacement -> id. Un joueur porte ce qu'il a choisi (demande
+## d'Axel, 23/12) ; les autres s'habillent seuls dans le stock, à leur tour, au mieux du climat.
+func tenue_de(m: Dictionary) -> Dictionary:
+	var id := int(m["id"])
+	if invite and id != id_meneur():
+		return {}
+	if not invite and sacs.has(id) and acteur != id:
+		return sacs[id].get("tenue", {})
+	if id == (acteur if acteur != 0 else id_meneur()):
+		return tenue
+	if acteur != 0 and id == id_meneur():
+		return _tenue_hote
+	var rang := membres.filter(func(x): return not sacs.has(int(x["id"])) and int(x["id"]) != id_meneur()).find(m)
+	var clim: Dictionary = climat_membres.get(id, {})
+	var tout := tout_le_stock()
+	var prises: Dictionary = _tenue_hote if acteur != 0 else tenue
+	var r := {}
+	var ids := tout.keys()
+	ids.sort()
+	for v in ids:
+		if vetement(v).is_empty() or rang < 0 or rang >= int(tout[v]) - (1 if v in prises.values() else 0):
+			continue
+		var e := se_porte(v)
+		if not r.has(e) or _convient(v, clim) > _convient(r[e], clim):
+			r[e] = v
+	return r
+
+
+func vetement(id: String) -> Dictionary:
+	return Donnees.ressources.get(id, {}).get("vetement", {})
+
+
+## Ce que vaut un vêtement par ce climat : ce qu'il en couvre, puis (à égalité) sa protection.
+func _convient(id: String, clim: Dictionary) -> int:
+	var v := vetement(id)
+	var n := 0
+	for type in v:
+		n += mini(int(v[type]), int(clim.get(type, 0))) * 100 + int(v[type])
+	return n
+
+
+## Le vêtement que l'on voit sur un membre (id de ressource), "" s'il n'en a pas : parmi ce qu'il
+## porte, celui qui le protège le mieux du climat du moment.
 func vetement_porte(m: Dictionary) -> String:
-	if invite:
+	if invite and int(m["id"]) != id_meneur():
 		return str(m.get("tenue", ""))       # l'hôte dit ce que chacun porte
-	var rang := 0
-	var tout: Dictionary
-	if sacs.has(int(m["id"])):
-		tout = sacs[int(m["id"])]["inventaire"]      # un joueur invité s'habille de son propre sac
-	else:
-		tout = tout_le_stock()
-		rang = membres.filter(func(x): return not sacs.has(int(x["id"]))).find(m)
-	var portes: Array = []
-	for id in tout:
-		var v: Dictionary = Donnees.ressources.get(id, {}).get("vetement", {})
-		if not v.is_empty() and rang >= 0 and rang < int(tout[id]):
-			portes.append(id)
-	if portes.is_empty():
-		return ""
-	portes.sort()
 	var clim: Dictionary = climat_membres.get(int(m["id"]), {})
-	var choix: String = portes[0]
-	var meilleur := 0
-	for id in portes:
-		var v: Dictionary = Donnees.ressources[id]["vetement"]
-		var couvre := 0     # ce qu'il couvre du climat, puis (à égalité) le plus protecteur
-		for type in clim:
-			couvre += mini(int(v.get(type, 0)), int(clim[type])) * 100 + int(v.get(type, 0))
-		if couvre > meilleur:
-			meilleur = couvre
-			choix = id
+	var choix := ""
+	var t := tenue_de(m)
+	for e in t:
+		if not vetement(t[e]).is_empty() and (choix == "" or _convient(t[e], clim) > _convient(choix, clim)):
+			choix = t[e]
 	return choix
 
 
-## Protection qu'offre au membre, contre un climat, le vêtement qu'il porte.
+## Protection contre un climat : la somme de ce que le membre porte (la cape sur la fourrure).
 func protection_portee(m: Dictionary, type: String) -> int:
-	var v := vetement_porte(m)
-	return int(Donnees.ressources[v]["vetement"].get(type, 0)) if v != "" else 0
+	if invite and int(m["id"]) != id_meneur():
+		return int(vetement(str(m.get("tenue", ""))).get(type, 0))
+	var n := 0
+	for id in tenue_de(m).values():
+		n += int(vetement(id).get(type, 0))
+	return n
 
 
 ## Niveau de chaleur ou de froid que subit un membre, vêtement porté déduit.
@@ -415,8 +455,12 @@ func _acceleration_climat(m: Dictionary, besoin: String) -> float:
 		var cle := "%d:%s" % [int(m["id"]), type]
 		if e > 0 and not _ressenti.get(cle, false):
 			_ressenti[cle] = true
+			var mieux := vetement_conseille() if int(m["id"]) == id_meneur() else ""
 			if _rappel_permis(cle, c):
-				dire(phrase_membre(c, "message", m))
+				if mieux != "" and c.has("conseil_tenue"):
+					alerter(int(m["id"]), str(c["conseil_tenue"]) % Donnees.nom_ressource(mieux))
+				else:
+					dire(phrase_membre(c, "message", m))
 			signaler(c["evenement"])
 		elif e == 0:
 			_ressenti.erase(cle)
@@ -1210,12 +1254,19 @@ func choisir_ramassage(id: String) -> void:
 
 
 # ------------------------------------------------------------------ à plusieurs
+var _tenue_hote: Dictionary = {}      # la tenue de l'hôte, le temps d'agir au nom d'un invité
+
+
 ## Hôte : fait une action d'un joueur invité avec son sac et ses outils à lui (« inventaire » et
 ## « equipement » deviennent les siens le temps de l'appel) ; faire ne doit rien attendre (await).
 func au_nom_de(id: int, pres_du_camp: bool, faire: Callable):
 	if not sacs.has(id):
-		sacs[id] = {"inventaire": {}, "equipement": {}}
-	var avant := [inventaire, equipement, acteur, au_camp, portee_stock, case_main]
+		sacs[id] = {"inventaire": {}, "equipement": {}, "tenue": {}}
+	if not sacs[id].has("tenue"):
+		sacs[id]["tenue"] = {}
+	var avant := [inventaire, equipement, acteur, au_camp, portee_stock, case_main, tenue]
+	_tenue_hote = tenue
+	tenue = sacs[id]["tenue"]
 	inventaire = sacs[id]["inventaire"]
 	equipement = sacs[id]["equipement"]
 	case_main = sacs[id].get("case_main", "case1")
@@ -1230,6 +1281,7 @@ func au_nom_de(id: int, pres_du_camp: bool, faire: Callable):
 	au_camp = avant[3]
 	portee_stock = avant[4]
 	case_main = avant[5]
+	tenue = avant[6]
 	return r
 
 
@@ -1248,26 +1300,26 @@ func vers_dict_pour(id: int) -> Dictionary:
 
 func sac_de(id: int) -> Dictionary:
 	var s: Dictionary = sacs.get(id, {"inventaire": {}, "equipement": {}})
-	return {"inventaire": s["inventaire"].duplicate(), "equipement": s["equipement"].duplicate(), "case_main": s.get("case_main", "case1"), "reserve": reserve.duplicate()}
+	return {"inventaire": s["inventaire"].duplicate(), "equipement": s["equipement"].duplicate(), "tenue": s.get("tenue", {}).duplicate(), "case_main": s.get("case_main", "case1"), "reserve": reserve.duplicate()}
 
 
 ## Invité : l'état envoyé par l'hôte. garder_sac : des actions d'ici ne lui sont pas encore parvenues,
 ## le sac d'ici est plus frais que le sien. L'interface n'est prévenue que de ce qui a changé.
 func recevoir(d: Dictionary, garder_sac: bool) -> void:
 	if garder_sac:
-		d.merge({"inventaire": inventaire.duplicate(), "equipement": equipement.duplicate(), "case_main": case_main, "reserve": reserve.duplicate()}, true)
-	var avant := [inventaire.duplicate(), equipement.duplicate(), reserve.duplicate(), case_main]
+		d.merge({"inventaire": inventaire.duplicate(), "equipement": equipement.duplicate(), "tenue": tenue.duplicate(), "case_main": case_main, "reserve": reserve.duplicate()}, true)
+	var avant := [inventaire.duplicate(), equipement.duplicate(), reserve.duplicate(), case_main, tenue.duplicate()]
 	set_block_signals(true)
 	depuis_dict(d)
 	set_block_signals(false)
-	if avant != [inventaire, equipement, reserve, case_main]:
+	if avant != [inventaire, equipement, reserve, case_main, tenue]:
 		inventaire_change.emit()
 		equipement_change.emit()
 	besoins_change.emit()
 
 
 func recevoir_sac(d: Dictionary) -> void:
-	for cle in ["inventaire", "equipement", "reserve"]:
+	for cle in ["inventaire", "equipement", "tenue", "reserve"]:
 		if d.get(cle) is Dictionary:
 			var ici: Dictionary = get(cle)
 			ici.clear()
@@ -1397,6 +1449,7 @@ func _oter(lieu: Dictionary, id: String, n: int) -> int:
 		lieu.erase(id)
 		if is_same(lieu, inventaire):
 			_retirer_de_l_equipement(id)
+			_oter_disparu(id)
 	return k
 
 
@@ -1419,6 +1472,7 @@ func ajouter(gain: Dictionary) -> void:
 		if au_sac > 0:
 			inventaire[id] = quantite_sac(id) + au_sac
 			_equiper_si_utile(id)
+			_porter_si_utile(id)
 		if n > au_sac:
 			reserve[id] = int(reserve.get(id, 0)) + n - au_sac
 	inventaire_change.emit()
@@ -1450,14 +1504,14 @@ func poids_sac() -> float:
 	return poids_de(inventaire)
 
 
-## Ce que le meneur peut porter : sa force, le meilleur contenant de son sac (le panier), l'aide des
+## Ce que le meneur peut porter : sa force, le contenant qu'il a au dos (le panier), l'aide des
 ## adultes qui le suivent tant que la tribu n'a pas de camp, et les savoirs (« capacite_sac »).
 func capacite_sac() -> float:
 	var p := portage()
 	var c := float(p.get("base", 30))
 	var contenant := 0.0
 	for id in p.get("contenants", {}):
-		if quantite_sac(id) > 0:
+		if _sur_soi(id):
 			contenant = maxf(contenant, float(p["contenants"][id]))
 	c += contenant
 	if not gestion_tribu:
@@ -1522,6 +1576,7 @@ func reprendre(id: String, n: int) -> int:
 	if k > 0:
 		inventaire[id] = quantite_sac(id) + k
 		_equiper_si_utile(id)
+		_porter_si_utile(id)
 		_prevenir_hote("reprendre", [id, k])
 		inventaire_change.emit()
 	return k
@@ -1529,7 +1584,7 @@ func reprendre(id: String, n: int) -> int:
 
 ## Ce qu'on garde sur soi en vidant son sac : outils, vêtements et ce que nomme « garde_au_sac ».
 func se_garde(id: String) -> bool:
-	return est_outil(id) or Donnees.ressources.get(id, {}).has("vetement") or id in portage().get("garde_au_sac", [])
+	return est_outil(id) or se_porte(id) != "" or id in portage().get("garde_au_sac", [])
 
 
 ## Vide le sac dans la réserve d'un seul geste. Renvoie ce qui a été rangé.
@@ -1549,6 +1604,90 @@ func lacher(id: String, n: int) -> int:
 	if k > 0:
 		inventaire_change.emit()
 	return k
+
+
+# ------------------------------------------------------------------ tenue
+## Les emplacements du corps (data/inventaire.json « tenue ») que le joueur connaît déjà.
+func emplacements_tenue() -> Array:
+	return Donnees.inventaire.get("tenue", {}).get("emplacements", []).filter(func(e):
+		return not e.get("des_connu", false) or ressources_connues.keys().any(func(id): return se_porte(id) == e["id"]))
+
+
+## Emplacement du corps où se porte une ressource, "" si elle ne se porte pas.
+func se_porte(id: String) -> String:
+	return str(Donnees.ressources.get(id, {}).get("se_porte", ""))
+
+
+func est_porte(id: String) -> bool:
+	return se_porte(id) != "" and tenue.get(se_porte(id), "") == id and quantite_sac(id) > 0
+
+
+## Au dos ou dans la barre : le panier sert dans les deux cas, pas roulé au fond du sac.
+func _sur_soi(id: String) -> bool:
+	return est_porte(id) or est_equipe(id)
+
+
+## Ce qu'il y a au sac sans compter ce qu'on porte sur soi.
+func quantite_libre(id: String) -> int:
+	return quantite_sac(id) - (1 if est_porte(id) else 0)
+
+
+## Enfiler une chose du sac ; ce qui était à cet emplacement retourne au sac. Vrai si c'est fait.
+func porter(id: String) -> bool:
+	if se_porte(id) == "" or est_porte(id) or quantite_sac(id) <= 0:
+		return false
+	tenue[se_porte(id)] = id
+	if quantite_libre(id) <= 0 and emplacement_de(id) != "":
+		equipement.erase(emplacement_de(id))
+	_prevenir_hote("porter", [id])
+	equipement_change.emit()
+	return true
+
+
+## Enlever ce qu'on porte à cet emplacement : cela retourne au sac.
+func enlever(e: String) -> bool:
+	if not tenue.erase(e):
+		return false
+	_prevenir_hote("enlever", [e])
+	equipement_change.emit()
+	return true
+
+
+func _oter_disparu(id: String) -> void:
+	if tenue.get(se_porte(id), "") == id:
+		tenue.erase(se_porte(id))
+		equipement_change.emit()
+
+
+## Ce qu'on vient d'obtenir s'enfile seul si la place est libre, ou s'il va mieux au climat du moment.
+func _porter_si_utile(id: String) -> void:
+	var e := se_porte(id)
+	if e != "" and not est_porte(id) and (not tenue.has(e) or vetement_conseille() == id):
+		tenue[e] = id
+		equipement_change.emit()
+
+
+## Le vêtement du sac qui protégerait mieux le meneur du climat du moment, "" s'il est au mieux.
+func vetement_conseille() -> String:
+	var clim: Dictionary = climat_membres.get(acteur if acteur != 0 else id_meneur(), {})
+	var choix := ""
+	var gain := 0
+	for id in inventaire:
+		var v := vetement(id)
+		if v.is_empty() or est_porte(id):
+			continue
+		var actuel := vetement(str(tenue.get(se_porte(id), "")))
+		var g := 0
+		for type in clim:
+			var autres := 0
+			for x in tenue.values():
+				autres += int(vetement(x).get(type, 0))
+			autres -= int(actuel.get(type, 0))
+			g += mini(int(clim[type]), autres + int(v.get(type, 0))) - mini(int(clim[type]), autres + int(actuel.get(type, 0)))
+		if g > gain:
+			gain = g
+			choix = id
+	return choix
 
 
 # ------------------------------------------------------------------ barre d'inventaire
@@ -1647,8 +1786,7 @@ func outil_pret(action: String, id := "", meneur := true) -> bool:
 	return (id != "" and est_equipe(id)) or outil_equipe_pour(action) != ""
 
 
-## Un outil qui sert sans être tenu : le panier porté au dos (bloc « outil.porte » = "dos"), dès
-## qu'il est au sac.
+## Un outil qui sert sans être tenu, porté au dos (bloc « outil.porte » = "dos") : le panier.
 func _sert_porte(id: String) -> bool:
 	return str(Donnees.ressources.get(id, {}).get("outil", {}).get("porte", "")) == "dos"
 
@@ -1677,7 +1815,7 @@ func effet_outils(action: String) -> Dictionary:
 	var r := {"duree": 1.0, "rendement": 1.0, "bonus": {}}
 	var main := en_main()
 	for id in inventaire:
-		if quantite_sac(id) <= 0 or (id != main and not _sert_porte(id)):
+		if quantite_sac(id) <= 0 or (id != main and not (_sert_porte(id) and _sur_soi(id))):
 			continue
 		var ef: Dictionary = Donnees.ressources.get(id, {}).get("outil", {}).get("effets", {}).get(action, {})
 		if ef.is_empty():
@@ -1726,6 +1864,8 @@ func equiper(id: String) -> void:
 		if e == "":
 			e = case_main
 		equipement[e] = id
+	if est_porte(id) and quantite_libre(id) <= 0:
+		tenue.erase(se_porte(id))       # le seul qu'on a : on l'enlève pour le tenir
 	case_main = e
 	_prevenir_hote("equiper", [id])
 	if est_outil(id):
@@ -1747,6 +1887,8 @@ func ranger_en_case(id: String, e: String) -> void:
 		else:
 			equipement.erase(avant)
 	equipement[e] = id
+	if est_porte(id) and quantite_libre(id) <= 0:
+		tenue.erase(se_porte(id))
 	_prevenir_hote("ranger_en_case", [id, e])
 	equipement_change.emit()
 
@@ -1948,7 +2090,7 @@ func vers_dict() -> Dictionary:
 		"reserve": reserve.duplicate(), "cite": cite.duplicate(true),
 		"membres": membres.duplicate(true), "prochain_id": prochain_id, "attente_naissance": _attente_naissance,
 		"gestion_tribu": gestion_tribu, "etat_tribu": etat_tribu, "perte_du_jour": perte_du_jour, "aubes_au_camp": aubes_au_camp, "jour": jour,
-		"recettes_connues": recettes_connues.keys(), "ressources_connues": ressources_connues.duplicate(), "evenements_vus": evenements_vus.keys(), "equipement": equipement.duplicate(),
+		"recettes_connues": recettes_connues.keys(), "ressources_connues": ressources_connues.duplicate(), "evenements_vus": evenements_vus.keys(), "equipement": equipement.duplicate(), "tenue": tenue.duplicate(),
 		"case_main": case_main, "tri_ramassage": tri_ramassage.duplicate(), "guide": guide.duplicate(true), "joueurs": joueurs.duplicate(), "sacs": sacs.duplicate(true), "duree_annee_s": float(_pop()["duree_annee_s"])}
 
 
@@ -2009,6 +2151,7 @@ func depuis_dict(d: Dictionary) -> void:
 	for id in d.get("sacs", {}):
 		var s := {"inventaire": {}, "equipement": _reprendre_barre(d["sacs"][id].get("equipement", {})),
 			"case_main": str(d["sacs"][id].get("case_main", "case1"))}
+		s["tenue"] = d["sacs"][id].get("tenue", {}).duplicate()
 		for x in d["sacs"][id].get("inventaire", {}):
 			s["inventaire"][str(x)] = int(d["sacs"][id]["inventaire"][x])
 		sacs[int(id)] = s
@@ -2018,6 +2161,14 @@ func depuis_dict(d: Dictionary) -> void:
 		if quantite_sac(barre[e]) > 0:
 			equipement[e] = barre[e]
 	case_main = str(d.get("case_main", "case1"))
+	tenue.clear()
+	for e in d.get("tenue", {}):
+		if quantite_sac(str(d["tenue"][e])) > 0:
+			tenue[str(e)] = str(d["tenue"][e])
+	# une partie d'avant les emplacements : on garde sur soi ce qu'on portait
+	if not d.has("tenue"):
+		for id in inventaire:
+			_porter_si_utile(id)
 	# une sauvegarde d'avant la barre : outils et vivres du sac s'y rangent seuls
 	if not d.has("case_main"):
 		for id in inventaire:

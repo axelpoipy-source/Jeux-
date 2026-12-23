@@ -136,6 +136,7 @@
       "evenement": "chaleur_ressentie",
       "message": "%s souffre de la chaleur : l'eau s'épuise vite.",
       "message_seul": "Tu souffres de la chaleur : l'eau s'épuise vite.",
+      "conseil_tenue": "Tu as trop chaud : ouvre ton sac et enfile « %s ».",
       "rappel_s": 180,
       "penalite_tribu_par_niveau": 0.15
     },
@@ -145,6 +146,7 @@
       "evenement": "froid_ressenti",
       "message": "%s grelotte : le froid creuse la faim.",
       "message_seul": "Tu grelottes : le froid creuse la faim.",
+      "conseil_tenue": "Tu grelottes : ouvre ton sac et enfile « %s ».",
       "rappel_s": 180,
       "penalite_tribu_par_niveau": 0.15,
       "degats": {

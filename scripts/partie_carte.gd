@@ -553,6 +553,7 @@ func selectionner(h: Node2D) -> void:
 		humain.annuler()
 		humain.queue_redraw()
 	humain = h
+	Etat.meneur = h.membre_id
 	h.selectionne = true
 	h.annuler()
 	h.queue_redraw()

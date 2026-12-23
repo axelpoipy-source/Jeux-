@@ -372,3 +372,10 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 - Les aliments se choisissent par famille (baies, fruits, céréales…), pas plante par plante ; une plante qui donne deux choses (orties : légume et fibres) est prise en entier dès qu'une des deux est voulue.
 - Le choix règle la main du joueur (cueillir, abattre, miner) ; chasser et pêcher dépendent toujours de l'outil en main, et les villageois suivent leur tâche. Un arbre qui donne bois et feuilles est abattu dès que l'un des deux est coché, hache en main. Toucher un objet précis le prend toujours.
 - L'icône du bouton est dessinée par code (`outils/assets_hud_discret.py`).
+
+## Tenue du personnage (23/12)
+
+- Le personnage montre un seul vêtement à la fois (celui qui protège le mieux) : la cape par-dessus la fourrure, le collier, le panier et les lunettes ne se voient que dans leur emplacement. Il faudrait des calques dessinés pour chaque geste.
+- Le collier, le torque et les lunettes portés n'ont encore aucun effet.
+- Pas de chaussures ni de coiffe : aucun emplacement « pieds » tant qu'aucun objet ne s'y porte.
+- La fenêtre n'habille que le personnage dirigé ; changer de personnage lui passe la tenue avec le sac.
