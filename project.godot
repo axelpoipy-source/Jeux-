@@ -45,8 +45,11 @@ window/handheld/orientation=4
 ; Pixels nets : filtrage « nearest », jamais d'interpolation.
 textures/canvas_textures/default_texture_filter=0
 environment/defaults/default_clear_color=Color(0.239, 0.29, 0.42, 1)
-2d/snap/snap_2d_transforms_to_pixel=true
-2d/snap/snap_2d_vertices_to_pixel=true
+; Pas d'arrondi du moteur : il cale chaque personnage sur l'unité du monde (4 pixels d'écran en 1080p) et la
+; caméra sur le pixel de la zone de jeu, d'où des micro-saccades en marchant (Axel, 23/12). C'est
+; partie_carte._au_pixel qui cale l'image sur les vrais pixels ; « nearest » garde les dessins nets.
+2d/snap/snap_2d_transforms_to_pixel=false
+2d/snap/snap_2d_vertices_to_pixel=false
 ; Renderer Compatibility pour l'export navigateur des démos.
 renderer/rendering_method="gl_compatibility"
 renderer/rendering_method.mobile="gl_compatibility"

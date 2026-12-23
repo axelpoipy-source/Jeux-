@@ -1,5 +1,5 @@
 {
-  "note": "Les quatre saisons. Une saison dure duree_jours journées. couleurs : échanges de palette appliqués aux fonds, au sol et aux plantes (« chaud » : version des zones chaudes, sans neige). climat : niveaux de froid ou de chaleur ajoutés partout. recolte : les plantes dont le champ saisons_recolte ne contient pas la saison n'ont pas de fruits. saison_depart : rang de la saison au début d'une partie (1 = été, pour trouver des fruits). vitesse : la marche est ralentie (neige au sol l'hiver). couleurs_carte : échanges propres à la carte vue de dessus (on y voit le sol d'en haut : la neige le couvre davantage) ; à défaut, couleurs. icone : pictogramme de la saison. cadran : la montre des saisons à côté des jauges (scripts/cadran_saisons.gd, dessins outils/assets_cadran.py, un par âge) ; longueur de l'aiguille et rayon de l'astre du jour en unités, teintes du bord vers le clair.",
+  "note": "Les quatre saisons. Une saison dure duree_jours journées. couleurs : échanges de palette appliqués aux fonds, au sol et aux plantes (« chaud » : version des zones chaudes, sans neige). climat : niveaux de froid ou de chaleur ajoutés partout. recolte : les plantes dont le champ saisons_recolte ne contient pas la saison n'ont pas de fruits. saison_depart : rang de la saison au début d'une partie (1 = été, pour trouver des fruits). vitesse : la marche est ralentie (neige au sol l'hiver). couleurs_carte : échanges propres à la carte vue de dessus (on y voit le sol d'en haut : la neige le couvre davantage) ; à défaut, couleurs. icone : pictogramme de la saison. cadran : la montre des saisons à côté des jauges (scripts/cadran_saisons.gd, dessins outils/assets_cadran.py, un par âge) ; longueur de l'aiguille et rayon de l'astre du jour en unités, teintes du bord vers le clair. calendrier : la date à côté du cadran (scripts/calendrier.gd). L'année suit les saisons : douze mois de même durée, trois par saison (donc 4 journées par mois quand une saison en dure 12) ; premier_mois : rang du mois où commence la première saison (2 = mars) ; l'année change en janvier, l'an 1 est celle où la partie commence. defile_s : temps que met un rouleau à tourner, à l'aube. formes : petite (souris) et grande (doigt), taille et fenêtres [x, y, largeur, hauteur] en unités, police en pixels fins ; après un changement, relancer outils/assets_cadran.py.",
   "duree_jours": 12,
   "transition_jours": 2,
   "saisons": [
@@ -85,5 +85,33 @@
     "rayon_astre": 10.0,
     "soleil": ["roux_1", "sable_2", "ciel_4"],
     "lune": ["nuit_1", "neige_ombre", "ciel_4"]
+  },
+  "calendrier": {
+    "premier_mois": 2,
+    "defile_s": 2.5,
+    "annee": "An %d",
+    "bulle": "%d %s de l'an %d",
+    "bulle_mois": "Un mois dure %d jours",
+    "encre": "brun_1",
+    "mois": [
+      {"nom": "janvier", "court": "JANV"},
+      {"nom": "février", "court": "FÉVR"},
+      {"nom": "mars", "court": "MARS"},
+      {"nom": "avril", "court": "AVR"},
+      {"nom": "mai", "court": "MAI"},
+      {"nom": "juin", "court": "JUIN"},
+      {"nom": "juillet", "court": "JUIL"},
+      {"nom": "août", "court": "AOÛT"},
+      {"nom": "septembre", "court": "SEPT"},
+      {"nom": "octobre", "court": "OCT"},
+      {"nom": "novembre", "court": "NOV"},
+      {"nom": "décembre", "court": "DÉC"}
+    ],
+    "formes": {
+      "petite": {"image": "ui/calendrier.png", "taille": [38, 24], "police": 13,
+        "jour": [2.5, 2.5, 10, 9], "mois": [13.5, 2.5, 22, 9], "annee": [7.5, 12.5, 23, 9]},
+      "grande": {"image": "ui/calendrier_grand.png", "taille": [52, 34], "police": 19,
+        "jour": [3, 3, 13, 13.5], "mois": [17, 3, 32, 13.5], "annee": [9.5, 17.5, 33, 13.5]}
+    }
   }
 }

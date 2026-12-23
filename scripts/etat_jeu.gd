@@ -615,6 +615,25 @@ func avancement_annee() -> float:
 	return fposmod(temps_jeu / d + float(Donnees.saisons.get("saison_depart", 0)), n) / n
 
 
+## La date du calendrier (data/saisons.json « calendrier ») au temps de jeu t : jour du mois (dès 1),
+## rang du mois (0 = janvier) et année (dès 1). Douze mois de même durée, trois par saison ; l'année
+## change en janvier.
+func date(t := temps_jeu) -> Dictionary:
+	var conf: Dictionary = Donnees.saisons.get("calendrier", {})
+	var n_mois: int = conf.get("mois", []).size()
+	var par_saison := int(Donnees.saisons.get("duree_jours", 2))
+	var par_an: int = Donnees.saisons.get("saisons", []).size() * par_saison
+	if n_mois == 0 or par_an == 0:
+		return {}
+	var jours := floori(t / float(_tribu()["duree_jour_s"])) + int(Donnees.saisons.get("saison_depart", 0)) * par_saison
+	var j := posmod(jours, par_an)
+	var rang := j * n_mois / par_an                      # mois écoulés depuis le début de la première saison
+	var debut := ceili(float(rang * par_an) / n_mois)
+	var premier := int(conf.get("premier_mois", 0))
+	return {"jour": j - debut + 1, "mois": (rang + premier) % n_mois,
+		"annee": floori(float(jours) / par_an) + 1 + (rang + premier) / n_mois}
+
+
 ## La saison qui vient, et le nombre de journées qui l'en séparent (au moins 1).
 func saison_suivante() -> Dictionary:
 	var liste: Array = Donnees.saisons.get("saisons", [])

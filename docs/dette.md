@@ -230,6 +230,7 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 - La carte assemblée à l'ouverture se limite à `vue_max_morceaux` morceaux autour du personnage (24, soit ~1 150 cases de côté) : un explorateur qui irait plus loin ne verrait pas ses terres lointaines sans y retourner. À lever si besoin par un assemblage à la demande pendant le défilement.
 - Carte détaillée (23/12) : les symboles semés suivent le terrain, pas les vrais arbres ni rochers un par un (un bois abattu reste boisé sur la carte). Une route n'est retenue qu'à l'ouverture de la carte, autour du personnage. Après avoir rouvert une très longue partie, la carte se redessine en tâche de fond quelques secondes ; l'ouvrir aussitôt la fait attendre (environ 1 s pour 200 morceaux sur la machine de test).
 - Repères du joueur (23/12) : à plusieurs, chacun reçoit ceux de l'hôte en entrant puis garde les siens pour lui ; ceux d'un invité ne sont pas sauvegardés. Pas de nom à écrire, huit symboles seulement. Sous terre, ceux du dehors ne montrent pas la sortie.
+- Portraits de la tribu (23/12) : ils reprennent les dessins du monde, donc deux villageois de même silhouette, de même tenue et sans teintes choisies ont le même visage. De très loin, les repères du joueur, dessinés par-dessus, peuvent en cacher.
 - Pas de pincement à deux doigts dans la fenêtre de la carte (galets − / + à la place).
 | 2026-12-22 | Chantiers pièce par pièce | Chaque ressource déposée ajoute sa pièce (data/chantiers.json). Les pièces visibles sont découpées dans le dessin final ; la charpente et les noyaux de pierre ou d'argile, cachés à la fin, sont dessinés par `outils/assets_chantiers.py`, pas par PixelLab. Les coûts de dix bâtiments ont changé pour contenir ce qu'on voit (paille, peaux, pierres de bordure) ; un plan déjà commencé avant la mise à jour demande les matières en plus. Un bâtiment à plusieurs dessins (charrette, horloge, four à chaux, cadran, haut fourneau, champ de légumes) se bâtit toujours avec le premier. | Charpentes PixelLab pour l'abri et les huttes ; pièces pour les autres dessins d'un même bâtiment. |
 | 2026-12-21 | Interface discrète (barre, réservoirs, petit nom) | Les petites icônes du haut et leur disque de cuir, les réservoirs des besoins et le cartouche du petit nom gardent le style de la préhistoire à tous les âges (les fenêtres, elles, changent d'habillage). Le nom qui apparaît au survol d'un objet de la carte est son nom de données, en minuscules (« chêne »). Plusieurs membres peuvent porter le même prénom (data/population.json « noms »). | Déclarer des variantes par âge dans « interface.textures » ; vérifier les noms d'objets ; tirer les prénoms sans doublon. |
@@ -374,6 +375,14 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 - Le choix règle la main du joueur (cueillir, abattre, miner) ; chasser et pêcher dépendent toujours de l'outil en main, et les villageois suivent leur tâche. Un arbre qui donne bois et feuilles est abattu dès que l'un des deux est coché, hache en main. Toucher un objet précis le prend toujours.
 - L'icône du bouton est dessinée par code (`outils/assets_hud_discret.py`).
 
+## Calendrier (23/12)
+- Un mois ne dure que 4 journées (une saison en dure 12), alors qu'un personnage vieillit d'un an par journée (choix d'Axel du 20/12) : l'an du calendrier et l'âge des gens ne comptent pas la même chose.
+- L'année est un numéro qui part de 1, pas une date réelle : les savoirs couvrent des centaines de milliers d'années, une vraie date sauterait à chaque découverte.
+
+## Défilement sans micro-saccades (23/12)
+- Il reste de rares images longues, une fois chacune (20 à 50 ms sur PC, davantage sur téléphone) : la première apparition d'une espèce (ses dessins se préparent d'un coup), certaines zones de troupeaux à calculer, l'approche d'une grotte.
+- Écrans dont l'agrandissement n'est pas entier (1536x864) : le défilement est régulier au pixel près, mais les pixels d'art gardent des tailles inégales, comme avant.
+- Mesuré sans carte graphique ni vrai téléphone : le nombre d'images par seconde du navigateur reste à juger en jouant.
 ## Flèches de l'arc (23/12)
 - Seul l'arc use ses traits : le propulseur garde des sagaies qui ne s'épuisent pas (sa fiche dit « propulseur et sagaies »). Pour le changer : un bloc « munition » et une ressource sagaie, sans code.
 - Une flèche plantée dans une bête qui s'enfuit pour de bon est perdue ; elle ne se voit pas sur la bête.
