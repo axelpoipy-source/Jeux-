@@ -1623,6 +1623,15 @@ func lacher(id: String, n: int) -> int:
 	return k
 
 
+## Jette pour de bon n unités de id prises au sac (jamais ce qu'on porte sur soi). Renvoie le nombre jeté.
+func jeter(id: String, n: int) -> int:
+	var k := _oter(inventaire, id, mini(n, quantite_libre(id)))
+	if k > 0:
+		_prevenir_hote("jeter", [id, k])
+		inventaire_change.emit()
+	return k
+
+
 # ------------------------------------------------------------------ tenue
 ## Les emplacements du corps (data/inventaire.json « tenue ») que le joueur connaît déjà.
 func emplacements_tenue() -> Array:

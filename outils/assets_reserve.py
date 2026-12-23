@@ -4,7 +4,8 @@
 - sprites/camp/peau_provisions.png et remise.png : trois lignes, vide / entamée / pleine ;
 - sprites/camp/ballot.png : ce qu'on pose à terre pour s'alléger, noué dans une peau ;
 - ui/poids.png (le fléau d'une balance),
-  ui/reserve_vider.png, ui/reserve_ouvrir.png, ui/poser_a_terre.png : boutons du sac et de la réserve.
+  ui/reserve_vider.png, ui/reserve_ouvrir.png, ui/poser_a_terre.png : boutons du sac et de la réserve ;
+- ui/rebut.png (et antiquite/, medieval/) : le tas de rebut où l'on jette.
 
 Pixels fins, palette de la préhistoire ; pas d'orange vif (réservé au feu).
 Usage : python3 outils/assets_reserve.py   (depuis la racine du projet)
@@ -240,9 +241,72 @@ def ic_poser(t):
     fleche(t, 19, 6, 18, "sable_3", "sable_1")
 
 
+def _mouche(t, x, y):
+    t.px(x, y, "nuit_1")
+    t.px(x + 1, y - 1, "ciel_4")
+
+
+def _tas(t, y0=25):
+    """Terre et cendres au pied du rebut."""
+    t.ellipse(14, y0, 13, 3.2, "terre_1")
+    t.ellipse(14, y0 - 1, 11, 2.6, "terre_2")
+
+
+def _os(t, a, b):
+    t.membre(a, b, 1.3, 1.3, "ciel_4")
+    for x, y in (a, b):
+        t.ellipse(x - 0.8, y - 0.6, 1.4, 1.4, "ciel_4")
+        t.ellipse(x + 0.8, y + 0.7, 1.4, 1.4, "sable_3")
+
+
+def rebut_prehistoire(t):
+    """Tas de rebut : terre, os rongés, coquilles et éclats de taille."""
+    _tas(t)
+    t.poly([(4, 25), (8, 17), (14, 13), (20, 17), (25, 25)], "terre_2")
+    t.poly([(7, 24), (10, 18), (14, 15), (17, 19), (16, 24)], "terre_3")
+    _os(t, (6, 20), (15, 12))
+    _os(t, (14, 18), (23, 21))
+    t.poly([(18, 17), (22, 13), (23, 18)], "pierre_4" if "pierre_4" in P else "ciel_3")
+    galet(t, 9, 24, 2.6, 2)
+    t.ellipse(18, 24, 2.6, 1.8, "sable_3")
+    t.ligne((17, 25), (18, 23), "sable_1")
+    _mouche(t, 8, 8)
+    _mouche(t, 20, 6)
+
+
+def rebut_antiquite(t):
+    """Tessons : une jarre cassée sur son tas de débris."""
+    _tas(t)
+    # la jarre : col, épaule, panse, et la grande cassure du côté droit
+    t.poly([(6, 5), (14, 5), (14, 8), (13, 9), (16, 12), (13, 15), (17, 18), (15, 24), (8, 25), (4, 21), (3, 15), (7, 9), (6, 8)], "roux_2")
+    t.poly([(7, 10), (10, 9), (9, 23), (6, 21), (4, 15)], "roux_3")
+    t.rect(6, 5, 14, 6, "roux_4")
+    t.ligne((4, 15), (12, 15), "sable_3")
+    t.ligne((5, 18), (15, 18), "sable_3")
+    # les tessons
+    t.poly([(17, 25), (20, 17), (25, 24)], "roux_3")
+    t.ligne((20, 18), (24, 24), "roux_4")
+    t.poly([(12, 26), (16, 22), (18, 26)], "roux_4")
+
+
+def rebut_medieval(t):
+    """Baquet de bois cerclé, plein d'épluchures et d'os."""
+    t.ellipse(14, 25, 11, 2.6, "terre_1")
+    t.poly([(4, 12), (24, 12), (21, 26), (7, 26)], "terre_3")
+    for x in (8, 12, 16, 20):
+        t.ligne((x, 13), (x + (14 - x) * 0.2, 25), "terre_1")
+    t.ellipse(14, 12, 10, 3, "terre_1")
+    for y in (16, 22):
+        t.rect(5 + (y - 12) // 5, y, 23 - (y - 12) // 5, y + 1, "gris_4")
+    t.ellipse(10, 11, 3.4, 2.4, "vegetation_3")
+    t.ellipse(17, 10.5, 2.6, 2, "ocre_rouge_3")
+    _os(t, (11, 9), (20, 5))
+
+
 def icones():
     for chemin, dessin, c in (("ui/poids.png", ic_poids, 20),  ("ui/reserve_vider.png", ic_vider, 24), ("ui/reserve_ouvrir.png", ic_ouvrir, 24),
-                              ("ui/poser_a_terre.png", ic_poser, 24)):
+                              ("ui/poser_a_terre.png", ic_poser, 24), ("ui/rebut.png", rebut_prehistoire, 28),
+                              ("ui/antiquite/rebut.png", rebut_antiquite, 28), ("ui/medieval/rebut.png", rebut_medieval, 28)):
         t = Toile(P, c, c)
         dessin(t)
         t.contour()
