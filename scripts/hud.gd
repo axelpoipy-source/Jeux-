@@ -1508,8 +1508,14 @@ func _sur_refus(texte: String) -> void:
 
 ## Un bouton grisé qu'on touche quand même dit pourquoi ; pourquoi() rend la phrase (« » : rien).
 func expliquer(b: BaseButton, pourquoi: Callable) -> void:
+	# au relâché, et sans glisser : un doigt qui fait défiler la liste ne demande rien
 	b.gui_input.connect(func(e: InputEvent):
-		if b.disabled and e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT:
+		if not (e is InputEventMouseButton) or e.button_index != MOUSE_BUTTON_LEFT:
+			return
+		if e.pressed:
+			b.set_meta("refus_depart", e.global_position)
+		elif b.disabled and b.has_meta("refus_depart") \
+				and (e.global_position as Vector2).distance_to(b.get_meta("refus_depart")) < Defile.SEUIL:
 			Etat.refuser(str(pourquoi.call())))
 
 
@@ -2254,9 +2260,8 @@ func _remplir(arg) -> void:
 		marge = marge / k
 	if not _plein_ecran() and (_panneau.size.x > vp.x - marge.x or _panneau.size.y > vp.y - marge.y):
 		var cadre := _panneau.size - boite.size
-		var defile := ScrollContainer.new()
+		var defile := Defile.new()
 		defile.custom_minimum_size = Vector2(minf(boite.size.x, vp.x - marge.x - cadre.x), minf(boite.size.y, vp.y - marge.y - cadre.y))
-		defile.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 		_panneau.remove_child(boite)
 		defile.add_child(boite)
 		_panneau.add_child(defile)
@@ -3136,7 +3141,7 @@ func _remplir_sac(boite: Control) -> void:
 	# du sac à la barre du bas, et de la barre au fond du sac, en glissant
 	for c in grille.get_children():
 		var id := str(c.get_meta("ressource", ""))
-		c.set_drag_forwarding(func(_p): return BarreInventaire.paquet(c, id) if id != "" else null,
+		c.set_drag_forwarding(func(_p): return BarreInventaire.paquet(c, id) if id != "" and not Defile.en_cours(c) else null,
 			func(_p, d): return d is Dictionary and d.get("case", "") != "",
 			func(_p, d): Etat.desequiper(d["case"]))
 		if id != "":
@@ -3234,7 +3239,8 @@ func _tenir_appui(b: Button, action: Callable) -> void:
 	while tenu < float(Donnees.toucher.get("appui_long_s", 0.6)):
 		await get_tree().process_frame
 		if not is_instance_valid(b) or b.is_queued_for_deletion() or not b.is_inside_tree() \
-				or int(b.get_meta("appui", 0)) != tour or b.get_viewport().gui_is_dragging():
+				or int(b.get_meta("appui", 0)) != tour or b.get_viewport().gui_is_dragging() \
+				or not b.is_pressed():      # le doigt fait défiler la liste
 			return
 		var ici := Time.get_ticks_msec()
 		tenu += minf((ici - avant) / 1000.0, APPUI_PAR_IMAGE_S)
@@ -4489,10 +4495,9 @@ func _remplir_aide(boite: Control) -> void:
 		onglets.add_child(b)
 	var liste := VBoxContainer.new()
 	liste.add_theme_constant_override("separation", 2)
-	var defile := ScrollContainer.new()
+	var defile := Defile.new()
 	# la liste s'adapte à la hauteur de l'écran : le bouton Fermer reste toujours visible
 	defile.custom_minimum_size = Vector2(320, clampf(_taille_ecran().y - 150.0, 70.0, 150.0))
-	defile.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	defile.add_child(liste)
 	boite.add_child(defile)
 	var cachees := 0
@@ -4805,9 +4810,8 @@ func _remplir_mises_a_jour(boite: Control) -> void:
 	boite.add_child(_motif("ui/sac_frise.png", Vector2(0, 6)))
 	var liste := VBoxContainer.new()
 	liste.add_theme_constant_override("separation", 3)
-	var defile := ScrollContainer.new()
+	var defile := Defile.new()
 	defile.custom_minimum_size = Vector2(300, 160)
-	defile.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	defile.add_child(liste)
 	boite.add_child(defile)
 	var neuve := lue != ""      # tout ce qui précède la dernière note lue est nouveau
