@@ -74,6 +74,17 @@
       ]
     },
     {
+      "id": "grotte_ours",
+      "rubrique": "animaux",
+      "titre": "L'ours et sa grotte",
+      "texte": "L'ours vit dans une grotte, en forêt ou en montagne. Des traces de pattes y mènent ; des os et des poils traînent devant. Le jour et tout l'hiver, il dort au fond ; le soir, il rôde devant. Une torche en main le tient à distance.",
+      "declencheurs": [
+        "signal:grotte_entree",
+        "signal:predateur_approche",
+        "signal:traces_ours"
+      ]
+    },
+    {
       "id": "rencontre",
       "rubrique": "survie",
       "titre": "Rencontres",

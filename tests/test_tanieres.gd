@@ -75,6 +75,7 @@ func _generation() -> void:
 	var ours := 0
 	var habitees := 0
 	var libres := 0
+	var sans_piste := 0
 	var mal := []
 	for my in range(-16, 17):
 		for mx in range(-16, 17):
@@ -108,11 +109,32 @@ func _generation() -> void:
 				var encore: Array = gen.morceau(mx, my)["objets"]
 				if not encore.any(func(b): return b["id"] == o["id"] and b["pos"] == p and b["cle"] == o["cle"] and b.get("habitee", "") == "ours"):
 					mal.append("%s change d'une fois à l'autre" % p)
-	print("%d ours, %d grottes habitées, %d sans ours" % [ours, habitees, libres])
+			for o in objets.filter(func(b): return b["id"] == "ours" and b["piste"].size() < 2):
+				sans_piste += 1
+	print("%d ours, %d grottes habitées, %d sans ours, %d sans piste" % [ours, habitees, libres, sans_piste])
+	verifier(sans_piste * 5 <= ours, "des traces de pas mènent à presque toutes")
 	verifier(habitees >= 3 and habitees <= 33 * 33 / 16, "rares, mais on en croise")
 	verifier(habitees == ours, "un ours par grotte habitée, une grotte pour chaque ours")
 	verifier(mal.is_empty(), "grottes bien posées %s" % str(mal.slice(0, 5)))
 	verifier(conf["par_espece"].keys() == ["ours"], "seuls les ours en ont une")
+
+
+## Sur plusieurs mondes, on trouve une grotte d'ours sans traverser la carte (le critique, 23/12 : trois
+## mondes parcourus sans en voir une seule).
+func _frequence() -> void:
+	var trop_loin := []
+	for g in [13, 14, 22]:
+		var gen: RefCounted = load("res://scripts/generateur_carte.gd").new(g)
+		var pres := INF
+		for my in range(-8, 9):
+			for mx in range(-8, 9):
+				if gen.morceau_elu(root.get_node("Donnees").carte["tanieres"], mx, my):
+					for o in gen.morceau(mx, my)["objets"]:
+						if o.has("habitee"):
+							pres = minf(pres, o["pos"].distance_to(gen.depart) / 16.0)
+		if pres > 150.0:
+			trop_loin.append("graine %d : %.0f cases" % [g, pres])
+	verifier(trop_loin.is_empty(), "une grotte d'ours à moins de 150 cases du départ %s" % str(trop_loin))
 
 
 ## L'intérieur : la salle de l'ours est là si la grotte est habitée, jamais sinon, sur beaucoup de graines.
@@ -155,6 +177,7 @@ func _process(_delta: float) -> bool:
 		_partie.hud.fermer_panneau()
 		_generation()
 		_interieurs()
+		_frequence()
 		var abords: Node = _partie.monde.placer_objet("abords_taniere", _partie.humain.position + Vector2(0, 20))
 		verifier(abords.a_plat() and abords.z_index < 0 and not abords._peut_cacher(), "on marche sur les abords, ils ne s'effacent pas")
 		_partie.monde.retirer_objet(abords)

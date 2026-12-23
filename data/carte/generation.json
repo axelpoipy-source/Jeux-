@@ -672,7 +672,7 @@
     "note": "Demande d'Axel (22/12) : on marche sur ce qui est bas et posé au sol (petites stalagmites, ossements, cailloux, champignons, petites fleurs, peaux, champs) ; seuls les herbes et ce qui monte haut passent devant le personnage, les villageois et les bêtes. À plat : tout dessin haut de hauteur_max unités au plus (data/carte/emprises.json ; un humain en fait 26), plus « toujours » (catégories ou identifiants étalés au sol, même si leur dessin est grand). Jamais : « sauf », les êtres vivants, et ce qui bloque le passage (peuplement « solides »).",
     "hauteur_max": 20,
     "z": -1,
-    "toujours": ["camp_plat", "champ", "carcasse", "graviers_etain", "abords_taniere", "couche_feuilles", "algues_1", "algues_2", "algues_3", "branches_tombees_1", "branches_tombees_2", "scories_fondeur"],
+    "toujours": ["camp_plat", "champ", "carcasse", "graviers_etain", "abords_taniere", "piste_ours_0", "piste_ours_1", "piste_ours_2", "piste_ours_3", "couche_feuilles", "algues_1", "algues_2", "algues_3", "branches_tombees_1", "branches_tombees_2", "scories_fondeur"],
     "sauf": ["herbe", "plante_eau", "grain", "feu_camp", "foyer_hutte", "hibou", "chauve_souris", "chauves_souris"]
   },
   "ceinture_froide": {
@@ -1065,11 +1065,14 @@
     "ecart_menace_px": 24
   },
   "tanieres": {
-    "note": "Tanières (demande d'Axel, 22/12 : « fais des tanières aux ours » ; 23/12 : « la tanière de l'ours est forcément dans une grotte »). Une bête de « par_espece » vit toujours dans une vraie grotte où l'on entre (objet « grotte ») : sans place pour la sienne, elle n'est pas posée. 1) Une grotte du pays (rencontres « grottes ») dans un des « biomes » de la bête est habitée si une telle bête rôde dans son morceau, ou avec la probabilité part_des_grottes. 2) Rares, d'autres grottes : la graine élit un morceau par territoire de territoire_morceaux x territoire_morceaux, où une bête s'installe avec la probabilité « chance » si le biome convient et qu'aucun prédateur n'y vit (id : sel du tirage) ; sa grotte est à portee_px au plus. Place : largeur_px, fond_px derrière et devant_px devant l'entrée, sans eau ni changement de biome ; ce qui pousse ou traîne là (« cedent » : catégories ou identifiants) s'efface, ainsi que ce qui cacherait l'entrée (bouche_px de large, bouche_haut_px), le moins possible parmi « essais » places ; marge_bas_px sous l'entrée jusqu'au bas du morceau, pour qu'aucun arbre du morceau voisin ne la cache. seuil_px : où la bête se tient, devant l'entrée. autour : objets posés devant, à ecart_px l'un de l'autre au moins (nombre, écart de côté et vers l'avant [min, max]). L'intérieur d'une grotte habitée a toujours la salle de sa bête, les autres jamais (data/carte/grottes.json, rôle « habitee »). La grotte du départ n'est jamais habitée. Comment la bête y vit : « comportement.taniere » (data/objets).",
+    "note": "Tanières (demande d'Axel, 22/12 : « fais des tanières aux ours » ; 23/12 : « la tanière de l'ours est forcément dans une grotte »). Une bête de « par_espece » vit toujours dans une vraie grotte où l'on entre (objet « grotte ») : sans place pour la sienne, elle n'est pas posée. 1) Une grotte du pays (rencontres « grottes ») dans un des « biomes » de la bête est habitée si une telle bête rôde dans son morceau, ou avec la probabilité part_des_grottes. 2) Rares, d'autres grottes : la graine élit un morceau par territoire de territoire_morceaux x territoire_morceaux, où une bête s'installe avec la probabilité « chance » si le biome convient et qu'aucun prédateur n'y vit (id : sel du tirage) ; sa grotte est à portee_px au plus. Place : largeur_px, fond_px derrière et devant_px devant l'entrée, sans eau ni changement de biome ; ce qui pousse ou traîne là (« cedent » : catégories ou identifiants) s'efface, ainsi que ce qui cacherait l'entrée (bouche_px de large, bouche_haut_px), le moins possible parmi « essais » places ; marge_bas_px sous l'entrée jusqu'au bas du morceau, pour qu'aucun arbre du morceau voisin ne la cache. seuil_px : où la bête se tient, devant l'entrée. autour : objets posés devant, à ecart_px l'un de l'autre au moins (nombre, écart de côté et vers l'avant [min, max]). piste : des pas qui s'éloignent de l'entrée, sur la terre ferme du morceau, pour qu'on trouve la grotte en les suivant (objet %d : axe, en huitièmes de tour ; derive : la piste tourne). Le morceau élu est cherché dans les « biomes » (chercher_biome). L'intérieur d'une grotte habitée a toujours la salle de sa bête, les autres jamais (data/carte/grottes.json, rôle « habitee »). La grotte du départ n'est jamais habitée. Comment la bête y vit : « comportement.taniere » (data/objets).",
     "id": "tanieres",
     "objet": "grotte",
     "part_des_grottes": 0.45,
     "territoire_morceaux": 4,
+    "chercher_biome": true,
+    "biomes": ["foret", "montagne"],
+    "distance_depart_min_morceaux": 2,
     "chance": 0.9,
     "portee_px": 190,
     "essais": 60,
@@ -1088,7 +1091,8 @@
         "autour": [
           {"objet": "abords_taniere", "nombre": [1, 1], "x_px": [0, 0], "y_px": [46, 46]},
           {"objet": "ossements_ours", "nombre": [2, 3], "x_px": [16, 36], "y_px": [24, 42]}
-        ]
+        ],
+        "piste": {"objet": "piste_ours_%d", "depuis_px": 76, "pas_px": 46, "nombre": [4, 6], "derive": 0.35}
       }
     }
   },

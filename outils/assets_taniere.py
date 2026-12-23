@@ -4,6 +4,7 @@
 PixelLab étant à zéro le 22/12, tout part de ses dessins déjà dans le jeu :
 - sprites/carte/abords_taniere_1..4.png : terre battue, touffes de poils et empreintes, à plat sous
   les pieds devant l'entrée ;
+- sprites/carte/piste_ours_0..3.png : des pas d'ours, selon l'axe de la piste qui mène à sa grotte ;
 - sprites/ours_pl_couche.png : l'ours couché, tête posée sur les pattes, qui respire (monté à partir
   de sa planche de profil, sprites/ours_pl.png).
 
@@ -47,17 +48,18 @@ def finir(toile, nom, w, h, dossier=SORTIE):
 BW, BH = 176, 112
 
 
-def empreinte(toile, x, y, ang):
+def empreinte(toile, x, y, ang, e=1.0):
     """Patte d'ours : paume large, cinq doigts, griffes."""
     c, s = math.cos(ang), math.sin(ang)
 
     def point(u, v, r, coul):
+        u, v, r = u * e, v * e, r * e
         px, py = x + u * c - v * s, y + (u * s + v * c) * 0.8
-        for dy in range(-2, 3):
-            for dx in range(-3, 4):
+        for dy in range(-4, 5):
+            for dx in range(-5, 6):
                 if (dx / max(r, 0.6)) ** 2 + (dy / max(r * 0.8, 0.6)) ** 2 <= 1.0:
                     qx, qy = int(round(px + dx)), int(round(py + dy))
-                    if 0 <= qx < BW and 0 <= qy < BH:
+                    if 0 <= qx < toile.shape[1] and 0 <= qy < toile.shape[0]:
                         toile[qy, qx] = coul + (255,)
     point(0, 0, 3.0, TERRE[0])
     for k in range(5):
@@ -95,6 +97,31 @@ def abords(i):
                 if terre[min(ty + 3, BH - 1), min(lx, BW - 1)]:
                     toile[ty - m + (q % 2), lx + m // 2] = POIL[min(3, m + int(rng.integers(0, 2)))] + (255,)
     return finir(toile, "abords_taniere_%d.png" % (i + 1), BW, BH)
+
+
+# ------------------------------------------------------------------ la piste qui mène à la grotte
+PT = 96
+
+
+def piste(i):
+    """Quelques pas d'ours sur l'axe i x 45 degrés, pattes gauches et droites alternées. Chaque patte
+    s'enfonce dans un peu de terre remuée : on la voit sur l'herbe comme sur la pierre."""
+    rng = np.random.default_rng(1950 + i)
+    toile = np.zeros((PT, PT, 4), np.uint8)
+    y, x = np.mgrid[0:PT, 0:PT].astype(float)
+    n = bruit(rng, PT, PT, 5)
+    a = i * math.pi / 4
+    for p in range(3):
+        t, cote = (p - 1) * 29, 8 if p % 2 else -8
+        cx = PT / 2 + t * math.cos(a) - cote * math.sin(a)
+        cy = PT / 2 + (t * math.sin(a) + cote * math.cos(a)) * 0.8
+        d = np.sqrt(((x - cx - 2 * math.cos(a)) / 13) ** 2 + ((y - cy - 2 * math.sin(a)) / 11) ** 2) + 0.28 * n
+        terre = d + 0.2 * rng.random((PT, PT)) < 1.0
+        k = np.clip((3.4 + 1.3 * n + 1.2 * (d > 0.7)).astype(int), 2, 5)
+        for j in range(2, 6):
+            toile[terre & (k == j)] = TERRE[j] + (255,)
+        empreinte(toile, cx, cy, a, 1.5)
+    return finir(toile, "piste_ours_%d.png" % i, PT, PT)
 
 
 # ------------------------------------------------------------------ l'ours couché
@@ -148,6 +175,6 @@ def couche():
 
 
 if __name__ == "__main__":
-    faits = [abords(i) for i in range(4)] + [couche()]
+    faits = [abords(i) for i in range(4)] + [piste(i) for i in range(4)] + [couche()]
     palette_pl.declarer(faits)
     print("\n".join(faits))

@@ -688,6 +688,9 @@ func _peupler(cx: int, cy: int, i0: int, j0: int, cote: int, ter: PackedByteArra
 			if eau[k] != 0 and rng.randi() % pe == 0:
 				res.append({"id": "_reflet", "pos": Vector2((i0 + 1 + di) * case_u + rng.randf_range(0, case_u),
 					(j0 + 1 + dj) * case_u + rng.randf_range(0, case_u)), "cle": ""})
+	if Souffle.actif and conf.has("tanieres"):
+		var nt := int(conf["tanieres"].get("territoire_morceaux", 4))
+		await _chercher_morceau_de_biome(conf["tanieres"], floori(float(cx) / nt), floori(float(cy) / nt))
 	_tanieres(cx, cy, i0, j0, cote, eau, biomes, res)
 	return res
 
@@ -1007,7 +1010,7 @@ func _tanieres(cx: int, cy: int, i0: int, j0: int, cote: int, eau: PackedByteArr
 			continue
 		var g := {"id": c["objet"], "pos": mieux, "cle": "%s:taniere" % bete["cle"], "emprise": _emprise_taniere(mieux, c)}
 		res.append(g)
-		_installer(bete, g, cede, c, rng, res)
+		_installer(bete, g, cede, c, rng, res, _terre_ferme.bind(cx, cy, i0, j0, cote, eau))
 
 
 ## La grotte du pays g est-elle habitée ? Oui si une bête à tanière rôde dans le morceau, sinon selon
@@ -1028,16 +1031,16 @@ func _habiter(g: Dictionary, c: Dictionary, cx: int, cy: int, i0: int, j0: int, 
 	var betes: Array = res.filter(func(o): return Donnees.objets.get(o["id"], {}).get("comportement", {}).has("predateur"))
 	for b in betes:
 		if b["id"] in permis and not b.has("taniere"):
-			_installer(b, g, cede, c, rng, res)
+			_installer(b, g, cede, c, rng, res, _terre_ferme.bind(cx, cy, i0, j0, cote, eau))
 			return
 	if betes.is_empty() and tire < float(c.get("part_des_grottes", 0.0)):
 		var bete := {"id": id, "pos": p, "cle": "%s:bete" % g["cle"], "biome": biome}
 		res.append(bete)
-		_installer(bete, g, cede, c, rng, res)
+		_installer(bete, g, cede, c, rng, res, _terre_ferme.bind(cx, cy, i0, j0, cote, eau))
 
 
 ## La bête prend la grotte g : son seuil, la terre battue et les os devant. cede : ce qui s'efface.
-func _installer(bete: Dictionary, g: Dictionary, cede: Array, c: Dictionary, rng: RandomNumberGenerator, res: Array) -> void:
+func _installer(bete: Dictionary, g: Dictionary, cede: Array, c: Dictionary, rng: RandomNumberGenerator, res: Array, ferme: Callable) -> void:
 	for o in cede:
 		res.erase(o)
 	var p: Vector2 = g["pos"]
@@ -1058,6 +1061,37 @@ func _installer(bete: Dictionary, g: Dictionary, cede: Array, c: Dictionary, rng
 			posees.append(q)
 			res.append({"id": a["objet"], "pos": q.round(), "cle": "%s:t%d" % [g["cle"], n], "emprise": emprise, "chez": g["cle"]})
 			n += 1
+	bete["piste"] = []
+	var pi: Dictionary = c["par_espece"][bete["id"]].get("piste", {})
+	if pi.is_empty():
+		return
+	# de quelques directions vers le bas et les côtés, celle où la piste va le plus loin
+	var longue: Array = []
+	var voulus := rng.randi_range(int(pi["nombre"][0]), int(pi["nombre"][1]))
+	for _essai in 8:
+		var a := rng.randf_range(-0.15, 1.15) * PI
+		var q := p + Vector2(0, float(c["seuil_px"])) + Vector2.from_angle(a) * float(pi["depuis_px"])
+		var pas: Array = []
+		while pas.size() < voulus and ferme.call(q) and not emprise.has_point(q):
+			pas.append([q.round(), posmod(roundi(a / (PI / 4.0)), 4)])
+			a += rng.randf_range(-1, 1) * float(pi["derive"])
+			q += Vector2.from_angle(a) * float(pi["pas_px"])
+		if pas.size() > longue.size():
+			longue = pas
+	for k in longue.size():
+		bete["piste"].append(longue[k][0])
+		res.append({"id": str(pi["objet"]) % longue[k][1], "pos": longue[k][0], "cle": "%s:p%d" % [g["cle"], k], "emprise": emprise, "chez": g["cle"]})
+
+
+## Un pas posé en q tient-il sur la terre ferme de ce morceau ?
+func _terre_ferme(q: Vector2, cx: int, cy: int, i0: int, j0: int, cote: int, eau: PackedByteArray) -> bool:
+	var cote_u := n_morceau * case_u
+	if not Rect2(cx * cote_u, cy * cote_u, cote_u, cote_u).grow(-12.0).has_point(q):
+		return false
+	for d in [Vector2(-16, -12), Vector2(16, -12), Vector2(-16, 12), Vector2(16, 12)]:
+		if eau[(roundi((q.y + d.y) / case_u) - j0) * cote + roundi((q.x + d.x) / case_u) - i0] != 0:
+			return false
+	return true
 
 
 ## Les ours nés du peuplement sont si rares qu'on n'en verrait presque jamais : la graine élit
@@ -1071,7 +1105,7 @@ func _bete_de_taniere(cx: int, cy: int, i0: int, j0: int, cote: int, eau: Packed
 	var especes: Array = c["par_espece"].keys()
 	var id: String = especes[rng.randi_range(0, especes.size() - 1)]
 	var permis: Array = c["par_espece"][id]["biomes"]
-	for _essai in 12:
+	for _essai in 60:
 		var di := rng.randi_range(4, n_morceau - 5)
 		var dj := rng.randi_range(4, n_morceau - 5)
 		var k := (1 + dj) * cote + 1 + di
@@ -1079,6 +1113,9 @@ func _bete_de_taniere(cx: int, cy: int, i0: int, j0: int, cote: int, eau: Packed
 		if eau[k] != 0 or not (biomes[k] in permis) or p.distance_to(depart) < float(conf.get("predateurs", {}).get("distance_depart_min_px", 0)):
 			continue
 		if part_du_biome(p, biomes[k], int(conf.get("faune", {}).get("rayon_seul_cases", 5))) < float(conf.get("faune", {}).get("part_min", 0.8)):
+			continue
+		# un ours sans place pour sa grotte ne serait pas posé : on cherche ailleurs dans le morceau
+		if _place_de_taniere(p, c, cx, cy, i0, j0, cote, eau, biomes, str(biomes[k]), res) == null:
 			continue
 		res.append({"id": id, "pos": p, "cle": "%d:%d:bete" % [cx, cy], "biome": biomes[k]})
 		return

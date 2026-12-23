@@ -2,6 +2,13 @@
   "note": "Notes de mises à jour montrées dans le petit onglet discret (rouleau de peau). La plus récente EN PREMIER. Une entrée par publication : id unique (date + lettre), date lisible, notes courtes pour un joueur (une phrase, sans jargon), chacune avec une icône (chemin sous assets/, 20x20 px fins conseillé). Marche à suivre : CLAUDE.md, section « Notes de mises à jour ».",
   "mises_a_jour": [
     {
+      "id": "2026-12-23d",
+      "date": "23 décembre, matin",
+      "notes": [
+        {"icone": "ui/mises_a_jour/taniere.png", "texte": "Chaque forêt, chaque montagne peut cacher une grotte d'ours : suis les traces de pattes pour la trouver."}
+      ]
+    },
+    {
       "id": "2026-12-23c",
       "date": "23 décembre, matin (3)",
       "notes": [
