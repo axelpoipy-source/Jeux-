@@ -19,6 +19,12 @@ var vus: Dictionary = {}
 var lieux: Dictionary = {}
 ## clé -> {"icone", "x", "y"} : repères posés par d'autres systèmes
 var marques: Dictionary = {}
+## clé -> {"symbole", "x", "y", "ecran"} : repères posés par le joueur lui-même (demande d'Axel du
+## 23/12) ; ecran : montré aussi à l'écran de jeu (scripts/epingles_ecran.gd)
+var epingles: Dictionary = {}
+## Tous les repères du joueur cachés d'un coup à l'écran de jeu, sans toucher au choix de chacun
+var epingles_a_l_ecran := true
+var _grandes: Dictionary = {}       # chemin -> dessin de repère deux fois plus grand (téléphone)
 var _sols: Dictionary = {}          # morceau -> PackedByteArray (n + 2)² : rang du terrain, marge d'une case
 var _images: Dictionary = {}        # morceau -> Image n x n (la carte dessinée de ce morceau)
 var _sales: Dictionary = {}         # morceaux dont le dessin est à refaire
@@ -215,6 +221,57 @@ func oublier(cle: String) -> void:
 	marques.erase(cle)
 
 
+## Le joueur pose un repère : symbole = id dans data/carte/atlas.json « epingles.symboles ». Rend sa clé,
+## ou "" si la carte en porte déjà autant que permis.
+func epingler(symbole: String, p: Vector2) -> String:
+	if epingles.size() >= int(conf.get("epingles", {}).get("max", 40)):
+		return ""
+	var k := 1
+	while epingles.has("e%d" % k):
+		k += 1
+	var cle := "e%d" % k
+	epingles[cle] = {"symbole": symbole, "x": p.x, "y": p.y, "ecran": true}
+	return cle
+
+
+func retirer_epingle(cle: String) -> void:
+	epingles.erase(cle)
+
+
+## Montre ou cache ce repère à l'écran de jeu. En montrer un alors que tous étaient cachés rouvre
+## l'œil de tous : sinon le toucher ne ferait rien de visible.
+func montrer_epingle(cle: String, oui: bool) -> void:
+	if epingles.has(cle):
+		epingles[cle]["ecran"] = oui
+		if oui:
+			epingles_a_l_ecran = true
+
+
+## Le dessin d'un repère du joueur, ou null si son symbole n'existe plus. grand : deux fois plus grand,
+## pour un téléphone.
+func dessin_epingle(cle: String, grand := false) -> Texture2D:
+	for s in conf.get("epingles", {}).get("symboles", []):
+		if s["id"] == epingles[cle]["symbole"]:
+			return image_epingle(str(s["icone"]), grand)
+	return null
+
+
+func image_epingle(chemin: String, grand := false) -> Texture2D:
+	var t := Donnees.texture(chemin)
+	if not grand or t == null:
+		return t
+	if not _grandes.has(chemin):
+		var g := ImageTexture.create_from_image(t.get_image())
+		g.set_size_override(Vector2i(t.get_size()) * 2)
+		_grandes[chemin] = g
+	return _grandes[chemin]
+
+
+## Ce qu'il faut de temps, à pied et à cette vitesse, pour aller de a à b (« 3 min »).
+func temps_de_marche(a: Vector2, b: Vector2, vitesse: float) -> String:
+	return str(conf.get("marche", "%d min")) % maxi(1, ceili(a.distance_to(b) / maxf(1.0, vitesse) / 60.0))
+
+
 ## Dessine en tâche de fond les morceaux dont la carte a changé (budget en microsecondes).
 func travailler(budget_us: int) -> void:
 	if _sales.is_empty():
@@ -326,7 +383,8 @@ func vers_dict() -> Dictionary:
 			if b[k] != 0:
 				bits[k >> 3] |= 1 << (k & 7)
 		v["%d,%d" % [m.x, m.y]] = Marshalls.raw_to_base64(bits)
-	return {"vus": v, "lieux": lieux, "marques": marques}
+	return {"vus": v, "lieux": lieux, "marques": marques,
+		"epingles": epingles, "epingles_a_l_ecran": epingles_a_l_ecran}
 
 
 func depuis_dict(d: Dictionary) -> void:
@@ -347,4 +405,6 @@ func depuis_dict(d: Dictionary) -> void:
 		_sales[m] = true
 	lieux = d.get("lieux", {})
 	marques = d.get("marques", {})
+	epingles = d.get("epingles", {})
+	epingles_a_l_ecran = bool(d.get("epingles_a_l_ecran", true))
 	_dernier = Vector2i(1 << 30, 0)
