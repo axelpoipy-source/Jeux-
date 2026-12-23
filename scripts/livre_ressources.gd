@@ -196,6 +196,13 @@ func _duree(s: float) -> String:
 ## À l'atelier : ce qu'on pose sur la peau, et le lieu ou l'outil demandés.
 func _facon_atelier(p: VBoxContainer, rec: Dictionary) -> void:
 	var r := _rangee(p)
+	var poste := Donnees.lieu_de_fabrication(rec)
+	if poste != "":
+		# dans la fenêtre du bâtiment ou du feu
+		_image(r, hud.dessin_objet(poste, 24), Vector2(28, 26))
+		_quantites(r, rec.get("cout", {}))
+		_texte(p, Donnees.ou_fabriquer(rec), 7, "roux_3", true)
+		return
 	_image(r, Donnees.texture("ui/icone_fabriquer.png"), Vector2(16, 20))
 	_quantites(r, rec.get("cout", {}))
 	var outil := str(rec.get("requiert", {}).get("outil", ""))

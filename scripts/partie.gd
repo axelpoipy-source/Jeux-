@@ -452,7 +452,7 @@ func recettes_visibles() -> Array:
 	ids.reverse()
 	for id in ids:
 		var r: Dictionary = par_id.get(id, {})
-		if not r.is_empty() and Etat.savoir_atteint(r) and not hors_atelier(r):
+		if not r.is_empty() and Etat.savoir_atteint(r) and (au_lieu(r) or not hors_atelier(r)):
 			res.append(r)
 	return res
 
@@ -461,6 +461,26 @@ func recettes_visibles() -> Array:
 ## dessus y ajoute tous les bâtiments, qui ont leur onglet à part).
 func hors_atelier(r: Dictionary) -> bool:
 	return r.get("camp_seulement", false)
+
+
+## Recette qui se fait dans la fenêtre d'un bâtiment ou d'un feu : seulement sur la carte vue de dessus.
+func au_lieu(_r: Dictionary) -> bool:
+	return false
+
+
+## La recette que ces pièces feraient dans la fenêtre d'un bâtiment (une ou plusieurs fois), ou {}.
+func recette_ailleurs(sol: Dictionary) -> Dictionary:
+	var pose := _pose(sol)
+	for r in Donnees.recettes:
+		if au_lieu(r) and Etat.savoir_atteint(r) and _memes_choses(r, pose):
+			return r
+	return {}
+
+
+## Les pièces posées sont-elles celles de cette recette, quel que soit leur nombre ?
+func _memes_choses(r: Dictionary, pose: Dictionary) -> bool:
+	var groupe := _par_famille(r["cout"], pose)
+	return groupe.size() == r["cout"].size() and groupe.has_all(r["cout"].keys())
 
 
 ## Atelier : le joueur a posé ces ressources au sol et combine. Rien n'est retiré du stock en
@@ -498,6 +518,12 @@ func combiner(sol: Dictionary, sur_place := false, choix := {}) -> Dictionary:
 	elif _couvre(r, pose) < fois or fois < 1:
 		return {"resultat": "manque"}
 	if r.is_empty():
+		# les bonnes choses, mais cela se fait dans la fenêtre d'un bâtiment ou d'un feu
+		var ailleurs := recette_ailleurs(pose)
+		if not ailleurs.is_empty():
+			Etat.decouvrir_recette(ailleurs["id"])
+			Etat.essayer("echec:fabriquer_lieu")
+			return {"resultat": "lieu", "recette": ailleurs, "raison": Donnees.ou_fabriquer(ailleurs)}
 		Etat.essayer("echec:combiner")
 		return {"resultat": "proche" if proche else "rate"}
 	Etat.decouvrir_recette(r["id"])
@@ -690,7 +716,7 @@ func presque_possibles(sol: Dictionary) -> Array:
 func recette_a_apprendre(sol: Dictionary) -> Dictionary:
 	var pose := _pose(sol)
 	for r in Donnees.recettes:
-		if not Etat.savoir_atteint(r) and _accord_choses(r, pose) > 0:
+		if not Etat.savoir_atteint(r) and (_accord_choses(r, pose) > 0 or (au_lieu(r) and _memes_choses(r, pose))):
 			return r
 	return {}
 

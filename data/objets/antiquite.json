@@ -1402,6 +1402,9 @@
       "id": "haut_fourneau",
       "nom": "haut fourneau",
       "role": "On y coule le fer liquide : deux fois plus de métal pour moins de bois.",
+      "tient_lieu_de": [
+        "bas_fourneau"
+      ],
       "plan": "jeu",
       "categorie": "camp",
       "sprite": {

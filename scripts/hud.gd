@@ -1331,6 +1331,7 @@ func _suivre_entree(tenu: bool) -> void:
 func _agir() -> void:
 	if partie == null or partie.humain == null:
 		return
+	partie.set("_touche", null)       # le bouton main : le geste rapide, pas la fenêtre
 	if _vivre_a_manger():
 		utiliser_main()
 		return
@@ -1344,6 +1345,10 @@ func _agir() -> void:
 		return
 	var v: Dictionary = _selection.verifier() if _selection.has_method("verifier") else {}
 	# trop peu de chasseurs : on y va quand même, le meneur appellera les siens sur place
+	if partie.has_method("ouvre_un_poste") and partie.humain.peut_travailler() and partie.ouvre_un_poste(_selection, false):
+		rebondir(_bouton_agir)
+		partie.humain.aller_agir(_selection)      # la fenêtre du bâtiment dit elle-même ce qui manque
+		return
 	if not v.get("ok", true) and not v.get("manque_chasseurs", false):
 		secouer(_bouton_agir)
 		if v.get("trop_lourd", false):
@@ -3504,7 +3509,7 @@ func ajouter_icone_lieu(parent: Control, r: Dictionary) -> void:
 	ic.texture = tex
 	ic.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
 	ic.custom_minimum_size = Vector2(12, 12)
-	ic.tooltip_text = "Près : " + nom
+	ic.tooltip_text = "Près : " + nom if Donnees.lieu_de_fabrication(r) == "" else Donnees.ou_fabriquer(r)
 	ic.mouse_filter = Control.MOUSE_FILTER_PASS
 	parent.add_child(ic)
 
@@ -4758,7 +4763,8 @@ func _source_piste(parent: Control, s: Dictionary) -> void:
 	fleche.text = "‹"
 	fleche.add_theme_color_override("font_color", _encre("ciel_2"))
 	r.add_child(fleche)
-	var t: Texture2D = Donnees.texture("ui/icone_fabriquer.png") if s.has("recette") else _icone_objet(str(s["objet"]), 14)
+	var lieu := Donnees.lieu_de_fabrication(s["recette"]) if s.has("recette") else ""
+	var t: Texture2D = _icone_objet(lieu if lieu != "" else str(s["objet"]), 14) if lieu != "" or not s.has("recette") else Donnees.texture("ui/icone_fabriquer.png")
 	if t:
 		var tr := TextureRect.new()
 		tr.texture = t

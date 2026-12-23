@@ -352,11 +352,19 @@ func _refus_partout() -> void:
 	root.get_node("Technologies").etats["emmanchement"] = {"etat": "maitrisee"}
 	E.recettes_connues["cuire_resine"] = true
 	at._maj_apercu()
-	verifier(at.choix.size() == 1 and at._choix.get_child(0).find_child("Fois", true, false).text == "1/2", "la colle se montre : 1/2")
-	verifier(dit.call(func(): at.combiner(0)) == "Résine : il en faut 2, tu en as posé 1", "la toucher dit : « %s »" % dit.call(func(): at.combiner(0)))
+	# la colle se cuit au feu (demande d'Axel, 23/12) : la case montre où aller
+	verifier(at.choix.size() == 1 and at._choix.get_child(0).find_child("Lieu", true, false) != null, "la colle se montre, avec le feu")
+	verifier(dit.call(func(): at.combiner(0)) == "Touche un feu allumé", "la toucher dit : « %s »" % dit.call(func(): at.combiner(0)))
 	verifier(E.quantite("resine") == 2, "rien n'est pris")
-	at.poser("resine", 1)
-	verifier(at.choix.size() == 1 and at.choix[0]["exacte"], "avec la deuxième, la colle se fait")
+	at.vider()
+	E.inventaire = {"fibres": 3}
+	root.get_node("Technologies").etats["cordes_fibres"] = {"etat": "maitrisee"}
+	E.recettes_connues["tordre_cordelette"] = true
+	at.poser("fibres", 2)
+	verifier(at.choix.size() == 1 and at._choix.get_child(0).find_child("Fois", true, false).text == "2/3", "la cordelette se montre : 2/3")
+	verifier("il en faut 3, tu en as posé 2" in dit.call(func(): at.combiner(0)), "la toucher dit : « %s »" % dit.call(func(): at.combiner(0)))
+	at.poser("fibres", 1)
+	verifier(at.choix.size() == 1 and at.choix[0]["exacte"], "avec la troisième, la cordelette se fait")
 	E.recettes_connues = livre
 	hud.fermer_panneau()
 	verifier(not mots.visible or dit.call(func(): hud._placer_phrase()) == "", "la phrase part avec la fenêtre")

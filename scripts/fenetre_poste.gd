@@ -38,6 +38,13 @@ func construire(h: Node, p: Node) -> void:
 	add_theme_constant_override("separation", 4)
 	var nom := str(p.def.get("nom", "Atelier"))
 	hud._titre(self, nom.left(1).to_upper() + nom.substr(1))
+	if not p.has_meta("choix_fenetre"):
+		# à la première ouverture, ce qu'on a déjà de quoi faire
+		var o := _options()
+		for i in o.size():
+			if Etat.possede(o[i].get("entree", {})):
+				_choix = i
+				break
 	var t := _transformation()
 	if t.is_empty():
 		hud._ligne(self, "…", "ciel_3", 200)
@@ -81,9 +88,12 @@ func construire(h: Node, p: Node) -> void:
 	# plusieurs savoir-faire : une vignette par transformation (ce qui entre -> ce qui sort)
 	var connues := _options()
 	if connues.size() > 1:
-		var rang := HBoxContainer.new()
-		rang.alignment = BoxContainer.ALIGNMENT_CENTER
-		rang.add_theme_constant_override("separation", 3)
+		var rang := GridContainer.new()
+		rang.name = "Choix"
+		rang.columns = mini(connues.size(), int(_conf.get("choix_par_rang", 11)))
+		rang.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		rang.add_theme_constant_override("h_separation", 3)
+		rang.add_theme_constant_override("v_separation", 3)
 		add_child(rang)
 		for i in connues.size():
 			rang.add_child(_vignette(connues[i], i))
@@ -97,9 +107,19 @@ func construire(h: Node, p: Node) -> void:
 	add_child(bas)
 	_b_un = _bouton_icone(bas, "ui/icone_agir.png", "×1", func(): lancer(1))
 	_b_tout = _bouton_icone(bas, "ui/icone_agir.png", "Tout", func(): lancer(_possibles()))
+	if p.geste_propre():
+		# le feu garde son geste : le nourrir, s'y réchauffer
+		var cout: Dictionary = p.cout_action()
+		var ic := Donnees.icone_ressource(cout.keys()[0]) if not cout.is_empty() else "ui/icone_camp.png"
+		var b := _bouton_icone(bas, ic, str(p.def.get("mot_fenetre", "")), func():
+			if not _en_cours and hud.partie.geste_au_lieu(poste):
+				hud.rebondir(_batiment)
+				_maj())
+		b.name = "Geste"
+		b.tooltip_text = str(p.def.get("libelle_action", ""))
 	# sa page du livre : à quoi il sert, avec quoi il fait quoi
 	var bat := Repertoire.recette_de(str(p.def.get("id", "")))
-	if not bat.is_empty():
+	if bat.get("camp", false):
 		_bouton_icone(bas, "ui/icone_livre.png", "?", func(): hud.ouvrir_batiment(str(bat["id"]))).name = "Livre"
 	hud.expliquer(_b_un, _pourquoi)
 	hud.expliquer(_b_tout, _pourquoi)
@@ -142,7 +162,7 @@ func _possibles() -> int:
 
 
 func _saison_ok() -> bool:
-	var c: Dictionary = poste.def["camp"]
+	var c: Dictionary = poste._camp()      # un feu n'en a pas
 	return not c.has("saisons") or Etat.saison().get("id", "") in c["saisons"]
 
 
@@ -150,7 +170,7 @@ func _saison_ok() -> bool:
 ## fenêtre (le monde est en pause pendant qu'elle est ouverte).
 func _duree_geste() -> float:
 	var dm: Array = _conf.get("duree_s", [1.0, 3.0])
-	return clampf(float(poste.duree_usage()) * float(_conf.get("facteur_duree", 0.5)), float(dm[0]), float(dm[1]))
+	return clampf(float(_transformation().get("duree", poste.duree_usage())) * float(_conf.get("facteur_duree", 0.5)), float(dm[0]), float(dm[1]))
 
 
 ## Lance n gestes de suite (n = 1, ou tout ce que le stock permet).
@@ -170,12 +190,19 @@ func _pourquoi() -> String:
 	if not _saison_ok():
 		return "Pas en cette saison"
 	if not _peut():
-		return "Il manque : " + Etat.manquants(_transformation().get("entree", {}))
+		return _ce_qui_manque()
 	return hud.mot_refus("une_fois")
 
 
 func _peut() -> bool:
-	return _saison_ok() and Etat.possede(_transformation().get("entree", {}))
+	var t := _transformation()
+	return not t.is_empty() and _saison_ok() and Etat.outil_recette_manquant(t) == "" and Etat.possede(t.get("entree", {}))
+
+
+## Un outil d'abord (un pot pour la soupe : il ne s'use pas), puis les ressources.
+func _ce_qui_manque() -> String:
+	var outil := Etat.outil_recette_manquant(_transformation())
+	return outil if outil != "" else "Il manque : " + Etat.manquants(_transformation().get("entree", {}))
 
 
 func _commencer() -> void:
@@ -287,7 +314,7 @@ func _maj() -> void:
 		elif _en_cours:
 			_etat.text = ("Au travail… (%d)" % _restant) if _restant > 1 else "Au travail…"
 		elif not ok:
-			_etat.text = "Il manque : " + Etat.manquants(e)
+			_etat.text = _ce_qui_manque()
 		elif _faits > 0:
 			_etat.text = "+ " + Donnees.texte_cout(t.get("sortie", {})) + (" ×%d" % _faits if _faits > 1 else "")
 		else:
@@ -304,11 +331,11 @@ func _colonne(parent: Control) -> VBoxContainer:
 
 
 ## Une case cousue par ressource (icône en grand, quantité par geste), un mot dessous
-## (entrées : en réserve / il faut ; sorties : en réserve). Plus de trois : sur deux colonnes.
+## (entrées : en réserve / il faut ; sorties : en réserve). Plus de deux : sur deux colonnes.
 func _cases(parent: Control, q: Dictionary, entree: bool) -> Array:
 	var res := []
 	var grille := GridContainer.new()
-	grille.columns = 2 if q.size() > 3 else 1
+	grille.columns = 2 if q.size() > 2 else 1
 	grille.add_theme_constant_override("h_separation", 3)
 	grille.add_theme_constant_override("v_separation", 1)
 	parent.add_child(grille)
@@ -376,7 +403,17 @@ func _vignette(t: Dictionary, i: int) -> Button:
 	for s in sortie:
 		noms.append(Donnees.nom_ressource(s))
 	b.tooltip_text = ", ".join(noms) if t.get("entree", {}).is_empty() else "%s ‹ %s" % [", ".join(noms), Donnees.texte_cout(t["entree"])]
-	if not Etat.possede(t.get("entree", {})):
+	# deux façons de faire la même chose (colle d'écorce ou de résine) : ce qui entre, dans le coin
+	if _options().any(func(o): return o != t and o.get("sortie", {}).keys() == sortie.keys()) and not t.get("entree", {}).is_empty():
+		var coin := TextureRect.new()
+		coin.texture = Donnees.dessin_ressource(t["entree"].keys()[0])
+		coin.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		coin.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		coin.position = Vector2(13, 13)
+		coin.size = Vector2(11, 11)
+		coin.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		b.add_child(coin)
+	if not Etat.possede(t.get("entree", {})) or Etat.outil_recette_manquant(t) != "":
 		b.modulate = Color(1, 1, 1, 0.6)
 	return b
 

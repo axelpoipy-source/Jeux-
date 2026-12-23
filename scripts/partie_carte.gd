@@ -1009,6 +1009,7 @@ func objet_a_portee(h: Node2D) -> Node:
 func agir_le_plus_proche() -> void:
 	if humain == null or humain.occupe():
 		return
+	_touche = null
 	var o = objet_a_portee(humain)
 	if o == null:
 		if TriRamassage.actif():
@@ -1117,7 +1118,10 @@ func agir_sur(o: Node, h: Node2D = null) -> void:
 			Etat.refuser_pour("enfant")
 		return
 	# bâtiment de production : sa fenêtre montre le travail (cases d'entrée, flèche, cases de sortie)
-	if h == humain and hud and hud.fenetres_postes and o.has_method("est_poste") and o.est_poste():
+	var au_doigt := h == humain and _touche == o
+	if h == humain:
+		_touche = null
+	if h == humain and h.peut_travailler() and ouvre_un_poste(o, au_doigt):
 		hud.ouvrir_poste(o)
 		return
 	# zone de stockage : le sac d'un côté, la réserve du camp de l'autre
@@ -1186,7 +1190,10 @@ func toucher_monde(point: Vector2) -> bool:
 		elif proche and is_instance_valid(proche):
 			hud.marquer_cible(proche)
 			var vp: Dictionary = proche.verifier() if proche.has_method("verifier") else {}
-			if not vp.get("ok", true) and not vp.get("manque_chasseurs", false):
+			_touche = proche
+			if humain.peut_travailler() and ouvre_un_poste(proche, true):
+				humain.aller_agir(proche, false)      # sa fenêtre dit elle-même ce qui manque
+			elif not vp.get("ok", true) and not vp.get("manque_chasseurs", false):
 				if vp.get("trop_lourd", false):
 					Etat.sac_plein.emit()
 				else:
@@ -1207,6 +1214,7 @@ func toucher_monde(point: Vector2) -> bool:
 	var o = monde.objet_sous(point)
 	if o:
 		hud.marquer_cible(o)
+		_touche = o
 		humain.aller_agir(o, courir)
 		return false
 	humain.aller_vers(point, courir)
@@ -1435,7 +1443,55 @@ func annuler_placement() -> void:
 ## Vue de dessus : tous les bâtiments ont leur onglet à part (plans fantômes, demande d'Axel du
 ## 21/12) ; la peau de l'atelier ne les fait plus.
 func hors_atelier(r: Dictionary) -> bool:
-	return r.get("camp_seulement", false) or r.get("camp", false)
+	return r.get("camp_seulement", false) or r.get("camp", false) or au_lieu(r)
+
+
+## Ce qui demande un bâtiment ou un feu se fait dans sa fenêtre (demande d'Axel, 23/12).
+func au_lieu(r: Dictionary) -> bool:
+	return Donnees.lieu_de_fabrication(r) != ""
+
+
+## Une recette choisie dans la fenêtre du bâtiment ou du feu o : payée, faite, notée au livre.
+func faire_au_lieu(o: Node, id: String) -> bool:
+	var r: Dictionary = camp.recette(id)
+	if r.is_empty() or not is_instance_valid(o) or not Donnees.tient_lieu(o.def, Donnees.lieu_de_fabrication(r)) \
+			or o.eteint or o.epuise or not Etat.savoir_atteint(r) or Etat.outil_recette_manquant(r) != "" \
+			or Etat.membres.size() < int(r.get("membres_min", 0)) or not Etat.possede(r.get("cout", {})):
+		return false
+	if Etat.invite:
+		Etat.pour_hote.emit("au_lieu", [monde.reference(o), id], true)
+	Etat.decouvrir_recette(id)
+	Etat.retirer(r.get("cout", {}))
+	_terminer_recette(r)
+	Etat.essayer("fait:travailler")
+	return true
+
+
+## Le geste propre d'un feu, depuis sa fenêtre : le nourrir, s'y réchauffer. Fait aussitôt, la fenêtre reste ouverte.
+func geste_au_lieu(o: Node) -> bool:
+	if not is_instance_valid(o) or not o.est_interactif() or humain == null:
+		return false
+	var v: Dictionary = o.verifier()
+	if not v["ok"]:
+		Etat.refuser(v["raison"])
+		return false
+	if Etat.invite:
+		ensemble.agir(o)
+	else:
+		o.agir(humain.membre_id)
+	return true
+
+
+## Le personnage ouvre-t-il la fenêtre de o ? Toujours pour un bâtiment et pour un feu qui ne se nourrit pas.
+## Un feu qui se nourrit garde son geste rapide : le bouton main (ou Espace) y met du bois, le toucher
+## ouvre sa fenêtre. Éteint, il se rallume d'abord.
+func ouvre_un_poste(o: Node, au_doigt: bool) -> bool:
+	if hud == null or not hud.fenetres_postes or not o.has_method("est_poste") or not o.est_poste():
+		return false
+	return au_doigt or not o.geste_propre() or o.cout_action().is_empty()
+
+
+var _touche: Node = null      # l'objet que le doigt ou la souris vient de toucher (et non le bouton main)
 
 
 ## À quelle distance du feu, de la grotte… une recette se fait (data/controles.json « lieux »).

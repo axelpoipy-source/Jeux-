@@ -320,7 +320,7 @@ func _verifier(meneur: bool) -> Dictionary:
 			return {"ok": false, "raison": "Il manque : " + Donnees.texte_cout(carte.camp.manque(self))}
 		return {"ok": true, "raison": ""}
 	if _camp().has("transformations"):
-		return _verifier_poste()
+		return _verifier_poste(meneur)
 	# le savoir d'abord : des graviers de torrent ne se lavent qu'une fois qu'on sait ce qu'on y cherche
 	var req: Dictionary = def.get("requiert", {})
 	if req.has("debloque") and not Technologies.est_debloque(req["debloque"]):
@@ -360,7 +360,7 @@ func _camp() -> Dictionary:
 
 ## Poste de travail du camp (foyer, séchoir, four…) : la saison convient et une transformation est
 ## possible avec le stock.
-func _verifier_poste() -> Dictionary:
+func _verifier_poste(meneur := true) -> Dictionary:
 	var c: Dictionary = def["camp"]
 	if c.has("saisons") and not (Etat.saison().get("id", "") in c["saisons"]):
 		return {"ok": false, "raison": "Pas en cette saison."}
@@ -375,6 +375,8 @@ func _verifier_poste() -> Dictionary:
 			return {"ok": true, "raison": ""}
 		if manque.is_empty():
 			manque = t.get("entree", {})
+	if meneur and _recettes_ici().any(func(t): return Etat.possede(t["entree"])):
+		return {"ok": true, "raison": ""}      # une hache à couler au four, choisie dans la fenêtre
 	return {"ok": false, "raison": "Il manque : " + Etat.manquants(manque)}
 
 
@@ -437,11 +439,28 @@ func _en_a_assez(t: Dictionary) -> bool:
 ## (Hud.ouvrir_poste) : poste du camp qui n'est pas un marchand et dont on connaît un savoir-faire.
 func est_poste() -> bool:
 	var c := _camp()
-	return c.has("transformations") and not c.get("choix", false) and not _transformations_connues().is_empty()
+	if c.get("choix", false):
+		return false
+	return c.has("transformations") and not _transformations_connues().is_empty() or not _recettes_ici().is_empty()
+
+
+## Les recettes que l'on sait faire et qui se font ici (feu, four de fondeur…), en savoir-faire de poste.
+## Un feu éteint n'en fait aucune. Les villageois n'en font pas d'eux-mêmes : le joueur les choisit.
+func _recettes_ici() -> Array:
+	if eteint or epuise or not chantier.is_empty():
+		return []
+	return Donnees.recettes_du_lieu(def).filter(func(r): return Etat.savoir_atteint(r)).map(Donnees.en_transformation)
+
+
+## Geste propre d'un feu (le nourrir, s'y réchauffer), qui garde son bouton dans la fenêtre.
+func geste_propre() -> bool:
+	return not _camp().has("transformations") and def.has("action")
 
 
 ## Un geste au poste avec la transformation t choisie (entrée du stock -> sortie au stock).
 func transformer(t: Dictionary) -> bool:
+	if t.has("recette"):
+		return carte.heros.partie.faire_au_lieu(self, str(t["recette"]))
 	if not (t in _transformations_connues()) or not Etat.possede(t.get("entree", {})):
 		return false
 	Etat.retirer(t.get("entree", {}))
@@ -456,7 +475,8 @@ func transformer(t: Dictionary) -> bool:
 
 ## Les offres que l'on sait faire à ce poste (marchands : ce qu'on peut échanger).
 func offres() -> Array:
-	return _transformations_connues()
+	var c := _camp()
+	return (_transformations_connues() if c.has("transformations") else []) + ([] if c.get("choix", false) else _recettes_ici())
 
 
 ## Un échange choisi dans la fenêtre : l'offre t (entrée -> sortie), si le stock le permet.

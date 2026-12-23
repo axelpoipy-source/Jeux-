@@ -640,6 +640,8 @@ func _cible_evenement(ev: String) -> Dictionary:
 func _cible_source(s: Dictionary, prof: int) -> Dictionary:
 	if s.has("recette"):
 		return _cible_recette(s["recette"], prof)
+	if s.has("entree") and not s.get("chaque_jour", false):
+		return _cible_poste(s, prof)
 	if s.has("objet"):
 		var oid := str(s["objet"])
 		var o := _objet_proche(func(o): return str(o.def.get("id", "")) == oid)
@@ -658,7 +660,29 @@ func _cible_recette(r: Dictionary, prof: int) -> Dictionary:
 	for res in cout:
 		if Etat.disponible(str(res)) < int(cout[res]):
 			return _cible_ressource(str(res), prof + 1)
-	return {"ui": "fabriquer"}
+	var lieu := Donnees.lieu_de_fabrication(r)
+	return {"ui": "fabriquer"} if lieu == "" else _cible_lieu(lieu, prof)
+
+
+## Le bâtiment ou le feu où cela se fait : allumé d'abord, éteint sinon (on le rallume) ; aucun -> le bâtir.
+func _cible_lieu(lieu: String, prof: int) -> Dictionary:
+	for eteint in [false, true]:
+		var o := _objet_proche(func(o): return Donnees.tient_lieu(o.def, lieu) and o.eteint == eteint and o.chantier.is_empty())
+		if o != null:
+			return {"objet": o}
+	if prof < PROFONDEUR_MAX:
+		var bat := Repertoire.recette_de(lieu)
+		if not bat.is_empty():
+			return _cible_recette(bat, prof + 1)
+	return {}
+
+
+## Ce qu'un poste du camp transforme (le cuir, au cadre à tanner) : ce qui y entre, puis le poste.
+func _cible_poste(s: Dictionary, prof: int) -> Dictionary:
+	for res in s.get("entree", {}):
+		if Etat.disponible(str(res)) < int(s["entree"][res]):
+			return _cible_ressource(str(res), prof + 1)
+	return _cible_lieu(str(s["objet"]), prof)
 
 
 ## Bâtiment : son savoir d'abord, puis la fenêtre Bâtiments pour poser son plan, puis ce qui manque au
@@ -705,6 +729,8 @@ func _cible_ressource(res: String, prof: int) -> Dictionary:
 	for s in Pistes.sources(res):
 		if s.has("recette"):
 			return _cible_recette(s["recette"], prof)
+		if s.has("entree") and not s.get("chaque_jour", false):
+			return _cible_poste(s, prof)
 	return {}
 
 

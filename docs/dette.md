@@ -375,6 +375,11 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 - Le choix règle la main du joueur (cueillir, abattre, miner) ; chasser et pêcher dépendent toujours de l'outil en main, et les villageois suivent leur tâche. Un arbre qui donne bois et feuilles est abattu dès que l'un des deux est coché, hache en main. Toucher un objet précis le prend toujours.
 - L'icône du bouton est dessinée par code (`outils/assets_hud_discret.py`).
 
+## Fabriquer dans la fenêtre des bâtiments (23/12)
+- Le pot et la viande séchée se font encore au simple feu, au même prix qu'au four de potier (avant la roue) et au séchoir : un débutant n'est pas bloqué, et la tribu peut y travailler seule dans ces bâtiments.
+- La fenêtre d'un feu le montre sans ses flammes.
+- Les villageois ne font pas d'eux-mêmes les recettes d'un feu, ni les outils coulés ou forgés : le joueur les choisit.
+
 ## Calendrier (23/12)
 - Un mois ne dure que 4 journées (une saison en dure 12), alors qu'un personnage vieillit d'un an par journée (choix d'Axel du 20/12) : l'an du calendrier et l'âge des gens ne comptent pas la même chose.
 - L'année est un numéro qui part de 1, pas une date réelle : les savoirs couvrent des centaines de milliers d'années, une vraie date sauterait à chaque découverte.
