@@ -28,6 +28,7 @@
       },
       "portee_action_px": 8,
       "action": "echanger",
+      "priorite_action": 6,
       "libelle_action": "Échanger avec les marchands",
       "duree_usage": 3.0,
       "camp": {
@@ -223,6 +224,7 @@
       },
       "portee_action_px": 8,
       "action": "echanger",
+      "priorite_action": 6,
       "libelle_action": "Échanger avec les marchands",
       "duree_usage": 3.0,
       "camp": {
@@ -418,6 +420,7 @@
       },
       "portee_action_px": 8,
       "action": "echanger",
+      "priorite_action": 6,
       "libelle_action": "Échanger avec les marchands",
       "duree_usage": 3.0,
       "camp": {
@@ -607,6 +610,7 @@
       },
       "portee_action_px": 8,
       "action": "echanger",
+      "priorite_action": 6,
       "libelle_action": "Échanger avec les marchands",
       "duree_usage": 3.0,
       "camp": {
@@ -793,6 +797,7 @@
       },
       "portee_action_px": 8,
       "action": "echanger",
+      "priorite_action": 6,
       "libelle_action": "Échanger avec les marchands",
       "duree_usage": 3.0,
       "camp": {
@@ -1198,6 +1203,7 @@
         }
       },
       "action": "echanger",
+      "priorite_action": 6,
       "libelle_action": "Échanger avec le marchand",
       "duree_usage": 3.0,
       "portee_action_px": 10,
