@@ -1,113 +1,1465 @@
 {
-  "note": "Outil tenu en main pendant les gestes (demande d'Axel du 20/12 : le personnage se sert VISIBLEMENT de l'outil qu'il a en main). Quand le personnage dirigé fait un geste que sert l'outil en main, il joue l'animation « corps » (feuille sans outil dessiné) et l'outil est dessiné dans sa main, image par image, d'après « mains ». Les sections « mains » et « outils » sont produites par outils/outils_en_main.py (suivi de la main dans les feuilles, outils tournés par pas de 360/angles degrés) : relancer ce script après avoir changé une feuille, ajouté un outil ou une animation ici.",
+  "note": "Outil tenu en main pendant les gestes (demandes d'Axel des 20/12 et 23/12 : on se sert VISIBLEMENT de l'outil en main, chacun avec son geste). Le jeu (scripts/outillage.gd) compose le « mouvement » de l'outil avec les attitudes du corps (« poses ») et dessine l'outil dans la main image par image. Les sections « mains », « repos », « poses » et « outils » sont produites par outils/outils_en_main.py : le relancer après avoir changé une feuille ou ajouté un outil.",
   "animations": {
-    "note": "Animation de geste (personnage.gestes) -> geste qu'un outil doit servir (bloc « outil.gestes » de la ressource) et animations de corps jouées à la place, avec l'outil en main : la première que la feuille du personnage a, non vide et suivie dans « mains ». « vitesse » : facteur de cadence du corps.",
+    "note": "Animation de geste (personnage.gestes) -> geste qu'un outil doit servir (bloc « outil.gestes » de la ressource) et mouvement joué avec l'outil en main (« mouvements ») : celui de l'outil dans « par_outil », sinon « mouvement ».",
     "abattre": {
       "geste": "abattre",
-      "corps": [
-        "cueillir_haut",
-        "cueillir"
-      ],
-      "vitesse": 1.4
+      "mouvement": "hache",
+      "par_outil": {
+        "biface": "coup_court"
+      }
     },
     "frapper": {
       "geste": "abattre",
-      "corps": [
-        "cueillir_haut",
-        "cueillir"
-      ],
-      "vitesse": 1.4
+      "mouvement": "hache",
+      "par_outil": {
+        "biface": "coup_court"
+      }
     },
     "miner": {
       "geste": "miner",
-      "corps": [
-        "cueillir_haut",
-        "cueillir"
-      ],
-      "vitesse": 1.4
+      "mouvement": "pic",
+      "par_outil": {
+        "percuteur": "percuteur"
+      }
     },
     "miner_percuteur": {
       "geste": "miner",
-      "corps": [
-        "cueillir_haut",
-        "cueillir"
-      ],
-      "vitesse": 1.4
+      "mouvement": "pic",
+      "par_outil": {
+        "percuteur": "percuteur"
+      }
     },
     "miner_pic_pierre": {
       "geste": "miner",
-      "corps": [
-        "cueillir_haut",
-        "cueillir"
-      ],
-      "vitesse": 1.4
+      "mouvement": "pic",
+      "par_outil": {
+        "percuteur": "percuteur"
+      }
     },
     "miner_pic_andouiller": {
       "geste": "miner",
-      "corps": [
-        "cueillir_haut",
-        "cueillir"
-      ],
-      "vitesse": 1.4
+      "mouvement": "pic",
+      "par_outil": {
+        "percuteur": "percuteur"
+      }
     },
     "lancer": {
       "geste": "chasser",
-      "corps": [
-        "cueillir_haut",
-        "cueillir"
-      ],
-      "vitesse": 1.5
+      "mouvement": "coup_court",
+      "par_outil": {
+        "lance": "estoc",
+        "lance_bronze": "estoc",
+        "epieu": "estoc",
+        "arc": "tir_arc",
+        "propulseur": "tir_propulseur"
+      }
     },
     "chasser": {
       "geste": "chasser",
-      "corps": [
-        "cueillir_haut",
-        "cueillir"
-      ],
-      "vitesse": 1.5
+      "mouvement": "coup_court",
+      "par_outil": {
+        "lance": "estoc",
+        "lance_bronze": "estoc",
+        "epieu": "estoc",
+        "arc": "tir_arc",
+        "propulseur": "tir_propulseur"
+      }
     },
     "pecher": {
       "geste": "pecher",
-      "corps": [
-        "cueillir_haut",
-        "cueillir"
-      ],
-      "vitesse": 1.1
+      "mouvement": "harpon",
+      "par_outil": {
+        "filet": "filet",
+        "hamecon": "hamecon"
+      }
     },
     "laver": {
       "geste": "laver",
-      "corps": [
-        "cueillir",
-        "cueillir_haut"
-      ],
-      "vitesse": 0.8
+      "mouvement": "batee"
     },
     "cueillir": {
       "geste": "cueillir",
-      "corps": [
-        "cueillir",
-        "cueillir_haut"
-      ],
-      "vitesse": 1.0
+      "mouvement": "faucille",
+      "par_outil": {
+        "panier": "panier"
+      }
     },
     "cueillir_haut": {
       "geste": "cueillir",
-      "corps": [
-        "cueillir_haut",
-        "cueillir"
-      ],
-      "vitesse": 1.0
+      "mouvement": "faucille_haut",
+      "par_outil": {
+        "panier": "panier_haut"
+      }
+    }
+  },
+  "mouvements": {
+    "note": "Le geste de chaque outil (demande d'Axel, 23/12 : « une animation pour la lance et tous les outils »). duree : un coup, en secondes (le jeu l'ajuste pour finir un nombre entier de coups avec le geste) ; impact : instant du coup (son, éclats). cles : à l'instant t, pose du corps (« poses »), angle de l'outil [de profil, de face, de dos] ou le même partout (degrés, 0 = devant à droite, 90 = vers le bas), avance : l'outil glisse dans l'axe, corps : le personnage se fend vers la cible, ecart [x, y], corde : arc bandé (ou mou de la ligne), ligne : 0 à 1, la ligne à pêcher va à l'eau, trait : angle de la flèche ou de la sagaie prête à partir, tenu_a : outil tenu ailleurs que dans la main, cache : l'outil n'est plus en main. part : ce qui part de la main (« projectiles »), à l'instant t, vers le point visé à « hauteur » du sol. devant : arme pointée devant soi (de dos, elle passe derrière le corps). Unités du monde.",
+    "estoc": {
+      "duree": 0.85,
+      "impact": 0.36,
+      "devant": true,
+      "cles": [
+        {
+          "t": 0,
+          "pose": "repos",
+          "angle": [
+            -4,
+            78,
+            -80
+          ],
+          "avance": 0,
+          "corps": 0
+        },
+        {
+          "t": 0.14,
+          "pose": "repos",
+          "angle": [
+            -8,
+            84,
+            -86
+          ],
+          "avance": -6,
+          "corps": -2
+        },
+        {
+          "t": 0.28,
+          "pose": "repos",
+          "angle": [
+            -8,
+            84,
+            -86
+          ],
+          "avance": -7,
+          "corps": -2.5
+        },
+        {
+          "t": 0.36,
+          "pose": "fente",
+          "angle": [
+            0,
+            84,
+            -84
+          ],
+          "avance": 5,
+          "corps": 5
+        },
+        {
+          "t": 0.42,
+          "pose": "fente",
+          "angle": [
+            0,
+            84,
+            -84
+          ],
+          "avance": 7,
+          "corps": 6
+        },
+        {
+          "t": 0.56,
+          "pose": "fente",
+          "angle": [
+            0,
+            84,
+            -84
+          ],
+          "avance": 5,
+          "corps": 5
+        },
+        {
+          "t": 0.68,
+          "pose": "repos",
+          "angle": [
+            -4,
+            78,
+            -80
+          ],
+          "avance": -2,
+          "corps": 1
+        },
+        {
+          "t": 0.85,
+          "pose": "repos",
+          "angle": [
+            -4,
+            78,
+            -80
+          ],
+          "avance": 0,
+          "corps": 0
+        }
+      ]
+    },
+    "tir_arc": {
+      "duree": 1.4,
+      "impact": 0.98,
+      "devant": true,
+      "part": {
+        "t": 0.98,
+        "quoi": "fleche",
+        "hauteur": 7
+      },
+      "cles": [
+        {
+          "t": 0,
+          "pose": "repos",
+          "angle": [
+            40,
+            100,
+            -60
+          ],
+          "corde": 0
+        },
+        {
+          "t": 0.18,
+          "pose": "tendu",
+          "angle": [
+            12,
+            90,
+            -84
+          ],
+          "corde": 0,
+          "trait": [
+            12,
+            90,
+            -84
+          ]
+        },
+        {
+          "t": 0.35,
+          "pose": "tendu",
+          "angle": [
+            0,
+            90,
+            -90
+          ],
+          "corde": 0,
+          "trait": [
+            0,
+            90,
+            -90
+          ]
+        },
+        {
+          "t": 0.75,
+          "pose": "tendu",
+          "angle": [
+            0,
+            90,
+            -90
+          ],
+          "corde": 8,
+          "trait": [
+            0,
+            90,
+            -90
+          ]
+        },
+        {
+          "t": 0.97,
+          "pose": "tendu",
+          "angle": [
+            0,
+            90,
+            -90
+          ],
+          "corde": 8.5,
+          "trait": [
+            0,
+            90,
+            -90
+          ]
+        },
+        {
+          "t": 0.98,
+          "pose": "tendu",
+          "angle": [
+            0,
+            90,
+            -90
+          ],
+          "corde": -1
+        },
+        {
+          "t": 1.05,
+          "pose": "tendu",
+          "angle": [
+            0,
+            90,
+            -90
+          ],
+          "corde": 0
+        },
+        {
+          "t": 1.25,
+          "pose": "tendu",
+          "angle": [
+            0,
+            90,
+            -90
+          ]
+        },
+        {
+          "t": 1.4,
+          "pose": "repos",
+          "angle": [
+            40,
+            100,
+            -60
+          ]
+        }
+      ]
+    },
+    "tir_propulseur": {
+      "duree": 1.2,
+      "impact": 0.62,
+      "devant": true,
+      "part": {
+        "t": 0.6,
+        "quoi": "sagaie",
+        "hauteur": 7
+      },
+      "cles": [
+        {
+          "t": 0,
+          "pose": "repos",
+          "angle": [
+            -60,
+            -60,
+            -60
+          ],
+          "corps": 0
+        },
+        {
+          "t": 0.2,
+          "pose": "haut",
+          "angle": [
+            -160,
+            -100,
+            -100
+          ],
+          "corps": -2,
+          "trait": [
+            -8,
+            82,
+            -82
+          ]
+        },
+        {
+          "t": 0.46,
+          "pose": "haut",
+          "angle": [
+            -170,
+            -110,
+            -110
+          ],
+          "corps": -3,
+          "trait": [
+            -4,
+            86,
+            -86
+          ]
+        },
+        {
+          "t": 0.54,
+          "pose": "haut",
+          "angle": [
+            -90,
+            -40,
+            -80
+          ],
+          "corps": 1,
+          "trait": [
+            0,
+            90,
+            -90
+          ]
+        },
+        {
+          "t": 0.6,
+          "pose": "tendu",
+          "angle": [
+            -15,
+            60,
+            -60
+          ],
+          "corps": 4
+        },
+        {
+          "t": 0.72,
+          "pose": "fente",
+          "angle": [
+            20,
+            85,
+            -40
+          ],
+          "corps": 5
+        },
+        {
+          "t": 0.95,
+          "pose": "fente",
+          "angle": [
+            25,
+            85,
+            -40
+          ],
+          "corps": 3
+        },
+        {
+          "t": 1.2,
+          "pose": "repos",
+          "angle": [
+            -60,
+            -60,
+            -60
+          ],
+          "corps": 0
+        }
+      ]
+    },
+    "coup_court": {
+      "duree": 0.7,
+      "impact": 0.3,
+      "cles": [
+        {
+          "t": 0,
+          "pose": "repos",
+          "angle": [
+            -30,
+            20,
+            -40
+          ],
+          "corps": 0
+        },
+        {
+          "t": 0.12,
+          "pose": "haut",
+          "angle": [
+            -60,
+            -30,
+            -60
+          ],
+          "corps": -2
+        },
+        {
+          "t": 0.24,
+          "pose": "haut",
+          "angle": [
+            -60,
+            -30,
+            -60
+          ],
+          "corps": -2
+        },
+        {
+          "t": 0.3,
+          "pose": "fente",
+          "angle": [
+            25,
+            80,
+            -60
+          ],
+          "corps": 5,
+          "avance": 2
+        },
+        {
+          "t": 0.44,
+          "pose": "fente",
+          "angle": [
+            35,
+            85,
+            -50
+          ],
+          "corps": 5,
+          "avance": 2
+        },
+        {
+          "t": 0.55,
+          "pose": "repos",
+          "angle": [
+            -10,
+            40,
+            -40
+          ],
+          "corps": 1
+        },
+        {
+          "t": 0.7,
+          "pose": "repos",
+          "angle": [
+            -30,
+            20,
+            -40
+          ],
+          "corps": 0
+        }
+      ]
+    },
+    "hache": {
+      "duree": 0.85,
+      "impact": 0.42,
+      "cles": [
+        {
+          "t": 0,
+          "pose": "tendu",
+          "angle": [
+            -40,
+            -10,
+            -50
+          ],
+          "corps": 0
+        },
+        {
+          "t": 0.14,
+          "pose": "haut",
+          "angle": [
+            -100,
+            -80,
+            -90
+          ],
+          "corps": -1
+        },
+        {
+          "t": 0.3,
+          "pose": "haut",
+          "angle": [
+            -140,
+            -115,
+            -115
+          ],
+          "corps": -2
+        },
+        {
+          "t": 0.37,
+          "pose": "tendu",
+          "angle": [
+            -50,
+            -10,
+            -60
+          ],
+          "corps": 2
+        },
+        {
+          "t": 0.42,
+          "pose": "tendu",
+          "angle": [
+            18,
+            70,
+            -15
+          ],
+          "corps": 3,
+          "avance": 1
+        },
+        {
+          "t": 0.56,
+          "pose": "tendu",
+          "angle": [
+            18,
+            70,
+            -15
+          ],
+          "corps": 3,
+          "avance": 1
+        },
+        {
+          "t": 0.64,
+          "pose": "tendu",
+          "angle": [
+            8,
+            58,
+            -24
+          ],
+          "corps": 1
+        },
+        {
+          "t": 0.85,
+          "pose": "tendu",
+          "angle": [
+            -40,
+            -10,
+            -50
+          ],
+          "corps": 0
+        }
+      ]
+    },
+    "pic": {
+      "duree": 1.0,
+      "impact": 0.5,
+      "cles": [
+        {
+          "t": 0,
+          "pose": "tendu",
+          "angle": [
+            -30,
+            0,
+            -50
+          ],
+          "corps": 0
+        },
+        {
+          "t": 0.16,
+          "pose": "haut",
+          "angle": [
+            -95,
+            -80,
+            -90
+          ],
+          "corps": -1
+        },
+        {
+          "t": 0.36,
+          "pose": "haut",
+          "angle": [
+            -145,
+            -115,
+            -115
+          ],
+          "corps": -2
+        },
+        {
+          "t": 0.44,
+          "pose": "tendu",
+          "angle": [
+            -40,
+            0,
+            -50
+          ],
+          "corps": 2
+        },
+        {
+          "t": 0.5,
+          "pose": "bas",
+          "angle": [
+            30,
+            75,
+            10
+          ],
+          "corps": 2
+        },
+        {
+          "t": 0.56,
+          "pose": "bas",
+          "angle": [
+            38,
+            82,
+            16
+          ],
+          "corps": 2
+        },
+        {
+          "t": 0.7,
+          "pose": "bas",
+          "angle": [
+            30,
+            75,
+            10
+          ],
+          "corps": 2
+        },
+        {
+          "t": 0.8,
+          "pose": "tendu",
+          "angle": [
+            0,
+            40,
+            -30
+          ],
+          "corps": 1
+        },
+        {
+          "t": 1.0,
+          "pose": "tendu",
+          "angle": [
+            -30,
+            0,
+            -50
+          ],
+          "corps": 0
+        }
+      ]
+    },
+    "percuteur": {
+      "duree": 0.6,
+      "impact": 0.26,
+      "cles": [
+        {
+          "t": 0,
+          "pose": "tendu",
+          "angle": 0,
+          "corps": 0
+        },
+        {
+          "t": 0.08,
+          "pose": "haut",
+          "angle": 0,
+          "corps": -1
+        },
+        {
+          "t": 0.2,
+          "pose": "haut",
+          "angle": 0,
+          "corps": -1
+        },
+        {
+          "t": 0.26,
+          "pose": "tendu",
+          "angle": 30,
+          "corps": 2,
+          "avance": 2
+        },
+        {
+          "t": 0.36,
+          "pose": "tendu",
+          "angle": 30,
+          "corps": 2,
+          "avance": 2
+        },
+        {
+          "t": 0.42,
+          "pose": "tendu",
+          "angle": 10,
+          "corps": 1
+        },
+        {
+          "t": 0.6,
+          "pose": "tendu",
+          "angle": 0,
+          "corps": 0
+        }
+      ]
+    },
+    "harpon": {
+      "duree": 1.8,
+      "impact": 0.62,
+      "devant": true,
+      "cles": [
+        {
+          "t": 0,
+          "pose": "haut",
+          "angle": [
+            38,
+            78,
+            -55
+          ],
+          "avance": -2,
+          "corps": 0
+        },
+        {
+          "t": 0.3,
+          "pose": "haut",
+          "angle": [
+            52,
+            82,
+            -62
+          ],
+          "avance": -4,
+          "corps": -1
+        },
+        {
+          "t": 0.54,
+          "pose": "haut",
+          "angle": [
+            52,
+            82,
+            -62
+          ],
+          "avance": -6,
+          "corps": -1
+        },
+        {
+          "t": 0.62,
+          "pose": "bas",
+          "angle": [
+            52,
+            82,
+            -62
+          ],
+          "avance": 4,
+          "corps": 3
+        },
+        {
+          "t": 0.72,
+          "pose": "bas",
+          "angle": [
+            52,
+            82,
+            -62
+          ],
+          "avance": 7,
+          "corps": 4
+        },
+        {
+          "t": 1.0,
+          "pose": "bas",
+          "angle": [
+            52,
+            82,
+            -62
+          ],
+          "avance": 6,
+          "corps": 4
+        },
+        {
+          "t": 1.3,
+          "pose": "bas",
+          "angle": [
+            40,
+            76,
+            -55
+          ],
+          "avance": -2,
+          "corps": 2
+        },
+        {
+          "t": 1.5,
+          "pose": "tendu",
+          "angle": [
+            20,
+            60,
+            -50
+          ],
+          "avance": 0,
+          "corps": 0
+        },
+        {
+          "t": 1.8,
+          "pose": "haut",
+          "angle": [
+            38,
+            78,
+            -55
+          ],
+          "avance": -2,
+          "corps": 0
+        }
+      ]
+    },
+    "filet": {
+      "duree": 3.2,
+      "impact": 0.95,
+      "part": {
+        "t": 0.52,
+        "quoi": "filet"
+      },
+      "cles": [
+        {
+          "t": 0,
+          "pose": "repos",
+          "angle": 90,
+          "ecart": [
+            0,
+            4
+          ]
+        },
+        {
+          "t": 0.22,
+          "pose": "repos",
+          "angle": 130,
+          "ecart": [
+            -6,
+            2
+          ],
+          "corps": -2
+        },
+        {
+          "t": 0.38,
+          "pose": "haut",
+          "angle": 60,
+          "ecart": [
+            -3,
+            2
+          ],
+          "corps": -2
+        },
+        {
+          "t": 0.5,
+          "pose": "tendu",
+          "angle": 0,
+          "corps": 4,
+          "cache": true
+        },
+        {
+          "t": 1.0,
+          "pose": "tendu",
+          "angle": 0,
+          "corps": 2,
+          "cache": true
+        },
+        {
+          "t": 1.5,
+          "pose": "bas",
+          "angle": 0,
+          "corps": 1,
+          "cache": true
+        },
+        {
+          "t": 1.9,
+          "pose": "repos",
+          "angle": 0,
+          "corps": -2,
+          "cache": true
+        },
+        {
+          "t": 2.2,
+          "pose": "bas",
+          "angle": 0,
+          "corps": 1,
+          "cache": true
+        },
+        {
+          "t": 2.5,
+          "pose": "repos",
+          "angle": 0,
+          "corps": -2,
+          "cache": true
+        },
+        {
+          "t": 2.75,
+          "pose": "repos",
+          "angle": 90,
+          "ecart": [
+            0,
+            4
+          ],
+          "corps": 0
+        },
+        {
+          "t": 3.2,
+          "pose": "repos",
+          "angle": 90,
+          "ecart": [
+            0,
+            4
+          ],
+          "corps": 0
+        }
+      ]
+    },
+    "hamecon": {
+      "duree": 3.2,
+      "impact": 0.85,
+      "cles": [
+        {
+          "t": 0,
+          "pose": "repos",
+          "angle": 60
+        },
+        {
+          "t": 0.2,
+          "pose": "haut",
+          "angle": -60,
+          "corps": -1
+        },
+        {
+          "t": 0.45,
+          "pose": "haut",
+          "angle": -100,
+          "corps": -2
+        },
+        {
+          "t": 0.5,
+          "pose": "tendu",
+          "angle": 0,
+          "corps": 2,
+          "cache": true,
+          "ligne": 0.1,
+          "corde": 0
+        },
+        {
+          "t": 0.85,
+          "pose": "tendu",
+          "angle": 0,
+          "corps": 1,
+          "cache": true,
+          "ligne": 1,
+          "corde": 5
+        },
+        {
+          "t": 1.5,
+          "pose": "tendu",
+          "angle": 0,
+          "corps": 1,
+          "cache": true,
+          "ligne": 1,
+          "corde": 5
+        },
+        {
+          "t": 1.62,
+          "pose": "haut",
+          "angle": 0,
+          "corps": 0,
+          "cache": true,
+          "ligne": 1,
+          "corde": 1
+        },
+        {
+          "t": 1.85,
+          "pose": "tendu",
+          "angle": 0,
+          "corps": 1,
+          "cache": true,
+          "ligne": 1,
+          "corde": 4
+        },
+        {
+          "t": 2.4,
+          "pose": "tendu",
+          "angle": 0,
+          "corps": 1,
+          "cache": true,
+          "ligne": 1,
+          "corde": 4
+        },
+        {
+          "t": 2.5,
+          "pose": "haut",
+          "angle": 0,
+          "corps": -2,
+          "cache": true,
+          "ligne": 1,
+          "corde": 0
+        },
+        {
+          "t": 2.95,
+          "pose": "haut",
+          "angle": 0,
+          "corps": -1,
+          "cache": true,
+          "ligne": 0.1,
+          "corde": 0
+        },
+        {
+          "t": 3.0,
+          "pose": "repos",
+          "angle": 60
+        },
+        {
+          "t": 3.2,
+          "pose": "repos",
+          "angle": 60
+        }
+      ]
+    },
+    "batee": {
+      "duree": 1.2,
+      "impact": 0.3,
+      "cles": [
+        {
+          "t": 0,
+          "pose": "bas",
+          "angle": 0,
+          "ecart": [
+            0,
+            -1
+          ]
+        },
+        {
+          "t": 0.3,
+          "pose": "bas",
+          "angle": 11,
+          "ecart": [
+            3,
+            0
+          ]
+        },
+        {
+          "t": 0.6,
+          "pose": "bas",
+          "angle": 0,
+          "ecart": [
+            0,
+            1.5
+          ]
+        },
+        {
+          "t": 0.9,
+          "pose": "bas",
+          "angle": -11,
+          "ecart": [
+            -3,
+            0
+          ]
+        },
+        {
+          "t": 1.2,
+          "pose": "bas",
+          "angle": 0,
+          "ecart": [
+            0,
+            -1
+          ]
+        }
+      ]
+    },
+    "faucille": {
+      "duree": 0.9,
+      "impact": 0.4,
+      "cles": [
+        {
+          "t": 0,
+          "pose": "bas",
+          "angle": [
+            -50,
+            0,
+            -20
+          ],
+          "corps": 0
+        },
+        {
+          "t": 0.26,
+          "pose": "bas",
+          "angle": [
+            -75,
+            -25,
+            10
+          ],
+          "corps": -1,
+          "ecart": [
+            2,
+            -3
+          ]
+        },
+        {
+          "t": 0.4,
+          "pose": "bas",
+          "angle": [
+            25,
+            85,
+            -60
+          ],
+          "corps": 2,
+          "ecart": [
+            -1,
+            0
+          ]
+        },
+        {
+          "t": 0.52,
+          "pose": "bas",
+          "angle": [
+            70,
+            130,
+            -110
+          ],
+          "corps": 1,
+          "ecart": [
+            -4,
+            0
+          ]
+        },
+        {
+          "t": 0.64,
+          "pose": "bas",
+          "angle": [
+            70,
+            130,
+            -110
+          ],
+          "corps": 1,
+          "ecart": [
+            -4,
+            0
+          ]
+        },
+        {
+          "t": 0.9,
+          "pose": "bas",
+          "angle": [
+            -50,
+            0,
+            -20
+          ],
+          "corps": 0
+        }
+      ]
+    },
+    "faucille_haut": {
+      "duree": 0.9,
+      "impact": 0.42,
+      "cles": [
+        {
+          "t": 0,
+          "pose": "tendu",
+          "angle": [
+            -50,
+            -50,
+            -70
+          ],
+          "corps": 0
+        },
+        {
+          "t": 0.28,
+          "pose": "haut",
+          "angle": [
+            -90,
+            -80,
+            -100
+          ],
+          "corps": 0
+        },
+        {
+          "t": 0.42,
+          "pose": "haut",
+          "angle": [
+            -10,
+            0,
+            -40
+          ],
+          "corps": 2,
+          "ecart": [
+            1,
+            2
+          ]
+        },
+        {
+          "t": 0.56,
+          "pose": "tendu",
+          "angle": [
+            30,
+            50,
+            -10
+          ],
+          "corps": 1
+        },
+        {
+          "t": 0.68,
+          "pose": "tendu",
+          "angle": [
+            30,
+            50,
+            -10
+          ],
+          "corps": 1
+        },
+        {
+          "t": 0.9,
+          "pose": "tendu",
+          "angle": [
+            -50,
+            -50,
+            -70
+          ],
+          "corps": 0
+        }
+      ]
+    },
+    "panier": {
+      "duree": 1.4,
+      "impact": 0.4,
+      "cles": [
+        {
+          "t": 0,
+          "pose": "repos",
+          "angle": 0,
+          "tenu_a": [
+            8,
+            -11
+          ]
+        },
+        {
+          "t": 0.2,
+          "pose": "bas",
+          "angle": 0,
+          "ecart": [
+            4,
+            4
+          ],
+          "tenu_a": [
+            8,
+            -11
+          ]
+        },
+        {
+          "t": 0.7,
+          "pose": "bas",
+          "angle": 0,
+          "ecart": [
+            4,
+            3
+          ],
+          "tenu_a": [
+            8,
+            -11
+          ]
+        },
+        {
+          "t": 0.85,
+          "pose": "repos",
+          "angle": 0,
+          "ecart": [
+            0,
+            -1
+          ],
+          "tenu_a": [
+            8,
+            -11
+          ]
+        },
+        {
+          "t": 1.0,
+          "pose": "repos",
+          "angle": 11,
+          "ecart": [
+            0,
+            1
+          ],
+          "tenu_a": [
+            8,
+            -11
+          ]
+        },
+        {
+          "t": 1.15,
+          "pose": "repos",
+          "angle": -11,
+          "tenu_a": [
+            8,
+            -11
+          ]
+        },
+        {
+          "t": 1.4,
+          "pose": "repos",
+          "angle": 0,
+          "tenu_a": [
+            8,
+            -11
+          ]
+        }
+      ]
+    },
+    "panier_haut": {
+      "duree": 1.4,
+      "impact": 0.4,
+      "cles": [
+        {
+          "t": 0,
+          "pose": "repos",
+          "angle": 0,
+          "tenu_a": [
+            8,
+            -11
+          ]
+        },
+        {
+          "t": 0.2,
+          "pose": "tendu",
+          "angle": 0,
+          "tenu_a": [
+            8,
+            -11
+          ]
+        },
+        {
+          "t": 0.35,
+          "pose": "haut",
+          "angle": 0,
+          "tenu_a": [
+            8,
+            -11
+          ]
+        },
+        {
+          "t": 0.75,
+          "pose": "tendu",
+          "angle": 0,
+          "tenu_a": [
+            8,
+            -11
+          ]
+        },
+        {
+          "t": 0.88,
+          "pose": "repos",
+          "angle": 0,
+          "ecart": [
+            0,
+            1
+          ],
+          "tenu_a": [
+            8,
+            -11
+          ]
+        },
+        {
+          "t": 1.0,
+          "pose": "repos",
+          "angle": 11,
+          "ecart": [
+            0,
+            -1
+          ],
+          "tenu_a": [
+            8,
+            -11
+          ]
+        },
+        {
+          "t": 1.15,
+          "pose": "repos",
+          "angle": -11,
+          "tenu_a": [
+            8,
+            -11
+          ]
+        },
+        {
+          "t": 1.4,
+          "pose": "repos",
+          "angle": 0,
+          "tenu_a": [
+            8,
+            -11
+          ]
+        }
+      ]
+    }
+  },
+  "projectiles": {
+    "note": "Ce qui part de la main : flèche et sagaie (scripts/humain.gd, classe Lance ; longueur en unités du monde, vitesse en unités par seconde) ; filet (« feuille » étalée sur l'eau, temps de vol, de pose et de retour).",
+    "fleche": {
+      "longueur": 13,
+      "vitesse": 330,
+      "fleche_max": 4,
+      "plantee_s": 0.5,
+      "effacement_s": 0.3,
+      "couleurs": {
+        "hampe": "terre_3",
+        "contour": "nuit_1",
+        "pointe": "pierre_2"
+      }
+    },
+    "sagaie": {
+      "longueur": 20,
+      "vitesse": 280,
+      "fleche_max": 8,
+      "plantee_s": 0.6,
+      "effacement_s": 0.3,
+      "couleurs": {
+        "hampe": "terre_3",
+        "contour": "nuit_1",
+        "pointe": "pierre_2"
+      }
+    },
+    "filet": {
+      "feuille": "sprites/outils_main/filet_ouvert.png",
+      "fleche_max": 10,
+      "vol_s": 0.42,
+      "pose_s": 0.9,
+      "retour_s": 0.9,
+      "corde": "terre_4"
     }
   },
   "reglages": {
-    "note": "repos_animations : hors des gestes, ce qu'on a en main se voit pendant ces animations (barre d'inventaire, 22/12) ; angle_repos : inclinaison de l'outil tenu au repos (degrés, -90 = droit vers le haut). angles : nombre d'orientations dessinées par outil. prise_centre : outils tenus par leur milieu (galet, biface, filet…) ; les autres sont tenus par le bout du manche (le bout le plus fin). recul_px : la prise est un peu en retrait du bout du poing, vers l'épaule (pixels d'art). tete_inversee : outils dont le bout le plus fin est la tête (une pointe effilée), pas le manche. tient_dans_px : côté maximal des objets tenus au creux de la main (pixels d'art).",
+    "note": "repos_animations : hors des gestes, ce qu'on a en main se voit pendant ces animations (barre d'inventaire, 22/12) ; angle_repos : inclinaison de l'outil tenu au repos (degrés, -90 = droit vers le haut). angles : nombre d'orientations dessinées par outil. prise_centre : outils tenus par leur milieu (galet, biface, filet…) ; les autres sont tenus par le bout du manche (le bout le plus fin). recul_px : la prise est un peu en retrait du bout du poing, vers l'épaule (pixels d'art). tete_inversee : outils dont le bout le plus fin est la tête (une pointe effilée), pas le manche. tient_dans_px : côté maximal des objets tenus au creux de la main (pixels d'art). pieces : outils dont l'icône ne suffit pas. « longueur » et « prise_a » : arme de hast prolongée à sa vraie taille (pixels d'art), tenue à cette part de sa longueur ; « px », « composante », « prise », « angle » : tirée du grand dessin (ui/objets) réduit à px, une seule de ses pièces, prise en pixels du grand dessin, angle vers l'avant de l'outil. angles_repos : inclinaison au repos d'un outil qui ne se tient pas comme les autres. poses_corrigees : main mal suivie, [x, y] en unités (et l'image à prendre dans la rangée), ou le nom de la pose à reprendre ; sans_bras_leve : feuilles dont « cueillir_haut » ne lève pas le bras. cadence : images par seconde des mouvements. cordes : bouts de l'arc par rapport à la prise, outil tourné vers la droite (unités du monde).",
     "repos_animations": [
       "idle",
       "marche",
       "course"
     ],
     "angle_repos": -60,
-    "angles": 16,
+    "angles": 32,
     "prise_centre": [
       "percuteur",
       "biface",
@@ -115,7 +1467,6 @@
       "filet",
       "panier",
       "lampe_graisse",
-      "arc",
       "hamecon",
       "batee"
     ],
@@ -133,6 +1484,110 @@
       "panier": 16,
       "batee": 16,
       "hamecon": 14
+    },
+    "pieces": {
+      "lance": {
+        "longueur": 52,
+        "prise_a": 0.42
+      },
+      "lance_bronze": {
+        "longueur": 54,
+        "prise_a": 0.42
+      },
+      "epieu": {
+        "longueur": 46,
+        "prise_a": 0.4
+      },
+      "harpon": {
+        "longueur": 48,
+        "prise_a": 0.42
+      },
+      "arc": {
+        "px": 34,
+        "composante": 0,
+        "prise": [
+          17,
+          23
+        ],
+        "angle": -137
+      },
+      "propulseur": {
+        "px": 26,
+        "composante": 0,
+        "prise": [
+          12,
+          58
+        ],
+        "angle": -46
+      }
+    },
+    "angles_repos": {
+      "lance": -80,
+      "lance_bronze": -80,
+      "epieu": -80,
+      "harpon": -80,
+      "arc": 0
+    },
+    "filet_ouvert_px": 46,
+    "sans_bras_leve": [
+      "sprites/tribu_pl_homme_cape_fourrure.png",
+      "sprites/tribu_pl_femme_cape_fourrure.png"
+    ],
+    "poses_corrigees": {
+      "sprites/tribu_pl_homme.png": {
+        "haut": [
+          3,
+          -28.5
+        ],
+        "tendu": [
+          5.5,
+          -23.5,
+          8
+        ]
+      },
+      "sprites/tribu_pl_homme_vetement_leger.png": {
+        "haut": [
+          5,
+          -30
+        ]
+      },
+      "sprites/tribu_pl_homme_dos.png": {
+        "haut": [
+          5,
+          -28.5
+        ]
+      },
+      "sprites/tribu_pl_femme_vetement_chaud_dos.png": {
+        "haut": [
+          5,
+          -28
+        ]
+      },
+      "sprites/tribu_pl_femme_vetement_leger_dos.png": {
+        "haut": [
+          5,
+          -30
+        ],
+        "tendu": "haut"
+      }
+    },
+    "cadence": 20,
+    "cordes": {
+      "arc": [
+        [
+          -4.0,
+          9.8
+        ],
+        [
+          -4.0,
+          -9.2
+        ]
+      ]
+    },
+    "couleurs_fils": {
+      "corde": "sable_3",
+      "ligne": "sable_3",
+      "hamecon": "nuit_1"
     }
   },
   "outils": {
@@ -150,7 +1605,7 @@
     },
     "lance_bronze": {
       "feuille": "sprites/outils_main/lance_bronze.png",
-      "case": 56
+      "case": 64
     },
     "hache_fer": {
       "feuille": "sprites/outils_main/hache_fer.png",
@@ -170,11 +1625,11 @@
     },
     "epieu": {
       "feuille": "sprites/outils_main/epieu.png",
-      "case": 56
+      "case": 60
     },
     "lance": {
       "feuille": "sprites/outils_main/lance.png",
-      "case": 56
+      "case": 64
     },
     "lampe_graisse": {
       "feuille": "sprites/outils_main/lampe_graisse.png",
@@ -186,11 +1641,11 @@
     },
     "arc": {
       "feuille": "sprites/outils_main/arc.png",
-      "case": 28
+      "case": 48
     },
     "propulseur": {
       "feuille": "sprites/outils_main/propulseur.png",
-      "case": 52
+      "case": 60
     },
     "filet": {
       "feuille": "sprites/outils_main/filet.png",
@@ -226,7 +1681,7 @@
     },
     "harpon": {
       "feuille": "sprites/outils_main/harpon.png",
-      "case": 56
+      "case": 60
     }
   },
   "mains": {
@@ -5672,6 +7127,1160 @@
           5.4,
           -17.3
         ]
+      ]
+    }
+  },
+  "poses": {
+    "sprites/heros_pl.png": {
+      "repos": [
+        0,
+        0,
+        2.1,
+        -16.0
+      ],
+      "fente": [
+        2,
+        0,
+        8.0,
+        -18.2
+      ],
+      "haut": [
+        5,
+        5,
+        6.8,
+        -30.1
+      ],
+      "tendu": [
+        5,
+        3,
+        9.8,
+        -21.4
+      ],
+      "bas": [
+        4,
+        6,
+        11.1,
+        -5.8
+      ]
+    },
+    "sprites/heros_pl_face.png": {
+      "repos": [
+        0,
+        0,
+        8.3,
+        -15.6
+      ],
+      "fente": [
+        2,
+        2,
+        9.3,
+        -19.0
+      ],
+      "haut": [
+        5,
+        5,
+        9.8,
+        -29.9
+      ],
+      "tendu": [
+        5,
+        7,
+        11.7,
+        -25.1
+      ],
+      "bas": [
+        3,
+        4,
+        11.1,
+        -5.7
+      ]
+    },
+    "sprites/heros_pl_dos.png": {
+      "repos": [
+        0,
+        0,
+        8.3,
+        -15.2
+      ],
+      "fente": [
+        1,
+        5,
+        8.6,
+        -15.5
+      ],
+      "haut": [
+        5,
+        4,
+        5.4,
+        -29.3
+      ],
+      "tendu": [
+        5,
+        7,
+        9.1,
+        -25.6
+      ],
+      "bas": [
+        3,
+        4,
+        9.2,
+        -4.8
+      ]
+    },
+    "sprites/heros_pl_cape_fourrure.png": {
+      "repos": [
+        0,
+        0,
+        2.1,
+        -16.2
+      ],
+      "fente": [
+        2,
+        4,
+        6.4,
+        -18.8
+      ],
+      "haut": [
+        5,
+        5,
+        8.8,
+        -28.9
+      ],
+      "tendu": [
+        5,
+        3,
+        10.8,
+        -25.3
+      ],
+      "bas": [
+        4,
+        4,
+        11.4,
+        -5.1
+      ]
+    },
+    "sprites/heros_pl_cape_fourrure_face.png": {
+      "repos": [
+        0,
+        0,
+        8.1,
+        -15.2
+      ],
+      "fente": [
+        2,
+        3,
+        8.6,
+        -16.9
+      ],
+      "haut": [
+        5,
+        5,
+        8.9,
+        -29.2
+      ],
+      "tendu": [
+        5,
+        7,
+        12.8,
+        -20.9
+      ],
+      "bas": [
+        4,
+        4,
+        10.4,
+        -5.8
+      ]
+    },
+    "sprites/heros_pl_cape_fourrure_dos.png": {
+      "repos": [
+        0,
+        0,
+        8.2,
+        -14.6
+      ],
+      "fente": [
+        1,
+        4,
+        8.1,
+        -16.3
+      ],
+      "haut": [
+        5,
+        5,
+        6.1,
+        -29.5
+      ],
+      "tendu": [
+        5,
+        8,
+        11.2,
+        -19.4
+      ],
+      "bas": [
+        4,
+        4,
+        9.8,
+        -5.9
+      ]
+    },
+    "sprites/heros_pl_vetement_chaud.png": {
+      "repos": [
+        0,
+        0,
+        2.3,
+        -16.2
+      ],
+      "fente": [
+        2,
+        0,
+        5.9,
+        -15.3
+      ],
+      "haut": [
+        5,
+        5,
+        11.2,
+        -30.7
+      ],
+      "tendu": [
+        5,
+        7,
+        9.6,
+        -22.9
+      ],
+      "bas": [
+        4,
+        5,
+        10.4,
+        -5.7
+      ]
+    },
+    "sprites/heros_pl_vetement_chaud_face.png": {
+      "repos": [
+        0,
+        0,
+        8.3,
+        -15.6
+      ],
+      "fente": [
+        1,
+        5,
+        9.4,
+        -15.8
+      ],
+      "haut": [
+        5,
+        4,
+        10.2,
+        -29.5
+      ],
+      "tendu": [
+        5,
+        7,
+        11.8,
+        -20.3
+      ],
+      "bas": [
+        3,
+        4,
+        9.9,
+        -5.8
+      ]
+    },
+    "sprites/heros_pl_vetement_chaud_dos.png": {
+      "repos": [
+        0,
+        0,
+        8.1,
+        -15.2
+      ],
+      "fente": [
+        2,
+        4,
+        8.4,
+        -15.2
+      ],
+      "haut": [
+        5,
+        5,
+        8.4,
+        -29.3
+      ],
+      "tendu": [
+        5,
+        2,
+        10.3,
+        -21.0
+      ],
+      "bas": [
+        3,
+        5,
+        10.2,
+        -5.0
+      ]
+    },
+    "sprites/heros_pl_vetement_leger.png": {
+      "repos": [
+        0,
+        0,
+        2.1,
+        -16.6
+      ],
+      "fente": [
+        2,
+        0,
+        6.0,
+        -15.6
+      ],
+      "haut": [
+        2,
+        0,
+        6.0,
+        -15.6
+      ],
+      "tendu": [
+        2,
+        0,
+        6.0,
+        -15.6
+      ],
+      "bas": [
+        3,
+        6,
+        8.9,
+        -6.3
+      ]
+    },
+    "sprites/heros_pl_vetement_leger_face.png": {
+      "repos": [
+        0,
+        0,
+        7.8,
+        -15.6
+      ],
+      "fente": [
+        2,
+        6,
+        9.0,
+        -15.5
+      ],
+      "haut": [
+        5,
+        5,
+        9.7,
+        -30.2
+      ],
+      "tendu": [
+        5,
+        8,
+        12.8,
+        -21.1
+      ],
+      "bas": [
+        3,
+        5,
+        9.9,
+        -5.8
+      ]
+    },
+    "sprites/heros_pl_vetement_leger_dos.png": {
+      "repos": [
+        0,
+        0,
+        7.7,
+        -15.2
+      ],
+      "fente": [
+        2,
+        5,
+        8.3,
+        -17.7
+      ],
+      "haut": [
+        5,
+        4,
+        5.2,
+        -30.5
+      ],
+      "tendu": [
+        5,
+        3,
+        7.0,
+        -24.3
+      ],
+      "bas": [
+        4,
+        5,
+        11.6,
+        -5.6
+      ]
+    },
+    "sprites/tribu_pl_homme.png": {
+      "repos": [
+        0,
+        0,
+        2.8,
+        -16.8
+      ],
+      "fente": [
+        2,
+        0,
+        7.4,
+        -16.5
+      ],
+      "haut": [
+        5,
+        3,
+        3,
+        -28.5
+      ],
+      "tendu": [
+        5,
+        8,
+        5.5,
+        -23.5
+      ],
+      "bas": [
+        4,
+        4,
+        10.0,
+        -5.4
+      ]
+    },
+    "sprites/tribu_pl_homme_face.png": {
+      "repos": [
+        0,
+        0,
+        6.6,
+        -15.1
+      ],
+      "fente": [
+        2,
+        5,
+        7.4,
+        -15.5
+      ],
+      "haut": [
+        5,
+        5,
+        1.4,
+        -31.2
+      ],
+      "tendu": [
+        5,
+        7,
+        8.0,
+        -20.6
+      ],
+      "bas": [
+        4,
+        4,
+        10.6,
+        -6.4
+      ]
+    },
+    "sprites/tribu_pl_homme_dos.png": {
+      "repos": [
+        0,
+        0,
+        6.4,
+        -14.8
+      ],
+      "fente": [
+        2,
+        1,
+        6.7,
+        -16.0
+      ],
+      "haut": [
+        5,
+        7,
+        5,
+        -28.5
+      ],
+      "tendu": [
+        5,
+        3,
+        9.8,
+        -21.7
+      ],
+      "bas": [
+        3,
+        5,
+        4.9,
+        -5.9
+      ]
+    },
+    "sprites/tribu_pl_homme_cape_fourrure.png": {
+      "repos": [
+        0,
+        0,
+        2.8,
+        -17.2
+      ],
+      "fente": [
+        2,
+        4,
+        8.0,
+        -15.2
+      ],
+      "haut": [
+        2,
+        4,
+        8.0,
+        -15.2
+      ],
+      "tendu": [
+        2,
+        4,
+        8.0,
+        -15.2
+      ],
+      "bas": [
+        4,
+        4,
+        7.2,
+        -4.9
+      ]
+    },
+    "sprites/tribu_pl_homme_cape_fourrure_face.png": {
+      "repos": [
+        0,
+        0,
+        6.6,
+        -15.4
+      ],
+      "fente": [
+        2,
+        7,
+        7.9,
+        -15.8
+      ],
+      "haut": [
+        2,
+        7,
+        7.9,
+        -15.8
+      ],
+      "tendu": [
+        2,
+        7,
+        7.9,
+        -15.8
+      ],
+      "bas": [
+        4,
+        4,
+        11.4,
+        -5.8
+      ]
+    },
+    "sprites/tribu_pl_homme_cape_fourrure_dos.png": {
+      "repos": [
+        0,
+        0,
+        6.4,
+        -15.8
+      ],
+      "fente": [
+        2,
+        4,
+        7.6,
+        -13.9
+      ],
+      "haut": [
+        2,
+        4,
+        7.6,
+        -13.9
+      ],
+      "tendu": [
+        2,
+        4,
+        7.6,
+        -13.9
+      ],
+      "bas": [
+        4,
+        5,
+        11.2,
+        -5.9
+      ]
+    },
+    "sprites/tribu_pl_homme_vetement_chaud.png": {
+      "repos": [
+        0,
+        0,
+        2.6,
+        -16.6
+      ],
+      "fente": [
+        2,
+        4,
+        7.0,
+        -16.0
+      ],
+      "haut": [
+        5,
+        4,
+        7.7,
+        -29.6
+      ],
+      "tendu": [
+        5,
+        2,
+        9.3,
+        -19.8
+      ],
+      "bas": [
+        4,
+        3,
+        10.4,
+        -5.1
+      ]
+    },
+    "sprites/tribu_pl_homme_vetement_chaud_face.png": {
+      "repos": [
+        0,
+        0,
+        6.6,
+        -15.4
+      ],
+      "fente": [
+        2,
+        1,
+        8.2,
+        -16.0
+      ],
+      "haut": [
+        5,
+        5,
+        2.9,
+        -30.7
+      ],
+      "tendu": [
+        5,
+        3,
+        8.1,
+        -22.6
+      ],
+      "bas": [
+        4,
+        4,
+        7.1,
+        -6.1
+      ]
+    },
+    "sprites/tribu_pl_homme_vetement_chaud_dos.png": {
+      "repos": [
+        0,
+        0,
+        6.6,
+        -15.0
+      ],
+      "fente": [
+        1,
+        0,
+        7.4,
+        -14.3
+      ],
+      "haut": [
+        5,
+        6,
+        7.0,
+        -27.0
+      ],
+      "tendu": [
+        5,
+        8,
+        8.8,
+        -21.1
+      ],
+      "bas": [
+        4,
+        4,
+        8.9,
+        -7.1
+      ]
+    },
+    "sprites/tribu_pl_homme_vetement_leger.png": {
+      "repos": [
+        0,
+        0,
+        2.8,
+        -16.8
+      ],
+      "fente": [
+        2,
+        5,
+        9.5,
+        -17.8
+      ],
+      "haut": [
+        5,
+        4,
+        5,
+        -30
+      ],
+      "tendu": [
+        5,
+        8,
+        10.0,
+        -23.2
+      ],
+      "bas": [
+        4,
+        5,
+        10.9,
+        -5.4
+      ]
+    },
+    "sprites/tribu_pl_homme_vetement_leger_face.png": {
+      "repos": [
+        0,
+        0,
+        6.6,
+        -15.1
+      ],
+      "fente": [
+        2,
+        1,
+        7.2,
+        -15.2
+      ],
+      "haut": [
+        5,
+        5,
+        7.7,
+        -28.6
+      ],
+      "tendu": [
+        5,
+        3,
+        9.8,
+        -21.7
+      ],
+      "bas": [
+        3,
+        3,
+        10.2,
+        -5.2
+      ]
+    },
+    "sprites/tribu_pl_homme_vetement_leger_dos.png": {
+      "repos": [
+        0,
+        0,
+        6.4,
+        -14.8
+      ],
+      "fente": [
+        2,
+        3,
+        6.7,
+        -14.9
+      ],
+      "haut": [
+        5,
+        4,
+        4.1,
+        -29.5
+      ],
+      "tendu": [
+        5,
+        8,
+        9.3,
+        -17.9
+      ],
+      "bas": [
+        3,
+        6,
+        7.4,
+        -6.1
+      ]
+    },
+    "sprites/tribu_pl_femme.png": {
+      "repos": [
+        0,
+        0,
+        1.9,
+        -17.8
+      ],
+      "fente": [
+        2,
+        1,
+        7.9,
+        -17.2
+      ],
+      "haut": [
+        5,
+        5,
+        6.8,
+        -30.2
+      ],
+      "tendu": [
+        5,
+        3,
+        7.5,
+        -23.0
+      ],
+      "bas": [
+        4,
+        4,
+        8.6,
+        -5.1
+      ]
+    },
+    "sprites/tribu_pl_femme_face.png": {
+      "repos": [
+        0,
+        0,
+        5.6,
+        -15.6
+      ],
+      "fente": [
+        2,
+        7,
+        6.1,
+        -16.7
+      ],
+      "haut": [
+        5,
+        5,
+        5.5,
+        -29.4
+      ],
+      "tendu": [
+        5,
+        3,
+        12.2,
+        -19.7
+      ],
+      "bas": [
+        3,
+        4,
+        7.8,
+        -5.8
+      ]
+    },
+    "sprites/tribu_pl_femme_dos.png": {
+      "repos": [
+        0,
+        0,
+        5.6,
+        -15.4
+      ],
+      "fente": [
+        1,
+        0,
+        5.9,
+        -14.4
+      ],
+      "haut": [
+        5,
+        5,
+        5.9,
+        -28.4
+      ],
+      "tendu": [
+        5,
+        3,
+        7.7,
+        -21.4
+      ],
+      "bas": [
+        3,
+        3,
+        8.4,
+        -6.1
+      ]
+    },
+    "sprites/tribu_pl_femme_cape_fourrure.png": {
+      "repos": [
+        0,
+        0,
+        1.9,
+        -17.6
+      ],
+      "fente": [
+        2,
+        1,
+        8.6,
+        -18.1
+      ],
+      "haut": [
+        2,
+        1,
+        8.6,
+        -18.1
+      ],
+      "tendu": [
+        2,
+        1,
+        8.6,
+        -18.1
+      ],
+      "bas": [
+        4,
+        5,
+        7.6,
+        -4.6
+      ]
+    },
+    "sprites/tribu_pl_femme_cape_fourrure_face.png": {
+      "repos": [
+        0,
+        0,
+        5.6,
+        -15.6
+      ],
+      "fente": [
+        2,
+        1,
+        6.9,
+        -15.2
+      ],
+      "haut": [
+        2,
+        1,
+        6.9,
+        -15.2
+      ],
+      "tendu": [
+        2,
+        1,
+        6.9,
+        -15.2
+      ],
+      "bas": [
+        4,
+        5,
+        11.4,
+        -6.3
+      ]
+    },
+    "sprites/tribu_pl_femme_cape_fourrure_dos.png": {
+      "repos": [
+        0,
+        0,
+        5.6,
+        -15.8
+      ],
+      "fente": [
+        2,
+        1,
+        7.0,
+        -16.0
+      ],
+      "haut": [
+        2,
+        1,
+        7.0,
+        -16.0
+      ],
+      "tendu": [
+        2,
+        1,
+        7.0,
+        -16.0
+      ],
+      "bas": [
+        4,
+        4,
+        9.6,
+        -8.6
+      ]
+    },
+    "sprites/tribu_pl_femme_vetement_chaud.png": {
+      "repos": [
+        0,
+        0,
+        2.4,
+        -17.8
+      ],
+      "fente": [
+        2,
+        0,
+        4.8,
+        -15.7
+      ],
+      "haut": [
+        5,
+        5,
+        7.1,
+        -29.6
+      ],
+      "tendu": [
+        5,
+        7,
+        7.9,
+        -23.2
+      ],
+      "bas": [
+        3,
+        5,
+        8.2,
+        -5.2
+      ]
+    },
+    "sprites/tribu_pl_femme_vetement_chaud_face.png": {
+      "repos": [
+        0,
+        0,
+        6.1,
+        -14.8
+      ],
+      "fente": [
+        1,
+        4,
+        6.8,
+        -14.9
+      ],
+      "haut": [
+        5,
+        5,
+        4.1,
+        -30.6
+      ],
+      "tendu": [
+        5,
+        7,
+        9.3,
+        -21.3
+      ],
+      "bas": [
+        3,
+        4,
+        9.4,
+        -5.6
+      ]
+    },
+    "sprites/tribu_pl_femme_vetement_chaud_dos.png": {
+      "repos": [
+        0,
+        0,
+        6.1,
+        -14.8
+      ],
+      "fente": [
+        1,
+        1,
+        5.9,
+        -16.2
+      ],
+      "haut": [
+        5,
+        5,
+        5,
+        -28
+      ],
+      "tendu": [
+        5,
+        7,
+        7.7,
+        -24.5
+      ],
+      "bas": [
+        3,
+        4,
+        8.2,
+        -5.2
+      ]
+    },
+    "sprites/tribu_pl_femme_vetement_leger.png": {
+      "repos": [
+        0,
+        0,
+        1.9,
+        -17.6
+      ],
+      "fente": [
+        2,
+        3,
+        7.2,
+        -19.0
+      ],
+      "haut": [
+        5,
+        6,
+        7.2,
+        -31.4
+      ],
+      "tendu": [
+        5,
+        7,
+        8.4,
+        -25.0
+      ],
+      "bas": [
+        4,
+        4,
+        10.0,
+        -5.4
+      ]
+    },
+    "sprites/tribu_pl_femme_vetement_leger_face.png": {
+      "repos": [
+        0,
+        0,
+        5.6,
+        -15.6
+      ],
+      "fente": [
+        2,
+        2,
+        6.6,
+        -18.0
+      ],
+      "haut": [
+        5,
+        6,
+        7.7,
+        -30.9
+      ],
+      "tendu": [
+        5,
+        2,
+        12.6,
+        -19.2
+      ],
+      "bas": [
+        3,
+        5,
+        8.8,
+        -5.8
+      ]
+    },
+    "sprites/tribu_pl_femme_vetement_leger_dos.png": {
+      "repos": [
+        0,
+        0,
+        5.6,
+        -15.4
+      ],
+      "fente": [
+        2,
+        0,
+        6.2,
+        -17.2
+      ],
+      "haut": [
+        5,
+        6,
+        5,
+        -30
+      ],
+      "tendu": [
+        5,
+        6,
+        5,
+        -30
+      ],
+      "bas": [
+        3,
+        4,
+        7.5,
+        -5.6
       ]
     }
   }

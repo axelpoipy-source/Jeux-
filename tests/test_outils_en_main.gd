@@ -6,8 +6,8 @@ extends SceneTree
 ##  - l'outil qu'exige une action doit être en main : dans la barre, refus avec le bon message ;
 ##    un villageois qui travaille seul peut, lui, le prendre dans la barre ;
 ##  - seul l'outil en main (et le panier porté) apporte ses effets ;
-##  - pendant le geste, le personnage dirigé joue le corps sans outil dessiné et l'outil tenu est
-##    dessiné dans sa main ; il disparaît à la fin du geste.
+##  - pendant le geste, on joue le mouvement propre à l'outil (scripts/outillage.gd), l'outil dessiné
+##    dans la main ; la tribu aussi, avec le meilleur outil de la barre.
 ## Usage : godot --headless --path . -s tests/test_outils_en_main.gd
 
 var _partie: Node
@@ -51,6 +51,32 @@ func _process(_delta: float) -> bool:
 		var m: Dictionary = oem["mains"].get(chemin, {}).get("5", {})
 		verifier(m.get("images", []).size() >= 4 and m["images"].size() == m.get("suivi", []).size(),
 			"la main du héros est suivie dans %s" % chemin)
+
+	# chaque outil a son geste (demande d'Axel du 23/12), et chaque adulte les attitudes pour le jouer
+	var ou = load("res://scripts/outillage.gd")
+	for id in D.ressources:
+		for g in D.ressources[id].get("outil", {}).get("gestes", []):
+			if id in sans or g == "explorer":
+				continue
+			var anims: Array = oem["animations"].keys().filter(func(a): return oem["animations"][a] is Dictionary and oem["animations"][a]["geste"] == g)
+			verifier(not anims.is_empty() and anims.all(func(a): return not ou.reglages(ou.mouvement(a, id)).is_empty()),
+				"%s a son mouvement pour %s" % [id, g])
+	verifier(ou.mouvement("lancer", "lance") == "estoc" and ou.mouvement("lancer", "arc") == "tir_arc", "on pique avec la lance, on tire à l'arc")
+	var poses_ok := true
+	for m in oem["mouvements"]:
+		if not (oem["mouvements"][m] is Dictionary):
+			continue
+		var mv: Dictionary = oem["mouvements"][m]
+		poses_ok = poses_ok and float(mv["cles"][-1]["t"]) == float(mv["duree"]) and float(mv["impact"]) < float(mv["duree"])
+		for cle in mv["cles"]:
+			for f in oem["poses"]:
+				poses_ok = poses_ok and oem["poses"][f].has(cle["pose"])
+	verifier(poses_ok, "les clés des mouvements tiennent dans leur durée, leurs attitudes existent partout")
+	for v in D.population["variantes"]:
+		for t in v["tenues"].values():
+			for f in [t["feuille"], t["directions"]["face"]["feuille"], t["directions"]["dos"]["feuille"]]:
+				if not oem["poses"].has(f):
+					verifier(false, "attitudes manquantes pour " + f)
 
 	# --- règle : l'outil en main
 	var h: Node2D = _partie.humain
@@ -128,9 +154,43 @@ func _process(_delta: float) -> bool:
 	h.geste(1.0, func(): pass, h.position + Vector2(20, 0), "boire")
 	verifier(not sp.animation.begins_with("outil_") and not h._outil_main.visible, "boire : pas d'outil en main dessiné")
 	h._geste_restant = 0.0
+
+	# --- la lance pique, la flèche part
+	E.ajouter({"lance": 1, "arc": 1})
+	E.equiper("lance")
+	var pieds: Vector2 = sp.offset
+	h.geste(1.7, func(): pass, h.position + Vector2(40, 0), "lancer")
+	verifier(sp.animation == "outil_estoc", "lance en main : on pique (vu %s)" % sp.animation)
+	verifier(is_equal_approx(sp.speed_scale, 1.0), "deux coups de lance tiennent juste dans le geste")
+	var loin := -INF
+	for i in sp.sprite_frames.get_frame_count(sp.animation):
+		sp.frame = i
+		h._maj_outil_main()
+		loin = maxf(loin, sp.offset.x - pieds.x)
+	verifier(loin > 3.0, "le corps se fend vers la bête")
+	h._geste_restant = 0.01
+	h._process(0.02)
+	verifier(sp.offset == pieds, "le coup fini, le personnage est revenu à sa place")
+	E.equiper("arc")
+	h.geste(1.4, func(): pass, h.position + Vector2(40, 0), "lancer")
+	var avant: int = h.get_parent().get_child_count()
+	for i in sp.sprite_frames.get_frame_count(sp.animation):
+		sp.frame = i
+		h._maj_outil_main()
+	verifier(h.get_parent().get_child_count() == avant + 1, "une flèche part, une seule par tir")
+	h._geste_restant = 0.0
+
+	# --- la tribu aussi : le meilleur outil de la barre, sinon le geste dessiné
 	h.selectionne = false
+	E.desequiper(E.emplacement_de("biface"))
+	E.equiper("hache_polie")
 	h.geste(1.0, func(): pass, h.position + Vector2(20, 0), "abattre")
-	verifier(sp.animation == "abattre", "un villageois garde son geste dessiné (vu %s)" % sp.animation)
+	verifier(sp.animation == "outil_hache" and h._outil_id == "hache_polie", "un villageois abat avec la hache de la barre (vu %s)" % sp.animation)
+	h._geste_restant = 0.0
+	for e in E.equipement.keys():
+		E.desequiper(e)
+	h.geste(1.0, func(): pass, h.position + Vector2(20, 0), "abattre")
+	verifier(sp.animation == "abattre", "sans outil dans la barre, il garde son geste dessiné (vu %s)" % sp.animation)
 	h._geste_restant = 0.0
 	h.selectionne = true
 

@@ -1,9 +1,9 @@
 """Outil tenu en main : suivi de la main dans les feuilles des personnages et outils tournés.
 
 Demande d'Axel (20/12) : le personnage se sert visiblement de l'outil qu'il a en main. Les feuilles
-PixelLab dessinent un outil figé dans les gestes de frappe (toujours la même hache) ; le personnage
-dirigé joue donc une animation de corps sans outil (data/outils_en_main.json « animations ».corps,
-par exemple « cueillir_haut » : le bras se lève puis s'abat) et le jeu dessine l'outil en main.
+PixelLab dessinent un outil figé dans les gestes de frappe (toujours la même hache) ; le jeu compose
+donc le geste de chaque outil (data/outils_en_main.json « mouvements », scripts/outillage.gd) avec des
+attitudes sans outil prises dans ces feuilles (« poses »), et dessine l'outil en main.
 
 Ce script remplit data/outils_en_main.json :
 - « mains » : pour chaque feuille d'adulte (héros, homme, femme ; toutes tenues ; profil, face, dos)
@@ -13,6 +13,8 @@ Ce script remplit data/outils_en_main.json :
   La main : parmi les pixels du haut du corps qui ont bougé depuis la première image, ceux les plus
   loin du buste ; l'angle va de l'épaule à la main.
 - « repos » : la main hors des gestes (« reglages.repos_animations »), pour montrer ce qu'on tient.
+- « poses » : pour chaque feuille, l'image et la main des attitudes dont les mouvements sont faits
+  (repos, fente, haut, tendu, bas), voir poses().
 - « outils » : pour chaque ressource outil (bloc « outil »), une bande d'images (une par angle) dans
   assets/sprites/outils_main/<id>.png, la prise au centre de chaque case ; l'icône de la ressource
   y est tournée sans mélange de couleurs (agrandie x8, tournée au plus proche, réduite au centre).
@@ -22,6 +24,7 @@ Usage : python3 outils/outils_en_main.py   (puis tests/test_outils_en_main.gd)
 import json, math, os
 import numpy as np
 from PIL import Image
+from scipy import ndimage as nd
 from dessins_objets import reduire
 
 RACINE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -180,6 +183,76 @@ def suivre(feuille, ligne, frames, cadre, vue, recul):
     return {"images": list(range(debut, fin + 1)), "suivi": [res[i] for i in range(debut, fin + 1)]}
 
 
+def _silhouette(im, ligne, i, cadre):
+    """Le corps (plus grande tache) d'une image d'une feuille, et ce qui traîne à côté (pixels)."""
+    cw, ch = cadre[0] * ART, cadre[1] * ART
+    m = im[ligne * ch:(ligne + 1) * ch, i * cw:(i + 1) * cw, 3] > 0
+    corps = plus_grande_tache(m)
+    return corps, int(m.sum() - corps.sum())
+
+
+def _main_basse(corps, vue):
+    """La main d'un corps penché : de profil le point le plus avancé, de face et de dos le bout du bras
+    droit de l'image, sous la taille. (x, y) en pixels de la case, None si le bras ne descend pas."""
+    ys, xs = np.nonzero(corps)
+    haut, h = ys.min(), ys.max() - ys.min()
+    m = corps.copy()
+    m[:int(haut + 0.45 * h)] = False
+    m[int(haut + (0.93 if vue == "" else 0.90) * h):] = False
+    yy, xx = np.nonzero(m)
+    if len(xx) < 10:
+        return None
+    k = np.argsort(-(xx + 0.5 * yy))[:8]
+    return xx[k].mean() - 1.0, yy[k].mean() - 1.0
+
+
+def poses(feuille, anims, vue, cadre, mains, repos):
+    """Les attitudes dont les gestes d'outils sont faits (« mouvements »), prises dans les images que la
+    feuille a déjà : {pose: [rangée, image, x, y]}, la main en unités du monde.
+      repos : debout ; garde : debout, l'avant-bras plié ; fente : grand pas, bras en avant ;
+      haut : bras levé ; tendu : bras à l'horizontale ; bas : penché, la main près du sol."""
+    im = np.array(Image.open(os.path.join(ASSETS, feuille)).convert("RGBA"))
+    cw, ch = cadre[0] * ART, cadre[1] * ART
+    def ligne(n):
+        return int(anims[n]["ligne"]) if n in anims else -1
+    out = {}
+    pts = repos.get(str(ligne("idle")))
+    if not pts:
+        return None
+    out["repos"] = [ligne("idle"), 0] + pts[0]
+    pas = [(ligne(n), i, p) for n in ("course", "marche") for i, p in enumerate(repos.get(str(ligne(n))) or [])]
+    l, i, p = max(pas, key=lambda q: q[2][0]) if pas else (ligne("idle"), 0, pts[0])
+    out["fente"] = [l, i] + p
+    leve = mains.get(str(ligne("cueillir_haut")))
+    if leve:
+        c = list(zip(leve["images"], leve["suivi"]))
+        i, p = min(c, key=lambda q: q[1][1])
+        out["haut"] = [ligne("cueillir_haut"), i] + p[:2]
+        # le bras à l'horizontale : le plus loin du corps, à hauteur d'épaule
+        i, p = max(c, key=lambda q: q[1][0] - 0.05 * abs(q[1][2]))
+        out["tendu"] = [ligne("cueillir_haut"), i] + p[:2]
+    else:
+        out["haut"] = list(out["fente"])
+        out["tendu"] = list(out["fente"])
+    meilleur = None
+    for n in ("cueillir", "action"):
+        if n not in anims:
+            continue
+        for i in range(int(anims[n]["frames"])):
+            a = im[ligne(n) * ch:(ligne(n) + 1) * ch, i * cw:(i + 1) * cw, 3]
+            if (a > 0).sum() < 50:
+                continue
+            corps, reste = _silhouette(im, ligne(n), i, cadre)
+            q = _main_basse(corps, vue)
+            if q is None:
+                continue
+            note = q[1] + 0.5 * q[0] - 0.15 * reste
+            if meilleur is None or note > meilleur[0]:
+                meilleur = (note, [ligne(n), i, round((q[0] + 0.5 - cw / 2) / ART, 1), round((q[1] + 0.5 - ch) / ART, 1)])
+    out["bas"] = meilleur[1] if meilleur else list(out["repos"])
+    return out
+
+
 def suivre_repos(feuille, ligne, frames, cadre):
     """La main au repos, à la marche et à la course (« repos ») : le bord avant de la silhouette (à
     droite du cadre), entre la taille et les hanches, un peu en retrait. [x, y] par image, en unités
@@ -258,6 +331,61 @@ def tourner(icone, prise, angle_icone, cible, case, k=8):
     return Image.fromarray(petit, "RGBA")
 
 
+def _composante(im, n):
+    """La n-ième plus grande tache d'un dessin (l'arc sans son fagot de flèches)."""
+    lab, k = nd.label(np.array(im)[..., 3] > 0, np.ones((3, 3)))
+    # par ordre d'apparition (haut, puis gauche), en laissant les miettes
+    gardes = [i for i in range(1, k + 1) if (lab == i).sum() > 100]
+    a = np.array(im)
+    a[lab != gardes[n]] = 0
+    return Image.fromarray(a)
+
+
+def _allonger(im, longueur):
+    """Une arme de hast couchée (pointe à droite) dont la hampe est prolongée jusqu'à « longueur » pixels en
+    répétant, une fois sur deux en miroir, un morceau de sa propre hampe : même dessin, vraie taille."""
+    a = np.array(im)
+    ys, xs = np.nonzero(a[..., 3])
+    a = a[ys.min():ys.max() + 1, xs.min():xs.max() + 1]
+    manque = longueur - a.shape[1]
+    if manque <= 0:
+        return Image.fromarray(a)
+    # le morceau le plus régulier de la moitié arrière : ni nœud, ni bout taillé
+    plein = a[..., 3] > 0
+    c = min(range(2, a.shape[1] // 2 - 6), key=lambda x: (plein[:, x:x + 6] != plein[:, x:x + 1]).sum())
+    morceau = a[:, c:c + 6]
+    ajout = [morceau if i % 2 else morceau[:, ::-1] for i in range(manque // 6 + 1)]
+    return Image.fromarray(np.concatenate([a[:, :c + 6], np.concatenate(ajout, 1)[:, :manque], a[:, c + 6:]], 1))
+
+
+def piece(rid, icone, p):
+    """Image tenue, prise et angle d'un outil déclaré dans « reglages.pieces » (voir sa note)."""
+    im = icone
+    if "px" in p:
+        im = Image.open(os.path.join(ASSETS, "ui", "objets", rid + ".png")).convert("RGBA")
+        l, h = im.size
+        if "composante" in p:
+            im = _composante(im, int(p["composante"]))
+        r = int(p["px"]) / max(l, h)
+        im = reduire(im, int(p["px"]))
+        return im, np.array(p["prise"], float) * r, float(p["angle"])
+    prise, ang = axe_icone(np.array(im), False)
+    m = np.array(im)[..., 3] > 0
+    ys, xs = np.nonzero(m)
+    case = int(math.ceil((2 * max(math.hypot(x + 0.5 - prise[0], y + 0.5 - prise[1]) for x, y in zip(xs, ys)) + 2) / 4)) * 4
+    im = _allonger(tourner(im, prise, ang, 0, case), int(p["longueur"]))
+    return im, np.array([im.width * float(p["prise_a"]), im.height / 2.0]), 0.0
+
+
+def filet_ouvert(px):
+    """Le filet étalé sur l'eau, vu de trois quarts : la pièce de l'atelier, aplatie."""
+    im = reduire(Image.open(os.path.join(ASSETS, "ui/objets/filet.png")).convert("RGBA"), px)
+    im = im.resize((im.width, max(1, int(im.height * 0.62))), Image.NEAREST)
+    toile = Image.new("RGBA", (-(-im.width // 4) * 4, -(-im.height // 4) * 4), (0, 0, 0, 0))   # grille de 4 px
+    toile.alpha_composite(im, ((toile.width - im.width) // 2, (toile.height - im.height) // 2))
+    return toile
+
+
 def ressources_outils():
     out = {}
     for f in sorted(os.listdir(os.path.join(RACINE, "data", "ressources"))):
@@ -292,7 +420,7 @@ def main():
     n_ang = int(reg["angles"])
     recul = float(reg.get("recul_px", 2))
 
-    corps = sorted({c for a in d["animations"].values() if isinstance(a, dict) for c in a["corps"]})
+    corps = ["cueillir", "cueillir_haut"]
     mains = {}
     for feuille, anims, vue, cadre in declarations():
         for c in corps:
@@ -311,6 +439,17 @@ def main():
                 if pts is not None:
                     repos.setdefault(feuille, {})[str(anims[c]["ligne"])] = pts
     d["repos"] = repos
+    attitudes = {}
+    corriges = reg.get("poses_corrigees", {})
+    for feuille, anims, vue, cadre in declarations():
+        leve = {} if feuille in reg.get("sans_bras_leve", []) else mains.get(feuille, {})
+        r = poses(feuille, anims, vue, cadre, leve, repos.get(feuille, {}))
+        if r is None:
+            continue
+        for nom, c in corriges.get(feuille, {}).items():
+            r[nom] = list(r[c]) if isinstance(c, str) else [r[nom][0], c[2] if len(c) > 2 else r[nom][1]] + c[:2]
+        attitudes[feuille] = r
+    d["poses"] = attitudes
 
     os.makedirs(os.path.join(ASSETS, SORTIE), exist_ok=True)
     outils = {}
@@ -321,7 +460,10 @@ def main():
         icone = Image.open(os.path.join(ASSETS, r["icone"])).convert("RGBA")
         if rid in reg.get("tient_dans_px", {}):
             icone = reduire(icone, int(reg["tient_dans_px"][rid]))
-        prise, ang = axe_icone(np.array(icone), rid in reg.get("prise_centre", []), rid in reg.get("tete_inversee", []))
+        if rid in reg.get("pieces", {}):
+            icone, prise, ang = piece(rid, icone, reg["pieces"][rid])
+        else:
+            prise, ang = axe_icone(np.array(icone), rid in reg.get("prise_centre", []), rid in reg.get("tete_inversee", []))
         a = np.array(icone)[..., 3] > 0
         ys, xs = np.nonzero(a)
         rayon = max(math.hypot(x + 0.5 - prise[0], y + 0.5 - prise[1]) for x, y in zip(xs, ys))
@@ -334,6 +476,9 @@ def main():
         chemins.append((r["icone"], rel))
         outils[rid] = {"feuille": rel, "case": case}
     d["outils"] = outils
+    rel = "%s/filet_ouvert.png" % SORTIE
+    filet_ouvert(int(reg["filet_ouvert_px"])).save(os.path.join(ASSETS, rel))
+    chemins.append(("ui/ressources/filet.png", rel))
     ecrire("data/outils_en_main.json", d)
     palettes(chemins)
     print("%d feuilles suivies, %d outils tournés" % (len(mains), len(outils)))
