@@ -371,7 +371,9 @@
       },
       "evenement": "argile_ramassee",
       "epuisement": {
-        "apres_usages": 2
+        "apres_usages": 4,
+        "repousse_s": 720,
+        "note": "23/12 : 2 poignées sans retour ne suffisaient pas (four de potier 8, pots 2 chacun, four de fondeur 10 + 2 pots) : jusqu'à une heure à chercher de l'argile avant le bronze. Une berge argileuse en donne 4, et l'eau en redépose en deux jours."
       }
     }
   ]
