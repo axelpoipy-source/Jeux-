@@ -141,6 +141,8 @@
           "ui/tenue_niche.png": "ui/antiquite/tenue_niche.png",
           "ui/cadran_saisons.png": "ui/antiquite/cadran_saisons.png",
           "ui/calendrier.png": "ui/antiquite/calendrier.png",
+          "ui/calendrier_signes.png": "ui/antiquite/calendrier_signes.png",
+          "ui/calendrier_signes_grand.png": "ui/antiquite/calendrier_signes_grand.png",
           "ui/calendrier_grand.png": "ui/antiquite/calendrier_grand.png"
         }
       },
@@ -180,6 +182,8 @@
               "ui/tenue_niche.png": "ui/fer/tenue_niche.png",
               "ui/cadran_saisons.png": "ui/fer/cadran_saisons.png",
               "ui/calendrier.png": "ui/fer/calendrier.png",
+              "ui/calendrier_signes.png": "ui/fer/calendrier_signes.png",
+              "ui/calendrier_signes_grand.png": "ui/fer/calendrier_signes_grand.png",
               "ui/calendrier_grand.png": "ui/fer/calendrier_grand.png"
             }
           }
@@ -234,6 +238,8 @@
               "ui/tenue_niche.png": "ui/classique/tenue_niche.png",
               "ui/cadran_saisons.png": "ui/classique/cadran_saisons.png",
               "ui/calendrier.png": "ui/classique/calendrier.png",
+              "ui/calendrier_signes.png": "ui/classique/calendrier_signes.png",
+              "ui/calendrier_signes_grand.png": "ui/classique/calendrier_signes_grand.png",
               "ui/calendrier_grand.png": "ui/classique/calendrier_grand.png"
             }
           }
@@ -310,6 +316,8 @@
           "ui/tenue_niche.png": "ui/medieval/tenue_niche.png",
           "ui/cadran_saisons.png": "ui/medieval/cadran_saisons.png",
           "ui/calendrier.png": "ui/medieval/calendrier.png",
+          "ui/calendrier_signes.png": "ui/medieval/calendrier_signes.png",
+          "ui/calendrier_signes_grand.png": "ui/medieval/calendrier_signes_grand.png",
           "ui/calendrier_grand.png": "ui/medieval/calendrier_grand.png"
         }
       }
