@@ -126,7 +126,7 @@ func _rangee(t: Dictionary, choisie: String) -> Control:
 
 	var fleche := TextureRect.new()
 	fleche.texture = Donnees.texture("ui/livre_fleche.png")
-	fleche.self_modulate = Color(1.6, 2.7, 3.2)      # l'encre du livre, éclaircie en sable (l'orange reste au feu)
+	fleche.self_modulate = Color(1.82, 2.6, 3.0)      # l'encre du livre, éclaircie en sable (l'orange reste au feu)
 	fleche.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
 	fleche.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	r.add_child(fleche)
