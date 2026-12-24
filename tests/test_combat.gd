@@ -150,6 +150,19 @@ func _jouer() -> void:
 		if is_instance_valid(b):
 			_p.monde.retirer_objet(b)
 
+	# 2 bis. une bête qui l'a semé se chasse de nouveau : le souffle repart à neuf
+	_pre()
+	b = _bete("biche", 105.0)
+	E.equiper("epieu")
+	h.aller_agir(b)
+	h._traque_s = 999.0
+	_v(await _attendre(func(): return h.cible_objet == null, 1.0) < 1.0, "semé, il renonce")
+	h.aller_agir(b)
+	await _attendre(func(): return false, 0.3)
+	_v(h.cible_objet == b, "on la vise de nouveau : la chasse repart")
+	h.annuler()
+	_p.monde.retirer_objet(b)
+
 	# 3. la bête tombe et reste au sol ; sa dépouille survit à une sauvegarde
 	_pre()
 	b = _bete("biche", 45.0)

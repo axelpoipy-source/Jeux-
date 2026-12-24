@@ -1409,6 +1409,11 @@ func _aller_agir(o: Node, prof: int) -> bool:
 		_repet.erase(o)
 		return false
 	cible = o
+	# une bête lointaine : un joueur ne la voit pas encore, il marche d'abord vers elle (la chasse
+	# lancée de plus loin que « abandon_px » s'arrête aussitôt)
+	if o.def.has("chasse") and not o.epuise and dist > float(D.chasse["poursuite"]["abandon_px"]) * 0.7:
+		p.humain.aller_vers(o.position)
+		return true
 	p.humain.aller_agir(o)
 	return true
 
