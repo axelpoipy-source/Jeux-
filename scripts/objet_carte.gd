@@ -212,6 +212,11 @@ func _peut_cacher() -> bool:
 		and z_index >= 0      # ce qui est à plat sous les pieds ne cache personne
 
 
+## Un bâtiment, un foyer ou un champ : jamais d'ombre au sol (Axel, 24/12 : « Retire l'ombre des bâtiments »).
+func est_bati() -> bool:
+	return has_meta("assise") or def.has("camp") or str(def.get("categorie", "")) in ["habitat", "camp", "champ"]
+
+
 func est_interactif() -> bool:
 	if def.has("visible_si") and not visible:
 		return false
@@ -375,6 +380,8 @@ func _verifier(meneur: bool) -> Dictionary:
 		return {"ok": true, "raison": ""}
 	if meneur and Elevage.nourrissable(self):
 		return Elevage.verifier(self)
+	if carte.canaux.assoiffe(self):
+		return {"ok": false, "raison": str(Canaux.reglages()["textes"]["assoiffe"])}
 	if def.get("action", "") == "effrayer" and not Chasse.a_traquer(self, meneur):
 		return {"ok": true, "raison": ""}      # sans arme assez forte, on crie : toujours possible
 	if def.get("action", "") == "reprendre":
@@ -590,7 +597,7 @@ func duree_usage(meneur := true) -> float:
 		return float(def["entaille"].get("duree_usage", 1.5)) * f
 	if Repousse.d_un_coup(def):
 		f *= 1.0 + float(Donnees.repousse.get("part_geste", 0.0)) * (_cueillettes() - 1)
-	return float(def.get("duree_usage", 1.0)) * (Minage.facteur_duree(def) if def.has("minage") else 1.0) * f
+	return float(def.get("duree_usage", 1.0)) * (Minage.facteur_duree(def) if def.has("minage") else 1.0) * f * carte.canaux.facteur_duree(self)
 
 
 func _recolte() -> Dictionary:
@@ -789,10 +796,11 @@ func _agir(acteur_id: int, meneur: bool) -> void:
 		return
 	if def.get("action", "") == "batir":
 		var p := position
-		var mur := not Enceinte.cloture_de(carte.camp.recette(str(chantier["recette"]))).is_empty()
+		var rec := str(chantier["recette"])
+		var mur := not Enceinte.cloture_de(carte.camp.recette(rec)).is_empty()
 		carte.camp.avancer(self)
 		if mur and meneur:      # ce même pan s'il n'est pas fini (la porte demande deux gestes), sinon le suivant
-			carte.enceinte.suite.call_deferred(p)
+			carte.clotures(str(Enceinte.cloture_de(carte.camp.recette(rec))["famille"])).suite.call_deferred(p)
 		return
 	if def.get("action", "") == "reprendre":
 		_reprendre_ballot()
@@ -1236,10 +1244,11 @@ func _vivre(delta: float) -> void:
 		if h.position.y < position.y - 2 and _peut_cacher() and def.get("cloture", {}).get("role", "") != "porte":      # une porte s'ouvre
 			# tête, corps ou pieds derrière lui : il suffit qu'un seul soit caché
 			var r := rect_clic()
-			cache = [22.0, 12.0, 3.0].any(func(y): return r.has_point(h.position - Vector2(0, y)))
+			cache = [22.0, 12.0, 3.0].any(func(y): return r.has_point(h.position - Vector2(0, y)) \
+				and (not def.has("camp") or FabriqueSprites.peint(sprite, h.position - Vector2(0, y), 3.0)))
 		var a := 1.0
-		if cache:
-			a = float(tr.get("alpha", 0.5))
+		if cache:      # un bâtiment laisse voir le personnage sans disparaître (critique du 24/12, étal du comptoir)
+			a = float(tr.get("alpha_batiment_cache", 0.5)) if def.has("camp") else float(tr.get("alpha", 0.5))
 		elif devant:      # pour un objet montré par la flèche, une hutte ne disparaît pas (critique du 24/12)
 			a = float(tr.get("alpha_batiment", 0.6)) if def.has("camp") else float(tr.get("alpha", 0.5))
 		if cache and "cache_a" in h:
@@ -2384,24 +2393,15 @@ func _draw() -> void:
 	var hh := maxf(2.0, round(l * 0.35))
 	var ombre := Donnees.couleur("nuit_1")
 	ombre.a = 0.28
-	var ob: Dictionary = Donnees.carte.get("assises", {}).get("ombre", {}) if has_meta("assise") else {}
-	if not ob.is_empty():
-		# bâtiment : ombre large et douce qui l'assoit, plus dense au pied des murs
-		l = round(_largeur * float(ob.get("largeur", 0.46)))
-		hh = maxf(3.0, round(l * float(ob.get("aplati", 0.3))))
-		ombre.a = float(ob.get("opacite", 0.18))
-		var large := PackedVector2Array()
-		for k in 20:
-			var ang := TAU * k / 20.0
-			large.append(Vector2(round(cos(ang) * l * 1.12), round(sin(ang) * hh * 1.2 - 1)))
-		draw_colored_polygon(large, ombre)
-		l = round(l * 0.86)
-		hh = round(hh * 0.7)
+	if est_bati():      # l'anneau de sélection garde la largeur du bâtiment
+		l = round(_largeur * 0.43)
+		hh = maxf(3.0, round(l * 0.25))
 	var pts := PackedVector2Array()
 	for k in 16:
 		var ang := TAU * k / 16.0
 		pts.append(Vector2(round(cos(ang) * l), round(sin(ang) * hh - 1)))
-	draw_colored_polygon(pts, ombre)
+	if not est_bati():
+		draw_colored_polygon(pts, ombre)
 	if confiance > 0 or selectionne and Elevage.nourrissable(self):
 		_dessiner_confiance()
 	elif def.has("chasse") and (selectionne or blessures > 0):
@@ -2786,6 +2786,7 @@ func maj_plan() -> void:
 	var r: Dictionary = carte.camp.recette(str(chantier.get("recette", "")))
 	if not Enceinte.cloture_de(r).is_empty():
 		carte.enceinte.a_refaire()      # il se dessine avec ses voisines
+		carte.canaux.a_refaire()
 		return
 	var d: Dictionary = carte.camp.depose(self)
 	if chantier.has("pont"):

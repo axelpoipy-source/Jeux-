@@ -22,7 +22,7 @@
       {"technologie": "ecriture", "habitants": 400},
       {"technologie": "lois_ecrites", "habitants": 800},
       {"technologie": "alphabet", "habitants": 1500},
-      {"technologie": "aqueduc", "habitants": 3000},
+      {"technologie": "eau_courante", "habitants": 3000},
       {"technologie": "thermes", "habitants": 6000}
     ],
     "_doc_plafond": "Taille qu'une cité peut tenir, d'après l'histoire : gros bourg avant l'écriture, puis il faut tenir des comptes, des lois, et amener l'eau. Le plus grand des savoirs maîtrisés compte."
@@ -42,7 +42,7 @@
     "sans_champ": 1.2
   },
   "metiers": [
-    {"id": "paysan", "nom": "Paysans", "icone": "ui/branche_agriculture.png", "aide": "Nourrissent la cité. Il leur faut des champs.", "rations": 3.4, "rations_selon_savoirs": {"irrigation": 1.25, "araire": 1.25, "fer": 1.15, "charrue_lourde": 1.25, "assolement_triennal": 1.25}},
+    {"id": "paysan", "nom": "Paysans", "icone": "ui/branche_agriculture.png", "aide": "Nourrissent la cité. Il leur faut des champs.", "rations": 3.4, "rations_selon_savoirs": {"irrigation": 1.25, "araire": 1.25, "fer": 1.15, "charrue_lourde": 1.25, "assolement_triennal": 1.25}, "arrose": 0.25, "note_arrose": "En plus, si un canal passe au bord de tous les champs de la cité."},
     {"id": "batisseur", "nom": "Bâtisseurs", "icone": "ui/branche_outils.png", "aide": "Montent les maisons et les grands bâtiments.", "gestes": 30, "part": 0.3},
     {"id": "bucheron", "nom": "Bûcherons", "icone": "ui/ressources/bois.png", "aide": "Rapportent le bois et les herbes des toits.", "produit": {"bois": 10, "herbes": 5}, "part": 0.25},
     {"id": "carrier", "nom": "Carriers", "icone": "ui/ressources/pierre.png", "aide": "Rapportent de la pierre et de l'argile.", "produit": {"argile": 10, "pierre": 4}, "part": 0.25},
@@ -62,11 +62,11 @@
       "trace": {
         "note": "Rien n'est tracé d'avance : le joueur dessine une rue du doigt, de la forme qu'il veut, et les maisons s'installent des deux côtés, là où le terrain le permet. Elles se serrent par îlots (ilot : de… à…), coupés par une ruelle ou une cour murée (cours, part), plus ou moins en retrait (retrait_u, et retrait_ilot : la part commune à tout l'îlot). Une rue qui revient à son départ garde une place au milieu (place, boucle_min_u : sa longueur). boite, à côté : la part du plus grand dessin (largeur, hauteur) que chacun garde pour lui, et le devant de sa porte.",
         "ilot": [2, 4], "retrait_u": 8, "retrait_ilot": 0.7,
-        "cours": {"part": 0.75, "large_u": 42, "dessins": ["sprites/antiquite/cour_1.png", "sprites/antiquite/cour_2.png", "sprites/antiquite/cour_3.png", "sprites/antiquite/cour_4.png", "sprites/antiquite/cour_5.png"]},
+        "cours": {"part": 0.75, "large_u": 54, "dessins": ["sprites/antiquite/cour_1.png", "sprites/antiquite/cour_2.png", "sprites/antiquite/cour_3.png", "sprites/antiquite/cour_4.png", "sprites/antiquite/cour_5.png"]},
         "place": {"boucle_min_u": 380, "taille_u": [132, 80],
           "meubles": [{"dessin": "sprites/antiquite/place_arbre.png", "x": 0.5, "y": 0.62, "solide_u": [34, 15]}, {"dessin": "sprites/antiquite/etal_1.png", "x": 0.16, "y": 0.62, "solide_u": [26, 10]}, {"dessin": "sprites/antiquite/etal_2.png", "x": 0.85, "y": 0.86, "solide_u": [26, 10]}]}
       },
-      "devants": {"note": "Ce que les gens posent au pied du mur, hors de la porte.", "part": 0.6, "x_u": 25, "dessins": ["sprites/antiquite/devant_1.png", "sprites/antiquite/devant_2.png", "sprites/antiquite/devant_3.png", "sprites/antiquite/devant_4.png", "sprites/antiquite/devant_5.png", "sprites/antiquite/devant_6.png"]},
+      "devants": {"note": "Ce que les gens posent au pied du mur, hors de la porte.", "part": 0.6, "x_u": 34, "dessins": ["sprites/antiquite/devant_1.png", "sprites/antiquite/devant_2.png", "sprites/antiquite/devant_3.png", "sprites/antiquite/devant_4.png", "sprites/antiquite/devant_5.png", "sprites/antiquite/devant_6.png"]},
       "rue_tous": 3,
        "ecart_hasard_u": 1, "couleur": "ciel_4",
       "_doc_batiments": "Le premier dont le savoir est maîtrisé est bâti ; quand un meilleur est appris, les maisons sont refaites une à une. cout : remplace celui de la recette quand la cité ne peut pas fournir une ressource. places : sinon celles du bâtiment (bloc « camp »). dessins : les allures d'une maison finie, tirées de la graine (outils/assets_age_bronze.py, maison_cite), pour qu'une rue ne répète pas la même. pas_avant_u : l'écart des quartiers tracés avant le 24/12, dont les ruelles restent à leur place.",

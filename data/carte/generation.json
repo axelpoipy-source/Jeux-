@@ -147,7 +147,7 @@
     "boue": "pas_boue"
   },
   "assises": {
-    "note": "Demande d'Axel (18/12) : les bâtiments s'intègrent à ce qui les entoure. Sous chaque bâtiment des catégories (ou ids) listées, une plaque de sol tassé (largeur = part de la largeur du sprite, la plus grande des tailles qui tient, plus petite si elle toucherait l'eau), dessinée dans la famille du terrain de la case (terrains : terrain de la carte -> famille ; dessins outils/assets_assises_carte.py) ; une touffe au pied de chaque mur (ecart = part de la largeur) ; une ombre large et douce ; une teinte du terrain [r, g, b, part] posée sur le bâtiment ; des sentiers foulés jusqu'au feu de la tribu (vers) à moins de portee_u. Tout découle de la position et de la graine.",
+    "note": "Demande d'Axel (18/12) : les bâtiments s'intègrent à ce qui les entoure. Sous chaque bâtiment des catégories (ou ids) listées, une plaque de sol tassé (largeur = part de la largeur du sprite, la plus grande des tailles qui tient, plus petite si elle toucherait l'eau), dessinée dans la famille du terrain de la case (terrains : terrain de la carte -> famille ; dessins outils/assets_assises_carte.py) ; une touffe au pied de chaque mur (ecart = part de la largeur) ; jamais d'ombre (Axel, 24/12) ; une teinte du terrain [r, g, b, part] posée sur le bâtiment ; des sentiers foulés jusqu'au feu de la tribu (vers) à moins de portee_u. Tout découle de la position et de la graine.",
     "categories": [
       "camp",
       "camp_plat",
@@ -196,11 +196,6 @@
         "camp_plat",
         "feu_camp"
       ]
-    },
-    "ombre": {
-      "largeur": 0.5,
-      "aplati": 0.3,
-      "opacite": 0.17
     },
     "teintes": {
       "sable": [
@@ -711,7 +706,7 @@
     "note": "Demande d'Axel (22/12) : on marche sur ce qui est bas et posé au sol (petites stalagmites, ossements, cailloux, champignons, petites fleurs, peaux, champs) ; seuls les herbes et ce qui monte haut passent devant le personnage, les villageois et les bêtes. À plat : tout dessin haut de hauteur_max unités au plus (data/carte/emprises.json ; un humain en fait 26), plus « toujours » (catégories ou identifiants étalés au sol, même si leur dessin est grand). Jamais : « sauf », les êtres vivants, et ce qui bloque le passage (peuplement « solides »).",
     "hauteur_max": 20,
     "z": -1,
-    "toujours": ["camp_plat", "lit_feuilles", "champ", "carcasse", "graviers_etain", "abords_taniere", "piste_ours_0", "piste_ours_1", "piste_ours_2", "piste_ours_3", "couche_feuilles", "algues_1", "algues_2", "algues_3", "branches_tombees_1", "branches_tombees_2", "scories_fondeur"],
+    "toujours": ["camp_plat", "canal", "lit_feuilles", "champ", "carcasse", "graviers_etain", "abords_taniere", "piste_ours_0", "piste_ours_1", "piste_ours_2", "piste_ours_3", "couche_feuilles", "algues_1", "algues_2", "algues_3", "branches_tombees_1", "branches_tombees_2", "scories_fondeur"],
     "sauf": ["herbe", "plante_eau", "grain", "feu_camp", "foyer_hutte", "lampe", "hibou", "chauve_souris", "chauves_souris"]
   },
   "ceinture_froide": {
@@ -1191,8 +1186,9 @@
     "nuit": 0.45
   },
   "translucide": {
-    "note": "Un grand élément (arbre, gros buisson) devant le personnage devient translucide : alpha (0 invisible, 1 opaque), largeur_min en unités du monde (les petits ne s'effacent pas). À 0,5, deux couronnes l'une sur l'autre cachaient encore le personnage en forêt (test du 20/12). alpha_batiment : un bâtiment qui ne cache pas le personnage mais ce que montre la flèche du guide.",
+    "note": "Un grand élément (arbre, gros buisson) devant le personnage devient translucide : alpha (0 invisible, 1 opaque), largeur_min en unités du monde (les petits ne s'effacent pas). À 0,5, deux couronnes l'une sur l'autre cachaient encore le personnage en forêt (test du 20/12). alpha_batiment : un bâtiment qui ne cache pas le personnage mais ce que montre la flèche du guide. alpha_batiment_cache : un bâtiment qui cache le personnage ; à 0,25 l'étal du comptoir semblait disparaître (critique du 24/12).",
     "alpha": 0.25,
+    "alpha_batiment_cache": 0.6,
     "alpha_batiment": 0.65,
     "largeur_min": 28
   }

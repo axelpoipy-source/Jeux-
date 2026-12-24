@@ -155,7 +155,17 @@ func rations_par_jour(m: Dictionary) -> float:
 
 func rations_par_paysan() -> float:
 	var d := metier("paysan")
-	return float(d["rations"]) * _bonus(d.get("rations_selon_savoirs", {})) * regne.effet("recolte")
+	return float(d["rations"]) * _bonus(d.get("rations_selon_savoirs", {})) * regne.effet("recolte") \
+		* (1.0 + part_arrosee() * float(d.get("arrose", 0.0)))
+
+
+## La part des champs de la cité qu'un canal arrose (scripts/canaux.gd).
+func part_arrosee() -> float:
+	if not _memo.has("arrosee"):
+		var champs := lots().filter(func(l): return l["t"] == "champs" and bati(l))
+		var bus := champs.filter(func(l): return carte.canaux.sert(zone_de(l), float(Canaux.reglages()["arrose_u"]) * 0.5))
+		_memo["arrosee"] = float(bus.size()) / champs.size() if not champs.is_empty() else 0.0
+	return _memo["arrosee"]
 
 
 func _bonus(selon: Dictionary) -> float:
@@ -732,6 +742,7 @@ func batiments(region: Rect2, sauf := 0, seuil := true) -> Array:
 	for q in Etat.cite.get("quartiers", []):
 		if place_de(q).has_area():
 			res.append(place_de(q))
+	res.append_array(carte.champs.zones(g))      # ce que le joueur a semé lui-même
 	return res
 
 
@@ -1273,7 +1284,7 @@ func _dessiner(l: Dictionary) -> void:
 
 ## Le sol tassé au pied des murs (mêmes dessins que les bâtiments du camp).
 func _asseoir(s: Sprite2D, l: Dictionary) -> void:
-	_tasser(s, 104 if l["t"] == "maisons" else 64, Vector2(0, -6))
+	_tasser(s, 128 if l["t"] == "maisons" else 80, Vector2(0, -6))
 
 
 func _tasser(s: Sprite2D, large: int, p: Vector2) -> void:

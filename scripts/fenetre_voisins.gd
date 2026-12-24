@@ -400,7 +400,7 @@ func _en_route(boite: Control, e: Dictionary) -> void:
 	if e["id"] == "caravane" or e.get("attend", false):
 		_petit(_mot(l, _dit_caravane(e, reste), "sable_3"))
 		return
-	var texte := str(v["en_route"]) % [str(a["nom"]).to_lower(), ceili(reste)] if reste > 0.0 else str(v["retour"]) % ceili(reste + float(e["d"]))
+	var texte := str(v["en_route"]) % [str(a["nom"]).to_lower(), ceili(reste)] if reste > 0.0 else str(v["retour" if e.has("n") else "retour_messager"]) % ceili(reste + float(e["d"]))
 	_petit(_mot(l, texte, "sable_3"))
 
 

@@ -19,7 +19,7 @@ Suite du « Pont vers l'Antiquité » (`docs/arbre-prehistoire.md`). Ordre réel
 | `lois_ecrites` | Lois écrites (Ur-Nammu, Hammurabi) | 4 100 | Âge du bronze | poids et mesures | tablette gravée, balance | dresser la stèle | stèle des lois (+2 état de la tribu par jour) |
 | `soufflet` | Soufflet de forge (tombe de Rekhmirê) | 3 450 | Âge du bronze | bronze | bronze allié, cuir | coudre un soufflet | four de fondeur : 2 cuivres ou 2 bronzes par fournée ; deux soufflets pour le bas fourneau |
 | `roue` | Roue (Ljubljana) | 5 150 | Âge du bronze | bronze | arbre abattu, hache de bronze coulée | tailler 2 roues ; bâtir une charrette | charrette (+2 bois par jour) ; tour de potier (2 pots par fournée) |
-| `irrigation` | Irrigation (Sumer) | 5 000 | Âge du bronze | agriculture, bronze | récolte, champ semé | creuser un canal ; récolter 3 fois | champs à récolte doublée |
+| `irrigation` | Irrigation (Sumer) | 5 000 | Âge du bronze | agriculture, bronze | récolte, champ semé | creuser un canal ; récolter 3 fois | canaux de pierre tracés du doigt depuis une rive : champs longés, 2 grains de plus par case et pousse plus courte ; eau courante aux ateliers, bains et fontaines |
 | `commerce_etain` | Commerce de l'étain | 4 500 | Âge du bronze | roue, écriture | marchands rencontrés | 3 échanges ; bâtir un comptoir | échanges avec les caravanes ; comptoir au camp |
 | `voile` | Voile (Égypte, Mésopotamie) | 5 200 | Âge du bronze | pirogue, tissage, bronze | bord de mer ou de lac | tisser une voile | voile au sac : on navigue 1,7 fois plus vite (`navigation.voile`) |
 | `orfevrerie` | Orfèvrerie (Varna, Ur) | 4 600 | Âge du bronze | bronze, parure | pépite d'or extraite (falaise de quartz aurifère, rare) | marteler un torque | bijoux d'or, très prisés des marchands |
@@ -30,11 +30,11 @@ Suite du « Pont vers l'Antiquité » (`docs/arbre-prehistoire.md`). Ordre réel
 | `geometrie` | Géométrie (Thalès, Pythagore) | 2 550 | Antiquité classique | alphabet, irrigation | canal creusé, champ semé | tracer 2 plans | chantiers bâtis en 25 % de gestes en moins (`modificateurs.gestes_chantier`) |
 | `beton` | Mortier et béton (Rome) | 2 300 | Antiquité classique | géométrie, poterie | plan tracé, pot cuit | cuire la chaux (four à chaux) ; gâcher du mortier | four à chaux, mortier |
 | `astronomie` | Astronomie (Ératosthène, Hipparque) | 2 250 | Antiquité classique | géométrie | plan tracé, tesson écrit | dresser un cadran solaire | savoirs appris 10 % plus vite ; cadran (+1 état de la tribu par jour) |
-| `aqueduc` | Aqueduc (Rome) | 2 150 | Antiquité classique | béton, irrigation | mortier gâché, eau bue | bâtir un aqueduc | eau potable au camp, +1 état par jour |
+| `eau_courante` | Eau courante (Rome) | 2 150 | Antiquité classique | béton, irrigation | mortier gâché, eau bue | bâtir une fontaine | la fontaine, au bord d'un canal plein : eau potable au camp, +1 état par jour (l'aqueduc a été retiré, Axel, 24/12) |
 | `philosophie` | Philosophie (Socrate, Aristote) | 2 450 | Antiquité classique | alphabet, géométrie | tesson écrit, plan tracé | bâtir une agora | savoirs appris 10 % plus vite ; agora (+1 état par jour) |
 | `medecine` | Médecine (Hippocrate) | 2 420 | Antiquité classique | alphabet, agriculture | tesson écrit, plan tracé | préparer 3 tisanes | tisanes (eau et santé) |
 | `voie_pavee` | Voies pavées (via Appia) | 2 310 | Antiquité classique | géométrie, roue | charrette bâtie, plan tracé | paver une voie | on marche 30 % plus vite à portée du feu (bloc camp `vitesse_pres_du_camp`) |
-| `thermes` | Thermes (Rome) | 2 100 | Antiquité classique | aqueduc, béton | aqueduc bâti | bâtir des thermes | bain qui soigne ; +2 état par jour |
+| `thermes` | Thermes (Rome) | 2 100 | Antiquité classique | eau courante, béton | fontaine bâtie | bâtir des thermes | bain qui soigne ; +2 état par jour |
 | `fer` | Fer (Hittites, Levant) | 3 200 | **Âge du fer** | soufflet | hématite extraite | bas fourneau ; loupe de fer ; hache de fer | outils de fer ; bandeau « L'âge du fer » |
 
 L'âge du fer est une nouvelle époque (`branches.json` « epoques ») : le fer ne s'apprend qu'une fois la moitié
@@ -62,7 +62,7 @@ Deuxième partie (23/12) : la vie quotidienne de l'âge du bronze.
 
 | Savoir | Parent | Il y a | Effet |
 |---|---|---|---|
-| Araire | irrigation | 4 800 ans (Kalibangan) | champ : 5 grains par passage au lieu de 4 |
+| Araire | irrigation | 4 800 ans (Kalibangan) | champs : 3 grains par case au lieu de 2, terre bêchée plus vite |
 | Bains et égouts | briques | 4 600 ans (Mohenjo-Daro) | grand bain : santé, la tribu va mieux chaque jour |
 | Pain au levain | araire | 4 500 ans (Gizeh) | four à pain (tâche Cuisine) : 2 farines + 1 bois → 3 pains |
 | Disque du ciel | orfèvrerie | 3 600 ans (Nebra) | savoirs suivants 5 % moins chers |

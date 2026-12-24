@@ -296,6 +296,16 @@
       ]
     },
     {
+      "id": "becher",
+      "rubrique": "recolte",
+      "titre": "Bêcher et semer",
+      "texte": "Houe en main, glisse le doigt sur l'herbe : ton champ prend la forme que tu traces. Repasse sur la terre bêchée pour semer les grains de ton sac. Quand les épis sont mûrs, moissonne-les, à la faucille si tu en as une. Rien ne pousse l'hiver.",
+      "declencheurs": [
+        "signal:houe_faite",
+        "fait:becher"
+      ]
+    },
+    {
       "id": "feu",
       "rubrique": "feu",
       "titre": "Le feu",
@@ -772,7 +782,7 @@
       "id": "peril_maladie",
       "rubrique": "cite",
       "titre": "La maladie en ville",
-      "texte": "Elle court quand on s'entasse. Des bains, des thermes, un aqueduc et la médecine en protègent. La quarantaine et les tisanes sauvent des vies.",
+      "texte": "Elle court quand on s'entasse. Des bains, des thermes, une fontaine et la médecine en protègent. La quarantaine et les tisanes sauvent des vies.",
       "declencheurs": [
         "signal:peril_maladie"
       ]

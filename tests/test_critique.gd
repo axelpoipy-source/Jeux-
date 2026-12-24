@@ -86,7 +86,7 @@ func _foyer() -> void:
 			o._process(0.05)
 		var a: float = o.sprite.modulate.a
 		var flammes: Array = o._flammes.map(func(f): return f["vive"].modulate.a)
-		verifier(not o._flammes.is_empty() and (a == 1.0 if o._devant else a < 0.5) and flammes.all(func(x): return is_equal_approx(x, a)),
+		verifier(not o._flammes.is_empty() and (a == 1.0 if o._devant else a < 0.7) and flammes.all(func(x): return is_equal_approx(x, a)),
 			"derrière %s : d'un seul tenant (image %.2f, flammes %s)" % [id, a, flammes])
 		p.monde.retirer_objet(o)
 

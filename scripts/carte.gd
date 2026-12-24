@@ -27,8 +27,10 @@ var embrases: Dictionary = {}           # arbres en feu (ils réchauffent), voir
 var repousse := Repousse.new(self)     # ce qu'on a ramassé revient ailleurs, plus tard (scripts/repousse.gd)
 var places: Array = []                  # objets posés par le joueur (feu, abri…)
 var camp: Node = null                   # système du campement (scripts/camp.gd), tenu par la partie
+var champs: Champs = null               # la terre bêchée et ce qui y pousse (scripts/champs.gd)
 var cite: Node2D = null                 # la cité : quartiers, habitants, rues (scripts/cite.gd)
 var enceinte: Enceinte = null           # palissades et clôtures (scripts/enceinte.gd)
+var canaux: Canaux = null               # canaux de pierre et leur eau (scripts/canaux.gd)
 var maraude: Node = null                # la bête qui vole la nuit dans la réserve (scripts/maraude.gd)
 var _poses_solides: Array = []          # parmi les objets posés, ceux qui barrent le passage
 var vivant: Node = null                 # le monde vivant : tribus voisines, villages, routes (scripts/monde_vivant.gd)
@@ -104,6 +106,12 @@ func construire(graine: int) -> void:
 	enceinte = Enceinte.new()
 	enceinte.configurer(self)
 	add_child(enceinte)
+	canaux = Canaux.new()
+	canaux.configurer(self)
+	add_child(canaux)
+	champs = Champs.new()
+	champs.preparer(self)
+	add_child(champs)
 	# traces au ras du sol (souches, cendres, éboulis, pas, flaques) : sous les objets
 	traces = preload("res://scenes/traces.tscn").instantiate()
 	traces.monde = self
@@ -747,6 +755,7 @@ func brancher_cycle(c: Node) -> void:
 	cycle = c
 	for calque in _sol:
 		calque.material = c.materiau_sol(calque.get_meta("tapis"))
+	champs.brancher_cycle(c)
 	if _sentiers:
 		_sentiers.material = c.materiau_saison
 	for o in _tous():
@@ -761,7 +770,9 @@ func _teinter(o: Node) -> void:
 	if cycle == null or o.def.has("comportement") or o.def.has("aquatique") or o.sprite == null:
 		return
 	var toits: Array = Donnees.saisons.get("neige", {}).get("toits", [])
-	o.material = cycle.materiau_toit() if str(o.def.get("categorie", "")) in toits or o.def["id"] in toits else cycle.materiau_saison
+	var toit: bool = (str(o.def.get("categorie", "")) in toits or o.def["id"] in toits) \
+		and not Enceinte.famille(str(o.def.get("cloture", {}).get("famille", ""))).get("au_sol", false)      # un canal est au ras du sol
+	o.material = cycle.materiau_toit() if toit else cycle.materiau_saison
 	o.sprite.use_parent_material = true
 
 
@@ -992,7 +1003,7 @@ func touche_l_eau(r: Rect2) -> bool:
 			mouille = mouille or sommet(i, j)[1] != 0
 	if not mouille:               # le cas courant : aucune eau autour, rien à sonder
 		return false
-	var n := Vector2i((r.size / 5.0).ceil()).max(Vector2i.ONE)
+	var n := Vector2i((r.size / 3.0).ceil()).max(Vector2i.ONE)
 	for j in n.y + 1:
 		for i in n.x + 1:
 			if eau_a(r.position + r.size * Vector2(float(i) / n.x, float(j) / n.y)) != 0:
@@ -1785,6 +1796,9 @@ func objet_sous(p: Vector2) -> Node:
 		if v > note or (v > 0 and v == note and o.position.y > meilleur.position.y):
 			meilleur = o
 			note = v
+	var culture: Node = champs.sous(p)
+	if culture != null and (meilleur == null or meilleur.rayon_solide <= 0.0 and not places.has(meilleur) and not meilleur.def.has("comportement")):
+		return culture
 	if meilleur:
 		return meilleur
 	if voile and derriere:
@@ -1931,12 +1945,18 @@ func est_protege(p: Vector2) -> bool:
 	return enceinte.protege(p) or repoussoir_proche(p).x != INF
 
 
+## Qui tient cette famille de clôtures : les murs, ou ce qui est couché au sol.
+func clotures(famille: String) -> Enceinte:
+	return canaux if Enceinte.famille(famille).get("au_sol", false) else enceinte
+
+
 func placer_objet(id: String, p: Vector2) -> Node:
 	var o := _creer(id, "", p)
 	places.append(o)
 	if o.rayon_solide > 0.0:
 		_poses_solides.append(o)
 	enceinte.a_refaire()
+	canaux.a_refaire()
 	_sentiers_a_refaire()
 	return o
 
@@ -1981,6 +2001,7 @@ func enlever(o: Node) -> void:
 		maj_ponts()
 	_poses_solides.erase(o)
 	enceinte.a_refaire()
+	canaux.a_refaire()
 	for e in morceaux.values():
 		e["noeuds"].erase(o)
 		e["solides"].erase(o)
@@ -2111,6 +2132,9 @@ func changements() -> Dictionary:
 	if nus.size() != _dit.get("nus", 0):
 		res["nus"] = _nus_en_liste(_dit.get("nus", 0))
 		_dit["nus"] = nus.size()
+	var ch := champs.changements()
+	if not ch.is_empty():
+		res["champs"] = ch
 	var rv := repousse.changements()
 	if not rv.is_empty():
 		res["revenus"] = rv
@@ -2139,6 +2163,7 @@ func appliquer_changements(d: Dictionary) -> void:
 	for c in d.get("retires", []):
 		retires[c] = true
 	_nus_de_liste(d.get("nus", []))
+	champs.appliquer(d.get("champs", []))
 	var ep: Dictionary = d.get("epuises", {})
 	var rep: Array = d.get("repousses", [])
 	var en: Dictionary = d.get("entailles", {})
@@ -2208,6 +2233,8 @@ func trouver(r: Dictionary) -> Node:
 	var p: Vector2 = r["pos"] if r.get("pos") is Vector2 and r["pos"].is_finite() else Vector2.INF
 	if p == Vector2.INF or not Donnees.objets.has(id):
 		return null
+	if cle == "_parcelle":
+		return champs.trouver(r)
 	if cle.begins_with("_"):
 		var eau: Node2D = _eau_salee if id == "eau_mer" else sol_a_nu if id == "sol_a_nu" else _eau_douce
 		eau.position = p
@@ -2268,7 +2295,7 @@ func placer_betes(d: Dictionary) -> void:
 ## Demande d'Axel (18/12) : les bâtiments s'intègrent à ce qui les entoure. Sous chaque bâtiment
 ## (data/carte/generation.json « assises »), une plaque de sol tassé dans les teintes du terrain de
 ## la case, l'herbe couchée au bord ; une touffe (herbe, congère, sable, cailloux) à chaque pied des
-## murs ; une ombre plus large ; une teinte du terrain à peine posée sur le bâtiment. Tout découle
+## murs ; pas d'ombre (Axel, 24/12) ; une teinte du terrain à peine posée sur le bâtiment. Tout découle
 ## de la position et de la graine : rien à sauvegarder, l'assise revient avec le bâtiment.
 var _sentiers: Node2D = null
 var _sentiers_sales := false
@@ -2438,7 +2465,7 @@ func vers_dict() -> Dictionary:
 			p.append({"id": o.def["id"], "x": o.position.x, "y": o.position.y, "etat": o.vers_dict()})
 	return {"etats": etats, "retires": retires.keys(), "nus": _nus_en_liste(), "places": p, "traces": traces.vers_liste(), "repousse": repousse.vers_dict(),
 		"atlas": atlas.vers_dict(), "grottes": gen.grottes, "interieurs": gen.interieurs, "depart": [gen.depart.x, gen.depart.y],
-		"vivant": vivant.vers_dict() if vivant != null else {}, "maraude": maraude.vers_dict() if maraude != null else {}}
+		"vivant": vivant.vers_dict() if vivant != null else {}, "maraude": maraude.vers_dict() if maraude != null else {}, "champs": champs.vers_dict()}
 
 
 func depuis_dict(d: Dictionary) -> void:
@@ -2454,7 +2481,10 @@ func depuis_dict(d: Dictionary) -> void:
 		retires[c] = true
 	_nus_de_liste(d.get("nus", []))
 	repousse.depuis_dict(d.get("repousse", {}))
+	champs.depuis_dict(d.get("champs", {}))
 	for e in Enceinte.renouer(d.get("places", [])):
+		if champs.reprendre_ancien(e):
+			continue
 		# un plan dont la recette n'existe plus (l'enclos tout fait d'avant le 24/12)
 		var rec := str(e.get("etat", {}).get("chantier", {}).get("recette", ""))
 		if rec != "" and not Donnees.recettes.any(func(r): return r["id"] == rec):

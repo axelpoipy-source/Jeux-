@@ -263,14 +263,6 @@ PLANS["champ"] = {
     "ordre": [et("pierre", ["bord_g", "bord_h", "bord_b"], caches=[[bouche("terre")], [], []]), et("bois", ["br_h", "br_b"]),
               et("cereales", "terre", 4, rangs=2)], "pousses": "jaune"}
 
-PLANS["champ_legumes"] = {
-    "zones": [("bord", TOUT)] + [("v%d" % (i + 1), R(x1, 40, x2, 97)) for i, (x1, x2) in enumerate([(16, 44), (44, 60), (60, 101)])] +
-             [("v4", P(58, 2, 101, 2, 101, 30, 97, 47, 60, 47))] +
-             [("t1", L(x, y1, x, y2)) for x, y1, y2 in [(23, 9, 46), (36, 12, 46), (50, 5, 46)]] +
-             [("t2", L(x, y1, x + 1, y2)) for x, y1, y2 in [(41, 44, 68), (57, 40, 68), (70, 44, 68), (85, 43, 68)]],
-    "ordre": [et("pierre", "bord", 3, rangs=2, caches=[[("masque", "terre", R(16, 40, 101, 97))], [], []]),
-              et("bois", ["t1", "t2"]), et("legumineuses", ["v1", "v2", "v3", "v4"])]}
-
 PLANS["grenier"] = {
     "zones": [("mur", TOUT), ("toit", P(18, 0, 24, 4, 52, 16, 34, 46, 0, 30)), ("sg", R(5, 53, 14, 68)), ("sm", R(29, 62, 39, 80)), ("sd", R(58, 52, 61, 62)),
               ("plg", P(0, 44, 10, 48, 34, 58, 34, 66, 24, 62, 0, 53)), ("pld", P(34, 58, 58, 48, 68, 46, 68, 54, 46, 62, 34, 66)),
@@ -333,12 +325,6 @@ PLANS["charrette"] = {
               et("roue", ["roue2", "roue"], caches=[[("disque", 37, 34, 9, 15)], []]),
               et("bois", ["int_g", "int_d", "av", "dr"]), et("cordelette", ["lien1", "lien2"])]}
 
-PLANS["canal"] = {
-    "zones": [("terre", TOUT), ("eau", P(14, 58, 38, 70, 70, 40, 92, 24, 72, 20, 40, 40)), ("van", P(60, 0, 78, 0, 78, 22, 62, 12)),
-              ("van2", P(78, 0, 96, 6, 96, 28, 78, 22))],
-    "ordre": [et("pierre", "terre", 4, rangs=1, caches=[noyau("terre", P(14, 58, 38, 70, 70, 40, 92, 24, 72, 20, 40, 40), 4, rangs=1)]),
-              et("bois", ["van", ("van2", "eau")])]}
-
 PLANS["comptoir"] = {
     "zones": [("compt", TOUT), ("caisse", P(4, 72, 28, 70, 30, 92, 4, 92)), ("potg", P(0, 48, 14, 48, 14, 74, 0, 74)), ("potd", P(66, 44, 84, 42, 84, 56, 68, 56)),
               ("etal", P(20, 42, 42, 42, 42, 62, 20, 58)), ("etal", P(56, 90, 98, 70, 100, 82, 66, 96, 56, 96)),
@@ -365,17 +351,11 @@ PLANS["cadran_solaire"] = {
               ("style", P(24, 0, 31, 0, 42, 22, 38, 25, 32, 22, 28, 14))],
     "ordre": [et("pierre", "base", 2, rangs=1), et("pierre", "fut", 2, rangs=2), et("pierre", "tete", 2, rangs=1), et("ostracon", ["disque"], derriere=(["style"], E(34, 19, 16, 8))), et("bois", ["style"])]}
 
-_pil = [P(5, 74, 30, 78, 30, 144, 5, 144), P(38, 70, 60, 62, 62, 128, 34, 128), P(66, 56, 90, 50, 92, 114, 64, 114), P(94, 40, 122, 28, 124, 98, 92, 98)]
-PLANS["aqueduc"] = {
-    "zones": [("haut", TOUT)] + [("pil%d" % i, f) for i, f in enumerate(_pil)] +
-             [("eau", P(4, 60, 108, 6, 118, 10, 16, 70))],
-    "ordre": [et("plan_geometre", None, 1, caches=[[perche(7, 134, 20, 140, 31, 134, w=2), perche(37, 119, 50, 125, 60, 119, w=2),
-                                                      perche(67, 104, 78, 110, 90, 104, w=2), perche(95, 90, 108, 95, 120, 90, w=2)]])] +
-             [et("pierre", "pil%d" % i, 3, rangs=3) for i in range(4)] +
-             [et("bois", None, 6, caches=[[perche(6, 74, 44, 57)], [perche(44, 57, 82, 40)], [perche(82, 40, 122, 22)],
-                                           [perche(4, 60, 40, 43), perche(24, 50, 24, 66)], [perche(40, 43, 76, 26), perche(60, 34, 60, 50)],
-                                           [perche(76, 26, 114, 9), perche(96, 17, 96, 34)]]),
-              et("pierre", "haut", 8, rangs=1), et("mortier", "eau", 6, rangs=1)]}
+PLANS["fontaine"] = {
+    "zones": [("bassin", TOUT), ("eau", E(46, 72, 37, 18)), ("colonne", R(35, 40, 57, 76)), ("vasque", P(24, 26, 68, 26, 68, 36, 58, 46, 34, 46, 24, 36)), ("jet", R(24, 6, 68, 30)),
+              ("jet", R(20, 38, 34, 72)), ("jet", R(58, 38, 72, 72))],
+    "ordre": [et("mortier", None, 1, caches=[noyau("mortier", E(46, 74, 38, 18), 1)]), et("pierre", "bassin", 7, rangs=2), et("mortier", "eau", 2, rangs=1),
+              et("pierre", "colonne", 3, rangs=3), et("pierre", "vasque", 2, rangs=1), et("mortier", ["jet"])]}
 
 PLANS["agora"] = {
     "zones": [("sol", TOUT), ("murs", P(0, 38, 26, 50, 98, 14, 100, 50, 32, 86, 2, 76)), ("marches", P(30, 86, 100, 48, 106, 56, 40, 92)),
@@ -816,6 +796,26 @@ def ecrire(nom, feuille, pieces):
     return {"dessin": feuille, "planche": chemin, "pieces": decl}
 
 
+def a_l_echelle(x, kx, ky):
+    """Le plan d'un bâtiment remis à l'échelle (outils/echelle_batiments.py) : les zones et les pièces
+    cachées sont écrites pour le dessin d'origine et suivent sa nouvelle taille."""
+    def points(p):
+        return tuple(v * (ky if i % 2 else kx) for i, v in enumerate(p))
+    if isinstance(x, dict):
+        return {c: a_l_echelle(v, kx, ky) for c, v in x.items()}
+    if isinstance(x, list):
+        return [a_l_echelle(v, kx, ky) for v in x]
+    if not isinstance(x, tuple) or not x:
+        return x
+    if x[0] in ("L", "perche"):
+        return (x[0], points(x[1]), max(2, round(x[2] * kx)))
+    if x[0] in ("P", "E") and isinstance(x[1], tuple):
+        return (x[0], points(x[1]), x[2])
+    if x[0] == "disque" and not isinstance(x[1], tuple):
+        return ("disque",) + tuple(round(v) for v in points(x[1:5])) + x[5:]
+    return tuple(a_l_echelle(v, kx, ky) for v in x)
+
+
 def donnees():
     couts, objets = {}, {}
 
@@ -852,9 +852,14 @@ def main():
     palette = np.unique(np.concatenate([a[a[..., 3] == 255][:, :3] for a in ref]), axis=0)
     sortie = {}
     rangees = []
+    echelle = json.load(open(os.path.join(RACINE, "outils", "echelle", "batiments.json"), encoding="utf-8"))["batiments"]
     for nom, cout in couts.items():
         assert nom in PLANS, "bâtiment sans plan de montage : " + nom
-        pieces = composer(nom, PLANS[nom], cout, arts[nom][1], palette)
+        plan = PLANS[nom]
+        if nom in echelle:
+            origine, cadre = echelle[nom]["cadre"], objets[nom]["sprite"]["cadre"]
+            plan = a_l_echelle(plan, cadre[0] / origine[0], cadre[1] / origine[1])
+        pieces = composer(nom, plan, cout, arts[nom][1], palette)
         sortie[nom] = ecrire(nom, arts[nom][0], pieces)
         rangees.append((nom, arts[nom][1], pieces))
     with open(RACINE + "/data/chantiers.json", "w", encoding="utf-8") as f:

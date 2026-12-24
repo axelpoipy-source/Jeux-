@@ -588,6 +588,10 @@
     "degager": {
       "son": "piocher",
       "intervalle_s": 0.8
+    },
+    "becher": {
+      "son": "piocher",
+      "intervalle_s": 0.75
     }
   },
   "pas": {

@@ -123,8 +123,8 @@
       "sprite": {
         "feuille": "sprites/antiquite/maison_cite_1.png",
         "cadre": [
-          72,
-          74
+          100,
+          102
         ],
         "animations": {
           "statique": {
@@ -539,9 +539,9 @@
       "description": "On y cuit le calcaire pour le mortier des maisons."
     },
     {
-      "id": "voisin_aqueduc",
-      "comme": "aqueduc",
-      "nom": "aqueduc de la ville",
+      "id": "voisin_fontaine",
+      "comme": "fontaine",
+      "nom": "fontaine de la ville",
       "sans": [
         "camp",
         "tache",
@@ -556,7 +556,7 @@
       "action": "examiner",
       "libelle_action": "Regarder",
       "duree_usage": 1.0,
-      "description": "Des arches de pierre portent l'eau des collines jusqu'à la ville."
+      "description": "L'eau d'un canal y coule nuit et jour : toute la ville vient y remplir ses cruches."
     },
     {
       "id": "voisin_thermes",

@@ -29,12 +29,13 @@ et des paysans ; une transition en trois temps.
   Les parcelles vertes ou claires seront bâties, les rouges non, et une phrase dit pourquoi (déjà pris, eau, bâtiment…).
   Un simple toucher pose une seule parcelle. Ce qui attend ses bâtisseurs garde son cadre et son signe, vu d'en haut.
   Les Ateliers viennent avec le savoir des briques. « Retirer » demande un second toucher pour ce qui est bâti. Les arbres sont abattus quand le chantier commence.
-- **Bâtiments** : la fenêtre d'avant, pour les grands bâtiments ; ils se posent dans toute la cité et les
+- **Bâtiments** : la fenêtre d'avant, pour les grands bâtiments ; ils se posent dans toute la cité (le plan paraît à la première place libre près de ce qu'on regarde,
+  arbres et rochers sont rasés) et les
   bâtisseurs les montent d'abord, avec les matières de la cité puis celles de la tribu.
 - **Métiers** : paysans, bâtisseurs, bûcherons, carriers, artisans (briques), scribes (écriture). La cité se
   répartit seule ; le joueur peut fixer un nombre, « auto » le rend.
 - **Croissance** : il faut de l'eau, des vivres d'avance et des toits ; un plafond par savoir (150 au bronze,
-  400 avec l'écriture, 800 avec les lois, 1 500 avec l'alphabet, 3 000 avec l'aqueduc, 6 000 avec les thermes).
+  400 avec l'écriture, 800 avec les lois, 1 500 avec l'alphabet, 3 000 avec l'eau courante, 6 000 avec les thermes).
   Sans vivres, les habitants s'en vont peu à peu.
 - **Marcher** (ou Échap) ramène au personnage. On peut traverser la ville à pied.
 
@@ -63,8 +64,8 @@ Demande d'Axel : « mettre en péril la cité ». Ses limites : des crues seulem
 | Danger | Ce qui arrive | Ce qui protège | Ce qu'on ordonne |
 |---|---|---|---|
 | Crue | L'eau monte une minute après l'alerte et couvre ce qui est à moins d'une centaine d'unités de la rivière ; vivres gâtés, trois maisons de torchis emportées au plus. Le limon grossit ensuite la récolte. | Bâtir plus loin (une vague marque les parcelles exposées pendant le tracé), la brique, l'irrigation | Une digue, qui reste pour toujours |
-| Incendie | Une maison brûle et peut gagner ses voisines : trois bâtiments perdus au plus | Un puits ou une rive proche, l'aqueduc, la brique, la pluie | La chaîne de seaux (ou toucher la maison en feu, d'en haut ou à pied) |
-| Maladie | Jusqu'à un tiers de malades (plus si l'on s'entasse), qui ne travaillent plus ; environ 9 % de morts si l'on ne fait rien | Bains, thermes, aqueduc, médecine, assez de maisons | Quarantaine, soins aux plantes |
+| Incendie | Une maison brûle et peut gagner ses voisines : trois bâtiments perdus au plus | Un puits ou une rive proche, un canal, la brique, la pluie | La chaîne de seaux (ou toucher la maison en feu, d'en haut ou à pied) |
+| Maladie | Jusqu'à un tiers de malades (plus si l'on s'entasse), qui ne travaillent plus ; environ 9 % de morts si l'on ne fait rien | Bains, thermes, fontaine, médecine, assez de maisons | Quarantaine, soins aux plantes |
 | Hiver dur | Récolte presque divisée par deux, bois brûlé pour se chauffer ; sans bois, quelques morts | Du bois d'avance, la brique | Rationner les vivres |
 
 Mesure (24/12, compte de la cité seul, 3 graines, 20 jours soit 2 h, sans aucun geste du joueur contre les dangers) : 602, 605 et 795 habitants avec les dangers, 674, 676 et 795 sans. Ils ralentissent donc la cité d'environ un dixième au plus et ne l'arrêtent pas.

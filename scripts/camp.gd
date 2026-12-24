@@ -54,9 +54,9 @@ func _maj_rayon_cite() -> void:
 	_rayon_cite = c.rayon() if c != null and c.existe() else 0.0
 
 
-## Où l'on boit au camp : trou d'eau, puits, aqueduc (bloc « camp.eau_potable »).
+## Où l'on boit au camp : trou d'eau, puits, fontaine (bloc « camp.eau_potable »).
 func points_d_eau() -> Array:
-	return batiments().filter(func(o): return o.def["camp"].get("eau_potable", false) and o.est_interactif())
+	return batiments().filter(func(o): return o.def["camp"].get("eau_potable", false) and o.est_interactif() and not partie.monde.canaux.assoiffe(o))
 
 
 func chantiers() -> Array:
@@ -94,6 +94,8 @@ func _maj_effets() -> void:
 		"centre": f.position, "vitesse_pres_du_camp": 1.0}
 	for o in batiments():
 		var c: Dictionary = o.def["camp"]
+		if partie.monde.canaux.assoiffe(o):      # pas d'eau, pas de bain ni de fontaine (scripts/canaux.gd)
+			continue
 		e["places"] += int(c.get("places", 0))
 		var prot: Dictionary = c.get("protection", {})
 		var cy: Dictionary = c.get("cycle_jour", {})
@@ -534,6 +536,25 @@ func dans_l_eau(r: Dictionary, p: Vector2) -> bool:
 	return partie.monde.touche_l_eau(sol)
 
 
+const PORTEE_GENE := 170.0   # au-delà, un arbre ou un rocher ne touche pas le plus grand des bâtiments
+
+
+## Dans une cité, les bâtisseurs abattent et cassent ce qui gêne, comme pour leurs maisons.
+func _se_rase(o: Node) -> bool:
+	var c: Node = partie.monde.cite
+	return c != null and c.existe() and c.naturel(o)
+
+
+## Fait place au bâtiment de la recette r posé en p : herbes fauchées, et dans une cité arbres et rochers rasés.
+func _faire_place(r: Dictionary, p: Vector2) -> void:
+	var rect := rect_de(r["place_objet"], p)
+	_faucher(rect.grow(2.0))
+	var sol := _assise(rect)
+	for o in partie.monde.autour(p, PORTEE_GENE):
+		if o is ObjetCarte and o.rayon_solide > 0.0 and not o in partie.monde.places and _se_rase(o) and sol.intersects(_rect_objet(o)):
+			partie.monde.retirer_objet(o)
+
+
 ## L'emplacement p convient-il au bâtiment de la recette r ? Jamais de chevauchement avec un autre
 ## bâtiment, un arbre ou un rocher (demande d'Axel) ; les herbes et fleurs, elles, seront fauchées.
 ## « gene » : la chose ou la personne qui occupe la place, à montrer au joueur. sauf : le chantier qu'on
@@ -565,6 +586,8 @@ func place_valide(r: Dictionary, p: Vector2, sauf: Node = null) -> Dictionary:
 	var sol := _assise(rect)
 	if carte.cite != null and carte.cite.occupe(rect):
 		return {"ok": false, "raison": "La place est prise."}
+	if carte.champs.seme_dans(rect):
+		return {"ok": false, "raison": Champs.texte("batir")}
 	for o in carte.places:
 		if not is_instance_valid(o) or o == sauf or not o.visible or not o.def.has("sprite") or _se_pousse(o):
 			continue
@@ -576,10 +599,8 @@ func place_valide(r: Dictionary, p: Vector2, sauf: Node = null) -> Dictionary:
 				return {"ok": false, "raison": Defrichage.gene(o), "gene": o}
 		elif (rect.intersects(_retrait(_rect_objet(o))) if _a_plat(o) else marge.intersects(_rect_objet(o).grow(ecart * 0.5))):
 			return {"ok": false, "raison": "Il faut laisser l'entrée libre." if o.def.has("passage") else "La place est prise.", "gene": o}
-	for o in carte._tous():
-		if not (o is ObjetCarte) or not is_instance_valid(o) or not o.visible or o.rayon_solide <= 0.0 or o in carte.places:
-			continue
-		if absf(o.position.x - p.x) > 120.0 or absf(o.position.y - p.y) > 120.0:
+	for o in carte.autour(p, PORTEE_GENE):
+		if not (o is ObjetCarte) or not o.visible or o.rayon_solide <= 0.0 or o in carte.places or _se_rase(o):
 			continue
 		if (rect if o.def.has("passage") else sol).intersects(_rect_objet(o)):
 			return {"ok": false, "raison": "Il faut laisser l'entrée libre." if o.def.has("passage") else Defrichage.gene(o), "gene": o}
@@ -595,6 +616,7 @@ func place_valide(r: Dictionary, p: Vector2, sauf: Node = null) -> Dictionary:
 ## a posé près du départ (silex, amadou…) est poussé juste à côté : rien d'utile ne se perd.
 func _faucher(rect: Rect2) -> void:
 	var carte: Node = partie.monde
+	carte.champs.effacer_dans(rect)
 	carte.traces.effacer_dans(rect, conf().get("degager", {}).get("traces", []))
 	for o in carte.places:
 		if is_instance_valid(o) and _se_pousse(o) and rect.has_point(o.position):
@@ -617,33 +639,27 @@ func _pousser(o: Node, rect: Rect2) -> void:
 	o.position = ou[0].round()
 
 
-## Première place libre autour du feu pour ce bâtiment (anneaux, du plus près au plus loin), ou NAN.
+## Première place libre pour ce bâtiment, du plus près au plus loin : autour de pres_de (là où le joueur
+## regarde), sinon autour du feu ; ou NAN. On cherche par anneaux et on s'arrête au premier qui convient :
+## fouiller toute une grande cité figeait le jeu plusieurs secondes.
 func proposer_place(r: Dictionary, pres_de := Vector2(NAN, NAN)) -> Vector2:
 	if Pont.est(r):
 		return Pont.proposer(partie, r, partie.humain.position if is_nan(pres_de.x) and partie.humain else pres_de)
 	var z := zone_de_pose(r)
 	if z.is_empty():
 		return Vector2(NAN, NAN)
-	var centre: Vector2 = z[0]
-	var dmin: float = maxf(z[1], 12.0)
-	var dmax: float = z[2]
-	var meilleur := Vector2(NAN, NAN)
-	var note := INF
-	var d := dmin + emprise(r["place_objet"]) * 0.5
+	var libre := is_nan(pres_de.x)
+	var centre: Vector2 = z[0] if libre else pres_de
+	var d := maxf(z[1], 12.0) + emprise(r["place_objet"]) * 0.5 if libre else 0.0
+	var dmax: float = minf(z[2] if libre else z[2] + centre.distance_to(z[0]), float(conf()["placement"]["cherche_px"]))
 	while d <= dmax:
-		var n := maxi(8, int(TAU * d / 14.0))
+		var n := maxi(8, int(TAU * d / 14.0)) if d > 0.0 else 1
 		for k in n:
 			var p: Vector2 = (centre + Vector2(cos(TAU * k / n), sin(TAU * k / n) * 0.8) * d).round()
-			if not place_valide(r, p)["ok"]:
-				continue
-			var s := d if is_nan(pres_de.x) else p.distance_to(pres_de)
-			if s < note:
-				note = s
-				meilleur = p
-		if not is_nan(meilleur.x) and is_nan(pres_de.x):
-			return meilleur
+			if place_valide(r, p)["ok"]:
+				return p
 		d += 10.0
-	return meilleur
+	return Vector2(NAN, NAN)
 
 
 ## Pose le plan fantôme du bâtiment (rien n'est payé) ; chaque geste « bâtir » y dépose ensuite
@@ -673,7 +689,7 @@ func poser_chantier(r: Dictionary, p: Vector2) -> Node:
 		carte.retirer_objet(ancien)
 	if Pont.est(r):
 		return _chantier_de_pont(r, p, {"depose": {}, "pris": {}})
-	_faucher(rect_de(r["place_objet"], p).grow(2.0))
+	_faire_place(r, p)
 	var o: Node = carte.placer_objet("chantier", p)
 	o.chantier = {"recette": r["id"], "depose": {}, "pris": {}}
 	if ancien_id != "":
@@ -824,7 +840,7 @@ func _achever(o: Node, r: Dictionary) -> void:
 	else:
 		partie.interieurs.rendre_piece(partie.monde.placer_objet(r["place_objet"], p), int(o.chantier.get("piece", -1)))
 	if Enceinte.cloture_de(r).get("role", "") == "section":
-		partie.monde.enceinte.plantee(p)      # une parmi cinquante : elle se plante sans discours
+		partie.monde.clotures(str(Enceinte.cloture_de(r)["famille"])).plantee(p)      # une parmi cinquante : elle se plante sans discours
 	else:
 		Etat.dire("%s : terminé !" % str(Donnees.objets[r["place_objet"]].get("nom", r["place_objet"])).capitalize())
 	if r.has("evenement"):
@@ -897,7 +913,7 @@ func deplacer_chantier(o: Node, p: Vector2) -> Node:
 	var ce: Dictionary = o.chantier
 	reservations.erase(o)
 	partie.monde.retirer_objet(o)
-	_faucher(rect_de(r["place_objet"], p).grow(2.0))
+	_faire_place(r, p)
 	var neuf: Node = partie.monde.placer_objet("chantier", p)
 	neuf.chantier = ce
 	neuf.maj_plan()
@@ -939,7 +955,7 @@ func poser_enceinte(famille: String, liste: Array) -> void:
 	var f := Enceinte.famille(famille)
 	if f.is_empty() or liste.size() > 2000:
 		return
-	var en: Enceinte = partie.monde.enceinte
+	var en: Enceinte = partie.monde.clotures(famille)
 	if not Etat.creatif and (not Etat.savoir_atteint(recette(str(f["recette"]))) or not verifier(recette(str(f["recette"])))["ok"]):
 		return
 	var premier := Vector2(INF, INF)
@@ -1204,6 +1220,8 @@ func taches_possibles() -> Array:
 		var t: String = o.def["camp"].get("tache", "")
 		if t != "":
 			postes[t] = true
+	if not partie.monde.champs.cases.is_empty():
+		postes["cultiver"] = true
 	var res := []
 	for t in conf().get("taches", []):
 		var c: Dictionary = t.get("cibles", {})
@@ -1260,6 +1278,10 @@ func cible_pour(h: Node2D, id_tache: String) -> Node:
 	var note := INF
 	var avant := Etat.portee_stock
 	Etat.portee_stock = "tribu"
+	if t["cibles"].get("poste", "") == "cultiver":
+		meilleur = partie.monde.champs.pour_villageois(h, centre, r)
+		Etat.portee_stock = avant
+		return meilleur
 	for o in partie.monde.autour(centre, r):
 		# rien de plus loin que le meilleur déjà trouvé : presque tout est écarté avant les
 		# vérifications, bien plus lourdes
