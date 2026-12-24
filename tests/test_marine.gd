@@ -83,7 +83,8 @@ func _jouer() -> void:
 	maitriser(["port"])
 	verifier(cite.routes.connue() and not cite.routes.pavee() and camp.recettes().any(func(x): return x["id"] == "batir_port"), "le savoir du port ouvre le port et les chemins de terre")
 	verifier(m.refus("barque") == str(_marine.conf()["refus"]["port"]), "pas de barque sans port")
-	verifier(not camp.place_valide(r, cite.centre() + Vector2(150, 0))["ok"], "pas de port au milieu des terres")
+	var terres := _loin_de_l_eau(cite.centre())
+	verifier(terres.is_finite() and not _marine.place_valide(_partie.monde, terres)["ok"] and not camp.place_valide(r, terres)["ok"], "pas de port au milieu des terres")
 	var t0 := Time.get_ticks_msec()
 	var p: Vector2 = camp.proposer_place(r)
 	print("  place proposée à %d unités du feu, en %d ms" % [p.distance_to(cite.centre()), Time.get_ticks_msec() - t0])
@@ -305,3 +306,18 @@ func _jouer() -> void:
 	_etat.effacer_sauvegarde()
 	print("RÉUSSI" if _ok else "ÉCHEC")
 	quit(0 if _ok else 1)
+
+
+## Un point dont l'eau est à plus de 200 unités de tous côtés.
+func _loin_de_l_eau(de: Vector2) -> Vector2:
+	for d in range(100, 1600, 60):
+		for i in 16:
+			var p := (de + Vector2.from_angle(TAU * i / 16.0) * d).round()
+			var sec := true
+			for k in 16:
+				for e in [40, 80, 120, 160, 200]:
+					if _partie.monde.eau_a(p + Vector2.from_angle(TAU * k / 16.0) * e) != 0:
+						sec = false
+			if sec:
+				return p
+	return Vector2(INF, INF)

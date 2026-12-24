@@ -653,7 +653,7 @@ func proposer_place(r: Dictionary, pres_de := Vector2(NAN, NAN)) -> Vector2:
 	if z.is_empty():
 		return Vector2(NAN, NAN)
 	if Marine.est(r) and feu() != null:
-		return Marine.proposer(self, r, z[0])
+		return Marine.proposer(self, r, z[0] if is_nan(pres_de.x) else pres_de)
 	var libre := is_nan(pres_de.x)
 	var centre: Vector2 = z[0] if libre else pres_de
 	var d := maxf(z[1], 12.0) + emprise(r["place_objet"]) * 0.5 if libre else 0.0
