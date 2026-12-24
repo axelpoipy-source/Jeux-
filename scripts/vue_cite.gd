@@ -258,7 +258,9 @@ func _glisser(ecran: Vector2) -> void:
 
 
 func _relacher(ecran: Vector2) -> void:
-	if outil == "" and _appui != Vector2.INF:
+	if outil == "" and _appui != Vector2.INF and partie.monde.cite.perils.toucher(hud._point_du_monde(ecran)):
+		pass                               # une maison en feu : tout le monde aux seaux
+	elif outil == "" and _appui != Vector2.INF:
 		var o: Node = partie.camp.bati_sous(hud._point_du_monde(ecran))
 		hud.viser_plan(o if o != null and not o.chantier.is_empty() else null)
 		if partie.gouverne() and hud._plan_vise == null:
@@ -280,6 +282,7 @@ func lacher() -> void:
 	_appui = Vector2.INF
 	_parcelles = []
 	_gene = []
+	_au_bord = {}
 	if is_instance_valid(_calque):
 		_calque.queue_redraw()
 
@@ -323,6 +326,8 @@ func _dessiner_trace() -> void:
 		var t: Color = bon if c["ok"] else non
 		_calque.draw_rect(z, Color(t, 0.4 if c["ok"] else 0.3))
 		_calque.draw_rect(z, Color(t, 0.9), false, 1.0)
+		if c["ok"] and _inondable(c["p"]):          # la rivière peut venir jusqu'ici
+			_calque.draw_texture_rect(Donnees.texture("ui/perils/crue.png"), Rect2(z.get_center() - Vector2(8, 8), Vector2(16, 16)), false)
 
 
 ## Par-dessus les arbres, chaque parcelle tracée qui attend : sa teinte, quatre piquets et le signe de son quartier.
@@ -334,7 +339,7 @@ func _dessiner_plan() -> void:
 	var piquet := Donnees.couleur("brun_1")
 	for l in cite.lots():
 		var attend: bool = not cite.bati(l)
-		if not attend and outil == "":
+		if outil == "" and (not attend or cite.perils.en_ruine(int(l["k"]))):
 			continue
 		var q: Dictionary = cite.quartier(l["t"])
 		var z: Rect2 = cite.zone_de(l).grow(-3.0)
@@ -391,7 +396,18 @@ func _dire_trace() -> void:
 	_parole.text = "%d × %s" % [libres, partie.monde.cite.quartier(outil)["nom"]]
 	if libres < _parcelles.size():
 		_parole.text += "   " + str(Donnees.cite["vue"]["textes"]["en_rouge"]) % _refus()
+	elif _parcelles.any(func(c): return _inondable(c["p"])):
+		_parole.text += "   " + str(Donnees.perils["voir"]["zone_trace"])
 	_placer()
+
+
+var _au_bord: Dictionary = {}          # parcelle -> craint-elle la rivière (déjà cherché)
+
+
+func _inondable(p: Vector2) -> bool:
+	if not _au_bord.has(p):
+		_au_bord[p] = partie.monde.cite.perils.inondable(partie.monde.cite._parcelle(partie.monde.cite.quartier(outil), p))
+	return _au_bord[p]
 
 
 ## Pourquoi il y a du rouge dans ce tracé (la parcelle refusée la plus proche du pointeur).

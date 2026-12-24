@@ -113,7 +113,7 @@ Décision (annexe C) : une sauvegarde contient le seed, l'état du camp (membres
 
 ## Événements aléatoires
 
-Décision (annexe C) : pas d'événements aléatoires en tranche 0, pour que la boucle de découverte soit testée seule. En phase 2, des événements tirés par le seed (orage, migration de cerfs, prédateur, inondation), au plus un tous les 2 à 3 jours de jeu, peuvent éclairer des technologies. Ils sont décrits en JSON dans `data/evenements/`.
+Décision (annexe C) : pas d'événements aléatoires en tranche 0, pour que la boucle de découverte soit testée seule. En phase 2, des événements tirés par le seed (orage, migration de cerfs, prédateur, inondation), au plus un tous les 2 à 3 jours de jeu, peuvent éclairer des technologies. Ils sont décrits en JSON dans `data/evenements/`. Dans la cité (24/12), crues, incendies, maladies et hivers durs suivent ce rythme : `data/perils.json`, `docs/gestion-cite.md`.
 
 ## Victoire : colonisation planétaire
 

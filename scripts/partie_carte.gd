@@ -1353,6 +1353,8 @@ func a_portee_de_clic(o: Node2D) -> bool:
 
 
 func toucher_monde(point: Vector2) -> bool:
+	if monde.cite != null and monde.cite.perils.toucher(point):      # une maison de la cité en feu
+		return false
 	# toucher un autre membre de la tribu : le cercle de ses tâches
 	for id in humains:
 		var v: Node2D = humains[id]
