@@ -12,6 +12,10 @@
         {
           "icone": "ui/icone_route.png",
           "texte": "Les plus grosses deviennent des fleuves : il faut un pont pour les passer."
+        },
+        {
+          "icone": "ui/marine/ancre.png",
+          "texte": "Chaque monde offre une rive où bâtir ton port."
         }
       ]
     },
