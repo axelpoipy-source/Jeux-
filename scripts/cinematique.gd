@@ -396,10 +396,8 @@ static func _sol_a(trajet: Array, t: float) -> float:
 	return lerpf(trajet[k][4], trajet[k + 1][4], clampf((t - trajet[k][0]) / (trajet[k + 1][0] - trajet[k][0]), 0.0, 1.0))
 
 
-## Fond un personnage dans sa scène (« gens » : lumière, ombre, contour, brume, sol ; voir data/cinematique.json).
-func _incruster(couche: Dictionary, gens: Dictionary) -> void:
-	var c: Dictionary = couche["decl"]
-	var n: AnimatedSprite2D = couche["noeud"]
+## La matière d'un personnage pris dans un décor peint ; sert aussi à l'écran « Qui es-tu ? » (creation_personnage.gd).
+static func fondre(n: AnimatedSprite2D, gens: Dictionary, grain: float) -> void:
 	var ancien := n.material as ShaderMaterial
 	var m := ShaderMaterial.new()
 	m.shader = INCRUSTE
@@ -409,10 +407,17 @@ func _incruster(couche: Dictionary, gens: Dictionary) -> void:
 	for cle in ["clair", "sombre", "contour", "brume"]:
 		if gens.has(cle):
 			m.set_shader_parameter(cle, Color(str(gens[cle])))
-	m.set_shader_parameter("grain", float(_finesse))
+	m.set_shader_parameter("grain", grain)
 	m.set_shader_parameter("pieds", float(gens.get("pieds", 0.0)))
 	m.set_shader_parameter("sens", -1.0 if n.flip_h else 1.0)
 	n.material = m
+
+
+## Fond un personnage dans sa scène (« gens » : lumière, ombre, contour, brume, sol ; voir data/cinematique.json).
+func _incruster(couche: Dictionary, gens: Dictionary) -> void:
+	var c: Dictionary = couche["decl"]
+	var n: AnimatedSprite2D = couche["noeud"]
+	fondre(n, gens, float(_finesse))
 	couche["gens"] = gens
 	if n.has_node("Projetee"):
 		var o := ShaderMaterial.new()

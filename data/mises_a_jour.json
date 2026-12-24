@@ -2,6 +2,24 @@
   "note": "Notes de mises à jour montrées dans le petit onglet discret (rouleau de peau). La plus récente EN PREMIER. Une entrée par publication : id unique (date + lettre), date lisible, notes courtes pour un joueur (une phrase, sans jargon), chacune avec une icône (chemin sous assets/, 20x20 px fins conseillé). Marche à suivre : CLAUDE.md, section « Notes de mises à jour ».",
   "mises_a_jour": [
     {
+      "id": "2026-12-24i",
+      "date": "24 décembre, matin",
+      "notes": [
+        {
+          "icone": "ui/icone_camp.png",
+          "texte": "La fenêtre des bâtiments passe sur un fond clair, plus facile à lire."
+        },
+        {
+          "icone": "ui/carte_tribu.png",
+          "texte": "L'écran « Qui es-tu ? » a un nouveau décor."
+        },
+        {
+          "icone": "ui/icone_reglages.png",
+          "texte": "Sur ordinateur, les boutons du haut sont plus lisibles."
+        }
+      ]
+    },
+    {
       "id": "2026-12-24h",
       "date": "24 décembre, nuit (7)",
       "notes": [
