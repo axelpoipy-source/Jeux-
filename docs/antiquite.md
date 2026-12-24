@@ -13,6 +13,8 @@ Suite du « Pont vers l'Antiquité » (`docs/arbre-prehistoire.md`). Ordre réel
 | `ecriture` | Écriture (Uruk) | 5 200 | Âge du bronze | bronze, grenier | récolte, grenier bâti | graver 3 tablettes | savoirs suivants 25 % moins chers en points de savoir (`modificateurs.prix_savoir`) |
 | `briques` | Briques cuites (Mésopotamie, Indus) | 5 000 | Âge du bronze | bronze | pot cuit, maison bâtie | cuire des briques ; bâtir la maison | four de potier : 6 briques par fournée (quand le camp a quatre pots) ; maison de briques (10 places, froid 1, chaleur 2) |
 | `lance_bronze` | Lance de bronze (Ur) | 4 600 | Âge du bronze | bronze | hache coulée, bronze allié | couler une pointe | lance de bronze (dégâts 5 au lieu de 3) |
+| `armee` | Armée et casernes (Akkad) | 4 300 | Âge du bronze | lance de bronze | lance coulée, ou une attaque subie | bâtir une caserne | caserne, métier de soldat |
+| `traites` | Traités (Ebla) | 4 350 | Âge du bronze | écriture | tablette gravée, ou un messager revenu | jurer une alliance | alliances |
 | `poids_mesures` | Poids et mesures (Égypte, Ur, Indus) | 4 600 | Âge du bronze | écriture | tablette gravée, échange | fabriquer une balance | deux offres de plus chez les marchands (étain moins cher, briques acceptées) |
 | `lois_ecrites` | Lois écrites (Ur-Nammu, Hammurabi) | 4 100 | Âge du bronze | poids et mesures | tablette gravée, balance | dresser la stèle | stèle des lois (+2 état de la tribu par jour) |
 | `soufflet` | Soufflet de forge (tombe de Rekhmirê) | 3 450 | Âge du bronze | bronze | bronze allié, cuir | coudre un soufflet | four de fondeur : 2 cuivres ou 2 bronzes par fournée ; deux soufflets pour le bas fourneau |

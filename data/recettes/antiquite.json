@@ -96,6 +96,29 @@
       "evenement": "lance_bronze_coulee"
     },
     {
+      "id": "batir_caserne",
+      "nom": "Bâtir une caserne",
+      "cout": {
+        "brique": 22,
+        "bois": 8,
+        "pierre": 4
+      },
+      "place_objet": "caserne",
+      "camp": true,
+      "camp_seulement": true,
+      "chantier": {
+        "gestes": 14
+      },
+      "requiert": {
+        "technologie": "armee",
+        "etats": [
+          "en_apprentissage",
+          "maitrisee"
+        ]
+      },
+      "evenement": "caserne_batie"
+    },
+    {
       "id": "tailler_balance",
       "nom": "Fabriquer une balance",
       "cout": {

@@ -784,6 +784,10 @@ func _agir(acteur_id: int, meneur: bool) -> void:
 	if def.get("action", "") == "examiner":
 		Etat.dire(str(def.get("description", "")))
 		Etat.essayer("fait:examiner")
+		# le feu d'une autre tribu, quand la nôtre est devenue une cité : ce qu'on peut faire avec elle
+		if has_meta("voisins") and carte.cite != null and carte.cite.existe() and carte.heros != null \
+				and carte.heros.get("distant") != true and acteur_id == carte.heros.membre_id:
+			carte.cite.diplomatie.rencontrer(get_meta("voisins"))
 		return
 	if Chasse.est_predateur(def) and def.get("action", "") == "effrayer" and not Chasse.a_traquer(self, meneur):
 		# crier, agiter les bras : il détale

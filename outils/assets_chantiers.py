@@ -459,6 +459,28 @@ PLANS["bains"] = {
               et("bois", None, 4, caches=[[perche(15, 42, 84, 9)], [perche(84, 9, 153, 42)], [perche(24, 44, 84, 14)], [perche(84, 14, 144, 44)]]),
               et("herbes", "toit", 4, rangs=1), et("pot", "pots", 2, rangs=1)]}
 
+def agrandir(x, k):
+    """Le même plan, k fois plus grand (dessin remis à l'échelle)."""
+    if isinstance(x, dict):
+        return {n: agrandir(v, k) for n, v in x.items()}
+    if isinstance(x, list):
+        return [agrandir(v, k) for v in x]
+    if isinstance(x, tuple) and x and x[0] in ("P", "E", "perche"):
+        return (x[0], tuple(round(v * k) for v in x[1]), x[2])
+    return tuple(agrandir(v, k) for v in x) if isinstance(x, tuple) else x
+
+
+PLANS["caserne"] = agrandir({
+    "zones": [("socle", TOUT), ("logis", P(60, 10, 91, 0, 186, 43, 186, 88, 157, 96, 88, 66, 60, 62)), ("toit", P(63, 14, 91, 0, 186, 45, 157, 60)),
+              ("mur_g", P(6, 52, 32, 62, 32, 98, 6, 82)), ("mur_g", P(88, 90, 106, 100, 106, 130, 78, 116)), ("mur_d", P(106, 100, 157, 74, 157, 108, 106, 132)),
+              ("tours", P(30, 50, 62, 48, 88, 64, 88, 120, 74, 116, 30, 96)), ("lances", P(62, 38, 88, 38, 88, 70, 62, 60)),
+              ("lances", P(112, 58, 140, 64, 140, 92, 112, 86)), ("etendard", R(42, 18, 63, 56))],
+    "ordre": [et("pierre", "socle", 4, rangs=2), et("brique", "mur_d", 5, rangs=2), et("brique", "logis", 8, rangs=3),
+              et("bois", None, 4, caches=[[perche(64, 18, 158, 62)], [perche(91, 4, 184, 47)], [perche(76, 12, 100, 30), perche(120, 22, 134, 48)],
+                                         [perche(150, 34, 164, 58)]]),
+              et("brique", "toit", 2, rangs=1), et("brique", "mur_g", 3, rangs=1), et("brique", "tours", 4, rangs=2),
+              et("bois", "lances", 3, rangs=1), et("bois", ["etendard"])]}, 1.5)
+
 PLANS["stele_lois"] = {
     "zones": [("socle", TOUT), ("dalle", P(22, 6, 54, 6, 54, 70, 44, 75, 22, 63)), ("signes", P(26, 32, 42, 40, 42, 69, 26, 61))],
     "ordre": [et("brique", "socle", 4, rangs=2), et("pierre", "dalle", 7, rangs=7),

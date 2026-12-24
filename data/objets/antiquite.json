@@ -1209,6 +1209,38 @@
       "description": "Un portique de colonnes, des bancs de pierre : on y discute de tout, des récoltes aux étoiles, et l'on décide ensemble."
     },
     {
+      "id": "caserne",
+      "nom": "caserne",
+      "role": "Trente soldats s'y entraînent pour défendre la cité ou partir en campagne.",
+      "plan": "jeu",
+      "categorie": "camp",
+      "sprite": {
+        "feuille": "sprites/antiquite/caserne.png",
+        "cadre": [
+          144,
+          100
+        ],
+        "animations": {
+          "statique": {
+            "ligne": 0,
+            "frames": 1,
+            "fps": 1
+          }
+        }
+      },
+      "portee_action_px": 8,
+      "camp": {
+        "cite_postes": {
+          "soldat": 30
+        },
+        "note": "Une cour, des râteliers de lances, un logis : la cité y forme ses soldats, qui la défendent et partent en campagne."
+      },
+      "action": "examiner",
+      "libelle_action": "Regarder l'exercice",
+      "duree_usage": 1.5,
+      "description": "Des lances dressées, des boucliers au mur. Dans la cour, on apprend à marcher ensemble et à tenir son rang."
+    },
+    {
       "id": "voie_pavee",
       "nom": "voie pavée",
       "role": "Tire-la d'un point à un autre : on y marche plus vite et les marchands y passent.",

@@ -457,6 +457,15 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 - Le guide, quand il cherche une ressource loin des morceaux de carte chargés, ne connaît que ce qui naît de la graine, pas ce qui est revenu.
 - Les choses des grottes, les poissons et les graviers d'étain gardent leur ancienne règle.
 
+## Voisins et guerre (24/12)
+
+- Caserne, blasons et icônes dessinés par code (`outils/assets_guerre.py`) : à refaire avec PixelLab quand le crédit revient.
+- Rapports de force réglés par le calcul et les tests, pas encore par une vraie partie longue.
+- Les soldats portent les habits de la tribu ; seuls la lance et le bouclier les distinguent (pas de casque ni de cuirasse).
+- La bataille montre dix soldats par camp au plus, et le chef ne s'y bat pas lui-même : l'issue se calcule.
+- Une campagne se voit partir et revenir ; le combat chez le voisin et ses dégâts ne se voient pas sur la carte.
+- Aucun son propre (cor, choc des lances) : chaque son attend l'accord d'Axel.
+
 ## Élevage (24/12)
 
 - La confiance d'une bête sauvage à demi apprivoisée s'oublie quand son morceau de carte se décharge.
@@ -471,7 +480,7 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 - Les marchands attendent devant la porte d'une palissade fermée (`enceinte.devant_les_portes`), et la route y mène. Une caravane déjà installée au camp quand le tour se ferme finit sa journée dedans.
 - La bête affamée ne se montre que chez l'hôte ; un invité ne la voit pas, il lit seulement ce qu'elle a pris. Les bêtes qui volent (loup, hyène) reprennent les dessins existants et n'ont pas de son à elles.
 - Rien ne se plante dans l'eau, gué compris (Axel, 24/12) : une rivière qu'on passe à pied et qui traverse le camp empêche de fermer le tour. L'eau profonde, elle, ferme l'enceinte.
-- Une palissade ne s'use pas, ne brûle pas et ne s'escalade pas ; aucun humain ne l'attaque encore.
+- Une palissade ne s'use pas, ne brûle pas et ne s'escalade pas ; un tour fermé renforce la défense contre une attaque (`diplomatie.palissade`), mais les assaillants ne l'abîment pas.
 - Chaque section est un objet de la carte : un tour compte 30 à 60 sections, plusieurs milliers ralentiraient le jeu.
 - Le tour proposé suit les bâtiments du camp ; quand la cité grandit au-delà, le joueur retrace lui-même un tour plus large.
 - Une ancienne palissade d'avant le 24/12 devient trois sections raccordées, à la même place.

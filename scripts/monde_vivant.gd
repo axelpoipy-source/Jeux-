@@ -417,6 +417,8 @@ func _construire(s: Dictionary, e: Dictionary, sig: String) -> void:
 		if not Donnees.objets.has(pz[0]):
 			continue
 		var o: Node = carte._creer(pz[0], "", pz[1])
+		if pz[0] == e["centre"]:
+			o.set_meta("voisins", s["cle"])       # le toucher ouvre nos relations avec eux (partie_carte.gd)
 		b["noeuds"].append(o)
 		noeuds.append(o)
 	if e["enceinte"] != "":

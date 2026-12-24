@@ -26,6 +26,7 @@ Contexte et conventions pour Claude Code. À lire en entier avant toute modifica
 - `docs/plan-developpement.md` : phases, priorités, critères de fin.
 - `docs/bibliotheque.md` : bibliothèque d'éléments (arbres, rochers, herbes…) où piocher pour peupler les mondes.
 - `docs/gestion-cite.md` : la cité de l'Antiquité, vue d'en haut (dès le bronze), et les trois étapes voulues par Axel.
+- `docs/diplomatie.md` : traiter avec les voisins, casernes, campagnes, attaques de la cité.
 - `docs/monde-vivant.md` : tribus voisines, villages, villes, routes et marchands qui grandissent avec les savoirs du joueur.
 
 En cas de contradiction entre le code et ces documents, les documents gagnent ; signaler la contradiction plutôt que de choisir en silence.
@@ -101,6 +102,7 @@ tests/           # scripts de validation du seed et des données
 - **Palissade et clôtures** (Axel, 24/12 : « faut que ça se raccorde, qu'on puisse faire le tour, qu'il y ait une porte, que ça serve »), réglées dans `data/clotures.json` : une clôture ne se pose pas, elle se trace (`scripts/trace_enceinte.gd`), en sections d'une case qui se dessinent selon leurs voisines (`scripts/enceinte.gd`). Une enceinte n'agit que fermée (`monde.enceinte.fermee`, `protege(p)`, `enclos_de(p)`) ; la porte s'ouvre aux gens, jamais aux bêtes ; les marchands attendent devant (`devant_les_portes`). Une nouvelle clôture est une famille de ce fichier, deux objets « cloture » et deux recettes, sans autre système. Toute marche passe par `enceinte.vers` ou `bloque`. La bête affamée de la nuit : `scripts/maraude.gd`. Vérifier : `tests/test_palissade.gd`, `tests/capture_palissade.gd`.
 
 - **Dangers de la cité** (Axel, 24/12), réglés dans `data/perils.json`, joués par `scripts/perils.gd` : une crue ne vient que d'une eau qui coule (rivière, fleuve ; jamais un lac ni la mer), un incendie reste gérable, un seul danger à la fois, toujours annoncé et toujours avec un geste pour s'en défendre ; une ville n'en meurt jamais d'un coup. Vérifier : `tests/test_perils.gd`, `tests/capture_perils.gd`.
+- **Voisins et guerre** (Axel, 24/12), réglés dans `data/diplomatie.json`, joués par `scripts/diplomatie.gd` et `scripts/troupe.gd` : l'attaque de la cité est un danger comme les autres (`data/perils.json`), à la mesure de la cité, jamais mortelle, jamais en créatif ; les voisins sont ceux de `monde_vivant.gd`, jamais une liste à part. Vérifier : `tests/test_diplomatie.gd`, `tests/capture_diplomatie.gd`.
 
 ## 7. Interdits
 

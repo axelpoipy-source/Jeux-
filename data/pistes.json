@@ -113,6 +113,7 @@
     "note": "Objectif dont l'évènement vient de plusieurs objets : l'objet à montrer ; ou {objet, action, lieux} quand le geste n'est pas celui de l'objet.",
     "minerai_extrait": "flanc_gris",
     "sommeil_pris": "lit_feuilles",
+    "alliance_juree": "voisin_feu",
     "bete_apprivoisee": {"objet": "sanglier", "action": "nourrir"},
     "bete_traite": {"objet": "chevre", "action": "traire", "lieux": ["camp"]}
   }
