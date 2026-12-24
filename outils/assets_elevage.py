@@ -20,7 +20,7 @@ import palette_pl as pp  # noqa: E402
 DOSSIER = "sprites/elevage"
 RANGEES = ["idle", "marche", "fuite"]
 # robe : du plus sombre au plus clair ; taille : part de la taille de l'ancêtre ; cornes : lignes du haut
-# (pixels fins de l'ancêtre, par vue) qu'un petit n'a pas
+# (pixels fins de l'ancêtre, par vue) où un petit n'a pas les siennes ; en négatif, elles partent de côté
 BETES = {
     "chevre": {"de": "bouquetin", "taille": 0.86, "petit": 0.62, "cornes": {"": 11, "_face": 10, "_dos": 10}, "robes": {
         "blanche": ["1b1a24", "4a4644", "7e6860", "b9b3a4", "e8d8c0", "f2ead8"],
@@ -28,7 +28,7 @@ BETES = {
     "cochon": {"de": "sanglier", "taille": 0.9, "petit": 0.5, "robes": {
         "rose": ["291c25", "5e3a3c", "95625a", "c08878", "dcab98", "f0d2c2"],
         "tachete": ["1b1a24", "2e2c2d", "4a4644", "7a7670", "b59c80", "e2c993"]}},
-    "vache": {"de": "aurochs", "taille": 0.8, "petit": 0.46, "robes": {
+    "vache": {"de": "aurochs", "taille": 0.8, "petit": 0.46, "cornes": {"": -29, "_face": -29, "_dos": -29}, "robes": {
         "rousse": ["1b1a24", "3d2620", "553423", "7c5e46", "a87656", "d4c19d"],
         "claire": ["291c25", "4a3628", "7e6860", "b59c80", "d4c19d", "f2ead8"]}},
 }
@@ -72,23 +72,82 @@ def ecorner(im, n):
     return Image.fromarray(a)
 
 
+def ecorner_large(im, n):
+    """Cornes qui partent de côté (aurochs) : dans les n premières lignes, l'ivoire et les pointes s'effacent ;
+    là où la corne passait devant le cou, le poil revient."""
+    a = np.asarray(im).copy()
+    haut = im.getbbox()[1]
+    zone = a[haut:haut + n]
+    r, v, b = (zone[..., i].astype(int) for i in range(3))
+    op = zone[..., 3] > 128
+    clarte = 0.3 * r + 0.59 * v + 0.11 * b
+    corne = op & (((clarte > 118) & (r - b < 72)) | ((clarte > 32) & (abs(r - b) < 16)))
+    poil = op & ~corne & (clarte > 20)
+    for y, x in zip(*np.nonzero(corne)):
+        dessus = poil[max(0, y - 12):y, x]
+        if dessus.sum() >= 2:
+            zone[y, x, :3] = zone[max(0, y - 12):y, x, :3][np.nonzero(dessus)[0][-1]]
+        else:
+            zone[y, x] = 0
+    # le contour de la corne n'entoure plus rien
+    for _ in range(12):
+        op = a[..., 3] > 128
+        voisins = nd.convolve(op.astype(int), np.ones((3, 3), int), mode="constant") - op
+        seuls = op & (voisins < 4)
+        seuls[haut + n:] = False
+        if not seuls.any():
+            break
+        a[seuls] = 0
+    return sans_miettes(Image.fromarray(a))
+
+
+def contour_du_dos(im):
+    """En petit, un bout de contour noir posé sur un pelage clair se lit comme un trait : il prend le ton du poil."""
+    a = np.asarray(im).copy()
+    for x in range(a.shape[1]):
+        ys = np.nonzero(a[:, x, 3] > 128)[0]
+        if len(ys) > 3:
+            y = ys[0]
+            if a[y, x, :3].mean() < 60 and a[y + 1:y + 3, x, :3].mean() > 95:
+                a[y, x, :3] = a[y + 1:y + 3, x, :3].mean(0) * 0.72
+    return Image.fromarray(a)
+
+
 def feuille(source, cadre, robe, k, cornes=0):
     """La feuille de l'ancêtre, image par image, réduite de k et reteinte. Renvoie (planche, cadre en pixels fins)."""
     src = Image.open(os.path.join(pp.RACINE, "assets", source)).convert("RGBA")
     w, h = cadre[0] * 2, cadre[1] * 2
     nw, nh = [-(-round(v * k) // 4) * 4 for v in (w, h)]
     res = Image.new("RGBA", (src.width // w * nw, src.height // h * nh))
+    if cornes < 0:            # l'ivoire se reconnaît à sa couleur : avant la robe
+        for j in range(src.height // h):
+            for i in range(src.width // w):
+                im = src.crop((i * w, j * h, i * w + w, j * h + h))
+                if im.getbbox():
+                    src.paste(ecorner_large(im, -cornes), (i * w, j * h))
     teinte = teindre(src, robe)
     for j in range(src.height // h):
         for i in range(src.width // w):
             im = teinte.crop((i * w, j * h, i * w + w, j * h + h))
             if im.getbbox() is None:
                 continue
-            petit = pp.reduire(ecorner(im, cornes), k)
+            petit = contour_du_dos(pp.reduire(sans_miettes(ecorner(im, max(0, cornes))), k))
             # les pieds restent à 2 pixels du bas du cadre, comme sur la feuille de l'ancêtre
             haut = nh - 2 - round((h - 2) * k)
             res.alpha_composite(pp.quantifier(petit), (i * nw + (nw - petit.width) // 2, j * nh + max(0, haut)))
     return res, (nw, nh)
+
+
+def sans_miettes(im):
+    """Retire les pixels détachés du corps (restes de l'ancêtre)."""
+    a = np.asarray(im).copy()
+    zones, nb = nd.label(a[..., 3] > 128, np.ones((3, 3)))
+    if nb > 1:
+        t = np.bincount(zones.ravel())[1:]
+        for z in range(nb):
+            if t[z] < t.max() * 0.05:
+                a[zones == z + 1] = 0
+    return Image.fromarray(a)
 
 
 def pot_de_lait():

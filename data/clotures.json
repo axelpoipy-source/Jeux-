@@ -50,7 +50,7 @@
       "vues_porte": "sprites/camp/porte_barriere_vues.png",
       "vue_px": [
         100,
-        130
+        132
       ],
       "seuil_px": 44
     }

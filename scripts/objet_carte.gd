@@ -2889,16 +2889,15 @@ func _dessiner_chasse() -> void:
 			Color.WHITE if i < la else Color(1, 1, 1, 0.35))
 
 
-## Bête qu'on apprivoise : une bouchée par point, pleine une fois mangée.
+## Bête qu'on apprivoise : un cœur par bouchée, plein une fois mangée.
 func _dessiner_confiance() -> void:
 	if epuise or abattue:
 		return
 	var n := int(Elevage.espece(def)["repas"])
-	var y := _haut_dessin() - 7.0
+	var coeur: Texture2D = Donnees.texture("ui/coeur.png")
+	var y := roundf(_haut_dessin() - 11.0)
 	for i in n:
-		var c := Vector2((i - (n - 1) / 2.0) * 7.0, y)
-		draw_circle(c, 3.0, Donnees.couleur("nuit_1"))
-		draw_circle(c, 2.0, Donnees.couleur("vegetation_4" if i < confiance else "terre_2"))
+		draw_texture_rect(coeur, Rect2(roundf((i - n / 2.0) * 9.0), y, 10, 10), false, Color.WHITE if i < confiance else Color(0.3, 0.24, 0.24))
 
 
 ## Icône de l'outil requis, sur une pastille de peau, au-dessus de l'objet visé.

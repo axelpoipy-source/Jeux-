@@ -87,7 +87,7 @@ def brin(i):
 
 
 # ------------------------------------------------------------------ le portillon
-VUE = (100, 130)
+VUE = (100, 132)
 SEUIL = 44                   # sous le seuil, dans la case : le montant de devant y tient en entier
 CORDE = [(156, 122, 78), (226, 201, 147)]
 
