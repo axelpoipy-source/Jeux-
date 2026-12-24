@@ -20,6 +20,7 @@ var cible_objet: Node = null
 var _geste_restant := 0.0
 var _geste_fin: Callable
 var _enfant := false
+var _epoque := ""                    # époque de son habit (scripts/tenues_epoque.gd)
 var _feuille := ""                   # dessin porté en ce moment (data/sommeil.json « gens »)
 var _tenue := ""
 var _revoir_tenue := 0.0
@@ -88,15 +89,17 @@ func mettre_a_jour_apparence() -> void:
 		return
 	var enfant := not Etat.est_adulte(m)
 	var tenue := Etat.vetement_porte(m)
-	if sprite != null and enfant == _enfant and tenue == _tenue:
+	var epoque := TenuesEpoque.actuelle()
+	if sprite != null and enfant == _enfant and tenue == _tenue and epoque == _epoque:
 		return
+	_epoque = epoque
 	_enfant = enfant
 	_tenue = tenue
 	var pop: Dictionary = Donnees.population
 	var decl: Dictionary = Donnees.personnage["sprite"].duplicate(true)
 	var v: Variant = pop["variante_enfant"] if enfant else pop["variantes"][int(m["variante"]) % pop["variantes"].size()]
 	if v is Dictionary and v.has("tenues"):
-		v = v["tenues"].get(tenue, v["tenues"][""])
+		v = TenuesEpoque.choisir(v["tenues"], tenue, epoque)
 	if v is Dictionary:
 		decl = v.duplicate(true)
 	else:
@@ -108,8 +111,7 @@ func mettre_a_jour_apparence() -> void:
 	_decale = false
 	var ancien := sprite
 	sprite = FabriqueSprites.creer(decl)
-	if not enfant:
-		sprite.material = Apparence.materiau(int(m["variante"]), m.get("apparence", {}))
+	sprite.material = Apparence.materiau_membre(m, not enfant, epoque)
 	if ancien:
 		sprite.flip_h = ancien.flip_h
 		ancien.queue_free()
@@ -466,7 +468,7 @@ func _montrer_tenu() -> bool:
 	var src: Array = _sources.get(String(sprite.animation), [])
 	if src.is_empty():
 		return false
-	var suivi: Array = Donnees.outils_en_main.get("repos", {}).get(src[0], {}).get(str(src[1]), [])
+	var suivi: Array = Donnees.outils_en_main.get("repos", {}).get(TenuesEpoque.origine(src[0]), {}).get(str(src[1]), [])
 	var eau := get_node_or_null("DansLEau")
 	if sprite.frame >= suivi.size() or (eau != null and str(eau.bateau) != ""):
 		return false

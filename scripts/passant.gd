@@ -3,11 +3,12 @@ extends Node2D
 ## rues, travaille un moment dans un champ ou sur un chantier, puis repart. Il n'a ni besoins ni nom :
 ## ses gestes montrent ce que font les habitants comptés. Réglages : data/cite.json « passants ».
 
-static var _corps: Dictionary = {}      # "silhouette:tenue" -> images partagées par tous les passants
+static var _corps: Dictionary = {}      # feuille portée -> images partagées par tous les passants
 
 var cite: Node2D = null
 var sprite: AnimatedSprite2D = null
 var enfant := false
+var _epoque := ""                       # époque de son habit : il en change en repartant
 var _rng := RandomNumberGenerator.new()
 var _chemin := PackedVector2Array()
 var _geste := ""                        # ce qu'il fait une fois arrivé ("" : il souffle)
@@ -57,22 +58,12 @@ func sortir_de(maisons: Array) -> void:
 func _habiller() -> void:
 	var p := Apparence.au_hasard(_rng)
 	var v := int(Apparence.silhouette(p["silhouette"])["variante"])
-	var decl: Dictionary
-	var cle := ""
-	if enfant:
-		var h: Dictionary = Donnees.monde_vivant["habitants"]
-		var biome: String = cite.carte.biome_a(cite.centre())
-		var climat := "tempere"
-		for k in h["climats"]:
-			if biome in h["climats"][k]:
-				climat = k
-		cle = str(h["modeles"][climat][-1])
-		decl = Donnees.objets[cle]["sprite"]
-	else:
-		var tenues: Dictionary = Donnees.population["variantes"][v]["tenues"]
-		var tenue: String = "vetement_chaud" if Etat.saison().get("id", "") == "hiver" else ("vetement_leger" if _rng.randf() < 0.7 else "")
-		cle = "%d:%s" % [v, tenue]
-		decl = tenues.get(tenue, tenues[""])
+	_epoque = TenuesEpoque.actuelle()
+	var tenue: String = "vetement_chaud" if Etat.saison().get("id", "") == "hiver" else ("vetement_leger" if _rng.randf() < 0.7 else "")
+	var pop: Dictionary = Donnees.population
+	var tenues: Dictionary = (pop["variante_enfant"] if enfant else pop["variantes"][v])["tenues"]
+	var decl := TenuesEpoque.choisir(tenues, tenue, _epoque)
+	var cle := str(decl["feuille"])
 	if _corps.has(cle):
 		sprite = AnimatedSprite2D.new()
 		sprite.sprite_frames = _corps[cle]
@@ -81,8 +72,7 @@ func _habiller() -> void:
 	else:
 		sprite = FabriqueSprites.creer(decl)
 		_corps[cle] = sprite.sprite_frames
-	if not enfant:
-		sprite.material = Apparence.materiau(v, p)
+	sprite.material = Apparence.materiau(v, p, _epoque) if not enfant else Apparence.materiau(-1, {"vetement": p["vetement"]} if _epoque != "" else {}, _epoque)
 	var m: Dictionary = decl["animations"].get("marche", {})
 	_cadence = float(m.get("pas_px", 20)) * float(m.get("fps", 10)) / maxf(1.0, float(m.get("frames", 8)))
 	add_child(sprite)
@@ -129,6 +119,9 @@ func _arriver() -> void:
 
 ## Où aller maintenant : un chantier, un champ, ou une porte de son quartier.
 func _repartir() -> void:
+	if _epoque != TenuesEpoque.actuelle():
+		sprite.queue_free()
+		_habiller()
 	_geste = ""
 	_chemin = PackedVector2Array()
 	var ici := _lot_de(_lot)
