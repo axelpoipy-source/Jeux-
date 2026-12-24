@@ -127,7 +127,10 @@ func _jouer() -> void:
 	for i in 600:
 		_etat.temps_jeu += 1.0
 		var s: Dictionary = m.sortie(m.navires()[0])
-		au_sec += 0 if carte.eau_a(s["p"]) != 0 else 1
+		if carte.eau_a(s["p"]) == 0:
+			au_sec += 1
+			if au_sec < 4:
+				print("  à terre : ", s["p"], " ", s, " mouillage ", m.mouillage(m.navires()[0]), " ponton ", q["b"])
 		peche = peche or s["peche"]
 		loin = maxf(loin, s["p"].distance_to(q["b"]))
 	verifier(au_sec == 0 and peche and loin > 100.0, "elle sort, pêche et rentre sans toucher terre (jusqu'à %d unités)" % loin)
@@ -180,13 +183,125 @@ func _jouer() -> void:
 		print("  %s : %d unités, %d points" % [d.voisin(cle)["nom"], l, pts.size()])
 	verifier(pire == 0, "aucun de ces chemins ne touche terre")
 
+	# --- par la mer, pour commercer
+	var k: Node = d.caravanes
+	maitriser(["ecriture", "commerce_etain", "lance_bronze", "armee", "traites"])
+	var chez: String = joints[0]
+	d.voisin(chez)["relation"] = 40.0
+	d.voisin(chez)["guerre"] = false
+	cite.fixer("marin", 40)
+	_etat.cite["population"] = 700.0
+	cite._memo.clear()
+	verifier("mer" in k.moyens(chez) and m.refus(chez) == "", "on peut partir par la mer vers %s %s" % [d.voisin(chez)["nom"], m.refus(chez)])
+	verifier(m.charge(1) == 65 or m.charge(1) == 50 or m.charge(1) == 30, "la plus grande cale : %d" % m.charge(1))
+	var donne := {"par": "mer", "emporte": "bois", "rapporte": k.demandables(d.voisin(chez)).filter(func(x): return x != "bois")[0], "chars": 2, "escorte": 0}
+	var bois: int = cite.stock("bois")
+	verifier(d.agir(chez, "caravane", 0, donne), "deux navires lèvent l'ancre")
+	var x: Dictionary = d.etat()["envois"][-1]
+	x.erase("brigands")
+	verifier(x["par"] == "mer" and x["navires"].size() == 2 and cite.stock("bois") < bois, "ils emportent %d bois" % (bois - cite.stock("bois")))
+	verifier(m.navires().filter(func(n): return not m.en_voyage(n).is_empty()).size() == 2, "ils ne sont plus à quai")
+	var fl: Node2D = m.flotte
+	var terre := 0
+	var saut := 0.0
+	var ici := {}
+	for i in int(float(x["d"]) * 2.0) - 1:
+		x["t"] = float(i)
+		k.convois._temps[str(x["k"])] = float(i)
+		for j in 2:
+			var v: Dictionary = fl.ou("n:%d" % int(x["navires"][j]))
+			terre += 0 if carte.eau_bloque(v["p"]) else 1
+			if ici.has(j):
+				saut = maxf(saut, ici[j].distance_to(v["p"]))
+			ici[j] = v["p"]
+	verifier(terre == 0 and saut < 140.0, "ils vont et viennent sans toucher terre ni sauter (%d u par seconde au plus)" % saut)
+	x["t"] = 0.0
+	for i in 400:
+		d.compter(PAS)
+		if not d.etat()["envois"].has(x):
+			break
+	verifier(not d.etat()["envois"].has(x) and m.a_quai().size() >= 3, "ils rentrent au port avec leur cargaison")
+
+	# --- des pirates
+	d.agir(chez, "caravane", 0, donne)
+	x = d.etat()["envois"][-1]
+	x["brigands"] = {"t": 5.0, "n": 6, "u": 0.5}
+	for i in 7:
+		d.compter(PAS)
+	verifier(x.has("assaut") and not fl._pirate(x).is_empty(), "des pirates les abordent")
+	d.etat()["envois"].clear()
+
+	# --- la guerre par la mer
+	carte.placer_objet("caserne", cite.centre() + Vector2(-120, 60))
+	cite._memo.clear()
+	cite.fixer("soldat", 20)
+	d.etat()["soldats"] = 20.0
+	verifier(m.troupe_max() >= 20, "nos navires portent %d soldats" % m.troupe_max())
+	verifier(m.force_pour(20) > 0.0 and d.chance(d.voisin(chez), "piller", 20, m.force_pour(20)) > d.chance(d.voisin(chez), "piller", 20), "leurs canons ajoutent %d de force" % m.force_pour(20))
+	verifier(d.agir(chez, "piller", 20, {"par": "mer"}), "la flotte de guerre part %s" % d.refus(chez, "piller"))
+	x = d.campagne()
+	verifier(x["navires"].any(func(z): return m.navire(z)["canons"]), "le galion en est")
+	for i in 400:
+		d.compter(PAS)
+		if x.has("fait"):
+			break
+	verifier(float(x.get("halte", 0.0)) > 0.0, "ses canons battent la ville")
+	for i in 400:
+		d.compter(PAS)
+	verifier(d.campagne().is_empty() and not m.a_quai().is_empty(), "elle revient au port")
+
+	# --- ils viennent par la mer
+	for cle in d.voisins():
+		d.voisin(cle)["guerre"] = cle == chez
+		d.voisin(cle)["relation"] = -80.0 if cle == chez else 30.0
+		d.voisin(cle)["treve"] = 0.0
+		d.voisin(cle)["perdus"] = 0.0
+	verifier(m.peut_venir(chez), "ils savent venir par la mer")
+	_marine.conf()["guerre"]["part"] = 1.0
+	var n0: int = m.navires().size()
+	cite.perils.commencer("attaque")
+	var a: Dictionary = cite.perils.actif()
+	verifier(a.get("par", "") == "mer", "leur flotte est annoncée")
+	var ancres: Array = fl._ancrages(a)
+	verifier(ancres.size() == fl._combien(a) and ancres.all(func(z): return carte.eau_bloque(z[0])), "%d navires ennemis jettent l'ancre au large" % ancres.size())
+	verifier(d.rapport_de_defense(a) > d.rapport_de_defense(a.merged({"par": "route"}, true)), "nos navires de guerre défendent le port")
+	for i in 130:
+		cite.perils.compter(PAS)
+		if a["issue"] != "":
+			break
+	verifier(a["issue"] == "gagne" and a.has("coule"), "ils sont repoussés, un navire coule : " + str(a.get("texte", "")))
+	verifier(m.navires().size() == n0, "nous n'en perdons aucun")
+	a.merge({"par": "mer", "issue": "", "k": 99}, true)
+	var dit: String = m.apres_le_combat(a, false)
+	verifier(m.navires().size() >= n0 - 1, "une défaite coûte un navire au plus" + dit)
+	for i in 30:
+		cite.perils.compter(PAS)
+
+	# --- leurs marchands
+	d.voisin(chez)["guerre"] = false
+	d.voisin(chez)["relation"] = 40.0
+	d.etat()["envois"].clear()
+	d.etat()["demande"] = {}
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 5
+	k.faire_venir(chez, rng, "mer")
+	x = d.etat()["envois"][-1]
+	verifier(x.has("navire") and not x.has("navires"), "un navire de chez eux fait voile vers nous")
+	for i in 400:
+		d.compter(PAS)
+		if d.demande().get("id", "") == "marche":
+			break
+	k.convois._temps[str(x["k"])] = float(x["d"])
+	verifier(d.demande().get("id", "") == "marche" and fl._visiteur(x).get("quai", false), "il s'amarre et propose son marché")
+	d.agir(chez, "oui")
+
 	# --- la sauvegarde
 	var lignes: Dictionary = _etat.cite["marine"]["lignes"].duplicate(true)
 	_partie.sauvegarder()
 	var copie: Dictionary = _etat.lire_sauvegarde()
 	await _partie.charger(copie)
 	await images(5)
-	verifier(_etat.cite["marine"]["navires"].size() >= 4 and _etat.cite["marine"]["navires"].any(func(n): return n["canons"]) and _etat.cite["marine"]["lignes"].size() == lignes.size(), "navires, canons et lignes sont gardés")
+	verifier(_etat.cite["marine"]["navires"].size() >= 3 and _etat.cite["marine"]["navires"].any(func(n): return n["canons"]) and _etat.cite["marine"]["lignes"].size() == lignes.size(), "navires, canons et lignes sont gardés")
 	_etat.effacer_sauvegarde()
 	print("RÉUSSI" if _ok else "ÉCHEC")
 	quit(0 if _ok else 1)

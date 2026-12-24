@@ -1,6 +1,7 @@
 extends SceneTree
 ## Images du port, des navires et de la pêche (data/marine.json) : le port et sa route, la flotte, la fenêtre.
-## Usage : xvfb-run -a -s "-screen 0 1920x1080x24" godot --path . --resolution 1920x1080 -s tests/capture_marine.gd -- dossier [tactile]
+## Usage : xvfb-run -a -s "-screen 0 1920x1080x24" godot --path . --resolution 1920x1080 -s tests/capture_marine.gd -- dossier [tactile] [mer]
+## « mer » : les voyages et la bataille ; sinon le port, la pêche et la fenêtre. Les deux peuvent tourner en même temps.
 
 const PAS := 1.0 / 360.0
 
@@ -17,7 +18,7 @@ func _initialize() -> void:
 	if args.size() > 0:
 		_dossier = args[0]
 	_tactile = "tactile" in args
-	root.get_node("Etat").FICHIER_SAUVEGARDE = "user://capture_marine_%s.json" % _tactile
+	root.get_node("Etat").FICHIER_SAUVEGARDE = "user://capture_marine_%s_%s.json" % [_tactile, "mer" in args]
 	_partie = load("res://scenes/carte.tscn").instantiate()
 	root.add_child(_partie)
 	_jouer.call_deferred()
@@ -31,7 +32,7 @@ func images(n: int) -> void:
 func prendre(nom: String) -> void:
 	await RenderingServer.frame_post_draw
 	root.get_texture().get_image().save_png("%s/%s%s.png" % [_dossier, "tel_" if _tactile else "", nom])
-	print(nom)
+	print(nom, " ", Time.get_ticks_msec() / 1000, " s")
 
 
 func secondes(n: int) -> void:
@@ -159,8 +160,102 @@ func _jouer() -> void:
 	hud.basculer("camp")
 	for i in 40:
 		cite._suivre_passants()
+	if not "mer" in OS.get_cmdline_user_args():
+		await _au_port(hud, cite, p)
+		etat.effacer_sauvegarde()
+		quit()
+		return
+	aller(p)
+	await images(30)
+	# en mer : une flotte marchande, le navire d'un voisin, la bataille devant le port
+	var k: Node = d.caravanes
+	for i in 2000:
+		await process_frame
+		if d.voisins().keys().all(func(cle): return m.cherchee(cle)):
+			break
+	var joints: Array = d.voisins().keys().filter(func(cle): return not m.ligne(cle).is_empty())
+	print("par la mer : ", joints)
+	if joints.is_empty():
+		quit()
+		return
+	var la: String = joints[0]
+	d.voisin(la)["guerre"] = false
+	d.voisin(la)["relation"] = 60.0
+	etat.cite["population"] = 900.0
+	cite.fixer("marin", 80)
+	cite._memo.clear()
+	hud._ouvrir("voisins", {"v": la, "page": "caravane", "par": "mer", "chars": 3})
+	await images(24)
+	await prendre("5_preparer")
+	hud.fermer_panneau()
+	var o := {"par": "mer", "emporte": "bois", "rapporte": k.demandables(d.voisin(la)).filter(func(x): return x != "bois")[0], "chars": 3, "escorte": 0}
+	print("départ : ", d.agir(la, "caravane", 0, o), " ", d.refus(la, "caravane"), m.refus(la))
+	var x: Dictionary = d.etat()["envois"][-1]
+	x.erase("brigands")
+	x["t"] = float(x["d"]) * 0.42
+	await images(10)
+	aller(m.flotte.ou("n:%d" % int(x["navires"][1]))["p"])
+	await images(25)
+	await prendre("6_en_mer")
+	x["brigands"] = {"t": x["t"], "n": 6, "u": 0.5}
+	x["assaut"] = true
+	x["halte"] = 20.0
+	await images(4)
+	aller(m.flotte.ou("n:%d" % int(x["navires"][0]))["p"])
+	await images(30)
+	await prendre("7_pirates")
+	d.etat()["envois"].clear()
+	for cle in d.voisins():
+		d.voisin(cle)["guerre"] = cle == la
+		d.voisin(cle)["alliance"] = false
+		d.voisin(cle)["treve"] = 0.0
+		d.voisin(cle)["perdus"] = 0.0
+	d.voisin(la)["guerriers_max"] = 90
+	d.voisin(la)["relation"] = -80.0
+	load("res://scripts/marine.gd").conf()["guerre"]["part"] = 1.0
+	d.etat()["demande"] = {}
+	cite.perils.commencer("attaque")
+	var a: Dictionary = cite.perils.actif()
+	print("attaque par ", a.get("par", "rien"), ", ", a.get("n", 0), " guerriers")
+	a["n"] = 60
+	a["t"] = 80.0
+	await images(10)
+	var ancres: Array = m.flotte._ancrages(a)
+	print("ancrages ", ancres, " ", Time.get_ticks_msec() / 1000, " s")
+	aller(ancres[0][0].lerp(m.quai()["b"], 0.4) + Vector2(0, -20))
+	await images(45)
+	hud._couper_alerte()
+	hud._alertes.clear()
+	hud._phrase.visible = false
+	m.flotte._salve = 99.0
+	for n in m.flotte._vus.values():
+		n._bordee = -1.0
+	var eux: Array = m.flotte._vus.keys().filter(func(c): return c.begins_with("e:")).map(func(c): return m.flotte._vus[c])
+	var nous: Array = m.a_quai().filter(func(n): return n["canons"]).map(func(n): return m.flotte._vus["n:%d" % int(n["k"])])
+	eux[0].tirer(nous[-1].position)
+	nous[-1].tirer(eux[0].position)
+	nous[0].tirer(eux[-1].position)
+	for i in 30:
+		await process_frame
+		if nous[-1]._bordee > 0.3:
+			break
+	await prendre("8_bataille")
+	a["issue"] = "gagne"
+	a["fin"] = 80.0
+	a["t"] = 83.0
+	a["coule"] = 0
+	a["texte"] = ""
+	await images(12)
+	await prendre("9_il_coule")
+	etat.effacer_sauvegarde()
+	quit()
+
+
+func _au_port(hud: Node, cite: Node, p: Vector2) -> void:
+	var etat := root.get_node("Etat")
+	var m: Node = cite.marine
 	aller(m.quai()["b"].lerp(p, 0.4))
-	await images(100)
+	await images(60)
 	hud._couper_alerte()
 	hud._alertes.clear()
 	hud._phrase.visible = false
@@ -180,5 +275,3 @@ func _jouer() -> void:
 	await images(24)
 	await prendre("4_fenetre")
 	hud.fermer_panneau()
-	etat.effacer_sauvegarde()
-	quit()

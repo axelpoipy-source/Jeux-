@@ -26,6 +26,7 @@ func configurer(c: Node2D, p: Node) -> void:
 	flotte = Flotte.new()
 	cite.add_child(flotte)
 	flotte.configurer(self)
+	cite.diplomatie.caravanes.porteurs["mer"] = self
 
 
 static func conf() -> Dictionary:
@@ -317,6 +318,11 @@ func _mouiller() -> void:
 			var q: Vector2 = deux[0].lerp(deux[1], i / 4.0)
 			if not cite.carte.eau_bloque(q) or not cite.carte.eau_bloque(q + v.orthogonal() * demi_b * 0.8) or not cite.carte.eau_bloque(q - v.orthogonal() * demi_b * 0.8):
 				return false
+		var sortie := b + d * 34.0                 # rien ne barre l'eau d'ici au large
+		var avance := p + v * 26.0
+		for i in ceili(avance.distance_to(sortie) / 4.0):
+			if not cite.carte.eau_bloque(avance.move_toward(sortie, i * 4.0)):
+				return false
 		for x in pris:
 			var l := Geometry2D.get_closest_points_between_segments(deux[0], deux[1], x[0], x[1])
 			if l[0].distance_to(l[1]) < demi_b + x[2] + (large if x[2] != 11.0 else 5.0):
@@ -544,8 +550,11 @@ static func manque_de(cite_: Node, cout: Dictionary) -> Array:
 	return [] if Etat.creatif else cout.keys().filter(func(m): return cite_.perils.a_de_quoi(m) < int(cout[m]))
 
 
-## Pourquoi on ne peut pas mettre ce navire en chantier, ou "".
+## Pourquoi on ne peut pas mettre ce navire en chantier, ou "". Pour un voisin (« 3:-2 ») : pourquoi l'on ne peut
+## pas y aller par la mer (porteur « mer » de scripts/caravanes.gd).
 func refus(id: String) -> String:
+	if id.contains(":"):
+		return refus_de_partir(id)
 	var t := type(id)
 	var r: Dictionary = conf()["refus"]
 	if port() == null or t.is_empty():
@@ -710,3 +719,174 @@ static func _en_route(pts: PackedVector2Array, l: float, sens: float) -> Diction
 	var a := a_mi_chemin(pts, l - 14.0)
 	var b := a_mi_chemin(pts, l + 14.0)
 	return {"p": a_mi_chemin(pts, l), "cap": ((b - a) * sens).angle(), "peche": false, "quai": false}
+
+
+# ------------------------------------------------------------------ par la mer (porteur « mer » de scripts/caravanes.gd)
+## Le choix « par la mer » paraît dès qu'on a un grand navire et que l'eau mène chez eux.
+func propose(cle: String) -> bool:
+	return port() != null and navires().any(func(n): return fini(n) and str(type(n["t"])["genre"]) != "peche") \
+		and (not cherchee(cle) or not ligne(cle).is_empty())
+
+
+func itineraire(cle: String) -> Dictionary:
+	var pts := ligne(cle)
+	return {"etat": "cherche" if not cherchee(cle) else "aucun" if pts.is_empty() else "pret", "pts": pts, "longueur": longueur(pts), "gues": []}
+
+
+## Pourquoi aucun navire ne peut partir vers eux, ou "".
+func refus_de_partir(cle: String) -> String:
+	var r: Dictionary = conf()["refus"]
+	if port() == null:
+		return str(r["port"])
+	if not relie():
+		return str(r["relie"])
+	if not cherchee(cle):
+		return str(r["cherche"])
+	if ligne(cle).is_empty():
+		return str(r["terre"])
+	if a_quai().is_empty():
+		return str(r["en_mer" if navires().any(func(n): return not en_voyage(n).is_empty()) else "sans_navire"])
+	if equipage() < float(conf()["voyage"]["equipage_min"]):
+		return str(r["equipage"])
+	return ""
+
+
+## Une attaque par la mer : dès que les voisins savent construire des navires de guerre.
+func peut_venir(cle: String) -> bool:
+	return peut_visiter(cle) and _maitrisee(conf()["guerre"]["technologie"])
+
+
+func peut_visiter(cle: String) -> bool:
+	return port() != null and relie() and not ligne(cle).is_empty()
+
+
+## Les n plus grandes cales à quai.
+func _marchands(n: int) -> Array:
+	var l := a_quai()
+	l.sort_custom(func(a, b): return [int(type(a["t"])["soute"]), int(b["k"])] > [int(type(b["t"])["soute"]), int(a["k"])])
+	return l.slice(0, n)
+
+
+## Les plus forts d'abord, jusqu'à porter tous les soldats.
+func _de_guerre(soldats: int) -> Array:
+	var l := a_quai()
+	l.sort_custom(func(a, b): return [_force_de(a), int(b["k"])] > [_force_de(b), int(a["k"])])
+	var res := []
+	var place := 0
+	for n in l:
+		if place >= soldats and not res.is_empty():
+			break
+		res.append(n)
+		place += int(type(n["t"])["troupe"])
+	return res
+
+
+func _choisis(o: Dictionary) -> Array:
+	if o.get("vient", false):
+		return []
+	return _de_guerre(int(o["soldats"])) if o.has("soldats") else _marchands(int(o.get("chars", 1)))
+
+
+## On va au pas du plus lent.
+func vitesse(o := {}) -> float:
+	var v := INF
+	for n in _choisis(o):
+		v = minf(v, float(type(n["t"])["vitesse_u_s"]))
+	return v if v < INF else float(type(_selon(conf()["voyage"]["visites"]["types"])["t"])["vitesse_u_s"])
+
+
+func charge(n: int) -> int:
+	return _marchands(n).reduce(func(s, x): return s + int(type(x["t"])["soute"]), 0)
+
+
+func nombre_max() -> int:
+	return mini(a_quai().size(), int(conf()["voyage"]["navires_max"]))
+
+
+func troupe_max() -> int:
+	return a_quai().reduce(func(s, x): return s + int(type(x["t"])["troupe"]), 0)
+
+
+func equiper(_cle: String, o: Dictionary) -> Dictionary:
+	if o.get("vient", false):
+		return {"navire": str(_selon(conf()["voyage"]["visites"]["types"])["t"])}
+	return {"navires": _choisis(o).map(func(n): return int(n["k"]))}
+
+
+func charge_de_visite() -> int:
+	return mini(int(type(_selon(conf()["voyage"]["visites"]["types"])["t"])["soute"]), int(conf()["voyage"]["visites"]["charge_max"]))
+
+
+## Le premier de la liste dont le savoir est maîtrisé.
+static func _selon(liste: Array) -> Dictionary:
+	for x in liste:
+		if not x.has("technologie") or _maitrisee(x["technologie"]):
+			return x
+	return liste[-1]
+
+
+func _force_de(n: Dictionary) -> float:
+	var t := type(n["t"])
+	return float(t.get("force", 0)) + (float(t["canons"]["force"]) if n.get("canons", false) else 0.0)
+
+
+## Ce que valent au combat les navires de cet envoi.
+func force(x: Dictionary) -> float:
+	var f := 0.0
+	for k in x.get("navires", []):
+		f += _force_de(navire(int(k)))
+	return f * equipage()
+
+
+## Le même, avant de partir avec n soldats.
+func force_pour(n: int) -> float:
+	return _de_guerre(n).reduce(func(s, x): return s + _force_de(x), 0.0) * equipage()
+
+
+func force_au_port() -> float:
+	return a_quai().reduce(func(s, x): return s + _force_de(x), 0.0) * equipage()
+
+
+## La scène se joue dans scripts/flotte.gd, qui se sert elle-même.
+func montrer(_envois: Array) -> void:
+	pass
+
+
+# ------------------------------------------------------------------ la bataille sur l'eau
+## Notre flotte a débarqué ses soldats : ses canons battent la ville, et une défaite peut coûter un navire.
+func apres_la_bataille(x: Dictionary, gagne: bool) -> void:
+	if x["navires"].any(func(k): return navire(int(k)).get("canons", false)):
+		x["halte"] = float(conf()["guerre"]["bombarde_s"])
+	if gagne or x["navires"].size() < 2:
+		return
+	var rng: RandomNumberGenerator = cite.diplomatie._hasard(["naufrage", int(x["k"])])
+	if rng.randf() < float(conf()["guerre"]["coule"]):
+		var perdu := navire(int(x["navires"][-1]))
+		x["navires"].pop_back()
+		_perdre(perdu)
+		cite.prevenir(str(conf()["guerre"]["coule_nous"]) % str(type(perdu["t"])["nom"]))
+
+
+## La bataille devant le port est finie : ce qu'elle a coulé, dit en quelques mots. Jamais notre dernier navire.
+func apres_le_combat(a: Dictionary, gagne: bool) -> String:
+	var g: Dictionary = conf()["guerre"]
+	if gagne:
+		if force_au_port() <= 0.0:
+			return ""
+		a["coule"] = 0
+		return " " + str(g["coule_eux"])
+	var rng: RandomNumberGenerator = cite.diplomatie._hasard(["naufrage", "port", int(a["k"])])
+	var guerre := a_quai().filter(func(n): return _force_de(n) > 0.0)
+	if guerre.size() < 2 or rng.randf() >= float(g["coule"]):
+		return ""
+	var perdu: Dictionary = guerre[rng.randi_range(0, guerre.size() - 1)]
+	var m := mouillage(perdu)
+	a["epave"] = {"t": perdu["t"], "canons": perdu["canons"], "x": m[0].x, "y": m[0].y, "cap": m[1]}
+	_perdre(perdu)
+	return " " + str(g["coule_nous"]) % str(type(perdu["t"])["nom"])
+
+
+func _perdre(n: Dictionary) -> void:
+	navires().erase(n)
+	cite._memo.clear()
+	change.emit()

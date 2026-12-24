@@ -6,9 +6,11 @@ extends Node
 ## Ce qu'on voit : scripts/convois.gd. Réglages : data/caravanes.json.
 ##
 ## Un envoi a un moyen, « par » : "route" (ici) ou un autre qui s'inscrit dans porteurs, "mer" par exemple.
-## Un porteur répond à : propose(cle) -> bool ; itineraire(cle) -> {"etat", "pts", "longueur", "gues"} ;
-## refus(cle) -> String ("" : on peut partir) ; peut_venir(cle) -> bool, dans l'autre sens ; vitesse() -> float ; charge(n) -> int, ce que portent n
-## chars ou navires ; et montrer(envois) à chaque image, pour dessiner les siens. Un chemin est une simple
+## Celui de la mer : scripts/marine.gd. Un porteur répond à : propose(cle) -> bool ; itineraire(cle) -> {"etat", "pts", "longueur", "gues"} ;
+## refus(cle) -> String ("" : on peut partir) ; peut_venir(cle) -> bool, dans l'autre sens ; vitesse(o) -> float ; charge(n) -> int, ce que portent n
+## chars ou navires ; nombre_max() -> int, combien peuvent partir ; troupe_max() -> int, combien de soldats ;
+## equiper(cle, o) -> Dictionary, ce qui s'ajoute à l'envoi (o : « chars » ou « soldats ») ; force(x) -> float, ce que
+## ce qui voyage ajoute à la bataille ; et montrer(envois) à chaque image, pour dessiner les siens. Un chemin est une simple
 ## liste de points, de la cité au voisin.
 
 const Convois := preload("res://scripts/convois.gd")
@@ -48,9 +50,14 @@ func etat() -> Dictionary:
 	return diplo.etat()
 
 
-func _dire(cle: String, valeurs = null) -> void:
-	var texte := str(conf()["messages"][cle])
+func _dire(cle: String, valeurs = null, par := "route") -> void:
+	var texte := mot(conf()["messages"], cle, par)
 	cite.prevenir(texte if valeurs == null else texte % valeurs)
+
+
+## Le mot de ce moyen (« depart_mer »), ou celui de la route.
+static func mot(d: Dictionary, cle: String, par: String) -> String:
+	return str(d.get(cle + "_" + par, d[cle]))
 
 
 func envois() -> Array:
@@ -213,8 +220,28 @@ func refus(cle: String) -> String:
 	return ""
 
 
-func vitesse() -> float:
+func vitesse(_o := {}) -> float:
 	return float(conf()["voyage"]["vitesse_u_s"])
+
+
+func nombre_max() -> int:
+	return int(_selon_savoir(conf()["commerce"]["chars_max"])["n"])
+
+
+func troupe_max() -> int:
+	return diplo.au_camp()
+
+
+func equiper(_cle: String, _o: Dictionary) -> Dictionary:
+	return {}
+
+
+func force(_x: Dictionary) -> float:
+	return 0.0
+
+
+func force_pour(_n: int) -> float:
+	return 0.0
 
 
 func charge(n: int) -> int:
@@ -230,19 +257,21 @@ func moyens(cle: String) -> Array:
 	return porteurs.keys().filter(func(m): return porteurs[m].propose(cle))
 
 
-func duree(cle: String, par: String) -> float:
-	return maxf(float(conf()["voyage"]["min_s"]), float(porteurs[par].itineraire(cle)["longueur"]) / porteurs[par].vitesse())
+func duree(cle: String, par: String, o := {}) -> float:
+	return maxf(float(conf()["voyage"]["min_s"]), float(porteurs[par].itineraire(cle)["longueur"]) / porteurs[par].vitesse(o))
 
 
 ## Le chemin gardé avec l'envoi : {"par", "pts": [x, y, x, y…], "d"}.
-func voyage(cle: String, par: String) -> Dictionary:
+func voyage(cle: String, par: String, o := {}) -> Dictionary:
 	if par == "route":
 		diplo.voisin(cle)["route"] = true      # les premiers chars ouvrent la piste, elle reste
 		pistes()
 	var plat := []
 	for p in porteurs[par].itineraire(cle)["pts"]:
 		plat.append_array([roundf(p.x), roundf(p.y)])
-	return {"par": par, "pts": plat, "d": duree(cle, par)}
+	var x := {"par": par, "pts": plat, "d": duree(cle, par, o)}
+	x.merge(porteurs[par].equiper(cle, o))
+	return x
 
 
 static func points(x: Dictionary) -> PackedVector2Array:
@@ -366,8 +395,8 @@ func demandables(v: Dictionary) -> Array:
 	return res
 
 
-func chars_max() -> int:
-	return int(_selon_savoir(conf()["commerce"]["chars_max"])["n"])
+func chars_max(par := "route") -> int:
+	return maxi(1, porteurs[par].nombre_max())
 
 
 ## {"emporte", "n", "rapporte", "m"} : n unités contre m.
@@ -410,9 +439,10 @@ func danger(cle: String, par: String, escorte: int) -> float:
 func charger(x: Dictionary, o: Dictionary) -> bool:
 	var cle := str(x["v"])
 	o = {"par": str(o.get("par", "route")), "emporte": str(o.get("emporte", "")), "rapporte": str(o.get("rapporte", "")),
-		"chars": clampi(int(o.get("chars", 1)), 1, chars_max()), "escorte": clampi(int(o.get("escorte", 0)), 0, mini(diplo.au_camp(), int(conf()["commerce"]["escorte_max"])))}
+		"chars": clampi(int(o.get("chars", 1)), 1, 99), "escorte": clampi(int(o.get("escorte", 0)), 0, mini(diplo.au_camp(), int(conf()["commerce"]["escorte_max"])))}
 	if not o["par"] in moyens(cle) or not o["emporte"] in emportables() or not o["rapporte"] in demandables(diplo.voisin(cle)):
 		return false
+	o["chars"] = mini(o["chars"], chars_max(o["par"]))
 	if refus_marche(cle) != "" or porteurs[o["par"]].refus(cle) != "":
 		return false
 	var m := marche(cle, o)
@@ -423,7 +453,7 @@ func charger(x: Dictionary, o: Dictionary) -> bool:
 			diplo._engranger(-float(m["n"]))
 		else:
 			Etat.cite["stock"][m["emporte"]] = float(Etat.cite["stock"][m["emporte"]]) - int(m["n"])
-	x.merge(voyage(cle, o["par"]), true)
+	x.merge(voyage(cle, o["par"], {"chars": o["chars"]}), true)
 	x.merge({"marche": m, "chars": o["chars"], "escorte": o["escorte"], "attelage": _attelage()})
 	var rng: RandomNumberGenerator = diplo._hasard(["embuscade", int(x["k"])])
 	if rng.randf() < danger(cle, o["par"], 0):        # l'escorte fait hésiter les brigands, puis les combat
@@ -431,7 +461,7 @@ func charger(x: Dictionary, o: Dictionary) -> bool:
 		if rng.randf() < 1.0 / (1.0 + int(o["escorte"]) / float(c["escorte"])):
 			x["brigands"] = {"t": float(x["d"]) * (rng.randf_range(0.25, 0.75) + (1.0 if rng.randf() < 0.5 else 0.0)),
 				"n": rng.randi_range(int(c["brigands"][0]), int(c["brigands"][1])), "u": rng.randf()}
-	_dire("depart", diplo.voisin(cle)["nom"])
+	_dire("depart", diplo.voisin(cle)["nom"], o["par"])
 	Etat.signaler("caravane_partie")
 	return true
 
@@ -461,13 +491,13 @@ func _fin_de_l_assaut(x: Dictionary) -> void:
 	var b: Dictionary = x["brigands"]
 	x.erase("assaut")
 	x.erase("brigands")
-	if int(x["escorte"]) * diplo.arme() >= int(b["n"]):
-		_dire("repoussee")
+	if int(x["escorte"]) * diplo.arme() + porteurs[x["par"]].force(x) >= int(b["n"]):
+		_dire("repoussee", null, x["par"])
 		return
 	var reste: float = 1.0 - diplo._entre(conf()["embuscade"]["perte"], float(b["u"]))
 	x["marche"]["n"] = int(int(x["marche"]["n"]) * reste)
 	x["marche"]["m"] = int(int(x["marche"]["m"]) * reste)
-	_dire("pillee")
+	_dire("pillee", null, x["par"])
 
 
 ## Arrivée chez eux : le marché se fait au prix convenu au départ.
@@ -481,10 +511,10 @@ func rentrer(x: Dictionary) -> void:
 	var m: Dictionary = x["marche"]
 	var nom := str(diplo.voisin(x["v"])["nom"])
 	if int(m["m"]) <= 0:
-		_dire("rentree_vide", nom)
+		_dire("rentree_vide", nom, x["par"])
 		return
 	donner(str(m["rapporte"]), int(m["m"]))
-	_dire("rentree", [nom, dite(str(m["rapporte"]), int(m["m"]))])
+	_dire("rentree", [nom, dite(str(m["rapporte"]), int(m["m"]))], x["par"])
 	Etat.signaler("caravane_revenue")
 
 
@@ -503,7 +533,12 @@ func donner(id: String, n: int) -> void:
 
 
 # ------------------------------------------------------------------ les caravanes des voisins
-## De temps en temps, un voisin bien disposé charge ses chars et vient par la route.
+## Par où ce voisin peut venir commercer.
+func _venues(cle: String) -> Array:
+	return porteurs.keys().filter(func(m): return porteurs[m].peut_visiter(cle) if porteurs[m].has_method("peut_visiter") else porteurs[m].peut_venir(cle))
+
+
+## De temps en temps, un voisin bien disposé charge ses chars, ou un navire, et vient à nous.
 func compter() -> void:
 	var c: Dictionary = conf()["visites"]
 	var e := etat()
@@ -517,14 +552,16 @@ func compter() -> void:
 	e["visite"] = diplo.jour() + diplo._entre(c["ecart_jours"], rng.randf())
 	var prets: Array = diplo.voisins().keys().filter(func(cle):
 		var v: Dictionary = diplo.voisin(cle)
-		return not v["guerre"] and float(v["relation"]) >= float(c["relation_min"]) and peut_venir(cle) \
+		return not v["guerre"] and float(v["relation"]) >= float(c["relation_min"]) and not _venues(cle).is_empty() \
 			and not envois().any(func(x): return x["v"] == cle and x.get("vient", false)))
 	if prets.is_empty() or Etat.cite["quartiers"].is_empty():
 		return
-	faire_venir(prets[rng.randi_range(0, prets.size() - 1)], rng)
+	var qui: String = prets[rng.randi_range(0, prets.size() - 1)]
+	var par := _venues(qui)
+	faire_venir(qui, rng, par[rng.randi_range(0, par.size() - 1)])
 
 
-func faire_venir(cle: String, rng: RandomNumberGenerator) -> void:
+func faire_venir(cle: String, rng: RandomNumberGenerator, par := "route") -> void:
 	var c: Dictionary = conf()["visites"]
 	var v: Dictionary = diplo.voisin(cle)
 	var chars := rng.randi_range(int(c["charges"][0]), int(c["charges"][1]))
@@ -532,12 +569,15 @@ func faire_venir(cle: String, rng: RandomNumberGenerator) -> void:
 	if not veut in emportables() or veut == str(v["specialite"]):
 		veut = "bois" if str(v["specialite"]) != "bois" else "vivres"
 	var n := charge(chars)
+	if par != "route":
+		chars = 1
+		n = porteurs[par].charge_de_visite()
 	var donne := maxi(1, int(n * valeur(veut) * float(c["rabais"]) / valeur(str(v["specialite"]))))
 	var x := {"id": "caravane", "k": diplo._numero(), "v": cle, "t": 0.0, "vient": true, "chars": chars, "escorte": 2, "attelage": _attelage(),
 		"marche": {"emporte": veut, "n": n, "rapporte": str(v["specialite"]), "m": donne}}
-	x.merge(voyage(cle, "route"))
+	x.merge(voyage(cle, par, {"vient": true}))
 	envois().append(x)
-	_dire("visite", v["nom"])
+	_dire("visite", v["nom"], par)
 	diplo.change.emit()
 
 
@@ -549,7 +589,7 @@ func proposer(x: Dictionary) -> void:
 		return
 	etat()["demande"] = {"id": "marche", "v": x["v"], "k": x["k"], "n": 0, "prend": x["marche"]["emporte"], "pn": x["marche"]["n"],
 		"donne": x["marche"]["rapporte"], "dn": x["marche"]["m"], "fin": diplo.jour() + float(conf()["visites"]["sejour_s"]) / diplo._jour_s()}
-	_dire("arrivee", diplo.voisin(x["v"])["nom"])
+	_dire("arrivee", diplo.voisin(x["v"])["nom"], x["par"])
 
 
 func conclure(d: Dictionary, oui: bool) -> void:

@@ -9,7 +9,7 @@
   },
   "mer": {
     "note": "Le chemin sur l'eau, cherché une fois pour toutes, de case en case : portee_u autour du port, accostage_u entre la rive et le voisin au plus. large_u : eau libre voulue de chaque côté.",
-    "portee_u": 5600, "accostage_u": 650, "large_u": 22, "cases_max": 9000, "ms": 2.0
+    "portee_u": 5600, "accostage_u": 650, "large_u": 38, "cases_max": 9000, "ms": 2.0
   },
   "navires": [
     {"id": "barque", "nom": "Barque de pêche", "genre": "peche", "technologie": "port", "aide": "Trois pêcheurs et leurs filets. Elle rapporte du poisson chaque jour.",
@@ -34,11 +34,24 @@
     "note": "Les barques sortent d'elles-mêmes : un tour dure tour_s, dont pose_s à relever les filets, à loin_u du port.",
     "tour_s": 150, "pose_s": 45, "repos_s": 14, "loin_u": [120, 620], "cases": 170
   },
+  "voyage": {
+    "note": "Les envois « par la mer » (scripts/caravanes.gd, porteur « mer »). navires_max : navires d'une même caravane. ecart_u : entre deux navires en file. equipage_min : part des marins qu'il faut pour lever l'ancre. visites : le navire des voisins qui viennent commercer, selon les savoirs, et la part des visites faites par la mer quand la route existe aussi.",
+    "navires_max": 3, "ecart_u": 190, "equipage_min": 0.5,
+    "visites": {"part": 0.5, "charge_max": 60, "types": [{"technologie": "canons_de_bord", "t": "caraque"}, {"technologie": "cogue", "t": "cogue"}, {"t": "marchand"}]}
+  },
+  "guerre": {
+    "note": "Un voisin hostile vient par la mer dès que technologie est maîtrisée (part : quand la route lui est ouverte aussi). types : ses navires selon les savoirs ; un navire pour un_pour guerriers, navires_max au plus. Il s'ancre à loin_u du ponton. salve_s : entre deux bordées. bombarde_s : le temps que nos canons tirent sur la ville attaquée. coule : chance de perdre un navire de guerre dans une défaite, jamais le dernier. pirates : le navire qui arrête nos marchands.",
+    "technologie": "trireme", "part": 0.5, "un_pour": 25, "navires_max": 3, "loin_u": 340, "ecart_u": 215, "vitesse_u_s": 60, "salve_s": 4.2, "bombarde_s": 9, "coule": 0.5,
+    "types": [{"technologie": "canons_de_bord", "t": "galion", "canons": true}, {"technologie": "cogue", "t": "nef"}, {"t": "triere"}],
+    "pirates": [{"technologie": "canons_de_bord", "t": "caraque", "canons": true}, {"technologie": "cogue", "t": "cogue"}, {"t": "marchand"}],
+    "alerte": "Des voiles ennemies à l'horizon ! Un voisin hostile vient par la mer.",
+    "coule_eux": "Un de leurs navires coule devant le port.", "coule_nous": "Un de nos navires est perdu : %s."
+  },
   "voir": {
     "titre": "Le port", "flotte": "Tes navires", "cale": "Mettre en chantier",
     "marins": "%d marins sur %d", "peche": "%d rations de poisson par jour", "par_jour": "%d / j",
     "a_quai": "À quai", "a_la_peche": "À la pêche", "en_chantier": "Sur cale : %d %%", "en_mer": "En mer, vers %s",
-    "armer": "Canons", "lancer": "Construire"
+    "armer": "Canons", "lancer": "Construire", "envoyer": "Envoyer un navire"
   },
   "messages": {
     "lance": "Un navire est lancé : %s."
@@ -58,6 +71,10 @@
     "navires": "Des navires y sont amarrés : retire-les d'abord.",
     "dehors": "Ce navire est en mer.",
     "terre": "Aucune eau n'y mène.",
+    "en_mer": "Tous tes navires sont en mer.",
+    "equipage": "Il manque des marins pour lever l'ancre.",
+    "sans_navire": "Il faut un grand navire à quai.",
+    "troupe": "Tes navires ne portent que %d soldats.",
     "cherche": "Les marins reconnaissent encore les côtes."
   }
 }

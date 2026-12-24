@@ -114,6 +114,8 @@ func _navire(liste: Control, n: Dictionary) -> void:
 	var gestes := VBoxContainer.new()
 	gestes.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	c[0].add_child(gestes)
+	if Marine.fini(n) and t["genre"] != "peche" and x.is_empty():       # vers qui : on le choisit parmi les voisins
+		_bouton(gestes, str(mots["envoyer"]), 92, func(): hud._ouvrir("voisins")).set_meta("envoyer", int(n["k"]))
 	if t.has("canons") and not arme:
 		var pourquoi: String = m.refus_canons(n)
 		var b := _bouton(gestes, str(mots["armer"]), 92, func():

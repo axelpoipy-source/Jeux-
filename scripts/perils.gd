@@ -178,6 +178,8 @@ func commencer(id: String) -> void:
 			a.merge({"dette": 0.0, "froid": false, "morts": 0.0, "rations": false})
 		"attaque":
 			cite.diplomatie.preparer_attaque(a)
+			if a["par"] == "mer":
+				texte = str(Marine.conf()["guerre"]["alerte"])
 	e["actif"] = a
 	_effets.clear()
 	cite.prevenir(texte)

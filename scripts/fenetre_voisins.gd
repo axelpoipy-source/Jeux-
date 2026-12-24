@@ -284,12 +284,12 @@ func _en_route(boite: Control, e: Dictionary) -> void:
 
 
 func _dit_caravane(e: Dictionary, reste: float) -> String:
-	var t: Dictionary = Donnees.caravanes["textes"]
+	var t := func(cle: String) -> String: return diplo.caravanes.mot(Donnees.caravanes["textes"], cle, str(e.get("par", "route")))
 	if e.get("attend", false):
-		return str(t["attend"])
+		return t.call("attend")
 	if e.get("vient", false):
-		return str(t["vient"]) % ceili(reste) if reste > 0.0 else str(t["sejour" if float(e.get("halte", 0.0)) > 0.0 else "repart"])
-	return str(t["aller"]) % ceili(reste) if reste > 0.0 else str(t["retour"]) % ceili(reste + float(e["d"]))
+		return t.call("vient") % ceili(reste) if reste > 0.0 else t.call("sejour" if float(e.get("halte", 0.0)) > 0.0 else "repart")
+	return t.call("aller") % ceili(reste) if reste > 0.0 else t.call("retour") % ceili(reste + float(e["d"]))
 
 
 ## Par où passer : la route ou la mer si l'on a les deux, et ce qui barre le chemin. Un pont manquant se montre
@@ -425,7 +425,11 @@ func _campagne(boite: Control, cle: String, id: String, par: String) -> void:
 	choix.alignment = BoxContainer.ALIGNMENT_CENTER
 	choix.add_theme_constant_override("separation", 8)
 	boite.add_child(choix)
-	for c in [["moitie", diplo.au_camp() / 2], ["tous", diplo.au_camp()]]:
+	var porteur: Node = diplo.caravanes.porteurs[par]
+	var places: int = mini(diplo.au_camp(), porteur.troupe_max()) if pourquoi == "" else diplo.au_camp()
+	if places < diplo.au_camp():
+		bas.text += " " + str(Marine.conf()["refus"]["troupe"]) % places
+	for c in [["moitie", places / 2], ["tous", places]]:
 		var n := int(c[1])
 		var col := VBoxContainer.new()
 		choix.add_child(col)
@@ -436,7 +440,7 @@ func _campagne(boite: Control, cle: String, id: String, par: String) -> void:
 		if b.disabled:
 			var texte := pourquoi if pourquoi != "" else str(Donnees.diplomatie["refus"]["soldats"]) % mini_
 			hud.expliquer(b, func(): return texte)
-		var p: float = diplo.chance(x, id, n) if n > 0 else 0.0
+		var p: float = diplo.chance(x, id, n, porteur.force_pour(n)) if n > 0 else 0.0
 		var dit: Label = _petit(hud._ligne(col, str(v["chances"]) % roundi(p * 100.0), "vegetation_5" if p > 0.6 else "sable_3" if p > 0.4 else "fruit_2", 120))
 		dit.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	var pied := HBoxContainer.new()
