@@ -105,6 +105,28 @@
       "dessin": "ui/objets/lance_bronze.png",
       "dessin_sac": "ui/objets/sac/lance_bronze.png"
     },
+    "tissu": {
+      "nom": "étoffe",
+      "icone": "ui/ressources/tissu.png",
+      "description": "Lin et laine tissés puis teints à la garance. Les tisserands de la cité la font, les voisins la paient bien.",
+      "au_sol": [
+        "props/atelier/tissu_0.png",
+        "props/atelier/tissu_1.png"
+      ],
+      "dessin": "ui/objets/tissu.png",
+      "dessin_sac": "ui/objets/sac/tissu.png"
+    },
+    "outillage": {
+      "nom": "outils",
+      "icone": "ui/ressources/outillage.png",
+      "description": "Haches et faucilles taillées par lots dans les ateliers de la cité : avec eux, bâtisseurs et carriers vont plus vite.",
+      "au_sol": [
+        "props/atelier/outillage_0.png",
+        "props/atelier/outillage_1.png"
+      ],
+      "dessin": "ui/objets/outillage.png",
+      "dessin_sac": "ui/objets/sac/outillage.png"
+    },
     "brique": {
       "nom": "briques",
       "icone": "ui/ressources/brique.png",
@@ -117,9 +139,12 @@
       "dessin_sac": "ui/objets/sac/brique.png"
     },
     "balance": {
+      "cite_effets": {
+        "prix": 1.1
+      },
       "nom": "balance",
       "icone": "ui/ressources/balance.png",
-      "description": "Fléau de bronze, deux plateaux et des pierres polies au poids convenu : personne ne peut plus tricher.",
+      "description": "Fléau de bronze et pierres au poids convenu. Avec elle, le marchand et les voisins te font de meilleurs prix.",
       "au_sol": [
         "props/atelier/balance_0.png",
         "props/atelier/balance_1.png"
@@ -339,7 +364,7 @@
     "plan_geometre": {
       "nom": "plan de géomètre",
       "icone": "ui/ressources/plan_geometre.png",
-      "description": "Champs et murs tracés à la règle et au cordeau sur une tablette : on bâtit plus vite quand tout est mesuré.",
+      "description": "Champs et murs tracés à la règle et au cordeau sur une tablette. Il se pose chez toi.",
       "au_sol": [
         "props/atelier/plan_geometre_0.png",
         "props/atelier/plan_geometre_1.png"
@@ -385,9 +410,12 @@
       "dessin_sac": "ui/objets/sac/tisane.png"
     },
     "soc": {
+      "cite_effets": {
+        "recolte": 1.06
+      },
       "nom": "soc de charrue",
       "icone": "ui/ressources/soc.png",
-      "description": "Coutre et soc de fer forgés pour la charrue lourde : ils tranchent et retournent les terres grasses du nord.",
+      "description": "Coutre et soc de fer pour les terres grasses. À la réserve, il équipe les charrues de la cité : récoltes plus grosses.",
       "au_sol": [
         "props/atelier/soc_0.png",
         "props/atelier/soc_1.png"
@@ -396,9 +424,12 @@
       "dessin_sac": "ui/objets/sac/soc.png"
     },
     "collier_epaule": {
+      "cite_effets": {
+        "recolte": 1.06
+      },
       "nom": "collier d'épaule",
       "icone": "ui/ressources/collier_epaule.png",
-      "description": "Collier de bois rembourré de cuir, posé sur les épaules du cheval : il tire sans s'étrangler.",
+      "description": "Il laisse le cheval tirer sans s'étrangler. À la réserve, il équipe les champs de la cité : récoltes plus grosses.",
       "au_sol": [
         "props/atelier/collier_epaule_0.png",
         "props/atelier/collier_epaule_1.png"
@@ -448,7 +479,7 @@
     "livre": {
       "nom": "livre imprimé",
       "icone": "ui/ressources/livre.png",
-      "description": "Feuilles imprimées, pliées et cousues dans une reliure de cuir : le savoir se recopie par centaines.",
+      "description": "Feuilles imprimées, cousues dans une reliure de cuir. Les marchands le paient très cher.",
       "au_sol": [
         "props/atelier/livre_0.png",
         "props/atelier/livre_1.png"
@@ -457,9 +488,12 @@
       "dessin_sac": "ui/objets/sac/livre.png"
     },
     "araire": {
+      "cite_effets": {
+        "recolte": 1.06
+      },
       "nom": "araire",
       "icone": "ui/ressources/araire.png",
-      "description": "Un timon, un manche et une pointe de bronze : tiré à travers le champ, il ouvre un sillon sans le retourner.",
+      "description": "Un timon, un manche et une pointe de bronze. Garde-le à la réserve : les paysans de la cité le copient, les récoltes montent.",
       "au_sol": [
         "props/atelier/araire_0.png",
         "props/atelier/araire_1.png"
@@ -484,7 +518,7 @@
     "disque_ciel": {
       "nom": "disque du ciel",
       "icone": "ui/ressources/disque_ciel.png",
-      "description": "Le soleil, la lune et sept étoiles serrées, en or sur du bronze : il dit quand semer et quand moissonner.",
+      "description": "Le soleil, la lune et sept étoiles, en or sur du bronze. Pose-le chez toi : toute la tribu en est fière.",
       "au_sol": [
         "props/atelier/disque_ciel_0.png",
         "props/atelier/disque_ciel_1.png"

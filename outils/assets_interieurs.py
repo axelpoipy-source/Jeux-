@@ -563,7 +563,9 @@ def main():
         Piece(ident, c, 100 + i).image().save(os.path.join(SORTIE, ident + ".png"))
     for nom, im in (("tapis", tapis()), ("rondin", rondin()), ("table", table()), ("ratelier", ratelier()), ("seuil", seuil()),
                     ("jarre", a_la_palette(de_l_atelier("pot", 28, 30, (16, 16)))), ("panier", panier()),
-                    ("lampe", a_la_palette(de_l_atelier("lampe_graisse", 22, 18, (12, 12))))):
+                    ("lampe", a_la_palette(de_l_atelier("lampe_graisse", 22, 18, (12, 12)))),
+                    ("disque", a_la_palette(de_l_atelier("disque_ciel", 28, 28, (16, 16)))),
+                    ("plan", a_la_palette(de_l_atelier("plan_geometre", 28, 22, (16, 12))))):
         im.save(os.path.join(SORTIE, nom + ".png"))
     outils_pendus()
 

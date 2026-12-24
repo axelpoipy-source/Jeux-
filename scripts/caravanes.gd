@@ -218,7 +218,7 @@ func vitesse() -> float:
 
 
 func charge(n: int) -> int:
-	return n * int(_selon_savoir(conf()["attelages"]["commerce"])["charge"])
+	return int(n * float(_selon_savoir(conf()["attelages"]["commerce"])["charge"]) * cite.apport("caravane"))
 
 
 ## Un voisin peut-il marcher jusqu'à nous ? (pour l'attaque, scripts/diplomatie.gd)
@@ -338,7 +338,7 @@ func valeur(id: String) -> float:
 ## Ce que ce voisin paie une unité de cette matière, en grammes d'argent.
 func prix(v: Dictionary, id: String) -> float:
 	var c: Dictionary = conf()["commerce"]
-	var p := valeur(id) * (1.0 + float(c["ami"]) * clampf(float(v["relation"]) / 100.0, -1.0, 1.0))
+	var p: float = valeur(id) * cite.apport("prix") * (1.0 + float(c["ami"]) * clampf(float(v["relation"]) / 100.0, -1.0, 1.0))
 	if id == str(v["specialite"]):
 		return p * float(c["prix_chez_eux"])
 	return p * float(c["prix_cherche"]) if id == cherche(v) else p

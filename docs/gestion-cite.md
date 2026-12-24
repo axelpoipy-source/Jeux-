@@ -32,7 +32,7 @@ et des paysans ; une transition en trois temps.
 - **Bâtiments** : la fenêtre d'avant, pour les grands bâtiments ; ils se posent dans toute la cité (le plan paraît à la première place libre près de ce qu'on regarde,
   arbres et rochers sont rasés) et les
   bâtisseurs les montent d'abord, avec les matières de la cité puis celles de la tribu.
-- **Métiers** : paysans, bâtisseurs, bûcherons, carriers, artisans (briques), scribes (écriture). La cité se
+- **Métiers** : paysans, bâtisseurs, bûcherons, carriers, artisans (ateliers, plus bas), scribes (écriture). La cité se
   répartit seule ; le joueur peut fixer un nombre, « auto » le rend.
 - **Croissance** : il faut de l'eau, des vivres d'avance et des toits ; un plafond par savoir (150 au bronze,
   400 avec l'écriture, 800 avec les lois, 1 500 avec l'alphabet, 3 000 avec l'eau courante, 6 000 avec les thermes).
@@ -117,3 +117,9 @@ d'avoir réduit du fer, la cité attend à 800 habitants. Une fois gouvernée, e
 Une des 8 parties est restée à 800 habitants, faute de peaux (chasse corrigée depuis : bas fourneau en 13 minutes). Au
 plafond, la barre d'en haut dit donc le geste qui manque (« plafond_geste »). Sans rien tracer, la cité s'arrête vers
 50 habitants, sans mourir. Le conseil « trace des champs » ne vient que si les champs tracés ne suffisent pas.
+
+## Des ateliers et des bâtiments qui servent la cité (24/12, remarques 1, 7, 8, 9 et 11 cochées par Axel)
+
+- **Chaque atelier fait ce qu'il montre** (`data/cite.json` « fabrique ») : le potier briques et pots, le tisserand l'étoffe, le tailleur les outils, le tanneur le cuir. Le cuir va à la réserve de la tribu, jusqu'à 10 : le passage au fer ne dépend plus de la chasse. Un atelier sur deux est un four, dans l'ordre du « tour » ; une vieille cité bâtit d'abord ce qui lui manque.
+- **Les biens servent** (« biens ») : les habitants les usent, et tant qu'il en reste, pots, étoffe et outils aident les vivres, les arrivées et les chantiers. Le surplus se vend par caravane.
+- **« cite_effets »**, sur un bâtiment (bloc « camp ») ou un objet gardé par la tribu, multiplie ce que fait la cité (`cite.apport`), une fois par sorte : agora (arrivées), horloge (travail), cadran, moulins, four à pain, araire, soc, collier d'épaule (vivres), grenier (vivres gardés), haut fourneau (matières, chantiers), charrette (bûcherons, caravanes), balance (prix). Un nouvel effet demande sa ligne « cite_… » dans `data/camp.json` « usages ».

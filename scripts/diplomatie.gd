@@ -283,7 +283,7 @@ func _a_la_reserve(gain: Dictionary) -> void:
 ## Des rations dans les greniers de la cité (ou hors d'eux) ; renvoie ce qui a bougé.
 func _engranger(n: float) -> int:
 	var avant := float(Etat.cite["vivres"])
-	Etat.cite["vivres"] = clampf(avant + n, 0.0, maxf(avant, float(cite.population()) * float(cite.conf()["rations"]["jours_max"])))
+	Etat.cite["vivres"] = clampf(avant + n, 0.0, maxf(avant, cite.vivres_max()))
 	return absi(roundi(float(Etat.cite["vivres"]) - avant))
 
 

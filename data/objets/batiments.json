@@ -238,6 +238,7 @@
       "id": "couche_peaux",
       "nom": "couche de fourrures",
       "plan": "jeu",
+      "confort": 2,
       "meuble": {"plat": true},
       "sprite": {
         "feuille": "sprites/sommeil/couche_peaux_1.png",
@@ -270,6 +271,7 @@
       "id": "foyer_hutte",
       "nom": "foyer",
       "plan": "jeu",
+      "confort": 2,
       "meuble": {"profondeur": 12},
       "abri": {"rayon_px": 90, "froid_retire": 3, "rechauffe": {"besoin": "sante", "par_s": 0.5}, "message": "Le foyer réchauffe toute la pièce."},
       "categorie": "feu_camp",
@@ -340,7 +342,7 @@
         "silex": 1
       },
       "ressource": {
-        "eclat": 2
+        "eclat": 3
       },
       "requiert": {
         "technologie": "taille_silex",

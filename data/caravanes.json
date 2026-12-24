@@ -14,7 +14,7 @@
   "commerce": {
     "note": "charge : ce que porte un char, selon l'attelage (« attelages »). valeurs : grammes d'argent par unité, pour ce que data/commerce.json ne dit pas. cherche : ce qu'un pays paie plus cher (« prix_cherche ») ; sa propre spécialité, il la paie peu (« prix_chez_eux »). ami : ce qu'une bonne entente ajoute au prix, à relation 100. retours : ce qu'on peut demander en plus de leur spécialité.",
     "technologie": "commerce_etain",
-    "emporte": ["bois", "argile", "pierre", "brique", "vivres"],
+    "emporte": ["bois", "argile", "pierre", "brique", "vivres", "pot", "tissu", "outillage"],
     "valeurs": {"bois": 2, "argile": 2, "pierre": 3, "vivres": 2, "cereales": 3, "poisson_fume": 7, "herbes": 1},
     "cherche": {"plaine": "pierre", "foret": "brique", "collines": "vivres", "cote": "bois", "savane": "brique", "desert": "bois", "toundra": "vivres", "autre": "brique"},
     "prix_cherche": 1.5, "prix_chez_eux": 0.5, "ami": 0.3,

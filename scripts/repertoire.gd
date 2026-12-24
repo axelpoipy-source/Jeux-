@@ -13,7 +13,7 @@ extends RefCounted
 ## recettes, bâtiments et ateliers ouverts par un savoir maîtrisé, et le matériau d'un passage
 ## d'âge entrevu. Une ressource entrée au livre y reste (Etat.ressources_connues, sauvegardé).
 static func actualiser() -> void:
-	for lieu in [Etat.inventaire, Etat.reserve]:
+	for lieu in [Etat.inventaire, Etat.reserve, Etat.cite.get("stock", {})]:
 		for id in lieu:
 			_noter(str(id))
 	for r in Donnees.recettes:
@@ -72,14 +72,15 @@ static func marquer_lues() -> void:
 ## Recettes des bâtiments que la tribu sait bâtir (même ceux qui en améliorent un autre).
 static func batiments() -> Array:
 	return Donnees.recettes.filter(func(r):
-		return r.get("camp", false) and r.has("place_objet") and Etat.savoir_atteint(r))
+		return r.get("camp", false) and r.has("place_objet") and Etat.savoir_atteint(r) and not Etat.recette_cachee(r))
 
 
 ## Recettes des bâtiments qu'un savoir à découvrir (« ? » nommé de l'arbre) permettra de bâtir : leur
 ## page se lit d'avance. Ceux d'un savoir encore caché n'y sont pas.
 static func batiments_a_venir() -> Array:
 	return Donnees.recettes.filter(func(r):
-		return r.get("camp", false) and r.has("place_objet") and not Etat.savoir_atteint(r) and _entrevu(savoir_manquant(r)))
+		return r.get("camp", false) and r.has("place_objet") and not Etat.savoir_atteint(r) and _entrevu(savoir_manquant(r)) \
+			and not Etat.recette_cachee(r))
 
 
 ## Ce que fait un bâtiment, en une phrase (« role » de l'objet, sinon sa description).
@@ -189,6 +190,15 @@ static func facons(res: String) -> Array:
 				var n := str(Donnees.pistes.get("lieux", {}).get(b, ""))
 				if n != "" and not (n in f["lieux"]):
 					f["lieux"].append(n)
+	# les ateliers de la cité (data/cite.json « fabrique »)
+	if Technologies.etat(str(Donnees.cite.get("savoir", ""))) == Technologies.MAITRISEE:
+		for q in Donnees.cite["quartiers"]:
+			for b in q["batiments"]:
+				if b.get("fabrique", {}).get("produit", {}).has(res):
+					var ouvre := str(q.get("technologie", ""))
+					autres.append({"genre": "camp", "objet": str(_recette(b["recette"])["place_objet"]), "nom": str(Donnees.cite["biens"]["nom"]),
+						"entree": _par_atelier(b)["entree"], "chaque_jour": true,
+						"savoir": ouvre if Technologies.etat(ouvre) != Technologies.MAITRISEE else ""})
 	var toutes: Array = nature.values() + autres
 	var ouvertes := toutes.filter(func(f): return f["savoir"] == "")
 	var fermees := toutes.filter(func(f): return f["savoir"] != "")
@@ -346,6 +356,8 @@ static func _usages_cite(res: Array, objet: String) -> void:
 		return
 	if _camp(objet).has("cite_postes"):          # un grand bâtiment qui emploie des habitants (la caserne)
 		_usage(res, "cite_postes", _qui(_camp(objet)["cite_postes"]))
+	for cle in _camp(objet).get("cite_effets", {}):      # ce qu'il apporte à toute la cité (cite.gd apport)
+		_usage(res, "cite_" + str(cle), roundi((float(_camp(objet)["cite_effets"][cle]) - 1.0) * 100.0))
 	var recette := str(recette_de(objet).get("id", ""))
 	for q in Donnees.cite.get("quartiers", []):
 		for b in q.get("batiments", []):
@@ -353,12 +365,27 @@ static func _usages_cite(res: Array, objet: String) -> void:
 				continue
 			if b.has("postes"):
 				_usage(res, "cite_postes", _qui(b["postes"]))
+				if b.has("fabrique") and Technologies.etat(str(q.get("technologie", ""))) == Technologies.MAITRISEE:
+					_usage(res, "cite_fabrique")
+					res[-1].merge(_par_atelier(b))
 			elif q["id"] == "maisons":
 				var n := int(b.get("places", _camp(objet).get("places", 0)))
 				for s in b.get("places_selon_savoirs", {}):
 					if Technologies.etat(s) == Technologies.MAITRISEE:
 						n = maxi(n, int(b["places_selon_savoirs"][s]))
 				_usage(res, "cite_places", n)
+
+
+## Ce qu'un atelier de la cité prend et donne en une journée, tous ses postes pris.
+static func _par_atelier(b: Dictionary) -> Dictionary:
+	var n := int(b["postes"]["artisan"])
+	var f := func(q: Dictionary) -> Dictionary:
+		var r := {}
+		for id in q:
+			if Donnees.ressources.has(id):
+				r[id] = roundi(float(q[id]) * n)
+		return r
+	return {"entree": f.call(b["fabrique"].get("consomme", {})), "sortie": f.call(b["fabrique"]["produit"])}
 
 
 ## « 30 soldats, 6 artisans » : les métiers que ces postes emploient.
