@@ -3,7 +3,7 @@
   "sommaire": "Sommaire",
   "titres": {"recettes": "Recettes", "ressources": "Ressources", "batiments": "Bâtiments"},
   "ressources": [
-    {"id": "outils", "nom": "Outils", "icone": "ui/ressources/hache_polie.png", "champs": ["outil"], "ids": ["percuteur", "meule", "soufflet", "soc", "araire", "collier_epaule", "batee", "pot", "panier", "hotte"]},
+    {"id": "outils", "nom": "Outils", "icone": "ui/ressources/hache_polie.png", "champs": ["outil"], "ids": ["percuteur", "meule", "soufflet", "soc", "araire", "collier_epaule", "batee", "seau", "pot", "panier", "hotte"]},
     {"id": "armes", "nom": "Chasse et pêche", "icone": "ui/ressources/lance.png", "ids": ["epieu", "lance", "arc", "fleche", "propulseur", "lance_bronze", "harpon", "filet", "hamecon"]},
     {"id": "feu", "nom": "Feu et lumière", "icone": "ui/branche_feu.png", "ids": ["amadou", "allume_feu", "kit_allumage", "torche", "lampe_graisse"]},
     {"id": "viandes", "nom": "Viandes et poissons", "icone": "ui/ressources/viande_crue.png", "ids": ["viande_crue", "viande_cuite", "viande_sechee", "poisson_cru", "poisson_grille", "poisson_fume", "coquillages"]},

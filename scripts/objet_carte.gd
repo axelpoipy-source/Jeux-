@@ -2403,7 +2403,7 @@ func _draw() -> void:
 	for k in 16:
 		var ang := TAU * k / 16.0
 		pts.append(Vector2(round(cos(ang) * l), round(sin(ang) * hh - 1)))
-	if not est_bati():
+	if not est_bati() and not dans_la_crue:
 		draw_colored_polygon(pts, ombre)
 	if confiance > 0 or selectionne and Elevage.nourrissable(self):
 		_dessiner_confiance()
@@ -2437,6 +2437,7 @@ var _lueur := 0.0
 var _t_lueur := 0.0
 var _brule := 0.0               # arbre frappé par la foudre : temps de feu restant
 var _incendie: Dictionary = {}
+var dans_la_crue := false       # le pied sous l'eau (scripts/crue.gd) : plus d'ombre au sol
 
 
 static var _brille: CanvasItemMaterial = null

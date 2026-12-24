@@ -14,6 +14,7 @@ var partie: Node = null
 var crue: Node2D = null
 var feux: Node2D = null
 var _cotes: Dictionary = {}           # numéro de lot -> distance à l'eau qui coule (INF : loin)
+var _porteurs: Array = []              # passants qui ont pris un seau
 var _effets: Dictionary = {}          # effets additionnés depuis le dernier compte
 
 
@@ -467,7 +468,7 @@ func _objet_au_camp(id: String) -> bool:
 func _suivre_incendie(a: Dictionary, dt: float) -> void:
 	var p := decl("incendie")
 	var pluie := float(p["pluie"]) if str(Etat.meteo().get("id", "")) in ["pluie", "orage", "neige"] else 1.0
-	var seaux := float(p["chaine"]["facteur"]) if a["chaine"] else 1.0
+	var seaux := lerpf(1.0, float(p["chaine"]["facteur"]), float(seaux_prets()) / accourus()) if a["chaine"] else 1.0
 	var rng := _hasard(["gagne", int(a["k"]), int(float(a["t"]) * 10.0)])
 	for f in a["feux"].duplicate():
 		var l := _lot(int(f["k"]))
@@ -481,6 +482,7 @@ func _suivre_incendie(a: Dictionary, dt: float) -> void:
 		elif float(f["b"]) >= 1.0:
 			a["feux"].erase(f)
 			a["perdus"] = int(a["perdus"]) + 1
+			_vider(l)
 			_perdre(l, "brulee")
 		elif float(f["b"]) > 0.3 and a["feux"].size() < int(p["a_la_fois_max"]) \
 				and a["feux"].size() + int(a["perdus"]) < int(p["perdus_max"]) and rng.randf() < dt / float(p["gagne_s"]):
@@ -489,6 +491,96 @@ func _suivre_incendie(a: Dictionary, dt: float) -> void:
 				_allumer(a, voisin)
 	if a["feux"].is_empty():
 		_finir(str(p["fin" if int(a["perdus"]) > 0 else "fin_sauve"]))
+
+
+## Combien de villageois accourent quand le feu prend, et combien ont un seau dans la réserve.
+func accourus() -> int:
+	var c: Dictionary = decl("incendie")["chaine"]
+	return clampi(roundi(cite.population() / float(c["habitants_par_seau"])), int(c["seaux"][0]), int(c["seaux"][1]))
+
+
+func seaux_prets() -> int:
+	return mini(accourus(), a_de_quoi(str(decl("incendie")["chaine"]["seau"])))
+
+
+## Ce passant prend-il un seau ? Autant de porteurs que de seaux, jamais plus.
+func donner_un_seau(p: Node2D) -> bool:
+	if not en_cours("incendie") or not actif()["chaine"] or actif()["feux"].is_empty():
+		_porteurs.clear()
+		return false
+	_porteurs = _porteurs.filter(func(x): return is_instance_valid(x))
+	if not p in _porteurs and _porteurs.size() < seaux_prets():
+		if p.is_inside_tree() and not _a_portee_du_feu(p):
+			var ks: Array = actif()["feux"].map(func(f): return int(f["k"]))
+			var portes := _inflammables().filter(func(l): return not int(l["k"]) in ks and _au_sec_jusqu_au_feu(cite._pos(l) + Vector2(0, 6)))
+			if portes.is_empty():
+				return false
+			p.sortir_de(portes)              # il sort d'une maison voisine
+		_porteurs.append(p)
+	return p in _porteurs
+
+
+func _a_portee_du_feu(p: Node2D) -> bool:
+	return _au_sec_jusqu_au_feu(p.position)
+
+
+## Assez près, et du même côté de l'eau que la maison en feu.
+func _au_sec_jusqu_au_feu(p: Vector2) -> bool:
+	var feu: Vector2 = cite._pos(a_secourir(p)) + Vector2(0, 6)
+	var n := maxi(1, int(p.distance_to(feu) / 12.0))
+	return n < 25 and range(n + 1).all(func(i): return cite.carte.eau_a(p.lerp(feu, float(i) / n)) == 0)
+
+
+func rang_du_porteur(p: Node2D) -> int:
+	return maxi(0, _porteurs.find(p))
+
+
+## Où remplir les seaux pour cette maison : le puits ou la rive la plus proche, sinon les jarres d'une voisine.
+func point_d_eau(l: Dictionary) -> Vector2:
+	var ici: Vector2 = cite._pos(l)
+	var r := float(decl("incendie")["portee_eau_u"])
+	var mieux := Vector2.INF
+	for o in partie.camp.batiments():
+		if o.def["camp"].get("eau_potable", false) and o.position.distance_to(ici) < minf(r, mieux.distance_to(ici)):
+			mieux = o.position + Vector2(0, 7)
+	var rive: Dictionary = cite.carte.eau_proche(ici, r)
+	if not rive.is_empty() and ici.distance_to(rive["pos"]) < mieux.distance_to(ici):
+		mieux = rive["pos"]
+		for i in 20:                       # les pieds au sec, au bord
+			if cite.carte.eau_a(mieux) == 0:
+				break
+			mieux = mieux.move_toward(ici, 4.0)
+	if mieux == Vector2.INF:
+		var voisine := _voisin(actif(), l, r)
+		mieux = ici + Vector2(60, 12) if voisine.is_empty() else cite._pos(voisine) + Vector2(0, 5)
+	return mieux
+
+
+## La maison la plus prise est jetée à bas : le feu n'y gagne plus rien, mais ce qu'elle contient est perdu.
+func _abattre() -> void:
+	var a := actif()
+	var pire: Dictionary = a["feux"].reduce(func(x, y): return y if float(y["b"]) > float(x["b"]) else x)
+	var l := _lot(int(pire["k"]))
+	a["feux"].erase(pire)
+	if l.is_empty():
+		return
+	var parti := _vider(l)
+	a["perdus"] = int(a["perdus"]) + 1
+	_perdre(l, "brulee")
+	cite.prevenir(str(conf()["voir"]["abattue"]) % parti)
+
+
+## Ce qu'une maison ou un atelier contient part avec : sa part des vivres et des matières. [vivres, matières].
+func _vider(_l: Dictionary) -> Array:
+	var part := 1.0 / maxf(1.0, _inflammables().size())
+	var vivres := float(Etat.cite["vivres"]) * part
+	Etat.cite["vivres"] = float(Etat.cite["vivres"]) - vivres
+	var matieres := 0.0
+	for id in Etat.cite["stock"]:
+		var n := float(Etat.cite["stock"][id]) * part
+		Etat.cite["stock"][id] = float(Etat.cite["stock"][id]) - n
+		matieres += n
+	return [roundi(vivres), roundi(matieres)]
 
 
 ## La maison en feu la plus proche, où les passants courent jeter de l'eau.
@@ -628,7 +720,9 @@ func gestes() -> Array:
 				suite = str(v["digue_debout"]) if float(d["n"]) >= 1.0 else str(v["digue_monte"]) % int(float(d["n"]) * 100.0)
 			return [_geste("digue", p["digue"], cout_digue() if suite == "" else {}, suite != "", false, suite)]
 		"incendie":
-			return [_geste("chaine", p["chaine"], {}, a["chaine"], false)]
+			var g := _geste("chaine", p["chaine"], {} if a["chaine"] else {str(p["chaine"]["seau"]): accourus()}, a["chaine"], false)
+			g["emprunte"] = true
+			return [g] if a["feux"].is_empty() else [g, _geste("abattre", p["abattre"], {}, false, false)]
 		"maladie":
 			return [_geste("quarantaine", p["quarantaine"], {}, a["quarantaine"], true),
 				_geste("soins", p["soins"], {} if a["soins"] else cout_soins(), a["soins"], false)]
@@ -664,7 +758,8 @@ func a_de_quoi(id: String) -> int:
 
 ## Ce qui manque pour ce geste : [ids], vide si on peut le payer.
 func manque_pour(g: Dictionary) -> Array:
-	return g["cout"].keys().filter(func(id): return a_de_quoi(id) < int(g["cout"][id]))
+	# ce qu'on emprunte (les seaux) se partage : un seul suffit pour commencer
+	return g["cout"].keys().filter(func(id): return a_de_quoi(id) < (1 if g.has("emprunte") else int(g["cout"][id])))
 
 
 ## Donne (ou arrête) cet ordre ; faux s'il n'est pas possible.
@@ -677,11 +772,13 @@ func ordonner(id: String) -> bool:
 		if Etat.invite:
 			Etat.pour_hote.emit("ordonner", [id], false)
 			return true
-		for m in g["cout"]:
+		for m in g["cout"] if not g.has("emprunte") else {}:
 			for i in int(g["cout"][m]):
 				cite._puiser(m)
 		if id == "digue":
 			_elever_la_digue()
+		elif id == "abattre":
+			_abattre()
 		elif id == "payer":
 			cite.diplomatie.payer(actif())
 		else:
@@ -702,7 +799,7 @@ func toucher(p: Vector2) -> bool:
 		if not l.is_empty() and cite.zone_de(l).grow_side(SIDE_TOP, 14.0).has_point(p):
 			if ordonner("chaine"):
 				Sons.interface("ouvrir")
-			partie.hud.phrase_au_point(str(conf()["voir"]["chaine"]), p)
+			partie.hud.phrase_au_point(str(conf()["voir"]["chaine" if actif()["chaine"] else "sans_seau"]), p)
 			return true
 	return false
 

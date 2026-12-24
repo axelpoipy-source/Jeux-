@@ -113,8 +113,9 @@
   "rues": {"note": "Rues entre les maisons, et le chemin de chaque quartier jusqu'au feu : terre battue, puis dalles avec les voies pavées.", "ruelle_u": 18, "passage_u": 10, "demi_u": 10, "sentier_u": 5, "trait_pas_u": 12, "trait_max_u": 1000, "riverain_u": 110, "pas_u": 6, "pavees_savoir": "voie_pavee", "pistes": {"dossier": "props/carte/assises", "prefixe": "sentier", "variantes": 4}, "pavees": {"dossier": "props/carte/routes", "prefixe": "pave", "variantes": 4}},
   "passants": {
     "route_points": [20, 60],
-    "note": "Quelques habitants se voient dans les rues et les champs ; les autres sont seulement comptés (fluidité sur téléphone). un_sur : un passant pour tant d'habitants. autour_u : ils sortent des maisons proches de ce qu'on regarde (à pied, puis vu d'en haut), au lieu de se perdre dans les quartiers qu'on ne voit pas.",
-    "un_sur": 2.5, "max": 40, "autour_u": [330, 560], "retours_max": 4, "vitesse_u_s": [13, 20], "pause_s": [1.5, 6.0], "geste_s": [4.0, 9.0], "enfants_un_sur": 6
+    "note": "Quelques habitants se voient dans les rues et les champs ; les autres sont seulement comptés (fluidité sur téléphone). un_sur : un passant pour tant d'habitants. autour_u : ils sortent des maisons proches de ce qu'on regarde (à pied, puis vu d'en haut), au lieu de se perdre dans les quartiers qu'on ne voit pas. fuite_u : une crue à moins du premier écart les fait courir (fuite_u_s) jusqu'au second.",
+    "un_sur": 2.5, "max": 40, "autour_u": [330, 560], "retours_max": 4, "vitesse_u_s": [13, 20], "pause_s": [1.5, 6.0], "geste_s": [4.0, 9.0], "enfants_un_sur": 6,
+    "fuite_u": [14, 44], "fuite_u_s": 46
   },
   "route": {
     "note": "La route pavée se tire du doigt d'un point à un autre (scripts/routes_cite.gd) : ses bouts s'accrochent à ce qui est à moins de aimant_u (rue, route, feu, village voisin), les bâtisseurs la posent (points_par_pierre : points de 12 unités par pierre ; un tour de chantier sur un_tour_sur lui revient), on y marche plus vite et, dès marchands_des_u de long, un marchand y va et vient.",
