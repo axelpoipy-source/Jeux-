@@ -324,6 +324,25 @@ func barrage(k: Vector2i) -> bool:
 	return _barrages[k] and not carte.sur_pont(centre_de(k))
 
 
+## Où mène un pas depuis la case k.
+func _autour(k: Vector2i) -> Array:
+	var res := _entre_deux(k)
+	for d in QUATRE:
+		res.append(k + d)
+	return res
+
+
+## Les cases où l'on passe depuis k en se faufilant entre deux coins d'eau (ou de roche) qui ne se touchent pas.
+func _entre_deux(k: Vector2i) -> Array:
+	var res := []
+	for d in [Vector2i(1, 1), Vector2i(1, -1), Vector2i(-1, 1), Vector2i(-1, -1)]:
+		if barrage(k + Vector2i(d.x, 0)) and barrage(k + Vector2i(0, d.y)) and not barrage(k + d):
+			var coin := centre_de(k) + Vector2(d) * pas() * 0.5
+			if not (carte.eau_bloque(coin) or carte.roche_bloque(coin)):
+				res.append(k + d)
+	return res
+
+
 ## L'enclos où se trouve p, toutes familles mêlées : {"ferme", "cases": {case: true}, "clotures": [objets]}.
 ## defense : ne compter que les familles qui défendent.
 func enclos_de(p: Vector2, defense := false) -> Dictionary:
@@ -339,8 +358,7 @@ func enclos_de(p: Vector2, defense := false) -> Dictionary:
 		var k: Vector2i = pile.pop_back()
 		if not _cadre.has_point(k):
 			return res
-		for d in QUATRE:
-			var v: Vector2i = k + d
+		for v in _autour(k):
 			if vues.has(v):
 				continue
 			if murs.has(v) and (not defense or famille(murs[v]["famille"]).get("defense", false)):
@@ -369,8 +387,7 @@ func fermerait(p: Vector2, existe: Callable) -> Array:
 		var k: Vector2i = pile.pop_back()
 		if maxi(absi(k.x - c0.x), absi(k.y - c0.y)) > loin:
 			return []
-		for d in QUATRE:
-			var v: Vector2i = k + d
+		for v in _autour(k):
 			if vues.has(v):
 				continue
 			if existe.call(v):
@@ -382,8 +399,9 @@ func fermerait(p: Vector2, existe: Callable) -> Array:
 
 
 ## Ce qu'un tracé enferme de lui-même (un enclos à bêtes, où qu'il soit) : {"cases", "bord"}, {} s'il reste
-## ouvert. Un trait qui ne sépare rien, même au milieu d'un village clos, n'enferme rien.
-func enferme(trace: Array, existe: Callable) -> Dictionary:
+## ouvert. Un trait qui ne sépare rien, même au milieu d'un village clos, n'enferme rien. cases_min : moins
+## que cela, ce n'est pas un enclos.
+func enferme(trace: Array, existe: Callable, cases_min := 1) -> Dictionary:
 	if trace.is_empty():
 		return {}
 	var cadre := Rect2i(trace[0], Vector2i.ONE)
@@ -406,8 +424,7 @@ func enferme(trace: Array, existe: Callable) -> Dictionary:
 			vues[c0] = true
 			while not pile.is_empty():
 				var k: Vector2i = pile.pop_back()
-				for d in QUATRE:
-					var v: Vector2i = k + d
+				for v in _autour(k):
 					if ici.has(v):
 						continue
 					if not cadre.has_point(v):
@@ -418,7 +435,8 @@ func enferme(trace: Array, existe: Callable) -> Dictionary:
 						ici[v] = true
 						vues[v] = true
 						pile.append(v)
-			if ferme and (res.is_empty() or ici.size() < res["cases"].size()):
+			# une poche entre le trait et l'eau ou la roche n'est pas un enclos (critique du 24/12)
+			if ferme and ici.size() >= cases_min and (res.is_empty() or ici.size() < res["cases"].size()):
 				res = {"cases": ici, "bord": bord.keys()}
 	return res if cotes > 1 else {}
 
@@ -531,10 +549,14 @@ func _touche(p: Vector2, marge: float, k: Vector2i, e: Dictionary, qui: Node, po
 			return Geometry2D.get_closest_point_to_segment(p, m - u, m + u).distance_to(p) < marge
 		return p.distance_to(m - u) < marge or p.distance_to(m + u) < marge
 	var bras := _bras(k, e["liens"])
-	if bras.is_empty():
-		return p.distance_to(m) < marge + (0.0 if not e["liens"].is_empty() else 5.0)
+	if bras.is_empty() and p.distance_to(m) < marge + (0.0 if not e["liens"].is_empty() else 5.0):
+		return true
 	for d in bras:
 		if Geometry2D.get_closest_point_to_segment(p, m, m + Vector2(d) * pas() * 0.5).distance_to(p) < marge:
+			return true
+	# contre l'eau profonde ou la roche, la clôture ferme jusqu'au bord : on ne se glisse pas entre les deux
+	for d in HUIT:
+		if barrage(k + d) and Geometry2D.get_closest_point_to_segment(p, m, m + Vector2(d) * pas()).distance_to(p) < marge:
 			return true
 	return false
 
