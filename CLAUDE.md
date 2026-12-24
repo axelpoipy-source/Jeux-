@@ -92,6 +92,8 @@ tests/           # scripts de validation du seed et des données
 
 - **Ville libre** (Axel, 24/12 : « je veux pas que ce soit des villes pré-tracées », « retire les quadrillages ») : la cité ne trace jamais rien seule, aucun cadre ni grille dans la vue du ciel. Le joueur dessine rues et routes du doigt et déplace ses maisons où il veut, jamais l'une sur l'autre. `cite.decouper`, `cite.deplacer`, `scripts/routes_cite.gd`, réglages `data/cite.json` ; tests et captures dessinent leurs rues par `tests/aide_cite.gd`. Vérifier : `tests/test_cite.gd`.
 
+- **Rien ne se bâtit dans l'eau** (Axel, 24/12) : toute pose demande `camp.dans_l_eau(recette, p)` ou `carte.touche_l_eau(rect)`, jamais quelques points à la main ; le bord d'eau n'est permis qu'aux recettes « pres_d_eau » (nasse, moulin), par devant. Vérifier : `tests/test_hors_de_l_eau.gd`.
+
 - **Dangers de la cité** (Axel, 24/12), réglés dans `data/perils.json`, joués par `scripts/perils.gd` : une crue ne vient que d'une eau qui coule (rivière, fleuve ; jamais un lac ni la mer), un incendie reste gérable, un seul danger à la fois, toujours annoncé et toujours avec un geste pour s'en défendre ; une ville n'en meurt jamais d'un coup. Vérifier : `tests/test_perils.gd`, `tests/capture_perils.gd`.
 - **Voisins et guerre** (Axel, 24/12), réglés dans `data/diplomatie.json`, joués par `scripts/diplomatie.gd` et `scripts/troupe.gd` : l'attaque de la cité est un danger comme les autres (`data/perils.json`), à la mesure de la cité, jamais mortelle, jamais en créatif ; les voisins sont ceux de `monde_vivant.gd`, jamais une liste à part. Vérifier : `tests/test_diplomatie.gd`, `tests/capture_diplomatie.gd`.
 

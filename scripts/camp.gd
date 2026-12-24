@@ -144,6 +144,8 @@ func maj_reserve() -> void:
 		var p := proposer_place({"place_objet": id})
 		if is_nan(p.x):
 			p = f.position + Vector2(44, 10)
+			var sec: Vector2 = partie.monde.au_sec(p, 200.0)
+			p = sec if sec != Vector2.INF else p
 		_faucher(rect_de(id, p).grow(2.0))
 		zones.append(partie.monde.placer_objet(id, p.round()))
 		Etat.dire(str(c.get("message_premier", "")))
@@ -460,6 +462,21 @@ func _retrait(r: Rect2) -> Rect2:
 	return r.grow_individual(-r.size.x * part, -r.size.y * part, -r.size.x * part, -r.size.y * part)
 
 
+## Ce qu'un bâtiment occupe vraiment au sol : le bas de son dessin, sans le toit.
+func _assise(rect: Rect2) -> Rect2:
+	var h := rect.size.y * float(conf().get("placement", {}).get("assise", 0.6))
+	return Rect2(rect.position.x, rect.end.y - h, rect.size.x, h)
+
+
+## Posé en p, ce bâtiment aurait-il un bout dans l'eau ? Toute son assise compte, pas seulement sa
+## façade. Seuls la nasse et le moulin (« pres_d_eau ») touchent l'eau, par leur bord de devant.
+func dans_l_eau(r: Dictionary, p: Vector2) -> bool:
+	var sol := _assise(rect_de(r["place_objet"], p)).grow_individual(-2, 0, -2, 0)
+	if r.get("pres_d_eau", false):
+		sol.size.y -= minf(5.0, sol.size.y * 0.25)
+	return partie.monde.touche_l_eau(sol)
+
+
 ## L'emplacement p convient-il au bâtiment de la recette r ? Jamais de chevauchement avec un autre
 ## bâtiment, un arbre ou un rocher (demande d'Axel) ; les herbes et fleurs, elles, seront fauchées.
 ## « gene » : la chose ou la personne qui occupe la place, à montrer au joueur. sauf : le chantier qu'on
@@ -482,17 +499,11 @@ func place_valide(r: Dictionary, p: Vector2, sauf: Node = null) -> Dictionary:
 	var rect := rect_de(id, p)
 	var carte: Node = partie.monde
 	var ecart := float(pl.get("ecart_px", 6))
-	# le pied du bâtiment sur la terre ferme (la nasse, elle, se pose au bord de l'eau)
-	var bande := Rect2(rect.position.x + 2, p.y - minf(10.0, rect.size.y * 0.3), rect.size.x - 4, minf(10.0, rect.size.y * 0.3))
-	for k in 5:
-		for j in 3:
-			var q := bande.position + Vector2(bande.size.x * k / 4.0, bande.size.y * j / 2.0)
-			if carte.eau_a(q) != 0 and not (r.get("pres_d_eau", false) and j == 2):
-				return {"ok": false, "raison": "Pas dans l'eau."}
+	if dans_l_eau(r, p):
+		return {"ok": false, "raison": "Pas dans l'eau."}
 	var marge := rect.grow(ecart * 0.5)
 	# un arbre ou un rocher juste derrière le bâtiment dépasse de son toit : seule son assise compte
-	var assise := rect.size.y * float(pl.get("assise", 0.6))
-	var sol := Rect2(rect.position.x, rect.end.y - assise, rect.size.x, assise)
+	var sol := _assise(rect)
 	if carte.cite != null and carte.cite.occupe(rect):
 		return {"ok": false, "raison": "La place est prise."}
 	for o in carte.places:

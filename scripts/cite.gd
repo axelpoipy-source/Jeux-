@@ -903,11 +903,8 @@ func _parcelle_libre(z: Rect2, gene: Array) -> bool:
 	for g in gene:
 		if z.intersects(g):
 			return false
-	for i in 4:
-		for j in 4:
-			var p := z.position + z.size * Vector2(i / 3.0, j / 3.0)
-			if carte.eau_a(p) != 0:
-				return false
+	if carte.touche_l_eau(z):
+		return false
 	return carte.au_grand_air(z.get_center()) and (carte.vivant == null or not carte.vivant.reserve(z.get_center()))
 
 
@@ -970,7 +967,7 @@ func refus_parcelle(type: String, p: Vector2, sauf := 0) -> String:
 	var dit := "gene"
 	if lots().any(func(l): return int(l["k"]) != sauf and zone_de(l).grow(-1.0).intersects(z)) or _voies(z).any(func(v): return v.intersects(z)):
 		dit = "pris"
-	elif range(16).any(func(i): return carte.eau_a(z.position + z.size * Vector2(i % 4, i / 4) / 3.0) != 0):
+	elif carte.touche_l_eau(z):
 		dit = "eau"
 	elif carte.vivant != null and carte.vivant.reserve(z.get_center()):
 		dit = "voisins"

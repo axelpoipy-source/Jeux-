@@ -903,6 +903,25 @@ func eau_a(p: Vector2) -> int:
 	return 0
 
 
+## Ce rectangle touche-t-il l'eau, même d'un coin ou d'une flaque ? Tout ce qui se bâtit le demande
+## (Axel, 24/12 : « Il ne doit pas être possible de construire dans l'eau »).
+func touche_l_eau(r: Rect2) -> bool:
+	var a := Vector2i((r.position / case_u).floor())
+	var b := Vector2i((r.end / case_u).floor()) + Vector2i.ONE
+	var mouille := false
+	for j in range(a.y, b.y + 1):
+		for i in range(a.x, b.x + 1):
+			mouille = mouille or sommet(i, j)[1] != 0
+	if not mouille:               # le cas courant : aucune eau autour, rien à sonder
+		return false
+	var n := Vector2i((r.size / 5.0).ceil()).max(Vector2i.ONE)
+	for j in n.y + 1:
+		for i in n.x + 1:
+			if eau_a(r.position + r.size * Vector2(float(i) / n.x, float(j) / n.y)) != 0:
+				return true
+	return false
+
+
 ## Eau qu'on ne peut pas traverser à pied (lac, mer, grand fleuve) ; la petite rivière se passe
 ## à gué, lentement.
 func eau_bloque(p: Vector2) -> bool:
