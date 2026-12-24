@@ -131,12 +131,14 @@ func _jouer() -> void:
 	verifier(cite.postes("soldat") == 30, "une caserne : 30 places")
 	cite.fixer("soldat", 20 - int(cite.metiers()["soldat"]))
 	secondes(d, 360)
-	verifier(d.soldats() == 20, "elle les forme en une journée (%d)" % d.soldats())
+	verifier(d.soldats() in [5, 6] and d.en_formation(), "elle en forme six par jour, pas toute une armée (%d)" % d.soldats())
+	d.etat()["soldats"] = 20.0
 	cite.fixer("soldat", -5)
 	secondes(d, 1)
 	verifier(d.soldats() == 15, "moins de soldats désignés : ils retournent travailler")
 	cite.fixer("soldat", 5)
 	secondes(d, 360)
+	verifier(d.soldats() == 20 and not d.en_formation(), "cinq de plus en un jour, puis elle s'arrête (%d)" % d.soldats())
 
 	# --- l'équipement (scripts/armee.gd) : rien n'est donné, tout vient de l'entrepôt et y revient
 	var Ar: GDScript = load("res://scripts/armee.gd")
@@ -226,6 +228,38 @@ func _jouer() -> void:
 		if not w["vassal"]:
 			d._bataille({"id": "soumettre", "k": 100 + k, "v": autre, "t": 0.0, "d": 30.0, "n": 15})
 	verifier(w["vassal"] and not w["guerre"] and _etat.evenements_vus.has("campagne_gagnee"), "vaincu, il se soumet")
+
+	# --- le butin : métal, bêtes, savoir ; un pays pillé met du temps à se relever
+	w.merge({"habitants": 200, "metal": "bronze", "troupeau": "chevre"}, true)
+	w.erase("appris")
+	w["pille"] = -100.0
+	var gros: Dictionary = d.butin(w, "piller", 20)
+	verifier(gros["vivres"] == 200 and gros["metal_n"] == 12 and gros["betes"] == 4 and gros["savoir"] == 3, "vingt vainqueurs rapportent vivres, bronze, bêtes et savoir (%s)" % gros)
+	verifier(d.butin(w, "piller", 5)["vivres"] == 50, "à cinq, on porte moins")
+	w["appris"] = ["piller"]
+	w["pille"] = d.jour()
+	var maigre: Dictionary = d.butin(w, "piller", 20)
+	verifier(maigre["vivres"] < 80 and maigre["betes"] <= 1 and maigre["savoir"] == 0, "y retourner aussitôt ne rapporte presque rien (%s)" % maigre)
+	var stock := func(id: String) -> int: return int(_etat.tout_le_stock().get(id, 0))
+	var avant_b2 := [stock.call("bronze"), stock.call("peau"), _tech.points]
+	_etat.cite["vivres"] = 0.0
+	verifier(d._rapporter({"v": autre, "k": 7, "pris": gros}) and stock.call("bronze") == avant_b2[0] + 12 and _tech.points == avant_b2[2] + 3 and float(_etat.cite["vivres"]) == 200.0, "tout entre dans la cité au retour")
+	verifier(stock.call("peau") == avant_b2[1] + 4 and load("res://scripts/elevage.gd").betes(_partie.monde).is_empty(), "sans enclos, les bêtes donnent viande et peaux")
+	var Enc = load("res://scripts/enceinte.gd")
+	var coin: Vector2i = Enc.case_de(cite.centre() + Vector2(0, -260))
+	var barrieres := []
+	for i in 7:
+		for j in 7:
+			if i in [0, 6] or j in [0, 6]:
+				barrieres.append(_partie.monde.placer_objet("porte_barriere" if i == 3 and j == 6 else "barriere", Enc.centre_de(coin + Vector2i(i, j))))
+	_partie.monde.enceinte.a_refaire()
+	d._rapporter({"v": autre, "k": 8, "pris": gros})
+	var betes: Array = load("res://scripts/elevage.gd").betes(_partie.monde)
+	verifier(betes.size() == 4 and betes.all(func(b): return b.en_enclos()), "avec un enclos, elles y entrent vivantes (%d)" % betes.size())
+	for o in barrieres + betes:
+		_partie.monde.retirer_objet(o)
+	_partie.monde.enceinte.a_refaire()
+
 	var vivres := float(_etat.cite["vivres"])
 	secondes(d, 180)
 	verifier(float(_etat.cite["vivres"]) > vivres, "et paie tribut")

@@ -26,6 +26,11 @@ faire la guerre. Tout se règle dans `data/diplomatie.json` ; rien ne commence a
 - **Être attaqué** : c'est un danger de la cité comme les autres (`data/perils.json` « attaque »), jamais en même temps
   qu'un autre, annoncé 75 secondes avant. Gestes : lever le peuple, appeler les alliés, payer. Une palissade renforce.
 
+- **Coût et butin** (remarque 14 du rapport, validée par Axel le 24/12) : une caserne forme 6 soldats par jour ; une
+  défaite qui en tue 18 se paie trois jours, et leurs armes. Une victoire rapporte des vivres, le meilleur métal qu'ils
+  travaillent, des bêtes s'ils élèvent (vers un enclos fermé, sinon viande et peaux) et, une fois par voisin et par
+  geste, des points de savoir. La fenêtre le montre avant le départ. Un pays pillé met six jours à se relever.
+
 ## Garde-fous
 
 - Une attaque vient seulement d'un voisin en guerre ou très hostile, après une trêve, et sa troupe est plafonnée

@@ -216,6 +216,10 @@ func _rafraichir(cle: String) -> void:
 		if e["paliers"].has(p):
 			arme *= float(conf()["armee"]["voisins"][p])
 	var sp: Dictionary = conf()["specialites"].get(s["biome"], conf()["specialites"]["autre"])
+	var b: Dictionary = conf()["campagne"]["butin"]
+	var metaux: Array = b["metal"].filter(func(m): return e["paliers"].has(str(m["palier"])))
+	v["metal"] = str(metaux[0]["id"]) if not metaux.is_empty() else ""
+	v["troupeau"] = str(b["betes"].get(s["biome"], b["betes"]["autre"])) if e["paliers"].has(str(b["palier_betes"])) else ""
 	v.merge({"habitants": roundi(hab), "guerriers_max": maxi(int(c["guerriers_min"]), roundi(g)), "stade": e["stade"]["id"], "arme": arme,
 		"mur": e["paliers"].has(str(conf()["armee"]["palier_palissade"])), "pays": s["biome"], "specialite": sp["id"], "specialite_n": int(sp["n"])}, true)
 
@@ -334,6 +338,16 @@ func outil() -> String:
 		if not o.has("technologie") or _maitrisee(o["technologie"]):
 			return str(o["id"])
 	return "lance"
+
+
+## Soldats que les casernes forment en une journée.
+func formes_par_jour() -> int:
+	return roundi(places_de_soldats() * float(conf()["armee"]["formation_jour"]))
+
+
+## En manque-t-il encore à ceux que la cité a désignés ?
+func en_formation() -> bool:
+	return soldats() < mini(int(cite.metiers().get("soldat", 0)), places_de_soldats())
 
 
 func force_au_camp() -> float:
@@ -489,13 +503,7 @@ func _avancer_les_envois(dt: float) -> void:
 				if not x.get("vient", false):
 					caravanes.rentrer(x)
 			elif x.has("n") and int(x["n"]) > 0:
-				var n := _engranger(float(x.get("vivres", 0.0)))
-				if x.has("butin"):
-					var v := voisin(x["v"])
-					_recevoir(v, float(x["butin"]))
-				if n > 0:
-					_dire("rentres", n)
-				else:
+				if not _rapporter(x):
 					cite.prevenir(str(conf()["messages"]["rentres_vides"]))
 			elif not x.has("n"):
 				Etat.signaler("envoye_revenu")
@@ -575,8 +583,10 @@ func _bataille(x: Dictionary) -> void:
 	if not gagne:
 		_dire("perdu", [v["nom"], tombes])
 		return
-	x["vivres"] = minf(int(x["n"]) * float(c["butin_soldat"]), float(v["habitants"]) * float(c["butin_habitant"]))
-	x["butin"] = float(v["specialite_n"]) * float(c["butin_specialite"])
+	x["pris"] = butin(v, str(x["id"]), int(x["n"]))
+	v["pille"] = jour()
+	if int(x["pris"]["savoir"]) > 0:
+		v.get_or_add("appris", []).append(str(x["id"]))
 	if x["id"] == "soumettre":
 		v["vassal"] = true
 		v["guerre"] = false
@@ -584,6 +594,66 @@ func _bataille(x: Dictionary) -> void:
 		_rafraichir(x["v"])
 	_dire("gagne_" + str(x["id"]), [v["nom"], tombes])
 	Etat.signaler("campagne_gagnee")
+
+
+## Ce que n soldats victorieux ramèneraient de chez ce voisin : {"vivres", "metal", "metal_n", "bete", "betes",
+## "specialite", "savoir"}. Un pays qu'on vient de piller n'a pas eu le temps de se relever.
+func butin(v: Dictionary, id: String, n: int) -> Dictionary:
+	var c: Dictionary = conf()["campagne"]["butin"]
+	var hab := float(v["habitants"]) * clampf((jour() - float(v.get("pille", -1.0e6))) / float(c["refait_jours"]), float(c["reste"]), 1.0)
+	var metal := str(v.get("metal", ""))
+	var bete := str(v.get("troupeau", ""))
+	return {
+		"vivres": roundi(minf(n * float(c["vivres_soldat"]), hab * float(c["vivres_habitant"]))),
+		"metal": metal, "metal_n": maxi(1, roundi(minf(n * float(c["metal_soldat"]), hab * float(c["metal_habitant"])))) if metal != "" else 0,
+		"bete": bete, "betes": clampi(roundi(minf(n * float(c["betes_soldat"]), hab * float(c["betes_habitant"]))), 0, int(c["betes_max"])) if bete != "" else 0,
+		"specialite": float(v["specialite_n"]) * float(c["specialite_jours"]) * hab / maxf(1.0, float(v["habitants"])),
+		"savoir": 0 if id in v.get("appris", []) else int(c["savoir"].get(id, 0))}
+
+
+## Les vainqueurs sont rentrés : leur butin entre dans la cité, et on le dit. Faux s'ils n'ont rien.
+func _rapporter(x: Dictionary) -> bool:
+	var p: Dictionary = x.get("pris", {})
+	if p.is_empty():
+		return false
+	var dit := []
+	var voir: Dictionary = conf()["voir"]
+	var vivres := _engranger(float(p["vivres"]))
+	if vivres > 0:
+		dit.append("%d %s" % [vivres, voir["vivres"]])
+	if int(p["metal_n"]) > 0:
+		_a_la_reserve({p["metal"]: int(p["metal_n"])})
+		dit.append("%s × %d" % [Donnees.nom_ressource(p["metal"]), int(p["metal_n"])])
+	if int(p["betes"]) > 0:
+		dit.append("%s × %d" % [Donnees.objets[p["bete"]]["nom"], int(p["betes"])])
+	if int(p["savoir"]) > 0 and not Etat.creatif:
+		Technologies.gagner(int(p["savoir"]), "campagne")
+		dit.append("%d %s" % [int(p["savoir"]), voir["savoir"]])
+	_recevoir(voisin(x["v"]), float(p["specialite"]))
+	_dire("rentres", ", ".join(dit))
+	if int(p["betes"]) > 0:
+		_ramener_les_betes(str(p["bete"]), int(p["betes"]), int(x["k"]))
+	return true
+
+
+## Les bêtes prises vont dans un enclos fermé qui a de la place ; sans enclos, on en garde la viande et les peaux.
+func _ramener_les_betes(id: String, n: int, k: int) -> void:
+	var carte: Node = cite.carte
+	var e := Elevage.enclos_libre(carte, n)
+	var nom := "%s × %d" % [Donnees.objets[id]["nom"], n]
+	if e.is_empty():
+		var gain := {}
+		for r in Donnees.objets[id]["elevage"]["butin"]:
+			gain[r] = int(Donnees.objets[id]["elevage"]["butin"][r]) * n
+		_a_la_reserve(gain)
+		_dire("betes_abattues", nom)
+		return
+	var cases: Array = e["cases"].keys()
+	cases.sort()
+	var rng := _hasard(["betes", k])
+	for i in n:
+		Elevage.accueillir(carte, id, Vector2(cases[rng.randi_range(0, cases.size() - 1)]) * float(Donnees.clotures["pas_u"]), {"ne": true})
+	_dire("betes_enclos", nom)
 
 
 # ------------------------------------------------------------------ ce que les voisins font d'eux-mêmes

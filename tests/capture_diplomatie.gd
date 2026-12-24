@@ -189,6 +189,11 @@ func _jouer() -> void:
 	hud._ouvrir("voisins", {"v": ami})
 	await images(24)
 	await prendre("4_allie")
+	_stock(40)
+	d.armee.accorder()
+	d.armee.equiper(0, "tout", "mieux")
+	d.voisin(rival)["guerriers_max"] = 14
+	d.voisin(rival)["troupeau"] = "vache"
 	hud._ouvrir("voisins", {"v": rival, "campagne": "piller"})
 	await images(24)
 	await prendre("5_campagne")

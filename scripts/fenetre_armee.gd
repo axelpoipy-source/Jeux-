@@ -35,6 +35,8 @@ func _tous(boite: Control, arg: Dictionary) -> void:
 	var dit := str(t["compte"]) % [diplo.soldats(), diplo.places_de_soldats()]
 	if diplo.soldats() > 0:
 		dit += "  ·  " + str(t["force"]) % roundi(diplo.force_au_camp())
+	if diplo._dehors() == 0 and diplo.en_formation():
+		dit += "  ·  " + str(t["formation"]) % diplo.formes_par_jour()
 	if diplo._dehors() > 0:
 		dit += "  ·  " + str(t["dehors"]) % diplo._dehors()
 	_petit(_mot(l, dit)).size_flags_vertical = Control.SIZE_SHRINK_CENTER

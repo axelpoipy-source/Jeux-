@@ -55,8 +55,8 @@
     {"id": "soumettre", "nom": "Soumettre", "aide": "Vaincus, ils paient chaque jour. Plus difficile.", "icone": "ui/voisins/soumettre.png", "soldats": true, "campagne": true, "difficulte": 1.45}
   ],
   "armee": {
-    "note": "formation_jour : soldats formés par jour et par place de caserne. arme : ce que chaque savoir ajoute à la force d'un soldat. voisins : le même, par palier atteint chez eux. palissade : force ajoutée au défenseur.",
-    "formation_jour": 0.8,
+    "note": "formation_jour : soldats formés par jour et par place de caserne (Axel, 24/12 : « former les soldats plus lentement », une caserne en fait 6 par jour). arme : ce que chaque savoir ajoute à la force d'un soldat. voisins : le même, par palier atteint chez eux. palissade : force ajoutée au défenseur.",
+    "formation_jour": 0.2,
     "arme": {"lance_bronze": 1.3, "arc": 1.1, "fer": 1.35},
     "voisins": {"bronze": 1.25, "fer": 1.35},
     "outils": [{"technologie": "lance_bronze", "id": "lance_bronze"}, {"id": "lance"}],
@@ -66,15 +66,23 @@
     "vassal": 0.5
   },
   "campagne": {
-    "note": "Chance de gagner : r² / (1 + r²), r étant le rapport des forces divisé par la difficulté. pertes : part des soldats, de… à…, si l'on gagne ou si l'on perd (divisée par r). butin : vivres par soldat revenu, et par habitant d'en face au plus. reputation : ce que pensent les autres d'une attaque sans guerre déclarée.",
+    "note": "Chance de gagner : r² / (1 + r²), r étant le rapport des forces divisé par la difficulté. pertes : part des soldats, de… à…, si l'on gagne ou si l'on perd (divisée par r). reputation : ce que pensent les autres d'une attaque sans guerre déclarée.",
     "soldats_min": 5,
     "pertes_gagne": [0.08, 0.2],
     "pertes_perdu": [0.35, 0.55],
     "eux_gagne": 0.55,
     "eux_perdu": 0.2,
-    "butin_soldat": 5.0,
-    "butin_habitant": 0.8,
-    "butin_specialite": 4,
+    "butin": {
+      "note": "Ce que rapporte une victoire (Axel, 24/12 : « un vrai butin, métal, bétail, points de savoir »). Tout se mesure à l'habitant d'en face et à ce que portent les soldats revenus. metal : le meilleur qu'ils sachent travailler (palier atteint chez eux). betes : selon leur pays, s'ils élèvent ; elles entrent dans un enclos fermé qui a de la place, sinon on les abat au retour. specialite_jours : autant de jours de leur commerce. savoir : ce qu'on apprend chez eux, une seule fois par voisin et par geste. refait_jours : le temps qu'un pays pillé se relève ; avant, il reste au moins « reste ».",
+      "vivres_soldat": 10.0, "vivres_habitant": 1.6,
+      "metal": [{"palier": "fer", "id": "fer"}, {"palier": "bronze", "id": "bronze"}, {"palier": "fondeur", "id": "cuivre"}],
+      "metal_soldat": 0.6, "metal_habitant": 0.07,
+      "betes": {"foret": "cochon", "plaine": "vache", "savane": "vache", "autre": "chevre"},
+      "palier_betes": "enclos", "betes_soldat": 0.2, "betes_habitant": 0.025, "betes_max": 5,
+      "specialite_jours": 4,
+      "savoir": {"piller": 3, "soumettre": 5},
+      "refait_jours": 6.0, "reste": 0.2
+    },
     "relation": -45,
     "reputation": -9,
     "treve_jours": 2.5,
@@ -157,7 +165,10 @@
     "moitie": "La moitié : %d", "tous": "Tous : %d",
     "chances": "Chances de vaincre : %d %%",
     "nous": "Nous", "eux": "Eux",
-    "defense_vide": "Pendant ce temps, la cité est moins bien gardée.",
+    "defense_vide": "La cité sera moins bien gardée. Une caserne forme %d soldats par jour.",
+    "butin": "Butin",
+    "savoir": "points de savoir", "vivres": "vivres",
+    "mal_armes": "Tes soldats sont mal armés : équipe-les d'abord.",
     "y_aller": "Voir sur la carte"
   },
   "refus": {
@@ -189,7 +200,9 @@
     "gagne_piller": "Victoire ! Les greniers de %s sont à toi. Tombés : %d.",
     "gagne_soumettre": "%s se soumet et paiera tribut. Tombés : %d.",
     "perdu": "Défaite devant %s. Tombés : %d.",
-    "rentres": "Tes soldats sont rentrés avec %d rations.",
+    "rentres": "Tes soldats reviennent chargés : %s.",
+    "betes_enclos": "%s entrent dans ton enclos.",
+    "betes_abattues": "Pas d'enclos pour %s : on en garde la viande et les peaux.",
     "rentres_vides": "Tes soldats sont rentrés.",
     "revolte": "%s refuse de payer plus longtemps : c'est la guerre !",
     "rompue": "%s rompt votre alliance.",

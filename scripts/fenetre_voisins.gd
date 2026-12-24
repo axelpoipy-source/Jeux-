@@ -526,7 +526,7 @@ func _geste(grille: Control, cle: String, a: Dictionary) -> void:
 func _campagne(boite: Control, cle: String, id: String, par: String) -> void:
 	var x: Dictionary = diplo.voisin(cle)
 	var a: Dictionary = diplo.action(id)
-	var image := _enseigne(boite, x, "%s : %s" % [a["nom"], x["nom"]], 84.0, 19.0)
+	var image := _enseigne(boite, x, "%s : %s" % [a["nom"], x["nom"]], 76.0, 19.0)
 	var l := _rangee(image, LARGEUR - 6.0)
 	l.position = Vector2(0, -41)
 	l.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -541,9 +541,12 @@ func _campagne(boite: Control, cle: String, id: String, par: String) -> void:
 		_image(col, camp[0], 40.0)
 		var n: Label = hud._ligne(col, "%s : %d" % [camp[1], camp[2]], "ciel_4", 80)
 		n.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	var bas: Label = _petit(hud._ligne(boite, str(a["aide"]) + " " + str(v["defense_vide"]), "ciel_3", LARGEUR))
+	_butin(boite, diplo.butin(x, id, diplo.au_camp()))
+	var mal_armes: bool = diplo.au_camp() > 0 and diplo.force_au_camp() < diplo.au_camp() * 0.8
+	var bas: Label = _petit(hud._ligne(boite, str(v["mal_armes"]) if mal_armes else str(v["defense_vide"]) % diplo.formes_par_jour(), "sable_3", LARGEUR))
 	bas.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	par = _chemin(boite, cle, par, {"v": cle, "campagne": id})
+	bas.visible = mal_armes or boite.get_child(-1).get_child_count() == 0      # sur un petit écran, le chemin prend sa place
 	var pourquoi: String = diplo.refus(cle, id)
 	if pourquoi == "":
 		pourquoi = diplo.caravanes.porteurs[par].refus(cle)
@@ -571,6 +574,38 @@ func _campagne(boite: Control, cle: String, id: String, par: String) -> void:
 	boite.add_child(pied)
 	_bouton(pied, str(v["retour_liste"]), 80, func(): _aller({"v": cle}))
 	_se_refaire(boite)
+
+
+## Ce qu'une victoire rapporterait, en images : vivres, métal, bêtes, savoir.
+func _butin(boite: Control, p: Dictionary) -> void:
+	var l := _rangee(boite)
+	l.name = "Butin"
+	l.alignment = BoxContainer.ALIGNMENT_CENTER
+	l.add_theme_constant_override("separation", 5)
+	_mot(l, str(v["butin"]), "sable_3").size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	for g in [["ui/vivres.png", int(p["vivres"]), str(v["vivres"])],
+			[Donnees.icone_ressource(p["metal"]) if p["metal"] != "" else "", int(p["metal_n"]), Donnees.nom_ressource(p["metal"]) if p["metal"] != "" else ""],
+			["bete", int(p["betes"]), str(Donnees.objets.get(p["bete"], {}).get("nom", ""))],
+			["ui/point_savoir.png", 0 if Etat.creatif else int(p["savoir"]), str(v["savoir"])]]:
+		if int(g[1]) <= 0:
+			continue
+		var socle := PanelContainer.new()
+		var fond := _plaque()
+		fond.content_margin_right = 5
+		socle.add_theme_stylebox_override("panel", fond)
+		socle.tooltip_text = "%s : %d" % [g[2], g[1]]
+		socle.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		l.add_child(socle)
+		var r := HBoxContainer.new()
+		r.add_theme_constant_override("separation", 3)
+		socle.add_child(r)
+		if g[0] == "bete":
+			var im := _image(r, "ui/vivres.png", 20.0)
+			im.custom_minimum_size.x = 26
+			im.texture = FenetreBete.image_de(Donnees.objets[p["bete"]]["sprite"])
+		else:
+			_image(r, g[0], 20.0)
+		_a_l_encre(_petit(_mot(r, str(g[1])))).size_flags_vertical = Control.SIZE_SHRINK_CENTER
 
 
 # ------------------------------------------------------------------ la jauge d'humeur

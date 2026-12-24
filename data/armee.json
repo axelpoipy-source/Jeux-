@@ -42,6 +42,7 @@
     "titre": "Armée",
     "compte": "%d soldats sur %d places",
     "force": "Force : %d",
+    "formation": "%d de plus par jour",
     "dehors": "%d en campagne ou sur la route",
     "vide": "Pas encore de soldats",
     "mieux": "Équiper tout le monde",
