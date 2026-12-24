@@ -1,6 +1,7 @@
 extends SceneTree
 ## Images des dangers de la cité (data/perils.json) : incendie, crue, digue, maladie, hiver, leurs fenêtres.
 ## Usage : xvfb-run -a -s "-screen 0 1920x1080x24" godot --path . --resolution 1920x1080 -s tests/capture_perils.gd -- dossier [tactile] [graine] [crue | seaux]
+## « film » (avec « crue » et --fixed-fps 30) : l'orage, la montée, le plus haut.
 ## « seaux » (avec --fixed-fps 30) : la chaîne de seaux, une image par vue, à monter avec ffmpeg.
 ## « crue » : seulement l'eau et la digue (le reste sinon) ; les deux peuvent tourner en même temps.
 
@@ -119,6 +120,10 @@ func _jouer() -> void:
 			await images(6)
 			await prendre("4_fenetre_crue")
 			hud.fermer_panneau()
+			if "film" in OS.get_cmdline_user_args():
+				await _filmer_la_crue(perils)
+				quit()
+				return
 			secondes(100)
 			await images(90)
 			await prendre("5_crue")
@@ -192,6 +197,16 @@ func _filmer(perils: Node) -> void:
 	perils.ordonner("chaine")
 	for n in 480:
 		perils.compter(PAS / 30.0)
+		await RenderingServer.frame_post_draw
+		if n % 2 == 0:
+			root.get_texture().get_image().save_jpg("%s/f%04d.jpg" % [_dossier, n / 2], 0.92)
+
+
+func _filmer_la_crue(perils: Node) -> void:
+	_partie.hud._couper_alerte()
+	_partie.hud._alertes.clear()
+	for n in 600:                              # 6 s d'orage, puis la montée en accéléré
+		perils.compter(PAS / 30.0 * (1.0 if n < 150 else 5.0))
 		await RenderingServer.frame_post_draw
 		if n % 2 == 0:
 			root.get_texture().get_image().save_jpg("%s/f%04d.jpg" % [_dossier, n / 2], 0.92)

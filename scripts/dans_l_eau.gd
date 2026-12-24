@@ -105,6 +105,9 @@ func _process(delta: float) -> void:
 	for c in [_coque, _bord]:
 		c.montrer(bateau, bateau != "" and voile_hissee(), gauche)
 	var cible := _genoux() if dans else 0.0
+	if dans and k.get("cite") != null and _sprite.sprite_frames:      # une crue monte jusqu'à la poitrine
+		var t: Texture2D = _sprite.sprite_frames.get_frame_texture(_sprite.animation, 0)
+		cible = maxf(cible, minf(k.cite.perils.crue.hauteur(corps.position), (t.get_size().y if t else 32.0) * 0.4))
 	var v := float(_reg.get("vitesse_px_s", 30))
 	profondeur = move_toward(profondeur, cible, v * delta)
 	var p := roundf(profondeur)

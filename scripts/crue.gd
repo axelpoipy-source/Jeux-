@@ -8,6 +8,10 @@ var perils: Node = null
 var _mat: ShaderMaterial = null
 var _trempe: ShaderMaterial = null    # le bas d'un arbre, d'un rocher ou d'un mur, sous la surface
 var _reflet: ShaderMaterial = null
+var _sillage: ShaderMaterial = null
+var _courant := Vector2.DOWN           # vers où court la rivière près de la cité
+var _epaves: Array = []                # [dessin, avance, travers] : troncs et branches emportés
+var _temps := 0.0
 var _noyes: Array = []                # [ce qui a le pied dans l'eau, ses deux dessins]
 var _attente := 0.0
 var _devant: Dictionary = {}          # numéro de lot -> l'eau devant ses murs, ou sur le champ noyé
@@ -36,6 +40,10 @@ func configurer(p: Node) -> void:
 	_trempe.set_shader_parameter("creux", float(d["mur_u"]))
 	_reflet = _trempe.duplicate()
 	_reflet.set_shader_parameter("couche", 2)
+	_sillage = _trempe.duplicate()
+	_sillage.set_shader_parameter("couche", 3)
+	_regler("vitesse", float(d["courant_u_s"]))
+	_regler("rempart", float(d["rempart_u"]))
 	visible = false
 
 
@@ -57,6 +65,7 @@ func _process(delta: float) -> void:
 	if _calcul != null and not _calcul.fini:
 		if _calcul.avancer(2.0) and _calcul.resultat is ImageTexture:
 			_regler("champ", _calcul.resultat)
+			_regler("courant", _courant)
 			_regler("zone", Vector4(_zone.position.x, _zone.position.y, _zone.size.x, _zone.size.y))
 			visible = true
 			queue_redraw()
@@ -69,6 +78,7 @@ func _process(delta: float) -> void:
 	_regler("digue_l", float(digue.get("l", 0.0)))
 	_regler("digue_n", float(digue.get("n", 0.0)))
 	_suivre_les_pieds()
+	_charrier(delta)
 	_attente -= delta
 	if _attente <= 0.0:
 		_attente = 0.5
@@ -76,7 +86,7 @@ func _process(delta: float) -> void:
 
 
 func _regler(nom: String, v) -> void:
-	for m in [_mat, _trempe, _reflet]:
+	for m in [_mat, _trempe, _reflet, _sillage]:
 		m.set_shader_parameter(nom, v)
 
 
@@ -108,6 +118,14 @@ func _tremper_le_decor() -> void:
 
 func _tremper(o: Node2D, t: Texture2D, offset: Vector2, flip: bool, demi: float) -> void:
 	var paire := []
+	if demi >= 6.0:
+		var n := Node2D.new()
+		n.material = _sillage
+		n.z_as_relative = false
+		n.z_index = z_index + 1
+		n.draw.connect(func(): n.draw_rect(Rect2(-demi - 60.0, -demi - 80.0, demi * 2.0 + 120.0, demi * 2.0 + 140.0), Color(clampf(demi, 2.0, 128.0) / 128.0, 1, 1)))
+		o.add_child(n)
+		paire.append(n)
 	for m in [_reflet, _trempe]:
 		var s := Sprite2D.new()
 		s.centered = false
@@ -118,6 +136,7 @@ func _tremper(o: Node2D, t: Texture2D, offset: Vector2, flip: bool, demi: float)
 		s.self_modulate = Color(clampf(demi, 2.0, 128.0) / 128.0, 1, 1)
 		if m == _reflet:
 			s.scale.y = -0.7
+			s.position.y = -1.7 * float(perils.decl("crue")["dessin"]["mur_u"])      # il naît à la surface
 			s.z_as_relative = false
 			s.z_index = z_index + 1
 		o.add_child(s)
@@ -188,6 +207,7 @@ func _champ(tous: Array, gardes: Array) -> ImageTexture:
 				dist[j * w + i] = v
 			if Souffle.trop():
 				await Souffle.pause()
+	_mesurer_le_courant(dist, w)
 	var img := Image.create_empty(w, h, false, Image.FORMAT_RGB8)
 	for j in h:
 		for i in w:
@@ -201,6 +221,90 @@ func _champ(tous: Array, gardes: Array) -> ImageTexture:
 	_zone = Rect2(Vector2(i0, j0) * pas, Vector2(w, h) * pas)
 	_image = img
 	return ImageTexture.create_from_image(img)
+
+
+## La rivière coule dans sa longueur : l'axe de ses cases, descendant.
+func _mesurer_le_courant(dist: PackedFloat32Array, w: int) -> void:
+	var m := Vector2.ZERO
+	var n := 0
+	for k in dist.size():
+		if dist[k] == 0.0:
+			m += Vector2(k % w, k / w)
+			n += 1
+	if n < 3:
+		return
+	m /= n
+	var xx := 0.0
+	var yy := 0.0
+	var xy := 0.0
+	for k in dist.size():
+		if dist[k] == 0.0:
+			var q := Vector2(k % w, k / w) - m
+			xx += q.x * q.x
+			yy += q.y * q.y
+			xy += q.x * q.y
+	_courant = Vector2.from_angle(0.5 * atan2(2.0 * xy, xx - yy))
+	if _courant.y < 0.0:
+		_courant = -_courant
+
+
+# ------------------------------------------------------------------ ce que l'eau emporte
+func _charrier(delta: float) -> void:
+	_temps += delta
+	var d: Dictionary = perils.decl("crue")["dessin"]
+	if _eau < 20.0 or not _zone.has_area():
+		for x in _epaves:
+			x[0].queue_free()
+		_epaves.clear()
+		return
+	if _epaves.is_empty():
+		var rng := RandomNumberGenerator.new()
+		rng.seed = hash([Etat.graine, "epaves", perils.actif().get("k", 0)])
+		for i in int(d["epaves_max"]):
+			var id := str(d["epaves"][i % d["epaves"].size()])
+			var modele := FabriqueSprites.creer(Donnees.objets[id]["sprite"])
+			var t := modele.sprite_frames.get_frame_texture(modele.animation, 0)
+			modele.free()
+			var s := Epave.new()
+			s.preparer(t, float(d["epave_hors_de_l_eau"]), rng.randf() < 0.5)
+			perils.cite.carte.objets.add_child(s)
+			_epaves.append([s, rng.randf() * 4000.0, rng.randf_range(-0.5, 0.5)])
+	var long := _zone.size.length()
+	for x in _epaves:
+		var p: Vector2 = _zone.get_center() + _courant * (fposmod(float(x[1]) + _temps * float(d["courant_u_s"]), long) - long / 2.0) + _courant.orthogonal() * float(x[2]) * long * 0.6
+		x[0].position = p + Vector2(0, roundf(sin(_temps * 3.0 + float(x[1])) * 2.0) / 2.0)
+		x[0].visible = hauteur(p) > 9.0
+
+
+## Un tronc ou une branche à demi noyé, son écume devant lui.
+class Epave extends Node2D:
+	var _t: Texture2D
+	var _part := 0.6
+	var _miroir := false
+
+	func preparer(t: Texture2D, part: float, miroir: bool) -> void:
+		_t = t
+		_part = part
+		_miroir = miroir
+
+	func _draw() -> void:
+		var h := roundf(_t.get_size().y * _part)
+		draw_set_transform(Vector2.ZERO, 0.0, Vector2(-1.0 if _miroir else 1.0, 1.0))
+		draw_texture_rect_region(_t, Rect2(-roundf(_t.get_size().x / 2.0), -h, _t.get_size().x, h), Rect2(0, 0, _t.get_size().x, h))
+		var c := Donnees.couleur("sable_3")
+		c.a = 0.8
+		var l := _t.get_size().x * 0.36
+		for i in 7:
+			draw_rect(Rect2(roundf(-l + l * 2.0 * i / 6.0), -1.0 + (i % 2), l / 4.0, 1.0), c)
+
+
+## Hauteur de la crue sur un pied posé là, comme dans crue.gdshader.
+func hauteur(p: Vector2) -> float:
+	if not mouille(p):
+		return 0.0
+	var c := _image.get_pixelv(Vector2i(((p - _zone.position) / float(perils.decl("crue")["dessin"]["pas_u"])).round()).clamp(Vector2i.ZERO, _image.get_size() - Vector2i.ONE))
+	var b := (p - _zone.position).min(_zone.end - p)
+	return float(perils.decl("crue")["dessin"]["mur_u"]) * smoothstep(0.0, 34.0, _eau * smoothstep(20.0, 150.0, minf(b.x, b.y)) - c.r8)
 
 
 ## L'eau de la crue couvre-t-elle ce point (pour ceux qui y pataugent, scripts/dans_l_eau.gd) ?
@@ -235,7 +339,7 @@ func _suivre_les_pieds() -> void:
 			_devant[int(k)] = n
 		else:
 			_tremper(lot, lot.texture, lot.offset, lot.flip_h, lot.texture.get_size().x * 0.42)
-			_devant[int(k)] = _noyes[-1][2]
+			_devant[int(k)] = _noyes[-1][-1]
 	if noyes.is_empty() and not _devant.is_empty():
 		for k in _devant:
 			if is_instance_valid(_devant[k]):
