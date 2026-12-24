@@ -2,6 +2,112 @@
   "note": "Notes de mises à jour montrées dans le petit onglet discret (rouleau de peau). La plus récente EN PREMIER. Une entrée par publication : id unique (date + lettre), date lisible, notes courtes pour un joueur (une phrase, sans jargon), chacune avec une icône (chemin sous assets/, 20x20 px fins conseillé). Marche à suivre : CLAUDE.md, section « Notes de mises à jour ».",
   "mises_a_jour": [
     {
+      "id": "2026-12-24u",
+      "date": "24 décembre, après-midi (3)",
+      "notes": [
+        {
+          "icone": "ui/icone_logement.png",
+          "texte": "Les bâtiments sont enfin à la bonne taille, entre eux et à côté de toi."
+        },
+        {
+          "icone": "ui/icone_camp.png",
+          "texte": "Le clocher et les thermes dominent la ville, et les bâtiments n'ont plus d'ombre."
+        },
+        {
+          "icone": "ui/mises_a_jour/manette.png",
+          "texte": "Au téléphone, le bouton vert pose toujours ton bâtiment, même au-dessus de la manette."
+        }
+      ]
+    },
+    {
+      "id": "2026-12-24t",
+      "date": "24 décembre, après-midi (3)",
+      "notes": [
+        {
+          "icone": "ui/voisins/soldat.png",
+          "texte": "Caserne et grands bâtiments trouvent tout de suite une place libre, sans figer le jeu."
+        },
+        {
+          "icone": "ui/icone_camp.png",
+          "texte": "Passe derrière un bâtiment : il reste visible, et toi aussi."
+        }
+      ]
+    },
+    {
+      "id": "2026-12-24s",
+      "date": "24 décembre, après-midi (3)",
+      "notes": [
+        {
+          "icone": "ui/ressources/houe.png",
+          "texte": "Fabrique une houe : tu bêches la terre toi-même et ton champ prend la forme que tu traces."
+        },
+        {
+          "icone": "ui/ressources/ble_amidonnier.png",
+          "texte": "Sème le grain de ton sac dans la terre ouverte : blé, orge, avoine, lentilles, pois…"
+        },
+        {
+          "icone": "ui/ressources/faucille.png",
+          "texte": "Tes champs verdissent, blondissent, puis se moissonnent, plus vite à la faucille."
+        },
+        {
+          "icone": "ui/ressources/orge.png",
+          "texte": "Tes villageois moissonnent et ressèment ; tes anciens champs sont devenus des parcelles."
+        }
+      ]
+    },
+    {
+      "id": "2026-12-24r",
+      "date": "24 décembre, après-midi (2)",
+      "notes": [
+        {
+          "icone": "ui/icone_livre.png",
+          "texte": "Le livre t'explique comment mieux conserver chaque aliment."
+        },
+        {
+          "icone": "ui/voisins/caravane.png",
+          "texte": "Envoie des caravanes chez tes voisins et reçois les leurs ; une escorte les protège des brigands."
+        },
+        {
+          "icone": "ui/voisins/pont_manque.png",
+          "texte": "Sans pont, ni chars ni armée ne passent l'eau."
+        },
+        {
+          "icone": "ui/icone_barriere.png",
+          "texte": "Un enclos ou une palissade fermés le sont vraiment, même au bord de l'eau."
+        },
+        {
+          "icone": "ui/icone_logement.png",
+          "texte": "Une maison déplacée peut revenir à sa place, et le jeu dit ce qui gêne."
+        }
+      ]
+    },
+    {
+      "id": "2026-12-24q",
+      "date": "24 décembre, après-midi (2)",
+      "notes": [
+        {
+          "icone": "ui/besoin_eau.png",
+          "texte": "Les rives sont arrondies, avec de l'écume et un fond qui fonce vers le large."
+        },
+        {
+          "icone": "ui/temps_neige.png",
+          "texte": "L'hiver, la neige est bien blanche et se pose un peu sur tes toits."
+        },
+        {
+          "icone": "ui/branche_feu.png",
+          "texte": "Les feux brûlent sur un lit de braises et leur lueur est plus douce la nuit."
+        },
+        {
+          "icone": "ui/mises_a_jour/carte.png",
+          "texte": "Dans une nouvelle partie, baobabs et cactus restent dans les pays chauds ; le sol des grottes est plus naturel."
+        },
+        {
+          "icone": "ui/ressources/viande_crue.png",
+          "texte": "La nourriture se gâte : chaque aliment affiche le temps qui lui reste."
+        }
+      ]
+    },
+    {
       "id": "2026-12-24p",
       "date": "24 décembre, après-midi",
       "notes": [

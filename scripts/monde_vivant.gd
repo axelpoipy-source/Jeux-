@@ -223,6 +223,8 @@ func _places_autour(c: Vector2, rng: RandomNumberGenerator) -> Array:
 	var voulu := int(pl.get("nombre", 30))
 	var ecart := float(pl.get("ecart_u", 60))
 	var r := float(pl.get("premier_rayon_u", 58))
+	var mini_u := ecart * 0.9
+	var vues := {}
 	var res: Array = []
 	var anneau := 0
 	while res.size() < voulu and anneau < int(pl.get("anneaux", 11)):
@@ -232,13 +234,17 @@ func _places_autour(c: Vector2, rng: RandomNumberGenerator) -> Array:
 			var a := a0 + TAU * k / nb + rng.randf_range(-0.12, 0.12)
 			var p := (c + Vector2(cos(a), sin(a) * 0.8) * (r + rng.randf_range(-6, 6))).round()
 			var ok := true
-			for d in [Vector2.ZERO, Vector2(-24, 0), Vector2(24, 0), Vector2(0, -16)]:
-				if not _habitable(p + d):
+			for i in range(res.size() - 1, -1, -1):      # les dernières posées sont les plus proches
+				var q: Vector2 = res[i]
+				if absf(q.x - p.x) < mini_u and Vector2(q.x - p.x, (q.y - p.y) * 1.25).length_squared() < mini_u * mini_u:
 					ok = false
 					break
 			if ok:
-				for q in res:
-					if Vector2(q.x - p.x, (q.y - p.y) * 1.25).length() < ecart * 0.9:
+				for d in [Vector2.ZERO, Vector2(-24, 0), Vector2(24, 0), Vector2(0, -16)]:
+					var cas := Vector2i(((p + d) / carte.case_u).round())
+					if not vues.has(cas):      # deux places voisines lisent les mêmes cases
+						vues[cas] = _habitable(p + d)
+					if not vues[cas]:
 						ok = false
 						break
 			if ok:
@@ -691,6 +697,8 @@ func routes(hp: Vector2, t: float) -> Array:
 			res.append({"cle": cle, "a": x, "b": y, "points": pts,
 				"t": maxf(x["t"], y["t"]), "pavee": maxf(x["t_pavee"], y["t_pavee"]),
 				"marchands": mini(x["marchands"], y["marchands"]), "t_marchands": maxf(x["t_marchands"], y["t_marchands"])})
+	if carte.cite != null and carte.cite.existe():
+		res.append_array(carte.cite.diplomatie.caravanes.pistes())      # celles que nos caravanes ont ouvertes
 	return res
 
 

@@ -195,6 +195,7 @@
     "ui/ressources/petase.png",
     "ui/ressources/tunique_carreaux.png",
     "ui/ressources/tunique_laine.png",
-    "sprites/outils_main/hotte.png"
+    "sprites/outils_main/hotte.png",
+    "sprites/interieurs/pendus/hotte.png"
   ]
 }

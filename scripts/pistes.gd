@@ -194,6 +194,10 @@ static func _indexer() -> void:
 			au_camp[r] = par_nom
 			par_nom[str(d.get("nom", id))] = {"objet": id, "nom": str(d.get("nom", id)), "action": "transformer",
 				"lieux": ["camp"], "entree": cycle.get("consomme", {}), "chaque_jour": true}
+	# les champs que l'on bêche et sème (scripts/champs.gd)
+	var champs := Champs.sources()
+	for r in champs:
+		au_camp.get_or_add(r, {})[champs[r]["nom"]] = champs[r]
 	var main: Array = Donnees.pistes.get("a_la_main", [])
 	for r in vus:
 		var liste: Array = vus[r].values()

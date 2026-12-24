@@ -134,15 +134,13 @@ func _process(_delta: float) -> bool:
 	fp.agir(mid)
 	verifier(etat.quantite("pot") == pots + 2, "le tour de potier : deux pots par fournée")
 
-	# --- irrigation : le champ irrigué double la récolte
+	# --- irrigation : les champs irrigués donnent plus
 	etat.signaler("cereales_cultivees")
 	verifier(tech.idee("irrigation"), "une récolte éclaire l'irrigation")
-	var champ: Node = _poste("champ", depart + Vector2(0, 70))
-	var ble: int = etat.quantite("ble_amidonnier")
+	var champs: GDScript = load("res://scripts/champs.gd")
+	verifier(champs.rendement() == 2, "sans irrigation, deux grains par case de champ")
 	_maitriser(tech, "irrigation")
-	if champ.verifier()["ok"]:
-		champ.agir(mid)
-		verifier(etat.quantite("ble_amidonnier") == ble + 2, "champ irrigué : récolte doublée")
+	verifier(champs.rendement() == 3, "champ irrigué : trois grains par case")
 
 	# --- commerce : les caravanes échangent l'étain, le comptoir au camp
 	etat.signaler("marchands_rencontres")
@@ -411,20 +409,12 @@ func _process(_delta: float) -> bool:
 	verifier(not str(avant_charrue.get("fenetre_panneau", "")).begins_with("ui/medieval/")
 		and str(_partie.hud._habillage().get("fenetre_panneau", "")).begins_with("ui/medieval/"),
 		"la charrue lourde habille l'interface en Moyen Âge, sans attendre l'imprimerie (%s puis %s)" % [avant_charrue.get("fenetre_panneau", ""), _partie.hud._habillage().get("fenetre_panneau", "")])
-	var champ2: Node = _poste("champ", depart + Vector2(150, 80))
-	var ble0: int = etat.quantite("ble_amidonnier")
-	if champ2.def["camp"].has("saisons"):
-		champ2.def = champ2.def.duplicate(true)
-		champ2.def["camp"].erase("saisons")
-	champ2.agir(-1)
-	verifier(etat.quantite("ble_amidonnier") == ble0 + 3, "la charrue lourde triple la récolte")
+	verifier(champs.rendement() == 5 and champs.duree("becher") < 1.0, "la charrue lourde : cinq grains par case, et la terre s'ouvre plus vite")
 	etat.signaler("cereales_cultivees")
 	etat.ajouter(donnees.technologies_par_id["assolement_triennal"]["apprentissage"].get("cout", {}))
 	verifier(tech.commencer("assolement_triennal"), "l'assolement triennal s'apprend")
 	_maitriser(tech, "assolement_triennal")
-	var av0: int = etat.quantite("avoine_sauvage")
-	champ2.agir(-1)
-	verifier(etat.quantite("avoine_sauvage") == av0 + 2, "l'assolement ajoute avoine et légumes")
+	verifier(champs.rendement() == 6, "l'assolement : six grains par case")
 	etat.signaler("soc_forge")
 	etat.ajouter(donnees.technologies_par_id["collier_epaule"]["apprentissage"].get("cout", {}))
 	verifier(tech.commencer("collier_epaule"), "le collier d'épaule s'apprend")

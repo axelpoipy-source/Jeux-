@@ -49,6 +49,7 @@ var _tablier: Pont = null
 var piece := -1                 # habitation : rang de sa pièce (scripts/interieurs.gd), -1 tant qu'on n'y est pas entré
 var traits: Dictionary = {}     # flèches plantées dans la bête, à reprendre en la dépeçant : {ressource: nombre}
 var contenu: Dictionary = {}    # ballot posé à terre : {ressource: nombre}
+var garde: Dictionary = {}      # l'âge de ses aliments (scripts/conservation.gd)
 var _depose_vu: Dictionary = {}  # dépôt déjà dessiné sur le plan
 var _montage: Tween = null      # pièces d'une poignée en train de se poser
 var _plan: Sprite2D = null      # dessin du plan fantôme (camp.texture_plan)
@@ -713,9 +714,11 @@ func _reprendre_ballot() -> void:
 		var n := int(contenu[id])
 		var k := n if Etat.au_camp else mini(n, Etat.place_au_sac(id))
 		if k > 0:
-			Etat.ajouter({id: k})
+			Conservation.accorder(garde, contenu, id)
+			Etat.ajouter({id: k}, garde)
 			pris[id] = k
 			contenu[id] = n - k
+			Conservation.accorder(garde, contenu, id)
 			if n == k:
 				contenu.erase(id)
 	Etat.dire("+ " + Donnees.texte_cout(pris))
@@ -1233,10 +1236,11 @@ func _vivre(delta: float) -> void:
 		if h.position.y < position.y - 2 and _peut_cacher() and def.get("cloture", {}).get("role", "") != "porte":      # une porte s'ouvre
 			# tête, corps ou pieds derrière lui : il suffit qu'un seul soit caché
 			var r := rect_clic()
-			cache = [22.0, 12.0, 3.0].any(func(y): return r.has_point(h.position - Vector2(0, y)))
+			cache = [22.0, 12.0, 3.0].any(func(y): return r.has_point(h.position - Vector2(0, y)) \
+				and (not def.has("camp") or FabriqueSprites.peint(sprite, h.position - Vector2(0, y), 3.0)))
 		var a := 1.0
-		if cache:
-			a = float(tr.get("alpha", 0.5))
+		if cache:      # un bâtiment laisse voir le personnage sans disparaître (critique du 24/12, étal du comptoir)
+			a = float(tr.get("alpha_batiment_cache", 0.5)) if def.has("camp") else float(tr.get("alpha", 0.5))
 		elif devant:      # pour un objet montré par la flèche, une hutte ne disparaît pas (critique du 24/12)
 			a = float(tr.get("alpha_batiment", 0.6)) if def.has("camp") else float(tr.get("alpha", 0.5))
 		if cache and "cache_a" in h:
@@ -2859,6 +2863,8 @@ func vers_dict() -> Dictionary:
 		d["entaille_a"] = entaille_a
 	if not contenu.is_empty():
 		d["contenu"] = contenu.duplicate()
+		if not garde.is_empty():
+			d["garde"] = garde.duplicate(true)
 	if piece >= 0:
 		d["piece"] = piece
 	if not pont.is_empty():
@@ -2886,6 +2892,7 @@ func depuis_dict(d: Dictionary) -> void:
 	contenu.clear()
 	for id in d.get("contenu", {}):
 		contenu[str(id)] = int(d["contenu"][id])
+	garde = Conservation.relire(d.get("garde", {}))
 	maj_ratelier()
 	if d.has("brule") and _brule <= 0.0:
 		embraser.call_deferred(Donnees.flammes.get(str(d["brule"]["feu"]), {}), float(d["brule"]["s"]))

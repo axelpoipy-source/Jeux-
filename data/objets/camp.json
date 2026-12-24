@@ -1,5 +1,5 @@
 {
-  "note": "Bâtiments du campement (demande d'Axel du 18/12). Le bloc « camp » dit ce que le bâtiment apporte à la tribu quand il est à moins de rayon_camp_px du feu de la tribu (data/camp.json) : places (logement), protection (froid…), conserve (ressources qui ne se gâtent plus), cycle_jour (consomme/produit chaque aube), bonus_etat_jour, eau_potable, tache + transformations (poste où un villageois travaille : entree -> sortie à chaque geste).",
+  "note": "Bâtiments du campement (demande d'Axel du 18/12). Le bloc « camp » dit ce que le bâtiment apporte à la tribu quand il est à moins de rayon_camp_px du feu de la tribu (data/camp.json) : places (logement), protection (froid…), conserve (vitesse à laquelle s'y gâte une ressource, une famille ou « tout » : 0.25, quatre fois plus lentement ; voir data/conservation.json), cycle_jour (consomme/produit chaque aube), bonus_etat_jour, eau_potable, tache + transformations (poste où un villageois travaille : entree -> sortie à chaque geste).",
   "objets": [
     {
       "id": "tas_bois",
@@ -10,8 +10,8 @@
       "sprite": {
         "feuille": "sprites/camp/tas_bois_pl.png",
         "cadre": [
-          40,
-          32
+          34,
+          28
         ],
         "animations": {
           "statique": {
@@ -50,8 +50,8 @@
       "sprite": {
         "feuille": "sprites/camp/foyer_pierres_pl.png",
         "cadre": [
-          38,
-          24
+          28,
+          18
         ],
         "animations": {
           "statique": {
@@ -159,8 +159,8 @@
       "sprite": {
         "feuille": "sprites/camp/aire_taille_pl.png",
         "cadre": [
-          38,
-          32
+          28,
+          24
         ],
         "animations": {
           "statique": {
@@ -192,7 +192,7 @@
     {
       "id": "sechoir",
       "nom": "séchoir à viande",
-      "role": "On y sèche la viande crue : séchée, elle ne se gâte plus.",
+      "role": "On y sèche la viande crue : séchée, elle se garde très longtemps.",
       "plan": "jeu",
       "categorie": "camp",
       "sprite": {
@@ -237,8 +237,8 @@
       "sprite": {
         "feuille": "sprites/camp/peau_provisions_pl.png",
         "cadre": [
-          40,
-          38
+          32,
+          30
         ],
         "animations": {
           "vide": {
@@ -276,8 +276,8 @@
       "sprite": {
         "feuille": "sprites/camp/remise_pl.png",
         "cadre": [
-          40,
-          40
+          46,
+          46
         ],
         "animations": {
           "vide": {
@@ -299,6 +299,7 @@
       },
       "portee_action_px": 6,
       "camp": {
+        "conserve": {"tout": 0.75},
         "stockage": 350
       },
       "action": "examiner",
@@ -328,21 +329,13 @@
       },
       "portee_action_px": 6,
       "camp": {
-        "conserve": [
-          "viande_crue",
-          "poisson_cru",
-          "baies",
-          "fruits",
-          "noix",
-          "champignons",
-          "legumes"
-        ],
+        "conserve": {"viande_crue": 0.25, "poisson_cru": 0.25, "lait": 0.3, "coquillages": 0.25, "viande_cuite": 0.3, "poisson_grille": 0.3, "baies": 0.3, "fruits": 0.3, "champignons": 0.3, "legumes": 0.25, "soupe": 0.3, "bouillie": 0.3, "noix": 0.5},
         "stockage": 150
       },
       "action": "examiner",
       "libelle_action": "Ouvrir la réserve",
       "duree_usage": 0.6,
-      "description": "Dans la fosse fraîche, la viande, le poisson et les fruits ne se gâtent plus."
+      "description": "Dans la fosse fraîche, la viande, le poisson et les fruits se gâtent bien moins vite."
     },
     {
       "id": "hutte_herbes",
@@ -353,8 +346,8 @@
       "sprite": {
         "feuille": "sprites/camp/hutte_herbes_pl.png",
         "cadre": [
-          70,
-          58
+          84,
+          70
         ],
         "animations": {
           "statique": {
@@ -388,8 +381,8 @@
       "sprite": {
         "feuille": "sprites/camp/hutte_mammouth_pl.png",
         "cadre": [
-          70,
-          56
+          84,
+          68
         ],
         "animations": {
           "statique": {
@@ -455,8 +448,8 @@
       "sprite": {
         "feuille": "sprites/camp/tumulus_pl.png",
         "cadre": [
-          40,
-          34
+          60,
+          52
         ],
         "animations": {
           "statique": {
@@ -485,8 +478,8 @@
       "sprite": {
         "feuille": "sprites/camp/nasse_pl.png",
         "cadre": [
-          38,
-          28
+          24,
+          18
         ],
         "animations": {
           "statique": {
@@ -512,7 +505,7 @@
     {
       "id": "fumoir",
       "nom": "fumoir",
-      "role": "On y fume le poisson et on y sèche la viande : ils ne se gâtent plus.",
+      "role": "On y fume le poisson et on y sèche la viande : ils se gardent très longtemps.",
       "plan": "jeu",
       "categorie": "camp",
       "sprite": {
@@ -560,14 +553,14 @@
     {
       "id": "champ",
       "nom": "champ",
-      "role": "On y sème et on y récolte des céréales, sans avoir à en chercher.",
-      "plan": "jeu",
+      "description": "Un champ de la cité ou des voisins, vu d'un bloc. Les siens, on les bêche et on les sème soi-même (data/champs.json).",
+      "plan": "decor",
       "categorie": "champ",
       "sprite": {
         "feuille": "sprites/camp/champ_pl.png",
         "cadre": [
-          72,
-          48
+          98,
+          64
         ],
         "animations": {
           "statique": {
@@ -576,91 +569,7 @@
             "fps": 1
           }
         }
-      },
-      "portee_action_px": 6,
-      "camp": {
-        "tache": "cultiver",
-        "transformations": [
-          {
-            "entree": {},
-            "sortie": {
-              "ble_amidonnier": 3,
-              "orge": 2,
-              "avoine_sauvage": 2,
-              "chou_sauvage": 1
-            },
-            "evenement": "cereales_cultivees",
-            "requiert": {
-              "technologie": "assolement_triennal",
-              "etats": [
-                "maitrisee"
-              ]
-            },
-            "note": "Assolement triennal : blé d'hiver, avoine et légumes de printemps, une sole au repos."
-          },
-          {
-            "entree": {},
-            "sortie": {
-              "ble_amidonnier": 3,
-              "orge": 3
-            },
-            "evenement": "cereales_cultivees",
-            "requiert": {
-              "technologie": "charrue_lourde",
-              "etats": [
-                "maitrisee"
-              ]
-            },
-            "note": "Charrue lourde : terres lourdes retournées, récolte triplée."
-          },
-          {
-            "entree": {},
-            "sortie": {
-              "ble_amidonnier": 3,
-              "orge": 2
-            },
-            "evenement": "cereales_cultivees",
-            "requiert": {
-              "technologie": "araire",
-              "etats": [
-                "maitrisee"
-              ]
-            },
-            "note": "Araire : le sillon ouvre la terre irriguée, cinq grains par passage."
-          },
-          {
-            "entree": {},
-            "sortie": {
-              "ble_amidonnier": 2,
-              "orge": 2
-            },
-            "evenement": "cereales_cultivees",
-            "requiert": {
-              "technologie": "irrigation",
-              "etats": [
-                "maitrisee"
-              ]
-            },
-            "note": "Champ irrigué : récolte doublée."
-          },
-          {
-            "entree": {},
-            "sortie": {
-              "ble_amidonnier": 1,
-              "orge": 1
-            },
-            "evenement": "cereales_cultivees"
-          }
-        ],
-        "saisons": [
-          "printemps",
-          "ete",
-          "automne"
-        ]
-      },
-      "action": "travailler",
-      "libelle_action": "Cultiver le champ",
-      "duree_usage": 4.0
+      }
     },
     {
       "id": "grenier",
@@ -671,8 +580,8 @@
       "sprite": {
         "feuille": "sprites/camp/grenier_pl.png",
         "cadre": [
-          34,
-          40
+          44,
+          52
         ],
         "animations": {
           "statique": {
@@ -684,13 +593,7 @@
       },
       "portee_action_px": 6,
       "camp": {
-        "conserve": [
-          "cereales",
-          "legumineuses",
-          "noix",
-          "fruits",
-          "baies"
-        ],
+        "conserve": {"cereales": 0.2, "legumineuses": 0.2, "noix": 0.2, "farine": 0.3, "fruits": 0.5, "baies": 0.6, "viande_sechee": 0.3, "poisson_fume": 0.3, "galette": 0.6, "pain": 0.7},
         "stockage": 300
       },
       "action": "examiner",
@@ -707,8 +610,8 @@
       "sprite": {
         "feuille": "sprites/camp/enclos_pl.png",
         "cadre": [
-          66,
-          60
+          92,
+          84
         ],
         "animations": {
           "statique": {
@@ -744,8 +647,8 @@
       "sprite": {
         "feuille": "sprites/camp/four_potier_pl.png",
         "cadre": [
-          38,
-          34
+          30,
+          28
         ],
         "animations": {
           "statique": {
@@ -821,8 +724,8 @@
       "flammes": [
         {
           "type": "bouche",
-          "x": 7,
-          "y": -6
+          "x": 6,
+          "y": -5
         }
       ]
     },
@@ -1075,8 +978,8 @@
       "sprite": {
         "feuille": "sprites/camp/four_fondeur_pl.png",
         "cadre": [
-          28,
-          34
+          24,
+          28
         ],
         "animations": {
           "statique": {
@@ -1205,7 +1108,7 @@
         {
           "type": "cheminee",
           "x": 0,
-          "y": -27
+          "y": -23
         }
       ]
     },

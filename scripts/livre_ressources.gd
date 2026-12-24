@@ -120,6 +120,8 @@ func _recette(id: String) -> Dictionary:
 # ------------------------------------------------------------------ page de droite : une ressource
 func _page_ressource(p: VBoxContainer) -> void:
 	_entete(p, Donnees.dessin_ressource(choix, "dessin"), 30)
+	# un aliment dit d'abord comment le conserver ; ce qui ne tient pas passe à la suite
+	var blocs := [_garde(p)] if Conservation.jours(choix) > 0.0 else []
 	var facons := Repertoire.facons(choix)
 	if facons.is_empty():
 		_texte(p, str(_mots("inconnu")), 7, "roux_2", true)
@@ -136,7 +138,50 @@ func _page_ressource(p: VBoxContainer) -> void:
 			_facon_atelier(bloc, f["recette"])
 		else:
 			_facon_camp(bloc, f)
-	_tenir_dans_la_page(p)
+		if not blocs.is_empty():
+			blocs.append(bloc)
+	if blocs.is_empty():
+		_tenir_dans_la_page(p)
+		return
+	for b in blocs:
+		b.modulate.a = 0.0           # montré une fois à sa place (_repartir)
+	_repartir(p, blocs)
+
+
+## Un aliment : comment mieux le conserver (demande d'Axel, 24/12), en une ligne par moyen, le meilleur
+## d'abord, puis ce qu'il tient dans le sac et par terre.
+func _garde(p: VBoxContainer) -> VBoxContainer:
+	var mots: Dictionary = Donnees.conservation["messages"]["livre"]
+	var duree := Conservation.jours(choix)
+	var bloc := _colonne(p, LARGEUR)
+	bloc.name = "Garde"
+	bloc.add_theme_constant_override("separation", 1)
+	_filet(bloc)
+	_texte(bloc, str(mots["titre"]), 8, "roux_2", true)
+	var conseils := Conservation.conseils(choix)
+	for c in conseils:
+		var temps := Conservation.en_clair(c["jours"])
+		var r := _rangee(bloc)
+		r.alignment = BoxContainer.ALIGNMENT_BEGIN
+		var fait: bool = c.has("ressource")
+		_image(r, Donnees.dessin_ressource(c["ressource"], "icone") if fait else hud.dessin_objet(c["objet"], 14), Vector2(15, 14))
+		var col := _colonne(r, 100)
+		_texte(col, str(mots["changer"]) % [c["nom"], temps] if fait else str(mots["ranger"]) % [_majuscule(c["nom"]), temps], 7)
+		if c["savoir"] != "":
+			_texte(col, str(mots["a_apprendre"]) % str(Donnees.technologies_par_id[c["savoir"]]["nom"]).get_slice(" (", 0), 7, "roux_4")
+			hud.au_toucher(r, func(): hud._ouvrir("savoir", c["savoir"]))
+		elif fait:
+			hud.au_toucher(r, hud.ouvrir_ressource.bind(c["ressource"]))
+		else:
+			hud.au_toucher(r, hud.ouvrir_batiment.bind(str(Repertoire.recette_de(c["objet"])["id"])))
+	var rg: Dictionary = Donnees.conservation["rangement"]
+	var bas := _rangee(bloc)
+	bas.alignment = BoxContainer.ALIGNMENT_BEGIN
+	_image(bas, Donnees.texture("ui/icone_sac.png"), Vector2(15, 14))
+	_texte(_colonne(bas, 100), str(mots["sac"]) % [Conservation.en_clair(duree / float(rg["sac"])), Conservation.en_clair(duree / float(rg["terre"]))], 7, "roux_3")
+	if conseils.is_empty() and duree < float(mots["vite_jours"]):
+		_texte(bloc, str(mots["rien"]), 7, "roux_3")
+	return bloc
 
 
 ## Les façons sont rangées de la plus simple à la plus détournée : celles qui déborderaient du bas

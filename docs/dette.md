@@ -86,12 +86,10 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 - La récolte d'un villageois entre directement dans la réserve du camp ; le retour au feu toutes les 4 récoltes est une mise en scène (pas de charge portée).
 - Les outils sont ceux du stock pour toute la tribu (pas d'outil par villageois) : un seul biface suffit pour que tous abattent.
 - Les gestes des villageois reprennent l'animation de leur feuille de profil (pas de geste dédié au bâtir, au tannage, au tissage).
-- Vivres périssables : un quart se perd chaque nuit, seulement une fois le feu de la tribu allumé. La viande cuite et le poisson grillé ne se gâtent pas encore.
 - Bâtiments dessinés par procédé (`outils/assets_camp.py`), une seule image chacun (le foyer de pierres a 3 images de flammes) ; pas d'intérieur où entrer, pas de version décorative désaturée.
-- Le champ produit à chaque geste en saison chaude, sans semis ni récolte distincts .
 - Le sanctuaire (âge du bronze) attend que l'Antiquité soit ouverte ; le four de fondeur donne du cuivre mais rien ne s'en sert encore.
 - Le placement refuse tout chevauchement de dessins avec un bâtiment, un arbre ou un rocher : en forêt dense, il faut chercher une clairière (pas encore d'abattage automatique pour faire place).
-- Assises des bâtiments (sol tassé, touffes au pied des murs, ombre large, sentiers vers le feu, `generation.json` « assises ») : dessins par procédé (`outils/assets_assises_carte.py`), pas PixelLab. L'assise suit le terrain de la case au centre du bâtiment (pas de plaque à cheval sur deux terrains) ; elle disparaît avec le bâtiment au lieu de laisser une aire abandonnée ; les sentiers relient chaque bâtiment au feu le plus proche en courbe douce, sans contourner les autres bâtiments ni les arbres (ils passent dessous, au ras du sol).
+- Assises des bâtiments (sol tassé, touffes au pied des murs, sentiers vers le feu, `generation.json` « assises ») : dessins par procédé (`outils/assets_assises_carte.py`), pas PixelLab. L'assise suit le terrain de la case au centre du bâtiment (pas de plaque à cheval sur deux terrains) ; elle disparaît avec le bâtiment au lieu de laisser une aire abandonnée ; les sentiers relient chaque bâtiment au feu le plus proche en courbe douce, sans contourner les autres bâtiments ni les arbres (ils passent dessous, au ras du sol).
 
 ## Cohérence d'ensemble (audit du 18/12)
 - Vue de dessus (corrigé le 18/12) : poissons, grottes, bords d'eau, pont, radeau, pirogue et filon de cuivre sont sur la carte (tests/test_savoirs_carte.gd) ; pêche, nasse, radeau, pirogue, pont, peinture pariétale et le pont vers le bronze sont donc atteignables.
@@ -173,7 +171,7 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 - Les caravanes de la carte restent immobiles ; celles qui font halte au camp (une fois le commerce maîtrisé)
   apparaissent et repartent sans qu'on les voie marcher.
 - Le héros choisit son échange dans une fenêtre ; un villageois au comptoir prend la première offre possible.
-- Le canal d'irrigation n'a pas à être relié à la rivière ni au champ : c'est le savoir maîtrisé qui double la
+- Le canal d'irrigation n'a pas à être relié à la rivière ni au champ : c'est le savoir maîtrisé qui grossit la
   récolte de tous les champs.
 - Les convois de marchands (marchand + chevaux de bât) errent autour de leur lieu de départ : ils ne vont pas
   d'une ville à l'autre. Le cheval de bât est le cheval sauvage repeint et bâté, de profil seulement.
@@ -281,7 +279,14 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 - Si la réserve est vide de vivres, la tribu mange dans le sac du meneur même quand il est loin (sinon une longue exploration affamerait tout le monde d'un coup).
 - Le sac suit le personnage dirigé : changer de meneur le lui passe, où qu'il soit.
 - Une production du camp ou un vieux sac peut dépasser la capacité de la réserve : rien n'est jeté.
-- Les vivres d'un ballot posé à terre ne se gâtent pas et aucune bête ne vient les prendre.
+- Aucune bête ne vient prendre les vivres d'un ballot posé à terre.
+
+## Nourriture qui se dégrade (24/12)
+
+- Les durées (`data/conservation.json`) sont en journées de jeu et choisies pour l'équilibre, pas tirées de sources aliment par aliment ; l'ordre entre les aliments, lui, est réaliste.
+- La réserve étant commune, chaque aliment y profite du meilleur bâtiment du camp, sans compter la place : une fosse suffit pour toute la viande.
+- Ni la saison ni le froid ne jouent ; la nourriture gâtée disparaît (pas de vivres pourris à jeter, pas de maladie).
+- Les vivres propres à la cité (récolte de ses champs) sont un simple nombre et ne se gâtent pas.
 - Peau à provisions, remise et ballot sont dessinés par procédé (`outils/assets_reserve.py`), pas par PixelLab ; la fosse et le grenier ne montrent pas leur remplissage.
 - Les poids sont des estimations de poids réels, sans source citée objet par objet ; le radeau et la pirogue sont très allégés (une vraie pirogue pèse plus de 100 kg).
 
@@ -456,6 +461,15 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 - Un arbre revient adulte, sans passer par la jeune pousse (aucun dessin de jeune plant).
 - Le guide, quand il cherche une ressource loin des morceaux de carte chargés, ne connaît que ce qui naît de la graine, pas ce qui est revenu.
 - Les choses des grottes, les poissons et les graviers d'étain gardent leur ancienne règle.
+
+### Champs bêchés à la houe (24/12, demande d'Axel)
+- La terre et les huit cultures sont dessinées par `outils/assets_champs.py`, la houe par `outils/assets_houe.py` (crédit PixelLab épuisé) : à refaire avec PixelLab.
+- Le geste de bêcher reprend celui de l'action (le corps) avec la houe qui se lève et retombe ; pas d'image du corps propre à ce geste.
+- La terre ne s'épuise pas et l'eau proche ne compte pas ; le riz ne se sème pas (il lui faudrait une rizière).
+- Un grain sème trois cases et une case donne deux grains au moins : réglé par calcul (`data/champs.json`), pas par une longue partie.
+- Les champs de la cité restent des parcelles tracées d'en haut (`data/cite.json`), avec leur dessin d'avant.
+- Les villageois moissonnent et ressèment, ils ne bêchent pas de terre neuve : la forme du champ appartient au joueur.
+
 - Pont (24/12) : ses pièces d'un mètre, dans seize sens, sont dessinées par `outils/assets_pont.py` (crédit PixelLab épuisé), à refaire avec PixelLab quand il revient. On le bâtit depuis notre rive seulement. Seuls le personnage et la tribu font le détour pour le prendre ; bêtes, passants et convois le passent s'il est sur leur route mais ne le cherchent pas. Un seul pont par trajet : personne n'en enchaîne deux de lui-même. La flèche du guide l'ignore. Une palissade fermée par un fleuve le reste même si un pont l'enjambe. Toujours en rondins, même aux âges suivants (pas encore de pont de pierre).
 
 ## Voisins et guerre (24/12)
@@ -474,6 +488,13 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 - L'embarcation est toujours vue de profil, même quand on monte ou descend ; seul le sillage suit la vraie direction. La voile se gonfle toujours vers l'avant, sans tenir compte du vent.
 - Le barreur garde l'image de repos du rameur, la pagaie en main : pas de geste propre à la barre.
 - Un morceau de carte sur trois porte des ossements, un tas au plus (`data/carte/generation.json` « rares ») : ils sont plus rares aussi dans les parties déjà commencées.
+
+## Bâtiments à l'échelle (24/12)
+
+- Les grands bâtiments (thermes, agora, grand bain, tour d'horloge, haut fourneau) sont des dessins agrandis puis affinés, pas redessinés : leurs pierres sont un peu plus grosses que celles des maisons. À refaire en natif quand le crédit PixelLab revient.
+- Les habitations restent resserrées par rapport à la réalité (une maison de 6 m en ferait 108 de large) : sans cela, trois maisons rempliraient l'écran d'un téléphone.
+- Dans une partie déjà commencée, les bâtiments grandissent sur place : deux maisons posées très près peuvent se toucher.
+- L'écart entre les maisons de la cité doit suivre la taille des dessins (branche claude/project-thread-1sye70, à fusionner avant celle-ci) ; les quartiers déjà bâtis gardent leur écart et se serrent.
 
 ## Eau, neige et plantes (24/12)
 
@@ -520,3 +541,19 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 - La laine n'est pas une ressource : les étoffes se tissent avec des peaux ou des fibres, en attendant l'élevage.
 - Les villageois ne boivent pas à une gourde ; ils portent ce que le joueur leur laisse.
 - Objets et couvre-chefs dessinés par code (`outils/assets_vetements.py`), faute de crédit PixelLab.
+
+## Caravanes (24/12)
+
+- Les marchands du monde vivant (ânes qui vont d'un village à l'autre) passent encore les gués à pied : la règle du pont vaut pour les caravanes envoyées ou reçues par la cité.
+- Chars, bélier et icônes sont dessinés par code (`outils/assets_caravanes.py`), à refaire avec PixelLab.
+- Aucun son (roues, sabots) : à proposer à Axel.
+- Prix, danger et vitesse réglés par calcul, pas par une vraie partie.
+- Un voisin sur une île ou derrière une eau de plus de 30 m reste hors de portée par la terre : ce sera l'affaire des navires.
+- Dans un tournant serré, un char et sa bête se chevauchent un instant.
+
+## Grands biomes (24/12)
+
+- Les pays sont environ trois fois plus longs à traverser (une minute de marche au lieu de vingt secondes), dans les nouvelles parties seulement ; une partie commencée avant garde son monde.
+- Les plantes et les bêtes propres à un seul pays (dattes, renne, canneberge, riz sauvage…) sont donc plus loin du départ. Ce qui fait avancer reste proche : eau, silex, argile, résine, ocre, cuivre, étain, fer.
+- La forêt a pris au marais sa moitié la moins humide : elle restait une bande étroite.
+- Une tanière d'ours peut être à 250 cases du départ (150 avant).

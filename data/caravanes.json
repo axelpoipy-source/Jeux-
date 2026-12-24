@@ -1,0 +1,100 @@
+{
+  "note": "Caravanes de commerce et de guerre (demande d'Axel du 24/12) : elles suivent la route d'une ville à l'autre, et il leur faut un pont à chaque passage d'eau, gué compris. Logique : scripts/caravanes.gd ; chemin : scripts/itineraire.gd ; ce qu'on voit : scripts/convois.gd ; fenêtre : scripts/fenetre_caravane.gd. Un départ se range avec les autres envois de scripts/diplomatie.gd (« par » : route, ou mer pour les navires). Tout hasard vient de la graine.",
+  "chemin": {
+    "note": "pas_u : côté d'une case de recherche. Coût d'une case : 1, sur une route « route », dans l'eau « eau », contre une maison ou un mur « gene », au ras de l'eau « berge », selon le pays « pays ». ms_par_image : temps de recherche par image. gue_min_u : en deçà, on frôle seulement la berge. refaire_s : âge au bout duquel un chemin se recalcule (rues et maisons ont pu changer).",
+    "pas_u": 24, "cases_max": 40000, "route": 0.6, "eau": 14, "gene": 20, "berge": 2, "raccourci": 8,
+    "pays": {"montagne": 2.5, "marais": 1.6},
+    "gue_min_u": 14, "ms_par_image": 1.5, "refaire_s": 240, "bord_u": 62
+  },
+  "voyage": {"vitesse_u_s": 34, "min_s": 20},
+  "moyens": {
+    "note": "Le choix n'apparaît que si l'on a les deux. Un moyen s'inscrit dans caravanes.porteurs et déclare ici son nom et son icône.",
+    "route": {"nom": "Par la route", "icone": "ui/voisins/caravane.png"}
+  },
+  "commerce": {
+    "note": "charge : ce que porte un char, selon l'attelage (« attelages »). valeurs : grammes d'argent par unité, pour ce que data/commerce.json ne dit pas. cherche : ce qu'un pays paie plus cher (« prix_cherche ») ; sa propre spécialité, il la paie peu (« prix_chez_eux »). ami : ce qu'une bonne entente ajoute au prix, à relation 100. retours : ce qu'on peut demander en plus de leur spécialité.",
+    "technologie": "commerce_etain",
+    "emporte": ["bois", "argile", "pierre", "brique", "vivres"],
+    "valeurs": {"bois": 2, "argile": 2, "pierre": 3, "vivres": 2, "cereales": 3, "poisson_fume": 7, "herbes": 1},
+    "cherche": {"plaine": "pierre", "foret": "brique", "collines": "vivres", "cote": "bois", "savane": "brique", "desert": "bois", "toundra": "vivres", "autre": "brique"},
+    "prix_cherche": 1.5, "prix_chez_eux": 0.5, "ami": 0.3,
+    "retours": [
+      {"id": "cuivre"},
+      {"id": "cassiterite"},
+      {"id": "bronze", "technologie": "bronze"},
+      {"id": "argent", "technologie": "poids_mesures"},
+      {"id": "fer", "technologie": "fer"}
+    ],
+    "chars_max": [{"technologie": "charrue_lourde", "n": 4}, {"technologie": "monnaie", "n": 3}, {"n": 2}],
+    "caravanes_max": [{"technologie": "charrue_lourde", "n": 3}, {"technologie": "monnaie", "n": 2}, {"n": 1}],
+    "escorte_pas": 4, "escorte_max": 12,
+    "relation": 5
+  },
+  "embuscade": {
+    "note": "Chance d'être attaqué sur un aller et retour : par_1000_u de chemin, plus guerre si un voisin nous fait la guerre ; divisée par 1 + soldats d'escorte / escorte. brigands : combien ils sont. Sans assez de soldats, ils prennent une part du chargement (perte) ; arret_s : le temps qu'on se batte.",
+    "par_1000_u": 0.035, "guerre": 0.2, "max": 0.6, "escorte": 3.0,
+    "brigands": [4, 8], "perte": [0.35, 0.75], "arret_s": 7,
+    "sure": 0.06, "risquee": 0.2
+  },
+  "visites": {
+    "note": "Les caravanes que les voisins envoient d'eux-mêmes : seulement s'il y a un chemin au sec, tous les ecart_jours, d'un voisin d'humeur au moins relation_min. Elles proposent leur spécialité contre une matière de la cité, un peu moins cher que chez eux (rabais), et attendent sejour_s.",
+    "ecart_jours": [0.9, 1.8], "relation_min": 0, "charges": [1, 2], "rabais": 1.15, "sejour_s": 90, "oui": 4, "non": -1
+  },
+  "attelages": {
+    "note": "Ce qui roule et marche dans une caravane, du plus récent au plus ancien : le premier dont le savoir est maîtrisé. tire : la bête attelée (objet), a avance_u devant l'essieu.",
+    "commerce": [
+      {"technologie": "charrue_lourde", "char": "chariot_bache", "tire": "cheval", "charge": 40},
+      {"technologie": "monnaie", "char": "chariot_rayons", "tire": "vache", "charge": 30},
+      {"char": "char_boeufs", "tire": "vache", "charge": 20}
+    ],
+    "guerre": [
+      {"technologie": "fer", "chars": ["char_guerre", "belier"], "tire": ["cheval", "vache"]},
+      {"technologie": "roue", "chars": ["char_guerre"], "tire": ["cheval"]}
+    ],
+    "bat": "cheval_bate",
+    "marchand": "marchand_convoi",
+    "chars": {
+      "char_boeufs": {"avance_u": 30}, "chariot_rayons": {"avance_u": 34}, "chariot_bache": {"avance_u": 36},
+      "char_guerre": {"avance_u": 25}, "belier": {"avance_u": 37}
+    }
+  },
+  "convoi": {
+    "note": "autour_u : on ne dessine que ce qui passe à cette distance du regard. ecart_u : entre deux marcheurs ; ecart_char_u : la place d'un char et de sa bête. tour_u : distance parcourue pour un tour de roue.",
+    "autour_u": 900, "ecart_u": 17, "ecart_char_u": 62, "soldats_max": 10, "un_sur": 2.5, "tour_u": 26,
+    "char": {"cadre": [56, 44], "images": 4}
+  },
+  "textes": {
+    "cherche": "Tes éclaireurs cherchent encore le chemin",
+    "aucun": "Aucun chemin par la terre",
+    "pont": "Il manque un pont sur la route",
+    "ponts": "Il manque %d ponts sur la route",
+    "large": "L'eau est trop large pour un pont",
+    "max": "Tes caravanes sont déjà sur les routes",
+    "vide": "Rien à emporter",
+    "deja": "Une caravane est déjà en route vers eux",
+    "titre": "Caravane vers %s",
+    "emporte": "On emporte", "rapporte": "On rapporte",
+    "chars": "Chars", "escorte": "Escorte",
+    "duree": "%d s aller et retour",
+    "sure": "Route sûre", "incertaine": "Route incertaine", "dangereuse": "Route dangereuse",
+    "partir": "Partir",
+    "marquer": "Montrer où",
+    "marque": "L'endroit est marqué sur ta carte. Bâtis-y un pont.",
+    "marques": "Les endroits sont marqués sur ta carte. Bâtis-y des ponts.",
+    "cherche_ici": "Ils en cherchent : bien payé", "chez_eux": "Ils en ont déjà beaucoup : mal payé",
+    "aller": "Caravane en route : %d s", "retour": "La caravane revient : %d s", "attend": "La caravane attend un pont",
+    "vient": "Leur caravane arrive : %d s", "sejour": "Leur caravane est chez nous", "repart": "Leur caravane rentre chez elle"
+  },
+  "messages": {
+    "depart": "Une caravane part vers %s.",
+    "vendu": "Marché conclu avec %s : la caravane prend le chemin du retour.",
+    "rentree": "La caravane rentre de %s avec : %s.",
+    "rentree_vide": "La caravane rentre de %s les mains vides.",
+    "repoussee": "Des brigands attaquent la caravane : l'escorte les met en fuite.",
+    "pillee": "Des brigands pillent la caravane : une part du chargement est perdue.",
+    "pont_perdu": "Une caravane s'arrête : il n'y a plus de pont devant elle.",
+    "visite": "Une caravane de %s est en route vers la cité.",
+    "arrivee": "La caravane de %s est arrivée et propose un marché."
+  },
+  "marche": {"question": "Notre caravane est devant chez toi. Voici le marché :", "icone": "ui/voisins/caravane.png"}
+}

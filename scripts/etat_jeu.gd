@@ -15,6 +15,7 @@ signal alerte(membre_id: int, texte: String)   # danger de mort : la phrase s'é
 signal astuce_debloquee(id: String)
 signal recette_decouverte(id: String)
 signal mort(fin: String)        # la tribu entière s'est éteinte
+signal vivres_vieillis(dj: float)   # dj journées viennent de passer sur la nourriture (ballots : scripts/camp.gd)
 signal aube                        # nouveau jour de la tribu fixée, juste avant le bilan (productions du camp)
 
 ## Fichier de sauvegarde : la carte vue de dessus a le sien (partie_carte.gd le change).
@@ -29,6 +30,11 @@ var version_monde := VERSION_MONDE  # règles de génération avec lesquelles ce
 var temps_jeu: float = 0.0
 var inventaire: Dictionary = {}    # le sac du meneur (limité en poids, data/inventaire.json « portage »)
 var reserve: Dictionary = {}       # ce qui est rangé au camp, commun à toutes les zones de stockage
+var garde_sac: Dictionary = {}     # l'âge des aliments du sac (scripts/conservation.gd)
+var garde_reserve: Dictionary = {} # et de ceux de la réserve
+var _vieilli_a := 0.0              # temps_jeu où l'usure des vivres a été comptée pour la dernière fois
+var _pertes: Dictionary = {}       # ce qui s'est gâté et n'a pas encore été dit
+var _annonce_perte := 0.0
 var membres: Array = []           # {id, nom, naissance, variante, besoins{}}
 var prochain_id := 1
 var vivant := true
@@ -50,7 +56,7 @@ var climat_membres: Dictionary = {}   # id de membre -> {chaleur: n, froid: n}, 
 var rechauffe_membres: Dictionary = {}   # id de membre -> {besoin, par_s, message} : un feu proche le réchauffe
 var climat_camp: Dictionary = {}
 ## Ce que les bâtiments du camp apportent (tenu à jour par scripts/camp.gd) : places, protection,
-## conserve, bonus_etat_jour, eau_potable. Vide tant qu'aucun camp n'est posé.
+## conserve (blocs des bâtiments qui gardent mieux), bonus_etat_jour, eau_potable. Vide tant qu'aucun camp n'est posé.
 var camp_effets: Dictionary = {}
 ## La cité (data/cite.json, scripts/cite.gd) ; vide tant qu'elle n'est pas née.
 var cite: Dictionary = {}
@@ -96,6 +102,11 @@ func nouvelle_partie(g: int, personne: Dictionary = {}) -> void:
 	temps_jeu = 0.0
 	inventaire.clear()
 	reserve.clear()
+	garde_sac = {}
+	garde_reserve = {}
+	_vieilli_a = 0.0
+	_pertes = {}
+	_annonce_perte = 0.0
 	au_camp = false
 	capacite_reserve = 0.0
 	portee_stock = ""
@@ -231,6 +242,7 @@ func _process(delta: float) -> void:
 		_intuition_attente = 1.0
 		verifier_intuitions()
 	_journee()
+	_garder_vivres()
 	if gestion_tribu:
 		_user_tribu(delta)
 		# les besoins individuels suivent l'état de la tribu ; la mort vient du bilan quotidien
@@ -899,7 +911,6 @@ func _bilan_journalier() -> void:
 		mange += int(ceilf(part))
 	var bonus_varie := bonus_variete(sortes.size())
 	var sat_n: float = 1.0 if besoin == 0 else min(1.0, float(mange) / besoin)
-	_gacher_vivres()
 	var eau_ok := eau_au_camp()
 	if not eau_ok:
 		signaler(str(Donnees.camp.get("eau_lointaine_evenement", "eau_lointaine")))
@@ -975,36 +986,62 @@ func sans_logement() -> int:
 	return maxi(0, membres.size() - int(camp_effets.get("places", 0)))
 
 
-## Chaque nuit, une part des vivres périssables se gâte, sauf ceux qu'un bâtiment du camp conserve
-## (fosse de réserve, grenier). Seulement une fois la tribu fixée autour de son feu.
-func _gacher_vivres() -> void:
-	var pr: Dictionary = Donnees.camp.get("perissables", {})
-	if pr.is_empty() or camp_effets.is_empty():
+## La nourriture se dégrade peu à peu, chaque aliment à sa vitesse et selon l'endroit où il est rangé
+## (scripts/conservation.gd, data/conservation.json). Les ballots à terre suivent par « vivres_vieillis ».
+func _garder_vivres() -> void:
+	var dj := (temps_jeu - _vieilli_a) / float(_tribu()["duree_jour_s"])
+	if dj < float(Donnees.conservation.get("pas_jours", 0.02)):
 		return
-	var conserve: Array = camp_effets.get("conserve", [])
-	var gatables: Array = pr.get("ressources", [])
-	var perdu := {}
-	for lieu in [reserve, inventaire] + sacs.values().map(func(s): return s["inventaire"]):
-		# les bâtiments ne protègent que ce qui est au camp : loin de lui, les vivres du sac se gâtent
-		var protege: Array = conserve if is_same(lieu, reserve) or (au_camp and is_same(lieu, inventaire)) else []
-		for id in lieu.keys():
-			# la liste nomme des ressources ou des familles (« baies » : mûres, framboises…)
-			if not (id in gatables or Donnees.famille(id) in gatables):
-				continue
-			if id in protege or Donnees.famille(id) in protege:
-				continue
-			if not bool(Donnees.ressources.get(id, {}).get("perissable", true)):
-				continue
-			var n := int(floor(int(lieu[id]) * float(pr.get("perte_jour", 0.25))))
-			if n > 0:
-				_oter(lieu, id, n)
-				perdu[id] = int(perdu.get(id, 0)) + n
-	if perdu.is_empty():
-		return
-	inventaire_change.emit()
-	signaler(str(pr.get("evenement", "nourriture_perdue")))
-	if pr.has("message"):
-		dire(pr["message"] % Donnees.texte_cout(perdu))
+	_vieilli_a = temps_jeu
+	vieillir_vivres(dj)
+
+
+## Fait passer dj journées sur les vivres du sac, de la réserve et des sacs des autres joueurs.
+func vieillir_vivres(dj: float) -> void:
+	_noter_perte(_vieillir_lieu(garde_reserve, reserve, "reserve", dj))
+	_noter_perte(_vieillir_lieu(garde_sac, inventaire, "sac", dj))
+	for s in sacs.values():
+		if not s.has("garde"):
+			s["garde"] = {}
+		var p := Conservation.vieillir(s["garde"], s["inventaire"], "sac", dj)
+		for id in p:
+			_oter(s["inventaire"], id, p[id])
+	vivres_vieillis.emit(dj)
+	_annonce_perte -= dj
+	if not _pertes.is_empty() and _annonce_perte <= 0.0:
+		_annonce_perte = float(Donnees.conservation.get("annonce_jours", 0.25))
+		dire(str(Donnees.conservation["messages"]["perte"]) % Donnees.texte_cout(_pertes))
+		_pertes = {}
+
+
+func _vieillir_lieu(garde: Dictionary, contenu: Dictionary, lieu: String, dj: float) -> Dictionary:
+	var perdu := Conservation.vieillir(garde, contenu, lieu, dj)
+	for id in perdu:
+		_oter(contenu, id, perdu[id])
+	if not perdu.is_empty():
+		inventaire_change.emit()
+	return perdu
+
+
+func _noter_perte(perdu: Dictionary) -> void:
+	for id in perdu:
+		_pertes[id] = int(_pertes.get(id, 0)) + int(perdu[id])
+	if not perdu.is_empty() or (not evenements_vus.has(str(Donnees.conservation["evenement"])) and _vivres_tournent()):
+		signaler(str(Donnees.conservation["evenement"]))
+
+
+## Des vivres commencent à tourner : c'est assez pour que l'idée de mieux les garder vienne.
+func _vivres_tournent() -> bool:
+	for g in [garde_sac, garde_reserve]:
+		for id in g:
+			if not g[id].is_empty() and float(g[id][0][1]) < float(Donnees.conservation.get("tourne", 0.25)):
+				return true
+	return false
+
+
+## Fraîcheur du plus vieux de id dans le "sac" ou la "reserve", de 1 à 0 ; -1 : ne se gâte pas.
+func fraicheur(lieu: String, id: String) -> float:
+	return Conservation.fraicheur(garde_reserve, reserve, id) if lieu == "reserve" else Conservation.fraicheur(garde_sac, inventaire, id)
 
 
 ## Règles de naissance en vigueur : celles de base (chasseurs-cueilleurs), puis, pour chaque savoir
@@ -1344,9 +1381,12 @@ func au_nom_de(id: int, pres_du_camp: bool, faire: Callable):
 		sacs[id] = {"inventaire": {}, "equipement": {}, "tenue": {}}
 	if not sacs[id].has("tenue"):
 		sacs[id]["tenue"] = {}
+	if not sacs[id].has("garde"):
+		sacs[id]["garde"] = {}
 	if not sacs[id].has("gourde"):
 		sacs[id]["gourde"] = {}
-	var avant := [inventaire, equipement, acteur, au_camp, portee_stock, case_main, tenue, gourde]
+	var avant := [inventaire, equipement, acteur, au_camp, portee_stock, case_main, tenue, gourde, garde_sac]
+	garde_sac = sacs[id]["garde"]
 	_tenue_hote = tenue
 	gourde = sacs[id]["gourde"]
 	tenue = sacs[id]["tenue"]
@@ -1366,6 +1406,7 @@ func au_nom_de(id: int, pres_du_camp: bool, faire: Callable):
 	case_main = avant[5]
 	tenue = avant[6]
 	gourde = avant[7]
+	garde_sac = avant[8]
 	return r
 
 
@@ -1387,14 +1428,16 @@ func vers_dict_pour(id: int, entier := false) -> Dictionary:
 
 func sac_de(id: int) -> Dictionary:
 	var s: Dictionary = sacs.get(id, {"inventaire": {}, "equipement": {}})
-	return {"inventaire": s["inventaire"].duplicate(), "equipement": s["equipement"].duplicate(), "tenue": s.get("tenue", {}).duplicate(), "gourde": s.get("gourde", {}).duplicate(), "case_main": s.get("case_main", "case1"), "reserve": reserve.duplicate()}
+	return {"inventaire": s["inventaire"].duplicate(), "equipement": s["equipement"].duplicate(), "tenue": s.get("tenue", {}).duplicate(), "gourde": s.get("gourde", {}).duplicate(), "case_main": s.get("case_main", "case1"), "reserve": reserve.duplicate(),
+		"garde_sac": s.get("garde", {}).duplicate(true), "garde_reserve": garde_reserve.duplicate(true)}
 
 
 ## Invité : l'état envoyé par l'hôte. garder_sac : des actions d'ici ne lui sont pas encore parvenues,
 ## le sac d'ici est plus frais que le sien. L'interface n'est prévenue que de ce qui a changé.
 func recevoir(d: Dictionary, garder_sac: bool) -> void:
 	if garder_sac:
-		d.merge({"inventaire": inventaire.duplicate(), "equipement": equipement.duplicate(), "tenue": tenue.duplicate(), "gourde": gourde.duplicate(), "case_main": case_main, "reserve": reserve.duplicate()}, true)
+		d.merge({"inventaire": inventaire.duplicate(), "equipement": equipement.duplicate(), "tenue": tenue.duplicate(), "gourde": gourde.duplicate(), "case_main": case_main, "reserve": reserve.duplicate(),
+			"garde_sac": garde_sac.duplicate(true), "garde_reserve": garde_reserve.duplicate(true)}, true)
 	var avant := [inventaire.duplicate(), equipement.duplicate(), reserve.duplicate(), case_main, tenue.duplicate(), gourde.duplicate()]
 	d["cite"] = cite
 	set_block_signals(true)
@@ -1412,6 +1455,8 @@ func recevoir_sac(d: Dictionary) -> void:
 			var ici: Dictionary = get(cle)
 			ici.clear()
 			ici.merge(d[cle])
+	garde_sac = Conservation.relire(d.get("garde_sac", garde_sac))
+	garde_reserve = Conservation.relire(d.get("garde_reserve", garde_reserve))
 	case_main = str(d.get("case_main", case_main))
 	inventaire_change.emit()
 	equipement_change.emit()
@@ -1533,12 +1578,24 @@ func retirer(cout: Dictionary) -> bool:
 	return true
 
 
+## L'âge des aliments d'un endroit, ou null si on ne le suit pas là.
+func _garde_de(lieu: Dictionary):
+	if is_same(lieu, inventaire):
+		return garde_sac
+	return garde_reserve if is_same(lieu, reserve) else null
+
+
 ## Ôte au plus n unités de id du sac ou de la réserve ; renvoie ce qui a été ôté.
 func _oter(lieu: Dictionary, id: String, n: int) -> int:
 	var k := mini(n, int(lieu.get(id, 0)))
 	if k <= 0:
 		return 0
+	var garde = _garde_de(lieu)
+	if garde != null:
+		Conservation.accorder(garde, lieu, id)
 	lieu[id] = int(lieu[id]) - k
+	if garde != null:
+		Conservation.accorder(garde, lieu, id)      # le plus vieux part d'abord
 	if int(lieu[id]) <= 0:
 		lieu.erase(id)
 		if is_same(lieu, inventaire):
@@ -1549,8 +1606,9 @@ func _oter(lieu: Dictionary, id: String, n: int) -> int:
 
 ## Range un gain : la récolte d'un villageois et ce que produit le camp vont à la réserve ; ce que
 ## prend le joueur va au sac et, au camp, ce qui n'y tient plus passe à la réserve. Rien ne se perd :
-## loin du camp, ce qu'on vient de fabriquer alourdit le sac au-delà de sa limite.
-func ajouter(gain: Dictionary) -> void:
+## loin du camp, ce qu'on vient de fabriquer alourdit le sac au-delà de sa limite. « ages » : la garde de
+## ce gain (scripts/conservation.gd) quand il a déjà passé du temps ailleurs ; sinon il est frais.
+func ajouter(gain: Dictionary, ages: Dictionary = {}) -> void:
 	for id in gain:
 		var n := int(gain[id])
 		if n < 0:
@@ -1559,21 +1617,31 @@ func ajouter(gain: Dictionary) -> void:
 			continue
 		if not ressources_connues.has(id):
 			ressources_connues[id] = false      # une page de plus au livre des ressources
+		var vieux: Array = Conservation.plus_vieux(ages, id, n)
 		if portee_stock == "tribu" and capacite_reserve > 0.0:
-			reserve[id] = int(reserve.get(id, 0)) + n
+			_entrer(reserve, id, n, vieux)
 			continue
 		var au_sac := mini(n, place_au_sac(id)) if au_camp else n
 		if au_sac > 0:
-			inventaire[id] = quantite_sac(id) + au_sac
+			_entrer(inventaire, id, au_sac, Conservation.plus_vieux({id: vieux}, id, au_sac))
 			_equiper_si_utile(id)
 			_porter_si_utile(id)
 		if n > au_sac:
-			reserve[id] = int(reserve.get(id, 0)) + n - au_sac
+			_entrer(reserve, id, n - au_sac, vieux if au_sac == 0 else [])
 	inventaire_change.emit()
 	if acteur != 0:
 		pour_un_joueur.emit(acteur, "gain", gain.duplicate())
 		return
 	ressources_gagnees.emit(gain)
+
+
+## Pose n unités de id quelque part, avec l'âge qu'elles ont déjà (le reste est frais).
+func _entrer(lieu: Dictionary, id: String, n: int, lots: Array = []) -> void:
+	var garde = _garde_de(lieu)
+	if garde != null and not lots.is_empty():
+		Conservation.accorder(garde, lieu, id)
+		Conservation.poser(garde, id, lots)
+	lieu[id] = int(lieu.get(id, 0)) + n
 
 
 # ------------------------------------------------------------------ poids du sac
@@ -1659,8 +1727,10 @@ func deposer(id: String, n: int, sans_limite := false) -> int:
 		k = mini(k, int(floor(place_reserve() / maxf(0.01, poids(id)) + 0.001)))
 	if k <= 0:
 		return 0
+	Conservation.accorder(garde_sac, inventaire, id)
+	var ages := Conservation.plus_vieux(garde_sac, id, k)
 	_oter(inventaire, id, k)
-	reserve[id] = int(reserve.get(id, 0)) + k
+	_entrer(reserve, id, k, ages)
 	_prevenir_hote("deposer", [id, k, sans_limite])
 	inventaire_change.emit()
 	return k
@@ -1668,9 +1738,11 @@ func deposer(id: String, n: int, sans_limite := false) -> int:
 
 ## De la réserve au sac : au plus n unités de id, dans la limite du poids. Renvoie le nombre pris.
 func reprendre(id: String, n: int) -> int:
+	Conservation.accorder(garde_reserve, reserve, id)
+	var ages := Conservation.plus_vieux(garde_reserve, id, mini(n, place_au_sac(id)))
 	var k := _oter(reserve, id, mini(n, place_au_sac(id)))
 	if k > 0:
-		inventaire[id] = quantite_sac(id) + k
+		_entrer(inventaire, id, k, ages)
 		_equiper_si_utile(id)
 		_porter_si_utile(id)
 		_prevenir_hote("reprendre", [id, k])
@@ -1692,6 +1764,12 @@ func tout_deposer(sans_limite := false) -> Dictionary:
 			if k > 0:
 				fait[id] = k
 	return fait
+
+
+## L'âge des n plus vieux de id dans le sac, pour ce qui le reçoit.
+func ages_du_sac(id: String, n: int) -> Array:
+	Conservation.accorder(garde_sac, inventaire, id)
+	return Conservation.plus_vieux(garde_sac, id, n)
 
 
 ## Pose à terre au plus n unités de id (hors du camp, pour s'alléger). Renvoie le nombre posé.
@@ -2286,7 +2364,7 @@ func _reprendre_ages(d: Dictionary) -> void:
 
 func vers_dict() -> Dictionary:
 	return {"graine": graine, "version_monde": version_monde, "temps_jeu": temps_jeu, "inventaire": inventaire.duplicate(),
-		"reserve": reserve.duplicate(), "cite": cite.duplicate(true),
+		"reserve": reserve.duplicate(), "garde_sac": garde_sac.duplicate(true), "garde_reserve": garde_reserve.duplicate(true), "cite": cite.duplicate(true),
 		"membres": membres.duplicate(true), "prochain_id": prochain_id, "attente_naissance": _attente_naissance,
 		"gestion_tribu": gestion_tribu, "etat_tribu": etat_tribu, "perte_du_jour": perte_du_jour, "aubes_au_camp": aubes_au_camp, "jour": jour,
 		"recettes_connues": recettes_connues.keys(), "ressources_connues": ressources_connues.duplicate(), "evenements_vus": evenements_vus.keys(), "equipement": equipement.duplicate(), "tenue": tenue.duplicate(), "gourde": gourde.duplicate(),
@@ -2331,6 +2409,12 @@ func depuis_dict(d: Dictionary) -> void:
 	reserve.clear()
 	for id in d.get("reserve", {}):
 		reserve[str(id)] = int(d["reserve"][id])
+	# une partie d'avant l'usure des vivres : tout y est frais
+	garde_sac = Conservation.relire(d.get("garde_sac", {}))
+	garde_reserve = Conservation.relire(d.get("garde_reserve", {}))
+	_vieilli_a = temps_jeu
+	_pertes = {}
+	_annonce_perte = 0.0
 	cite = d.get("cite", {}).duplicate(true)
 	if not invite:                 # chez un invité, camp.maj_reserve les tient à jour
 		au_camp = false
@@ -2370,6 +2454,7 @@ func depuis_dict(d: Dictionary) -> void:
 		var s := {"inventaire": {}, "equipement": _reprendre_barre(d["sacs"][id].get("equipement", {})),
 			"case_main": str(d["sacs"][id].get("case_main", "case1"))}
 		s["tenue"] = d["sacs"][id].get("tenue", {}).duplicate()
+		s["garde"] = Conservation.relire(d["sacs"][id].get("garde", {}))
 		s["gourde"] = d["sacs"][id].get("gourde", {}).duplicate()
 		for x in d["sacs"][id].get("inventaire", {}):
 			s["inventaire"][str(x)] = int(d["sacs"][id]["inventaire"][x])

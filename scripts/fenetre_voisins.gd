@@ -2,7 +2,8 @@ class_name FenetreVoisins
 extends RefCounted
 ## Fenêtre des voisins de la cité (data/diplomatie.json) : la liste de ceux qu'on connaît, puis pour chacun
 ## son humeur, ce qui nous lie et ce qu'on peut faire ; avant une campagne, les forces en présence.
-## Ouverte par hud._remplir avec un argument : null (la liste), {"v": clé} ou {"v": clé, "campagne": id}.
+## Ouverte par hud._remplir avec un argument : null (la liste), {"v": clé}, {"v": clé, "campagne": id} ou
+## {"v": clé, "page": "caravane"} (scripts/fenetre_caravane.gd).
 ## La logique est dans scripts/diplomatie.gd.
 
 const LARGEUR := 312.0
@@ -21,8 +22,10 @@ func _init(h: CanvasLayer) -> void:
 func remplir(boite: Control, arg) -> void:
 	boite.add_theme_constant_override("separation", 4)
 	if arg is Dictionary and not diplo.voisin(str(arg.get("v", ""))).is_empty():
-		if arg.has("campagne"):
-			_campagne(boite, str(arg["v"]), str(arg["campagne"]))
+		if arg.has("page"):
+			FenetreCaravane.new(hud).preparer(boite, arg)
+		elif arg.has("campagne"):
+			_campagne(boite, str(arg["v"]), str(arg["campagne"]), str(arg.get("par", "")))
 		else:
 			_un_voisin(boite, str(arg["v"]))
 	else:
@@ -84,6 +87,17 @@ func _laisser_passer(c: Control) -> void:
 		x.mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 
+## La fenêtre se refait quand quelque chose arrive pendant qu'on la lit (à plusieurs, le temps court).
+func _se_refaire(boite: Control) -> void:
+	var refaire := func():
+		if is_instance_valid(boite) and hud._panneau_nom == "voisins":
+			hud._remplir(hud._panneau_arg)
+	diplo.change.connect(refaire, CONNECT_ONE_SHOT | CONNECT_DEFERRED)
+	boite.tree_exiting.connect(func():
+		if diplo.change.is_connected(refaire):
+			diplo.change.disconnect(refaire))
+
+
 static func blason(x: Dictionary) -> String:
 	return "ui/voisins/blason_%d.png" % int(x["blason"])
 
@@ -92,6 +106,28 @@ func _liens(boite: Control, x: Dictionary, cote: float) -> void:
 	for id in ["commerce", "alliance", "vassal", "guerre"]:
 		if x[id]:
 			_image(boite, "ui/voisins/%s.png" % {"vassal": "tribut"}.get(id, id), cote, str(v[id]))
+
+
+static func icone(id: String) -> String:
+	return "ui/vivres.png" if id == "vivres" else Donnees.icone_ressource(id)
+
+
+static func _nom(id: String) -> String:
+	return "vivres" if id == "vivres" else Donnees.nom_ressource(id)
+
+
+## Ce qui part contre ce qui vient : {"emporte", "n", "rapporte", "m"}.
+func _troc(boite: Control, m: Dictionary) -> void:
+	var troc := _rangee(boite)
+	troc.name = "Troc"
+	troc.alignment = BoxContainer.ALIGNMENT_CENTER
+	for k in [["emporte", "n"], ["rapporte", "m"]]:
+		if k[1] == "m":
+			_image(troc, "ui/voisins/troc.png", 24.0)
+		_image(troc, icone(m[k[0]]), 24.0, _nom(m[k[0]]))
+		var n: Label = hud._ligne(troc, str(int(m[k[1]])), "ciel_4", 0)
+		n.autowrap_mode = TextServer.AUTOWRAP_OFF
+		n.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 
 
 func _genre(x: Dictionary) -> String:
@@ -214,14 +250,7 @@ func _un_voisin(boite: Control, cle: String) -> void:
 	pied.add_theme_constant_override("separation", 6)
 	boite.add_child(pied)
 	_bouton(pied, str(v["retour_liste"]), 80, func(): _aller(null))
-	# la fenêtre se refait quand quelque chose arrive pendant qu'on la lit (à plusieurs, le temps court)
-	var refaire := func():
-		if is_instance_valid(boite) and hud._panneau_nom == "voisins":
-			hud._remplir(hud._panneau_arg)
-	diplo.change.connect(refaire, CONNECT_ONE_SHOT | CONNECT_DEFERRED)
-	boite.tree_exiting.connect(func():
-		if diplo.change.is_connected(refaire):
-			diplo.change.disconnect(refaire))
+	_se_refaire(boite)
 
 
 ## L'humeur : son visage, son nom, et une jauge de la guerre à l'amitié.
@@ -247,8 +276,65 @@ func _en_route(boite: Control, e: Dictionary) -> void:
 	l.alignment = BoxContainer.ALIGNMENT_CENTER
 	_image(l, str(a["icone"]), 16.0)
 	var reste := float(e["d"]) - float(e["t"])
-	var texte := str(v["en_route"]) % [str(a["nom"]).to_lower(), ceili(reste)] if reste > 0.0 else str(v["retour"]) % ceili(reste + float(e["d"]))
+	if e["id"] == "caravane" or e.get("attend", false):
+		_petit(hud._ligne(l, _dit_caravane(e, reste), "sable_3", 0)).autowrap_mode = TextServer.AUTOWRAP_OFF
+		return
+	var texte := str(v["en_route"]) % [str(a["nom"]).to_lower(), ceili(reste)] if reste > 0.0 else str(v["retour" if e.has("n") else "retour_messager"]) % ceili(reste + float(e["d"]))
 	_petit(hud._ligne(l, texte, "sable_3", 0)).autowrap_mode = TextServer.AUTOWRAP_OFF
+
+
+func _dit_caravane(e: Dictionary, reste: float) -> String:
+	var t: Dictionary = Donnees.caravanes["textes"]
+	if e.get("attend", false):
+		return str(t["attend"])
+	if e.get("vient", false):
+		return str(t["vient"]) % ceili(reste) if reste > 0.0 else str(t["sejour" if float(e.get("halte", 0.0)) > 0.0 else "repart"])
+	return str(t["aller"]) % ceili(reste) if reste > 0.0 else str(t["retour"]) % ceili(reste + float(e["d"]))
+
+
+## Par où passer : la route ou la mer si l'on a les deux, et ce qui barre le chemin. Un pont manquant se montre
+## sur la carte. Rend le moyen retenu.
+func _chemin(boite: Control, cle: String, par: String, arg: Dictionary, suite := "") -> String:
+	var c: Node = diplo.caravanes
+	var t: Dictionary = Donnees.caravanes["textes"]
+	var moyens: Array = c.moyens(cle)
+	if not par in moyens:
+		var ouverts: Array = moyens.filter(func(m): return c.porteurs[m].refus(cle) == "")
+		par = str(ouverts[0] if not ouverts.is_empty() else moyens[0])
+	c.regarder(cle)
+	var non: String = c.porteurs[par].refus(cle)
+	var gues: Array = c.porteurs[par].itineraire(cle)["gues"]
+	var l := _rangee(boite)
+	l.name = "Chemin"
+	l.alignment = BoxContainer.ALIGNMENT_CENTER
+	for m in moyens if moyens.size() > 1 else []:
+		var decl: Dictionary = Donnees.caravanes["moyens"][m]
+		var b := _bouton(l, "", 30, func(): _aller(arg.merged({"par": m}, true)))
+		b.name = "Par_" + m
+		b.toggle_mode = true
+		b.button_pressed = m == par
+		b.tooltip_text = str(decl["nom"])
+		b.icon = Donnees.texture(str(decl["icone"]))
+		b.expand_icon = true
+		b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	if not gues.is_empty():
+		_image(l, "ui/voisins/pont_manque.png", 24.0)
+	if non != "" or suite != "":
+		var mot: Label = _petit(hud._ligne(l, non if non != "" else suite, "sable_3" if non != "" else "ciel_4", 0))
+		mot.autowrap_mode = TextServer.AUTOWRAP_OFF
+		mot.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	if not gues.is_empty():
+		_bouton(l, str(t["marquer"]), 70, func(): _marquer(gues)).name = "Marquer"
+	return par
+
+
+## Une croix sur la carte à chaque passage d'eau sans pont.
+func _marquer(gues: Array) -> void:
+	var atlas: RefCounted = hud.partie.monde.atlas
+	for g in gues:
+		if not atlas.epingles.values().any(func(e): return Vector2(e["x"], e["y"]).distance_to(g["p"]) < 60.0):
+			atlas.epingler("croix", g["p"])
+	hud.partie.monde.cite.prevenir(str(Donnees.caravanes["textes"]["marque" if gues.size() == 1 else "marques"]))
 
 
 func _demande(boite: Control) -> void:
@@ -257,6 +343,9 @@ func _demande(boite: Control) -> void:
 	_image(l, str(i["icone"]), 32.0)
 	var q: Label = hud._ligne(l, diplo.question(), "ciel_4", LARGEUR - 40.0)
 	q.add_theme_font_size_override("font_size", 10)
+	var d: Dictionary = diplo.demande()
+	if d["id"] == "marche":
+		_troc(boite, {"emporte": d["prend"], "n": d["pn"], "rapporte": d["donne"], "m": d["dn"]})
 	var b := HBoxContainer.new()
 	b.alignment = BoxContainer.ALIGNMENT_CENTER
 	b.add_theme_constant_override("separation", 8)
@@ -264,7 +353,7 @@ func _demande(boite: Control) -> void:
 	var cle: String = diplo.demande()["v"]
 	var oui := _bouton(b, str(v["accepter"]), 90, func(): diplo.agir(cle, "oui"), diplo.peut_accepter())
 	if oui.disabled:
-		hud.expliquer(oui, func(): return str(Donnees.diplomatie["refus"]["vivres"]))
+		hud.expliquer(oui, func(): return str(Donnees.diplomatie["refus"]["manque"]) % _nom(d["prend"]) if d["id"] == "marche" else str(Donnees.diplomatie["refus"]["vivres"]))
 	_bouton(b, str(v["refuser"]), 90, func(): diplo.agir(cle, "non"))
 
 
@@ -301,12 +390,14 @@ func _geste(grille: Control, cle: String, a: Dictionary) -> void:
 	b.pressed.connect(func():
 		if a.get("campagne", false):
 			_aller({"v": cle, "campagne": a["id"]})
+		elif a.get("page", false):
+			_aller({"v": cle, "page": a["id"]})
 		elif diplo.agir(cle, a["id"]):
 			Sons.interface("ouvrir"))
 
 
 # ------------------------------------------------------------------ avant une campagne
-func _campagne(boite: Control, cle: String, id: String) -> void:
+func _campagne(boite: Control, cle: String, id: String, par: String) -> void:
 	var x: Dictionary = diplo.voisin(cle)
 	var a: Dictionary = diplo.action(id)
 	hud._titre(boite, "%s : %s" % [a["nom"], x["nom"]])
@@ -325,7 +416,10 @@ func _campagne(boite: Control, cle: String, id: String) -> void:
 		n.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	var bas: Label = _petit(hud._ligne(boite, str(a["aide"]) + " " + str(v["defense_vide"]), "ciel_3", LARGEUR))
 	bas.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	par = _chemin(boite, cle, par, {"v": cle, "campagne": id})
 	var pourquoi: String = diplo.refus(cle, id)
+	if pourquoi == "":
+		pourquoi = diplo.caravanes.porteurs[par].refus(cle)
 	var mini_: int = int(Donnees.diplomatie["campagne"]["soldats_min"])
 	var choix := HBoxContainer.new()
 	choix.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -336,7 +430,7 @@ func _campagne(boite: Control, cle: String, id: String) -> void:
 		var col := VBoxContainer.new()
 		choix.add_child(col)
 		var b := _bouton(col, str(v[c[0]]) % n, 120, func():
-			if diplo.agir(cle, id, n):
+			if diplo.agir(cle, id, n, {"par": par}):
 				Sons.interface("ouvrir")
 				_aller({"v": cle}), pourquoi == "" and n >= mini_)
 		if b.disabled:
@@ -349,6 +443,7 @@ func _campagne(boite: Control, cle: String, id: String) -> void:
 	pied.alignment = BoxContainer.ALIGNMENT_CENTER
 	boite.add_child(pied)
 	_bouton(pied, str(v["retour_liste"]), 80, func(): _aller({"v": cle}))
+	_se_refaire(boite)
 
 
 # ------------------------------------------------------------------ la jauge d'humeur

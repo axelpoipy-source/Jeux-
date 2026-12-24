@@ -407,7 +407,35 @@ func _verifier_deplacer(cite: Node) -> void:
 	verifier(not _partie.monde.libre(ou - Vector2(0, 8), 4.0) and not cite.reserve(avant - Vector2(0, 20)), "ses murs ont suivi")
 	verifier(cite.rue_de(int(l["q"])) != null, "elle a son bout de rue")
 	verifier(cite.deplacer(l, avant), "et elle peut revenir")
+	_verifier_retours(cite)
 	_verifier_places(cite)
+
+
+## Glissée juste à côté puis ramenée, chaque maison retrouve sa place, rue devant, maisons autour ou cour
+## comprises (critique du 24/12) ; et tout refus dit ce qui gêne.
+func _verifier_retours(cite: Node) -> void:
+	var vus := 0
+	var revenus := 0
+	var cours := 0
+	for l in cite.lots():
+		var avant: Vector2 = cite._pos(l)
+		var cour := int(l.get("c", 0))
+		for d in [Vector2(0, -44), Vector2(0, -90), Vector2(60, 0), Vector2(-30, 50)]:
+			if not cite.deplacer(l, avant + d):
+				continue
+			vus += 1
+			var ou: Vector2 = cite.place_visee(l, avant + Vector2(5, -4))
+			var dit: String = cite.refus_deplacer(l, ou)
+			if ou == avant and dit == "" and cite.deplacer(l, ou):
+				revenus += 1
+				cours += 1 if int(l["c"]) != cour else 0
+			else:
+				print("    refus : %s, %s %s" % [dit, l["t"], avant])
+			break
+	verifier(vus > 5 and revenus == vus and cours == 0, "une maison ramenée retrouve sa place et sa cour (%d sur %d)" % [revenus, vus])
+	var a: Dictionary = cite.lots()[0]
+	var b: Dictionary = cite.lots()[1]
+	verifier(cite.refus_deplacer(a, cite._pos(b)) == str(cite.conf()["vue"]["refus"]["pris"]), "un refus dit ce qui gêne")
 
 
 ## La route pavée va d'un point à un autre, s'accroche aux rues, se bâtit avec de la pierre et sert vraiment.

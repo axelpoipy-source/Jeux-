@@ -19,7 +19,7 @@ Suite du « Pont vers l'Antiquité » (`docs/arbre-prehistoire.md`). Ordre réel
 | `lois_ecrites` | Lois écrites (Ur-Nammu, Hammurabi) | 4 100 | Âge du bronze | poids et mesures | tablette gravée, balance | dresser la stèle | stèle des lois (+2 état de la tribu par jour) |
 | `soufflet` | Soufflet de forge (tombe de Rekhmirê) | 3 450 | Âge du bronze | bronze | bronze allié, cuir | coudre un soufflet | four de fondeur : 2 cuivres ou 2 bronzes par fournée ; deux soufflets pour le bas fourneau |
 | `roue` | Roue (Ljubljana) | 5 150 | Âge du bronze | bronze | arbre abattu, hache de bronze coulée | tailler 2 roues ; bâtir une charrette | charrette (+2 bois par jour) ; tour de potier (2 pots par fournée) |
-| `irrigation` | Irrigation (Sumer) | 5 000 | Âge du bronze | agriculture, bronze | récolte, champ semé | creuser un canal ; récolter 3 fois | champs à récolte doublée |
+| `irrigation` | Irrigation (Sumer) | 5 000 | Âge du bronze | agriculture, bronze | récolte, champ semé | creuser un canal ; récolter 3 fois | champs : 3 grains par case au lieu de 2 |
 | `commerce_etain` | Commerce de l'étain | 4 500 | Âge du bronze | roue, écriture | marchands rencontrés | 3 échanges ; bâtir un comptoir | échanges avec les caravanes ; comptoir au camp |
 | `voile` | Voile (Égypte, Mésopotamie) | 5 200 | Âge du bronze | pirogue, tissage, bronze | bord de mer ou de lac | tisser une voile | voile au sac : on navigue 1,7 fois plus vite (`navigation.voile`) |
 | `orfevrerie` | Orfèvrerie (Varna, Ur) | 4 600 | Âge du bronze | bronze, parure | pépite d'or extraite (falaise de quartz aurifère, rare) | marteler un torque | bijoux d'or, très prisés des marchands |
@@ -62,7 +62,7 @@ Deuxième partie (23/12) : la vie quotidienne de l'âge du bronze.
 
 | Savoir | Parent | Il y a | Effet |
 |---|---|---|---|
-| Araire | irrigation | 4 800 ans (Kalibangan) | champ : 5 grains par passage au lieu de 4 |
+| Araire | irrigation | 4 800 ans (Kalibangan) | champs : 4 grains par case au lieu de 3, terre bêchée plus vite |
 | Bains et égouts | briques | 4 600 ans (Mohenjo-Daro) | grand bain : santé, la tribu va mieux chaque jour |
 | Pain au levain | araire | 4 500 ans (Gizeh) | four à pain (tâche Cuisine) : 2 farines + 1 bois → 3 pains |
 | Disque du ciel | orfèvrerie | 3 600 ans (Nebra) | savoirs suivants 5 % moins chers |

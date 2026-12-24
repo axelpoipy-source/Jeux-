@@ -18,8 +18,8 @@ L'âge lui-même ne change pas.
 | id | Nom | Il y a | Époque | Prérequis | Éclairé par | Objectifs | Effet |
 |---|---|---|---|---|---|---|---|
 | `moulin_eau` | Moulin à eau (Barbegal) | 1 900 | Antiquité classique (âge antiquite) | roue, géométrie, mouture | farine moulue, canal creusé | moudre 2 fois au moulin | moulin au bord de l'eau : 4 grains → 4 farines |
-| `charrue_lourde` | Charrue lourde à versoir | 1 400 | Moyen Âge | moulin à eau (le fer est déjà acquis : l'alphabet l'exige) | récolte | forger un soc ; 2 récoltes | champs : récolte triplée |
-| `assolement_triennal` | Assolement triennal | 1 220 | Moyen Âge | charrue lourde | récolte | 3 récoltes | champs : blé, orge, avoine et chou |
+| `charrue_lourde` | Charrue lourde à versoir | 1 400 | Moyen Âge | moulin à eau (le fer est déjà acquis : l'alphabet l'exige) | récolte | forger un soc ; 2 récoltes | champs : 5 grains par case, terre ouverte plus vite |
+| `assolement_triennal` | Assolement triennal | 1 220 | Moyen Âge | charrue lourde | récolte | 3 récoltes | champs : 6 grains par case |
 | `collier_epaule` | Collier d'épaule | 1 100 | Moyen Âge | charrue lourde | charrette bâtie, soc forgé | coudre un collier | chantiers 15 % plus courts |
 | `moulin_vent` | Moulin à vent sur pivot | 830 | Moyen Âge | moulin à eau, charrue lourde | farine moulue au moulin | bâtir un moulin à vent | moulin n'importe où : 4 grains → 5 farines |
 

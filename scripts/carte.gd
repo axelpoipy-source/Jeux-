@@ -27,6 +27,7 @@ var embrases: Dictionary = {}           # arbres en feu (ils réchauffent), voir
 var repousse := Repousse.new(self)     # ce qu'on a ramassé revient ailleurs, plus tard (scripts/repousse.gd)
 var places: Array = []                  # objets posés par le joueur (feu, abri…)
 var camp: Node = null                   # système du campement (scripts/camp.gd), tenu par la partie
+var champs: Champs = null               # la terre bêchée et ce qui y pousse (scripts/champs.gd)
 var cite: Node2D = null                 # la cité : quartiers, habitants, rues (scripts/cite.gd)
 var enceinte: Enceinte = null           # palissades et clôtures (scripts/enceinte.gd)
 var maraude: Node = null                # la bête qui vole la nuit dans la réserve (scripts/maraude.gd)
@@ -101,6 +102,9 @@ func construire(graine: int) -> void:
 	if Souffle.trop():
 		await Souffle.pause()
 	atlas = Atlas.new(self)
+	champs = Champs.new()
+	champs.preparer(self)
+	add_child(champs)
 	enceinte = Enceinte.new()
 	enceinte.configurer(self)
 	add_child(enceinte)
@@ -645,6 +649,10 @@ func _poser(e: Dictionary, o: Dictionary) -> void:
 	if cite != null and cite.reserve(o["pos"]) and not def_carte(o["id"]).has("comportement") \
 			and not def_carte(o["id"]).has("passage"):
 		return
+	# les pistes des caravanes restent dégagées
+	if cite != null and cite.diplomatie != null and cite.diplomatie.caravanes.reserve(o["pos"], def_carte(o["id"])) \
+			and not def_carte(o["id"]).has("comportement") and not def_carte(o["id"]).has("passage"):
+		return
 	# une tanière ne sort pas de terre au milieu d'un camp bâti avant elle, et nul ne s'installe dans une
 	# grotte visitée quand elles n'avaient pas encore d'habitant attitré
 	if o.has("emprise") and places.any(func(b): return is_instance_valid(b) and o["emprise"].has_point(b.position)):
@@ -743,6 +751,7 @@ func brancher_cycle(c: Node) -> void:
 	cycle = c
 	for calque in _sol:
 		calque.material = c.materiau_sol(calque.get_meta("tapis"))
+	champs.brancher_cycle(c)
 	if _sentiers:
 		_sentiers.material = c.materiau_saison
 	for o in _tous():
@@ -988,7 +997,7 @@ func touche_l_eau(r: Rect2) -> bool:
 			mouille = mouille or sommet(i, j)[1] != 0
 	if not mouille:               # le cas courant : aucune eau autour, rien à sonder
 		return false
-	var n := Vector2i((r.size / 5.0).ceil()).max(Vector2i.ONE)
+	var n := Vector2i((r.size / 3.0).ceil()).max(Vector2i.ONE)
 	for j in n.y + 1:
 		for i in n.x + 1:
 			if eau_a(r.position + r.size * Vector2(float(i) / n.x, float(j) / n.y)) != 0:
@@ -1781,6 +1790,9 @@ func objet_sous(p: Vector2) -> Node:
 		if v > note or (v > 0 and v == note and o.position.y > meilleur.position.y):
 			meilleur = o
 			note = v
+	var culture: Node = champs.sous(p)
+	if culture != null and (meilleur == null or meilleur.rayon_solide <= 0.0 and not places.has(meilleur) and not meilleur.def.has("comportement")):
+		return culture
 	if meilleur:
 		return meilleur
 	if voile and derriere:
@@ -2107,6 +2119,9 @@ func changements() -> Dictionary:
 	if nus.size() != _dit.get("nus", 0):
 		res["nus"] = _nus_en_liste(_dit.get("nus", 0))
 		_dit["nus"] = nus.size()
+	var ch := champs.changements()
+	if not ch.is_empty():
+		res["champs"] = ch
 	var rv := repousse.changements()
 	if not rv.is_empty():
 		res["revenus"] = rv
@@ -2135,6 +2150,7 @@ func appliquer_changements(d: Dictionary) -> void:
 	for c in d.get("retires", []):
 		retires[c] = true
 	_nus_de_liste(d.get("nus", []))
+	champs.appliquer(d.get("champs", []))
 	var ep: Dictionary = d.get("epuises", {})
 	var rep: Array = d.get("repousses", [])
 	var en: Dictionary = d.get("entailles", {})
@@ -2204,6 +2220,8 @@ func trouver(r: Dictionary) -> Node:
 	var p: Vector2 = r["pos"] if r.get("pos") is Vector2 and r["pos"].is_finite() else Vector2.INF
 	if p == Vector2.INF or not Donnees.objets.has(id):
 		return null
+	if cle == "_parcelle":
+		return champs.trouver(r)
 	if cle.begins_with("_"):
 		var eau: Node2D = _eau_salee if id == "eau_mer" else sol_a_nu if id == "sol_a_nu" else _eau_douce
 		eau.position = p
@@ -2264,7 +2282,7 @@ func placer_betes(d: Dictionary) -> void:
 ## Demande d'Axel (18/12) : les bâtiments s'intègrent à ce qui les entoure. Sous chaque bâtiment
 ## (data/carte/generation.json « assises »), une plaque de sol tassé dans les teintes du terrain de
 ## la case, l'herbe couchée au bord ; une touffe (herbe, congère, sable, cailloux) à chaque pied des
-## murs ; une ombre plus large ; une teinte du terrain à peine posée sur le bâtiment. Tout découle
+## murs ; pas d'ombre (Axel, 24/12) ; une teinte du terrain à peine posée sur le bâtiment. Tout découle
 ## de la position et de la graine : rien à sauvegarder, l'assise revient avec le bâtiment.
 var _sentiers: Node2D = null
 var _sentiers_sales := false
@@ -2434,7 +2452,7 @@ func vers_dict() -> Dictionary:
 			p.append({"id": o.def["id"], "x": o.position.x, "y": o.position.y, "etat": o.vers_dict()})
 	return {"etats": etats, "retires": retires.keys(), "nus": _nus_en_liste(), "places": p, "traces": traces.vers_liste(), "repousse": repousse.vers_dict(),
 		"atlas": atlas.vers_dict(), "grottes": gen.grottes, "interieurs": gen.interieurs, "depart": [gen.depart.x, gen.depart.y],
-		"vivant": vivant.vers_dict() if vivant != null else {}, "maraude": maraude.vers_dict() if maraude != null else {}}
+		"vivant": vivant.vers_dict() if vivant != null else {}, "champs": champs.vers_dict(), "maraude": maraude.vers_dict() if maraude != null else {}}
 
 
 func depuis_dict(d: Dictionary) -> void:
@@ -2450,7 +2468,10 @@ func depuis_dict(d: Dictionary) -> void:
 		retires[c] = true
 	_nus_de_liste(d.get("nus", []))
 	repousse.depuis_dict(d.get("repousse", {}))
+	champs.depuis_dict(d.get("champs", {}))
 	for e in Enceinte.renouer(d.get("places", [])):
+		if champs.reprendre_ancien(e):
+			continue
 		# un plan dont la recette n'existe plus (l'enclos tout fait d'avant le 24/12)
 		var rec := str(e.get("etat", {}).get("chantier", {}).get("recette", ""))
 		if rec != "" and not Donnees.recettes.any(func(r): return r["id"] == rec):

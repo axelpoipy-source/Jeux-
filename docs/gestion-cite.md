@@ -29,7 +29,8 @@ et des paysans ; une transition en trois temps.
   Les parcelles vertes ou claires seront bâties, les rouges non, et une phrase dit pourquoi (déjà pris, eau, bâtiment…).
   Un simple toucher pose une seule parcelle. Ce qui attend ses bâtisseurs garde son cadre et son signe, vu d'en haut.
   Les Ateliers viennent avec le savoir des briques. « Retirer » demande un second toucher pour ce qui est bâti. Les arbres sont abattus quand le chantier commence.
-- **Bâtiments** : la fenêtre d'avant, pour les grands bâtiments ; ils se posent dans toute la cité et les
+- **Bâtiments** : la fenêtre d'avant, pour les grands bâtiments ; ils se posent dans toute la cité (le plan paraît à la première place libre près de ce qu'on regarde,
+  arbres et rochers sont rasés) et les
   bâtisseurs les montent d'abord, avec les matières de la cité puis celles de la tribu.
 - **Métiers** : paysans, bâtisseurs, bûcherons, carriers, artisans (briques), scribes (écriture). La cité se
   répartit seule ; le joueur peut fixer un nombre, « auto » le rend.
@@ -91,7 +92,7 @@ son dessin (« boite », `cite.taille_boite`). Réglages « trace » de chaque q
 
 Aucun quadrillage dans la vue du ciel (Axel, 24/12) : ce qui attend ses bâtisseurs, ce qu'on trace et ce qu'on déplace se
 voit en silhouette. « Déplacer » prend une maison, un champ ou un atelier, fini ou non, et le pose où l'on veut, jamais
-sur un autre (`cite.deplacer`). Un grand bâtiment fini ne bouge pas (règle du 23/12).
+sur un autre (`cite.deplacer`). Un grand bâtiment fini ne bouge pas (règle du 23/12). Un bâtiment déplacé retient sa place d'origine (« o », « og » du lot) : ramené tout près, il s'y recale et l'accepte toujours, sauf l'eau ou quelqu'un dessus. Pendant le geste, la barre du haut dit ce qui gêne (`data/cite.json` « refus »).
 
 **Route pavée** (Axel, 24/12) : avec les voies pavées, elle se tire d'un point à un autre (`scripts/routes_cite.gd`,
 « route » dans `data/cite.json`). Ses bouts s'accrochent aux rues, aux routes, au feu et aux villages voisins ; elle
