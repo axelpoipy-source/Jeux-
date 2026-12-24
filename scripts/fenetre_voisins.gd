@@ -136,6 +136,11 @@ func _tableau(boite: Control, x: Dictionary, taille: Vector2, coin := "coin") ->
 	vue.region = Rect2(Vector2(d[coin][0], d[coin][1]) / float(Donnees.ECHELLE_ART), taille)
 	if coin == "coin":
 		vue.region.position.y += roundf((84.0 - taille.y) * 0.6)      # un bandeau bas montre les toits plutôt que le ciel
+	return _encadrer(boite, vue)
+
+
+## N'importe quelle image dans le cadre de l'âge, à trois filets.
+func _encadrer(boite: Control, vue: Texture2D) -> TextureRect:
 	var h: Dictionary = hud._habillage()
 	var parent := boite
 	for teinte in [h.get("trait_ombre", "brun_1"), h.get("trait", "terre_4"), h.get("trait_ombre", "brun_1")]:
@@ -159,7 +164,15 @@ func _tableau(boite: Control, x: Dictionary, taille: Vector2, coin := "coin") ->
 ## Une page s'ouvre sur le décor du voisin, son nom écrit dessus ; « bandeau » : la hauteur de la bande sombre
 ## du bas, où se lisent les détails (rendue, avec ses marges).
 func _enseigne(boite: Control, x: Dictionary, titre: String, haut: float, bandeau := 0.0) -> Control:
-	var image := _tableau(boite, x, Vector2(LARGEUR - 6.0, haut))
+	return _titrer(_tableau(boite, x, Vector2(LARGEUR - 6.0, haut)), titre, haut, bandeau)
+
+
+## La même, sur une image à nous : le port vu du large.
+func _bandeau(boite: Control, chemin: String, titre: String, haut: float, bandeau := 0.0) -> Control:
+	return _titrer(_encadrer(boite, Donnees.texture(chemin)), titre, haut, bandeau)
+
+
+func _titrer(image: TextureRect, titre: String, haut: float, bandeau: float) -> Control:
 	image.name = "Enseigne"
 	var h: Dictionary = hud._habillage()
 	var mot := Label.new()

@@ -277,7 +277,7 @@ func _au_port(hud: Node, cite: Node, p: Vector2) -> void:
 	await images(24)
 	await prendre("4_fenetre")
 	for d in hud.root.find_children("Liste", "", true, false) if hud.get("root") else hud.find_children("Liste", "", true, false):
-		d.scroll_vertical = 420
+		d.scroll_vertical = 760
 	await images(6)
 	await prendre("4_fenetre_bas")
 	hud.fermer_panneau()

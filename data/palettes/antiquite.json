@@ -550,6 +550,9 @@
     "ui/voisins/troc.png",
     "ui/marine/tableau_port.png",
     "ui/voisins/tribut_petit.png",
-    "ui/voisins/troc_petit.png"
+    "ui/voisins/troc_petit.png",
+    "ui/marine/ancre_petit.png",
+    "ui/marine/canon_petit.png",
+    "ui/marine/poissons_petit.png"
   ]
 }

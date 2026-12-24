@@ -18,15 +18,13 @@ func _init(h: CanvasLayer) -> void:
 
 func remplir(boite: Control, _arg) -> void:
 	boite.add_theme_constant_override("separation", 4)
-	hud._titre(boite, str(mots["titre"]))
+	_tableau_du_port(boite)
 	var defile := Defile.new()
 	defile.name = "Liste"
 	var liste := VBoxContainer.new()
 	liste.add_theme_constant_override("separation", 3)
 	defile.add_child(liste)
 	boite.add_child(defile)
-	_tableau_du_port(liste)
-	_etat_du_port(liste)
 	var flotte: Array = m.navires().duplicate()
 	flotte.reverse()
 	if not flotte.is_empty():
@@ -38,7 +36,7 @@ func remplir(boite: Control, _arg) -> void:
 	types.reverse()                             # le plus récent d'abord
 	for t in types:
 		_type(liste, t)
-	defile.custom_minimum_size = Vector2(LARGEUR + 8.0, hud._taille_ecran().y - 92.0)
+	defile.custom_minimum_size = Vector2(LARGEUR + 8.0, hud._taille_ecran().y - 136.0)
 	_refaire_quand_ca_change(boite)
 
 
@@ -52,42 +50,25 @@ func _refaire_quand_ca_change(boite: Control) -> void:
 			m.change.disconnect(refaire))
 
 
-## Le port et sa flotte vus du large, dans un cadre.
+## Le port et sa flotte vus du large, le nom écrit dessus ; sur la bande sombre du bas, les marins et la pêche.
 func _tableau_du_port(boite: Control) -> void:
-	var cadre := _encadrer(boite)
-	_image(cadre, "ui/marine/tableau_port.png", 0.0).custom_minimum_size = Vector2(LARGEUR - 4.0, 63)
-
-
-## Un cadre de bois à filet doré autour d'une image, comme un tableau.
-func _encadrer(boite: Control) -> PanelContainer:
-	var cadre := PanelContainer.new()
-	var b := StyleBoxFlat.new()
-	b.bg_color = Donnees.couleur("brun_1")
-	b.border_color = Donnees.couleur("bronze_3")
-	b.set_border_width_all(1)
-	b.set_corner_radius_all(1)
-	b.set_content_margin_all(2)
-	b.anti_aliasing = false
-	cadre.add_theme_stylebox_override("panel", b)
-	cadre.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	cadre.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	boite.add_child(cadre)
-	return cadre
-
-
-## Relié ou non, les marins, et ce que rapporte la pêche.
-func _etat_du_port(boite: Control) -> void:
-	var l := _rangee(boite)
+	var bas := _bandeau(boite, "ui/marine/tableau_port.png", str(mots["titre"]), 70.0, 18.0)
+	var l := _rangee(bas, 0.0)
+	l.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	l.alignment = BoxContainer.ALIGNMENT_CENTER
 	if m.port() != null and not m.relie():
-		_image(l, "ui/icone_route.png", 14.0)
-		_petit(hud._ligne(l, str(Marine.conf()["refus"]["relie"]), "fruit_2", 0)).autowrap_mode = TextServer.AUTOWRAP_OFF
+		_image(l, "ui/icone_route.png", 16.0)
+		_mot_du_bas(l, str(Marine.conf()["refus"]["relie"]), "fruit_2")
 		return
 	var marins := int(m.cite.metiers().get("marin", 0))
-	_image(l, "ui/marine/ancre.png", 14.0)
-	_petit(hud._ligne(l, str(mots["marins"]) % [marins, m.postes()], "sable_3" if m.equipage() >= 1.0 else "fruit_2", 0)).autowrap_mode = TextServer.AUTOWRAP_OFF
-	_image(l, "ui/marine/poissons.png", 14.0)
-	_petit(hud._ligne(l, str(mots["peche"]) % roundi(m.rations_par_jour()), "sable_3", 0)).autowrap_mode = TextServer.AUTOWRAP_OFF
+	_image(l, "ui/marine/ancre_petit.png", 16.0)
+	_mot_du_bas(l, str(mots["marins"]) % [marins, m.postes()], "ciel_4" if m.equipage() >= 1.0 else "fruit_2")
+	_image(l, "ui/marine/poissons_petit.png", 16.0)
+	_mot_du_bas(l, str(mots["peche"]) % roundi(m.rations_par_jour()), "ciel_4")
+
+
+func _mot_du_bas(l: Control, texte: String, couleur: String) -> void:
+	_petit(_mot(l, texte, couleur)).size_flags_vertical = Control.SIZE_SHRINK_CENTER
 
 
 func _intertitre(liste: Control, texte: String) -> void:
@@ -96,28 +77,26 @@ func _intertitre(liste: Control, texte: String) -> void:
 	t.add_theme_font_size_override("font_size", 9)
 
 
-## Une carte : le navire dans son cadre clair, deux lignes de mots, et de la place à droite pour les gestes.
-func _carte_navire(liste: Control, id: String, canons: bool, haut: String, bas: String, teinte := "ciel_3") -> Array:
-	var cadre := PanelContainer.new()
-	cadre.add_theme_stylebox_override("panel", hud._etiquette.get_theme_stylebox("panel"))
-	cadre.custom_minimum_size.x = LARGEUR
-	cadre.set_meta("navire", id)
-	liste.add_child(cadre)
+## Une carte claire : le navire peint en mer, deux lignes de mots, et de la place à droite pour les gestes.
+func _carte_navire(liste: Control, id: String, canons: bool, haut: String, bas: String) -> Array:
+	var carte := PanelContainer.new()
+	carte.add_theme_stylebox_override("panel", _plaque())
+	carte.custom_minimum_size.x = LARGEUR
+	carte.set_meta("navire", id)
+	liste.add_child(carte)
 	var l := HBoxContainer.new()
 	l.add_theme_constant_override("separation", 6)
-	cadre.add_child(l)
-	var image := _image(_encadrer(l), "ui/marine/grand_%s%s.png" % [id, "_canons" if canons else ""], VIGNETTE.x)
-	image.custom_minimum_size = VIGNETTE
+	carte.add_child(l)
+	_encadrer(l, Donnees.texture("ui/marine/grand_%s%s.png" % [id, "_canons" if canons else ""])).custom_minimum_size = VIGNETTE
 	var col := VBoxContainer.new()
 	col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	col.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	col.add_theme_constant_override("separation", 0)
 	l.add_child(col)
 	var large := LARGEUR - VIGNETTE.x - 118.0
-	var nom: Label = hud._ligne(col, haut, "ciel_4", large)
-	nom.add_theme_font_size_override("font_size", 10)
+	_a_l_encre(hud._ligne(col, haut, "ciel_4", large)).add_theme_font_size_override("font_size", 10)
 	if bas != "":
-		_petit(hud._ligne(col, bas, teinte, large))
+		_a_l_encre(_petit(hud._ligne(col, bas, "ciel_4", large)))
 	return [l, col]
 
 
@@ -144,7 +123,7 @@ func _navire(liste: Control, n: Dictionary) -> void:
 		var b := _bouton(gestes, str(mots["armer"]), 92, func():
 			if m.ordonner("canons", int(n["k"])):
 				Sons.interface("ouvrir"), pourquoi == "")
-		b.icon = Donnees.texture("ui/marine/canon.png")
+		b.icon = Donnees.texture("ui/marine/canon_petit.png")
 		b.add_theme_constant_override("icon_max_width", 16)
 		b.set_meta("canons", int(n["k"]))
 		if b.disabled:
@@ -170,25 +149,25 @@ func _type(liste: Control, t: Dictionary) -> void:
 
 ## Marins à bord, poisson, marchandises, soldats, canons : une petite image et un nombre chacun.
 func _ce_qu_il_porte(t: Dictionary, canons: bool) -> Array:
-	var r := [["ui/marine/ancre.png", str(int(t["equipage"]))]]
+	var r := [["ui/marine/ancre_petit.png", str(int(t["equipage"]))]]
 	if t.has("rations"):
-		r.append(["ui/marine/poissons.png", str(mots["par_jour"]) % int(t["rations"])])
+		r.append(["ui/marine/poissons_petit.png", str(mots["par_jour"]) % int(t["rations"])])
 	if t.has("soute"):
 		r.append(["ui/ressources/pot.png", str(int(t["soute"]))])
 	if int(t.get("troupe", 0)) > 0:
 		r.append(["ui/voisins/soldat.png", str(int(t["troupe"]))])
 	if canons:
-		r.append(["ui/marine/canon.png", str(int(t["canons"]["n"]))])
+		r.append(["ui/marine/canon_petit.png", str(int(t["canons"]["n"]))])
 	return r
 
 
 func _chiffres(boite: Control, paires: Array) -> void:
 	var l := HBoxContainer.new()
-	l.add_theme_constant_override("separation", 3)
+	l.add_theme_constant_override("separation", 2)
 	boite.add_child(l)
 	for p in paires:
-		_image(l, p[0], 11.0)
-		_petit(hud._ligne(l, p[1], "ciel_4", 0)).autowrap_mode = TextServer.AUTOWRAP_OFF
+		_image(l, p[0], 12.0 if "ressources" in p[0] else 16.0)
+		_a_l_encre(_petit(_mot(l, p[1]))).size_flags_vertical = Control.SIZE_SHRINK_CENTER
 
 
 ## Le prix, deux matières par rang ; ce qui manque se voit en rouge et se touche (comment l'obtenir).
@@ -203,6 +182,6 @@ func _cout(boite: Control, cout: Dictionary) -> void:
 	boite.add_child(grille)
 	for id in cout:
 		var manque: bool = m.cite.perils.a_de_quoi(id) < int(cout[id])
-		var r: HBoxContainer = hud._rangee_ressources(grille, {id: cout[id]}, "fruit_2" if manque else "ciel_4", manque)
+		var r: HBoxContainer = hud._rangee_ressources(grille, {id: cout[id]}, "fruit_1" if manque else "brun_1", manque)
 		for l in r.find_children("*", "Label", true, false):
 			l.add_theme_font_size_override("font_size", 8)

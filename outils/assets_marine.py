@@ -17,6 +17,9 @@ import sys
 import numpy as np
 from PIL import Image
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import icones_fines as F  # noqa: E402
+
 RACINE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ASSETS = os.path.join(RACINE, "assets")
 E = 2                    # Donnees.ECHELLE_ART
@@ -923,67 +926,69 @@ def tableau_navire(nom, l=192, h=120):
     return _poser(paysage(l, h, int(h * 0.42), graine), img, l // 2, min(h - 5, int(h * 0.55 + img.height * 0.5)), 1)
 
 
-def tableau_port(l=624, h=128):
+def tableau_port(l=612, h=140):
     """Le port et sa flotte, vus du large : le bandeau en tête de la fenêtre."""
-    f = paysage(l, h, int(h * 0.4), 77)
-    for nom, cap, e, x, y in (("cogue", 4, 0.5, 296, 74), ("marchand", 5, 0.72, 392, 92), ("barque", 5, 0.95, 246, 104), ("triere", 5, 0.78, 524, 112), ("barque", 3, 0.8, 344, 118)):
+    f = paysage(l, h, 50, 77)                     # le titre s'écrit au milieu du ciel, les marins sur le bas
+    for nom, cap, e, x, y in (("barque", 5, 0.8, 262, 82), ("marchand", 5, 0.74, 424, 88), ("triere", 5, 0.74, 536, 102), ("barque", 3, 0.8, 330, 99)):
         f = _poser(f, _a_l_echelle(NAVIRES[nom](nom == "cogue"), angle(cap), e), x, y, 1)
     a = np.array(f)                              # le quai de pierre et de terre, à gauche
     b = _bruit(l, h, (9, 4), 3)
     y, x = np.mgrid[0:h, 0:l]
-    bord = 196 - (y - 60) * 0.35 + b[:, :] * 10
-    terre = (y > 62 - x * 0.05) & (x < bord)
+    bord = 186 - (y - 54) * 0.35 + b[:, :] * 10
+    terre = (y > 54 - x * 0.03) & (x < bord)
     a[terre, :3] = _degrade(np.clip((y - 55) / 90 + (b - 0.5) * 0.6, 0, 1), ["sable_3", "sable_2", "terre_4", "terre_3"])[terre]
-    ecume = (y > 62) & (np.abs(x - bord) < 1.4)
+    ecume = (y > 54) & (np.abs(x - bord) < 1.4)
     a[ecume, :3] = PAL["neige_ombre"]
     f = Image.fromarray(a, "RGBA")
-    maison = _a_l_echelle(port(), math.radians(-27), 0.98)
-    f.alpha_composite(maison, (22, h - 8 - maison.height))
+    maison = _a_l_echelle(port(), math.radians(-27), 0.86)
+    f.alpha_composite(maison, (14, 104 - maison.height))
     return f
 
 
 def ic_ancre(t):
-    """Une ancre à jas de bois."""
-    t.ellipse(15.5, 5, 3.4, 3.4, "gris_4")
-    t.ellipse(15.5, 5, 1.6, 1.6, "gris_2")
-    t.rect(14, 8, 17, 27, "gris_3")
-    t.rect(14, 8, 15, 27, "gris_4")
-    t.rect(7, 10, 24, 12, "terre_3")
-    t.rect(7, 10, 24, 10, "terre_4")
+    """Une ancre de fer, son jas de bois et un bout de cordage."""
+    t.poser(t.tige((24, 13), (24, 41), r=2.5, r1=3.1), "gris", 2.4, matiere=F.martele)
+    t.poser(t.tige((6.5, 29.5), (9.5, 36.5), (16, 41.6), (24, 43.4), (32, 41.6), (38.5, 36.5), (41.5, 29.5), r=2.5), "gris", 2.3, matiere=F.martele)
     for s in (-1, 1):
-        x = 15.5 + s * 10
-        t.membre((15.5, 27), (15.5 + s * 7, 24), 1.8, 1.5, "gris_3")
-        t.membre((15.5 + s * 7, 24), (x, 18), 1.5, 1.1, "gris_3")
-        t.poly([(x - 4 * s, 19), (x + 2 * s, 14), (x + 2 * s, 21)], "gris_4")
+        q = lambda x, y: (24 + s * x, y)
+        t.poser(t.poly([q(18.4, 23), q(22.6, 34.4), q(17, 32.6), q(11.4, 33.6)]), "gris", 2.4, 0.1, matiere=F.martele)
+    t.poser(t.rect(9, 14, 39, 19), "bois_clair", 2.2, matiere=F.fibres(0))
+    for x in (13, 33.4):
+        t.poser(t.rect(x, 13.2, x + 2, 19.8), "gris", 1, 0.06, trait=0.5)
+    t.poser(t.disque(24, 7.4, 5.4) & ~t.disque(24, 7.4, 2.6), "gris", 1.6, 0.12)
+    t.poser(t.tige((27, 9), (32, 10.6), (34.6, 23), (31, 27.6), (27, 31), (21, 32.6), r=1.3), "lin", 1.2, 0.06, matiere=F.fibres(35, 1.6))
 
 
 def ic_canon(t):
-    """Un canon de bronze sur son affût de bord."""
-    t.poly([(5, 15), (24, 7), (27, 13), (8, 22)], "bronze_3")
-    t.poly([(5, 15), (24, 7), (25, 9), (6, 17)], "bronze_5")
-    t.poly([(23, 6), (26, 5), (30, 13), (27, 14)], "bronze_4")
-    t.ellipse(28, 9.4, 1.4, 3, "nuit_1")
-    t.ellipse(5, 19, 2.6, 2.6, "bronze_4")
-    t.poly([(4, 21), (21, 17), (23, 25), (4, 25)], "terre_3")
-    t.poly([(4, 21), (21, 17), (21, 19), (4, 23)], "terre_4")
-    for x in (8, 19):
-        t.ellipse(x, 26, 3.4, 3.4, "terre_1")
-        t.ellipse(x, 26, 1.2, 1.2, "terre_4")
-    t.ellipse(28, 26, 2.6, 2.6, "gris_2")
-    t.ellipse(27.4, 25.4, 1, 1, "gris_4")
+    """Un canon de bord sur son affût à quatre roues, et ses boulets."""
+    t.poser(t.poly([(5, 30), (31, 27), (33, 39), (5, 39)]), "bois", 2.4, 0.12, matiere=F.fibres(0))
+    t.poser(t.poly([(5, 24), (11, 24), (12, 31), (5, 32)]), "bois", 1.6, 0.18, matiere=F.fibres(0))
+    for x in (10.4, 27.6):
+        t.poser(t.disque(x, 40, 5), "bois_clair", 1.8, 0.04)
+        t.poser(t.disque(x, 40, 1.7), "gris", 1.2, 0.1, trait=0.4)
+    t.poser(t.poly([(8, 20), (40, 10), (43, 18), (11, 33)]), "bronze", 6, 0.02, matiere=F.martele)
+    t.poser(t.disque(8.6, 26.6, 6.6, 6.8), "bronze", 5, 0.02, matiere=F.martele)
+    t.poser(t.disque(2.9, 28.8, 2.3), "bronze", 2, 0.1)
+    for x, y, h in ((17.4, 23.5, 6.8), (30, 18, 5.6)):
+        t.poser(t.tige((x - 2, y - h), (x + 2.4, y + h * .9), r=1.2), "bronze", 1.1, 0.2, trait=0.4)
+    t.poser(t.disque(41.8, 14, 3.1, 5.6, -20), "bronze", 1.4, 0.16)
+    t.aplat(t.disque(42.4, 14, 1.7, 3.6, -20), "nuit_1")
+    for x, y in ((37, 41.6), (43, 41.6), (40, 36.8)):
+        t.poser(t.disque(x, y, 3.4), "gris", 3.2, -0.12)
 
 
 def ic_poissons(t):
-    """Deux poissons dans un panier."""
-    for x, y, s in ((13, 11, 1), (18, 15, -1)):
-        t.ellipse(x, y, 8, 3.6, "gris_4")
-        t.ellipse(x, y - 1.2, 6.4, 1.6, "gris_5")
-        t.poly([(x - s * 7, y), (x - s * 12, y - 4), (x - s * 12, y + 4)], "gris_3")
-        t.ellipse(x + s * 5, y - 1, 0.8, 0.8, "nuit_1")
-    t.poly([(4, 18), (27, 18), (24, 28), (7, 28)], "terre_3")
-    for x in range(6, 26, 4):
-        t.rect(x, 20, x + 1, 27, "terre_4")
-    t.rect(3, 17, 28, 19, "terre_4")
+    """La pêche du jour : trois poissons dans une corbeille d'osier."""
+    for cx, cy, a, ton in ((25, 10, 14, 0), (18, 16, 197, 0.05), (28, 21, -12, 0.12)):
+        c, s = math.cos(math.radians(a)), math.sin(math.radians(a))
+        q = lambda u, v: (cx + u * c - v * s, cy + u * s + v * c)
+        t.poser(t.poly([q(-9, 0), q(-16, -5), q(-14, 0), q(-16, 5)]), "eau", 1.4, ton)
+        t.poser(t.disque(cx, cy, 13, 5, a), "eau", 4.2, ton + 0.04, matiere=lambda x, y: np.where(np.mod(x * 1.3 + y * .7, 2.4) < .7, -.07, .02))
+        t.aplat(t.tige(q(6.4, -3.6), q(5.4, 0), q(6.4, 3.6), r=0.42), "guede_1")
+        t.aplat(t.disque(*q(9, -1.4), 1.3), "lin_4")
+        t.aplat(t.disque(*q(9.2, -1.4), 0.7), "nuit_1")
+    t.poser(t.poly([(4, 25), (44, 25), (39, 45), (9, 45)]), "bois_clair", 5, 0.04, matiere=F.osier)
+    t.poser(t.tige((4, 25.4), (24, 27), (44, 25.4), r=2.3), "bois_clair", 1.9, 0.14, matiere=F.fibres(35, 2.6))
 
 
 ICONES = {"ancre": ic_ancre, "canon": ic_canon, "poissons": ic_poissons}
@@ -991,11 +996,11 @@ ICONES = {"ancre": ic_ancre, "canon": ic_canon, "poissons": ic_poissons}
 
 def main():
     from multiprocessing import Pool
-    from assets_mises_a_jour import P, icone
-    P.update({k: v + (255,) for k, v in PAL.items()})
-    for nom, f in ICONES.items():
-        icone("ui/marine/%s.png" % nom, f, 32)
-        ECRITS.append("ui/marine/%s.png" % nom)
+    for nom, f in ICONES.items():                # 48 pixels pour 24 unités, « _petit » pour 16
+        for cote, suffixe in ((48, ""), (32, "_petit")):
+            t = F.Icone(cote)
+            f(t)
+            ecrire(t.rendre(), "ui/marine/%s%s.png" % (nom, suffixe))
     for nom in NAVIRES:
         ecrire(tableau_navire(nom), "ui/marine/grand_%s.png" % nom)
         if not nom.endswith("_canons"):

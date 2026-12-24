@@ -321,6 +321,9 @@
     "ui/marine/triere.png",
     "sprites/chantiers/port.png",
     "ui/voisins/troc.png",
-    "ui/marine/tableau_port.png"
+    "ui/marine/tableau_port.png",
+    "ui/marine/ancre_petit.png",
+    "ui/marine/canon_petit.png",
+    "ui/marine/poissons_petit.png"
   ]
 }
