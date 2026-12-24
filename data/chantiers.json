@@ -699,15 +699,5 @@
 {"ressource": "argile", "vu": [158, 0, 28, 15, 27, 30]},
 {"ressource": "argile", "vu": [77, 0, 21, 21, 7, 10]},
 {"ressource": "argile", "vu": [135, 0, 23, 16, 27, 15]},
-{"ressource": "pot", "vu": [0, 0, 44, 65, 12, 3]}]},
-"champ_legumes": {"dessin": "sprites/camp/champ_legumes_pl_1.png", "planche": "sprites/chantiers/champ_legumes.png", "pieces": [
-{"ressource": "pierre", "cache": [92, 0, 86, 58, 16, 40], "vu": [112, 60, 56, 47, 0, 67]},
-{"ressource": "pierre", "vu": [168, 60, 62, 45, 53, 67]},
-{"ressource": "pierre", "vu": [0, 60, 112, 55, 3, 13]},
-{"ressource": "bois", "vu": [0, 115, 34, 44, 20, 4], "cache": [78, 115, 30, 42, 22, 5]},
-{"ressource": "bois", "vu": [108, 115, 48, 31, 40, 39], "cache": [156, 115, 48, 29, 40, 40]},
-{"ressource": "legumineuses", "vu": [0, 0, 30, 60, 15, 39]},
-{"ressource": "legumineuses", "vu": [30, 0, 18, 59, 42, 40]},
-{"ressource": "legumineuses", "vu": [48, 0, 44, 59, 59, 40]},
-{"ressource": "legumineuses", "vu": [34, 115, 44, 43, 58, 5]}]}
+{"ressource": "pot", "vu": [0, 0, 44, 65, 12, 3]}]}
 }}

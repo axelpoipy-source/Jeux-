@@ -6,4 +6,4 @@ Il y a environ 11 500 ans, au Proche-Orient (le « Croissant fertile »), des vi
 
 **Comment une plante sauvage devient-elle cultivée ?** Dans un épi sauvage, les grains tombent dès qu'ils sont mûrs : c'est ainsi que la plante se ressème. Quelques plantes mutantes gardent leurs grains. À la récolte, ce sont surtout elles qu'on rapporte, et donc elles qu'on ressème l'année suivante. Sans le vouloir, les premiers paysans ont sélectionné les plantes à épis solides : c'est la domestication.
 
-Le champ donne des céréales à chaque saison chaude, si quelqu'un le cultive.
+Houe en main, on ouvre la terre dans la forme qu'on veut, on y sème ses grains, et on moissonne un jour et demi plus tard. Rien ne pousse l'hiver. Un villageois à la tâche Cultiver moissonne et ressème.

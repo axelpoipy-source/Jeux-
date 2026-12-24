@@ -469,7 +469,7 @@
           "fabriquer_araire"
         ],
         "modificateurs": {},
-        "note": "La terre s'ouvre d'un trait : cinq récoltes par passage au champ au lieu de quatre."
+        "note": "Effet dans data/champs.json : la terre s'ouvre plus vite, quatre grains par case au lieu de trois."
       },
       "fiche_savoir": "fiches/araire.md",
       "il_y_a_ans": 4800

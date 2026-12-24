@@ -10,4 +10,4 @@ Pendant des millénaires, on sème dans des trous faits au bâton ou à la houe.
 
 **La force des bêtes.** Attelé à deux bœufs, un seul laboureur prépare bien plus de terre qu'à la houe.
 
-**Effet dans le jeu :** chaque passage au champ donne cinq grains au lieu de quatre.
+**Effet dans le jeu :** chaque case de champ donne quatre grains au lieu de trois, et la terre s'ouvre presque deux fois plus vite.

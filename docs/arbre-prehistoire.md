@@ -133,7 +133,7 @@ Le plan autorise à couper une technologie sur deux en cas de débordement de la
 - **Déclencheur** : des graines cueillies germent près du camp.
 - **Coût** : 10 graines, 180 s.
 - **Objectifs** : semer un champ ; réussir une récolte.
-- **Effets** : champ cultivé (nourriture stable, dépend des saisons) ; condition 1/2 de la sédentarisation. Trace : champ et sillons.
+- **Effets** : terre bêchée à la houe puis semée, en zone libre (`data/champs.json`, rien ne pousse l'hiver) ; condition 1/2 de la sédentarisation. Trace : champ et sillons.
 - **Fiche de savoir** : la domestication involontaire des céréales, dont on gardait les épis qui ne perdaient pas leurs grains.
 
 ### 15. Élevage — `elevage`

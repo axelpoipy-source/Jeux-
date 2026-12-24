@@ -5,12 +5,12 @@ extends SceneTree
 ##   godot --path . -s tests/capture_poste.gd -- dossier_sortie [largeur hauteur]
 ## Écrit : four_potier.png (prêt), four_potier_travail.png (flèche à mi-course), fumoir.png
 ## (deux savoir-faire : vignettes de choix), fumoir_choix (le second choisi), sechoir_manque.png (ressource manquante en rouge),
-## champ.png (rien à apporter), feu_camp.png, feu_tribu.png, four_fondeur.png, cadre_tanner.png.
+## feu_camp.png, feu_tribu.png, four_fondeur.png, cadre_tanner.png.
 
 var _partie: Node
 var _n := 0
 var _args: PackedStringArray
-var _etapes := ["four_potier", "four_potier_travail", "fumoir", "fumoir_choix", "sechoir_manque", "champ", "feu_camp", "feu_tribu", "four_fondeur", "cadre_tanner"]
+var _etapes := ["four_potier", "four_potier_travail", "fumoir", "fumoir_choix", "sechoir_manque", "feu_camp", "feu_tribu", "four_fondeur", "cadre_tanner"]
 var _postes := {}
 var _i := 0
 
@@ -60,7 +60,6 @@ func _process(_delta: float) -> bool:
 		_postes["four_potier"] = k.placer_objet("four_potier", h + Vector2(-60, 20))
 		_postes["fumoir"] = k.placer_objet("fumoir", h + Vector2(60, 20))
 		_postes["sechoir"] = k.placer_objet("sechoir", h + Vector2(0, 60))
-		_postes["champ"] = k.placer_objet("champ", h + Vector2(0, -70))
 		_postes["feu_camp"] = k.placer_objet("feu_camp", h + Vector2(-110, 60))
 		_postes["feu_tribu"] = k.placer_objet("feu_tribu", h + Vector2(110, 60))
 		_postes["four_fondeur"] = k.placer_objet("four_fondeur", h + Vector2(-110, -40))

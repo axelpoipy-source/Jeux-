@@ -263,14 +263,6 @@ PLANS["champ"] = {
     "ordre": [et("pierre", ["bord_g", "bord_h", "bord_b"], caches=[[bouche("terre")], [], []]), et("bois", ["br_h", "br_b"]),
               et("cereales", "terre", 4, rangs=2)], "pousses": "jaune"}
 
-PLANS["champ_legumes"] = {
-    "zones": [("bord", TOUT)] + [("v%d" % (i + 1), R(x1, 40, x2, 97)) for i, (x1, x2) in enumerate([(16, 44), (44, 60), (60, 101)])] +
-             [("v4", P(58, 2, 101, 2, 101, 30, 97, 47, 60, 47))] +
-             [("t1", L(x, y1, x, y2)) for x, y1, y2 in [(23, 9, 46), (36, 12, 46), (50, 5, 46)]] +
-             [("t2", L(x, y1, x + 1, y2)) for x, y1, y2 in [(41, 44, 68), (57, 40, 68), (70, 44, 68), (85, 43, 68)]],
-    "ordre": [et("pierre", "bord", 3, rangs=2, caches=[[("masque", "terre", R(16, 40, 101, 97))], [], []]),
-              et("bois", ["t1", "t2"]), et("legumineuses", ["v1", "v2", "v3", "v4"])]}
-
 PLANS["grenier"] = {
     "zones": [("mur", TOUT), ("toit", P(18, 0, 24, 4, 52, 16, 34, 46, 0, 30)), ("sg", R(5, 53, 14, 68)), ("sm", R(29, 62, 39, 80)), ("sd", R(58, 52, 61, 62)),
               ("plg", P(0, 44, 10, 48, 34, 58, 34, 66, 24, 62, 0, 53)), ("pld", P(34, 58, 58, 48, 68, 46, 68, 54, 46, 62, 34, 66)),
