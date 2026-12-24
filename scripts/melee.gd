@@ -73,6 +73,7 @@ static func champ(cite: Node2D, ici: Vector2, d: Vector2) -> Vector2:
 		var e: Array = Donnees.emprises.get(str(o.def["id"]), [])
 		if e.size() >= 4 and (float(e[1]) < -20.0 or o.rayon_solide > 0.0):
 			genes.append(Rect2(o.position.x + float(e[0]), o.position.y + float(e[1]), float(e[2]) - float(e[0]), -float(e[1])))
+	var maisons: Array = cite.lots().map(func(l): return cite.zone_de(l))
 	var places := []
 	for j in range(-8, 9):
 		for i in range(-8, 9):
@@ -92,14 +93,14 @@ static func champ(cite: Node2D, ici: Vector2, d: Vector2) -> Vector2:
 			n += 8.0 + part.get_area() * 0.05 if part.has_area() else 0.0
 		if n >= note:
 			continue
-		if cite.occupe(Rect2(q - demi, demi * 2.0)):
-			n += 150.0
+		var large := Rect2(q - demi - Vector2(24, 10), demi * 2.0 + Vector2(48, 80))      # un toit, devant, cacherait tout
+		n += 400.0 * maisons.reduce(func(s, z): return s + (1 if z.intersects(large) else 0), 0)
 		if cite.carte.enceinte != null and cite.carte.enceinte.protege(q):      # devant la palissade, pas dedans
 			n += 250.0
 		for k in 21:
 			var p := q + Vector2((k % 7 - 3) / 3.0, k / 7 - 1) * demi
 			if cite.carte.eau_a(p) != 0 or cite.bloque(p, 4.0):
-				n += 200.0
+				n += 100.0
 			if n >= note:
 				break
 		if n < note:
