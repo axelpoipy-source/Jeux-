@@ -15,6 +15,7 @@ var _pause := 0.0
 var _vitesse := 15.0
 var _vue := "face"
 var _cadence := 34.5                    # unités par seconde où ses pieds ne glissent pas
+var _ecart := Vector2.ZERO              # son côté de la rue : on ne marche pas en file
 var _lot := -1                          # d'où il part
 
 
@@ -24,6 +25,7 @@ func configurer(c: Node2D, rang: int) -> void:
 	var conf: Dictionary = cite.conf()["passants"]
 	enfant = rang % int(conf["enfants_un_sur"]) == int(conf["enfants_un_sur"]) - 1
 	_habiller()
+	_ecart = Vector2(_rng.randf_range(-4.0, 4.0), _rng.randf_range(-3.0, 3.0))
 	_vitesse = _rng.randf_range(float(conf["vitesse_u_s"][0]), float(conf["vitesse_u_s"][1]))
 	var l := _au_hasard(func(a): return cite.bati(a) and a["t"] != "champs")
 	if l.is_empty():
@@ -104,7 +106,7 @@ func _process(delta: float) -> void:
 		_arriver()
 		return
 	var d := _chemin[0] - position
-	var pas := _vitesse * delta
+	var pas: float = _vitesse * cite.routes.vitesse(position) * delta
 	if d.length() <= pas:
 		position = _chemin[0]
 		_chemin.remove_at(0)
@@ -142,6 +144,10 @@ func _repartir() -> void:
 	elif not enfant and tirage < 0.65:
 		but = _au_hasard(func(l): return l["t"] == "champs" and cite.bati(l))
 		_geste = "cueillir"
+	elif tirage > 0.85 and not ici.is_empty() and _flaner(ici):
+		return
+	elif tirage > 0.65 and tirage < 0.8 and not ici.is_empty() and _prendre_la_route(ici):
+		return
 	if but.is_empty():
 		_geste = ""
 		but = _au_hasard(func(l): return l["t"] != "champs" and cite.bati(l) and (ici.is_empty() or int(l["q"]) == int(ici["q"]) or _rng.randf() < 0.15))
@@ -155,8 +161,45 @@ func _repartir() -> void:
 	if not _au_sec(route):
 		_pause = 2.0
 		return
-	_chemin = route
+	_chemin = _a_son_cote(route)
 	_lot = int(but["k"])
+
+
+## Un tour sur la place de son quartier, devant les étals.
+func _flaner(ici: Dictionary) -> bool:
+	var rue: Node2D = cite.rue_de(int(ici["q"]))
+	if rue == null or not rue.place.has_area():
+		return false
+	var z: Rect2 = rue.place
+	var route: PackedVector2Array = rue.trajet(position, Vector2(_rng.randf_range(z.position.x + 8.0, z.end.x - 8.0), z.end.y - _rng.randf_range(0.0, 8.0)))
+	if not _au_sec(route):
+		return false
+	for i in 9:                           # rien entre la rue et la place
+		if cite.bloque(route[-2].lerp(route[-1], i / 8.0), 2.0):
+			return false
+	_chemin = _a_son_cote(route)
+	return true
+
+
+## Un aller et retour sur la route pavée qui part de sa rue.
+func _prendre_la_route(ici: Dictionary) -> bool:
+	var rue: Node2D = cite.rue_de(int(ici["q"]))
+	var c: Dictionary = cite.conf()["passants"]
+	var tour: PackedVector2Array = cite.routes.promenade(rue, _rng.randi_range(int(c["route_points"][0]), int(c["route_points"][1]))) if rue != null else PackedVector2Array()
+	if tour.is_empty():
+		return false
+	var route: PackedVector2Array = rue.trajet(position, tour[0])
+	route.append_array(tour)
+	if not _au_sec(route):
+		return false
+	_chemin = _a_son_cote(route)
+	return true
+
+
+func _a_son_cote(route: PackedVector2Array) -> PackedVector2Array:
+	for i in route.size() - 1:           # sauf la porte où il va
+		route[i] += _ecart
+	return route
 
 
 ## Par les rues de son quartier jusqu'au bord, puis par celles de l'autre.
@@ -187,7 +230,10 @@ func _au_sec(route: PackedVector2Array) -> bool:
 	return true
 
 
+## Devant sa porte ; une maison qui tourne le dos à la rue ou la borde de côté : au bord de la rue.
 func _porte(l: Dictionary) -> Vector2:
+	if l.has("s") and float(l["s"][1]) < float(l["y"]) + 2.0:
+		return Vector2(float(l["s"][0]), float(l["s"][1])) + _ecart
 	return Vector2(float(l["x"]) + _rng.randf_range(-10.0, 10.0), float(l["y"]) + 4.0)
 
 

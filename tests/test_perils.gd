@@ -6,6 +6,7 @@ extends SceneTree
 
 const PAS := 1.0 / 360.0              # une seconde de jeu
 
+const Aide := preload("res://tests/aide_cite.gd")
 var _partie: Node
 var _ok := true
 var _etat: Node
@@ -68,7 +69,7 @@ func _rive(cite: Node, codes: Array) -> Rect2:
 				for d in [Vector2(0, 1), Vector2(0, -1), Vector2(1, 0), Vector2(-1, 0)]:
 					for recul in [90.0, 120.0]:
 						var r := Rect2(p + d * recul - Vector2(120, 92), Vector2(240, 184))
-						if cite.decouper("maisons", r, cite.obstacles(r)).filter(func(x): return x["ok"]).size() >= 3:
+						if Aide.places(cite, "maisons", r, cite.obstacles(r)) >= 3:
 							return r
 	return Rect2()
 
@@ -98,6 +99,8 @@ func _jouer() -> void:
 	var perils: Node = cite.perils
 	cite.set_process(false)               # le temps n'avance que par le test
 	verifier(cite.existe() and perils.actif().is_empty(), "la cité naît sans danger")
+	Aide.tracer(cite, "maisons", Aide.site(cite, "maisons", Vector2(262, 190), [150, 900]))
+	Aide.tracer(cite, "champs", Aide.site(cite, "champs", Vector2(240, 122), [150, 900]))
 
 	_donnees(perils)
 	_calendrier(cite, perils)
@@ -210,6 +213,7 @@ func _maladie(cite: Node, perils: Node) -> void:
 
 func _hiver(cite: Node, perils: Node) -> void:
 	_peupler(cite, 300)
+	perils.etat()["limon"] = []           # rien d'une crue passée : l'hiver seul
 	perils.commencer("hiver")
 	perils.compter(PAS)
 	verifier(perils.effet("recolte") < 0.7, "les champs donnent moins")
@@ -232,7 +236,7 @@ func _crue(cite: Node, perils: Node) -> void:
 	var lac := _rive(cite, [1, 2])
 	if lac.has_area():
 		var n: int = cite.lots().size()
-		cite.tracer("maisons", lac)
+		Aide.tracer(cite, "maisons", lac)
 		var au_lac: Array = cite.lots().slice(n)
 		# sauf si une rivière passe aussi tout près de ce rivage
 		var loin: Array = au_lac.filter(func(l): return not _coule_pres(cite, cite._pos(l), 150.0))
@@ -242,8 +246,8 @@ func _crue(cite: Node, perils: Node) -> void:
 	var rive := _rive(cite, [3, 4])
 	verifier(rive.has_area(), "une rivière coule dans le pays")
 	var avant: int = cite.lots().size()
-	cite.tracer("maisons", rive)
-	cite.tracer("champs", Rect2(rive.position + Vector2(0, 184), Vector2(240, 120)))
+	Aide.tracer(cite, "maisons", rive)
+	Aide.tracer(cite, "champs", Rect2(rive.position + Vector2(0, 184), Vector2(240, 120)))
 	_batir_tout(cite, "construire_maison_torchis")
 	var bord: Array = cite.lots().slice(avant)
 	for i in 200:

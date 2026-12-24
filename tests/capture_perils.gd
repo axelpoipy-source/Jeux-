@@ -5,6 +5,7 @@ extends SceneTree
 
 const PAS := 1.0 / 360.0
 
+const Aide := preload("res://tests/aide_cite.gd")
 var _partie: Node
 var _dossier := "/tmp"
 var _tactile := false
@@ -92,7 +93,7 @@ func _jouer() -> void:
 		hud._bandeau_age.free()
 	cite.set_process(false)
 	for d in ["champs", "maisons", "maisons", "champs", "maisons"]:
-		cite.tracer(d, cite._site(d, Vector2(330, 190), [100, 900]))
+		Aide.tracer(cite, d, Aide.site(cite, d, Vector2(330, 190), [100, 900]))
 	batir()
 	etat.cite["population"] = 240.0
 	etat.cite["vivres"] = 1500.0

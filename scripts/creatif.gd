@@ -56,7 +56,7 @@ static func regler(cle: String, valeur) -> void:
 ## L'outil qu'il faudrait prendre pour agir sur o, ou "" si rien ne manque.
 static func outil_pour(o: Node) -> String:
 	var def: Dictionary = o.def
-	if o.epuise or o.abattue or Defrichage.vise(o):
+	if o.epuise or o.abattue or Defrichage.vise(o) or Elevage.nourrissable(o):
 		return ""
 	if def.has("minage"):
 		return str(Minage.outils_de(def)[0]["ressource"]) if Minage.outil(true, def).is_empty() else ""
@@ -109,7 +109,7 @@ static func chapitres(onglet: Dictionary) -> Array:
 			var par_id := {}
 			var vus := []
 			for r in Donnees.recettes:
-				if r.has("place_objet") and (r.get("camp", false) or r["id"] in onglet["ids"]) and not r["place_objet"] in vus:
+				if r.has("place_objet") and not r.get("hors_menu", false) and (r.get("camp", false) or r["id"] in onglet["ids"]) and not r["place_objet"] in vus:
 					vus.append(r["place_objet"])
 					par_id[r["id"]] = {"objets": [r["place_objet"]], "nom": str(Donnees.objets[r["place_objet"]].get("nom", r["place_objet"]))}
 			return _du_livre("batiments", par_id.keys(), func(id): return par_id[id]) + [_meubles(onglet, vus)]
@@ -208,9 +208,8 @@ static func place_valide(partie: Node, r: Dictionary, p: Vector2) -> Dictionary:
 		var rive := str(def.get("categorie", "")) in ["plante_eau", "coquillage"]
 		return _verdict("" if rive or carte.eau_a(p) == 0 else "sur_terre")
 	var rect: Rect2 = partie.camp.rect_de(id, p)
-	for x in [rect.position.x + 2, p.x, rect.end.x - 2]:
-		if carte.eau_a(Vector2(x, p.y - 4)) != 0:
-			return _verdict("sur_terre")
+	if partie.camp.dans_l_eau(recette, p):
+		return _verdict("sur_terre")
 	if carte.sous_terre(p):
 		return {"ok": false, "raison": str(Donnees.grottes.get("camp_interdit", ""))}
 	var feu: Node = partie.feu_tribu()

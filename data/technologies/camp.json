@@ -16,7 +16,9 @@
         "manque_logement"
       ],
       "message_eclairement": "Tout le monde ne tient pas sous le même toit... Des herbes liées en bottes sur des perches couvriraient vite une hutte de plus.",
-      "prerequis": ["cordes_fibres"],
+      "prerequis": [
+        "cordes_fibres"
+      ],
       "apprentissage": {
         "cout": {
           "herbes": 4
@@ -97,7 +99,9 @@
         "nourriture_perdue"
       ],
       "message_eclairement": "La viande a tourné pendant la nuit. Dans un trou frais, couvert de pierres et de branches, elle tiendrait plus longtemps...",
-      "prerequis": ["hutte_herbes"],
+      "prerequis": [
+        "hutte_herbes"
+      ],
       "apprentissage": {
         "cout": {
           "bois": 2
@@ -177,7 +181,9 @@
         "poisson_peche"
       ],
       "message_eclairement": "Les poissons remontent toujours par le même passage. Un panier ouvert d'un côté, posé là, les attraperait à notre place...",
-      "prerequis": ["vannerie"],
+      "prerequis": [
+        "vannerie"
+      ],
       "apprentissage": {
         "cout": {
           "fibres": 3
@@ -385,7 +391,7 @@
         "gibier_chasse",
         "gros_gibier_chasse"
       ],
-      "message_eclairement": "Ce jeune animal ne fuit plus quand on lui tend du grain. Gardé dans un enclos, il ne serait plus à chasser...",
+      "message_eclairement": "Ce jeune animal ne fuit plus quand on lui tend à manger. Gardé dans un enclos, il ne serait plus à chasser...",
       "prerequis": [
         "agriculture"
       ],
@@ -396,21 +402,64 @@
         "temps_chercheur": 120,
         "objectifs": [
           {
-            "id": "enclos_construit",
-            "libelle": "Bâtir un enclos",
-            "evenement": "enclos_construit",
+            "id": "bete_apprivoisee",
+            "libelle": "Apprivoiser une bête",
+            "evenement": "bete_apprivoisee",
             "quantite": 1
           }
         ]
       },
       "effets": {
         "debloque": [
-          "enclos"
+          "apprivoiser",
+          "barriere"
         ],
         "modificateurs": {}
       },
       "fiche_savoir": "fiches/elevage.md",
       "il_y_a_ans": 10500
+    },
+    {
+      "id": "traite",
+      "nom": "Traite",
+      "age": "prehistoire",
+      "branche": "agriculture",
+      "etats": [
+        "cachee",
+        "eclairee",
+        "en_apprentissage",
+        "maitrisee"
+      ],
+      "eclairee_par": [
+        "petit_ne",
+        "bete_enclos"
+      ],
+      "message_eclairement": "La mère a plus de lait que son petit n'en boit. Et si l'on en prenait un peu ?",
+      "prerequis": [
+        "elevage"
+      ],
+      "apprentissage": {
+        "cout": {
+          "herbes": 4
+        },
+        "temps_chercheur": 120,
+        "objectifs": [
+          {
+            "id": "bete_traite",
+            "libelle": "Traire une bête",
+            "evenement": "bete_traite",
+            "quantite": 1
+          }
+        ]
+      },
+      "effets": {
+        "debloque": [
+          "traire"
+        ],
+        "modificateurs": {}
+      },
+      "fiche_savoir": "fiches/traite.md",
+      "il_y_a_ans": 9000
     },
     {
       "id": "tissage",
@@ -427,7 +476,9 @@
         "cordelette_tressee"
       ],
       "message_eclairement": "Des fils croisés à angle droit, serrés les uns contre les autres, feraient une étoffe souple et légère...",
-      "prerequis": ["agriculture"],
+      "prerequis": [
+        "agriculture"
+      ],
       "apprentissage": {
         "cout": {
           "fibres": 4
@@ -485,7 +536,8 @@
       },
       "effets": {
         "debloque": [
-          "palissade"
+          "pieux",
+          "porte_pieux"
         ],
         "modificateurs": {}
       },
@@ -507,7 +559,9 @@
         "tribu_nombreuse"
       ],
       "message_eclairement": "La tribu est nombreuse maintenant. Ensemble, nous pourrions dresser une pierre si grande qu'on la verrait de loin, pour toujours...",
-      "prerequis": ["maison_torchis"],
+      "prerequis": [
+        "maison_torchis"
+      ],
       "apprentissage": {
         "cout": {
           "pierre": 6
