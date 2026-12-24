@@ -2,6 +2,20 @@
   "note": "Notes de mises à jour montrées dans le petit onglet discret (rouleau de peau). La plus récente EN PREMIER. Une entrée par publication : id unique (date + lettre), date lisible, notes courtes pour un joueur (une phrase, sans jargon), chacune avec une icône (chemin sous assets/, 20x20 px fins conseillé). Marche à suivre : CLAUDE.md, section « Notes de mises à jour ».",
   "mises_a_jour": [
     {
+      "id": "2026-12-24b",
+      "date": "24 décembre, nuit (2)",
+      "notes": [
+        {
+          "icone": "ui/couronne.png",
+          "texte": "Les maisons de ta cité ne se ressemblent plus toutes : chaulées, à étage, avec un auvent ou un escalier."
+        },
+        {
+          "icone": "ui/couronne.png",
+          "texte": "Les rues sont plus serrées et plus vivantes : les habitants se montrent là où tu regardes."
+        }
+      ]
+    },
+    {
       "id": "2026-12-24a",
       "date": "24 décembre, nuit",
       "notes": [
