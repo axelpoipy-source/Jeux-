@@ -1280,6 +1280,7 @@ func libre(p: Vector2, r: float, ignore: Node = null) -> bool:
 
 # ------------------------------------------------------------------ eau : bords, ponts, embarcations
 var ponts: Array = []                   # [a, b] : tabliers posés d'une rive à l'autre
+var quais: Array = []                   # [a, b] : le ponton du port, où l'on marche aussi (scripts/marine.gd)
 var _bords_signales := {}
 var _defs_carte: Dictionary = {}       # définitions vues par la carte (apparence, rochers à casser)
 
@@ -1315,10 +1316,10 @@ func embarcation_a(p: Vector2, avec_pagaie := true) -> String:
 
 
 func sur_pont(p: Vector2) -> bool:
-	if ponts.is_empty():
+	if ponts.is_empty() and quais.is_empty():
 		return false
 	var demi := float(Pont.conf()["largeur_px"]) * 0.5
-	for pt in ponts:
+	for pt in ponts + quais:
 		if Geometry2D.get_closest_point_to_segment(p, pt[0], pt[1]).distance_to(p) <= demi:
 			return true
 	return false

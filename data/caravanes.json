@@ -9,7 +9,8 @@
   "voyage": {"vitesse_u_s": 34, "min_s": 20},
   "moyens": {
     "note": "Le choix n'apparaît que si l'on a les deux. Un moyen s'inscrit dans caravanes.porteurs et déclare ici son nom et son icône.",
-    "route": {"nom": "Par la route", "icone": "ui/voisins/caravane.png"}
+    "route": {"nom": "Par la route", "icone": "ui/voisins/caravane.png"},
+    "mer": {"nom": "Par la mer", "icone": "ui/marine/ancre.png"}
   },
   "commerce": {
     "note": "charge : ce que porte un char, selon l'attelage (« attelages »). valeurs : grammes d'argent par unité, pour ce que data/commerce.json ne dit pas. cherche : ce qu'un pays paie plus cher (« prix_cherche ») ; sa propre spécialité, il la paie peu (« prix_chez_eux »). ami : ce qu'une bonne entente ajoute au prix, à relation 100. retours : ce qu'on peut demander en plus de leur spécialité.",
@@ -72,10 +73,11 @@
     "max": "Tes caravanes sont déjà sur les routes",
     "vide": "Rien à emporter",
     "deja": "Une caravane est déjà en route vers eux",
-    "titre": "Caravane vers %s",
+    "titre": "Caravane vers %s", "titre_mer": "Navires vers %s",
     "emporte": "On emporte", "rapporte": "On rapporte",
-    "chars": "Chars", "escorte": "Escorte",
+    "chars": "Chars", "navires": "Navires", "escorte": "Escorte",
     "duree": "%d s aller et retour",
+    "sure_mer": "Mer calme", "incertaine_mer": "Mer incertaine", "dangereuse_mer": "Des pirates rôdent",
     "sure": "Route sûre", "incertaine": "Route incertaine", "dangereuse": "Route dangereuse",
     "partir": "Partir",
     "marquer": "Montrer où",
@@ -83,6 +85,8 @@
     "marques": "Les endroits sont marqués sur ta carte. Bâtis-y des ponts.",
     "cherche_ici": "Ils en cherchent : bien payé", "chez_eux": "Ils en ont déjà beaucoup : mal payé",
     "aller": "Caravane en route : %d s", "retour": "La caravane revient : %d s", "attend": "La caravane attend un pont",
+    "aller_mer": "Navires en route : %d s", "retour_mer": "Les navires reviennent : %d s",
+    "vient_mer": "Leur navire arrive : %d s", "sejour_mer": "Leur navire est au port", "repart_mer": "Leur navire rentre chez lui",
     "vient": "Leur caravane arrive : %d s", "sejour": "Leur caravane est chez nous", "repart": "Leur caravane rentre chez elle"
   },
   "messages": {
@@ -91,6 +95,13 @@
     "rentree": "La caravane rentre de %s avec : %s.",
     "rentree_vide": "La caravane rentre de %s les mains vides.",
     "repoussee": "Des brigands attaquent la caravane : l'escorte les met en fuite.",
+    "depart_mer": "Une flotte marchande lève l'ancre pour %s.",
+    "repoussee_mer": "Des pirates abordent nos navires : ils sont mis en fuite.",
+    "pillee_mer": "Des pirates abordent nos navires : une part du chargement est perdue.",
+    "visite_mer": "Un navire de %s fait voile vers la cité.",
+    "arrivee_mer": "Un navire de %s est au port et propose un marché.",
+    "rentree_mer": "Nos navires rentrent de %s avec : %s.",
+    "rentree_vide_mer": "Nos navires rentrent de %s les cales vides.",
     "pillee": "Des brigands pillent la caravane : une part du chargement est perdue.",
     "pont_perdu": "Une caravane s'arrête : il n'y a plus de pont devant elle.",
     "visite": "Une caravane de %s est en route vers la cité.",

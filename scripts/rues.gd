@@ -160,7 +160,8 @@ func _dalles(points: Array, pave: bool) -> Array:
 
 
 ## Une route tirée par le joueur : deux files de dalles jusqu'au point « fait », le terrassement ensuite.
-func paver(pts: PackedVector2Array, fait: int, ecart: float) -> void:
+## « battue » : un chemin de terre, plein d'un bord à l'autre.
+func paver(pts: PackedVector2Array, fait: int, ecart: float, battue := false) -> void:
 	trait_ = pts
 	_bornes = Vector2i(0, pts.size() - 1)
 	var pas := float(_cite.conf()["rues"]["pas_u"])
@@ -168,7 +169,7 @@ func paver(pts: PackedVector2Array, fait: int, ecart: float) -> void:
 	var dalles := []
 	for i in pts.size() - 1:
 		var n := (pts[mini(i + 2, pts.size() - 1)] - pts[maxi(i - 1, 0)]).normalized().orthogonal() * ecart
-		for cote in [-1.0, 1.0]:
+		for cote in [-1.0, 0.0, 1.0] if battue else [-1.0, 1.0]:
 			_semer(dalles if i < fait else terre, pts[i] + n * cote, pts[i + 1] + n * cote, pas)
 	_marques = _dalles(terre, false) + _dalles(dalles, true)
 	queue_redraw()

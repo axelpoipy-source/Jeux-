@@ -422,7 +422,7 @@ func agir(cle: String, id: String, n := 0, o := {}) -> bool:
 	var a := action(id)
 	var par := str(o.get("par", "route"))
 	if a.get("campagne", false) and (n < int(conf()["campagne"]["soldats_min"]) or n > au_camp() \
-			or not par in caravanes.moyens(cle) or caravanes.porteurs[par].refus(cle) != ""):
+			or not par in caravanes.moyens(cle) or caravanes.porteurs[par].refus(cle) != "" or n > caravanes.porteurs[par].troupe_max()):
 		return false
 	if Etat.invite:
 		if o.is_empty():
@@ -442,7 +442,7 @@ func agir(cle: String, id: String, n := 0, o := {}) -> bool:
 		v["cadeau"] = jour()
 	if a.get("campagne", false):
 		x["n"] = n
-		x.merge(caravanes.voyage(cle, par), true)
+		x.merge(caravanes.voyage(cle, par, {"soldats": n}), true)
 		if not v["guerre"]:                    # attaquer un voisin en paix inquiète tous les autres
 			for autre in voisins().values():
 				if autre != v:
@@ -538,15 +538,15 @@ func _faire_la_paix(v: Dictionary) -> void:
 
 
 # ------------------------------------------------------------------ campagnes
-## Chance de l'emporter avec n soldats, de 0 à 1.
-func chance(v: Dictionary, id: String, n: int) -> float:
-	var r := rapport(v, id, n)
+## Chance de l'emporter avec n soldats, de 0 à 1 ; renfort : ce que valent les navires qui les portent.
+func chance(v: Dictionary, id: String, n: int, renfort := 0.0) -> float:
+	var r := rapport(v, id, n, renfort)
 	return clampf(r * r / (1.0 + r * r), 0.03, 0.97)
 
 
-func rapport(v: Dictionary, id: String, n: int) -> float:
+func rapport(v: Dictionary, id: String, n: int, renfort := 0.0) -> float:
 	var eux := guerriers(v) * float(v["arme"]) * (float(conf()["armee"]["palissade"]) if v["mur"] else 1.0)
-	return n * arme() / maxf(1.0, eux * float(action(id)["difficulte"]))
+	return (n * arme() + renfort) / maxf(1.0, eux * float(action(id)["difficulte"]))
 
 
 func _bataille(x: Dictionary) -> void:
@@ -554,14 +554,17 @@ func _bataille(x: Dictionary) -> void:
 	var c: Dictionary = conf()["campagne"]
 	var rng := _hasard(["bataille", int(x["k"])])
 	var n := int(x["n"])
-	var r := maxf(0.2, rapport(v, x["id"], n))
-	var gagne := rng.randf() < chance(v, x["id"], n)
+	var renfort: float = caravanes.porteurs[x.get("par", "route")].force(x)
+	var r := maxf(0.2, rapport(v, x["id"], n, renfort))
+	var gagne := rng.randf() < chance(v, x["id"], n, renfort)
 	var part := clampf(_entre(c["pertes_gagne" if gagne else "pertes_perdu"], rng.randf()) / r, 0.03, 0.4 if gagne else 0.8)
 	var tombes := roundi(n * part)
 	_tomber(tombes)
 	x["n"] = n - tombes
 	v["perdus"] = minf(float(v["guerriers_max"]) - 1.0, float(v["perdus"]) + guerriers(v) * float(c["eux_gagne" if gagne else "eux_perdu"]))
 	v["treve"] = jour() + float(c["treve_jours"])
+	if x.get("par", "") == "mer":
+		cite.marine.apres_la_bataille(x, gagne)
 	if not gagne:
 		_dire("perdu", [v["nom"], tombes])
 		return
@@ -698,9 +701,14 @@ func hostiles() -> Array:
 		var v := voisin(cle)
 		return (v["guerre"] or float(v["relation"]) <= float(c["relation_max"])) and not v["alliance"] and not v["vassal"] \
 			and jour() >= float(v["treve"]) and guerriers(v) >= int(c["force_min"]) \
-			and caravanes.moyens(cle).any(func(m): return caravanes.porteurs[m].peut_venir(cle)))     # sans pont, ils ne passent pas l'eau
+			and not _venues(cle).is_empty())     # sans pont ni navires, ils ne passent pas l'eau
 	res.sort_custom(func(a, b): return [int(voisin(a)["guerre"]), -float(voisin(a)["relation"])] > [int(voisin(b)["guerre"]), -float(voisin(b)["relation"])])
 	return res
+
+
+## Par où ce voisin peut venir nous attaquer.
+func _venues(cle: String) -> Array:
+	return caravanes.porteurs.keys().filter(func(m): return caravanes.porteurs[m].peut_venir(cle))
 
 
 func preparer_attaque(a: Dictionary) -> void:
@@ -708,10 +716,12 @@ func preparer_attaque(a: Dictionary) -> void:
 	var v := voisin(cle)
 	var c: Dictionary = conf()["attaque"]
 	var n := minf(guerriers(v) * float(c["force_part"]), cite.population() * float(c["par_habitant"]) + soldats() * float(c["par_soldat"]))
-	var par: String = caravanes.moyens(cle).filter(func(m): return caravanes.porteurs[m].peut_venir(cle))[0]
+	var par: String = _venues(cle)[0]
+	if _venues(cle).has("mer") and (par == "mer" or _hasard(["par", int(a["k"])]).randf() < float(Marine.conf()["guerre"]["part"])):
+		par = "mer"
 	var f := _front(cite.centre().direction_to(caravanes.arrivee(cle, cite.rayon(), par)))
 	a.merge({"v": cle, "n": maxi(int(c["force_min"]), roundi(n)), "milice": false, "allies": false, "issue": "",
-		"par": par, "pts": caravanes.voyage(cle, par)["pts"], "x": f[0].x, "y": f[0].y, "dx": f[1].x, "dy": f[1].y, "l": f[2]})
+		"par": par, "pts": caravanes.voyage(cle, par, {"vient": true})["pts"], "x": f[0].x, "y": f[0].y, "dx": f[1].x, "dy": f[1].y, "l": f[2]})
 
 
 ## Où l'on se battra : au bord de la cité, du côté d'où ils viennent, avec un chemin au sec derrière eux.
@@ -799,6 +809,8 @@ func rapport_de_defense(a: Dictionary) -> float:
 		f += renforts()
 	if palissade():
 		f *= float(conf()["armee"]["palissade"])
+	if a.get("par", "") == "mer":           # nos navires de guerre les reçoivent devant le port
+		f += cite.marine.force_au_port()
 	return f / maxf(1.0, int(a["n"]) * float(voisin(a["v"]).get("arme", 1.0)))
 
 
@@ -846,6 +858,8 @@ func _trancher(a: Dictionary) -> void:
 		cite.perils._tuer({"morts": 0.0}, _entre(c["perdu"]["habitants"], u))
 		a["texte"] = str(m["percee"]) % [v["nom"], pris, maisons]
 		Etat.signaler("attaque_subie")
+	if a.get("par", "") == "mer":
+		a["texte"] += cite.marine.apres_le_combat(a, gagne)
 	change.emit()
 
 

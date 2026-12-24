@@ -65,7 +65,7 @@ func _ce_qui_joue(a: Dictionary) -> String:
 		"incendie":
 			if a["feux"].is_empty():
 				return ""
-			return str(v["eau_loin" if a["feux"].any(func(f): return f["eau"] == "loin") else "eau_proche"])
+			return str(v["seaux"]) % [perils.seaux_prets(), perils.accourus()] + " " + str(v["eau_loin" if a["feux"].any(func(f): return f["eau"] == "loin") else "eau_proche"]) + "."
 		"maladie":
 			var noms: Array = perils.protections().map(func(x): return str(x["nom"]))
 			var res: String = str(v["protege"]) + ", ".join(noms) + "." if not noms.is_empty() else str(v["rien_ne_protege"])

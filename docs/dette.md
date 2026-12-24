@@ -231,6 +231,7 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 - Pas de pincement à deux doigts dans la fenêtre de la carte (galets − / + à la place).
 | 2026-12-22 | Chantiers pièce par pièce | Chaque ressource déposée ajoute sa pièce (data/chantiers.json). Les pièces visibles sont découpées dans le dessin final ; la charpente et les noyaux de pierre ou d'argile, cachés à la fin, sont dessinés par `outils/assets_chantiers.py`, pas par PixelLab. Les coûts de dix bâtiments ont changé pour contenir ce qu'on voit (paille, peaux, pierres de bordure) ; un plan déjà commencé avant la mise à jour demande les matières en plus. Un bâtiment à plusieurs dessins (charrette, horloge, four à chaux, cadran, haut fourneau, champ de légumes) se bâtit toujours avec le premier. | Charpentes PixelLab pour l'abri et les huttes ; pièces pour les autres dessins d'un même bâtiment. |
 | 2026-12-21 | Interface discrète (barre, réservoirs, petit nom) | Les petites icônes du haut et leur disque de cuir, les réservoirs des besoins et le cartouche du petit nom gardent le style de la préhistoire à tous les âges (les fenêtres, elles, changent d'habillage). Le nom qui apparaît au survol d'un objet de la carte est son nom de données, en minuscules (« chêne »). Plusieurs membres peuvent porter le même prénom (data/population.json « noms »). | Déclarer des variantes par âge dans « interface.textures » ; vérifier les noms d'objets ; tirer les prénoms sans doublon. |
+| 2026-12-24 | Sons des dangers | Dans une partie à plusieurs, seul l'hôte entend une maison céder ou le feu gagner une maison voisine. Les combats restent muets : leurs sons sont validés, mais attendent la nouvelle mêlée. | Faire partir ces deux sons du dessin de la ruine et du feu, vu par tous ; brancher les combats sur la nouvelle mêlée. |
 ## Monde vivant (21/12)
 
 - Les voisins (tribus, hameaux, villages, villes) réutilisent les bâtiments du camp du joueur (tente, maisons de torchis et de briques, agora, thermes, fontaine…) : il n'y a pas encore de maisons propres aux âges suivants (maison romaine à tuiles, maison médiévale à colombages). Une ville antique ou médiévale est donc faite de maisons de briques à toit plat autour de ses monuments. À dessiner (PixelLab quand le crédit revient) puis à brancher par un palier « remplace » dans data/monde_vivant.json, sans code.
@@ -386,7 +387,7 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 - Fréquence et effets réglés par calcul (`docs/gestion-cite.md`), pas encore par une vraie partie.
 - Les dangers ne touchent que les parcelles de la cité et ses habitants comptés : ni les bâtiments posés à la main, ni les membres nommés de la tribu. Au bord de l'eau, le camp voit passer la crue sans dommage.
 - La hauteur du terrain n'existe pas sur la carte : la crue s'étend selon la distance à la rivière, et la digue suit la rive à distance égale.
-- Les habitants accourus battent les flammes (geste « frapper ») : les seaux ne sont pas dessinés. Pas de son propre à la crue ni à la maladie (tout nouveau son attend l'accord d'Axel) ; un incendie reprend le crépitement du feu de camp.
+- Les porteurs de seau vont droit au point d'eau, sans contourner les arbres ; sans point d'eau à portée, ils puisent chez une voisine. L'eau d'une crue s'arrête à dix unités sur les pieds, même au plus profond. Pas de son propre à la crue ni à la maladie (tout nouveau son attend l'accord d'Axel) ; un incendie reprend le crépitement du feu de camp.
 - Dessins faits par script (signes, ruines tirées des maisons), à refaire peut-être avec PixelLab.
 
 ## Choisir ce que l'on ramasse (23/12)
@@ -550,6 +551,18 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 - Prix, danger et vitesse réglés par calcul, pas par une vraie partie.
 - Un voisin sur une île ou derrière une eau de plus de 30 m reste hors de portée par la terre : ce sera l'affaire des navires.
 - Dans un tournant serré, un char et sa bête se chevauchent un instant.
+
+## Port et navires (24/12)
+
+- Navires, entrepôt, tableaux de la fenêtre et icônes sont dessinés par code (`outils/assets_marine.py`), à refaire avec PixelLab quand le crédit revient.
+- Aucun son (vagues, rames, canons) : à proposer à Axel.
+- Le galion et les canons de bord arrivent dès le haut fourneau, avant la poudre noire qui n'a pas encore son savoir : la poudre est supposée.
+- Prix, vitesse, pêche et force réglés par calcul, pas par une vraie partie.
+- Un voyage se joue d'une rive à l'autre par le chemin d'eau le plus sûr : ni vent, ni tempête, ni naufrage hors d'un combat.
+- Un navire qui coule se tourne d'abord vers l'un des caps dessinés (deux par façon de couler) ; les naufrages n'ont aucun son. Les nageurs s'éloignent puis disparaissent : personne ne les recueille.
+- Un équipage est immobile à bord ; avant le bronze (mode créatif), il porte déjà l'habit du bronze.
+- Sous un pont, les navires serrent leurs voiles mais leur mât reste dressé, dessiné sous le tablier.
+- Un seul port par cité. Un invité en réseau ne voit pas la flotte, comme le reste de la cité.
 
 ## Grands biomes (24/12)
 

@@ -33,7 +33,9 @@
     "transformer": "",
     "prospecter": "prospecter",
     "nourrir": "apprivoiser",
-    "traire": "traire"
+    "traire": "traire",
+    "lancer_navire": "lancer un navire",
+    "armer_navire": "armer un navire"
   },
   "objets": {
     "note": "Lieux d'un objet que la carte pose hors des règles de peuplement (flancs de montagne, bords de l'eau…).",
@@ -122,6 +124,10 @@
     "legumineuses_cultivees": "culture_mure",
     "alliance_juree": "voisin_feu",
     "bete_apprivoisee": {"objet": "sanglier", "action": "nourrir"},
-    "bete_traite": {"objet": "chevre", "action": "traire", "lieux": ["camp"]}
+    "bete_traite": {"objet": "chevre", "action": "traire", "lieux": ["camp"]},
+    "navire_lance_marchand": {"objet": "port", "action": "lancer_navire"},
+    "navire_lance_triere": {"objet": "port", "action": "lancer_navire"},
+    "navire_lance_cogue": {"objet": "port", "action": "lancer_navire"},
+    "navire_arme": {"objet": "port", "action": "armer_navire"}
   }
 }

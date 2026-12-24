@@ -1,6 +1,7 @@
 extends SceneTree
 ## Images des voisins, des casernes et de la guerre (data/diplomatie.json) : caserne et gardes, fenêtres, bataille.
-## Usage : xvfb-run -a -s "-screen 0 1920x1080x24" godot --path . --resolution 1920x1080 -s tests/capture_diplomatie.gd -- dossier [tactile] [guerre]
+## Usage : xvfb-run -a -s "-screen 0 1920x1080x24" godot --path . --resolution 1920x1080 -s tests/capture_diplomatie.gd -- dossier [tactile] [guerre] [film]
+## « film » (avec « guerre » et --fixed-fps 30) : la bataille entière, une image par vue, à monter avec ffmpeg.
 ## « guerre » : seulement l'attaque (le reste sinon) ; les deux peuvent tourner en même temps.
 
 const PAS := 1.0 / 360.0
@@ -206,6 +207,9 @@ func _guerre(hud: Node, cite: Node, rival: String) -> void:
 	await prendre("6_alerte")
 	hud.fermer_panneau()
 	perils.ordonner("milice")
+	if "film" in OS.get_cmdline_user_args():
+		await _filmer(hud, perils, d)
+		return
 	while not perils.actif().is_empty() and d.phase(perils.actif()) != "combat":
 		perils.compter(PAS)
 		if float(perils.actif()["t"]) > 50.0:       # ils marchent : le temps passe au rythme du jeu
@@ -221,3 +225,21 @@ func _guerre(hud: Node, cite: Node, rival: String) -> void:
 	hud._phrase.visible = false
 	await images(8)
 	await prendre("7_bataille")
+
+
+func _filmer(hud: Node, perils: Node, d: Node) -> void:
+	perils.ordonner("allies")
+	while float(perils.actif()["t"]) < float(perils.decl("attaque")["annonce_s"]) - 14.0:
+		perils.compter(PAS)
+		if float(perils.actif()["t"]) > 45.0:
+			await process_frame
+	aller(perils.lieu())
+	hud._couper_alerte()
+	hud._alertes.clear()
+	var n := 0
+	while not perils.actif().is_empty() and n < 1800:
+		perils.compter(PAS / 30.0)
+		await RenderingServer.frame_post_draw
+		root.get_texture().get_image().save_jpg("%s/f%04d.jpg" % [_dossier, n], 0.92)
+		n += 1
+	print("images ", n)

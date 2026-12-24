@@ -48,12 +48,14 @@
       "nom": "Orage",
       "icone": "ui/temps_orage.png",
       "message": "Le tonnerre gronde : un orage approche.",
-      "teinte": "8c90a8",
+      "teinte": "a2a6bc",
       "precipitation": {
         "type": "pluie",
-        "gouttes": 220,
-        "vitesse": 330,
-        "vent": 90,
+        "gouttes": 460,
+        "vitesse": 440,
+        "vent": 150,
+        "trait_u": 12,
+        "opacite": 0.8,
         "couleur": "ciel_3"
       },
       "climat": {
