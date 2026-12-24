@@ -993,6 +993,16 @@ func touche_l_eau(r: Rect2) -> bool:
 		for i in n.x + 1:
 			if eau_a(r.position + r.size * Vector2(float(i) / n.x, float(j) / n.y)) != 0:
 				return true
+	# la rive est une courbe : une pointe d'eau peut passer entre deux sondes, mais elle entre par le bord
+	var fin := Vector2i((r.size / 2.0).ceil()).max(Vector2i.ONE)
+	for i in fin.x + 1:
+		var x := r.position.x + r.size.x * i / fin.x
+		if eau_a(Vector2(x, r.position.y)) != 0 or eau_a(Vector2(x, r.end.y)) != 0:
+			return true
+	for j in fin.y + 1:
+		var y := r.position.y + r.size.y * j / fin.y
+		if eau_a(Vector2(r.position.x, y)) != 0 or eau_a(Vector2(r.end.x, y)) != 0:
+			return true
 	return false
 
 
