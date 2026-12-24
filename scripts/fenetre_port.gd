@@ -185,3 +185,4 @@ func _cout(boite: Control, cout: Dictionary) -> void:
 		var r: HBoxContainer = hud._rangee_ressources(grille, {id: cout[id]}, "fruit_1" if manque else "brun_1", manque)
 		for l in r.find_children("*", "Label", true, false):
 			l.add_theme_font_size_override("font_size", 8)
+			l.add_theme_color_override("font_shadow_color", Color.TRANSPARENT)
