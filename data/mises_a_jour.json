@@ -2,6 +2,32 @@
   "note": "Notes de mises à jour montrées dans le petit onglet discret (rouleau de peau). La plus récente EN PREMIER. Une entrée par publication : id unique (date + lettre), date lisible, notes courtes pour un joueur (une phrase, sans jargon), chacune avec une icône (chemin sous assets/, 20x20 px fins conseillé). Marche à suivre : CLAUDE.md, section « Notes de mises à jour ».",
   "mises_a_jour": [
     {
+      "id": "2026-12-24m",
+      "date": "24 décembre, après-midi",
+      "notes": [
+        {
+          "icone": "ui/ressources/gourde_peau.png",
+          "texte": "Une gourde au cou : remplis-la à la rivière, bois où tu veux."
+        },
+        {
+          "icone": "ui/ressources/chapka.png",
+          "texte": "Bonnets, chapka et chapeaux se voient sur ta tête."
+        },
+        {
+          "icone": "ui/ressources/manteau_laine.png",
+          "texte": "Ta tribu et tes voisins s'habillent selon l'époque, du bronze au Moyen Âge."
+        },
+        {
+          "icone": "ui/atelier_cadre.png",
+          "texte": "Dès le bronze, l'atelier change à chaque époque : lin, chêne, marbre ou vélin."
+        },
+        {
+          "icone": "ui/mises_a_jour/village.png",
+          "texte": "Quand une cité naît, une vraie image du village l'annonce."
+        }
+      ]
+    },
+    {
       "id": "2026-12-24l",
       "date": "24 décembre, midi (2)",
       "notes": [
