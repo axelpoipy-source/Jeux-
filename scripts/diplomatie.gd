@@ -13,6 +13,7 @@ const Troupe := preload("res://scripts/troupe.gd")
 var cite: Node2D = null
 var partie: Node = null
 var troupe: Node2D = null
+var armee: Armee = null               # ce que portent les soldats (scripts/armee.gd)
 var caravanes: Node = null            # les chemins, les ponts, le commerce par la route (scripts/caravanes.gd)
 var _a_scruter: Array = []            # territoires où chercher les voisins, du plus proche au plus loin
 var _possibles: Array = []            # ceux où il y en a un
@@ -22,6 +23,7 @@ var _tour := 0
 func configurer(c: Node2D, p: Node) -> void:
 	cite = c
 	partie = p
+	armee = Armee.new(self)
 	troupe = Troupe.new()
 	cite.add_child(troupe)
 	troupe.configurer(self)
@@ -79,6 +81,7 @@ func compter(dj: float) -> void:
 	var e := etat()
 	e["jour"] = jour() + dj
 	_former(dj)
+	armee.compter(dj)
 	_chercher_des_voisins()
 	var cles: Array = voisins().keys()
 	if cles.is_empty():
@@ -317,6 +320,7 @@ func _dehors() -> int:
 	return n
 
 
+## Ce que les savoirs de la cité ajoutent aux armes de fortune du peuple levé.
 func arme() -> float:
 	var f := 1.0
 	for t in conf()["armee"]["arme"]:
@@ -333,7 +337,7 @@ func outil() -> String:
 
 
 func force_au_camp() -> float:
-	return au_camp() * arme()
+	return armee.force(armee.unites())
 
 
 ## Les casernes forment peu à peu ceux que la cité a désignés ; si l'on en veut moins, ils retournent travailler.
@@ -347,9 +351,10 @@ func _former(dj: float) -> void:
 		e["soldats"] = float(maxi(but, dehors))
 
 
-## Des soldats sont tombés.
-func _tomber(n: int) -> void:
+## Des soldats de cette troupe sont tombés ; maîtres du terrain, les autres ramassent leurs armes.
+func _tomber(n: int, troupe_: Array, ramasse: bool) -> void:
 	n = clampi(n, 0, soldats())
+	armee.tomber(troupe_, n, ramasse)
 	etat()["soldats"] = float(etat()["soldats"]) - n
 	Etat.cite["population"] = maxf(float(cite.conf()["population"]["minimum"]), float(Etat.cite["population"]) - n)
 	cite._memo.clear()
@@ -432,8 +437,10 @@ func agir(cle: String, id: String, n := 0, o := {}) -> bool:
 		return true
 	var v := voisin(cle)
 	var x := {"id": id, "k": _numero(), "v": cle, "t": 0.0, "d": duree_vers(v)}
-	if id == "caravane" and not caravanes.charger(x, o):
-		return false
+	if id == "caravane":
+		if not caravanes.charger(x, o):
+			return false
+		x["unites"] = armee.partir(int(x["escorte"]))
 	if not Etat.creatif:
 		for m in a.get("cout", {}):
 			for i in int(a["cout"][m]):
@@ -442,6 +449,7 @@ func agir(cle: String, id: String, n := 0, o := {}) -> bool:
 		v["cadeau"] = jour()
 	if a.get("campagne", false):
 		x["n"] = n
+		x["unites"] = armee.partir(n)
 		x.merge(caravanes.voyage(cle, par), true)
 		if not v["guerre"]:                    # attaquer un voisin en paix inquiète tous les autres
 			for autre in voisins().values():
@@ -476,6 +484,7 @@ func _avancer_les_envois(dt: float) -> void:
 			change.emit()
 		if float(x["t"]) >= float(x["d"]) * 2.0 or x.has("fait") and int(x.get("n", 1)) <= 0:
 			etat()["envois"].erase(x)
+			armee.rentrer(x)
 			if x["id"] == "caravane":
 				if not x.get("vient", false):
 					caravanes.rentrer(x)
@@ -539,14 +548,15 @@ func _faire_la_paix(v: Dictionary) -> void:
 
 # ------------------------------------------------------------------ campagnes
 ## Chance de l'emporter avec n soldats, de 0 à 1.
-func chance(v: Dictionary, id: String, n: int) -> float:
-	var r := rapport(v, id, n)
+func chance(v: Dictionary, id: String, n: int, x := {}) -> float:
+	var r := rapport(v, id, n, x)
 	return clampf(r * r / (1.0 + r * r), 0.03, 0.97)
 
 
-func rapport(v: Dictionary, id: String, n: int) -> float:
+func rapport(v: Dictionary, id: String, n: int, x := {}) -> float:
 	var eux := guerriers(v) * float(v["arme"]) * (float(conf()["armee"]["palissade"]) if v["mur"] else 1.0)
-	return n * arme() / maxf(1.0, eux * float(action(id)["difficulte"]))
+	var nous := armee.force(x["unites"]) if x.has("unites") else armee.force_des(n)
+	return nous / maxf(1.0, eux * float(action(id)["difficulte"]))
 
 
 func _bataille(x: Dictionary) -> void:
@@ -554,11 +564,11 @@ func _bataille(x: Dictionary) -> void:
 	var c: Dictionary = conf()["campagne"]
 	var rng := _hasard(["bataille", int(x["k"])])
 	var n := int(x["n"])
-	var r := maxf(0.2, rapport(v, x["id"], n))
-	var gagne := rng.randf() < chance(v, x["id"], n)
+	var r := maxf(0.2, rapport(v, x["id"], n, x))
+	var gagne := rng.randf() < chance(v, x["id"], n, x)
 	var part := clampf(_entre(c["pertes_gagne" if gagne else "pertes_perdu"], rng.randf()) / r, 0.03, 0.4 if gagne else 0.8)
 	var tombes := roundi(n * part)
-	_tomber(tombes)
+	_tomber(tombes, x.get("unites", []), gagne)
 	x["n"] = n - tombes
 	v["perdus"] = minf(float(v["guerriers_max"]) - 1.0, float(v["perdus"]) + guerriers(v) * float(c["eux_gagne" if gagne else "eux_perdu"]))
 	v["treve"] = jour() + float(c["treve_jours"])
@@ -834,13 +844,13 @@ func _trancher(a: Dictionary) -> void:
 	v["treve"] = jour() + float(c["treve_jours"])
 	if gagne:
 		var tombes := roundi(minf(au_camp(), int(a["n"])) * float(c["gagne"]["soldats"]) / r)
-		_tomber(tombes)
+		_tomber(tombes, armee.unites(), true)
 		v["perdus"] = minf(float(v["guerriers_max"]) - 1.0, float(v["perdus"]) + int(a["n"]) * float(c["gagne"]["eux"]))
 		a["texte"] = str(m["repousses"]) % tombes
 		Etat.signaler("attaque_repoussee")
 	else:
 		var u := clampf(1.0 - r, 0.0, 1.0)
-		_tomber(roundi(au_camp() * float(c["perdu"]["soldats"]) * u))
+		_tomber(roundi(au_camp() * float(c["perdu"]["soldats"]) * u), armee.unites(), false)
 		var pris := _engranger(-float(Etat.cite["vivres"]) * _entre(c["perdu"]["vivres"], u))
 		var maisons := _bruler(a, rng, ceili(u * float(c["perdu"]["maisons"])))
 		cite.perils._tuer({"morts": 0.0}, _entre(c["perdu"]["habitants"], u))

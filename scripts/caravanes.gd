@@ -461,7 +461,7 @@ func _fin_de_l_assaut(x: Dictionary) -> void:
 	var b: Dictionary = x["brigands"]
 	x.erase("assaut")
 	x.erase("brigands")
-	if int(x["escorte"]) * diplo.arme() >= int(b["n"]):
+	if diplo.armee.force(x.get("unites", [])) >= int(b["n"]):
 		_dire("repoussee")
 		return
 	var reste: float = 1.0 - diplo._entre(conf()["embuscade"]["perte"], float(b["u"]))
