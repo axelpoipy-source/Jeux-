@@ -114,11 +114,13 @@ func _emplacement(e: Dictionary) -> Button:
 	var id := str(Etat.tenue.get(e["id"], ""))
 	if id != "" and not Etat.est_porte(id):
 		id = ""
-	var c: Button = hud._case_sac(Donnees.dessin_ressource(id) if id != "" else Donnees.texture(e["vide"]), 0, id != "", _cote(), _toucher_emplacement.bind(e))
+	var c: Button = hud._case_sac(Donnees.dessin_ressource(id) if id != "" else Donnees.texture(e["vide"]), Etat.gorgees() if id != "" and id == Etat.gourde_portee() else 0, id != "", _cote(), _toucher_emplacement.bind(e))
 	c.name = "Emplacement_" + str(e["id"])
 	c.size = c.custom_minimum_size
 	c.set_meta("emplacement", e["id"])
 	c.tooltip_text = "%s · %s" % [e["nom"], Donnees.nom_ressource(id)] if id != "" else str(e["nom"])
+	if id != "" and id == Etat.gourde_portee():
+		c.tooltip_text += " (gorgées : %d)" % Etat.gorgees()
 	if id == "":
 		c.get_child(0).modulate.a = 0.4
 	c.set_drag_forwarding(
@@ -405,3 +407,5 @@ func _ecrire(parent: Control, texte: String, corps: int, couleur: String, lignes
 	l.max_lines_visible = lignes
 	l.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	parent.add_child(l)
+	if lignes > 1:      # un texte coupé par des points ne réclame aucune hauteur : on la lui garde
+		l.custom_minimum_size.y = lignes * l.get_line_height()

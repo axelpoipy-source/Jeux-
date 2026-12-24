@@ -1584,16 +1584,18 @@ func commencer_deplacement(o: Node) -> void:
 	if r.is_empty():
 		return
 	o.modulate.a = 0.35
-	_tenir_plan(r, o.position, o)
+	var bouts := Pont.du(o)
+	_tenir_plan(r, o.position if bouts.is_empty() else (bouts[0] + bouts[1]) / 2.0, o)
 
 
 ## Le plan fantôme du bâtiment, à déplacer du doigt avant de le poser. o : le chantier qu'on déplace.
 func _tenir_plan(r: Dictionary, p: Vector2, o: Node = null) -> void:
-	var f := Sprite2D.new()
-	# le bâtiment fini, translucide (le plan pâle se perdait dans l'herbe une fois au bout de la souris)
-	f.texture = Creatif.texture(r) if Creatif.a_soi(r) else camp.texture_plan(r, r.get("cout", {}))
-	f.centered = false
-	f.offset = Vector2(-int(f.texture.get_size().x) / 2, -f.texture.get_size().y)
+	var f: Node2D = Pont.new() if Pont.est(r) else Sprite2D.new()
+	if f is Sprite2D:
+		# le bâtiment fini, translucide (le plan pâle se perdait dans l'herbe une fois au bout de la souris)
+		f.texture = Creatif.texture(r) if Creatif.a_soi(r) else camp.texture_plan(r, r.get("cout", {}))
+		f.centered = false
+		f.offset = Vector2(-int(f.texture.get_size().x) / 2, -f.texture.get_size().y)
 	f.z_index = 50
 	monde.objets.add_child(f)
 	var zone := ZonePose.new()
@@ -1641,6 +1643,8 @@ func deplacer_placement(p: Vector2) -> void:
 
 ## Dessin du plan en cours de placement, dans le monde.
 func rect_placement() -> Rect2:
+	if placement["fantome"] is Pont:
+		return placement["fantome"].cadre() if placement["ok"] else Rect2(placement["pos"], Vector2.ZERO).grow(10.0)
 	return camp.rect_de(placement["recette"]["place_objet"], placement["pos"])
 
 
@@ -1662,7 +1666,14 @@ func _maj_placement() -> void:
 		v = camp.place_valide(r, placement["pos"], tenu)
 	placement["ok"] = v["ok"]
 	placement["raison"] = v["raison"]
-	placement["zone"].montrer([] if chez_soi or Creatif.a_soi(r) else camp.zone_de_pose(r), placement["pos"])
+	if f is Pont:      # il va seul d'une rive à l'autre ; faute de traversée, le dernier reste, en rouge
+		if v["ok"]:
+			f.tendre(v["a"], v["b"], f.position)
+		elif f.a != f.b:
+			var d: Vector2 = (f.b - f.a) / 2.0
+			f.tendre(f.position - d, f.position + d, f.position)
+		placement["metres"] = Pont.metres(v["a"].distance_to(v["b"])) if v["ok"] else 0
+	placement["zone"].montrer([] if chez_soi or f is Pont or Creatif.a_soi(r) else camp.zone_de_pose(r), placement["pos"])
 	placement["zone"].designer(v.get("gene"))
 	f.modulate = Color(1, 1, 1, 0.65) if v["ok"] else Color(1.0, 0.4, 0.35, 0.75)
 
@@ -1798,9 +1809,7 @@ func verifier_recette(r: Dictionary) -> Dictionary:
 		var non: String = interieurs.refus(r, monde.gen.rang_interieur(p))
 		if non != "":
 			return {"ok": false, "raison": non}
-	if str(r.get("pres_d_eau", "")) == "pont" and monde.traversee_a_ponter(p).is_empty():
-		return {"ok": false, "raison": Donnees.carte["pont"]["raison_loin"]}
-	if r.has("pres_d_eau") and str(r["pres_d_eau"]) != "pont" and monde.eau_proche(p, 40.0).is_empty():
+	if r.has("pres_d_eau") and monde.eau_proche(p, 40.0).is_empty():
 		return {"ok": false, "raison": "Il faut être au bord de l'eau."}
 	if r.has("remplace") and monde.objet_place_proche(r["remplace"], p, float(r.get("portee_px", 60))) == null:
 		return {"ok": false, "raison": _trop_loin_du_lieu(str(r["remplace"]))}
@@ -1865,10 +1874,6 @@ func _point_de_pose(r: Dictionary) -> Vector2:
 
 
 func _terminer_recette(r: Dictionary) -> void:
-	if str(r.get("pres_d_eau", "")) == "pont":
-		var t: Array = monde.traversee_a_ponter(humain.position)
-		if not t.is_empty():
-			monde.poser_pont(t[0], t[1])
 	if r.has("produit"):
 		Etat.ajouter(r["produit"])
 		Etat.prendre_en_main_neuf(r["produit"])

@@ -309,6 +309,8 @@ func _page_batiment(p: VBoxContainer) -> void:
 			pris = 0.0
 		pris += large
 		_ressource(rang, id, int(cout[id]), true)
+	if Pont.est(rec):
+		_texte(rang, str(Pont.conf()["textes"]["par_metre"]), 8)
 	_texte(p, Repertoire.role(objet), 7)
 	var manque := Repertoire.savoir_manquant(rec) if not Etat.savoir_atteint(rec) else ""
 	if manque != "":
