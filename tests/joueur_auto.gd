@@ -875,10 +875,21 @@ func _gerer_cite() -> void:
 ## Il règne : un savoir dès qu'il peut, les décrets selon ce qui manque, toutes les expéditions permises.
 func _gouverner() -> void:
 	_activite = "gouverner"
+	# la barre d'en haut nomme le savoir qui manque pour grandir : c'est lui qu'on cherche d'abord
+	for palier in D.cite["population"]["plafond_selon_savoirs"]:
+		if T.etat(palier["technologie"]) != "maitrisee":
+			if vise != palier["technologie"]:
+				vise = palier["technologie"]
+				_but = {}
+			break
 	if _savoirs_eclaires():
 		return
 	var regne: Node = p.monde.cite.regne
-	var veut := "moissons" if p.monde.cite.jours_de_vivres() < 1.5 else "travaux"
+	var veut := "travaux"
+	if p.monde.cite.jours_de_vivres() < 1.5:
+		veut = "moissons"
+	elif p.monde.cite.frein() == "plafond":
+		veut = "ecoles"
 	for d in regne.conf()["decrets"]:
 		if (d["id"] in regne.etat()["decrets"]) != (d["id"] == veut):
 			regne.decreter(d["id"])

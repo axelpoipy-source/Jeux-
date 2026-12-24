@@ -17,6 +17,8 @@
     {"id": "chef", "homme": "Chef", "femme": "Cheffe", "decrets": 1, "expeditions": 1}
   ],
   "note_titres": "Le premier dont toutes les conditions sont remplies. Un titre gagné ne se perd pas si la cité recule.",
+  "effets_regne": {"savoir": 1.5},
+  "note_effets_regne": "Ce que rapporte tout règne, avant traits et décrets. Le personnage ne marche plus : il n'apprend plus en faisant, et la cité restait 1 h 45 à 1 500 habitants faute de points de savoir (joueur automatique, 24/12). Les scribes d'une cité gouvernée comptent donc davantage.",
   "effets_possibles": "recolte (paysans), chantier (bâtisseurs), matieres (bûcherons, carriers, artisans), savoir (scribes), arrivees (naissances et familles), rations (ce que mange la cité), duree (expéditions), butin (expéditions)",
   "traits": [
     {"id": "batisseur", "homme": "Bâtisseur", "femme": "Bâtisseuse", "icone": "ui/branche_outils.png", "aide": "Chantiers 25 % plus rapides", "effets": {"chantier": 1.25}},
