@@ -418,6 +418,18 @@
       ]
     },
     {
+      "id": "caserne",
+      "technologie": "armee",
+      "note": "Les plus grands voisins dressent une caserne : leurs guerriers sont plus nombreux (data/diplomatie.json).",
+      "batiments": [
+        {
+          "id": "voisin_caserne",
+          "nombre": 1
+        }
+      ],
+      "importance_min": 0.4
+    },
+    {
       "id": "fer",
       "technologie": "fer",
       "note": "Le fer arrive : bas fourneau et haches de fer. Les dernières maisons de torchis sont rebâties en briques.",

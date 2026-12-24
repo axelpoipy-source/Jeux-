@@ -1,0 +1,805 @@
+extends Node
+## Les voisins de la cité (demande d'Axel du 24/12) : cadeaux, commerce, alliances, tributs, et la guerre.
+## Chaque établissement du monde vivant (scripts/monde_vivant.gd) que l'on connaît a un nom, un blason, un
+## caractère et une humeur envers la cité. Les casernes forment des soldats, qui la défendent (danger
+## « attaque » de scripts/perils.gd) et partent en campagne. Contenu et nombres : data/diplomatie.json.
+## État : Etat.cite["diplomatie"], sauvegardé avec la partie et envoyé aux invités. Dessin : scripts/troupe.gd.
+
+signal change                         # un voisin connu, une demande, un départ, un retour
+
+const Troupe := preload("res://scripts/troupe.gd")
+
+var cite: Node2D = null
+var partie: Node = null
+var troupe: Node2D = null
+var _a_scruter: Array = []            # territoires où chercher les voisins, du plus proche au plus loin
+var _possibles: Array = []            # ceux où il y en a un
+var _tour := 0
+
+
+func configurer(c: Node2D, p: Node) -> void:
+	cite = c
+	partie = p
+	troupe = Troupe.new()
+	cite.add_child(troupe)
+	troupe.configurer(self)
+
+
+static func conf() -> Dictionary:
+	return Donnees.diplomatie
+
+
+func etat() -> Dictionary:
+	if Etat.cite.is_empty():
+		return {}
+	if not Etat.cite.has("diplomatie"):
+		Etat.cite["diplomatie"] = {"jour": 0.0, "numero": 0, "soldats": 0.0, "messager": 0.0, "initiative": float(conf()["initiatives"]["ecart_jours"][1]),
+			"voisins": {}, "envois": [], "demande": {}}
+	return Etat.cite["diplomatie"]
+
+
+func jour() -> float:
+	return float(etat()["jour"])
+
+
+func _hasard(sel: Array) -> RandomNumberGenerator:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash([Etat.graine, "diplomatie"] + sel)
+	return rng
+
+
+func _numero() -> int:
+	etat()["numero"] = int(etat()["numero"]) + 1
+	return int(etat()["numero"])
+
+
+static func _entre(deux: Array, u: float) -> float:
+	return lerpf(float(deux[0]), float(deux[1]), u)
+
+
+static func _jour_s() -> float:
+	return float(Donnees.population["tribu"]["duree_jour_s"])
+
+
+func _maitrisee(id: String) -> bool:
+	return Technologies.etat(id) == Technologies.MAITRISEE
+
+
+func _dire(cle: String, valeurs) -> void:
+	cite.prevenir(str(conf()["messages"][cle]) % valeurs)
+
+
+# ------------------------------------------------------------------ le temps
+func compter(dj: float) -> void:
+	var e := etat()
+	e["jour"] = jour() + dj
+	_former(dj)
+	_chercher_des_voisins()
+	var cles: Array = voisins().keys()
+	if cles.is_empty():
+		return
+	_tour += 1
+	_rafraichir(cles[_tour % cles.size()])
+	for cle in cles:
+		_vivre(cle, dj)
+	_avancer_les_envois(dj * _jour_s())
+	_suivre_la_demande()
+	if jour() >= float(e["initiative"]) and e["demande"].is_empty():
+		_initiative()
+
+
+# ------------------------------------------------------------------ connaître ses voisins
+func voisins() -> Dictionary:
+	return etat().get("voisins", {})
+
+
+func voisin(cle: String) -> Dictionary:
+	return voisins().get(cle, {})
+
+
+## Les établissements qu'on a vus, ceux qu'une route relie, puis, de temps en temps, le plus proche dont un
+## messager arrive. Deux territoires par seconde au plus : la recherche ne coûte rien à la fluidité.
+func _chercher_des_voisins() -> void:
+	var vivant: Node = cite.carte.vivant
+	if vivant == null or not vivant.eveille or cite.carte.heros == null:
+		return
+	if _a_scruter.is_empty() and _possibles.is_empty():
+		_a_scruter = vivant._territoires_autour(cite.centre(), float(conf()["connaitre"]["portee_u"]))
+	for i in mini(2, _a_scruter.size()):
+		var tt: Vector2i = _a_scruter.pop_front()
+		if not vivant.site(tt).is_empty():
+			_possibles.append(tt)
+	for cle in vivant._vus:
+		_connaitre(str(cle))
+	for r in vivant.routes_connues:
+		if r.has("a") and r.has("b") and vivant.avancement_route(r, Etat.temps_jeu) >= 1.0:
+			for bout in [[r["a"], r["b"]], [r["b"], r["a"]]]:
+				if bout[0]["cle"] == "camp":
+					_connaitre(str(bout[1]["cle"]))
+	if not _a_scruter.is_empty() or jour() < float(etat()["messager"]) or voisins().size() >= int(conf()["connaitre"]["max"]):
+		return
+	for tt in _possibles:
+		if _connaitre("%d:%d" % [tt.x, tt.y]):
+			_dire("connu", voisin("%d:%d" % [tt.x, tt.y])["nom"])
+			break
+	etat()["messager"] = jour() + _entre(conf()["connaitre"]["messager_jours"], _hasard(["messager", voisins().size()]).randf())
+
+
+func _site(cle: String) -> Dictionary:
+	var xy := cle.split(":")
+	if xy.size() != 2 or cite.carte.vivant == null:
+		return {}
+	return cite.carte.vivant.site(Vector2i(int(xy[0]), int(xy[1])))
+
+
+## Fait entrer un établissement dans nos relations ; faux s'il y est déjà ou n'existe pas encore.
+func _connaitre(cle: String) -> bool:
+	if voisins().has(cle):
+		return false
+	var s := _site(cle)
+	if s.is_empty() or not cite.carte.vivant.etat_site(s, Etat.temps_jeu)["actif"]:
+		return false
+	var rng := _hasard(["voisin", cle])
+	var t: Dictionary = conf()["temperaments"][rng.randi_range(0, conf()["temperaments"].size() - 1)]
+	var n := int(conf()["blasons"])
+	var pris: Array = voisins().values().map(func(x): return int(x["blason"]))
+	var b := 1 + rng.randi() % n
+	for i in n:
+		if not b in pris:
+			break
+		b = 1 + b % n
+	voisins()[cle] = {"nom": _nom(rng), "blason": b, "temperament": t["id"], "x": s["centre"].x, "y": s["centre"].y,
+		"relation": float(t["relation"]) + rng.randf_range(-1.0, 1.0) * float(conf()["relation"]["hasard"]),
+		"commerce": false, "alliance": false, "vassal": false, "guerre": false, "perdus": 0.0, "treve": jour() + 1.0, "cadeau": -9.0}
+	_rafraichir(cle)
+	Etat.essayer("signal:voisins_connus")
+	change.emit()
+	return true
+
+
+## On est chez eux, devant leur feu : la fenêtre s'ouvre sur ce voisin.
+func rencontrer(cle: String) -> void:
+	if not Etat.invite:
+		_connaitre(cle)
+	if not voisin(cle).is_empty():
+		partie.hud._ouvrir("voisins", {"v": cle})
+
+
+func _nom(rng: RandomNumberGenerator) -> String:
+	var d: Array = conf()["noms"]["debuts"]
+	var f: Array = conf()["noms"]["fins"]
+	var pris: Array = voisins().values().map(func(x): return x["nom"])
+	var nom := ""
+	for i in 20:
+		nom = str(d[rng.randi_range(0, d.size() - 1)]) + str(f[rng.randi_range(0, f.size() - 1)])
+		if not nom in pris:
+			break
+	return nom
+
+
+static func temperament(v: Dictionary) -> Dictionary:
+	for t in conf()["temperaments"]:
+		if t["id"] == v.get("temperament", ""):
+			return t
+	return conf()["temperaments"][0]
+
+
+## Ce que l'établissement est devenu : il grandit avec les savoirs du joueur (monde_vivant.etat_site).
+func _rafraichir(cle: String) -> void:
+	var s := _site(cle)
+	var v := voisin(cle)
+	if s.is_empty() or v.is_empty():
+		return
+	var e: Dictionary = cite.carte.vivant.etat_site(s, Etat.temps_jeu)
+	if not e["actif"]:
+		return
+	var c: Dictionary = conf()["taille"]
+	var hab := pow(e["batiments"].size() + 1.0, float(c["puissance"])) * (float(c["importance"][0]) + float(c["importance"][1]) * float(s["importance"]))
+	hab = minf(hab, maxf(float(c["plafond_min"]), cite.population()) * (float(c["plafond"][0]) + float(c["plafond"][1]) * float(s["importance"])))
+	var g := hab * float(c["guerriers"]) * float(temperament(v)["guerriers"])
+	if e["paliers"].has("caserne"):
+		g *= float(c["caserne"])
+	if v["vassal"]:
+		g *= float(conf()["armee"]["vassal"])
+	var arme := 1.0
+	for p in conf()["armee"]["voisins"]:
+		if e["paliers"].has(p):
+			arme *= float(conf()["armee"]["voisins"][p])
+	var sp: Dictionary = conf()["specialites"].get(s["biome"], conf()["specialites"]["autre"])
+	v.merge({"habitants": roundi(hab), "guerriers_max": maxi(int(c["guerriers_min"]), roundi(g)), "stade": e["stade"]["id"], "arme": arme,
+		"mur": e["paliers"].has(str(conf()["armee"]["palier_palissade"])), "specialite": sp["id"], "specialite_n": int(sp["n"])}, true)
+
+
+func guerriers(v: Dictionary) -> int:
+	return maxi(1, int(v["guerriers_max"]) - int(v["perdus"]))
+
+
+func humeur(v: Dictionary) -> Dictionary:
+	var res: Dictionary = conf()["humeurs"][0]
+	for h in conf()["humeurs"]:
+		if float(v["relation"]) >= float(h["min"]):
+			res = h
+	return res
+
+
+func _rapprocher(v: Dictionary, n: float) -> void:
+	if n > 0.0:
+		n *= float(temperament(v)["cadeau"])
+	v["relation"] = clampf(float(v["relation"]) + n, -100.0, 100.0)
+
+
+## Une journée (dj) de voisinage : l'humeur revient à son naturel, les accords rapportent, les morts se remplacent.
+func _vivre(cle: String, dj: float) -> void:
+	var v := voisin(cle)
+	var r: Dictionary = conf()["relation"]
+	v["relation"] = lerpf(float(v["relation"]), float(temperament(v)["relation"]), minf(1.0, float(r["retour_jour"]) * dj))
+	v["perdus"] = maxf(0.0, float(v["perdus"]) - float(v["guerriers_max"]) * dj / float(conf()["taille"]["remplace_jours"]))
+	if v["commerce"]:
+		_rapprocher(v, float(r["commerce_jour"]) * dj)
+		_recevoir(v, float(v["specialite_n"]) * dj)
+	if v["alliance"]:
+		_rapprocher(v, float(r["alliance_jour"]) * dj)
+		if float(v["relation"]) < float(r["alliance_rompue"]):
+			v["alliance"] = false
+			_dire("rompue", v["nom"])
+			change.emit()
+	if v["vassal"]:
+		_engranger(float(v["habitants"]) * float(conf()["campagne"]["tribut_par_habitant_jour"]) * dj)
+		if float(v["relation"]) < float(conf()["attaque"]["relation_max"]) and guerriers(v) * float(v["arme"]) > force_au_camp() \
+				and _hasard(["revolte", cle, int(jour() * 4.0)]).randf() < dj:
+			v["vassal"] = false
+			v["guerre"] = true
+			_dire("revolte", v["nom"])
+			change.emit()
+
+
+## Leur spécialité, au fil des jours : aux matières de la cité, sinon à la réserve de la tribu.
+func _recevoir(v: Dictionary, n: float) -> void:
+	var id := str(v["specialite"])
+	var s: Dictionary = Etat.cite["stock"]
+	if s.has(id):
+		s[id] = maxf(float(s[id]), minf(float(cite.stock_max()), float(s[id]) + n))
+		return
+	v["du"] = float(v.get("du", 0.0)) + n
+	if float(v["du"]) >= 1.0:
+		_a_la_reserve({id: int(v["du"])})
+		v["du"] = fposmod(float(v["du"]), 1.0)
+
+
+func _a_la_reserve(gain: Dictionary) -> void:
+	var avant := Etat.portee_stock
+	Etat.portee_stock = "tribu"           # à la réserve, pas dans un sac
+	Etat.ajouter(gain)
+	Etat.portee_stock = avant
+
+
+## Des rations dans les greniers de la cité (ou hors d'eux) ; renvoie ce qui a bougé.
+func _engranger(n: float) -> int:
+	var avant := float(Etat.cite["vivres"])
+	Etat.cite["vivres"] = clampf(avant + n, 0.0, maxf(avant, float(cite.population()) * float(cite.conf()["rations"]["jours_max"])))
+	return absi(roundi(float(Etat.cite["vivres"]) - avant))
+
+
+# ------------------------------------------------------------------ les soldats
+func soldats() -> int:
+	return int(etat().get("soldats", 0.0))
+
+
+func places_de_soldats() -> int:
+	return cite.postes("soldat")
+
+
+## La campagne en cours, ou {}.
+func campagne() -> Dictionary:
+	for x in etat().get("envois", []):
+		if x.has("n"):
+			return x
+	return {}
+
+
+func au_camp() -> int:
+	return maxi(0, soldats() - int(campagne().get("n", 0)))
+
+
+func arme() -> float:
+	var f := 1.0
+	for t in conf()["armee"]["arme"]:
+		if _maitrisee(t):
+			f *= float(conf()["armee"]["arme"][t])
+	return f
+
+
+func outil() -> String:
+	for o in conf()["armee"]["outils"]:
+		if not o.has("technologie") or _maitrisee(o["technologie"]):
+			return str(o["id"])
+	return "lance"
+
+
+func force_au_camp() -> float:
+	return au_camp() * arme()
+
+
+## Les casernes forment peu à peu ceux que la cité a désignés ; si l'on en veut moins, ils retournent travailler.
+func _former(dj: float) -> void:
+	var e := etat()
+	var but := mini(int(cite.metiers().get("soldat", 0)), places_de_soldats())
+	var dehors := int(campagne().get("n", 0))
+	if soldats() < but:
+		e["soldats"] = minf(but, float(e["soldats"]) + places_de_soldats() * float(conf()["armee"]["formation_jour"]) * dj)
+	elif soldats() > but:
+		e["soldats"] = float(maxi(but, dehors))
+
+
+## Des soldats sont tombés.
+func _tomber(n: int) -> void:
+	n = clampi(n, 0, soldats())
+	etat()["soldats"] = float(etat()["soldats"]) - n
+	Etat.cite["population"] = maxf(float(cite.conf()["population"]["minimum"]), float(Etat.cite["population"]) - n)
+	cite._memo.clear()
+
+
+# ------------------------------------------------------------------ ce qu'on peut faire
+static func action(id: String) -> Dictionary:
+	for a in conf()["actions"]:
+		if a["id"] == id:
+			return a
+	return {}
+
+
+## Les gestes qui ont un sens avec ce voisin : la paix seulement en guerre, le reste hors d'elle.
+func actions(v: Dictionary) -> Array:
+	return conf()["actions"].filter(func(a):
+		if a.get("guerre", false):
+			return v["guerre"]
+		if a["id"] in ["cadeau", "commerce", "alliance", "tribut"] and v["guerre"]:
+			return false
+		if a.get("soldats", false):
+			return _maitrisee("armee") and not v["alliance"] and not v["vassal"]
+		return not v[a["id"]] if a["id"] in ["commerce", "alliance"] else true)
+
+
+## Pourquoi ce geste n'est pas possible, ou "".
+func refus(cle: String, id: String) -> String:
+	var v := voisin(cle)
+	var a := action(id)
+	var t: Dictionary = conf()["refus"]
+	if v.is_empty() or a.is_empty():
+		return str(t["deja"])
+	if a.has("technologie") and not _maitrisee(a["technologie"]):
+		return str(t["savoir"]) % str(Donnees.technologies_par_id[a["technologie"]]["nom"])
+	if a.get("soldats", false):
+		if cite.perils.en_cours("attaque"):
+			return str(t["attaque"])
+		if a.get("campagne", false) and not campagne().is_empty():
+			return str(t["campagne"])
+		if au_camp() < int(conf()["campagne"]["soldats_min"]):
+			return str(t["soldats"]) % int(conf()["campagne"]["soldats_min"])
+	if not a.get("campagne", false) and etat()["envois"].any(func(x): return x["v"] == cle and not x.has("n")):
+		return str(t["route"])
+	if a.has("relation_min") and float(v["relation"]) < float(a["relation_min"]):
+		return str(t["relation"])
+	if a.has("attente_jours") and jour() - float(v["cadeau"]) < float(a["attente_jours"]):
+		return str(t["attente"])
+	var manque: Array = [] if Etat.creatif else a.get("cout", {}).keys().filter(func(m): return cite.perils.a_de_quoi(m) < int(a["cout"][m]))
+	if not manque.is_empty():
+		return str(t["manque"]) % ", ".join(manque.map(func(m): return Donnees.nom_ressource(m)))
+	return ""
+
+
+func duree_vers(v: Dictionary) -> float:
+	var c: Dictionary = conf()["voyage"]
+	return clampf(Vector2(float(v["x"]), float(v["y"])).distance_to(cite.centre()) / float(c["vitesse_u_s"]), float(c["min_s"]), float(c["max_s"]))
+
+
+## Envoie un messager, ou n soldats pour une campagne. Un invité le demande à l'hôte.
+func agir(cle: String, id: String, n := 0) -> bool:
+	if id in ["oui", "non"]:
+		return _repondre(id == "oui")
+	if refus(cle, id) != "":
+		return false
+	var a := action(id)
+	if a.get("campagne", false) and (n < int(conf()["campagne"]["soldats_min"]) or n > au_camp()):
+		return false
+	if Etat.invite:
+		Etat.pour_hote.emit("diplomatie", [cle, id, n], false)
+		return true
+	var v := voisin(cle)
+	var x := {"id": id, "k": _numero(), "v": cle, "t": 0.0, "d": duree_vers(v)}
+	if not Etat.creatif:
+		for m in a.get("cout", {}):
+			for i in int(a["cout"][m]):
+				cite._puiser(m)
+	if id == "cadeau":
+		v["cadeau"] = jour()
+	if a.get("campagne", false):
+		x["n"] = n
+		if not v["guerre"]:                    # attaquer un voisin en paix inquiète tous les autres
+			for autre in voisins().values():
+				if autre != v:
+					_rapprocher(autre, float(conf()["campagne"]["reputation"]))
+		v["guerre"] = true
+		v["commerce"] = false
+		_rapprocher(v, float(conf()["campagne"]["relation"]))
+		_dire("depart", v["nom"])
+		Etat.essayer("signal:campagne")
+	etat()["envois"].append(x)
+	change.emit()
+	return true
+
+
+func _avancer_les_envois(dt: float) -> void:
+	for x in etat()["envois"].duplicate():
+		x["t"] = float(x["t"]) + dt
+		if float(x["t"]) >= float(x["d"]) and not x.has("fait"):
+			x["fait"] = true
+			if x.has("n"):
+				_bataille(x)
+			else:
+				_porter(x)
+			change.emit()
+		if float(x["t"]) >= float(x["d"]) * 2.0 or x.has("fait") and int(x.get("n", 1)) <= 0:
+			etat()["envois"].erase(x)
+			if x.has("n") and int(x["n"]) > 0:
+				var n := _engranger(float(x.get("vivres", 0.0)))
+				if x.has("butin"):
+					var v := voisin(x["v"])
+					_recevoir(v, float(x["butin"]))
+				if n > 0:
+					_dire("rentres", n)
+				else:
+					cite.prevenir(str(conf()["messages"]["rentres_vides"]))
+			elif not x.has("n"):
+				Etat.signaler("envoye_revenu")
+			change.emit()
+
+
+## Le messager est arrivé : ce que répond le voisin.
+func _porter(x: Dictionary) -> void:
+	var v := voisin(x["v"])
+	var a := action(x["id"])
+	if v.is_empty() or a.is_empty():
+		return
+	var nom := str(v["nom"])
+	match str(x["id"]):
+		"cadeau":
+			_rapprocher(v, float(a["relation"]))
+			_dire("cadeau", nom)
+		"commerce", "alliance":
+			_conclure(v, str(x["id"]), float(a["gain"]))
+		"tribut":
+			var fort := force_au_camp() >= guerriers(v) * float(v["arme"]) * float(a["rapport_min"])
+			_rapprocher(v, float(a["relation"]))
+			if fort and v["temperament"] != "fier":
+				_dire("tribut_oui", [nom, _engranger(float(v["habitants"]) * 0.5)])
+			else:
+				_dire("tribut_non", nom)
+		"paix":
+			var c := 0.45 + 0.5 * float(v["perdus"]) / maxf(1.0, float(v["guerriers_max"])) + (0.2 if force_au_camp() > guerriers(v) * float(v["arme"]) else 0.0)
+			if _hasard(["paix", int(x["k"])]).randf() < c:
+				_faire_la_paix(v)
+				_dire("paix_oui", nom)
+			else:
+				_rapprocher(v, 8.0)
+				_dire("paix_non", nom)
+
+
+func _conclure(v: Dictionary, id: String, gain: float) -> void:
+	v[id] = true
+	_rapprocher(v, gain)
+	_dire(id, v["nom"])
+	if id == "alliance":
+		Etat.signaler("alliance_juree")
+
+
+func _faire_la_paix(v: Dictionary) -> void:
+	v["guerre"] = false
+	v["relation"] = maxf(float(v["relation"]), -12.0)
+	v["treve"] = jour() + float(conf()["attaque"]["treve_jours"])
+
+
+# ------------------------------------------------------------------ campagnes
+## Chance de l'emporter avec n soldats, de 0 à 1.
+func chance(v: Dictionary, id: String, n: int) -> float:
+	var r := rapport(v, id, n)
+	return clampf(r * r / (1.0 + r * r), 0.03, 0.97)
+
+
+func rapport(v: Dictionary, id: String, n: int) -> float:
+	var eux := guerriers(v) * float(v["arme"]) * (float(conf()["armee"]["palissade"]) if v["mur"] else 1.0)
+	return n * arme() / maxf(1.0, eux * float(action(id)["difficulte"]))
+
+
+func _bataille(x: Dictionary) -> void:
+	var v := voisin(x["v"])
+	var c: Dictionary = conf()["campagne"]
+	var rng := _hasard(["bataille", int(x["k"])])
+	var n := int(x["n"])
+	var r := maxf(0.2, rapport(v, x["id"], n))
+	var gagne := rng.randf() < chance(v, x["id"], n)
+	var part := clampf(_entre(c["pertes_gagne" if gagne else "pertes_perdu"], rng.randf()) / r, 0.03, 0.4 if gagne else 0.8)
+	var tombes := roundi(n * part)
+	_tomber(tombes)
+	x["n"] = n - tombes
+	v["perdus"] = minf(float(v["guerriers_max"]) - 1.0, float(v["perdus"]) + guerriers(v) * float(c["eux_gagne" if gagne else "eux_perdu"]))
+	v["treve"] = jour() + float(c["treve_jours"])
+	if not gagne:
+		_dire("perdu", [v["nom"], tombes])
+		return
+	x["vivres"] = minf(int(x["n"]) * float(c["butin_soldat"]), float(v["habitants"]) * float(c["butin_habitant"]))
+	x["butin"] = float(v["specialite_n"]) * float(c["butin_specialite"])
+	if x["id"] == "soumettre":
+		v["vassal"] = true
+		v["guerre"] = false
+		v["relation"] = maxf(float(v["relation"]), -30.0)
+		_rafraichir(x["v"])
+	_dire("gagne_" + str(x["id"]), [v["nom"], tombes])
+	Etat.signaler("campagne_gagnee")
+
+
+# ------------------------------------------------------------------ ce que les voisins font d'eux-mêmes
+func _initiative() -> void:
+	var c: Dictionary = conf()["initiatives"]
+	var rng := _hasard(["initiative", _numero()])
+	etat()["initiative"] = jour() + _entre(c["ecart_jours"], rng.randf())
+	if Etat.creatif:
+		return
+	var choix := []
+	var total := 0.0
+	for i in c["liste"]:
+		for cle in voisins():
+			var v := voisin(cle)
+			if _voudrait(v, i):
+				choix.append([i, cle])
+				total += float(i["poids"])
+	var u := rng.randf() * total
+	for ch in choix:
+		u -= float(ch[0]["poids"])
+		if u <= 0.0:
+			_prendre_l_initiative(ch[0], ch[1])
+			return
+
+
+func _voudrait(v: Dictionary, i: Dictionary) -> bool:
+	if v["guerre"] or v["vassal"] or i.has("technologie") and not _maitrisee(i["technologie"]):
+		return false
+	if i["id"] in ["commerce", "alliance"] and v[i["id"]]:
+		return false
+	if i.has("relation_max") and (float(v["relation"]) > float(i["relation_max"]) or v["alliance"]):
+		return false
+	if i.has("agressif_min"):
+		# ils ne menacent que plus faible qu'eux, et une cité qui a déjà de quoi donner
+		return float(temperament(v)["agressif"]) >= float(i["agressif_min"]) and jour() >= float(v["treve"]) \
+			and guerriers(v) * float(v["arme"]) > force_au_camp() and cite.population() >= int(Donnees.perils["calendrier"]["habitants_min"])
+	return float(v["relation"]) >= float(i.get("relation_min", -100.0))
+
+
+func _prendre_l_initiative(i: Dictionary, cle: String) -> void:
+	var v := voisin(cle)
+	var n := roundi(minf(float(v["habitants"]), float(cite.population())) * float(i.get("vivres_par_habitant", 0.0)))
+	if not i.get("demande", false):
+		_rapprocher(v, float(i["relation"]))
+		_engranger(n)
+	else:
+		etat()["demande"] = {"id": i["id"], "v": cle, "n": n, "fin": jour() + float(conf()["initiatives"]["attente_jours"])}
+	cite.prevenir(str(i["texte"]) % v["nom"])
+	change.emit()
+
+
+## La demande en attente : {"id", "v", "n", "fin"}, ou {}.
+func demande() -> Dictionary:
+	return etat().get("demande", {})
+
+
+static func initiative(id: String) -> Dictionary:
+	for i in conf()["initiatives"]["liste"]:
+		if i["id"] == id:
+			return i
+	return {}
+
+
+func question() -> String:
+	var q := str(initiative(demande()["id"])["question"])
+	return q % int(demande()["n"]) if "%d" in q else q
+
+
+func peut_accepter() -> bool:
+	return float(Etat.cite["vivres"]) >= float(demande().get("n", 0))
+
+
+func _suivre_la_demande() -> void:
+	var d := demande()
+	if d.is_empty() or jour() < float(d["fin"]):
+		return
+	var v := voisin(d["v"])
+	etat()["demande"] = {}
+	_rapprocher(v, float(initiative(d["id"])["non"]) * 0.6)
+	_dire("oubli", v["nom"])
+	change.emit()
+
+
+func _repondre(oui: bool) -> bool:
+	var d := demande()
+	if d.is_empty() or oui and not peut_accepter():
+		return false
+	if Etat.invite:
+		Etat.pour_hote.emit("diplomatie", [str(d["v"]), "oui" if oui else "non", 0], false)
+		return true
+	var i := initiative(d["id"])
+	var v := voisin(d["v"])
+	etat()["demande"] = {}
+	if not oui:
+		_rapprocher(v, float(i["non"]))
+	elif d["id"] in ["commerce", "alliance"]:
+		_conclure(v, d["id"], float(i["oui"]))
+	else:
+		_engranger(-float(d["n"]))
+		_rapprocher(v, float(i["oui"]))
+		v["treve"] = maxf(float(v["treve"]), jour() + float(i.get("treve_jours", 0.0)))
+	change.emit()
+	return true
+
+
+# ------------------------------------------------------------------ la cité attaquée (danger de scripts/perils.gd)
+## Ceux qui pourraient marcher sur la cité, les ennemis déclarés d'abord.
+func hostiles() -> Array:
+	var c: Dictionary = conf()["attaque"]
+	var res: Array = voisins().keys().filter(func(cle):
+		var v := voisin(cle)
+		return (v["guerre"] or float(v["relation"]) <= float(c["relation_max"])) and not v["alliance"] and not v["vassal"] \
+			and jour() >= float(v["treve"]) and guerriers(v) >= int(c["force_min"]))
+	res.sort_custom(func(a, b): return [int(voisin(a)["guerre"]), -float(voisin(a)["relation"])] > [int(voisin(b)["guerre"]), -float(voisin(b)["relation"])])
+	return res
+
+
+func preparer_attaque(a: Dictionary) -> void:
+	var cle: String = hostiles()[0]
+	var v := voisin(cle)
+	var c: Dictionary = conf()["attaque"]
+	var n := minf(guerriers(v) * float(c["force_part"]), cite.population() * float(c["par_habitant"]) + soldats() * float(c["par_soldat"]))
+	var f := _front(cite.centre().direction_to(Vector2(float(v["x"]), float(v["y"]))))
+	a.merge({"v": cle, "n": maxi(int(c["force_min"]), roundi(n)), "milice": false, "allies": false, "issue": "",
+		"x": f[0].x, "y": f[0].y, "dx": f[1].x, "dy": f[1].y, "l": f[2]})
+
+
+## Où l'on se battra : au bord de la cité, du côté d'où ils viennent, avec un chemin au sec derrière eux.
+## [lieu, direction vers le dehors, longueur du chemin]
+func _front(vers: Vector2) -> Array:
+	var c: Vector2 = cite.centre()
+	var marche := float(conf()["troupe"]["marche_u"])
+	var ville: Array = cite.lots().map(func(l): return cite._pos(l))        # ni maison ni bâtiment dans la mêlée
+	for o in partie.monde.places:
+		if is_instance_valid(o) and o.def.get("camp") is Dictionary and o.position.distance_to(c) < cite.rayon() + 200.0:
+			ville.append(o.position)
+	var a: Dictionary = conf()["attaque"]
+	var mieux := [c + vers * 200.0, vers, 60.0]
+	var note := -INF
+	for i in 24:
+		var d := vers.rotated((1 if i % 2 == 0 else -1) * ceilf(i / 2.0) * TAU / 24.0)
+		var bord := 110.0
+		for b in ville:
+			var q: Vector2 = b - c
+			if absf(q.cross(d)) < 130.0:
+				bord = maxf(bord, q.dot(d))
+		var m := c + d * (bord + float(a["a_l_ecart_u"]))
+		var sec := 0.0
+		while sec < marche and cite.carte.eau_a(m + d * (sec + 20.0)) == 0 and cite.carte.eau_a(m - d * 30.0) == 0:
+			sec += 20.0
+		if sec < 60.0:
+			continue
+		# un terrain dégagé, que l'on voit bien, plutôt que sous les arbres ; et du côté d'où ils viennent
+		var gene: int = cite.carte.autour(m, float(a["gene_u"])).filter(func(o): return a["gene"].has(o.def.get("categorie", ""))).size()
+		var n := 2.0 * sec / marche - absf(vers.angle_to(d)) / PI - 0.3 * gene
+		if n > note:
+			note = n
+			mieux = [m.round(), d, sec]
+	return mieux
+
+
+func allies() -> Array:
+	return voisins().keys().filter(func(cle): return voisin(cle)["alliance"])
+
+
+func renforts() -> int:
+	var n := 0
+	for cle in allies():
+		n += maxi(1, roundi(guerriers(voisin(cle)) * float(conf()["attaque"]["allies"])))
+	return n
+
+
+func miliciens() -> int:
+	return roundi(cite.actifs() * float(conf()["attaque"]["milice"]["part"]))
+
+
+func palissade() -> bool:
+	if partie.monde.get("enceinte") != null:                 # une enceinte fermée autour du feu
+		var z: Dictionary = partie.monde.enceinte.enclos_de(cite.centre())
+		return z.get("ferme", false)
+	return cite.perils._objet_au_camp(str(conf()["armee"]["palissade_objet"]))
+
+
+## Combien se battent pour la cité, et ce qu'ils valent ensemble.
+func defenseurs(a: Dictionary) -> int:
+	return au_camp() + (miliciens() if a["milice"] else 0) + (renforts() if a["allies"] else 0)
+
+
+func rapport_de_defense(a: Dictionary) -> float:
+	var c: Dictionary = conf()["attaque"]
+	var f: float = force_au_camp() + cite.population() * float(c["habitants"])
+	if a["milice"]:
+		f += miliciens() * float(c["milice"]["force"]) * sqrt(arme())
+	if a["allies"]:
+		f += renforts()
+	if palissade():
+		f *= float(conf()["armee"]["palissade"])
+	return f / maxf(1.0, int(a["n"]) * float(voisin(a["v"]).get("arme", 1.0)))
+
+
+## Où en est l'attaque : "arrive", "combat" ou "fuite".
+func phase(a: Dictionary) -> String:
+	var p: Dictionary = cite.perils.decl("attaque")
+	if a["issue"] != "":
+		return "fuite"
+	return "arrive" if float(a["t"]) < float(p["annonce_s"]) else "combat"
+
+
+func suivre_attaque(a: Dictionary) -> void:
+	var p: Dictionary = cite.perils.decl("attaque")
+	var fin := float(p["annonce_s"]) + float(p["combat_s"])
+	if voisin(a["v"]).is_empty():
+		cite.perils._finir("")
+		return
+	if float(a["t"]) >= fin and a["issue"] == "":
+		_trancher(a)
+	if a["issue"] != "" and float(a["t"]) >= float(a["fin"]) + float(p["fuite_s"]):
+		cite.perils._finir(str(a["texte"]))
+
+
+func _trancher(a: Dictionary) -> void:
+	var c: Dictionary = conf()["attaque"]
+	var v := voisin(a["v"])
+	var rng := _hasard(["attaque", int(a["k"])])
+	var r := rapport_de_defense(a) * (1.0 + rng.randf_range(-1.0, 1.0) * float(c["hasard"]))
+	var m: Dictionary = conf()["messages"]
+	var gagne := r >= 1.0
+	a["issue"] = "gagne" if gagne else "perdu"
+	a["fin"] = float(a["t"])
+	v["treve"] = jour() + float(c["treve_jours"])
+	if gagne:
+		var tombes := roundi(minf(au_camp(), int(a["n"])) * float(c["gagne"]["soldats"]) / r)
+		_tomber(tombes)
+		v["perdus"] = minf(float(v["guerriers_max"]) - 1.0, float(v["perdus"]) + int(a["n"]) * float(c["gagne"]["eux"]))
+		a["texte"] = str(m["repousses"]) % tombes
+		Etat.signaler("attaque_repoussee")
+	else:
+		var u := clampf(1.0 - r, 0.0, 1.0)
+		_tomber(roundi(au_camp() * float(c["perdu"]["soldats"]) * u))
+		var pris := _engranger(-float(Etat.cite["vivres"]) * _entre(c["perdu"]["vivres"], u))
+		var maisons := _bruler(a, rng, ceili(u * float(c["perdu"]["maisons"])))
+		cite.perils._tuer({"morts": 0.0}, _entre(c["perdu"]["habitants"], u))
+		a["texte"] = str(m["percee"]) % [v["nom"], pris, maisons]
+		Etat.signaler("attaque_subie")
+	change.emit()
+
+
+## Les maisons les plus proches du combat brûlent ; la cité n'en perd jamais plus d'un dixième.
+func _bruler(a: Dictionary, rng: RandomNumberGenerator, n: int) -> int:
+	var maisons: Array = cite.lots().filter(func(l): return l["t"] == "maisons" and cite.bati(l))
+	n = mini(n, maisons.size() / 10)
+	var ici := Vector2(float(a["x"]), float(a["y"]))
+	maisons.sort_custom(func(b, d): return cite._pos(b).distance_squared_to(ici) < cite._pos(d).distance_squared_to(ici))
+	for i in n:
+		cite.perils._perdre(maisons.pop_at(rng.randi_range(0, mini(3, maisons.size() - 1))), "brulee")
+	return n
+
+
+## On leur ouvre les greniers : ils repartent sans se battre.
+func payer(a: Dictionary) -> void:
+	var c: Dictionary = conf()["attaque"]
+	var v := voisin(a["v"])
+	_engranger(-float(Etat.cite["vivres"]) * float(c["paye_vivres"]))
+	v["treve"] = jour() + float(c["treve_jours"])
+	_rapprocher(v, 6.0)
+	a["issue"] = "paye"
+	a["fin"] = float(a["t"])
+	a["texte"] = str(conf()["messages"]["paye"]) % v["nom"]

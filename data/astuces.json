@@ -803,6 +803,33 @@
       "declencheurs": [
         "signal:regne_succession"
       ]
+    },
+    {
+      "id": "voisins_parler",
+      "rubrique": "cite",
+      "titre": "Parler aux voisins",
+      "texte": "Vue d'en haut, « Voisins » montre les villages et les villes que tu connais. Un cadeau améliore l'entente ; ensuite viennent le commerce et l'alliance.",
+      "declencheurs": [
+        "signal:voisins_connus"
+      ]
+    },
+    {
+      "id": "voisins_campagne",
+      "rubrique": "cite",
+      "titre": "Partir en campagne",
+      "texte": "Compare toujours les forces avant d'envoyer tes soldats. Pendant leur absence, la cité est moins bien gardée, et les autres voisins n'aiment pas les pillards.",
+      "declencheurs": [
+        "signal:campagne"
+      ]
+    },
+    {
+      "id": "peril_attaque",
+      "rubrique": "cite",
+      "titre": "Défendre la cité",
+      "texte": "Des soldats, une palissade et des alliés repoussent l'attaque. Tu peux aussi lever le peuple, ou payer pour qu'ils repartent sans combattre.",
+      "declencheurs": [
+        "signal:peril_attaque"
+      ]
     }
   ]
 }

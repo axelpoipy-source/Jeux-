@@ -20,6 +20,7 @@ var _rues: Dictionary = {}         # numéro de quartier -> son calque de rues
 var _places: Dictionary = {}       # numéro de quartier -> ce qui meuble sa place
 var _passants: Array = []
 var regne: Node = null             # gouverner la cité (scripts/regne.gd), la troisième étape
+var diplomatie: Node = null        # voisins, soldats et guerre (scripts/diplomatie.gd)
 var perils: Node = null            # crues, incendies, maladies, hivers durs (scripts/perils.gd)
 var _attente := 0.0
 var _tour := 0
@@ -47,6 +48,9 @@ func configurer(c: Node2D, p: Node) -> void:
 	perils = preload("res://scripts/perils.gd").new()
 	add_child(perils)
 	perils.configurer(self, partie)
+	diplomatie = preload("res://scripts/diplomatie.gd").new()
+	add_child(diplomatie)
+	diplomatie.configurer(self, partie)
 	routes = preload("res://scripts/routes_cite.gd").new()
 	add_child(routes)
 	routes.configurer(self)
@@ -140,6 +144,7 @@ func compter(dj: float) -> void:
 	_etudier(m, dj)
 	_grandir(recolte, dj)
 	regne.compter(dj)
+	diplomatie.compter(dj)
 
 
 func rations_par_jour(m: Dictionary) -> float:
@@ -316,6 +321,8 @@ func postes(id: String) -> int:
 	for l in lots():
 		if bati(l):
 			n += int(_batiment(l["t"], l["r"]).get("postes", {}).get(id, 0))
+	for o in partie.camp.batiments():        # les grands bâtiments qui emploient des habitants (la caserne)
+		n += int(o.def["camp"].get("cite_postes", {}).get(id, 0))
 	_memo["postes:" + id] = n
 	return n
 

@@ -1,0 +1,215 @@
+extends SceneTree
+## Images des voisins, des casernes et de la guerre (data/diplomatie.json) : caserne et gardes, fenêtres, bataille.
+## Usage : xvfb-run -a -s "-screen 0 1920x1080x24" godot --path . --resolution 1920x1080 -s tests/capture_diplomatie.gd -- dossier [tactile] [guerre]
+## « guerre » : seulement l'attaque (le reste sinon) ; les deux peuvent tourner en même temps.
+
+const PAS := 1.0 / 360.0
+
+const Aide := preload("res://tests/aide_cite.gd")
+var _partie: Node
+var _dossier := "/tmp"
+var _tactile := false
+var _graine := 7
+
+
+func _initialize() -> void:
+	var args := OS.get_cmdline_user_args()
+	if args.size() > 0:
+		_dossier = args[0]
+	_tactile = "tactile" in args
+	root.get_node("Etat").FICHIER_SAUVEGARDE = "user://capture_diplomatie_%s_%s.json" % [_tactile, "guerre" in args]
+	_partie = load("res://scenes/carte.tscn").instantiate()
+	root.add_child(_partie)
+	_jouer.call_deferred()
+
+
+func images(n: int) -> void:
+	for i in n:
+		await process_frame
+
+
+func prendre(nom: String) -> void:
+	await RenderingServer.frame_post_draw
+	root.get_texture().get_image().save_png("%s/%s%s.png" % [_dossier, "tel_" if _tactile else "", nom])
+	print(nom)
+
+
+func secondes(n: int) -> void:
+	for i in n:
+		_partie.monde.cite.perils.compter(PAS)
+		_partie.monde.cite.diplomatie.compter(PAS)
+
+
+func maitriser(ids: Array) -> void:
+	for id in ids:
+		root.get_node("Technologies").etats[id]["etat"] = "maitrisee"
+	root.get_node("Technologies").progression_changee.emit()
+
+
+func batir() -> void:
+	var cite: Node = _partie.monde.cite
+	for l in cite.lots():
+		if not cite.bati(l):
+			l["r"] = cite._mieux(l)
+			l["v"] = ""
+			cite._indexer(l)
+			cite._raser(cite.zone_de(l))
+			cite._dessiner(l)
+	cite._apres_changement()
+
+
+func aller(p: Vector2) -> void:
+	_partie.deplacer_regard(p - _partie.monde.regard, true)
+
+
+func _jouer() -> void:
+	Input.warp_mouse(Vector2(4, 400))
+	var etat := root.get_node("Etat")
+	await images(3)
+	await _partie.nouvelle_partie(_graine)
+	await images(5)
+	var hud: Node = _partie.hud
+	if hud.guide:
+		hud.guide.visible = false
+		hud.guide.process_mode = Node.PROCESS_MODE_DISABLED
+	if _tactile:
+		hud._taille_bouton_agir(true)
+		hud._taille_barre(true)
+	var h: Node2D = _partie.humain
+	_partie.monde.placer_objet("feu_tribu", (h.position + Vector2(40, 0)).round())
+	_partie.monde.placer_objet("puits", (h.position + Vector2(70, 60)).round())
+	etat.gestion_tribu = true
+	etat.temps_jeu = 360.0 * 60.0 + 100.0
+	etat.etat_tribu = 100.0
+	maitriser(["agriculture", "poterie", "maison_torchis", "hutte_herbes", "grenier", "puits", "bronze", "lance_bronze", "ecriture", "commerce_etain", "armee", "traites"])
+	hud._maj_age()
+	var cite: Node = _partie.monde.cite
+	await images(3)
+	if is_instance_valid(hud._bandeau_age):
+		hud._bandeau_age.free()
+	cite._attente = 2.0
+	await images(20)
+	if is_instance_valid(hud._bandeau_age):
+		hud._bandeau_age.free()
+	cite.set_process(false)
+	for d in ["champs", "maisons", "maisons", "champs", "maisons"]:
+		Aide.tracer(cite, d, Aide.site(cite, d, Vector2(330, 190), [100, 900]))
+	batir()
+	etat.cite["population"] = 240.0
+	etat.cite["vivres"] = 1500.0
+	for id in etat.cite["stock"]:
+		etat.cite["stock"][id] = 120.0
+	cite._memo.clear()
+	var perils: Node = cite.perils
+	var d: Node = cite.diplomatie
+	for i in 300:
+		perils._mesurer_des_lots()
+	_partie.monde.vivant._eveiller(0.0)          # des voisins déjà grands
+	for id in root.get_node("Technologies").etats:
+		if root.get_node("Technologies").etats[id]["etat"] == "maitrisee":
+			_partie.monde.vivant.maitrises[id] = 0.0
+	_partie.monde.vivant.invalider()
+	d.etat()["messager"] = 0.0
+	for i in 3:
+		for j in 60:
+			d.compter(PAS)
+		d.etat()["messager"] = 0.0
+	d.etat()["initiative"] = 1.0e6
+	d.etat()["messager"] = 1.0e6
+	var cles: Array = d.voisins().keys()
+	var ami: String = cles[0]
+	var rival: String = cles[1]
+	d.voisin(ami)["relation"] = 72.0
+	d.voisin(ami)["commerce"] = true
+	d.voisin(ami)["alliance"] = true
+	d.voisin(rival)["relation"] = -62.0
+	d.voisin(rival)["guerre"] = true
+
+	# la caserne près du centre, ses gardes, ses soldats
+	var place := Vector2.INF
+	var mieux := INF
+	var maisons: Array = cite.lots().filter(func(l): return cite.zone_de(l).size.x > 0 and l["t"] == "maisons")
+	for r in range(80, 1000, 40):
+		for k in 16:
+			var q: Vector2 = (cite.centre() + Vector2.from_angle(k * TAU / 16.0) * r).round()
+			if q.distance_to(h.position) < 260.0 or cite.occupe(Rect2(q - Vector2(75, 90), Vector2(150, 110))):
+				continue
+			var sec := true
+			for x in range(-90, 91, 30):
+				for y in range(-60, 41, 20):
+					sec = sec and cite.carte.eau_a(q + Vector2(x, y)) == 0
+			var loin := INF
+			for l in maisons:
+				loin = minf(loin, cite.zone_de(l).get_center().distance_to(q))
+			if sec and loin < mieux:
+				mieux = loin
+				place = q
+	for o in cite.carte.autour(place, 130.0):
+		if o.def.get("camp") == null:
+			cite.carte.retirer_objet(o)
+	_partie.monde.placer_objet("caserne", place)
+	cite._memo.clear()
+	cite.fixer("soldat", 24 - int(cite.metiers()["soldat"]))
+	d.etat()["soldats"] = 24.0
+	for k in 2000:                         # un temps clair, en plein jour
+		var m: Dictionary = etat.meteo(cite.carte.biome_a(place))
+		if m["id"] == "clair" and absf(etat.heure() - 0.5) < 0.1:
+			break
+		etat.temps_jeu += 45.0
+	hud.basculer("camp")
+	for i in 40:
+		cite._suivre_passants()
+	aller(place)
+	if "guerre" in OS.get_cmdline_user_args():
+		await _guerre(hud, cite, rival)
+		etat.effacer_sauvegarde()
+		quit()
+		return
+	await images(80)
+	await prendre("1_caserne")
+	hud.basculer("voisins")
+	await images(24)
+	await prendre("2_voisins")
+	d._prendre_l_initiative(d.initiative("aide"), cles[-1])
+	hud._ouvrir("voisins", {"v": cles[-1]})
+	await images(24)
+	await prendre("3_demande")
+	hud._ouvrir("voisins", {"v": ami})
+	await images(24)
+	await prendre("4_allie")
+	hud._ouvrir("voisins", {"v": rival, "campagne": "piller"})
+	await images(24)
+	await prendre("5_campagne")
+	hud.fermer_panneau()
+	etat.effacer_sauvegarde()
+	quit()
+
+
+func _guerre(hud: Node, cite: Node, rival: String) -> void:
+	var perils: Node = cite.perils
+	var d: Node = cite.diplomatie
+	d.etat()["demande"] = {}
+	d.voisin(rival)["treve"] = 0.0
+	d.voisin(rival)["perdus"] = 0.0
+	if not perils.possible("attaque"):
+		print("pas d'attaque possible")
+		return
+	perils.commencer("attaque")
+	aller(perils.lieu())
+	hud._ouvrir("perils", null)
+	await images(24)
+	await prendre("6_alerte")
+	hud.fermer_panneau()
+	perils.ordonner("milice")
+	while not perils.actif().is_empty() and d.phase(perils.actif()) != "combat":
+		perils.compter(PAS)
+		if float(perils.actif()["t"]) > 50.0:       # ils marchent : le temps passe au rythme du jeu
+			await process_frame
+	for i in 40:
+		if i % 10 == 0:
+			perils.compter(PAS)
+		await process_frame
+	aller(perils.lieu())
+	await images(20)
+	await images(60)                       # l'annonce s'efface
+	await prendre("7_bataille")

@@ -453,3 +453,12 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 - Un arbre revient adulte, sans passer par la jeune pousse (aucun dessin de jeune plant).
 - Le guide, quand il cherche une ressource loin des morceaux de carte chargés, ne connaît que ce qui naît de la graine, pas ce qui est revenu.
 - Les choses des grottes, les poissons et les graviers d'étain gardent leur ancienne règle.
+
+## Voisins et guerre (24/12)
+
+- Caserne, blasons et icônes dessinés par code (`outils/assets_guerre.py`) : à refaire avec PixelLab quand le crédit revient.
+- Rapports de force réglés par le calcul et les tests, pas encore par une vraie partie longue.
+- Les soldats portent les habits de la tribu ; seuls la lance et le bouclier les distinguent (pas de casque ni de cuirasse).
+- La bataille montre dix soldats par camp au plus, et le chef ne s'y bat pas lui-même : l'issue se calcule.
+- Une campagne se voit partir et revenir ; le combat chez le voisin et ses dégâts ne se voient pas sur la carte.
+- Aucun son propre (cor, choc des lances) : chaque son attend l'accord d'Axel.

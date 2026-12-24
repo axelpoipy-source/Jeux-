@@ -26,6 +26,7 @@ Contexte et conventions pour Claude Code. À lire en entier avant toute modifica
 - `docs/plan-developpement.md` : phases, priorités, critères de fin.
 - `docs/bibliotheque.md` : bibliothèque d'éléments (arbres, rochers, herbes…) où piocher pour peupler les mondes.
 - `docs/gestion-cite.md` : la cité de l'Antiquité, vue d'en haut (dès le bronze), et les trois étapes voulues par Axel.
+- `docs/diplomatie.md` : traiter avec les voisins, casernes, campagnes, attaques de la cité.
 - `docs/monde-vivant.md` : tribus voisines, villages, villes, routes et marchands qui grandissent avec les savoirs du joueur.
 
 En cas de contradiction entre le code et ces documents, les documents gagnent ; signaler la contradiction plutôt que de choisir en silence.
@@ -90,6 +91,7 @@ tests/           # scripts de validation du seed et des données
 - **Chasse et combat naturels** (Axel, 23/12), réglés dans `data/chasse.json`, joués par `scripts/chasse.gd`, `heros_carte.gd` (approche, bond, poursuite) et `objet_carte.gd` (réactions) : un toucher mène toute la chasse, bouger la manette reprend la main ; le coup porte à l'instant du geste (`outils_en_main.json` « mouvements ») ; une bête ne disparaît jamais debout, elle tombe et se dépèce ; tout danger se voit venir et s'esquive. Une nouvelle arme déclare `allonge_px` (de près) ou `portee_px` (de jet). Une arme de jet qui use ses traits déclare « munition » (l'arc et ses flèches, Axel, 23/12 ; `tests/test_fleches.gd`). Vérifier : `tests/test_combat.gd`, `tests/test_chasse.gd`.
 
 - **Dangers de la cité** (Axel, 24/12), réglés dans `data/perils.json`, joués par `scripts/perils.gd` : une crue ne vient que d'une eau qui coule (rivière, fleuve ; jamais un lac ni la mer), un incendie reste gérable, un seul danger à la fois, toujours annoncé et toujours avec un geste pour s'en défendre ; une ville n'en meurt jamais d'un coup. Vérifier : `tests/test_perils.gd`, `tests/capture_perils.gd`.
+- **Voisins et guerre** (Axel, 24/12), réglés dans `data/diplomatie.json`, joués par `scripts/diplomatie.gd` et `scripts/troupe.gd` : l'attaque de la cité est un danger comme les autres (`data/perils.json`), à la mesure de la cité, jamais mortelle, jamais en créatif ; les voisins sont ceux de `monde_vivant.gd`, jamais une liste à part. Vérifier : `tests/test_diplomatie.gd`, `tests/capture_diplomatie.gd`.
 
 ## 7. Interdits
 

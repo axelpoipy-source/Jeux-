@@ -11,6 +11,7 @@ var _barre: PanelContainer = null
 var _tete: VBoxContainer = null
 var _boutons: Dictionary = {}
 var _etat: HBoxContainer = null
+var _pastille: TextureRect = null
 var _parole: Label = null
 var _calque: Node2D = null             # les parcelles qu'on est en train de tracer, dans le monde
 var _plan: Node2D = null               # les parcelles déjà tracées qui attendent leurs bâtisseurs
@@ -74,6 +75,15 @@ func configurer(h: CanvasLayer) -> void:
 	_bouton(rangee, "effacer", c["icone_effacer"], t["retirer"], t["effacer"], func(): choisir("effacer"))
 	_bouton(rangee, "grands", c["icone_grands"], t["grands"], t["aide_grands"], func(): choisir(""); hud.basculer("camp"))
 	_bouton(rangee, "metiers", c["icone_metiers"], t["metiers"], t["aide_metiers"], func(): choisir(""); hud.basculer("metiers"))
+	var vo: Dictionary = c["voisins"]
+	_bouton(rangee, "voisins", vo["icone"], vo["nom"], vo["aide"], func(): choisir(""); hud.basculer("voisins"))
+	_pastille = TextureRect.new()               # un voisin attend une réponse
+	_pastille.texture = Donnees.texture("ui/plan_question.png")
+	_pastille.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_pastille.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	_pastille.size = Vector2(12, 12)
+	_pastille.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_boutons["voisins"].add_child(_pastille)
 	var g: Dictionary = Donnees.regne["textes"]
 	_bouton(rangee, "expeditions", "ui/branche_voyage.png", g["expeditions"], g["aide_expeditions"], func(): choisir(""); hud.basculer("expeditions"))
 	_bouton(rangee, "regne", "ui/couronne.png", g["gouverner"], g["aide_gouverner"], func(): choisir(""); hud.basculer("regne"))
@@ -134,6 +144,10 @@ func _montrer_boutons() -> void:
 	for q in Donnees.cite["quartiers"]:
 		_boutons[q["id"]].visible = q in connus
 	_boutons["route"].visible = partie.monde.cite.routes.connue()
+	# la barre pleine (onze boutons quand on gouverne) tient encore sur l'écran du PC
+	var serre: bool = _boutons.values().filter(func(b): return b.visible).size() > int(Donnees.cite["vue"]["boutons_larges_max"])
+	for b in _boutons.values():
+		b.custom_minimum_size.x = 38.0 if serre else 42.0
 
 
 ## La barre prend l'habillage de l'âge où l'on est, sur un bord plus fin que les fenêtres.
@@ -541,6 +555,7 @@ func _maj() -> void:
 	if partie == null or partie.monde == null or not partie.monde.cite.existe():
 		return
 	var cite: Node2D = partie.monde.cite
+	_pastille.visible = not cite.diplomatie.demande().is_empty()
 	for e in _etat.get_children():
 		_etat.remove_child(e)
 		e.queue_free()

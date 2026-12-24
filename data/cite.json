@@ -47,7 +47,8 @@
     {"id": "bucheron", "nom": "Bûcherons", "icone": "ui/ressources/bois.png", "aide": "Rapportent le bois et les herbes des toits.", "produit": {"bois": 10, "herbes": 5}, "part": 0.25},
     {"id": "carrier", "nom": "Carriers", "icone": "ui/ressources/pierre.png", "aide": "Rapportent de la pierre et de l'argile.", "produit": {"argile": 10, "pierre": 4}, "part": 0.25},
     {"id": "artisan", "nom": "Artisans", "icone": "ui/ressources/pot.png", "aide": "Cuisent les briques, dans les ateliers.", "technologie": "briques", "consomme": {"argile": 5, "bois": 1.5}, "produit": {"brique": 8}, "part": 0.25, "part_ateliers": 0.1, "par_atelier": true},
-    {"id": "scribe", "nom": "Scribes", "icone": "ui/point_savoir.png", "aide": "Gagnent des points de savoir.", "technologie": "ecriture", "savoir": 0.5, "part": 0.05}
+    {"id": "scribe", "nom": "Scribes", "icone": "ui/point_savoir.png", "aide": "Gagnent des points de savoir.", "technologie": "ecriture", "savoir": 0.5, "part": 0.05},
+    {"id": "soldat", "nom": "Soldats", "icone": "ui/voisins/soldat.png", "aide": "Défendent la cité. Il leur faut une caserne.", "technologie": "armee", "part": 0.1, "par_atelier": true}
   ],
   "stock": {
     "note": "Ce que la cité garde de chaque matière, à part de la réserve de la tribu : base + par_habitant × habitants. Au-delà, les ouvriers cessent d'en rapporter.",
@@ -122,7 +123,9 @@
   },
   "vue": {
     "note": "La vue d'en haut : zoom d'arrivée, vitesse de déplacement (part de la largeur visible par seconde), distance permise au-delà du bord de la cité.",
-    "zoom": 1, "vitesse": 0.7, "lissage_s": 0.12, "marge_u": 420, "feu_ecart_max_u": 60, "plan_z": 46, "plan_opacite": 0.6, "cadrage_s": 0.6, "toucher_px": 12, "marge_barre": 6, "icone_retour": "ui/branche_voyage.png", "icone_grands": "ui/icone_camp.png", "icone_metiers": "ui/barre/tribu.png", "icone_habitants": "ui/barre/tribu.png", "icone_effacer": "ui/plan_demonter.png", "icone_deplacer": "ui/plan_deplacer.png", "bord_px": 26,
+    "zoom": 1, "vitesse": 0.7, "lissage_s": 0.12, "marge_u": 420, "feu_ecart_max_u": 60, "plan_z": 46, "plan_opacite": 0.6, "cadrage_s": 0.6, "toucher_px": 12, "marge_barre": 6, "icone_retour": "ui/branche_voyage.png", "voisins": {"icone": "ui/voisins/voisins.png", "nom": "Voisins", "aide": "Les autres cités : cadeaux, commerce, alliances, et la guerre."},
+    "boutons_larges_max": 10,
+    "icone_grands": "ui/icone_camp.png", "icone_metiers": "ui/barre/tribu.png", "icone_habitants": "ui/barre/tribu.png", "icone_effacer": "ui/plan_demonter.png", "icone_deplacer": "ui/plan_deplacer.png", "bord_px": 26,
     "textes": {
       "tracer": "Glisse sur le sol pour dessiner la rue", "tracer_rien": "Pas de place ici", "effacer": "Touche une maison, un champ ou un bâtiment à retirer",
       "retour": "Marcher", "aide_retour": "Revenir à ton personnage", "grands": "Bâtiments", "aide_grands": "Un grand bâtiment, à poser où tu veux : les bâtisseurs le montent", "metiers": "Métiers", "aide_metiers": "Qui fait quoi dans la cité", "au_travail": "%d au travail sur %d habitants", "auto": "auto", "aide_auto": "La cité choisit elle-même ce nombre", "retirer": "Retirer", "deplacer": "Déplacer", "aide_deplacer": "Prends une maison, un champ ou un atelier et pose-le où tu veux", "deplacer_grand": "Un grand bâtiment fini ne bouge plus : retire-le pour le rebâtir ailleurs", "deplacer_rien": "Touche une maison, un champ ou un atelier, puis glisse", "tracer_route": "Glisse d'un point à un autre pour tirer la route", "route_pierres": "%d pierres", "route_arret": "la route s'arrête : %s", "route_courte": "Trop court pour une route", "grotte": "Sors d'abord de la grotte",
