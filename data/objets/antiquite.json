@@ -1211,7 +1211,7 @@
     {
       "id": "voie_pavee",
       "nom": "voie pavée",
-      "role": "Des dalles autour du camp : on y marche bien plus vite.",
+      "role": "Tire-la d'un point à un autre : on y marche plus vite et les marchands y passent.",
       "plan": "sol",
       "categorie": "camp",
       "sprite": {

@@ -21,6 +21,8 @@ uniform vec4 masque_rect = vec4(0.0, 0.0, 1.0, 1.0);
 uniform float neige = 0.0;
 uniform float tapis = 0.0;
 uniform bool enfoui = false;
+// toit : bâtiment ou rocher, où la neige se pose en haut de la silhouette puis s'éparpille en descendant.
+uniform bool toit = false;
 uniform vec4 neige_vive : source_color = vec4(1.0);
 uniform vec4 neige_douce : source_color = vec4(1.0);
 uniform vec4 neige_creuse : source_color = vec4(1.0);
@@ -104,10 +106,33 @@ void fragment() {
 				else if (reste > -0.075) { blanc = neige_douce.rgb; }
 				c.rgb = blanc;
 			}
-		} else if (c.g > c.r * 0.93 && c.b < c.g * 1.02 && c.g > max(c.r, c.b) * 0.93 && c.g - min(c.r, c.b) > 0.035) {
+		} else if (toit) {
+			// à combien de pixels d'art sous le ciel est ce point ?
+			vec2 pas = vec2(0.0, 1.0 / float(textureSize(TEXTURE, 0).y));
+			float sous = 99.0;
+			for (int i = 1; i <= 16; i++) {
+				float d = i <= 8 ? float(i) : 8.0 + 4.5 * float(i - 8);
+				vec2 q = UV - pas * d;
+				if (q.y < 0.0 || texture(TEXTURE, q).a < 0.5) {
+					sous = d;
+					break;
+				}
+			}
+			float bosse = plaques(vec2(monde_pos.x * 1.7, monde_pos.y * 0.3) + 13.0);
+			float epais = (2.5 + 4.5 * bosse) * neige;
 			float l = dot(c.rgb, vec3(0.299, 0.587, 0.114));
-			vec3 blanc = l > 0.43 ? neige_vive.rgb : l > 0.32 ? neige_douce.rgb : l > 0.235 ? neige_creuse.rgb
-				: mix(c.rgb, neige_creuse.rgb, l > 0.17 ? 0.35 : 0.08);
+			if (sous <= 2.0 && l < 0.24) {
+				// le trait sombre du contour reste : le toit se détache sur le sol blanc
+			} else if (sous <= epais) {
+				c.rgb = sous > epais - 1.0 ? neige_creuse.rgb : sous > epais - 2.0 ? neige_douce.rgb : neige_vive.rgb;
+			} else if (sous < 45.0 && l > 0.2 && plaques(monde_pos * 1.6 + 40.0) > 1.0 - neige * (0.62 - sous * 0.009)) {
+				c.rgb = l > 0.5 ? neige_vive.rgb : l > 0.36 ? neige_douce.rgb : neige_creuse.rgb;
+			}
+		} else if (c.g > c.r * 0.93 && c.b < c.g * 1.02 && c.g > max(c.r, c.b) * 0.93 && c.g - min(c.r, c.b) > 0.035) {
+			// par touffes : du vert reste visible entre elles, même chez les essences claires (Axel, 24/12)
+			float l = dot(c.rgb, vec3(0.299, 0.587, 0.114)) + (plaques(monde_pos * 2.1 + 70.0) - 0.5) * 0.5;
+			vec3 blanc = l > 0.52 ? neige_vive.rgb : l > 0.44 ? neige_douce.rgb : l > 0.36 ? neige_creuse.rgb
+				: mix(c.rgb, neige_creuse.rgb, l > 0.24 ? 0.22 : 0.08);
 			c.rgb = mix(c.rgb, blanc, neige);
 		}
 	}

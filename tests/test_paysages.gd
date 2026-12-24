@@ -66,6 +66,12 @@ func _verifier() -> void:
 	_dire(hiver.size() == 1 and hiver[0]["id"] == "hiver", "seul l'hiver est neigeux")
 	var sans: Array = donnees.carte["terrains"].filter(func(t): return not t.has("tapis_neige") and not t["id"].begins_with("eau") \
 		and not "grotte" in t["id"])
+	var connus := {}
+	for id in donnees.objets:
+		connus[id] = true
+		connus[str(donnees.objets[id].get("categorie", ""))] = true
+	var inconnus: Array = donnees.saisons["neige"]["toits"].filter(func(t): return not connus.has(t))
+	_dire(inconnus.is_empty(), "la neige se pose sur des bâtiments qui existent %s" % [inconnus])
 	_dire(sans.size() < donnees.carte["terrains"].size() / 2, "terrains sans tapis de neige : %s" % [sans.map(func(t): return t["id"])])
 
 	var lueur: GDScript = load("res://scripts/lueur.gd")      # chargé ici : les autoloads n'existent pas encore à la compilation

@@ -70,6 +70,22 @@
       ],
       "dessin": "ui/objets/soupe.png",
       "dessin_sac": "ui/objets/sac/soupe.png"
+    },
+    "lait": {
+      "nom": "lait",
+      "icone": "ui/ressources/lait.png",
+      "aliment": {
+        "nourriture": 12,
+        "eau": 10,
+        "sante": 3
+      },
+      "description": "Tiré à la main dans un pot. Il tourne vite : à boire dans la journée.",
+      "au_sol": [
+        "props/atelier/lait_0.png",
+        "props/atelier/lait_1.png"
+      ],
+      "dessin": "ui/objets/lait.png",
+      "dessin_sac": "ui/objets/sac/lait.png"
     }
   }
 }

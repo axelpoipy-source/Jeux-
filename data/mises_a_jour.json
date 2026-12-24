@@ -2,6 +2,82 @@
   "note": "Notes de mises à jour montrées dans le petit onglet discret (rouleau de peau). La plus récente EN PREMIER. Une entrée par publication : id unique (date + lettre), date lisible, notes courtes pour un joueur (une phrase, sans jargon), chacune avec une icône (chemin sous assets/, 20x20 px fins conseillé). Marche à suivre : CLAUDE.md, section « Notes de mises à jour ».",
   "mises_a_jour": [
     {
+      "id": "2026-12-24l",
+      "date": "24 décembre, midi (2)",
+      "notes": [
+        {
+          "icone": "ui/coeur.png",
+          "texte": "Apprivoise chèvres, cochons et vaches : donne-leur ce qu'ils aiment, ils te suivent."
+        },
+        {
+          "icone": "ui/icone_barriere.png",
+          "texte": "Trace toi-même ton enclos en barrières tressées, avec son portillon."
+        },
+        {
+          "icone": "ui/ressources/lait.png",
+          "texte": "Tes bêtes donnent du lait et font des petits."
+        }
+      ]
+    },
+    {
+      "id": "2026-12-24k",
+      "date": "24 décembre, midi (2)",
+      "notes": [
+        {
+          "icone": "ui/icone_camp.png",
+          "texte": "Trace ta palissade au doigt : elle se raccorde et fait le tour."
+        },
+        {
+          "icone": "ui/icone_logement.png",
+          "texte": "Sa porte s'ouvre aux tiens, pas aux bêtes, et les marchands attendent devant."
+        },
+        {
+          "icone": "ui/chasseur.png",
+          "texte": "Laisse le tour ouvert, et une bête affamée viendra voler la nuit."
+        }
+      ]
+    },
+    {
+      "id": "2026-12-24j",
+      "date": "24 décembre, midi",
+      "notes": [
+        {
+          "icone": "ui/icone_logement.png",
+          "texte": "Dessine tes rues au doigt : les maisons s'installent le long."
+        },
+        {
+          "icone": "ui/icone_route.png",
+          "texte": "Tire une route pavée d'un point à un autre : on y marche plus vite."
+        },
+        {
+          "icone": "ui/icone_camp.png",
+          "texte": "Vue du ciel sans quadrillage : déplace chaque maison où tu veux."
+        },
+        {
+          "icone": "ui/besoin_eau.png",
+          "texte": "On ne peut plus bâtir dans l'eau, même d'un coin."
+        }
+      ]
+    },
+    {
+      "id": "2026-12-24i",
+      "date": "24 décembre, matin",
+      "notes": [
+        {
+          "icone": "ui/icone_camp.png",
+          "texte": "La fenêtre des bâtiments passe sur un fond clair, plus facile à lire."
+        },
+        {
+          "icone": "ui/carte_tribu.png",
+          "texte": "L'écran « Qui es-tu ? » a un nouveau décor."
+        },
+        {
+          "icone": "ui/icone_reglages.png",
+          "texte": "Sur ordinateur, les boutons du haut sont plus lisibles."
+        }
+      ]
+    },
+    {
       "id": "2026-12-24h",
       "date": "24 décembre, nuit (7)",
       "notes": [

@@ -20,6 +20,7 @@ var obscurite = null              # sous terre : teinte (Color) qui remplace cel
 var eclair := 0.0                 # éclair d'orage, 0..1
 var vent := 0.0                   # réglé par la météo : < 0 vers la gauche, > 0 vers la droite
 var _materiaux_sol: Dictionary = {}    # part du sol couverte de neige -> ShaderMaterial (−1 : petit décor enfoui)
+var _materiau_toit: ShaderMaterial = null
 var _materiaux_vent: Dictionary = {}   # souplesse -> ShaderMaterial (mêmes couleurs de saison)
 
 
@@ -109,12 +110,22 @@ func materiau_sol(part: float) -> ShaderMaterial:
 	return _materiaux_sol[part]
 
 
+## Matériau d'un bâtiment ou d'un rocher (data/saisons.json « neige » « toits ») : la neige se pose dessus.
+func materiau_toit() -> ShaderMaterial:
+	if _materiau_toit == null:
+		_materiau_toit = materiau_saison.duplicate()
+		_materiau_toit.set_shader_parameter("toit", true)
+	return _materiau_toit
+
+
 func _param(nom: String, valeur) -> void:
 	materiau_saison.set_shader_parameter(nom, valeur)
 	for s in _materiaux_sol:
 		_materiaux_sol[s].set_shader_parameter(nom, valeur)
 	for s in _materiaux_vent:
 		_materiaux_vent[s].set_shader_parameter(nom, valeur)
+	if _materiau_toit:
+		_materiau_toit.set_shader_parameter(nom, valeur)
 
 
 func _regler_saison() -> void:

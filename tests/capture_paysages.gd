@@ -47,6 +47,18 @@ func _coeur(biome: String) -> Vector2:
 	return _chercher(func(q): return range(9).all(func(i): return g.sommet_brut(q.x + (i % 3 - 1) * 10, q.y + (i / 3 - 1) * 6)[1] == biome))
 
 
+## Un village posé d'un coup : ce que la neige couvre, d'une époque à l'autre.
+func _batir(c: Vector2) -> void:
+	for o in _p.monde.autour(c, 330.0):
+		if "def" in o:
+			o.visible = false
+	var k := 0
+	for id in ["abri_branches", "tente_peaux", "hutte_herbes", "hutte_mammouth", "maison_torchis", "maison_briques", "grenier",
+			"four_potier", "puits", "menhir", "moulin_eau", "thermes", "tas_bois", "granit_1", "calcaire_2"]:
+		_p.monde.placer_objet(id, c + Vector2(k % 5 * 100 - 200, k / 5 * 95 - 75))
+		k += 1
+
+
 func _process(_delta: float) -> bool:
 	_n += 1
 	if _n == 3:
@@ -62,6 +74,7 @@ func _process(_delta: float) -> bool:
 			["riviere", _rive("riviere"), 0.3, false], ["lac", _rive("douce"), 0.3, false],
 			["hiver_depart", depart, HIVER + 0.3, false],
 			["hiver_plaine", _coeur("plaine"), HIVER + 0.3, false], ["hiver_foret", _coeur("foret"), HIVER + 0.3, false],
+			["hiver_batiments", _coeur("plaine"), HIVER + 0.3, false],
 			["neiges", _coeur("montagne"), 0.3, false], ["savane", _coeur("savane"), 0.3, false],
 			["feu_ete", depart, 0.85, true], ["feu_hiver", depart, HIVER + 0.85, true]]
 		if _args.size() > 2:
@@ -89,6 +102,8 @@ func _process(_delta: float) -> bool:
 	_p._recadrer()
 	if v[3]:
 		_p.monde.placer_objet("feu_tribu", v[1] + Vector2(0, 26))
+	if v[0] == "hiver_batiments":
+		_batir(v[1])
 	_p.hud.visible = false
 	_attente = 45
 	return false
