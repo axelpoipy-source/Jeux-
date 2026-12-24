@@ -8,6 +8,9 @@ var def: Dictionary = {}
 var cle := ""                 # identifiant stable dans la carte (morceau:rang), "" si posé par le joueur
 var carte: Node = null
 var sprite: AnimatedSprite2D = null
+var epoque_habit := "*"          # personne : époque de son habit ("*" : celle du joueur) ; à dire avant configurer()
+var coupe_habit := ""            # « leger » ou « chaud » ("" : selon son dessin)
+var feuille_portee := ""         # personne : feuille de son habit
 var _vue := ""                # vue d'un humain de la carte : « face », « dos » ou profil
 var usages := 0
 var blessures := 0            # coups encaissés par une bête (data/chasse.json)
@@ -70,7 +73,16 @@ func configurer(d: Dictionary, c: String, pos: Vector2, k: Node) -> void:
 		if monte:
 			decl = decl.duplicate()
 			decl["feuille"] = Donnees.chantiers[def["id"]]["dessin"]
-		sprite = FabriqueSprites.creer(decl)
+		# les gens de rencontre (nomades, voisins, marchands) portent l'habit de leur époque
+		var gens := TenuesEpoque.est_une_personne(str(decl.get("feuille", "")))
+		if gens:
+			var ep: String = TenuesEpoque.actuelle() if epoque_habit == "*" else epoque_habit
+			decl = TenuesEpoque.habiller(decl, ep, coupe_habit if coupe_habit != "" else TenuesEpoque.coupe_de(decl["feuille"]))
+			sprite = FabriqueSprites.creer(decl)
+			sprite.material = Apparence.materiau(-1, {}, ep, hash([Etat.graine, c, position]))
+			feuille_portee = decl["feuille"]
+		else:
+			sprite = FabriqueSprites.creer(decl)
 		_offset_sol = sprite.offset.y
 		_largeur = float(def["sprite"]["cadre"][0])
 		add_child(sprite)

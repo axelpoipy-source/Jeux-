@@ -452,3 +452,11 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 - Un arbre revient adulte, sans passer par la jeune pousse (aucun dessin de jeune plant).
 - Le guide, quand il cherche une ressource loin des morceaux de carte chargés, ne connaît que ce qui naît de la graine, pas ce qui est revenu.
 - Les choses des grottes, les poissons et les graviers d'étain gardent leur ancienne règle.
+
+## Une tenue par époque (24/12)
+
+- Habits redessinés par code sur les personnages existants (`outils/assets_tenues_epoque.py`), faute de crédit PixelLab : visages, coiffures et silhouettes ne changent pas. Sur quelques images de course ou à genoux, une main ou une épaule prend une teinte voisine.
+- Deux coupes par époque : légère (rien sur le dos ou tunique légère) et chaude (cape ou fourrure cousue). La cape et la fourrure ne se distinguent donc plus sur le corps après la préhistoire.
+- L'habit d'époque ne se fabrique pas et ne protège de rien : il suit les savoirs. Le livre et le sac montrent toujours les vêtements de la préhistoire.
+- Quatre tenues (bronze, fer, Antiquité classique, Moyen Âge) ; celle du Moyen Âge sert aussi après l'imprimerie.
+- Les gens peints dans une image fixe (caravanes de marchands) gardent leur dessin.
