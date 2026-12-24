@@ -62,6 +62,7 @@ var _offset_pose := Vector2.ZERO
 var _outil_id := ""
 var distant := false                 # dirigé depuis un autre appareil (scripts/ensemble.gd)
 var couleur_joueur := ""             # couleur de palette de la plume du joueur qui le dirige
+var nom_joueur := ""                   # écrit au-dessus de sa plume, chez les autres joueurs
 var _reseau: Dictionary = {}         # dernière position reçue
 
 
@@ -1220,6 +1221,9 @@ func _draw() -> void:
 		draw_line(haut + Vector2(0, 2), haut + Vector2(0, -7), Donnees.couleur("terre_1"), 0.5)
 	elif not selectionne and _icone_tache:
 		draw_texture(_icone_tache, Vector2(-5, -42))
+	# le nom de l'ami au-dessus de sa plume : on le reconnaît parmi les villageois
+	if couleur_joueur != "" and not selectionne:
+		_ecrire_nom(nom_joueur, Vector2(0, -45))
 
 
 ## Sa vie baisse faute d'eau, de nourriture ou de sommeil : l'icône de ce qui manque, en petit
@@ -1311,9 +1315,21 @@ func rendre() -> void:
 	sprite.play(_nom_repos())
 
 
-func marquer_joueur(couleur: String) -> void:
-	if couleur != couleur_joueur:
+func _ecrire_nom(nom: String, bas: Vector2) -> void:
+	const FIN := 4.0                       # écrit en grand puis réduit : net même de près
+	var police := ThemeDB.fallback_font
+	var corps := int(float(Donnees.ensemble.get("nom_corps", 6)) * FIN)
+	var ou := Vector2(-police.get_string_size(nom, HORIZONTAL_ALIGNMENT_LEFT, -1, corps).x / 2.0, 0)
+	draw_set_transform(bas, 0.0, Vector2.ONE / FIN)
+	draw_string_outline(police, ou, nom, HORIZONTAL_ALIGNMENT_LEFT, -1, corps, 6, Donnees.couleur("nuit_1"))
+	draw_string(police, ou, nom, HORIZONTAL_ALIGNMENT_LEFT, -1, corps, Donnees.couleur("ciel_4"))
+	draw_set_transform(Vector2.ZERO)
+
+
+func marquer_joueur(couleur: String, nom := "") -> void:
+	if couleur != couleur_joueur or nom != nom_joueur:
 		couleur_joueur = couleur
+		nom_joueur = nom
 		queue_redraw()
 
 
