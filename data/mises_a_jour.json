@@ -2,12 +2,26 @@
   "note": "Notes de mises à jour montrées dans le petit onglet discret (rouleau de peau). La plus récente EN PREMIER. Une entrée par publication : id unique (date + lettre), date lisible, notes courtes pour un joueur (une phrase, sans jargon), chacune avec une icône (chemin sous assets/, 20x20 px fins conseillé). Marche à suivre : CLAUDE.md, section « Notes de mises à jour ».",
   "mises_a_jour": [
     {
-      "id": "2026-12-24e",
-      "date": "24 décembre, nuit (5)",
+      "id": "2026-12-24f",
+      "date": "24 décembre, nuit (6)",
       "notes": [
         {"icone": "ui/branche_feu.png", "texte": "Un foyer se pose aussi dans l'abri en branches… mais tout y est sec : tu es prévenu, il brûlera !"},
         {"icone": "ui/ressources/hache_polie.png", "texte": "Le râtelier sert enfin : touche-le pour y pendre six outils. Tu les vois, et ils ne pèsent plus."},
         {"icone": "ui/mises_a_jour/village.png", "texte": "Ta hutte reste bien visible quand la flèche te montre quelque chose derrière elle."}
+      ]
+    },
+    {
+      "id": "2026-12-24e",
+      "date": "24 décembre, nuit (5)",
+      "notes": [
+        {
+          "icone": "ui/reglages/ensemble.png",
+          "texte": "À plusieurs, ton ami voit ta cité et peut y bâtir avec toi."
+        },
+        {
+          "icone": "ui/reglages/ensemble.png",
+          "texte": "En quittant la partie d'un ami, tu retrouves toujours la tienne."
+        }
       ]
     },
     {
