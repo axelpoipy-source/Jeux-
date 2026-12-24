@@ -26,6 +26,9 @@
     "chasser": "chasser",
     "pecher": "pêcher",
     "miner": "casser",
+    "becher": "bêcher",
+    "semer": "semer",
+    "moissonner": "moissonner",
     "explorer": "explorer",
     "transformer": "",
     "prospecter": "prospecter"
@@ -110,6 +113,10 @@
   "evenements": {
     "note": "Objectif dont l'évènement vient de plusieurs objets : l'objet à montrer.",
     "minerai_extrait": "flanc_gris",
-    "sommeil_pris": "lit_feuilles"
+    "sommeil_pris": "lit_feuilles",
+    "champ_construit": "terre_a_semer",
+    "champ_legumes_construit": "terre_a_semer",
+    "cereales_cultivees": "culture_mure",
+    "legumineuses_cultivees": "culture_mure"
   }
 }

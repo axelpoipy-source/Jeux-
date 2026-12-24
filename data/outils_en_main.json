@@ -95,6 +95,10 @@
     "degager": {
       "geste": "degager",
       "mouvement": "fouir"
+    },
+    "becher": {
+      "geste": "becher",
+      "mouvement": "becher"
     }
   },
   "mouvements": {
@@ -1576,6 +1580,107 @@
           "corps": 0
         }
       ]
+    },
+    "becher": {
+      "duree": 0.75,
+      "impact": 0.36,
+      "cles": [
+        {
+          "t": 0,
+          "pose": "tendu",
+          "angle": [
+            -20,
+            20,
+            -50
+          ],
+          "corps": 0
+        },
+        {
+          "t": 0.12,
+          "pose": "haut",
+          "angle": [
+            -90,
+            -80,
+            -30
+          ],
+          "corps": -1
+        },
+        {
+          "t": 0.24,
+          "pose": "haut",
+          "angle": [
+            -125,
+            -110,
+            -15
+          ],
+          "corps": -2
+        },
+        {
+          "t": 0.31,
+          "pose": "tendu",
+          "angle": [
+            -20,
+            40,
+            -70
+          ],
+          "corps": 2
+        },
+        {
+          "t": 0.36,
+          "pose": [
+            "bas",
+            "bas",
+            "tendu"
+          ],
+          "angle": [
+            42,
+            128,
+            -124
+          ],
+          "corps": 3,
+          "avance": 2
+        },
+        {
+          "t": 0.44,
+          "pose": [
+            "bas",
+            "bas",
+            "tendu"
+          ],
+          "angle": [
+            50,
+            134,
+            -130
+          ],
+          "corps": 3,
+          "avance": 2
+        },
+        {
+          "t": 0.58,
+          "pose": [
+            "bas",
+            "bas",
+            "tendu"
+          ],
+          "angle": [
+            34,
+            118,
+            -116
+          ],
+          "corps": 0,
+          "avance": -4
+        },
+        {
+          "t": 0.75,
+          "pose": "tendu",
+          "angle": [
+            -20,
+            20,
+            -50
+          ],
+          "corps": 0
+        }
+      ]
     }
   },
   "projectiles": {
@@ -1682,6 +1787,14 @@
           58
         ],
         "angle": -46
+      },
+      "houe": {
+        "px": 36,
+        "prise": [
+          15,
+          44
+        ],
+        "angle": -45
       },
       "baton_fouir": {
         "px": 42,
@@ -1803,6 +1916,10 @@
     "baton_fouir": {
       "feuille": "sprites/outils_main/baton_fouir.png",
       "case": 80
+    },
+    "houe": {
+      "feuille": "sprites/outils_main/houe.png",
+      "case": 68
     },
     "lance": {
       "feuille": "sprites/outils_main/lance.png",

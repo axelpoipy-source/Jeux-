@@ -27,6 +27,7 @@ var embrases: Dictionary = {}           # arbres en feu (ils réchauffent), voir
 var repousse := Repousse.new(self)     # ce qu'on a ramassé revient ailleurs, plus tard (scripts/repousse.gd)
 var places: Array = []                  # objets posés par le joueur (feu, abri…)
 var camp: Node = null                   # système du campement (scripts/camp.gd), tenu par la partie
+var champs: Champs = null               # la terre bêchée et ce qui y pousse (scripts/champs.gd)
 var cite: Node2D = null                 # la cité : quartiers, habitants, rues (scripts/cite.gd)
 var vivant: Node = null                 # le monde vivant : tribus voisines, villages, routes (scripts/monde_vivant.gd)
 var position_arrivee := Vector2(INF, INF)   # où apparaît la prochaine recrue (nomade rencontré)
@@ -93,6 +94,9 @@ func construire(graine: int) -> void:
 	if Souffle.trop():
 		await Souffle.pause()
 	atlas = Atlas.new(self)
+	champs = Champs.new()
+	champs.preparer(self)
+	add_child(champs)
 	# traces au ras du sol (souches, cendres, éboulis, pas, flaques) : sous les objets
 	traces = preload("res://scenes/traces.tscn").instantiate()
 	traces.monde = self
@@ -669,6 +673,7 @@ func brancher_cycle(c: Node) -> void:
 	cycle = c
 	for calque in _sol:
 		calque.material = c.materiau_saison
+	champs.brancher_cycle(c)
 	if _sentiers:
 		_sentiers.material = c.materiau_saison
 	for o in _tous():
@@ -1663,6 +1668,9 @@ func objet_sous(p: Vector2) -> Node:
 		if v > note or (v > 0 and v == note and o.position.y > meilleur.position.y):
 			meilleur = o
 			note = v
+	var culture: Node = champs.sous(p)
+	if culture != null and (meilleur == null or meilleur.rayon_solide <= 0.0 and not places.has(meilleur) and not meilleur.def.has("comportement")):
+		return culture
 	if meilleur:
 		return meilleur
 	if voile and derriere:
@@ -1981,6 +1989,9 @@ func changements() -> Dictionary:
 	if nus.size() != _dit.get("nus", 0):
 		res["nus"] = _nus_en_liste(_dit.get("nus", 0))
 		_dit["nus"] = nus.size()
+	var ch := champs.changements()
+	if not ch.is_empty():
+		res["champs"] = ch
 	var rv := repousse.changements()
 	if not rv.is_empty():
 		res["revenus"] = rv
@@ -2012,6 +2023,7 @@ func appliquer_changements(d: Dictionary) -> void:
 	for c in d.get("retires", []):
 		retires[c] = true
 	_nus_de_liste(d.get("nus", []))
+	champs.appliquer(d.get("champs", []))
 	var ep: Dictionary = d.get("epuises", {})
 	var rep: Array = d.get("repousses", [])
 	var en: Dictionary = d.get("entailles", {})
@@ -2078,6 +2090,8 @@ func trouver(r: Dictionary) -> Node:
 	var p: Vector2 = r["pos"] if r.get("pos") is Vector2 and r["pos"].is_finite() else Vector2.INF
 	if p == Vector2.INF or not Donnees.objets.has(id):
 		return null
+	if cle == "_parcelle":
+		return champs.trouver(r)
 	if cle.begins_with("_"):
 		var eau: Node2D = _eau_salee if id == "eau_mer" else sol_a_nu if id == "sol_a_nu" else _eau_douce
 		eau.position = p
@@ -2303,7 +2317,7 @@ func vers_dict() -> Dictionary:
 		pts.append([pt[0].x, pt[0].y, pt[1].x, pt[1].y])
 	return {"etats": etats, "retires": retires.keys(), "nus": _nus_en_liste(), "places": p, "ponts": pts, "traces": traces.vers_liste(), "repousse": repousse.vers_dict(),
 		"atlas": atlas.vers_dict(), "grottes": gen.grottes, "interieurs": gen.interieurs, "depart": [gen.depart.x, gen.depart.y],
-		"vivant": vivant.vers_dict() if vivant != null else {}}
+		"vivant": vivant.vers_dict() if vivant != null else {}, "champs": champs.vers_dict()}
 
 
 func depuis_dict(d: Dictionary) -> void:
@@ -2319,7 +2333,10 @@ func depuis_dict(d: Dictionary) -> void:
 		retires[c] = true
 	_nus_de_liste(d.get("nus", []))
 	repousse.depuis_dict(d.get("repousse", {}))
+	champs.depuis_dict(d.get("champs", {}))
 	for e in d.get("places", []):
+		if champs.reprendre_ancien(e):
+			continue
 		var o := placer_objet(e["id"], Vector2(e["x"], e["y"]))
 		o.depuis_dict(e.get("etat", {}))
 	for pt in d.get("ponts", []):

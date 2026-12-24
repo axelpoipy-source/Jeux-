@@ -591,7 +591,7 @@
       },
       "portee_action_px": 6,
       "camp": {
-        "note": "Le canal lui-même n'a pas d'effet direct : c'est l'irrigation maîtrisée qui double la récolte des champs (data/objets/camp.json, champ)."
+        "note": "Le canal lui-même n'a pas d'effet direct : c'est l'irrigation maîtrisée qui grossit la récolte des champs (data/champs.json)."
       },
       "action": "examiner",
       "libelle_action": "Regarder le canal",

@@ -659,6 +659,7 @@ func obstacles(region: Rect2) -> Array:
 	for l in lots():
 		if g.has_point(_pos(l)):
 			res.append(zone_de(l).grow(-1.0))
+	res.append_array(carte.champs.zones(g))      # ce que le joueur a semé lui-même
 	return res
 
 

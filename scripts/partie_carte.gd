@@ -1089,6 +1089,8 @@ func _accorder_zoom() -> void:
 
 func _process(delta: float) -> void:
 	_suivre_cercle()
+	if monde and humain and hud:
+		monde.champs.suivre(humain, hud.main_tenue(), _se_dirige())
 	_sortie_a_pied()
 	interieurs.suivre()
 	_approche_grotte(delta)
@@ -1127,6 +1129,12 @@ func _process(delta: float) -> void:
 ## chercher aussi loin que le ramassage continu : sans cela elle s'effacerait à deux pas du silex voulu.
 func objet_a_portee(h: Node2D) -> Node:
 	var o: Node = monde.objet_proche(h.position, h.portee, _besoins_de(h))
+	# un champ : ce que dit la houe ou la graine en main, sinon ce qui est mûr sous la main ; boire quand on a
+	# soif, ou quelqu'un tout près, passent avant
+	var c: Node = monde.champs.a_portee(h)
+	if c != null and (o == null or monde.priorite_action(o, _besoins_de(h)) <= 1.0 and (c.action != "moissonner" or not o.verifier()["ok"]
+			or h.position.distance_to(c.position) <= h.position.distance_to(o.position))):
+		return c
 	if o == null and TriRamassage.actif():
 		o = monde.objet_a_ramasser(h.position, float(Donnees.ramassage_continu.get("rayon", 56)), TriRamassage.gestes(), h.evite)
 	return o
@@ -1158,13 +1166,12 @@ func ramasser_autour() -> void:
 		return
 	if se_defendre() or humain.occupe() or humain.cible_objet != null:
 		return
-	# le joueur dirige lui-même (ZQSD, manette à l'écran) : il garde la main
-	if InputMap.has_action("haut") and Input.get_vector("gauche", "droite", "haut", "bas") != Vector2.ZERO:
-		return
-	if joystick and joystick.direction != Vector2.ZERO:
+	if _se_dirige():
 		return
 	if Defrichage.en_main():
 		_degager_autour()
+		return
+	if monde.champs.tenir(humain):
 		return
 	var conf: Dictionary = Donnees.ramassage_continu
 	var o: Node = null
@@ -1178,6 +1185,12 @@ func ramasser_autour() -> void:
 		humain.aller_agir(o)
 	elif monde.ramassage_trop_lourd:
 		Etat.sac_plein.emit()
+
+
+## Le joueur dirige lui-même (ZQSD, manette à l'écran) : il garde la main.
+func _se_dirige() -> bool:
+	return InputMap.has_action("haut") and Input.get_vector("gauche", "droite", "haut", "bas") != Vector2.ZERO \
+		or joystick != null and joystick.direction != Vector2.ZERO
 
 
 var _defense: Node = null      # le prédateur auquel le meneur fait déjà face
@@ -1343,7 +1356,11 @@ func agir_sur(o: Node, h: Node2D = null) -> void:
 		if o.def.get("camp") is Dictionary and o.def["camp"].get("choix", false) and not o.offres().is_empty():
 			h.geste(o.duree_usage(), func(): if is_instance_valid(o): hud.ouvrir_echange(o), o.position, h.anim_geste(o.def))
 			return
-		h.geste(o.duree_usage(), func(): if is_instance_valid(o): ensemble.agir(o), o.position, anim)
+		h.geste(o.duree_usage(), func():
+			if is_instance_valid(o):
+				ensemble.agir(o)
+				if "case" in o:
+					monde.champs.fait(o.case), o.position, anim)
 		return
 	h.geste(o.duree_usage(), func(): if is_instance_valid(o): o.agir(id), o.position, anim)
 
@@ -1366,6 +1383,9 @@ func toucher_monde(point: Vector2) -> bool:
 		if v != humain and is_instance_valid(v) and not Etat.diriges.has(int(id)) and v.rect_clic().has_point(point):
 			hud.ouvrir_taches(v)
 			return false
+	# un champ se trace au doigt, même pendant que le personnage travaille
+	if humain != null and humain.peut_travailler() and monde.champs.commencer(point, humain):
+		return true
 	if humain == null or humain.occupe():
 		return false
 	# demande d'Axel : plus de déplacement au clic (clavier sur PC, manette à l'écran sur téléphone) ;
@@ -1395,7 +1415,9 @@ func toucher_monde(point: Vector2) -> bool:
 		else:
 			# une plante déjà cueillie ou hors saison ne répond plus au doigt : on dit pourquoi
 			var muet: Node = monde.objet_muet_sous(point)
-			if muet:
+			if monde.champs.pourquoi_rien(point) != "":
+				hud.phrase_au_point(monde.champs.pourquoi_rien(point), point)
+			elif muet:
 				hud.phrase_au_point(muet.pourquoi_rien(), point)
 			elif hud.guide:
 				hud.guide.rappeler_la_marche()
@@ -1412,11 +1434,18 @@ func toucher_monde(point: Vector2) -> bool:
 
 
 func glisser(point: Vector2) -> void:
+	if monde and monde.champs.trace_au_doigt():
+		if humain:
+			monde.champs.continuer(point, humain)
+		return
 	if humain and not humain.occupe() and humain.cible_objet == null:
 		humain.aller_vers(point, humain.court)
 
 
 func relacher() -> void:
+	if monde and monde.champs.trace_au_doigt():
+		monde.champs.lever()
+		return
 	if humain and humain.cible_objet == null:
 		humain.annuler()
 

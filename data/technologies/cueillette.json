@@ -34,9 +34,7 @@
         ]
       },
       "effets": {
-        "debloque": [
-          "champ_legumes"
-        ],
+        "debloque": [],
         "modificateurs": {}
       },
       "fiche_savoir": "fiches/legumineuses.md",

@@ -88,7 +88,7 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 - Les gestes des villageois reprennent l'animation de leur feuille de profil (pas de geste dédié au bâtir, au tannage, au tissage).
 - Vivres périssables : un quart se perd chaque nuit, seulement une fois le feu de la tribu allumé. La viande cuite et le poisson grillé ne se gâtent pas encore.
 - Bâtiments dessinés par procédé (`outils/assets_camp.py`), une seule image chacun (le foyer de pierres a 3 images de flammes) ; pas d'intérieur où entrer, pas de version décorative désaturée.
-- Le champ produit à chaque geste en saison chaude, sans semis ni récolte distincts ; l'enclos ne montre pas de bêtes qui bougent.
+- L'enclos ne montre pas de bêtes qui bougent.
 - Le sanctuaire (âge du bronze) attend que l'Antiquité soit ouverte ; le four de fondeur donne du cuivre mais rien ne s'en sert encore.
 - Le placement refuse tout chevauchement de dessins avec un bâtiment, un arbre ou un rocher : en forêt dense, il faut chercher une clairière (pas encore d'abattage automatique pour faire place).
 - Assises des bâtiments (sol tassé, touffes au pied des murs, ombre large, sentiers vers le feu, `generation.json` « assises ») : dessins par procédé (`outils/assets_assises_carte.py`), pas PixelLab. L'assise suit le terrain de la case au centre du bâtiment (pas de plaque à cheval sur deux terrains) ; elle disparaît avec le bâtiment au lieu de laisser une aire abandonnée ; les sentiers relient chaque bâtiment au feu le plus proche en courbe douce, sans contourner les autres bâtiments ni les arbres (ils passent dessous, au ras du sol).
@@ -173,7 +173,7 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 - Les caravanes de la carte restent immobiles ; celles qui font halte au camp (une fois le commerce maîtrisé)
   apparaissent et repartent sans qu'on les voie marcher.
 - Le héros choisit son échange dans une fenêtre ; un villageois au comptoir prend la première offre possible.
-- Le canal d'irrigation n'a pas à être relié à la rivière ni au champ : c'est le savoir maîtrisé qui double la
+- Le canal d'irrigation n'a pas à être relié à la rivière ni au champ : c'est le savoir maîtrisé qui grossit la
   récolte de tous les champs.
 - Les convois de marchands (marchand + chevaux de bât) errent autour de leur lieu de départ : ils ne vont pas
   d'une ville à l'autre. Le cheval de bât est le cheval sauvage repeint et bâté, de profil seulement.
@@ -452,3 +452,11 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 - Un arbre revient adulte, sans passer par la jeune pousse (aucun dessin de jeune plant).
 - Le guide, quand il cherche une ressource loin des morceaux de carte chargés, ne connaît que ce qui naît de la graine, pas ce qui est revenu.
 - Les choses des grottes, les poissons et les graviers d'étain gardent leur ancienne règle.
+
+### Champs bêchés à la houe (24/12, demande d'Axel)
+- La terre et les huit cultures sont dessinées par `outils/assets_champs.py`, la houe par `outils/assets_houe.py` (crédit PixelLab épuisé) : à refaire avec PixelLab.
+- Le geste de bêcher reprend celui de l'action (le corps) avec la houe qui se lève et retombe ; pas d'image du corps propre à ce geste.
+- La terre ne s'épuise pas et l'eau proche ne compte pas ; le riz ne se sème pas (il lui faudrait une rizière).
+- Un grain sème trois cases et une case donne deux grains au moins : réglé par calcul (`data/champs.json`), pas par une longue partie.
+- Les champs de la cité restent des parcelles tracées d'en haut (`data/cite.json`), avec leur dessin d'avant.
+- Les villageois moissonnent et ressèment, ils ne bêchent pas de terre neuve : la forme du champ appartient au joueur.

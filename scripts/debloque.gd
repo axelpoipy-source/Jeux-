@@ -44,6 +44,11 @@ static func pour(id: String) -> Array:
 					deja = deja or (autre != t and autre.get("sortie", {}).has(r))
 				var nom := Donnees.nom_ressource(r)
 				_noter(res, vus, str(conf.get("davantage", "%s")) % nom if deja else nom, {"icone": Donnees.icone_ressource(r), "ressource": r})
+	for c in Champs.ouvre(id):
+		_noter(res, vus, str(Champs.culture(c)["nom"]), {"icone": Donnees.icone_ressource(Champs.culture(c)["recolte"]), "ressource": Champs.culture(c)["recolte"]})
+	if Champs.ameliore(id):
+		var ble := str(Champs.culture("ble")["recolte"])
+		_noter(res, vus, str(conf.get("davantage", "%s")) % Donnees.nom_ressource(ble), {"icone": Donnees.icone_ressource(ble), "ressource": ble})
 	var mods: Dictionary = Donnees.technologies_par_id[id].get("effets", {}).get("modificateurs", {})
 	for m in mods:
 		var c: Dictionary = conf.get("modificateurs", {}).get(m, {})
