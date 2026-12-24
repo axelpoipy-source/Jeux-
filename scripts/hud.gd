@@ -3783,7 +3783,10 @@ func _remplir_camp(boite: Control) -> void:
 	_avis_camp.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	_avis_camp.visible = false
 	var grille := GridContainer.new()
-	grille.columns = 4
+	# quatre par ligne ; cinq quand la tête s'allonge des comptes de la cité, sans colonne vide à droite
+	var pas := 80.0        # une carte de 76 et l'écart
+	grille.columns = clampi(ceili((tete.get_combined_minimum_size().x + 4.0) / pas - 0.15), 4, maxi(4, int((_taille_ecran().x - 60.0) / pas)))
+	grille.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	grille.add_theme_constant_override("h_separation", 4)
 	grille.add_theme_constant_override("v_separation", 4)
 	boite.add_child(grille)
