@@ -571,15 +571,16 @@
     },
     {
       "id": "canal",
-      "nom": "canal d'irrigation",
-      "role": "Il mène l'eau au champ. C'est le savoir Irrigation qui grossit les récoltes.",
-      "plan": "jeu",
-      "categorie": "camp",
+      "nom": "canal de pierre",
+      "role": "Il mène l'eau de la rivière aux champs, aux ateliers, aux bains et aux fontaines.",
+      "plan": "fond",
+      "categorie": "cloture",
+      "sans_ombre": true,
       "sprite": {
         "feuille": "sprites/antiquite/canal.png",
         "cadre": [
           56,
-          44
+          24
         ],
         "animations": {
           "statique": {
@@ -589,14 +590,11 @@
           }
         }
       },
-      "portee_action_px": 6,
-      "camp": {
-        "note": "Le canal lui-même n'a pas d'effet direct : c'est l'irrigation maîtrisée qui grossit la récolte des champs (data/champs.json)."
+      "cloture": {
+        "famille": "canal",
+        "role": "section"
       },
-      "action": "examiner",
-      "libelle_action": "Regarder le canal",
-      "duree_usage": 1.0,
-      "description": "Un fossé mène l'eau de la rivière jusqu'au champ ; une vanne de planches règle son débit. Les épis ne craignent plus la sécheresse."
+      "camp": {}
     },
     {
       "id": "maison_briques",
@@ -756,7 +754,7 @@
     {
       "id": "bains",
       "nom": "grand bain",
-      "role": "On s'y lave : touche-le pour te soigner. La tribu s'en porte mieux.",
+      "role": "On s'y lave, la tribu s'en porte mieux. Il lui faut l'eau d'un canal ou d'un puits.",
       "plan": "jeu",
       "categorie": "camp",
       "sprite": {
@@ -776,7 +774,11 @@
       "portee_action_px": 8,
       "camp": {
         "bonus_etat_jour": 1,
-        "note": "Un bassin de briques étanche, vidé par un égout couvert : on se lave, on tombe moins malade."
+        "note": "Un bassin de briques étanche, vidé par un égout couvert : on se lave, on tombe moins malade.",
+        "eau_courante": {
+          "exige": true,
+          "puits": true
+        }
       },
       "action": "boire",
       "libelle_action": "Se baigner",
@@ -1087,20 +1089,26 @@
       "description": "Une pierre creusée en demi-coupe, lignes gravées, et la pointe de bronze du gnomon : l'ombre dit l'heure, sa longueur à midi dit la saison."
     },
     {
-      "id": "aqueduc",
-      "nom": "aqueduc",
-      "role": "Il amène l'eau d'une source lointaine : toute la tribu y boit.",
+      "id": "fontaine",
+      "ancien_id": "aqueduc",
+      "nom": "fontaine",
+      "role": "Amène-lui un canal : l'eau coule nuit et jour, et toute la tribu y boit.",
       "plan": "jeu",
       "categorie": "camp",
       "sprite": {
-        "feuille": "sprites/antiquite/aqueduc_pl_1.png",
+        "feuille": "sprites/antiquite/fontaine.png",
         "cadre": [
-          64,
-          72
+          46,
+          54
         ],
         "animations": {
           "statique": {
             "ligne": 0,
+            "frames": 4,
+            "fps": 6
+          },
+          "sec": {
+            "ligne": 1,
             "frames": 1,
             "fps": 1
           }
@@ -1110,10 +1118,13 @@
       "camp": {
         "eau_potable": true,
         "bonus_etat_jour": 1,
-        "note": "L'eau d'une source lointaine coule jusqu'au camp : de l'eau propre pour tous, chaque jour."
+        "eau_courante": {
+          "exige": true
+        },
+        "note": "Sans canal plein à portée (data/clotures.json « dessert_u »), elle reste à sec et n'apporte rien."
       },
       "action": "boire",
-      "libelle_action": "Boire au bassin de l'aqueduc",
+      "libelle_action": "Boire à la fontaine",
       "duree_usage": 1.5,
       "effet_besoins": {
         "eau": 50
@@ -1273,7 +1284,7 @@
     {
       "id": "thermes",
       "nom": "thermes",
-      "role": "Des bains chauds : touche-les pour te soigner. La tribu s'en porte mieux.",
+      "role": "Des bains chauds qui soignent. Il leur faut l'eau d'un canal ou d'un puits.",
       "plan": "jeu",
       "categorie": "camp",
       "sprite": {
@@ -1293,7 +1304,11 @@
       "portee_action_px": 8,
       "camp": {
         "bonus_etat_jour": 2,
-        "note": "Bains chauds chaque jour : propreté et santé pour toute la tribu."
+        "note": "Bains chauds chaque jour : propreté et santé pour toute la tribu.",
+        "eau_courante": {
+          "exige": true,
+          "puits": true
+        }
       },
       "lumiere": {
         "couleur": "feu_2",

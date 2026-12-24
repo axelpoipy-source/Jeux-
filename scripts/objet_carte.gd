@@ -380,6 +380,8 @@ func _verifier(meneur: bool) -> Dictionary:
 		return {"ok": true, "raison": ""}
 	if meneur and Elevage.nourrissable(self):
 		return Elevage.verifier(self)
+	if carte.canaux.assoiffe(self):
+		return {"ok": false, "raison": str(Canaux.reglages()["textes"]["assoiffe"])}
 	if def.get("action", "") == "effrayer" and not Chasse.a_traquer(self, meneur):
 		return {"ok": true, "raison": ""}      # sans arme assez forte, on crie : toujours possible
 	if def.get("action", "") == "reprendre":
@@ -595,7 +597,7 @@ func duree_usage(meneur := true) -> float:
 		return float(def["entaille"].get("duree_usage", 1.5)) * f
 	if Repousse.d_un_coup(def):
 		f *= 1.0 + float(Donnees.repousse.get("part_geste", 0.0)) * (_cueillettes() - 1)
-	return float(def.get("duree_usage", 1.0)) * (Minage.facteur_duree(def) if def.has("minage") else 1.0) * f
+	return float(def.get("duree_usage", 1.0)) * (Minage.facteur_duree(def) if def.has("minage") else 1.0) * f * carte.canaux.facteur_duree(self)
 
 
 func _recolte() -> Dictionary:
@@ -794,10 +796,11 @@ func _agir(acteur_id: int, meneur: bool) -> void:
 		return
 	if def.get("action", "") == "batir":
 		var p := position
-		var mur := not Enceinte.cloture_de(carte.camp.recette(str(chantier["recette"]))).is_empty()
+		var rec := str(chantier["recette"])
+		var mur := not Enceinte.cloture_de(carte.camp.recette(rec)).is_empty()
 		carte.camp.avancer(self)
 		if mur and meneur:      # ce même pan s'il n'est pas fini (la porte demande deux gestes), sinon le suivant
-			carte.enceinte.suite.call_deferred(p)
+			carte.clotures(str(Enceinte.cloture_de(carte.camp.recette(rec))["famille"])).suite.call_deferred(p)
 		return
 	if def.get("action", "") == "reprendre":
 		_reprendre_ballot()
@@ -2783,6 +2786,7 @@ func maj_plan() -> void:
 	var r: Dictionary = carte.camp.recette(str(chantier.get("recette", "")))
 	if not Enceinte.cloture_de(r).is_empty():
 		carte.enceinte.a_refaire()      # il se dessine avec ses voisines
+		carte.canaux.a_refaire()
 		return
 	var d: Dictionary = carte.camp.depose(self)
 	if chantier.has("pont"):

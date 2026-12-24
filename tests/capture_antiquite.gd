@@ -140,7 +140,7 @@ func _process(_delta: float) -> bool:
 	if _n == 830:
 		_photo("fer_sac.png")
 		_partie.hud.fermer_panneau()
-		# Antiquité classique : aqueduc, cadran solaire, four à chaux dans une autre clairière
+		# Antiquité classique : fontaine, cadran solaire, four à chaux dans une autre clairière
 		var h2: Vector2 = _h
 		for o in k.places:
 			if is_instance_valid(o):
@@ -151,7 +151,7 @@ func _process(_delta: float) -> bool:
 		_partie.humain.position = h2
 		k.suivre(h2, true)
 		_partie._cadrer()
-		k.placer_objet("aqueduc", _libre(k, h2 + Vector2(-20, -40), 50.0))
+		k.placer_objet("fontaine", _libre(k, h2 + Vector2(-20, -40), 50.0))
 		k.placer_objet("cadran_solaire", _libre(k, h2 + Vector2(70, 10), 14.0))
 		k.placer_objet("four_a_chaux", _libre(k, h2 + Vector2(-80, 40), 20.0))
 		k.placer_objet("voie_pavee", _libre(k, h2 + Vector2(10, 62), 30.0))

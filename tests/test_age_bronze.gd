@@ -163,9 +163,9 @@ func _controler() -> void:
 	verifier(not tech.commencer("pain_levain"), "pas de pain au levain avant l'araire")
 	verifier(tech.commencer("irrigation"), "l'irrigation suit le bronze")
 	var champs: GDScript = load("res://scripts/champs.gd")
-	verifier(champs.rendement() == 3, "champ irrigué : trois grains par case")
+	verifier(champs.rendement(true) == champs.rendement() + 2, "un canal donne deux grains de plus par case")
 	verifier(tech.commencer("araire"), "l'araire suit l'irrigation")
-	verifier(champs.rendement() == 4, "avec l'araire, quatre grains")
+	verifier(champs.rendement() == 3, "avec l'araire, trois grains")
 	etat.ajouter({"bronze": 4, "bois": 10, "cordelette": 4, "farine": 2, "pepite_or": 2})
 	_partie.combiner({"bois": 4, "bronze": 1, "cordelette": 2}, true)
 	verifier(etat.quantite("araire") == 1, "fabriquer un araire")
@@ -177,6 +177,7 @@ func _controler() -> void:
 		"la farine nourrit mieux en pain qu'en galette")
 	verifier(tech.commencer("bains"), "les bains suivent les briques")
 	var bain: Node = _partie.monde.placer_objet("bains", ici + Vector2(0, 130))
+	_partie.monde.placer_objet("puits", bain.position + Vector2(48, 0))      # il leur faut de l'eau
 	etat.membres[0]["besoins"]["sante"] = 40.0
 	bain.agir(mid)
 	verifier(etat.membres[0]["besoins"]["sante"] >= 55.0, "se baigner rend de la santé")
