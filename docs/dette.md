@@ -475,3 +475,8 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 - Chaque section est un objet de la carte : un tour compte 30 à 60 sections, plusieurs milliers ralentiraient le jeu.
 - Le tour proposé suit les bâtiments du camp ; quand la cité grandit au-delà, le joueur retrace lui-même un tour plus large.
 - Une ancienne palissade d'avant le 24/12 devient trois sections raccordées, à la même place.
+## Atelier après la préhistoire (24/12)
+
+- Sols, surfaces de travail, cadres et écuelles sont peints par code (`outils/atelier_ages.py`), en attendant le crédit PixelLab.
+- Après l'imprimerie, l'atelier reste celui du Moyen Âge (même habillage) ; les âges suivants n'en ont pas encore.
+- `ui/<époque>/atelier_lin*.png` et `ui/medieval/atelier_parchemin.png` ne servent plus ; leurs générateurs (`assets_bronze.py`, `assets_antiquite.py`) les écrivent encore.
