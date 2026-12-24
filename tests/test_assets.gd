@@ -39,15 +39,24 @@ func _initialize() -> void:
 			erreurs.append("%s : %dx%d hors grille de 4 px" % [rel, img.get_width(), img.get_height()])
 		img.convert(Image.FORMAT_RGBA8)
 		var vues := {}
-		for y in img.get_height():
-			for x in img.get_width():
-				var c := img.get_pixel(x, y)
-				if c.a8 == 0:
-					continue
-				if c.a8 != 255:
-					erreurs.append("%s : pixel semi-transparent en %d,%d" % [rel, x, y])
-					break
-				vues[c.to_html(false)] = true
+		# quatre octets d'un coup, chaque suite de pixels pareils une seule fois : les grandes planches vont vite
+		var pixels := img.get_data().to_int32_array()
+		var teintes := {}
+		var avant := 0
+		for i in pixels.size():
+			var v := pixels[i]
+			if v != avant:
+				avant = v
+				if not teintes.has(v):
+					teintes[v] = i
+		for v: int in teintes:
+			var a := (v >> 24) & 255
+			if a == 0:
+				continue
+			if a != 255:
+				erreurs.append("%s : pixel semi-transparent en %d,%d" % [rel, teintes[v] % img.get_width(), teintes[v] / img.get_width()])
+				continue
+			vues["%02x%02x%02x" % [v & 255, (v >> 8) & 255, (v >> 16) & 255]] = true
 		for c in vues:
 			if not autorisees.has(c) and not par_asset.get(rel, {}).has(c):
 				erreurs.append("%s : couleur #%s hors palette" % [rel, c])

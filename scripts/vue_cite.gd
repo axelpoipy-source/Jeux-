@@ -359,6 +359,8 @@ func _relacher(ecran: Vector2) -> void:
 		hud.viser_plan(o if o != null and not o.chantier.is_empty() else null)
 		if partie.gouverne() and hud._plan_vise == null:
 			partie.toucher_d_en_haut(hud._point_du_monde(ecran))
+		elif o != null and o.chantier.is_empty() and o.def.has("fenetre"):     # le port, au loin
+			hud._ouvrir(str(o.def["fenetre"]))
 	if outil == "deplacer":
 		_poser_porte(ecran)
 	elif outil != "":
@@ -524,7 +526,7 @@ func _dire_trace() -> void:
 	if outil == "route":
 		var t: Dictionary = Donnees.cite["vue"]["textes"]
 		var c: Dictionary = Donnees.cite["route"]
-		_parole.text = str(t["route_pierres"]) % ceili(_route["pts"].size() / float(c["points_par_pierre"]))
+		_parole.text = str(t["route_pierres"]) % ceili(_route["pts"].size() / float(c["points_par_pierre"])) if partie.monde.cite.routes.pavee() else str(t["route_terre"])
 		if _route["arret"] != "":
 			_parole.text += "   " + str(t["route_arret"]) % str(Donnees.cite["vue"]["refus"][_route["arret"]])
 		_placer()

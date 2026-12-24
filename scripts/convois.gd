@@ -89,6 +89,8 @@ func tete(x: Dictionary) -> Array:
 
 ## La troupe qui marche sur la cité, le temps qu'elle est sur la route (scripts/troupe.gd la montre ensuite).
 func _troupe_ennemie(a: Dictionary) -> Dictionary:
+	if a["par"] != "route":                    # par la mer : scripts/flotte.gd
+		return {}
 	var diplo: Node = caravanes.diplo
 	var p: Dictionary = diplo.cite.perils.decl("attaque")
 	var v: float = float(Donnees.diplomatie["troupe"]["vitesse_u_s"])

@@ -12,14 +12,15 @@ func preparer(boite: Control, arg: Dictionary) -> void:
 	var x: Dictionary = diplo.voisin(cle)
 	var o := _choix(cle, arg)
 	boite.add_theme_constant_override("separation", 3)
-	_enseigne(boite, x, str(t["titre"]) % x["nom"], 24.0)
+	_enseigne(boite, x, c.mot(t, "titre", str(o["par"])) % x["nom"], 24.0)
 	_etal(boite, str(t["emporte"]), "emporte", c.emportables(), x, o)
 	_etal(boite, str(t["rapporte"]), "rapporte", c.demandables(x), x, o)
 
 	var milieu := _rangee(boite)
 	milieu.alignment = BoxContainer.ALIGNMENT_CENTER
 	milieu.add_theme_constant_override("separation", 10)
-	_compteur(milieu, "chars", "ui/voisins/caravane.png", str(t["chars"]), o, 1, 1, c.chars_max())
+	var mer: bool = o["par"] == "mer"
+	_compteur(milieu, "chars", "ui/marine/ancre.png" if mer else "ui/voisins/caravane.png", str(t["navires" if mer else "chars"]), o, 1, 1, c.chars_max(o["par"]))
 	if diplo.soldats() > 0:
 		_compteur(milieu, "escorte", "ui/voisins/soldat_grand.png", str(t["escorte"]), o, int(Donnees.caravanes["commerce"]["escorte_pas"]), 0,
 			mini(diplo.au_camp(), int(Donnees.caravanes["commerce"]["escorte_max"])))
@@ -32,7 +33,7 @@ func preparer(boite: Control, arg: Dictionary) -> void:
 	if c.porteurs[par].refus(cle) == "":
 		var d: float = c.danger(cle, par, int(o["escorte"]))
 		var e: Dictionary = Donnees.caravanes["embuscade"]
-		suite = "%s  ·  %s" % [str(t["duree"]) % roundi(2.0 * c.duree(cle, par)), str(t["sure" if d <= float(e["sure"]) else "incertaine" if d <= float(e["risquee"]) else "dangereuse"])]
+		suite = "%s  ·  %s" % [str(t["duree"]) % roundi(2.0 * c.duree(cle, par, {"chars": o["chars"]})), c.mot(t, "sure" if d <= float(e["sure"]) else "incertaine" if d <= float(e["risquee"]) else "dangereuse", par)]
 	_chemin(boite, cle, par, o, suite)
 
 	var pied := HBoxContainer.new()
@@ -67,12 +68,12 @@ func _choix(cle: String, arg: Dictionary) -> Dictionary:
 		o["emporte"] = voulu if voulu in riches and c.en_reserve(voulu) >= 10 else riches[0]
 	if not o.has("rapporte") or o["rapporte"] == o["emporte"]:
 		o["rapporte"] = c.demandables(x).filter(func(id): return id != o["emporte"])[0]
-	o["chars"] = clampi(int(o.get("chars", 1)), 1, c.chars_max())
 	o["escorte"] = clampi(int(o.get("escorte", 0)), 0, diplo.au_camp())
 	var moyens: Array = c.moyens(cle)
 	if not o.get("par", "") in moyens:
 		var ouverts: Array = moyens.filter(func(m): return c.porteurs[m].refus(cle) == "")
 		o["par"] = ouverts[0] if not ouverts.is_empty() else moyens[0]
+	o["chars"] = clampi(int(o.get("chars", 1)), 1, c.chars_max(o["par"]))
 	return o
 
 

@@ -40,7 +40,11 @@ Dessins à la main (`outils/assets_antiquite.py`, `moyen_age()`) : moulin à eau
 (4 images, la roue et les ailes tournent), soc et collier. Données : `data/technologies/moyen_age.json`,
 recettes et objets dans les fichiers `antiquite.json`. Test : `tests/test_antiquite.gd`.
 
+## Navires
+
+Cogue et nef après la boussole, caraque et galion armés de canons après le haut fourneau : `docs/marine.md`.
+
 ## À venir (ordre réel)
 
-Poudre noire (absente pour l'instant : voir `docs/dette.md`), navires (caraque), villes et convois qui
+Poudre noire (absente pour l'instant : voir `docs/dette.md`), villes et convois qui
 vont de ville en ville avec la sédentarisation avancée, puis la Renaissance.

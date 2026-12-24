@@ -20,7 +20,7 @@ static func _oem() -> Dictionary:
 
 
 static func dessin(id: String) -> Dictionary:
-	return _oem().get("outils", {}).get(id, {})
+	return _oem().get("outils", {}).get(id, _oem().get("objets_tenus", {}).get(id, {}))
 
 
 static func reglages(nom: String) -> Dictionary:

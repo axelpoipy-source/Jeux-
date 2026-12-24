@@ -7,7 +7,7 @@ Même moteur et même palette que outils/assets_age_bronze.py (PixelLab épuisé
 suite à leur taille en jeu, au pixel fin : pas de facteur dans outils/echelle/batiments.json.
 
 Usage : python3 outils/assets_maisons_medievales.py [--planche sortie.png]
-puis assets_chantiers.py, assets_perils.py, assets_vignettes.py et emprises.py.
+puis assets_chantiers.py, assets_perils.py et emprises.py.
 """
 import json
 import os

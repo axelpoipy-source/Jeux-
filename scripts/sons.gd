@@ -21,6 +21,7 @@ var _musique: AudioStreamPlayer
 var _prochaine_musique := 0.0
 var _prochain_cri := 0.0
 var _prochain_tonnerre := 0.0
+var _moments: Dictionary = {}         # moment -> temps_jeu où il a sonné la dernière fois
 var _gestes: Dictionary = {}          # id d'instance -> {"noeud", "son", "intervalle", "attente"}
 var _pas: Dictionary = {}             # id d'instance -> distance parcourue depuis le dernier pas
 var _images: Dictionary = {}          # id d'instance -> [animation, dernière image vue] (pas calés)
@@ -172,9 +173,11 @@ func jouer(id: String, pos = null, volume_db := 0.0) -> Node:
 		return null
 	var j: Node = null
 	if pos is Vector2:
-		if _camera_centre().distance_to(pos) > float(donnees.get("portee_px", 360)):
+		var portee := float(s.get("portee_px", donnees.get("portee_px", 360)))
+		if _camera_centre().distance_to(pos) > portee:
 			return null
 		j = _libre(_voix_2d)
+		j.max_distance = portee
 		j.global_position = pos
 	else:
 		j = _libre(_voix)
@@ -187,6 +190,30 @@ func jouer(id: String, pos = null, volume_db := 0.0) -> Node:
 	if id in donnees.get("mixage", {}).get("sons_qui_baissent_la_musique", []):
 		_baisse = float(donnees.get("mixage", {}).get("musique_baisse_s", 2.5))
 	return j
+
+
+## Un moment du jeu (data/sons.json « moments ») : la crue déborde, un coup est paré, un seau se vide… Un de ses
+## sons part de la position pos (partout si le moment le dit), selon sa « chance », et jamais plus souvent que
+## « ecart_s » : dix duels ou seize seaux à la fois restent clairs. outil : l'arme tenue, pour « par_outil ».
+func moment(id: String, pos = null, outil := "") -> Node:
+	var m: Dictionary = donnees.get("moments", {}).get(id, {})
+	if m.is_empty() or not Etat.en_cours or (partie != null and is_instance_valid(partie) and partie.get("creation") != null):
+		return null
+	var depuis: float = Etat.temps_jeu - float(_moments.get(id, -INF))
+	if (depuis >= 0.0 and depuis < float(m.get("ecart_s", 0.0))) or _rng.randf() > float(m.get("chance", 1.0)):
+		return null
+	var ids: Array = m.get("par_outil", {}).get(outil, m.get("sons", []))
+	if ids.is_empty():
+		return null
+	var j := jouer(str(ids[_rng.randi() % ids.size()]), null if m.get("partout", false) else pos, float(m.get("volume_db", 0.0)))
+	if j != null:
+		_moments[id] = Etat.temps_jeu
+	return j
+
+
+## Temps avant qu'un moment qui revient (« intervalle_s ») se produise encore.
+func prochain(id: String) -> float:
+	return _tirer(donnees.get("moments", {}).get(id, {}).get("intervalle_s", [5, 10]))
 
 
 func _libre(liste: Array) -> Node:
@@ -360,7 +387,8 @@ func _mesurer(en_jeu: bool) -> void:
 	var force := float(m.get("force", 0.0))
 	for a in donnees.get("ambiances", []):
 		var v := 0.0
-		if biome in a.get("sauf_biomes", []) or meteo_id in a.get("sauf_meteo", []):
+		if biome in a.get("sauf_biomes", []) or meteo_id in a.get("sauf_meteo", []) \
+				or (a.has("meteo") and not meteo_id in a["meteo"]):
 			_mesures[a["id"]] = 0.0
 			continue
 		match str(a.get("regle", "")):
@@ -377,11 +405,27 @@ func _mesurer(en_jeu: bool) -> void:
 					v = maxf(v, _carte().cite.perils.rumeur_du_feu(pos, float(a.get("portee_px", 140)) * 1.5))
 			"eau":
 				v = _proximite_eau(pos, a.get("eaux", []), float(a.get("portee_px", 120)))
+			"scene":
+				v = _scene(str(a.get("scene", "")), float(a.get("portee_px", 200)))
 			"jour":
 				v = 0.0 if Etat.est_nuit() else 1.0
 			"nuit":
 				v = 1.0 if Etat.est_nuit() else 0.0
 		_mesures[a["id"]] = clampf(v, 0.0, 1.0)
+
+
+## Ce qui se passe dans la cité, vu d'où l'on regarde : la crue, l'eau contre les murs.
+func _scene(quoi: String, portee: float) -> float:
+	var cite = _carte().get("cite") if _carte() != null else null
+	if cite == null or not cite.existe() or not _carte().au_grand_air(_heros().global_position):
+		return 0.0
+	var ici := _camera_centre()
+	match quoi:
+		"crue":
+			return cite.perils.crue.grondement(ici, portee)
+		"remous":
+			return cite.perils.crue.remous(ici, portee)
+	return 0.0
 
 
 func _proximite_objet(pos: Vector2, ids: Array, portee: float) -> float:

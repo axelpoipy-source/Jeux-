@@ -264,7 +264,7 @@ class Soldat extends Node2D:
 			sprite.play(nom)
 		sprite.offset = _offset
 		var src: Array = _sources.get(nom, [])
-		var suivi: Array = Donnees.outils_en_main["repos"].get(src[0], {}).get(str(src[1]), []) if not src.is_empty() else []
+		var suivi: Array = Donnees.outils_en_main["repos"].get(TenuesEpoque.origine(str(src[0])), {}).get(str(src[1]), []) if not src.is_empty() else []
 		_main.visible = sprite.frame < suivi.size()
 		if _main.visible:
 			var reg: Dictionary = Donnees.outils_en_main["reglages"]

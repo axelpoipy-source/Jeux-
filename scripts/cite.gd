@@ -21,6 +21,7 @@ var _places: Dictionary = {}       # numéro de quartier -> ce qui meuble sa pla
 var _passants: Array = []
 var regne: Node = null             # gouverner la cité (scripts/regne.gd), la troisième étape
 var diplomatie: Node = null        # voisins, soldats et guerre (scripts/diplomatie.gd)
+var marine: Node2D = null          # port, navires et pêche (scripts/marine.gd)
 var perils: Node = null            # crues, incendies, maladies, hivers durs (scripts/perils.gd)
 var _attente := 0.0
 var _tour := 0
@@ -55,6 +56,9 @@ func configurer(c: Node2D, p: Node) -> void:
 	routes = preload("res://scripts/routes_cite.gd").new()
 	add_child(routes)
 	routes.configurer(self)
+	marine = Marine.new()
+	add_child(marine)
+	marine.configurer(self, partie)
 	for q in conf()["quartiers"]:
 		for b in q["batiments"]:
 			_recettes[b["recette"]] = partie.camp.recette(b["recette"])
@@ -147,12 +151,13 @@ func compter(dj: float) -> void:
 	_grandir(recolte, dj)
 	regne.compter(dj)
 	diplomatie.compter(dj)
+	marine.compter(dj)
 
 
 func rations_par_jour(m: Dictionary) -> float:
 	var n := int(m.get("paysan", 0))
 	var aux_champs := mini(n, postes("paysan"))
-	return aux_champs * rations_par_paysan() * perils.effet("recolte") + (n - aux_champs) * float(conf()["rations"]["sans_champ"])
+	return aux_champs * rations_par_paysan() * perils.effet("recolte") + (n - aux_champs) * float(conf()["rations"]["sans_champ"]) + marine.rations_par_jour()
 
 
 func rations_par_paysan() -> float:
@@ -336,6 +341,8 @@ func postes(id: String) -> int:
 			n += int(_batiment(l["t"], l["r"]).get("postes", {}).get(id, 0))
 	for o in partie.camp.batiments():        # les grands bâtiments qui emploient des habitants (la caserne)
 		n += int(o.def["camp"].get("cite_postes", {}).get(id, 0))
+	if id == "marin":                        # les équipages des navires lancés
+		n += marine.postes()
 	_memo["postes:" + id] = n
 	return n
 
@@ -527,9 +534,14 @@ func _batir(travail: float) -> void:
 ## Une pièce d'un grand bâtiment dont le joueur a posé le plan : matières de la cité, sinon de la tribu.
 func _poser_sur_un_grand() -> bool:
 	for o in partie.camp.chantiers():
-		if o.position.distance_to(centre()) <= rayon() and partie.camp.avancer_cite(o, _puiser):
+		if (o.position.distance_to(centre()) <= rayon() or au_loin(o)) and partie.camp.avancer_cite(o, _puiser):
 			return true
 	return false
+
+
+## Le port se bâtit loin de la ville : les bâtisseurs y vont quand même.
+func au_loin(o: Node) -> bool:
+	return Marine.est(partie.camp.recette(str(o.chantier.get("recette", ""))))
 
 
 func _puiser(id: String) -> bool:
@@ -657,6 +669,19 @@ func rayon() -> float:
 	for l in lots():
 		r = maxf(r, _pos(l).distance_to(c))
 	return r + float(conf()["rayon_marge_u"])
+
+
+## Jusqu'où la vue d'en haut peut aller autour du feu : la cité, son port, et toute la côte tant qu'on cherche où le mettre.
+func portee_du_regard() -> float:
+	var r := rayon()
+	var o: Node = marine.port()
+	if o == null:
+		o = marine.chantier_du_port()
+	if o != null:
+		r = maxf(r, o.position.distance_to(centre()))
+	if Marine.est(partie.placement.get("recette", {})):
+		r = maxf(r, float(Marine.conf()["port"]["loin_max_u"]))
+	return r
 
 
 ## Parcelle d'un lot : le bâtiment, sa cour s'il en a une et sa part de rue, devant.
