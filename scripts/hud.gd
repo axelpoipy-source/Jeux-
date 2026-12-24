@@ -1343,6 +1343,11 @@ func _agir() -> void:
 	if _vivre_a_manger():
 		utiliser_main()
 		return
+	# un fauve tout près : on lui fait face au lieu de se baisser
+	var cueillir: bool = not is_instance_valid(_selection) or str(_selection.def.get("action", "")) in TriRamassage.gestes()
+	if cueillir and partie.has_method("se_defendre") and partie.se_defendre():
+		rebondir(_bouton_agir)
+		return
 	if _selection == null or not is_instance_valid(_selection):
 		secouer(_bouton_agir)
 		var muet: Node = partie.monde.objet_muet_proche(partie.humain.position, 28.0) if partie.monde.has_method("objet_muet_proche") else null
@@ -1733,6 +1738,7 @@ func _process(_delta: float) -> void:
 		_bouton_camp.visible = avec_camp
 		_bouton_carte.visible = _atlas() != null
 	_suivre_placement(avec_camp)
+	_faire_signe()
 	# la barre laisse la place aux fenêtres et à la pose d'un bâtiment, sauf au sac, qu'elle prolonge
 	barre.visible = not _placement.visible and not outils.actif and (_panneau == null or _panneau_nom in ["sac", "creatif"])
 	_bouton_tri.visible = _tri_utile and _panneau == null and not _placement.visible and not _vue_haute()
@@ -1916,9 +1922,20 @@ func montre_point(p: Vector2) -> bool:
 	return get_viewport().get_visible_rect().has_point(partie.monde.get_canvas_transform() * p)
 
 
+var _pose_ici := Vector2.INF      # mode créatif : le clic qui vient de poser, dans le monde
+
+
+const ECART_REPOSE := 12.0        # en unités du monde
+
+
+func a_la_souris() -> bool:
+	return _souris
+
+
 ## Le plan fantôme paraît tout de suite sous la souris.
 func debut_placement() -> void:
 	_glisse_plan = false
+	_pose_ici = Vector2.INF
 	_suivre_placement(true)
 
 
@@ -1943,7 +1960,11 @@ func _entree_placement(event: InputEvent) -> bool:
 		partie.annuler_placement()
 	elif event.device != InputEvent.DEVICE_ID_EMULATION:
 		partie.deplacer_placement(_pied_sous(event.position))
+		var plan: Node2D = partie.placement["fantome"]
 		partie.valider_placement()
+		if not partie.placement.is_empty() and partie.placement["fantome"] != plan:
+			_pose_ici = _point_du_monde(event.position)
+			_suivre_placement(true)
 	else:
 		# le doigt posé sur le plan l'attrape là où il est ; ailleurs, le plan le rejoint
 		var p := _point_du_monde(event.position)
@@ -1970,7 +1991,13 @@ func _suivre_placement(avec_camp: bool) -> void:
 		partie.deplacer_placement(_pied_sous(_pointeur))
 	else:
 		partie.deplacer_placement(partie.placement["pos"])
-	var ok: bool = partie.placement["ok"]
+	# ce qu'on vient de poser se voit : le plan suivant ne reparaît que si la souris s'en écarte
+	if _pose_ici != Vector2.INF and _point_du_monde(_pointeur).distance_to(_pose_ici) > ECART_REPOSE:
+		_pose_ici = Vector2.INF
+	var cache := _souris and _pose_ici != Vector2.INF
+	partie.placement["fantome"].visible = not cache
+	partie.placement["zone"].visible = not cache
+	var ok: bool = partie.placement["ok"] or cache
 	var cote := float(Donnees.camp.get("placement", {}).get("bouton_souris" if _souris else "bouton_doigt", 24))
 	for nom in _placement_boutons:
 		_placement_boutons[nom].custom_minimum_size = Vector2(cote, cote)
@@ -4782,6 +4809,20 @@ func _tuile(parent: Control, icone: String, mot: String, action: Callable) -> Bu
 ## Nouvelle partie : le guide (la Main des Anciens) reprend au premier pas, s'il n'est pas éteint
 ## dans les Réglages. Il remplace les pages du premier lancement (17/12) : il explique petit à petit,
 ## au moment où le joueur en a besoin (demande d'Axel, 20/12).
+## Mode créatif : le sac et la tente battent doucement tant que le catalogue n'a jamais été ouvert.
+var _signe := false
+func _faire_signe() -> void:
+	var oui: bool = Etat.creatif and not Etat.monde_creatif.get("vu", false) and _panneau == null
+	if not oui and not _signe:
+		return
+	_signe = oui
+	var k := 0.5 - 0.5 * cos(Time.get_ticks_msec() / 1000.0 * 4.0) if oui else 0.0
+	for b in [_bouton_sac, _bouton_camp]:
+		b.pivot_offset = b.size / 2
+		b.scale = Vector2.ONE * (1.0 + 0.2 * k)
+		b.self_modulate = Color.WHITE.lerp(Color(1.6, 1.45, 1.05), k)
+
+
 func demarrer_guide() -> void:
 	if guide and not Etat.creatif:
 		guide.partie = partie
@@ -5256,7 +5297,7 @@ func _remplir_deuil(boite: Control, d) -> void:
 ## coûter la partie en cours (critique du 23/12). Renoncer ramène aux Réglages.
 func _remplir_nouvelle(boite: Control) -> void:
 	_titre(boite, "Nouvelle partie ?")
-	_centrer(_ligne(boite, Creatif.texte("nouvelle") if Etat.creatif else "Un autre monde t'attend, mais ta partie en cours sera perdue.", "ciel_4", 200))
+	_centrer(_ligne(boite, Creatif.texte("nouvelle" if Etat.creatif else "nouvelle_survie"), "ciel_4", 200))
 	var choix := HBoxContainer.new()
 	choix.alignment = BoxContainer.ALIGNMENT_CENTER
 	choix.add_theme_constant_override("separation", 12)

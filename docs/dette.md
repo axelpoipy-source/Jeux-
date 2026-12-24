@@ -245,7 +245,7 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 
 ## Jouer à plusieurs (21/12)
 
-- La mise en relation passe par quatre services publics gratuits à la fois : PeerJS (qui met parfois plusieurs minutes à répondre) et trois messageries MQTT ouvertes à tous, faites pour des essais (HiveMQ, EMQX, Mosquitto). Aucun n'est garanti. Pour un jeu vendu, il faudra un service à nous.
+- La mise en relation passe par quatre services publics gratuits à la fois : PeerJS (qui met parfois plusieurs minutes à répondre, et raccroche dès qu'un message n'a pas la forme exacte des siens : OFFER, ANSWER, CANDIDATE) et trois messageries MQTT ouvertes à tous, faites pour des essais (HiveMQ, EMQX, Mosquitto). Aucun n'est garanti. Pour un jeu vendu, il faudra un service à nous.
 - Sur ces messageries publiques, tout est chiffré avec le code du lien et le nom des appareils n'y est qu'une empreinte ; qui a le lien peut entrer dans la partie et connaître l'adresse internet des joueurs, comme pour toute liaison directe.
 - Quand aucun chemin direct n'existe (4G, deux box), la partie passe par des relais TURN gratuits et sans compte : ceux de PeerJS et Open Relay (20 Go par mois partagés entre tous leurs utilisateurs). Ils peuvent être saturés ou s'arrêter. Essayé avec un relais local, liaison directe interdite ; les vrais relais ne sont pas joignables depuis l'atelier de développement. Rechange si besoin : Cloudflare Realtime TURN, qui demande un compte et un petit service à nous pour les clés.
 - « Chercher autour » reconnaît le même wifi à l'adresse publique (IPv4) commune. Avec le partage de connexion d'un téléphone ou un réseau sans IPv4, la partie peut ne pas apparaître ; chez certains opérateurs, des inconnus partagent la même adresse (d'où l'accord de l'hôte). Trois parties visibles au plus par wifi.
@@ -259,7 +259,7 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 - L'hôte est reconnu sur le navigateur qui a ouvert la partie : s'il ouvre son lien dans un autre navigateur, il y est traité en ami et attend l'hôte.
 - Un nouvel invité ajoute un membre à la tribu de l'hôte, qui y reste après son départ.
 - Dans un navigateur, un onglet caché ralentit ou s'arrête : la partie s'arrête pour tous si l'hôte change d'application ; elle reprend seule à son retour.
-- « Chercher autour » ne passe encore que par PeerJS : s'il ne répond pas, il faut le lien.
+- « Chercher autour » passe par les trois messageries publiques seulement (PeerJS refuse ces messages) ; les vraies messageries n'ont pas pu être essayées depuis l'atelier de développement. Quelqu'un qui partage la même adresse internet pourrait, en s'en donnant la peine, lire ces échanges, code de la partie compris.
 
 ## Intérieur des grottes (21/12)
 

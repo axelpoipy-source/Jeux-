@@ -106,7 +106,7 @@
     "contact_px": 5
   },
   "predateur": {
-    "note": "Combat contre un prédateur, arme en main (sans arme assez forte, on crie pour l'effrayer). Il ramasse ses forces ramasse_s, bondit bond_px vers l'endroit où était sa proie, et peut manquer : il se reprend reprise_s, essais fois au plus. Un coup reçu l'arrête ; blessé au-delà de fuit_a (part de sa robustesse) il s'enfuit fuite_s, sinon il se retourne contre le chasseur pendant furie_s : il riposte après riposte_s (ramasse_riposte_s à bout portant), et pendant aplomb_s plus aucun coup n'arrête son élan (il faut s'écarter). Après une morsure donnée dans sa furie il ne recule que recul_furie_s. defense_px : bouton main tenu, un prédateur menaçant plus proche que cela passe avant la cueillette.",
+    "note": "Combat contre un prédateur, arme en main (sans arme assez forte, on crie pour l'effrayer). Il ramasse ses forces ramasse_s, bondit bond_px vers l'endroit où était sa proie, et peut manquer : il se reprend reprise_s, essais fois au plus. Un coup reçu l'arrête ; blessé au-delà de fuit_a (part de sa robustesse) il s'enfuit fuite_s, sinon il se retourne contre le chasseur pendant furie_s : il riposte après riposte_s (ramasse_riposte_s à bout portant), et pendant aplomb_s plus aucun coup n'arrête son élan (il faut s'écarter). Après une morsure donnée dans sa furie il ne recule que recul_furie_s. defense_px : bouton main tenu, un prédateur menaçant plus proche que cela passe avant la cueillette ; à moins de garde_px d'un prédateur debout, même calme ou qui recule, on ne cueille pas.",
     "bond_px": 34,
     "ramasse_s": 0.5,
     "bond_vitesse_px_s": 170,
@@ -119,7 +119,8 @@
     "ramasse_riposte_s": 0.35,
     "aplomb_s": 1.6,
     "recul_furie_s": 2.6,
-    "defense_px": 95
+    "defense_px": 95,
+    "garde_px": 60
   },
   "blesse": {
     "note": "Une personne mordue ou bousculée recule de recul_px et rougit un instant ; le geste en cours est interrompu.",

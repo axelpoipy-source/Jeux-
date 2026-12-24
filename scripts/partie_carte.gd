@@ -292,6 +292,8 @@ func _commencer(p: Vector2, personne: Dictionary, creatif := false) -> void:
 	await _sortir_au_jour()
 	hud.visible = true
 	hud.demarrer_guide()
+	if creatif:
+		hud.phrase_au_dessus(Creatif.texte("debut"), humain)
 	sauvegarder()      # un rechargement de la page ne fait pas recomposer son personnage
 
 
@@ -1152,7 +1154,7 @@ func agir_le_plus_proche() -> void:
 func ramasser_autour() -> void:
 	if humain == null or monde == null:
 		return
-	if _se_defendre() or humain.occupe() or humain.cible_objet != null:
+	if se_defendre() or humain.occupe() or humain.cible_objet != null:
 		return
 	# le joueur dirige lui-même (ZQSD, manette à l'écran) : il garde la main
 	if InputMap.has_action("haut") and Input.get_vector("gauche", "droite", "haut", "bas") != Vector2.ZERO:
@@ -1179,9 +1181,11 @@ func ramasser_autour() -> void:
 var _defense: Node = null      # le prédateur auquel le meneur fait déjà face
 
 
-## Main tenue : un prédateur qui menace passe avant la cueillette. Le meneur laisse son geste et le
-## frappe, ou crie s'il n'a pas d'arme (data/chasse.json « predateur » « defense_px »).
-func _se_defendre() -> bool:
+## Bouton main, appuyé ou tenu : un prédateur qui menace passe avant la cueillette. Le meneur laisse son
+## geste et le frappe, ou crie s'il n'a pas d'arme (data/chasse.json « predateur » « defense_px »). S'il
+## est tout près sans attaquer (il recule, il passe), le meneur reste debout face à lui (« garde_px »).
+## Vrai : rien ne se cueille.
+func se_defendre() -> bool:
 	if joystick and joystick.direction != Vector2.ZERO:
 		return false
 	if InputMap.has_action("haut") and Input.get_vector("gauche", "droite", "haut", "bas") != Vector2.ZERO:
@@ -1189,14 +1193,28 @@ func _se_defendre() -> bool:
 	var f: Node = monde.predateur_menacant(humain.position, float(Chasse.reglages("predateur").get("defense_px", 95)))
 	if f == null:
 		_defense = null
-		return false
+		return _rester_en_garde()
 	if _defense == f and (humain.occupe() or humain.cible_objet == f):
 		return true
-	if humain.dort() or not f.verifier()["ok"]:
+	if humain.dort():
 		return false
+	if not f.verifier()["ok"]:
+		return _rester_en_garde()
 	_defense = f
 	humain.interrompre()
 	humain.aller_agir(f)
+	return true
+
+
+func _rester_en_garde() -> bool:
+	if humain.dort():
+		return false
+	var f: Node = monde.fauve_tout_pres(humain.position, float(Chasse.reglages("predateur").get("garde_px", 60)))
+	if f == null:
+		return false
+	# il laisse là ce qu'il allait ramasser ; un coup, un cri ou une chasse en cours s'achèvent
+	if humain.cueille():
+		humain.interrompre()
 	return true
 
 
@@ -1628,7 +1646,11 @@ func valider_placement() -> void:
 		# on garde le plan en main : la même chose se pose autant de fois qu'on veut
 		Creatif.poser(self, r, p)
 		annuler_placement()
-		_tenir_plan(Creatif.suivant(r), p)
+		# au doigt, le plan passe à côté : resté dessus, tout rouge, il faisait croire à un échec
+		var suivant := Creatif.suivant(r)
+		var q := p if hud.a_la_souris() else Creatif.place_a_cote(self, suivant, p)
+		if q != Vector2.INF:
+			_tenir_plan(suivant, q)
 		return
 	annuler_placement()
 	if meuble:

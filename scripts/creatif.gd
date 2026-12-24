@@ -266,6 +266,19 @@ static func premiere_place(partie: Node, r: Dictionary) -> Vector2:
 	return h if p == Vector2.INF else p
 
 
+## La place libre la plus proche à côté de ce qu'on vient de poser en p, à l'écran ; INF s'il n'y en a pas.
+static func place_a_cote(partie: Node, r: Dictionary, p: Vector2) -> Vector2:
+	if partie.monde.dedans(p):
+		return partie.interieurs.proposer(_recette_de(str(r["place_objet"])), p)
+	var pas: Vector2 = (partie.camp.rect_de(str(r["place_objet"]), p).size + Vector2(6, 6)).max(Vector2(20, 20))
+	for tour in [1.0, 1.5, 2.0, 3.0]:
+		for d in [Vector2(1, 0), Vector2(-1, 0), Vector2(0, 1), Vector2(0, -1), Vector2(1, 1), Vector2(-1, 1), Vector2(1, -1), Vector2(-1, -1)]:
+			var q: Vector2 = (p + d * pas * tour).round()
+			if partie.hud.montre_point(q) and place_valide(partie, r, q)["ok"]:
+				return q
+	return Vector2.INF
+
+
 ## Cueillir ou ramasser n'épuise rien : le buisson garde ses baies, le silex reste au sol. Ce qu'on abat,
 ## casse ou chasse s'en va pour de bon, sans revenir ailleurs (scripts/repousse.gd).
 static func inepuisable(def: Dictionary) -> bool:

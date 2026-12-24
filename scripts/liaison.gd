@@ -26,15 +26,14 @@ var hote := false
 var code := ""
 var pair: MultiplayerPeer = null
 var _lignes: Array = []                 # [[ligne vers un service, temps avant de la rappeler]]
-var _entendus: Dictionary = {}          # messages déjà reçus par une autre ligne
 var _depuis := 0.0                      # hôte : heure d'ouverture ; à deux onglets, le dernier garde la partie
 var _jeton := ""
+var _pris := 0                          # hôte : combien de fois de suite le service tenait déjà ce nom
 var _moi := ""
 var _vers: Dictionary = {}              # numéro -> nom de l'appareil sur le service
-var _connexions: Dictionary = {}        # numéro -> [WebRTCPeerConnection, temps d'attente]
+var _connexions: Dictionary = {}        # numéro -> {pc, attente, lien, dit : [messages déjà envoyés], repondu}
 var _relies: Dictionary = {}
 var _recomposer: Dictionary = {}        # numéro -> [morceaux reçus]
-var _essai := 0                         # invité : numéro de la tentative de liaison en cours
 var _relance := -1.0                    # invité : temps avant de rappeler l'hôte
 var _sans_reponse := 0                  # invité : appels restés sans aucune réponse
 var _sans_service := 0.0                # invité : temps passé sans joindre le service
@@ -98,7 +97,6 @@ func relancer() -> void:
 	_vers.clear()
 	_relies.clear()
 	_recomposer.clear()
-	_essai += 1
 	_sans_reponse = 0
 	_relance = float(_conf().get("relance_s", 5.0)) / 2.0
 
@@ -120,15 +118,37 @@ func _insister(d: float) -> void:
 				attend.emit("introuvable")
 				relancer()
 		return
-	if not _joignable() or not _connexions.is_empty():
+	if not _joignable() or _connexions.has(1) and _connexions[1]["repondu"]:
 		return
 	_relance -= d
-	if _relance <= 0.0:
-		_relance = float(_conf().get("relance_s", 5.0))
-		_sans_reponse += 1
-		if _sans_reponse > 2:
-			attend.emit("introuvable" if _sans_reponse < 9 else "lien_perime")
-		_dire("OFFER", str(_conf().get("prefixe", "")) + code, {"t": "bonjour", "n": _essai})
+	if _relance > 0.0:
+		return
+	_relance = float(_conf().get("relance_s", 5.0))
+	_sans_reponse += 1
+	if _sans_reponse > 2:
+		attend.emit("introuvable" if _sans_reponse < 9 else "lien_perime")
+	if _sans_reponse % 6 == 1:
+		_proposer()             # une proposition vieillit : les chemins qu'elle annonce se referment
+	else:
+		_redire(1)
+
+
+## Invité : une proposition neuve à l'hôte. Son nom de liaison donne aux deux le même numéro de joueur.
+func _proposer() -> void:
+	if pair != null:
+		pair.close()
+	_connexions.clear()
+	_vers.clear()
+	var lien := "dc_" + tirer(16).to_lower()
+	var r := WebRTCMultiplayerPeer.new()
+	r.create_client(numero_de(lien))
+	_adopter(r)
+	_connecter(1, str(_conf().get("prefixe", "")) + code, lien)
+	_connexions[1]["pc"].create_offer()
+
+
+static func numero_de(lien: String) -> int:
+	return 2 + lien.sha256_text().left(7).hex_to_int()
 
 
 func fermer() -> void:
@@ -249,8 +269,10 @@ func _process(delta: float) -> void:
 	for id in _connexions.keys():
 		if _relies.has(id):
 			continue
-		_connexions[id][1] += d
-		if _connexions[id][1] > _delai() or _connexions[id][0].get_connection_state() == WebRTCPeerConnection.STATE_FAILED:
+		if not _connexions[id]["repondu"]:
+			continue              # invité : l'hôte n'a pas encore vu la proposition
+		_connexions[id]["attente"] += d
+		if _connexions[id]["attente"] > _delai() or _connexions[id]["pc"].get_connection_state() == WebRTCPeerConnection.STATE_FAILED:
 			_connexions.erase(id)
 			if pair != null and pair.has_peer(id):
 				pair.remove_peer(id)
@@ -273,14 +295,26 @@ func _appeler_service() -> void:
 		l.ouvert.connect(func(): _sur_ouvert(_lignes[i][0]))
 		l.message.connect(_sur_service)
 		# un service coupé, ou qui tient encore mon nom d'avant un rechargement, est rappelé plus tard
-		l.coupe.connect(func(_pris): _lignes[i][1] = float(_conf().get("reprise_s", 4.0)))
+		l.coupe.connect(func(pris): _sur_coupe(i, pris))
 		l.appeler(_moi, _jeton)
 
 
+func _sur_coupe(i: int, pris: bool) -> void:
+	_lignes[i][1] = float(_conf().get("reprise_s", 4.0))
+	_pris = _pris + 1 if pris else 0
+	if _pris >= int(_conf().get("nom_pris_max", 3)) and hote and not _joignable():
+		attend.emit("nom_pris")
+
+
 func _dire(type: String, dst: String, contenu: Dictionary) -> void:
-	contenu["k"] = tirer(8)
 	for l in _lignes:
 		l[0].dire(type, dst, contenu)
+
+
+## Redit à un appareil tout ce qu'on lui a déjà dit : un service a pu s'ouvrir, ou lui revenir, entre-temps.
+func _redire(id: int) -> void:
+	for m in _connexions[id]["dit"]:
+		_dire(m[0], _vers[id], m[1])
 
 
 func _joignable() -> bool:
@@ -294,7 +328,7 @@ func _suivre_services(d: float) -> void:
 			if l[1] <= 0.0:
 				l[0].appeler(_moi, _jeton)
 		l[0].suivre(d)
-	if _lignes.is_empty() or _joignable():
+	if _lignes.is_empty() or _joignable() or _pris > 0:
 		_sans_service = 0.0
 		return
 	_sans_service += d
@@ -304,50 +338,48 @@ func _suivre_services(d: float) -> void:
 
 
 func _sur_ouvert(ligne: RefCounted) -> void:
+	_pris = 0
 	if hote:
-		# un autre onglet tenait peut-être encore cette partie : il la laisse au dernier venu
-		ligne.dire("OFFER", _moi, {"t": "releve", "j": _jeton, "d": _depuis, "k": tirer(8)})
+		# un autre onglet tenait peut-être encore cette partie : il la laisse au dernier venu. (Les
+		# messageries n'ont que cela pour le savoir ; PeerJS, lui, refuse un nom déjà pris.)
+		if ligne is Messager:
+			ligne.dire("RELEVE", _moi, {"j": _jeton, "d": _depuis})
 		prete.emit(code)
-	elif _sans_reponse == 0:
+	elif _connexions.has(1):
+		_redire(1)
+	else:
 		_relance = 0.0
 
 
+## Les messages ont exactement la forme de ceux de la bibliothèque PeerJS (OFFER, ANSWER, CANDIDATE et
+## leurs champs) : son service raccroche dès qu'un contenu n'a pas cette forme (constaté le 23/12).
+## Le même message peut venir par plusieurs services : chacun se lit sans dommage deux fois.
 func _sur_service(m: Dictionary) -> void:
 	var c = m.get("payload")
 	var src := str(m.get("src", ""))
-	var k := str(c.get("k", "")) if c is Dictionary else ""
-	if _entendus.has(k):
+	if not (c is Dictionary) or src == "":
 		return
-	if k != "" and not (str(m.get("type", "")) == "CANDIDATE" and _numero(src) == 0):
-		if _entendus.size() > 500:
-			_entendus.clear()
-		_entendus[k] = true
+	var lien := str(c.get("connectionId", "")).left(64)
+	var id := _numero(src)
 	match str(m.get("type", "")):
+		"RELEVE":
+			if hote and src == _moi and str(c.get("j", "")) != _jeton and float(c.get("d", 0.0)) > _depuis:
+				echec.emit("deja_ouverte")
 		"OFFER":
-			if not (c is Dictionary):
-				return
-			if hote and c.get("t") == "bonjour":
-				_accueillir(src, int(c.get("n", 0)))
-			elif hote and c.get("t") == "releve":
-				if src == _moi and str(c.get("j", "")) != _jeton and float(c.get("d", 0.0)) > _depuis:
-					echec.emit("deja_ouverte")
-			elif not hote and pair == null and c.get("t") == "complet":
-				echec.emit("complet")
-			elif not hote and pair == null and c.get("t") == "offer" and int(c.get("id", 0)) > 1 \
-					and int(c.get("n", 0)) == _essai:
-				var r := WebRTCMultiplayerPeer.new()
-				r.create_client(int(c["id"]))
-				_adopter(r)
-				_connecter(1, src)
-				_connexions[1][0].set_remote_description("offer", str(c.get("sdp", "")))
+			if hote and lien != "" and c.get("sdp") is Dictionary:
+				_accueillir(src, lien, str(c["sdp"].get("sdp", "")))
 		"ANSWER":
-			var id := _numero(src)
-			if hote and id > 0 and c is Dictionary:
-				_connexions[id][0].set_remote_description("answer", str(c.get("sdp", "")))
+			if not hote and id > 0 and _connexions[id]["lien"] == lien and not _connexions[id]["repondu"] and c.get("sdp") is Dictionary:
+				_connexions[id]["repondu"] = true
+				_connexions[id]["pc"].set_remote_description("answer", str(c["sdp"].get("sdp", "")))
 		"CANDIDATE":
-			var id := _numero(src)
-			if id > 0 and c is Dictionary:
-				_connexions[id][0].add_ice_candidate(str(c.get("m", "")), int(c.get("i", 0)), str(c.get("n", "")))
+			var x = c.get("candidate")
+			if id == 0 or _connexions[id]["lien"] != lien or not _connexions[id]["repondu"] or not (x is Dictionary):
+				return
+			var chemin := str(x.get("candidate", ""))
+			if not _connexions[id]["chemins"].has(chemin):
+				_connexions[id]["chemins"][chemin] = true
+				_connexions[id]["pc"].add_ice_candidate(str(x.get("sdpMid", "")), int(x.get("sdpMLineIndex", 0)), chemin)
 
 
 func _numero(nom: String) -> int:
@@ -357,38 +389,45 @@ func _numero(nom: String) -> int:
 	return 0
 
 
-## n : sa tentative. Le même appel répété est ignoré ; une nouvelle tentative remplace la précédente.
-func _accueillir(src: String, n: int) -> void:
+## Hôte : la proposition d'un invité. Répétée, on lui redit notre réponse ; neuve, elle remplace la
+## précédente. S'il y a déjà trop de monde, c'est la partie qui le lui dira (ensemble._accueillir).
+func _accueillir(src: String, lien: String, sdp: String) -> void:
 	var avant := _numero(src)
 	if avant > 0:
-		if int(_connexions[avant][2]) == n:
+		if _connexions[avant]["lien"] == lien:
+			if not _relies.has(avant):
+				_redire(avant)
 			return
 		if pair.has_peer(avant):
 			pair.remove_peer(avant)
 		_sur_parti(avant)
-	if _connexions.size() + 1 >= int(Donnees.ensemble.get("joueurs_max", 4)):
-		_dire("OFFER", src, {"t": "complet"})
+	var id := numero_de(lien)
+	if _connexions.size() >= 2 * int(Donnees.ensemble.get("joueurs_max", 4)) or _connexions.has(id):
 		return
-	var id := 2
-	while _connexions.has(id) or _relies.has(id):
-		id += 1
-	_connecter(id, src, n)
-	_connexions[id][0].create_offer()
+	_connecter(id, src, lien)
+	_connexions[id]["repondu"] = true
+	_connexions[id]["pc"].set_remote_description("offer", sdp)
 
 
-func _connecter(id: int, nom: String, n := 0) -> void:
+func _connecter(id: int, nom: String, lien: String) -> void:
 	var pc := WebRTCPeerConnection.new()
 	var glace := {"iceServers": _serveurs()}
 	if bool(Donnees.ensemble.get("relais_seulement", false)):
 		glace["iceTransportPolicy"] = "relay"        # essais : comme si la liaison directe était impossible
 	pc.initialize(glace)
+	var dit := []
 	pc.session_description_created.connect(func(type: String, sdp: String):
 		pc.set_local_description(type, sdp)
-		_dire("OFFER" if type == "offer" else "ANSWER", nom, {"t": type, "sdp": sdp, "id": id, "n": n}))
+		var c := {"sdp": {"type": type, "sdp": sdp}, "type": "data", "connectionId": lien}
+		if type == "offer":
+			c.merge({"label": lien, "reliable": true, "serialization": "binary"})
+		dit.append(["OFFER" if type == "offer" else "ANSWER", c])
+		_dire(dit[-1][0], nom, c))
 	pc.ice_candidate_created.connect(func(m: String, i: int, n: String):
-		_dire("CANDIDATE", nom, {"m": m, "i": i, "n": n}))
+		dit.append(["CANDIDATE", {"candidate": {"candidate": n, "sdpMid": m, "sdpMLineIndex": i}, "type": "data", "connectionId": lien}])
+		_dire("CANDIDATE", nom, dit[-1][1]))
 	_vers[id] = nom
-	_connexions[id] = [pc, 0.0, n]
+	_connexions[id] = {"pc": pc, "attente": 0.0, "lien": lien, "dit": dit, "repondu": false, "chemins": {}}
 	pair.add_peer(pc, id)
 
 

@@ -2,6 +2,58 @@
   "note": "Notes de mises à jour montrées dans le petit onglet discret (rouleau de peau). La plus récente EN PREMIER. Une entrée par publication : id unique (date + lettre), date lisible, notes courtes pour un joueur (une phrase, sans jargon), chacune avec une icône (chemin sous assets/, 20x20 px fins conseillé). Marche à suivre : CLAUDE.md, section « Notes de mises à jour ».",
   "mises_a_jour": [
     {
+      "id": "2026-12-23zze",
+      "date": "23 décembre, nuit (3)",
+      "notes": [
+        {
+          "icone": "ui/reglages/ensemble.png",
+          "texte": "« Chercher autour » retrouve les parties ouvertes sur ton wifi."
+        }
+      ]
+    },
+    {
+      "id": "2026-12-23zzd",
+      "date": "23 décembre, nuit (2)",
+      "notes": [
+        {
+          "icone": "ui/reglages/ensemble.png",
+          "texte": "Ton ami entre vraiment dans ta partie : le service qui vous relie ne coupe plus la ligne."
+        }
+      ]
+    },
+    {
+      "id": "2026-12-23zzc",
+      "date": "23 décembre, nuit",
+      "notes": [
+        {
+          "icone": "ui/chasseur.png",
+          "texte": "Un fauve tout près ? Tu ne te baisses plus pour cueillir, tu lui fais face."
+        },
+        {
+          "icone": "ui/branche_chasse.png",
+          "texte": "Rennes, mammouths et autres troupeaux ne s'entassent plus : chacun garde sa place."
+        }
+      ]
+    },
+    {
+      "id": "2026-12-23zzb",
+      "date": "23 décembre, soir (17)",
+      "notes": [
+        {
+          "icone": "ui/icone_camp.png",
+          "texte": "En créatif, ce que tu poses se voit tout de suite : le plan suivant ne le cache plus."
+        },
+        {
+          "icone": "ui/icone_sac.png",
+          "texte": "Au début du créatif, ton sac te fait signe : c'est là que tout se crée."
+        },
+        {
+          "icone": "ui/reglages/nouvelle.png",
+          "texte": "« Nouvelle » te dit quelle partie sera perdue, et comment la garder."
+        }
+      ]
+    },
+    {
       "id": "2026-12-23zza",
       "date": "23 décembre, soir (16)",
       "notes": [

@@ -865,7 +865,12 @@ func _encaisser_en_fauve(h: Node2D) -> void:
 
 ## Il en veut à quelqu'un en ce moment : il l'a repéré, défend sa grotte ou rend les coups.
 func menacant() -> bool:
-	return not abattue and not epuise and visible and not fuit() and (_proie != null or _furie > Etat.temps_jeu)
+	return debout_eveille() and (_furie > Etat.temps_jeu or (_proie != null and not fuit()))
+
+
+## Ni abattu, ni endormi, ni caché.
+func debout_eveille() -> bool:
+	return not abattue and not epuise and visible and not _dort
 
 
 ## La bête tombe : elle quitte sa harde et reste au sol, à dépecer.
@@ -1299,6 +1304,12 @@ func _suivre_troupeau(c: Dictionary, v: float, delta: float) -> void:
 			t["centre"] = t["centre"] + vc.normalized() * minf(v * 0.6 * delta, vc.length())
 	if _decalage == Vector2.ZERO:
 		_decalage = position - t["centre"]
+	if _voir_les_voisines(delta) and _poussee.length() > 0.1:
+		# trop serrée : sa place dans la harde se décale, elle y va d'un pas tranquille ; loin des
+		# autres, elle les rejoint d'abord
+		var chez_elle: bool = position.distance_to(t["centre"] + _decalage) < _espace * 1.5
+		_decalage = position - t["centre"] + _poussee * _espace * 0.6 if chez_elle else _decalage + _poussee * _espace * 0.1
+		_decalage = _decalage.limit_length(_etalement())
 	var but: Vector2 = t["centre"] + _decalage
 	var vers := but - position
 	_retard = vers.length()
@@ -1317,6 +1328,57 @@ func _suivre_troupeau(c: Dictionary, v: float, delta: float) -> void:
 		# bloquée (arbre, eau) : elle prend une autre place dans la harde
 		_decalage = _decalage.rotated(_rng.randf_range(0.8, 2.4)) * 0.8
 		_animer("idle", Vector2.ZERO)
+
+
+# --- la harde ne s'entasse pas (data/carte/generation.json « faune.espace »)
+var _espace := 0.0               # la place qu'elle aime garder autour d'elle, propre à chacune
+var _poussee := Vector2.ZERO     # de quel côté s'écarter de ses voisines
+var _coudoie := 0.0              # temps avant de regarder de nouveau ses voisines
+
+
+## Quelques fois par seconde seulement, et jamais toutes à la même image : la bête regarde qui la serre
+## dans sa harde et de quel côté s'écarter. Vu de haut, deux bêtes l'une derrière l'autre se touchent
+## plus vite des yeux en largeur qu'en profondeur (« profondeur »).
+func _voir_les_voisines(delta: float) -> bool:
+	_coudoie -= delta
+	if _coudoie > 0.0:
+		return false
+	var conf: Dictionary = Donnees.carte.get("faune", {}).get("espace", {})
+	var periode := float(conf.get("periode_s", 0.25))
+	if _espace <= 0.0:
+		# à chacune la sienne, toujours la même : l'écart n'est jamais régulier
+		var part := float(absi(hash(cle + def["id"])) % 1000) / 1000.0
+		var entre: Array = conf.get("part_largeur", [0.55, 0.95])
+		var tr: Dictionary = def["comportement"].get("troupeau", {})
+		_espace = _largeur * lerpf(float(entre[0]), float(entre[1]), part) if tr.has("taille") else float(tr.get("ecart_px", 18))
+		_coudoie = periode * part
+	else:
+		_coudoie = periode
+	var profondeur := float(conf.get("profondeur", 1.7))
+	_poussee = Vector2.ZERO
+	for m in troupeau["membres"]:
+		if m == self or not is_instance_valid(m) or not m.visible:
+			continue
+		var d: Vector2 = position - m.position
+		d.y *= profondeur
+		var lim: float = (_espace + maxf(m._espace, _espace * 0.6)) / 2.0
+		var l := d.length()
+		if l >= lim:
+			continue
+		if l < 1.0:
+			d = Vector2.from_angle(float(get_instance_id() % 628) / 100.0)
+			l = 1.0
+		_poussee += Vector2(d.x, d.y / profondeur) / l * (1.0 - l / lim)
+	_poussee = _poussee.limit_length(1.0)
+	return true
+
+
+## Jusqu'où une bête se tient du centre de sa harde : plus elles sont nombreuses et grosses, plus elles
+## s'étalent, sans jamais se disperser.
+func _etalement() -> float:
+	var serre := float(def["comportement"]["troupeau"].get("ecart_px", 18)) * 2.5
+	return clampf(_espace * sqrt(float(troupeau["membres"].size())) * 0.8, serre,
+		float(Donnees.carte.get("faune", {}).get("espace", {}).get("etalement_max_px", 95)))
 
 
 ## Envol (data/carte/generation.json « envol ») : l'oiseau bat des ailes, file en montant (l'image
@@ -1367,9 +1429,10 @@ func _apres_fuite() -> void:
 		centre = position
 	t["centre"] = _chez_soi(centre, t["centre"])
 	t["cible"] = t["centre"]
+	var large := _etalement()
 	for m in t["membres"]:
 		if is_instance_valid(m):
-			m._decalage = (m.position - centre).limit_length(float(def["comportement"]["troupeau"].get("ecart_px", 18)) * 2.5)
+			m._decalage = (m.position - centre).limit_length(large)
 
 
 ## Où s'installer après une fuite finie en p : sur place si c'est encore son biome ; sinon chez elle
@@ -1437,7 +1500,14 @@ func _fuir(menace: Vector2, longueur: float) -> Vector2:
 	if _cap == Vector2.ZERO or _cap_fin <= 0.0:
 		_cap = _choisir_cap(menace, conf)
 		_cap_fin = float(conf.get("cap_s", 0.4))
-	var pris := _contourner(_cap, longueur) if _cap != Vector2.ZERO else Vector2.ZERO
+	var vers := _cap
+	if not troupeau.is_empty() and _cap != Vector2.ZERO:
+		# en courant, chacune garde sa ligne : elle dévie un peu, presse ou ralentit selon qui la serre
+		_voir_les_voisines(get_process_delta_time())
+		if _poussee != Vector2.ZERO:
+			vers = _cap.rotated(clampf(_cap.cross(_poussee), -0.6, 0.6))
+			longueur *= 1.0 + 0.2 * _cap.dot(_poussee)
+	var pris := _contourner(vers, longueur) if _cap != Vector2.ZERO else Vector2.ZERO
 	if pris == Vector2.ZERO:
 		# un arbre, un rocher : elle cherche tout de suite une issue qui les évite aussi
 		_cap = _choisir_cap(menace, conf, true)
