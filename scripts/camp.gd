@@ -381,6 +381,9 @@ func rect_de(id: String, p: Vector2) -> Rect2:
 
 ## Rectangle « au sol » du dessin d'un objet de la carte (ce qui compte pour ne pas chevaucher).
 func _rect_objet(o: Node) -> Rect2:
+	var bouts := Pont.du(o)
+	if not bouts.is_empty():      # d'un pont, seules ses deux entrées gênent : le reste est sur l'eau
+		return Rect2(bouts[0] - Vector2(13, 11), Vector2(26, 22))
 	if not o.chantier.is_empty():
 		# un chantier tient déjà la place du bâtiment qu'il deviendra
 		var rc := recette(o.chantier.get("recette", ""))
@@ -465,6 +468,8 @@ func _retrait(r: Rect2) -> Rect2:
 ## « gene » : la chose ou la personne qui occupe la place, à montrer au joueur. sauf : le chantier qu'on
 ## déplace, qui ne se gêne pas lui-même.
 func place_valide(r: Dictionary, p: Vector2, sauf: Node = null) -> Dictionary:
+	if Pont.est(r):
+		return Pont.place_valide(partie, r, p, sauf)
 	var z := zone_de_pose(r)
 	if z.is_empty():
 		return {"ok": false, "raison": ""}
@@ -549,6 +554,8 @@ func _pousser(o: Node, rect: Rect2) -> void:
 
 ## Première place libre autour du feu pour ce bâtiment (anneaux, du plus près au plus loin), ou NAN.
 func proposer_place(r: Dictionary, pres_de := Vector2(NAN, NAN)) -> Vector2:
+	if Pont.est(r):
+		return Pont.proposer(partie, r, partie.humain.position if is_nan(pres_de.x) and partie.humain else pres_de)
 	var z := zone_de_pose(r)
 	if z.is_empty():
 		return Vector2(NAN, NAN)
@@ -599,6 +606,8 @@ func poser_chantier(r: Dictionary, p: Vector2) -> Node:
 			partie.interieurs.faire_sortir(piece)
 			ancien.piece = -1
 		carte.retirer_objet(ancien)
+	if Pont.est(r):
+		return _chantier_de_pont(r, p, {"depose": {}, "pris": {}})
 	_faucher(rect_de(r["place_objet"], p).grow(2.0))
 	var o: Node = carte.placer_objet("chantier", p)
 	o.chantier = {"recette": r["id"], "depose": {}, "pris": {}}
@@ -608,6 +617,26 @@ func poser_chantier(r: Dictionary, p: Vector2) -> Node:
 		o.chantier["piece"] = piece
 	o.maj_plan()
 	carte.noter_etat(o)
+	Etat.essayer("fait:chantier")
+	Etat.signaler("chantier_pose")
+	return o
+
+
+## Le chantier d'un pont qui passe par p, à la rive la plus proche de nous ; ce : ce qui y est déjà déposé.
+func _chantier_de_pont(r: Dictionary, p: Vector2, ce: Dictionary) -> Node:
+	var t := Pont.place_valide(partie, r, p)
+	if not t["ok"]:
+		Etat.dire(t["raison"])
+		return null
+	var a: Vector2 = t["a"]
+	var b: Vector2 = t["b"]
+	Pont.degager(partie.monde, a, b)
+	var o: Node = partie.monde.placer_objet("chantier", a)
+	ce["recette"] = Pont.recette(r, Pont.metres(a.distance_to(b)))["id"]
+	ce["pont"] = [a.x, a.y, b.x, b.y]
+	o.chantier = ce
+	o.maj_plan()
+	partie.monde.noter_etat(o)
 	Etat.essayer("fait:chantier")
 	Etat.signaler("chantier_pose")
 	return o
@@ -725,7 +754,10 @@ func avancer_cite(o: Node, puiser: Callable) -> bool:
 func _achever(o: Node, r: Dictionary) -> void:
 	var p: Vector2 = o.position
 	partie.monde.retirer_objet(o)
-	partie.interieurs.rendre_piece(partie.monde.placer_objet(r["place_objet"], p), int(o.chantier.get("piece", -1)))
+	if o.chantier.has("pont"):
+		partie.monde.poser_pont.callv(Pont.du(o))
+	else:
+		partie.interieurs.rendre_piece(partie.monde.placer_objet(r["place_objet"], p), int(o.chantier.get("piece", -1)))
 	Etat.dire("%s : terminé !" % str(Donnees.objets[r["place_objet"]].get("nom", r["place_objet"])).capitalize())
 	if r.has("evenement"):
 		Etat.signaler(r["evenement"])
@@ -792,6 +824,8 @@ func deplacer_chantier(o: Node, p: Vector2) -> Node:
 	var r := recette(str(o.chantier.get("recette", "")))
 	if r.is_empty() or not place_valide(r, p, o)["ok"]:
 		return null
+	if o.chantier.has("pont"):
+		return _deplacer_pont(o, r, p)
 	var ce: Dictionary = o.chantier
 	reservations.erase(o)
 	partie.monde.retirer_objet(o)
@@ -803,12 +837,37 @@ func deplacer_chantier(o: Node, p: Vector2) -> Node:
 	return neuf
 
 
+## Un pont déplacé change de longueur : ce que le nouveau ne demande pas revient.
+func _deplacer_pont(o: Node, r: Dictionary, p: Vector2) -> Node:
+	var ce: Dictionary = o.chantier.duplicate(true)
+	reservations.erase(o)
+	var ou: Vector2 = o.position
+	partie.monde.retirer_objet(o)
+	var neuf := _chantier_de_pont(recette(str(r["id"]).get_slice("@", 0)), p, ce)
+	if neuf == null:
+		_rendre(ce.get("pris", {}), ou)
+		return null
+	var cout: Dictionary = recette(ce["recette"])["cout"]
+	var trop := {}
+	for id in ce["depose"]:
+		var n := int(ce["depose"][id]) - int(cout.get(id, 0))
+		if n > 0:
+			trop[id] = n
+			ce["depose"][id] = int(cout.get(id, 0))
+			ce["pris"][id] = maxi(0, int(ce["pris"].get(id, 0)) - n)
+	_rendre(trop, ou)
+	neuf.maj_plan()
+	partie.monde.noter_etat(neuf)
+	return neuf
+
+
 # ------------------------------------------------------------------ déconstruire (Axel, 23/12)
 ## La recette qui a bâti cet objet fini, ou {} s'il n'est pas un bâtiment du camp.
 func recette_du_bati(o: Node) -> Dictionary:
 	for r in Donnees.recettes:
 		if r.get("camp", false) and r.get("place_objet", "") == o.def["id"]:
-			return r
+			var l := Pont.du(o)
+			return r if l.is_empty() else Pont.recette(r, Pont.metres(l[0].distance_to(l[1])))
 	return {}
 
 
@@ -818,7 +877,7 @@ func bati_sous(p: Vector2) -> Node:
 	var res: Node = null
 	var note := -INF
 	for o in partie.monde.places:
-		if not is_instance_valid(o) or o.is_queued_for_deletion() or not o.visible or not o.rect_clic().has_point(p):
+		if not is_instance_valid(o) or o.is_queued_for_deletion() or not o.visible or not o.sous(p):
 			continue
 		if o.def.has("meuble") or o.chantier.is_empty() and o != feu() and recette_du_bati(o).is_empty():
 			continue
@@ -838,6 +897,8 @@ func retirable(o: Node) -> Dictionary:
 		return {"ok": false, "raison": str(t["feu"])}
 	if o.en_feu():
 		return {"ok": false, "raison": str(t["brule"])}
+	if not o.pont.is_empty() and partie.humains.values().any(func(h): return is_instance_valid(h) and o.sous(h.position)):
+		return {"ok": false, "raison": str(Pont.conf()["textes"]["dessus"])}
 	if recette_du_bati(o).is_empty():
 		return {"ok": false, "raison": ""}
 	if o.est_depot():
@@ -893,6 +954,8 @@ var _plans: Dictionary = {}     # place_objet -> silhouette pâle et planche des
 ## Pièces du bâtiment de la recette r, dans l'ordre de construction, une par unité de ressource
 ## (data/chantiers.json, fabriqué par outils/assets_chantiers.py).
 func pieces(r: Dictionary) -> Array:
+	if Pont.est(r):
+		return Pont.pieces(r)
 	return Donnees.chantiers.get(str(r.get("place_objet", "")), {}).get("pieces", [])
 
 
@@ -993,9 +1056,11 @@ func _analyser(r: Dictionary) -> Dictionary:
 
 
 func recette(id: String) -> Dictionary:
+	var longueur := int(id.get_slice("@", 1)) if "@" in id else 0      # un pont de tant de mètres (scripts/pont.gd)
+	id = id.get_slice("@", 0)
 	for r in Donnees.recettes:
 		if r["id"] == id:
-			return r
+			return r if longueur <= 0 else Pont.recette(r, longueur)
 	return {}
 
 

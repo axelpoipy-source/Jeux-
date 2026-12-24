@@ -2120,6 +2120,8 @@
   "sprites/interieurs/pendus/pic_pierre.png",
   "sprites/interieurs/pendus/pic_andouiller.png",
   "sprites/interieurs/pendus/batee.png",
-  "sprites/interieurs/pendus/harpon.png"
+  "sprites/interieurs/pendus/harpon.png",
+  "sprites/camp/pont_pieces.png",
+  "sprites/camp/pont_rondins.png"
  ]
 }
