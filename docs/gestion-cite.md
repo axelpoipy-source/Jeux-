@@ -80,11 +80,18 @@ Mesure (24/12, compte de la cité seul, 3 graines, 20 jours soit 2 h, sans aucun
 
 ## Allure de la cité
 
-Les maisons de briques ont cinq allures (« dessins » dans `data/cite.json`), tirées de la graine et du numéro du lot :
-briques à auvent, chaulée, à étage, basse avec une toile devant la porte, ocre avec un escalier dehors. Elles se
-dessinent dans `outils/assets_age_bronze.py` (`maison_cite`). Les rangées sont plus serrées (74 x 80 unités) ; un quartier
-tracé avant garde ses ruelles (« pas », « pas_avant_u »). Les passants (40 au plus) sortent des maisons proches de ce
-qu'on regarde (« autour_u »).
+Une ville n'est pas une grille (critique esthétique du 24/12, remarque 6, validée par Axel). Un quartier se découpe en
+îlots de une à trois maisons, coupés par une ruelle ou une cour murée ; les ruelles ne s'alignent pas d'une rangée à
+l'autre, les rues ondulent, îlots et maisons reculent plus ou moins de la rue. Un grand quartier garde une place, avec
+un arbre et des étals, où les habitants flânent. Tout vient de la graine et du coin du tracé (`cite._tracer_ilots`),
+réglages « trace » de chaque quartier dans `data/cite.json`. Les champs et les ateliers suivent la même règle, sans cour.
+
+Les maisons de briques ont six allures, celles de torchis et les huttes trois, les champs quatre (« dessins ») ; deux
+voisines n'ont jamais la même. Au pied des murs, ce que les gens posent dehors (« devants ») : jarres, bois, banc,
+paniers, arbuste, linge. Dessins : `outils/assets_age_bronze.py` (`maison_cite`) et `outils/assets_cite.py`.
+
+Un quartier tracé avant garde sa place et ses rues droites (« pas », « pas_avant_u ») ; il gagne les nouvelles allures et
+les devantures. Les passants (40 au plus) sortent des maisons proches de ce qu'on regarde (« autour_u »).
 
 ## Rythme voulu
 

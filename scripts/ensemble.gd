@@ -794,7 +794,7 @@ const FORMES := {
 	"deplacer_chantier": [TYPE_DICTIONARY, TYPE_VECTOR2], "deconstruire": [TYPE_DICTIONARY], "tache": [TYPE_INT, TYPE_STRING],
 	"mettre": [TYPE_STRING], "poser_creatif": [TYPE_STRING, TYPE_VECTOR2], "gommer": [TYPE_DICTIONARY],
 	"finir_cercle": [TYPE_VECTOR2],
-	"tracer": [TYPE_STRING, TYPE_RECT2], "retirer_lot": [TYPE_INT], "fixer": [TYPE_STRING, TYPE_INT], "rendre_auto": [TYPE_STRING],
+	"tracer": [TYPE_STRING, TYPE_PACKED_VECTOR2_ARRAY], "retirer_lot": [TYPE_INT], "deplacer_lot": [TYPE_INT, TYPE_VECTOR2], "fixer": [TYPE_STRING, TYPE_INT], "rendre_auto": [TYPE_STRING],
 	"ordonner": [TYPE_STRING],
 	"meubler": [TYPE_STRING, TYPE_VECTOR2], "deplacer_meuble": [TYPE_DICTIONARY, TYPE_VECTOR2], "reprendre_meuble": [TYPE_DICTIONARY],
 }
@@ -899,7 +899,7 @@ func _executer(id: int, h: Node2D, nom: String, a: Array) -> void:
 			var o: Node = partie.monde.trouver(a[0])
 			if o != null and _chez_lui(h, o.position):
 				partie.interieurs.call(nom, o, a[1])
-		"tracer", "retirer_lot", "fixer", "rendre_auto", "ordonner":
+		"tracer", "retirer_lot", "deplacer_lot", "fixer", "rendre_auto", "ordonner":
 			_dans_la_cite(nom, a)
 		"tache":
 			var v = partie.humains.get(a[0])
@@ -914,12 +914,26 @@ func _dans_la_cite(nom: String, a: Array) -> void:
 		return
 	match nom:
 		"tracer":
-			var r: Rect2 = a[1]
-			var cote := float(cite.conf()["quartier_max_u"]) * 1.1
-			if r.is_finite() and r.size.x > 0.0 and r.size.y > 0.0 and r.size.x <= cote and r.size.y <= cote \
-					and cite.quartiers_connus().any(func(q): return q["id"] == a[0]):
-				cite.tracer(a[0], r)
+			var rue: PackedVector2Array = a[1]
+			var regle: Dictionary = cite.conf()["rues"]
+			var route: bool = a[0] == "route"
+			var long: float = float(cite.conf()["route"]["max_u"] if route else regle["trait_max_u"])
+			# seulement une rue comme on en dessine : pas trop longue, sans saut
+			var juste: bool = not rue.is_empty() and rue.size() <= int(long / float(regle["trait_pas_u"])) + 2
+			for i in rue.size():
+				juste = juste and rue[i].is_finite() and (i == 0 or rue[i].distance_to(rue[i - 1]) <= float(regle["trait_pas_u"]) * 2.0)
+			if juste and (route or cite.quartiers_connus().any(func(q): return q["id"] == a[0])):
+				cite.tracer(a[0], rue)
+		"deplacer_lot":
+			for l in cite.lots():
+				if int(l["k"]) == a[0] and a[1].is_finite():
+					cite.deplacer(l, a[1])
+					break
 		"retirer_lot":
+			for r in cite.routes.toutes():
+				if int(r["k"]) == a[0]:
+					cite.routes.retirer(r)
+					return
 			for l in cite.lots():
 				if int(l["k"]) == a[0]:
 					cite.retirer(l)

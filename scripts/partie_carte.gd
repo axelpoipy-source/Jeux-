@@ -1521,6 +1521,13 @@ func deplacer_regard(d: Vector2, d_un_coup := false) -> void:
 ## chantier ; un bâtiment neuf passe par le placement (demande d'Axel du 22/12) : à la souris, le plan
 ## fantôme suit le pointeur et un clic le pose ; au doigt, on le glisse, puis on valide.
 func commencer_placement(r: Dictionary) -> void:
+	if r.has("se_tire") and monde.cite.existe():      # une route se tire d'un point à un autre
+		hud.fermer_panneau()
+		if not vue_haute:
+			ouvrir_vue_haute()
+		if vue_haute:
+			hud.vue_cite.choisir(str(r["se_tire"]))
+		return
 	if Creatif.a_soi(r):
 		annuler_placement()
 		_tenir_plan(r, monde.regard if vue_haute else Creatif.premiere_place(self, r))

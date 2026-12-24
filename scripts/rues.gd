@@ -1,11 +1,15 @@
 extends Node2D
-## Les rues d'un quartier (data/cite.json « rues ») : une allée devant chaque rangée de maisons, les
-## ruelles qui les relient et le chemin jusqu'au feu de la tribu. Un seul dessin par quartier, en petits
-## bouts de sol nu, puis de dalles quand la cité connaît les voies pavées.
+## Les rues d'un quartier (data/cite.json « rues ») : celle que le joueur a dessinée (un quartier d'avant
+## le 24/12 garde ses allées en rangées et leurs ruelles) et le chemin jusqu'au feu de la tribu.
+## Un seul dessin par quartier, en petits bouts de sol nu, puis de dalles quand la cité connaît les voies
+## pavées. Sert aussi aux routes que le joueur tire (scripts/routes_cite.gd).
 
 var allees: Dictionary = {}        # y de l'allée -> [x du début, x de la fin]
 var ruelles: Array = []            # x des ruelles, de haut en bas
 var chemin := PackedVector2Array() # du quartier jusqu'au feu
+var trait_ := PackedVector2Array()  # la rue que le joueur a dessinée ; vide : quartier d'avant, en rangées
+var place := Rect2()               # la place du quartier, s'il en a une
+var _bornes := Vector2i.ZERO       # la part de cette rue où l'on s'est déjà installé
 var _cite: Node2D = null
 var _marques: Array = []
 var _connus: Dictionary = {}       # point -> [dessin, place], déjà cherché (rien dans l'eau)
@@ -22,6 +26,18 @@ func configurer(cite: Node2D) -> void:
 
 ## lots : ceux du quartier q qui sont bâtis ou en chantier.
 func tracer(q: Dictionary, lots: Array) -> void:
+	place = _cite.place_de(q)
+	trait_ = _cite.trait_de(q)
+	if not trait_.is_empty():
+		_bornes = Vector2i(trait_.size(), 0)
+		for l in lots:
+			var i := _pres_de(Vector2(float(l["s"][0]), float(l["s"][1])))
+			_bornes = Vector2i(mini(_bornes.x, maxi(0, i - 4)), maxi(_bornes.y, mini(trait_.size() - 1, i + 4)))
+		if place.has_area() and lots.size() > 3:       # autour d'une place, la boucle se ferme
+			_bornes = Vector2i(0, trait_.size() - 1)
+		_rejoindre(int(q["k"]))
+		_poser()
+		return
 	var def: Dictionary = _cite.quartier(q["t"])
 	var devant := float(def["allee_u"]) * 0.5
 	var demi := float(def["pas_u"][0]) * 0.5
@@ -47,6 +63,36 @@ func tracer(q: Dictionary, lots: Array) -> void:
 	_poser()
 
 
+## Le point de la rue dessinée le plus proche de p.
+func _pres_de(p: Vector2) -> int:
+	var mieux := 0
+	for i in trait_.size():
+		if trait_[i].distance_squared_to(p) < trait_[mieux].distance_squared_to(p):
+			mieux = i
+	return mieux
+
+
+## Le chemin d'une rue dessinée jusqu'au feu, ou jusqu'à une rue plus ancienne si elle est plus proche.
+func _rejoindre(k: int) -> void:
+	var feu: Vector2 = _cite.centre()
+	var buts := PackedVector2Array([feu])
+	for autre in _cite._rues:
+		if autre < k:
+			buts.append_array(_cite._rues[autre].trait_)
+	var court := INF
+	for i in range(_bornes.x, _bornes.y + 1):
+		for b in buts:
+			var d := trait_[i].distance_squared_to(b)
+			if d < court:
+				court = d
+				chemin = PackedVector2Array([trait_[i], b])
+	var a := chemin[0]
+	var b := chemin[1]
+	if b == feu:
+		b += (a - feu).normalized() * 26.0
+	chemin = PackedVector2Array([a, a.lerp(b, 0.5) + (b - a).orthogonal() * 0.08, b]) if a.distance_to(b) > 12.0 else PackedVector2Array([a])
+
+
 func _relier() -> void:
 	var feu: Vector2 = _cite.centre()
 	var depart := Vector2.INF
@@ -60,13 +106,14 @@ func _relier() -> void:
 func _poser() -> void:
 	var c: Dictionary = _cite.conf()["rues"]
 	var pave: bool = Technologies.etat(c["pavees_savoir"]) == Technologies.MAITRISEE
-	var d: Dictionary = c["pavees" if pave else "pistes"]
-	if pave != _pave:
-		_pave = pave
-		_connus.clear()
-	var par_dessin := {}              # dessin -> places : dessiner les mêmes à la suite coûte bien moins
 	var points := []
 	var pas := float(c["pas_u"])
+	for i in range(_bornes.x, _bornes.y) if not trait_.is_empty() else []:
+		_semer(points, trait_[i], trait_[i + 1], pas)
+	var y_place := place.position.y
+	while pave and place.has_area() and y_place <= place.end.y:
+		_semer(points, Vector2(place.position.x, y_place), Vector2(place.end.x, y_place), pas)
+		y_place += pas
 	var ys := allees.keys()
 	ys.sort()
 	for y in ys:
@@ -76,6 +123,18 @@ func _poser() -> void:
 			_semer(points, Vector2(x, ys[0]), Vector2(x, ys[-1]), pas)
 	for i in chemin.size() - 1:
 		_semer(points, chemin[i], chemin[i + 1], pas)
+	_marques = _dalles(points, pave)
+	queue_redraw()
+
+
+## Un dessin par point : [[dessin, ses places]…].
+func _dalles(points: Array, pave: bool) -> Array:
+	if pave != _pave:
+		_pave = pave
+		_connus.clear()
+	var c: Dictionary = _cite.conf()["rues"]
+	var d: Dictionary = c["pavees" if pave else "pistes"]
+	var par_dessin := {}              # dessin -> places : dessiner les mêmes à la suite coûte bien moins
 	for p in points:
 		if _connus.has(p):
 			var deja: Array = _connus[p]
@@ -94,10 +153,35 @@ func _poser() -> void:
 			par_dessin[t] = []
 		_connus[p] = [t, (p + Vector2(((h >> 4) % 3) - 1, ((h >> 7) % 3) - 1)).round()]
 		par_dessin[t].append(_connus[p][1])
-	_marques = []
+	var res := []
 	for t in par_dessin:
-		_marques.append([Donnees.texture(t), par_dessin[t]])
+		res.append([Donnees.texture(t), par_dessin[t]])
+	return res
+
+
+## Une route tirée par le joueur : deux files de dalles jusqu'au point « fait », le terrassement ensuite.
+func paver(pts: PackedVector2Array, fait: int, ecart: float) -> void:
+	trait_ = pts
+	_bornes = Vector2i(0, pts.size() - 1)
+	var pas := float(_cite.conf()["rues"]["pas_u"])
+	var terre := []
+	var dalles := []
+	for i in pts.size() - 1:
+		var n := (pts[mini(i + 2, pts.size() - 1)] - pts[maxi(i - 1, 0)]).normalized().orthogonal() * ecart
+		for cote in [-1.0, 1.0]:
+			_semer(dalles if i < fait else terre, pts[i] + n * cote, pts[i + 1] + n * cote, pas)
+	_marques = _dalles(terre, false) + _dalles(dalles, true)
 	queue_redraw()
+
+
+## Tous les points où l'on peut rejoindre ces rues.
+func tous_les_points() -> PackedVector2Array:
+	if not trait_.is_empty():
+		return trait_.slice(_bornes.x, _bornes.y + 1)
+	var res := []
+	for y in allees:
+		_semer(res, Vector2(allees[y][0], y), Vector2(allees[y][1], y), 12.0)
+	return PackedVector2Array(res)
 
 
 func _semer(points: Array, a: Vector2, b: Vector2, pas: float) -> void:
@@ -115,6 +199,15 @@ func _draw() -> void:
 
 ## Un trajet par les rues, d'une porte du quartier à une autre.
 func trajet(a: Vector2, b: Vector2) -> PackedVector2Array:
+	if not trait_.is_empty():
+		var i := _pres_de(a)
+		var fin := _pres_de(b)
+		var par_la := PackedVector2Array([trait_[i]])
+		while i != fin:
+			i += 1 if fin > i else -1
+			par_la.append(trait_[i])
+		par_la.append(b)
+		return par_la
 	var ya := _allee_de(a)
 	var yb := _allee_de(b)
 	var res := PackedVector2Array([Vector2(a.x, ya)])

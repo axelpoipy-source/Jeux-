@@ -743,6 +743,7 @@
       },
       "place_objet": "voie_pavee",
       "camp": true,
+      "se_tire": "route",
       "camp_seulement": true,
       "chantier": {
         "gestes": 10

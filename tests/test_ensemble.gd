@@ -432,11 +432,9 @@ func _invite_dans_la_cite() -> void:
 	partie.ouvrir_vue_haute()
 	verifier(partie.vue_haute and not partie.gouverne(), "je la regarde d'en haut")
 	var avant: int = c.lots().size()
-	var q: Dictionary = c.quartier("champs")
 	var n := 0
 	for k in 60:
-		var r := Rect2(c.centre() + Vector2.from_angle(k * 2.4) * (150.0 + k * 8.0), Vector2(float(q["pas_u"][0]), float(q["pas_u"][1])))
-		n = c.tracer("champs", r)
+		n = c.tracer("champs", PackedVector2Array([(c.centre() + Vector2.from_angle(k * 2.4) * (150.0 + k * 8.0)).round()]))
 		if n > 0:
 			break
 	verifier(n == 1 and await jusqua(func(): return c.lots().size() == avant + 1, 6.0), "je trace un champ : il revient de chez l'hôte")
