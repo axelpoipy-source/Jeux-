@@ -806,6 +806,9 @@ func _agir(acteur_id: int, meneur: bool) -> void:
 		_reprendre_ballot()
 		return
 	if def.get("action", "") == "examiner":
+		if def.has("fenetre") and carte.cite != null and carte.cite.existe() and carte.heros != null and acteur_id == carte.heros.membre_id:
+			carte.heros.partie.hud._ouvrir(str(def["fenetre"]))      # le port : ses navires
+			return
 		Etat.dire(str(def.get("description", "")))
 		Etat.essayer("fait:examiner")
 		# le feu d'une autre tribu, quand la nôtre est devenue une cité : ce qu'on peut faire avec elle

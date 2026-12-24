@@ -21,7 +21,12 @@ func conf() -> Dictionary:
 	return Donnees.cite["route"]
 
 
+## Tirer une route : pavée quand on sait le faire, sinon en terre battue dès qu'il faut relier un port.
 func connue() -> bool:
+	return pavee() or Technologies.etat(conf()["terre"]["technologie"]) == Technologies.MAITRISEE
+
+
+func pavee() -> bool:
 	return Technologies.etat(conf()["technologie"]) == Technologies.MAITRISEE
 
 
@@ -149,6 +154,8 @@ func tracer(brut: PackedVector2Array) -> int:
 	var k := int(Etat.cite["prochain"])
 	Etat.cite["prochain"] = k + 1
 	Etat.cite["routes"].append({"k": k, "pts": plat, "fait": 0})
+	if not pavee():
+		Etat.cite["routes"][-1]["terre"] = true
 	if Etat.creatif:
 		while avancer(func(_id): return true):
 			pass
@@ -162,6 +169,12 @@ func avancer(puiser: Callable) -> bool:
 	for r in toutes():
 		if finie(r):
 			continue
+		if r.get("terre", false):         # la pioche et la pelle suffisent
+			var bout := mini(int(r["pts"].size() / 2), int(r["fait"]) + int(conf()["terre"]["points_par_tour"]))
+			for i in range(int(r["fait"]), bout):
+				_degager(cite.trait_de(r)[i])
+			r["fait"] = bout
+			return true
 		if not puiser.call(str(conf()["matiere"])):
 			cite.manque[str(conf()["matiere"])] = true
 			return false
@@ -173,6 +186,16 @@ func avancer(puiser: Callable) -> bool:
 		if finie(r):
 			Etat.signaler(str(conf()["evenement"]))
 		return true
+	for r in toutes():                    # plus rien à ouvrir : les chemins de terre se pavent, sans cesser de servir
+		if r.get("terre", false) and pavee():
+			if not puiser.call(str(conf()["matiere"])):
+				return false
+			r["dalles"] = int(r.get("dalles", 0)) + int(conf()["points_par_pierre"])
+			if int(r["dalles"]) >= int(r["pts"].size() / 2):
+				r.erase("terre")
+				r.erase("dalles")
+				Etat.signaler(str(conf()["evenement"]))
+			return true
 	return false
 
 
@@ -192,13 +215,18 @@ func sous(p: Vector2) -> Dictionary:
 	return {}
 
 
+## Combien de ses points portent des dalles.
+func dalles(r: Dictionary) -> int:
+	return int(r.get("dalles", 0)) if r.get("terre", false) else int(r["fait"])
+
+
 ## Les pierres posées retournent au stock.
 func retirer(r: Dictionary) -> void:
 	if Etat.invite:
 		Etat.pour_hote.emit("retirer_lot", [int(r["k"])], false)
 		return
 	var m := str(conf()["matiere"])
-	Etat.cite["stock"][m] = float(Etat.cite["stock"].get(m, 0.0)) + ceili(float(r["fait"]) / float(conf()["points_par_pierre"]))
+	Etat.cite["stock"][m] = float(Etat.cite["stock"].get(m, 0.0)) + ceili(float(dalles(r)) / float(conf()["points_par_pierre"]))
 	toutes().erase(r)
 	montrer()
 	cite.changee.emit()
@@ -232,8 +260,11 @@ func montrer() -> void:
 			add_child(_dessins[k])
 			_dessins[k].configurer(cite)
 		var pts: PackedVector2Array = cite.trait_de(r)
-		_dessins[k].paver(pts, int(r["fait"]), float(conf()["demi_u"]) * 0.5)
-		for i in int(r["fait"]):
+		if r.get("terre", false):         # le chemin s'allonge à mesure qu'on l'ouvre
+			_dessins[k].paver(pts.slice(0, maxi(2, int(r["fait"]))), dalles(r), float(conf()["demi_u"]) * 0.6, true)
+		else:
+			_dessins[k].paver(pts, int(r["fait"]), float(conf()["demi_u"]) * 0.5)
+		for i in mini(pts.size(), dalles(r)):
 			for dx in [-10.0, 0.0, 10.0]:
 				for dy in [-8.0, 0.0, 8.0]:
 					_pavees[Vector2i(((pts[i] + Vector2(dx, dy)) / 16.0).floor())] = true

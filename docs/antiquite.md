@@ -117,5 +117,5 @@ d'hématite et d'or (quartz veiné), icônes 20 x 20 et ressources au sol de la 
 
 ## À venir (ordre réel)
 
-Ingénierie navale (trière, navire marchand), puis les âges intermédiaires.
+Port, navire marchand et trière : faits le 24/12 (`docs/marine.md`). Ensuite, les âges intermédiaires.
 L'habillage de l'interface change avec l'alphabet : cadre de marbre, terre cuite, méandre grec (étape « alphabet » de branches.json).
