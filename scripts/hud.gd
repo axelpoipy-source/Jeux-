@@ -3304,7 +3304,7 @@ func grille_inventaire(parent: Control, au_toucher: Callable, quantite: Callable
 		# de quoi voir d'un coup d'œil ce qui va se gâter (sac et réserve ; ailleurs, les deux sont mêlés)
 		var lieu := "sac" if is_same(source, Etat.inventaire) else ("reserve" if is_same(source, Etat.reserve) else "")
 		if lieu != "" and Conservation.jours(id) > 0.0 and not Etat.creatif:
-			_trait_fraicheur(c, lieu, id)
+			_temps_restant(c, lieu, id)
 		c.set_meta("ressource", id)
 		grille.add_child(c)
 	var total := maxi(int(reglage.get("cases_min", 18)), ids.size())
@@ -3314,13 +3314,13 @@ func grille_inventaire(parent: Control, au_toucher: Callable, quantite: Callable
 	return grille
 
 
-func _trait_fraicheur(c: Button, lieu: String, id: String) -> void:
+func _temps_restant(c: Button, lieu: String, id: String) -> void:
 	c.tooltip_text += "\n" + Conservation.phrase(lieu, id)
 	var t := Control.new()
 	t.name = "Fraicheur"
 	t.set_anchors_preset(Control.PRESET_FULL_RECT)
 	t.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	t.draw.connect(func(): Conservation.dessiner(t, Rect2(Vector2.ZERO, t.size), Etat.fraicheur(lieu, id)))
+	t.draw.connect(func(): Conservation.dessiner(t, Rect2(Vector2.ZERO, t.size), lieu, id))
 	c.add_child(t)
 	# la fenêtre reste ouverte pendant que le temps passe
 	var suivre := func(_dj): t.queue_redraw()

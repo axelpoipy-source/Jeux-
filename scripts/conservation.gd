@@ -133,52 +133,87 @@ static func relire(d: Dictionary) -> Dictionary:
 
 
 # ------------------------------------------------------------------ à l'écran
+static func _minutes(j: float) -> int:
+	return maxi(1, floori(j * float(Donnees.population["tribu"]["duree_jour_s"]) / 60.0))
+
+
+## Une durée en toutes lettres : « 2,5 jours », et sous un jour les minutes de jeu, « 4 minutes ».
 static func en_clair(j: float) -> String:
 	var m: Dictionary = conf()["messages"]
-	return str(m["moins"]) if j < 1.0 else (str(m["un_jour"]) if j < 2.0 else str(m["jours"]) % int(j))
+	if j < 1.0:
+		var n := _minutes(j)
+		return str(m["une_minute"]) if n < 2 else str(m["minutes"]) % n
+	# au dixième pour les courtes durées, qui comptent le plus
+	var t := str(floori(j)) if j >= 5.0 else ("%.1f" % (floorf(j * 10.0 + 0.01) / 10.0)).trim_suffix(".0").replace(".", ",")
+	return str(m["un_jour"] if j < 2.0 else m["jours"]) % t
 
 
-## « À manger sous 3 jours. », selon l'endroit, ou "" pour ce qui ne se gâte pas.
-static func phrase(lieu: String, id: String) -> String:
+## Journées qui restent au plus vieux de id dans le "sac" ou la "reserve" ; -1 : ne se gâte pas.
+static func reste(lieu: String, id: String) -> float:
 	var part := Etat.fraicheur(lieu, id)
-	if part < 0.0 or Etat.creatif:
+	return -1.0 if part < 0.0 or Etat.creatif else part * jours(id) / facteur(lieu, id)
+
+
+## « Se garde encore 2 jours (12 min). », ou "" pour ce qui ne se gâte pas.
+static func phrase(lieu: String, id: String) -> String:
+	var j := reste(lieu, id)
+	if j < 0.0:
 		return ""
-	var j := part * jours(id) / facteur(lieu, id)
-	return str(conf()["messages"]["urgent"]) if j < 1.0 else str(conf()["messages"]["reste"]) % en_clair(j)
+	var m: Dictionary = conf()["messages"]
+	var mot := en_clair(j)
+	# court : on dit aussi combien de temps cela fait vraiment
+	if j >= 1.0 and j < 5.0:
+		mot = str(m["avec_minutes"]) % [mot, _minutes(j)]
+	return str(m["reste"]) % mot
 
 
 static func teinte(part: float) -> Color:
-	for t in conf()["barre"]:
+	for t in conf()["teintes"]:
 		if part >= float(t[0]):
 			return Donnees.couleur(t[1])
-	return Donnees.couleur(conf()["barre"][-1][1])
+	return Donnees.couleur(conf()["teintes"][-1][1])
 
 
-## Le trait de fraîcheur, debout au bord gauche d'une case : il baisse et rougit à mesure.
-static func dessiner(c: CanvasItem, r: Rect2, part: float) -> void:
-	if part < 0.0:
+## Le temps qui reste, écrit en haut à gauche d'une case (demande d'Axel, 24/12 : un trait ne disait pas
+## combien) : « 3 j », puis « 4 min » le dernier jour ; du vert au rouge à mesure.
+static func dessiner(c: Control, r: Rect2, lieu: String, id: String) -> void:
+	var j := reste(lieu, id)
+	if j < 0.0:
 		return
-	var haut := r.size.y - 6.0
-	var plein := maxf(1.0, roundf((haut - 2.0) * part))
-	c.draw_rect(Rect2(r.position + Vector2(2, 3), Vector2(4, haut)), Donnees.couleur("nuit_1"))
-	c.draw_rect(Rect2(r.position + Vector2(3, 4 + haut - 2.0 - plein), Vector2(2, plein)), teinte(part))
+	var m: Dictionary = conf()["messages"]
+	var mot := str(m["case_jours"]) % floori(j) if j >= 1.0 else str(m["case_minutes"]) % _minutes(j)
+	var police := c.get_theme_default_font()
+	var corps := 9 if r.size.x >= 28.0 else 7
+	var p := r.position + Vector2(2, corps)
+	c.draw_string_outline(police, p, mot, HORIZONTAL_ALIGNMENT_LEFT, -1, corps, 3, Donnees.couleur("nuit_1"))
+	c.draw_string(police, p, mot, HORIZONTAL_ALIGNMENT_LEFT, -1, corps, teinte(Etat.fraicheur(lieu, id)))
 
 
-## Où se garde un aliment, pour sa page du livre : [{"objet" ou "icone", "nom", "jours"}], le sac d'abord,
-## puis à terre, puis les bâtiments qu'on sait bâtir et qui l'aident, du moins bon au meilleur.
-static func endroits(id: String) -> Array:
+## Comment mieux garder un aliment que dans le sac, du meilleur au moins bon : le ranger dans un bâtiment
+## ({"objet"}) ou en faire autre chose ({"ressource"} : la sécher, la fumer, la cuire). « savoir » : celui
+## qui manque encore, "" si on sait faire ; rien sur un savoir encore caché.
+static func conseils(id: String) -> Array:
 	var duree := jours(id)
 	if duree <= 0.0:
 		return []
-	var rg: Dictionary = conf()["rangement"]
-	var res := [{"icone": "ui/icone_sac.png", "nom": "Dans le sac", "jours": duree / float(rg["sac"])},
-		{"objet": str(Donnees.camp["reserve"]["ballot"]), "nom": "À terre", "jours": duree / float(rg["terre"])}]
-	var bat := []
+	var res := []
 	for r in Donnees.recettes:
 		var o := str(r.get("place_objet", ""))
-		var c := Repertoire._camp(o)
-		if c.has("conserve") and Repertoire.recette_ouverte(r) and facteur_de(c["conserve"], id) < 1.0 \
-				and not bat.any(func(b): return b["objet"] == o):
-			bat.append({"objet": o, "nom": str(Donnees.objets[o]["nom"]), "jours": duree / facteur_de(c["conserve"], id)})
-	bat.sort_custom(func(a, b): return a["jours"] < b["jours"])
-	return res + bat.slice(-3)
+		var c: Dictionary = Repertoire._camp(o).get("conserve", {})
+		var f := facteur_de(c, id)
+		if f >= 1.0 or res.any(func(x): return x["objet"] == o):
+			continue
+		var savoir := "" if Repertoire.recette_ouverte(r) else Repertoire.savoir_manquant(r)
+		if savoir == "" or Repertoire._entrevu(savoir):
+			res.append({"objet": o, "nom": str(Donnees.objets[o]["nom"]), "jours": duree / f, "savoir": savoir})
+	for autre in Donnees.ressources:
+		if jours(autre) <= duree or Donnees.famille(autre) == id or Donnees.famille(id) == autre:
+			continue
+		for f in Repertoire.facons(autre):
+			var prend: Dictionary = f["entree"] if f.has("entree") else f.get("recette", {}).get("cout", {})
+			if (prend.has(id) or prend.has(Donnees.famille(id))) and (f["savoir"] == "" or Repertoire._entrevu(f["savoir"])):
+				res.append({"ressource": autre, "objet": "", "nom": Donnees.nom_ressource(autre), "jours": jours(autre), "savoir": f["savoir"]})
+				break
+	# ce qu'on sait déjà faire d'abord
+	res.sort_custom(func(a, b): return a["jours"] > b["jours"] if (a["savoir"] == "") == (b["savoir"] == "") else a["savoir"] == "")
+	return res.slice(0, int(conf()["messages"]["livre"]["mieux_max"]))

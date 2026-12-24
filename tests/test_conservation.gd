@@ -165,10 +165,20 @@ func _ecran(E: Node) -> void:
 	E.ajouter({"bois": 1})
 	_p.hud.basculer("sac")
 	var traits: Array = _p.hud._panneau.find_children("Fraicheur", "", true, false)
-	verifier(traits.size() == 1, "au sac, la nourriture seule porte son trait de fraîcheur")
-	verifier(C.phrase("sac", "mure").begins_with("À manger sous") and C.phrase("sac", "bois") == "", "la fiche dit combien de temps il reste")
-	var lieux: Array = C.endroits("viande_crue")
-	verifier(lieux.size() >= 2 and lieux[1]["jours"] < lieux[0]["jours"], "le livre compare le sac et le sol")
+	verifier(traits.size() == 1, "au sac, la nourriture seule porte le temps qui lui reste")
+	verifier(C.phrase("sac", "mure") == "Se garde encore 3 jours (18 min)." and C.phrase("sac", "bois") == "", "la fiche dit combien de temps il reste")
+	verifier(C.en_clair(2.5) == "2,5 jours" and C.en_clair(1.0) == "1 jour" and C.en_clair(1.8) == "1,8 jour" and C.en_clair(0.7) == "4 minutes", "les durées se lisent sans calcul")
+	var T: Node = root.get_node("Technologies")
+	var noms := func(id): return C.conseils(id).map(func(c): return c["nom"])
+	for t in T.etats:
+		T.etats[t]["etat"] = "cachee"
+	verifier(not ("viande séchée" in noms.call("viande_crue")), "un savoir caché n'est pas dévoilé")
+	for t in T.etats:
+		T.etats[t]["etat"] = "maitrisee"
+	verifier("viande séchée" in noms.call("viande_crue") and "fosse de réserve" in noms.call("viande_crue"), "viande crue : la sécher, ou la fosse %s" % [noms.call("viande_crue")])
+	verifier("grenier" in noms.call("orge"), "grains : le grenier %s" % [noms.call("orge")])
+	var sans: Array = root.get_node("Donnees").ressources.keys().filter(func(id): return C.jours(id) > 0.0 and C.conseils(id).is_empty())
+	verifier(sans.is_empty(), "chaque aliment a au moins un moyen de mieux se garder %s" % [sans])
 	_p.hud.fermer_panneau()
 
 

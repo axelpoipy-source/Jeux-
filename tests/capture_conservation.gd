@@ -59,16 +59,20 @@ func _process(_delta: float) -> bool:
 		95:
 			_cap("reserve")
 			hud.fermer_panneau()
-			for t in ["fosse_stockage", "grenier"]:
+			for t in ["fosse_stockage", "grenier", "fumage_sechage"]:
 				root.get_node("Technologies").etats[t]["etat"] = "maitrisee"
 			hud.ouvrir_ressource("viande_crue")
 		150:
 			_cap("livre_viande")
 			hud.fermer_panneau()
+			hud.ouvrir_ressource("mure")
+		190:
+			_cap("livre_mures")
+			hud.fermer_panneau()
 			for r in root.get_node("Donnees").recettes:
 				if r.get("place_objet", "") == "fosse_reserve":
 					hud.ouvrir_batiment(r["id"])
-		205:
+		240:
 			_cap("livre_fosse")
 			hud.fermer_panneau()
 			E.effacer_sauvegarde()

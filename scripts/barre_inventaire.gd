@@ -132,8 +132,7 @@ func _dessiner(b: Button) -> void:
 		# agrandi d'un nombre entier, tant qu'il tient dans la case : pixels nets
 		var taille := t.get_size() * maxf(1.0, floorf((cote - 2.0) / maxf(t.get_width(), t.get_height())))
 		b.draw_texture_rect(t, Rect2((r.position + (r.size - taille) / 2).round(), taille), false)
-	if not Etat.creatif:
-		Conservation.dessiner(b, r, Etat.fraicheur("sac", id))
+	Conservation.dessiner(b, r, "sac", id)
 	var n := Etat.quantite_sac(id)
 	# l'arc montre ses flèches, même quand il n'en reste aucune
 	var trait_ := str(Chasse.munition(id).get("ressource", ""))
