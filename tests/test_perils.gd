@@ -105,6 +105,7 @@ func _jouer() -> void:
 	_maladie(cite, perils)
 	_hiver(cite, perils)
 	await _crue(cite, perils)
+	_reprise(perils)
 	await _fenetre(cite, perils)
 	_creatif(cite, perils)
 	print("RÉUSSI" if _ok else "ÉCHOUÉ")
@@ -291,6 +292,34 @@ func _coule_pres(cite: Node, p: Vector2, r: float) -> bool:
 			if d.length() < r and int(cite.carte.eau_a(p + d)) in [3, 4]:
 				return true
 	return false
+
+
+## Au retour dans une partie, les distances à l'eau ne sont plus connues : la crue doit rester possible, et le
+## prix de la digue ne pas bouger pendant qu'on les mesure (défauts vus par le testeur le 24/12).
+func _reprise(perils: Node) -> void:
+	perils.etat()["digue"] = {}
+	perils._cotes.clear()
+	perils.etat()["actif"] = {}
+	perils.etat()["prochain"] = 0.0
+	perils.compter(PAS)
+	verifier(perils.actif().is_empty() and not perils._cotes.is_empty(), "au retour, aucun danger n'est tiré avant d'avoir mesuré la rive")
+	for i in 60:
+		if perils.actif().is_empty():
+			perils.compter(PAS)
+	verifier(not perils.actif().is_empty(), "il l'est juste après")
+	perils.etat()["actif"] = {}
+	verifier(perils.possible("crue"), "la crue reste possible après le retour")
+	perils.commencer("crue")
+	var prix: Dictionary = perils.cout_digue()
+	perils._cotes.clear()                 # on quitte et on revient pendant la crue
+	verifier(perils.cout_digue() == prix, "le prix de la digue ne change pas au retour (%s)" % prix)
+	# une crue écrite à la main dans une sauvegarde d'essai se complète seule
+	perils.etat()["actif"] = {"id": "crue", "k": 6, "t": 0.0}
+	perils.compter(PAS)
+	verifier(perils.actif().has("noyes") and perils.ordonner("digue"), "une crue incomplète se complète, et la digue s'élève")
+	perils.etat()["digue"] = {}
+	perils.etat()["actif"] = {}
+	perils.etat()["prochain"] = 9999.0
 
 
 func _fenetre(cite: Node, perils: Node) -> void:
