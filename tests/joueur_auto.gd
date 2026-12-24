@@ -844,6 +844,7 @@ func _nouvelle_recette() -> bool:
 ## rapporte des points.
 # ------------------------------------------------------------------ la cité
 const REGARD_CITE_S := 45.0        # un joueur jette un œil à sa cité à ce rythme
+const AideCite := preload("res://tests/aide_cite.gd")
 const TAILLES := {"maisons": Vector2(420, 290), "champs": Vector2(330, 240), "ateliers": Vector2(250, 140)}
 var _regard_cite := 0.0
 
@@ -865,8 +866,8 @@ func _gerer_cite() -> void:
 			and cite.lots().filter(func(l): return l["t"] == "ateliers").size() * 100 < cite.population():
 		quoi = "ateliers"
 	if quoi != "":
-		var place: Rect2 = cite._site(quoi, TAILLES[quoi], [150, 1800])
-		var lots: int = cite.tracer(quoi, place) if place.has_area() else 0
+		var place: Rect2 = AideCite.site(cite, quoi, TAILLES[quoi], [150, 1800])
+		var lots: int = AideCite.tracer(cite, quoi, place) if place.has_area() else 0
 		var cle := quoi if lots > 0 else quoi + " sans place"
 		M["cite"]["traces"][cle] = int(M["cite"]["traces"].get(cle, 0)) + 1
 		_attente = DUREE_ESSAI

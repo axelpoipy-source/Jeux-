@@ -324,13 +324,8 @@
     {
       "id": "palissade",
       "technologie": "palissade",
-      "note": "Le village se protège d'une palissade.",
-      "batiments": [
-        {
-          "id": "voisin_palissade",
-          "nombre": 1
-        }
-      ],
+      "note": "Le village s'entoure d'une palissade, avec ses portes (scripts/enceinte.gd).",
+      "enceinte": "voisin_pieux",
       "importance_min": 0.35
     },
     {
