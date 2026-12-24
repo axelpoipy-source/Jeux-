@@ -144,12 +144,16 @@ def enfoncer(img):
     return Image.fromarray(a)
 
 
-def personne(nom):
-    corps = Image.new("RGBA", (C * len(IMAGES), C * len(TENUES)))
-    ombres = Image.new("RGBA", (C * 2, C * len(TENUES)))
-    for r, tenue in enumerate(TENUES):
-        f = ouvrir(nom + tenue)
-        ligne, n = PLIER.get(nom + tenue, (3, 4))
+def personne(nom, sortie=None, feuilles=None):
+    """feuilles : (feuille du personnage, feuille d'origine) par ligne ; par défaut, les TENUES.
+    Les tenues d'époque passent les leurs (outils/assets_tenues_epoque.py)."""
+    sortie = sortie or nom
+    feuilles = feuilles or [(nom + t, nom + t) for t in TENUES]
+    corps = Image.new("RGBA", (C * len(IMAGES), C * len(feuilles)))
+    ombres = Image.new("RGBA", (C * 2, C * len(feuilles)))
+    for r, (feuille, origine) in enumerate(feuilles):
+        f = ouvrir(feuille)
+        ligne, n = PLIER.get(origine, (3, 4))
         vues = [geste(f, ligne, k) for k in (1, 2, 3)]
         pose = geste(f, ligne, n)
         b = pose.getbbox()
@@ -172,8 +176,8 @@ def personne(nom):
             o = np.zeros((C, C, 4), np.uint8)
             o[(flou > seuil) & ~(plein & ~visible)] = rgb("1b1a24")
             ombres.paste(Image.fromarray(o), (c * C, r * C))
-    corps.save(os.path.join(SORTIE, nom + ".png"))
-    ombres.save(os.path.join(SORTIE, "ombre_%s.png" % nom))
+    corps.save(os.path.join(SORTIE, sortie + ".png"))
+    ombres.save(os.path.join(SORTIE, "ombre_%s.png" % sortie))
 
 
 # ------------------------------------------------------------------ lits, z

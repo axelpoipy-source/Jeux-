@@ -50,7 +50,8 @@
       "celebration": {
         "titre": "Le Moyen Âge",
         "texte": "Le soc de fer retourne les terres lourdes : autour des moulins, les villages se multiplient.",
-        "icone": "ui/ressources/soc.png"
+        "icone": "ui/ressources/soc.png",
+        "tableau": {"image": "cinematique/pl_champs.png", "zone": [500, 200, 520, 124]}
       }
     },
     {

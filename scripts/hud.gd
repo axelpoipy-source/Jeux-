@@ -172,6 +172,7 @@ func _ready() -> void:
 	_bouton_tiroir.add_child(_vitesse)
 	barre = BarreInventaire.new(self)
 	barre.utiliser.connect(utiliser_main)
+	barre.boire.connect(boire)
 	_racine.add_child(barre)
 	_taille_barre(Donnees.appareil_tactile())
 
@@ -458,8 +459,7 @@ func _habiller_theme(t: Theme, h := _habillage()) -> void:
 	# à répéter entre eux et la carte graphique y tirait des rayures (photo d'Axel du 23/12).
 	var m: float = float(h.get("fenetre_marge", 24))
 	var fen := _cuir(h["fenetre_panneau"], m / 2.0 + 2.0)
-	fen.set_texture_margin_all(m / Donnees.ECHELLE_ART)
-	fen.set_meta("marge_px", int(m))
+	_regler_coins(fen, h, m)
 	t.set_stylebox("panel", "PanelContainer", fen)
 	for etat in ["normal", "hover", "pressed", "disabled", "focus"]:
 		var b := _cuir(h["fenetre_bouton_presse"] if etat == "pressed" else h["fenetre_bouton"], 3)
@@ -490,6 +490,15 @@ func _habiller_theme(t: Theme, h := _habillage()) -> void:
 		t.set_stylebox("grabber", barre, lan)
 		t.set_stylebox("grabber_highlight", barre, lan_vive)
 		t.set_stylebox("grabber_pressed", barre, lan_vive)
+
+
+## Coins du cadre d'une fenêtre (« fenetre_coin », sinon la marge) et fronton posé au milieu du haut.
+func _regler_coins(s: StyleBoxTexture, h: Dictionary, marge: float) -> void:
+	var coin := float(h.get("fenetre_coin", marge))
+	s.set_texture_margin_all(coin / Donnees.ECHELLE_ART)
+	s.set_meta("marge_px", int(coin))
+	if h.has("fenetre_couronne"):
+		s.set_meta("couronne", h["fenetre_couronne"])
 
 
 ## Couleur d'encre d'une fenêtre : l'habillage de l'âge peut remplacer une teinte peu lisible
@@ -561,29 +570,22 @@ func celebrer(c: Dictionary) -> void:
 	if _bandeau_age and is_instance_valid(_bandeau_age):
 		_bandeau_age.queue_free()
 	Etat.dire(str(c.get("texte", "")))
+	_habiller_theme(_theme)
 	var p := PanelContainer.new()
 	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var ligne := HBoxContainer.new()
-	ligne.add_theme_constant_override("separation", 6)
-	p.add_child(ligne)
-	if c.has("icone"):
-		var ic := TextureRect.new()
-		ic.texture = Donnees.texture(str(c["icone"]))
-		ic.custom_minimum_size = Vector2(20, 20)
-		ic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		ligne.add_child(ic)
-	var textes := VBoxContainer.new()
-	ligne.add_child(textes)
-	var titre := Label.new()
-	titre.text = str(c.get("titre", ""))
-	titre.add_theme_font_size_override("font_size", 16)
-	titre.add_theme_color_override("font_color", Donnees.couleur("bronze_5" if Donnees.palette.has("bronze_5") else "ciel_4"))
-	textes.add_child(titre)
+	var boite := VBoxContainer.new()
+	boite.add_theme_constant_override("separation", 5)
+	boite.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	p.add_child(boite)
+	_image_annonce(boite, c)
+	_titre_annonce(boite, str(c.get("titre", "")))
 	var texte := Label.new()
 	texte.text = str(c.get("texte", ""))
+	texte.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	texte.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	texte.custom_minimum_size = Vector2(220, 0)
-	textes.add_child(texte)
+	texte.custom_minimum_size = Vector2(LARGEUR_ANNONCE, 0)
+	boite.add_child(texte)
+	_croix_annonce(p)
 	_racine.add_child(p)
 	p.reset_size()
 	_cuire_panneau(p)
@@ -599,6 +601,94 @@ func celebrer(c: Dictionary) -> void:
 	tw.tween_callback(p.queue_free)
 	_tween_bandeau = tw
 	_suivre_bandeau()
+
+
+## Largeur du tableau et du texte d'une annonce, en unités d'interface.
+const LARGEUR_ANNONCE := 260
+
+
+## Le haut d'une annonce : un morceau de décor de la cinématique (« tableau » : image et zone
+## [x, y, largeur, hauteur] en pixels de l'image, 520 de large) dans un cadre aux couleurs de l'âge ;
+## sans tableau, l'icône posée sur le fond clair des bâtiments.
+func _image_annonce(boite: Control, c: Dictionary) -> void:
+	if not c.has("tableau"):
+		if c.has("icone"):
+			var ic := TextureRect.new()
+			ic.texture = Donnees.texture(str(c["icone"]))
+			ic.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
+			ic.set_anchors_preset(Control.PRESET_FULL_RECT)
+			ic.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			_vignette(boite).add_child(ic)
+		return
+	var h := _habillage()
+	var z: Array = c["tableau"]["zone"]
+	var e := float(Donnees.ECHELLE_ART)
+	var vue := AtlasTexture.new()
+	vue.atlas = Donnees.texture(str(c["tableau"]["image"]))
+	# la texture compte en unités : deux pixels d'art par unité
+	vue.region = Rect2(z[0] / e, z[1] / e, z[2] / e, z[3] / e)
+	var parent := boite
+	for teinte in [h.get("trait_ombre", "brun_1"), h.get("trait", "terre_4"), h.get("trait_ombre", "brun_1")]:
+		var filet := StyleBoxFlat.new()
+		filet.bg_color = Donnees.couleur(str(teinte))
+		filet.set_content_margin_all(1)
+		var cadre := PanelContainer.new()
+		cadre.add_theme_stylebox_override("panel", filet)
+		cadre.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		parent.add_child(cadre)
+		parent = cadre
+	var image := TextureRect.new()
+	image.name = "Tableau"
+	image.texture = vue
+	image.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	parent.add_child(image)
+
+
+## Le titre d'une annonce, centré entre deux bouts de la frise de l'âge.
+func _titre_annonce(boite: Control, texte: String) -> void:
+	var h := _habillage()
+	var ligne := HBoxContainer.new()
+	ligne.add_theme_constant_override("separation", 8)
+	ligne.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	boite.add_child(ligne)
+	var titre := Label.new()
+	titre.text = texte
+	titre.add_theme_font_size_override("font_size", 18)
+	titre.add_theme_color_override("font_color", Donnees.couleur(str(h.get("titre", "ciel_4"))))
+	titre.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	titre.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	ligne.add_child(titre)
+	if not h.has("fenetre_frise"):
+		return
+	titre.size_flags_horizontal = Control.SIZE_FILL
+	for place in [0, 2]:
+		var frise := _motif(h["fenetre_frise"], Vector2(8, 6))
+		frise.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		frise.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		ligne.add_child(frise)
+		ligne.move_child(frise, place)
+
+
+## La petite croix rouge de toutes les fenêtres : l'annonce part d'elle-même, ou tout de suite.
+func _croix_annonce(p: PanelContainer) -> void:
+	var coin := Control.new()
+	coin.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	p.add_child(coin)
+	var croix := TextureButton.new()
+	croix.name = "CroixFermer"
+	croix.texture_normal = Donnees.texture("ui/fermer_croix.png")
+	croix.texture_pressed = Donnees.texture("ui/fermer_croix_presse.png")
+	croix.ignore_texture_size = true
+	croix.stretch_mode = TextureButton.STRETCH_KEEP_CENTERED
+	croix.focus_mode = Control.FOCUS_NONE
+	croix.tooltip_text = "Fermer"
+	croix.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	croix.offset_left = -3
+	croix.offset_right = 23
+	croix.offset_top = -23
+	croix.offset_bottom = 3
+	croix.pressed.connect(p.queue_free)
+	coin.add_child(croix)
 
 
 var _tween_bandeau: Tween
@@ -735,10 +825,30 @@ func _cuire_panneau(p: PanelContainer) -> void:
 	var cuit := StyleBoxTexture.new()
 	var marge: int = int(sb.get_meta("marge_px", sb.texture_margin_left))
 	cuit.texture = cuire_9_tranches(sb.texture, marge, p.size)
+	if sb.has_meta("couronne"):
+		cuit.texture = _couronner(cuit.texture, str(sb.get_meta("couronne")), marge)
 	for cote in [SIDE_LEFT, SIDE_TOP, SIDE_RIGHT, SIDE_BOTTOM]:
 		cuit.set_content_margin(cote, sb.get_content_margin(cote))
 	cuit.modulate_color = sb.modulate_color
 	p.add_theme_stylebox_override("panel", cuit)
+
+
+## Un cadre cuit, son fronton posé au milieu du haut ; un petit panneau, trop étroit, s'en passe.
+func _couronner(cadre: ImageTexture, chemin: String, marge: int) -> ImageTexture:
+	var motif: Image = Donnees.image_art(chemin)
+	var taille: Vector2i = cadre.get_image().get_size()
+	if taille.x < marge * 2 + motif.get_width() * 2 or taille.y < motif.get_height() * 5:
+		return cadre
+	var cle := "couronne|%s|%s" % [chemin, cadre.get_rid()]
+	if not _cadres_cuits.has(cle):
+		var img := cadre.get_image()
+		motif = motif.duplicate()
+		motif.convert(Image.FORMAT_RGBA8)
+		img.blend_rect(motif, Rect2i(Vector2i.ZERO, motif.get_size()), Vector2i((taille.x - motif.get_width()) / 2, 0))
+		var t := ImageTexture.create_from_image(img)
+		t.set_size_override(taille / Donnees.ECHELLE_ART)
+		_cadres_cuits[cle] = t
+	return _cadres_cuits[cle]
 
 
 ## Boutons dont l'infobulle rappelle la touche de l'action (mise à jour si le joueur change ses touches).
@@ -1218,7 +1328,7 @@ func _maj_stock() -> void:
 ## Rangée visuelle de ressources : icône + nombre pour chacune (le nom en infobulle).
 ## Sert au stock, aux coûts de recherche et aux recettes : le moins de texte possible à lire.
 ## « explique » : toucher une ressource ouvre sa page du livre (comment l'obtenir).
-func _rangee_ressources(parent: Control, quantites: Dictionary, couleur := "ciel_4", explique := false, au_poids := false) -> HBoxContainer:
+func _rangee_ressources(parent: Control, quantites: Dictionary, couleur := "ciel_4", explique := false) -> HBoxContainer:
 	var rangee := HBoxContainer.new()
 	rangee.add_theme_constant_override("separation", 5)
 	rangee.mouse_filter = Control.MOUSE_FILTER_PASS
@@ -1239,8 +1349,6 @@ func _rangee_ressources(parent: Control, quantites: Dictionary, couleur := "ciel
 			paire.add_child(ic)
 		var l := Label.new()
 		l.text = str(int(quantites[id])) if chemin != "" else "%d %s" % [int(quantites[id]), Donnees.nom_ressource(id)]
-		if au_poids and Donnees.texte_pese(id, int(quantites[id])) != "":
-			l.text = Donnees.texte_pese(id, int(quantites[id]))      # chez les marchands, le métal se pèse
 		l.add_theme_font_size_override("font_size", 10)
 		l.add_theme_color_override("font_color", _encre(couleur))
 		paire.add_child(l)
@@ -1415,6 +1523,19 @@ func utiliser_main() -> void:
 		var a := _panneau.find_child("Atelier", true, false)
 		if a:
 			a.poser(id)
+
+
+## Une gorgée à la gourde : la case au bout de la barre, ou la touche « boire ».
+func boire() -> void:
+	if partie == null or partie.humain == null or not Etat.vivant or Etat.gourde_portee() == "":
+		return
+	if not Etat.boire_gourde():
+		secouer(barre.gourde())
+		return
+	rebondir(barre.gourde())
+	icone_au_dessus(partie.humain, "ui/besoin_eau.png")
+	if not partie.humain.occupe():
+		partie.humain.geste(0.9, Callable(), null, "boire")
 
 
 ## Le vivre mangé s'élève au-dessus du personnage ; rassasié, la case tremble et rien n'est perdu.
@@ -1918,6 +2039,9 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action("suivant"):
 		partie.selectionner_suivant()
 		maj_tribu()
+	elif event.is_action("boire"):
+		boire()
+		get_viewport().set_input_as_handled()
 	elif event.is_action("utiliser"):
 		utiliser_main()
 	elif event.is_action("vitesse"):
@@ -2956,6 +3080,8 @@ func _noter_retour() -> void:
 			_livre_retour = ["savoir", _panneau_arg, "ui/icone_arbre.png", "Retour au savoir"]
 		"camp":
 			_livre_retour = ["camp", null, "ui/icone_camp.png", "Retour aux bâtiments"]
+		"echange":
+			_livre_retour = ["echange", _panneau_arg, "ui/ressources/balance.png", "Retour au marchand"]
 		_:
 			_livre_retour = []
 
@@ -3104,8 +3230,7 @@ var _recettes_neuves: Dictionary = {}
 func _style_sac() -> StyleBoxTexture:
 	var s := StyleBoxTexture.new()
 	s.texture = Donnees.texture("ui/sac_panneau.png")
-	s.set_texture_margin_all(14)
-	s.set_meta("marge_px", 28)        # coins de 28 pixels fins (disques d'os) pour le cadre cuit
+	_regler_coins(s, _habillage(), 28)        # coins de 28 pixels fins (disques d'os) pour le cadre cuit
 	s.axis_stretch_horizontal = StyleBoxTexture.AXIS_STRETCH_MODE_TILE_FIT
 	s.axis_stretch_vertical = StyleBoxTexture.AXIS_STRETCH_MODE_TILE_FIT
 	s.set_content_margin_all(15)
@@ -3762,7 +3887,10 @@ func _remplir_camp(boite: Control) -> void:
 	_avis_camp.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	_avis_camp.visible = false
 	var grille := GridContainer.new()
-	grille.columns = 4
+	# quatre par ligne ; cinq quand la tête s'allonge des comptes de la cité, sans colonne vide à droite
+	var pas := 80.0        # une carte de 76 et l'écart
+	grille.columns = clampi(ceili((tete.get_combined_minimum_size().x + 4.0) / pas - 0.15), 4, maxi(4, int((_taille_ecran().x - 60.0) / pas)))
+	grille.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	grille.add_theme_constant_override("h_separation", 4)
 	grille.add_theme_constant_override("v_separation", 4)
 	boite.add_child(grille)
@@ -4547,8 +4675,6 @@ func _suivre_anneau() -> void:
 	_anneau.position = (ecran / scale - Vector2(0, 14)).round()
 
 
-## Marchands (caravane, comptoir) : on choisit son échange. Une rangée par offre, en icônes : ce
-## qu'on donne, une flèche, ce qu'on reçoit ; grisée quand le stock ne suffit pas.
 ## Fenêtre d'un bâtiment de production ou de transformation (scripts/fenetre_poste.gd).
 const ScPoste := preload("res://scripts/fenetre_poste.gd")
 var fenetres_postes := true      # le joueur automatique d'équilibrage les éteint
@@ -4572,6 +4698,7 @@ func _remplir_poste(boite: Control, poste) -> void:
 	f.construire(self, poste)
 
 
+## Marchands (caravane, comptoir) : on choisit la marchandise, puis son prix (scripts/fenetre_echange.gd).
 func ouvrir_echange(poste: Node) -> void:
 	_ouvrir("echange", poste)
 
@@ -4580,45 +4707,10 @@ func _remplir_echange(boite: Control, poste) -> void:
 	if not is_instance_valid(poste):
 		fermer_panneau()
 		return
-	var nom := str(poste.def.get("nom", "Échanger"))
-	_titre(boite, nom.left(1).to_upper() + nom.substr(1))
-	# beaucoup d'offres une fois les poids et la monnaie connus : deux colonnes, puis trois
-	var offres: Array = poste.offres()
-	var liste := GridContainer.new()
-	liste.columns = 1 if offres.size() <= 7 else (2 if offres.size() <= 16 else 3)
-	liste.add_theme_constant_override("h_separation", 4)
-	liste.add_theme_constant_override("v_separation", 3)
-	boite.add_child(liste)
-	for t in offres:
-		var ok: bool = Etat.possede(t.get("entree", {}))
-		var b := Button.new()
-		b.focus_mode = Control.FOCUS_NONE
-		b.custom_minimum_size = Vector2(200 if liste.columns == 1 else 128, 22)
-		b.disabled = not ok
-		b.tooltip_text = "Il manque : " + Etat.manquants(t.get("entree", {})) if not ok else "Échanger"
-		expliquer(b, func(): return "Il manque : " + Etat.manquants(t.get("entree", {})))
-		var rang := HBoxContainer.new()
-		rang.alignment = BoxContainer.ALIGNMENT_CENTER
-		rang.add_theme_constant_override("separation", 6)
-		rang.set_anchors_preset(Control.PRESET_FULL_RECT)
-		rang.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		b.add_child(rang)
-		var donne := _rangee_ressources(rang, t.get("entree", {}), "ciel_4" if ok else "fruit_2", false, true)
-		donne.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		var fleche := Label.new()
-		fleche.text = "›"
-		fleche.add_theme_color_override("font_color", _encre("ciel_4"))
-		fleche.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		rang.add_child(fleche)
-		var recoit := _rangee_ressources(rang, t.get("sortie", {}), "ciel_4", false, true)
-		recoit.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		if not ok:
-			rang.modulate = Color(1, 1, 1, 0.55)
-		b.pressed.connect(func():
-			if poste.echanger(t):
-				Sons.interface("ouvrir")
-			_remplir.call_deferred(poste))
-		liste.add_child(b)
+	var f := preload("res://scripts/fenetre_echange.gd").new()
+	f.name = "Echange"
+	boite.add_child(f)
+	f.construire(self, poste)
 
 
 ## Fiche dépliée (tous les détails) ou réduite à son résumé ; toute fiche s'ouvre réduite.

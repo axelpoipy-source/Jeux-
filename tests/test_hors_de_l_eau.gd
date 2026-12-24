@@ -64,7 +64,8 @@ func _jouer() -> void:
 	var rives := _rives(5)
 	print("rives : ", rives.keys())
 	verifier(rives.has(3) and (rives.has(1) or rives.has(2)), "il y a une rivière et une eau calme à sonder")
-	var recettes: Array = Donnees_().recettes.filter(func(r): return r.get("camp", false) and r.has("place_objet") and not r.has("remplace"))
+	var recettes: Array = Donnees_().recettes.filter(func(r): return r.get("camp", false) and r.has("place_objet") and not r.has("remplace") \
+			and not Donnees_().objets[r["place_objet"]].get("traverse", false))      # le pont, lui, enjambe l'eau
 	var acceptes := 0
 	var mouilles := {}
 	var creatifs := {}

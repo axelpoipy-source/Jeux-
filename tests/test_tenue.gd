@@ -249,7 +249,7 @@ func _fenetre() -> void:
 	verifier(E.tenue["corps"] == "vetement_leger", "le suivant attend dans le sac")
 	p.hud.basculer("sac")
 	await _images(60)
-	verifier(_bouton("emplacement", "tete") == null, "la tête ne se montre pas avant d'avoir de quoi la couvrir")
+	verifier(_bouton("emplacement", "tete") != null, "la tête a sa place dès le début : les bonnets viennent tôt")
 	verifier(_bouton("ressource", "vetement_leger") == null, "ce qu'on porte n'est plus dans les cases du sac")
 	await _clic(_centre(_bouton("ressource", "vetement_chaud")))
 	verifier(E.tenue["corps"] == "vetement_chaud" and _bouton("ressource", "vetement_leger") != null, "toucher un vêtement l'enfile, l'autre revient au sac")

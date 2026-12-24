@@ -7,6 +7,8 @@ extends Node2D
 ## qu'on leur a confiée (data/camp.json « taches ») : bois, cueillette, chasse, pierres, bâtir,
 ## cuisine, artisanat, culture.
 
+const DansLEau := preload("res://scripts/dans_l_eau.gd")
+
 var membre_id := 0
 var carte: Node = null
 var partie: Node = null
@@ -20,8 +22,10 @@ var cible_objet: Node = null
 var _geste_restant := 0.0
 var _geste_fin: Callable
 var _enfant := false
+var _epoque := ""                    # époque de son habit (scripts/tenues_epoque.gd)
 var _feuille := ""                   # dessin porté en ce moment (data/sommeil.json « gens »)
 var _tenue := ""
+var _coiffe := ""                     # ce qu'il a sur la tête (scripts/coiffe.gd)
 var _revoir_tenue := 0.0
 var _cadences: Dictionary = {}       # animation -> [images par unité parcourue, fps]
 var vue := ""                        # « face », « dos » ou « » (profil), voir FabriqueSprites.vue
@@ -79,6 +83,7 @@ func configurer(k: Node, p: Node, id: int, pos: Vector2) -> void:
 	var soif: Array = Donnees.camp.get("travail", {}).get("boire_au_camp", {}).get("premiere_s", [0, 0])
 	_soif = _rng.randf_range(float(soif[0]), float(soif[1]))
 	mettre_a_jour_apparence()
+	Etat.equipement_change.connect(func(): _revoir_tenue = 0.0)      # ce qu'on enfile se voit aussitôt
 
 
 ## Feuille du membre selon son âge et le vêtement porté (même règle que la vue de côté).
@@ -88,15 +93,19 @@ func mettre_a_jour_apparence() -> void:
 		return
 	var enfant := not Etat.est_adulte(m)
 	var tenue := Etat.vetement_porte(m)
-	if sprite != null and enfant == _enfant and tenue == _tenue:
+	var epoque := TenuesEpoque.de_l_habit(tenue, TenuesEpoque.actuelle())
+	var coiffe := Etat.coiffe_portee(m)
+	if sprite != null and enfant == _enfant and tenue == _tenue and epoque == _epoque and coiffe == _coiffe:
 		return
+	_epoque = epoque
+	_coiffe = coiffe
 	_enfant = enfant
 	_tenue = tenue
 	var pop: Dictionary = Donnees.population
 	var decl: Dictionary = Donnees.personnage["sprite"].duplicate(true)
 	var v: Variant = pop["variante_enfant"] if enfant else pop["variantes"][int(m["variante"]) % pop["variantes"].size()]
 	if v is Dictionary and v.has("tenues"):
-		v = v["tenues"].get(tenue, v["tenues"][""])
+		v = TenuesEpoque.choisir(v["tenues"], tenue, epoque)
 	if v is Dictionary:
 		decl = v.duplicate(true)
 	else:
@@ -108,8 +117,8 @@ func mettre_a_jour_apparence() -> void:
 	_decale = false
 	var ancien := sprite
 	sprite = FabriqueSprites.creer(decl)
-	if not enfant:
-		sprite.material = Apparence.materiau(int(m["variante"]), m.get("apparence", {}))
+	sprite.material = Apparence.materiau_membre(m, not enfant, epoque, tenue)
+	Coiffe.poser(sprite, decl, coiffe)
 	if ancien:
 		sprite.flip_h = ancien.flip_h
 		ancien.queue_free()
@@ -466,7 +475,7 @@ func _montrer_tenu() -> bool:
 	var src: Array = _sources.get(String(sprite.animation), [])
 	if src.is_empty():
 		return false
-	var suivi: Array = Donnees.outils_en_main.get("repos", {}).get(src[0], {}).get(str(src[1]), [])
+	var suivi: Array = Donnees.outils_en_main.get("repos", {}).get(TenuesEpoque.origine(src[0]), {}).get(str(src[1]), [])
 	var eau := get_node_or_null("DansLEau")
 	if sprite.frame >= suivi.size() or (eau != null and str(eau.bateau) != ""):
 		return false
@@ -821,8 +830,9 @@ func _vers_la_cible(delta: float) -> void:
 				sprite.play(_nom_repos())
 				_agir(o)
 				return
+		# par le pont si l'eau barre la route, par la porte si c'est un mur
+		var etape: Vector2 = carte.enceinte.vers(self, _etape(cible, delta))
 		var vers := cible - position
-		var etape: Vector2 = carte.enceinte.vers(self, cible)      # par la porte, si un mur barre la route
 		if etape != cible:
 			vers = etape - position
 		elif vers.length() < 1.5:
@@ -830,7 +840,6 @@ func _vers_la_cible(delta: float) -> void:
 			sprite.play(_nom_repos())
 			_arrive()
 			return
-		vers = _etape(etape, delta) - position
 		var avant := position
 		_marcher(vers.normalized(), delta, vers.length(), _allure if cible_objet != null else 1.0)
 		# coincé contre un obstacle : on agit si l'objet est assez près, sinon on renonce
@@ -1076,8 +1085,8 @@ func _suivre_meneur(delta: float) -> void:
 			sprite.play(_nom_repos())
 		return
 	court = vers.length() > ecart * 3.0
-	# le mur d'abord, puis l'eau : on le rejoint par la porte et par le pont
-	var etape := _etape(carte.enceinte.vers(self, m.position), delta)
+	# il a passé l'eau : on le rejoint par le pont ; une clôture entre nous : par sa porte
+	var etape: Vector2 = carte.enceinte.vers(self, _etape(m.position, delta))
 	if etape != m.position:
 		vers = etape - position
 		ecart = 0.0
@@ -1134,6 +1143,8 @@ func _marcher(dir: Vector2, delta: float, max_d := INF, allure := 1.0) -> void:
 	# un sac plus lourd que ce qu'on peut porter : on marche au ralenti
 	if selectionne and Etat.trop_charge():
 		f *= float(Etat.portage().get("vitesse_trop_charge", 1.0))
+	if selectionne:
+		f *= Etat.allure_gourde()
 	if selectionne and Etat.creatif:
 		f *= float(Etat.monde_creatif.get("allure", 1))
 	var pas := minf(vitesse * f * carte.vitesse_a(position) * delta, max_d)
@@ -1159,7 +1170,8 @@ func _marcher(dir: Vector2, delta: float, max_d := INF, allure := 1.0) -> void:
 		sprite.flip_h = dir.x < 0.0
 	var anim := "course" if court and sprite.sprite_frames.has_animation("course") else "marche"
 	if en_bateau() and sprite.sprite_frames.has_animation("ramer"):
-		anim = "ramer"
+		# sous voile, il tient la barre au lieu de ramer
+		anim = "ramer_repos" if DansLEau.voile_hissee() and sprite.sprite_frames.has_animation("ramer_repos") else "ramer"
 		vue = ""
 	else:
 		# de dos en montant, de face en descendant, de profil en travers (le pas réel compte,
@@ -1169,10 +1181,11 @@ func _marcher(dir: Vector2, delta: float, max_d := INF, allure := 1.0) -> void:
 		anim = FabriqueSprites.nom(sprite, anim, vue)
 	if sprite.animation != anim:
 		sprite.play(anim)
-	Sons.pas(self, p.distance_to(position), anim, sprite.frame)
+	if anim != "ramer_repos":
+		Sons.pas(self, p.distance_to(position), anim, sprite.frame)
 	if anim == "course" and carte.effets:
 		carte.effets.pas(self, "course")
-	if anim == "ramer":
+	if anim.begins_with("ramer"):
 		sprite.speed_scale = 1.0
 		position = p
 		return

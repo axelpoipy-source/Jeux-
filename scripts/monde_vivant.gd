@@ -321,7 +321,19 @@ func etat_site(s: Dictionary, t: float) -> Dictionary:
 	e["batiments"] = liste
 	e["habitants"] = mini(int(e["habitants"]), 16)
 	e["stade"] = _stade(e["batiments"].size() + 1)
+	e["epoque"] = _epoque_habits(s, t)
 	return e
+
+
+## L'époque des habits du village s : celle du joueur, avec un peu de retard (chacun le sien).
+func _epoque_habits(s: Dictionary, t: float) -> String:
+	var res := ""
+	var d: Array = TenuesEpoque.conf()["voisins"]["delai_jours"]
+	for ep in TenuesEpoque.conf()["epoques"]:
+		var u := float(absi(hash([Etat.graine, s["cle"], "habits", ep["id"]])) % 1000) / 1000.0
+		if float(maitrises.get(ep["savoir"], INF)) + lerpf(float(d[0]), float(d[1]), u) * jour_s() <= t:
+			res = ep["id"]
+	return res
 
 
 func _stade(n: int) -> Dictionary:
@@ -370,7 +382,7 @@ func maj() -> void:
 		var e := etat_site(s, t)
 		if not e["actif"]:
 			continue
-		var sig := str([e["centre"], e["batiments"], e["habitants"], e["outil"], e["enceinte"], _passages(s).size() if e["enceinte"] != "" and _construits.has(s["cle"]) else 0])
+		var sig := str([e["centre"], e["batiments"], e["habitants"], e["outil"], e["epoque"], e["enceinte"], _passages(s).size() if e["enceinte"] != "" and _construits.has(s["cle"]) else 0])
 		var deja: Dictionary = _construits.get(s["cle"], {})
 		if deja.get("sig", "") != sig and _hors_de_vue(s["centre"], hp):
 			_construire(s, e, sig)
@@ -607,6 +619,9 @@ func _poser_habitants(s: Dictionary, e: Dictionary, b: Dictionary) -> void:
 				break
 		var o: Node2D = Habitant.new()
 		carte.objets.add_child(o)
+		o.epoque_habit = e["epoque"]
+		if e["epoque"] != "" and climat == "tempere":
+			o.coupe_habit = "chaud" if i % int(TenuesEpoque.conf()["voisins"]["chaud_un_sur"]) == 1 else "leger"
 		o.configurer(carte.def_carte(id), "", p, carte)
 		o._origine = s["centre"]
 		carte._teinter(o)
@@ -676,6 +691,8 @@ func routes(hp: Vector2, t: float) -> Array:
 			res.append({"cle": cle, "a": x, "b": y, "points": pts,
 				"t": maxf(x["t"], y["t"]), "pavee": maxf(x["t_pavee"], y["t_pavee"]),
 				"marchands": mini(x["marchands"], y["marchands"]), "t_marchands": maxf(x["t_marchands"], y["t_marchands"])})
+	if carte.cite != null and carte.cite.existe():
+		res.append_array(carte.cite.diplomatie.caravanes.pistes())      # celles que nos caravanes ont ouvertes
 	return res
 
 

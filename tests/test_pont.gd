@@ -162,6 +162,17 @@ func _jouer() -> void:
 	verifier(k.par_un_pont(cote, but).distance_to(a) < 1.0, "qui vient de l'autre rive est mené à l'entrée du pont")
 	verifier(k.par_un_pont(a, but).distance_to(b) < 1.0 or k.par_un_pont(a, but) == but, "puis à sa sortie")
 
+	# --- une route pavée de la cité le passe, et s'accroche à son bout
+	if E.cite.get("quartiers") == null:
+		E.cite["quartiers"] = []
+	var routes: Node = k.cite.routes
+	var trace_ := PackedVector2Array()
+	for i in 21:
+		trace_.append((a - axe * 30.0).lerp(b + axe * 14.0, i / 20.0))
+	var plan: Dictionary = routes.preparer(trace_, [])
+	verifier(plan["arret"] == "" and Array(plan["pts"]).any(func(q): return k.eau_bloque(q)), "une route pavée passe le pont")
+	verifier(routes._accroche(a + axe.orthogonal() * 4.0).distance_to(a) < 1.0, "elle se raccorde au bout du pont")
+
 	# --- sauvegarde : il reste ; une partie d'avant garde aussi ses ponts
 	var d: Dictionary = JSON.parse_string(JSON.stringify(k.vers_dict()))
 	verifier(d["places"].any(func(e): return e["id"] == "pont_rondins" and e["etat"]["pont"].size() == 4), "le pont est dans la sauvegarde")

@@ -414,13 +414,13 @@ func rect_de(id: String, p: Vector2) -> Rect2:
 
 ## Rectangle « au sol » du dessin d'un objet de la carte (ce qui compte pour ne pas chevaucher).
 func _rect_objet(o: Node) -> Rect2:
+	var bouts := Pont.du(o)
+	if not bouts.is_empty():      # d'un pont, seules ses deux entrées gênent : le reste est sur l'eau
+		return Rect2(bouts[0] - Vector2(13, 11), Vector2(26, 22))
 	var cl: Dictionary = partie.monde.enceinte._de(o)
 	if not cl.is_empty():      # une clôture ne prend que son pied : on bâtit tout contre elle
 		var t := Enceinte.pas() * (2.0 if cl["role"] == "porte" else 0.9)
 		return Rect2(o.position - Vector2(t, t) / 2.0, Vector2(t, t))
-	var bouts := Pont.du(o)
-	if not bouts.is_empty():      # d'un pont, seules ses deux entrées gênent : le reste est sur l'eau
-		return Rect2(bouts[0] - Vector2(13, 11), Vector2(26, 22))
 	if not o.chantier.is_empty():
 		# un chantier tient déjà la place du bâtiment qu'il deviendra
 		var rc := recette(o.chantier.get("recette", ""))
@@ -890,6 +890,30 @@ func deplacer_chantier(o: Node, p: Vector2) -> Node:
 	return neuf
 
 
+## Un pont déplacé change de longueur : ce que le nouveau ne demande pas revient.
+func _deplacer_pont(o: Node, r: Dictionary, p: Vector2) -> Node:
+	var ce: Dictionary = o.chantier.duplicate(true)
+	reservations.erase(o)
+	var ou: Vector2 = o.position
+	partie.monde.retirer_objet(o)
+	var neuf := _chantier_de_pont(recette(str(r["id"]).get_slice("@", 0)), p, ce)
+	if neuf == null:
+		_rendre(ce.get("pris", {}), ou)
+		return null
+	var cout: Dictionary = recette(ce["recette"])["cout"]
+	var trop := {}
+	for id in ce["depose"]:
+		var n := int(ce["depose"][id]) - int(cout.get(id, 0))
+		if n > 0:
+			trop[id] = n
+			ce["depose"][id] = int(cout.get(id, 0))
+			ce["pris"][id] = maxi(0, int(ce["pris"].get(id, 0)) - n)
+	_rendre(trop, ou)
+	neuf.maj_plan()
+	partie.monde.noter_etat(neuf)
+	return neuf
+
+
 ## Le tracé d'une palissade (scripts/trace_enceinte.gd) : liste = [[case x, case y, porte ?]…]. Chaque case
 ## devient un plan ; une section déjà plantée qui change de rôle est défaite et rend son bois. En mode
 ## créatif, tout est planté aussitôt.
@@ -938,28 +962,6 @@ func poser_enceinte(famille: String, liste: Array) -> void:
 		Etat.essayer("fait:chantier")
 		en.suite.call_deferred(premier)
 	_maj_effets()
-## Un pont déplacé change de longueur : ce que le nouveau ne demande pas revient.
-func _deplacer_pont(o: Node, r: Dictionary, p: Vector2) -> Node:
-	var ce: Dictionary = o.chantier.duplicate(true)
-	reservations.erase(o)
-	var ou: Vector2 = o.position
-	partie.monde.retirer_objet(o)
-	var neuf := _chantier_de_pont(recette(str(r["id"]).get_slice("@", 0)), p, ce)
-	if neuf == null:
-		_rendre(ce.get("pris", {}), ou)
-		return null
-	var cout: Dictionary = recette(ce["recette"])["cout"]
-	var trop := {}
-	for id in ce["depose"]:
-		var n := int(ce["depose"][id]) - int(cout.get(id, 0))
-		if n > 0:
-			trop[id] = n
-			ce["depose"][id] = int(cout.get(id, 0))
-			ce["pris"][id] = maxi(0, int(ce["pris"].get(id, 0)) - n)
-	_rendre(trop, ou)
-	neuf.maj_plan()
-	partie.monde.noter_etat(neuf)
-	return neuf
 
 
 # ------------------------------------------------------------------ déconstruire (Axel, 23/12)
@@ -1057,14 +1059,14 @@ var _plans: Dictionary = {}     # place_objet -> silhouette pâle et planche des
 ## Pièces du bâtiment de la recette r, dans l'ordre de construction, une par unité de ressource
 ## (data/chantiers.json, fabriqué par outils/assets_chantiers.py).
 func pieces(r: Dictionary) -> Array:
+	if Pont.est(r):
+		return Pont.pieces(r)
 	if not Enceinte.cloture_de(r).is_empty():
 		var res := []
 		for id in r["cout"]:
 			for i in int(r["cout"][id]):
 				res.append({"ressource": id})
 		return res
-	if Pont.est(r):
-		return Pont.pieces(r)
 	return Donnees.chantiers.get(str(r.get("place_objet", "")), {}).get("pieces", [])
 
 

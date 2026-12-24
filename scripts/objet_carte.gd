@@ -8,6 +8,9 @@ var def: Dictionary = {}
 var cle := ""                 # identifiant stable dans la carte (morceau:rang), "" si posé par le joueur
 var carte: Node = null
 var sprite: AnimatedSprite2D = null
+var epoque_habit := "*"          # personne : époque de son habit ("*" : celle du joueur) ; à dire avant configurer()
+var coupe_habit := ""            # « leger » ou « chaud » ("" : selon son dessin)
+var feuille_portee := ""         # personne : feuille de son habit
 var _vue := ""                # vue d'un humain de la carte : « face », « dos » ou profil
 var usages := 0
 var blessures := 0            # coups encaissés par une bête (data/chasse.json)
@@ -65,7 +68,9 @@ func configurer(d: Dictionary, c: String, pos: Vector2, k: Node) -> void:
 			# plusieurs feuilles possibles (entrées de grotte…) : la graine choisit
 			decl = decl.duplicate()
 			var vs: Array = decl["variantes"]
-			if decl.get("variante_selon_place", false):      # les maisons d'une même ville diffèrent
+			# les maisons d'une même ville diffèrent ; de même tout ce qui est posé sans numéro d'ordre
+			# (silex autour du départ, critique du 24/12 : tous avaient le même dessin)
+			if decl.get("variante_selon_place", false) or c == "":
 				decl["feuille"] = vs[absi(hash([Etat.graine, "variante", Vector2i(position)])) % vs.size()]
 			else:
 				decl["feuille"] = vs[_rng.randi_range(0, vs.size() - 1)]
@@ -74,7 +79,16 @@ func configurer(d: Dictionary, c: String, pos: Vector2, k: Node) -> void:
 		if monte:
 			decl = decl.duplicate()
 			decl["feuille"] = Donnees.chantiers[def["id"]]["dessin"]
-		sprite = FabriqueSprites.creer(decl)
+		# les gens de rencontre (nomades, voisins, marchands) portent l'habit de leur époque
+		var gens := TenuesEpoque.est_une_personne(str(decl.get("feuille", "")))
+		if gens:
+			var ep: String = TenuesEpoque.actuelle() if epoque_habit == "*" else epoque_habit
+			decl = TenuesEpoque.habiller(decl, ep, coupe_habit if coupe_habit != "" else TenuesEpoque.coupe_de(decl["feuille"]))
+			sprite = FabriqueSprites.creer(decl)
+			sprite.material = Apparence.materiau(-1, {}, ep, hash([Etat.graine, c, position]))
+			feuille_portee = decl["feuille"]
+		else:
+			sprite = FabriqueSprites.creer(decl)
 		_offset_sol = sprite.offset.y
 		_largeur = float(def["sprite"]["cadre"][0])
 		add_child(sprite)
@@ -148,7 +162,7 @@ func a_plat() -> bool:
 
 
 ## Objet qui n'existe pas encore à l'époque du joueur (« visible_si » : technologie, états) : les
-## caravanes de marchands d'étain ne parcourent la carte qu'une fois le bronze maîtrisé. La place est
+## caravanes de marchands ne parcourent la carte qu'une fois le bronze maîtrisé. La place est
 ## tirée de la graine dès le début ; l'objet paraît quand le savoir est là.
 func _maj_visible_si() -> void:
 	var c: Dictionary = def["visible_si"]
@@ -455,7 +469,7 @@ func _transformations_connues() -> Array:
 
 ## Un geste au poste : la première transformation possible (entrée du stock -> sortie au stock).
 ## Un poste dont on ne connaît encore aucune transformation mais qui déclare « sans_savoir »
-## (les marchands d'étain croisés avant de savoir commercer) dit son message et émet son événement.
+## (les marchands croisés avant de savoir commercer) dit son message et émet son événement.
 func _travailler(acteur_id := -1) -> void:
 	var connues := _transformations_connues()
 	var ss: Dictionary = def["camp"].get("sans_savoir", {})
@@ -828,6 +842,8 @@ func _agir(acteur_id: int, meneur: bool) -> void:
 		Etat.ajouter(recolte)
 	Etat.essayer("fait:" + ("chasser" if abattue else str(def.get("action", ""))))
 	Etat.appliquer_besoins(def.get("effet_besoins", {}), acteur_id)
+	if str(def.get("action", "")) == "boire" and float(def.get("effet_besoins", {}).get("eau", 0)) > 0.0:
+		Etat.remplir_gourde(acteur_id)
 	if def.has("prolongation_s"):
 		vie += float(def["prolongation_s"]) * Technologies.modificateur(def.get("modificateur_duree", ""))
 	if not recolte.is_empty():
