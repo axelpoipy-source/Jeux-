@@ -5,6 +5,7 @@ extends Node
 ## du bloc « camp » des objets (data/objets/) et des recettes « camp » (data/recettes/).
 
 const ObjetCarte := preload("res://scripts/objet_carte.gd")
+const Aqueduc := preload("res://scripts/aqueduc.gd")
 
 var partie: Node = null
 var reservations: Dictionary = {}    # objet visé -> id du villageois qui y va (pas deux sur le même)
@@ -495,6 +496,9 @@ func place_valide(r: Dictionary, p: Vector2, sauf: Node = null) -> Dictionary:
 	var sol := Rect2(rect.position.x, rect.end.y - assise, rect.size.x, assise)
 	if carte.cite != null and carte.cite.occupe(rect):
 		return {"ok": false, "raison": "La place est prise."}
+	carte.aqueducs.sauf = sauf
+	if carte.aqueducs.gene(rect):
+		return {"ok": false, "raison": "La place est prise."}
 	for o in carte.places:
 		if not is_instance_valid(o) or o == sauf or not o.visible or not o.def.has("sprite") or _se_pousse(o):
 			continue
@@ -585,6 +589,13 @@ func poser_chantier(r: Dictionary, p: Vector2) -> Node:
 		Etat.dire(v["raison"])
 		return null
 	var carte: Node = partie.monde
+	var trajet := {}
+	if Aqueduc.recette_d_aqueduc(r):
+		carte.aqueducs.sauf = null
+		trajet = carte.aqueducs.chercher(p)
+		if trajet.is_empty():
+			Etat.dire(str(Donnees.aqueduc["refus"]))
+			return null
 	var ancien_id := ""
 	var piece := -1
 	if r.has("remplace"):
@@ -602,6 +613,8 @@ func poser_chantier(r: Dictionary, p: Vector2) -> Node:
 	_faucher(rect_de(r["place_objet"], p).grow(2.0))
 	var o: Node = carte.placer_objet("chantier", p)
 	o.chantier = {"recette": r["id"], "depose": {}, "pris": {}}
+	if not trajet.is_empty():
+		o.chantier["trajet"] = trajet
 	if ancien_id != "":
 		o.chantier["ancien"] = ancien_id
 	if piece >= 0:
@@ -725,7 +738,9 @@ func avancer_cite(o: Node, puiser: Callable) -> bool:
 func _achever(o: Node, r: Dictionary) -> void:
 	var p: Vector2 = o.position
 	partie.monde.retirer_objet(o)
-	partie.interieurs.rendre_piece(partie.monde.placer_objet(r["place_objet"], p), int(o.chantier.get("piece", -1)))
+	var bati: Node = partie.monde.placer_objet(r["place_objet"], p)
+	bati.trajet = o.chantier.get("trajet", {})
+	partie.interieurs.rendre_piece(bati, int(o.chantier.get("piece", -1)))
 	Etat.dire("%s : terminé !" % str(Donnees.objets[r["place_objet"]].get("nom", r["place_objet"])).capitalize())
 	if r.has("evenement"):
 		Etat.signaler(r["evenement"])
@@ -793,6 +808,13 @@ func deplacer_chantier(o: Node, p: Vector2) -> Node:
 	if r.is_empty() or not place_valide(r, p, o)["ok"]:
 		return null
 	var ce: Dictionary = o.chantier
+	if ce.has("trajet"):
+		partie.monde.aqueducs.sauf = o
+		var trajet: Dictionary = partie.monde.aqueducs.chercher(p)
+		if trajet.is_empty():
+			Etat.dire(str(Donnees.aqueduc["refus"]))
+			return null
+		ce["trajet"] = trajet
 	reservations.erase(o)
 	partie.monde.retirer_objet(o)
 	_faucher(rect_de(r["place_objet"], p).grow(2.0))

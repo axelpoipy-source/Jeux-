@@ -596,7 +596,8 @@
     "voisin_thermes",
     "voisin_horloge",
     "voisin_cadran",
-    "voisin_menhir"
+    "voisin_menhir",
+    "voisin_aqueduc"
   ],
   "note_monuments": "Bâtiments qui prennent d'abord les places du cœur de l'établissement (une ville se bâtit autour de sa place) ; les autres suivent l'ordre des paliers.",
   "icone_carte": "ui/mises_a_jour/village.png"

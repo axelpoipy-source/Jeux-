@@ -71,6 +71,7 @@ var perils: Dictionary = {}         # data/perils.json : dangers de la cité (cr
 var livre: Dictionary = {}          # data/livre.json : chapitres du livre (recettes, ressources, bâtiments)
 var creatif: Dictionary = {}        # data/creatif.json : mode créatif (catalogue, réglages du monde, textes)
 var cite: Dictionary = {}           # data/cite.json : la cité (habitants, métiers, quartiers, vue d'en haut)
+var aqueduc: Dictionary = {}        # data/carte/aqueduc.json : de la rivière à la fontaine (scripts/aqueduc.gd)
 var carte: Dictionary = {}          # data/carte/generation.json : carte vue de dessus (terrains, biomes, peuplement)
 var emprises: Dictionary = {}       # data/carte/emprises.json : boîte visible et base de chaque dessin du décor
 var interieurs: Dictionary = {}     # data/carte/interieurs.json : l'intérieur des habitations (pièces, lumière, meubles)
@@ -186,6 +187,7 @@ func charger() -> void:
 	inventaire = _lire(RACINE + "inventaire.json")
 	outils_en_main = _lire(RACINE + "outils_en_main.json")
 	carte = _lire(RACINE + "carte/generation.json")
+	aqueduc = _lire(RACINE + "carte/aqueduc.json")
 	atlas = _lire(RACINE + "carte/atlas.json")
 	symboles_carte = _lire(RACINE + "carte/symboles.json")
 	emprises = _lire(RACINE + "carte/emprises.json").get("objets", {})

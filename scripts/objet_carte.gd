@@ -38,6 +38,7 @@ var _largeur := 16.0
 var index := 0                # pour la géologie (scripts/minage.gd)
 var gisement: Dictionary = {}
 var minage_reste: Dictionary = {}
+var trajet: Dictionary = {}     # fontaine d'aqueduc : par où lui vient l'eau (scripts/aqueduc.gd)
 var chantier: Dictionary = {}   # plan fantôme du camp : {"recette", "depose": {ressource: n}, "pris", "ancien"}
 var piece := -1                 # habitation : rang de sa pièce (scripts/interieurs.gd), -1 tant qu'on n'y est pas entré
 var traits: Dictionary = {}     # flèches plantées dans la bête, à reprendre en la dépeçant : {ressource: nombre}
@@ -2731,6 +2732,8 @@ func vers_dict() -> Dictionary:
 		d["abattue"] = {"butin": _butin.duplicate(), "s": _carcasse_s, "x": position.x, "y": position.y, "gauche": sprite != null and sprite.flip_h}
 	if not chantier.is_empty():
 		d["chantier"] = chantier.duplicate()
+	if not trajet.is_empty():
+		d["trajet"] = trajet.duplicate()
 	if entaille_a >= 0.0:
 		d["entaille_a"] = entaille_a
 	if not contenu.is_empty():
@@ -2753,6 +2756,7 @@ func depuis_dict(d: Dictionary) -> void:
 		eteint = not eteint
 		_maj_eteint()
 	chantier = d.get("chantier", {}).duplicate(true)
+	trajet = d.get("trajet", {}).duplicate(true)
 	piece = int(d.get("piece", -1))
 	contenu.clear()
 	for id in d.get("contenu", {}):

@@ -121,14 +121,6 @@
     "sprites/antiquite/scories_fondeur_2.png",
     "sprites/antiquite/stele_lois.png",
     "sprites/camp/four_fondeur.png",
-    "sprites/chantiers/bains.png",
-    "sprites/chantiers/bas_fourneau.png",
-    "sprites/chantiers/canal.png",
-    "sprites/chantiers/charrette.png",
-    "sprites/chantiers/comptoir.png",
-    "sprites/chantiers/four_pain.png",
-    "sprites/chantiers/maison_briques.png",
-    "sprites/chantiers/stele_lois.png",
     "sprites/outils_main/hache_fer.png",
     "sprites/outils_main/lance_bronze.png",
     "sprites/outils_main/pic_fer.png",
@@ -182,6 +174,14 @@
     "ui/ressources/tablette_argile.png",
     "sprites/interieurs/pendus/lance_bronze.png",
     "sprites/interieurs/pendus/hache_fer.png",
-    "sprites/interieurs/pendus/pic_fer.png"
+    "sprites/interieurs/pendus/pic_fer.png",
+    "sprites/chantiers/maison_briques.png",
+    "sprites/chantiers/stele_lois.png",
+    "sprites/chantiers/four_pain.png",
+    "sprites/chantiers/bains.png",
+    "sprites/chantiers/charrette.png",
+    "sprites/chantiers/canal.png",
+    "sprites/chantiers/comptoir.png",
+    "sprites/chantiers/bas_fourneau.png"
   ]
 }

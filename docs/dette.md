@@ -177,7 +177,7 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
   récolte de tous les champs.
 - Les convois de marchands (marchand + chevaux de bât) errent autour de leur lieu de départ : ils ne vont pas
   d'une ville à l'autre. Le cheval de bât est le cheval sauvage repeint et bâté, de profil seulement.
-- L'aqueduc est un bâtiment du camp : il n'a pas à être relié à une source sur la carte.
+- L'aqueduc part de la rive la plus proche, où une grande roue monte l'eau : pas de source en hauteur ni de pente visible (toutes ses arches ont la même hauteur). Son prix ne dépend pas de sa longueur. Il ne tourne qu'à angle droit. La carte dévoilée ne montre que sa fontaine.
 
 - Âge du bronze complété (23/12) : la maison de briques, la stèle, la balance et le soufflet sont dessinés par code
   faute de crédit PixelLab. Le soufflet à planches est d'une forme plus tardive que les soufflets de peau foulés au pied

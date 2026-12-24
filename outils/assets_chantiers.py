@@ -374,17 +374,16 @@ PLANS["cadran_solaire"] = {
               ("style", P(24, 0, 31, 0, 42, 22, 38, 25, 32, 22, 28, 14))],
     "ordre": [et("pierre", "base", 2, rangs=1), et("pierre", "fut", 2, rangs=2), et("pierre", "tete", 2, rangs=1), et("ostracon", ["disque"], derriere=(["style"], E(34, 19, 16, 8))), et("bois", ["style"])]}
 
-_pil = [P(5, 74, 30, 78, 30, 144, 5, 144), P(38, 70, 60, 62, 62, 128, 34, 128), P(66, 56, 90, 50, 92, 114, 64, 114), P(94, 40, 122, 28, 124, 98, 92, 98)]
+# la fontaine où finit l'aqueduc ; ses arches, elles, se dressent sur la carte (scripts/aqueduc.gd)
 PLANS["aqueduc"] = {
-    "zones": [("haut", TOUT)] + [("pil%d" % i, f) for i, f in enumerate(_pil)] +
-             [("eau", P(4, 60, 108, 6, 118, 10, 16, 70))],
-    "ordre": [et("plan_geometre", None, 1, caches=[[perche(7, 134, 20, 140, 31, 134, w=2), perche(37, 119, 50, 125, 60, 119, w=2),
-                                                      perche(67, 104, 78, 110, 90, 104, w=2), perche(95, 90, 108, 95, 120, 90, w=2)]])] +
-             [et("pierre", "pil%d" % i, 3, rangs=3) for i in range(4)] +
-             [et("bois", None, 6, caches=[[perche(6, 74, 44, 57)], [perche(44, 57, 82, 40)], [perche(82, 40, 122, 22)],
-                                           [perche(4, 60, 40, 43), perche(24, 50, 24, 66)], [perche(40, 43, 76, 26), perche(60, 34, 60, 50)],
-                                           [perche(76, 26, 114, 9), perche(96, 17, 96, 34)]]),
-              et("pierre", "haut", 8, rangs=1), et("mortier", "eau", 6, rangs=1)]}
+    "zones": [("tour", TOUT), ("haut", R(0, 0, 95, 60)), ("niche", R(33, 142, 63, 220)), ("bassin", R(0, 219, 95, 263)),
+              ("eau", E(47, 242, 38, 9))],
+    "ordre": [et("plan_geometre", None, 1, caches=[[perche(26, 226, 26, 170, w=2), perche(70, 226, 70, 170, w=2), perche(8, 250, 88, 250, w=2)]]),
+              et("pierre", "bassin", 5, rangs=2)] +
+             [et("bois", None, 3, caches=[[perche(28, 220, 28, 120)], [perche(68, 220, 68, 120)], [perche(28, 170, 68, 170), perche(28, 125, 68, 125)]]),
+              et("pierre", "tour", 10, rangs=5), et("mortier", "niche", 3, rangs=3),
+              et("bois", None, 3, caches=[[perche(30, 120, 30, 34)], [perche(66, 120, 66, 34)], [perche(30, 78, 66, 78), perche(30, 40, 66, 40)]]),
+              et("pierre", "haut", 5, rangs=3), et("mortier", "eau", 3, rangs=1)]}
 
 PLANS["agora"] = {
     "zones": [("sol", TOUT), ("murs", P(0, 38, 26, 50, 98, 14, 100, 50, 32, 86, 2, 76)), ("marches", P(30, 86, 100, 48, 106, 56, 40, 92)),

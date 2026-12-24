@@ -591,8 +591,11 @@ func _raser(l: Dictionary) -> void:
 
 ## Ce que les habitants peuvent raser.
 func naturel(o: Node) -> bool:
-	var d: Dictionary = o.def
-	return o.cle != "" and not d.has("comportement") and not d.has("aquatique") and not d.has("passage") \
+	return o.cle != "" and def_naturelle(o.def)
+
+
+func def_naturelle(d: Dictionary) -> bool:
+	return not d.has("comportement") and not d.has("aquatique") and not d.has("passage") \
 		and not d.get("recrue", false) and not str(d.get("categorie", "")) in conf()["obstacles"]["categories"]
 
 
@@ -659,6 +662,7 @@ func obstacles(region: Rect2) -> Array:
 	for l in lots():
 		if g.has_point(_pos(l)):
 			res.append(zone_de(l).grow(-1.0))
+	res.append_array(carte.aqueducs.emprises(g))
 	return res
 
 

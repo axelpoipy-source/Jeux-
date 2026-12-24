@@ -90,6 +90,8 @@ tests/           # scripts de validation du seed et des données
 
 - **Dangers de la cité** (Axel, 24/12), réglés dans `data/perils.json`, joués par `scripts/perils.gd` : une crue ne vient que d'une eau qui coule (rivière, fleuve ; jamais un lac ni la mer), un incendie reste gérable, un seul danger à la fois, toujours annoncé et toujours avec un geste pour s'en défendre ; une ville n'en meurt jamais d'un coup. Vérifier : `tests/test_perils.gd`, `tests/capture_perils.gd`.
 
+- **L'aqueduc relie l'eau à la ville** (Axel, 24/12 : « il commence avec rien, il finit avec rien »), réglé dans `data/carte/aqueduc.json`, joué par `scripts/aqueduc.gd` : l'objet posé n'est que la fontaine (`aqueduc` : true) ; son tracé jusqu'à la rivière est cherché, gardé dans `o.trajet`, et ses travées contournent les bâtiments (`carte.aqueducs.gene(rect)` avant de bâtir). Dessins : `outils/assets_aqueduc.py`. Vérifier : `tests/test_aqueduc.gd`, `tests/capture_aqueduc.gd`.
+
 ## 7. Interdits
 
 - Pas de logique de jeu (technologies, recettes, événements, objets) codée en dur dans GDScript.

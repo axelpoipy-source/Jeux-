@@ -1627,6 +1627,11 @@ func _maj_placement() -> void:
 		v = interieurs.place_valide(r, placement["pos"], placement["deplace"] if is_instance_valid(placement["deplace"]) else null)
 	else:
 		v = camp.place_valide(r, placement["pos"], tenu)
+	if v["ok"] and ScriptCamp.Aqueduc.recette_d_aqueduc(r):
+		monde.aqueducs.sauf = tenu
+		var refus: String = monde.aqueducs.viser(f, placement["pos"])
+		if refus != "":
+			v = {"ok": false, "raison": refus}
 	placement["ok"] = v["ok"]
 	placement["raison"] = v["raison"]
 	placement["zone"].montrer([] if chez_soi or Creatif.a_soi(r) else camp.zone_de_pose(r), placement["pos"])

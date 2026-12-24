@@ -28,6 +28,7 @@ var repousse := Repousse.new(self)     # ce qu'on a ramassé revient ailleurs, p
 var places: Array = []                  # objets posés par le joueur (feu, abri…)
 var camp: Node = null                   # système du campement (scripts/camp.gd), tenu par la partie
 var cite: Node2D = null                 # la cité : quartiers, habitants, rues (scripts/cite.gd)
+var aqueducs: Node = null               # les aqueducs, de la rivière à la fontaine (scripts/aqueduc.gd)
 var vivant: Node = null                 # le monde vivant : tribus voisines, villages, routes (scripts/monde_vivant.gd)
 var position_arrivee := Vector2(INF, INF)   # où apparaît la prochaine recrue (nomade rencontré)
 var _a_charger: Array = []
@@ -108,6 +109,9 @@ func construire(graine: int) -> void:
 		effets.name = "Effets"
 		add_child(effets)
 	effets.configurer(self)
+	aqueducs = preload("res://scripts/aqueduc.gd").new()
+	add_child(aqueducs)
+	aqueducs.configurer(self)
 	_eau_douce = _objet_virtuel("point_eau")
 	_eau_salee = _objet_virtuel("eau_mer")
 	sol_a_nu = _objet_virtuel("sol_a_nu")
@@ -572,6 +576,9 @@ func _poser(e: Dictionary, o: Dictionary) -> void:
 		return
 	if cite != null and cite.reserve(o["pos"]) and not def_carte(o["id"]).has("comportement") \
 			and not def_carte(o["id"]).has("passage"):
+		return
+	# au pied d'un aqueduc non plus ; un filon ou une grotte, eux, y restent
+	if aqueducs != null and aqueducs.reserve(o["pos"]) and (cite == null or cite.def_naturelle(def_carte(o["id"]))):
 		return
 	# une tanière ne sort pas de terre au milieu d'un camp bâti avant elle, et nul ne s'installe dans une
 	# grotte visitée quand elles n'avaient pas encore d'habitant attitré
@@ -1146,6 +1153,8 @@ func libre(p: Vector2, r: float, ignore: Node = null) -> bool:
 				d.y *= 2.0
 				if d.length() < r + o.rayon_solide:
 					return false
+	if aqueducs != null and aqueducs.bloque(p, r):
+		return false
 	return cite == null or not cite.bloque(p, r)
 
 
@@ -1947,7 +1956,7 @@ func changements() -> Dictionary:
 		if is_instance_valid(o) and not o.is_queued_for_deletion():
 			p.append({"id": o.def["id"], "x": o.position.x, "y": o.position.y, "etat": o.vers_dict()})
 			# un feu qu'on nourrit : l'heure où il s'éteindra recule
-			s.append([o.def["id"], o.position, o.epuise, o.eteint, o.chantier, o.contenu, o.piece, o.en_feu(), int((o.vie + Etat.temps_jeu) / 10.0) if o.vie > 0.0 else 0])
+			s.append([o.def["id"], o.position, o.epuise, o.eteint, o.chantier, o.trajet, o.contenu, o.piece, o.en_feu(), int((o.vie + Etat.temps_jeu) / 10.0) if o.vie > 0.0 else 0])
 	if hash(s) != _dit.get("places", 0):
 		_dit["places"] = hash(s)
 		res["places"] = p
@@ -2056,7 +2065,7 @@ func _appliquer_places(liste: Array) -> void:
 			continue
 		restants.erase(trouve)
 		var et: Dictionary = e["etat"]
-		if trouve.epuise != bool(et.get("epuise", false)) or trouve.eteint != bool(et.get("eteint", false)) or trouve.chantier != et.get("chantier", {}) \
+		if trouve.epuise != bool(et.get("epuise", false)) or trouve.eteint != bool(et.get("eteint", false)) or trouve.chantier != et.get("chantier", {}) or trouve.trajet != et.get("trajet", {}) \
 				or trouve.contenu != et.get("contenu", {}) or trouve.piece != int(et.get("piece", -1)) or trouve.en_feu() != et.has("brule") or absf(trouve.vie - float(et.get("vie", -1.0))) > 10.0:
 			trouve.depuis_dict(et)
 	for o in restants:

@@ -1089,31 +1089,32 @@
     {
       "id": "aqueduc",
       "nom": "aqueduc",
-      "role": "Il amène l'eau d'une source lointaine : toute la tribu y boit.",
+      "role": "Il amène l'eau de la rivière jusqu'en ville : toute la tribu y boit.",
       "plan": "jeu",
       "categorie": "camp",
       "sprite": {
-        "feuille": "sprites/antiquite/aqueduc_pl_1.png",
+        "feuille": "sprites/antiquite/aqueduc_fontaine.png",
         "cadre": [
-          64,
-          72
+          48,
+          132
         ],
         "animations": {
           "statique": {
             "ligne": 0,
-            "frames": 1,
-            "fps": 1
+            "frames": 3,
+            "fps": 6
           }
         }
       },
+      "aqueduc": true,
       "portee_action_px": 8,
       "camp": {
         "eau_potable": true,
         "bonus_etat_jour": 1,
-        "note": "L'eau d'une source lointaine coule jusqu'au camp : de l'eau propre pour tous, chaque jour."
+        "note": "L'eau de la rivière coule jusqu'au camp : de l'eau propre pour tous, chaque jour."
       },
       "action": "boire",
-      "libelle_action": "Boire au bassin de l'aqueduc",
+      "libelle_action": "Boire à la fontaine de l'aqueduc",
       "duree_usage": 1.5,
       "effet_besoins": {
         "eau": 50
