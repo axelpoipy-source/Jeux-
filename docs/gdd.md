@@ -113,7 +113,7 @@ Décision (annexe C) : une sauvegarde contient le seed, l'état du camp (membres
 
 ## Événements aléatoires
 
-Décision (annexe C) : pas d'événements aléatoires en tranche 0, pour que la boucle de découverte soit testée seule. En phase 2, des événements tirés par le seed (orage, migration de cerfs, prédateur, inondation), au plus un tous les 2 à 3 jours de jeu, peuvent éclairer des technologies. Ils sont décrits en JSON dans `data/evenements/`.
+Décision (annexe C) : pas d'événements aléatoires en tranche 0, pour que la boucle de découverte soit testée seule. En phase 2, des événements tirés par le seed (orage, migration de cerfs, prédateur, inondation), au plus un tous les 2 à 3 jours de jeu, peuvent éclairer des technologies. Ils sont décrits en JSON dans `data/evenements/`. Dans la cité (24/12), crues, incendies, maladies et hivers durs suivent ce rythme : `data/perils.json`, `docs/gestion-cite.md`.
 
 ## Victoire : colonisation planétaire
 
@@ -337,6 +337,10 @@ Zoom (17/12, demande d'Axel) : Ctrl + molette (la molette seule choisit la case 
 ## Intérieur des habitations (23/12, demande d'Axel)
 
 « Les bâtiments comme l'abri je veux pouvoir rentrer à l'intérieur et construire comme si c'était ma maison. » On entre en touchant l'habitation ou en marchant dans sa porte. Six habitations ont leur pièce : l'abri de branches est exigu, la maison de briques la plus grande. On y pose lits, nattes, foyer, établi, table, siège, râtelier, panier, jarre et lampe, à l'endroit voulu : rien ne se chevauche, la porte reste libre et l'on peut toujours passer. Un meuble se déplace ou se reprend, et rend alors tout son coût. Dedans, ni pluie ni neige, moins de froid. Une habitation améliorée garde son contenu ; détruite, elle le laisse dans un ballot devant elle. Réglages : `data/carte/interieurs.json`.
+
+Feu dans l'abri en branches (24/12, Axel : l'interdire non, prévenir une première fois, et si on le met, ça prend feu) : foyer et lampe portent une petite flamme dans la fenêtre « Chez soi » ; le premier toucher de la partie prévient, le suivant laisse poser. Quelques secondes après, les murs prennent ; on a le temps de sortir, sinon on est chassé dehors avec des brûlures. L'abri brûle, puis s'effondre en cendres : restent les pierres et les outils du râtelier. Les autres habitations ne craignent pas leur foyer, et rien ne brûle en mode créatif. Réglages : `interieurs.json` « feu », `data/flammes.json` « incendie_batiment ».
+
+Râtelier (24/12, Axel : y stocker des outils) : le toucher ouvre sa fenêtre, six outils y pendent, visibles, sans peser dans le sac.
 
 ## Intérieur des grottes (21/12, demande d'Axel)
 

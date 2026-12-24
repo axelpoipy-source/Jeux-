@@ -333,7 +333,7 @@ func a_remplacer(r: Dictionary) -> Node:
 		return null
 	var meilleur: Node = null
 	for o in batiments():
-		if o.def["id"] == r["remplace"] and (meilleur == null or o.position.distance_to(f.position) < meilleur.position.distance_to(f.position)):
+		if o.def["id"] == r["remplace"] and not o.en_feu() and (meilleur == null or o.position.distance_to(f.position) < meilleur.position.distance_to(f.position)):
 			meilleur = o
 	return meilleur
 
@@ -836,6 +836,8 @@ func retirable(o: Node) -> Dictionary:
 		return {"ok": true, "raison": ""}
 	if o == feu():
 		return {"ok": false, "raison": str(t["feu"])}
+	if o.en_feu():
+		return {"ok": false, "raison": str(t["brule"])}
 	if recette_du_bati(o).is_empty():
 		return {"ok": false, "raison": ""}
 	if o.est_depot():

@@ -27,6 +27,38 @@ func _init(arbre: Node, budget_ms: float) -> void:
 	_budget_us = int(budget_ms * 1000.0)
 
 
+## Les teintes qu'il lui faut, d'après la palette.
+static func couleurs() -> Dictionary:
+	var res := {}
+	for nom in TONS + ["nuit_1", "brun_1", "brun_2"]:
+		res[nom] = Donnees.couleur(nom)
+	return res
+
+
+## Une étape prête devient l'animation « etape_<rang> ».
+static func ajouter_etape(sf: SpriteFrames, rang: int, images: Array, fps: float) -> void:
+	var nom := "etape_%d" % rang
+	sf.add_animation(nom)
+	sf.set_animation_speed(nom, fps)
+	for im: Image in images:
+		var tex := ImageTexture.create_from_image(im)
+		tex.set_size_override(Vector2i(im.get_width() / Donnees.ECHELLE_ART, im.get_height() / Donnees.ECHELLE_ART))
+		sf.add_frame(nom, tex)
+
+
+## Joue l'étape où en est le feu (part : de 0 à 1), parmi celles déjà prêtes.
+static func jouer_etape(s: AnimatedSprite2D, conf: Dictionary, part: float) -> void:
+	var debuts: Array = conf.get("debut_etapes", [0.0])
+	var voulue := ""
+	for k in debuts.size():
+		if part >= float(debuts[k]) and s.sprite_frames.has_animation("etape_%d" % k):
+			voulue = "etape_%d" % k
+	if voulue != "" and s.animation != voulue:
+		var f := s.frame
+		s.play(voulue)
+		s.frame = f
+
+
 ## Rend la main au jeu quand le budget de l'image est dépensé. Vrai s'il faut tout arrêter.
 func _souffler() -> bool:
 	if Time.get_ticks_usec() - _t0 > _budget_us:

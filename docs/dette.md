@@ -363,8 +363,8 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 
 ## La cité (23/12, étape 2 : `docs/gestion-cite.md`)
 - La troisième étape (gouverner sans personnage, titres, héritiers, expéditions) n'est pas faite.
-- À plusieurs, un invité ne voit pas la cité de l'hôte : elle n'est ni envoyée ni dessinée chez lui.
-- Les saisons ne changent pas la récolte des champs de la cité (moyenne sur l'année) ; le froid et la maladie ne touchent pas ses habitants.
+- À plusieurs, un invité voit la cité de l'hôte et peut y tracer, retirer et régler les métiers ; mais ses passants ne sont pas les mêmes que chez l'hôte, et seul l'hôte gouverne (décrets, expéditions, succession) : l'invité garde son personnage.
+- Les saisons ne changent pas la récolte des champs de la cité (moyenne sur l'année), sauf pendant un hiver dur.
 - Les artisans de la cité ne font que des briques ; l'atelier dessiné (four, métier à tisser, aire de taille) ne change rien à ce qu'ils produisent.
 - Les matières de la cité sont à part de la réserve de la tribu : le joueur ne peut pas y puiser à pied.
 - Les maisons de la cité n'abritent pas le personnage du froid et n'ouvrent aucune fenêtre ; les bêtes traversent encore les champs.
@@ -374,6 +374,13 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 - Gouverner : les matières de la cité et celles de la tribu restent séparées, l'atelier ne se sert que des secondes.
 - Gouverner : les liens de parenté ne sont pas suivis, les héritiers sont les plus jeunes adultes de la tribu. Durée des règnes mesurée par le joueur automatique (deux souverains en 3 h 30) ; effets des décrets réglés par calcul.
 - Deux modèles de maison seulement (torchis, briques) plus la hutte : une grande ville montre beaucoup de maisons semblables.
+
+## Dangers de la cité (24/12, `data/perils.json`)
+- Fréquence et effets réglés par calcul (`docs/gestion-cite.md`), pas encore par une vraie partie.
+- Les dangers ne touchent que les parcelles de la cité et ses habitants comptés : ni les bâtiments posés à la main, ni les membres nommés de la tribu. Au bord de l'eau, le camp voit passer la crue sans dommage.
+- La hauteur du terrain n'existe pas sur la carte : la crue s'étend selon la distance à la rivière, et la digue suit la rive à distance égale.
+- Les habitants accourus battent les flammes (geste « frapper ») : les seaux ne sont pas dessinés. Pas de son propre à la crue ni à la maladie (tout nouveau son attend l'accord d'Axel) ; un incendie reprend le crépitement du feu de camp.
+- Dessins faits par script (signes, ruines tirées des maisons), à refaire peut-être avec PixelLab.
 
 ## Choisir ce que l'on ramasse (23/12)
 - Une plante qui donne deux choses (orties : légume et fibres) est prise en entier dès qu'une des deux est cochée. Un chapitre entier coché vaut aussi pour ce qu'on n'a pas encore trouvé.
@@ -427,11 +434,12 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 - À plusieurs, l'hôte choisit le mode ; un invité pose et efface chez lui par le même chemin que les autres gestes, vérifié entre deux programmes sur une même machine (`tests/test_ensemble_creatif.gd`), pas encore entre deux vrais appareils.
 - La vue de la cité d'en haut garde ses propres outils : la gomme n'y est pas proposée.
 - Cueillir ou ramasser n'épuise rien ; ce qu'on abat, casse ou chasse disparaît pour de bon et ne revient pas ailleurs.
-- Chez soi, les meubles suivent les mêmes règles de place qu'en survie (porte libre, ni foyer ni lampe dans l'abri de branches).
+- Chez soi, les meubles suivent les mêmes règles de place qu'en survie (porte libre) ; une flamme n'y met jamais le feu à l'abri.
 
 ## Intérieur des habitations (23/12)
 - Pièces et meubles sont dessinés par code (`outils/assets_interieurs.py`), faute de crédit PixelLab ; chaque habitation a une seule disposition.
 - Un villageois autonome se repose toujours caché dans la hutte : on ne le voit pas dans la pièce.
+- Feu dans l'abri (24/12) : on ne peut pas l'éteindre, il ne gagne pas ce qui est autour, sans fumée ni son propre. La lampe y met le feu comme le foyer (choix de Claude). Râtelier et outils pendus dessinés par code ; les villageois ne s'en servent pas. Non essayé à deux appareils.
 - Pas de son propre à la porte ni aux meubles : tout son attend l'accord d'Axel.
 - Héros en tunique légère (23/12) : de profil, « boire » reprend la rangée « action » et « cueillir en hauteur » la
   rangée « cueillir », faute de dessin PixelLab (les rangées étaient vides : il disparaissait). À dessiner quand le

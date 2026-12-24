@@ -1357,12 +1357,14 @@ func au_nom_de(id: int, pres_du_camp: bool, faire: Callable):
 
 
 ## Hôte : la partie telle que la voit l'invité qui dirige ce membre.
-func vers_dict_pour(id: int) -> Dictionary:
+## entier : à son arrivée, avec toute la cité ; ensuite elle voyage à part (scripts/cite_partagee.gd).
+func vers_dict_pour(id: int, entier := false) -> Dictionary:
 	var d := vers_dict()
 	d.erase("sacs")
 	d.erase("joueurs")
 	d.erase("tri_ramassage")
-	d.erase("cite")               # l'invité ne voit pas encore la cité (docs/dette.md)
+	if not entier:
+		d.erase("cite")
 	d.merge(sac_de(id), true)
 	for m in d["membres"]:
 		m["tenue"] = vetement_porte(membre(int(m["id"])))
@@ -1380,6 +1382,7 @@ func recevoir(d: Dictionary, garder_sac: bool) -> void:
 	if garder_sac:
 		d.merge({"inventaire": inventaire.duplicate(), "equipement": equipement.duplicate(), "tenue": tenue.duplicate(), "case_main": case_main, "reserve": reserve.duplicate()}, true)
 	var avant := [inventaire.duplicate(), equipement.duplicate(), reserve.duplicate(), case_main, tenue.duplicate()]
+	d["cite"] = cite
 	set_block_signals(true)
 	depuis_dict(d)
 	set_block_signals(false)

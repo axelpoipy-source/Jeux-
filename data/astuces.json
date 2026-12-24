@@ -751,6 +751,42 @@
       ]
     },
     {
+      "id": "peril_incendie",
+      "rubrique": "cite",
+      "titre": "Éteindre un incendie",
+      "texte": "Touche la maison en feu : les habitants font la chaîne avec des seaux. Un puits dans chaque quartier les aide beaucoup, et la brique brûle moins vite.",
+      "declencheurs": [
+        "signal:peril_incendie"
+      ]
+    },
+    {
+      "id": "peril_crue",
+      "rubrique": "cite",
+      "titre": "La rivière déborde",
+      "texte": "Seules les rivières et les fleuves débordent, jamais un lac. Une digue protège les maisons du bord pour toujours. Une vague sur une parcelle, quand tu traces, veut dire que l'eau peut y venir.",
+      "declencheurs": [
+        "signal:peril_crue"
+      ]
+    },
+    {
+      "id": "peril_maladie",
+      "rubrique": "cite",
+      "titre": "La maladie en ville",
+      "texte": "Elle court quand on s'entasse. Des bains, des thermes, un aqueduc et la médecine en protègent. La quarantaine et les tisanes sauvent des vies.",
+      "declencheurs": [
+        "signal:peril_maladie"
+      ]
+    },
+    {
+      "id": "peril_hiver",
+      "rubrique": "cite",
+      "titre": "Passer un hiver dur",
+      "texte": "Garde du bois d'avance : les maisons en brûlent chaque jour. Les maisons de briques en demandent moins. Rationner fait durer les vivres.",
+      "declencheurs": [
+        "signal:peril_hiver"
+      ]
+    },
+    {
       "id": "regne_gouverner",
       "rubrique": "cite",
       "titre": "Gouverner",

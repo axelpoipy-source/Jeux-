@@ -179,6 +179,9 @@
     "ui/ressources/pieces_bronze.png",
     "ui/ressources/roue.png",
     "ui/ressources/soufflet.png",
-    "ui/ressources/tablette_argile.png"
+    "ui/ressources/tablette_argile.png",
+    "sprites/interieurs/pendus/lance_bronze.png",
+    "sprites/interieurs/pendus/hache_fer.png",
+    "sprites/interieurs/pendus/pic_fer.png"
   ]
 }

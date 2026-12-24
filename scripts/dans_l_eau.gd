@@ -89,7 +89,7 @@ func _process(delta: float) -> void:
 			return
 		_attente = 0.25
 	var k: Node = corps.carte
-	var dans: bool = corps.visible and k.eau_a(corps.position) == 3
+	var dans: bool = corps.visible and (k.eau_a(corps.position) == 3 or k.get("cite") != null and k.cite.perils.crue.mouille(corps.position))
 	bateau = ""
 	if "membre_id" in corps and k.eau_bloque(corps.position) and not k.sur_pont(corps.position):
 		bateau = corps.bateau_du_reseau() if corps.get("distant") == true and Etat.diriges.has(corps.membre_id) else k.embarcation_a(corps.position)

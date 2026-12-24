@@ -48,7 +48,10 @@ func _nuit() -> float:
 ## Teinte de la pièce à cette heure, à la place de celle du ciel.
 func teinte() -> Color:
 	var l: Dictionary = Donnees.interieurs["lumiere"]
-	return Color.html("#" + str(l["jour"])).lerp(Color.html("#" + str(l["nuit"])), _nuit())
+	var t := Color.html("#" + str(l["jour"])).lerp(Color.html("#" + str(l["nuit"])), _nuit())
+	if _feu != null:
+		t = t.lerp(Donnees.couleur(str(_conf_feu["rougeoie"])), 0.45 * _part_feu)
+	return t
 
 
 func _process(_delta: float) -> void:
@@ -57,6 +60,46 @@ func _process(_delta: float) -> void:
 	var c := Donnees.couleur(str(p["couleur"])).lerp(Donnees.couleur(str(p["couleur_nuit"])), n)
 	c.a = lerpf(float(p["force"]), float(p["force_nuit"]), n)
 	_clarte.modulate = c
+	_suivre_feu()
+
+
+# ------------------------------------------------------------------ la maison brûle
+var _feu: AnimatedSprite2D = null
+var _conf_feu: Dictionary = {}
+var _part_feu := 0.0
+var _constructeur: Incendie = null      # gardé ici : lâché, il s'arrêterait en plein calcul
+
+## Quand l'habitation est en feu, le même feu que dehors (scripts/incendie.gd) gagne le mur du fond, tiré de
+## son dessin, le temps qu'on peut encore rester dedans (« dedans_s »).
+func _suivre_feu() -> void:
+	var o: Node = carte.interieurs.maison(rang) if carte.interieurs != null else null
+	if o == null or not o.en_feu():
+		return
+	_conf_feu = o._incendie
+	_part_feu = clampf(o.part_brulee() * float(_conf_feu["duree_s"]) / float(_conf_feu["dedans_s"]), 0.0, 1.0)
+	if _feu == null:
+		_allumer()
+	Incendie.jouer_etape(_feu, _conf_feu, _part_feu)
+
+
+func _allumer() -> void:
+	var c: Dictionary = Donnees.interieurs["batiments"][id]
+	var marge := float(_conf_feu["marge"]) / Donnees.ECHELLE_ART
+	_feu = AnimatedSprite2D.new()
+	_feu.sprite_frames = SpriteFrames.new()
+	_feu.sprite_frames.remove_animation("default")
+	_feu.centered = false
+	_feu.position = Vector2(-taille().x / 2.0, float(Donnees.interieurs["dessin"]["bas"]) - taille().y - marge)
+	var m := CanvasItemMaterial.new()
+	m.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
+	_feu.material = m
+	add_child(_feu)
+	var mur: Image = Donnees.texture("%s%s.png" % [Donnees.interieurs["dessin"]["dossier"], id]).get_image()
+	mur = mur.get_region(Rect2i(0, 0, mur.get_width(), int(float(c["mur"]) * Donnees.ECHELLE_ART)))
+	mur.convert(Image.FORMAT_RGBA8)
+	var pret := func(k: int, images: Array): Incendie.ajouter_etape(_feu.sprite_frames, k, images, float(_conf_feu["fps"]))
+	_constructeur = Incendie.new(self, float(_conf_feu["budget_ms"]))
+	_constructeur.construire(mur, hash([Etat.graine, "incendie", id, rang]), _conf_feu, Incendie.couleurs(), pret)
 
 
 func _draw() -> void:
