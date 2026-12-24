@@ -143,7 +143,7 @@ func a_plat() -> bool:
 
 
 ## Objet qui n'existe pas encore à l'époque du joueur (« visible_si » : technologie, états) : les
-## caravanes de marchands d'étain ne parcourent la carte qu'une fois le bronze maîtrisé. La place est
+## caravanes de marchands ne parcourent la carte qu'une fois le bronze maîtrisé. La place est
 ## tirée de la graine dès le début ; l'objet paraît quand le savoir est là.
 func _maj_visible_si() -> void:
 	var c: Dictionary = def["visible_si"]
@@ -436,7 +436,7 @@ func _transformations_connues() -> Array:
 
 ## Un geste au poste : la première transformation possible (entrée du stock -> sortie au stock).
 ## Un poste dont on ne connaît encore aucune transformation mais qui déclare « sans_savoir »
-## (les marchands d'étain croisés avant de savoir commercer) dit son message et émet son événement.
+## (les marchands croisés avant de savoir commercer) dit son message et émet son événement.
 func _travailler(acteur_id := -1) -> void:
 	var connues := _transformations_connues()
 	var ss: Dictionary = def["camp"].get("sans_savoir", {})
