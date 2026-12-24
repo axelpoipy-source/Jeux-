@@ -53,6 +53,22 @@ et des paysans ; une transition en trois temps.
   l'argent restent très rares.
 - **Toucher d'en haut** un four, une réserve, un marchand ou un membre de la tribu ouvre sa fenêtre.
 
+## Les dangers (24/12)
+
+Demande d'Axel : « mettre en péril la cité ». Ses limites : des crues seulement au bord d'une eau « qui a un débit » (jamais un lac ni la mer), des incendies « gérables », des maladies qui gagnent des cités entières. Les hivers durs sont une proposition de Claude, acceptée avec la liste.
+
+- Un seul danger à la fois, toujours annoncé. Répit de 3 jours (18 minutes) après la naissance de la cité, puis 2,5 à 4 jours entre deux ; rien sous 60 habitants, rien en mode créatif. La saison pèse sur le tirage, qui vient de la graine.
+- Un cartouche sous les icônes du haut dit le danger et où il en est ; le toucher ouvre sa fenêtre : ce qui protège, ce qu'on peut ordonner, « Y aller ».
+
+| Danger | Ce qui arrive | Ce qui protège | Ce qu'on ordonne |
+|---|---|---|---|
+| Crue | L'eau monte une minute après l'alerte et couvre ce qui est à moins d'une centaine d'unités de la rivière ; vivres gâtés, trois maisons de torchis emportées au plus. Le limon grossit ensuite la récolte. | Bâtir plus loin (une vague marque les parcelles exposées pendant le tracé), la brique, l'irrigation | Une digue, qui reste pour toujours |
+| Incendie | Une maison brûle et peut gagner ses voisines : trois bâtiments perdus au plus | Un puits ou une rive proche, l'aqueduc, la brique, la pluie | La chaîne de seaux (ou toucher la maison en feu, d'en haut ou à pied) |
+| Maladie | Jusqu'à un tiers de malades (plus si l'on s'entasse), qui ne travaillent plus ; environ 9 % de morts si l'on ne fait rien | Bains, thermes, aqueduc, médecine, assez de maisons | Quarantaine, soins aux plantes |
+| Hiver dur | Récolte presque divisée par deux, bois brûlé pour se chauffer ; sans bois, quelques morts | Du bois d'avance, la brique | Rationner les vivres |
+
+Mesure (24/12, compte de la cité seul, 3 graines, 20 jours soit 2 h, sans aucun geste du joueur contre les dangers) : 602, 605 et 795 habitants avec les dangers, 674, 676 et 795 sans. Ils ralentissent donc la cité d'environ un dixième au plus et ne l'arrêtent pas.
+
 ## Où c'est écrit
 
 `data/cite.json` (tous les nombres, métiers, quartiers, textes), `scripts/cite.gd` (compte et dessin),
@@ -60,6 +76,7 @@ et des paysans ; une transition en trois temps.
 `Etat.cite`, sauvegardé avec la partie. Troisième étape : `data/regne.json`,
 `scripts/regne.gd`, `scripts/fenetre_regne.gd`, état dans `Etat.cite["regne"]`. Vérifier : `tests/test_cite.gd`,
 `tests/test_regne.gd`, `tests/capture_cite.gd`, `tests/capture_regne.gd`.
+- Dangers : `data/perils.json`, `scripts/perils.gd` (compte et ordres), `scripts/crue.gd` et `assets/shaders/crue.gdshader` (eau, digue), `scripts/feux_cite.gd` (flammes, ruines, malades), `scripts/alerte_peril.gd`, `scripts/fenetre_perils.gd` ; dessins `outils/assets_perils.py` ; état `Etat.cite["perils"]`. Vérifier : `tests/test_perils.gd`, `tests/capture_perils.gd`.
 
 ## Rythme voulu
 

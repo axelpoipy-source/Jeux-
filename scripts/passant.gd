@@ -118,7 +118,11 @@ func _repartir() -> void:
 	var ici := _lot_de(_lot)
 	var but := {}
 	var tirage := _rng.randf()
-	if not enfant and tirage < 0.3:
+	var feu: Dictionary = cite.perils.a_secourir(position)
+	if not enfant and not feu.is_empty() and tirage < 0.75:      # aux seaux !
+		but = feu
+		_geste = "lancer"
+	elif not enfant and tirage < 0.3:
 		but = _au_hasard(cite.en_chantier)
 		_geste = "frapper"
 	elif not enfant and tirage < 0.65:
@@ -162,7 +166,8 @@ func _au_sec(route: PackedVector2Array) -> bool:
 	for b in route:
 		var n := maxi(1, int(a.distance_to(b) / 14.0))
 		for i in n + 1:
-			if cite.carte.eau_a(a.lerp(b, float(i) / n)) != 0:
+			var p := a.lerp(b, float(i) / n)
+			if cite.carte.eau_a(p) != 0 or cite.perils.crue.mouille(p):
 				return false
 		a = b
 	return true
@@ -180,7 +185,7 @@ func _lot_de(k: int) -> Dictionary:
 
 
 func _au_hasard(filtre: Callable) -> Dictionary:
-	var bons: Array = cite.lots().filter(filtre)
+	var bons: Array = cite.lots().filter(func(l): return filtre.call(l) and not cite.perils.noye(int(l["k"])))
 	return bons[_rng.randi_range(0, bons.size() - 1)] if not bons.is_empty() else {}
 
 

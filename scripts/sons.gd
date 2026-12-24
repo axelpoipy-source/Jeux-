@@ -373,6 +373,8 @@ func _mesurer(en_jeu: bool) -> void:
 					v = force
 			"objet":
 				v = _proximite_objet(pos, a.get("objets", []), float(a.get("portee_px", 140)))
+				if a["id"] == "feu" and _carte() != null and _carte().get("cite") != null:      # une maison de la cité brûle
+					v = maxf(v, _carte().cite.perils.rumeur_du_feu(pos, float(a.get("portee_px", 140)) * 1.5))
 			"eau":
 				v = _proximite_eau(pos, a.get("eaux", []), float(a.get("portee_px", 120)))
 			"jour":
