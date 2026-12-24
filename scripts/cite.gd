@@ -848,7 +848,7 @@ func _border(q: Dictionary, rue: PackedVector2Array, cote: float, pris: Array, r
 		reste -= 1
 		var ecart := 0.0
 		if reste <= 0:
-			ecart = float(conf()["rues"]["ruelle_u"])
+			ecart = float(conf()["rues"]["passage_u"])
 			if not cours.is_empty() and tirage < float(cours["part"]):
 				var z := _cour(q, p)
 				if _tient(z, Rect2(z.position, z.size - Vector2(0, float(b[2]))), rue, demi, pris):
@@ -911,7 +911,7 @@ func tracer(type: String, rue: PackedVector2Array) -> int:
 		return routes.tracer(rue)
 	if not existe() or quartier(type).is_empty() or rue.is_empty():
 		return 0
-	var plan := decouper(type, rue, obstacles(_cadre_de(rue)))
+	var plan := decouper(type, rue, obstacles(_cadre_de(rue).grow(120.0)))
 	var libres: Array = plan["parcelles"].filter(func(c): return c["ok"])
 	var reste := int(conf()["lots_max"]) - lots().size()
 	libres = libres.slice(0, maxi(0, reste))
@@ -1120,7 +1120,7 @@ func deplacer(l: Dictionary, p: Vector2) -> bool:
 ## Pourquoi ce bâtiment ne peut pas aller là, en une phrase ; "" s'il peut.
 func refus_deplacer(l: Dictionary, p: Vector2) -> String:
 	var z := boite(quartier(l["t"]), p)
-	if not _parcelle_libre(z, obstacles(z, int(l["k"]))) or not _sans_personne({"t": l["t"], "k": l["k"], "r": l["r"], "x": p.x, "y": p.y}):
+	if not _parcelle_libre(z, obstacles(z.grow(60.0), int(l["k"]))) or not _sans_personne({"t": l["t"], "k": l["k"], "r": l["r"], "x": p.x, "y": p.y}):
 		return refus_parcelle(l["t"], p, int(l["k"]))
 	return ""
 

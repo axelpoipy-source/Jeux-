@@ -397,9 +397,7 @@ PLANS["agora"] = {
 
 PLANS["voie_pavee"] = {
     "zones": [("pave", TOUT), ("bg", P(0, 48, 90, 0, 100, 14, 14, 62, 0, 58)), ("bd", P(56, 88, 156, 36, 156, 52, 72, 96))],
-    "ordre": [et("bois", None, 2, caches=[[perche(6, 54, 90, 12, w=4)], [perche(66, 88, 150, 46, w=4)]]),
-              et("sable", None, 6, caches=[noyau("sable", P(8, 58, 92, 12, 148, 46, 68, 90), 6, rangs=2)]),
-              et("pierre", "bg", 2, rangs=1), et("pierre", "bd", 2, rangs=1), et("pierre", "pave", 10, rangs=4)]}
+    "ordre": [et("pierre", "bg", 2, rangs=1), et("pierre", "bd", 2, rangs=1), et("pierre", "pave", 10, rangs=4)]}
 
 PLANS["thermes"] = {
     "zones": [("socle", TOUT), ("mur_g", P(2, 42, 28, 58, 60, 40, 66, 62, 30, 88, 2, 74)), ("mur_d", P(140, 42, 116, 58, 84, 40, 84, 62, 108, 84, 142, 74)),

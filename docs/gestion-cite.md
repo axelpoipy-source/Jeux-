@@ -16,7 +16,7 @@ et des paysans ; une transition en trois temps.
 ## Étape 2 en jeu
 
 - **Naissance** : le bronze maîtrisé et le feu de la tribu allumé, une vingtaine d'habitants s'installent, avec
-  leurs vivres ; un premier quartier et des champs se tracent seuls au meilleur endroit près du feu. Une
+  leurs vivres ; rien n'est tracé d'avance, c'est au joueur de dessiner la première rue. Une
   partie déjà passée au bronze reçoit sa cité en la rouvrant.
 - **Habitants** : comptés, pas nommés. La tribu (les membres nommés) reste à part et mange aussi le grain de la
   cité quand le sien manque. Ceux qui n'ont pas de place au camp dorment dans les maisons de la cité ; au-delà de dix
@@ -25,7 +25,7 @@ et des paysans ; une transition en trois temps.
 - **Bouton Bâtiments (touche B)** : la caméra s'élève. On se promène en tirant le sol ou avec les touches de
   marche, on zoome à la molette ou à deux doigts. La barre du bas donne les habitants, les places, les
   jours de vivres, les matières, et une phrase dit ce qui freine la cité.
-- **Quartiers** : Maisons, Champs, Ateliers. On trace un rectangle ; il se découpe en parcelles et en rues.
+- **Quartiers** : Maisons, Champs, Ateliers. On dessine une rue, les bâtiments s'installent le long.
   Les parcelles vertes ou claires seront bâties, les rouges non, et une phrase dit pourquoi (déjà pris, eau, bâtiment…).
   Un simple toucher pose une seule parcelle. Ce qui attend ses bâtisseurs garde son cadre et son signe, vu d'en haut.
   Les Ateliers viennent avec le savoir des briques. « Retirer » demande un second toucher pour ce qui est bâti. Les arbres sont abattus quand le chantier commence.
@@ -80,17 +80,28 @@ Mesure (24/12, compte de la cité seul, 3 graines, 20 jours soit 2 h, sans aucun
 
 ## Allure de la cité
 
-Une ville n'est pas une grille (critique esthétique du 24/12, remarque 6, validée par Axel). Un quartier se découpe en
-îlots de une à trois maisons, coupés par une ruelle ou une cour murée ; les ruelles ne s'alignent pas d'une rangée à
-l'autre, les rues ondulent, îlots et maisons reculent plus ou moins de la rue. Un grand quartier garde une place, avec
-un arbre et des étals, où les habitants flânent. Tout vient de la graine et du coin du tracé (`cite._tracer_ilots`),
-réglages « trace » de chaque quartier dans `data/cite.json`. Les champs et les ateliers suivent la même règle, sans cour.
+Une vraie ville ancienne, mais rien de tracé d'avance (Axel, 24/12). Le joueur dessine une rue du doigt, droite, courbe
+ou en boucle ; les maisons s'installent des deux côtés, là où le terrain le permet (`cite.decouper`), serrées par îlots
+que coupent un passage ou une cour murée, plus ou moins en retrait. Une rue en boucle garde une place au milieu, avec un
+arbre et des étals. La graine ne fait que varier : deux traits ne donnent jamais la même ville, et allonger un trait ne
+déplace pas ce qui était montré. Un simple toucher pose un seul bâtiment. L'emprise de chacun suit la taille visible de
+son dessin (« boite », `cite.taille_boite`). Réglages « trace » de chaque quartier et « rues » dans `data/cite.json`.
+
+Aucun quadrillage dans la vue du ciel (Axel, 24/12) : ce qui attend ses bâtisseurs, ce qu'on trace et ce qu'on déplace se
+voit en silhouette. « Déplacer » prend une maison, un champ ou un atelier, fini ou non, et le pose où l'on veut, jamais
+sur un autre (`cite.deplacer`). Un grand bâtiment fini ne bouge pas (règle du 23/12).
+
+**Route pavée** (Axel, 24/12) : avec les voies pavées, elle se tire d'un point à un autre (`scripts/routes_cite.gd`,
+« route » dans `data/cite.json`). Ses bouts s'accrochent aux rues, aux routes, au feu et aux villages voisins ; elle
+contourne ce qui gêne, s'arrête devant l'eau profonde. Les bâtisseurs la posent, une pierre tous les deux pas. On y
+marche 30 % plus vite, les habitants s'y promènent, un marchand et ses chevaux y vont et viennent (convois de
+`monde_vivant.gd`). La petite dalle qu'on posait seule est reprise au chargement et ses matières rendues.
 
 Les maisons de briques ont six allures, celles de torchis et les huttes trois, les champs quatre (« dessins ») ; deux
 voisines n'ont jamais la même. Au pied des murs, ce que les gens posent dehors (« devants ») : jarres, bois, banc,
 paniers, arbuste, linge. Dessins : `outils/assets_age_bronze.py` (`maison_cite`) et `outils/assets_cite.py`.
 
-Un quartier tracé avant garde sa place et ses rues droites (« pas », « pas_avant_u ») ; il gagne les nouvelles allures et
+Un quartier tracé avant le 24/12 garde sa place et ses rues droites (« pas », « pas_avant_u ») ; il gagne les nouvelles allures et
 les devantures. Les passants (40 au plus) sortent des maisons proches de ce qu'on regarde (« autour_u »).
 
 ## Rythme voulu

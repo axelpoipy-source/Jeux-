@@ -99,6 +99,8 @@ func _jouer() -> void:
 	var perils: Node = cite.perils
 	cite.set_process(false)               # le temps n'avance que par le test
 	verifier(cite.existe() and perils.actif().is_empty(), "la cité naît sans danger")
+	Aide.tracer(cite, "maisons", Aide.site(cite, "maisons", Vector2(262, 190), [150, 900]))
+	Aide.tracer(cite, "champs", Aide.site(cite, "champs", Vector2(240, 122), [150, 900]))
 
 	_donnees(perils)
 	_calendrier(cite, perils)
@@ -211,6 +213,7 @@ func _maladie(cite: Node, perils: Node) -> void:
 
 func _hiver(cite: Node, perils: Node) -> void:
 	_peupler(cite, 300)
+	perils.etat()["limon"] = []           # rien d'une crue passée : l'hiver seul
 	perils.commencer("hiver")
 	perils.compter(PAS)
 	verifier(perils.effet("recolte") < 0.7, "les champs donnent moins")

@@ -419,7 +419,7 @@ func _dessiner_trace() -> void:
 		k += 1
 	suite.sort_custom(func(a, b): return a["p"].y < b["p"].y)
 	for c in suite:
-		_silhouette(_calque, {"t": outil, "k": c["k"]}, c["p"], Color(1, 1, 1, 0.8) if c["ok"] else Color(non, 0.8))
+		_silhouette(_calque, {"t": outil, "k": c["k"]}, c["p"], Color(1.1, 1.1, 1.1, 0.68) if c["ok"] else Color(non, 0.8))
 		if c["ok"] and _inondable(c["p"]):          # la rivière peut venir jusqu'ici
 			_calque.draw_texture_rect(Donnees.texture("ui/perils/crue.png"), Rect2(c["p"] - Vector2(8, 34), Vector2(16, 16)), false)
 
@@ -428,6 +428,8 @@ func _dessiner_trace() -> void:
 func _ruban(pts: PackedVector2Array, demi: float, teinte: Color) -> void:
 	_calque.draw_polyline(pts, Color(Donnees.couleur("brun_1"), 0.7), demi * 2.0 + 2.0)
 	_calque.draw_polyline(pts, teinte, demi * 2.0 - 1.0)
+	for i in range(0, pts.size(), 2):      # le pas des dalles, pour ne pas voir un simple trait
+		_calque.draw_circle(pts[i], 1.0, Donnees.couleur("sable_1"))
 
 
 func _dessiner_route() -> void:
