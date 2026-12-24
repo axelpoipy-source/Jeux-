@@ -756,6 +756,12 @@ func _montrer_a(membre: int, quoi: String, valeur) -> void:
 			_liaison.envoyer(id, {"t": "voir", "quoi": quoi, "v": valeur})
 
 
+## Ce qui arrive à la cité de tous (scripts/cite.gd).
+func alerter_les_invites(texte: String) -> void:
+	if etat == "hote":
+		_envoyer_a_tous({"t": "voir", "quoi": "alerte", "v": texte}, true)
+
+
 var _muet := false
 
 

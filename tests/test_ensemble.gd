@@ -416,6 +416,8 @@ func _hote_batit_sa_cite() -> void:
 	verifier(await jusqua(func(): return c.lots().size() < plus, 10.0), "et ce qu'il retire s'en va")
 	var pop: float = E.cite["population"]
 	E.cite["population"] = pop + 100.0
+	c.perils.commencer("maladie")
+	verifier(await jusqua(func(): return c.perils.actif().get("quarantaine", false), 15.0), "contre la maladie, l'invité ordonne la quarantaine")
 
 
 func _invite_dans_la_cite() -> void:
@@ -443,5 +445,7 @@ func _invite_dans_la_cite() -> void:
 	c.retirer(c.lots()[-1])
 	verifier(await jusqua(func(): return c.lots().size() == avant, 6.0), "je le retire")
 	verifier(await jusqua(func(): return float(E.cite["population"]) > 100.0, 6.0), "le nombre d'habitants suit")
+	verifier(await jusqua(func(): return c.perils.en_cours("maladie"), 6.0), "une maladie y passe : je le sais aussi")
+	verifier(c.perils.ordonner("quarantaine") and await jusqua(func(): return c.perils.actif().get("quarantaine", false), 6.0), "j'ordonne la quarantaine")
 	partie.fermer_vue_haute()
 	verifier(not partie.vue_haute, "et je reprends mon personnage")

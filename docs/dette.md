@@ -237,7 +237,7 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 | 2026-12-21 | Interface discrète (barre, réservoirs, petit nom) | Les petites icônes du haut et leur disque de cuir, les réservoirs des besoins et le cartouche du petit nom gardent le style de la préhistoire à tous les âges (les fenêtres, elles, changent d'habillage). Le nom qui apparaît au survol d'un objet de la carte est son nom de données, en minuscules (« chêne »). Plusieurs membres peuvent porter le même prénom (data/population.json « noms »). | Déclarer des variantes par âge dans « interface.textures » ; vérifier les noms d'objets ; tirer les prénoms sans doublon. |
 ## Monde vivant (21/12)
 
-- Les voisins (tribus, hameaux, villages, villes) réutilisent les bâtiments du camp du joueur (tente, maison de torchis, agora, thermes, aqueduc…) : il n'y a pas encore de maisons propres aux âges suivants (maison romaine à tuiles, maison médiévale à colombages). Une ville antique ou médiévale est donc faite de maisons de torchis autour de ses monuments. À dessiner (PixelLab quand le crédit revient) puis à brancher par un palier « remplace » dans data/monde_vivant.json, sans code.
+- Les voisins (tribus, hameaux, villages, villes) réutilisent les bâtiments du camp du joueur (tente, maisons de torchis et de briques, agora, thermes, aqueduc…) : il n'y a pas encore de maisons propres aux âges suivants (maison romaine à tuiles, maison médiévale à colombages). Une ville antique ou médiévale est donc faite de maisons de briques à toit plat autour de ses monuments. À dessiner (PixelLab quand le crédit revient) puis à brancher par un palier « remplace » dans data/monde_vivant.json, sans code.
 - Les voisins ne font que vivre sous les yeux du joueur : on les salue, on échange au comptoir et avec les marchands, mais ils ne recrutent pas, ne se battent pas, ne cèdent pas de savoir. Leurs ouvriers font le geste d'abattre sans faire tomber l'arbre.
 - Une route est une courbe douce tirée de la graine entre deux établissements ; elle ne cherche pas de chemin : une route qui croiserait un lac, la mer ou un grand fleuve n'est pas tracée (les petites rivières se passent à gué). Elle peut passer sous un arbre.
 - Les convois de marchands ne sont pas sauvegardés : leur place sur la route se recalcule depuis l'heure du jeu quand ils réapparaissent hors de vue.
@@ -364,7 +364,7 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 ## La cité (23/12, étape 2 : `docs/gestion-cite.md`)
 - La troisième étape (gouverner sans personnage, titres, héritiers, expéditions) n'est pas faite.
 - À plusieurs, un invité voit la cité de l'hôte et peut y tracer, retirer et régler les métiers ; mais ses passants ne sont pas les mêmes que chez l'hôte, et seul l'hôte gouverne (décrets, expéditions, succession) : l'invité garde son personnage.
-- Les saisons ne changent pas la récolte des champs de la cité (moyenne sur l'année) ; le froid et la maladie ne touchent pas ses habitants.
+- Les saisons ne changent pas la récolte des champs de la cité (moyenne sur l'année), sauf pendant un hiver dur.
 - Les artisans de la cité ne font que des briques ; l'atelier dessiné (four, métier à tisser, aire de taille) ne change rien à ce qu'ils produisent.
 - Les matières de la cité sont à part de la réserve de la tribu : le joueur ne peut pas y puiser à pied.
 - Les maisons de la cité n'abritent pas le personnage du froid et n'ouvrent aucune fenêtre ; les bêtes traversent encore les champs.
@@ -374,6 +374,13 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 - Gouverner : les matières de la cité et celles de la tribu restent séparées, l'atelier ne se sert que des secondes.
 - Gouverner : les liens de parenté ne sont pas suivis, les héritiers sont les plus jeunes adultes de la tribu. Durée des règnes mesurée par le joueur automatique (deux souverains en 3 h 30) ; effets des décrets réglés par calcul.
 - Deux modèles de maison seulement (torchis, briques) plus la hutte : une grande ville montre beaucoup de maisons semblables.
+
+## Dangers de la cité (24/12, `data/perils.json`)
+- Fréquence et effets réglés par calcul (`docs/gestion-cite.md`), pas encore par une vraie partie.
+- Les dangers ne touchent que les parcelles de la cité et ses habitants comptés : ni les bâtiments posés à la main, ni les membres nommés de la tribu. Au bord de l'eau, le camp voit passer la crue sans dommage.
+- La hauteur du terrain n'existe pas sur la carte : la crue s'étend selon la distance à la rivière, et la digue suit la rive à distance égale.
+- Les habitants accourus battent les flammes (geste « frapper ») : les seaux ne sont pas dessinés. Pas de son propre à la crue ni à la maladie (tout nouveau son attend l'accord d'Axel) ; un incendie reprend le crépitement du feu de camp.
+- Dessins faits par script (signes, ruines tirées des maisons), à refaire peut-être avec PixelLab.
 
 ## Choisir ce que l'on ramasse (23/12)
 - Une plante qui donne deux choses (orties : légume et fibres) est prise en entier dès qu'une des deux est cochée. Un chapitre entier coché vaut aussi pour ce qu'on n'a pas encore trouvé.
