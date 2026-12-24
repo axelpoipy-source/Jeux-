@@ -165,7 +165,11 @@ func _jouer() -> void:
 		etat.effacer_sauvegarde()
 		quit()
 		return
-	await images(80)
+	await images(110)
+	hud._couper_alerte()
+	hud._alertes.clear()
+	hud._phrase.visible = false
+	await images(4)
 	await prendre("1_caserne")
 	hud.basculer("voisins")
 	await images(24)

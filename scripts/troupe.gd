@@ -212,6 +212,9 @@ class Soldat extends Node2D:
 		var at := AtlasTexture.new()
 		at.atlas = Donnees.texture(str(Outillage.dessin(_outil)["feuille"]))
 		_main.texture = at
+		# Une hampe brune se perd sur la terre battue : on l'éclaircit un peu
+		var teinte: Array = Donnees.diplomatie["troupe"]["hampe_teinte"]
+		_main.self_modulate = Color(teinte[0], teinte[1], teinte[2])
 		add_child(_main)
 		if int(v["blason"]) >= 0:
 			_bouclier = Sprite2D.new()
