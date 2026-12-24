@@ -63,7 +63,7 @@ def declaration(base, rendu):
                 rangee = REPLI[rangee]
                 a["ligne"] = ih.RANGEES.index(rangee)
             if rangee in nb:
-                a["frames"] = min(a["frames"], nb[rangee]) if nom == "ramer_repos" else nb[rangee]
+                a["frames"] = min(a["frames"], nb[rangee]) if nom == "ramer_repos" else nb[rangee] - a.get("debut", 0)
 
     decl["feuille"], nb = rendu[""]
     regler(decl["animations"], nb)

@@ -139,7 +139,7 @@ func construire(h: Node, p: Node, s: Array, taille: Vector2) -> void:
 
 
 ## Le sol du pays où se tient le personnage (demande d'Axel du 23/12), pris dans « atelier.sols » :
-## {sol, bord, bestioles}. Vide quand l'âge a son propre atelier (laine, terre cuite, chêne…).
+## {sol, bord, bestioles}. Vide quand l'âge a son propre atelier (terre battue, forge, cour, pavé : outils/atelier_ages.py).
 func _sol_du_pays(decor: Dictionary) -> Dictionary:
 	if Donnees.habillage_textures.has(decor.get("sol", "")):
 		return {}
@@ -171,7 +171,9 @@ func _case_choix(i: int, c: Dictionary) -> Button:
 	b.focus_mode = Control.FOCUS_NONE
 	b.custom_minimum_size = Vector2(30, 30)
 	b.pivot_offset = Vector2(15, 15)
-	var case: StyleBox = hud._style_case(c["exacte"])
+	var case: StyleBox = _ecuelle("atelier_case_choix")
+	if case == null:
+		case = hud._style_case(c["exacte"])
 	for st in ["normal", "hover", "pressed", "focus"]:
 		b.add_theme_stylebox_override(st, case)
 	b.pressed.connect(func(): combiner(i))
@@ -225,6 +227,34 @@ func _case_choix(i: int, c: Dictionary) -> Button:
 	if not c["exacte"]:
 		b.modulate = Color(1, 1, 1, 0.55 if c.has("manque") else 0.85)
 	return b
+
+
+## Depuis le bronze, une chose du stock n'est pas dans une case carrée mais dans une corbeille ou une
+## écuelle de l'époque (Axel, 24/12 : « très carré, très quadrillé ») : image donnée par l'habillage,
+## « atelier_case » de data/technologies/branches.json. Rien à la préhistoire, qui garde ses poches de cuir.
+func _ecuelle(cle: String) -> StyleBoxTexture:
+	var h: Dictionary = hud._habillage()
+	if not h.has(cle):
+		return null
+	var s := StyleBoxTexture.new()
+	s.texture = Donnees.texture(h[cle])
+	return s
+
+
+## Le stock dans ses écuelles : la chose tenue en main se détache, et les cases vides ne se dessinent pas.
+func _dresser(grille: GridContainer) -> void:
+	var plat := _ecuelle("atelier_case")
+	if plat == null:
+		return
+	var vif := plat.duplicate()
+	vif.modulate_color = Color(1.3, 1.25, 1.1)
+	for b in grille.get_children():
+		if not b.has_meta("ressource"):
+			b.hide()                   # on rend une pièce en la lâchant n'importe où sur le stock
+			continue
+		var tenue := Etat.est_en_main(b.get_meta("ressource"))
+		for st in ["normal", "hover", "pressed", "focus", "disabled"]:
+			b.add_theme_stylebox_override(st, vif if tenue or st in ["hover", "pressed"] else plat)
 
 
 ## Nombre d'objets que donne une fois la recette (2 pour une recette qui en fait deux).
@@ -606,6 +636,7 @@ func maj() -> void:
 		c.queue_free()
 	# même grille que le sac à dos ; on y voit ce qui reste hors de la peau
 	var grille: GridContainer = hud.grille_inventaire(_stock, _toucher_stock, reste, COLONNES)
+	_dresser(grille)
 	grille.set_drag_forwarding(Callable(), _peut_reprendre, _deposer_au_stock)
 	for b in grille.get_children():
 		if not b.has_meta("ressource"):

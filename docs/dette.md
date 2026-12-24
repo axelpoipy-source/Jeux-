@@ -456,6 +456,7 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 - Un arbre revient adulte, sans passer par la jeune pousse (aucun dessin de jeune plant).
 - Le guide, quand il cherche une ressource loin des morceaux de carte chargés, ne connaît que ce qui naît de la graine, pas ce qui est revenu.
 - Les choses des grottes, les poissons et les graviers d'étain gardent leur ancienne règle.
+- Pont (24/12) : ses pièces d'un mètre, dans seize sens, sont dessinées par `outils/assets_pont.py` (crédit PixelLab épuisé), à refaire avec PixelLab quand il revient. On le bâtit depuis notre rive seulement. Seuls le personnage et la tribu font le détour pour le prendre ; bêtes, passants et convois le passent s'il est sur leur route mais ne le cherchent pas. Un seul pont par trajet : personne n'en enchaîne deux de lui-même. La flèche du guide l'ignore. Une palissade fermée par un fleuve le reste même si un pont l'enjambe. Toujours en rondins, même aux âges suivants (pas encore de pont de pierre).
 
 ## Voisins et guerre (24/12)
 
@@ -465,6 +466,14 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 - La bataille montre dix soldats par camp au plus, et le chef ne s'y bat pas lui-même : l'issue se calcule.
 - Une campagne se voit partir et revenir ; le combat chez le voisin et ses dégâts ne se voient pas sur la carte.
 - Aucun son propre (cor, choc des lances) : chaque son attend l'accord d'Axel.
+## Bêtes, os, silex, embarcations et moulins redessinés (24/12)
+
+- Faits sans PixelLab (crédit à zéro). Aurochs et biche : dessins PixelLab retouchés au pixel (`outils/betes_retouche.py`). Carcasses, silex, moulins et embarcations : modelés en volume (`outils/relief.py`).
+- Le lion des cavernes garde sa crinière (choix d'Axel, 24/12) : à redessiner sans crinière avec PixelLab quand le crédit revient. L'essai en volume, plus lisse, reste dans `outils/betes_relief.py`, non posé.
+- `outils/pixellab/integrer_faune.py` réécrit toutes les bêtes : après lui, relancer `outils/betes_retouche.py`, sinon le gaur et les bois de la biche reviennent.
+- L'embarcation est toujours vue de profil, même quand on monte ou descend ; seul le sillage suit la vraie direction. La voile se gonfle toujours vers l'avant, sans tenir compte du vent.
+- Le barreur garde l'image de repos du rameur, la pagaie en main : pas de geste propre à la barre.
+- Un morceau de carte sur trois porte des ossements, un tas au plus (`data/carte/generation.json` « rares ») : ils sont plus rares aussi dans les parties déjà commencées.
 
 ## Élevage (24/12)
 
@@ -484,10 +493,26 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 - Chaque section est un objet de la carte : un tour compte 30 à 60 sections, plusieurs milliers ralentiraient le jeu.
 - Le tour proposé suit les bâtiments du camp ; quand la cité grandit au-delà, le joueur retrace lui-même un tour plus large.
 - Une ancienne palissade d'avant le 24/12 devient trois sections raccordées, à la même place.
+## Atelier après la préhistoire (24/12)
 
-## Pont (24/12)
+- Sols, surfaces de travail, cadres et écuelles sont peints par code (`outils/atelier_ages.py`), en attendant le crédit PixelLab.
+- Après l'imprimerie, l'atelier reste celui du Moyen Âge (même habillage) ; les âges suivants n'en ont pas encore.
+- `ui/<époque>/atelier_lin*.png` et `ui/medieval/atelier_parchemin.png` ne servent plus ; leurs générateurs (`assets_bronze.py`, `assets_antiquite.py`) les écrivent encore.
+## Une tenue par époque (24/12)
 
-- Pont (24/12) : ses pièces d'un mètre, dans seize sens, sont dessinées par `outils/assets_pont.py` (crédit PixelLab épuisé), à refaire avec PixelLab quand il revient. On le bâtit depuis notre rive seulement. Seuls le personnage et la tribu font le détour pour le prendre ; bêtes, passants et convois le passent s'il est sur leur route mais ne le cherchent pas. Un seul pont par trajet : personne n'en enchaîne deux de lui-même. La flèche du guide l'ignore. Toujours en rondins, même aux âges suivants (pas encore de pont de pierre).
+- Habits redessinés par code sur les personnages existants (`outils/assets_tenues_epoque.py`), faute de crédit PixelLab : visages, coiffures et silhouettes ne changent pas. Sur quelques images de course ou à genoux, une main ou une épaule prend une teinte voisine.
+- Deux coupes par époque : légère (rien sur le dos ou tunique légère) et chaude (cape ou fourrure cousue). La cape et la fourrure ne se distinguent donc plus sur le corps après la préhistoire.
+- L'habit d'époque ne se fabrique pas et ne protège de rien : il suit les savoirs. Le livre et le sac montrent toujours les vêtements de la préhistoire.
+- Quatre tenues (bronze, fer, Antiquité classique, Moyen Âge) ; celle du Moyen Âge sert aussi après l'imprimerie.
+- Les gens peints dans une image fixe (caravanes de marchands) gardent leur dessin.
+
+## De vraies choses à porter (24/12)
+
+- Un seul habit se voit à la fois sur le personnage (celui qui couvre le mieux le climat), plus le couvre-chef. La gourde, le collier et la hotte ne se voient que dans la fenêtre du sac.
+- Au Moyen Âge, le bonnet peint sur les personnages dépasse un peu sous les lunettes.
+- La laine n'est pas une ressource : les étoffes se tissent avec des peaux ou des fibres, en attendant l'élevage.
+- Les villageois ne boivent pas à une gourde ; ils portent ce que le joueur leur laisse.
+- Objets et couvre-chefs dessinés par code (`outils/assets_vetements.py`), faute de crédit PixelLab.
 
 ## Caravanes (24/12)
 

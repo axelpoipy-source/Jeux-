@@ -24,7 +24,7 @@
     "4": "riviere"
   },
   "navigation": {
-    "note": "Embarcations du sac qui laissent naviguer sur chaque eau : le radeau sur les lacs, la pirogue sur les lacs et la mer (comme dans la vue de côté). Les grands fleuves se passent sur un pont. Il faut aussi une pagaie au sac (« pagaie ») pour avancer sur l'eau : sans elle, on reste au bord. recul_coque_px : le radeau est dessiné un peu plus haut que les genoux du rameur, pour que la pagaie plonge dans l'eau devant lui.",
+    "note": "Embarcations du sac qui laissent naviguer sur chaque eau : le radeau sur les lacs, la pirogue sur les lacs et la mer (comme dans la vue de côté). Les grands fleuves se passent sur un pont. Il faut aussi une pagaie au sac (« pagaie ») pour avancer sur l'eau : sans elle, on reste au bord.",
     "1": [
       "radeau",
       "pirogue"
@@ -35,7 +35,20 @@
     "pagaie": "pagaie",
     "voile": {"ressource": "voile", "facteur": 1.7, "note": "Une voile au sac : l'embarcation file 1,7 fois plus vite (savoir voile)."},
     "boussole": {"ressource": "aiguille_aimantee", "facteur": 1.25, "note": "Une boussole au sac : on navigue droit, 1,25 fois plus vite (savoir boussole). Se cumule avec la voile."},
-    "recul_coque_px": 7
+    "coques": {
+      "note": "Dessins des embarcations (outils/barque_relief.py), en unités du monde : cadre d'une image, « pied » = hauteur du personnage au-dessus du bas du cadre. Ligne 0 de la feuille : derrière le personnage ; ligne 1 : le bord proche, devant lui.",
+      "cadre": [72, 64],
+      "pied": 15,
+      "radeau": {"nue": {"feuille": "sprites/navigation/radeau.png"}, "voile": {"feuille": "sprites/navigation/radeau_voile.png", "images": 4, "fps": 5}},
+      "pirogue": {"nue": {"feuille": "sprites/navigation/pirogue.png"}, "voile": {"feuille": "sprites/navigation/pirogue_voile.png", "images": 4, "fps": 5}}
+    },
+    "sillage": {
+      "note": "Écume laissée par la poupe : durée de vie, écart entre deux points, ouverture du V, distance de la poupe au personnage (de côté, de face).",
+      "vie_s": 1.6,
+      "ecart_px": 3,
+      "largeur_px": 9,
+      "demi_coque_px": [22, 5]
+    }
   },
   "pont": {
     "note": "Pont de rondins (demande d'Axel, 24/12 : « qui s'adapte à la longueur à traverser », tant de matière par mètre ; scripts/pont.gd). On le montre au-dessus de l'eau (ou sur la berge, à portee_px au plus) : il va seul d'une rive à l'autre au plus court, sur longueur_max_px au plus. Prix d'un mètre (metre_px unités) : le coût de la recette construire_pont. appui_px : ce qui repose sur chaque rive ; distance_px : jusqu'où de l'un des nôtres on peut le poser ; coin_part : l'eau doit continuer de chaque côté du milieu, sur cette part de la longueur (sinon on coupe un coin de berge) ; detour_max : longueur acceptée, en part de la plus courte, si la rive d'en face est encombrée ; detour_marche_px : détour que les nôtres font pour passer par un pont ; detour_gue : là où un gué suffit, allongement accepté pour garder les pieds au sec.",
@@ -681,6 +694,10 @@
       {"objet": "galets_2", "nombre": 1, "distance_px": [50, 170]}
     ]
   },
+  "rares": {
+    "note": "Critique esthétique du 24/12 (remarque 8, validée par Axel) : des ossements plus rares, jamais deux sur un même écran. Une catégorie d'objets n'apparaît que dans un morceau de carte sur « un_morceau_sur », une seule fois.",
+    "carcasse": {"un_morceau_sur": 3}
+  },
   "plans": {
     "note": "Demande d'Axel (22/12) : un ordre logique de plans, pas une place vide autour de chaque chose. Herbes, fleurs et petites plantes poussent partout, sous les arbres et contre les rochers, et ne gênent personne. Une pierre (catégories « pierres », et tout ce qui se mine) qui passerait par-dessus un arbre ou un buisson (« plantes ») glisse derrière lui ou à côté ; un petit objet à ramasser (« au_sol ») glisse devant, bien visible. Troncs et gros rochers ne s'encastrent pas. couvre_max : part du plus petit dessin qu'une pierre peut couvrir ; cache_max : part de la pierre qu'un buisson peut cacher ; base_arbre : part de la largeur du pied qui compte comme tronc ; profondeur : part de la hauteur d'une pierre qui touche le sol ; portee_px : glissement le plus long ; bord_px : retrait des pierres au bord d'un morceau de carte (les morceaux se génèrent sans se voir). Dessins mesurés par outils/emprises.py.",
     "pierres": ["rocher", "termitiere", "carcasse", "bois_mort"],
@@ -1069,7 +1086,7 @@
       },
       {
         "id": "convois",
-        "note": "Marchands d'étain en route avec leurs chevaux de bât : un marchand mène un à trois chevaux qui restent groupés et errent lentement. N'apparaissent qu'une fois le bronze maîtrisé (visible_si).",
+        "note": "Marchands en route avec leurs chevaux de bât : un marchand mène un à trois chevaux qui restent groupés et errent lentement. N'apparaissent qu'une fois le bronze maîtrisé (visible_si).",
         "territoire_morceaux": 10,
         "chance": 0.75,
         "distance_depart_min_morceaux": 3,
@@ -1080,7 +1097,7 @@
       },
       {
         "id": "caravanes",
-        "note": "Marchands d'étain de l'âge du bronze : rares, loin du départ, en plaine. Ils n'apparaissent qu'une fois le bronze maîtrisé (visible_si dans data/objets/antiquite.json).",
+        "note": "Marchands de l'âge du bronze : rares, loin du départ, en plaine. Ils n'apparaissent qu'une fois le bronze maîtrisé (visible_si dans data/objets/antiquite.json).",
         "territoire_morceaux": 9,
         "chance": 0.7,
         "distance_depart_min_morceaux": 4,

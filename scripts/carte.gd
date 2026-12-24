@@ -1895,10 +1895,10 @@ func effacer_restes(p: Vector2) -> void:
 
 func enlever(o: Node) -> void:
 	places.erase(o)
-	_poses_solides.erase(o)
-	enceinte.a_refaire()
 	if o is ObjetCarte and not o.pont.is_empty():
 		maj_ponts()
+	_poses_solides.erase(o)
+	enceinte.a_refaire()
 	for e in morceaux.values():
 		e["noeuds"].erase(o)
 		e["solides"].erase(o)

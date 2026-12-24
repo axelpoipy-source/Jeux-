@@ -20,16 +20,20 @@ static func de(h: Node, cercle: String, pointe: bool, grand: bool) -> Texture2D:
 	var m := Etat.membre(h.membre_id)
 	var enfant: bool = m.is_empty() or not Etat.est_adulte(m)
 	var traits: Dictionary = {} if enfant else m.get("apparence", {})
-	var cle := str([h.feuille(), enfant, m.get("variante", 0), traits, cercle, pointe, grand])
+	var tenue := Etat.vetement_porte(m) if not m.is_empty() else ""
+	var epoque := TenuesEpoque.de_l_habit(tenue, TenuesEpoque.actuelle())
+	traits = Apparence.habiller_traits(traits, tenue)
+	var qui := int(m.get("id", 0))
+	var cle := str([h.feuille(), qui, enfant, m.get("variante", 0), traits, cercle, pointe, grand])
 	if not _faits.has(cle):
 		if _faits.size() > 200:
 			_faits.clear()
-		_faits[cle] = _dessiner(_visage(h.sprite.sprite_frames, int(m.get("variante", 0)), traits), cercle, pointe, grand)
+		_faits[cle] = _dessiner(_visage(h.sprite.sprite_frames, int(m.get("variante", 0)), traits, epoque, qui), cercle, pointe, grand)
 	return _faits[cle]
 
 
 ## La tête, découpée dans la première image de repos vue de face.
-static func _visage(sf: SpriteFrames, variante: int, traits: Dictionary) -> Image:
+static func _visage(sf: SpriteFrames, variante: int, traits: Dictionary, epoque := "", qui := 0) -> Image:
 	var anim := "idle_face" if sf.has_animation("idle_face") else ("idle" if sf.has_animation("idle") else sf.get_animation_names()[0])
 	var at := sf.get_frame_texture(anim, 0) as AtlasTexture
 	# les textures du jeu annoncent leur taille en unités du monde ; leurs pixels sont plus fins
@@ -43,7 +47,7 @@ static func _visage(sf: SpriteFrames, variante: int, traits: Dictionary) -> Imag
 	var tete := img.get_region(Rect2i(0, haut, img.get_width(), int(reglages().get("tete_px", 14)))).get_used_rect()
 	var coin := Vector2i(tete.position.x + tete.size.x / 2 - c / 2, haut - int(reglages().get("au_dessus_px", 1)))
 	var v := img.get_region(Rect2i(coin, Vector2i(c, c)))
-	var teintes := Apparence.couleurs(variante, traits) if not traits.is_empty() else [[], []]
+	var teintes := Apparence.couleurs(variante, traits, epoque, qui) if not traits.is_empty() or epoque != "" else [[], []]
 	var vers := {}
 	for i in teintes[0].size():
 		vers[_code(teintes[0][i])] = teintes[1][i]

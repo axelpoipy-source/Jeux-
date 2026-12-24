@@ -984,7 +984,8 @@
       "celebration": {
         "titre": "L'âge du fer",
         "texte": "Le fer rougi cède sous le marteau : la tribu entre dans l'âge du fer.",
-        "icone": "ui/ressources/fer.png"
+        "icone": "ui/ressources/fer.png",
+        "tableau": {"image": "cinematique/pl_cite.png", "zone": [300, 280, 520, 124]}
       }
     },
     {
@@ -1091,7 +1092,8 @@
       "celebration": {
         "titre": "L'Antiquité classique",
         "texte": "Une vingtaine de lettres suffisent à tout écrire : le temps des cités grecques et de Rome commence.",
-        "icone": "ui/ressources/ostracon.png"
+        "icone": "ui/ressources/ostracon.png",
+        "tableau": {"image": "cinematique/pl_cite_jour.png", "zone": [330, 90, 520, 124]}
       }
     },
     {
