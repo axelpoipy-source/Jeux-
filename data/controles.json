@@ -233,7 +233,7 @@
       "abattre",
       "miner"
     ],
-    "entree_note": "Devant une grotte, un appui plus court que entree_max_s y entre au relâché ; tenue plus longtemps, la touche ou la main ne fait que ramasser.",
+    "entree_note": "Devant une grotte, un appui plus court que entree_max_s y entre au relâché ; tenue plus longtemps, la touche ou la main ne fait que ramasser. Devant une habitation, la durée ne compte pas : on entre au relâché si rien n'a été ramassé.",
     "entree_max_s": 0.6,
     "delai_s": 0.3
   },

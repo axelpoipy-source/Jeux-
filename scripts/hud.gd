@@ -1311,7 +1311,8 @@ func main_tenue() -> bool:
 
 ## L'entrée d'une grotte visée à l'appui : on n'entre qu'en relâchant, et seulement après un appui bref
 ## (« entree_max_s ») qui n'a rien ramassé (critique du 23/12 : le ramassage continu y menait sans le
-## vouloir). Toucher la grotte ou marcher dans son ouverture y entre toujours tout de suite.
+## vouloir). Chez soi, on ne se perd pas : un appui long qui n'a rien ramassé fait entrer aussi (24/12, un
+## doigt lent croyait que la porte ne marchait pas). Toucher l'entrée ou y marcher fait entrer tout de suite.
 var _entree_visee: Node = null
 var _entree_ms := 0
 
@@ -1331,7 +1332,7 @@ func _suivre_entree(tenu: bool) -> void:
 	var h: Node = partie.humain
 	if not is_instance_valid(_entree_visee) or _panneau != null or not Etat.vivant or h.occupe() or h.cible_objet != null \
 			or partie.objet_a_portee(h) != _entree_visee \
-			or Time.get_ticks_msec() - _entree_ms > 1000.0 * float(Donnees.ramassage_continu.get("entree_max_s", 0.6)):
+			or not _entree_visee.est_habitation() and Time.get_ticks_msec() - _entree_ms > 1000.0 * float(Donnees.ramassage_continu.get("entree_max_s", 0.6)):
 		_entree_visee = null
 	elif not tenu:
 		var o := _entree_visee
