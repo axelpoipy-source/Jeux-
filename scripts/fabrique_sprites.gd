@@ -1,7 +1,8 @@
 class_name FabriqueSprites
 extends RefCounted
 ## Construit un AnimatedSprite2D à partir d'une déclaration de sprite en JSON :
-## {"feuille": chemin, "cadre": [l, h], "animations": {nom: {ligne, frames, fps}}}.
+## {"feuille": chemin, "cadre": [l, h], "animations": {nom: {ligne, frames, fps}}}
+## (« debut » : première colonne lue, 0 sinon).
 ## L'origine est placée en bas au centre du cadre : le sprite se pose sur le sol.
 ## Bloc facultatif « directions » (personnages de la carte vue de dessus) : pour chaque vue
 ## (« face », « dos »), une feuille et ses animations, ajoutées sous le nom « animation_vue »
@@ -47,7 +48,7 @@ static func _ajouter(frames: SpriteFrames, nom: String, a: Dictionary, tex: Text
 	for i in int(a["frames"]):
 		var at := AtlasTexture.new()
 		at.atlas = tex
-		at.region = Rect2(i * w, int(a["ligne"]) * h, w, h)
+		at.region = Rect2((int(a.get("debut", 0)) + i) * w, int(a["ligne"]) * h, w, h)
 		frames.add_frame(nom, at)
 
 

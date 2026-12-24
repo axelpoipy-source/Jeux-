@@ -8,6 +8,9 @@ var def: Dictionary = {}
 var cle := ""                 # identifiant stable dans la carte (morceau:rang), "" si posé par le joueur
 var carte: Node = null
 var sprite: AnimatedSprite2D = null
+var epoque_habit := "*"          # personne : époque de son habit ("*" : celle du joueur) ; à dire avant configurer()
+var coupe_habit := ""            # « leger » ou « chaud » ("" : selon son dessin)
+var feuille_portee := ""         # personne : feuille de son habit
 var _vue := ""                # vue d'un humain de la carte : « face », « dos » ou profil
 var usages := 0
 var blessures := 0            # coups encaissés par une bête (data/chasse.json)
@@ -41,6 +44,8 @@ var index := 0                # pour la géologie (scripts/minage.gd)
 var gisement: Dictionary = {}
 var minage_reste: Dictionary = {}
 var chantier: Dictionary = {}   # plan fantôme du camp : {"recette", "depose": {ressource: n}, "pris", "ancien"}
+var pont: Array = []            # pont fini : ses deux bouts [ax, ay, bx, by] (scripts/pont.gd)
+var _tablier: Pont = null
 var piece := -1                 # habitation : rang de sa pièce (scripts/interieurs.gd), -1 tant qu'on n'y est pas entré
 var traits: Dictionary = {}     # flèches plantées dans la bête, à reprendre en la dépeçant : {ressource: nombre}
 var contenu: Dictionary = {}    # ballot posé à terre : {ressource: nombre}
@@ -63,7 +68,9 @@ func configurer(d: Dictionary, c: String, pos: Vector2, k: Node) -> void:
 			# plusieurs feuilles possibles (entrées de grotte…) : la graine choisit
 			decl = decl.duplicate()
 			var vs: Array = decl["variantes"]
-			if decl.get("variante_selon_place", false):      # les maisons d'une même ville diffèrent
+			# les maisons d'une même ville diffèrent ; de même tout ce qui est posé sans numéro d'ordre
+			# (silex autour du départ, critique du 24/12 : tous avaient le même dessin)
+			if decl.get("variante_selon_place", false) or c == "":
 				decl["feuille"] = vs[absi(hash([Etat.graine, "variante", Vector2i(position)])) % vs.size()]
 			else:
 				decl["feuille"] = vs[_rng.randi_range(0, vs.size() - 1)]
@@ -72,7 +79,16 @@ func configurer(d: Dictionary, c: String, pos: Vector2, k: Node) -> void:
 		if monte:
 			decl = decl.duplicate()
 			decl["feuille"] = Donnees.chantiers[def["id"]]["dessin"]
-		sprite = FabriqueSprites.creer(decl)
+		# les gens de rencontre (nomades, voisins, marchands) portent l'habit de leur époque
+		var gens := TenuesEpoque.est_une_personne(str(decl.get("feuille", "")))
+		if gens:
+			var ep: String = TenuesEpoque.actuelle() if epoque_habit == "*" else epoque_habit
+			decl = TenuesEpoque.habiller(decl, ep, coupe_habit if coupe_habit != "" else TenuesEpoque.coupe_de(decl["feuille"]))
+			sprite = FabriqueSprites.creer(decl)
+			sprite.material = Apparence.materiau(-1, {}, ep, hash([Etat.graine, c, position]))
+			feuille_portee = decl["feuille"]
+		else:
+			sprite = FabriqueSprites.creer(decl)
 		_offset_sol = sprite.offset.y
 		_largeur = float(def["sprite"]["cadre"][0])
 		add_child(sprite)
@@ -114,6 +130,7 @@ func configurer(d: Dictionary, c: String, pos: Vector2, k: Node) -> void:
 		var teinte := Donnees.couleur("eau_2").lerp(Color.WHITE, 0.4)
 		teinte.a = float(Donnees.carte.get("poissons", {}).get("opacite", 0.7))
 		sprite.modulate = teinte
+		z_index = Pont.Z - 1      # il passe sous les ponts
 	maj_saison()
 	if a_plat():
 		z_index = int(Donnees.carte["a_plat"]["z"])
@@ -145,7 +162,7 @@ func a_plat() -> bool:
 
 
 ## Objet qui n'existe pas encore à l'époque du joueur (« visible_si » : technologie, états) : les
-## caravanes de marchands d'étain ne parcourent la carte qu'une fois le bronze maîtrisé. La place est
+## caravanes de marchands ne parcourent la carte qu'une fois le bronze maîtrisé. La place est
 ## tirée de la graine dès le début ; l'objet paraît quand le savoir est là.
 func _maj_visible_si() -> void:
 	var c: Dictionary = def["visible_si"]
@@ -273,6 +290,9 @@ func rect_clic() -> Rect2:
 	if _plan != null:
 		var tp := _plan.texture.get_size()
 		return Rect2(position.x - tp.x / 2 - 3, position.y - tp.y - 3, tp.x + 6, tp.y + 6)
+	if _tablier != null:
+		# en chantier, son « ? » et sa bulle se tiennent à la rive d'où l'on bâtit
+		return _tablier.cadre() if chantier.is_empty() else Rect2(position - Vector2(14, 16), Vector2(28, 22))
 	if sprite == null:
 		return Rect2(position - Vector2(8, 8), Vector2(16, 16))
 	var t := FabriqueSprites.taille(def["sprite"])
@@ -281,10 +301,15 @@ func rect_clic() -> Rect2:
 	return Rect2(position.x - t.x / 2 - 3, position.y - t.y - 3, t.x + 6, t.y + 6)
 
 
+## Ce point est-il sur lui ? Un pont se touche tout du long, mais pas à côté.
+func sous(p: Vector2) -> bool:
+	return _tablier.contient(p, 3.0) if _tablier != null else rect_clic().has_point(p)
+
+
 ## Jusqu'où son dessin (debout ou couché) peut s'étendre depuis ses pieds, marges du toucher comprises.
 var _portee_dessin := -1.0
 func portee_dessin() -> float:
-	if _clarte != null or _plan != null or not def.has("sprite"):
+	if _clarte != null or _plan != null or _tablier != null or not def.has("sprite"):
 		return INF
 	if _portee_dessin < 0.0:
 		var t := FabriqueSprites.taille(def["sprite"])
@@ -305,7 +330,7 @@ func translucide() -> bool:
 func toucher_en(p: Vector2) -> int:
 	if Defrichage.souche(self):
 		return 2 if Rect2(position - Vector2(12, 16), Vector2(24, 22)).has_point(p) else 0
-	if not rect_clic().has_point(p):
+	if not sous(p):
 		return 0
 	if _plan != null or sprite == null or not sprite.visible or abattue:
 		return 2
@@ -448,7 +473,7 @@ func _transformations_connues() -> Array:
 
 ## Un geste au poste : la première transformation possible (entrée du stock -> sortie au stock).
 ## Un poste dont on ne connaît encore aucune transformation mais qui déclare « sans_savoir »
-## (les marchands d'étain croisés avant de savoir commercer) dit son message et émet son événement.
+## (les marchands croisés avant de savoir commercer) dit son message et émet son événement.
 func _travailler(acteur_id := -1) -> void:
 	var connues := _transformations_connues()
 	var ss: Dictionary = def["camp"].get("sans_savoir", {})
@@ -776,6 +801,10 @@ func _agir(acteur_id: int, meneur: bool) -> void:
 	if def.get("action", "") == "examiner":
 		Etat.dire(str(def.get("description", "")))
 		Etat.essayer("fait:examiner")
+		# le feu d'une autre tribu, quand la nôtre est devenue une cité : ce qu'on peut faire avec elle
+		if has_meta("voisins") and carte.cite != null and carte.cite.existe() and carte.heros != null \
+				and carte.heros.get("distant") != true and acteur_id == carte.heros.membre_id:
+			carte.cite.diplomatie.rencontrer(get_meta("voisins"))
 		return
 	if Chasse.est_predateur(def) and def.get("action", "") == "effrayer" and not Chasse.a_traquer(self, meneur):
 		# crier, agiter les bras : il détale
@@ -814,6 +843,8 @@ func _agir(acteur_id: int, meneur: bool) -> void:
 		Etat.ajouter(recolte)
 	Etat.essayer("fait:" + ("chasser" if abattue else str(def.get("action", ""))))
 	Etat.appliquer_besoins(def.get("effet_besoins", {}), acteur_id)
+	if str(def.get("action", "")) == "boire" and float(def.get("effet_besoins", {}).get("eau", 0)) > 0.0:
+		Etat.remplir_gourde(acteur_id)
 	if def.has("prolongation_s"):
 		vie += float(def["prolongation_s"]) * Technologies.modificateur(def.get("modificateur_duree", ""))
 	if not recolte.is_empty():
@@ -2750,6 +2781,11 @@ func maj_plan() -> void:
 		carte.enceinte.a_refaire()      # il se dessine avec ses voisines
 		return
 	var d: Dictionary = carte.camp.depose(self)
+	if chantier.has("pont"):
+		var premier := _tablier == null
+		maj_pont()
+		_tablier.montrer(r, carte.camp.montage(r, d), premier)
+		return
 	var neuf := _plan == null
 	if neuf:
 		_plan = Sprite2D.new()
@@ -2781,6 +2817,21 @@ func maj_plan() -> void:
 	queue_redraw()
 
 
+## Le pont que porte cet objet, tendu d'une rive à l'autre ; le dessin du menu ne se voit pas ici.
+func maj_pont() -> void:
+	var l := Pont.du(self)
+	if l.is_empty():
+		return
+	if _tablier == null:
+		_tablier = Pont.new()
+		add_child(_tablier)
+	if sprite:
+		sprite.visible = false
+	_tablier.tendre(l[0], l[1], position)
+	if not pont.is_empty():
+		carte.maj_ponts()
+
+
 ## L'objet a-t-il changé depuis sa naissance ? Sinon son état n'a pas à être gardé (carte.noter_etat).
 func a_change() -> bool:
 	return epuise or abattue or usages > 0 or entaille_a >= 0.0 or repousse_restante > 0.0 or vie > 0.0 or restes > 0 or not chantier.is_empty()
@@ -2806,6 +2857,8 @@ func vers_dict() -> Dictionary:
 		d["contenu"] = contenu.duplicate()
 	if piece >= 0:
 		d["piece"] = piece
+	if not pont.is_empty():
+		d["pont"] = pont.duplicate()
 	if _brule > 0.0 and carte.places.has(self):
 		d["brule"] = {"feu": Donnees.flammes.find_key(_incendie), "s": _brule}
 	return d
@@ -2823,6 +2876,9 @@ func depuis_dict(d: Dictionary) -> void:
 		_maj_eteint()
 	chantier = d.get("chantier", {}).duplicate(true)
 	piece = int(d.get("piece", -1))
+	pont = d.get("pont", []).duplicate()
+	if not pont.is_empty():
+		maj_pont()
 	contenu.clear()
 	for id in d.get("contenu", {}):
 		contenu[str(id)] = int(d["contenu"][id])

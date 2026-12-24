@@ -199,6 +199,48 @@
       "il_y_a_ans": 4600
     },
     {
+      "id": "armee",
+      "nom": "Armée et casernes",
+      "age": "antiquite",
+      "branche": "chasse",
+      "etats": [
+        "cachee",
+        "eclairee",
+        "en_apprentissage",
+        "maitrisee"
+      ],
+      "eclairee_par": [
+        "lance_bronze_coulee",
+        "attaque_subie"
+      ],
+      "eclairee_si_prerequis": true,
+      "message_eclairement": "Des voisins convoitent tes greniers. Des hommes nourris par la cité, exercés chaque jour, la défendraient mieux que des paysans surpris aux champs.",
+      "prerequis": [
+        "lance_bronze"
+      ],
+      "apprentissage": {
+        "cout": {},
+        "temps_chercheur": 170,
+        "objectifs": [
+          {
+            "id": "caserne_batie",
+            "libelle": "Bâtir une caserne",
+            "evenement": "caserne_batie",
+            "quantite": 1
+          }
+        ]
+      },
+      "effets": {
+        "debloque": [
+          "batir_caserne"
+        ],
+        "modificateurs": {},
+        "note": "La cité forme des soldats : ils la défendent et partent en campagne."
+      },
+      "fiche_savoir": "fiches/armee.md",
+      "il_y_a_ans": 4300
+    },
+    {
       "id": "ecriture",
       "nom": "Écriture",
       "age": "antiquite",
@@ -244,6 +286,46 @@
       },
       "fiche_savoir": "fiches/ecriture.md",
       "il_y_a_ans": 5200
+    },
+    {
+      "id": "traites",
+      "nom": "Traités et alliances",
+      "age": "antiquite",
+      "branche": "art",
+      "etats": [
+        "cachee",
+        "eclairee",
+        "en_apprentissage",
+        "maitrisee"
+      ],
+      "eclairee_par": [
+        "tablette_gravee",
+        "envoye_revenu"
+      ],
+      "eclairee_si_prerequis": true,
+      "message_eclairement": "Une parole donnée s'oublie. Gravée dans l'argile et jurée devant les dieux, elle lierait deux cités.",
+      "prerequis": [
+        "ecriture"
+      ],
+      "apprentissage": {
+        "cout": {},
+        "temps_chercheur": 160,
+        "objectifs": [
+          {
+            "id": "alliance_juree",
+            "libelle": "Jurer une alliance avec un voisin",
+            "evenement": "alliance_juree",
+            "quantite": 1
+          }
+        ]
+      },
+      "effets": {
+        "debloque": [],
+        "modificateurs": {},
+        "note": "Une alliance se jure avec un voisin ami : ses guerriers viennent défendre la cité."
+      },
+      "fiche_savoir": "fiches/traites.md",
+      "il_y_a_ans": 4350
     },
     {
       "id": "poids_mesures",
@@ -902,7 +984,8 @@
       "celebration": {
         "titre": "L'âge du fer",
         "texte": "Le fer rougi cède sous le marteau : la tribu entre dans l'âge du fer.",
-        "icone": "ui/ressources/fer.png"
+        "icone": "ui/ressources/fer.png",
+        "tableau": {"image": "cinematique/pl_cite.png", "zone": [300, 280, 520, 124]}
       }
     },
     {
@@ -1009,7 +1092,8 @@
       "celebration": {
         "titre": "L'Antiquité classique",
         "texte": "Une vingtaine de lettres suffisent à tout écrire : le temps des cités grecques et de Rome commence.",
-        "icone": "ui/ressources/ostracon.png"
+        "icone": "ui/ressources/ostracon.png",
+        "tableau": {"image": "cinematique/pl_cite_jour.png", "zone": [330, 90, 520, 124]}
       }
     },
     {

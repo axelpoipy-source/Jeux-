@@ -163,8 +163,10 @@ func _process(_delta: float) -> bool:
 		"les fenêtres de cuir deviennent de la laine")
 	verifier(donnees.habillage_textures.get("ui/sac_panneau.png", "") == "ui/antiquite/sac_laine.png",
 		"le sac devient un sac de laine")
-	verifier(donnees.texture("ui/atelier_peau_bete.png") == donnees.texture("ui/antiquite/atelier_lin.png"),
-		"l'atelier se pose sur une toile de lin")
+	verifier(donnees.texture("ui/atelier_peau_bete.png") == donnees.texture("ui/antiquite/atelier_table.png"),
+		"l'atelier se pose sur une toile de lin froissée")
+	verifier(_partie.hud._habillage().get("atelier_case", "") == "ui/antiquite/atelier_ecuelle.png",
+		"le stock de l'atelier est dans des corbeilles, plus dans des cases carrées")
 	verifier(_partie.hud._habillage().get("arbre_medaillon", "") == "ui/antiquite/medaillon_bronze.png",
 		"l'arbre des savoirs prend ses médaillons de bronze")
 	# --- outils de bronze

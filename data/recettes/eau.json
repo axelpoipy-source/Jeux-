@@ -64,9 +64,13 @@
     {
       "id": "construire_pont",
       "nom": "Jeter un pont de rondins",
+      "note": "Coût d'un mètre : le pont prend la longueur de l'eau à traverser (scripts/pont.gd).",
       "cout": {
-        "bois": 8
+        "bois": 2,
+        "fibres": 1
       },
+      "place_objet": "pont_rondins",
+      "camp": true,
       "duree": 8.0,
       "pres_d_eau": "pont",
       "requiert": {

@@ -790,7 +790,7 @@ func _terminer_recette(r: Dictionary) -> void:
 		var e: Dictionary = monde.eau_a_ponter(humain.position.x, 40.0)
 		if not e.is_empty():
 			monde.poser_pont(e)
-	if r.has("place_objet"):
+	if r.has("place_objet") and not r.has("pres_d_eau"):
 		var ecart := float(r.get("ecart_px", 14))
 		var x := humain.position.x + (ecart if not humain.sprite.flip_h else -ecart)
 		# évolution d'un bâtiment : le nouveau prend la place de l'ancien (abri → tente → maison)

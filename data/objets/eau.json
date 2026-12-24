@@ -85,6 +85,30 @@
         "froid_retire": 2,
         "message": "La source chaude réchauffe le corps."
       }
+    },
+    {
+      "id": "pont_rondins",
+      "nom": "pont de rondins",
+      "role": "Il s'allonge d'une rive à l'autre : la tribu passe l'eau à pied sec.",
+      "categorie": "pont",
+      "plan": "sol",
+      "traverse": true,
+      "sans_ombre": true,
+      "sprite": {
+        "feuille": "sprites/camp/pont_rondins.png",
+        "cadre": [
+          72,
+          52
+        ],
+        "animations": {
+          "statique": {
+            "ligne": 0,
+            "frames": 1,
+            "fps": 1
+          }
+        }
+      },
+      "description": "Des rondins couchés sur des pieux, liés de fibres : l'eau passe dessous, nous dessus."
     }
   ]
 }

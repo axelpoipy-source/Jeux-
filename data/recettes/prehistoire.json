@@ -140,7 +140,12 @@
     },
     {
       "id": "cuire_viande",
-      "decouverte": {"ressources": ["viande_crue"], "message": "La viande serait bien meilleure cuite. Touche le feu pour l'y mettre."},
+      "decouverte": {
+        "ressources": [
+          "viande_crue"
+        ],
+        "message": "La viande serait bien meilleure cuite. Touche le feu pour l'y mettre."
+      },
       "nom": "Cuire la viande",
       "cout": {
         "viande_crue": 1
@@ -283,6 +288,91 @@
         ]
       },
       "evenement": "paroi_peinte"
+    },
+    {
+      "id": "coudre_gourde_peau",
+      "nom": "Coudre une gourde de peau",
+      "cout": {
+        "cuir": 1,
+        "fibres": 2
+      },
+      "produit": {
+        "gourde_peau": 1
+      },
+      "duree": 4.0,
+      "requiert": {
+        "technologie": "travail_peaux",
+        "etats": [
+          "en_apprentissage",
+          "maitrisee"
+        ]
+      },
+      "decouverte": {
+        "ressources": [
+          "cuir",
+          "fibres"
+        ],
+        "message": "Un cuir cousu serré garderait l'eau : une gourde à pendre au cou. C'est noté dans le livre."
+      }
+    },
+    {
+      "id": "coudre_bonnet_fourrure",
+      "nom": "Coudre un bonnet de fourrure",
+      "cout": {
+        "peau": 1,
+        "os": 1
+      },
+      "produit": {
+        "bonnet_fourrure": 1
+      },
+      "duree": 4.0,
+      "requiert": {
+        "technologie": "aiguille_os",
+        "etats": [
+          "en_apprentissage",
+          "maitrisee"
+        ]
+      }
+    },
+    {
+      "id": "tresser_chapeau",
+      "nom": "Tresser un chapeau",
+      "cout": {
+        "herbes": 4,
+        "cordelette": 1
+      },
+      "produit": {
+        "chapeau_tresse": 1
+      },
+      "duree": 4.0,
+      "requiert": {
+        "technologie": "vannerie",
+        "etats": [
+          "en_apprentissage",
+          "maitrisee"
+        ]
+      }
+    },
+    {
+      "id": "cuire_gourde_terre",
+      "nom": "Cuire une gourde de terre",
+      "cout": {
+        "argile": 2,
+        "bois": 1,
+        "cordelette": 1
+      },
+      "produit": {
+        "gourde_terre": 1
+      },
+      "duree": 5.0,
+      "requiert": {
+        "technologie": "poterie",
+        "etats": [
+          "en_apprentissage",
+          "maitrisee"
+        ]
+      },
+      "pres_de": "feu_camp"
     }
   ]
 }

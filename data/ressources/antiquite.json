@@ -259,13 +259,16 @@
       "nom": "torque d'or",
       "se_porte": "cou",
       "icone": "ui/ressources/bijou_or.png",
-      "description": "Collier d'or torsadé, martelé à froid : une parure de chef, très prisée des marchands.",
+      "description": "Porté, la tribu va mieux chaque jour. Prisé des marchands.",
       "au_sol": [
         "props/atelier/bijou_or_0.png",
         "props/atelier/bijou_or_1.png"
       ],
       "dessin": "ui/objets/bijou_or.png",
-      "dessin_sac": "ui/objets/sac/bijou_or.png"
+      "dessin_sac": "ui/objets/sac/bijou_or.png",
+      "porte": {
+        "bonus_etat_jour": 2
+      }
     },
     "pieces": {
       "nom": "pièces d'or",
@@ -429,13 +432,18 @@
       "nom": "lunettes",
       "se_porte": "tete",
       "icone": "ui/ressources/lunettes.png",
-      "description": "Deux verres polis montés sur une monture de bois : les savants lisent encore à la lueur de la chandelle.",
+      "description": "Portées, les savoirs coûtent un peu moins de points.",
       "au_sol": [
         "props/atelier/lunettes_0.png",
         "props/atelier/lunettes_1.png"
       ],
       "dessin": "ui/objets/lunettes.png",
-      "dessin_sac": "ui/objets/sac/lunettes.png"
+      "dessin_sac": "ui/objets/sac/lunettes.png",
+      "porte": {
+        "modificateurs": {
+          "prix_savoir": 0.95
+        }
+      }
     },
     "livre": {
       "nom": "livre imprimé",
@@ -483,6 +491,221 @@
       ],
       "dessin": "ui/objets/disque_ciel.png",
       "dessin_sac": "ui/objets/sac/disque_ciel.png"
+    },
+    "bonnet_laine": {
+      "nom": "bonnet de laine",
+      "se_porte": "tete",
+      "vetement": {
+        "froid": 1,
+        "chaleur": 1
+      },
+      "description": "Laine épaisse feutrée : garde du froid et du soleil.",
+      "au_sol": [
+        "props/atelier/bonnet_laine_0.png",
+        "props/atelier/bonnet_laine_1.png"
+      ],
+      "dessin": "ui/objets/bonnet_laine.png",
+      "dessin_sac": "ui/objets/sac/bonnet_laine.png",
+      "icone": "ui/ressources/bonnet_laine.png"
+    },
+    "tunique_laine": {
+      "nom": "tunique de laine",
+      "se_porte": "corps",
+      "vetement": {
+        "froid": 1,
+        "chaleur": 1
+      },
+      "description": "Laine et lin tissés, serrés d'une ceinture à bouton de bronze.",
+      "au_sol": [
+        "props/atelier/tunique_laine_0.png",
+        "props/atelier/tunique_laine_1.png"
+      ],
+      "dessin": "ui/objets/tunique_laine.png",
+      "dessin_sac": "ui/objets/sac/tunique_laine.png",
+      "icone": "ui/ressources/tunique_laine.png"
+    },
+    "manteau_laine": {
+      "nom": "manteau de laine",
+      "se_porte": "epaules",
+      "vetement": {
+        "froid": 2
+      },
+      "description": "Grande pièce de laine à franges, fermée par une épingle de bronze.",
+      "au_sol": [
+        "props/atelier/manteau_laine_0.png",
+        "props/atelier/manteau_laine_1.png"
+      ],
+      "dessin": "ui/objets/manteau_laine.png",
+      "dessin_sac": "ui/objets/sac/manteau_laine.png",
+      "icone": "ui/ressources/manteau_laine.png"
+    },
+    "chapka": {
+      "nom": "chapka",
+      "se_porte": "tete",
+      "vetement": {
+        "froid": 2
+      },
+      "description": "Cuir et fourrure des cavaliers des steppes, à rabats.",
+      "au_sol": [
+        "props/atelier/chapka_0.png",
+        "props/atelier/chapka_1.png"
+      ],
+      "dessin": "ui/objets/chapka.png",
+      "dessin_sac": "ui/objets/sac/chapka.png",
+      "icone": "ui/ressources/chapka.png"
+    },
+    "tunique_carreaux": {
+      "nom": "tunique à carreaux et braies",
+      "se_porte": "corps",
+      "vetement": {
+        "froid": 2,
+        "chaleur": 1
+      },
+      "description": "Laine à carreaux et pantalon : l'habit des Celtes.",
+      "au_sol": [
+        "props/atelier/tunique_carreaux_0.png",
+        "props/atelier/tunique_carreaux_1.png"
+      ],
+      "dessin": "ui/objets/tunique_carreaux.png",
+      "dessin_sac": "ui/objets/sac/tunique_carreaux.png",
+      "icone": "ui/ressources/tunique_carreaux.png"
+    },
+    "petase": {
+      "nom": "pétase",
+      "se_porte": "tete",
+      "vetement": {
+        "chaleur": 2
+      },
+      "description": "Feutre à large bord des voyageurs grecs.",
+      "au_sol": [
+        "props/atelier/petase_0.png",
+        "props/atelier/petase_1.png"
+      ],
+      "dessin": "ui/objets/petase.png",
+      "dessin_sac": "ui/objets/sac/petase.png",
+      "icone": "ui/ressources/petase.png"
+    },
+    "chiton": {
+      "nom": "chiton",
+      "se_porte": "corps",
+      "vetement": {
+        "chaleur": 3
+      },
+      "description": "Lin fin plissé, agrafé aux épaules : l'air y passe.",
+      "au_sol": [
+        "props/atelier/chiton_0.png",
+        "props/atelier/chiton_1.png"
+      ],
+      "dessin": "ui/objets/chiton.png",
+      "dessin_sac": "ui/objets/sac/chiton.png",
+      "icone": "ui/ressources/chiton.png"
+    },
+    "manteau_drape": {
+      "nom": "manteau drapé",
+      "se_porte": "epaules",
+      "vetement": {
+        "froid": 2,
+        "chaleur": 1
+      },
+      "description": "Grand carré de laine drapé : frais le jour, chaud le soir.",
+      "au_sol": [
+        "props/atelier/manteau_drape_0.png",
+        "props/atelier/manteau_drape_1.png"
+      ],
+      "dessin": "ui/objets/manteau_drape.png",
+      "dessin_sac": "ui/objets/sac/manteau_drape.png",
+      "icone": "ui/ressources/manteau_drape.png"
+    },
+    "gourde_cuir": {
+      "nom": "gourde de cuir bouilli",
+      "se_porte": "cou",
+      "gourde": {
+        "gorgees": 8,
+        "effet_besoins": {
+          "eau": 35
+        },
+        "allure": 1.2,
+        "allure_s": 90
+      },
+      "description": "Huit gorgées d'eau. Bois à une rivière : elle se remplit.",
+      "au_sol": [
+        "props/atelier/gourde_cuir_0.png",
+        "props/atelier/gourde_cuir_1.png"
+      ],
+      "dessin": "ui/objets/gourde_cuir.png",
+      "dessin_sac": "ui/objets/sac/gourde_cuir.png",
+      "icone": "ui/ressources/gourde_cuir.png"
+    },
+    "chaperon": {
+      "nom": "chaperon",
+      "se_porte": "tete",
+      "vetement": {
+        "froid": 2,
+        "chaleur": 1
+      },
+      "description": "Capuchon de laine à longue pointe qui couvre aussi le cou.",
+      "au_sol": [
+        "props/atelier/chaperon_0.png",
+        "props/atelier/chaperon_1.png"
+      ],
+      "dessin": "ui/objets/chaperon.png",
+      "dessin_sac": "ui/objets/sac/chaperon.png",
+      "icone": "ui/ressources/chaperon.png"
+    },
+    "cotte": {
+      "nom": "cotte",
+      "se_porte": "corps",
+      "vetement": {
+        "froid": 2,
+        "chaleur": 2
+      },
+      "description": "Robe de laine teinte, lacée au col, l'habit de tous au Moyen Âge.",
+      "au_sol": [
+        "props/atelier/cotte_0.png",
+        "props/atelier/cotte_1.png"
+      ],
+      "dessin": "ui/objets/cotte.png",
+      "dessin_sac": "ui/objets/sac/cotte.png",
+      "icone": "ui/ressources/cotte.png"
+    },
+    "manteau_fourrure": {
+      "nom": "manteau doublé de fourrure",
+      "se_porte": "epaules",
+      "vetement": {
+        "froid": 3
+      },
+      "description": "Laine foulée dehors, fourrure dedans : l'hiver peut venir.",
+      "au_sol": [
+        "props/atelier/manteau_fourrure_0.png",
+        "props/atelier/manteau_fourrure_1.png"
+      ],
+      "dessin": "ui/objets/manteau_fourrure.png",
+      "dessin_sac": "ui/objets/sac/manteau_fourrure.png",
+      "icone": "ui/ressources/manteau_fourrure.png"
+    },
+    "hotte": {
+      "nom": "hotte",
+      "se_porte": "dos",
+      "outil": {
+        "gestes": [
+          "cueillir"
+        ],
+        "rang": 2,
+        "effets": {
+          "cueillir": {
+            "rendement": 2
+          }
+        },
+        "porte": "dos"
+      },
+      "description": "Au dos, tu portes plus et cueilles deux fois plus.",
+      "au_sol": [
+        "props/atelier/hotte_0.png",
+        "props/atelier/hotte_1.png"
+      ],
+      "dessin": "ui/objets/hotte.png",
+      "dessin_sac": "ui/objets/sac/hotte.png",
+      "icone": "ui/ressources/hotte.png"
     }
   }
 }

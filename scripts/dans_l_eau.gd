@@ -32,6 +32,8 @@ var _mat: ShaderMaterial = null
 var _reg: Dictionary = {}
 var _temps := 0.0
 var _coque: Node2D = null         # radeau ou pirogue sous un membre qui navigue
+var _bord: Node2D = null          # le bord proche de la coque, devant lui
+var _sillage: Array = []          # [âge, point de la poupe, travers de la route]
 var bateau := ""
 var _attente := 0.0               # temps avant de regarder à nouveau l'eau (hors de l'eau)
 var _trace := false               # quelque chose est dessiné (écume, rides)
@@ -47,10 +49,11 @@ func _ready() -> void:
 		_shader.code = SHADER
 	_coque = Coque.new()
 	_coque.z_index = -1      # sous le personnage, sur l'eau
-	# le rameur s'agenouille près du bord avant : sa pagaie plonge dans l'eau, pas sur les rondins
-	_coque.position.y = -float(Donnees.carte.get("navigation", {}).get("recul_coque_px", 7))
-	_coque.z_as_relative = true
+	_bord = Coque.new()
+	_bord.devant = true
+	_bord.z_index = 1        # le bord proche cache ses jambes : il est assis dans la coque
 	corps.add_child.call_deferred(_coque)
+	corps.add_child.call_deferred(_bord)
 
 
 ## Hauteur des genoux pour ce corps : une part de la taille de son image, plafonnée.
@@ -83,30 +86,24 @@ func _process(delta: float) -> void:
 	if _sprite == null or not is_instance_valid(corps.get("carte")):
 		return
 	# hors de l'eau et immobile : on ne regarde l'eau sous ses pieds que quelques fois par seconde
-	if profondeur == 0.0 and bateau == "" and _rides.is_empty() and corps.global_position == _avant:
+	if profondeur == 0.0 and bateau == "" and _rides.is_empty() and _sillage.is_empty() and corps.global_position == _avant:
 		_attente -= delta
 		if _attente > 0.0:
 			return
 		_attente = 0.25
 	var k: Node = corps.carte
-	var dans: bool = corps.visible and (k.eau_a(corps.position) == 3 or k.get("cite") != null and k.cite.perils.crue.mouille(corps.position))
+	var dans: bool = corps.visible and (k.eau_a(corps.position) == 3 or k.get("cite") != null and k.cite.perils.crue.mouille(corps.position)) \
+			and not k.sur_pont(corps.position)
 	bateau = ""
 	if "membre_id" in corps and k.eau_bloque(corps.position) and not k.sur_pont(corps.position):
 		bateau = corps.bateau_du_reseau() if corps.get("distant") == true and Etat.diriges.has(corps.membre_id) else k.embarcation_a(corps.position)
-	if _coque.type != bateau:
-		_coque.type = bateau
-		z_index = -2 if bateau != "" else 1      # les rides passent sous l'embarcation
-		corps.queue_redraw()
-		_coque.queue_redraw()
+	z_index = -2 if bateau != "" else 1      # le sillage passe sous l'embarcation
 	# une voile au sac se hisse sur l'embarcation (navigation.voile)
-	var vo: Dictionary = Donnees.carte.get("navigation", {}).get("voile", {})
-	var hissee: bool = bateau != "" and not vo.is_empty() and Etat.quantite_sac(str(vo.get("ressource", ""))) > 0
-	if _coque.voile != hissee:
-		_coque.voile = hissee
-		_coque.queue_redraw()
+	var gauche: bool = _sprite.flip_h
 	if bateau != "" and absf(corps.position.x - _avant.x) > 0.05:
-		_coque.vers_gauche = corps.position.x < _avant.x
-		_coque.queue_redraw()
+		gauche = corps.position.x < _avant.x
+	for c in [_coque, _bord]:
+		c.montrer(bateau, bateau != "" and voile_hissee(), gauche)
 	var cible := _genoux() if dans else 0.0
 	var v := float(_reg.get("vitesse_px_s", 30))
 	profondeur = move_toward(profondeur, cible, v * delta)
@@ -115,18 +112,20 @@ func _process(delta: float) -> void:
 	_mat.set_shader_parameter("coupe", -p - 0.01 if p > 0.0 else 1000.0)
 	# rides derrière celui qui avance dans l'eau
 	var depl := corps.global_position.distance_to(_avant)
+	var allure := corps.global_position - _avant
 	_avant = corps.global_position
 	_depuis_ride += delta
 	if p > 0.0 and bateau == "" and depl > 0.05 and k.effets:
 		k.effets.pas(corps, "gue")
-	if (p > 0.0 or bateau != "") and depl > 0.05 and _depuis_ride >= float(_reg.get("rides_s", 0.4)):
+	_suivre_sillage(delta, allure)
+	if p > 0.0 and depl > 0.05 and _depuis_ride >= float(_reg.get("rides_s", 0.4)):
 		_depuis_ride = 0.0
 		_rides.append([0.0, corps.global_position])
 	var vie := float(_reg.get("ride_vie_s", 1.2))
 	for r in _rides:
 		r[0] += delta
 	_rides = _rides.filter(func(r): return r[0] < vie)
-	if p > 0.0 or not _rides.is_empty():
+	if p > 0.0 or not _rides.is_empty() or not _sillage.is_empty():
 		queue_redraw()
 		_trace = true
 	elif _trace:
@@ -134,12 +133,63 @@ func _process(delta: float) -> void:
 		_trace = false
 
 
+## Vrai si une voile est au sac : elle se hisse sur l'embarcation, et l'on tient la barre au lieu de ramer.
+static func voile_hissee() -> bool:
+	var vo: Dictionary = Donnees.carte.get("navigation", {}).get("voile", {})
+	return not vo.is_empty() and Etat.quantite_sac(str(vo.get("ressource", ""))) > 0
+
+
+## Le sillage : la poupe laisse un point tous les « ecart_px », qui s'écarte des deux côtés puis s'efface.
+func _suivre_sillage(delta: float, allure: Vector2) -> void:
+	var r: Dictionary = Donnees.carte.get("navigation", {}).get("sillage", {})
+	var vie := float(r.get("vie_s", 1.6))
+	for q in _sillage:
+		q[0] += delta
+	while not _sillage.is_empty() and _sillage[0][0] >= vie:
+		_sillage.pop_front()
+	if bateau == "" or allure.length() < 0.02 or allure.length() > 40.0:
+		return
+	var d := allure.normalized()
+	var demi: Array = r.get("demi_coque_px", [22, 5])
+	var poupe := corps.global_position - Vector2(d.x * float(demi[0]), d.y * float(demi[1]))
+	if _sillage.is_empty() or _sillage[-1][1].distance_to(poupe) >= float(r.get("ecart_px", 3)):
+		_sillage.append([0.0, poupe, Vector2(-d.y, d.x * 0.6)])
+
+
+func _dessiner_sillage(ecume: Color, clair: Color) -> void:
+	if _sillage.is_empty():
+		return
+	var r: Dictionary = Donnees.carte["navigation"].get("sillage", {})
+	var vie := float(r.get("vie_s", 1.6))
+	var large := float(r.get("largeur_px", 9))
+	for n in _sillage.size():
+		var q: Array = _sillage[n]
+		var t: float = q[0] / vie
+		var o: Vector2 = q[1] - global_position
+		for cote in [-1.0, 1.0]:
+			# les deux lames qui s'ouvrent en V : claires près de la coque, puis brisées
+			var bord: Vector2 = o + q[2] * cote * (2.0 + t * large)
+			var c := clair if t < 0.35 else ecume
+			c.a = 0.85 * (1.0 - t)
+			if t < 0.45 or n % 2 == 0:
+				draw_rect(Rect2(bord.round(), Vector2(3 if t < 0.6 else 2, 1)), c)
+			# un remous plus pâle à l'intérieur
+			if (n + int(cote)) % 3 == 0:
+				c.a *= 0.5
+				draw_rect(Rect2((o + q[2] * cote * (1.0 + t * large * 0.45)).round(), Vector2(2, 1)), c)
+		if t < 0.3 and n % 2 == 0:      # l'écume de la poupe
+			var e := clair
+			e.a = 0.8 * (1.0 - t / 0.3)
+			draw_rect(Rect2(o.round(), Vector2(2, 1)), e)
+
+
 func _draw() -> void:
-	if profondeur < 0.5 and _rides.is_empty():
+	if profondeur < 0.5 and _rides.is_empty() and _sillage.is_empty():
 		return
 	var ecume := Donnees.couleur("eau_2")
 	var clair := Donnees.couleur("ciel_4")
 	var vie := float(_reg.get("ride_vie_s", 1.2))
+	_dessiner_sillage(ecume, clair)
 	# rides qui s'élargissent et s'effacent, là où elles sont nées
 	for r in _rides:
 		var t: float = r[0] / vie
@@ -189,88 +239,48 @@ func _ellipse(o: Vector2, rx: float, ry: float, c: Color, pas: int) -> void:
 		draw_rect(Rect2((o + Vector2(cos(ang) * rx, sin(ang) * ry)).round(), Vector2.ONE), c)
 
 
-## Radeau de rondins liés ou pirogue creusée dans un tronc, vus de dessus, sous les pieds.
+## Radeau de rondins liés ou pirogue creusée dans un tronc, en deux couches prises dans la même
+## feuille (outils/barque_relief.py) : la coque et la voile derrière le personnage, le bord le plus
+## proche et l'aviron devant lui. Il est donc assis dedans, pas posé dessus (Axel, 24/12).
 class Coque extends Node2D:
+	var devant := false
 	var type := ""
 	var vers_gauche := false
 	var voile := false
+	var _tex: Texture2D = null      # gardée : une image dessinée puis lâchée devient un carré blanc
+	var _image := 0
+	var _temps := 0.0
 
-	## Mât planté vers la proue et voile carrée de lin rayée de garance, gonflée par le vent
-	## (dessinée sous le rameur : elle dépasse derrière lui).
-	func _hisser(mat_x: float, pied_y: float) -> void:
-		var s := -1.0 if vers_gauche else 1.0
-		var bois := Donnees.couleur("terre_2")
-		var sombre := Donnees.couleur("terre_1")
-		var lin := Donnees.couleur("lin_3")
-		var lin_clair := Donnees.couleur("lin_4")
-		var lin_ombre := Donnees.couleur("lin_2")
-		var raie := Donnees.couleur("garance_2")
-		var ombre := Donnees.couleur("nuit_1")
-		ombre.a = 0.22
-		var x0 := mat_x * s
-		draw_rect(Rect2(x0 - 1, pied_y - 40, 2, 40), sombre)                     # mât
-		draw_rect(Rect2(x0, pied_y - 40, 1, 40), bois)
-		var haut := pied_y - 36.0
-		var bas := pied_y - 12.0
-		var g := x0 - 9.0
-		var d := x0 + 9.0
-		draw_rect(Rect2(g - 1, haut - 2, d - g + 2, 2), sombre)                   # vergue
-		for y in range(int(haut), int(bas)):
-			var u := (y - haut) / (bas - haut)
-			var ventre := roundf(sin(u * PI) * 2.0) * s                             # la toile se gonfle
-			var c := lin if u > 0.25 else lin_clair
-			if absf(u - 0.55) < 0.07:
-				c = raie
-			draw_rect(Rect2(g + ventre, y, d - g, 1), c)
-			if c != raie:
-				for xs in [g + 5.0, g + 11.0]:                                    # coutures des lés
-					draw_rect(Rect2(xs + ventre, y, 1, 1), lin_ombre if u > 0.25 else lin)
-			if u > 0.75:
-				draw_rect(Rect2(g + ventre, y, d - g, 1), Color(lin_ombre, 0.35 * (u - 0.75) * 4.0))
-			draw_rect(Rect2((d if s > 0 else g) + ventre - (1 if s > 0 else 0), y, 1, 1), lin_ombre)
-		draw_rect(Rect2(g + 2, bas, d - g, 2), ombre)                               # ombre de la toile
-		for x in [g, d - 1]:
-			draw_line(Vector2(x, bas), Vector2(x0 - 6 * s if x == g else x0 + 6 * s, pied_y - 2), lin_ombre, 1.0)   # écoutes
+	func montrer(t: String, hissee: bool, gauche: bool) -> void:
+		if t == type and hissee == voile and gauche == vers_gauche:
+			return
+		type = t
+		voile = hissee
+		vers_gauche = gauche
+		queue_redraw()
+
+	func _decl() -> Dictionary:
+		return Donnees.carte.get("navigation", {}).get("coques", {}).get(type, {}).get("voile" if voile else "nue", {})
+
+	## La voile se gonfle et bat au vent.
+	func _process(delta: float) -> void:
+		if type == "" or not voile:
+			return
+		var d := _decl()
+		_temps += delta
+		var im := int(_temps * float(d.get("fps", 6))) % maxi(1, int(d.get("images", 1)))
+		if im != _image:
+			_image = im
+			queue_redraw()
 
 	func _draw() -> void:
-		if type == "":
+		var d := _decl()
+		if d.is_empty():
 			return
-		var clair := Donnees.couleur("terre_3")
-		var bois := Donnees.couleur("terre_2")
-		var sombre := Donnees.couleur("terre_1")
-		var lien := Donnees.couleur("sable_2")
-		var ombre := Donnees.couleur("nuit_1")
-		ombre.a = 0.3
-		if type == "radeau":
-			# cinq rondins côte à côte, liés par deux cordes
-			draw_rect(Rect2(-13, -4, 26, 11), ombre)
-			for k in 5:
-				var y := -5 + k * 2
-				draw_rect(Rect2(-13 + (k % 2), y, 26 - (k % 2), 2), sombre)
-				draw_rect(Rect2(-12 + (k % 2), y, 24 - (k % 2), 1), clair if k % 2 == 0 else bois)
-			for x in [-8, 7]:
-				draw_rect(Rect2(x, -5, 1, 10), lien)
-			if voile:
-				_hisser(9.0, 0.0)
-			return
-		# pirogue : coque allongée, bord clair, creux sombre, proue du côté où l'on va
-		var s := -1.0 if vers_gauche else 1.0
-		var pts := PackedVector2Array()
-		var creux := PackedVector2Array()
-		for k in 20:
-			var a := TAU * k / 20.0
-			var x := cos(a) * 18.0
-			var y := sin(a) * 4.5
-			if x * s > 10.0:
-				y *= 0.6       # proue effilée
-			pts.append(Vector2(round(x), round(y + 1)))
-			creux.append(Vector2(round(cos(a) * 14.0), round(sin(a) * 2.5 + 1)))
-		draw_colored_polygon(pts, sombre)
-		var bord := PackedVector2Array()
-		for q in pts:
-			bord.append(q * 0.94)
-		draw_colored_polygon(bord, bois)
-		draw_colored_polygon(creux, sombre)
-		draw_line(Vector2(-12, -2), Vector2(12, -2), clair, 1.0)
-		if voile:
-			_hisser(10.0, 0.0)
+		var reg: Dictionary = Donnees.carte["navigation"]["coques"]
+		var cadre := Vector2(reg["cadre"][0], reg["cadre"][1])
+		_tex = load("res://assets/" + str(d["feuille"]))
+		var im := _image % maxi(1, int(d.get("images", 1)))
+		draw_set_transform(Vector2.ZERO, 0.0, Vector2(-1 if vers_gauche else 1, 1))
+		draw_texture_rect_region(_tex, Rect2(Vector2(-cadre.x / 2.0, float(reg["pied"]) - cadre.y), cadre),
+			Rect2(Vector2(im, 1 if devant else 0) * cadre * Donnees.ECHELLE_ART, cadre * Donnees.ECHELLE_ART))

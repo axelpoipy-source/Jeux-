@@ -313,6 +313,11 @@
     }
   ],
   "evenements": [
+    "envoye_revenu",
+    "alliance_juree",
+    "attaque_subie",
+    "attaque_repoussee",
+    "campagne_gagnee",
     "manque_logement",
     "nourriture_perdue",
     "eau_lointaine",

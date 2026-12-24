@@ -274,7 +274,9 @@ func _atelier() -> void:
 		await _glisser(_milieu(c), _milieu(c) + Vector2(2, 2))
 		await create_timer(0.4).timeout
 		c = garnies.call()[-1]
-	verifier(h.pieces_atelier.size() == 5 and absi(l.scroll_vertical - bas) <= Defile.JEU, "atelier : la toucher la pose, la liste ne remonte pas (%d pièces, %d puis %d)" % [h.pieces_atelier.size(), bas, l.scroll_vertical])
+	# chaque chose n'est qu'en trois exemplaires : la dernière rangée peut se vider et la liste raccourcir d'autant
+	var fond := int(l.get_v_scroll_bar().max_value - l.get_v_scroll_bar().page)
+	verifier(h.pieces_atelier.size() == 5 and absi(l.scroll_vertical - mini(bas, fond)) <= Defile.JEU, "atelier : la toucher la pose, la liste ne remonte pas (%d pièces, %d puis %d)" % [h.pieces_atelier.size(), bas, l.scroll_vertical])
 	var zone := _cadre(a._zone)
 	await _glisser(_milieu(c), Vector2(zone.position.x + 60, zone.get_center().y))
 	await _images(4)

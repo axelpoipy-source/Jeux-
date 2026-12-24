@@ -13,6 +13,8 @@ Suite du « Pont vers l'Antiquité » (`docs/arbre-prehistoire.md`). Ordre réel
 | `ecriture` | Écriture (Uruk) | 5 200 | Âge du bronze | bronze, grenier | récolte, grenier bâti | graver 3 tablettes | savoirs suivants 25 % moins chers en points de savoir (`modificateurs.prix_savoir`) |
 | `briques` | Briques cuites (Mésopotamie, Indus) | 5 000 | Âge du bronze | bronze | pot cuit, maison bâtie | cuire des briques ; bâtir la maison | four de potier : 6 briques par fournée (quand le camp a quatre pots) ; maison de briques (10 places, froid 1, chaleur 2) |
 | `lance_bronze` | Lance de bronze (Ur) | 4 600 | Âge du bronze | bronze | hache coulée, bronze allié | couler une pointe | lance de bronze (dégâts 5 au lieu de 3) |
+| `armee` | Armée et casernes (Akkad) | 4 300 | Âge du bronze | lance de bronze | lance coulée, ou une attaque subie | bâtir une caserne | caserne, métier de soldat |
+| `traites` | Traités (Ebla) | 4 350 | Âge du bronze | écriture | tablette gravée, ou un messager revenu | jurer une alliance | alliances |
 | `poids_mesures` | Poids et mesures (Égypte, Ur, Indus) | 4 600 | Âge du bronze | écriture | tablette gravée, échange | fabriquer une balance | deux offres de plus chez les marchands (étain moins cher, briques acceptées) |
 | `lois_ecrites` | Lois écrites (Ur-Nammu, Hammurabi) | 4 100 | Âge du bronze | poids et mesures | tablette gravée, balance | dresser la stèle | stèle des lois (+2 état de la tribu par jour) |
 | `soufflet` | Soufflet de forge (tombe de Rekhmirê) | 3 450 | Âge du bronze | bronze | bronze allié, cuir | coudre un soufflet | four de fondeur : 2 cuivres ou 2 bronzes par fournée ; deux soufflets pour le bas fourneau |
@@ -82,7 +84,9 @@ L'étain réel est rare et lointain ; le jeu le fait chercher dans les graviers 
   cassitérites ; 2 cuirs + 2 viandes séchées → 2 cassitérites ; 4 viandes séchées → 1 cuivre.
 - **Prix au poids** (Axel, 23/12 : « Au début la monnaie sera de l'or de l'argent et du bronze », « Les prix seront
   fixés en poids ») : `data/commerce.json` donne la valeur de chaque chose en grammes d'argent (10 g d'or = 100 g
-  d'argent = 5 kg de bronze) et les offres des marchands. La fenêtre montre ces métaux en grammes ou en kilos. Au
+  d'argent = 5 kg de bronze) et les offres des marchands. La fenêtre montre ces métaux en grammes ou en kilos :
+  on y choisit une marchandise, puis chaque prix dit ce qu'on donne, ce qu'on en a et ce qu'on reçoit
+  (`scripts/fenetre_echange.gd`, Axel, 24/12 ; un prix battu par un autre est caché). Au
   bronze on paie en métal pesé ; les pièces viennent avec la monnaie. L'or et l'argent ne sont pas marqués sur la
   carte (rareté voulue par Axel) ; les marchands en vendent, au double de leur valeur, et ce troc fait découvrir
   l'orfèvrerie et la coupellation. Vérifier : `tests/test_commerce.gd`.

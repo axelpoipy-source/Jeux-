@@ -405,23 +405,26 @@ PLANS["thermes"] = {
               et("pot", ["toit_g", "toit_d"]), et("pot", "dome", 2, rangs=1), et("pierre", ["bassin"])]}
 
 PLANS["moulin_eau"] = {
-    "zones": [("mur", R(6, 38, 72, 92)), ("toit", P(0, 41, 40, 10, 72, 34, 72, 40)), ("porte", R(18, 64, 34, 92)),
-              ("canal", R(71, 22, 112, 32)), ("roue", R(66, 33, 112, 80)), ("chute", F(R(71, 30, 79, 78), "bleu")), ("chute", R(68, 78, 112, 96)),
-              ("jante", F(R(66, 33, 112, 80), "clair"))],
-    "ordre": [et("mortier", None, 1, caches=[noyau("mortier", R(7, 82, 70, 90), 1)]), et("pierre", "mur", 12, rangs=4),
-              et("mortier", None, 1, caches=[noyau("mortier", R(8, 39, 72, 42), 1)]),
-              et("bois", ["porte", None, None], caches=[[], [perche(2, 40, 40, 13), perche(40, 13, 72, 35)], [perche(22, 38, 22, 28), perche(40, 38, 40, 14), perche(58, 38, 58, 27), perche(6, 39, 72, 39)]]),
-              et("bois", "toit", 3, rangs=1), et("bois", "roue", 3, rangs=1), et("bois", [("canal", "chute", "jante")])]}
+    "zones": [("mur", P(6, 63, 96, 107, 104, 154, 82, 160, 6, 124)), ("toit", P(38, 0, 131, 50, 96, 109, 2, 65)), ("porte", P(24, 88, 45, 97, 45, 129, 24, 124)),
+              ("porte", P(58, 97, 82, 107, 82, 132, 58, 129)), ("roue", P(99, 80, 134, 85, 165, 63, 178, 80, 178, 124, 134, 160, 97, 146)),
+              ("bief", P(65, 163, 134, 146, 206, 122, 206, 146, 99, 195, 65, 182)), ("canal", P(121, 80, 134, 50, 187, 22, 207, 34, 207, 50, 153, 72, 140, 88)),
+              ("pieux", R(178, 51, 207, 124))],
+    "ordre": [et("mortier", None, 1, caches=[noyau("mortier", P(11, 110, 82, 141, 82, 154, 11, 124), 1)]), et("pierre", ["bief"]), et("pierre", "mur", 11, rangs=4),
+              et("mortier", None, 1, caches=[noyau("mortier", P(16, 66, 90, 102, 90, 110, 16, 75), 1)]),
+              et("bois", ["porte", None, None], caches=[[], [perche(9, 63, 38, 7, w=6), perche(96, 104, 126, 53, w=6)], [perche(38, 9, 126, 53, w=6), perche(9, 65, 96, 107, w=6), perche(23, 36, 109, 80, w=6)]]),
+              et("bois", "toit", 3, rangs=1), et("bois", "roue", 3, rangs=1), et("bois", [("canal", "pieux")])]}
 
 PLANS["moulin_vent"] = {
-    "zones": [("corps", R(34, 30, 80, 96)), ("comble", P(34, 52, 56, 28, 82, 52)), ("t1", L(32, 124, 52, 100, w=5)), ("t2", L(56, 98, 56, 126, w=5)), ("t3", L(82, 124, 60, 97, w=5)),
-              ("v1", R(54, 3, 70, 41)), ("v1", R(68, 51, 106, 66)), ("v2", R(43, 63, 58, 102)), ("v2", R(6, 39, 46, 54)),
-              ("b1", R(53, 0, 56, 41)), ("b2", R(103, 49, 112, 56)), ("b3", R(56, 64, 59, 102)), ("b4", R(0, 47, 9, 56))],
-    "ordre": [et("bois", ["t1", "t3", "t2", None, None], caches=[[], [], [], [perche(37, 92, 76, 92, w=5), perche(38, 52, 38, 92), perche(75, 52, 75, 92)],
-                                                                    [perche(38, 54, 56, 32), perche(56, 32, 76, 54), perche(38, 54, 75, 54)]]),
-              et("pierre", None, 6, caches=[noyau("pierre", E(56, 82, 17, 6), 3, rangs=1) + noyau("pierre", E(56, 73, 15, 5), 3, rangs=1)]),
-              et("bois", "corps", 6, rangs=1, derriere=(["v2", "b1", "b3"], R(37, 52, 76, 91))), et("bois", ["comble"]),
-              et("bois", ["b1", "b2", "b3", "b4"], caches=[[perche(56, 1, 56, 50)], [perche(56, 53, 108, 53)], [perche(56, 53, 56, 100)], [perche(4, 52, 56, 52)]]),
+    "zones": [("corps", P(63, 69, 166, 69, 166, 152, 129, 160, 88, 160, 63, 147)), ("comble", P(85, 59, 138, 22, 170, 69, 160, 78, 97, 78)),
+              ("t1", P(80, 213, 80, 188, 97, 160, 107, 191, 107, 213)), ("t2", P(68, 157, 102, 157, 94, 188, 68, 188)), ("t3", P(124, 157, 154, 157, 154, 210, 129, 210)),
+              ("echelle", P(154, 125, 173, 125, 207, 213, 154, 220)),
+              ("v1", P(43, 0, 66, 0, 80, 78, 58, 81)), ("v1", P(94, 72, 160, 72, 160, 100, 100, 100)), ("v2", P(88, 113, 110, 113, 124, 188, 102, 188)), ("v2", R(6, 94, 72, 120)),
+              ("b1", P(65, 0, 75, 0, 87, 78, 73, 78)), ("b2", R(80, 93, 161, 101)), ("b4", R(4, 88, 80, 94))],
+    "ordre": [et("bois", ["t1", "t3", "t2", None, None], caches=[[], [], [], [perche(72, 152, 160, 152, w=6), perche(68, 81, 68, 152, w=6), perche(160, 78, 160, 147, w=6)],
+                                                                    [perche(88, 69, 138, 27, w=6), perche(138, 27, 166, 72, w=6), perche(88, 72, 163, 72, w=6)]]),
+              et("pierre", None, 6, caches=[noyau("pierre", E(117, 138, 34, 10), 3, rangs=1) + noyau("pierre", E(117, 122, 30, 10), 3, rangs=1)]),
+              et("bois", "corps", 6, rangs=1, derriere=(["v2", "b2"], R(72, 81, 161, 152))), et("bois", ["comble"]),
+              et("bois", ["b1", "b2", "echelle", "b4"], caches=[[perche(68, 6, 82, 94, w=6)], [perche(82, 96, 160, 96, w=6)], [perche(82, 96, 110, 182, w=6)], [perche(9, 93, 82, 94, w=6)]]),
               et("voile", ["v1", "v2"])]}
 
 PLANS["horloge"] = {
@@ -458,6 +461,28 @@ PLANS["bains"] = {
               et("brique", ["p4", "p3", "p5", "p2", "p6", "p1", "p7"]),
               et("bois", None, 4, caches=[[perche(15, 42, 84, 9)], [perche(84, 9, 153, 42)], [perche(24, 44, 84, 14)], [perche(84, 14, 144, 44)]]),
               et("herbes", "toit", 4, rangs=1), et("pot", "pots", 2, rangs=1)]}
+
+def agrandir(x, k):
+    """Le même plan, k fois plus grand (dessin remis à l'échelle)."""
+    if isinstance(x, dict):
+        return {n: agrandir(v, k) for n, v in x.items()}
+    if isinstance(x, list):
+        return [agrandir(v, k) for v in x]
+    if isinstance(x, tuple) and x and x[0] in ("P", "E", "perche"):
+        return (x[0], tuple(round(v * k) for v in x[1]), x[2])
+    return tuple(agrandir(v, k) for v in x) if isinstance(x, tuple) else x
+
+
+PLANS["caserne"] = agrandir({
+    "zones": [("socle", TOUT), ("logis", P(60, 10, 91, 0, 186, 43, 186, 88, 157, 96, 88, 66, 60, 62)), ("toit", P(63, 14, 91, 0, 186, 45, 157, 60)),
+              ("mur_g", P(6, 52, 32, 62, 32, 98, 6, 82)), ("mur_g", P(88, 90, 106, 100, 106, 130, 78, 116)), ("mur_d", P(106, 100, 157, 74, 157, 108, 106, 132)),
+              ("tours", P(30, 50, 62, 48, 88, 64, 88, 120, 74, 116, 30, 96)), ("lances", P(62, 38, 88, 38, 88, 70, 62, 60)),
+              ("lances", P(112, 58, 140, 64, 140, 92, 112, 86)), ("etendard", R(42, 18, 63, 56))],
+    "ordre": [et("pierre", "socle", 4, rangs=2), et("brique", "mur_d", 5, rangs=2), et("brique", "logis", 8, rangs=3),
+              et("bois", None, 4, caches=[[perche(64, 18, 158, 62)], [perche(91, 4, 184, 47)], [perche(76, 12, 100, 30), perche(120, 22, 134, 48)],
+                                         [perche(150, 34, 164, 58)]]),
+              et("brique", "toit", 2, rangs=1), et("brique", "mur_g", 3, rangs=1), et("brique", "tours", 4, rangs=2),
+              et("bois", "lances", 3, rangs=1), et("bois", ["etendard"])]}, 1.5)
 
 PLANS["stele_lois"] = {
     "zones": [("socle", TOUT), ("dalle", P(22, 6, 54, 6, 54, 70, 44, 75, 22, 63)), ("signes", P(26, 32, 42, 40, 42, 69, 26, 61))],
