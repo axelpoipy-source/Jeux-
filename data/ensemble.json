@@ -28,7 +28,8 @@
   "betes_rayon_u": 360.0,
   "saut_u": 120.0,
   "souplesse": 12.0,
-  "couleurs": ["sable_3", "vegetation_4", "ciel_3", "ocre_rouge_3"],
+  "nom_corps": 6,
+  "couleurs": ["sable_3", "ciel_3", "ocre_rouge_3", "vegetation_4"],
   "messages": {
     "a_l_hote": "Seul l'hôte règle le temps et la sauvegarde.",
     "savoir": "%s a découvert un savoir pour la tribu : %s.",
