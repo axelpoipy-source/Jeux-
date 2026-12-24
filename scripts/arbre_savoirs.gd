@@ -26,6 +26,7 @@ const DEBLOQUE_MAX := 4         # au-delà, « + » : la fenêtre du savoir dit 
 const SEUIL_GLISSE := 5.0       # au-delà, l'appui déplace la vue au lieu de toucher une bulle
 
 var habillage: Dictionary = {}    # ages[].interface : médaillon, encres, traits
+var agrandi := 1.0                # au doigt sur un petit écran, l'arbre s'ouvre à un cran plus proche
 var limites := Rect2()           # tout l'arbre, noms compris
 
 var _pos: Dictionary = {}       # id -> Vector2 (centre de la bulle)
@@ -277,7 +278,9 @@ func vue() -> Dictionary:
 
 
 func replacer(v: Dictionary) -> void:
-	_zoom = float(v.get("zoom", _conf().get("zoom_defaut", 1)))
+	_zoom = float(v.get("zoom", float(_conf().get("zoom_defaut", 1)) * agrandi))
+	if not v.has("zoom"):
+		_zoom = float(_zooms()[_cran()])
 	if v.has("centre"):
 		_viser(v["centre"])
 	else:

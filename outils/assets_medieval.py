@@ -26,7 +26,7 @@ from assets_arbre_grotte import bruit, erode
 RACINE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PALETTE = os.path.join(RACINE, "data/palettes/antiquite.json")
 ARBRE, FENETRE = "ui/arbre_medieval/", "ui/medieval/"
-L, H = 1440, 640            # tapisserie, en pixels fins
+L, H = 1760, 640            # tapisserie, en pixels fins
 MARGE, TUILE = 64, 192      # bord de la tapisserie : coins, partie répétée
 COIN, MILIEU = 40, 256      # cadre des fenêtres : coins (branches.json « fenetre_coin »), partie répétée
 
@@ -333,6 +333,25 @@ def bord_tapisserie():
     masque = vide(n, n)
     masque[m] = rgba("brun_1")
     return masque, a
+
+
+def champ():
+    """Le milieu uni de la tapisserie, sans fleurs, où se lisent les savoirs (Axel, 24/12) : 9 tranches,
+    coins de 32 ; laine vert nuit à peine tramée, cernée d'un filet d'or et d'un fil de garance."""
+    n, c = 32 * 2 + TUILE, 32
+    i = (np.arange(n) - c) % TUILE
+    laine = trame(TUILE, TUILE, 31)[i][:, i]
+    a = tons(np.where(laine > .86, .9, .2), ["vegetation_0", "aiguille_1"])
+    y, x = np.mgrid[0:n, 0:n]
+    dist = np.minimum.reduce([x, y, n - 1 - x, n - 1 - y])
+    # coins rentrants, comme un cartouche brodé
+    coin = np.minimum(x, n - 1 - x) + np.minimum(y, n - 1 - y) * 1j
+    creux = np.hypot(coin.real, coin.imag) - 14
+    dist = np.floor(np.minimum(dist, creux)).astype(int)
+    for k, ton in enumerate(("brun_1", "bronze_2", "bronze_4", "bronze_3", "brun_1", "garance_1", "ocre_rouge_1", "brun_1")):
+        a[dist == k] = rgba(ton)
+    a[dist < 0] = 0
+    return a
 
 
 # ------------------------------------------------------------------ bêtes et arbres tissés
@@ -697,7 +716,7 @@ def case(choisie):
 def main():
     masque, bord = bord_tapisserie()
     for nom, a in {
-        "tapisserie": tapisserie(), "masque": masque, "bord": bord, "mur": mur(), "cadre": cadre_ecran(),
+        "tapisserie": tapisserie(), "masque": masque, "bord": bord, "champ": champ(), "mur": mur(), "cadre": cadre_ecran(),
         "licorne": etendre(licorne()),
         "cerf": etendre(tisse("sprites/cerf_pl.png", (0, 0, 104, 104), 112, True, ["bronze_1", "roux_3", "roux_4", "bronze_4", "bronze_5"], graine=5)),
         "lapin": etendre(tisse("sprites/lapin_pl.png", (0, 0, 28, 28), 30, False, ["gris_3", "lin_2", "lin_3", "lin_4"], graine=6)),
@@ -717,7 +736,9 @@ def main():
     ecrire(case(True), FENETRE + "case_or.png")
     pal = json.load(open(PALETTE))
     pal["assets"] = sorted(set(pal["assets"]) | set(ECRITS))
-    json.dump(pal, open(PALETTE, "w"), ensure_ascii=False, indent=2)
+    with open(PALETTE, "w") as f:
+        json.dump(pal, f, ensure_ascii=False, indent=2)
+        f.write("\n")
 
 
 if __name__ == "__main__":

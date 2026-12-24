@@ -50,7 +50,7 @@ func etat() -> Dictionary:
 
 func _dire(cle: String, valeurs = null) -> void:
 	var texte := str(conf()["messages"][cle])
-	cite.prevenir(texte if valeurs == null else texte % valeurs)
+	cite.prevenir(texte if valeurs == null else Donnees.phrase(texte, valeurs))
 
 
 func envois() -> Array:

@@ -186,7 +186,7 @@ Le lointain n'apparaît plus en fondu : il est posé dans le paysage, à l'endro
 
 - L'arbre est tout en longueur (demande d'Axel, 22/12 : « une progression ») : il descend d'un âge au suivant, d'un seul tenant. Au milieu, le tronc, c'est-à-dire la suite de savoirs qui mène au dernier passage d'âge ; les autres pendent de chaque côté sous celui dont ils découlent. À l'ouverture, la vue est là où en est le joueur. Clic ou doigt gardé appuyé : déplacer ; molette, boutons, + / - ou deux doigts : zoomer (crans : branches.json, « vue »). Un glissement n'ouvre jamais de fiche.
 - Sous le nom de chaque savoir, appris ou à découvrir, l’arbre montre les images de ce qu’il débloque ; le survol et la fenêtre du savoir le disent en mots (objets, bâtiments, gestes, effets, cité), déduit des données (`scripts/debloque.gd`), et toucher une ligne ouvre sa page du livre. On dépense donc ses points en sachant pour quoi (demande d’Axel, 23/12, qui étend celle du 22/12) ; un savoir encore caché garde son mystère.
-- L'arbre des savoirs a un onglet par âge, qui y mène la vue (Préhistoire, Antiquité, Âges intermédiaires, Révolution industrielle, Ère moderne, Futurisme ; data/technologies/branches.json, clé `ages`). Un âge pas encore atteint reste grisé et indique sa technologie d'entrée.
+- L'arbre des savoirs a un onglet par âge, qui y mène la vue (Préhistoire, Antiquité, Moyen Âge, Révolution industrielle, Ère moderne, Futurisme ; data/technologies/branches.json, clé `ages`). Un âge pas encore atteint reste grisé et indique sa technologie d'entrée.
 
 ## Savane, marais, toundra (en place le 17/12)
 

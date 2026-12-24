@@ -43,6 +43,7 @@ var camera: Dictionary = {}            # suivi de la caméra (data/controles.jso
 var toucher: Dictionary = {}   # réglages du pointeur (double appui pour courir)
 var joystick: Dictionary = {}  # manette virtuelle des écrans tactiles (carte vue de dessus)
 var barre: Dictionary = {}        # icônes du haut à droite : zone de toucher (pc, tactile)
+var doigt: Dictionary = {}        # taille minimale de ce qui se touche au doigt
 var bouton_agir: Dictionary = {}  # taille du bouton d'action, agrandi sur écran tactile
 var molette: Dictionary = {}       # molette : choix de la case de la barre d'inventaire
 var ramassage_continu: Dictionary = {}  # action maintenue : enchaîner les gestes autour de soi
@@ -228,6 +229,7 @@ func charger() -> void:
 	camera = c.get("camera", {})
 	toucher = c.get("toucher", {})
 	joystick = c.get("joystick", {})
+	doigt = c.get("doigt", {})
 	bouton_agir = c.get("bouton_agir", {})
 	barre = c.get("barre", {})
 	ramassage_continu = c.get("ramassage_continu", {})
@@ -473,6 +475,29 @@ func etapes_atteintes(age: Dictionary) -> Array:
 					e["interface"] = a.get("interface", {})
 		res.append(e)
 	return res
+
+
+## Phrase à trous (%s, %d) remplie ; « de » et « que » s'élident devant une voyelle : « une caravane de %s »
+## donne « une caravane d'Arune ».
+func phrase(modele: String, valeurs = []) -> String:
+	var liste: Array = valeurs if valeurs is Array else [valeurs]
+	var trous := RegEx.create_from_string("%%|\\b([Dd]|[Qq]u)e %s|%[^a-zA-Z%]*[a-z]")
+	var voyelle := RegEx.create_from_string("(?i)^[aeiouyàâäéèêëîïôöùûüœæ]")
+	var res := ""
+	var ici := 0
+	var k := 0
+	for t in trous.search_all(modele):
+		res += modele.substr(ici, t.get_start() - ici)
+		ici = t.get_end()
+		var trou := t.get_string()
+		if trou == "%%":
+			res += "%"
+			continue
+		if k < liste.size() and t.get_string(1) != "" and voyelle.search(str(liste[k])) != null:
+			trou = t.get_string(1) + "'%s"
+		res += trou % [liste[k]] if k < liste.size() else trou
+		k += 1
+	return res + modele.substr(ici)
 
 
 ## Vrai sur téléphone ou tablette (ou PC à écran tactile) : manette et grand bouton d'action.
