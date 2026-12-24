@@ -90,7 +90,21 @@ func _jouer() -> void:
 	await _photo("1_apprivoiser")
 	_c.retirer_objet(b)
 
-	# l'enclos
+	# l'enclos, tracé au doigt
+	hud._souris = not _tactile
+	_p.commencer_placement(_p.camp.recette("batir_barriere"))
+	await _images(60)
+	hud.trace._retenir()
+	for q in [Vector2(-90, -110), Vector2(-20, -130), Vector2(80, -110), Vector2(100, -50), Vector2(60, -20), Vector2(-90, -20), Vector2(-90, -110)]:
+		hud.trace._tracer_jusqu_a(h.position + q)
+	hud.trace._donner_une_porte()
+	hud.trace._changer()
+	await _images(10)
+	await _photo("5_tracer")
+	hud.trace.arreter()
+	await _images(60)
+
+	# l'enclos fini
 	_enclos(c0 + Vector2i(-5, -6), 11, 6, true)
 	var coin: Vector2 = E.centre_de(c0 + Vector2i(-5, -6))
 	for l in [["chevre", 40, 40], ["chevre", 90, 75], ["cochon", 150, 45], ["cochon", 170, 80], ["vache", 60, 88]]:

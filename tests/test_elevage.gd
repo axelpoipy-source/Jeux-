@@ -159,9 +159,40 @@ func _jouer() -> void:
 	_p.hud.fermer_panneau()
 	paused = false
 
-	# ---------------------------------------------------------------- sans enclos, sans nourriture
+	# ---------------------------------------------------------------- tracer son enclos au doigt
+	var tr: Control = _p.hud.trace
 	for o in barrieres:
 		_c.retirer_objet(o)
+	if _p.camp.feu() == null:
+		_c.placer_objet("feu_tribu", h.position + Vector2(0, 40))
+	for o in _c.autour(h.position, 260.0):
+		if o.rayon_solide > 0.0 and o.def.get("action", "") != "nourrir" and o.def["id"] != "feu_tribu" and not (o in _el.betes(_c)):
+			_c.retirer_objet(o)
+	await _attendre(0.6)
+	_p.commencer_placement(_p.camp.recette("batir_barriere"))
+	_v(tr.actif and tr.neuf.is_empty() and not tr.boutons["tour"].visible, "l'enclos se trace soi-même : rien n'est tout fait")
+	var coin: Vector2 = tr._centre()
+	tr._retenir()
+	for q in [Vector2(20, -100), Vector2(120, -100), Vector2(120, -20)]:
+		tr._tracer_jusqu_a(coin + q)
+	tr._donner_une_porte()
+	tr._changer()
+	_v(tr._etat == "ouverte" and not tr.neuf.values().has("porte"), "un bout de barrière n'est pas un enclos")
+	for q in [Vector2(20, -20), Vector2(20, -100)]:
+		tr._tracer_jusqu_a(coin + q)
+	tr._donner_une_porte()
+	tr._changer()
+	_v(tr._etat == "fermee" and tr.neuf.values().has("porte") and tr.neuf.values().count("section") > 10, "le tour bouclé, il reçoit son portillon (%s, %d)" % [tr._etat, tr.neuf.size()])
+	var n_trace: int = tr.neuf.size()
+	tr.valider()
+	await _attendre(0.3)
+	_v(not tr.actif and _c.enceinte.plans.size() == n_trace and _c.enceinte.plans.values().all(func(x): return x["famille"] == "barriere"), "valider pose le plan de l'enclos")
+	_v(tr._betes >= 1, "on lit combien de bêtes son herbe nourrit (%d)" % tr._betes)
+	h.annuler()
+	for k in _c.enceinte.plans.keys():
+		_p.camp.demonter(_c.enceinte.plans[k]["o"])
+
+	# ---------------------------------------------------------------- sans enclos, sans nourriture
 	var avant_n = _el.betes(_c).size()
 	_jours(int(_el.conf("jour")["sauvage_jours"]) + 1)
 	_v(avant_n > 0 and _el.betes(_c).is_empty(), "sans enclos, elles repartent")

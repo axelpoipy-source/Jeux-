@@ -8,8 +8,8 @@
     "duree_s": 1.1,
     "mache_s": 2.5,
     "evenement": "bete_apprivoisee",
-    "message_mange": "Elle mange encore",
-    "message": "Elle te suit : mène-la dans un enclos"
+    "message_mange": "La bête mange encore",
+    "message": "La bête te suit : mène-la dans un enclos"
   },
   "especes": {
     "bouquetin": {
@@ -75,11 +75,11 @@
     "bete_traite"
   ],
   "textes": {
-    "suit": "Elle te suit",
+    "suit": "Te suit",
     "enclos": "À l'abri dans son enclos",
     "sans_enclos": "Sans enclos, elle repartira bientôt",
-    "faim": "Elle a faim : garde de quoi la nourrir au camp",
-    "porte": "Elle attend un petit",
+    "faim": "A faim : garde de quoi la nourrir au camp",
+    "porte": "Attend un petit",
     "seule": "Il lui faut un compagnon pour avoir des petits",
     "serre": "L'enclos est trop petit pour des petits",
     "petit": "Encore petit",
@@ -94,6 +94,6 @@
     "ne": "Un petit est né dans l'enclos",
     "femelle": "femelle",
     "male": "mâle",
-    "aime": "Elle aime"
+    "aime": "Aime"
   }
 }

@@ -104,6 +104,11 @@ static func case_de(p: Vector2) -> Vector2i:
 	return Vector2i((p / float(Donnees.clotures["pas_u"])).round())
 
 
+## Combien de bêtes nourrit l'herbe d'un enclos de n cases, hors saison morte.
+static func nourries(n: int) -> int:
+	return int(n / float(conf("jour")["cases_par_bete"]))
+
+
 ## Y a-t-il la place pour n bêtes et leurs petits ?
 static func assez_de_place(e: Dictionary, n: int) -> bool:
 	return e["cases"].size() >= n * int(conf("jour")["place_min"])
@@ -144,7 +149,7 @@ static func _jour(carte: Node, l: Array) -> void:
 	for cle in groupes:
 		var g: Dictionary = groupes[cle]
 		var dehors: bool = cle is String
-		var broutent := int(g["enclos"]["cases"].size() / float(c["cases_par_bete"])) if herbe and not dehors else 0
+		var broutent := nourries(g["enclos"]["cases"].size()) if herbe and not dehors else 0
 		for b in g["betes"]:
 			var e: Dictionary = b.etat
 			e["age"] = int(e["age"]) + 1

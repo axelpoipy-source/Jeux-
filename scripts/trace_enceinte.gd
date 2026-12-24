@@ -25,11 +25,26 @@ var _refus: Dictionary = {}              # cases où l'on n'a pas pu planter, mo
 var _calque: Node2D = null
 var _zone: ZonePose = null
 var _zoom_avant := 0.0
+var _betes := 0                          # enclos fermé : combien de bêtes son herbe nourrit
 var _etat := ""                          # "fermee", "ouverte", "sans_porte" ou ""
 
 
 func textes() -> Dictionary:
-	return Donnees.clotures["textes"]
+	return (Enceinte.famille(famille).get("textes", {}) as Dictionary).merged(Donnees.clotures["textes"])
+
+
+## Un enclos à bêtes (une famille qui ne défend pas) se trace où l'on veut, sans tour proposé.
+func _enclos() -> bool:
+	return not Enceinte.famille(famille).get("defense", false)
+
+
+## Le bord de ce qu'on ferme : autour du village pour une palissade, autour de rien pour un enclos.
+func _bord() -> Array:
+	if _enclos():
+		var z := enceinte().enferme(neuf.keys(), existe)
+		_betes = Elevage.nourries(z.get("cases", {}).size())
+		return z.get("bord", [])
+	return enceinte().fermerait(_centre(), existe)
 
 
 func enceinte() -> Enceinte:
@@ -99,9 +114,10 @@ func commencer(f: String) -> void:
 	if _partout():
 		_zone.montrer([], _centre())
 	else:
-		var z := enceinte().zone()
+		var z := enceinte().zone(famille)
 		_zone.montrer([z[0], 0.0, z[1]], z[0])
-	if enceinte().murs.is_empty() and enceinte().plans.is_empty():
+	boutons["tour"].visible = not _enclos()
+	if not _enclos() and enceinte().murs.is_empty() and enceinte().plans.is_empty():
 		proposer(false)
 	if not p.vue_haute:
 		_zoom_avant = p._zoom_cible
@@ -135,13 +151,17 @@ func _partout() -> bool:
 
 func _centre() -> Vector2:
 	var f: Node = hud.partie.camp.feu()
+	if _enclos():
+		var h: Vector2 = hud.partie.humain.position
+		var z := enceinte().zone(famille)
+		return h if _partout() or z.is_empty() else z[0] + (h - z[0]).limit_length(float(z[1]))
 	return f.position if f != null and (not _partout() or f.position.distance_to(hud.partie.humain.position) < 400.0) else hud.partie.humain.position
 
 
 ## Ce qu'il faut voir : le tracé et ce qui est déjà planté.
 func _cadre() -> Rect2:
 	var r := Rect2(_centre(), Vector2.ZERO).grow(90.0)
-	for k in neuf.keys() + enceinte().plans.keys():
+	for k in neuf.keys() + ([] if _enclos() else enceinte().plans.keys()):
 		r = r.expand(Enceinte.centre_de(k))
 	return r
 
@@ -201,7 +221,7 @@ func proposer(a_la_demande: bool) -> void:
 	neuf = {}
 	var liste := en.tour(rects, _centre(), _partout())
 	for k in liste:
-		if not en._existe(k) and en.posable(k, _partout())["ok"]:
+		if not en._existe(k) and en.posable(k, _partout(), famille)["ok"]:
 			neuf[k] = "section"
 	for k in en.portes_pour(liste, existe):
 		if neuf.has(k):
@@ -224,7 +244,7 @@ func _ajouter(k: Vector2i) -> void:
 	if existe(k):
 		_trait.append(k)
 		return
-	var v := enceinte().posable(k, _partout())
+	var v := enceinte().posable(k, _partout(), famille)
 	if not v["ok"]:
 		_refus[k] = true
 		if v["raison"] != "":
@@ -283,7 +303,7 @@ func _sous(p: Vector2) -> Vector2i:
 		for dx in range(-1, 2):
 			var k := c + Vector2i(dx, dy)
 			if existe(k):
-				var d := Vector2(p - Enceinte.centre_de(k) + Vector2(0, 14)).length()
+				var d := Vector2(p - Enceinte.centre_de(k) + Vector2(0, float(Enceinte.famille(famille)["haut_u"]) * 0.3)).length()
 				if d < note:
 					note = d
 					res = k
@@ -324,7 +344,7 @@ func _changer() -> void:
 	_calque.queue_redraw()
 	_etat = ""
 	if not neuf.is_empty() or not enceinte().murs.is_empty() or not enceinte().plans.is_empty():
-		var bord := enceinte().fermerait(_centre(), existe)
+		var bord := _bord()
 		_etat = "ouverte" if bord.is_empty() else "fermee" if bord.any(_porte) else "sans_porte"
 	for e in _prix.get_children():
 		e.queue_free()
@@ -347,10 +367,10 @@ func prix() -> Dictionary:
 
 ## Un tour qu'on vient de fermer à la main reçoit sa porte : on ne s'enferme jamais.
 func _donner_une_porte() -> void:
-	var bord := enceinte().fermerait(_centre(), existe)
+	var bord := _bord()
 	if bord.is_empty() or bord.any(_porte):
 		return
-	for k in enceinte().portes_pour(bord, existe):
+	for k in enceinte().portes_pour(bord.filter(func(q): return neuf.has(q)) if _enclos() else bord, existe):
 		_remettre(k, "porte")
 
 
@@ -467,6 +487,8 @@ func _process(delta: float) -> void:
 
 func _placer() -> void:
 	var t := textes()
+	if _etat == "fermee" and _enclos():
+		t["fermee"] = str(t["fermee"]) % _betes
 	_mot.text = str(t["aide_gomme"]) if gomme else str(t[_etat]) if _etat != "" and not _propose and not _tenu else str(t["aide"])
 	var c := float(Donnees.camp["placement"]["bouton_souris" if hud._souris else "bouton_doigt"])
 	for b in boutons.values():

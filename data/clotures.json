@@ -15,7 +15,7 @@
     "grand": 70,
     "tres_grand": 130
   },
-  "note_familles": "section, porte : les objets ; recette, recette_porte : ce qui les bâtit. brins : une rangée de petits morceaux de brin_px pixels fins (2 par unité), le pied 2 pixels au-dessus du bas, posés toutes les 5 unités vers chaque voisin. vues_porte : de face fermée, de face ouverte, de côté fermée, de côté ouverte (poteau du fond et battant), poteau de devant du côté ; seuil_px : place gardée sous le seuil. defense : une enceinte fermée autour du feu de la tribu la protège (bloc « defense »).",
+  "note_familles": "section, porte : les objets ; recette, recette_porte : ce qui les bâtit. brins : une rangée de petits morceaux de brin_px pixels fins (2 par unité), le pied 2 pixels au-dessus du bas, posés toutes les 5 unités vers chaque voisin. vues_porte : de face fermée, de face ouverte, de côté fermée, de côté ouverte (poteau du fond et battant), poteau de devant du côté ; seuil_px : place gardée sous le seuil. defense : une enceinte fermée autour du feu de la tribu la protège (bloc « defense ») ; sinon c'est un enclos à bêtes, tracé où l'on veut, sans tour proposé. un_rang : vue de bout, une seule rangée. textes : ce qui se dit autrement pour elle.",
   "familles": {
     "pieux": {
       "section": "pieux",
@@ -52,7 +52,18 @@
         100,
         132
       ],
-      "seuil_px": 44
+      "seuil_px": 44,
+      "defense": false,
+      "un_rang": true,
+      "rayon_en_plus_u": 260,
+      "textes": {
+        "aide": "Trace ton enclos. Touche une barrière pour y mettre un portillon.",
+        "fermee": "Enclos fermé : assez d'herbe pour %d bêtes",
+        "ouverte": "Il reste une ouverture : tes bêtes sortiraient",
+        "sans_porte": "Il faut un portillon",
+        "porte_droite": "Le portillon va sur un bout bien droit",
+        "rien": "Trace d'abord ton enclos"
+      }
     }
   },
   "defense": {

@@ -845,7 +845,7 @@ func poser_enceinte(famille: String, liste: Array) -> void:
 					deconstruire(deja["o"])
 			else:
 				demonter(deja["o"])
-		elif not en.posable(k, Etat.creatif)["ok"]:
+		elif not en.posable(k, Etat.creatif, famille)["ok"]:
 			continue
 		if Etat.creatif:
 			partie.monde.placer_objet(str(f["porte" if x[2] else "section"]), p)
