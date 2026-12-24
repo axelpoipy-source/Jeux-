@@ -302,11 +302,11 @@
     {
       "id": "maisons",
       "technologie": "maison_torchis",
-      "note": "Les tentes deviennent des maisons de torchis, et le hameau s'agrandit.",
+      "note": "Toutes les tentes deviennent des maisons de torchis, et le hameau s'agrandit.",
       "batiments": [
         {
           "id": "voisin_maison",
-          "nombre": 2,
+          "nombre": 99,
           "remplace": "voisin_tente"
         },
         {
@@ -388,6 +388,23 @@
       ]
     },
     {
+      "id": "briques",
+      "technologie": "briques",
+      "note": "Les huttes d'herbes et les premières maisons laissent place à des maisons de briques (Axel, 24/12 : pas de hutte préhistorique à côté des thermes). « nombre » : combien au plus.",
+      "batiments": [
+        {
+          "id": "voisin_maison_briques",
+          "nombre": 99,
+          "remplace": "voisin_hutte"
+        },
+        {
+          "id": "voisin_maison_briques",
+          "nombre": 3,
+          "remplace": "voisin_maison"
+        }
+      ]
+    },
+    {
       "id": "commerce",
       "technologie": "commerce_etain",
       "note": "Des marchands vont de village en village ; un comptoir ouvre dans les plus grands.",
@@ -403,16 +420,21 @@
     {
       "id": "fer",
       "technologie": "fer",
-      "note": "Le fer arrive : bas fourneau et haches de fer.",
+      "note": "Le fer arrive : bas fourneau et haches de fer. Les dernières maisons de torchis sont rebâties en briques.",
       "outil": "hache_fer",
       "batiments": [
+        {
+          "id": "voisin_maison_briques",
+          "nombre": 99,
+          "remplace": "voisin_maison"
+        },
         {
           "id": "voisin_bas_fourneau",
           "nombre": 1,
           "importance_min": 0.3
         },
         {
-          "id": "voisin_maison",
+          "id": "voisin_maison_briques",
           "nombre": 2,
           "importance_min": 0.3
         }
@@ -435,7 +457,7 @@
           "nombre": 1
         },
         {
-          "id": "voisin_maison",
+          "id": "voisin_maison_briques",
           "nombre": 3
         }
       ],
@@ -494,7 +516,7 @@
           "nombre": 1
         },
         {
-          "id": "voisin_maison",
+          "id": "voisin_maison_briques",
           "nombre": 2
         }
       ],
@@ -523,7 +545,7 @@
           "nombre": 2
         },
         {
-          "id": "voisin_maison",
+          "id": "voisin_maison_briques",
           "nombre": 2
         }
       ],

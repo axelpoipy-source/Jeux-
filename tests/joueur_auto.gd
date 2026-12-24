@@ -20,6 +20,7 @@ extends SceneTree
 ## Usage : godot --headless --fixed-fps 10 --path . -s tests/joueur_auto.gd -- \
 ##             graines=1,2,3 minutes=90 sortie=/chemin/dossier
 ##             jusqua=bronze : la partie s'arrête dès que ce savoir est maîtrisé
+##             vise=alphabet : ce qui mène à ce savoir passe en premier, sans arrêter la partie
 ##             acquis=bronze : la partie commence avec ce savoir et tous ceux des époques d'avant
 ##             (mesurer un âge sans rejouer les précédents), au camp qu'aurait une tribu de quatre
 ## Les rapports (un JSON par graine, plus rapport.md) vont dans « sortie »
@@ -38,6 +39,7 @@ var D: Node
 var graines: Array = [1, 2, 3]
 var minutes := 60.0
 var jusqua := ""                    # jusqua=bronze : la partie s'arrête quand ce savoir est maîtrisé
+var vise := ""                      # savoir recherché en priorité, sans arrêter la partie une fois maîtrisé
 var acquis := ""                    # acquis=bronze : savoirs donnés au départ
 var sortie := "user://equilibrage"
 var vitesse := 2.0
@@ -52,6 +54,7 @@ var recettes_par_evenement := {}   # événement -> [recettes]
 var objets_par_evenement := {}     # événement -> [id d'objet]
 var postes_par_evenement := {}     # événement -> [id d'objet du camp]
 var postes_par_sortie := {}        # ressource -> [id d'objet du camp]
+var recettes_par_poste := {}       # objet du camp -> [recettes qui le bâtissent]
 var cultures := {}                 # ressources issues des postes de culture (champs)
 
 # --- état du joueur
@@ -93,6 +96,8 @@ func _initialize() -> void:
 				graines = []
 				for g in kv[1].split(","):
 					graines.append(int(g))
+			"vise":
+				vise = kv[1]
 			"jusqua":
 				jusqua = kv[1]
 			"acquis":
@@ -165,6 +170,8 @@ func _indexer() -> void:
 			_ajouter(recettes_par_produit, id, r)
 		if r.has("evenement"):
 			_ajouter(recettes_par_evenement, str(r["evenement"]), r)
+		if r.has("place_objet"):
+			_ajouter(recettes_par_poste, str(r["place_objet"]), r)
 	for id in D.objets:
 		var o: Dictionary = D.objets[id]
 		if o.has("evenement"):
@@ -1041,9 +1048,10 @@ var _but := {}
 
 
 func _chemin_du_but() -> Dictionary:
-	if jusqua == "" or not _but.is_empty():
+	var but := jusqua if jusqua != "" else vise
+	if but == "" or not _but.is_empty():
 		return _but
-	var a_voir := [jusqua]
+	var a_voir := [but]
 	while not a_voir.is_empty():
 		var id: String = a_voir.pop_back()
 		if _but.has(id):
@@ -1136,6 +1144,10 @@ func _obtenir(res: String, q: int, prof: int) -> bool:
 	for id in postes_par_sortie.get(res, []):
 		var po: Node = _place_proche([id], h.position, 3000.0)
 		if po == null:
+			# le poste n'existe pas encore (le cadre à tanner, pour le cuir du soufflet) : on le bâtit
+			for r in recettes_par_poste.get(id, []):
+				if _batir(r):
+					return true
 			continue
 		# dans la fenêtre du poste, le joueur choisit ce qu'il veut faire (des briques, pas un pot)
 		for tr in po.offres():

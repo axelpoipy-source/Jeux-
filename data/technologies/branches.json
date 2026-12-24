@@ -244,6 +244,11 @@
               "ui/calendrier_grand.png": "ui/classique/calendrier_grand.png"
             }
           }
+        },
+        {
+          "savoir": "charrue_lourde",
+          "note": "Moyen Âge (après la charrue lourde) : le chêne et l'enluminure arrivent dès ses premiers savoirs, sans attendre l'imprimerie. « interface_de » reprend l'habillage d'un autre âge au lieu de le recopier.",
+          "interface_de": "ages_intermediaires"
         }
       ]
     },

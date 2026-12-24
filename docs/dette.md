@@ -237,7 +237,7 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 | 2026-12-21 | Interface discrète (barre, réservoirs, petit nom) | Les petites icônes du haut et leur disque de cuir, les réservoirs des besoins et le cartouche du petit nom gardent le style de la préhistoire à tous les âges (les fenêtres, elles, changent d'habillage). Le nom qui apparaît au survol d'un objet de la carte est son nom de données, en minuscules (« chêne »). Plusieurs membres peuvent porter le même prénom (data/population.json « noms »). | Déclarer des variantes par âge dans « interface.textures » ; vérifier les noms d'objets ; tirer les prénoms sans doublon. |
 ## Monde vivant (21/12)
 
-- Les voisins (tribus, hameaux, villages, villes) réutilisent les bâtiments du camp du joueur (tente, maison de torchis, agora, thermes, aqueduc…) : il n'y a pas encore de maisons propres aux âges suivants (maison romaine à tuiles, maison médiévale à colombages). Une ville antique ou médiévale est donc faite de maisons de torchis autour de ses monuments. À dessiner (PixelLab quand le crédit revient) puis à brancher par un palier « remplace » dans data/monde_vivant.json, sans code.
+- Les voisins (tribus, hameaux, villages, villes) réutilisent les bâtiments du camp du joueur (tente, maisons de torchis et de briques, agora, thermes, aqueduc…) : il n'y a pas encore de maisons propres aux âges suivants (maison romaine à tuiles, maison médiévale à colombages). Une ville antique ou médiévale est donc faite de maisons de briques à toit plat autour de ses monuments. À dessiner (PixelLab quand le crédit revient) puis à brancher par un palier « remplace » dans data/monde_vivant.json, sans code.
 - Les voisins ne font que vivre sous les yeux du joueur : on les salue, on échange au comptoir et avec les marchands, mais ils ne recrutent pas, ne se battent pas, ne cèdent pas de savoir. Leurs ouvriers font le geste d'abattre sans faire tomber l'arbre.
 - Une route est une courbe douce tirée de la graine entre deux établissements ; elle ne cherche pas de chemin : une route qui croiserait un lac, la mer ou un grand fleuve n'est pas tracée (les petites rivières se passent à gué). Elle peut passer sous un arbre.
 - Les convois de marchands ne sont pas sauvegardés : leur place sur la route se recalcule depuis l'heure du jeu quand ils réapparaissent hors de vue.
@@ -259,7 +259,7 @@ Consigner ici toute approximation volontaire (voir CLAUDE.md §8). Une ligne par
 - L'hôte est reconnu sur le navigateur qui a ouvert la partie : s'il ouvre son lien dans un autre navigateur, il y est traité en ami et attend l'hôte.
 - Un nouvel invité ajoute un membre à la tribu de l'hôte, qui y reste après son départ.
 - Dans un navigateur, un onglet caché ralentit ou s'arrête : la partie s'arrête pour tous si l'hôte change d'application ; elle reprend seule à son retour.
-- « Chercher autour » ne passe encore que par PeerJS : s'il ne répond pas, il faut le lien.
+- « Chercher autour » passe par les trois messageries publiques seulement (PeerJS refuse ces messages) ; les vraies messageries n'ont pas pu être essayées depuis l'atelier de développement. Quelqu'un qui partage la même adresse internet pourrait, en s'en donnant la peine, lire ces échanges, code de la partie compris.
 
 ## Intérieur des grottes (21/12)
 

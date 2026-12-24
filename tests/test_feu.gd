@@ -57,6 +57,20 @@ func _process(_delta: float) -> bool:
 	var h: Node2D = _partie.humain if _n > 3 else null
 	if _n == 10:
 		_partie.hud.fermer_panneau()
+		# ---- une flamme de cheminée sort du bâtiment, elle ne flotte pas au-dessus
+		var flottantes := []
+		for id in D.objets:
+			var od: Dictionary = D.objets[id]
+			for fl in od.get("flammes", []):
+				if fl["type"] != "cheminee":
+					continue
+				var c: Array = od["sprite"]["cadre"]
+				for f in od["sprite"].get("variantes", [od["sprite"]["feuille"]]):
+					var img: Image = load("res://assets/" + f).get_image()
+					var px := Vector2i(int((c[0] / 2.0 + fl["x"]) * D.ECHELLE_ART), int((c[1] + fl["y"]) * D.ECHELLE_ART))
+					if px.y < 0 or img.get_pixelv(px).a < 0.5:
+						flottantes.append("%s (%s)" % [id, f])
+		verifier(flottantes.is_empty(), "chaque flamme de cheminée a le pied dans sa cheminée %s" % [flottantes])
 		# ---- toutes les flammes déclarées existent
 		for id in D.objets:
 			for fl in D.objets[id].get("flammes", []):

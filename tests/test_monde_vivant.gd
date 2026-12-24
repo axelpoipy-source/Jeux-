@@ -177,6 +177,12 @@ func _process(_delta: float) -> bool:
 			var ef: Dictionary = mv.etat_site(_site, t)
 			print("  stade final : %s, %d bâtiments, %d habitants, outil %s, routes %s" % [ef["stade"].get("id", ""), ef["batiments"].size(), ef["habitants"], ef["outil"], ef["routes"]])
 			verifier(ef["outil"] == "hache_fer", "à l'âge du fer, ses ouvriers ont des haches de fer")
+			var vieux := []
+			for s in _actifs(mv, t):
+				for id in mv.etat_site(s, t + jour * 20.0)["batiments"]:
+					if id in ["voisin_abri", "voisin_tente", "voisin_hutte", "voisin_maison"] and not id in vieux:
+						vieux.append(id)
+			verifier(vieux.is_empty(), "à la fin, plus d'abri, de tente ni de hutte à côté des thermes %s" % [vieux])
 			# un savoir maîtrisé n'arrive pas partout au même moment
 			var tb: float = mv.maitrises["bronze"]
 			var avant := 0

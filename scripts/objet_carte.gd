@@ -61,7 +61,10 @@ func configurer(d: Dictionary, c: String, pos: Vector2, k: Node) -> void:
 			# plusieurs feuilles possibles (entrées de grotte…) : la graine choisit
 			decl = decl.duplicate()
 			var vs: Array = decl["variantes"]
-			decl["feuille"] = vs[_rng.randi_range(0, vs.size() - 1)]
+			if decl.get("variante_selon_place", false):      # les maisons d'une même ville diffèrent
+				decl["feuille"] = vs[absi(hash([Etat.graine, "variante", Vector2i(position)])) % vs.size()]
+			else:
+				decl["feuille"] = vs[_rng.randi_range(0, vs.size() - 1)]
 		# un bâtiment monté pièce par pièce reste, une fois fini, celui qu'on a vu se monter
 		var monte := c == "" and Donnees.chantiers.has(str(def.get("id", "")))
 		if monte:

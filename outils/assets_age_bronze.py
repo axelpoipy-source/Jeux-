@@ -265,6 +265,104 @@ def maison(dedans=False):
     return t.image()
 
 
+def enduit(teinte, g=3, nu=0.08):
+    """Mur de briques enduit de terre ou de chaux, tombé par plaques."""
+    t = np.array(teinte, float)
+
+    def f(u, z):
+        plaque = nd.gaussian_filter(_bruit(u, z, g + 5), 3)
+        c = t * (0.93 + 0.10 * _bruit(np.floor(u / 2), np.floor(z / 2), g))[..., None]
+        c = c * (1 - 0.13 * ((9 - z) / 9).clip(0, 1))[..., None]           # bas du mur, sali par la pluie
+        return np.where((plaque > np.quantile(plaque, 1 - nu))[..., None], briques(g=g + 1)(u, z), c)
+    return f
+
+
+def _baies(t, face, plan, places, z0=17):
+    """Petites fenêtres hautes à claustra de bois."""
+    for a in places:
+        face(plan, a, a + 8, z0, z0 + 10, uni((206, 150, 108)))
+        face(plan, a + 1, a + 7, z0 + 1, z0 + 9, lambda u, z: np.where(((np.floor(u) % 3) == 0)[..., None],
+                                                                  np.array((150, 104, 70.)), np.array((44, 34, 42.))))
+
+
+def _toit(t, u0, u1, v0, v1, h, g):
+    """Terrasse creuse derrière son parapet."""
+    t.dessus(u0, u1, v0, v1, h, uni((214, 156, 112)))
+    t.dessus(u0 + 4, u1 - 4, v0 + 4, v1 - 4, h, terrasse)
+    t.gauche(v0 + 4, u0 + 4, u1 - 4, h - 5, h, briques((150, 94, 68), g))
+    t.droite(u0 + 4, v0 + 4, v1 - 4, h - 5, h, briques((190, 120, 84), g + 1))
+
+
+def _auvent(t, u0, u1, v0, v1, z0, z1, toile):
+    """Toile ou natte tendue sur quatre perches."""
+    for u, v in ((u0 + 2, v0 + 2), (u1 - 4, v0 + 2), (u0 + 2, v1 - 4), (u1 - 4, v1 - 4)):
+        t.gauche(v + 2, u, u + 2, z0, z1 - 2, uni((132, 88, 58)))
+        t.droite(u + 2, v, v + 2, z0, z1 - 2, uni((120, 80, 52)))
+    t.dessus(u0, u1, v0, v1, z1, toile)
+    t.gauche(v1, u0, u1, z1 - 3, z1, lambda u, z: toile(u, z * 0) * 0.8)
+    t.droite(u1, v0, v1, z1 - 3, z1, lambda v, z: toile(v, z * 0) * 0.8)
+
+
+def rayures(a, b, large=5):
+    a, b = np.array(a, float), np.array(b, float)
+    return lambda u, v: np.where((np.floor(u / large) % 2 > 0)[..., None], a, b) * (0.93 + 0.12 * _bruit(u, v, 33))[..., None]
+
+
+def maison_cite(n):
+    """Les autres maisons de la cité (data/cite.json « dessins »), même emprise que maison() : 1 chaulée,
+    2 à étage, 3 basse avec un auvent devant la porte, 4 enduite d'ocre avec un escalier dehors."""
+    t = Iso(144, 168, 72, 84)
+    U, V = 62, 52
+    H = {1: 44, 2: 38, 3: 34, 4: 48}[n]
+    mur = {1: lambda g: enduit((222, 206, 174), g, 0.10), 2: lambda g: briques((186, 126, 88), g, usure=0.30),
+           3: lambda g: enduit((196, 156, 112), g, 0.16), 4: lambda g: enduit((198, 146, 98), g, 0.07)}[n]
+    t.boite(-3, U + 3, -3, V + 3, 0, 3, briques((150, 94, 68), 51), uni((168, 120, 86)))
+    t.gauche(V, 0, U, 3, H, mur(154 + n))
+    t.droite(U, 0, V, 3, H, mur(164 + n))
+    for u in range(6, U, 11 if n != 4 else 14):
+        t.gauche(V, u, u + 4, H - 13, H - 9, uni((116, 76, 50)))
+    if n == 1:                                                             # frise peinte au ras du toit
+        for f, a in ((t.gauche, (V, 0, U)), (t.droite, (U, 0, V))):
+            f(*a, H - 6, H - 3, lambda u, z: np.where(((np.floor(u / 3) % 2) > 0)[..., None], np.array((150, 72, 56.)), np.array((222, 206, 174.))))
+    porte = {1: 18, 2: 40, 3: 30, 4: 22}[n]
+    _porte_gauche(t, V, porte, 14, {1: 17, 2: 15, 3: 12, 4: 18}[n])
+    if n in (1, 4):
+        _baies(t, t.gauche, V, (42,), H - 27)
+    if n == 2:
+        _baies(t, t.gauche, V, (10,), 13)
+    if n != 4:
+        _baies(t, t.droite, U, {1: (10, 32), 2: (22,), 3: (8, 34)}[n], {1: 17, 2: 13, 3: 11}[n])
+    _toit(t, 0, U, 0, V, H, 60 + n)
+    if n == 1:                                                             # linge et grain qui sèchent, échelle
+        t.dessus(10, 30, 10, 26, H + 1, natte)
+        t.dessus(13, 27, 13, 23, H + 2, uni((214, 184, 112), 35, 0.4))
+        t.coller(_pot(15), 104, 78)
+        t.coller(_pot(12), 92, 84)
+    elif n == 2:                                                           # chambre haute, au fond
+        A, B = 32, V
+        t.gauche(B, 0, A, H, H + 24, mur(174))
+        t.droite(A, 0, B, H, H + 24, mur(175))
+        _baies(t, t.gauche, B, (6,), H + 9)
+        t.droite(A, 28, 40, H, H + 16, uni((44, 34, 42)))
+        t.droite(A, 28, 40, H + 16, H + 18, uni((150, 104, 70)))
+        _toit(t, 0, A, 0, B, H + 24, 66)
+        _auvent(t, 36, 58, 6, 30, H, H + 11, natte)
+    elif n == 3:                                                           # auvent de toile sur la porte
+        t.coller(_pot(14), 86, 90)
+        t.dessus(8, 30, 8, 30, H + 1, natte)
+        _auvent(t, 14, 48, V, V + 13, 0, 27, rayures((196, 178, 142), (112, 66, 62)))
+    else:                                                                  # escalier le long du mur de droite
+        for k in range(8):
+            v0 = 4 + k * 5
+            t.boite(U, U + 9, v0, v0 + 5, 0, 5 + (7 - k) * 5.6, mur(180), uni((214, 176, 128)))
+        _auvent(t, 8, 34, 8, 36, H, H + 12, rayures((186, 160, 116), (156, 122, 82), 4))
+    if n != 3:
+        t.gauche(V + 12, porte - 8, porte + 8, 0, 2, uni((190, 140, 100)))
+        t.dessus(porte - 8, porte + 8, V + 3, V + 12, 2, uni((214, 164, 120)))
+    t.coller(_pot(17 if n != 3 else 14), *{1: (26, 137), 2: (28, 137), 3: (30, 137), 4: (28, 138)}[n])
+    return t.image()
+
+
 def stele():
     """Stèle des lois (Hammurabi, vers 1750 av. n. è.) : dalle de diorite sombre au sommet arrondi, le roi
     devant le dieu assis, puis les colonnes de signes ; socle de briques à deux marches."""
@@ -563,9 +661,10 @@ OBJETS = {"pieces": lambda: pieces(OR), "pieces_argent": lambda: pieces(ARGENT),
           "brique": brique, "balance": balance, "soufflet": soufflet, "lance_bronze": lance_bronze,
           "araire": araire, "pain": pain, "disque_ciel": disque_ciel}
 BATIMENTS = {"maison_briques": maison, "maison_briques_interieur": lambda: maison(True), "stele_lois": stele,
-             "four_pain": four_pain, "bains": bains}
+             "four_pain": four_pain, "bains": bains,
+             **{"maison_cite_%d" % n: (lambda n=n: maison_cite(n)) for n in range(1, 5)}}
 HAUTEURS = {"maison_briques": 124, "maison_briques_interieur": 124, "stele_lois": 96,      # « cadre » x 2
-            "four_pain": 76, "bains": 116}
+            "four_pain": 76, "bains": 116, **{"maison_cite_%d" % n: 148 for n in range(1, 5)}}
 
 
 def ecrire(img, rel):

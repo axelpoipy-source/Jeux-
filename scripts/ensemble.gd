@@ -693,7 +693,8 @@ func _marquer() -> void:
 	for id in partie.humains:
 		var h = partie.humains[id]
 		if is_instance_valid(h):
-			h.marquer_joueur(str(c[rangs[int(id)] % c.size()]) if rangs.has(int(id)) else "")
+			h.marquer_joueur(str(c[rangs[int(id)] % c.size()]) if rangs.has(int(id)) else "",
+				str(Etat.membre(int(id)).get("nom", "")))
 
 
 func _envoyer_a_tous(m: Dictionary, fiable: bool) -> void:

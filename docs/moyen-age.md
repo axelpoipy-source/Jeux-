@@ -3,8 +3,12 @@
 Suite de `docs/antiquite.md`. Les savoirs du Moyen Âge sont rangés dans l'âge **ages_intermediaires**
 (onglet « Médiév. » de l'arbre, qui s'ouvre dès qu'un de ses savoirs est éclairé), dans l'époque
 **Moyen Âge** (`branches.json`, `epoques`, depuis 1 500 ans : il faut la moitié de l'Antiquité classique).
-Le passage d'âge (bandeau, habillage de l'interface) reste fixé à l'**imprimerie**, entrée de l'âge
+Le passage d'âge reste fixé à l'**imprimerie**, entrée de l'âge
 selon `docs/chronologie.md`.
+
+Depuis le 24/12, l'interface prend le chêne et l'enluminure dès la **charrue lourde** (bandeau « Le Moyen Âge »,
+étape de l'Antiquité, `interface_de` dans `branches.json`) : avant, tout le Moyen Âge gardait le décor grec.
+L'âge lui-même ne change pas.
 
 > Contradiction signalée : `docs/chronologie.md` met le Moyen Âge dans les âges intermédiaires mais
 > donne l'imprimerie (vers 1450) comme savoir d'entrée. On a donc des savoirs de l'âge qui
@@ -24,7 +28,7 @@ selon `docs/chronologie.md`.
 | `lunettes` | Lunettes (verres de lecture) | 740 | Moyen Âge | verre, papier | papier, perles fondues | tailler des lunettes | — (prérequis de l'imprimerie) |
 | `horloge` | Horloge mécanique à échappement | 726 | Moyen Âge | moulin à eau, fer, astronomie | moulins bâtis | dresser la tour d'horloge | tour unique : +1 à l'état du camp chaque jour |
 | `haut_fourneau` | Haut fourneau (soufflets hydrauliques) | 700 | Moyen Âge | fer, moulin à eau | fer réduit | 2 coulées | 3 hématite + 4 bois → 2 fer |
-| `imprimerie` | Imprimerie à caractères mobiles | 576 | Renaissance (entrée des âges intermédiaires) | papier, lunettes, alphabet | papier fabriqué | 2 livres | bandeau, habillage chêne et enluminure, apprentissages 25 % plus courts |
+| `imprimerie` | Imprimerie à caractères mobiles | 576 | Renaissance (entrée des âges intermédiaires) | papier, lunettes, alphabet | papier fabriqué | 2 livres | bandeau, apprentissages 25 % plus courts |
 
 \* dates d'arrivée en Europe (papier : moulins d'Espagne ; boussole : mentions vers 1190).
 
