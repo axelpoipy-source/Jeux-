@@ -82,9 +82,10 @@
     "pointille_px": 7,
     "bouton_souris": 24,
     "bouton_doigt": 34,
+    "cherche_px": 600,
     "distance_feu_px": [
       36,
-      170
+      230
     ],
     "ecart_px": 4,
     "pied_note": "Part du dessin (largeur, hauteur) qui empêche de bâtir : le pied d'un arbre, la masse d'un grand rocher. Le reste (feuillage) peut passer devant ou derrière un bâtiment. assise : part basse du bâtiment qui doit être libre d'arbres et de rochers. Deux bâtiments, eux, ne se touchent jamais. seuil_passage_px : place gardée libre devant l'entrée d'une grotte.",

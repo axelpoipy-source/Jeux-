@@ -162,7 +162,6 @@ func _jouer() -> void:
 	# ce qu'un meilleur savoir-faire remplace n'est pas redit ; deux produits différents le sont
 	var sorties: Array = R.usages("four_potier").filter(func(u): return u.has("sortie")).map(func(u): return u["sortie"].keys()[0])
 	verifier(sorties == ["pot", "brique"], "four de potier : des pots et des briques (%s)" % [sorties])
-	verifier(R.usages("champ").filter(func(u): return u.has("sortie")).size() == 1, "champ : une seule récolte, la meilleure")
 	verifier(R.usages("fosse_reserve").any(func(u): return u.get("liste", []).has("viande_crue")), "fosse : elle dit quels vivres s'y gardent")
 	for e in [["roue", "eclairee"], ["briques", "cachee"]]:
 		T.etats[e[0]]["etat"] = e[1]

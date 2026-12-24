@@ -1,0 +1,24 @@
+{
+  "_doc": "Les trois visages d'une case de champ (data/champs.json, scripts/parcelle.gd) : une terre à bêcher, une terre bêchée à semer, une culture mûre. Le dessin ne sert qu'au livre et à l'arbre ; sur la carte, scripts/champs.gd peint le champ.",
+  "objets": [
+    {
+      "id": "terre_a_becher", "nom": "terre à bêcher", "categorie": "culture", "plan": "jeu",
+      "sprite": {"feuille": "sprites/champs/parcelle_nue.png", "cadre": [48, 36], "animations": {"statique": {"ligne": 0, "frames": 1, "fps": 1}}},
+      "action": "becher", "libelle_action": "Bêcher la terre", "duree_usage": 1.5,
+      "description": "Un coin d'herbe où la houe peut ouvrir la terre."
+    },
+    {
+      "id": "terre_a_semer", "nom": "terre bêchée", "categorie": "culture", "plan": "jeu",
+      "sprite": {"feuille": "sprites/champs/parcelle.png", "cadre": [48, 36], "animations": {"statique": {"ligne": 0, "frames": 1, "fps": 1}}},
+      "action": "semer", "libelle_action": "Semer un champ", "duree_usage": 0.5,
+      "requiert": {"technologie": "agriculture", "etats": ["en_apprentissage", "maitrisee"]},
+      "description": "La terre est ouverte : il n'y a plus qu'à y jeter des grains."
+    },
+    {
+      "id": "culture_mure", "nom": "champ mûr", "categorie": "culture", "plan": "jeu",
+      "sprite": {"feuille": "sprites/champs/parcelle.png", "cadre": [48, 36], "animations": {"statique": {"ligne": 0, "frames": 1, "fps": 1}}},
+      "action": "moissonner", "libelle_action": "Moissonner", "duree_usage": 1.2, "priorite_action": 1,
+      "description": "Les épis sont mûrs : ils se cueillent à la main, bien plus vite à la faucille."
+    }
+  ]
+}

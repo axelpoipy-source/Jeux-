@@ -55,7 +55,6 @@ var objets_par_evenement := {}     # événement -> [id d'objet]
 var postes_par_evenement := {}     # événement -> [id d'objet du camp]
 var postes_par_sortie := {}        # ressource -> [id d'objet du camp]
 var recettes_par_poste := {}       # objet du camp -> [recettes qui le bâtissent]
-var cultures := {}                 # ressources issues des postes de culture (champs)
 
 # --- état du joueur
 var cible: Node = null
@@ -152,7 +151,7 @@ func _donner_acquis() -> void:
 	var feu: String = D.population["tribu"]["camp_objet"]
 	p.monde.placer_objet(feu, p.humain.position + Vector2(40, 40))
 	E.fixer_tribu()
-	for id in ["batir_puits", "batir_foyer_pierres", "batir_four_potier", "batir_four_fondeur", "batir_champ", "construire_maison_torchis", "construire_maison_torchis"]:
+	for id in ["batir_puits", "batir_foyer_pierres", "batir_four_potier", "batir_four_fondeur", "construire_maison_torchis", "construire_maison_torchis"]:
 		for r in D.recettes:
 			if r["id"] == id:
 				var pos: Vector2 = p.camp.proposer_place(r)
@@ -183,8 +182,6 @@ func _indexer() -> void:
 					_ajouter(postes_par_evenement, str(tr["evenement"]), id)
 				for s in tr.get("sortie", {}):
 					_ajouter(postes_par_sortie, s, id)
-					if str(c.get("tache", "")) == "cultiver":
-						cultures[s] = true
 
 
 func _ajouter(d: Dictionary, k: String, v) -> void:
@@ -578,6 +575,8 @@ func _decider(h: Node) -> void:
 		elif _camp():
 			return
 	if _savoirs_eclaires():
+		return
+	if E.gestion_tribu and _cultiver(false):
 		return
 	if _camp():
 		return
@@ -1081,6 +1080,8 @@ func _chemin_du_but() -> Dictionary:
 
 ## Faire survenir un événement (objectif d'un savoir).
 func _provoquer(ev: String, savoir: String) -> bool:
+	if D.champs["cultures"].values().any(func(q): return ev in [q["premier_semis"], q["recolte_faite"]]):
+		return _cultiver(ev.contains("legum")) or _explorer(p.humain)
 	# recettes qui le signalent
 	for r in recettes_par_evenement.get(ev, []):
 		if r.get("camp", false) and _batir(r):
@@ -1122,6 +1123,56 @@ func _provoquer(ev: String, savoir: String) -> bool:
 			return _aller_agir(o, 0)
 		return _explorer(p.humain)
 	return false
+
+
+## Un champ près du feu, comme le ferait un joueur : moissonner ce qui est mûr, semer la terre bêchée,
+## bêcher quelques cases à la houe. Faux quand il n'y a plus qu'à attendre que ça pousse.
+func _cultiver(legumes: bool) -> bool:
+	var c: Node = p.monde.champs
+	var h: Node = p.humain
+	if T.etat("legumineuses" if legumes else str(D.champs["savoir"])) not in ["en_apprentissage", "maitrisee"]:
+		return false
+	var o: Node = c.proche(h.position, 2500.0, "moissonner", _boude)
+	if o != null:
+		return _aller_agir(o, 0)
+	if c.morte_saison() or p.feu_tribu() == null:
+		return false
+	var voulues: Array = D.champs["cultures"].values().filter(func(q): return (q.get("savoir", "") != "") == legumes)
+	var semees: int = c.cases.values().filter(func(e): return str(e["c"]) != "" and (c.culture(str(e["c"])).get("savoir", "") != "") == legumes).size()
+	if semees >= CASES_VOULUES:
+		return false
+	var graine := ""
+	for q in voulues:
+		for g in q["graines"]:
+			if graine == "" and E.quantite(g) > 0:
+				graine = g
+	if graine == "":
+		return _obtenir(str(voulues[0]["graines"][1]), 4, 1) or _obtenir(str(voulues[1]["graines"][1]), 4, 1)
+	c.choix = graine
+	o = c.proche(h.position, 2500.0, "semer", _boude)
+	if o != null and o.verifier()["ok"]:
+		return _aller_agir(o, 0)
+	if E.quantite("houe") == 0:
+		for r in recettes_par_produit.get("houe", []):
+			if _connue(r):
+				return _faire_recette(r, 1)
+			_indice = r
+			return _essayer(true)
+		return false
+	E.equiper("houe")
+	var ou: Vector2 = p.feu_tribu().position + Vector2(90, 70)
+	if h.position.distance_to(ou) > 60.0:
+		h.aller_vers(ou)
+		return true
+	o = c.proche(h.position, 90.0, "becher", _boude)
+	return o != null and _aller_agir(o, 0)
+
+
+const CASES_VOULUES := 24
+
+
+func _boude(o) -> bool:
+	return float(noire.get(o, 0.0)) > t
 
 
 func _miner(minerai: String) -> bool:

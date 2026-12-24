@@ -228,6 +228,23 @@
       "dessin": "ui/objets/baton_fouir.png",
       "dessin_sac": "ui/objets/sac/baton_fouir.png"
     },
+    "houe": {
+      "nom": "houe",
+      "icone": "ui/ressources/houe.png",
+      "description": "Lame de pierre liée en équerre au bout d'un manche : elle ouvre la terre où l'on veut semer. En main, glisse le doigt sur le sol pour tracer ton champ.",
+      "outil": {
+        "gestes": [
+          "becher"
+        ],
+        "rang": 1
+      },
+      "au_sol": [
+        "props/atelier/houe_0.png",
+        "props/atelier/houe_1.png"
+      ],
+      "dessin": "ui/objets/houe.png",
+      "dessin_sac": "ui/objets/sac/houe.png"
+    },
     "lance": {
       "nom": "lance à pointe de silex",
       "icone": "ui/ressources/lance.png",

@@ -46,7 +46,7 @@ func _process(_delta: float) -> bool:
 			var r := 40.0 + k * 4.2
 			a.decouvrir(h + Vector2(cos(ang) * r * 1.6, sin(ang) * r), true)
 		# un petit camp, un village voisin et ses routes
-		for o in [["feu_tribu", 0, 40], ["tente_peaux", -70, 20], ["hutte_herbes", 80, 10], ["champ", 60, 90], ["sechoir", -60, 90], ["puits", 0, 110]]:
+		for o in [["feu_tribu", 0, 40], ["tente_peaux", -70, 20], ["hutte_herbes", 80, 10], ["sechoir", -60, 90], ["puits", 0, 110]]:
 			_partie.monde.placer_objet(o[0], h + Vector2(o[1], o[2]))
 		a.marquer("voisins:essai", "ui/mises_a_jour/village.png", h + Vector2(-900, 420))
 		a.marquer("voisins:loin", "ui/mises_a_jour/village.png", h + Vector2(150, 2700), true)
