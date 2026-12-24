@@ -1228,8 +1228,8 @@ func _vivre(delta: float) -> void:
 			var r := rect_clic()
 			cache = [22.0, 12.0, 3.0].any(func(y): return r.has_point(h.position - Vector2(0, y)))
 		var a := 1.0
-		if cache:      # un bâtiment reste toujours lisible (critique du 24/12 : l'étal semblait disparaître)
-			a = float(tr.get("alpha_batiment_devant", 0.5)) if def.has("camp") else float(tr.get("alpha", 0.5))
+		if cache:
+			a = float(tr.get("alpha", 0.5))
 		elif devant:      # pour un objet montré par la flèche, une hutte ne disparaît pas (critique du 24/12)
 			a = float(tr.get("alpha_batiment", 0.6)) if def.has("camp") else float(tr.get("alpha", 0.5))
 		if cache and "cache_a" in h:
